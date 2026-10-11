@@ -25,6 +25,11 @@ var connected_with: Array[int] = []
 ## Fighters that evaded the current action (so the event is sent once).
 var evaded_by: Array[int] = []
 
+## Number of attacks in the current gatling chain (1 = no chain yet).
+var chain_length := 0
+## Poise of the chain's first attack that hit, or -1 if none has hit yet.
+var chain_poise := -1
+
 var stun_ticks := 0
 var buffered: ActionData
 var buffer_ticks := 0
@@ -77,7 +82,8 @@ func clear_action() -> void:
 
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
-	return "%s|%d|%d|%d|%d|%s|%d|%d|%d" % [
+	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d" % [
 		pos, facing, health_milli, stamina_milli, status,
 		action.id if action else &"-", action_tick, stun_ticks, buffer_ticks,
+		chain_length, chain_poise,
 	]

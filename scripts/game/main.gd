@@ -11,6 +11,7 @@ var sim: CombatSim
 var view: ArenaView
 var paused := false
 var step_once := false
+var dummy_rank := FighterStats.Rank.NORMAL
 
 
 func _ready() -> void:
@@ -25,7 +26,9 @@ func _ready() -> void:
 func _reset() -> void:
 	sim = CombatSim.new(CONFIG)
 	sim.add_fighter(PLAYER, Vector2i(-120, 0), 0)
-	sim.add_fighter(DUMMY, Vector2i(80, 0), 4)
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.rank = dummy_rank
+	sim.add_fighter(dummy, Vector2i(80, 0), 4)
 	view.sim = sim
 	view.clear_popups()
 
@@ -44,6 +47,8 @@ func _read_player_input() -> SimInput:
 	var stick := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	input.move_dir = Facing.from_stick(stick, 0.01)
 	input.light_attack = Input.is_action_just_pressed("light_attack")
+	input.medium_attack = Input.is_action_just_pressed("medium_attack")
+	input.heavy_attack = Input.is_action_just_pressed("heavy_attack")
 	input.defense = Input.is_action_just_pressed("defense")
 	input.dodge = Input.is_action_just_pressed("dodge")
 	return input
@@ -59,3 +64,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		view.show_hitboxes = not view.show_hitboxes
 	elif event.is_action_pressed("debug_reset"):
 		_reset()
+	elif event.is_action_pressed("debug_dummy_rank"):
+		dummy_rank = ((dummy_rank + 1) % FighterStats.Rank.size()) as FighterStats.Rank
+		sim.fighters[1].stats.rank = dummy_rank

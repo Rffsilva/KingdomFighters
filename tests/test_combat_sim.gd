@@ -21,6 +21,13 @@ func _init() -> void:
 		test_dodge_cancel_on_hit,
 		test_no_dodge_cancel_on_whiff,
 		test_input_buffer_starts_action_when_free,
+		test_gatling_light_into_medium_on_hit,
+		test_full_gatling_is_a_true_combo,
+		test_gatling_needs_contact,
+		test_gatling_works_on_block,
+		test_gatling_only_goes_up,
+		test_gatling_only_during_active_frames,
+		test_gatling_keeps_first_hit_poise,
 		test_elite_does_not_flinch_from_light_attack,
 		test_simultaneous_hits_trade,
 		test_same_inputs_give_same_result,
@@ -60,6 +67,8 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	var input := SimInput.new()
 	input.move_dir = dir
 	input.light_attack = button == "light"
+	input.medium_attack = button == "medium"
+	input.heavy_attack = button == "heavy"
 	input.defense = button == "defense"
 	input.dodge = button == "dodge"
 	return input
@@ -203,6 +212,104 @@ func test_input_buffer_starts_action_when_free() -> void:
 		"second attack started on the first free tick")
 
 
+func test_gatling_light_into_medium_on_hit() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var light := PLAYER.light_attack
+	var medium := PLAYER.medium_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	var before := player.stamina_milli
+	_run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_check(player.action == medium, "medium canceled the light during its AF")
+	_check(player.chain_length == 2, "chain length is 2")
+	_check(before - player.stamina_milli == medium.stamina_cost * 1000 * 120 / 100,
+		"gatling attack costs 20% more Stamina")
+
+
+func test_full_gatling_is_a_true_combo() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	var light := PLAYER.light_attack
+	var medium := PLAYER.medium_attack
+	var heavy := PLAYER.heavy_attack
+	var light_hit := light.startup
+	var medium_hit := light_hit + 1 + medium.startup
+	var heavy_hit := medium_hit + 1 + heavy.startup
+	var schedule := {
+		0: [_input("light"), null],
+		light_hit + 1: [_input("medium"), null],
+		medium_hit + 1: [_input("heavy"), null],
+	}
+	var escaped := false
+	for _i in heavy_hit + 1:
+		_run(sim, 1, schedule)
+		if sim.tick > light_hit and sim.tick <= heavy_hit and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+	_check(not escaped, "dummy stays in hitstun from the light to the heavy")
+	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage - heavy.damage,
+		"all three attacks hit")
+	_check(sim.fighters[0].chain_length == 3, "chain length is 3")
+
+
+func test_gatling_needs_contact() -> void:
+	var sim := _make_sim(400)
+	var player := sim.fighters[0]
+	var light := PLAYER.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_check(player.action == light, "no gatling on whiff")
+
+
+func test_gatling_works_on_block() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	dummy.stats.defense = PLAYER.defense
+	var light := PLAYER.light_attack
+	_run(sim, light.startup + 1, {
+		0: [_input("light"), null],
+		light.startup - PLAYER.defense.startup - 1: [null, _input("defense")],
+	})
+	_check(dummy.status == FighterState.Status.BLOCKSTUN, "light was parried")
+	_run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_check(player.action == PLAYER.medium_attack, "gatling allowed on block")
+
+
+func test_gatling_only_goes_up() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	_run(sim, PLAYER.light_attack.startup + 1, {0: [_input("light"), null]})
+	_run(sim, 1, {sim.tick: [_input("heavy"), null]})
+	_check(player.action == PLAYER.light_attack, "light can't skip to heavy")
+
+
+func test_gatling_only_during_active_frames() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var light := PLAYER.light_attack
+	# Press medium on the first RF tick, after contact.
+	_run(sim, light.startup + light.active, {0: [_input("light"), null]})
+	_run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_check(player.action == light, "no gatling during RF")
+
+
+func test_gatling_keeps_first_hit_poise() -> void:
+	# A Champion flinches from medium and above.
+	var sim := _make_sim(50, FighterStats.Rank.CHAMPION)
+	var dummy := sim.fighters[1]
+	var light := PLAYER.light_attack
+	var medium := PLAYER.medium_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(dummy.status == FighterState.Status.FREE, "champion ignores the light")
+	_run(sim, medium.startup + 1, {sim.tick: [_input("medium"), null]})
+	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage, "medium hit")
+	_check(dummy.status == FighterState.Status.FREE, "chained medium counts as light: no flinch")
+
+	var fresh := _make_sim(50, FighterStats.Rank.CHAMPION)
+	_run(fresh, medium.startup + 1, {0: [_input("medium"), null]})
+	_check(fresh.fighters[1].status == FighterState.Status.HITSTUN, "a medium on its own makes a champion flinch")
+
+
 func test_elite_does_not_flinch_from_light_attack() -> void:
 	var sim := _make_sim(50, FighterStats.Rank.ELITE)
 	var dummy := sim.fighters[1]
@@ -237,10 +344,12 @@ func test_same_inputs_give_same_result() -> void:
 		for _i in 3000:
 			var input := SimInput.new()
 			input.move_dir = rng.randi_range(-1, 7)
-			var roll := rng.randi_range(0, 19)
+			var roll := rng.randi_range(0, 14)
 			input.light_attack = roll == 0
 			input.defense = roll == 1
 			input.dodge = roll == 2
+			input.medium_attack = roll == 3
+			input.heavy_attack = roll == 4
 			var inputs: Array[SimInput] = [input]
 			sim.step(inputs)
 		results.append(sim.snapshot())

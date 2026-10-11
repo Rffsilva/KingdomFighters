@@ -2,9 +2,6 @@
 
 ## Open Questions
 - **Input buffer for single-button actions**: The prototype remembers a press for 4 ticks if the fighter can't act yet (e.g. pressing attack just before recovery ends). Without it, early presses are lost. Keep it, and how long?
-- **Gatlings on whiff**: Can a gatling cancel happen on whiff, or only on contact (hit or block)? Until now, nothing except the Ultimate cancels on whiff.
-- **Gatling poise and Supers/Ultimates**: Does the chain's poise apply to Supers and Ultimates too, or do they keep their own (super, ultimate)? If an Ultimate in a light chain counted as light, it could never make a Boss flinch.
-- **Gatling Stamina cost**: Is the 20% extra on every attack after the first, and does it stack (+20%, then +40%...) or stay flat?
 
 ## Later
 - **Perfect parry / block**: a bonus for defending within the first few AF.
@@ -97,3 +94,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Any dodge can be canceled into a Super at any point. This replaces the A + X SF window, since the dodge has 0 SF.
 - 2026-10-11: Stamina doesn't regenerate during any frame of an action that costs Stamina. Movement, Supers and Ultimates don't stop it.
 - 2026-10-11: Gatling combos: light → medium → heavy → Skills/Supers, anything → Ultimate, canceled during AF. The chain keeps the poise of its first attack that hits. Gatling attacks cost 20% more Stamina. Replaces the old heavy → Skills/Supers on-contact cancel.
+- 2026-10-11: Gatlings only on contact. Supers and Ultimates keep their own poise in a chain. The +20% Stamina is flat, on every attack after the first.

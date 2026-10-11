@@ -150,6 +150,10 @@ func _draw_hud() -> void:
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.stats.max_health, HITSTUN_COLOR)
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.stats.max_stamina, Color("7bd88f"))
 	_text(Vector2(20, 92), _status_text(player), 18)
+	if player.status == FighterState.Status.ACTION and player.chain_length > 1:
+		var poise_name: String = ActionData.Poise.keys()[sim.attack_poise(player)]
+		_text(Vector2(20, 116), "Gatling x%d   (%s poise)" % [player.chain_length, poise_name.capitalize()],
+			18, STARTUP_COLOR)
 
 	if sim.fighters.size() > 1:
 		var dummy := sim.fighters[1]
@@ -158,14 +162,16 @@ func _draw_hud() -> void:
 		var interval := dummy.stats.ai_attack_interval
 		if interval > 0:
 			_text(Vector2(940, 88), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
+		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.rank]
+		_text(Vector2(940, 110), "Rank: %s  (T to change)" % rank_name.capitalize(), 16)
 
 	var header := "Tick %d" % sim.tick
 	if paused:
 		header += "   PAUSED  (. = step one frame)"
 	_text(Vector2(560, 30), header, 16)
 	_text(Vector2(20, 700),
-		"Move: Left stick / WASD    Light attack: RB / J    Parry: LT / K    Dodge: A / Space"
-		+ "        H hitboxes   P pause   . step   R reset", 14, Color(1, 1, 1, 0.6))
+		"Move: stick / WASD   Light: RB / J   Medium: LB / L   Heavy: RT / I   Parry: LT / K   Dodge: A / Space"
+		+ "      H hitboxes  P pause  . step  R reset", 14, Color(1, 1, 1, 0.6))
 
 
 func _status_text(f: FighterState) -> String:

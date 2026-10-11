@@ -52,7 +52,7 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 - **Any dodge can be canceled into a Super** (either one), at any point of the dodge. This also makes A + X reliable (see [controls.md](controls.md)).
 
 ## Combos: Gatlings
-Attacks chain into stronger ones by canceling during **any of their AF**:
+Attacks chain into stronger ones by canceling during **any of their AF**, **only on contact** (hit or block, never on whiff):
 
 | From | Can cancel into |
 |---|---|
@@ -62,7 +62,8 @@ Attacks chain into stronger ones by canceling during **any of their AF**:
 | **Anything** | Ultimate |
 
 - **A gatling keeps the poise of its first attack that hits.** Start with a light and every attack in the chain counts as light. This makes players choose between long combos and staggering tougher enemies.
-- **Gatling attacks cost 20% more Stamina** (a variable).
+- **Supers and Ultimates keep their own poise** (super, ultimate) even inside a chain.
+- **Every attack after the first in a chain costs 20% more Stamina**, flat (it doesn't stack). The 20% is a variable.
 
 ## Dodge (A)
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.

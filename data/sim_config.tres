@@ -5,5 +5,6 @@
 [resource]
 script = ExtResource("1_script")
 input_buffer_ticks = 4
+gatling_stamina_percent = 120
 arena_half_width = 560
 arena_half_height = 400

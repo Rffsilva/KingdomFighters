@@ -71,6 +71,10 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 		return f.stats.dodge
 	if input.defense and f.stats.defense:
 		return f.stats.defense
+	if input.heavy_attack and f.stats.heavy_attack:
+		return f.stats.heavy_attack
+	if input.medium_attack and f.stats.medium_attack:
+		return f.stats.medium_attack
 	if input.light_attack and f.stats.light_attack:
 		return f.stats.light_attack
 	return null
@@ -78,27 +82,54 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 
 ## Whether the fighter can start this action right now, including cancels.
 func can_start(f: FighterState, a: ActionData) -> bool:
-	if f.stamina_milli < a.stamina_cost * 1000:
+	if f.stamina_milli < stamina_cost_milli(f, a):
 		return false
 	match f.status:
 		FighterState.Status.FREE:
 			return true
 		FighterState.Status.ACTION:
 			# On hit, attacks can be canceled into a dodge.
-			return (a.kind == ActionData.Kind.DODGE
+			var dodge_cancel := (a.kind == ActionData.Kind.DODGE
 				and f.action.kind == ActionData.Kind.ATTACK
 				and f.action.dodge_cancel_on_hit
 				and f.hit_landed)
+			return dodge_cancel or is_gatling(f, a)
 	return false
 
 
+## Whether starting `a` now would be a gatling cancel: the current attack made
+## contact, is in its AF, and `a` is the next slot (light → medium → heavy).
+func is_gatling(f: FighterState, a: ActionData) -> bool:
+	return (f.status == FighterState.Status.ACTION
+		and f.action.kind == ActionData.Kind.ATTACK
+		and a.kind == ActionData.Kind.ATTACK
+		and f.action.gatling_slot != ActionData.GatlingSlot.NONE
+		and a.gatling_slot == f.action.gatling_slot + 1
+		and f.contact
+		and f.phase() == FighterState.Phase.ACTIVE)
+
+
+## Attacks after the first in a gatling chain cost more Stamina.
+func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
+	var cost := a.stamina_cost * 1000
+	if is_gatling(f, a):
+		cost = cost * config.gatling_stamina_percent / 100
+	return cost
+
+
 func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
+	var cost := stamina_cost_milli(f, a)
+	if is_gatling(f, a):
+		f.chain_length += 1
+	else:
+		f.chain_length = 1
+		f.chain_poise = -1
 	if dir != Facing.NONE:
 		f.facing = dir
 	f.clear_action()
 	f.status = FighterState.Status.ACTION
 	f.action = a
-	f.stamina_milli -= a.stamina_cost * 1000
+	f.stamina_milli -= cost
 
 
 func _apply_action_motion(f: FighterState) -> void:
@@ -133,11 +164,13 @@ func _resolve_hits() -> void:
 			f.connected_with.append(j)
 			results.append({"type": "parry" if t.is_parrying() else "hit", "attacker": i, "target": j})
 
-	# Remember each attacker's action before any hit is applied: in a trade,
-	# applying the first hit clears the other attacker's action.
+	# Remember each attacker's action and poise before any hit is applied: in a
+	# trade, applying the first hit clears the other attacker's action.
 	var attacks: Array[ActionData] = []
+	var poises: Array[int] = []
 	for r in results:
 		attacks.append(fighters[r.attacker].action)
+		poises.append(attack_poise(fighters[r.attacker]))
 
 	for k in results.size():
 		var r := results[k]
@@ -152,9 +185,11 @@ func _resolve_hits() -> void:
 			events.append(r)
 			continue
 		f.hit_landed = true
+		if f.chain_poise < 0:
+			f.chain_poise = a.poise
 		t.health_milli = maxi(0, t.health_milli - a.damage * 1000)
 		r["damage"] = a.damage
-		if a.poise >= t.stats.flinch_threshold():
+		if poises[k] >= t.stats.flinch_threshold():
 			t.clear_action()
 			t.buffered = null
 			t.status = FighterState.Status.HITSTUN
@@ -164,6 +199,14 @@ func _resolve_hits() -> void:
 			events.append({"type": "ko", "target": r.target})
 			if t.stats.refill_on_ko:
 				t.health_milli = t.stats.max_health * 1000
+
+
+## The poise the fighter's current attack hits with: a gatling chain keeps the
+## poise of its first attack that hit.
+func attack_poise(f: FighterState) -> int:
+	if f.chain_poise >= 0:
+		return f.chain_poise
+	return f.action.poise
 
 
 ## The hitbox is a rectangle in front of the attacker: from its center out to

@@ -19,6 +19,8 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 
 @export_group("Loadout")
 @export var light_attack: ActionData
+@export var medium_attack: ActionData
+@export var heavy_attack: ActionData
 @export var defense: ActionData
 @export var dodge: ActionData
 

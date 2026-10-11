@@ -5,5 +5,7 @@ extends RefCounted
 
 var move_dir := Facing.NONE
 var light_attack := false
+var medium_attack := false
+var heavy_attack := false
 var defense := false
 var dodge := false

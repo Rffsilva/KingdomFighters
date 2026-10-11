@@ -18,3 +18,4 @@ poise = 0
 reach = 36
 half_width = 18
 move_speed = 0
+gatling_slot = 1

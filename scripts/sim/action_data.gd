@@ -8,6 +8,9 @@ enum Kind { ATTACK, PARRY, DODGE }
 ## Poise level of an attack, lowest to highest.
 enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }
 
+## Place in the gatling chain: light → medium → heavy. NONE = not part of it.
+enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
+
 @export var id: StringName
 @export var display_name: String
 @export var kind: Kind = Kind.ATTACK
@@ -31,6 +34,7 @@ enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }
 ## Hitbox half-width, in pixels.
 @export var half_width := 0
 @export var dodge_cancel_on_hit := true
+@export var gatling_slot: GatlingSlot = GatlingSlot.NONE
 
 @export_group("Movement")
 ## Pixels per second the character travels during SF and AF (e.g. the dodge dash).

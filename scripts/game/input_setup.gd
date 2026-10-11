@@ -15,6 +15,8 @@ static func register() -> void:
 	_add("move_down", STICK_DEADZONE, [_key(KEY_S), _key(KEY_DOWN), _axis(JOY_AXIS_LEFT_Y, 1.0)])
 
 	_add("light_attack", 0.5, [_key(KEY_J), _button(JOY_BUTTON_RIGHT_SHOULDER)])
+	_add("medium_attack", 0.5, [_key(KEY_L), _button(JOY_BUTTON_LEFT_SHOULDER)])
+	_add("heavy_attack", TRIGGER_DEADZONE, [_key(KEY_I), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 	_add("defense", TRIGGER_DEADZONE, [_key(KEY_K), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])
 	_add("dodge", 0.5, [_key(KEY_SPACE), _button(JOY_BUTTON_A)])
 
@@ -22,6 +24,7 @@ static func register() -> void:
 	_add("debug_pause", 0.5, [_key(KEY_P)])
 	_add("debug_step", 0.5, [_key(KEY_PERIOD)])
 	_add("debug_reset", 0.5, [_key(KEY_R), _button(JOY_BUTTON_BACK)])
+	_add("debug_dummy_rank", 0.5, [_key(KEY_T)])
 
 
 static func _add(action: StringName, deadzone: float, events: Array[InputEvent]) -> void:
