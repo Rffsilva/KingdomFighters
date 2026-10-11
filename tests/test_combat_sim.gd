@@ -15,6 +15,7 @@ func _init() -> void:
 		test_light_attack_hits_on_first_active_frame,
 		test_parry_negates_damage_and_causes_blockstun,
 		test_dodge_active_frames_are_invulnerable,
+		test_dodge_is_invulnerable_from_first_frame,
 		test_action_needs_full_stamina_cost,
 		test_dodge_cancel_on_hit,
 		test_no_dodge_cancel_on_whiff,
@@ -121,6 +122,19 @@ func test_dodge_active_frames_are_invulnerable() -> void:
 	})
 	_check(_has_event(events, "evade"), "evade event")
 	_check(not _has_event(events, "hit"), "no hit")
+	_check(player.health() == PLAYER.max_health, "no damage taken")
+
+
+func test_dodge_is_invulnerable_from_first_frame() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var strike := DUMMY.light_attack
+	# Dodge on the very tick the strike becomes active.
+	var events := _run(sim, strike.startup + 1, {
+		0: [null, _input("light", 4)],
+		strike.startup: [_input("dodge"), null],
+	})
+	_check(_has_event(events, "evade"), "evade event on the dodge's first frame")
 	_check(player.health() == PLAYER.max_health, "no damage taken")
 
 

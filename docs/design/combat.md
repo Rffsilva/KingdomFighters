@@ -54,8 +54,9 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 
 ## Dodge (A)
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.
-- The dodge's **total length and SF are fixed**. **Precision adds AF (i-frames) up to a cap**, and RF is whatever frames remain.
-  - Example: 20 frames total with 4 SF. If Precision gives 10 AF, RF is 6.
+- **The dodge has 0 SF: i-frames start on its very first frame.**
+- The dodge's **total length is fixed**. **Precision adds AF (i-frames) up to a cap**, and RF is whatever frames remain.
+  - Example: 20 frames total. If Precision gives 10 AF, RF is 10 (`0 / 10 / 10`).
 
 ## Resources
 
