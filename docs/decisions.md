@@ -6,7 +6,7 @@ _(None right now. Add new ones here as they come up.)_
 ## Later
 - **Perfect parry / block**: a bonus for defending within the first few AF.
 - **Family skill tree**, leveled across all family members.
-- **Large multiplayer modes** (battlefields, wars): 8 players, then 16.
+- **PvP**, and **large multiplayer modes** (battlefields, wars): 8 players, then 16.
 - **Story**, **training**, **tournaments**, **reputation**.
 - Map details (Select button).
 - Seeing other players' castles in a multiplayer lobby.
@@ -105,3 +105,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Punishability rules dropped (whiff punish by the previous strength, unpunishable lights), along with their tests.
 - 2026-10-11: Hitstop: both fighters freeze on contact (Fists: light 8, medium 10, heavy 12). Cancels can be input during the freeze and come out right after it.
 - 2026-10-11: Hitstop on the defender only when the attack's poise makes it flinch. The attacker always freezes.
+- 2026-10-11: PvP is planned for later. Players are treated as Normal-rank enemies for most stats and rules.

@@ -42,7 +42,7 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 
 ## Hitstun, Poise and Hyperarmor
 - Getting hit causes **hitstun**. Defending causes **blockstun**.
-- **Players have no poise.** Hitstun is tuned so poise isn't needed.
+- **Players have no poise.** Hitstun is tuned so poise isn't needed. **Against attacks, a player counts as a Normal-rank enemy**: they flinch and freeze from every hit. This keeps the rules the same in PvP.
 - **Poise levels**, from lowest to highest: **light, medium, heavy, super, ultimate**.
   - Attacks: **light = RB**, **medium = LB** (off-hand attack), **heavy = RT**.
   - **Skills**: light, medium or heavy, set per Skill.

@@ -43,3 +43,4 @@ Combat is **Souls-like** with the **frame data of a fighting game**, seen from a
 - **Local co-op**: several members of the family go on a mission together. **At least 2 players, ideally 4** (4 on one screen may be hard).
 - **Online co-op**: **up to 4 players**.
 - Players might see each other in a multiplayer lobby (to be decided).
+- **PvP is planned for later.** Combat rules must work the same whether a player fights a monster or another player. For most stats and rules, a player is treated as a **Normal-rank enemy**.

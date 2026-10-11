@@ -38,6 +38,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 - **Data-driven**: weapons, Skills, enemies, etc. are data, not code. **Every tunable number is a variable**, never hard-coded.
 - **Art stays separate from gameplay code** (art styles may be switchable later).
 - **Gamepad only**, Xbox notation. **8 directions**, no lock-on.
+- **PvP is planned.** Combat code must stay symmetric: any fighter can fight any fighter, and players count as Normal-rank enemies. No player-only shortcuts in the sim.
 
 ## Conventions
 - **Frame notation**: **SF** = startup, **AF** = active, **RF** = recovery frames. Written `SF / AF / RF`, e.g. `2 / 10 / 4`.
