@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/training_dummy/strike.tres" id="2_strike"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"training_dummy"
+display_name = "Training Dummy"
+light_attack = ExtResource("2_strike")

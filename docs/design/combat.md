@@ -70,7 +70,7 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
   - Heavy is punishable by medium, and medium by light.
   - So: **RF ≥ walk-in frames + SF of the punishing attack + 1**.
 - **Lights can't be punished.** A light's RF must be no longer than the fastest attack's SF, so the attacker can always act before a punish lands.
-- Prototype frame data that follows the rules: light `10 / 6 / 10`, medium `14 / 6 / 19`, heavy `24 / 8 / 23`. Tests check both rules.
+- Fists follow the rules: light `10 / 6 / 10`, medium `14 / 6 / 19`, heavy `24 / 8 / 23`. Tests check both rules.
 
 ## Dodge (A)
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.

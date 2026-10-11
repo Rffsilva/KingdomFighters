@@ -14,7 +14,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 ## Code Layout
 - `scripts/sim/`: the deterministic combat simulation. Plain `RefCounted` classes, **integer math only**, no nodes, no rendering, no `Input`. Never use floats or engine time in here.
 - `scripts/game/`: everything engine-facing. Reads input, steps the sim once per physics tick, draws the state. Never changes sim state directly.
-- `data/`: tunable numbers as `.tres` resources (actions, fighters, config).
+- `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). Fighters, the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
 - `tests/`: headless tests for the sim. Add a test for every new combat rule.
 
 ## Design Docs

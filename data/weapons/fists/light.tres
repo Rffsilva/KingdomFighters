@@ -4,17 +4,18 @@
 
 [resource]
 script = ExtResource("1_script")
-id = &"parry"
-display_name = "Parry"
-kind = 1
-startup = 2
-active = 10
-recovery = 4
-stamina_cost = 10
-damage = 0
-hitstun = 0
-blockstun = 0
+id = &"fists_light"
+display_name = "Fists Light"
+kind = 0
+startup = 10
+active = 6
+recovery = 10
+stamina_cost = 12
+damage = 8
+hitstun = 36
+blockstun = 24
 poise = 0
-reach = 0
-half_width = 0
+reach = 36
+half_width = 18
 move_speed = 0
+gatling_slot = 1

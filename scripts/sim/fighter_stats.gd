@@ -18,10 +18,8 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var rank: Rank = Rank.NORMAL
 
 @export_group("Loadout")
-@export var light_attack: ActionData
-@export var medium_attack: ActionData
-@export var heavy_attack: ActionData
-@export var defense: ActionData
+## Leave empty for no weapon: the fighter uses the default weapon (Fists).
+@export var weapon: WeaponData
 @export var dodge: ActionData
 
 @export_group("Prototype")

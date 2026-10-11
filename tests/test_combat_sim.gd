@@ -5,6 +5,7 @@ extends SceneTree
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -12,6 +13,7 @@ var _current := ""
 
 func _init() -> void:
 	var tests: Array[Callable] = [
+		test_unarmed_fighter_uses_fists,
 		test_light_attack_hits_on_first_active_frame,
 		test_parry_negates_damage_and_causes_blockstun,
 		test_dodge_active_frames_are_invulnerable,
@@ -91,16 +93,36 @@ func _run(sim: CombatSim, ticks: int, schedule := {}) -> Array[Dictionary]:
 	return all_events
 
 
+## The test input name ("light", "medium", "heavy") for a Fists attack.
+func _button_for(a: ActionData) -> String:
+	if a == FISTS.light_attack:
+		return "light"
+	if a == FISTS.medium_attack:
+		return "medium"
+	if a == FISTS.heavy_attack:
+		return "heavy"
+	return ""
+
+
 func _has_event(events: Array[Dictionary], type: String) -> bool:
 	return events.any(func(e): return e.type == type)
 
 
 # --- Tests ---
 
+func test_unarmed_fighter_uses_fists() -> void:
+	var sim := _make_sim()
+	_check(PLAYER.weapon == null, "player data has no weapon equipped")
+	_check(sim.weapon_of(sim.fighters[0]) == FISTS, "no weapon means Fists")
+	_check(sim.weapon_of(sim.fighters[1]) == DUMMY.weapon, "an equipped weapon is used")
+	_run(sim, 1, {0: [_input("light"), null]})
+	_check(sim.fighters[0].action == FISTS.light_attack, "RB starts the Fists light")
+
+
 func test_light_attack_hits_on_first_active_frame() -> void:
 	var sim := _make_sim()
 	var dummy := sim.fighters[1]
-	var a := PLAYER.light_attack
+	var a := FISTS.light_attack
 	_run(sim, a.startup, {0: [_input("light"), null]})
 	_check(dummy.health() == dummy.stats.max_health, "no damage during SF")
 	_run(sim, 1)
@@ -111,9 +133,9 @@ func test_light_attack_hits_on_first_active_frame() -> void:
 func test_parry_negates_damage_and_causes_blockstun() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
-	var strike := DUMMY.light_attack
+	var strike := DUMMY.weapon.light_attack
 	# The strike's first AF tick is `strike.startup`; parry so its AF covers it.
-	var parry_tick := strike.startup - PLAYER.defense.startup - 1
+	var parry_tick := strike.startup - FISTS.defense.startup - 1
 	var events := _run(sim, strike.startup + 1, {
 		0: [null, _input("light", 4)],
 		parry_tick: [_input("defense"), null],
@@ -126,7 +148,7 @@ func test_parry_negates_damage_and_causes_blockstun() -> void:
 func test_dodge_active_frames_are_invulnerable() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
-	var strike := DUMMY.light_attack
+	var strike := DUMMY.weapon.light_attack
 	var dodge_tick := strike.startup - PLAYER.dodge.startup
 	var events := _run(sim, strike.startup + strike.active, {
 		0: [null, _input("light", 4)],
@@ -140,7 +162,7 @@ func test_dodge_active_frames_are_invulnerable() -> void:
 func test_dodge_is_invulnerable_from_first_frame() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
-	var strike := DUMMY.light_attack
+	var strike := DUMMY.weapon.light_attack
 	# Dodge on the very tick the strike becomes active.
 	var events := _run(sim, strike.startup + 1, {
 		0: [null, _input("light", 4)],
@@ -153,10 +175,10 @@ func test_dodge_is_invulnerable_from_first_frame() -> void:
 func test_action_needs_full_stamina_cost() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
-	player.stamina_milli = (PLAYER.light_attack.stamina_cost - 1) * 1000
+	player.stamina_milli = (FISTS.light_attack.stamina_cost - 1) * 1000
 	_run(sim, 1, {0: [_input("light"), null]})
 	_check(player.status == FighterState.Status.FREE, "attack did not start")
-	player.stamina_milli = PLAYER.light_attack.stamina_cost * 1000
+	player.stamina_milli = FISTS.light_attack.stamina_cost * 1000
 	_run(sim, 1, {1: [_input("light"), null]})
 	_check(player.status == FighterState.Status.ACTION, "attack started with exact cost")
 	_check(player.stamina_milli < 1000, "whole cost paid on start")
@@ -165,7 +187,7 @@ func test_action_needs_full_stamina_cost() -> void:
 func test_stamina_regen_pauses_during_stamina_actions() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
-	var a := PLAYER.light_attack
+	var a := FISTS.light_attack
 	_run(sim, 1, {0: [_input("light"), null]})
 	var after_start := player.stamina_milli
 	_run(sim, a.total_frames() - 1)
@@ -181,7 +203,7 @@ func test_stamina_regen_pauses_during_stamina_actions() -> void:
 func test_dodge_cancel_on_hit() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
-	var a := PLAYER.light_attack
+	var a := FISTS.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	_check(player.hit_landed, "attack hit")
 	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
@@ -192,7 +214,7 @@ func test_dodge_cancel_on_hit() -> void:
 func test_no_dodge_cancel_on_whiff() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
-	var a := PLAYER.light_attack
+	var a := FISTS.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
 	_check(player.action == a, "still in the light attack")
@@ -203,7 +225,7 @@ func test_no_dodge_cancel_on_whiff() -> void:
 func test_input_buffer_starts_action_when_free() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
-	var a := PLAYER.light_attack
+	var a := FISTS.light_attack
 	# Press again 2 ticks before the first attack ends.
 	_run(sim, a.total_frames() + 1, {
 		0: [_input("light"), null],
@@ -217,8 +239,8 @@ func test_input_buffer_starts_action_when_free() -> void:
 func test_gatling_light_into_medium_on_hit() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
-	var light := PLAYER.light_attack
-	var medium := PLAYER.medium_attack
+	var light := FISTS.light_attack
+	var medium := FISTS.medium_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	var before := player.stamina_milli
 	_run(sim, 1, {sim.tick: [_input("medium"), null]})
@@ -231,9 +253,9 @@ func test_gatling_light_into_medium_on_hit() -> void:
 func test_full_gatling_is_a_true_combo() -> void:
 	var sim := _make_sim()
 	var dummy := sim.fighters[1]
-	var light := PLAYER.light_attack
-	var medium := PLAYER.medium_attack
-	var heavy := PLAYER.heavy_attack
+	var light := FISTS.light_attack
+	var medium := FISTS.medium_attack
+	var heavy := FISTS.heavy_attack
 	var light_hit := light.startup
 	var medium_hit := light_hit + 1 + medium.startup
 	var heavy_hit := medium_hit + 1 + heavy.startup
@@ -256,7 +278,7 @@ func test_full_gatling_is_a_true_combo() -> void:
 func test_gatling_needs_contact() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
-	var light := PLAYER.light_attack
+	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("medium"), null]})
 	_check(player.action == light, "no gatling on whiff")
@@ -266,29 +288,29 @@ func test_gatling_works_on_block() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	dummy.stats.defense = PLAYER.defense
-	var light := PLAYER.light_attack
+	dummy.stats.weapon = FISTS
+	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {
 		0: [_input("light"), null],
-		light.startup - PLAYER.defense.startup - 1: [null, _input("defense")],
+		light.startup - FISTS.defense.startup - 1: [null, _input("defense")],
 	})
 	_check(dummy.status == FighterState.Status.BLOCKSTUN, "light was parried")
 	_run(sim, 1, {sim.tick: [_input("medium"), null]})
-	_check(player.action == PLAYER.medium_attack, "gatling allowed on block")
+	_check(player.action == FISTS.medium_attack, "gatling allowed on block")
 
 
 func test_gatling_only_goes_up() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
-	_run(sim, PLAYER.light_attack.startup + 1, {0: [_input("light"), null]})
+	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("heavy"), null]})
-	_check(player.action == PLAYER.light_attack, "light can't skip to heavy")
+	_check(player.action == FISTS.light_attack, "light can't skip to heavy")
 
 
 func test_gatling_only_during_active_frames() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
-	var light := PLAYER.light_attack
+	var light := FISTS.light_attack
 	# Press medium on the first RF tick, after contact.
 	_run(sim, light.startup + light.active, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("medium"), null]})
@@ -299,8 +321,8 @@ func test_gatling_keeps_first_hit_poise() -> void:
 	# A Champion flinches from medium and above.
 	var sim := _make_sim(50, FighterStats.Rank.CHAMPION)
 	var dummy := sim.fighters[1]
-	var light := PLAYER.light_attack
-	var medium := PLAYER.medium_attack
+	var light := FISTS.light_attack
+	var medium := FISTS.medium_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	_check(dummy.status == FighterState.Status.FREE, "champion ignores the light")
 	_run(sim, medium.startup + 1, {sim.tick: [_input("medium"), null]})
@@ -319,15 +341,15 @@ const PUNISH_WALK_TICKS := 8
 
 
 func test_whiffs_are_punishable_by_previous_strength() -> void:
-	_check(_whiff_punish_lands(PLAYER.medium_attack, PLAYER.light_attack, PUNISH_WALK_TICKS),
+	_check(_whiff_punish_lands(FISTS.medium_attack, FISTS.light_attack, PUNISH_WALK_TICKS),
 		"medium is punishable by light")
-	_check(_whiff_punish_lands(PLAYER.heavy_attack, PLAYER.medium_attack, PUNISH_WALK_TICKS),
+	_check(_whiff_punish_lands(FISTS.heavy_attack, FISTS.medium_attack, PUNISH_WALK_TICKS),
 		"heavy is punishable by medium")
 
 
 func test_whiffed_light_is_not_punishable() -> void:
 	for walk in PUNISH_WALK_TICKS + 1:
-		_check(not _whiff_punish_lands(PLAYER.light_attack, PLAYER.light_attack, walk),
+		_check(not _whiff_punish_lands(FISTS.light_attack, FISTS.light_attack, walk),
 			"light punished by light after walking %d ticks" % walk)
 
 
@@ -342,11 +364,11 @@ func _whiff_punish_lands(move: ActionData, punish: ActionData, walk: int) -> boo
 	sim.add_fighter(PLAYER, Vector2i(gap, 0), 4)
 	var attacker := sim.fighters[0]
 	var recovery_start := move.startup + move.active
-	var schedule := {0: [_input(move.id.trim_suffix("_attack")), null]}
+	var schedule := {0: [_input(_button_for(move)), null]}
 	for t in walk:
 		schedule[recovery_start + t] = [null, _input("", 4)]
 	var punish_tick := recovery_start + walk
-	schedule[punish_tick] = [null, _input(punish.id.trim_suffix("_attack"), 4)]
+	schedule[punish_tick] = [null, _input(_button_for(punish), 4)]
 
 	for _i in punish_tick + punish.total_frames():
 		var phase_before := attacker.phase()
@@ -359,7 +381,7 @@ func _whiff_punish_lands(move: ActionData, punish: ActionData, walk: int) -> boo
 func test_elite_does_not_flinch_from_light_attack() -> void:
 	var sim := _make_sim(50, FighterStats.Rank.ELITE)
 	var dummy := sim.fighters[1]
-	var a := PLAYER.light_attack
+	var a := FISTS.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	_check(dummy.health() == dummy.stats.max_health - a.damage, "elite takes damage")
 	_check(dummy.status == FighterState.Status.FREE, "elite does not flinch")
@@ -369,8 +391,8 @@ func test_simultaneous_hits_trade() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	var a := PLAYER.light_attack
-	var strike := DUMMY.light_attack
+	var a := FISTS.light_attack
+	var strike := DUMMY.weapon.light_attack
 	_run(sim, strike.startup + 1, {
 		0: [null, _input("light", 4)],
 		strike.startup - a.startup: [_input("light"), null],

@@ -14,6 +14,17 @@
 - **2 weapon sets**, swapped in combat with D-pad Down. That's the only equipment change allowed in combat.
 - Weapons and sets are changed in the **menu**, like in Dark Souls.
 
+### Fists (default weapon)
+- **Fists are the weapon of any character with no weapon equipped.**
+- Like every weapon, Fists have a light, medium and heavy attack, and a parry.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Poise |
+|---|---|---|---|---|
+| Light (RB) | 10 / 6 / 10 | 12 | 8 | Light |
+| Medium (LB) | 14 / 6 / 19 | 16 | 12 | Medium |
+| Heavy (RT) | 24 / 8 / 23 | 22 | 18 | Heavy |
+| Parry (LT) | 2 / 10 / 4 | 10 | | |
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**.
 

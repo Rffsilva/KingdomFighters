@@ -69,15 +69,21 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	if input.dodge and f.stats.dodge:
 		return f.stats.dodge
-	if input.defense and f.stats.defense:
-		return f.stats.defense
-	if input.heavy_attack and f.stats.heavy_attack:
-		return f.stats.heavy_attack
-	if input.medium_attack and f.stats.medium_attack:
-		return f.stats.medium_attack
-	if input.light_attack and f.stats.light_attack:
-		return f.stats.light_attack
+	var w := weapon_of(f)
+	if input.defense and w.defense:
+		return w.defense
+	if input.heavy_attack and w.heavy_attack:
+		return w.heavy_attack
+	if input.medium_attack and w.medium_attack:
+		return w.medium_attack
+	if input.light_attack and w.light_attack:
+		return w.light_attack
 	return null
+
+
+## The fighter's equipped weapon, or the default weapon (Fists) if none.
+func weapon_of(f: FighterState) -> WeaponData:
+	return f.stats.weapon if f.stats.weapon else config.default_weapon
 
 
 ## Whether the fighter can start this action right now, including cancels.

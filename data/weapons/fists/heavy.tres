@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_script")
-id = &"heavy_attack"
-display_name = "Heavy Attack"
+id = &"fists_heavy"
+display_name = "Fists Heavy"
 kind = 0
 startup = 24
 active = 8
