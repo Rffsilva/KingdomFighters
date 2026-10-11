@@ -28,6 +28,7 @@ func _init() -> void:
 		test_full_gatling_is_a_true_combo,
 		test_hitstop_freezes_both_fighters,
 		test_cancel_pressed_on_last_freeze_frame,
+		test_no_freeze_for_defender_that_does_not_flinch,
 		test_gatling_needs_contact,
 		test_gatling_works_on_block,
 		test_gatling_only_goes_up,
@@ -297,6 +298,19 @@ func test_hitstop_freezes_both_fighters() -> void:
 	_check(player.hitstop_ticks == 0 and dummy.hitstop_ticks == 0, "freeze is over")
 	_check(player.action_tick > action_tick, "attacker's action resumed")
 	_check(dummy.stun_ticks < stun, "target's hitstun resumed")
+
+
+func test_no_freeze_for_defender_that_does_not_flinch() -> void:
+	var sim := _make_sim(50, FighterStats.Rank.ELITE)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
+	_check(player.hitstop_ticks > 0, "attacker still freezes")
+	_check(dummy.hitstop_ticks == 0, "elite hit by a light doesn't freeze")
+
+	var heavy_sim := _make_sim(50, FighterStats.Rank.ELITE)
+	_run(heavy_sim, FISTS.heavy_attack.startup + 1, {0: [_input("heavy"), null]})
+	_check(heavy_sim.fighters[1].hitstop_ticks > 0, "elite hit by a heavy freezes")
 
 
 func test_cancel_pressed_on_last_freeze_frame() -> void:

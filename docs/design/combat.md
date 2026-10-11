@@ -25,7 +25,9 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 - **Shield trade-off**: a shield gives the safer, sustained block but takes the off-hand slot.
 
 ## Hitstop (Hit Freeze)
-When an attack makes contact (hit or parry), **both fighters freeze** for a few frames, like in Street Fighter. It gives hits impact and makes cancels easy to input.
+When an attack makes contact (hit or parry), the fighters freeze for a few frames, like in Street Fighter. It gives hits impact and makes cancels easy to input.
+- **The attacker always freezes**, so cancels are always easy to input.
+- **The defender freezes only if the attack's poise makes it flinch.** Players always do. A Champion, Elite or Boss ignores the freeze from attacks below its rank, so several players can't freeze-lock a tough enemy in co-op.
 - Each attack has its own hitstop. Fists: light 8, medium 10, heavy 12 (variables).
 - During the freeze, action timers, hitstun/blockstun and buffer countdowns pause. The fighter who got hit shakes.
 - **Button presses during the freeze are kept**, and a cancel (gatling or dodge) comes out on the first frame after it. Because the defender's hitstun is frozen too, a cancel pressed anywhere in the freeze gives the same combo.

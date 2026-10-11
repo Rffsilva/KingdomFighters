@@ -193,8 +193,12 @@ func _resolve_hits() -> void:
 		var t := fighters[r.target]
 		var a := attacks[k]
 		f.contact = true
+		# The attacker always freezes; the defender only if the attack's poise
+		# is enough to make it flinch.
+		var flinches := poises[k] >= t.stats.flinch_threshold()
 		f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
-		t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
+		if flinches:
+			t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
 		if r.type == "parry":
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
@@ -206,7 +210,7 @@ func _resolve_hits() -> void:
 			f.chain_poise = a.poise
 		t.health_milli = maxi(0, t.health_milli - a.damage * 1000)
 		r["damage"] = a.damage
-		if poises[k] >= t.stats.flinch_threshold():
+		if flinches:
 			t.clear_action()
 			t.buffered = null
 			t.status = FighterState.Status.HITSTUN

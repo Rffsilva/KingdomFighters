@@ -104,3 +104,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Fists frame data changed by the user: light 4/3/6, medium 8/6/9, heavy 12/6/20.
 - 2026-10-11: Punishability rules dropped (whiff punish by the previous strength, unpunishable lights), along with their tests.
 - 2026-10-11: Hitstop: both fighters freeze on contact (Fists: light 8, medium 10, heavy 12). Cancels can be input during the freeze and come out right after it.
+- 2026-10-11: Hitstop on the defender only when the attack's poise makes it flinch. The attacker always freezes.
