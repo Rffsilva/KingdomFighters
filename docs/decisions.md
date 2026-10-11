@@ -95,3 +95,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Stamina doesn't regenerate during any frame of an action that costs Stamina. Movement, Supers and Ultimates don't stop it.
 - 2026-10-11: Gatling combos: light → medium → heavy → Skills/Supers, anything → Ultimate, canceled during AF. The chain keeps the poise of its first attack that hits. Gatling attacks cost 20% more Stamina. Replaces the old heavy → Skills/Supers on-contact cancel.
 - 2026-10-11: Gatlings only on contact. Supers and Ultimates keep their own poise in a chain. The +20% Stamina is flat, on every attack after the first.
+- 2026-10-11: Attacks made twice as committal: prototype light, medium and heavy frame data doubled (now 10/6/20, 14/6/28, 24/8/40), with hitstun and blockstun doubled so gatlings still combo.
