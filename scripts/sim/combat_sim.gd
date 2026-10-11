@@ -194,6 +194,8 @@ func hitbox_corners(f: FighterState) -> Array[Vector2i]:
 # --- Timers, regen, collisions ---
 
 func _advance_timers(f: FighterState) -> void:
+	# Stamina doesn't regenerate during any frame of an action that costs it.
+	var regen_stamina := not (f.status == FighterState.Status.ACTION and f.action.stamina_cost > 0)
 	match f.status:
 		FighterState.Status.ACTION:
 			f.action_tick += 1
@@ -205,8 +207,9 @@ func _advance_timers(f: FighterState) -> void:
 			if f.stun_ticks <= 0:
 				f.status = FighterState.Status.FREE
 
-	f.stamina_milli = mini(f.stats.max_stamina * 1000,
-		f.stamina_milli + f.stats.stamina_regen_per_second * 1000 / TICKS_PER_SECOND)
+	if regen_stamina:
+		f.stamina_milli = mini(f.stats.max_stamina * 1000,
+			f.stamina_milli + f.stats.stamina_regen_per_second * 1000 / TICKS_PER_SECOND)
 	f.health_milli = mini(f.stats.max_health * 1000,
 		f.health_milli + f.stats.health_regen_per_second * 1000 / TICKS_PER_SECOND)
 

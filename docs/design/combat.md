@@ -46,11 +46,23 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 
 ## Cancels
 - **On hit**, all attacks, Skills, Supers and Ultimates can be canceled into a **dodge**.
-- **On contact** (hit or block), **heavy attacks (RT)** can be canceled into **Skills, Supers and Ultimates**.
 - **Some Skills** can be canceled into **Supers and Ultimates**.
 - **Anything can be canceled into the Ultimate**, at any time, **including on whiff**.
 - Apart from the Ultimate, **nothing can be canceled on whiff**.
 - **Any dodge can be canceled into a Super** (either one), at any point of the dodge. This also makes A + X reliable (see [controls.md](controls.md)).
+
+## Combos: Gatlings
+Attacks chain into stronger ones by canceling during **any of their AF**:
+
+| From | Can cancel into |
+|---|---|
+| **Light** (RB) | Medium |
+| **Medium** (LB) | Heavy |
+| **Heavy** (RT) | Skills, Supers |
+| **Anything** | Ultimate |
+
+- **A gatling keeps the poise of its first attack that hits.** Start with a light and every attack in the chain counts as light. This makes players choose between long combos and staggering tougher enemies.
+- **Gatling attacks cost 20% more Stamina** (a variable).
 
 ## Dodge (A)
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.
@@ -68,6 +80,7 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 | **Special gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Skill damage |
 
 - **Stamina rule**: an action can only start if the character has **enough Stamina for its full cost**, and the **whole cost is paid when the action starts**. The only ongoing cost is the block's per-frame drain.
+- **Stamina doesn't regenerate during any frame (SF, AF, RF) of an action that costs Stamina.** Movement, Supers and Ultimates don't stop regeneration.
 - **Movement, Supers and Ultimates cost no Stamina**, so a combo can always end with a Super or Ultimate.
 
 ## Damage Types

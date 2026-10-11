@@ -27,7 +27,6 @@ Target: **Mac and Windows first**. Long term, also **PlayStation, Xbox, Switch, 
 ## Prototype-Only Choices
 These exist to make the prototype playable. They are not design decisions yet (see Open Questions in [decisions.md](decisions.md)).
 - **Input buffer**: a button press is remembered for 4 ticks (`input_buffer_ticks`) if the fighter can't act yet.
-- **Stamina and Health regenerate every tick**, including during actions.
 - **Keyboard bindings** for development (WASD, J, K, Space), plus debug keys: H hitboxes, P pause, `.` step one frame, R reset.
 - **Training dummy**: attacks toward the nearest fighter every 120 ticks with a slow, telegraphed strike, and refills its health on KO.
 - **Placeholder visuals**: circles for bodies; yellow outline = attack in SF, red box = attack in AF, white = dodge i-frames, blue ring = parry AF.

@@ -17,6 +17,7 @@ func _init() -> void:
 		test_dodge_active_frames_are_invulnerable,
 		test_dodge_is_invulnerable_from_first_frame,
 		test_action_needs_full_stamina_cost,
+		test_stamina_regen_pauses_during_stamina_actions,
 		test_dodge_cancel_on_hit,
 		test_no_dodge_cancel_on_whiff,
 		test_input_buffer_starts_action_when_free,
@@ -148,6 +149,22 @@ func test_action_needs_full_stamina_cost() -> void:
 	_run(sim, 1, {1: [_input("light"), null]})
 	_check(player.status == FighterState.Status.ACTION, "attack started with exact cost")
 	_check(player.stamina_milli < 1000, "whole cost paid on start")
+
+
+func test_stamina_regen_pauses_during_stamina_actions() -> void:
+	var sim := _make_sim(400)
+	var player := sim.fighters[0]
+	var a := PLAYER.light_attack
+	_run(sim, 1, {0: [_input("light"), null]})
+	var after_start := player.stamina_milli
+	_run(sim, a.total_frames() - 1)
+	_check(player.status == FighterState.Status.FREE, "attack finished")
+	_check(player.stamina_milli == after_start, "no regen during SF, AF or RF")
+	_run(sim, 1)
+	_check(player.stamina_milli > after_start, "regen resumes once free")
+	var before_move := player.stamina_milli
+	_run(sim, 1, {sim.tick: [_input("", 0), null]})
+	_check(player.stamina_milli > before_move, "moving doesn't stop regen")
 
 
 func test_dodge_cancel_on_hit() -> void:
