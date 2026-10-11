@@ -163,15 +163,17 @@ func _draw_hud() -> void:
 		if interval > 0:
 			_text(Vector2(940, 88), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
 		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.rank]
-		_text(Vector2(940, 110), "Rank: %s  (T to change)" % rank_name.capitalize(), 16)
+		_text(Vector2(940, 110), "Rank: %s  (F2 to change)" % rank_name.capitalize(), 16)
 
 	var header := "Tick %d" % sim.tick
 	if paused:
-		header += "   PAUSED  (. = step one frame)"
-	_text(Vector2(560, 30), header, 16)
+		header += "   PAUSED  (F4 = step one frame)"
+	if not show_hitboxes:
+		header += "   Hitboxes OFF (F1)"
+	_text(Vector2(500, 30), header, 16)
 	_text(Vector2(20, 700),
 		"Move: stick / WASD   Light: RB / J   Medium: LB / L   Heavy: RT / I   Parry: LT / K   Dodge: A / Space"
-		+ "      H hitboxes  P pause  . step  R reset", 14, Color(1, 1, 1, 0.6))
+		+ "     F1 hitboxes  F2 rank  F3 pause  F4 step  F5 reset", 14, Color(1, 1, 1, 0.6))
 
 
 func _status_text(f: FighterState) -> String:

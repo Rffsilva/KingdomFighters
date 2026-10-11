@@ -20,11 +20,12 @@ static func register() -> void:
 	_add("defense", TRIGGER_DEADZONE, [_key(KEY_K), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])
 	_add("dodge", 0.5, [_key(KEY_SPACE), _button(JOY_BUTTON_A)])
 
-	_add("debug_hitboxes", 0.5, [_key(KEY_H)])
-	_add("debug_pause", 0.5, [_key(KEY_P)])
-	_add("debug_step", 0.5, [_key(KEY_PERIOD)])
-	_add("debug_reset", 0.5, [_key(KEY_R), _button(JOY_BUTTON_BACK)])
-	_add("debug_dummy_rank", 0.5, [_key(KEY_T)])
+	# Debug keys sit on F1-F5, away from the attack keys, so they aren't hit by accident.
+	_add("debug_hitboxes", 0.5, [_key(KEY_F1)])
+	_add("debug_dummy_rank", 0.5, [_key(KEY_F2)])
+	_add("debug_pause", 0.5, [_key(KEY_F3)])
+	_add("debug_step", 0.5, [_key(KEY_F4)])
+	_add("debug_reset", 0.5, [_key(KEY_F5), _button(JOY_BUTTON_BACK)])
 
 
 static func _add(action: StringName, deadzone: float, events: Array[InputEvent]) -> void:
