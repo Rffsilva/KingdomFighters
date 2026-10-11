@@ -101,3 +101,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Rule of thumb: every attack is punishable on whiff by the previous strength after walking in a little (8 frames). Recovery lowered to fit: light 10/6/19, medium 14/6/19, heavy 24/8/23.
 - 2026-10-11: Lights can't be punished: light RF lowered to 10 (no longer than the fastest attack's SF). Light is now 10/6/10.
 - 2026-10-11: The prototype's attacks and parry are the **Fists** weapon, used by any character with no weapon equipped.
+- 2026-10-11: A one-handed weapon with an empty off hand is a single weapon (all 4 moves from it). Fists only apply when both hands are empty.

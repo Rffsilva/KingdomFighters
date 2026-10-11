@@ -15,7 +15,8 @@
 - Weapons and sets are changed in the **menu**, like in Dark Souls.
 
 ### Fists (default weapon)
-- **Fists are the weapon of any character with no weapon equipped.**
+- **Fists are the weapon of any character with no weapon equipped** (both hands empty).
+- **An empty hand next to a weapon is not a fist.** A one-handed weapon with an empty off hand counts as a single weapon: it provides all 4 moves.
 - Like every weapon, Fists have a light, medium and heavy attack, and a parry.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Poise |
