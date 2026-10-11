@@ -56,7 +56,7 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 	var pressed := _pressed_action(f, input)
 	if pressed:
 		f.buffered = pressed
-		f.buffer_ticks = config.input_buffer_ticks
+		f.buffer_ticks = buffer_frames_early(pressed) + 1
 	if f.buffered and can_start(f, f.buffered):
 		_start_action(f, f.buffered, input.move_dir)
 		f.buffered = null
@@ -84,6 +84,13 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 ## The fighter's equipped weapon, or the default weapon (Fists) if none.
 func weapon_of(f: FighterState) -> WeaponData:
 	return f.stats.weapon if f.stats.weapon else config.default_weapon
+
+
+## How many frames early this action can be pressed and still come out.
+func buffer_frames_early(a: ActionData) -> int:
+	if a.kind == ActionData.Kind.DODGE:
+		return config.dodge_buffer_frames_early
+	return config.input_buffer_frames_early
 
 
 ## Whether the fighter can start this action right now, including cancels.

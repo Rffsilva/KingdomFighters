@@ -23,6 +23,7 @@ func _init() -> void:
 		test_dodge_cancel_on_hit,
 		test_no_dodge_cancel_on_whiff,
 		test_input_buffer_starts_action_when_free,
+		test_dodge_has_longer_buffer,
 		test_gatling_light_into_medium_on_hit,
 		test_full_gatling_is_a_true_combo,
 		test_gatling_needs_contact,
@@ -223,17 +224,29 @@ func test_no_dodge_cancel_on_whiff() -> void:
 
 
 func test_input_buffer_starts_action_when_free() -> void:
+	var early := CONFIG.input_buffer_frames_early
+	_check(_buffered_press_starts("light", early), "light pressed %d frames early comes out" % early)
+	_check(not _buffered_press_starts("light", early + 1), "light pressed %d frames early is dropped" % (early + 1))
+
+
+func test_dodge_has_longer_buffer() -> void:
+	var early := CONFIG.dodge_buffer_frames_early
+	_check(early > CONFIG.input_buffer_frames_early, "dodge buffer is longer")
+	_check(_buffered_press_starts("dodge", early), "dodge pressed %d frames early comes out" % early)
+	_check(not _buffered_press_starts("dodge", early + 1), "dodge pressed %d frames early is dropped" % (early + 1))
+
+
+## Whiffs a light, presses `button` `frames_early` ticks before the light ends,
+## and returns whether that action started on the first free tick.
+func _buffered_press_starts(button: String, frames_early: int) -> bool:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
-	var a := FISTS.light_attack
-	# Press again 2 ticks before the first attack ends.
-	_run(sim, a.total_frames() + 1, {
+	var first_free := FISTS.light_attack.total_frames()
+	_run(sim, first_free + 1, {
 		0: [_input("light"), null],
-		a.total_frames() - 2: [_input("light"), null],
+		first_free - frames_early: [_input(button), null],
 	})
-	# Started on tick total_frames(), so one tick has elapsed in it.
-	_check(player.status == FighterState.Status.ACTION and player.action_tick == 1,
-		"second attack started on the first free tick")
+	return player.status == FighterState.Status.ACTION and player.action_tick == 1
 
 
 func test_gatling_light_into_medium_on_hit() -> void:

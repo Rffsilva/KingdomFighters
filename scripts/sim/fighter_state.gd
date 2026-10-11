@@ -31,6 +31,8 @@ var chain_length := 0
 var chain_poise := -1
 
 var stun_ticks := 0
+## The last pressed action that hasn't started yet, and how many more ticks
+## (including the current one) it stays in the buffer.
 var buffered: ActionData
 var buffer_ticks := 0
 

@@ -150,6 +150,9 @@ func _draw_hud() -> void:
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.stats.max_health, HITSTUN_COLOR)
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.stats.max_stamina, Color("7bd88f"))
 	_text(Vector2(20, 92), _status_text(player), 18)
+	if player.buffered:
+		_text(Vector2(20, 140), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
+			16, Color(1, 1, 1, 0.7))
 	if player.status == FighterState.Status.ACTION and player.chain_length > 1:
 		var poise_name: String = ActionData.Poise.keys()[sim.attack_poise(player)]
 		_text(Vector2(20, 116), "Gatling x%d   (%s poise)" % [player.chain_length, poise_name.capitalize()],

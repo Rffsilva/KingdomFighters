@@ -5,7 +5,8 @@
 
 [resource]
 script = ExtResource("1_script")
-input_buffer_ticks = 4
+input_buffer_frames_early = 4
+dodge_buffer_frames_early = 7
 default_weapon = ExtResource("2_fists")
 gatling_stamina_percent = 120
 arena_half_width = 560

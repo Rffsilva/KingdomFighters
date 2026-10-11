@@ -24,6 +24,14 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 - SF, AF and RF of parries and blocks depend on the weapon or shield, and are **not** affected by Dexterity.
 - **Shield trade-off**: a shield gives the safer, sustained block but takes the off-hand slot.
 
+## Input Buffer
+Like SF6, a button pressed while the character can't act yet is remembered and comes out on the first frame it's allowed. This includes cancels: pressing medium a few frames before a light connects makes the gatling come out as soon as possible.
+- **Actions can be pressed up to 4 frames early** (a 5-frame window).
+- **The dodge can be pressed up to 7 frames early** (an 8-frame window), like dashes and wakeup reversals in SF6.
+- The newest press replaces an older one. Movement is never buffered.
+- The direction of a buffered action is read when it starts, not when the button was pressed.
+- Both windows are variables.
+
 ## Hitstun, Poise and Hyperarmor
 - Getting hit causes **hitstun**. Defending causes **blockstun**.
 - **Players have no poise.** Hitstun is tuned so poise isn't needed.
@@ -70,7 +78,7 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
   - Heavy is punishable by medium, and medium by light.
   - So: **RF ≥ walk-in frames + SF of the punishing attack + 1**.
 - **Lights can't be punished.** A light's RF must be no longer than the fastest attack's SF, so the attacker can always act before a punish lands.
-- Fists follow the rules: light `10 / 6 / 10`, medium `14 / 6 / 19`, heavy `24 / 8 / 23`. Tests check both rules.
+- Tests check both rules against the Fists. With the current Fists (light `4 / 3 / 6`, medium `8 / 6 / 9`, heavy `12 / 6 / 20`), the medium is **not** punishable by the light: it would need RF ≥ 13. See Open Questions.
 
 ## Dodge (A)
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.
