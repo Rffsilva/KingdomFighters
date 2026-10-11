@@ -1,7 +1,8 @@
 # Decisions, Open Questions and Later
 
 ## Open Questions
-_(None right now. Add new ones here as they come up.)_
+- **Input buffer for single-button actions**: The prototype remembers a press for 4 ticks if the fighter can't act yet (e.g. pressing attack just before recovery ends). Without it, early presses are lost. Keep it, and how long?
+- **Regen during actions**: Should Stamina keep regenerating while attacking or dodging, or pause during actions (as in Souls games)? The prototype regenerates every tick.
 
 ## Later
 - **Perfect parry / block**: a bonus for defending within the first few AF.

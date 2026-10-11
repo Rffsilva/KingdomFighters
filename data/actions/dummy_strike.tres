@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dummy_strike"
+display_name = "Dummy Strike"
+kind = 0
+startup = 20
+active = 4
+recovery = 24
+stamina_cost = 0
+damage = 15
+hitstun = 20
+blockstun = 14
+poise = 2
+reach = 44
+half_width = 26
+move_speed = 0

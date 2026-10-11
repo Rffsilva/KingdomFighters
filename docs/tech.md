@@ -12,3 +12,22 @@ Target: **Mac and Windows first**. Long term, also **PlayStation, Xbox, Switch, 
 - The simulation runs at a **fixed 60 ticks per second**. All frame data is counted in ticks, independent of the screen's refresh rate.
 - The **combat simulation is deterministic** and separate from rendering. This keeps frame data exact and leaves room for **rollback netcode** in online co-op, which is how fighting games make online timing feel fair.
 - **Data-driven content**: weapons, shields, armor, Skills, Supers, Ultimates and enemies are defined as data (frame data, costs, cancels, poise, scaling formulas), not code.
+
+## How the Simulation Works
+- `CombatSim.step()` advances exactly one tick. Order within a tick:
+  1. Read input. Start buffered actions if allowed (including cancels), otherwise move.
+  2. Apply action movement (e.g. the dodge dash during SF and AF).
+  3. Resolve hits. All connections are collected first, then applied, so two attacks landing on the same tick **trade**.
+  4. Advance action and stun timers, regenerate Health and Stamina.
+  5. Push overlapping fighters apart and keep them inside the arena.
+- **Units**: positions are in 1/100 px. Health and Stamina are stored ×1000. Directions are integer vectors scaled by 1000. This keeps everything in integers.
+- **Hitboxes**: a rectangle in front of the attacker on the ground plane (reach + half-width); bodies are circles.
+- Tick 0 of an action is its first SF frame. With startup 5, the attack's first active frame is the 6th tick.
+
+## Prototype-Only Choices
+These exist to make the prototype playable. They are not design decisions yet (see Open Questions in [decisions.md](decisions.md)).
+- **Input buffer**: a button press is remembered for 4 ticks (`input_buffer_ticks`) if the fighter can't act yet.
+- **Stamina and Health regenerate every tick**, including during actions.
+- **Keyboard bindings** for development (WASD, J, K, Space), plus debug keys: H hitboxes, P pause, `.` step one frame, R reset.
+- **Training dummy**: attacks toward the nearest fighter every 120 ticks with a slow, telegraphed strike, and refills its health on KO.
+- **Placeholder visuals**: circles for bodies; yellow outline = attack in SF, red box = attack in AF, white = dodge i-frames, blue ring = parry AF.

@@ -1,0 +1,200 @@
+extends Node2D
+## Draws the combat sim with placeholder shapes and a debug HUD.
+## Read-only: it never changes the sim, so art can be replaced freely.
+
+## Squashes the vertical axis to fake the angled isometric camera.
+## Closer to 1.0 = steeper camera.
+const Y_SCALE := 0.8
+const ARENA_CENTER := Vector2(640, 390)
+const GRID_STEP := 80
+const POPUP_LIFE := 45
+
+const FIGHTER_COLORS: Array[Color] = [Color("2ec4b6"), Color("b5835a")]
+const STARTUP_COLOR := Color("ffb347")
+const HITBOX_ACTIVE_COLOR := Color(1.0, 0.2, 0.2, 0.45)
+const HITBOX_STARTUP_COLOR := Color(1.0, 0.85, 0.2, 0.9)
+const PARRY_COLOR := Color("6ec6ff")
+const HITSTUN_COLOR := Color("ff5a5a")
+const BLOCKSTUN_COLOR := Color("8fc9ff")
+
+var sim: CombatSim
+var show_hitboxes := true
+var paused := false
+var _popups: Array[Dictionary] = []
+var _font: Font
+
+
+func _ready() -> void:
+	_font = ThemeDB.fallback_font
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func clear_popups() -> void:
+	_popups.clear()
+
+
+## Called after every sim step with that step's events.
+func on_step(events: Array[Dictionary]) -> void:
+	for p in _popups:
+		p.age += 1
+	_popups = _popups.filter(func(p): return p.age < POPUP_LIFE)
+	for e in events:
+		var target: FighterState = sim.fighters[e.target]
+		match e.type:
+			"hit":
+				_popups.append(_popup("-%d" % e.damage, target.pos, HITSTUN_COLOR))
+			"parry":
+				_popups.append(_popup("PARRY", target.pos, PARRY_COLOR))
+			"evade":
+				_popups.append(_popup("DODGED", target.pos, Color.WHITE))
+			"ko":
+				_popups.append(_popup("KO", target.pos, Color.GOLD))
+
+
+func _popup(text: String, pos: Vector2i, color: Color) -> Dictionary:
+	return {"text": text, "pos": pos, "color": color, "age": 0}
+
+
+func to_screen(p: Vector2i) -> Vector2:
+	return ARENA_CENTER + Vector2(p.x, p.y * Y_SCALE) / CombatSim.UNITS_PER_PX
+
+
+func _draw() -> void:
+	if sim == null:
+		return
+	_draw_floor()
+	var order := range(sim.fighters.size())
+	order.sort_custom(func(a, b): return sim.fighters[a].pos.y < sim.fighters[b].pos.y)
+	for i in order:
+		_draw_fighter(i, sim.fighters[i])
+	_draw_popups()
+	_draw_hud()
+
+
+func _draw_floor() -> void:
+	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color("1b1a24"))
+	var hw := sim.config.arena_half_width
+	var hh := sim.config.arena_half_height
+	var u := CombatSim.UNITS_PER_PX
+	var corners := PackedVector2Array([
+		to_screen(Vector2i(-hw, -hh) * u), to_screen(Vector2i(hw, -hh) * u),
+		to_screen(Vector2i(hw, hh) * u), to_screen(Vector2i(-hw, hh) * u),
+	])
+	draw_colored_polygon(corners, Color("2b2838"))
+	var line := Color(1, 1, 1, 0.05)
+	for x in range(-hw, hw + 1, GRID_STEP):
+		draw_line(to_screen(Vector2i(x, -hh) * u), to_screen(Vector2i(x, hh) * u), line)
+	for y in range(-hh, hh + 1, GRID_STEP):
+		draw_line(to_screen(Vector2i(-hw, y) * u), to_screen(Vector2i(hw, y) * u), line)
+
+
+func _draw_fighter(i: int, f: FighterState) -> void:
+	var base := to_screen(f.pos)
+	var r := float(f.stats.body_radius)
+
+	draw_set_transform(base, 0.0, Vector2(1.0, Y_SCALE))
+	draw_circle(Vector2.ZERO, r * 1.1, Color(0, 0, 0, 0.35))
+	draw_set_transform(Vector2.ZERO)
+
+	var p := f.phase()
+	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK:
+		var pts := PackedVector2Array()
+		for c in sim.hitbox_corners(f):
+			pts.append(to_screen(c))
+		if p == FighterState.Phase.ACTIVE:
+			draw_colored_polygon(pts, HITBOX_ACTIVE_COLOR)
+		elif p == FighterState.Phase.STARTUP:
+			pts.append(pts[0])
+			draw_polyline(pts, HITBOX_STARTUP_COLOR, 2.0)
+
+	var center := base - Vector2(0, r * 1.3)
+	var color := FIGHTER_COLORS[i % FIGHTER_COLORS.size()]
+	if f.is_invulnerable():
+		color = Color.WHITE
+	elif f.status == FighterState.Status.HITSTUN:
+		color = HITSTUN_COLOR
+	elif f.status == FighterState.Status.BLOCKSTUN:
+		color = BLOCKSTUN_COLOR
+	elif p == FighterState.Phase.STARTUP:
+		color = color.lerp(STARTUP_COLOR, 0.5)
+	elif p == FighterState.Phase.RECOVERY:
+		color = color.darkened(0.4)
+	draw_circle(center, r, color)
+	draw_arc(center, r, 0.0, TAU, 32, Color(0, 0, 0, 0.6), 2.0)
+
+	var dir := Vector2(Facing.VECTORS[f.facing])
+	var screen_dir := Vector2(dir.x, dir.y * Y_SCALE).normalized()
+	draw_line(center, center + screen_dir * (r + 10.0), Color.BLACK, 3.0)
+
+	if f.is_parrying():
+		draw_arc(center, r + 8.0, 0.0, TAU, 32, PARRY_COLOR, 4.0)
+
+	var bar := Rect2(center + Vector2(-22, -r - 14), Vector2(44, 5))
+	draw_rect(bar, Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.stats.max_health, bar.size.y)), HITSTUN_COLOR)
+
+
+func _draw_popups() -> void:
+	for p in _popups:
+		var pos := to_screen(p.pos) - Vector2(16, 60 + p.age)
+		var c: Color = p.color
+		c.a = 1.0 - float(p.age) / POPUP_LIFE
+		draw_string(_font, pos, p.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, c)
+
+
+func _draw_hud() -> void:
+	var player := sim.fighters[0]
+	_draw_bar(Vector2(20, 20), "Health", player.health(), player.stats.max_health, HITSTUN_COLOR)
+	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.stats.max_stamina, Color("7bd88f"))
+	_text(Vector2(20, 92), _status_text(player), 18)
+
+	if sim.fighters.size() > 1:
+		var dummy := sim.fighters[1]
+		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.stats.max_health, HITSTUN_COLOR)
+		_text(Vector2(940, 66), _status_text(dummy), 16)
+		var interval := dummy.stats.ai_attack_interval
+		if interval > 0:
+			_text(Vector2(940, 88), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
+
+	var header := "Tick %d" % sim.tick
+	if paused:
+		header += "   PAUSED  (. = step one frame)"
+	_text(Vector2(560, 30), header, 16)
+	_text(Vector2(20, 700),
+		"Move: Left stick / WASD    Light attack: RB / J    Parry: LT / K    Dodge: A / Space"
+		+ "        H hitboxes   P pause   . step   R reset", 14, Color(1, 1, 1, 0.6))
+
+
+func _status_text(f: FighterState) -> String:
+	match f.status:
+		FighterState.Status.HITSTUN:
+			return "HITSTUN  %d" % f.stun_ticks
+		FighterState.Status.BLOCKSTUN:
+			return "BLOCKSTUN  %d" % f.stun_ticks
+		FighterState.Status.ACTION:
+			var a := f.action
+			var t := f.action_tick
+			var phase_text: String
+			match f.phase():
+				FighterState.Phase.STARTUP:
+					phase_text = "SF %d/%d" % [t + 1, a.startup]
+				FighterState.Phase.ACTIVE:
+					phase_text = "AF %d/%d" % [t - a.startup + 1, a.active]
+				_:
+					phase_text = "RF %d/%d" % [t - a.startup - a.active + 1, a.recovery]
+			return "%s   %s   (%s)" % [a.display_name, phase_text, a.frame_data_text()]
+	return "Free"
+
+
+func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: Color) -> void:
+	var size := Vector2(240, 18)
+	draw_rect(Rect2(pos, size), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(pos, Vector2(size.x * value / max_value, size.y)), color)
+	_text(pos + Vector2(6, 14), "%s  %d / %d" % [label, value, max_value], 14)
+
+
+func _text(pos: Vector2, text: String, size: int, color := Color.WHITE) -> void:
+	draw_string(_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)

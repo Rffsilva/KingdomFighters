@@ -1,0 +1,293 @@
+class_name CombatSim
+extends RefCounted
+## Deterministic combat simulation. Advances exactly one tick per step(),
+## using only integer math, so the same inputs always give the same result.
+## Knows nothing about rendering: the view only reads its state.
+
+const TICKS_PER_SECOND := 60
+const UNITS_PER_PX := 100
+
+var config: SimConfig
+var fighters: Array[FighterState] = []
+var tick := 0
+## What happened during the last step: hits, parries, evades, KOs.
+var events: Array[Dictionary] = []
+
+
+func _init(sim_config: SimConfig) -> void:
+	config = sim_config
+
+
+func add_fighter(stats: FighterStats, pos_px: Vector2i, facing: int) -> int:
+	var f := FighterState.new(stats)
+	f.pos = pos_px * UNITS_PER_PX
+	f.facing = facing
+	fighters.append(f)
+	return fighters.size() - 1
+
+
+## Advances one tick. inputs[i] is the input of fighters[i]; missing entries
+## mean no input. AI-controlled fighters ignore their entry.
+func step(inputs: Array[SimInput]) -> void:
+	events.clear()
+	for i in fighters.size():
+		var input: SimInput
+		if fighters[i].stats.ai_attack_interval > 0:
+			input = _ai_input(i)
+		elif i < inputs.size() and inputs[i] != null:
+			input = inputs[i]
+		else:
+			input = SimInput.new()
+		_handle_input(fighters[i], input)
+	for f in fighters:
+		_apply_action_motion(f)
+	_resolve_hits()
+	for f in fighters:
+		_advance_timers(f)
+	_separate_fighters()
+	for f in fighters:
+		_clamp_to_arena(f)
+	tick += 1
+
+
+# --- Input and actions ---
+
+func _handle_input(f: FighterState, input: SimInput) -> void:
+	var pressed := _pressed_action(f, input)
+	if pressed:
+		f.buffered = pressed
+		f.buffer_ticks = config.input_buffer_ticks
+	if f.buffered and can_start(f, f.buffered):
+		_start_action(f, f.buffered, input.move_dir)
+		f.buffered = null
+		f.buffer_ticks = 0
+	if f.status == FighterState.Status.FREE and input.move_dir != Facing.NONE:
+		f.facing = input.move_dir
+		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(f.stats.move_speed) / Facing.SCALE
+
+
+func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
+	if input.dodge and f.stats.dodge:
+		return f.stats.dodge
+	if input.defense and f.stats.defense:
+		return f.stats.defense
+	if input.light_attack and f.stats.light_attack:
+		return f.stats.light_attack
+	return null
+
+
+## Whether the fighter can start this action right now, including cancels.
+func can_start(f: FighterState, a: ActionData) -> bool:
+	if f.stamina_milli < a.stamina_cost * 1000:
+		return false
+	match f.status:
+		FighterState.Status.FREE:
+			return true
+		FighterState.Status.ACTION:
+			# On hit, attacks can be canceled into a dodge.
+			return (a.kind == ActionData.Kind.DODGE
+				and f.action.kind == ActionData.Kind.ATTACK
+				and f.action.dodge_cancel_on_hit
+				and f.hit_landed)
+	return false
+
+
+func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
+	if dir != Facing.NONE:
+		f.facing = dir
+	f.clear_action()
+	f.status = FighterState.Status.ACTION
+	f.action = a
+	f.stamina_milli -= a.stamina_cost * 1000
+
+
+func _apply_action_motion(f: FighterState) -> void:
+	if f.status != FighterState.Status.ACTION or f.action.move_speed <= 0:
+		return
+	var p := f.phase()
+	if p == FighterState.Phase.STARTUP or p == FighterState.Phase.ACTIVE:
+		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(f.action.move_speed) / Facing.SCALE
+
+
+# --- Hits ---
+
+## Collects every connection first, then applies them, so two attacks that
+## land on the same tick both hit (a trade).
+func _resolve_hits() -> void:
+	var results: Array[Dictionary] = []
+	for i in fighters.size():
+		var f := fighters[i]
+		if not f.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE):
+			continue
+		for j in fighters.size():
+			if j == i or f.connected_with.has(j):
+				continue
+			var t := fighters[j]
+			if not hitbox_contains(f, t):
+				continue
+			if t.is_invulnerable():
+				if not f.evaded_by.has(j):
+					f.evaded_by.append(j)
+					events.append({"type": "evade", "attacker": i, "target": j})
+				continue
+			f.connected_with.append(j)
+			results.append({"type": "parry" if t.is_parrying() else "hit", "attacker": i, "target": j})
+
+	# Remember each attacker's action before any hit is applied: in a trade,
+	# applying the first hit clears the other attacker's action.
+	var attacks: Array[ActionData] = []
+	for r in results:
+		attacks.append(fighters[r.attacker].action)
+
+	for k in results.size():
+		var r := results[k]
+		var f := fighters[r.attacker]
+		var t := fighters[r.target]
+		var a := attacks[k]
+		f.contact = true
+		if r.type == "parry":
+			t.clear_action()
+			t.status = FighterState.Status.BLOCKSTUN
+			t.stun_ticks = a.blockstun
+			events.append(r)
+			continue
+		f.hit_landed = true
+		t.health_milli = maxi(0, t.health_milli - a.damage * 1000)
+		r["damage"] = a.damage
+		if a.poise >= t.stats.flinch_threshold():
+			t.clear_action()
+			t.buffered = null
+			t.status = FighterState.Status.HITSTUN
+			t.stun_ticks = a.hitstun
+		events.append(r)
+		if t.health_milli == 0:
+			events.append({"type": "ko", "target": r.target})
+			if t.stats.refill_on_ko:
+				t.health_milli = t.stats.max_health * 1000
+
+
+## The hitbox is a rectangle in front of the attacker: from its center out to
+## body radius + reach, and half_width to each side. Targets count as circles.
+func hitbox_contains(f: FighterState, t: FighterState) -> bool:
+	var dir := Facing.VECTORS[f.facing]
+	var rel := t.pos - f.pos
+	var forward := (rel.x * dir.x + rel.y * dir.y) / Facing.SCALE
+	var lateral := absi(rel.x * dir.y - rel.y * dir.x) / Facing.SCALE
+	var target_r := t.stats.body_radius * UNITS_PER_PX
+	var length := (f.stats.body_radius + f.action.reach) * UNITS_PER_PX
+	return (forward >= -target_r
+		and forward <= length + target_r
+		and lateral <= f.action.half_width * UNITS_PER_PX + target_r)
+
+
+## Corners of the current action's hitbox in sim units, for drawing.
+func hitbox_corners(f: FighterState) -> Array[Vector2i]:
+	var dir := Facing.VECTORS[f.facing]
+	var side := Vector2i(-dir.y, dir.x)
+	var length := (f.stats.body_radius + f.action.reach) * UNITS_PER_PX
+	var half := f.action.half_width * UNITS_PER_PX
+	var tip := f.pos + dir * length / Facing.SCALE
+	var offset := side * half / Facing.SCALE
+	return [f.pos - offset, tip - offset, tip + offset, f.pos + offset]
+
+
+# --- Timers, regen, collisions ---
+
+func _advance_timers(f: FighterState) -> void:
+	match f.status:
+		FighterState.Status.ACTION:
+			f.action_tick += 1
+			if f.action_tick >= f.action.total_frames():
+				f.status = FighterState.Status.FREE
+				f.clear_action()
+		FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
+			f.stun_ticks -= 1
+			if f.stun_ticks <= 0:
+				f.status = FighterState.Status.FREE
+
+	f.stamina_milli = mini(f.stats.max_stamina * 1000,
+		f.stamina_milli + f.stats.stamina_regen_per_second * 1000 / TICKS_PER_SECOND)
+	f.health_milli = mini(f.stats.max_health * 1000,
+		f.health_milli + f.stats.health_regen_per_second * 1000 / TICKS_PER_SECOND)
+
+	if f.buffer_ticks > 0:
+		f.buffer_ticks -= 1
+		if f.buffer_ticks == 0:
+			f.buffered = null
+
+
+func _separate_fighters() -> void:
+	for i in fighters.size():
+		for j in range(i + 1, fighters.size()):
+			var a := fighters[i]
+			var b := fighters[j]
+			var min_dist := (a.stats.body_radius + b.stats.body_radius) * UNITS_PER_PX
+			var d := b.pos - a.pos
+			var dist_sq := d.x * d.x + d.y * d.y
+			if dist_sq >= min_dist * min_dist:
+				continue
+			var dist := isqrt(dist_sq)
+			var push: Vector2i
+			if dist == 0:
+				push = Vector2i(min_dist, 0)
+			else:
+				push = d * (min_dist - dist) / dist
+			a.pos -= push / 2
+			b.pos += push - push / 2
+
+
+func _clamp_to_arena(f: FighterState) -> void:
+	var r := f.stats.body_radius
+	var hw := (config.arena_half_width - r) * UNITS_PER_PX
+	var hh := (config.arena_half_height - r) * UNITS_PER_PX
+	f.pos = Vector2i(clampi(f.pos.x, -hw, hw), clampi(f.pos.y, -hh, hh))
+
+
+# --- Training dummy AI ---
+
+## Every ai_attack_interval ticks, turns toward the nearest fighter and attacks.
+func _ai_input(i: int) -> SimInput:
+	var input := SimInput.new()
+	var f := fighters[i]
+	if (tick + 1) % f.stats.ai_attack_interval != 0:
+		return input
+	var nearest := -1
+	var best := 0
+	for j in fighters.size():
+		if j == i:
+			continue
+		var d := fighters[j].pos - f.pos
+		var dist_sq := d.x * d.x + d.y * d.y
+		if nearest == -1 or dist_sq < best:
+			nearest = j
+			best = dist_sq
+	if nearest != -1:
+		var d := fighters[nearest].pos - f.pos
+		input.move_dir = Facing.from_offset(d.x, d.y)
+	input.light_attack = true
+	return input
+
+
+# --- Helpers ---
+
+func _units_per_tick(px_per_second: int) -> int:
+	return px_per_second * UNITS_PER_PX / TICKS_PER_SECOND
+
+
+static func isqrt(n: int) -> int:
+	if n < 2:
+		return n
+	var x := n
+	var y := (x + 1) / 2
+	while y < x:
+		x = y
+		y = (x + n / x) / 2
+	return x
+
+
+## A stable text dump of the whole sim, used to check determinism.
+func snapshot() -> String:
+	var parts: Array[String] = [str(tick)]
+	for f in fighters:
+		parts.append(f.snapshot())
+	return "\n".join(parts)

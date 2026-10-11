@@ -1,0 +1,216 @@
+extends SceneTree
+## Headless tests for the combat sim. Run with:
+##   godot --headless --script res://tests/test_combat_sim.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+
+var _failures: Array[String] = []
+var _current := ""
+
+
+func _init() -> void:
+	var tests: Array[Callable] = [
+		test_light_attack_hits_on_first_active_frame,
+		test_parry_negates_damage_and_causes_blockstun,
+		test_dodge_active_frames_are_invulnerable,
+		test_action_needs_full_stamina_cost,
+		test_dodge_cancel_on_hit,
+		test_no_dodge_cancel_on_whiff,
+		test_input_buffer_starts_action_when_free,
+		test_elite_does_not_flinch_from_light_attack,
+		test_simultaneous_hits_trade,
+		test_same_inputs_give_same_result,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	if _failures.is_empty():
+		print("All %d tests passed." % tests.size())
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		print("%d of %d checks failed." % [_failures.size(), tests.size()])
+		quit(1)
+
+
+# --- Helpers ---
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+## Player at (0, 0) facing east, dummy (no AI) 50 px to the east facing west.
+func _make_sim(dummy_distance := 50, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	dummy.rank = dummy_rank
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, Vector2i(dummy_distance, 0), 4)
+	return sim
+
+
+func _input(button := "", dir := Facing.NONE) -> SimInput:
+	var input := SimInput.new()
+	input.move_dir = dir
+	input.light_attack = button == "light"
+	input.defense = button == "defense"
+	input.dodge = button == "dodge"
+	return input
+
+
+## Steps the sim. `schedule` maps tick -> [player input, dummy input].
+func _run(sim: CombatSim, ticks: int, schedule := {}) -> Array[Dictionary]:
+	var all_events: Array[Dictionary] = []
+	for _i in ticks:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		if schedule.has(sim.tick):
+			var entry: Array = schedule[sim.tick]
+			for k in entry.size():
+				if entry[k] != null:
+					inputs[k] = entry[k]
+		sim.step(inputs)
+		all_events.append_array(sim.events)
+	return all_events
+
+
+func _has_event(events: Array[Dictionary], type: String) -> bool:
+	return events.any(func(e): return e.type == type)
+
+
+# --- Tests ---
+
+func test_light_attack_hits_on_first_active_frame() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	var a := PLAYER.light_attack
+	_run(sim, a.startup, {0: [_input("light"), null]})
+	_check(dummy.health() == dummy.stats.max_health, "no damage during SF")
+	_run(sim, 1)
+	_check(dummy.health() == dummy.stats.max_health - a.damage, "damage on first AF tick")
+	_check(dummy.status == FighterState.Status.HITSTUN, "target is in hitstun")
+
+
+func test_parry_negates_damage_and_causes_blockstun() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var strike := DUMMY.light_attack
+	# The strike's first AF tick is `strike.startup`; parry so its AF covers it.
+	var parry_tick := strike.startup - PLAYER.defense.startup - 1
+	var events := _run(sim, strike.startup + 1, {
+		0: [null, _input("light", 4)],
+		parry_tick: [_input("defense"), null],
+	})
+	_check(_has_event(events, "parry"), "parry event")
+	_check(player.health() == PLAYER.max_health, "no damage taken")
+	_check(player.status == FighterState.Status.BLOCKSTUN, "defender is in blockstun")
+
+
+func test_dodge_active_frames_are_invulnerable() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var strike := DUMMY.light_attack
+	var dodge_tick := strike.startup - PLAYER.dodge.startup
+	var events := _run(sim, strike.startup + strike.active, {
+		0: [null, _input("light", 4)],
+		dodge_tick: [_input("dodge"), null],
+	})
+	_check(_has_event(events, "evade"), "evade event")
+	_check(not _has_event(events, "hit"), "no hit")
+	_check(player.health() == PLAYER.max_health, "no damage taken")
+
+
+func test_action_needs_full_stamina_cost() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	player.stamina_milli = (PLAYER.light_attack.stamina_cost - 1) * 1000
+	_run(sim, 1, {0: [_input("light"), null]})
+	_check(player.status == FighterState.Status.FREE, "attack did not start")
+	player.stamina_milli = PLAYER.light_attack.stamina_cost * 1000
+	_run(sim, 1, {1: [_input("light"), null]})
+	_check(player.status == FighterState.Status.ACTION, "attack started with exact cost")
+	_check(player.stamina_milli < 1000, "whole cost paid on start")
+
+
+func test_dodge_cancel_on_hit() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var a := PLAYER.light_attack
+	_run(sim, a.startup + 1, {0: [_input("light"), null]})
+	_check(player.hit_landed, "attack hit")
+	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
+	_check(player.status == FighterState.Status.ACTION and player.action.kind == ActionData.Kind.DODGE,
+		"dodge started during the attack")
+
+
+func test_no_dodge_cancel_on_whiff() -> void:
+	var sim := _make_sim(400)
+	var player := sim.fighters[0]
+	var a := PLAYER.light_attack
+	_run(sim, a.startup + 1, {0: [_input("light"), null]})
+	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
+	_check(player.action == a, "still in the light attack")
+	_run(sim, a.total_frames())
+	_check(player.status == FighterState.Status.FREE, "buffered dodge expired, fighter is free")
+
+
+func test_input_buffer_starts_action_when_free() -> void:
+	var sim := _make_sim(400)
+	var player := sim.fighters[0]
+	var a := PLAYER.light_attack
+	# Press again 2 ticks before the first attack ends.
+	_run(sim, a.total_frames() + 1, {
+		0: [_input("light"), null],
+		a.total_frames() - 2: [_input("light"), null],
+	})
+	# Started on tick total_frames(), so one tick has elapsed in it.
+	_check(player.status == FighterState.Status.ACTION and player.action_tick == 1,
+		"second attack started on the first free tick")
+
+
+func test_elite_does_not_flinch_from_light_attack() -> void:
+	var sim := _make_sim(50, FighterStats.Rank.ELITE)
+	var dummy := sim.fighters[1]
+	var a := PLAYER.light_attack
+	_run(sim, a.startup + 1, {0: [_input("light"), null]})
+	_check(dummy.health() == dummy.stats.max_health - a.damage, "elite takes damage")
+	_check(dummy.status == FighterState.Status.FREE, "elite does not flinch")
+
+
+func test_simultaneous_hits_trade() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var a := PLAYER.light_attack
+	var strike := DUMMY.light_attack
+	_run(sim, strike.startup + 1, {
+		0: [null, _input("light", 4)],
+		strike.startup - a.startup: [_input("light"), null],
+	})
+	_check(player.health() == PLAYER.max_health - strike.damage, "player took the strike")
+	_check(dummy.health() == dummy.stats.max_health - a.damage, "dummy took the light attack")
+
+
+func test_same_inputs_give_same_result() -> void:
+	var results: Array[String] = []
+	for _run_index in 2:
+		var sim := CombatSim.new(CONFIG)
+		sim.add_fighter(PLAYER, Vector2i(-120, 0), 0)
+		sim.add_fighter(DUMMY, Vector2i(80, 0), 4)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 12345
+		for _i in 3000:
+			var input := SimInput.new()
+			input.move_dir = rng.randi_range(-1, 7)
+			var roll := rng.randi_range(0, 19)
+			input.light_attack = roll == 0
+			input.defense = roll == 1
+			input.dodge = roll == 2
+			var inputs: Array[SimInput] = [input]
+			sim.step(inputs)
+		results.append(sim.snapshot())
+	_check(results[0] == results[1], "two runs with the same inputs end in the same state")

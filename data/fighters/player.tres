@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/actions/light_attack.tres" id="2_light"]
+[ext_resource type="Resource" path="res://data/actions/parry.tres" id="3_parry"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="4_dodge"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Player"
+max_health = 100
+max_stamina = 100
+health_regen_per_second = 1
+stamina_regen_per_second = 30
+move_speed = 150
+body_radius = 16
+rank = 0
+light_attack = ExtResource("2_light")
+defense = ExtResource("3_parry")
+dodge = ExtResource("4_dodge")
+refill_on_ko = true
+ai_attack_interval = 0

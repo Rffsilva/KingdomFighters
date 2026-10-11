@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/actions/dummy_strike.tres" id="2_strike"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Training Dummy"
+max_health = 200
+max_stamina = 100
+health_regen_per_second = 0
+stamina_regen_per_second = 0
+move_speed = 0
+body_radius = 18
+rank = 0
+light_attack = ExtResource("2_strike")
+refill_on_ko = true
+ai_attack_interval = 120

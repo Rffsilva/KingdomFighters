@@ -3,8 +3,19 @@
 An **action RPG** with a **roguelike** layer. The player names a **family of fighters** (like the Belmonts); each starts as a blank shell at level 1 and grows to their peak at level 60. **Souls-like combat with fighting-game frame data**, in **2D isometric** (like Diablo, steeper camera). Missions start from the player's castle, solo or in co-op.
 
 ## Project Status
-- The core design is done. Next step: a **combat prototype** in Godot.
+- The core design is done. A first **combat prototype** exists: one fighter with light attack, parry and dodge against a training dummy.
 - Only write code for what the user has asked for.
+
+## Commands
+- Run the game: `godot --path .`
+- Run the tests: `godot --headless --path . --script res://tests/test_combat_sim.gd`
+- After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
+
+## Code Layout
+- `scripts/sim/`: the deterministic combat simulation. Plain `RefCounted` classes, **integer math only**, no nodes, no rendering, no `Input`. Never use floats or engine time in here.
+- `scripts/game/`: everything engine-facing. Reads input, steps the sim once per physics tick, draws the state. Never changes sim state directly.
+- `data/`: tunable numbers as `.tres` resources (actions, fighters, config).
+- `tests/`: headless tests for the sim. Add a test for every new combat rule.
 
 ## Design Docs
 The full design lives in `docs/`. Read the relevant file before working on a system.

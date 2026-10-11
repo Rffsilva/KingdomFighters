@@ -1,0 +1,61 @@
+extends Node2D
+## Runs the combat prototype: reads the gamepad once per physics tick,
+## steps the sim, and hands the result to the view.
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+
+var sim: CombatSim
+var view: ArenaView
+var paused := false
+var step_once := false
+
+
+func _ready() -> void:
+	# The sim counts frames in physics ticks.
+	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
+	InputSetup.register()
+	view = ArenaView.new()
+	add_child(view)
+	_reset()
+
+
+func _reset() -> void:
+	sim = CombatSim.new(CONFIG)
+	sim.add_fighter(PLAYER, Vector2i(-120, 0), 0)
+	sim.add_fighter(DUMMY, Vector2i(80, 0), 4)
+	view.sim = sim
+	view.clear_popups()
+
+
+func _physics_process(_delta: float) -> void:
+	if paused and not step_once:
+		return
+	step_once = false
+	var inputs: Array[SimInput] = [_read_player_input()]
+	sim.step(inputs)
+	view.on_step(sim.events)
+
+
+func _read_player_input() -> SimInput:
+	var input := SimInput.new()
+	var stick := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	input.move_dir = Facing.from_stick(stick, 0.01)
+	input.light_attack = Input.is_action_just_pressed("light_attack")
+	input.defense = Input.is_action_just_pressed("defense")
+	input.dodge = Input.is_action_just_pressed("dodge")
+	return input
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_pause"):
+		paused = not paused
+		view.paused = paused
+	elif event.is_action_pressed("debug_step"):
+		step_once = true
+	elif event.is_action_pressed("debug_hitboxes"):
+		view.show_hitboxes = not view.show_hitboxes
+	elif event.is_action_pressed("debug_reset"):
+		_reset()

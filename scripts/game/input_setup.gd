@@ -1,0 +1,51 @@
+class_name InputSetup
+extends RefCounted
+## Registers the input actions in code, which is easier to read than the
+## input map in project.godot. The game is gamepad-only; the keyboard
+## bindings are for development.
+
+const STICK_DEADZONE := 0.3
+const TRIGGER_DEADZONE := 0.5
+
+
+static func register() -> void:
+	_add("move_left", STICK_DEADZONE, [_key(KEY_A), _key(KEY_LEFT), _axis(JOY_AXIS_LEFT_X, -1.0)])
+	_add("move_right", STICK_DEADZONE, [_key(KEY_D), _key(KEY_RIGHT), _axis(JOY_AXIS_LEFT_X, 1.0)])
+	_add("move_up", STICK_DEADZONE, [_key(KEY_W), _key(KEY_UP), _axis(JOY_AXIS_LEFT_Y, -1.0)])
+	_add("move_down", STICK_DEADZONE, [_key(KEY_S), _key(KEY_DOWN), _axis(JOY_AXIS_LEFT_Y, 1.0)])
+
+	_add("light_attack", 0.5, [_key(KEY_J), _button(JOY_BUTTON_RIGHT_SHOULDER)])
+	_add("defense", TRIGGER_DEADZONE, [_key(KEY_K), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])
+	_add("dodge", 0.5, [_key(KEY_SPACE), _button(JOY_BUTTON_A)])
+
+	_add("debug_hitboxes", 0.5, [_key(KEY_H)])
+	_add("debug_pause", 0.5, [_key(KEY_P)])
+	_add("debug_step", 0.5, [_key(KEY_PERIOD)])
+	_add("debug_reset", 0.5, [_key(KEY_R), _button(JOY_BUTTON_BACK)])
+
+
+static func _add(action: StringName, deadzone: float, events: Array[InputEvent]) -> void:
+	if InputMap.has_action(action):
+		InputMap.erase_action(action)
+	InputMap.add_action(action, deadzone)
+	for e in events:
+		InputMap.action_add_event(action, e)
+
+
+static func _key(code: Key) -> InputEvent:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	return e
+
+
+static func _button(button: JoyButton) -> InputEvent:
+	var e := InputEventJoypadButton.new()
+	e.button_index = button
+	return e
+
+
+static func _axis(axis: JoyAxis, value: float) -> InputEvent:
+	var e := InputEventJoypadMotion.new()
+	e.axis = axis
+	e.axis_value = value
+	return e
