@@ -3,6 +3,8 @@
 ## Open Questions
 - **Input buffer for single-button actions**: The prototype remembers a press for 4 ticks if the fighter can't act yet (e.g. pressing attack just before recovery ends). Without it, early presses are lost. Keep it, and how long?
 
+- **Punishable on block too?** The whiff rule is in place. On block (parry), attacks are currently safe or even plus: light 0, medium +4, heavy +2 for the attacker. That means a successful parry gives no chance to punish. Should blockstun be lowered so blocked attacks are punishable too?
+
 ## Later
 - **Perfect parry / block**: a bonus for defending within the first few AF.
 - **Family skill tree**, leveled across all family members.
@@ -96,3 +98,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Gatling combos: light → medium → heavy → Skills/Supers, anything → Ultimate, canceled during AF. The chain keeps the poise of its first attack that hits. Gatling attacks cost 20% more Stamina. Replaces the old heavy → Skills/Supers on-contact cancel.
 - 2026-10-11: Gatlings only on contact. Supers and Ultimates keep their own poise in a chain. The +20% Stamina is flat, on every attack after the first.
 - 2026-10-11: Attacks made twice as committal: prototype light, medium and heavy frame data doubled (now 10/6/20, 14/6/28, 24/8/40), with hitstun and blockstun doubled so gatlings still combo.
+- 2026-10-11: Rule of thumb: every attack is punishable on whiff by the previous strength after walking in a little (8 frames). Recovery lowered to fit: light 10/6/19, medium 14/6/19, heavy 24/8/23.

@@ -28,6 +28,7 @@ func _init() -> void:
 		test_gatling_only_goes_up,
 		test_gatling_only_during_active_frames,
 		test_gatling_keeps_first_hit_poise,
+		test_whiffs_are_punishable_by_previous_strength,
 		test_elite_does_not_flinch_from_light_attack,
 		test_simultaneous_hits_trade,
 		test_same_inputs_give_same_result,
@@ -308,6 +309,43 @@ func test_gatling_keeps_first_hit_poise() -> void:
 	var fresh := _make_sim(50, FighterStats.Rank.CHAMPION)
 	_run(fresh, medium.startup + 1, {0: [_input("medium"), null]})
 	_check(fresh.fighters[1].status == FighterState.Status.HITSTUN, "a medium on its own makes a champion flinch")
+
+
+## Design rule: a whiffed attack can be punished by the attack one strength
+## below (light by light) after walking in for PUNISH_WALK_TICKS.
+const PUNISH_WALK_TICKS := 8
+
+
+func test_whiffs_are_punishable_by_previous_strength() -> void:
+	_check_whiff_punish(PLAYER.light_attack, PLAYER.light_attack, "light by light")
+	_check_whiff_punish(PLAYER.medium_attack, PLAYER.light_attack, "medium by light")
+	_check_whiff_punish(PLAYER.heavy_attack, PLAYER.medium_attack, "heavy by medium")
+
+
+func _check_whiff_punish(move: ActionData, punish: ActionData, label: String) -> void:
+	var sim := CombatSim.new(CONFIG)
+	var r := PLAYER.body_radius
+	# Stand just outside the move's reach, so it whiffs.
+	var gap := r + move.reach + r + 3
+	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
+	sim.add_fighter(PLAYER, Vector2i(gap, 0), 4)
+	var attacker := sim.fighters[0]
+	var recovery_start := move.startup + move.active
+	var schedule := {0: [_input(move.id.trim_suffix("_attack")), null]}
+	for t in PUNISH_WALK_TICKS:
+		schedule[recovery_start + t] = [null, _input("", 4)]
+	var punish_tick := recovery_start + PUNISH_WALK_TICKS
+	schedule[punish_tick] = [null, _input(punish.id.trim_suffix("_attack"), 4)]
+
+	var landed_in_recovery := false
+	for _i in punish_tick + punish.startup + 1:
+		var phase_before := attacker.phase()
+		var events := _run(sim, 1, schedule)
+		for e in events:
+			if e.type == "hit" and e.attacker == 1:
+				landed_in_recovery = phase_before == FighterState.Phase.RECOVERY
+	_check(attacker.status == FighterState.Status.HITSTUN, "%s: punish hit" % label)
+	_check(landed_in_recovery, "%s: punish landed during recovery" % label)
 
 
 func test_elite_does_not_flinch_from_light_attack() -> void:
