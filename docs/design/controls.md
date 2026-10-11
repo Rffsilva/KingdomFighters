@@ -25,7 +25,6 @@
 
 ## Two-Button Inputs
 - **Rule for every two-button input**: the window to press the second button is the **SF of whatever action the first button started**. If the second button arrives in time, that action is replaced by the Super or Ultimate.
-  - A then X: the dodge has 0 SF, so there is no window. Super 1 comes out only if A and X land on the same frame, or through the fallback below.
+  - A then X: the dodge has 0 SF, so there is no SF window. Instead, **any dodge can be canceled into a Super at any point**, so pressing X during the dodge brings out **Super 1**.
   - B then Y (or Y then B): the Skill's SF is the window for **Super 2**.
   - RB then LB (or LB then RB): the attack's SF is the window for the **Ultimate**. Since anything can cancel into the Ultimate, a late second press still works.
-- Fallback: the dodge can also be canceled into the A + X Super.

@@ -2,7 +2,6 @@
 
 ## Open Questions
 - **Input buffer for single-button actions**: The prototype remembers a press for 4 ticks if the fighter can't act yet (e.g. pressing attack just before recovery ends). Without it, early presses are lost. Keep it, and how long?
-- **A + X input window**: With 0 SF on the dodge, A then X has no window, so Super 1 relies on canceling the dodge into it. Should the dodge-to-Super-1 cancel be allowed at any point of the dodge (including whiff), like the Ultimate?
 - **Regen during actions**: Should Stamina keep regenerating while attacking or dodging, or pause during actions (as in Souls games)? The prototype regenerates every tick.
 
 ## Later
@@ -93,3 +92,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: In co-op, breaking your chest means you leave. The others can keep fighting.
 - 2026-10-11: Design moved from CLAUDE.md into docs/. CLAUDE.md is now a short summary with links.
 - 2026-10-11: Dodge has 0 SF: i-frames start on frame 1. Total length unchanged (prototype: 0 / 10 / 10).
+- 2026-10-11: Any dodge can be canceled into a Super at any point. This replaces the A + X SF window, since the dodge has 0 SF.

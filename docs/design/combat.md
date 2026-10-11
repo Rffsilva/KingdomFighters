@@ -50,7 +50,7 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 - **Some Skills** can be canceled into **Supers and Ultimates**.
 - **Anything can be canceled into the Ultimate**, at any time, **including on whiff**.
 - Apart from the Ultimate, **nothing can be canceled on whiff**.
-- The **dodge** can be canceled into the **A + X Super** (a fallback for that input, see [controls.md](controls.md)).
+- **Any dodge can be canceled into a Super** (either one), at any point of the dodge. This also makes A + X reliable (see [controls.md](controls.md)).
 
 ## Dodge (A)
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.
