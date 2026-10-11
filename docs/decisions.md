@@ -1,9 +1,7 @@
 # Decisions, Open Questions and Later
 
 ## Open Questions
-- **Medium punish rule vs new Fists data**: With light `4 / 3 / 6` and medium `8 / 6 / 9`, a whiffed medium can't be punished by a light after an 8-frame walk-in (it would need RF ≥ 13). Raise the medium's RF, shorten the walk-in assumption, or drop the rule? The test for it currently fails.
-
-- **Punishable on block too?** The whiff rule is in place. On block (parry), attacks are currently safe or even plus: light 0, medium +4, heavy +2 for the attacker. That means a successful parry gives no chance to punish. Should blockstun be lowered so blocked attacks are punishable too?
+_(None right now. Add new ones here as they come up.)_
 
 ## Later
 - **Perfect parry / block**: a bonus for defending within the first few AF.
@@ -104,3 +102,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: A one-handed weapon with an empty off hand is a single weapon (all 4 moves from it). Fists only apply when both hands are empty.
 - 2026-10-11: SF6-style input buffer: actions can be pressed up to 4 frames early, the dodge up to 7.
 - 2026-10-11: Fists frame data changed by the user: light 4/3/6, medium 8/6/9, heavy 12/6/20.
+- 2026-10-11: Punishability rules dropped (whiff punish by the previous strength, unpunishable lights), along with their tests.

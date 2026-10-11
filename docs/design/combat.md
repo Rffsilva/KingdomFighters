@@ -73,13 +73,6 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 - **Supers and Ultimates keep their own poise** (super, ultimate) even inside a chain.
 - **Every attack after the first in a chain costs 20% more Stamina**, flat (it doesn't stack). The 20% is a variable.
 
-## Punishability (rule of thumb)
-- **Mediums and heavies can be punished on whiff by the attack one strength below**, after the punisher walks in a little (8 frames, a variable).
-  - Heavy is punishable by medium, and medium by light.
-  - So: **RF ≥ walk-in frames + SF of the punishing attack + 1**.
-- **Lights can't be punished.** A light's RF must be no longer than the fastest attack's SF, so the attacker can always act before a punish lands.
-- Tests check both rules against the Fists. With the current Fists (light `4 / 3 / 6`, medium `8 / 6 / 9`, heavy `12 / 6 / 20`), the medium is **not** punishable by the light: it would need RF ≥ 13. See Open Questions.
-
 ## Dodge (A)
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.
 - **The dodge has 0 SF: i-frames start on its very first frame.**
