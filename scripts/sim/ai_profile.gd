@@ -1,0 +1,41 @@
+class_name AiProfile
+extends Resource
+## How an AI-controlled fighter behaves. The AI only presses buttons, like a
+## player would: every rule of the sim applies to it the same way.
+## Distances are gaps between body edges, in pixels. Chances are in percent.
+
+@export_group("Engage")
+## The AI ignores fighters farther away than this.
+@export var aggro_range := 500
+## Gap kept from the target while waiting between attacks.
+@export var spacing := 70
+## How far the gap can drift from `spacing` before the AI steps in or out.
+@export var spacing_tolerance := 15
+## The AI steps this far inside an attack's reach before pressing it.
+@export var reach_margin := 8
+
+@export_group("Attacks")
+## How often each of the weapon's attacks is picked.
+@export var light_weight := 50
+@export var medium_weight := 30
+@export var heavy_weight := 20
+## Ticks to wait after an attack before picking the next one.
+@export var attack_cooldown_min := 40
+@export var attack_cooldown_max := 90
+## Chance to gatling into the next attack when one makes contact.
+@export var combo_percent := 50
+
+@export_group("Reactions")
+## Frames the AI needs to see an attack's SF (or a whiff's RF) before it can react.
+@export var reaction_frames := 8
+## Chances to parry or dodge an attack it sees coming.
+@export var parry_percent := 30
+@export var dodge_percent := 15
+## Chance to punish an attack that whiffed.
+@export var punish_percent := 60
+
+@export_group("Stamina")
+## Below this Stamina, the AI backs off...
+@export var retreat_stamina := 25
+## ...until it has this much again.
+@export var engage_stamina := 60

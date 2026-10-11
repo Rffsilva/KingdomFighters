@@ -6,6 +6,7 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
+const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -37,6 +38,17 @@ func _init() -> void:
 		test_elite_does_not_flinch_from_light_attack,
 		test_simultaneous_hits_trade,
 		test_same_inputs_give_same_result,
+		test_defeated_fighter_cannot_act_or_be_hit,
+		test_ai_closes_in_and_attacks_within_reach,
+		test_ai_waits_between_attacks,
+		test_ai_parries_an_attack_it_can_react_to,
+		test_ai_cannot_react_to_a_fast_attack,
+		test_ai_dodges_an_attack_it_can_react_to,
+		test_ai_punishes_a_whiff,
+		test_ai_backs_off_when_low_on_stamina,
+		test_ai_gatlings_on_contact,
+		test_ai_follows_stamina_rules,
+		test_ai_match_is_deterministic,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -66,6 +78,29 @@ func _make_sim(dummy_distance := 50, dummy_rank := FighterStats.Rank.NORMAL) -> 
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
 	sim.add_fighter(dummy, Vector2i(dummy_distance, 0), 4)
+	return sim
+
+
+## Player at (0, 0) facing east, Brigand `gap` px (body edge to body edge) to
+## the east facing west. `setup` can change the Brigand's AI profile.
+## `passive` makes it never attack or move on its own, to test its reactions.
+func _make_ai_sim(gap := 40, setup := func(_p: AiProfile): pass, passive := false) -> CombatSim:
+	var ai: AiProfile = BRIGAND.ai.duplicate()
+	if passive:
+		ai.attack_cooldown_min = 10000
+		ai.attack_cooldown_max = 10000
+		ai.spacing_tolerance = 1000
+		ai.parry_percent = 0
+		ai.dodge_percent = 0
+		ai.punish_percent = 0
+	setup.call(ai)
+	var brigand: FighterStats = BRIGAND.duplicate()
+	brigand.ai = ai
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
+	sim.add_fighter(brigand, Vector2i(PLAYER.body_radius + BRIGAND.body_radius + gap, 0), 4)
+	if passive:
+		sim.fighters[1].ai_cooldown = ai.attack_cooldown_max
 	return sim
 
 
@@ -429,3 +464,141 @@ func test_same_inputs_give_same_result() -> void:
 			sim.step(inputs)
 		results.append(sim.snapshot())
 	_check(results[0] == results[1], "two runs with the same inputs end in the same state")
+
+
+func test_defeated_fighter_cannot_act_or_be_hit() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	dummy.stats.refill_on_ko = false
+	dummy.health_milli = 1000
+	var a := FISTS.light_attack
+	var events := _run(sim, a.startup + 1, {0: [_input("light"), null]})
+	_check(_has_event(events, "ko"), "KO event")
+	_check(dummy.status == FighterState.Status.KO, "fighter is defeated")
+	events = _run(sim, 60, {
+		sim.tick + 20: [_input("light"), _input("light", 4)],
+	})
+	_check(not _has_event(events, "hit"), "a defeated fighter isn't hit")
+	_check(dummy.status == FighterState.Status.KO, "a defeated fighter doesn't act")
+
+
+func test_ai_closes_in_and_attacks_within_reach() -> void:
+	var sim := _make_ai_sim(300, func(p: AiProfile):
+		p.medium_weight = 0
+		p.heavy_weight = 0)
+	var brigand := sim.fighters[1]
+	var light := BRIGAND.weapon.light_attack
+	var attack_gap := -1
+	for _i in 300:
+		_run(sim, 1)
+		if brigand.status == FighterState.Status.ACTION:
+			attack_gap = sim.gap_px(brigand, sim.fighters[0])
+			break
+	_check(attack_gap >= 0, "the AI attacked")
+	_check(brigand.action == light, "with the attack it picked")
+	_check(attack_gap <= light.reach, "from within reach (gap %d)" % attack_gap)
+
+
+func test_ai_waits_between_attacks() -> void:
+	var cooldown := 60
+	var sim := _make_ai_sim(20, func(p: AiProfile):
+		p.attack_cooldown_min = cooldown
+		p.attack_cooldown_max = cooldown
+		p.combo_percent = 0
+		p.medium_weight = 0
+		p.heavy_weight = 0)
+	var brigand := sim.fighters[1]
+	var starts: Array[int] = []
+	var serial := 0
+	for _i in 200:
+		_run(sim, 1)
+		if brigand.status == FighterState.Status.ACTION and brigand.action_serial != serial:
+			serial = brigand.action_serial
+			starts.append(sim.tick)
+	_check(starts.size() >= 2, "the AI attacked more than once")
+	if starts.size() >= 2:
+		_check(starts[1] - starts[0] >= cooldown, "waited the cooldown between attacks")
+
+
+func test_ai_parries_an_attack_it_can_react_to() -> void:
+	var sim := _make_ai_sim(30, func(p: AiProfile): p.parry_percent = 100, true)
+	var heavy := FISTS.heavy_attack
+	_check(heavy.startup >= BRIGAND.ai.reaction_frames + BRIGAND.weapon.defense.startup,
+		"the heavy is slow enough to react to")
+	var events := _run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
+	_check(_has_event(events, "parry"), "the AI parried the heavy")
+	_check(sim.fighters[1].health() == BRIGAND.max_health, "no damage taken")
+
+
+func test_ai_cannot_react_to_a_fast_attack() -> void:
+	var sim := _make_ai_sim(20, func(p: AiProfile): p.parry_percent = 100, true)
+	var light := FISTS.light_attack
+	_check(light.startup < BRIGAND.ai.reaction_frames, "the light is faster than the AI's reaction")
+	var events := _run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(_has_event(events, "hit"), "the light hit")
+
+
+func test_ai_dodges_an_attack_it_can_react_to() -> void:
+	var sim := _make_ai_sim(30, func(p: AiProfile): p.dodge_percent = 100, true)
+	var heavy := FISTS.heavy_attack
+	var events := _run(sim, heavy.startup + heavy.active, {0: [_input("heavy"), null]})
+	_check(not _has_event(events, "hit"), "the heavy didn't hit")
+	_check(sim.fighters[1].action_serial != 0, "the AI dodged")
+
+
+func test_ai_punishes_a_whiff() -> void:
+	var sim := _make_ai_sim(20, func(p: AiProfile): p.punish_percent = 100, true)
+	var player := sim.fighters[0]
+	var heavy := FISTS.heavy_attack
+	# Whiff the heavy facing away from the Brigand.
+	var events := _run(sim, heavy.total_frames(), {0: [_input("heavy", 4), null]})
+	_check(_has_event(events, "hit"), "the AI punished the whiff")
+	_check(player.health() < PLAYER.max_health, "the player took damage")
+
+
+func test_ai_backs_off_when_low_on_stamina() -> void:
+	var sim := _make_ai_sim(20)
+	var brigand := sim.fighters[1]
+	brigand.stamina_milli = (BRIGAND.ai.retreat_stamina - 1) * 1000
+	_run(sim, 30)
+	_check(brigand.ai_mode == EnemyAi.Mode.RETREAT, "the AI is retreating")
+	_check(sim.gap_px(brigand, sim.fighters[0]) > 20, "and moved away")
+	_check(brigand.action_serial == 0, "without attacking")
+
+
+func test_ai_gatlings_on_contact() -> void:
+	var sim := _make_ai_sim(20, func(p: AiProfile):
+		p.combo_percent = 100
+		p.medium_weight = 0
+		p.heavy_weight = 0)
+	var brigand := sim.fighters[1]
+	var longest := 0
+	for _i in 120:
+		_run(sim, 1)
+		if brigand.status == FighterState.Status.ACTION:
+			longest = maxi(longest, brigand.chain_length)
+	_check(longest == 3, "the AI chained light, medium and heavy (got %d)" % longest)
+
+
+func test_ai_follows_stamina_rules() -> void:
+	var sim := _make_ai_sim(20, func(p: AiProfile):
+		p.retreat_stamina = 0
+		p.medium_weight = 0
+		p.heavy_weight = 0)
+	var brigand := sim.fighters[1]
+	brigand.stamina_milli = (BRIGAND.weapon.light_attack.stamina_cost - 1) * 1000
+	brigand.stats.stamina_regen_per_second = 0
+	_run(sim, 60)
+	_check(brigand.action_serial == 0, "the AI can't attack without the Stamina")
+
+
+func test_ai_match_is_deterministic() -> void:
+	var results: Array[String] = []
+	for _run_index in 2:
+		var sim := CombatSim.new(CONFIG, 777)
+		sim.add_fighter(BRIGAND, Vector2i(-120, 0), 0)
+		sim.add_fighter(BRIGAND, Vector2i(80, 0), 4)
+		var events := _run(sim, 3000)
+		_check(_has_event(events, "hit"), "the two AIs fought")
+		results.append(sim.snapshot())
+	_check(results[0] == results[1], "the same seed gives the same match")

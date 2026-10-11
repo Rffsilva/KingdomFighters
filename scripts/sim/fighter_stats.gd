@@ -22,6 +22,10 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var weapon: WeaponData
 @export var dodge: ActionData
 
+@export_group("AI")
+## Set for computer-controlled fighters. The AI ignores the fighter's input.
+@export var ai: AiProfile
+
 @export_group("Prototype")
 ## Refill health when it reaches 0, instead of dying.
 @export var refill_on_ko := true

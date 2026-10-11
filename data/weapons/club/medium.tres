@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"club_medium"
+display_name = "Club Medium"
+kind = 0
+startup = 12
+active = 5
+recovery = 16
+stamina_cost = 18
+damage = 12
+hitstun = 26
+blockstun = 8
+poise = 1
+hitstop = 10
+reach = 55
+half_width = 22
+move_speed = 0
+gatling_slot = 2

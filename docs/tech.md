@@ -15,17 +15,20 @@ Target: **Mac and Windows first**. Long term, also **PlayStation, Xbox, Switch, 
 
 ## How the Simulation Works
 - `CombatSim.step()` advances exactly one tick. Order within a tick:
-  1. Read input. Start buffered actions if allowed (including cancels), otherwise move.
+  1. Read input: every fighter's input (player or AI) is decided from the same state first, then applied. Start buffered actions if allowed (including cancels), otherwise move.
   2. Apply action movement (e.g. the dodge dash during SF and AF).
   3. Resolve hits. All connections are collected first, then applied, so two attacks landing on the same tick **trade**. Contact starts the hit freeze (hitstop) on both fighters.
   4. Advance action and stun timers, regenerate Health and Stamina. Fighters in hitstop skip the timers and the buffer countdown; their presses are still buffered, and nothing starts until the freeze ends.
   5. Push overlapping fighters apart and keep them inside the arena.
+- **Randomness**: the AI rolls dice with an integer generator stored in the sim (`rng_state`), seeded when the match starts. Same seed and inputs, same match.
+- **KO**: a fighter at 0 Health without `refill_on_ko` is defeated: it can't act, be hit or block movement.
 - **Units**: positions are in 1/100 px. Health and Stamina are stored ×1000. Directions are integer vectors scaled by 1000. This keeps everything in integers.
 - **Hitboxes**: a rectangle in front of the attacker on the ground plane (reach + half-width); bodies are circles.
 - Tick 0 of an action is its first SF frame. With startup 5, the attack's first active frame is the 6th tick.
 
 ## Prototype-Only Choices
 These exist to make the prototype playable. They are not design decisions yet (see Open Questions in [decisions.md](decisions.md)).
-- **Keyboard bindings** for development: WASD move, J light, L medium, I heavy, K parry, Space dodge. Debug keys: F1 hitboxes, F2 cycle the dummy's rank (Normal, Champion, Elite, Boss), F3 pause, F4 step one frame, F5 reset. On a Mac keyboard, hold **fn** with the F keys.
+- **Keyboard bindings** for development: WASD move, J light, L medium, I heavy, K parry, Space dodge. Debug keys: F1 hitboxes, F2 cycle the dummy's rank (Normal, Champion, Elite, Boss), F3 pause, F4 step one frame, F5 reset, F6 switch opponent (Brigand or training dummy). On a Mac keyboard, hold **fn** with the F keys.
+- **Brigand**: the default opponent, a Normal-rank enemy with a Club (light 7/3/12, medium 12/5/16, heavy 22/6/28, parry) and the dodge, driven by the AI (see Enemy AI in [combat.md](design/combat.md)). It stays defeated on KO; F5 brings it back.
 - **Training dummy**: attacks toward the nearest fighter every 120 ticks with a slow, telegraphed strike, and refills its health on KO.
-- **Placeholder visuals**: circles for bodies; yellow outline = attack in SF, red box = attack in AF, white = dodge i-frames, blue ring = parry AF.
+- **Placeholder visuals**: circles for bodies (grey = defeated); yellow outline = attack in SF, red box = attack in AF, white = dodge i-frames, blue ring = parry AF.

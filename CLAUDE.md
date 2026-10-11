@@ -3,7 +3,7 @@
 An **action RPG** with a **roguelike** layer. The player names a **family of fighters** (like the Belmonts); each starts as a blank shell at level 1 and grows to their peak at level 60. **Souls-like combat with fighting-game frame data**, in **2D isometric** (like Diablo, steeper camera). Missions start from the player's castle, solo or in co-op.
 
 ## Project Status
-- The core design is done. A first **combat prototype** exists: one fighter with light attack, parry and dodge against a training dummy.
+- The core design is done. A first **combat prototype** exists: one fighter (Fists: light, medium, heavy, parry, dodge) against an AI-controlled Brigand or a training dummy.
 - Only write code for what the user has asked for.
 
 ## Commands
@@ -12,9 +12,9 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 - After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
 
 ## Code Layout
-- `scripts/sim/`: the deterministic combat simulation. Plain `RefCounted` classes, **integer math only**, no nodes, no rendering, no `Input`. Never use floats or engine time in here.
+- `scripts/sim/`: the deterministic combat simulation, including the enemy AI (`enemy_ai.gd`). Plain `RefCounted` classes, **integer math only**, no nodes, no rendering, no `Input`. Never use floats or engine time in here.
 - `scripts/game/`: everything engine-facing. Reads input, steps the sim once per physics tick, draws the state. Never changes sim state directly.
-- `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). Fighters, the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
+- `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). Fighters, AI profiles (`data/ai/`), the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
 - `tests/`: headless tests for the sim. Add a test for every new combat rule.
 
 ## Design Docs
