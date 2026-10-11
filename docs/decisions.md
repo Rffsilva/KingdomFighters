@@ -99,3 +99,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Gatlings only on contact. Supers and Ultimates keep their own poise in a chain. The +20% Stamina is flat, on every attack after the first.
 - 2026-10-11: Attacks made twice as committal: prototype light, medium and heavy frame data doubled (now 10/6/20, 14/6/28, 24/8/40), with hitstun and blockstun doubled so gatlings still combo.
 - 2026-10-11: Rule of thumb: every attack is punishable on whiff by the previous strength after walking in a little (8 frames). Recovery lowered to fit: light 10/6/19, medium 14/6/19, heavy 24/8/23.
+- 2026-10-11: Lights can't be punished: light RF lowered to 10 (no longer than the fastest attack's SF). Light is now 10/6/10.

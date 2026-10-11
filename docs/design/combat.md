@@ -66,10 +66,11 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 - **Every attack after the first in a chain costs 20% more Stamina**, flat (it doesn't stack). The 20% is a variable.
 
 ## Punishability (rule of thumb)
-- **Every attack can be punished on whiff by the attack one strength below**, after the punisher walks in a little (8 frames, a variable).
-  - Heavy is punishable by medium, medium by light, and light by light.
+- **Mediums and heavies can be punished on whiff by the attack one strength below**, after the punisher walks in a little (8 frames, a variable).
+  - Heavy is punishable by medium, and medium by light.
   - So: **RF ≥ walk-in frames + SF of the punishing attack + 1**.
-- Prototype frame data that follows the rule: light `10 / 6 / 19`, medium `14 / 6 / 19`, heavy `24 / 8 / 23`. A test checks it.
+- **Lights can't be punished.** A light's RF must be no longer than the fastest attack's SF, so the attacker can always act before a punish lands.
+- Prototype frame data that follows the rules: light `10 / 6 / 10`, medium `14 / 6 / 19`, heavy `24 / 8 / 23`. Tests check both rules.
 
 ## Dodge (A)
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.
