@@ -57,6 +57,8 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 	if pressed:
 		f.buffered = pressed
 		f.buffer_ticks = buffer_frames_early(pressed) + 1
+	if f.hitstop_ticks > 0:
+		return
 	if f.buffered and can_start(f, f.buffered):
 		_start_action(f, f.buffered, input.move_dir)
 		f.buffered = null
@@ -146,7 +148,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 
 
 func _apply_action_motion(f: FighterState) -> void:
-	if f.status != FighterState.Status.ACTION or f.action.move_speed <= 0:
+	if f.status != FighterState.Status.ACTION or f.action.move_speed <= 0 or f.hitstop_ticks > 0:
 		return
 	var p := f.phase()
 	if p == FighterState.Phase.STARTUP or p == FighterState.Phase.ACTIVE:
@@ -161,7 +163,7 @@ func _resolve_hits() -> void:
 	var results: Array[Dictionary] = []
 	for i in fighters.size():
 		var f := fighters[i]
-		if not f.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE):
+		if f.hitstop_ticks > 0 or not f.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE):
 			continue
 		for j in fighters.size():
 			if j == i or f.connected_with.has(j):
@@ -191,6 +193,8 @@ func _resolve_hits() -> void:
 		var t := fighters[r.target]
 		var a := attacks[k]
 		f.contact = true
+		f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
+		t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
 		if r.type == "parry":
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
@@ -252,16 +256,21 @@ func hitbox_corners(f: FighterState) -> Array[Vector2i]:
 func _advance_timers(f: FighterState) -> void:
 	# Stamina doesn't regenerate during any frame of an action that costs it.
 	var regen_stamina := not (f.status == FighterState.Status.ACTION and f.action.stamina_cost > 0)
-	match f.status:
-		FighterState.Status.ACTION:
-			f.action_tick += 1
-			if f.action_tick >= f.action.total_frames():
-				f.status = FighterState.Status.FREE
-				f.clear_action()
-		FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
-			f.stun_ticks -= 1
-			if f.stun_ticks <= 0:
-				f.status = FighterState.Status.FREE
+	# During hit freeze, action and stun timers and the buffer countdown pause.
+	var frozen := f.hitstop_ticks > 0
+	if frozen:
+		f.hitstop_ticks -= 1
+	else:
+		match f.status:
+			FighterState.Status.ACTION:
+				f.action_tick += 1
+				if f.action_tick >= f.action.total_frames():
+					f.status = FighterState.Status.FREE
+					f.clear_action()
+			FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
+				f.stun_ticks -= 1
+				if f.stun_ticks <= 0:
+					f.status = FighterState.Status.FREE
 
 	if regen_stamina:
 		f.stamina_milli = mini(f.stats.max_stamina * 1000,
@@ -269,7 +278,7 @@ func _advance_timers(f: FighterState) -> void:
 	f.health_milli = mini(f.stats.max_health * 1000,
 		f.health_milli + f.stats.health_regen_per_second * 1000 / TICKS_PER_SECOND)
 
-	if f.buffer_ticks > 0:
+	if f.buffer_ticks > 0 and not frozen:
 		f.buffer_ticks -= 1
 		if f.buffer_ticks == 0:
 			f.buffered = null

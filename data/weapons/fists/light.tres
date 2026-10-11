@@ -15,6 +15,7 @@ damage = 8
 hitstun = 10
 blockstun = 5
 poise = 0
+hitstop = 8
 reach = 35
 half_width = 15
 move_speed = 0

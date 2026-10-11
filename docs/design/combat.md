@@ -24,6 +24,12 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 - SF, AF and RF of parries and blocks depend on the weapon or shield, and are **not** affected by Dexterity.
 - **Shield trade-off**: a shield gives the safer, sustained block but takes the off-hand slot.
 
+## Hitstop (Hit Freeze)
+When an attack makes contact (hit or parry), **both fighters freeze** for a few frames, like in Street Fighter. It gives hits impact and makes cancels easy to input.
+- Each attack has its own hitstop. Fists: light 8, medium 10, heavy 12 (variables).
+- During the freeze, action timers, hitstun/blockstun and buffer countdowns pause. The fighter who got hit shakes.
+- **Button presses during the freeze are kept**, and a cancel (gatling or dodge) comes out on the first frame after it. Because the defender's hitstun is frozen too, a cancel pressed anywhere in the freeze gives the same combo.
+
 ## Input Buffer
 Like SF6, a button pressed while the character can't act yet is remembered and comes out on the first frame it's allowed. This includes cancels: pressing medium a few frames before a light connects makes the gatling come out as soon as possible.
 - **Actions can be pressed up to 4 frames early** (a 5-frame window).

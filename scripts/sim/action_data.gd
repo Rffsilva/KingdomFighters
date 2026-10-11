@@ -29,6 +29,9 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var hitstun := 0
 @export var blockstun := 0
 @export var poise: Poise = Poise.LIGHT
+## Frames both fighters freeze on contact (hit or parry). Cancels can be
+## input during the freeze and come out right after it.
+@export var hitstop := 0
 ## Hitbox length in front of the body edge, in pixels.
 @export var reach := 0
 ## Hitbox half-width, in pixels.

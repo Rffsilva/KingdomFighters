@@ -26,6 +26,8 @@ func _init() -> void:
 		test_dodge_has_longer_buffer,
 		test_gatling_light_into_medium_on_hit,
 		test_full_gatling_is_a_true_combo,
+		test_hitstop_freezes_both_fighters,
+		test_cancel_pressed_on_last_freeze_frame,
 		test_gatling_needs_contact,
 		test_gatling_works_on_block,
 		test_gatling_only_goes_up,
@@ -194,7 +196,8 @@ func test_dodge_cancel_on_hit() -> void:
 	var a := FISTS.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	_check(player.hit_landed, "attack hit")
-	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
+	# Pressed during the hit freeze, the dodge comes out when it ends.
+	_run(sim, a.hitstop, {sim.tick: [_input("dodge"), null]})
 	_check(player.status == FighterState.Status.ACTION and player.action.kind == ActionData.Kind.DODGE,
 		"dodge started during the attack")
 
@@ -244,7 +247,9 @@ func test_gatling_light_into_medium_on_hit() -> void:
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	var before := player.stamina_milli
 	_run(sim, 1, {sim.tick: [_input("medium"), null]})
-	_check(player.action == medium, "medium canceled the light during its AF")
+	_check(player.action == light, "still frozen in the light right after the hit")
+	_run(sim, light.hitstop - 1)
+	_check(player.action == medium, "medium canceled the light when the freeze ended")
 	_check(player.chain_length == 2, "chain length is 2")
 	_check(before - player.stamina_milli == medium.stamina_cost * 1000 * 120 / 100,
 		"gatling attack costs 20% more Stamina")
@@ -256,9 +261,10 @@ func test_full_gatling_is_a_true_combo() -> void:
 	var light := FISTS.light_attack
 	var medium := FISTS.medium_attack
 	var heavy := FISTS.heavy_attack
+	# Each cancel is pressed during the hit freeze and starts when it ends.
 	var light_hit := light.startup
-	var medium_hit := light_hit + 1 + medium.startup
-	var heavy_hit := medium_hit + 1 + heavy.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
 	var schedule := {
 		0: [_input("light"), null],
 		light_hit + 1: [_input("medium"), null],
@@ -273,6 +279,37 @@ func test_full_gatling_is_a_true_combo() -> void:
 	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage - heavy.damage,
 		"all three attacks hit")
 	_check(sim.fighters[0].chain_length == 3, "chain length is 3")
+
+
+func test_hitstop_freezes_both_fighters() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	var action_tick := player.action_tick
+	var stun := dummy.stun_ticks
+	_run(sim, light.hitstop - 2)
+	_check(player.hitstop_ticks > 0 and dummy.hitstop_ticks > 0, "both fighters are frozen")
+	_check(player.action_tick == action_tick, "attacker's action is frozen")
+	_check(dummy.stun_ticks == stun, "target's hitstun is frozen")
+	_run(sim, 2)
+	_check(player.hitstop_ticks == 0 and dummy.hitstop_ticks == 0, "freeze is over")
+	_check(player.action_tick > action_tick, "attacker's action resumed")
+	_check(dummy.stun_ticks < stun, "target's hitstun resumed")
+
+
+func test_cancel_pressed_on_last_freeze_frame() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var light := FISTS.light_attack
+	var last_frozen := light.startup + light.hitstop - 1
+	_run(sim, last_frozen + 2, {
+		0: [_input("light"), null],
+		last_frozen: [_input("medium"), null],
+	})
+	_check(player.action == FISTS.medium_attack and player.action_tick == 1,
+		"medium pressed on the last freeze frame starts right after the freeze")
 
 
 func test_gatling_needs_contact() -> void:
@@ -295,7 +332,7 @@ func test_gatling_works_on_block() -> void:
 		light.startup - FISTS.defense.startup - 1: [null, _input("defense")],
 	})
 	_check(dummy.status == FighterState.Status.BLOCKSTUN, "light was parried")
-	_run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_run(sim, light.hitstop, {sim.tick: [_input("medium"), null]})
 	_check(player.action == FISTS.medium_attack, "gatling allowed on block")
 
 
@@ -311,8 +348,8 @@ func test_gatling_only_during_active_frames() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	var light := FISTS.light_attack
-	# Press medium on the first RF tick, after contact.
-	_run(sim, light.startup + light.active, {0: [_input("light"), null]})
+	# Press medium on the first RF tick, after contact and the hit freeze.
+	_run(sim, light.startup + light.hitstop + light.active, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("medium"), null]})
 	_check(player.action == light, "no gatling during RF")
 
@@ -325,7 +362,7 @@ func test_gatling_keeps_first_hit_poise() -> void:
 	var medium := FISTS.medium_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	_check(dummy.status == FighterState.Status.FREE, "champion ignores the light")
-	_run(sim, medium.startup + 1, {sim.tick: [_input("medium"), null]})
+	_run(sim, light.hitstop + medium.startup, {sim.tick: [_input("medium"), null]})
 	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage, "medium hit")
 	_check(dummy.status == FighterState.Status.FREE, "chained medium counts as light: no flinch")
 

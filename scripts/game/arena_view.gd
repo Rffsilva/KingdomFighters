@@ -94,6 +94,9 @@ func _draw_floor() -> void:
 func _draw_fighter(i: int, f: FighterState) -> void:
 	var base := to_screen(f.pos)
 	var r := float(f.stats.body_radius)
+	# The fighter that got hit shakes during the hit freeze.
+	if f.hitstop_ticks > 0 and f.status != FighterState.Status.ACTION:
+		base.x += 3.0 if f.hitstop_ticks % 2 == 0 else -3.0
 
 	draw_set_transform(base, 0.0, Vector2(1.0, Y_SCALE))
 	draw_circle(Vector2.ZERO, r * 1.1, Color(0, 0, 0, 0.35))
@@ -180,6 +183,13 @@ func _draw_hud() -> void:
 
 
 func _status_text(f: FighterState) -> String:
+	var text := _state_text(f)
+	if f.hitstop_ticks > 0:
+		text += "   HITSTOP %d" % f.hitstop_ticks
+	return text
+
+
+func _state_text(f: FighterState) -> String:
 	match f.status:
 		FighterState.Status.HITSTUN:
 			return "HITSTUN  %d" % f.stun_ticks

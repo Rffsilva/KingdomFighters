@@ -19,12 +19,12 @@
 - **An empty hand next to a weapon is not a fist.** A one-handed weapon with an empty off hand counts as a single weapon: it provides all 4 moves.
 - Like every weapon, Fists have a light, medium and heavy attack, and a parry.
 
-| Move | Frame data (SF / AF / RF) | Stamina | Damage | Poise |
-|---|---|---|---|---|
-| Light (RB) | 4 / 3 / 6 | 12 | 8 | Light |
-| Medium (LB) | 8 / 6 / 9 | 16 | 12 | Medium |
-| Heavy (RT) | 12 / 6 / 20 | 22 | 18 | Heavy |
-| Parry (LT) | 2 / 10 / 4 | 10 | | |
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Poise | Hitstop |
+|---|---|---|---|---|---|
+| Light (RB) | 4 / 3 / 6 | 12 | 8 | Light | 8 |
+| Medium (LB) | 8 / 6 / 9 | 16 | 12 | Medium | 10 |
+| Heavy (RT) | 12 / 6 / 20 | 22 | 18 | Heavy | 12 |
+| Parry (LT) | 2 / 10 / 4 | 10 | | | |
 
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**.

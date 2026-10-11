@@ -31,6 +31,9 @@ var chain_length := 0
 var chain_poise := -1
 
 var stun_ticks := 0
+## Frames left in the hit freeze. While frozen, nothing advances except the
+## button presses being recorded.
+var hitstop_ticks := 0
 ## The last pressed action that hasn't started yet, and how many more ticks
 ## (including the current one) it stays in the buffer.
 var buffered: ActionData
@@ -84,8 +87,8 @@ func clear_action() -> void:
 
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
-	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d" % [
+	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%d" % [
 		pos, facing, health_milli, stamina_milli, status,
 		action.id if action else &"-", action_tick, stun_ticks, buffer_ticks,
-		chain_length, chain_poise,
+		chain_length, chain_poise, hitstop_ticks,
 	]
