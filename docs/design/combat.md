@@ -1,0 +1,80 @@
+# Combat
+
+- **Souls-like**: real-time, built around stamina, commitment and dodging.
+- **Frame-based like fighting games.** Timing and reading frames are core skills.
+- **No lock-on.** Actions go in the direction the character is moving or facing.
+- **8 directions** for movement, facing and attacks (N, NE, E, SE, S, SW, W, NW), not free 360°.
+
+## The Action Model (core rule)
+**Everything except movement is an Action.** Every Action has three phases:
+1. **SF**: frames before the action takes effect.
+2. **AF**: frames where the action does its thing (hits, parries, blocks, grants i-frames, etc.).
+3. **RF**: frames after the effect ends, before the character can act again.
+
+This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weapon swaps. Any new mechanic must follow this structure.
+
+## Defense: Parry and Block (LT)
+- **Parry is the default defense** for most weapons. **Block is only available with shields.** Parry and block are never on the same loadout.
+- Defending successfully negates the damage and puts the defender in **blockstun instead of hitstun**, as in fighting games.
+- **Parry**: SF, then a **fixed AF window that depends on the weapon**, then RF. During its AF, a parry counts as a block. Costs a fixed amount of Stamina.
+  - Example: `2 / 10 / 4`, costing 10 Stamina.
+- **Block (shields only)**: SF, then AF for **as long as the button is held**, with a **minimum AF**. RF starts on release. Costs Stamina to start, plus a **per-frame drain** while held. **The block drops when Stamina runs out.**
+  - Example: `3 / 10 + hold / 4`, costing 10 Stamina + (hold cost per frame × frames held).
+- **Some shields allow attacking while blocking.** This is why the Ultimate is on RB + LB, which never overlaps with holding block (LT).
+- SF, AF and RF of parries and blocks depend on the weapon or shield, and are **not** affected by Dexterity.
+- **Shield trade-off**: a shield gives the safer, sustained block but takes the off-hand slot.
+
+## Hitstun, Poise and Hyperarmor
+- Getting hit causes **hitstun**. Defending causes **blockstun**.
+- **Players have no poise.** Hitstun is tuned so poise isn't needed.
+- **Poise levels**, from lowest to highest: **light, medium, heavy, super, ultimate**.
+  - Attacks: **light = RB**, **medium = LB** (off-hand attack), **heavy = RT**.
+  - **Skills**: light, medium or heavy, set per Skill.
+  - **Supers**: their own level, **super**.
+  - **Ultimates**: their own level, **ultimate**.
+- **Monsters have 4 poise ranks**. They don't flinch from anything below their rank:
+
+| Monster rank | Flinches from |
+|---|---|
+| **Normal** | Everything |
+| **Champion** | Medium and above |
+| **Elite** | Heavy and above |
+| **Boss** | Ultimates only |
+
+- **Hyperarmor** is a property of certain attacks, Supers and Ultimates.
+- **Invulnerability**: Supers and Ultimates are invulnerable during their **SF**. Ultimates are also invulnerable during their **AF**.
+
+## Cancels
+- **On hit**, all attacks, Skills, Supers and Ultimates can be canceled into a **dodge**.
+- **On contact** (hit or block), **heavy attacks (RT)** can be canceled into **Skills, Supers and Ultimates**.
+- **Some Skills** can be canceled into **Supers and Ultimates**.
+- **Anything can be canceled into the Ultimate**, at any time, **including on whiff**.
+- Apart from the Ultimate, **nothing can be canceled on whiff**.
+- The **dodge** can be canceled into the **A + X Super** (a fallback for that input, see [controls.md](controls.md)).
+
+## Dodge (A)
+- Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.
+- The dodge's **total length and SF are fixed**. **Precision adds AF (i-frames) up to a cap**, and RF is whatever frames remain.
+  - Example: 20 frames total with 4 SF. If Precision gives 10 AF, RF is 6.
+
+## Resources
+
+| Resource | Spent by | Recovered by |
+|---|---|---|
+| **Health** | Taking damage | Flat regeneration (a variable) |
+| **Stamina** | Attacks, dodges, Skills, parries, blocks | Flat regeneration (a variable) |
+| **Mana** | Skills | Attack damage (in proportion to damage dealt), mana regeneration (Intelligence) |
+| **Special gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Skill damage |
+
+- **Stamina rule**: an action can only start if the character has **enough Stamina for its full cost**, and the **whole cost is paid when the action starts**. The only ongoing cost is the block's per-frame drain.
+- **Movement, Supers and Ultimates cost no Stamina**, so a combo can always end with a Super or Ultimate.
+
+## Damage Types
+- **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Special gauge.
+- **Skill damage** comes from Skills. Depending on the Skill, it may or may not depend on the weapon. It does **not** restore Mana but does build the Special gauge.
+- This creates the loop: **weapon attacks → Mana → Skills**.
+
+## Scaling
+- Every weapon, Skill, Super and Ultimate scales with stats through **formulas** (not letter grades).
+- **Dexterity** speeds up **attacks and Skills** as a whole: SF, AF and RF all shrink together (the entire animation plays faster). It does **not** affect Supers, Ultimates or defense (parry, block), which stay fixed.
+- **Precision** extends dodge i-frames, up to a cap (see Dodge).

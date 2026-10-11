@@ -1,0 +1,49 @@
+# Equipment and Loot
+
+## Weapons
+- **Many weapon types**, as in D&D or Elden Ring. Each one is **one-handed or two-handed** by nature, with no toggle.
+- One-handed weapons can go in **either hand**.
+- **Every weapon has 3 attacks (RB, RT, LB) and 1 defense (LT).** So does every shield: its LT is a block and its LB attack is unique (shield bash, shield throw, etc.).
+- Which weapon each input comes from:
+
+| Loadout | RB, RT | LB, LT |
+|---|---|---|
+| Dual wielding (two one-handed weapons, or weapon + shield) | Main hand | Off hand |
+| Single weapon (two-handed, or one-handed alone) | That weapon | That weapon |
+
+- **2 weapon sets**, swapped in combat with D-pad Down. That's the only equipment change allowed in combat.
+- Weapons and sets are changed in the **menu**, like in Dark Souls.
+
+## Armor
+- **4 armor slots**: **helm, gloves, chest, pants**.
+
+## Equip Weight
+- **Carry capacity only limits equip weight.** Either the character can carry their equipment or they can't. There are no other effects or penalties.
+
+## Items
+- **Unique item (D-pad Up)**: special powers or temporary buffs, with cooldowns.
+- **Consumables (D-pad Left / Right)**: two slots, set up in the menu or before a mission.
+- **Loot**: all of it comes from the player's chest at the end of a mission, and it is managed at the castle. Nothing drops during a mission.
+
+## Loot Rarities
+
+| Rarity | Enchant slots |
+|---|---|
+| **Normal** | 0 |
+| **Uncommon** | 1 |
+| **Rare** | 3 |
+| **Legendary** | Premade items: **1 open slot** + up to 3 **unique enchants fixed to the item** (not gems) |
+
+## Gems and Crafting
+- **Enchants live in gems.** A gem goes into an open enchant slot on an item.
+- 3 crafting actions:
+
+| Action | What it does |
+|---|---|
+| **Salvage** | Breaks the item and recovers **all its gems** |
+| **Prime** | Destroys **all the item's gems** and opens all its slots |
+| **Enchant** | Puts a gem into an **open slot** |
+
+- **Legendaries can only be Enchanted, and only once.** They can't be Salvaged or Primed, and their unique enchants can never be removed.
+- **Gem sizes**: small, medium, large. **Combining**: 3 small → 1 medium, 3 medium → 1 large.
+- **Gem sources**: gems drop **inside items** (already in slots) and **on their own** (in the end chest).

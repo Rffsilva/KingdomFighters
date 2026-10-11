@@ -1,0 +1,41 @@
+# Kingdom Fighters
+
+An **action RPG** with a **roguelike** layer. The player names a **family of fighters** (like the Belmonts); each starts as a blank shell at level 1 and grows to their peak at level 60. **Souls-like combat with fighting-game frame data**, in **2D isometric** (like Diablo, steeper camera). Missions start from the player's castle, solo or in co-op.
+
+## Project Status
+- The core design is done. Next step: a **combat prototype** in Godot.
+- Only write code for what the user has asked for.
+
+## Design Docs
+The full design lives in `docs/`. Read the relevant file before working on a system.
+
+| File | Covers |
+|---|---|
+| [docs/design/overview.md](docs/design/overview.md) | Concept, pillars, setting, game loop, missions, death and difficulty, multiplayer |
+| [docs/design/combat.md](docs/design/combat.md) | Action model, parry/block, hitstun, poise, cancels, dodge, resources, damage, scaling |
+| [docs/design/controls.md](docs/design/controls.md) | Button layout, two-button input rule |
+| [docs/design/abilities.md](docs/design/abilities.md) | Skills, Supers, Ultimates, roguelike offers, mentoring |
+| [docs/design/equipment-and-loot.md](docs/design/equipment-and-loot.md) | Weapons, armor, items, rarities, gems and crafting |
+| [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
+| [docs/design/art.md](docs/design/art.md) | Camera, art style, sprite structure |
+| [docs/tech.md](docs/tech.md) | Engine and technical foundations |
+| [docs/decisions.md](docs/decisions.md) | Open questions, ideas for later, dated decisions log |
+
+## Core Rules (always apply)
+- **Everything except movement is an Action** with startup, active and recovery frames. Any new mechanic must follow this.
+- **Engine: Godot 4 with GDScript.** Simulation runs at a **fixed 60 ticks per second**. The **combat sim is deterministic** and separate from rendering (rollback-ready).
+- **Data-driven**: weapons, Skills, enemies, etc. are data, not code. **Every tunable number is a variable**, never hard-coded.
+- **Art stays separate from gameplay code** (art styles may be switchable later).
+- **Gamepad only**, Xbox notation. **8 directions**, no lock-on.
+
+## Conventions
+- **Frame notation**: **SF** = startup, **AF** = active, **RF** = recovery frames. Written `SF / AF / RF`, e.g. `2 / 10 / 4`.
+- **Contact** = hit or block. **Whiff** = connected with nothing.
+- **Naming**: **Skill** (X / B / Y), **Super** (1 bar), **Ultimate** (3 bars).
+- Numbers in the docs are examples unless stated otherwise.
+- Items marked **Proposed** are Claude's suggestions, not confirmed by the user.
+
+## Keeping the Docs Up to Date
+- When the user decides something, update the relevant design doc **and** add a dated entry to the Decisions Log in [docs/decisions.md](docs/decisions.md).
+- New open questions go in [docs/decisions.md](docs/decisions.md). Parked ideas go under "Later" there.
+- If a change affects the summary or the Core Rules above, update this file too.
