@@ -20,7 +20,7 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 - **Symmetric**: nothing is player-only. Any fighter (the Brigand included) can use any content.
 
 ## Combo rules to check
-- **Gatlings must combo.** After a weapon attack hits, the next attack in the chain must land before hitstun ends: `hitstun ≥ next attack's startup + 2` (light → medium, medium → heavy). Fists: light hitstun 10 vs medium SF 8. Club: medium hitstun 26 vs heavy SF 22.
+- **Gatlings must combo.** After a weapon attack hits, the next attack in the chain must land before hitstun ends: `hitstun ≥ next attack's startup + 2` (light → medium, medium → heavy). Fists: light hitstun 10 vs medium SF 8. Club: medium hitstun 26 vs heavy SF 22. Spear: medium hitstun 26 vs heavy SF 23 (the tightest).
 - **Heavy → Skill cancel.** A heavy's hitstun should be longer than the SF of most Skills (Fists heavy hitstun 32: covers Fireball 14, Dragon Punch 3).
 - **Supers after a heavy.** A melee Super should combo after a heavy hit: its SF stays under the heavy's hitstun.
 - **Frame advantage**: after a hit, the attacker recovers `active - 1 + recovery` frames after the first active frame, the target `hitstun` frames after it (hitstop freezes both, so it cancels out). Advantage on hit ≈ `hitstun - (active - 1 + recovery)`, on parry ≈ `blockstun - (active - 1 + recovery)` (the parrier is held in the attack's blockstun). A move at −N can be punished by any attack with SF < N that reaches.
@@ -28,23 +28,23 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 
 ## Weapon attacks
 
-| | Fists | Club | Soft range |
-|---|---|---|---|
-| **Light** SF / AF / RF | 4 / 3 / 6 | 7 / 3 / 12 | SF 3–8, AF 2–4, RF 6–14 |
-| Stamina, damage | 12, 8 | 14, 7 | 10–15, 6–10 |
-| Hitstun / blockstun | 10 / 5 | 16 / 6 | 10–18 / 4–8 |
-| Hitstop, reach, push | 8, 35, 8 | 8, 40, 8 | 8, 30–60, 6–10 |
-| Proximity lock | 45 | 50 | 40–60 |
-| **Medium** SF / AF / RF | 8 / 6 / 9 | 12 / 5 / 16 | SF 7–14, AF 4–7, RF 9–18 |
-| Stamina, damage | 16, 12 | 18, 12 | 14–20, 10–15 |
-| Hitstun / blockstun | 15 / 5 | 26 / 8 | 15–28 / 5–10 |
-| Hitstop, reach, push | 10, 50, 12 | 10, 55, 14 | 10, 45–75, 10–16 |
-| **Heavy** SF / AF / RF | 12 / 6 / 20 | 22 / 6 / 28 | SF 12–26, AF 5–8, RF 18–32 |
-| Stamina, damage | 22, 18 | 24, 20 | 20–28, 16–26 |
-| Hitstun / blockstun | 32 / 16 | 30 / 14 | 28–36 / 12–18 |
-| Hitstop, reach, push | 12, 65, −10 | 12, 70, 30 | 12–14, 60–95, −15 to 40 |
-| **Parry** SF / AF / RF | 2 / 10 / 4 | 2 / 10 / 6 | SF 2–3, AF 8–12, RF 4–8 |
-| Stamina | 10 | 10 | 8–12 |
+| | Fists | Club | Spear | Soft range |
+|---|---|---|---|---|
+| **Light** SF / AF / RF | 4 / 3 / 6 | 7 / 3 / 12 | 8 / 3 / 13 | SF 3–8, AF 2–4, RF 6–14 |
+| Stamina, damage | 12, 8 | 14, 7 | 14, 7 | 10–15, 6–10 |
+| Hitstun / blockstun | 10 / 5 | 16 / 6 | 18 / 6 | 10–18 / 4–8 |
+| Hitstop, reach, push | 8, 35, 8 | 8, 40, 8 | 8, 58, 8 | 8, 30–60, 6–10 |
+| Proximity lock | 45 | 50 | 55 | 40–60 |
+| **Medium** SF / AF / RF | 8 / 6 / 9 | 12 / 5 / 16 | 13 / 4 / 17 | SF 7–14, AF 4–7, RF 9–18 |
+| Stamina, damage | 16, 12 | 18, 12 | 18, 11 | 14–20, 10–15 |
+| Hitstun / blockstun | 15 / 5 | 26 / 8 | 26 / 8 | 15–28 / 5–10 |
+| Hitstop, reach, push | 10, 50, 12 | 10, 55, 14 | 10, 75, 14 | 10, 45–75, 10–16 |
+| **Heavy** SF / AF / RF | 12 / 6 / 20 | 22 / 6 / 28 | 23 / 6 / 30 | SF 12–26, AF 5–8, RF 18–32 |
+| Stamina, damage | 22, 18 | 24, 20 | 26, 20 | 20–28, 16–26 |
+| Hitstun / blockstun | 32 / 16 | 30 / 14 | 30 / 14 | 28–36 / 12–18 |
+| Hitstop, reach, push | 12, 65, −10 | 12, 70, 30 | 12, 90, 24 | 12–14, 60–95, −15 to 40 |
+| **Parry** SF / AF / RF | 2 / 10 / 4 | 2 / 10 / 6 | 3 / 9 / 7 | SF 2–3, AF 8–12, RF 4–8 |
+| Stamina | 10 | 10 | 10 | 8–12 |
 
 Trade-offs that keep weapons distinct:
 - **Slower means stronger**: more damage, reach and push for more SF and RF. A weapon faster than the Fists should hit for less.
@@ -59,6 +59,7 @@ Trade-offs that keep weapons distinct:
 | Fireball | 14 / 2 / 16 | 25 | 10 | 10 | Light | Projectile 330 px/s, 100 frames (550 px) |
 | Lightning Dash | 6 / 12 / 14 | 30 | 15 | 12 | Medium | Moves 132 px through enemies; hitstun 34 to link a light |
 | Dragon Punch | 3 / 8 / 40 | 35 | 18 | 26 | Heavy | Invulnerable during SF; push 90; RF 40 = punishable even on hit |
+| Ground Slam | 18 / 4 / 24 | 32 | 18 | 24 | Heavy | Leaps 64 px in SF, wide hit (reach 40, half-width 36), push 50; combos after a heavy; −13 on parry |
 
 Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay more Mana or more RF:
 - **Invulnerable frames** on a Skill come with a big RF (Dragon Punch: RF 40).
@@ -71,6 +72,7 @@ Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay 
 |---|---|---|---|
 | Super Fireball | 18 / 2 / 30 | 35 (5 × 7) | Beam: 600 px/s, 45 frames, radius 22, 5 hits every 4 frames, carries the target (push 40 over 4, hitstop 0) |
 | Barrage | 8 / 24 / 0 → 3 / 4 / 28 | 38 (6 × 3 + 20) | Steps in 20 px; re-hits every 4 frames, then a finisher with push 110 |
+| Whirlwind | 8 / 20 / 24 | up to 35 (5 × 7) | Spins 100 px through the target (from frame 8 over 20); re-hits every 4 frames, push +6 per hit carries it along; hitstun 30: +2 on hit, ends behind the target |
 
 Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (punishable if blocked, but not by everything).
 
@@ -78,6 +80,7 @@ Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (pun
 
 | Ultimate | SF / AF / RF | Damage | Notes |
 |---|---|---|---|
+| Thunder God | 14 / 6 / 26 | 20 | Stationary strike (speed 0) 80 px in front, radius 40; hitstun 60, no push: room to walk in and gatling (58 with the Fists chain) |
 | Rage Grab | 6 / 16 / 12 | 22 | Dash-in up to 176 px, stops on contact, pulls in (−30), hitstun 52 for a heavy follow-up; Enraged on contact |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.
@@ -92,6 +95,7 @@ Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changin
 | Leather Gloves | Gloves | 1 | 1 |
 | Leather Jerkin | Chest | 4 | 5 |
 | Leather Trousers | Pants | 3 | 3 |
+| Brigand Chief's Iron Helm (Rare, iron) | Helm | 6 | 8 |
 
 - Damage taken × `100 / (100 + total defense)`. The full leather set (10) cuts about 9%.
 - Slot weighting: **chest > pants > helm > gloves**.

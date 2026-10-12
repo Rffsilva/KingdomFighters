@@ -76,7 +76,7 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 | `refill_stamina`, `refill_mana` | Refill to full when applied. |
 
 ## WeaponData (`scripts/sim/weapon_data.gd`)
-`id` (also the art folder `art/weapons/<id>/`), `display_name`, `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four are required.
+`id` (also the art folder `art/weapons/<id>/`), `display_name`, `two_handed` (`true` for two-handed weapons like the Spear; recorded for dual wielding, not read by the sim yet), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
 
 ## ArmorData (`scripts/sim/armor_data.gd`)
 `id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `defense`, `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
@@ -93,6 +93,9 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 | Armor not in a set | `data/armor/standalone/<armor id>.tres` | `art/armor/<armor id>/` |
 | Skill | `data/skills/<id>.tres` (+ `<id>_projectile.tres`) | arm motion in `art/human/rig.tres` |
 | Super / Ultimate | `data/supers/<id>.tres` (+ projectile, follow-ups, buff) | arm motion in `art/human/rig.tres` |
+
+## Training catalog (`scripts/game/training_catalog.gd`)
+`data/training_catalog.tres` lists what the Training Room's Loadout tab offers: `weapons`, `armor` (all slots; the tab sorts them), `skills`, `supers`, `ultimates`. Add new content to the matching array. The design-rules test (`test_training_catalog_follows_design_rules`) checks every entry.
 
 ## Writing a `.tres` by hand
 Copy the closest existing file and change it. The header names the script class; each referenced resource is an `ext_resource` with a unique id.

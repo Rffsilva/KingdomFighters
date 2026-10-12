@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"whirlwind"
+display_name = "Whirlwind"
+kind = 0
+startup = 8
+active = 20
+recovery = 24
+stamina_cost = 0
+damage = 7
+hitstun = 30
+blockstun = 12
+poise = 3
+hitstop = 3
+reach = 32
+push_distance = 6
+push_frames = 3
+half_width = 30
+rehit_interval = 4
+special_cost = 1
+is_special = true
+move_distance = 100
+move_start = 8
+move_frames = 20
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 8

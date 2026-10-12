@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"brigand_chief_iron_helm"
+display_name = "Brigand Chief's Iron Helm"
+slot = 0
+rarity = 2
+defense = 6
+weight = 8

@@ -22,6 +22,7 @@ attack_motions = {
 &"dragon_punch": "uppercut",
 &"dummy_strike": "updown",
 &"fireball": "forward",
+&"ground_slam": "updown",
 &"fists_heavy": "updown",
 &"fists_light": "forward",
 &"fists_medium": "outward",
@@ -29,5 +30,10 @@ attack_motions = {
 &"super_fireball": "beam",
 &"barrage": "barrage",
 &"barrage_finisher": "forward",
-&"rage_grab": "grab"
+&"rage_grab": "grab",
+&"spear_light": "forward",
+&"spear_medium": "forward",
+&"spear_heavy": "forward",
+&"whirlwind": "outward",
+&"thunder_god": "uppercut"
 }

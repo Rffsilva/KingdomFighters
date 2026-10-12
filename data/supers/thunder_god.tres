@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/thunder_god_strike.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"thunder_god"
+display_name = "Thunder God"
+kind = 0
+startup = 14
+active = 6
+recovery = 26
+stamina_cost = 0
+damage = 20
+hitstun = 60
+blockstun = 12
+poise = 4
+hitstop = 20
+push_distance = 0
+push_frames = 1
+projectile = ExtResource("2_projectile")
+special_cost = 3
+is_special = true
+cancels_anything = true
+invulnerable_from = 0
+invulnerable_frames = 20

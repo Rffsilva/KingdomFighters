@@ -15,11 +15,16 @@
 [ext_resource type="Resource" path="res://data/supers/super_fireball.tres" id="14_super_fireball"]
 [ext_resource type="Resource" path="res://data/supers/barrage.tres" id="15_barrage"]
 [ext_resource type="Resource" path="res://data/supers/rage_grab.tres" id="16_rage_grab"]
+[ext_resource type="Resource" path="res://data/weapons/spear/spear.tres" id="17_spear"]
+[ext_resource type="Resource" path="res://data/armor/standalone/brigand_chief_iron_helm.tres" id="18_iron_helm"]
+[ext_resource type="Resource" path="res://data/skills/ground_slam.tres" id="19_ground_slam"]
+[ext_resource type="Resource" path="res://data/supers/whirlwind.tres" id="20_whirlwind"]
+[ext_resource type="Resource" path="res://data/supers/thunder_god.tres" id="21_thunder_god"]
 
 [resource]
 script = ExtResource("1_script")
-weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club")])
-armor = Array[ExtResource("3_armor")]([ExtResource("6_leather_helm"), ExtResource("7_leather_gloves"), ExtResource("8_leather_chest"), ExtResource("9_leather_pants")])
-skills = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp")])
-supers = Array[ExtResource("4_action")]([ExtResource("14_super_fireball"), ExtResource("15_barrage")])
-ultimates = Array[ExtResource("4_action")]([ExtResource("16_rage_grab")])
+weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club"), ExtResource("17_spear")])
+armor = Array[ExtResource("3_armor")]([ExtResource("6_leather_helm"), ExtResource("7_leather_gloves"), ExtResource("8_leather_chest"), ExtResource("9_leather_pants"), ExtResource("18_iron_helm")])
+skills = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp"), ExtResource("19_ground_slam")])
+supers = Array[ExtResource("4_action")]([ExtResource("14_super_fireball"), ExtResource("15_barrage"), ExtResource("20_whirlwind")])
+ultimates = Array[ExtResource("4_action")]([ExtResource("16_rage_grab"), ExtResource("21_thunder_god")])

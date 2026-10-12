@@ -26,6 +26,7 @@ const FIREBALL_CORE := Color("ffe08a")
 ## Projectile colors by action id (glow, core); others use the fireball's.
 const PROJECTILE_COLORS := {
 	&"super_fireball": [Color("4fc3ff"), Color("e8fbff")],
+	&"thunder_god": [Color("7fb8ff"), Color("f4f9ff")],
 }
 const SPECIAL_COLOR := Color("ffd166")
 const ENRAGED_COLOR := Color(1.0, 0.25, 0.15)
@@ -260,6 +261,11 @@ func _draw_projectiles() -> void:
 			var tail := center - Vector2(dir.x, dir.y * Y_SCALE) * 70.0
 			draw_line(tail, center, Color(colors[0], 0.35), r * 1.6)
 			draw_line(tail, center, Color(colors[1], 0.6), r * 0.6)
+		# A strike that doesn't move (speed 0) comes down from above.
+		if p.action.projectile.speed == 0:
+			var sky := center - Vector2(0, 260.0)
+			draw_line(sky, center, Color(colors[0], 0.4), r * 0.8)
+			draw_line(sky, center, colors[1], r * 0.25)
 		draw_circle(center, r * 1.6, Color(colors[0], 0.25))
 		draw_circle(center, r, colors[0])
 		draw_circle(center, r * 0.5, colors[1])

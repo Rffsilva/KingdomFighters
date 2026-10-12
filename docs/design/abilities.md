@@ -25,13 +25,14 @@
 - Skills can **move the character**, **pass through enemies**, fire **projectiles**, and have **invulnerable frames**.
 
 ### First Skills (prototype)
-In the prototype the player has these on X, B and Y (keys 1, 2, 3). Numbers are a first pass.
+In the prototype the player starts with Fireball, Lightning Dash and Dragon Punch on X, B and Y (keys 1, 2, 3); any Skill can be put on any button in the Training Room's Character tab. Numbers are a first pass.
 
 | Skill | Button | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
 |---|---|---|---|---|---|---|---|
 | **Fireball** | X | 14 / 2 / 16 | 25 | 10 | 10 | Light | Fires a projectile on its first AF (330 px/s, 100 frames). Parried like any attack, passes through dodges. |
 | **Lightning Dash** | B | 6 / 12 / 14 | 30 | 15 | 12 | Medium | Dashes a fixed 132 px **through** enemies, hitting on the way. Long hitstun (34): turn around and link a light if the dash ends close enough. |
 | **Dragon Punch** | Y | 3 / 8 / 40 | 35 | 18 | 26 | Heavy | Fast reversal, **invulnerable during its SF**. Big knockback (90 px). Huge RF: punishable even on hit. |
+| **Ground Slam** | (Character tab) | 18 / 4 / 24 | 32 | 18 | 24 | Heavy | **Leaps 64 px forward** during its SF (stops at the target), then **slams a wide area** in front (reach 40, 36 px to each side). Push 50. Slow but hits hard: combos after a heavy, punishable if parried. |
 
 ## Special Gauge, Supers and Ultimates
 - The gauge has **3 bars**, like Street Fighter's super meter. Filled by attack and Skill damage (prototype: 100 points per bar, 1 point per point of damage dealt, both variables). Supers and Ultimates don't fill it. It starts empty.
@@ -49,7 +50,12 @@ Numbers are a first pass.
 |---|---|---|---|---|
 | **Super Fireball** (Super 1) | A + X | 1 bar | 18 / 2 / 30 | A Kamehameha-style **beam**: a big, fast projectile that hits **5 times** (7 damage each) and carries the target with it. Super poise. Invulnerable during SF. |
 | **Barrage** (Super 2) | B + Y | 1 bar | 8 / 24 / 0, then the finisher 3 / 4 / 28 | Steps in and throws a **flurry of 6 hits** (3 damage each, keeps the target close), then a **finishing blow** (20 damage) with **big pushback** (110 px). Super poise. Invulnerable during SF. |
+| **Whirlwind** (Character tab) | A + X or B + Y | 1 bar | 8 / 20 / 24 | **Spins forward through the target** (100 px, passes through fighters), hitting **up to 5 times** (7 damage each, a small push carries the target along), and ends **behind it** at +2 on hit. A melee Super: combos after a heavy, or a reversal. Super poise. Invulnerable during SF. Not on the default loadout: pick it in the Training Room's Character tab. |
 | **Rage Grab** (Ultimate) | RB + LB | 3 bars | 6 / 16 / 12 | A **dash-in grab** (up to 176 px, stops when it connects) that **pulls the target in** and leaves it in **long hitstun** (52), enough to **follow up with a heavy**. Ultimate poise. Invulnerable during SF and AF. **On contact** (hit or block), the player becomes **Enraged**. |
+
+| **Thunder God** (Ultimate) | RB + LB | 3 bars | 14 / 6 / 26 | A **huge lightning strike from above** on a wide spot in front of the user (centered 80 px ahead, radius 40; a stationary projectile that lasts the AF). 20 damage, **no push**, and a **long stun** (hitstun 60, hitstop 20 on the target only) to walk in and land a **full combo** (light, medium, heavy, then a Skill). Ultimate poise. Invulnerable during SF and AF. No buff. |
+
+Each character equips one Ultimate; the Training Room's Character tab picks between them (the player starts with Rage Grab).
 
 **Enraged** (a buff):
 - Lasts **20 seconds**.

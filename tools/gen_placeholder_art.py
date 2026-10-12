@@ -1,6 +1,6 @@
 """Generates the placeholder sprite art: a base human in 4 parts (head, body,
-arms, legs), a Normal leather armor set drawn on top of those parts, and a
-club. Real hand-drawn art replaces these files later; the file names and
+arms, legs), a Normal leather armor set and the Brigand Chief's Iron Helm drawn on top of those parts, a club
+and a spear. Real hand-drawn art replaces these files later; the file names and
 canvas sizes are the contract with the game (see art/human/rig.tres).
 
 Run from the project root:  python3 tools/gen_placeholder_art.py
@@ -40,8 +40,14 @@ LEATHER_DARK = (98, 62, 36, 255)
 LEATHER_LIGHT = (170, 116, 72, 255)
 BELT = (58, 40, 26, 255)
 BUCKLE = (214, 180, 92, 255)
+IRON = (128, 132, 140, 255)
+IRON_DARK = (84, 88, 98, 255)
+IRON_LIGHT = (184, 188, 196, 255)
+PLUME = (164, 40, 36, 255)
 WOOD = (128, 86, 46, 255)
 WOOD_DARK = (88, 58, 30, 255)
+STEEL = (182, 188, 196, 255)
+STEEL_DARK = (112, 118, 128, 255)
 
 
 def canvas(size):
@@ -205,6 +211,40 @@ def draw_cap(d):
     return img
 
 
+def draw_iron_helm(d):
+    """The Brigand Chief's Iron Helm: an open iron helm (the face shows) with
+    a nasal bar, cheek guards, rivets and a red plume."""
+    img, g = canvas(HEAD)
+    w, h = HEAD
+    rx = int(16 * (0.85 + 0.15 * WIDTH[d])) + 2
+    box = [w // 2 - rx, 3, w // 2 + rx, h - 3]
+    face = FACE[d]
+    mid = (box[1] + box[3]) // 2
+    # Plume on the crest, trailing away from the face.
+    trail = -int(6 * face) if face is not None else 0
+    g.polygon([(w // 2 - 2, box[1] + 3), (w // 2 + 2, box[1] + 3),
+               (w // 2 + 3 + trail, 0), (w // 2 - 3 + trail, 0)], fill=PLUME, outline=OUTLINE)
+    # Iron dome with a riveted band.
+    g.chord(box, 180, 360, fill=IRON, outline=OUTLINE, width=2)
+    g.rectangle([box[0], mid - 3, box[2], mid + 2], fill=IRON_DARK, outline=OUTLINE)
+    for i in range(-2, 3):
+        g.point([(w // 2 + i * rx // 3, mid - 1)], fill=IRON_LIGHT)
+    if face is None:
+        # From behind: the helm and a neck guard cover the back of the head.
+        g.chord([box[0], mid - 10, box[2], box[3] + 1], 0, 180, fill=IRON, outline=OUTLINE, width=2)
+        g.line([box[0] + 4, box[3] - 6, box[2] - 4, box[3] - 6], fill=IRON_DARK, width=2)
+    else:
+        cx = w // 2 + int(10 * face)
+        # Nasal bar down the middle of the face.
+        g.rectangle([cx - 1, mid, cx + 2, mid + 9], fill=IRON, outline=OUTLINE)
+        # Cheek guards (only the near one in profile).
+        if face < 0.6:
+            g.rectangle([box[0], mid, box[0] + 4, mid + 11], fill=IRON_DARK, outline=OUTLINE)
+        g.rectangle([box[2] - 4, mid, box[2], mid + 11], fill=IRON_DARK, outline=OUTLINE)
+    g.line([w // 2 - 4, box[1] + 4, w // 2 - 8, mid - 5], fill=IRON_LIGHT, width=2)
+    return img
+
+
 # --- Arms (base: bare arm; leather gloves on top) and the club ---
 
 def draw_base_arm():
@@ -235,18 +275,32 @@ def draw_club():
     return img
 
 
+def draw_spear():
+    # Grip at the top (held in the hand), a long shaft, the steel head at the bottom.
+    img, g = canvas(WEAPON)
+    w, h = WEAPON
+    g.rectangle([w // 2 - 2, 0, w // 2 + 2, h - 16], fill=WOOD, outline=OUTLINE)
+    g.rectangle([w // 2 - 3, h - 20, w // 2 + 3, h - 15], fill=STEEL_DARK, outline=OUTLINE)
+    g.polygon([(w // 2, h - 1), (w // 2 - 5, h - 9), (w // 2, h - 16), (w // 2 + 5, h - 9)],
+              fill=STEEL, outline=OUTLINE)
+    g.line([(w // 2, h - 14), (w // 2, h - 4)], fill=STEEL_DARK)
+    return img
+
+
 def main():
     for d in DIRS:
         save(draw_base_head(d), "human", "base", f"head_{d}.png")
         save(draw_base_body(d), "human", "base", f"body_{d}.png")
         save(draw_cap(d), "armor", "leather_cap", f"head_{d}.png")
         save(draw_jerkin(d), "armor", "leather_jerkin", f"body_{d}.png")
+        save(draw_iron_helm(d), "armor", "brigand_chief_iron_helm", f"head_{d}.png")
         for f in range(WALK_FRAMES):
             save(draw_base_legs(d, f), "human", "base", f"legs_{d}_{f}.png")
             save(draw_trousers(d, f), "armor", "leather_trousers", f"legs_{d}_{f}.png")
     save(draw_base_arm(), "human", "base", "arm.png")
     save(draw_gloves(), "armor", "leather_gloves", "arm.png")
     save(draw_club(), "weapons", "club", "weapon.png")
+    save(draw_spear(), "weapons", "spear", "weapon.png")
 
 
 if __name__ == "__main__":

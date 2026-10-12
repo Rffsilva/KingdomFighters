@@ -3,7 +3,7 @@
 An **action RPG** with a **roguelike** layer. The player names a **family of fighters** (like the Belmonts); each starts as a blank shell at level 1 and grows to their peak at level 60. **Souls-like combat with fighting-game frame data**, in **2D isometric** (like Diablo, steeper camera). Missions start from the player's castle, solo or in co-op.
 
 ## Project Status
-- The core design is done. A first **combat prototype** exists in the **Training Room** (with a training menu on Esc, including a Character tab to change the player's weapon, armor, Skills, Supers and Ultimate): one fighter (Fists: light, medium, heavy, parry, dodge; Skills: Fireball, Lightning Dash, Dragon Punch; Supers: Super Fireball, Barrage; Ultimate: Rage Grab) against an AI-controlled Brigand or a training dummy. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
+- The core design is done. A first **combat prototype** exists in the **Training Room** (with a training menu on Esc, including a Character tab to change the player's weapon, armor, Skills, Supers and Ultimate): one fighter (Fists: light, medium, heavy, parry, dodge; Skills: Fireball, Lightning Dash, Dragon Punch; Supers: Super Fireball, Barrage; Ultimate: Rage Grab; more content to pick in the Character tab: Club and Spear, the Iron Helm, Ground Slam, Whirlwind, Thunder God) against an AI-controlled Brigand or a training dummy. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
 - Only write code for what the user has asked for.
 
 ## Commands
