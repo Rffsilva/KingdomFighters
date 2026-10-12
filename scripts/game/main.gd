@@ -14,7 +14,7 @@ const LEATHER_SET: Array[ArmorData] = [
 	preload("res://data/armor/leather/pants.tres"),
 ]
 ## Opponents F6 cycles through.
-const OPPONENTS: Array[FighterStats] = [BRIGAND, DUMMY]
+const OPPONENTS: Array[FighterStats] = [DUMMY, BRIGAND]
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 
 var sim: CombatSim
