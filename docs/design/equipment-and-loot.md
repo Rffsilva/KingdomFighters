@@ -28,10 +28,11 @@
 
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
+- **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
 - **Proposed** stats (a first pass, to be changed):
   - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `100 / (100 + total defense)`, so it never reaches zero (100 is a variable).
   - **Weight**: counts toward equip weight.
-  - **Rarity**, which sets the enchant slots (see Loot Rarities).
+  - **Rarity**, which sets the gem slots (see Loot Rarities). **Rarity only changes the number of gem slots**, never the item's stats.
 - **First armor set: Leather (Normal rarity)**:
 
 | Piece | Slot | Defense | Weight |
@@ -53,7 +54,7 @@ The full set gives 10 defense: about 9% less damage from every hit.
 
 ## Loot Rarities
 
-| Rarity | Enchant slots |
+| Rarity | Enchant (gem) slots |
 |---|---|
 | **Normal** | 0 |
 | **Uncommon** | 1 |

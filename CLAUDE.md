@@ -33,6 +33,10 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/art.md](docs/design/art.md) | Camera, art style, sprite structure |
 | [docs/tech.md](docs/tech.md) | Engine and technical foundations |
 | [docs/decisions.md](docs/decisions.md) | Open questions, ideas for later, dated decisions log |
+| [docs/content/](docs/content/) | Making content: data reference, balance guidelines, workflow |
+
+## Content Skills
+To add game content, use the project's Claude skills in `.claude/skills/`: **new-weapon**, **new-armor**, **new-skill**, **new-super** and **new-ultimate**. They share [docs/content/workflow.md](docs/content/workflow.md): propose the numbers first and wait for the user's OK, then build the data, art, Training Room loadout entry, tests and docs, and open a draft PR. Merge (which deploys) only when the user says so.
 
 ## Core Rules (always apply)
 - **Everything except movement is an Action** with startup, active and recovery frames. Any new mechanic must follow this.

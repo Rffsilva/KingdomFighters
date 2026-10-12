@@ -1,0 +1,123 @@
+# Content Data Reference
+
+How game content is stored: which resource types exist, what each field does, and how a `.tres` file is written by hand. Used by the content skills in `.claude/skills/` (`new-weapon`, `new-skill`, `new-armor`, `new-super`, `new-ultimate`). The scripts in `scripts/sim/` are the source of truth: if this page and a script disagree, the script wins, and this page should be fixed.
+
+## Units
+- **Frames** are sim ticks (60 per second). SF / AF / RF = `startup` / `active` / `recovery`.
+- **Distances** in data are **pixels** (the sim converts them to 1/100 px).
+- **Health, Stamina, Mana** in data are whole points (the sim stores them ×1000).
+- **Speeds** are pixels per second.
+- **Special cost** is in **bars** (1 for a Super, 3 for an Ultimate).
+- Everything is an integer. No floats anywhere in `data/` or `scripts/sim/`.
+
+## Enums (written as integers in `.tres`)
+
+| Enum | Values |
+|---|---|
+| `ActionData.Kind` | 0 ATTACK, 1 PARRY, 2 DODGE |
+| `ActionData.Poise` | 0 LIGHT, 1 MEDIUM, 2 HEAVY, 3 SUPER, 4 ULTIMATE |
+| `ActionData.GatlingSlot` | 0 NONE, 1 LIGHT, 2 MEDIUM, 3 HEAVY |
+| `ArmorData.Slot` | 0 HELM, 1 GLOVES, 2 CHEST, 3 PANTS |
+| `ArmorData.Rarity` | 0 NORMAL, 1 UNCOMMON, 2 RARE, 3 LEGENDARY |
+
+## ActionData (`scripts/sim/action_data.gd`)
+Every move: weapon attacks, parries, the dodge, Skills, Supers, Ultimates and their follow-ups.
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique `StringName`, snake_case, prefixed by its owner for weapon moves (`club_light`). Also the key in `art/human/rig.tres` `attack_motions`. |
+| `display_name` | Shown in the HUD and menus. |
+| `kind` | ATTACK, PARRY or DODGE. Blocks don't exist yet. |
+| `startup`, `active`, `recovery` | SF / AF / RF. Tick 0 is the first SF frame; the first AF frame is tick `startup`. |
+| `stamina_cost` | Paid in full when the action starts. 0 for Supers and Ultimates. |
+| `damage` | Before armor (`damage × 100 / (100 + defense)`). |
+| `hitstun`, `blockstun` | Frames the target is stunned on hit / on parry. |
+| `poise` | Which ranks flinch. Weapon attacks: light, medium, heavy by slot. Skills: light, medium or heavy. Supers: SUPER. Ultimates: ULTIMATE. |
+| `hitstop` | Frames both fighters freeze on contact (defender only if it flinches). Fists: 8 / 10 / 12. |
+| `reach`, `half_width` | Melee hitbox: `reach` px in front of the body edge, `half_width` px to each side. 0 for projectile moves and parries. |
+| `auto_face_range` | Proximity lock: turn toward an opponent this close when starting. **Light attacks only** (Fists 45, Club 50). |
+| `dodge_cancel_on_hit` | Can dodge-cancel on hit. Keep `true` (design rule). |
+| `rehit_interval` | During AF, hit the same target again every N frames (a barrage). 0 = once. |
+| `gatling_slot` | Place in the light → medium → heavy chain. Weapon attacks only; Skills and specials are NONE. |
+| `is_skill` | A Skill (X / B / Y): costs Mana, deals Skill damage, a heavy cancels into it on contact. |
+| `mana_cost` | Skills only. |
+| `projectile` | A `ProjectileData` fired on the first AF frame. The action then has no melee hitbox. |
+| `special_cost` | Bars: 1 for a Super, 3 for an Ultimate. |
+| `is_special` | `true` on Supers, Ultimates and every follow-up they chain into. |
+| `cancels_anything` | The Ultimate: cancels any action, even on whiff. Ultimates only. |
+| `contact_buff` | A `BuffData` applied to the attacker on contact (hit or block). |
+| `next_action` | Starts by itself when this action ends, free (a finisher). Its `startup` begins right after this action's last frame. |
+| `invulnerable_from`, `invulnerable_frames` | Frames (counted from tick 0) during which nothing can hit the user. Supers: `0` and `startup`. Ultimates: `0` and `startup + active`. |
+| `push_distance`, `push_frames` | Push along the attacker's facing when the target flinches. Positive pushes back, negative pulls in. Never on parry. |
+| `move_distance`, `move_start`, `move_frames` | The user travels this many px in its facing, starting on `move_start`, spread over `move_frames`. Negative moves backward. |
+| `pass_through` | Passes through fighters while moving (Lightning Dash). |
+| `stop_on_contact` | Movement stops once it connects (Rage Grab). |
+
+## ProjectileData (`scripts/sim/projectile_data.gd`)
+Hits with its action's damage, hitstun, poise, hitstop and push.
+
+| Field | Meaning |
+|---|---|
+| `speed` | px per second along the shooter's facing (Fireball 330, beam 600). |
+| `lifetime` | Frames before it fades. Range = `speed × lifetime / 60`. |
+| `radius` | px. |
+| `spawn_distance` | px in front of the shooter's center. |
+| `max_hits` | Hits before it's gone. More than 1 = a beam. |
+| `hit_interval` | Frames between hits of a multi-hit projectile. |
+
+## BuffData (`scripts/sim/buff_data.gd`)
+
+| Field | Meaning |
+|---|---|
+| `id`, `display_name` | |
+| `duration` | Frames (1200 = 20 s). |
+| `poise_bonus` | Ranks added when attacked (1: a Normal-rank fighter ignores light attacks). |
+| `cost_percent` | Stamina and Mana costs × this % (25 = 75% cheaper). |
+| `refill_stamina`, `refill_mana` | Refill to full when applied. |
+
+## WeaponData (`scripts/sim/weapon_data.gd`)
+`id` (also the art folder `art/weapons/<id>/`), `display_name`, `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four are required.
+
+## ArmorData (`scripts/sim/armor_data.gd`)
+`id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `defense`, `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
+
+## FighterStats loadout fields (`scripts/sim/fighter_stats.gd`)
+`weapon`, `dodge`, `skills` (array of 3: X, B, Y), `supers` (array of 2), `ultimate`, `helm`, `gloves`, `chest`, `pants`, `ai`. The player is `data/fighters/player.tres`, the Brigand is `data/fighters/brigand.tres`.
+
+## Where files go
+
+| Content | Data | Art |
+|---|---|---|
+| Weapon | `data/weapons/<weapon>/<weapon>.tres` + `light.tres`, `medium.tres`, `heavy.tres`, `parry.tres` | `art/weapons/<weapon id>/weapon.png` |
+| Armor in a set | `data/armor/<set>/<slot>.tres` (`helm`, `gloves`, `chest`, `pants`) | `art/armor/<armor id>/` |
+| Armor not in a set | `data/armor/standalone/<armor id>.tres` | `art/armor/<armor id>/` |
+| Skill | `data/skills/<id>.tres` (+ `<id>_projectile.tres`) | arm motion in `art/human/rig.tres` |
+| Super / Ultimate | `data/supers/<id>.tres` (+ projectile, follow-ups, buff) | arm motion in `art/human/rig.tres` |
+
+## Writing a `.tres` by hand
+Copy the closest existing file and change it. The header names the script class; each referenced resource is an `ext_resource` with a unique id.
+
+```
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/skills/fireball_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fireball"
+display_name = "Fireball"
+startup = 14
+active = 2
+recovery = 16
+projectile = ExtResource("2_projectile")
+```
+
+- Fields left out use the script's default.
+- After adding a new `class_name` script, run `godot --headless --path . --import`.
+- Check that every file loads: run the test suites (they preload the data).
+
+## Art hooks
+- `art/human/rig.tres` `attack_motions` maps an action id to an arm motion: `forward` (jab, thrust; the default), `outward` (horizontal swing), `updown` (overhead swing), `uppercut` (low to high), `dash` (arms trail behind), `beam` (both hands pushed out), `barrage` (arms take turns) or `grab` (both arms reach out). The motions are in `scripts/game/character_painter.gd`.
+- Placeholder art comes from `tools/gen_placeholder_art.py`: add a `draw_<thing>()` function and a `save()` line in `main()`, then run `python3 tools/gen_placeholder_art.py` and `godot --headless --path . --import`. Canvas sizes are fixed (2x): weapon 16×64 (grip at the top), head 40×40, body 56×48, arm 16×44, legs 48×44 (4 walk frames per direction). Draw the 5 directions S, SE, E, NE, N; the other 3 are mirrored.
+- Projectiles are drawn as circles by `scripts/game/arena_view.gd` (`_draw_projectiles`); a beam (`max_hits` > 1) is drawn differently.
