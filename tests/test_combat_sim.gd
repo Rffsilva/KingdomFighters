@@ -44,6 +44,11 @@ func _init() -> void:
 		test_repeated_light_climbs_the_gatling,
 		test_repeated_medium_gives_heavy,
 		test_repeated_light_on_whiff_stays_light,
+		test_other_attack_button_does_not_cancel,
+		test_other_attack_button_links_after_recovery,
+		test_heavy_links_into_light_at_point_blank,
+		test_combo_counter_counts_hits_in_hitstun,
+		test_combo_counter_resets_when_hitstun_ends,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_waits_between_attacks,
@@ -288,7 +293,7 @@ func test_gatling_light_into_medium_on_hit() -> void:
 	var medium := FISTS.medium_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	var before := player.stamina_milli
-	_run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_run(sim, 1, {sim.tick: [_input("light"), null]})
 	_check(player.action == light, "still frozen in the light right after the hit")
 	_run(sim, light.hitstop - 1)
 	_check(player.action == medium, "medium canceled the light when the freeze ended")
@@ -309,8 +314,8 @@ func test_full_gatling_is_a_true_combo() -> void:
 	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
 	var schedule := {
 		0: [_input("light"), null],
-		light_hit + 1: [_input("medium"), null],
-		medium_hit + 1: [_input("heavy"), null],
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
 	}
 	var escaped := false
 	for _i in heavy_hit + 1:
@@ -361,10 +366,10 @@ func test_cancel_pressed_on_last_freeze_frame() -> void:
 	var last_frozen := light.startup + light.hitstop - 1
 	_run(sim, last_frozen + 2, {
 		0: [_input("light"), null],
-		last_frozen: [_input("medium"), null],
+		last_frozen: [_input("light"), null],
 	})
 	_check(player.action == FISTS.medium_attack and player.action_tick == 1,
-		"medium pressed on the last freeze frame starts right after the freeze")
+		"light pressed again on the last freeze frame gatlings right after the freeze")
 
 
 func test_gatling_needs_contact() -> void:
@@ -372,7 +377,7 @@ func test_gatling_needs_contact() -> void:
 	var player := sim.fighters[0]
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_run(sim, 1, {sim.tick: [_input("light"), null]})
 	_check(player.action == light, "no gatling on whiff")
 
 
@@ -387,7 +392,7 @@ func test_gatling_works_on_block() -> void:
 		light.startup - FISTS.defense.startup - 1: [null, _input("defense")],
 	})
 	_check(dummy.status == FighterState.Status.BLOCKSTUN, "light was parried")
-	_run(sim, light.hitstop, {sim.tick: [_input("medium"), null]})
+	_run(sim, light.hitstop, {sim.tick: [_input("light"), null]})
 	_check(player.action == FISTS.medium_attack, "gatling allowed on block")
 
 
@@ -405,7 +410,7 @@ func test_gatling_only_during_active_frames() -> void:
 	var light := FISTS.light_attack
 	# Press medium on the first RF tick, after contact and the hit freeze.
 	_run(sim, light.startup + light.hitstop + light.active, {0: [_input("light"), null]})
-	_run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_run(sim, 1, {sim.tick: [_input("light"), null]})
 	_check(player.action == light, "no gatling during RF")
 
 
@@ -417,7 +422,7 @@ func test_gatling_keeps_first_hit_poise() -> void:
 	var medium := FISTS.medium_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	_check(dummy.status == FighterState.Status.FREE, "champion ignores the light")
-	_run(sim, light.hitstop + medium.startup, {sim.tick: [_input("medium"), null]})
+	_run(sim, light.hitstop + medium.startup, {sim.tick: [_input("light"), null]})
 	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage, "medium hit")
 	_check(dummy.status == FighterState.Status.FREE, "chained medium counts as light: no flinch")
 
@@ -628,7 +633,7 @@ func test_parry_immunity_lets_you_counter() -> void:
 	# The dummy chains into a medium (allowed on block); the player counters
 	# with a light as soon as the blockstun ends.
 	var events: Array[Dictionary] = []
-	_run(sim, 1, {sim.tick: [null, _input("medium", 4)]})
+	_run(sim, 1, {sim.tick: [null, _input("light", 4)]})
 	while player.status == FighterState.Status.BLOCKSTUN or player.hitstop_ticks > 0:
 		events.append_array(_run(sim, 1))
 	events.append_array(_run(sim, 30, {sim.tick: [_input("light"), null]}))
@@ -710,3 +715,76 @@ func test_no_parry_immunity_during_blockstun() -> void:
 		if player.status == FighterState.Status.BLOCKSTUN:
 			_check(not player.is_invulnerable(), "not immune during blockstun")
 	_check(player.is_invulnerable(), "immune right after blockstun")
+
+
+func test_other_attack_button_does_not_cancel() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(player.hit_landed, "the light hit")
+	_run(sim, light.hitstop, {sim.tick: [_input("medium"), null]})
+	_check(player.action == light, "medium during the light's cancel window doesn't cancel it")
+
+
+func test_other_attack_button_links_after_recovery() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var light := FISTS.light_attack
+	# The light's last frame, counting its hit freeze.
+	var light_end := light.total_frames() + light.hitstop
+	_run(sim, light_end + 1, {
+		0: [_input("light"), null],
+		light_end - 2: [_input("medium"), null],
+	})
+	_check(player.action == FISTS.medium_attack and player.chain_length == 1,
+		"medium pressed near the end of the light comes out after it, as a new attack")
+
+
+func test_heavy_links_into_light_at_point_blank() -> void:
+	var sim := _make_sim(34)
+	var dummy := sim.fighters[1]
+	var heavy := FISTS.heavy_attack
+	var light := FISTS.light_attack
+	# The heavy hits on its first AF; light pressed right as the heavy ends.
+	var heavy_end := heavy.total_frames() + heavy.hitstop
+	var escaped := false
+	var schedule := {0: [_input("heavy"), null], heavy_end - 1: [_input("light"), null]}
+	for _i in heavy_end + light.startup + 1:
+		_run(sim, 1, schedule)
+		if sim.tick > heavy.startup and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+	_check(not escaped, "dummy stays in hitstun from the heavy to the light")
+	_check(dummy.health() == dummy.stats.max_health - heavy.damage - light.damage, "both hit")
+	_check(dummy.combo_hits == 2, "it counts as a 2-hit combo")
+
+
+func test_combo_counter_counts_hits_in_hitstun() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	var light := FISTS.light_attack
+	var medium := FISTS.medium_attack
+	var heavy := FISTS.heavy_attack
+	var light_hit := light.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	_run(sim, light_hit + 1, {0: [_input("light"), null]})
+	_check(dummy.combo_hits == 1, "first hit")
+	_run(sim, heavy_hit + 1 - sim.tick, {
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+	})
+	_check(dummy.combo_hits == 3, "light, medium, heavy is a 3-hit combo (got %d)" % dummy.combo_hits)
+
+
+func test_combo_counter_resets_when_hitstun_ends() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(dummy.combo_hits == 1, "hit")
+	_run(sim, light.hitstop + light.hitstun + 5)
+	_check(dummy.status == FighterState.Status.FREE and dummy.combo_hits == 0, "combo over when free")
+	# A light pressed after the target recovered starts a new combo.
+	_run(sim, light.startup + 1, {sim.tick: [_input("light"), null]})
+	_check(dummy.combo_hits == 1, "a new combo starts at 1")

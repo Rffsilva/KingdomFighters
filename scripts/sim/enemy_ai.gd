@@ -31,15 +31,16 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		return input
 	var w := sim.weapon_of(f)
 
-	# Mid-attack: gatling into the next attack when this one made contact.
+	# Mid-attack: gatling into the next attack when this one made contact, by
+	# pressing the chain's first attack again.
 	if f.status == FighterState.Status.ACTION:
 		if (f.action.kind == ActionData.Kind.ATTACK and f.contact
 				and f.ai_combo_serial != f.action_serial):
 			f.ai_combo_serial = f.action_serial
-			var next := _next_gatling(w, f.action)
+			var next := sim.gatling_follow_up(f, f.chain_start)
 			if next and _affordable(sim, f, next) and sim.roll_percent() < p.combo_percent:
 				f.ai_mode = Mode.COMBO
-				_press(input, next, w, toward)
+				_press(input, f.chain_start, w, toward)
 		return input
 	if f.status != FighterState.Status.FREE:
 		return input
@@ -146,12 +147,6 @@ static func _attacks(w: WeaponData) -> Array[ActionData]:
 			list.append(a)
 	return list
 
-
-static func _next_gatling(w: WeaponData, a: ActionData) -> ActionData:
-	for next in _attacks(w):
-		if a.gatling_slot != ActionData.GatlingSlot.NONE and next.gatling_slot == a.gatling_slot + 1:
-			return next
-	return null
 
 
 static func _pick_attack(sim: CombatSim, w: WeaponData, p: AiProfile) -> ActionData:
