@@ -1,6 +1,6 @@
 """Generates the placeholder sprite art: a base human in 4 parts (head, body,
-arms, legs), a Normal leather armor set and the Brigand Chief's Iron Helm drawn on top of those parts, a club
-and a spear. Real hand-drawn art replaces these files later; the file names and
+arms, legs), a Normal leather armor set and the Brigand Chief's Iron Helm drawn on top of those parts, a club,
+a spear, an arming sword and a round shield. Real hand-drawn art replaces these files later; the file names and
 canvas sizes are the contract with the game (see art/human/rig.tres).
 
 Run from the project root:  python3 tools/gen_placeholder_art.py
@@ -287,6 +287,35 @@ def draw_spear():
     return img
 
 
+def draw_sword():
+    # Grip and pommel at the top (held in the hand), crossguard, then the blade.
+    img, g = canvas(WEAPON)
+    w, h = WEAPON
+    g.ellipse([w // 2 - 3, 0, w // 2 + 3, 5], fill=BUCKLE, outline=OUTLINE)
+    g.rectangle([w // 2 - 2, 4, w // 2 + 2, 13], fill=LEATHER_DARK, outline=OUTLINE)
+    g.rectangle([w // 2 - 7, 13, w // 2 + 7, 17], fill=STEEL_DARK, outline=OUTLINE)
+    g.polygon([(w // 2 - 3, 17), (w // 2 + 3, 17), (w // 2 + 3, h - 8), (w // 2, h - 1), (w // 2 - 3, h - 8)],
+              fill=STEEL, outline=OUTLINE)
+    g.line([(w // 2, 19), (w // 2, h - 8)], fill=STEEL_DARK)
+    return img
+
+
+SHIELD = (36, 36)
+
+
+def draw_round_shield():
+    # Seen face-on, centered on the hand: wooden boards, an iron rim and boss.
+    img, g = canvas(SHIELD)
+    w, h = SHIELD
+    g.ellipse([1, 1, w - 2, h - 2], fill=IRON_DARK, outline=OUTLINE, width=2)
+    g.ellipse([4, 4, w - 5, h - 5], fill=WOOD, outline=OUTLINE)
+    for x in (w // 2 - 7, w // 2, w // 2 + 7):
+        g.line([(x, 6), (x, h - 7)], fill=WOOD_DARK)
+    g.ellipse([w // 2 - 5, h // 2 - 5, w // 2 + 5, h // 2 + 5], fill=IRON, outline=OUTLINE)
+    g.point([(w // 2 - 2, h // 2 - 2)], fill=IRON_LIGHT)
+    return img
+
+
 def main():
     for d in DIRS:
         save(draw_base_head(d), "human", "base", f"head_{d}.png")
@@ -301,6 +330,8 @@ def main():
     save(draw_gloves(), "armor", "leather_gloves", "arm.png")
     save(draw_club(), "weapons", "club", "weapon.png")
     save(draw_spear(), "weapons", "spear", "weapon.png")
+    save(draw_sword(), "weapons", "arming_sword", "weapon.png")
+    save(draw_round_shield(), "weapons", "round_shield", "weapon.png")
 
 
 if __name__ == "__main__":

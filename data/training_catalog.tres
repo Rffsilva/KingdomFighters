@@ -20,10 +20,12 @@
 [ext_resource type="Resource" path="res://data/skills/ground_slam.tres" id="19_ground_slam"]
 [ext_resource type="Resource" path="res://data/supers/whirlwind.tres" id="20_whirlwind"]
 [ext_resource type="Resource" path="res://data/supers/thunder_god.tres" id="21_thunder_god"]
+[ext_resource type="Resource" path="res://data/weapons/arming_sword/arming_sword.tres" id="22_sword"]
+[ext_resource type="Resource" path="res://data/weapons/round_shield/round_shield.tres" id="23_shield"]
 
 [resource]
 script = ExtResource("1_script")
-weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club"), ExtResource("17_spear")])
+weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club"), ExtResource("17_spear"), ExtResource("22_sword"), ExtResource("23_shield")])
 armor = Array[ExtResource("3_armor")]([ExtResource("6_leather_helm"), ExtResource("7_leather_gloves"), ExtResource("8_leather_chest"), ExtResource("9_leather_pants"), ExtResource("18_iron_helm")])
 skills = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp"), ExtResource("19_ground_slam")])
 supers = Array[ExtResource("4_action")]([ExtResource("14_super_fireball"), ExtResource("15_barrage"), ExtResource("20_whirlwind")])

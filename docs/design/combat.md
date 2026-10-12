@@ -36,18 +36,29 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 ## Push Back and Push In
 - **Each attack has its own push**: a distance in pixels along the attacker's facing, spread over a few frames after the hit freeze. **Positive pushes the target back, negative pulls it in.**
 - **Push is always relative to the attacker**: along the attacker's facing, whatever the target's position or facing.
-- **Push applies on hit and on block, never on parry.** In both cases only when the attack's poise is high enough for the target's rank (it would make the target flinch on hit): if a hit wouldn't push, a block doesn't either. A parry leaves the attacker right in front of the parrier, which makes parries more punishing. (Block is for shields, which don't exist yet.)
+- **Push applies on hit and on block, never on parry.** In both cases only when the attack's poise is high enough for the target's rank (it would make the target flinch on hit): if a hit wouldn't push, a block doesn't either. A parry leaves the attacker right in front of the parrier, which makes parries more punishing.
 - **No push back on the attacker at walls.** A target pinned against a wall stays in range, so the wall is where big punishes happen.
 - **Proposed** Fists values: light pushes back 8 px, the hook (medium) 12 px, and the heavy **pulls in** 10 px. This keeps light → light → light (light, hook, heavy) connecting, and leaves the target at point blank after the heavy for the heavy → light link.
 
 ## Defense: Parry and Block (LT)
-- **Parry is the default defense** for most weapons. **Block is only available with shields.** Parry and block are never on the same loadout.
+- **Parry is the defense of every weapon. Shields block instead.**
 - Defending successfully negates the damage and puts the defender in **blockstun instead of hitstun**, as in fighting games.
 - **Parry**: SF, then a **fixed AF window that depends on the weapon**, then RF. During its AF, a parry counts as a block. Costs a fixed amount of Stamina.
   - Example: `2 / 10 / 4`, costing 10 Stamina.
 - **A successful parry makes the parrier immune for 10 frames after its blockstun** (a variable), so they can **counter out of the parry**: attacks landing in those frames pass through, and the counter can't be traded. There is **no immunity during the blockstun itself**, so attacks that are safe on parry stay safe. The immunity stays on if the parrier starts an attack, and shows as the same white tint as dodge i-frames.
-- **Block (shields only)**: SF, then AF for **as long as the button is held**, with a **minimum AF**. RF starts on release. Costs Stamina to start, plus a **per-frame drain** while held. **The block drops when Stamina runs out.**
-  - Example: `3 / 10 + hold / 4`, costing 10 Stamina + (hold cost per frame × frames held).
+- **Block (shields)**: shields **block instead of parrying** (no parry window). A block is **SF, then AF, then RF**:
+  - **AF** is the block's **minimum** length. **Holding the button keeps the block up past it**; letting go starts the RF. Shields have a **heavier RF than a parry**, so dropping a block carelessly is punishable.
+  - The block is **directional**: it only stops attacks from the front (the facing and one direction to each side, 3 of the 8 directions; a variable per shield). Hits from the sides or behind land.
+  - **The defender can turn while blocking, but not move.**
+  - Costs Stamina to start, plus a **flat drain per second** while held past the AF. **Running out of Stamina just drops the shield** into its RF (no guard break).
+  - **Blocked hits**: no damage, the attack's blockstun, push only if the hit would have made the defender flinch, no parry immunity. The attacker made contact, so it can still gatling. Later hits during the blockstun are blocked too.
+  - **After the blockstun**: still holding goes straight back to blocking; letting go goes into the RF.
+  - **Getting out safely: the guard cancel window.** For **5 frames after a blocked hit** (counted after the hit freeze; a variable per shield), the blockstun can be canceled into:
+    - **the guard counter** (press the medium attack, LB): the shield's medium attack with **10 frames of invulnerability** (data per shield), or
+    - **a block dash** (the dodge).
+    Each shield is self-contained: its block carries its counter and its window. Outside the window, LB is the normal shield bash.
+  - **The guard counter is the medium attack with invulnerability**: it gatlings like the medium (LB again → the heavy). Its invulnerability only covers its SF, so the attacker can still **parry the counter** and punish it: blocking doesn't make the defender untouchable.
+  - Example (Round Shield): `3 / 10+ / 16`, costing 8 Stamina + 12 per second held past the AF; guard cancel window 5 frames; Shield Counter `10 / 4 / 14`, invulnerable for 10 frames.
 - **Some shields allow attacking while blocking.** This is why the Ultimate is on RB + LB, which never overlaps with holding block (LT).
 - SF, AF and RF of parries and blocks depend on the weapon or shield, and are **not** affected by Dexterity.
 - **Shield trade-off**: a shield gives the safer, sustained block but takes the off-hand slot.

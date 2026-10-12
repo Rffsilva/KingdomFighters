@@ -10,11 +10,12 @@ A weapon is a `WeaponData` with exactly 4 Actions: light (RB), medium (LB), heav
 Follow the shared workflow in `docs/content/workflow.md`. Read it first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the Weapons section of `docs/design/equipment-and-loot.md`. This file covers what is specific to weapons.
 
 ## Weapon rules
-- **Always all 4 moves**: light, medium and heavy attacks plus a defense. For now the defense is a **parry** (`kind` 1). A **block** (shields) doesn't exist in the sim yet. If the user wants a shield or a blocking weapon, stop and explain that blocks need new sim code first (workflow step 2).
+- **Always all 4 moves**: light, medium and heavy attacks plus a defense. A weapon's defense is a **parry** (`kind` 1). A **shield**'s defense is a **block** (`kind` 3): set `is_shield = true` on the weapon, and `block_stamina_drain_per_second`, `block_arc`, `guard_cancel_frames` and `guard_counter` on its block. The guard counter is its own action (`is_guard_counter = true`, invulnerable frames), usually the shield's bash made invulnerable. See the Round Shield and the Block section of `docs/design/combat.md`. Shields are one-handed and go in the off hand.
 - **One-handed or two-handed** is part of the weapon's nature (no toggle). Ask if the user didn't say and it isn't obvious.
   - A one-handed weapon can go in either hand. When dual wielding, the main hand gives the light and heavy, and the **off hand gives the medium and the defense**. A one-handed weapon used alone gives all 4 of its moves.
   - So design a one-handed weapon's **medium and parry as moves that also work from the off hand**, next to any other main-hand weapon.
-  - Dual wielding isn't in the sim yet: every fighter currently uses one weapon for all 4 moves. Record the handedness in the docs. If `WeaponData` has no field for it yet, propose adding `@export var two_handed := false` (a small addition) in the proposal.
+  - Set `two_handed` on two-handed weapons. Dual wielding is in the sim (`FighterStats.off_hand`), and the Character tab has a main hand and an off hand.
+  - **Check the off-hand combos**: a shield's bash must combo with every one-handed main-hand weapon (main light hitstun ≥ bash SF + 2, bash hitstun ≥ main heavy SF + 2); the catalog test enforces it. For a one-handed weapon's medium used from the off hand, check the same pairs and say in the proposal which ones combo.
 - **Gatling slots**: light = 1, medium = 2, heavy = 3. Poise: light = 0, medium = 1, heavy = 2.
 - **Only the light gets a proximity lock** (`auto_face_range`, 40–60).
 - Ids: `<weapon>_light`, `<weapon>_medium`, `<weapon>_heavy`, `<weapon>_parry`. Files go in `data/weapons/<weapon>/`.

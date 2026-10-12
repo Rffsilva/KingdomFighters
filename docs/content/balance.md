@@ -8,7 +8,7 @@ The numbers below are the current prototype values. When content is retuned, upd
 These come from the design docs. Breaking one is a design change: ask the user, and log it in [decisions.md](../decisions.md) if they agree.
 
 - **Everything except movement is an Action** with SF / AF / RF.
-- **Every weapon has 3 attacks** (light RB, medium LB, heavy RT) **and 1 defense** (LT: a parry, or a block for shields). Blocks aren't in the sim yet.
+- **Every weapon has 3 attacks** (light RB, medium LB, heavy RT) **and 1 defense** (LT: a parry; a shield's parry can be held into a block).
 - **Weapon attacks** sit in the gatling chain (light = 1, medium = 2, heavy = 3) with light, medium and heavy poise. Only lights have a proximity lock (`auto_face_range`).
 - **Skills** cost Mana and Stamina, have light, medium or heavy poise and no gatling slot. A heavy cancels into them on contact.
 - **Supers** cost 1 bar and no Stamina, have SUPER poise and are **invulnerable during SF** (`invulnerable_from` 0, `invulnerable_frames` = `startup`).
@@ -51,6 +51,18 @@ Trade-offs that keep weapons distinct:
 - **Reach costs speed**: a long reach (a spear) pays in SF, RF or damage.
 - **Heavier weapons** lean on push back (Club heavy +30), lighter ones on push in to keep combos going (Fists heavy −10).
 - **One-handed weapons' medium and parry are also their off-hand moves** when dual wielding (see [equipment-and-loot.md](../design/equipment-and-loot.md)), so they should make sense next to any main-hand weapon.
+
+### Shields
+| | Round Shield | Soft range |
+|---|---|---|
+| Block SF / AF (minimum) / RF | 3 / 10 / 16 | SF 3–4, AF 8–12, RF 12–20 (heavier than a parry's 4–6) |
+| Stamina to start, drain per second held | 8, 12 | 6–12, 8–20 |
+| Block arc | 1 (front 3 of 8 directions) | 1 |
+| Guard cancel window | 5 frames | 4–6 |
+| Guard counter | Shield Bash with 10 invulnerable frames | Invulnerable for its SF |
+| Bash (LB) | 10 / 4 / 14, 9 damage, hitstun 24, push 24 | Hitstun ≥ the main hand's heavy SF + 2 |
+
+- A shield's moves must combo **with any main-hand weapon**: main light hitstun ≥ bash SF + 2, bash hitstun ≥ main heavy SF + 2. Check against the Fists, the Club and the Arming Sword.
 
 ## Skills
 

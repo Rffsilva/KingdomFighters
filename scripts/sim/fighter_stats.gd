@@ -20,8 +20,13 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var rank: Rank = Rank.NORMAL
 
 @export_group("Loadout")
-## Leave empty for no weapon: the fighter uses the default weapon (Fists).
+## Main hand. With both hands empty the fighter uses the default weapon
+## (Fists). A one-handed weapon alone gives all 4 of its moves.
 @export var weapon: WeaponData
+## Off hand: a one-handed weapon or a shield. It gives the medium attack and
+## the defense when the main hand also holds a weapon. Ignored next to a
+## two-handed weapon.
+@export var off_hand: WeaponData
 @export var dodge: ActionData
 
 ## Skills on X, B and Y, in that order. Empty entries mean no Skill.

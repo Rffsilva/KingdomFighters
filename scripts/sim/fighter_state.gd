@@ -39,6 +39,18 @@ var action_serial := 0
 var hit_landed := false
 ## The current action connected, on hit or on block.
 var contact := false
+## A block held past its minimum AF: the action timer waits on its last AF
+## frame while the button is held.
+var holding_block := false
+## Set in the blockstun of a blocked hit: the block action to go back to
+## (still held: blocking again; let go: its RF). Also keeps blocking hits
+## from the front during the blockstun.
+var block_resume: ActionData
+## Frames left to cancel a blocked hit's blockstun into the guard counter or
+## a dodge.
+var guard_cancel_ticks := 0
+## The defense button is held this tick.
+var defense_held := false
 ## Fighters the current action already hit or was blocked by.
 var connected_with: Array[int] = []
 ## Fighters that evaded the current action (so the event is sent once).
@@ -71,6 +83,12 @@ var parry_immunity_ticks := 0
 ## (including the current one) it stays in the buffer.
 var buffered: ActionData
 var buffer_ticks := 0
+
+## The moveset built for a main-hand weapon plus an off-hand one (see
+## CombatSim.weapon_of), cached with the two weapons it was built from.
+var moveset: WeaponData
+var moveset_main: WeaponData
+var moveset_off: WeaponData
 
 ## AI memory (only used when stats.ai is set). Kept here so a snapshot
 ## holds the whole state of the sim.
@@ -140,7 +158,31 @@ func stamina() -> int:
 	return stamina_milli / 1000
 
 
+## The block being held: in a block's AF, or in the blockstun of a blocked hit.
+func current_block() -> ActionData:
+	if is_in(ActionData.Kind.BLOCK, Phase.ACTIVE):
+		return action
+	if status == Status.BLOCKSTUN:
+		return block_resume
+	return null
+
+
+## Blocking something coming from `dir_to_it`: only inside the block's arc
+## around the facing.
+func blocks_from(dir_to_it: int) -> bool:
+	var block := current_block()
+	if block == null:
+		return false
+	if dir_to_it == Facing.NONE:
+		return true
+	var steps := absi(dir_to_it - facing) % Facing.COUNT
+	return mini(steps, Facing.COUNT - steps) <= block.block_arc
+
+
 func clear_action() -> void:
+	holding_block = false
+	block_resume = null
+	guard_cancel_ticks = 0
 	action = null
 	action_tick = 0
 	hit_landed = false
@@ -162,4 +204,4 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		special_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	]
+	] + "|%s|%s|%d|%s" % [holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held]

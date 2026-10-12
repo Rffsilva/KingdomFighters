@@ -98,6 +98,8 @@ func on_step(events: Array[Dictionary]) -> void:
 				_popups.append(_popup("-%d" % e.damage, target.pos, HITSTUN_COLOR))
 			"parry":
 				_popups.append(_popup("PARRY", target.pos, PARRY_COLOR))
+			"block":
+				_popups.append(_popup("BLOCK", target.pos, BLOCKSTUN_TINT.lightened(0.3)))
 			"evade":
 				var text := "DODGED"
 				if target.parry_immunity_ticks > 0:
@@ -194,16 +196,31 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		tint = RECOVERY_TINT
 	elif f.buff:
 		tint = ENRAGED_TINT
-	_painter.draw(self, f, sim.weapon_of(f), feet, Y_SCALE, _walk_frame(i), tint)
+	_painter.draw(self, f, feet, Y_SCALE, _walk_frame(i), tint)
 
 	var top := feet - Vector2(0, _painter.head_top())
 	if f.is_parrying():
 		var mid := feet - Vector2(0, _painter.head_top() * 0.55)
 		draw_arc(mid, _painter.head_top() * 0.6, 0.0, TAU, 32, PARRY_COLOR, 4.0)
+	_draw_block_arc(f, feet)
 
 	var bar := Rect2(top + Vector2(-22, -10), Vector2(44, 5))
 	draw_rect(bar, Color(0, 0, 0, 0.6))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.stats.max_health, bar.size.y)), HITSTUN_COLOR)
+
+
+## While blocking: an arc on the ground over the directions the block covers.
+func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
+	var block := f.current_block()
+	if block == null:
+		return
+	var facing := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
+	var half := (block.block_arc + 0.5) * TAU / Facing.COUNT
+	var points := PackedVector2Array()
+	for k in 13:
+		var dir := facing.rotated(lerpf(-half, half, k / 12.0)) * 30.0
+		points.append(feet + Vector2(dir.x, dir.y * Y_SCALE))
+	draw_polyline(points, PARRY_COLOR, 4.0)
 
 
 ## A jagged lightning streak trailing a fighter dashing through others.
@@ -372,7 +389,7 @@ func _button_names(action: String) -> String:
 func _controls_text() -> String:
 	var parts: Array[String] = []
 	for pair in [["Light", "light_attack"], ["Medium", "medium_attack"], ["Heavy", "heavy_attack"],
-			["Parry", "defense"], ["Dodge", "dodge"]]:
+			["Parry / block", "defense"], ["Dodge", "dodge"]]:
 		parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
 	parts.append("Menu: Esc / Menu button")
 	return "   ".join(parts)
@@ -394,6 +411,8 @@ func _state_text(f: FighterState) -> String:
 		FighterState.Status.HITSTUN:
 			return "HITSTUN  %d" % f.stun_ticks
 		FighterState.Status.BLOCKSTUN:
+			if f.guard_cancel_ticks > 0:
+				return "BLOCKSTUN  %d   COUNTER / DASH %d" % [f.stun_ticks, f.guard_cancel_ticks]
 			return "BLOCKSTUN  %d" % f.stun_ticks
 		FighterState.Status.ACTION:
 			var a := f.action
@@ -403,7 +422,10 @@ func _state_text(f: FighterState) -> String:
 				FighterState.Phase.STARTUP:
 					phase_text = "SF %d/%d" % [t + 1, a.startup]
 				FighterState.Phase.ACTIVE:
-					phase_text = "AF %d/%d" % [t - a.startup + 1, a.active]
+					if f.holding_block:
+						phase_text = "AF (held)"
+					else:
+						phase_text = "AF %d/%d" % [t - a.startup + 1, a.active]
 				_:
 					phase_text = "RF %d/%d" % [t - a.startup - a.active + 1, a.recovery]
 			return "%s   %s   (%s)" % [a.display_name, phase_text, a.frame_data_text()]
