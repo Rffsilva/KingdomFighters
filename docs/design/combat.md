@@ -78,7 +78,7 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 | **Heavy** (RT) | Skills, Supers |
 | **Anything** | Ultimate |
 
-- **Gatlings are done by repeating the button that started the chain.** During the cancel window, **light, light, light** gives light → medium → heavy, and **medium, medium** gives medium → heavy. These universal chains are the **only animation cancels between attacks**.
+- **Gatlings are done by repeating the button that started the chain.** During the cancel window, **light, light, light** gives light → medium → heavy, and **medium, medium** gives medium → heavy. These universal chains are the **only animation cancels from one weapon attack into another**. The other cancels are unchanged: heavy → Skills and Supers on contact, anything → Ultimate (even on whiff), and attacks → dodge on hit.
 - **Any other attack press doesn't cancel.** It's buffered and comes out when the current attack ends, so players can build **manual combos (links)** wherever the frame data allows. On whiff there's no cancel either, so a repeated light is just a new light.
 - **Heavy links into light.** A heavy that hits leaves the attacker with enough frame advantage (Fists: +7) for a light (4 SF) to combo, if it's close enough for the light to reach (point blank). From there a new light gatling can start. Lights and mediums don't link (Fists: +2 and +1).
 - **Combo counter**: hits that land while the target is still in hitstun count as one combo, shown on screen as "N HITS" on the attacker's side.
