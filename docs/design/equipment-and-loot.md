@@ -26,6 +26,18 @@
 | Heavy (RT) | 12 / 6 / 20 | 22 | 18 | Heavy | 12 |
 | Parry (LT) | 2 / 10 / 4 | 10 | | | |
 
+### Spear
+- **Two-handed.** Fights with thrusts: all three attacks are narrow forward stabs that reach well past the Club's, so it controls mid range and can start its gatling from far away.
+- Pays for the reach with slower SF and RF than the Club, narrow hitboxes (easy to sidestep), a slower parry (SF 3, RF 7) and less push on the heavy (24 vs the Club's 30) so the target stays at spear range.
+- The full gatling (light → medium → heavy) combos from the light's max reach.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Poise | Hitstop | Hitstun | Reach | Push |
+|---|---|---|---|---|---|---|---|---|
+| Light (RB) | 8 / 3 / 13 | 14 | 7 | Light | 8 | 18 | 58 (half width 10, proximity lock 55) | 8 |
+| Medium (LB) | 13 / 4 / 17 | 18 | 11 | Medium | 10 | 26 | 75 (half width 12) | 14 |
+| Heavy (RT) | 23 / 6 / 30 | 26 | 20 | Heavy | 12 | 30 | 90 (half width 14) | 24 |
+| Parry (LT) | 3 / 9 / 7 | 10 | | | | | | |
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
@@ -43,6 +55,14 @@
 | Leather Trousers | Pants | 3 | 3 |
 
 The full set gives 10 defense: about 9% less damage from every hit.
+
+- **Single pieces** (not part of a set, e.g. boss drops) follow the same material tiers as sets (see `docs/content/balance.md`). What makes them special is their rarity.
+
+| Piece | Slot | Rarity | Material | Defense | Weight | Source |
+|---|---|---|---|---|---|---|
+| Brigand Chief's Iron Helm | Helm | Rare (3 gem slots) | Iron (heavy) | 6 | 8 | Brigand Chief (boss) |
+
+The Iron Helm is an open helm (the face shows) with a nasal bar, cheek guards and a red plume. Alone it cuts damage by about 6% (100 / 106); with the other 3 leather pieces (14 defense) about 12%. Its gem slots do nothing until gems are in the game, and the Brigand Chief and loot drops don't exist yet.
 
 ## Equip Weight
 - **Carry capacity only limits equip weight.** Either the character can carry their equipment or they can't. There are no other effects or penalties.

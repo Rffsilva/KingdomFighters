@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"spear_light"
+display_name = "Spear Light"
+kind = 0
+startup = 8
+active = 3
+recovery = 13
+stamina_cost = 14
+damage = 7
+hitstun = 18
+blockstun = 6
+poise = 0
+hitstop = 8
+reach = 58
+push_distance = 8
+push_frames = 6
+auto_face_range = 55
+half_width = 10
+gatling_slot = 1

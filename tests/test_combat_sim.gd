@@ -6,16 +6,22 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
+const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
+const LEATHER_HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
+const IRON_HELM: ArmorData = preload("res://data/armor/standalone/brigand_chief_iron_helm.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const FIREBALL: ActionData = preload("res://data/skills/fireball.tres")
 const DASH: ActionData = preload("res://data/skills/lightning_dash.tres")
 const DRAGON_PUNCH: ActionData = preload("res://data/skills/dragon_punch.tres")
+const GROUND_SLAM: ActionData = preload("res://data/skills/ground_slam.tres")
 const SUPER_FIREBALL: ActionData = preload("res://data/supers/super_fireball.tres")
 const BARRAGE: ActionData = preload("res://data/supers/barrage.tres")
 const RAGE_GRAB: ActionData = preload("res://data/supers/rage_grab.tres")
+const WHIRLWIND: ActionData = preload("res://data/supers/whirlwind.tres")
 const ENRAGED: BuffData = preload("res://data/supers/enraged.tres")
+const THUNDER_GOD: ActionData = preload("res://data/supers/thunder_god.tres")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -67,6 +73,8 @@ func _init() -> void:
 		test_chain_and_link_combo_from_max_light_range,
 		test_armor_defense_reduces_damage,
 		test_leather_set_stats,
+		test_brigand_chief_iron_helm_stats,
+		test_iron_helm_reduces_damage,
 		test_training_catalog_follows_design_rules,
 		test_skill_buttons_start_skills_and_cost_mana,
 		test_skill_needs_mana,
@@ -80,6 +88,12 @@ func _init() -> void:
 		test_dragon_punch_knocks_back_hard_and_is_punishable,
 		test_heavy_cancels_into_skill_on_contact,
 		test_no_skill_cancel_on_whiff,
+		test_ground_slam_costs_mana_and_stamina,
+		test_ground_slam_leaps_forward_before_hitting,
+		test_ground_slam_hits_hard_at_its_range,
+		test_ground_slam_hits_wide,
+		test_ground_slam_is_punishable_on_parry,
+		test_heavy_cancels_into_ground_slam_combo,
 		test_infinite_stamina_and_mana,
 		test_special_gauge_fills_from_attacks_and_skills,
 		test_super_needs_a_bar_and_costs_no_stamina,
@@ -89,11 +103,21 @@ func _init() -> void:
 		test_super_keeps_its_own_poise_in_a_chain,
 		test_super_replaces_an_action_in_its_startup,
 		test_dodge_cancels_into_super_at_any_point,
+		test_whirlwind_needs_a_bar_and_costs_no_stamina,
+		test_whirlwind_invulnerable_during_startup,
+		test_whirlwind_spins_through_with_several_hits,
+		test_whirlwind_is_not_minus_on_hit,
+		test_whirlwind_combos_after_a_heavy,
 		test_ultimate_needs_three_bars_and_cancels_anything,
 		test_ultimate_grab_pulls_in_and_enrages_on_contact,
 		test_ultimate_whiff_does_not_enrage,
 		test_heavy_follows_up_after_the_grab,
 		test_enraged_cuts_costs_and_adds_poise,
+		test_thunder_god_needs_three_bars_and_cancels_anything,
+		test_thunder_god_strikes_the_spot_in_front,
+		test_thunder_god_invulnerable_through_startup_and_active,
+		test_thunder_god_makes_a_boss_flinch,
+		test_full_combo_after_thunder_god,
 		test_ai_ends_a_heavy_with_a_super,
 		test_ai_ultimate_then_heavy_follow_up,
 		test_ai_super_reversal,
@@ -113,6 +137,9 @@ func _init() -> void:
 		test_ai_gatlings_on_contact,
 		test_ai_follows_stamina_rules,
 		test_ai_match_is_deterministic,
+		test_spear_is_two_handed_with_long_reach,
+		test_spear_hits_at_max_reach_and_misses_past_it,
+		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -963,6 +990,33 @@ func test_leather_set_stats() -> void:
 	_check(BRIGAND.total_defense() == 10 and BRIGAND.equip_weight() == 11, "set totals")
 
 
+func test_brigand_chief_iron_helm_stats() -> void:
+	_check(IRON_HELM.id == &"brigand_chief_iron_helm", "id matches its art folder")
+	_check(IRON_HELM.slot == ArmorData.Slot.HELM, "a helm")
+	_check(IRON_HELM.rarity == ArmorData.Rarity.RARE, "Rare")
+	# Heavy (iron) tier: 3x the Leather Cap's defense for 4x its weight.
+	_check(IRON_HELM.defense == 3 * LEATHER_HELM.defense and IRON_HELM.defense == 6, "defense 6")
+	_check(IRON_HELM.weight == 4 * LEATHER_HELM.weight and IRON_HELM.weight == 8, "weight 8")
+
+
+func test_iron_helm_reduces_damage() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	# The iron helm with the rest of the leather set: 6 + 1 + 4 + 3 = 14.
+	dummy.stats.helm = IRON_HELM
+	dummy.stats.gloves = preload("res://data/armor/leather/gloves.tres")
+	dummy.stats.chest = LEATHER_CHEST
+	dummy.stats.pants = preload("res://data/armor/leather/pants.tres")
+	_check(dummy.stats.total_defense() == 14, "total defense 14")
+	_check(dummy.stats.equip_weight() == 17, "equip weight 17")
+	var a := FISTS.light_attack
+	_run(sim, a.startup + 1, {0: [_input("light"), null]})
+	var taken := dummy.stats.max_health * 1000 - dummy.health_milli
+	_check(taken == a.damage * 1000 * CONFIG.defense_scale / (CONFIG.defense_scale + 14),
+		"damage x 100 / 114")
+	_check(taken < a.damage * 1000 * 90 / 100, "about 12% less damage")
+
+
 ## Every entry of the Training Room's Character tab catalog follows the design rules
 ## in docs/content/balance.md.
 func test_training_catalog_follows_design_rules() -> void:
@@ -978,7 +1032,10 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check(a.kind == ActionData.Kind.ATTACK, "%s is an attack" % a.display_name)
 			_check(a.gatling_slot == slots[k] and a.poise == poises[k], "%s gatling slot and poise" % a.display_name)
 			_check(a.dodge_cancel_on_hit, "%s dodge-cancels on hit" % a.display_name)
+			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights have a proximity lock" % a.display_name)
 		_check(w.defense.kind == ActionData.Kind.PARRY, "%s defends with a parry" % w.display_name)
+		_check(moves[0].hitstun >= moves[1].startup + 2 and moves[1].hitstun >= moves[2].startup + 2,
+			"%s gatlings combo (hitstun >= next SF + 2)" % w.display_name)
 	var ids := {}
 	for piece in CATALOG.armor:
 		_check(not ids.has(piece.id), "armor id %s is unique" % piece.id)
@@ -1202,6 +1259,132 @@ func test_no_skill_cancel_on_whiff() -> void:
 	_check(player.action == heavy, "no cancel on whiff")
 
 
+## Player with Ground Slam on X (and `weapon`, Fists if null); the dummy at
+## (`x`, `y`) can't act.
+func _slam_sim(x: int, y := 0, weapon: WeaponData = null) -> CombatSim:
+	var sim := _make_sim(x)
+	sim.fighters[1].pos = Vector2i(x, y) * CombatSim.UNITS_PER_PX
+	var stats: FighterStats = PLAYER.duplicate()
+	var skills: Array[ActionData] = [GROUND_SLAM, null, null]
+	stats.skills = skills
+	stats.weapon = weapon
+	sim.fighters[0].stats = stats
+	return sim
+
+
+## Center-to-center distance for a body-edge gap between player and dummy.
+func _gap_to_x(gap: int) -> int:
+	return PLAYER.body_radius + DUMMY.body_radius + gap
+
+
+func test_ground_slam_costs_mana_and_stamina() -> void:
+	var sim := _slam_sim(400)
+	var player := sim.fighters[0]
+	_run(sim, 1, {0: [_input("x"), null]})
+	_check(player.action == GROUND_SLAM, "x starts the ground slam")
+	var mana_regen := player.stats.mana_regen_per_second * 1000 / CombatSim.TICKS_PER_SECOND
+	_check(player.stats.max_mana * 1000 - player.mana_milli == GROUND_SLAM.mana_cost * 1000 - mana_regen,
+		"costs %d Mana" % GROUND_SLAM.mana_cost)
+	_check(player.stats.max_stamina * 1000 - player.stamina_milli == GROUND_SLAM.stamina_cost * 1000,
+		"costs %d Stamina" % GROUND_SLAM.stamina_cost)
+	var no_mana := _slam_sim(400)
+	no_mana.fighters[0].mana_milli = (GROUND_SLAM.mana_cost - 1) * 1000
+	_run(no_mana, 1, {0: [_input("x"), null]})
+	_check(no_mana.fighters[0].status == FighterState.Status.FREE, "no slam without enough Mana")
+	var no_stamina := _slam_sim(400)
+	no_stamina.fighters[0].stamina_milli = (GROUND_SLAM.stamina_cost - 1) * 1000
+	_run(no_stamina, 1, {0: [_input("x"), null]})
+	_check(no_stamina.fighters[0].status == FighterState.Status.FREE, "no slam without enough Stamina")
+
+
+func test_ground_slam_leaps_forward_before_hitting() -> void:
+	var sim := _slam_sim(400)
+	var player := sim.fighters[0]
+	_run(sim, GROUND_SLAM.startup, {0: [_input("x"), null]})
+	_check(player.pos.x == GROUND_SLAM.move_distance * CombatSim.UNITS_PER_PX,
+		"the whole leap happens during SF (%d)" % player.pos.x)
+	_run(sim, GROUND_SLAM.active + GROUND_SLAM.recovery)
+	_check(player.pos.x == GROUND_SLAM.move_distance * CombatSim.UNITS_PER_PX, "and no further")
+	_check(player.status == FighterState.Status.FREE, "over after SF + AF + RF")
+
+
+func test_ground_slam_hits_hard_at_its_range() -> void:
+	var max_gap := GROUND_SLAM.move_distance + GROUND_SLAM.reach
+	var sim := _slam_sim(_gap_to_x(max_gap))
+	var dummy := sim.fighters[1]
+	var events := _run(sim, GROUND_SLAM.startup + 1, {0: [_input("x"), null]})
+	_check(_has_event(events, "hit"), "hits on its first AF at %d px" % max_gap)
+	_check(dummy.health() == dummy.stats.max_health - GROUND_SLAM.damage, "skill damage")
+	_check(dummy.status == FighterState.Status.HITSTUN, "the dummy flinches")
+	var x := dummy.pos.x
+	_run(sim, GROUND_SLAM.hitstop + GROUND_SLAM.push_frames)
+	_check(dummy.pos.x - x == GROUND_SLAM.push_distance * CombatSim.UNITS_PER_PX, "pushed back")
+	# One pixel further: out of range.
+	var far := _slam_sim(_gap_to_x(max_gap + 1))
+	_check(not _has_event(_run(far, GROUND_SLAM.total_frames(), {0: [_input("x"), null]}), "hit"),
+		"whiffs past its range")
+	# Heavy poise: a Champion flinches, an Elite doesn't.
+	var champ := _slam_sim(_gap_to_x(40))
+	champ.fighters[1].stats.rank = FighterStats.Rank.CHAMPION
+	_run(champ, GROUND_SLAM.startup + 1, {0: [_input("x"), null]})
+	_check(champ.fighters[1].status == FighterState.Status.HITSTUN, "a Champion flinches")
+	var boss := _slam_sim(_gap_to_x(40))
+	boss.fighters[1].stats.rank = FighterStats.Rank.BOSS
+	_run(boss, GROUND_SLAM.startup + 1, {0: [_input("x"), null]})
+	_check(boss.fighters[1].status != FighterState.Status.HITSTUN, "a Boss doesn't")
+
+
+func test_ground_slam_hits_wide() -> void:
+	# Off to the side: outside the Fists heavy's width, inside the slam's.
+	var side := DUMMY.body_radius + GROUND_SLAM.half_width - 2
+	_check(side > DUMMY.body_radius + FISTS.heavy_attack.half_width, "wider than the Fists heavy")
+	var sim := _slam_sim(GROUND_SLAM.move_distance + 40, side)
+	var events := _run(sim, GROUND_SLAM.startup + 1, {0: [_input("x"), null]})
+	_check(_has_event(events, "hit"), "hits a target %d px to the side" % side)
+
+
+func test_ground_slam_is_punishable_on_parry() -> void:
+	var sim := _slam_sim(_gap_to_x(80))
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	dummy.stats.weapon = FISTS
+	var parry := FISTS.defense
+	var schedule := {0: [_input("x"), null],
+		GROUND_SLAM.startup - parry.startup: [null, _input("defense", 4)]}
+	var events := _run(sim, GROUND_SLAM.startup + 1, schedule)
+	_check(_has_event(events, "parry"), "parried")
+	_check(dummy.health() == dummy.stats.max_health, "no damage")
+	# The parrier hits back with a heavy as soon as its blockstun ends.
+	var punished := false
+	for _i in 60:
+		var press := dummy.status == FighterState.Status.FREE and dummy.action == null
+		var e := _run(sim, 1, {sim.tick: [null, _input("heavy", 4) if press else null]})
+		for ev in e:
+			if ev.type == "hit" and ev.target == 0:
+				punished = true
+	_check(punished, "a heavy punishes it after the parry")
+	_check(player.health() < PLAYER.max_health, "the slammer took damage")
+
+
+func test_heavy_cancels_into_ground_slam_combo() -> void:
+	# Fists heavy (pulls in) and Club heavy (pushes back 30) at max reach.
+	var club: WeaponData = BRIGAND.weapon
+	for weapon in [FISTS, club]:
+		var heavy: ActionData = weapon.heavy_attack
+		var sim := _slam_sim(_gap_to_x(heavy.reach), 0, weapon)
+		var player := sim.fighters[0]
+		var dummy := sim.fighters[1]
+		_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
+		_check(player.hit_landed, "%s heavy hit" % weapon.display_name)
+		var escaped := false
+		for _i in GROUND_SLAM.startup + heavy.hitstop + 4:
+			_run(sim, 1, {sim.tick: [_input("x"), null]})
+			if dummy.status != FighterState.Status.HITSTUN:
+				escaped = true
+		_check(player.action == GROUND_SLAM, "%s heavy canceled into the slam" % weapon.display_name)
+		_check(not escaped, "%s: the dummy stays in hitstun until the slam" % weapon.display_name)
+		_check(dummy.combo_hits == 2, "%s heavy, slam: a 2-hit combo (got %d)" % [weapon.display_name, dummy.combo_hits])
+
 
 func test_infinite_stamina_and_mana() -> void:
 	var sim := _make_sim(400)
@@ -1343,6 +1526,113 @@ func test_dodge_cancels_into_super_at_any_point() -> void:
 	_check(player.action == SUPER_FIREBALL, "the dodge canceled into Super 1")
 
 
+## A dummy `distance` px away (center to center), the player with Whirlwind
+## on Super 2 and `bars` bars.
+func _whirlwind_sim(distance: int, bars: int) -> CombatSim:
+	var sim := _special_sim(distance, bars)
+	var stats: FighterStats = PLAYER.duplicate()
+	var supers: Array[ActionData] = [SUPER_FIREBALL, WHIRLWIND]
+	stats.supers = supers
+	sim.fighters[0].stats = stats
+	return sim
+
+
+func test_whirlwind_needs_a_bar_and_costs_no_stamina() -> void:
+	var sim := _whirlwind_sim(400, 0)
+	var player := sim.fighters[0]
+	player.special_milli = BAR - 1
+	_run(sim, 1, {0: [_input("s2"), null]})
+	_check(player.status == FighterState.Status.FREE, "no Whirlwind without a full bar")
+	player.special_milli = 2 * BAR
+	var stamina := player.stamina_milli
+	_run(sim, 1, {sim.tick: [_input("s2"), null]})
+	_check(player.action == WHIRLWIND, "Super 2 starts the Whirlwind")
+	_check(player.special_milli == BAR, "exactly one bar spent")
+	_check(player.stamina_milli >= stamina, "no Stamina spent")
+
+
+func test_whirlwind_invulnerable_during_startup() -> void:
+	var sim := _whirlwind_sim(50, 1)
+	var player := sim.fighters[0]
+	var strike := DUMMY.weapon.light_attack
+	# The dummy's strike becomes active on the Whirlwind's last SF frame.
+	var events := _run(sim, strike.startup + 1, {
+		0: [null, _input("light", 4)],
+		strike.startup - WHIRLWIND.startup + 1: [_input("s2"), null],
+	})
+	_check(_has_event(events, "evade"), "the strike went through the Whirlwind's SF")
+	_check(player.health() == PLAYER.max_health, "no damage taken")
+	# Exactly its SF: still invulnerable on the last SF frame, hittable on the first AF frame.
+	var alone := _whirlwind_sim(400, 1)
+	_run(alone, WHIRLWIND.startup, {0: [_input("s2"), null]})
+	_check(alone.fighters[0].action_tick == WHIRLWIND.startup and not alone.fighters[0].is_invulnerable(),
+		"hittable once its AF starts")
+	var last_sf := _whirlwind_sim(400, 1)
+	_run(last_sf, WHIRLWIND.startup - 1, {0: [_input("s2"), null]})
+	_check(last_sf.fighters[0].is_invulnerable(), "invulnerable on its last SF frame")
+
+
+func test_whirlwind_spins_through_with_several_hits() -> void:
+	var sim := _whirlwind_sim(60, 1)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var max_hits := WHIRLWIND.active / WHIRLWIND.rehit_interval
+	var hits := 0
+	var combo := 0
+	for _i in 120:
+		var events := _run(sim, 1, {0: [_input("s2"), null]})
+		hits += events.filter(func(e): return e.type == "hit").size()
+		combo = maxi(combo, dummy.combo_hits)
+	_check(hits == max_hits, "%d hits (got %d)" % [max_hits, hits])
+	_check(combo == max_hits, "all in one combo (got %d)" % combo)
+	_check(dummy.health() == dummy.stats.max_health - WHIRLWIND.damage * max_hits,
+		"total damage %d" % (WHIRLWIND.damage * max_hits))
+	_check(player.pos.x > dummy.pos.x, "the spin ended on the far side of the dummy")
+	_check(player.status == FighterState.Status.FREE, "recovered")
+
+
+func test_whirlwind_is_not_minus_on_hit() -> void:
+	var sim := _whirlwind_sim(60, 1)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var hit := false
+	var dummy_free := -1
+	var player_free := -1
+	for _i in 120:
+		var events := _run(sim, 1, {0: [_input("s2"), null]})
+		hit = hit or _has_event(events, "hit")
+		if hit and dummy_free < 0 and dummy.status == FighterState.Status.FREE:
+			dummy_free = sim.tick
+		if hit and player_free < 0 and player.status == FighterState.Status.FREE:
+			player_free = sim.tick
+	_check(player_free >= 0 and dummy_free >= 0, "both recovered")
+	_check(player_free <= dummy_free, "the player recovers first on hit (%d vs %d)" % [player_free, dummy_free])
+
+
+func test_whirlwind_combos_after_a_heavy() -> void:
+	_check(WHIRLWIND.startup < FISTS.heavy_attack.hitstun, "SF under the Fists heavy's hitstun")
+	var sim := _whirlwind_sim(80, 1)
+	var dummy := sim.fighters[1]
+	var heavy := FISTS.heavy_attack
+	var schedule := {0: [_input("heavy"), null]}
+	for t in range(heavy.startup + 1, heavy.startup + heavy.hitstop + 2):
+		schedule[t] = [_input("s2"), null]
+	var hit_at := -1
+	var escaped := false
+	var combo := 0
+	for _i in 150:
+		_run(sim, 1, schedule)
+		if hit_at < 0 and dummy.status == FighterState.Status.HITSTUN:
+			hit_at = sim.tick
+		elif hit_at >= 0 and combo < 2 and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+		combo = maxi(combo, dummy.combo_hits)
+	_check(sim.fighters[0].chain_length >= 2, "the Whirlwind canceled the heavy")
+	_check(not escaped, "the dummy stays in hitstun until the Whirlwind connects")
+	_check(combo == 1 + WHIRLWIND.active / WHIRLWIND.rehit_interval,
+		"heavy and every Whirlwind hit in one combo (got %d)" % combo)
+
+
 func test_ultimate_needs_three_bars_and_cancels_anything() -> void:
 	var sim := _special_sim(400, 2)
 	var player := sim.fighters[0]
@@ -1424,6 +1714,129 @@ func test_enraged_cuts_costs_and_adds_poise() -> void:
 	_check(player.status != FighterState.Status.HITSTUN, "but a light no longer makes the enraged player flinch")
 	_run(sim, ENRAGED.duration + 20)
 	_check(player.buff == null, "Enraged wears off after %d frames" % ENRAGED.duration)
+
+
+## Player at (0, 0) facing east with Thunder God as its Ultimate and `bars`
+## bars; dummy (no AI) at `offset` px, facing `dummy_facing`.
+func _thunder_sim(offset: Vector2i, bars := 3, dummy_rank := FighterStats.Rank.NORMAL,
+		dummy_facing := 4) -> CombatSim:
+	var player: FighterStats = PLAYER.duplicate()
+	player.ultimate = THUNDER_GOD
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	dummy.rank = dummy_rank
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, offset, dummy_facing)
+	sim.fighters[0].special_milli = bars * BAR
+	return sim
+
+
+func test_thunder_god_needs_three_bars_and_cancels_anything() -> void:
+	var sim := _thunder_sim(Vector2i(400, 0), 2)
+	var player := sim.fighters[0]
+	_run(sim, 1, {0: [_input("ult"), null]})
+	_check(player.status == FighterState.Status.FREE, "no Ultimate with 2 bars")
+	player.special_milli = 3 * BAR
+	var light := FISTS.light_attack
+	_run(sim, light.startup + light.active + 1, {sim.tick: [_input("light"), null]})
+	_check(player.phase() == FighterState.Phase.RECOVERY and not player.contact, "in a whiffed light's RF")
+	var stamina := player.stamina_milli
+	_run(sim, 1, {sim.tick: [_input("ult"), null]})
+	_check(player.action == THUNDER_GOD, "Thunder God canceled the whiff")
+	_check(player.special_milli == 0, "3 bars spent")
+	_check(player.stamina_milli >= stamina, "no Stamina spent")
+
+
+func test_thunder_god_strikes_the_spot_in_front() -> void:
+	var strike := THUNDER_GOD.projectile
+	var sim := _thunder_sim(Vector2i(strike.spawn_distance, 0))
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var x := dummy.pos.x
+	_run(sim, THUNDER_GOD.startup, {0: [_input("ult"), null]})
+	_check(dummy.status != FighterState.Status.HITSTUN, "nothing before the first AF frame")
+	_run(sim, 1)
+	_check(dummy.status == FighterState.Status.HITSTUN, "the strike lands on the first AF frame")
+	_check(dummy.health() == dummy.stats.max_health - THUNDER_GOD.damage, "%d damage" % THUNDER_GOD.damage)
+	_check(dummy.hitstop_ticks > 0 and player.hitstop_ticks == 0,
+		"only the target freezes: the strike comes from above")
+	_run(sim, THUNDER_GOD.total_frames())
+	_check(dummy.pos.x == x, "no push: the target stays on the spot")
+	_check(sim.projectiles.is_empty(), "the strike is gone after its AF")
+	# A target behind the user, or past the spot, isn't hit.
+	var past := strike.spawn_distance + strike.radius + DUMMY.body_radius + 10
+	for offset in [Vector2i(-strike.spawn_distance, 0), Vector2i(past, 0)]:
+		var miss := _thunder_sim(offset)
+		_run(miss, THUNDER_GOD.total_frames() + 2, {0: [_input("ult"), null]})
+		_check(miss.fighters[1].health() == DUMMY.max_health, "no hit on a target at %s" % offset)
+
+
+func test_thunder_god_invulnerable_through_startup_and_active() -> void:
+	_check(THUNDER_GOD.invulnerable_from == 0
+		and THUNDER_GOD.invulnerable_frames == THUNDER_GOD.startup + THUNDER_GOD.active,
+		"invulnerable for exactly its SF and AF")
+	var swing := DUMMY.weapon.light_attack
+	var last_af := THUNDER_GOD.startup + THUNDER_GOD.active - 1
+	# The dummy stands behind the user, out of the strike, and swings at it.
+	# [Ultimate frame the swing's AF starts on, whether it should hit]: all in
+	# SF, all in AF, and AF running into the first RF frame.
+	for case in [[THUNDER_GOD.startup - swing.active - 2, false], [THUNDER_GOD.startup, false],
+			[last_af - swing.active + 2, true]]:
+		var sim := _thunder_sim(Vector2i(-50, 0), 3, FighterStats.Rank.NORMAL, 0)
+		var player := sim.fighters[0]
+		var events := _run(sim, swing.startup + swing.active + 1, {
+			0: [null, _input("light", 0)],
+			swing.startup - case[0]: [_input("ult"), null],
+		})
+		var hit: bool = case[1]
+		_check(_has_event(events, "evade"), "the swing went through Ultimate frame %d" % case[0])
+		_check((player.health() < PLAYER.max_health) == hit,
+			"hittable in RF only (swing from frame %d)" % case[0])
+
+
+func test_thunder_god_makes_a_boss_flinch() -> void:
+	var sim := _thunder_sim(Vector2i(THUNDER_GOD.projectile.spawn_distance, 0), 3, FighterStats.Rank.BOSS)
+	_run(sim, THUNDER_GOD.startup + 1, {0: [_input("ult"), null]})
+	_check(sim.fighters[1].status == FighterState.Status.HITSTUN, "a Boss flinches from the Ultimate")
+
+
+## Thunder God, then walk in and run the full Fists gatling (light, medium,
+## heavy) before the stun ends: from the spot's center and from its far edge.
+func test_full_combo_after_thunder_god() -> void:
+	var strike := THUNDER_GOD.projectile
+	var light := FISTS.light_attack
+	var far_edge := strike.spawn_distance + strike.radius + DUMMY.body_radius - 2
+	for distance in [strike.spawn_distance, far_edge]:
+		var sim := _thunder_sim(Vector2i(distance, 0))
+		var player := sim.fighters[0]
+		var dummy := sim.fighters[1]
+		var struck := false
+		var escaped := false
+		var heavy_started := false
+		var most_hits := 0
+		for _i in 160:
+			var input := SimInput.new()
+			if sim.tick == 0:
+				input = _input("ult")
+			elif struck and not heavy_started:
+				# Walk in until the light reaches, then keep pressing light:
+				# it climbs the gatling on each hit.
+				input = _input("", 0) if sim.gap_px(player, dummy) > light.reach else _input("light")
+			_run(sim, 1, {sim.tick: [input, null]})
+			heavy_started = heavy_started or player.action == FISTS.heavy_attack
+			most_hits = maxi(most_hits, dummy.combo_hits)
+			if dummy.status == FighterState.Status.HITSTUN:
+				struck = true
+			elif struck and most_hits < 4:
+				escaped = true
+		_check(struck, "the strike hit at %d px" % distance)
+		_check(not escaped, "the target stays stunned until the heavy (at %d px)" % distance)
+		_check(most_hits >= 4, "strike, light, medium, heavy: 4 hits at %d px (got %d)" % [distance, most_hits])
+		var combo := (THUNDER_GOD.damage + light.damage + FISTS.medium_attack.damage
+			+ FISTS.heavy_attack.damage)
+		_check(dummy.health() == DUMMY.max_health - combo,
+			"%d damage at %d px (got %d)" % [combo, distance, DUMMY.max_health - dummy.health()])
 
 
 ## An AI that only uses the supers rules being tested: no other chances.
@@ -1537,3 +1950,65 @@ func test_only_lights_auto_face() -> void:
 		"medium and heavy have no proximity lock")
 	_run(sim, 1, {0: [_input("heavy", 6), null]})
 	_check(player.facing == 6, "the heavy goes where the stick points")
+
+
+# --- Spear ---
+
+## Player with the Spear at (0, 0) facing east; dummy `gap` px away (body
+## edge to body edge) facing west.
+func _spear_sim(gap: int) -> CombatSim:
+	var player: FighterStats = PLAYER.duplicate()
+	player.weapon = SPEAR
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + gap, 0), 4)
+	return sim
+
+
+func test_spear_is_two_handed_with_long_reach() -> void:
+	var club := BRIGAND.weapon
+	_check(SPEAR.two_handed, "the Spear is two-handed")
+	_check(not club.two_handed, "the Club is one-handed")
+	_check(SPEAR.light_attack.reach > club.light_attack.reach
+		and SPEAR.medium_attack.reach > club.medium_attack.reach
+		and SPEAR.heavy_attack.reach > club.heavy_attack.reach, "the Spear outreaches the Club")
+
+
+func test_spear_hits_at_max_reach_and_misses_past_it() -> void:
+	for button in ["light", "medium", "heavy"]:
+		var a: ActionData = SPEAR.get(button + "_attack")
+		for gap in [a.reach, a.reach + 1]:
+			var sim := _spear_sim(gap)
+			var dummy := sim.fighters[1]
+			_run(sim, a.startup + a.active, {0: [_input(button), null]})
+			var hit := dummy.health() < dummy.stats.max_health
+			_check(hit == (gap == a.reach),
+				"%s at gap %d %s" % [a.id, gap, "should hit" if gap == a.reach else "should miss"])
+
+
+func test_spear_full_gatling_is_a_true_combo_from_max_light_range() -> void:
+	var light := SPEAR.light_attack
+	var medium := SPEAR.medium_attack
+	var heavy := SPEAR.heavy_attack
+	var sim := _spear_sim(light.reach)
+	var dummy := sim.fighters[1]
+	# Each cancel is pressed during the hit freeze and starts when it ends.
+	var light_hit := light.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var schedule := {
+		0: [_input("light"), null],
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+	}
+	var escaped := false
+	for _i in heavy_hit + 1:
+		_run(sim, 1, schedule)
+		if sim.tick > light_hit and sim.tick <= heavy_hit and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+	_check(not escaped, "dummy stays in hitstun from the light to the heavy")
+	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage - heavy.damage,
+		"all three attacks hit")
+	_check(sim.fighters[0].chain_length == 3, "chain length is 3")

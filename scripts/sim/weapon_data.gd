@@ -5,6 +5,10 @@ extends Resource
 
 @export var id: StringName
 @export var display_name: String
+## Two-handed weapons fill both hands. One-handed ones can go in either hand;
+## when dual wielding, the off hand gives the medium and the defense. Not used
+## by the sim yet (no dual wielding).
+@export var two_handed := false
 
 @export_group("Moves")
 ## RB
