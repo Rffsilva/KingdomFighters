@@ -22,6 +22,12 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var weapon: WeaponData
 @export var dodge: ActionData
 
+@export_group("Armor")
+@export var helm: ArmorData
+@export var gloves: ArmorData
+@export var chest: ArmorData
+@export var pants: ArmorData
+
 @export_group("AI")
 ## Set for computer-controlled fighters. The AI ignores the fighter's input.
 @export var ai: AiProfile
@@ -32,6 +38,29 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## When above 0, the fighter is a training dummy that presses light attack
 ## toward the nearest fighter every this many ticks.
 @export var ai_attack_interval := 0
+
+
+## The armor pieces worn, in slot order (empty slots left out).
+func armor() -> Array[ArmorData]:
+	var worn: Array[ArmorData] = []
+	for piece in [helm, gloves, chest, pants]:
+		if piece:
+			worn.append(piece)
+	return worn
+
+
+func total_defense() -> int:
+	var total := 0
+	for piece in armor():
+		total += piece.defense
+	return total
+
+
+func equip_weight() -> int:
+	var total := 0
+	for piece in armor():
+		total += piece.weight
+	return total
 
 
 ## The lowest attack poise level this fighter flinches from.

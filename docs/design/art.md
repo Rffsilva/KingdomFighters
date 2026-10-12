@@ -10,13 +10,30 @@ Confirmed:
 - **Hand-drawn style**, kept flexible: switchable art styles may come in the future, so art must stay separate from gameplay code.
 - **Sprite-based**, with **customizable** sprites.
 - Animations are simple, light and crisp.
-- Each character sprite has **3 parts**:
-  1. **Legs**: animate movement.
-  2. **Torso and head**: the character's identity.
-  3. **Arms**: only **3 motion types**: back and forward, up and down, and outward and inward (rotating on the horizontal plane).
-- **All attacks are combinations of these 3 arm motions.**
+- Each character sprite has **4 parts**, one per armor slot:
 
-**Proposed** (to iterate during development):
-- **Draw 5 directions and mirror 3** (E→W, NE→NW, SE→SW) for legs and torso/head, so each part needs 5 drawings instead of 8.
+| Part | Armor drawn on top | Notes |
+|---|---|---|
+| **Head** | Helm | The character's identity (face, hair) |
+| **Body** | Chest | Torso |
+| **Arms** | Gloves | Only **3 motion types**: back and forward, up and down, outward and inward (rotating on the horizontal plane) |
+| **Legs** | Pants | Animate movement (walk cycle) |
+
+- **All attacks are combinations of these 3 arm motions.**
+- **Armor is drawn on top of the base part**, as a transparent layer over the base human. A full helm covers the whole head, an open one leaves the face visible.
+- **Weapons are their own layer**, held in the right hand.
+- **Drawing order follows the facing**: an arm reaching away from the camera goes behind the body, one reaching toward it in front.
+
+**Built in the prototype** (to iterate during development):
+- **Draw 5 directions and mirror 3** (E→W, NE→NW, SE→SW) for legs, body and head, so each part needs 5 drawings instead of 8.
 - **Arms and weapons are moved by code**, not drawn frame by frame (a "cutout" style, as in Cult of the Lamb). Each arm motion is stored as a rotation of the shoulder (the 3 motion types are its 3 axes), and the game projects it into the isometric view for each facing. One attack definition then works in all 8 directions, and its animation comes straight from its frame data (SF = wind-up, AF = swing, RF = return).
 - **Customization** through palette swaps (e.g. family colors), swappable torso and head parts, and equipment that shows on the sprite.
+
+## Art Files
+- Art lives in `art/`, apart from gameplay data, so the art style can be swapped:
+  - `art/human/base/`: the base human. `head_<dir>.png`, `body_<dir>.png`, `legs_<dir>_<frame>.png` (4 walk frames) for the 5 drawn directions (S, SE, E, NE, N), and one `arm.png` (hanging down, shoulder at the top).
+  - `art/armor/<armor id>/`: the same file names, only for the part the piece covers.
+  - `art/weapons/<weapon id>/weapon.png`: grip at the top. Fists have none.
+  - `art/human/rig.tres`: where the parts sit (hip, neck and shoulder heights, arm length) and which arm motion each attack uses.
+- Everything is drawn at 2x and shown at half size.
+- **The current art is placeholder**, made by `tools/gen_placeholder_art.py`. Real hand-drawn art replaces those files later, with the same names and canvas sizes.

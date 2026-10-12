@@ -20,6 +20,13 @@ const PARRY_COLOR := Color("6ec6ff")
 const HITSTUN_COLOR := Color("ff5a5a")
 const BLOCKSTUN_COLOR := Color("8fc9ff")
 const KO_COLOR := Color("55525e")
+const RIG: SpriteRig = preload("res://art/human/rig.tres")
+# Sprite tints by state.
+const INVULNERABLE_TINT := Color(1.0, 1.0, 1.0, 0.45)
+const HITSTUN_TINT := Color(1.0, 0.55, 0.55)
+const BLOCKSTUN_TINT := Color(0.7, 0.85, 1.0)
+const STARTUP_TINT := Color(1.0, 0.88, 0.65)
+const RECOVERY_TINT := Color(0.7, 0.7, 0.78)
 
 var sim: CombatSim
 var show_hitboxes := true
@@ -29,6 +36,9 @@ var _popups: Array[Dictionary] = []
 ## frames since the combo ended (0 while it's still going).
 var _combos := {}
 var _font: Font
+var _painter := CharacterPainter.new(RIG)
+## Per fighter: {"pos": last position, "ticks": ticks spent walking}.
+var _walking := {}
 
 
 func _ready() -> void:
@@ -42,6 +52,7 @@ func _process(_delta: float) -> void:
 func clear_popups() -> void:
 	_popups.clear()
 	_combos.clear()
+	_walking.clear()
 
 
 ## Called after every sim step with that step's events.
@@ -49,6 +60,13 @@ func on_step(events: Array[Dictionary]) -> void:
 	for p in _popups:
 		p.age += 1
 	_popups = _popups.filter(func(p): return p.age < POPUP_LIFE)
+	for i in sim.fighters.size():
+		var f := sim.fighters[i]
+		var w: Dictionary = _walking.get(i, {"pos": f.pos, "ticks": 0})
+		var walking: bool = f.status == FighterState.Status.FREE and f.pos != w.pos
+		w.ticks = w.ticks + 1 if walking else 0
+		w.pos = f.pos
+		_walking[i] = w
 	for i in sim.fighters.size():
 		var hits := sim.fighters[i].combo_hits
 		if hits >= 2:
@@ -110,14 +128,16 @@ func _draw_floor() -> void:
 
 
 func _draw_fighter(i: int, f: FighterState) -> void:
-	var base := to_screen(f.pos)
+	var feet := to_screen(f.pos)
 	var r := float(f.stats.body_radius)
 	# The fighter that got hit shakes during the hit freeze.
 	if f.hitstop_ticks > 0 and f.status != FighterState.Status.ACTION:
-		base.x += 3.0 if f.hitstop_ticks % 2 == 0 else -3.0
+		feet.x += 3.0 if f.hitstop_ticks % 2 == 0 else -3.0
 
-	draw_set_transform(base, 0.0, Vector2(1.0, Y_SCALE))
+	# Shadow, with a ring in the fighter's team color.
+	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	draw_circle(Vector2.ZERO, r * 1.1, Color(0, 0, 0, 0.35))
+	draw_arc(Vector2.ZERO, r * 1.1, 0.0, TAU, 32, FIGHTER_COLORS[i % FIGHTER_COLORS.size()], 2.0)
 	draw_set_transform(Vector2.ZERO)
 
 	var p := f.phase()
@@ -131,33 +151,38 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 			pts.append(pts[0])
 			draw_polyline(pts, HITBOX_STARTUP_COLOR, 2.0)
 
-	var center := base - Vector2(0, r * 1.3)
-	var color := FIGHTER_COLORS[i % FIGHTER_COLORS.size()]
+	var tint := Color.WHITE
 	if f.status == FighterState.Status.KO:
-		color = KO_COLOR
+		tint = KO_COLOR
 	elif f.is_invulnerable():
-		color = Color.WHITE
+		tint = INVULNERABLE_TINT
 	elif f.status == FighterState.Status.HITSTUN:
-		color = HITSTUN_COLOR
+		tint = HITSTUN_TINT
 	elif f.status == FighterState.Status.BLOCKSTUN:
-		color = BLOCKSTUN_COLOR
+		tint = BLOCKSTUN_TINT
 	elif p == FighterState.Phase.STARTUP:
-		color = color.lerp(STARTUP_COLOR, 0.5)
+		tint = STARTUP_TINT
 	elif p == FighterState.Phase.RECOVERY:
-		color = color.darkened(0.4)
-	draw_circle(center, r, color)
-	draw_arc(center, r, 0.0, TAU, 32, Color(0, 0, 0, 0.6), 2.0)
+		tint = RECOVERY_TINT
+	_painter.draw(self, f, sim.weapon_of(f), feet, Y_SCALE, _walk_frame(i), tint)
 
-	var dir := Vector2(Facing.VECTORS[f.facing])
-	var screen_dir := Vector2(dir.x, dir.y * Y_SCALE).normalized()
-	draw_line(center, center + screen_dir * (r + 10.0), Color.BLACK, 3.0)
-
+	var top := feet - Vector2(0, _painter.head_top())
 	if f.is_parrying():
-		draw_arc(center, r + 8.0, 0.0, TAU, 32, PARRY_COLOR, 4.0)
+		var mid := feet - Vector2(0, _painter.head_top() * 0.55)
+		draw_arc(mid, _painter.head_top() * 0.6, 0.0, TAU, 32, PARRY_COLOR, 4.0)
 
-	var bar := Rect2(center + Vector2(-22, -r - 14), Vector2(44, 5))
+	var bar := Rect2(top + Vector2(-22, -10), Vector2(44, 5))
 	draw_rect(bar, Color(0, 0, 0, 0.6))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.stats.max_health, bar.size.y)), HITSTUN_COLOR)
+
+
+## The legs' frame: cycles while the fighter walks, 0 when standing.
+func _walk_frame(i: int) -> int:
+	var w: Dictionary = _walking.get(i, {})
+	var ticks: int = w.get("ticks", 0)
+	if ticks == 0:
+		return 0
+	return (ticks / RIG.walk_frame_ticks) % RIG.walk_frames
 
 
 ## Shown on the attacker's side: combos on the opponent appear on the left,
@@ -217,7 +242,7 @@ func _draw_hud() -> void:
 	_text(Vector2(500, 30), header, 16)
 	_text(Vector2(20, 700),
 		"Move: stick / WASD   Light: RB / J   Medium: LB / L   Heavy: RT / I   Parry: LT / K   Dodge: A / Space"
-		+ "     F1 hitboxes  F2 rank  F3 pause  F4 step  F5 reset  F6 opponent", 14, Color(1, 1, 1, 0.6))
+		+ "     F1 hitboxes  F2 rank  F3 pause  F4 step  F5 reset  F6 opponent  F7 armor", 14, Color(1, 1, 1, 0.6))
 
 
 func _status_text(f: FighterState) -> String:

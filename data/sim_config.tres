@@ -10,5 +10,6 @@ dodge_buffer_frames_early = 7
 parry_immunity_frames = 10
 default_weapon = ExtResource("2_fists")
 gatling_stamina_percent = 120
+defense_scale = 100
 arena_half_width = 560
 arena_half_height = 400

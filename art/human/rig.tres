@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SpriteRig" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/sprite_rig.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+art_scale = 0.5
+base_folder = "res://art/human/base"
+armor_folder = "res://art/armor"
+weapon_folder = "res://art/weapons"
+hip_height = 18
+neck_height = 39
+shoulder_height = 36
+shoulder_half_width = 9
+arm_length = 22
+walk_frames = 4
+walk_frame_ticks = 6
+attack_motions = {
+&"club_heavy": "updown",
+&"club_light": "forward",
+&"club_medium": "outward",
+&"dummy_strike": "updown",
+&"fists_heavy": "updown",
+&"fists_light": "forward",
+&"fists_medium": "outward"
+}

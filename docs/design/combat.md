@@ -120,6 +120,7 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 - **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Special gauge.
 - **Skill damage** comes from Skills. Depending on the Skill, it may or may not depend on the weapon. It does **not** restore Mana but does build the Special gauge.
 - This creates the loop: **weapon attacks → Mana → Skills**.
+- **Armor defense** reduces all damage taken (see [equipment-and-loot.md](equipment-and-loot.md)).
 
 ## Scaling
 - Every weapon, Skill, Super and Ultimate scales with stats through **formulas** (not letter grades).

@@ -7,6 +7,7 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
+const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -56,6 +57,8 @@ func _init() -> void:
 		test_no_push_on_parry,
 		test_no_push_without_flinch,
 		test_chain_and_link_combo_from_max_light_range,
+		test_armor_defense_reduces_damage,
+		test_leather_set_stats,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_waits_between_attacks,
@@ -884,3 +887,28 @@ func test_chain_and_link_combo_from_max_light_range() -> void:
 			escaped = true
 	_check(not escaped, "light, medium, heavy, then the light link all combo")
 	_check(dummy.combo_hits == 4, "4-hit combo (got %d)" % dummy.combo_hits)
+
+
+func test_armor_defense_reduces_damage() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	dummy.stats.chest = LEATHER_CHEST
+	var a := FISTS.light_attack
+	var defense := dummy.stats.total_defense()
+	_check(defense == LEATHER_CHEST.defense, "the chest's defense counts")
+	_run(sim, a.startup + 1, {0: [_input("light"), null]})
+	var expected := a.damage * 1000 * CONFIG.defense_scale / (CONFIG.defense_scale + defense)
+	_check(dummy.stats.max_health * 1000 - dummy.health_milli == expected, "damage reduced by defense")
+	_check(expected < a.damage * 1000, "and it is less than the raw damage")
+
+
+func test_leather_set_stats() -> void:
+	var worn := BRIGAND.armor()
+	_check(worn.size() == 4, "the Brigand wears all 4 pieces")
+	var slots: Array[int] = []
+	for piece in worn:
+		slots.append(piece.slot)
+		_check(piece.rarity == ArmorData.Rarity.NORMAL, "%s is Normal rarity" % piece.display_name)
+	_check(slots == [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS],
+		"one piece per slot, in the right slots")
+	_check(BRIGAND.total_defense() == 10 and BRIGAND.equip_weight() == 11, "set totals")
