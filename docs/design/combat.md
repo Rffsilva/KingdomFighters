@@ -154,4 +154,5 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
   - **Combos**: on contact, may gatling into the next attack.
   - **Reactions**: it needs to see an attack's SF for a number of frames (its reaction time) before it can parry or dodge it. Fast attacks can't be reacted to; slow ones (heavies) can. It can also punish a whiffed attack's RF with its fastest attack in range.
   - **Retreat**: below a Stamina threshold, it backs off until it has recovered.
+  - **Supers and Ultimate** (when its gauge allows): it may end a heavy that lands with a melee Super, answer an attack it sees coming with a Super (invulnerable during SF) as a reversal, fire a projectile Super from range, use the Ultimate when the target is within its dash, and follow up with a heavy when its own Super or Ultimate leaves the target in hitstun. It picks Supers by what they do (melee or projectile), not by slot.
 - Random choices use a seeded random number generator inside the sim, so the AI stays deterministic (rollback-ready).

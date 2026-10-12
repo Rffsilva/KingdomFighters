@@ -327,18 +327,26 @@ func _draw_hud() -> void:
 	if sim.fighters.size() > 1:
 		var dummy := sim.fighters[1]
 		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.stats.max_health, HITSTUN_COLOR)
-		_text(Vector2(940, 66), _status_text(dummy), 16)
+		# Opponents with Supers show their gauge (and Enraged) too.
+		var y := 66
+		if dummy.stats.supers.size() > 0 or dummy.stats.ultimate:
+			_draw_special_gauge(Vector2(940, 44), dummy)
+			if dummy.buff:
+				_text(Vector2(1130, 58), "%s %.1f s" % [dummy.buff.display_name.to_upper(), dummy.buff_ticks / 60.0],
+					14, ENRAGED_COLOR.lightened(0.3))
+			y = 88
+		_text(Vector2(940, y), _status_text(dummy), 16)
 		var interval := dummy.stats.ai_attack_interval
 		if dummy.stats.ai:
 			var mode: String = EnemyAi.Mode.keys()[dummy.ai_mode]
 			var text := "AI: %s" % mode.capitalize()
 			if dummy.ai_intent:
 				text += "  (going for %s)" % dummy.ai_intent.display_name
-			_text(Vector2(940, 88), text, 16)
+			_text(Vector2(940, y + 22), text, 16)
 		elif interval > 0:
-			_text(Vector2(940, 88), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
+			_text(Vector2(940, y + 22), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
 		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.rank]
-		_text(Vector2(940, 110), "Rank: %s" % rank_name.capitalize(), 16)
+		_text(Vector2(940, y + 44), "Rank: %s" % rank_name.capitalize(), 16)
 
 	var header := "Tick %d" % sim.tick
 	if frame_by_frame:

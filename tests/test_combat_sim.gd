@@ -92,6 +92,11 @@ func _init() -> void:
 		test_ultimate_whiff_does_not_enrage,
 		test_heavy_follows_up_after_the_grab,
 		test_enraged_cuts_costs_and_adds_poise,
+		test_ai_ends_a_heavy_with_a_super,
+		test_ai_ultimate_then_heavy_follow_up,
+		test_ai_super_reversal,
+		test_ai_ranged_super,
+		test_ai_no_supers_without_gauge,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_waits_between_attacks,
@@ -1364,3 +1369,79 @@ func test_enraged_cuts_costs_and_adds_poise() -> void:
 	_check(player.status != FighterState.Status.HITSTUN, "but a light no longer makes the enraged player flinch")
 	_run(sim, ENRAGED.duration + 20)
 	_check(player.buff == null, "Enraged wears off after %d frames" % ENRAGED.duration)
+
+
+## An AI that only uses the supers rules being tested: no other chances.
+func _supers_only(p: AiProfile) -> void:
+	p.super_combo_percent = 0
+	p.super_reversal_percent = 0
+	p.super_ranged_percent = 0
+	p.ultimate_percent = 0
+	p.followup_percent = 0
+
+
+func _ai_used(sim: CombatSim, ticks: int, a: ActionData, schedule := {}) -> bool:
+	for _i in ticks:
+		_run(sim, 1, schedule)
+		if sim.fighters[1].action == a:
+			return true
+	return false
+
+
+func test_ai_ends_a_heavy_with_a_super() -> void:
+	var sim := _make_ai_sim(20, func(p: AiProfile):
+		_supers_only(p)
+		p.light_weight = 0
+		p.medium_weight = 0
+		p.heavy_weight = 100
+		p.super_combo_percent = 100)
+	sim.fighters[1].special_milli = BAR
+	_check(_ai_used(sim, 120, BARRAGE), "the AI canceled its heavy into the Barrage")
+
+
+func test_ai_ultimate_then_heavy_follow_up() -> void:
+	var sim := _make_ai_sim(120, func(p: AiProfile):
+		_supers_only(p)
+		p.ultimate_percent = 100
+		p.followup_percent = 100)
+	var brigand := sim.fighters[1]
+	brigand.special_milli = 3 * BAR
+	_check(_ai_used(sim, 30, RAGE_GRAB), "the AI used the Ultimate in range")
+	var most_hits := 0
+	for _i in 90:
+		_run(sim, 1)
+		most_hits = maxi(most_hits, sim.fighters[0].combo_hits)
+	_check(brigand.buff == ENRAGED, "the grab connected and enraged the AI")
+	_check(most_hits >= 2, "and it followed up with a combo (%d hits)" % most_hits)
+
+
+func test_ai_super_reversal() -> void:
+	var sim := _make_ai_sim(30, func(p: AiProfile): p.super_reversal_percent = 100, true)
+	sim.fighters[1].special_milli = BAR
+	var heavy := FISTS.heavy_attack
+	var used := _ai_used(sim, heavy.startup + 2, BARRAGE, {0: [_input("heavy"), null]})
+	_check(used, "the AI answered the heavy with the Barrage")
+	_check(sim.fighters[1].health() == BRIGAND.max_health, "and went through it untouched")
+
+
+func test_ai_ranged_super() -> void:
+	var sim := _make_ai_sim(250, func(p: AiProfile):
+		_supers_only(p)
+		p.super_ranged_percent = 100)
+	sim.fighters[1].special_milli = BAR
+	_check(_ai_used(sim, 10, SUPER_FIREBALL), "the AI fired the beam from range")
+
+
+func test_ai_no_supers_without_gauge() -> void:
+	var sim := _make_ai_sim(150, func(p: AiProfile):
+		p.super_combo_percent = 100
+		p.super_reversal_percent = 100
+		p.super_ranged_percent = 100
+		p.ultimate_percent = 100)
+	var used := false
+	for _i in 300:
+		_run(sim, 1)
+		var a := sim.fighters[1].action
+		used = used or (a != null and a.is_special and sim.fighters[1].special_milli < BAR)
+		sim.fighters[1].special_milli = 0
+	_check(not used, "no Supers or Ultimate with an empty gauge")

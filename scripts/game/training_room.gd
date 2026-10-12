@@ -37,7 +37,11 @@ var dummy_type := DummyType.STANDING
 var dummy_rank := FighterStats.Rank.NORMAL
 var infinite_stamina := false
 var infinite_mana := false
-var infinite_special := false
+## The Special gauge: empty or full at the start of each round (both
+## fighters), or infinite (the player only).
+enum SpecialMode { EMPTY, FULL, INFINITE }
+const SPECIAL_MODE_NAMES := ["Empty at start", "Full at start", "Infinite"]
+var special_mode := SpecialMode.FULL
 var player_armored := false
 ## When on, the game only advances one frame per "Step one frame" press.
 var frame_by_frame := false
@@ -76,6 +80,7 @@ func reset() -> void:
 		opponent.ai_attack_interval = INTERVAL_TICKS if dummy_type == DummyType.INTERVAL else 0
 	sim.add_fighter(opponent, Vector2i(80, 0), 4)
 	apply_options()
+	fill_special_gauges()
 	view.sim = sim
 	view.clear_popups()
 
@@ -85,9 +90,16 @@ func apply_options() -> void:
 	var player := sim.fighters[0].stats
 	player.infinite_stamina = infinite_stamina
 	player.infinite_mana = infinite_mana
-	player.infinite_special = infinite_special
+	player.infinite_special = special_mode == SpecialMode.INFINITE
 	sim.fighters[1].stats.rank = dummy_rank
 	view.frame_by_frame = frame_by_frame
+
+
+## Sets both fighters' Special gauge for the chosen mode: full (also for
+## Infinite) or empty.
+func fill_special_gauges() -> void:
+	for f in sim.fighters:
+		f.special_milli = 0 if special_mode == SpecialMode.EMPTY else sim.special_max_milli()
 
 
 func _physics_process(_delta: float) -> void:
