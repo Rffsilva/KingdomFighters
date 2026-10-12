@@ -38,6 +38,9 @@ var stun_ticks := 0
 ## Frames left in the hit freeze. While frozen, nothing advances except the
 ## button presses being recorded.
 var hitstop_ticks := 0
+## Frames of immunity left after a successful parry: the blockstun plus
+## SimConfig.parry_immunity_frames, so the parrier can counter safely.
+var parry_immunity_ticks := 0
 ## The last pressed action that hasn't started yet, and how many more ticks
 ## (including the current one) it stays in the buffer.
 var buffered: ActionData
@@ -79,7 +82,7 @@ func is_in(kind: ActionData.Kind, p: Phase) -> bool:
 
 
 func is_invulnerable() -> bool:
-	return is_in(ActionData.Kind.DODGE, Phase.ACTIVE)
+	return parry_immunity_ticks > 0 or is_in(ActionData.Kind.DODGE, Phase.ACTIVE)
 
 
 func is_parrying() -> bool:
@@ -105,10 +108,10 @@ func clear_action() -> void:
 
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
-	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
+	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
 		pos, facing, health_milli, stamina_milli, status,
 		action.id if action else &"-", action_tick, stun_ticks, buffer_ticks,
-		chain_length, chain_poise, hitstop_ticks, action_serial,
+		chain_length, chain_poise, hitstop_ticks, action_serial, parry_immunity_ticks,
 		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_recovering,
 		ai_defend_serial, ai_punish_serial, ai_combo_serial,
 	]

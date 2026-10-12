@@ -74,8 +74,9 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		f.buffer_ticks = buffer_frames_early(pressed) + 1
 	if f.hitstop_ticks > 0:
 		return
-	if f.buffered and can_start(f, f.buffered):
-		_start_action(f, f.buffered, input.move_dir)
+	var next := gatling_press(f, f.buffered) if f.buffered else null
+	if next and can_start(f, next):
+		_start_action(f, next, input.move_dir)
 		f.buffered = null
 		f.buffer_ticks = 0
 	if f.status == FighterState.Status.FREE and input.move_dir != Facing.NONE:
@@ -137,6 +138,21 @@ func is_gatling(f: FighterState, a: ActionData) -> bool:
 		and a.gatling_slot == f.action.gatling_slot + 1
 		and f.contact
 		and f.phase() == FighterState.Phase.ACTIVE)
+
+
+## What a pressed attack does right now. Pressing an attack that's already in
+## the chain (or below it) during the cancel window moves the chain up
+## instead, so light, light, light gives light, medium, heavy.
+func gatling_press(f: FighterState, a: ActionData) -> ActionData:
+	if (f.status != FighterState.Status.ACTION or a.kind != ActionData.Kind.ATTACK
+			or a.gatling_slot == ActionData.GatlingSlot.NONE
+			or a.gatling_slot > f.action.gatling_slot):
+		return a
+	var w := weapon_of(f)
+	for next in [w.light_attack, w.medium_attack, w.heavy_attack]:
+		if next and next.gatling_slot == f.action.gatling_slot + 1 and is_gatling(f, next):
+			return next
+	return a
 
 
 ## Attacks after the first in a gatling chain cost more Stamina.
@@ -223,6 +239,7 @@ func _resolve_hits() -> void:
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
 			t.stun_ticks = a.blockstun
+			t.parry_immunity_ticks = a.blockstun + config.parry_immunity_frames
 			events.append(r)
 			continue
 		f.hit_landed = true
@@ -293,6 +310,8 @@ func _advance_timers(f: FighterState) -> void:
 	if frozen:
 		f.hitstop_ticks -= 1
 	else:
+		if f.parry_immunity_ticks > 0:
+			f.parry_immunity_ticks -= 1
 		match f.status:
 			FighterState.Status.ACTION:
 				f.action_tick += 1

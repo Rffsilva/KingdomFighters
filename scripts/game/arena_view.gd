@@ -50,7 +50,8 @@ func on_step(events: Array[Dictionary]) -> void:
 			"parry":
 				_popups.append(_popup("PARRY", target.pos, PARRY_COLOR))
 			"evade":
-				_popups.append(_popup("DODGED", target.pos, Color.WHITE))
+				var text := "IMMUNE" if target.parry_immunity_ticks > 0 else "DODGED"
+				_popups.append(_popup(text, target.pos, Color.WHITE))
 			"ko":
 				_popups.append(_popup("KO", target.pos, Color.GOLD))
 
@@ -196,6 +197,8 @@ func _status_text(f: FighterState) -> String:
 	var text := _state_text(f)
 	if f.hitstop_ticks > 0:
 		text += "   HITSTOP %d" % f.hitstop_ticks
+	if f.parry_immunity_ticks > 0:
+		text += "   IMMUNE %d" % f.parry_immunity_ticks
 	return text
 
 

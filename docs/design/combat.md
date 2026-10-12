@@ -18,6 +18,7 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 - Defending successfully negates the damage and puts the defender in **blockstun instead of hitstun**, as in fighting games.
 - **Parry**: SF, then a **fixed AF window that depends on the weapon**, then RF. During its AF, a parry counts as a block. Costs a fixed amount of Stamina.
   - Example: `2 / 10 / 4`, costing 10 Stamina.
+- **A successful parry makes the parrier immune** for its blockstun plus **10 frames** after it (a variable), so they can **counter out of the parry**: the attacker's follow-ups (like a gatling on block) pass through, and the counter can't be traded. The immunity stays on if the parrier starts an attack, and shows as the same white tint as dodge i-frames.
 - **Block (shields only)**: SF, then AF for **as long as the button is held**, with a **minimum AF**. RF starts on release. Costs Stamina to start, plus a **per-frame drain** while held. **The block drops when Stamina runs out.**
   - Example: `3 / 10 + hold / 4`, costing 10 Stamina + (hold cost per frame × frames held).
 - **Some shields allow attacking while blocking.** This is why the Ultimate is on RB + LB, which never overlaps with holding block (LT).
@@ -77,6 +78,7 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 | **Heavy** (RT) | Skills, Supers |
 | **Anything** | Ultimate |
 
+- **One button is enough.** During the cancel window, pressing an attack that's already in the chain (or below it) moves the chain up: **light, light, light** gives light → medium → heavy, and **medium, medium** gives medium → heavy. Pressing the next attack directly works too. On whiff there's no cancel, so a repeated light is just a new light.
 - **A gatling keeps the poise of its first attack that hits.** Start with a light and every attack in the chain counts as light. This makes players choose between long combos and staggering tougher enemies.
 - **Supers and Ultimates keep their own poise** (super, ultimate) even inside a chain.
 - **Every attack after the first in a chain costs 20% more Stamina**, flat (it doesn't stack). The 20% is a variable.

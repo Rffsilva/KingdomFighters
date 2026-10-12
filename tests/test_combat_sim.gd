@@ -38,6 +38,11 @@ func _init() -> void:
 		test_elite_does_not_flinch_from_light_attack,
 		test_simultaneous_hits_trade,
 		test_same_inputs_give_same_result,
+		test_parry_immunity_lets_you_counter,
+		test_parry_immunity_lasts_set_frames_after_blockstun,
+		test_repeated_light_climbs_the_gatling,
+		test_repeated_medium_gives_heavy,
+		test_repeated_light_on_whiff_stays_light,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_waits_between_attacks,
@@ -602,3 +607,93 @@ func test_ai_match_is_deterministic() -> void:
 		_check(_has_event(events, "hit"), "the two AIs fought")
 		results.append(sim.snapshot())
 	_check(results[0] == results[1], "the same seed gives the same match")
+
+
+## Dummy with Fists attacks the player with a light; the player parries it.
+func _parried_light_sim() -> CombatSim:
+	var sim := _make_sim()
+	sim.fighters[1].stats.weapon = FISTS
+	_run(sim, FISTS.light_attack.startup + 1, {
+		0: [_input("defense"), _input("light", 4)],
+	})
+	return sim
+
+
+func test_parry_immunity_lets_you_counter() -> void:
+	var sim := _parried_light_sim()
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	_check(player.status == FighterState.Status.BLOCKSTUN, "the light was parried")
+	# The dummy chains into a medium (allowed on block); the player counters
+	# with a light as soon as the blockstun ends.
+	var events: Array[Dictionary] = []
+	_run(sim, 1, {sim.tick: [null, _input("medium", 4)]})
+	while player.status == FighterState.Status.BLOCKSTUN or player.hitstop_ticks > 0:
+		events.append_array(_run(sim, 1))
+	events.append_array(_run(sim, 30, {sim.tick: [_input("light"), null]}))
+	_check(_has_event(events, "evade"), "the chained medium hit nothing")
+	_check(player.health() == PLAYER.max_health, "the parrier took no damage")
+	_check(dummy.health() == dummy.stats.max_health - FISTS.light_attack.damage, "the counter landed")
+
+
+func test_parry_immunity_lasts_set_frames_after_blockstun() -> void:
+	var sim := _parried_light_sim()
+	var player := sim.fighters[0]
+	var protected_free_frames := 0
+	for _i in 60:
+		_run(sim, 1)
+		if player.status == FighterState.Status.FREE and player.is_invulnerable():
+			protected_free_frames += 1
+	_check(protected_free_frames == CONFIG.parry_immunity_frames,
+		"immune for %d frames after blockstun (got %d)" % [CONFIG.parry_immunity_frames, protected_free_frames])
+	_check(not player.is_invulnerable(), "immunity is over")
+
+
+func test_repeated_light_climbs_the_gatling() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	var light := FISTS.light_attack
+	var medium := FISTS.medium_attack
+	var heavy := FISTS.heavy_attack
+	var light_hit := light.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var seen: Array[ActionData] = []
+	var schedule := {
+		0: [_input("light"), null],
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+	}
+	for _i in heavy_hit + 1:
+		_run(sim, 1, schedule)
+		var a := sim.fighters[0].action
+		if a and (seen.is_empty() or seen[-1] != a):
+			seen.append(a)
+	var expected: Array[ActionData] = [light, medium, heavy]
+	_check(seen == expected, "light, light, light gives light, medium, heavy")
+	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage - heavy.damage,
+		"all three attacks hit")
+
+
+func test_repeated_medium_gives_heavy() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var medium := FISTS.medium_attack
+	_run(sim, medium.startup + 1, {0: [_input("medium"), null]})
+	_run(sim, medium.hitstop, {sim.tick: [_input("medium"), null]})
+	_check(player.action == FISTS.heavy_attack, "medium, medium gives medium, heavy")
+	_check(player.chain_length == 2, "it's a gatling")
+
+
+func test_repeated_light_on_whiff_stays_light() -> void:
+	var sim := _make_sim(400)
+	var player := sim.fighters[0]
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_run(sim, 1, {sim.tick: [_input("light"), null]})
+	_check(player.action == light and player.chain_length == 1, "no gatling on whiff")
+	# Pressed again just before the light ends, it's a new light.
+	var first_free := light.total_frames()
+	_run(sim, first_free - sim.tick + 1, {first_free - 2: [_input("light"), null]})
+	_check(player.action == light and player.action_tick == 1 and player.chain_length == 1,
+		"a fresh light, not a chain")
