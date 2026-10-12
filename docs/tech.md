@@ -24,6 +24,13 @@ Target: **Mac and Windows first**. Long term, also **PlayStation, Xbox, Switch, 
 - **Hitboxes**: a rectangle in front of the attacker on the ground plane (reach + half-width); bodies are circles.
 - Tick 0 of an action is its first SF frame. With startup 5, the attack's first active frame is the 6th tick.
 
+## Web Build and Deployment
+- **During development, the game is deployed to GitHub Pages** as a web build, so it can be played in a browser.
+- `.github/workflows/deploy-web.yml` runs on every push to `main` (or by hand from the Actions tab). It installs Godot, runs the sim tests, exports the `Web` preset (`export_presets.cfg`) and publishes it. If a test fails, nothing is deployed.
+- The web build is **single-threaded** (no thread support), so it doesn't need special server headers that GitHub Pages can't send. It uses the GL Compatibility renderer (WebGL 2).
+- Gamepads work through the browser's Gamepad API. Most browsers only report a gamepad after one of its buttons is pressed while the page is open.
+- Build locally: `godot --headless --path . --export-release "Web" build/web/index.html` (needs the web export templates). Serve `build/web/` with any static server to test it.
+
 ## Prototype-Only Choices
 These exist to make the prototype playable. They are not design decisions yet (see Open Questions in [decisions.md](decisions.md)).
 - **Keyboard bindings** for development: WASD move, J light, L medium, I heavy, K parry, Space dodge. Debug keys: F1 hitboxes, F2 cycle the dummy's rank (Normal, Champion, Elite, Boss), F3 pause, F4 step one frame, F5 reset. On a Mac keyboard, hold **fn** with the F keys.
