@@ -107,3 +107,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Hitstop on the defender only when the attack's poise makes it flinch. The attacker always freezes.
 - 2026-10-11: PvP is planned for later. Players are treated as Normal-rank enemies for most stats and rules.
 - 2026-10-11: First real enemy: the Brigand, with a Club and an AI. The AI only presses buttons and follows every sim rule, like a player. Its behavior is data (AI profile). Defeated fighters without refill stay down (KO).
+- 2026-10-12: During development, the game is deployed to GitHub Pages as a web build, built and published by GitHub Actions on every push to main.
