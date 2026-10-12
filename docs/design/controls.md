@@ -20,6 +20,7 @@
 | **Select (View button)** | Map | To be defined |
 
 - **X + B and X + Y are intentionally unused** because they aren't ergonomic.
+- **Touch is not a supported way to play.** The web build has on-screen controls only as a development tool for testing on a phone (see [tech.md](../tech.md)).
 - **Arcade sticks are not supported**: the scheme needs the D-pad as well as the stick and 8 buttons.
 - Which weapon each attack button uses depends on the loadout (see [equipment-and-loot.md](equipment-and-loot.md)).
 

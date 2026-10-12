@@ -16,6 +16,7 @@ const LEATHER_SET: Array[ArmorData] = [
 ## Opponents F6 cycles through.
 const OPPONENTS: Array[FighterStats] = [DUMMY, BRIGAND]
 const ArenaView := preload("res://scripts/game/arena_view.gd")
+const TouchControls := preload("res://scripts/game/touch_controls.gd")
 
 var sim: CombatSim
 var view: ArenaView
@@ -32,6 +33,8 @@ func _ready() -> void:
 	InputSetup.register()
 	view = ArenaView.new()
 	add_child(view)
+	# On-screen controls for testing on a phone, drawn on top of the arena.
+	add_child(TouchControls.new())
 	_reset()
 
 
