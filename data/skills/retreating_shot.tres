@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/skills/retreating_shot_arrow.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"retreating_shot"
+display_name = "Retreating Shot"
+kind = 0
+startup = 10
+active = 2
+recovery = 14
+stamina_cost = 14
+damage = 10
+hitstun = 20
+blockstun = 8
+poise = 0
+hitstop = 8
+required_class = 4
+is_skill = true
+mana_cost = 20
+push_distance = 8
+push_frames = 6
+move_distance = -70
+move_start = 0
+move_frames = 10
+projectile = ExtResource("2_projectile")

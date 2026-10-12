@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"cyclone_slash"
+display_name = "Cyclone Slash"
+kind = 0
+startup = 12
+active = 6
+recovery = 22
+stamina_cost = 18
+damage = 18
+hitstun = 28
+blockstun = 12
+poise = 2
+hitstop = 12
+required_class = 1
+is_skill = true
+mana_cost = 30
+area_radius = 60
+push_distance = 40
+push_frames = 10

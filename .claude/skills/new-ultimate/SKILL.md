@@ -10,6 +10,7 @@ An Ultimate is an `ActionData` that costs **3 bars**, has **ultimate poise** (th
 Follow the shared workflow in `docs/content/workflow.md`. Read it first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the "Special Gauge, Supers and Ultimates" section of `docs/design/abilities.md`. This file covers what is specific to Ultimates.
 
 ## Ultimate rules (keep them; changing one is a design decision for the user)
+- **Class** (`required_class`): Martial (1), Magic (2), Incantation (3) or Ranged (4) needs a weapon of that class in hand and scales with it; Neutral (0) works with any weapon and scales with the main hand. Pick the class from the idea (a spell is Magic, a prayer or holy light an Incantation, a weapon technique Martial, a shot Ranged) and say it in the proposal. Follow-ups (`next_action`) get the same class. See the Classes section of `docs/design/abilities.md`.
 - `special_cost = 3`, `stamina_cost = 0`, `mana_cost = 0`, `is_skill = false`.
 - `is_special = true`, `poise = 4` (ULTIMATE), `gatling_slot = 0`, `cancels_anything = true`.
 - **Invulnerable during SF and AF**: `invulnerable_from = 0`, `invulnerable_frames = startup + active`.

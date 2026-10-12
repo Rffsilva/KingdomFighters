@@ -10,6 +10,7 @@ A Super is an `ActionData` that costs **1 bar** of the Special gauge and no Stam
 Follow the shared workflow in `docs/content/workflow.md`. Read it first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the "Special Gauge, Supers and Ultimates" section of `docs/design/abilities.md`. This file covers what is specific to Supers.
 
 ## Super rules (keep them; changing one is a design decision for the user)
+- **Class** (`required_class`): Martial (1), Magic (2), Incantation (3) or Ranged (4) needs a weapon of that class in hand and scales with it; Neutral (0) works with any weapon and scales with the main hand. Pick the class from the idea (a spell is Magic, a prayer or holy light an Incantation, a weapon technique Martial, a shot Ranged) and say it in the proposal. Follow-ups (`next_action`) get the same class. See the Classes section of `docs/design/abilities.md`.
 - `special_cost = 1`, `stamina_cost = 0`, `mana_cost = 0`, `is_skill = false`.
 - `is_special = true`, `poise = 3` (SUPER), `gatling_slot = 0`, `cancels_anything = false`.
 - **Invulnerable during SF**: `invulnerable_from = 0`, `invulnerable_frames = startup`.

@@ -14,6 +14,20 @@
 - **2 weapon sets**, swapped in combat with **RT + LT** (an Action). That's the only equipment change allowed in combat. In the Training Room, set 2 is chosen in the Character tab.
 - Weapons and sets are changed in the **menu**, like in Dark Souls.
 
+### Weapon classes
+Every weapon has a **class**. It sets which stats the weapon scales with, and which Skills, Supers and Ultimates it can use (see [abilities.md](abilities.md)).
+
+| Class | Weapons | Scales with (**Proposed** weights) | Abilities |
+|---|---|---|---|
+| **Melee** | Fists, Club, Spear, Arming Sword, Round Shield | Strength (100) | Martial |
+| **Magic** | Staves and wands: Staff | Intelligence (100), Precision (20) | Magic |
+| **Holy** | Sacred weapons: Sacred Mace | Strength + Endurance (50 each) **or** Endurance + Intelligence (50 each): whichever gives more | Incantations |
+| **Ranged** | Bows: Hunting Bow | Precision (100), Dexterity (30) | Ranged |
+
+- A weight of 100 is **+1% damage per stat point**. Weights are per weapon (data), so a later weapon can scale differently from its class's default.
+- **Proposed**: a Holy weapon automatically uses the stat pair that gives more damage, so one weapon suits both a paladin (Strength + Endurance) and a cleric (Endurance + Intelligence) build.
+- **Proposed**: arrows and bolts don't start a gatling (only melee contact does), so ranged weapons fight from range rather than in chains.
+
 ### Fists (default weapon)
 - **Fists are the weapon of any character with no weapon equipped** (both hands empty).
 - **An empty hand next to a weapon is not a fist.** A one-handed weapon with an empty off hand counts as a single weapon: it provides all 4 moves.
@@ -59,6 +73,36 @@ In the off hand next to a weapon it gives the **Shield Bash** (LB) and the **Shi
 | Shield Slam (RT, alone) | 16 / 5 / 24 | 22 | 14 | 30 / 14 | 40 | Push 40 |
 | Shield Block (LT) | 3 / 10+ / 16 (AF held as long as LT is) | 8 + 12 per second held past the AF | | | | Directional block (3 front directions). No parry. |
 | Shield Counter (LB after a block) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 40 | The Shield Bash with **10 invulnerable frames**: only in the 5 frames after a blocked hit (a dodge works there too). Gatlings like the bash (LB again → heavy) and can be parried |
+
+### Staff (Magic, two-handed)
+Weak melee with reach, and a heavy that fires a magic bolt. The full gatling (jab → sweep → bolt) combos from the jab's max reach.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Staff Jab (RB) | 6 / 3 / 11 | 12 | 6 | 16 / 6 | 52 (half width 10, proximity lock 50) | Push 8 |
+| Staff Sweep (LB) | 11 / 5 / 15 | 16 | 9 | 30 / 8 | 62 (half width 24) | Push 14 |
+| Arcane Bolt (RT) | 20 / 2 / 26 | 20 | 16 | 30 / 14 | Projectile: 540 px/s, 32 frames (288 px) | Push 20 |
+| Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+### Sacred Mace (Holy, one-handed)
+A club-like weapon whose heavy smites everything around the user.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Mace Strike (RB) | 6 / 3 / 10 | 13 | 7 | 15 / 6 | 38 (half width 14, proximity lock 45) | Push 8 |
+| Mace Swing (LB) | 10 / 5 / 14 | 17 | 11 | 24 / 8 | 45 (half width 18) | Push 14. From the off hand it combos with every one-handed main hand (Club, Arming Sword) |
+| Smite (RT) | 20 / 5 / 26 | 24 | 18 | 32 / 15 | **All around** (radius 56) | Push 30 away from the user |
+| Parry (LT) | 2 / 10 / 5 | 10 | | | | |
+
+### Hunting Bow (Ranged, two-handed)
+Every attack is an arrow. No gatlings: arrows don't make melee contact.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Arrow | Notes |
+|---|---|---|---|---|---|---|
+| Quick Shot (RB) | 9 / 2 / 12 | 12 | 6 | 18 / 6 | 600 px/s, 40 frames (400 px) | Proximity lock 50, push 6 |
+| Aimed Shot (LB) | 14 / 2 / 16 | 16 | 10 | 24 / 8 | 700 px/s, 45 frames (525 px) | Push 12 |
+| Power Shot (RT) | 20 / 2 / 24 | 22 | 18 | 30 / 14 | 800 px/s, 40 frames (533 px) | Push 40 |
+| Parry (LT) | 3 / 8 / 8 | 10 | | | | |
 
 **Sword and shield** gatling: sword light → Shield Bash → sword heavy (light hitstun 13 covers the bash's SF 10; the bash's hitstun 24 covers the heavy's SF 14, and also the Club's heavy SF 22).
 

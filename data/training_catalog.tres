@@ -22,11 +22,22 @@
 [ext_resource type="Resource" path="res://data/supers/thunder_god.tres" id="21_thunder_god"]
 [ext_resource type="Resource" path="res://data/weapons/arming_sword/arming_sword.tres" id="22_sword"]
 [ext_resource type="Resource" path="res://data/weapons/round_shield/round_shield.tres" id="23_shield"]
+[ext_resource type="Resource" path="res://data/weapons/staff/staff.tres" id="24_staff"]
+[ext_resource type="Resource" path="res://data/weapons/sacred_mace/sacred_mace.tres" id="25_mace"]
+[ext_resource type="Resource" path="res://data/weapons/hunting_bow/hunting_bow.tres" id="26_bow"]
+[ext_resource type="Resource" path="res://data/skills/lunge.tres" id="27_lunge"]
+[ext_resource type="Resource" path="res://data/skills/cyclone_slash.tres" id="28_cyclone_slash"]
+[ext_resource type="Resource" path="res://data/skills/arcane_orb.tres" id="29_arcane_orb"]
+[ext_resource type="Resource" path="res://data/skills/arcane_nova.tres" id="30_arcane_nova"]
+[ext_resource type="Resource" path="res://data/skills/holy_pillar.tres" id="31_holy_pillar"]
+[ext_resource type="Resource" path="res://data/skills/heal.tres" id="32_heal"]
+[ext_resource type="Resource" path="res://data/skills/retreating_shot.tres" id="33_retreating_shot"]
+[ext_resource type="Resource" path="res://data/skills/pinning_shot.tres" id="34_pinning_shot"]
 
 [resource]
 script = ExtResource("1_script")
-weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club"), ExtResource("17_spear"), ExtResource("22_sword"), ExtResource("23_shield")])
+weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club"), ExtResource("17_spear"), ExtResource("22_sword"), ExtResource("23_shield"), ExtResource("24_staff"), ExtResource("25_mace"), ExtResource("26_bow")])
 armor = Array[ExtResource("3_armor")]([ExtResource("6_leather_helm"), ExtResource("7_leather_gloves"), ExtResource("8_leather_chest"), ExtResource("9_leather_pants"), ExtResource("18_iron_helm")])
-skills = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp"), ExtResource("19_ground_slam")])
+skills = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp"), ExtResource("19_ground_slam"), ExtResource("27_lunge"), ExtResource("28_cyclone_slash"), ExtResource("29_arcane_orb"), ExtResource("30_arcane_nova"), ExtResource("31_holy_pillar"), ExtResource("32_heal"), ExtResource("33_retreating_shot"), ExtResource("34_pinning_shot")])
 supers = Array[ExtResource("4_action")]([ExtResource("14_super_fireball"), ExtResource("15_barrage"), ExtResource("20_whirlwind")])
 ultimates = Array[ExtResource("4_action")]([ExtResource("16_rage_grab"), ExtResource("21_thunder_god")])

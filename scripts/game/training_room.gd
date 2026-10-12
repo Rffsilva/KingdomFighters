@@ -55,6 +55,10 @@ var loadout_armor: Array[ArmorData] = [PLAYER.helm, PLAYER.gloves, PLAYER.chest,
 var loadout_skills: Array[ActionData] = _padded(PLAYER.skills, 3)
 var loadout_supers: Array[ActionData] = _padded(PLAYER.supers, 2)
 var loadout_ultimate: ActionData = PLAYER.ultimate
+## Strength, Dexterity, Endurance, Intelligence and Precision, in that order.
+const STAT_NAMES := ["Strength", "Dexterity", "Endurance", "Intelligence", "Precision"]
+var loadout_stats: Array[int] = [PLAYER.strength, PLAYER.dexterity, PLAYER.endurance, PLAYER.intelligence,
+	PLAYER.precision]
 ## When on, the game only advances one frame per "Step one frame" press.
 var frame_by_frame := false
 
@@ -106,6 +110,11 @@ func apply_loadout(player: FighterStats) -> void:
 	player.skills = loadout_skills.duplicate()
 	player.supers = loadout_supers.duplicate()
 	player.ultimate = loadout_ultimate
+	player.strength = loadout_stats[0]
+	player.dexterity = loadout_stats[1]
+	player.endurance = loadout_stats[2]
+	player.intelligence = loadout_stats[3]
+	player.precision = loadout_stats[4]
 
 
 static func _padded(actions: Array[ActionData], size: int) -> Array[ActionData]:

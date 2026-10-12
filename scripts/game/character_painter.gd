@@ -89,14 +89,9 @@ static func _held_in(f: FighterState, side: int) -> WeaponData:
 static func _swing_side(f: FighterState, a: ActionData) -> int:
 	var off := _held_in(f, LEFT)
 	var main := f.main_hand()
-	if off and _has_move(off, a) and not (main and _has_move(main, a)):
+	if off and off.has_move(a) and not (main and main.has_move(a)):
 		return LEFT
 	return RIGHT
-
-
-static func _has_move(w: WeaponData, a: ActionData) -> bool:
-	var counter: ActionData = w.defense.guard_counter if w.defense else null
-	return a in [w.light_attack, w.medium_attack, w.heavy_attack, w.defense, counter]
 
 
 ## Height of the top of the head above the feet, for things drawn above it.

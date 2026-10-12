@@ -13,6 +13,11 @@ enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }
 ## Place in the gatling chain: light → medium → heavy. NONE = not part of it.
 enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 
+## Weapon classes. A weapon has one; a Skill, Super or Ultimate of a class
+## needs a weapon of that class in hand. NONE = a Neutral ability (any weapon).
+## Abilities are called Martial (MELEE), Magic, Incantations (HOLY) and Ranged.
+enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
+
 @export var id: StringName
 @export var display_name: String
 @export var kind: Kind = Kind.ATTACK
@@ -52,6 +57,13 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var rehit_interval := 0
 @export var gatling_slot: GatlingSlot = GatlingSlot.NONE
 
+@export_group("Class")
+## Skills, Supers and Ultimates: the weapon class needed in hand (in either
+## hand of the current weapon set) to start it, and whose weapon it scales
+## with. NONE = Neutral: any weapon, scales with the main hand's weapon.
+## Follow-ups (next_action) share their action's class.
+@export var required_class: WeaponClass = WeaponClass.NONE
+
 @export_group("Skill")
 ## Skills (X, B, Y) cost Mana as well as Stamina, deal Skill damage (which
 ## restores no Mana) and can cancel a heavy attack on contact.
@@ -60,6 +72,11 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 ## Fired on the first active frame. An action with a projectile has no melee
 ## hitbox: only the projectile hits.
 @export var projectile: ProjectileData
+## Health restored to the user on the first active frame (e.g. a heal).
+## Scales with stats like damage.
+@export var heal := 0
+## The action hits nothing: no melee hitbox (e.g. a heal).
+@export var no_hitbox := false
 
 @export_group("Special")
 ## Supers and Ultimates: bars of the Special gauge spent to start (no
@@ -124,7 +141,7 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 
 
 func has_melee_hitbox() -> bool:
-	return kind == Kind.ATTACK and projectile == null
+	return kind == Kind.ATTACK and projectile == null and not no_hitbox
 
 
 func total_frames() -> int:
@@ -133,3 +150,14 @@ func total_frames() -> int:
 
 func frame_data_text() -> String:
 	return "%d / %d / %d" % [startup, active, recovery]
+
+
+## The class's name as abilities show it: Martial, Magic, Incantation, Ranged
+## or Neutral.
+static func ability_class_name(c: WeaponClass) -> String:
+	return ["Neutral", "Martial", "Magic", "Incantation", "Ranged"][c]
+
+
+## The class's name as weapons show it: Melee, Magic, Holy or Ranged.
+static func weapon_class_name(c: WeaponClass) -> String:
+	return ["None", "Melee", "Magic", "Holy", "Ranged"][c]

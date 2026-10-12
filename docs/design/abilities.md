@@ -17,6 +17,20 @@
 - Mentors can only pass on **Skills, Supers and Ultimates they unlocked themselves**.
 - Kept flexible on purpose. Idea: a **family trait** that grants one extra mentorship.
 
+## Classes
+- Every Skill, Super and Ultimate has a **class** that matches a weapon class: **Martial** (Melee weapons), **Magic** (staves and wands), **Incantation** (Holy weapons) or **Ranged** (bows). Or it is **Neutral**: it works with any weapon.
+- A class ability **needs a weapon of its class in hand**. **Proposed**: in either hand of the current weapon set; the Fists count as a Melee weapon. Swapping weapon sets (RT + LT) changes what can be used.
+- A class ability **scales with the held weapon of its class**; a Neutral one with the main-hand weapon (see Scaling in [combat.md](combat.md)).
+- The Training Room's Character tab shows each ability's class, and the HUD marks the ones the weapons in hand can't use.
+
+| Class | Skills | Supers | Ultimates |
+|---|---|---|---|
+| **Martial** | Dragon Punch, Ground Slam, Lunge, Cyclone Slash | Barrage, Whirlwind | |
+| **Magic** | Fireball, Arcane Orb, Arcane Nova | Super Fireball | |
+| **Incantation** | Holy Pillar, Heal | | Thunder God |
+| **Ranged** | Retreating Shot, Pinning Shot | | |
+| **Neutral** | Lightning Dash | | Rage Grab |
+
 ## Skills (X / B / Y)
 - Cost Mana and Stamina. Deal Skill damage.
 - Poise level: light, medium or heavy, set per Skill.
@@ -25,14 +39,28 @@
 - Skills can **move the character**, **pass through enemies**, fire **projectiles**, and have **invulnerable frames**.
 
 ### First Skills (prototype)
-In the prototype the player starts with Fireball, Lightning Dash and Dragon Punch on X, B and Y (keys 1, 2, 3); any Skill can be put on any button in the Training Room's Character tab. Numbers are a first pass.
+In the prototype the player starts with Fireball, Lightning Dash and Dragon Punch on X, B and Y (keys 1, 2, 3); any Skill can be put on any button in the Training Room's Character tab. With the starting Spear (and sword and shield), Fireball is locked until a Magic weapon is equipped. Numbers are a first pass.
 
 | Skill | Button | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
 |---|---|---|---|---|---|---|---|
-| **Fireball** | X | 14 / 2 / 16 | 25 | 10 | 10 | Light | Fires a projectile on its first AF (330 px/s, 100 frames). Parried like any attack, passes through dodges. |
-| **Lightning Dash** | B | 6 / 12 / 14 | 30 | 15 | 12 | Medium | Dashes a fixed 132 px **through** enemies, hitting on the way. Long hitstun (34): turn around and link a light if the dash ends close enough. |
-| **Dragon Punch** | Y | 3 / 8 / 40 | 35 | 18 | 26 | Heavy | Fast reversal, **invulnerable during its SF**. Big knockback (90 px). Huge RF: punishable even on hit. |
-| **Ground Slam** | (Character tab) | 18 / 4 / 24 | 32 | 18 | 24 | Heavy | **Leaps 64 px forward** during its SF (stops at the target), then **slams a wide area** in front (reach 40, 36 px to each side). Push 50. Slow but hits hard: combos after a heavy, punishable if parried. |
+| **Fireball** (Magic) | X | 14 / 2 / 16 | 25 | 10 | 10 | Light | Fires a projectile on its first AF (330 px/s, 100 frames). Parried like any attack, passes through dodges. |
+| **Lightning Dash** (Neutral) | B | 6 / 12 / 14 | 30 | 15 | 12 | Medium | Dashes a fixed 132 px **through** enemies, hitting on the way. Long hitstun (34): turn around and link a light if the dash ends close enough. |
+| **Dragon Punch** (Martial) | Y | 3 / 8 / 40 | 35 | 18 | 26 | Heavy | Fast reversal, **invulnerable during its SF**. Big knockback (90 px). Huge RF: punishable even on hit. |
+| **Ground Slam** (Martial) | (Character tab) | 18 / 4 / 24 | 32 | 18 | 24 | Heavy | **Leaps 64 px forward** during its SF (stops at the target), then **slams a wide area** in front (reach 40, 36 px to each side). Push 50. Slow but hits hard: combos after a heavy, punishable if parried. |
+
+### Class Skills (prototype)
+Two per class, picked in the Training Room's Character tab. Numbers are a first pass (**Proposed**).
+
+| Skill | Class | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|---|
+| **Lunge** | Martial | 8 / 4 / 16 | 20 | 12 | 12 | Medium | Dashes **90 px** forward and **stops when it connects**. Hitstun 26: +7 on hit, **links into a light**. |
+| **Cyclone Slash** | Martial | 12 / 6 / 22 | 30 | 18 | 18 | Heavy | Spins, hitting **all around** (radius 60), push 40. −15 on parry. |
+| **Arcane Orb** | Magic | 18 / 2 / 20 | 30 | 10 | 3 × 6 | Light | A **slow orb** (150 px/s, 375 px) that hits **up to 3 times** (every 10 frames), as one combo. Zoning. |
+| **Arcane Nova** | Magic | 4 / 4 / 36 | 35 | 15 | 16 | Medium | A burst **all around** (radius 64), **invulnerable during its SF**, pushes **70 px** away. The mage's reversal; RF 36. |
+| **Holy Pillar** | Incantation | 16 / 6 / 18 | 30 | 12 | 14 | Medium | A **pillar of light** comes down on a spot **100 px ahead** (radius 22). Misses anything closer. Hitstun 32. |
+| **Heal** | Incantation | 24 / 4 / 24 | 40 | 10 | | | Restores **20 Health** on its first AF (scales like damage). Hits nothing; slow enough to be interrupted. |
+| **Retreating Shot** | Ranged | 10 / 2 / 14 | 20 | 14 | 10 | Light | **Hops back 70 px** during its SF, then fires an arrow (650 px/s, 488 px). |
+| **Pinning Shot** | Ranged | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | A heavy arrow (700 px/s, 583 px) with **hitstun 44**: time to follow with a Quick Shot. |
 
 ## Special Gauge, Supers and Ultimates
 - The gauge has **3 bars**, like Street Fighter's super meter. Filled by attack and Skill damage (prototype: 100 points per bar, 1 point per point of damage dealt, both variables). Supers and Ultimates don't fill it. It starts empty.
@@ -48,12 +76,12 @@ Numbers are a first pass.
 
 | Move | Input | Cost | SF / AF / RF | What it does |
 |---|---|---|---|---|
-| **Super Fireball** (Super 1) | A + X | 1 bar | 18 / 2 / 30 | A Kamehameha-style **beam**: a big, fast projectile that hits **5 times** (7 damage each) and carries the target with it. Super poise. Invulnerable during SF. |
-| **Barrage** (Super 2) | B + Y | 1 bar | 8 / 24 / 0, then the finisher 3 / 4 / 28 | Steps in and throws a **flurry of 6 hits** (3 damage each, keeps the target close), then a **finishing blow** (20 damage) with **big pushback** (110 px). Super poise. Invulnerable during SF. |
-| **Whirlwind** (Character tab) | A + X or B + Y | 1 bar | 8 / 20 / 24 | **Spins forward through the target** (100 px, passes through fighters), hitting **up to 5 times** (7 damage each, a small push carries the target along), and ends **behind it** at +2 on hit. A melee Super: combos after a heavy, or a reversal. Super poise. Invulnerable during SF. Not on the default loadout: pick it in the Training Room's Character tab. |
-| **Rage Grab** (Ultimate) | RB + LB | 3 bars | 6 / 16 / 12 | A **dash-in grab** (up to 176 px, stops when it connects) that **pulls the target in** and leaves it in **long hitstun** (52), enough to **follow up with a heavy**. Ultimate poise. Invulnerable during SF and AF. **On contact** (hit or block), the player becomes **Enraged**. |
+| **Super Fireball** (Super 1, Magic) | A + X | 1 bar | 18 / 2 / 30 | A Kamehameha-style **beam**: a big, fast projectile that hits **5 times** (7 damage each) and carries the target with it. Super poise. Invulnerable during SF. |
+| **Barrage** (Super 2, Martial) | B + Y | 1 bar | 8 / 24 / 0, then the finisher 3 / 4 / 28 | Steps in and throws a **flurry of 6 hits** (3 damage each, keeps the target close), then a **finishing blow** (20 damage) with **big pushback** (110 px). Super poise. Invulnerable during SF. |
+| **Whirlwind** (Martial, Character tab) | A + X or B + Y | 1 bar | 8 / 20 / 24 | **Spins forward through the target** (100 px, passes through fighters), hitting **up to 5 times** (7 damage each, a small push carries the target along), and ends **behind it** at +2 on hit. A melee Super: combos after a heavy, or a reversal. Super poise. Invulnerable during SF. Not on the default loadout: pick it in the Training Room's Character tab. |
+| **Rage Grab** (Ultimate, Neutral) | RB + LB | 3 bars | 6 / 16 / 12 | A **dash-in grab** (up to 176 px, stops when it connects) that **pulls the target in** and leaves it in **long hitstun** (52), enough to **follow up with a heavy**. Ultimate poise. Invulnerable during SF and AF. **On contact** (hit or block), the player becomes **Enraged**. |
 
-| **Thunder God** (Ultimate) | RB + LB | 3 bars | 14 / 6 / 26 | **Lightning strikes the user**, hitting everything **in a large area around them** (radius 110 px, 20 damage, pushed away 60 px). Ultimate poise. Invulnerable during SF and AF. Then the user is **charged for 20 seconds** (hit or miss): **30% faster movement and attacks** (attacks and Skills: SF and RF), and **every hit calls down a small lightning strike** for **+4 damage**. |
+| **Thunder God** (Ultimate, Incantation) | RB + LB | 3 bars | 14 / 6 / 26 | **Lightning strikes the user**, hitting everything **in a large area around them** (radius 110 px, 20 damage, pushed away 60 px). Ultimate poise. Invulnerable during SF and AF. Then the user is **charged for 20 seconds** (hit or miss): **30% faster movement and attacks** (attacks and Skills: SF and RF), and **every hit calls down a small lightning strike** for **+4 damage**. |
 
 Each character equips one Ultimate; the Training Room's Character tab picks between them (the player starts with Rage Grab).
 

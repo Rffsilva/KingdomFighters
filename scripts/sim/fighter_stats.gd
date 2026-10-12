@@ -19,6 +19,15 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var body_radius := 16
 @export var rank: Rank = Rank.NORMAL
 
+@export_group("Stats")
+## The 5 stats. For now they only scale damage (and heals), through the
+## weapons' scaling (see StatScaling). 0 = base damage.
+@export var strength := 0
+@export var dexterity := 0
+@export var endurance := 0
+@export var intelligence := 0
+@export var precision := 0
+
 @export_group("Loadout")
 ## Main hand. With both hands empty the fighter uses the default weapon
 ## (Fists). A one-handed weapon alone gives all 4 of its moves.

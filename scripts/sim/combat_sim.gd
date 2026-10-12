@@ -57,7 +57,7 @@ func step(inputs: Array[SimInput]) -> void:
 		_apply_action_motion(f)
 		_apply_push(f)
 	_swap_weapons()
-	_apply_self_buffs()
+	_apply_self_effects()
 	_spawn_projectiles()
 	_move_projectiles()
 	_resolve_hits()
@@ -163,6 +163,59 @@ func weapon_of(f: FighterState) -> WeaponData:
 	return f.moveset
 
 
+## The weapons in the fighter's hands in the current weapon set: the main
+## hand first, then the off hand (none next to a two-handed weapon). Both
+## hands empty: the default weapon (Fists).
+func held_weapons(f: FighterState) -> Array[WeaponData]:
+	var held: Array[WeaponData] = []
+	var main := f.main_hand()
+	var off := f.off_hand()
+	if main:
+		held.append(main)
+	if off and not (main and main.two_handed):
+		held.append(off)
+	if held.is_empty():
+		held.append(config.default_weapon)
+	return held
+
+
+## Whether a weapon of `a`'s class is in hand (in either hand of the current
+## weapon set). Neutral actions always are.
+func has_class_for(f: FighterState, a: ActionData) -> bool:
+	if a.required_class == ActionData.WeaponClass.NONE:
+		return true
+	for w in held_weapons(f):
+		if w.weapon_class == a.required_class:
+			return true
+	return false
+
+
+## The weapon whose scaling `a` uses: the weapon the move comes from, for a
+## weapon attack; the held weapon of its class, for a class ability; the main
+## hand's weapon, for a Neutral ability.
+func scaling_weapon(f: FighterState, a: ActionData) -> WeaponData:
+	var held := held_weapons(f)
+	for w in held:
+		if w.has_move(a):
+			return w
+	if a.required_class != ActionData.WeaponClass.NONE:
+		for w in held:
+			if w.weapon_class == a.required_class:
+				return w
+	return held[0]
+
+
+## The stat bonus (hundredths of a percent) on `a`'s damage and heals.
+func scaling_bonus(f: FighterState, a: ActionData) -> int:
+	var w := scaling_weapon(f, a)
+	return w.scaling_bonus(f.stats) if w else 0
+
+
+## `amount` (×1000) with a scaling bonus of `bonus` hundredths of a percent.
+static func scaled_milli(amount: int, bonus: int) -> int:
+	return amount * 1000 * (10000 + bonus) / 10000
+
+
 ## How many frames early this action can be pressed and still come out.
 func buffer_frames_early(a: ActionData) -> int:
 	if a.kind == ActionData.Kind.DODGE:
@@ -178,6 +231,8 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 			or f.special_milli < special_cost_milli(a)):
 		return false
 	if a.is_guard_counter and not in_guard_cancel(f):
+		return false
+	if not has_class_for(f, a):
 		return false
 	match f.status:
 		FighterState.Status.FREE:
@@ -414,7 +469,8 @@ func _resolve_hits() -> void:
 			# Remember the action and poise now: in a trade, applying the
 			# first hit clears the other attacker's action.
 			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j,
-				"action": f.action, "poise": attack_poise(f), "facing": _push_facing(f, t), "melee": true})
+				"action": f.action, "poise": attack_poise(f), "facing": _push_facing(f, t), "melee": true,
+				"bonus": scaling_bonus(f, f.action)})
 
 	for p in projectiles:
 		for j in fighters.size():
@@ -436,7 +492,8 @@ func _resolve_hits() -> void:
 			else:
 				p.cooldown = p.action.projectile.hit_interval
 			results.append({"type": type, "attacker": p.owner, "target": j,
-				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false})
+				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false,
+				"bonus": p.scaling_bonus})
 			break
 
 	for r in results:
@@ -482,7 +539,8 @@ func _resolve_hits() -> void:
 			f.hit_landed = true
 			if f.chain_poise < 0:
 				f.chain_poise = a.poise
-		var damage_milli := damage_after_defense_milli(a.damage, t)
+		# Stats scale the damage (see scaling_weapon), then armor reduces it.
+		var damage_milli := after_defense_milli(scaled_milli(a.damage, r.bonus), t)
 		# A buff can add a small lightning strike to weapon attacks and Skills.
 		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_special else 0
 		if bonus > 0:
@@ -545,12 +603,20 @@ static func _event(r: Dictionary) -> Dictionary:
 
 # --- Weapon sets ---
 
-## Applies an action's self buff on its first active frame.
-func _apply_self_buffs() -> void:
-	for f in fighters:
-		if (f.status == FighterState.Status.ACTION and f.action.self_buff
-				and f.hitstop_ticks == 0 and f.action_tick == f.action.startup):
+## Applies an action's self buff and heal on its first active frame.
+func _apply_self_effects() -> void:
+	for i in fighters.size():
+		var f := fighters[i]
+		if (f.status != FighterState.Status.ACTION or f.hitstop_ticks > 0
+				or f.action_tick != f.action.startup):
+			continue
+		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)
+		if f.action.heal > 0:
+			var healed := mini(scaled_milli(f.action.heal, scaling_bonus(f, f.action)),
+				f.stats.max_health * 1000 - f.health_milli)
+			f.health_milli += healed
+			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
 
 
 ## Movement speed in pixels per second, with any buff.
@@ -582,6 +648,7 @@ func _spawn_projectiles() -> void:
 		p.action = f.action
 		p.facing = f.facing
 		p.poise = attack_poise(f)
+		p.scaling_bonus = scaling_bonus(f, f.action)
 		p.ticks_left = data.lifetime
 		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE
@@ -630,7 +697,12 @@ func apply_buff(f: FighterState, b: BuffData) -> void:
 
 ## Damage (×1000) an attack deals to `t` after its armor's defense.
 func damage_after_defense_milli(damage: int, t: FighterState) -> int:
-	return damage * 1000 * config.defense_scale / (config.defense_scale + t.stats.total_defense())
+	return after_defense_milli(damage * 1000, t)
+
+
+## Damage (already ×1000) after `t`'s armor's defense.
+func after_defense_milli(damage_milli: int, t: FighterState) -> int:
+	return damage_milli * config.defense_scale / (config.defense_scale + t.stats.total_defense())
 
 
 ## The poise the fighter's current attack hits with: a gatling chain keeps the

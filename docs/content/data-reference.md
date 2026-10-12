@@ -17,6 +17,7 @@ How game content is stored: which resource types exist, what each field does, an
 | `ActionData.Kind` | 0 ATTACK, 1 PARRY, 2 DODGE, 3 BLOCK, 4 WEAPON_SWAP |
 | `ActionData.Poise` | 0 LIGHT, 1 MEDIUM, 2 HEAVY, 3 SUPER, 4 ULTIMATE |
 | `ActionData.GatlingSlot` | 0 NONE, 1 LIGHT, 2 MEDIUM, 3 HEAVY |
+| `ActionData.WeaponClass` | 0 NONE (Neutral abilities only), 1 MELEE (Martial), 2 MAGIC, 3 HOLY (Incantations), 4 RANGED |
 | `ArmorData.Slot` | 0 HELM, 1 GLOVES, 2 CHEST, 3 PANTS |
 | `ArmorData.Rarity` | 0 NORMAL, 1 UNCOMMON, 2 RARE, 3 LEGENDARY |
 
@@ -30,7 +31,7 @@ Every move: weapon attacks, parries, the dodge, Skills, Supers, Ultimates and th
 | `kind` | ATTACK, PARRY, DODGE or BLOCK (a shield's defense). |
 | `startup`, `active`, `recovery` | SF / AF / RF. Tick 0 is the first SF frame; the first AF frame is tick `startup`. |
 | `stamina_cost` | Paid in full when the action starts. 0 for Supers and Ultimates. |
-| `damage` | Before armor (`damage × 100 / (100 + defense)`). |
+| `damage` | At 0 stats. Scaled by the attacker's stats (see StatScaling), then reduced by armor (`× 100 / (100 + defense)`). |
 | `hitstun`, `blockstun` | Frames the target is stunned on hit / on parry or block. |
 | `poise` | Which ranks flinch. Weapon attacks: light, medium, heavy by slot. Skills: light, medium or heavy. Supers: SUPER. Ultimates: ULTIMATE. |
 | `hitstop` | Frames both fighters freeze on contact (defender only if it flinches). Fists: 8 / 10 / 12. |
@@ -40,9 +41,12 @@ Every move: weapon attacks, parries, the dodge, Skills, Supers, Ultimates and th
 | `dodge_cancel_on_hit` | Can dodge-cancel on hit. Keep `true` (design rule). |
 | `rehit_interval` | During AF, hit the same target again every N frames (a barrage). 0 = once. |
 | `gatling_slot` | Place in the light → medium → heavy chain. Weapon attacks only; Skills and specials are NONE. |
+| `required_class` | Skills, Supers and Ultimates: the weapon class needed in hand (either hand of the current weapon set; Fists are MELEE) to start it, and whose weapon it scales with. NONE = Neutral: works with any weapon, scales with the main hand's weapon. Follow-ups use the same class. Weapon moves leave it at NONE. |
 | `is_skill` | A Skill (X / B / Y): costs Mana, deals Skill damage, a heavy cancels into it on contact. |
 | `mana_cost` | Skills only. |
 | `projectile` | A `ProjectileData` fired on the first AF frame. The action then has no melee hitbox. |
+| `heal` | Health restored to the user on its first AF frame (Heal). Scales with stats like damage. |
+| `no_hitbox` | The action hits nothing (Heal). |
 | `special_cost` | Bars: 1 for a Super, 3 for an Ultimate. |
 | `is_special` | `true` on Supers, Ultimates and every follow-up they chain into. |
 | `cancels_anything` | The Ultimate: cancels any action, even on whiff. Ultimates only. |
@@ -83,10 +87,28 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 | `refill_stamina`, `refill_mana` | Refill to full when applied. |
 
 ## WeaponData (`scripts/sim/weapon_data.gd`)
-`id` (also the art folder `art/weapons/<id>/`), `display_name`, `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored), `is_shield` (off hand only; its defense is a BLOCK), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
+`id` (also the art folder `art/weapons/<id>/`), `display_name`, `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored), `is_shield` (off hand only; its defense is a BLOCK), `weapon_class` (MELEE by default; MAGIC, HOLY or RANGED), `scaling` (an array of `StatScaling`, written as sub-resources; with several, the one giving the most damage is used), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
+
+## StatScaling (`scripts/sim/stat_scaling.gd`)
+`strength`, `dexterity`, `endurance`, `intelligence`, `precision`: weights in hundredths of a percent per stat point (100 = +1% damage per point). Damage = `damage × (10000 + Σ stat × weight) / 10000`, before armor. Class defaults: Melee Strength 100; Magic Intelligence 100 + Precision 20; Holy two entries, Strength 50 + Endurance 50 and Endurance 50 + Intelligence 50; Ranged Precision 100 + Dexterity 30. In a weapon `.tres`:
+
+```
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 100
+
+[resource]
+...
+scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
+```
 
 ## ArmorData (`scripts/sim/armor_data.gd`)
 `id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `defense`, `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
+
+## FighterStats stats (`scripts/sim/fighter_stats.gd`)
+`strength`, `dexterity`, `endurance`, `intelligence`, `precision`: 0 by default (base damage). For now they only scale damage and heals.
 
 ## FighterStats loadout fields (`scripts/sim/fighter_stats.gd`)
 `weapon` (main hand), `off_hand` (a one-handed weapon or shield: gives the medium and defense next to a main-hand weapon), `weapon_2` and `off_hand_2` (the second weapon set, switched with RT + LT), `dodge`, `skills` (array of 3: X, B, Y), `supers` (array of 2), `ultimate`, `helm`, `gloves`, `chest`, `pants`, `ai`. The player is `data/fighters/player.tres`, the Brigand is `data/fighters/brigand.tres`.
@@ -130,4 +152,4 @@ projectile = ExtResource("2_projectile")
 ## Art hooks
 - `art/human/rig.tres` `attack_motions` maps an action id to an arm motion: `forward` (jab, thrust; the default), `outward` (horizontal swing), `updown` (overhead swing), `uppercut` (low to high), `dash` (arms trail behind), `beam` (both hands pushed out), `barrage` (arms take turns) or `grab` (both arms reach out). The motions are in `scripts/game/character_painter.gd`.
 - Placeholder art comes from `tools/gen_placeholder_art.py`: add a `draw_<thing>()` function and a `save()` line in `main()`, then run `python3 tools/gen_placeholder_art.py` and `godot --headless --path . --import`. Canvas sizes are fixed (2x): weapon 16×64 (grip at the top), head 40×40, body 56×48, arm 16×44, legs 48×44 (4 walk frames per direction). Draw the 5 directions S, SE, E, NE, N; the other 3 are mirrored.
-- Projectiles are drawn as circles by `scripts/game/arena_view.gd` (`_draw_projectiles`); a beam (`max_hits` > 1) is drawn differently.
+- Projectiles are drawn as circles by `scripts/game/arena_view.gd` (`_draw_projectiles`), colored by action id (`PROJECTILE_COLORS`); a fast beam (`max_hits` > 1) is drawn with a trail, arrows (`ARROWS`) as arrows, and a projectile that doesn't move (speed 0) as a column of light from the sky. Area attacks get their ring colors from `AREA_COLORS`.

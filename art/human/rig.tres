@@ -42,5 +42,22 @@ attack_motions = {
 &"round_shield_light": "forward",
 &"round_shield_medium": "forward",
 &"round_shield_heavy": "updown",
-&"round_shield_counter": "forward"
+&"round_shield_counter": "forward",
+&"staff_light": "forward",
+&"staff_medium": "outward",
+&"staff_heavy": "beam",
+&"sacred_mace_light": "forward",
+&"sacred_mace_medium": "outward",
+&"sacred_mace_heavy": "updown",
+&"hunting_bow_light": "forward",
+&"hunting_bow_medium": "forward",
+&"hunting_bow_heavy": "beam",
+&"lunge": "forward",
+&"cyclone_slash": "outward",
+&"arcane_orb": "forward",
+&"arcane_nova": "uppercut",
+&"holy_pillar": "uppercut",
+&"heal": "uppercut",
+&"retreating_shot": "forward",
+&"pinning_shot": "beam"
 }

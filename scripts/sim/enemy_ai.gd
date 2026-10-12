@@ -125,7 +125,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# Super from range.
 	if f.ai_intent == null:
 		var ult := f.stats.ultimate
-		if (ult and _has_bars(sim, f, ult) and gap <= p.ultimate_max_gap
+		if (ult and _can_use_special(sim, f, ult) and gap <= p.ultimate_max_gap
 				and sim.roll_percent() < p.ultimate_percent):
 			f.ai_mode = Mode.SUPER
 			_start_attack(sim, f, input, ult, toward)
@@ -187,13 +187,14 @@ static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterSta
 ## (`ranged`), or a melee one.
 static func _super(sim: CombatSim, f: FighterState, ranged: bool) -> ActionData:
 	for a in f.stats.supers:
-		if a and (a.projectile != null) == ranged and _has_bars(sim, f, a):
+		if a and (a.projectile != null) == ranged and _can_use_special(sim, f, a):
 			return a
 	return null
 
 
-static func _has_bars(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
-	return f.special_milli >= sim.special_cost_milli(a)
+## Enough bars for Super or Ultimate `a`, and a weapon of its class in hand.
+static func _can_use_special(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
+	return f.special_milli >= sim.special_cost_milli(a) and sim.has_class_for(f, a)
 
 
 static func _is_attacking(f: FighterState) -> bool:

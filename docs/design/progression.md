@@ -11,6 +11,8 @@
 | **Precision** | Dodge i-frames (capped), critical hit chance |
 
 - Stats drive scaling (see [combat.md](combat.md)) and the odds of each option appearing in offers (see [abilities.md](abilities.md)).
+- **Weapon classes** scale with different stats: **Melee** with Strength, **Magic** with Intelligence (mainly), **Holy** with Strength + Endurance or Endurance + Intelligence, **Ranged** with Precision (mostly). See [equipment-and-loot.md](equipment-and-loot.md).
+- **In the prototype**, fighters have the 5 stats (0 by default) and they only scale damage and heals. The Training Room's Character tab sets them (0 to 100).
 - There are 5 stats for now. More may come later.
 
 ## Leveling
