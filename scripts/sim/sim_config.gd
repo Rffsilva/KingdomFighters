@@ -7,6 +7,9 @@ extends Resource
 @export var input_buffer_frames_early := 4
 ## The dodge gets a longer buffer, like dashes and wakeup reversals in SF6.
 @export var dodge_buffer_frames_early := 7
+## After a successful parry, the parrier is immune for its blockstun plus
+## this many frames, so it can counter out of the parry.
+@export var parry_immunity_frames := 10
 ## The weapon of any fighter with no weapon equipped.
 @export var default_weapon: WeaponData
 ## Stamina cost of attacks after the first in a gatling chain, in percent.
