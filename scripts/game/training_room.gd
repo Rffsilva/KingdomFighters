@@ -37,6 +37,7 @@ var dummy_type := DummyType.STANDING
 var dummy_rank := FighterStats.Rank.NORMAL
 var infinite_stamina := false
 var infinite_mana := false
+var infinite_special := false
 var player_armored := false
 ## When on, the game only advances one frame per "Step one frame" press.
 var frame_by_frame := false
@@ -84,6 +85,7 @@ func apply_options() -> void:
 	var player := sim.fighters[0].stats
 	player.infinite_stamina = infinite_stamina
 	player.infinite_mana = infinite_mana
+	player.infinite_special = infinite_special
 	sim.fighters[1].stats.rank = dummy_rank
 	view.frame_by_frame = frame_by_frame
 

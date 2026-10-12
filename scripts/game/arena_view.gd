@@ -23,6 +23,12 @@ const KO_COLOR := Color("55525e")
 const MANA_COLOR := Color("5b8def")
 const FIREBALL_COLOR := Color("ff8c3a")
 const FIREBALL_CORE := Color("ffe08a")
+## Projectile colors by action id (glow, core); others use the fireball's.
+const PROJECTILE_COLORS := {
+	&"super_fireball": [Color("4fc3ff"), Color("e8fbff")],
+}
+const SPECIAL_COLOR := Color("ffd166")
+const ENRAGED_COLOR := Color(1.0, 0.25, 0.15)
 const LIGHTNING_COLOR := Color("e8f4ff")
 const LIGHTNING_GLOW := Color(0.45, 0.7, 1.0, 0.45)
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
@@ -32,6 +38,7 @@ const HITSTUN_TINT := Color(1.0, 0.55, 0.55)
 const BLOCKSTUN_TINT := Color(0.7, 0.85, 1.0)
 const STARTUP_TINT := Color(1.0, 0.88, 0.65)
 const RECOVERY_TINT := Color(0.7, 0.7, 0.78)
+const ENRAGED_TINT := Color(1.0, 0.7, 0.65)
 
 var sim: CombatSim
 var show_hitboxes := true
@@ -165,6 +172,11 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 			draw_polyline(pts, HITBOX_STARTUP_COLOR, 2.0)
 
 	_draw_dash_streak(f, feet)
+	if f.buff:
+		# A pulsing aura while a buff (Enraged) is active.
+		var pulse := 0.25 + 0.1 * sin(sim.tick * 0.2)
+		var aura := feet - Vector2(0, _painter.head_top() * 0.5)
+		draw_circle(aura, _painter.head_top() * 0.7, Color(ENRAGED_COLOR, pulse))
 
 	var tint := Color.WHITE
 	if f.status == FighterState.Status.KO:
@@ -179,6 +191,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		tint = STARTUP_TINT
 	elif p == FighterState.Phase.RECOVERY:
 		tint = RECOVERY_TINT
+	elif f.buff:
+		tint = ENRAGED_TINT
 	_painter.draw(self, f, sim.weapon_of(f), feet, Y_SCALE, _walk_frame(i), tint)
 
 	var top := feet - Vector2(0, _painter.head_top())
@@ -239,9 +253,16 @@ func _draw_projectiles() -> void:
 		draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.3))
 		draw_set_transform(Vector2.ZERO)
 		var center := ground - Vector2(0, RIG.shoulder_height)
-		draw_circle(center, r * 1.6, Color(FIREBALL_COLOR, 0.25))
-		draw_circle(center, r, FIREBALL_COLOR)
-		draw_circle(center, r * 0.5, FIREBALL_CORE)
+		var colors: Array = PROJECTILE_COLORS.get(p.action.id, [FIREBALL_COLOR, FIREBALL_CORE])
+		# A multi-hit beam leaves a trail back toward its shooter.
+		if p.action.projectile.max_hits > 1:
+			var dir := Vector2(Facing.VECTORS[p.facing]) / Facing.SCALE
+			var tail := center - Vector2(dir.x, dir.y * Y_SCALE) * 70.0
+			draw_line(tail, center, Color(colors[0], 0.35), r * 1.6)
+			draw_line(tail, center, Color(colors[1], 0.6), r * 0.6)
+		draw_circle(center, r * 1.6, Color(colors[0], 0.25))
+		draw_circle(center, r, colors[0])
+		draw_circle(center, r * 0.5, colors[1])
 
 
 ## The player's Skills with their button and Mana cost, dimmed when they
@@ -258,6 +279,22 @@ func _draw_skill_list(f: FighterState) -> void:
 		var text := "%s  %s (%d)" % [buttons[k], skill.display_name, skill.mana_cost]
 		_text(Vector2(x, 670), text, 15, color)
 		x += 250.0
+	# Supers and the Ultimate, with their bar cost.
+	x = 20.0
+	var specials: Array = []
+	for k in f.stats.supers.size():
+		specials.append(["super_%d" % (k + 1), f.stats.supers[k]])
+	if f.stats.ultimate:
+		specials.append(["ultimate", f.stats.ultimate])
+	for entry in specials:
+		var a: ActionData = entry[1]
+		if a == null:
+			continue
+		var ready := f.special_milli >= sim.special_cost_milli(a)
+		var color := SPECIAL_COLOR if ready else Color(1, 1, 1, 0.35)
+		var bars := "bar" if a.special_cost == 1 else "bars"
+		_text(Vector2(x, 646), "%s  %s (%d %s)" % [_button_names(entry[0]), a.display_name, a.special_cost, bars], 15, color)
+		x += 330.0
 
 
 func _draw_popups() -> void:
@@ -273,6 +310,10 @@ func _draw_hud() -> void:
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.stats.max_health, HITSTUN_COLOR)
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.stats.max_stamina, Color("7bd88f"))
 	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.stats.max_mana, MANA_COLOR)
+	_draw_special_gauge(Vector2(270, 72), player)
+	if player.buff:
+		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
+			16, ENRAGED_COLOR.lightened(0.3))
 	_text(Vector2(20, 118), _status_text(player), 18)
 	_draw_skill_list(player)
 	if player.buffered:
@@ -353,6 +394,20 @@ func _state_text(f: FighterState) -> String:
 					phase_text = "RF %d/%d" % [t - a.startup - a.active + 1, a.recovery]
 			return "%s   %s   (%s)" % [a.display_name, phase_text, a.frame_data_text()]
 	return "Free"
+
+
+## The Special gauge: one segment per bar, filling left to right.
+func _draw_special_gauge(pos: Vector2, f: FighterState) -> void:
+	var bars := sim.config.special_bars
+	var per_bar := sim.config.special_bar_size * 1000
+	var w := 40.0
+	for k in bars:
+		var rect := Rect2(pos + Vector2(k * (w + 4), 0), Vector2(w, 18))
+		draw_rect(rect, Color(0, 0, 0, 0.6))
+		var fill := clampf(float(f.special_milli - k * per_bar) / per_bar, 0.0, 1.0)
+		var color := SPECIAL_COLOR if fill >= 1.0 else SPECIAL_COLOR.darkened(0.45)
+		draw_rect(Rect2(rect.position, Vector2(w * fill, 18)), color)
+	_text(pos + Vector2(bars * (w + 4) + 4, 14), "Special  %d" % (f.special_milli / per_bar), 14)
 
 
 func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: Color) -> void:

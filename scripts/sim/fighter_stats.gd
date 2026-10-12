@@ -26,6 +26,9 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 
 ## Skills on X, B and Y, in that order. Empty entries mean no Skill.
 @export var skills: Array[ActionData] = []
+## Super 1 and Super 2, in that order.
+@export var supers: Array[ActionData] = []
+@export var ultimate: ActionData
 
 @export_group("Armor")
 @export var helm: ArmorData
@@ -43,6 +46,7 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## Training options: Stamina or Mana always full.
 @export var infinite_stamina := false
 @export var infinite_mana := false
+@export var infinite_special := false
 ## When above 0, the fighter is a training dummy that presses light attack
 ## toward the nearest fighter every this many ticks.
 @export var ai_attack_interval := 0

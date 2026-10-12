@@ -25,5 +25,9 @@ attack_motions = {
 &"fists_heavy": "updown",
 &"fists_light": "forward",
 &"fists_medium": "outward",
-&"lightning_dash": "dash"
+&"lightning_dash": "dash",
+&"super_fireball": "beam",
+&"barrage": "barrage",
+&"barrage_finisher": "forward",
+&"rage_grab": "grab"
 }

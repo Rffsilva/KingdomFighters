@@ -14,6 +14,17 @@ var facing := 0
 var health_milli := 0
 var stamina_milli := 0
 var mana_milli := 0
+## Special gauge points ×1000 (one bar = SimConfig.special_bar_size points).
+var special_milli := 0
+## Stamina and Mana paid for the current action, refunded if a Super or
+## Ultimate replaces it during its SF (the two-button input rule).
+var paid_stamina_milli := 0
+var paid_mana_milli := 0
+## Action frame on which a re-hitting attack last reset its targets.
+var rehit_tick := -1
+## Active buff and the frames it has left.
+var buff: BuffData
+var buff_ticks := 0
 
 var status := Status.FREE
 var action: ActionData
@@ -133,6 +144,7 @@ func clear_action() -> void:
 	hit_landed = false
 	contact = false
 	moved_on_tick = -1
+	rehit_tick = -1
 	connected_with.clear()
 	evaded_by.clear()
 
@@ -145,4 +157,7 @@ func snapshot() -> String:
 		chain_length, chain_poise, chain_start.id if chain_start else &"-", hitstop_ticks, combo_hits, push_total, push_frames, push_done, action_serial, parry_immunity_ticks,
 		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_recovering,
 		ai_defend_serial, ai_punish_serial, ai_combo_serial,
+	] + "|%d|%d|%d|%d|%s|%d" % [
+		special_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
+		buff.id if buff else &"-", buff_ticks,
 	]

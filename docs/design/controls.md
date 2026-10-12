@@ -30,6 +30,7 @@
   - A then X: the dodge has 0 SF, so there is no SF window. Instead, **any dodge can be canceled into a Super at any point**, so pressing X during the dodge brings out **Super 1**.
   - B then Y (or Y then B): the Skill's SF is the window for **Super 2**.
   - RB then LB (or LB then RB): the attack's SF is the window for the **Ultimate**. Since anything can cancel into the Ultimate, a late second press still works.
+- In the sim this is: **a Super or the Ultimate replaces any action still in its SF** (and gives back its Stamina and Mana). A dodge can be canceled into a Super at any point, and anything into the Ultimate.
 - These are the gamepad's default chords. Remapped controls can use any input or pair of inputs (see Rebinding).
 
 ## Keyboard (defaults)

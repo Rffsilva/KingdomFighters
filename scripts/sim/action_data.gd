@@ -37,6 +37,9 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 ## Hitbox half-width, in pixels.
 @export var half_width := 0
 @export var dodge_cancel_on_hit := true
+## During AF, the hitbox can hit the same target again every this many frames
+## (a barrage). 0 = once per action.
+@export var rehit_interval := 0
 @export var gatling_slot: GatlingSlot = GatlingSlot.NONE
 
 @export_group("Skill")
@@ -47,6 +50,21 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 ## Fired on the first active frame. An action with a projectile has no melee
 ## hitbox: only the projectile hits.
 @export var projectile: ProjectileData
+
+@export_group("Special")
+## Supers and Ultimates: bars of the Special gauge spent to start (no
+## Stamina). Their damage builds no gauge and restores no Mana, and they
+## keep their own poise inside a chain.
+@export var special_cost := 0
+## Part of a Super or Ultimate (including follow-up actions it chains into).
+@export var is_special := false
+## The Ultimate: cancels any action, at any time, even on whiff.
+@export var cancels_anything := false
+## Applied to the attacker when this action makes contact (hit or block).
+@export var contact_buff: BuffData
+## Starts by itself when this action ends, at no cost (e.g. a barrage's
+## finishing blow).
+@export var next_action: ActionData
 
 @export_group("Invulnerability")
 ## Frames of the action (0 = first SF frame) during which nothing can hit
@@ -72,6 +90,8 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 ## During its movement frames the character passes through other fighters
 ## instead of pushing them (e.g. a dash through the enemy).
 @export var pass_through := false
+## The movement stops once the action makes contact (e.g. a dash-in grab).
+@export var stop_on_contact := false
 
 
 func has_melee_hitbox() -> bool:

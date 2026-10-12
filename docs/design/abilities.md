@@ -34,9 +34,26 @@ In the prototype the player has these on X, B and Y (keys 1, 2, 3). Numbers are 
 | **Dragon Punch** | Y | 3 / 8 / 40 | 35 | 18 | 26 | Heavy | Fast reversal, **invulnerable during its SF**. Big knockback (90 px). Huge RF: punishable even on hit. |
 
 ## Special Gauge, Supers and Ultimates
-- The gauge has **3 bars**, like Street Fighter's super meter. Filled by attack and Skill damage.
+- The gauge has **3 bars**, like Street Fighter's super meter. Filled by attack and Skill damage (prototype: 100 points per bar, 1 point per point of damage dealt, both variables). Supers and Ultimates don't fill it. It starts empty.
 - **Supers** (A + X, B + Y) cost **1 bar**. **Ultimates** (RB + LB) cost **3 bars**. Neither costs Stamina.
 - Supers have **super** poise and are invulnerable during SF. Ultimates have **ultimate** poise and are invulnerable during SF and AF. Only Ultimates make Bosses flinch.
+- **Supers and Ultimates keep their own poise inside a chain** and restore no Mana.
 - Extravagant, game-changing moves. Examples:
   - **Demon Install**: a temporary transformation or power-up state.
   - **Time Warp**: rewind to 5 seconds ago, recovering all health and mana spent since then.
+
+### First Supers and Ultimate (prototype)
+Numbers are a first pass.
+
+| Move | Input | Cost | SF / AF / RF | What it does |
+|---|---|---|---|---|
+| **Super Fireball** (Super 1) | A + X | 1 bar | 18 / 2 / 30 | A Kamehameha-style **beam**: a big, fast projectile that hits **5 times** (7 damage each) and carries the target with it. Super poise. Invulnerable during SF. |
+| **Barrage** (Super 2) | B + Y | 1 bar | 8 / 24 / 0, then the finisher 3 / 4 / 28 | Steps in and throws a **flurry of 6 hits** (3 damage each, keeps the target close), then a **finishing blow** (20 damage) with **big pushback** (110 px). Super poise. Invulnerable during SF. |
+| **Rage Grab** (Ultimate) | RB + LB | 3 bars | 6 / 16 / 12 | A **dash-in grab** (up to 176 px, stops when it connects) that **pulls the target in** and leaves it in **long hitstun** (52), enough to **follow up with a heavy**. Ultimate poise. Invulnerable during SF and AF. **On contact** (hit or block), the player becomes **Enraged**. |
+
+**Enraged** (a buff):
+- Lasts **20 seconds**.
+- **+1 poise defense**: the player reacts as one rank tougher (a Normal-rank player stops flinching from light attacks).
+- **Stamina and Mana costs are 75% lower.**
+- **Stamina and Mana refill to full** when it starts.
+- Only starts **on contact**: a whiffed Rage Grab gives nothing.

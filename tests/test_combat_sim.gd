@@ -11,6 +11,10 @@ const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
 const FIREBALL: ActionData = preload("res://data/skills/fireball.tres")
 const DASH: ActionData = preload("res://data/skills/lightning_dash.tres")
 const DRAGON_PUNCH: ActionData = preload("res://data/skills/dragon_punch.tres")
+const SUPER_FIREBALL: ActionData = preload("res://data/supers/super_fireball.tres")
+const BARRAGE: ActionData = preload("res://data/supers/barrage.tres")
+const RAGE_GRAB: ActionData = preload("res://data/supers/rage_grab.tres")
+const ENRAGED: BuffData = preload("res://data/supers/enraged.tres")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -75,6 +79,19 @@ func _init() -> void:
 		test_heavy_cancels_into_skill_on_contact,
 		test_no_skill_cancel_on_whiff,
 		test_infinite_stamina_and_mana,
+		test_special_gauge_fills_from_attacks_and_skills,
+		test_super_needs_a_bar_and_costs_no_stamina,
+		test_super_fireball_is_a_multi_hit_beam,
+		test_supers_invulnerable_during_startup,
+		test_barrage_ends_in_a_finisher_with_pushback,
+		test_super_keeps_its_own_poise_in_a_chain,
+		test_super_replaces_an_action_in_its_startup,
+		test_dodge_cancels_into_super_at_any_point,
+		test_ultimate_needs_three_bars_and_cancels_anything,
+		test_ultimate_grab_pulls_in_and_enrages_on_contact,
+		test_ultimate_whiff_does_not_enrage,
+		test_heavy_follows_up_after_the_grab,
+		test_enraged_cuts_costs_and_adds_poise,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_waits_between_attacks,
@@ -152,6 +169,9 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.skill_x = button == "x"
 	input.skill_b = button == "b"
 	input.skill_y = button == "y"
+	input.super_1 = button == "s1"
+	input.super_2 = button == "s2"
+	input.ultimate = button == "ult"
 	return input
 
 
@@ -1136,3 +1156,211 @@ func test_infinite_stamina_and_mana() -> void:
 	var normal := _make_sim(400)
 	_run(normal, 1, {0: [_input("x"), null]})
 	_check(normal.fighters[0].mana_milli < PLAYER.max_mana * 1000, "without the option, Mana is spent")
+
+
+const BAR := 100 * 1000
+
+
+func _special_sim(distance: int, bars: int, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
+	var sim := _make_sim(distance, dummy_rank)
+	sim.fighters[0].special_milli = bars * BAR
+	return sim
+
+
+func test_special_gauge_fills_from_attacks_and_skills() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
+	_check(player.special_milli == FISTS.light_attack.damage * 1000 * CONFIG.special_gain_percent / 100,
+		"a light hit fills the gauge (%d)" % player.special_milli)
+	var skill := _make_sim(300)
+	_run(skill, 80, {0: [_input("x"), null]})
+	_check(skill.fighters[0].special_milli == FIREBALL.damage * 1000, "skill damage fills it too")
+	var sup := _special_sim(200, 1)
+	_run(sup, 90, {0: [_input("s1"), null]})
+	_check(sup.fighters[1].health() < sup.fighters[1].stats.max_health, "the super hit")
+	_check(sup.fighters[0].special_milli == 0, "super damage doesn't fill the gauge")
+	_check(sup.special_max_milli() == 3 * BAR, "3 bars")
+
+
+func test_super_needs_a_bar_and_costs_no_stamina() -> void:
+	var sim := _special_sim(400, 0)
+	var player := sim.fighters[0]
+	player.special_milli = BAR - 1
+	_run(sim, 1, {0: [_input("s1"), null]})
+	_check(player.status == FighterState.Status.FREE, "no super without a full bar")
+	player.special_milli = BAR
+	var stamina := player.stamina_milli
+	_run(sim, 1, {sim.tick: [_input("s1"), null]})
+	_check(player.action == SUPER_FIREBALL, "Super 1 with a bar")
+	_check(player.special_milli == 0, "one bar spent")
+	_check(player.stamina_milli >= stamina, "no Stamina spent")
+
+
+func test_super_fireball_is_a_multi_hit_beam() -> void:
+	var sim := _special_sim(220, 1)
+	var dummy := sim.fighters[1]
+	var events := _run(sim, 100, {0: [_input("s1"), null]})
+	var hits := events.filter(func(e): return e.type == "hit").size()
+	_check(hits == SUPER_FIREBALL.projectile.max_hits, "the beam hit %d times (got %d)" % [SUPER_FIREBALL.projectile.max_hits, hits])
+	_check(dummy.health() == dummy.stats.max_health - SUPER_FIREBALL.damage * hits, "damage per hit")
+	_check(sim.projectiles.is_empty(), "gone after its last hit")
+
+
+func test_supers_invulnerable_during_startup() -> void:
+	for sup in [["s1", SUPER_FIREBALL], ["s2", BARRAGE]]:
+		var sim := _special_sim(50, 1)
+		var strike := DUMMY.weapon.light_attack
+		var events := _run(sim, strike.startup + 1, {
+			0: [null, _input("light", 4)],
+			strike.startup - 1: [_input(sup[0]), null],
+		})
+		_check(_has_event(events, "evade"), "%s is invulnerable during its SF" % sup[1].display_name)
+		_check(sim.fighters[0].health() == PLAYER.max_health, "no damage taken")
+
+
+func test_barrage_ends_in_a_finisher_with_pushback() -> void:
+	var sim := _special_sim(60, 1)
+	var dummy := sim.fighters[1]
+	var x := dummy.pos.x
+	var events := _run(sim, 150, {0: [_input("s2"), null]})
+	var hits := events.filter(func(e): return e.type == "hit").size()
+	var barrage_hits := BARRAGE.active / BARRAGE.rehit_interval
+	_check(hits == barrage_hits + 1, "%d barrage hits and the finisher (got %d)" % [barrage_hits, hits])
+	var finisher := BARRAGE.next_action
+	# The barrage hits pull in a little first; the finisher sends the target flying.
+	var pushed := finisher.push_distance + BARRAGE.push_distance * barrage_hits
+	_check(dummy.pos.x - x >= pushed * CombatSim.UNITS_PER_PX,
+		"pushed back hard (%d px)" % ((dummy.pos.x - x) / CombatSim.UNITS_PER_PX))
+	_check(dummy.health() == dummy.stats.max_health - BARRAGE.damage * barrage_hits - finisher.damage, "all damage")
+
+
+func test_super_keeps_its_own_poise_in_a_chain() -> void:
+	# A chain started with a light counts as light: an elite ignores it.
+	var sim := _special_sim(50, 1, FighterStats.Rank.ELITE)
+	var dummy := sim.fighters[1]
+	var light := FISTS.light_attack
+	var medium := FISTS.medium_attack
+	var heavy := FISTS.heavy_attack
+	var medium_hit := light.startup + light.hitstop + medium.startup
+	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	_run(sim, heavy_hit + 1, {
+		0: [_input("light"), null],
+		light.startup + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+	})
+	_check(sim.fighters[0].action == heavy and sim.fighters[0].contact, "the heavy landed")
+	_check(dummy.status != FighterState.Status.HITSTUN, "the light-poise chain didn't make the elite flinch")
+	var flinched := false
+	for _i in 30:
+		_run(sim, 1, {heavy_hit + 1: [_input("s2"), null]})
+		flinched = flinched or dummy.status == FighterState.Status.HITSTUN
+	_check(sim.fighters[0].chain_length >= 4, "the super continued the chain")
+	_check(flinched, "the super's own poise made the elite flinch")
+
+
+func test_super_replaces_an_action_in_its_startup() -> void:
+	var sim := _special_sim(400, 1)
+	var player := sim.fighters[0]
+	_run(sim, 1, {0: [_input("x"), null]})
+	_check(player.action == FIREBALL, "fireball started")
+	_run(sim, 1, {1: [_input("s1"), null]})
+	_check(player.action == SUPER_FIREBALL, "the super replaced the fireball during its SF")
+	_check(player.mana_milli >= (PLAYER.max_mana - 1) * 1000, "the fireball's Mana came back")
+	# Not once the action is past its SF.
+	var late := _special_sim(400, 1)
+	_run(late, FIREBALL.startup + 1, {0: [_input("x"), null]})
+	_run(late, 1, {late.tick: [_input("s1"), null]})
+	_check(late.fighters[0].action == FIREBALL, "no replacement after the SF")
+
+
+func test_dodge_cancels_into_super_at_any_point() -> void:
+	var sim := _special_sim(400, 1)
+	var player := sim.fighters[0]
+	_run(sim, 15, {0: [_input("dodge"), null]})
+	_check(player.action == PLAYER.dodge, "still dodging, well past its first frame")
+	_run(sim, 1, {sim.tick: [_input("s1"), null]})
+	_check(player.action == SUPER_FIREBALL, "the dodge canceled into Super 1")
+
+
+func test_ultimate_needs_three_bars_and_cancels_anything() -> void:
+	var sim := _special_sim(400, 2)
+	var player := sim.fighters[0]
+	_run(sim, 1, {0: [_input("ult"), null]})
+	_check(player.status == FighterState.Status.FREE, "no Ultimate with 2 bars")
+	player.special_milli = 3 * BAR
+	# Whiff a light and cancel its recovery.
+	var light := FISTS.light_attack
+	_run(sim, light.startup + light.active + 1, {sim.tick: [_input("light"), null]})
+	_check(player.phase() == FighterState.Phase.RECOVERY and not player.contact, "in a whiffed light's RF")
+	_run(sim, 1, {sim.tick: [_input("ult"), null]})
+	_check(player.action == RAGE_GRAB, "the Ultimate canceled the whiff")
+	_check(player.special_milli == 0, "3 bars spent")
+
+
+func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
+	var sim := _special_sim(150, 3)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	player.stamina_milli = 0
+	player.mana_milli = 0
+	var hit_tick := -1
+	for _i in 60:
+		_run(sim, 1, {0: [_input("ult"), null]})
+		if hit_tick < 0 and dummy.status == FighterState.Status.HITSTUN:
+			hit_tick = sim.tick
+	_check(hit_tick >= 0, "the grab connected from 150 px away")
+	_check(player.buff == ENRAGED, "enraged")
+	_check(player.stamina_milli >= (PLAYER.max_stamina - 5) * 1000 and player.mana_milli >= (PLAYER.max_mana - 5) * 1000,
+		"Stamina and Mana refilled on contact")
+	_check(sim.gap_px(player, dummy) <= 10, "the target is pulled in close (gap %d)" % sim.gap_px(player, dummy))
+	_check(player.pos.x < (RAGE_GRAB.move_distance - 30) * CombatSim.UNITS_PER_PX, "the dash stopped on contact")
+
+
+func test_ultimate_whiff_does_not_enrage() -> void:
+	var sim := _special_sim(700, 3)
+	_run(sim, RAGE_GRAB.total_frames() + 2, {0: [_input("ult"), null]})
+	_check(sim.fighters[0].buff == null, "no Enraged without contact")
+
+
+func test_heavy_follows_up_after_the_grab() -> void:
+	var sim := _special_sim(150, 3)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var grabbed := false
+	var escaped := false
+	var heavy_pressed := false
+	var most_hits := 0
+	for _i in 120:
+		var schedule := {0: [_input("ult"), null]}
+		# Heavy pressed on the grab's last frame, the earliest the buffer keeps it.
+		if (grabbed and not heavy_pressed and player.action == RAGE_GRAB
+				and player.action_tick == RAGE_GRAB.total_frames() - 1):
+			schedule[sim.tick] = [_input("heavy"), null]
+			heavy_pressed = true
+		_run(sim, 1, schedule)
+		most_hits = maxi(most_hits, dummy.combo_hits)
+		if dummy.status == FighterState.Status.HITSTUN:
+			grabbed = true
+		elif grabbed and most_hits < 2:
+			escaped = true
+	_check(grabbed, "grabbed")
+	_check(not escaped, "the dummy stays in hitstun until the heavy")
+	_check(most_hits >= 2, "grab, heavy: a 2-hit combo (got %d)" % most_hits)
+
+
+func test_enraged_cuts_costs_and_adds_poise() -> void:
+	var sim := _make_sim(50)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	dummy.stats.weapon = FISTS
+	sim.apply_buff(player, ENRAGED)
+	_check(sim.mana_cost_milli(player, FIREBALL) == FIREBALL.mana_cost * 1000 * ENRAGED.cost_percent / 100,
+		"Mana costs 75% less")
+	_check(sim.stamina_cost_milli(player, FISTS.light_attack) == FISTS.light_attack.stamina_cost * 1000 / 4,
+		"Stamina costs 75% less")
+	_run(sim, FISTS.light_attack.startup + 1, {0: [null, _input("light", 4)]})
+	_check(player.health() < PLAYER.max_health, "the light hit")
+	_check(player.status != FighterState.Status.HITSTUN, "but a light no longer makes the enraged player flinch")
+	_run(sim, ENRAGED.duration + 20)
+	_check(player.buff == null, "Enraged wears off after %d frames" % ENRAGED.duration)

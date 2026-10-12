@@ -20,6 +20,12 @@ extends Resource
 ## Mana restored by weapon attack damage, in percent of the damage dealt.
 ## Skill damage restores none.
 @export var mana_gain_percent := 100
+## The Special gauge: bars of this many points each. Damage dealt by weapon
+## attacks and Skills fills it (percent of the damage). Supers cost 1 bar,
+## the Ultimate 3.
+@export var special_bars := 3
+@export var special_bar_size := 100
+@export var special_gain_percent := 100
 ## Arena size in pixels, centered on the origin.
 @export var arena_half_width := 560
 @export var arena_half_height := 400

@@ -11,9 +11,12 @@ var facing := 0
 ## Poise it hits with, fixed when fired (a gatling keeps its first hit's poise).
 var poise := 0
 var ticks_left := 0
+var hits_left := 1
+## Frames before it can hit again.
+var cooldown := 0
 ## Fighters it already passed through while they were invulnerable.
 var evaded_by: Array[int] = []
 
 
 func snapshot() -> String:
-	return "P%d|%s|%s|%d|%d|%d" % [owner, action.id, pos, facing, poise, ticks_left]
+	return "P%d|%s|%s|%d|%d|%d|%d|%d" % [owner, action.id, pos, facing, poise, ticks_left, hits_left, cooldown]
