@@ -1,6 +1,6 @@
 ---
 name: new-skill
-description: Create a new Skill (the X / B / Y abilities that cost Mana and Stamina) for Kingdom Fighters, with frame data, Mana cost, poise, projectiles, movement or invulnerability, arm motion, Training Room Character tab entry, tests and docs. Use this whenever the user wants to add, design or prototype a Skill, spell, special move, ability or technique (a fireball, a teleport strike, a whirlwind, a charge, a reversal), even if they describe it in fighting-game or action-RPG terms rather than calling it a "Skill". For 1-bar or 3-bar moves use new-super or new-ultimate instead.
+description: Create a new Skill (the X / B / Y abilities that cost Mana and Stamina) for Kingdom Fighters, with frame data, Mana cost, poise, projectiles, movement or invulnerability, arm motion, Training Room Character tab entry, tests and docs. Use this whenever the user wants to add, design or prototype a Skill, spell, special move, ability or technique (a fireball, a teleport strike, a charge, a reversal), even if they describe it in fighting-game or action-RPG terms rather than calling it a "Skill". For 1-bar or 3-bar moves use new-super or new-ultimate instead.
 ---
 
 # New Skill

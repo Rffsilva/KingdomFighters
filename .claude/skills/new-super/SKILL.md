@@ -25,6 +25,11 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 
 Transformations (Demon Install), time rewinds (Time Warp), buffs that start without contact, summons, teleports or screen-wide attacks are **new mechanics**: stop and explain (workflow step 2), with the closest version that fits today.
 
+## Things that are easy to get wrong
+- **Only the SF is invulnerable.** A Super can be hit during its AF and RF, so test invulnerability inside the SF only.
+- **Multi-hit counts depend on spacing.** With `rehit_interval` plus movement (`pass_through`, push), the number of hits changes with the starting distance. Check the hit count at point blank and at max range, and give the range in the proposal.
+- **A parry stops one hit, not the whole Super.** The defender goes into blockstun and the later hits of a multi-hit Super still connect. State what happens on parry in the proposal.
+
 ## Balancing
 - Total damage 30–45 (Super Fireball 35, Barrage 38). SF 6–20: a fast Super is a reversal and combo ender, a slow one is a ranged punisher.
 - RF after the last hit 20–35: **punishable on block**, but not by everything.
