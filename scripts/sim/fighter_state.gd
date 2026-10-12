@@ -85,6 +85,8 @@ var ai_recovering := false
 var ai_defend_serial := 0
 var ai_punish_serial := 0
 var ai_combo_serial := 0
+## Set during the AI's own Super or Ultimate: once free, it may follow up.
+var ai_followup_armed := false
 
 
 func _init(fighter_stats: FighterStats) -> void:
@@ -157,7 +159,7 @@ func snapshot() -> String:
 		chain_length, chain_poise, chain_start.id if chain_start else &"-", hitstop_ticks, combo_hits, push_total, push_frames, push_done, action_serial, parry_immunity_ticks,
 		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_recovering,
 		ai_defend_serial, ai_punish_serial, ai_combo_serial,
-	] + "|%d|%d|%d|%d|%s|%d" % [
+	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		special_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
 	]

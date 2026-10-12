@@ -127,3 +127,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: First Supers and Ultimate: Super Fireball (Kamehameha-style multi-hit beam), Barrage (flurry of hits, then a finisher with big pushback), Rage Grab (Ultimate: dash-in grab, pulls in, long hitstun for a heavy follow-up, Enraged on contact).
 - 2026-10-12: Enraged buff: 20 s, +1 poise defense, Stamina and Mana costs 75% lower, refills Stamina and Mana. Only on contact.
 - 2026-10-12: The Special gauge is in the game (3 bars, filled by weapon and Skill damage). A Super or the Ultimate replaces an action still in its SF and refunds it (the two-button rule in the sim).
+- 2026-10-12: Training option for the Special gauge: Full at start (default), Empty at start, or Infinite.
+- 2026-10-12: The Brigand has Supers and the Ultimate (the same three as the player) and its AI uses them.

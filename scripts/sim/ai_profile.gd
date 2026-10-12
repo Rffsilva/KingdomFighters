@@ -34,6 +34,24 @@ extends Resource
 ## Chance to punish an attack that whiffed.
 @export var punish_percent := 60
 
+@export_group("Supers")
+## Chance to end a combo with a melee Super when a heavy attack lands.
+@export var super_combo_percent := 60
+## Chance to answer an attack it sees coming with a Super (invulnerable
+## during SF): a melee one up close, a projectile one from further away.
+@export var super_reversal_percent := 25
+## Chance, when picking its next attack, to fire a projectile Super from at
+## least this far away (gap in pixels).
+@export var super_ranged_percent := 30
+@export var super_ranged_min_gap := 120
+## Chance, when picking its next attack, to use the Ultimate if the target
+## is at most this far away.
+@export var ultimate_percent := 50
+@export var ultimate_max_gap := 170
+## Chance to follow up with an attack when its own Super or Ultimate ends
+## with the target still in hitstun (e.g. a heavy after the grab).
+@export var followup_percent := 80
+
 @export_group("Stamina")
 ## Below this Stamina, the AI backs off...
 @export var retreat_stamina := 25

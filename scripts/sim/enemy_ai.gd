@@ -5,7 +5,7 @@ extends RefCounted
 ## to it (Stamina, buffer, cancels, poise). Random choices use the sim's seeded
 ## RNG, so the AI stays deterministic.
 
-enum Mode { IDLE, APPROACH, SPACING, RETREAT, ATTACK, COMBO, DEFEND, PUNISH }
+enum Mode { IDLE, APPROACH, SPACING, RETREAT, ATTACK, COMBO, DEFEND, PUNISH, SUPER, FOLLOW_UP }
 
 
 static func think(sim: CombatSim, i: int) -> SimInput:
@@ -31,35 +31,63 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		return input
 	var w := sim.weapon_of(f)
 
-	# Mid-attack: gatling into the next attack when this one made contact, by
-	# pressing the chain's first attack again.
+	# Mid-attack, once it made contact: a heavy may end in a melee Super;
+	# anything else may gatling, by pressing the chain's first attack again.
 	if f.status == FighterState.Status.ACTION:
+		if f.action.is_special:
+			f.ai_followup_armed = true
 		if (f.action.kind == ActionData.Kind.ATTACK and f.contact
 				and f.ai_combo_serial != f.action_serial):
 			f.ai_combo_serial = f.action_serial
-			var next := sim.gatling_follow_up(f, f.chain_start)
-			if next and _affordable(sim, f, next) and sim.roll_percent() < p.combo_percent:
-				f.ai_mode = Mode.COMBO
-				_press(input, f.chain_start, w, toward)
+			if f.action.gatling_slot == ActionData.GatlingSlot.HEAVY:
+				var sup := _super(sim, f, false)
+				if sup and sim.roll_percent() < p.super_combo_percent:
+					f.ai_mode = Mode.SUPER
+					_press(sim, input, sup, f, toward)
+			else:
+				var next := sim.gatling_follow_up(f, f.chain_start)
+				if next and _affordable(sim, f, next) and sim.roll_percent() < p.combo_percent:
+					f.ai_mode = Mode.COMBO
+					_press(sim, input, f.chain_start, f, toward)
 		return input
 	if f.status != FighterState.Status.FREE:
 		return input
+
+	# Just out of its own Super or Ultimate, with the target still in hitstun:
+	# follow up (e.g. a heavy after the grab).
+	var armed := f.ai_followup_armed
+	f.ai_followup_armed = false
+	if armed and t.status == FighterState.Status.HITSTUN:
+		var follow := w.heavy_attack if w.heavy_attack and gap <= w.heavy_attack.reach else null
+		if follow == null or not _affordable(sim, f, follow):
+			follow = _fastest_in_range(sim, f, w, gap)
+		if follow and sim.roll_percent() < p.followup_percent:
+			f.ai_mode = Mode.FOLLOW_UP
+			_start_attack(sim, f, input, follow, toward)
+			return input
 
 	# The target's attack is coming: maybe parry or dodge it.
 	if (_is_attacking(t) and t.phase() == FighterState.Phase.STARTUP
 			and t.action_serial != f.ai_defend_serial and t.action_tick >= p.reaction_frames):
 		f.ai_defend_serial = t.action_serial
 		if sim.hitbox_contains(t, f):
+			# A Super is invulnerable during SF: a reversal through the attack.
+			var close := _super(sim, f, false)
+			var reversal := close if close and gap <= close.reach else _super(sim, f, true)
+			if reversal and sim.roll_percent() < p.super_reversal_percent:
+				f.ai_mode = Mode.SUPER
+				_press(sim, input, reversal, f, toward)
+				return input
 			var roll := sim.roll_percent()
 			if roll < p.parry_percent and w.defense and _affordable(sim, f, w.defense):
 				f.ai_mode = Mode.DEFEND
-				_press(input, w.defense, w, Facing.NONE)
+				_press(sim, input, w.defense, f, Facing.NONE)
 				return input
 			if roll < p.parry_percent + p.dodge_percent and f.stats.dodge and _affordable(sim, f, f.stats.dodge):
 				f.ai_mode = Mode.DEFEND
 				# Sidestep: perpendicular to the target, to a random side.
 				var side := 2 if sim.roll_percent() < 50 else Facing.COUNT - 2
-				_press(input, f.stats.dodge, w, (toward + side) % Facing.COUNT)
+				_press(sim, input, f.stats.dodge, f, (toward + side) % Facing.COUNT)
 				return input
 
 	# The target whiffed: maybe punish its recovery with the fastest attack in range.
@@ -70,7 +98,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		var punish := _fastest_in_range(sim, f, w, gap)
 		if punish and sim.roll_percent() < p.punish_percent:
 			f.ai_mode = Mode.PUNISH
-			_start_attack(sim, f, input, punish, w, toward)
+			_start_attack(sim, f, input, punish, toward)
 			return input
 
 	# Low on Stamina: back off until it has recovered.
@@ -93,6 +121,22 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			input.move_dir = toward
 		return input
 
+	# Ready for the next attack: maybe the Ultimate up close, or a projectile
+	# Super from range.
+	if f.ai_intent == null:
+		var ult := f.stats.ultimate
+		if (ult and _has_bars(sim, f, ult) and gap <= p.ultimate_max_gap
+				and sim.roll_percent() < p.ultimate_percent):
+			f.ai_mode = Mode.SUPER
+			_start_attack(sim, f, input, ult, toward)
+			return input
+		var ranged := _super(sim, f, true)
+		if (ranged and gap >= p.super_ranged_min_gap
+				and sim.roll_percent() < p.super_ranged_percent):
+			f.ai_mode = Mode.SUPER
+			_start_attack(sim, f, input, ranged, toward)
+			return input
+
 	# Pick an attack, close in until it reaches, then press it.
 	if f.ai_intent == null:
 		f.ai_intent = _pick_attack(sim, w, p)
@@ -106,21 +150,28 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		return input
 	if _affordable(sim, f, a):
 		f.ai_mode = Mode.ATTACK
-		_start_attack(sim, f, input, a, w, toward)
+		_start_attack(sim, f, input, a, toward)
 	return input
 
 
 static func _start_attack(sim: CombatSim, f: FighterState, input: SimInput,
-		a: ActionData, w: WeaponData, dir: int) -> void:
-	_press(input, a, w, dir)
+		a: ActionData, dir: int) -> void:
+	_press(sim, input, a, f, dir)
 	f.ai_intent = null
 	f.ai_cooldown = sim.roll_range(f.stats.ai.attack_cooldown_min, f.stats.ai.attack_cooldown_max)
 
 
 ## Sets the button that starts `a`, and the direction to do it in.
-static func _press(input: SimInput, a: ActionData, w: WeaponData, dir: int) -> void:
+static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterState, dir: int) -> void:
 	input.move_dir = dir
-	if a.kind == ActionData.Kind.DODGE:
+	var w := sim.weapon_of(f)
+	if a == f.stats.ultimate:
+		input.ultimate = true
+	elif f.stats.supers.size() > 0 and a == f.stats.supers[0]:
+		input.super_1 = true
+	elif f.stats.supers.size() > 1 and a == f.stats.supers[1]:
+		input.super_2 = true
+	elif a.kind == ActionData.Kind.DODGE:
 		input.dodge = true
 	elif a == w.defense:
 		input.defense = true
@@ -130,6 +181,19 @@ static func _press(input: SimInput, a: ActionData, w: WeaponData, dir: int) -> v
 		input.medium_attack = true
 	elif a == w.light_attack:
 		input.light_attack = true
+
+
+## A Super the fighter can afford right now: one that fires a projectile
+## (`ranged`), or a melee one.
+static func _super(sim: CombatSim, f: FighterState, ranged: bool) -> ActionData:
+	for a in f.stats.supers:
+		if a and (a.projectile != null) == ranged and _has_bars(sim, f, a):
+			return a
+	return null
+
+
+static func _has_bars(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
+	return f.special_milli >= sim.special_cost_milli(a)
 
 
 static func _is_attacking(f: FighterState) -> bool:
