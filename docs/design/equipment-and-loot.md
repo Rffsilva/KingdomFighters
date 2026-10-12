@@ -27,7 +27,21 @@
 | Parry (LT) | 2 / 10 / 4 | 10 | | | |
 
 ## Armor
-- **4 armor slots**: **helm, gloves, chest, pants**.
+- **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
+- **Proposed** stats (a first pass, to be changed):
+  - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `100 / (100 + total defense)`, so it never reaches zero (100 is a variable).
+  - **Weight**: counts toward equip weight.
+  - **Rarity**, which sets the enchant slots (see Loot Rarities).
+- **First armor set: Leather (Normal rarity)**:
+
+| Piece | Slot | Defense | Weight |
+|---|---|---|---|
+| Leather Cap | Helm | 2 | 2 |
+| Leather Gloves | Gloves | 1 | 1 |
+| Leather Jerkin | Chest | 4 | 5 |
+| Leather Trousers | Pants | 3 | 3 |
+
+The full set gives 10 defense: about 9% less damage from every hit.
 
 ## Equip Weight
 - **Carry capacity only limits equip weight.** Either the character can carry their equipment or they can't. There are no other effects or penalties.

@@ -271,9 +271,10 @@ func _resolve_hits() -> void:
 		f.hit_landed = true
 		if f.chain_poise < 0:
 			f.chain_poise = a.poise
-		t.health_milli = maxi(0, t.health_milli - a.damage * 1000)
+		var damage_milli := damage_after_defense_milli(a.damage, t)
+		t.health_milli = maxi(0, t.health_milli - damage_milli)
 		t.parry_immunity_ticks = 0
-		r["damage"] = a.damage
+		r["damage"] = (damage_milli + 500) / 1000
 		# A hit while still in hitstun continues the combo; otherwise one starts.
 		t.combo_hits = t.combo_hits + 1 if t.status == FighterState.Status.HITSTUN else 1
 		if flinches:
@@ -295,6 +296,11 @@ func _resolve_hits() -> void:
 				t.buffered = null
 				t.buffer_ticks = 0
 				t.status = FighterState.Status.KO
+
+
+## Damage (×1000) an attack deals to `t` after its armor's defense.
+func damage_after_defense_milli(damage: int, t: FighterState) -> int:
+	return damage * 1000 * config.defense_scale / (config.defense_scale + t.stats.total_defense())
 
 
 ## The poise the fighter's current attack hits with: a gatling chain keeps the

@@ -6,6 +6,13 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
+## The armor set F7 puts on the player.
+const LEATHER_SET: Array[ArmorData] = [
+	preload("res://data/armor/leather/helm.tres"),
+	preload("res://data/armor/leather/gloves.tres"),
+	preload("res://data/armor/leather/chest.tres"),
+	preload("res://data/armor/leather/pants.tres"),
+]
 ## Opponents F6 cycles through.
 const OPPONENTS: Array[FighterStats] = [BRIGAND, DUMMY]
 const ArenaView := preload("res://scripts/game/arena_view.gd")
@@ -16,6 +23,7 @@ var paused := false
 var step_once := false
 var dummy_rank := FighterStats.Rank.NORMAL
 var opponent_index := 0
+var player_armored := false
 
 
 func _ready() -> void:
@@ -31,7 +39,13 @@ func _reset() -> void:
 	# A new seed each match: the AI plays differently, but the match itself
 	# stays deterministic.
 	sim = CombatSim.new(CONFIG, randi())
-	sim.add_fighter(PLAYER, Vector2i(-120, 0), 0)
+	var player: FighterStats = PLAYER.duplicate()
+	if player_armored:
+		player.helm = LEATHER_SET[0]
+		player.gloves = LEATHER_SET[1]
+		player.chest = LEATHER_SET[2]
+		player.pants = LEATHER_SET[3]
+	sim.add_fighter(player, Vector2i(-120, 0), 0)
 	var opponent: FighterStats = OPPONENTS[opponent_index].duplicate()
 	opponent.rank = dummy_rank
 	sim.add_fighter(opponent, Vector2i(80, 0), 4)
@@ -73,6 +87,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("debug_dummy_rank"):
 		dummy_rank = ((dummy_rank + 1) % FighterStats.Rank.size()) as FighterStats.Rank
 		sim.fighters[1].stats.rank = dummy_rank
+	elif event.is_action_pressed("debug_player_armor"):
+		player_armored = not player_armored
+		_reset()
 	elif event.is_action_pressed("debug_opponent"):
 		opponent_index = (opponent_index + 1) % OPPONENTS.size()
 		_reset()

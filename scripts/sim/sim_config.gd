@@ -14,6 +14,9 @@ extends Resource
 @export var default_weapon: WeaponData
 ## Stamina cost of attacks after the first in a gatling chain, in percent.
 @export var gatling_stamina_percent := 120
+## Damage taken is multiplied by scale / (scale + total defense): with a
+## scale of 100, 10 defense takes about 9% off every hit.
+@export var defense_scale := 100
 ## Arena size in pixels, centered on the origin.
 @export var arena_half_width := 560
 @export var arena_half_height := 400

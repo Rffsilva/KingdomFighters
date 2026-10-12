@@ -1,0 +1,253 @@
+"""Generates the placeholder sprite art: a base human in 4 parts (head, body,
+arms, legs), a Normal leather armor set drawn on top of those parts, and a
+club. Real hand-drawn art replaces these files later; the file names and
+canvas sizes are the contract with the game (see art/human/rig.tres).
+
+Run from the project root:  python3 tools/gen_placeholder_art.py
+Everything is drawn at 2x and shown at half size in game.
+"""
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parent.parent / "art"
+
+# The 5 drawn directions. W, SW and NW are mirrors of E, SE and NE.
+DIRS = ["S", "SE", "E", "NE", "N"]
+# How wide the figure looks from each direction (1 = facing the camera).
+WIDTH = {"S": 1.0, "SE": 0.85, "E": 0.6, "NE": 0.85, "N": 1.0}
+# Where the face points, from -1 (left) to 1 (right). None = seen from behind.
+FACE = {"S": 0.0, "SE": 0.45, "E": 0.85, "NE": None, "N": None}
+WALK_FRAMES = 4
+
+# Canvas sizes (2x). Anchors: legs/body/head at bottom center, arm at top center.
+LEGS = (48, 44)
+BODY = (56, 48)
+HEAD = (40, 40)
+ARM = (16, 44)
+WEAPON = (16, 64)
+
+OUTLINE = (30, 24, 28, 255)
+SKIN = (232, 192, 160, 255)
+SKIN_DARK = (196, 152, 124, 255)
+HAIR = (92, 62, 44, 255)
+SHIRT = (204, 198, 186, 255)
+SHIRT_DARK = (168, 160, 148, 255)
+SHORTS = (124, 118, 112, 255)
+FEET = (70, 58, 52, 255)
+LEATHER = (138, 88, 52, 255)
+LEATHER_DARK = (98, 62, 36, 255)
+LEATHER_LIGHT = (170, 116, 72, 255)
+BELT = (58, 40, 26, 255)
+BUCKLE = (214, 180, 92, 255)
+WOOD = (128, 86, 46, 255)
+WOOD_DARK = (88, 58, 30, 255)
+
+
+def canvas(size):
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    return img, ImageDraw.Draw(img)
+
+
+def save(img, *parts):
+    path = ROOT.joinpath(*parts)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+
+
+# --- Legs (base: shorts and bare legs; leather trousers on top) ---
+
+def leg_offsets(d, frame):
+    """Per-leg (dx, dy) for a walk frame. Side views swing the legs forward
+    and back; front and back views lift them in turn."""
+    swing = [0, 1, 0, -1][frame]
+    if d == "E":
+        return [(5 * swing, 0), (-5 * swing, 0)]
+    if d in ("SE", "NE"):
+        return [(3 * swing, -2 * max(swing, 0)), (-3 * swing, -2 * max(-swing, 0))]
+    return [(0, -4 * max(swing, 0)), (0, -4 * max(-swing, 0))]
+
+
+def draw_legs(d, frame, color, dark, with_feet):
+    img, g = canvas(LEGS)
+    w, h = LEGS
+    half = int(9 * WIDTH[d])
+    leg_w = 9
+    for i, (dx, dy) in enumerate(leg_offsets(d, frame)):
+        side = -1 if i == 0 else 1
+        cx = w // 2 + side * half // 2 + dx
+        if d == "E":
+            cx = w // 2 + dx
+        top = 2
+        bottom = h - 4 + dy
+        fill = color if i == 0 or d != "E" else dark
+        g.rectangle([cx - leg_w // 2, top, cx + leg_w // 2, bottom], fill=fill, outline=OUTLINE)
+        if with_feet:
+            toe = 4 if d in ("E", "SE", "NE") else 0
+            g.rectangle([cx - leg_w // 2, bottom - 4, cx + leg_w // 2 + toe, bottom + 3], fill=FEET, outline=OUTLINE)
+    return img
+
+
+def draw_base_legs(d, frame):
+    img = draw_legs(d, frame, SKIN, SKIN_DARK, True)
+    g = ImageDraw.Draw(img)
+    w, _ = LEGS
+    half = int(13 * WIDTH[d]) + 2
+    g.rectangle([w // 2 - half, 0, w // 2 + half, 14], fill=SHORTS, outline=OUTLINE)
+    return img
+
+
+def draw_trousers(d, frame):
+    # Same leg shapes, stopping above the feet.
+    img, g = canvas(LEGS)
+    w, h = LEGS
+    half = int(9 * WIDTH[d])
+    for i, (dx, dy) in enumerate(leg_offsets(d, frame)):
+        side = -1 if i == 0 else 1
+        cx = w // 2 + side * half // 2 + dx if d != "E" else w // 2 + dx
+        bottom = h - 8 + dy
+        fill = LEATHER if i == 0 or d != "E" else LEATHER_DARK
+        g.rectangle([cx - 5, 0, cx + 5, bottom], fill=fill, outline=OUTLINE)
+        g.line([cx - 5, bottom - 3, cx + 5, bottom - 3], fill=LEATHER_DARK, width=2)
+    hip = int(13 * WIDTH[d]) + 3
+    g.rectangle([w // 2 - hip, 0, w // 2 + hip, 12], fill=LEATHER, outline=OUTLINE)
+    return img
+
+
+# --- Body (base: plain shirt; leather jerkin on top) ---
+
+def torso_box(d, pad=0):
+    w, h = BODY
+    half = int(20 * WIDTH[d]) + pad
+    return [w // 2 - half, 6 - pad, w // 2 + half, h - 1]
+
+
+def draw_base_body(d):
+    img, g = canvas(BODY)
+    box = torso_box(d)
+    g.rounded_rectangle(box, radius=8, fill=SHIRT, outline=OUTLINE, width=2)
+    x0, y0, x1, y1 = box
+    # Shade the far side.
+    if d in ("SE", "E", "NE"):
+        g.rounded_rectangle([x0 + 2, y0 + 2, x0 + (x1 - x0) // 3, y1 - 2], radius=6, fill=SHIRT_DARK)
+    # Neck.
+    if FACE[d] is not None:
+        nx = BODY[0] // 2 + int(4 * FACE[d])
+        g.rectangle([nx - 5, 2, nx + 5, 8], fill=SKIN, outline=OUTLINE)
+    return img
+
+
+def draw_jerkin(d):
+    img, g = canvas(BODY)
+    box = torso_box(d, pad=1)
+    g.rounded_rectangle(box, radius=8, fill=LEATHER, outline=OUTLINE, width=2)
+    x0, y0, x1, y1 = box
+    if d in ("SE", "E", "NE"):
+        g.rounded_rectangle([x0 + 2, y0 + 2, x0 + (x1 - x0) // 3, y1 - 2], radius=6, fill=LEATHER_DARK)
+    # Shoulder pads.
+    g.ellipse([x0 - 2, y0 - 1, x0 + 12, y0 + 10], fill=LEATHER_LIGHT, outline=OUTLINE)
+    g.ellipse([x1 - 12, y0 - 1, x1 + 2, y0 + 10], fill=LEATHER_LIGHT, outline=OUTLINE)
+    # Belt.
+    g.rectangle([x0, y1 - 10, x1, y1 - 5], fill=BELT)
+    if FACE[d] is not None:
+        bx = BODY[0] // 2 + int(10 * FACE[d])
+        g.rectangle([bx - 3, y1 - 11, bx + 3, y1 - 4], fill=BUCKLE, outline=OUTLINE)
+        # Lacing down the front.
+        for y in range(y0 + 8, y1 - 12, 6):
+            g.line([bx - 3, y, bx + 3, y + 3], fill=LEATHER_DARK, width=2)
+    return img
+
+
+# --- Head (base: face and hair; leather cap on top) ---
+
+def draw_base_head(d):
+    img, g = canvas(HEAD)
+    w, h = HEAD
+    rx = int(16 * (0.85 + 0.15 * WIDTH[d]))
+    box = [w // 2 - rx, 4, w // 2 + rx, h - 2]
+    face = FACE[d]
+    g.ellipse(box, fill=SKIN if face is not None else HAIR, outline=OUTLINE, width=2)
+    if face is None:
+        if d == "NE":
+            # A sliver of cheek and an ear on the right.
+            g.chord(box, 300, 60, fill=SKIN, outline=OUTLINE)
+        return img
+    # Hair on top and at the back.
+    g.chord(box, 180, 360, fill=HAIR, outline=OUTLINE)
+    if face > 0.6:
+        g.pieslice(box, 90, 270, fill=HAIR, outline=OUTLINE)
+    elif face > 0.3:
+        g.pieslice(box, 135, 225, fill=HAIR, outline=OUTLINE)
+    cx = w // 2 + int(10 * face)
+    eye_y = h // 2 + 4
+    if face < 0.6:
+        for ex in (cx - 6, cx + 6):
+            g.rectangle([ex - 1, eye_y - 2, ex + 1, eye_y + 2], fill=OUTLINE)
+    else:
+        g.rectangle([cx + 2, eye_y - 2, cx + 4, eye_y + 2], fill=OUTLINE)
+        g.polygon([(box[2] - 1, eye_y + 2), (box[2] + 3, eye_y + 6), (box[2] - 1, eye_y + 8)], fill=SKIN, outline=OUTLINE)
+    return img
+
+
+def draw_cap(d):
+    img, g = canvas(HEAD)
+    w, h = HEAD
+    rx = int(16 * (0.85 + 0.15 * WIDTH[d])) + 2
+    box = [w // 2 - rx, 2, w // 2 + rx, h - 4]
+    # Dome over the top of the head: the face stays visible.
+    g.chord(box, 180, 360, fill=LEATHER, outline=OUTLINE, width=2)
+    mid = (box[1] + box[3]) // 2
+    g.rectangle([box[0], mid - 3, box[2], mid + 2], fill=LEATHER_DARK, outline=OUTLINE)
+    if FACE[d] is None:
+        # Seen from behind the cap covers the back of the head too.
+        g.chord([box[0], mid - 10, box[2], box[3] + 2], 0, 180, fill=LEATHER, outline=OUTLINE, width=2)
+    g.line([w // 2, box[1] + 2, w // 2, mid - 4], fill=LEATHER_LIGHT, width=2)
+    return img
+
+
+# --- Arms (base: bare arm; leather gloves on top) and the club ---
+
+def draw_base_arm():
+    img, g = canvas(ARM)
+    w, h = ARM
+    g.rounded_rectangle([w // 2 - 5, 0, w // 2 + 5, h - 10], radius=4, fill=SHIRT, outline=OUTLINE)
+    g.rounded_rectangle([w // 2 - 4, h - 22, w // 2 + 4, h - 8], radius=3, fill=SKIN, outline=OUTLINE)
+    g.ellipse([w // 2 - 6, h - 13, w // 2 + 6, h - 1], fill=SKIN, outline=OUTLINE)
+    return img
+
+
+def draw_gloves():
+    img, g = canvas(ARM)
+    w, h = ARM
+    g.rounded_rectangle([w // 2 - 6, h - 20, w // 2 + 6, h - 10], radius=3, fill=LEATHER_DARK, outline=OUTLINE)
+    g.ellipse([w // 2 - 7, h - 14, w // 2 + 7, h], fill=LEATHER, outline=OUTLINE)
+    return img
+
+
+def draw_club():
+    # Grip at the top (held in the hand), head at the bottom.
+    img, g = canvas(WEAPON)
+    w, h = WEAPON
+    g.rectangle([w // 2 - 3, 0, w // 2 + 3, h - 22], fill=WOOD_DARK, outline=OUTLINE)
+    g.rounded_rectangle([w // 2 - 7, h - 26, w // 2 + 7, h - 1], radius=5, fill=WOOD, outline=OUTLINE, width=2)
+    for y in (h - 20, h - 12):
+        g.point([(w // 2 - 3, y), (w // 2 + 3, y + 3)], fill=WOOD_DARK)
+    return img
+
+
+def main():
+    for d in DIRS:
+        save(draw_base_head(d), "human", "base", f"head_{d}.png")
+        save(draw_base_body(d), "human", "base", f"body_{d}.png")
+        save(draw_cap(d), "armor", "leather_cap", f"head_{d}.png")
+        save(draw_jerkin(d), "armor", "leather_jerkin", f"body_{d}.png")
+        for f in range(WALK_FRAMES):
+            save(draw_base_legs(d, f), "human", "base", f"legs_{d}_{f}.png")
+            save(draw_trousers(d, f), "armor", "leather_trousers", f"legs_{d}_{f}.png")
+    save(draw_base_arm(), "human", "base", "arm.png")
+    save(draw_gloves(), "armor", "leather_gloves", "arm.png")
+    save(draw_club(), "weapons", "club", "weapon.png")
+
+
+if __name__ == "__main__":
+    main()
