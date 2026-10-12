@@ -35,7 +35,10 @@ const RECOVERY_TINT := Color(0.7, 0.7, 0.78)
 
 var sim: CombatSim
 var show_hitboxes := true
-var paused := false
+## Shown in the header: the game only advances on "Step one frame".
+var frame_by_frame := false
+## For button names in the HUD.
+var bindings: InputBindings
 var _popups: Array[Dictionary] = []
 ## Combo counter per defender index: {"hits": int, "age": int}. age counts
 ## frames since the combo ended (0 while it's still going).
@@ -244,7 +247,7 @@ func _draw_projectiles() -> void:
 ## The player's Skills with their button and Mana cost, dimmed when they
 ## can't be afforded.
 func _draw_skill_list(f: FighterState) -> void:
-	var buttons := ["X / 1", "B / 2", "Y / 3"]
+	var buttons := ["skill_x", "skill_b", "skill_y"].map(func(a): return _button_names(a))
 	var x := 20.0
 	for k in mini(buttons.size(), f.stats.skills.size()):
 		var skill := f.stats.skills[k]
@@ -294,18 +297,30 @@ func _draw_hud() -> void:
 		elif interval > 0:
 			_text(Vector2(940, 88), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
 		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.rank]
-		_text(Vector2(940, 110), "Rank: %s  (F2 to change)" % rank_name.capitalize(), 16)
-		_text(Vector2(940, 132), "F6: switch opponent", 16, Color(1, 1, 1, 0.7))
+		_text(Vector2(940, 110), "Rank: %s" % rank_name.capitalize(), 16)
 
 	var header := "Tick %d" % sim.tick
-	if paused:
-		header += "   PAUSED  (F4 = step one frame)"
-	if not show_hitboxes:
-		header += "   Hitboxes OFF (F1)"
+	if frame_by_frame:
+		header += "   FRAME BY FRAME  (step: %s)" % _button_names("step_frame")
 	_text(Vector2(500, 30), header, 16)
-	_text(Vector2(20, 700),
-		"Move: stick / WASD   Light: RB / J   Medium: LB / L   Heavy: RT / I   Parry: LT / K   Dodge: A / Space   Skills: X B Y / 1 2 3"
-		+ "     F1 hitboxes  F2 rank  F3 pause  F4 step  F5 reset  F6 opponent  F7 armor", 14, Color(1, 1, 1, 0.6))
+	_text(Vector2(20, 700), _controls_text(), 14, Color(1, 1, 1, 0.6))
+
+
+## Keyboard / gamepad names of an action's binding, e.g. "J / RB".
+func _button_names(action: String) -> String:
+	if bindings == null:
+		return action
+	return "%s / %s" % [bindings.describe(InputBindings.Device.KEYBOARD, action),
+		bindings.describe(InputBindings.Device.GAMEPAD, action)]
+
+
+func _controls_text() -> String:
+	var parts: Array[String] = []
+	for pair in [["Light", "light_attack"], ["Medium", "medium_attack"], ["Heavy", "heavy_attack"],
+			["Parry", "defense"], ["Dodge", "dodge"]]:
+		parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
+	parts.append("Menu: Esc / Menu button")
+	return "   ".join(parts)
 
 
 func _status_text(f: FighterState) -> String:
@@ -320,7 +335,7 @@ func _status_text(f: FighterState) -> String:
 func _state_text(f: FighterState) -> String:
 	match f.status:
 		FighterState.Status.KO:
-			return "DEFEATED  (F5 to reset)"
+			return "DEFEATED  (reset: %s)" % _button_names("reset")
 		FighterState.Status.HITSTUN:
 			return "HITSTUN  %d" % f.stun_ticks
 		FighterState.Status.BLOCKSTUN:

@@ -1,8 +1,11 @@
 extends Node2D
-## On-screen stick and buttons for testing on a phone. A development tool:
-## the game is designed for a gamepad. Touches are turned into the same input
-## actions the gamepad and keyboard use, so nothing else needs to know about
-## them. Only shown on touch screens (or after the first touch).
+## On-screen controls for touch screens, one of the 3 first-class input
+## methods with keyboard and gamepad. A stick on the left (centered where the
+## thumb lands) and a button for every action on the right, including Super 1,
+## Super 2 and the Ultimate. Touches report straight to InputBindings.
+## Shown on touch screens, or after the first touch.
+
+signal menu_pressed
 
 const STICK_RADIUS := 90.0
 const KNOB_RADIUS := 38.0
@@ -13,9 +16,11 @@ const STICK_HOME := Vector2(170, 560)
 const FILL := Color(1, 1, 1, 0.14)
 const FILL_PRESSED := Color(1, 1, 1, 0.42)
 const OUTLINE := Color(1, 1, 1, 0.45)
+const SPECIAL_OUTLINE := Color(1.0, 0.82, 0.4, 0.7)
 const LABEL := Color(1, 1, 1, 0.85)
 
-## Each button: action it presses, label, center (in the 1280×720 view), radius.
+## Each button: action it holds ("menu" opens the menu), label, center (in
+## the 1280×720 view), radius.
 const BUTTONS := [
 	{"action": "light_attack", "label": "RB\nLight", "pos": Vector2(930, 640), "r": 44.0},
 	{"action": "medium_attack", "label": "LB\nHook", "pos": Vector2(950, 525), "r": 38.0},
@@ -25,10 +30,15 @@ const BUTTONS := [
 	{"action": "skill_x", "label": "X\nFire", "pos": Vector2(1040, 565), "r": 38.0},
 	{"action": "skill_b", "label": "B\nDash", "pos": Vector2(1220, 565), "r": 38.0},
 	{"action": "skill_y", "label": "Y\nDP", "pos": Vector2(1130, 475), "r": 38.0},
-	{"action": "debug_reset", "label": "Reset", "pos": Vector2(1240, 160), "r": 26.0},
-	{"action": "debug_opponent", "label": "Foe", "pos": Vector2(1240, 220), "r": 26.0},
+	{"action": "super_1", "label": "Super\n1", "pos": Vector2(1065, 330), "r": 32.0},
+	{"action": "super_2", "label": "Super\n2", "pos": Vector2(1160, 330), "r": 32.0},
+	{"action": "ultimate", "label": "Ult", "pos": Vector2(1112, 250), "r": 32.0},
+	{"action": "menu", "label": "Menu", "pos": Vector2(1240, 160), "r": 26.0},
+	{"action": "reset", "label": "Reset", "pos": Vector2(1240, 220), "r": 26.0},
 ]
-const MOVE_ACTIONS := ["move_left", "move_right", "move_up", "move_down"]
+const SPECIAL := ["super_1", "super_2", "ultimate"]
+
+var bindings: InputBindings
 
 var _font: Font
 ## Touch index -> button index, for touches holding a button.
@@ -37,15 +47,32 @@ var _held := {}
 var _stick_touch := -1
 var _stick_center := STICK_HOME
 var _stick_offset := Vector2.ZERO
+var _touched := false
 
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
-	visible = DisplayServer.is_touchscreen_available()
+	visible = wants_visible()
+
+
+func wants_visible() -> bool:
+	return _touched or DisplayServer.is_touchscreen_available()
+
+
+## Lets go of every button and the stick (e.g. when the menu opens).
+func release_all() -> void:
+	_held.clear()
+	_stick_touch = -1
+	_stick_center = STICK_HOME
+	_set_stick(Vector2.ZERO)
+	if bindings:
+		bindings.touch_held.clear()
+	queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
+		_touched = true
 		visible = true
 		var pos := _to_view(event.position)
 		if event.pressed:
@@ -62,8 +89,11 @@ func _touch_down(index: int, pos: Vector2) -> void:
 	for b in BUTTONS.size():
 		var button: Dictionary = BUTTONS[b]
 		if pos.distance_to(button.pos) <= button.r * 1.15:
+			if button.action == "menu":
+				menu_pressed.emit()
+				return
 			_held[index] = b
-			_send(button.action, true)
+			bindings.touch_held[button.action] = true
 			return
 	if pos.x < STICK_ZONE_X and _stick_touch == -1:
 		# The stick is centered wherever the thumb lands.
@@ -74,7 +104,7 @@ func _touch_down(index: int, pos: Vector2) -> void:
 
 func _touch_up(index: int) -> void:
 	if _held.has(index):
-		_send(BUTTONS[_held[index]].action, false)
+		bindings.touch_held[BUTTONS[_held[index]].action] = false
 		_held.erase(index)
 	elif index == _stick_touch:
 		_stick_touch = -1
@@ -82,21 +112,10 @@ func _touch_up(index: int) -> void:
 		_set_stick(Vector2.ZERO)
 
 
-## Turns the thumb's offset into the 4 move actions, like an analog stick.
 func _set_stick(offset: Vector2) -> void:
 	_stick_offset = offset.limit_length(STICK_RADIUS)
-	var v := _stick_offset / STICK_RADIUS
-	var strengths := [maxf(0.0, -v.x), maxf(0.0, v.x), maxf(0.0, -v.y), maxf(0.0, v.y)]
-	for k in MOVE_ACTIONS.size():
-		_send(MOVE_ACTIONS[k], strengths[k] > 0.0, strengths[k])
-
-
-func _send(action: String, pressed: bool, strength := 1.0) -> void:
-	var e := InputEventAction.new()
-	e.action = action
-	e.pressed = pressed
-	e.strength = strength if pressed else 0.0
-	Input.parse_input_event(e)
+	if bindings:
+		bindings.touch_stick = _stick_offset / STICK_RADIUS
 
 
 ## Screen position to the 1280×720 view the game is laid out in.
@@ -114,8 +133,9 @@ func _draw() -> void:
 	var pressed := _held.values()
 	for b in BUTTONS.size():
 		var button: Dictionary = BUTTONS[b]
+		var outline := SPECIAL_OUTLINE if SPECIAL.has(button.action) else OUTLINE
 		draw_circle(button.pos, button.r, FILL_PRESSED if pressed.has(b) else FILL)
-		draw_arc(button.pos, button.r, 0.0, TAU, 32, OUTLINE, 2.0)
+		draw_arc(button.pos, button.r, 0.0, TAU, 32, outline, 2.0)
 		var lines: PackedStringArray = button.label.split("\n")
 		var size := 15 if button.r >= 38.0 else 12
 		for k in lines.size():

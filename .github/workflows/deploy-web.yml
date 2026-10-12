@@ -54,8 +54,10 @@ jobs:
       - name: Import the project
         run: ~/godot/godot --headless --path . --import
 
-      - name: Run the sim tests
-        run: ~/godot/godot --headless --path . --script res://tests/test_combat_sim.gd
+      - name: Run the tests
+        run: |
+          ~/godot/godot --headless --path . --script res://tests/test_combat_sim.gd
+          ~/godot/godot --headless --path . --script res://tests/test_input_bindings.gd
 
       - name: Export for the web
         run: |

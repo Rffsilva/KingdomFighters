@@ -1,0 +1,117 @@
+extends Node2D
+## The Training Room: the player against a dummy of their choice. Reads the
+## controls once per physics tick, steps the sim and hands the result to the
+## view. Esc (or the gamepad's Menu button, or the touch Menu button) opens
+## the training menu and pauses.
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
+## The armor set the menu can put on the player.
+const LEATHER_SET: Array[ArmorData] = [
+	preload("res://data/armor/leather/helm.tres"),
+	preload("res://data/armor/leather/gloves.tres"),
+	preload("res://data/armor/leather/chest.tres"),
+	preload("res://data/armor/leather/pants.tres"),
+]
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+const TouchControls := preload("res://scripts/game/touch_controls.gd")
+const TrainingMenu := preload("res://scripts/game/training_menu.gd")
+
+## Standing still, attacking on a fixed interval (defense practice), or the
+## full AI (the Brigand).
+enum DummyType { STANDING, INTERVAL, FULL_AI }
+const DUMMY_TYPE_NAMES := ["Standing", "Attacks every 2 s", "Full AI (Brigand)"]
+## Ticks between the interval dummy's attacks.
+const INTERVAL_TICKS := 120
+
+var sim: CombatSim
+var view: ArenaView
+var bindings := InputBindings.new()
+var touch: TouchControls
+var menu: TrainingMenu
+
+# Training options, set from the menu.
+var dummy_type := DummyType.STANDING
+var dummy_rank := FighterStats.Rank.NORMAL
+var infinite_stamina := false
+var infinite_mana := false
+var player_armored := false
+## When on, the game only advances one frame per "Step one frame" press.
+var frame_by_frame := false
+
+
+func _ready() -> void:
+	# The sim counts frames in physics ticks.
+	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
+	bindings.load_saved()
+	view = ArenaView.new()
+	view.bindings = bindings
+	add_child(view)
+	touch = TouchControls.new()
+	touch.bindings = bindings
+	touch.menu_pressed.connect(func(): menu.open())
+	add_child(touch)
+	menu = TrainingMenu.new()
+	menu.room = self
+	add_child(menu)
+	reset()
+
+
+func reset() -> void:
+	# A new seed each match: the AI plays differently, but the match itself
+	# stays deterministic.
+	sim = CombatSim.new(CONFIG, randi())
+	var player: FighterStats = PLAYER.duplicate()
+	if player_armored:
+		player.helm = LEATHER_SET[0]
+		player.gloves = LEATHER_SET[1]
+		player.chest = LEATHER_SET[2]
+		player.pants = LEATHER_SET[3]
+	sim.add_fighter(player, Vector2i(-120, 0), 0)
+	var opponent: FighterStats = (BRIGAND if dummy_type == DummyType.FULL_AI else DUMMY).duplicate()
+	if dummy_type != DummyType.FULL_AI:
+		opponent.ai_attack_interval = INTERVAL_TICKS if dummy_type == DummyType.INTERVAL else 0
+	sim.add_fighter(opponent, Vector2i(80, 0), 4)
+	apply_options()
+	view.sim = sim
+	view.clear_popups()
+
+
+## Applies the options that don't need a reset.
+func apply_options() -> void:
+	var player := sim.fighters[0].stats
+	player.infinite_stamina = infinite_stamina
+	player.infinite_mana = infinite_mana
+	sim.fighters[1].stats.rank = dummy_rank
+	view.frame_by_frame = frame_by_frame
+
+
+func _physics_process(_delta: float) -> void:
+	var state := bindings.poll()
+	if state.reset.pressed:
+		reset()
+		return
+	if frame_by_frame and not state.step_frame.pressed:
+		return
+	var inputs: Array[SimInput] = [_player_input(state)]
+	sim.step(inputs)
+	view.on_step(sim.events)
+
+
+func _player_input(state: Dictionary) -> SimInput:
+	var input := SimInput.new()
+	input.move_dir = Facing.from_stick(bindings.move_vector(state), 0.01)
+	input.light_attack = state.light_attack.pressed
+	input.medium_attack = state.medium_attack.pressed
+	input.heavy_attack = state.heavy_attack.pressed
+	input.defense = state.defense.pressed
+	input.dodge = state.dodge.pressed
+	input.skill_x = state.skill_x.pressed
+	input.skill_b = state.skill_b.pressed
+	input.skill_y = state.skill_y.pressed
+	input.super_1 = state.super_1.pressed
+	input.super_2 = state.super_2.pressed
+	input.ultimate = state.ultimate.pressed
+	return input

@@ -457,6 +457,10 @@ func _advance_timers(f: FighterState) -> void:
 		f.health_milli + f.stats.health_regen_per_second * 1000 / TICKS_PER_SECOND)
 	f.mana_milli = mini(f.stats.max_mana * 1000,
 		f.mana_milli + f.stats.mana_regen_per_second * 1000 / TICKS_PER_SECOND)
+	if f.stats.infinite_stamina:
+		f.stamina_milli = f.stats.max_stamina * 1000
+	if f.stats.infinite_mana:
+		f.mana_milli = f.stats.max_mana * 1000
 
 	if f.buffer_ticks > 0 and not frozen:
 		f.buffer_ticks -= 1

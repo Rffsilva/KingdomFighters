@@ -1,0 +1,124 @@
+extends SceneTree
+## Headless tests for the rebindable controls. Run with:
+##   godot --headless --path . --script res://tests/test_input_bindings.gd
+
+const K := InputBindings.Device.KEYBOARD
+const G := InputBindings.Device.GAMEPAD
+
+var _failures: Array[String] = []
+var _current := ""
+
+
+func _init() -> void:
+	var tests: Array[Callable] = [
+		test_single_key_pressed_once,
+		test_gamepad_and_keyboard_both_work,
+		test_chord_fires_and_swallows_its_second_input,
+		test_chord_first_input_still_fires_alone,
+		test_rebind_to_single_key,
+		test_keyboard_chord_rebind,
+		test_touch_buttons,
+		test_every_action_has_defaults,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	if _failures.is_empty():
+		print("All %d tests passed." % tests.size())
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		print("%d checks failed." % _failures.size())
+		quit(1)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+func _held(codes: Array) -> Dictionary:
+	var d := {}
+	for c in codes:
+		d[c] = true
+	return d
+
+
+func _k(key: Key) -> String:
+	return "k:%d" % key
+
+
+func _b(button: JoyButton) -> String:
+	return "b:%d" % button
+
+
+func test_single_key_pressed_once() -> void:
+	var b := InputBindings.new()
+	var s := b.evaluate(_held([_k(KEY_J)]))
+	_check(s.light_attack.pressed and s.light_attack.held, "J presses light")
+	s = b.evaluate(_held([_k(KEY_J)]))
+	_check(not s.light_attack.pressed and s.light_attack.held, "holding J doesn't press again")
+	s = b.evaluate({})
+	s = b.evaluate(_held([_k(KEY_J)]))
+	_check(s.light_attack.pressed, "pressed again after release")
+
+
+func test_gamepad_and_keyboard_both_work() -> void:
+	var b := InputBindings.new()
+	var s := b.evaluate(_held([_b(JOY_BUTTON_RIGHT_SHOULDER)]))
+	_check(s.light_attack.pressed, "RB presses light")
+	s = b.evaluate(_held(["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT]))
+	_check(s.heavy_attack.pressed, "RT presses heavy")
+
+
+func test_chord_fires_and_swallows_its_second_input() -> void:
+	var b := InputBindings.new()
+	var s := b.evaluate(_held([_b(JOY_BUTTON_A)]))
+	_check(s.dodge.pressed, "A alone is a dodge")
+	s = b.evaluate(_held([_b(JOY_BUTTON_A), _b(JOY_BUTTON_X)]))
+	_check(s.super_1.pressed, "A + X is Super 1")
+	_check(not s.skill_x.pressed, "X doesn't also start Skill 1")
+	# Both pressed on the same frame.
+	var b2 := InputBindings.new()
+	s = b2.evaluate(_held([_b(JOY_BUTTON_B), _b(JOY_BUTTON_Y)]))
+	_check(s.super_2.pressed, "B + Y together is Super 2")
+	_check(not s.skill_b.pressed and not s.skill_y.pressed, "neither skill fires")
+
+
+func test_chord_first_input_still_fires_alone() -> void:
+	var b := InputBindings.new()
+	var s := b.evaluate(_held([_b(JOY_BUTTON_X)]))
+	_check(s.skill_x.pressed and not s.super_1.pressed, "X alone is Skill 1")
+
+
+func test_rebind_to_single_key() -> void:
+	var b := InputBindings.new()
+	b.set_binding(K, "super_1", [_k(KEY_Q)])
+	var s := b.evaluate(_held([_k(KEY_Q)]))
+	_check(s.super_1.pressed, "Super 1 on Q")
+	_check(b.describe(K, "super_1") == "Q", "described as Q (got %s)" % b.describe(K, "super_1"))
+
+
+func test_keyboard_chord_rebind() -> void:
+	var b := InputBindings.new()
+	b.set_binding(K, "ultimate", [_k(KEY_SHIFT), _k(KEY_U)])
+	var s := b.evaluate(_held([_k(KEY_SHIFT), _k(KEY_U)]))
+	_check(s.ultimate.pressed, "Shift + U is the Ultimate")
+	_check(b.describe(K, "ultimate") == "Shift + U", "described (got %s)" % b.describe(K, "ultimate"))
+
+
+func test_touch_buttons() -> void:
+	var b := InputBindings.new()
+	b.touch_held["super_2"] = true
+	var s := b.evaluate({})
+	_check(s.super_2.pressed, "the touch Super 2 button")
+	s = b.evaluate({})
+	_check(not s.super_2.pressed and s.super_2.held, "held, not pressed again")
+
+
+func test_every_action_has_defaults() -> void:
+	var b := InputBindings.new()
+	for entry in InputBindings.ACTIONS:
+		_check(b.bindings[K].has(entry[0]), "keyboard default for %s" % entry[0])
+		_check(b.bindings[G].has(entry[0]), "gamepad default for %s" % entry[0])
