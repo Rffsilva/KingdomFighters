@@ -8,6 +8,7 @@ const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const FIREBALL: ActionData = preload("res://data/skills/fireball.tres")
 const DASH: ActionData = preload("res://data/skills/lightning_dash.tres")
 const DRAGON_PUNCH: ActionData = preload("res://data/skills/dragon_punch.tres")
@@ -66,6 +67,7 @@ func _init() -> void:
 		test_chain_and_link_combo_from_max_light_range,
 		test_armor_defense_reduces_damage,
 		test_leather_set_stats,
+		test_training_catalog_follows_design_rules,
 		test_skill_buttons_start_skills_and_cost_mana,
 		test_skill_needs_mana,
 		test_weapon_hits_restore_mana_skill_hits_dont,
@@ -959,6 +961,56 @@ func test_leather_set_stats() -> void:
 	_check(slots == [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS],
 		"one piece per slot, in the right slots")
 	_check(BRIGAND.total_defense() == 10 and BRIGAND.equip_weight() == 11, "set totals")
+
+
+## Every entry of the Training Room's Character tab catalog follows the design rules
+## in docs/content/balance.md.
+func test_training_catalog_follows_design_rules() -> void:
+	for w in CATALOG.weapons:
+		var moves := [w.light_attack, w.medium_attack, w.heavy_attack, w.defense]
+		_check(not moves.has(null), "%s has all 4 moves" % w.display_name)
+		if moves.has(null):
+			continue
+		var slots := [ActionData.GatlingSlot.LIGHT, ActionData.GatlingSlot.MEDIUM, ActionData.GatlingSlot.HEAVY]
+		var poises := [ActionData.Poise.LIGHT, ActionData.Poise.MEDIUM, ActionData.Poise.HEAVY]
+		for k in 3:
+			var a: ActionData = moves[k]
+			_check(a.kind == ActionData.Kind.ATTACK, "%s is an attack" % a.display_name)
+			_check(a.gatling_slot == slots[k] and a.poise == poises[k], "%s gatling slot and poise" % a.display_name)
+			_check(a.dodge_cancel_on_hit, "%s dodge-cancels on hit" % a.display_name)
+		_check(w.defense.kind == ActionData.Kind.PARRY, "%s defends with a parry" % w.display_name)
+	var ids := {}
+	for piece in CATALOG.armor:
+		_check(not ids.has(piece.id), "armor id %s is unique" % piece.id)
+		ids[piece.id] = true
+		var file: String = ["head_S.png", "arm.png", "body_S.png", "legs_S_0.png"][piece.slot]
+		_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.id, file]),
+			"%s has art for its slot" % piece.display_name)
+	for a in CATALOG.skills:
+		_check(a.is_skill and a.mana_cost > 0 and a.stamina_cost > 0, "%s costs Mana and Stamina" % a.display_name)
+		_check(a.gatling_slot == ActionData.GatlingSlot.NONE, "%s has no gatling slot" % a.display_name)
+		_check(a.poise <= ActionData.Poise.HEAVY, "%s has light, medium or heavy poise" % a.display_name)
+	for a in CATALOG.supers:
+		_check(a.special_cost == 1 and a.stamina_cost == 0, "%s costs 1 bar, no Stamina" % a.display_name)
+		_check(a.poise == ActionData.Poise.SUPER and a.is_special, "%s has SUPER poise" % a.display_name)
+		_check(a.invulnerable_from == 0 and a.invulnerable_frames == a.startup,
+			"%s is invulnerable during SF" % a.display_name)
+		_check_follow_ups(a)
+	for a in CATALOG.ultimates:
+		_check(a.special_cost == 3 and a.stamina_cost == 0, "%s costs 3 bars, no Stamina" % a.display_name)
+		_check(a.poise == ActionData.Poise.ULTIMATE and a.is_special and a.cancels_anything,
+			"%s has ULTIMATE poise and cancels anything" % a.display_name)
+		_check(a.invulnerable_from == 0 and a.invulnerable_frames == a.startup + a.active,
+			"%s is invulnerable during SF and AF" % a.display_name)
+		_check_follow_ups(a)
+
+
+func _check_follow_ups(a: ActionData) -> void:
+	var next := a.next_action
+	while next:
+		_check(next.is_special and next.poise == a.poise,
+			"%s's follow-up %s is special with the same poise" % [a.display_name, next.display_name])
+		next = next.next_action
 
 
 ## Player center-to-center `distance` from the dummy; the dummy can't act.

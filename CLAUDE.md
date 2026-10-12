@@ -3,7 +3,7 @@
 An **action RPG** with a **roguelike** layer. The player names a **family of fighters** (like the Belmonts); each starts as a blank shell at level 1 and grows to their peak at level 60. **Souls-like combat with fighting-game frame data**, in **2D isometric** (like Diablo, steeper camera). Missions start from the player's castle, solo or in co-op.
 
 ## Project Status
-- The core design is done. A first **combat prototype** exists in the **Training Room** (with a training menu on Esc): one fighter (Fists: light, medium, heavy, parry, dodge; Skills: Fireball, Lightning Dash, Dragon Punch; Supers: Super Fireball, Barrage; Ultimate: Rage Grab) against an AI-controlled Brigand or a training dummy. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
+- The core design is done. A first **combat prototype** exists in the **Training Room** (with a training menu on Esc, including a Character tab to change the player's weapon, armor, Skills, Supers and Ultimate): one fighter (Fists: light, medium, heavy, parry, dodge; Skills: Fireball, Lightning Dash, Dragon Punch; Supers: Super Fireball, Barrage; Ultimate: Rage Grab) against an AI-controlled Brigand or a training dummy. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
 - Only write code for what the user has asked for.
 
 ## Commands
@@ -33,6 +33,10 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/art.md](docs/design/art.md) | Camera, art style, sprite structure |
 | [docs/tech.md](docs/tech.md) | Engine and technical foundations |
 | [docs/decisions.md](docs/decisions.md) | Open questions, ideas for later, dated decisions log |
+| [docs/content/](docs/content/) | Making content: data reference, balance guidelines, workflow |
+
+## Content Skills
+To add game content, use the project's Claude skills in `.claude/skills/`: **new-weapon**, **new-armor**, **new-skill**, **new-super** and **new-ultimate**. They share [docs/content/workflow.md](docs/content/workflow.md): propose the numbers first and wait for the user's OK, then build the data, art, Training Room loadout entry, tests and docs, and open a draft PR. Merge (which deploys) only when the user says so.
 
 ## Core Rules (always apply)
 - **Everything except movement is an Action** with startup, active and recovery frames. Any new mechanic must follow this.

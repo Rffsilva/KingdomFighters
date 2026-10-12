@@ -8,13 +8,8 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
-## The armor set the menu can put on the player.
-const LEATHER_SET: Array[ArmorData] = [
-	preload("res://data/armor/leather/helm.tres"),
-	preload("res://data/armor/leather/gloves.tres"),
-	preload("res://data/armor/leather/chest.tres"),
-	preload("res://data/armor/leather/pants.tres"),
-]
+## What the Character tab can put on the player.
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const TrainingMenu := preload("res://scripts/game/training_menu.gd")
@@ -42,7 +37,14 @@ var infinite_mana := false
 enum SpecialMode { EMPTY, FULL, INFINITE }
 const SPECIAL_MODE_NAMES := ["Empty at start", "Full at start", "Infinite"]
 var special_mode := SpecialMode.FULL
-var player_armored := false
+## The player's loadout, chosen in the Character tab. Starts as the player's
+## defaults (data/fighters/player.tres); applied at every reset. Empty
+## entries mean nothing in that slot (no weapon = Fists).
+var loadout_weapon: WeaponData = PLAYER.weapon
+var loadout_armor: Array[ArmorData] = [PLAYER.helm, PLAYER.gloves, PLAYER.chest, PLAYER.pants]
+var loadout_skills: Array[ActionData] = _padded(PLAYER.skills, 3)
+var loadout_supers: Array[ActionData] = _padded(PLAYER.supers, 2)
+var loadout_ultimate: ActionData = PLAYER.ultimate
 ## When on, the game only advances one frame per "Step one frame" press.
 var frame_by_frame := false
 
@@ -69,11 +71,7 @@ func reset() -> void:
 	# stays deterministic.
 	sim = CombatSim.new(CONFIG, randi())
 	var player: FighterStats = PLAYER.duplicate()
-	if player_armored:
-		player.helm = LEATHER_SET[0]
-		player.gloves = LEATHER_SET[1]
-		player.chest = LEATHER_SET[2]
-		player.pants = LEATHER_SET[3]
+	apply_loadout(player)
 	sim.add_fighter(player, Vector2i(-120, 0), 0)
 	var opponent: FighterStats = (BRIGAND if dummy_type == DummyType.FULL_AI else DUMMY).duplicate()
 	if dummy_type != DummyType.FULL_AI:
@@ -83,6 +81,24 @@ func reset() -> void:
 	fill_special_gauges()
 	view.sim = sim
 	view.clear_popups()
+
+
+## Puts the chosen loadout on the player's (duplicated) stats.
+func apply_loadout(player: FighterStats) -> void:
+	player.weapon = loadout_weapon
+	player.helm = loadout_armor[ArmorData.Slot.HELM]
+	player.gloves = loadout_armor[ArmorData.Slot.GLOVES]
+	player.chest = loadout_armor[ArmorData.Slot.CHEST]
+	player.pants = loadout_armor[ArmorData.Slot.PANTS]
+	player.skills = loadout_skills.duplicate()
+	player.supers = loadout_supers.duplicate()
+	player.ultimate = loadout_ultimate
+
+
+static func _padded(actions: Array[ActionData], size: int) -> Array[ActionData]:
+	var out: Array[ActionData] = actions.duplicate()
+	out.resize(size)
+	return out
 
 
 ## Applies the options that don't need a reset.

@@ -1,8 +1,10 @@
 extends CanvasLayer
 ## The Training Room menu. Esc or the gamepad's Menu button opens and closes
-## it; the game is paused while it's open. Two tabs:
-## - Training: dummy type and rank, Stamina and Mana, armor, hitboxes,
-##   frame-by-frame, reset.
+## it; the game is paused while it's open. Three tabs:
+## - Training: dummy type and rank, Stamina, Mana and Special gauge,
+##   hitboxes, frame-by-frame, reset.
+## - Character: the player's weapon, armor, Skills, Supers and Ultimate, from
+##   the training catalog (data/training_catalog.tres). A change resets.
 ## - Controls: rebind every action for keyboard and gamepad. A binding can be
 ##   one input or two pressed together.
 
@@ -103,6 +105,7 @@ func _build() -> void:
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(tabs)
 	tabs.add_child(_build_training_tab())
+	tabs.add_child(_build_character_tab())
 	tabs.add_child(_build_controls_tab())
 
 	var resume := Button.new()
@@ -140,10 +143,6 @@ func _build_training_tab() -> Control:
 			room.special_mode = i
 			room.apply_options()
 			room.fill_special_gauges())
-	_add_toggle(grid, "Leather armor on the player", room.player_armored,
-		func(on):
-			room.player_armored = on
-			room.reset())
 	_add_toggle(grid, "Show hitboxes", room.view.show_hitboxes,
 		func(on): room.view.show_hitboxes = on)
 	_add_toggle(grid, "Frame by frame (step with \"Step one frame\")", room.frame_by_frame,
@@ -158,6 +157,65 @@ func _build_training_tab() -> Control:
 	reset.pressed.connect(func(): room.reset())
 	grid.add_child(reset)
 	return grid
+
+
+func _build_character_tab() -> Control:
+	var scroll := ScrollContainer.new()
+	scroll.name = "Character"
+	scroll.follow_focus = true
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 10)
+	scroll.add_child(grid)
+	var catalog := TrainingRoom.CATALOG
+
+	var weapons: Array = [null]
+	weapons.append_array(catalog.weapons)
+	_add_resource_choice(grid, "Weapon", weapons, "Fists", room.loadout_weapon,
+		func(w): room.loadout_weapon = w)
+
+	var slot_names := ["Helm", "Gloves", "Chest", "Pants"]
+	for slot in slot_names.size():
+		var pieces: Array = [null]
+		for piece in catalog.armor:
+			if piece.slot == slot:
+				pieces.append(piece)
+		_add_resource_choice(grid, slot_names[slot], pieces, "None", room.loadout_armor[slot],
+			func(piece): room.loadout_armor[slot] = piece)
+
+	var skills: Array = [null]
+	skills.append_array(catalog.skills)
+	var skill_names := ["Skill X", "Skill B", "Skill Y"]
+	for k in skill_names.size():
+		_add_resource_choice(grid, skill_names[k], skills, "None", room.loadout_skills[k],
+			func(a): room.loadout_skills[k] = a)
+
+	var supers: Array = [null]
+	supers.append_array(catalog.supers)
+	for k in 2:
+		_add_resource_choice(grid, "Super %d" % (k + 1), supers, "None", room.loadout_supers[k],
+			func(a): room.loadout_supers[k] = a)
+
+	var ultimates: Array = [null]
+	ultimates.append_array(catalog.ultimates)
+	_add_resource_choice(grid, "Ultimate", ultimates, "None", room.loadout_ultimate,
+		func(a): room.loadout_ultimate = a)
+	return scroll
+
+
+## A choice between resources (null shown as `none_label`). Picking one calls
+## `assign` with it and resets the round.
+func _add_resource_choice(grid: GridContainer, label: String, options: Array, none_label: String,
+		current: Resource, assign: Callable) -> void:
+	var names: Array = []
+	for o in options:
+		names.append(none_label if o == null else o.display_name)
+	_add_choice(grid, label, names, maxi(options.find(current), 0),
+		func(i):
+			assign.call(options[i])
+			room.reset())
 
 
 func _add_choice(grid: GridContainer, label: String, options: Array, selected: int,
