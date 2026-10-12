@@ -46,6 +46,9 @@ func _init() -> void:
 		test_repeated_light_on_whiff_stays_light,
 		test_other_attack_button_does_not_cancel,
 		test_other_attack_button_links_after_recovery,
+		test_heavy_links_into_light_at_point_blank,
+		test_combo_counter_counts_hits_in_hitstun,
+		test_combo_counter_resets_when_hitstun_ends,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_waits_between_attacks,
@@ -736,3 +739,52 @@ func test_other_attack_button_links_after_recovery() -> void:
 	})
 	_check(player.action == FISTS.medium_attack and player.chain_length == 1,
 		"medium pressed near the end of the light comes out after it, as a new attack")
+
+
+func test_heavy_links_into_light_at_point_blank() -> void:
+	var sim := _make_sim(34)
+	var dummy := sim.fighters[1]
+	var heavy := FISTS.heavy_attack
+	var light := FISTS.light_attack
+	# The heavy hits on its first AF; light pressed right as the heavy ends.
+	var heavy_end := heavy.total_frames() + heavy.hitstop
+	var escaped := false
+	var schedule := {0: [_input("heavy"), null], heavy_end - 1: [_input("light"), null]}
+	for _i in heavy_end + light.startup + 1:
+		_run(sim, 1, schedule)
+		if sim.tick > heavy.startup and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+	_check(not escaped, "dummy stays in hitstun from the heavy to the light")
+	_check(dummy.health() == dummy.stats.max_health - heavy.damage - light.damage, "both hit")
+	_check(dummy.combo_hits == 2, "it counts as a 2-hit combo")
+
+
+func test_combo_counter_counts_hits_in_hitstun() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	var light := FISTS.light_attack
+	var medium := FISTS.medium_attack
+	var heavy := FISTS.heavy_attack
+	var light_hit := light.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	_run(sim, light_hit + 1, {0: [_input("light"), null]})
+	_check(dummy.combo_hits == 1, "first hit")
+	_run(sim, heavy_hit + 1 - sim.tick, {
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+	})
+	_check(dummy.combo_hits == 3, "light, medium, heavy is a 3-hit combo (got %d)" % dummy.combo_hits)
+
+
+func test_combo_counter_resets_when_hitstun_ends() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(dummy.combo_hits == 1, "hit")
+	_run(sim, light.hitstop + light.hitstun + 5)
+	_check(dummy.status == FighterState.Status.FREE and dummy.combo_hits == 0, "combo over when free")
+	# A light pressed after the target recovered starts a new combo.
+	_run(sim, light.startup + 1, {sim.tick: [_input("light"), null]})
+	_check(dummy.combo_hits == 1, "a new combo starts at 1")

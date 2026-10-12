@@ -256,6 +256,8 @@ func _resolve_hits() -> void:
 		t.health_milli = maxi(0, t.health_milli - a.damage * 1000)
 		t.parry_immunity_ticks = 0
 		r["damage"] = a.damage
+		# A hit while still in hitstun continues the combo; otherwise one starts.
+		t.combo_hits = t.combo_hits + 1 if t.status == FighterState.Status.HITSTUN else 1
 		if flinches:
 			t.clear_action()
 			t.buffered = null
@@ -331,6 +333,7 @@ func _advance_timers(f: FighterState) -> void:
 				f.stun_ticks -= 1
 				if f.stun_ticks <= 0:
 					f.status = FighterState.Status.FREE
+					f.combo_hits = 0
 
 	if regen_stamina:
 		f.stamina_milli = mini(f.stats.max_stamina * 1000,

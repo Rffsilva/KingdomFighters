@@ -80,6 +80,8 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 
 - **Gatlings are done by repeating the button that started the chain.** During the cancel window, **light, light, light** gives light → medium → heavy, and **medium, medium** gives medium → heavy. These universal chains are the **only animation cancels between attacks**.
 - **Any other attack press doesn't cancel.** It's buffered and comes out when the current attack ends, so players can build **manual combos (links)** wherever the frame data allows. On whiff there's no cancel either, so a repeated light is just a new light.
+- **Heavy links into light.** A heavy that hits leaves the attacker with enough frame advantage (Fists: +7) for a light (4 SF) to combo, if it's close enough for the light to reach (point blank). From there a new light gatling can start. Lights and mediums don't link (Fists: +2 and +1).
+- **Combo counter**: hits that land while the target is still in hitstun count as one combo, shown on screen as "N HITS" on the attacker's side.
 - **A gatling keeps the poise of its first attack that hits.** Start with a light and every attack in the chain counts as light. This makes players choose between long combos and staggering tougher enemies.
 - **Supers and Ultimates keep their own poise** (super, ultimate) even inside a chain.
 - **Every attack after the first in a chain costs 20% more Stamina**, flat (it doesn't stack). The 20% is a variable.

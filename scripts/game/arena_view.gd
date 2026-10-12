@@ -8,6 +8,9 @@ const Y_SCALE := 0.8
 const ARENA_CENTER := Vector2(640, 390)
 const GRID_STEP := 80
 const POPUP_LIFE := 45
+## Frames the combo counter stays on screen after the combo ends.
+const COMBO_LINGER := 60
+const COMBO_COLOR := Color("ffd166")
 
 const FIGHTER_COLORS: Array[Color] = [Color("2ec4b6"), Color("b5835a")]
 const STARTUP_COLOR := Color("ffb347")
@@ -22,6 +25,9 @@ var sim: CombatSim
 var show_hitboxes := true
 var paused := false
 var _popups: Array[Dictionary] = []
+## Combo counter per defender index: {"hits": int, "age": int}. age counts
+## frames since the combo ended (0 while it's still going).
+var _combos := {}
 var _font: Font
 
 
@@ -35,6 +41,7 @@ func _process(_delta: float) -> void:
 
 func clear_popups() -> void:
 	_popups.clear()
+	_combos.clear()
 
 
 ## Called after every sim step with that step's events.
@@ -42,6 +49,14 @@ func on_step(events: Array[Dictionary]) -> void:
 	for p in _popups:
 		p.age += 1
 	_popups = _popups.filter(func(p): return p.age < POPUP_LIFE)
+	for i in sim.fighters.size():
+		var hits := sim.fighters[i].combo_hits
+		if hits >= 2:
+			_combos[i] = {"hits": hits, "age": 0}
+		elif _combos.has(i):
+			_combos[i].age += 1
+			if _combos[i].age >= COMBO_LINGER:
+				_combos.erase(i)
 	for e in events:
 		var target: FighterState = sim.fighters[e.target]
 		match e.type:
@@ -74,6 +89,7 @@ func _draw() -> void:
 		_draw_fighter(i, sim.fighters[i])
 	_draw_popups()
 	_draw_hud()
+	_draw_combos()
 
 
 func _draw_floor() -> void:
@@ -142,6 +158,17 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	var bar := Rect2(center + Vector2(-22, -r - 14), Vector2(44, 5))
 	draw_rect(bar, Color(0, 0, 0, 0.6))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.stats.max_health, bar.size.y)), HITSTUN_COLOR)
+
+
+## Shown on the attacker's side: combos on the opponent appear on the left,
+## under the player's bars, and combos on the player on the right.
+func _draw_combos() -> void:
+	for i in _combos:
+		var c: Dictionary = _combos[i]
+		var pos := Vector2(20, 200) if i != 0 else Vector2(940, 200)
+		var color := COMBO_COLOR
+		color.a = 1.0 - float(c.age) / COMBO_LINGER
+		_text(pos, "%d HITS" % c.hits, 40, color)
 
 
 func _draw_popups() -> void:

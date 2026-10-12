@@ -111,3 +111,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: A successful parry gives the parrier 10 frames of immunity after its blockstun (not during it, so safe attacks stay safe), so they can counter out of the parry.
 - 2026-10-12: Gatlings can be done with one button: repeating an attack in the cancel window moves the chain up (light, light, light = light, medium, heavy; medium, medium = medium, heavy).
 - 2026-10-12: Gatlings only by repeating the button that started the chain; they are the only cancels between attacks. Other attack presses wait for the current attack to end, so manual combos (links) are possible where frame data allows.
+- 2026-10-12: Heavy links into light at point blank (heavy hit then light, then a new light gatling). No other links for now. The current Fists frame data already gives this.
+- 2026-10-12: On-screen combo counter: hits landed while the target is still in hitstun, shown on the attacker's side.

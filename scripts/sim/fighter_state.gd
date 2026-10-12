@@ -37,6 +37,9 @@ var chain_poise := -1
 var chain_start: ActionData
 
 var stun_ticks := 0
+## Hits taken in the current combo: hits that landed while this fighter was
+## still in hitstun. Back to 0 when the hitstun ends.
+var combo_hits := 0
 ## Frames left in the hit freeze. While frozen, nothing advances except the
 ## button presses being recorded.
 var hitstop_ticks := 0
@@ -112,10 +115,10 @@ func clear_action() -> void:
 
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
-	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
+	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
 		pos, facing, health_milli, stamina_milli, status,
 		action.id if action else &"-", action_tick, stun_ticks, buffer_ticks,
-		chain_length, chain_poise, chain_start.id if chain_start else &"-", hitstop_ticks, action_serial, parry_immunity_ticks,
+		chain_length, chain_poise, chain_start.id if chain_start else &"-", hitstop_ticks, combo_hits, action_serial, parry_immunity_ticks,
 		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_recovering,
 		ai_defend_serial, ai_punish_serial, ai_combo_serial,
 	]
