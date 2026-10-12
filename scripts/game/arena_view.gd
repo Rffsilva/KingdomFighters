@@ -338,6 +338,8 @@ func _draw_hud() -> void:
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
 			16, ENRAGED_COLOR.lightened(0.3))
 	_text(Vector2(20, 118), _status_text(player), 18)
+	_text(Vector2(20, 190), "Weapon set %d: %s   (switch: %s)" % [player.weapon_set + 1,
+		sim.weapon_of(player).display_name, _button_names("weapon_swap")], 15, Color(1, 1, 1, 0.7))
 	_draw_skill_list(player)
 	if player.buffered:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],

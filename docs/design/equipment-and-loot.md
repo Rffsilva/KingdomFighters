@@ -11,7 +11,7 @@
 | Dual wielding (two one-handed weapons, or weapon + shield) | Main hand | Off hand |
 | Single weapon (two-handed, or one-handed alone) | That weapon | That weapon |
 
-- **2 weapon sets**, swapped in combat with D-pad Down. That's the only equipment change allowed in combat.
+- **2 weapon sets**, swapped in combat with **RT + LT** (an Action). That's the only equipment change allowed in combat. In the Training Room, set 2 is chosen in the Character tab.
 - Weapons and sets are changed in the **menu**, like in Dark Souls.
 
 ### Fists (default weapon)
@@ -92,9 +92,9 @@ The Iron Helm is an open helm (the face shows) with a nasal bar, cheek guards an
 - **Carry capacity only limits equip weight.** Either the character can carry their equipment or they can't. There are no other effects or penalties.
 
 ## Items
-- **Unique item (D-pad Up)**: special powers or temporary buffs, with cooldowns.
-- **Consumables (D-pad Left / Right)**: two slots, set up in the menu or before a mission.
-- **Loot**: all of it comes from the player's chest at the end of a mission, and it is managed at the castle. Nothing drops during a mission.
+- **No consumable slots and no item buttons** (the D-pad only moves).
+- **Potions drop from monsters**: each monster has a **chance to drop a potion**, picked up by **walking over it**. Saved for later development (open questions under Later in [decisions.md](../decisions.md)).
+- **Loot**: everything else comes from the player's chest at the end of a mission, and it is managed at the castle. Potions are the only thing that drops during a mission.
 
 ## Loot Rarities
 

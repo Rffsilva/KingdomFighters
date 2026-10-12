@@ -59,7 +59,7 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	# Arms reaching away from the camera go behind the body.
 	for arm in arms:
 		if arm.depth < 0.0:
-			_draw_arm(canvas, arm, s, _held_in(s, arm.side), tint)
+			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
 
 	var legs := "legs_%s_%d" % [dir, walk_frame]
 	_draw_part(canvas, legs, s.pants, feet, mirror, tint)
@@ -68,25 +68,28 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 
 	for arm in arms:
 		if arm.depth >= 0.0:
-			_draw_arm(canvas, arm, s, _held_in(s, arm.side), tint)
+			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 
-## The weapon or shield held on `side`: the main-hand weapon on the right, the
-## off-hand one on the left (none next to a two-handed weapon).
-static func _held_in(s: FighterStats, side: int) -> WeaponData:
+## The weapon or shield held on `side` in the current weapon set: the
+## main-hand weapon on the right, the off-hand one on the left (none next to a
+## two-handed weapon).
+static func _held_in(f: FighterState, side: int) -> WeaponData:
+	var main := f.main_hand()
 	if side == RIGHT:
-		return s.weapon
-	if s.weapon and s.weapon.two_handed:
+		return main
+	if main and main.two_handed:
 		return null
-	return s.off_hand
+	return f.off_hand()
 
 
 ## The arm that throws `a`: the left one for moves of the off-hand weapon or
 ## shield that the main hand doesn't provide, else the right one.
-static func _swing_side(s: FighterStats, a: ActionData) -> int:
-	var off := _held_in(s, LEFT)
-	if off and _has_move(off, a) and not (s.weapon and _has_move(s.weapon, a)):
+static func _swing_side(f: FighterState, a: ActionData) -> int:
+	var off := _held_in(f, LEFT)
+	var main := f.main_hand()
+	if off and _has_move(off, a) and not (main and _has_move(main, a)):
 		return LEFT
 	return RIGHT
 
@@ -188,11 +191,11 @@ func _pose(f: FighterState, side: int) -> Vector3:
 	var p := f.phase()
 	var t := _phase_progress(f)
 	match a.kind:
-		ActionData.Kind.DODGE:
+		ActionData.Kind.DODGE, ActionData.Kind.WEAPON_SWAP:
 			return TUCK
 		ActionData.Kind.PARRY, ActionData.Kind.BLOCK:
 			# A shield in the off hand guards alone; the weapon arm stays ready.
-			if _swing_side(f.stats, a) == LEFT and side == RIGHT:
+			if _swing_side(f, a) == LEFT and side == RIGHT:
 				return GUARD
 			match p:
 				FighterState.Phase.STARTUP:
@@ -228,7 +231,7 @@ func _pose(f: FighterState, side: int) -> Vector3:
 				return TRAILING.lerp(GUARD, t)
 	# Attacks: one arm swings (the off hand for its own moves), the other
 	# keeps its guard.
-	if side != _swing_side(f.stats, a):
+	if side != _swing_side(f, a):
 		return GUARD
 	var keys: Array[Vector3]
 	match motion:

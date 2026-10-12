@@ -14,7 +14,7 @@ How game content is stored: which resource types exist, what each field does, an
 
 | Enum | Values |
 |---|---|
-| `ActionData.Kind` | 0 ATTACK, 1 PARRY, 2 DODGE |
+| `ActionData.Kind` | 0 ATTACK, 1 PARRY, 2 DODGE, 3 BLOCK, 4 WEAPON_SWAP |
 | `ActionData.Poise` | 0 LIGHT, 1 MEDIUM, 2 HEAVY, 3 SUPER, 4 ULTIMATE |
 | `ActionData.GatlingSlot` | 0 NONE, 1 LIGHT, 2 MEDIUM, 3 HEAVY |
 | `ArmorData.Slot` | 0 HELM, 1 GLOVES, 2 CHEST, 3 PANTS |
@@ -84,7 +84,7 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 `id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `defense`, `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
 
 ## FighterStats loadout fields (`scripts/sim/fighter_stats.gd`)
-`weapon` (main hand), `off_hand` (a one-handed weapon or shield: gives the medium and defense next to a main-hand weapon), `dodge`, `skills` (array of 3: X, B, Y), `supers` (array of 2), `ultimate`, `helm`, `gloves`, `chest`, `pants`, `ai`. The player is `data/fighters/player.tres`, the Brigand is `data/fighters/brigand.tres`.
+`weapon` (main hand), `off_hand` (a one-handed weapon or shield: gives the medium and defense next to a main-hand weapon), `weapon_2` and `off_hand_2` (the second weapon set, switched with RT + LT), `dodge`, `skills` (array of 3: X, B, Y), `supers` (array of 2), `ultimate`, `helm`, `gloves`, `chest`, `pants`, `ai`. The player is `data/fighters/player.tres`, the Brigand is `data/fighters/brigand.tres`.
 
 ## Where files go
 

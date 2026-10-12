@@ -19,6 +19,8 @@ func _init() -> void:
 		test_keyboard_chord_rebind,
 		test_touch_buttons,
 		test_every_action_has_defaults,
+		test_triggers_together_switch_weapons,
+		test_dpad_moves,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -122,3 +124,21 @@ func test_every_action_has_defaults() -> void:
 	for entry in InputBindings.ACTIONS:
 		_check(b.bindings[K].has(entry[0]), "keyboard default for %s" % entry[0])
 		_check(b.bindings[G].has(entry[0]), "gamepad default for %s" % entry[0])
+
+
+func test_triggers_together_switch_weapons() -> void:
+	var b := InputBindings.new()
+	var rt := "a:%d:+" % JOY_AXIS_TRIGGER_RIGHT
+	var lt := "a:%d:+" % JOY_AXIS_TRIGGER_LEFT
+	var s := b.evaluate(_held([rt, lt]))
+	_check(s.weapon_swap.pressed, "RT + LT switches weapon set")
+	_check(not s.heavy_attack.pressed and not s.defense.pressed, "the chord swallows RT and LT")
+	b = InputBindings.new()
+	s = b.evaluate(_held([_k(KEY_I), _k(KEY_K)]))
+	_check(s.weapon_swap.pressed, "I + K on the keyboard")
+
+
+func test_dpad_moves() -> void:
+	var b := InputBindings.new()
+	var s := b.evaluate(_held([_b(JOY_BUTTON_DPAD_LEFT), _b(JOY_BUTTON_DPAD_UP)]))
+	_check(s.move_left.held and s.move_up.held, "the D-pad moves, as an alternative to the stick")

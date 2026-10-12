@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/sim_config.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/weapons/fists/fists.tres" id="2_fists"]
+[ext_resource type="Resource" path="res://data/actions/weapon_swap.tres" id="3_swap"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,6 +10,7 @@ input_buffer_frames_early = 4
 dodge_buffer_frames_early = 7
 parry_immunity_frames = 10
 default_weapon = ExtResource("2_fists")
+weapon_swap = ExtResource("3_swap")
 gatling_stamina_percent = 120
 defense_scale = 100
 mana_gain_percent = 100

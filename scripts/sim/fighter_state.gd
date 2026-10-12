@@ -84,6 +84,9 @@ var parry_immunity_ticks := 0
 var buffered: ActionData
 var buffer_ticks := 0
 
+## The weapon set in hand: 0 or 1 (see FighterStats.main_hand).
+var weapon_set := 0
+
 ## The moveset built for a main-hand weapon plus an off-hand one (see
 ## CombatSim.weapon_of), cached with the two weapons it was built from.
 var moveset: WeaponData
@@ -140,6 +143,15 @@ func in_invulnerable_frames() -> bool:
 		return false
 	var k := action_tick - action.invulnerable_from
 	return k >= 0 and k < action.invulnerable_frames
+
+
+## The main-hand and off-hand weapons of the set in hand.
+func main_hand() -> WeaponData:
+	return stats.main_hand(weapon_set)
+
+
+func off_hand() -> WeaponData:
+	return stats.off_hand_of(weapon_set)
 
 
 func mana() -> int:
@@ -204,4 +216,4 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		special_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	] + "|%s|%s|%d|%s" % [holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held]
+	] + "|%d|%s|%s|%d|%s" % [weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held]

@@ -11,6 +11,8 @@ var defense := false
 ## Defense is held this tick (keeps a shield's block up).
 var defense_held := false
 var dodge := false
+## Switch weapon set.
+var weapon_swap := false
 ## Skills on X, B and Y.
 var skill_x := false
 var skill_b := false

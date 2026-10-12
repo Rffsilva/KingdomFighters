@@ -4,7 +4,7 @@
 
 | Input | Function | Notes |
 |---|---|---|
-| **Left stick** | Move | Not an Action. Snaps to 8 directions and sets facing |
+| **Left stick** or **D-pad** | Move | Not an Action. Snaps to 8 directions and sets facing. The D-pad is an alternative to the stick (arcade sticks) |
 | **Right stick** | _(unused for now)_ | |
 | **RB** | Light attack | Fast, low commitment. Light poise level |
 | **RT** | Heavy attack | More range, slower SF, longer AF and RF. Heavy poise level |
@@ -15,14 +15,12 @@
 | **A + X** | Super 1 | 1 bar |
 | **B + Y** | Super 2 | 1 bar |
 | **RB + LB** | Ultimate | 3 bars |
-| **D-pad Up** | Unique item | |
-| **D-pad Left / Right** | Consumables | |
-| **D-pad Down** | Switch weapon set | |
+| **RT + LT** | Switch weapon set | An Action (`6 / 1 / 12`, Proposed); the sets switch on its first AF frame. Can be changed later |
 | **Start (Menu button)** | Main menu | Equipment, inventory, etc. |
 | **Select (View button)** | Map | To be defined |
 
 - **X + B and X + Y are intentionally unused** because they aren't ergonomic.
-- **Arcade sticks are not supported**: the scheme needs the D-pad as well as the stick and 8 buttons.
+- **Arcade sticks are supported**: the D-pad only moves (like the stick), and the 8 buttons cover every action.
 - Which weapon each attack button uses depends on the loadout (see [equipment-and-loot.md](equipment-and-loot.md)).
 
 ## Two-Button Inputs
@@ -30,7 +28,8 @@
   - A then X: the dodge has 0 SF, so there is no SF window. Instead, **any dodge can be canceled into a Super at any point**, so pressing X during the dodge brings out **Super 1**.
   - B then Y (or Y then B): the Skill's SF is the window for **Super 2**.
   - RB then LB (or LB then RB): the attack's SF is the window for the **Ultimate**. Since anything can cancel into the Ultimate, a late second press still works.
-- In the sim this is: **a Super or the Ultimate replaces any action still in its SF** (and gives back its Stamina and Mana). A dodge can be canceled into a Super at any point, and anything into the Ultimate.
+  - RT then LT (or LT then RT): the heavy's (or the defense's) SF is the window for the **weapon swap**.
+- In the sim this is: **a Super, the Ultimate or the weapon swap replaces any action still in its SF** (and gives back its Stamina and Mana). A dodge can be canceled into a Super at any point, and anything into the Ultimate.
 - These are the gamepad's default chords. Remapped controls can use any input or pair of inputs (see Rebinding).
 
 ## Keyboard (defaults)
@@ -45,11 +44,12 @@
 | Super 1 | Space + 1 (like A + X) |
 | Super 2 | 2 + 3 (like B + Y) |
 | Ultimate | J + L (like RB + LB) |
+| Switch weapon set | I + K (like RT + LT) |
 | Menu | Esc |
 
 ## Touch
 - **Left side: a stick** that appears wherever the thumb lands.
-- **Right side: a button for every action**, laid out like the gamepad (RB, LB, RT, LT, A, X, B, Y), plus **dedicated buttons for Super 1, Super 2 and the Ultimate** (no chords on touch), and Menu.
+- **Right side: a button for every action**, laid out like the gamepad (RB, LB, RT, LT, A, X, B, Y), plus **dedicated buttons for Super 1, Super 2, the Ultimate and the weapon swap** (no chords on touch), and Menu. The layout will be reviewed later.
 - Best in landscape.
 
 ## Rebinding

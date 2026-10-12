@@ -25,6 +25,7 @@ const ACTIONS := [
 	["move_left", "Move left"], ["move_right", "Move right"],
 	["light_attack", "Light attack"], ["medium_attack", "Medium attack"],
 	["heavy_attack", "Heavy attack"], ["defense", "Parry / block"], ["dodge", "Dodge"],
+	["weapon_swap", "Switch weapon set"],
 	["skill_x", "Skill 1"], ["skill_b", "Skill 2"], ["skill_y", "Skill 3"],
 	["super_1", "Super 1"], ["super_2", "Super 2"], ["ultimate", "Ultimate"],
 	["reset", "Reset positions"], ["step_frame", "Step one frame"],
@@ -37,6 +38,8 @@ const DEFAULTS := {
 		"light_attack": ["k:%d" % KEY_J], "medium_attack": ["k:%d" % KEY_L],
 		"heavy_attack": ["k:%d" % KEY_I], "defense": ["k:%d" % KEY_K],
 		"dodge": ["k:%d" % KEY_SPACE],
+		# Same shape as the gamepad's RT + LT: heavy + defense.
+		"weapon_swap": ["k:%d" % KEY_I, "k:%d" % KEY_K],
 		"skill_x": ["k:%d" % KEY_1], "skill_b": ["k:%d" % KEY_2], "skill_y": ["k:%d" % KEY_3],
 		# Same shapes as the gamepad: dodge + skill 1, skill 2 + skill 3, light + medium.
 		"super_1": ["k:%d" % KEY_SPACE, "k:%d" % KEY_1],
@@ -51,6 +54,7 @@ const DEFAULTS := {
 		"medium_attack": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER],
 		"heavy_attack": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT], "defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 		"dodge": ["b:%d" % JOY_BUTTON_A],
+		"weapon_swap": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT, "a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 		"skill_x": ["b:%d" % JOY_BUTTON_X], "skill_b": ["b:%d" % JOY_BUTTON_B], "skill_y": ["b:%d" % JOY_BUTTON_Y],
 		"super_1": ["b:%d" % JOY_BUTTON_A, "b:%d" % JOY_BUTTON_X],
 		"super_2": ["b:%d" % JOY_BUTTON_B, "b:%d" % JOY_BUTTON_Y],
