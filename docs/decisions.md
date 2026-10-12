@@ -129,3 +129,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: The Special gauge is in the game (3 bars, filled by weapon and Skill damage). A Super or the Ultimate replaces an action still in its SF and refunds it (the two-button rule in the sim).
 - 2026-10-12: Training option for the Special gauge: Full at start (default), Empty at start, or Infinite.
 - 2026-10-12: The Brigand has Supers and the Ultimate (the same three as the player) and its AI uses them.
+- 2026-10-12: Proximity lock: a light attack turns the character toward the nearest opponent within a short range (per attack). Still no lock-on otherwise.

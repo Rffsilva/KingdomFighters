@@ -19,5 +19,6 @@ hitstop = 8
 reach = 40
 push_distance = 8
 push_frames = 6
+auto_face_range = 50
 half_width = 18
 gatling_slot = 1

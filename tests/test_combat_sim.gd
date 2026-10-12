@@ -97,6 +97,9 @@ func _init() -> void:
 		test_ai_super_reversal,
 		test_ai_ranged_super,
 		test_ai_no_supers_without_gauge,
+		test_light_turns_to_a_close_opponent,
+		test_light_keeps_its_direction_without_a_close_opponent,
+		test_only_lights_auto_face,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_waits_between_attacks,
@@ -1445,3 +1448,40 @@ func test_ai_no_supers_without_gauge() -> void:
 		used = used or (a != null and a.is_special and sim.fighters[1].special_milli < BAR)
 		sim.fighters[1].special_milli = 0
 	_check(not used, "no Supers or Ultimate with an empty gauge")
+
+
+## Player at (0, 0) facing east; dummy placed at an offset (in px).
+func _offset_sim(offset: Vector2i) -> CombatSim:
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, offset, 4)
+	return sim
+
+
+func test_light_turns_to_a_close_opponent() -> void:
+	# Dummy close, down and to the right (south-east); the stick points north.
+	var sim := _offset_sim(Vector2i(32, 32))
+	var player := sim.fighters[0]
+	var light := FISTS.light_attack
+	_check(light.auto_face_range > 0, "the light has a proximity lock")
+	var events := _run(sim, light.startup + 1, {0: [_input("light", 6), null]})
+	_check(player.facing == 1, "turned south-east to face the dummy (facing %d)" % player.facing)
+	_check(_has_event(events, "hit"), "and the light hit")
+
+
+func test_light_keeps_its_direction_without_a_close_opponent() -> void:
+	var sim := _offset_sim(Vector2i(150, 150))
+	var player := sim.fighters[0]
+	_run(sim, 1, {0: [_input("light", 6), null]})
+	_check(player.facing == 6, "no one close: the light goes where the stick points (facing %d)" % player.facing)
+
+
+func test_only_lights_auto_face() -> void:
+	var sim := _offset_sim(Vector2i(32, 32))
+	var player := sim.fighters[0]
+	_check(FISTS.medium_attack.auto_face_range == 0 and FISTS.heavy_attack.auto_face_range == 0,
+		"medium and heavy have no proximity lock")
+	_run(sim, 1, {0: [_input("heavy", 6), null]})
+	_check(player.facing == 6, "the heavy goes where the stick points")

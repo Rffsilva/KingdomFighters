@@ -36,6 +36,10 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var reach := 0
 ## Hitbox half-width, in pixels.
 @export var half_width := 0
+## Proximity lock: when the action starts, the character turns to face the
+## nearest opponent whose body edge is at most this many pixels away,
+## whatever the stick says. 0 = off.
+@export var auto_face_range := 0
 @export var dodge_cancel_on_hit := true
 ## During AF, the hitbox can hit the same target again every this many frames
 ## (a barrage). 0 = once per action.
