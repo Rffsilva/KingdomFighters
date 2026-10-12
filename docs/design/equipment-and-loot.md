@@ -93,7 +93,7 @@ The Iron Helm is an open helm (the face shows) with a nasal bar, cheek guards an
 
 ## Items
 - **No consumable slots and no item buttons** (the D-pad only moves).
-- **Potions drop from monsters**: each monster has a **chance to drop a potion**, picked up by **walking over it**. Details are open (see [decisions.md](../decisions.md)).
+- **Potions drop from monsters**: each monster has a **chance to drop a potion**, picked up by **walking over it**. Saved for later development (open questions under Later in [decisions.md](../decisions.md)).
 - **Loot**: everything else comes from the player's chest at the end of a mission, and it is managed at the castle. Potions are the only thing that drops during a mission.
 
 ## Loot Rarities
