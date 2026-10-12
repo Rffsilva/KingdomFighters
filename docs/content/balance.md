@@ -55,10 +55,11 @@ Trade-offs that keep weapons distinct:
 ### Shields
 | | Round Shield | Soft range |
 |---|---|---|
-| Guard SF / AF / RF | 3 / 8 / 8 | SF 3–4, AF 6–10, RF 6–10 |
-| BRF | 6 | 4–10 |
-| Stamina to start, drain per second | 8, 12 | 6–12, 8–20 |
+| Block SF / AF (minimum) / RF | 3 / 10 / 16 | SF 3–4, AF 8–12, RF 12–20 (heavier than a parry's 4–6) |
+| Stamina to start, drain per second held | 8, 12 | 6–12, 8–20 |
 | Block arc | 1 (front 3 of 8 directions) | 1 |
+| Guard cancel window | 5 frames | 4–6 |
+| Guard counter | Shield Bash with 10 invulnerable frames | Invulnerable for its SF |
 | Bash (LB) | 10 / 4 / 14, 9 damage, hitstun 24, push 24 | Hitstun ≥ the main hand's heavy SF + 2 |
 
 - A shield's moves must combo **with any main-hand weapon**: main light hitstun ≥ bash SF + 2, bash hitstun ≥ main heavy SF + 2. Check against the Fists, the Club and the Arming Sword.

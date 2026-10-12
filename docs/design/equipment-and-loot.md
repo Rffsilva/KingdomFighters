@@ -50,14 +50,15 @@ Between the Fists and the Club: quick, solid reach.
 | Parry (LT, alone) | 2 / 10 / 5 | 10 | | | | |
 
 ### Round Shield (off hand)
-In the off hand next to a weapon it gives the **Shield Bash** (LB) and the **Shield Guard** (LT). Alone, it gives all 4 of its moves.
+In the off hand next to a weapon it gives the **Shield Bash** (LB) and the **Shield Block** (LT), with its **Shield Counter**. Alone, it gives all 4 of its moves.
 
 | Move | Frame data | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
 | Shield Jab (RB, alone) | 6 / 3 / 10 | 12 | 5 | 14 / 6 | 32 | Push 10 |
 | Shield Bash (LB) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 40 | Steps in 16 px, push 24 |
 | Shield Slam (RT, alone) | 16 / 5 / 24 | 22 | 14 | 30 / 14 | 40 | Push 40 |
-| Shield Guard (LT) | 3 / 8 / BF / 6 BRF (RF 8 if tapped) | 8 + 12 per second held | | | | Parry in AF, then a directional block while held (3 front directions) |
+| Shield Block (LT) | 3 / 10+ / 16 (AF held as long as LT is) | 8 + 12 per second held past the AF | | | | Directional block (3 front directions). No parry. |
+| Shield Counter (LB after a block) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 40 | The Shield Bash with **10 invulnerable frames**: only in the 5 frames after a blocked hit (a dodge works there too) |
 
 **Sword and shield** gatling: sword light → Shield Bash → sword heavy (light hitstun 13 covers the bash's SF 10; the bash's hitstun 24 covers the heavy's SF 14, and also the Club's heavy SF 22).
 

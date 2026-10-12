@@ -27,7 +27,7 @@ Every move: weapon attacks, parries, the dodge, Skills, Supers, Ultimates and th
 |---|---|
 | `id` | Unique `StringName`, snake_case, prefixed by its owner for weapon moves (`club_light`). Also the key in `art/human/rig.tres` `attack_motions`. |
 | `display_name` | Shown in the HUD and menus. |
-| `kind` | ATTACK, PARRY or DODGE. A shield's guard is a PARRY with `can_block`. |
+| `kind` | ATTACK, PARRY, DODGE or BLOCK (a shield's defense). |
 | `startup`, `active`, `recovery` | SF / AF / RF. Tick 0 is the first SF frame; the first AF frame is tick `startup`. |
 | `stamina_cost` | Paid in full when the action starts. 0 for Supers and Ultimates. |
 | `damage` | Before armor (`damage × 100 / (100 + defense)`). |
@@ -47,7 +47,8 @@ Every move: weapon attacks, parries, the dodge, Skills, Supers, Ultimates and th
 | `cancels_anything` | The Ultimate: cancels any action, even on whiff. Ultimates only. |
 | `contact_buff` | A `BuffData` applied to the attacker on contact (hit or block). |
 | `next_action` | Starts by itself when this action ends, free (a finisher). Its `startup` begins right after this action's last frame. |
-| `can_block`, `block_recovery`, `block_stamina_drain_per_second`, `block_arc` | Shields' guard (a PARRY): held past its AF it becomes a block (BF) that drains Stamina per second, covers `block_arc` directions to each side of the facing, and ends with `block_recovery` frames (BRF) instead of `recovery`. |
+| `block_stamina_drain_per_second`, `block_arc`, `guard_cancel_frames`, `guard_counter` | BLOCK only: Stamina per second while held past the AF (the AF is the minimum block), directions covered on each side of the facing, frames after a blocked hit (after the hit freeze) when LB gives `guard_counter` or the dodge cancels the blockstun. |
+| `is_guard_counter` | The action only starts in a guard cancel window (e.g. the Shield Counter). |
 | `invulnerable_from`, `invulnerable_frames` | Frames (counted from tick 0) during which nothing can hit the user. Supers: `0` and `startup`. Ultimates: `0` and `startup + active`. |
 | `push_distance`, `push_frames` | Push along the attacker's facing when the target flinches. Positive pushes back, negative pulls in. Never on parry. |
 | `move_distance`, `move_start`, `move_frames` | The user travels this many px in its facing, starting on `move_start`, spread over `move_frames`. Negative moves backward. |
@@ -77,7 +78,7 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 | `refill_stamina`, `refill_mana` | Refill to full when applied. |
 
 ## WeaponData (`scripts/sim/weapon_data.gd`)
-`id` (also the art folder `art/weapons/<id>/`), `display_name`, `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored), `is_shield` (off hand only; its defense can block), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
+`id` (also the art folder `art/weapons/<id>/`), `display_name`, `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored), `is_shield` (off hand only; its defense is a BLOCK), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
 
 ## ArmorData (`scripts/sim/armor_data.gd`)
 `id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `defense`, `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.

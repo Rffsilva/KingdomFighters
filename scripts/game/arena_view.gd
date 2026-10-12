@@ -211,11 +211,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 ## While blocking: an arc on the ground over the directions the block covers.
 func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
-	var block: ActionData = null
-	if f.status == FighterState.Status.ACTION and f.blocking:
-		block = f.action
-	elif f.status == FighterState.Status.BLOCKSTUN:
-		block = f.block_resume
+	var block := f.current_block()
 	if block == null:
 		return
 	var facing := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
@@ -415,6 +411,8 @@ func _state_text(f: FighterState) -> String:
 		FighterState.Status.HITSTUN:
 			return "HITSTUN  %d" % f.stun_ticks
 		FighterState.Status.BLOCKSTUN:
+			if f.guard_cancel_ticks > 0:
+				return "BLOCKSTUN  %d   COUNTER / DASH %d" % [f.stun_ticks, f.guard_cancel_ticks]
 			return "BLOCKSTUN  %d" % f.stun_ticks
 		FighterState.Status.ACTION:
 			var a := f.action
@@ -424,14 +422,12 @@ func _state_text(f: FighterState) -> String:
 				FighterState.Phase.STARTUP:
 					phase_text = "SF %d/%d" % [t + 1, a.startup]
 				FighterState.Phase.ACTIVE:
-					phase_text = "AF %d/%d" % [t - a.startup + 1, a.active]
-				FighterState.Phase.BLOCK:
-					phase_text = "BF (held)"
-				_:
-					if f.block_recovering:
-						phase_text = "BRF %d/%d" % [t - a.startup - a.active + 1, a.block_recovery]
+					if f.holding_block:
+						phase_text = "AF (held)"
 					else:
-						phase_text = "RF %d/%d" % [t - a.startup - a.active + 1, a.recovery]
+						phase_text = "AF %d/%d" % [t - a.startup + 1, a.active]
+				_:
+					phase_text = "RF %d/%d" % [t - a.startup - a.active + 1, a.recovery]
 			return "%s   %s   (%s)" % [a.display_name, phase_text, a.frame_data_text()]
 	return "Free"
 

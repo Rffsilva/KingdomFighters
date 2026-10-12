@@ -144,15 +144,19 @@ func _init() -> void:
 		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
 		test_off_hand_gives_medium_and_defense,
 		test_off_hand_medium_comes_out,
-		test_tapped_guard_is_a_parry_with_its_rf,
-		test_held_guard_parries_then_blocks_then_brf,
+		test_tapped_block_lasts_its_af_then_rf,
+		test_held_block_stays_up_then_rf,
 		test_block_drains_stamina_and_drops_at_zero,
 		test_block_stops_hits_from_the_front,
 		test_block_does_not_stop_hits_from_behind,
-		test_guard_parries_from_any_direction_in_its_af,
+		test_shield_block_does_not_parry,
 		test_can_turn_but_not_move_while_blocking,
 		test_block_resumes_after_blockstun_when_held,
-		test_letting_go_in_blockstun_goes_to_brf,
+		test_letting_go_in_blockstun_goes_to_rf,
+		test_guard_counter_in_the_window,
+		test_guard_counter_window_closes,
+		test_block_dash_in_the_window,
+		test_guard_counter_needs_a_blocked_hit,
 		test_sword_and_shield_gatling_is_a_true_combo,
 	]
 	for t in tests:
@@ -1047,8 +1051,15 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check(a.gatling_slot == slots[k] and a.poise == poises[k], "%s gatling slot and poise" % a.display_name)
 			_check(a.dodge_cancel_on_hit, "%s dodge-cancels on hit" % a.display_name)
 			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights have a proximity lock" % a.display_name)
-		_check(w.defense.kind == ActionData.Kind.PARRY, "%s defends with a parry" % w.display_name)
-		_check(w.defense.can_block == w.is_shield, "%s: only shields block" % w.display_name)
+		var defense_kind := ActionData.Kind.BLOCK if w.is_shield else ActionData.Kind.PARRY
+		_check(w.defense.kind == defense_kind, "%s: shields block, weapons parry" % w.display_name)
+		if w.is_shield:
+			var counter := w.defense.guard_counter
+			_check(counter != null and counter.is_guard_counter and w.defense.guard_cancel_frames > 0,
+				"%s has a guard counter and a cancel window" % w.display_name)
+			if counter:
+				_check(counter.invulnerable_from == 0 and counter.invulnerable_frames > 0,
+					"%s: the counter is invulnerable" % w.display_name)
 		_check(not (w.is_shield and w.two_handed), "%s: shields are one-handed" % w.display_name)
 		# A shield's bash combos inside every one-handed main hand's gatling.
 		if w.is_shield:
@@ -2070,14 +2081,14 @@ func _hold_defense(start: int, ticks: int, dir := Facing.NONE) -> Dictionary:
 	return schedule
 
 
-## Player blocking (holding for `ticks`, facing `dir`); the dummy throws a
-## light on tick `attack_at`.
-func _block_schedule(ticks: int, attack_at: int, dir := Facing.NONE) -> Dictionary:
+## Player blocking (holding for `ticks`, facing `dir`); the dummy throws
+## `attack` (light by default) on tick `attack_at`.
+func _block_schedule(ticks: int, attack_at: int, dir := Facing.NONE, attack := "light") -> Dictionary:
 	var schedule := _hold_defense(0, ticks, dir)
 	if schedule.has(attack_at):
-		schedule[attack_at][1] = _input("light")
+		schedule[attack_at][1] = _input(attack)
 	else:
-		schedule[attack_at] = [null, _input("light")]
+		schedule[attack_at] = [null, _input(attack)]
 	return schedule
 
 
@@ -2102,35 +2113,32 @@ func test_off_hand_medium_comes_out() -> void:
 	_check(sim.fighters[0].action == SWORD.light_attack, "RB throws the sword's light")
 
 
-func test_tapped_guard_is_a_parry_with_its_rf() -> void:
+func test_tapped_block_lasts_its_af_then_rf() -> void:
 	var sim := _hands_sim(SWORD, SHIELD, 200)
 	var player := sim.fighters[0]
 	var g := SHIELD.defense
-	var blocked := false
+	var held := false
 	for k in g.total_frames() - 1:
 		_run(sim, 1, {0: [_input("defense"), null]})
-		blocked = blocked or player.blocking
-	_check(not blocked, "no block without holding")
+		held = held or player.holding_block
+	_check(not held, "not held past the AF without holding")
 	_check(player.status == FighterState.Status.ACTION, "still in its RF")
 	_run(sim, 1)
 	_check(player.status == FighterState.Status.FREE, "free after SF + AF + RF")
 
 
-func test_held_guard_parries_then_blocks_then_brf() -> void:
+func test_held_block_stays_up_then_rf() -> void:
 	var sim := _hands_sim(SWORD, SHIELD, 200)
 	var player := sim.fighters[0]
 	var g := SHIELD.defense
-	var hold := g.startup + g.active + 30
-	_run(sim, g.startup + g.active - 1, _hold_defense(0, hold))
-	_check(player.phase() == FighterState.Phase.ACTIVE, "parry frames first")
-	_run(sim, 31, _hold_defense(0, hold))
-	_check(player.phase() == FighterState.Phase.BLOCK, "held past the AF: blocking")
-	_check(player.action_tick == g.startup + g.active, "the action timer waits during BF")
-	# Let go: block recovery frames, not the RF.
-	_run(sim, g.block_recovery)
-	_check(player.block_recovering and player.phase() == FighterState.Phase.RECOVERY, "in BRF")
+	_run(sim, g.startup + g.active + 30, _hold_defense(0, g.startup + g.active + 30))
+	_check(player.phase() == FighterState.Phase.ACTIVE and player.holding_block, "held past the AF")
+	_check(player.action_tick == g.startup + g.active - 1, "the timer waits on the last AF frame")
+	# Let go: the RF follows.
+	_run(sim, g.recovery + 1)
+	_check(player.phase() == FighterState.Phase.RECOVERY, "in its RF after letting go")
 	_run(sim, 1)
-	_check(player.status == FighterState.Status.FREE, "free after the BRF")
+	_check(player.status == FighterState.Status.FREE, "free after the RF")
 
 
 func test_block_drains_stamina_and_drops_at_zero() -> void:
@@ -2141,11 +2149,11 @@ func test_block_drains_stamina_and_drops_at_zero() -> void:
 	player.stamina_milli = g.stamina_cost * 1000 + 5 * drain
 	var hold := g.startup + g.active + 40
 	_run(sim, g.startup + g.active + 2, _hold_defense(0, hold))
-	_check(player.blocking, "blocking")
-	_check(player.stamina_milli < 5 * drain, "Stamina drains while blocking")
-	_run(sim, 5, _hold_defense(0, hold))
-	_check(not player.blocking and player.stamina_milli == 0, "the block drops at 0 Stamina")
-	_check(player.block_recovering, "still held, but into BRF")
+	_check(player.holding_block, "held")
+	_check(player.stamina_milli < 5 * drain, "Stamina drains while held")
+	_run(sim, 6, _hold_defense(0, hold))
+	_check(not player.holding_block and player.stamina_milli == 0, "the block drops at 0 Stamina")
+	_check(player.phase() == FighterState.Phase.RECOVERY, "into its RF, though still held")
 
 
 func test_block_stops_hits_from_the_front() -> void:
@@ -2179,16 +2187,15 @@ func test_block_does_not_stop_hits_from_behind() -> void:
 	_check(player.health() < player.stats.max_health, "took damage")
 
 
-func test_guard_parries_from_any_direction_in_its_af() -> void:
+func test_shield_block_does_not_parry() -> void:
 	var sim := _hands_sim(SWORD, SHIELD)
 	var g := SHIELD.defense
 	var light := FISTS.light_attack
-	# Facing away; the light lands during the guard's AF.
-	var attack_at := g.startup + 1 - light.startup + 1
+	# Facing away; the light lands inside the block's minimum AF.
 	var schedule := {0: [_input("defense", 4), null]}
-	schedule[maxi(1, attack_at)] = [null, _input("light")]
-	var events := _run(sim, 20, schedule)
-	_check(_has_event(events, "parry"), "the AF parries even from behind")
+	schedule[g.startup + 1] = [null, _input("light")]
+	var events := _run(sim, g.startup + 1 + light.startup + 1, schedule)
+	_check(_has_event(events, "hit") and not _has_event(events, "parry"), "no parry: hit from behind")
 
 
 func test_can_turn_but_not_move_while_blocking() -> void:
@@ -2198,7 +2205,7 @@ func test_can_turn_but_not_move_while_blocking() -> void:
 	_run(sim, g.startup + g.active + 2, _hold_defense(0, 100))
 	var pos := player.pos
 	_run(sim, 10, _hold_defense(g.startup + g.active + 2, 10, 2))
-	_check(player.blocking and player.facing == 2, "turned while blocking")
+	_check(player.holding_block and player.facing == 2, "turned while blocking")
 	_check(player.pos == pos, "didn't move")
 
 
@@ -2210,10 +2217,10 @@ func test_block_resumes_after_blockstun_when_held() -> void:
 	var attack_at := g.startup + g.active + 5
 	_run(sim, attack_at + light.startup + light.hitstop + light.blockstun + 2,
 		_block_schedule(attack_at + 200, attack_at))
-	_check(player.phase() == FighterState.Phase.BLOCK, "back to blocking after the blockstun")
+	_check(player.action == g and player.holding_block, "blocking again after the blockstun")
 
 
-func test_letting_go_in_blockstun_goes_to_brf() -> void:
+func test_letting_go_in_blockstun_goes_to_rf() -> void:
 	var sim := _hands_sim(SWORD, SHIELD)
 	var player := sim.fighters[0]
 	var g := SHIELD.defense
@@ -2222,8 +2229,63 @@ func test_letting_go_in_blockstun_goes_to_brf() -> void:
 	var hit_at := attack_at + light.startup
 	# Held until the block, then let go.
 	_run(sim, hit_at + light.hitstop + light.blockstun + 2, _block_schedule(hit_at + 1, attack_at))
-	_check(player.status == FighterState.Status.ACTION and player.block_recovering,
-		"into the block recovery after the blockstun")
+	_check(player.action == g and player.phase() == FighterState.Phase.RECOVERY,
+		"into the block's RF after the blockstun")
+
+
+## Blocks the dummy's heavy (a blockstun longer than the window) while
+## holding; the player presses `button` `delay` frames after the hit freeze
+## ends. Returns the sim after that press.
+func _press_after_block(button: String, delay: int) -> CombatSim:
+	var sim := _hands_sim(SWORD, SHIELD)
+	var g := SHIELD.defense
+	var heavy := FISTS.heavy_attack
+	var attack_at := g.startup + g.active + 5
+	var free_at := attack_at + heavy.startup + heavy.hitstop
+	var schedule := _block_schedule(free_at + delay + 1, attack_at, Facing.NONE, "heavy")
+	var press := _input(button)
+	press.defense_held = true
+	schedule[free_at + delay] = [press, null]
+	_run(sim, free_at + delay + 1, schedule)
+	return sim
+
+
+func test_guard_counter_in_the_window() -> void:
+	var counter := SHIELD.defense.guard_counter
+	var first := _press_after_block("medium", 0)
+	_check(first.fighters[0].action == counter, "medium on the first frame after the freeze: the counter")
+	_check(first.fighters[0].is_invulnerable(), "invulnerable")
+	var last := _press_after_block("medium", SHIELD.defense.guard_cancel_frames - 1)
+	_check(last.fighters[0].action == counter, "still in the window on its last frame")
+	var player := last.fighters[0]
+	var sim := last
+	# One frame of the counter already ran.
+	_run(sim, counter.invulnerable_frames - 2)
+	_check(player.is_invulnerable(), "invulnerable for its invulnerable frames")
+	_run(sim, 1)
+	_check(not player.is_invulnerable(), "and no longer")
+
+
+func test_guard_counter_window_closes() -> void:
+	var sim := _press_after_block("medium", SHIELD.defense.guard_cancel_frames)
+	var player := sim.fighters[0]
+	_check(FISTS.heavy_attack.blockstun > SHIELD.defense.guard_cancel_frames + 1, "test setup: long blockstun")
+	_check(player.status == FighterState.Status.BLOCKSTUN, "too late: still in blockstun, no counter")
+
+
+func test_block_dash_in_the_window() -> void:
+	var sim := _press_after_block("dodge", 0)
+	_check(sim.fighters[0].action == PLAYER.dodge, "dodged out of the blockstun")
+	sim = _press_after_block("dodge", SHIELD.defense.guard_cancel_frames)
+	_check(sim.fighters[0].status == FighterState.Status.BLOCKSTUN, "too late to dash out")
+
+
+func test_guard_counter_needs_a_blocked_hit() -> void:
+	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var player := sim.fighters[0]
+	_check(not sim.can_start(player, SHIELD.defense.guard_counter), "no counter from neutral")
+	_run(sim, 1, {0: [_input("medium"), null]})
+	_check(player.action == SHIELD.medium_attack, "medium is the plain Shield Bash")
 
 
 func test_sword_and_shield_gatling_is_a_true_combo() -> void:

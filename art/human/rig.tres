@@ -41,5 +41,6 @@ attack_motions = {
 &"arming_sword_heavy": "updown",
 &"round_shield_light": "forward",
 &"round_shield_medium": "forward",
-&"round_shield_heavy": "updown"
+&"round_shield_heavy": "updown",
+&"round_shield_counter": "forward"
 }

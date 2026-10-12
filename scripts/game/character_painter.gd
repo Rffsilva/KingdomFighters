@@ -92,7 +92,8 @@ static func _swing_side(s: FighterStats, a: ActionData) -> int:
 
 
 static func _has_move(w: WeaponData, a: ActionData) -> bool:
-	return a in [w.light_attack, w.medium_attack, w.heavy_attack, w.defense]
+	var counter: ActionData = w.defense.guard_counter if w.defense else null
+	return a in [w.light_attack, w.medium_attack, w.heavy_attack, w.defense, counter]
 
 
 ## Height of the top of the head above the feet, for things drawn above it.
@@ -189,14 +190,14 @@ func _pose(f: FighterState, side: int) -> Vector3:
 	match a.kind:
 		ActionData.Kind.DODGE:
 			return TUCK
-		ActionData.Kind.PARRY:
+		ActionData.Kind.PARRY, ActionData.Kind.BLOCK:
 			# A shield in the off hand guards alone; the weapon arm stays ready.
 			if _swing_side(f.stats, a) == LEFT and side == RIGHT:
 				return GUARD
 			match p:
 				FighterState.Phase.STARTUP:
 					return GUARD.lerp(BLOCK, t)
-				FighterState.Phase.ACTIVE, FighterState.Phase.BLOCK:
+				FighterState.Phase.ACTIVE:
 					return BLOCK
 				_:
 					return BLOCK.lerp(GUARD, t)
@@ -257,11 +258,8 @@ func _phase_progress(f: FighterState) -> float:
 			return float(f.action_tick + 1) / maxi(1, a.startup)
 		FighterState.Phase.ACTIVE:
 			return float(f.action_tick - a.startup + 1) / maxi(1, a.active)
-		FighterState.Phase.BLOCK:
-			return 1.0
 		_:
-			var recovery := a.block_recovery if f.block_recovering else a.recovery
-			return float(f.action_tick - a.startup - a.active + 1) / maxi(1, recovery)
+			return float(f.action_tick - a.startup - a.active + 1) / maxi(1, a.recovery)
 
 
 ## World offset (x east, y south, z up) to screen offset.

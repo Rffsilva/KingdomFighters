@@ -1,17 +1,18 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/round_shield/counter.tres" id="2_counter"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"round_shield_guard"
-display_name = "Shield Guard"
-kind = 1
+display_name = "Shield Block"
+kind = 3
 startup = 3
-active = 8
-recovery = 8
+active = 10
+recovery = 16
 stamina_cost = 8
-can_block = true
-block_recovery = 6
 block_stamina_drain_per_second = 12
 block_arc = 1
+guard_cancel_frames = 5
+guard_counter = ExtResource("2_counter")

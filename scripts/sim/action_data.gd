@@ -3,7 +3,8 @@ extends Resource
 ## One Action: anything a character does except moving.
 ## Every Action has startup (SF), active (AF) and recovery (RF) frames.
 
-enum Kind { ATTACK, PARRY, DODGE }
+## BLOCK: a shield's block (directional, held past its AF).
+enum Kind { ATTACK, PARRY, DODGE, BLOCK }
 
 ## Poise level of an attack, lowest to highest.
 enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }
@@ -71,17 +72,21 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var next_action: ActionData
 
 @export_group("Block")
-## A defense (PARRY) that can be held into a block: SF, AF (the parry), then
-## block frames (BF) for as long as the button is held, then block recovery
-## frames (BRF) instead of the RF. Shields have it.
-@export var can_block := false
-## Frames after the block is let go (or dropped), used instead of `recovery`.
-@export var block_recovery := 1
-## Stamina per second while blocking. The block drops at 0 Stamina.
+## Blocks (kind BLOCK, shields): the AF is the minimum block; holding the
+## button keeps it up past the AF, then the RF follows the release.
+## Stamina per second while held past the AF. The block drops at 0 Stamina.
 @export var block_stamina_drain_per_second := 0
 ## Directions on each side of the facing the block covers: 1 = the front 3 of
 ## the 8 directions. Hits from anywhere else land.
 @export var block_arc := 1
+## Frames after a blocked hit (after the hit freeze) during which the
+## blockstun can be canceled into the guard counter or a dodge.
+@export var guard_cancel_frames := 0
+## What the medium attack button does in that window: a counter attack.
+@export var guard_counter: ActionData
+## This action is a guard counter: it can only start in a block's guard
+## cancel window.
+@export var is_guard_counter := false
 
 @export_group("Invulnerability")
 ## Frames of the action (0 = first SF frame) during which nothing can hit

@@ -92,7 +92,7 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		f.buffered = null
 		f.buffer_ticks = 0
 	# Blocking: the fighter can turn but not move.
-	if f.status == FighterState.Status.ACTION and f.blocking and input.move_dir != Facing.NONE:
+	if f.is_in(ActionData.Kind.BLOCK, FighterState.Phase.ACTIVE) and input.move_dir != Facing.NONE:
 		f.facing = input.move_dir
 	if f.status == FighterState.Status.FREE and input.move_dir != Facing.NONE:
 		f.facing = input.move_dir
@@ -119,6 +119,9 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 			return f.stats.skills[k]
 	if input.heavy_attack and w.heavy_attack:
 		return w.heavy_attack
+	# Right after a blocked hit, the medium attack is the block's guard counter.
+	if input.medium_attack and in_guard_cancel(f) and f.block_resume.guard_counter:
+		return f.block_resume.guard_counter
 	if input.medium_attack and w.medium_attack:
 		return w.medium_attack
 	if input.light_attack and w.light_attack:
@@ -170,9 +173,14 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 	if (f.stamina_milli < stamina_cost_milli(f, a) or f.mana_milli < mana_cost_milli(f, a)
 			or f.special_milli < special_cost_milli(a)):
 		return false
+	if a.is_guard_counter and not in_guard_cancel(f):
+		return false
 	match f.status:
 		FighterState.Status.FREE:
 			return true
+		FighterState.Status.BLOCKSTUN:
+			# A blocked hit's blockstun cancels into the guard counter or a dodge.
+			return in_guard_cancel(f) and (a.is_guard_counter or a.kind == ActionData.Kind.DODGE)
 		FighterState.Status.ACTION:
 			# On hit, attacks can be canceled into a dodge.
 			var dodge_cancel := (a.kind == ActionData.Kind.DODGE
@@ -182,6 +190,11 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 			return (dodge_cancel or (chain and is_gatling(f, a)) or is_skill_cancel(f, a)
 				or is_special_cancel(f, a))
 	return false
+
+
+## In the guard cancel window right after a blocked hit.
+func in_guard_cancel(f: FighterState) -> bool:
+	return f.status == FighterState.Status.BLOCKSTUN and f.block_resume != null and f.guard_cancel_ticks > 0
 
 
 ## Whether starting `a` now would be a gatling cancel: the current attack made
@@ -427,13 +440,15 @@ func _resolve_hits() -> void:
 		if flinches:
 			t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
 		if r.type == "block":
-			# No damage. Blockstun, then back to the block (or its BRF).
+			# No damage. Blockstun, with a short window to cancel it into the
+			# guard counter or a dodge; then back to the block (or its RF).
 			# Push only if the hit would have made the defender flinch.
-			var block: ActionData = t.action if t.status == FighterState.Status.ACTION else t.block_resume
+			var block := t.current_block()
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
 			t.stun_ticks = a.blockstun
 			t.block_resume = block
+			t.guard_cancel_ticks = block.guard_cancel_frames
 			if flinches:
 				_push(t, r.facing, a)
 			events.append(_event(r))
@@ -483,7 +498,7 @@ func _resolve_hits() -> void:
 
 
 ## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
-## AF (from any direction), "block" while blocking it from the front, else "hit".
+## AF (from any direction), "block" while a block faces it, else "hit".
 func _defense_type(t: FighterState, from_pos: Vector2i) -> String:
 	if t.is_parrying():
 		return "parry"
@@ -627,14 +642,15 @@ func _advance_timers(f: FighterState) -> void:
 				f.buff = null
 		match f.status:
 			FighterState.Status.ACTION:
-				# The action timer waits during the block frames (BF).
-				if f.blocking:
+				# A held block waits on its last AF frame.
+				if f.holding_block:
 					_hold_block(f)
 				else:
 					f.action_tick += 1
-					if _block_starts(f):
-						f.blocking = true
-					elif f.action_tick >= f.action_length():
+					if _block_holds(f):
+						f.action_tick -= 1
+						f.holding_block = true
+					elif f.action_tick >= f.action.total_frames():
 						if f.action.next_action:
 							_enter_action(f, f.action.next_action)
 						else:
@@ -642,6 +658,8 @@ func _advance_timers(f: FighterState) -> void:
 							f.clear_action()
 			FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
 				f.stun_ticks -= 1
+				if f.guard_cancel_ticks > 0:
+					f.guard_cancel_ticks -= 1
 				if f.stun_ticks <= 0:
 					var resume := f.block_resume
 					f.status = FighterState.Status.FREE
@@ -669,33 +687,32 @@ func _advance_timers(f: FighterState) -> void:
 			f.buffered = null
 
 
-## At the end of a blocking defense's AF, with the button still held: into BF.
-func _block_starts(f: FighterState) -> bool:
+## A block reaching the end of its AF with the button still held stays up.
+func _block_holds(f: FighterState) -> bool:
 	var a := f.action
-	return (a.can_block and not f.block_recovering and f.defense_held and f.stamina_milli > 0
+	return (a.kind == ActionData.Kind.BLOCK and f.defense_held and f.stamina_milli > 0
 		and f.action_tick == a.startup + a.active)
 
 
-## One block frame: drains Stamina. Letting go, or running out of Stamina,
-## drops the block into its BRF.
+## One frame of a block held past its AF: drains Stamina. Letting go, or
+## running out of Stamina, drops it: its RF follows.
 func _hold_block(f: FighterState) -> void:
 	if f.defense_held:
 		f.stamina_milli -= f.action.block_stamina_drain_per_second * 1000 / TICKS_PER_SECOND
 	if not f.defense_held or f.stamina_milli <= 0:
 		f.stamina_milli = maxi(0, f.stamina_milli)
-		f.blocking = false
-		f.block_recovering = true
+		f.holding_block = false
 
 
 ## After the blockstun of a blocked hit: back into the block if it's still
-## held (and there's Stamina), otherwise into its block recovery.
+## held (and there's Stamina), otherwise into its RF.
 func _resume_block(f: FighterState, block: ActionData) -> void:
 	_enter_action(f, block)
-	f.action_tick = block.startup + block.active
 	if f.defense_held and f.stamina_milli > 0:
-		f.blocking = true
+		f.action_tick = block.startup + block.active - 1
+		f.holding_block = true
 	else:
-		f.block_recovering = true
+		f.action_tick = block.startup + block.active
 
 
 func _separate_fighters() -> void:
