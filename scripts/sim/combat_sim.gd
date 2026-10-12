@@ -255,12 +255,33 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.mana_milli += f.paid_mana_milli
 	if dir != Facing.NONE:
 		f.facing = dir
+	_auto_face(f, a)
 	_enter_action(f, a)
 	f.stamina_milli -= stamina
 	f.mana_milli -= mana
 	f.special_milli -= special_cost_milli(a)
 	f.paid_stamina_milli = stamina
 	f.paid_mana_milli = mana
+
+
+## Proximity lock: turns toward the nearest opponent in `a`'s auto-face range.
+func _auto_face(f: FighterState, a: ActionData) -> void:
+	if a.auto_face_range <= 0:
+		return
+	var closest: FighterState = null
+	var best := 0
+	for t in fighters:
+		if t == f or t.status == FighterState.Status.KO:
+			continue
+		var gap := gap_px(f, t)
+		if gap <= a.auto_face_range and (closest == null or gap < best):
+			closest = t
+			best = gap
+	if closest:
+		var d := closest.pos - f.pos
+		var dir := Facing.from_offset(d.x, d.y)
+		if dir != Facing.NONE:
+			f.facing = dir
 
 
 ## Puts the fighter into `a`'s first frame, without paying anything.

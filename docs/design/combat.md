@@ -3,6 +3,7 @@
 - **Souls-like**: real-time, built around stamina, commitment and dodging.
 - **Frame-based like fighting games.** Timing and reading frames are core skills.
 - **No lock-on.** Actions go in the direction the character is moving or facing.
+- **Proximity lock on light attacks**: when a light attack starts and an opponent is close (within a range set per attack: Fists 45 px, Club 50 px, body edge to body edge), the character turns to face the nearest one, whatever the stick says. Other attacks go where the stick points. It works the same for every fighter.
 - **8 directions** for movement, facing and attacks (N, NE, E, SE, S, SW, W, NW), not free 360°.
 
 ## The Action Model (core rule)
