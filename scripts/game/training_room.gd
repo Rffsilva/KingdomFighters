@@ -8,6 +8,11 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
+## The Training Room's starting weapon sets: the Spear, then the sword and
+## shield on RT + LT.
+const START_WEAPON: WeaponData = preload("res://data/weapons/spear/spear.tres")
+const START_WEAPON_2: WeaponData = preload("res://data/weapons/arming_sword/arming_sword.tres")
+const START_OFF_HAND_2: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
 ## What the Character tab can put on the player.
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const ArenaView := preload("res://scripts/game/arena_view.gd")
@@ -38,13 +43,14 @@ enum SpecialMode { EMPTY, FULL, INFINITE }
 const SPECIAL_MODE_NAMES := ["Empty at start", "Full at start", "Infinite"]
 var special_mode := SpecialMode.FULL
 ## The player's loadout, chosen in the Character tab. Starts as the player's
-## defaults (data/fighters/player.tres); applied at every reset. Empty
+## defaults (data/fighters/player.tres), with the starting weapon sets above;
+## applied at every reset. Empty
 ## entries mean nothing in that slot (no weapon = Fists).
-var loadout_weapon: WeaponData = PLAYER.weapon
-var loadout_off_hand: WeaponData = PLAYER.off_hand
+var loadout_weapon: WeaponData = START_WEAPON
+var loadout_off_hand: WeaponData = null
 ## The second weapon set (switched with RT + LT).
-var loadout_weapon_2: WeaponData = PLAYER.weapon_2
-var loadout_off_hand_2: WeaponData = PLAYER.off_hand_2
+var loadout_weapon_2: WeaponData = START_WEAPON_2
+var loadout_off_hand_2: WeaponData = START_OFF_HAND_2
 var loadout_armor: Array[ArmorData] = [PLAYER.helm, PLAYER.gloves, PLAYER.chest, PLAYER.pants]
 var loadout_skills: Array[ActionData] = _padded(PLAYER.skills, 3)
 var loadout_supers: Array[ActionData] = _padded(PLAYER.supers, 2)

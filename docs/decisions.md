@@ -148,3 +148,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: The guard counter is the medium attack with invulnerability, so it gatlings like the medium (LB again → heavy). Turtling isn't a concern: the attacker can parry the counter and punish it.
 - 2026-10-12: The D-pad no longer has item or weapon functions: it moves the character, as an alternative to the left stick. **Arcade sticks are supported** again. Switching weapon sets moves to **RT + LT** (keyboard I + K, a touch button), an Action like the others; can be changed later.
 - 2026-10-12: No consumable slots. Instead, **monsters have a chance to drop potions**, picked up by walking over them. Potions are the only drops during a mission; the rest of the loot stays in the end chest. Saved for later development (questions under Later).
+- 2026-10-12: The Training Room starts with the two-handed Spear in weapon set 1 and the Arming Sword and Round Shield in set 2.
