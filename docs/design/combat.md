@@ -53,7 +53,7 @@ When an attack makes contact (hit or parry), the fighters freeze for a few frame
 - **Button presses during the freeze are kept**, and a cancel (gatling or dodge) comes out on the first frame after it. Because the defender's hitstun is frozen too, a cancel pressed anywhere in the freeze gives the same combo.
 
 ## Input Buffer
-Like SF6, a button pressed while the character can't act yet is remembered and comes out on the first frame it's allowed. This includes cancels: pressing medium a few frames before a light connects makes the gatling come out as soon as possible.
+Like SF6, a button pressed while the character can't act yet is remembered and comes out on the first frame it's allowed. This includes cancels: pressing light again a few frames before a light connects makes the gatling come out as soon as possible.
 - **Actions can be pressed up to 4 frames early** (a 5-frame window).
 - **The dodge can be pressed up to 7 frames early** (an 8-frame window), like dashes and wakeup reversals in SF6.
 - The newest press replaces an older one. Movement is never buffered.

@@ -74,6 +74,7 @@ func _init() -> void:
 		test_dragon_punch_knocks_back_hard_and_is_punishable,
 		test_heavy_cancels_into_skill_on_contact,
 		test_no_skill_cancel_on_whiff,
+		test_infinite_stamina_and_mana,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_waits_between_attacks,
@@ -1120,3 +1121,18 @@ func test_no_skill_cancel_on_whiff() -> void:
 	_run(sim, 1, {sim.tick: [_input("y"), null]})
 	_check(player.action == heavy, "no cancel on whiff")
 
+
+
+func test_infinite_stamina_and_mana() -> void:
+	var sim := _make_sim(400)
+	var player := sim.fighters[0]
+	player.stats = PLAYER.duplicate()
+	player.stats.infinite_stamina = true
+	player.stats.infinite_mana = true
+	_run(sim, 1, {0: [_input("x"), null]})
+	_check(player.stamina_milli == PLAYER.max_stamina * 1000, "Stamina refilled the same tick")
+	_check(player.mana_milli == PLAYER.max_mana * 1000, "Mana refilled the same tick")
+	_check(player.action == FIREBALL, "the skill still started")
+	var normal := _make_sim(400)
+	_run(normal, 1, {0: [_input("x"), null]})
+	_check(normal.fighters[0].mana_milli < PLAYER.max_mana * 1000, "without the option, Mana is spent")

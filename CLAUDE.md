@@ -3,21 +3,21 @@
 An **action RPG** with a **roguelike** layer. The player names a **family of fighters** (like the Belmonts); each starts as a blank shell at level 1 and grows to their peak at level 60. **Souls-like combat with fighting-game frame data**, in **2D isometric** (like Diablo, steeper camera). Missions start from the player's castle, solo or in co-op.
 
 ## Project Status
-- The core design is done. A first **combat prototype** exists: one fighter (Fists: light, medium, heavy, parry, dodge; Skills: Fireball, Lightning Dash, Dragon Punch) against an AI-controlled Brigand or a training dummy. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
+- The core design is done. A first **combat prototype** exists in the **Training Room** (with a training menu on Esc): one fighter (Fists: light, medium, heavy, parry, dodge; Skills: Fireball, Lightning Dash, Dragon Punch) against an AI-controlled Brigand or a training dummy. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
 - Only write code for what the user has asked for.
 
 ## Commands
 - Run the game: `godot --path .`
-- Run the tests: `godot --headless --path . --script res://tests/test_combat_sim.gd`
+- Run the tests: `godot --headless --path . --script res://tests/test_combat_sim.gd` and `godot --headless --path . --script res://tests/test_input_bindings.gd`
 - After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
 - Export the web build: `godot --headless --path . --export-release "Web" build/web/index.html`. Pushes to `main` deploy it to GitHub Pages (see [docs/tech.md](docs/tech.md)).
 
 ## Code Layout
 - `scripts/sim/`: the deterministic combat simulation, including the enemy AI (`enemy_ai.gd`). Plain `RefCounted` classes, **integer math only**, no nodes, no rendering, no `Input`. Never use floats or engine time in here.
-- `scripts/game/`: everything engine-facing. Reads input, steps the sim once per physics tick, draws the state. Never changes sim state directly.
+- `scripts/game/`: everything engine-facing. Reads input (`input_bindings.gd`, `touch_controls.gd`), steps the sim once per physics tick (`training_room.gd`), draws the state, and the menus. Never changes sim state directly.
 - `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). `data/armor/<set>/` holds armor pieces (`ArmorData`). `data/skills/` holds Skills (`ActionData` with `is_skill`) and their projectiles (`ProjectileData`). Fighters, AI profiles (`data/ai/`), the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
 - `art/`: sprite art, apart from gameplay data (base human parts, armor and weapon layers, `art/human/rig.tres`). Placeholder art comes from `tools/gen_placeholder_art.py`.
-- `tests/`: headless tests for the sim. Add a test for every new combat rule.
+- `tests/`: headless tests for the sim and the controls. Add a test for every new combat rule.
 
 ## Design Docs
 The full design lives in `docs/`. Read the relevant file before working on a system.
@@ -39,7 +39,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 - **Engine: Godot 4 with GDScript.** Simulation runs at a **fixed 60 ticks per second**. The **combat sim is deterministic** and separate from rendering (rollback-ready).
 - **Data-driven**: weapons, Skills, enemies, etc. are data, not code. **Every tunable number is a variable**, never hard-coded.
 - **Art stays separate from gameplay code** (art styles may be switchable later).
-- **Gamepad only**, Xbox notation. **8 directions**, no lock-on.
+- **Three first-class input methods: gamepad, keyboard and touch.** Every action works on all three. Docs use Xbox notation. **8 directions**, no lock-on.
 - **PvP is planned.** Combat code must stay symmetric: any fighter can fight any fighter, and players count as Normal-rank enemies. No player-only shortcuts in the sim.
 
 ## Conventions

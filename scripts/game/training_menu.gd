@@ -1,0 +1,291 @@
+extends CanvasLayer
+## The Training Room menu. Esc or the gamepad's Menu button opens and closes
+## it; the game is paused while it's open. Two tabs:
+## - Training: dummy type and rank, Stamina and Mana, armor, hitboxes,
+##   frame-by-frame, reset.
+## - Controls: rebind every action for keyboard and gamepad. A binding can be
+##   one input or two pressed together.
+
+const ON_OFF := ["Normal", "Infinite"]
+const RANKS := ["Normal", "Champion", "Elite", "Boss"]
+const TrainingRoom := preload("res://scripts/game/training_room.gd")
+
+var room: TrainingRoom
+
+var _panel: Control
+var _first_focus: Control
+var _binding_buttons := {}
+## While rebinding: the device and action being bound, and the inputs held
+## so far (one input, or two for a chord).
+var _capture_device := -1
+var _capture_action := ""
+var _capture_codes: Array[String] = []
+
+
+func _ready() -> void:
+	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build()
+	_panel.visible = false
+
+
+func is_open() -> bool:
+	return _panel.visible
+
+
+func open() -> void:
+	_panel.visible = true
+	get_tree().paused = true
+	room.touch.release_all()
+	room.touch.visible = false
+	_refresh_bindings()
+	if _first_focus:
+		_first_focus.grab_focus()
+
+
+func close() -> void:
+	_cancel_capture()
+	_panel.visible = false
+	get_tree().paused = false
+	room.touch.visible = room.touch.wants_visible()
+
+
+func _input(event: InputEvent) -> void:
+	if _capture_device != -1:
+		_capture_input(event)
+		get_viewport().set_input_as_handled()
+		return
+	var toggle: bool = (event is InputEventKey and event.pressed and not event.echo
+			and event.physical_keycode == KEY_ESCAPE)
+	toggle = toggle or (event is InputEventJoypadButton and event.pressed
+			and event.button_index == JOY_BUTTON_START)
+	if toggle:
+		if is_open():
+			close()
+		else:
+			open()
+		get_viewport().set_input_as_handled()
+
+
+# --- Building the UI ---
+
+func _build() -> void:
+	_panel = Control.new()
+	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_panel)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel.add_child(center)
+	var box := PanelContainer.new()
+	box.custom_minimum_size = Vector2(820, 640)
+	center.add_child(box)
+
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 18)
+	box.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	margin.add_child(column)
+
+	var title := Label.new()
+	title.text = "Training Room"
+	title.add_theme_font_size_override("font_size", 26)
+	column.add_child(title)
+
+	var tabs := TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(tabs)
+	tabs.add_child(_build_training_tab())
+	tabs.add_child(_build_controls_tab())
+
+	var resume := Button.new()
+	resume.text = "Resume  (Esc / Menu button)"
+	resume.custom_minimum_size = Vector2(0, 44)
+	resume.pressed.connect(close)
+	column.add_child(resume)
+
+
+func _build_training_tab() -> Control:
+	var grid := GridContainer.new()
+	grid.name = "Training"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 10)
+
+	_first_focus = _add_choice(grid, "Dummy", TrainingRoom.DUMMY_TYPE_NAMES, room.dummy_type,
+		func(i):
+			room.dummy_type = i
+			room.reset())
+	_add_choice(grid, "Dummy rank", RANKS, room.dummy_rank,
+		func(i):
+			room.dummy_rank = i
+			room.apply_options())
+	_add_choice(grid, "Stamina", ON_OFF, int(room.infinite_stamina),
+		func(i):
+			room.infinite_stamina = i == 1
+			room.apply_options())
+	_add_choice(grid, "Mana", ON_OFF, int(room.infinite_mana),
+		func(i):
+			room.infinite_mana = i == 1
+			room.apply_options())
+	_add_toggle(grid, "Leather armor on the player", room.player_armored,
+		func(on):
+			room.player_armored = on
+			room.reset())
+	_add_toggle(grid, "Show hitboxes", room.view.show_hitboxes,
+		func(on): room.view.show_hitboxes = on)
+	_add_toggle(grid, "Frame by frame (step with \"Step one frame\")", room.frame_by_frame,
+		func(on):
+			room.frame_by_frame = on
+			room.apply_options())
+
+	grid.add_child(Control.new())
+	var reset := Button.new()
+	reset.text = "Reset positions"
+	reset.custom_minimum_size = Vector2(0, 40)
+	reset.pressed.connect(func(): room.reset())
+	grid.add_child(reset)
+	return grid
+
+
+func _add_choice(grid: GridContainer, label: String, options: Array, selected: int,
+		on_change: Callable) -> OptionButton:
+	grid.add_child(_label(label))
+	var choice := OptionButton.new()
+	for o in options:
+		choice.add_item(o)
+	choice.selected = selected
+	choice.custom_minimum_size = Vector2(260, 40)
+	choice.item_selected.connect(on_change)
+	grid.add_child(choice)
+	return choice
+
+
+func _add_toggle(grid: GridContainer, label: String, on: bool, on_change: Callable) -> void:
+	grid.add_child(_label(label))
+	var toggle := CheckButton.new()
+	toggle.button_pressed = on
+	toggle.custom_minimum_size = Vector2(0, 40)
+	toggle.toggled.connect(on_change)
+	grid.add_child(toggle)
+
+
+func _build_controls_tab() -> Control:
+	var page := VBoxContainer.new()
+	page.name = "Controls"
+	var hint := _label("Click a binding, then press one input, or two together for a combination. Esc cancels.")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
+	page.add_child(hint)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Keeps the focused binding in view when navigating with a gamepad.
+	scroll.follow_focus = true
+	page.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(grid)
+
+	for header in ["Action", "Keyboard", "Gamepad"]:
+		var l := _label(header)
+		l.add_theme_font_size_override("font_size", 16)
+		grid.add_child(l)
+	for entry in InputBindings.ACTIONS:
+		grid.add_child(_label(entry[1]))
+		for device in [InputBindings.Device.KEYBOARD, InputBindings.Device.GAMEPAD]:
+			var b := Button.new()
+			b.custom_minimum_size = Vector2(220, 34)
+			b.pressed.connect(_start_capture.bind(device, entry[0]))
+			grid.add_child(b)
+			_binding_buttons[[device, entry[0]]] = b
+
+	var buttons := HBoxContainer.new()
+	for device in [InputBindings.Device.KEYBOARD, InputBindings.Device.GAMEPAD]:
+		var b := Button.new()
+		b.text = "Default %s controls" % ("keyboard" if device == InputBindings.Device.KEYBOARD else "gamepad")
+		b.custom_minimum_size = Vector2(0, 38)
+		b.pressed.connect(func():
+			room.bindings.reset_to_defaults(device)
+			room.bindings.save()
+			_refresh_bindings())
+		buttons.add_child(b)
+	page.add_child(buttons)
+	return page
+
+
+func _label(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+func _refresh_bindings() -> void:
+	for key in _binding_buttons:
+		_binding_buttons[key].text = room.bindings.describe(key[0], key[1])
+
+
+# --- Rebinding ---
+
+func _start_capture(device: int, action: String) -> void:
+	_cancel_capture()
+	_capture_device = device
+	_capture_action = action
+	_capture_codes.clear()
+	var what := "a key or two" if device == InputBindings.Device.KEYBOARD else "a button or two"
+	_binding_buttons[[device, action]].text = "Press %s…" % what
+
+
+## Collects the inputs pressed; the binding is set when the first one is let
+## go (one input) or when a second one is pressed (a combination).
+func _capture_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.physical_keycode == KEY_ESCAPE:
+		if event.pressed:
+			_cancel_capture()
+		return
+	var code := InputBindings.code_from_event(event)
+	if code != "":
+		if InputBindings.device_of(code) != _capture_device or code == "b:%d" % JOY_BUTTON_START:
+			return
+		if not _capture_codes.has(code):
+			_capture_codes.append(code)
+		if _capture_codes.size() == 2:
+			_finish_capture()
+		return
+	if _capture_codes.is_empty():
+		return
+	# The input already held was let go: a single-input binding.
+	var released := ""
+	if event is InputEventKey and not event.pressed:
+		var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+		released = "k:%d" % key
+	elif event is InputEventJoypadButton and not event.pressed:
+		released = "b:%d" % event.button_index
+	elif event is InputEventJoypadMotion and absf(event.axis_value) < 0.3:
+		for c in _capture_codes:
+			if c.begins_with("a:%d:" % event.axis):
+				released = c
+	if _capture_codes.has(released):
+		_finish_capture()
+
+
+func _finish_capture() -> void:
+	room.bindings.set_binding(_capture_device, _capture_action, _capture_codes)
+	room.bindings.save()
+	_capture_device = -1
+	_refresh_bindings()
+
+
+func _cancel_capture() -> void:
+	_capture_device = -1
+	_capture_codes.clear()
+	_refresh_bindings()

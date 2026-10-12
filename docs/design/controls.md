@@ -1,4 +1,6 @@
-# Controls (Xbox controller, gamepad only)
+# Controls
+
+**Three first-class input methods: gamepad, keyboard and touch.** Every action can be done with any of them. The design is written in Xbox gamepad notation; the keyboard and touch versions map onto it.
 
 | Input | Function | Notes |
 |---|---|---|
@@ -20,7 +22,6 @@
 | **Select (View button)** | Map | To be defined |
 
 - **X + B and X + Y are intentionally unused** because they aren't ergonomic.
-- **Touch is not a supported way to play.** The web build has on-screen controls only as a development tool for testing on a phone (see [tech.md](../tech.md)).
 - **Arcade sticks are not supported**: the scheme needs the D-pad as well as the stick and 8 buttons.
 - Which weapon each attack button uses depends on the loadout (see [equipment-and-loot.md](equipment-and-loot.md)).
 
@@ -29,3 +30,28 @@
   - A then X: the dodge has 0 SF, so there is no SF window. Instead, **any dodge can be canceled into a Super at any point**, so pressing X during the dodge brings out **Super 1**.
   - B then Y (or Y then B): the Skill's SF is the window for **Super 2**.
   - RB then LB (or LB then RB): the attack's SF is the window for the **Ultimate**. Since anything can cancel into the Ultimate, a late second press still works.
+- These are the gamepad's default chords. Remapped controls can use any input or pair of inputs (see Rebinding).
+
+## Keyboard (defaults)
+
+| Action | Key |
+|---|---|
+| Move | W A S D |
+| Light / Medium / Heavy | J / L / I |
+| Parry | K |
+| Dodge | Space |
+| Skills (X / B / Y) | 1 / 2 / 3 |
+| Super 1 | Space + 1 (like A + X) |
+| Super 2 | 2 + 3 (like B + Y) |
+| Ultimate | J + L (like RB + LB) |
+| Menu | Esc |
+
+## Touch
+- **Left side: a stick** that appears wherever the thumb lands.
+- **Right side: a button for every action**, laid out like the gamepad (RB, LB, RT, LT, A, X, B, Y), plus **dedicated buttons for Super 1, Super 2 and the Ultimate** (no chords on touch), and Menu.
+- Best in landscape.
+
+## Rebinding
+- **Keyboard and gamepad can be rebound** in the menu. Each action has one binding per device: **one input, or two pressed together** (a combination). So Supers and the Ultimate can sit on a single key or on a pair.
+- When a combination completes, it replaces the single action of its last input: with Super 1 on A + X, pressing X while holding A gives Super 1, not Skill 1. The SF-window rule above still decides how a Super replaces an action already started.
+- **Esc / the Menu button can't be rebound.** Bindings are saved on the device.

@@ -13,3 +13,7 @@ var dodge := false
 var skill_x := false
 var skill_b := false
 var skill_y := false
+## Supers and the Ultimate. Read by nothing yet: Supers aren't built.
+var super_1 := false
+var super_2 := false
+var ultimate := false

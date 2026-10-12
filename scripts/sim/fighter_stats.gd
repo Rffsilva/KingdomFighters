@@ -40,6 +40,9 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export_group("Prototype")
 ## Refill health when it reaches 0, instead of dying.
 @export var refill_on_ko := true
+## Training options: Stamina or Mana always full.
+@export var infinite_stamina := false
+@export var infinite_mana := false
 ## When above 0, the fighter is a training dummy that presses light attack
 ## toward the nearest fighter every this many ticks.
 @export var ai_attack_interval := 0

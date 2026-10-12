@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Kingdom Fighters"
 config/description="Combat prototype: Souls-like combat with fighting-game frame data."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/training_room.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
