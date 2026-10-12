@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/actions/dodge.tres" id="2_dodge"]
+[ext_resource type="Resource" path="res://data/skills/fireball.tres" id="3_fireball"]
+[ext_resource type="Resource" path="res://data/skills/lightning_dash.tres" id="4_dash"]
+[ext_resource type="Resource" path="res://data/skills/dragon_punch.tres" id="5_dp"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="6_action"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,9 +14,12 @@ max_health = 100
 max_stamina = 100
 health_regen_per_second = 1
 stamina_regen_per_second = 30
+max_mana = 100
+mana_regen_per_second = 3
 move_speed = 150
 body_radius = 16
 rank = 0
 dodge = ExtResource("2_dodge")
+skills = Array[ExtResource("6_action")]([ExtResource("3_fireball"), ExtResource("4_dash"), ExtResource("5_dp")])
 refill_on_ko = true
 ai_attack_interval = 0

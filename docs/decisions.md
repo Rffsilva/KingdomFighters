@@ -119,3 +119,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: Block push follows the same poise rule as hits: a blocked attack pushes only if the hit would have made the target flinch.
 - 2026-10-12: Character sprites have 4 parts (head, body, arms, legs), one per armor slot. Armor is drawn on top of the base part. Weapons are their own layer. Placeholder art for now; hand-drawn art later.
 - 2026-10-12: Armor items have stats (first pass: defense, weight, rarity). The first set is Normal-rarity leather.
+- 2026-10-12: First Skills: Fireball (projectile, light poise), Lightning Dash (fixed-distance dash through enemies, long hitstun to link a light) and Dragon Punch (fast, invulnerable during SF, big knockback and damage, huge recovery). On X, B, Y in the prototype.
+- 2026-10-12: Mana is in the game: Skills cost Mana and Stamina, weapon attack damage restores Mana (Skill damage doesn't), slow regen. Heavy attacks cancel into Skills on contact.

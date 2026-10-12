@@ -11,6 +11,8 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var max_stamina := 100
 @export var health_regen_per_second := 0
 @export var stamina_regen_per_second := 0
+@export var max_mana := 100
+@export var mana_regen_per_second := 0
 ## Pixels per second.
 @export var move_speed := 150
 ## Pixels.
@@ -21,6 +23,9 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## Leave empty for no weapon: the fighter uses the default weapon (Fists).
 @export var weapon: WeaponData
 @export var dodge: ActionData
+
+## Skills on X, B and Y, in that order. Empty entries mean no Skill.
+@export var skills: Array[ActionData] = []
 
 @export_group("Armor")
 @export var helm: ArmorData

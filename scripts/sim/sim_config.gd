@@ -17,6 +17,9 @@ extends Resource
 ## Damage taken is multiplied by scale / (scale + total defense): with a
 ## scale of 100, 10 defense takes about 9% off every hit.
 @export var defense_scale := 100
+## Mana restored by weapon attack damage, in percent of the damage dealt.
+## Skill damage restores none.
+@export var mana_gain_percent := 100
 ## Arena size in pixels, centered on the origin.
 @export var arena_half_width := 560
 @export var arena_half_height := 400

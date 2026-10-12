@@ -19,6 +19,9 @@ static func register() -> void:
 	_add("heavy_attack", TRIGGER_DEADZONE, [_key(KEY_I), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 	_add("defense", TRIGGER_DEADZONE, [_key(KEY_K), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])
 	_add("dodge", 0.5, [_key(KEY_SPACE), _button(JOY_BUTTON_A)])
+	_add("skill_x", 0.5, [_key(KEY_1), _button(JOY_BUTTON_X)])
+	_add("skill_b", 0.5, [_key(KEY_2), _button(JOY_BUTTON_B)])
+	_add("skill_y", 0.5, [_key(KEY_3), _button(JOY_BUTTON_Y)])
 
 	# Debug keys sit on F1-F7, away from the attack keys, so they aren't hit by accident.
 	_add("debug_hitboxes", 0.5, [_key(KEY_F1)])

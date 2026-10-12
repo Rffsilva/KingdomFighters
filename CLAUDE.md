@@ -3,7 +3,7 @@
 An **action RPG** with a **roguelike** layer. The player names a **family of fighters** (like the Belmonts); each starts as a blank shell at level 1 and grows to their peak at level 60. **Souls-like combat with fighting-game frame data**, in **2D isometric** (like Diablo, steeper camera). Missions start from the player's castle, solo or in co-op.
 
 ## Project Status
-- The core design is done. A first **combat prototype** exists: one fighter (Fists: light, medium, heavy, parry, dodge) against an AI-controlled Brigand or a training dummy. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
+- The core design is done. A first **combat prototype** exists: one fighter (Fists: light, medium, heavy, parry, dodge; Skills: Fireball, Lightning Dash, Dragon Punch) against an AI-controlled Brigand or a training dummy. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
 - Only write code for what the user has asked for.
 
 ## Commands
@@ -15,7 +15,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 ## Code Layout
 - `scripts/sim/`: the deterministic combat simulation, including the enemy AI (`enemy_ai.gd`). Plain `RefCounted` classes, **integer math only**, no nodes, no rendering, no `Input`. Never use floats or engine time in here.
 - `scripts/game/`: everything engine-facing. Reads input, steps the sim once per physics tick, draws the state. Never changes sim state directly.
-- `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). `data/armor/<set>/` holds armor pieces (`ArmorData`). Fighters, AI profiles (`data/ai/`), the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
+- `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). `data/armor/<set>/` holds armor pieces (`ArmorData`). `data/skills/` holds Skills (`ActionData` with `is_skill`) and their projectiles (`ProjectileData`). Fighters, AI profiles (`data/ai/`), the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
 - `art/`: sprite art, apart from gameplay data (base human parts, armor and weapon layers, `art/human/rig.tres`). Placeholder art comes from `tools/gen_placeholder_art.py`.
 - `tests/`: headless tests for the sim. Add a test for every new combat rule.
 

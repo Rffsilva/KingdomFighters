@@ -21,6 +21,17 @@
 - Cost Mana and Stamina. Deal Skill damage.
 - Poise level: light, medium or heavy, set per Skill.
 - Scope: action-RPG abilities plus fighting-game special moves. Examples: Fireball, Firestorm, Freeze Target, Decimation Strike, Whirlwind Strike, Teleport, Summon Demon.
+- Skills are Actions like everything else (SF / AF / RF) and follow the same rules: Stamina, buffer, cancels, poise, push. **A heavy attack cancels into a Skill on contact**, and the Skill continues the chain (its poise and the +20% Stamina).
+- Skills can **move the character**, **pass through enemies**, fire **projectiles**, and have **invulnerable frames**.
+
+### First Skills (prototype)
+In the prototype the player has these on X, B and Y (keys 1, 2, 3). Numbers are a first pass.
+
+| Skill | Button | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|---|
+| **Fireball** | X | 14 / 2 / 16 | 25 | 10 | 10 | Light | Fires a projectile on its first AF (330 px/s, 100 frames). Parried like any attack, passes through dodges. |
+| **Lightning Dash** | B | 6 / 12 / 14 | 30 | 15 | 12 | Medium | Dashes a fixed 132 px **through** enemies, hitting on the way. Long hitstun (34): turn around and link a light if the dash ends close enough. |
+| **Dragon Punch** | Y | 3 / 8 / 40 | 35 | 18 | 26 | Heavy | Fast reversal, **invulnerable during its SF**. Big knockback (90 px). Huge RF: punishable even on hit. |
 
 ## Special Gauge, Supers and Ultimates
 - The gauge has **3 bars**, like Street Fighter's super meter. Filled by attack and Skill damage.

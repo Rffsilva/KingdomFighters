@@ -17,6 +17,14 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 - **Actions can move the character** along its facing: a distance in pixels, starting on a set frame of the action and spread over a set number of frames. Negative distances move backward. All three are variables per action.
 - Examples: the **dodge** dashes 93 px over its first 10 frames. The **Fists medium is a hook** that steps 20 px forward during its 8 SF.
 
+## Projectiles
+- An action can fire a **projectile** on its first AF. It flies along the shooter's facing at its own speed until it hits a fighter, its lifetime ends, or it leaves the arena.
+- It hits like an attack, with its action's damage, hitstun, poise and push (along its flight direction). It can be **parried**, and it **passes through** invulnerable fighters (dodge, invulnerable frames, parry immunity).
+- **Only the defender freezes** on a projectile hit; the shooter is somewhere else.
+
+## Invulnerable Frames
+- Any action can have a window of **invulnerable frames** (a start frame and a count), e.g. a reversal invulnerable during its SF. The dodge's AF and the parry immunity work the same way.
+
 ## Push Back and Push In
 - **Each attack has its own push**: a distance in pixels along the attacker's facing, spread over a few frames after the hit freeze. **Positive pushes the target back, negative pulls it in.**
 - **Push is always relative to the attacker**: along the attacker's facing, whatever the target's position or facing.
@@ -115,6 +123,7 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 - **Stamina rule**: an action can only start if the character has **enough Stamina for its full cost**, and the **whole cost is paid when the action starts**. The only ongoing cost is the block's per-frame drain.
 - **Stamina doesn't regenerate during any frame (SF, AF, RF) of an action that costs Stamina.** Movement, Supers and Ultimates don't stop regeneration.
 - **Movement, Supers and Ultimates cost no Stamina**, so a combo can always end with a Super or Ultimate.
+- **Mana**: Skills need their full Mana cost to start, paid upfront like Stamina. Weapon attack damage restores Mana (100% of the damage dealt, a variable). Skill damage restores none. Mana also regenerates slowly (prototype: 3 per second, from Intelligence later).
 
 ## Damage Types
 - **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Special gauge.

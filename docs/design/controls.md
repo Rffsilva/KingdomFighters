@@ -9,7 +9,7 @@
 | **LB** | Off-hand / medium attack | Unique per weapon or shield. Medium poise level |
 | **LT** | Defense | Parry, or block with a shield |
 | **A** | Dodge | The only function of A (no interact button) |
-| **X / B / Y** | Skills | |
+| **X / B / Y** | Skills | Prototype: Fireball, Lightning Dash, Dragon Punch |
 | **A + X** | Super 1 | 1 bar |
 | **B + Y** | Super 2 | 1 bar |
 | **RB + LB** | Ultimate | 3 bars |

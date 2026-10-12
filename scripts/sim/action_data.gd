@@ -39,6 +39,21 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var dodge_cancel_on_hit := true
 @export var gatling_slot: GatlingSlot = GatlingSlot.NONE
 
+@export_group("Skill")
+## Skills (X, B, Y) cost Mana as well as Stamina, deal Skill damage (which
+## restores no Mana) and can cancel a heavy attack on contact.
+@export var is_skill := false
+@export var mana_cost := 0
+## Fired on the first active frame. An action with a projectile has no melee
+## hitbox: only the projectile hits.
+@export var projectile: ProjectileData
+
+@export_group("Invulnerability")
+## Frames of the action (0 = first SF frame) during which nothing can hit
+## the character, e.g. a reversal that is invulnerable during its SF.
+@export var invulnerable_from := 0
+@export var invulnerable_frames := 0
+
 ## Pushes the target along the attacker's facing when the attack makes it
 ## flinch (never on parry, or on targets whose rank ignores the poise).
 ## Pixels: positive pushes back, negative pulls in.
@@ -54,6 +69,13 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var move_start := 0
 ## Frames the movement is spread over.
 @export var move_frames := 1
+## During its movement frames the character passes through other fighters
+## instead of pushing them (e.g. a dash through the enemy).
+@export var pass_through := false
+
+
+func has_melee_hitbox() -> bool:
+	return kind == Kind.ATTACK and projectile == null
 
 
 func total_frames() -> int:

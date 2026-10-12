@@ -13,10 +13,14 @@ var pos := Vector2i.ZERO
 var facing := 0
 var health_milli := 0
 var stamina_milli := 0
+var mana_milli := 0
 
 var status := Status.FREE
 var action: ActionData
 var action_tick := 0
+## The action frame whose movement was last applied, so a frame frozen by
+## hitstop doesn't move twice.
+var moved_on_tick := -1
 ## Unique number of the current action, across all fighters. Lets the AI
 ## react to each action once.
 var action_serial := 0
@@ -76,6 +80,7 @@ func _init(fighter_stats: FighterStats) -> void:
 	stats = fighter_stats
 	health_milli = stats.max_health * 1000
 	stamina_milli = stats.max_stamina * 1000
+	mana_milli = stats.max_mana * 1000
 
 
 func phase() -> Phase:
@@ -94,7 +99,20 @@ func is_in(kind: ActionData.Kind, p: Phase) -> bool:
 
 func is_invulnerable() -> bool:
 	return ((parry_immunity_ticks > 0 and status != Status.BLOCKSTUN)
-		or is_in(ActionData.Kind.DODGE, Phase.ACTIVE))
+		or is_in(ActionData.Kind.DODGE, Phase.ACTIVE)
+		or in_invulnerable_frames())
+
+
+## Inside the current action's own invulnerable frames (e.g. a reversal's SF).
+func in_invulnerable_frames() -> bool:
+	if status != Status.ACTION or action.invulnerable_frames <= 0:
+		return false
+	var k := action_tick - action.invulnerable_from
+	return k >= 0 and k < action.invulnerable_frames
+
+
+func mana() -> int:
+	return mana_milli / 1000
 
 
 func is_parrying() -> bool:
@@ -114,15 +132,16 @@ func clear_action() -> void:
 	action_tick = 0
 	hit_landed = false
 	contact = false
+	moved_on_tick = -1
 	connected_with.clear()
 	evaded_by.clear()
 
 
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
-	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
-		pos, facing, health_milli, stamina_milli, status,
-		action.id if action else &"-", action_tick, stun_ticks, buffer_ticks,
+	return "%s|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
+		pos, facing, health_milli, stamina_milli, mana_milli, status,
+		action.id if action else &"-", action_tick * 1000 + moved_on_tick + 1, stun_ticks, buffer_ticks,
 		chain_length, chain_poise, chain_start.id if chain_start else &"-", hitstop_ticks, combo_hits, push_total, push_frames, push_done, action_serial, parry_immunity_ticks,
 		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_recovering,
 		ai_defend_serial, ai_punish_serial, ai_combo_serial,

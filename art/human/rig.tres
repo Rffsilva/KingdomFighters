@@ -19,8 +19,11 @@ attack_motions = {
 &"club_heavy": "updown",
 &"club_light": "forward",
 &"club_medium": "outward",
+&"dragon_punch": "uppercut",
 &"dummy_strike": "updown",
+&"fireball": "forward",
 &"fists_heavy": "updown",
 &"fists_light": "forward",
-&"fists_medium": "outward"
+&"fists_medium": "outward",
+&"lightning_dash": "dash"
 }

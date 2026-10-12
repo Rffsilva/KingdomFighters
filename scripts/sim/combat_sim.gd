@@ -10,6 +10,7 @@ const RNG_MASK := 0x7fffffff
 
 var config: SimConfig
 var fighters: Array[FighterState] = []
+var projectiles: Array[ProjectileState] = []
 var tick := 0
 ## What happened during the last step: hits, parries, evades, KOs.
 var events: Array[Dictionary] = []
@@ -55,7 +56,10 @@ func step(inputs: Array[SimInput]) -> void:
 	for f in fighters:
 		_apply_action_motion(f)
 		_apply_push(f)
+	_spawn_projectiles()
+	_move_projectiles()
 	_resolve_hits()
+	_expire_projectiles()
 	for f in fighters:
 		_advance_timers(f)
 	_separate_fighters()
@@ -97,6 +101,10 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	var w := weapon_of(f)
 	if input.defense and w.defense:
 		return w.defense
+	var skill_buttons := [input.skill_x, input.skill_b, input.skill_y]
+	for k in mini(skill_buttons.size(), f.stats.skills.size()):
+		if skill_buttons[k] and f.stats.skills[k]:
+			return f.stats.skills[k]
 	if input.heavy_attack and w.heavy_attack:
 		return w.heavy_attack
 	if input.medium_attack and w.medium_attack:
@@ -122,7 +130,7 @@ func buffer_frames_early(a: ActionData) -> int:
 ## `chain` is true when `a` comes from repeating the chain's button (see
 ## gatling_follow_up): only that cancels an attack into the next one.
 func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
-	if f.stamina_milli < stamina_cost_milli(f, a):
+	if f.stamina_milli < stamina_cost_milli(f, a) or f.mana_milli < a.mana_cost * 1000:
 		return false
 	match f.status:
 		FighterState.Status.FREE:
@@ -133,7 +141,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 				and f.action.kind == ActionData.Kind.ATTACK
 				and f.action.dodge_cancel_on_hit
 				and f.hit_landed)
-			return dodge_cancel or (chain and is_gatling(f, a))
+			return dodge_cancel or (chain and is_gatling(f, a)) or is_skill_cancel(f, a)
 	return false
 
 
@@ -163,17 +171,28 @@ func gatling_follow_up(f: FighterState, a: ActionData) -> ActionData:
 	return null
 
 
-## Attacks after the first in a gatling chain cost more Stamina.
+## Whether starting skill `a` now would cancel a heavy attack: the heavy made
+## contact and is in its AF. The skill continues the chain.
+func is_skill_cancel(f: FighterState, a: ActionData) -> bool:
+	return (a.is_skill
+		and f.status == FighterState.Status.ACTION
+		and f.action.kind == ActionData.Kind.ATTACK
+		and f.action.gatling_slot == ActionData.GatlingSlot.HEAVY
+		and f.contact
+		and f.phase() == FighterState.Phase.ACTIVE)
+
+
+## Attacks after the first in a chain cost more Stamina.
 func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.stamina_cost * 1000
-	if is_gatling(f, a):
+	if is_gatling(f, a) or is_skill_cancel(f, a):
 		cost = cost * config.gatling_stamina_percent / 100
 	return cost
 
 
 func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	var cost := stamina_cost_milli(f, a)
-	if is_gatling(f, a):
+	if is_gatling(f, a) or is_skill_cancel(f, a):
 		f.chain_length += 1
 	else:
 		f.chain_length = 1
@@ -187,6 +206,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	f.action_serial = next_action_serial
 	next_action_serial += 1
 	f.stamina_milli -= cost
+	f.mana_milli -= a.mana_cost * 1000
 
 
 ## Moves the fighter along its facing during the action's movement frames.
@@ -195,8 +215,9 @@ func _apply_action_motion(f: FighterState) -> void:
 		return
 	var a := f.action
 	var k := f.action_tick - a.move_start
-	if k < 0 or k >= a.move_frames:
+	if k < 0 or k >= a.move_frames or f.moved_on_tick == f.action_tick:
 		return
+	f.moved_on_tick = f.action_tick
 	var total := Facing.VECTORS[f.facing] * a.move_distance * UNITS_PER_PX / Facing.SCALE
 	f.pos += _spread(total, k, a.move_frames)
 
@@ -216,13 +237,14 @@ static func _spread(total: Vector2i, k: int, n: int) -> Vector2i:
 
 # --- Hits ---
 
-## Collects every connection first, then applies them, so two attacks that
-## land on the same tick both hit (a trade).
+## Collects every connection first (melee hitboxes and projectiles), then
+## applies them, so two attacks that land on the same tick both hit (a trade).
 func _resolve_hits() -> void:
 	var results: Array[Dictionary] = []
 	for i in fighters.size():
 		var f := fighters[i]
-		if f.hitstop_ticks > 0 or not f.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE):
+		if (f.hitstop_ticks > 0 or not f.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE)
+				or not f.action.has_melee_hitbox()):
 			continue
 		for j in fighters.size():
 			if j == i or f.connected_with.has(j):
@@ -236,29 +258,40 @@ func _resolve_hits() -> void:
 					events.append({"type": "evade", "attacker": i, "target": j})
 				continue
 			f.connected_with.append(j)
-			results.append({"type": "parry" if t.is_parrying() else "hit", "attacker": i, "target": j})
+			# Remember the action and poise now: in a trade, applying the
+			# first hit clears the other attacker's action.
+			results.append({"type": "parry" if t.is_parrying() else "hit", "attacker": i, "target": j,
+				"action": f.action, "poise": attack_poise(f), "facing": f.facing, "melee": true})
 
-	# Remember each attacker's action and poise before any hit is applied: in a
-	# trade, applying the first hit clears the other attacker's action.
-	var attacks: Array[ActionData] = []
-	var poises: Array[int] = []
+	for p in projectiles:
+		for j in fighters.size():
+			var t := fighters[j]
+			if j == p.owner or t.status == FighterState.Status.KO or not projectile_touches(p, t):
+				continue
+			if t.is_invulnerable():
+				if not p.evaded_by.has(j):
+					p.evaded_by.append(j)
+					events.append({"type": "evade", "attacker": p.owner, "target": j})
+				continue
+			# A projectile hits one fighter and is gone.
+			p.ticks_left = 0
+			results.append({"type": "parry" if t.is_parrying() else "hit", "attacker": p.owner, "target": j,
+				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false})
+			break
+
 	for r in results:
-		attacks.append(fighters[r.attacker].action)
-		poises.append(attack_poise(fighters[r.attacker]))
-
-	for k in results.size():
-		var r := results[k]
 		var f := fighters[r.attacker]
 		var t := fighters[r.target]
-		var a := attacks[k]
+		var a: ActionData = r.action
 		# Already defeated by another hit this tick.
 		if t.status == FighterState.Status.KO:
 			continue
-		f.contact = true
-		# The attacker always freezes; the defender only if the attack's poise
-		# is enough to make it flinch.
-		var flinches := poises[k] >= t.stats.flinch_threshold()
-		f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
+		# A melee attacker always freezes; the defender only if the attack's
+		# poise is enough to make it flinch. Projectiles don't freeze their owner.
+		var flinches: bool = r.poise >= t.stats.flinch_threshold()
+		if r.melee:
+			f.contact = true
+			f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
 		if flinches:
 			t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
 		if r.type == "parry":
@@ -266,27 +299,33 @@ func _resolve_hits() -> void:
 			t.status = FighterState.Status.BLOCKSTUN
 			t.stun_ticks = a.blockstun
 			t.parry_immunity_ticks = a.blockstun + config.parry_immunity_frames
-			events.append(r)
+			events.append(_event(r))
 			continue
-		f.hit_landed = true
-		if f.chain_poise < 0:
-			f.chain_poise = a.poise
+		if r.melee:
+			f.hit_landed = true
+			if f.chain_poise < 0:
+				f.chain_poise = a.poise
 		var damage_milli := damage_after_defense_milli(a.damage, t)
 		t.health_milli = maxi(0, t.health_milli - damage_milli)
+		# Weapon attack damage restores Mana; Skill damage doesn't.
+		if not a.is_skill:
+			f.mana_milli = mini(f.stats.max_mana * 1000,
+				f.mana_milli + damage_milli * config.mana_gain_percent / 100)
 		t.parry_immunity_ticks = 0
-		r["damage"] = (damage_milli + 500) / 1000
+		var e := _event(r)
+		e["damage"] = (damage_milli + 500) / 1000
 		# A hit while still in hitstun continues the combo; otherwise one starts.
 		t.combo_hits = t.combo_hits + 1 if t.status == FighterState.Status.HITSTUN else 1
 		if flinches:
 			t.clear_action()
 			t.buffered = null
 			t.status = FighterState.Status.HITSTUN
-			# Push back (or pull in) along the attacker's facing.
-			t.push_total = Facing.VECTORS[f.facing] * a.push_distance * UNITS_PER_PX / Facing.SCALE
+			# Push back (or pull in) along the attacker's (or projectile's) facing.
+			t.push_total = Facing.VECTORS[r.facing] * a.push_distance * UNITS_PER_PX / Facing.SCALE
 			t.push_frames = maxi(1, a.push_frames)
 			t.push_done = 0
 			t.stun_ticks = a.hitstun
-		events.append(r)
+		events.append(e)
 		if t.health_milli == 0:
 			events.append({"type": "ko", "target": r.target})
 			if t.stats.refill_on_ko:
@@ -296,6 +335,54 @@ func _resolve_hits() -> void:
 				t.buffered = null
 				t.buffer_ticks = 0
 				t.status = FighterState.Status.KO
+
+
+## The public part of a hit result, for the view.
+static func _event(r: Dictionary) -> Dictionary:
+	return {"type": r.type, "attacker": r.attacker, "target": r.target}
+
+
+# --- Projectiles ---
+
+## Fires the projectile of any action on its first active frame.
+func _spawn_projectiles() -> void:
+	for i in fighters.size():
+		var f := fighters[i]
+		if (f.status != FighterState.Status.ACTION or f.action.projectile == null
+				or f.hitstop_ticks > 0 or f.action_tick != f.action.startup):
+			continue
+		var data := f.action.projectile
+		var p := ProjectileState.new()
+		p.owner = i
+		p.action = f.action
+		p.facing = f.facing
+		p.poise = attack_poise(f)
+		p.ticks_left = data.lifetime
+		p.pos = f.pos + Facing.VECTORS[f.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE
+		projectiles.append(p)
+
+
+func _move_projectiles() -> void:
+	for p in projectiles:
+		p.pos += Facing.VECTORS[p.facing] * _units_per_tick(p.action.projectile.speed) / Facing.SCALE
+
+
+## Removes projectiles that hit something, ran out of time or left the arena.
+func _expire_projectiles() -> void:
+	var hw := config.arena_half_width * UNITS_PER_PX
+	var hh := config.arena_half_height * UNITS_PER_PX
+	var kept: Array[ProjectileState] = []
+	for p in projectiles:
+		p.ticks_left -= 1
+		if p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh:
+			kept.append(p)
+	projectiles = kept
+
+
+func projectile_touches(p: ProjectileState, t: FighterState) -> bool:
+	var d := t.pos - p.pos
+	var reach := (p.action.projectile.radius + t.stats.body_radius) * UNITS_PER_PX
+	return d.x * d.x + d.y * d.y <= reach * reach
 
 
 ## Damage (×1000) an attack deals to `t` after its armor's defense.
@@ -368,6 +455,8 @@ func _advance_timers(f: FighterState) -> void:
 			f.stamina_milli + f.stats.stamina_regen_per_second * 1000 / TICKS_PER_SECOND)
 	f.health_milli = mini(f.stats.max_health * 1000,
 		f.health_milli + f.stats.health_regen_per_second * 1000 / TICKS_PER_SECOND)
+	f.mana_milli = mini(f.stats.max_mana * 1000,
+		f.mana_milli + f.stats.mana_regen_per_second * 1000 / TICKS_PER_SECOND)
 
 	if f.buffer_ticks > 0 and not frozen:
 		f.buffer_ticks -= 1
@@ -380,7 +469,8 @@ func _separate_fighters() -> void:
 		for j in range(i + 1, fighters.size()):
 			var a := fighters[i]
 			var b := fighters[j]
-			if a.status == FighterState.Status.KO or b.status == FighterState.Status.KO:
+			if (a.status == FighterState.Status.KO or b.status == FighterState.Status.KO
+					or _passing_through(a) or _passing_through(b)):
 				continue
 			var min_dist := (a.stats.body_radius + b.stats.body_radius) * UNITS_PER_PX
 			var d := b.pos - a.pos
@@ -395,6 +485,14 @@ func _separate_fighters() -> void:
 				push = d * (min_dist - dist) / dist
 			a.pos -= push / 2
 			b.pos += push - push / 2
+
+
+## In the movement frames of an action that passes through other fighters.
+func _passing_through(f: FighterState) -> bool:
+	if f.status != FighterState.Status.ACTION or not f.action.pass_through:
+		return false
+	var k := f.action_tick - f.action.move_start
+	return k >= 0 and k < f.action.move_frames
 
 
 func _clamp_to_arena(f: FighterState) -> void:
@@ -475,4 +573,6 @@ func snapshot() -> String:
 	var parts: Array[String] = ["%d|%d|%d" % [tick, rng_state, next_action_serial]]
 	for f in fighters:
 		parts.append(f.snapshot())
+	for p in projectiles:
+		parts.append(p.snapshot())
 	return "\n".join(parts)
