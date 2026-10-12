@@ -16,7 +16,7 @@ Target: **Mac and Windows first**. Long term, also **PlayStation, Xbox, Switch, 
 ## How the Simulation Works
 - `CombatSim.step()` advances exactly one tick. Order within a tick:
   1. Read input: every fighter's input (player or AI) is decided from the same state first, then applied. Start buffered actions if allowed (including cancels), otherwise move.
-  2. Apply action movement (e.g. the dodge dash during SF and AF).
+  2. Apply action movement (e.g. the dodge dash, the hook's step) and pushes from earlier hits. Both pause during hitstop.
   3. Resolve hits. All connections are collected first, then applied, so two attacks landing on the same tick **trade**. Contact starts the hit freeze (hitstop) on both fighters.
   4. Advance action and stun timers, regenerate Health and Stamina. Fighters in hitstop skip the timers and the buffer countdown; their presses are still buffered, and nothing starts until the freeze ends.
   5. Push overlapping fighters apart and keep them inside the arena.

@@ -113,3 +113,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: Gatlings only by repeating the button that started the chain; they are the only cancels between attacks. Other attack presses wait for the current attack to end, so manual combos (links) are possible where frame data allows.
 - 2026-10-12: Heavy links into light at point blank (heavy hit then light, then a new light gatling). No other links for now. The current Fists frame data already gives this.
 - 2026-10-12: On-screen combo counter: hits landed while the target is still in hitstun, shown on the attacker's side.
+- 2026-10-12: Actions can move the character (distance, start frame, frames). The Fists medium is a hook that steps forward.
+- 2026-10-12: Each attack has its own push back (positive) or push in (negative), applied only when the attack makes the target flinch.
