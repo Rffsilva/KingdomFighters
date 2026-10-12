@@ -27,6 +27,9 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## the defense when the main hand also holds a weapon. Ignored next to a
 ## two-handed weapon.
 @export var off_hand: WeaponData
+## The second weapon set, switched to in combat (RT + LT).
+@export var weapon_2: WeaponData
+@export var off_hand_2: WeaponData
 @export var dodge: ActionData
 
 ## Skills on X, B and Y, in that order. Empty entries mean no Skill.
@@ -55,6 +58,15 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## When above 0, the fighter is a training dummy that presses light attack
 ## toward the nearest fighter every this many ticks.
 @export var ai_attack_interval := 0
+
+
+## The main-hand and off-hand weapons of weapon set `set` (0 or 1).
+func main_hand(set: int) -> WeaponData:
+	return weapon_2 if set == 1 else weapon
+
+
+func off_hand_of(set: int) -> WeaponData:
+	return off_hand_2 if set == 1 else off_hand
 
 
 ## The armor pieces worn, in slot order (empty slots left out).

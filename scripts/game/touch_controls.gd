@@ -32,6 +32,7 @@ const BUTTONS := [
 	{"action": "skill_y", "label": "Y\nDP", "pos": Vector2(1130, 475), "r": 38.0},
 	{"action": "super_1", "label": "Super\n1", "pos": Vector2(1065, 330), "r": 32.0},
 	{"action": "super_2", "label": "Super\n2", "pos": Vector2(1160, 330), "r": 32.0},
+	{"action": "weapon_swap", "label": "Swap", "pos": Vector2(1228, 330), "r": 28.0},
 	{"action": "ultimate", "label": "Ult", "pos": Vector2(1112, 250), "r": 32.0},
 	{"action": "menu", "label": "Menu", "pos": Vector2(1240, 160), "r": 26.0},
 	{"action": "reset", "label": "Reset", "pos": Vector2(1240, 220), "r": 26.0},

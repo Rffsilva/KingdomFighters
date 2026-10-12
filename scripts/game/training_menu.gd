@@ -184,6 +184,10 @@ func _build_character_tab() -> Control:
 		func(w): room.loadout_weapon = w)
 	_add_resource_choice(grid, "Off hand", off_hand, "Empty", room.loadout_off_hand,
 		func(w): room.loadout_off_hand = w)
+	_add_resource_choice(grid, "Set 2 main hand (RT + LT)", main_hand, "Empty", room.loadout_weapon_2,
+		func(w): room.loadout_weapon_2 = w)
+	_add_resource_choice(grid, "Set 2 off hand", off_hand, "Empty", room.loadout_off_hand_2,
+		func(w): room.loadout_off_hand_2 = w)
 
 	var slot_names := ["Helm", "Gloves", "Chest", "Pants"]
 	for slot in slot_names.size():

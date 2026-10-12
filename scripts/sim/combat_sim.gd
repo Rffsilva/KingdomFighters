@@ -56,6 +56,7 @@ func step(inputs: Array[SimInput]) -> void:
 	for f in fighters:
 		_apply_action_motion(f)
 		_apply_push(f)
+	_swap_weapons()
 	_spawn_projectiles()
 	_move_projectiles()
 	_resolve_hits()
@@ -108,6 +109,8 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	for k in mini(super_buttons.size(), f.stats.supers.size()):
 		if super_buttons[k] and f.stats.supers[k]:
 			return f.stats.supers[k]
+	if input.weapon_swap and config.weapon_swap:
+		return config.weapon_swap
 	if input.dodge and f.stats.dodge:
 		return f.stats.dodge
 	var w := weapon_of(f)
@@ -135,8 +138,8 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 ## - a weapon in each hand: light and heavy from the main hand, medium and
 ##   defense from the off hand.
 func weapon_of(f: FighterState) -> WeaponData:
-	var main := f.stats.weapon
-	var off := f.stats.off_hand
+	var main := f.main_hand()
+	var off := f.off_hand()
 	if main and main.two_handed:
 		off = null
 	if main == null and off == null:
@@ -187,7 +190,11 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 				and f.action.kind == ActionData.Kind.ATTACK
 				and f.action.dodge_cancel_on_hit
 				and f.hit_landed)
-			return (dodge_cancel or (chain and is_gatling(f, a)) or is_skill_cancel(f, a)
+			# The weapon swap (RT + LT) replaces an action still in its SF:
+			# the two-button input rule.
+			var swap_cancel := (a.kind == ActionData.Kind.WEAPON_SWAP and not f.action.is_special
+				and f.phase() == FighterState.Phase.STARTUP)
+			return (dodge_cancel or swap_cancel or (chain and is_gatling(f, a)) or is_skill_cancel(f, a)
 				or is_special_cancel(f, a))
 	return false
 
@@ -293,9 +300,9 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		# the medium again continues its chain.
 		if a.is_guard_counter:
 			f.chain_start = weapon_of(f).medium_attack
-	# A Super or Ultimate replacing an action still in its SF gives back what
+	# A Super, Ultimate or weapon swap replacing an action still in its SF gives back what
 	# that action cost: it never came out.
-	if (a.special_cost > 0 and f.status == FighterState.Status.ACTION
+	if ((a.special_cost > 0 or a.kind == ActionData.Kind.WEAPON_SWAP) and f.status == FighterState.Status.ACTION
 			and f.phase() == FighterState.Phase.STARTUP):
 		f.stamina_milli += f.paid_stamina_milli
 		f.mana_milli += f.paid_mana_milli
@@ -522,6 +529,16 @@ func _push(t: FighterState, facing: int, a: ActionData) -> void:
 ## The public part of a hit result, for the view.
 static func _event(r: Dictionary) -> Dictionary:
 	return {"type": r.type, "attacker": r.attacker, "target": r.target}
+
+
+# --- Weapon sets ---
+
+## Switches weapon sets on a weapon swap's first active frame.
+func _swap_weapons() -> void:
+	for f in fighters:
+		if (f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.WEAPON_SWAP
+				and f.hitstop_ticks == 0 and f.action_tick == f.action.startup):
+			f.weapon_set = 1 - f.weapon_set
 
 
 # --- Projectiles ---

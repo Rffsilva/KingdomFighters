@@ -1,7 +1,8 @@
 # Decisions, Open Questions and Later
 
 ## Open Questions
-_(None right now. Add new ones here as they come up.)_
+- **Potions** (dropped by monsters, picked up by walking over them): which kinds (Health only, or Stamina and Mana too)? Since there's no button to drink them, does a potion take effect **on pickup**, or is it stored and used some other way? Drop chance per monster or per rank (a variable)? Do potions on the floor disappear after a while? What happens to them in co-op (first to walk over it)?
+- **Unique item**: it lost its D-pad button. Keep it with another input, or drop the idea?
 
 ## Later
 - **Perfect parry / block**: a bonus for defending within the first few AF.
@@ -33,7 +34,7 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: 4 resources: Health, Stamina (attacks, dodges), Mana (skills), Special (Specials). _(Stamina costs extended below.)_
 - 2026-10-11: Attack damage restores Mana and builds Special. Skill damage builds Special only.
 - 2026-10-11: Every weapon, skill and Special scales with stats.
-- 2026-10-11: Arcade sticks are not supported. Gamepad is the target.
+- 2026-10-11: _(Replaced below.)_ Arcade sticks are not supported. Gamepad is the target.
 - 2026-10-11: Frame notation is SF / AF / RF.
 - 2026-10-11: Setting is a single kingdom, medieval with fantasy elements (magic).
 - 2026-10-11: Every weapon has 3 attacks and 1 defense. One-handed weapons go in either hand. Dual wielding: light and heavy from the main hand, off-hand attack and defense from the off hand. Single weapon: all four from it.
@@ -145,3 +146,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: First sword and shield: the Arming Sword (one-handed) and the Round Shield (Shield Bash on LB, Shield Block on LT).
 - 2026-10-12: Block simplified: shields block instead of parrying (no parry window, no BF / BRF). A block is SF, AF (a minimum, held as long as the button is), RF (heavier than a parry). After a blocked hit, a 5-frame guard cancel window (after the hit freeze) lets the defender cancel the blockstun into the shield's **guard counter** (LB: the shield's medium with 10 invulnerable frames) or a **block dash** (dodge). Each shield carries its own counter. This answers how to punish after a block.
 - 2026-10-12: The guard counter is the medium attack with invulnerability, so it gatlings like the medium (LB again → heavy). Turtling isn't a concern: the attacker can parry the counter and punish it.
+- 2026-10-12: The D-pad no longer has item or weapon functions: it moves the character, as an alternative to the left stick. **Arcade sticks are supported** again. Switching weapon sets moves to **RT + LT** (keyboard I + K, a touch button), an Action like the others; can be changed later.
+- 2026-10-12: No consumable slots. Instead, **monsters have a chance to drop potions**, picked up by walking over them. Potions are the only drops during a mission; the rest of the loot stays in the end chest. Details open.

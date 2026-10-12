@@ -159,6 +159,9 @@ func _init() -> void:
 		test_guard_counter_needs_a_blocked_hit,
 		test_guard_counter_gatlings_into_the_heavy,
 		test_sword_and_shield_gatling_is_a_true_combo,
+		test_weapon_swap_switches_sets_on_its_first_af,
+		test_weapon_swap_replaces_an_action_in_its_sf,
+		test_weapon_swap_does_not_cancel_after_sf,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -228,6 +231,7 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.super_1 = button == "s1"
 	input.super_2 = button == "s2"
 	input.ultimate = button == "ult"
+	input.weapon_swap = button == "swap"
 	return input
 
 
@@ -2330,3 +2334,48 @@ func test_sword_and_shield_gatling_is_a_true_combo() -> void:
 	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage - heavy.damage,
 		"all three hit")
 	_check(sim.fighters[0].chain_length == 3, "chain length is 3")
+
+
+# --- Weapon sets ---
+
+## Player with the sword and shield in set 1 and the Spear in set 2.
+func _two_sets_sim() -> CombatSim:
+	var sim := _hands_sim(SWORD, SHIELD, 200)
+	sim.fighters[0].stats.weapon_2 = SPEAR
+	return sim
+
+
+func test_weapon_swap_switches_sets_on_its_first_af() -> void:
+	var sim := _two_sets_sim()
+	var player := sim.fighters[0]
+	var swap := CONFIG.weapon_swap
+	_run(sim, swap.startup, {0: [_input("swap"), null]})
+	_check(player.action == swap and player.weapon_set == 0, "still set 1 during SF")
+	_run(sim, 1)
+	_check(player.weapon_set == 1 and sim.weapon_of(player) == SPEAR, "set 2 from the first AF frame")
+	_run(sim, swap.total_frames())
+	_check(player.status == FighterState.Status.FREE, "free after the swap's RF")
+	_run(sim, 1, {sim.tick: [_input("heavy"), null]})
+	_check(player.action == SPEAR.heavy_attack, "attacks come from set 2")
+	_run(sim, 80)
+	_run(sim, swap.startup + 1, {sim.tick: [_input("swap"), null]})
+	_check(player.weapon_set == 0 and sim.weapon_of(player).light_attack == SWORD.light_attack, "and back")
+
+
+func test_weapon_swap_replaces_an_action_in_its_sf() -> void:
+	var sim := _two_sets_sim()
+	var player := sim.fighters[0]
+	var stamina := player.stamina_milli
+	_run(sim, 1, {0: [_input("heavy"), null]})
+	_check(player.action == SWORD.heavy_attack, "heavy started")
+	_run(sim, 1, {1: [_input("swap"), null]})
+	_check(player.action == CONFIG.weapon_swap, "RT then LT: the swap replaces the heavy in its SF")
+	_check(player.stamina_milli == stamina, "the heavy's Stamina is given back")
+
+
+func test_weapon_swap_does_not_cancel_after_sf() -> void:
+	var sim := _two_sets_sim()
+	var player := sim.fighters[0]
+	var light := SWORD.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null], light.startup: [_input("swap"), null]})
+	_check(player.action == light and player.weapon_set == 0, "no swap out of an attack's AF")

@@ -12,6 +12,8 @@ extends Resource
 @export var parry_immunity_frames := 10
 ## The weapon of any fighter with no weapon equipped.
 @export var default_weapon: WeaponData
+## Switching between the 2 weapon sets (RT + LT): an Action like any other.
+@export var weapon_swap: ActionData
 ## Stamina cost of attacks after the first in a gatling chain, in percent.
 @export var gatling_stamina_percent := 120
 ## Damage taken is multiplied by scale / (scale + total defense): with a
