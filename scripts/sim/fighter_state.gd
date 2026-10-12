@@ -4,7 +4,8 @@ extends RefCounted
 ## Positions are in sim units (1 pixel = CombatSim.UNITS_PER_PX units).
 ## Health and stamina are stored ×1000 so per-tick regen stays an integer.
 
-enum Status { FREE, ACTION, HITSTUN, BLOCKSTUN }
+## KO = defeated: can't act or be hit (only without refill_on_ko).
+enum Status { FREE, ACTION, HITSTUN, BLOCKSTUN, KO }
 enum Phase { NONE, STARTUP, ACTIVE, RECOVERY }
 
 var stats: FighterStats
@@ -16,6 +17,9 @@ var stamina_milli := 0
 var status := Status.FREE
 var action: ActionData
 var action_tick := 0
+## Unique number of the current action, across all fighters. Lets the AI
+## react to each action once.
+var action_serial := 0
 ## The current action connected with a hit (enables on-hit cancels).
 var hit_landed := false
 ## The current action connected, on hit or on block.
@@ -38,6 +42,20 @@ var hitstop_ticks := 0
 ## (including the current one) it stays in the buffer.
 var buffered: ActionData
 var buffer_ticks := 0
+
+## AI memory (only used when stats.ai is set). Kept here so a snapshot
+## holds the whole state of the sim.
+var ai_mode := 0
+## Ticks left before the AI picks its next attack.
+var ai_cooldown := 0
+## The attack the AI is closing in to use.
+var ai_intent: ActionData
+## Backing off to regain Stamina.
+var ai_recovering := false
+## Serials of the last actions the AI already rolled a reaction for.
+var ai_defend_serial := 0
+var ai_punish_serial := 0
+var ai_combo_serial := 0
 
 
 func _init(fighter_stats: FighterStats) -> void:
@@ -87,8 +105,10 @@ func clear_action() -> void:
 
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
-	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%d" % [
+	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
 		pos, facing, health_milli, stamina_milli, status,
 		action.id if action else &"-", action_tick, stun_ticks, buffer_ticks,
-		chain_length, chain_poise, hitstop_ticks,
+		chain_length, chain_poise, hitstop_ticks, action_serial,
+		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_recovering,
+		ai_defend_serial, ai_punish_serial, ai_combo_serial,
 	]

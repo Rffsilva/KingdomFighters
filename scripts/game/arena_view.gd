@@ -16,6 +16,7 @@ const HITBOX_STARTUP_COLOR := Color(1.0, 0.85, 0.2, 0.9)
 const PARRY_COLOR := Color("6ec6ff")
 const HITSTUN_COLOR := Color("ff5a5a")
 const BLOCKSTUN_COLOR := Color("8fc9ff")
+const KO_COLOR := Color("55525e")
 
 var sim: CombatSim
 var show_hitboxes := true
@@ -115,7 +116,9 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 	var center := base - Vector2(0, r * 1.3)
 	var color := FIGHTER_COLORS[i % FIGHTER_COLORS.size()]
-	if f.is_invulnerable():
+	if f.status == FighterState.Status.KO:
+		color = KO_COLOR
+	elif f.is_invulnerable():
 		color = Color.WHITE
 	elif f.status == FighterState.Status.HITSTUN:
 		color = HITSTUN_COLOR
@@ -166,10 +169,17 @@ func _draw_hud() -> void:
 		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.stats.max_health, HITSTUN_COLOR)
 		_text(Vector2(940, 66), _status_text(dummy), 16)
 		var interval := dummy.stats.ai_attack_interval
-		if interval > 0:
+		if dummy.stats.ai:
+			var mode: String = EnemyAi.Mode.keys()[dummy.ai_mode]
+			var text := "AI: %s" % mode.capitalize()
+			if dummy.ai_intent:
+				text += "  (going for %s)" % dummy.ai_intent.display_name
+			_text(Vector2(940, 88), text, 16)
+		elif interval > 0:
 			_text(Vector2(940, 88), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
 		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.rank]
 		_text(Vector2(940, 110), "Rank: %s  (F2 to change)" % rank_name.capitalize(), 16)
+		_text(Vector2(940, 132), "F6: switch opponent", 16, Color(1, 1, 1, 0.7))
 
 	var header := "Tick %d" % sim.tick
 	if paused:
@@ -179,7 +189,7 @@ func _draw_hud() -> void:
 	_text(Vector2(500, 30), header, 16)
 	_text(Vector2(20, 700),
 		"Move: stick / WASD   Light: RB / J   Medium: LB / L   Heavy: RT / I   Parry: LT / K   Dodge: A / Space"
-		+ "     F1 hitboxes  F2 rank  F3 pause  F4 step  F5 reset", 14, Color(1, 1, 1, 0.6))
+		+ "     F1 hitboxes  F2 rank  F3 pause  F4 step  F5 reset  F6 opponent", 14, Color(1, 1, 1, 0.6))
 
 
 func _status_text(f: FighterState) -> String:
@@ -191,6 +201,8 @@ func _status_text(f: FighterState) -> String:
 
 func _state_text(f: FighterState) -> String:
 	match f.status:
+		FighterState.Status.KO:
+			return "DEFEATED  (F5 to reset)"
 		FighterState.Status.HITSTUN:
 			return "HITSTUN  %d" % f.stun_ticks
 		FighterState.Status.BLOCKSTUN:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/club/club.tres" id="2_weapon"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="3_dodge"]
+[ext_resource type="Resource" path="res://data/ai/brigand.tres" id="4_ai"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Brigand"
+max_health = 120
+max_stamina = 100
+health_regen_per_second = 0
+stamina_regen_per_second = 25
+move_speed = 120
+body_radius = 17
+rank = 0
+weapon = ExtResource("2_weapon")
+dodge = ExtResource("3_dodge")
+ai = ExtResource("4_ai")
+refill_on_ko = false
+ai_attack_interval = 0

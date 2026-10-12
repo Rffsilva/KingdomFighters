@@ -6,16 +6,22 @@ extends RefCounted
 
 const TICKS_PER_SECOND := 60
 const UNITS_PER_PX := 100
+const RNG_MASK := 0x7fffffff
 
 var config: SimConfig
 var fighters: Array[FighterState] = []
 var tick := 0
 ## What happened during the last step: hits, parries, evades, KOs.
 var events: Array[Dictionary] = []
+## State of the random number generator used by the AI. Same seed, same match.
+var rng_state := 1
+## Serial number given to the next action that starts, across all fighters.
+var next_action_serial := 1
 
 
-func _init(sim_config: SimConfig) -> void:
+func _init(sim_config: SimConfig, rng_seed := 1) -> void:
 	config = sim_config
+	rng_state = rng_seed & RNG_MASK
 
 
 func add_fighter(stats: FighterStats, pos_px: Vector2i, facing: int) -> int:
@@ -30,15 +36,22 @@ func add_fighter(stats: FighterStats, pos_px: Vector2i, facing: int) -> int:
 ## mean no input. AI-controlled fighters ignore their entry.
 func step(inputs: Array[SimInput]) -> void:
 	events.clear()
+	# Every fighter decides from the same state before anyone acts, so the
+	# order of the fighters doesn't matter.
+	var resolved: Array[SimInput] = []
 	for i in fighters.size():
 		var input: SimInput
-		if fighters[i].stats.ai_attack_interval > 0:
+		if fighters[i].stats.ai:
+			input = EnemyAi.think(self, i)
+		elif fighters[i].stats.ai_attack_interval > 0:
 			input = _ai_input(i)
 		elif i < inputs.size() and inputs[i] != null:
 			input = inputs[i]
 		else:
 			input = SimInput.new()
-		_handle_input(fighters[i], input)
+		resolved.append(input)
+	for i in fighters.size():
+		_handle_input(fighters[i], resolved[i])
 	for f in fighters:
 		_apply_action_motion(f)
 	_resolve_hits()
@@ -53,6 +66,8 @@ func step(inputs: Array[SimInput]) -> void:
 # --- Input and actions ---
 
 func _handle_input(f: FighterState, input: SimInput) -> void:
+	if f.status == FighterState.Status.KO:
+		return
 	var pressed := _pressed_action(f, input)
 	if pressed:
 		f.buffered = pressed
@@ -144,6 +159,8 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	f.clear_action()
 	f.status = FighterState.Status.ACTION
 	f.action = a
+	f.action_serial = next_action_serial
+	next_action_serial += 1
 	f.stamina_milli -= cost
 
 
@@ -169,7 +186,7 @@ func _resolve_hits() -> void:
 			if j == i or f.connected_with.has(j):
 				continue
 			var t := fighters[j]
-			if not hitbox_contains(f, t):
+			if t.status == FighterState.Status.KO or not hitbox_contains(f, t):
 				continue
 			if t.is_invulnerable():
 				if not f.evaded_by.has(j):
@@ -192,6 +209,9 @@ func _resolve_hits() -> void:
 		var f := fighters[r.attacker]
 		var t := fighters[r.target]
 		var a := attacks[k]
+		# Already defeated by another hit this tick.
+		if t.status == FighterState.Status.KO:
+			continue
 		f.contact = true
 		# The attacker always freezes; the defender only if the attack's poise
 		# is enough to make it flinch.
@@ -220,6 +240,11 @@ func _resolve_hits() -> void:
 			events.append({"type": "ko", "target": r.target})
 			if t.stats.refill_on_ko:
 				t.health_milli = t.stats.max_health * 1000
+			else:
+				t.clear_action()
+				t.buffered = null
+				t.buffer_ticks = 0
+				t.status = FighterState.Status.KO
 
 
 ## The poise the fighter's current attack hits with: a gatling chain keeps the
@@ -258,6 +283,9 @@ func hitbox_corners(f: FighterState) -> Array[Vector2i]:
 # --- Timers, regen, collisions ---
 
 func _advance_timers(f: FighterState) -> void:
+	if f.status == FighterState.Status.KO:
+		f.hitstop_ticks = maxi(0, f.hitstop_ticks - 1)
+		return
 	# Stamina doesn't regenerate during any frame of an action that costs it.
 	var regen_stamina := not (f.status == FighterState.Status.ACTION and f.action.stamina_cost > 0)
 	# During hit freeze, action and stun timers and the buffer countdown pause.
@@ -293,6 +321,8 @@ func _separate_fighters() -> void:
 		for j in range(i + 1, fighters.size()):
 			var a := fighters[i]
 			var b := fighters[j]
+			if a.status == FighterState.Status.KO or b.status == FighterState.Status.KO:
+				continue
 			var min_dist := (a.stats.body_radius + b.stats.body_radius) * UNITS_PER_PX
 			var d := b.pos - a.pos
 			var dist_sq := d.x * d.x + d.y * d.y
@@ -323,16 +353,7 @@ func _ai_input(i: int) -> SimInput:
 	var f := fighters[i]
 	if (tick + 1) % f.stats.ai_attack_interval != 0:
 		return input
-	var nearest := -1
-	var best := 0
-	for j in fighters.size():
-		if j == i:
-			continue
-		var d := fighters[j].pos - f.pos
-		var dist_sq := d.x * d.x + d.y * d.y
-		if nearest == -1 or dist_sq < best:
-			nearest = j
-			best = dist_sq
+	var nearest := nearest_opponent(i)
 	if nearest != -1:
 		var d := fighters[nearest].pos - f.pos
 		input.move_dir = Facing.from_offset(d.x, d.y)
@@ -341,6 +362,39 @@ func _ai_input(i: int) -> SimInput:
 
 
 # --- Helpers ---
+
+## The closest fighter to fighters[i] that isn't defeated, or -1.
+func nearest_opponent(i: int) -> int:
+	var nearest := -1
+	var best := 0
+	for j in fighters.size():
+		if j == i or fighters[j].status == FighterState.Status.KO:
+			continue
+		var d := fighters[j].pos - fighters[i].pos
+		var dist_sq := d.x * d.x + d.y * d.y
+		if nearest == -1 or dist_sq < best:
+			nearest = j
+			best = dist_sq
+	return nearest
+
+
+## Distance between two fighters' body edges, in pixels. An attack reaches
+## when this is at most its reach.
+func gap_px(a: FighterState, b: FighterState) -> int:
+	var d := b.pos - a.pos
+	return isqrt(d.x * d.x + d.y * d.y) / UNITS_PER_PX - a.stats.body_radius - b.stats.body_radius
+
+
+## A random number from 0 to 99.
+func roll_percent() -> int:
+	return roll_range(0, 99)
+
+
+## A random number from lo to hi, both included. Integer-only LCG, so it
+## gives the same numbers on every machine.
+func roll_range(lo: int, hi: int) -> int:
+	rng_state = (rng_state * 1103515245 + 12345) & RNG_MASK
+	return lo + (rng_state >> 16) % (hi - lo + 1)
 
 func _units_per_tick(px_per_second: int) -> int:
 	return px_per_second * UNITS_PER_PX / TICKS_PER_SECOND
@@ -359,7 +413,7 @@ static func isqrt(n: int) -> int:
 
 ## A stable text dump of the whole sim, used to check determinism.
 func snapshot() -> String:
-	var parts: Array[String] = [str(tick)]
+	var parts: Array[String] = ["%d|%d|%d" % [tick, rng_state, next_action_serial]]
 	for f in fighters:
 		parts.append(f.snapshot())
 	return "\n".join(parts)

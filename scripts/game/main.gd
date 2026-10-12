@@ -5,6 +5,9 @@ extends Node2D
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
+## Opponents F6 cycles through.
+const OPPONENTS: Array[FighterStats] = [BRIGAND, DUMMY]
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 
 var sim: CombatSim
@@ -12,6 +15,7 @@ var view: ArenaView
 var paused := false
 var step_once := false
 var dummy_rank := FighterStats.Rank.NORMAL
+var opponent_index := 0
 
 
 func _ready() -> void:
@@ -24,11 +28,13 @@ func _ready() -> void:
 
 
 func _reset() -> void:
-	sim = CombatSim.new(CONFIG)
+	# A new seed each match: the AI plays differently, but the match itself
+	# stays deterministic.
+	sim = CombatSim.new(CONFIG, randi())
 	sim.add_fighter(PLAYER, Vector2i(-120, 0), 0)
-	var dummy: FighterStats = DUMMY.duplicate()
-	dummy.rank = dummy_rank
-	sim.add_fighter(dummy, Vector2i(80, 0), 4)
+	var opponent: FighterStats = OPPONENTS[opponent_index].duplicate()
+	opponent.rank = dummy_rank
+	sim.add_fighter(opponent, Vector2i(80, 0), 4)
 	view.sim = sim
 	view.clear_popups()
 
@@ -67,3 +73,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("debug_dummy_rank"):
 		dummy_rank = ((dummy_rank + 1) % FighterStats.Rank.size()) as FighterStats.Rank
 		sim.fighters[1].stats.rank = dummy_rank
+	elif event.is_action_pressed("debug_opponent"):
+		opponent_index = (opponent_index + 1) % OPPONENTS.size()
+		_reset()
