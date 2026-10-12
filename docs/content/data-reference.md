@@ -34,6 +34,7 @@ Every move: weapon attacks, parries, the dodge, Skills, Supers, Ultimates and th
 | `hitstun`, `blockstun` | Frames the target is stunned on hit / on parry or block. |
 | `poise` | Which ranks flinch. Weapon attacks: light, medium, heavy by slot. Skills: light, medium or heavy. Supers: SUPER. Ultimates: ULTIMATE. |
 | `hitstop` | Frames both fighters freeze on contact (defender only if it flinches). Fists: 8 / 10 / 12. |
+| `area_radius` | When above 0, the hitbox is a circle of this radius around the user instead of a rectangle in front (an area attack). Targets are pushed away from the user. |
 | `reach`, `half_width` | Melee hitbox: `reach` px in front of the body edge, `half_width` px to each side. 0 for projectile moves and parries. |
 | `auto_face_range` | Proximity lock: turn toward an opponent this close when starting. **Light attacks only** (Fists 45, Club 50). |
 | `dodge_cancel_on_hit` | Can dodge-cancel on hit. Keep `true` (design rule). |
@@ -46,6 +47,7 @@ Every move: weapon attacks, parries, the dodge, Skills, Supers, Ultimates and th
 | `is_special` | `true` on Supers, Ultimates and every follow-up they chain into. |
 | `cancels_anything` | The Ultimate: cancels any action, even on whiff. Ultimates only. |
 | `contact_buff` | A `BuffData` applied to the attacker on contact (hit or block). |
+| `self_buff` | A `BuffData` applied to the user on the action's first AF frame, hit or miss. |
 | `next_action` | Starts by itself when this action ends, free (a finisher). Its `startup` begins right after this action's last frame. |
 | `block_stamina_drain_per_second`, `block_arc`, `guard_cancel_frames`, `guard_counter` | BLOCK only: Stamina per second while held past the AF (the AF is the minimum block), directions covered on each side of the facing, frames after a blocked hit (after the hit freeze) when LB gives `guard_counter` or the dodge cancels the blockstun. |
 | `is_guard_counter` | The action only starts in a guard cancel window (e.g. the Shield Counter). It stands for the medium attack: give it the medium's gatling slot, and pressing LB again continues the chain. |
@@ -75,6 +77,9 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 | `duration` | Frames (1200 = 20 s). |
 | `poise_bonus` | Ranks added when attacked (1: a Normal-rank fighter ignores light attacks). |
 | `cost_percent` | Stamina and Mana costs × this % (25 = 75% cheaper). |
+| `move_speed_percent` | Movement speed in percent (130 = 30% faster). |
+| `action_speed_percent` | Attacks and Skills play their SF and RF this much faster (AF unchanged). |
+| `hit_bonus_damage` | Extra damage on every hit of a weapon attack or Skill (a small lightning strike). |
 | `refill_stamina`, `refill_mana` | Refill to full when applied. |
 
 ## WeaponData (`scripts/sim/weapon_data.gd`)
