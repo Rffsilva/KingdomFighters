@@ -20,6 +20,11 @@ const PARRY_COLOR := Color("6ec6ff")
 const HITSTUN_COLOR := Color("ff5a5a")
 const BLOCKSTUN_COLOR := Color("8fc9ff")
 const KO_COLOR := Color("55525e")
+const MANA_COLOR := Color("5b8def")
+const FIREBALL_COLOR := Color("ff8c3a")
+const FIREBALL_CORE := Color("ffe08a")
+const LIGHTNING_COLOR := Color("e8f4ff")
+const LIGHTNING_GLOW := Color(0.45, 0.7, 1.0, 0.45)
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 # Sprite tints by state.
 const INVULNERABLE_TINT := Color(1.0, 1.0, 1.0, 0.45)
@@ -83,7 +88,11 @@ func on_step(events: Array[Dictionary]) -> void:
 			"parry":
 				_popups.append(_popup("PARRY", target.pos, PARRY_COLOR))
 			"evade":
-				var text := "IMMUNE" if target.parry_immunity_ticks > 0 else "DODGED"
+				var text := "DODGED"
+				if target.parry_immunity_ticks > 0:
+					text = "IMMUNE"
+				elif target.in_invulnerable_frames():
+					text = "INVULNERABLE"
 				_popups.append(_popup(text, target.pos, Color.WHITE))
 			"ko":
 				_popups.append(_popup("KO", target.pos, Color.GOLD))
@@ -105,6 +114,7 @@ func _draw() -> void:
 	order.sort_custom(func(a, b): return sim.fighters[a].pos.y < sim.fighters[b].pos.y)
 	for i in order:
 		_draw_fighter(i, sim.fighters[i])
+	_draw_projectiles()
 	_draw_popups()
 	_draw_hud()
 	_draw_combos()
@@ -141,7 +151,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 	var p := f.phase()
-	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK:
+	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.has_melee_hitbox():
 		var pts := PackedVector2Array()
 		for c in sim.hitbox_corners(f):
 			pts.append(to_screen(c))
@@ -150,6 +160,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		elif p == FighterState.Phase.STARTUP:
 			pts.append(pts[0])
 			draw_polyline(pts, HITBOX_STARTUP_COLOR, 2.0)
+
+	_draw_dash_streak(f, feet)
 
 	var tint := Color.WHITE
 	if f.status == FighterState.Status.KO:
@@ -176,6 +188,25 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.stats.max_health, bar.size.y)), HITSTUN_COLOR)
 
 
+## A jagged lightning streak trailing a fighter dashing through others.
+func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
+	if f.status != FighterState.Status.ACTION or not f.action.pass_through:
+		return
+	var k := f.action_tick - f.action.move_start
+	if k < 0 or k >= f.action.move_frames:
+		return
+	var dir := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
+	var back := Vector2(-dir.x, -dir.y * Y_SCALE) * 60.0
+	var side := Vector2(-back.y, back.x).normalized() * 6.0
+	var mid := feet - Vector2(0, RIG.hip_height + 6)
+	var pts := PackedVector2Array()
+	for n in 6:
+		var zig := side if n % 2 == 0 else -side
+		pts.append(mid + back * n / 5.0 + (zig if n > 0 else Vector2.ZERO))
+	draw_polyline(pts, LIGHTNING_GLOW, 7.0)
+	draw_polyline(pts, LIGHTNING_COLOR, 2.5)
+
+
 ## The legs' frame: cycles while the fighter walks, 0 when standing.
 func _walk_frame(i: int) -> int:
 	var w: Dictionary = _walking.get(i, {})
@@ -190,10 +221,40 @@ func _walk_frame(i: int) -> int:
 func _draw_combos() -> void:
 	for i in _combos:
 		var c: Dictionary = _combos[i]
-		var pos := Vector2(20, 200) if i != 0 else Vector2(940, 200)
+		var pos := Vector2(20, 230) if i != 0 else Vector2(940, 230)
 		var color := COMBO_COLOR
 		color.a = 1.0 - float(c.age) / COMBO_LINGER
 		_text(pos, "%d HITS" % c.hits, 40, color)
+
+
+## Projectiles fly at about chest height, with a shadow on the ground.
+func _draw_projectiles() -> void:
+	for p in sim.projectiles:
+		var ground := to_screen(p.pos)
+		var r := float(p.action.projectile.radius)
+		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+		draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.3))
+		draw_set_transform(Vector2.ZERO)
+		var center := ground - Vector2(0, RIG.shoulder_height)
+		draw_circle(center, r * 1.6, Color(FIREBALL_COLOR, 0.25))
+		draw_circle(center, r, FIREBALL_COLOR)
+		draw_circle(center, r * 0.5, FIREBALL_CORE)
+
+
+## The player's Skills with their button and Mana cost, dimmed when they
+## can't be afforded.
+func _draw_skill_list(f: FighterState) -> void:
+	var buttons := ["X / 1", "B / 2", "Y / 3"]
+	var x := 20.0
+	for k in mini(buttons.size(), f.stats.skills.size()):
+		var skill := f.stats.skills[k]
+		if skill == null:
+			continue
+		var affordable := f.mana() >= skill.mana_cost and f.stamina() >= skill.stamina_cost
+		var color := MANA_COLOR.lightened(0.4) if affordable else Color(1, 1, 1, 0.35)
+		var text := "%s  %s (%d)" % [buttons[k], skill.display_name, skill.mana_cost]
+		_text(Vector2(x, 670), text, 15, color)
+		x += 250.0
 
 
 func _draw_popups() -> void:
@@ -208,13 +269,15 @@ func _draw_hud() -> void:
 	var player := sim.fighters[0]
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.stats.max_health, HITSTUN_COLOR)
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.stats.max_stamina, Color("7bd88f"))
-	_text(Vector2(20, 92), _status_text(player), 18)
+	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.stats.max_mana, MANA_COLOR)
+	_text(Vector2(20, 118), _status_text(player), 18)
+	_draw_skill_list(player)
 	if player.buffered:
-		_text(Vector2(20, 140), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
+		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
 			16, Color(1, 1, 1, 0.7))
 	if player.status == FighterState.Status.ACTION and player.chain_length > 1:
 		var poise_name: String = ActionData.Poise.keys()[sim.attack_poise(player)]
-		_text(Vector2(20, 116), "Gatling x%d   (%s poise)" % [player.chain_length, poise_name.capitalize()],
+		_text(Vector2(20, 142), "Gatling x%d   (%s poise)" % [player.chain_length, poise_name.capitalize()],
 			18, STARTUP_COLOR)
 
 	if sim.fighters.size() > 1:
@@ -241,7 +304,7 @@ func _draw_hud() -> void:
 		header += "   Hitboxes OFF (F1)"
 	_text(Vector2(500, 30), header, 16)
 	_text(Vector2(20, 700),
-		"Move: stick / WASD   Light: RB / J   Medium: LB / L   Heavy: RT / I   Parry: LT / K   Dodge: A / Space"
+		"Move: stick / WASD   Light: RB / J   Medium: LB / L   Heavy: RT / I   Parry: LT / K   Dodge: A / Space   Skills: X B Y / 1 2 3"
 		+ "     F1 hitboxes  F2 rank  F3 pause  F4 step  F5 reset  F6 opponent  F7 armor", 14, Color(1, 1, 1, 0.6))
 
 

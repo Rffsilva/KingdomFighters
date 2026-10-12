@@ -9,3 +9,7 @@ var medium_attack := false
 var heavy_attack := false
 var defense := false
 var dodge := false
+## Skills on X, B and Y.
+var skill_x := false
+var skill_b := false
+var skill_y := false

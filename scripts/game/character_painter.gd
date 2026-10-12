@@ -28,6 +28,9 @@ const DOWN_SWING := Vector3(0.9, 0.0, -0.45)
 const BLOCK := Vector3(0.6, -0.15, 0.6)
 const TUCK := Vector3(0.2, 0.3, -0.9)
 const REELING := Vector3(-0.5, 0.4, -0.5)
+const LOW := Vector3(0.3, 0.15, -1.0)
+const OVERHEAD := Vector3(0.35, 0.0, 1.0)
+const TRAILING := Vector3(-0.8, 0.3, -0.25)
 
 ## The arm that holds the weapon and throws the attacks.
 const RIGHT := 1
@@ -164,16 +167,27 @@ func _pose(f: FighterState, side: int) -> Vector3:
 					return BLOCK
 				_:
 					return BLOCK.lerp(GUARD, t)
+	var motion: String = rig.attack_motions.get(a.id, "forward")
+	# A dash sweeps both arms back while it moves.
+	if motion == "dash":
+		match p:
+			FighterState.Phase.STARTUP:
+				return GUARD.lerp(TRAILING, t)
+			FighterState.Phase.ACTIVE:
+				return TRAILING
+			_:
+				return TRAILING.lerp(GUARD, t)
 	# Attacks: the right arm swings, the left keeps its guard.
 	if side != RIGHT:
 		return GUARD
-	var motion: String = rig.attack_motions.get(a.id, "forward")
 	var keys: Array[Vector3]
 	match motion:
 		"outward":
 			keys = [OUT_WIDE, ACROSS]
 		"updown":
 			keys = [RAISED, DOWN_SWING]
+		"uppercut":
+			keys = [LOW, OVERHEAD]
 		_:
 			keys = [WIND_BACK, EXTENDED]
 	match p:

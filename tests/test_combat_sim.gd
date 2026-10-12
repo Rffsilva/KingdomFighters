@@ -8,6 +8,9 @@ const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
+const FIREBALL: ActionData = preload("res://data/skills/fireball.tres")
+const DASH: ActionData = preload("res://data/skills/lightning_dash.tres")
+const DRAGON_PUNCH: ActionData = preload("res://data/skills/dragon_punch.tres")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -59,6 +62,18 @@ func _init() -> void:
 		test_chain_and_link_combo_from_max_light_range,
 		test_armor_defense_reduces_damage,
 		test_leather_set_stats,
+		test_skill_buttons_start_skills_and_cost_mana,
+		test_skill_needs_mana,
+		test_weapon_hits_restore_mana_skill_hits_dont,
+		test_fireball_flies_and_hits_with_light_poise,
+		test_fireball_can_be_parried,
+		test_fireball_passes_through_a_dodge,
+		test_lightning_dash_passes_through_and_hits,
+		test_lightning_dash_links_into_light_when_spaced,
+		test_dragon_punch_invulnerable_during_startup,
+		test_dragon_punch_knocks_back_hard_and_is_punishable,
+		test_heavy_cancels_into_skill_on_contact,
+		test_no_skill_cancel_on_whiff,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_waits_between_attacks,
@@ -133,6 +148,9 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.heavy_attack = button == "heavy"
 	input.defense = button == "defense"
 	input.dodge = button == "dodge"
+	input.skill_x = button == "x"
+	input.skill_b = button == "b"
+	input.skill_y = button == "y"
 	return input
 
 
@@ -912,3 +930,193 @@ func test_leather_set_stats() -> void:
 	_check(slots == [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS],
 		"one piece per slot, in the right slots")
 	_check(BRIGAND.total_defense() == 10 and BRIGAND.equip_weight() == 11, "set totals")
+
+
+## Player center-to-center `distance` from the dummy; the dummy can't act.
+func _skill_sim(distance: int, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
+	return _make_sim(distance, dummy_rank)
+
+
+func test_skill_buttons_start_skills_and_cost_mana() -> void:
+	for pair in [["x", FIREBALL], ["b", DASH], ["y", DRAGON_PUNCH]]:
+		var sim := _skill_sim(400)
+		var player := sim.fighters[0]
+		var skill: ActionData = pair[1]
+		_run(sim, 1, {0: [_input(pair[0]), null]})
+		_check(player.action == skill, "%s starts %s" % [pair[0], skill.display_name])
+		# One tick of Mana regen comes back on the same tick.
+		var regen := player.stats.mana_regen_per_second * 1000 / CombatSim.TICKS_PER_SECOND
+		_check(player.stats.max_mana * 1000 - player.mana_milli == skill.mana_cost * 1000 - regen,
+			"%s costs %d Mana" % [skill.display_name, skill.mana_cost])
+
+
+func test_skill_needs_mana() -> void:
+	var sim := _skill_sim(400)
+	var player := sim.fighters[0]
+	player.mana_milli = (FIREBALL.mana_cost - 1) * 1000
+	_run(sim, 1, {0: [_input("x"), null]})
+	_check(player.status == FighterState.Status.FREE, "no fireball without enough Mana")
+
+
+func test_weapon_hits_restore_mana_skill_hits_dont() -> void:
+	var sim := _skill_sim(50)
+	var player := sim.fighters[0]
+	player.mana_milli = 0
+	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
+	var gained := player.mana_milli
+	_check(gained >= FISTS.light_attack.damage * 1000 * CONFIG.mana_gain_percent / 100 - 100,
+		"a light hit restores Mana (got %d)" % gained)
+	var sim2 := _skill_sim(50)
+	var p2 := sim2.fighters[0]
+	_run(sim2, 60, {0: [_input("y"), null]})
+	_check(sim2.fighters[1].health() < sim2.fighters[1].stats.max_health, "the dragon punch hit")
+	_check(p2.mana_milli <= (p2.stats.max_mana - DRAGON_PUNCH.mana_cost) * 1000 + 60 * 3 * 1000 / 60,
+		"a skill hit restores no Mana beyond regen")
+
+
+func test_fireball_flies_and_hits_with_light_poise() -> void:
+	var sim := _skill_sim(300)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	_run(sim, FIREBALL.startup, {0: [_input("x"), null]})
+	_check(sim.projectiles.is_empty(), "nothing during SF")
+	_run(sim, 1)
+	_check(sim.projectiles.size() == 1, "fired on the first AF")
+	var events := _run(sim, 80)
+	_check(_has_event(events, "hit"), "the fireball hit the dummy 300 px away")
+	_check(sim.projectiles.is_empty(), "and is gone")
+	_check(dummy.health() == dummy.stats.max_health - FIREBALL.damage, "skill damage")
+	_check(player.hitstop_ticks == 0, "the shooter doesn't freeze")
+	_check(FIREBALL.poise == ActionData.Poise.LIGHT, "light poise")
+	# An elite ignores light poise: no flinch.
+	var elite := _skill_sim(300, FighterStats.Rank.ELITE)
+	var hit_elite := false
+	for _i in 100:
+		_run(elite, 1, {0: [_input("x"), null]})
+		hit_elite = hit_elite or elite.fighters[1].health() < elite.fighters[1].stats.max_health
+		_check(elite.fighters[1].status != FighterState.Status.HITSTUN, "an elite doesn't flinch from it")
+	_check(hit_elite, "the fireball hit the elite")
+
+
+func test_fireball_can_be_parried() -> void:
+	var sim := _skill_sim(200)
+	var dummy := sim.fighters[1]
+	dummy.stats.weapon = FISTS
+	var parry_pressed := false
+	var events: Array[Dictionary] = []
+	events.append_array(_run(sim, 1, {0: [_input("x"), null]}))
+	for _i in 80:
+		# Early enough for the parry's SF to pass before the fireball arrives.
+		var close := not sim.projectiles.is_empty() and absi(sim.projectiles[0].pos.x - dummy.pos.x) < 5500
+		if close and not parry_pressed:
+			parry_pressed = true
+			events.append_array(_run(sim, 1, {sim.tick: [null, _input("defense")]}))
+		else:
+			events.append_array(_run(sim, 1))
+	_check(_has_event(events, "parry"), "parried")
+	_check(dummy.health() == dummy.stats.max_health, "no damage")
+	_check(sim.projectiles.is_empty(), "the parried fireball is gone")
+
+
+func test_fireball_passes_through_a_dodge() -> void:
+	var sim := _skill_sim(200)
+	var dummy := sim.fighters[1]
+	dummy.stats.dodge = PLAYER.dodge
+	var dodged := false
+	var events: Array[Dictionary] = []
+	events.append_array(_run(sim, 1, {0: [_input("x"), null]}))
+	for _i in 80:
+		var close := not sim.projectiles.is_empty() and absi(sim.projectiles[0].pos.x - dummy.pos.x) < 3500
+		if close and not dodged:
+			dodged = true
+			# Dodge forward, through the fireball.
+			events.append_array(_run(sim, 1, {sim.tick: [null, _input("dodge")]}))
+		else:
+			events.append_array(_run(sim, 1))
+	_check(_has_event(events, "evade"), "the fireball passed through the dodge")
+	_check(dummy.health() == dummy.stats.max_health, "no damage")
+
+
+func test_lightning_dash_passes_through_and_hits() -> void:
+	var sim := _skill_sim(70)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var events := _run(sim, DASH.total_frames() + DASH.hitstop + 2, {0: [_input("b"), null]})
+	_check(_has_event(events, "hit"), "the dash hit")
+	_check(player.pos.x > dummy.pos.x, "the dasher ended up past the dummy")
+	# Movement frozen by the hit freeze must not be applied twice.
+	_check(player.pos.x == DASH.move_distance * CombatSim.UNITS_PER_PX,
+		"travelled the fixed distance (%d)" % player.pos.x)
+	_check(dummy.health() == dummy.stats.max_health - DASH.damage, "hit once")
+
+
+func test_lightning_dash_links_into_light_when_spaced() -> void:
+	var sim := _skill_sim(100)
+	var dummy := sim.fighters[1]
+	var dash_end := DASH.total_frames() + DASH.hitstop
+	# Light pressed as the dash ends, holding the stick back toward the dummy.
+	var schedule := {0: [_input("b"), null], dash_end - 1: [_input("light", 4), null]}
+	for k in range(dash_end, dash_end + 4):
+		schedule[k] = [_input("", 4), null]
+	var hit_at := -1
+	var escaped := false
+	for _i in dash_end + FISTS.light_attack.startup + 2:
+		_run(sim, 1, schedule)
+		if hit_at < 0 and dummy.status == FighterState.Status.HITSTUN:
+			hit_at = sim.tick
+		elif hit_at >= 0 and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+	_check(hit_at >= 0, "the dash hit")
+	_check(not escaped, "the dummy stays in hitstun until the turn-around light")
+	_check(dummy.combo_hits == 2, "dash, light: a 2-hit combo (got %d)" % dummy.combo_hits)
+
+
+func test_dragon_punch_invulnerable_during_startup() -> void:
+	_check(DRAGON_PUNCH.invulnerable_from == 0 and DRAGON_PUNCH.invulnerable_frames == DRAGON_PUNCH.startup,
+		"invulnerable for exactly its SF")
+	var sim := _skill_sim(50)
+	var player := sim.fighters[0]
+	var strike := DUMMY.weapon.light_attack
+	# The dummy's strike becomes active on the dragon punch's first frame.
+	var events := _run(sim, strike.startup + 1, {
+		0: [null, _input("light", 4)],
+		strike.startup: [_input("y"), null],
+	})
+	_check(_has_event(events, "evade"), "the strike went through the dragon punch's SF")
+	_check(player.health() == PLAYER.max_health, "no damage taken")
+	_run(sim, DRAGON_PUNCH.startup)
+	_check(not player.is_invulnerable(), "no longer invulnerable once active")
+
+
+func test_dragon_punch_knocks_back_hard_and_is_punishable() -> void:
+	var sim := _skill_sim(50)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var x := dummy.pos.x
+	_run(sim, 60, {0: [_input("y"), null]})
+	_check(dummy.health() == dummy.stats.max_health - DRAGON_PUNCH.damage, "high damage")
+	_check(dummy.pos.x - x >= DRAGON_PUNCH.push_distance * CombatSim.UNITS_PER_PX, "knocked back far")
+	_check(DRAGON_PUNCH.startup <= 3, "low startup")
+	_check(DRAGON_PUNCH.recovery > DRAGON_PUNCH.hitstun, "recovery outlasts the hitstun: punishable even on hit")
+	_check(player.status == FighterState.Status.ACTION, "still recovering after the target is free")
+
+
+func test_heavy_cancels_into_skill_on_contact() -> void:
+	var sim := _skill_sim(50)
+	var player := sim.fighters[0]
+	var heavy := FISTS.heavy_attack
+	_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
+	_check(player.hit_landed, "the heavy hit")
+	_run(sim, heavy.hitstop, {sim.tick: [_input("y"), null]})
+	_check(player.action == DRAGON_PUNCH, "the heavy canceled into the dragon punch")
+	_check(player.chain_length == 2, "it continues the chain")
+
+
+func test_no_skill_cancel_on_whiff() -> void:
+	var sim := _skill_sim(400)
+	var player := sim.fighters[0]
+	var heavy := FISTS.heavy_attack
+	_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
+	_run(sim, 1, {sim.tick: [_input("y"), null]})
+	_check(player.action == heavy, "no cancel on whiff")
+

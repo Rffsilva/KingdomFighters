@@ -71,6 +71,9 @@ func _read_player_input() -> SimInput:
 	input.heavy_attack = Input.is_action_just_pressed("heavy_attack")
 	input.defense = Input.is_action_just_pressed("defense")
 	input.dodge = Input.is_action_just_pressed("dodge")
+	input.skill_x = Input.is_action_just_pressed("skill_x")
+	input.skill_b = Input.is_action_just_pressed("skill_b")
+	input.skill_y = Input.is_action_just_pressed("skill_y")
 	return input
 
 
