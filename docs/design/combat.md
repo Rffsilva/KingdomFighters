@@ -20,7 +20,7 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 ## Push Back and Push In
 - **Each attack has its own push**: a distance in pixels along the attacker's facing, spread over a few frames after the hit freeze. **Positive pushes the target back, negative pulls it in.**
 - **Push is always relative to the attacker**: along the attacker's facing, whatever the target's position or facing.
-- **Push applies on hit and on block, never on parry.** On hit, only when the attack makes the target flinch (its poise is high enough for the target's rank). A parry leaves the attacker right in front of the parrier, which makes parries more punishing. (Block is for shields, which don't exist yet.)
+- **Push applies on hit and on block, never on parry.** In both cases only when the attack's poise is high enough for the target's rank (it would make the target flinch on hit): if a hit wouldn't push, a block doesn't either. A parry leaves the attacker right in front of the parrier, which makes parries more punishing. (Block is for shields, which don't exist yet.)
 - **No push back on the attacker at walls.** A target pinned against a wall stays in range, so the wall is where big punishes happen.
 - **Proposed** Fists values: light pushes back 8 px, the hook (medium) 12 px, and the heavy **pulls in** 10 px. This keeps light → light → light (light, hook, heavy) connecting, and leaves the target at point blank after the heavy for the heavy → light link.
 

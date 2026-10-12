@@ -116,3 +116,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: Actions can move the character (distance, start frame, frames). The Fists medium is a hook that steps forward.
 - 2026-10-12: Each attack has its own push back (positive) or push in (negative), applied only when the attack makes the target flinch.
 - 2026-10-12: Push is always along the attacker's facing. It applies on hit and on block (shields), never on parry, so parries are more punishing. No push back on the attacker at walls: the wall is where big punishes happen.
+- 2026-10-12: Block push follows the same poise rule as hits: a blocked attack pushes only if the hit would have made the target flinch.
