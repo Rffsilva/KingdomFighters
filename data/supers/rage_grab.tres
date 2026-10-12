@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/enraged.tres" id="2_buff"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rage_grab"
+display_name = "Rage Grab"
+kind = 0
+startup = 6
+active = 16
+recovery = 12
+stamina_cost = 0
+damage = 22
+hitstun = 52
+blockstun = 20
+poise = 4
+hitstop = 16
+reach = 24
+push_distance = -30
+push_frames = 6
+half_width = 26
+special_cost = 3
+is_special = true
+cancels_anything = true
+contact_buff = ExtResource("2_buff")
+move_distance = 176
+move_start = 6
+move_frames = 16
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 22

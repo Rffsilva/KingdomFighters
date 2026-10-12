@@ -168,6 +168,21 @@ func _pose(f: FighterState, side: int) -> Vector3:
 				_:
 					return BLOCK.lerp(GUARD, t)
 	var motion: String = rig.attack_motions.get(a.id, "forward")
+	# Both hands pushed out together (a beam), or reaching out to grab.
+	if motion == "beam" or motion == "grab":
+		var start := WIND_BACK if motion == "beam" else GUARD
+		match p:
+			FighterState.Phase.STARTUP:
+				return GUARD.lerp(start, t)
+			FighterState.Phase.ACTIVE:
+				return EXTENDED
+			_:
+				return EXTENDED.lerp(GUARD, t)
+	# A barrage: the arms take turns punching, a few frames each.
+	if motion == "barrage" and p == FighterState.Phase.ACTIVE:
+		var turn := ((f.action_tick - a.startup) / 2) % 2
+		var punching := RIGHT if turn == 0 else LEFT
+		return EXTENDED if side == punching else WIND_BACK
 	# A dash sweeps both arms back while it moves.
 	if motion == "dash":
 		match p:

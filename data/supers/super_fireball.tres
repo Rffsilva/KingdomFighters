@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/super_fireball_beam.tres" id="2_beam"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"super_fireball"
+display_name = "Super Fireball"
+kind = 0
+startup = 18
+active = 2
+recovery = 30
+stamina_cost = 0
+damage = 7
+hitstun = 22
+blockstun = 12
+poise = 3
+hitstop = 0
+reach = 0
+push_distance = 40
+push_frames = 4
+half_width = 0
+projectile = ExtResource("2_beam")
+special_cost = 1
+is_special = true
+invulnerable_from = 0
+invulnerable_frames = 18

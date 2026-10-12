@@ -96,6 +96,14 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 
 
 func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
+	# Supers and the Ultimate first: their inputs can be two-button chords
+	# that include other actions' buttons.
+	if input.ultimate and f.stats.ultimate:
+		return f.stats.ultimate
+	var super_buttons := [input.super_1, input.super_2]
+	for k in mini(super_buttons.size(), f.stats.supers.size()):
+		if super_buttons[k] and f.stats.supers[k]:
+			return f.stats.supers[k]
 	if input.dodge and f.stats.dodge:
 		return f.stats.dodge
 	var w := weapon_of(f)
@@ -130,7 +138,8 @@ func buffer_frames_early(a: ActionData) -> int:
 ## `chain` is true when `a` comes from repeating the chain's button (see
 ## gatling_follow_up): only that cancels an attack into the next one.
 func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
-	if f.stamina_milli < stamina_cost_milli(f, a) or f.mana_milli < a.mana_cost * 1000:
+	if (f.stamina_milli < stamina_cost_milli(f, a) or f.mana_milli < mana_cost_milli(f, a)
+			or f.special_milli < special_cost_milli(a)):
 		return false
 	match f.status:
 		FighterState.Status.FREE:
@@ -141,7 +150,8 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 				and f.action.kind == ActionData.Kind.ATTACK
 				and f.action.dodge_cancel_on_hit
 				and f.hit_landed)
-			return dodge_cancel or (chain and is_gatling(f, a)) or is_skill_cancel(f, a)
+			return (dodge_cancel or (chain and is_gatling(f, a)) or is_skill_cancel(f, a)
+				or is_special_cancel(f, a))
 	return false
 
 
@@ -182,31 +192,86 @@ func is_skill_cancel(f: FighterState, a: ActionData) -> bool:
 		and f.phase() == FighterState.Phase.ACTIVE)
 
 
-## Attacks after the first in a chain cost more Stamina.
+## Whether Super or Ultimate `a` can cancel the current action now:
+## - the Ultimate cancels anything, at any time, even on whiff;
+## - a Super cancels any dodge at any point, a heavy attack on contact (in
+##   its AF), and any action still in its SF (the two-button input rule: the
+##   second button replaces the action the first one started).
+func is_special_cancel(f: FighterState, a: ActionData) -> bool:
+	if a.special_cost <= 0 or f.status != FighterState.Status.ACTION:
+		return false
+	if a.cancels_anything:
+		return true
+	if f.action.is_special:
+		return false
+	if f.action.kind == ActionData.Kind.DODGE or f.phase() == FighterState.Phase.STARTUP:
+		return true
+	return (f.action.kind == ActionData.Kind.ATTACK
+		and f.action.gatling_slot == ActionData.GatlingSlot.HEAVY
+		and f.contact
+		and f.phase() == FighterState.Phase.ACTIVE)
+
+
+## Attacks after the first in a chain cost more Stamina. A buff can make
+## everything cheaper.
 func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.stamina_cost * 1000
 	if is_gatling(f, a) or is_skill_cancel(f, a):
 		cost = cost * config.gatling_stamina_percent / 100
-	return cost
+	return _apply_cost_buff(f, cost)
+
+
+func mana_cost_milli(f: FighterState, a: ActionData) -> int:
+	return _apply_cost_buff(f, a.mana_cost * 1000)
+
+
+func special_cost_milli(a: ActionData) -> int:
+	return a.special_cost * config.special_bar_size * 1000
+
+
+func special_max_milli() -> int:
+	return config.special_bars * config.special_bar_size * 1000
+
+
+func _apply_cost_buff(f: FighterState, cost: int) -> int:
+	return cost * f.buff.cost_percent / 100 if f.buff else cost
 
 
 func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
-	var cost := stamina_cost_milli(f, a)
-	if is_gatling(f, a) or is_skill_cancel(f, a):
+	var stamina := stamina_cost_milli(f, a)
+	var mana := mana_cost_milli(f, a)
+	var from_attack := f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK
+	if is_gatling(f, a) or is_skill_cancel(f, a) or (is_special_cancel(f, a) and from_attack and f.contact):
 		f.chain_length += 1
 	else:
 		f.chain_length = 1
 		f.chain_poise = -1
 		f.chain_start = a if a.kind == ActionData.Kind.ATTACK else null
+	# A Super or Ultimate replacing an action still in its SF gives back what
+	# that action cost: it never came out.
+	if (a.special_cost > 0 and f.status == FighterState.Status.ACTION
+			and f.phase() == FighterState.Phase.STARTUP):
+		f.stamina_milli += f.paid_stamina_milli
+		f.mana_milli += f.paid_mana_milli
 	if dir != Facing.NONE:
 		f.facing = dir
+	_enter_action(f, a)
+	f.stamina_milli -= stamina
+	f.mana_milli -= mana
+	f.special_milli -= special_cost_milli(a)
+	f.paid_stamina_milli = stamina
+	f.paid_mana_milli = mana
+
+
+## Puts the fighter into `a`'s first frame, without paying anything.
+func _enter_action(f: FighterState, a: ActionData) -> void:
 	f.clear_action()
 	f.status = FighterState.Status.ACTION
 	f.action = a
 	f.action_serial = next_action_serial
 	next_action_serial += 1
-	f.stamina_milli -= cost
-	f.mana_milli -= a.mana_cost * 1000
+	f.paid_stamina_milli = 0
+	f.paid_mana_milli = 0
 
 
 ## Moves the fighter along its facing during the action's movement frames.
@@ -216,6 +281,8 @@ func _apply_action_motion(f: FighterState) -> void:
 	var a := f.action
 	var k := f.action_tick - a.move_start
 	if k < 0 or k >= a.move_frames or f.moved_on_tick == f.action_tick:
+		return
+	if a.stop_on_contact and f.contact:
 		return
 	f.moved_on_tick = f.action_tick
 	var total := Facing.VECTORS[f.facing] * a.move_distance * UNITS_PER_PX / Facing.SCALE
@@ -246,6 +313,11 @@ func _resolve_hits() -> void:
 		if (f.hitstop_ticks > 0 or not f.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE)
 				or not f.action.has_melee_hitbox()):
 			continue
+		# A barrage hits the same targets again every rehit_interval frames.
+		var interval := f.action.rehit_interval
+		if interval > 0 and (f.action_tick - f.action.startup) % interval == 0 and f.rehit_tick != f.action_tick:
+			f.rehit_tick = f.action_tick
+			f.connected_with.clear()
 		for j in fighters.size():
 			if j == i or f.connected_with.has(j):
 				continue
@@ -266,15 +338,21 @@ func _resolve_hits() -> void:
 	for p in projectiles:
 		for j in fighters.size():
 			var t := fighters[j]
-			if j == p.owner or t.status == FighterState.Status.KO or not projectile_touches(p, t):
+			if (j == p.owner or p.cooldown > 0 or t.status == FighterState.Status.KO
+					or not projectile_touches(p, t)):
 				continue
 			if t.is_invulnerable():
 				if not p.evaded_by.has(j):
 					p.evaded_by.append(j)
 					events.append({"type": "evade", "attacker": p.owner, "target": j})
 				continue
-			# A projectile hits one fighter and is gone.
-			p.ticks_left = 0
+			# A projectile is gone after its last hit (or when parried); a beam
+			# with hits left waits hit_interval frames before hitting again.
+			p.hits_left -= 1
+			if p.hits_left <= 0 or t.is_parrying():
+				p.ticks_left = 0
+			else:
+				p.cooldown = p.action.projectile.hit_interval
 			results.append({"type": "parry" if t.is_parrying() else "hit", "attacker": p.owner, "target": j,
 				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false})
 			break
@@ -288,7 +366,10 @@ func _resolve_hits() -> void:
 			continue
 		# A melee attacker always freezes; the defender only if the attack's
 		# poise is enough to make it flinch. Projectiles don't freeze their owner.
-		var flinches: bool = r.poise >= t.stats.flinch_threshold()
+		var flinches: bool = r.poise >= flinch_threshold(t)
+		# Contact (hit or block) applies the action's buff to the attacker.
+		if a.contact_buff:
+			apply_buff(f, a.contact_buff)
 		if r.melee:
 			f.contact = true
 			f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
@@ -307,10 +388,14 @@ func _resolve_hits() -> void:
 				f.chain_poise = a.poise
 		var damage_milli := damage_after_defense_milli(a.damage, t)
 		t.health_milli = maxi(0, t.health_milli - damage_milli)
-		# Weapon attack damage restores Mana; Skill damage doesn't.
-		if not a.is_skill:
+		# Weapon attack damage restores Mana; Skill damage doesn't. Both fill
+		# the Special gauge; Supers and Ultimates fill nothing.
+		if not a.is_skill and not a.is_special:
 			f.mana_milli = mini(f.stats.max_mana * 1000,
 				f.mana_milli + damage_milli * config.mana_gain_percent / 100)
+		if not a.is_special:
+			f.special_milli = mini(special_max_milli(),
+				f.special_milli + damage_milli * config.special_gain_percent / 100)
 		t.parry_immunity_ticks = 0
 		var e := _event(r)
 		e["damage"] = (damage_milli + 500) / 1000
@@ -358,6 +443,7 @@ func _spawn_projectiles() -> void:
 		p.facing = f.facing
 		p.poise = attack_poise(f)
 		p.ticks_left = data.lifetime
+		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE
 		projectiles.append(p)
 
@@ -365,6 +451,8 @@ func _spawn_projectiles() -> void:
 func _move_projectiles() -> void:
 	for p in projectiles:
 		p.pos += Facing.VECTORS[p.facing] * _units_per_tick(p.action.projectile.speed) / Facing.SCALE
+		if p.cooldown > 0:
+			p.cooldown -= 1
 
 
 ## Removes projectiles that hit something, ran out of time or left the arena.
@@ -385,6 +473,21 @@ func projectile_touches(p: ProjectileState, t: FighterState) -> bool:
 	return d.x * d.x + d.y * d.y <= reach * reach
 
 
+## The lowest attack poise that makes `t` flinch: its rank, raised by a buff.
+func flinch_threshold(t: FighterState) -> int:
+	var bonus := t.buff.poise_bonus if t.buff else 0
+	return mini(t.stats.flinch_threshold() + bonus, ActionData.Poise.ULTIMATE)
+
+
+func apply_buff(f: FighterState, b: BuffData) -> void:
+	f.buff = b
+	f.buff_ticks = b.duration
+	if b.refill_stamina:
+		f.stamina_milli = f.stats.max_stamina * 1000
+	if b.refill_mana:
+		f.mana_milli = f.stats.max_mana * 1000
+
+
 ## Damage (×1000) an attack deals to `t` after its armor's defense.
 func damage_after_defense_milli(damage: int, t: FighterState) -> int:
 	return damage * 1000 * config.defense_scale / (config.defense_scale + t.stats.total_defense())
@@ -393,6 +496,8 @@ func damage_after_defense_milli(damage: int, t: FighterState) -> int:
 ## The poise the fighter's current attack hits with: a gatling chain keeps the
 ## poise of its first attack that hit.
 func attack_poise(f: FighterState) -> int:
+	if f.action.is_special:
+		return f.action.poise
 	if f.chain_poise >= 0:
 		return f.chain_poise
 	return f.action.poise
@@ -438,12 +543,19 @@ func _advance_timers(f: FighterState) -> void:
 	else:
 		if f.parry_immunity_ticks > 0:
 			f.parry_immunity_ticks -= 1
+		if f.buff_ticks > 0:
+			f.buff_ticks -= 1
+			if f.buff_ticks == 0:
+				f.buff = null
 		match f.status:
 			FighterState.Status.ACTION:
 				f.action_tick += 1
 				if f.action_tick >= f.action.total_frames():
-					f.status = FighterState.Status.FREE
-					f.clear_action()
+					if f.action.next_action:
+						_enter_action(f, f.action.next_action)
+					else:
+						f.status = FighterState.Status.FREE
+						f.clear_action()
 			FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
 				f.stun_ticks -= 1
 				if f.stun_ticks <= 0:
@@ -461,6 +573,8 @@ func _advance_timers(f: FighterState) -> void:
 		f.stamina_milli = f.stats.max_stamina * 1000
 	if f.stats.infinite_mana:
 		f.mana_milli = f.stats.max_mana * 1000
+	if f.stats.infinite_special:
+		f.special_milli = special_max_milli()
 
 	if f.buffer_ticks > 0 and not frozen:
 		f.buffer_ticks -= 1

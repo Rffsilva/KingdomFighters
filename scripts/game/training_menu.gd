@@ -135,6 +135,10 @@ func _build_training_tab() -> Control:
 		func(i):
 			room.infinite_mana = i == 1
 			room.apply_options())
+	_add_choice(grid, "Special gauge", ON_OFF, int(room.infinite_special),
+		func(i):
+			room.infinite_special = i == 1
+			room.apply_options())
 	_add_toggle(grid, "Leather armor on the player", room.player_armored,
 		func(on):
 			room.player_armored = on

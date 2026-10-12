@@ -22,6 +22,13 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 - It hits like an attack, with its action's damage, hitstun, poise and push (along its flight direction). It can be **parried**, and it **passes through** invulnerable fighters (dodge, invulnerable frames, parry immunity).
 - **Only the defender freezes** on a projectile hit; the shooter is somewhere else.
 
+## Multi-Hit Moves, Follow-Ups and Buffs
+- **Multi-hit projectiles**: a projectile can hit several times, a set number of frames apart (e.g. a beam), before it's gone.
+- **Re-hitting attacks**: during its AF, an attack can hit the same target again every few frames (e.g. a barrage).
+- **Follow-up actions**: an action can chain into another one by itself when it ends, at no cost (e.g. a barrage's finishing blow).
+- **Movement that stops on contact**: a dash-in move stops where it connects (e.g. a grab).
+- **Buffs**: an action can give the attacker a temporary state on contact, with a duration, extra poise defense, cheaper Stamina and Mana, and refills when it starts (e.g. Enraged from the Rage Grab, see [abilities.md](abilities.md)). Buff timers pause during hitstop like every timer.
+
 ## Invulnerable Frames
 - Any action can have a window of **invulnerable frames** (a start frame and a count), e.g. a reversal invulnerable during its SF. The dodge's AF and the parry immunity work the same way.
 
@@ -86,6 +93,8 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - **Anything can be canceled into the Ultimate**, at any time, **including on whiff**.
 - Apart from the Ultimate, **nothing can be canceled on whiff**.
 - **Any dodge can be canceled into a Super** (either one), at any point of the dodge. This also makes A + X reliable (see [controls.md](controls.md)).
+- **Heavy attacks cancel into Supers** on contact, like into Skills.
+- **A Super or the Ultimate replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Stamina and Mana are given back, since it never came out.
 
 ## Combos: Gatlings
 Attacks chain into stronger ones by canceling during **any of their AF**, **only on contact** (hit or block, never on whiff):

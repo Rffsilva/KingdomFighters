@@ -32,6 +32,8 @@ extends Resource
 @export var walk_frame_ticks := 6
 ## How each attack swings the arm, by action id: "forward" (jab or thrust),
 ## "outward" (hook, a horizontal swing in from the side), "updown" (overhead
-## swing), "uppercut" (low to overhead) or "dash" (both arms trail behind).
+## swing), "uppercut" (low to overhead), "dash" (both arms trail behind),
+## "beam" (both hands pushed out), "barrage" (arms take turns punching) or
+## "grab" (both arms reach out).
 ## Attacks not listed use "forward".
 @export var attack_motions := {}

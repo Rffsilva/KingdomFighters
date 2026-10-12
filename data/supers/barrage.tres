@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/barrage_finisher.tres" id="2_finisher"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"barrage"
+display_name = "Barrage"
+kind = 0
+startup = 8
+active = 24
+recovery = 0
+stamina_cost = 0
+damage = 3
+hitstun = 18
+blockstun = 10
+poise = 3
+hitstop = 3
+reach = 40
+push_distance = -2
+push_frames = 2
+half_width = 24
+rehit_interval = 4
+special_cost = 1
+is_special = true
+next_action = ExtResource("2_finisher")
+move_distance = 20
+move_start = 0
+move_frames = 8
+invulnerable_from = 0
+invulnerable_frames = 8

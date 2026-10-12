@@ -36,10 +36,10 @@ Target: **Mac and Windows first**. Long term, also **PlayStation, Xbox, Switch, 
 ## Prototype-Only Choices
 These exist to make the prototype playable. They are not design decisions yet (see Open Questions in [decisions.md](decisions.md)).
 - **The Training Room** (`scenes/training_room.tscn`, `scripts/game/training_room.gd`) is the scene the game starts in: the player against a dummy. **Esc or the gamepad's Menu button opens the training menu** (`scripts/game/training_menu.gd`) and pauses the game:
-  - **Training tab**: dummy type (**Standing**, **Attacks every 2 s** for defense practice, **Full AI** = the Brigand), dummy rank (Normal, Champion, Elite, Boss), Stamina and Mana (**Normal** or **Infinite**), leather armor on the player, show hitboxes, frame by frame (the game only advances on "Step one frame"), reset positions.
+  - **Training tab**: dummy type (**Standing**, **Attacks every 2 s** for defense practice, **Full AI** = the Brigand), dummy rank (Normal, Champion, Elite, Boss), Stamina, Mana and Special gauge (**Normal** or **Infinite**), leather armor on the player, show hitboxes, frame by frame (the game only advances on "Step one frame"), reset positions.
   - **Controls tab**: rebind every action for keyboard and gamepad (see [controls.md](design/controls.md)).
 - **Controls** (`scripts/game/input_bindings.gd`): rebindable bindings of one or two inputs per action, for keyboard and gamepad, saved to `user://bindings.cfg`. Touch reports straight to it. Training actions are bindable too: Reset positions (Backspace / View) and Step one frame (period).
-- **Supers and the Ultimate** have inputs on every device, but no moves yet: the sim ignores them for now.
+- **Supers and the Ultimate**: Super Fireball, Barrage and Rage Grab (see [abilities.md](design/abilities.md)). The HUD shows the Special gauge (3 segments), the Supers and Ultimate with their inputs and bar cost, and a timer and red aura while Enraged.
 - **Brigand**: a Normal-rank enemy (the Full AI dummy) with a Club (light 7/3/12, medium 12/5/16, heavy 22/6/28, parry) and the dodge, driven by the AI (see Enemy AI in [combat.md](design/combat.md)). It stays defeated on KO; Reset brings it back.
 - **Touch controls** (`scripts/game/touch_controls.gd`): shown on touch screens. See [controls.md](design/controls.md).
 - **Training dummy**: stands still, or (Attacks every 2 s) attacks toward the nearest fighter every 120 ticks with a slow, telegraphed strike, and refills its health on KO.
