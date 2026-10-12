@@ -289,6 +289,10 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.chain_length = 1
 		f.chain_poise = -1
 		f.chain_start = a if a.kind == ActionData.Kind.ATTACK else null
+		# A guard counter is the medium attack with invulnerability: pressing
+		# the medium again continues its chain.
+		if a.is_guard_counter:
+			f.chain_start = weapon_of(f).medium_attack
 	# A Super or Ultimate replacing an action still in its SF gives back what
 	# that action cost: it never came out.
 	if (a.special_cost > 0 and f.status == FighterState.Status.ACTION

@@ -58,7 +58,7 @@ In the off hand next to a weapon it gives the **Shield Bash** (LB) and the **Shi
 | Shield Bash (LB) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 40 | Steps in 16 px, push 24 |
 | Shield Slam (RT, alone) | 16 / 5 / 24 | 22 | 14 | 30 / 14 | 40 | Push 40 |
 | Shield Block (LT) | 3 / 10+ / 16 (AF held as long as LT is) | 8 + 12 per second held past the AF | | | | Directional block (3 front directions). No parry. |
-| Shield Counter (LB after a block) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 40 | The Shield Bash with **10 invulnerable frames**: only in the 5 frames after a blocked hit (a dodge works there too) |
+| Shield Counter (LB after a block) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 40 | The Shield Bash with **10 invulnerable frames**: only in the 5 frames after a blocked hit (a dodge works there too). Gatlings like the bash (LB again → heavy) and can be parried |
 
 **Sword and shield** gatling: sword light → Shield Bash → sword heavy (light hitstun 13 covers the bash's SF 10; the bash's hitstun 24 covers the heavy's SF 14, and also the Club's heavy SF 22).
 

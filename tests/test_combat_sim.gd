@@ -157,6 +157,7 @@ func _init() -> void:
 		test_guard_counter_window_closes,
 		test_block_dash_in_the_window,
 		test_guard_counter_needs_a_blocked_hit,
+		test_guard_counter_gatlings_into_the_heavy,
 		test_sword_and_shield_gatling_is_a_true_combo,
 	]
 	for t in tests:
@@ -2286,6 +2287,24 @@ func test_guard_counter_needs_a_blocked_hit() -> void:
 	_check(not sim.can_start(player, SHIELD.defense.guard_counter), "no counter from neutral")
 	_run(sim, 1, {0: [_input("medium"), null]})
 	_check(player.action == SHIELD.medium_attack, "medium is the plain Shield Bash")
+
+
+func test_guard_counter_gatlings_into_the_heavy() -> void:
+	var counter := SHIELD.defense.guard_counter
+	var sim := _press_after_block("medium", 0)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	# Press LB again during the counter's hit freeze.
+	var hit_tick := -1
+	for _i in 40:
+		var press := _input("medium") if hit_tick >= 0 and sim.tick == hit_tick + 1 else SimInput.new()
+		_run(sim, 1, {sim.tick: [press, null]})
+		if hit_tick < 0 and player.hit_landed:
+			hit_tick = sim.tick - 1
+	_check(hit_tick >= 0, "the counter hits")
+	_check(player.chain_length == 2 and player.action == SWORD.heavy_attack, "LB again: the sword heavy")
+	_check(dummy.health() == dummy.stats.max_health - counter.damage - SWORD.heavy_attack.damage,
+		"counter and heavy both hit")
 
 
 func test_sword_and_shield_gatling_is_a_true_combo() -> void:

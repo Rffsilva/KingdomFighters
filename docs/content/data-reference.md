@@ -48,7 +48,7 @@ Every move: weapon attacks, parries, the dodge, Skills, Supers, Ultimates and th
 | `contact_buff` | A `BuffData` applied to the attacker on contact (hit or block). |
 | `next_action` | Starts by itself when this action ends, free (a finisher). Its `startup` begins right after this action's last frame. |
 | `block_stamina_drain_per_second`, `block_arc`, `guard_cancel_frames`, `guard_counter` | BLOCK only: Stamina per second while held past the AF (the AF is the minimum block), directions covered on each side of the facing, frames after a blocked hit (after the hit freeze) when LB gives `guard_counter` or the dodge cancels the blockstun. |
-| `is_guard_counter` | The action only starts in a guard cancel window (e.g. the Shield Counter). |
+| `is_guard_counter` | The action only starts in a guard cancel window (e.g. the Shield Counter). It stands for the medium attack: give it the medium's gatling slot, and pressing LB again continues the chain. |
 | `invulnerable_from`, `invulnerable_frames` | Frames (counted from tick 0) during which nothing can hit the user. Supers: `0` and `startup`. Ultimates: `0` and `startup + active`. |
 | `push_distance`, `push_frames` | Push along the attacker's facing when the target flinches. Positive pushes back, negative pulls in. Never on parry. |
 | `move_distance`, `move_start`, `move_frames` | The user travels this many px in its facing, starting on `move_start`, spread over `move_frames`. Negative moves backward. |
