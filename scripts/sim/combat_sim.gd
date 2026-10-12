@@ -57,6 +57,7 @@ func step(inputs: Array[SimInput]) -> void:
 		_apply_action_motion(f)
 		_apply_push(f)
 	_swap_weapons()
+	_apply_self_buffs()
 	_spawn_projectiles()
 	_move_projectiles()
 	_resolve_hits()
@@ -97,7 +98,7 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		f.facing = input.move_dir
 	if f.status == FighterState.Status.FREE and input.move_dir != Facing.NONE:
 		f.facing = input.move_dir
-		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(f.stats.move_speed) / Facing.SCALE
+		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(move_speed_of(f)) / Facing.SCALE
 
 
 func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
@@ -353,14 +354,20 @@ func _apply_action_motion(f: FighterState) -> void:
 	if f.status != FighterState.Status.ACTION or f.action.move_distance == 0 or f.hitstop_ticks > 0:
 		return
 	var a := f.action
-	var k := f.action_tick - a.move_start
-	if k < 0 or k >= a.move_frames or f.moved_on_tick == f.action_tick:
+	if f.action_tick <= f.moved_on_tick:
+		return
+	# Every movement frame since the last one applied (a faster action can
+	# skip frames, and their movement still happens).
+	var first := maxi(f.moved_on_tick + 1, a.move_start) - a.move_start
+	var last := mini(f.action_tick - a.move_start, a.move_frames - 1)
+	if last < 0:
 		return
 	if a.stop_on_contact and f.contact:
 		return
 	f.moved_on_tick = f.action_tick
 	var total := Facing.VECTORS[f.facing] * a.move_distance * UNITS_PER_PX / Facing.SCALE
-	f.pos += _spread(total, k, a.move_frames)
+	for k in range(first, last + 1):
+		f.pos += _spread(total, k, a.move_frames)
 
 
 ## Moves a fighter that was pushed by a hit, one share per tick.
@@ -407,7 +414,7 @@ func _resolve_hits() -> void:
 			# Remember the action and poise now: in a trade, applying the
 			# first hit clears the other attacker's action.
 			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j,
-				"action": f.action, "poise": attack_poise(f), "facing": f.facing, "melee": true})
+				"action": f.action, "poise": attack_poise(f), "facing": _push_facing(f, t), "melee": true})
 
 	for p in projectiles:
 		for j in fighters.size():
@@ -476,6 +483,10 @@ func _resolve_hits() -> void:
 			if f.chain_poise < 0:
 				f.chain_poise = a.poise
 		var damage_milli := damage_after_defense_milli(a.damage, t)
+		# A buff can add a small lightning strike to weapon attacks and Skills.
+		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_special else 0
+		if bonus > 0:
+			damage_milli += damage_after_defense_milli(bonus, t)
 		t.health_milli = maxi(0, t.health_milli - damage_milli)
 		# Weapon attack damage restores Mana; Skill damage doesn't. Both fill
 		# the Special gauge; Supers and Ultimates fill nothing.
@@ -488,6 +499,7 @@ func _resolve_hits() -> void:
 		t.parry_immunity_ticks = 0
 		var e := _event(r)
 		e["damage"] = (damage_milli + 500) / 1000
+		e["lightning"] = bonus > 0
 		# A hit while still in hitstun continues the combo; otherwise one starts.
 		t.combo_hits = t.combo_hits + 1 if t.status == FighterState.Status.HITSTUN else 1
 		if flinches:
@@ -532,6 +544,20 @@ static func _event(r: Dictionary) -> Dictionary:
 
 
 # --- Weapon sets ---
+
+## Applies an action's self buff on its first active frame.
+func _apply_self_buffs() -> void:
+	for f in fighters:
+		if (f.status == FighterState.Status.ACTION and f.action.self_buff
+				and f.hitstop_ticks == 0 and f.action_tick == f.action.startup):
+			apply_buff(f, f.action.self_buff)
+
+
+## Movement speed in pixels per second, with any buff.
+func move_speed_of(f: FighterState) -> int:
+	var speed := f.stats.move_speed
+	return speed * f.buff.move_speed_percent / 100 if f.buff else speed
+
 
 ## Switches weapon sets on a weapon swap's first active frame.
 func _swap_weapons() -> void:
@@ -617,11 +643,26 @@ func attack_poise(f: FighterState) -> int:
 	return f.action.poise
 
 
+## The direction a hit pushes the target: the attacker's facing, or away from
+## the attacker for an area attack.
+func _push_facing(f: FighterState, t: FighterState) -> int:
+	if f.action.area_radius > 0:
+		var d := t.pos - f.pos
+		var dir := Facing.from_offset(d.x, d.y)
+		if dir != Facing.NONE:
+			return dir
+	return f.facing
+
+
 ## The hitbox is a rectangle in front of the attacker: from its center out to
-## body radius + reach, and half_width to each side. Targets count as circles.
+## body radius + reach, and half_width to each side. An area attack's is a
+## circle of area_radius around the attacker. Targets count as circles.
 func hitbox_contains(f: FighterState, t: FighterState) -> bool:
-	var dir := Facing.VECTORS[f.facing]
 	var rel := t.pos - f.pos
+	if f.action.area_radius > 0:
+		var reach := (f.action.area_radius + t.stats.body_radius) * UNITS_PER_PX
+		return rel.x * rel.x + rel.y * rel.y <= reach * reach
+	var dir := Facing.VECTORS[f.facing]
 	var forward := (rel.x * dir.x + rel.y * dir.y) / Facing.SCALE
 	var lateral := absi(rel.x * dir.y - rel.y * dir.x) / Facing.SCALE
 	var target_r := t.stats.body_radius * UNITS_PER_PX
@@ -668,6 +709,7 @@ func _advance_timers(f: FighterState) -> void:
 					_hold_block(f)
 				else:
 					f.action_tick += 1
+					_speed_up(f)
 					if _block_holds(f):
 						f.action_tick -= 1
 						f.holding_block = true
@@ -706,6 +748,22 @@ func _advance_timers(f: FighterState) -> void:
 		f.buffer_ticks -= 1
 		if f.buffer_ticks == 0:
 			f.buffered = null
+
+
+## A faster action speed (a buff) skips some SF and RF frames of attacks and
+## Skills: never AF frames, or the first AF frame, so hits, projectiles and
+## cancel windows are unchanged.
+func _speed_up(f: FighterState) -> void:
+	var a := f.action
+	if f.buff == null or f.buff.action_speed_percent <= 100 or a.kind != ActionData.Kind.ATTACK or a.is_special:
+		return
+	f.speed_carry += f.buff.action_speed_percent - 100
+	if f.speed_carry < 100:
+		return
+	f.speed_carry -= 100
+	var next := f.action_tick + 1
+	if next < a.startup or (f.action_tick >= a.startup + a.active and next < a.total_frames()):
+		f.action_tick = next
 
 
 ## A block reaching the end of its AF with the button still held stays up.

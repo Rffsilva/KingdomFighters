@@ -38,6 +38,10 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var reach := 0
 ## Hitbox half-width, in pixels.
 @export var half_width := 0
+## When above 0, the hitbox is a circle of this radius (pixels) around the
+## user instead of a rectangle in front: an area attack. Targets are pushed
+## away from the user.
+@export var area_radius := 0
 ## Proximity lock: when the action starts, the character turns to face the
 ## nearest opponent whose body edge is at most this many pixels away,
 ## whatever the stick says. 0 = off.
@@ -68,6 +72,8 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var cancels_anything := false
 ## Applied to the attacker when this action makes contact (hit or block).
 @export var contact_buff: BuffData
+## Applied to the user on the action's first active frame, hit or not.
+@export var self_buff: BuffData
 ## Starts by itself when this action ends, at no cost (e.g. a barrage's
 ## finishing blow).
 @export var next_action: ActionData

@@ -32,6 +32,8 @@ var action_tick := 0
 ## The action frame whose movement was last applied, so a frame frozen by
 ## hitstop doesn't move twice.
 var moved_on_tick := -1
+## Leftover of a faster action speed (percent points), for the next skipped frame.
+var speed_carry := 0
 ## Unique number of the current action, across all fighters. Lets the AI
 ## react to each action once.
 var action_serial := 0
@@ -216,4 +218,4 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		special_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	] + "|%d|%s|%s|%d|%s" % [weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held]
+	] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held]

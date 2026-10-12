@@ -116,10 +116,14 @@ func _init() -> void:
 		test_heavy_follows_up_after_the_grab,
 		test_enraged_cuts_costs_and_adds_poise,
 		test_thunder_god_needs_three_bars_and_cancels_anything,
-		test_thunder_god_strikes_the_spot_in_front,
+		test_thunder_god_hits_all_around_the_user,
 		test_thunder_god_invulnerable_through_startup_and_active,
 		test_thunder_god_makes_a_boss_flinch,
-		test_full_combo_after_thunder_god,
+		test_thunder_god_buffs_the_user_hit_or_miss,
+		test_thunder_buff_speeds_up_movement,
+		test_thunder_buff_speeds_up_sf_and_rf_not_af,
+		test_thunder_buff_keeps_movement_distance,
+		test_thunder_buff_adds_lightning_damage_to_hits,
 		test_ai_ends_a_heavy_with_a_super,
 		test_ai_ultimate_then_heavy_follow_up,
 		test_ai_super_reversal,
@@ -1788,95 +1792,135 @@ func test_thunder_god_needs_three_bars_and_cancels_anything() -> void:
 	_check(player.stamina_milli >= stamina, "no Stamina spent")
 
 
-func test_thunder_god_strikes_the_spot_in_front() -> void:
-	var strike := THUNDER_GOD.projectile
-	var sim := _thunder_sim(Vector2i(strike.spawn_distance, 0))
-	var player := sim.fighters[0]
-	var dummy := sim.fighters[1]
-	var x := dummy.pos.x
-	_run(sim, THUNDER_GOD.startup, {0: [_input("ult"), null]})
-	_check(dummy.status != FighterState.Status.HITSTUN, "nothing before the first AF frame")
-	_run(sim, 1)
-	_check(dummy.status == FighterState.Status.HITSTUN, "the strike lands on the first AF frame")
-	_check(dummy.health() == dummy.stats.max_health - THUNDER_GOD.damage, "%d damage" % THUNDER_GOD.damage)
-	_check(dummy.hitstop_ticks > 0 and player.hitstop_ticks == 0,
-		"only the target freezes: the strike comes from above")
-	_run(sim, THUNDER_GOD.total_frames())
-	_check(dummy.pos.x == x, "no push: the target stays on the spot")
-	_check(sim.projectiles.is_empty(), "the strike is gone after its AF")
-	# A target behind the user, or past the spot, isn't hit.
-	var past := strike.spawn_distance + strike.radius + DUMMY.body_radius + 10
-	for offset in [Vector2i(-strike.spawn_distance, 0), Vector2i(past, 0)]:
-		var miss := _thunder_sim(offset)
-		_run(miss, THUNDER_GOD.total_frames() + 2, {0: [_input("ult"), null]})
-		_check(miss.fighters[1].health() == DUMMY.max_health, "no hit on a target at %s" % offset)
+func test_thunder_god_hits_all_around_the_user() -> void:
+	var reach := THUNDER_GOD.area_radius + DUMMY.body_radius
+	# In front, behind, to the side, and just inside the edge: all hit and
+	# pushed away from the user.
+	for offset in [Vector2i(60, 0), Vector2i(-60, 0), Vector2i(0, 70), Vector2i(reach - 2, 0)]:
+		var sim := _thunder_sim(offset)
+		var dummy := sim.fighters[1]
+		_run(sim, THUNDER_GOD.startup, {0: [_input("ult"), null]})
+		_check(dummy.status != FighterState.Status.HITSTUN, "nothing before the first AF frame (%s)" % offset)
+		_run(sim, 1)
+		_check(dummy.status == FighterState.Status.HITSTUN, "hit on the first AF frame at %s" % offset)
+		_check(dummy.health() == DUMMY.max_health - THUNDER_GOD.damage, "%d damage at %s" % [THUNDER_GOD.damage, offset])
+		var before := dummy.pos
+		_run(sim, THUNDER_GOD.hitstop + THUNDER_GOD.push_frames + 2)
+		var moved := dummy.pos - before
+		_check(moved.x * offset.x + moved.y * offset.y > 0, "pushed away from the user (%s)" % offset)
+	var miss := _thunder_sim(Vector2i(reach + 10, 0))
+	_run(miss, THUNDER_GOD.total_frames() + 2, {0: [_input("ult"), null]})
+	_check(miss.fighters[1].health() == DUMMY.max_health, "no hit past the area")
 
 
 func test_thunder_god_invulnerable_through_startup_and_active() -> void:
 	_check(THUNDER_GOD.invulnerable_from == 0
 		and THUNDER_GOD.invulnerable_frames == THUNDER_GOD.startup + THUNDER_GOD.active,
 		"invulnerable for exactly its SF and AF")
-	var swing := DUMMY.weapon.light_attack
-	var last_af := THUNDER_GOD.startup + THUNDER_GOD.active - 1
-	# The dummy stands behind the user, out of the strike, and swings at it.
-	# [Ultimate frame the swing's AF starts on, whether it should hit]: all in
-	# SF, all in AF, and AF running into the first RF frame.
-	for case in [[THUNDER_GOD.startup - swing.active - 2, false], [THUNDER_GOD.startup, false],
-			[last_af - swing.active + 2, true]]:
-		var sim := _thunder_sim(Vector2i(-50, 0), 3, FighterStats.Rank.NORMAL, 0)
-		var player := sim.fighters[0]
-		var events := _run(sim, swing.startup + swing.active + 1, {
-			0: [null, _input("light", 0)],
-			swing.startup - case[0]: [_input("ult"), null],
-		})
-		var hit: bool = case[1]
-		_check(_has_event(events, "evade"), "the swing went through Ultimate frame %d" % case[0])
-		_check((player.health() < PLAYER.max_health) == hit,
-			"hittable in RF only (swing from frame %d)" % case[0])
+	var sim := _thunder_sim(Vector2i(400, 0))
+	var player := sim.fighters[0]
+	_run(sim, 1, {0: [_input("ult"), null]})
+	var always := true
+	# One frame already ran: check frames 1 to the last AF frame.
+	for _k in THUNDER_GOD.startup + THUNDER_GOD.active - 2:
+		always = always and player.is_invulnerable()
+		_run(sim, 1)
+	_check(always and player.is_invulnerable(), "invulnerable through SF and AF")
+	_run(sim, 1)
+	_check(player.phase() == FighterState.Phase.RECOVERY and not player.is_invulnerable(), "hittable in RF")
 
 
 func test_thunder_god_makes_a_boss_flinch() -> void:
-	var sim := _thunder_sim(Vector2i(THUNDER_GOD.projectile.spawn_distance, 0), 3, FighterStats.Rank.BOSS)
+	var sim := _thunder_sim(Vector2i(60, 0), 3, FighterStats.Rank.BOSS)
 	_run(sim, THUNDER_GOD.startup + 1, {0: [_input("ult"), null]})
 	_check(sim.fighters[1].status == FighterState.Status.HITSTUN, "a Boss flinches from the Ultimate")
 
 
-## Thunder God, then walk in and run the full Fists gatling (light, medium,
-## heavy) before the stun ends: from the spot's center and from its far edge.
-func test_full_combo_after_thunder_god() -> void:
-	var strike := THUNDER_GOD.projectile
+func test_thunder_god_buffs_the_user_hit_or_miss() -> void:
+	var sim := _thunder_sim(Vector2i(400, 0))
+	var player := sim.fighters[0]
+	var buff := THUNDER_GOD.self_buff
+	_run(sim, THUNDER_GOD.startup, {0: [_input("ult"), null]})
+	_check(player.buff == null, "no buff during SF")
+	_run(sim, 1)
+	# The buff's own timer already ran for that frame.
+	_check(player.buff == buff and player.buff_ticks == buff.duration - 1, "buffed on the first AF frame, even on a whiff")
+	_check(buff.duration == 1200, "20 seconds")
+
+
+## The player with the Thunder God buff on; dummy (no AI) `distance` px away.
+func _thunder_buffed_sim(distance := 50) -> CombatSim:
+	var sim := _make_sim(distance)
+	sim.apply_buff(sim.fighters[0], THUNDER_GOD.self_buff)
+	return sim
+
+
+func test_thunder_buff_speeds_up_movement() -> void:
+	var plain := _make_sim(400)
+	var fast := _thunder_buffed_sim(400)
+	var walk := {}
+	for t in 60:
+		walk[t] = [_input("", 4), null]
+	_run(plain, 60, walk)
+	_run(fast, 60, walk)
+	var slow_d := -plain.fighters[0].pos.x
+	var fast_d := -fast.fighters[0].pos.x
+	_check(fast_d == slow_d * THUNDER_GOD.self_buff.move_speed_percent / 100,
+		"%d%% movement speed (%d vs %d)" % [THUNDER_GOD.self_buff.move_speed_percent, fast_d, slow_d])
+
+
+## Ticks the heavy spends in each phase: [SF, AF, RF].
+func _phase_ticks(sim: CombatSim) -> Array:
+	var player := sim.fighters[0]
+	var counts := [0, 0, 0]
+	_run(sim, 1, {sim.tick: [_input("heavy"), null]})
+	for _i in 100:
+		match player.phase():
+			FighterState.Phase.STARTUP:
+				counts[0] += 1
+			FighterState.Phase.ACTIVE:
+				counts[1] += 1
+			FighterState.Phase.RECOVERY:
+				counts[2] += 1
+		if player.status != FighterState.Status.ACTION:
+			break
+		_run(sim, 1)
+	return counts
+
+
+func test_thunder_buff_speeds_up_sf_and_rf_not_af() -> void:
+	var plain := _phase_ticks(_make_sim(400))
+	var fast := _phase_ticks(_thunder_buffed_sim(400))
+	_check(fast[1] == plain[1], "AF unchanged (%d)" % fast[1])
+	_check(fast[0] < plain[0] and fast[2] < plain[2], "SF and RF shorter (%s vs %s)" % [fast, plain])
+	var heavy := FISTS.heavy_attack
+	var expected := (heavy.startup + heavy.recovery) * 100 / THUNDER_GOD.self_buff.action_speed_percent
+	_check(absi(fast[0] + fast[2] - expected) <= 2, "about %d%% faster (%d SF + RF frames)" % [
+		THUNDER_GOD.self_buff.action_speed_percent - 100, fast[0] + fast[2]])
+
+
+func test_thunder_buff_keeps_movement_distance() -> void:
+	var sim := _thunder_buffed_sim(400)
+	var player := sim.fighters[0]
+	var hook := FISTS.medium_attack
+	_run(sim, hook.total_frames(), {0: [_input("medium"), null]})
+	_check(player.pos.x == hook.move_distance * CombatSim.UNITS_PER_PX,
+		"the hook still steps its full %d px" % hook.move_distance)
+
+
+func test_thunder_buff_adds_lightning_damage_to_hits() -> void:
+	var sim := _thunder_buffed_sim()
+	var dummy := sim.fighters[1]
 	var light := FISTS.light_attack
-	var far_edge := strike.spawn_distance + strike.radius + DUMMY.body_radius - 2
-	for distance in [strike.spawn_distance, far_edge]:
-		var sim := _thunder_sim(Vector2i(distance, 0))
-		var player := sim.fighters[0]
-		var dummy := sim.fighters[1]
-		var struck := false
-		var escaped := false
-		var heavy_started := false
-		var most_hits := 0
-		for _i in 160:
-			var input := SimInput.new()
-			if sim.tick == 0:
-				input = _input("ult")
-			elif struck and not heavy_started:
-				# Walk in until the light reaches, then keep pressing light:
-				# it climbs the gatling on each hit.
-				input = _input("", 0) if sim.gap_px(player, dummy) > light.reach else _input("light")
-			_run(sim, 1, {sim.tick: [input, null]})
-			heavy_started = heavy_started or player.action == FISTS.heavy_attack
-			most_hits = maxi(most_hits, dummy.combo_hits)
-			if dummy.status == FighterState.Status.HITSTUN:
-				struck = true
-			elif struck and most_hits < 4:
-				escaped = true
-		_check(struck, "the strike hit at %d px" % distance)
-		_check(not escaped, "the target stays stunned until the heavy (at %d px)" % distance)
-		_check(most_hits >= 4, "strike, light, medium, heavy: 4 hits at %d px (got %d)" % [distance, most_hits])
-		var combo := (THUNDER_GOD.damage + light.damage + FISTS.medium_attack.damage
-			+ FISTS.heavy_attack.damage)
-		_check(dummy.health() == DUMMY.max_health - combo,
-			"%d damage at %d px (got %d)" % [combo, distance, DUMMY.max_health - dummy.health()])
+	var bonus := THUNDER_GOD.self_buff.hit_bonus_damage
+	var events := _run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(dummy.health() == DUMMY.max_health - light.damage - bonus, "light + %d lightning damage" % bonus)
+	_check(events.any(func(e): return e.type == "hit" and e.lightning), "the hit shows a lightning strike")
+	# The Ultimate itself gets no bonus.
+	var ult := _thunder_sim(Vector2i(60, 0))
+	ult.apply_buff(ult.fighters[0], THUNDER_GOD.self_buff)
+	_run(ult, THUNDER_GOD.startup + 1, {0: [_input("ult"), null]})
+	_check(ult.fighters[1].health() == DUMMY.max_health - THUNDER_GOD.damage, "no bonus on the Ultimate's own hit")
 
 
 ## An AI that only uses the supers rules being tested: no other chances.

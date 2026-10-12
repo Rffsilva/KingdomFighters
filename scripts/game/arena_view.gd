@@ -30,6 +30,12 @@ const PROJECTILE_COLORS := {
 }
 const SPECIAL_COLOR := Color("ffd166")
 const ENRAGED_COLOR := Color(1.0, 0.25, 0.15)
+## Buff aura colors by buff id; others use ENRAGED_COLOR.
+const BUFF_COLORS := {&"thunder_god": Color("7fb8ff")}
+## Area attacks that come down from the sky onto the user, by action id.
+const SKY_STRIKES := [&"thunder_god"]
+## Frames a lightning bolt on a hit stays on screen.
+const BOLT_LIFE := 12
 const LIGHTNING_COLOR := Color("e8f4ff")
 const LIGHTNING_GLOW := Color(0.45, 0.7, 1.0, 0.45)
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
@@ -48,6 +54,8 @@ var frame_by_frame := false
 ## For button names in the HUD.
 var bindings: InputBindings
 var _popups: Array[Dictionary] = []
+## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
+var _bolts: Array[Dictionary] = []
 ## Combo counter per defender index: {"hits": int, "age": int}. age counts
 ## frames since the combo ended (0 while it's still going).
 var _combos := {}
@@ -67,6 +75,7 @@ func _process(_delta: float) -> void:
 
 func clear_popups() -> void:
 	_popups.clear()
+	_bolts.clear()
 	_combos.clear()
 	_walking.clear()
 
@@ -76,6 +85,9 @@ func on_step(events: Array[Dictionary]) -> void:
 	for p in _popups:
 		p.age += 1
 	_popups = _popups.filter(func(p): return p.age < POPUP_LIFE)
+	for b in _bolts:
+		b.age += 1
+	_bolts = _bolts.filter(func(b): return b.age < BOLT_LIFE)
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
 		var w: Dictionary = _walking.get(i, {"pos": f.pos, "ticks": 0})
@@ -96,6 +108,8 @@ func on_step(events: Array[Dictionary]) -> void:
 		match e.type:
 			"hit":
 				_popups.append(_popup("-%d" % e.damage, target.pos, HITSTUN_COLOR))
+				if e.get("lightning", false):
+					_bolts.append({"pos": target.pos, "age": 0})
 			"parry":
 				_popups.append(_popup("PARRY", target.pos, PARRY_COLOR))
 			"block":
@@ -128,6 +142,7 @@ func _draw() -> void:
 	for i in order:
 		_draw_fighter(i, sim.fighters[i])
 	_draw_projectiles()
+	_draw_bolts()
 	_draw_popups()
 	_draw_hud()
 	_draw_combos()
@@ -164,7 +179,15 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 	var p := f.phase()
-	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.has_melee_hitbox():
+	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.area_radius > 0:
+		var radius := float(f.action.area_radius)
+		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+		if p == FighterState.Phase.ACTIVE:
+			draw_circle(Vector2.ZERO, radius, HITBOX_ACTIVE_COLOR)
+		elif p == FighterState.Phase.STARTUP:
+			draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, HITBOX_STARTUP_COLOR, 2.0)
+		draw_set_transform(Vector2.ZERO)
+	elif show_hitboxes and f.status == FighterState.Status.ACTION and f.action.has_melee_hitbox():
 		var pts := PackedVector2Array()
 		for c in sim.hitbox_corners(f):
 			pts.append(to_screen(c))
@@ -175,11 +198,16 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 			draw_polyline(pts, HITBOX_STARTUP_COLOR, 2.0)
 
 	_draw_dash_streak(f, feet)
+	_draw_area_strike(f, feet)
 	if f.buff:
-		# A pulsing aura while a buff (Enraged) is active.
+		# A pulsing aura while a buff (Enraged, Thunder God) is active.
 		var pulse := 0.25 + 0.1 * sin(sim.tick * 0.2)
 		var aura := feet - Vector2(0, _painter.head_top() * 0.5)
-		draw_circle(aura, _painter.head_top() * 0.7, Color(ENRAGED_COLOR, pulse))
+		draw_circle(aura, _painter.head_top() * 0.7, Color(_buff_color(f.buff), pulse))
+		if f.buff.hit_bonus_damage > 0 and sim.tick % 20 < 3:
+			# Sparks crackling around a lightning buff.
+			var spark := aura + Vector2(cos(sim.tick * 1.7), sin(sim.tick * 2.3)) * _painter.head_top() * 0.6
+			_draw_bolt(spark - Vector2(0, 14), spark + Vector2(0, 6), LIGHTNING_COLOR, 2.0, sim.tick)
 
 	var tint := Color.WHITE
 	if f.status == FighterState.Status.KO:
@@ -195,7 +223,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	elif p == FighterState.Phase.RECOVERY:
 		tint = RECOVERY_TINT
 	elif f.buff:
-		tint = ENRAGED_TINT
+		tint = _buff_color(f.buff).lerp(Color.WHITE, 0.6)
 	_painter.draw(self, f, feet, Y_SCALE, _walk_frame(i), tint)
 
 	var top := feet - Vector2(0, _painter.head_top())
@@ -221,6 +249,54 @@ func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
 		var dir := facing.rotated(lerpf(-half, half, k / 12.0)) * 30.0
 		points.append(feet + Vector2(dir.x, dir.y * Y_SCALE))
 	draw_polyline(points, PARRY_COLOR, 4.0)
+
+
+## An area attack: a ring spreading to its radius on the ground, and for a
+## strike from the sky, a bolt coming down onto the user (charging during SF).
+func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
+	if f.status != FighterState.Status.ACTION or f.action.area_radius <= 0:
+		return
+	var a := f.action
+	var from_sky := a.id in SKY_STRIKES
+	var sky := feet - Vector2(0, 420)
+	var head := feet - Vector2(0, _painter.head_top())
+	var p := f.phase()
+	if p == FighterState.Phase.STARTUP:
+		if from_sky and f.action_tick % 4 < 2:
+			_draw_bolt(sky, head, Color(LIGHTNING_COLOR, 0.45), 2.0, f.action_tick)
+		return
+	# AF and the first frames after it: the strike and the shockwave.
+	var since := f.action_tick - a.startup
+	var fade := 10
+	if since >= a.active + fade:
+		return
+	var t := clampf(float(since + 1) / a.active, 0.0, 1.0)
+	var alpha := 1.0 if since < a.active else 1.0 - float(since - a.active) / fade
+	if from_sky:
+		_draw_bolt(sky, feet, Color(LIGHTNING_COLOR, alpha), 7.0, f.action_tick)
+		_draw_bolt(sky + Vector2(18, 0), feet, Color(Color("7fb8ff"), alpha * 0.7), 3.0, f.action_tick + 7)
+		draw_circle(feet - Vector2(0, 10), 26.0 * (1.0 - t * 0.4), Color(1, 1, 1, alpha * 0.6))
+	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+	var radius := float(a.area_radius) * (0.3 + 0.7 * t)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(LIGHTNING_COLOR, alpha), 5.0)
+	draw_circle(Vector2.ZERO, radius, Color(Color("7fb8ff"), alpha * 0.18))
+	draw_set_transform(Vector2.ZERO)
+
+
+## A jagged bolt of lightning from `from` to `to`. `seed` varies the zigzag.
+func _draw_bolt(from: Vector2, to: Vector2, color: Color, width: float, seed: int) -> void:
+	var points := PackedVector2Array([from])
+	var steps := 7
+	var side := (to - from).orthogonal().normalized()
+	for k in range(1, steps):
+		var jitter := sin(float(seed * 13 + k * 7)) * 12.0
+		points.append(from.lerp(to, float(k) / steps) + side * jitter)
+	points.append(to)
+	draw_polyline(points, color, width)
+
+
+func _buff_color(b: BuffData) -> Color:
+	return BUFF_COLORS.get(b.id, ENRAGED_COLOR)
 
 
 ## A jagged lightning streak trailing a fighter dashing through others.
@@ -320,6 +396,15 @@ func _draw_skill_list(f: FighterState) -> void:
 		x += 330.0
 
 
+## Small bolts striking targets hit with a lightning buff's bonus damage.
+func _draw_bolts() -> void:
+	for b in _bolts:
+		var target := to_screen(b.pos) - Vector2(0, _painter.head_top() * 0.6)
+		var alpha := 1.0 - float(b.age) / BOLT_LIFE
+		_draw_bolt(target - Vector2(-10, 90), target, Color(LIGHTNING_COLOR, alpha), 3.0, b.age)
+		draw_circle(target, 8.0 * alpha, Color(1, 1, 1, alpha * 0.7))
+
+
 func _draw_popups() -> void:
 	for p in _popups:
 		var pos := to_screen(p.pos) - Vector2(16, 60 + p.age)
@@ -336,7 +421,7 @@ func _draw_hud() -> void:
 	_draw_special_gauge(Vector2(270, 72), player)
 	if player.buff:
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
-			16, ENRAGED_COLOR.lightened(0.3))
+			16, _buff_color(player.buff).lightened(0.3))
 	_text(Vector2(20, 118), _status_text(player), 18)
 	_text(Vector2(20, 190), "Weapon set %d: %s   (switch: %s)" % [player.weapon_set + 1,
 		sim.weapon_of(player).display_name, _button_names("weapon_swap")], 15, Color(1, 1, 1, 0.7))

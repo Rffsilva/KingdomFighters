@@ -27,8 +27,19 @@ var _capture_codes: Array[String] = []
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_add_gamepad_ui_buttons()
 	_build()
 	_panel.visible = false
+
+
+## Godot's menus confirm with Enter or Space only: add the gamepad's A to
+## confirm and B to back out of a dropdown.
+static func _add_gamepad_ui_buttons() -> void:
+	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = pair[1]
+		if not InputMap.action_has_event(pair[0], event):
+			InputMap.action_add_event(pair[0], event)
 
 
 func is_open() -> bool:
@@ -49,6 +60,9 @@ func close() -> void:
 	_cancel_capture()
 	_panel.visible = false
 	get_tree().paused = false
+	# Inputs still held from the menu (e.g. A on "Resume") don't count as new
+	# presses in the game.
+	room.bindings.poll()
 	room.touch.visible = room.touch.wants_visible()
 
 

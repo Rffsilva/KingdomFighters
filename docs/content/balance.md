@@ -92,7 +92,7 @@ Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (pun
 
 | Ultimate | SF / AF / RF | Damage | Notes |
 |---|---|---|---|
-| Thunder God | 14 / 6 / 26 | 20 | Stationary strike (speed 0) 80 px in front, radius 40; hitstun 60, no push: room to walk in and gatling (58 with the Fists chain) |
+| Thunder God | 14 / 6 / 26 | 20 | Lightning strikes the user: area hit around them (radius 110), push 60 outward, hitstun 40; then a 20 s buff (hit or miss): +30% movement, attacks and Skills 30% faster (SF and RF), +4 lightning damage per hit |
 | Rage Grab | 6 / 16 / 12 | 22 | Dash-in up to 176 px, stops on contact, pulls in (−30), hitstun 52 for a heavy follow-up; Enraged on contact |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.

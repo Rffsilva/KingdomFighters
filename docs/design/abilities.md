@@ -53,9 +53,15 @@ Numbers are a first pass.
 | **Whirlwind** (Character tab) | A + X or B + Y | 1 bar | 8 / 20 / 24 | **Spins forward through the target** (100 px, passes through fighters), hitting **up to 5 times** (7 damage each, a small push carries the target along), and ends **behind it** at +2 on hit. A melee Super: combos after a heavy, or a reversal. Super poise. Invulnerable during SF. Not on the default loadout: pick it in the Training Room's Character tab. |
 | **Rage Grab** (Ultimate) | RB + LB | 3 bars | 6 / 16 / 12 | A **dash-in grab** (up to 176 px, stops when it connects) that **pulls the target in** and leaves it in **long hitstun** (52), enough to **follow up with a heavy**. Ultimate poise. Invulnerable during SF and AF. **On contact** (hit or block), the player becomes **Enraged**. |
 
-| **Thunder God** (Ultimate) | RB + LB | 3 bars | 14 / 6 / 26 | A **huge lightning strike from above** on a wide spot in front of the user (centered 80 px ahead, radius 40; a stationary projectile that lasts the AF). 20 damage, **no push**, and a **long stun** (hitstun 60, hitstop 20 on the target only) to walk in and land a **full combo** (light, medium, heavy, then a Skill). Ultimate poise. Invulnerable during SF and AF. No buff. |
+| **Thunder God** (Ultimate) | RB + LB | 3 bars | 14 / 6 / 26 | **Lightning strikes the user**, hitting everything **in a large area around them** (radius 110 px, 20 damage, pushed away 60 px). Ultimate poise. Invulnerable during SF and AF. Then the user is **charged for 20 seconds** (hit or miss): **30% faster movement and attacks** (attacks and Skills: SF and RF), and **every hit calls down a small lightning strike** for **+4 damage**. |
 
 Each character equips one Ultimate; the Training Room's Character tab picks between them (the player starts with Rage Grab).
+
+**Thunder God** (a buff, from the Ultimate):
+- Lasts **20 seconds**, starting on the Ultimate's first AF frame, **hit or miss**.
+- **+30% movement speed.**
+- **Attacks and Skills 30% faster**: their SF and RF play faster. AF is unchanged, so hits and cancel windows keep their length. Supers, Ultimates and defense aren't affected.
+- **Every hit of a weapon attack or Skill calls down a small lightning strike: +4 damage** (through armor).
 
 **Enraged** (a buff):
 - Lasts **20 seconds**.
