@@ -33,6 +33,8 @@ var evaded_by: Array[int] = []
 var chain_length := 0
 ## Poise of the chain's first attack that hit, or -1 if none has hit yet.
 var chain_poise := -1
+## The attack that started the chain. Pressing it again gatlings.
+var chain_start: ActionData
 
 var stun_ticks := 0
 ## Frames left in the hit freeze. While frozen, nothing advances except the
@@ -110,10 +112,10 @@ func clear_action() -> void:
 
 ## A stable text dump of the state, used to check determinism.
 func snapshot() -> String:
-	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
+	return "%s|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [
 		pos, facing, health_milli, stamina_milli, status,
 		action.id if action else &"-", action_tick, stun_ticks, buffer_ticks,
-		chain_length, chain_poise, hitstop_ticks, action_serial, parry_immunity_ticks,
+		chain_length, chain_poise, chain_start.id if chain_start else &"-", hitstop_ticks, action_serial, parry_immunity_ticks,
 		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_recovering,
 		ai_defend_serial, ai_punish_serial, ai_combo_serial,
 	]

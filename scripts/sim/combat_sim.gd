@@ -74,8 +74,14 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		f.buffer_ticks = buffer_frames_early(pressed) + 1
 	if f.hitstop_ticks > 0:
 		return
-	var next := gatling_press(f, f.buffered) if f.buffered else null
-	if next and can_start(f, next):
+	var next: ActionData = null
+	if f.buffered:
+		var follow_up := gatling_follow_up(f, f.buffered)
+		if follow_up and can_start(f, follow_up, true):
+			next = follow_up
+		elif can_start(f, f.buffered):
+			next = f.buffered
+	if next:
 		_start_action(f, next, input.move_dir)
 		f.buffered = null
 		f.buffer_ticks = 0
@@ -112,7 +118,9 @@ func buffer_frames_early(a: ActionData) -> int:
 
 
 ## Whether the fighter can start this action right now, including cancels.
-func can_start(f: FighterState, a: ActionData) -> bool:
+## `chain` is true when `a` comes from repeating the chain's button (see
+## gatling_follow_up): only that cancels an attack into the next one.
+func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 	if f.stamina_milli < stamina_cost_milli(f, a):
 		return false
 	match f.status:
@@ -124,7 +132,7 @@ func can_start(f: FighterState, a: ActionData) -> bool:
 				and f.action.kind == ActionData.Kind.ATTACK
 				and f.action.dodge_cancel_on_hit
 				and f.hit_landed)
-			return dodge_cancel or is_gatling(f, a)
+			return dodge_cancel or (chain and is_gatling(f, a))
 	return false
 
 
@@ -140,19 +148,18 @@ func is_gatling(f: FighterState, a: ActionData) -> bool:
 		and f.phase() == FighterState.Phase.ACTIVE)
 
 
-## What a pressed attack does right now. Pressing an attack that's already in
-## the chain (or below it) during the cancel window moves the chain up
-## instead, so light, light, light gives light, medium, heavy.
-func gatling_press(f: FighterState, a: ActionData) -> ActionData:
-	if (f.status != FighterState.Status.ACTION or a.kind != ActionData.Kind.ATTACK
-			or a.gatling_slot == ActionData.GatlingSlot.NONE
-			or a.gatling_slot > f.action.gatling_slot):
-		return a
+## The gatling a press turns into, or null. Only pressing the attack that
+## started the chain again, during the cancel window, moves the chain up:
+## light, light, light gives light, medium, heavy; medium, medium gives
+## medium, heavy. Any other press waits for the attack to end (a link).
+func gatling_follow_up(f: FighterState, a: ActionData) -> ActionData:
+	if f.status != FighterState.Status.ACTION or a == null or a != f.chain_start:
+		return null
 	var w := weapon_of(f)
 	for next in [w.light_attack, w.medium_attack, w.heavy_attack]:
 		if next and next.gatling_slot == f.action.gatling_slot + 1 and is_gatling(f, next):
 			return next
-	return a
+	return null
 
 
 ## Attacks after the first in a gatling chain cost more Stamina.
@@ -170,6 +177,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	else:
 		f.chain_length = 1
 		f.chain_poise = -1
+		f.chain_start = a if a.kind == ActionData.Kind.ATTACK else null
 	if dir != Facing.NONE:
 		f.facing = dir
 	f.clear_action()
