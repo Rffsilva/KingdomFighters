@@ -1,9 +1,10 @@
 # Decisions, Open Questions and Later
 
 ## Open Questions
-- **Unique item**: it lost its D-pad button. Keep it with another input, or drop the idea?
+_(None right now. Add new ones here as they come up.)_
 
 ## Later
+- **Unique items** (later development): dropped by **Champion and Elite monsters** instead of being an equipped item with its own button. Questions for when we build it: what they do (special powers, temporary buffs), how they're used without a button (on pickup, or another input), and whether they last only for the mission.
 - **Potions** (later development): monsters drop potions, picked up by walking over them. Questions for when we build it: which kinds (Health only, or Stamina and Mana too)? Since there's no button to drink them, does a potion take effect **on pickup**, or is it stored and used some other way? Drop chance per monster or per rank (a variable)? Do potions on the floor disappear after a while? What happens to them in co-op (first to walk over it)?
 - **Perfect parry / block**: a bonus for defending within the first few AF.
 - **Family skill tree**, leveled across all family members.
@@ -148,3 +149,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: The guard counter is the medium attack with invulnerability, so it gatlings like the medium (LB again → heavy). Turtling isn't a concern: the attacker can parry the counter and punish it.
 - 2026-10-12: The D-pad no longer has item or weapon functions: it moves the character, as an alternative to the left stick. **Arcade sticks are supported** again. Switching weapon sets moves to **RT + LT** (keyboard I + K, a touch button), an Action like the others; can be changed later.
 - 2026-10-12: No consumable slots. Instead, **monsters have a chance to drop potions**, picked up by walking over them. Potions are the only drops during a mission; the rest of the loot stays in the end chest. Saved for later development (questions under Later).
+- 2026-10-12: Unique items are no longer an equipped item on a button. In the future they drop from Champion and Elite monsters (saved for later development).
