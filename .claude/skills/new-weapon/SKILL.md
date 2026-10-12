@@ -20,7 +20,7 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 - Ids: `<weapon>_light`, `<weapon>_medium`, `<weapon>_heavy`, `<weapon>_parry`. Files go in `data/weapons/<weapon>/`.
 
 ## Designing the moveset
-Start from the Fists or the Club, whichever is closer, and push the numbers in the direction of the weapon's identity:
+Start from the Fists or the Club, whichever is closer (both are in the weapon table in `docs/content/balance.md`; the Club is one-handed), and push the numbers in the direction of the weapon's identity:
 - **Fast and short** (dagger): low SF and RF, short reach, low damage, small push.
 - **Long reach** (spear): reach well past the Club's (light 50–60, heavy 85–95), paid for with SF or damage. Thrusts use the `forward` motion.
 - **Heavy and slow** (hammer, greataxe): big SF and RF, high damage and hitstop, big push back on the heavy.
@@ -30,7 +30,7 @@ Start from the Fists or the Club, whichever is closer, and push the numbers in t
 
 ## Art
 - **Arm motions** in `art/human/rig.tres`: one entry per attack id. Thrusts and jabs use `forward`, horizontal swings `outward`, overhead chops `updown`, rising swings `uppercut`.
-- **Sprite**: add a `draw_<weapon>()` to `tools/gen_placeholder_art.py` on the 16×64 weapon canvas (grip at the top, held in the right hand), saved to `art/weapons/<weapon id>/weapon.png`. Keep the placeholder style (flat colors, dark outline). Look at `draw_club()`.
+- **Sprite**: add a `draw_<weapon>()` to `tools/gen_placeholder_art.py` on the weapon canvas (16×64 at 2x, grip at the top, held in the right hand; long weapons like spears may use a taller canvas, e.g. 16×96, since the painter draws the texture at its own size), saved to `art/weapons/<weapon id>/weapon.png`. Keep the placeholder style (flat colors, dark outline). Look at `draw_club()`.
 
 ## Tests to add
 - The weapon loads with all 4 moves, and they have the right kinds, poise and gatling slots (the catalog design-rules test covers this once the weapon is in the catalog).
@@ -40,7 +40,7 @@ Start from the Fists or the Club, whichever is closer, and push the numbers in t
 ## Finish
 Follow workflow steps 6–10:
 - Add the weapon to the Training Room catalog.
-- Add it to the Weapons section of `equipment-and-loot.md` with a frame data table like the Fists one, plus its handedness.
+- Add it to the Weapons section of `equipment-and-loot.md` with a frame data table like the Fists one, plus its handedness, and add a column for it to the weapon table in `balance.md`.
 - Add a decisions-log entry, and update `balance.md` if the weapon sets new benchmarks.
 - Open a draft PR.
 - Offer to give the weapon to the Brigand or another enemy.
