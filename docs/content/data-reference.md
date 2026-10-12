@@ -58,7 +58,7 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 
 | Field | Meaning |
 |---|---|
-| `speed` | px per second along the shooter's facing (Fireball 330, beam 600). |
+| `speed` | px per second along the shooter's facing (Fireball 330, beam 600). 0 = an area strike that stays where it spawns. |
 | `lifetime` | Frames before it fades. Range = `speed × lifetime / 60`. |
 | `radius` | px. |
 | `spawn_distance` | px in front of the shooter's center. |
