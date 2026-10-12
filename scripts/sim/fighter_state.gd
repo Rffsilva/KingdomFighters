@@ -38,8 +38,9 @@ var stun_ticks := 0
 ## Frames left in the hit freeze. While frozen, nothing advances except the
 ## button presses being recorded.
 var hitstop_ticks := 0
-## Frames of immunity left after a successful parry: the blockstun plus
-## SimConfig.parry_immunity_frames, so the parrier can counter safely.
+## Countdown set by a successful parry: its blockstun plus
+## SimConfig.parry_immunity_frames. The parrier is immune only once the
+## blockstun is over, so it can counter while safe attacks stay safe.
 var parry_immunity_ticks := 0
 ## The last pressed action that hasn't started yet, and how many more ticks
 ## (including the current one) it stays in the buffer.
@@ -82,7 +83,8 @@ func is_in(kind: ActionData.Kind, p: Phase) -> bool:
 
 
 func is_invulnerable() -> bool:
-	return parry_immunity_ticks > 0 or is_in(ActionData.Kind.DODGE, Phase.ACTIVE)
+	return ((parry_immunity_ticks > 0 and status != Status.BLOCKSTUN)
+		or is_in(ActionData.Kind.DODGE, Phase.ACTIVE))
 
 
 func is_parrying() -> bool:

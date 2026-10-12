@@ -18,7 +18,7 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 - Defending successfully negates the damage and puts the defender in **blockstun instead of hitstun**, as in fighting games.
 - **Parry**: SF, then a **fixed AF window that depends on the weapon**, then RF. During its AF, a parry counts as a block. Costs a fixed amount of Stamina.
   - Example: `2 / 10 / 4`, costing 10 Stamina.
-- **A successful parry makes the parrier immune** for its blockstun plus **10 frames** after it (a variable), so they can **counter out of the parry**: the attacker's follow-ups (like a gatling on block) pass through, and the counter can't be traded. The immunity stays on if the parrier starts an attack, and shows as the same white tint as dodge i-frames.
+- **A successful parry makes the parrier immune for 10 frames after its blockstun** (a variable), so they can **counter out of the parry**: attacks landing in those frames pass through, and the counter can't be traded. There is **no immunity during the blockstun itself**, so attacks that are safe on parry stay safe. The immunity stays on if the parrier starts an attack, and shows as the same white tint as dodge i-frames.
 - **Block (shields only)**: SF, then AF for **as long as the button is held**, with a **minimum AF**. RF starts on release. Costs Stamina to start, plus a **per-frame drain** while held. **The block drops when Stamina runs out.**
   - Example: `3 / 10 + hold / 4`, costing 10 Stamina + (hold cost per frame × frames held).
 - **Some shields allow attacking while blocking.** This is why the Ultimate is on RB + LB, which never overlaps with holding block (LT).

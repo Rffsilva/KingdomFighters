@@ -108,5 +108,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: PvP is planned for later. Players are treated as Normal-rank enemies for most stats and rules.
 - 2026-10-11: First real enemy: the Brigand, with a Club and an AI. The AI only presses buttons and follows every sim rule, like a player. Its behavior is data (AI profile). Defeated fighters without refill stay down (KO).
 - 2026-10-12: During development, the game is deployed to GitHub Pages as a web build, built and published by GitHub Actions on every push to main.
-- 2026-10-12: A successful parry gives the parrier immunity for its blockstun plus 10 frames, so they can counter out of the parry.
+- 2026-10-12: A successful parry gives the parrier 10 frames of immunity after its blockstun (not during it, so safe attacks stay safe), so they can counter out of the parry.
 - 2026-10-12: Gatlings can be done with one button: repeating an attack in the cancel window moves the chain up (light, light, light = light, medium, heavy; medium, medium = medium, heavy).

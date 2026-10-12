@@ -197,7 +197,7 @@ func _status_text(f: FighterState) -> String:
 	var text := _state_text(f)
 	if f.hitstop_ticks > 0:
 		text += "   HITSTOP %d" % f.hitstop_ticks
-	if f.parry_immunity_ticks > 0:
+	if f.parry_immunity_ticks > 0 and f.status != FighterState.Status.BLOCKSTUN:
 		text += "   IMMUNE %d" % f.parry_immunity_ticks
 	return text
 

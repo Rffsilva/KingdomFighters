@@ -246,6 +246,7 @@ func _resolve_hits() -> void:
 		if f.chain_poise < 0:
 			f.chain_poise = a.poise
 		t.health_milli = maxi(0, t.health_milli - a.damage * 1000)
+		t.parry_immunity_ticks = 0
 		r["damage"] = a.damage
 		if flinches:
 			t.clear_action()

@@ -40,6 +40,7 @@ func _init() -> void:
 		test_same_inputs_give_same_result,
 		test_parry_immunity_lets_you_counter,
 		test_parry_immunity_lasts_set_frames_after_blockstun,
+		test_no_parry_immunity_during_blockstun,
 		test_repeated_light_climbs_the_gatling,
 		test_repeated_medium_gives_heavy,
 		test_repeated_light_on_whiff_stays_light,
@@ -697,3 +698,15 @@ func test_repeated_light_on_whiff_stays_light() -> void:
 	_run(sim, first_free - sim.tick + 1, {first_free - 2: [_input("light"), null]})
 	_check(player.action == light and player.action_tick == 1 and player.chain_length == 1,
 		"a fresh light, not a chain")
+
+
+func test_no_parry_immunity_during_blockstun() -> void:
+	var sim := _parried_light_sim()
+	var player := sim.fighters[0]
+	_check(player.status == FighterState.Status.BLOCKSTUN, "the light was parried")
+	_check(not player.is_invulnerable(), "not immune during blockstun")
+	while player.status == FighterState.Status.BLOCKSTUN:
+		_run(sim, 1)
+		if player.status == FighterState.Status.BLOCKSTUN:
+			_check(not player.is_invulnerable(), "not immune during blockstun")
+	_check(player.is_invulnerable(), "immune right after blockstun")
