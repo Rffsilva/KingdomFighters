@@ -1,7 +1,7 @@
 # Decisions, Open Questions and Later
 
 ## Open Questions
-_(None right now. Add new ones here as they come up.)_
+- **How to punish after a block.** A held block turns into BRF when let go, so a blocked attack is hard to punish. Options proposed to the user (2026-10-12): skip the BRF when letting go during blockstun; a Guard Counter out of a blocked hit; shield bash out of block; guard stamina damage on the attacker; less push on block. Not decided yet.
 
 ## Later
 - **Perfect parry / block**: a bonus for defending within the first few AF.
@@ -139,3 +139,7 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: New armor: the **Brigand Chief's Iron Helm**, a single Rare helm (not part of a set) dropped by the Brigand Chief boss. Heavy (iron) tier: defense 6, weight 8 (3× / 4× the Leather Cap). Rare = 3 gem slots, which do nothing until gems exist. The boss and loot drops aren't in the game yet.
 - 2026-10-12: New Skill: Ground Slam (18 / 4 / 24, 32 Mana, 18 Stamina, 24 damage, heavy poise). Leaps 64 px forward during SF, wide slam in front, push 50; combos after a heavy, punishable if parried.
 - 2026-10-12: New Ultimate: Thunder God (14 / 6 / 26, 20 damage): a huge lightning strike from above on a spot in front (a stationary projectile), no push, hitstun 60 for a full combo. No buff.
+- 2026-10-12: The sample content made by the content skills is in the game: Spear, Brigand Chief's Iron Helm, Ground Slam, Whirlwind, Thunder God.
+- 2026-10-12: Dual wielding is in the sim: a main hand and an off hand. Off-hand weapon or shield gives the medium and the defense; a weapon alone (or a shield alone) gives all 4 moves; a two-handed weapon ignores the off hand. Shields only go in the off hand.
+- 2026-10-12: **Block** is a parry that can be extended into a block: SF, AF (parry frames, from every direction, with parry immunity), then optional BF (held) and BRF, else RF. The block is directional (front 3 of 8 directions), the defender can turn but not move, Stamina drains at a flat rate, and at 0 Stamina the shield just drops (no guard break). Holding after a blocked hit keeps blocking.
+- 2026-10-12: First sword and shield: the Arming Sword (one-handed) and the Round Shield (Shield Bash on LB, Shield Guard on LT).

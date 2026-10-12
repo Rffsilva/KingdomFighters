@@ -7,6 +7,8 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
+const SWORD: WeaponData = preload("res://data/weapons/arming_sword/arming_sword.tres")
+const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
 const LEATHER_HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
@@ -140,6 +142,18 @@ func _init() -> void:
 		test_spear_is_two_handed_with_long_reach,
 		test_spear_hits_at_max_reach_and_misses_past_it,
 		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
+		test_off_hand_gives_medium_and_defense,
+		test_off_hand_medium_comes_out,
+		test_tapped_guard_is_a_parry_with_its_rf,
+		test_held_guard_parries_then_blocks_then_brf,
+		test_block_drains_stamina_and_drops_at_zero,
+		test_block_stops_hits_from_the_front,
+		test_block_does_not_stop_hits_from_behind,
+		test_guard_parries_from_any_direction_in_its_af,
+		test_can_turn_but_not_move_while_blocking,
+		test_block_resumes_after_blockstun_when_held,
+		test_letting_go_in_blockstun_goes_to_brf,
+		test_sword_and_shield_gatling_is_a_true_combo,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -1034,6 +1048,16 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check(a.dodge_cancel_on_hit, "%s dodge-cancels on hit" % a.display_name)
 			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights have a proximity lock" % a.display_name)
 		_check(w.defense.kind == ActionData.Kind.PARRY, "%s defends with a parry" % w.display_name)
+		_check(w.defense.can_block == w.is_shield, "%s: only shields block" % w.display_name)
+		_check(not (w.is_shield and w.two_handed), "%s: shields are one-handed" % w.display_name)
+		# A shield's bash combos inside every one-handed main hand's gatling.
+		if w.is_shield:
+			for main in CATALOG.weapons:
+				if main.is_shield or main.two_handed:
+					continue
+				_check(main.light_attack.hitstun >= w.medium_attack.startup + 2
+					and w.medium_attack.hitstun >= main.heavy_attack.startup + 2,
+					"%s + %s gatling combos" % [main.display_name, w.display_name])
 		_check(moves[0].hitstun >= moves[1].startup + 2 and moves[1].hitstun >= moves[2].startup + 2,
 			"%s gatlings combo (hitstun >= next SF + 2)" % w.display_name)
 	var ids := {}
@@ -2011,4 +2035,217 @@ func test_spear_full_gatling_is_a_true_combo_from_max_light_range() -> void:
 	_check(not escaped, "dummy stays in hitstun from the light to the heavy")
 	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage - heavy.damage,
 		"all three attacks hit")
+	_check(sim.fighters[0].chain_length == 3, "chain length is 3")
+
+
+# --- Dual wielding, the Arming Sword and the Round Shield's block ---
+
+## Player holding `main` and `off` at (0, 0) facing east; dummy (no AI) `gap`
+## px away (body edge to body edge) to the east, facing west, with Fists.
+func _hands_sim(main: WeaponData, off: WeaponData, gap := 20) -> CombatSim:
+	var player: FighterStats = PLAYER.duplicate()
+	player.weapon = main
+	player.off_hand = off
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	dummy.weapon = null
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + gap, 0), 4)
+	return sim
+
+
+func _moves(main: WeaponData, off: WeaponData) -> WeaponData:
+	var sim := _hands_sim(main, off)
+	return sim.weapon_of(sim.fighters[0])
+
+
+## Player inputs: defense pressed on tick `start`, held for `ticks` ticks.
+func _hold_defense(start: int, ticks: int, dir := Facing.NONE) -> Dictionary:
+	var schedule := {}
+	for k in ticks:
+		var input := _input("defense" if k == 0 else "", dir)
+		input.defense_held = true
+		schedule[start + k] = [input, null]
+	return schedule
+
+
+## Player blocking (holding for `ticks`, facing `dir`); the dummy throws a
+## light on tick `attack_at`.
+func _block_schedule(ticks: int, attack_at: int, dir := Facing.NONE) -> Dictionary:
+	var schedule := _hold_defense(0, ticks, dir)
+	if schedule.has(attack_at):
+		schedule[attack_at][1] = _input("light")
+	else:
+		schedule[attack_at] = [null, _input("light")]
+	return schedule
+
+
+func test_off_hand_gives_medium_and_defense() -> void:
+	var both := _moves(SWORD, SHIELD)
+	_check(both.light_attack == SWORD.light_attack and both.heavy_attack == SWORD.heavy_attack,
+		"light and heavy from the main hand")
+	_check(both.medium_attack == SHIELD.medium_attack and both.defense == SHIELD.defense,
+		"medium and defense from the off hand")
+	_check(_moves(SWORD, null) == SWORD, "a one-handed weapon alone gives all 4 moves")
+	_check(_moves(null, SHIELD) == SHIELD, "a shield alone gives all 4 moves")
+	_check(_moves(SPEAR, SHIELD) == SPEAR, "nothing in the off hand next to a two-handed weapon")
+	_check(_moves(null, null) == FISTS, "both hands empty: Fists")
+
+
+func test_off_hand_medium_comes_out() -> void:
+	var sim := _hands_sim(SWORD, SHIELD, 200)
+	_run(sim, 1, {0: [_input("medium"), null]})
+	_check(sim.fighters[0].action == SHIELD.medium_attack, "LB throws the Shield Bash")
+	sim = _hands_sim(SWORD, SHIELD, 200)
+	_run(sim, 1, {0: [_input("light"), null]})
+	_check(sim.fighters[0].action == SWORD.light_attack, "RB throws the sword's light")
+
+
+func test_tapped_guard_is_a_parry_with_its_rf() -> void:
+	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var player := sim.fighters[0]
+	var g := SHIELD.defense
+	var blocked := false
+	for k in g.total_frames() - 1:
+		_run(sim, 1, {0: [_input("defense"), null]})
+		blocked = blocked or player.blocking
+	_check(not blocked, "no block without holding")
+	_check(player.status == FighterState.Status.ACTION, "still in its RF")
+	_run(sim, 1)
+	_check(player.status == FighterState.Status.FREE, "free after SF + AF + RF")
+
+
+func test_held_guard_parries_then_blocks_then_brf() -> void:
+	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var player := sim.fighters[0]
+	var g := SHIELD.defense
+	var hold := g.startup + g.active + 30
+	_run(sim, g.startup + g.active - 1, _hold_defense(0, hold))
+	_check(player.phase() == FighterState.Phase.ACTIVE, "parry frames first")
+	_run(sim, 31, _hold_defense(0, hold))
+	_check(player.phase() == FighterState.Phase.BLOCK, "held past the AF: blocking")
+	_check(player.action_tick == g.startup + g.active, "the action timer waits during BF")
+	# Let go: block recovery frames, not the RF.
+	_run(sim, g.block_recovery)
+	_check(player.block_recovering and player.phase() == FighterState.Phase.RECOVERY, "in BRF")
+	_run(sim, 1)
+	_check(player.status == FighterState.Status.FREE, "free after the BRF")
+
+
+func test_block_drains_stamina_and_drops_at_zero() -> void:
+	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var player := sim.fighters[0]
+	var g := SHIELD.defense
+	var drain := g.block_stamina_drain_per_second * 1000 / CombatSim.TICKS_PER_SECOND
+	player.stamina_milli = g.stamina_cost * 1000 + 5 * drain
+	var hold := g.startup + g.active + 40
+	_run(sim, g.startup + g.active + 2, _hold_defense(0, hold))
+	_check(player.blocking, "blocking")
+	_check(player.stamina_milli < 5 * drain, "Stamina drains while blocking")
+	_run(sim, 5, _hold_defense(0, hold))
+	_check(not player.blocking and player.stamina_milli == 0, "the block drops at 0 Stamina")
+	_check(player.block_recovering, "still held, but into BRF")
+
+
+func test_block_stops_hits_from_the_front() -> void:
+	var sim := _hands_sim(SWORD, SHIELD)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var g := SHIELD.defense
+	var light := FISTS.light_attack
+	var attack_at := g.startup + g.active + 5
+	var schedule := _block_schedule(attack_at + 60, attack_at)
+	var events := _run(sim, attack_at + light.startup + 1, schedule)
+	_check(_has_event(events, "block") and not _has_event(events, "hit"), "blocked")
+	_check(player.health() == player.stats.max_health, "no damage")
+	_check(player.status == FighterState.Status.BLOCKSTUN and player.stun_ticks == light.blockstun,
+		"the attack's blockstun")
+	_check(dummy.contact and not dummy.hit_landed, "contact for the attacker (gatlings), not a hit")
+	_check(player.parry_immunity_ticks == 0, "no parry immunity from a block")
+	_run(sim, 20, schedule)
+	_check(player.pos.x < 0, "pushed back: the light would have made the player flinch")
+
+
+func test_block_does_not_stop_hits_from_behind() -> void:
+	var sim := _hands_sim(SWORD, SHIELD)
+	var player := sim.fighters[0]
+	var g := SHIELD.defense
+	var attack_at := g.startup + g.active + 5
+	# Facing west, away from the dummy.
+	var events := _run(sim, attack_at + FISTS.light_attack.startup + 1,
+		_block_schedule(attack_at + 60, attack_at, 4))
+	_check(_has_event(events, "hit") and not _has_event(events, "block"), "hit in the back")
+	_check(player.health() < player.stats.max_health, "took damage")
+
+
+func test_guard_parries_from_any_direction_in_its_af() -> void:
+	var sim := _hands_sim(SWORD, SHIELD)
+	var g := SHIELD.defense
+	var light := FISTS.light_attack
+	# Facing away; the light lands during the guard's AF.
+	var attack_at := g.startup + 1 - light.startup + 1
+	var schedule := {0: [_input("defense", 4), null]}
+	schedule[maxi(1, attack_at)] = [null, _input("light")]
+	var events := _run(sim, 20, schedule)
+	_check(_has_event(events, "parry"), "the AF parries even from behind")
+
+
+func test_can_turn_but_not_move_while_blocking() -> void:
+	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var player := sim.fighters[0]
+	var g := SHIELD.defense
+	_run(sim, g.startup + g.active + 2, _hold_defense(0, 100))
+	var pos := player.pos
+	_run(sim, 10, _hold_defense(g.startup + g.active + 2, 10, 2))
+	_check(player.blocking and player.facing == 2, "turned while blocking")
+	_check(player.pos == pos, "didn't move")
+
+
+func test_block_resumes_after_blockstun_when_held() -> void:
+	var sim := _hands_sim(SWORD, SHIELD)
+	var player := sim.fighters[0]
+	var g := SHIELD.defense
+	var light := FISTS.light_attack
+	var attack_at := g.startup + g.active + 5
+	_run(sim, attack_at + light.startup + light.hitstop + light.blockstun + 2,
+		_block_schedule(attack_at + 200, attack_at))
+	_check(player.phase() == FighterState.Phase.BLOCK, "back to blocking after the blockstun")
+
+
+func test_letting_go_in_blockstun_goes_to_brf() -> void:
+	var sim := _hands_sim(SWORD, SHIELD)
+	var player := sim.fighters[0]
+	var g := SHIELD.defense
+	var light := FISTS.light_attack
+	var attack_at := g.startup + g.active + 5
+	var hit_at := attack_at + light.startup
+	# Held until the block, then let go.
+	_run(sim, hit_at + light.hitstop + light.blockstun + 2, _block_schedule(hit_at + 1, attack_at))
+	_check(player.status == FighterState.Status.ACTION and player.block_recovering,
+		"into the block recovery after the blockstun")
+
+
+func test_sword_and_shield_gatling_is_a_true_combo() -> void:
+	var light := SWORD.light_attack
+	var medium := SHIELD.medium_attack
+	var heavy := SWORD.heavy_attack
+	var sim := _hands_sim(SWORD, SHIELD, light.reach - 5)
+	var dummy := sim.fighters[1]
+	var light_hit := light.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var schedule := {
+		0: [_input("light"), null],
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+	}
+	var escaped := false
+	for _i in heavy_hit + 1:
+		_run(sim, 1, schedule)
+		if sim.tick > light_hit and sim.tick <= heavy_hit and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+	_check(not escaped, "sword light, Shield Bash, sword heavy: no gap")
+	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage - heavy.damage,
+		"all three hit")
 	_check(sim.fighters[0].chain_length == 3, "chain length is 3")

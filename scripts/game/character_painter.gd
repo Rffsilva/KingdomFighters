@@ -1,8 +1,9 @@
 class_name CharacterPainter
 extends RefCounted
 ## Draws a fighter as a paper doll: a base human in 4 parts (legs, body, head,
-## arms), each armor piece drawn on top of its part, and the weapon in the
-## right hand. Reads the sim state, never changes it.
+## arms), each armor piece drawn on top of its part, the main-hand weapon in
+## the right hand and the off-hand weapon or shield in the left. Reads the sim
+## state, never changes it.
 ##
 ## Legs, body and head are drawn for 5 directions; W, SW and NW mirror E, SE
 ## and NE. Arms are posed by code: each pose is a direction in 3D (forward,
@@ -32,7 +33,7 @@ const LOW := Vector3(0.3, 0.15, -1.0)
 const OVERHEAD := Vector3(0.35, 0.0, 1.0)
 const TRAILING := Vector3(-0.8, 0.3, -0.25)
 
-## The arm that holds the weapon and throws the attacks.
+## The main hand (right) and the off hand (left).
 const RIGHT := 1
 const LEFT := -1
 
@@ -46,7 +47,7 @@ func _init(sprite_rig: SpriteRig) -> void:
 
 ## Draws `f` with its feet at `feet`. `y_scale` is the view's vertical squash
 ## and `walk_frame` the legs' frame.
-func draw(canvas: CanvasItem, f: FighterState, weapon: WeaponData, feet: Vector2,
+func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		y_scale: float, walk_frame: int, tint: Color) -> void:
 	var dir: String = DIRECTIONS[f.facing][0]
 	var mirror := -1.0 if DIRECTIONS[f.facing][1] else 1.0
@@ -58,7 +59,7 @@ func draw(canvas: CanvasItem, f: FighterState, weapon: WeaponData, feet: Vector2
 	# Arms reaching away from the camera go behind the body.
 	for arm in arms:
 		if arm.depth < 0.0:
-			_draw_arm(canvas, arm, s, weapon, tint)
+			_draw_arm(canvas, arm, s, _held_in(s, arm.side), tint)
 
 	var legs := "legs_%s_%d" % [dir, walk_frame]
 	_draw_part(canvas, legs, s.pants, feet, mirror, tint)
@@ -67,8 +68,31 @@ func draw(canvas: CanvasItem, f: FighterState, weapon: WeaponData, feet: Vector2
 
 	for arm in arms:
 		if arm.depth >= 0.0:
-			_draw_arm(canvas, arm, s, weapon, tint)
+			_draw_arm(canvas, arm, s, _held_in(s, arm.side), tint)
 	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## The weapon or shield held on `side`: the main-hand weapon on the right, the
+## off-hand one on the left (none next to a two-handed weapon).
+static func _held_in(s: FighterStats, side: int) -> WeaponData:
+	if side == RIGHT:
+		return s.weapon
+	if s.weapon and s.weapon.two_handed:
+		return null
+	return s.off_hand
+
+
+## The arm that throws `a`: the left one for moves of the off-hand weapon or
+## shield that the main hand doesn't provide, else the right one.
+static func _swing_side(s: FighterStats, a: ActionData) -> int:
+	var off := _held_in(s, LEFT)
+	if off and _has_move(off, a) and not (s.weapon and _has_move(s.weapon, a)):
+		return LEFT
+	return RIGHT
+
+
+static func _has_move(w: WeaponData, a: ActionData) -> bool:
+	return a in [w.light_attack, w.medium_attack, w.heavy_attack, w.defense]
 
 
 ## Height of the top of the head above the feet, for things drawn above it.
@@ -134,7 +158,13 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 			canvas.draw_set_transform(origin, angle, scale)
 			canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, 0), tint)
 
-	if arm.side == RIGHT and weapon:
+	if weapon and weapon.is_shield:
+		# A shield is strapped to the forearm: drawn upright, centered on the hand.
+		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
+		if tex:
+			canvas.draw_set_transform(origin + reach * 0.8, 0.0, Vector2(rig.art_scale, rig.art_scale))
+			canvas.draw_texture(tex, -tex.get_size() / 2.0, tint)
+	elif weapon:
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		if tex:
 			# The grip sits in the hand, so the weapon starts a little before it.
@@ -160,10 +190,13 @@ func _pose(f: FighterState, side: int) -> Vector3:
 		ActionData.Kind.DODGE:
 			return TUCK
 		ActionData.Kind.PARRY:
+			# A shield in the off hand guards alone; the weapon arm stays ready.
+			if _swing_side(f.stats, a) == LEFT and side == RIGHT:
+				return GUARD
 			match p:
 				FighterState.Phase.STARTUP:
 					return GUARD.lerp(BLOCK, t)
-				FighterState.Phase.ACTIVE:
+				FighterState.Phase.ACTIVE, FighterState.Phase.BLOCK:
 					return BLOCK
 				_:
 					return BLOCK.lerp(GUARD, t)
@@ -192,8 +225,9 @@ func _pose(f: FighterState, side: int) -> Vector3:
 				return TRAILING
 			_:
 				return TRAILING.lerp(GUARD, t)
-	# Attacks: the right arm swings, the left keeps its guard.
-	if side != RIGHT:
+	# Attacks: one arm swings (the off hand for its own moves), the other
+	# keeps its guard.
+	if side != _swing_side(f.stats, a):
 		return GUARD
 	var keys: Array[Vector3]
 	match motion:
@@ -223,8 +257,11 @@ func _phase_progress(f: FighterState) -> float:
 			return float(f.action_tick + 1) / maxi(1, a.startup)
 		FighterState.Phase.ACTIVE:
 			return float(f.action_tick - a.startup + 1) / maxi(1, a.active)
+		FighterState.Phase.BLOCK:
+			return 1.0
 		_:
-			return float(f.action_tick - a.startup - a.active + 1) / maxi(1, a.recovery)
+			var recovery := a.block_recovery if f.block_recovering else a.recovery
+			return float(f.action_tick - a.startup - a.active + 1) / maxi(1, recovery)
 
 
 ## World offset (x east, y south, z up) to screen offset.

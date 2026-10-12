@@ -6,7 +6,8 @@ extends RefCounted
 
 ## KO = defeated: can't act or be hit (only without refill_on_ko).
 enum Status { FREE, ACTION, HITSTUN, BLOCKSTUN, KO }
-enum Phase { NONE, STARTUP, ACTIVE, RECOVERY }
+## BLOCK: a shield's block frames (BF), between the AF and the block recovery.
+enum Phase { NONE, STARTUP, ACTIVE, RECOVERY, BLOCK }
 
 var stats: FighterStats
 var pos := Vector2i.ZERO
@@ -39,6 +40,17 @@ var action_serial := 0
 var hit_landed := false
 ## The current action connected, on hit or on block.
 var contact := false
+## In the block frames (BF) of a defense that can block. The action timer
+## waits at the end of the AF while the block is held.
+var blocking := false
+## The block was let go or dropped: the action ends with its block recovery
+## frames (BRF) instead of its RF.
+var block_recovering := false
+## Set in the blockstun of a blocked hit: the block action to go back to
+## (held: its BF; let go: its BRF). Also keeps blocking hits in the blockstun.
+var block_resume: ActionData
+## The defense button is held this tick.
+var defense_held := false
 ## Fighters the current action already hit or was blocked by.
 var connected_with: Array[int] = []
 ## Fighters that evaded the current action (so the event is sent once).
@@ -72,6 +84,12 @@ var parry_immunity_ticks := 0
 var buffered: ActionData
 var buffer_ticks := 0
 
+## The moveset built for a main-hand weapon plus an off-hand one (see
+## CombatSim.weapon_of), cached with the two weapons it was built from.
+var moveset: WeaponData
+var moveset_main: WeaponData
+var moveset_off: WeaponData
+
 ## AI memory (only used when stats.ai is set). Kept here so a snapshot
 ## holds the whole state of the sim.
 var ai_mode := 0
@@ -99,6 +117,8 @@ func _init(fighter_stats: FighterStats) -> void:
 func phase() -> Phase:
 	if status != Status.ACTION:
 		return Phase.NONE
+	if blocking:
+		return Phase.BLOCK
 	if action_tick < action.startup:
 		return Phase.STARTUP
 	if action_tick < action.startup + action.active:
@@ -140,7 +160,31 @@ func stamina() -> int:
 	return stamina_milli / 1000
 
 
+## Frames the current action lasts: with the block recovery once it blocked.
+func action_length() -> int:
+	if block_recovering:
+		return action.startup + action.active + action.block_recovery
+	return action.total_frames()
+
+
+## Blocking (in BF, or in the blockstun of a blocked hit) against something
+## coming from `dir_to_it`: only inside the block's arc around the facing.
+func blocks_from(dir_to_it: int) -> bool:
+	var block: ActionData = action if status == Status.ACTION and blocking else null
+	if status == Status.BLOCKSTUN:
+		block = block_resume
+	if block == null:
+		return false
+	if dir_to_it == Facing.NONE:
+		return true
+	var steps := absi(dir_to_it - facing) % Facing.COUNT
+	return mini(steps, Facing.COUNT - steps) <= block.block_arc
+
+
 func clear_action() -> void:
+	blocking = false
+	block_recovering = false
+	block_resume = null
 	action = null
 	action_tick = 0
 	hit_landed = false
@@ -162,4 +206,4 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		special_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	]
+	] + "|%s|%s|%s|%s" % [blocking, block_recovering, block_resume.id if block_resume else &"-", defense_held]

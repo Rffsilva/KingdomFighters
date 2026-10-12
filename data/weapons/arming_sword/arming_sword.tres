@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/arming_sword/light.tres" id="2_light"]
+[ext_resource type="Resource" path="res://data/weapons/arming_sword/medium.tres" id="3_medium"]
+[ext_resource type="Resource" path="res://data/weapons/arming_sword/heavy.tres" id="4_heavy"]
+[ext_resource type="Resource" path="res://data/weapons/arming_sword/parry.tres" id="5_defense"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"arming_sword"
+display_name = "Arming Sword"
+light_attack = ExtResource("2_light")
+medium_attack = ExtResource("3_medium")
+heavy_attack = ExtResource("4_heavy")
+defense = ExtResource("5_defense")

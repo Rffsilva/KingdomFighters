@@ -24,7 +24,7 @@ const ACTIONS := [
 	["move_up", "Move up"], ["move_down", "Move down"],
 	["move_left", "Move left"], ["move_right", "Move right"],
 	["light_attack", "Light attack"], ["medium_attack", "Medium attack"],
-	["heavy_attack", "Heavy attack"], ["defense", "Parry"], ["dodge", "Dodge"],
+	["heavy_attack", "Heavy attack"], ["defense", "Parry / block"], ["dodge", "Dodge"],
 	["skill_x", "Skill 1"], ["skill_b", "Skill 2"], ["skill_y", "Skill 3"],
 	["super_1", "Super 1"], ["super_2", "Super 2"], ["ultimate", "Ultimate"],
 	["reset", "Reset positions"], ["step_frame", "Step one frame"],

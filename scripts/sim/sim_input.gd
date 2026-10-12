@@ -8,6 +8,8 @@ var light_attack := false
 var medium_attack := false
 var heavy_attack := false
 var defense := false
+## Defense is held this tick (keeps a shield's block up).
+var defense_held := false
 var dodge := false
 ## Skills on X, B and Y.
 var skill_x := false

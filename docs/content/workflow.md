@@ -11,7 +11,7 @@ The steps every content skill follows (`new-weapon`, `new-skill`, `new-armor`, `
 Map every part of the idea onto existing fields (projectile, movement, invulnerability, re-hits, follow-ups, buffs, push).
 - **Fits**: go on.
 - **Needs a small addition** (a new field on an existing resource, a new arm motion, a new value in an existing rule): it's fine to add it. Add it in `scripts/sim/` with integer math only, keep it symmetric (any fighter can use it), add a test for the new rule, and mention it in the proposal.
-- **Needs a new mechanic** (blocks, charge attacks, counter stances, grabs that hold, summons, transformations, teleports, time rewinds, multiple projectiles at once, dual wielding, enchants): **stop**. Tell the user what the idea needs, roughly how big the change is, and the closest version that fits today's data. Build only after they decide.
+- **Needs a new mechanic** (charge attacks, counter stances, grabs that hold, summons, transformations, teleports, time rewinds, multiple projectiles at once, dual wielding, enchants): **stop**. Tell the user what the idea needs, roughly how big the change is, and the closest version that fits today's data. Build only after they decide.
 
 ## 3. Propose before building
 Show a short proposal and wait for the user's OK:

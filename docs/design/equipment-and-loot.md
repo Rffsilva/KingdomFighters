@@ -18,6 +18,7 @@
 - **Fists are the weapon of any character with no weapon equipped** (both hands empty).
 - **An empty hand next to a weapon is not a fist.** A one-handed weapon with an empty off hand counts as a single weapon: it provides all 4 moves.
 - Like every weapon, Fists have a light, medium and heavy attack, and a parry.
+- **Dual wielding is in the game**: the Character tab has a main hand and an off hand. A shield or one-handed weapon in the off hand gives the medium (LB) and the defense (LT); the main hand gives the light (RB) and heavy (RT). A two-handed weapon ignores the off hand. Shields only go in the off hand.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Poise | Hitstop |
 |---|---|---|---|---|---|
@@ -37,6 +38,28 @@
 | Medium (LB) | 13 / 4 / 17 | 18 | 11 | Medium | 10 | 26 | 75 (half width 12) | 14 |
 | Heavy (RT) | 23 / 6 / 30 | 26 | 20 | Heavy | 12 | 30 | 90 (half width 14) | 24 |
 | Parry (LT) | 3 / 9 / 7 | 10 | | | | | | |
+
+### Arming Sword (one-handed)
+Between the Fists and the Club: quick, solid reach.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Push |
+|---|---|---|---|---|---|---|
+| Light (RB) | 5 / 3 / 9 | 12 | 8 | 13 / 6 | 42 | 8 |
+| Medium (LB, alone) | 9 / 5 / 12 | 16 | 12 | 18 / 7 | 55 | 12 |
+| Heavy (RT) | 14 / 6 / 22 | 22 | 19 | 32 / 15 | 68 | 20 |
+| Parry (LT, alone) | 2 / 10 / 5 | 10 | | | | |
+
+### Round Shield (off hand)
+In the off hand next to a weapon it gives the **Shield Bash** (LB) and the **Shield Guard** (LT). Alone, it gives all 4 of its moves.
+
+| Move | Frame data | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Shield Jab (RB, alone) | 6 / 3 / 10 | 12 | 5 | 14 / 6 | 32 | Push 10 |
+| Shield Bash (LB) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 40 | Steps in 16 px, push 24 |
+| Shield Slam (RT, alone) | 16 / 5 / 24 | 22 | 14 | 30 / 14 | 40 | Push 40 |
+| Shield Guard (LT) | 3 / 8 / BF / 6 BRF (RF 8 if tapped) | 8 + 12 per second held | | | | Parry in AF, then a directional block while held (3 front directions) |
+
+**Sword and shield** gatling: sword light → Shield Bash → sword heavy (light hitstun 13 covers the bash's SF 10; the bash's hitstun 24 covers the heavy's SF 14, and also the Club's heavy SF 22).
 
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).

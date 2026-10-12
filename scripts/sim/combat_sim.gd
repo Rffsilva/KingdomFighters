@@ -73,6 +73,7 @@ func step(inputs: Array[SimInput]) -> void:
 func _handle_input(f: FighterState, input: SimInput) -> void:
 	if f.status == FighterState.Status.KO:
 		return
+	f.defense_held = input.defense_held
 	var pressed := _pressed_action(f, input)
 	if pressed:
 		f.buffered = pressed
@@ -90,6 +91,9 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		_start_action(f, next, input.move_dir)
 		f.buffered = null
 		f.buffer_ticks = 0
+	# Blocking: the fighter can turn but not move.
+	if f.status == FighterState.Status.ACTION and f.blocking and input.move_dir != Facing.NONE:
+		f.facing = input.move_dir
 	if f.status == FighterState.Status.FREE and input.move_dir != Facing.NONE:
 		f.facing = input.move_dir
 		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(f.stats.move_speed) / Facing.SCALE
@@ -122,9 +126,34 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	return null
 
 
-## The fighter's equipped weapon, or the default weapon (Fists) if none.
+## The moveset the fighter fights with:
+## - both hands empty: the default weapon (Fists);
+## - one weapon (two-handed, or one-handed alone in either hand): all of its moves;
+## - a weapon in each hand: light and heavy from the main hand, medium and
+##   defense from the off hand.
 func weapon_of(f: FighterState) -> WeaponData:
-	return f.stats.weapon if f.stats.weapon else config.default_weapon
+	var main := f.stats.weapon
+	var off := f.stats.off_hand
+	if main and main.two_handed:
+		off = null
+	if main == null and off == null:
+		return config.default_weapon
+	if off == null:
+		return main
+	if main == null:
+		return off
+	if f.moveset == null or f.moveset_main != main or f.moveset_off != off:
+		var w := WeaponData.new()
+		w.id = main.id
+		w.display_name = "%s + %s" % [main.display_name, off.display_name]
+		w.light_attack = main.light_attack
+		w.heavy_attack = main.heavy_attack
+		w.medium_attack = off.medium_attack
+		w.defense = off.defense
+		f.moveset = w
+		f.moveset_main = main
+		f.moveset_off = off
+	return f.moveset
 
 
 ## How many frames early this action can be pressed and still come out.
@@ -353,7 +382,7 @@ func _resolve_hits() -> void:
 			f.connected_with.append(j)
 			# Remember the action and poise now: in a trade, applying the
 			# first hit clears the other attacker's action.
-			results.append({"type": "parry" if t.is_parrying() else "hit", "attacker": i, "target": j,
+			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j,
 				"action": f.action, "poise": attack_poise(f), "facing": f.facing, "melee": true})
 
 	for p in projectiles:
@@ -369,12 +398,13 @@ func _resolve_hits() -> void:
 				continue
 			# A projectile is gone after its last hit (or when parried); a beam
 			# with hits left waits hit_interval frames before hitting again.
+			var type := _defense_type(t, p.pos)
 			p.hits_left -= 1
-			if p.hits_left <= 0 or t.is_parrying():
+			if p.hits_left <= 0 or type == "parry":
 				p.ticks_left = 0
 			else:
 				p.cooldown = p.action.projectile.hit_interval
-			results.append({"type": "parry" if t.is_parrying() else "hit", "attacker": p.owner, "target": j,
+			results.append({"type": type, "attacker": p.owner, "target": j,
 				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false})
 			break
 
@@ -396,6 +426,18 @@ func _resolve_hits() -> void:
 			f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
 		if flinches:
 			t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
+		if r.type == "block":
+			# No damage. Blockstun, then back to the block (or its BRF).
+			# Push only if the hit would have made the defender flinch.
+			var block: ActionData = t.action if t.status == FighterState.Status.ACTION else t.block_resume
+			t.clear_action()
+			t.status = FighterState.Status.BLOCKSTUN
+			t.stun_ticks = a.blockstun
+			t.block_resume = block
+			if flinches:
+				_push(t, r.facing, a)
+			events.append(_event(r))
+			continue
 		if r.type == "parry":
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
@@ -426,10 +468,7 @@ func _resolve_hits() -> void:
 			t.clear_action()
 			t.buffered = null
 			t.status = FighterState.Status.HITSTUN
-			# Push back (or pull in) along the attacker's (or projectile's) facing.
-			t.push_total = Facing.VECTORS[r.facing] * a.push_distance * UNITS_PER_PX / Facing.SCALE
-			t.push_frames = maxi(1, a.push_frames)
-			t.push_done = 0
+			_push(t, r.facing, a)
 			t.stun_ticks = a.hitstun
 		events.append(e)
 		if t.health_milli == 0:
@@ -441,6 +480,24 @@ func _resolve_hits() -> void:
 				t.buffered = null
 				t.buffer_ticks = 0
 				t.status = FighterState.Status.KO
+
+
+## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
+## AF (from any direction), "block" while blocking it from the front, else "hit".
+func _defense_type(t: FighterState, from_pos: Vector2i) -> String:
+	if t.is_parrying():
+		return "parry"
+	var d := from_pos - t.pos
+	if t.blocks_from(Facing.from_offset(d.x, d.y)):
+		return "block"
+	return "hit"
+
+
+## Pushes `t` back (or pulls it in) along the attacker's (or projectile's) facing.
+func _push(t: FighterState, facing: int, a: ActionData) -> void:
+	t.push_total = Facing.VECTORS[facing] * a.push_distance * UNITS_PER_PX / Facing.SCALE
+	t.push_frames = maxi(1, a.push_frames)
+	t.push_done = 0
 
 
 ## The public part of a hit result, for the view.
@@ -570,18 +627,27 @@ func _advance_timers(f: FighterState) -> void:
 				f.buff = null
 		match f.status:
 			FighterState.Status.ACTION:
-				f.action_tick += 1
-				if f.action_tick >= f.action.total_frames():
-					if f.action.next_action:
-						_enter_action(f, f.action.next_action)
-					else:
-						f.status = FighterState.Status.FREE
-						f.clear_action()
+				# The action timer waits during the block frames (BF).
+				if f.blocking:
+					_hold_block(f)
+				else:
+					f.action_tick += 1
+					if _block_starts(f):
+						f.blocking = true
+					elif f.action_tick >= f.action_length():
+						if f.action.next_action:
+							_enter_action(f, f.action.next_action)
+						else:
+							f.status = FighterState.Status.FREE
+							f.clear_action()
 			FighterState.Status.HITSTUN, FighterState.Status.BLOCKSTUN:
 				f.stun_ticks -= 1
 				if f.stun_ticks <= 0:
+					var resume := f.block_resume
 					f.status = FighterState.Status.FREE
 					f.combo_hits = 0
+					if resume:
+						_resume_block(f, resume)
 
 	if regen_stamina:
 		f.stamina_milli = mini(f.stats.max_stamina * 1000,
@@ -601,6 +667,35 @@ func _advance_timers(f: FighterState) -> void:
 		f.buffer_ticks -= 1
 		if f.buffer_ticks == 0:
 			f.buffered = null
+
+
+## At the end of a blocking defense's AF, with the button still held: into BF.
+func _block_starts(f: FighterState) -> bool:
+	var a := f.action
+	return (a.can_block and not f.block_recovering and f.defense_held and f.stamina_milli > 0
+		and f.action_tick == a.startup + a.active)
+
+
+## One block frame: drains Stamina. Letting go, or running out of Stamina,
+## drops the block into its BRF.
+func _hold_block(f: FighterState) -> void:
+	if f.defense_held:
+		f.stamina_milli -= f.action.block_stamina_drain_per_second * 1000 / TICKS_PER_SECOND
+	if not f.defense_held or f.stamina_milli <= 0:
+		f.stamina_milli = maxi(0, f.stamina_milli)
+		f.blocking = false
+		f.block_recovering = true
+
+
+## After the blockstun of a blocked hit: back into the block if it's still
+## held (and there's Stamina), otherwise into its block recovery.
+func _resume_block(f: FighterState, block: ActionData) -> void:
+	_enter_action(f, block)
+	f.action_tick = block.startup + block.active
+	if f.defense_held and f.stamina_milli > 0:
+		f.blocking = true
+	else:
+		f.block_recovering = true
 
 
 func _separate_fighters() -> void:

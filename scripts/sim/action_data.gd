@@ -70,6 +70,19 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 ## finishing blow).
 @export var next_action: ActionData
 
+@export_group("Block")
+## A defense (PARRY) that can be held into a block: SF, AF (the parry), then
+## block frames (BF) for as long as the button is held, then block recovery
+## frames (BRF) instead of the RF. Shields have it.
+@export var can_block := false
+## Frames after the block is let go (or dropped), used instead of `recovery`.
+@export var block_recovery := 1
+## Stamina per second while blocking. The block drops at 0 Stamina.
+@export var block_stamina_drain_per_second := 0
+## Directions on each side of the facing the block covers: 1 = the front 3 of
+## the 8 directions. Hits from anywhere else land.
+@export var block_arc := 1
+
 @export_group("Invulnerability")
 ## Frames of the action (0 = first SF frame) during which nothing can hit
 ## the character, e.g. a reversal that is invulnerable during its SF.

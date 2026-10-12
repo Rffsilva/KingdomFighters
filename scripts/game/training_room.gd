@@ -41,6 +41,7 @@ var special_mode := SpecialMode.FULL
 ## defaults (data/fighters/player.tres); applied at every reset. Empty
 ## entries mean nothing in that slot (no weapon = Fists).
 var loadout_weapon: WeaponData = PLAYER.weapon
+var loadout_off_hand: WeaponData = PLAYER.off_hand
 var loadout_armor: Array[ArmorData] = [PLAYER.helm, PLAYER.gloves, PLAYER.chest, PLAYER.pants]
 var loadout_skills: Array[ActionData] = _padded(PLAYER.skills, 3)
 var loadout_supers: Array[ActionData] = _padded(PLAYER.supers, 2)
@@ -86,6 +87,7 @@ func reset() -> void:
 ## Puts the chosen loadout on the player's (duplicated) stats.
 func apply_loadout(player: FighterStats) -> void:
 	player.weapon = loadout_weapon
+	player.off_hand = loadout_off_hand
 	player.helm = loadout_armor[ArmorData.Slot.HELM]
 	player.gloves = loadout_armor[ArmorData.Slot.GLOVES]
 	player.chest = loadout_armor[ArmorData.Slot.CHEST]
@@ -137,6 +139,7 @@ func _player_input(state: Dictionary) -> SimInput:
 	input.medium_attack = state.medium_attack.pressed
 	input.heavy_attack = state.heavy_attack.pressed
 	input.defense = state.defense.pressed
+	input.defense_held = state.defense.held
 	input.dodge = state.dodge.pressed
 	input.skill_x = state.skill_x.pressed
 	input.skill_b = state.skill_b.pressed

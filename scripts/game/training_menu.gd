@@ -3,7 +3,7 @@ extends CanvasLayer
 ## it; the game is paused while it's open. Three tabs:
 ## - Training: dummy type and rank, Stamina, Mana and Special gauge,
 ##   hitboxes, frame-by-frame, reset.
-## - Character: the player's weapon, armor, Skills, Supers and Ultimate, from
+## - Character: the player's weapons (main and off hand), armor, Skills, Supers and Ultimate, from
 ##   the training catalog (data/training_catalog.tres). A change resets.
 ## - Controls: rebind every action for keyboard and gamepad. A binding can be
 ##   one input or two pressed together.
@@ -171,10 +171,19 @@ func _build_character_tab() -> Control:
 	scroll.add_child(grid)
 	var catalog := TrainingRoom.CATALOG
 
-	var weapons: Array = [null]
-	weapons.append_array(catalog.weapons)
-	_add_resource_choice(grid, "Weapon", weapons, "Fists", room.loadout_weapon,
+	# Main hand: any weapon but a shield. Off hand: a one-handed weapon or a
+	# shield (ignored next to a two-handed weapon).
+	var main_hand: Array = [null]
+	var off_hand: Array = [null]
+	for w in catalog.weapons:
+		if not w.is_shield:
+			main_hand.append(w)
+		if not w.two_handed:
+			off_hand.append(w)
+	_add_resource_choice(grid, "Main hand", main_hand, "Empty", room.loadout_weapon,
 		func(w): room.loadout_weapon = w)
+	_add_resource_choice(grid, "Off hand", off_hand, "Empty", room.loadout_off_hand,
+		func(w): room.loadout_off_hand = w)
 
 	var slot_names := ["Helm", "Gloves", "Chest", "Pants"]
 	for slot in slot_names.size():

@@ -35,5 +35,11 @@ attack_motions = {
 &"spear_medium": "forward",
 &"spear_heavy": "forward",
 &"whirlwind": "outward",
-&"thunder_god": "uppercut"
+&"thunder_god": "uppercut",
+&"arming_sword_light": "forward",
+&"arming_sword_medium": "outward",
+&"arming_sword_heavy": "updown",
+&"round_shield_light": "forward",
+&"round_shield_medium": "forward",
+&"round_shield_heavy": "updown"
 }
