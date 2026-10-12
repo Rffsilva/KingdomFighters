@@ -121,3 +121,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: Armor items have stats (first pass: defense, weight, rarity). The first set is Normal-rarity leather.
 - 2026-10-12: First Skills: Fireball (projectile, light poise), Lightning Dash (fixed-distance dash through enemies, long hitstun to link a light) and Dragon Punch (fast, invulnerable during SF, big knockback and damage, huge recovery). On X, B, Y in the prototype.
 - 2026-10-12: Mana is in the game: Skills cost Mana and Stamina, weapon attack damage restores Mana (Skill damage doesn't), slow regen. Heavy attacks cancel into Skills on contact.
+- 2026-10-12: On-screen touch controls added as a development tool for testing on phones. The game stays gamepad-only by design.
