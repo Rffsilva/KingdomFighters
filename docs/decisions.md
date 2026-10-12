@@ -115,3 +115,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: On-screen combo counter: hits landed while the target is still in hitstun, shown on the attacker's side.
 - 2026-10-12: Actions can move the character (distance, start frame, frames). The Fists medium is a hook that steps forward.
 - 2026-10-12: Each attack has its own push back (positive) or push in (negative), applied only when the attack makes the target flinch.
+- 2026-10-12: Push is always along the attacker's facing. It applies on hit and on block (shields), never on parry, so parries are more punishing. No push back on the attacker at walls: the wall is where big punishes happen.
