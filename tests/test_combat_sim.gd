@@ -49,6 +49,13 @@ func _init() -> void:
 		test_heavy_links_into_light_at_point_blank,
 		test_combo_counter_counts_hits_in_hitstun,
 		test_combo_counter_resets_when_hitstun_ends,
+		test_hook_steps_forward,
+		test_dodge_travels_its_distance,
+		test_hit_pushes_back_flinching_target,
+		test_heavy_pulls_target_in,
+		test_no_push_on_parry,
+		test_no_push_without_flinch,
+		test_chain_and_link_combo_from_max_light_range,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_waits_between_attacks,
@@ -788,3 +795,92 @@ func test_combo_counter_resets_when_hitstun_ends() -> void:
 	# A light pressed after the target recovered starts a new combo.
 	_run(sim, light.startup + 1, {sim.tick: [_input("light"), null]})
 	_check(dummy.combo_hits == 1, "a new combo starts at 1")
+
+
+func test_hook_steps_forward() -> void:
+	var sim := _make_sim(400)
+	var player := sim.fighters[0]
+	var medium := FISTS.medium_attack
+	_check(medium.move_distance > 0, "the medium (hook) has a step")
+	var x := player.pos.x
+	_run(sim, medium.move_start + medium.move_frames, {0: [_input("medium"), null]})
+	_check(player.pos.x - x == medium.move_distance * CombatSim.UNITS_PER_PX,
+		"stepped %d px forward" % medium.move_distance)
+	_run(sim, medium.total_frames())
+	_check(player.pos.x - x == medium.move_distance * CombatSim.UNITS_PER_PX, "no more movement after the step")
+
+
+func test_dodge_travels_its_distance() -> void:
+	var sim := _make_sim(400)
+	var player := sim.fighters[0]
+	var dodge := PLAYER.dodge
+	_run(sim, dodge.total_frames(), {0: [_input("dodge", 0)]})
+	_check(player.pos.x == dodge.move_distance * CombatSim.UNITS_PER_PX, "dodged %d px" % dodge.move_distance)
+
+
+## Runs `button` from the player at the dummy and returns how far the dummy
+## moved along x, in pixels, once the push is over.
+func _push_after(button: String, dummy_rank := FighterStats.Rank.NORMAL) -> int:
+	var sim := _make_sim(50, dummy_rank)
+	var dummy := sim.fighters[1]
+	var x := dummy.pos.x
+	_run(sim, 80, {0: [_input(button), null]})
+	return (dummy.pos.x - x) / CombatSim.UNITS_PER_PX
+
+
+func test_hit_pushes_back_flinching_target() -> void:
+	var light := FISTS.light_attack
+	_check(light.push_distance > 0, "the light pushes back")
+	_check(_push_after("light") == light.push_distance, "pushed back %d px" % light.push_distance)
+
+
+func test_heavy_pulls_target_in() -> void:
+	var sim := _make_sim(80)
+	var dummy := sim.fighters[1]
+	var heavy := FISTS.heavy_attack
+	_check(heavy.push_distance < 0, "the heavy pulls in")
+	var x := dummy.pos.x
+	_run(sim, 80, {0: [_input("heavy"), null]})
+	_check(dummy.pos.x - x == heavy.push_distance * CombatSim.UNITS_PER_PX, "pulled in %d px" % -heavy.push_distance)
+
+
+func test_no_push_on_parry() -> void:
+	var sim := _make_sim()
+	var dummy := sim.fighters[1]
+	dummy.stats.weapon = FISTS
+	var x := dummy.pos.x
+	_run(sim, 60, {0: [_input("light"), _input("defense")]})
+	_check(dummy.status != FighterState.Status.HITSTUN and dummy.health() == dummy.stats.max_health, "parried")
+	_check(dummy.pos.x == x, "a parried attack doesn't push")
+
+
+func test_no_push_without_flinch() -> void:
+	_check(_push_after("light", FighterStats.Rank.ELITE) == 0, "an elite hit by a light isn't pushed")
+	_check(_push_after("heavy", FighterStats.Rank.ELITE) == FISTS.heavy_attack.push_distance,
+		"an elite hit by a heavy is")
+
+
+func test_chain_and_link_combo_from_max_light_range() -> void:
+	var light := FISTS.light_attack
+	var medium := FISTS.medium_attack
+	var heavy := FISTS.heavy_attack
+	# Body edges exactly the light's reach apart.
+	var sim := _make_sim(PLAYER.body_radius + DUMMY.body_radius + light.reach)
+	var dummy := sim.fighters[1]
+	var light_hit := light.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var heavy_end := heavy_hit - heavy.startup + heavy.total_frames() + heavy.hitstop
+	var schedule := {
+		0: [_input("light"), null],
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+		heavy_end - 1: [_input("light"), null],
+	}
+	var escaped := false
+	for _i in heavy_end + light.startup + 1:
+		_run(sim, 1, schedule)
+		if sim.tick > light_hit and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+	_check(not escaped, "light, medium, heavy, then the light link all combo")
+	_check(dummy.combo_hits == 4, "4-hit combo (got %d)" % dummy.combo_hits)

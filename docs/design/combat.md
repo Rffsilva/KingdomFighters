@@ -13,6 +13,15 @@
 
 This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weapon swaps. Any new mechanic must follow this structure.
 
+## Movement in Actions
+- **Actions can move the character** along its facing: a distance in pixels, starting on a set frame of the action and spread over a set number of frames. Negative distances move backward. All three are variables per action.
+- Examples: the **dodge** dashes 93 px over its first 10 frames. The **Fists medium is a hook** that steps 20 px forward during its 8 SF.
+
+## Push Back and Push In
+- **Each attack has its own push**: a distance in pixels along the attacker's facing, spread over a few frames after the hit freeze. **Positive pushes the target back, negative pulls it in.**
+- **Push only applies when the attack makes the target flinch** (its poise is high enough for the target's rank). Parried hits, and hits a tougher enemy shrugs off, don't push.
+- **Proposed** Fists values: light pushes back 8 px, the hook (medium) 12 px, and the heavy **pulls in** 10 px. This keeps light → light → light (light, hook, heavy) connecting, and leaves the target at point blank after the heavy for the heavy → light link.
+
 ## Defense: Parry and Block (LT)
 - **Parry is the default defense** for most weapons. **Block is only available with shields.** Parry and block are never on the same loadout.
 - Defending successfully negates the damage and puts the defender in **blockstun instead of hitstun**, as in fighting games.

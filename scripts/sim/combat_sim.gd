@@ -54,6 +54,7 @@ func step(inputs: Array[SimInput]) -> void:
 		_handle_input(fighters[i], resolved[i])
 	for f in fighters:
 		_apply_action_motion(f)
+		_apply_push(f)
 	_resolve_hits()
 	for f in fighters:
 		_advance_timers(f)
@@ -188,12 +189,29 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	f.stamina_milli -= cost
 
 
+## Moves the fighter along its facing during the action's movement frames.
 func _apply_action_motion(f: FighterState) -> void:
-	if f.status != FighterState.Status.ACTION or f.action.move_speed <= 0 or f.hitstop_ticks > 0:
+	if f.status != FighterState.Status.ACTION or f.action.move_distance == 0 or f.hitstop_ticks > 0:
 		return
-	var p := f.phase()
-	if p == FighterState.Phase.STARTUP or p == FighterState.Phase.ACTIVE:
-		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(f.action.move_speed) / Facing.SCALE
+	var a := f.action
+	var k := f.action_tick - a.move_start
+	if k < 0 or k >= a.move_frames:
+		return
+	var total := Facing.VECTORS[f.facing] * a.move_distance * UNITS_PER_PX / Facing.SCALE
+	f.pos += _spread(total, k, a.move_frames)
+
+
+## Moves a fighter that was pushed by a hit, one share per tick.
+func _apply_push(f: FighterState) -> void:
+	if f.push_done >= f.push_frames or f.hitstop_ticks > 0:
+		return
+	f.pos += _spread(f.push_total, f.push_done, f.push_frames)
+	f.push_done += 1
+
+
+## The k-th of n integer shares of `total`. The shares add up to exactly `total`.
+static func _spread(total: Vector2i, k: int, n: int) -> Vector2i:
+	return total * (k + 1) / n - total * k / n
 
 
 # --- Hits ---
@@ -262,6 +280,10 @@ func _resolve_hits() -> void:
 			t.clear_action()
 			t.buffered = null
 			t.status = FighterState.Status.HITSTUN
+			# Push back (or pull in) along the attacker's facing.
+			t.push_total = Facing.VECTORS[f.facing] * a.push_distance * UNITS_PER_PX / Facing.SCALE
+			t.push_frames = maxi(1, a.push_frames)
+			t.push_done = 0
 			t.stun_ticks = a.hitstun
 		events.append(r)
 		if t.health_milli == 0:

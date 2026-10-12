@@ -39,9 +39,21 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var dodge_cancel_on_hit := true
 @export var gatling_slot: GatlingSlot = GatlingSlot.NONE
 
+## Pushes the target along the attacker's facing when the attack makes it
+## flinch (never on parry, or on targets whose rank ignores the poise).
+## Pixels: positive pushes back, negative pulls in.
+@export var push_distance := 0
+## Frames the push is spread over, after the hit freeze.
+@export var push_frames := 1
+
 @export_group("Movement")
-## Pixels per second the character travels during SF and AF (e.g. the dodge dash).
-@export var move_speed := 0
+## Pixels the character travels in its facing direction during the action
+## (e.g. the dodge dash, a step-in hook). Negative moves backward.
+@export var move_distance := 0
+## Frame of the action the movement starts on (0 = first SF frame).
+@export var move_start := 0
+## Frames the movement is spread over.
+@export var move_frames := 1
 
 
 func total_frames() -> int:
