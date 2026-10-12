@@ -3,13 +3,16 @@ extends CanvasLayer
 ## it; the game is paused while it's open. Three tabs:
 ## - Training: dummy type and rank, Stamina, Mana and Special gauge,
 ##   hitboxes, frame-by-frame, reset.
-## - Character: the player's weapons (main and off hand), armor, Skills, Supers and Ultimate, from
-##   the training catalog (data/training_catalog.tres). A change resets.
+## - Character: the player's stats, weapons (main and off hand), armor, Skills, Supers and
+##   Ultimate, from the training catalog (data/training_catalog.tres). Weapons and abilities
+##   show their class. A change resets.
 ## - Controls: rebind every action for keyboard and gamepad. A binding can be
 ##   one input or two pressed together.
 
 const ON_OFF := ["Normal", "Infinite"]
 const RANKS := ["Normal", "Champion", "Elite", "Boss"]
+## The values the Character tab offers for each stat.
+const STAT_VALUES := [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 const TrainingRoom := preload("res://scripts/game/training_room.gd")
 
 var room: TrainingRoom
@@ -185,6 +188,14 @@ func _build_character_tab() -> Control:
 	scroll.add_child(grid)
 	var catalog := TrainingRoom.CATALOG
 
+	# Stats: they scale damage and heals through the weapons in hand.
+	for k in TrainingRoom.STAT_NAMES.size():
+		var options: Array = STAT_VALUES.map(func(v): return str(v))
+		_add_choice(grid, TrainingRoom.STAT_NAMES[k], options, maxi(STAT_VALUES.find(room.loadout_stats[k]), 0),
+			func(i):
+				room.loadout_stats[k] = STAT_VALUES[i]
+				room.reset())
+
 	# Main hand: any weapon but a shield. Off hand: a one-handed weapon or a
 	# shield (ignored next to a two-handed weapon).
 	var main_hand: Array = [null]
@@ -238,11 +249,21 @@ func _add_resource_choice(grid: GridContainer, label: String, options: Array, no
 		current: Resource, assign: Callable) -> void:
 	var names: Array = []
 	for o in options:
-		names.append(none_label if o == null else o.display_name)
+		names.append(none_label if o == null else _item_name(o))
 	_add_choice(grid, label, names, maxi(options.find(current), 0),
 		func(i):
 			assign.call(options[i])
 			room.reset())
+
+
+## An item's name with its class: "Staff (Magic)", "Fireball (Magic)",
+## "Lightning Dash (Neutral)". Armor has no class.
+static func _item_name(o: Resource) -> String:
+	if o is WeaponData:
+		return "%s (%s)" % [o.display_name, ActionData.weapon_class_name(o.weapon_class)]
+	if o is ActionData:
+		return "%s (%s)" % [o.display_name, ActionData.ability_class_name(o.required_class)]
+	return o.display_name
 
 
 func _add_choice(grid: GridContainer, label: String, options: Array, selected: int,

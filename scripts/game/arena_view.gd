@@ -21,12 +21,28 @@ const HITSTUN_COLOR := Color("ff5a5a")
 const BLOCKSTUN_COLOR := Color("8fc9ff")
 const KO_COLOR := Color("55525e")
 const MANA_COLOR := Color("5b8def")
+const HEAL_COLOR := Color("7bd88f")
 const FIREBALL_COLOR := Color("ff8c3a")
 const FIREBALL_CORE := Color("ffe08a")
 ## Projectile colors by action id (glow, core); others use the fireball's.
 const PROJECTILE_COLORS := {
 	&"super_fireball": [Color("4fc3ff"), Color("e8fbff")],
 	&"thunder_god": [Color("7fb8ff"), Color("f4f9ff")],
+	&"staff_heavy": [Color("a66cff"), Color("f0e2ff")],
+	&"arcane_orb": [Color("a66cff"), Color("f0e2ff")],
+	&"holy_pillar": [Color("ffd166"), Color("fffbe8")],
+}
+## Projectiles drawn as arrows (a shaft and a head) instead of a glowing ball.
+const ARROWS := [&"hunting_bow_light", &"hunting_bow_medium", &"hunting_bow_heavy", &"retreating_shot",
+	&"pinning_shot"]
+const ARROW_COLOR := Color("e8d9b8")
+## Multi-hit projectiles at least this fast (px/s) are drawn as beams, with a trail.
+const BEAM_MIN_SPEED := 300
+## Area attack colors by action id (ring, fill); others use lightning blue.
+const AREA_COLORS := {
+	&"cyclone_slash": [Color("f2f2f2"), Color("c8ccd4")],
+	&"arcane_nova": [Color("e0c8ff"), Color("a66cff")],
+	&"sacred_mace_heavy": [Color("fff1c2"), Color("ffd166")],
 }
 const SPECIAL_COLOR := Color("ffd166")
 const ENRAGED_COLOR := Color(1.0, 0.25, 0.15)
@@ -36,6 +52,8 @@ const BUFF_COLORS := {&"thunder_god": Color("7fb8ff")}
 const SKY_STRIKES := [&"thunder_god"]
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
+## Frames a strike from the sky (Holy Pillar) stays on screen.
+const SKY_STRIKE_LIFE := 16
 const LIGHTNING_COLOR := Color("e8f4ff")
 const LIGHTNING_GLOW := Color(0.45, 0.7, 1.0, 0.45)
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
@@ -56,6 +74,11 @@ var bindings: InputBindings
 var _popups: Array[Dictionary] = []
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
 var _bolts: Array[Dictionary] = []
+## Strikes from the sky on a spot (projectiles that don't move, e.g. Holy
+## Pillar): {pos, colors, age}. Drawn for a while even when they hit at once.
+var _sky_strikes: Array[Dictionary] = []
+## Per fighter: the serial of the last action whose sky strike was added.
+var _sky_strike_serials := {}
 ## Combo counter per defender index: {"hits": int, "age": int}. age counts
 ## frames since the combo ended (0 while it's still going).
 var _combos := {}
@@ -76,6 +99,8 @@ func _process(_delta: float) -> void:
 func clear_popups() -> void:
 	_popups.clear()
 	_bolts.clear()
+	_sky_strikes.clear()
+	_sky_strike_serials.clear()
 	_combos.clear()
 	_walking.clear()
 
@@ -88,6 +113,18 @@ func on_step(events: Array[Dictionary]) -> void:
 	for b in _bolts:
 		b.age += 1
 	_bolts = _bolts.filter(func(b): return b.age < BOLT_LIFE)
+	for st in _sky_strikes:
+		st.age += 1
+	_sky_strikes = _sky_strikes.filter(func(st): return st.age < SKY_STRIKE_LIFE)
+	for i in sim.fighters.size():
+		var f := sim.fighters[i]
+		var proj := f.action.projectile if f.status == FighterState.Status.ACTION else null
+		if (proj and proj.speed == 0 and f.action_tick > f.action.startup
+				and _sky_strike_serials.get(i, -1) != f.action_serial):
+			_sky_strike_serials[i] = f.action_serial
+			var spot := f.pos + Facing.VECTORS[f.facing] * proj.spawn_distance * CombatSim.UNITS_PER_PX / Facing.SCALE
+			_sky_strikes.append({"pos": spot, "radius": float(proj.radius), "age": 0,
+				"colors": PROJECTILE_COLORS.get(f.action.id, [FIREBALL_COLOR, FIREBALL_CORE])})
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
 		var w: Dictionary = _walking.get(i, {"pos": f.pos, "ticks": 0})
@@ -123,6 +160,8 @@ func on_step(events: Array[Dictionary]) -> void:
 				_popups.append(_popup(text, target.pos, Color.WHITE))
 			"ko":
 				_popups.append(_popup("KO", target.pos, Color.GOLD))
+			"heal":
+				_popups.append(_popup("+%d" % e.amount, target.pos, HEAL_COLOR))
 
 
 func _popup(text: String, pos: Vector2i, color: Color) -> Dictionary:
@@ -142,6 +181,7 @@ func _draw() -> void:
 	for i in order:
 		_draw_fighter(i, sim.fighters[i])
 	_draw_projectiles()
+	_draw_sky_strikes()
 	_draw_bolts()
 	_draw_popups()
 	_draw_hud()
@@ -199,6 +239,10 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 	_draw_dash_streak(f, feet)
 	_draw_area_strike(f, feet)
+	if f.status == FighterState.Status.ACTION and f.action.heal > 0 and p != FighterState.Phase.RECOVERY:
+		# A heal: a soft green glow gathering in SF, bright in AF.
+		var glow := 0.15 if p == FighterState.Phase.STARTUP else 0.4
+		draw_circle(feet - Vector2(0, _painter.head_top() * 0.5), _painter.head_top() * 0.65, Color(HEAL_COLOR, glow))
 	if f.buff:
 		# A pulsing aura while a buff (Enraged, Thunder God) is active.
 		var pulse := 0.25 + 0.1 * sin(sim.tick * 0.2)
@@ -272,14 +316,15 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 		return
 	var t := clampf(float(since + 1) / a.active, 0.0, 1.0)
 	var alpha := 1.0 if since < a.active else 1.0 - float(since - a.active) / fade
+	var colors: Array = AREA_COLORS.get(a.id, [LIGHTNING_COLOR, Color("7fb8ff")])
 	if from_sky:
 		_draw_bolt(sky, feet, Color(LIGHTNING_COLOR, alpha), 7.0, f.action_tick)
 		_draw_bolt(sky + Vector2(18, 0), feet, Color(Color("7fb8ff"), alpha * 0.7), 3.0, f.action_tick + 7)
 		draw_circle(feet - Vector2(0, 10), 26.0 * (1.0 - t * 0.4), Color(1, 1, 1, alpha * 0.6))
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	var radius := float(a.area_radius) * (0.3 + 0.7 * t)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(LIGHTNING_COLOR, alpha), 5.0)
-	draw_circle(Vector2.ZERO, radius, Color(Color("7fb8ff"), alpha * 0.18))
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(colors[0], alpha), 5.0)
+	draw_circle(Vector2.ZERO, radius, Color(colors[1], alpha * 0.18))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -347,9 +392,19 @@ func _draw_projectiles() -> void:
 		draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.3))
 		draw_set_transform(Vector2.ZERO)
 		var center := ground - Vector2(0, RIG.shoulder_height)
+		if p.action.id in ARROWS:
+			var dir := Vector2(Facing.VECTORS[p.facing]) / Facing.SCALE
+			var along := Vector2(dir.x, dir.y * Y_SCALE).normalized()
+			var tail := center - along * 26.0
+			draw_line(tail, center, ARROW_COLOR, 2.5)
+			draw_line(tail, tail + along * 6.0, Color("c0563a"), 4.0)
+			var side := along.orthogonal() * 4.0
+			draw_colored_polygon(PackedVector2Array([center + along * 7.0, center + side, center - side]),
+				Color("b6bcc6"))
+			continue
 		var colors: Array = PROJECTILE_COLORS.get(p.action.id, [FIREBALL_COLOR, FIREBALL_CORE])
-		# A multi-hit beam leaves a trail back toward its shooter.
-		if p.action.projectile.max_hits > 1:
+		# A fast multi-hit beam leaves a trail back toward its shooter.
+		if p.action.projectile.max_hits > 1 and p.action.projectile.speed >= BEAM_MIN_SPEED:
 			var dir := Vector2(Facing.VECTORS[p.facing]) / Facing.SCALE
 			var tail := center - Vector2(dir.x, dir.y * Y_SCALE) * 70.0
 			draw_line(tail, center, Color(colors[0], 0.35), r * 1.6)
@@ -365,7 +420,7 @@ func _draw_projectiles() -> void:
 
 
 ## The player's Skills with their button and Mana cost, dimmed when they
-## can't be afforded.
+## can't be afforded, and marked when the weapons in hand can't use them.
 func _draw_skill_list(f: FighterState) -> void:
 	var buttons := ["skill_x", "skill_b", "skill_y"].map(func(a): return _button_names(a))
 	var x := 20.0
@@ -374,8 +429,11 @@ func _draw_skill_list(f: FighterState) -> void:
 		if skill == null:
 			continue
 		var affordable := f.mana() >= skill.mana_cost and f.stamina() >= skill.stamina_cost
-		var color := MANA_COLOR.lightened(0.4) if affordable else Color(1, 1, 1, 0.35)
+		var usable := sim.has_class_for(f, skill)
+		var color := MANA_COLOR.lightened(0.4) if affordable and usable else Color(1, 1, 1, 0.35)
 		var text := "%s  %s (%d)" % [buttons[k], skill.display_name, skill.mana_cost]
+		if not usable:
+			text = "%s  %s %s" % [buttons[k], skill.display_name, _needs(skill)]
 		_text(Vector2(x, 670), text, 15, color)
 		x += 250.0
 	# Supers and the Ultimate, with their bar cost.
@@ -389,11 +447,33 @@ func _draw_skill_list(f: FighterState) -> void:
 		var a: ActionData = entry[1]
 		if a == null:
 			continue
-		var ready := f.special_milli >= sim.special_cost_milli(a)
+		var usable := sim.has_class_for(f, a)
+		var ready := f.special_milli >= sim.special_cost_milli(a) and usable
 		var color := SPECIAL_COLOR if ready else Color(1, 1, 1, 0.35)
 		var bars := "bar" if a.special_cost == 1 else "bars"
-		_text(Vector2(x, 646), "%s  %s (%d %s)" % [_button_names(entry[0]), a.display_name, a.special_cost, bars], 15, color)
-		x += 330.0
+		var cost := "(%d %s)" % [a.special_cost, bars] if usable else _needs(a)
+		_text(Vector2(x, 646), "%s  %s %s" % [_button_names(entry[0]), a.display_name, cost], 15, color)
+		x += 370.0
+
+
+## What a locked ability needs: a weapon of its class, e.g. "[needs Magic]".
+static func _needs(a: ActionData) -> String:
+	return "[needs %s]" % ActionData.weapon_class_name(a.required_class)
+
+
+## A column of light coming down onto a spot, fading out.
+func _draw_sky_strikes() -> void:
+	for st in _sky_strikes:
+		var ground := to_screen(st.pos)
+		var alpha := 1.0 - float(st.age) / SKY_STRIKE_LIFE
+		var colors: Array = st.colors
+		var r: float = st.radius
+		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+		draw_circle(Vector2.ZERO, r * 1.3, Color(colors[0], 0.35 * alpha))
+		draw_set_transform(Vector2.ZERO)
+		var sky := ground - Vector2(0, 420)
+		draw_line(sky, ground, Color(colors[0], 0.45 * alpha), r * 1.4)
+		draw_line(sky, ground, Color(colors[1], alpha), r * 0.5)
 
 
 ## Small bolts striking targets hit with a lightning buff's bonus damage.
@@ -423,8 +503,14 @@ func _draw_hud() -> void:
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
 			16, _buff_color(player.buff).lightened(0.3))
 	_text(Vector2(20, 118), _status_text(player), 18)
-	_text(Vector2(20, 190), "Weapon set %d: %s   (switch: %s)" % [player.weapon_set + 1,
-		sim.weapon_of(player).display_name, _button_names("weapon_swap")], 15, Color(1, 1, 1, 0.7))
+	var classes := PackedStringArray()
+	for w in sim.held_weapons(player):
+		var name := ActionData.weapon_class_name(w.weapon_class)
+		if not classes.has(name):
+			classes.append(name)
+	_text(Vector2(20, 190), "Weapon set %d: %s (%s)   (switch: %s)" % [player.weapon_set + 1,
+		sim.weapon_of(player).display_name, " + ".join(classes), _button_names("weapon_swap")], 15,
+		Color(1, 1, 1, 0.7))
 	_draw_skill_list(player)
 	if player.buffered:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],

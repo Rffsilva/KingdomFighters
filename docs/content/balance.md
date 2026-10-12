@@ -18,6 +18,7 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 - **Armor rarity only sets gem slots.** It never changes defense or weight.
 - **Integers only.** Every tunable number is data.
 - **Symmetric**: nothing is player-only. Any fighter (the Brigand included) can use any content.
+- **Every weapon has a class** (Melee, Magic, Holy, Ranged) and stat `scaling`. **Every Skill, Super and Ultimate has a class** (`required_class`: Martial, Magic, Incantation, Ranged) or is Neutral; its follow-ups share it.
 
 ## Combo rules to check
 - **Gatlings must combo.** After a weapon attack hits, the next attack in the chain must land before hitstun ends: `hitstun ≥ next attack's startup + 2` (light → medium, medium → heavy). Fists: light hitstun 10 vs medium SF 8. Club: medium hitstun 26 vs heavy SF 22. Spear: medium hitstun 26 vs heavy SF 23 (the tightest).
@@ -52,6 +53,38 @@ Trade-offs that keep weapons distinct:
 - **Heavier weapons** lean on push back (Club heavy +30), lighter ones on push in to keep combos going (Fists heavy −10).
 - **One-handed weapons' medium and parry are also their off-hand moves** when dual wielding (see [equipment-and-loot.md](../design/equipment-and-loot.md)), so they should make sense next to any main-hand weapon.
 
+### Class weapons (Magic, Holy, Ranged)
+
+| | Staff (Magic, 2H) | Sacred Mace (Holy, 1H) | Hunting Bow (Ranged, 2H) |
+|---|---|---|---|
+| **Light** SF / AF / RF | 6 / 3 / 11 | 6 / 3 / 10 | 9 / 2 / 12 |
+| Stamina, damage | 12, 6 | 13, 7 | 12, 6 |
+| Hitstun / blockstun | 16 / 6 | 15 / 6 | 18 / 6 |
+| Reach, push, lock | 52, 8, 50 | 38, 8, 45 | arrow 400 px, 6, 50 |
+| **Medium** SF / AF / RF | 11 / 5 / 15 | 10 / 5 / 14 | 14 / 2 / 16 |
+| Stamina, damage | 16, 9 | 17, 11 | 16, 10 |
+| Hitstun / blockstun | 30 / 8 | 24 / 8 | 24 / 8 |
+| Reach, push | 62 (half width 24), 14 | 45, 14 | arrow 525 px, 12 |
+| **Heavy** SF / AF / RF | 20 / 2 / 26 | 20 / 5 / 26 | 20 / 2 / 24 |
+| Stamina, damage | 20, 16 | 24, 18 | 22, 18 |
+| Hitstun / blockstun | 30 / 14 | 32 / 15 | 30 / 14 |
+| Reach, push | bolt 288 px, 20 | all around (radius 56), 30 | arrow 533 px, 40 |
+| **Parry** SF / AF / RF | 3 / 9 / 7 | 2 / 10 / 5 | 3 / 8 / 8 |
+
+- Class weapons that aren't Melee hit for **less in melee** than Melee weapons of the same speed: their strength is their class's abilities and their range.
+- A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
+- **Projectiles don't gatling** (no melee contact), so a bow's three attacks are separate shots.
+
+### Stat scaling (**Proposed** weights, per weapon)
+| Class | Weights (100 = +1% damage per point) |
+|---|---|
+| Melee | Strength 100 |
+| Magic | Intelligence 100, Precision 20 |
+| Holy | Strength 50 + Endurance 50, or Endurance 50 + Intelligence 50 (the better one) |
+| Ranged | Precision 100, Dexterity 30 |
+
+A weapon of a class keeps its class's total weight (100–130) unless it's meant to stand out.
+
 ### Shields
 | | Round Shield | Soft range |
 |---|---|---|
@@ -72,6 +105,16 @@ Trade-offs that keep weapons distinct:
 | Lightning Dash | 6 / 12 / 14 | 30 | 15 | 12 | Medium | Moves 132 px through enemies; hitstun 34 to link a light |
 | Dragon Punch | 3 / 8 / 40 | 35 | 18 | 26 | Heavy | Invulnerable during SF; push 90; RF 40 = punishable even on hit |
 | Ground Slam | 18 / 4 / 24 | 32 | 18 | 24 | Heavy | Leaps 64 px in SF, wide hit (reach 40, half-width 36), push 50; combos after a heavy; −13 on parry |
+| Lunge (Martial) | 8 / 4 / 16 | 20 | 12 | 12 | Medium | Moves 90 px, stops on contact; hitstun 26 = +7 on hit, links a light |
+| Cyclone Slash (Martial) | 12 / 6 / 22 | 30 | 18 | 18 | Heavy | Area around the user (radius 60), push 40; −15 on parry |
+| Arcane Orb (Magic) | 18 / 2 / 20 | 30 | 10 | 3 × 6 | Light | Projectile 150 px/s, 150 frames (375 px), 3 hits every 10 frames |
+| Arcane Nova (Magic) | 4 / 4 / 36 | 35 | 15 | 16 | Medium | Area (radius 64), invulnerable during SF, push 70; RF 36 |
+| Holy Pillar (Incantation) | 16 / 6 / 18 | 30 | 12 | 14 | Medium | Stationary strike 100 px ahead (radius 22); hitstun 32 |
+| Heal (Incantation) | 24 / 4 / 24 | 40 | 10 | | | Restores 20 Health on its first AF (scales); no hitbox |
+| Retreating Shot (Ranged) | 10 / 2 / 14 | 20 | 14 | 10 | Light | Moves 70 px back in SF, then an arrow (650 px/s, 488 px) |
+| Pinning Shot (Ranged) | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | Arrow 700 px/s (583 px); hitstun 44 links a Quick Shot |
+
+Fireball is Magic, Dragon Punch and Ground Slam are Martial, Lightning Dash is Neutral.
 
 Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay more Mana or more RF:
 - **Invulnerable frames** on a Skill come with a big RF (Dragon Punch: RF 40).

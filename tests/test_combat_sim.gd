@@ -166,6 +166,30 @@ func _init() -> void:
 		test_weapon_swap_switches_sets_on_its_first_af,
 		test_weapon_swap_replaces_an_action_in_its_sf,
 		test_weapon_swap_does_not_cancel_after_sf,
+		test_class_ability_needs_a_weapon_of_its_class,
+		test_fists_count_as_a_melee_weapon,
+		test_either_hand_gives_its_class,
+		test_two_handed_weapon_ignores_the_off_hand,
+		test_weapon_swap_changes_the_usable_classes,
+		test_neutral_ability_works_with_any_weapon,
+		test_supers_and_ultimates_need_their_class,
+		test_ai_only_uses_supers_its_weapons_allow,
+		test_strength_scales_melee_damage,
+		test_class_ability_scales_with_its_weapon,
+		test_neutral_ability_scales_with_the_main_hand,
+		test_holy_weapon_uses_its_better_stat_pair,
+		test_projectile_keeps_the_scaling_it_was_fired_with,
+		test_staff_full_gatling_ends_in_a_bolt,
+		test_bow_shoots_arrows_that_do_not_gatling,
+		test_sacred_mace_smite_hits_all_around,
+		test_lunge_closes_in_and_links_into_a_light,
+		test_cyclone_slash_hits_all_around,
+		test_arcane_orb_hits_three_times,
+		test_arcane_nova_is_a_reversal,
+		test_holy_pillar_strikes_a_spot_ahead,
+		test_heal_restores_scaled_health,
+		test_retreating_shot_backs_off_then_fires,
+		test_pinning_shot_links_into_a_quick_shot,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -188,12 +212,16 @@ func _check(condition: bool, message: String) -> void:
 
 
 ## Player at (0, 0) facing east, dummy (no AI) 50 px to the east facing west.
+## The player fights with the Fists' moves, and can use Magic and Martial
+## abilities (see _arm_with_fists).
 func _make_sim(dummy_distance := 50, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	dummy.rank = dummy_rank
 	var sim := CombatSim.new(CONFIG)
-	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
+	var player: FighterStats = PLAYER.duplicate()
+	_arm_with_fists(player, [ActionData.WeaponClass.MAGIC, ActionData.WeaponClass.MELEE])
+	sim.add_fighter(player, Vector2i(0, 0), 0)
 	sim.add_fighter(dummy, Vector2i(dummy_distance, 0), 4)
 	return sim
 
@@ -213,12 +241,31 @@ func _make_ai_sim(gap := 40, setup := func(_p: AiProfile): pass, passive := fals
 	setup.call(ai)
 	var brigand: FighterStats = BRIGAND.duplicate()
 	brigand.ai = ai
+	# A Magic club as well, so it can use all its Supers (Super Fireball is Magic).
+	var magic_club: WeaponData = BRIGAND.weapon.duplicate()
+	magic_club.weapon_class = ActionData.WeaponClass.MAGIC
+	brigand.off_hand = magic_club
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
 	sim.add_fighter(brigand, Vector2i(PLAYER.body_radius + BRIGAND.body_radius + gap, 0), 4)
 	if passive:
 		sim.fighters[1].ai_cooldown = ai.attack_cooldown_max
 	return sim
+
+
+## Fists that count as a weapon of class `cls`: same moves and scaling.
+func _fists_of_class(cls: ActionData.WeaponClass) -> WeaponData:
+	var w: WeaponData = FISTS.duplicate()
+	w.weapon_class = cls
+	return w
+
+
+## Puts Fists of the given classes (one or two) in the fighter's hands. Two
+## Fists dual wielded give the same moves as the Fists alone, so tests of
+## class abilities keep the Fists' moveset.
+func _arm_with_fists(s: FighterStats, classes: Array) -> void:
+	s.weapon = _fists_of_class(classes[0])
+	s.off_hand = _fists_of_class(classes[1]) if classes.size() > 1 else null
 
 
 func _input(button := "", dir := Facing.NONE) -> SimInput:
@@ -263,6 +310,8 @@ func _has_event(events: Array[Dictionary], type: String) -> bool:
 func test_unarmed_fighter_uses_fists() -> void:
 	var sim := _make_sim()
 	_check(PLAYER.weapon == null, "player data has no weapon equipped")
+	sim.fighters[0].stats.weapon = null
+	sim.fighters[0].stats.off_hand = null
 	_check(sim.weapon_of(sim.fighters[0]) == FISTS, "no weapon means Fists")
 	_check(sim.weapon_of(sim.fighters[1]) == DUMMY.weapon, "an equipped weapon is used")
 	_run(sim, 1, {0: [_input("light"), null]})
@@ -1080,6 +1129,10 @@ func test_training_catalog_follows_design_rules() -> void:
 					"%s + %s gatling combos" % [main.display_name, w.display_name])
 		_check(moves[0].hitstun >= moves[1].startup + 2 and moves[1].hitstun >= moves[2].startup + 2,
 			"%s gatlings combo (hitstun >= next SF + 2)" % w.display_name)
+	for w in CATALOG.weapons:
+		_check(w.weapon_class != ActionData.WeaponClass.NONE, "%s has a class" % w.display_name)
+		_check(not w.scaling.is_empty() and not w.scaling.has(null), "%s scales with stats" % w.display_name)
+		_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.display_name)
 	var ids := {}
 	for piece in CATALOG.armor:
 		_check(not ids.has(piece.id), "armor id %s is unique" % piece.id)
@@ -1111,6 +1164,8 @@ func _check_follow_ups(a: ActionData) -> void:
 	while next:
 		_check(next.is_special and next.poise == a.poise,
 			"%s's follow-up %s is special with the same poise" % [a.display_name, next.display_name])
+		_check(next.required_class == a.required_class,
+			"%s's follow-up %s has the same class" % [a.display_name, next.display_name])
 		next = next.next_action
 
 
@@ -1433,7 +1488,6 @@ func test_heavy_cancels_into_ground_slam_combo() -> void:
 func test_infinite_stamina_and_mana() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
-	player.stats = PLAYER.duplicate()
 	player.stats.infinite_stamina = true
 	player.stats.infinite_mana = true
 	_run(sim, 1, {0: [_input("x"), null]})
@@ -1766,6 +1820,7 @@ func _thunder_sim(offset: Vector2i, bars := 3, dummy_rank := FighterStats.Rank.N
 		dummy_facing := 4) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.ultimate = THUNDER_GOD
+	_arm_with_fists(player, [ActionData.WeaponClass.HOLY])
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	dummy.rank = dummy_rank
@@ -2423,3 +2478,329 @@ func test_weapon_swap_does_not_cancel_after_sf() -> void:
 	var light := SWORD.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null], light.startup: [_input("swap"), null]})
 	_check(player.action == light and player.weapon_set == 0, "no swap out of an attack's AF")
+
+
+# --- Weapon classes and stat scaling ---
+
+const STAFF: WeaponData = preload("res://data/weapons/staff/staff.tres")
+const MACE: WeaponData = preload("res://data/weapons/sacred_mace/sacred_mace.tres")
+const BOW: WeaponData = preload("res://data/weapons/hunting_bow/hunting_bow.tres")
+const LUNGE: ActionData = preload("res://data/skills/lunge.tres")
+const CYCLONE_SLASH: ActionData = preload("res://data/skills/cyclone_slash.tres")
+const ARCANE_ORB: ActionData = preload("res://data/skills/arcane_orb.tres")
+const ARCANE_NOVA: ActionData = preload("res://data/skills/arcane_nova.tres")
+const HOLY_PILLAR: ActionData = preload("res://data/skills/holy_pillar.tres")
+const HEAL: ActionData = preload("res://data/skills/heal.tres")
+const RETREATING_SHOT: ActionData = preload("res://data/skills/retreating_shot.tres")
+const PINNING_SHOT: ActionData = preload("res://data/skills/pinning_shot.tres")
+
+
+## Player holding `main` and `off` at (0, 0) facing east, with `skills` on X,
+## B and Y and the given stats ({"strength": 50, ...}); dummy (no AI, no
+## armor) `gap` px away (body edge to body edge) to the east, facing west.
+func _class_sim(main: WeaponData, off: WeaponData = null, gap := 20, skills: Array[ActionData] = [],
+		stats := {}) -> CombatSim:
+	var player: FighterStats = PLAYER.duplicate()
+	player.weapon = main
+	player.off_hand = off
+	player.weapon_2 = null
+	player.off_hand_2 = null
+	if not skills.is_empty():
+		player.skills = skills
+	for key in stats:
+		player.set(key, stats[key])
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + gap, 0), 4)
+	return sim
+
+
+## Whether pressing `button` on the next tick starts action `a`.
+func _starts(sim: CombatSim, button: String, a: ActionData) -> bool:
+	_run(sim, 1, {sim.tick: [_input(button), null]})
+	return sim.fighters[0].action == a
+
+
+## Damage (×1000) the dummy took.
+func _damage_taken_milli(sim: CombatSim) -> int:
+	var dummy := sim.fighters[1]
+	return dummy.stats.max_health * 1000 - dummy.health_milli
+
+
+func test_class_ability_needs_a_weapon_of_its_class() -> void:
+	var sim := _class_sim(SPEAR, null, 300, [FIREBALL])
+	_check(not _starts(sim, "x", FIREBALL), "no Fireball (Magic) with a Spear (Melee)")
+	_check(sim.fighters[0].mana_milli == PLAYER.max_mana * 1000, "and no Mana spent")
+	_check(_starts(_class_sim(STAFF, null, 300, [FIREBALL]), "x", FIREBALL), "Fireball with a Staff (Magic)")
+
+
+func test_fists_count_as_a_melee_weapon() -> void:
+	_check(_starts(_class_sim(null, null, 300, [DRAGON_PUNCH]), "x", DRAGON_PUNCH), "Dragon Punch with Fists")
+	_check(not _starts(_class_sim(null, null, 300, [FIREBALL]), "x", FIREBALL), "no Fireball with Fists")
+
+
+func test_either_hand_gives_its_class() -> void:
+	var skills: Array[ActionData] = [HOLY_PILLAR, DRAGON_PUNCH]
+	_check(_starts(_class_sim(SWORD, MACE, 300, skills), "x", HOLY_PILLAR), "Incantation from the off-hand Mace")
+	_check(_starts(_class_sim(SWORD, MACE, 300, skills), "b", DRAGON_PUNCH), "Martial from the main-hand Sword")
+	_check(_starts(_class_sim(MACE, null, 300, skills), "x", HOLY_PILLAR), "the Mace alone too")
+
+
+func test_two_handed_weapon_ignores_the_off_hand() -> void:
+	var skills: Array[ActionData] = [HOLY_PILLAR, FIREBALL]
+	_check(not _starts(_class_sim(STAFF, MACE, 300, skills), "x", HOLY_PILLAR),
+		"no Incantation from an off hand next to a two-handed Staff")
+	_check(_starts(_class_sim(STAFF, MACE, 300, skills), "b", FIREBALL), "the Staff's Magic works")
+
+
+func test_weapon_swap_changes_the_usable_classes() -> void:
+	var sim := _class_sim(SPEAR, null, 300, [FIREBALL])
+	sim.fighters[0].stats.weapon_2 = STAFF
+	_check(not _starts(sim, "x", FIREBALL), "no Fireball in the Spear set")
+	var swap := CONFIG.weapon_swap
+	_run(sim, swap.total_frames() + 1, {sim.tick: [_input("swap"), null]})
+	_check(sim.fighters[0].weapon_set == 1, "swapped to the Staff set")
+	_check(_starts(sim, "x", FIREBALL), "Fireball in the Staff set")
+
+
+func test_neutral_ability_works_with_any_weapon() -> void:
+	for w in [null, SPEAR, STAFF, MACE, BOW]:
+		var name: String = "Fists" if w == null else w.display_name
+		_check(_starts(_class_sim(w, null, 300, [DASH]), "x", DASH), "Lightning Dash with %s" % name)
+
+
+func test_supers_and_ultimates_need_their_class() -> void:
+	for pair in [[SPEAR, false], [STAFF, true]]:
+		var sim := _class_sim(pair[0], null, 300)
+		sim.fighters[0].stats.supers = [SUPER_FIREBALL, BARRAGE]
+		sim.fighters[0].special_milli = 3 * BAR
+		_check(_starts(sim, "s1", SUPER_FIREBALL) == pair[1],
+			"Super Fireball (Magic) with the %s: %s" % [pair[0].display_name, pair[1]])
+	for pair in [[SPEAR, false], [MACE, true]]:
+		var sim := _class_sim(pair[0], null, 300)
+		sim.fighters[0].stats.ultimate = THUNDER_GOD
+		sim.fighters[0].special_milli = 3 * BAR
+		_check(_starts(sim, "ult", THUNDER_GOD) == pair[1],
+			"Thunder God (Incantation) with the %s: %s" % [pair[0].display_name, pair[1]])
+	var neutral := _class_sim(BOW, null, 300)
+	neutral.fighters[0].special_milli = 3 * BAR
+	_check(_starts(neutral, "ult", RAGE_GRAB), "Rage Grab (Neutral) with a Bow")
+
+
+func test_ai_only_uses_supers_its_weapons_allow() -> void:
+	var sim := _make_ai_sim(250, func(p: AiProfile):
+		_supers_only(p)
+		p.super_ranged_percent = 100)
+	# The Brigand's own loadout: a Club (Melee) only.
+	sim.fighters[1].stats.off_hand = null
+	sim.fighters[1].special_milli = BAR
+	_check(not _ai_used(sim, 60, SUPER_FIREBALL), "no Super Fireball (Magic) with only a Club")
+
+
+func test_strength_scales_melee_damage() -> void:
+	var light := FISTS.light_attack
+	for pair in [[{}, 100], [{"strength": 50}, 150], [{"intelligence": 50}, 100]]:
+		var sim := _class_sim(null, null, 20, [], pair[0])
+		_run(sim, light.startup + 1, {0: [_input("light"), null]})
+		_check(_damage_taken_milli(sim) == light.damage * 10 * pair[1],
+			"Fists light with %s: %d%% damage" % [pair[0], pair[1]])
+
+
+func test_class_ability_scales_with_its_weapon() -> void:
+	# Staff: Intelligence 100, Precision 20.
+	for pair in [[{"intelligence": 50}, 150], [{"precision": 50}, 110], [{"strength": 50}, 100]]:
+		var sim := _class_sim(STAFF, null, 100, [FIREBALL], pair[0])
+		_run(sim, 60, {0: [_input("x"), null]})
+		_check(_damage_taken_milli(sim) == FIREBALL.damage * 10 * pair[1],
+			"Fireball with %s: %d%% damage (got %d)" % [pair[0], pair[1], _damage_taken_milli(sim)])
+
+
+func test_neutral_ability_scales_with_the_main_hand() -> void:
+	for entry in [[STAFF, {"intelligence": 50}, 150], [SPEAR, {"strength": 50}, 150],
+			[SPEAR, {"intelligence": 50}, 100]]:
+		var sim := _class_sim(entry[0], null, 40, [DASH], entry[1])
+		_run(sim, DASH.total_frames(), {0: [_input("x"), null]})
+		_check(_damage_taken_milli(sim) == DASH.damage * 10 * entry[2],
+			"Lightning Dash with the %s and %s: %d%%" % [entry[0].display_name, entry[1], entry[2]])
+
+
+func test_holy_weapon_uses_its_better_stat_pair() -> void:
+	# Sacred Mace: Strength 50 + Endurance 50, or Endurance 50 + Intelligence 50.
+	var light := MACE.light_attack
+	for pair in [[{"strength": 40, "endurance": 40}, 140], [{"intelligence": 60, "endurance": 40}, 150],
+			[{"strength": 100}, 150], [{"strength": 40, "intelligence": 40}, 120]]:
+		var sim := _class_sim(MACE, null, 20, [], pair[0])
+		_run(sim, light.startup + 1, {0: [_input("light"), null]})
+		_check(_damage_taken_milli(sim) == light.damage * 10 * pair[1],
+			"Mace light with %s: %d%% (got %d)" % [pair[0], pair[1], _damage_taken_milli(sim)])
+
+
+func test_projectile_keeps_the_scaling_it_was_fired_with() -> void:
+	var sim := _class_sim(STAFF, null, 200, [FIREBALL], {"intelligence": 50})
+	_run(sim, FIREBALL.startup + 1, {0: [_input("x"), null]})
+	_check(sim.projectiles.size() == 1, "the Fireball is in flight")
+	sim.fighters[0].stats.intelligence = 0
+	_run(sim, 60)
+	_check(_damage_taken_milli(sim) == FIREBALL.damage * 1500, "it hits with the Intelligence it was fired with")
+
+
+func test_staff_full_gatling_ends_in_a_bolt() -> void:
+	var light := STAFF.light_attack
+	var medium := STAFF.medium_attack
+	var heavy := STAFF.heavy_attack
+	_check(STAFF.two_handed and STAFF.weapon_class == ActionData.WeaponClass.MAGIC, "two-handed Magic weapon")
+	_check(heavy.projectile != null, "the heavy fires a bolt")
+	var sim := _class_sim(STAFF, null, light.reach)
+	var dummy := sim.fighters[1]
+	var light_hit := light.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var schedule := {
+		0: [_input("light"), null],
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+	}
+	var most := 0
+	for _i in medium_hit + medium.hitstop + heavy.startup + 20:
+		_run(sim, 1, schedule)
+		most = maxi(most, dummy.combo_hits)
+	_check(most == 3, "jab, sweep, bolt: a 3-hit combo (got %d)" % most)
+	_check(dummy.health() == dummy.stats.max_health - light.damage - medium.damage - heavy.damage,
+		"all three hit")
+
+
+func test_bow_shoots_arrows_that_do_not_gatling() -> void:
+	_check(BOW.two_handed and BOW.weapon_class == ActionData.WeaponClass.RANGED, "two-handed Ranged weapon")
+	for a in [BOW.light_attack, BOW.medium_attack, BOW.heavy_attack]:
+		_check(a.projectile != null, "%s fires an arrow" % a.display_name)
+	var sim := _class_sim(BOW, null, 300)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var light := BOW.light_attack
+	var hit_at := -1
+	var longest_chain := 0
+	for _i in 60:
+		var schedule := {}
+		if hit_at >= 0 and sim.tick <= hit_at + 4:
+			schedule[sim.tick] = [_input("light"), null]
+		elif sim.tick == 0:
+			schedule[0] = [_input("light"), null]
+		_run(sim, 1, schedule)
+		if hit_at < 0 and dummy.health() < dummy.stats.max_health:
+			hit_at = sim.tick
+		longest_chain = maxi(longest_chain, player.chain_length)
+	_check(hit_at >= 0, "the arrow hits 300 px away")
+	_check(dummy.health() == dummy.stats.max_health - light.damage, "once")
+	_check(longest_chain == 1, "no gatling off an arrow")
+
+
+func test_sacred_mace_smite_hits_all_around() -> void:
+	_check(not MACE.two_handed and MACE.weapon_class == ActionData.WeaponClass.HOLY, "one-handed Holy weapon")
+	var smite := MACE.heavy_attack
+	var sim := _class_sim(MACE, null, 20)
+	var dummy := sim.fighters[1]
+	dummy.pos = Vector2i(-50, 0) * CombatSim.UNITS_PER_PX
+	_run(sim, smite.startup + 1, {0: [_input("heavy"), null]})
+	_check(dummy.health() == dummy.stats.max_health - smite.damage, "the Smite hits behind the user")
+	_run(sim, smite.hitstop + smite.push_frames + 2)
+	_check(dummy.pos.x <= (-50 - smite.push_distance) * CombatSim.UNITS_PER_PX + 100, "and pushes it away")
+
+
+func test_lunge_closes_in_and_links_into_a_light() -> void:
+	var sim := _class_sim(null, null, 70, [LUNGE])
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var lunge_end := LUNGE.total_frames() + LUNGE.hitstop
+	var schedule := {0: [_input("x"), null], lunge_end - 1: [_input("light"), null]}
+	var most := 0
+	for _i in lunge_end + FISTS.light_attack.startup + 2:
+		_run(sim, 1, schedule)
+		most = maxi(most, dummy.combo_hits)
+		if sim.tick == lunge_end - 1:
+			_check(player.pos.x < LUNGE.move_distance * CombatSim.UNITS_PER_PX, "the lunge stopped on contact")
+	_check(most == 2, "lunge, light: a 2-hit combo (got %d)" % most)
+
+
+func test_cyclone_slash_hits_all_around() -> void:
+	for offset in [Vector2i(50, 0), Vector2i(-50, 0), Vector2i(0, 60)]:
+		var sim := _class_sim(null, null, 20, [CYCLONE_SLASH])
+		var dummy := sim.fighters[1]
+		dummy.pos = offset * CombatSim.UNITS_PER_PX
+		_run(sim, CYCLONE_SLASH.startup + 1, {0: [_input("x"), null]})
+		_check(dummy.health() == dummy.stats.max_health - CYCLONE_SLASH.damage, "hits at %s" % offset)
+
+
+func test_arcane_orb_hits_three_times() -> void:
+	var sim := _class_sim(STAFF, null, 100, [ARCANE_ORB])
+	var dummy := sim.fighters[1]
+	var most := 0
+	for _i in 150:
+		_run(sim, 1, {0: [_input("x"), null]})
+		most = maxi(most, dummy.combo_hits)
+	_check(dummy.health() == dummy.stats.max_health - 3 * ARCANE_ORB.damage, "3 hits")
+	_check(most == 3, "as one combo (got %d)" % most)
+
+
+func test_arcane_nova_is_a_reversal() -> void:
+	_check(ARCANE_NOVA.invulnerable_from == 0 and ARCANE_NOVA.invulnerable_frames == ARCANE_NOVA.startup,
+		"invulnerable for exactly its SF")
+	var sim := _class_sim(STAFF, null, 10, [ARCANE_NOVA])
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var strike := DUMMY.weapon.light_attack
+	var x := dummy.pos.x
+	var events := _run(sim, strike.startup + 1, {
+		0: [null, _input("light", 4)],
+		strike.startup: [_input("x"), null],
+	})
+	_check(_has_event(events, "evade"), "the strike went through the nova's SF")
+	_run(sim, 40)
+	_check(player.health() == PLAYER.max_health, "no damage taken")
+	_check(dummy.health() == dummy.stats.max_health - ARCANE_NOVA.damage, "the nova hit")
+	_check(dummy.pos.x - x >= ARCANE_NOVA.push_distance * CombatSim.UNITS_PER_PX - 100, "and pushed it away")
+
+
+func test_holy_pillar_strikes_a_spot_ahead() -> void:
+	var at := HOLY_PILLAR.projectile.spawn_distance
+	for pair in [[at, true], [40, false]]:
+		var sim := _class_sim(MACE, null, 0, [HOLY_PILLAR])
+		var dummy := sim.fighters[1]
+		dummy.pos = Vector2i(pair[0], 0) * CombatSim.UNITS_PER_PX
+		_run(sim, HOLY_PILLAR.startup + HOLY_PILLAR.projectile.lifetime + 1, {0: [_input("x"), null]})
+		var hit := dummy.health() < dummy.stats.max_health
+		_check(hit == pair[1], "a dummy %d px ahead %s" % [pair[0], "is hit" if pair[1] else "is not hit"])
+
+
+func test_heal_restores_scaled_health() -> void:
+	for entry in [[{}, 30, 50], [{"endurance": 50, "intelligence": 50}, 30, 60], [{}, 95, 100]]:
+		var sim := _class_sim(MACE, null, 0, [HEAL], entry[0])
+		var player := sim.fighters[0]
+		player.health_milli = entry[1] * 1000
+		_run(sim, HEAL.startup + 1, {0: [_input("x"), null]})
+		_check(player.health() == entry[2], "Heal with %s from %d: %d (got %d)" % [entry[0], entry[1], entry[2],
+			player.health()])
+		_check(sim.fighters[1].health() == sim.fighters[1].stats.max_health, "it hits nothing")
+
+
+func test_retreating_shot_backs_off_then_fires() -> void:
+	var sim := _class_sim(BOW, null, 40, [RETREATING_SHOT])
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	_run(sim, RETREATING_SHOT.startup, {0: [_input("x"), null]})
+	_check(player.pos.x == RETREATING_SHOT.move_distance * CombatSim.UNITS_PER_PX,
+		"backed off %d px before firing (at %d)" % [-RETREATING_SHOT.move_distance, player.pos.x])
+	_run(sim, 30)
+	_check(dummy.health() == dummy.stats.max_health - RETREATING_SHOT.damage, "then the arrow hit")
+
+
+func test_pinning_shot_links_into_a_quick_shot() -> void:
+	var sim := _class_sim(BOW, null, 150, [PINNING_SHOT])
+	var dummy := sim.fighters[1]
+	var end := PINNING_SHOT.total_frames()
+	var schedule := {0: [_input("x"), null], end - 1: [_input("light"), null]}
+	var most := 0
+	for _i in end + 40:
+		_run(sim, 1, schedule)
+		most = maxi(most, dummy.combo_hits)
+	_check(most == 2, "pinning shot, quick shot: a 2-hit combo (got %d)" % most)

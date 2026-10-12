@@ -148,12 +148,17 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 
 ## Damage Types
 - **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Special gauge.
-- **Skill damage** comes from Skills. Depending on the Skill, it may or may not depend on the weapon. It does **not** restore Mana but does build the Special gauge.
+- **Skill damage** comes from Skills. It scales with the held weapon of the Skill's class (a Neutral Skill: the main-hand weapon; see Scaling). It does **not** restore Mana but does build the Special gauge.
 - This creates the loop: **weapon attacks → Mana → Skills**.
 - **Armor defense** reduces all damage taken (see [equipment-and-loot.md](equipment-and-loot.md)).
 
 ## Scaling
 - Every weapon, Skill, Super and Ultimate scales with stats through **formulas** (not letter grades).
+- **Damage scaling is in the game.** Each weapon has stat weights set by its class (see [equipment-and-loot.md](equipment-and-loot.md)): damage = `base × (10000 + Σ stat × weight) / 10000`, then armor. A weight of 100 is +1% damage per stat point. At 0 in every stat, damage is the base damage.
+  - A **weapon attack** scales with its own weapon (when dual wielding, the hand it comes from).
+  - A **Skill, Super or Ultimate** of a class scales with the held weapon of that class: a better staff makes Magic stronger. A **Neutral** one scales with the main-hand weapon.
+  - **Projectiles** keep the scaling they were fired with. **Heals** scale like damage.
+- **Proposed**: the other stat effects below (and Strength → Health, Endurance → Stamina, Intelligence → Mana) are not in the game yet.
 - **Dexterity** speeds up **attacks and Skills** as a whole: SF, AF and RF all shrink together (the entire animation plays faster). It does **not** affect Supers, Ultimates or defense (parry, block), which stay fixed.
 - **Precision** extends dodge i-frames, up to a cap (see Dodge).
 

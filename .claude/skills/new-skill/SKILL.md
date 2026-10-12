@@ -10,6 +10,7 @@ A Skill is an `ActionData` with `is_skill = true`. It costs Mana and Stamina, de
 Follow the shared workflow in `docs/content/workflow.md`. Read it first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the Skills section of `docs/design/abilities.md`. This file covers what is specific to Skills.
 
 ## Skill rules
+- **Class** (`required_class`): Martial (1), Magic (2), Incantation (3) or Ranged (4) needs a weapon of that class in hand and scales with it; Neutral (0) works with any weapon and scales with the main hand. Pick the class from the idea (a spell is Magic, a prayer or holy light an Incantation, a weapon technique Martial, a shot Ranged) and say it in the proposal. Follow-ups (`next_action`) get the same class. See the Classes section of `docs/design/abilities.md`.
 - `is_skill = true`, a `mana_cost` (20–40) and a `stamina_cost` (10–20).
 - `poise` is **light, medium or heavy** (0–2). Never super or ultimate.
 - `gatling_slot = 0`: Skills aren't in the chain. They come after a heavy on contact, and continue the chain (its poise, the +20% Stamina).

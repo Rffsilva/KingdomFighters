@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sacred_mace_heavy"
+display_name = "Smite"
+kind = 0
+startup = 20
+active = 5
+recovery = 26
+stamina_cost = 24
+damage = 18
+hitstun = 32
+blockstun = 15
+poise = 2
+hitstop = 13
+reach = 0
+half_width = 0
+push_distance = 30
+push_frames = 10
+gatling_slot = 3
+area_radius = 56

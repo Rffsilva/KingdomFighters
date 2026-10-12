@@ -1,6 +1,6 @@
 """Generates the placeholder sprite art: a base human in 4 parts (head, body,
 arms, legs), a Normal leather armor set and the Brigand Chief's Iron Helm drawn on top of those parts, a club,
-a spear, an arming sword and a round shield. Real hand-drawn art replaces these files later; the file names and
+a spear, an arming sword, a round shield, a staff, a sacred mace and a hunting bow. Real hand-drawn art replaces these files later; the file names and
 canvas sizes are the contract with the game (see art/human/rig.tres).
 
 Run from the project root:  python3 tools/gen_placeholder_art.py
@@ -48,6 +48,11 @@ WOOD = (128, 86, 46, 255)
 WOOD_DARK = (88, 58, 30, 255)
 STEEL = (182, 188, 196, 255)
 STEEL_DARK = (112, 118, 128, 255)
+ARCANE = (166, 108, 255, 255)
+ARCANE_LIGHT = (240, 226, 255, 255)
+GOLD = (232, 196, 92, 255)
+GOLD_DARK = (176, 136, 52, 255)
+STRING = (232, 226, 210, 255)
 
 
 def canvas(size):
@@ -316,6 +321,44 @@ def draw_round_shield():
     return img
 
 
+def draw_staff():
+    # A long wooden shaft, grip at the top; an arcane crystal held in a fork at the bottom.
+    img, g = canvas(WEAPON)
+    w, h = WEAPON
+    g.rectangle([w // 2 - 2, 0, w // 2 + 2, h - 14], fill=WOOD, outline=OUTLINE)
+    g.line([(w // 2 - 4, h - 18), (w // 2 - 2, h - 12)], fill=WOOD_DARK, width=2)
+    g.line([(w // 2 + 4, h - 18), (w // 2 + 2, h - 12)], fill=WOOD_DARK, width=2)
+    g.polygon([(w // 2, h - 1), (w // 2 - 5, h - 8), (w // 2, h - 16), (w // 2 + 5, h - 8)],
+              fill=ARCANE, outline=OUTLINE)
+    g.point([(w // 2 - 1, h - 10), (w // 2, h - 11)], fill=ARCANE_LIGHT)
+    return img
+
+
+def draw_sacred_mace():
+    # A short wooden haft, grip at the top; a flanged steel head with a gold band.
+    img, g = canvas(WEAPON)
+    w, h = WEAPON
+    g.rectangle([w // 2 - 2, 0, w // 2 + 2, h - 20], fill=WOOD_DARK, outline=OUTLINE)
+    g.rectangle([w // 2 - 4, h - 24, w // 2 + 4, h - 20], fill=GOLD, outline=OUTLINE)
+    g.polygon([(w // 2 - 7, h - 18), (w // 2 + 7, h - 18), (w // 2 + 7, h - 6), (w // 2, h - 1),
+               (w // 2 - 7, h - 6)], fill=STEEL, outline=OUTLINE)
+    for x in (w // 2 - 3, w // 2 + 3):
+        g.line([(x, h - 17), (x, h - 5)], fill=STEEL_DARK)
+    g.point([(w // 2, h - 12)], fill=GOLD)
+    return img
+
+
+def draw_hunting_bow():
+    # A bent wooden stave with its string, grip at the top (held in the hand).
+    img, g = canvas(WEAPON)
+    w, h = WEAPON
+    g.arc([w // 2 - 14, 2, w // 2 + 6, h - 3], start=270, end=90, fill=OUTLINE, width=5)
+    g.arc([w // 2 - 13, 3, w // 2 + 5, h - 4], start=272, end=88, fill=WOOD, width=3)
+    g.line([(w // 2 - 4, 3), (w // 2 - 4, h - 4)], fill=STRING)
+    g.rectangle([w // 2 + 2, h // 2 - 4, w // 2 + 7, h // 2 + 4], fill=LEATHER_DARK, outline=OUTLINE)
+    return img
+
+
 def main():
     for d in DIRS:
         save(draw_base_head(d), "human", "base", f"head_{d}.png")
@@ -332,6 +375,9 @@ def main():
     save(draw_spear(), "weapons", "spear", "weapon.png")
     save(draw_sword(), "weapons", "arming_sword", "weapon.png")
     save(draw_round_shield(), "weapons", "round_shield", "weapon.png")
+    save(draw_staff(), "weapons", "staff", "weapon.png")
+    save(draw_sacred_mace(), "weapons", "sacred_mace", "weapon.png")
+    save(draw_hunting_bow(), "weapons", "hunting_bow", "weapon.png")
 
 
 if __name__ == "__main__":

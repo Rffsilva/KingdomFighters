@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"super_fireball"
 display_name = "Super Fireball"
+required_class = 2
 kind = 0
 startup = 18
 active = 2
