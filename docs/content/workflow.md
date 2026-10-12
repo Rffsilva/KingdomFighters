@@ -30,21 +30,13 @@ Numbers you came up with are **Proposed** until the user confirms them. If the u
 ## 5. Art
 - **Arm motion**: add the action id to `attack_motions` in `art/human/rig.tres`, picking the closest motion. Add a new motion to `scripts/game/character_painter.gd` only if none fits, and say so in the proposal.
 - **Sprites** (weapons and armor): add placeholder art to `tools/gen_placeholder_art.py` (a `draw_<thing>()` function and its `save()` lines) in the same simple style, then run `python3 tools/gen_placeholder_art.py` and `godot --headless --path . --import`. Use the item's id as its art folder name. Check the other generated files didn't change (`git status art/`).
+- **Look at it**: open the new PNGs (and, for armor, compose them over the matching `art/human/base/` part, e.g. with Pillow) to check they line up and read clearly before moving on.
 
 ## 6. Make it playable in the Training Room
-New content must be selectable in the Training Room's **Loadout** tab so the user can try it in the browser build.
-
-**If the Loadout tab doesn't exist yet**, build it first (once, then every later skill only registers into it):
-- `scripts/game/training_catalog.gd`: `class_name TrainingCatalog extends Resource` with `weapons: Array[WeaponData]`, `armor: Array[ArmorData]`, `skills: Array[ActionData]`, `supers: Array[ActionData]`, `ultimates: Array[ActionData]`. Run `godot --headless --path . --import` after adding it.
-- `data/training_catalog.tres`: lists all existing content (Club; the 4 leather pieces; Fireball, Lightning Dash, Dragon Punch; Super Fireball, Barrage; Rage Grab).
-- A **Loadout** tab in `scripts/game/training_menu.gd`, between Training and Controls, with one choice per slot: Weapon (Fists = none, then the catalog weapons), Helm, Gloves, Chest, Pants (None, then the catalog pieces for that slot), Skill X, Skill B, Skill Y, Super 1, Super 2, Ultimate (None, then the catalog entries). Defaults come from `data/fighters/player.tres`. A change resets the round.
-- `scripts/game/training_room.gd` keeps the chosen loadout and applies it to the player's duplicated `FighterStats` in `reset()`. The Loadout tab's armor choices replace the "Leather armor on the player" toggle (remove the toggle and `player_armored`).
-- A test in `tests/test_combat_sim.gd` that loads `data/training_catalog.tres` and checks every entry against the design rules in [balance.md](balance.md): each weapon has all 4 moves with the right kinds and gatling slots; Skills have `is_skill`, Mana cost and no gatling slot; Supers cost 1 bar, no Stamina, SUPER poise, invulnerable from 0 for `startup` frames; Ultimates cost 3 bars, ULTIMATE poise, `cancels_anything`, invulnerable for `startup + active` frames; follow-ups (`next_action`) are `is_special`.
-- Update the Training Room section of [docs/tech.md](../tech.md).
-
-**Then** add the new content to `data/training_catalog.tres`.
-
-The player's default loadout (`data/fighters/player.tres`) stays as it is unless the user asks to change it.
+New content must be selectable in the Training Room's **Character** tab (Esc → Character) so the user can try it in the browser build. The tab lists everything in `data/training_catalog.tres` (`TrainingCatalog`: `weapons`, `armor`, `skills`, `supers`, `ultimates`):
+- Add the new content to the matching list in `data/training_catalog.tres` (an `ext_resource` line plus an entry in the array).
+- `test_training_catalog_follows_design_rules` then checks it against the design rules automatically (weapon moves, Skill costs, Super and Ultimate invulnerability, follow-ups, armor art).
+- The player's default loadout (`data/fighters/player.tres`) stays as it is unless the user asks to change it.
 
 ## 7. Enemies (offer, don't do)
 After building, offer to give the content to the Brigand (`data/fighters/brigand.tres`) or another AI fighter, and to tune its AI profile (`data/ai/`) if the AI would misuse it. Only do it if the user says yes.
@@ -62,11 +54,12 @@ All tests must pass before committing.
 
 ## 9. Docs
 - Add the content to its design doc table (weapons and armor in [equipment-and-loot.md](../design/equipment-and-loot.md), Skills, Supers and Ultimates in [abilities.md](../design/abilities.md)), with its frame data and what it does.
+- Content tied to something not in the game yet (a boss that drops it, a shop, a quest) is written in the docs only: say so to the user.
 - Add a dated entry to the Decisions Log in [decisions.md](../decisions.md) (e.g. "2026-10-14: New weapon: Spear (two-handed, long reach, slow heavy).").
-- If balance benchmarks changed, update [balance.md](balance.md). If a new field or motion was added, update [data-reference.md](data-reference.md).
+- Add the new content to its benchmark table in [balance.md](balance.md), so later content is compared against it too. If a new field or motion was added, update [data-reference.md](data-reference.md).
 - If the Training Room changed, update [docs/tech.md](../tech.md). If the prototype summary in `CLAUDE.md` changes, update it too.
 
 ## 10. Ship
-- Work on a new branch from the latest `main` (e.g. `content/<id>`), commit, push, and open a **draft PR** that lists the content with its numbers.
+- Work on a new branch from the latest `main` (e.g. `content/<id>`), unless you're already on a branch made for this work. Commit, push, and open a **draft PR** that lists the content with its numbers.
 - **Merging to `main` deploys to GitHub Pages.** Merge only when the user says so.
-- In the final message to the user: what was added, the numbers, how to try it (Esc → Loadout), anything it needed beyond data, and the offer from step 7.
+- In the final message to the user: what was added, the numbers, how to try it (Esc → Character), anything it needed beyond data, and the offer from step 7.

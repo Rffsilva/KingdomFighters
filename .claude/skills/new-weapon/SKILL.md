@@ -1,6 +1,6 @@
 ---
 name: new-weapon
-description: Create a new weapon (or shield) for Kingdom Fighters, including its light, medium and heavy attacks, its parry, placeholder art, arm motions, Training Room loadout entry, tests and docs. Use this whenever the user wants to add, design, make or prototype a weapon or weapon type (sword, spear, axe, dagger, hammer, staff, shield, etc.), even if they only describe it loosely ("something fast with short reach") or don't say the word "weapon".
+description: Create a new weapon (or shield) for Kingdom Fighters, including its light, medium and heavy attacks, its parry, placeholder art, arm motions, Training Room Character tab entry, tests and docs. Use this whenever the user wants to add, design, make or prototype a weapon or weapon type (sword, spear, axe, dagger, hammer, staff, shield, etc.), even if they only describe it loosely ("something fast with short reach") or don't say the word "weapon".
 ---
 
 # New Weapon
@@ -39,7 +39,7 @@ Start from the Fists or the Club, whichever is closer, and push the numbers in t
 
 ## Finish
 Follow workflow steps 6–10:
-- Add the weapon to the Training Room catalog (build the Loadout tab first if it doesn't exist yet).
+- Add the weapon to the Training Room catalog.
 - Add it to the Weapons section of `equipment-and-loot.md` with a frame data table like the Fists one, plus its handedness.
 - Add a decisions-log entry, and update `balance.md` if the weapon sets new benchmarks.
 - Open a draft PR.

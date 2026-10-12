@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="TrainingCatalog" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/training_catalog.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="2_weapon"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="3_armor"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_action"]
+[ext_resource type="Resource" path="res://data/weapons/club/club.tres" id="5_club"]
+[ext_resource type="Resource" path="res://data/armor/leather/helm.tres" id="6_leather_helm"]
+[ext_resource type="Resource" path="res://data/armor/leather/gloves.tres" id="7_leather_gloves"]
+[ext_resource type="Resource" path="res://data/armor/leather/chest.tres" id="8_leather_chest"]
+[ext_resource type="Resource" path="res://data/armor/leather/pants.tres" id="9_leather_pants"]
+[ext_resource type="Resource" path="res://data/skills/fireball.tres" id="11_fireball"]
+[ext_resource type="Resource" path="res://data/skills/lightning_dash.tres" id="12_dash"]
+[ext_resource type="Resource" path="res://data/skills/dragon_punch.tres" id="13_dp"]
+[ext_resource type="Resource" path="res://data/supers/super_fireball.tres" id="14_super_fireball"]
+[ext_resource type="Resource" path="res://data/supers/barrage.tres" id="15_barrage"]
+[ext_resource type="Resource" path="res://data/supers/rage_grab.tres" id="16_rage_grab"]
+
+[resource]
+script = ExtResource("1_script")
+weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club")])
+armor = Array[ExtResource("3_armor")]([ExtResource("6_leather_helm"), ExtResource("7_leather_gloves"), ExtResource("8_leather_chest"), ExtResource("9_leather_pants")])
+skills = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp")])
+supers = Array[ExtResource("4_action")]([ExtResource("14_super_fireball"), ExtResource("15_barrage")])
+ultimates = Array[ExtResource("4_action")]([ExtResource("16_rage_grab")])

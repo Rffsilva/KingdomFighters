@@ -1,6 +1,6 @@
 ---
 name: new-armor
-description: Create new armor for Kingdom Fighters: a single piece (helm, gloves, chest or pants, e.g. a boss helmet) or a whole set, with stats, rarity, placeholder art layered on the paper-doll sprite, Training Room loadout entries, tests and docs. Use this whenever the user wants to add, design or make armor, a helmet, gloves, a chestpiece, pants, an armor set, or any wearable gear, even if they just describe a look or a material ("chainmail", "a knight's helm from the first boss").
+description: Create new armor for Kingdom Fighters: a single piece (helm, gloves, chest or pants, e.g. a boss helmet) or a whole set, with stats, rarity, placeholder art layered on the paper-doll sprite, Training Room Character tab entries, tests and docs. Use this whenever the user wants to add, design or make armor, a helmet, gloves, a chestpiece, pants, an armor set, or any wearable gear, even if they just describe a look or a material ("chainmail", "a knight's helm from the first boss").
 ---
 
 # New Armor
@@ -14,10 +14,10 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 - **Pieces don't have to come in sets.** A request can be one piece (a boss's helmet), a few pieces, or a full set of 4. Build only what was asked for.
   - Pieces in a set go in `data/armor/<set>/<slot>.tres` (like `data/armor/leather/`).
   - Single pieces go in `data/armor/standalone/<armor id>.tres`.
-- **Rarity only sets the number of gem slots**: Normal 0, Uncommon 1, Rare 3, Legendary 1 open slot plus up to 3 unique enchants. It never changes defense or weight. Default to Normal unless the user says otherwise (a boss item suggests a higher rarity: ask).
+- **Rarity only sets the number of gem slots**: Normal 0, Uncommon 1, Rare 3, Legendary 1 open slot plus up to 3 unique enchants. It never changes defense or weight. Use the rarity the user gave. If they didn't, default to Normal, but ask for boss or special items, which suggest a higher rarity.
   - Gems and enchants aren't in the game yet. Set the `rarity` field and mention that its gem slots will matter once gems exist.
   - A **Legendary** needs unique enchants, which don't exist yet. Build the piece with its rarity and stats, list the intended enchants in the docs as **Proposed**, and say they need the enchant system before they do anything.
-- **Defense and weight come from the material**, not the rarity. Use the tiers in `balance.md` (leather ≈ 1×, chain ≈ 2× defense for 2.5× weight, plate ≈ 3× for 4×), keeping the slot weighting chest > pants > helm > gloves. Show the damage reduction a full set (or the piece with leather) gives: `100 / (100 + defense)`.
+- **Defense and weight come from the material**, not the rarity. Use the tiers in `balance.md` (light: cloth, leather ≈ 1×; medium: chain, scale, brigandine ≈ 2× defense for 2.5× weight; heavy: plate, solid iron or steel ≈ 3× for 4×). If a material could fit two tiers, pick one and say why in the proposal, keeping the slot weighting chest > pants > helm > gloves. Show the damage reduction a full set (or the piece with leather) gives: `100 / (100 + defense)`.
 - **Id = art folder**: `art/armor/<armor id>/`. Ids are unique across all armor (`chain_coif`, `bandit_king_crown`).
 
 ## Art
@@ -35,7 +35,7 @@ Armor is a transparent layer drawn over the base part. Leave the rest of the can
 
 ## Finish
 Follow workflow steps 6–10:
-- Add every piece to the Training Room catalog's armor list. Build the Loadout tab first if it doesn't exist yet; its per-slot choices replace the leather toggle.
+- Add every piece to the Training Room catalog's armor list.
 - Add the pieces to the Armor section of `equipment-and-loot.md` with a table like the leather one (piece, slot, rarity, defense, weight).
 - Add a decisions-log entry, and update `balance.md` if a new material tier was set.
 - Open a draft PR.

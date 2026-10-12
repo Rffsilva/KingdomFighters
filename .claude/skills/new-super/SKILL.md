@@ -1,6 +1,6 @@
 ---
 name: new-super
-description: Create a new Super (a 1-bar Special gauge move on A + X or B + Y) for Kingdom Fighters, with frame data, super poise, invulnerability, projectiles, multi-hits, finishers, arm motions, Training Room loadout entry, tests and docs. Use this whenever the user wants to add, design or prototype a Super, a super move, a 1-bar special, or a flashy fighting-game super (a beam, a rush, a flurry, a big uppercut), even if they don't say "Super" explicitly. For 3-bar moves use new-ultimate.
+description: Create a new Super (a 1-bar Special gauge move on A + X or B + Y) for Kingdom Fighters, with frame data, super poise, invulnerability, projectiles, multi-hits, finishers, arm motions, Training Room Character tab entry, tests and docs. Use this whenever the user wants to add, design or prototype a Super, a super move, a 1-bar special, or a flashy fighting-game super (a beam, a rush, a flurry, a big uppercut), even if they don't say "Super" explicitly. For 3-bar moves use new-ultimate.
 ---
 
 # New Super
@@ -44,7 +44,7 @@ Base them on `test_super_*`, `test_supers_invulnerable_during_startup` and `test
 
 ## Finish
 Follow workflow steps 6–10:
-- Add the Super to the Training Room catalog's `supers` (build the Loadout tab first if it doesn't exist yet), so it can go on Super 1 or Super 2.
+- Add the Super to the Training Room catalog's `supers`, so it can go on Super 1 or Super 2.
 - Add it to the Supers table in `abilities.md`.
 - Add a decisions-log entry.
 - Open a draft PR.

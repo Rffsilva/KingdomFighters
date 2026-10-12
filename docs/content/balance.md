@@ -23,6 +23,7 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 - **Gatlings must combo.** After a weapon attack hits, the next attack in the chain must land before hitstun ends: `hitstun ≥ next attack's startup + 2` (light → medium, medium → heavy). Fists: light hitstun 10 vs medium SF 8. Club: medium hitstun 26 vs heavy SF 22.
 - **Heavy → Skill cancel.** A heavy's hitstun should be longer than the SF of most Skills (Fists heavy hitstun 32: covers Fireball 14, Dragon Punch 3).
 - **Supers after a heavy.** A melee Super should combo after a heavy hit: its SF stays under the heavy's hitstun.
+- **Frame advantage**: after a hit, the attacker recovers `active - 1 + recovery` frames after the first active frame, the target `hitstun` frames after it (hitstop freezes both, so it cancels out). Advantage on hit ≈ `hitstun - (active - 1 + recovery)`, on parry ≈ `blockstun - (active - 1 + recovery)` (the parrier is held in the attack's blockstun). A move at −N can be punished by any attack with SF < N that reaches.
 - **Links** (a new attack after the previous one ends) are optional, and only where the frame data allows them.
 
 ## Weapon attacks

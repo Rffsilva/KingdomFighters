@@ -1,6 +1,6 @@
 ---
 name: new-ultimate
-description: Create a new Ultimate (the 3-bar Special gauge move on RB + LB) for Kingdom Fighters, with frame data, ultimate poise, invulnerability through SF and AF, cancel-anything, buffs, grabs, follow-ups, arm motions, Training Room loadout entry, tests and docs. Use this whenever the user wants to add, design or prototype an Ultimate, a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don't say "Ultimate" explicitly.
+description: Create a new Ultimate (the 3-bar Special gauge move on RB + LB) for Kingdom Fighters, with frame data, ultimate poise, invulnerability through SF and AF, cancel-anything, buffs, grabs, follow-ups, arm motions, Training Room Character tab entry, tests and docs. Use this whenever the user wants to add, design or prototype an Ultimate, a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don't say "Ultimate" explicitly.
 ---
 
 # New Ultimate
@@ -44,7 +44,7 @@ Base them on `test_ultimate_needs_three_bars_and_cancels_anything`, `test_ultima
 
 ## Finish
 Follow workflow steps 6–10:
-- Add the Ultimate to the Training Room catalog's `ultimates` (build the Loadout tab first if it doesn't exist yet).
+- Add the Ultimate to the Training Room catalog's `ultimates`.
 - Add it to the Ultimates table in `abilities.md` (and its buff, if it has one).
 - Add a decisions-log entry.
 - Open a draft PR.

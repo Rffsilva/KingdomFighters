@@ -1,6 +1,6 @@
 ---
 name: new-skill
-description: Create a new Skill (the X / B / Y abilities that cost Mana and Stamina) for Kingdom Fighters, with frame data, Mana cost, poise, projectiles, movement or invulnerability, arm motion, Training Room loadout entry, tests and docs. Use this whenever the user wants to add, design or prototype a Skill, spell, special move, ability or technique (a fireball, a teleport strike, a whirlwind, a charge, a reversal), even if they describe it in fighting-game or action-RPG terms rather than calling it a "Skill". For 1-bar or 3-bar moves use new-super or new-ultimate instead.
+description: Create a new Skill (the X / B / Y abilities that cost Mana and Stamina) for Kingdom Fighters, with frame data, Mana cost, poise, projectiles, movement or invulnerability, arm motion, Training Room Character tab entry, tests and docs. Use this whenever the user wants to add, design or prototype a Skill, spell, special move, ability or technique (a fireball, a teleport strike, a whirlwind, a charge, a reversal), even if they describe it in fighting-game or action-RPG terms rather than calling it a "Skill". For 1-bar or 3-bar moves use new-super or new-ultimate instead.
 ---
 
 # New Skill
@@ -37,7 +37,7 @@ Compare against the three existing Skills. Every strength is paid for somewhere:
 Check in the proposal that a **heavy → Skill** cancel combos: the Skill's SF (plus the time a projectile takes to reach a close target) stays under the Fists and Club heavies' hitstun (32 / 30). If the Skill isn't meant to combo, say so.
 
 ## Art
-- Add the id to `attack_motions` in `art/human/rig.tres`: projectiles and pushes use `forward` or `beam`, rising attacks `uppercut`, dashes `dash`, multi-hits `barrage`, grabs `grab`.
+- Add the id to `attack_motions` in `art/human/rig.tres`: projectiles and pushes use `forward` or `beam`, slams and overheads `updown`, rising attacks `uppercut`, dashes `dash`, multi-hits `barrage`, grabs `grab`.
 - Projectiles are drawn by `scripts/game/arena_view.gd`. If the new projectile should look different (color, shape), propose a small art-only change there, driven by data rather than by the Skill's id where possible.
 
 ## Tests to add
@@ -48,7 +48,7 @@ Base them on the existing Skill tests (`test_fireball_*`, `test_lightning_dash_*
 
 ## Finish
 Follow workflow steps 6–10:
-- Add the Skill to the Training Room catalog's `skills` (build the Loadout tab first if it doesn't exist yet), so it can be put on X, B or Y.
+- Add the Skill to the Training Room catalog's `skills`, so it can be put on X, B or Y.
 - Add it to the Skills table in `abilities.md`.
 - Add a decisions-log entry.
 - Open a draft PR.
