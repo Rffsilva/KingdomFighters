@@ -16,7 +16,7 @@ Confirmed:
 |---|---|---|
 | **Head** | Helm | The character's identity (face, hair) |
 | **Body** | Chest | Torso |
-| **Arms** | Gloves | Only **3 motion types**: back and forward, up and down, outward and inward (rotating on the horizontal plane) |
+| **Arms** | Gloves | Posed by **motions** (data in `rig.tres`): a wind-up and a sweep of strike poses, one set per weapon attack, Skill, Super and Ultimate. Two-handed weapons are held in both hands |
 | **Legs** | Pants | Animate movement (walk cycle) |
 
 - **All attacks are combinations of these 3 arm motions.**
@@ -27,7 +27,7 @@ Confirmed:
 **Built in the prototype** (to iterate during development):
 - **Draw 5 directions and mirror 3** (E→W, NE→NW, SE→SW) for legs, body and head, so each part needs 5 drawings instead of 8.
 - **Arms and weapons are moved by code**, not drawn frame by frame (a "cutout" style, as in Cult of the Lamb). Each arm motion is stored as a rotation of the shoulder (the 3 motion types are its 3 axes), and the game projects it into the isometric view for each facing. One attack definition then works in all 8 directions, and its animation comes straight from its frame data (SF = wind-up, AF = swing, RF = return).
-- **Motion is layered on in code** (`character_painter.gd`, tuned in `rig.tres`): a 4-frame walk cycle with the legs swinging from the hip and the trailing foot lifting, the body bobbing mid-step and the arms swinging opposite the legs; idle breathing; the body leaning back in SF, forward in AF and back when hit or blocking; a squash on the hit freeze and a stretch at the start of AF; a smear behind each swing. Arm poses ease in SF (fast into the wind-up, then hold) and RF, and ease from one state to the next so nothing pops, but AF always snaps so hits stay crisp. The wrist aims weapons forward and up from the arm, so a lowered weapon is held out in front.
+- **Motion is layered on in code** (`character_painter.gd`, tuned in `rig.tres`): a 4-frame walk cycle with the legs swinging from the hip and the trailing foot lifting, the body bobbing mid-step and the arms swinging opposite the legs; idle breathing; the body leaning back in SF, forward in AF and back when hit or blocking; a squash on the hit freeze and a stretch at the start of AF; a smear behind each swing. Arm poses ease in SF (fast into the wind-up, then hold) and RF, and ease from one state to the next so nothing pops, but AF always snaps so hits stay crisp. The wrist aims weapons forward and up from the arm, so a lowered weapon is held out in front. Each weapon attack, Skill, Super and Ultimate plays its own motion from the `motions` library in `rig.tres` (wind-up, strike poses, the off arm's pose, and flags for both-arm moves, spins and barrages). Two-handed weapons are gripped with both hands; the bow is held in the off hand and drawn with the main hand.
 - **Customization** through palette swaps (e.g. family colors), swappable torso and head parts, and equipment that shows on the sprite.
 
 ## Art Files

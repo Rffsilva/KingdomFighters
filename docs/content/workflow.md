@@ -28,7 +28,7 @@ Numbers you came up with are **Proposed** until the user confirms them. If the u
 - Use integers only. Never hard-code a number in a script that should be data.
 
 ## 5. Art
-- **Arm motion**: add the action id to `attack_motions` in `art/human/rig.tres`, picking the closest motion. Add a new motion to `scripts/game/character_painter.gd` only if none fits, and say so in the proposal.
+- **Arm motion**: add the action id to `attack_motions` in `art/human/rig.tres`, picking a motion from its `motions` library or adding a new one there (motions are data: a wind-up pose, the strike poses, the off arm's pose and flags), and say so in the proposal.
 - **Sprites** (weapons and armor): add placeholder art to `tools/gen_placeholder_art.py` (a `draw_<thing>()` function and its `save()` lines) in the same simple style, then run `python3 tools/gen_placeholder_art.py` and `godot --headless --path . --import`. Use the item's id as its art folder name. Check the other generated files didn't change (`git status art/`).
 - **Look at it**: open the new PNGs (and, for armor, compose them over the matching `art/human/base/` part, e.g. with Pillow) to check they line up and read clearly before moving on.
 

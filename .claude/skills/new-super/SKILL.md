@@ -38,7 +38,7 @@ Transformations (Demon Install), time rewinds (Time Warp), buffs that start with
 - The player has two Super slots, usually one ranged and one melee. Say which role the new Super fills.
 
 ## Art
-- Add the id (and each follow-up's id) to `attack_motions` in `art/human/rig.tres`: `beam`, `barrage`, `forward`, `uppercut`, `outward`, `updown`, `dash` or `grab`. Add a new motion to `scripts/game/character_painter.gd` only if none fits.
+- Add the id (and each follow-up's id) to `attack_motions` in `art/human/rig.tres`: pick a motion from its `motions` library (`beam`, `barrage`, `spin`, `uppercut`, `slam`, `dash`, `grab`, `sky`, ...). If none fits, add a new entry to `motions` (data, no code).
 - Projectiles and beams are drawn by `scripts/game/arena_view.gd` (`_draw_projectiles`).
 
 ## Tests to add

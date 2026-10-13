@@ -24,14 +24,14 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 ## Designing the moveset
 Start from the Fists or the Club, whichever is closer (both are in the weapon table in `docs/content/balance.md`; the Club is one-handed), and push the numbers in the direction of the weapon's identity:
 - **Fast and short** (dagger): low SF and RF, short reach, low damage, small push.
-- **Long reach** (spear): reach well past the Club's (light 50–60, heavy 85–95), paid for with SF or damage. Thrusts use the `forward` motion.
+- **Long reach** (spear): reach well past the Club's (light 50–60, heavy 85–95), paid for with SF or damage. Thrusts use the `thrust` motion.
 - **Heavy and slow** (hammer, greataxe): big SF and RF, high damage and hitstop, big push back on the heavy.
 - A medium can **move** the fighter (the Fists hook steps in 20 px), and a heavy can **pull in** (negative push) to keep combos going.
 
 **Check the gatling combos** in the proposal: light `hitstun ≥ medium startup + 2`, and medium `hitstun ≥ heavy startup + 2`. Also check that the heavy's hitstun covers the Skills' SF (heavy → Skill cancel) and a melee Super's SF.
 
 ## Art
-- **Arm motions** in `art/human/rig.tres`: one entry per attack id. Thrusts and jabs use `forward`, horizontal swings `outward`, overhead chops `updown`, rising swings `uppercut`.
+- **Arm motions** in `art/human/rig.tres`: map each attack id in `attack_motions` to a motion. Give the weapon its own motions in `motions` (copy the closest, e.g. `club_bash` / `club_swing` / `chop`, `thrust` / `spear_lunge`, `slash_down` / `slash_flat`, `staff_jab` / `staff_sweep`, `bow_shot`), so each weapon moves its own way. A two-handed weapon is gripped with both hands automatically; a bow-like weapon held in the off hand goes in `off_hand_held`.
 - **Sprite**: add a `draw_<weapon>()` to `tools/gen_placeholder_art.py` on the weapon canvas (16×64 at 2x, grip at the top, held in the right hand; long weapons like spears may use a taller canvas, e.g. 16×96, since the painter draws the texture at its own size), saved to `art/weapons/<weapon id>/weapon.png`. Keep the placeholder style of [art-style.md](../../../docs/design/art-style.md) (draw with `Pen`: a flat color plus one shade, chunky shapes; `finish()` adds the ink outline). Look at `draw_club()`.
 
 ## Tests to add

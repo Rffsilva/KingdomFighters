@@ -61,10 +61,27 @@ extends Resource
 ## How much of the way to the new arm pose and lean is covered each tick
 ## outside AF (1 = snap). AF always snaps, so swings stay crisp.
 @export var pose_follow := 0.45
-## How each attack swings the arm, by action id: "forward" (jab or thrust),
-## "outward" (hook, a horizontal swing in from the side), "updown" (overhead
-## swing), "uppercut" (low to overhead), "dash" (both arms trail behind),
-## "beam" (both hands pushed out), "barrage" (arms take turns punching) or
-## "grab" (both arms reach out).
-## Attacks not listed use "forward".
+## Which motion each attack plays, by action id (a key of `motions`).
+## Attacks not listed play `default_motion`.
 @export var attack_motions := {}
+@export var default_motion := "forward"
+## The arm motions, by name. Poses are (forward, outward, up) directions of
+## the arm, outward pointing away from the body on that arm's side:
+## - "windup": the swinging arm's pose at the end of SF.
+## - "strike": the poses it sweeps through in AF (one or more).
+## - "off": the other arm's pose through the move (default: its guard).
+## - "both": true when both arms play the swing (pushes, grabs, slams).
+## - "spin": true when the fighter turns around through AF.
+## - "barrage": true when the arms take turns punching through AF.
+@export var motions := {}
+## Ticks per 45° turn in a spinning move's AF.
+@export var spin_ticks_per_step := 2
+
+@export_group("Two-handed weapons")
+## Two-handed weapons held in the off hand (bows): drawn centered on the
+## hand, across the aim, while the main hand draws.
+@export var off_hand_held: Array[StringName] = []
+## How far down the shaft from the main hand the off hand grips (px).
+@export var two_hand_grip := 9.0
+## How far the off arm may stretch to reach the shaft (x arm length).
+@export var grip_stretch := 1.35
