@@ -13,11 +13,8 @@ const KNOB_RADIUS := 38.0
 const STICK_ZONE_X := 560.0
 const STICK_HOME := Vector2(170, 560)
 
-const FILL := Color(1, 1, 1, 0.14)
-const FILL_PRESSED := Color(1, 1, 1, 0.42)
-const OUTLINE := Color(1, 1, 1, 0.45)
-const SPECIAL_OUTLINE := Color(1.0, 0.82, 0.4, 0.7)
-const LABEL := Color(1, 1, 1, 0.85)
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+
 
 ## Each button: action it holds ("menu" opens the menu), label, center (in
 ## the 1280×720 view), radius.
@@ -40,6 +37,13 @@ const BUTTONS := [
 const SPECIAL := ["super_1", "super_2", "ultimate"]
 
 var bindings: InputBindings
+
+# Ink buttons with a parchment rim; gold when pressed and for the Specials.
+var _fill := Color(STYLE.ink, 0.35)
+var _fill_pressed := Color(STYLE.grace, 0.4)
+var _outline := Color(STYLE.bone, 0.45)
+var _special_outline := Color(STYLE.grace, 0.8)
+var _label := Color(STYLE.bone, 0.9)
 
 var _font: Font
 ## Touch index -> button index, for touches holding a button.
@@ -125,21 +129,21 @@ func _to_view(screen_pos: Vector2) -> Vector2:
 
 
 func _draw() -> void:
-	draw_circle(_stick_center, STICK_RADIUS, FILL)
-	draw_arc(_stick_center, STICK_RADIUS, 0.0, TAU, 48, OUTLINE, 2.0)
-	var knob_fill := FILL_PRESSED if _stick_touch != -1 else FILL
+	draw_circle(_stick_center, STICK_RADIUS, _fill)
+	draw_arc(_stick_center, STICK_RADIUS, 0.0, TAU, 48, _outline, 2.0)
+	var knob_fill := _fill_pressed if _stick_touch != -1 else _fill
 	draw_circle(_stick_center + _stick_offset, KNOB_RADIUS, knob_fill)
-	draw_arc(_stick_center + _stick_offset, KNOB_RADIUS, 0.0, TAU, 32, OUTLINE, 2.0)
+	draw_arc(_stick_center + _stick_offset, KNOB_RADIUS, 0.0, TAU, 32, _outline, 2.0)
 
 	var pressed := _held.values()
 	for b in BUTTONS.size():
 		var button: Dictionary = BUTTONS[b]
-		var outline := SPECIAL_OUTLINE if SPECIAL.has(button.action) else OUTLINE
-		draw_circle(button.pos, button.r, FILL_PRESSED if pressed.has(b) else FILL)
+		var outline := _special_outline if SPECIAL.has(button.action) else _outline
+		draw_circle(button.pos, button.r, _fill_pressed if pressed.has(b) else _fill)
 		draw_arc(button.pos, button.r, 0.0, TAU, 32, outline, 2.0)
 		var lines: PackedStringArray = button.label.split("\n")
 		var size := 15 if button.r >= 38.0 else 12
 		for k in lines.size():
 			var y: float = button.pos.y + (k - (lines.size() - 1) / 2.0) * (size + 1) + size * 0.35
 			draw_string(_font, Vector2(button.pos.x - button.r, y), lines[k],
-				HORIZONTAL_ALIGNMENT_CENTER, button.r * 2.0, size, LABEL)
+				HORIZONTAL_ALIGNMENT_CENTER, button.r * 2.0, size, _label)

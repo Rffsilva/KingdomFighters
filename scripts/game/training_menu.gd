@@ -14,6 +14,7 @@ const RANKS := ["Normal", "Champion", "Elite", "Boss"]
 ## The values the Character tab offers for each stat.
 const STAT_VALUES := [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 const TrainingRoom := preload("res://scripts/game/training_room.gd")
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
 var room: TrainingRoom
 
@@ -91,10 +92,11 @@ func _input(event: InputEvent) -> void:
 func _build() -> void:
 	_panel = Control.new()
 	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel.theme = UiTheme.build(STYLE)
 	add_child(_panel)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = Color(STYLE.void_color, 0.75)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.add_child(dim)
 
@@ -115,6 +117,7 @@ func _build() -> void:
 
 	var title := Label.new()
 	title.text = "Training Room"
+	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override("font_size", 26)
 	column.add_child(title)
 

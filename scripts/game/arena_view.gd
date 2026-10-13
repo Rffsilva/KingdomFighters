@@ -10,52 +10,39 @@ const GRID_STEP := 80
 const POPUP_LIFE := 45
 ## Frames the combo counter stays on screen after the combo ends.
 const COMBO_LINGER := 60
-const COMBO_COLOR := Color("ffd166")
-
-const FIGHTER_COLORS: Array[Color] = [Color("2ec4b6"), Color("b5835a")]
-const STARTUP_COLOR := Color("ffb347")
+## The palette, damage type colors and title font (see docs/design/art-style.md).
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const HITBOX_ACTIVE_COLOR := Color(1.0, 0.2, 0.2, 0.45)
 const HITBOX_STARTUP_COLOR := Color(1.0, 0.85, 0.2, 0.9)
-const PARRY_COLOR := Color("6ec6ff")
-const HITSTUN_COLOR := Color("ff5a5a")
-const BLOCKSTUN_COLOR := Color("8fc9ff")
-const KO_COLOR := Color("55525e")
-const MANA_COLOR := Color("5b8def")
-const HEAL_COLOR := Color("7bd88f")
-const FIREBALL_COLOR := Color("ff8c3a")
-const FIREBALL_CORE := Color("ffe08a")
-## Projectile colors by action id (glow, core); others use the fireball's.
-const PROJECTILE_COLORS := {
-	&"super_fireball": [Color("4fc3ff"), Color("e8fbff")],
-	&"thunder_god": [Color("7fb8ff"), Color("f4f9ff")],
-	&"staff_heavy": [Color("a66cff"), Color("f0e2ff")],
-	&"arcane_orb": [Color("a66cff"), Color("f0e2ff")],
-	&"holy_pillar": [Color("ffd166"), Color("fffbe8")],
+## Each effect takes the colors of its damage type. Proposed types from
+## docs/design/soft-classes/damage-types.md, until ActionData carries its own.
+const ACTION_DAMAGE_TYPES := {
+	&"fireball": &"fire", &"super_fireball": &"fire",
+	&"thunder_god": &"lightning", &"lightning_dash": &"lightning",
+	&"staff_heavy": &"arcane", &"arcane_orb": &"arcane", &"arcane_nova": &"arcane",
+	&"holy_pillar": &"holy", &"sacred_mace_heavy": &"holy", &"heal": &"holy",
+	&"cyclone_slash": &"slash", &"whirlwind": &"slash",
+	&"ground_slam": &"blunt", &"rage_grab": &"blunt",
 }
 ## Projectiles drawn as arrows (a shaft and a head) instead of a glowing ball.
 const ARROWS := [&"hunting_bow_light", &"hunting_bow_medium", &"hunting_bow_heavy", &"retreating_shot",
 	&"pinning_shot"]
-const ARROW_COLOR := Color("e8d9b8")
+const FLETCHING_COLOR := Color("8c2a2e")
+const ARROWHEAD_COLOR := Color("9aa0a8")
 ## Multi-hit projectiles at least this fast (px/s) are drawn as beams, with a trail.
 const BEAM_MIN_SPEED := 300
-## Area attack colors by action id (ring, fill); others use lightning blue.
-const AREA_COLORS := {
-	&"cyclone_slash": [Color("f2f2f2"), Color("c8ccd4")],
-	&"arcane_nova": [Color("e0c8ff"), Color("a66cff")],
-	&"sacred_mace_heavy": [Color("fff1c2"), Color("ffd166")],
-}
-const SPECIAL_COLOR := Color("ffd166")
-const ENRAGED_COLOR := Color(1.0, 0.25, 0.15)
-## Buff aura colors by buff id; others use ENRAGED_COLOR.
-const BUFF_COLORS := {&"thunder_god": Color("7fb8ff")}
+## Buff aura damage types by buff id; others (Enraged) glow blood red.
+const BUFF_TYPES := {&"thunder_god": &"lightning"}
 ## Area attacks that come down from the sky onto the user, by action id.
 const SKY_STRIKES := [&"thunder_god"]
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
 ## Frames a strike from the sky (Holy Pillar) stays on screen.
 const SKY_STRIKE_LIFE := 16
-const LIGHTNING_COLOR := Color("e8f4ff")
-const LIGHTNING_GLOW := Color(0.45, 0.7, 1.0, 0.45)
+## Embers of grace drifting up over the arena.
+const EMBERS := 36
+## Flagstones per grid cell along each side.
+const STONES_PER_CELL := 2
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 # Sprite tints by state.
 const INVULNERABLE_TINT := Color(1.0, 1.0, 1.0, 0.45)
@@ -63,7 +50,6 @@ const HITSTUN_TINT := Color(1.0, 0.55, 0.55)
 const BLOCKSTUN_TINT := Color(0.7, 0.85, 1.0)
 const STARTUP_TINT := Color(1.0, 0.88, 0.65)
 const RECOVERY_TINT := Color(0.7, 0.7, 0.78)
-const ENRAGED_TINT := Color(1.0, 0.7, 0.65)
 
 var sim: CombatSim
 var show_hitboxes := true
@@ -83,6 +69,7 @@ var _sky_strike_serials := {}
 ## frames since the combo ended (0 while it's still going).
 var _combos := {}
 var _font: Font
+var _title_font: Font
 var _painter := CharacterPainter.new(RIG)
 ## Per fighter: {"pos": last position, "ticks": ticks spent walking}.
 var _walking := {}
@@ -90,6 +77,7 @@ var _walking := {}
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
+	_title_font = STYLE.title_font if STYLE.title_font else _font
 
 
 func _process(_delta: float) -> void:
@@ -124,7 +112,7 @@ func on_step(events: Array[Dictionary]) -> void:
 			_sky_strike_serials[i] = f.action_serial
 			var spot := f.pos + Facing.VECTORS[f.facing] * proj.spawn_distance * CombatSim.UNITS_PER_PX / Facing.SCALE
 			_sky_strikes.append({"pos": spot, "radius": float(proj.radius), "age": 0,
-				"colors": PROJECTILE_COLORS.get(f.action.id, [FIREBALL_COLOR, FIREBALL_CORE])})
+				"colors": _effect_colors(f.action.id)})
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
 		var w: Dictionary = _walking.get(i, {"pos": f.pos, "ticks": 0})
@@ -144,11 +132,11 @@ func on_step(events: Array[Dictionary]) -> void:
 		var target: FighterState = sim.fighters[e.target]
 		match e.type:
 			"hit":
-				_popups.append(_popup("-%d" % e.damage, target.pos, HITSTUN_COLOR))
+				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.bone))
 				if e.get("lightning", false):
 					_bolts.append({"pos": target.pos, "age": 0})
 			"parry":
-				_popups.append(_popup("PARRY", target.pos, PARRY_COLOR))
+				_popups.append(_popup("PARRY", target.pos, STYLE.parry))
 			"block":
 				_popups.append(_popup("BLOCK", target.pos, BLOCKSTUN_TINT.lightened(0.3)))
 			"evade":
@@ -157,11 +145,11 @@ func on_step(events: Array[Dictionary]) -> void:
 					text = "IMMUNE"
 				elif target.in_invulnerable_frames():
 					text = "INVULNERABLE"
-				_popups.append(_popup(text, target.pos, Color.WHITE))
+				_popups.append(_popup(text, target.pos, STYLE.bone))
 			"ko":
-				_popups.append(_popup("KO", target.pos, Color.GOLD))
+				_popups.append(_popup("KO", target.pos, STYLE.grace))
 			"heal":
-				_popups.append(_popup("+%d" % e.amount, target.pos, HEAL_COLOR))
+				_popups.append(_popup("+%d" % e.amount, target.pos, STYLE.type_colors(&"holy")[1]))
 
 
 func _popup(text: String, pos: Vector2i, color: Color) -> Dictionary:
@@ -188,21 +176,79 @@ func _draw() -> void:
 	_draw_combos()
 
 
+## Worn flagstones lit by grace from the center, a ritual circle at the
+## middle, embers drifting up and mist closing in at the edges.
 func _draw_floor() -> void:
-	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color("1b1a24"))
+	var view := get_viewport_rect().size
+	draw_rect(Rect2(Vector2.ZERO, view), STYLE.void_color)
 	var hw := sim.config.arena_half_width
 	var hh := sim.config.arena_half_height
 	var u := CombatSim.UNITS_PER_PX
-	var corners := PackedVector2Array([
-		to_screen(Vector2i(-hw, -hh) * u), to_screen(Vector2i(hw, -hh) * u),
-		to_screen(Vector2i(hw, hh) * u), to_screen(Vector2i(-hw, hh) * u),
-	])
-	draw_colored_polygon(corners, Color("2b2838"))
-	var line := Color(1, 1, 1, 0.05)
-	for x in range(-hw, hw + 1, GRID_STEP):
-		draw_line(to_screen(Vector2i(x, -hh) * u), to_screen(Vector2i(x, hh) * u), line)
-	for y in range(-hh, hh + 1, GRID_STEP):
-		draw_line(to_screen(Vector2i(-hw, y) * u), to_screen(Vector2i(hw, y) * u), line)
+	var stones := [STYLE.stone_dark, STYLE.stone, STYLE.stone_light]
+	var step := GRID_STEP / STONES_PER_CELL
+	var outline := Color(STYLE.ink, 0.45)
+	for y in range(-hh, hh, step):
+		# Every other row of stones is offset by half a stone, like laid bricks.
+		var shift := step / 2 if ((y + hh) / step) % 2 == 1 else 0
+		for xs in range(-hw - shift, hw, step):
+			var x := maxi(xs, -hw)
+			var x1 := mini(xs + step, hw)
+			var y1 := mini(y + step, hh)
+			var tile := PackedVector2Array([to_screen(Vector2i(x, y) * u), to_screen(Vector2i(x1, y) * u),
+				to_screen(Vector2i(x1, y1) * u), to_screen(Vector2i(x, y1) * u)])
+			# The same stone gets the same tone every frame.
+			var pick := absi(xs * 73856093 ^ y * 19349663) % 7
+			draw_colored_polygon(tile, stones[mini(pick, 2)])
+			tile.append(tile[0])
+			draw_polyline(tile, outline, 1.5)
+	# Light of grace pooling at the center.
+	draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
+	for k in 16:
+		draw_circle(Vector2.ZERO, 80.0 + k * 30.0, Color(STYLE.grace, 0.014))
+	draw_set_transform(Vector2.ZERO)
+	_draw_ritual_circle()
+	# Mist: the edge of the arena fades into the dark.
+	var edge := [to_screen(Vector2i(-hw, -hh) * u), to_screen(Vector2i(hw, -hh) * u),
+		to_screen(Vector2i(hw, hh) * u), to_screen(Vector2i(-hw, hh) * u)]
+	for k in 4:
+		var pts := PackedVector2Array()
+		for c in edge:
+			pts.append(c)
+		pts.append(edge[0])
+		draw_polyline(pts, Color(STYLE.void_color, 0.35), 40.0 - k * 9.0)
+	_draw_embers(view)
+
+
+## A faint golden circle of runes on the floor, the arena's center.
+func _draw_ritual_circle() -> void:
+	var gold := Color(STYLE.grace, 0.16)
+	draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
+	draw_arc(Vector2.ZERO, 150.0, 0.0, TAU, 96, gold, 3.0)
+	draw_arc(Vector2.ZERO, 132.0, 0.0, TAU, 96, gold, 1.5)
+	# Rune ticks between the two rings, and a five-pointed star inside.
+	for k in 20:
+		var a := TAU * k / 20.0
+		var dir := Vector2(cos(a), sin(a))
+		draw_line(dir * 135.0, dir * (147.0 if k % 2 == 0 else 141.0), gold, 2.0)
+	var star := PackedVector2Array()
+	for k in 6:
+		var a := -PI / 2.0 + TAU * (k * 2 % 5) / 5.0
+		star.append(Vector2(cos(a), sin(a)) * 128.0)
+	draw_polyline(star, Color(STYLE.grace, 0.1), 2.0)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Embers of grace drifting up and swaying. They follow the sim's tick, so
+## they freeze in frame-by-frame mode.
+func _draw_embers(view: Vector2) -> void:
+	for k in EMBERS:
+		var seed := float(k * 97 + 13)
+		var speed := 0.25 + fmod(seed * 0.37, 0.5)
+		var y := view.y - fmod(sim.tick * speed + seed * 23.0, view.y + 40.0)
+		var x := fmod(seed * 61.0, view.x) + sin(sim.tick * 0.02 + seed) * 18.0
+		var life := 1.0 - y / view.y
+		var alpha := 0.55 * sin(clampf(1.0 - life, 0.0, 1.0) * PI)
+		draw_circle(Vector2(x, y), 1.5 + fmod(seed, 2.0), Color(STYLE.grace_pale, alpha))
 
 
 func _draw_fighter(i: int, f: FighterState) -> void:
@@ -214,8 +260,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 	# Shadow, with a ring in the fighter's team color.
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-	draw_circle(Vector2.ZERO, r * 1.1, Color(0, 0, 0, 0.35))
-	draw_arc(Vector2.ZERO, r * 1.1, 0.0, TAU, 32, FIGHTER_COLORS[i % FIGHTER_COLORS.size()], 2.0)
+	draw_circle(Vector2.ZERO, r * 1.1, Color(STYLE.ink, 0.5))
+	draw_arc(Vector2.ZERO, r * 1.1, 0.0, TAU, 32, STYLE.team_colors[mini(i, STYLE.team_colors.size() - 1)], 2.0)
 	draw_set_transform(Vector2.ZERO)
 
 	var p := f.phase()
@@ -240,9 +286,10 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	_draw_dash_streak(f, feet)
 	_draw_area_strike(f, feet)
 	if f.status == FighterState.Status.ACTION and f.action.heal > 0 and p != FighterState.Phase.RECOVERY:
-		# A heal: a soft green glow gathering in SF, bright in AF.
+		# A heal: a soft glow of its damage type gathering in SF, bright in AF.
 		var glow := 0.15 if p == FighterState.Phase.STARTUP else 0.4
-		draw_circle(feet - Vector2(0, _painter.head_top() * 0.5), _painter.head_top() * 0.65, Color(HEAL_COLOR, glow))
+		draw_circle(feet - Vector2(0, _painter.head_top() * 0.5), _painter.head_top() * 0.65,
+			Color(_effect_colors(f.action.id)[0], glow))
 	if f.buff:
 		# A pulsing aura while a buff (Enraged, Thunder God) is active.
 		var pulse := 0.25 + 0.1 * sin(sim.tick * 0.2)
@@ -251,11 +298,11 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		if f.buff.hit_bonus_damage > 0 and sim.tick % 20 < 3:
 			# Sparks crackling around a lightning buff.
 			var spark := aura + Vector2(cos(sim.tick * 1.7), sin(sim.tick * 2.3)) * _painter.head_top() * 0.6
-			_draw_bolt(spark - Vector2(0, 14), spark + Vector2(0, 6), LIGHTNING_COLOR, 2.0, sim.tick)
+			_draw_bolt(spark - Vector2(0, 14), spark + Vector2(0, 6), _lightning()[1], 2.0, sim.tick)
 
 	var tint := Color.WHITE
 	if f.status == FighterState.Status.KO:
-		tint = KO_COLOR
+		tint = STYLE.ko
 	elif f.is_invulnerable():
 		tint = INVULNERABLE_TINT
 	elif f.status == FighterState.Status.HITSTUN:
@@ -273,12 +320,12 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	var top := feet - Vector2(0, _painter.head_top())
 	if f.is_parrying():
 		var mid := feet - Vector2(0, _painter.head_top() * 0.55)
-		draw_arc(mid, _painter.head_top() * 0.6, 0.0, TAU, 32, PARRY_COLOR, 4.0)
+		draw_arc(mid, _painter.head_top() * 0.6, 0.0, TAU, 32, STYLE.parry, 4.0)
 	_draw_block_arc(f, feet)
 
 	var bar := Rect2(top + Vector2(-22, -10), Vector2(44, 5))
-	draw_rect(bar, Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.stats.max_health, bar.size.y)), HITSTUN_COLOR)
+	draw_rect(bar.grow(1.0), STYLE.ink)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.stats.max_health, bar.size.y)), STYLE.health)
 
 
 ## While blocking: an arc on the ground over the directions the block covers.
@@ -292,7 +339,7 @@ func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
 	for k in 13:
 		var dir := facing.rotated(lerpf(-half, half, k / 12.0)) * 30.0
 		points.append(feet + Vector2(dir.x, dir.y * Y_SCALE))
-	draw_polyline(points, PARRY_COLOR, 4.0)
+	draw_polyline(points, STYLE.parry, 4.0)
 
 
 ## An area attack: a ring spreading to its radius on the ground, and for a
@@ -307,7 +354,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 	var p := f.phase()
 	if p == FighterState.Phase.STARTUP:
 		if from_sky and f.action_tick % 4 < 2:
-			_draw_bolt(sky, head, Color(LIGHTNING_COLOR, 0.45), 2.0, f.action_tick)
+			_draw_bolt(sky, head, Color(_lightning()[1], 0.45), 2.0, f.action_tick)
 		return
 	# AF and the first frames after it: the strike and the shockwave.
 	var since := f.action_tick - a.startup
@@ -316,10 +363,10 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 		return
 	var t := clampf(float(since + 1) / a.active, 0.0, 1.0)
 	var alpha := 1.0 if since < a.active else 1.0 - float(since - a.active) / fade
-	var colors: Array = AREA_COLORS.get(a.id, [LIGHTNING_COLOR, Color("7fb8ff")])
+	var colors: Array = _effect_colors(a.id)
 	if from_sky:
-		_draw_bolt(sky, feet, Color(LIGHTNING_COLOR, alpha), 7.0, f.action_tick)
-		_draw_bolt(sky + Vector2(18, 0), feet, Color(Color("7fb8ff"), alpha * 0.7), 3.0, f.action_tick + 7)
+		_draw_bolt(sky, feet, Color(colors[1], alpha), 7.0, f.action_tick)
+		_draw_bolt(sky + Vector2(18, 0), feet, Color(colors[0], alpha * 0.7), 3.0, f.action_tick + 7)
 		draw_circle(feet - Vector2(0, 10), 26.0 * (1.0 - t * 0.4), Color(1, 1, 1, alpha * 0.6))
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	var radius := float(a.area_radius) * (0.3 + 0.7 * t)
@@ -341,7 +388,18 @@ func _draw_bolt(from: Vector2, to: Vector2, color: Color, width: float, seed: in
 
 
 func _buff_color(b: BuffData) -> Color:
-	return BUFF_COLORS.get(b.id, ENRAGED_COLOR)
+	if BUFF_TYPES.has(b.id):
+		return STYLE.type_colors(BUFF_TYPES[b.id])[0]
+	return STYLE.health.lightened(0.15)
+
+
+## [glow, core] of an action's damage type.
+func _effect_colors(action_id: StringName) -> Array:
+	return STYLE.type_colors(ACTION_DAMAGE_TYPES.get(action_id, &"blunt"))
+
+
+func _lightning() -> Array:
+	return STYLE.type_colors(&"lightning")
 
 
 ## A jagged lightning streak trailing a fighter dashing through others.
@@ -359,8 +417,8 @@ func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
 	for n in 6:
 		var zig := side if n % 2 == 0 else -side
 		pts.append(mid + back * n / 5.0 + (zig if n > 0 else Vector2.ZERO))
-	draw_polyline(pts, LIGHTNING_GLOW, 7.0)
-	draw_polyline(pts, LIGHTNING_COLOR, 2.5)
+	draw_polyline(pts, Color(_lightning()[0], 0.45), 7.0)
+	draw_polyline(pts, _lightning()[1], 2.5)
 
 
 ## The legs' frame: cycles while the fighter walks, 0 when standing.
@@ -378,9 +436,9 @@ func _draw_combos() -> void:
 	for i in _combos:
 		var c: Dictionary = _combos[i]
 		var pos := Vector2(20, 230) if i != 0 else Vector2(940, 230)
-		var color := COMBO_COLOR
+		var color := STYLE.grace
 		color.a = 1.0 - float(c.age) / COMBO_LINGER
-		_text(pos, "%d HITS" % c.hits, 40, color)
+		_title(pos, "%d HITS" % c.hits, 40, color)
 
 
 ## Projectiles fly at about chest height, with a shadow on the ground.
@@ -389,20 +447,20 @@ func _draw_projectiles() -> void:
 		var ground := to_screen(p.pos)
 		var r := float(p.action.projectile.radius)
 		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-		draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.3))
+		draw_circle(Vector2.ZERO, r, Color(STYLE.ink, 0.4))
 		draw_set_transform(Vector2.ZERO)
 		var center := ground - Vector2(0, RIG.shoulder_height)
 		if p.action.id in ARROWS:
 			var dir := Vector2(Facing.VECTORS[p.facing]) / Facing.SCALE
 			var along := Vector2(dir.x, dir.y * Y_SCALE).normalized()
 			var tail := center - along * 26.0
-			draw_line(tail, center, ARROW_COLOR, 2.5)
-			draw_line(tail, tail + along * 6.0, Color("c0563a"), 4.0)
+			draw_line(tail, center, STYLE.type_colors(&"pierce")[0], 2.5)
+			draw_line(tail, tail + along * 6.0, FLETCHING_COLOR, 4.0)
 			var side := along.orthogonal() * 4.0
 			draw_colored_polygon(PackedVector2Array([center + along * 7.0, center + side, center - side]),
-				Color("b6bcc6"))
+				ARROWHEAD_COLOR)
 			continue
-		var colors: Array = PROJECTILE_COLORS.get(p.action.id, [FIREBALL_COLOR, FIREBALL_CORE])
+		var colors: Array = _effect_colors(p.action.id)
 		# A fast multi-hit beam leaves a trail back toward its shooter.
 		if p.action.projectile.max_hits > 1 and p.action.projectile.speed >= BEAM_MIN_SPEED:
 			var dir := Vector2(Facing.VECTORS[p.facing]) / Facing.SCALE
@@ -430,7 +488,7 @@ func _draw_skill_list(f: FighterState) -> void:
 			continue
 		var affordable := f.mana() >= skill.mana_cost and f.stamina() >= skill.stamina_cost
 		var usable := sim.has_class_for(f, skill)
-		var color := MANA_COLOR.lightened(0.4) if affordable and usable else Color(1, 1, 1, 0.35)
+		var color := STYLE.mana.lightened(0.4) if affordable and usable else Color(STYLE.bone, 0.35)
 		var text := "%s  %s (%d)" % [buttons[k], skill.display_name, skill.mana_cost]
 		if not usable:
 			text = "%s  %s %s" % [buttons[k], skill.display_name, _needs(skill)]
@@ -449,7 +507,7 @@ func _draw_skill_list(f: FighterState) -> void:
 			continue
 		var usable := sim.has_class_for(f, a)
 		var ready := f.special_milli >= sim.special_cost_milli(a) and usable
-		var color := SPECIAL_COLOR if ready else Color(1, 1, 1, 0.35)
+		var color := STYLE.grace if ready else Color(STYLE.bone, 0.35)
 		var bars := "bar" if a.special_cost == 1 else "bars"
 		var cost := "(%d %s)" % [a.special_cost, bars] if usable else _needs(a)
 		_text(Vector2(x, 646), "%s  %s %s" % [_button_names(entry[0]), a.display_name, cost], 15, color)
@@ -481,7 +539,7 @@ func _draw_bolts() -> void:
 	for b in _bolts:
 		var target := to_screen(b.pos) - Vector2(0, _painter.head_top() * 0.6)
 		var alpha := 1.0 - float(b.age) / BOLT_LIFE
-		_draw_bolt(target - Vector2(-10, 90), target, Color(LIGHTNING_COLOR, alpha), 3.0, b.age)
+		_draw_bolt(target - Vector2(-10, 90), target, Color(_lightning()[1], alpha), 3.0, b.age)
 		draw_circle(target, 8.0 * alpha, Color(1, 1, 1, alpha * 0.7))
 
 
@@ -490,14 +548,14 @@ func _draw_popups() -> void:
 		var pos := to_screen(p.pos) - Vector2(16, 60 + p.age)
 		var c: Color = p.color
 		c.a = 1.0 - float(p.age) / POPUP_LIFE
-		draw_string(_font, pos, p.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, c)
+		_title(pos, p.text, 20, c)
 
 
 func _draw_hud() -> void:
 	var player := sim.fighters[0]
-	_draw_bar(Vector2(20, 20), "Health", player.health(), player.stats.max_health, HITSTUN_COLOR)
-	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.stats.max_stamina, Color("7bd88f"))
-	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.stats.max_mana, MANA_COLOR)
+	_draw_bar(Vector2(20, 20), "Health", player.health(), player.stats.max_health, STYLE.health)
+	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.stats.max_stamina, STYLE.stamina)
+	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.stats.max_mana, STYLE.mana)
 	_draw_special_gauge(Vector2(270, 72), player)
 	if player.buff:
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
@@ -510,26 +568,26 @@ func _draw_hud() -> void:
 			classes.append(name)
 	_text(Vector2(20, 190), "Weapon set %d: %s (%s)   (switch: %s)" % [player.weapon_set + 1,
 		sim.weapon_of(player).display_name, " + ".join(classes), _button_names("weapon_swap")], 15,
-		Color(1, 1, 1, 0.7))
+		Color(STYLE.bone, 0.7))
 	_draw_skill_list(player)
 	if player.buffered:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
-			16, Color(1, 1, 1, 0.7))
+			16, Color(STYLE.bone, 0.7))
 	if player.status == FighterState.Status.ACTION and player.chain_length > 1:
 		var poise_name: String = ActionData.Poise.keys()[sim.attack_poise(player)]
 		_text(Vector2(20, 142), "Gatling x%d   (%s poise)" % [player.chain_length, poise_name.capitalize()],
-			18, STARTUP_COLOR)
+			18, STYLE.grace_pale)
 
 	if sim.fighters.size() > 1:
 		var dummy := sim.fighters[1]
-		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.stats.max_health, HITSTUN_COLOR)
+		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.stats.max_health, STYLE.health)
 		# Opponents with Supers show their gauge (and Enraged) too.
 		var y := 66
 		if dummy.stats.supers.size() > 0 or dummy.stats.ultimate:
 			_draw_special_gauge(Vector2(940, 44), dummy)
 			if dummy.buff:
 				_text(Vector2(1130, 58), "%s %.1f s" % [dummy.buff.display_name.to_upper(), dummy.buff_ticks / 60.0],
-					14, ENRAGED_COLOR.lightened(0.3))
+					14, _buff_color(dummy.buff).lightened(0.3))
 			y = 88
 		_text(Vector2(940, y), _status_text(dummy), 16)
 		var interval := dummy.stats.ai_attack_interval
@@ -548,7 +606,7 @@ func _draw_hud() -> void:
 	if frame_by_frame:
 		header += "   FRAME BY FRAME  (step: %s)" % _button_names("step_frame")
 	_text(Vector2(500, 30), header, 16)
-	_text(Vector2(20, 700), _controls_text(), 14, Color(1, 1, 1, 0.6))
+	_text(Vector2(20, 700), _controls_text(), 14, Color(STYLE.bone, 0.6))
 
 
 ## Keyboard / gamepad names of an action's binding, e.g. "J / RB".
@@ -612,19 +670,34 @@ func _draw_special_gauge(pos: Vector2, f: FighterState) -> void:
 	var w := 40.0
 	for k in bars:
 		var rect := Rect2(pos + Vector2(k * (w + 4), 0), Vector2(w, 18))
-		draw_rect(rect, Color(0, 0, 0, 0.6))
+		_draw_frame(rect)
 		var fill := clampf(float(f.special_milli - k * per_bar) / per_bar, 0.0, 1.0)
-		var color := SPECIAL_COLOR if fill >= 1.0 else SPECIAL_COLOR.darkened(0.45)
+		var color := STYLE.grace if fill >= 1.0 else STYLE.grace_dark
 		draw_rect(Rect2(rect.position, Vector2(w * fill, 18)), color)
 	_text(pos + Vector2(bars * (w + 4) + 4, 14), "Special  %d" % (f.special_milli / per_bar), 14)
 
 
 func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: Color) -> void:
 	var size := Vector2(240, 18)
-	draw_rect(Rect2(pos, size), Color(0, 0, 0, 0.6))
+	_draw_frame(Rect2(pos, size))
 	draw_rect(Rect2(pos, Vector2(size.x * value / max_value, size.y)), color)
+	# A lighter band along the top, like a wet paint stroke.
+	draw_rect(Rect2(pos, Vector2(size.x * value / max_value, 4)), color.lightened(0.25))
 	_text(pos + Vector2(6, 14), "%s  %d / %d" % [label, value, max_value], 14)
 
 
-func _text(pos: Vector2, text: String, size: int, color := Color.WHITE) -> void:
+## An ink box with a thin gold rim, behind bars and gauges.
+func _draw_frame(rect: Rect2) -> void:
+	draw_rect(rect.grow(3.0), STYLE.ink)
+	draw_rect(rect.grow(2.0), STYLE.grace_dark, false, 1.0)
+	draw_rect(rect, Color(STYLE.void_color, 0.9))
+
+
+func _text(pos: Vector2, text: String, size: int, color := STYLE.bone) -> void:
 	draw_string(_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## Text in the title font, with an ink shadow: names, KO, combo counts.
+func _title(pos: Vector2, text: String, size: int, color: Color) -> void:
+	draw_string(_title_font, pos + Vector2(2, 2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(STYLE.ink, color.a))
+	draw_string(_title_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
