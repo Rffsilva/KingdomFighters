@@ -76,9 +76,11 @@ The user will give each weapon a unique description. To build one, these are the
 - **Below-average attack damage.** A staff doesn't boost Skills: most Wizard Skills are spells, which scale only with stats (see [archetypes.md](archetypes.md#attacks-and-spells-decided)).
 - Still open: the LT parry window, and what the medium's mix looks like (e.g. a strike that releases a short burst).
 
-**Wands**
-- One-handed, so it can pair with another weapon or a Tome. Fast weak bolts?
-- Does it restore more Mana per hit than other weapons (the "weapon attacks → Mana" loop)?
+**Wands** (decided)
+- **One-handed**: the Wizard's one-handed weapon, so it can pair with another weapon or a Tome.
+- **Light: melee. Medium: a hybrid of melee and ranged. Heavy: a strong ranged attack.**
+- **Defense (LT): a parry.**
+- **No special mechanics for now** (no extra Mana per hit or other unique effect).
 
 **Catalysts**
 - What is a catalyst here (orb, crystal, focus)? Off hand only?
