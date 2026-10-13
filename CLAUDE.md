@@ -31,6 +31,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/abilities.md](docs/design/abilities.md) | Skills, Supers, Ultimates, roguelike offers, mentoring |
 | [docs/design/equipment-and-loot.md](docs/design/equipment-and-loot.md) | Weapons, armor, items, rarities, gems and crafting |
 | [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
+| [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (designed, not built)**: 4 combat stats + Dexterity, defenses, damage types, weapon families, archetypes, ability stat requirements |
 | [docs/design/art.md](docs/design/art.md) | Camera, art style, sprite structure |
 | [docs/tech.md](docs/tech.md) | Engine and technical foundations |
 | [docs/decisions.md](docs/decisions.md) | Open questions, ideas for later, dated decisions log |

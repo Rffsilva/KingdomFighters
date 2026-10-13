@@ -2,6 +2,8 @@
 
 ## Stats
 
+> **Being replaced** by the [Soft Class System](soft-classes/README.md) (designed 2026-10-13, not built yet). This section describes the game as it is today.
+
 | Stat | Governs |
 |---|---|
 | **Strength** | Physical attack damage, Health |

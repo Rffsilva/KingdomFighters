@@ -15,6 +15,8 @@
 - Weapons and sets are changed in the **menu**, like in Dark Souls.
 
 ### Weapon classes
+> **Being replaced** by the [Soft Class System](soft-classes/README.md) (designed 2026-10-13, not built yet). This section describes the game as it is today.
+
 Every weapon has a **class**. It sets which stats the weapon scales with, and which Skills, Supers and Ultimates it can use (see [abilities.md](abilities.md)).
 
 | Class | Weapons | Scales with (**Proposed** weights) | Abilities |

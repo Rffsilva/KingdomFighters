@@ -1,6 +1,7 @@
 # Decisions, Open Questions and Later
 
 ## Open Questions
+- **Soft class system**: each file in [design/soft-classes/](design/soft-classes/README.md) ends with its open questions, including a list of questions for every weapon in [weapons.md](design/soft-classes/weapons.md).
 - **Unique item**: it lost its D-pad button. Keep it with another input, or drop the idea?
 - **Weapon classes**: should arrows and magic bolts start a gatling on hit (today only melee contact does)? Should the other stat effects (Strength → Health, Dexterity → speed, Endurance → Stamina, Intelligence → Mana, Precision → dodge frames) come in now that stats are in the sim? Should a weapon have a stat requirement to wield?
 
@@ -157,3 +158,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: _Proposed_: existing content classified. Magic: Fireball, Super Fireball. Martial: Dragon Punch, Ground Slam, Barrage, Whirlwind. Incantation: Thunder God. Neutral: Lightning Dash, Rage Grab. The Brigand (Club) can no longer use Super Fireball.
 - 2026-10-12: New weapons, one per new class: **Staff** (Magic, two-handed, its heavy fires an Arcane Bolt), **Sacred Mace** (Holy, one-handed, its heavy Smite hits all around) and **Hunting Bow** (Ranged, two-handed, every attack is an arrow; arrows don't gatling). Melee already had the Fists, Club, Spear, Arming Sword and Round Shield.
 - 2026-10-12: Two new Skills per class. Martial: **Lunge**, **Cyclone Slash**. Magic: **Arcane Orb**, **Arcane Nova**. Incantation: **Holy Pillar**, **Heal** (actions can now restore Health and have no hitbox). Ranged: **Retreating Shot**, **Pinning Shot**.
+- 2026-10-13: Soft class system based on weapons and stats (see [design/soft-classes/](design/soft-classes/README.md)). 4 combat stats: Strength, Intelligence, Precision, Spirit, each with its own weapons, damage type, defense and archetype; 6 hybrids from each pair. Dexterity stays; Endurance and every other stat are removed. All stats start at 0, no restriction on builds. Defenses: Armor (Strength), Barrier (Intelligence, a regenerating shield over Health), Glancing Blows (Precision, damage partly turned into gray health that decays and is recovered by dealing damage), Health and regeneration (Spirit). Skills, Supers and Ultimates get stat requirements and become more extreme as requirements rise. Replaces the weapon classes. Design only, not built.

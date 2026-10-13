@@ -18,6 +18,8 @@
 - Kept flexible on purpose. Idea: a **family trait** that grants one extra mentorship.
 
 ## Classes
+> **Being replaced** by the [Soft Class System](soft-classes/README.md) (designed 2026-10-13, not built yet). This section describes the game as it is today.
+
 - Every Skill, Super and Ultimate has a **class** that matches a weapon class: **Martial** (Melee weapons), **Magic** (staves and wands), **Incantation** (Holy weapons) or **Ranged** (bows). Or it is **Neutral**: it works with any weapon.
 - A class ability **needs a weapon of its class in hand**. **Proposed**: in either hand of the current weapon set; the Fists count as a Melee weapon. Swapping weapon sets (RT + LT) changes what can be used.
 - A class ability **scales with the held weapon of its class**; a Neutral one with the main-hand weapon (see Scaling in [combat.md](combat.md)).
