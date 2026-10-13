@@ -36,5 +36,5 @@ Confirmed:
   - `art/weapons/<weapon id>/weapon.png`: grip at the top. Fists have none.
   - `art/human/rig.tres`: where the parts sit (hip, neck and shoulder heights, arm length) and which arm motion each attack uses.
 - `art/style/`: the `ArtStyle` resources (palette, damage type colors, title font). `art/fonts/`: fonts and their licenses.
-- Everything is drawn at 2x and shown at half size.
+- Everything is drawn at 2x and shown at `art_scale` (0.675 in `rig.tres`, a bit larger than half size, so the fighters read well at gameplay zoom).
 - **The current art is placeholder**, made by `tools/gen_placeholder_art.py`. Real hand-drawn art replaces those files later, with the same names and canvas sizes.
