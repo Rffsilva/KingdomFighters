@@ -8,7 +8,7 @@ Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks
 
 | Stat(s) | Archetype | Damage type | Weapons |
 |---|---|---|---|
-| Strength | Barbarian | Blunt | Pole-Hammers, Hammers, Shields |
+| Strength | Barbarian | Blunt | Colossal Weapons, Hammers, Shields |
 | Intelligence | Wizard | Arcane | Staffs, Wands, Catalysts |
 | Precision | Fencer | Pierce | Crossbows, Rapiers, Spears |
 | Spirit | Cleric | Holy | Sceptres, Seals, Morning Stars |
@@ -52,14 +52,15 @@ The user will give each weapon a unique description. To build one, these are the
 6. Does every move deal its family's damage type, or do some moves differ?
 
 ### Strength (Barbarian, Blunt)
-**Pole-Hammers**
-- Two-handed with long reach: does the heavy hit the far end only (sweet spot) or the whole length?
-- Does it break guards (extra Stamina damage on block)?
-- How slow can it be? Does it have hyperarmor on the heavy?
+**Colossal Weapons** (decided, replaces Pole-Hammers)
+- **Big damage** and **big reach**, paid for with **big Stamina costs**.
+- **Slower startup and slower recovery** than any other family.
+- **The highest hitstun and blockstun** of any family.
+- Still open: one- or two-handed, the three attacks, the LT defense, guard breaking, hyperarmor on the heavy, and whether the whole length hits or only a sweet spot.
 
 **Hammers**
 - One-handed (with a shield) or two-handed, or both kinds exist?
-- What separates a hammer from a pole-hammer: speed, reach, a ground slam?
+- What separates a hammer from a colossal weapon: speed, reach, a ground slam?
 - Any knockdown or stun on the heavy?
 
 **Shields**
@@ -115,7 +116,7 @@ The user will give each weapon a unique description. To build one, these are the
 
 **Halberds**
 - Two-handed: sweeping slashes and thrusts. Wide arcs that hit several enemies?
-- How is it different from a Spear (Precision) and a Pole-Hammer (Strength)?
+- How is it different from a Spear (Precision) and a Colossal Weapon (Strength)?
 
 ### Strength / Spirit (Crusader, Fire)
 **Flails**
