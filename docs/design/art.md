@@ -27,11 +27,12 @@ Confirmed:
 **Built in the prototype** (to iterate during development):
 - **Draw 5 directions and mirror 3** (E→W, NE→NW, SE→SW) for legs, body and head, so each part needs 5 drawings instead of 8.
 - **Arms and weapons are moved by code**, not drawn frame by frame (a "cutout" style, as in Cult of the Lamb). Each arm motion is stored as a rotation of the shoulder (the 3 motion types are its 3 axes), and the game projects it into the isometric view for each facing. One attack definition then works in all 8 directions, and its animation comes straight from its frame data (SF = wind-up, AF = swing, RF = return).
+- **Motion is layered on in code** (`character_painter.gd`, tuned in `rig.tres`): a 4-frame walk cycle with the legs swinging from the hip and the trailing foot lifting, the body bobbing mid-step and the arms swinging opposite the legs; idle breathing; the body leaning back in SF, forward in AF and back when hit or blocking; a squash on the hit freeze and a stretch at the start of AF; a smear behind each swing. Arm poses ease in SF (fast into the wind-up, then hold) and RF, and ease from one state to the next so nothing pops, but AF always snaps so hits stay crisp. The wrist aims weapons forward and up from the arm, so a lowered weapon is held out in front.
 - **Customization** through palette swaps (e.g. family colors), swappable torso and head parts, and equipment that shows on the sprite.
 
 ## Art Files
 - Art lives in `art/`, apart from gameplay data, so the art style can be swapped:
-  - `art/human/base/`: the base human. `head_<dir>.png`, `body_<dir>.png`, `legs_<dir>_<frame>.png` (4 walk frames) for the 5 drawn directions (S, SE, E, NE, N), and one `arm.png` (hanging down, shoulder at the top).
+  - `art/human/base/`: the base human. `head_<dir>.png`, `body_<dir>.png`, `legs_<dir>_<frame>.png` (frame 0 standing, 1 to 4 the walk cycle) for the 5 drawn directions (S, SE, E, NE, N), and one `arm.png` (hanging down, shoulder at the top).
   - `art/armor/<armor id>/`: the same file names, only for the part the piece covers.
   - `art/weapons/<weapon id>/weapon.png`: grip at the top. Fists have none.
   - `art/human/rig.tres`: where the parts sit (hip, neck and shoulder heights, arm length) and which arm motion each attack uses.

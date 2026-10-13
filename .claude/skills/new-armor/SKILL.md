@@ -25,7 +25,7 @@ Add drawing functions to `tools/gen_placeholder_art.py`, following `draw_cap`, `
 - **Helm** → `head_<dir>.png` for S, SE, E, NE, N (56×52). An open helm leaves the face visible; a full helm covers it.
 - **Chest** → `body_<dir>.png` for the 5 directions (56×48).
 - **Gloves** → one `arm.png` (16×44, shoulder at the top). Usually only the hand and forearm.
-- **Pants** → `legs_<dir>_<frame>.png` for the 5 directions × 4 walk frames (48×44). Reuse `leg_offsets()` so they move with the legs.
+- **Pants** → `legs_<dir>_<frame>.png` for the 5 directions × 5 frames (0 standing, 1 to 4 walking; 48×44). Reuse `legs_of()` and `limb()` so they move with the legs.
 
 Armor is a transparent layer drawn over the base part. Leave the rest of the canvas empty so the base shows through, and don't extend outside the part. Give each material its own colors (define them at the top of the file next to `LEATHER`).
 

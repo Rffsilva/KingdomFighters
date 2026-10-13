@@ -23,6 +23,7 @@ DIRS = ["S", "SE", "E", "NE", "N"]
 WIDTH = {"S": 1.0, "SE": 0.88, "E": 0.7, "NE": 0.88, "N": 1.0}
 # Where the face points, from -1 (left) to 1 (right). None = seen from behind.
 FACE = {"S": 0.0, "SE": 0.45, "E": 0.85, "NE": None, "N": None}
+# Walk frames 1 to 4; frame 0 is standing.
 WALK_FRAMES = 4
 
 # Canvas sizes (2x). Anchors: legs/body/head at bottom center, arm at top center.
@@ -137,55 +138,87 @@ def save(img, *parts):
 
 
 def leg_offsets(d, frame):
-    """Per-leg (dx, dy) for a walk frame. Side views swing the legs forward
-    and back; front and back views lift them in turn."""
-    swing = [0, 1, 0, -1][frame]
-    if d == "E":
-        return [(4 * swing, 0), (-4 * swing, 0)]
-    if d in ("SE", "NE"):
-        return [(3 * swing, -2 * max(swing, 0)), (-3 * swing, -2 * max(-swing, 0))]
-    return [(0, -3 * max(swing, 0)), (0, -3 * max(-swing, 0))]
+    """Per-leg (dx, dy) for a legs frame: 0 is standing, 1 to 4 the walk
+    cycle (a step with each leg, each followed by a passing frame where the
+    trailing leg lifts as it swings through). Side views stride forward and
+    back; front and back views put the forward leg nearer the camera."""
+    if frame == 0:
+        return [(0, 0), (0, 0)]
+    swing = [1, 0, -1, 0][frame - 1]
+    # On passing frames, the leg that was behind lifts as it comes through.
+    lift = {2: 1, 4: 0}.get(frame)
+    out = []
+    for i in range(2):
+        s = swing if i == 0 else -swing
+        if d == "E":
+            dx, dy = 9 * s, 0
+        elif d in ("SE", "NE"):
+            dx, dy = 4 * s, 3 * s * (1 if d == "SE" else -1)
+        else:
+            dx, dy = 0, 2 * s * (1 if d == "S" else -1)
+        if lift == i:
+            dy -= 5
+        out.append((dx, dy))
+    return out
 
 
-def leg_centers(d, frame):
+def legs_of(d, frame):
+    """(hip x, foot x, foot dy, leg index) per leg, far leg first so the
+    near one is drawn over it."""
     w, _ = LEGS
     spread = 7 * WIDTH[d]
     out = []
     for i, (dx, dy) in enumerate(leg_offsets(d, frame)):
         side = -1 if i == 0 else 1
-        cx = w / 2 + dx + (0 if d == "E" else side * spread)
-        out.append((cx, dy, i))
-    # The far leg first in profile, so the near one is drawn over it.
+        hip = w / 2 + (0 if d == "E" else side * spread)
+        out.append((hip, hip + dx, dy, i))
+    if d == "E":
+        out.reverse()
     return out
 
 
-# --- Legs: short and stubby, round shoes ---
+def limb(p, a, b, width, fill):
+    """A rounded limb from point a to point b, outlined."""
+    (ax, ay), (bx, by) = a, b
+    length = max(((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5, 0.01)
+    nx, ny = -(by - ay) / length * width / 2, (bx - ax) / length * width / 2
+    r = width / 2
+    p.ellipse([ax - r, ay - r, ax + r, ay + r], fill)
+    p.ellipse([bx - r, by - r, bx + r, by + r], fill)
+    p.poly([(ax + nx, ay + ny), (bx + nx, by + ny), (bx - nx, by - ny), (ax - nx, ay - ny)], fill)
+    p.ellipse([ax - r + 1, ay - r + 1, ax + r - 1, ay + r - 1], fill, line=0)
+    p.ellipse([bx - r + 1, by - r + 1, bx + r - 1, by + r - 1], fill, line=0)
+
+
+# --- Legs: short and stubby, round shoes, swinging from the hip ---
 
 def draw_base_legs(d, frame):
     p = Pen(LEGS)
     _, h = LEGS
     toe = {"E": 4, "SE": 2, "NE": 2}.get(d, 0)
-    for cx, dy, i in leg_centers(d, frame):
+    for hip, foot, dy, i in legs_of(d, frame):
         far = d == "E" and i == 1
         bottom = h - 6 + dy
-        p.rect([cx - 5, 4, cx + 5, bottom], HOSE_SHADE if far else HOSE, radius=4)
-        p.ellipse([cx - 6, bottom - 4, cx + 6 + toe, bottom + 4], SHOE)
-        p.line([(cx - 3 + toe, bottom - 2), (cx + 1 + toe, bottom - 2)], SHINE[:3] + (90,), 1)
+        limb(p, (hip, 6), (foot, bottom - 2), 10, HOSE_SHADE if far else HOSE)
+        p.ellipse([foot - 6, bottom - 4, foot + 6 + toe, bottom + 4], SHOE)
+        p.line([(foot - 3 + toe, bottom - 2), (foot + 1 + toe, bottom - 2)], SHINE[:3] + (90,), 1)
     return p.finish()
 
 
 def draw_trousers(d, frame):
     p = Pen(LEGS)
     w, h = LEGS
-    for cx, dy, i in leg_centers(d, frame):
+    for hip, foot, dy, i in legs_of(d, frame):
         far = d == "E" and i == 1
         bottom = h - 10 + dy
-        p.rect([cx - 6, 2, cx + 6, bottom], LEATHER_SHADE if far else LEATHER, radius=4)
+        limb(p, (hip, 5), (foot, bottom - 1), 12, LEATHER_SHADE if far else LEATHER)
         # Wrapped straps below the knee.
-        for y in (bottom - 8, bottom - 4):
-            p.line([(cx - 6, y), (cx + 6, y + 1)], STRAP, 1.5)
-    hip = 12 * WIDTH[d] + 4
-    p.rect([w / 2 - hip, 0, w / 2 + hip, 10], LEATHER, radius=4)
+        for k in (0.55, 0.8):
+            y = 5 + (bottom - 6) * k
+            x = hip + (foot - hip) * k
+            p.line([(x - 6, y), (x + 6, y + 1)], STRAP, 1.5)
+    hip_w = 12 * WIDTH[d] + 4
+    p.rect([w / 2 - hip_w, 0, w / 2 + hip_w, 10], LEATHER, radius=4)
     return p.finish()
 
 
@@ -450,7 +483,7 @@ def main():
         save(draw_cap(d), "armor", "leather_cap", f"head_{d}.png")
         save(draw_jerkin(d), "armor", "leather_jerkin", f"body_{d}.png")
         save(draw_iron_helm(d), "armor", "brigand_chief_iron_helm", f"head_{d}.png")
-        for f in range(WALK_FRAMES):
+        for f in range(WALK_FRAMES + 1):
             save(draw_base_legs(d, f), "human", "base", f"legs_{d}_{f}.png")
             save(draw_trousers(d, f), "armor", "leather_trousers", f"legs_{d}_{f}.png")
     save(draw_base_arm(), "human", "base", "arm.png")
