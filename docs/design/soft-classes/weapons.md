@@ -70,9 +70,11 @@ The user will give each weapon a unique description. To build one, these are the
 - Still open: which of these is the light, medium and heavy, and how heavy shields drain Stamina on block.
 
 ### Intelligence (Wizard, Arcane)
-**Staffs**
-- Two-handed. Are all three attacks spells (projectiles), or is the light still a melee poke like today's Staff?
-- Does a staff boost Skills (e.g. more Arcane damage, cheaper Mana), or only its own attacks?
+**Staffs** (decided)
+- **Two-handed**: the Wizard's two-handed weapon, and its most **melee-focused** one.
+- **Light: melee. Medium: a mix of melee and ranged. Heavy: ranged.**
+- **Below-average attack damage.** A staff doesn't boost abilities: most Wizard abilities are spells, which scale only with stats (see [archetypes.md](archetypes.md#attacks-and-spells-decided)).
+- Still open: the LT parry window, and what the medium's mix looks like (e.g. a strike that releases a short burst).
 
 **Wands**
 - One-handed, so it can pair with another weapon or a Tome. Fast weak bolts?

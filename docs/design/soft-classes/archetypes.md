@@ -5,9 +5,15 @@ Part of the [Soft Class System](README.md). An **archetype is a fantasy directio
 ## Stat requirements
 - **Every Skill, Super and Ultimate has stat requirements**: a minimum in one stat (pure archetypes) or two stats (hybrids). Dexterity can appear as an extra requirement.
 - **The more an ability requires, the more powerful it is.** Not only more damage: **more extreme, more Mana, more defined or unique effects**.
-- Abilities **scale with the stats of their damage type** (see [damage-types.md](damage-types.md)), whoever uses them.
-- **Proposed**: requirements replace today's weapon-class rule. An ability no longer needs a weapon of its class in hand.
+- Requirements replace today's weapon-class rule (decided): an ability is not tied to a weapon and never needs one of its class in hand.
 - **Proposed**: the roguelike offers (3 random choices at each unlock, see [abilities.md](../abilities.md)) only draw abilities whose requirements the fighter meets, weighted by stats as today.
+
+## Attacks and spells (decided)
+Every Skill, Super and Ultimate is either an **attack** or a **spell**:
+- **Attacks** use the held weapon as their base (e.g. a lunging strike, a whirlwind strike). Their damage starts from the **weapon's damage** and scales the way that weapon does.
+- **Spells** ignore the weapon. Their damage scales **only with stats**, those of their damage type (see [damage-types.md](damage-types.md)).
+- This lets weapons and archetypes trade off: a **staff has below-average attack damage**, but most Wizard abilities are spells, so a Wizard deals **high ability damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big attack abilities from a big weapon.
+- **Proposed**: when dual wielding, an attack ability uses the main-hand weapon.
 
 ### Requirement tiers
 **Proposed** tiers, by the total of the requirements (numbers are examples):

@@ -168,3 +168,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-13: Abilities (Skills, Supers, Ultimates) are not tied to weapons in the soft class system; they only need stats.
 - 2026-10-13: **Hammers** are the Barbarian's one-handed weapons: smaller and faster than Colossal Weapons but still hefty, and since they're blunt, every attack is a swing.
 - 2026-10-13: **Shields** are full weapons: they can go in the main hand with their own light, medium, heavy and gatling. Strength shields are hefty (bash, throw, rush); Crusader **Holy Shields** are magical (spewing fire, flash attacks). **Every item has a weight**, weapons included.
+- 2026-10-13: **Staffs** are the Wizard's two-handed, melee-focused weapon: melee light, mixed medium, ranged heavy, with below-average attack damage.
+- 2026-10-13: Skills, Supers and Ultimates are either **attacks** (based on the held weapon's damage and scaling, e.g. a lunging strike) or **spells** (scale only with stats). Most Wizard abilities are spells: high ability damage, low weapon damage.
