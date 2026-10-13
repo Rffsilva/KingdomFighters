@@ -1,0 +1,177 @@
+# Weapons
+
+Part of the [Soft Class System](README.md). Every weapon **belongs to one stat or one hybrid**, deals that stat's **damage type** and **scales with that stat** (or both stats, for hybrids). This replaces the weapon classes (Melee, Magic, Holy, Ranged).
+
+Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks (RB, LB, RT) and 1 defense (LT: a parry, or a block for shields), and there are 2 weapon sets (see [equipment-and-loot.md](../equipment-and-loot.md)).
+
+## Weapon families
+
+| Stat(s) | Archetype | Damage type | Weapons |
+|---|---|---|---|
+| Strength | Barbarian | Blunt | Pole-Hammers, Hammers, Shields |
+| Intelligence | Wizard | Arcane | Staffs, Wands, Catalysts |
+| Precision | Fencer | Pierce | Crossbows, Rapiers, Spears |
+| Spirit | Cleric | Holy | Sceptres, Seals, Morning Stars |
+| Strength / Precision | Gladiator | Slash | Axes, Halberds |
+| Strength / Spirit | Crusader | Fire | Flails, Holy Shields |
+| Strength / Intelligence | Druid | Nature | Clubs, Scythes |
+| Intelligence / Precision | Assassin | Ice | Crystal Knives, Spellblades |
+| Intelligence / Spirit | Scholar | Sacred | Tomes, Scrolls |
+| Precision / Spirit | Monk | Lightning | Fist Weapons, Whips / Chains |
+
+The diagram calls the pure stats' lists **"common weapons"**: they're the usual picks, not the only ones.
+
+## Scaling
+- **Proposed**: a weapon's stat weights follow its damage type (see [damage-types.md](damage-types.md)): pure weapons 100 in their stat, hybrid weapons 70 in each of their two stats. Weights stay data on each weapon, so a single weapon can differ.
+- **No stat requirement to wield** (**Proposed**, matches "no restriction"): anyone can pick up any weapon; it just scales poorly without the stats. Heavy weapons are limited by **carry weight** (Strength) instead. See open questions.
+- **Abilities don't need a matching weapon** (**Proposed**): they need stats instead (see [archetypes.md](archetypes.md)). This removes today's rule that a Magic Skill needs a staff in hand.
+
+## Existing weapons, mapped
+**Proposed** mapping of the prototype's weapons:
+
+| Weapon | Today | New family | Notes |
+|---|---|---|---|
+| Round Shield | Melee | Strength: Shields | |
+| Staff | Magic | Intelligence: Staffs | |
+| Spear | Melee | Precision: Spears | |
+| Sacred Mace | Holy | Spirit: Morning Stars | A mace is close to a morning star; or rename it |
+| Club | Melee | Strength / Intelligence: Clubs (Druid) | |
+| Fists | Melee | ? | Not in the diagram. Neutral default, or Monk (Fist Weapons)? |
+| Arming Sword | Melee | ? | Swords aren't in the diagram. Gladiator (Slash)? |
+| Hunting Bow | Ranged | ? | Bows aren't in the diagram (crossbows are Precision). Precision? |
+
+## Questions for every weapon
+The user will give each weapon a unique description. To build one, these are the answers needed. The general ones apply to every weapon; each weapon below adds its own.
+
+**General (for each weapon):**
+1. What does it do that no other weapon does (its unique mechanic)?
+2. One-handed or two-handed?
+3. What are its light (RB), medium (LB) and heavy (RT) attacks? Any projectile, area or movement?
+4. Its defense (LT): a parry (how long a window?) or a block?
+5. Speed and reach: fast and short, slow and long, or something else?
+6. Does every move deal its family's damage type, or do some moves differ?
+
+### Strength (Barbarian, Blunt)
+**Pole-Hammers**
+- Two-handed with long reach: does the heavy hit the far end only (sweet spot) or the whole length?
+- Does it break guards (extra Stamina damage on block)?
+- How slow can it be? Does it have hyperarmor on the heavy?
+
+**Hammers**
+- One-handed (with a shield) or two-handed, or both kinds exist?
+- What separates a hammer from a pole-hammer: speed, reach, a ground slam?
+- Any knockdown or stun on the heavy?
+
+**Shields**
+- Block only, or some allow attacking while blocking (as the design already allows)?
+- What's the unique LB attack per shield (bash, throw, charge)?
+- How do heavy shields use carry weight and Stamina drain on block?
+- How is a Strength shield different from a Crusader **Holy Shield**?
+
+### Intelligence (Wizard, Arcane)
+**Staffs**
+- Two-handed. Are all three attacks spells (projectiles), or is the light still a melee poke like today's Staff?
+- Does a staff boost Skills (e.g. more Arcane damage, cheaper Mana), or only its own attacks?
+
+**Wands**
+- One-handed, so it can pair with another weapon or a Tome. Fast weak bolts?
+- Does it restore more Mana per hit than other weapons (the "weapon attacks → Mana" loop)?
+
+**Catalysts**
+- What is a catalyst here (orb, crystal, focus)? Off hand only?
+- Does it attack at all, or does it modify Skills (e.g. charge, empower)?
+
+### Precision (Fencer, Pierce)
+**Crossbows**
+- Reload mechanic: does it need to reload after each shot (an action), or fire freely?
+- One-handed (hand crossbow) and two-handed (heavy crossbow) variants?
+- Do bolts pierce through targets?
+
+**Rapiers**
+- One-handed thrusting: fast, long, narrow hit. Special parry (riposte)?
+- Does it reward hitting right after a dodge (the Precision play style)?
+
+**Spears**
+- Already in the game (Melee). Keep today's moveset?
+- Reach and thrust on all attacks? Can it be used with a shield?
+
+### Spirit (Cleric, Holy)
+**Sceptres**
+- A caster weapon for Holy: does it fire, heal, or empower Supers?
+- Does it build the Special gauge faster on hit?
+
+**Seals**
+- What is a seal (a holy sigil, a stamp, a relic)? Off hand?
+- Does it place something on the ground (a holy area, a ward)?
+
+**Morning Stars**
+- The Cleric's melee weapon. One-handed with a shield?
+- Should the Sacred Mace become a Morning Star, or be its own thing?
+
+### Strength / Precision (Gladiator, Slash)
+**Axes**
+- One- or two-handed, or both? Dual-wield axes?
+- Bleed on hit? A throw?
+
+**Halberds**
+- Two-handed: sweeping slashes and thrusts. Wide arcs that hit several enemies?
+- How is it different from a Spear (Precision) and a Pole-Hammer (Strength)?
+
+### Strength / Spirit (Crusader, Fire)
+**Flails**
+- Swinging ball on a chain: goes around shields or ignores blocks?
+- Does the heavy spin, or keep momentum between swings?
+- Fire on every hit, or only on some moves?
+
+**Holy Shields**
+- A shield that also heals, burns or casts?
+- Does blocking with it build the Special gauge or something else for Spirit?
+
+### Strength / Intelligence (Druid, Nature)
+**Clubs**
+- Already in the game (Melee). Keep today's moveset and add Nature?
+- What makes it a Druid weapon: roots, thorns, growth?
+
+**Scythes**
+- Two-handed, wide sweeps that pull in (like the Fists' heavy)?
+- Life steal or poison?
+
+### Intelligence / Precision (Assassin, Ice)
+**Crystal Knives**
+- Thrown, or melee, or both? Do they come back?
+- Dual wielded? Very fast with low damage?
+- Chill / slow on hit?
+
+**Spellblades**
+- A sword that casts: does each hit cost Mana, or does it fire a blade wave?
+- Does it switch between melee and spell modes?
+
+### Intelligence / Spirit (Scholar, Sacred)
+**Tomes**
+- Off hand only? Does a Tome change which Skills are equipped, or empower them?
+- Does it attack at all?
+
+**Scrolls**
+- Consumable feel: a strong spell with a cooldown or limited charges?
+- How is a Scroll different from a Tome?
+
+### Precision / Spirit (Monk, Lightning)
+**Fist Weapons**
+- Built on today's Fists moveset (light, hook, heavy)?
+- Lightning on hit or only on some moves?
+- Do bare Fists become a Monk weapon too?
+
+**Whips / Chains**
+- Long reach, thin hit. Do they pull enemies in or grab?
+- Whips and chains: one family or two different weapons?
+
+### Not in the diagram yet
+**Fists (default weapon)**
+- Neutral (no scaling), or a Monk weapon like Fist Weapons?
+
+**Arming Sword**
+- Which family: Gladiator (Slash), a Precision blade, or does it go away?
+- Should swords be a family of their own somewhere?
+
+**Hunting Bow**
+- Which family: Precision (with Crossbows)? Keep the small Dexterity scaling it has today?
