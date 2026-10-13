@@ -37,6 +37,9 @@ var rig: SpriteRig
 var _textures := {}
 ## Per fighter (instance id): {tick, poses, lean}, eased from tick to tick.
 var _anim_state := {}
+## The hand holding the butt of a two-handed weapon in the fighter being
+## drawn: the main hand, or the off hand when it is nearer the camera.
+var _lead := RIGHT
 
 
 func _init(sprite_rig: SpriteRig) -> void:
@@ -58,13 +61,26 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var body_shift: Vector2 = anim.body
 	var head_shift: Vector2 = anim.head
 
+	# A two-handed weapon is held at the butt by the hand nearer the camera,
+	# so both hands stay in view: facing left, the hands swap roles.
+	var gripping := _grips_with_both_hands(f)
+	_lead = RIGHT
+	if gripping and Facing.VECTORS[facing].x < 0:
+		_lead = LEFT
 	var arms := []
 	for side in [LEFT, RIGHT]:
-		arms.append(_arm_geometry(facing, side, anim.poses[side], feet + body_shift, squash, y_scale))
-	if _grips_with_both_hands(f):
-		_grip_shaft(arms[0], arms[1], f.main_hand())
+		var pose: Vector3 = anim.poses[side * _lead]
+		arms.append(_arm_geometry(facing, side, pose, feet + body_shift, squash, y_scale))
+	# Drawing order: a two-handed grip draws the butt hand (and the shaft)
+	# first, so the front hand closes over the shaft.
+	var order := arms
+	if gripping:
+		var lead_arm: Dictionary = arms[1] if _lead == RIGHT else arms[0]
+		var front_arm: Dictionary = arms[0] if _lead == RIGHT else arms[1]
+		_grip_shaft(front_arm, lead_arm, y_scale)
+		order = [lead_arm, front_arm]
 	# Arms reaching away from the camera go behind the body.
-	for arm in arms:
+	for arm in order:
 		if arm.depth < 0.0:
 			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
 
@@ -77,7 +93,7 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	_draw_part(canvas, "head_" + dir, s.helm, feet - Vector2(0, rig.neck_height * squash.y) + head_shift,
 		mirror, squash, tint)
 
-	for arm in arms:
+	for arm in order:
 		if arm.depth >= 0.0:
 			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
 	canvas.draw_set_transform(Vector2.ZERO)
@@ -96,7 +112,7 @@ func _draw_trail(canvas: CanvasItem, f: FighterState, arms: Array, feet: Vector2
 				and f.action.kind == ActionData.Kind.ATTACK
 				and (f.action.has_melee_hitbox() or f.action.area_radius > 0))
 		if swinging:
-			var side := _swing_side(f, f.action)
+			var side := _swing_side(f, f.action) * _lead
 			var arm: Dictionary = arms[0] if arms[0].side == side else arms[1]
 			trail.append(_grip_and_tip(arm, _held_in(f, side), feet))
 			if trail.size() > rig.trail_length:
@@ -202,6 +218,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 ## two-handed weapon).
 func _held_in(f: FighterState, side: int) -> WeaponData:
 	var main := f.main_hand()
+	if main and main.two_handed and _grips_with_both_hands(f):
+		return main if side == _lead else null
 	if main and main.two_handed and main.id in rig.off_hand_held:
 		# A bow is held in the off hand; the main hand draws the string.
 		return main if side == LEFT else null
@@ -222,16 +240,20 @@ func _grips_with_both_hands(f: FighterState) -> bool:
 	return motion.is_empty() or not motion.get("both", false)
 
 
-## Moves the off arm so its hand grips the weapon's shaft, a little below
-## the main hand.
-func _grip_shaft(off: Dictionary, main: Dictionary, weapon: WeaponData) -> void:
-	var aim: Vector2 = main.weapon
-	var grip: Vector2 = main.shoulder + main.reach * 0.85 + aim.normalized() * rig.two_hand_grip
-	var reach: Vector2 = grip - off.shoulder
-	off.reach = reach.limit_length(rig.arm_length * rig.grip_stretch)
-	off.weapon = aim
-	# Drawn with the main arm, just after it, so the hand sits on the shaft.
-	off.depth = main.depth + 0.01
+## Moves the off arm so its hand grips the weapon's shaft, up the shaft from
+## the main hand. Worked out in 3D, so both hands stay on the shaft from
+## every facing; the main hand is pulled back toward the hip to make room.
+func _grip_shaft(off: Dictionary, main: Dictionary, y_scale: float) -> void:
+	# A shaft held in both hands stays nearer level, pointing ahead.
+	var aim: Vector3 = (main.weapon_3d + main.forward_3d * rig.two_hand_level).normalized()
+	main.weapon = _project(aim * rig.arm_length, y_scale)
+	var main_hand: Vector3 = main.shoulder_3d + main.reach_3d * rig.two_hand_main_reach
+	var grip := main_hand + aim * rig.two_hand_grip
+	var off_reach: Vector3 = (grip - off.shoulder_3d).limit_length(rig.arm_length * rig.grip_stretch)
+	main.reach = _project(main.reach_3d * rig.two_hand_main_reach, y_scale)
+	off.reach = _project(off_reach, y_scale)
+	off.weapon = main.weapon
+	off.depth = off.shoulder_3d.y + off_reach.y * 0.5
 
 
 ## The arm that throws `a`: the left one for moves of the off-hand weapon or
@@ -294,6 +316,12 @@ func _arm_geometry(facing_index: int, side: int, pose: Vector3, feet: Vector2, s
 		"weapon": _project(weapon * rig.arm_length, y_scale),
 		# How close to the camera the arm is, compared with the body's center.
 		"depth": shoulder.y + reach.y * 0.5,
+		# The same in 3D (from the feet), for the two-handed grip.
+		"shoulder_3d": shoulder,
+		"reach_3d": reach,
+		"weapon_3d": weapon,
+		"forward_3d": forward,
+		"feet": feet,
 	}
 
 
