@@ -47,9 +47,11 @@ const RIG: SpriteRig = preload("res://art/human/rig.tres")
 # Sprite tints by state.
 const INVULNERABLE_TINT := Color(1.0, 1.0, 1.0, 0.45)
 const HITSTUN_TINT := Color(1.0, 0.55, 0.55)
+## Hitstun after the hit freeze: a lighter tint, so the flash reads as a hit.
+const HITSTUN_AFTER_TINT := Color(1.0, 0.85, 0.85)
 const BLOCKSTUN_TINT := Color(0.7, 0.85, 1.0)
-const STARTUP_TINT := Color(1.0, 0.88, 0.65)
-const RECOVERY_TINT := Color(0.7, 0.7, 0.78)
+const STARTUP_TINT := Color(1.0, 0.95, 0.86)
+const RECOVERY_TINT := Color(0.88, 0.88, 0.93)
 
 var sim: CombatSim
 var show_hitboxes := true
@@ -306,7 +308,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	elif f.is_invulnerable():
 		tint = INVULNERABLE_TINT
 	elif f.status == FighterState.Status.HITSTUN:
-		tint = HITSTUN_TINT
+		tint = HITSTUN_TINT if f.hitstop_ticks > 0 else HITSTUN_AFTER_TINT
 	elif f.status == FighterState.Status.BLOCKSTUN:
 		tint = BLOCKSTUN_TINT
 	elif p == FighterState.Phase.STARTUP:
@@ -315,7 +317,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		tint = RECOVERY_TINT
 	elif f.buff:
 		tint = _buff_color(f.buff).lerp(Color.WHITE, 0.6)
-	_painter.draw(self, f, feet, Y_SCALE, _walk_frame(i), tint)
+	var walk: Dictionary = _walking.get(i, {})
+	_painter.draw(self, f, feet, Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
 
 	var top := feet - Vector2(0, _painter.head_top())
 	if f.is_parrying():
@@ -419,15 +422,6 @@ func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
 		pts.append(mid + back * n / 5.0 + (zig if n > 0 else Vector2.ZERO))
 	draw_polyline(pts, Color(_lightning()[0], 0.45), 7.0)
 	draw_polyline(pts, _lightning()[1], 2.5)
-
-
-## The legs' frame: cycles while the fighter walks, 0 when standing.
-func _walk_frame(i: int) -> int:
-	var w: Dictionary = _walking.get(i, {})
-	var ticks: int = w.get("ticks", 0)
-	if ticks == 0:
-		return 0
-	return (ticks / RIG.walk_frame_ticks) % RIG.walk_frames
 
 
 ## Shown on the attacker's side: combos on the opponent appear on the left,

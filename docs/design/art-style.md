@@ -133,4 +133,6 @@ Built (2026-10-13):
 - Placeholder sprites regenerated with the palette, thicker ink outlines and big round eyes with a glint and blush (`tools/gen_placeholder_art.py`).
 - The fighters redrawn in the style (2026-10-13): a big round head with a fringe (head canvas now 56×52), a small bell-shaped tunic, short stubby legs with round shoes, sleeve arms with mitten hands. Shapes are drawn smooth (supersampled) with one shade tone, and each layer gets an ink outline around its silhouette. The leather set gets a stitched cap, a crimson scarf and shoulder pads; the Iron Helm is a riveted kettle helm. Weapons are chunkier. The fighters are shown about 35% larger (`rig.tres`: `art_scale` 0.675), closer to their body size and weapon reach in the sim.
 
-Not built yet: family color swaps, archetype gear, environment art, defenses on the HUD, squash and stretch, ink splashes.
+- Animation (2026-10-13): a real walk cycle (legs swing from the hip, the trailing foot lifts), body bob, arm swing, idle breathing, lean into attacks and away from hits, squash on hit and stretch in AF, eased poses and a smear behind swings (see [art.md](art.md)). State tints are softer, and the hit flash lasts only the hit freeze.
+
+Not built yet: family color swaps, archetype gear, environment art, defenses on the HUD, ink splashes, blinking.

@@ -14,7 +14,7 @@ shoulder_height = 49
 shoulder_half_width = 12
 arm_length = 30
 walk_frames = 4
-walk_frame_ticks = 6
+walk_frame_ticks = 5
 attack_motions = {
 &"club_heavy": "updown",
 &"club_light": "forward",
