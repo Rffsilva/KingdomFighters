@@ -24,7 +24,7 @@ The diagram calls the pure stats' lists **"common weapons"**: they're the usual 
 ## Scaling
 - **Proposed**: a weapon's stat weights follow its damage type (see [damage-types.md](damage-types.md)): pure weapons 100 in their stat, hybrid weapons 70 in each of their two stats. Weights stay data on each weapon, so a single weapon can differ.
 - **No stat requirement to wield** (**Proposed**, matches "no restriction"): anyone can pick up any weapon; it just scales poorly without the stats. Heavy weapons are limited by **carry weight** (Strength) instead. See open questions.
-- **Abilities don't need a matching weapon** (**Proposed**): they need stats instead (see [archetypes.md](archetypes.md)). This removes today's rule that a Magic Skill needs a staff in hand.
+- **Abilities aren't tied to weapons** (decided): they need stats instead (see [archetypes.md](archetypes.md)). This removes today's rule that a Magic Skill needs a staff in hand.
 
 ## Existing weapons, mapped
 **Proposed** mapping of the prototype's weapons:
@@ -58,10 +58,11 @@ The user will give each weapon a unique description. To build one, these are the
 - **The highest hitstun and blockstun** of any family.
 - Still open: one- or two-handed, the three attacks, the LT defense, guard breaking, hyperarmor on the heavy, and whether the whole length hits or only a sweet spot.
 
-**Hammers**
-- One-handed (with a shield) or two-handed, or both kinds exist?
-- What separates a hammer from a colossal weapon: speed, reach, a ground slam?
-- Any knockdown or stun on the heavy?
+**Hammers** (decided)
+- **One-handed**: the Barbarian's one-handed option (next to a shield or another one-handed weapon).
+- **Smaller and faster than Colossal Weapons, but still hefty.**
+- **Blunt, so every attack is a swing**: no thrusts or pokes, damage comes from swinging motions.
+- Still open: the three attacks, the LT parry window, and knockdown or stun on the heavy.
 
 **Shields**
 - Block only, or some allow attacking while blocking (as the design already allows)?

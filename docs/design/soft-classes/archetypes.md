@@ -120,7 +120,7 @@ Example abilities are a **fantasy direction** (Proposed), not a list to build.
 | Thunder God (Ultimate) | Incantation | Monk | Prec 30 / Spirit 30 |
 
 ## Open questions
-1. **Weapon in hand**: should abilities still need a matching weapon (e.g. a Wizard Skill needs a staff), or only stats (my proposal)?
+1. ~~**Weapon in hand**~~: decided 2026-10-13, abilities are not tied to weapons; they only need stats.
 2. **Tiers**: are 5 tiers with totals 10 / 25 / 45 / 70 / 100 the right shape? Should Ultimates only exist at the top tiers?
 3. **Neutral abilities**: should some abilities have no requirement at all (a level 1 fighter at 0 in every stat has nothing otherwise)?
 4. **Fireball**: Crusader (Fire) as its damage type says, or reworked into a Wizard Arcane bolt?
