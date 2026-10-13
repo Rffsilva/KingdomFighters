@@ -73,6 +73,9 @@ extends Resource
 ## - "both": true when both arms play the swing (pushes, grabs, slams).
 ## - "spin": true when the fighter turns around through AF.
 ## - "barrage": true when the arms take turns punching through AF.
+## - "wrist": how much the wrist turns the weapon ahead of the arm (default 1,
+##   see weapon_forward). Low values let the weapon follow the arm, so an
+##   overhead smash raises the weapon high and brings it down on the target.
 @export var motions := {}
 ## Ticks per 45° turn in a spinning move's AF.
 @export var spin_ticks_per_step := 2

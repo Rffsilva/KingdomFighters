@@ -48,9 +48,41 @@ extends Resource
 	&"lightning": [Color("6fa8ff"), Color("f4f9ff")],
 }
 
+## Auras of buffs that aren't a damage type, [glow, core]: Rage (Enraged).
+@export var buff_colors := {
+	&"rage": [Color("b8323a"), Color("f6a48a")],
+}
+
+@export_group("Effects")
+## Warm white for flashes and the bright center of impacts (never pure white).
+@export var flash := Color("fff3dc")
+## Swing smears: this much of the damage type's core color.
+@export var trail_alpha := 0.5
+## Arrows.
+@export var fletching := Color("8c2a2e")
+@export var arrowhead := Color("9aa0a8")
+## Debug hitboxes (Training menu): active, and startup (outline).
+@export var hitbox_active := Color(0.72, 0.2, 0.23, 0.45)
+@export var hitbox_startup := Color(0.91, 0.72, 0.29, 0.9)
+
+@export_group("State tints")
+## Sprite tints by state, multiplied over the art: keep them light and warm.
+@export var tint_invulnerable := Color(1.0, 1.0, 1.0, 0.45)
+## Hitstun during the hit freeze, then after it (a lighter tint).
+@export var tint_hitstun := Color("f2a597")
+@export var tint_hitstun_after := Color("f7ddd3")
+@export var tint_blockstun := Color("bcd9ea")
+@export var tint_startup := Color("fff1d6")
+@export var tint_recovery := Color("dcd8e2")
+
 @export_group("Type")
 ## Titles, names, big numbers. Body text keeps the engine's default font.
 @export var title_font: Font
+
+
+## [glow, core] of a buff's aura: a buff color (Rage) or a damage type's.
+func aura_colors(key: StringName) -> Array:
+	return buff_colors.get(key, type_colors(key))
 
 
 ## [glow, core] for a damage type, or Blunt's for an unknown one.
