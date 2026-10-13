@@ -4,6 +4,7 @@ extends SceneTree
 
 const K := InputBindings.Device.KEYBOARD
 const G := InputBindings.Device.GAMEPAD
+const TouchControls := preload("res://scripts/game/touch_controls.gd")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -21,6 +22,8 @@ func _init() -> void:
 		test_every_action_has_defaults,
 		test_triggers_together_switch_weapons,
 		test_dpad_moves,
+		test_touch_has_every_action,
+		test_touch_layouts_dont_overlap,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -117,6 +120,30 @@ func test_touch_buttons() -> void:
 	_check(s.super_2.pressed, "the touch Super 2 button")
 	s = b.evaluate({})
 	_check(not s.super_2.pressed and s.super_2.held, "held, not pressed again")
+
+
+## Every action but moving and frame stepping has an on-screen button.
+func test_touch_has_every_action() -> void:
+	var actions := TouchControls.BUTTONS.map(func(b): return b.action)
+	for entry in InputBindings.ACTIONS:
+		if entry[0].begins_with("move_") or entry[0] == "step_frame":
+			continue
+		_check(actions.has(entry[0]), "touch button for %s" % entry[0])
+
+
+## In both layouts the buttons don't overlap and stay on screen.
+func test_touch_layouts_dont_overlap() -> void:
+	for layout in [["land", TouchControls.VIEW], ["port", TouchControls.PORT_BOX]]:
+		var buttons := TouchControls.BUTTONS
+		for i in buttons.size():
+			var a: Array = buttons[i][layout[0]]
+			var area: Vector2 = layout[1]
+			_check(a[0].x - a[1] >= 0 and a[0].x + a[1] <= area.x and a[0].y - a[1] >= 0
+				and a[0].y + a[1] <= area.y, "%s %s on screen" % [layout[0], buttons[i].action])
+			for j in range(i + 1, buttons.size()):
+				var c: Array = buttons[j][layout[0]]
+				_check(a[0].distance_to(c[0]) >= a[1] + c[1], "%s %s and %s apart" % [layout[0],
+					buttons[i].action, buttons[j].action])
 
 
 func test_every_action_has_defaults() -> void:
