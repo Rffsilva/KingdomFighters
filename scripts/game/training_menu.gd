@@ -1,10 +1,10 @@
 extends CanvasLayer
 ## The Training Room menu. Esc or the gamepad's Menu button opens and closes
 ## it; the game is paused while it's open. Three tabs:
-## - Training: dummy type and rank, Stamina, Mana and Special gauge,
+## - Training: dummy type and rank, Stamina, Mana and Super gauge,
 ##   hitboxes, frame-by-frame, reset.
-## - Character: the player's stats, weapons (main and off hand), armor, Skills, Supers and
-##   Ultimate, from the training catalog (data/training_catalog.tres). Weapons and abilities
+## - Character: the player's stats, weapons (main and off hand), armor, Specials, Supers and
+##   Ultimate, from the training catalog (data/training_catalog.tres). Weapons and Skills
 ##   show their class. A change resets.
 ## - Controls: rebind every action for keyboard and gamepad. A binding can be
 ##   one input or two pressed together.
@@ -158,11 +158,11 @@ func _build_training_tab() -> Control:
 		func(i):
 			room.infinite_mana = i == 1
 			room.apply_options())
-	_add_choice(grid, "Special gauge", TrainingRoom.SPECIAL_MODE_NAMES, room.special_mode,
+	_add_choice(grid, "Super gauge", TrainingRoom.SUPER_MODE_NAMES, room.super_mode,
 		func(i):
-			room.special_mode = i
+			room.super_mode = i
 			room.apply_options()
-			room.fill_special_gauges())
+			room.fill_super_gauges())
 	_add_toggle(grid, "Show hitboxes", room.view.show_hitboxes,
 		func(on): room.view.show_hitboxes = on)
 	_add_toggle(grid, "Frame by frame (step with \"Step one frame\")", room.frame_by_frame,
@@ -226,12 +226,12 @@ func _build_character_tab() -> Control:
 		_add_resource_choice(grid, slot_names[slot], pieces, "None", room.loadout_armor[slot],
 			func(piece): room.loadout_armor[slot] = piece)
 
-	var skills: Array = [null]
-	skills.append_array(catalog.skills)
-	var skill_names := ["Skill X", "Skill B", "Skill Y"]
-	for k in skill_names.size():
-		_add_resource_choice(grid, skill_names[k], skills, "None", room.loadout_skills[k],
-			func(a): room.loadout_skills[k] = a)
+	var specials: Array = [null]
+	specials.append_array(catalog.specials)
+	var special_names := ["Special X", "Special B", "Special Y"]
+	for k in special_names.size():
+		_add_resource_choice(grid, special_names[k], specials, "None", room.loadout_specials[k],
+			func(a): room.loadout_specials[k] = a)
 
 	var supers: Array = [null]
 	supers.append_array(catalog.supers)
@@ -265,7 +265,7 @@ static func _item_name(o: Resource) -> String:
 	if o is WeaponData:
 		return "%s (%s)" % [o.display_name, ActionData.weapon_class_name(o.weapon_class)]
 	if o is ActionData:
-		return "%s (%s)" % [o.display_name, ActionData.ability_class_name(o.required_class)]
+		return "%s (%s)" % [o.display_name, ActionData.skill_class_name(o.required_class)]
 	return o.display_name
 
 

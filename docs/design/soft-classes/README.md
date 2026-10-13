@@ -45,8 +45,8 @@ Hybrids are **middle grounds**: they take the defenses, resource influences and 
 
 ## Identities (the user's words, lightly edited)
 - **Strength**: the strong, heavy-armored fighter who can carry a lot of weight. Big weapons, big armor, brutish.
-- **Intelligence**: the primordial Skill user. Plays from afar. Can take one big hit, but must avoid damage to get the Barrier back.
-- **Spirit**: the big Super and Ultimate fighter. Good with Skills, but focused on big effects: big AoEs, big AoE heals, things to trigger in clutch moments. Defensively a big damage battery: recovers fast from small hits, but vulnerable to big hits, since its defense is regeneration.
+- **Intelligence**: the primordial Special user. Plays from afar. Can take one big hit, but must avoid damage to get the Barrier back.
+- **Spirit**: the big Super and Ultimate fighter. Good with Specials, but focused on big effects: big AoEs, big AoE heals, things to trigger in clutch moments. Defensively a big damage battery: recovers fast from small hits, but vulnerable to big hits, since its defense is regeneration.
 - **Precision**: the active play style. Damage is mitigated by going back on the offensive. Risky play relying on dodge immunity. Reduced resource costs make it feel more active than the others.
 - **Dexterity**: still exists, outside the diagram (see [stats.md](stats.md)).
 
@@ -56,13 +56,13 @@ Hybrids are **middle grounds**: they take the defenses, resource influences and 
 |---|---|
 | [stats.md](stats.md) | The 5 stats, what each one influences, starting values, removed stats |
 | [defenses.md](defenses.md) | Armor, Barrier, Glancing Blows, Health regeneration, and how they stack |
-| [damage-types.md](damage-types.md) | The 10 damage types, on weapons and on Skills, Supers and Ultimates |
+| [damage-types.md](damage-types.md) | The 10 damage types, on weapons and on Specials, Supers and Ultimates |
 | [weapons.md](weapons.md) | Weapon families per stat and hybrid, scaling, and **open questions for each weapon** |
-| [archetypes.md](archetypes.md) | The 10 archetypes as fantasy direction, stat requirements on Skills, Supers and Ultimates |
+| [archetypes.md](archetypes.md) | The 10 archetypes as fantasy direction, stat requirements on Specials, Supers and Ultimates |
 
 ## What it replaces
 - **Stats**: Strength, Dexterity, Endurance, Intelligence, Precision becomes **Strength, Intelligence, Precision, Spirit + Dexterity**. **Endurance is removed** (its Stamina and carry capacity move to Strength). **Spirit is new.** No other stat exists.
-- **Weapon classes** (Melee, Magic, Holy, Ranged) and **ability classes** (Martial, Magic, Incantation, Ranged, Neutral) are replaced by the stat each weapon or ability belongs to. This supersedes the earlier plan in the project files (`plans/weapon-classes-plan.md`), which was built and merged; that code stays until this design is implemented.
+- **Weapon classes** (Melee, Magic, Holy, Ranged) and **Skill classes** (Martial, Magic, Incantation, Ranged, Neutral) are replaced by the stat each weapon or Skill belongs to. This supersedes the earlier plan in the project files (`plans/weapon-classes-plan.md`), which was built and merged; that code stays until this design is implemented.
 - **Precision → critical hit chance** is not in the diagram. **Proposed**: drop it (open question in [stats.md](stats.md)).
 - **Strength → Health** moves to **Spirit → Health**.
 

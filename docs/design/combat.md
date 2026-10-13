@@ -12,7 +12,7 @@
 2. **AF**: frames where the action does its thing (hits, parries, blocks, grants i-frames, etc.).
 3. **RF**: frames after the effect ends, before the character can act again.
 
-This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weapon swaps. Any new mechanic must follow this structure.
+This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and weapon swaps. Any new mechanic must follow this structure.
 
 ## Movement in Actions
 - **Actions can move the character** along its facing: a distance in pixels, starting on a set frame of the action and spread over a set number of frames. Negative distances move backward. All three are variables per action.
@@ -28,7 +28,7 @@ This covers attacks, parries, blocks, dodges, Skills, Supers, Ultimates and weap
 - **Re-hitting attacks**: during its AF, an attack can hit the same target again every few frames (e.g. a barrage).
 - **Follow-up actions**: an action can chain into another one by itself when it ends, at no cost (e.g. a barrage's finishing blow).
 - **Movement that stops on contact**: a dash-in move stops where it connects (e.g. a grab).
-- **Buffs**: an action can give the attacker a temporary state on contact, with a duration, extra poise defense, cheaper Stamina and Mana, and refills when it starts (e.g. Enraged from the Rage Grab, see [abilities.md](abilities.md)). Buff timers pause during hitstop like every timer.
+- **Buffs**: an action can give the attacker a temporary state on contact, with a duration, extra poise defense, cheaper Stamina and Mana, and refills when it starts (e.g. Enraged from the Rage Grab, see [skills.md](skills.md)). Buff timers pause during hitstop like every timer.
 
 ## Invulnerable Frames
 - Any action can have a window of **invulnerable frames** (a start frame and a count), e.g. a reversal invulnerable during its SF. The dodge's AF and the parry immunity work the same way.
@@ -84,7 +84,7 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - **Players have no poise.** Hitstun is tuned so poise isn't needed. **Against attacks, a player counts as a Normal-rank enemy**: they flinch and freeze from every hit. This keeps the rules the same in PvP.
 - **Poise levels**, from lowest to highest: **light, medium, heavy, super, ultimate**.
   - Attacks: **light = RB**, **medium = LB** (off-hand attack), **heavy = RT**.
-  - **Skills**: light, medium or heavy, set per Skill.
+  - **Specials**: light, medium or heavy, set per Special.
   - **Supers**: their own level, **super**.
   - **Ultimates**: their own level, **ultimate**.
 - **Monsters have 4 poise ranks**. They don't flinch from anything below their rank:
@@ -100,12 +100,12 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - **Invulnerability**: Supers and Ultimates are invulnerable during their **SF**. Ultimates are also invulnerable during their **AF**.
 
 ## Cancels
-- **On hit**, all attacks, Skills, Supers and Ultimates can be canceled into a **dodge**.
-- **Some Skills** can be canceled into **Supers and Ultimates**.
+- **On hit**, all attacks, Specials, Supers and Ultimates can be canceled into a **dodge**.
+- **Some Specials** can be canceled into **Supers and Ultimates**.
 - **Anything can be canceled into the Ultimate**, at any time, **including on whiff**.
 - Apart from the Ultimate, **nothing can be canceled on whiff**.
 - **Any dodge can be canceled into a Super** (either one), at any point of the dodge. This also makes A + X reliable (see [controls.md](controls.md)).
-- **Heavy attacks cancel into Supers** on contact, like into Skills.
+- **Heavy attacks cancel into Supers** on contact, like into Specials.
 - **A Super or the Ultimate replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Stamina and Mana are given back, since it never came out.
 
 ## Combos: Gatlings
@@ -115,10 +115,10 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 |---|---|
 | **Light** (RB) | Medium |
 | **Medium** (LB) | Heavy |
-| **Heavy** (RT) | Skills, Supers |
+| **Heavy** (RT) | Specials, Supers |
 | **Anything** | Ultimate |
 
-- **Gatlings are done by repeating the button that started the chain.** During the cancel window, **light, light, light** gives light → medium → heavy, and **medium, medium** gives medium → heavy. These universal chains are the **only animation cancels from one weapon attack into another**. The other cancels are unchanged: heavy → Skills and Supers on contact, anything → Ultimate (even on whiff), and attacks → dodge on hit.
+- **Gatlings are done by repeating the button that started the chain.** During the cancel window, **light, light, light** gives light → medium → heavy, and **medium, medium** gives medium → heavy. These universal chains are the **only animation cancels from one weapon attack into another**. The other cancels are unchanged: heavy → Specials and Supers on contact, anything → Ultimate (even on whiff), and attacks → dodge on hit.
 - **Every weapon must gatling on its own**: used alone, its light → medium → heavy chain has to combo. **Dual-wield pairings don't have to**: with a one-handed weapon in each hand, the medium comes from the off hand, and if it's too slow to follow the main hand's light (e.g. a slow off hand next to a fast main hand), that pairing simply doesn't gatling.
 - **Any other attack press doesn't cancel.** It's buffered and comes out when the current attack ends, so players can build **manual combos (links)** wherever the frame data allows. On whiff there's no cancel either, so a repeated light is just a new light.
 - **Heavy links into light.** A heavy that hits leaves the attacker with enough frame advantage (Fists: +7) for a light (4 SF) to combo, if it's close enough for the light to reach (point blank). From there a new light gatling can start. Lights and mediums don't link (Fists: +2 and +1).
@@ -138,29 +138,29 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 | Resource | Spent by | Recovered by |
 |---|---|---|
 | **Health** | Taking damage | Flat regeneration (a variable) |
-| **Stamina** | Attacks, dodges, Skills, parries, blocks | Flat regeneration (a variable) |
-| **Mana** | Skills | Attack damage (in proportion to damage dealt), mana regeneration (Intelligence) |
-| **Special gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Skill damage |
+| **Stamina** | Attacks, dodges, Specials, parries, blocks | Flat regeneration (a variable) |
+| **Mana** | Specials | Attack damage (in proportion to damage dealt), mana regeneration (Intelligence) |
+| **Super gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Special damage |
 
 - **Stamina rule**: an action can only start if the character has **enough Stamina for its full cost**, and the **whole cost is paid when the action starts**. The only ongoing cost is the block's per-frame drain.
 - **Stamina doesn't regenerate during any frame (SF, AF, RF) of an action that costs Stamina.** Movement, Supers and Ultimates don't stop regeneration.
 - **Movement, Supers and Ultimates cost no Stamina**, so a combo can always end with a Super or Ultimate.
-- **Mana**: Skills need their full Mana cost to start, paid upfront like Stamina. Weapon attack damage restores Mana (100% of the damage dealt, a variable). Skill damage restores none. Mana also regenerates slowly (prototype: 3 per second, from Intelligence later).
+- **Mana**: Specials need their full Mana cost to start, paid upfront like Stamina. Weapon attack damage restores Mana (100% of the damage dealt, a variable). Special damage restores none. Mana also regenerates slowly (prototype: 3 per second, from Intelligence later).
 
 ## Damage Types
-- **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Special gauge.
-- **Skill damage** comes from Skills. It scales with the held weapon of the Skill's class (a Neutral Skill: the main-hand weapon; see Scaling). It does **not** restore Mana but does build the Special gauge.
-- This creates the loop: **weapon attacks → Mana → Skills**.
+- **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Super gauge.
+- **Special damage** comes from Specials. It scales with the held weapon of the Special's class (a Neutral Special: the main-hand weapon; see Scaling). It does **not** restore Mana but does build the Super gauge.
+- This creates the loop: **weapon attacks → Mana → Specials**.
 - **Armor defense** reduces all damage taken (see [equipment-and-loot.md](equipment-and-loot.md)).
 
 ## Scaling
-- Every weapon, Skill, Super and Ultimate scales with stats through **formulas** (not letter grades).
+- Every weapon, Special, Super and Ultimate scales with stats through **formulas** (not letter grades).
 - **Damage scaling is in the game.** Each weapon has stat weights set by its class (see [equipment-and-loot.md](equipment-and-loot.md)): damage = `base × (10000 + Σ stat × weight) / 10000`, then armor. A weight of 100 is +1% damage per stat point. At 0 in every stat, damage is the base damage.
   - A **weapon attack** scales with its own weapon (when dual wielding, the hand it comes from).
-  - A **Skill, Super or Ultimate** of a class scales with the held weapon of that class: a better staff makes Magic stronger. A **Neutral** one scales with the main-hand weapon.
+  - A **Special, Super or Ultimate** of a class scales with the held weapon of that class: a better staff makes Magic stronger. A **Neutral** one scales with the main-hand weapon.
   - **Projectiles** keep the scaling they were fired with. **Heals** scale like damage.
 - **Proposed**: the other stat effects below (and Strength → Health, Endurance → Stamina, Intelligence → Mana) are not in the game yet.
-- **Dexterity** speeds up **attacks and Skills** as a whole: SF, AF and RF all shrink together (the entire animation plays faster). It does **not** affect Supers, Ultimates or defense (parry, block), which stay fixed.
+- **Dexterity** speeds up **attacks and Specials** as a whole: SF, AF and RF all shrink together (the entire animation plays faster). It does **not** affect Supers, Ultimates or defense (parry, block), which stay fixed.
 - **Precision** extends dodge i-frames, up to a cap (see Dodge).
 
 ## Enemy AI

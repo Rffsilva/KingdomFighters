@@ -5,6 +5,6 @@ extends Resource
 
 @export var weapons: Array[WeaponData] = []
 @export var armor: Array[ArmorData] = []
-@export var skills: Array[ActionData] = []
+@export var specials: Array[ActionData] = []
 @export var supers: Array[ActionData] = []
 @export var ultimates: Array[ActionData] = []

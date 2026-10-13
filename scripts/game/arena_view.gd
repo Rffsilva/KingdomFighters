@@ -471,21 +471,21 @@ func _draw_projectiles() -> void:
 		draw_circle(center, r * 0.5, colors[1])
 
 
-## The player's Skills with their button and Mana cost, dimmed when they
+## The player's Specials with their button and Mana cost, dimmed when they
 ## can't be afforded, and marked when the weapons in hand can't use them.
-func _draw_skill_list(f: FighterState) -> void:
-	var buttons := ["skill_x", "skill_b", "skill_y"].map(func(a): return _button_names(a))
+func _draw_special_list(f: FighterState) -> void:
+	var buttons := ["special_x", "special_b", "special_y"].map(func(a): return _button_names(a))
 	var x := 20.0
-	for k in mini(buttons.size(), f.stats.skills.size()):
-		var skill := f.stats.skills[k]
-		if skill == null:
+	for k in mini(buttons.size(), f.stats.specials.size()):
+		var special := f.stats.specials[k]
+		if special == null:
 			continue
-		var affordable := f.mana() >= skill.mana_cost and f.stamina() >= skill.stamina_cost
-		var usable := sim.has_class_for(f, skill)
+		var affordable := f.mana() >= special.mana_cost and f.stamina() >= special.stamina_cost
+		var usable := sim.has_class_for(f, special)
 		var color := STYLE.mana.lightened(0.4) if affordable and usable else Color(STYLE.bone, 0.35)
-		var text := "%s  %s (%d)" % [buttons[k], skill.display_name, skill.mana_cost]
+		var text := "%s  %s (%d)" % [buttons[k], special.display_name, special.mana_cost]
 		if not usable:
-			text = "%s  %s %s" % [buttons[k], skill.display_name, _needs(skill)]
+			text = "%s  %s %s" % [buttons[k], special.display_name, _needs(special)]
 		_text(Vector2(x, 670), text, 15, color)
 		x += 250.0
 	# Supers and the Ultimate, with their bar cost.
@@ -500,15 +500,15 @@ func _draw_skill_list(f: FighterState) -> void:
 		if a == null:
 			continue
 		var usable := sim.has_class_for(f, a)
-		var ready := f.special_milli >= sim.special_cost_milli(a) and usable
+		var ready := f.super_milli >= sim.super_cost_milli(a) and usable
 		var color := STYLE.grace if ready else Color(STYLE.bone, 0.35)
-		var bars := "bar" if a.special_cost == 1 else "bars"
-		var cost := "(%d %s)" % [a.special_cost, bars] if usable else _needs(a)
+		var bars := "bar" if a.super_cost == 1 else "bars"
+		var cost := "(%d %s)" % [a.super_cost, bars] if usable else _needs(a)
 		_text(Vector2(x, 646), "%s  %s %s" % [_button_names(entry[0]), a.display_name, cost], 15, color)
 		x += 370.0
 
 
-## What a locked ability needs: a weapon of its class, e.g. "[needs Magic]".
+## What a locked Skill needs: a weapon of its class, e.g. "[needs Magic]".
 static func _needs(a: ActionData) -> String:
 	return "[needs %s]" % ActionData.weapon_class_name(a.required_class)
 
@@ -550,7 +550,7 @@ func _draw_hud() -> void:
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.stats.max_health, STYLE.health)
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.stats.max_stamina, STYLE.stamina)
 	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.stats.max_mana, STYLE.mana)
-	_draw_special_gauge(Vector2(270, 72), player)
+	_draw_super_gauge(Vector2(270, 72), player)
 	if player.buff:
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
 			16, _buff_color(player.buff).lightened(0.3))
@@ -563,7 +563,7 @@ func _draw_hud() -> void:
 	_text(Vector2(20, 190), "Weapon set %d: %s (%s)   (switch: %s)" % [player.weapon_set + 1,
 		sim.weapon_of(player).display_name, " + ".join(classes), _button_names("weapon_swap")], 15,
 		Color(STYLE.bone, 0.7))
-	_draw_skill_list(player)
+	_draw_special_list(player)
 	if player.buffered:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
 			16, Color(STYLE.bone, 0.7))
@@ -578,7 +578,7 @@ func _draw_hud() -> void:
 		# Opponents with Supers show their gauge (and Enraged) too.
 		var y := 66
 		if dummy.stats.supers.size() > 0 or dummy.stats.ultimate:
-			_draw_special_gauge(Vector2(940, 44), dummy)
+			_draw_super_gauge(Vector2(940, 44), dummy)
 			if dummy.buff:
 				_text(Vector2(1130, 58), "%s %.1f s" % [dummy.buff.display_name.to_upper(), dummy.buff_ticks / 60.0],
 					14, _buff_color(dummy.buff).lightened(0.3))
@@ -657,18 +657,18 @@ func _state_text(f: FighterState) -> String:
 	return "Free"
 
 
-## The Special gauge: one segment per bar, filling left to right.
-func _draw_special_gauge(pos: Vector2, f: FighterState) -> void:
-	var bars := sim.config.special_bars
-	var per_bar := sim.config.special_bar_size * 1000
+## The Super gauge: one segment per bar, filling left to right.
+func _draw_super_gauge(pos: Vector2, f: FighterState) -> void:
+	var bars := sim.config.super_bars
+	var per_bar := sim.config.super_bar_size * 1000
 	var w := 40.0
 	for k in bars:
 		var rect := Rect2(pos + Vector2(k * (w + 4), 0), Vector2(w, 18))
 		_draw_frame(rect)
-		var fill := clampf(float(f.special_milli - k * per_bar) / per_bar, 0.0, 1.0)
+		var fill := clampf(float(f.super_milli - k * per_bar) / per_bar, 0.0, 1.0)
 		var color := STYLE.grace if fill >= 1.0 else STYLE.grace_dark
 		draw_rect(Rect2(rect.position, Vector2(w * fill, 18)), color)
-	_text(pos + Vector2(bars * (w + 4) + 4, 14), "Special  %d" % (f.special_milli / per_bar), 14)
+	_text(pos + Vector2(bars * (w + 4) + 4, 14), "Super  %d" % (f.super_milli / per_bar), 14)
 
 
 func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: Color) -> void:

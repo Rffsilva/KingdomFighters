@@ -14,10 +14,10 @@ const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
 const LEATHER_HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
 const IRON_HELM: ArmorData = preload("res://data/armor/standalone/brigand_chief_iron_helm.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
-const FIREBALL: ActionData = preload("res://data/skills/fireball.tres")
-const DASH: ActionData = preload("res://data/skills/lightning_dash.tres")
-const DRAGON_PUNCH: ActionData = preload("res://data/skills/dragon_punch.tres")
-const GROUND_SLAM: ActionData = preload("res://data/skills/ground_slam.tres")
+const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
+const DASH: ActionData = preload("res://data/specials/lightning_dash.tres")
+const DRAGON_PUNCH: ActionData = preload("res://data/specials/dragon_punch.tres")
+const GROUND_SLAM: ActionData = preload("res://data/specials/ground_slam.tres")
 const SUPER_FIREBALL: ActionData = preload("res://data/supers/super_fireball.tres")
 const BARRAGE: ActionData = preload("res://data/supers/barrage.tres")
 const RAGE_GRAB: ActionData = preload("res://data/supers/rage_grab.tres")
@@ -78,9 +78,9 @@ func _init() -> void:
 		test_brigand_chief_iron_helm_stats,
 		test_iron_helm_reduces_damage,
 		test_training_catalog_follows_design_rules,
-		test_skill_buttons_start_skills_and_cost_mana,
-		test_skill_needs_mana,
-		test_weapon_hits_restore_mana_skill_hits_dont,
+		test_special_buttons_start_specials_and_cost_mana,
+		test_special_needs_mana,
+		test_weapon_hits_restore_mana_special_hits_dont,
 		test_fireball_flies_and_hits_with_light_poise,
 		test_fireball_can_be_parried,
 		test_fireball_passes_through_a_dodge,
@@ -88,8 +88,8 @@ func _init() -> void:
 		test_lightning_dash_links_into_light_when_spaced,
 		test_dragon_punch_invulnerable_during_startup,
 		test_dragon_punch_knocks_back_hard_and_is_punishable,
-		test_heavy_cancels_into_skill_on_contact,
-		test_no_skill_cancel_on_whiff,
+		test_heavy_cancels_into_special_on_contact,
+		test_no_special_cancel_on_whiff,
 		test_ground_slam_costs_mana_and_stamina,
 		test_ground_slam_leaps_forward_before_hitting,
 		test_ground_slam_hits_hard_at_its_range,
@@ -97,7 +97,7 @@ func _init() -> void:
 		test_ground_slam_is_punishable_on_parry,
 		test_heavy_cancels_into_ground_slam_combo,
 		test_infinite_stamina_and_mana,
-		test_special_gauge_fills_from_attacks_and_skills,
+		test_super_gauge_fills_from_attacks_and_specials,
 		test_super_needs_a_bar_and_costs_no_stamina,
 		test_super_fireball_is_a_multi_hit_beam,
 		test_supers_invulnerable_during_startup,
@@ -166,17 +166,17 @@ func _init() -> void:
 		test_weapon_swap_switches_sets_on_its_first_af,
 		test_weapon_swap_replaces_an_action_in_its_sf,
 		test_weapon_swap_does_not_cancel_after_sf,
-		test_class_ability_needs_a_weapon_of_its_class,
+		test_class_skill_needs_a_weapon_of_its_class,
 		test_fists_count_as_a_melee_weapon,
 		test_either_hand_gives_its_class,
 		test_two_handed_weapon_ignores_the_off_hand,
 		test_weapon_swap_changes_the_usable_classes,
-		test_neutral_ability_works_with_any_weapon,
+		test_neutral_skill_works_with_any_weapon,
 		test_supers_and_ultimates_need_their_class,
 		test_ai_only_uses_supers_its_weapons_allow,
 		test_strength_scales_melee_damage,
-		test_class_ability_scales_with_its_weapon,
-		test_neutral_ability_scales_with_the_main_hand,
+		test_class_skill_scales_with_its_weapon,
+		test_neutral_skill_scales_with_the_main_hand,
 		test_holy_weapon_uses_its_better_stat_pair,
 		test_projectile_keeps_the_scaling_it_was_fired_with,
 		test_staff_full_gatling_ends_in_a_bolt,
@@ -213,7 +213,7 @@ func _check(condition: bool, message: String) -> void:
 
 ## Player at (0, 0) facing east, dummy (no AI) 50 px to the east facing west.
 ## The player fights with the Fists' moves, and can use Magic and Martial
-## abilities (see _arm_with_fists).
+## Skills (see _arm_with_fists).
 func _make_sim(dummy_distance := 50, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
@@ -262,7 +262,7 @@ func _fists_of_class(cls: ActionData.WeaponClass) -> WeaponData:
 
 ## Puts Fists of the given classes (one or two) in the fighter's hands. Two
 ## Fists dual wielded give the same moves as the Fists alone, so tests of
-## class abilities keep the Fists' moveset.
+## class Skills keep the Fists' moveset.
 func _arm_with_fists(s: FighterStats, classes: Array) -> void:
 	s.weapon = _fists_of_class(classes[0])
 	s.off_hand = _fists_of_class(classes[1]) if classes.size() > 1 else null
@@ -276,9 +276,9 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.heavy_attack = button == "heavy"
 	input.defense = button == "defense"
 	input.dodge = button == "dodge"
-	input.skill_x = button == "x"
-	input.skill_b = button == "b"
-	input.skill_y = button == "y"
+	input.special_x = button == "x"
+	input.special_b = button == "b"
+	input.special_y = button == "y"
 	input.super_1 = button == "s1"
 	input.super_2 = button == "s2"
 	input.ultimate = button == "ult"
@@ -1140,19 +1140,19 @@ func test_training_catalog_follows_design_rules() -> void:
 		var file: String = ["head_S.png", "arm.png", "body_S.png", "legs_S_0.png"][piece.slot]
 		_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.id, file]),
 			"%s has art for its slot" % piece.display_name)
-	for a in CATALOG.skills:
-		_check(a.is_skill and a.mana_cost > 0 and a.stamina_cost > 0, "%s costs Mana and Stamina" % a.display_name)
+	for a in CATALOG.specials:
+		_check(a.is_special and a.mana_cost > 0 and a.stamina_cost > 0, "%s costs Mana and Stamina" % a.display_name)
 		_check(a.gatling_slot == ActionData.GatlingSlot.NONE, "%s has no gatling slot" % a.display_name)
 		_check(a.poise <= ActionData.Poise.HEAVY, "%s has light, medium or heavy poise" % a.display_name)
 	for a in CATALOG.supers:
-		_check(a.special_cost == 1 and a.stamina_cost == 0, "%s costs 1 bar, no Stamina" % a.display_name)
-		_check(a.poise == ActionData.Poise.SUPER and a.is_special, "%s has SUPER poise" % a.display_name)
+		_check(a.super_cost == 1 and a.stamina_cost == 0, "%s costs 1 bar, no Stamina" % a.display_name)
+		_check(a.poise == ActionData.Poise.SUPER and a.is_gauge_move, "%s has SUPER poise" % a.display_name)
 		_check(a.invulnerable_from == 0 and a.invulnerable_frames == a.startup,
 			"%s is invulnerable during SF" % a.display_name)
 		_check_follow_ups(a)
 	for a in CATALOG.ultimates:
-		_check(a.special_cost == 3 and a.stamina_cost == 0, "%s costs 3 bars, no Stamina" % a.display_name)
-		_check(a.poise == ActionData.Poise.ULTIMATE and a.is_special and a.cancels_anything,
+		_check(a.super_cost == 3 and a.stamina_cost == 0, "%s costs 3 bars, no Stamina" % a.display_name)
+		_check(a.poise == ActionData.Poise.ULTIMATE and a.is_gauge_move and a.cancels_anything,
 			"%s has ULTIMATE poise and cancels anything" % a.display_name)
 		_check(a.invulnerable_from == 0 and a.invulnerable_frames == a.startup + a.active,
 			"%s is invulnerable during SF and AF" % a.display_name)
@@ -1162,57 +1162,57 @@ func test_training_catalog_follows_design_rules() -> void:
 func _check_follow_ups(a: ActionData) -> void:
 	var next := a.next_action
 	while next:
-		_check(next.is_special and next.poise == a.poise,
-			"%s's follow-up %s is special with the same poise" % [a.display_name, next.display_name])
+		_check(next.is_gauge_move and next.poise == a.poise,
+			"%s's follow-up %s is a gauge move with the same poise" % [a.display_name, next.display_name])
 		_check(next.required_class == a.required_class,
 			"%s's follow-up %s has the same class" % [a.display_name, next.display_name])
 		next = next.next_action
 
 
 ## Player center-to-center `distance` from the dummy; the dummy can't act.
-func _skill_sim(distance: int, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
+func _special_sim(distance: int, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
 	return _make_sim(distance, dummy_rank)
 
 
-func test_skill_buttons_start_skills_and_cost_mana() -> void:
+func test_special_buttons_start_specials_and_cost_mana() -> void:
 	for pair in [["x", FIREBALL], ["b", DASH], ["y", DRAGON_PUNCH]]:
-		var sim := _skill_sim(400)
+		var sim := _special_sim(400)
 		var player := sim.fighters[0]
-		var skill: ActionData = pair[1]
+		var special: ActionData = pair[1]
 		_run(sim, 1, {0: [_input(pair[0]), null]})
-		_check(player.action == skill, "%s starts %s" % [pair[0], skill.display_name])
+		_check(player.action == special, "%s starts %s" % [pair[0], special.display_name])
 		# One tick of Mana regen comes back on the same tick.
 		var regen := player.stats.mana_regen_per_second * 1000 / CombatSim.TICKS_PER_SECOND
-		_check(player.stats.max_mana * 1000 - player.mana_milli == skill.mana_cost * 1000 - regen,
-			"%s costs %d Mana" % [skill.display_name, skill.mana_cost])
+		_check(player.stats.max_mana * 1000 - player.mana_milli == special.mana_cost * 1000 - regen,
+			"%s costs %d Mana" % [special.display_name, special.mana_cost])
 
 
-func test_skill_needs_mana() -> void:
-	var sim := _skill_sim(400)
+func test_special_needs_mana() -> void:
+	var sim := _special_sim(400)
 	var player := sim.fighters[0]
 	player.mana_milli = (FIREBALL.mana_cost - 1) * 1000
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(player.status == FighterState.Status.FREE, "no fireball without enough Mana")
 
 
-func test_weapon_hits_restore_mana_skill_hits_dont() -> void:
-	var sim := _skill_sim(50)
+func test_weapon_hits_restore_mana_special_hits_dont() -> void:
+	var sim := _special_sim(50)
 	var player := sim.fighters[0]
 	player.mana_milli = 0
 	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
 	var gained := player.mana_milli
 	_check(gained >= FISTS.light_attack.damage * 1000 * CONFIG.mana_gain_percent / 100 - 100,
 		"a light hit restores Mana (got %d)" % gained)
-	var sim2 := _skill_sim(50)
+	var sim2 := _special_sim(50)
 	var p2 := sim2.fighters[0]
 	_run(sim2, 60, {0: [_input("y"), null]})
 	_check(sim2.fighters[1].health() < sim2.fighters[1].stats.max_health, "the dragon punch hit")
 	_check(p2.mana_milli <= (p2.stats.max_mana - DRAGON_PUNCH.mana_cost) * 1000 + 60 * 3 * 1000 / 60,
-		"a skill hit restores no Mana beyond regen")
+		"a special hit restores no Mana beyond regen")
 
 
 func test_fireball_flies_and_hits_with_light_poise() -> void:
-	var sim := _skill_sim(300)
+	var sim := _special_sim(300)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	_run(sim, FIREBALL.startup, {0: [_input("x"), null]})
@@ -1222,11 +1222,11 @@ func test_fireball_flies_and_hits_with_light_poise() -> void:
 	var events := _run(sim, 80)
 	_check(_has_event(events, "hit"), "the fireball hit the dummy 300 px away")
 	_check(sim.projectiles.is_empty(), "and is gone")
-	_check(dummy.health() == dummy.stats.max_health - FIREBALL.damage, "skill damage")
+	_check(dummy.health() == dummy.stats.max_health - FIREBALL.damage, "special damage")
 	_check(player.hitstop_ticks == 0, "the shooter doesn't freeze")
 	_check(FIREBALL.poise == ActionData.Poise.LIGHT, "light poise")
 	# An elite ignores light poise: no flinch.
-	var elite := _skill_sim(300, FighterStats.Rank.ELITE)
+	var elite := _special_sim(300, FighterStats.Rank.ELITE)
 	var hit_elite := false
 	for _i in 100:
 		_run(elite, 1, {0: [_input("x"), null]})
@@ -1236,7 +1236,7 @@ func test_fireball_flies_and_hits_with_light_poise() -> void:
 
 
 func test_fireball_can_be_parried() -> void:
-	var sim := _skill_sim(200)
+	var sim := _special_sim(200)
 	var dummy := sim.fighters[1]
 	dummy.stats.weapon = FISTS
 	var parry_pressed := false
@@ -1256,7 +1256,7 @@ func test_fireball_can_be_parried() -> void:
 
 
 func test_fireball_passes_through_a_dodge() -> void:
-	var sim := _skill_sim(200)
+	var sim := _special_sim(200)
 	var dummy := sim.fighters[1]
 	dummy.stats.dodge = PLAYER.dodge
 	var dodged := false
@@ -1275,7 +1275,7 @@ func test_fireball_passes_through_a_dodge() -> void:
 
 
 func test_lightning_dash_passes_through_and_hits() -> void:
-	var sim := _skill_sim(70)
+	var sim := _special_sim(70)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	var events := _run(sim, DASH.total_frames() + DASH.hitstop + 2, {0: [_input("b"), null]})
@@ -1288,7 +1288,7 @@ func test_lightning_dash_passes_through_and_hits() -> void:
 
 
 func test_lightning_dash_links_into_light_when_spaced() -> void:
-	var sim := _skill_sim(100)
+	var sim := _special_sim(100)
 	var dummy := sim.fighters[1]
 	var dash_end := DASH.total_frames() + DASH.hitstop
 	# Light pressed as the dash ends, holding the stick back toward the dummy.
@@ -1311,7 +1311,7 @@ func test_lightning_dash_links_into_light_when_spaced() -> void:
 func test_dragon_punch_invulnerable_during_startup() -> void:
 	_check(DRAGON_PUNCH.invulnerable_from == 0 and DRAGON_PUNCH.invulnerable_frames == DRAGON_PUNCH.startup,
 		"invulnerable for exactly its SF")
-	var sim := _skill_sim(50)
+	var sim := _special_sim(50)
 	var player := sim.fighters[0]
 	var strike := DUMMY.weapon.light_attack
 	# The dummy's strike becomes active on the dragon punch's first frame.
@@ -1326,7 +1326,7 @@ func test_dragon_punch_invulnerable_during_startup() -> void:
 
 
 func test_dragon_punch_knocks_back_hard_and_is_punishable() -> void:
-	var sim := _skill_sim(50)
+	var sim := _special_sim(50)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	var x := dummy.pos.x
@@ -1338,8 +1338,8 @@ func test_dragon_punch_knocks_back_hard_and_is_punishable() -> void:
 	_check(player.status == FighterState.Status.ACTION, "still recovering after the target is free")
 
 
-func test_heavy_cancels_into_skill_on_contact() -> void:
-	var sim := _skill_sim(50)
+func test_heavy_cancels_into_special_on_contact() -> void:
+	var sim := _special_sim(50)
 	var player := sim.fighters[0]
 	var heavy := FISTS.heavy_attack
 	_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
@@ -1349,8 +1349,8 @@ func test_heavy_cancels_into_skill_on_contact() -> void:
 	_check(player.chain_length == 2, "it continues the chain")
 
 
-func test_no_skill_cancel_on_whiff() -> void:
-	var sim := _skill_sim(400)
+func test_no_special_cancel_on_whiff() -> void:
+	var sim := _special_sim(400)
 	var player := sim.fighters[0]
 	var heavy := FISTS.heavy_attack
 	_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
@@ -1364,8 +1364,8 @@ func _slam_sim(x: int, y := 0, weapon: WeaponData = null) -> CombatSim:
 	var sim := _make_sim(x)
 	sim.fighters[1].pos = Vector2i(x, y) * CombatSim.UNITS_PER_PX
 	var stats: FighterStats = PLAYER.duplicate()
-	var skills: Array[ActionData] = [GROUND_SLAM, null, null]
-	stats.skills = skills
+	var specials: Array[ActionData] = [GROUND_SLAM, null, null]
+	stats.specials = specials
 	stats.weapon = weapon
 	sim.fighters[0].stats = stats
 	return sim
@@ -1413,7 +1413,7 @@ func test_ground_slam_hits_hard_at_its_range() -> void:
 	var dummy := sim.fighters[1]
 	var events := _run(sim, GROUND_SLAM.startup + 1, {0: [_input("x"), null]})
 	_check(_has_event(events, "hit"), "hits on its first AF at %d px" % max_gap)
-	_check(dummy.health() == dummy.stats.max_health - GROUND_SLAM.damage, "skill damage")
+	_check(dummy.health() == dummy.stats.max_health - GROUND_SLAM.damage, "special damage")
 	_check(dummy.status == FighterState.Status.HITSTUN, "the dummy flinches")
 	var x := dummy.pos.x
 	_run(sim, GROUND_SLAM.hitstop + GROUND_SLAM.push_frames)
@@ -1493,7 +1493,7 @@ func test_infinite_stamina_and_mana() -> void:
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(player.stamina_milli == PLAYER.max_stamina * 1000, "Stamina refilled the same tick")
 	_check(player.mana_milli == PLAYER.max_mana * 1000, "Mana refilled the same tick")
-	_check(player.action == FIREBALL, "the skill still started")
+	_check(player.action == FIREBALL, "the special still started")
 	var normal := _make_sim(400)
 	_run(normal, 1, {0: [_input("x"), null]})
 	_check(normal.fighters[0].mana_milli < PLAYER.max_mana * 1000, "without the option, Mana is spent")
@@ -1502,44 +1502,44 @@ func test_infinite_stamina_and_mana() -> void:
 const BAR := 100 * 1000
 
 
-func _special_sim(distance: int, bars: int, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
+func _gauge_sim(distance: int, bars: int, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
 	var sim := _make_sim(distance, dummy_rank)
-	sim.fighters[0].special_milli = bars * BAR
+	sim.fighters[0].super_milli = bars * BAR
 	return sim
 
 
-func test_special_gauge_fills_from_attacks_and_skills() -> void:
+func test_super_gauge_fills_from_attacks_and_specials() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
-	_check(player.special_milli == FISTS.light_attack.damage * 1000 * CONFIG.special_gain_percent / 100,
-		"a light hit fills the gauge (%d)" % player.special_milli)
-	var skill := _make_sim(300)
-	_run(skill, 80, {0: [_input("x"), null]})
-	_check(skill.fighters[0].special_milli == FIREBALL.damage * 1000, "skill damage fills it too")
-	var sup := _special_sim(200, 1)
+	_check(player.super_milli == FISTS.light_attack.damage * 1000 * CONFIG.super_gain_percent / 100,
+		"a light hit fills the gauge (%d)" % player.super_milli)
+	var special := _make_sim(300)
+	_run(special, 80, {0: [_input("x"), null]})
+	_check(special.fighters[0].super_milli == FIREBALL.damage * 1000, "special damage fills it too")
+	var sup := _gauge_sim(200, 1)
 	_run(sup, 90, {0: [_input("s1"), null]})
 	_check(sup.fighters[1].health() < sup.fighters[1].stats.max_health, "the super hit")
-	_check(sup.fighters[0].special_milli == 0, "super damage doesn't fill the gauge")
-	_check(sup.special_max_milli() == 3 * BAR, "3 bars")
+	_check(sup.fighters[0].super_milli == 0, "super damage doesn't fill the gauge")
+	_check(sup.super_max_milli() == 3 * BAR, "3 bars")
 
 
 func test_super_needs_a_bar_and_costs_no_stamina() -> void:
-	var sim := _special_sim(400, 0)
+	var sim := _gauge_sim(400, 0)
 	var player := sim.fighters[0]
-	player.special_milli = BAR - 1
+	player.super_milli = BAR - 1
 	_run(sim, 1, {0: [_input("s1"), null]})
 	_check(player.status == FighterState.Status.FREE, "no super without a full bar")
-	player.special_milli = BAR
+	player.super_milli = BAR
 	var stamina := player.stamina_milli
 	_run(sim, 1, {sim.tick: [_input("s1"), null]})
 	_check(player.action == SUPER_FIREBALL, "Super 1 with a bar")
-	_check(player.special_milli == 0, "one bar spent")
+	_check(player.super_milli == 0, "one bar spent")
 	_check(player.stamina_milli >= stamina, "no Stamina spent")
 
 
 func test_super_fireball_is_a_multi_hit_beam() -> void:
-	var sim := _special_sim(220, 1)
+	var sim := _gauge_sim(220, 1)
 	var dummy := sim.fighters[1]
 	var events := _run(sim, 100, {0: [_input("s1"), null]})
 	var hits := events.filter(func(e): return e.type == "hit").size()
@@ -1550,7 +1550,7 @@ func test_super_fireball_is_a_multi_hit_beam() -> void:
 
 func test_supers_invulnerable_during_startup() -> void:
 	for sup in [["s1", SUPER_FIREBALL], ["s2", BARRAGE]]:
-		var sim := _special_sim(50, 1)
+		var sim := _gauge_sim(50, 1)
 		var strike := DUMMY.weapon.light_attack
 		var events := _run(sim, strike.startup + 1, {
 			0: [null, _input("light", 4)],
@@ -1561,7 +1561,7 @@ func test_supers_invulnerable_during_startup() -> void:
 
 
 func test_barrage_ends_in_a_finisher_with_pushback() -> void:
-	var sim := _special_sim(60, 1)
+	var sim := _gauge_sim(60, 1)
 	var dummy := sim.fighters[1]
 	var x := dummy.pos.x
 	var events := _run(sim, 150, {0: [_input("s2"), null]})
@@ -1578,7 +1578,7 @@ func test_barrage_ends_in_a_finisher_with_pushback() -> void:
 
 func test_super_keeps_its_own_poise_in_a_chain() -> void:
 	# A chain started with a light counts as light: an elite ignores it.
-	var sim := _special_sim(50, 1, FighterStats.Rank.ELITE)
+	var sim := _gauge_sim(50, 1, FighterStats.Rank.ELITE)
 	var dummy := sim.fighters[1]
 	var light := FISTS.light_attack
 	var medium := FISTS.medium_attack
@@ -1601,7 +1601,7 @@ func test_super_keeps_its_own_poise_in_a_chain() -> void:
 
 
 func test_super_replaces_an_action_in_its_startup() -> void:
-	var sim := _special_sim(400, 1)
+	var sim := _gauge_sim(400, 1)
 	var player := sim.fighters[0]
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(player.action == FIREBALL, "fireball started")
@@ -1609,14 +1609,14 @@ func test_super_replaces_an_action_in_its_startup() -> void:
 	_check(player.action == SUPER_FIREBALL, "the super replaced the fireball during its SF")
 	_check(player.mana_milli >= (PLAYER.max_mana - 1) * 1000, "the fireball's Mana came back")
 	# Not once the action is past its SF.
-	var late := _special_sim(400, 1)
+	var late := _gauge_sim(400, 1)
 	_run(late, FIREBALL.startup + 1, {0: [_input("x"), null]})
 	_run(late, 1, {late.tick: [_input("s1"), null]})
 	_check(late.fighters[0].action == FIREBALL, "no replacement after the SF")
 
 
 func test_dodge_cancels_into_super_at_any_point() -> void:
-	var sim := _special_sim(400, 1)
+	var sim := _gauge_sim(400, 1)
 	var player := sim.fighters[0]
 	_run(sim, 15, {0: [_input("dodge"), null]})
 	_check(player.action == PLAYER.dodge, "still dodging, well past its first frame")
@@ -1627,7 +1627,7 @@ func test_dodge_cancels_into_super_at_any_point() -> void:
 ## A dummy `distance` px away (center to center), the player with Whirlwind
 ## on Super 2 and `bars` bars.
 func _whirlwind_sim(distance: int, bars: int) -> CombatSim:
-	var sim := _special_sim(distance, bars)
+	var sim := _gauge_sim(distance, bars)
 	var stats: FighterStats = PLAYER.duplicate()
 	var supers: Array[ActionData] = [SUPER_FIREBALL, WHIRLWIND]
 	stats.supers = supers
@@ -1638,14 +1638,14 @@ func _whirlwind_sim(distance: int, bars: int) -> CombatSim:
 func test_whirlwind_needs_a_bar_and_costs_no_stamina() -> void:
 	var sim := _whirlwind_sim(400, 0)
 	var player := sim.fighters[0]
-	player.special_milli = BAR - 1
+	player.super_milli = BAR - 1
 	_run(sim, 1, {0: [_input("s2"), null]})
 	_check(player.status == FighterState.Status.FREE, "no Whirlwind without a full bar")
-	player.special_milli = 2 * BAR
+	player.super_milli = 2 * BAR
 	var stamina := player.stamina_milli
 	_run(sim, 1, {sim.tick: [_input("s2"), null]})
 	_check(player.action == WHIRLWIND, "Super 2 starts the Whirlwind")
-	_check(player.special_milli == BAR, "exactly one bar spent")
+	_check(player.super_milli == BAR, "exactly one bar spent")
 	_check(player.stamina_milli >= stamina, "no Stamina spent")
 
 
@@ -1732,22 +1732,22 @@ func test_whirlwind_combos_after_a_heavy() -> void:
 
 
 func test_ultimate_needs_three_bars_and_cancels_anything() -> void:
-	var sim := _special_sim(400, 2)
+	var sim := _gauge_sim(400, 2)
 	var player := sim.fighters[0]
 	_run(sim, 1, {0: [_input("ult"), null]})
 	_check(player.status == FighterState.Status.FREE, "no Ultimate with 2 bars")
-	player.special_milli = 3 * BAR
+	player.super_milli = 3 * BAR
 	# Whiff a light and cancel its recovery.
 	var light := FISTS.light_attack
 	_run(sim, light.startup + light.active + 1, {sim.tick: [_input("light"), null]})
 	_check(player.phase() == FighterState.Phase.RECOVERY and not player.contact, "in a whiffed light's RF")
 	_run(sim, 1, {sim.tick: [_input("ult"), null]})
 	_check(player.action == RAGE_GRAB, "the Ultimate canceled the whiff")
-	_check(player.special_milli == 0, "3 bars spent")
+	_check(player.super_milli == 0, "3 bars spent")
 
 
 func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
-	var sim := _special_sim(150, 3)
+	var sim := _gauge_sim(150, 3)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	player.stamina_milli = 0
@@ -1766,13 +1766,13 @@ func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
 
 
 func test_ultimate_whiff_does_not_enrage() -> void:
-	var sim := _special_sim(700, 3)
+	var sim := _gauge_sim(700, 3)
 	_run(sim, RAGE_GRAB.total_frames() + 2, {0: [_input("ult"), null]})
 	_check(sim.fighters[0].buff == null, "no Enraged without contact")
 
 
 func test_heavy_follows_up_after_the_grab() -> void:
-	var sim := _special_sim(150, 3)
+	var sim := _gauge_sim(150, 3)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	var grabbed := false
@@ -1827,7 +1827,7 @@ func _thunder_sim(offset: Vector2i, bars := 3, dummy_rank := FighterStats.Rank.N
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	sim.add_fighter(dummy, offset, dummy_facing)
-	sim.fighters[0].special_milli = bars * BAR
+	sim.fighters[0].super_milli = bars * BAR
 	return sim
 
 
@@ -1836,14 +1836,14 @@ func test_thunder_god_needs_three_bars_and_cancels_anything() -> void:
 	var player := sim.fighters[0]
 	_run(sim, 1, {0: [_input("ult"), null]})
 	_check(player.status == FighterState.Status.FREE, "no Ultimate with 2 bars")
-	player.special_milli = 3 * BAR
+	player.super_milli = 3 * BAR
 	var light := FISTS.light_attack
 	_run(sim, light.startup + light.active + 1, {sim.tick: [_input("light"), null]})
 	_check(player.phase() == FighterState.Phase.RECOVERY and not player.contact, "in a whiffed light's RF")
 	var stamina := player.stamina_milli
 	_run(sim, 1, {sim.tick: [_input("ult"), null]})
 	_check(player.action == THUNDER_GOD, "Thunder God canceled the whiff")
-	_check(player.special_milli == 0, "3 bars spent")
+	_check(player.super_milli == 0, "3 bars spent")
 	_check(player.stamina_milli >= stamina, "no Stamina spent")
 
 
@@ -2002,7 +2002,7 @@ func test_ai_ends_a_heavy_with_a_super() -> void:
 		p.medium_weight = 0
 		p.heavy_weight = 100
 		p.super_combo_percent = 100)
-	sim.fighters[1].special_milli = BAR
+	sim.fighters[1].super_milli = BAR
 	_check(_ai_used(sim, 120, BARRAGE), "the AI canceled its heavy into the Barrage")
 
 
@@ -2012,7 +2012,7 @@ func test_ai_ultimate_then_heavy_follow_up() -> void:
 		p.ultimate_percent = 100
 		p.followup_percent = 100)
 	var brigand := sim.fighters[1]
-	brigand.special_milli = 3 * BAR
+	brigand.super_milli = 3 * BAR
 	_check(_ai_used(sim, 30, RAGE_GRAB), "the AI used the Ultimate in range")
 	var most_hits := 0
 	for _i in 90:
@@ -2024,7 +2024,7 @@ func test_ai_ultimate_then_heavy_follow_up() -> void:
 
 func test_ai_super_reversal() -> void:
 	var sim := _make_ai_sim(30, func(p: AiProfile): p.super_reversal_percent = 100, true)
-	sim.fighters[1].special_milli = BAR
+	sim.fighters[1].super_milli = BAR
 	var heavy := FISTS.heavy_attack
 	var used := _ai_used(sim, heavy.startup + 2, BARRAGE, {0: [_input("heavy"), null]})
 	_check(used, "the AI answered the heavy with the Barrage")
@@ -2035,7 +2035,7 @@ func test_ai_ranged_super() -> void:
 	var sim := _make_ai_sim(250, func(p: AiProfile):
 		_supers_only(p)
 		p.super_ranged_percent = 100)
-	sim.fighters[1].special_milli = BAR
+	sim.fighters[1].super_milli = BAR
 	_check(_ai_used(sim, 10, SUPER_FIREBALL), "the AI fired the beam from range")
 
 
@@ -2049,8 +2049,8 @@ func test_ai_no_supers_without_gauge() -> void:
 	for _i in 300:
 		_run(sim, 1)
 		var a := sim.fighters[1].action
-		used = used or (a != null and a.is_special and sim.fighters[1].special_milli < BAR)
-		sim.fighters[1].special_milli = 0
+		used = used or (a != null and a.is_gauge_move and sim.fighters[1].super_milli < BAR)
+		sim.fighters[1].super_milli = 0
 	_check(not used, "no Supers or Ultimate with an empty gauge")
 
 
@@ -2485,28 +2485,28 @@ func test_weapon_swap_does_not_cancel_after_sf() -> void:
 const STAFF: WeaponData = preload("res://data/weapons/staff/staff.tres")
 const MACE: WeaponData = preload("res://data/weapons/sacred_mace/sacred_mace.tres")
 const BOW: WeaponData = preload("res://data/weapons/hunting_bow/hunting_bow.tres")
-const LUNGE: ActionData = preload("res://data/skills/lunge.tres")
-const CYCLONE_SLASH: ActionData = preload("res://data/skills/cyclone_slash.tres")
-const ARCANE_ORB: ActionData = preload("res://data/skills/arcane_orb.tres")
-const ARCANE_NOVA: ActionData = preload("res://data/skills/arcane_nova.tres")
-const HOLY_PILLAR: ActionData = preload("res://data/skills/holy_pillar.tres")
-const HEAL: ActionData = preload("res://data/skills/heal.tres")
-const RETREATING_SHOT: ActionData = preload("res://data/skills/retreating_shot.tres")
-const PINNING_SHOT: ActionData = preload("res://data/skills/pinning_shot.tres")
+const LUNGE: ActionData = preload("res://data/specials/lunge.tres")
+const CYCLONE_SLASH: ActionData = preload("res://data/specials/cyclone_slash.tres")
+const ARCANE_ORB: ActionData = preload("res://data/specials/arcane_orb.tres")
+const ARCANE_NOVA: ActionData = preload("res://data/specials/arcane_nova.tres")
+const HOLY_PILLAR: ActionData = preload("res://data/specials/holy_pillar.tres")
+const HEAL: ActionData = preload("res://data/specials/heal.tres")
+const RETREATING_SHOT: ActionData = preload("res://data/specials/retreating_shot.tres")
+const PINNING_SHOT: ActionData = preload("res://data/specials/pinning_shot.tres")
 
 
-## Player holding `main` and `off` at (0, 0) facing east, with `skills` on X,
+## Player holding `main` and `off` at (0, 0) facing east, with `specials` on X,
 ## B and Y and the given stats ({"strength": 50, ...}); dummy (no AI, no
 ## armor) `gap` px away (body edge to body edge) to the east, facing west.
-func _class_sim(main: WeaponData, off: WeaponData = null, gap := 20, skills: Array[ActionData] = [],
+func _class_sim(main: WeaponData, off: WeaponData = null, gap := 20, specials: Array[ActionData] = [],
 		stats := {}) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
 	player.off_hand = off
 	player.weapon_2 = null
 	player.off_hand_2 = null
-	if not skills.is_empty():
-		player.skills = skills
+	if not specials.is_empty():
+		player.specials = specials
 	for key in stats:
 		player.set(key, stats[key])
 	var dummy: FighterStats = DUMMY.duplicate()
@@ -2529,7 +2529,7 @@ func _damage_taken_milli(sim: CombatSim) -> int:
 	return dummy.stats.max_health * 1000 - dummy.health_milli
 
 
-func test_class_ability_needs_a_weapon_of_its_class() -> void:
+func test_class_skill_needs_a_weapon_of_its_class() -> void:
 	var sim := _class_sim(SPEAR, null, 300, [FIREBALL])
 	_check(not _starts(sim, "x", FIREBALL), "no Fireball (Magic) with a Spear (Melee)")
 	_check(sim.fighters[0].mana_milli == PLAYER.max_mana * 1000, "and no Mana spent")
@@ -2542,17 +2542,17 @@ func test_fists_count_as_a_melee_weapon() -> void:
 
 
 func test_either_hand_gives_its_class() -> void:
-	var skills: Array[ActionData] = [HOLY_PILLAR, DRAGON_PUNCH]
-	_check(_starts(_class_sim(SWORD, MACE, 300, skills), "x", HOLY_PILLAR), "Incantation from the off-hand Mace")
-	_check(_starts(_class_sim(SWORD, MACE, 300, skills), "b", DRAGON_PUNCH), "Martial from the main-hand Sword")
-	_check(_starts(_class_sim(MACE, null, 300, skills), "x", HOLY_PILLAR), "the Mace alone too")
+	var specials: Array[ActionData] = [HOLY_PILLAR, DRAGON_PUNCH]
+	_check(_starts(_class_sim(SWORD, MACE, 300, specials), "x", HOLY_PILLAR), "Incantation from the off-hand Mace")
+	_check(_starts(_class_sim(SWORD, MACE, 300, specials), "b", DRAGON_PUNCH), "Martial from the main-hand Sword")
+	_check(_starts(_class_sim(MACE, null, 300, specials), "x", HOLY_PILLAR), "the Mace alone too")
 
 
 func test_two_handed_weapon_ignores_the_off_hand() -> void:
-	var skills: Array[ActionData] = [HOLY_PILLAR, FIREBALL]
-	_check(not _starts(_class_sim(STAFF, MACE, 300, skills), "x", HOLY_PILLAR),
+	var specials: Array[ActionData] = [HOLY_PILLAR, FIREBALL]
+	_check(not _starts(_class_sim(STAFF, MACE, 300, specials), "x", HOLY_PILLAR),
 		"no Incantation from an off hand next to a two-handed Staff")
-	_check(_starts(_class_sim(STAFF, MACE, 300, skills), "b", FIREBALL), "the Staff's Magic works")
+	_check(_starts(_class_sim(STAFF, MACE, 300, specials), "b", FIREBALL), "the Staff's Magic works")
 
 
 func test_weapon_swap_changes_the_usable_classes() -> void:
@@ -2565,7 +2565,7 @@ func test_weapon_swap_changes_the_usable_classes() -> void:
 	_check(_starts(sim, "x", FIREBALL), "Fireball in the Staff set")
 
 
-func test_neutral_ability_works_with_any_weapon() -> void:
+func test_neutral_skill_works_with_any_weapon() -> void:
 	for w in [null, SPEAR, STAFF, MACE, BOW]:
 		var name: String = "Fists" if w == null else w.display_name
 		_check(_starts(_class_sim(w, null, 300, [DASH]), "x", DASH), "Lightning Dash with %s" % name)
@@ -2575,17 +2575,17 @@ func test_supers_and_ultimates_need_their_class() -> void:
 	for pair in [[SPEAR, false], [STAFF, true]]:
 		var sim := _class_sim(pair[0], null, 300)
 		sim.fighters[0].stats.supers = [SUPER_FIREBALL, BARRAGE]
-		sim.fighters[0].special_milli = 3 * BAR
+		sim.fighters[0].super_milli = 3 * BAR
 		_check(_starts(sim, "s1", SUPER_FIREBALL) == pair[1],
 			"Super Fireball (Magic) with the %s: %s" % [pair[0].display_name, pair[1]])
 	for pair in [[SPEAR, false], [MACE, true]]:
 		var sim := _class_sim(pair[0], null, 300)
 		sim.fighters[0].stats.ultimate = THUNDER_GOD
-		sim.fighters[0].special_milli = 3 * BAR
+		sim.fighters[0].super_milli = 3 * BAR
 		_check(_starts(sim, "ult", THUNDER_GOD) == pair[1],
 			"Thunder God (Incantation) with the %s: %s" % [pair[0].display_name, pair[1]])
 	var neutral := _class_sim(BOW, null, 300)
-	neutral.fighters[0].special_milli = 3 * BAR
+	neutral.fighters[0].super_milli = 3 * BAR
 	_check(_starts(neutral, "ult", RAGE_GRAB), "Rage Grab (Neutral) with a Bow")
 
 
@@ -2595,7 +2595,7 @@ func test_ai_only_uses_supers_its_weapons_allow() -> void:
 		p.super_ranged_percent = 100)
 	# The Brigand's own loadout: a Club (Melee) only.
 	sim.fighters[1].stats.off_hand = null
-	sim.fighters[1].special_milli = BAR
+	sim.fighters[1].super_milli = BAR
 	_check(not _ai_used(sim, 60, SUPER_FIREBALL), "no Super Fireball (Magic) with only a Club")
 
 
@@ -2608,7 +2608,7 @@ func test_strength_scales_melee_damage() -> void:
 			"Fists light with %s: %d%% damage" % [pair[0], pair[1]])
 
 
-func test_class_ability_scales_with_its_weapon() -> void:
+func test_class_skill_scales_with_its_weapon() -> void:
 	# Staff: Intelligence 100, Precision 20.
 	for pair in [[{"intelligence": 50}, 150], [{"precision": 50}, 110], [{"strength": 50}, 100]]:
 		var sim := _class_sim(STAFF, null, 100, [FIREBALL], pair[0])
@@ -2617,7 +2617,7 @@ func test_class_ability_scales_with_its_weapon() -> void:
 			"Fireball with %s: %d%% damage (got %d)" % [pair[0], pair[1], _damage_taken_milli(sim)])
 
 
-func test_neutral_ability_scales_with_the_main_hand() -> void:
+func test_neutral_skill_scales_with_the_main_hand() -> void:
 	for entry in [[STAFF, {"intelligence": 50}, 150], [SPEAR, {"strength": 50}, 150],
 			[SPEAR, {"intelligence": 50}, 100]]:
 		var sim := _class_sim(entry[0], null, 40, [DASH], entry[1])

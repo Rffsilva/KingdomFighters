@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/skills/arcane_orb_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/specials/arcane_orb_projectile.tres" id="2_projectile"]
 
 [resource]
 script = ExtResource("1_script")
@@ -18,7 +18,7 @@ blockstun = 8
 poise = 0
 hitstop = 6
 required_class = 2
-is_skill = true
+is_special = true
 mana_cost = 30
 push_distance = 4
 push_frames = 4

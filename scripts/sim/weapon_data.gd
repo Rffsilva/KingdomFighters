@@ -13,12 +13,12 @@ extends Resource
 @export var is_shield := false
 
 @export_group("Class")
-## Melee (Strength, Martial abilities), Magic (staves and wands: Intelligence,
-## Magic abilities), Holy (Incantations) or Ranged (bows: Precision). Its
-## abilities need a weapon of the class in hand.
+## Melee (Strength, Martial Skills), Magic (staves and wands: Intelligence,
+## Magic Skills), Holy (Incantations) or Ranged (bows: Precision). Its
+## Skills need a weapon of the class in hand.
 @export var weapon_class: ActionData.WeaponClass = ActionData.WeaponClass.MELEE
 ## How damage grows with the wielder's stats: its own attacks, and the
-## abilities that scale with it. With several entries, the one that gives the
+## Skills that scale with it. With several entries, the one that gives the
 ## most is used (a Holy weapon: Strength + Endurance or Endurance +
 ## Intelligence).
 @export var scaling: Array[StatScaling] = []

@@ -80,18 +80,18 @@ func test_chord_fires_and_swallows_its_second_input() -> void:
 	_check(s.dodge.pressed, "A alone is a dodge")
 	s = b.evaluate(_held([_b(JOY_BUTTON_A), _b(JOY_BUTTON_X)]))
 	_check(s.super_1.pressed, "A + X is Super 1")
-	_check(not s.skill_x.pressed, "X doesn't also start Skill 1")
+	_check(not s.special_x.pressed, "X doesn't also start Special 1")
 	# Both pressed on the same frame.
 	var b2 := InputBindings.new()
 	s = b2.evaluate(_held([_b(JOY_BUTTON_B), _b(JOY_BUTTON_Y)]))
 	_check(s.super_2.pressed, "B + Y together is Super 2")
-	_check(not s.skill_b.pressed and not s.skill_y.pressed, "neither skill fires")
+	_check(not s.special_b.pressed and not s.special_y.pressed, "neither special fires")
 
 
 func test_chord_first_input_still_fires_alone() -> void:
 	var b := InputBindings.new()
 	var s := b.evaluate(_held([_b(JOY_BUTTON_X)]))
-	_check(s.skill_x.pressed and not s.super_1.pressed, "X alone is Skill 1")
+	_check(s.special_x.pressed and not s.super_1.pressed, "X alone is Special 1")
 
 
 func test_rebind_to_single_key() -> void:

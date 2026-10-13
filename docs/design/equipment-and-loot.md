@@ -17,9 +17,9 @@
 ### Weapon classes
 > **Being replaced** by the [Soft Class System](soft-classes/README.md) (designed 2026-10-13, not built yet). This section describes the game as it is today.
 
-Every weapon has a **class**. It sets which stats the weapon scales with, and which Skills, Supers and Ultimates it can use (see [abilities.md](abilities.md)).
+Every weapon has a **class**. It sets which stats the weapon scales with, and which Specials, Supers and Ultimates it can use (see [skills.md](skills.md)).
 
-| Class | Weapons | Scales with (**Proposed** weights) | Abilities |
+| Class | Weapons | Scales with (**Proposed** weights) | Skills |
 |---|---|---|---|
 | **Melee** | Fists, Club, Spear, Arming Sword, Round Shield | Strength (100) | Martial |
 | **Magic** | Staves and wands: Staff | Intelligence (100), Precision (20) | Magic |

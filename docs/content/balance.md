@@ -10,19 +10,19 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 - **Everything except movement is an Action** with SF / AF / RF.
 - **Every weapon has 3 attacks** (light RB, medium LB, heavy RT) **and 1 defense** (LT: a parry; a shield's parry can be held into a block).
 - **Weapon attacks** sit in the gatling chain (light = 1, medium = 2, heavy = 3) with light, medium and heavy poise. Only lights have a proximity lock (`auto_face_range`).
-- **Skills** cost Mana and Stamina, have light, medium or heavy poise and no gatling slot. A heavy cancels into them on contact.
+- **Specials** cost Mana and Stamina, have light, medium or heavy poise and no gatling slot. A heavy cancels into them on contact.
 - **Supers** cost 1 bar and no Stamina, have SUPER poise and are **invulnerable during SF** (`invulnerable_from` 0, `invulnerable_frames` = `startup`).
 - **Ultimates** cost 3 bars and no Stamina, have ULTIMATE poise, **cancel anything** and are **invulnerable during SF and AF** (`invulnerable_frames` = `startup + active`).
-- Follow-ups (`next_action`) of a Super or Ultimate are also `is_special` with the same poise.
+- Follow-ups (`next_action`) of a Super or Ultimate are also `is_gauge_move` with the same poise.
 - **All attacks dodge-cancel on hit** (`dodge_cancel_on_hit` stays `true`).
 - **Armor rarity only sets gem slots.** It never changes defense or weight.
 - **Integers only.** Every tunable number is data.
 - **Symmetric**: nothing is player-only. Any fighter (the Brigand included) can use any content.
-- **Every weapon has a class** (Melee, Magic, Holy, Ranged) and stat `scaling`. **Every Skill, Super and Ultimate has a class** (`required_class`: Martial, Magic, Incantation, Ranged) or is Neutral; its follow-ups share it.
+- **Every weapon has a class** (Melee, Magic, Holy, Ranged) and stat `scaling`. **Every Special, Super and Ultimate has a class** (`required_class`: Martial, Magic, Incantation, Ranged) or is Neutral; its follow-ups share it.
 
 ## Combo rules to check
 - **Gatlings must combo.** After a weapon attack hits, the next attack in the chain must land before hitstun ends: `hitstun ≥ next attack's startup + 2` (light → medium, medium → heavy). Fists: light hitstun 10 vs medium SF 8. Club: medium hitstun 26 vs heavy SF 22. Spear: medium hitstun 26 vs heavy SF 23 (the tightest).
-- **Heavy → Skill cancel.** A heavy's hitstun should be longer than the SF of most Skills (Fists heavy hitstun 32: covers Fireball 14, Dragon Punch 3).
+- **Heavy → Special cancel.** A heavy's hitstun should be longer than the SF of most Specials (Fists heavy hitstun 32: covers Fireball 14, Dragon Punch 3).
 - **Supers after a heavy.** A melee Super should combo after a heavy hit: its SF stays under the heavy's hitstun.
 - **Frame advantage**: after a hit, the attacker recovers `active - 1 + recovery` frames after the first active frame, the target `hitstun` frames after it (hitstop freezes both, so it cancels out). Advantage on hit ≈ `hitstun - (active - 1 + recovery)`, on parry ≈ `blockstun - (active - 1 + recovery)` (the parrier is held in the attack's blockstun). A move at −N can be punished by any attack with SF < N that reaches.
 - **Links** (a new attack after the previous one ends) are optional, and only where the frame data allows them.
@@ -71,7 +71,7 @@ Trade-offs that keep weapons distinct:
 | Reach, push | bolt 288 px, 20 | all around (radius 56), 30 | arrow 533 px, 40 |
 | **Parry** SF / AF / RF | 3 / 9 / 7 | 2 / 10 / 5 | 3 / 8 / 8 |
 
-- Class weapons that aren't Melee hit for **less in melee** than Melee weapons of the same speed: their strength is their class's abilities and their range.
+- Class weapons that aren't Melee hit for **less in melee** than Melee weapons of the same speed: their strength is their class's Skills and their range.
 - A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
 - **Projectiles don't gatling** (no melee contact), so a bow's three attacks are separate shots.
 
@@ -97,9 +97,9 @@ A weapon of a class keeps its class's total weight (100–130) unless it's meant
 
 - A shield's moves must combo **with any main-hand weapon**: main light hitstun ≥ bash SF + 2, bash hitstun ≥ main heavy SF + 2. Check against the Fists, the Club and the Arming Sword.
 
-## Skills
+## Specials
 
-| Skill | SF / AF / RF | Mana | Stamina | Damage | Poise | Notes |
+| Special | SF / AF / RF | Mana | Stamina | Damage | Poise | Notes |
 |---|---|---|---|---|---|---|
 | Fireball | 14 / 2 / 16 | 25 | 10 | 10 | Light | Projectile 330 px/s, 100 frames (550 px) |
 | Lightning Dash | 6 / 12 / 14 | 30 | 15 | 12 | Medium | Moves 132 px through enemies; hitstun 34 to link a light |
@@ -117,7 +117,7 @@ A weapon of a class keeps its class's total weight (100–130) unless it's meant
 Fireball is Magic, Dragon Punch and Ground Slam are Martial, Lightning Dash is Neutral.
 
 Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay more Mana or more RF:
-- **Invulnerable frames** on a Skill come with a big RF (Dragon Punch: RF 40).
+- **Invulnerable frames** on a Special come with a big RF (Dragon Punch: RF 40).
 - **Projectiles** are slow to start (SF 12+) or weak (light poise, 10 damage).
 - **Movement through enemies** keeps damage low.
 
@@ -135,7 +135,7 @@ Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (pun
 
 | Ultimate | SF / AF / RF | Damage | Notes |
 |---|---|---|---|
-| Thunder God | 14 / 6 / 26 | 20 | Lightning strikes the user: area hit around them (radius 110), push 60 outward, hitstun 40; then a 20 s buff (hit or miss): +30% movement, attacks and Skills 30% faster (SF and RF), +4 lightning damage per hit |
+| Thunder God | 14 / 6 / 26 | 20 | Lightning strikes the user: area hit around them (radius 110), push 60 outward, hitstun 40; then a 20 s buff (hit or miss): +30% movement, attacks and Specials 30% faster (SF and RF), +4 lightning damage per hit |
 | Rage Grab | 6 / 16 / 12 | 22 | Dash-in up to 176 px, stops on contact, pulls in (−30), hitstun 52 for a heavy follow-up; Enraged on contact |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.

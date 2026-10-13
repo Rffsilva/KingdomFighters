@@ -40,7 +40,7 @@ The user's definition: **part of the damage taken becomes gray health. Gray heal
 - **Proposed**: regeneration also refills a gray part of the bar first (it sits right above current Health), so Glancing Blows and regeneration don't double-count.
 
 ## How they stack (order of a hit)
-**Proposed** order, for every hit (attack, Skill, Super, Ultimate, projectile):
+**Proposed** order, for every hit (attack, Special, Super, Ultimate, projectile):
 1. Base damage, with the attacker's scaling (see [weapons.md](weapons.md)).
 2. **Damage type** modifier, if types get resistances (open question in [damage-types.md](damage-types.md)).
 3. **Armor**: `× 100 / (100 + defense)`.

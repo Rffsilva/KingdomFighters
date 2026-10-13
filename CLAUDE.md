@@ -3,8 +3,8 @@
 An **action RPG** with a **roguelike** layer. The player names a **family of fighters** (like the Belmonts); each starts as a blank shell at level 1 and grows to their peak at level 60. **Souls-like combat with fighting-game frame data**, in **2D isometric** (like Diablo, steeper camera). Missions start from the player's castle, solo or in co-op.
 
 ## Project Status
-- The core design is done. A first **combat prototype** exists in the **Training Room** (with a training menu on Esc, including a Character tab to change the player's weapon, armor, Skills, Supers and Ultimate): one fighter (Fists: light, medium, heavy, parry, dodge; Skills: Fireball, Lightning Dash, Dragon Punch; Supers: Super Fireball, Barrage; Ultimate: Rage Grab; more content to pick in the Character tab: Club, Spear, Arming Sword and Round Shield (dual wielding and shield block), the Iron Helm, Ground Slam, Whirlwind, Thunder God) against an AI-controlled Brigand or a training dummy.
-- **Weapon classes**: every weapon is Melee, Magic (Staff), Holy (Sacred Mace) or Ranged (Hunting Bow) and scales with stats by class. Skills, Supers and Ultimates are Martial, Magic, Incantation, Ranged or Neutral, and need a weapon of their class in hand (two class Skills each, e.g. Lunge, Arcane Orb, Heal, Pinning Shot). The 5 stats are in the sim (0 by default) and for now only scale damage and heals; the Character tab sets them. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
+- The core design is done. A first **combat prototype** exists in the **Training Room** (with a training menu on Esc, including a Character tab to change the player's weapon, armor, Specials, Supers and Ultimate): one fighter (Fists: light, medium, heavy, parry, dodge; Specials: Fireball, Lightning Dash, Dragon Punch; Supers: Super Fireball, Barrage; Ultimate: Rage Grab; more content to pick in the Character tab: Club, Spear, Arming Sword and Round Shield (dual wielding and shield block), the Iron Helm, Ground Slam, Whirlwind, Thunder God) against an AI-controlled Brigand or a training dummy.
+- **Weapon classes**: every weapon is Melee, Magic (Staff), Holy (Sacred Mace) or Ranged (Hunting Bow) and scales with stats by class. Specials, Supers and Ultimates are Martial, Magic, Incantation, Ranged or Neutral, and need a weapon of their class in hand (two class Specials each, e.g. Lunge, Arcane Orb, Heal, Pinning Shot). The 5 stats are in the sim (0 by default) and for now only scale damage and heals; the Character tab sets them. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
 - Only write code for what the user has asked for.
 
 ## Commands
@@ -16,7 +16,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 ## Code Layout
 - `scripts/sim/`: the deterministic combat simulation, including the enemy AI (`enemy_ai.gd`). Plain `RefCounted` classes, **integer math only**, no nodes, no rendering, no `Input`. Never use floats or engine time in here.
 - `scripts/game/`: everything engine-facing. Reads input (`input_bindings.gd`, `touch_controls.gd`), steps the sim once per physics tick (`training_room.gd`), draws the state, and the menus. Never changes sim state directly.
-- `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). `data/armor/<set>/` holds armor pieces (`ArmorData`). `data/skills/` holds Skills (`ActionData` with `is_skill`) and their projectiles (`ProjectileData`). `data/supers/` holds Supers, the Ultimate and their buff (`BuffData`). Fighters, AI profiles (`data/ai/`), the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
+- `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). `data/armor/<set>/` holds armor pieces (`ArmorData`). `data/specials/` holds Specials (`ActionData` with `is_special`) and their projectiles (`ProjectileData`). `data/supers/` holds Supers, the Ultimate and their buff (`BuffData`). Fighters, AI profiles (`data/ai/`), the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
 - `art/`: sprite art, apart from gameplay data (base human parts, armor and weapon layers, `art/human/rig.tres`). Placeholder art comes from `tools/gen_placeholder_art.py`. The palette, damage type colors and title font are an `ArtStyle` resource (`art/style/kingdom.tres`): draw code takes its colors from it, never hard-coded.
 - `tests/`: headless tests for the sim and the controls. Add a test for every new combat rule.
 
@@ -28,18 +28,18 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/overview.md](docs/design/overview.md) | Concept, pillars, setting, game loop, missions, death and difficulty, multiplayer |
 | [docs/design/combat.md](docs/design/combat.md) | Action model, parry/block, hitstun, poise, cancels, dodge, resources, damage, scaling |
 | [docs/design/controls.md](docs/design/controls.md) | Button layout, two-button input rule |
-| [docs/design/abilities.md](docs/design/abilities.md) | Skills, Supers, Ultimates, roguelike offers, mentoring |
+| [docs/design/skills.md](docs/design/skills.md) | Skills: Specials, Supers, Ultimates, roguelike offers, mentoring |
 | [docs/design/equipment-and-loot.md](docs/design/equipment-and-loot.md) | Weapons, armor, items, rarities, gems and crafting |
 | [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
-| [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (designed, not built)**: 4 combat stats + Dexterity, defenses, damage types, weapon families, archetypes, ability stat requirements |
+| [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (designed, not built)**: 4 combat stats + Dexterity, defenses, damage types, weapon families, archetypes, Skill stat requirements |
 | [docs/design/art.md](docs/design/art.md) | Camera, art style, sprite structure |
 | [docs/design/art-style.md](docs/design/art-style.md) | **Art style guide** (Elden Ring x Cult of the Lamb): palette, damage type colors, archetype looks, UI |
 | [docs/tech.md](docs/tech.md) | Engine and technical foundations |
 | [docs/decisions.md](docs/decisions.md) | Open questions, ideas for later, dated decisions log |
 | [docs/content/](docs/content/) | Making content: data reference, balance guidelines, workflow |
 
-## Content Skills
-To add game content, use the project's Claude skills in `.claude/skills/`: **new-weapon**, **new-armor**, **new-skill**, **new-super** and **new-ultimate**. They share [docs/content/workflow.md](docs/content/workflow.md): propose the numbers first and wait for the user's OK, then build the data, art, Training Room loadout entry, tests and docs, and open a draft PR. Merge (which deploys) only when the user says so.
+## Claude Skills for Content
+To add game content, use the project's Claude skills in `.claude/skills/`: **new-weapon**, **new-armor**, **new-special**, **new-super** and **new-ultimate**. They share [docs/content/workflow.md](docs/content/workflow.md): propose the numbers first and wait for the user's OK, then build the data, art, Training Room loadout entry, tests and docs, and open a draft PR. Merge (which deploys) only when the user says so.
 
 ## Core Rules (always apply)
 - **Everything except movement is an Action** with startup, active and recovery frames. Any new mechanic must follow this.
@@ -52,7 +52,7 @@ To add game content, use the project's Claude skills in `.claude/skills/`: **new
 ## Conventions
 - **Frame notation**: **SF** = startup, **AF** = active, **RF** = recovery frames. Written `SF / AF / RF`, e.g. `2 / 10 / 4`.
 - **Contact** = hit or block. **Whiff** = connected with nothing.
-- **Naming**: **Skill** (X / B / Y), **Super** (1 bar), **Ultimate** (3 bars).
+- **Naming**: **Skills** = Specials, Supers and Ultimates. **Special** (X / B / Y, Mana), **Super** (1 bar), **Ultimate** (3 bars), both on the **Super gauge**.
 - Numbers in the docs are examples unless stated otherwise.
 - Items marked **Proposed** are Claude's suggestions, not confirmed by the user.
 

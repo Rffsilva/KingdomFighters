@@ -21,8 +21,8 @@ The direction is confirmed. **Everything below is Proposed** (Claude's take on t
 ## Pillars
 1. **Readable first.** Combat is frame data. A startup, a hitbox, a parry must read at a glance, at gameplay zoom, on a phone. Silhouette and color beat detail.
 2. **Cute fighters, grim world.** Proportions and faces are Cult of the Lamb; themes, ruins and enemies are Elden Ring. Gore is stylized: ink splashes and bursts, not realism.
-3. **Gold is grace.** Gold means power, safety and the player's progress: the Special gauge, the castle, sites of rest, legendary loot. Don't spend it on decoration.
-4. **Every damage type is a look.** A Fire Skill and an Arcane Skill must be told apart by color and shape alone (see [Damage types](#damage-types)).
+3. **Gold is grace.** Gold means power, safety and the player's progress: the Super gauge, the castle, sites of rest, legendary loot. Don't spend it on decoration.
+4. **Every damage type is a look.** A Fire Special and an Arcane Special must be told apart by color and shape alone (see [Damage types](#damage-types)).
 5. **Hand-drawn, cutout-animated.** Drawn parts moved by code (see [art.md](art.md)). Art stays swappable: the palette is a resource, not code.
 
 ## Shape language
@@ -47,13 +47,13 @@ The palette lives in [art/style/kingdom.tres](../../art/style/kingdom.tres) (an 
 | `ink` | #1a1418 | Outlines, panel backgrounds, shadows |
 | `void_color` | #120f16 | Behind the arena, the darkness at the edges |
 | `stone_dark` / `stone` / `stone_light` | #221d27 / #29232e / #302935 | Flagstones, buttons |
-| `grace` | #e8b84a | The light of grace: Special gauge, titles, focus, the player's ring |
+| `grace` | #e8b84a | The light of grace: Super gauge, titles, focus, the player's ring |
 | `grace_dark` | #8c6a2c | Gold trim, unfilled gauge, pressed buttons |
 | `grace_pale` | #f6e3a8 | Embers, highlighted text |
 | `bone` | #ecdfc4 | All text (parchment), damage numbers |
 
 ### Resources
-Elden Ring's convention, so it reads at once: **Health** blood red #b8323a, **Stamina** moss green #6f9a4a, **Mana** blue #4a7fd0. The **Special gauge** is gold (`grace`).
+Elden Ring's convention, so it reads at once: **Health** blood red #b8323a, **Stamina** moss green #6f9a4a, **Mana** blue #4a7fd0. The **Super gauge** is gold (`grace`).
 
 ### Fighters
 - **Team rings** under the feet: the player in `grace` gold, opponents in blood red.
@@ -79,10 +79,10 @@ Each of the 10 damage types ([damage-types.md](soft-classes/damage-types.md)) ha
 
 - **Readability rule**: the **core** is bright and outlined in ink; the **glow** is translucent. Telegraphs (an SF windup, an area about to land) use the glow alone; the hit uses the core.
 - **Fire vs Holy** are close in hue: Fire is orange-red with ragged edges, Holy is yellow-gold with straight vertical shapes. Keep the shapes apart.
-- **Neutral** abilities (no type yet) use Blunt's colors.
+- **Neutral** Skills (no type yet) use Blunt's colors.
 
 ## Archetypes
-Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear, poses and effects lean into, so a fighter's build reads from their silhouette. Archetypes aren't classes: these are the looks of the gear and abilities a build tends to use.
+Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear, poses and effects lean into, so a fighter's build reads from their silhouette. Archetypes aren't classes: these are the looks of the gear and Skills a build tends to use.
 
 | Archetype | Silhouette | Materials and colors | Signature effect | Reference |
 |---|---|---|---|---|
@@ -134,6 +134,6 @@ Built (2026-10-13):
 - The fighters redrawn in the style (2026-10-13): a big round head with a fringe (head canvas now 56×52), a small bell-shaped tunic, short stubby legs with round shoes, sleeve arms with mitten hands. Shapes are drawn smooth (supersampled) with one shade tone, and each layer gets an ink outline around its silhouette. The leather set gets a stitched cap, a crimson scarf and shoulder pads; the Iron Helm is a riveted kettle helm. Weapons are chunkier. The fighters are shown about 35% larger (`rig.tres`: `art_scale` 0.675), closer to their body size and weapon reach in the sim.
 
 - Animation (2026-10-13): a real walk cycle (legs swing from the hip, the trailing foot lifts), body bob, arm swing, idle breathing, lean into attacks and away from hits, squash on hit and stretch in AF, eased poses and a smear behind swings (see [art.md](art.md)). State tints are softer, and the hit flash lasts only the hit freeze.
-- Weapon motions (2026-10-13): two-handed weapons (Spear, Staff) are held in both hands, and the bow sits in the off hand while the main hand draws. Every weapon attack, Skill, Super and Ultimate has its own motion: jabs and hooks, club bashes, spear thrusts, sword slashes, staff sweeps, mace smites, bow draws, casts, bursts, slams, spins and prayers (`motions` in `rig.tres`).
+- Weapon motions (2026-10-13): two-handed weapons (Spear, Staff) are held in both hands, and the bow sits in the off hand while the main hand draws. Every weapon attack, Special, Super and Ultimate has its own motion: jabs and hooks, club bashes, spear thrusts, sword slashes, staff sweeps, mace smites, bow draws, casts, bursts, slams, spins and prayers (`motions` in `rig.tres`).
 
 Not built yet: family color swaps, archetype gear, environment art, defenses on the HUD, ink splashes, blinking.

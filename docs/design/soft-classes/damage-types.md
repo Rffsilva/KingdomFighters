@@ -1,6 +1,6 @@
 # Damage Types
 
-Part of the [Soft Class System](README.md). There are **10 damage types**, one per archetype. They are on **weapons** and on **Skills, Supers and Ultimates** alike.
+Part of the [Soft Class System](README.md). There are **10 damage types**, one per archetype. They are on **weapons** and on **Specials, Supers and Ultimates** alike.
 
 | Damage type | Stat(s) | Archetype |
 |---|---|---|
@@ -16,8 +16,8 @@ Part of the [Soft Class System](README.md). There are **10 damage types**, one p
 | **Lightning** | Precision / Spirit | The Monk |
 
 ## Rules
-- **Every damaging action has one damage type**: a weapon attack, a Skill, a Super, an Ultimate, a projectile.
-- **A damage type scales with its stat(s).** A Blunt hit scales with Strength, a Fire hit with Strength and Spirit. This is what makes a Fire Skill a Crusader Skill, whoever casts it.
+- **Every damaging action has one damage type**: a weapon attack, a Special, a Super, an Ultimate, a projectile.
+- **A damage type scales with its stat(s).** A Blunt hit scales with Strength, a Fire hit with Strength and Spirit. This is what makes a Fire Special a Crusader Special, whoever casts it.
 - **Proposed**: a weapon's attacks use the weapon's damage type by default; a single move can override it (e.g. a Staff whose heavy fires an Arcane bolt but whose jab is Blunt).
 - **Proposed**: heals have a type too (Holy for the Cleric, Sacred for the Scholar, Nature for the Druid), so they scale the same way.
 - The type is data on `ActionData` (and `ProjectileData`), not code.
@@ -70,5 +70,5 @@ Part of the [Soft Class System](README.md). There are **10 damage types**, one p
 1. **Resistances**: do enemies (and armor) resist or are weak to damage types (e.g. a skeleton weak to Blunt and Holy)? Or are types only about scaling?
 2. **Identity effects**: should types have built-in effects like the table above, or stay pure scaling labels?
 3. **Hybrid weight**: is 70 per stat on hybrid types the right middle ground?
-4. **Fireball**: it's Fire, which makes it a Crusader (Strength / Spirit) Skill, not a Wizard one. Keep it Fire, or turn it into an Arcane bolt for the Wizard?
+4. **Fireball**: it's Fire, which makes it a Crusader (Strength / Spirit) Special, not a Wizard one. Keep it Fire, or turn it into an Arcane bolt for the Wizard?
 5. **Physical vs elemental**: Blunt, Pierce and Slash are physical; should armor be better against physical types and the Barrier better against elemental ones?

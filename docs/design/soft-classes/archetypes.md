@@ -1,24 +1,24 @@
-# Archetypes, and Stat Requirements on Abilities
+# Archetypes, and Stat Requirements on Skills
 
-Part of the [Soft Class System](README.md). An **archetype is a fantasy direction** for making Skills, Supers and Ultimates. It isn't something the player picks: a fighter plays like an archetype because of their stats, and the abilities they can use follow from those stats.
+Part of the [Soft Class System](README.md). An **archetype is a fantasy direction** for making Specials, Supers and Ultimates. It isn't something the player picks: a fighter plays like an archetype because of their stats, and the Skills they can use follow from those stats.
 
 ## Stat requirements
-- **Every Skill, Super and Ultimate has stat requirements**: a minimum in one stat (pure archetypes) or two stats (hybrids). Dexterity can appear as an extra requirement.
-- **The more an ability requires, the more powerful it is.** Not only more damage: **more extreme, more Mana, more defined or unique effects**.
-- Requirements replace today's weapon-class rule (decided): an ability is not tied to a weapon and never needs one of its class in hand.
-- **Proposed**: the roguelike offers (3 random choices at each unlock, see [abilities.md](../abilities.md)) only draw abilities whose requirements the fighter meets, weighted by stats as today.
+- **Every Special, Super and Ultimate has stat requirements**: a minimum in one stat (pure archetypes) or two stats (hybrids). Dexterity can appear as an extra requirement.
+- **The more a Skill requires, the more powerful it is.** Not only more damage: **more extreme, more Mana, more defined or unique effects**.
+- Requirements replace today's weapon-class rule (decided): a Skill is not tied to a weapon and never needs one of its class in hand.
+- **Proposed**: the roguelike offers (3 random choices at each unlock, see [skills.md](../skills.md)) only draw Skills whose requirements the fighter meets, weighted by stats as today.
 
 ## Attacks and spells (decided)
-Every Skill, Super and Ultimate is either an **attack** or a **spell**:
+Every Special, Super and Ultimate is either an **attack** or a **spell**:
 - **Attacks** use the held weapon as their base (e.g. a lunging strike, a whirlwind strike). Their damage starts from the **weapon's damage** and scales the way that weapon does.
 - **Spells** ignore the weapon. Their damage scales **only with stats**, those of their damage type (see [damage-types.md](damage-types.md)).
-- This lets weapons and archetypes trade off: a **staff has below-average attack damage**, but most Wizard abilities are spells, so a Wizard deals **high ability damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big attack abilities from a big weapon.
-- **Proposed**: when dual wielding, an attack ability uses the main-hand weapon.
+- This lets weapons and archetypes trade off: a **staff has below-average attack damage**, but most Wizard Skills are spells, so a Wizard deals **high Skill damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big attack Skills from a big weapon.
+- **Proposed**: when dual wielding, an attack Skill uses the main-hand weapon.
 
 ### Requirement tiers
 **Proposed** tiers, by the total of the requirements (numbers are examples):
 
-| Tier | Total requirement | Example | What the ability is like |
+| Tier | Total requirement | Example | What the Skill is like |
 |---|---|---|---|
 | **I. Initiate** | 10 | Int 10 | Simple and cheap: a bolt, a dash, a strike |
 | **II. Adept** | 25 | Str 15 / Prec 10 | A clear twist: multi-hit, a status, a short buff |
@@ -26,87 +26,87 @@ Every Skill, Super and Ultimate is either an **attack** or a **spell**:
 | **IV. Master** | 70 | Int 40 / Spirit 30 | Extreme: big areas, long buffs, heavy Mana cost, high risk |
 | **V. Legend** | 100 | Str 100 | Unique, game-changing (mostly Ultimates) |
 
-- **Proposed** ranges: **Skills** tiers I to IV, **Supers** II to V, **Ultimates** III to V.
+- **Proposed** ranges: **Specials** tiers I to IV, **Supers** II to V, **Ultimates** III to V.
 - **What grows with each tier**:
   - **Power**: damage, healing, Barrier.
   - **Extremity**: bigger areas, longer reach, longer durations, more hits.
-  - **Cost**: more Mana (Skills), longer RF, more commitment.
+  - **Cost**: more Mana (Specials), longer RF, more commitment.
   - **Identity**: effects that only that archetype does (see below).
-- A hybrid ability's tier counts both stats, so a Master Druid Skill might need Str 35 / Int 35.
+- A hybrid Skill's tier counts both stats, so a Master Druid Special might need Str 35 / Int 35.
 
 ## How each stat leans
-- **Strength**: few Skills, more weapon-based moves. Supers and Ultimates are brutish: grabs, slams, hyperarmor, charges.
-- **Intelligence**: the Skill user. Many Skills, ranged, high Mana, zoning. Supers and Ultimates are big spells.
+- **Strength**: few Specials, more weapon-based moves. Supers and Ultimates are brutish: grabs, slams, hyperarmor, charges.
+- **Intelligence**: the Special user. Many Specials, ranged, high Mana, zoning. Supers and Ultimates are big spells.
 - **Precision**: cheap, fast, frequent. Mobility, counters, i-frames, follow-ups after a dodge. Low Mana costs (plus Precision's own cost reduction).
-- **Spirit**: big effects for clutch moments. Large AoEs, AoE heals, team buffs. Supers and Ultimates are its strength (it fills the Special gauge fastest).
+- **Spirit**: big effects for clutch moments. Large AoEs, AoE heals, team buffs. Supers and Ultimates are its strength (it fills the Super gauge fastest).
 
 ## The 10 archetypes
-Example abilities are a **fantasy direction** (Proposed), not a list to build.
+Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
 ### The Barbarian (Strength, Blunt)
 - **Fantasy**: a brute in heavy armor with a huge hammer. Wins by hitting hardest and not falling over.
 - **Defense**: Armor.
-- **Abilities**: ground slams, earthquakes, grabs and throws, war cries, hyperarmor charges. Rage states.
+- **Skills**: ground slams, earthquakes, grabs and throws, war cries, hyperarmor charges. Rage states.
 - **Examples**: *Ground Slam* (I), *Shoulder Charge* with hyperarmor (II), Super *Earthsplitter* (a line quake), Ultimate *Rage Grab* (already in the game).
 
 ### The Wizard (Intelligence, Arcane)
 - **Fantasy**: the primordial spellcaster. Stands back behind a Barrier, controls space with spells.
 - **Defense**: Barrier.
-- **Abilities**: bolts, orbs, novas, blinks, walls, slows. Higher tiers: huge Mana costs, spells that fill the screen.
+- **Skills**: bolts, orbs, novas, blinks, walls, slows. Higher tiers: huge Mana costs, spells that fill the screen.
 - **Examples**: *Arcane Orb* (I), *Blink* (II), *Arcane Nova* (III), Super *Arcane Barrage*, Ultimate *Singularity* (pulls everything in, then explodes).
 
 ### The Fencer (Precision, Pierce)
 - **Fantasy**: a duelist. Light armor, a rapier or spear, never where the hit lands.
 - **Defense**: Glancing Blows (and dodge i-frames).
-- **Abilities**: lunges, ripostes, quick shots, counters that trigger out of a dodge, cheap repeatable moves.
+- **Skills**: lunges, ripostes, quick shots, counters that trigger out of a dodge, cheap repeatable moves.
 - **Examples**: *Lunge* (I), *Riposte* (II, a counter stance), *Pinning Shot* (already in the game), Super *Thousand Cuts*, Ultimate *Perfect Duel* (a timed counter that triggers a cinematic flurry).
 
 ### The Cleric (Spirit, Holy)
 - **Fantasy**: a priest with a sceptre and seal. Holds the line with heals and smites, saves the team at the last second.
 - **Defense**: Health and Health regeneration.
-- **Abilities**: AoE heals, holy pillars, sanctified ground, resurrection-like clutch moves, big Super and Ultimate moments.
+- **Skills**: AoE heals, holy pillars, sanctified ground, resurrection-like clutch moves, big Super and Ultimate moments.
 - **Examples**: *Heal* (I), *Holy Pillar* (II), *Sanctuary* (III, a healing area), Super *Judgment* (a huge holy area), Ultimate *Divine Intervention* (full AoE heal and a burst of damage around the Cleric).
 
 ### The Gladiator (Strength / Precision, Slash)
 - **Fantasy**: an arena fighter with axes or a halberd. Armored but agile, a showman.
 - **Defense**: Armor + Glancing Blows.
-- **Abilities**: spinning slashes, cleaves, bleeds, axe throws, executions.
+- **Skills**: spinning slashes, cleaves, bleeds, axe throws, executions.
 - **Examples**: *Cyclone Slash* (already in the game), *Axe Throw* (II), Super *Whirlwind* (already in the game), Ultimate *Execution* (a finisher grab on a low-Health target).
 
 ### The Crusader (Strength / Spirit, Fire)
 - **Fantasy**: a holy knight with a flail and a holy shield. Burns the wicked, shrugs off wounds.
 - **Defense**: Armor + Health regeneration.
-- **Abilities**: fire-charged swings, burning ground, holy fire shields, auras around the Crusader.
+- **Skills**: fire-charged swings, burning ground, holy fire shields, auras around the Crusader.
 - **Examples**: *Fireball* (I), *Burning Charge* (II), Super *Super Fireball* (already in the game), Ultimate *Pyre* (a burning area that heals the Crusader inside it).
 
 ### The Druid (Strength / Intelligence, Nature)
 - **Fantasy**: a wild caster with a club or scythe. Roots, thorns and beasts.
 - **Defense**: Armor + Barrier.
-- **Abilities**: roots, thorn walls, poison, shapeshifts (a bear form for melee), summoned vines.
+- **Skills**: roots, thorn walls, poison, shapeshifts (a bear form for melee), summoned vines.
 - **Examples**: *Thorn Lash* (I), *Entangling Roots* (II), Super *Bear Form* (a timed transformation), Ultimate *Wrath of the Wild* (a forest erupts in an area).
 
 ### The Assassin (Intelligence / Precision, Ice)
 - **Fantasy**: a spell-blade killer with crystal knives. Freezes, strikes, vanishes.
 - **Defense**: Barrier + Glancing Blows.
-- **Abilities**: thrown ice knives, chilling slows, teleport strikes, shatter (bonus damage on frozen targets).
+- **Skills**: thrown ice knives, chilling slows, teleport strikes, shatter (bonus damage on frozen targets).
 - **Examples**: *Ice Knife* (I), *Shadow Step* (II, teleport behind), Super *Frost Flurry*, Ultimate *Absolute Zero* (freezes the area, then shatters it).
 
 ### The Scholar (Intelligence / Spirit, Sacred)
 - **Fantasy**: a sage with tomes and scrolls. Knowledge as power: wards, sacred script, the long game.
 - **Defense**: Barrier + Health regeneration.
-- **Abilities**: written wards on the ground, sacred runes, buffs and debuffs, Barrier for allies, delayed spells.
-- **Examples**: *Sacred Rune* (I, a delayed trap), *Ward* (II, Barrier to allies), Super *Scripture* (a zone that powers allies' Skills), Ultimate *Time Warp* (rewind 5 seconds, from the design's Ultimate examples).
+- **Skills**: written wards on the ground, sacred runes, buffs and debuffs, Barrier for allies, delayed spells.
+- **Examples**: *Sacred Rune* (I, a delayed trap), *Ward* (II, Barrier to allies), Super *Scripture* (a zone that powers allies' Specials), Ultimate *Time Warp* (rewind 5 seconds, from the design's Ultimate examples).
 
 ### The Monk (Precision / Spirit, Lightning)
 - **Fantasy**: a martial artist with fist weapons and chains. Fast, fluid, charged with lightning.
 - **Defense**: Glancing Blows + Health regeneration.
-- **Abilities**: rushes, uppercuts, lightning dashes, chains that pull, flurries.
+- **Skills**: rushes, uppercuts, lightning dashes, chains that pull, flurries.
 - **Examples**: *Lightning Dash* (already in the game), *Dragon Punch* (already in the game), Super *Barrage* (already in the game), Ultimate *Thunder God* (already in the game).
 
-## Existing abilities, mapped
+## Existing Skills, mapped
 **Proposed**, following [damage-types.md](damage-types.md):
 
-| Ability | Today's class | Archetype | Proposed requirement |
+| Skill | Today's class | Archetype | Proposed requirement |
 |---|---|---|---|
 | Ground Slam | Martial | Barbarian | Str 10 |
 | Rage Grab (Ultimate) | Neutral | Barbarian | Str 60 |
@@ -126,9 +126,9 @@ Example abilities are a **fantasy direction** (Proposed), not a list to build.
 | Thunder God (Ultimate) | Incantation | Monk | Prec 30 / Spirit 30 |
 
 ## Open questions
-1. ~~**Weapon in hand**~~: decided 2026-10-13, abilities are not tied to weapons; they only need stats.
+1. ~~**Weapon in hand**~~: decided 2026-10-13, Skills are not tied to weapons; they only need stats.
 2. **Tiers**: are 5 tiers with totals 10 / 25 / 45 / 70 / 100 the right shape? Should Ultimates only exist at the top tiers?
-3. **Neutral abilities**: should some abilities have no requirement at all (a level 1 fighter at 0 in every stat has nothing otherwise)?
+3. **Neutral Skills**: should some Skills have no requirement at all (a level 1 fighter at 0 in every stat has nothing otherwise)?
 4. **Fireball**: Crusader (Fire) as its damage type says, or reworked into a Wizard Arcane bolt?
-5. **Dexterity requirements**: can abilities require Dexterity (e.g. fast Fencer and Monk moves)?
-6. **Mentoring**: can a family member teach an ability to one who doesn't meet its requirements yet?
+5. **Dexterity requirements**: can Skills require Dexterity (e.g. fast Fencer and Monk moves)?
+6. **Mentoring**: can a family member teach a Skill to one who doesn't meet its requirements yet?

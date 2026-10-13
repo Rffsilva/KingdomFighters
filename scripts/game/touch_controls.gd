@@ -24,9 +24,9 @@ const BUTTONS := [
 	{"action": "heavy_attack", "label": "RT\nHeavy", "pos": Vector2(1000, 420), "r": 38.0},
 	{"action": "defense", "label": "LT\nParry", "pos": Vector2(1225, 420), "r": 38.0},
 	{"action": "dodge", "label": "A\nDodge", "pos": Vector2(1130, 655), "r": 40.0},
-	{"action": "skill_x", "label": "X\nFire", "pos": Vector2(1040, 565), "r": 38.0},
-	{"action": "skill_b", "label": "B\nDash", "pos": Vector2(1220, 565), "r": 38.0},
-	{"action": "skill_y", "label": "Y\nDP", "pos": Vector2(1130, 475), "r": 38.0},
+	{"action": "special_x", "label": "X\nFire", "pos": Vector2(1040, 565), "r": 38.0},
+	{"action": "special_b", "label": "B\nDash", "pos": Vector2(1220, 565), "r": 38.0},
+	{"action": "special_y", "label": "Y\nDP", "pos": Vector2(1130, 475), "r": 38.0},
 	{"action": "super_1", "label": "Super\n1", "pos": Vector2(1065, 330), "r": 32.0},
 	{"action": "super_2", "label": "Super\n2", "pos": Vector2(1160, 330), "r": 32.0},
 	{"action": "weapon_swap", "label": "Swap", "pos": Vector2(1228, 330), "r": 28.0},
@@ -34,15 +34,15 @@ const BUTTONS := [
 	{"action": "menu", "label": "Menu", "pos": Vector2(1240, 160), "r": 26.0},
 	{"action": "reset", "label": "Reset", "pos": Vector2(1240, 220), "r": 26.0},
 ]
-const SPECIAL := ["super_1", "super_2", "ultimate"]
+const GAUGE_MOVES := ["super_1", "super_2", "ultimate"]
 
 var bindings: InputBindings
 
-# Ink buttons with a parchment rim; gold when pressed and for the Specials.
+# Ink buttons with a parchment rim; gold when pressed and for the Super and Ultimate buttons.
 var _fill := Color(STYLE.ink, 0.35)
 var _fill_pressed := Color(STYLE.grace, 0.4)
 var _outline := Color(STYLE.bone, 0.45)
-var _special_outline := Color(STYLE.grace, 0.8)
+var _gauge_outline := Color(STYLE.grace, 0.8)
 var _label := Color(STYLE.bone, 0.9)
 
 var _font: Font
@@ -138,7 +138,7 @@ func _draw() -> void:
 	var pressed := _held.values()
 	for b in BUTTONS.size():
 		var button: Dictionary = BUTTONS[b]
-		var outline := _special_outline if SPECIAL.has(button.action) else _outline
+		var outline := _gauge_outline if GAUGE_MOVES.has(button.action) else _outline
 		draw_circle(button.pos, button.r, _fill_pressed if pressed.has(b) else _fill)
 		draw_arc(button.pos, button.r, 0.0, TAU, 32, outline, 2.0)
 		var lines: PackedStringArray = button.label.split("\n")
