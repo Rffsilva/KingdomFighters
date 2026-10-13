@@ -34,7 +34,7 @@ Every weapon has a **class**. It sets which stats the weapon scales with, and wh
 - **Fists are the weapon of any character with no weapon equipped** (both hands empty).
 - **An empty hand next to a weapon is not a fist.** A one-handed weapon with an empty off hand counts as a single weapon: it provides all 4 moves.
 - Like every weapon, Fists have a light, medium and heavy attack, and a parry.
-- **Dual wielding is in the game**: the Character tab has a main hand and an off hand. A shield or one-handed weapon in the off hand gives the medium (LB) and the defense (LT); the main hand gives the light (RB) and heavy (RT). A two-handed weapon ignores the off hand. Shields only go in the off hand.
+- **Dual wielding is in the game**: the Character tab has a main hand and an off hand. A shield or one-handed weapon in the off hand gives the medium (LB) and the defense (LT); the main hand gives the light (RB) and heavy (RT). A two-handed weapon ignores the off hand. Shields go in either hand: in the main hand a shield is a full weapon with its own light, medium and heavy.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Poise | Hitstop |
 |---|---|---|---|---|---|
@@ -135,6 +135,7 @@ The full set gives 10 defense: about 9% less damage from every hit.
 The Iron Helm is an open helm (the face shows) with a nasal bar, cheek guards and a red plume. Alone it cuts damage by about 6% (100 / 106); with the other 3 leather pieces (14 defense) about 12%. Its gem slots do nothing until gems are in the game, and the Brigand Chief and loot drops don't exist yet.
 
 ## Equip Weight
+- **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.
 - **Carry capacity only limits equip weight.** Either the character can carry their equipment or they can't. There are no other effects or penalties.
 
 ## Items

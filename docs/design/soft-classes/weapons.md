@@ -64,11 +64,10 @@ The user will give each weapon a unique description. To build one, these are the
 - **Blunt, so every attack is a swing**: no thrusts or pokes, damage comes from swinging motions.
 - Still open: the three attacks, the LT parry window, and knockdown or stun on the heavy.
 
-**Shields**
-- Block only, or some allow attacking while blocking (as the design already allows)?
-- What's the unique LB attack per shield (bash, throw, charge)?
-- How do heavy shields use carry weight and Stamina drain on block?
-- How is a Strength shield different from a Crusader **Holy Shield**?
+**Shields** (decided)
+- **A full weapon**: it can go in the main hand, with its own light, medium and heavy, and its gatling, like any other weapon. Its defense (LT) is a block.
+- **Hefty, physical offense**: shield bash, shield throw, shield rush and the like.
+- Still open: which of these is the light, medium and heavy, and how heavy shields drain Stamina on block.
 
 ### Intelligence (Wizard, Arcane)
 **Staffs**
@@ -126,7 +125,7 @@ The user will give each weapon a unique description. To build one, these are the
 - Fire on every hit, or only on some moves?
 
 **Holy Shields**
-- A shield that also heals, burns or casts?
+- **Magical in nature** (decided): unlike the hefty Strength shields, their attacks are magic, like spewing fire or flash attacks.
 - Does blocking with it build the Special gauge or something else for Spirit?
 
 ### Strength / Intelligence (Druid, Nature)

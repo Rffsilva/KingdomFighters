@@ -167,3 +167,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-13: Every weapon must gatling on its own. Dual wielding two one-handed weapons doesn't have to: a pairing whose off hand is too slow to follow the main hand is fine without a working gatling.
 - 2026-10-13: Abilities (Skills, Supers, Ultimates) are not tied to weapons in the soft class system; they only need stats.
 - 2026-10-13: **Hammers** are the Barbarian's one-handed weapons: smaller and faster than Colossal Weapons but still hefty, and since they're blunt, every attack is a swing.
+- 2026-10-13: **Shields** are full weapons: they can go in the main hand with their own light, medium, heavy and gatling. Strength shields are hefty (bash, throw, rush); Crusader **Holy Shields** are magical (spewing fire, flash attacks). **Every item has a weight**, weapons included.
