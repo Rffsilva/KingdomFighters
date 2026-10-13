@@ -49,8 +49,12 @@
 
 ## Touch
 - **Left side: a stick** that appears wherever the thumb lands.
-- **Right side: a button for every action**, laid out like the gamepad (RB, LB, RT, LT, A, X, B, Y), plus **dedicated buttons for Super 1, Super 2, the Ultimate and the weapon swap** (no chords on touch), and Menu. The layout will be reviewed later.
-- Best in landscape.
+- **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y top, X left, B right, A bottom), with LB and RB above it and LT and RT above those.
+- **Each two-button move has its own button between its two buttons** (no chords on touch): Super 1 between A and X, Super 2 between B and Y, the Ultimate between LB and RB, the weapon swap between LT and RT. Supers and the Ultimate have gold rims.
+- **Each button shows its pad name and what it does with the loadout in hand**: Light, Medium, Heavy, Parry (or Block with a shield), Dodge, and the names of the Specials, Supers and Ultimate of the weapon set in hand. A Skill whose weapon class isn't in hand, or an empty slot, is dimmed.
+- Menu and Reset (View) buttons.
+- **Landscape**: the controls lie over the game.
+- **Portrait**: the game sits at the top and the controls on a panel below it, like a handheld console.
 
 ## Rebinding
 - **Keyboard and gamepad can be rebound** in the menu. Each action has one binding per device: **one input, or two pressed together** (a combination). So Supers and the Ultimate can sit on a single key or on a pair.

@@ -70,6 +70,8 @@ func _init() -> void:
 func _ready() -> void:
 	# The sim counts frames in physics ticks.
 	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
+	_fit_screen()
+	get_tree().root.size_changed.connect(_fit_screen)
 	bindings.load_saved()
 	view = ArenaView.new()
 	view.bindings = bindings
@@ -98,7 +100,20 @@ func reset() -> void:
 	apply_options()
 	fill_super_gauges()
 	view.sim = sim
+	touch.sim = sim
 	view.clear_popups()
+
+
+## Landscape screens show the 1280×720 view whole (with bars on the sides if
+## needed). Portrait screens grow the view downward: the game stays at the
+## top and the touch controls get the space below it.
+func _fit_screen() -> void:
+	var root := get_tree().root
+	var aspect := Window.CONTENT_SCALE_ASPECT_KEEP
+	if TouchControls.is_portrait(Vector2(root.size)):
+		aspect = Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
+	if root.content_scale_aspect != aspect:
+		root.content_scale_aspect = aspect
 
 
 ## Puts the chosen loadout on the player's (duplicated) stats.
