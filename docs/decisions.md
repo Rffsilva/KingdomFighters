@@ -165,3 +165,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-13: Two-handed weapons are held in both hands (bows in the off hand, drawn by the main hand). Every weapon attack, Skill, Super and Ultimate gets its own arm motion, defined as data (`motions` in `rig.tres`).
 - 2026-10-13: Strength's Pole-Hammers become **Colossal Weapons**: big damage, big reach and big Stamina costs, with the slowest startup and recovery and the highest hitstun and blockstun of any weapon family.
 - 2026-10-13: Every weapon must gatling on its own. Dual wielding two one-handed weapons doesn't have to: a pairing whose off hand is too slow to follow the main hand is fine without a working gatling.
+- 2026-10-13: Abilities (Skills, Supers, Ultimates) are not tied to weapons in the soft class system; they only need stats.
+- 2026-10-13: **Hammers** are the Barbarian's one-handed weapons: smaller and faster than Colossal Weapons but still hefty, and since they're blunt, every attack is a swing.
