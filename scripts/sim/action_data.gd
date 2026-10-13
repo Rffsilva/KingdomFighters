@@ -13,9 +13,9 @@ enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }
 ## Place in the gatling chain: light → medium → heavy. NONE = not part of it.
 enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 
-## Weapon classes. A weapon has one; a Skill, Super or Ultimate of a class
-## needs a weapon of that class in hand. NONE = a Neutral ability (any weapon).
-## Abilities are called Martial (MELEE), Magic, Incantations (HOLY) and Ranged.
+## Weapon classes. A weapon has one; a Special, Super or Ultimate of a class
+## needs a weapon of that class in hand. NONE = a Neutral Skill (any weapon).
+## Skills are called Martial (MELEE), Magic, Incantations (HOLY) and Ranged.
 enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 
 @export var id: StringName
@@ -58,16 +58,16 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var gatling_slot: GatlingSlot = GatlingSlot.NONE
 
 @export_group("Class")
-## Skills, Supers and Ultimates: the weapon class needed in hand (in either
+## Specials, Supers and Ultimates: the weapon class needed in hand (in either
 ## hand of the current weapon set) to start it, and whose weapon it scales
 ## with. NONE = Neutral: any weapon, scales with the main hand's weapon.
 ## Follow-ups (next_action) share their action's class.
 @export var required_class: WeaponClass = WeaponClass.NONE
 
-@export_group("Skill")
-## Skills (X, B, Y) cost Mana as well as Stamina, deal Skill damage (which
+@export_group("Special")
+## Specials (X, B, Y) cost Mana as well as Stamina, deal Special damage (which
 ## restores no Mana) and can cancel a heavy attack on contact.
-@export var is_skill := false
+@export var is_special := false
 @export var mana_cost := 0
 ## Fired on the first active frame. An action with a projectile has no melee
 ## hitbox: only the projectile hits.
@@ -78,13 +78,13 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## The action hits nothing: no melee hitbox (e.g. a heal).
 @export var no_hitbox := false
 
-@export_group("Special")
-## Supers and Ultimates: bars of the Special gauge spent to start (no
+@export_group("Super gauge")
+## Supers and Ultimates: bars of the Super gauge spent to start (no
 ## Stamina). Their damage builds no gauge and restores no Mana, and they
 ## keep their own poise inside a chain.
-@export var special_cost := 0
+@export var super_cost := 0
 ## Part of a Super or Ultimate (including follow-up actions it chains into).
-@export var is_special := false
+@export var is_gauge_move := false
 ## The Ultimate: cancels any action, at any time, even on whiff.
 @export var cancels_anything := false
 ## Applied to the attacker when this action makes contact (hit or block).
@@ -152,9 +152,9 @@ func frame_data_text() -> String:
 	return "%d / %d / %d" % [startup, active, recovery]
 
 
-## The class's name as abilities show it: Martial, Magic, Incantation, Ranged
+## The class's name as Skills show it: Martial, Magic, Incantation, Ranged
 ## or Neutral.
-static func ability_class_name(c: WeaponClass) -> String:
+static func skill_class_name(c: WeaponClass) -> String:
 	return ["Neutral", "Martial", "Magic", "Incantation", "Ranged"][c]
 
 

@@ -37,11 +37,11 @@ var dummy_type := DummyType.STANDING
 var dummy_rank := FighterStats.Rank.NORMAL
 var infinite_stamina := false
 var infinite_mana := false
-## The Special gauge: empty or full at the start of each round (both
+## The Super gauge: empty or full at the start of each round (both
 ## fighters), or infinite (the player only).
-enum SpecialMode { EMPTY, FULL, INFINITE }
-const SPECIAL_MODE_NAMES := ["Empty at start", "Full at start", "Infinite"]
-var special_mode := SpecialMode.FULL
+enum SuperMode { EMPTY, FULL, INFINITE }
+const SUPER_MODE_NAMES := ["Empty at start", "Full at start", "Infinite"]
+var super_mode := SuperMode.FULL
 ## The player's loadout, chosen in the Character tab. Starts as the player's
 ## defaults (data/fighters/player.tres), with the starting weapon sets above;
 ## applied at every reset. Empty
@@ -52,7 +52,7 @@ var loadout_off_hand: WeaponData = null
 var loadout_weapon_2: WeaponData = START_WEAPON_2
 var loadout_off_hand_2: WeaponData = START_OFF_HAND_2
 var loadout_armor: Array[ArmorData] = [PLAYER.helm, PLAYER.gloves, PLAYER.chest, PLAYER.pants]
-var loadout_skills: Array[ActionData] = _padded(PLAYER.skills, 3)
+var loadout_specials: Array[ActionData] = _padded(PLAYER.specials, 3)
 var loadout_supers: Array[ActionData] = _padded(PLAYER.supers, 2)
 var loadout_ultimate: ActionData = PLAYER.ultimate
 ## Strength, Dexterity, Endurance, Intelligence and Precision, in that order.
@@ -92,7 +92,7 @@ func reset() -> void:
 		opponent.ai_attack_interval = INTERVAL_TICKS if dummy_type == DummyType.INTERVAL else 0
 	sim.add_fighter(opponent, Vector2i(80, 0), 4)
 	apply_options()
-	fill_special_gauges()
+	fill_super_gauges()
 	view.sim = sim
 	view.clear_popups()
 
@@ -107,7 +107,7 @@ func apply_loadout(player: FighterStats) -> void:
 	player.gloves = loadout_armor[ArmorData.Slot.GLOVES]
 	player.chest = loadout_armor[ArmorData.Slot.CHEST]
 	player.pants = loadout_armor[ArmorData.Slot.PANTS]
-	player.skills = loadout_skills.duplicate()
+	player.specials = loadout_specials.duplicate()
 	player.supers = loadout_supers.duplicate()
 	player.ultimate = loadout_ultimate
 	player.strength = loadout_stats[0]
@@ -128,16 +128,16 @@ func apply_options() -> void:
 	var player := sim.fighters[0].stats
 	player.infinite_stamina = infinite_stamina
 	player.infinite_mana = infinite_mana
-	player.infinite_special = special_mode == SpecialMode.INFINITE
+	player.infinite_super = super_mode == SuperMode.INFINITE
 	sim.fighters[1].stats.rank = dummy_rank
 	view.frame_by_frame = frame_by_frame
 
 
-## Sets both fighters' Special gauge for the chosen mode: full (also for
+## Sets both fighters' Super gauge for the chosen mode: full (also for
 ## Infinite) or empty.
-func fill_special_gauges() -> void:
+func fill_super_gauges() -> void:
 	for f in sim.fighters:
-		f.special_milli = 0 if special_mode == SpecialMode.EMPTY else sim.special_max_milli()
+		f.super_milli = 0 if super_mode == SuperMode.EMPTY else sim.super_max_milli()
 
 
 func _physics_process(_delta: float) -> void:
@@ -162,9 +162,9 @@ func _player_input(state: Dictionary) -> SimInput:
 	input.defense_held = state.defense.held
 	input.dodge = state.dodge.pressed
 	input.weapon_swap = state.weapon_swap.pressed
-	input.skill_x = state.skill_x.pressed
-	input.skill_b = state.skill_b.pressed
-	input.skill_y = state.skill_y.pressed
+	input.special_x = state.special_x.pressed
+	input.special_b = state.special_b.pressed
+	input.special_y = state.special_y.pressed
 	input.super_1 = state.super_1.pressed
 	input.super_2 = state.super_2.pressed
 	input.ultimate = state.ultimate.pressed

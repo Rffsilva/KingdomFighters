@@ -11,11 +11,11 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 
 | Stat | Influences | Main defense | Scales |
 |---|---|---|---|
-| **Strength** | Carry weight, max Stamina | Armor | Blunt damage, Strength weapons and abilities |
-| **Intelligence** | Max Mana, Mana regeneration | Barrier | Arcane damage, Intelligence weapons and abilities |
-| **Precision** | Dodge i-frames, Mana and Stamina cost reduction | Glancing Blows | Pierce damage, Precision weapons and abilities |
-| **Spirit** | Special gauge generation | Max Health, Health regeneration | Holy damage, Spirit weapons and abilities |
-| **Dexterity** | Speed of attacks and Skills, movement speed | None | Nothing directly (**Proposed**) |
+| **Strength** | Carry weight, max Stamina | Armor | Blunt damage, Strength weapons and Skills |
+| **Intelligence** | Max Mana, Mana regeneration | Barrier | Arcane damage, Intelligence weapons and Skills |
+| **Precision** | Dodge i-frames, Mana and Stamina cost reduction | Glancing Blows | Pierce damage, Precision weapons and Skills |
+| **Spirit** | Super gauge generation | Max Health, Health regeneration | Holy damage, Spirit weapons and Skills |
+| **Dexterity** | Speed of attacks and Specials, movement speed | None | Nothing directly (**Proposed**) |
 
 ## Strength: the Barbarian
 **Identity**: strong, heavily armored, carries a lot of weight. Big weapons, big armor, brutish.
@@ -25,7 +25,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 - **Proposed**: Strength also scales the armor's effect a little, so a weak fighter in heavy plate isn't as good as a strong one (open question below).
 
 ## Intelligence: the Wizard
-**Identity**: the primordial Skill user. Plays from afar. Can take one big hit, but must stay out of harm to recover.
+**Identity**: the primordial Special user. Plays from afar. Can take one big hit, but must stay out of harm to recover.
 - **Mana**: raises max Mana.
 - **Mana regeneration**: raises passive Mana regeneration (today a flat number, prototype 3 per second).
 - **Defense: Barrier**, a shield bar on top of Health whose size scales with Intelligence (see [defenses.md](defenses.md)).
@@ -33,16 +33,16 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 ## Precision: the Fencer
 **Identity**: the active play style. Damage is mitigated by going back on the offensive. Risky, relies on dodge immunity. Cheaper resources make it feel more active than the others.
 - **Invulnerability frames**: adds dodge i-frames (AF) up to a cap; the dodge's total length stays fixed (see Dodge in [combat.md](../combat.md)).
-- **Resource reduction**: lowers the **Mana and Stamina** cost of every action (attacks, Skills, dodges, parries, blocks). **Proposed**: a percentage with a cap, e.g. −0.3% per point, capped at −30%.
+- **Resource reduction**: lowers the **Mana and Stamina** cost of every action (attacks, Specials, dodges, parries, blocks). **Proposed**: a percentage with a cap, e.g. −0.3% per point, capped at −30%.
 - **Defense: Glancing Blows**: part of the damage taken becomes **gray health**, recovered by dealing damage (see [defenses.md](defenses.md)).
 
 ## Spirit: the Cleric
-**Identity**: the big Super and Ultimate fighter. Good with Skills, but built around big effects: big AoEs, big AoE heals, clutch moments. A big damage battery: recovers fast from small hits, vulnerable to big ones.
-- **Special gauge generation**: the Special gauge fills faster (today 1 point per point of damage dealt, 100 per bar). **Proposed**: +1% gauge gain per point.
+**Identity**: the big Super and Ultimate fighter. Good with Specials, but built around big effects: big AoEs, big AoE heals, clutch moments. A big damage battery: recovers fast from small hits, vulnerable to big ones.
+- **Super gauge generation**: the Super gauge fills faster (today 1 point per point of damage dealt, 100 per bar). **Proposed**: +1% gauge gain per point.
 - **Defense: Health and Health regeneration**: raises max Health and Health regeneration (see [defenses.md](defenses.md)).
 
 ## Dexterity (neutral)
-- **Keeps its current role**: speeds up attacks and Skills as a whole (SF, AF and RF shrink together), not Supers, Ultimates or defense; and movement speed (see Scaling in [combat.md](../combat.md)).
+- **Keeps its current role**: speeds up attacks and Specials as a whole (SF, AF and RF shrink together), not Supers, Ultimates or defense; and movement speed (see Scaling in [combat.md](../combat.md)).
 - **Proposed**: Dexterity gives no damage scaling of its own. It fits every archetype as a secondary stat. Today the Hunting Bow has a small Dexterity weight (30); see the open question in [weapons.md](weapons.md).
 
 ## Levels and stat points

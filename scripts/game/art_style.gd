@@ -15,7 +15,7 @@ extends Resource
 @export var stone := Color("29232e")
 @export var stone_light := Color("302935")
 ## The golden light of grace: the light at the arena's center, the ritual
-## circle, embers in the air, UI trim and the Special gauge.
+## circle, embers in the air, UI trim and the Super gauge.
 @export var grace := Color("e8b84a")
 @export var grace_dark := Color("8c6a2c")
 @export var grace_pale := Color("f6e3a8")

@@ -1,31 +1,33 @@
-# Skills, Supers and Ultimates
+# Skills
+
+**Skills** is the group name for a fighter's **Specials** (X / B / Y, cost Mana and Stamina), **Supers** (1 bar of the Super gauge) and **Ultimates** (3 bars).
 
 ## Loadout
-- Each character equips **3 Skills** (X, B, Y), **2 Supers** (A + X, B + Y) and **1 Ultimate** (RB + LB).
+- Each character equips **3 Specials** (X, B, Y), **2 Supers** (A + X, B + Y) and **1 Ultimate** (RB + LB).
 
 ## Acquisition (roguelike offers)
 - At each unlock, the player is **offered 3 random choices and picks 1** (3 is a variable). Offers are drawn from a pool, and each option's chance to appear comes from a **formula based on the character's stats**.
 
 | Unlock | Every | Total by level 60 | Rerolls (whole character life) |
 |---|---|---|---|
-| **Skill** | 3 levels | 20 | 5 |
+| **Special** | 3 levels | 20 | 5 |
 | **Super** | 5 levels | 12 | 2 |
 | **Ultimate** | 10 levels | 6 | 1 |
 
 ## Mentoring
-- Each character can **be mentored once** (a variable). Mentoring makes a **specific Skill, Super or Ultimate appear** in the student's next offer of that type.
-- Mentors can only pass on **Skills, Supers and Ultimates they unlocked themselves**.
+- Each character can **be mentored once** (a variable). Mentoring makes a **specific Special, Super or Ultimate appear** in the student's next offer of that type.
+- Mentors can only pass on **Specials, Supers and Ultimates they unlocked themselves**.
 - Kept flexible on purpose. Idea: a **family trait** that grants one extra mentorship.
 
 ## Classes
 > **Being replaced** by the [Soft Class System](soft-classes/README.md) (designed 2026-10-13, not built yet). This section describes the game as it is today.
 
-- Every Skill, Super and Ultimate has a **class** that matches a weapon class: **Martial** (Melee weapons), **Magic** (staves and wands), **Incantation** (Holy weapons) or **Ranged** (bows). Or it is **Neutral**: it works with any weapon.
-- A class ability **needs a weapon of its class in hand**. **Proposed**: in either hand of the current weapon set; the Fists count as a Melee weapon. Swapping weapon sets (RT + LT) changes what can be used.
-- A class ability **scales with the held weapon of its class**; a Neutral one with the main-hand weapon (see Scaling in [combat.md](combat.md)).
-- The Training Room's Character tab shows each ability's class, and the HUD marks the ones the weapons in hand can't use.
+- Every Special, Super and Ultimate has a **class** that matches a weapon class: **Martial** (Melee weapons), **Magic** (staves and wands), **Incantation** (Holy weapons) or **Ranged** (bows). Or it is **Neutral**: it works with any weapon.
+- A class Skill **needs a weapon of its class in hand**. **Proposed**: in either hand of the current weapon set; the Fists count as a Melee weapon. Swapping weapon sets (RT + LT) changes what can be used.
+- A class Skill **scales with the held weapon of its class**; a Neutral one with the main-hand weapon (see Scaling in [combat.md](combat.md)).
+- The Training Room's Character tab shows each Skill's class, and the HUD marks the ones the weapons in hand can't use.
 
-| Class | Skills | Supers | Ultimates |
+| Class | Specials | Supers | Ultimates |
 |---|---|---|---|
 | **Martial** | Dragon Punch, Ground Slam, Lunge, Cyclone Slash | Barrage, Whirlwind | |
 | **Magic** | Fireball, Arcane Orb, Arcane Nova | Super Fireball | |
@@ -33,27 +35,27 @@
 | **Ranged** | Retreating Shot, Pinning Shot | | |
 | **Neutral** | Lightning Dash | | Rage Grab |
 
-## Skills (X / B / Y)
-- Cost Mana and Stamina. Deal Skill damage.
-- Poise level: light, medium or heavy, set per Skill.
+## Specials (X / B / Y)
+- Cost Mana and Stamina. Deal Special damage.
+- Poise level: light, medium or heavy, set per Special.
 - Scope: action-RPG abilities plus fighting-game special moves. Examples: Fireball, Firestorm, Freeze Target, Decimation Strike, Whirlwind Strike, Teleport, Summon Demon.
-- Skills are Actions like everything else (SF / AF / RF) and follow the same rules: Stamina, buffer, cancels, poise, push. **A heavy attack cancels into a Skill on contact**, and the Skill continues the chain (its poise and the +20% Stamina).
-- Skills can **move the character**, **pass through enemies**, fire **projectiles**, and have **invulnerable frames**.
+- Specials are Actions like everything else (SF / AF / RF) and follow the same rules: Stamina, buffer, cancels, poise, push. **A heavy attack cancels into a Special on contact**, and the Special continues the chain (its poise and the +20% Stamina).
+- Specials can **move the character**, **pass through enemies**, fire **projectiles**, and have **invulnerable frames**.
 
-### First Skills (prototype)
-In the prototype the player starts with Fireball, Lightning Dash and Dragon Punch on X, B and Y (keys 1, 2, 3); any Skill can be put on any button in the Training Room's Character tab. With the starting Spear (and sword and shield), Fireball is locked until a Magic weapon is equipped. Numbers are a first pass.
+### First Specials (prototype)
+In the prototype the player starts with Fireball, Lightning Dash and Dragon Punch on X, B and Y (keys 1, 2, 3); any Special can be put on any button in the Training Room's Character tab. With the starting Spear (and sword and shield), Fireball is locked until a Magic weapon is equipped. Numbers are a first pass.
 
-| Skill | Button | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
+| Special | Button | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
 |---|---|---|---|---|---|---|---|
 | **Fireball** (Magic) | X | 14 / 2 / 16 | 25 | 10 | 10 | Light | Fires a projectile on its first AF (330 px/s, 100 frames). Parried like any attack, passes through dodges. |
 | **Lightning Dash** (Neutral) | B | 6 / 12 / 14 | 30 | 15 | 12 | Medium | Dashes a fixed 132 px **through** enemies, hitting on the way. Long hitstun (34): turn around and link a light if the dash ends close enough. |
 | **Dragon Punch** (Martial) | Y | 3 / 8 / 40 | 35 | 18 | 26 | Heavy | Fast reversal, **invulnerable during its SF**. Big knockback (90 px). Huge RF: punishable even on hit. |
 | **Ground Slam** (Martial) | (Character tab) | 18 / 4 / 24 | 32 | 18 | 24 | Heavy | **Leaps 64 px forward** during its SF (stops at the target), then **slams a wide area** in front (reach 40, 36 px to each side). Push 50. Slow but hits hard: combos after a heavy, punishable if parried. |
 
-### Class Skills (prototype)
+### Class Specials (prototype)
 Two per class, picked in the Training Room's Character tab. Numbers are a first pass (**Proposed**).
 
-| Skill | Class | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
+| Special | Class | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
 |---|---|---|---|---|---|---|---|
 | **Lunge** | Martial | 8 / 4 / 16 | 20 | 12 | 12 | Medium | Dashes **90 px** forward and **stops when it connects**. Hitstun 26: +7 on hit, **links into a light**. |
 | **Cyclone Slash** | Martial | 12 / 6 / 22 | 30 | 18 | 18 | Heavy | Spins, hitting **all around** (radius 60), push 40. −15 on parry. |
@@ -64,8 +66,8 @@ Two per class, picked in the Training Room's Character tab. Numbers are a first 
 | **Retreating Shot** | Ranged | 10 / 2 / 14 | 20 | 14 | 10 | Light | **Hops back 70 px** during its SF, then fires an arrow (650 px/s, 488 px). |
 | **Pinning Shot** | Ranged | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | A heavy arrow (700 px/s, 583 px) with **hitstun 44**: time to follow with a Quick Shot. |
 
-## Special Gauge, Supers and Ultimates
-- The gauge has **3 bars**, like Street Fighter's super meter. Filled by attack and Skill damage (prototype: 100 points per bar, 1 point per point of damage dealt, both variables). Supers and Ultimates don't fill it. It starts empty.
+## Super Gauge, Supers and Ultimates
+- The gauge has **3 bars**, like Street Fighter's super meter. Filled by attack and Special damage (prototype: 100 points per bar, 1 point per point of damage dealt, both variables). Supers and Ultimates don't fill it. It starts empty.
 - **Supers** (A + X, B + Y) cost **1 bar**. **Ultimates** (RB + LB) cost **3 bars**. Neither costs Stamina.
 - Supers have **super** poise and are invulnerable during SF. Ultimates have **ultimate** poise and are invulnerable during SF and AF. Only Ultimates make Bosses flinch.
 - **Supers and Ultimates keep their own poise inside a chain** and restore no Mana.
@@ -83,15 +85,15 @@ Numbers are a first pass.
 | **Whirlwind** (Martial, Character tab) | A + X or B + Y | 1 bar | 8 / 20 / 24 | **Spins forward through the target** (100 px, passes through fighters), hitting **up to 5 times** (7 damage each, a small push carries the target along), and ends **behind it** at +2 on hit. A melee Super: combos after a heavy, or a reversal. Super poise. Invulnerable during SF. Not on the default loadout: pick it in the Training Room's Character tab. |
 | **Rage Grab** (Ultimate, Neutral) | RB + LB | 3 bars | 6 / 16 / 12 | A **dash-in grab** (up to 176 px, stops when it connects) that **pulls the target in** and leaves it in **long hitstun** (52), enough to **follow up with a heavy**. Ultimate poise. Invulnerable during SF and AF. **On contact** (hit or block), the player becomes **Enraged**. |
 
-| **Thunder God** (Ultimate, Incantation) | RB + LB | 3 bars | 14 / 6 / 26 | **Lightning strikes the user**, hitting everything **in a large area around them** (radius 110 px, 20 damage, pushed away 60 px). Ultimate poise. Invulnerable during SF and AF. Then the user is **charged for 20 seconds** (hit or miss): **30% faster movement and attacks** (attacks and Skills: SF and RF), and **every hit calls down a small lightning strike** for **+4 damage**. |
+| **Thunder God** (Ultimate, Incantation) | RB + LB | 3 bars | 14 / 6 / 26 | **Lightning strikes the user**, hitting everything **in a large area around them** (radius 110 px, 20 damage, pushed away 60 px). Ultimate poise. Invulnerable during SF and AF. Then the user is **charged for 20 seconds** (hit or miss): **30% faster movement and attacks** (attacks and Specials: SF and RF), and **every hit calls down a small lightning strike** for **+4 damage**. |
 
 Each character equips one Ultimate; the Training Room's Character tab picks between them (the player starts with Rage Grab).
 
 **Thunder God** (a buff, from the Ultimate):
 - Lasts **20 seconds**, starting on the Ultimate's first AF frame, **hit or miss**.
 - **+30% movement speed.**
-- **Attacks and Skills 30% faster**: their SF and RF play faster. AF is unchanged, so hits and cancel windows keep their length. Supers, Ultimates and defense aren't affected.
-- **Every hit of a weapon attack or Skill calls down a small lightning strike: +4 damage** (through armor).
+- **Attacks and Specials 30% faster**: their SF and RF play faster. AF is unchanged, so hits and cancel windows keep their length. Supers, Ultimates and defense aren't affected.
+- **Every hit of a weapon attack or Special calls down a small lightning strike: +4 damage** (through armor).
 
 **Enraged** (a buff):
 - Lasts **20 seconds**.

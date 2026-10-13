@@ -13,11 +13,11 @@ extends Resource
 @export var cost_percent := 100
 ## Movement speed, in percent of the fighter's own (130 = 30% faster).
 @export var move_speed_percent := 100
-## Attack and Skill speed, in percent: their SF and RF play this much faster
+## Attack and Special speed, in percent: their SF and RF play this much faster
 ## (AF stays, so hits and cancel windows keep their length). Supers,
 ## Ultimates and defense aren't affected.
 @export var action_speed_percent := 100
-## Extra damage on every hit of a weapon attack or Skill (a small lightning
+## Extra damage on every hit of a weapon attack or Special (a small lightning
 ## strike on the target). Goes through armor like any damage.
 @export var hit_bonus_damage := 0
 

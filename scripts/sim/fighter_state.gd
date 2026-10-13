@@ -14,8 +14,8 @@ var facing := 0
 var health_milli := 0
 var stamina_milli := 0
 var mana_milli := 0
-## Special gauge points ×1000 (one bar = SimConfig.special_bar_size points).
-var special_milli := 0
+## Super gauge points ×1000 (one bar = SimConfig.super_bar_size points).
+var super_milli := 0
 ## Stamina and Mana paid for the current action, refunded if a Super or
 ## Ultimate replaces it during its SF (the two-button input rule).
 var paid_stamina_milli := 0
@@ -216,6 +216,6 @@ func snapshot() -> String:
 		ai_mode, ai_cooldown, ai_intent.id if ai_intent else &"-", ai_recovering,
 		ai_defend_serial, ai_punish_serial, ai_combo_serial,
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
-		special_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
+		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
 	] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held]

@@ -21,4 +21,4 @@ reach = 42
 push_distance = 110
 push_frames = 14
 half_width = 26
-is_special = true
+is_gauge_move = true

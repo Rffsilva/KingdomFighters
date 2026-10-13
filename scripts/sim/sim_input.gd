@@ -13,10 +13,10 @@ var defense_held := false
 var dodge := false
 ## Switch weapon set.
 var weapon_swap := false
-## Skills on X, B and Y.
-var skill_x := false
-var skill_b := false
-var skill_y := false
+## Specials on X, B and Y.
+var special_x := false
+var special_b := false
+var special_y := false
 ## Supers and the Ultimate. Read by nothing yet: Supers aren't built.
 var super_1 := false
 var super_2 := false

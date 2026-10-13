@@ -1,10 +1,10 @@
 # Content Workflow
 
-The steps every content skill follows (`new-weapon`, `new-skill`, `new-armor`, `new-super`, `new-ultimate` in `.claude/skills/`). Each skill adds its own type-specific steps on top. Field details are in [data-reference.md](data-reference.md), numbers in [balance.md](balance.md).
+The steps every content skill follows (`new-weapon`, `new-special`, `new-armor`, `new-super`, `new-ultimate` in `.claude/skills/`). Each skill adds its own type-specific steps on top. Field details are in [data-reference.md](data-reference.md), numbers in [balance.md](balance.md).
 
 ## 1. Understand the request
 - Read the design doc for the content type and [balance.md](balance.md).
-- The user usually gives a short description ("a spear with a long-reach thrust"). Fill in everything else yourself, starting from the closest existing content. Ask only about gaps that would change the design (e.g. one- or two-handed, which poise a Skill has), not about numbers you can propose.
+- The user usually gives a short description ("a spear with a long-reach thrust"). Fill in everything else yourself, starting from the closest existing content. Ask only about gaps that would change the design (e.g. one- or two-handed, which poise a Special has), not about numbers you can propose.
 - If the user gives exact numbers, use them as given. Still point out anything that breaks a design rule or a combo rule.
 
 ## 2. Check it fits the data
@@ -33,9 +33,9 @@ Numbers you came up with are **Proposed** until the user confirms them. If the u
 - **Look at it**: open the new PNGs (and, for armor, compose them over the matching `art/human/base/` part, e.g. with Pillow) to check they line up and read clearly before moving on.
 
 ## 6. Make it playable in the Training Room
-New content must be selectable in the Training Room's **Character** tab (Esc → Character) so the user can try it in the browser build. The tab lists everything in `data/training_catalog.tres` (`TrainingCatalog`: `weapons`, `armor`, `skills`, `supers`, `ultimates`):
+New content must be selectable in the Training Room's **Character** tab (Esc → Character) so the user can try it in the browser build. The tab lists everything in `data/training_catalog.tres` (`TrainingCatalog`: `weapons`, `armor`, `specials`, `supers`, `ultimates`):
 - Add the new content to the matching list in `data/training_catalog.tres` (an `ext_resource` line plus an entry in the array).
-- `test_training_catalog_follows_design_rules` then checks it against the design rules automatically (weapon moves, Skill costs, Super and Ultimate invulnerability, follow-ups, armor art).
+- `test_training_catalog_follows_design_rules` then checks it against the design rules automatically (weapon moves, Special costs, Super and Ultimate invulnerability, follow-ups, armor art).
 - The player's default loadout (`data/fighters/player.tres`) stays as it is unless the user asks to change it.
 
 ## 7. Enemies (offer, don't do)
@@ -53,7 +53,7 @@ godot --headless --path . --script res://tests/test_input_bindings.gd
 All tests must pass before committing.
 
 ## 9. Docs
-- Add the content to its design doc table (weapons and armor in [equipment-and-loot.md](../design/equipment-and-loot.md), Skills, Supers and Ultimates in [abilities.md](../design/abilities.md)), with its frame data and what it does.
+- Add the content to its design doc table (weapons and armor in [equipment-and-loot.md](../design/equipment-and-loot.md), Specials, Supers and Ultimates in [skills.md](../design/skills.md)), with its frame data and what it does.
 - Content tied to something not in the game yet (a boss that drops it, a shop, a quest) is written in the docs only: say so to the user.
 - Add a dated entry to the Decisions Log in [decisions.md](../decisions.md) (e.g. "2026-10-14: New weapon: Spear (two-handed, long reach, slow heavy).").
 - Add the new content to its benchmark table in [balance.md](balance.md), so later content is compared against it too. If a new field or motion was added, update [data-reference.md](data-reference.md).

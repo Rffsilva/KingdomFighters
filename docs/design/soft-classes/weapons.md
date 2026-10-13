@@ -24,7 +24,7 @@ The diagram calls the pure stats' lists **"common weapons"**: they're the usual 
 ## Scaling
 - **Proposed**: a weapon's stat weights follow its damage type (see [damage-types.md](damage-types.md)): pure weapons 100 in their stat, hybrid weapons 70 in each of their two stats. Weights stay data on each weapon, so a single weapon can differ.
 - **No stat requirement to wield** (**Proposed**, matches "no restriction"): anyone can pick up any weapon; it just scales poorly without the stats. Heavy weapons are limited by **carry weight** (Strength) instead. See open questions.
-- **Abilities aren't tied to weapons** (decided): they need stats instead (see [archetypes.md](archetypes.md)). This removes today's rule that a Magic Skill needs a staff in hand.
+- **Skills aren't tied to weapons** (decided): they need stats instead (see [archetypes.md](archetypes.md)). This removes today's rule that a Magic Special needs a staff in hand.
 
 ## Existing weapons, mapped
 **Proposed** mapping of the prototype's weapons:
@@ -73,7 +73,7 @@ The user will give each weapon a unique description. To build one, these are the
 **Staffs** (decided)
 - **Two-handed**: the Wizard's two-handed weapon, and its most **melee-focused** one.
 - **Light: melee. Medium: a mix of melee and ranged. Heavy: ranged.**
-- **Below-average attack damage.** A staff doesn't boost abilities: most Wizard abilities are spells, which scale only with stats (see [archetypes.md](archetypes.md#attacks-and-spells-decided)).
+- **Below-average attack damage.** A staff doesn't boost Skills: most Wizard Skills are spells, which scale only with stats (see [archetypes.md](archetypes.md#attacks-and-spells-decided)).
 - Still open: the LT parry window, and what the medium's mix looks like (e.g. a strike that releases a short burst).
 
 **Wands**
@@ -82,7 +82,7 @@ The user will give each weapon a unique description. To build one, these are the
 
 **Catalysts**
 - What is a catalyst here (orb, crystal, focus)? Off hand only?
-- Does it attack at all, or does it modify Skills (e.g. charge, empower)?
+- Does it attack at all, or does it modify Specials (e.g. charge, empower)?
 
 ### Precision (Fencer, Pierce)
 **Crossbows**
@@ -101,7 +101,7 @@ The user will give each weapon a unique description. To build one, these are the
 ### Spirit (Cleric, Holy)
 **Sceptres**
 - A caster weapon for Holy: does it fire, heal, or empower Supers?
-- Does it build the Special gauge faster on hit?
+- Does it build the Super gauge faster on hit?
 
 **Seals**
 - What is a seal (a holy sigil, a stamp, a relic)? Off hand?
@@ -128,7 +128,7 @@ The user will give each weapon a unique description. To build one, these are the
 
 **Holy Shields**
 - **Magical in nature** (decided): unlike the hefty Strength shields, their attacks are magic, like spewing fire or flash attacks.
-- Does blocking with it build the Special gauge or something else for Spirit?
+- Does blocking with it build the Super gauge or something else for Spirit?
 
 ### Strength / Intelligence (Druid, Nature)
 **Clubs**
@@ -151,7 +151,7 @@ The user will give each weapon a unique description. To build one, these are the
 
 ### Intelligence / Spirit (Scholar, Sacred)
 **Tomes**
-- Off hand only? Does a Tome change which Skills are equipped, or empower them?
+- Off hand only? Does a Tome change which Specials are equipped, or empower them?
 - Does it attack at all?
 
 **Scrolls**

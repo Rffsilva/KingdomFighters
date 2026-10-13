@@ -10,7 +10,7 @@ A weapon is a `WeaponData` with exactly 4 Actions: light (RB), medium (LB), heav
 Follow the shared workflow in `docs/content/workflow.md`. Read it first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the Weapons section of `docs/design/equipment-and-loot.md`. This file covers what is specific to weapons.
 
 ## Weapon rules
-- **Class** (`weapon_class`): Melee (1, the default), Magic (2, staves and wands), Holy (3) or Ranged (4). It sets which abilities the weapon unlocks and its stat `scaling` (a `StatScaling` sub-resource; class defaults in `docs/content/balance.md` and `docs/content/data-reference.md`). Ask only if the class isn't obvious from the idea.
+- **Class** (`weapon_class`): Melee (1, the default), Magic (2, staves and wands), Holy (3) or Ranged (4). It sets which Skills the weapon unlocks and its stat `scaling` (a `StatScaling` sub-resource; class defaults in `docs/content/balance.md` and `docs/content/data-reference.md`). Ask only if the class isn't obvious from the idea.
 - **Always all 4 moves**: light, medium and heavy attacks plus a defense. A weapon's defense is a **parry** (`kind` 1). A **shield**'s defense is a **block** (`kind` 3): set `is_shield = true` on the weapon, and `block_stamina_drain_per_second`, `block_arc`, `guard_cancel_frames` and `guard_counter` on its block. The guard counter is its own action (`is_guard_counter = true`, invulnerable frames), usually the shield's bash made invulnerable. See the Round Shield and the Block section of `docs/design/combat.md`. Shields are one-handed and go in the off hand.
 - **One-handed or two-handed** is part of the weapon's nature (no toggle). Ask if the user didn't say and it isn't obvious.
   - A one-handed weapon can go in either hand. When dual wielding, the main hand gives the light and heavy, and the **off hand gives the medium and the defense**. A one-handed weapon used alone gives all 4 of its moves.
@@ -28,7 +28,7 @@ Start from the Fists or the Club, whichever is closer (both are in the weapon ta
 - **Heavy and slow** (hammer, greataxe): big SF and RF, high damage and hitstop, big push back on the heavy.
 - A medium can **move** the fighter (the Fists hook steps in 20 px), and a heavy can **pull in** (negative push) to keep combos going.
 
-**Check the gatling combos** in the proposal: light `hitstun ≥ medium startup + 2`, and medium `hitstun ≥ heavy startup + 2`. Also check that the heavy's hitstun covers the Skills' SF (heavy → Skill cancel) and a melee Super's SF.
+**Check the gatling combos** in the proposal: light `hitstun ≥ medium startup + 2`, and medium `hitstun ≥ heavy startup + 2`. Also check that the heavy's hitstun covers the Specials' SF (heavy → Special cancel) and a melee Super's SF.
 
 ## Art
 - **Arm motions** in `art/human/rig.tres`: map each attack id in `attack_motions` to a motion. Give the weapon its own motions in `motions` (copy the closest, e.g. `club_bash` / `club_swing` / `chop`, `thrust` / `spear_lunge`, `slash_down` / `slash_flat`, `staff_jab` / `staff_sweep`, `bow_shot`), so each weapon moves its own way. A two-handed weapon is gripped with both hands automatically; a bow-like weapon held in the off hand goes in `off_hand_held`.

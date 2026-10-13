@@ -11,7 +11,7 @@
 | **LB** | Off-hand / medium attack | Unique per weapon or shield. Medium poise level |
 | **LT** | Defense | Parry, or block with a shield |
 | **A** | Dodge | The only function of A (no interact button) |
-| **X / B / Y** | Skills | Prototype: Fireball, Lightning Dash, Dragon Punch |
+| **X / B / Y** | Specials | Prototype: Fireball, Lightning Dash, Dragon Punch |
 | **A + X** | Super 1 | 1 bar |
 | **B + Y** | Super 2 | 1 bar |
 | **RB + LB** | Ultimate | 3 bars |
@@ -26,7 +26,7 @@
 ## Two-Button Inputs
 - **Rule for every two-button input**: the window to press the second button is the **SF of whatever action the first button started**. If the second button arrives in time, that action is replaced by the Super or Ultimate.
   - A then X: the dodge has 0 SF, so there is no SF window. Instead, **any dodge can be canceled into a Super at any point**, so pressing X during the dodge brings out **Super 1**.
-  - B then Y (or Y then B): the Skill's SF is the window for **Super 2**.
+  - B then Y (or Y then B): the Special's SF is the window for **Super 2**.
   - RB then LB (or LB then RB): the attack's SF is the window for the **Ultimate**. Since anything can cancel into the Ultimate, a late second press still works.
   - RT then LT (or LT then RT): the heavy's (or the defense's) SF is the window for the **weapon swap**.
 - In the sim this is: **a Super, the Ultimate or the weapon swap replaces any action still in its SF** (and gives back its Stamina and Mana). A dodge can be canceled into a Super at any point, and anything into the Ultimate.
@@ -40,7 +40,7 @@
 | Light / Medium / Heavy | J / L / I |
 | Parry | K |
 | Dodge | Space |
-| Skills (X / B / Y) | 1 / 2 / 3 |
+| Specials (X / B / Y) | 1 / 2 / 3 |
 | Super 1 | Space + 1 (like A + X) |
 | Super 2 | 2 + 3 (like B + Y) |
 | Ultimate | J + L (like RB + LB) |
@@ -54,5 +54,5 @@
 
 ## Rebinding
 - **Keyboard and gamepad can be rebound** in the menu. Each action has one binding per device: **one input, or two pressed together** (a combination). So Supers and the Ultimate can sit on a single key or on a pair.
-- When a combination completes, it replaces the single action of its last input: with Super 1 on A + X, pressing X while holding A gives Super 1, not Skill 1. The SF-window rule above still decides how a Super replaces an action already started.
+- When a combination completes, it replaces the single action of its last input: with Super 1 on A + X, pressing X while holding A gives Super 1, not Special 1. The SF-window rule above still decides how a Super replaces an action already started.
 - **Esc / the Menu button can't be rebound.** Bindings are saved on the device.

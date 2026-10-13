@@ -13,7 +13,7 @@
 - **Story**, **training**, **tournaments**, **reputation**.
 - Map details (Select button).
 - Seeing other players' castles in a multiplayer lobby.
-- Content lists: weapon types, Skills, Supers, Ultimates, enemies, bosses, enchants.
+- Content lists: weapon types, Specials, Supers, Ultimates, enemies, bosses, enchants.
 
 ## Decisions Log
 Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The design docs always reflect the latest decision.
@@ -26,16 +26,16 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Xbox control layout defined. _(Revised below.)_
 - 2026-10-11: No lock-on. Actions go in the moving/facing direction.
 - 2026-10-11: Weapons are inherently one- or two-handed (no toggle). Weapons change only in the menu. In combat you can only swap between the 2 sets.
-- 2026-10-11: Special gauge has 3 bars. B+Y = Level 1 Special (1 bar), X+Y = Level 3 Special (3 bars). _(Revised below.)_
-- 2026-10-11: Level 3 Special input changed to A+X for ergonomics. _(Revised below.)_
+- 2026-10-11: Super gauge has 3 bars. B+Y = Level 1 Super (1 bar), X+Y = Level 3 Super (3 bars, now the Ultimate). _(Revised below.)_
+- 2026-10-11: Level 3 Super (Ultimate) input changed to A+X for ergonomics. _(Revised below.)_
 - 2026-10-11: 8-direction movement, facing and attacks (no free 360°). Chosen for the fighting-game feel.
 - 2026-10-11: Hitstun and blockstun. Block is held indefinitely. A parry acts as a block during its weapon-dependent active window.
 - 2026-10-11: Parry is the default defense for most weapons. Block is exclusive to shields, which is the shield's defensive benefit.
 - 2026-10-11: Shields have their own unique off-hand attack, like weapons (e.g. shield bash, shield throw).
 - 2026-10-11: Visual style is 2D isometric like Diablo 3/4, with a slightly more horizontal view. _(Camera angle changed below.)_
-- 2026-10-11: 4 resources: Health, Stamina (attacks, dodges), Mana (skills), Special (Specials). _(Stamina costs extended below.)_
-- 2026-10-11: Attack damage restores Mana and builds Special. Skill damage builds Special only.
-- 2026-10-11: Every weapon, skill and Special scales with stats.
+- 2026-10-11: 4 resources: Health, Stamina (attacks, dodges), Mana (Specials), Super gauge (Supers and Ultimates). _(Stamina costs extended below.)_
+- 2026-10-11: Attack damage restores Mana and builds the Super gauge. Special damage builds the Super gauge only.
+- 2026-10-11: Every weapon and Skill scales with stats.
 - 2026-10-11: _(Replaced below.)_ Arcade sticks are not supported. Gamepad is the target.
 - 2026-10-11: Frame notation is SF / AF / RF.
 - 2026-10-11: Setting is a single kingdom, medieval with fantasy elements (magic).
@@ -43,16 +43,16 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Parry and block put the defender in blockstun instead of hitstun. Perfect parry/block parked for later.
 - 2026-10-11: Camera angle is steeper than Diablo, to fight in all directions.
 - 2026-10-11: Parry has a fixed Stamina cost. Block costs Stamina to start, drains Stamina per frame held, and has a minimum AF.
-- 2026-10-11: No poise for players. Monsters have poise. Hyperarmor on certain attacks and Specials.
-- 2026-10-11: Cancels: all attacks dodge-cancel on hit; heavy attacks cancel into skills and Specials; some skills cancel into Specials. _(Revised below.)_
-- 2026-10-11: Health and Stamina regenerate at flat rates (variables). Skills cost Stamina as well as Mana. Specials cost no Stamina.
+- 2026-10-11: No poise for players. Monsters have poise. Hyperarmor on certain attacks, Supers and Ultimates.
+- 2026-10-11: Cancels: all attacks dodge-cancel on hit; heavy attacks cancel into Specials, Supers and Ultimates; some Specials cancel into Supers and Ultimates. _(Revised below.)_
+- 2026-10-11: Health and Stamina regenerate at flat rates (variables). Specials cost Stamina as well as Mana. Supers and Ultimates cost no Stamina.
 - 2026-10-11: X+B and X+Y stay unused.
 - 2026-10-11: A+X input buffer is the dodge's SF. The dodge can be canceled into the A+X move.
 - 2026-10-11: Scaling uses formulas, not letter grades.
 - 2026-10-11: Right stick unused. Start opens the main menu. Select opens the map (to be defined).
-- 2026-10-11: Skills and Specials are roguelike offers (pick 1 of 3, weighted by stats).
+- 2026-10-11: Skills (Specials, Supers and Ultimates) are roguelike offers (pick 1 of 3, weighted by stats).
 - 2026-10-11: Each level gives 5 stat points plus Health, Mana, Stamina and carry capacity.
-- 2026-10-11: The player names a family of characters, each with their own stats and skills. Mentors can teach skills.
+- 2026-10-11: The player names a family of characters, each with their own stats and Skills. Mentors can teach Skills.
 - 2026-10-11: Precision adds dodge AF up to a cap. The dodge's total length and SF are fixed.
 - 2026-10-11: Age is not a factor. Progression is by level, from shell to peak.
 - 2026-10-11: Mission loop: castle → mission → loot at the end → castle. Dungeons have levels with enemy and boss pools. Story comes later.
@@ -61,18 +61,18 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Solo or co-op with friends. Each player has their own castle.
 - 2026-10-11: No items on the floor. All loot is in one big chest at the end of the dungeon, opened before returning to the castle. _(One chest per player, see below.)_
 - 2026-10-11: Attack poise levels: light = RB, medium = off-hand attack, heavy = RT. Monster ranks: Normal (flinches from all), Champion (medium+), Elite (heavy only), Boss (never). _(Revised below.)_
-- 2026-10-11: "Contact" = hit or block. All attacks, Skills, Supers and Ultimates dodge-cancel on hit. Heavy attacks cancel into Skills, Supers and Ultimates on contact. Nothing cancels on whiff. _(Ultimate exception below.)_
+- 2026-10-11: "Contact" = hit or block. All attacks, Specials, Supers and Ultimates dodge-cancel on hit. Heavy attacks cancel into Specials, Supers and Ultimates on contact. Nothing cancels on whiff. _(Ultimate exception below.)_
 - 2026-10-11: Actions need their full Stamina cost to start, paid upfront. Block drops at 0 Stamina. Movement, Supers and Ultimates cost no Stamina.
 - 2026-10-11: The SF-window rule applies to every two-button input.
 - 2026-10-11: No interact button. Floor triggers and attackable levers instead. A is dodge only.
-- 2026-10-11: Dexterity speeds up attacks and Skills as a whole (SF, AF and RF). Defense, Supers and Ultimates stay fixed.
-- 2026-10-11: Naming: Skill, Super (1 bar), Ultimate (3 bars).
+- 2026-10-11: Dexterity speeds up attacks and Specials as a whole (SF, AF and RF). Defense, Supers and Ultimates stay fixed.
+- 2026-10-11: Naming: Skill, Super (1 bar), Ultimate (3 bars). _(Renamed below: Skills are now Specials.)_
 - 2026-10-11: Inputs changed: LT = defense, LB = off-hand/medium attack. Supers on A+X and B+Y, Ultimate on RB+LB. Some shields allow attacking while blocking.
-- 2026-10-11: Loadout: 3 Skills, 2 Supers, 1 Ultimate. Unlocks: Skill every 3 levels, Super every 5, Ultimate every 10. Rerolls: 5 Skill, 2 Super, 1 Ultimate.
+- 2026-10-11: Loadout: 3 Specials, 2 Supers, 1 Ultimate. Unlocks: Special every 3 levels, Super every 5, Ultimate every 10. Rerolls: 5 Special, 2 Super, 1 Ultimate.
 - 2026-10-11: Max level is 60.
 - 2026-10-11: On death, items stay in the dungeon until it's replayed and won. Optional hardcore mode with permadeath. _(Replaced by difficulty modes below.)_
 - 2026-10-11: New family members start at level 1. Family skill tree parked for later.
-- 2026-10-11: Mentoring: once per character, makes a chosen Skill, Super or Ultimate appear in the next offer of that type. _(Clarified below.)_
+- 2026-10-11: Mentoring: once per character, makes a chosen Special, Super or Ultimate appear in the next offer of that type. _(Clarified below.)_
 - 2026-10-11: Local co-op with family members, 2 to ideally 4 players. Online co-op up to 4. Larger modes (8, 16) later.
 - 2026-10-11: Carry capacity only limits equip weight.
 - 2026-10-11: Loot rarities: Normal (0 enchant slots), Uncommon (1), Rare (3), Legendary (premade, 1 slot + up to 3 unique enchants). Armor slots: helm, gloves, chest, pants.
@@ -84,7 +84,7 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Rerolls are for the character's whole life.
 - 2026-10-11: Mentoring is once per student. Mentors can only pass on what they unlocked.
 - 2026-10-11: Hand-drawn art style, kept flexible (switchable art styles possible later).
-- 2026-10-11: Poise levels: light, medium, heavy, super, ultimate. Skills are light, medium or heavy. Elite monsters flinch from heavy and above. Bosses flinch only from Ultimates.
+- 2026-10-11: Poise levels: light, medium, heavy, super, ultimate. Specials are light, medium or heavy. Elite monsters flinch from heavy and above. Bosses flinch only from Ultimates.
 - 2026-10-11: Supers are invulnerable during SF. Ultimates are invulnerable during SF and AF.
 - 2026-10-11: Enchants are gems. Crafting: Salvage (break item, keep gems), Prime (destroy gems, open slots), Enchant (add gem to open slot).
 - 2026-10-11: One end chest per player, in the player's color. Breaking your own chest is how you leave the dungeon.
@@ -96,7 +96,7 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-11: Dodge has 0 SF: i-frames start on frame 1. Total length unchanged (prototype: 0 / 10 / 10).
 - 2026-10-11: Any dodge can be canceled into a Super at any point. This replaces the A + X SF window, since the dodge has 0 SF.
 - 2026-10-11: Stamina doesn't regenerate during any frame of an action that costs Stamina. Movement, Supers and Ultimates don't stop it.
-- 2026-10-11: Gatling combos: light → medium → heavy → Skills/Supers, anything → Ultimate, canceled during AF. The chain keeps the poise of its first attack that hits. Gatling attacks cost 20% more Stamina. Replaces the old heavy → Skills/Supers on-contact cancel.
+- 2026-10-11: Gatling combos: light → medium → heavy → Specials/Supers, anything → Ultimate, canceled during AF. The chain keeps the poise of its first attack that hits. Gatling attacks cost 20% more Stamina. Replaces the old heavy → Specials/Supers on-contact cancel.
 - 2026-10-11: Gatlings only on contact. Supers and Ultimates keep their own poise in a chain. The +20% Stamina is flat, on every attack after the first.
 - 2026-10-11: Attacks made twice as committal: prototype light, medium and heavy frame data doubled (now 10/6/20, 14/6/28, 24/8/40), with hitstun and blockstun doubled so gatlings still combo.
 - 2026-10-11: Rule of thumb: every attack is punishable on whiff by the previous strength after walking in a little (8 frames). Recovery lowered to fit: light 10/6/19, medium 14/6/19, heavy 24/8/23.
@@ -122,25 +122,25 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: Block push follows the same poise rule as hits: a blocked attack pushes only if the hit would have made the target flinch.
 - 2026-10-12: Character sprites have 4 parts (head, body, arms, legs), one per armor slot. Armor is drawn on top of the base part. Weapons are their own layer. Placeholder art for now; hand-drawn art later.
 - 2026-10-12: Armor items have stats (first pass: defense, weight, rarity). The first set is Normal-rarity leather.
-- 2026-10-12: First Skills: Fireball (projectile, light poise), Lightning Dash (fixed-distance dash through enemies, long hitstun to link a light) and Dragon Punch (fast, invulnerable during SF, big knockback and damage, huge recovery). On X, B, Y in the prototype.
-- 2026-10-12: Mana is in the game: Skills cost Mana and Stamina, weapon attack damage restores Mana (Skill damage doesn't), slow regen. Heavy attacks cancel into Skills on contact.
+- 2026-10-12: First Specials: Fireball (projectile, light poise), Lightning Dash (fixed-distance dash through enemies, long hitstun to link a light) and Dragon Punch (fast, invulnerable during SF, big knockback and damage, huge recovery). On X, B, Y in the prototype.
+- 2026-10-12: Mana is in the game: Specials cost Mana and Stamina, weapon attack damage restores Mana (Special damage doesn't), slow regen. Heavy attacks cancel into Specials on contact.
 - 2026-10-12: On-screen touch controls added as a development tool for testing on phones. The game stays gamepad-only by design.
 - 2026-10-12: **Gamepad, keyboard and touch are all first-class input methods** (replaces "gamepad only" and "touch as a development tool"). Keyboard and gamepad are rebindable; a binding is one input or two pressed together, so Supers and the Ultimate can be mapped on the keyboard. Touch has dedicated Super 1, Super 2 and Ultimate buttons.
 - 2026-10-12: The prototype scene is the **Training Room**, with a training menu on Esc / Menu that pauses the game: dummy type (standing, fixed-interval attacks, full AI), dummy rank, Stamina and Mana (normal or infinite), armor, hitboxes, frame by frame, reset, and controls. The F-key debug shortcuts are gone.
 - 2026-10-12: First Supers and Ultimate: Super Fireball (Kamehameha-style multi-hit beam), Barrage (flurry of hits, then a finisher with big pushback), Rage Grab (Ultimate: dash-in grab, pulls in, long hitstun for a heavy follow-up, Enraged on contact).
 - 2026-10-12: Enraged buff: 20 s, +1 poise defense, Stamina and Mana costs 75% lower, refills Stamina and Mana. Only on contact.
-- 2026-10-12: The Special gauge is in the game (3 bars, filled by weapon and Skill damage). A Super or the Ultimate replaces an action still in its SF and refunds it (the two-button rule in the sim).
-- 2026-10-12: Training option for the Special gauge: Full at start (default), Empty at start, or Infinite.
+- 2026-10-12: The Super gauge is in the game (3 bars, filled by weapon and Special damage). A Super or the Ultimate replaces an action still in its SF and refunds it (the two-button rule in the sim).
+- 2026-10-12: Training option for the Super gauge: Full at start (default), Empty at start, or Infinite.
 - 2026-10-12: The Brigand has Supers and the Ultimate (the same three as the player) and its AI uses them.
 - 2026-10-12: Proximity lock: a light attack turns the character toward the nearest opponent within a short range (per attack). Still no lock-on otherwise.
-- 2026-10-12: Content is made with project Claude skills (`.claude/skills/`: new-weapon, new-armor, new-skill, new-super, new-ultimate) that share a workflow, a data reference and balance guidelines (`docs/content/`). They propose numbers (marked Proposed) and wait for the user's OK, then build the data, placeholder art, a Training Room loadout entry, tests and docs, and open a draft PR. Merging (deploying) waits for the user. Small sim additions are fine; new mechanics stop for a decision first. Balance ranges are soft guidelines.
-- 2026-10-12: The training menu has a **Character** tab to configure the player: weapon, armor (4 slots), Skills (X, B, Y), Supers (1, 2) and Ultimate, from a training catalog that the content skills add to. It replaces the leather armor toggle. Giving content to enemies is offered, not done by default.
+- 2026-10-12: Content is made with project Claude skills (`.claude/skills/`: new-weapon, new-armor, new-special, new-super, new-ultimate) that share a workflow, a data reference and balance guidelines (`docs/content/`). They propose numbers (marked Proposed) and wait for the user's OK, then build the data, placeholder art, a Training Room loadout entry, tests and docs, and open a draft PR. Merging (deploying) waits for the user. Small sim additions are fine; new mechanics stop for a decision first. Balance ranges are soft guidelines.
+- 2026-10-12: The training menu has a **Character** tab to configure the player: weapon, armor (4 slots), Specials (X, B, Y), Supers (1, 2) and Ultimate, from a training catalog that the content skills add to. It replaces the leather armor toggle. Giving content to enemies is offered, not done by default.
 - 2026-10-12: Every weapon always has 3 attacks plus a defense (a parry, or a block for shields once blocks exist). Confirmed: a one-handed weapon allows a weapon or shield in the off hand, which then provides the medium attack and the defense; a one-handed weapon alone provides its whole moveset.
 - 2026-10-12: Armor pieces don't have to belong to a set (e.g. a boss's helmet). Rarity only changes the number of gem slots.
 - 2026-10-12: Supers and Ultimates keep their current rules for now (1 / 3 bars, super / ultimate poise, invulnerable during SF / SF and AF, the Ultimate cancels anything).
 - 2026-10-12: New weapon: Spear (two-handed, long-reach thrusts: light 8/3/13 reach 58, medium 13/4/17 reach 75, heavy 23/6/30 reach 90, parry 3/9/7). Weapons record their handedness (`WeaponData.two_handed`; the Club is one-handed).
 - 2026-10-12: New armor: the **Brigand Chief's Iron Helm**, a single Rare helm (not part of a set) dropped by the Brigand Chief boss. Heavy (iron) tier: defense 6, weight 8 (3× / 4× the Leather Cap). Rare = 3 gem slots, which do nothing until gems exist. The boss and loot drops aren't in the game yet.
-- 2026-10-12: New Skill: Ground Slam (18 / 4 / 24, 32 Mana, 18 Stamina, 24 damage, heavy poise). Leaps 64 px forward during SF, wide slam in front, push 50; combos after a heavy, punishable if parried.
+- 2026-10-12: New Special: Ground Slam (18 / 4 / 24, 32 Mana, 18 Stamina, 24 damage, heavy poise). Leaps 64 px forward during SF, wide slam in front, push 50; combos after a heavy, punishable if parried.
 - 2026-10-12: _(Replaced below.)_ New Ultimate: Thunder God (14 / 6 / 26, 20 damage): a huge lightning strike from above on a spot in front (a stationary projectile), no push, hitstun 60 for a full combo. No buff.
 - 2026-10-12: The sample content made by the content skills is in the game: Spear, Brigand Chief's Iron Helm, Ground Slam, Whirlwind, Thunder God.
 - 2026-10-12: Dual wielding is in the sim: a main hand and an off hand. Off-hand weapon or shield gives the medium and the defense; a weapon alone (or a shield alone) gives all 4 moves; a two-handed weapon ignores the off hand. Shields only go in the off hand.
@@ -151,22 +151,23 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-12: The D-pad no longer has item or weapon functions: it moves the character, as an alternative to the left stick. **Arcade sticks are supported** again. Switching weapon sets moves to **RT + LT** (keyboard I + K, a touch button), an Action like the others; can be changed later.
 - 2026-10-12: No consumable slots. Instead, **monsters have a chance to drop potions**, picked up by walking over them. Potions are the only drops during a mission; the rest of the loot stays in the end chest. Saved for later development (questions under Later).
 - 2026-10-12: The Training Room starts with the two-handed Spear in weapon set 1 and the Arming Sword and Round Shield in set 2.
-- 2026-10-12: Thunder God reworked: lightning strikes the user, hitting everything in a large area around them, and charges them for 20 seconds (hit or miss): +30% movement, attacks and Skills 30% faster (SF and RF; AF unchanged), and every hit calls down a small lightning strike for extra damage.
+- 2026-10-12: Thunder God reworked: lightning strikes the user, hitting everything in a large area around them, and charges them for 20 seconds (hit or miss): +30% movement, attacks and Specials 30% faster (SF and RF; AF unchanged), and every hit calls down a small lightning strike for extra damage.
 - 2026-10-12: Menus can be confirmed with the gamepad's A button (and B backs out of a dropdown).
-- 2026-10-12: **Weapon classes.** Every weapon has a class: **Melee** (scales with Strength), **Magic** (staves and wands; Intelligence mainly), **Holy** (Strength + Endurance or Endurance + Intelligence) and **Ranged** (Precision mostly). Skills, Supers and Ultimates have a matching class (**Martial**, **Magic**, **Incantation**, **Ranged**) and need a weapon of that class in hand, or are **Neutral** (any weapon).
-- 2026-10-12: _Proposed (Claude's defaults, open to change)_: a class ability works when either hand of the current weapon set holds a weapon of its class; Fists are Melee. Stats are in the sim, start at 0 (0 = today's damage), and for now only scale damage and heals: `damage × (10000 + Σ stat × weight) / 10000`, weights per weapon (Melee STR 100; Magic INT 100 + PRE 20; Holy STR 50 + END 50 or END 50 + INT 50, whichever gives more; Ranged PRE 100 + DEX 30). Weapon attacks scale with their own weapon, class abilities with the held weapon of their class, Neutral ones with the main hand.
+- 2026-10-12: **Weapon classes.** Every weapon has a class: **Melee** (scales with Strength), **Magic** (staves and wands; Intelligence mainly), **Holy** (Strength + Endurance or Endurance + Intelligence) and **Ranged** (Precision mostly). Specials, Supers and Ultimates have a matching class (**Martial**, **Magic**, **Incantation**, **Ranged**) and need a weapon of that class in hand, or are **Neutral** (any weapon).
+- 2026-10-12: _Proposed (Claude's defaults, open to change)_: a class Skill works when either hand of the current weapon set holds a weapon of its class; Fists are Melee. Stats are in the sim, start at 0 (0 = today's damage), and for now only scale damage and heals: `damage × (10000 + Σ stat × weight) / 10000`, weights per weapon (Melee STR 100; Magic INT 100 + PRE 20; Holy STR 50 + END 50 or END 50 + INT 50, whichever gives more; Ranged PRE 100 + DEX 30). Weapon attacks scale with their own weapon, class Skills with the held weapon of their class, Neutral ones with the main hand.
 - 2026-10-12: _Proposed_: existing content classified. Magic: Fireball, Super Fireball. Martial: Dragon Punch, Ground Slam, Barrage, Whirlwind. Incantation: Thunder God. Neutral: Lightning Dash, Rage Grab. The Brigand (Club) can no longer use Super Fireball.
 - 2026-10-12: New weapons, one per new class: **Staff** (Magic, two-handed, its heavy fires an Arcane Bolt), **Sacred Mace** (Holy, one-handed, its heavy Smite hits all around) and **Hunting Bow** (Ranged, two-handed, every attack is an arrow; arrows don't gatling). Melee already had the Fists, Club, Spear, Arming Sword and Round Shield.
-- 2026-10-12: Two new Skills per class. Martial: **Lunge**, **Cyclone Slash**. Magic: **Arcane Orb**, **Arcane Nova**. Incantation: **Holy Pillar**, **Heal** (actions can now restore Health and have no hitbox). Ranged: **Retreating Shot**, **Pinning Shot**.
-- 2026-10-13: Soft class system based on weapons and stats (see [design/soft-classes/](design/soft-classes/README.md)). 4 combat stats: Strength, Intelligence, Precision, Spirit, each with its own weapons, damage type, defense and archetype; 6 hybrids from each pair. Dexterity stays; Endurance and every other stat are removed. All stats start at 0, no restriction on builds. Defenses: Armor (Strength), Barrier (Intelligence, a regenerating shield over Health), Glancing Blows (Precision, damage partly turned into gray health that decays and is recovered by dealing damage), Health and regeneration (Spirit). Skills, Supers and Ultimates get stat requirements and become more extreme as requirements rise. Replaces the weapon classes. Design only, not built.
+- 2026-10-12: Two new Specials per class. Martial: **Lunge**, **Cyclone Slash**. Magic: **Arcane Orb**, **Arcane Nova**. Incantation: **Holy Pillar**, **Heal** (actions can now restore Health and have no hitbox). Ranged: **Retreating Shot**, **Pinning Shot**.
+- 2026-10-13: Soft class system based on weapons and stats (see [design/soft-classes/](design/soft-classes/README.md)). 4 combat stats: Strength, Intelligence, Precision, Spirit, each with its own weapons, damage type, defense and archetype; 6 hybrids from each pair. Dexterity stays; Endurance and every other stat are removed. All stats start at 0, no restriction on builds. Defenses: Armor (Strength), Barrier (Intelligence, a regenerating shield over Health), Glancing Blows (Precision, damage partly turned into gray health that decays and is recovered by dealing damage), Health and regeneration (Spirit). Specials, Supers and Ultimates get stat requirements and become more extreme as requirements rise. Replaces the weapon classes. Design only, not built.
 - 2026-10-13: Art style: a mix of **Elden Ring** and **Cult of the Lamb** (cute, chunky, ink-outlined fighters in a vast, decaying golden world), replacing the MU Online / No Rest for the Wicked references. The style guide in [design/art-style.md](design/art-style.md) (palette, damage type colors and shapes, archetype looks, UI) is _Proposed_; the palette, arena, HUD, menu theme and placeholder sprites are restyled to it.
 - 2026-10-13: Fighters redrawn in the art style: Cult of the Lamb proportions (big round head, small body, stubby legs, mitten hands), smooth shapes with one shade and an ink outline per layer, and shown about 35% larger. Placeholder art, same file names (head canvas grows to 56×52).
 - 2026-10-13: Smoother fighter animation, all render-side: walk cycle with a standing frame (legs frames 0 to 4), bob, arm swing, breathing, lean, squash and stretch, eased poses, swing smears, weapons aimed by the wrist, softer state tints. Tuned in `rig.tres`.
-- 2026-10-13: Two-handed weapons are held in both hands (bows in the off hand, drawn by the main hand). Every weapon attack, Skill, Super and Ultimate gets its own arm motion, defined as data (`motions` in `rig.tres`).
+- 2026-10-13: Two-handed weapons are held in both hands (bows in the off hand, drawn by the main hand). Every weapon attack, Special, Super and Ultimate gets its own arm motion, defined as data (`motions` in `rig.tres`).
 - 2026-10-13: Strength's Pole-Hammers become **Colossal Weapons**: big damage, big reach and big Stamina costs, with the slowest startup and recovery and the highest hitstun and blockstun of any weapon family.
 - 2026-10-13: Every weapon must gatling on its own. Dual wielding two one-handed weapons doesn't have to: a pairing whose off hand is too slow to follow the main hand is fine without a working gatling.
-- 2026-10-13: Abilities (Skills, Supers, Ultimates) are not tied to weapons in the soft class system; they only need stats.
+- 2026-10-13: Skills (Specials, Supers, Ultimates) are not tied to weapons in the soft class system; they only need stats.
 - 2026-10-13: **Hammers** are the Barbarian's one-handed weapons: smaller and faster than Colossal Weapons but still hefty, and since they're blunt, every attack is a swing.
 - 2026-10-13: **Shields** are full weapons: they can go in the main hand with their own light, medium, heavy and gatling. Strength shields are hefty (bash, throw, rush); Crusader **Holy Shields** are magical (spewing fire, flash attacks). **Every item has a weight**, weapons included.
 - 2026-10-13: **Staffs** are the Wizard's two-handed, melee-focused weapon: melee light, mixed medium, ranged heavy, with below-average attack damage.
-- 2026-10-13: Skills, Supers and Ultimates are either **attacks** (based on the held weapon's damage and scaling, e.g. a lunging strike) or **spells** (scale only with stats). Most Wizard abilities are spells: high ability damage, low weapon damage.
+- 2026-10-13: Specials, Supers and Ultimates are either **attacks** (based on the held weapon's damage and scaling, e.g. a lunging strike) or **spells** (scale only with stats). Most Wizard Skills are spells: high Skill damage, low weapon damage.
+- 2026-10-13: Renamed: **Skills** (X / B / Y) are now **Specials**, and **Skills** is the group name for Specials, Supers and Ultimates (it replaces "abilities"). The old Special gauge is now the **Super gauge** (Supers and Ultimates spend it).

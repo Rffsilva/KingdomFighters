@@ -1,6 +1,6 @@
 # Content Data Reference
 
-How game content is stored: which resource types exist, what each field does, and how a `.tres` file is written by hand. Used by the content skills in `.claude/skills/` (`new-weapon`, `new-skill`, `new-armor`, `new-super`, `new-ultimate`). The scripts in `scripts/sim/` are the source of truth: if this page and a script disagree, the script wins, and this page should be fixed.
+How game content is stored: which resource types exist, what each field does, and how a `.tres` file is written by hand. Used by the content skills in `.claude/skills/` (`new-weapon`, `new-special`, `new-armor`, `new-super`, `new-ultimate`). The scripts in `scripts/sim/` are the source of truth: if this page and a script disagree, the script wins, and this page should be fixed.
 
 ## Units
 - **Frames** are sim ticks (60 per second). SF / AF / RF = `startup` / `active` / `recovery`.
@@ -17,12 +17,12 @@ How game content is stored: which resource types exist, what each field does, an
 | `ActionData.Kind` | 0 ATTACK, 1 PARRY, 2 DODGE, 3 BLOCK, 4 WEAPON_SWAP |
 | `ActionData.Poise` | 0 LIGHT, 1 MEDIUM, 2 HEAVY, 3 SUPER, 4 ULTIMATE |
 | `ActionData.GatlingSlot` | 0 NONE, 1 LIGHT, 2 MEDIUM, 3 HEAVY |
-| `ActionData.WeaponClass` | 0 NONE (Neutral abilities only), 1 MELEE (Martial), 2 MAGIC, 3 HOLY (Incantations), 4 RANGED |
+| `ActionData.WeaponClass` | 0 NONE (Neutral Skills only), 1 MELEE (Martial), 2 MAGIC, 3 HOLY (Incantations), 4 RANGED |
 | `ArmorData.Slot` | 0 HELM, 1 GLOVES, 2 CHEST, 3 PANTS |
 | `ArmorData.Rarity` | 0 NORMAL, 1 UNCOMMON, 2 RARE, 3 LEGENDARY |
 
 ## ActionData (`scripts/sim/action_data.gd`)
-Every move: weapon attacks, parries, the dodge, Skills, Supers, Ultimates and their follow-ups.
+Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and their follow-ups.
 
 | Field | Meaning |
 |---|---|
@@ -33,22 +33,22 @@ Every move: weapon attacks, parries, the dodge, Skills, Supers, Ultimates and th
 | `stamina_cost` | Paid in full when the action starts. 0 for Supers and Ultimates. |
 | `damage` | At 0 stats. Scaled by the attacker's stats (see StatScaling), then reduced by armor (`× 100 / (100 + defense)`). |
 | `hitstun`, `blockstun` | Frames the target is stunned on hit / on parry or block. |
-| `poise` | Which ranks flinch. Weapon attacks: light, medium, heavy by slot. Skills: light, medium or heavy. Supers: SUPER. Ultimates: ULTIMATE. |
+| `poise` | Which ranks flinch. Weapon attacks: light, medium, heavy by slot. Specials: light, medium or heavy. Supers: SUPER. Ultimates: ULTIMATE. |
 | `hitstop` | Frames both fighters freeze on contact (defender only if it flinches). Fists: 8 / 10 / 12. |
 | `area_radius` | When above 0, the hitbox is a circle of this radius around the user instead of a rectangle in front (an area attack). Targets are pushed away from the user. |
 | `reach`, `half_width` | Melee hitbox: `reach` px in front of the body edge, `half_width` px to each side. 0 for projectile moves and parries. |
 | `auto_face_range` | Proximity lock: turn toward an opponent this close when starting. **Light attacks only** (Fists 45, Club 50). |
 | `dodge_cancel_on_hit` | Can dodge-cancel on hit. Keep `true` (design rule). |
 | `rehit_interval` | During AF, hit the same target again every N frames (a barrage). 0 = once. |
-| `gatling_slot` | Place in the light → medium → heavy chain. Weapon attacks only; Skills and specials are NONE. |
-| `required_class` | Skills, Supers and Ultimates: the weapon class needed in hand (either hand of the current weapon set; Fists are MELEE) to start it, and whose weapon it scales with. NONE = Neutral: works with any weapon, scales with the main hand's weapon. Follow-ups use the same class. Weapon moves leave it at NONE. |
-| `is_skill` | A Skill (X / B / Y): costs Mana, deals Skill damage, a heavy cancels into it on contact. |
-| `mana_cost` | Skills only. |
+| `gatling_slot` | Place in the light → medium → heavy chain. Weapon attacks only; Specials, Supers and Ultimates are NONE. |
+| `required_class` | Specials, Supers and Ultimates: the weapon class needed in hand (either hand of the current weapon set; Fists are MELEE) to start it, and whose weapon it scales with. NONE = Neutral: works with any weapon, scales with the main hand's weapon. Follow-ups use the same class. Weapon moves leave it at NONE. |
+| `is_special` | A Special (X / B / Y): costs Mana, deals Special damage, a heavy cancels into it on contact. |
+| `mana_cost` | Specials only. |
 | `projectile` | A `ProjectileData` fired on the first AF frame. The action then has no melee hitbox. |
 | `heal` | Health restored to the user on its first AF frame (Heal). Scales with stats like damage. |
 | `no_hitbox` | The action hits nothing (Heal). |
-| `special_cost` | Bars: 1 for a Super, 3 for an Ultimate. |
-| `is_special` | `true` on Supers, Ultimates and every follow-up they chain into. |
+| `super_cost` | Bars: 1 for a Super, 3 for an Ultimate. |
+| `is_gauge_move` | `true` on Supers, Ultimates and every follow-up they chain into. |
 | `cancels_anything` | The Ultimate: cancels any action, even on whiff. Ultimates only. |
 | `contact_buff` | A `BuffData` applied to the attacker on contact (hit or block). |
 | `self_buff` | A `BuffData` applied to the user on the action's first AF frame, hit or miss. |
@@ -82,8 +82,8 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 | `poise_bonus` | Ranks added when attacked (1: a Normal-rank fighter ignores light attacks). |
 | `cost_percent` | Stamina and Mana costs × this % (25 = 75% cheaper). |
 | `move_speed_percent` | Movement speed in percent (130 = 30% faster). |
-| `action_speed_percent` | Attacks and Skills play their SF and RF this much faster (AF unchanged). |
-| `hit_bonus_damage` | Extra damage on every hit of a weapon attack or Skill (a small lightning strike). |
+| `action_speed_percent` | Attacks and Specials play their SF and RF this much faster (AF unchanged). |
+| `hit_bonus_damage` | Extra damage on every hit of a weapon attack or Special (a small lightning strike). |
 | `refill_stamina`, `refill_mana` | Refill to full when applied. |
 
 ## WeaponData (`scripts/sim/weapon_data.gd`)
@@ -111,7 +111,7 @@ scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
 `strength`, `dexterity`, `endurance`, `intelligence`, `precision`: 0 by default (base damage). For now they only scale damage and heals.
 
 ## FighterStats loadout fields (`scripts/sim/fighter_stats.gd`)
-`weapon` (main hand), `off_hand` (a one-handed weapon or shield: gives the medium and defense next to a main-hand weapon), `weapon_2` and `off_hand_2` (the second weapon set, switched with RT + LT), `dodge`, `skills` (array of 3: X, B, Y), `supers` (array of 2), `ultimate`, `helm`, `gloves`, `chest`, `pants`, `ai`. The player is `data/fighters/player.tres`, the Brigand is `data/fighters/brigand.tres`.
+`weapon` (main hand), `off_hand` (a one-handed weapon or shield: gives the medium and defense next to a main-hand weapon), `weapon_2` and `off_hand_2` (the second weapon set, switched with RT + LT), `dodge`, `specials` (array of 3: X, B, Y), `supers` (array of 2), `ultimate`, `helm`, `gloves`, `chest`, `pants`, `ai`. The player is `data/fighters/player.tres`, the Brigand is `data/fighters/brigand.tres`.
 
 ## Where files go
 
@@ -120,11 +120,11 @@ scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
 | Weapon | `data/weapons/<weapon>/<weapon>.tres` + `light.tres`, `medium.tres`, `heavy.tres`, `parry.tres` | `art/weapons/<weapon id>/weapon.png` |
 | Armor in a set | `data/armor/<set>/<slot>.tres` (`helm`, `gloves`, `chest`, `pants`) | `art/armor/<armor id>/` |
 | Armor not in a set | `data/armor/standalone/<armor id>.tres` | `art/armor/<armor id>/` |
-| Skill | `data/skills/<id>.tres` (+ `<id>_projectile.tres`) | arm motion in `art/human/rig.tres` |
+| Special | `data/specials/<id>.tres` (+ `<id>_projectile.tres`) | arm motion in `art/human/rig.tres` |
 | Super / Ultimate | `data/supers/<id>.tres` (+ projectile, follow-ups, buff) | arm motion in `art/human/rig.tres` |
 
 ## Training catalog (`scripts/game/training_catalog.gd`)
-`data/training_catalog.tres` lists what the Training Room's Loadout tab offers: `weapons`, `armor` (all slots; the tab sorts them), `skills`, `supers`, `ultimates`. Add new content to the matching array. The design-rules test (`test_training_catalog_follows_design_rules`) checks every entry.
+`data/training_catalog.tres` lists what the Training Room's Loadout tab offers: `weapons`, `armor` (all slots; the tab sorts them), `specials`, `supers`, `ultimates`. Add new content to the matching array. The design-rules test (`test_training_catalog_follows_design_rules`) checks every entry.
 
 ## Writing a `.tres` by hand
 Copy the closest existing file and change it. The header names the script class; each referenced resource is an `ext_resource` with a unique id.
@@ -133,7 +133,7 @@ Copy the closest existing file and change it. The header names the script class;
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/skills/fireball_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/specials/fireball_projectile.tres" id="2_projectile"]
 
 [resource]
 script = ExtResource("1_script")
@@ -150,7 +150,7 @@ projectile = ExtResource("2_projectile")
 - Check that every file loads: run the test suites (they preload the data).
 
 ## Art hooks
-- `art/human/rig.tres` `attack_motions` maps an action id to a motion in `motions` (unlisted ids play `default_motion`). A motion is data: `windup` (the swinging arm's pose at the end of SF), `strike` (the poses it sweeps through in AF), `off` (the other arm's pose), and the flags `both` (both arms play the swing), `spin` (the fighter turns through AF) and `barrage` (the arms take turns). Poses are (forward, outward, up) arm directions. Every weapon has its own motions (e.g. `jab` / `hook` / `haymaker`, `thrust` / `spear_lunge`, `staff_jab` / `staff_sweep` / `cast`, `bow_shot` / `bow_power`), as does every Skill, Super and Ultimate.
+- `art/human/rig.tres` `attack_motions` maps an action id to a motion in `motions` (unlisted ids play `default_motion`). A motion is data: `windup` (the swinging arm's pose at the end of SF), `strike` (the poses it sweeps through in AF), `off` (the other arm's pose), and the flags `both` (both arms play the swing), `spin` (the fighter turns through AF) and `barrage` (the arms take turns). Poses are (forward, outward, up) arm directions. Every weapon has its own motions (e.g. `jab` / `hook` / `haymaker`, `thrust` / `spear_lunge`, `staff_jab` / `staff_sweep` / `cast`, `bow_shot` / `bow_power`), as does every Special, Super and Ultimate.
 - Two-handed weapons are held in both hands: one hand holds the butt near the hip and the other grips `two_hand_grip` px up the shaft. The hand nearer the camera holds the butt, so both hands stay in view from every facing. Weapons in `off_hand_held` (the bow) are held in the off hand while the main hand draws.
 - Placeholder art comes from `tools/gen_placeholder_art.py`: add a `draw_<thing>()` function and a `save()` line in `main()`, then run `python3 tools/gen_placeholder_art.py` and `godot --headless --path . --import`. Canvas sizes are fixed (2x): weapon 16×64 (grip at the top), head 56×52, body 56×48, arm 16×44, legs 48×44 (per direction: frame 0 standing, 1 to 4 walking; use `legs_of()`). Draw with the `Pen` helper, in the style of [art-style.md](../design/art-style.md): smooth round shapes, a flat color plus one shade, an ink outline added around each layer. Draw the 5 directions S, SE, E, NE, N; the other 3 are mirrored.
 - Projectiles are drawn as circles by `scripts/game/arena_view.gd` (`_draw_projectiles`), colored by action id (`PROJECTILE_COLORS`); a fast beam (`max_hits` > 1) is drawn with a trail, arrows (`ARROWS`) as arrows, and a projectile that doesn't move (speed 0) as a column of light from the sky. Area attacks get their ring colors from `AREA_COLORS`.

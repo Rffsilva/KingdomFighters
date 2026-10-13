@@ -1,20 +1,20 @@
 ---
 name: new-ultimate
-description: Create a new Ultimate (the 3-bar Special gauge move on RB + LB) for Kingdom Fighters, with frame data, ultimate poise, invulnerability through SF and AF, cancel-anything, buffs, grabs, follow-ups, arm motions, Training Room Character tab entry, tests and docs. Use this whenever the user wants to add, design or prototype an Ultimate, a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don't say "Ultimate" explicitly.
+description: Create a new Ultimate (the 3-bar Super gauge move on RB + LB) for Kingdom Fighters, with frame data, ultimate poise, invulnerability through SF and AF, cancel-anything, buffs, grabs, follow-ups, arm motions, Training Room Character tab entry, tests and docs. Use this whenever the user wants to add, design or prototype an Ultimate, a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don't say "Ultimate" explicitly.
 ---
 
 # New Ultimate
 
 An Ultimate is an `ActionData` that costs **3 bars**, has **ultimate poise** (the only poise that makes Bosses flinch), is **invulnerable during SF and AF**, and **cancels anything**, even on whiff. It's the most extravagant, game-changing move a character has. You'll turn an idea into frame data that sits next to Rage Grab, and build it so the user can try it in the Training Room.
 
-Follow the shared workflow in `docs/content/workflow.md`. Read it first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the "Special Gauge, Supers and Ultimates" section of `docs/design/abilities.md`. This file covers what is specific to Ultimates.
+Follow the shared workflow in `docs/content/workflow.md`. Read it first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the "Super Gauge, Supers and Ultimates" section of `docs/design/skills.md`. This file covers what is specific to Ultimates.
 
 ## Ultimate rules (keep them; changing one is a design decision for the user)
-- **Class** (`required_class`): Martial (1), Magic (2), Incantation (3) or Ranged (4) needs a weapon of that class in hand and scales with it; Neutral (0) works with any weapon and scales with the main hand. Pick the class from the idea (a spell is Magic, a prayer or holy light an Incantation, a weapon technique Martial, a shot Ranged) and say it in the proposal. Follow-ups (`next_action`) get the same class. See the Classes section of `docs/design/abilities.md`.
-- `special_cost = 3`, `stamina_cost = 0`, `mana_cost = 0`, `is_skill = false`.
-- `is_special = true`, `poise = 4` (ULTIMATE), `gatling_slot = 0`, `cancels_anything = true`.
+- **Class** (`required_class`): Martial (1), Magic (2), Incantation (3) or Ranged (4) needs a weapon of that class in hand and scales with it; Neutral (0) works with any weapon and scales with the main hand. Pick the class from the idea (a spell is Magic, a prayer or holy light an Incantation, a weapon technique Martial, a shot Ranged) and say it in the proposal. Follow-ups (`next_action`) get the same class. See the Classes section of `docs/design/skills.md`.
+- `super_cost = 3`, `stamina_cost = 0`, `mana_cost = 0`, `is_special = false`.
+- `is_gauge_move = true`, `poise = 4` (ULTIMATE), `gatling_slot = 0`, `cancels_anything = true`.
 - **Invulnerable during SF and AF**: `invulnerable_from = 0`, `invulnerable_frames = startup + active`.
-- **Follow-ups** (`next_action`) are also `is_special = true` and `poise = 4`, with `special_cost = 0`. Decide with the user whether they stay invulnerable. The design only says the Ultimate itself is invulnerable during SF and AF.
+- **Follow-ups** (`next_action`) are also `is_gauge_move = true` and `poise = 4`, with `super_cost = 0`. Decide with the user whether they stay invulnerable. The design only says the Ultimate itself is invulnerable during SF and AF.
 - Files go in `data/supers/<id>.tres` (Supers and Ultimates share the folder), plus any follow-up, projectile or buff (`data/supers/<buff id>.tres`).
 
 ## What makes it an Ultimate
@@ -52,7 +52,7 @@ Base them on `test_ultimate_needs_three_bars_and_cancels_anything`, `test_ultima
 ## Finish
 Follow workflow steps 6–10:
 - Add the Ultimate to the Training Room catalog's `ultimates`.
-- Add it to the Ultimates table in `abilities.md` (and its buff, if it has one).
+- Add it to the Ultimates table in `skills.md` (and its buff, if it has one).
 - Add a decisions-log entry.
 - Open a draft PR.
 - Offer to give it to the Brigand. The AI uses the Ultimate within `ultimate_max_gap` and follows up after it (`scripts/sim/enemy_ai.gd`, `data/ai/brigand.tres`); check that still fits the new move.

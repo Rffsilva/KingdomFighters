@@ -26,7 +26,7 @@ const ACTIONS := [
 	["light_attack", "Light attack"], ["medium_attack", "Medium attack"],
 	["heavy_attack", "Heavy attack"], ["defense", "Parry / block"], ["dodge", "Dodge"],
 	["weapon_swap", "Switch weapon set"],
-	["skill_x", "Skill 1"], ["skill_b", "Skill 2"], ["skill_y", "Skill 3"],
+	["special_x", "Special 1"], ["special_b", "Special 2"], ["special_y", "Special 3"],
 	["super_1", "Super 1"], ["super_2", "Super 2"], ["ultimate", "Ultimate"],
 	["reset", "Reset positions"], ["step_frame", "Step one frame"],
 ]
@@ -40,8 +40,8 @@ const DEFAULTS := {
 		"dodge": ["k:%d" % KEY_SPACE],
 		# Same shape as the gamepad's RT + LT: heavy + defense.
 		"weapon_swap": ["k:%d" % KEY_I, "k:%d" % KEY_K],
-		"skill_x": ["k:%d" % KEY_1], "skill_b": ["k:%d" % KEY_2], "skill_y": ["k:%d" % KEY_3],
-		# Same shapes as the gamepad: dodge + skill 1, skill 2 + skill 3, light + medium.
+		"special_x": ["k:%d" % KEY_1], "special_b": ["k:%d" % KEY_2], "special_y": ["k:%d" % KEY_3],
+		# Same shapes as the gamepad: dodge + special 1, special 2 + special 3, light + medium.
 		"super_1": ["k:%d" % KEY_SPACE, "k:%d" % KEY_1],
 		"super_2": ["k:%d" % KEY_2, "k:%d" % KEY_3],
 		"ultimate": ["k:%d" % KEY_J, "k:%d" % KEY_L],
@@ -55,7 +55,7 @@ const DEFAULTS := {
 		"heavy_attack": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT], "defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 		"dodge": ["b:%d" % JOY_BUTTON_A],
 		"weapon_swap": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT, "a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
-		"skill_x": ["b:%d" % JOY_BUTTON_X], "skill_b": ["b:%d" % JOY_BUTTON_B], "skill_y": ["b:%d" % JOY_BUTTON_Y],
+		"special_x": ["b:%d" % JOY_BUTTON_X], "special_b": ["b:%d" % JOY_BUTTON_B], "special_y": ["b:%d" % JOY_BUTTON_Y],
 		"super_1": ["b:%d" % JOY_BUTTON_A, "b:%d" % JOY_BUTTON_X],
 		"super_2": ["b:%d" % JOY_BUTTON_B, "b:%d" % JOY_BUTTON_Y],
 		"ultimate": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER, "b:%d" % JOY_BUTTON_LEFT_SHOULDER],
@@ -118,7 +118,7 @@ func set_binding(device: int, action: String, codes: Array) -> void:
 ##
 ## A chord that completes this poll swallows the single-input actions of
 ## its own inputs pressed in the same poll: with Super 1 on A + X, pressing X
-## while holding A gives Super 1, not Skill 1.
+## while holding A gives Super 1, not Special 1.
 func evaluate(held_codes: Dictionary) -> Dictionary:
 	var result := {}
 	for entry in ACTIONS:

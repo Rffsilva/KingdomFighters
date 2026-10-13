@@ -117,10 +117,10 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	var w := weapon_of(f)
 	if input.defense and w.defense:
 		return w.defense
-	var skill_buttons := [input.skill_x, input.skill_b, input.skill_y]
-	for k in mini(skill_buttons.size(), f.stats.skills.size()):
-		if skill_buttons[k] and f.stats.skills[k]:
-			return f.stats.skills[k]
+	var special_buttons := [input.special_x, input.special_b, input.special_y]
+	for k in mini(special_buttons.size(), f.stats.specials.size()):
+		if special_buttons[k] and f.stats.specials[k]:
+			return f.stats.specials[k]
 	if input.heavy_attack and w.heavy_attack:
 		return w.heavy_attack
 	# Right after a blocked hit, the medium attack is the block's guard counter.
@@ -191,8 +191,8 @@ func has_class_for(f: FighterState, a: ActionData) -> bool:
 
 
 ## The weapon whose scaling `a` uses: the weapon the move comes from, for a
-## weapon attack; the held weapon of its class, for a class ability; the main
-## hand's weapon, for a Neutral ability.
+## weapon attack; the held weapon of its class, for a class Skill; the main
+## hand's weapon, for a Neutral Skill.
 func scaling_weapon(f: FighterState, a: ActionData) -> WeaponData:
 	var held := held_weapons(f)
 	for w in held:
@@ -228,7 +228,7 @@ func buffer_frames_early(a: ActionData) -> int:
 ## gatling_follow_up): only that cancels an attack into the next one.
 func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 	if (f.stamina_milli < stamina_cost_milli(f, a) or f.mana_milli < mana_cost_milli(f, a)
-			or f.special_milli < special_cost_milli(a)):
+			or f.super_milli < super_cost_milli(a)):
 		return false
 	if a.is_guard_counter and not in_guard_cancel(f):
 		return false
@@ -248,10 +248,10 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 				and f.hit_landed)
 			# The weapon swap (RT + LT) replaces an action still in its SF:
 			# the two-button input rule.
-			var swap_cancel := (a.kind == ActionData.Kind.WEAPON_SWAP and not f.action.is_special
+			var swap_cancel := (a.kind == ActionData.Kind.WEAPON_SWAP and not f.action.is_gauge_move
 				and f.phase() == FighterState.Phase.STARTUP)
-			return (dodge_cancel or swap_cancel or (chain and is_gatling(f, a)) or is_skill_cancel(f, a)
-				or is_special_cancel(f, a))
+			return (dodge_cancel or swap_cancel or (chain and is_gatling(f, a)) or is_special_cancel(f, a)
+				or is_gauge_cancel(f, a))
 	return false
 
 
@@ -286,10 +286,10 @@ func gatling_follow_up(f: FighterState, a: ActionData) -> ActionData:
 	return null
 
 
-## Whether starting skill `a` now would cancel a heavy attack: the heavy made
-## contact and is in its AF. The skill continues the chain.
-func is_skill_cancel(f: FighterState, a: ActionData) -> bool:
-	return (a.is_skill
+## Whether starting special `a` now would cancel a heavy attack: the heavy made
+## contact and is in its AF. The special continues the chain.
+func is_special_cancel(f: FighterState, a: ActionData) -> bool:
+	return (a.is_special
 		and f.status == FighterState.Status.ACTION
 		and f.action.kind == ActionData.Kind.ATTACK
 		and f.action.gatling_slot == ActionData.GatlingSlot.HEAVY
@@ -302,12 +302,12 @@ func is_skill_cancel(f: FighterState, a: ActionData) -> bool:
 ## - a Super cancels any dodge at any point, a heavy attack on contact (in
 ##   its AF), and any action still in its SF (the two-button input rule: the
 ##   second button replaces the action the first one started).
-func is_special_cancel(f: FighterState, a: ActionData) -> bool:
-	if a.special_cost <= 0 or f.status != FighterState.Status.ACTION:
+func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
+	if a.super_cost <= 0 or f.status != FighterState.Status.ACTION:
 		return false
 	if a.cancels_anything:
 		return true
-	if f.action.is_special:
+	if f.action.is_gauge_move:
 		return false
 	if f.action.kind == ActionData.Kind.DODGE or f.phase() == FighterState.Phase.STARTUP:
 		return true
@@ -321,7 +321,7 @@ func is_special_cancel(f: FighterState, a: ActionData) -> bool:
 ## everything cheaper.
 func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.stamina_cost * 1000
-	if is_gatling(f, a) or is_skill_cancel(f, a):
+	if is_gatling(f, a) or is_special_cancel(f, a):
 		cost = cost * config.gatling_stamina_percent / 100
 	return _apply_cost_buff(f, cost)
 
@@ -330,12 +330,12 @@ func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 	return _apply_cost_buff(f, a.mana_cost * 1000)
 
 
-func special_cost_milli(a: ActionData) -> int:
-	return a.special_cost * config.special_bar_size * 1000
+func super_cost_milli(a: ActionData) -> int:
+	return a.super_cost * config.super_bar_size * 1000
 
 
-func special_max_milli() -> int:
-	return config.special_bars * config.special_bar_size * 1000
+func super_max_milli() -> int:
+	return config.super_bars * config.super_bar_size * 1000
 
 
 func _apply_cost_buff(f: FighterState, cost: int) -> int:
@@ -346,7 +346,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	var stamina := stamina_cost_milli(f, a)
 	var mana := mana_cost_milli(f, a)
 	var from_attack := f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK
-	if is_gatling(f, a) or is_skill_cancel(f, a) or (is_special_cancel(f, a) and from_attack and f.contact):
+	if is_gatling(f, a) or is_special_cancel(f, a) or (is_gauge_cancel(f, a) and from_attack and f.contact):
 		f.chain_length += 1
 	else:
 		f.chain_length = 1
@@ -358,7 +358,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 			f.chain_start = weapon_of(f).medium_attack
 	# A Super, Ultimate or weapon swap replacing an action still in its SF gives back what
 	# that action cost: it never came out.
-	if ((a.special_cost > 0 or a.kind == ActionData.Kind.WEAPON_SWAP) and f.status == FighterState.Status.ACTION
+	if ((a.super_cost > 0 or a.kind == ActionData.Kind.WEAPON_SWAP) and f.status == FighterState.Status.ACTION
 			and f.phase() == FighterState.Phase.STARTUP):
 		f.stamina_milli += f.paid_stamina_milli
 		f.mana_milli += f.paid_mana_milli
@@ -368,7 +368,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	_enter_action(f, a)
 	f.stamina_milli -= stamina
 	f.mana_milli -= mana
-	f.special_milli -= special_cost_milli(a)
+	f.super_milli -= super_cost_milli(a)
 	f.paid_stamina_milli = stamina
 	f.paid_mana_milli = mana
 
@@ -541,19 +541,19 @@ func _resolve_hits() -> void:
 				f.chain_poise = a.poise
 		# Stats scale the damage (see scaling_weapon), then armor reduces it.
 		var damage_milli := after_defense_milli(scaled_milli(a.damage, r.bonus), t)
-		# A buff can add a small lightning strike to weapon attacks and Skills.
-		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_special else 0
+		# A buff can add a small lightning strike to weapon attacks and Specials.
+		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_gauge_move else 0
 		if bonus > 0:
 			damage_milli += damage_after_defense_milli(bonus, t)
 		t.health_milli = maxi(0, t.health_milli - damage_milli)
-		# Weapon attack damage restores Mana; Skill damage doesn't. Both fill
-		# the Special gauge; Supers and Ultimates fill nothing.
-		if not a.is_skill and not a.is_special:
+		# Weapon attack damage restores Mana; Special damage doesn't. Both fill
+		# the Super gauge; Supers and Ultimates fill nothing.
+		if not a.is_special and not a.is_gauge_move:
 			f.mana_milli = mini(f.stats.max_mana * 1000,
 				f.mana_milli + damage_milli * config.mana_gain_percent / 100)
-		if not a.is_special:
-			f.special_milli = mini(special_max_milli(),
-				f.special_milli + damage_milli * config.special_gain_percent / 100)
+		if not a.is_gauge_move:
+			f.super_milli = mini(super_max_milli(),
+				f.super_milli + damage_milli * config.super_gain_percent / 100)
 		t.parry_immunity_ticks = 0
 		var e := _event(r)
 		e["damage"] = (damage_milli + 500) / 1000
@@ -708,7 +708,7 @@ func after_defense_milli(damage_milli: int, t: FighterState) -> int:
 ## The poise the fighter's current attack hits with: a gatling chain keeps the
 ## poise of its first attack that hit.
 func attack_poise(f: FighterState) -> int:
-	if f.action.is_special:
+	if f.action.is_gauge_move:
 		return f.action.poise
 	if f.chain_poise >= 0:
 		return f.chain_poise
@@ -813,8 +813,8 @@ func _advance_timers(f: FighterState) -> void:
 		f.stamina_milli = f.stats.max_stamina * 1000
 	if f.stats.infinite_mana:
 		f.mana_milli = f.stats.max_mana * 1000
-	if f.stats.infinite_special:
-		f.special_milli = special_max_milli()
+	if f.stats.infinite_super:
+		f.super_milli = super_max_milli()
 
 	if f.buffer_ticks > 0 and not frozen:
 		f.buffer_ticks -= 1
@@ -823,11 +823,11 @@ func _advance_timers(f: FighterState) -> void:
 
 
 ## A faster action speed (a buff) skips some SF and RF frames of attacks and
-## Skills: never AF frames, or the first AF frame, so hits, projectiles and
+## Specials: never AF frames, or the first AF frame, so hits, projectiles and
 ## cancel windows are unchanged.
 func _speed_up(f: FighterState) -> void:
 	var a := f.action
-	if f.buff == null or f.buff.action_speed_percent <= 100 or a.kind != ActionData.Kind.ATTACK or a.is_special:
+	if f.buff == null or f.buff.action_speed_percent <= 100 or a.kind != ActionData.Kind.ATTACK or a.is_gauge_move:
 		return
 	f.speed_carry += f.buff.action_speed_percent - 100
 	if f.speed_carry < 100:

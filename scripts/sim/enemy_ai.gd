@@ -34,7 +34,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# Mid-attack, once it made contact: a heavy may end in a melee Super;
 	# anything else may gatling, by pressing the chain's first attack again.
 	if f.status == FighterState.Status.ACTION:
-		if f.action.is_special:
+		if f.action.is_gauge_move:
 			f.ai_followup_armed = true
 		if (f.action.kind == ActionData.Kind.ATTACK and f.contact
 				and f.ai_combo_serial != f.action_serial):
@@ -125,7 +125,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# Super from range.
 	if f.ai_intent == null:
 		var ult := f.stats.ultimate
-		if (ult and _can_use_special(sim, f, ult) and gap <= p.ultimate_max_gap
+		if (ult and _can_use_gauge_move(sim, f, ult) and gap <= p.ultimate_max_gap
 				and sim.roll_percent() < p.ultimate_percent):
 			f.ai_mode = Mode.SUPER
 			_start_attack(sim, f, input, ult, toward)
@@ -187,14 +187,14 @@ static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterSta
 ## (`ranged`), or a melee one.
 static func _super(sim: CombatSim, f: FighterState, ranged: bool) -> ActionData:
 	for a in f.stats.supers:
-		if a and (a.projectile != null) == ranged and _can_use_special(sim, f, a):
+		if a and (a.projectile != null) == ranged and _can_use_gauge_move(sim, f, a):
 			return a
 	return null
 
 
 ## Enough bars for Super or Ultimate `a`, and a weapon of its class in hand.
-static func _can_use_special(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
-	return f.special_milli >= sim.special_cost_milli(a) and sim.has_class_for(f, a)
+static func _can_use_gauge_move(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
+	return f.super_milli >= sim.super_cost_milli(a) and sim.has_class_for(f, a)
 
 
 static func _is_attacking(f: FighterState) -> bool:

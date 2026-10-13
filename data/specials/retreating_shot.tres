@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/skills/retreating_shot_arrow.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/specials/retreating_shot_arrow.tres" id="2_projectile"]
 
 [resource]
 script = ExtResource("1_script")
@@ -18,7 +18,7 @@ blockstun = 8
 poise = 0
 hitstop = 8
 required_class = 4
-is_skill = true
+is_special = true
 mana_cost = 20
 push_distance = 8
 push_frames = 6
