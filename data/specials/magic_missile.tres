@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/magic_missile_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"magic_missile"
+display_name = "Magic Missile"
+kind = 0
+startup = 8
+active = 2
+recovery = 14
+stamina_cost = 8
+damage = 7
+hitstun = 18
+blockstun = 6
+poise = 0
+hitstop = 8
+required_class = 2
+is_special = true
+mana_cost = 20
+push_distance = 8
+push_frames = 6
+projectile = ExtResource("2_projectile")

@@ -3,7 +3,7 @@
 **Skills** is the group name for a fighter's **Specials** (X / B / Y, cost Mana and Stamina), **Supers** (1 bar of the Super gauge) and **Ultimates** (3 bars).
 
 ## Loadout
-- Each character equips **3 Specials** (X, B, Y), **2 Supers** (A + X, B + Y) and **1 Ultimate** (RB + LB).
+- Each character equips **3 Specials** (X, B, Y), **2 Supers** (A + X, B + Y) and **1 Ultimate** (RB + LB) **per weapon set**: switching weapon sets (RT + LT) also switches the Skills, so a fighter carries up to 6 Specials, 4 Supers and 2 Ultimates. An empty set 2 slot keeps set 1's Skill in that slot (**Proposed**, built in the prototype).
 
 ## Acquisition (roguelike offers)
 - At each unlock, the player is **offered 3 random choices and picks 1** (3 is a variable). Offers are drawn from a pool, and each option's chance to appear comes from a **formula based on the character's stats**.
@@ -101,3 +101,45 @@ Each character equips one Ultimate; the Training Room's Character tab picks betw
 - **Stamina and Mana costs are 75% lower.**
 - **Stamina and Mana refill to full** when it starts.
 - Only starts **on contact**: a whiffed Rage Grab gives nothing.
+
+## Preset characters (prototype)
+The Training Room's **Presets** tab loads two ready-made characters; the Training Room starts as the **Barbarian**. Each has its class's three weapons (the two one-handed ones together in set 1, the two-handed one in set 2), 30 in its stat, and 6 Specials, 4 Supers and 2 Ultimates (3 / 2 / 1 per weapon set). New Skills below are **Proposed** first passes. Data: `data/presets/`.
+
+| | Barbarian (Strength 30) | Wizard (Intelligence 30) |
+|---|---|---|
+| **Set 1** | War Hammer + Round Shield | Wand + Catalyst |
+| Specials | Ground Slam, **Shoulder Charge**, **War Cry** | **Magic Missile**, **Blink**, Arcane Orb |
+| Supers, Ultimate | **Earthsplitter**, Whirlwind; Rage Grab | **Arcane Barrage**, Super Fireball; **Singularity** |
+| **Set 2** | Greatmaul | Staff |
+| Specials | **Skull Splitter**, Cyclone Slash, **Earthquake** | Fireball, Arcane Nova, **Arcane Rune** |
+| Supers, Ultimate | **Bone Crusher**, **Mountain Breaker**; **Titan's Wrath** | **Meteor**, **Arcane Storm**; **Archmage** |
+
+Armor: the Barbarian wears the Brigand Chief's Iron Helm and the leather gloves, jerkin and trousers; the Wizard the leather set without a helm.
+
+### New Specials
+| Special | Class | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|---|
+| **Shoulder Charge** | Martial | 10 / 6 / 20 | 25 | 15 | 14 | Medium | Charges **120 px**, stops on contact, push 60. Hitstun 28. (No hyperarmor yet: that would be a new mechanic.) |
+| **War Cry** | Martial | 20 / 4 / 20 | 35 | 10 | | | A roar: **War Cry** buff for 8 s, **+1 poise** (lights no longer make the user flinch) and +10% movement. Hits nothing. |
+| **Skull Splitter** | Martial | 20 / 4 / 26 | 30 | 20 | 26 | Heavy | Leaps **110 px** into an overhead smash (reach 50), push 40. |
+| **Earthquake** | Martial | 16 / 6 / 30 | 40 | 18 | 14 | Medium | The ground shakes **all around** (radius 96), **hitstun 40**, push 20. |
+| **Magic Missile** | Magic | 8 / 2 / 14 | 20 | 8 | 7 | Light | A fast, cheap bolt (720 px/s, 480 px). |
+| **Blink** | Magic | 3 / 6 / 14 | 25 | 10 | | | Flashes **160 px** along the stick, **through fighters**, **invulnerable** for its SF and AF. Hits nothing. The closest fit to a teleport. |
+| **Arcane Rune** | Magic | 18 / 2 / 18 | 30 | 12 | 14 | Medium | A **rune trap** on a spot **120 px ahead** that lasts **2 s** (radius 20) and goes off on the first fighter to step in. Hitstun 34. |
+
+### New Supers (1 bar, super poise, invulnerable during SF)
+| Super | Class | SF / AF / RF | Damage | What it does |
+|---|---|---|---|---|
+| **Earthsplitter** | Martial | 16 / 2 / 30 | 3 × 12 | A **quake runs along the ground** (360 px/s, 300 px, radius 24), hitting up to 3 times. |
+| **Bone Crusher** | Martial | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 5 / 32 | 10 + 10 + 20 | Three blows, each a follow-up of the last, as one combo; the last sends the target 100 px away. |
+| **Mountain Breaker** | Martial | 22 / 6 / 30 | 34 | Leaps **120 px** (through fighters) into a slam **all around** (radius 80), push 60. |
+| **Arcane Barrage** | Magic | 14 / 2 / 4 → 4 / 2 / 4 → 4 / 2 / 26 | 11 + 11 + 13 | Three arcane bolts in a row (540 px/s, 450 px). |
+| **Meteor** | Magic | 24 / 8 / 26 | 40 | A meteor comes down on a spot **180 px ahead** (radius 48), push 50. Misses anything close. |
+| **Arcane Storm** | Magic | 10 / 24 / 26 | 5 × 7 | A storm **all around** the Wizard (radius 90), hitting every 5 frames. |
+
+### New Ultimates (3 bars, ultimate poise, invulnerable during SF and AF, cancel anything)
+| Ultimate | Class | SF / AF / RF | Damage | What it does |
+|---|---|---|---|---|
+| **Titan's Wrath** | Martial | 12 / 8 / 28 | 30 | A giant slam **all around** (radius 120) that **pulls targets in** (−20) with **hitstun 56** for a follow-up. Then the **Titan** buff, hit or miss: 15 s, **+2 poise** (lights and mediums don't flinch), costs −50%, +15% movement, Stamina refilled. |
+| **Singularity** | Magic | 16 / 30 / 0, then the burst 2 / 4 / 30 | 5 × 3 + 30 | A void **pulls everything in** (radius 140, every 6 frames), then **explodes** (radius 120, push 120). |
+| **Archmage** | Magic | 12 / 6 / 24 | 22 | An arcane burst **all around** (radius 110, push 70), then the **Archmage** buff, hit or miss: 20 s, costs −50%, attacks and Specials 20% faster, Mana refilled. |

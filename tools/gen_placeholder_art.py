@@ -3,7 +3,7 @@ docs/design/art-style.md): Cult of the Lamb proportions and ink outlines on
 Elden Ring gear. A base human in 4 parts (head, body, arms, legs), a Normal
 leather armor set and the Brigand Chief's Iron Helm drawn on top of those
 parts, a club, a spear, an arming sword, a round shield, a staff, a sacred
-mace and a hunting bow. Real hand-drawn art replaces these files later; the
+mace, a hunting bow, a war hammer, a greatmaul, a wand and a catalyst. Real hand-drawn art replaces these files later; the
 file names and canvas sizes are the contract with the game (see
 art/human/rig.tres).
 
@@ -476,6 +476,60 @@ def draw_hunting_bow():
     return p.finish()
 
 
+def draw_war_hammer():
+    p = Pen(WEAPON)
+    w, h = WEAPON
+    p.rect([w / 2 - 2, 1, w / 2 + 2, h - 18], WOOD, radius=1.5)
+    p.rect([w / 2 - 3, 8, w / 2 + 3, 16], STRAP, radius=1)
+    p.rect([w / 2 - 7.5, h - 22, w / 2 + 7.5, h - 3], IRON, radius=2.5)
+    p.rect([w / 2 - 7.5, h - 22, w / 2 + 7.5, h - 17], IRON_SHADE, radius=2)
+    p.line([(w / 2 - 4, h - 14), (w / 2 + 4, h - 14)], IRON_SHADE, 1)
+    p.ellipse([w / 2 - 5, h - 12, w / 2 - 2, h - 9], IRON_LIGHT, line=0)
+    return p.finish()
+
+
+GREATMAUL = (28, 92)
+
+
+def draw_greatmaul():
+    p = Pen(GREATMAUL)
+    w, h = GREATMAUL
+    p.rect([w / 2 - 2.5, 1, w / 2 + 2.5, h - 26], WOOD_SHADE, radius=2)
+    for y in (10, 30):
+        p.rect([w / 2 - 3.5, y, w / 2 + 3.5, y + 7], STRAP, radius=1)
+    p.rect([w / 2 - 13, h - 32, w / 2 + 13, h - 3], IRON, radius=4)
+    p.rect([w / 2 - 13, h - 32, w / 2 + 13, h - 25], IRON_SHADE, radius=3)
+    p.rect([w / 2 - 4, h - 25, w / 2 + 4, h - 3], IRON_SHADE, radius=1, line=0)
+    p.ellipse([w / 2 - 10, h - 20, w / 2 - 6, h - 16], IRON_LIGHT, line=0)
+    p.ellipse([w / 2 + 6, h - 20, w / 2 + 10, h - 16], IRON_LIGHT, line=0)
+    return p.finish()
+
+
+def draw_wand():
+    p = Pen(WEAPON)
+    w, h = WEAPON
+    p.rect([w / 2 - 2.5, 1, w / 2 + 2.5, 14], STRAP, radius=1.5)
+    p.ellipse([w / 2 - 3.5, 12, w / 2 + 3.5, 18], GOLD)
+    p.poly([(w / 2 - 2, 17), (w / 2 + 2, 17), (w / 2 + 1, h - 14), (w / 2 - 1, h - 14)], WOOD)
+    p.ellipse([w / 2 - 4.5, h - 17, w / 2 + 4.5, h - 8], ARCANE)
+    p.ellipse([w / 2 - 2.5, h - 15, w / 2, h - 12.5], ARCANE_LIGHT, line=0)
+    return p.finish()
+
+
+CATALYST = (24, 40)
+
+
+def draw_catalyst():
+    p = Pen(CATALYST)
+    w, h = CATALYST
+    p.rect([w / 2 - 2.5, 1, w / 2 + 2.5, 12], STRAP, radius=1.5)
+    p.chord([w / 2 - 8, 8, w / 2 + 8, 22], 0, 180, GOLD)
+    p.ellipse([w / 2 - 9, 14, w / 2 + 9, h - 4], ARCANE)
+    p.poly([(w / 2, 17), (w / 2 + 5, h / 2 + 5), (w / 2, h - 7), (w / 2 - 5, h / 2 + 5)], ARCANE_LIGHT)
+    p.ellipse([w / 2 - 6, 18, w / 2 - 3, 21], SHINE, line=0)
+    return p.finish()
+
+
 def main():
     for d in DIRS:
         save(draw_base_head(d), "human", "base", f"head_{d}.png")
@@ -495,6 +549,10 @@ def main():
     save(draw_staff(), "weapons", "staff", "weapon.png")
     save(draw_sacred_mace(), "weapons", "sacred_mace", "weapon.png")
     save(draw_hunting_bow(), "weapons", "hunting_bow", "weapon.png")
+    save(draw_war_hammer(), "weapons", "war_hammer", "weapon.png")
+    save(draw_greatmaul(), "weapons", "greatmaul", "weapon.png")
+    save(draw_wand(), "weapons", "wand", "weapon.png")
+    save(draw_catalyst(), "weapons", "catalyst", "weapon.png")
 
 
 if __name__ == "__main__":

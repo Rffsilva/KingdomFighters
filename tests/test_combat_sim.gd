@@ -24,6 +24,18 @@ const RAGE_GRAB: ActionData = preload("res://data/supers/rage_grab.tres")
 const WHIRLWIND: ActionData = preload("res://data/supers/whirlwind.tres")
 const ENRAGED: BuffData = preload("res://data/supers/enraged.tres")
 const THUNDER_GOD: ActionData = preload("res://data/supers/thunder_god.tres")
+const BARBARIAN: FighterStats = preload("res://data/presets/barbarian.tres")
+const WIZARD: FighterStats = preload("res://data/presets/wizard.tres")
+const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
+const GREATMAUL: WeaponData = preload("res://data/weapons/greatmaul/greatmaul.tres")
+const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
+const CATALYST: WeaponData = preload("res://data/weapons/catalyst/catalyst.tres")
+const BLINK: ActionData = preload("res://data/specials/blink.tres")
+const WAR_CRY: ActionData = preload("res://data/specials/war_cry.tres")
+const BONE_CRUSHER: ActionData = preload("res://data/supers/bone_crusher.tres")
+const ARCANE_BARRAGE: ActionData = preload("res://data/supers/arcane_barrage.tres")
+const SINGULARITY: ActionData = preload("res://data/supers/singularity.tres")
+const TITANS_WRATH: ActionData = preload("res://data/supers/titans_wrath.tres")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -190,6 +202,17 @@ func _init() -> void:
 		test_heal_restores_scaled_health,
 		test_retreating_shot_backs_off_then_fires,
 		test_pinning_shot_links_into_a_quick_shot,
+		test_weapon_set_2_has_its_own_skills,
+		test_empty_set_2_skill_slots_use_set_1,
+		test_presets_can_use_all_their_skills,
+		test_barbarian_is_the_first_preset,
+		test_preset_weapons_full_gatling_is_a_true_combo,
+		test_blink_passes_through_untouchable,
+		test_war_cry_shrugs_off_lights,
+		test_bone_crusher_three_blows_combo,
+		test_arcane_barrage_fires_three_bolts,
+		test_singularity_pulls_in_then_bursts,
+		test_titans_wrath_buffs_the_user_hit_or_miss,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -2804,3 +2827,198 @@ func test_pinning_shot_links_into_a_quick_shot() -> void:
 		_run(sim, 1, schedule)
 		most = maxi(most, dummy.combo_hits)
 	_check(most == 2, "pinning shot, quick shot: a 2-hit combo (got %d)" % most)
+
+
+# --- Presets (Barbarian and Wizard) ---
+
+## The player with preset `p`'s weapons, armor and Skills, its stats at 0 so
+## damage stays unscaled; dummy (no AI) `distance` px to the east.
+func _preset_sim(p: FighterStats, distance := 50) -> CombatSim:
+	var sim := _make_sim(distance)
+	var s := sim.fighters[0].stats
+	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
+			"specials_2", "supers_2", "ultimate_2"]:
+		s.set(field, p.get(field))
+	return sim
+
+
+func test_weapon_set_2_has_its_own_skills() -> void:
+	var sim := _preset_sim(BARBARIAN, 400)
+	var player := sim.fighters[0]
+	player.super_milli = sim.super_max_milli()
+	_check(player.specials() == BARBARIAN.specials and player.ultimate() == BARBARIAN.ultimate,
+		"set 1 uses the set 1 Skills")
+	_run(sim, 1, {0: [_input("x"), null]})
+	_check(player.action == BARBARIAN.specials[0], "X starts set 1's Special")
+	sim = _preset_sim(BARBARIAN, 400)
+	player = sim.fighters[0]
+	_run(sim, 40, {0: [_input("swap"), null]})
+	_check(player.weapon_set == 1, "switched to set 2")
+	_check(player.specials() == BARBARIAN.specials_2 and player.supers() == BARBARIAN.supers_2
+		and player.ultimate() == BARBARIAN.ultimate_2, "set 2 uses the set 2 Skills")
+	_run(sim, 1, {sim.tick: [_input("x"), null]})
+	_check(player.action == BARBARIAN.specials_2[0], "X starts set 2's Special")
+
+
+func test_empty_set_2_skill_slots_use_set_1() -> void:
+	var s: FighterStats = PLAYER.duplicate()
+	s.specials_2 = [null, GROUND_SLAM]
+	s.supers_2 = []
+	var set_2 := s.specials_of(1)
+	_check(set_2.size() == 3 and set_2[0] == s.specials[0] and set_2[1] == GROUND_SLAM and set_2[2] == s.specials[2],
+		"empty Special slots keep set 1's")
+	_check(s.supers_of(1) == s.supers and s.ultimate_of(1) == s.ultimate, "no set 2 Supers or Ultimate: set 1's")
+	_check(s.specials_of(0) == s.specials, "set 1 is unchanged")
+
+
+func test_presets_can_use_all_their_skills() -> void:
+	for p in CATALOG.presets:
+		var sim := _preset_sim(p)
+		var f := sim.fighters[0]
+		for set in 2:
+			f.weapon_set = set
+			var skills: Array[ActionData] = []
+			skills.append_array(f.specials())
+			skills.append_array(f.supers())
+			skills.append(f.ultimate())
+			_check(skills.size() == 6 and not skills.has(null), "%s set %d has 3 Specials, 2 Supers and an Ultimate"
+				% [p.display_name, set + 1])
+			for a in skills:
+				if a:
+					_check(sim.has_class_for(f, a), "%s set %d can use %s" % [p.display_name, set + 1, a.display_name])
+		var all := {}
+		for a in p.specials + p.specials_2 + p.supers + p.supers_2 + [p.ultimate, p.ultimate_2]:
+			all[a] = true
+		_check(all.size() == 12, "%s has 12 different Skills" % p.display_name)
+		_check(p.main_hand(0) and p.off_hand_of(0) and not p.main_hand(0).two_handed
+			and not p.off_hand_of(0).two_handed, "%s: set 1 is two one-handed weapons" % p.display_name)
+		_check(p.main_hand(1) and p.main_hand(1).two_handed, "%s: set 2 is a two-handed weapon" % p.display_name)
+
+
+func test_barbarian_is_the_first_preset() -> void:
+	_check(CATALOG.presets.size() == 2 and CATALOG.presets[0] == BARBARIAN and CATALOG.presets[1] == WIZARD,
+		"the Barbarian, then the Wizard")
+
+
+func test_preset_weapons_full_gatling_is_a_true_combo() -> void:
+	for w in [WAR_HAMMER, GREATMAUL, WAND, CATALYST]:
+		var sim := _make_sim(50)
+		sim.fighters[0].stats.weapon = w
+		sim.fighters[0].stats.off_hand = null
+		var dummy := sim.fighters[1]
+		var light: ActionData = w.light_attack
+		var medium: ActionData = w.medium_attack
+		var heavy: ActionData = w.heavy_attack
+		var light_hit := light.startup
+		var medium_hit := light_hit + light.hitstop + medium.startup
+		var schedule := {
+			0: [_input("light"), null],
+			light_hit + 1: [_input("light"), null],
+			medium_hit + 1: [_input("light"), null],
+		}
+		var total := light.damage + medium.damage + heavy.damage
+		var escaped := false
+		for _i in 120:
+			_run(sim, 1, schedule)
+			if dummy.health() == dummy.stats.max_health - total:
+				break
+			if sim.tick > light_hit and dummy.status != FighterState.Status.HITSTUN:
+				escaped = true
+		_check(not escaped, "%s: the dummy stays in hitstun until the heavy hits" % w.display_name)
+		_check(dummy.health() == dummy.stats.max_health - total, "%s: all three attacks hit" % w.display_name)
+
+
+func test_blink_passes_through_untouchable() -> void:
+	var sim := _preset_sim(WIZARD, 50)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var strike := DUMMY.weapon.light_attack
+	var events := _run(sim, 40, {
+		0: [null, _input("light", 4)],
+		strike.startup - 1: [_input("b"), null],
+	})
+	_check(_has_event(events, "evade"), "the strike went through the blink")
+	_check(player.health() == player.stats.max_health, "no damage taken")
+	_check(player.pos.x > dummy.pos.x, "ended up behind the dummy")
+	_check(dummy.health() == dummy.stats.max_health, "Blink deals no damage")
+
+
+func test_war_cry_shrugs_off_lights() -> void:
+	var sim := _preset_sim(BARBARIAN, 50)
+	var player := sim.fighters[0]
+	sim.fighters[1].stats.weapon = FISTS
+	_run(sim, WAR_CRY.total_frames(), {0: [_input("y"), null]})
+	_check(player.buff == WAR_CRY.self_buff, "War Cry buffs the user")
+	var strike := FISTS.light_attack
+	_run(sim, strike.startup + 1, {sim.tick: [null, _input("light", 4)]})
+	_check(player.health() < player.stats.max_health, "the light still deals damage")
+	_check(player.status != FighterState.Status.HITSTUN, "but doesn't make the user flinch")
+
+
+func test_bone_crusher_three_blows_combo() -> void:
+	var sim := _preset_sim(BARBARIAN, 60)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	player.weapon_set = 1
+	player.super_milli = sim.super_max_milli()
+	var second := BONE_CRUSHER.next_action
+	var finisher := second.next_action
+	var total := BONE_CRUSHER.damage + second.damage + finisher.damage
+	var first_hit := -1
+	var escaped := false
+	var events: Array[Dictionary] = []
+	for _i in 120:
+		events.append_array(_run(sim, 1, {0: [_input("s1"), null]}))
+		if first_hit < 0 and dummy.health() < dummy.stats.max_health:
+			first_hit = sim.tick
+		if dummy.health() == dummy.stats.max_health - total:
+			break
+		if first_hit >= 0 and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+	_check(events.filter(func(e): return e.type == "hit").size() == 3, "three blows hit")
+	_check(dummy.health() == dummy.stats.max_health - total, "all damage (%d)" % total)
+	_check(not escaped, "the dummy stays in hitstun through all three blows")
+
+
+func test_arcane_barrage_fires_three_bolts() -> void:
+	var sim := _preset_sim(WIZARD, 200)
+	var dummy := sim.fighters[1]
+	sim.fighters[0].super_milli = sim.super_max_milli()
+	var events := _run(sim, 120, {0: [_input("s1"), null]})
+	var second := ARCANE_BARRAGE.next_action
+	var third := second.next_action
+	_check(events.filter(func(e): return e.type == "hit").size() == 3, "three bolts hit")
+	_check(dummy.health() == dummy.stats.max_health - ARCANE_BARRAGE.damage - second.damage - third.damage,
+		"all damage")
+
+
+func test_singularity_pulls_in_then_bursts() -> void:
+	var sim := _preset_sim(WIZARD, 150)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	player.super_milli = sim.super_max_milli()
+	var x := dummy.pos.x
+	var events := _run(sim, SINGULARITY.startup + SINGULARITY.active, {0: [_input("ult"), null]})
+	_check(dummy.pos.x < x, "pulled in during the AF")
+	var closest := dummy.pos.x
+	while player.action == SINGULARITY:
+		events.append_array(_run(sim, 1))
+		closest = mini(closest, dummy.pos.x)
+	events.append_array(_run(sim, 60))
+	var pulls := (SINGULARITY.active + SINGULARITY.rehit_interval - 1) / SINGULARITY.rehit_interval
+	var hits := events.filter(func(e): return e.type == "hit").size()
+	_check(hits == pulls + 1, "%d pulls, then the burst (got %d hits)" % [pulls, hits])
+	var burst := SINGULARITY.next_action
+	_check(dummy.health() == dummy.stats.max_health - SINGULARITY.damage * pulls - burst.damage, "all damage")
+	_check(dummy.pos.x - closest >= burst.push_distance * CombatSim.UNITS_PER_PX / 2, "the burst throws it out")
+
+
+func test_titans_wrath_buffs_the_user_hit_or_miss() -> void:
+	var sim := _preset_sim(BARBARIAN, 600)
+	var player := sim.fighters[0]
+	player.weapon_set = 1
+	player.super_milli = sim.super_max_milli()
+	_run(sim, TITANS_WRATH.startup + 1, {0: [_input("ult"), null]})
+	_check(player.action == TITANS_WRATH, "set 2's Ultimate")
+	_check(player.buff == TITANS_WRATH.self_buff, "buffed on the first AF frame, even on a whiff")
+	_check(sim.flinch_threshold(player) == ActionData.Poise.HEAVY, "lights and mediums no longer flinch")

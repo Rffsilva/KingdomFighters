@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/arcane_barrage_bolt.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"arcane_barrage_third"
+display_name = "Arcane Barrage (3rd bolt)"
+required_class = 2
+kind = 0
+startup = 4
+active = 2
+recovery = 26
+stamina_cost = 0
+damage = 13
+hitstun = 30
+blockstun = 12
+poise = 3
+hitstop = 8
+is_gauge_move = true
+push_distance = 40
+push_frames = 8
+projectile = ExtResource("2_projectile")

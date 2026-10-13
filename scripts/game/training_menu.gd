@@ -1,11 +1,13 @@
 extends CanvasLayer
 ## The Training Room menu. Esc or the gamepad's Menu button opens and closes
-## it; the game is paused while it's open. Three tabs:
+## it; the game is paused while it's open. Four tabs:
 ## - Training: dummy type and rank, Stamina, Mana and Super gauge,
 ##   hitboxes, frame-by-frame, reset.
+## - Presets: ready-made characters (the training catalog's presets). Loading
+##   one puts its whole loadout on the player and resets.
 ## - Character: the player's stats, weapons (main and off hand), armor, Specials, Supers and
-##   Ultimate, from the training catalog (data/training_catalog.tres). Weapons and Skills
-##   show their class. A change resets.
+##   Ultimate of each weapon set, from the training catalog (data/training_catalog.tres).
+##   Weapons and Skills show their class. A change resets.
 ## - Controls: rebind every action for keyboard and gamepad. A binding can be
 ##   one input or two pressed together.
 
@@ -19,6 +21,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 var room: TrainingRoom
 
 var _panel: Control
+var _tabs: TabContainer
 var _first_focus: Control
 var _binding_buttons := {}
 ## While rebinding: the device and action being bound, and the inputs held
@@ -121,12 +124,13 @@ func _build() -> void:
 	title.add_theme_font_size_override("font_size", 26)
 	column.add_child(title)
 
-	var tabs := TabContainer.new()
-	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(tabs)
-	tabs.add_child(_build_training_tab())
-	tabs.add_child(_build_character_tab())
-	tabs.add_child(_build_controls_tab())
+	_tabs = TabContainer.new()
+	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(_tabs)
+	_tabs.add_child(_build_training_tab())
+	_tabs.add_child(_build_presets_tab())
+	_tabs.add_child(_build_character_tab())
+	_tabs.add_child(_build_controls_tab())
 
 	var resume := Button.new()
 	resume.text = "Resume  (Esc / Menu button)"
@@ -177,6 +181,68 @@ func _build_training_tab() -> Control:
 	reset.pressed.connect(func(): room.reset())
 	grid.add_child(reset)
 	return grid
+
+
+func _build_presets_tab() -> Control:
+	var scroll := ScrollContainer.new()
+	scroll.name = "Presets"
+	scroll.follow_focus = true
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 14)
+	scroll.add_child(column)
+	for p in TrainingRoom.CATALOG.presets:
+		var load := Button.new()
+		load.text = "Load the %s" % p.display_name
+		load.custom_minimum_size = Vector2(0, 40)
+		load.pressed.connect(_load_preset.bind(p))
+		column.add_child(load)
+		var summary := _label(_preset_summary(p))
+		summary.autowrap_mode = TextServer.AUTOWRAP_WORD
+		column.add_child(summary)
+	return scroll
+
+
+## What a preset carries: its stats, then each weapon set with its Skills.
+static func _preset_summary(p: FighterStats) -> String:
+	var stats := PackedStringArray()
+	var values := [p.strength, p.dexterity, p.endurance, p.intelligence, p.precision]
+	for k in values.size():
+		if values[k] > 0:
+			stats.append("%s %d" % [TrainingRoom.STAT_NAMES[k], values[k]])
+	var lines := PackedStringArray([", ".join(stats) if not stats.is_empty() else "No stats"])
+	for set in 2:
+		var hands := PackedStringArray()
+		for w in [p.main_hand(set), p.off_hand_of(set)]:
+			if w:
+				hands.append(w.display_name)
+		lines.append("Set %d: %s" % [set + 1, " + ".join(hands) if not hands.is_empty() else "Fists"])
+		lines.append("    Specials: %s" % _names(p.specials_of(set)))
+		lines.append("    Supers: %s.  Ultimate: %s" % [_names(p.supers_of(set)),
+			p.ultimate_of(set).display_name if p.ultimate_of(set) else "None"])
+	return "\n".join(lines)
+
+
+static func _names(actions: Array[ActionData]) -> String:
+	var out := PackedStringArray()
+	for a in actions:
+		out.append(a.display_name if a else "None")
+	return ", ".join(out)
+
+
+## Puts the preset on the player, resets, and rebuilds the Character tab so
+## it shows the new loadout.
+func _load_preset(p: FighterStats) -> void:
+	room.load_preset(p)
+	room.reset()
+	var old := _tabs.get_node("Character")
+	var index := old.get_index()
+	_tabs.remove_child(old)
+	old.queue_free()
+	var page := _build_character_tab()
+	_tabs.add_child(page)
+	_tabs.move_child(page, index)
+	_tabs.current_tab = _tabs.get_node("Presets").get_index()
 
 
 func _build_character_tab() -> Control:
@@ -243,6 +309,17 @@ func _build_character_tab() -> Control:
 	ultimates.append_array(catalog.ultimates)
 	_add_resource_choice(grid, "Ultimate", ultimates, "None", room.loadout_ultimate,
 		func(a): room.loadout_ultimate = a)
+
+	# Weapon set 2's Skills: an empty slot keeps set 1's Skill.
+	var same := "Same as set 1"
+	for k in special_names.size():
+		_add_resource_choice(grid, "Set 2 %s" % special_names[k], specials, same, room.loadout_specials_2[k],
+			func(a): room.loadout_specials_2[k] = a)
+	for k in 2:
+		_add_resource_choice(grid, "Set 2 Super %d" % (k + 1), supers, same, room.loadout_supers_2[k],
+			func(a): room.loadout_supers_2[k] = a)
+	_add_resource_choice(grid, "Set 2 Ultimate", ultimates, same, room.loadout_ultimate_2,
+		func(a): room.loadout_ultimate_2 = a)
 	return scroll
 
 

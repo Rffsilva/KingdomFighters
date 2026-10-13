@@ -71,6 +71,23 @@ Trade-offs that keep weapons distinct:
 | Reach, push | bolt 288 px, 20 | all around (radius 56), 30 | arrow 533 px, 40 |
 | **Parry** SF / AF / RF | 3 / 9 / 7 | 2 / 10 / 5 | 3 / 8 / 8 |
 
+### Preset weapons (Barbarian and Wizard)
+
+| | War Hammer (Melee, 1H) | Greatmaul (Melee, 2H) | Wand (Magic, 1H) | Catalyst (Magic, 1H) |
+|---|---|---|---|---|
+| **Light** SF / AF / RF | 8 / 3 / 13 | 11 / 4 / 16 | 5 / 3 / 10 | 6 / 3 / 11 |
+| Stamina, damage | 15, 9 | 18, 12 | 11, 5 | 12, 5 |
+| Hitstun / blockstun | 18 / 7 | 22 / 9 | 15 / 5 | 16 / 6 |
+| **Medium** SF / AF / RF | 14 / 5 / 18 | 18 / 5 / 22 | 10 / 4 / 14 | 11 / 4 / 16 |
+| Stamina, damage | 20, 14 | 24, 18 | 15, 9 | 16, 9 |
+| Hitstun / blockstun | 28 / 9 | 34 / 12 | 26 / 8 | 26 / 8 (area, radius 52) |
+| **Heavy** SF / AF / RF | 20 / 6 / 30 | 30 / 7 / 36 | 18 / 2 / 24 | 20 / 2 / 26 |
+| Stamina, damage | 26, 22 | 32, 30 | 20, 16 | 20, 15 |
+| Hitstun / blockstun | 32 / 15 | 40 / 20 | 30 / 14 (bolt 400 px) | 30 / 14 (lance 300 px) |
+| **Parry** SF / AF / RF | 3 / 9 / 8 | 4 / 9 / 9 | 2 / 10 / 5 | 3 / 9 / 6 |
+
+The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slowest and hit hardest).
+
 - Class weapons that aren't Melee hit for **less in melee** than Melee weapons of the same speed: their strength is their class's Skills and their range.
 - A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
 - **Projectiles don't gatling** (no melee contact), so a bow's three attacks are separate shots.
@@ -113,6 +130,13 @@ A weapon of a class keeps its class's total weight (100–130) unless it's meant
 | Heal (Incantation) | 24 / 4 / 24 | 40 | 10 | | | Restores 20 Health on its first AF (scales); no hitbox |
 | Retreating Shot (Ranged) | 10 / 2 / 14 | 20 | 14 | 10 | Light | Moves 70 px back in SF, then an arrow (650 px/s, 488 px) |
 | Pinning Shot (Ranged) | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | Arrow 700 px/s (583 px); hitstun 44 links a Quick Shot |
+| Shoulder Charge (Martial) | 10 / 6 / 20 | 25 | 15 | 14 | Medium | Moves 120 px, stops on contact, push 60 |
+| War Cry (Martial) | 20 / 4 / 20 | 35 | 10 | | | No hitbox; 8 s buff: +1 poise, +10% movement |
+| Skull Splitter (Martial) | 20 / 4 / 26 | 30 | 20 | 26 | Heavy | Leaps 110 px, reach 50, push 40 |
+| Earthquake (Martial) | 16 / 6 / 30 | 40 | 18 | 14 | Medium | Area (radius 96), hitstun 40 |
+| Magic Missile (Magic) | 8 / 2 / 14 | 20 | 8 | 7 | Light | Projectile 720 px/s (480 px) |
+| Blink (Magic) | 3 / 6 / 14 | 25 | 10 | | | Moves 160 px through fighters, invulnerable SF + AF, no hitbox |
+| Arcane Rune (Magic) | 18 / 2 / 18 | 30 | 12 | 14 | Medium | Stationary trap 120 px ahead (radius 20), lasts 120 frames; hitstun 34 |
 
 Fireball is Magic, Dragon Punch and Ground Slam are Martial, Lightning Dash is Neutral.
 
@@ -127,6 +151,12 @@ Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay 
 |---|---|---|---|
 | Super Fireball | 18 / 2 / 30 | 35 (5 × 7) | Beam: 600 px/s, 45 frames, radius 22, 5 hits every 4 frames, carries the target (push 40 over 4, hitstop 0) |
 | Barrage | 8 / 24 / 0 → 3 / 4 / 28 | 38 (6 × 3 + 20) | Steps in 20 px; re-hits every 4 frames, then a finisher with push 110 |
+| Earthsplitter | 16 / 2 / 30 | 36 (3 × 12) | Ground quake: 360 px/s, 50 frames, radius 24, 3 hits every 5 frames |
+| Bone Crusher | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 5 / 32 | 40 (10 + 10 + 20) | Three blows chained by follow-ups; the last pushes 100 |
+| Mountain Breaker | 22 / 6 / 30 | 34 | Leaps 120 px through fighters, area (radius 80), push 60 |
+| Arcane Barrage | 14 / 2 / 4 → 4 / 2 / 4 → 4 / 2 / 26 | 35 (11 + 11 + 13) | Three bolts, 540 px/s, 50 frames |
+| Meteor | 24 / 8 / 26 | 40 | Stationary strike 180 px ahead (radius 48), push 50 |
+| Arcane Storm | 10 / 24 / 26 | 35 (5 × 7) | Area (radius 90), re-hits every 5 frames |
 | Whirlwind | 8 / 20 / 24 | up to 35 (5 × 7) | Spins 100 px through the target (from frame 8 over 20); re-hits every 4 frames, push +6 per hit carries it along; hitstun 30: +2 on hit, ends behind the target |
 
 Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (punishable if blocked, but not by everything).
@@ -136,6 +166,9 @@ Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (pun
 | Ultimate | SF / AF / RF | Damage | Notes |
 |---|---|---|---|
 | Thunder God | 14 / 6 / 26 | 20 | Lightning strikes the user: area hit around them (radius 110), push 60 outward, hitstun 40; then a 20 s buff (hit or miss): +30% movement, attacks and Specials 30% faster (SF and RF), +4 lightning damage per hit |
+| Titan's Wrath | 12 / 8 / 28 | 30 | Area (radius 120), pulls in (−20), hitstun 56; then a 15 s buff (hit or miss): +2 poise, costs × 50%, +15% movement, Stamina refilled |
+| Singularity | 16 / 30 / 0 → 2 / 4 / 30 | 45 (5 × 3 + 30) | Area pull (radius 140, −12 every 6 frames), then a burst (radius 120, push 120) |
+| Archmage | 12 / 6 / 24 | 22 | Area (radius 110), push 70; then a 20 s buff (hit or miss): costs × 50%, attacks and Specials 20% faster, Mana refilled |
 | Rage Grab | 6 / 16 / 12 | 22 | Dash-in up to 176 px, stops on contact, pulls in (−30), hitstun 52 for a heavy follow-up; Enraged on contact |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.

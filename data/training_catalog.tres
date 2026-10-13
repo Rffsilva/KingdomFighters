@@ -33,11 +33,35 @@
 [ext_resource type="Resource" path="res://data/specials/heal.tres" id="32_heal"]
 [ext_resource type="Resource" path="res://data/specials/retreating_shot.tres" id="33_retreating_shot"]
 [ext_resource type="Resource" path="res://data/specials/pinning_shot.tres" id="34_pinning_shot"]
+[ext_resource type="Resource" path="res://data/weapons/war_hammer/war_hammer.tres" id="35_war_hammer"]
+[ext_resource type="Resource" path="res://data/weapons/greatmaul/greatmaul.tres" id="36_greatmaul"]
+[ext_resource type="Resource" path="res://data/weapons/wand/wand.tres" id="37_wand"]
+[ext_resource type="Resource" path="res://data/weapons/catalyst/catalyst.tres" id="38_catalyst"]
+[ext_resource type="Resource" path="res://data/specials/shoulder_charge.tres" id="39_shoulder_charge"]
+[ext_resource type="Resource" path="res://data/specials/war_cry.tres" id="40_war_cry"]
+[ext_resource type="Resource" path="res://data/specials/skull_splitter.tres" id="41_skull_splitter"]
+[ext_resource type="Resource" path="res://data/specials/earthquake.tres" id="42_earthquake"]
+[ext_resource type="Resource" path="res://data/specials/magic_missile.tres" id="43_magic_missile"]
+[ext_resource type="Resource" path="res://data/specials/blink.tres" id="44_blink"]
+[ext_resource type="Resource" path="res://data/specials/arcane_rune.tres" id="45_arcane_rune"]
+[ext_resource type="Resource" path="res://data/supers/earthsplitter.tres" id="46_earthsplitter"]
+[ext_resource type="Resource" path="res://data/supers/bone_crusher.tres" id="47_bone_crusher"]
+[ext_resource type="Resource" path="res://data/supers/mountain_breaker.tres" id="48_mountain_breaker"]
+[ext_resource type="Resource" path="res://data/supers/arcane_barrage.tres" id="49_arcane_barrage"]
+[ext_resource type="Resource" path="res://data/supers/meteor.tres" id="50_meteor"]
+[ext_resource type="Resource" path="res://data/supers/arcane_storm.tres" id="51_arcane_storm"]
+[ext_resource type="Resource" path="res://data/supers/titans_wrath.tres" id="52_titans_wrath"]
+[ext_resource type="Resource" path="res://data/supers/singularity.tres" id="53_singularity"]
+[ext_resource type="Resource" path="res://data/supers/archmage.tres" id="54_archmage"]
+[ext_resource type="Resource" path="res://data/presets/barbarian.tres" id="55_barbarian"]
+[ext_resource type="Resource" path="res://data/presets/wizard.tres" id="56_wizard"]
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="99_fighter"]
 
 [resource]
 script = ExtResource("1_script")
-weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club"), ExtResource("17_spear"), ExtResource("22_sword"), ExtResource("23_shield"), ExtResource("24_staff"), ExtResource("25_mace"), ExtResource("26_bow")])
+weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club"), ExtResource("17_spear"), ExtResource("22_sword"), ExtResource("23_shield"), ExtResource("24_staff"), ExtResource("25_mace"), ExtResource("26_bow"), ExtResource("35_war_hammer"), ExtResource("36_greatmaul"), ExtResource("37_wand"), ExtResource("38_catalyst")])
 armor = Array[ExtResource("3_armor")]([ExtResource("6_leather_helm"), ExtResource("7_leather_gloves"), ExtResource("8_leather_chest"), ExtResource("9_leather_pants"), ExtResource("18_iron_helm")])
-specials = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp"), ExtResource("19_ground_slam"), ExtResource("27_lunge"), ExtResource("28_cyclone_slash"), ExtResource("29_arcane_orb"), ExtResource("30_arcane_nova"), ExtResource("31_holy_pillar"), ExtResource("32_heal"), ExtResource("33_retreating_shot"), ExtResource("34_pinning_shot")])
-supers = Array[ExtResource("4_action")]([ExtResource("14_super_fireball"), ExtResource("15_barrage"), ExtResource("20_whirlwind")])
-ultimates = Array[ExtResource("4_action")]([ExtResource("16_rage_grab"), ExtResource("21_thunder_god")])
+specials = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp"), ExtResource("19_ground_slam"), ExtResource("27_lunge"), ExtResource("28_cyclone_slash"), ExtResource("29_arcane_orb"), ExtResource("30_arcane_nova"), ExtResource("31_holy_pillar"), ExtResource("32_heal"), ExtResource("33_retreating_shot"), ExtResource("34_pinning_shot"), ExtResource("39_shoulder_charge"), ExtResource("40_war_cry"), ExtResource("41_skull_splitter"), ExtResource("42_earthquake"), ExtResource("43_magic_missile"), ExtResource("44_blink"), ExtResource("45_arcane_rune")])
+supers = Array[ExtResource("4_action")]([ExtResource("14_super_fireball"), ExtResource("15_barrage"), ExtResource("20_whirlwind"), ExtResource("46_earthsplitter"), ExtResource("47_bone_crusher"), ExtResource("48_mountain_breaker"), ExtResource("49_arcane_barrage"), ExtResource("50_meteor"), ExtResource("51_arcane_storm")])
+ultimates = Array[ExtResource("4_action")]([ExtResource("16_rage_grab"), ExtResource("21_thunder_god"), ExtResource("52_titans_wrath"), ExtResource("53_singularity"), ExtResource("54_archmage")])
+presets = Array[ExtResource("99_fighter")]([ExtResource("55_barbarian"), ExtResource("56_wizard")])

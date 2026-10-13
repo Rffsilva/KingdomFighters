@@ -124,7 +124,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# Ready for the next attack: maybe the Ultimate up close, or a projectile
 	# Super from range.
 	if f.ai_intent == null:
-		var ult := f.stats.ultimate
+		var ult := f.ultimate()
 		if (ult and _can_use_gauge_move(sim, f, ult) and gap <= p.ultimate_max_gap
 				and sim.roll_percent() < p.ultimate_percent):
 			f.ai_mode = Mode.SUPER
@@ -165,11 +165,12 @@ static func _start_attack(sim: CombatSim, f: FighterState, input: SimInput,
 static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterState, dir: int) -> void:
 	input.move_dir = dir
 	var w := sim.weapon_of(f)
-	if a == f.stats.ultimate:
+	var supers := f.supers()
+	if a == f.ultimate():
 		input.ultimate = true
-	elif f.stats.supers.size() > 0 and a == f.stats.supers[0]:
+	elif supers.size() > 0 and a == supers[0]:
 		input.super_1 = true
-	elif f.stats.supers.size() > 1 and a == f.stats.supers[1]:
+	elif supers.size() > 1 and a == supers[1]:
 		input.super_2 = true
 	elif a.kind == ActionData.Kind.DODGE:
 		input.dodge = true
@@ -186,7 +187,7 @@ static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterSta
 ## A Super the fighter can afford right now: one that fires a projectile
 ## (`ranged`), or a melee one.
 static func _super(sim: CombatSim, f: FighterState, ranged: bool) -> ActionData:
-	for a in f.stats.supers:
+	for a in f.supers():
 		if a and (a.projectile != null) == ranged and _can_use_gauge_move(sim, f, a):
 			return a
 	return null

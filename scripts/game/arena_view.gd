@@ -23,6 +23,10 @@ const ACTION_DAMAGE_TYPES := {
 	&"holy_pillar": &"holy", &"sacred_mace_heavy": &"holy", &"heal": &"holy",
 	&"cyclone_slash": &"slash", &"whirlwind": &"slash",
 	&"ground_slam": &"blunt", &"rage_grab": &"blunt",
+	&"wand_heavy": &"arcane", &"catalyst_medium": &"arcane", &"catalyst_heavy": &"arcane",
+	&"magic_missile": &"arcane", &"blink": &"arcane", &"arcane_rune": &"arcane", &"arcane_barrage": &"arcane",
+	&"arcane_barrage_second": &"arcane", &"arcane_barrage_third": &"arcane", &"arcane_storm": &"arcane",
+	&"singularity": &"arcane", &"singularity_burst": &"arcane", &"archmage": &"arcane", &"meteor": &"fire",
 }
 ## Projectiles drawn as arrows (a shaft and a head) instead of a glowing ball.
 const ARROWS := [&"hunting_bow_light", &"hunting_bow_medium", &"hunting_bow_heavy", &"retreating_shot",
@@ -32,7 +36,7 @@ const ARROWHEAD_COLOR := Color("9aa0a8")
 ## Multi-hit projectiles at least this fast (px/s) are drawn as beams, with a trail.
 const BEAM_MIN_SPEED := 300
 ## Buff aura damage types by buff id; others (Enraged) glow blood red.
-const BUFF_TYPES := {&"thunder_god": &"lightning"}
+const BUFF_TYPES := {&"thunder_god": &"lightning", &"archmage": &"arcane"}
 ## Area attacks that come down from the sky onto the user, by action id.
 const SKY_STRIKES := [&"thunder_god"]
 ## Frames a lightning bolt on a hit stays on screen.
@@ -476,8 +480,9 @@ func _draw_projectiles() -> void:
 func _draw_special_list(f: FighterState) -> void:
 	var buttons := ["special_x", "special_b", "special_y"].map(func(a): return _button_names(a))
 	var x := 20.0
-	for k in mini(buttons.size(), f.stats.specials.size()):
-		var special := f.stats.specials[k]
+	var own_specials := f.specials()
+	for k in mini(buttons.size(), own_specials.size()):
+		var special := own_specials[k]
 		if special == null:
 			continue
 		var affordable := f.mana() >= special.mana_cost and f.stamina() >= special.stamina_cost
@@ -491,10 +496,11 @@ func _draw_special_list(f: FighterState) -> void:
 	# Supers and the Ultimate, with their bar cost.
 	x = 20.0
 	var specials: Array = []
-	for k in f.stats.supers.size():
-		specials.append(["super_%d" % (k + 1), f.stats.supers[k]])
-	if f.stats.ultimate:
-		specials.append(["ultimate", f.stats.ultimate])
+	var supers := f.supers()
+	for k in supers.size():
+		specials.append(["super_%d" % (k + 1), supers[k]])
+	if f.ultimate():
+		specials.append(["ultimate", f.ultimate()])
 	for entry in specials:
 		var a: ActionData = entry[1]
 		if a == null:

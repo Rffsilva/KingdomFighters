@@ -156,6 +156,19 @@ func off_hand() -> WeaponData:
 	return stats.off_hand_of(weapon_set)
 
 
+## The Specials, Supers and Ultimate of the weapon set in hand.
+func specials() -> Array[ActionData]:
+	return stats.specials_of(weapon_set)
+
+
+func supers() -> Array[ActionData]:
+	return stats.supers_of(weapon_set)
+
+
+func ultimate() -> ActionData:
+	return stats.ultimate_of(weapon_set)
+
+
 func mana() -> int:
 	return mana_milli / 1000
 

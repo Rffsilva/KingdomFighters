@@ -111,7 +111,7 @@ scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
 `strength`, `dexterity`, `endurance`, `intelligence`, `precision`: 0 by default (base damage). For now they only scale damage and heals.
 
 ## FighterStats loadout fields (`scripts/sim/fighter_stats.gd`)
-`weapon` (main hand), `off_hand` (a one-handed weapon or shield: gives the medium and defense next to a main-hand weapon), `weapon_2` and `off_hand_2` (the second weapon set, switched with RT + LT), `dodge`, `specials` (array of 3: X, B, Y), `supers` (array of 2), `ultimate`, `helm`, `gloves`, `chest`, `pants`, `ai`. The player is `data/fighters/player.tres`, the Brigand is `data/fighters/brigand.tres`.
+`weapon` (main hand), `off_hand` (a one-handed weapon or shield: gives the medium and defense next to a main-hand weapon), `weapon_2` and `off_hand_2` (the second weapon set, switched with RT + LT), `dodge`, `specials` (array of 3: X, B, Y), `supers` (array of 2), `ultimate`, `specials_2`, `supers_2`, `ultimate_2` (the Skills of weapon set 2; an empty slot uses set 1's), `helm`, `gloves`, `chest`, `pants`, `ai`. The player is `data/fighters/player.tres`, the Brigand is `data/fighters/brigand.tres`.
 
 ## Where files go
 
@@ -122,9 +122,10 @@ scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
 | Armor not in a set | `data/armor/standalone/<armor id>.tres` | `art/armor/<armor id>/` |
 | Special | `data/specials/<id>.tres` (+ `<id>_projectile.tres`) | arm motion in `art/human/rig.tres` |
 | Super / Ultimate | `data/supers/<id>.tres` (+ projectile, follow-ups, buff) | arm motion in `art/human/rig.tres` |
+| Preset character | `data/presets/<id>.tres` (a FighterStats: weapons, armor, stats, Skills of both sets) | |
 
 ## Training catalog (`scripts/game/training_catalog.gd`)
-`data/training_catalog.tres` lists what the Training Room's Loadout tab offers: `weapons`, `armor` (all slots; the tab sorts them), `specials`, `supers`, `ultimates`. Add new content to the matching array. The design-rules test (`test_training_catalog_follows_design_rules`) checks every entry.
+`data/training_catalog.tres` lists what the Training Room's Loadout tab offers: `weapons`, `armor` (all slots; the tab sorts them), `specials`, `supers`, `ultimates`, and `presets` (FighterStats in `data/presets/`: the Presets tab's characters; the first is the starting loadout). Add new content to the matching array. The design-rules test (`test_training_catalog_follows_design_rules`) checks every entry.
 
 ## Writing a `.tres` by hand
 Copy the closest existing file and change it. The header names the script class; each referenced resource is an `ext_resource` with a unique id.
