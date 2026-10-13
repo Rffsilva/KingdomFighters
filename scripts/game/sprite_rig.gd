@@ -81,7 +81,13 @@ extends Resource
 ## Two-handed weapons held in the off hand (bows): drawn centered on the
 ## hand, across the aim, while the main hand draws.
 @export var off_hand_held: Array[StringName] = []
-## How far down the shaft from the main hand the off hand grips (px).
-@export var two_hand_grip := 9.0
+## How far up the shaft from the main hand the off hand grips (px, in 3D).
+@export var two_hand_grip := 13.0
+## The main hand is pulled back to this much of its reach, holding the butt
+## of the shaft near the hip.
+@export var two_hand_main_reach := 0.8
+## How much of the facing is added to a two-handed shaft's aim, keeping it
+## nearer level and pointing ahead.
+@export var two_hand_level := 0.6
 ## How far the off arm may stretch to reach the shaft (x arm length).
 @export var grip_stretch := 1.35
