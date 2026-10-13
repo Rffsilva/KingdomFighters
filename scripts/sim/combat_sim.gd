@@ -104,12 +104,13 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	# Supers and the Ultimate first: their inputs can be two-button chords
 	# that include other actions' buttons.
-	if input.ultimate and f.stats.ultimate:
-		return f.stats.ultimate
+	if input.ultimate and f.ultimate():
+		return f.ultimate()
+	var supers := f.supers()
 	var super_buttons := [input.super_1, input.super_2]
-	for k in mini(super_buttons.size(), f.stats.supers.size()):
-		if super_buttons[k] and f.stats.supers[k]:
-			return f.stats.supers[k]
+	for k in mini(super_buttons.size(), supers.size()):
+		if super_buttons[k] and supers[k]:
+			return supers[k]
 	if input.weapon_swap and config.weapon_swap:
 		return config.weapon_swap
 	if input.dodge and f.stats.dodge:
@@ -117,10 +118,11 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	var w := weapon_of(f)
 	if input.defense and w.defense:
 		return w.defense
+	var specials := f.specials()
 	var special_buttons := [input.special_x, input.special_b, input.special_y]
-	for k in mini(special_buttons.size(), f.stats.specials.size()):
-		if special_buttons[k] and f.stats.specials[k]:
-			return f.stats.specials[k]
+	for k in mini(special_buttons.size(), specials.size()):
+		if special_buttons[k] and specials[k]:
+			return specials[k]
 	if input.heavy_attack and w.heavy_attack:
 		return w.heavy_attack
 	# Right after a blocked hit, the medium attack is the block's guard counter.

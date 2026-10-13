@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"singularity_burst"
+display_name = "Singularity Burst"
+required_class = 2
+kind = 0
+startup = 2
+active = 4
+recovery = 30
+stamina_cost = 0
+damage = 30
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 16
+is_gauge_move = true
+area_radius = 120
+push_distance = 120
+push_frames = 14

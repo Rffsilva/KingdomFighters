@@ -106,6 +106,48 @@ Every attack is an arrow. No gatlings: arrows don't make melee contact.
 | Power Shot (RT) | 20 / 2 / 24 | 22 | 18 | 30 / 14 | 800 px/s, 40 frames (533 px) | Push 40 |
 | Parry (LT) | 3 / 8 / 8 | 10 | | | | |
 
+### War Hammer (Melee, one-handed)
+The Barbarian's one-handed weapon (**Proposed** first pass of the Hammers family): a hefty one-hander, every attack a swing. Slower and stronger than the Club.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Hammer Knock (RB) | 8 / 3 / 13 | 15 | 9 | 18 / 7 | 42 (half width 18, proximity lock 50) | Push 10 |
+| Hammer Swing (LB) | 14 / 5 / 18 | 20 | 14 | 28 / 9 | 52 (half width 24) | Push 16 |
+| Hammer Crush (RT) | 20 / 6 / 30 | 26 | 22 | 32 / 15 | 62 (half width 28) | Push 36 |
+| Parry (LT) | 3 / 9 / 8 | 10 | | | | |
+
+### Greatmaul (Melee, two-handed)
+The Barbarian's Colossal Weapon (**Proposed** first pass): the slowest startup and recovery, the most damage, reach, hitstun and blockstun, and the biggest Stamina costs.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Maul Shove (RB) | 11 / 4 / 16 | 18 | 12 | 22 / 9 | 62 (half width 22, proximity lock 60) | Push 12 |
+| Maul Sweep (LB) | 18 / 5 / 22 | 24 | 18 | 34 / 12 | 78 (half width 30) | Push 20 |
+| Maul Smash (RT) | 30 / 7 / 36 | 32 | 30 | 40 / 20 | 94 (half width 34) | Push 45 |
+| Parry (LT) | 4 / 9 / 9 | 12 | | | | |
+
+### Wand (Magic, one-handed)
+The Wizard's one-handed weapon: melee light, a long arcane lash for the medium (the melee and ranged hybrid), a strong bolt for the heavy, and a parry.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Wand Flick (RB) | 5 / 3 / 10 | 11 | 5 | 15 / 5 | 36 (half width 10, proximity lock 45) | Push 6 |
+| Arcane Lash (LB) | 10 / 4 / 14 | 15 | 9 | 26 / 8 | 64 (half width 14) | Push 14 |
+| Wand Blast (RT) | 18 / 2 / 24 | 20 | 16 | 30 / 14 | Projectile: 600 px/s, 40 frames (400 px) | Push 22 |
+| Parry (LT) | 2 / 10 / 5 | 10 | | | | |
+
+### Catalyst (Magic, one-handed)
+A crystal focus, meant for the off hand next to a Wand (**Proposed**: the Catalyst questions in the soft class docs are still open, so it's a plain one-handed weapon for now). Its medium is a short burst all around the user.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Focus Pulse (RB) | 6 / 3 / 11 | 12 | 5 | 16 / 6 | 40 (half width 16, proximity lock 45) | Push 8 |
+| Arcane Burst (LB) | 11 / 4 / 16 | 16 | 9 | 26 / 8 | **All around** (radius 52) | Push 16 |
+| Mana Lance (RT) | 20 / 2 / 26 | 20 | 15 | 30 / 14 | Projectile: 360 px/s, 50 frames (300 px), radius 14 | Push 24 |
+| Parry (LT) | 3 / 9 / 6 | 10 | | | | |
+
+**Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 11; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
+
 **Sword and shield** gatling: sword light → Shield Bash → sword heavy (light hitstun 13 covers the bash's SF 10; the bash's hitstun 24 covers the heavy's SF 14, and also the Club's heavy SF 22).
 
 ## Armor

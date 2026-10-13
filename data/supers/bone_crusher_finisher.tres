@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"bone_crusher_finisher"
+display_name = "Bone Crusher Finisher"
+required_class = 1
+kind = 0
+startup = 8
+active = 5
+recovery = 32
+stamina_cost = 0
+damage = 20
+hitstun = 34
+blockstun = 16
+poise = 3
+hitstop = 14
+is_gauge_move = true
+reach = 56
+half_width = 28
+push_distance = 100
+push_frames = 14

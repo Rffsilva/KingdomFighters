@@ -8,11 +8,8 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
-## The Training Room's starting weapon sets: the Spear, then the sword and
-## shield on RT + LT.
-const START_WEAPON: WeaponData = preload("res://data/weapons/spear/spear.tres")
-const START_WEAPON_2: WeaponData = preload("res://data/weapons/arming_sword/arming_sword.tres")
-const START_OFF_HAND_2: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
+## The Training Room's starting loadout: the Barbarian preset.
+const DEFAULT_PRESET: FighterStats = preload("res://data/presets/barbarian.tres")
 ## What the Character tab can put on the player.
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const ArenaView := preload("res://scripts/game/arena_view.gd")
@@ -42,25 +39,32 @@ var infinite_mana := false
 enum SuperMode { EMPTY, FULL, INFINITE }
 const SUPER_MODE_NAMES := ["Empty at start", "Full at start", "Infinite"]
 var super_mode := SuperMode.FULL
-## The player's loadout, chosen in the Character tab. Starts as the player's
-## defaults (data/fighters/player.tres), with the starting weapon sets above;
-## applied at every reset. Empty
-## entries mean nothing in that slot (no weapon = Fists).
-var loadout_weapon: WeaponData = START_WEAPON
-var loadout_off_hand: WeaponData = null
+## The player's loadout, chosen in the Character tab or the Presets tab.
+## Starts as the default preset; applied at every reset. Empty entries mean
+## nothing in that slot (no weapon = Fists; an empty set 2 Skill slot uses set
+## 1's Skill).
+var loadout_weapon: WeaponData
+var loadout_off_hand: WeaponData
 ## The second weapon set (switched with RT + LT).
-var loadout_weapon_2: WeaponData = START_WEAPON_2
-var loadout_off_hand_2: WeaponData = START_OFF_HAND_2
-var loadout_armor: Array[ArmorData] = [PLAYER.helm, PLAYER.gloves, PLAYER.chest, PLAYER.pants]
-var loadout_specials: Array[ActionData] = _padded(PLAYER.specials, 3)
-var loadout_supers: Array[ActionData] = _padded(PLAYER.supers, 2)
-var loadout_ultimate: ActionData = PLAYER.ultimate
+var loadout_weapon_2: WeaponData
+var loadout_off_hand_2: WeaponData
+var loadout_armor: Array[ArmorData] = []
+var loadout_specials: Array[ActionData] = []
+var loadout_supers: Array[ActionData] = []
+var loadout_ultimate: ActionData
+## The Skills of weapon set 2.
+var loadout_specials_2: Array[ActionData] = []
+var loadout_supers_2: Array[ActionData] = []
+var loadout_ultimate_2: ActionData
 ## Strength, Dexterity, Endurance, Intelligence and Precision, in that order.
 const STAT_NAMES := ["Strength", "Dexterity", "Endurance", "Intelligence", "Precision"]
-var loadout_stats: Array[int] = [PLAYER.strength, PLAYER.dexterity, PLAYER.endurance, PLAYER.intelligence,
-	PLAYER.precision]
+var loadout_stats: Array[int] = []
 ## When on, the game only advances one frame per "Step one frame" press.
 var frame_by_frame := false
+
+
+func _init() -> void:
+	load_preset(DEFAULT_PRESET)
 
 
 func _ready() -> void:
@@ -110,11 +114,31 @@ func apply_loadout(player: FighterStats) -> void:
 	player.specials = loadout_specials.duplicate()
 	player.supers = loadout_supers.duplicate()
 	player.ultimate = loadout_ultimate
+	player.specials_2 = loadout_specials_2.duplicate()
+	player.supers_2 = loadout_supers_2.duplicate()
+	player.ultimate_2 = loadout_ultimate_2
 	player.strength = loadout_stats[0]
 	player.dexterity = loadout_stats[1]
 	player.endurance = loadout_stats[2]
 	player.intelligence = loadout_stats[3]
 	player.precision = loadout_stats[4]
+
+
+## Takes a preset's weapons, armor, stats and Skills as the loadout (applied
+## at the next reset).
+func load_preset(p: FighterStats) -> void:
+	loadout_weapon = p.weapon
+	loadout_off_hand = p.off_hand
+	loadout_weapon_2 = p.weapon_2
+	loadout_off_hand_2 = p.off_hand_2
+	loadout_armor = [p.helm, p.gloves, p.chest, p.pants]
+	loadout_specials = _padded(p.specials, 3)
+	loadout_supers = _padded(p.supers, 2)
+	loadout_ultimate = p.ultimate
+	loadout_specials_2 = _padded(p.specials_2, 3)
+	loadout_supers_2 = _padded(p.supers_2, 2)
+	loadout_ultimate_2 = p.ultimate_2
+	loadout_stats = [p.strength, p.dexterity, p.endurance, p.intelligence, p.precision]
 
 
 static func _padded(actions: Array[ActionData], size: int) -> Array[ActionData]:

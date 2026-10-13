@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/war_hammer/war_hammer.tres" id="3_war_hammer"]
+[ext_resource type="Resource" path="res://data/weapons/round_shield/round_shield.tres" id="4_round_shield"]
+[ext_resource type="Resource" path="res://data/weapons/greatmaul/greatmaul.tres" id="5_greatmaul"]
+[ext_resource type="Resource" path="res://data/armor/standalone/brigand_chief_iron_helm.tres" id="6_brigand_chief_iron_helm"]
+[ext_resource type="Resource" path="res://data/armor/leather/gloves.tres" id="7_gloves"]
+[ext_resource type="Resource" path="res://data/armor/leather/chest.tres" id="8_chest"]
+[ext_resource type="Resource" path="res://data/armor/leather/pants.tres" id="9_pants"]
+[ext_resource type="Resource" path="res://data/specials/ground_slam.tres" id="10_ground_slam"]
+[ext_resource type="Resource" path="res://data/specials/shoulder_charge.tres" id="11_shoulder_charge"]
+[ext_resource type="Resource" path="res://data/specials/war_cry.tres" id="12_war_cry"]
+[ext_resource type="Resource" path="res://data/supers/earthsplitter.tres" id="13_earthsplitter"]
+[ext_resource type="Resource" path="res://data/supers/whirlwind.tres" id="14_whirlwind"]
+[ext_resource type="Resource" path="res://data/supers/rage_grab.tres" id="15_rage_grab"]
+[ext_resource type="Resource" path="res://data/specials/skull_splitter.tres" id="16_skull_splitter"]
+[ext_resource type="Resource" path="res://data/specials/cyclone_slash.tres" id="17_cyclone_slash"]
+[ext_resource type="Resource" path="res://data/specials/earthquake.tres" id="18_earthquake"]
+[ext_resource type="Resource" path="res://data/supers/bone_crusher.tres" id="19_bone_crusher"]
+[ext_resource type="Resource" path="res://data/supers/mountain_breaker.tres" id="20_mountain_breaker"]
+[ext_resource type="Resource" path="res://data/supers/titans_wrath.tres" id="21_titans_wrath"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="22_dodge"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Barbarian"
+strength = 30
+weapon = ExtResource("3_war_hammer")
+off_hand = ExtResource("4_round_shield")
+weapon_2 = ExtResource("5_greatmaul")
+helm = ExtResource("6_brigand_chief_iron_helm")
+gloves = ExtResource("7_gloves")
+chest = ExtResource("8_chest")
+pants = ExtResource("9_pants")
+specials = Array[ExtResource("2_action")]([ExtResource("10_ground_slam"), ExtResource("11_shoulder_charge"), ExtResource("12_war_cry")])
+supers = Array[ExtResource("2_action")]([ExtResource("13_earthsplitter"), ExtResource("14_whirlwind")])
+ultimate = ExtResource("15_rage_grab")
+specials_2 = Array[ExtResource("2_action")]([ExtResource("16_skull_splitter"), ExtResource("17_cyclone_slash"), ExtResource("18_earthquake")])
+supers_2 = Array[ExtResource("2_action")]([ExtResource("19_bone_crusher"), ExtResource("20_mountain_breaker")])
+ultimate_2 = ExtResource("21_titans_wrath")
+dodge = ExtResource("22_dodge")
