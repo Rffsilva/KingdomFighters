@@ -171,3 +171,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-13: **Staffs** are the Wizard's two-handed, melee-focused weapon: melee light, mixed medium, ranged heavy, with below-average attack damage.
 - 2026-10-13: Specials, Supers and Ultimates are either **attacks** (based on the held weapon's damage and scaling, e.g. a lunging strike) or **spells** (scale only with stats). Most Wizard Skills are spells: high Skill damage, low weapon damage.
 - 2026-10-13: Renamed: **Skills** (X / B / Y) are now **Specials**, and **Skills** is the group name for Specials, Supers and Ultimates (it replaces "abilities"). The old Special gauge is now the **Super gauge** (Supers and Ultimates spend it).
+- 2026-10-13: **Wands** are the Wizard's one-handed weapon: melee light, hybrid medium, strong ranged heavy, and a parry. No special mechanics for now.
