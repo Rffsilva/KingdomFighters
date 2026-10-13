@@ -39,7 +39,7 @@ Buffs that need new fields (faster attacks, lifesteal, damage boosts, a transfor
 - Check every combo claim in the proposal (e.g. "hitstun 52 − RF 12 leaves 40 frames: the Fists heavy SF 12 connects").
 
 ## Art
-- Add the id (and follow-ups) to `attack_motions` in `art/human/rig.tres`. `grab`, `beam`, `barrage`, `dash` and `uppercut` fit most Ultimates. Add a new motion to `scripts/game/character_painter.gd` only if none fits.
+- Add the id (and follow-ups) to `attack_motions` in `art/human/rig.tres`. `grab`, `beam`, `barrage`, `dash`, `sky` and `uppercut` from its `motions` library fit most Ultimates. If none fits, add a new entry to `motions` (data, no code).
 - Buffs already show on the HUD for any buff (name, timer and a pulsing aura, in `scripts/game/arena_view.gd`). Nothing to add unless the user wants a different look.
 
 ## Tests to add

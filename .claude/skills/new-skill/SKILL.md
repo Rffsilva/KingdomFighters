@@ -38,7 +38,7 @@ Compare against the three existing Skills. Every strength is paid for somewhere:
 Check in the proposal that a **heavy → Skill** cancel combos: the Skill's SF (plus the time a projectile takes to reach a close target) stays under the Fists and Club heavies' hitstun (32 / 30). If the Skill isn't meant to combo, say so.
 
 ## Art
-- Add the id to `attack_motions` in `art/human/rig.tres`: projectiles and pushes use `forward` or `beam`, slams and overheads `updown`, rising attacks `uppercut`, dashes `dash`, multi-hits `barrage`, grabs `grab`.
+- Add the id to `attack_motions` in `art/human/rig.tres`, picking a motion from its `motions` library: casts `cast`, pushes and beams `beam`, bursts `burst`, slams `slam`, rising attacks `uppercut`, raised-hand calls `raise`, heals `pray`, dashes `dash`, lunges `lunge`, spins `spin`, bow shots `bow_shot` / `bow_down`, multi-hits `barrage`, grabs `grab`. If none fits, add a new entry to `motions` (data, no code).
 - Projectiles are drawn by `scripts/game/arena_view.gd`. If the new projectile should look different (color, shape), propose a small art-only change there, driven by data rather than by the Skill's id where possible.
 
 ## Tests to add
