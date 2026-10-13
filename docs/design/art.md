@@ -6,7 +6,7 @@
 
 ## Art Style
 Confirmed:
-- **Mood: grim but colorful.** References: **MU Online**, **No Rest for the Wicked**, **Cult of the Lamb**. The exact look will be iterated during development.
+- **Mood: grim but colorful.** The look mixes **Elden Ring** and **Cult of the Lamb**: cute, chunky, ink-outlined fighters in a vast, decaying golden world. The full style guide (palette, damage type colors, archetype looks, UI) is [art-style.md](art-style.md). The exact look will be iterated during development.
 - **Hand-drawn style**, kept flexible: switchable art styles may come in the future, so art must stay separate from gameplay code.
 - **Sprite-based**, with **customizable** sprites.
 - Animations are simple, light and crisp.
@@ -35,5 +35,6 @@ Confirmed:
   - `art/armor/<armor id>/`: the same file names, only for the part the piece covers.
   - `art/weapons/<weapon id>/weapon.png`: grip at the top. Fists have none.
   - `art/human/rig.tres`: where the parts sit (hip, neck and shoulder heights, arm length) and which arm motion each attack uses.
+- `art/style/`: the `ArtStyle` resources (palette, damage type colors, title font). `art/fonts/`: fonts and their licenses.
 - Everything is drawn at 2x and shown at half size.
 - **The current art is placeholder**, made by `tools/gen_placeholder_art.py`. Real hand-drawn art replaces those files later, with the same names and canvas sizes.

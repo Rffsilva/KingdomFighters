@@ -17,7 +17,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 - `scripts/sim/`: the deterministic combat simulation, including the enemy AI (`enemy_ai.gd`). Plain `RefCounted` classes, **integer math only**, no nodes, no rendering, no `Input`. Never use floats or engine time in here.
 - `scripts/game/`: everything engine-facing. Reads input (`input_bindings.gd`, `touch_controls.gd`), steps the sim once per physics tick (`training_room.gd`), draws the state, and the menus. Never changes sim state directly.
 - `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). `data/armor/<set>/` holds armor pieces (`ArmorData`). `data/skills/` holds Skills (`ActionData` with `is_skill`) and their projectiles (`ProjectileData`). `data/supers/` holds Supers, the Ultimate and their buff (`BuffData`). Fighters, AI profiles (`data/ai/`), the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
-- `art/`: sprite art, apart from gameplay data (base human parts, armor and weapon layers, `art/human/rig.tres`). Placeholder art comes from `tools/gen_placeholder_art.py`.
+- `art/`: sprite art, apart from gameplay data (base human parts, armor and weapon layers, `art/human/rig.tres`). Placeholder art comes from `tools/gen_placeholder_art.py`. The palette, damage type colors and title font are an `ArtStyle` resource (`art/style/kingdom.tres`): draw code takes its colors from it, never hard-coded.
 - `tests/`: headless tests for the sim and the controls. Add a test for every new combat rule.
 
 ## Design Docs
@@ -33,6 +33,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
 | [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (designed, not built)**: 4 combat stats + Dexterity, defenses, damage types, weapon families, archetypes, ability stat requirements |
 | [docs/design/art.md](docs/design/art.md) | Camera, art style, sprite structure |
+| [docs/design/art-style.md](docs/design/art-style.md) | **Art style guide** (Elden Ring x Cult of the Lamb): palette, damage type colors, archetype looks, UI |
 | [docs/tech.md](docs/tech.md) | Engine and technical foundations |
 | [docs/decisions.md](docs/decisions.md) | Open questions, ideas for later, dated decisions log |
 | [docs/content/](docs/content/) | Making content: data reference, balance guidelines, workflow |
