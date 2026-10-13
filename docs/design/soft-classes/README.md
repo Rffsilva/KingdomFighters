@@ -25,7 +25,7 @@ The user's diagram puts the 4 stats at the corners of a square: Strength top lef
 
 | Stat | Archetype | Damage type | Influences | Main defense | Common weapons |
 |---|---|---|---|---|---|
-| **Strength** | The Barbarian | Blunt | Carry weight, Stamina | **Armor** | Pole-Hammers, Hammers, Shields |
+| **Strength** | The Barbarian | Blunt | Carry weight, Stamina | **Armor** | Colossal Weapons, Hammers, Shields |
 | **Intelligence** | The Wizard | Arcane | Mana, Mana regeneration | **Barrier** | Staffs, Wands, Catalysts |
 | **Precision** | The Fencer | Pierce | Invulnerability frames, resource reduction (Mana and Stamina) | **Glancing Blows** | Crossbows, Rapiers, Spears |
 | **Spirit** | The Cleric | Holy | Super gauge generation | **Health and Health regeneration** | Sceptres, Seals, Morning Stars |
