@@ -34,6 +34,9 @@ const RIGHT := 1
 const LEFT := -1
 
 var rig: SpriteRig
+## The swing smear's color for the next fighter drawn (the view sets it from
+## the move's damage type); the rig's trail color when left unset.
+var trail_color := Color(0, 0, 0, 0)
 var _textures := {}
 ## Per fighter (instance id): {tick, poses, lean}, eased from tick to tick.
 var _anim_state := {}
@@ -56,6 +59,7 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var mirror := -1.0 if DIRECTIONS[facing][1] else 1.0
 	var s := f.stats
 	var anim := _animate(f, facing, walk_ticks, tick)
+	var wrist: float = anim.wrist
 	var squash: Vector2 = anim.squash
 	# Body and head move together; the head leans a bit further.
 	var body_shift: Vector2 = anim.body
@@ -70,14 +74,14 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var arms := []
 	for side in [LEFT, RIGHT]:
 		var pose: Vector3 = anim.poses[side * _lead]
-		arms.append(_arm_geometry(facing, side, pose, feet + body_shift, squash, y_scale))
+		arms.append(_arm_geometry(facing, side, pose, feet + body_shift, squash, y_scale, wrist))
 	# Drawing order: a two-handed grip draws the butt hand (and the shaft)
 	# first, so the front hand closes over the shaft.
 	var order := arms
 	if gripping:
 		var lead_arm: Dictionary = arms[1] if _lead == RIGHT else arms[0]
 		var front_arm: Dictionary = arms[0] if _lead == RIGHT else arms[1]
-		_grip_shaft(front_arm, lead_arm, y_scale)
+		_grip_shaft(front_arm, lead_arm, y_scale, wrist)
 		order = [lead_arm, front_arm]
 	# Arms reaching away from the camera go behind the body.
 	for arm in order:
@@ -125,7 +129,8 @@ func _draw_trail(canvas: CanvasItem, f: FighterState, arms: Array, feet: Vector2
 	for k in range(1, trail.size()):
 		var a: Array = trail[k - 1]
 		var b: Array = trail[k]
-		var color := Color(rig.trail_color, rig.trail_color.a * k / trail.size())
+		var base := trail_color if trail_color.a > 0.0 else rig.trail_color
+		var color := Color(base, base.a * k / trail.size())
 		# Two triangles: a swept quad can twist, which a polygon can't take.
 		var colors := PackedColorArray([color, color, color])
 		canvas.draw_primitive(PackedVector2Array([feet + a[0], feet + a[1], feet + b[1]]), colors, PackedVector2Array())
@@ -156,6 +161,12 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var active := p == FighterState.Phase.ACTIVE
 
 	var targets := {LEFT: _pose(f, LEFT), RIGHT: _pose(f, RIGHT)}
+	# How much the wrist turns the weapon ahead: the motion's own value
+	# through SF and AF, back to normal over RF.
+	var wrist := 1.0
+	var motion := _motion_of(f)
+	if motion.has("wrist") and p != FighterState.Phase.RECOVERY:
+		wrist = motion.wrist
 	if f.status == FighterState.Status.FREE and walk_ticks > 0:
 		# Arms swing opposite each other while walking.
 		var swing := sin(PI * (walk_ticks + rig.walk_frame_ticks * 0.5) / (2.0 * rig.walk_frame_ticks)) * rig.walk_arm_swing
@@ -182,12 +193,13 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var key := f.get_instance_id()
 	var st: Dictionary = _anim_state.get(key, {})
 	if st.is_empty() or st.tick > tick:
-		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean}
+		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist}
 	elif st.tick != tick:
 		var k := 1.0 if active else rig.pose_follow
 		for side in targets:
 			st.poses[side] = _blend(st.poses[side], targets[side], k)
 		st.lean = lerpf(st.lean, lean, k)
+		st.wrist = lerpf(st.get("wrist", wrist), wrist, k)
 		st.tick = tick
 	_anim_state[key] = st
 
@@ -210,6 +222,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		"body": lean_px - Vector2(0, bob * 0.6),
 		"head": lean_px * 1.5 - Vector2(0, bob),
 		"squash": squash,
+		"wrist": st.get("wrist", wrist),
 	}
 
 
@@ -243,9 +256,10 @@ func _grips_with_both_hands(f: FighterState) -> bool:
 ## Moves the off arm so its hand grips the weapon's shaft, up the shaft from
 ## the main hand. Worked out in 3D, so both hands stay on the shaft from
 ## every facing; the main hand is pulled back toward the hip to make room.
-func _grip_shaft(off: Dictionary, main: Dictionary, y_scale: float) -> void:
-	# A shaft held in both hands stays nearer level, pointing ahead.
-	var aim: Vector3 = (main.weapon_3d + main.forward_3d * rig.two_hand_level).normalized()
+func _grip_shaft(off: Dictionary, main: Dictionary, y_scale: float, wrist: float) -> void:
+	# A shaft held in both hands stays nearer level, pointing ahead (less so
+	# in a swing that lets the weapon follow the arms).
+	var aim: Vector3 = (main.weapon_3d + main.forward_3d * rig.two_hand_level * wrist).normalized()
 	main.weapon = _project(aim * rig.arm_length, y_scale)
 	var main_hand: Vector3 = main.shoulder_3d + main.reach_3d * rig.two_hand_main_reach
 	var grip := main_hand + aim * rig.two_hand_grip
@@ -294,7 +308,7 @@ func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vect
 # --- Arms ---
 
 func _arm_geometry(facing_index: int, side: int, pose: Vector3, feet: Vector2, squash: Vector2,
-		y_scale: float) -> Dictionary:
+		y_scale: float, wrist := 1.0) -> Dictionary:
 	var facing := Vector2(Facing.VECTORS[facing_index]) / Facing.SCALE
 	var forward := Vector3(facing.x, facing.y, 0.0)
 	# The fighter's right, on the ground plane (y points toward the camera).
@@ -307,8 +321,10 @@ func _arm_geometry(facing_index: int, side: int, pose: Vector3, feet: Vector2, s
 	# a lowered arm is held out in front, not dragged along the ground.
 	var dir := reach.normalized()
 	# An arm pulled back still points its weapon ahead (a cocked thrust).
-	var ahead := rig.weapon_forward + maxf(0.0, -dir.dot(forward))
-	var weapon := (dir + forward * ahead + up * maxf(0.0, -dir.z) * rig.weapon_lift).normalized()
+	# `wrist` scales that turn: a swing that lets the weapon follow the arm
+	# (an overhead smash) points it up in the wind-up and down at impact.
+	var ahead := (rig.weapon_forward + maxf(0.0, -dir.dot(forward))) * wrist
+	var weapon := (dir + forward * ahead + up * maxf(0.0, -dir.z) * rig.weapon_lift * wrist).normalized()
 	return {
 		"side": side,
 		"shoulder": feet + _project(shoulder, y_scale),

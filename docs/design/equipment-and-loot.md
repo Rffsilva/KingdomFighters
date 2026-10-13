@@ -173,8 +173,13 @@ The full set gives 10 defense: about 9% less damage from every hit.
 | Piece | Slot | Rarity | Material | Defense | Weight | Source |
 |---|---|---|---|---|---|---|
 | Brigand Chief's Iron Helm | Helm | Rare (3 gem slots) | Iron (heavy) | 6 | 8 | Brigand Chief (boss) |
+| Wizard Hat | Helm | Normal | Cloth (light) | 1 | 1 | Wizard preset |
+| Arcane Robe | Chest | Normal | Cloth (light) | 3 | 3 | Wizard preset |
+| Fur Mantle | Chest | Normal | Fur and leather (light) | 5 | 6 | Barbarian preset |
 
 The Iron Helm is an open helm (the face shows) with a nasal bar, cheek guards and a red plume. Alone it cuts damage by about 6% (100 / 106); with the other 3 leather pieces (14 defense) about 12%. Its gem slots do nothing until gems are in the game, and the Brigand Chief and loot drops don't exist yet.
+
+_Proposed_ (2026-10-13): the presets' archetype pieces give each look its own colors (see [art-style.md](art-style.md)). Cloth is a little lighter than leather, fur a little heavier.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

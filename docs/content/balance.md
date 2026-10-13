@@ -184,6 +184,9 @@ Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changin
 | Leather Jerkin | Chest | 4 | 5 |
 | Leather Trousers | Pants | 3 | 3 |
 | Brigand Chief's Iron Helm (Rare, iron) | Helm | 6 | 8 |
+| Wizard Hat (Normal, cloth) _Proposed_ | Helm | 1 | 1 |
+| Arcane Robe (Normal, cloth) _Proposed_ | Chest | 3 | 3 |
+| Fur Mantle (Normal, fur) _Proposed_ | Chest | 5 | 6 |
 
 - Damage taken × `100 / (100 + total defense)`. The full leather set (10) cuts about 9%.
 - Slot weighting: **chest > pants > helm > gloves**.

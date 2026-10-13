@@ -6,7 +6,8 @@
 [ext_resource type="Resource" path="res://data/weapons/catalyst/catalyst.tres" id="4_catalyst"]
 [ext_resource type="Resource" path="res://data/weapons/staff/staff.tres" id="5_staff"]
 [ext_resource type="Resource" path="res://data/armor/leather/gloves.tres" id="6_gloves"]
-[ext_resource type="Resource" path="res://data/armor/leather/chest.tres" id="7_chest"]
+[ext_resource type="Resource" path="res://data/armor/arcane/arcane_robe.tres" id="7_chest"]
+[ext_resource type="Resource" path="res://data/armor/arcane/wizard_hat.tres" id="a1_hat"]
 [ext_resource type="Resource" path="res://data/armor/leather/pants.tres" id="8_pants"]
 [ext_resource type="Resource" path="res://data/specials/magic_missile.tres" id="9_magic_missile"]
 [ext_resource type="Resource" path="res://data/specials/blink.tres" id="10_blink"]
@@ -29,6 +30,7 @@ intelligence = 30
 weapon = ExtResource("3_wand")
 off_hand = ExtResource("4_catalyst")
 weapon_2 = ExtResource("5_staff")
+helm = ExtResource("a1_hat")
 gloves = ExtResource("6_gloves")
 chest = ExtResource("7_chest")
 pants = ExtResource("8_pants")

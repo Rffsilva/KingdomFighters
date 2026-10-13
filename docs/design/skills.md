@@ -114,7 +114,7 @@ The Training Room's **Presets** tab loads two ready-made characters; the Trainin
 | Specials | **Skull Splitter**, Cyclone Slash, **Earthquake** | Fireball, Arcane Nova, **Arcane Rune** |
 | Supers, Ultimate | **Bone Crusher**, **Mountain Breaker**; **Titan's Wrath** | **Meteor**, **Arcane Storm**; **Archmage** |
 
-Armor: the Barbarian wears the Brigand Chief's Iron Helm and the leather gloves, jerkin and trousers; the Wizard the leather set without a helm.
+Armor: the Barbarian wears the Brigand Chief's Iron Helm, the Fur Mantle and the leather gloves and trousers; the Wizard the Wizard Hat, the Arcane Robe and the leather gloves and trousers.
 
 ### New Specials
 | Special | Class | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |

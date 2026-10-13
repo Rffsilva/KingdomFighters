@@ -600,7 +600,7 @@ func _push(t: FighterState, facing: int, a: ActionData) -> void:
 
 ## The public part of a hit result, for the view.
 static func _event(r: Dictionary) -> Dictionary:
-	return {"type": r.type, "attacker": r.attacker, "target": r.target}
+	return {"type": r.type, "attacker": r.attacker, "target": r.target, "action": r.action.id}
 
 
 # --- Weapon sets ---

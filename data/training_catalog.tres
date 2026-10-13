@@ -17,6 +17,9 @@
 [ext_resource type="Resource" path="res://data/supers/rage_grab.tres" id="16_rage_grab"]
 [ext_resource type="Resource" path="res://data/weapons/spear/spear.tres" id="17_spear"]
 [ext_resource type="Resource" path="res://data/armor/standalone/brigand_chief_iron_helm.tres" id="18_iron_helm"]
+[ext_resource type="Resource" path="res://data/armor/arcane/wizard_hat.tres" id="a1_wizard_hat"]
+[ext_resource type="Resource" path="res://data/armor/arcane/arcane_robe.tres" id="a2_arcane_robe"]
+[ext_resource type="Resource" path="res://data/armor/barbarian/fur_mantle.tres" id="a3_fur_mantle"]
 [ext_resource type="Resource" path="res://data/specials/ground_slam.tres" id="19_ground_slam"]
 [ext_resource type="Resource" path="res://data/supers/whirlwind.tres" id="20_whirlwind"]
 [ext_resource type="Resource" path="res://data/supers/thunder_god.tres" id="21_thunder_god"]
@@ -60,7 +63,7 @@
 [resource]
 script = ExtResource("1_script")
 weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club"), ExtResource("17_spear"), ExtResource("22_sword"), ExtResource("23_shield"), ExtResource("24_staff"), ExtResource("25_mace"), ExtResource("26_bow"), ExtResource("35_war_hammer"), ExtResource("36_greatmaul"), ExtResource("37_wand"), ExtResource("38_catalyst")])
-armor = Array[ExtResource("3_armor")]([ExtResource("6_leather_helm"), ExtResource("7_leather_gloves"), ExtResource("8_leather_chest"), ExtResource("9_leather_pants"), ExtResource("18_iron_helm")])
+armor = Array[ExtResource("3_armor")]([ExtResource("6_leather_helm"), ExtResource("7_leather_gloves"), ExtResource("8_leather_chest"), ExtResource("9_leather_pants"), ExtResource("18_iron_helm"), ExtResource("a1_wizard_hat"), ExtResource("a2_arcane_robe"), ExtResource("a3_fur_mantle")])
 specials = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp"), ExtResource("19_ground_slam"), ExtResource("27_lunge"), ExtResource("28_cyclone_slash"), ExtResource("29_arcane_orb"), ExtResource("30_arcane_nova"), ExtResource("31_holy_pillar"), ExtResource("32_heal"), ExtResource("33_retreating_shot"), ExtResource("34_pinning_shot"), ExtResource("39_shoulder_charge"), ExtResource("40_war_cry"), ExtResource("41_skull_splitter"), ExtResource("42_earthquake"), ExtResource("43_magic_missile"), ExtResource("44_blink"), ExtResource("45_arcane_rune")])
 supers = Array[ExtResource("4_action")]([ExtResource("14_super_fireball"), ExtResource("15_barrage"), ExtResource("20_whirlwind"), ExtResource("46_earthsplitter"), ExtResource("47_bone_crusher"), ExtResource("48_mountain_breaker"), ExtResource("49_arcane_barrage"), ExtResource("50_meteor"), ExtResource("51_arcane_storm")])
 ultimates = Array[ExtResource("4_action")]([ExtResource("16_rage_grab"), ExtResource("21_thunder_god"), ExtResource("52_titans_wrath"), ExtResource("53_singularity"), ExtResource("54_archmage")])

@@ -3,7 +3,8 @@ docs/design/art-style.md): Cult of the Lamb proportions and ink outlines on
 Elden Ring gear. A base human in 4 parts (head, body, arms, legs), a Normal
 leather armor set and the Brigand Chief's Iron Helm drawn on top of those
 parts, a club, a spear, an arming sword, a round shield, a staff, a sacred
-mace, a hunting bow, a war hammer, a greatmaul, a wand and a catalyst. Real hand-drawn art replaces these files later; the
+mace, a hunting bow, a war hammer, a greatmaul, a wand and a catalyst, and the presets'
+archetype gear: the Wizard's hat and robe and the Barbarian's fur mantle. Real hand-drawn art replaces these files later; the
 file names and canvas sizes are the contract with the game (see
 art/human/rig.tres).
 
@@ -74,6 +75,18 @@ STEEL_SHADE = (120, 124, 138, 255)
 ARCANE = (155, 92, 255, 255)
 ARCANE_LIGHT = (234, 220, 255, 255)
 STRING = (236, 223, 196, 255)
+# Archetype gear (docs/design/art-style.md, Archetypes): the Wizard's deep
+# violet robes with blue-white crystal, the Barbarian's fur, ochre and bone.
+VIOLET = (92, 58, 142, 255)
+VIOLET_SHADE = (62, 38, 102, 255)
+VIOLET_LIGHT = (128, 92, 182, 255)
+CRYSTAL = (196, 222, 255, 255)
+FUR = (124, 94, 70, 255)
+FUR_SHADE = (88, 64, 48, 255)
+FUR_LIGHT = (168, 138, 104, 255)
+OCHRE = (184, 132, 62, 255)
+OCHRE_SHADE = (132, 92, 42, 255)
+BONE = (236, 223, 196, 255)
 
 
 class Pen:
@@ -376,6 +389,86 @@ def draw_iron_helm(d):
     return p.finish()
 
 
+HAT = (56, 80)
+
+
+def draw_wizard_hat(d):
+    """The Wizard's tall pointed hat, its tip bent back, a gold band and a
+    star. Drawn on a taller canvas than the head, with the same bottom."""
+    p = Pen(HAT)
+    w, h = HAT
+    dy = HAT[1] - HEAD[1]
+    x0, y0, x1, y1 = head_box(d, grow=2)
+    y0, y1 = y0 + dy, y1 + dy
+    face = FACE[d]
+    mid = (y0 + y1) / 2 - 3
+    lean = -10 * face if face is not None else 0
+    # The cone, bent back at the tip.
+    cone = [(x0 + 7, mid), (x1 - 7, mid), (w / 2 + 6 + lean * 0.4, y0 - 12),
+            (w / 2 + lean * 1.4, 2), (w / 2 - 6 + lean * 0.4, y0 - 12)]
+    p.poly(cone, VIOLET)
+    p.poly([(w / 2 + 2, mid), (x1 - 7, mid), (w / 2 + 6 + lean * 0.4, y0 - 12),
+            (w / 2 + lean * 1.4, 3)], VIOLET_SHADE, line=0)
+    if face is None:
+        # From behind the hat covers the back of the head.
+        p.chord([x0, y0, x1, y1 - 6], 0, 180, VIOLET)
+    # A wide floppy brim and a gold band.
+    p.ellipse([x0 - 5, mid - 5, x1 + 5, mid + 6], VIOLET_LIGHT)
+    p.rect([x0 + 7, mid - 9, x1 - 7, mid - 4], GOLD, radius=1.5)
+    sx = w / 2 + (8 * face if face is not None else 0)
+    if face is not None:
+        p.poly([(sx, y0 - 10), (sx + 2, y0 - 5), (sx + 6, y0 - 4), (sx + 2.5, y0 - 1), (sx + 3.5, y0 + 4),
+                (sx, y0 + 1.5), (sx - 3.5, y0 + 4), (sx - 2.5, y0 - 1), (sx - 6, y0 - 4), (sx - 2, y0 - 5)],
+               CRYSTAL)
+    return p.finish()
+
+
+def draw_arcane_robe(d):
+    """A deep violet robe with gold trim down the front, a crystal brooch and
+    a hood resting on the shoulders."""
+    p = Pen(BODY)
+    w, h = BODY
+    cx, top, bottom = torso(p, d, VIOLET, VIOLET_SHADE, pad=1.5)
+    face = FACE[d]
+    # The hood, folded behind the neck.
+    p.ellipse([cx - top, 1, cx + top, 15], VIOLET_LIGHT)
+    p.chord([cx - top, 1, cx + top, 15], 0, 180, VIOLET_SHADE, line=0)
+    if face is not None:
+        fx = cx + 8 * face
+        # Gold trim down the front, opening at the hem.
+        p.line([(fx - 2, 13), (fx - 4, h - 3)], GOLD, 2)
+        p.line([(fx + 2, 13), (fx + 4, h - 3)], GOLD, 2)
+        p.poly([(fx, 9), (fx + 3, 12.5), (fx, 16), (fx - 3, 12.5)], CRYSTAL)
+    # A gold hem.
+    p.line([(cx - bottom + 2, h - 4), (cx + bottom - 2, h - 4)], GOLD_SHADE, 2)
+    p.rect([cx - bottom + 2, h - 17, cx + bottom - 2, h - 13], VIOLET_SHADE, radius=1, line=0)
+    return p.finish()
+
+
+def draw_fur_mantle(d):
+    """The Barbarian's ochre hide vest under a thick fur mantle, with bone
+    toggles and a wide belt."""
+    p = Pen(BODY)
+    w, h = BODY
+    cx, top, bottom = torso(p, d, OCHRE, OCHRE_SHADE, pad=1.5)
+    face = FACE[d]
+    p.rect([cx - bottom + 1, h - 16, cx + bottom - 1, h - 9], FUR_SHADE, radius=1.5)
+    if face is not None:
+        bx = cx + 10 * face
+        p.rect([bx - 3.5, h - 17, bx + 3.5, h - 8], BONE, radius=1.5)
+    # The fur mantle: tufts piled over the shoulders, wider than the body.
+    tufts = 7
+    for k in range(tufts):
+        x = cx - top - 4 + (2 * top + 8) * k / (tufts - 1)
+        y = 8 + 3 * abs(k - (tufts - 1) / 2) / ((tufts - 1) / 2)
+        p.ellipse([x - 6, y - 6, x + 6, y + 6], FUR if k % 2 else FUR_LIGHT)
+    if face is not None:
+        tx = cx + 7 * face
+        for y in (16, 22):
+            p.rect([tx - 4, y, tx + 4, y + 2.5], BONE, radius=1)
+    return p.finish()
+
+
 # --- Arms: a sleeve and a round mitten hand ---
 
 def draw_base_arm():
@@ -537,6 +630,9 @@ def main():
         save(draw_cap(d), "armor", "leather_cap", f"head_{d}.png")
         save(draw_jerkin(d), "armor", "leather_jerkin", f"body_{d}.png")
         save(draw_iron_helm(d), "armor", "brigand_chief_iron_helm", f"head_{d}.png")
+        save(draw_wizard_hat(d), "armor", "wizard_hat", f"head_{d}.png")
+        save(draw_arcane_robe(d), "armor", "arcane_robe", f"body_{d}.png")
+        save(draw_fur_mantle(d), "armor", "fur_mantle", f"body_{d}.png")
         for f in range(WALK_FRAMES + 1):
             save(draw_base_legs(d, f), "human", "base", f"legs_{d}_{f}.png")
             save(draw_trousers(d, f), "armor", "leather_trousers", f"legs_{d}_{f}.png")
