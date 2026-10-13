@@ -131,5 +131,6 @@ Built (2026-10-13):
 - HUD bars and gauges framed in ink and gold, parchment text, Cinzel for combo counts, popups and the menu title. Team rings: gold for the player, red for opponents.
 - The training menu themed (`UiTheme`): ink panels, gold rims, stone buttons. Touch controls in ink and parchment.
 - Placeholder sprites regenerated with the palette, thicker ink outlines and big round eyes with a glint and blush (`tools/gen_placeholder_art.py`).
+- The fighters redrawn in the style (2026-10-13): a big round head with a fringe (head canvas now 56×52), a small bell-shaped tunic, short stubby legs with round shoes, sleeve arms with mitten hands. Shapes are drawn smooth (supersampled) with one shade tone, and each layer gets an ink outline around its silhouette. The leather set gets a stitched cap, a crimson scarf and shoulder pads; the Iron Helm is a riveted kettle helm. Weapons are chunkier. The fighters are shown about 35% larger (`rig.tres`: `art_scale` 0.675), closer to their body size and weapon reach in the sim.
 
 Not built yet: family color swaps, archetype gear, environment art, defenses on the HUD, squash and stretch, ink splashes.

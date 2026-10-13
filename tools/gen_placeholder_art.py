@@ -1,21 +1,26 @@
-"""Generates the placeholder sprite art: a base human in 4 parts (head, body,
-arms, legs), a Normal leather armor set and the Brigand Chief's Iron Helm drawn on top of those parts, a club,
-a spear, an arming sword, a round shield, a staff, a sacred mace and a hunting bow. Real hand-drawn art replaces these files later; the file names and
-canvas sizes are the contract with the game (see art/human/rig.tres).
+"""Generates the placeholder sprite art in the game's art style (see
+docs/design/art-style.md): Cult of the Lamb proportions and ink outlines on
+Elden Ring gear. A base human in 4 parts (head, body, arms, legs), a Normal
+leather armor set and the Brigand Chief's Iron Helm drawn on top of those
+parts, a club, a spear, an arming sword, a round shield, a staff, a sacred
+mace and a hunting bow. Real hand-drawn art replaces these files later; the
+file names and canvas sizes are the contract with the game (see
+art/human/rig.tres).
 
 Run from the project root:  python3 tools/gen_placeholder_art.py
-Everything is drawn at 2x and shown at half size in game.
+Everything is drawn at 2x (shown at the rig's art_scale in game). Shapes are drawn
+at SS times that and scaled down, so edges come out smooth.
 """
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent / "art"
 
 # The 5 drawn directions. W, SW and NW are mirrors of E, SE and NE.
 DIRS = ["S", "SE", "E", "NE", "N"]
 # How wide the figure looks from each direction (1 = facing the camera).
-WIDTH = {"S": 1.0, "SE": 0.85, "E": 0.6, "NE": 0.85, "N": 1.0}
+WIDTH = {"S": 1.0, "SE": 0.88, "E": 0.7, "NE": 0.88, "N": 1.0}
 # Where the face points, from -1 (left) to 1 (right). None = seen from behind.
 FACE = {"S": 0.0, "SE": 0.45, "E": 0.85, "NE": None, "N": None}
 WALK_FRAMES = 4
@@ -23,47 +28,106 @@ WALK_FRAMES = 4
 # Canvas sizes (2x). Anchors: legs/body/head at bottom center, arm at top center.
 LEGS = (48, 44)
 BODY = (56, 48)
-HEAD = (40, 40)
+HEAD = (56, 52)
 ARM = (16, 44)
 WEAPON = (16, 64)
+SHIELD = (36, 36)
 
-# The palette follows docs/design/art-style.md: a warm ink outline, cream
-# skin, muted earthy cloth and leather, worn iron, and gold for trim.
-OUTLINE = (26, 20, 24, 255)
-# Outline width at 2x: thick ink lines, as in a hand-inked cutout.
-LINE = 2
+# Supersampling: shapes are drawn this many times larger, then scaled down.
+SS = 4
+# Outer ink outline around each layer, and inner detail lines (2x px).
+OUTER = 2.5
+INNER = 1.0
+
+# The palette follows docs/design/art-style.md: warm ink, cream skin, muted
+# earthy cloth and leather, worn iron, gold for trim, one crimson accent.
+INK = (26, 20, 24, 255)
 SKIN = (238, 208, 174, 255)
-SKIN_DARK = (200, 160, 128, 255)
-BLUSH = (222, 150, 140, 255)
-EYE_SHINE = (250, 244, 230, 255)
-HAIR = (70, 44, 34, 255)
-SHIRT = (222, 210, 182, 255)
-SHIRT_DARK = (176, 160, 134, 255)
-SHORTS = (110, 92, 82, 255)
-FEET = (62, 46, 40, 255)
+SKIN_SHADE = (206, 166, 134, 255)
+BLUSH = (226, 140, 132, 255)
+SHINE = (255, 250, 238, 255)
+HAIR = (66, 42, 34, 255)
+HAIR_LIGHT = (104, 70, 52, 255)
+LINEN = (222, 210, 182, 255)
+LINEN_SHADE = (180, 164, 138, 255)
+HOSE = (92, 78, 74, 255)
+HOSE_SHADE = (66, 56, 56, 255)
+SHOE = (56, 40, 34, 255)
+ROPE = (176, 140, 90, 255)
 LEATHER = (156, 92, 52, 255)
-LEATHER_DARK = (106, 60, 36, 255)
-LEATHER_LIGHT = (192, 128, 78, 255)
-BELT = (56, 36, 26, 255)
-BUCKLE = (232, 184, 74, 255)
-IRON = (122, 124, 132, 255)
-IRON_DARK = (74, 74, 86, 255)
-IRON_LIGHT = (186, 188, 196, 255)
+LEATHER_SHADE = (112, 64, 38, 255)
+LEATHER_LIGHT = (196, 132, 82, 255)
+STRAP = (66, 42, 30, 255)
+SCARF = (150, 40, 48, 255)
+SCARF_SHADE = (106, 28, 38, 255)
+GOLD = (232, 184, 74, 255)
+GOLD_SHADE = (156, 116, 46, 255)
+IRON = (128, 130, 140, 255)
+IRON_SHADE = (82, 82, 96, 255)
+IRON_LIGHT = (196, 198, 206, 255)
 PLUME = (184, 50, 58, 255)
-WOOD = (140, 92, 50, 255)
-WOOD_DARK = (92, 58, 32, 255)
-STEEL = (196, 200, 208, 255)
-STEEL_DARK = (110, 114, 126, 255)
+WOOD = (146, 96, 54, 255)
+WOOD_SHADE = (98, 62, 34, 255)
+STEEL = (204, 208, 216, 255)
+STEEL_SHADE = (120, 124, 138, 255)
 ARCANE = (155, 92, 255, 255)
 ARCANE_LIGHT = (234, 220, 255, 255)
-GOLD = (232, 184, 74, 255)
-GOLD_DARK = (140, 106, 44, 255)
 STRING = (236, 223, 196, 255)
 
 
-def canvas(size):
-    img = Image.new("RGBA", size, (0, 0, 0, 0))
-    return img, ImageDraw.Draw(img)
+class Pen:
+    """Draws in 2x canvas units on a supersampled image. finish() adds the
+    outer ink outline around everything drawn and scales the image down."""
+
+    def __init__(self, size):
+        self.size = size
+        self.img = Image.new("RGBA", (size[0] * SS, size[1] * SS), (0, 0, 0, 0))
+        self.g = ImageDraw.Draw(self.img)
+
+    @staticmethod
+    def _xy(points):
+        return [(x * SS, y * SS) for x, y in points]
+
+    def _box(self, box):
+        x0, y0, x1, y1 = box
+        return [min(x0, x1) * SS, min(y0, y1) * SS, max(x0, x1) * SS, max(y0, y1) * SS]
+
+    def ellipse(self, box, fill, line=INNER):
+        self.g.ellipse(self._box(box), fill=fill, outline=INK if line else None, width=max(1, round(line * SS)))
+
+    def rect(self, box, fill, radius=0.0, line=INNER):
+        self.g.rounded_rectangle(self._box(box), radius=radius * SS, fill=fill,
+                                 outline=INK if line else None, width=max(1, round(line * SS)))
+
+    def poly(self, points, fill, line=INNER):
+        self.g.polygon(self._xy(points), fill=fill, outline=INK if line else None,
+                       width=max(1, round(line * SS)) if line else 0)
+
+    def chord(self, box, start, end, fill, line=INNER):
+        self.g.chord(self._box(box), start, end, fill=fill, outline=INK if line else None,
+                     width=max(1, round(line * SS)))
+
+    def pie(self, box, start, end, fill, line=INNER):
+        self.g.pieslice(self._box(box), start, end, fill=fill, outline=INK if line else None,
+                        width=max(1, round(line * SS)))
+
+    def line(self, points, fill, width=INNER):
+        self.g.line(self._xy(points), fill=fill, width=max(1, round(width * SS)), joint="curve")
+
+    def arc(self, box, start, end, fill, width=INNER):
+        self.g.arc(self._box(box), start, end, fill=fill, width=max(1, round(width * SS)))
+
+    def finish(self, outline=OUTER):
+        img = self.img
+        if outline:
+            # Dilate the silhouette and put it in ink behind the drawing.
+            alpha = img.getchannel("A").point(lambda a: 255 if a > 40 else 0)
+            grow = alpha.filter(ImageFilter.MaxFilter(int(outline * SS) * 2 + 1))
+            back = Image.new("RGBA", img.size, INK)
+            back.putalpha(grow)
+            back.alpha_composite(img)
+            img = back
+        return img.resize(self.size, Image.LANCZOS)
 
 
 def save(img, *parts):
@@ -72,302 +136,311 @@ def save(img, *parts):
     img.save(path)
 
 
-# --- Legs (base: shorts and bare legs; leather trousers on top) ---
-
 def leg_offsets(d, frame):
     """Per-leg (dx, dy) for a walk frame. Side views swing the legs forward
     and back; front and back views lift them in turn."""
     swing = [0, 1, 0, -1][frame]
     if d == "E":
-        return [(5 * swing, 0), (-5 * swing, 0)]
+        return [(4 * swing, 0), (-4 * swing, 0)]
     if d in ("SE", "NE"):
         return [(3 * swing, -2 * max(swing, 0)), (-3 * swing, -2 * max(-swing, 0))]
-    return [(0, -4 * max(swing, 0)), (0, -4 * max(-swing, 0))]
+    return [(0, -3 * max(swing, 0)), (0, -3 * max(-swing, 0))]
 
 
-def draw_legs(d, frame, color, dark, with_feet):
-    img, g = canvas(LEGS)
-    w, h = LEGS
-    half = int(9 * WIDTH[d])
-    leg_w = 9
+def leg_centers(d, frame):
+    w, _ = LEGS
+    spread = 7 * WIDTH[d]
+    out = []
     for i, (dx, dy) in enumerate(leg_offsets(d, frame)):
         side = -1 if i == 0 else 1
-        cx = w // 2 + side * half // 2 + dx
-        if d == "E":
-            cx = w // 2 + dx
-        top = 2
-        bottom = h - 4 + dy
-        fill = color if i == 0 or d != "E" else dark
-        g.rectangle([cx - leg_w // 2, top, cx + leg_w // 2, bottom], fill=fill, outline=OUTLINE, width=LINE)
-        if with_feet:
-            toe = 4 if d in ("E", "SE", "NE") else 0
-            g.rectangle([cx - leg_w // 2, bottom - 4, cx + leg_w // 2 + toe, bottom + 3], fill=FEET, outline=OUTLINE, width=LINE)
-    return img
+        cx = w / 2 + dx + (0 if d == "E" else side * spread)
+        out.append((cx, dy, i))
+    # The far leg first in profile, so the near one is drawn over it.
+    return out
 
+
+# --- Legs: short and stubby, round shoes ---
 
 def draw_base_legs(d, frame):
-    img = draw_legs(d, frame, SKIN, SKIN_DARK, True)
-    g = ImageDraw.Draw(img)
-    w, _ = LEGS
-    half = int(13 * WIDTH[d]) + 2
-    g.rectangle([w // 2 - half, 0, w // 2 + half, 14], fill=SHORTS, outline=OUTLINE, width=LINE)
-    return img
+    p = Pen(LEGS)
+    _, h = LEGS
+    toe = {"E": 4, "SE": 2, "NE": 2}.get(d, 0)
+    for cx, dy, i in leg_centers(d, frame):
+        far = d == "E" and i == 1
+        bottom = h - 6 + dy
+        p.rect([cx - 5, 4, cx + 5, bottom], HOSE_SHADE if far else HOSE, radius=4)
+        p.ellipse([cx - 6, bottom - 4, cx + 6 + toe, bottom + 4], SHOE)
+        p.line([(cx - 3 + toe, bottom - 2), (cx + 1 + toe, bottom - 2)], SHINE[:3] + (90,), 1)
+    return p.finish()
 
 
 def draw_trousers(d, frame):
-    # Same leg shapes, stopping above the feet.
-    img, g = canvas(LEGS)
+    p = Pen(LEGS)
     w, h = LEGS
-    half = int(9 * WIDTH[d])
-    for i, (dx, dy) in enumerate(leg_offsets(d, frame)):
-        side = -1 if i == 0 else 1
-        cx = w // 2 + side * half // 2 + dx if d != "E" else w // 2 + dx
-        bottom = h - 8 + dy
-        fill = LEATHER if i == 0 or d != "E" else LEATHER_DARK
-        g.rectangle([cx - 5, 0, cx + 5, bottom], fill=fill, outline=OUTLINE, width=LINE)
-        g.line([cx - 5, bottom - 3, cx + 5, bottom - 3], fill=LEATHER_DARK, width=2)
-    hip = int(13 * WIDTH[d]) + 3
-    g.rectangle([w // 2 - hip, 0, w // 2 + hip, 12], fill=LEATHER, outline=OUTLINE, width=LINE)
-    return img
+    for cx, dy, i in leg_centers(d, frame):
+        far = d == "E" and i == 1
+        bottom = h - 10 + dy
+        p.rect([cx - 6, 2, cx + 6, bottom], LEATHER_SHADE if far else LEATHER, radius=4)
+        # Wrapped straps below the knee.
+        for y in (bottom - 8, bottom - 4):
+            p.line([(cx - 6, y), (cx + 6, y + 1)], STRAP, 1.5)
+    hip = 12 * WIDTH[d] + 4
+    p.rect([w / 2 - hip, 0, w / 2 + hip, 10], LEATHER, radius=4)
+    return p.finish()
 
 
-# --- Body (base: plain shirt; leather jerkin on top) ---
+# --- Body: a small bell-shaped tunic under the big head ---
 
-def torso_box(d, pad=0):
+def torso(p, d, fill, shade, pad=0.0):
     w, h = BODY
-    half = int(20 * WIDTH[d]) + pad
-    return [w // 2 - half, 6 - pad, w // 2 + half, h - 1]
+    top = 12 * WIDTH[d] + 6 + pad
+    bottom = 14 * WIDTH[d] + 7 + pad
+    cx = w / 2
+    pts = [(cx - top, 8 - pad), (cx + top, 8 - pad), (cx + bottom, h - 3), (cx - bottom, h - 3)]
+    p.poly(pts, fill)
+    p.ellipse([cx - top, 4 - pad, cx + top, 16 - pad], fill, line=0)
+    # Shadow on the side away from the light (lower right).
+    if d != "N":
+        p.poly([(cx + top * 0.35, 9 - pad), (cx + top - 1, 9 - pad), (cx + bottom - 1, h - 4),
+                (cx + bottom * 0.45, h - 4)], shade, line=0)
+    return cx, top, bottom
 
 
 def draw_base_body(d):
-    img, g = canvas(BODY)
-    box = torso_box(d)
-    g.rounded_rectangle(box, radius=8, fill=SHIRT, outline=OUTLINE, width=LINE)
-    x0, y0, x1, y1 = box
-    # Shade the far side.
-    if d in ("SE", "E", "NE"):
-        g.rounded_rectangle([x0 + 2, y0 + 2, x0 + (x1 - x0) // 3, y1 - 2], radius=6, fill=SHIRT_DARK)
-    # Neck.
+    p = Pen(BODY)
+    w, h = BODY
+    cx, top, bottom = torso(p, d, LINEN, LINEN_SHADE)
+    # Rope belt and a neckline.
+    p.line([(cx - bottom + 2, h - 12), (cx + bottom - 2, h - 12)], ROPE, 2.5)
     if FACE[d] is not None:
-        nx = BODY[0] // 2 + int(4 * FACE[d])
-        g.rectangle([nx - 5, 2, nx + 5, 8], fill=SKIN, outline=OUTLINE, width=LINE)
-    return img
+        nx = cx + 6 * FACE[d]
+        p.chord([nx - 6, 2, nx + 6, 14], 0, 180, SKIN)
+        knot = cx + 8 * FACE[d]
+        p.line([(knot, h - 12), (knot - 2, h - 5)], ROPE, 2)
+    return p.finish()
 
 
 def draw_jerkin(d):
-    img, g = canvas(BODY)
-    box = torso_box(d, pad=1)
-    g.rounded_rectangle(box, radius=8, fill=LEATHER, outline=OUTLINE, width=LINE)
-    x0, y0, x1, y1 = box
-    if d in ("SE", "E", "NE"):
-        g.rounded_rectangle([x0 + 2, y0 + 2, x0 + (x1 - x0) // 3, y1 - 2], radius=6, fill=LEATHER_DARK)
-    # Shoulder pads.
-    g.ellipse([x0 - 2, y0 - 1, x0 + 12, y0 + 10], fill=LEATHER_LIGHT, outline=OUTLINE, width=LINE)
-    g.ellipse([x1 - 12, y0 - 1, x1 + 2, y0 + 10], fill=LEATHER_LIGHT, outline=OUTLINE, width=LINE)
-    # Belt.
-    g.rectangle([x0, y1 - 10, x1, y1 - 5], fill=BELT)
-    if FACE[d] is not None:
-        bx = BODY[0] // 2 + int(10 * FACE[d])
-        g.rectangle([bx - 3, y1 - 11, bx + 3, y1 - 4], fill=BUCKLE, outline=OUTLINE, width=LINE)
+    p = Pen(BODY)
+    w, h = BODY
+    cx, top, bottom = torso(p, d, LEATHER, LEATHER_SHADE, pad=1.0)
+    face = FACE[d]
+    # Belt with a gold buckle.
+    p.rect([cx - bottom + 1, h - 15, cx + bottom - 1, h - 10], STRAP, radius=1)
+    if face is not None:
+        bx = cx + 10 * face
+        p.rect([bx - 3, h - 16, bx + 3, h - 9], GOLD, radius=1)
         # Lacing down the front.
-        for y in range(y0 + 8, y1 - 12, 6):
-            g.line([bx - 3, y, bx + 3, y + 3], fill=LEATHER_DARK, width=2)
-    return img
+        for y in range(14, h - 18, 5):
+            p.line([(bx - 2.5, y), (bx + 2.5, y + 2)], LEATHER_LIGHT, 1.2)
+    # A crimson scarf around the neck, trailing behind.
+    p.ellipse([cx - top + 1, 2, cx + top - 1, 14], SCARF)
+    p.chord([cx - top + 1, 2, cx + top - 1, 14], 0, 180, SCARF_SHADE, line=0)
+    if face is None or face > 0.3:
+        tail = cx - 8 if face is None else cx - top * face
+        p.poly([(tail - 3, 10), (tail + 3, 10), (tail + 1, 26), (tail - 5, 24)], SCARF)
+    # Rounded shoulder pads.
+    if d != "E":
+        p.ellipse([cx - top - 3, 6, cx - top + 9, 16], LEATHER_LIGHT)
+    p.ellipse([cx + top - 9, 6, cx + top + 3, 16], LEATHER_LIGHT)
+    return p.finish()
 
 
-# --- Head (base: face and hair; leather cap on top) ---
+# --- Head: big and round, the family's face ---
+
+def head_box(d, grow=0.0):
+    w, h = HEAD
+    rx = 21 * (0.9 + 0.1 * WIDTH[d]) + grow
+    ry = 20 + grow
+    cy = h - 3 - 20
+    return [w / 2 - rx, cy - ry, w / 2 + rx, cy + ry]
+
 
 def draw_base_head(d):
-    img, g = canvas(HEAD)
-    w, h = HEAD
-    rx = int(16 * (0.85 + 0.15 * WIDTH[d]))
-    box = [w // 2 - rx, 4, w // 2 + rx, h - 2]
+    p = Pen(HEAD)
+    box = head_box(d)
+    x0, y0, x1, y1 = box
     face = FACE[d]
-    g.ellipse(box, fill=SKIN if face is not None else HAIR, outline=OUTLINE, width=LINE)
     if face is None:
+        p.ellipse(box, HAIR)
+        p.arc([x0 + 6, y0 + 4, x1 - 6, y1 - 10], 200, 250, HAIR_LIGHT, 2)
         if d == "NE":
-            # A sliver of cheek and an ear on the right.
-            g.chord(box, 300, 60, fill=SKIN, outline=OUTLINE, width=LINE)
-        return img
-    # Hair on top and at the back.
-    g.chord(box, 180, 360, fill=HAIR, outline=OUTLINE, width=LINE)
-    if face > 0.6:
-        g.pieslice(box, 90, 270, fill=HAIR, outline=OUTLINE, width=LINE)
-    elif face > 0.3:
-        g.pieslice(box, 135, 225, fill=HAIR, outline=OUTLINE, width=LINE)
-    cx = w // 2 + int(10 * face)
-    eye_y = h // 2 + 4
-    # Big round ink eyes with a glint, and a touch of blush under them.
-    if face < 0.6:
-        for ex in (cx - 6, cx + 6):
-            g.ellipse([ex - 2, eye_y - 3, ex + 2, eye_y + 3], fill=OUTLINE)
-            g.point([(ex - 1, eye_y - 2)], fill=EYE_SHINE)
-            g.rectangle([ex - 2, eye_y + 5, ex + 1, eye_y + 6], fill=BLUSH)
-    else:
-        g.ellipse([cx + 1, eye_y - 3, cx + 5, eye_y + 3], fill=OUTLINE)
-        g.point([(cx + 2, eye_y - 2)], fill=EYE_SHINE)
-        g.rectangle([cx - 1, eye_y + 5, cx + 2, eye_y + 6], fill=BLUSH)
-        g.polygon([(box[2] - 1, eye_y + 2), (box[2] + 3, eye_y + 6), (box[2] - 1, eye_y + 8)], fill=SKIN, outline=OUTLINE, width=LINE)
-    return img
+            # An ear peeking out on the right.
+            ey = (y0 + y1) / 2 + 4
+            p.ellipse([x1 - 5, ey - 4, x1 + 1, ey + 4], SKIN)
+        return p.finish()
+    p.ellipse(box, SKIN)
+    # Shade under the jaw, away from the light.
+    p.chord([x0 + 2, y0 + 6, x1 - 2, y1 - 1], 20, 120, SKIN_SHADE, line=0)
+    cx = (x0 + x1) / 2 + 13 * face
+    # Hair: a round cap with a fringe, more of it at the back of the head.
+    p.chord([x0, y0, x1, y1], 180, 360, HAIR, line=0)
+    fringe_y = (y0 + y1) / 2 - 2
+    for k in range(-2, 3):
+        fx = cx + k * 6
+        if x0 + 4 < fx < x1 - 4:
+            p.ellipse([fx - 4, fringe_y - 5, fx + 4, fringe_y + 3], HAIR, line=0)
+    if face > 0.3:
+        p.pie(box, 100, 260 if face > 0.6 else 220, HAIR, line=0)
+    p.arc([x0 + 6, y0 + 3, x1 - 6, y1 - 8], 200, 240, HAIR_LIGHT, 2)
+    # Big round ink eyes with a glint, and blush under them.
+    eye_y = (y0 + y1) / 2 + 6
+    eyes = [cx - 7, cx + 7] if face < 0.6 else [cx + 3]
+    for ex in eyes:
+        p.ellipse([ex - 3, eye_y - 4.5, ex + 3, eye_y + 4.5], INK, line=0)
+        p.ellipse([ex - 2, eye_y - 3.5, ex, eye_y - 1], SHINE, line=0)
+        p.ellipse([ex - 3.5, eye_y + 5, ex + 2.5, eye_y + 8], BLUSH, line=0)
+    return p.finish()
 
 
 def draw_cap(d):
-    img, g = canvas(HEAD)
-    w, h = HEAD
-    rx = int(16 * (0.85 + 0.15 * WIDTH[d])) + 2
-    box = [w // 2 - rx, 2, w // 2 + rx, h - 4]
-    # Dome over the top of the head: the face stays visible.
-    g.chord(box, 180, 360, fill=LEATHER, outline=OUTLINE, width=LINE)
-    mid = (box[1] + box[3]) // 2
-    g.rectangle([box[0], mid - 3, box[2], mid + 2], fill=LEATHER_DARK, outline=OUTLINE, width=LINE)
-    if FACE[d] is None:
-        # Seen from behind the cap covers the back of the head too.
-        g.chord([box[0], mid - 10, box[2], box[3] + 2], 0, 180, fill=LEATHER, outline=OUTLINE, width=LINE)
-    g.line([w // 2, box[1] + 2, w // 2, mid - 4], fill=LEATHER_LIGHT, width=2)
-    return img
+    """A rounded leather cap with a stitched seam: the face stays visible."""
+    p = Pen(HEAD)
+    x0, y0, x1, y1 = head_box(d, grow=2)
+    face = FACE[d]
+    mid = (y0 + y1) / 2 - 2
+    p.chord([x0, y0, x1, y1], 180, 360, LEATHER)
+    if face is None:
+        # From behind the cap covers the back of the head too.
+        p.chord([x0, y0, x1, y1 - 4], 0, 180, LEATHER)
+    p.rect([x0, mid - 2, x1, mid + 3], LEATHER_SHADE, radius=2)
+    cx = (x0 + x1) / 2 + (8 * face if face is not None else 0)
+    for k in range(5):
+        y = y0 + 4 + k * 3.2
+        p.line([(cx - 1.5, y), (cx + 1.5, y + 1.5)], LEATHER_LIGHT, 1.2)
+    p.arc([x0 + 5, y0 + 3, x1 - 5, y1 - 6], 200, 240, LEATHER_LIGHT, 2)
+    return p.finish()
 
 
 def draw_iron_helm(d):
-    """The Brigand Chief's Iron Helm: an open iron helm (the face shows) with
-    a nasal bar, cheek guards, rivets and a red plume."""
-    img, g = canvas(HEAD)
+    """The Brigand Chief's Iron Helm: an open kettle helm (the face shows)
+    with a nasal bar, cheek guards, rivets and a red plume."""
+    p = Pen(HEAD)
     w, h = HEAD
-    rx = int(16 * (0.85 + 0.15 * WIDTH[d])) + 2
-    box = [w // 2 - rx, 3, w // 2 + rx, h - 3]
+    x0, y0, x1, y1 = head_box(d, grow=2)
     face = FACE[d]
-    mid = (box[1] + box[3]) // 2
+    mid = (y0 + y1) / 2 - 1
     # Plume on the crest, trailing away from the face.
-    trail = -int(6 * face) if face is not None else 0
-    g.polygon([(w // 2 - 2, box[1] + 3), (w // 2 + 2, box[1] + 3),
-               (w // 2 + 3 + trail, 0), (w // 2 - 3 + trail, 0)], fill=PLUME, outline=OUTLINE, width=LINE)
-    # Iron dome with a riveted band.
-    g.chord(box, 180, 360, fill=IRON, outline=OUTLINE, width=LINE)
-    g.rectangle([box[0], mid - 3, box[2], mid + 2], fill=IRON_DARK, outline=OUTLINE, width=LINE)
-    for i in range(-2, 3):
-        g.point([(w // 2 + i * rx // 3, mid - 1)], fill=IRON_LIGHT)
+    trail = -6 * face if face is not None else 0
+    p.poly([(w / 2 - 3, y0 + 4), (w / 2 + 3, y0 + 4), (w / 2 + 4 + trail, y0 - 3),
+            (w / 2 - 2 + trail, y0 - 3)], PLUME)
+    p.chord([x0, y0, x1, y1], 180, 360, IRON)
     if face is None:
         # From behind: the helm and a neck guard cover the back of the head.
-        g.chord([box[0], mid - 10, box[2], box[3] + 1], 0, 180, fill=IRON, outline=OUTLINE, width=LINE)
-        g.line([box[0] + 4, box[3] - 6, box[2] - 4, box[3] - 6], fill=IRON_DARK, width=2)
-    else:
-        cx = w // 2 + int(10 * face)
-        # Nasal bar down the middle of the face.
-        g.rectangle([cx - 1, mid, cx + 2, mid + 9], fill=IRON, outline=OUTLINE, width=LINE)
-        # Cheek guards (only the near one in profile).
+        p.chord([x0, y0, x1, y1 - 1], 0, 180, IRON)
+        p.line([(x0 + 6, y1 - 8), (x1 - 6, y1 - 8)], IRON_SHADE, 2)
+    p.rect([x0 - 1, mid - 3, x1 + 1, mid + 3], IRON_SHADE, radius=2)
+    for k in range(-2, 3):
+        rx = w / 2 + k * (x1 - x0) / 6
+        p.ellipse([rx - 1, mid - 1, rx + 1, mid + 1], IRON_LIGHT, line=0)
+    if face is not None:
+        cx = w / 2 + 13 * face
+        p.rect([cx - 1.5, mid, cx + 1.5, mid + 6], IRON, radius=1)
         if face < 0.6:
-            g.rectangle([box[0], mid, box[0] + 4, mid + 11], fill=IRON_DARK, outline=OUTLINE, width=LINE)
-        g.rectangle([box[2] - 4, mid, box[2], mid + 11], fill=IRON_DARK, outline=OUTLINE, width=LINE)
-    g.line([w // 2 - 4, box[1] + 4, w // 2 - 8, mid - 5], fill=IRON_LIGHT, width=2)
-    return img
+            p.rect([x0, mid, x0 + 4, mid + 12], IRON_SHADE, radius=2)
+        p.rect([x1 - 4, mid, x1, mid + 12], IRON_SHADE, radius=2)
+    p.arc([x0 + 5, y0 + 3, x1 - 5, y1 - 6], 200, 245, IRON_LIGHT, 2.5)
+    return p.finish()
 
 
-# --- Arms (base: bare arm; leather gloves on top) and the club ---
+# --- Arms: a sleeve and a round mitten hand ---
 
 def draw_base_arm():
-    img, g = canvas(ARM)
+    p = Pen(ARM)
     w, h = ARM
-    g.rounded_rectangle([w // 2 - 5, 0, w // 2 + 5, h - 10], radius=4, fill=SHIRT, outline=OUTLINE, width=LINE)
-    g.rounded_rectangle([w // 2 - 4, h - 22, w // 2 + 4, h - 8], radius=3, fill=SKIN, outline=OUTLINE, width=LINE)
-    g.ellipse([w // 2 - 6, h - 13, w // 2 + 6, h - 1], fill=SKIN, outline=OUTLINE, width=LINE)
-    return img
+    p.rect([w / 2 - 5, 1, w / 2 + 5, h - 12], LINEN, radius=5)
+    p.line([(w / 2 + 3, 4), (w / 2 + 3, h - 15)], LINEN_SHADE, 2)
+    p.ellipse([w / 2 - 6, h - 15, w / 2 + 6, h - 3], SKIN)
+    return p.finish()
 
 
 def draw_gloves():
-    img, g = canvas(ARM)
+    p = Pen(ARM)
     w, h = ARM
-    g.rounded_rectangle([w // 2 - 6, h - 20, w // 2 + 6, h - 10], radius=3, fill=LEATHER_DARK, outline=OUTLINE, width=LINE)
-    g.ellipse([w // 2 - 7, h - 14, w // 2 + 7, h], fill=LEATHER, outline=OUTLINE, width=LINE)
-    return img
+    p.rect([w / 2 - 6, h - 24, w / 2 + 6, h - 12], LEATHER_SHADE, radius=3)
+    p.line([(w / 2 - 6, h - 20), (w / 2 + 6, h - 19)], STRAP, 1.5)
+    p.ellipse([w / 2 - 7, h - 16, w / 2 + 7, h - 2], LEATHER)
+    return p.finish()
 
+
+# --- Weapons: chunky, slightly oversized, grip at the top ---
 
 def draw_club():
-    # Grip at the top (held in the hand), head at the bottom.
-    img, g = canvas(WEAPON)
+    p = Pen(WEAPON)
     w, h = WEAPON
-    g.rectangle([w // 2 - 3, 0, w // 2 + 3, h - 22], fill=WOOD_DARK, outline=OUTLINE, width=LINE)
-    g.rounded_rectangle([w // 2 - 7, h - 26, w // 2 + 7, h - 1], radius=5, fill=WOOD, outline=OUTLINE, width=LINE)
-    for y in (h - 20, h - 12):
-        g.point([(w // 2 - 3, y), (w // 2 + 3, y + 3)], fill=WOOD_DARK)
-    return img
+    p.rect([w / 2 - 2.5, 1, w / 2 + 2.5, h - 22], WOOD_SHADE, radius=2)
+    p.rect([w / 2 - 6.5, h - 28, w / 2 + 6.5, h - 2], WOOD, radius=6)
+    p.line([(w / 2 + 3, h - 24), (w / 2 + 3, h - 6)], WOOD_SHADE, 2)
+    for y in (h - 21, h - 12):
+        p.ellipse([w / 2 - 4, y, w / 2 - 1, y + 3], WOOD_SHADE, line=0)
+    return p.finish()
 
 
 def draw_spear():
-    # Grip at the top (held in the hand), a long shaft, the steel head at the bottom.
-    img, g = canvas(WEAPON)
+    p = Pen(WEAPON)
     w, h = WEAPON
-    g.rectangle([w // 2 - 2, 0, w // 2 + 2, h - 16], fill=WOOD, outline=OUTLINE, width=LINE)
-    g.rectangle([w // 2 - 3, h - 20, w // 2 + 3, h - 15], fill=STEEL_DARK, outline=OUTLINE, width=LINE)
-    g.polygon([(w // 2, h - 1), (w // 2 - 5, h - 9), (w // 2, h - 16), (w // 2 + 5, h - 9)],
-              fill=STEEL, outline=OUTLINE, width=LINE)
-    g.line([(w // 2, h - 14), (w // 2, h - 4)], fill=STEEL_DARK)
-    return img
+    p.rect([w / 2 - 2, 1, w / 2 + 2, h - 16], WOOD, radius=1.5)
+    p.rect([w / 2 - 3, h - 20, w / 2 + 3, h - 15], STRAP, radius=1)
+    p.poly([(w / 2, h - 1), (w / 2 - 5, h - 9), (w / 2, h - 17), (w / 2 + 5, h - 9)], STEEL)
+    p.line([(w / 2, h - 15), (w / 2, h - 4)], STEEL_SHADE, 1)
+    return p.finish()
 
 
 def draw_sword():
-    # Grip and pommel at the top (held in the hand), crossguard, then the blade.
-    img, g = canvas(WEAPON)
+    p = Pen(WEAPON)
     w, h = WEAPON
-    g.ellipse([w // 2 - 3, 0, w // 2 + 3, 5], fill=BUCKLE, outline=OUTLINE, width=LINE)
-    g.rectangle([w // 2 - 2, 4, w // 2 + 2, 13], fill=LEATHER_DARK, outline=OUTLINE, width=LINE)
-    g.rectangle([w // 2 - 7, 13, w // 2 + 7, 17], fill=STEEL_DARK, outline=OUTLINE, width=LINE)
-    g.polygon([(w // 2 - 3, 17), (w // 2 + 3, 17), (w // 2 + 3, h - 8), (w // 2, h - 1), (w // 2 - 3, h - 8)],
-              fill=STEEL, outline=OUTLINE, width=LINE)
-    g.line([(w // 2, 19), (w // 2, h - 8)], fill=STEEL_DARK)
-    return img
-
-
-SHIELD = (36, 36)
+    p.ellipse([w / 2 - 3, 0.5, w / 2 + 3, 6], GOLD)
+    p.rect([w / 2 - 2, 5, w / 2 + 2, 13], STRAP, radius=1)
+    p.rect([w / 2 - 7, 13, w / 2 + 7, 17], GOLD_SHADE, radius=2)
+    p.poly([(w / 2 - 3.5, 17), (w / 2 + 3.5, 17), (w / 2 + 3.5, h - 9), (w / 2, h - 1),
+            (w / 2 - 3.5, h - 9)], STEEL)
+    p.line([(w / 2, 19), (w / 2, h - 8)], STEEL_SHADE, 1)
+    return p.finish()
 
 
 def draw_round_shield():
-    # Seen face-on, centered on the hand: wooden boards, an iron rim and boss.
-    img, g = canvas(SHIELD)
+    p = Pen(SHIELD)
     w, h = SHIELD
-    g.ellipse([1, 1, w - 2, h - 2], fill=IRON_DARK, outline=OUTLINE, width=LINE)
-    g.ellipse([4, 4, w - 5, h - 5], fill=WOOD, outline=OUTLINE, width=LINE)
-    for x in (w // 2 - 7, w // 2, w // 2 + 7):
-        g.line([(x, 6), (x, h - 7)], fill=WOOD_DARK)
-    g.ellipse([w // 2 - 5, h // 2 - 5, w // 2 + 5, h // 2 + 5], fill=IRON, outline=OUTLINE, width=LINE)
-    g.point([(w // 2 - 2, h // 2 - 2)], fill=IRON_LIGHT)
-    return img
+    p.ellipse([2, 2, w - 2, h - 2], IRON_SHADE)
+    p.ellipse([5, 5, w - 5, h - 5], WOOD)
+    for x in (w / 2 - 7, w / 2, w / 2 + 7):
+        p.line([(x, 7), (x, h - 7)], WOOD_SHADE, 1)
+    p.ellipse([w / 2 - 5, h / 2 - 5, w / 2 + 5, h / 2 + 5], IRON)
+    p.ellipse([w / 2 - 3, h / 2 - 3, w / 2 - 0.5, h / 2 - 0.5], IRON_LIGHT, line=0)
+    return p.finish()
 
 
 def draw_staff():
-    # A long wooden shaft, grip at the top; an arcane crystal held in a fork at the bottom.
-    img, g = canvas(WEAPON)
+    p = Pen(WEAPON)
     w, h = WEAPON
-    g.rectangle([w // 2 - 2, 0, w // 2 + 2, h - 14], fill=WOOD, outline=OUTLINE, width=LINE)
-    g.line([(w // 2 - 4, h - 18), (w // 2 - 2, h - 12)], fill=WOOD_DARK, width=2)
-    g.line([(w // 2 + 4, h - 18), (w // 2 + 2, h - 12)], fill=WOOD_DARK, width=2)
-    g.polygon([(w // 2, h - 1), (w // 2 - 5, h - 8), (w // 2, h - 16), (w // 2 + 5, h - 8)],
-              fill=ARCANE, outline=OUTLINE, width=LINE)
-    g.point([(w // 2 - 1, h - 10), (w // 2, h - 11)], fill=ARCANE_LIGHT)
-    return img
+    p.rect([w / 2 - 2, 1, w / 2 + 2, h - 14], WOOD, radius=1.5)
+    p.line([(w / 2 - 5, h - 19), (w / 2 - 2, h - 12)], WOOD_SHADE, 2)
+    p.line([(w / 2 + 5, h - 19), (w / 2 + 2, h - 12)], WOOD_SHADE, 2)
+    p.poly([(w / 2, h - 1), (w / 2 - 5.5, h - 8), (w / 2, h - 17), (w / 2 + 5.5, h - 8)], ARCANE)
+    p.poly([(w / 2 - 1, h - 9), (w / 2 - 3, h - 8), (w / 2 - 1, h - 13)], ARCANE_LIGHT, line=0)
+    return p.finish()
 
 
 def draw_sacred_mace():
-    # A short wooden haft, grip at the top; a flanged steel head with a gold band.
-    img, g = canvas(WEAPON)
+    p = Pen(WEAPON)
     w, h = WEAPON
-    g.rectangle([w // 2 - 2, 0, w // 2 + 2, h - 20], fill=WOOD_DARK, outline=OUTLINE, width=LINE)
-    g.rectangle([w // 2 - 4, h - 24, w // 2 + 4, h - 20], fill=GOLD, outline=OUTLINE, width=LINE)
-    g.polygon([(w // 2 - 7, h - 18), (w // 2 + 7, h - 18), (w // 2 + 7, h - 6), (w // 2, h - 1),
-               (w // 2 - 7, h - 6)], fill=STEEL, outline=OUTLINE, width=LINE)
-    for x in (w // 2 - 3, w // 2 + 3):
-        g.line([(x, h - 17), (x, h - 5)], fill=STEEL_DARK)
-    g.point([(w // 2, h - 12)], fill=GOLD)
-    return img
+    p.rect([w / 2 - 2, 1, w / 2 + 2, h - 20], WOOD_SHADE, radius=1.5)
+    p.rect([w / 2 - 4.5, h - 25, w / 2 + 4.5, h - 20], GOLD, radius=1)
+    p.poly([(w / 2 - 7, h - 19), (w / 2 + 7, h - 19), (w / 2 + 7, h - 6), (w / 2, h - 1),
+            (w / 2 - 7, h - 6)], STEEL)
+    for x in (w / 2 - 3, w / 2 + 3):
+        p.line([(x, h - 17), (x, h - 5)], STEEL_SHADE, 1)
+    p.ellipse([w / 2 - 1.5, h - 13.5, w / 2 + 1.5, h - 10.5], GOLD, line=0)
+    return p.finish()
 
 
 def draw_hunting_bow():
-    # A bent wooden stave with its string, grip at the top (held in the hand).
-    img, g = canvas(WEAPON)
+    p = Pen(WEAPON)
     w, h = WEAPON
-    g.arc([w // 2 - 14, 2, w // 2 + 6, h - 3], start=270, end=90, fill=OUTLINE, width=5)
-    g.arc([w // 2 - 13, 3, w // 2 + 5, h - 4], start=272, end=88, fill=WOOD, width=3)
-    g.line([(w // 2 - 4, 3), (w // 2 - 4, h - 4)], fill=STRING)
-    g.rectangle([w // 2 + 2, h // 2 - 4, w // 2 + 7, h // 2 + 4], fill=LEATHER_DARK, outline=OUTLINE, width=LINE)
-    return img
+    p.line([(w / 2 - 4, 3), (w / 2 - 4, h - 4)], STRING, 1)
+    p.arc([w / 2 - 14, 2, w / 2 + 6, h - 3], 272, 88, WOOD, 3.5)
+    p.rect([w / 2 + 1.5, h / 2 - 5, w / 2 + 7, h / 2 + 5], STRAP, radius=1.5)
+    return p.finish()
 
 
 def main():

@@ -32,7 +32,7 @@ Start from the Fists or the Club, whichever is closer (both are in the weapon ta
 
 ## Art
 - **Arm motions** in `art/human/rig.tres`: one entry per attack id. Thrusts and jabs use `forward`, horizontal swings `outward`, overhead chops `updown`, rising swings `uppercut`.
-- **Sprite**: add a `draw_<weapon>()` to `tools/gen_placeholder_art.py` on the weapon canvas (16×64 at 2x, grip at the top, held in the right hand; long weapons like spears may use a taller canvas, e.g. 16×96, since the painter draws the texture at its own size), saved to `art/weapons/<weapon id>/weapon.png`. Keep the placeholder style (flat colors, dark outline). Look at `draw_club()`.
+- **Sprite**: add a `draw_<weapon>()` to `tools/gen_placeholder_art.py` on the weapon canvas (16×64 at 2x, grip at the top, held in the right hand; long weapons like spears may use a taller canvas, e.g. 16×96, since the painter draws the texture at its own size), saved to `art/weapons/<weapon id>/weapon.png`. Keep the placeholder style of [art-style.md](../../../docs/design/art-style.md) (draw with `Pen`: a flat color plus one shade, chunky shapes; `finish()` adds the ink outline). Look at `draw_club()`.
 
 ## Tests to add
 - The weapon loads with all 4 moves, and they have the right kinds, poise and gatling slots (the catalog design-rules test covers this once the weapon is in the catalog).

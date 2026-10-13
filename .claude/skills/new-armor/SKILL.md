@@ -22,7 +22,7 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 
 ## Art
 Add drawing functions to `tools/gen_placeholder_art.py`, following `draw_cap`, `draw_jerkin`, `draw_gloves` and `draw_trousers`:
-- **Helm** → `head_<dir>.png` for S, SE, E, NE, N (40×40). An open helm leaves the face visible; a full helm covers it.
+- **Helm** → `head_<dir>.png` for S, SE, E, NE, N (56×52). An open helm leaves the face visible; a full helm covers it.
 - **Chest** → `body_<dir>.png` for the 5 directions (56×48).
 - **Gloves** → one `arm.png` (16×44, shoulder at the top). Usually only the hand and forearm.
 - **Pants** → `legs_<dir>_<frame>.png` for the 5 directions × 4 walk frames (48×44). Reuse `leg_offsets()` so they move with the legs.

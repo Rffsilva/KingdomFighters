@@ -4,7 +4,7 @@ extends Resource
 ## arms move. Art only: the sim never reads this. Heights and lengths are in
 ## screen pixels at 1x, measured up from the feet.
 
-## Art is drawn at 2x, so it's shown at half size.
+## Art is drawn at 2x and shown at this scale (a bit over half size).
 @export var art_scale := 0.5
 
 @export_group("Folders")
