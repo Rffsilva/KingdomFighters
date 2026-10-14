@@ -38,7 +38,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 ## Spirit: the Cleric
 **Identity**: the big Super and Ultimate fighter, with a **battery play style**: build the Super gauge faster than anyone, hold more of it than anyone (more than 3 bars), then spend it on big effects (big AoEs, big AoE heals, clutch moments). Good with Specials. Defensively it recovers fast from small hits but is vulnerable to big ones.
 - **Super gauge generation** (**Decided**, Spirit's main bonus): the Super gauge fills faster (today 1 point per point of damage dealt, 100 per bar). **Proposed**: +1% gauge gain per point.
-- **Super gauge capacity** (**Decided**): Spirit adds bars to the Super gauge, so a Spirit fighter can hold **more than 3 bars**. **Proposed**: +1 bar at 40 Spirit and another at 80 (5 bars max). Supers still cost 1 bar and Ultimates 3, so the extra bars mean more Supers in a row or an Ultimate with a Super ready behind it.
+- **Super gauge capacity** (**Decided**): Spirit raises the Super gauge's capacity **gradually**, so a Spirit fighter can hold **more than 3 bars**, including partial bars (e.g. 3.5). **Proposed**: +2.5 gauge points per Spirit point (100 per bar), so 20 Spirit = 3.5 bars, 40 = 4, 80 = 5. See [skills.md](../skills.md#super-gauge-supers-and-ultimates) for how the gauge shows it. Supers still cost 1 bar and Ultimates 3, so the extra bars mean more Supers in a row or an Ultimate with a Super ready behind it.
 - **Defense: Health and Health regeneration**: raises max Health and Health regeneration (see [defenses.md](defenses.md)).
 
 ## Dexterity (neutral)

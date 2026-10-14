@@ -67,7 +67,8 @@ Two per class, picked in the Training Room's Character tab. Numbers are a first 
 | **Pinning Shot** | Ranged | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | A heavy arrow (700 px/s, 583 px) with **hitstun 44**: time to follow with a Quick Shot. |
 
 ## Super Gauge, Supers and Ultimates
-- The gauge has **3 bars**, like Street Fighter's super meter. With the soft class system, **Spirit** adds extra bars (see [stats.md](soft-classes/stats.md#spirit-the-cleric)). Filled by attack and Special damage (prototype: 100 points per bar, 1 point per point of damage dealt, both variables). Supers and Ultimates don't fill it. It starts empty.
+- The gauge has **3 bars**, like Street Fighter's super meter. With the soft class system, **Spirit** raises the capacity gradually, so a fighter can hold more than 3 bars, partial bars included (e.g. 3.5; see [stats.md](soft-classes/stats.md#spirit-the-cleric)). Filled by attack and Special damage (prototype: 100 points per bar, 1 point per point of damage dealt, both variables). Supers and Ultimates don't fill it. It starts empty.
+- **How it looks** (like Street Fighter 6): **a single bar** with **a number next to it** counting the full bars stored. The bar shows the progress of the bar being filled. When the fighter reaches their **last, partial bar** (capacity not a whole number), a **vertical line** on the bar marks how far it can fill. Example, a 3.5-bar capacity at full gauge: the number reads **3** and the bar is filled up to the line at its halfway point.
 - **Supers** (A + X, B + Y) cost **1 bar**. **Ultimates** (RB + LB) cost **3 bars**. Neither costs Stamina.
 - Supers have **super** poise and are invulnerable during SF. Ultimates have **ultimate** poise and are invulnerable during SF and AF. Only Ultimates make Bosses flinch.
 - **Supers and Ultimates keep their own poise inside a chain** and restore no Mana.
