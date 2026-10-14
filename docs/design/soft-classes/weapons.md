@@ -131,10 +131,11 @@ The user will give each weapon a unique description. To build one, these are the
 - Still open: what a catalyst looks like (orb, crystal, focus), and its LT defense.
 
 ### Precision (Fencer, Pierce)
-**Crossbows**
-- Reload mechanic: does it need to reload after each shot (an action), or fire freely?
-- One-handed (hand crossbow) and two-handed (heavy crossbow) variants?
-- Do bolts pierce through targets?
+**Crossbows** (decided)
+- **One-handed, fast and linear.**
+- **No reload**: it fires freely, one bolt per shot.
+- **Light: a fast, short-range melee swipe in front of it. Medium: a fast shot. Heavy: a heavy shot.** Both shots are ranged and fire a single bolt.
+- Still open: the LT defense, and whether bolts pierce through targets.
 
 **Rapiers**
 - One-handed thrusting: fast, long, narrow hit. Special parry (riposte)?
