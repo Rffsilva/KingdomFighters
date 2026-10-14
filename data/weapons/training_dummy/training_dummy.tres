@@ -11,6 +11,7 @@ strength = 100
 [resource]
 script = ExtResource("1_script")
 id = &"training_dummy"
+damage = 15
 weight = 0
 display_name = "Training Dummy"
 melee_scaling = SubResource("StatScaling_1")

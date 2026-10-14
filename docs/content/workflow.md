@@ -26,6 +26,7 @@ Numbers you came up with are **Proposed** until the user confirms them. If the u
 ## 4. Build the data
 - Copy the closest existing `.tres` and edit it (format in [data-reference.md](data-reference.md)). Ids are unique snake_case.
 - Use integers only. Never hard-code a number in a script that should be data.
+- **Damage**: attacks (weapon moves, Melee and Ranged Skills) set `damage_percent` of the weapon's damage (defaults: light 60, medium 100, heavy 150); spells (Magic and Holy Skills) and Neutral Skills set `damage`. A new weapon sets its base `damage`.
 
 ## 5. Art
 - **Arm motion**: add the action id to `attack_motions` in `art/human/rig.tres`, picking a motion from its `motions` library or adding a new one there (motions are data: a wind-up pose, the strike poses, the off arm's pose and flags), and say so in the proposal.

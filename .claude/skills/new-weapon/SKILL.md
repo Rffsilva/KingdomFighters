@@ -18,6 +18,7 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
   - So design a one-handed weapon's **medium and parry as moves that also work from the off hand**, next to any other main-hand weapon.
   - Set `two_handed` on two-handed weapons. Dual wielding is in the sim (`FighterStats.off_hand`), and the Character tab has a main hand and an off hand.
   - **Check the off-hand combos**: a shield's bash must combo with every one-handed main-hand weapon (main light hitstun ≥ bash SF + 2, bash hitstun ≥ main heavy SF + 2); the catalog test enforces it. For a one-handed weapon's medium used from the off hand, check the same pairs and say in the proposal which ones combo.
+- **Damage**: set the weapon's base `damage` and each attack's `damage_percent` (defaults light 60, medium 100, heavy 150; the parry 0). Caster weapons get a low base damage, Melee and Ranged weapons a higher one (their Skills inherit it).
 - **Gatling slots**: light = 1, medium = 2, heavy = 3. Poise: light = 0, medium = 1, heavy = 2.
 - **Only the light gets a proximity lock** (`auto_face_range`, 40–60).
 - Ids: `<weapon>_light`, `<weapon>_medium`, `<weapon>_heavy`, `<weapon>_parry`. Files go in `data/weapons/<weapon>/`.

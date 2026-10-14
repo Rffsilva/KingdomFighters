@@ -32,7 +32,13 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var stamina_cost := 0
 
 @export_group("Attack")
+## Spells (Magic and Holy Skills) and Neutral Skills: damage per hit, before
+## stats. Attacks use damage_percent instead.
 @export var damage := 0
+## Attacks (a weapon's own moves, and Melee and Ranged Skills): the percent
+## of the weapon's damage each hit deals (defaults for new attacks: light 60,
+## medium 100, heavy 150). Spells and Neutral Skills use damage instead.
+@export var damage_percent := 100
 @export var hitstun := 0
 @export var blockstun := 0
 @export var poise: Poise = Poise.LIGHT
@@ -60,8 +66,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export_group("Type")
 ## Specials, Supers and Ultimates: the weapon type needed in hand (in either
 ## hand of the current weapon set) to start it. Melee and Ranged Skills are
-## attacks, Magic and Holy Skills spells; both scale with the held weapons'
-## scaling of that type, added up when both hands hold one (dual wielding).
+## attacks (a percent of the held weapon's damage), Magic and Holy Skills
+## spells (their own damage); both scale with the held weapons' scaling of
+## that type, combined when both hands hold one (StatRules.combine_hands).
 ## NONE = Neutral: no weapon needed, scales with own_scaling.
 ## Follow-ups (next_action) share their action's type.
 @export var required_class: WeaponClass = WeaponClass.NONE

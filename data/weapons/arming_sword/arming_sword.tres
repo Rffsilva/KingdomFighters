@@ -14,6 +14,7 @@ strength = 100
 [resource]
 script = ExtResource("1_script")
 id = &"arming_sword"
+damage = 12
 weight = 4
 display_name = "Arming Sword"
 melee_scaling = SubResource("StatScaling_1")

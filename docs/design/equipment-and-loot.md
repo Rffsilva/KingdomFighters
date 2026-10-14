@@ -17,26 +17,26 @@
 ### Weapon types
 > Built 2026-10-14 as part of the [Soft Class System](soft-classes/README.md) (see [weapons.md](soft-classes/weapons.md)). Weapon types replace the old weapon classes.
 
-Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each type has its own scaling** on the weapon (a weapon is of a type when it has that type's scaling). A Skill of a type needs a weapon of that type in hand (see [skills.md](skills.md#skill-types)). Every weapon also has a **weight**.
+Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each type has its own scaling** on the weapon (a weapon is of a type when it has that type's scaling). A Skill of a type needs a weapon of that type in hand (see [skills.md](skills.md#skill-types)). Every weapon also has a **base damage** and a **weight**. Its attacks (and Melee and Ranged Skills) deal a percent of the base damage; the damage numbers in the move tables below are those percents at 0 stats (see [weapons.md](soft-classes/weapons.md#damage-and-scaling-decided-and-built-2026-10-14)).
 
-| Weapon | Types | Scaling (**Proposed** weights) | Weight |
-|---|---|---|---|
-| Fists | Melee | Melee: Str 100 | 0 |
-| Club | Melee | Melee: Str 100 | 5 |
-| Spear | Melee | Melee: Str 100 | 6 |
-| Arming Sword | Melee | Melee: Str 100 | 4 |
-| Round Shield | Melee | Melee: Str 100 | 5 |
-| War Hammer | Melee | Melee: Str 100 | 6 |
-| Greatmaul | Melee | Melee: Str 100 | 14 |
-| Staff | Magic | Magic: Int 100, Prec 20 | 4 |
-| Wand | Magic | Magic: Int 60, Prec 10 | 1 |
-| Catalyst | Magic | Magic: Int 80, Prec 10 | 2 |
-| Sacred Mace | Melee and Holy | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
-| Hunting Bow | Ranged | Ranged: Prec 100, Dex 30 | 3 |
+| Weapon | Types | Damage | Scaling (**Proposed** weights) | Weight |
+|---|---|---|---|---|
+| Fists | Melee | 12 | Melee: Str 100 | 0 |
+| Club | Melee | 12 | Melee: Str 100 | 5 |
+| Spear | Melee | 11 | Melee: Str 100 | 6 |
+| Arming Sword | Melee | 12 | Melee: Str 100 | 4 |
+| Round Shield | Melee | 9 | Melee: Str 100 | 5 |
+| War Hammer | Melee | 14 | Melee: Str 100 | 6 |
+| Greatmaul | Melee | 18 | Melee: Str 100 | 14 |
+| Staff | Magic | 9 | Magic: Int 100, Prec 20 | 4 |
+| Wand | Magic | 9 | Magic: Int 100, Prec 20 | 1 |
+| Catalyst | Magic | 9 | Magic: Int 100, Prec 20 | 2 |
+| Sacred Mace | Melee and Holy | 11 | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
+| Hunting Bow | Ranged | 10 | Ranged: Prec 100, Dex 30 | 3 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
-- The Wand and Catalyst scale less than the Staff because their scalings add up when they're dual wielded.
+- Two-handed weapons get +20% on their scalings, so the Staff out-scales the one-handed Wand and Catalyst. Dual wielded, two hands combine as a stat-weighted average (they don't add up).
 - **Proposed**: arrows and bolts don't start a gatling (only melee contact does), so ranged weapons fight from range rather than in chains. The Catalyst's light bolt follows the same rule.
 
 ### Fists (default weapon)
