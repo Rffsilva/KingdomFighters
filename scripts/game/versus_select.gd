@@ -4,7 +4,9 @@ extends CanvasLayer
 ##   P1 or right to P2. Sides left empty are played by the AI. The main
 ##   controller sets the round wins that take the match (up / down).
 ## - Characters: each side picks one of the presets. A controller picks for
-##   its own side; the main controller then picks for the AI sides.
+##   its own side; the main controller then picks for the AI sides. Left /
+##   right picks the weapon set the side starts each round with, and a
+##   gamepad player switches their gamepad controls with LB / RB.
 ## Every controller steers its own choices with its own inputs (arrows or the
 ## move keys, D-pad or stick; confirm Enter / A; back Esc / B), so the menu
 ## doesn't use Godot's focus. Mouse and touch can click everything.
@@ -112,6 +114,11 @@ func _menu_action(event: InputEvent) -> String:
 		return "ui_up" if dir < 0 else "ui_down"
 	if not event.is_pressed() or event.is_echo():
 		return ""
+	if event is InputEventJoypadButton:
+		if event.button_index == JOY_BUTTON_LEFT_SHOULDER:
+			return "prev_controls"
+		if event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			return "next_controls"
 	if event is InputEventKey:
 		var code := "k:%d" % event.physical_keycode
 		for move in MOVE_ACTIONS:
@@ -145,8 +152,12 @@ func _command(c: int, action: String) -> void:
 	else:
 		match action:
 			"ui_left":
-				setup.cycle_controls(c, -1)
+				setup.choose_start_set(c, 0)
 			"ui_right":
+				setup.choose_start_set(c, 1)
+			"prev_controls":
+				setup.cycle_controls(c, -1)
+			"next_controls":
 				setup.cycle_controls(c, 1)
 			"ui_up":
 				setup.move_cursor(c, -1)
@@ -237,7 +248,7 @@ func _build_characters() -> void:
 	_content.add_child(columns)
 	for side in VersusSetup.SIDES:
 		columns.add_child(_side_column(side))
-	_content.add_child(_centered("Up / down: choose   Left / right: gamepad controls   Enter / %s: pick   Esc / %s: back" %
+	_content.add_child(_centered("Up / down: choose   Left / right: starting weapon set   LB / RB: gamepad controls   Enter / %s: pick   Esc / %s: back" %
 		[Gamepads.button_name(JOY_BUTTON_A), Gamepads.button_name(JOY_BUTTON_B)], 15))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -284,6 +295,13 @@ func _side_column(side: int) -> Control:
 		status_row.add_child(controls)
 	column.add_child(status_row)
 
+	var start := _button("Starts with:  < %s >" % _set_name(presets[setup.pick[side]], setup.start_set[side]), func():
+		setup.start_set[side] = 1 - setup.start_set[side]
+		_rebuild())
+	start.custom_minimum_size = Vector2(0, 38)
+	start.disabled = setup.locked[side]
+	column.add_child(start)
+
 	for i in presets.size():
 		var b := _button(presets[i].display_name, func():
 			setup.choose(side, i)
@@ -302,6 +320,15 @@ func _side_column(side: int) -> Control:
 	summary.add_theme_font_size_override("font_size", 14)
 	column.add_child(summary)
 	return box
+
+
+## "Set 1: Wand + Catalyst".
+static func _set_name(p: FighterStats, weapon_set: int) -> String:
+	var hands := PackedStringArray()
+	for w in [p.main_hand(weapon_set), p.off_hand_of(weapon_set)]:
+		if w:
+			hands.append(w.display_name)
+	return "Set %d: %s" % [weapon_set + 1, " + ".join(hands) if not hands.is_empty() else "Fists"]
 
 
 func _centered(text: String, size: int) -> Label:

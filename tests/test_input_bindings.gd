@@ -30,6 +30,7 @@ func _init() -> void:
 		test_versus_two_players_pick_their_own,
 		test_versus_back,
 		test_versus_rounds,
+		test_versus_starting_weapon_set,
 		test_playstation_layouts_are_known,
 		test_hat_axis_dpad,
 		test_menu_stick_direction,
@@ -483,7 +484,7 @@ func test_versus_players_pick_their_gamepad_preset() -> void:
 	v.cycle_controls(0, 1)
 	_check(v.controls[0] == "custom" and v.controls[1] == "soulslike", "a pad changes only its own side")
 	v.cycle_controls(1, -1)
-	_check(v.controls[1] == "arcade", "left goes back")
+	_check(v.controls[1] == "arcade", "LB goes back")
 	v.cycle_controls(KB, 1)
 	_check(v.controls == ["custom", "arcade"], "the keyboard has no presets")
 	v.confirm(1)
@@ -502,3 +503,18 @@ func test_versus_rounds() -> void:
 	v.cycle_rounds(KB, 1)
 	v.cycle_rounds(KB, 1)
 	_check(v.rounds_to_win == 1, "the choices wrap: 5, then 1")
+
+
+func test_versus_starting_weapon_set() -> void:
+	var v := VersusSetup.new(KB, 2)
+	v.set_controllers([KB, 0])
+	v.place(0, 1)
+	_check(v.start_set == [0, 0], "both sides start on weapon set 1")
+	v.choose_start_set(KB, 1)
+	_check(v.start_set == [1, 0], "right: P1 starts on set 2")
+	v.choose_start_set(0, 1)
+	v.choose_start_set(0, 0)
+	_check(v.start_set == [1, 0], "left: back to set 1, for the gamepad's own side")
+	v.confirm(KB)
+	v.choose_start_set(KB, 0)
+	_check(v.start_set[0] == 1, "a picked side keeps its set")

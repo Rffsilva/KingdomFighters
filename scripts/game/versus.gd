@@ -143,6 +143,7 @@ func _start_round(gauges: Array) -> void:
 				touch.visible = touch.wants_visible()
 		sim.add_fighter(stats, START_POS[side], START_FACING[side])
 		sim.fighters[side].super_milli = mini(gauges[side], sim.super_max_milli())
+		sim.fighters[side].weapon_set = setup.start_set[side]
 		names.append("P%d  %s%s" % [side + 1, stats.display_name, "  (AI)" if c == VersusSetup.NOBODY else ""])
 	view.sim = sim
 	view.versus_names = names
