@@ -141,7 +141,7 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 | **Health** | Taking damage | Flat regeneration (a variable) |
 | **Stamina** | Attacks, dodges, Specials, parries, blocks | Flat regeneration (a variable) |
 | **Mana** | Specials | Attack damage (in proportion to damage dealt), mana regeneration (Intelligence) |
-| **Super gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Special damage |
+| **Super gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Special damage, dealt and (less) taken |
 
 - **Stamina rule**: an action can only start if the character has **enough Stamina for its full cost**, and the **whole cost is paid when the action starts**. The only ongoing cost is the block's per-frame drain.
 - **Stamina doesn't regenerate during any frame (SF, AF, RF) of an action that costs Stamina.** Movement, Supers and Ultimates don't stop regeneration.
@@ -151,6 +151,7 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 ## Damage Types
 - **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Super gauge.
 - **Special damage** comes from Specials. It scales with the held weapons of the Special's type (a Neutral Special: its own scaling; see Scaling). It does **not** restore Mana but does build the Super gauge.
+- **Damage taken** from weapon attacks and Specials also builds the target's Super gauge, at half the rate of dealing it (see [skills.md](skills.md#super-gauge-supers-and-ultimates)).
 - This creates the loop: **weapon attacks → Mana → Specials**.
 - **Armor defense** reduces all damage taken (see [equipment-and-loot.md](equipment-and-loot.md)).
 

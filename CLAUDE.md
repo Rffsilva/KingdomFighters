@@ -11,6 +11,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 ## Commands
 - Run the game: `godot --path .`
 - Run the tests: `godot --headless --path . --script res://tests/test_combat_sim.gd` and `godot --headless --path . --script res://tests/test_input_bindings.gd`
+- Check fight length and Super gauge balance (AI vs AI Versus rounds with the presets): `godot --headless --path . --script res://tools/balance_sim.gd -- 40`. Targets and knobs: [docs/content/balance.md](docs/content/balance.md#fight-length-and-the-super-gauge).
 - After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
 - Export the web build: `godot --headless --path . --export-release "Web" build/web/index.html`. Pushes to `main` deploy it to GitHub Pages (see [docs/tech.md](docs/tech.md)).
 

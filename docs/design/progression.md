@@ -20,7 +20,7 @@
 
 ## Leveling
 - **Max level is 60.**
-- Each level gives **stat points (5 to start)** plus base **Health, Mana, Stamina and carry capacity**. **Proposed** (built): per level past 1, +2 Health, +1 Mana, +1 Stamina, +1 carry capacity and 5 stat points (see [stats.md](soft-classes/stats.md#levels-and-stat-points)).
+- Each level gives **stat points (5 to start)** plus base **Health, Mana, Stamina and carry capacity**. **Proposed** (built): per level past 1, +16 Health (raised from 2 in the 2026-10-14 balancing pass), +1 Mana, +1 Stamina, +1 carry capacity and 5 stat points (see [stats.md](soft-classes/stats.md#levels-and-stat-points)).
 - Specials, Supers and Ultimates unlock on a level schedule (see [skills.md](skills.md)).
 - **Age is not a factor.**
 
