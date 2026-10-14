@@ -90,11 +90,11 @@ Trade-offs that keep weapons distinct:
 | Hitstun / blockstun | 32 / 15 | 40 / 20 | 30 / 14 (bolt 400 px) | 30 / 14 (lance 300 px) |
 | **Parry** SF / AF / RF | 3 / 9 / 8 | 4 / 9 / 9 | 2 / 10 / 5 | 3 / 9 / 6 |
 
-The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slowest and hit hardest). The Catalyst is fully magical and slower than the Wand on every attack (decided 2026-10-14); its light is a bolt, so it doesn't start a gatling.
+The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slowest and hit hardest). The Catalyst is fully magical and slower than the Wand on every attack (decided 2026-10-14); its light is a bolt, which starts a gatling only with its short melee hitbox.
 
 - Weapons that aren't Melee hit for **less in melee** than Melee weapons of the same speed: their strength is their type's Skills and their range.
 - A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
-- **Projectiles don't gatling** (no melee contact), so a bow's three attacks are separate shots.
+- **Projectiles don't gatling**, but a weapon attack that fires one has a short melee hitbox (reach 24 to 40) that does. Each melee reach must still cover the previous attack's push, or the chain breaks up close (Bow: Quick Shot reach 24 + push 6, so Aimed Shot's reach is 32).
 
 ### Stat scaling and weight (**Proposed**, per weapon)
 | Weapon | Scaling per type (100 = +1% damage per effective point) | Weight |

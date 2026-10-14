@@ -37,7 +37,7 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
 - Two-handed weapons get +20% on their scalings, so the Staff out-scales the one-handed Wand and Catalyst. Dual wielded, two hands combine as a stat-weighted average (they don't add up).
-- **Proposed**: arrows and bolts don't start a gatling (only melee contact does), so ranged weapons fight from range rather than in chains. The Catalyst's light bolt follows the same rule.
+- Arrows and bolts don't start a gatling, but every weapon attack that fires one also has a short melee hitbox that does (decided 2026-10-14). Up close a bow or Catalyst chains like a melee weapon; from range its shots are separate.
 
 ### Fists (default weapon)
 - **Fists are the weapon of any character with no weapon equipped** (both hands empty).
@@ -92,7 +92,7 @@ Weak melee with reach, and a heavy that fires a magic bolt. The full gatling (ja
 |---|---|---|---|---|---|---|
 | Staff Jab (RB) | 6 / 3 / 11 | 12 | 6 | 16 / 6 | 52 (half width 10, proximity lock 50) | Push 8 |
 | Staff Sweep (LB) | 11 / 5 / 15 | 16 | 9 | 30 / 8 | 62 (half width 24) | Push 14 |
-| Arcane Bolt (RT) | 20 / 2 / 26 | 20 | 16 | 30 / 14 | Projectile: 540 px/s, 32 frames (288 px) | Push 20 |
+| Arcane Bolt (RT) | 20 / 2 / 26 | 20 | 16 | 30 / 14 | Projectile: 540 px/s, 32 frames (288 px); melee 40 (half width 14) | Push 20 |
 | Parry (LT) | 3 / 9 / 7 | 10 | | | | |
 
 ### Sacred Mace (Melee and Holy, one-handed)
@@ -106,13 +106,13 @@ A club-like weapon whose heavy smites everything around the user.
 | Parry (LT) | 2 / 10 / 5 | 10 | | | | |
 
 ### Hunting Bow (Ranged, two-handed)
-Every attack is an arrow. No gatlings: arrows don't make melee contact.
+Every attack is an arrow, with a short bow bash as its melee hitbox. Up close the bash hits and the full gatling (light → medium → heavy) combos; an arrow hit doesn't gatling.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Arrow | Notes |
 |---|---|---|---|---|---|---|
-| Quick Shot (RB) | 9 / 2 / 12 | 12 | 6 | 18 / 6 | 600 px/s, 40 frames (400 px) | Proximity lock 50, push 6 |
-| Aimed Shot (LB) | 14 / 2 / 16 | 16 | 10 | 24 / 8 | 700 px/s, 45 frames (525 px) | Push 12 |
-| Power Shot (RT) | 20 / 2 / 24 | 22 | 18 | 30 / 14 | 800 px/s, 40 frames (533 px) | Push 40 |
+| Quick Shot (RB) | 9 / 2 / 12 | 12 | 6 | 18 / 6 | 600 px/s, 40 frames (400 px) | Bash reach 24 (half width 12). Proximity lock 50, push 6 |
+| Aimed Shot (LB) | 14 / 2 / 16 | 16 | 10 | 24 / 8 | 700 px/s, 45 frames (525 px) | Bash reach 32 (half width 12), so it still reaches after the Quick Shot's push. Push 12 |
+| Power Shot (RT) | 20 / 2 / 24 | 22 | 18 | 30 / 14 | 800 px/s, 40 frames (533 px) | Bash reach 24 (half width 12). Push 40 |
 | Parry (LT) | 3 / 8 / 8 | 10 | | | | |
 
 ### War Hammer (Melee, one-handed)
@@ -142,7 +142,7 @@ The Wizard's one-handed weapon: melee light, a long arcane lash for the medium (
 |---|---|---|---|---|---|---|
 | Wand Flick (RB) | 5 / 3 / 10 | 11 | 5 | 15 / 5 | 36 (half width 10, proximity lock 45) | Push 6 |
 | Arcane Lash (LB) | 10 / 4 / 14 | 15 | 9 | 26 / 8 | 64 (half width 14) | Push 14 |
-| Wand Blast (RT) | 18 / 2 / 24 | 20 | 16 | 30 / 14 | Projectile: 600 px/s, 40 frames (400 px) | Push 22 |
+| Wand Blast (RT) | 18 / 2 / 24 | 20 | 16 | 30 / 14 | Projectile: 600 px/s, 40 frames (400 px); melee 30 (half width 12) | Push 22 |
 | Parry (LT) | 2 / 10 / 5 | 10 | | | | |
 
 ### Catalyst (Magic, one-handed)
@@ -150,9 +150,9 @@ A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 a
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
-| Focus Pulse (RB) | 9 / 2 / 14 | 12 | 5 | 16 / 6 | Projectile: 420 px/s, 20 frames (140 px), radius 10 | Proximity lock 45, push 8. A short bolt: doesn't start a gatling, like an arrow |
+| Focus Pulse (RB) | 9 / 2 / 14 | 12 | 5 | 16 / 6 | Projectile: 420 px/s, 20 frames (140 px), radius 10; melee 24 (half width 12) | Proximity lock 45, push 8. Up close the melee hit starts a gatling; the bolt doesn't |
 | Arcane Burst (LB) | 14 / 4 / 18 | 16 | 9 | 26 / 8 | **All around** (radius 52) | Push 16 |
-| Mana Lance (RT) | 22 / 2 / 28 | 20 | 15 | 30 / 14 | Projectile: 360 px/s, 50 frames (300 px), radius 14 | Push 24 |
+| Mana Lance (RT) | 22 / 2 / 28 | 20 | 15 | 30 / 14 | Projectile: 360 px/s, 50 frames (300 px), radius 14; melee 28 (half width 14) | Push 24 |
 | Parry (LT) | 3 / 9 / 6 | 10 | | | | |
 
 **Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 14; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).

@@ -143,7 +143,7 @@ The user will give each weapon a unique description. To build one, these are the
 - **Two-handed**: the Wizard's two-handed weapon.
 - **Light: a quick bolt** (ranged magic). **Medium: a magic long forward cut spell. Heavy: a long swipe attack** (melee). This inverts the order decided for Staffs (melee light, ranged heavy), 2026-10-14.
 - **Below-average attack damage.** A Magic Scythe doesn't boost Skills: most Wizard Skills are spells, which scale only with stats (see [archetypes.md](archetypes.md#attacks-and-spells-decided)).
-- Still open: the LT parry window, and whether the light bolt starts a gatling (**Proposed** rule: projectiles don't start gatlings, like the Catalyst's light bolt, yet every weapon must gatling on its own).
+- Still open: the LT parry window. The light bolt gatlings through its melee hitbox, like every projectile attack (decided 2026-10-14).
 
 **Wands** (decided)
 - **One-handed**: the Wizard's one-handed weapon, so it can pair with another weapon or a Tome.
@@ -154,7 +154,7 @@ The user will give each weapon a unique description. To build one, these are the
 **Catalysts** (decided)
 - **One-handed and fully magical**: every attack (light, medium and heavy) is magic.
 - **Slow to attack**, to balance having no melee.
-- **Built** (2026-10-14): light Focus Pulse is a short bolt (9 / 2 / 14), medium Arcane Burst 14 / 4 / 18, heavy Mana Lance 22 / 2 / 28. Like bow arrows, its light bolt doesn't start a gatling.
+- **Built** (2026-10-14): light Focus Pulse is a short bolt (9 / 2 / 14), medium Arcane Burst 14 / 4 / 18, heavy Mana Lance 22 / 2 / 28. Like bow arrows, its light bolt doesn't start a gatling; its melee hitbox does.
 - Still open: what a catalyst looks like (orb, crystal, focus), and its LT defense.
 
 ### Precision (Fencer, Pierce)

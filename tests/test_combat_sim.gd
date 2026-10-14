@@ -219,6 +219,7 @@ func _init() -> void:
 		test_attack_skills_take_the_weapon_damage,
 		test_projectile_keeps_the_scaling_it_was_fired_with,
 		test_staff_full_gatling_ends_in_a_bolt,
+		test_bow_point_blank_gatling_hits_with_the_melee_hitbox,
 		test_bow_shoots_arrows_that_do_not_gatling,
 		test_sacred_mace_smite_hits_all_around,
 		test_lunge_closes_in_and_links_into_a_light,
@@ -2972,6 +2973,36 @@ func test_staff_full_gatling_ends_in_a_bolt() -> void:
 		"all three hit")
 
 
+func test_bow_point_blank_gatling_hits_with_the_melee_hitbox() -> void:
+	# Every attack that fires a projectile also has a melee hitbox: up close it
+	# hits (once, not again with the arrow) and starts or continues a gatling.
+	var light := BOW.light_attack
+	var medium := BOW.medium_attack
+	var heavy := BOW.heavy_attack
+	for a in [light, medium, heavy]:
+		_check(a.projectile != null and a.has_melee_hitbox(), "%s fires an arrow and has a melee hitbox" % a.display_name)
+	var sim := _class_sim(BOW, null, light.reach)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var light_hit := light.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var schedule := {
+		0: [_input("light"), null],
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+	}
+	var most := 0
+	var longest_chain := 0
+	for _i in medium_hit + medium.hitstop + heavy.startup + 40:
+		_run(sim, 1, schedule)
+		most = maxi(most, dummy.combo_hits)
+		longest_chain = maxi(longest_chain, player.chain_length)
+	_check(longest_chain == 3, "light, medium, heavy: a full gatling (got %d)" % longest_chain)
+	_check(most == 3, "a 3-hit combo (got %d)" % most)
+	_check(dummy.health() == dummy.stats.max_health - _dmg(light) - _dmg(medium) - _dmg(heavy),
+		"each attack hits once: the arrows pass through")
+
+
 func test_bow_shoots_arrows_that_do_not_gatling() -> void:
 	_check(BOW.two_handed and BOW.types() == [ActionData.WeaponClass.RANGED], "two-handed Ranged weapon")
 	for a in [BOW.light_attack, BOW.medium_attack, BOW.heavy_attack]:
@@ -3213,7 +3244,7 @@ func test_catalyst_is_fully_magical_and_slow() -> void:
 	var moves := [CATALYST.light_attack, CATALYST.medium_attack, CATALYST.heavy_attack]
 	_check(CATALYST.types() == [ActionData.WeaponClass.MAGIC], "Magic only")
 	_check(moves[0].projectile != null and moves[1].area_radius > 0 and moves[2].projectile != null,
-		"no melee swing: a bolt, a burst and a lance")
+		"a bolt, a burst and a lance")
 	var wand := [WAND.light_attack, WAND.medium_attack, WAND.heavy_attack]
 	for k in 3:
 		_check(moves[k].startup > wand[k].startup and moves[k].recovery > wand[k].recovery,

@@ -93,8 +93,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## restores no Mana) and can cancel a heavy attack on contact.
 @export var is_special := false
 @export var mana_cost := 0
-## Fired on the first active frame. An action with a projectile has no melee
-## hitbox: only the projectile hits.
+## Fired on the first active frame. An action with a projectile has a melee
+## hitbox only if it has a reach (or area): that hit can start or continue a
+## gatling, the projectile can't. A target is hit by one or the other, not both.
 @export var projectile: ProjectileData
 ## Health restored to the user on the first active frame (e.g. a heal).
 ## Scales with stats like damage.
@@ -165,7 +166,7 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 
 
 func has_melee_hitbox() -> bool:
-	return kind == Kind.ATTACK and projectile == null and not no_hitbox
+	return kind == Kind.ATTACK and not no_hitbox and (projectile == null or reach > 0 or area_radius > 0)
 
 
 ## The Skill's stat requirements, as [stat name, points] pairs (only the

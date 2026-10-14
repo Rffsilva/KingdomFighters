@@ -157,15 +157,15 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 ## How far an attack reaches, in px from the user's body: its hitbox; for an
 ## area attack (e.g. the Catalyst's Arcane Burst), its circle past the body;
 ## for one that fires a projectile (e.g. a Wand's heavy), how far the
-## projectile flies.
+## projectile flies, even when it also has a melee hitbox.
 static func reach_of(a: ActionData, body_radius := 0) -> int:
+	if a.projectile:
+		var shot := a.projectile
+		return shot.spawn_distance + shot.radius + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
 	if a.reach > 0:
 		return a.reach
 	if a.area_radius > 0:
 		return a.area_radius - body_radius
-	if a.projectile:
-		var shot := a.projectile
-		return shot.spawn_distance + shot.radius + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
 	return 0
 
 

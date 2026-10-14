@@ -22,6 +22,7 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 - An action can fire a **projectile** on its first AF. It flies along the shooter's facing at its own speed until it hits a fighter, its lifetime ends, or it leaves the arena.
 - It hits like an attack, with its action's damage, hitstun, poise and push (along its flight direction). It can be **parried**, and it **passes through** invulnerable fighters (dodge, invulnerable frames, parry immunity).
 - **Only the defender freezes** on a projectile hit; the shooter is somewhere else.
+- **Weapon attacks that fire a projectile also have a short melee hitbox** (a bow bash, a staff or wand strike) during their AF. The melee hit **starts or continues a gatling**; the projectile itself never does. A target is hit by one or the other, never both: up close the melee hit lands and the projectile passes through. Specials and Supers that fire a projectile have no melee hitbox.
 
 ## Multi-Hit Moves, Follow-Ups and Buffs
 - **Multi-hit projectiles**: a projectile can hit several times, a set number of frames apart (e.g. a beam), before it's gone.
