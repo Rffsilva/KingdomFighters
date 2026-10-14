@@ -12,6 +12,9 @@ extends RefCounted
 ## Training Room), or just the keyboard and touch, or just one gamepad (each
 ## side of a Versus match).
 ##
+## Gamepad inputs use Xbox names, or PlayStation names when a PlayStation pad
+## is in use (see Gamepads).
+##
 ## Inputs are written as codes: "k:<physical keycode>", "b:<joypad button>",
 ## "a:<joypad axis>:+" or "a:<axis>:-".
 
@@ -312,8 +315,13 @@ static func code_name(code: String) -> String:
 		"k":
 			return OS.get_keycode_string(int(parts[1]) as Key)
 		"b":
-			return BUTTON_NAMES.get(int(parts[1]), "Button %s" % parts[1])
+			var ps := Gamepads.playstation_button_name(int(parts[1])) if Gamepads.playstation_names() else ""
+			return ps if ps != "" else BUTTON_NAMES.get(int(parts[1]), "Button %s" % parts[1])
 		"a":
+			if parts[2] == "+" and Gamepads.playstation_names():
+				var ps := Gamepads.playstation_trigger_name(int(parts[1]))
+				if ps != "":
+					return ps
 			return AXIS_NAMES.get("%s:%s" % [parts[1], parts[2]], "Axis %s%s" % [parts[1], parts[2]])
 	return code
 

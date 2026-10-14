@@ -16,6 +16,8 @@ var _main: Control
 var _settings: Control
 var _controls: ControlsPage
 var _first_button: Button
+var _back: Button
+var _gamepads: Label
 ## The controller of the last press: whoever picks Versus becomes its main
 ## controller.
 var _last_controller := InputBindings.KEYBOARD_CONTROLLER
@@ -107,11 +109,16 @@ func _build_settings() -> Control:
 	_controls = ControlsPage.new(bindings)
 	_controls.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_controls)
-	var back := Button.new()
-	back.text = "Back  (Esc / B)"
-	back.custom_minimum_size = Vector2(0, 44)
-	back.pressed.connect(_show_main)
-	column.add_child(back)
+	# The connected gamepads, to tell whether a pad's layout is known.
+	_gamepads = Label.new()
+	_gamepads.add_theme_font_size_override("font_size", 13)
+	_gamepads.autowrap_mode = TextServer.AUTOWRAP_WORD
+	column.add_child(_gamepads)
+	Input.joy_connection_changed.connect(func(_pad, _connected): _update_gamepads())
+	_back = Button.new()
+	_back.custom_minimum_size = Vector2(0, 44)
+	_back.pressed.connect(_show_main)
+	column.add_child(_back)
 	return center
 
 
@@ -126,4 +133,10 @@ func _show_settings() -> void:
 	_main.visible = false
 	_settings.visible = true
 	_controls.refresh()
+	_update_gamepads()
 	_controls.first_button().grab_focus()
+
+
+func _update_gamepads() -> void:
+	_gamepads.text = Gamepads.describe_connected()
+	_back.text = "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)

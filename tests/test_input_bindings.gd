@@ -29,6 +29,9 @@ func _init() -> void:
 		test_versus_main_picks_for_ai,
 		test_versus_two_players_pick_their_own,
 		test_versus_back,
+		test_playstation_layouts_are_known,
+		test_hat_axis_dpad,
+		test_menu_stick_direction,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -252,3 +255,45 @@ func test_versus_back() -> void:
 	v.confirm(KB)
 	v.confirm(KB)
 	_check(v.all_locked(), "the main controller picks for two AI sides")
+
+
+func test_playstation_layouts_are_known() -> void:
+	# Every layout maps the face buttons, shoulders, triggers, sticks and
+	# menu buttons, each from its own input.
+	var outputs := ["a", "b", "x", "y", "leftshoulder", "rightshoulder", "lefttrigger",
+		"righttrigger", "leftx", "lefty", "rightx", "righty", "start", "back"]
+	for os in Gamepads.LAYOUTS:
+		var found := {}
+		var inputs := {}
+		for entry in Gamepads.LAYOUTS[os].split(",", false):
+			var parts: PackedStringArray = entry.split(":")
+			found[parts[0]] = true
+			if parts[0] != "platform":
+				_check(not inputs.has(parts[1]), "%s maps %s once" % [os, parts[1]])
+				inputs[parts[1]] = true
+		for o in outputs:
+			_check(found.has(o), "%s layout maps %s" % [os, o])
+	# Browser ids name the pad even when Godot names it after a mapping.
+	_check(Gamepads.is_playstation_id("wireless controller (standard gamepad vendor: 054c product: 09cc)"),
+		"a DualShock 4 is a PlayStation pad")
+	_check(Gamepads.is_playstation_id("054c-0ce6-dualsense wireless controller"), "so is a DualSense")
+	_check(not Gamepads.is_playstation_id("xbox wireless controller (standard gamepad vendor: 045e product: 0b13)"),
+		"an Xbox pad isn't a PlayStation pad")
+
+
+func test_hat_axis_dpad() -> void:
+	var step := Gamepads.HAT_STEP
+	_check(Gamepads.hat_buttons(-1.0) == [JOY_BUTTON_DPAD_UP], "-1 is up")
+	_check(Gamepads.hat_buttons(-1.0 + 2 * step) == [JOY_BUTTON_DPAD_RIGHT], "right")
+	_check(Gamepads.hat_buttons(-1.0 + 4 * step) == [JOY_BUTTON_DPAD_DOWN], "down")
+	_check(Gamepads.hat_buttons(-1.0 + 6 * step) == [JOY_BUTTON_DPAD_LEFT], "left")
+	_check(Gamepads.hat_buttons(1.0).size() == 2, "1 is up-left")
+	_check(Gamepads.hat_buttons(-1.0 + 8 * step).is_empty(), "past up-left is centered")
+	_check(Gamepads.hat_buttons(0.0).is_empty(), "between steps is centered")
+
+
+func test_menu_stick_direction() -> void:
+	_check(Gamepads.menu_direction(0.1, -0.2) == "", "near the center")
+	_check(Gamepads.menu_direction(0.0, -0.9) == "ui_up", "up")
+	_check(Gamepads.menu_direction(0.8, 0.3) == "ui_right", "mostly right")
+	_check(Gamepads.menu_direction(-0.4, 0.7) == "ui_down", "mostly down")

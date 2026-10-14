@@ -87,8 +87,9 @@ func _input(event: InputEvent) -> void:
 		return
 	var action := _menu_action(event)
 	if action != "":
-		_command(InputBindings.controller_of(event), action)
+		# Before the command: backing out leaves the scene tree.
 		get_viewport().set_input_as_handled()
+		_command(InputBindings.controller_of(event), action)
 
 
 ## The menu command an event presses: a UI action, or "".
@@ -199,7 +200,8 @@ func _build_sides() -> void:
 			cell.button_pressed = here
 			cell.flat = not here
 			grid.add_child(cell)
-	_content.add_child(_centered("Left / right: move   Enter / A: continue   Esc / B: back", 15))
+	_content.add_child(_centered("Left / right: move   Enter / %s: continue   Esc / %s: back" %
+		[Gamepads.button_name(JOY_BUTTON_A), Gamepads.button_name(JOY_BUTTON_B)], 15))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
@@ -216,7 +218,8 @@ func _build_characters() -> void:
 	_content.add_child(columns)
 	for side in VersusSetup.SIDES:
 		columns.add_child(_side_column(side))
-	_content.add_child(_centered("Up / down: choose   Enter / A: pick   Esc / B: back", 15))
+	_content.add_child(_centered("Up / down: choose   Enter / %s: pick   Esc / %s: back" %
+		[Gamepads.button_name(JOY_BUTTON_A), Gamepads.button_name(JOY_BUTTON_B)], 15))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_child(_button("Back", func():

@@ -770,7 +770,7 @@ func _controls_text() -> String:
 	for pair in [["Light", "light_attack"], ["Medium", "medium_attack"], ["Heavy", "heavy_attack"],
 			["Parry / block", "defense"], ["Dodge", "dodge"]]:
 		parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
-	parts.append("Menu: Esc / Menu button")
+	parts.append("Menu: Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 	return "   ".join(parts)
 
 
