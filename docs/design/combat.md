@@ -106,6 +106,7 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - Apart from the Ultimate, **nothing can be canceled on whiff**.
 - **Any dodge can be canceled into a Super** (either one), at any point of the dodge. This also makes A + X reliable (see [controls.md](controls.md)).
 - **Heavy attacks cancel into Supers** on contact, like into Specials.
+- **Projectile heavies** (Wand, Staff, Catalyst, bow): their AF is over before the projectile lands, so the projectile's contact (hit or block) opens the cancel into Specials and Supers for the rest of the heavy.
 - **A Super or the Ultimate replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Stamina and Mana are given back, since it never came out.
 
 ## Combos: Gatlings

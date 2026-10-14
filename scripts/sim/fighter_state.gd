@@ -47,6 +47,10 @@ var action_serial := 0
 var hit_landed := false
 ## The current action connected, on hit or on block.
 var contact := false
+## The projectile the current action fired connected, on hit or on block,
+## while the action is still going (a projectile heavy can then be canceled
+## into a Skill for the rest of its frames).
+var projectile_contact := false
 ## A block held past its minimum AF: the action timer waits on its last AF
 ## frame while the button is held.
 var holding_block := false
@@ -253,6 +257,7 @@ func clear_action() -> void:
 	action_tick = 0
 	hit_landed = false
 	contact = false
+	projectile_contact = false
 	moved_on_tick = -1
 	rehit_tick = -1
 	connected_with.clear()
@@ -270,4 +275,4 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	] + "|%d|%d" % [barrier_milli, barrier_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held]
+	] + "|%d|%d" % [barrier_milli, barrier_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s" % projectile_contact

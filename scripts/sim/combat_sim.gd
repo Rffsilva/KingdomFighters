@@ -293,18 +293,24 @@ func gatling_follow_up(f: FighterState, a: ActionData) -> ActionData:
 ## Whether starting special `a` now would cancel a heavy attack: the heavy made
 ## contact and is in its AF. The special continues the chain.
 func is_special_cancel(f: FighterState, a: ActionData) -> bool:
-	return (a.is_special
-		and f.status == FighterState.Status.ACTION
+	return a.is_special and in_heavy_cancel(f)
+
+
+## The heavy-attack cancel window into Skills: a melee heavy in its AF after
+## contact, or a projectile heavy (Wand, Staff, Catalyst, bow) from its
+## projectile's contact to the end of the heavy, since its short AF is over
+## before the projectile lands.
+func in_heavy_cancel(f: FighterState) -> bool:
+	return (f.status == FighterState.Status.ACTION
 		and f.action.kind == ActionData.Kind.ATTACK
 		and f.action.gatling_slot == ActionData.GatlingSlot.HEAVY
-		and f.contact
-		and f.phase() == FighterState.Phase.ACTIVE)
+		and ((f.contact and f.phase() == FighterState.Phase.ACTIVE) or f.projectile_contact))
 
 
 ## Whether Super or Ultimate `a` can cancel the current action now:
 ## - the Ultimate cancels anything, at any time, even on whiff;
-## - a Super cancels any dodge at any point, a heavy attack on contact (in
-##   its AF), and any action still in its SF (the two-button input rule: the
+## - a Super cancels any dodge at any point, a heavy attack on contact (see
+##   in_heavy_cancel), and any action still in its SF (the two-button input rule: the
 ##   second button replaces the action the first one started).
 func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
 	if a.super_cost <= 0 or f.status != FighterState.Status.ACTION:
@@ -315,10 +321,7 @@ func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
 		return false
 	if f.action.kind == ActionData.Kind.DODGE or f.phase() == FighterState.Phase.STARTUP:
 		return true
-	return (f.action.kind == ActionData.Kind.ATTACK
-		and f.action.gatling_slot == ActionData.GatlingSlot.HEAVY
-		and f.contact
-		and f.phase() == FighterState.Phase.ACTIVE)
+	return in_heavy_cancel(f)
 
 
 ## Attacks after the first in a chain cost more Stamina. Precision makes
@@ -358,7 +361,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	var stamina := stamina_cost_milli(f, a)
 	var mana := mana_cost_milli(f, a)
 	var from_attack := f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK
-	if is_gatling(f, a) or is_special_cancel(f, a) or (is_gauge_cancel(f, a) and from_attack and f.contact):
+	if is_gatling(f, a) or is_special_cancel(f, a) or (is_gauge_cancel(f, a) and from_attack and (f.contact or f.projectile_contact)):
 		f.chain_length += 1
 	else:
 		f.chain_length = 1
@@ -505,7 +508,7 @@ func _resolve_hits() -> void:
 				p.cooldown = p.action.projectile.hit_interval
 			results.append({"type": type, "attacker": p.owner, "target": j,
 				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false,
-				"bonus": p.scaling_bonus})
+				"bonus": p.scaling_bonus, "serial": p.action_serial})
 			break
 
 	for r in results:
@@ -524,6 +527,9 @@ func _resolve_hits() -> void:
 		if r.melee:
 			f.contact = true
 			f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
+		elif (r.type != "parry" and f.status == FighterState.Status.ACTION
+				and f.action_serial == r.serial):
+			f.projectile_contact = true
 		if flinches:
 			t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
 		if r.type == "block":
@@ -682,6 +688,7 @@ func _spawn_projectiles() -> void:
 		var p := ProjectileState.new()
 		p.owner = i
 		p.action = f.action
+		p.action_serial = f.action_serial
 		p.facing = f.facing
 		p.poise = attack_poise(f)
 		p.scaling_bonus = scaling_bonus(f, f.action)
