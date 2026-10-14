@@ -28,6 +28,10 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 - **Each attack says which of its weapon's scalings it uses** (a field on the attack). Example: a bow whose light is an arrow uses the bow's Ranged scaling; a staff's melee light uses the staff's **Magic** scaling. Built as `ActionData.scaling_type`; left empty, an attack uses its weapon's first type (in the order Melee, Ranged, Magic, Holy).
 - **A weapon's types are what it has, not what its attacks look like.** A staff is **Magic only**, even though its light is a melee swing, so it **can't use Melee Skills**. Its swing still counts as a melee hit, so it gets Strength's flat bonus (decided).
 
+### Two-handed weapons (decided 2026-10-14)
+- A two-handed weapon gets **+20% to all its scalings** (every type it has; a variable). It gives up the flexibility of a second weapon or a shield for raw power.
+- Example: a two-handed weapon with Melee scaling 5 × Strength scales as 6 × Strength.
+
 ### Dual wielding (decided 2026-10-14)
 - A Skill uses **both hands when both hold a weapon of its type**.
 - **Spells** (Magic, Holy): the two weapons' scalings of that type are **added together**.

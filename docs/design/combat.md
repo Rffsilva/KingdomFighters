@@ -167,7 +167,7 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 - **The AI only presses buttons.** It decides a controller input each tick, and the sim applies every rule to it the same way it does to a player: Stamina costs, the input buffer, cancels, poise, hitstop. No AI-only shortcuts, so any fighter can be AI-controlled (this also keeps PvP and co-op symmetric).
 - **Behavior is data.** Each enemy has an AI profile with its tunables: spacing, attack weights, cooldown between attacks, combo, parry, dodge and punish chances, reaction time, and Stamina thresholds.
 - **Proposed** first behavior (the Brigand):
-  - **Approach**: picks an attack by weight, then walks in until the target is within that attack's reach.
+  - **Approach**: picks an attack by weight, then walks in until the target is within that attack's reach (for an area attack, its circle; for a projectile, how far it flies).
   - **Spacing**: after attacking, waits a random cooldown at a set distance, just outside the player's heavy.
   - **Combos**: on contact, may gatling into the next attack.
   - **Reactions**: it needs to see an attack's SF for a number of frames (its reaction time) before it can parry or dodge it. Fast attacks can't be reacted to; slow ones (heavies) can. It can also punish a whiffed attack's RF with its fastest attack in range.

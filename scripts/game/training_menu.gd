@@ -8,8 +8,8 @@ extends CanvasLayer
 ## - Character: the player's stats, weapons (main and off hand), armor, Specials, Supers and
 ##   Ultimate of each weapon set, from the training catalog (data/training_catalog.tres).
 ##   Weapons and Skills show their class. A change resets.
-## - Controls: rebind every action for keyboard and gamepad. A binding can be
-##   one input or two pressed together.
+## - Controls: rebind every action for keyboard and gamepad (ControlsPage).
+## "Main menu" leaves the Training Room.
 
 const ON_OFF := ["Normal", "Infinite"]
 const RANKS := ["Normal", "Champion", "Elite", "Boss"]
@@ -18,36 +18,23 @@ const STAT_VALUES := [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 
 const LEVEL_VALUES := [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
 const TrainingRoom := preload("res://scripts/game/training_room.gd")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const ControlsPage := preload("res://scripts/game/controls_page.gd")
+const MAIN_MENU := "res://scenes/main_menu.tscn"
 
 var room: TrainingRoom
 
 var _panel: Control
 var _tabs: TabContainer
 var _first_focus: Control
-var _binding_buttons := {}
-## While rebinding: the device and action being bound, and the inputs held
-## so far (one input, or two for a chord).
-var _capture_device := -1
-var _capture_action := ""
-var _capture_codes: Array[String] = []
+var _controls: ControlsPage
 
 
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_add_gamepad_ui_buttons()
+	InputBindings.add_gamepad_ui_buttons()
 	_build()
 	_panel.visible = false
-
-
-## Godot's menus confirm with Enter or Space only: add the gamepad's A to
-## confirm and B to back out of a dropdown.
-static func _add_gamepad_ui_buttons() -> void:
-	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
-		var event := InputEventJoypadButton.new()
-		event.button_index = pair[1]
-		if not InputMap.action_has_event(pair[0], event):
-			InputMap.action_add_event(pair[0], event)
 
 
 func is_open() -> bool:
@@ -59,13 +46,13 @@ func open() -> void:
 	get_tree().paused = true
 	room.touch.release_all()
 	room.touch.visible = false
-	_refresh_bindings()
+	_controls.refresh()
 	if _first_focus:
 		_first_focus.grab_focus()
 
 
 func close() -> void:
-	_cancel_capture()
+	_controls.cancel_capture()
 	_panel.visible = false
 	get_tree().paused = false
 	# Inputs still held from the menu (e.g. A on "Resume") don't count as new
@@ -75,10 +62,6 @@ func close() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _capture_device != -1:
-		_capture_input(event)
-		get_viewport().set_input_as_handled()
-		return
 	var toggle: bool = (event is InputEventKey and event.pressed and not event.echo
 			and event.physical_keycode == KEY_ESCAPE)
 	toggle = toggle or (event is InputEventJoypadButton and event.pressed
@@ -131,13 +114,25 @@ func _build() -> void:
 	_tabs.add_child(_build_training_tab())
 	_tabs.add_child(_build_presets_tab())
 	_tabs.add_child(_build_character_tab())
-	_tabs.add_child(_build_controls_tab())
+	_controls = ControlsPage.new(room.bindings)
+	_tabs.add_child(_controls)
 
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	column.add_child(buttons)
 	var resume := Button.new()
 	resume.text = "Resume  (Esc / Menu button)"
 	resume.custom_minimum_size = Vector2(0, 44)
+	resume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	resume.pressed.connect(close)
-	column.add_child(resume)
+	buttons.add_child(resume)
+	var leave := Button.new()
+	leave.text = "Main menu"
+	leave.custom_minimum_size = Vector2(200, 44)
+	leave.pressed.connect(func():
+		get_tree().paused = false
+		get_tree().change_scene_to_file(MAIN_MENU))
+	buttons.add_child(leave)
 
 
 func _build_training_tab() -> Control:
@@ -198,7 +193,7 @@ func _build_presets_tab() -> Control:
 		load.custom_minimum_size = Vector2(0, 40)
 		load.pressed.connect(_load_preset.bind(p))
 		column.add_child(load)
-		var summary := _label(_preset_summary(p))
+		var summary := _label(preset_summary(p))
 		summary.autowrap_mode = TextServer.AUTOWRAP_WORD
 		column.add_child(summary)
 	return scroll
@@ -206,7 +201,7 @@ func _build_presets_tab() -> Control:
 
 ## What a preset carries: its level and stats, what they give, its armor,
 ## each weapon set with its Skills, and the other Skills it learned.
-static func _preset_summary(p: FighterStats) -> String:
+static func preset_summary(p: FighterStats) -> String:
 	var rules: StatRules = TrainingRoom.CONFIG.stat_rules if TrainingRoom.CONFIG.stat_rules else StatRules.new()
 	var stats := PackedStringArray()
 	for k in TrainingRoom.STAT_KEYS.size():
@@ -401,115 +396,8 @@ func _add_toggle(grid: GridContainer, label: String, on: bool, on_change: Callab
 	grid.add_child(toggle)
 
 
-func _build_controls_tab() -> Control:
-	var page := VBoxContainer.new()
-	page.name = "Controls"
-	var hint := _label("Click a binding, then press one input, or two together for a combination. Esc cancels.")
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
-	page.add_child(hint)
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	# Keeps the focused binding in view when navigating with a gamepad.
-	scroll.follow_focus = true
-	page.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(grid)
-
-	for header in ["Action", "Keyboard", "Gamepad"]:
-		var l := _label(header)
-		l.add_theme_font_size_override("font_size", 16)
-		grid.add_child(l)
-	for entry in InputBindings.ACTIONS:
-		grid.add_child(_label(entry[1]))
-		for device in [InputBindings.Device.KEYBOARD, InputBindings.Device.GAMEPAD]:
-			var b := Button.new()
-			b.custom_minimum_size = Vector2(220, 34)
-			b.pressed.connect(_start_capture.bind(device, entry[0]))
-			grid.add_child(b)
-			_binding_buttons[[device, entry[0]]] = b
-
-	var buttons := HBoxContainer.new()
-	for device in [InputBindings.Device.KEYBOARD, InputBindings.Device.GAMEPAD]:
-		var b := Button.new()
-		b.text = "Default %s controls" % ("keyboard" if device == InputBindings.Device.KEYBOARD else "gamepad")
-		b.custom_minimum_size = Vector2(0, 38)
-		b.pressed.connect(func():
-			room.bindings.reset_to_defaults(device)
-			room.bindings.save()
-			_refresh_bindings())
-		buttons.add_child(b)
-	page.add_child(buttons)
-	return page
-
-
 func _label(text: String) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
-
-
-func _refresh_bindings() -> void:
-	for key in _binding_buttons:
-		_binding_buttons[key].text = room.bindings.describe(key[0], key[1])
-
-
-# --- Rebinding ---
-
-func _start_capture(device: int, action: String) -> void:
-	_cancel_capture()
-	_capture_device = device
-	_capture_action = action
-	_capture_codes.clear()
-	var what := "a key or two" if device == InputBindings.Device.KEYBOARD else "a button or two"
-	_binding_buttons[[device, action]].text = "Press %s…" % what
-
-
-## Collects the inputs pressed; the binding is set when the first one is let
-## go (one input) or when a second one is pressed (a combination).
-func _capture_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.physical_keycode == KEY_ESCAPE:
-		if event.pressed:
-			_cancel_capture()
-		return
-	var code := InputBindings.code_from_event(event)
-	if code != "":
-		if InputBindings.device_of(code) != _capture_device or code == "b:%d" % JOY_BUTTON_START:
-			return
-		if not _capture_codes.has(code):
-			_capture_codes.append(code)
-		if _capture_codes.size() == 2:
-			_finish_capture()
-		return
-	if _capture_codes.is_empty():
-		return
-	# The input already held was let go: a single-input binding.
-	var released := ""
-	if event is InputEventKey and not event.pressed:
-		var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
-		released = "k:%d" % key
-	elif event is InputEventJoypadButton and not event.pressed:
-		released = "b:%d" % event.button_index
-	elif event is InputEventJoypadMotion and absf(event.axis_value) < 0.3:
-		for c in _capture_codes:
-			if c.begins_with("a:%d:" % event.axis):
-				released = c
-	if _capture_codes.has(released):
-		_finish_capture()
-
-
-func _finish_capture() -> void:
-	room.bindings.set_binding(_capture_device, _capture_action, _capture_codes)
-	room.bindings.save()
-	_capture_device = -1
-	_refresh_bindings()
-
-
-func _cancel_capture() -> void:
-	_capture_device = -1
-	_capture_codes.clear()
-	_refresh_bindings()

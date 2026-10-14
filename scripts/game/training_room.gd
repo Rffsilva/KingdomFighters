@@ -109,16 +109,8 @@ func reset() -> void:
 	view.clear_popups()
 
 
-## Landscape screens show the 1280×720 view whole (with bars on the sides if
-## needed). Portrait screens grow the view downward: the game stays at the
-## top and the touch controls get the space below it.
 func _fit_screen() -> void:
-	var root := get_tree().root
-	var aspect := Window.CONTENT_SCALE_ASPECT_KEEP
-	if TouchControls.is_portrait(Vector2(root.size)):
-		aspect = Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
-	if root.content_scale_aspect != aspect:
-		root.content_scale_aspect = aspect
+	TouchControls.fit_screen(get_tree().root)
 
 
 ## Puts the chosen loadout on the player's (duplicated) stats.
@@ -197,25 +189,6 @@ func _physics_process(_delta: float) -> void:
 		return
 	if frame_by_frame and not state.step_frame.pressed:
 		return
-	var inputs: Array[SimInput] = [_player_input(state)]
+	var inputs: Array[SimInput] = [bindings.sim_input(state)]
 	sim.step(inputs)
 	view.on_step(sim.events)
-
-
-func _player_input(state: Dictionary) -> SimInput:
-	var input := SimInput.new()
-	input.move_dir = Facing.from_stick(bindings.move_vector(state), 0.01)
-	input.light_attack = state.light_attack.pressed
-	input.medium_attack = state.medium_attack.pressed
-	input.heavy_attack = state.heavy_attack.pressed
-	input.defense = state.defense.pressed
-	input.defense_held = state.defense.held
-	input.dodge = state.dodge.pressed
-	input.weapon_swap = state.weapon_swap.pressed
-	input.special_x = state.special_x.pressed
-	input.special_b = state.special_b.pressed
-	input.special_y = state.special_y.pressed
-	input.super_1 = state.super_1.pressed
-	input.super_2 = state.super_2.pressed
-	input.ultimate = state.ultimate.pressed
-	return input

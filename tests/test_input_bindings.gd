@@ -24,6 +24,11 @@ func _init() -> void:
 		test_dpad_moves,
 		test_touch_has_every_action,
 		test_touch_layouts_dont_overlap,
+		test_controller_reads_only_its_device,
+		test_versus_sides,
+		test_versus_main_picks_for_ai,
+		test_versus_two_players_pick_their_own,
+		test_versus_back,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -169,3 +174,81 @@ func test_dpad_moves() -> void:
 	var b := InputBindings.new()
 	var s := b.evaluate(_held([_b(JOY_BUTTON_DPAD_LEFT), _b(JOY_BUTTON_DPAD_UP)]))
 	_check(s.move_left.held and s.move_up.held, "the D-pad moves, as an alternative to the stick")
+
+
+func test_controller_reads_only_its_device() -> void:
+	var keyboard := InputBindings.new()
+	keyboard.controller = InputBindings.KEYBOARD_CONTROLLER
+	var pad := InputBindings.new()
+	pad.controller = 0
+	var both := _held([_k(KEY_J), _b(JOY_BUTTON_LEFT_SHOULDER)])
+	var s := keyboard.evaluate(both)
+	_check(s.light_attack.pressed and not s.medium_attack.held, "the keyboard ignores the gamepad")
+	s = pad.evaluate(both)
+	_check(s.medium_attack.pressed and not s.light_attack.held, "a gamepad ignores the keyboard")
+	keyboard.touch_held["dodge"] = true
+	pad.touch_held["dodge"] = true
+	_check(keyboard.evaluate({}).dodge.pressed, "touch plays with the keyboard")
+	_check(not pad.evaluate({}).dodge.held, "touch doesn't play with a gamepad")
+
+
+const KB := InputBindings.KEYBOARD_CONTROLLER
+
+
+func test_versus_sides() -> void:
+	var v := VersusSetup.new(KB, 2)
+	v.set_controllers([KB, 0])
+	_check(v.side_of[KB] == 0 and v.side_of[0] == VersusSetup.NO_SIDE, "the main controller starts on P1")
+	_check(v.is_ai(1), "an empty side is played by the AI")
+	v.move(0, -1)
+	_check(v.side_of[0] == VersusSetup.NO_SIDE, "a taken side stays closed")
+	v.move(0, 1)
+	_check(v.controller_on(1) == 0 and not v.is_ai(1), "the gamepad moves right to P2")
+	v.move(KB, 1)
+	_check(v.side_of[KB] == VersusSetup.NO_SIDE and v.is_ai(0), "back to the middle: P1 is the AI's")
+	v.set_controllers([KB])
+	_check(v.is_ai(1) and not v.side_of.has(0), "an unplugged gamepad leaves its side")
+
+
+func test_versus_main_picks_for_ai() -> void:
+	var v := VersusSetup.new(KB, 2)
+	_check(v.active_side(KB) == 0, "the main controller picks its own side first")
+	v.move_cursor(KB, 1)
+	v.confirm(KB)
+	_check(v.pick[0] == 1 and v.locked[0], "P1 picked the second preset")
+	_check(v.active_side(KB) == 1 and not v.all_locked(), "then the AI side")
+	v.move_cursor(KB, 1)
+	v.confirm(KB)
+	_check(v.pick[1] == 0 and v.all_locked(), "the cursor wraps; both picked")
+
+
+func test_versus_two_players_pick_their_own() -> void:
+	var v := VersusSetup.new(KB, 2)
+	v.set_controllers([KB, 0])
+	v.place(0, 1)
+	v.confirm(KB)
+	_check(v.active_side(KB) == VersusSetup.NO_SIDE, "with no AI side, the main controller picks only its own")
+	v.move_cursor(KB, 1)
+	_check(v.pick[1] == 1, "P2's cursor is untouched by P1")
+	v.move_cursor(0, 1)
+	v.confirm(0)
+	_check(v.pick[1] == 0 and v.all_locked(), "the gamepad picks for P2")
+
+
+func test_versus_back() -> void:
+	var v := VersusSetup.new(KB, 2)
+	v.set_controllers([KB, 0])
+	v.place(0, 1)
+	v.confirm(KB)
+	v.confirm(0)
+	_check(not v.back(0) and not v.locked[1] and v.locked[0], "back takes back the gamepad's own pick")
+	_check(not v.back(0), "a player who isn't the main controller can't leave")
+	_check(not v.back(KB) and not v.locked[0], "the main controller takes back its pick")
+	_check(v.back(KB), "then goes back to side select")
+	v.place(KB, VersusSetup.NO_SIDE)
+	v.place(0, VersusSetup.NO_SIDE)
+	v.confirm(0)
+	_check(not v.locked.has(true), "a controller with no side picks nothing")
+	v.confirm(KB)
+	v.confirm(KB)
+	_check(v.all_locked(), "the main controller picks for two AI sides")
