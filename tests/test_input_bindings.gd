@@ -32,6 +32,8 @@ func _init() -> void:
 		test_playstation_layouts_are_known,
 		test_hat_axis_dpad,
 		test_menu_stick_direction,
+		test_gamepad_setup_learns_a_layout,
+		test_gamepad_setup_standard_triggers,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -297,3 +299,79 @@ func test_menu_stick_direction() -> void:
 	_check(Gamepads.menu_direction(0.0, -0.9) == "ui_up", "up")
 	_check(Gamepads.menu_direction(0.8, 0.3) == "ui_right", "mostly right")
 	_check(Gamepads.menu_direction(-0.4, 0.7) == "ui_down", "mostly down")
+
+
+## Raw DualShock 4 snapshots, the way some browsers report it: Square,
+## Cross, Circle, Triangle on buttons 0 to 3, triggers on axes 3 and 4
+## (resting at -1), the D-pad on a hat axis (9, resting at 1.29).
+func _ds4(pressed := -1, axis := -1, value := 0.0) -> Array:
+	var buttons := []
+	buttons.resize(14)
+	buttons.fill(0.0)
+	if pressed >= 0:
+		buttons[pressed] = 1.0
+	var axes := [0.0, 0.0, 0.0, -1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.2857]
+	if axis >= 0:
+		axes[axis] = value
+	return [buttons, axes]
+
+
+func _feed(setup: GamepadSetup, snapshot: Array) -> void:
+	setup.update(snapshot[0], snapshot[1])
+	var rest := _ds4()
+	setup.update(rest[0], rest[1])
+
+
+func test_gamepad_setup_learns_a_layout() -> void:
+	var setup := GamepadSetup.new()
+	var rest := _ds4()
+	setup.update(rest[0], rest[1])
+	_check(setup.prompt(true).contains("Cross"), "asks for Cross first")
+	_feed(setup, _ds4(1))  # Cross
+	_feed(setup, _ds4(1))  # Cross again: already used, ignored
+	_check(setup.step == 1, "an input already used doesn't count")
+	_feed(setup, _ds4(2))  # Circle
+	_feed(setup, _ds4(0))  # Square
+	_feed(setup, _ds4(3))  # Triangle
+	_feed(setup, _ds4(4))
+	_feed(setup, _ds4(5))
+	_feed(setup, _ds4(-1, 3, 1.0))  # L2 as an axis
+	_feed(setup, _ds4(-1, 4, 1.0))
+	_feed(setup, _ds4(8))
+	_feed(setup, _ds4(9))
+	_feed(setup, _ds4(10))
+	setup.skip()  # R3
+	setup.update(rest[0], rest[1])
+	_feed(setup, _ds4(-1, 9, -1.0))  # D-pad on the hat
+	_feed(setup, _ds4(-1, 9, 0.142857))
+	_feed(setup, _ds4(-1, 9, 0.714286))
+	_feed(setup, _ds4(-1, 9, -0.428571))
+	_feed(setup, _ds4(-1, 0, 1.0))
+	_feed(setup, _ds4(-1, 1, 1.0))
+	_feed(setup, _ds4(-1, 2, -1.0))  # right stick x reported inverted
+	_feed(setup, _ds4(-1, 5, 1.0))
+	_check(setup.is_done(), "every step done")
+	_check(setup.entries.a == "b1" and setup.entries.b == "b2" and setup.entries.x == "b0", "face buttons")
+	_check(setup.entries.lefttrigger == "a3", "a trigger axis uses the full axis")
+	_check(not setup.entries.has("rightstick"), "a skipped step isn't mapped")
+	_check(setup.hat_axis == 9 and not setup.entries.has("dpup"), "the D-pad is the hat axis")
+	_check(setup.entries.rightx == "a2~", "an axis pushed the wrong way is inverted")
+	var m := setup.mapping("Windows054c09cc")
+	_check(m.begins_with("Windows054c09cc,") and m.contains("a:b1,") and m.ends_with("platform:Web,"),
+		"builds an SDL mapping")
+
+
+func test_gamepad_setup_standard_triggers() -> void:
+	var setup := GamepadSetup.new()
+	setup.standard = true
+	var buttons := []
+	buttons.resize(17)
+	buttons.fill(0.0)
+	var axes := [0.0, 0.0, 0.0, 0.0]
+	setup.update(buttons, axes)
+	for i in [0, 1, 2, 3, 4, 5, 6]:
+		var b := buttons.duplicate()
+		b[i] = 1.0
+		setup.update(b, axes)
+		setup.update(buttons, axes)
+	_check(setup.entries.lefttrigger == "+a4", "the web build turns button 6 into axis 4")

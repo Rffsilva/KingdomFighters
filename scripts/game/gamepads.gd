@@ -6,6 +6,8 @@ extends Node
 ##   where the game expects them (Cross = A, Circle = B, Square = X,
 ##   Triangle = Y). Some report their D-pad as one "hat" axis, which Godot
 ##   can't map: it's read from the browser and sent as D-pad presses.
+## - Layouts learned with the Gamepad setup (GamepadSetup), saved per pad
+##   GUID: they replace any other layout for that pad.
 ## - PlayStation button names (Cross, Circle, L1...) when the last gamepad
 ##   used is a PlayStation pad.
 ## - Menu navigation with the left stick: one step per push (Godot's own
@@ -27,6 +29,11 @@ const LAYOUT_HID := "x:b0,a:b1,b:b2,y:b3,leftshoulder:b4,rightshoulder:b5,back:b
 ## The layouts by the browser's OS name, as Godot builds web GUIDs: OS name,
 ## then vendor and product ids.
 const LAYOUTS := {"Linux": LAYOUT_LINUX, "Windows": LAYOUT_HID, "MacOSX": LAYOUT_HID}
+## Godot's own layout for pads the browser reports with the standard
+## mapping, to bring back when a learned layout is reset.
+const STANDARD_LAYOUT := "standard,Standard Gamepad Mapping,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:+a4,righttrigger:+a5,a:b0,b:b1,x:b2,y:b3,leftshoulder:b4,rightshoulder:b5,back:b8,start:b9,leftstick:b10,rightstick:b11,dpup:b12,dpdown:b13,dpleft:b14,dpright:b15,guide:b16,platform:Web,"
+## Where learned layouts are saved: GUID -> mapping and hat axis.
+const SAVE_PATH := "user://gamepads.cfg"
 ## The OSes whose layout puts the D-pad on a hat axis, and that axis.
 const HAT_OSES := ["Windows", "MacOSX"]
 const HAT_AXIS := 9
@@ -60,8 +67,12 @@ var last_pad := -1
 ## Gamepad -> its browser id (web) or name and GUID, lowercase.
 var _ids := {}
 
-## Gamepads whose D-pad is a hat axis -> the D-pad buttons it holds.
+## Gamepads whose D-pad is a hat axis -> that axis, and the D-pad buttons
+## it holds.
+var _hat_axes := {}
 var _hats := {}
+## Learned layouts: GUID -> [mapping, hat axis].
+var _learned := {}
 ## Per gamepad: the menu direction the left stick holds ("" for none) and
 ## the time to its next repeat.
 var _stick_dir := {}
@@ -71,6 +82,7 @@ var _stick_repeat := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_layouts()
+	_load_learned()
 	Input.joy_connection_changed.connect(_on_connection_changed)
 	for pad in Input.get_connected_joypads():
 		_on_connection_changed(pad, true)
@@ -94,15 +106,98 @@ static func service() -> Node:
 func _on_connection_changed(pad: int, connected: bool) -> void:
 	_ids.erase(pad)
 	_hats.erase(pad)
+	_hat_axes.erase(pad)
 	_stick_dir.erase(pad)
 	if not connected:
 		if last_pad == pad:
 			last_pad = -1
 		return
-	var guid := Input.get_joy_guid(pad)
+	var axis := _hat_axis_of(Input.get_joy_guid(pad))
+	if axis >= 0:
+		_hat_axes[pad] = axis
+		_hats[pad] = []
+
+
+## The hat axis of a pad's D-pad, or -1.
+func _hat_axis_of(guid: String) -> int:
+	if _learned.has(guid):
+		return _learned[guid][1]
 	for os in HAT_OSES:
 		if guid.begins_with(os + SONY_VENDOR):
-			_hats[pad] = []
+			return HAT_AXIS
+	return -1
+
+
+# --- Learned layouts ---
+
+func _load_learned() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return
+	for guid in cfg.get_sections():
+		_learned[guid] = [cfg.get_value(guid, "mapping", ""), cfg.get_value(guid, "hat_axis", -1)]
+		_apply(guid)
+
+
+func _save_learned() -> void:
+	var cfg := ConfigFile.new()
+	for guid in _learned:
+		cfg.set_value(guid, "mapping", _learned[guid][0])
+		cfg.set_value(guid, "hat_axis", _learned[guid][1])
+	cfg.save(SAVE_PATH)
+
+
+## Puts a pad's learned layout (or, without one, its built-in one) on it.
+func _apply(guid: String) -> void:
+	Input.remove_joy_mapping(guid)
+	if _learned.has(guid):
+		Input.add_joy_mapping(_learned[guid][0], true)
+	elif guid == "standard":
+		Input.add_joy_mapping(STANDARD_LAYOUT, true)
+	else:
+		add_layouts()
+	for pad in Input.get_connected_joypads():
+		if Input.get_joy_guid(pad) == guid:
+			_on_connection_changed(pad, true)
+
+
+## Saves a layout learned for a pad's GUID, and uses it at once.
+static func save_layout(guid: String, mapping: String, hat_axis: int) -> void:
+	var s := service()
+	if s:
+		s._learned[guid] = [mapping, hat_axis]
+		s._save_learned()
+		s._apply(guid)
+
+
+## Forgets a pad's learned layout: it goes back to the built-in one.
+static func reset_layout(guid: String) -> void:
+	var s := service()
+	if s and s._learned.has(guid):
+		s._learned.erase(guid)
+		s._save_learned()
+		s._apply(guid)
+
+
+static func has_learned_layout(guid: String) -> bool:
+	var s := service()
+	return s != null and s._learned.has(guid)
+
+
+## A pad's raw state as the browser reports it, before any mapping:
+## {"buttons": [values], "axes": [values], "standard": bool}, or {} off the
+## web or when the pad is gone.
+static func raw_state(pad: int) -> Dictionary:
+	if not OS.has_feature("web"):
+		return {}
+	var json = JavaScriptBridge.eval("""(function () {
+		var p = (navigator.getGamepads() || [])[%d];
+		if (!p) return '';
+		return JSON.stringify({buttons: Array.from(p.buttons, function (b) { return b.value; }),
+			axes: Array.from(p.axes), standard: p.mapping === 'standard'});
+	})()""" % pad)
+	var state = JSON.parse_string(str(json)) if str(json) != "" else null
+	return state if state is Dictionary else {}
 
 
 ## Whether a gamepad is a PlayStation pad.
@@ -175,8 +270,10 @@ static func describe_connected() -> String:
 		var name := Input.get_joy_name(pad)
 		if OS.has_feature("web") and browser_id(pad) != "":
 			name = browser_id(pad)
-		var layout := "standard layout" if Input.get_joy_guid(pad) == "standard" \
-				else ("known layout" if Input.is_joy_known(pad) else "unknown layout")
+		var guid := Input.get_joy_guid(pad)
+		var layout := "layout set up here" if has_learned_layout(guid) \
+				else ("standard layout" if guid == "standard" \
+				else ("known layout" if Input.is_joy_known(pad) else "unknown layout"))
 		lines.append("Gamepad %d: %s (%s, %s)" % [pad + 1, name, Input.get_joy_guid(pad), layout])
 	return "\n".join(lines) if not lines.is_empty() else "No gamepad found. Press a button on it to connect it."
 
@@ -190,7 +287,7 @@ func _process(delta: float) -> void:
 
 
 func _update_hat(pad: int) -> void:
-	var value = JavaScriptBridge.eval("(((navigator.getGamepads() || [])[%d] || {}).axes || [])[%d]" % [pad, HAT_AXIS])
+	var value = JavaScriptBridge.eval("(((navigator.getGamepads() || [])[%d] || {}).axes || [])[%d]" % [pad, _hat_axes[pad]])
 	var held: Array = hat_buttons(float(value) if value != null else 2.0)
 	var was: Array = _hats[pad]
 	for button in DPAD:

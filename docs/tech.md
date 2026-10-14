@@ -35,7 +35,8 @@ Target: **Mac and Windows first**. Long term, also **PlayStation, Xbox, Switch, 
   - **PlayStation pads** (DualShock 4, DualSense) that a browser reports without the standard mapping get a layout by OS, so Cross = A, Circle = B, Square = X, Triangle = Y. On Windows and macOS such pads report the D-pad as one hat axis, read from the browser and turned into D-pad presses.
   - **Button names follow the pad**: with a PlayStation pad, the controls, HUD and menu hints say Cross, Circle, Square, Triangle, L1, R1, L2, R2 and Options.
   - **Menus step once per stick push** (repeating while held), instead of Godot's step on every stick movement.
-  - Settings lists each connected gamepad, its id and whether its layout is standard, known or unknown, to diagnose a pad whose buttons land wrong.
+  - Settings (and the training menu's Controls tab) lists each connected gamepad, its id and whether its layout is standard, known, unknown or set up here.
+  - **Set up gamepad** (web only, `scripts/game/gamepad_setup.gd`): for a pad whose buttons still land wrong, the game asks for each button, the D-pad and the sticks in turn, reading the browser's raw report, and saves the learned layout for that pad to `user://gamepads.cfg`. It replaces any other layout for that pad; **Forget gamepad setup** goes back to the built-in one.
 - Build locally: `godot --headless --path . --export-release "Web" build/web/index.html` (needs the web export templates). Serve `build/web/` with any static server to test it.
 
 ## Prototype-Only Choices
