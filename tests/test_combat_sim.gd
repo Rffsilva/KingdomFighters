@@ -102,6 +102,8 @@ func _init() -> void:
 		test_dragon_punch_knocks_back_hard_and_is_punishable,
 		test_heavy_cancels_into_special_on_contact,
 		test_no_special_cancel_on_whiff,
+		test_projectile_heavy_cancels_into_skills_on_contact,
+		test_no_projectile_heavy_cancel_on_whiff,
 		test_ground_slam_costs_mana_and_stamina,
 		test_ground_slam_leaps_forward_before_hitting,
 		test_ground_slam_hits_hard_at_its_range,
@@ -1441,6 +1443,41 @@ func test_no_special_cancel_on_whiff() -> void:
 	_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
 	_run(sim, 1, {sim.tick: [_input("y"), null]})
 	_check(player.action == heavy, "no cancel on whiff")
+
+
+## The Wizard's heavies fire a bolt with a 2-frame AF, over before the bolt
+## lands: its contact opens the Skill cancel for the rest of the heavy.
+func test_projectile_heavy_cancels_into_skills_on_contact() -> void:
+	var staff: WeaponData = load("res://data/weapons/staff/staff.tres")
+	for weapon in [WAND, staff]:
+		for button in ["x", "s1"]:
+			var sim := _preset_sim(WIZARD, 120)
+			var player := sim.fighters[0]
+			player.stats.weapon = weapon
+			player.stats.off_hand = CATALYST if weapon == WAND else null
+			player.super_milli = sim.super_max_milli()
+			var heavy: ActionData = weapon.heavy_attack
+			_run(sim, 1, {0: [_input("heavy"), null]})
+			while player.action == heavy and not player.projectile_contact:
+				_run(sim, 1)
+			_check(player.action == heavy and player.phase() == FighterState.Phase.RECOVERY,
+				"%s: the bolt lands during the heavy's RF" % heavy.display_name)
+			_run(sim, 1, {sim.tick: [_input(button), null]})
+			var skill: ActionData = player.specials()[0] if button == "x" else player.supers()[0]
+			_check(player.action == skill, "%s cancels into %s" % [heavy.display_name, skill.display_name])
+			_check(player.chain_length == 2, "%s: it continues the chain" % heavy.display_name)
+
+
+func test_no_projectile_heavy_cancel_on_whiff() -> void:
+	var sim := _preset_sim(WIZARD, 1000)
+	var player := sim.fighters[0]
+	player.super_milli = sim.super_max_milli()
+	var heavy: ActionData = WAND.heavy_attack
+	_run(sim, heavy.startup + heavy.active + 2, {0: [_input("heavy"), null]})
+	_run(sim, 1, {sim.tick: [_input("x"), null]})
+	_check(player.action == heavy, "no Special cancel on whiff")
+	_run(sim, 1, {sim.tick: [_input("s1"), null]})
+	_check(player.action == heavy, "no Super cancel on whiff")
 
 
 ## Player with Ground Slam on X (and `weapon`, Fists if null); the dummy at
