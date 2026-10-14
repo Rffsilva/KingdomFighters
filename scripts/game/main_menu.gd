@@ -1,5 +1,6 @@
 extends Control
-## The title screen the game opens on: Training Room, Versus and Settings.
+## The title screen the game opens on: Training Room, Versus, Online Versus
+## and Settings.
 ## Settings rebinds the controls (ControlsPage). The controller that starts
 ## Versus becomes its main controller.
 
@@ -7,8 +8,13 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const ControlsPage := preload("res://scripts/game/controls_page.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const Versus := preload("res://scripts/game/versus.gd")
+const OnlineVersus := preload("res://scripts/game/online_versus.gd")
 const TRAINING_ROOM := "res://scenes/training_room.tscn"
 const VERSUS := "res://scenes/versus.tscn"
+const ONLINE_VERSUS := "res://scenes/online_versus.tscn"
+
+## An invite link (?room=CODE) opens Online Versus once, on the first menu.
+static var _invite_checked := false
 
 var bindings := InputBindings.new()
 
@@ -38,6 +44,18 @@ func _ready() -> void:
 	_settings = _build_settings()
 	add_child(_settings)
 	_show_main()
+	if not _invite_checked:
+		_invite_checked = true
+		var code := PeerJsTransport.room_in_url()
+		if code != "":
+			OnlineVersus.pending_code = code
+			Versus.main_controller = _last_controller
+			_open_online.call_deferred()
+
+
+func _open_online() -> void:
+	Versus.main_controller = _last_controller
+	get_tree().change_scene_to_file(ONLINE_VERSUS)
 
 
 func _fit_screen() -> void:
@@ -72,6 +90,7 @@ func _build_main() -> Control:
 	_menu_button(column, "Versus", func():
 		Versus.main_controller = _last_controller
 		get_tree().change_scene_to_file(VERSUS))
+	_menu_button(column, "Online Versus", _open_online)
 	_menu_button(column, "Settings", _show_settings)
 	return center
 
