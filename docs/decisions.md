@@ -203,3 +203,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-14: On the Versus character select, **left / right picks the weapon set each side starts every round with**. The gamepad controls preset moves to LB / RB there.
 - 2026-10-14: **Crossbows** are the Precision one-handed weapons: fast and linear, no reload. The light is a fast short-range melee swipe, the medium a fast shot and the heavy a heavy shot, each firing a single bolt.
 - 2026-10-14: **Rapiers** are the Precision one-handed fast weapons with an improved parry (fewer SF, more AF, less RF). No riposte and no bonus for hitting out of a dodge.
+- 2026-10-14: **Spears** are two-handed Precision weapons and can't be used one-handed. The medium is a slower shield swipe, good for clearing groups.
