@@ -783,18 +783,31 @@ func _state_text(f: FighterState) -> String:
 	return "Free"
 
 
-## The Super gauge: one segment per bar, filling left to right.
+## The Super gauge, like Street Fighter 6: one bar showing the bar being
+## filled, with the number of full bars next to it. When the gauge's capacity
+## ends on a partial bar (e.g. 3.5 bars), a vertical line on the last bar marks
+## how far it can fill.
 func _draw_super_gauge(pos: Vector2, f: FighterState) -> void:
-	var bars := sim.config.super_bars
 	var per_bar := sim.config.super_bar_size * 1000
-	var w := 40.0
-	for k in bars:
-		var rect := Rect2(pos + Vector2(k * (w + 4), 0), Vector2(w, 18))
-		_draw_frame(rect)
-		var fill := clampf(float(f.super_milli - k * per_bar) / per_bar, 0.0, 1.0)
-		var color := STYLE.grace if fill >= 1.0 else STYLE.grace_dark
-		draw_rect(Rect2(rect.position, Vector2(w * fill, 18)), color)
-	_text(pos + Vector2(bars * (w + 4) + 4, 14), "Super  %d" % (f.super_milli / per_bar), 14)
+	var max_milli := sim.super_max_milli()
+	var full := f.super_milli / per_bar
+	var fill := float(f.super_milli % per_bar) / per_bar
+	var at_cap := f.super_milli >= max_milli
+	# A capacity of whole bars ends on a full bar, not an empty one.
+	if at_cap and max_milli % per_bar == 0 and full > 0:
+		full -= 1
+		fill = 1.0
+	var size := Vector2(160, 18)
+	var rect := Rect2(pos, size)
+	_draw_frame(rect)
+	draw_rect(Rect2(pos, Vector2(size.x * fill, size.y)), STYLE.grace if at_cap else STYLE.grace_dark)
+	var stock := f.super_milli / per_bar
+	if full == max_milli / per_bar and max_milli % per_bar != 0:
+		var x := pos.x + size.x * (max_milli % per_bar) / per_bar
+		draw_line(Vector2(x, pos.y - 3), Vector2(x, pos.y + size.y + 3), STYLE.bone, 2.0)
+	_text(pos + Vector2(size.x + 8, 15), "%d" % stock, 18,
+		STYLE.grace if stock > 0 else Color(STYLE.bone, 0.5))
+	_text(pos + Vector2(size.x + 28, 14), "Super", 14)
 
 
 func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: Color) -> void:
