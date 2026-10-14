@@ -14,18 +14,17 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 | **Strength** | Carry weight, max Stamina | Armor | Blunt damage, Strength weapons and Skills |
 | **Intelligence** | Max Mana, Mana regeneration | Barrier | Arcane damage, Intelligence weapons and Skills |
 | **Precision** | Dodge i-frames, Mana and Stamina cost reduction | Glancing Blows | Pierce damage, Precision weapons and Skills |
-| **Spirit** | Super gauge generation | Max Health, Health regeneration | Holy damage, Spirit weapons and Skills |
+| **Spirit** | Super gauge generation (its main identity) | Max Health, Health regeneration | Holy damage, Spirit weapons and Skills |
 | **Dexterity** | Speed of attacks and Specials, movement speed | None | Nothing directly (**Proposed**) |
 
 ## Strength: the Barbarian
-**Identity**: strong, heavily armored, carries a lot of weight. Big weapons, big armor, brutish.
+**Identity**: strong, heavily armored, carries a lot of weight. Big weapons, big armor, brutish. **Decided**: Strength's defense is only carry weight; it has no armor bonus of its own.
 - **Carry weight**: raises carry capacity (equip weight), so heavy armor and big weapons can be worn. Today carry capacity only limits what can be equipped, with no other penalty (see [equipment-and-loot.md](../equipment-and-loot.md)).
 - **Stamina**: raises max Stamina, so a Strength fighter can swing, block and dodge longer.
 - **Defense: Armor** (see [defenses.md](defenses.md)). Strength doesn't give defense by itself: it lets the fighter wear the heavy armor that does.
-- **Proposed**: Strength also scales the armor's effect a little, so a weak fighter in heavy plate isn't as good as a strong one (open question below).
 
 ## Intelligence: the Wizard
-**Identity**: the primordial Special user. Plays from afar. Can take one big hit, but must stay out of harm to recover.
+**Identity**: the primordial Special user. Plays from afar. A fast-recharging Barrier soaks pokes, but a big hit goes straight through, so the Wizard must stay out of harm.
 - **Mana**: raises max Mana.
 - **Mana regeneration**: raises passive Mana regeneration (today a flat number, prototype 3 per second).
 - **Defense: Barrier**, a shield bar on top of Health whose size scales with Intelligence (see [defenses.md](defenses.md)).
@@ -37,8 +36,8 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 - **Defense: Glancing Blows**: part of the damage taken becomes **gray health**, recovered by dealing damage (see [defenses.md](defenses.md)).
 
 ## Spirit: the Cleric
-**Identity**: the big Super and Ultimate fighter. Good with Specials, but built around big effects: big AoEs, big AoE heals, clutch moments. A big damage battery: recovers fast from small hits, vulnerable to big ones.
-- **Super gauge generation**: the Super gauge fills faster (today 1 point per point of damage dealt, 100 per bar). **Proposed**: +1% gauge gain per point.
+**Identity**: the big Super and Ultimate fighter, with a **battery play style**: build the Super gauge faster than anyone, then spend it on big effects (big AoEs, big AoE heals, clutch moments). Good with Specials. Defensively it recovers fast from small hits but is vulnerable to big ones.
+- **Super gauge generation** (**Decided**, Spirit's main bonus): the Super gauge fills faster (today 1 point per point of damage dealt, 100 per bar). **Proposed**: +1% gauge gain per point.
 - **Defense: Health and Health regeneration**: raises max Health and Health regeneration (see [defenses.md](defenses.md)).
 
 ## Dexterity (neutral)
@@ -58,8 +57,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 
 ## Open questions
 1. **Precision and critical hits**: drop critical hits, or keep them on Precision on top of i-frames and cost reduction?
-2. **Strength and armor**: does Strength only allow heavier armor (carry weight), or does it also make armor stronger?
-3. **Carry weight penalties**: today there are none (you can carry it or you can't). Should being near the limit slow the dodge (souls-like equip load), so Strength matters past the threshold?
-4. **Soft caps**: should each stat have diminishing returns past a point (e.g. 40 and 80), to reward hybrids?
-5. **Dexterity**: should it scale any weapon's damage (e.g. bows, knives), or stay purely speed?
-6. **Respec**: can a family member reassign stat points (e.g. at the castle), or are points final?
+2. **Carry weight penalties**: today there are none (you can carry it or you can't). Should being near the limit slow the dodge (souls-like equip load), so Strength matters past the threshold?
+3. **Soft caps**: should each stat have diminishing returns past a point (e.g. 40 and 80), to reward hybrids?
+4. **Dexterity**: should it scale any weapon's damage (e.g. bows, knives), or stay purely speed?
+5. **Respec**: can a family member reassign stat points (e.g. at the castle), or are points final?
