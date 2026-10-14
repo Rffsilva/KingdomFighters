@@ -37,69 +37,71 @@ Every Special, Super and Ultimate is either an **attack** or a **spell**:
 ## How each stat leans
 - **Strength**: few Specials, more weapon-based moves. Supers and Ultimates are brutish: grabs, slams, hyperarmor, charges.
 - **Intelligence**: the Special user. Many Specials, ranged, high Mana, zoning. Supers and Ultimates are big spells.
-- **Precision**: cheap, fast, frequent. Mobility, counters, i-frames, follow-ups after a dodge. Low Mana costs (plus Precision's own cost reduction).
+- **Precision**: cheap, fast, frequent. Mobility, counters, i-frames, follow-ups after a dodge. Low Mana costs, cheap Stamina (Precision's own Stamina cost reduction).
 - **Spirit**: big effects for clutch moments. Large AoEs, AoE heals, team buffs. Supers and Ultimates are its strength (it fills the Super gauge fastest and can hold more than 3 bars).
 
 ## The 10 archetypes
+The **Armor** line is the defense of that archetype's armor type (see [defenses.md](defenses.md)); any fighter can wear any armor whose requirements they meet.
+
 Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
 ### The Barbarian (Strength, Blunt)
 - **Fantasy**: a brute in heavy armor with a huge hammer. Wins by hitting hardest and not falling over.
-- **Defense**: Armor.
+- **Armor**: Armor.
 - **Skills**: ground slams, earthquakes, grabs and throws, war cries, hyperarmor charges. Rage states.
 - **Examples**: *Ground Slam* (I), *Shoulder Charge* with hyperarmor (II), Super *Earthsplitter* (a line quake), Ultimate *Rage Grab* (already in the game).
 
 ### The Wizard (Intelligence, Arcane)
 - **Fantasy**: the primordial spellcaster. Stands back behind a Barrier, controls space with spells.
-- **Defense**: Barrier.
+- **Armor**: Barrier.
 - **Skills**: bolts, orbs, novas, blinks, walls, slows. Higher tiers: huge Mana costs, spells that fill the screen.
 - **Examples**: *Arcane Orb* (I), *Blink* (II), *Arcane Nova* (III), Super *Arcane Barrage*, Ultimate *Singularity* (pulls everything in, then explodes).
 
 ### The Fencer (Precision, Pierce)
 - **Fantasy**: a duelist. Light armor, a rapier or spear, never where the hit lands.
-- **Defense**: Glancing Blows (and dodge i-frames).
+- **Armor**: Glancing Blows (and dodge i-frames).
 - **Skills**: lunges, ripostes, quick shots, counters that trigger out of a dodge, cheap repeatable moves.
 - **Examples**: *Lunge* (I), *Riposte* (II, a counter stance), *Pinning Shot* (already in the game), Super *Thousand Cuts*, Ultimate *Perfect Duel* (a timed counter that triggers a cinematic flurry).
 
 ### The Cleric (Spirit, Holy)
 - **Fantasy**: a priest with a sceptre and seal. Holds the line with heals and smites, saves the team at the last second.
-- **Defense**: Health and Health regeneration.
+- **Armor**: Health and Health regeneration.
 - **Skills**: AoE heals, holy pillars, sanctified ground, resurrection-like clutch moves, big Super and Ultimate moments.
 - **Examples**: *Heal* (I), *Holy Pillar* (II), *Sanctuary* (III, a healing area), Super *Judgment* (a huge holy area), Ultimate *Divine Intervention* (full AoE heal and a burst of damage around the Cleric).
 
 ### The Gladiator (Strength / Precision, Slash)
 - **Fantasy**: an arena fighter with axes or a halberd. Armored but agile, a showman.
-- **Defense**: Armor + Glancing Blows.
+- **Armor**: Armor + Glancing Blows.
 - **Skills**: spinning slashes, cleaves, bleeds, axe throws, executions.
 - **Examples**: *Cyclone Slash* (already in the game), *Axe Throw* (II), Super *Whirlwind* (already in the game), Ultimate *Execution* (a finisher grab on a low-Health target).
 
 ### The Crusader (Strength / Spirit, Fire)
 - **Fantasy**: a holy knight with a flail and a holy shield. Burns the wicked, shrugs off wounds.
-- **Defense**: Armor + Health regeneration.
+- **Armor**: Armor + Health regeneration.
 - **Skills**: fire-charged swings, burning ground, holy fire shields, auras around the Crusader.
 - **Examples**: *Fireball* (I), *Burning Charge* (II), Super *Super Fireball* (already in the game), Ultimate *Pyre* (a burning area that heals the Crusader inside it).
 
 ### The Druid (Strength / Intelligence, Nature)
 - **Fantasy**: a wild caster with a club or scythe. Roots, thorns and beasts.
-- **Defense**: Armor + Barrier.
+- **Armor**: Armor + Barrier.
 - **Skills**: roots, thorn walls, poison, shapeshifts (a bear form for melee), summoned vines.
 - **Examples**: *Thorn Lash* (I), *Entangling Roots* (II), Super *Bear Form* (a timed transformation), Ultimate *Wrath of the Wild* (a forest erupts in an area).
 
 ### The Assassin (Intelligence / Precision, Ice)
 - **Fantasy**: a spell-blade killer with crystal knives. Freezes, strikes, vanishes.
-- **Defense**: Barrier + Glancing Blows.
+- **Armor**: Barrier + Glancing Blows.
 - **Skills**: thrown ice knives, chilling slows, teleport strikes, shatter (bonus damage on frozen targets).
 - **Examples**: *Ice Knife* (I), *Shadow Step* (II, teleport behind), Super *Frost Flurry*, Ultimate *Absolute Zero* (freezes the area, then shatters it).
 
 ### The Scholar (Intelligence / Spirit, Sacred)
 - **Fantasy**: a sage with tomes and scrolls. Knowledge as power: wards, sacred script, the long game.
-- **Defense**: Barrier + Health regeneration.
+- **Armor**: Barrier + Health regeneration.
 - **Skills**: written wards on the ground, sacred runes, buffs and debuffs, Barrier for allies, delayed spells.
 - **Examples**: *Sacred Rune* (I, a delayed trap), *Ward* (II, Barrier to allies), Super *Scripture* (a zone that powers allies' Specials), Ultimate *Time Warp* (rewind 5 seconds, from the design's Ultimate examples).
 
 ### The Monk (Precision / Spirit, Lightning)
 - **Fantasy**: a martial artist with fist weapons and chains. Fast, fluid, charged with lightning.
-- **Defense**: Glancing Blows + Health regeneration.
+- **Armor**: Glancing Blows + Health regeneration.
 - **Skills**: rushes, uppercuts, lightning dashes, chains that pull, flurries.
 - **Examples**: *Lightning Dash* (already in the game), *Dragon Punch* (already in the game), Super *Barrage* (already in the game), Ultimate *Thunder God* (already in the game).
 

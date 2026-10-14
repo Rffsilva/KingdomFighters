@@ -23,7 +23,7 @@ The diagram calls the pure stats' lists **"common weapons"**: they're the usual 
 
 ## Scaling
 - **Proposed**: a weapon's stat weights follow its damage type (see [damage-types.md](damage-types.md)): pure weapons 100 in their stat, hybrid weapons 70 in each of their two stats. Weights stay data on each weapon, so a single weapon can differ.
-- **No stat requirement to wield** (**Proposed**, matches "no restriction"): anyone can pick up any weapon; it just scales poorly without the stats. Heavy weapons are limited by **carry weight** (Strength) instead. See open questions.
+- **No stat requirement to wield** (**Proposed**, matches "no restriction"): anyone can pick up any weapon; it just scales poorly without the stats. Heavy weapons are limited by carry capacity (the **Carry Weight** stat) instead. See open questions.
 - **Skills aren't tied to weapons** (decided): they need stats instead (see [archetypes.md](archetypes.md)). This removes today's rule that a Magic Special needs a staff in hand.
 
 ## Existing weapons, mapped
