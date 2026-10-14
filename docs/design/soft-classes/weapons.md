@@ -1,6 +1,26 @@
 # Weapons
 
-Part of the [Soft Class System](README.md). Every weapon **belongs to one stat or one hybrid**, deals that stat's **damage type** and **scales with that stat** (or both stats, for hybrids). This replaces the weapon classes (Melee, Magic, Holy, Ranged).
+Part of the [Soft Class System](README.md). Every weapon **belongs to one stat or one hybrid** (its family and design identity) and has one or more **weapon types** (Melee, Ranged, Magic, Holy), **each with its own stat scaling**.
+
+## Weapon types (decided 2026-10-14)
+- **Four weapon types**: **Melee, Ranged, Magic, Holy**. They are the mechanical damage categories. The 10 damage types (Blunt, Fire, Ice, ...) stay as **design identities** for each family and archetype, not as a damage mechanic (see [damage-types.md](damage-types.md)).
+- **A weapon has one or more types.** A throwing axe can be **Melee and Ranged**; a flail can be **Melee and Holy**.
+- **Each type on a weapon has its own scaling** (stat weights). The weapon carries the scaling of every type it has. Example, a **Flail** (Melee and Holy):
+  - **Melee scaling**: 5 × Strength + 2 × Spirit.
+  - **Holy scaling**: 6 × Spirit + 2 × Strength.
+- **Melee and Ranged** scaling power the weapon's **attacks** (weapon attacks and Melee or Ranged Skills).
+- **Magic and Holy** scaling power **spells**, like staves and seals in Elden Ring: the weapon is the catalyst, and a spell's damage comes from the catalyst's Magic or Holy scaling, never from the weapon's attack damage.
+- **Skills** have the same four types plus **Neutral** (see [archetypes.md](archetypes.md#skill-types-decided-2026-10-14)):
+
+| Skill type | Kind | Needs in hand | Damage from |
+|---|---|---|---|
+| **Melee** | Attack | A Melee weapon | That weapon's damage and Melee scaling |
+| **Ranged** | Attack | A Ranged weapon | That weapon's damage and Ranged scaling |
+| **Magic** | Spell | A Magic weapon | The Skill's own base, with the weapon's Magic scaling |
+| **Holy** | Spell | A Holy weapon | The Skill's own base, with the weapon's Holy scaling |
+| **Neutral** | Either | Nothing | The Skill's own base and its own stat scaling (e.g. a shout or a stomp scaling with Strength only) |
+
+- **Strength's flat melee bonus** (see [stats.md](stats.md)) applies to every Melee hit.
 
 Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks (RB, LB, RT) and 1 defense (LT: a parry, or a block for shields), and there are 2 weapon sets (see [equipment-and-loot.md](../equipment-and-loot.md)).
 
@@ -22,9 +42,9 @@ Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks
 The diagram calls the pure stats' lists **"common weapons"**: they're the usual picks, not the only ones.
 
 ## Scaling
-- **Proposed**: a weapon's stat weights follow its damage type (see [damage-types.md](damage-types.md)): pure weapons 100 in their stat, hybrid weapons 70 in each of their two stats. Weights stay data on each weapon, so a single weapon can differ.
+- **Decided**: scaling is per weapon type, set on each weapon (data), so every weapon is built case by case. **Proposed** starting point: a pure family's weapon weights its stat most (e.g. a Hammer's Melee scaling is mostly Strength); a hybrid's weapon splits between its two stats, leaning to the stat that fits each type (like the Flail above).
 - **No stat requirement to wield** (**Proposed**, matches "no restriction"): anyone can pick up any weapon; it just scales poorly without the stats. Heavy weapons are limited by carry capacity (the **Carry Weight** stat) instead. See open questions.
-- **Skills aren't tied to weapons** (decided): they need stats instead (see [archetypes.md](archetypes.md)). This removes today's rule that a Magic Special needs a staff in hand.
+- **Skills are tied to weapon types again** (decided 2026-10-14, replaces the 2026-10-13 rule that Skills only need stats): a Melee, Ranged, Magic or Holy Skill needs a weapon of that type in hand; Neutral Skills need none (see the table above).
 
 ## Existing weapons, mapped
 **Proposed** mapping of the prototype's weapons:
@@ -49,7 +69,7 @@ The user will give each weapon a unique description. To build one, these are the
 3. What are its light (RB), medium (LB) and heavy (RT) attacks? Any projectile, area or movement?
 4. Its defense (LT): a parry (how long a window?) or a block?
 5. Speed and reach: fast and short, slow and long, or something else?
-6. Does every move deal its family's damage type, or do some moves differ?
+6. Which weapon types does it have (Melee, Ranged, Magic, Holy), and what is each type's scaling?
 
 ### Strength (Barbarian, Blunt)
 **Colossal Weapons** (decided, replaces Pole-Hammers)

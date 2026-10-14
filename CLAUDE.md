@@ -31,7 +31,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/skills.md](docs/design/skills.md) | Skills: Specials, Supers, Ultimates, roguelike offers, mentoring |
 | [docs/design/equipment-and-loot.md](docs/design/equipment-and-loot.md) | Weapons, armor, items, rarities, gems and crafting |
 | [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
-| [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (designed, not built)**: 4 combat stats + secondary stats, diminishing returns, defenses from armor types, damage types, weapon families, archetypes, Skill stat requirements |
+| [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (designed, not built)**: 4 combat stats + secondary stats, diminishing returns, defenses from armor types, weapon types (Melee, Ranged, Magic, Holy) with per-type scaling, weapon families, archetypes, Skill stat requirements |
 | [docs/design/art.md](docs/design/art.md) | Camera, art style, sprite structure |
 | [docs/design/art-style.md](docs/design/art-style.md) | **Art style guide** (Elden Ring x Cult of the Lamb): palette, damage type colors, archetype looks, UI |
 | [docs/tech.md](docs/tech.md) | Engine and technical foundations |

@@ -17,14 +17,14 @@ Part of the [Soft Class System](README.md). **Defenses come from armor, not from
 - **Proposed**: a piece's stat requirement grows with its weight and material tier (e.g. light Arcane gloves need Int 10, a heavy Arcane robe Int 40). Meeting the requirement is a gate only: the stat doesn't make the defense stronger.
 - **Proposed**: a set mixes freely, so a fighter can wear a Barrier helm with Plate pants if they meet both requirements.
 
-| Hybrid armor | Requires | Defenses |
-|---|---|---|
-| **Gladiator** | Strength / Precision | Armor + Glancing Blows |
-| **Crusader** | Strength / Spirit | Armor + Health regeneration |
-| **Druid** | Strength / Intelligence | Armor + Barrier |
-| **Assassin** | Intelligence / Precision | Barrier + Glancing Blows |
-| **Scholar** | Intelligence / Spirit | Barrier + Health regeneration |
-| **Monk** | Precision / Spirit | Glancing Blows + Health regeneration |
+| Hybrid armor (**Proposed** name) | Archetype | Requires | Defenses | Look |
+|---|---|---|---|---|
+| **Brigandine** | Gladiator | Strength / Precision | Armor + Glancing Blows | Riveted leather and plates, arena straps |
+| **Templar Mail** | Crusader | Strength / Spirit | Armor + Health regeneration | Chainmail under a holy tabard |
+| **Barkhide** | Druid | Strength / Intelligence | Armor + Barrier | Hardened bark and hide, living vines |
+| **Shadowweave** | Assassin | Intelligence / Precision | Barrier + Glancing Blows | Close-fitting dark cloth with frost runes |
+| **Runecloth** | Scholar | Intelligence / Spirit | Barrier + Health regeneration | Layered robes inked with sacred script |
+| **Pilgrim Wraps** | Monk | Precision / Spirit | Glancing Blows + Health regeneration | Bound cloth wraps and prayer beads |
 
 Hybrid armor gives both defenses at about half strength each, so it feels like a middle ground.
 
@@ -70,7 +70,7 @@ The user's definition: **part of the damage taken becomes gray health. Gray heal
 - **Proposed**: a blocked hit triggers nothing (no Barrier delay reset, no gray health), since no damage was taken.
 
 ## Open questions
-1. **Armor type names**: Plate, Arcane, Duelist and Vestments are placeholders.
+1. **Armor type names**: Plate, Arcane, Duelist and Vestments, and the hybrid names, are proposals.
 2. **Barrier delay**: what counts as "a while" (my proposal: 4 seconds)? Does the Wizard's own casting pause it?
 3. **Glancing recovery**: which damage recovers gray health: all damage, or only weapon attacks (like Mana)? 1 Health per point of damage dealt?
 4. **Gray vs regeneration**: does Health regeneration refill gray health first, or are they separate?
