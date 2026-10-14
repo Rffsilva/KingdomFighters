@@ -58,7 +58,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	var armed := f.ai_followup_armed
 	f.ai_followup_armed = false
 	if armed and t.status == FighterState.Status.HITSTUN:
-		var follow := w.heavy_attack if w.heavy_attack and gap <= w.heavy_attack.reach else null
+		var follow := w.heavy_attack if w.heavy_attack and gap <= reach_of(w.heavy_attack, f.stats.body_radius) else null
 		if follow == null or not _affordable(sim, f, follow):
 			follow = _fastest_in_range(sim, f, w, gap)
 		if follow and sim.roll_percent() < p.followup_percent:
@@ -73,7 +73,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		if sim.hitbox_contains(t, f):
 			# A Super is invulnerable during SF: a reversal through the attack.
 			var close := _super(sim, f, false)
-			var reversal := close if close and gap <= close.reach else _super(sim, f, true)
+			var reversal := close if close and gap <= reach_of(close, f.stats.body_radius) else _super(sim, f, true)
 			if reversal and sim.roll_percent() < p.super_reversal_percent:
 				f.ai_mode = Mode.SUPER
 				_press(sim, input, reversal, f, toward)
@@ -144,7 +144,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	if a == null:
 		f.ai_mode = Mode.IDLE
 		return input
-	if gap > a.reach - p.reach_margin:
+	if gap > reach_of(a, f.stats.body_radius) - p.reach_margin:
 		f.ai_mode = Mode.APPROACH
 		input.move_dir = toward
 		return input
@@ -152,6 +152,21 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		f.ai_mode = Mode.ATTACK
 		_start_attack(sim, f, input, a, toward)
 	return input
+
+
+## How far an attack reaches, in px from the user's body: its hitbox; for an
+## area attack (e.g. the Catalyst's Arcane Burst), its circle past the body;
+## for one that fires a projectile (e.g. a Wand's heavy), how far the
+## projectile flies.
+static func reach_of(a: ActionData, body_radius := 0) -> int:
+	if a.reach > 0:
+		return a.reach
+	if a.area_radius > 0:
+		return a.area_radius - body_radius
+	if a.projectile:
+		var shot := a.projectile
+		return shot.spawn_distance + shot.radius + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
+	return 0
 
 
 static func _start_attack(sim: CombatSim, f: FighterState, input: SimInput,
@@ -239,6 +254,6 @@ static func _pick_attack(sim: CombatSim, w: WeaponData, p: AiProfile) -> ActionD
 static func _fastest_in_range(sim: CombatSim, f: FighterState, w: WeaponData, gap: int) -> ActionData:
 	var best: ActionData
 	for a in _attacks(w):
-		if a.reach >= gap and _affordable(sim, f, a) and (best == null or a.startup < best.startup):
+		if reach_of(a, f.stats.body_radius) >= gap and _affordable(sim, f, a) and (best == null or a.startup < best.startup):
 			best = a
 	return best

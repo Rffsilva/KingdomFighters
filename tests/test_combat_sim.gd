@@ -146,6 +146,8 @@ func _init() -> void:
 		test_only_lights_auto_face,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
+		test_ai_fires_a_projectile_attack_from_range,
+		test_ai_uses_an_area_attack_within_its_circle,
 		test_ai_waits_between_attacks,
 		test_ai_parries_an_attack_it_can_react_to,
 		test_ai_cannot_react_to_a_fast_attack,
@@ -693,6 +695,40 @@ func test_ai_closes_in_and_attacks_within_reach() -> void:
 	_check(attack_gap >= 0, "the AI attacked")
 	_check(brigand.action == light, "with the attack it picked")
 	_check(attack_gap <= light.reach, "from within reach (gap %d)" % attack_gap)
+
+
+func test_ai_fires_a_projectile_attack_from_range() -> void:
+	var sim := _make_ai_sim(200, func(p: AiProfile):
+		p.light_weight = 0
+		p.medium_weight = 0)
+	var brigand := sim.fighters[1]
+	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
+	brigand.stats.weapon = wand
+	brigand.stats.off_hand = null
+	var fired := false
+	for _i in 300:
+		_run(sim, 1)
+		if brigand.action == wand.heavy_attack:
+			fired = true
+			break
+	_check(fired, "the AI fires its Wand's heavy instead of walking into the target")
+	_check(sim.gap_px(brigand, sim.fighters[0]) <= EnemyAi.reach_of(wand.heavy_attack),
+		"from within the projectile's range")
+
+
+func test_ai_uses_an_area_attack_within_its_circle() -> void:
+	var sim := _make_ai_sim(200, func(p: AiProfile):
+		p.light_weight = 0
+		p.heavy_weight = 0)
+	var brigand := sim.fighters[1]
+	var catalyst: WeaponData = load("res://data/weapons/catalyst/catalyst.tres")
+	brigand.stats.weapon = catalyst
+	brigand.stats.off_hand = null
+	var burst := catalyst.medium_attack
+	var used := _ai_used(sim, 300, burst)
+	_check(used, "the AI uses the Catalyst's area medium instead of walking into the target")
+	_check(sim.gap_px(brigand, sim.fighters[0]) <= burst.area_radius - brigand.stats.body_radius,
+		"with the target inside its circle")
 
 
 func test_ai_waits_between_attacks() -> void:
