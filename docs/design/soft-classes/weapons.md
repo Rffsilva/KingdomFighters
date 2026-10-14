@@ -137,9 +137,11 @@ The user will give each weapon a unique description. To build one, these are the
 - **Light: a fast, short-range melee swipe in front of it. Medium: a fast shot. Heavy: a heavy shot.** Both shots are ranged and fire a single bolt.
 - Still open: the LT defense, and whether bolts pierce through targets.
 
-**Rapiers**
-- One-handed thrusting: fast, long, narrow hit. Special parry (riposte)?
-- Does it reward hitting right after a dodge (the Precision play style)?
+**Rapiers** (decided)
+- **One-handed, fast, and scaling with Precision.**
+- **An improved parry**: compared with other weapons it has fewer startup frames, more active frames and less recovery.
+- **No riposte** and **no bonus for hitting right after a dodge.**
+- Still open: the light, medium and heavy attacks.
 
 **Spears**
 - Already in the game (Melee). Keep today's moveset?
