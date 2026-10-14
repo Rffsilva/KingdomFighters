@@ -15,7 +15,7 @@ Every Special, Super and Ultimate has a **type**: **Melee, Ranged, Magic, Holy o
 - **Neutral** Skills need no weapon: they have their own built-in stat scaling (e.g. a shout or a stomp scaling with Strength only).
 - This replaces the 2026-10-13 rule that Skills aren't tied to weapons. Stat requirements (below) still apply on top.
 - Weapons and archetypes still trade off: a **staff has below-average attack damage** but strong Magic scaling, so a Wizard deals **high spell damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big Melee Skills from a big weapon.
-- **Proposed**: when dual wielding, a Skill uses the first hand (main hand, then off hand) holding a weapon of its type.
+- **Dual wielding** (decided): a Skill uses both hands when both hold a weapon of its type, adding the two weapons' scalings (spells) or damages (attacks). See [weapons.md](weapons.md#dual-wielding-decided-2026-10-14).
 
 ### Requirement tiers
 **Proposed** tiers, by the total of the requirements (numbers are examples):

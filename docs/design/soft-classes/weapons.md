@@ -22,6 +22,18 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 
 - **Strength's flat melee bonus** (see [stats.md](stats.md)) applies to every Melee hit.
 
+### Basic attacks (decided 2026-10-14)
+- A weapon's own attacks (light, medium, heavy) **always start from the weapon's base damage**.
+- **Each attack says which of its weapon's scalings it uses** (a field on the attack). Example: a bow whose light is an arrow uses the bow's Ranged scaling; a staff's melee light uses the staff's **Magic** scaling.
+- **A weapon's types are what it has, not what its attacks look like.** A staff is **Magic only**, even though its light is a melee swing, so it **can't use Melee Skills**. Its swing still counts as a melee hit for Strength's flat bonus (**Proposed**).
+
+### Dual wielding (decided 2026-10-14)
+- A Skill uses **both hands when both hold a weapon of its type**.
+- **Spells** (Magic, Holy): the two weapons' scalings of that type are **added together**.
+- **Attacks** (Melee, Ranged): the two weapons' **damages are added together** (each with its own scaling).
+- If only one hand holds a weapon of the Skill's type, the Skill uses that hand alone.
+- **Later**: dual wielding may get its own advantage, e.g. **+20% damage** when a weapon is dual wielded (see [decisions.md](../../decisions.md#later)).
+
 Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks (RB, LB, RT) and 1 defense (LT: a parry, or a block for shields), and there are 2 weapon sets (see [equipment-and-loot.md](../equipment-and-loot.md)).
 
 ## Weapon families
