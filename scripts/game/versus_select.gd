@@ -295,7 +295,7 @@ func _side_column(side: int) -> Control:
 		status_row.add_child(controls)
 	column.add_child(status_row)
 
-	var start := _button("Starts with:  < %s >" % _set_name(presets[setup.pick[side]], setup.start_set[side]), func():
+	var start := _button("Starts with:  < %s >" % weapon_set_name(presets[setup.pick[side]], setup.start_set[side]), func():
 		setup.start_set[side] = 1 - setup.start_set[side]
 		_rebuild())
 	start.custom_minimum_size = Vector2(0, 38)
@@ -323,7 +323,7 @@ func _side_column(side: int) -> Control:
 
 
 ## "Set 1: Wand + Catalyst".
-static func _set_name(p: FighterStats, weapon_set: int) -> String:
+static func weapon_set_name(p: FighterStats, weapon_set: int) -> String:
 	var hands := PackedStringArray()
 	for w in [p.main_hand(weapon_set), p.off_hand_of(weapon_set)]:
 		if w:

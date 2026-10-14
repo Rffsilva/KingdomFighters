@@ -11,6 +11,7 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const Versus := preload("res://scripts/game/versus.gd")
+const VersusSelect := preload("res://scripts/game/versus_select.gd")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
 ## No packet for this many ticks (5 s) means the other player is gone.
 const TIMEOUT_TICKS := 300
@@ -26,6 +27,10 @@ var is_host := false
 ## Per side: the preset index picked, and whether it's locked in.
 var picks: Array[int] = [0, 0]
 var ready_flags: Array[bool] = [false, false]
+## Per side: the weapon set it starts every round with (0 or 1).
+var start_sets: Array[int] = [0, 0]
+## This player's gamepad controls (an InputBindings preset id).
+var gamepad_preset := InputBindings.DEFAULT_GAMEPAD_PRESET
 var rounds_to_win := VersusSetup.DEFAULT_ROUNDS
 
 var match_state: OnlineMatch
@@ -46,6 +51,8 @@ var _code_edit: LineEdit
 var _join_button: Button
 var _pick_buttons: Array[Button] = []
 var _ready_button: Button
+var _controls_button: Button
+var _set_button: Button
 var _opponent_label: Label
 var _net_label: Label
 var _menu: Control
@@ -106,7 +113,7 @@ func _build_ui() -> void:
 	_root.add_child(_backdrop)
 
 	_net_label = Label.new()
-	_net_label.position = Vector2(12, 692)
+	_net_label.position = Vector2(520, 72)
 	_net_label.add_theme_font_size_override("font_size", 14)
 	_net_label.modulate = Color(1, 1, 1, 0.6)
 	_root.add_child(_net_label)
@@ -126,6 +133,7 @@ func _build_ui() -> void:
 			_code_edit.text = clean
 			_code_edit.caret_column = clean.length())
 	_code_edit.text_submitted.connect(func(_t): _join())
+	_code_edit.gui_input.connect(_on_code_input)
 	start.add_child(_code_edit)
 	_join_button = _button(start, "Join with code", _join)
 	_button(start, "Back", _leave)
@@ -153,6 +161,14 @@ func _build_ui() -> void:
 		var p: FighterStats = CATALOG.presets[i]
 		var b := _button(pick, "%s  (level %d)" % [p.display_name, p.level], func(): _pick(i))
 		_pick_buttons.append(b)
+	_set_button = _button(pick, "", func():
+		if not ready_flags[_me()]:
+			start_sets[_me()] = 1 - start_sets[_me()]
+			_send_pick()
+			_refresh_pick())
+	_controls_button = _button(pick, "", func():
+		if not ready_flags[_me()]:
+			_cycle_controls())
 	_ready_button = _button(pick, "Ready", _toggle_ready)
 	_opponent_label = _label(pick, "")
 	_button(pick, "Leave", _leave)
@@ -228,11 +244,27 @@ func _show(next: Screen) -> void:
 	match next:
 		Screen.START:
 			_net_label.text = ""
-			_code_edit.grab_focus.call_deferred()
+			if not DisplayServer.is_touchscreen_available():
+				_code_edit.grab_focus.call_deferred()
 			if not transport.is_supported():
 				_status.text = "Online play needs the browser version of the game for now. Open it on the game's web page."
 		Screen.PICK:
 			_refresh_pick()
+
+
+## On a phone Godot's own text field doesn't reliably bring up the keyboard
+## in the browser, so a tap asks for the code with the browser's own prompt.
+func _on_code_input(event: InputEvent) -> void:
+	var tapped: bool = (event is InputEventScreenTouch and event.pressed) \
+			or (event is InputEventMouseButton and event.pressed and DisplayServer.is_touchscreen_available())
+	if not tapped or not transport.is_supported() or not DisplayServer.is_touchscreen_available():
+		return
+	_code_edit.accept_event()
+	var typed: Variant = JavaScriptBridge.eval("window.prompt('Room code', %s)" % JSON.stringify(_code_edit.text), true)
+	if typed is String:
+		_code_edit.text = NetTransport.clean_code(typed)
+		if _code_edit.text.length() == NetTransport.CODE_LENGTH:
+			_join()
 
 
 func _first_focus(panel: Control) -> void:
@@ -290,7 +322,11 @@ func _on_connected() -> void:
 	if screen != Screen.HOSTING and screen != Screen.JOINING:
 		return
 	picks = [0, 0]
+	start_sets = [0, 0]
 	ready_flags = [false, false]
+	var saved := InputBindings.new()
+	saved.load_saved()
+	gamepad_preset = saved.gamepad_preset
 	_rematch = [false, false]
 	_show(Screen.PICK)
 	_first_focus(_panels[Screen.PICK])
@@ -332,7 +368,7 @@ func _toggle_ready() -> void:
 
 
 func _send_pick() -> void:
-	transport.send("ctl", "P|%d|%d" % [picks[_me()], 1 if ready_flags[_me()] else 0])
+	transport.send("ctl", "P|%d|%d|%d" % [picks[_me()], 1 if ready_flags[_me()] else 0, start_sets[_me()]])
 
 
 func _refresh_pick() -> void:
@@ -340,10 +376,25 @@ func _refresh_pick() -> void:
 		var chosen := i == picks[_me()]
 		_pick_buttons[i].text = ("> " if chosen else "") + "%s  (level %d)" % [CATALOG.presets[i].display_name, CATALOG.presets[i].level]
 		_pick_buttons[i].disabled = ready_flags[_me()]
+	var mine: FighterStats = CATALOG.presets[picks[_me()]]
+	_set_button.text = "Starts with:  < %s >" % VersusSelect.weapon_set_name(mine, start_sets[_me()])
+	_set_button.disabled = ready_flags[_me()]
+	_controls_button.text = "Gamepad controls:  < %s >" % InputBindings.preset_label(gamepad_preset)
+	_controls_button.disabled = ready_flags[_me()]
 	_ready_button.text = "Ready: waiting (tap to change)" if ready_flags[_me()] else "Ready"
 	var other := 1 - _me()
 	var name: String = CATALOG.presets[picks[other]].display_name
-	_opponent_label.text = "Opponent: %s%s" % [name, "  (ready)" if ready_flags[other] else "  (choosing)"]
+	_opponent_label.text = "Opponent: %s, %s%s" % [name, VersusSelect.weapon_set_name(CATALOG.presets[picks[other]], start_sets[other]),
+		"  (ready)" if ready_flags[other] else "  (choosing)"]
+
+
+## Steps through the gamepad presets (the keyboard and touch don't change).
+func _cycle_controls() -> void:
+	var ids: Array[String] = []
+	for pair in InputBindings.GAMEPAD_PRESETS:
+		ids.append(pair[0])
+	gamepad_preset = ids[(ids.find(gamepad_preset) + 1) % ids.size()]
+	_refresh_pick()
 
 
 ## The host starts the match once both are ready: it picks the seed.
@@ -351,7 +402,7 @@ func _maybe_start() -> void:
 	if not is_host or not (ready_flags[0] and ready_flags[1]):
 		return
 	var match_seed := randi()
-	transport.send("ctl", "S|%d|%d|%d|%d" % [match_seed, rounds_to_win, picks[0], picks[1]])
+	transport.send("ctl", "S|%d|%d|%d|%d|%d|%d" % [match_seed, rounds_to_win, picks[0], picks[1], start_sets[0], start_sets[1]])
 	_start_match(match_seed)
 
 
@@ -366,6 +417,7 @@ func _on_message(channel: String, text: String) -> void:
 			var other := 1 - _me()
 			picks[other] = clampi(int(parts[1]), 0, CATALOG.presets.size() - 1)
 			ready_flags[other] = parts[2] == "1"
+			start_sets[other] = clampi(int(parts[3]), 0, 1)
 			if screen == Screen.PICK:
 				_refresh_pick()
 				_maybe_start()
@@ -373,6 +425,7 @@ func _on_message(channel: String, text: String) -> void:
 			if not is_host:
 				rounds_to_win = int(parts[2])
 				picks = [int(parts[3]), int(parts[4])]
+				start_sets = [int(parts[5]), int(parts[6])]
 				_start_match(int(parts[1]))
 		"R":
 			_rematch[1 - _me()] = true
@@ -383,15 +436,13 @@ func _on_message(channel: String, text: String) -> void:
 
 func _start_match(match_seed: int) -> void:
 	var presets: Array[FighterStats] = [CATALOG.presets[picks[0]], CATALOG.presets[picks[1]]]
-	match_state = OnlineMatch.new(match_seed, presets, rounds_to_win)
+	match_state = OnlineMatch.new(match_seed, presets, rounds_to_win, start_sets)
 	session = RollbackSession.new(match_state, _me())
 	_rematch = [false, false]
-	var saved := InputBindings.new()
-	saved.load_saved()
 	bindings = InputBindings.new()
 	bindings.controller = Versus.main_controller
 	bindings.load_saved()
-	bindings.set_gamepad_preset(saved.gamepad_preset)
+	bindings.set_gamepad_preset(gamepad_preset)
 	# Inputs still held from the menu don't count as presses.
 	bindings.poll()
 	touch.bindings = bindings
@@ -495,5 +546,5 @@ func _maybe_rematch() -> void:
 	if not (_rematch[0] and _rematch[1]) or not is_host:
 		return
 	var match_seed := randi()
-	transport.send("ctl", "S|%d|%d|%d|%d" % [match_seed, rounds_to_win, picks[0], picks[1]])
+	transport.send("ctl", "S|%d|%d|%d|%d|%d|%d" % [match_seed, rounds_to_win, picks[0], picks[1], start_sets[0], start_sets[1]])
 	_start_match(match_seed)
