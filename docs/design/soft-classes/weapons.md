@@ -25,7 +25,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 ### Basic attacks (decided 2026-10-14)
 - A weapon's own attacks (light, medium, heavy) **always start from the weapon's base damage**.
 - **Each attack says which of its weapon's scalings it uses** (a field on the attack). Example: a bow whose light is an arrow uses the bow's Ranged scaling; a staff's melee light uses the staff's **Magic** scaling.
-- **A weapon's types are what it has, not what its attacks look like.** A staff is **Magic only**, even though its light is a melee swing, so it **can't use Melee Skills**. Its swing still counts as a melee hit for Strength's flat bonus (**Proposed**).
+- **A weapon's types are what it has, not what its attacks look like.** A staff is **Magic only**, even though its light is a melee swing, so it **can't use Melee Skills**. Its swing still counts as a melee hit, so it gets Strength's flat bonus (decided).
 
 ### Dual wielding (decided 2026-10-14)
 - A Skill uses **both hands when both hold a weapon of its type**.
