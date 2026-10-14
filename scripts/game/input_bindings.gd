@@ -12,6 +12,10 @@ extends RefCounted
 ## Training Room), or just the keyboard and touch, or just one gamepad (each
 ## side of a Versus match).
 ##
+## The gamepad has presets (GAMEPAD_PRESETS): Arcade (the default),
+## Soulslike, and Custom, which starts as Arcade and is the one the player
+## rebinds. The keyboard has one layout, rebound directly.
+##
 ## Gamepad inputs use Xbox names, or PlayStation names when a PlayStation pad
 ## is in use (see Gamepads).
 ##
@@ -61,7 +65,32 @@ const DEFAULTS := {
 		"ultimate": ["k:%d" % KEY_J, "k:%d" % KEY_L],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
-	Device.GAMEPAD: {
+	Device.GAMEPAD: ARCADE,
+}
+
+## The gamepad presets, in menu order: [id, label]. Custom is the player's.
+const GAMEPAD_PRESETS := [["arcade", "Arcade"], ["soulslike", "Soulslike"], ["custom", "Custom"]]
+const DEFAULT_GAMEPAD_PRESET := "arcade"
+
+## Arcade: face buttons attack, shoulders and triggers hold the Specials and
+## the parry. The combinations are on the same buttons as Soulslike.
+const ARCADE := {
+	"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
+	"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
+	"dodge": ["b:%d" % JOY_BUTTON_A],
+	"light_attack": ["b:%d" % JOY_BUTTON_X], "medium_attack": ["b:%d" % JOY_BUTTON_Y],
+	"heavy_attack": ["b:%d" % JOY_BUTTON_B],
+	"special_x": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER], "special_b": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT],
+	"special_y": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER], "defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
+	"weapon_swap": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT, "a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
+	"super_1": ["b:%d" % JOY_BUTTON_A, "b:%d" % JOY_BUTTON_X],
+	"super_2": ["b:%d" % JOY_BUTTON_B, "b:%d" % JOY_BUTTON_Y],
+	"ultimate": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER, "b:%d" % JOY_BUTTON_LEFT_SHOULDER],
+	"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
+}
+
+## Soulslike: shoulders and triggers attack, face buttons hold the Specials.
+const SOULSLIKE := {
 		"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
 		"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
 		"light_attack": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
@@ -74,7 +103,6 @@ const DEFAULTS := {
 		"super_2": ["b:%d" % JOY_BUTTON_B, "b:%d" % JOY_BUTTON_Y],
 		"ultimate": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER, "b:%d" % JOY_BUTTON_LEFT_SHOULDER],
 		"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
-	},
 }
 
 const BUTTON_NAMES := {
@@ -93,8 +121,13 @@ const AXIS_NAMES := {
 	"%d:-" % JOY_AXIS_RIGHT_Y: "Right stick Up", "%d:+" % JOY_AXIS_RIGHT_Y: "Right stick Down",
 }
 
-## Device -> action -> Array of input codes (1 or 2; empty = unbound).
+## Device -> action -> Array of input codes (1 or 2; empty = unbound). The
+## gamepad's are the active preset's.
 var bindings := {}
+## The active gamepad preset (an id of GAMEPAD_PRESETS), and the Custom
+## preset's bindings.
+var gamepad_preset := DEFAULT_GAMEPAD_PRESET
+var custom_gamepad := {}
 ## The controller this reads (see ANY_CONTROLLER).
 var controller := ANY_CONTROLLER
 ## Touch: action -> held, and the on-screen stick (length 0 to 1).
@@ -109,21 +142,62 @@ func _init() -> void:
 	reset_to_defaults()
 
 
+## Resets the keyboard, or the Custom gamepad preset (back to Arcade), or
+## both (-1).
 func reset_to_defaults(device := -1) -> void:
-	for d in [Device.KEYBOARD, Device.GAMEPAD]:
-		if device != -1 and d != device:
-			continue
-		bindings[d] = {}
-		for action in DEFAULTS[d]:
-			bindings[d][action] = DEFAULTS[d][action].duplicate()
+	if device != Device.GAMEPAD:
+		bindings[Device.KEYBOARD] = _copy(DEFAULTS[Device.KEYBOARD])
+	if device != Device.KEYBOARD:
+		custom_gamepad = _copy(ARCADE)
+		set_gamepad_preset(gamepad_preset)
+
+
+static func _copy(layout: Dictionary) -> Dictionary:
+	var out := {}
+	for action in layout:
+		out[action] = layout[action].duplicate()
+	return out
+
+
+## Switches the gamepad to a preset. Custom's bindings are the ones the
+## player edits.
+func set_gamepad_preset(id: String) -> void:
+	gamepad_preset = id if preset_index(id) >= 0 else DEFAULT_GAMEPAD_PRESET
+	match gamepad_preset:
+		"custom":
+			bindings[Device.GAMEPAD] = custom_gamepad
+		"soulslike":
+			bindings[Device.GAMEPAD] = _copy(SOULSLIKE)
+		_:
+			bindings[Device.GAMEPAD] = _copy(ARCADE)
+
+
+static func preset_index(id: String) -> int:
+	for i in GAMEPAD_PRESETS.size():
+		if GAMEPAD_PRESETS[i][0] == id:
+			return i
+	return -1
+
+
+static func preset_label(id: String) -> String:
+	var i := preset_index(id)
+	return GAMEPAD_PRESETS[i][1] if i >= 0 else id
+
+
+## Whether a device's bindings can be edited: the keyboard, and the gamepad
+## on its Custom preset.
+func is_editable(device: int) -> bool:
+	return device == Device.KEYBOARD or gamepad_preset == "custom"
 
 
 func binding(device: int, action: String) -> Array:
 	return bindings[device].get(action, [])
 
 
+## Rebinds an action (on the gamepad, only the Custom preset changes).
 func set_binding(device: int, action: String, codes: Array) -> void:
-	bindings[device][action] = codes.duplicate()
+	if is_editable(device):
+		bindings[device][action] = codes.duplicate()
 
 
 # --- Reading input ---
@@ -339,22 +413,47 @@ func describe(device: int, action: String) -> String:
 
 # --- Saving ---
 
+## Saves the keyboard, the Custom gamepad preset and the preset in use.
 func save() -> void:
+	to_config().save(SAVE_PATH)
+
+
+func to_config() -> ConfigFile:
 	var cfg := ConfigFile.new()
-	for device in bindings:
-		for action in bindings[device]:
-			cfg.set_value(Device.keys()[device], action, PackedStringArray(bindings[device][action]))
-	cfg.save(SAVE_PATH)
+	for action in bindings[Device.KEYBOARD]:
+		cfg.set_value("KEYBOARD", action, PackedStringArray(bindings[Device.KEYBOARD][action]))
+	for action in custom_gamepad:
+		cfg.set_value("GAMEPAD", action, PackedStringArray(custom_gamepad[action]))
+	cfg.set_value("settings", "gamepad_preset", gamepad_preset)
+	return cfg
 
 
 func load_saved() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
-		return
-	for device in bindings:
-		var section: String = Device.keys()[device]
-		if not cfg.has_section(section):
-			continue
-		for action in bindings[device]:
-			if cfg.has_section_key(section, action):
-				bindings[device][action] = Array(cfg.get_value(section, action))
+	if cfg.load(SAVE_PATH) == OK:
+		from_config(cfg)
+
+
+func from_config(cfg: ConfigFile) -> void:
+	for action in bindings[Device.KEYBOARD]:
+		if cfg.has_section_key("KEYBOARD", action):
+			bindings[Device.KEYBOARD][action] = Array(cfg.get_value("KEYBOARD", action))
+	for action in custom_gamepad:
+		if cfg.has_section_key("GAMEPAD", action):
+			custom_gamepad[action] = Array(cfg.get_value("GAMEPAD", action))
+	var preset: String = cfg.get_value("settings", "gamepad_preset", "")
+	if preset == "":
+		# Saved before the presets: the gamepad bindings were Soulslike's.
+		# Changed ones become the Custom preset; untouched ones move to the
+		# new default.
+		preset = DEFAULT_GAMEPAD_PRESET
+		var changed := false
+		if cfg.has_section("GAMEPAD"):
+			for action in cfg.get_section_keys("GAMEPAD"):
+				if Array(cfg.get_value("GAMEPAD", action)) != SOULSLIKE.get(action, []):
+					changed = true
+		if changed:
+			preset = "custom"
+		else:
+			custom_gamepad = _copy(ARCADE)
+	set_gamepad_preset(preset)

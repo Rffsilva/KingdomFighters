@@ -50,7 +50,9 @@ func _ready() -> void:
 	_fit_screen()
 	get_tree().root.size_changed.connect(_fit_screen)
 	InputBindings.add_gamepad_ui_buttons()
-	setup = VersusSetup.new(main_controller, CATALOG.presets.size())
+	var saved := InputBindings.new()
+	saved.load_saved()
+	setup = VersusSetup.new(main_controller, CATALOG.presets.size(), saved.gamepad_preset)
 	view = ArenaView.new()
 	view.show_hitboxes = false
 	add_child(view)
@@ -119,6 +121,7 @@ func _start_fight() -> void:
 			var b := InputBindings.new()
 			b.controller = c
 			b.load_saved()
+			b.set_gamepad_preset(setup.controls[side])
 			# Inputs still held from the menu don't count as presses.
 			b.poll()
 			side_bindings[side] = b

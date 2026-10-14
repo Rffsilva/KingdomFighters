@@ -1,7 +1,8 @@
 extends VBoxContainer
 ## Rebinds every action for keyboard and gamepad. A binding can be one input
 ## or two pressed together. Used by the Training Room menu's Controls tab and
-## the Settings screen. Changes are saved at once.
+## the Settings screen. Changes are saved at once. The gamepad picks a preset
+## (Arcade, Soulslike or Custom); only Custom can be rebound.
 ##
 ## On the web, "Set up gamepad" learns the layout of a pad the browser reports
 ## in an unknown order (GamepadSetup): it asks for each button in turn.
@@ -10,6 +11,7 @@ var bindings: InputBindings
 
 var _binding_buttons := {}
 var _hint: Label
+var _preset: OptionButton
 ## The gamepad setup in progress (null when none), its pad, and its prompt.
 var _setup: GamepadSetup
 var _setup_pad := -1
@@ -87,9 +89,22 @@ func _build() -> void:
 			_binding_buttons[[device, entry[0]]] = b
 
 	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 8)
+	var preset_label := Label.new()
+	preset_label.text = "Gamepad preset"
+	buttons.add_child(preset_label)
+	_preset = OptionButton.new()
+	for preset in InputBindings.GAMEPAD_PRESETS:
+		_preset.add_item(preset[1])
+	_preset.custom_minimum_size = Vector2(150, 38)
+	_preset.item_selected.connect(func(i):
+		bindings.set_gamepad_preset(InputBindings.GAMEPAD_PRESETS[i][0])
+		bindings.save()
+		refresh())
+	buttons.add_child(_preset)
 	for device in [InputBindings.Device.KEYBOARD, InputBindings.Device.GAMEPAD]:
 		var b := Button.new()
-		b.text = "Default %s controls" % ("keyboard" if device == InputBindings.Device.KEYBOARD else "gamepad")
+		b.text = "Default keyboard" if device == InputBindings.Device.KEYBOARD else "Reset Custom to Arcade"
 		b.custom_minimum_size = Vector2(0, 38)
 		b.pressed.connect(func():
 			bindings.reset_to_defaults(device)
@@ -153,14 +168,17 @@ func _label(text: String) -> Label:
 
 
 func refresh() -> void:
+	_preset.selected = InputBindings.preset_index(bindings.gamepad_preset)
 	_pads.text = Gamepads.describe_connected()
 	if _reset_layout_button:
 		var pad := _pad_to_set_up()
 		_reset_layout_button.visible = pad >= 0 and Gamepads.has_learned_layout(Input.get_joy_guid(pad))
-	_hint.text = "Pick a binding, then press one input, or two together for a combination. Esc / %s cancels." % \
-		Gamepads.button_name(JOY_BUTTON_START)
+	_hint.text = ("Pick a binding, then press one input, or two together for a combination. Esc / %s cancels. "
+		+ "Gamepad bindings change on the Custom preset.") % Gamepads.button_name(JOY_BUTTON_START)
 	for key in _binding_buttons:
 		_binding_buttons[key].text = bindings.describe(key[0], key[1])
+		# Only the Custom gamepad preset is rebound.
+		_binding_buttons[key].disabled = not bindings.is_editable(key[0])
 
 
 # --- Rebinding ---
