@@ -13,6 +13,14 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
   - **Proposed**: diminishing returns still apply, so 20 Strength counts as 24 and gives +48%.
 - **How this keeps casters and fighters apart**: a caster weapon has a **low base damage** (a Wand: 10) and its spells have **high base damages** (e.g. 40). With +40% scaling, the Wand's medium deals 14 and a 40 spell deals 56. Melee and Ranged weapons have **higher base damages**, and since their Skills are mostly attacks, those Skills inherit it. Holy weapons and Spirit work like Magic and Intelligence.
 - **Formula**: `attack = weapon damage × attack percent × (1 + scaling)`, `spell = spell damage × (1 + scaling)`, then armor.
+- **Dual wielding: a stat-weighted average** (decided 2026-10-14). When both hands hold a weapon of a Skill's type, the two hands combine as `(SC1 × S1 + SC2 × S2) / (S1 + S2)`:
+  - **SC** is that hand's result: its scaling bonus for a spell, or its damage after scaling for an attack Skill.
+  - **S** is the wielder's points in the stats that hand's weapon scales with, added together for a weapon with two stats (a Flail with 20 Spirit and 10 Strength: S = 30).
+  - So a hand you have few points for counts less, and dual wielding isn't punished for an off hand you're not fully attuned to. Two weapons scaling with the same stat give a plain average (a Wand at +43% and a Catalyst at +57%: +50%).
+  - **Proposed**: with 0 points in both, the two hands average equally (nothing divides by zero).
+  - Dual wielding never scales above the better hand: the off hand brings its moves and its type, not extra damage (see the parked dual wielding bonus in [decisions.md](../../decisions.md#later)).
+- **Two-handed weapons keep +20% to all their scalings** (see below).
+- **Weapons have stat requirements to wield** (decided 2026-10-14): you can't use a weapon you have no stats for. _Replaces the earlier Proposed "no stat requirement to wield"._
 
 ## Weapon types (decided 2026-10-14)
 - **Four weapon types**: **Melee, Ranged, Magic, Holy**. They are the mechanical damage categories. The 10 damage types (Blunt, Fire, Ice, ...) stay as **design identities** for each family and archetype, not as a damage mechanic (see [damage-types.md](damage-types.md)).
@@ -46,10 +54,9 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 
 ### Dual wielding (decided 2026-10-14)
 - A Skill uses **both hands when both hold a weapon of its type**.
-- **Spells** (Magic, Holy): the two weapons' scalings of that type are **added together**.
-- **Attacks** (Melee, Ranged): the two weapons' **damages are added together** (each with its own scaling).
+- How the two hands combine: a **stat-weighted average** (see "Damage and scaling" above).
 - If only one hand holds a weapon of the Skill's type, the Skill uses that hand alone.
-- **Built**: spells add both scalings. **Proposed** for attacks: weapons have no damage number yet, so a Melee or Ranged Skill adds both weapons' scalings on the Skill's own damage, like a spell (open question in [decisions.md](../../decisions.md)). The Wand and Catalyst scalings are lower than the Staff's because they add up when dual wielded.
+- **Replaced** (2026-10-14): both hands now combine as a **stat-weighted average**, not a sum (see "Damage and scaling" above). Built today: spells still add both scalings, until the rework is built.
 - **Later**: dual wielding may get its own advantage, e.g. **+20% damage** when a weapon is dual wielded (see [decisions.md](../../decisions.md#later)).
 
 Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks (RB, LB, RT) and 1 defense (LT: a parry, or a block for shields), and there are 2 weapon sets (see [equipment-and-loot.md](../equipment-and-loot.md)).
@@ -73,7 +80,7 @@ The diagram calls the pure stats' lists **"common weapons"**: they're the usual 
 
 ## Scaling
 - **Decided**: scaling is per weapon type, set on each weapon (data), so every weapon is built case by case. **Proposed** starting point: a pure family's weapon weights its stat most (e.g. a Hammer's Melee scaling is mostly Strength); a hybrid's weapon splits between its two stats, leaning to the stat that fits each type (like the Flail above).
-- **No stat requirement to wield** (**Proposed**, matches "no restriction"): anyone can pick up any weapon; it just scales poorly without the stats. Heavy weapons are limited by carry capacity (the **Carry Weight** stat) instead. See open questions.
+- **Stat requirements to wield** (decided 2026-10-14): a weapon needs its stats to be used. Heavy weapons are also limited by carry capacity (the **Carry Weight** stat).
 - **Skills are tied to weapon types again** (decided 2026-10-14, replaces the 2026-10-13 rule that Skills only need stats): a Melee, Ranged, Magic or Holy Skill needs a weapon of that type in hand; Neutral Skills need none (see the table above).
 
 ## Existing weapons, mapped
