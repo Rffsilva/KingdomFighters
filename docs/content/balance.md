@@ -228,10 +228,10 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 - Boss or unique pieces (not part of a set) follow the same tiers. What makes them special is their rarity (gem slots) and, for Legendaries, unique enchants (not in the game yet).
 
 ## Fight length and the Super gauge
-Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on average, up to **99** when both sides turtle, and **10 to 15** in a blowout (low defense, no blocking). Dealing 20% of a fighter's Health and taking 20% of your own builds **3 bars**.
+Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on average, up to **99** when both sides turtle, and **10 to 15** in a blowout (low defense, no blocking). Dealing 80% of a fighter's Health and taking 80% of your own builds **3 bars**.
 - Check them with `tools/balance_sim.gd` (`godot --headless --path . --script res://tools/balance_sim.gd -- 40`): it plays Versus rounds AI vs AI with the presets (plus Specials, which the AI doesn't cast on its own) and prints each matchup's round length, wins, Health left, gauge built and where the damage came from, then each preset against one that never fights back.
-- Results on 2026-10-14 (40 rounds each, mean): Barbarian mirror 30 s, Barbarian vs Wizard 42 s (the Barbarian wins about 3 in 4), Wizard mirror 73 s. Each side builds 8 to 13 bars a round. The AI never blocks, so human rounds run longer.
-- The knobs: Health per level (`StatRules.health_per_level`) and base Health (`max_health` on the fighters and presets) for fight length; `SimConfig.defense_scale` and the armor pieces for defense; `super_gain_per_health_percent` and `super_taken_per_health_percent` for the gauge.
+- Results on 2026-10-14 (40 rounds each, mean): Barbarian mirror 33 s, Barbarian vs Wizard 42 s (the Barbarian wins about 3 in 4), Wizard mirror 77 s. Each side builds 3 to 5 bars a round. The AI never blocks, so human rounds run longer.
+- The knobs: Health per level (`StatRules.health_per_level`) and base Health (`max_health` on the fighters and presets) for fight length; `SimConfig.defense_scale` and the armor pieces for defense; `super_gain_milli_per_health_percent` and `super_taken_milli_per_health_percent` for the gauge.
 
 ## Gem slots by rarity
 
