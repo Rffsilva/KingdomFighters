@@ -73,7 +73,7 @@ The diagram calls the pure stats' lists **"common weapons"**: they're the usual 
 | War Hammer, Greatmaul | Melee | Strength: Hammers, Colossal Weapons | |
 | Staff | Magic | Intelligence: Magic Scythes | Replaces Staffs in the family list (2026-10-14); the built Staff stays until a Magic Scythe is made |
 | Wand, Catalyst | Magic | Intelligence: Wands, Catalysts | |
-| Spear | Melee | Strength / Intelligence: Spears (Druid) | Moved from the Fencer (2026-10-14) |
+| Spear | Melee | Strength / Intelligence: Spears (Druid) | Moved from the Fencer (2026-10-14); gets Melee and Magic types and the Druid's stats |
 | Sacred Mace | Melee and Holy | Spirit: Morning Stars | A mace is close to a morning star; or rename it |
 | Club | Melee | Strength / Intelligence: Clubs (Druid) | |
 | Fists | Melee | ? | Neutral default, or Monk (Sacred Fists)? |
@@ -113,10 +113,10 @@ The user will give each weapon a unique description. To build one, these are the
 
 ### Intelligence (Wizard, Arcane)
 **Magic Scythes** (decided 2026-10-14, replace Staffs). The details decided for Staffs carry over to the Magic Scythe until told otherwise (**Proposed**):
-- **Two-handed**: the Wizard's two-handed weapon, and its most **melee-focused** one.
-- **Light: melee. Medium: a mix of melee and ranged. Heavy: ranged.**
+- **Two-handed**: the Wizard's two-handed weapon.
+- **Light: a quick bolt** (ranged magic). **Medium: a magic long forward cut spell. Heavy: a long swipe attack** (melee). This inverts the order decided for Staffs (melee light, ranged heavy), 2026-10-14.
 - **Below-average attack damage.** A Magic Scythe doesn't boost Skills: most Wizard Skills are spells, which scale only with stats (see [archetypes.md](archetypes.md#attacks-and-spells-decided)).
-- Still open: the LT parry window, and what the medium's mix looks like (e.g. a strike that releases a short burst).
+- Still open: the LT parry window, and whether the light bolt starts a gatling (**Proposed** rule: projectiles don't start gatlings, like the Catalyst's light bolt, yet every weapon must gatling on its own).
 
 **Wands** (decided)
 - **One-handed**: the Wizard's one-handed weapon, so it can pair with another weapon or a Tome.
@@ -185,9 +185,11 @@ The user will give each weapon a unique description. To build one, these are the
 - What makes it a Druid weapon: roots, thorns, growth?
 
 **Spears** (decided, moved here from the Fencer on 2026-10-14)
+- **Druid stats**: they scale with the Druid's Strength / Intelligence and are a Nature weapon (decided 2026-10-14, replacing the Precision scaling decided while Spears were a Fencer weapon).
+- **Melee and Magic types**: a Spear has both weapon types, each with its own scaling, so it can use **melee attacks and spells** (Melee and Magic Skills).
 - **Two-handed**: they can't be used one-handed, and **can't be used with a shield** or a second weapon.
-- **Medium: a spear swipe.** Slower than the other attacks, but good for clearing groups (area of effect). (Decided while Spears were a Fencer weapon.)
-- Still open: the light and heavy attacks, the LT defense, whether today's prototype Spear moveset is kept, and **scaling and damage type**: they were decided as Precision (Pierce) when Spears were a Fencer weapon, but the Druid is Strength / Intelligence (Nature). Keep Precision scaling, or switch to the Druid's stats?
+- **Medium: a spear swipe.** Slower than the other attacks, but good for clearing groups (area of effect).
+- Still open: the light and heavy attacks, the LT defense, whether today's prototype Spear moveset is kept, and the weights of its Melee and Magic scalings.
 
 ### Intelligence / Precision (Assassin, Ice)
 **Crystal Knives**
