@@ -16,6 +16,7 @@ func _init() -> void:
 	var tests: Array[Callable] = [
 		test_input_packing_roundtrip,
 		test_room_codes,
+		test_each_side_starts_with_its_weapon_set,
 		test_prediction_keeps_only_held_inputs,
 		test_sim_save_and_load_resume_identically,
 		test_match_save_and_load_across_rounds,
@@ -163,6 +164,12 @@ func test_room_codes() -> void:
 		_check(NetTransport.clean_code(code) == code, "a made-up code should be valid: " + code)
 	_check(NetTransport.clean_code(" ab-c0o1i d2 ") == "ABCD2", "typed codes are tidied: upper case, no look-alikes")
 	_check(NetTransport.clean_code("abcdefghij") == "ABCDE", "extra letters are cut")
+
+
+func test_each_side_starts_with_its_weapon_set() -> void:
+	var sets: Array[int] = [1, 0]
+	var m := OnlineMatch.new(1, _presets(), 2, sets)
+	_check(m.sim.fighters[0].weapon_set == 1 and m.sim.fighters[1].weapon_set == 0, "the picked weapon sets should be in hand")
 
 
 func test_prediction_keeps_only_held_inputs() -> void:

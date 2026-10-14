@@ -35,10 +35,11 @@ var _presets: Array[FighterStats] = []
 var _start_set: Array[int] = [0, 0]
 
 
-## `presets`: the FighterStats picked by each side (P1, P2).
-func _init(match_seed: int, presets: Array[FighterStats], rounds := 2) -> void:
+## `presets`: the FighterStats picked by each side (P1, P2); `start_sets`: the weapon set (0 or 1) each starts every round with.
+func _init(match_seed: int, presets: Array[FighterStats], rounds := 2, start_sets: Array[int] = [0, 0]) -> void:
 	_seed = match_seed
 	_presets = presets
+	_start_set = start_sets
 	rounds_to_win = rounds
 	_start_round([0, 0])
 
