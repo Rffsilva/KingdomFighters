@@ -144,8 +144,8 @@ The user will give each weapon a unique description. To build one, these are the
 - Still open: the light, medium and heavy attacks.
 
 **Spears** (decided)
-- **Two-handed and scaling with Precision**: they can't be used one-handed, so no shield or second weapon alongside.
-- **Medium: a shield swipe.** Slower than the other attacks, but good for clearing groups (area of effect).
+- **Two-handed and scaling with Precision**: they can't be used one-handed, and **can't be used with a shield** or a second weapon.
+- **Medium: a spear swipe.** Slower than the other attacks, but good for clearing groups (area of effect).
 - Still open: the light and heavy attacks, the LT defense, and whether today's prototype Spear moveset is kept.
 
 ### Spirit (Cleric, Holy)
