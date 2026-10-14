@@ -49,6 +49,7 @@ func _init() -> void:
 		test_dodge_active_frames_are_invulnerable,
 		test_dodge_is_invulnerable_from_first_frame,
 		test_action_needs_full_stamina_cost,
+		test_skill_slots_show_what_can_be_used,
 		test_stamina_regen_pauses_during_stamina_actions,
 		test_dodge_cancel_on_hit,
 		test_no_dodge_cancel_on_whiff,
@@ -434,6 +435,31 @@ func test_action_needs_full_stamina_cost() -> void:
 	_run(sim, 1, {1: [_input("light"), null]})
 	_check(player.status == FighterState.Status.ACTION, "attack started with exact cost")
 	_check(player.stamina_milli < 1000, "whole cost paid on start")
+
+
+func test_skill_slots_show_what_can_be_used() -> void:
+	var sim := CombatSim.new(CONFIG)
+	var stats: FighterStats = BARBARIAN.duplicate()
+	sim.add_fighter(stats, Vector2i(0, 0), 0)
+	sim.add_fighter(DUMMY.duplicate(), Vector2i(50, 0), 4)
+	var f := sim.fighters[0]
+	var slots := SkillSlots.slots(sim, f)
+	_check(slots.size() == 6, "3 Specials, 2 Supers and the Ultimate")
+	_check(slots[0].action == "special_x" and slots[5].action == "ultimate", "slots follow the input order")
+	f.mana_milli = 0
+	f.super_milli = 0
+	slots = SkillSlots.slots(sim, f)
+	for slot in slots:
+		if slot.skill != null and slot.state != SkillSlots.State.LOCKED:
+			_check(slot.state == SkillSlots.State.SHORT, "%s is short with empty resources" % slot.skill.display_name)
+	f.mana_milli = f.stats.max_mana * 1000
+	f.stamina_milli = f.stats.max_stamina * 1000
+	f.super_milli = sim.super_max_milli(f)
+	slots = SkillSlots.slots(sim, f)
+	for slot in slots:
+		if slot.skill != null and slot.state != SkillSlots.State.LOCKED:
+			_check(slot.state == SkillSlots.State.READY and is_equal_approx(slot.fill, 1.0),
+				"%s is ready with full resources" % slot.skill.display_name)
 
 
 func test_stamina_regen_pauses_during_stamina_actions() -> void:
