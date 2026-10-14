@@ -1116,3 +1116,31 @@ func snapshot() -> String:
 	for p in projectiles:
 		parts.append(p.snapshot())
 	return "\n".join(parts)
+
+
+## Copies the whole state of the sim (rollback netcode saves one per tick).
+## `events` is left out: it only describes the last step.
+func save_state() -> Dictionary:
+	var fighter_states: Array[Dictionary] = []
+	for f in fighters:
+		fighter_states.append(StateUtil.read(f))
+	var projectile_states: Array[Dictionary] = []
+	for p in projectiles:
+		projectile_states.append(StateUtil.read(p))
+	return {"tick": tick, "rng_state": rng_state, "next_action_serial": next_action_serial,
+		"fighters": fighter_states, "projectiles": projectile_states}
+
+
+## Goes back to a state from save_state() of this sim (same fighters).
+func load_state(state: Dictionary) -> void:
+	tick = state.tick
+	rng_state = state.rng_state
+	next_action_serial = state.next_action_serial
+	for i in fighters.size():
+		StateUtil.write(fighters[i], state.fighters[i])
+	projectiles.clear()
+	for saved in state.projectiles:
+		var p := ProjectileState.new()
+		StateUtil.write(p, saved)
+		projectiles.append(p)
+	events.clear()
