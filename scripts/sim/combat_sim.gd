@@ -195,24 +195,92 @@ func has_class_for(f: FighterState, a: ActionData) -> bool:
 	return false
 
 
-## The stat bonus (hundredths of a percent) on `a`'s damage and heals:
-## - a weapon's own attack: that weapon's scaling of the attack's type (by
-##   default the weapon's first type);
-## - a Melee, Ranged, Magic or Holy Skill: the held weapons' scaling of its
-##   type, added up when both hands hold one (dual wielding);
+## The weapon in hand that gives action `a` (one of its own moves), if any.
+func weapon_with_move(f: FighterState, a: ActionData) -> WeaponData:
+	for w in held_weapons(f):
+		if w.has_move(a):
+			return w
+	return null
+
+
+## The held weapons of type `c` (both hands when dual wielding).
+func weapons_of_type(f: FighterState, c: int) -> Array[WeaponData]:
+	var out: Array[WeaponData] = []
+	for w in held_weapons(f):
+		if w.has_type(c):
+			out.append(w)
+	return out
+
+
+## The scaling type a weapon's own attack `a` uses: the one it names, or the
+## weapon's first type.
+static func attack_type(w: WeaponData, a: ActionData) -> int:
+	return a.scaling_type if a.scaling_type != ActionData.WeaponClass.NONE else w.primary_type()
+
+
+## The stat bonus (hundredths of a percent) on a spell's or Neutral Skill's
+## damage and heals, and on a weapon's own move:
+## - a weapon's own move: that weapon's scaling of the attack's type;
+## - a Magic or Holy Skill: the held weapons' scaling of its type, combined
+##   by StatRules.combine_hands when both hands hold one;
 ## - a Neutral Skill: its own scaling.
 func scaling_bonus(f: FighterState, a: ActionData) -> int:
-	var held := held_weapons(f)
-	for w in held:
-		if w.has_move(a):
-			var t := a.scaling_type if a.scaling_type != ActionData.WeaponClass.NONE else w.primary_type()
-			return w.scaling_bonus(t, f.stats, rules)
+	var own := weapon_with_move(f, a)
+	if own:
+		return own.scaling_bonus(attack_type(own, a), f.stats, rules)
 	if a.required_class == ActionData.WeaponClass.NONE:
 		return a.own_scaling.bonus(f.stats, rules) if a.own_scaling else 0
-	var total := 0
-	for w in held:
-		total += w.scaling_bonus(a.required_class, f.stats, rules)
-	return total
+	var values: Array[int] = []
+	var points: Array[int] = []
+	for w in weapons_of_type(f, a.required_class):
+		values.append(w.scaling_bonus(a.required_class, f.stats, rules))
+		points.append(w.scaling_points(a.required_class, f.stats))
+	return rules.combine_hands(values, points) if not values.is_empty() else 0
+
+
+## Damage (×1000, before armor) of one hit of `a` by `f` (see
+## docs/design/soft-classes/weapons.md, "Damage and scaling"):
+## - attacks (a weapon's own moves, Melee and Ranged Skills): the weapon's
+##   damage × the attack's percent × (1 + the weapon's scaling); a Skill
+##   with a weapon of its type in each hand combines the two hands' damages;
+## - spells (Magic and Holy Skills): the Skill's own damage × (1 + scaling);
+## - Neutral Skills: their own damage × (1 + their own scaling).
+## A `melee` hit adds Strength's flat bonus to the base of attacks and
+## Neutral Skills; spells get none.
+func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
+	var flat_milli := rules.melee_bonus_milli(f.stats) if melee else 0
+	var own := weapon_with_move(f, a)
+	if own:
+		return _attack_milli(own, a, attack_type(own, a), flat_milli, f.stats)
+	var c := a.required_class
+	if c == ActionData.WeaponClass.MELEE or c == ActionData.WeaponClass.RANGED:
+		var held := weapons_of_type(f, c)
+		if held.is_empty() or a.damage_percent <= 0:
+			return 0
+		var values: Array[int] = []
+		var points: Array[int] = []
+		for w in held:
+			values.append(_attack_milli(w, a, c, flat_milli, f.stats))
+			points.append(w.scaling_points(c, f.stats))
+		return _dual_wield(rules.combine_hands(values, points), held.size())
+	if a.damage <= 0:
+		return 0
+	var bonus := scaling_bonus(f, a)
+	if c == ActionData.WeaponClass.NONE:
+		return (a.damage * 1000 + flat_milli) * (10000 + bonus) / 10000
+	return _dual_wield(scaled_milli(a.damage, bonus), weapons_of_type(f, c).size())
+
+
+## One hand's damage (×1000) for attack `a` with weapon `w`, scaling of type `c`.
+func _attack_milli(w: WeaponData, a: ActionData, c: int, flat_milli: int, s: FighterStats) -> int:
+	if a.damage_percent <= 0:
+		return 0
+	var base_milli := w.attack_damage(a) * 1000 + flat_milli * a.damage_percent / 100
+	return base_milli * (10000 + w.scaling_bonus(c, s, rules)) / 10000
+
+
+func _dual_wield(damage_milli: int, hands: int) -> int:
+	return damage_milli * (100 + rules.dual_wield_bonus_percent) / 100 if hands > 1 else damage_milli
 
 
 ## `amount` (×1000) with a scaling bonus of `bonus` hundredths of a percent.
@@ -485,7 +553,7 @@ func _resolve_hits() -> void:
 			# first hit clears the other attacker's action.
 			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j,
 				"action": f.action, "poise": attack_poise(f), "facing": _push_facing(f, t), "melee": true,
-				"bonus": scaling_bonus(f, f.action)})
+				"damage_milli": hit_damage_milli(f, f.action, true)})
 
 	for p in projectiles:
 		for j in fighters.size():
@@ -508,7 +576,7 @@ func _resolve_hits() -> void:
 				p.cooldown = p.action.projectile.hit_interval
 			results.append({"type": type, "attacker": p.owner, "target": j,
 				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false,
-				"bonus": p.scaling_bonus, "serial": p.action_serial})
+				"damage_milli": p.damage_milli, "serial": p.action_serial})
 			break
 
 	for r in results:
@@ -557,12 +625,9 @@ func _resolve_hits() -> void:
 			f.hit_landed = true
 			if f.chain_poise < 0:
 				f.chain_poise = a.poise
-		# Stats scale the damage (see scaling_bonus), Strength adds its flat
-		# bonus to melee hits, then armor reduces it.
-		var raw_milli := scaled_milli(a.damage, r.bonus)
-		if r.melee and a.damage > 0:
-			raw_milli += rules.melee_bonus_milli(f.stats)
-		var damage_milli := after_defense_milli(raw_milli, t)
+		# Weapons and stats set the damage (see hit_damage_milli), then armor
+		# reduces it.
+		var damage_milli := after_defense_milli(r.damage_milli, t)
 		# A buff can add a small lightning strike to weapon attacks and Specials.
 		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_gauge_move else 0
 		if bonus > 0:
@@ -703,7 +768,7 @@ func _spawn_projectiles() -> void:
 		p.action_serial = f.action_serial
 		p.facing = f.facing
 		p.poise = attack_poise(f)
-		p.scaling_bonus = scaling_bonus(f, f.action)
+		p.damage_milli = hit_damage_milli(f, f.action, false)
 		p.ticks_left = data.lifetime
 		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE

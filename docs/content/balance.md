@@ -29,6 +29,9 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 - **Links** (a new attack after the previous one ends) are optional, and only where the frame data allows them.
 
 ## Weapon attacks
+- **Base damage and percents** (2026-10-14): a weapon has a base damage (`WeaponData.damage`) and each attack a percent of it (`damage_percent`). **Defaults for new attacks: light 60%, medium 100%, heavy 150%.** Today's weapons use their old medium damage as base, so the damage numbers below are unchanged. Caster weapons keep a **low** base damage (their spells carry their own, higher damage); Melee and Ranged weapons a **higher** one, since their Skills inherit it.
+- **Melee and Ranged Skills** set a percent of the held weapon's damage too (Lunge 100%, Dragon Punch 217%): check the result on the weapons that will use it (12 with Fists, 18 with the Greatmaul at 100%).
+
 
 | | Fists | Club | Spear | Soft range |
 |---|---|---|---|---|
@@ -98,12 +101,12 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 |---|---|---|
 | Fists, Club, Spear, Arming Sword, Round Shield, War Hammer, Greatmaul | Melee: Str 100 | 0, 5, 6, 4, 5, 6, 14 |
 | Staff | Magic: Int 100, Prec 20 | 4 |
-| Wand | Magic: Int 60, Prec 10 | 1 |
-| Catalyst | Magic: Int 80, Prec 10 | 2 |
+| Wand | Magic: Int 100, Prec 20 | 1 |
+| Catalyst | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged: Prec 100, Dex 30 | 3 |
 
-- A type's scaling keeps a total weight of about 100–130 unless the weapon is meant to stand out. **One-handed casters scale less** (Wand 70, Catalyst 90) because a Skill adds both hands' scalings when dual wielded: Wand + Catalyst gives 160, a bit more than the Staff's 120.
+- A type's scaling keeps a total weight of about 100–130 unless the weapon is meant to stand out. Two-handed weapons get **+20%** on top (the Staff's 120 counts as 144), and dual wielding **averages** the two hands (weighted by the wielder's points in each weapon's stats), so two one-handers never out-scale their better hand.
 - Weight grows with size: light one-handers 1–4, one-handed weapons and shields 5–6, Colossal Weapons 14.
 - A weapon's own attacks use its first type's scaling unless `scaling_type` names another.
 - Neutral Skills that deal damage scale with their own `own_scaling` (Stomp, Boulder Toss, Rage Grab: Str 100); Neutral Skills without it don't scale.

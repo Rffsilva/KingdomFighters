@@ -4,7 +4,8 @@ extends Resource
 ## weapon (or a Neutral Skill's own scaling). Each weight is in hundredths of
 ## a percent per effective stat point (after diminishing returns, see
 ## StatRules): 100 = +1% damage per point.
-## Damage = base × (10000 + Σ effective stat × weight) / 10000, before armor.
+## Damage = base × (10000 + Σ effective stat × weight) / 10000, before armor
+## (see CombatSim.hit_damage_milli).
 
 @export var strength := 0
 @export var dexterity := 0
@@ -12,6 +13,18 @@ extends Resource
 @export var intelligence := 0
 @export var precision := 0
 @export var spirit := 0
+
+
+## The wielder's points (before diminishing returns) in the stats this
+## scaling uses: how much a hand counts when two are combined (see
+## StatRules.combine_hands).
+func points(s: FighterStats) -> int:
+	var total := 0
+	for pair in [[s.strength, strength], [s.dexterity, dexterity], [s.endurance, endurance],
+			[s.intelligence, intelligence], [s.precision, precision], [s.spirit, spirit]]:
+		if pair[1] != 0:
+			total += pair[0]
+	return total
 
 
 ## The bonus for these stats, in hundredths of a percent.
