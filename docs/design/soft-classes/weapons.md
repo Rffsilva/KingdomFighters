@@ -114,9 +114,10 @@ The user will give each weapon a unique description. To build one, these are the
 - **Defense (LT): a parry.**
 - **No special mechanics for now** (no extra Mana per hit or other unique effect).
 
-**Catalysts**
-- What is a catalyst here (orb, crystal, focus)? Off hand only?
-- Does it attack at all, or does it modify Specials (e.g. charge, empower)?
+**Catalysts** (decided)
+- **One-handed and fully magical**: every attack (light, medium and heavy) is magic.
+- **Slow to attack**, to balance having no melee.
+- Still open: what a catalyst looks like (orb, crystal, focus), and its LT defense.
 
 ### Precision (Fencer, Pierce)
 **Crossbows**
