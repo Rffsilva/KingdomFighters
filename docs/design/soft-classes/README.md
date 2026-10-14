@@ -28,7 +28,7 @@ The user's diagram puts the 4 stats at the corners of a square: Strength top lef
 | **Strength** | The Barbarian | Blunt | Carry weight, Stamina | **Armor** | Colossal Weapons, Hammers, Shields |
 | **Intelligence** | The Wizard | Arcane | Mana, Mana regeneration | **Barrier** | Staffs, Wands, Catalysts |
 | **Precision** | The Fencer | Pierce | Invulnerability frames, resource reduction (Mana and Stamina) | **Glancing Blows** | Crossbows, Rapiers, Spears |
-| **Spirit** | The Cleric | Holy | Super gauge generation | **Health and Health regeneration** | Sceptres, Seals, Morning Stars |
+| **Spirit** | The Cleric | Holy | Super gauge generation and capacity (more than 3 bars) | **Health and Health regeneration** | Sceptres, Seals, Morning Stars |
 
 ## The 6 hybrids
 
@@ -46,7 +46,7 @@ Hybrids are **middle grounds**: they take the defenses, resource influences and 
 ## Identities (the user's words, lightly edited)
 - **Strength**: the strong, heavy-armored fighter who can carry a lot of weight. Big weapons, big armor, brutish.
 - **Intelligence**: the primordial Special user. Plays from afar. A fast-recharging Barrier soaks pokes, but a big hit goes straight through, and it must avoid damage to get the Barrier back.
-- **Spirit**: the big Super and Ultimate fighter. Good with Specials, but focused on big effects: big AoEs, big AoE heals, things to trigger in clutch moments. A battery play style: builds the Super gauge faster than anyone and spends it. Defensively it recovers fast from small hits, but vulnerable to big hits, since its defense is regeneration.
+- **Spirit**: the big Super and Ultimate fighter. Good with Specials, but focused on big effects: big AoEs, big AoE heals, things to trigger in clutch moments. A battery play style: builds the Super gauge faster than anyone, holds more than 3 bars, and spends it. Defensively it recovers fast from small hits, but vulnerable to big hits, since its defense is regeneration.
 - **Precision**: the active play style. Damage is mitigated by going back on the offensive. Risky play relying on dodge immunity. Reduced resource costs make it feel more active than the others.
 - **Dexterity**: still exists, outside the diagram (see [stats.md](stats.md)).
 
