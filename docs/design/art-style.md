@@ -9,7 +9,7 @@ The direction is confirmed. **Everything below is Proposed** (Claude's take on t
 
 | Take from Elden Ring | Take from Cult of the Lamb |
 |---|---|
-| Decayed grandeur: ruined castles, catacombs, giant trees, broken statues | Chunky characters with big heads, small bodies and big round eyes |
+| Decayed grandeur: ruined castles, catacombs, giant trees, broken statues | Chunky characters: big round heads, wide round bodies, stubby limbs, big round eyes |
 | A muted, earthy world lit by **gold** (the light of grace) | **Thick dark ink outlines**, flat color with one shadow tone |
 | Mist, ash and embers in the air; scale that makes you feel small | Paper-cutout puppets: parts that rotate and squash, not frame-by-frame |
 | Gothic serif titles, gold filigree UI, sparse HUD | Occult symbols, ritual circles, runes drawn on the ground |
@@ -26,15 +26,16 @@ The direction is confirmed. **Everything below is Proposed** (Claude's take on t
 5. **Hand-drawn, cutout-animated.** Drawn parts moved by code (see [art.md](art.md)). Art stays swappable: the palette is a resource, not code.
 
 ## Shape language
-- **Fighters**: round and soft. Big head (about a third of the height), short limbs, rounded torso, big round ink eyes with a glint. The face is the family's identity; armor and weapons carry the archetype.
-- **Weapons and armor**: chunky and slightly oversized, with simple bold shapes (a hammer is a big block, a rapier a thin line). Readable as a silhouette in all 8 facings.
+- **Fighters** (the user's direction, 2026-10-14: Cult of the Lamb, but humans; short and wide, never tall and lanky): round and soft. A **big round head** (about half the height, a bit wider than the body), a **wide potato body** (wider than tall), **stubby legs** that are mostly round shoes, **short puffy arms** with big mitten hands, big round ink eyes with a glint, blush and a small smile, a tuft of hair on the crown. About 90 px tall on screen and 50 px wide at the belly. The face is the family's identity; armor and weapons carry the archetype.
+- **Weapons**: **big**, about as long as the fighter is tall or more (roughly the reach of their heavy attack in the sim): a war hammer is a shaft with a huge iron block, a greatmaul is longer than its wielder, a spear is longer still. Thick handles the mitten hand closes over, heads twice as wide as the shaft or more. Readable as a silhouette in all 8 facings.
+- **Armor**: chunky and oversized like the weapons: helms wider than the head with wide brims, big horns, fur mantles past the shoulders, round shoulder pads.
 - **Enemies**: the further from human, the more angular and Elden Ring: spikes, too many limbs, grotesque scale. Brigands are still chunky humans; demons and bosses break the proportions.
 - **Environment**: heavy and vertical. Worn flagstone, broken arches, roots through stone, giant statues cut off by the camera. Big simple shapes with soft painted texture; never busy behind the fighters.
 - **Magic**: geometric. Circles, runes, stars and glyphs (ritual circles under casts, sigils on Supers), against the organic world.
 
 ## Line and shading
-- **Outline**: one warm near-black ink (`ink`, #1a1418) on every character, weapon and effect core. About 2 px at the 2x art scale (1 px on screen). The outer silhouette may be thicker than inner lines.
-- **Shading**: flat base color plus **one** shadow tone on the far side from the camera light (top-left). An optional highlight on metal and wet surfaces. No gradients on characters.
+- **Outline**: one warm near-black ink (`ink`, #1a1418) on every character, weapon and effect core. Thick: about 1.7 px on screen around each layer's silhouette, thinner (about 0.75 px) between shapes inside a layer, and thinner still for details (stitches, rivets).
+- **Shading**: flat base color plus **one** shadow tone, a crescent along the lower right edge of each shape (away from the top-left light). An optional highlight on metal, hair and wet surfaces. No gradients on characters.
 - **Environment**: painted, softer edges, lower contrast, no ink outline (so fighters always sit in front).
 - **Light**: the arena is lit by warm gold from above and the center; the edges fall into cool purple mist and dark.
 
@@ -143,5 +144,7 @@ Built (2026-10-13):
 
 - Animation (2026-10-13): a real walk cycle (legs swing from the hip, the trailing foot lifts), body bob, arm swing, idle breathing, lean into attacks and away from hits, squash on hit and stretch in AF, eased poses and a smear behind swings (see [art.md](art.md)). State tints are softer, and the hit flash lasts only the hit freeze.
 - Weapon motions (2026-10-13): two-handed weapons (Spear, Staff) are held in both hands, and the bow sits in the off hand while the main hand draws. Every weapon attack, Special, Super and Ultimate has its own motion: jabs and hooks, club bashes, spear thrusts, sword slashes, staff sweeps, mace smites, bow draws, casts, bursts, slams, spins and prayers (`motions` in `rig.tres`).
+
+- **New look (2026-10-14)**: the user asked for a complete new style, Cult of the Lamb with humans, short and wide fighters and much bigger weapons. Every sprite was redrawn (`tools/gen_placeholder_art.py`, rewritten): a big round head (54×46 px) with a mop of hair, a crown tuft, ears and a smile; a wide potato body (50 px at the belly); stubby legs that are mostly round shoes; short puffy arms with big mitten hands that close over the weapon's grip (the weapon is now drawn under the hand). The same height as before (about 90 px), about twice as wide. All armor redrawn to match: a kettle helm with a wide brim, a horned helm with big curling horns, a floppy wizard hat, a fur mantle that spills past the shoulders. Weapons are 1.5 to 2 times bigger, sized near their moves' reach. Thicker ink outlines and a shade crescent on every shape. Art is now drawn at 3x (`art_scale` 1/3). The shadow and team ring are drawn wider (`shadow_scale`), projectiles and arrows get an ink rim, and the overhead Health bar is wider. Nothing in the sim changed: the sprites are wider than the body in the sim (`body_radius`), like fighting-game hurtboxes, and weapon reach was already longer than the old weapon art.
 
 Not built yet: family color swaps, archetype gear for the other 8 archetypes, environment art, the other defenses on the HUD (only the Barrier is shown), ink splashes, blinking.

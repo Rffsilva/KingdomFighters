@@ -4,17 +4,19 @@
 
 [resource]
 script = ExtResource("1_script")
-art_scale = 0.675
+art_scale = 0.3333
 base_folder = "res://art/human/base"
 armor_folder = "res://art/armor"
 weapon_folder = "res://art/weapons"
-hip_height = 24
-neck_height = 53
-shoulder_height = 49
-shoulder_half_width = 12
-arm_length = 30
+hip_height = 15
+neck_height = 42
+shoulder_height = 36
+shoulder_half_width = 19
+arm_length = 17
 walk_frames = 4
 walk_frame_ticks = 5
+two_hand_grip = 15.0
+shadow_scale = 1.55
 attack_motions = {
 &"fists_light": "jab",
 &"fists_medium": "hook",

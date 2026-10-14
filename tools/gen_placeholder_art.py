@@ -1,147 +1,227 @@
 """Generates the placeholder sprite art in the game's art style (see
-docs/design/art-style.md): Cult of the Lamb proportions and ink outlines on
-Elden Ring gear. A base human in 4 parts (head, body, arms, legs), a Normal
-leather armor set and the Brigand Chief's Iron Helm drawn on top of those
-parts, a club, a spear, an arming sword, a round shield, a staff, a sacred
-mace, a hunting bow, a war hammer, a greatmaul, a wand and a catalyst, and the presets'
-archetype gear: the Wizard's hat and robe and the Barbarian's fur mantle. Real hand-drawn art replaces these files later; the
-file names and canvas sizes are the contract with the game (see
+docs/design/art-style.md): Cult of the Lamb's chunky cartoon bodies, as
+humans, in Elden Ring gear. Short and wide: a big round head, a wide potato
+body, stubby legs with round shoes, short arms with big mitten hands, and
+oversized weapons. Thick ink outlines, flat color and one shadow tone.
+
+A base human in 4 parts (head, body, arms, legs), the Normal leather armor
+set, the Brigand Chief's Iron Helm, the presets' archetype sets (the
+Barbarian's Warlord set and the Wizard's Arcane set) drawn on top of those
+parts, and every weapon: a club, a spear, an arming sword, a round shield, a
+staff, a sacred mace, a hunting bow, a war hammer, a greatmaul, a wand and a
+catalyst. Real hand-drawn art replaces these files later; the file names,
+canvas sizes and anchors are the contract with the game (see
 art/human/rig.tres).
 
 Run from the project root:  python3 tools/gen_placeholder_art.py
-Everything is drawn at 2x (shown at the rig's art_scale in game). Shapes are drawn
-at SS times that and scaled down, so edges come out smooth.
+Coordinates below are in screen pixels. The files are drawn at RES times
+that (shown at the rig's art_scale, 1 / RES, in game), and shapes at SS
+times that again and scaled down, so edges come out smooth.
 """
+import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent / "art"
+
+# File pixels per screen pixel (the rig's art_scale is 1 / RES).
+RES = 3
+# Supersampling: shapes are drawn this many times larger, then scaled down.
+SS = 3
 
 # The 5 drawn directions. W, SW and NW are mirrors of E, SE and NE.
 DIRS = ["S", "SE", "E", "NE", "N"]
 # How wide the figure looks from each direction (1 = facing the camera).
-WIDTH = {"S": 1.0, "SE": 0.88, "E": 0.7, "NE": 0.88, "N": 1.0}
+# Even from the side the fighters stay chunky.
+WIDTH = {"S": 1.0, "SE": 0.93, "E": 0.82, "NE": 0.93, "N": 1.0}
 # Where the face points, from -1 (left) to 1 (right). None = seen from behind.
 FACE = {"S": 0.0, "SE": 0.45, "E": 0.85, "NE": None, "N": None}
 # Walk frames 1 to 4; frame 0 is standing.
 WALK_FRAMES = 4
 
-# Canvas sizes (2x). Anchors: legs/body/head at bottom center, arm at top center.
-LEGS = (48, 44)
-BODY = (56, 48)
-HEAD = (56, 52)
-ARM = (16, 44)
-WEAPON = (16, 64)
-SHIELD = (36, 36)
+# Canvas sizes, in screen pixels. Anchors: legs, body and head at the bottom
+# center, the arm at the top center (the shoulder), weapons at the top center
+# (the grip), the shield and the bow at their center.
+LEGS = (56, 24)
+BODY = (76, 42)
+HEAD = (68, 56)
+ARM = (18, 23)
+SHIELD = (46, 46)
 
-# Supersampling: shapes are drawn this many times larger, then scaled down.
-SS = 4
-# Outer ink outline around each layer, and inner detail lines (2x px).
-OUTER = 2.5
-INNER = 1.0
+# Ink: the outline around each layer's silhouette, inner lines between
+# shapes of one layer, and detail lines (screen px).
+OUTER = 1.7
+INNER = 0.75
+DETAIL = 0.6
+# The shadow tone: a crescent on the side away from the light (top left).
+SHADE_OFF = (2.6, 2.2)
 
 # The palette follows docs/design/art-style.md: warm ink, cream skin, muted
 # earthy cloth and leather, worn iron, gold for trim, one crimson accent.
 INK = (26, 20, 24, 255)
-SKIN = (238, 208, 174, 255)
-SKIN_SHADE = (206, 166, 134, 255)
-BLUSH = (226, 140, 132, 255)
+SKIN = (240, 206, 170, 255)
+SKIN_SHADE = (212, 164, 132, 255)
+BLUSH = (232, 132, 124, 200)
 SHINE = (255, 250, 238, 255)
-HAIR = (66, 42, 34, 255)
-HAIR_LIGHT = (104, 70, 52, 255)
-LINEN = (222, 210, 182, 255)
-LINEN_SHADE = (180, 164, 138, 255)
-HOSE = (92, 78, 74, 255)
-HOSE_SHADE = (66, 56, 56, 255)
-SHOE = (56, 40, 34, 255)
+HAIR = (78, 48, 38, 255)
+HAIR_SHADE = (54, 32, 28, 255)
+HAIR_LIGHT = (122, 80, 58, 255)
+LINEN = (226, 212, 182, 255)
+LINEN_SHADE = (184, 164, 136, 255)
+HOSE = (96, 80, 76, 255)
+HOSE_SHADE = (68, 56, 56, 255)
+SHOE = (60, 42, 36, 255)
+SHOE_SHADE = (40, 28, 26, 255)
 ROPE = (176, 140, 90, 255)
-LEATHER = (156, 92, 52, 255)
-LEATHER_SHADE = (112, 64, 38, 255)
-LEATHER_LIGHT = (196, 132, 82, 255)
-STRAP = (66, 42, 30, 255)
-SCARF = (150, 40, 48, 255)
-SCARF_SHADE = (106, 28, 38, 255)
-GOLD = (232, 184, 74, 255)
-GOLD_SHADE = (156, 116, 46, 255)
-IRON = (128, 130, 140, 255)
-IRON_SHADE = (82, 82, 96, 255)
-IRON_LIGHT = (196, 198, 206, 255)
-PLUME = (184, 50, 58, 255)
-WOOD = (146, 96, 54, 255)
-WOOD_SHADE = (98, 62, 34, 255)
-STEEL = (204, 208, 216, 255)
-STEEL_SHADE = (120, 124, 138, 255)
+LEATHER = (160, 94, 52, 255)
+LEATHER_SHADE = (114, 64, 38, 255)
+LEATHER_LIGHT = (200, 136, 84, 255)
+STRAP = (70, 44, 32, 255)
+SCARF = (160, 42, 50, 255)
+SCARF_SHADE = (110, 28, 38, 255)
+GOLD = (236, 188, 76, 255)
+GOLD_SHADE = (164, 120, 46, 255)
+IRON = (132, 134, 146, 255)
+IRON_SHADE = (84, 84, 100, 255)
+IRON_LIGHT = (200, 202, 212, 255)
+PLUME = (190, 50, 60, 255)
+PLUME_SHADE = (128, 30, 42, 255)
+WOOD = (150, 98, 56, 255)
+WOOD_SHADE = (100, 62, 36, 255)
+WOOD_LIGHT = (186, 132, 82, 255)
+STEEL = (210, 214, 222, 255)
+STEEL_SHADE = (128, 132, 148, 255)
 ARCANE = (155, 92, 255, 255)
+ARCANE_SHADE = (104, 58, 196, 255)
 ARCANE_LIGHT = (234, 220, 255, 255)
 STRING = (236, 223, 196, 255)
 # Archetype gear (docs/design/art-style.md, Archetypes): the Wizard's deep
 # violet robes with blue-white crystal, the Barbarian's fur, ochre and bone.
-VIOLET = (92, 58, 142, 255)
-VIOLET_SHADE = (62, 38, 102, 255)
-VIOLET_LIGHT = (128, 92, 182, 255)
+VIOLET = (96, 60, 148, 255)
+VIOLET_SHADE = (64, 38, 106, 255)
+VIOLET_LIGHT = (134, 96, 190, 255)
 CRYSTAL = (196, 222, 255, 255)
-FUR = (124, 94, 70, 255)
+FUR = (128, 96, 70, 255)
 FUR_SHADE = (88, 64, 48, 255)
-FUR_LIGHT = (168, 138, 104, 255)
-OCHRE = (184, 132, 62, 255)
-OCHRE_SHADE = (132, 92, 42, 255)
-BONE = (236, 223, 196, 255)
+FUR_LIGHT = (172, 140, 104, 255)
+OCHRE = (188, 134, 62, 255)
+OCHRE_SHADE = (134, 92, 42, 255)
+BONE = (238, 225, 198, 255)
+BONE_SHADE = (196, 178, 146, 255)
 
 
 class Pen:
-    """Draws in 2x canvas units on a supersampled image. finish() adds the
-    outer ink outline around everything drawn and scales the image down."""
+    """Draws in screen pixels on a supersampled image. Shapes are either
+    plain (ellipse, rect, poly, line...) or blobs: a union of shapes filled
+    as one, with a shadow crescent and an ink edge. finish() adds the outer
+    ink outline around everything drawn and scales the image down."""
 
     def __init__(self, size):
         self.size = size
-        self.img = Image.new("RGBA", (size[0] * SS, size[1] * SS), (0, 0, 0, 0))
+        self.k = RES * SS
+        self.px = (round(size[0] * self.k), round(size[1] * self.k))
+        self.img = Image.new("RGBA", self.px, (0, 0, 0, 0))
         self.g = ImageDraw.Draw(self.img)
 
-    @staticmethod
-    def _xy(points):
-        return [(x * SS, y * SS) for x, y in points]
+    def _xy(self, points):
+        return [(x * self.k, y * self.k) for x, y in points]
 
     def _box(self, box):
         x0, y0, x1, y1 = box
-        return [min(x0, x1) * SS, min(y0, y1) * SS, max(x0, x1) * SS, max(y0, y1) * SS]
+        k = self.k
+        return [min(x0, x1) * k, min(y0, y1) * k, max(x0, x1) * k, max(y0, y1) * k]
+
+    def _w(self, width):
+        return max(1, round(width * self.k))
+
+    # --- Plain shapes, each with its own thin ink line ---
 
     def ellipse(self, box, fill, line=INNER):
-        self.g.ellipse(self._box(box), fill=fill, outline=INK if line else None, width=max(1, round(line * SS)))
+        self.g.ellipse(self._box(box), fill=fill, outline=INK if line else None, width=self._w(line))
 
     def rect(self, box, fill, radius=0.0, line=INNER):
-        self.g.rounded_rectangle(self._box(box), radius=radius * SS, fill=fill,
-                                 outline=INK if line else None, width=max(1, round(line * SS)))
+        self.g.rounded_rectangle(self._box(box), radius=radius * self.k, fill=fill,
+                                 outline=INK if line else None, width=self._w(line))
 
     def poly(self, points, fill, line=INNER):
         self.g.polygon(self._xy(points), fill=fill, outline=INK if line else None,
-                       width=max(1, round(line * SS)) if line else 0)
+                       width=self._w(line) if line else 0)
 
     def chord(self, box, start, end, fill, line=INNER):
         self.g.chord(self._box(box), start, end, fill=fill, outline=INK if line else None,
-                     width=max(1, round(line * SS)))
+                     width=self._w(line))
 
-    def pie(self, box, start, end, fill, line=INNER):
-        self.g.pieslice(self._box(box), start, end, fill=fill, outline=INK if line else None,
-                        width=max(1, round(line * SS)))
+    def line(self, points, fill, width=DETAIL):
+        self.g.line(self._xy(points), fill=fill, width=self._w(width), joint="curve")
+        r = width * self.k / 2
+        for x, y in self._xy([points[0], points[-1]]):
+            self.g.ellipse([x - r, y - r, x + r, y + r], fill=fill)
 
-    def line(self, points, fill, width=INNER):
-        self.g.line(self._xy(points), fill=fill, width=max(1, round(width * SS)), joint="curve")
+    def arc(self, box, start, end, fill, width=DETAIL):
+        self.g.arc(self._box(box), start, end, fill=fill, width=self._w(width))
 
-    def arc(self, box, start, end, fill, width=INNER):
-        self.g.arc(self._box(box), start, end, fill=fill, width=max(1, round(width * SS)))
+    # --- Blobs ---
+
+    def mask(self, shapes):
+        """A mask of the union of `shapes`: ("ellipse", box), ("rect", box,
+        radius), ("poly", points), ("chord", box, start, end), ("pie", box,
+        start, end) or ("capsule", a, b, width)."""
+        m = Image.new("L", self.px, 0)
+        d = ImageDraw.Draw(m)
+        for s in shapes:
+            kind = s[0]
+            if kind == "ellipse":
+                d.ellipse(self._box(s[1]), fill=255)
+            elif kind == "rect":
+                d.rounded_rectangle(self._box(s[1]), radius=s[2] * self.k, fill=255)
+            elif kind == "poly":
+                d.polygon(self._xy(s[1]), fill=255)
+            elif kind == "chord":
+                d.chord(self._box(s[1]), s[2], s[3], fill=255)
+            elif kind == "pie":
+                d.pieslice(self._box(s[1]), s[2], s[3], fill=255)
+            elif kind == "capsule":
+                (ax, ay), (bx, by), w = s[1], s[2], s[3]
+                r = w / 2
+                d.line(self._xy([(ax, ay), (bx, by)]), fill=255, width=self._w(w))
+                d.ellipse(self._box([ax - r, ay - r, ax + r, ay + r]), fill=255)
+                d.ellipse(self._box([bx - r, by - r, bx + r, by + r]), fill=255)
+        return m
+
+    def _shift(self, m, dx, dy):
+        return ImageChops.offset(m, round(dx * self.k), round(dy * self.k))
+
+    def _erode(self, m, width):
+        blur = m.filter(ImageFilter.GaussianBlur(width * self.k / 1.88))
+        return blur.point(lambda v: 255 if v > 247 else 0)
+
+    def blob(self, shapes, fill, shade=None, line=INNER, off=SHADE_OFF, clip=None):
+        """Fills the union of `shapes` as one shape: flat `fill`, a `shade`
+        crescent on its lower right and an ink edge `line` wide. `clip` (a
+        mask) limits it to the part inside that mask."""
+        m = self.mask(shapes)
+        if clip is not None:
+            m = ImageChops.multiply(m, clip)
+        self.img.paste(fill, (0, 0, *self.px), m)
+        if shade:
+            self.img.paste(shade, (0, 0, *self.px), ImageChops.subtract(m, self._shift(m, -off[0], -off[1])))
+        if line:
+            self.img.paste(INK, (0, 0, *self.px), ImageChops.subtract(m, self._erode(m, line)))
+        return m
 
     def finish(self, outline=OUTER):
         img = self.img
         if outline:
-            # Dilate the silhouette and put it in ink behind the drawing.
+            # Grow the silhouette and put it in ink behind the drawing.
             alpha = img.getchannel("A").point(lambda a: 255 if a > 40 else 0)
-            grow = alpha.filter(ImageFilter.MaxFilter(int(outline * SS) * 2 + 1))
+            grow = alpha.filter(ImageFilter.GaussianBlur(outline * self.k / 1.88)).point(
+                lambda v: 255 if v > 8 else 0)
             back = Image.new("RGBA", img.size, INK)
             back.putalpha(grow)
             back.alpha_composite(img)
             img = back
-        return img.resize(self.size, Image.LANCZOS)
+        return img.resize((round(self.size[0] * RES), round(self.size[1] * RES)), Image.LANCZOS)
 
 
 def save(img, *parts):
@@ -149,6 +229,8 @@ def save(img, *parts):
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
 
+
+# --- Legs: stubby, with big round shoes ---
 
 def leg_offsets(d, frame):
     """Per-leg (dx, dy) for a legs frame: 0 is standing, 1 to 4 the walk
@@ -164,13 +246,13 @@ def leg_offsets(d, frame):
     for i in range(2):
         s = swing if i == 0 else -swing
         if d == "E":
-            dx, dy = 9 * s, 0
+            dx, dy = 6 * s, 0
         elif d in ("SE", "NE"):
-            dx, dy = 4 * s, 3 * s * (1 if d == "SE" else -1)
+            dx, dy = 3 * s, 1.5 * s * (1 if d == "SE" else -1)
         else:
-            dx, dy = 0, 2 * s * (1 if d == "S" else -1)
+            dx, dy = 0, 1.5 * s * (1 if d == "S" else -1)
         if lift == i:
-            dy -= 5
+            dy -= 3.5
         out.append((dx, dy))
     return out
 
@@ -179,247 +261,145 @@ def legs_of(d, frame):
     """(hip x, foot x, foot dy, leg index) per leg, far leg first so the
     near one is drawn over it."""
     w, _ = LEGS
-    spread = 7 * WIDTH[d]
+    spread = 9 * WIDTH[d]
     out = []
     for i, (dx, dy) in enumerate(leg_offsets(d, frame)):
         side = -1 if i == 0 else 1
-        hip = w / 2 + (0 if d == "E" else side * spread)
+        hip = w / 2 + (side * 2 if d == "E" else side * spread)
         out.append((hip, hip + dx, dy, i))
     if d == "E":
         out.reverse()
     return out
 
 
-def limb(p, a, b, width, fill):
-    """A rounded limb from point a to point b, outlined."""
-    (ax, ay), (bx, by) = a, b
-    length = max(((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5, 0.01)
-    nx, ny = -(by - ay) / length * width / 2, (bx - ax) / length * width / 2
-    r = width / 2
-    p.ellipse([ax - r, ay - r, ax + r, ay + r], fill)
-    p.ellipse([bx - r, by - r, bx + r, by + r], fill)
-    p.poly([(ax + nx, ay + ny), (bx + nx, by + ny), (bx - nx, by - ny), (ax - nx, ay - ny)], fill)
-    p.ellipse([ax - r + 1, ay - r + 1, ax + r - 1, ay + r - 1], fill, line=0)
-    p.ellipse([bx - r + 1, by - r + 1, bx + r - 1, by + r - 1], fill, line=0)
+HIP_Y = 3
 
 
-# --- Legs: short and stubby, round shoes, swinging from the hip ---
+def foot_y(dy):
+    """The shoe's center, from the top of the legs canvas."""
+    return LEGS[1] - 5 + dy
+
+
+def shoe(p, d, foot, fy, far):
+    toe = {"E": 4, "SE": 2, "NE": 2}.get(d, 0)
+    p.blob([("ellipse", [foot - 8, fy - 4.5, foot + 8 + toe, fy + 4])], SHOE_SHADE if far else SHOE, SHOE_SHADE)
+    p.line([(foot - 3 + toe, fy - 2.2), (foot + 2 + toe, fy - 2.6)], SHINE[:3] + (110,), 0.9)
+
 
 def draw_base_legs(d, frame):
     p = Pen(LEGS)
-    _, h = LEGS
-    toe = {"E": 4, "SE": 2, "NE": 2}.get(d, 0)
     for hip, foot, dy, i in legs_of(d, frame):
         far = d == "E" and i == 1
-        bottom = h - 6 + dy
-        limb(p, (hip, 6), (foot, bottom - 2), 10, HOSE_SHADE if far else HOSE)
-        p.ellipse([foot - 6, bottom - 4, foot + 6 + toe, bottom + 4], SHOE)
-        p.line([(foot - 3 + toe, bottom - 2), (foot + 1 + toe, bottom - 2)], SHINE[:3] + (90,), 1)
+        fy = foot_y(dy)
+        p.blob([("capsule", (hip, HIP_Y + 2), (foot, fy - 2), 12)], HOSE_SHADE if far else HOSE, HOSE_SHADE)
+        shoe(p, d, foot, fy, far)
     return p.finish()
+
+
+def hip_block(p, d, fill, shade):
+    w, _ = LEGS
+    hw = 15 * WIDTH[d] + 5
+    p.blob([("rect", [w / 2 - hw, 0, w / 2 + hw, 10], 5)], fill, shade)
+    return hw
 
 
 def draw_trousers(d, frame):
     p = Pen(LEGS)
-    w, h = LEGS
     for hip, foot, dy, i in legs_of(d, frame):
         far = d == "E" and i == 1
-        bottom = h - 10 + dy
-        limb(p, (hip, 5), (foot, bottom - 1), 12, LEATHER_SHADE if far else LEATHER)
-        # Wrapped straps below the knee.
-        for k in (0.55, 0.8):
-            y = 5 + (bottom - 6) * k
-            x = hip + (foot - hip) * k
-            p.line([(x - 6, y), (x + 6, y + 1)], STRAP, 1.5)
-    hip_w = 12 * WIDTH[d] + 4
-    p.rect([w / 2 - hip_w, 0, w / 2 + hip_w, 10], LEATHER, radius=4)
+        fy = foot_y(dy)
+        p.blob([("capsule", (hip, HIP_Y + 2), (foot, fy - 3.5), 14)], LEATHER_SHADE if far else LEATHER, LEATHER_SHADE)
+        # A wrapped strap above the shoe.
+        y = fy - 6
+        p.line([(foot - 6, y), (foot + 6, y + 1)], STRAP, 1.2)
+    hip_block(p, d, LEATHER, LEATHER_SHADE)
     return p.finish()
 
 
-# --- Body: a small bell-shaped tunic under the big head ---
+def draw_iron_greaves(d, frame):
+    """Hide trousers with iron shin plates and fur at the top of the boots."""
+    p = Pen(LEGS)
+    for hip, foot, dy, i in legs_of(d, frame):
+        far = d == "E" and i == 1
+        fy = foot_y(dy)
+        p.blob([("capsule", (hip, HIP_Y + 2), (foot, fy - 3), 14)], FUR_SHADE if far else OCHRE_SHADE, FUR_SHADE)
+        p.blob([("rect", [foot - 7, fy - 9, foot + 7, fy - 1], 3)], IRON_SHADE if far else IRON, IRON_SHADE)
+        p.line([(foot - 3, fy - 7.5), (foot - 3, fy - 2.5)], IRON_LIGHT, 0.9)
+        p.blob([("ellipse", [foot - 8, fy - 12, foot + 8, fy - 7])], FUR_SHADE if far else FUR_LIGHT, FUR)
+    hw = hip_block(p, d, OCHRE_SHADE, FUR_SHADE)
+    p.line([(LEGS[0] / 2 - hw + 2, 5), (LEGS[0] / 2 + hw - 2, 5)], STRAP, 1.6)
+    return p.finish()
 
-def torso(p, d, fill, shade, pad=0.0):
+
+def draw_arcane_leggings(d, frame):
+    """Violet cloth leggings that flare like a robe's skirt, a gold band
+    above the shoe."""
+    p = Pen(LEGS)
+    for hip, foot, dy, i in legs_of(d, frame):
+        far = d == "E" and i == 1
+        fy = foot_y(dy)
+        p.blob([("capsule", (hip, HIP_Y + 2), (foot, fy - 3.5), 14)], VIOLET_SHADE if far else VIOLET, VIOLET_SHADE)
+        p.line([(foot - 6.5, fy - 6), (foot + 6.5, fy - 5.5)], GOLD, 1.3)
+    w, _ = LEGS
+    hw = 17 * WIDTH[d] + 5
+    p.blob([("poly", [(w / 2 - hw + 3, 0), (w / 2 + hw - 3, 0), (w / 2 + hw + 1, 11), (w / 2 - hw - 1, 11)]),
+            ("rect", [w / 2 - hw + 3, 0, w / 2 + hw - 3, 6], 3)], VIOLET, VIOLET_SHADE)
+    p.line([(w / 2 - hw, 9.6), (w / 2 + hw, 9.6)], GOLD_SHADE, 1.2)
+    return p.finish()
+
+
+# --- Body: a wide, round potato of a torso under the big head ---
+
+def torso_shapes(d, pad=0.0):
     w, h = BODY
-    top = 12 * WIDTH[d] + 6 + pad
-    bottom = 14 * WIDTH[d] + 7 + pad
     cx = w / 2
-    pts = [(cx - top, 8 - pad), (cx + top, 8 - pad), (cx + bottom, h - 3), (cx - bottom, h - 3)]
-    p.poly(pts, fill)
-    p.ellipse([cx - top, 4 - pad, cx + top, 16 - pad], fill, line=0)
-    # Shadow on the side away from the light (lower right).
-    if d != "N":
-        p.poly([(cx + top * 0.35, 9 - pad), (cx + top - 1, 9 - pad), (cx + bottom - 1, h - 4),
-                (cx + bottom * 0.45, h - 4)], shade, line=0)
-    return cx, top, bottom
+    top = 18 * WIDTH[d] + 1 + pad
+    bottom = 25 * WIDTH[d] + 1 + pad
+    return cx, top, bottom, [
+        ("rect", [cx - top, 5 - pad, cx + top, h - 12], 10),
+        ("ellipse", [cx - bottom, 11 - pad, cx + bottom, h - 0.5]),
+    ]
 
 
 def draw_base_body(d):
     p = Pen(BODY)
     w, h = BODY
-    cx, top, bottom = torso(p, d, LINEN, LINEN_SHADE)
-    # Rope belt and a neckline.
-    p.line([(cx - bottom + 2, h - 12), (cx + bottom - 2, h - 12)], ROPE, 2.5)
+    cx, top, bottom, shapes = torso_shapes(d)
+    body = p.blob(shapes, LINEN, LINEN_SHADE)
+    # Rope belt across the belly, with a knot in front.
+    p.blob([("rect", [cx - bottom - 1, h - 14, cx + bottom + 1, h - 10.5], 1.5)], ROPE, line=DETAIL, clip=body)
     if FACE[d] is not None:
-        nx = cx + 6 * FACE[d]
-        p.chord([nx - 6, 2, nx + 6, 14], 0, 180, SKIN)
-        knot = cx + 8 * FACE[d]
-        p.line([(knot, h - 12), (knot - 2, h - 5)], ROPE, 2)
+        knot = cx + 11 * FACE[d]
+        p.line([(knot, h - 12), (knot - 1.5, h - 6)], ROPE, 1.4)
+        # A V neckline.
+        nx = cx + 9 * FACE[d]
+        p.poly([(nx - 5, 4), (nx + 5, 4), (nx, 11)], SKIN, line=DETAIL)
     return p.finish()
 
 
 def draw_jerkin(d):
     p = Pen(BODY)
     w, h = BODY
-    cx, top, bottom = torso(p, d, LEATHER, LEATHER_SHADE, pad=1.0)
+    cx, top, bottom, shapes = torso_shapes(d, pad=1.0)
     face = FACE[d]
+    vest = p.blob(shapes, LEATHER, LEATHER_SHADE)
     # Belt with a gold buckle.
-    p.rect([cx - bottom + 1, h - 15, cx + bottom - 1, h - 10], STRAP, radius=1)
+    p.blob([("rect", [cx - bottom - 2, h - 15, cx + bottom + 2, h - 10], 1)], STRAP, line=DETAIL, clip=vest)
     if face is not None:
-        bx = cx + 10 * face
-        p.rect([bx - 3, h - 16, bx + 3, h - 9], GOLD, radius=1)
+        bx = cx + 12 * face
+        p.rect([bx - 3, h - 16, bx + 3, h - 9], GOLD, radius=1, line=DETAIL)
         # Lacing down the front.
-        for y in range(14, h - 18, 5):
-            p.line([(bx - 2.5, y), (bx + 2.5, y + 2)], LEATHER_LIGHT, 1.2)
-    # A crimson scarf around the neck, trailing behind.
-    p.ellipse([cx - top + 1, 2, cx + top - 1, 14], SCARF)
-    p.chord([cx - top + 1, 2, cx + top - 1, 14], 0, 180, SCARF_SHADE, line=0)
+        for y in range(13, h - 17, 4):
+            p.line([(bx - 2.5, y), (bx + 2.5, y + 1.5)], LEATHER_LIGHT, 0.9)
+    # A crimson scarf around the neck, a tail trailing behind.
     if face is None or face > 0.3:
-        tail = cx - 8 if face is None else cx - top * face
-        p.poly([(tail - 3, 10), (tail + 3, 10), (tail + 1, 26), (tail - 5, 24)], SCARF)
-    # Rounded shoulder pads.
+        tail = cx - 10 if face is None else cx - top * face
+        p.blob([("poly", [(tail - 4, 8), (tail + 3, 8), (tail + 1, 24), (tail - 6, 22)])], SCARF, SCARF_SHADE)
+    p.blob([("ellipse", [cx - top + 1, 1, cx + top - 1, 13])], SCARF, SCARF_SHADE)
+    # Big round shoulder pads.
     if d != "E":
-        p.ellipse([cx - top - 3, 6, cx - top + 9, 16], LEATHER_LIGHT)
-    p.ellipse([cx + top - 9, 6, cx + top + 3, 16], LEATHER_LIGHT)
-    return p.finish()
-
-
-# --- Head: big and round, the family's face ---
-
-def head_box(d, grow=0.0):
-    w, h = HEAD
-    rx = 21 * (0.9 + 0.1 * WIDTH[d]) + grow
-    ry = 20 + grow
-    cy = h - 3 - 20
-    return [w / 2 - rx, cy - ry, w / 2 + rx, cy + ry]
-
-
-def draw_base_head(d):
-    p = Pen(HEAD)
-    box = head_box(d)
-    x0, y0, x1, y1 = box
-    face = FACE[d]
-    if face is None:
-        p.ellipse(box, HAIR)
-        p.arc([x0 + 6, y0 + 4, x1 - 6, y1 - 10], 200, 250, HAIR_LIGHT, 2)
-        if d == "NE":
-            # An ear peeking out on the right.
-            ey = (y0 + y1) / 2 + 4
-            p.ellipse([x1 - 5, ey - 4, x1 + 1, ey + 4], SKIN)
-        return p.finish()
-    p.ellipse(box, SKIN)
-    # Shade under the jaw, away from the light.
-    p.chord([x0 + 2, y0 + 6, x1 - 2, y1 - 1], 20, 120, SKIN_SHADE, line=0)
-    cx = (x0 + x1) / 2 + 13 * face
-    # Hair: a round cap with a fringe, more of it at the back of the head.
-    p.chord([x0, y0, x1, y1], 180, 360, HAIR, line=0)
-    fringe_y = (y0 + y1) / 2 - 2
-    for k in range(-2, 3):
-        fx = cx + k * 6
-        if x0 + 4 < fx < x1 - 4:
-            p.ellipse([fx - 4, fringe_y - 5, fx + 4, fringe_y + 3], HAIR, line=0)
-    if face > 0.3:
-        p.pie(box, 100, 260 if face > 0.6 else 220, HAIR, line=0)
-    p.arc([x0 + 6, y0 + 3, x1 - 6, y1 - 8], 200, 240, HAIR_LIGHT, 2)
-    # Big round ink eyes with a glint, and blush under them.
-    eye_y = (y0 + y1) / 2 + 6
-    eyes = [cx - 7, cx + 7] if face < 0.6 else [cx + 3]
-    for ex in eyes:
-        p.ellipse([ex - 3, eye_y - 4.5, ex + 3, eye_y + 4.5], INK, line=0)
-        p.ellipse([ex - 2, eye_y - 3.5, ex, eye_y - 1], SHINE, line=0)
-        p.ellipse([ex - 3.5, eye_y + 5, ex + 2.5, eye_y + 8], BLUSH, line=0)
-    return p.finish()
-
-
-def draw_cap(d):
-    """A rounded leather cap with a stitched seam: the face stays visible."""
-    p = Pen(HEAD)
-    x0, y0, x1, y1 = head_box(d, grow=2)
-    face = FACE[d]
-    mid = (y0 + y1) / 2 - 2
-    p.chord([x0, y0, x1, y1], 180, 360, LEATHER)
-    if face is None:
-        # From behind the cap covers the back of the head too.
-        p.chord([x0, y0, x1, y1 - 4], 0, 180, LEATHER)
-    p.rect([x0, mid - 2, x1, mid + 3], LEATHER_SHADE, radius=2)
-    cx = (x0 + x1) / 2 + (8 * face if face is not None else 0)
-    for k in range(5):
-        y = y0 + 4 + k * 3.2
-        p.line([(cx - 1.5, y), (cx + 1.5, y + 1.5)], LEATHER_LIGHT, 1.2)
-    p.arc([x0 + 5, y0 + 3, x1 - 5, y1 - 6], 200, 240, LEATHER_LIGHT, 2)
-    return p.finish()
-
-
-def draw_iron_helm(d):
-    """The Brigand Chief's Iron Helm: an open kettle helm (the face shows)
-    with a nasal bar, cheek guards, rivets and a red plume."""
-    p = Pen(HEAD)
-    w, h = HEAD
-    x0, y0, x1, y1 = head_box(d, grow=2)
-    face = FACE[d]
-    mid = (y0 + y1) / 2 - 1
-    # Plume on the crest, trailing away from the face.
-    trail = -6 * face if face is not None else 0
-    p.poly([(w / 2 - 3, y0 + 4), (w / 2 + 3, y0 + 4), (w / 2 + 4 + trail, y0 - 3),
-            (w / 2 - 2 + trail, y0 - 3)], PLUME)
-    p.chord([x0, y0, x1, y1], 180, 360, IRON)
-    if face is None:
-        # From behind: the helm and a neck guard cover the back of the head.
-        p.chord([x0, y0, x1, y1 - 1], 0, 180, IRON)
-        p.line([(x0 + 6, y1 - 8), (x1 - 6, y1 - 8)], IRON_SHADE, 2)
-    p.rect([x0 - 1, mid - 3, x1 + 1, mid + 3], IRON_SHADE, radius=2)
-    for k in range(-2, 3):
-        rx = w / 2 + k * (x1 - x0) / 6
-        p.ellipse([rx - 1, mid - 1, rx + 1, mid + 1], IRON_LIGHT, line=0)
-    if face is not None:
-        cx = w / 2 + 13 * face
-        p.rect([cx - 1.5, mid, cx + 1.5, mid + 6], IRON, radius=1)
-        if face < 0.6:
-            p.rect([x0, mid, x0 + 4, mid + 12], IRON_SHADE, radius=2)
-        p.rect([x1 - 4, mid, x1, mid + 12], IRON_SHADE, radius=2)
-    p.arc([x0 + 5, y0 + 3, x1 - 5, y1 - 6], 200, 245, IRON_LIGHT, 2.5)
-    return p.finish()
-
-
-HAT = (56, 80)
-
-
-def draw_wizard_hat(d):
-    """The Wizard's tall pointed hat, its tip bent back, a gold band and a
-    star. Drawn on a taller canvas than the head, with the same bottom."""
-    p = Pen(HAT)
-    w, h = HAT
-    dy = HAT[1] - HEAD[1]
-    x0, y0, x1, y1 = head_box(d, grow=2)
-    y0, y1 = y0 + dy, y1 + dy
-    face = FACE[d]
-    mid = (y0 + y1) / 2 - 3
-    lean = -10 * face if face is not None else 0
-    # The cone, bent back at the tip.
-    cone = [(x0 + 7, mid), (x1 - 7, mid), (w / 2 + 6 + lean * 0.4, y0 - 12),
-            (w / 2 + lean * 1.4, 2), (w / 2 - 6 + lean * 0.4, y0 - 12)]
-    p.poly(cone, VIOLET)
-    p.poly([(w / 2 + 2, mid), (x1 - 7, mid), (w / 2 + 6 + lean * 0.4, y0 - 12),
-            (w / 2 + lean * 1.4, 3)], VIOLET_SHADE, line=0)
-    if face is None:
-        # From behind the hat covers the back of the head.
-        p.chord([x0, y0, x1, y1 - 6], 0, 180, VIOLET)
-    # A wide floppy brim and a gold band.
-    p.ellipse([x0 - 5, mid - 5, x1 + 5, mid + 6], VIOLET_LIGHT)
-    p.rect([x0 + 7, mid - 9, x1 - 7, mid - 4], GOLD, radius=1.5)
-    sx = w / 2 + (8 * face if face is not None else 0)
-    if face is not None:
-        p.poly([(sx, y0 - 10), (sx + 2, y0 - 5), (sx + 6, y0 - 4), (sx + 2.5, y0 - 1), (sx + 3.5, y0 + 4),
-                (sx, y0 + 1.5), (sx - 3.5, y0 + 4), (sx - 2.5, y0 - 1), (sx - 6, y0 - 4), (sx - 2, y0 - 5)],
-               CRYSTAL)
+        p.blob([("ellipse", [cx - top - 5, 4, cx - top + 9, 16])], LEATHER_LIGHT, LEATHER)
+    p.blob([("ellipse", [cx + top - 9, 4, cx + top + 5, 16])], LEATHER_LIGHT, LEATHER)
     return p.finish()
 
 
@@ -428,294 +408,467 @@ def draw_arcane_robe(d):
     a hood resting on the shoulders."""
     p = Pen(BODY)
     w, h = BODY
-    cx, top, bottom = torso(p, d, VIOLET, VIOLET_SHADE, pad=1.5)
+    cx, top, bottom, shapes = torso_shapes(d, pad=1.5)
     face = FACE[d]
-    # The hood, folded behind the neck.
-    p.ellipse([cx - top, 1, cx + top, 15], VIOLET_LIGHT)
-    p.chord([cx - top, 1, cx + top, 15], 0, 180, VIOLET_SHADE, line=0)
+    robe = p.blob(shapes, VIOLET, VIOLET_SHADE)
+    # A sash and a gold hem.
+    p.blob([("rect", [cx - bottom - 2, h - 15, cx + bottom + 2, h - 11], 1)], VIOLET_SHADE, line=DETAIL, clip=robe)
+    p.blob([("rect", [cx - bottom - 2, h - 4, cx + bottom + 2, h], 0)], GOLD_SHADE, line=DETAIL, clip=robe)
     if face is not None:
-        fx = cx + 8 * face
+        fx = cx + 10 * face
         # Gold trim down the front, opening at the hem.
-        p.line([(fx - 2, 13), (fx - 4, h - 3)], GOLD, 2)
-        p.line([(fx + 2, 13), (fx + 4, h - 3)], GOLD, 2)
-        p.poly([(fx, 9), (fx + 3, 12.5), (fx, 16), (fx - 3, 12.5)], CRYSTAL)
-    # A gold hem.
-    p.line([(cx - bottom + 2, h - 4), (cx + bottom - 2, h - 4)], GOLD_SHADE, 2)
-    p.rect([cx - bottom + 2, h - 17, cx + bottom - 2, h - 13], VIOLET_SHADE, radius=1, line=0)
+        p.line([(fx - 2.5, 12), (fx - 5, h - 3)], GOLD, 1.6)
+        p.line([(fx + 2.5, 12), (fx + 5, h - 3)], GOLD, 1.6)
+    # The hood, folded behind the neck.
+    p.blob([("ellipse", [cx - top - 1, 0, cx + top + 1, 14])], VIOLET_LIGHT, VIOLET)
+    if face is not None:
+        fx = cx + 10 * face
+        p.poly([(fx, 8), (fx + 4, 12), (fx, 16), (fx - 4, 12)], CRYSTAL, line=DETAIL)
     return p.finish()
 
 
 def draw_fur_mantle(d):
-    """The Barbarian's ochre hide vest under a thick fur mantle, with bone
-    toggles and a wide belt."""
+    """The Barbarian's ochre hide vest under a thick fur mantle, wider than
+    the body, with bone toggles and a wide belt."""
     p = Pen(BODY)
     w, h = BODY
-    cx, top, bottom = torso(p, d, OCHRE, OCHRE_SHADE, pad=1.5)
+    cx, top, bottom, shapes = torso_shapes(d, pad=1.5)
     face = FACE[d]
-    p.rect([cx - bottom + 1, h - 16, cx + bottom - 1, h - 9], FUR_SHADE, radius=1.5)
+    vest = p.blob(shapes, OCHRE, OCHRE_SHADE)
+    p.blob([("rect", [cx - bottom - 2, h - 16, cx + bottom + 2, h - 9], 1.5)], FUR_SHADE, line=DETAIL, clip=vest)
     if face is not None:
-        bx = cx + 10 * face
-        p.rect([bx - 3.5, h - 17, bx + 3.5, h - 8], BONE, radius=1.5)
-    # The fur mantle: tufts piled over the shoulders, wider than the body.
+        bx = cx + 12 * face
+        p.rect([bx - 4, h - 17, bx + 4, h - 8], BONE, radius=1.5, line=DETAIL)
+    # The fur mantle: tufts piled over the shoulders, past the body's sides.
     tufts = 7
+    span = top + 9
+    shapes = []
     for k in range(tufts):
-        x = cx - top - 4 + (2 * top + 8) * k / (tufts - 1)
-        y = 8 + 3 * abs(k - (tufts - 1) / 2) / ((tufts - 1) / 2)
-        p.ellipse([x - 6, y - 6, x + 6, y + 6], FUR if k % 2 else FUR_LIGHT)
+        x = cx - span + 2 * span * k / (tufts - 1)
+        y = 8 + 3.5 * abs(k - (tufts - 1) / 2) / ((tufts - 1) / 2)
+        shapes.append(("ellipse", [x - 7, y - 7, x + 7, y + 7]))
+    p.blob(shapes, FUR_LIGHT, FUR)
+    for k in range(tufts):
+        x = cx - span + 2 * span * k / (tufts - 1)
+        y = 8 + 3.5 * abs(k - (tufts - 1) / 2) / ((tufts - 1) / 2)
+        p.arc([x - 4, y - 3, x + 3, y + 4], 200, 300, FUR_SHADE, 0.8)
     if face is not None:
-        tx = cx + 7 * face
-        for y in (16, 22):
-            p.rect([tx - 4, y, tx + 4, y + 2.5], BONE, radius=1)
+        tx = cx + 8 * face
+        for y in (17, 22):
+            p.rect([tx - 4.5, y, tx + 4.5, y + 2.6], BONE, radius=1, line=DETAIL)
     return p.finish()
 
 
-HORNED = (80, 64)
+# --- Head: big and round, the family's face ---
+
+def head_box(d, grow=0.0):
+    w, h = HEAD
+    rx = 27 * (0.92 + 0.08 * WIDTH[d]) + grow
+    ry = 23 + grow
+    cy = h - 2 - 23
+    return [w / 2 - rx, cy - ry, w / 2 + rx, cy + ry]
+
+
+def draw_base_head(d):
+    p = Pen(HEAD)
+    box = head_box(d)
+    x0, y0, x1, y1 = box
+    cy = (y0 + y1) / 2
+    face = FACE[d]
+    if face is None:
+        # Seen from behind: hair all over, an ear peeking out (NE).
+        if d == "NE":
+            p.blob([("ellipse", [x1 - 7, cy - 1, x1 + 2, cy + 9])], SKIN, SKIN_SHADE)
+        p.blob([("ellipse", box), ("ellipse", [x0 + 2, cy, x1 - 2, y1 + 1.5])], HAIR, HAIR_SHADE)
+        p.arc([x0 + 7, y0 + 5, x1 - 7, y1 - 9], 200, 250, HAIR_LIGHT, 1.6)
+        for k in (-1, 1):
+            sx = (x0 + x1) / 2 + k * 9
+            p.arc([sx - 6, cy + 4, sx + 6, y1 - 1], 60, 120, HAIR_SHADE, 0.9)
+        return p.finish()
+    cx = (x0 + x1) / 2 + 15 * face
+    # Ears on the sides, behind the head.
+    ears = []
+    if face < 0.3:
+        ears.append(x0 + 1)
+        ears.append(x1 - 1)
+    else:
+        ears.append(x0 + 13 - 10 * face)
+    for ex in ears:
+        p.blob([("ellipse", [ex - 5, cy - 1, ex + 5, cy + 10])], SKIN, SKIN_SHADE)
+    p.blob([("ellipse", box)], SKIN, SKIN_SHADE)
+    # Hair: a round mop over the top half with a fringe, side locks, more of
+    # it at the back of the head when turned, and a tuft on the crown.
+    hair = [("chord", [x0 - 1, y0 - 1.5, x1 + 1, y1], 180, 360),
+            ("poly", [(cx - 4, y0 + 1), (cx + 1, y0 - 6), (cx + 6, y0 - 4), (cx + 3, y0 + 2)])]
+    fringe_y = cy - 3
+    for k in range(-3, 4):
+        fx = cx + k * 6
+        if x0 + 3 < fx < x1 - 3:
+            hair.append(("ellipse", [fx - 4.5, fringe_y - 6, fx + 4.5, fringe_y + 3]))
+    if face < 0.3:
+        hair.append(("ellipse", [x0 - 1.5, cy - 8, x0 + 7, cy + 7]))
+        hair.append(("ellipse", [x1 - 7, cy - 8, x1 + 1.5, cy + 7]))
+    else:
+        # The back of the head, away from the face.
+        back = x0 + (x1 - x0) * (0.62 - 0.22 * face)
+        hair.append(("ellipse", [x0 - 1.5, y0 - 1, back, y1 - 3]))
+    p.blob(hair, HAIR, HAIR_SHADE)
+    p.arc([x0 + 7, y0 + 3, x1 - 7, y1 - 10], 205, 245, HAIR_LIGHT, 1.6)
+    # Big round ink eyes with a glint, blush under them, a small smile.
+    eye_y = cy + 5
+    eyes = [cx - 9, cx + 9] if face < 0.6 else [cx + 4]
+    for ex in eyes:
+        p.ellipse([ex - 3.3, eye_y - 5, ex + 3.3, eye_y + 5], INK, line=0)
+        p.ellipse([ex - 2.2, eye_y - 3.8, ex + 0.2, eye_y - 1.2], SHINE, line=0)
+        p.ellipse([ex - 4.5, eye_y + 5.5, ex + 2.5, eye_y + 8.5], BLUSH, line=0)
+    mx = cx + (0 if face < 0.6 else 9)
+    p.arc([mx - 2.5, eye_y + 3.5, mx + 2.5, eye_y + 8], 20, 160, INK, 0.9)
+    return p.finish()
+
+
+def draw_cap(d):
+    """A rounded leather cap with ear flaps and a stitched seam: the face
+    stays visible."""
+    p = Pen(HEAD)
+    x0, y0, x1, y1 = head_box(d, grow=2.5)
+    cy = (y0 + y1) / 2
+    face = FACE[d]
+    shapes = [("chord", [x0, y0, x1, y1], 180, 360), ("rect", [x0, cy - 6, x1, cy + 1], 3)]
+    if face is None:
+        shapes.append(("chord", [x0, y0, x1, y1 - 5], 0, 180))
+    elif face < 0.3:
+        shapes += [("rect", [x0 - 1, cy - 4, x0 + 7, cy + 10], 3), ("rect", [x1 - 7, cy - 4, x1 + 1, cy + 10], 3)]
+    else:
+        shapes.append(("pie", [x0, y0, x1, y1 - 2], 120, 270))
+    p.blob(shapes, LEATHER, LEATHER_SHADE)
+    p.blob([("rect", [x0 - 1, cy - 4, x1 + 1, cy + 1.5], 2)], LEATHER_SHADE)
+    sx = (x0 + x1) / 2 + (10 * face if face is not None else 0)
+    for k in range(5):
+        y = y0 + 4 + k * 3.6
+        p.line([(sx - 1.6, y), (sx + 1.6, y + 1.6)], LEATHER_LIGHT, 0.9)
+    p.arc([x0 + 6, y0 + 3, x1 - 6, y1 - 8], 205, 245, LEATHER_LIGHT, 1.6)
+    return p.finish()
+
+
+def draw_iron_helm(d):
+    """The Brigand Chief's Iron Helm: an open kettle helm with a wide brim
+    (the face shows), a nasal bar, rivets and a red plume."""
+    p = Pen(HEAD)
+    w, h = HEAD
+    x0, y0, x1, y1 = head_box(d, grow=2.5)
+    cy = (y0 + y1) / 2
+    face = FACE[d]
+    brim = cy - 3
+    # Plume on the crest, trailing away from the face.
+    trail = -7 * face if face is not None else 0
+    p.blob([("poly", [(w / 2 - 4, y0 + 5), (w / 2 + 4, y0 + 5), (w / 2 + 6 + trail, y0 - 4),
+                      (w / 2 - 2 + trail, y0 - 5)])], PLUME, PLUME_SHADE)
+    dome = [("chord", [x0 + 1, y0, x1 - 1, y1], 180, 360), ("rect", [x0 + 1, cy - 6, x1 - 1, brim], 2)]
+    if face is None:
+        dome.append(("chord", [x0 + 1, y0, x1 - 1, y1 - 1], 0, 180))
+    p.blob(dome, IRON, IRON_SHADE)
+    if face is None:
+        p.line([(x0 + 7, y1 - 8), (x1 - 7, y1 - 8)], IRON_SHADE, 1.4)
+    p.blob([("ellipse", [x0 - 5, brim - 3.5, x1 + 5, brim + 3.5])], IRON_SHADE)
+    for k in range(-2, 3):
+        rx = w / 2 + k * (x1 - x0) / 6
+        p.ellipse([rx - 1, brim - 1, rx + 1, brim + 1], IRON_LIGHT, line=0)
+    if face is not None:
+        nx = w / 2 + 15 * face
+        p.blob([("rect", [nx - 1.8, brim, nx + 1.8, brim + 8], 1)], IRON, IRON_SHADE)
+    p.arc([x0 + 6, y0 + 3, x1 - 6, y1 - 8], 205, 250, IRON_LIGHT, 2)
+    return p.finish()
+
+
+HAT = (80, 92)
+
+
+def draw_wizard_hat(d):
+    """The Wizard's big floppy pointed hat, its tip bent back, a gold band and
+    a star. Drawn on a taller and wider canvas than the head, with the same
+    bottom and center."""
+    p = Pen(HAT)
+    w, h = HAT
+    dx, dy = (HAT[0] - HEAD[0]) / 2, HAT[1] - HEAD[1]
+    x0, y0, x1, y1 = head_box(d, grow=2.5)
+    x0, x1, y0, y1 = x0 + dx, x1 + dx, y0 + dy, y1 + dy
+    face = FACE[d]
+    brim = (y0 + y1) / 2 - 4
+    lean = -12 * face if face is not None else 0
+    if face is None:
+        # From behind the hat covers the back of the head.
+        p.blob([("chord", [x0, y0, x1, y1 - 6], 0, 180)], VIOLET, VIOLET_SHADE)
+    # The cone, bent back at the tip.
+    p.blob([("poly", [(x0 + 6, brim), (x1 - 6, brim), (w / 2 + 9 + lean * 0.4, y0 - 12),
+                      (w / 2 + 3 + lean * 1.6, 3), (w / 2 + lean * 1.8, 1),
+                      (w / 2 - 9 + lean * 0.4, y0 - 12)])], VIOLET, VIOLET_SHADE, off=(4, 2))
+    # A gold band, and a wide floppy brim.
+    p.blob([("rect", [x0 + 6, brim - 8, x1 - 6, brim - 2], 1.5)], GOLD, GOLD_SHADE)
+    p.blob([("ellipse", [x0 - 8, brim - 6, x1 + 8, brim + 6])], VIOLET_LIGHT, VIOLET)
+    if face is not None:
+        sx = w / 2 + 9 * face
+        sy = y0 - 6
+        p.poly([(sx, sy - 6), (sx + 2, sy - 2), (sx + 6.5, sy - 1.5), (sx + 3, sy + 1.5), (sx + 4, sy + 6),
+                (sx, sy + 3.5), (sx - 4, sy + 6), (sx - 3, sy + 1.5), (sx - 6.5, sy - 1.5), (sx - 2, sy - 2)],
+               CRYSTAL, line=DETAIL)
+    return p.finish()
+
+
+HORNED = (108, 70)
 
 
 def draw_horned_helm(d):
     """The Barbarian's horned iron helm: a riveted iron cap with a fur trim
-    and two bone horns curling out to the sides. Drawn on a wider and taller
+    and two big bone horns curling out and up. Drawn on a wider and taller
     canvas than the head, with the same bottom and center."""
     p = Pen(HORNED)
     w, h = HORNED
     dx, dy = (HORNED[0] - HEAD[0]) / 2, HORNED[1] - HEAD[1]
-    x0, y0, x1, y1 = head_box(d, grow=2)
+    x0, y0, x1, y1 = head_box(d, grow=2.5)
     x0, x1, y0, y1 = x0 + dx, x1 + dx, y0 + dy, y1 + dy
+    cy = (y0 + y1) / 2
     face = FACE[d]
-    mid = (y0 + y1) / 2 - 1
-    # Horns: one each side, curving out and up from the rim (only the near
-    # one from the side), drawn over the helm's edge.
+    rim = cy - 3
     sides = [-1, 1] if d != "E" else [-1]
-    horns = []
-    for side in sides:
-        base = x0 + 3 if side < 0 else x1 - 3
-        horns.append([(base - side * 2, mid - 2), (base + side * 10, mid - 6), (base + side * 17, y0 + 2),
-                      (base + side * 19, y0 - 12), (base + side * 9, y0 + 4), (base - side * 4, mid - 12)])
-    p.chord([x0, y0, x1, y1], 180, 360, IRON)
+    dome = [("chord", [x0 + 1, y0, x1 - 1, y1], 180, 360), ("rect", [x0 + 1, cy - 6, x1 - 1, rim], 2)]
     if face is None:
-        p.chord([x0, y0, x1, y1 - 1], 0, 180, IRON)
-    # A fur trim around the rim, and rivets.
-    for k in range(7):
-        fx = x0 + (x1 - x0) * k / 6
-        p.ellipse([fx - 4, mid - 4, fx + 4, mid + 4], FUR if k % 2 else FUR_LIGHT)
+        dome.append(("chord", [x0 + 1, y0, x1 - 1, y1 - 1], 0, 180))
+    p.blob(dome, IRON, IRON_SHADE)
     for k in range(-1, 2):
         rx = w / 2 + k * (x1 - x0) / 5
-        p.ellipse([rx - 1.2, y0 + 8, rx + 1.2, y0 + 10.4], IRON_LIGHT, line=0)
-    p.arc([x0 + 5, y0 + 3, x1 - 5, y1 - 6], 200, 245, IRON_LIGHT, 2.5)
-    for horn in horns:
-        p.poly(horn, BONE)
-        p.line([horn[1], horn[3]], STRING[:3] + (140,), 1.2)
+        p.ellipse([rx - 1.3, y0 + 8, rx + 1.3, y0 + 10.6], IRON_LIGHT, line=0)
+    p.arc([x0 + 6, y0 + 3, x1 - 6, y1 - 8], 205, 250, IRON_LIGHT, 2)
+    # A fur trim around the rim.
+    trim = []
+    for k in range(8):
+        fx = x0 + (x1 - x0) * k / 7
+        trim.append(("ellipse", [fx - 5, rim - 5, fx + 5, rim + 4]))
+    p.blob(trim, FUR_LIGHT, FUR)
+    # Horns: out from the sides and curling up, drawn over the rim.
+    for side in sides:
+        base = x0 + 3 if side < 0 else x1 - 3
+        horn = [(base - side * 3, rim - 3), (base + side * 10, rim - 6), (base + side * 19, rim - 13),
+                (base + side * 23, y0 - 12), (base + side * 15, rim - 17), (base + side * 6, rim - 13),
+                (base - side * 3, rim - 11)]
+        p.blob([("poly", horn)], BONE, BONE_SHADE, off=(1.5, 2.5))
+        for t in (0.35, 0.6):
+            hx = base + side * (6 + 13 * t)
+            hy = rim - 8 - 8 * t
+            p.line([(hx - 2.5, hy - 2.5), (hx + 2.5, hy + 2.5)], BONE_SHADE, 0.8)
     return p.finish()
 
 
-def draw_iron_greaves(d, frame):
-    """Hide trousers with iron shin plates and fur at the top of the boots."""
-    p = Pen(LEGS)
-    w, h = LEGS
-    for hip, foot, dy, i in legs_of(d, frame):
-        far = d == "E" and i == 1
-        bottom = h - 10 + dy
-        limb(p, (hip, 5), (foot, bottom - 1), 12, FUR_SHADE if far else OCHRE_SHADE)
-        # The iron plate over the shin, with a fur cuff above it.
-        kx = hip + (foot - hip) * 0.5
-        ky = 5 + (bottom - 6) * 0.5
-        limb(p, (kx, ky), (foot, bottom - 2), 9, IRON_SHADE if far else IRON)
-        p.ellipse([kx - 6, ky - 4, kx + 6, ky + 3], FUR if not far else FUR_SHADE)
-    hip_w = 12 * WIDTH[d] + 4
-    p.rect([w / 2 - hip_w, 0, w / 2 + hip_w, 10], OCHRE_SHADE, radius=4)
-    p.line([(w / 2 - hip_w + 2, 5), (w / 2 + hip_w - 2, 5)], STRAP, 2)
-    return p.finish()
+# --- Arms: a short puffy sleeve and a big round mitten hand ---
+
+HAND = (9, 16.5)
+HAND_R = 6.8
 
 
-def draw_arcane_leggings(d, frame):
-    """Violet cloth leggings with gold bands below the knee."""
-    p = Pen(LEGS)
-    w, h = LEGS
-    for hip, foot, dy, i in legs_of(d, frame):
-        far = d == "E" and i == 1
-        bottom = h - 10 + dy
-        limb(p, (hip, 5), (foot, bottom - 1), 12, VIOLET_SHADE if far else VIOLET)
-        y = 5 + (bottom - 6) * 0.7
-        x = hip + (foot - hip) * 0.7
-        p.line([(x - 6, y), (x + 6, y + 1)], GOLD, 1.5)
-    hip_w = 12 * WIDTH[d] + 4
-    p.rect([w / 2 - hip_w, 0, w / 2 + hip_w, 10], VIOLET_SHADE, radius=4)
-    return p.finish()
+def hand(p, fill, shade):
+    x, y = HAND
+    p.blob([("ellipse", [x - HAND_R, y - HAND_R, x + HAND_R, y + HAND_R])], fill, shade, off=(1.6, 1.6))
 
-
-# --- Arms: a sleeve and a round mitten hand ---
 
 def draw_base_arm():
     p = Pen(ARM)
-    w, h = ARM
-    p.rect([w / 2 - 5, 1, w / 2 + 5, h - 12], LINEN, radius=5)
-    p.line([(w / 2 + 3, 4), (w / 2 + 3, h - 15)], LINEN_SHADE, 2)
-    p.ellipse([w / 2 - 6, h - 15, w / 2 + 6, h - 3], SKIN)
+    w, _ = ARM
+    p.blob([("capsule", (w / 2, 5), (w / 2, 11), 12)], LINEN, LINEN_SHADE, off=(1.8, 1))
+    hand(p, SKIN, SKIN_SHADE)
     return p.finish()
 
 
 def draw_gloves():
     p = Pen(ARM)
-    w, h = ARM
-    p.rect([w / 2 - 6, h - 24, w / 2 + 6, h - 12], LEATHER_SHADE, radius=3)
-    p.line([(w / 2 - 6, h - 20), (w / 2 + 6, h - 19)], STRAP, 1.5)
-    p.ellipse([w / 2 - 7, h - 16, w / 2 + 7, h - 2], LEATHER)
+    w, _ = ARM
+    p.blob([("rect", [w / 2 - 6.5, 6, w / 2 + 6.5, 13], 2.5)], LEATHER_SHADE, STRAP, off=(1.6, 1))
+    p.line([(w / 2 - 6, 8.5), (w / 2 + 6, 9.2)], STRAP, 1)
+    hand(p, LEATHER, LEATHER_SHADE)
     return p.finish()
 
 
 def draw_iron_bracers():
     """An iron bracer on the forearm with a fur cuff, over a hide mitten."""
     p = Pen(ARM)
-    w, h = ARM
-    p.rect([w / 2 - 6.5, h - 26, w / 2 + 6.5, h - 12], IRON, radius=3)
-    p.line([(w / 2 + 3, h - 24), (w / 2 + 3, h - 14)], IRON_LIGHT, 1.5)
-    p.ellipse([w / 2 - 7, h - 30, w / 2 + 7, h - 22], FUR_LIGHT)
-    p.ellipse([w / 2 - 7, h - 16, w / 2 + 7, h - 2], OCHRE_SHADE)
+    w, _ = ARM
+    p.blob([("rect", [w / 2 - 7, 5, w / 2 + 7, 13], 2.5)], IRON, IRON_SHADE, off=(1.6, 1))
+    p.line([(w / 2 + 3.5, 6.5), (w / 2 + 3.5, 11.5)], IRON_LIGHT, 0.9)
+    p.blob([("ellipse", [w / 2 - 8, 1.5, w / 2 + 8, 7.5])], FUR_LIGHT, FUR, off=(1.4, 1))
+    hand(p, OCHRE_SHADE, FUR_SHADE)
     return p.finish()
 
 
 def draw_spellweave_gloves():
     """Long violet gloves with a gold band and a crystal at the wrist."""
     p = Pen(ARM)
-    w, h = ARM
-    p.rect([w / 2 - 6, h - 26, w / 2 + 6, h - 12], VIOLET, radius=3)
-    p.line([(w / 2 - 6, h - 22), (w / 2 + 6, h - 21)], GOLD, 1.5)
-    p.ellipse([w / 2 - 7, h - 16, w / 2 + 7, h - 2], VIOLET_LIGHT)
-    p.ellipse([w / 2 - 2, h - 20, w / 2 + 2, h - 16], CRYSTAL, line=0)
+    w, _ = ARM
+    p.blob([("rect", [w / 2 - 6.5, 4, w / 2 + 6.5, 13], 2.5)], VIOLET, VIOLET_SHADE, off=(1.6, 1))
+    p.line([(w / 2 - 6, 7), (w / 2 + 6, 7.6)], GOLD, 1.1)
+    hand(p, VIOLET_LIGHT, VIOLET)
+    p.poly([(w / 2, 9.2), (w / 2 + 2, 11.2), (w / 2, 13.2), (w / 2 - 2, 11.2)], CRYSTAL, line=DETAIL)
     return p.finish()
 
 
-# --- Weapons: chunky, slightly oversized, grip at the top ---
+# --- Weapons: oversized and chunky, grip at the top ---
+# Each is drawn pointing down its canvas, the grip at the top center, so the
+# hand closes over it. Lengths roughly follow the moves' reach in the sim.
 
 def draw_club():
-    p = Pen(WEAPON)
-    w, h = WEAPON
-    p.rect([w / 2 - 2.5, 1, w / 2 + 2.5, h - 22], WOOD_SHADE, radius=2)
-    p.rect([w / 2 - 6.5, h - 28, w / 2 + 6.5, h - 2], WOOD, radius=6)
-    p.line([(w / 2 + 3, h - 24), (w / 2 + 3, h - 6)], WOOD_SHADE, 2)
-    for y in (h - 21, h - 12):
-        p.ellipse([w / 2 - 4, y, w / 2 - 1, y + 3], WOOD_SHADE, line=0)
+    p = Pen((26, 60))
+    w, h = 26, 60
+    c = w / 2
+    p.blob([("rect", [c - 3.2, 0.5, c + 3.2, 26], 2.5),
+            ("poly", [(c - 4, 20), (c + 4, 20), (c + 11, h - 12), (c - 11, h - 12)]),
+            ("ellipse", [c - 11.5, h - 24, c + 11.5, h - 1])], WOOD, WOOD_SHADE)
+    p.rect([c - 4, 4, c + 4, 12], STRAP, radius=1.5, line=DETAIL)
+    for x, y in ((c - 5, h - 16), (c + 3, h - 26), (c - 2, h - 8), (c + 6, h - 12)):
+        p.ellipse([x - 1.6, y - 1.6, x + 1.6, y + 1.6], IRON_LIGHT, line=DETAIL)
+    p.arc([c - 8, h - 22, c + 4, h - 5], 140, 220, WOOD_LIGHT, 1.4)
     return p.finish()
 
 
 def draw_spear():
-    p = Pen(WEAPON)
-    w, h = WEAPON
-    p.rect([w / 2 - 2, 1, w / 2 + 2, h - 16], WOOD, radius=1.5)
-    p.rect([w / 2 - 3, h - 20, w / 2 + 3, h - 15], STRAP, radius=1)
-    p.poly([(w / 2, h - 1), (w / 2 - 5, h - 9), (w / 2, h - 17), (w / 2 + 5, h - 9)], STEEL)
-    p.line([(w / 2, h - 15), (w / 2, h - 4)], STEEL_SHADE, 1)
+    p = Pen((20, 98))
+    w, h = 20, 98
+    c = w / 2
+    p.blob([("rect", [c - 2.5, 0.5, c + 2.5, h - 22], 2)], WOOD, WOOD_SHADE, off=(1.4, 0))
+    p.rect([c - 3.5, h - 28, c + 3.5, h - 21], STRAP, radius=1, line=DETAIL)
+    p.blob([("poly", [(c, h - 1), (c - 7.5, h - 13), (c - 3, h - 26), (c + 3, h - 26), (c + 7.5, h - 13)])],
+           STEEL, STEEL_SHADE, off=(2, 0))
+    p.line([(c, h - 24), (c, h - 5)], STEEL_SHADE, 0.8)
     return p.finish()
 
 
 def draw_sword():
-    p = Pen(WEAPON)
-    w, h = WEAPON
-    p.ellipse([w / 2 - 3, 0.5, w / 2 + 3, 6], GOLD)
-    p.rect([w / 2 - 2, 5, w / 2 + 2, 13], STRAP, radius=1)
-    p.rect([w / 2 - 7, 13, w / 2 + 7, 17], GOLD_SHADE, radius=2)
-    p.poly([(w / 2 - 3.5, 17), (w / 2 + 3.5, 17), (w / 2 + 3.5, h - 9), (w / 2, h - 1),
-            (w / 2 - 3.5, h - 9)], STEEL)
-    p.line([(w / 2, 19), (w / 2, h - 8)], STEEL_SHADE, 1)
+    p = Pen((30, 76))
+    w, h = 30, 76
+    c = w / 2
+    p.blob([("ellipse", [c - 4, 0.5, c + 4, 7])], GOLD, GOLD_SHADE, off=(1, 1))
+    p.rect([c - 2.8, 5.5, c + 2.8, 14], STRAP, radius=1, line=DETAIL)
+    p.blob([("poly", [(c - 6, 17), (c + 6, 17), (c + 5.5, h - 13), (c, h - 1), (c - 5.5, h - 13)])],
+           STEEL, STEEL_SHADE, off=(2.2, 0))
+    p.line([(c, 20), (c, h - 12)], STEEL_SHADE, 0.9)
+    p.blob([("rect", [c - 13, 13, c + 13, 18.5], 2.5)], GOLD, GOLD_SHADE, off=(0.8, 1.5))
     return p.finish()
 
 
 def draw_round_shield():
     p = Pen(SHIELD)
     w, h = SHIELD
-    p.ellipse([2, 2, w - 2, h - 2], IRON_SHADE)
-    p.ellipse([5, 5, w - 5, h - 5], WOOD)
-    for x in (w / 2 - 7, w / 2, w / 2 + 7):
-        p.line([(x, 7), (x, h - 7)], WOOD_SHADE, 1)
-    p.ellipse([w / 2 - 5, h / 2 - 5, w / 2 + 5, h / 2 + 5], IRON)
-    p.ellipse([w / 2 - 3, h / 2 - 3, w / 2 - 0.5, h / 2 - 0.5], IRON_LIGHT, line=0)
+    p.blob([("ellipse", [1.5, 1.5, w - 1.5, h - 1.5])], IRON, IRON_SHADE)
+    p.blob([("ellipse", [5.5, 5.5, w - 5.5, h - 5.5])], WOOD, WOOD_SHADE, off=(2.5, 2.5))
+    for x in (w / 2 - 9, w / 2, w / 2 + 9):
+        p.line([(x, 6), (x, h - 6)], WOOD_SHADE, 0.9)
+    for a in range(0, 360, 45):
+        rx = w / 2 + math.cos(math.radians(a)) * (w / 2 - 3.6)
+        ry = h / 2 + math.sin(math.radians(a)) * (h / 2 - 3.6)
+        p.ellipse([rx - 1, ry - 1, rx + 1, ry + 1], IRON_LIGHT, line=0)
+    p.blob([("ellipse", [w / 2 - 7, h / 2 - 7, w / 2 + 7, h / 2 + 7])], IRON, IRON_SHADE, off=(1.5, 1.5))
+    p.ellipse([w / 2 - 4, h / 2 - 4, w / 2 - 0.5, h / 2 - 0.5], IRON_LIGHT, line=0)
     return p.finish()
 
 
 def draw_staff():
-    p = Pen(WEAPON)
-    w, h = WEAPON
-    p.rect([w / 2 - 2, 1, w / 2 + 2, h - 14], WOOD, radius=1.5)
-    p.line([(w / 2 - 5, h - 19), (w / 2 - 2, h - 12)], WOOD_SHADE, 2)
-    p.line([(w / 2 + 5, h - 19), (w / 2 + 2, h - 12)], WOOD_SHADE, 2)
-    p.poly([(w / 2, h - 1), (w / 2 - 5.5, h - 8), (w / 2, h - 17), (w / 2 + 5.5, h - 8)], ARCANE)
-    p.poly([(w / 2 - 1, h - 9), (w / 2 - 3, h - 8), (w / 2 - 1, h - 13)], ARCANE_LIGHT, line=0)
+    p = Pen((24, 92))
+    w, h = 24, 92
+    c = w / 2
+    p.blob([("rect", [c - 2.8, 0.5, c + 2.8, h - 18], 2.5)], WOOD, WOOD_SHADE, off=(1.5, 0))
+    for y in (h - 46, h - 64):
+        p.ellipse([c - 4, y - 2, c + 4, y + 2], WOOD_SHADE, line=DETAIL)
+    # Claws holding the crystal.
+    p.blob([("capsule", (c - 7, h - 26), (c - 2.5, h - 16), 3), ("capsule", (c + 7, h - 26), (c + 2.5, h - 16), 3)],
+           WOOD, WOOD_SHADE)
+    p.blob([("poly", [(c, h - 1), (c - 8.5, h - 12), (c, h - 27), (c + 8.5, h - 12)])], ARCANE, ARCANE_SHADE,
+           off=(2.5, 0))
+    p.poly([(c - 1.5, h - 13), (c - 4.5, h - 12), (c - 1.5, h - 20)], ARCANE_LIGHT, line=0)
     return p.finish()
 
 
 def draw_sacred_mace():
-    p = Pen(WEAPON)
-    w, h = WEAPON
-    p.rect([w / 2 - 2, 1, w / 2 + 2, h - 20], WOOD_SHADE, radius=1.5)
-    p.rect([w / 2 - 4.5, h - 25, w / 2 + 4.5, h - 20], GOLD, radius=1)
-    p.poly([(w / 2 - 7, h - 19), (w / 2 + 7, h - 19), (w / 2 + 7, h - 6), (w / 2, h - 1),
-            (w / 2 - 7, h - 6)], STEEL)
-    for x in (w / 2 - 3, w / 2 + 3):
-        p.line([(x, h - 17), (x, h - 5)], STEEL_SHADE, 1)
-    p.ellipse([w / 2 - 1.5, h - 13.5, w / 2 + 1.5, h - 10.5], GOLD, line=0)
+    p = Pen((30, 70))
+    w, h = 30, 70
+    c = w / 2
+    p.blob([("rect", [c - 2.8, 0.5, c + 2.8, h - 24], 2)], WOOD_SHADE, STRAP, off=(1.5, 0))
+    p.blob([("rect", [c - 6, h - 32, c + 6, h - 25], 1.5)], GOLD, GOLD_SHADE)
+    p.blob([("poly", [(c - 12, h - 25), (c + 12, h - 25), (c + 12, h - 9), (c, h - 1), (c - 12, h - 9)])],
+           STEEL, STEEL_SHADE, off=(2.5, 0))
+    for x in (c - 6, c + 6):
+        p.line([(x, h - 23), (x, h - 7)], STEEL_SHADE, 0.9)
+    p.poly([(c - 1.3, h - 21), (c + 1.3, h - 21), (c + 1.3, h - 17.5), (c + 4, h - 17.5), (c + 4, h - 14.8),
+            (c + 1.3, h - 14.8), (c + 1.3, h - 9), (c - 1.3, h - 9), (c - 1.3, h - 14.8), (c - 4, h - 14.8),
+            (c - 4, h - 17.5), (c - 1.3, h - 17.5)], GOLD, line=DETAIL)
     return p.finish()
 
 
 def draw_hunting_bow():
-    p = Pen(WEAPON)
-    w, h = WEAPON
-    p.line([(w / 2 - 4, 3), (w / 2 - 4, h - 4)], STRING, 1)
-    p.arc([w / 2 - 14, 2, w / 2 + 6, h - 3], 272, 88, WOOD, 3.5)
-    p.rect([w / 2 + 1.5, h / 2 - 5, w / 2 + 7, h / 2 + 5], STRAP, radius=1.5)
+    # Centered on the hand, its belly toward +x (the aim).
+    p = Pen((30, 78))
+    w, h = 30, 78
+    c = w / 2
+    p.line([(c - 6, 4), (c - 6, h - 4)], STRING, 0.9)
+    stave = Image.new("L", p.px, 0)
+    d = ImageDraw.Draw(stave)
+    d.arc(p._box([c - 24, 2, c + 10, h - 2]), 270, 90, fill=255, width=p._w(5))
+    for x, y in ((c - 6, 4), (c - 6, h - 4)):
+        r = 2.5 * p.k
+        d.ellipse([x * p.k - r, y * p.k - r, x * p.k + r, y * p.k + r], fill=255)
+    p.img.paste(WOOD, (0, 0, *p.px), stave)
+    p.img.paste(WOOD_SHADE, (0, 0, *p.px), ImageChops.subtract(stave, p._shift(stave, -1.6, 0)))
+    p.blob([("rect", [c + 4.5, h / 2 - 7, c + 11.5, h / 2 + 7], 2)], STRAP, line=DETAIL)
     return p.finish()
 
 
 def draw_war_hammer():
-    p = Pen(WEAPON)
-    w, h = WEAPON
-    p.rect([w / 2 - 2, 1, w / 2 + 2, h - 18], WOOD, radius=1.5)
-    p.rect([w / 2 - 3, 8, w / 2 + 3, 16], STRAP, radius=1)
-    p.rect([w / 2 - 7.5, h - 22, w / 2 + 7.5, h - 3], IRON, radius=2.5)
-    p.rect([w / 2 - 7.5, h - 22, w / 2 + 7.5, h - 17], IRON_SHADE, radius=2)
-    p.line([(w / 2 - 4, h - 14), (w / 2 + 4, h - 14)], IRON_SHADE, 1)
-    p.ellipse([w / 2 - 5, h - 12, w / 2 - 2, h - 9], IRON_LIGHT, line=0)
+    p = Pen((38, 72))
+    w, h = 38, 72
+    c = w / 2
+    p.blob([("rect", [c - 3, 0.5, c + 3, h - 22], 2.5)], WOOD, WOOD_SHADE, off=(1.5, 0))
+    p.rect([c - 4, 6, c + 4, 16], STRAP, radius=1.5, line=DETAIL)
+    p.blob([("rect", [c - 17, h - 27, c + 17, h - 2], 4)], IRON, IRON_SHADE, off=(2.5, 2.5))
+    p.blob([("rect", [c - 17, h - 27, c + 17, h - 20], 3)], IRON_SHADE, line=DETAIL)
+    p.blob([("rect", [c - 5, h - 29, c + 5, h - 24], 1.5)], IRON_SHADE)
+    for x in (c - 11, c + 11):
+        p.ellipse([x - 1.6, h - 12, x + 1.6, h - 8.8], IRON_LIGHT, line=0)
+    p.line([(c - 13, h - 17), (c - 13, h - 6)], IRON_LIGHT, 1.2)
     return p.finish()
 
 
-GREATMAUL = (28, 92)
-
-
 def draw_greatmaul():
-    p = Pen(GREATMAUL)
-    w, h = GREATMAUL
-    p.rect([w / 2 - 2.5, 1, w / 2 + 2.5, h - 26], WOOD_SHADE, radius=2)
-    for y in (10, 30):
-        p.rect([w / 2 - 3.5, y, w / 2 + 3.5, y + 7], STRAP, radius=1)
-    p.rect([w / 2 - 13, h - 32, w / 2 + 13, h - 3], IRON, radius=4)
-    p.rect([w / 2 - 13, h - 32, w / 2 + 13, h - 25], IRON_SHADE, radius=3)
-    p.rect([w / 2 - 4, h - 25, w / 2 + 4, h - 3], IRON_SHADE, radius=1, line=0)
-    p.ellipse([w / 2 - 10, h - 20, w / 2 - 6, h - 16], IRON_LIGHT, line=0)
-    p.ellipse([w / 2 + 6, h - 20, w / 2 + 10, h - 16], IRON_LIGHT, line=0)
+    p = Pen((54, 96))
+    w, h = 54, 96
+    c = w / 2
+    p.blob([("rect", [c - 3.5, 0.5, c + 3.5, h - 30], 3)], WOOD_SHADE, STRAP, off=(1.6, 0))
+    for y in (8, 30):
+        p.rect([c - 4.5, y, c + 4.5, y + 8], STRAP, radius=1.5, line=DETAIL)
+    p.blob([("rect", [c - 24, h - 38, c + 24, h - 2], 6)], IRON, IRON_SHADE, off=(3.5, 3))
+    p.blob([("rect", [c - 24, h - 38, c + 24, h - 29], 5)], IRON_SHADE, line=DETAIL)
+    p.blob([("rect", [c - 6, h - 29, c + 6, h - 2], 1.5)], IRON_SHADE, line=DETAIL)
+    for x in (c - 16, c + 16):
+        p.ellipse([x - 2.3, h - 19, x + 2.3, h - 14.4], IRON_LIGHT, line=DETAIL)
+    p.line([(c - 20, h - 25), (c - 20, h - 7)], IRON_LIGHT, 1.4)
     return p.finish()
 
 
 def draw_wand():
-    p = Pen(WEAPON)
-    w, h = WEAPON
-    p.rect([w / 2 - 2.5, 1, w / 2 + 2.5, 14], STRAP, radius=1.5)
-    p.ellipse([w / 2 - 3.5, 12, w / 2 + 3.5, 18], GOLD)
-    p.poly([(w / 2 - 2, 17), (w / 2 + 2, 17), (w / 2 + 1, h - 14), (w / 2 - 1, h - 14)], WOOD)
-    p.ellipse([w / 2 - 4.5, h - 17, w / 2 + 4.5, h - 8], ARCANE)
-    p.ellipse([w / 2 - 2.5, h - 15, w / 2, h - 12.5], ARCANE_LIGHT, line=0)
+    p = Pen((16, 44))
+    w, h = 16, 44
+    c = w / 2
+    p.rect([c - 2.8, 0.5, c + 2.8, 12], STRAP, radius=1.5, line=DETAIL)
+    p.blob([("ellipse", [c - 4, 10, c + 4, 16])], GOLD, GOLD_SHADE, off=(1, 1))
+    p.blob([("poly", [(c - 2.3, 15), (c + 2.3, 15), (c + 1.3, h - 13), (c - 1.3, h - 13)])], WOOD, WOOD_SHADE, off=(1, 0))
+    p.blob([("ellipse", [c - 6, h - 16, c + 6, h - 3])], ARCANE, ARCANE_SHADE, off=(2, 2))
+    p.ellipse([c - 3.5, h - 13.5, c - 0.5, h - 10.5], ARCANE_LIGHT, line=0)
     return p.finish()
 
 
-CATALYST = (24, 40)
-
-
 def draw_catalyst():
-    p = Pen(CATALYST)
-    w, h = CATALYST
-    p.rect([w / 2 - 2.5, 1, w / 2 + 2.5, 12], STRAP, radius=1.5)
-    p.chord([w / 2 - 8, 8, w / 2 + 8, 22], 0, 180, GOLD)
-    p.ellipse([w / 2 - 9, 14, w / 2 + 9, h - 4], ARCANE)
-    p.poly([(w / 2, 17), (w / 2 + 5, h / 2 + 5), (w / 2, h - 7), (w / 2 - 5, h / 2 + 5)], ARCANE_LIGHT)
-    p.ellipse([w / 2 - 6, 18, w / 2 - 3, 21], SHINE, line=0)
+    p = Pen((34, 44))
+    w, h = 34, 44
+    c = w / 2
+    p.rect([c - 2.8, 0.5, c + 2.8, 12], STRAP, radius=1.5, line=DETAIL)
+    p.blob([("chord", [c - 11, 8, c + 11, 24], 0, 180)], GOLD, GOLD_SHADE, off=(1.5, 1.5))
+    p.blob([("ellipse", [c - 12.5, 13, c + 12.5, h - 2])], ARCANE, ARCANE_SHADE, off=(3, 3))
+    p.poly([(c, 17), (c + 6.5, (13 + h) / 2 + 1), (c, h - 7), (c - 6.5, (13 + h) / 2 + 1)], ARCANE_LIGHT, line=DETAIL)
+    p.ellipse([c - 8, 18, c - 4, 22], SHINE, line=0)
     return p.finish()
 
 
