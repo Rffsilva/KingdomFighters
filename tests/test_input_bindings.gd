@@ -34,6 +34,7 @@ func _init() -> void:
 		test_menu_stick_direction,
 		test_gamepad_setup_learns_a_layout,
 		test_gamepad_setup_standard_triggers,
+		test_every_gamepad_confirms_menus,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -375,3 +376,14 @@ func test_gamepad_setup_standard_triggers() -> void:
 		setup.update(b, axes)
 		setup.update(buttons, axes)
 	_check(setup.entries.lefttrigger == "+a4", "the web build turns button 6 into axis 4")
+
+
+func test_every_gamepad_confirms_menus() -> void:
+	InputBindings.add_gamepad_ui_buttons()
+	for pad in [0, 1, 3]:
+		for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+			var event := InputEventJoypadButton.new()
+			event.device = pad
+			event.button_index = pair[1]
+			event.pressed = true
+			_check(event.is_action_pressed(pair[0]), "gamepad %d's %s is %s" % [pad, pair[1], pair[0]])

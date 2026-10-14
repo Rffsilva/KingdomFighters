@@ -24,6 +24,8 @@ enum Device { KEYBOARD, GAMEPAD }
 ## touch), or one gamepad by its device id (0 and up).
 const ANY_CONTROLLER := -2
 const KEYBOARD_CONTROLLER := -1
+## An input event's device for "every gamepad" (InputMap's ALL_DEVICES).
+const ALL_GAMEPADS := -1
 
 const SAVE_PATH := "user://bindings.cfg"
 ## How far a trigger or stick axis must go to count as pressed.
@@ -244,11 +246,13 @@ func sim_input(state: Dictionary) -> SimInput:
 
 
 ## Godot's menus confirm with Enter or Space only: add the gamepad's A to
-## confirm and B to back out.
+## confirm and B to back out, on every gamepad (a new event only matches
+## gamepad 0, and browsers often number a pad 1 or more).
 static func add_gamepad_ui_buttons() -> void:
 	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
 		var event := InputEventJoypadButton.new()
 		event.button_index = pair[1]
+		event.device = ALL_GAMEPADS
 		if not InputMap.action_has_event(pair[0], event):
 			InputMap.action_add_event(pair[0], event)
 
