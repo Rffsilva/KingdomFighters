@@ -15,7 +15,7 @@ Every Special, Super and Ultimate has a **type**: **Melee, Ranged, Magic, Holy o
 - **Magic** and **Holy** Skills are **spells**: they need a Magic or Holy weapon in hand (like staves and seals in Elden Ring) and scale with **that weapon's Magic or Holy scaling**, never with its attack damage.
 - **Neutral** Skills need no weapon: they have their own built-in stat scaling (e.g. a shout or a stomp scaling with Strength only).
 - This replaces the 2026-10-13 rule that Skills aren't tied to weapons. Stat requirements (below) still apply on top.
-- Weapons and archetypes still trade off: a **staff has below-average attack damage** but strong Magic scaling, so a Wizard deals **high spell damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big Melee Skills from a big weapon.
+- Weapons and archetypes still trade off: a **Magic Scythe has below-average attack damage** but strong Magic scaling, so a Wizard deals **high spell damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big Melee Skills from a big weapon.
 - **Dual wielding** (decided): a Skill uses both hands when both hold a weapon of its type, adding the two weapons' scalings (spells) or damages (attacks). See [weapons.md](weapons.md#dual-wielding-decided-2026-10-14).
 
 ### Requirement tiers
@@ -61,7 +61,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Examples**: *Arcane Orb* (I), *Blink* (II), *Arcane Nova* (III), Super *Arcane Barrage*, Ultimate *Singularity* (pulls everything in, then explodes).
 
 ### The Fencer (Precision, Pierce)
-- **Fantasy**: a duelist. Light armor, a rapier or spear, never where the hit lands.
+- **Fantasy**: a duelist. Light armor, a rapier or bow, never where the hit lands.
 - **Armor**: Glancing Blows (and dodge i-frames).
 - **Skills**: lunges, ripostes, quick shots, counters that trigger out of a dodge, cheap repeatable moves.
 - **Examples**: *Lunge* (I), *Riposte* (II, a counter stance), *Pinning Shot* (already in the game), Super *Thousand Cuts*, Ultimate *Perfect Duel* (a timed counter that triggers a cinematic flurry).
@@ -85,7 +85,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Examples**: *Fireball* (I), *Burning Charge* (II), Super *Super Fireball* (already in the game), Ultimate *Pyre* (a burning area that heals the Crusader inside it).
 
 ### The Druid (Strength / Intelligence, Nature)
-- **Fantasy**: a wild caster with a club or scythe. Roots, thorns and beasts.
+- **Fantasy**: a wild caster with a club or spear. Roots, thorns and beasts.
 - **Armor**: Armor + Barrier.
 - **Skills**: roots, thorn walls, poison, shapeshifts (a bear form for melee), summoned vines.
 - **Examples**: *Thorn Lash* (I), *Entangling Roots* (II), Super *Bear Form* (a timed transformation), Ultimate *Wrath of the Wild* (a forest erupts in an area).
@@ -103,9 +103,9 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Examples**: *Sacred Rune* (I, a delayed trap), *Ward* (II, Barrier to allies), Super *Scripture* (a zone that powers allies' Specials), Ultimate *Time Warp* (rewind 5 seconds, from the design's Ultimate examples).
 
 ### The Monk (Precision / Spirit, Lightning)
-- **Fantasy**: a martial artist with fist weapons and chains. Fast, fluid, charged with lightning.
+- **Fantasy**: a martial artist with sacred fists and a quarterstaff. Fast, fluid, charged with lightning.
 - **Armor**: Glancing Blows + Health regeneration.
-- **Skills**: rushes, uppercuts, lightning dashes, chains that pull, flurries.
+- **Skills**: rushes, uppercuts, lightning dashes, staff sweeps, flurries.
 - **Examples**: *Lightning Dash* (already in the game), *Dragon Punch* (already in the game), Super *Barrage* (already in the game), Ultimate *Thunder God* (already in the game).
 
 ## Existing Skills, mapped

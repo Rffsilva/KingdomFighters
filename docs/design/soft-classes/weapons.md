@@ -47,15 +47,15 @@ Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks
 | Stat(s) | Archetype | Damage type | Weapons |
 |---|---|---|---|
 | Strength | Barbarian | Blunt | Colossal Weapons, Hammers, Shields |
-| Intelligence | Wizard | Arcane | Staffs, Wands, Catalysts |
-| Precision | Fencer | Pierce | Crossbows, Rapiers, Spears |
+| Intelligence | Wizard | Arcane | Magic Scythes, Wands, Catalysts |
+| Precision | Fencer | Pierce | Crossbows, Rapiers, Bows |
 | Spirit | Cleric | Holy | Sceptres, Seals, Morning Stars |
 | Strength / Precision | Gladiator | Slash | Axes, Halberds |
 | Strength / Spirit | Crusader | Fire | Flails, Holy Shields |
-| Strength / Intelligence | Druid | Nature | Clubs, Scythes |
+| Strength / Intelligence | Druid | Nature | Clubs, Spears |
 | Intelligence / Precision | Assassin | Ice | Crystal Knives, Spellblades |
 | Intelligence / Spirit | Scholar | Sacred | Tomes, Scrolls |
-| Precision / Spirit | Monk | Lightning | Fist Weapons, Whips / Chains |
+| Precision / Spirit | Monk | Lightning | Sacred Fists, Quarterstaffs |
 
 The diagram calls the pure stats' lists **"common weapons"**: they're the usual picks, not the only ones.
 
@@ -71,14 +71,14 @@ The diagram calls the pure stats' lists **"common weapons"**: they're the usual 
 |---|---|---|---|
 | Round Shield | Melee | Strength: Shields | |
 | War Hammer, Greatmaul | Melee | Strength: Hammers, Colossal Weapons | |
-| Staff | Magic | Intelligence: Staffs | |
+| Staff | Magic | Intelligence: Magic Scythes | Replaces Staffs in the family list (2026-10-14); the built Staff stays until a Magic Scythe is made |
 | Wand, Catalyst | Magic | Intelligence: Wands, Catalysts | |
-| Spear | Melee | Precision: Spears | |
+| Spear | Melee | Strength / Intelligence: Spears (Druid) | Moved from the Fencer (2026-10-14) |
 | Sacred Mace | Melee and Holy | Spirit: Morning Stars | A mace is close to a morning star; or rename it |
 | Club | Melee | Strength / Intelligence: Clubs (Druid) | |
-| Fists | Melee | ? | Not in the diagram. Neutral default, or Monk (Fist Weapons)? |
+| Fists | Melee | ? | Neutral default, or Monk (Sacred Fists)? |
 | Arming Sword | Melee | ? | Swords aren't in the diagram. Gladiator (Slash)? |
-| Hunting Bow | Ranged | ? | Bows aren't in the diagram (crossbows are Precision). Precision? |
+| Hunting Bow | Ranged | Precision: Bows | Bows joined the Fencer (2026-10-14) |
 
 The scalings and weights of each are in [equipment-and-loot.md](../equipment-and-loot.md#weapon-types).
 
@@ -112,10 +112,10 @@ The user will give each weapon a unique description. To build one, these are the
 - Still open: which of these is the light, medium and heavy, and how heavy shields drain Stamina on block.
 
 ### Intelligence (Wizard, Arcane)
-**Staffs** (decided)
+**Magic Scythes** (decided 2026-10-14, replace Staffs). The details decided for Staffs carry over to the Magic Scythe until told otherwise (**Proposed**):
 - **Two-handed**: the Wizard's two-handed weapon, and its most **melee-focused** one.
 - **Light: melee. Medium: a mix of melee and ranged. Heavy: ranged.**
-- **Below-average attack damage.** A staff doesn't boost Skills: most Wizard Skills are spells, which scale only with stats (see [archetypes.md](archetypes.md#attacks-and-spells-decided)).
+- **Below-average attack damage.** A Magic Scythe doesn't boost Skills: most Wizard Skills are spells, which scale only with stats (see [archetypes.md](archetypes.md#attacks-and-spells-decided)).
 - Still open: the LT parry window, and what the medium's mix looks like (e.g. a strike that releases a short burst).
 
 **Wands** (decided)
@@ -143,10 +143,9 @@ The user will give each weapon a unique description. To build one, these are the
 - **No riposte** and **no bonus for hitting right after a dodge.**
 - Still open: the light, medium and heavy attacks.
 
-**Spears** (decided)
-- **Two-handed and scaling with Precision**: they can't be used one-handed, and **can't be used with a shield** or a second weapon.
-- **Medium: a spear swipe.** Slower than the other attacks, but good for clearing groups (area of effect).
-- Still open: the light and heavy attacks, the LT defense, and whether today's prototype Spear moveset is kept.
+**Bows** (decided 2026-10-14, replace Spears in the Fencer's list)
+- The built Hunting Bow is the starting point: ranged, two-handed.
+- Still open: the three attacks, the LT defense, whether it keeps the small Dexterity scaling it has today, and one-handed vs two-handed.
 
 ### Spirit (Cleric, Holy)
 **Sceptres**
@@ -168,7 +167,7 @@ The user will give each weapon a unique description. To build one, these are the
 
 **Halberds**
 - Two-handed: sweeping slashes and thrusts. Wide arcs that hit several enemies?
-- How is it different from a Spear (Precision) and a Colossal Weapon (Strength)?
+- How is it different from a Spear (Druid) and a Colossal Weapon (Strength)?
 
 ### Strength / Spirit (Crusader, Fire)
 **Flails**
@@ -185,9 +184,10 @@ The user will give each weapon a unique description. To build one, these are the
 - Already in the game (Melee). Keep today's moveset and add Nature?
 - What makes it a Druid weapon: roots, thorns, growth?
 
-**Scythes**
-- Two-handed, wide sweeps that pull in (like the Fists' heavy)?
-- Life steal or poison?
+**Spears** (decided, moved here from the Fencer on 2026-10-14)
+- **Two-handed**: they can't be used one-handed, and **can't be used with a shield** or a second weapon.
+- **Medium: a spear swipe.** Slower than the other attacks, but good for clearing groups (area of effect). (Decided while Spears were a Fencer weapon.)
+- Still open: the light and heavy attacks, the LT defense, whether today's prototype Spear moveset is kept, and **scaling and damage type**: they were decided as Precision (Pierce) when Spears were a Fencer weapon, but the Druid is Strength / Intelligence (Nature). Keep Precision scaling, or switch to the Druid's stats?
 
 ### Intelligence / Precision (Assassin, Ice)
 **Crystal Knives**
@@ -209,22 +209,19 @@ The user will give each weapon a unique description. To build one, these are the
 - How is a Scroll different from a Tome?
 
 ### Precision / Spirit (Monk, Lightning)
-**Fist Weapons**
+**Sacred Fists** (decided 2026-10-14, replace Fist Weapons)
 - Built on today's Fists moveset (light, hook, heavy)?
 - Lightning on hit or only on some moves?
 - Do bare Fists become a Monk weapon too?
 
-**Whips / Chains**
-- Long reach, thin hit. Do they pull enemies in or grab?
-- Whips and chains: one family or two different weapons?
+**Quarterstaffs** (decided 2026-10-14, replace Whips / Chains, which are dropped)
+- A Monk staff: two-handed? How is it different from a Magic Scythe (Wizard)?
+- Reach and sweeps, or fast and fluid like the rest of the Monk?
 
 ### Not in the diagram yet
 **Fists (default weapon)**
-- Neutral (no scaling), or a Monk weapon like Fist Weapons?
+- Neutral (no scaling), or a Monk weapon like Sacred Fists?
 
 **Arming Sword**
 - Which family: Gladiator (Slash), a Precision blade, or does it go away?
 - Should swords be a family of their own somewhere?
-
-**Hunting Bow**
-- Which family: Precision (with Crossbows)? Keep the small Dexterity scaling it has today?
