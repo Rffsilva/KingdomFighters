@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## The Versus mode's two select screens, over a VersusSetup:
 ## - Sides: each controller (keyboard and touch, every gamepad) moves left to
-##   P1 or right to P2. Sides left empty are played by the AI.
+##   P1 or right to P2. Sides left empty are played by the AI. The main
+##   controller sets the round wins that take the match (up / down).
 ## - Characters: each side picks one of the presets. A controller picks for
 ##   its own side; the main controller then picks for the AI sides.
 ## Every controller steers its own choices with its own inputs (arrows or the
@@ -129,6 +130,10 @@ func _command(c: int, action: String) -> void:
 				setup.move(c, -1)
 			"ui_right":
 				setup.move(c, 1)
+			"ui_up":
+				setup.cycle_rounds(c, 1)
+			"ui_down":
+				setup.cycle_rounds(c, -1)
 			"ui_accept":
 				show_characters()
 				return
@@ -204,8 +209,18 @@ func _build_sides() -> void:
 			cell.button_pressed = here
 			cell.flat = not here
 			grid.add_child(cell)
-	_content.add_child(_centered("Left / right: move   Enter / %s: continue   Esc / %s: back" %
-		[Gamepads.button_name(JOY_BUTTON_A), Gamepads.button_name(JOY_BUTTON_B)], 15))
+	var rounds := _button("Match:  < first to %d round win%s >" % [setup.rounds_to_win,
+		"" if setup.rounds_to_win == 1 else "s"], func():
+		setup.cycle_rounds(setup.main_controller, 1)
+		_rebuild())
+	rounds.custom_minimum_size = Vector2(360, 44)
+	var rounds_row := HBoxContainer.new()
+	rounds_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	rounds_row.add_child(rounds)
+	_content.add_child(rounds_row)
+	_content.add_child(_centered("Left / right: move   Up / down (%s): rounds   Enter / %s: continue   Esc / %s: back" %
+		[controller_name(setup.main_controller), Gamepads.button_name(JOY_BUTTON_A),
+		Gamepads.button_name(JOY_BUTTON_B)], 15))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)

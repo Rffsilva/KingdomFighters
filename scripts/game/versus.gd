@@ -1,8 +1,10 @@
 extends Node2D
 ## Versus: a 1 vs 1 match. Side select, then character select (the presets),
 ## then the fight. Each side is played by its own controller, or by the AI
-## when no controller took it. The match ends on a KO: Rematch, Character
-## select or Main menu. Esc, the gamepad's Menu button or the touch Menu
+## when no controller took it. A match is played in rounds: a KO wins the
+## round, and the first side to the round wins picked on side select takes
+## the match (Rematch, Character select or Main menu). Each side's Super gauge
+## carries over from one round to the next. Esc, the gamepad's Menu button or the touch Menu
 ## button pauses.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -19,7 +21,7 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 ## Where each side starts, and which way it faces.
 const START_POS := [Vector2i(-120, 0), Vector2i(120, 0)]
 const START_FACING := [0, 4]
-## Ticks between the KO and the end-of-match menu.
+## Ticks between the KO and the next round, or the end-of-match menu.
 const END_DELAY := 120
 
 ## The controller that started Versus (set by the main menu). It picks the
@@ -34,8 +36,11 @@ var select: VersusSelect
 ## Per side: the bindings of its controller, or null for the AI.
 var side_bindings: Array[InputBindings] = [null, null]
 var _fighting := false
-## Ticks since the match was decided, or -1 while it's on.
+## Ticks since the round was decided, or -1 while it's on.
 var _over_ticks := -1
+## Per side: rounds won this match. And the round being played (from 1).
+var wins: Array[int] = [0, 0]
+var round_number := 1
 
 var _menu: CanvasLayer
 var _menu_title: Label
@@ -103,6 +108,13 @@ static func dress(f: FighterStats, p: FighterStats) -> void:
 
 ## Starts a match with the sides and fighters picked.
 func _start_fight() -> void:
+	wins = [0, 0]
+	round_number = 1
+	_start_round([0, 0])
+
+
+## Starts a round, each side's Super gauge at `gauges` (milli).
+func _start_round(gauges: Array) -> void:
 	select.visible = false
 	# A new seed each match: the AI plays differently, but the match itself
 	# stays deterministic.
@@ -130,9 +142,13 @@ func _start_fight() -> void:
 				touch.fighter = side
 				touch.visible = touch.wants_visible()
 		sim.add_fighter(stats, START_POS[side], START_FACING[side])
+		sim.fighters[side].super_milli = mini(gauges[side], sim.super_max_milli())
 		names.append("P%d  %s%s" % [side + 1, stats.display_name, "  (AI)" if c == VersusSetup.NOBODY else ""])
 	view.sim = sim
 	view.versus_names = names
+	view.round_wins = wins
+	view.rounds_to_win = setup.rounds_to_win
+	view.round_number = round_number
 	view.banner = ""
 	view.clear_popups()
 	touch.sim = sim
@@ -151,19 +167,40 @@ func _physics_process(_delta: float) -> void:
 	_check_ko()
 
 
-## A KO ends the match: the banner shows the winner (or a draw), then the
-## end-of-match menu opens.
+## A KO ends the round: the banner shows who won it (a double KO is a draw,
+## won by nobody). Then the next round starts, or the end-of-match menu
+## opens once a side has the round wins it needs.
 func _check_ko() -> void:
 	if _over_ticks >= 0:
 		_over_ticks += 1
 		if _over_ticks == END_DELAY:
-			_open_menu()
+			if match_winner() != -1:
+				_open_menu()
+			else:
+				round_number += 1
+				_start_round(sim.fighters.map(func(f): return f.super_milli))
 		return
 	var down := sim.fighters.map(func(f): return f.status == FighterState.Status.KO)
 	if not down.has(true):
 		return
 	_over_ticks = 0
-	view.banner = "Draw" if not down.has(false) else "P%d wins" % (2 if down[0] else 1)
+	if not down.has(false):
+		view.banner = "Draw"
+		return
+	var winner := 1 if down[0] else 0
+	wins[winner] += 1
+	if match_winner() != -1:
+		view.banner = "P%d wins  %d - %d" % [winner + 1, wins[0], wins[1]]
+	else:
+		view.banner = "P%d wins round %d" % [winner + 1, round_number]
+
+
+## The side that has won the match, or -1 while it's on.
+func match_winner() -> int:
+	for side in VersusSetup.SIDES:
+		if wins[side] >= setup.rounds_to_win:
+			return side
+	return -1
 
 
 func _input(event: InputEvent) -> void:
@@ -176,7 +213,7 @@ func _input(event: InputEvent) -> void:
 	var back: bool = _menu.visible and event.is_action_pressed("ui_cancel")
 	if toggle or back:
 		if _menu.visible:
-			if _over_ticks < 0:
+			if match_winner() == -1:
 				_close_menu()
 		else:
 			_open_menu()
@@ -238,9 +275,9 @@ func _menu_button(column: VBoxContainer, text: String, on_press: Callable) -> Bu
 	return b
 
 
-## Pauses. After a KO it's the end-of-match menu: no Resume.
+## Pauses. Once the match is won it's the end-of-match menu: no Resume.
 func _open_menu() -> void:
-	var over := _over_ticks >= 0
+	var over := match_winner() != -1
 	_menu_title.text = view.banner if over else "Paused"
 	_resume.visible = not over
 	_menu.visible = true

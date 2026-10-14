@@ -29,6 +29,7 @@ func _init() -> void:
 		test_versus_main_picks_for_ai,
 		test_versus_two_players_pick_their_own,
 		test_versus_back,
+		test_versus_rounds,
 		test_playstation_layouts_are_known,
 		test_hat_axis_dpad,
 		test_menu_stick_direction,
@@ -488,3 +489,16 @@ func test_versus_players_pick_their_gamepad_preset() -> void:
 	v.confirm(1)
 	v.cycle_controls(1, 1)
 	_check(v.controls[1] == "arcade", "a picked side keeps its preset")
+
+
+func test_versus_rounds() -> void:
+	var v := VersusSetup.new(KB, 2)
+	v.set_controllers([KB, 0])
+	_check(v.rounds_to_win == 2, "a match is first to 2 round wins by default")
+	v.cycle_rounds(0, 1)
+	_check(v.rounds_to_win == 2, "only the main controller sets the rounds")
+	v.cycle_rounds(KB, 1)
+	_check(v.rounds_to_win == 3, "up: first to 3")
+	v.cycle_rounds(KB, 1)
+	v.cycle_rounds(KB, 1)
+	_check(v.rounds_to_win == 1, "the choices wrap: 5, then 1")

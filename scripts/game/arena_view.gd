@@ -72,6 +72,11 @@ var bindings: InputBindings
 ## Versus: each side's name, shown over its bars (P1 left, P2 right) in place
 ## of the Training Room's HUD. Empty in the Training Room.
 var versus_names: Array[String] = []
+## Versus: each side's round wins, the wins that take the match, and the
+## round being played.
+var round_wins: Array[int] = []
+var rounds_to_win := 0
+var round_number := 0
 ## Big text across the middle of the arena (e.g. "P1 wins"), or "".
 var banner := ""
 var _popups: Array[Dictionary] = []
@@ -768,6 +773,20 @@ func _draw_versus_hud() -> void:
 		if f.buff:
 			_text(Vector2(x, 156), "%s  %.1f s" % [f.buff.display_name.to_upper(), f.buff_ticks / 60.0],
 				16, _buff_color(f.buff).lightened(0.3))
+		# Round wins: one pip per win needed, filled once won, growing out
+		# from the middle.
+		if side < round_wins.size():
+			for k in rounds_to_win:
+				var center := Vector2(610 - k * 20 if side == 0 else 670 + k * 20, 56)
+				draw_circle(center, 7, STYLE.ink)
+				if k < round_wins[side]:
+					draw_circle(center, 6, STYLE.grace)
+				else:
+					draw_arc(center, 6, 0, TAU, 16, Color(STYLE.bone, 0.6), 1.5)
+	if round_number > 0:
+		var text := "Round %d" % round_number
+		var width := _title_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		_title(Vector2(640 - width / 2, 34), text, 22, STYLE.grace)
 
 
 ## Keyboard / gamepad names of an action's binding, e.g. "J / RB".
