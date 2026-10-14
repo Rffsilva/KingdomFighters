@@ -22,3 +22,5 @@ mana_cost = 30
 area_radius = 60
 push_distance = 40
 push_frames = 10
+requires_strength = 10
+requires_precision = 10

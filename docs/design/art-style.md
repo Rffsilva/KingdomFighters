@@ -100,7 +100,7 @@ Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear
 ## Defenses (Proposed)
 How the 4 defenses ([defenses.md](soft-classes/defenses.md)) could show on the HUD and on the fighter:
 - **Armor**: a thin iron rim on the Health bar; hits on an armored fighter spark gray.
-- **Barrier**: a translucent violet-blue shell around the fighter, cracking as it takes damage; its own bar above Health.
+- **Barrier**: a translucent violet-blue shell around the fighter, cracking as it takes damage; its own bar above Health. Built (2026-10-14): a violet band over the top of the Health bars (`ArtStyle.barrier`); the shell isn't drawn yet.
 - **Glancing Blows**: the lost Health stays as a pale **gray** segment that decays (like Bloodborne's rally), regained by hitting back.
 - **Health regeneration**: a soft gold pulse on the Health bar while it regenerates.
 
@@ -138,8 +138,10 @@ Built (2026-10-13):
   - Every effect and state tint color (flash, hitboxes, arrows, hitstun, blockstun, startup, recovery, invulnerable) now comes from the `ArtStyle` (groups Effects and State tints), so nothing in the arena view is hard-coded.
 - Attack motions (2026-10-13): a `wrist` key per motion lets the weapon follow the arm. Overhead smashes (hammer, maul, chop, smite, slam) raise the weapon high in SF and land it on the target in AF; sweeps wind up to the side and swing wide.
 - Archetype gear (2026-10-13): the presets get their own looks. The Wizard wears a violet bent-cone hat with a gold band and crystal star, and a violet hooded robe with gold trim. The Barbarian wears an ochre vest with a fur mantle and bone toggles.
+- Archetype gear (2026-10-14): full sets for both presets. The Barbarian's **Warlord** set adds a horned iron helm with a fur trim, iron bracers with fur cuffs over hide mittens, and iron greaves (hide trousers with iron shin plates and fur at the top of the boots). The Wizard's **Arcane** set adds spellweave gloves (long violet gloves with a gold band and a wrist crystal) and arcane leggings (violet cloth with gold bands below the knee).
+- Barrier color (2026-10-14): `barrier` in the `ArtStyle` palette (a pale violet), used for the Barrier band on the Health bars.
 
 - Animation (2026-10-13): a real walk cycle (legs swing from the hip, the trailing foot lifts), body bob, arm swing, idle breathing, lean into attacks and away from hits, squash on hit and stretch in AF, eased poses and a smear behind swings (see [art.md](art.md)). State tints are softer, and the hit flash lasts only the hit freeze.
 - Weapon motions (2026-10-13): two-handed weapons (Spear, Staff) are held in both hands, and the bow sits in the off hand while the main hand draws. Every weapon attack, Special, Super and Ultimate has its own motion: jabs and hooks, club bashes, spear thrusts, sword slashes, staff sweeps, mace smites, bow draws, casts, bursts, slams, spins and prayers (`motions` in `rig.tres`).
 
-Not built yet: family color swaps, archetype gear, environment art, defenses on the HUD, ink splashes, blinking.
+Not built yet: family color swaps, archetype gear for the other 8 archetypes, environment art, the other defenses on the HUD (only the Barrier is shown), ink splashes, blinking.

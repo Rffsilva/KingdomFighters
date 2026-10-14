@@ -90,11 +90,13 @@ static func dress(f: FighterStats, p: FighterStats) -> void:
 	f.specials_2 = p.specials_2.duplicate()
 	f.supers_2 = p.supers_2.duplicate()
 	f.ultimate_2 = p.ultimate_2
-	f.strength = p.strength
-	f.dexterity = p.dexterity
-	f.endurance = p.endurance
-	f.intelligence = p.intelligence
-	f.precision = p.precision
+	f.level = p.level
+	for key in [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity", &"endurance",
+			&"carry_weight"]:
+		f.set(key, p.get(key))
+	f.learned_specials = p.learned_specials.duplicate()
+	f.learned_supers = p.learned_supers.duplicate()
+	f.learned_ultimates = p.learned_ultimates.duplicate()
 
 
 ## Starts a match with the sides and fighters picked.

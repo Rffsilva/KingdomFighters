@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/prismatic_ray_beam.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"prismatic_ray"
+display_name = "Prismatic Ray"
+required_class = 2
+kind = 0
+startup = 12
+active = 2
+recovery = 34
+stamina_cost = 0
+damage = 7
+hitstun = 26
+blockstun = 10
+poise = 3
+hitstop = 4
+push_distance = 8
+push_frames = 3
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 12
+projectile = ExtResource("2_projectile")
+requires_intelligence = 55

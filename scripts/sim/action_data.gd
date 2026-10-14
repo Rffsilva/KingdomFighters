@@ -13,9 +13,9 @@ enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }
 ## Place in the gatling chain: light → medium → heavy. NONE = not part of it.
 enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 
-## Weapon classes. A weapon has one; a Special, Super or Ultimate of a class
-## needs a weapon of that class in hand. NONE = a Neutral Skill (any weapon).
-## Skills are called Martial (MELEE), Magic, Incantations (HOLY) and Ranged.
+## Weapon and Skill types. A weapon has one or more; a Special, Super or
+## Ultimate of a type needs a weapon of that type in hand. NONE = a Neutral
+## Skill (no weapon needed).
 enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 
 @export var id: StringName
@@ -57,12 +57,29 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var rehit_interval := 0
 @export var gatling_slot: GatlingSlot = GatlingSlot.NONE
 
-@export_group("Class")
-## Specials, Supers and Ultimates: the weapon class needed in hand (in either
-## hand of the current weapon set) to start it, and whose weapon it scales
-## with. NONE = Neutral: any weapon, scales with the main hand's weapon.
-## Follow-ups (next_action) share their action's class.
+@export_group("Type")
+## Specials, Supers and Ultimates: the weapon type needed in hand (in either
+## hand of the current weapon set) to start it. Melee and Ranged Skills are
+## attacks, Magic and Holy Skills spells; both scale with the held weapons'
+## scaling of that type, added up when both hands hold one (dual wielding).
+## NONE = Neutral: no weapon needed, scales with own_scaling.
+## Follow-ups (next_action) share their action's type.
 @export var required_class: WeaponClass = WeaponClass.NONE
+## A weapon's own attacks: which of the weapon's scalings they use. NONE =
+## the weapon's first type (e.g. a staff's melee swing uses its Magic scaling).
+@export var scaling_type: WeaponClass = WeaponClass.NONE
+## Neutral Skills: their built-in stat scaling (none = no scaling).
+@export var own_scaling: StatScaling
+
+@export_group("Requirements")
+## Specials, Supers and Ultimates: the stat points needed to learn and use
+## the Skill (see docs/design/soft-classes/archetypes.md). Shown in the
+## training menu; the sim doesn't enforce them yet.
+@export var requires_strength := 0
+@export var requires_intelligence := 0
+@export var requires_precision := 0
+@export var requires_spirit := 0
+@export var requires_dexterity := 0
 
 @export_group("Special")
 ## Specials (X, B, Y) cost Mana as well as Stamina, deal Special damage (which
@@ -144,6 +161,31 @@ func has_melee_hitbox() -> bool:
 	return kind == Kind.ATTACK and projectile == null and not no_hitbox
 
 
+## The Skill's stat requirements, as [stat name, points] pairs (only the
+## ones above 0).
+func requirements() -> Array:
+	var out := []
+	for pair in [["Str", requires_strength], ["Int", requires_intelligence], ["Prec", requires_precision],
+			["Spirit", requires_spirit], ["Dex", requires_dexterity]]:
+		if pair[1] > 0:
+			out.append(pair)
+	return out
+
+
+## Whether `s` has the stats this Skill requires.
+func requirements_met(s: FighterStats) -> bool:
+	return (s.strength >= requires_strength and s.intelligence >= requires_intelligence
+		and s.precision >= requires_precision and s.spirit >= requires_spirit
+		and s.dexterity >= requires_dexterity)
+
+
+func requirements_text() -> String:
+	var parts := PackedStringArray()
+	for pair in requirements():
+		parts.append("%s %d" % pair)
+	return " / ".join(parts)
+
+
 func total_frames() -> int:
 	return startup + active + recovery
 
@@ -152,12 +194,11 @@ func frame_data_text() -> String:
 	return "%d / %d / %d" % [startup, active, recovery]
 
 
-## The class's name as Skills show it: Martial, Magic, Incantation, Ranged
-## or Neutral.
+## The type's name as Skills show it: Neutral, Melee, Magic, Holy or Ranged.
 static func skill_class_name(c: WeaponClass) -> String:
-	return ["Neutral", "Martial", "Magic", "Incantation", "Ranged"][c]
+	return ["Neutral", "Melee", "Magic", "Holy", "Ranged"][c]
 
 
-## The class's name as weapons show it: Melee, Magic, Holy or Ranged.
+## The type's name as weapons show it: Melee, Magic, Holy or Ranged.
 static func weapon_class_name(c: WeaponClass) -> String:
 	return ["None", "Melee", "Magic", "Holy", "Ranged"][c]

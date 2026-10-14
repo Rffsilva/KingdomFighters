@@ -2,6 +2,8 @@
 
 Part of the [Soft Class System](README.md). **Defenses come from armor, not from stats** (decided 2026-10-14, similar to Path of Exile). There are four defenses, one per combat stat, and **one armor type per stat** that gives it. Every fighter can have any of them (players, enemies and bosses alike, so PvP stays symmetric). At no armor, a fighter has only base Health.
 
+**Built** (2026-10-14): **Plate** and **Arcane** armor (with the Barrier) are in the sim, as `ArmorData.armor_type`, `requirement` and `barrier`. **Duelist**, **Vestments** and the hybrid armor types are not built. Untyped pieces from before the armor types (the Normal leather set, the Brigand Chief's Iron Helm) have no requirement and keep their defense.
+
 | Armor type | Requires | Defense it gives | Good against | Weak against |
 |---|---|---|---|---|
 | **Plate** (**Proposed** name) | **Strength** | **Armor** | Everything, a steady cut on every hit | Nothing in particular, but it's the heaviest |
@@ -16,6 +18,7 @@ Part of the [Soft Class System](README.md). **Defenses come from armor, not from
 - This makes **defense an active choice** (spend points on Carry Weight to be tankier) while keeping each defense's identity.
 - **Proposed**: a piece's stat requirement grows with its weight and material tier (e.g. light Arcane gloves need Int 10, a heavy Arcane robe Int 40). Meeting the requirement is a gate only: the stat doesn't make the defense stronger.
 - **Proposed**: a set mixes freely, so a fighter can wear a Barrier helm with Plate pants if they meet both requirements.
+- **Built**: a piece below its requirement gives nothing (no defense, no Barrier), but its weight still counts. The two built sets are **Warlord** (Plate, worn by the Barbarian preset) and **Arcane** (worn by the Wizard preset); see [equipment-and-loot.md](../equipment-and-loot.md).
 
 | Hybrid armor (**Proposed** name) | Archetype | Requires | Defenses | Look |
 |---|---|---|---|---|
@@ -29,13 +32,14 @@ Part of the [Soft Class System](README.md). **Defenses come from armor, not from
 Hybrid armor gives both defenses at about half strength each, so it feels like a middle ground.
 
 ## Armor (Plate, Strength)
-- **Already in the game**: armor pieces have defense, and damage taken is multiplied by `100 / (100 + total defense)` (see [equipment-and-loot.md](../equipment-and-loot.md)). In this design, only Plate (and its hybrids) gives this defense.
+- **Already in the game**: armor pieces have defense, and damage taken is multiplied by `100 / (100 + total defense)` (see [equipment-and-loot.md](../equipment-and-loot.md)). In this design, only Plate (and its hybrids) gives this defense. Built: Plate pieces need Strength (the Warlord set needs Str 10 to 40 per piece).
 - The most reliable defense: it works on every hit, all the time, with no timing or upkeep.
 
 ## Barrier (Arcane armor, Intelligence)
 The user's definition: **a fast-recharging shield on top of Health that recovers when you don't take damage for a while. It doesn't protect from big hits: a hit bigger than the Barrier breaks it and the rest goes into Health, so a Wizard can still be one-shot.**
-- Shown as a separate bar **over the Health bar**.
-- **Max Barrier** is the total from the armor worn. **Proposed**: e.g. 5 per light piece, up to 20 per heavy piece.
+- **Built** (2026-10-14) with the numbers below. Every one is a variable in `StatRules` (Barrier group).
+- Shown as a separate bar **over the Health bar** (built: a violet band over the Health bars, `ArtStyle.barrier`).
+- **Max Barrier** is the total from the armor worn. **Proposed**: e.g. 5 per light piece, up to 20 per heavy piece. Built: the Arcane set gives 8 / 5 / 20 / 12 (45 in all).
 - Damage hits the **Barrier first**; Health only once the Barrier is empty.
 - **Regeneration**: after a delay with **no damage taken** (**Proposed**: 4 seconds, 240 ticks), the Barrier refills quickly (**Proposed**: full in 2 seconds). Any damage, even 1 point, resets the delay.
 - **Overflow**: the hit that **breaks** the Barrier passes the rest of its damage into Health (a variable: overflow %, default 100%). The Barrier soaks pokes and chip damage, not big hits.
@@ -67,7 +71,7 @@ The user's definition: **part of the damage taken becomes gray health. Gray heal
 
 ## Blocking, parrying and dodging
 - Unchanged: **parry** and **block** stop a hit (blockstun, no damage), the **dodge** is immune during its AF.
-- **Proposed**: a blocked hit triggers nothing (no Barrier delay reset, no gray health), since no damage was taken.
+- **Proposed**: a blocked hit triggers nothing (no Barrier delay reset, no gray health), since no damage was taken. Built that way for the Barrier.
 
 ## Open questions
 1. **Armor type names**: Plate, Arcane, Duelist and Vestments, and the hybrid names, are proposals.

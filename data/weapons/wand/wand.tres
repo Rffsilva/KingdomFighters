@@ -9,15 +9,15 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-intelligence = 100
-precision = 20
+intelligence = 60
+precision = 10
 
 [resource]
 script = ExtResource("1_script")
 id = &"wand"
+weight = 1
 display_name = "Wand"
-weapon_class = 2
-scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
+magic_scaling = SubResource("StatScaling_1")
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")
 heavy_attack = ExtResource("4_heavy_attack")

@@ -51,7 +51,7 @@
 - **Left side: a stick** that appears wherever the thumb lands.
 - **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y top, X left, B right, A bottom), with LB and RB above it and LT and RT above those.
 - **Each two-button move has its own button between its two buttons** (no chords on touch): Super 1 between A and X, Super 2 between B and Y, the Ultimate between LB and RB, the weapon swap between LT and RT. Supers and the Ultimate have gold rims.
-- **Each button shows its pad name and what it does with the loadout in hand**: Light, Medium, Heavy, Parry (or Block with a shield), Dodge, and the names of the Specials, Supers and Ultimate of the weapon set in hand. A Skill whose weapon class isn't in hand, or an empty slot, is dimmed.
+- **Each button shows its pad name and what it does with the loadout in hand**: Light, Medium, Heavy, Parry (or Block with a shield), Dodge, and the names of the Specials, Supers and Ultimate of the weapon set in hand. A Skill whose weapon type isn't in hand, or an empty slot, is dimmed.
 - Menu and Reset (View) buttons.
 - **Landscape**: the controls lie over the game.
 - **Portrait**: the game sits at the top and the controls on a panel below it, like a handheld console.

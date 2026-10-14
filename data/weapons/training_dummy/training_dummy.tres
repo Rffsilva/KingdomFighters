@@ -11,6 +11,7 @@ strength = 100
 [resource]
 script = ExtResource("1_script")
 id = &"training_dummy"
+weight = 0
 display_name = "Training Dummy"
-scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
+melee_scaling = SubResource("StatScaling_1")
 light_attack = ExtResource("2_strike")

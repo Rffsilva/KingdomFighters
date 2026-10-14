@@ -2,6 +2,9 @@ class_name SimConfig
 extends Resource
 ## Global combat tunables.
 
+## What levels and stats do. Empty = the StatRules defaults.
+@export var stat_rules: StatRules
+
 ## How many frames early a button can be pressed and still come out on the
 ## first frame it's allowed (SF6 style: 4 early = a 5-frame window).
 @export var input_buffer_frames_early := 4

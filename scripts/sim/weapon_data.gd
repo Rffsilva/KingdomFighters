@@ -12,16 +12,19 @@ extends Resource
 ## Shields go in the off hand. Their defense can be held into a block.
 @export var is_shield := false
 
-@export_group("Class")
-## Melee (Strength, Martial Skills), Magic (staves and wands: Intelligence,
-## Magic Skills), Holy (Incantations) or Ranged (bows: Precision). Its
-## Skills need a weapon of the class in hand.
-@export var weapon_class: ActionData.WeaponClass = ActionData.WeaponClass.MELEE
-## How damage grows with the wielder's stats: its own attacks, and the
-## Skills that scale with it. With several entries, the one that gives the
-## most is used (a Holy weapon: Strength + Endurance or Endurance +
-## Intelligence).
-@export var scaling: Array[StatScaling] = []
+## Counts toward equip weight, limited by carry capacity.
+@export var weight := 0
+
+@export_group("Types")
+## A weapon has a type for each scaling set here: Melee, Ranged, Magic and/or
+## Holy, each with its own stat weights. A Skill of a type needs a weapon of
+## that type in hand. Melee and Ranged scalings power attacks (the weapon's
+## own, and Melee and Ranged Skills); Magic and Holy scalings power spells
+## (Magic and Holy Skills), like Elden Ring staves and seals.
+@export var melee_scaling: StatScaling
+@export var ranged_scaling: StatScaling
+@export var magic_scaling: StatScaling
+@export var holy_scaling: StatScaling
 
 @export_group("Moves")
 ## RB
@@ -34,14 +37,52 @@ extends Resource
 @export var defense: ActionData
 
 
-## The damage bonus of this weapon for `s`'s stats, in hundredths of a
-## percent: the best of its scaling entries.
-func scaling_bonus(s: FighterStats) -> int:
-	var best := 0
-	for entry in scaling:
-		if entry:
-			best = maxi(best, entry.bonus(s))
-	return best
+## The scaling of type `c` (an ActionData.WeaponClass), or null if the
+## weapon isn't of that type.
+func scaling_of(c: int) -> StatScaling:
+	match c:
+		ActionData.WeaponClass.MELEE:
+			return melee_scaling
+		ActionData.WeaponClass.RANGED:
+			return ranged_scaling
+		ActionData.WeaponClass.MAGIC:
+			return magic_scaling
+		ActionData.WeaponClass.HOLY:
+			return holy_scaling
+	return null
+
+
+func has_type(c: int) -> bool:
+	return scaling_of(c) != null
+
+
+## The weapon's types, in the order Melee, Ranged, Magic, Holy.
+func types() -> Array[int]:
+	var out: Array[int] = []
+	for c in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED,
+			ActionData.WeaponClass.MAGIC, ActionData.WeaponClass.HOLY]:
+		if has_type(c):
+			out.append(c)
+	return out
+
+
+## The type its attacks use when they don't name one: its first type.
+func primary_type() -> int:
+	var t := types()
+	return t[0] if not t.is_empty() else ActionData.WeaponClass.NONE
+
+
+## The damage bonus (hundredths of a percent) of its type `c` for `s`.
+func scaling_bonus(c: int, s: FighterStats, rules: StatRules) -> int:
+	var sc := scaling_of(c)
+	return sc.bonus(s, rules) if sc else 0
+
+
+func types_text() -> String:
+	var names := PackedStringArray()
+	for c in types():
+		names.append(ActionData.weapon_class_name(c))
+	return " / ".join(names)
 
 
 ## Whether the weapon gives action `a` (one of its moves, or its guard counter).

@@ -5,39 +5,61 @@
 [ext_resource type="Resource" path="res://data/weapons/wand/wand.tres" id="3_wand"]
 [ext_resource type="Resource" path="res://data/weapons/catalyst/catalyst.tres" id="4_catalyst"]
 [ext_resource type="Resource" path="res://data/weapons/staff/staff.tres" id="5_staff"]
-[ext_resource type="Resource" path="res://data/armor/leather/gloves.tres" id="6_gloves"]
-[ext_resource type="Resource" path="res://data/armor/arcane/arcane_robe.tres" id="7_chest"]
-[ext_resource type="Resource" path="res://data/armor/arcane/wizard_hat.tres" id="a1_hat"]
-[ext_resource type="Resource" path="res://data/armor/leather/pants.tres" id="8_pants"]
-[ext_resource type="Resource" path="res://data/specials/magic_missile.tres" id="9_magic_missile"]
-[ext_resource type="Resource" path="res://data/specials/blink.tres" id="10_blink"]
-[ext_resource type="Resource" path="res://data/specials/arcane_orb.tres" id="11_arcane_orb"]
-[ext_resource type="Resource" path="res://data/supers/arcane_barrage.tres" id="12_arcane_barrage"]
-[ext_resource type="Resource" path="res://data/supers/super_fireball.tres" id="13_super_fireball"]
-[ext_resource type="Resource" path="res://data/supers/singularity.tres" id="14_singularity"]
-[ext_resource type="Resource" path="res://data/specials/fireball.tres" id="15_fireball"]
-[ext_resource type="Resource" path="res://data/specials/arcane_nova.tres" id="16_arcane_nova"]
-[ext_resource type="Resource" path="res://data/specials/arcane_rune.tres" id="17_arcane_rune"]
-[ext_resource type="Resource" path="res://data/supers/meteor.tres" id="18_meteor"]
-[ext_resource type="Resource" path="res://data/supers/arcane_storm.tres" id="19_arcane_storm"]
-[ext_resource type="Resource" path="res://data/supers/archmage.tres" id="20_archmage"]
-[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="21_dodge"]
+[ext_resource type="Resource" path="res://data/armor/arcane/wizard_hat.tres" id="6_wizard_hat"]
+[ext_resource type="Resource" path="res://data/armor/arcane/spellweave_gloves.tres" id="7_spellweave_gloves"]
+[ext_resource type="Resource" path="res://data/armor/arcane/arcane_robe.tres" id="8_arcane_robe"]
+[ext_resource type="Resource" path="res://data/armor/arcane/arcane_leggings.tres" id="9_arcane_leggings"]
+[ext_resource type="Resource" path="res://data/specials/magic_missile.tres" id="10_magic_missile"]
+[ext_resource type="Resource" path="res://data/specials/blink.tres" id="11_blink"]
+[ext_resource type="Resource" path="res://data/specials/arcane_orb.tres" id="12_arcane_orb"]
+[ext_resource type="Resource" path="res://data/supers/arcane_barrage.tres" id="13_arcane_barrage"]
+[ext_resource type="Resource" path="res://data/supers/prismatic_ray.tres" id="14_prismatic_ray"]
+[ext_resource type="Resource" path="res://data/supers/singularity.tres" id="15_singularity"]
+[ext_resource type="Resource" path="res://data/specials/arcane_lance.tres" id="16_arcane_lance"]
+[ext_resource type="Resource" path="res://data/specials/arcane_nova.tres" id="17_arcane_nova"]
+[ext_resource type="Resource" path="res://data/specials/arcane_rune.tres" id="18_arcane_rune"]
+[ext_resource type="Resource" path="res://data/supers/meteor.tres" id="19_meteor"]
+[ext_resource type="Resource" path="res://data/supers/arcane_storm.tres" id="20_arcane_storm"]
+[ext_resource type="Resource" path="res://data/supers/archmage.tres" id="21_archmage"]
+[ext_resource type="Resource" path="res://data/specials/spark.tres" id="22_spark"]
+[ext_resource type="Resource" path="res://data/specials/repulse.tres" id="23_repulse"]
+[ext_resource type="Resource" path="res://data/specials/mana_surge.tres" id="24_mana_surge"]
+[ext_resource type="Resource" path="res://data/specials/arcane_beam.tres" id="25_arcane_beam"]
+[ext_resource type="Resource" path="res://data/supers/mirror_step.tres" id="26_mirror_step"]
+[ext_resource type="Resource" path="res://data/supers/time_slip.tres" id="27_time_slip"]
+[ext_resource type="Resource" path="res://data/supers/starfall.tres" id="28_starfall"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="29_dodge"]
 
 [resource]
 script = ExtResource("1_script")
 display_name = "Wizard"
-intelligence = 30
+max_health = 100
+max_stamina = 100
+health_regen_per_second = 1
+stamina_regen_per_second = 30
+max_mana = 100
+mana_regen_per_second = 3
+move_speed = 150
+body_radius = 16
+level = 30
+intelligence = 65
+precision = 20
+dexterity = 30
+endurance = 30
 weapon = ExtResource("3_wand")
 off_hand = ExtResource("4_catalyst")
 weapon_2 = ExtResource("5_staff")
-helm = ExtResource("a1_hat")
-gloves = ExtResource("6_gloves")
-chest = ExtResource("7_chest")
-pants = ExtResource("8_pants")
-specials = Array[ExtResource("2_action")]([ExtResource("9_magic_missile"), ExtResource("10_blink"), ExtResource("11_arcane_orb")])
-supers = Array[ExtResource("2_action")]([ExtResource("12_arcane_barrage"), ExtResource("13_super_fireball")])
-ultimate = ExtResource("14_singularity")
-specials_2 = Array[ExtResource("2_action")]([ExtResource("15_fireball"), ExtResource("16_arcane_nova"), ExtResource("17_arcane_rune")])
-supers_2 = Array[ExtResource("2_action")]([ExtResource("18_meteor"), ExtResource("19_arcane_storm")])
-ultimate_2 = ExtResource("20_archmage")
-dodge = ExtResource("21_dodge")
+helm = ExtResource("6_wizard_hat")
+gloves = ExtResource("7_spellweave_gloves")
+chest = ExtResource("8_arcane_robe")
+pants = ExtResource("9_arcane_leggings")
+specials = Array[ExtResource("2_action")]([ExtResource("10_magic_missile"), ExtResource("11_blink"), ExtResource("12_arcane_orb")])
+supers = Array[ExtResource("2_action")]([ExtResource("13_arcane_barrage"), ExtResource("14_prismatic_ray")])
+ultimate = ExtResource("15_singularity")
+specials_2 = Array[ExtResource("2_action")]([ExtResource("16_arcane_lance"), ExtResource("17_arcane_nova"), ExtResource("18_arcane_rune")])
+supers_2 = Array[ExtResource("2_action")]([ExtResource("19_meteor"), ExtResource("20_arcane_storm")])
+ultimate_2 = ExtResource("21_archmage")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("22_spark"), ExtResource("10_magic_missile"), ExtResource("12_arcane_orb"), ExtResource("11_blink"), ExtResource("23_repulse"), ExtResource("18_arcane_rune"), ExtResource("17_arcane_nova"), ExtResource("24_mana_surge"), ExtResource("25_arcane_beam"), ExtResource("16_arcane_lance")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("13_arcane_barrage"), ExtResource("26_mirror_step"), ExtResource("19_meteor"), ExtResource("20_arcane_storm"), ExtResource("27_time_slip"), ExtResource("14_prismatic_ray")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("15_singularity"), ExtResource("21_archmage"), ExtResource("28_starfall")])
+dodge = ExtResource("29_dodge")

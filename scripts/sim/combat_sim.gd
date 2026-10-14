@@ -9,6 +9,8 @@ const UNITS_PER_PX := 100
 const RNG_MASK := 0x7fffffff
 
 var config: SimConfig
+## config.stat_rules, or the defaults.
+var rules: StatRules
 var fighters: Array[FighterState] = []
 var projectiles: Array[ProjectileState] = []
 var tick := 0
@@ -22,11 +24,12 @@ var next_action_serial := 1
 
 func _init(sim_config: SimConfig, rng_seed := 1) -> void:
 	config = sim_config
+	rules = config.stat_rules if config.stat_rules else StatRules.new()
 	rng_state = rng_seed & RNG_MASK
 
 
 func add_fighter(stats: FighterStats, pos_px: Vector2i, facing: int) -> int:
-	var f := FighterState.new(stats)
+	var f := FighterState.new(stats, rules)
 	f.pos = pos_px * UNITS_PER_PX
 	f.facing = facing
 	fighters.append(f)
@@ -181,36 +184,35 @@ func held_weapons(f: FighterState) -> Array[WeaponData]:
 	return held
 
 
-## Whether a weapon of `a`'s class is in hand (in either hand of the current
+## Whether a weapon of `a`'s type is in hand (in either hand of the current
 ## weapon set). Neutral actions always are.
 func has_class_for(f: FighterState, a: ActionData) -> bool:
 	if a.required_class == ActionData.WeaponClass.NONE:
 		return true
 	for w in held_weapons(f):
-		if w.weapon_class == a.required_class:
+		if w.has_type(a.required_class):
 			return true
 	return false
 
 
-## The weapon whose scaling `a` uses: the weapon the move comes from, for a
-## weapon attack; the held weapon of its class, for a class Skill; the main
-## hand's weapon, for a Neutral Skill.
-func scaling_weapon(f: FighterState, a: ActionData) -> WeaponData:
+## The stat bonus (hundredths of a percent) on `a`'s damage and heals:
+## - a weapon's own attack: that weapon's scaling of the attack's type (by
+##   default the weapon's first type);
+## - a Melee, Ranged, Magic or Holy Skill: the held weapons' scaling of its
+##   type, added up when both hands hold one (dual wielding);
+## - a Neutral Skill: its own scaling.
+func scaling_bonus(f: FighterState, a: ActionData) -> int:
 	var held := held_weapons(f)
 	for w in held:
 		if w.has_move(a):
-			return w
-	if a.required_class != ActionData.WeaponClass.NONE:
-		for w in held:
-			if w.weapon_class == a.required_class:
-				return w
-	return held[0]
-
-
-## The stat bonus (hundredths of a percent) on `a`'s damage and heals.
-func scaling_bonus(f: FighterState, a: ActionData) -> int:
-	var w := scaling_weapon(f, a)
-	return w.scaling_bonus(f.stats) if w else 0
+			var t := a.scaling_type if a.scaling_type != ActionData.WeaponClass.NONE else w.primary_type()
+			return w.scaling_bonus(t, f.stats, rules)
+	if a.required_class == ActionData.WeaponClass.NONE:
+		return a.own_scaling.bonus(f.stats, rules) if a.own_scaling else 0
+	var total := 0
+	for w in held:
+		total += w.scaling_bonus(a.required_class, f.stats, rules)
+	return total
 
 
 ## `amount` (×1000) with a scaling bonus of `bonus` hundredths of a percent.
@@ -319,13 +321,18 @@ func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
 		and f.phase() == FighterState.Phase.ACTIVE)
 
 
-## Attacks after the first in a chain cost more Stamina. A buff can make
-## everything cheaper.
+## Attacks after the first in a chain cost more Stamina. Precision makes
+## every Stamina cost cheaper, and a buff can make everything cheaper.
 func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.stamina_cost * 1000
 	if is_gatling(f, a) or is_special_cancel(f, a):
 		cost = cost * config.gatling_stamina_percent / 100
-	return _apply_cost_buff(f, cost)
+	return _apply_cost_buff(f, _precision_cut(f, cost))
+
+
+## A Stamina amount after Precision's cost reduction.
+func _precision_cut(f: FighterState, stamina_milli: int) -> int:
+	return stamina_milli * (1000 - rules.stamina_cost_cut(f.stats)) / 1000
 
 
 func mana_cost_milli(f: FighterState, a: ActionData) -> int:
@@ -336,8 +343,11 @@ func super_cost_milli(a: ActionData) -> int:
 	return a.super_cost * config.super_bar_size * 1000
 
 
-func super_max_milli() -> int:
-	return config.super_bars * config.super_bar_size * 1000
+## The Super gauge's capacity: 3 bars, plus what `f`'s Spirit adds (a gauge
+## can hold partial bars, e.g. 3.5).
+func super_max_milli(f: FighterState = null) -> int:
+	var base := config.super_bars * config.super_bar_size * 1000
+	return base + (rules.super_capacity_bonus_milli(f.stats) if f else 0)
 
 
 func _apply_cost_buff(f: FighterState, cost: int) -> int:
@@ -541,25 +551,30 @@ func _resolve_hits() -> void:
 			f.hit_landed = true
 			if f.chain_poise < 0:
 				f.chain_poise = a.poise
-		# Stats scale the damage (see scaling_weapon), then armor reduces it.
-		var damage_milli := after_defense_milli(scaled_milli(a.damage, r.bonus), t)
+		# Stats scale the damage (see scaling_bonus), Strength adds its flat
+		# bonus to melee hits, then armor reduces it.
+		var raw_milli := scaled_milli(a.damage, r.bonus)
+		if r.melee and a.damage > 0:
+			raw_milli += rules.melee_bonus_milli(f.stats)
+		var damage_milli := after_defense_milli(raw_milli, t)
 		# A buff can add a small lightning strike to weapon attacks and Specials.
 		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_gauge_move else 0
 		if bonus > 0:
 			damage_milli += damage_after_defense_milli(bonus, t)
-		t.health_milli = maxi(0, t.health_milli - damage_milli)
+		var absorbed := _take_damage(t, damage_milli)
 		# Weapon attack damage restores Mana; Special damage doesn't. Both fill
 		# the Super gauge; Supers and Ultimates fill nothing.
 		if not a.is_special and not a.is_gauge_move:
-			f.mana_milli = mini(f.stats.max_mana * 1000,
+			f.mana_milli = mini(f.max_mana() * 1000,
 				f.mana_milli + damage_milli * config.mana_gain_percent / 100)
 		if not a.is_gauge_move:
-			f.super_milli = mini(super_max_milli(),
-				f.super_milli + damage_milli * config.super_gain_percent / 100)
+			var gain := config.super_gain_percent + rules.super_gain_bonus_percent(f.stats)
+			f.super_milli = mini(super_max_milli(f), f.super_milli + damage_milli * gain / 100)
 		t.parry_immunity_ticks = 0
 		var e := _event(r)
 		e["damage"] = (damage_milli + 500) / 1000
 		e["lightning"] = bonus > 0
+		e["barrier"] = (absorbed + 500) / 1000
 		# A hit while still in hitstun continues the combo; otherwise one starts.
 		t.combo_hits = t.combo_hits + 1 if t.status == FighterState.Status.HITSTUN else 1
 		if flinches:
@@ -572,12 +587,31 @@ func _resolve_hits() -> void:
 		if t.health_milli == 0:
 			events.append({"type": "ko", "target": r.target})
 			if t.stats.refill_on_ko:
-				t.health_milli = t.stats.max_health * 1000
+				t.health_milli = t.max_health() * 1000
+				t.barrier_milli = t.max_barrier() * 1000
 			else:
 				t.clear_action()
 				t.buffered = null
 				t.buffer_ticks = 0
 				t.status = FighterState.Status.KO
+
+
+## Takes `damage_milli` (after armor) from `t`: the Barrier first, then
+## Health. A hit bigger than the Barrier breaks it, and the rest (times the
+## overflow percent) goes into Health. Any damage delays the Barrier's refill.
+## Returns what the Barrier absorbed.
+func _take_damage(t: FighterState, damage_milli: int) -> int:
+	if damage_milli <= 0:
+		return 0
+	var absorbed := mini(t.barrier_milli, damage_milli)
+	var rest := damage_milli - absorbed
+	if absorbed > 0 and rest > 0:
+		rest = rest * rules.barrier_overflow_percent / 100
+	t.barrier_milli -= absorbed
+	t.health_milli = maxi(0, t.health_milli - rest)
+	if t.max_barrier() > 0:
+		t.barrier_delay_ticks = rules.barrier_delay_ticks
+	return absorbed
 
 
 ## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
@@ -616,14 +650,14 @@ func _apply_self_effects() -> void:
 			apply_buff(f, f.action.self_buff)
 		if f.action.heal > 0:
 			var healed := mini(scaled_milli(f.action.heal, scaling_bonus(f, f.action)),
-				f.stats.max_health * 1000 - f.health_milli)
+				f.max_health() * 1000 - f.health_milli)
 			f.health_milli += healed
 			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
 
 
-## Movement speed in pixels per second, with any buff.
+## Movement speed in pixels per second, with Dexterity and any buff.
 func move_speed_of(f: FighterState) -> int:
-	var speed := f.stats.move_speed
+	var speed := f.stats.move_speed * (1000 + rules.move_speed_bonus(f.stats)) / 1000
 	return speed * f.buff.move_speed_percent / 100 if f.buff else speed
 
 
@@ -692,9 +726,9 @@ func apply_buff(f: FighterState, b: BuffData) -> void:
 	f.buff = b
 	f.buff_ticks = b.duration
 	if b.refill_stamina:
-		f.stamina_milli = f.stats.max_stamina * 1000
+		f.stamina_milli = f.max_stamina() * 1000
 	if b.refill_mana:
-		f.mana_milli = f.stats.max_mana * 1000
+		f.mana_milli = f.max_mana() * 1000
 
 
 ## Damage (×1000) an attack deals to `t` after its armor's defense.
@@ -805,18 +839,19 @@ func _advance_timers(f: FighterState) -> void:
 						_resume_block(f, resume)
 
 	if regen_stamina:
-		f.stamina_milli = mini(f.stats.max_stamina * 1000,
-			f.stamina_milli + f.stats.stamina_regen_per_second * 1000 / TICKS_PER_SECOND)
-	f.health_milli = mini(f.stats.max_health * 1000,
+		f.stamina_milli = mini(f.max_stamina() * 1000,
+			f.stamina_milli + rules.stamina_regen_milli_per_second(f.stats) / TICKS_PER_SECOND)
+	f.health_milli = mini(f.max_health() * 1000,
 		f.health_milli + f.stats.health_regen_per_second * 1000 / TICKS_PER_SECOND)
-	f.mana_milli = mini(f.stats.max_mana * 1000,
-		f.mana_milli + f.stats.mana_regen_per_second * 1000 / TICKS_PER_SECOND)
+	f.mana_milli = mini(f.max_mana() * 1000,
+		f.mana_milli + rules.mana_regen_milli_per_second(f.stats) / TICKS_PER_SECOND)
+	_regen_barrier(f)
 	if f.stats.infinite_stamina:
-		f.stamina_milli = f.stats.max_stamina * 1000
+		f.stamina_milli = f.max_stamina() * 1000
 	if f.stats.infinite_mana:
-		f.mana_milli = f.stats.max_mana * 1000
+		f.mana_milli = f.max_mana() * 1000
 	if f.stats.infinite_super:
-		f.super_milli = super_max_milli()
+		f.super_milli = super_max_milli(f)
 
 	if f.buffer_ticks > 0 and not frozen:
 		f.buffer_ticks -= 1
@@ -824,17 +859,34 @@ func _advance_timers(f: FighterState) -> void:
 			f.buffered = null
 
 
-## A faster action speed (a buff) skips some SF and RF frames of attacks and
-## Specials: never AF frames, or the first AF frame, so hits, projectiles and
-## cancel windows are unchanged.
+## The Barrier refills (from empty to full in barrier_refill_ticks) once no
+## damage has been taken for barrier_delay_ticks, even during actions.
+func _regen_barrier(f: FighterState) -> void:
+	var cap := f.max_barrier() * 1000
+	if f.barrier_delay_ticks > 0:
+		f.barrier_delay_ticks -= 1
+	elif f.barrier_milli < cap:
+		var ticks := maxi(1, rules.barrier_refill_ticks)
+		f.barrier_milli = mini(cap, f.barrier_milli + (cap + ticks - 1) / ticks)
+
+
+## A faster action speed (Dexterity, a buff) skips some SF and RF frames of
+## attacks and Specials: never AF frames, or the first AF frame, so hits,
+## projectiles and cancel windows are unchanged.
 func _speed_up(f: FighterState) -> void:
 	var a := f.action
-	if f.buff == null or f.buff.action_speed_percent <= 100 or a.kind != ActionData.Kind.ATTACK or a.is_gauge_move:
+	if a.kind != ActionData.Kind.ATTACK or a.is_gauge_move:
 		return
-	f.speed_carry += f.buff.action_speed_percent - 100
-	if f.speed_carry < 100:
+	# Tenths of a percent faster than normal.
+	var faster := rules.action_speed_bonus(f.stats)
+	if f.buff and f.buff.action_speed_percent > 100:
+		faster += (f.buff.action_speed_percent - 100) * 10
+	if faster <= 0:
 		return
-	f.speed_carry -= 100
+	f.speed_carry += faster
+	if f.speed_carry < 1000:
+		return
+	f.speed_carry -= 1000
 	var next := f.action_tick + 1
 	if next < a.startup or (f.action_tick >= a.startup + a.active and next < a.total_frames()):
 		f.action_tick = next
@@ -851,7 +903,7 @@ func _block_holds(f: FighterState) -> bool:
 ## running out of Stamina, drops it: its RF follows.
 func _hold_block(f: FighterState) -> void:
 	if f.defense_held:
-		f.stamina_milli -= f.action.block_stamina_drain_per_second * 1000 / TICKS_PER_SECOND
+		f.stamina_milli -= _precision_cut(f, f.action.block_stamina_drain_per_second * 1000 / TICKS_PER_SECOND)
 	if not f.defense_held or f.stamina_milli <= 0:
 		f.stamina_milli = maxi(0, f.stamina_milli)
 		f.holding_block = false

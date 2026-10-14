@@ -21,10 +21,11 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 | **Neutral** | Either | Nothing | The Skill's own base and its own stat scaling (e.g. a shout or a stomp scaling with Strength only) |
 
 - **Strength's flat melee bonus** (see [stats.md](stats.md)) applies to every Melee hit.
+- **Built** (2026-10-14): `WeaponData` has `melee_scaling`, `ranged_scaling`, `magic_scaling` and `holy_scaling`. A weapon is of a type when that scaling is set. It also has a `weight` (see [equipment-and-loot.md](../equipment-and-loot.md)). Skills need a held weapon of their type (`ActionData.required_class`); Neutral Skills scale with their own `own_scaling` (none means no scaling).
 
 ### Basic attacks (decided 2026-10-14)
 - A weapon's own attacks (light, medium, heavy) **always start from the weapon's base damage**.
-- **Each attack says which of its weapon's scalings it uses** (a field on the attack). Example: a bow whose light is an arrow uses the bow's Ranged scaling; a staff's melee light uses the staff's **Magic** scaling.
+- **Each attack says which of its weapon's scalings it uses** (a field on the attack). Example: a bow whose light is an arrow uses the bow's Ranged scaling; a staff's melee light uses the staff's **Magic** scaling. Built as `ActionData.scaling_type`; left empty, an attack uses its weapon's first type (in the order Melee, Ranged, Magic, Holy).
 - **A weapon's types are what it has, not what its attacks look like.** A staff is **Magic only**, even though its light is a melee swing, so it **can't use Melee Skills**. Its swing still counts as a melee hit, so it gets Strength's flat bonus (decided).
 
 ### Two-handed weapons (decided 2026-10-14)
@@ -36,6 +37,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 - **Spells** (Magic, Holy): the two weapons' scalings of that type are **added together**.
 - **Attacks** (Melee, Ranged): the two weapons' **damages are added together** (each with its own scaling).
 - If only one hand holds a weapon of the Skill's type, the Skill uses that hand alone.
+- **Built**: spells add both scalings. **Proposed** for attacks: weapons have no damage number yet, so a Melee or Ranged Skill adds both weapons' scalings on the Skill's own damage, like a spell (open question in [decisions.md](../../decisions.md)). The Wand and Catalyst scalings are lower than the Staff's because they add up when dual wielded.
 - **Later**: dual wielding may get its own advantage, e.g. **+20% damage** when a weapon is dual wielded (see [decisions.md](../../decisions.md#later)).
 
 Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks (RB, LB, RT) and 1 defense (LT: a parry, or a block for shields), and there are 2 weapon sets (see [equipment-and-loot.md](../equipment-and-loot.md)).
@@ -65,16 +67,20 @@ The diagram calls the pure stats' lists **"common weapons"**: they're the usual 
 ## Existing weapons, mapped
 **Proposed** mapping of the prototype's weapons:
 
-| Weapon | Today | New family | Notes |
+| Weapon | Types today (built) | New family | Notes |
 |---|---|---|---|
 | Round Shield | Melee | Strength: Shields | |
+| War Hammer, Greatmaul | Melee | Strength: Hammers, Colossal Weapons | |
 | Staff | Magic | Intelligence: Staffs | |
+| Wand, Catalyst | Magic | Intelligence: Wands, Catalysts | |
 | Spear | Melee | Precision: Spears | |
-| Sacred Mace | Holy | Spirit: Morning Stars | A mace is close to a morning star; or rename it |
+| Sacred Mace | Melee and Holy | Spirit: Morning Stars | A mace is close to a morning star; or rename it |
 | Club | Melee | Strength / Intelligence: Clubs (Druid) | |
 | Fists | Melee | ? | Not in the diagram. Neutral default, or Monk (Fist Weapons)? |
 | Arming Sword | Melee | ? | Swords aren't in the diagram. Gladiator (Slash)? |
 | Hunting Bow | Ranged | ? | Bows aren't in the diagram (crossbows are Precision). Precision? |
+
+The scalings and weights of each are in [equipment-and-loot.md](../equipment-and-loot.md#weapon-types).
 
 ## Questions for every weapon
 The user will give each weapon a unique description. To build one, these are the answers needed. The general ones apply to every weapon; each weapon below adds its own.
@@ -121,6 +127,7 @@ The user will give each weapon a unique description. To build one, these are the
 **Catalysts** (decided)
 - **One-handed and fully magical**: every attack (light, medium and heavy) is magic.
 - **Slow to attack**, to balance having no melee.
+- **Built** (2026-10-14): light Focus Pulse is a short bolt (9 / 2 / 14), medium Arcane Burst 14 / 4 / 18, heavy Mana Lance 22 / 2 / 28. Like bow arrows, its light bolt doesn't start a gatling.
 - Still open: what a catalyst looks like (orb, crystal, focus), and its LT defense.
 
 ### Precision (Fencer, Pierce)

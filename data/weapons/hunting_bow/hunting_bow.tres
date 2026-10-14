@@ -15,9 +15,9 @@ dexterity = 30
 [resource]
 script = ExtResource("1_script")
 id = &"hunting_bow"
+weight = 3
 display_name = "Hunting Bow"
-weapon_class = 4
-scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
+ranged_scaling = SubResource("StatScaling_1")
 two_handed = true
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")

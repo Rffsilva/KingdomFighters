@@ -25,3 +25,5 @@ half_width = 0
 is_special = true
 mana_cost = 25
 projectile = ExtResource("2_projectile")
+requires_strength = 5
+requires_spirit = 5

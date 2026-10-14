@@ -17,9 +17,10 @@ How game content is stored: which resource types exist, what each field does, an
 | `ActionData.Kind` | 0 ATTACK, 1 PARRY, 2 DODGE, 3 BLOCK, 4 WEAPON_SWAP |
 | `ActionData.Poise` | 0 LIGHT, 1 MEDIUM, 2 HEAVY, 3 SUPER, 4 ULTIMATE |
 | `ActionData.GatlingSlot` | 0 NONE, 1 LIGHT, 2 MEDIUM, 3 HEAVY |
-| `ActionData.WeaponClass` | 0 NONE (Neutral Skills only), 1 MELEE (Martial), 2 MAGIC, 3 HOLY (Incantations), 4 RANGED |
+| `ActionData.WeaponClass` | Weapon and Skill types: 0 NONE (Neutral Skills; for `scaling_type`, the weapon's first type), 1 MELEE, 2 MAGIC, 3 HOLY, 4 RANGED |
 | `ArmorData.Slot` | 0 HELM, 1 GLOVES, 2 CHEST, 3 PANTS |
 | `ArmorData.Rarity` | 0 NORMAL, 1 UNCOMMON, 2 RARE, 3 LEGENDARY |
+| `ArmorData.ArmorType` | 0 NONE (untyped, no requirement), 1 PLATE (Strength, defense), 2 ARCANE (Intelligence, Barrier) |
 
 ## ActionData (`scripts/sim/action_data.gd`)
 Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and their follow-ups.
@@ -31,7 +32,7 @@ Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and 
 | `kind` | ATTACK, PARRY, DODGE or BLOCK (a shield's defense). |
 | `startup`, `active`, `recovery` | SF / AF / RF. Tick 0 is the first SF frame; the first AF frame is tick `startup`. |
 | `stamina_cost` | Paid in full when the action starts. 0 for Supers and Ultimates. |
-| `damage` | At 0 stats. Scaled by the attacker's stats (see StatScaling), then reduced by armor (`× 100 / (100 + defense)`). |
+| `damage` | At 0 stats. Scaled by the attacker's stats (see StatScaling), plus Strength's flat bonus on melee hits (a melee hitbox or area, not projectiles), then reduced by armor (`× 100 / (100 + defense)`), then soaked by the target's Barrier. |
 | `hitstun`, `blockstun` | Frames the target is stunned on hit / on parry or block. |
 | `poise` | Which ranks flinch. Weapon attacks: light, medium, heavy by slot. Specials: light, medium or heavy. Supers: SUPER. Ultimates: ULTIMATE. |
 | `hitstop` | Frames both fighters freeze on contact (defender only if it flinches). Fists: 8 / 10 / 12. |
@@ -41,7 +42,10 @@ Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and 
 | `dodge_cancel_on_hit` | Can dodge-cancel on hit. Keep `true` (design rule). |
 | `rehit_interval` | During AF, hit the same target again every N frames (a barrage). 0 = once. |
 | `gatling_slot` | Place in the light → medium → heavy chain. Weapon attacks only; Specials, Supers and Ultimates are NONE. |
-| `required_class` | Specials, Supers and Ultimates: the weapon class needed in hand (either hand of the current weapon set; Fists are MELEE) to start it, and whose weapon it scales with. NONE = Neutral: works with any weapon, scales with the main hand's weapon. Follow-ups use the same class. Weapon moves leave it at NONE. |
+| `required_class` | Specials, Supers and Ultimates: the type (Melee, Magic, Holy, Ranged) of weapon needed in hand (either hand of the current weapon set; Fists are MELEE) to start it. It scales with the held weapons' scaling of that type, added together when both hands hold one. NONE = Neutral: needs no weapon, scales with `own_scaling`. Follow-ups use the same type. Weapon moves leave it at NONE. |
+| `scaling_type` | A weapon's own attacks: which of the weapon's scalings they use. NONE = the weapon's first type (in the order Melee, Ranged, Magic, Holy). |
+| `own_scaling` | Neutral Skills: a `StatScaling` sub-resource (e.g. Stomp, Rage Grab: Str 100). Empty = no scaling. |
+| `requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity` | Specials, Supers and Ultimates: stat points needed to learn and use the Skill (see [archetypes.md](../design/soft-classes/archetypes.md)). Shown in the Character tab; **not enforced** by the sim yet. 0 = none. |
 | `is_special` | A Special (X / B / Y): costs Mana, deals Special damage, a heavy cancels into it on contact. |
 | `mana_cost` | Specials only. |
 | `projectile` | A `ProjectileData` fired on the first AF frame. The action then has no melee hitbox. |
@@ -87,10 +91,10 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 | `refill_stamina`, `refill_mana` | Refill to full when applied. |
 
 ## WeaponData (`scripts/sim/weapon_data.gd`)
-`id` (also the art folder `art/weapons/<id>/`), `display_name`, `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored), `is_shield` (off hand only; its defense is a BLOCK), `weapon_class` (MELEE by default; MAGIC, HOLY or RANGED), `scaling` (an array of `StatScaling`, written as sub-resources; with several, the one giving the most damage is used), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
+`id` (also the art folder `art/weapons/<id>/`), `display_name`, `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored), `is_shield` (off hand only; its defense is a BLOCK), `weight` (counts toward equip weight), `melee_scaling`, `ranged_scaling`, `magic_scaling`, `holy_scaling` (one `StatScaling` sub-resource per type; the weapon is of each type whose scaling is set, so set at least one), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
 
 ## StatScaling (`scripts/sim/stat_scaling.gd`)
-`strength`, `dexterity`, `endurance`, `intelligence`, `precision`: weights in hundredths of a percent per stat point (100 = +1% damage per point). Damage = `damage × (10000 + Σ stat × weight) / 10000`, before armor. Class defaults: Melee Strength 100; Magic Intelligence 100 + Precision 20; Holy two entries, Strength 50 + Endurance 50 and Endurance 50 + Intelligence 50; Ranged Precision 100 + Dexterity 30. In a weapon `.tres`:
+`strength`, `dexterity`, `endurance`, `intelligence`, `precision`, `spirit`: weights in hundredths of a percent per **effective** stat point (after diminishing returns, see StatRules; 100 = +1% damage per point). Damage = `damage × (10000 + Σ effective stat × weight) / 10000`, before armor. Current weights: Melee Strength 100; Staff Magic Intelligence 100 + Precision 20; Wand Magic Int 60 + Prec 10; Catalyst Magic Int 80 + Prec 10; Sacred Mace Melee Str 50 + Spirit 50 and Holy Spirit 100; Hunting Bow Ranged Precision 100 + Dexterity 30. In a weapon `.tres`:
 
 ```
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
@@ -101,14 +105,41 @@ strength = 100
 
 [resource]
 ...
-scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
+weight = 5
+melee_scaling = SubResource("StatScaling_1")
 ```
 
+A Neutral Skill's `own_scaling` is written the same way, as `own_scaling = SubResource("StatScaling_1")` in the ActionData.
+
 ## ArmorData (`scripts/sim/armor_data.gd`)
-`id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `defense`, `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
+`id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `armor_type` (NONE, PLATE or ARCANE), `requirement` (points needed in the type's stat: Plate Strength, Arcane Intelligence; below it the piece gives nothing, but its weight counts), `defense` (Plate and untyped pieces), `barrier` (Arcane pieces: max Barrier added), `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
 
 ## FighterStats stats (`scripts/sim/fighter_stats.gd`)
-`strength`, `dexterity`, `endurance`, `intelligence`, `precision`: 0 by default (base damage). For now they only scale damage and heals.
+`max_health`, `max_mana`, `max_stamina`, the regeneration numbers and `move_speed` are the **base** numbers (level 1, no stats). `level` (1 to 60), and the 7 stats `strength`, `intelligence`, `precision`, `spirit`, `dexterity`, `endurance`, `carry_weight`: 0 by default. What levels and stats add is in StatRules; the totals are on `FighterState` (`max_health()`, `max_mana()`, `max_stamina()`, `max_barrier()`).
+
+`learned_specials`, `learned_supers`, `learned_ultimates`: every Skill the fighter learned on the way to its level (one Special every 3 levels, a Super every 5, an Ultimate every 10), equipped or not. Only shown (the Presets tab's "Also learned"); the Character tab can still equip any Skill.
+
+## StatRules (`scripts/sim/stat_rules.gd`)
+What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). Every number is a **Proposed** first pass except the diminishing returns.
+
+| Field | Default | Meaning |
+|---|---|---|
+| `thresholds`, `percents` | [20, 60, 80], [120, 100, 75, 50] | Diminishing returns: points up to each threshold are worth that percent. Effects use effective points in thousandths (`effective_milli`: 20 points give 24000). |
+| `stat_points_per_level` | 5 | Per level past 1. |
+| `health_per_level`, `mana_per_level`, `stamina_per_level`, `carry_capacity_per_level` | 2, 1, 1, 1 | Added per level past 1. |
+| `base_carry_capacity` | 20 | Carry capacity at level 1 with no Carry Weight. |
+| `melee_bonus_milli_per_point` | 100 | Strength: flat damage on melee hits, in thousandths per effective point (+0.1). Only attacks with damage above 0. |
+| `mana_per_point`, `mana_regen_milli_per_point` | 1, 50 | Intelligence: max Mana, and Mana per second in thousandths (+0.05). |
+| `stamina_cost_cut_per_point`, `stamina_cost_cut_cap` | 3, 300 | Precision: Stamina cost cut in tenths of a percent (−0.3% per point, cap −30%). Also cuts a held block's drain. |
+| `points_per_dodge_iframe`, `dodge_iframes_cap` | 10, 4 | Precision: +1 dodge i-frame per 10 effective points, up to 4, taken from the start of the dodge's RF. |
+| `super_gain_percent_per_point`, `super_capacity_milli_per_point` | 1, 2500 | Spirit: Super gauge gain (+1%) and capacity (+2.5 gauge points) per effective point. |
+| `action_speed_per_point`, `move_speed_per_point` | 2, 2 | Dexterity: tenths of a percent faster (+0.2%). Action speed skips SF and RF frames of attacks and Specials only. |
+| `stamina_per_point`, `stamina_regen_milli_per_point` | 1, 50 | Endurance: max Stamina, and Stamina per second in thousandths (+0.05). |
+| `carry_capacity_per_point` | 1 | Carry Weight. |
+| `barrier_delay_ticks`, `barrier_refill_ticks`, `barrier_overflow_percent` | 240, 120, 100 | Barrier: ticks without damage before it refills, ticks from empty to full, and the share of the breaking hit's rest that goes into Health. |
+
+## Sim events
+A `hit` event carries `damage` (after armor, Barrier included), `lightning` (a buff's bonus strike) and `barrier` (how much of it the Barrier soaked; the rest went into Health).
 
 ## FighterStats loadout fields (`scripts/sim/fighter_stats.gd`)
 `weapon` (main hand), `off_hand` (a one-handed weapon or shield: gives the medium and defense next to a main-hand weapon), `weapon_2` and `off_hand_2` (the second weapon set, switched with RT + LT), `dodge`, `specials` (array of 3: X, B, Y), `supers` (array of 2), `ultimate`, `specials_2`, `supers_2`, `ultimate_2` (the Skills of weapon set 2; an empty slot uses set 1's), `helm`, `gloves`, `chest`, `pants`, `ai`. The player is `data/fighters/player.tres`, the Brigand is `data/fighters/brigand.tres`.
@@ -122,7 +153,7 @@ scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
 | Armor not in a set | `data/armor/standalone/<armor id>.tres` | `art/armor/<armor id>/` |
 | Special | `data/specials/<id>.tres` (+ `<id>_projectile.tres`) | arm motion in `art/human/rig.tres` |
 | Super / Ultimate | `data/supers/<id>.tres` (+ projectile, follow-ups, buff) | arm motion in `art/human/rig.tres` |
-| Preset character | `data/presets/<id>.tres` (a FighterStats: weapons, armor, stats, Skills of both sets) | |
+| Preset character | `data/presets/<id>.tres` (a FighterStats: level, stats, weapons, armor, Skills of both sets, learned Skills) | |
 
 ## Training catalog (`scripts/game/training_catalog.gd`)
 `data/training_catalog.tres` lists what the Training Room's Loadout tab offers: `weapons`, `armor` (all slots; the tab sorts them), `specials`, `supers`, `ultimates`, and `presets` (FighterStats in `data/presets/`: the Presets tab's characters; the first is the starting loadout). Add new content to the matching array. The design-rules test (`test_training_catalog_follows_design_rules`) checks every entry.

@@ -9,11 +9,17 @@ enum Status { FREE, ACTION, HITSTUN, BLOCKSTUN, KO }
 enum Phase { NONE, STARTUP, ACTIVE, RECOVERY }
 
 var stats: FighterStats
+## What levels and stats add (CombatSim's config.stat_rules).
+var rules: StatRules
 var pos := Vector2i.ZERO
 var facing := 0
 var health_milli := 0
 var stamina_milli := 0
 var mana_milli := 0
+## Barrier ×1000 (from Arcane armor), and the ticks left before it starts
+## refilling (any damage taken resets it).
+var barrier_milli := 0
+var barrier_delay_ticks := 0
 ## Super gauge points ×1000 (one bar = SimConfig.super_bar_size points).
 var super_milli := 0
 ## Stamina and Mana paid for the current action, refunded if a Super or
@@ -112,11 +118,35 @@ var ai_combo_serial := 0
 var ai_followup_armed := false
 
 
-func _init(fighter_stats: FighterStats) -> void:
+func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
 	stats = fighter_stats
-	health_milli = stats.max_health * 1000
-	stamina_milli = stats.max_stamina * 1000
-	mana_milli = stats.max_mana * 1000
+	rules = stat_rules if stat_rules else StatRules.new()
+	health_milli = max_health() * 1000
+	stamina_milli = max_stamina() * 1000
+	mana_milli = max_mana() * 1000
+	barrier_milli = max_barrier() * 1000
+
+
+# --- Totals from base numbers, level, stats and armor (see StatRules) ---
+
+func max_health() -> int:
+	return rules.max_health(stats)
+
+
+func max_stamina() -> int:
+	return rules.max_stamina(stats)
+
+
+func max_mana() -> int:
+	return rules.max_mana(stats)
+
+
+func max_barrier() -> int:
+	return stats.max_barrier()
+
+
+func barrier() -> int:
+	return barrier_milli / 1000
 
 
 func phase() -> Phase:
@@ -135,8 +165,17 @@ func is_in(kind: ActionData.Kind, p: Phase) -> bool:
 
 func is_invulnerable() -> bool:
 	return ((parry_immunity_ticks > 0 and status != Status.BLOCKSTUN)
-		or is_in(ActionData.Kind.DODGE, Phase.ACTIVE)
+		or in_dodge_iframes()
 		or in_invulnerable_frames())
+
+
+## In a dodge's AF, or the extra invulnerable frames Precision adds after it
+## (taken from the start of its RF).
+func in_dodge_iframes() -> bool:
+	if status != Status.ACTION or action.kind != ActionData.Kind.DODGE:
+		return false
+	var end := action.startup + action.active + rules.dodge_extra_iframes(stats)
+	return action_tick >= action.startup and action_tick < mini(end, action.total_frames())
 
 
 ## Inside the current action's own invulnerable frames (e.g. a reversal's SF).
@@ -231,4 +270,4 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held]
+	] + "|%d|%d" % [barrier_milli, barrier_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held]

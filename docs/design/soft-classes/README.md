@@ -1,6 +1,6 @@
 # Soft Class System
 
-Status: **design only, not built.** Decided by the user on 2026-10-13, reworked on 2026-10-14 (defenses on armor, secondary stats, diminishing returns). Items marked **Proposed** are Claude's suggestions, not confirmed.
+Status: **partly built** (2026-10-14: stats, levels, diminishing returns, weapon types, Plate and Arcane armor, Skill requirements shown but not enforced; see "In the game today"). Decided by the user on 2026-10-13, reworked on 2026-10-14 (defenses on armor, secondary stats, diminishing returns). Items marked **Proposed** are Claude's suggestions, not confirmed.
 
 This replaces the weapon classes (Melee, Magic, Holy, Ranged) and the old stat list (see "What it replaces" below).
 
@@ -66,7 +66,15 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 - **Precision → critical hit chance** is not in the diagram. **Proposed**: drop it (open question in [stats.md](stats.md)).
 - **Strength → Health** is removed: Health comes from levels and Spirit armor.
 
-## In the game today (for whoever implements this)
-- `scripts/sim/fighter_stats.gd` and `scripts/sim/stat_scaling.gd` hold `strength`, `dexterity`, `endurance`, `intelligence`, `precision`. Implementing this means adding `spirit` and `carry_weight` (`endurance` stays, for Stamina).
-- `ActionData.WeaponClass` (`NONE, MELEE, MAGIC, HOLY, RANGED`), `WeaponData.weapon_class` and `ActionData.required_class` are close to the new weapon types: a weapon would need a set of types, each with its own scaling. Stats only scale damage and heals today.
-- Health regeneration, Mana regeneration and Stamina regeneration exist as flat numbers on `FighterStats`. Barrier, gray health and damage types don't exist yet.
+## In the game today (for whoever implements the rest)
+**Built** (2026-10-14):
+- `FighterStats` has `level` (1 to 60) and the 7 stats: `strength`, `intelligence`, `precision`, `spirit`, `dexterity`, `endurance`, `carry_weight`. Every number for what levels and stats do is in `scripts/sim/stat_rules.gd` (`StatRules`, set on `SimConfig.stat_rules`), with diminishing returns applied to every stat effect (see [stats.md](stats.md)).
+- Weapon types: `WeaponData` has `melee_scaling`, `ranged_scaling`, `magic_scaling` and `holy_scaling` (a weapon is of a type when that scaling is set) and a `weight`. `weapon_class` and `scaling` are gone. Skills use `ActionData.required_class` (shown as Neutral, Melee, Magic, Holy, Ranged) and Neutral Skills use `own_scaling` (see [weapons.md](weapons.md)).
+- Armor types: `ArmorData` has `armor_type` (`NONE`, `PLATE`, `ARCANE`), `requirement` and `barrier`. Plate (Strength) gives defense, Arcane (Intelligence) gives Barrier (see [defenses.md](defenses.md)).
+- Skill stat requirements: `ActionData.requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity`. Shown in the Character tab, **not enforced** by the sim yet.
+- The Barbarian and Wizard presets are level 30 fighters built on these rules (see [skills.md](../skills.md)).
+
+**Not built yet**:
+- Duelist armor (Glancing Blows) and Vestments (Health regeneration), hybrid armor, gray health.
+- Damage types, the hybrid weapon families, and any carry capacity penalty (equip weight is counted and shown only).
+- Health regeneration is still a flat number on `FighterStats`.

@@ -56,9 +56,14 @@ var loadout_ultimate: ActionData
 var loadout_specials_2: Array[ActionData] = []
 var loadout_supers_2: Array[ActionData] = []
 var loadout_ultimate_2: ActionData
-## Strength, Dexterity, Endurance, Intelligence and Precision, in that order.
-const STAT_NAMES := ["Strength", "Dexterity", "Endurance", "Intelligence", "Precision"]
+## The 4 combat stats, then the 3 secondary stats, in that order.
+const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Dexterity", "Endurance", "Carry Weight"]
+const STAT_KEYS := [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity", &"endurance",
+	&"carry_weight"]
 var loadout_stats: Array[int] = []
+var loadout_level := 1
+## The preset's learned Skills, kept for the HUD and menu (not equipped).
+var loadout_learned: FighterStats
 ## When on, the game only advances one frame per "Step one frame" press.
 var frame_by_frame := false
 
@@ -124,11 +129,13 @@ func apply_loadout(player: FighterStats) -> void:
 	player.specials_2 = loadout_specials_2.duplicate()
 	player.supers_2 = loadout_supers_2.duplicate()
 	player.ultimate_2 = loadout_ultimate_2
-	player.strength = loadout_stats[0]
-	player.dexterity = loadout_stats[1]
-	player.endurance = loadout_stats[2]
-	player.intelligence = loadout_stats[3]
-	player.precision = loadout_stats[4]
+	for k in STAT_KEYS.size():
+		player.set(STAT_KEYS[k], loadout_stats[k])
+	player.level = loadout_level
+	if loadout_learned:
+		player.learned_specials = loadout_learned.learned_specials.duplicate()
+		player.learned_supers = loadout_learned.learned_supers.duplicate()
+		player.learned_ultimates = loadout_learned.learned_ultimates.duplicate()
 
 
 ## Takes a preset's weapons, armor, stats and Skills as the loadout (applied
@@ -145,7 +152,11 @@ func load_preset(p: FighterStats) -> void:
 	loadout_specials_2 = _padded(p.specials_2, 3)
 	loadout_supers_2 = _padded(p.supers_2, 2)
 	loadout_ultimate_2 = p.ultimate_2
-	loadout_stats = [p.strength, p.dexterity, p.endurance, p.intelligence, p.precision]
+	loadout_stats.clear()
+	for key in STAT_KEYS:
+		loadout_stats.append(int(p.get(key)))
+	loadout_level = p.level
+	loadout_learned = p
 
 
 static func _padded(actions: Array[ActionData], size: int) -> Array[ActionData]:
@@ -168,7 +179,7 @@ func apply_options() -> void:
 ## Infinite) or empty.
 func fill_super_gauges() -> void:
 	for f in sim.fighters:
-		f.super_milli = 0 if super_mode == SuperMode.EMPTY else sim.super_max_milli()
+		f.super_milli = 0 if super_mode == SuperMode.EMPTY else sim.super_max_milli(f)
 
 
 func _physics_process(_delta: float) -> void:

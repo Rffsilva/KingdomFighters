@@ -18,6 +18,7 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
   - Gems and enchants aren't in the game yet. Set the `rarity` field and mention that its gem slots will matter once gems exist.
   - A **Legendary** needs unique enchants, which don't exist yet. Build the piece with its rarity and stats, list the intended enchants in the docs as **Proposed**, and say they need the enchant system before they do anything.
 - **Defense and weight come from the material**, not the rarity. Use the tiers in `balance.md` (light: cloth, leather ≈ 1×; medium: chain, scale, brigandine ≈ 2× defense for 2.5× weight; heavy: plate, solid iron or steel ≈ 3× for 4×). If a material could fit two tiers, pick one and say why in the proposal, keeping the slot weighting chest > pants > helm > gloves. Show the damage reduction a full set (or the piece with leather) gives: `100 / (100 + defense)`.
+- **Armor type** (`armor_type`): Plate (needs Strength, gives `defense`) or Arcane (needs Intelligence, gives `barrier`), or NONE for untyped pieces like the leather set. A typed piece needs a `requirement` in its stat that grows with its weight (see the Warlord and Arcane sets in `balance.md`); below it, the piece gives nothing. Duelist and Vestments aren't built yet.
 - **Id = art folder**: `art/armor/<armor id>/`. Ids are unique across all armor (`chain_coif`, `bandit_king_crown`).
 
 ## Art

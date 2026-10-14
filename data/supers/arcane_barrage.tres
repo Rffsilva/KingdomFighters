@@ -27,3 +27,4 @@ push_distance = 4
 push_frames = 4
 projectile = ExtResource("2_projectile")
 next_action = ExtResource("3_next_action")
+requires_intelligence = 25

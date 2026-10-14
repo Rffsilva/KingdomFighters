@@ -30,3 +30,4 @@ move_distance = 24
 move_start = 0
 move_frames = 10
 next_action = ExtResource("2_next_action")
+requires_strength = 45

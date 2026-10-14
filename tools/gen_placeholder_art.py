@@ -469,6 +469,80 @@ def draw_fur_mantle(d):
     return p.finish()
 
 
+HORNED = (80, 64)
+
+
+def draw_horned_helm(d):
+    """The Barbarian's horned iron helm: a riveted iron cap with a fur trim
+    and two bone horns curling out to the sides. Drawn on a wider and taller
+    canvas than the head, with the same bottom and center."""
+    p = Pen(HORNED)
+    w, h = HORNED
+    dx, dy = (HORNED[0] - HEAD[0]) / 2, HORNED[1] - HEAD[1]
+    x0, y0, x1, y1 = head_box(d, grow=2)
+    x0, x1, y0, y1 = x0 + dx, x1 + dx, y0 + dy, y1 + dy
+    face = FACE[d]
+    mid = (y0 + y1) / 2 - 1
+    # Horns: one each side, curving out and up from the rim (only the near
+    # one from the side), drawn over the helm's edge.
+    sides = [-1, 1] if d != "E" else [-1]
+    horns = []
+    for side in sides:
+        base = x0 + 3 if side < 0 else x1 - 3
+        horns.append([(base - side * 2, mid - 2), (base + side * 10, mid - 6), (base + side * 17, y0 + 2),
+                      (base + side * 19, y0 - 12), (base + side * 9, y0 + 4), (base - side * 4, mid - 12)])
+    p.chord([x0, y0, x1, y1], 180, 360, IRON)
+    if face is None:
+        p.chord([x0, y0, x1, y1 - 1], 0, 180, IRON)
+    # A fur trim around the rim, and rivets.
+    for k in range(7):
+        fx = x0 + (x1 - x0) * k / 6
+        p.ellipse([fx - 4, mid - 4, fx + 4, mid + 4], FUR if k % 2 else FUR_LIGHT)
+    for k in range(-1, 2):
+        rx = w / 2 + k * (x1 - x0) / 5
+        p.ellipse([rx - 1.2, y0 + 8, rx + 1.2, y0 + 10.4], IRON_LIGHT, line=0)
+    p.arc([x0 + 5, y0 + 3, x1 - 5, y1 - 6], 200, 245, IRON_LIGHT, 2.5)
+    for horn in horns:
+        p.poly(horn, BONE)
+        p.line([horn[1], horn[3]], STRING[:3] + (140,), 1.2)
+    return p.finish()
+
+
+def draw_iron_greaves(d, frame):
+    """Hide trousers with iron shin plates and fur at the top of the boots."""
+    p = Pen(LEGS)
+    w, h = LEGS
+    for hip, foot, dy, i in legs_of(d, frame):
+        far = d == "E" and i == 1
+        bottom = h - 10 + dy
+        limb(p, (hip, 5), (foot, bottom - 1), 12, FUR_SHADE if far else OCHRE_SHADE)
+        # The iron plate over the shin, with a fur cuff above it.
+        kx = hip + (foot - hip) * 0.5
+        ky = 5 + (bottom - 6) * 0.5
+        limb(p, (kx, ky), (foot, bottom - 2), 9, IRON_SHADE if far else IRON)
+        p.ellipse([kx - 6, ky - 4, kx + 6, ky + 3], FUR if not far else FUR_SHADE)
+    hip_w = 12 * WIDTH[d] + 4
+    p.rect([w / 2 - hip_w, 0, w / 2 + hip_w, 10], OCHRE_SHADE, radius=4)
+    p.line([(w / 2 - hip_w + 2, 5), (w / 2 + hip_w - 2, 5)], STRAP, 2)
+    return p.finish()
+
+
+def draw_arcane_leggings(d, frame):
+    """Violet cloth leggings with gold bands below the knee."""
+    p = Pen(LEGS)
+    w, h = LEGS
+    for hip, foot, dy, i in legs_of(d, frame):
+        far = d == "E" and i == 1
+        bottom = h - 10 + dy
+        limb(p, (hip, 5), (foot, bottom - 1), 12, VIOLET_SHADE if far else VIOLET)
+        y = 5 + (bottom - 6) * 0.7
+        x = hip + (foot - hip) * 0.7
+        p.line([(x - 6, y), (x + 6, y + 1)], GOLD, 1.5)
+    hip_w = 12 * WIDTH[d] + 4
+    p.rect([w / 2 - hip_w, 0, w / 2 + hip_w, 10], VIOLET_SHADE, radius=4)
+    return p.finish()
+
+
 # --- Arms: a sleeve and a round mitten hand ---
 
 def draw_base_arm():
@@ -486,6 +560,28 @@ def draw_gloves():
     p.rect([w / 2 - 6, h - 24, w / 2 + 6, h - 12], LEATHER_SHADE, radius=3)
     p.line([(w / 2 - 6, h - 20), (w / 2 + 6, h - 19)], STRAP, 1.5)
     p.ellipse([w / 2 - 7, h - 16, w / 2 + 7, h - 2], LEATHER)
+    return p.finish()
+
+
+def draw_iron_bracers():
+    """An iron bracer on the forearm with a fur cuff, over a hide mitten."""
+    p = Pen(ARM)
+    w, h = ARM
+    p.rect([w / 2 - 6.5, h - 26, w / 2 + 6.5, h - 12], IRON, radius=3)
+    p.line([(w / 2 + 3, h - 24), (w / 2 + 3, h - 14)], IRON_LIGHT, 1.5)
+    p.ellipse([w / 2 - 7, h - 30, w / 2 + 7, h - 22], FUR_LIGHT)
+    p.ellipse([w / 2 - 7, h - 16, w / 2 + 7, h - 2], OCHRE_SHADE)
+    return p.finish()
+
+
+def draw_spellweave_gloves():
+    """Long violet gloves with a gold band and a crystal at the wrist."""
+    p = Pen(ARM)
+    w, h = ARM
+    p.rect([w / 2 - 6, h - 26, w / 2 + 6, h - 12], VIOLET, radius=3)
+    p.line([(w / 2 - 6, h - 22), (w / 2 + 6, h - 21)], GOLD, 1.5)
+    p.ellipse([w / 2 - 7, h - 16, w / 2 + 7, h - 2], VIOLET_LIGHT)
+    p.ellipse([w / 2 - 2, h - 20, w / 2 + 2, h - 16], CRYSTAL, line=0)
     return p.finish()
 
 
@@ -633,11 +729,16 @@ def main():
         save(draw_wizard_hat(d), "armor", "wizard_hat", f"head_{d}.png")
         save(draw_arcane_robe(d), "armor", "arcane_robe", f"body_{d}.png")
         save(draw_fur_mantle(d), "armor", "fur_mantle", f"body_{d}.png")
+        save(draw_horned_helm(d), "armor", "horned_helm", f"head_{d}.png")
         for f in range(WALK_FRAMES + 1):
             save(draw_base_legs(d, f), "human", "base", f"legs_{d}_{f}.png")
             save(draw_trousers(d, f), "armor", "leather_trousers", f"legs_{d}_{f}.png")
+            save(draw_iron_greaves(d, f), "armor", "iron_greaves", f"legs_{d}_{f}.png")
+            save(draw_arcane_leggings(d, f), "armor", "arcane_leggings", f"legs_{d}_{f}.png")
     save(draw_base_arm(), "human", "base", "arm.png")
     save(draw_gloves(), "armor", "leather_gloves", "arm.png")
+    save(draw_iron_bracers(), "armor", "iron_bracers", "arm.png")
+    save(draw_spellweave_gloves(), "armor", "spellweave_gloves", "arm.png")
     save(draw_club(), "weapons", "club", "weapon.png")
     save(draw_spear(), "weapons", "spear", "weapon.png")
     save(draw_sword(), "weapons", "arming_sword", "weapon.png")

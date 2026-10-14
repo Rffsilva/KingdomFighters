@@ -1,0 +1,156 @@
+class_name StatRules
+extends Resource
+## What levels and stats do (see docs/design/soft-classes/stats.md). Every
+## number is a variable; all of them are first passes (Proposed) unless the
+## design says otherwise. Effects are counted on effective points, after
+## diminishing returns, in thousandths ("milli-points").
+
+@export_group("Diminishing returns")
+## Points up to each threshold are worth the matching percent; points past
+## the last threshold are worth the last percent (decided 2026-10-14:
+## 120% to 20, 100% to 60, 75% to 80, 50% after).
+@export var thresholds: Array[int] = [20, 60, 80]
+@export var percents: Array[int] = [120, 100, 75, 50]
+
+@export_group("Levels")
+## Stat points gained per level past level 1.
+@export var stat_points_per_level := 5
+## What each level past level 1 adds on top of the fighter's base numbers.
+@export var health_per_level := 2
+@export var mana_per_level := 1
+@export var stamina_per_level := 1
+@export var carry_capacity_per_level := 1
+## Carry capacity at level 1 with no Carry Weight.
+@export var base_carry_capacity := 20
+
+@export_group("Strength")
+## Flat damage added to every melee hit, in thousandths of a damage point
+## per effective point (100 = +0.1 damage per point).
+@export var melee_bonus_milli_per_point := 100
+
+@export_group("Intelligence")
+## Max Mana per effective point.
+@export var mana_per_point := 1
+## Mana regeneration per effective point, in thousandths of Mana per second.
+@export var mana_regen_milli_per_point := 50
+
+@export_group("Precision")
+## Stamina cost reduction per effective point, in tenths of a percent, and
+## its cap (3 = -0.3% per point, capped at -30%).
+@export var stamina_cost_cut_per_point := 3
+@export var stamina_cost_cut_cap := 300
+## Extra dodge invulnerability frames: one per this many effective points,
+## up to the cap. They come out of the dodge's RF: its length stays the same.
+@export var points_per_dodge_iframe := 10
+@export var dodge_iframes_cap := 4
+
+@export_group("Spirit")
+## Super gauge gain per effective point, in percent (+1% per point).
+@export var super_gain_percent_per_point := 1
+## Super gauge capacity per effective point, in thousandths of a gauge point
+## (2500 = +2.5 points, so 20 Spirit holds 3.5 bars at 100 points a bar).
+@export var super_capacity_milli_per_point := 2500
+
+@export_group("Dexterity")
+## Speed of attacks and Specials, and movement speed, per effective point,
+## in tenths of a percent.
+@export var action_speed_per_point := 2
+@export var move_speed_per_point := 2
+
+@export_group("Endurance")
+@export var stamina_per_point := 1
+## Stamina regeneration per effective point, in thousandths of Stamina per
+## second.
+@export var stamina_regen_milli_per_point := 50
+
+@export_group("Carry Weight")
+@export var carry_capacity_per_point := 1
+
+@export_group("Barrier")
+## Arcane armor's Barrier: after this many ticks with no damage taken it
+## refills, from empty to full in refill_ticks. The hit that breaks it passes
+## this percent of the rest of its damage into Health.
+@export var barrier_delay_ticks := 240
+@export var barrier_refill_ticks := 120
+@export var barrier_overflow_percent := 100
+
+
+## `points` of a stat after diminishing returns, in thousandths. With the
+## default rules, 20 points give 24000 and 60 give 64000.
+func effective_milli(points: int) -> int:
+	var total := 0
+	var below := 0
+	for k in percents.size():
+		var top := thresholds[k] if k < thresholds.size() else points
+		var n := clampi(points, below, maxi(top, below)) - below
+		total += n * percents[k] * 10
+		below = maxi(top, below)
+		if points <= below:
+			break
+	return total
+
+
+func eff(points: int) -> int:
+	return effective_milli(points)
+
+
+# --- Totals for a fighter: base numbers + level + stats ---
+
+func max_health(s: FighterStats) -> int:
+	return s.max_health + health_per_level * (s.level - 1)
+
+
+func max_mana(s: FighterStats) -> int:
+	return s.max_mana + mana_per_level * (s.level - 1) + eff(s.intelligence) * mana_per_point / 1000
+
+
+func max_stamina(s: FighterStats) -> int:
+	return s.max_stamina + stamina_per_level * (s.level - 1) + eff(s.endurance) * stamina_per_point / 1000
+
+
+func mana_regen_milli_per_second(s: FighterStats) -> int:
+	return s.mana_regen_per_second * 1000 + eff(s.intelligence) * mana_regen_milli_per_point / 1000
+
+
+func stamina_regen_milli_per_second(s: FighterStats) -> int:
+	return s.stamina_regen_per_second * 1000 + eff(s.endurance) * stamina_regen_milli_per_point / 1000
+
+
+func carry_capacity(s: FighterStats) -> int:
+	return (base_carry_capacity + carry_capacity_per_level * (s.level - 1)
+		+ eff(s.carry_weight) * carry_capacity_per_point / 1000)
+
+
+## Flat damage (×1000) Strength adds to a melee hit.
+func melee_bonus_milli(s: FighterStats) -> int:
+	return eff(s.strength) * melee_bonus_milli_per_point / 1000
+
+
+## Stamina cost cut by Precision, in tenths of a percent.
+func stamina_cost_cut(s: FighterStats) -> int:
+	return mini(stamina_cost_cut_cap, eff(s.precision) * stamina_cost_cut_per_point / 1000)
+
+
+func dodge_extra_iframes(s: FighterStats) -> int:
+	if points_per_dodge_iframe <= 0:
+		return 0
+	return mini(dodge_iframes_cap, eff(s.precision) / (points_per_dodge_iframe * 1000))
+
+
+## Extra Super gauge gain from Spirit, in percent.
+func super_gain_bonus_percent(s: FighterStats) -> int:
+	return eff(s.spirit) * super_gain_percent_per_point / 1000
+
+
+## Extra Super gauge capacity from Spirit, ×1000 gauge points.
+func super_capacity_bonus_milli(s: FighterStats) -> int:
+	return eff(s.spirit) * super_capacity_milli_per_point / 1000
+
+
+## Extra action and movement speed from Dexterity, in tenths of a percent.
+func action_speed_bonus(s: FighterStats) -> int:
+	return eff(s.dexterity) * action_speed_per_point / 1000
+
+
+func move_speed_bonus(s: FighterStats) -> int:
+	return eff(s.dexterity) * move_speed_per_point / 1000

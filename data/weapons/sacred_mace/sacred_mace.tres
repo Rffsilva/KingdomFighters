@@ -10,19 +10,19 @@
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
 strength = 50
-endurance = 50
+spirit = 50
 
 [sub_resource type="Resource" id="StatScaling_2"]
 script = ExtResource("9_scaling")
-endurance = 50
-intelligence = 50
+spirit = 100
 
 [resource]
 script = ExtResource("1_script")
 id = &"sacred_mace"
+weight = 5
 display_name = "Sacred Mace"
-weapon_class = 3
-scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1"), SubResource("StatScaling_2")])
+melee_scaling = SubResource("StatScaling_1")
+holy_scaling = SubResource("StatScaling_2")
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")
 heavy_attack = ExtResource("4_heavy_attack")

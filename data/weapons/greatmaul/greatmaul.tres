@@ -14,10 +14,10 @@ strength = 100
 [resource]
 script = ExtResource("1_script")
 id = &"greatmaul"
+weight = 14
 display_name = "Greatmaul"
-weapon_class = 1
 two_handed = true
-scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
+melee_scaling = SubResource("StatScaling_1")
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")
 heavy_attack = ExtResource("4_heavy_attack")

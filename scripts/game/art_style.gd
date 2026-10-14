@@ -26,6 +26,8 @@ extends Resource
 @export var health := Color("b8323a")
 @export var stamina := Color("6f9a4a")
 @export var mana := Color("4a7fd0")
+## Arcane armor's Barrier, over the Health bar.
+@export var barrier := Color("b9a6f2")
 
 @export_group("Fighters")
 ## The ring under each fighter: the player's, then the opponents'.

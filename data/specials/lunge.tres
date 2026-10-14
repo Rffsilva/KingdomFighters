@@ -27,3 +27,4 @@ move_distance = 90
 move_start = 2
 move_frames = 8
 stop_on_contact = true
+requires_precision = 10

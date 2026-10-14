@@ -26,3 +26,4 @@ push_frames = 10
 move_distance = 110
 move_start = 2
 move_frames = 16
+requires_strength = 45
