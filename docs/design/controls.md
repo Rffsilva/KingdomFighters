@@ -3,7 +3,7 @@
 **Three first-class input methods: gamepad, keyboard and touch.** Every action can be done with any of them. The design is written in Xbox gamepad notation; the keyboard and touch versions map onto it.
 
 ## Gamepad Presets
-The gamepad has three presets, chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (left / right):
+The gamepad has three presets, chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (LB / RB):
 - **Arcade** (the default): face buttons attack, shoulders and triggers hold the Specials and the parry.
 - **Soulslike**: the original layout below, attacks on the shoulders and triggers, Specials on X / B / Y.
 - **Custom**: starts as Arcade; the only preset that can be rebound.

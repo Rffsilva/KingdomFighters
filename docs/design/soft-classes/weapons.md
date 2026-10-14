@@ -131,18 +131,22 @@ The user will give each weapon a unique description. To build one, these are the
 - Still open: what a catalyst looks like (orb, crystal, focus), and its LT defense.
 
 ### Precision (Fencer, Pierce)
-**Crossbows**
-- Reload mechanic: does it need to reload after each shot (an action), or fire freely?
-- One-handed (hand crossbow) and two-handed (heavy crossbow) variants?
-- Do bolts pierce through targets?
+**Crossbows** (decided)
+- **One-handed, fast and linear.**
+- **No reload**: it fires freely, one bolt per shot.
+- **Light: a fast, short-range melee swipe in front of it. Medium: a fast shot. Heavy: a heavy shot.** Both shots are ranged and fire a single bolt.
+- Still open: the LT defense, and whether bolts pierce through targets.
 
-**Rapiers**
-- One-handed thrusting: fast, long, narrow hit. Special parry (riposte)?
-- Does it reward hitting right after a dodge (the Precision play style)?
+**Rapiers** (decided)
+- **One-handed, fast, and scaling with Precision.**
+- **An improved parry**: compared with other weapons it has fewer startup frames, more active frames and less recovery.
+- **No riposte** and **no bonus for hitting right after a dodge.**
+- Still open: the light, medium and heavy attacks.
 
-**Spears**
-- Already in the game (Melee). Keep today's moveset?
-- Reach and thrust on all attacks? Can it be used with a shield?
+**Spears** (decided)
+- **Two-handed and scaling with Precision**: they can't be used one-handed, so no shield or second weapon alongside.
+- **Medium: a shield swipe.** Slower than the other attacks, but good for clearing groups (area of effect).
+- Still open: the light and heavy attacks, the LT defense, and whether today's prototype Spear moveset is kept.
 
 ### Spirit (Cleric, Holy)
 **Sceptres**
