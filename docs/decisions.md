@@ -185,3 +185,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-14: Strength's flat melee bonus applies to **every melee hit, whatever the weapon** (e.g. a staff's melee swing).
 - 2026-10-14: **Catalysts** are the Wizard's fully magical one-handed weapon: every attack is magic, and they're slow to attack to balance it.
 - 2026-10-14: The game opens on a **main menu** with three options: **Training Room**, **Versus** and **Settings**. **Versus** is a 1 vs 1 mode: a side select where each controller picks P1 or P2, then a character select from the presets. Sides no controller takes are played by the AI, and the main controller (the one that started Versus) picks the AI's presets. Settings starts with the controls.
+- 2026-10-14: **Two-handed weapons** get **+20% to all their scalings** (a variable): less flexibility than two one-handed weapons or a shield, more power.
