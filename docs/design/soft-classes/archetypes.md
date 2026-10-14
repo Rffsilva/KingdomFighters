@@ -5,7 +5,7 @@ Part of the [Soft Class System](README.md). An **archetype is a fantasy directio
 ## Stat requirements
 - **Every Special, Super and Ultimate has stat requirements**: a minimum in one stat (pure archetypes) or two stats (hybrids). Dexterity can appear as an extra requirement.
 - **The more a Skill requires, the more powerful it is.** Not only more damage: **more extreme, more Mana, more defined or unique effects**.
-- Requirements replace today's weapon-class rule (decided): a Skill is not tied to a weapon and never needs one of its class in hand.
+- Requirements apply **on top of** the Skill's weapon type (decided 2026-10-14): a Melee, Ranged, Magic or Holy Skill also needs a weapon of that type in hand (see below).
 - **Proposed**: the roguelike offers (3 random choices at each unlock, see [skills.md](../skills.md)) only draw Skills whose requirements the fighter meets, weighted by stats as today.
 
 ## Skill types (decided 2026-10-14)
