@@ -9,6 +9,10 @@ extends RefCounted
 ## and touch) or a gamepad's device id.
 
 const SIDES := 2
+## How many round wins take the match: the choices on side select, and the
+## default (first to 2 round wins, a best of 3).
+const ROUND_CHOICES: Array[int] = [1, 2, 3, 5]
+const DEFAULT_ROUNDS := 2
 const NO_SIDE := -1
 ## controller_on() for a side the AI plays.
 const NOBODY := -100
@@ -22,6 +26,8 @@ var preset_count: int
 ## Per side: the preset under the cursor, and whether it's picked.
 var pick: Array[int] = []
 var locked: Array[bool] = []
+## Round wins that take the match.
+var rounds_to_win := DEFAULT_ROUNDS
 ## Per side: the gamepad preset its player uses (an InputBindings preset id).
 var controls: Array[String] = []
 
@@ -87,6 +93,14 @@ func controller_on(side: int) -> int:
 
 func is_ai(side: int) -> bool:
 	return controller_on(side) == NOBODY
+
+
+## The main controller steps through the round choices (dir -1 or 1).
+func cycle_rounds(controller: int, dir: int) -> void:
+	if controller != main_controller:
+		return
+	var i := wrapi(ROUND_CHOICES.find(rounds_to_win) + dir, 0, ROUND_CHOICES.size())
+	rounds_to_win = ROUND_CHOICES[i]
 
 
 # --- Character select ---
