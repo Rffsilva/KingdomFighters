@@ -53,7 +53,7 @@ The palette lives in [art/style/kingdom.tres](../../art/style/kingdom.tres) (an 
 | `bone` | #ecdfc4 | All text (parchment), damage numbers |
 
 ### Resources
-Elden Ring's convention, so it reads at once: **Health** blood red #b8323a, **Stamina** moss green #6f9a4a, **Mana** blue #4a7fd0. The **Super gauge** is gold (`grace`).
+Elden Ring's convention, so it reads at once: **Health** blood red #b8323a, **Stamina** moss green #6f9a4a, **Mana** blue #4a7fd0. The **Super gauge** is gold (`grace`): a single bar with a bar count next to it, and a vertical line marking the cap of a partial last bar (see [skills.md](skills.md#super-gauge-supers-and-ultimates)).
 
 ### Fighters
 - **Team rings** under the feet: the player in `grace` gold, opponents in blood red.
