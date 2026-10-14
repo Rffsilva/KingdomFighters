@@ -8,12 +8,14 @@ Part of the [Soft Class System](README.md). An **archetype is a fantasy directio
 - Requirements replace today's weapon-class rule (decided): a Skill is not tied to a weapon and never needs one of its class in hand.
 - **Proposed**: the roguelike offers (3 random choices at each unlock, see [skills.md](../skills.md)) only draw Skills whose requirements the fighter meets, weighted by stats as today.
 
-## Attacks and spells (decided)
-Every Special, Super and Ultimate is either an **attack** or a **spell**:
-- **Attacks** use the held weapon as their base (e.g. a lunging strike, a whirlwind strike). Their damage starts from the **weapon's damage** and scales the way that weapon does.
-- **Spells** ignore the weapon. Their damage scales **only with stats**, those of their damage type (see [damage-types.md](damage-types.md)).
-- This lets weapons and archetypes trade off: a **staff has below-average attack damage**, but most Wizard Skills are spells, so a Wizard deals **high Skill damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big attack Skills from a big weapon.
-- **Proposed**: when dual wielding, an attack Skill uses the main-hand weapon.
+## Skill types (decided 2026-10-14)
+Every Special, Super and Ultimate has a **type**: **Melee, Ranged, Magic, Holy or Neutral** (see [weapons.md](weapons.md#weapon-types-decided-2026-10-14)).
+- **Melee** and **Ranged** Skills are **attacks**: they need a weapon of that type in hand and use its damage and its Melee or Ranged scaling (e.g. a lunging strike with a spear).
+- **Magic** and **Holy** Skills are **spells**: they need a Magic or Holy weapon in hand (like staves and seals in Elden Ring) and scale with **that weapon's Magic or Holy scaling**, never with its attack damage.
+- **Neutral** Skills need no weapon: they have their own built-in stat scaling (e.g. a shout or a stomp scaling with Strength only).
+- This replaces the 2026-10-13 rule that Skills aren't tied to weapons. Stat requirements (below) still apply on top.
+- Weapons and archetypes still trade off: a **staff has below-average attack damage** but strong Magic scaling, so a Wizard deals **high spell damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big Melee Skills from a big weapon.
+- **Proposed**: when dual wielding, a Skill uses the first hand (main hand, then off hand) holding a weapon of its type.
 
 ### Requirement tiers
 **Proposed** tiers, by the total of the requirements (numbers are examples):
@@ -128,7 +130,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 | Thunder God (Ultimate) | Incantation | Monk | Prec 30 / Spirit 30 |
 
 ## Open questions
-1. ~~**Weapon in hand**~~: decided 2026-10-13, Skills are not tied to weapons; they only need stats.
+1. ~~**Weapon in hand**~~: decided 2026-10-14, Melee, Ranged, Magic and Holy Skills need a weapon of their type; Neutral Skills don't.
 2. **Tiers**: are 5 tiers with totals 10 / 25 / 45 / 70 / 100 the right shape? Should Ultimates only exist at the top tiers?
 3. **Neutral Skills**: should some Skills have no requirement at all (a level 1 fighter at 0 in every stat has nothing otherwise)?
 4. **Fireball**: Crusader (Fire) as its damage type says, or reworked into a Wizard Arcane bolt?

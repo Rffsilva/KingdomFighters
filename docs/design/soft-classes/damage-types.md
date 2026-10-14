@@ -1,6 +1,8 @@
 # Damage Types
 
-Part of the [Soft Class System](README.md). There are **10 damage types**, one per archetype. They are on **weapons** and on **Specials, Supers and Ultimates** alike.
+Part of the [Soft Class System](README.md). There are **10 damage types**, one per archetype.
+
+> **Status (decided 2026-10-14)**: the 10 damage types are now **design identities** (the fantasy, look and effects of each family and archetype), **not the damage mechanic**. Damage and scaling work through the **4 weapon types** (Melee, Ranged, Magic, Holy), each with its own scaling on the weapon (see [weapons.md](weapons.md#weapon-types-decided-2026-10-14)). The rules and scaling below are kept as the earlier proposal and for reference.
 
 | Damage type | Stat(s) | Archetype |
 |---|---|---|
