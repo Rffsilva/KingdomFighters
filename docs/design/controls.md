@@ -2,6 +2,27 @@
 
 **Three first-class input methods: gamepad, keyboard and touch.** Every action can be done with any of them. The design is written in Xbox gamepad notation; the keyboard and touch versions map onto it.
 
+## Gamepad Presets
+The gamepad has three presets, chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (left / right):
+- **Arcade** (the default): face buttons attack, shoulders and triggers hold the Specials and the parry.
+- **Soulslike**: the original layout below, attacks on the shoulders and triggers, Specials on X / B / Y.
+- **Custom**: starts as Arcade; the only preset that can be rebound.
+
+The combinations stay on the same buttons in every preset: **A + X** Super 1, **B + Y** Super 2, **RB + LB** Ultimate, **RT + LT** weapon swap, View resets (Training Room).
+
+| Button | Arcade | Soulslike |
+|---|---|---|
+| **A** | Dodge | Dodge |
+| **X** | Light attack | Special 1 |
+| **Y** | Medium attack | Special 3 |
+| **B** | Heavy attack | Special 2 |
+| **RB** | Special 1 | Light attack |
+| **RT** | Special 2 | Heavy attack |
+| **LB** | Special 3 | Medium attack |
+| **LT** | Parry / block | Parry / block |
+
+## Soulslike Layout
+
 | Input | Function | Notes |
 |---|---|---|
 | **Left stick** or **D-pad** | Move | Not an Action. Snaps to 8 directions and sets facing. The D-pad is an alternative to the stick (arcade sticks) |

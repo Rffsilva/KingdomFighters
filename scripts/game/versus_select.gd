@@ -139,6 +139,10 @@ func _command(c: int, action: String) -> void:
 				setup.place(c, VersusSetup.NO_SIDE)
 	else:
 		match action:
+			"ui_left":
+				setup.cycle_controls(c, -1)
+			"ui_right":
+				setup.cycle_controls(c, 1)
 			"ui_up":
 				setup.move_cursor(c, -1)
 			"ui_down":
@@ -218,7 +222,7 @@ func _build_characters() -> void:
 	_content.add_child(columns)
 	for side in VersusSetup.SIDES:
 		columns.add_child(_side_column(side))
-	_content.add_child(_centered("Up / down: choose   Enter / %s: pick   Esc / %s: back" %
+	_content.add_child(_centered("Up / down: choose   Left / right: gamepad controls   Enter / %s: pick   Esc / %s: back" %
 		[Gamepads.button_name(JOY_BUTTON_A), Gamepads.button_name(JOY_BUTTON_B)], 15))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -252,7 +256,18 @@ func _side_column(side: int) -> Control:
 	var status := Label.new()
 	status.text = state
 	status.add_theme_color_override("font_color", STYLE.grace_pale if setup.locked[side] else STYLE.bone)
-	column.add_child(status)
+	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var status_row := HBoxContainer.new()
+	status_row.add_child(status)
+	# A gamepad player picks their gamepad preset here (left / right).
+	if c >= 0:
+		var controls := _button("Controls:  < %s >" % InputBindings.preset_label(setup.controls[side]), func():
+			setup.cycle_controls(c, 1)
+			_rebuild())
+		controls.custom_minimum_size = Vector2(200, 34)
+		controls.disabled = setup.locked[side]
+		status_row.add_child(controls)
+	column.add_child(status_row)
 
 	for i in presets.size():
 		var b := _button(presets[i].display_name, func():

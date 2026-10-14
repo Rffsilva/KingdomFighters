@@ -22,14 +22,17 @@ var preset_count: int
 ## Per side: the preset under the cursor, and whether it's picked.
 var pick: Array[int] = []
 var locked: Array[bool] = []
+## Per side: the gamepad preset its player uses (an InputBindings preset id).
+var controls: Array[String] = []
 
 
-func _init(main: int, presets: int) -> void:
+func _init(main: int, presets: int, gamepad_preset := InputBindings.DEFAULT_GAMEPAD_PRESET) -> void:
 	main_controller = main
 	preset_count = presets
 	for side in SIDES:
 		pick.append(side % maxi(presets, 1))
 		locked.append(false)
+		controls.append(gamepad_preset)
 	set_controllers([main])
 	# The main controller starts on P1, ready to go.
 	side_of[main] = 0
@@ -116,6 +119,17 @@ func move_cursor(controller: int, dir: int) -> void:
 	var side := active_side(controller)
 	if side != NO_SIDE:
 		pick[side] = wrapi(pick[side] + dir, 0, preset_count)
+
+
+## Switches the gamepad preset of a gamepad's own side (dir -1 or 1), while
+## its fighter isn't picked yet. The keyboard has no presets.
+func cycle_controls(controller: int, dir: int) -> void:
+	var side: int = side_of.get(controller, NO_SIDE)
+	if controller < 0 or side == NO_SIDE or locked[side]:
+		return
+	var count := InputBindings.GAMEPAD_PRESETS.size()
+	var i := wrapi(InputBindings.preset_index(controls[side]) + dir, 0, count)
+	controls[side] = InputBindings.GAMEPAD_PRESETS[i][0]
 
 
 ## Picks the preset under the cursor for the controller's active side.
