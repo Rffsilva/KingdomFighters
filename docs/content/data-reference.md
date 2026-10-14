@@ -127,8 +127,8 @@ Global combat numbers. The ones the balancing pass (2026-10-14) set:
 | `defense_scale` | 50 | Damage taken × `scale / (scale + total defense)`: 10 defense cuts about 17%, 30 about 38%. |
 | `mana_gain_percent` | 100 | Mana restored by weapon attack damage, in percent of the damage dealt. |
 | `super_bars`, `super_bar_size` | 3, 100 | The Super gauge: 3 bars of 100 points. |
-| `super_gain_per_health_percent` | 10 | Gauge points the attacker gains per 1% of the target's max Health dealt (weapon attacks and Specials). |
-| `super_taken_per_health_percent` | 5 | Gauge points the target gains per 1% of its own max Health taken. With 10 and 5, 20% dealt and 20% taken make 3 bars. |
+| `super_gain_milli_per_health_percent` | 2500 | Thousandths of a gauge point the attacker gains per 1% of the target's max Health dealt (weapon attacks and Specials). |
+| `super_taken_milli_per_health_percent` | 1250 | Thousandths of a gauge point the target gains per 1% of its own max Health taken. With 2500 and 1250, 80% dealt and 80% taken make 3 bars. |
 
 ## StatRules (`scripts/sim/stat_rules.gd`)
 What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). Every number is a **Proposed** first pass except the diminishing returns.
