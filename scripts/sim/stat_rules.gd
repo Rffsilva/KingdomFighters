@@ -23,10 +23,18 @@ extends Resource
 ## Carry capacity at level 1 with no Carry Weight.
 @export var base_carry_capacity := 20
 
+@export_group("Weapons")
+## Two-handed weapons get this percent of their scalings (120 = +20%).
+@export var two_handed_scaling_percent := 120
+## When a Skill uses both hands, its damage gets this much extra, in percent
+## (0 = none; the parked dual wielding bonus).
+@export var dual_wield_bonus_percent := 0
+
 @export_group("Strength")
-## Flat damage added to every melee hit, in thousandths of a damage point
-## per effective point (200 = +0.2 damage per point).
-@export var melee_bonus_milli_per_point := 150
+## Flat damage added to the base damage of every melee hit, before its
+## attack percent and scaling, in thousandths of a damage point per
+## effective point (200 = +0.2 damage per point).
+@export var melee_bonus_milli_per_point := 125
 
 @export_group("Intelligence")
 ## Max Mana per effective point.
@@ -122,7 +130,25 @@ func carry_capacity(s: FighterStats) -> int:
 		+ eff(s.carry_weight) * carry_capacity_per_point / 1000)
 
 
-## Flat damage (×1000) Strength adds to a melee hit.
+## Two hands' values combined (decided 2026-10-14): a stat-weighted average,
+## (v1 × p1 + v2 × p2) / (p1 + p2), where each p is the wielder's points in
+## the stats that hand's weapon scales with. With no points in either, a
+## plain average. The values are scaling bonuses (spells) or damages (attack
+## Skills). Kept in one place so the formula is easy to tinker with.
+func combine_hands(values: Array[int], points: Array[int]) -> int:
+	if values.size() == 1:
+		return values[0]
+	var total_points := 0
+	var weighted := 0
+	var plain := 0
+	for k in values.size():
+		total_points += points[k]
+		weighted += values[k] * points[k]
+		plain += values[k]
+	return weighted / total_points if total_points > 0 else plain / values.size()
+
+
+## Flat damage (×1000) Strength adds to a melee hit's base damage.
 func melee_bonus_milli(s: FighterStats) -> int:
 	return eff(s.strength) * melee_bonus_milli_per_point / 1000
 

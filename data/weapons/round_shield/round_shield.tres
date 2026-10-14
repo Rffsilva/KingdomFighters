@@ -14,6 +14,7 @@ strength = 100
 [resource]
 script = ExtResource("1_script")
 id = &"round_shield"
+damage = 9
 weight = 5
 display_name = "Round Shield"
 melee_scaling = SubResource("StatScaling_1")

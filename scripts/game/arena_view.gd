@@ -61,6 +61,13 @@ const SKY_STRIKE_LIFE := 16
 const EMBERS := 36
 ## Flagstones per grid cell along each side.
 const STONES_PER_CELL := 2
+## The Skills bar: 6 slots (3 Specials, 2 Supers, the Ultimate) along the
+## bottom of the 1280×720 view. Centered in the Training Room, between the
+## stick on the left and the touch buttons on the right; in Versus each side
+## has its own at its edge.
+const SLOT_SIZE := Vector2(80, 56)
+const SLOT_GAP := 6.0
+const SKILL_BAR_WIDTH := 6 * 80.0 + 5 * 6.0
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
 var sim: CombatSim
@@ -622,48 +629,59 @@ func _draw_projectiles() -> void:
 		draw_circle(center, r * 0.5, colors[1])
 
 
-## The player's Specials with their button and Mana cost, dimmed when they
-## can't be afforded, and marked when the weapons in hand can't use them.
-func _draw_special_list(f: FighterState) -> void:
-	var buttons := ["special_x", "special_b", "special_y"].map(func(a): return _button_names(a))
-	var x := 20.0
-	var own_specials := f.specials()
-	for k in mini(buttons.size(), own_specials.size()):
-		var special := own_specials[k]
-		if special == null:
-			continue
-		var affordable := f.mana() >= special.mana_cost and f.stamina() >= special.stamina_cost
-		var usable := sim.has_class_for(f, special)
-		var color := STYLE.mana.lightened(0.4) if affordable and usable else Color(STYLE.bone, 0.35)
-		var text := "%s  %s (%d)" % [buttons[k], special.display_name, special.mana_cost]
-		if not usable:
-			text = "%s  %s %s" % [buttons[k], special.display_name, _needs(special)]
-		_text(Vector2(x, 670), text, 15, color)
-		x += 250.0
-	# Supers and the Ultimate, with their bar cost.
-	x = 20.0
-	var specials: Array = []
-	var supers := f.supers()
-	for k in supers.size():
-		specials.append(["super_%d" % (k + 1), supers[k]])
-	if f.ultimate():
-		specials.append(["ultimate", f.ultimate()])
-	for entry in specials:
-		var a: ActionData = entry[1]
-		if a == null:
-			continue
-		var usable := sim.has_class_for(f, a)
-		var ready := f.super_milli >= sim.super_cost_milli(a) and usable
-		var color := STYLE.grace if ready else Color(STYLE.bone, 0.35)
-		var bars := "bar" if a.super_cost == 1 else "bars"
-		var cost := "(%d %s)" % [a.super_cost, bars] if usable else _needs(a)
-		_text(Vector2(x, 646), "%s  %s %s" % [_button_names(entry[0]), a.display_name, cost], 15, color)
-		x += 370.0
+## The Skills bar along the bottom edge: a slot per Special, Super and the
+## Ultimate with its input and cost, lit when usable now, dimmed when a
+## resource is short (the bottom strip shows how close) and struck out when
+## the weapons in hand can't use it. `x` is the bar's left edge; the bar is
+## SLOT_SIZE.y high and ends at the bottom of the 1280×720 view.
+func _draw_skill_bar(f: FighterState, x: float) -> void:
+	var y := 720.0 - SLOT_SIZE.y - 10.0
+	for slot in SkillSlots.slots(sim, f):
+		_draw_skill_slot(Rect2(Vector2(x, y), SLOT_SIZE), f, slot)
+		x += SLOT_SIZE.x + SLOT_GAP
 
 
-## What a locked Skill needs: a weapon of its class, e.g. "[needs Magic]".
-static func _needs(a: ActionData) -> String:
-	return "[needs %s]" % ActionData.weapon_class_name(a.required_class)
+func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
+	var state: int = slot.state
+	var skill: ActionData = slot.skill
+	_draw_frame(rect)
+	if state == SkillSlots.State.EMPTY:
+		_text_centered(rect.position + Vector2(rect.size.x / 2, rect.size.y / 2 + 4), "—", 14, Color(STYLE.bone, 0.3), rect.size.x)
+		return
+	var gauge_move := skill.super_cost > 0
+	var lit := STYLE.grace if gauge_move else STYLE.mana.lightened(0.4)
+	var ready := state == SkillSlots.State.READY
+	var color := lit if ready else Color(STYLE.bone, 0.4)
+	if f.action == skill and f.status == FighterState.Status.ACTION:
+		draw_rect(rect, Color(STYLE.grace, 0.35))
+	elif ready:
+		draw_rect(rect.grow(2.0), Color(lit, 0.9), false, 1.5)
+	# What fills the strip along the bottom: the share of the cost held.
+	var strip := Rect2(rect.position + Vector2(0, rect.size.y - 5), Vector2(rect.size.x * slot.fill, 5))
+	draw_rect(strip, lit if ready else Color(STYLE.bone, 0.35))
+	var mid := rect.position.x + rect.size.x / 2.0
+	_text_centered(Vector2(mid, rect.position.y + 14), _slot_button(slot.action), 11, Color(STYLE.bone, 0.85 if ready else 0.4), rect.size.x - 4)
+	_text_centered(Vector2(mid, rect.position.y + 32), skill.display_name, 13, color, rect.size.x - 4)
+	var cost_color := color
+	if state == SkillSlots.State.SHORT:
+		cost_color = STYLE.health.lightened(0.35)
+	_text_centered(Vector2(mid, rect.position.y + 47), slot.cost, 11, cost_color, rect.size.x - 4)
+	if state == SkillSlots.State.LOCKED:
+		draw_line(rect.position + Vector2(6, rect.size.y - 8), rect.position + Vector2(rect.size.x - 6, 8), Color(STYLE.health, 0.7), 2.0)
+
+
+## The gamepad name of an action's binding, with the keyboard's when it
+## fits, e.g. "J / RB".
+func _slot_button(action: String) -> String:
+	return _button_names(action)
+
+
+## Text centered on `pos.x` (pos.y is the baseline), shrunk to fit `width`.
+func _text_centered(pos: Vector2, text: String, size: int, color: Color, width: float) -> void:
+	while size > 8 and _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+		size -= 1
+	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	_text(pos - Vector2(w / 2.0, 0), text, size, color)
 
 
 ## A column of light coming down onto a spot, fading out.
@@ -718,7 +736,7 @@ func _draw_hud() -> void:
 	_text(Vector2(20, 190), "Weapon set %d: %s (%s)   (switch: %s)" % [player.weapon_set + 1,
 		sim.weapon_of(player).display_name, " + ".join(classes), _button_names("weapon_swap")], 15,
 		Color(STYLE.bone, 0.7))
-	_draw_special_list(player)
+	_draw_skill_bar(player, 640.0 - SKILL_BAR_WIDTH / 2.0)
 	if player.buffered:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
 			16, Color(STYLE.bone, 0.7))
@@ -756,7 +774,7 @@ func _draw_hud() -> void:
 	if frame_by_frame:
 		header += "   FRAME BY FRAME  (step: %s)" % _button_names("step_frame")
 	_text(Vector2(500, 30), header, 16)
-	_text(Vector2(20, 700), _controls_text(), 14, Color(STYLE.bone, 0.6))
+	_text(Vector2(20, 626), _controls_text(), 14, Color(STYLE.bone, 0.6))
 
 
 ## Versus: both sides' name, Health, Stamina, Mana, Super gauge and buff,
@@ -770,6 +788,7 @@ func _draw_versus_hud() -> void:
 		_draw_bar(Vector2(x, 62), "Stamina", f.stamina(), f.max_stamina(), STYLE.stamina)
 		_draw_bar(Vector2(x, 88), "Mana", f.mana(), f.max_mana(), STYLE.mana)
 		_draw_super_gauge(Vector2(x, 114), f)
+		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH)
 		if f.buff:
 			_text(Vector2(x, 156), "%s  %.1f s" % [f.buff.display_name.to_upper(), f.buff_ticks / 60.0],
 				16, _buff_color(f.buff).lightened(0.3))
