@@ -23,10 +23,10 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 
 ## Art
 Add drawing functions to `tools/gen_placeholder_art.py`, following `draw_cap`, `draw_jerkin`, `draw_gloves` and `draw_trousers`:
-- **Helm** → `head_<dir>.png` for S, SE, E, NE, N (56×52). An open helm leaves the face visible; a full helm covers it.
-- **Chest** → `body_<dir>.png` for the 5 directions (56×48).
-- **Gloves** → one `arm.png` (16×44, shoulder at the top). Usually only the hand and forearm.
-- **Pants** → `legs_<dir>_<frame>.png` for the 5 directions × 5 frames (0 standing, 1 to 4 walking; 48×44). Reuse `legs_of()` and `limb()` so they move with the legs.
+- **Helm** → `head_<dir>.png` for S, SE, E, NE, N (68×56; wider or taller gear like horns or a tall hat uses a bigger canvas with the same bottom and center, see `draw_horned_helm`). An open helm leaves the face visible; a full helm covers it.
+- **Chest** → `body_<dir>.png` for the 5 directions (76×42; use `torso_shapes()` so it follows the wide body).
+- **Gloves** → one `arm.png` (18×23, shoulder at the top). Usually only the hand and forearm.
+- **Pants** → `legs_<dir>_<frame>.png` for the 5 directions × 5 frames (0 standing, 1 to 4 walking; 56×24). Reuse `legs_of()` and `foot_y()` so they move with the legs.
 
 Armor is a transparent layer drawn over the base part. Leave the rest of the canvas empty so the base shows through, and don't extend outside the part. Give each material its own colors (define them at the top of the file next to `LEATHER`).
 

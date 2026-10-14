@@ -37,5 +37,5 @@ Confirmed:
   - `art/weapons/<weapon id>/weapon.png`: grip at the top. Fists have none.
   - `art/human/rig.tres`: where the parts sit (hip, neck and shoulder heights, arm length) and which arm motion each attack uses.
 - `art/style/`: the `ArtStyle` resources (palette, damage type colors, title font). `art/fonts/`: fonts and their licenses.
-- Everything is drawn at 2x and shown at `art_scale` (0.675 in `rig.tres`, a bit larger than half size, so the fighters read well at gameplay zoom).
+- Everything is drawn at 3x and shown at `art_scale` (1/3 in `rig.tres`). The fighters are short and wide (2026-10-14): about 90 px tall on screen, a 54 px head and a 50 px wide body. They are drawn wider than their body in the sim (`body_radius` 16), so the shadow and team ring use `shadow_scale` to match the sprite, not the hurtbox.
 - **The current art is placeholder**, made by `tools/gen_placeholder_art.py`. Real hand-drawn art replaces those files later, with the same names and canvas sizes.
