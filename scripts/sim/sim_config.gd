@@ -20,17 +20,21 @@ extends Resource
 ## Stamina cost of attacks after the first in a gatling chain, in percent.
 @export var gatling_stamina_percent := 120
 ## Damage taken is multiplied by scale / (scale + total defense): with a
-## scale of 100, 10 defense takes about 9% off every hit.
-@export var defense_scale := 100
+## scale of 50, 10 defense takes about 17% off every hit and 30 about 38%.
+@export var defense_scale := 50
 ## Mana restored by weapon attack damage, in percent of the damage dealt.
 ## Special damage restores none.
 @export var mana_gain_percent := 100
-## The Super gauge: bars of this many points each. Damage dealt by weapon
-## attacks and Specials fills it (percent of the damage). Supers cost 1 bar,
-## the Ultimate 3.
+## The Super gauge: bars of this many points each. Supers cost 1 bar, the
+## Ultimate 3. Damage from weapon attacks and Specials fills it, counted in
+## percent of the max Health of the fighter that took it: the attacker gains
+## super_gain_per_health_percent points per 1% dealt, the target
+## super_taken_per_health_percent per 1% taken. With 10 and 5, dealing 20% of
+## a fighter's Health and taking 20% of your own builds 3 bars.
 @export var super_bars := 3
 @export var super_bar_size := 100
-@export var super_gain_percent := 100
+@export var super_gain_per_health_percent := 10
+@export var super_taken_per_health_percent := 5
 ## Arena size in pixels, centered on the origin.
 @export var arena_half_width := 560
 @export var arena_half_height := 400

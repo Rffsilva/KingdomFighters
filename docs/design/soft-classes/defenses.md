@@ -32,14 +32,14 @@ Part of the [Soft Class System](README.md). **Defenses come from armor, not from
 Hybrid armor gives both defenses at about half strength each, so it feels like a middle ground.
 
 ## Armor (Plate, Strength)
-- **Already in the game**: armor pieces have defense, and damage taken is multiplied by `100 / (100 + total defense)` (see [equipment-and-loot.md](../equipment-and-loot.md)). In this design, only Plate (and its hybrids) gives this defense. Built: Plate pieces need Strength (the Warlord set needs Str 10 to 40 per piece).
+- **Already in the game**: armor pieces have defense, and damage taken is multiplied by `50 / (50 + total defense)` (the scale was 100 until the 2026-10-14 balancing pass; the Warlord set's 30 defense now cuts about 38%) (see [equipment-and-loot.md](../equipment-and-loot.md)). In this design, only Plate (and its hybrids) gives this defense. Built: Plate pieces need Strength (the Warlord set needs Str 10 to 40 per piece).
 - The most reliable defense: it works on every hit, all the time, with no timing or upkeep.
 
 ## Barrier (Arcane armor, Intelligence)
 The user's definition: **a fast-recharging shield on top of Health that recovers when you don't take damage for a while. It doesn't protect from big hits: a hit bigger than the Barrier breaks it and the rest goes into Health, so a Wizard can still be one-shot.**
 - **Built** (2026-10-14) with the numbers below. Every one is a variable in `StatRules` (Barrier group).
 - Shown as a separate bar **over the Health bar** (built: a violet band over the Health bars, `ArtStyle.barrier`).
-- **Max Barrier** is the total from the armor worn. **Proposed**: e.g. 5 per light piece, up to 20 per heavy piece. Built: the Arcane set gives 8 / 5 / 20 / 12 (45 in all).
+- **Max Barrier** is the total from the armor worn. **Proposed**: e.g. 5 per light piece, up to 20 per heavy piece. Built: the Arcane set gives 40 / 25 / 100 / 60 (225 in all; 45 before the 2026-10-14 balancing pass, which made Health about 4 times bigger).
 - Damage hits the **Barrier first**; Health only once the Barrier is empty.
 - **Regeneration**: after a delay with **no damage taken** (**Proposed**: 4 seconds, 240 ticks), the Barrier refills quickly (**Proposed**: full in 2 seconds). Any damage, even 1 point, resets the delay.
 - **Overflow**: the hit that **breaks** the Barrier passes the rest of its damage into Health (a variable: overflow %, default 100%). The Barrier soaks pokes and chip damage, not big hits.
@@ -64,7 +64,7 @@ The user's definition: **part of the damage taken becomes gray health. Gray heal
 **Proposed** order, for every hit (attack, Special, Super, Ultimate, projectile):
 1. Base damage, with the attacker's scaling (see [weapons.md](weapons.md)), plus Strength's flat bonus on melee hits.
 2. **Damage type** modifier, if types get resistances (open question in [damage-types.md](damage-types.md)).
-3. **Armor**: `× 100 / (100 + defense)`.
+3. **Armor**: `× 50 / (50 + defense)`.
 4. **Barrier** absorbs what's left; if it breaks, the rest goes on.
 5. **Health** takes the rest; **Glancing Blows** turns a share of it into gray health.
 6. **Health regeneration** keeps running in the background.

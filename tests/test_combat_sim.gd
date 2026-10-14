@@ -112,6 +112,7 @@ func _init() -> void:
 		test_heavy_cancels_into_ground_slam_combo,
 		test_infinite_stamina_and_mana,
 		test_super_gauge_fills_from_attacks_and_specials,
+		test_twenty_percent_each_way_builds_three_bars,
 		test_super_needs_a_bar_and_costs_no_stamina,
 		test_super_fireball_is_a_multi_hit_beam,
 		test_supers_invulnerable_during_startup,
@@ -828,6 +829,7 @@ func test_ai_backs_off_when_low_on_stamina() -> void:
 func test_ai_gatlings_on_contact() -> void:
 	var sim := _make_ai_sim(20, func(p: AiProfile):
 		p.combo_percent = 100
+		p.super_combo_percent = 0
 		p.medium_weight = 0
 		p.heavy_weight = 0)
 	var brigand := sim.fighters[1]
@@ -1630,19 +1632,48 @@ func _gauge_sim(distance: int, bars: int, dummy_rank := FighterStats.Rank.NORMAL
 	return sim
 
 
+## Gauge (milli) for `damage` taken by a fighter of `health` max Health, at
+## `per_percent` gauge points per 1% of it.
+func _gauge_for(damage: int, health: int, per_percent: int) -> int:
+	return damage * 1000 * 100 * per_percent / health
+
+
+## The balance target (2026-10-14): dealing 20% of a fighter's Health and
+## taking 20% of your own builds the 3 bars, more from dealing than taking.
+func test_twenty_percent_each_way_builds_three_bars() -> void:
+	var sim := _make_sim()
+	var f := sim.fighters[0]
+	var health := f.max_health()
+	var dealt := _gauge_for(health / 5, health, CONFIG.super_gain_per_health_percent)
+	var taken := _gauge_for(health / 5, health, CONFIG.super_taken_per_health_percent)
+	_check(dealt + taken == 3 * BAR, "20%% dealt and 20%% taken: 3 bars (got %d)" % (dealt + taken))
+	_check(dealt > taken, "dealing fills more than taking")
+	# The same holds in the sim, whatever the fighters' Health.
+	var a := _make_sim(300)
+	_run(a, 80, {0: [_input("x"), null]})
+	var hit := a.fighters[1].stats.max_health * 1000 - a.fighters[1].health_milli
+	_check(a.fighters[0].super_milli == hit * 100 * CONFIG.super_gain_per_health_percent
+		/ a.fighters[1].stats.max_health, "counted in percent of the target's max Health")
+
+
 func test_super_gauge_fills_from_attacks_and_specials() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
-	_check(player.super_milli == FISTS.light_attack.damage * 1000 * CONFIG.super_gain_percent / 100,
-		"a light hit fills the gauge (%d)" % player.super_milli)
+	_check(player.super_milli == _gauge_for(FISTS.light_attack.damage, DUMMY.max_health,
+		CONFIG.super_gain_per_health_percent), "a light hit fills the gauge (%d)" % player.super_milli)
+	_check(sim.fighters[1].super_milli == _gauge_for(FISTS.light_attack.damage, DUMMY.max_health,
+		CONFIG.super_taken_per_health_percent), "and the target's, for the damage taken")
+	_check(sim.fighters[1].super_milli < player.super_milli, "less than the attacker's")
 	var special := _make_sim(300)
 	_run(special, 80, {0: [_input("x"), null]})
-	_check(special.fighters[0].super_milli == FIREBALL.damage * 1000, "special damage fills it too")
+	_check(special.fighters[0].super_milli == _gauge_for(FIREBALL.damage, DUMMY.max_health,
+		CONFIG.super_gain_per_health_percent), "special damage fills it too")
 	var sup := _gauge_sim(200, 1)
 	_run(sup, 90, {0: [_input("s1"), null]})
 	_check(sup.fighters[1].health() < sup.fighters[1].stats.max_health, "the super hit")
 	_check(sup.fighters[0].super_milli == 0, "super damage doesn't fill the gauge")
+	_check(sup.fighters[1].super_milli == 0, "not even the target's")
 	_check(sup.super_max_milli() == 3 * BAR, "3 bars")
 
 
@@ -2728,9 +2759,10 @@ func _scaled(damage: int, bonus: int) -> int:
 
 func test_strength_scales_melee_damage() -> void:
 	# Fists: Strength 100. 50 Strength counts as 54 (diminishing returns): +54%,
-	# plus the flat melee bonus of 0.1 per point (5.4).
+	# plus the flat melee bonus per point.
 	var light := FISTS.light_attack
-	for entry in [[{}, _scaled(light.damage, 0)], [{"strength": 50}, _scaled(light.damage, 5400) + 5400],
+	var flat := 54 * _rules().melee_bonus_milli_per_point
+	for entry in [[{}, _scaled(light.damage, 0)], [{"strength": 50}, _scaled(light.damage, 5400) + flat],
 			[{"intelligence": 50}, _scaled(light.damage, 0)]]:
 		var sim := _class_sim(null, null, 20, [], entry[0])
 		_run(sim, light.startup + 1, {0: [_input("light"), null]})
@@ -2926,7 +2958,8 @@ func test_holy_pillar_strikes_a_spot_ahead() -> void:
 
 
 func test_heal_restores_scaled_health() -> void:
-	for entry in [[{}, 30, 50], [{"spirit": 50}, 30, 61], [{}, 95, 100]]:
+	var top := PLAYER.max_health
+	for entry in [[{}, 30, 50], [{"spirit": 50}, 30, 61], [{}, top - 5, top]]:
 		var sim := _class_sim(MACE, null, 0, [HEAL], entry[0])
 		var player := sim.fighters[0]
 		player.health_milli = entry[1] * 1000
@@ -3196,21 +3229,25 @@ func test_diminishing_returns() -> void:
 func test_levels_raise_resources() -> void:
 	var sim := _stat_sim({"level": 30})
 	var f := sim.fighters[0]
-	_check(f.max_health() == PLAYER.max_health + 2 * 29, "+2 Health a level")
-	_check(f.max_mana() == PLAYER.max_mana + 29 and f.max_stamina() == PLAYER.max_stamina + 29, "+1 Mana and Stamina a level")
+	var r := _rules()
+	_check(f.max_health() == PLAYER.max_health + r.health_per_level * 29, "Health from levels")
+	_check(f.max_mana() == PLAYER.max_mana + r.mana_per_level * 29
+		and f.max_stamina() == PLAYER.max_stamina + r.stamina_per_level * 29, "Mana and Stamina from levels")
 	_check(f.health() == f.max_health() and f.mana() == f.max_mana(), "starts full")
 	_check(_rules().carry_capacity(f.stats) == 20 + 29, "+1 carry capacity a level")
 
 
 func test_intelligence_and_endurance_raise_resources() -> void:
 	var f := _stat_sim({"intelligence": 50, "endurance": 50}).fighters[0]
-	_check(f.max_mana() == PLAYER.max_mana + 54 and f.max_stamina() == PLAYER.max_stamina + 54,
-		"+1 Mana per Intelligence, +1 Stamina per Endurance (after diminishing returns)")
+	# 50 points count as 54 (diminishing returns).
 	var r := _rules()
-	_check(r.mana_regen_milli_per_second(f.stats) == PLAYER.mana_regen_per_second * 1000 + 2700,
-		"+0.05 Mana per second per Intelligence")
-	_check(r.stamina_regen_milli_per_second(f.stats) == PLAYER.stamina_regen_per_second * 1000 + 2700,
-		"+0.05 Stamina per second per Endurance")
+	_check(f.max_mana() == PLAYER.max_mana + 54 * r.mana_per_point
+		and f.max_stamina() == PLAYER.max_stamina + 54 * r.stamina_per_point,
+		"Mana per Intelligence, Stamina per Endurance (after diminishing returns)")
+	_check(r.mana_regen_milli_per_second(f.stats) == PLAYER.mana_regen_per_second * 1000
+		+ 54 * r.mana_regen_milli_per_point, "Mana per second per Intelligence")
+	_check(r.stamina_regen_milli_per_second(f.stats) == PLAYER.stamina_regen_per_second * 1000
+		+ 54 * r.stamina_regen_milli_per_point, "Stamina per second per Endurance")
 
 
 func test_strength_bonus_is_melee_only() -> void:
@@ -3218,7 +3255,8 @@ func test_strength_bonus_is_melee_only() -> void:
 	var light := STAFF.light_attack
 	var sim := _class_sim(STAFF, null, 20, [], {"strength": 50})
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(_damage_taken_milli(sim) == light.damage * 1000 + 5400, "the staff swing: +5.4 damage")
+	_check(_damage_taken_milli(sim) == light.damage * 1000 + 54 * _rules().melee_bonus_milli_per_point,
+		"the staff swing: Strength's flat bonus")
 	var bolt := _class_sim(STAFF, null, 100, [FIREBALL], {"strength": 50})
 	_run(bolt, 60, {0: [_input("x"), null]})
 	_check(_damage_taken_milli(bolt) == FIREBALL.damage * 1000, "the Fireball: no Strength bonus")
@@ -3228,13 +3266,17 @@ func test_precision_cuts_stamina_and_extends_dodge_iframes() -> void:
 	var sim := _stat_sim({"precision": 50}, 300)
 	var f := sim.fighters[0]
 	var light := FISTS.light_attack
-	# 54 effective points: -16.2% Stamina costs.
-	_check(sim.stamina_cost_milli(f, light) == light.stamina_cost * 1000 * 838 / 1000, "-16.2%% Stamina cost")
+	# 54 effective points: -0.8% Stamina cost each (-43.2%).
+	_check(sim.stamina_cost_milli(f, light) == light.stamina_cost * 1000 * 568 / 1000, "-43.2%% Stamina cost")
+	var capped := _stat_sim({"precision": 80}).fighters[0]
+	_check(_rules().stamina_cost_cut(capped.stats) == 500, "capped at -50%%")
 	var dodge := PLAYER.dodge
-	_check(_rules().dodge_extra_iframes(f.stats) == 4 and _rules().dodge_extra_iframes(PLAYER) == 0,
-		"+1 i-frame per 10 points, up to 4")
+	_check(_rules().dodge_extra_iframes(f.stats) == 6 and _rules().dodge_extra_iframes(PLAYER) == 0,
+		"+1 i-frame per 6 points, up to 6")
+	_check(_rules().dodge_extra_iframes(_stat_sim({"precision": 15}).fighters[0].stats) == 3,
+		"15 Precision (worth 18): +3 i-frames")
 	_run(sim, 1, {0: [_input("dodge"), null]})
-	_run(sim, dodge.active + 2)
+	_run(sim, dodge.active + 4)
 	_check(f.action == dodge and f.phase() == FighterState.Phase.RECOVERY and f.is_invulnerable(),
 		"still invulnerable in the first RF frames")
 	_run(sim, 3)
@@ -3245,18 +3287,19 @@ func test_precision_cuts_stamina_and_extends_dodge_iframes() -> void:
 func test_spirit_raises_the_super_gauge() -> void:
 	var sim := _stat_sim({"spirit": 20})
 	var f := sim.fighters[0]
-	# 20 points count as 24: +60 gauge points.
-	_check(sim.super_max_milli(f) == 360 * 1000, "20 Spirit holds 3.6 bars")
+	# 20 points count as 24: +96 gauge points.
+	_check(sim.super_max_milli(f) == 396 * 1000, "20 Spirit holds about 4 bars")
 	_check(sim.super_max_milli(sim.fighters[1]) == 300 * 1000, "no Spirit: 3 bars")
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(f.super_milli == light.damage * 1000 * 124 / 100, "+24% gauge gain")
+	var base := light.damage * 1000 * 100 * CONFIG.super_gain_per_health_percent / sim.fighters[1].max_health()
+	_check(f.super_milli == base * 172 / 100, "+72%% gauge gain (%d)" % f.super_milli)
 
 
 func test_dexterity_speeds_up_moves_and_movement() -> void:
 	var slow := _stat_sim({}, 300)
 	var fast := _stat_sim({"dexterity": 50}, 300)
-	_check(fast.move_speed_of(fast.fighters[0]) == PLAYER.move_speed * 1108 / 1000, "+10.8% movement")
+	_check(fast.move_speed_of(fast.fighters[0]) == PLAYER.move_speed * 1216 / 1000, "+21.6%% movement")
 	var heavy := FISTS.heavy_attack
 	_run(slow, heavy.total_frames() - 2, {0: [_input("heavy"), null]})
 	_run(fast, heavy.total_frames() - 2, {0: [_input("heavy"), null]})

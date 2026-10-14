@@ -1,0 +1,158 @@
+extends SceneTree
+## Balance check: plays Versus rounds AI vs AI with the presets, headless, and
+## prints how long rounds last and how much Super gauge each side builds.
+## Run with:
+##   godot --headless --path . --script res://tools/balance_sim.gd
+## Optional arguments after `--`: rounds per matchup (default 40), e.g.
+##   godot --headless --path . --script res://tools/balance_sim.gd -- 100
+## The AI never casts Specials, so this tool adds that on top of it: when the
+## AI is free and pressing nothing, it casts a random affordable Special now
+## and then (SPECIAL_PERCENT per tick), as a player would.
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const AI_PROFILE: AiProfile = preload("res://data/ai/brigand.tres")
+const Versus := preload("res://scripts/game/versus.gd")
+const START_POS := [Vector2i(-120, 0), Vector2i(120, 0)]
+const START_FACING := [0, 4]
+## Rounds that go past this are cut (a 99 second round timer).
+const MAX_TICKS := 99 * CombatSim.TICKS_PER_SECOND
+## Chance per free tick to cast a Special the fighter can afford.
+const SPECIAL_PERCENT := 10
+
+var _rng := RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	var rounds := 40
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		rounds = int(args[0])
+	var presets := CATALOG.presets
+	var rules := CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	for p in presets:
+		var f := _fighter(p)
+		var s := CombatSim.new(CONFIG, 1)
+		s.add_fighter(f, Vector2i.ZERO, 0)
+		var st := s.fighters[0]
+		print("%s: Health %d, Mana %d (+%.1f/s), Stamina %d (+%.1f/s), defense %d, Barrier %d, gauge %.1f bars" % [
+			p.display_name, st.max_health(), st.max_mana(), rules.mana_regen_milli_per_second(f) / 1000.0,
+			st.max_stamina(), rules.stamina_regen_milli_per_second(f) / 1000.0, f.total_defense(),
+			f.max_barrier(), s.super_max_milli(st) / float(CONFIG.super_bar_size * 1000)])
+	print("")
+	for a in presets.size():
+		for b in range(a, presets.size()):
+			_matchup(presets[a], presets[b], rounds)
+	# Blowouts: against a fighter that never blocks or fights back.
+	for a in presets.size():
+		for b in presets.size():
+			_matchup(presets[a], presets[b], rounds, true)
+	quit(0)
+
+
+func _fighter(p: FighterStats) -> FighterStats:
+	var f: FighterStats = PLAYER.duplicate()
+	Versus.dress(f, p)
+	f.refill_on_ko = false
+	return f
+
+
+## The AI's input for fighter `i`, plus a Special now and then.
+func _think(sim: CombatSim, i: int) -> SimInput:
+	var f := sim.fighters[i]
+	f.stats.ai = AI_PROFILE
+	var input := EnemyAi.think(sim, i)
+	f.stats.ai = null
+	var busy := (input.light_attack or input.medium_attack or input.heavy_attack or input.defense
+		or input.dodge or input.super_1 or input.super_2 or input.ultimate)
+	if busy or f.status != FighterState.Status.FREE or _rng.randi_range(0, 99) >= SPECIAL_PERCENT:
+		return input
+	var specials := f.specials()
+	var k := _rng.randi_range(0, specials.size() - 1)
+	if k < 0 or specials[k] == null or not sim.can_start(f, specials[k]):
+		return input
+	var t := sim.fighters[1 - i]
+	input.move_dir = Facing.from_offset(t.pos.x - f.pos.x, t.pos.y - f.pos.y)
+	match k:
+		0: input.special_x = true
+		1: input.special_b = true
+		2: input.special_y = true
+	return input
+
+
+## Plays `rounds` rounds of `a` against `b` (each from an empty gauge) and
+## prints the round length and the gauge each side built. A `passive` `b`
+## stands still and presses nothing.
+func _matchup(a: FighterStats, b: FighterStats, rounds: int, passive := false) -> void:
+	var lengths: Array[int] = []
+	var wins := [0, 0]
+	var timeouts := 0
+	var bars := [0.0, 0.0]
+	var health_left := [0.0, 0.0]
+	# Damage dealt by weapon attacks, Specials and Supers / Ultimates.
+	var by_source := [[0, 0, 0], [0, 0, 0]]
+	for r in rounds:
+		var sim := CombatSim.new(CONFIG, 1000 + r)
+		sim.add_fighter(_fighter(a), START_POS[0], START_FACING[0])
+		sim.add_fighter(_fighter(b), START_POS[1], START_FACING[1])
+		# Track the gauge built, not what is left after spending it.
+		var built := [0, 0]
+		var last := [0, 0]
+		var ticks := 0
+		_rng.seed = 5000 + r
+		while ticks < MAX_TICKS:
+			var inputs: Array[SimInput] = []
+			for k in 2:
+				inputs.append(SimInput.new() if passive and k == 1 else _think(sim, k))
+			sim.step(inputs)
+			ticks += 1
+			for e in sim.events:
+				if e.has("damage"):
+					var f := sim.fighters[e.attacker]
+					by_source[e.attacker][_source(sim, f, e.action)] += e.damage
+			for k in 2:
+				var g := sim.fighters[k].super_milli
+				if g > last[k]:
+					built[k] += g - last[k]
+				last[k] = g
+			if sim.fighters[0].health_milli == 0 or sim.fighters[1].health_milli == 0:
+				break
+		lengths.append(ticks)
+		if ticks >= MAX_TICKS:
+			timeouts += 1
+		for k in 2:
+			var f := sim.fighters[k]
+			bars[k] += built[k] / float(CONFIG.super_bar_size * 1000)
+			health_left[k] += f.health_milli / float(f.max_health() * 1000)
+			if f.health_milli > 0 and sim.fighters[1 - k].health_milli == 0:
+				wins[k] += 1
+	lengths.sort()
+	var total := 0
+	for t in lengths:
+		total += t
+	var sec := func(t: int) -> String: return "%.1f" % (t / float(CombatSim.TICKS_PER_SECOND))
+	print("%s vs %s%s (%d rounds): mean %ss, median %ss, min %ss, max %ss, timeouts %d" % [
+		a.display_name, "passive " if passive else "", b.display_name, rounds, sec.call(total / rounds),
+		sec.call(lengths[rounds / 2]), sec.call(lengths[0]), sec.call(lengths[-1]), timeouts])
+	print("  wins %d / %d, health left %.0f%% / %.0f%%, gauge built per round %.2f / %.2f bars" % [
+		wins[0], wins[1], 100.0 * health_left[0] / rounds, 100.0 * health_left[1] / rounds,
+		bars[0] / rounds, bars[1] / rounds])
+	for k in 2:
+		var total_k: int = by_source[k][0] + by_source[k][1] + by_source[k][2]
+		print("  %s damage: %d%% weapon, %d%% Specials, %d%% Supers and Ultimates" % [
+			[a, b][k].display_name, 100 * by_source[k][0] / maxi(1, total_k),
+			100 * by_source[k][1] / maxi(1, total_k), 100 * by_source[k][2] / maxi(1, total_k)])
+
+
+## 0 = weapon attack, 1 = Special, 2 = Super or Ultimate, for the action with
+## id `id` of fighter `f`.
+func _source(sim: CombatSim, f: FighterState, id: StringName) -> int:
+	for a in f.specials():
+		if a and a.id == id:
+			return 1
+	var w := sim.weapon_of(f)
+	for a in [w.light_attack, w.medium_attack, w.heavy_attack, w.defense]:
+		if a and a.id == id:
+			return 0
+	return 2

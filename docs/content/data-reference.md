@@ -32,7 +32,7 @@ Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and 
 | `kind` | ATTACK, PARRY, DODGE or BLOCK (a shield's defense). |
 | `startup`, `active`, `recovery` | SF / AF / RF. Tick 0 is the first SF frame; the first AF frame is tick `startup`. |
 | `stamina_cost` | Paid in full when the action starts. 0 for Supers and Ultimates. |
-| `damage` | At 0 stats. Scaled by the attacker's stats (see StatScaling), plus Strength's flat bonus on melee hits (a melee hitbox or area, not projectiles), then reduced by armor (`× 100 / (100 + defense)`), then soaked by the target's Barrier. |
+| `damage` | At 0 stats. Scaled by the attacker's stats (see StatScaling), plus Strength's flat bonus on melee hits (a melee hitbox or area, not projectiles), then reduced by armor (`× 50 / (50 + defense)`, `SimConfig.defense_scale`), then soaked by the target's Barrier. |
 | `hitstun`, `blockstun` | Frames the target is stunned on hit / on parry or block. |
 | `poise` | Which ranks flinch. Weapon attacks: light, medium, heavy by slot. Specials: light, medium or heavy. Supers: SUPER. Ultimates: ULTIMATE. |
 | `hitstop` | Frames both fighters freeze on contact (defender only if it flinches). Fists: 8 / 10 / 12. |
@@ -119,6 +119,17 @@ A Neutral Skill's `own_scaling` is written the same way, as `own_scaling = SubRe
 
 `learned_specials`, `learned_supers`, `learned_ultimates`: every Skill the fighter learned on the way to its level (one Special every 3 levels, a Super every 5, an Ultimate every 10), equipped or not. Only shown (the Presets tab's "Also learned"); the Character tab can still equip any Skill.
 
+## SimConfig (`scripts/sim/sim_config.gd`, `data/sim_config.tres`)
+Global combat numbers. The ones the balancing pass (2026-10-14) set:
+
+| Field | Value | Meaning |
+|---|---|---|
+| `defense_scale` | 50 | Damage taken × `scale / (scale + total defense)`: 10 defense cuts about 17%, 30 about 38%. |
+| `mana_gain_percent` | 100 | Mana restored by weapon attack damage, in percent of the damage dealt. |
+| `super_bars`, `super_bar_size` | 3, 100 | The Super gauge: 3 bars of 100 points. |
+| `super_gain_per_health_percent` | 10 | Gauge points the attacker gains per 1% of the target's max Health dealt (weapon attacks and Specials). |
+| `super_taken_per_health_percent` | 5 | Gauge points the target gains per 1% of its own max Health taken. With 10 and 5, 20% dealt and 20% taken make 3 bars. |
+
 ## StatRules (`scripts/sim/stat_rules.gd`)
 What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). Every number is a **Proposed** first pass except the diminishing returns.
 
@@ -126,15 +137,15 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 |---|---|---|
 | `thresholds`, `percents` | [20, 60, 80], [120, 100, 75, 50] | Diminishing returns: points up to each threshold are worth that percent. Effects use effective points in thousandths (`effective_milli`: 20 points give 24000). |
 | `stat_points_per_level` | 5 | Per level past 1. |
-| `health_per_level`, `mana_per_level`, `stamina_per_level`, `carry_capacity_per_level` | 2, 1, 1, 1 | Added per level past 1. |
+| `health_per_level`, `mana_per_level`, `stamina_per_level`, `carry_capacity_per_level` | 16, 1, 1, 1 | Added per level past 1. |
 | `base_carry_capacity` | 20 | Carry capacity at level 1 with no Carry Weight. |
-| `melee_bonus_milli_per_point` | 100 | Strength: flat damage on melee hits, in thousandths per effective point (+0.1). Only attacks with damage above 0. |
-| `mana_per_point`, `mana_regen_milli_per_point` | 1, 50 | Intelligence: max Mana, and Mana per second in thousandths (+0.05). |
-| `stamina_cost_cut_per_point`, `stamina_cost_cut_cap` | 3, 300 | Precision: Stamina cost cut in tenths of a percent (−0.3% per point, cap −30%). Also cuts a held block's drain. |
-| `points_per_dodge_iframe`, `dodge_iframes_cap` | 10, 4 | Precision: +1 dodge i-frame per 10 effective points, up to 4, taken from the start of the dodge's RF. |
-| `super_gain_percent_per_point`, `super_capacity_milli_per_point` | 1, 2500 | Spirit: Super gauge gain (+1%) and capacity (+2.5 gauge points) per effective point. |
-| `action_speed_per_point`, `move_speed_per_point` | 2, 2 | Dexterity: tenths of a percent faster (+0.2%). Action speed skips SF and RF frames of attacks and Specials only. |
-| `stamina_per_point`, `stamina_regen_milli_per_point` | 1, 50 | Endurance: max Stamina, and Stamina per second in thousandths (+0.05). |
+| `melee_bonus_milli_per_point` | 150 | Strength: flat damage on melee hits, in thousandths per effective point (+0.15). Only attacks with damage above 0. |
+| `mana_per_point`, `mana_regen_milli_per_point` | 4, 200 | Intelligence: max Mana, and Mana per second in thousandths (+0.2). |
+| `stamina_cost_cut_per_point`, `stamina_cost_cut_cap` | 8, 500 | Precision: Stamina cost cut in tenths of a percent (−0.8% per point, cap −50%). Also cuts a held block's drain. |
+| `points_per_dodge_iframe`, `dodge_iframes_cap` | 6, 6 | Precision: +1 dodge i-frame per 6 effective points, up to 6, taken from the start of the dodge's RF. |
+| `super_gain_percent_per_point`, `super_capacity_milli_per_point` | 3, 4000 | Spirit: Super gauge gain (+3%, on gauge from damage dealt and taken) and capacity (+4 gauge points) per effective point. |
+| `action_speed_per_point`, `move_speed_per_point` | 4, 4 | Dexterity: tenths of a percent faster (+0.4%). Action speed skips SF and RF frames of attacks and Specials only. |
+| `stamina_per_point`, `stamina_regen_milli_per_point` | 3, 300 | Endurance: max Stamina, and Stamina per second in thousandths (+0.3). |
 | `carry_capacity_per_point` | 1 | Carry Weight. |
 | `barrier_delay_ticks`, `barrier_refill_ticks`, `barrier_overflow_percent` | 240, 120, 100 | Barrier: ticks without damage before it refills, ticks from empty to full, and the share of the breaking hit's rest that goes into Health. |
 
