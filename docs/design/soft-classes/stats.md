@@ -41,7 +41,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 ## Strength: the Barbarian
 **Identity**: the best melee damage dealer. Big weapons, brutish. (The user's note: with Endurance taking Stamina, Strength may feel less unique; to revisit later.)
 - **Flat melee damage** (decided): every **melee** hit gets a flat bonus on top of its weapon or Skill scaling, so Strength users deal the most melee damage. **Proposed**: +0.1 damage per point (+10 at 100 Strength, before diminishing returns).
-- **Melee or ranged** (decided): every attack (weapon attacks, Specials, Supers, Ultimates, projectiles) is tagged **melee** or **ranged**. Only melee hits get Strength's bonus.
+- **Melee or ranged** (decided): every attack (weapon attacks, Specials, Supers, Ultimates, projectiles) is tagged **melee** or **ranged**. Only melee hits get Strength's bonus, whatever the weapon (a staff's melee swing gets it too).
 - **No Stamina** (decided 2026-10-14): max Stamina moved to **Endurance**.
 - **No carry weight** (decided): that's the Carry Weight stat now.
 
