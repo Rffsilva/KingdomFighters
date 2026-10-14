@@ -15,9 +15,9 @@ precision = 20
 [resource]
 script = ExtResource("1_script")
 id = &"staff"
+weight = 4
 display_name = "Staff"
-weapon_class = 2
-scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
+magic_scaling = SubResource("StatScaling_1")
 two_handed = true
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")

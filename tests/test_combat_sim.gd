@@ -188,8 +188,9 @@ func _init() -> void:
 		test_ai_only_uses_supers_its_weapons_allow,
 		test_strength_scales_melee_damage,
 		test_class_skill_scales_with_its_weapon,
-		test_neutral_skill_scales_with_the_main_hand,
-		test_holy_weapon_uses_its_better_stat_pair,
+		test_neutral_skill_uses_its_own_scaling,
+		test_weapon_types_have_their_own_scaling,
+		test_dual_wielded_spells_add_both_scalings,
 		test_projectile_keeps_the_scaling_it_was_fired_with,
 		test_staff_full_gatling_ends_in_a_bolt,
 		test_bow_shoots_arrows_that_do_not_gatling,
@@ -207,12 +208,25 @@ func _init() -> void:
 		test_presets_can_use_all_their_skills,
 		test_barbarian_is_the_first_preset,
 		test_preset_weapons_full_gatling_is_a_true_combo,
+		test_catalyst_is_fully_magical_and_slow,
 		test_blink_passes_through_untouchable,
 		test_war_cry_shrugs_off_lights,
 		test_bone_crusher_three_blows_combo,
 		test_arcane_barrage_fires_three_bolts,
 		test_singularity_pulls_in_then_bursts,
 		test_titans_wrath_buffs_the_user_hit_or_miss,
+		test_diminishing_returns,
+		test_levels_raise_resources,
+		test_intelligence_and_endurance_raise_resources,
+		test_strength_bonus_is_melee_only,
+		test_precision_cuts_stamina_and_extends_dodge_iframes,
+		test_spirit_raises_the_super_gauge,
+		test_dexterity_speeds_up_moves_and_movement,
+		test_armor_requirements_gate_the_piece,
+		test_barrier_soaks_pokes_and_breaks,
+		test_barrier_refills_after_a_delay,
+		test_presets_are_level_30_builds,
+		test_presets_learned_skills_work,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -266,7 +280,8 @@ func _make_ai_sim(gap := 40, setup := func(_p: AiProfile): pass, passive := fals
 	brigand.ai = ai
 	# A Magic club as well, so it can use all its Supers (Super Fireball is Magic).
 	var magic_club: WeaponData = BRIGAND.weapon.duplicate()
-	magic_club.weapon_class = ActionData.WeaponClass.MAGIC
+	magic_club.magic_scaling = magic_club.melee_scaling
+	magic_club.melee_scaling = null
 	brigand.off_hand = magic_club
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
@@ -276,10 +291,20 @@ func _make_ai_sim(gap := 40, setup := func(_p: AiProfile): pass, passive := fals
 	return sim
 
 
-## Fists that count as a weapon of class `cls`: same moves and scaling.
+## Fists that count as a weapon of type `cls` only: same moves and scaling.
 func _fists_of_class(cls: ActionData.WeaponClass) -> WeaponData:
 	var w: WeaponData = FISTS.duplicate()
-	w.weapon_class = cls
+	var sc := FISTS.melee_scaling
+	w.melee_scaling = null
+	match cls:
+		ActionData.WeaponClass.MELEE:
+			w.melee_scaling = sc
+		ActionData.WeaponClass.RANGED:
+			w.ranged_scaling = sc
+		ActionData.WeaponClass.MAGIC:
+			w.magic_scaling = sc
+		ActionData.WeaponClass.HOLY:
+			w.holy_scaling = sc
 	return w
 
 
@@ -1086,7 +1111,9 @@ func test_leather_set_stats() -> void:
 		_check(piece.rarity == ArmorData.Rarity.NORMAL, "%s is Normal rarity" % piece.display_name)
 	_check(slots == [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS],
 		"one piece per slot, in the right slots")
-	_check(BRIGAND.total_defense() == 10 and BRIGAND.equip_weight() == 11, "set totals")
+	_check(BRIGAND.total_defense() == 10, "set defense 10")
+	# Equip weight counts the armor (11) and the weapons (the Club).
+	_check(BRIGAND.equip_weight() == 11 + BRIGAND.weapon.weight, "equip weight: armor 11 + the Club")
 
 
 func test_brigand_chief_iron_helm_stats() -> void:
@@ -1107,7 +1134,7 @@ func test_iron_helm_reduces_damage() -> void:
 	dummy.stats.chest = LEATHER_CHEST
 	dummy.stats.pants = preload("res://data/armor/leather/pants.tres")
 	_check(dummy.stats.total_defense() == 14, "total defense 14")
-	_check(dummy.stats.equip_weight() == 17, "equip weight 17")
+	_check(dummy.stats.equip_weight() == 17 + dummy.stats.weapon.weight, "armor weight 17, plus the weapon")
 	var a := FISTS.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	var taken := dummy.stats.max_health * 1000 - dummy.health_milli
@@ -1153,8 +1180,7 @@ func test_training_catalog_follows_design_rules() -> void:
 		_check(moves[0].hitstun >= moves[1].startup + 2 and moves[1].hitstun >= moves[2].startup + 2,
 			"%s gatlings combo (hitstun >= next SF + 2)" % w.display_name)
 	for w in CATALOG.weapons:
-		_check(w.weapon_class != ActionData.WeaponClass.NONE, "%s has a class" % w.display_name)
-		_check(not w.scaling.is_empty() and not w.scaling.has(null), "%s scales with stats" % w.display_name)
+		_check(not w.types().is_empty(), "%s has a type (and its scaling)" % w.display_name)
 		_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.display_name)
 	var ids := {}
 	for piece in CATALOG.armor:
@@ -2622,42 +2648,73 @@ func test_ai_only_uses_supers_its_weapons_allow() -> void:
 	_check(not _ai_used(sim, 60, SUPER_FIREBALL), "no Super Fireball (Magic) with only a Club")
 
 
+## Damage ×1000 of `damage` with a scaling bonus (hundredths of a percent).
+func _scaled(damage: int, bonus: int) -> int:
+	return damage * 1000 * (10000 + bonus) / 10000
+
+
 func test_strength_scales_melee_damage() -> void:
+	# Fists: Strength 100. 50 Strength counts as 54 (diminishing returns): +54%,
+	# plus the flat melee bonus of 0.1 per point (5.4).
 	var light := FISTS.light_attack
-	for pair in [[{}, 100], [{"strength": 50}, 150], [{"intelligence": 50}, 100]]:
-		var sim := _class_sim(null, null, 20, [], pair[0])
+	for entry in [[{}, _scaled(light.damage, 0)], [{"strength": 50}, _scaled(light.damage, 5400) + 5400],
+			[{"intelligence": 50}, _scaled(light.damage, 0)]]:
+		var sim := _class_sim(null, null, 20, [], entry[0])
 		_run(sim, light.startup + 1, {0: [_input("light"), null]})
-		_check(_damage_taken_milli(sim) == light.damage * 10 * pair[1],
-			"Fists light with %s: %d%% damage" % [pair[0], pair[1]])
+		_check(_damage_taken_milli(sim) == entry[1],
+			"Fists light with %s: %d (got %d)" % [entry[0], entry[1], _damage_taken_milli(sim)])
 
 
 func test_class_skill_scales_with_its_weapon() -> void:
-	# Staff: Intelligence 100, Precision 20.
-	for pair in [[{"intelligence": 50}, 150], [{"precision": 50}, 110], [{"strength": 50}, 100]]:
-		var sim := _class_sim(STAFF, null, 100, [FIREBALL], pair[0])
+	# Staff: Magic scaling Intelligence 100, Precision 20. The Fireball is a
+	# projectile, so Strength adds nothing.
+	for entry in [[{"intelligence": 50}, 5400], [{"precision": 50}, 1080], [{"strength": 50}, 0]]:
+		var sim := _class_sim(STAFF, null, 100, [FIREBALL], entry[0])
 		_run(sim, 60, {0: [_input("x"), null]})
-		_check(_damage_taken_milli(sim) == FIREBALL.damage * 10 * pair[1],
-			"Fireball with %s: %d%% damage (got %d)" % [pair[0], pair[1], _damage_taken_milli(sim)])
+		_check(_damage_taken_milli(sim) == _scaled(FIREBALL.damage, entry[1]),
+			"Fireball with %s (got %d)" % [entry[0], _damage_taken_milli(sim)])
 
 
-func test_neutral_skill_scales_with_the_main_hand() -> void:
-	for entry in [[STAFF, {"intelligence": 50}, 150], [SPEAR, {"strength": 50}, 150],
-			[SPEAR, {"intelligence": 50}, 100]]:
-		var sim := _class_sim(entry[0], null, 40, [DASH], entry[1])
+func test_neutral_skill_uses_its_own_scaling() -> void:
+	# No own scaling: the weapon in hand changes nothing.
+	for w in [STAFF, SPEAR]:
+		var sim := _class_sim(w, null, 40, [DASH], {"intelligence": 50})
 		_run(sim, DASH.total_frames(), {0: [_input("x"), null]})
-		_check(_damage_taken_milli(sim) == DASH.damage * 10 * entry[2],
-			"Lightning Dash with the %s and %s: %d%%" % [entry[0].display_name, entry[1], entry[2]])
+		_check(_damage_taken_milli(sim) == DASH.damage * 1000, "Lightning Dash with the %s: base damage" % w.display_name)
+	var scaled: ActionData = DASH.duplicate()
+	scaled.own_scaling = StatScaling.new()
+	scaled.own_scaling.precision = 100
+	var sim := _class_sim(STAFF, null, 40, [scaled], {"precision": 50})
+	_run(sim, DASH.total_frames(), {0: [_input("x"), null]})
+	_check(_damage_taken_milli(sim) == _scaled(DASH.damage, 5400), "with its own Precision scaling: +54%")
 
 
-func test_holy_weapon_uses_its_better_stat_pair() -> void:
-	# Sacred Mace: Strength 50 + Endurance 50, or Endurance 50 + Intelligence 50.
+func test_weapon_types_have_their_own_scaling() -> void:
+	# Sacred Mace: Melee (Strength 50 + Spirit 50) and Holy (Spirit 100). Its
+	# attacks use its Melee scaling, its Holy Skills the Holy one.
+	_check(MACE.has_type(ActionData.WeaponClass.MELEE) and MACE.has_type(ActionData.WeaponClass.HOLY),
+		"the Mace is Melee and Holy")
 	var light := MACE.light_attack
-	for pair in [[{"strength": 40, "endurance": 40}, 140], [{"intelligence": 60, "endurance": 40}, 150],
-			[{"strength": 100}, 150], [{"strength": 40, "intelligence": 40}, 120]]:
-		var sim := _class_sim(MACE, null, 20, [], pair[0])
-		_run(sim, light.startup + 1, {0: [_input("light"), null]})
-		_check(_damage_taken_milli(sim) == light.damage * 10 * pair[1],
-			"Mace light with %s: %d%% (got %d)" % [pair[0], pair[1], _damage_taken_milli(sim)])
+	var sim := _class_sim(MACE, null, 20, [], {"spirit": 50})
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(_damage_taken_milli(sim) == _scaled(light.damage, 2700), "Mace light with Spirit 50: +27%")
+	var pillar := _class_sim(MACE, null, 0, [HOLY_PILLAR], {"spirit": 50})
+	pillar.fighters[1].pos = Vector2i(100, 0) * CombatSim.UNITS_PER_PX
+	_run(pillar, HOLY_PILLAR.startup + HOLY_PILLAR.projectile.lifetime + 1, {0: [_input("x"), null]})
+	_check(_damage_taken_milli(pillar) == _scaled(HOLY_PILLAR.damage, 5400), "Holy Pillar with Spirit 50: +54%")
+
+
+func test_dual_wielded_spells_add_both_scalings() -> void:
+	# Wand (Magic: Int 60, Prec 10) + Catalyst (Magic: Int 80, Prec 10).
+	var sim := _class_sim(WAND, CATALYST, 100, [ARCANE_ORB], {"intelligence": 50})
+	_run(sim, 90, {0: [_input("x"), null]})
+	var one := _class_sim(WAND, null, 100, [ARCANE_ORB], {"intelligence": 50})
+	_run(one, 90, {0: [_input("x"), null]})
+	var orb_hits := _damage_taken_milli(one) / _scaled(ARCANE_ORB.damage, 54 * 60)
+	_check(orb_hits > 0 and _damage_taken_milli(one) == orb_hits * _scaled(ARCANE_ORB.damage, 54 * 60),
+		"the Wand alone: +32.4% per hit")
+	_check(_damage_taken_milli(sim) == orb_hits * _scaled(ARCANE_ORB.damage, 54 * 60 + 54 * 80),
+		"Wand + Catalyst: both scalings (+75.6%%) per hit (got %d)" % _damage_taken_milli(sim))
 
 
 func test_projectile_keeps_the_scaling_it_was_fired_with() -> void:
@@ -2666,14 +2723,14 @@ func test_projectile_keeps_the_scaling_it_was_fired_with() -> void:
 	_check(sim.projectiles.size() == 1, "the Fireball is in flight")
 	sim.fighters[0].stats.intelligence = 0
 	_run(sim, 60)
-	_check(_damage_taken_milli(sim) == FIREBALL.damage * 1500, "it hits with the Intelligence it was fired with")
+	_check(_damage_taken_milli(sim) == _scaled(FIREBALL.damage, 5400), "it hits with the Intelligence it was fired with")
 
 
 func test_staff_full_gatling_ends_in_a_bolt() -> void:
 	var light := STAFF.light_attack
 	var medium := STAFF.medium_attack
 	var heavy := STAFF.heavy_attack
-	_check(STAFF.two_handed and STAFF.weapon_class == ActionData.WeaponClass.MAGIC, "two-handed Magic weapon")
+	_check(STAFF.two_handed and STAFF.types() == [ActionData.WeaponClass.MAGIC], "two-handed Magic weapon")
 	_check(heavy.projectile != null, "the heavy fires a bolt")
 	var sim := _class_sim(STAFF, null, light.reach)
 	var dummy := sim.fighters[1]
@@ -2694,7 +2751,7 @@ func test_staff_full_gatling_ends_in_a_bolt() -> void:
 
 
 func test_bow_shoots_arrows_that_do_not_gatling() -> void:
-	_check(BOW.two_handed and BOW.weapon_class == ActionData.WeaponClass.RANGED, "two-handed Ranged weapon")
+	_check(BOW.two_handed and BOW.types() == [ActionData.WeaponClass.RANGED], "two-handed Ranged weapon")
 	for a in [BOW.light_attack, BOW.medium_attack, BOW.heavy_attack]:
 		_check(a.projectile != null, "%s fires an arrow" % a.display_name)
 	var sim := _class_sim(BOW, null, 300)
@@ -2719,7 +2776,7 @@ func test_bow_shoots_arrows_that_do_not_gatling() -> void:
 
 
 func test_sacred_mace_smite_hits_all_around() -> void:
-	_check(not MACE.two_handed and MACE.weapon_class == ActionData.WeaponClass.HOLY, "one-handed Holy weapon")
+	_check(not MACE.two_handed and MACE.has_type(ActionData.WeaponClass.HOLY), "one-handed Holy weapon")
 	var smite := MACE.heavy_attack
 	var sim := _class_sim(MACE, null, 20)
 	var dummy := sim.fighters[1]
@@ -2796,7 +2853,7 @@ func test_holy_pillar_strikes_a_spot_ahead() -> void:
 
 
 func test_heal_restores_scaled_health() -> void:
-	for entry in [[{}, 30, 50], [{"endurance": 50, "intelligence": 50}, 30, 60], [{}, 95, 100]]:
+	for entry in [[{}, 30, 50], [{"spirit": 50}, 30, 61], [{}, 95, 100]]:
 		var sim := _class_sim(MACE, null, 0, [HEAL], entry[0])
 		var player := sim.fighters[0]
 		player.health_milli = entry[1] * 1000
@@ -2901,7 +2958,7 @@ func test_barbarian_is_the_first_preset() -> void:
 
 
 func test_preset_weapons_full_gatling_is_a_true_combo() -> void:
-	for w in [WAR_HAMMER, GREATMAUL, WAND, CATALYST]:
+	for w in [WAR_HAMMER, GREATMAUL, WAND]:
 		var sim := _make_sim(50)
 		sim.fighters[0].stats.weapon = w
 		sim.fighters[0].stats.off_hand = null
@@ -2926,6 +2983,21 @@ func test_preset_weapons_full_gatling_is_a_true_combo() -> void:
 				escaped = true
 		_check(not escaped, "%s: the dummy stays in hitstun until the heavy hits" % w.display_name)
 		_check(dummy.health() == dummy.stats.max_health - total, "%s: all three attacks hit" % w.display_name)
+
+
+func test_catalyst_is_fully_magical_and_slow() -> void:
+	# Every attack is a spell: a bolt, a burst around the user, a lance.
+	var moves := [CATALYST.light_attack, CATALYST.medium_attack, CATALYST.heavy_attack]
+	_check(CATALYST.types() == [ActionData.WeaponClass.MAGIC], "Magic only")
+	_check(moves[0].projectile != null and moves[1].area_radius > 0 and moves[2].projectile != null,
+		"no melee swing: a bolt, a burst and a lance")
+	var wand := [WAND.light_attack, WAND.medium_attack, WAND.heavy_attack]
+	for k in 3:
+		_check(moves[k].startup > wand[k].startup and moves[k].recovery > wand[k].recovery,
+			"%s is slower than the Wand's %s" % [moves[k].display_name, wand[k].display_name])
+	var sim := _class_sim(CATALYST, null, 60)
+	_run(sim, 40, {0: [_input("light"), null]})
+	_check(sim.fighters[1].health() == sim.fighters[1].stats.max_health - moves[0].damage, "the light's bolt hits 60 px away")
 
 
 func test_blink_passes_through_untouchable() -> void:
@@ -3022,3 +3094,215 @@ func test_titans_wrath_buffs_the_user_hit_or_miss() -> void:
 	_check(player.action == TITANS_WRATH, "set 2's Ultimate")
 	_check(player.buff == TITANS_WRATH.self_buff, "buffed on the first AF frame, even on a whiff")
 	_check(sim.flinch_threshold(player) == ActionData.Poise.HEAVY, "lights and mediums no longer flinch")
+
+
+# --- Levels, stats and armor types ---
+
+const RULES := preload("res://scripts/sim/stat_rules.gd")
+const ARCANE_ROBE: ArmorData = preload("res://data/armor/arcane/arcane_robe.tres")
+const FUR_MANTLE: ArmorData = preload("res://data/armor/warlord/fur_mantle.tres")
+
+
+func _rules() -> StatRules:
+	return CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+
+
+## A sim with a player of the given level and stats (Fists) and a dummy
+## `gap` px away, both from _class_sim.
+func _stat_sim(stats: Dictionary, gap := 20) -> CombatSim:
+	return _class_sim(null, null, gap, [], stats)
+
+
+func test_diminishing_returns() -> void:
+	var r := _rules()
+	for pair in [[0, 0], [10, 12000], [20, 24000], [50, 54000], [60, 64000], [80, 79000], [100, 89000]]:
+		_check(r.effective_milli(pair[0]) == pair[1], "%d points count as %d (got %d)" % [pair[0], pair[1] / 1000,
+			r.effective_milli(pair[0])])
+
+
+func test_levels_raise_resources() -> void:
+	var sim := _stat_sim({"level": 30})
+	var f := sim.fighters[0]
+	_check(f.max_health() == PLAYER.max_health + 2 * 29, "+2 Health a level")
+	_check(f.max_mana() == PLAYER.max_mana + 29 and f.max_stamina() == PLAYER.max_stamina + 29, "+1 Mana and Stamina a level")
+	_check(f.health() == f.max_health() and f.mana() == f.max_mana(), "starts full")
+	_check(_rules().carry_capacity(f.stats) == 20 + 29, "+1 carry capacity a level")
+
+
+func test_intelligence_and_endurance_raise_resources() -> void:
+	var f := _stat_sim({"intelligence": 50, "endurance": 50}).fighters[0]
+	_check(f.max_mana() == PLAYER.max_mana + 54 and f.max_stamina() == PLAYER.max_stamina + 54,
+		"+1 Mana per Intelligence, +1 Stamina per Endurance (after diminishing returns)")
+	var r := _rules()
+	_check(r.mana_regen_milli_per_second(f.stats) == PLAYER.mana_regen_per_second * 1000 + 2700,
+		"+0.05 Mana per second per Intelligence")
+	_check(r.stamina_regen_milli_per_second(f.stats) == PLAYER.stamina_regen_per_second * 1000 + 2700,
+		"+0.05 Stamina per second per Endurance")
+
+
+func test_strength_bonus_is_melee_only() -> void:
+	# The Staff's melee light gets Strength's flat bonus; its bolt doesn't.
+	var light := STAFF.light_attack
+	var sim := _class_sim(STAFF, null, 20, [], {"strength": 50})
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(_damage_taken_milli(sim) == light.damage * 1000 + 5400, "the staff swing: +5.4 damage")
+	var bolt := _class_sim(STAFF, null, 100, [FIREBALL], {"strength": 50})
+	_run(bolt, 60, {0: [_input("x"), null]})
+	_check(_damage_taken_milli(bolt) == FIREBALL.damage * 1000, "the Fireball: no Strength bonus")
+
+
+func test_precision_cuts_stamina_and_extends_dodge_iframes() -> void:
+	var sim := _stat_sim({"precision": 50}, 300)
+	var f := sim.fighters[0]
+	var light := FISTS.light_attack
+	# 54 effective points: -16.2% Stamina costs.
+	_check(sim.stamina_cost_milli(f, light) == light.stamina_cost * 1000 * 838 / 1000, "-16.2%% Stamina cost")
+	var dodge := PLAYER.dodge
+	_check(_rules().dodge_extra_iframes(f.stats) == 4 and _rules().dodge_extra_iframes(PLAYER) == 0,
+		"+1 i-frame per 10 points, up to 4")
+	_run(sim, 1, {0: [_input("dodge"), null]})
+	_run(sim, dodge.active + 2)
+	_check(f.action == dodge and f.phase() == FighterState.Phase.RECOVERY and f.is_invulnerable(),
+		"still invulnerable in the first RF frames")
+	_run(sim, 3)
+	_check(not f.is_invulnerable(), "but not after the extra frames")
+	_check(f.action == dodge or f.action == null, "the dodge keeps its length")
+
+
+func test_spirit_raises_the_super_gauge() -> void:
+	var sim := _stat_sim({"spirit": 20})
+	var f := sim.fighters[0]
+	# 20 points count as 24: +60 gauge points.
+	_check(sim.super_max_milli(f) == 360 * 1000, "20 Spirit holds 3.6 bars")
+	_check(sim.super_max_milli(sim.fighters[1]) == 300 * 1000, "no Spirit: 3 bars")
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(f.super_milli == light.damage * 1000 * 124 / 100, "+24% gauge gain")
+
+
+func test_dexterity_speeds_up_moves_and_movement() -> void:
+	var slow := _stat_sim({}, 300)
+	var fast := _stat_sim({"dexterity": 50}, 300)
+	_check(fast.move_speed_of(fast.fighters[0]) == PLAYER.move_speed * 1108 / 1000, "+10.8% movement")
+	var heavy := FISTS.heavy_attack
+	_run(slow, heavy.total_frames() - 2, {0: [_input("heavy"), null]})
+	_run(fast, heavy.total_frames() - 2, {0: [_input("heavy"), null]})
+	_check(slow.fighters[0].action == heavy and fast.fighters[0].action == null, "the heavy ends sooner")
+
+
+func test_armor_requirements_gate_the_piece() -> void:
+	var s: FighterStats = PLAYER.duplicate()
+	s.chest = FUR_MANTLE
+	_check(s.total_defense() == 0, "the Fur Mantle (Plate, Str %d) gives nothing at Str 0" % FUR_MANTLE.requirement)
+	s.strength = FUR_MANTLE.requirement
+	_check(s.total_defense() == FUR_MANTLE.defense, "and its defense once the requirement is met")
+	s.chest = ARCANE_ROBE
+	_check(s.max_barrier() == 0, "the Arcane Robe needs Int %d" % ARCANE_ROBE.requirement)
+	s.intelligence = ARCANE_ROBE.requirement
+	_check(s.max_barrier() == ARCANE_ROBE.barrier and s.total_defense() == 0, "then it gives Barrier, no defense")
+
+
+## The dummy wearing the Arcane Robe (with the Intelligence for it), hit by
+## the player's Fists.
+func _barrier_sim() -> CombatSim:
+	var sim := _stat_sim({}, 20)
+	var dummy := sim.fighters[1]
+	dummy.stats.chest = ARCANE_ROBE
+	dummy.stats.intelligence = ARCANE_ROBE.requirement
+	dummy.barrier_milli = dummy.max_barrier() * 1000
+	return sim
+
+
+func test_barrier_soaks_pokes_and_breaks() -> void:
+	var sim := _barrier_sim()
+	var dummy := sim.fighters[1]
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(dummy.health() == dummy.max_health(), "a poke only hits the Barrier")
+	var dealt := sim.damage_after_defense_milli(light.damage, dummy)
+	_check(dummy.barrier_milli == ARCANE_ROBE.barrier * 1000 - dealt, "the Barrier took it")
+	_check(dummy.barrier_delay_ticks > 0, "and its refill is delayed")
+	var big := _barrier_sim()
+	var d2 := big.fighters[1]
+	d2.barrier_milli = 3000
+	d2.barrier_delay_ticks = 100
+	_run(big, light.startup + 1, {0: [_input("light"), null]})
+	var dealt2 := big.damage_after_defense_milli(light.damage, d2)
+	_check(d2.barrier_milli == 0 and d2.health_milli == d2.max_health() * 1000 - (dealt2 - 3000),
+		"a bigger hit breaks it and the rest goes into Health")
+
+
+func test_barrier_refills_after_a_delay() -> void:
+	var sim := _barrier_sim()
+	var dummy := sim.fighters[1]
+	dummy.barrier_milli = 0
+	dummy.barrier_delay_ticks = _rules().barrier_delay_ticks
+	_run(sim, _rules().barrier_delay_ticks)
+	_check(dummy.barrier_milli == 0, "nothing during the delay")
+	_run(sim, _rules().barrier_refill_ticks)
+	_check(dummy.barrier() == dummy.max_barrier(), "full again after the refill time")
+
+
+func test_presets_are_level_30_builds() -> void:
+	var r := _rules()
+	for p in CATALOG.presets:
+		_check(p.level == 30, "%s is level 30" % p.display_name)
+		_check(p.stat_points_spent() == r.stat_points_per_level * 29, "%s spent its %d stat points"
+			% [p.display_name, r.stat_points_per_level * 29])
+		# A Special every 3 levels, a Super every 5, an Ultimate every 10.
+		_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
+			"%s learned 10 Specials, 6 Supers and 3 Ultimates" % p.display_name)
+		var learned := p.learned_specials + p.learned_supers + p.learned_ultimates
+		for set in 2:
+			for a in p.specials_of(set) + p.supers_of(set) + [p.ultimate_of(set)]:
+				_check(learned.has(a), "%s equips only learned Skills (%s)" % [p.display_name, a.display_name])
+		for a in learned:
+			_check(a.requirements_met(p) and not a.requirements().is_empty(),
+				"%s meets %s's requirements (%s)" % [p.display_name, a.display_name, a.requirements_text()])
+		_check(p.armor().size() == 4, "%s wears a full armor set" % p.display_name)
+		for piece in p.armor():
+			_check(p.meets_requirement(piece) and piece.armor_type != ArmorData.ArmorType.NONE,
+				"%s meets %s's requirement" % [p.display_name, piece.display_name])
+		_check(p.equip_weight() <= r.carry_capacity(p), "%s carries its gear (%d / %d)"
+			% [p.display_name, p.equip_weight(), r.carry_capacity(p)])
+	_check(BARBARIAN.total_defense() > 0 and BARBARIAN.max_barrier() == 0, "the Barbarian wears Plate")
+	_check(WIZARD.max_barrier() > 0 and WIZARD.total_defense() == 0, "the Wizard wears Arcane armor")
+
+
+## Every Skill a preset learned starts with the preset's weapons and, if it
+## deals damage, hits a dummy in front.
+func test_presets_learned_skills_work() -> void:
+	for p in CATALOG.presets:
+		for a in p.learned_specials + p.learned_supers + p.learned_ultimates:
+			var hit := false
+			var started := false
+			for gap in [10, 60, 120]:
+				for set in 2:
+					var sim := _preset_sim(p, 0)
+					var f := sim.fighters[0]
+					var dummy := sim.fighters[1]
+					dummy.pos = Vector2i(f.stats.body_radius + dummy.stats.body_radius + gap, 0) * CombatSim.UNITS_PER_PX
+					f.weapon_set = set
+					f.super_milli = sim.super_max_milli(f)
+					var only: Array[ActionData] = [a]
+					var none: Array[ActionData] = []
+					f.stats.specials = only if a.is_special else none
+					f.stats.specials_2 = none
+					var button := "x"
+					if a.super_cost == 1:
+						f.stats.supers = only
+						f.stats.supers_2 = none
+						button = "s1"
+					elif a.super_cost == 3:
+						f.stats.ultimate = a
+						f.stats.ultimate_2 = null
+						button = "ult"
+					if not sim.has_class_for(f, a):
+						continue
+					_run(sim, 1, {0: [_input(button), null]})
+					started = started or f.action == a
+					_run(sim, 150)
+					hit = hit or dummy.health() < dummy.max_health()
+			_check(started, "%s: %s starts" % [p.display_name, a.display_name])
+			if a.damage > 0:
+				_check(hit, "%s: %s hits" % [p.display_name, a.display_name])

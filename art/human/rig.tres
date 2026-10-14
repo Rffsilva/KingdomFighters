@@ -92,7 +92,23 @@ attack_motions = {
 &"arcane_storm": "spin",
 &"singularity": "burst",
 &"singularity_burst": "burst",
-&"archmage": "sky"
+&"archmage": "sky",
+&"stomp": "slam",
+&"boulder_toss": "throw",
+&"leap_slam": "slam",
+&"iron_skin": "roar",
+&"avalanche": "throw",
+&"berserker_rush": "shoulder_charge",
+&"cataclysm": "sky",
+&"spark": "wand_flick",
+&"repulse": "burst",
+&"mana_surge": "raise",
+&"arcane_beam": "beam",
+&"arcane_lance": "cast",
+&"prismatic_ray": "beam",
+&"mirror_step": "dash",
+&"time_slip": "raise",
+&"starfall": "sky"
 }
 motions = {
 "forward": {"windup": Vector3(-0.4, 0.2, -0.6), "strike": [Vector3(1, 0, 0.05)]},
@@ -143,6 +159,7 @@ motions = {
 "focus_pulse": {"windup": Vector3(-0.2, 0.2, 0), "strike": [Vector3(1, 0, 0.1)]},
 "shoulder_charge": {"both": true, "windup": Vector3(-0.5, 0.5, -0.4), "strike": [Vector3(0.3, 0.9, -0.3)]},
 "roar": {"both": true, "windup": Vector3(0.5, -0.4, -0.3), "strike": [Vector3(0.3, 0.5, 1)]},
+"throw": {"both": true, "wrist": 0.3, "windup": Vector3(-0.3, 0.2, 0.9), "strike": [Vector3(0.9, 0.1, 0.3), Vector3(1, 0, 0)]},
 "pray": {"both": true, "windup": Vector3(0.6, -0.45, 0.1), "strike": [Vector3(0.75, -0.55, 0.45)]}
 }
 off_hand_held = Array[StringName]([&"hunting_bow"])

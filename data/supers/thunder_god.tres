@@ -27,3 +27,5 @@ cancels_anything = true
 self_buff = ExtResource("2_buff")
 invulnerable_from = 0
 invulnerable_frames = 20
+requires_precision = 30
+requires_spirit = 30

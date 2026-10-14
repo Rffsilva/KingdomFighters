@@ -25,3 +25,4 @@ invulnerable_frames = 16
 push_distance = 20
 push_frames = 4
 projectile = ExtResource("2_projectile")
+requires_strength = 25

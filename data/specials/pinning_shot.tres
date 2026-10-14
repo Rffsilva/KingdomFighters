@@ -21,3 +21,4 @@ required_class = 4
 is_special = true
 mana_cost = 32
 projectile = ExtResource("2_projectile")
+requires_precision = 15

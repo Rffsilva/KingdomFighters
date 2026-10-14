@@ -31,6 +31,11 @@ const ACTION_DAMAGE_TYPES := {
 	&"retreating_shot": &"pierce", &"pinning_shot": &"pierce", &"wand_medium": &"arcane",
 	&"catalyst_light": &"arcane", &"barrage": &"lightning", &"barrage_finisher": &"lightning",
 	&"dragon_punch": &"lightning",
+	&"stomp": &"blunt", &"boulder_toss": &"blunt", &"leap_slam": &"blunt", &"avalanche": &"blunt",
+	&"berserker_rush": &"blunt", &"cataclysm": &"blunt",
+	&"spark": &"arcane", &"repulse": &"arcane", &"mana_surge": &"arcane", &"arcane_beam": &"arcane",
+	&"arcane_lance": &"arcane", &"prismatic_ray": &"arcane", &"mirror_step": &"arcane", &"time_slip": &"arcane",
+	&"starfall": &"arcane",
 }
 ## Projectiles drawn as arrows (a shaft and a head) instead of a glowing ball.
 const ARROWS := [&"hunting_bow_light", &"hunting_bow_medium", &"hunting_bow_heavy", &"retreating_shot",
@@ -40,7 +45,8 @@ const BEAM_MIN_SPEED := 300
 ## Buff auras by buff id: a damage type, or a buff color of the ArtStyle.
 ## Buffs not listed use Rage's.
 const BUFF_TYPES := {&"thunder_god": &"lightning", &"archmage": &"arcane", &"enraged": &"rage",
-	&"war_cry": &"blunt", &"titan": &"blunt"}
+	&"war_cry": &"blunt", &"titan": &"blunt", &"iron_skin": &"blunt", &"mana_surge": &"arcane",
+	&"time_slip": &"arcane"}
 ## Frames an impact burst stays on screen.
 const IMPACT_LIFE := 12
 ## Motes rising through a buff's aura.
@@ -338,7 +344,11 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 	var bar := Rect2(top + Vector2(-22, -10), Vector2(44, 5))
 	draw_rect(bar.grow(1.0), STYLE.ink)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.stats.max_health, bar.size.y)), STYLE.health)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.max_health(), bar.size.y)), STYLE.health)
+	if f.max_barrier() > 0:
+		var shield := Rect2(bar.position - Vector2(0, 4), Vector2(bar.size.x * f.barrier() / f.max_barrier(), 3))
+		draw_rect(shield.grow(0.5), STYLE.ink)
+		draw_rect(shield, STYLE.barrier)
 
 
 ## While blocking: an arc on the ground over the directions the block covers.
@@ -673,9 +683,10 @@ func _draw_popups() -> void:
 
 func _draw_hud() -> void:
 	var player := sim.fighters[0]
-	_draw_bar(Vector2(20, 20), "Health", player.health(), player.stats.max_health, STYLE.health)
-	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.stats.max_stamina, STYLE.stamina)
-	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.stats.max_mana, STYLE.mana)
+	_draw_bar(Vector2(20, 20), "Health", player.health(), player.max_health(), STYLE.health)
+	_draw_barrier(Vector2(20, 20), player)
+	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.max_stamina(), STYLE.stamina)
+	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.max_mana(), STYLE.mana)
 	_draw_super_gauge(Vector2(270, 72), player)
 	if player.buff:
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
@@ -683,9 +694,10 @@ func _draw_hud() -> void:
 	_text(Vector2(20, 118), _status_text(player), 18)
 	var classes := PackedStringArray()
 	for w in sim.held_weapons(player):
-		var name := ActionData.weapon_class_name(w.weapon_class)
-		if not classes.has(name):
-			classes.append(name)
+		for c in w.types():
+			var name := ActionData.weapon_class_name(c)
+			if not classes.has(name):
+				classes.append(name)
 	_text(Vector2(20, 190), "Weapon set %d: %s (%s)   (switch: %s)" % [player.weapon_set + 1,
 		sim.weapon_of(player).display_name, " + ".join(classes), _button_names("weapon_swap")], 15,
 		Color(STYLE.bone, 0.7))
@@ -700,7 +712,8 @@ func _draw_hud() -> void:
 
 	if sim.fighters.size() > 1:
 		var dummy := sim.fighters[1]
-		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.stats.max_health, STYLE.health)
+		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.max_health(), STYLE.health)
+		_draw_barrier(Vector2(940, 20), dummy)
 		# Opponents with Supers show their gauge (and Enraged) too.
 		var y := 66
 		if dummy.stats.supers.size() > 0 or dummy.stats.ultimate:
@@ -789,7 +802,7 @@ func _state_text(f: FighterState) -> String:
 ## how far it can fill.
 func _draw_super_gauge(pos: Vector2, f: FighterState) -> void:
 	var per_bar := sim.config.super_bar_size * 1000
-	var max_milli := sim.super_max_milli()
+	var max_milli := sim.super_max_milli(f)
 	var full := f.super_milli / per_bar
 	var fill := float(f.super_milli % per_bar) / per_bar
 	var at_cap := f.super_milli >= max_milli
@@ -817,6 +830,16 @@ func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: C
 	# A lighter band along the top, like a wet paint stroke.
 	draw_rect(Rect2(pos, Vector2(size.x * value / max_value, 4)), color.lightened(0.25))
 	_text(pos + Vector2(6, 14), "%s  %d / %d" % [label, value, max_value], 14)
+
+
+## Arcane armor's Barrier: a band over the top of the Health bar at `pos`,
+## with its value.
+func _draw_barrier(pos: Vector2, f: FighterState) -> void:
+	if f.max_barrier() <= 0:
+		return
+	var width := 240.0 * f.barrier() / f.max_barrier()
+	draw_rect(Rect2(pos - Vector2(0, 2), Vector2(width, 7)), STYLE.barrier)
+	_text(pos + Vector2(170, 14), "Barrier %d" % f.barrier(), 13, STYLE.barrier.lightened(0.5))
 
 
 ## An ink box with a thin gold rim, behind bars and gauges.

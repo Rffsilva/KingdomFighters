@@ -24,3 +24,4 @@ push_distance = 70
 push_frames = 12
 invulnerable_from = 0
 invulnerable_frames = 4
+requires_intelligence = 30

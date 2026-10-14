@@ -14,7 +14,8 @@ extends CanvasLayer
 const ON_OFF := ["Normal", "Infinite"]
 const RANKS := ["Normal", "Champion", "Elite", "Boss"]
 ## The values the Character tab offers for each stat.
-const STAT_VALUES := [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+const STAT_VALUES := [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
+const LEVEL_VALUES := [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
 const TrainingRoom := preload("res://scripts/game/training_room.gd")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
@@ -203,14 +204,26 @@ func _build_presets_tab() -> Control:
 	return scroll
 
 
-## What a preset carries: its stats, then each weapon set with its Skills.
+## What a preset carries: its level and stats, what they give, its armor,
+## each weapon set with its Skills, and the other Skills it learned.
 static func _preset_summary(p: FighterStats) -> String:
+	var rules: StatRules = TrainingRoom.CONFIG.stat_rules if TrainingRoom.CONFIG.stat_rules else StatRules.new()
 	var stats := PackedStringArray()
-	var values := [p.strength, p.dexterity, p.endurance, p.intelligence, p.precision]
-	for k in values.size():
-		if values[k] > 0:
-			stats.append("%s %d" % [TrainingRoom.STAT_NAMES[k], values[k]])
-	var lines := PackedStringArray([", ".join(stats) if not stats.is_empty() else "No stats"])
+	for k in TrainingRoom.STAT_KEYS.size():
+		var v := int(p.get(TrainingRoom.STAT_KEYS[k]))
+		if v > 0:
+			stats.append("%s %d" % [TrainingRoom.STAT_NAMES[k], v])
+	var lines := PackedStringArray(["Level %d: %s" % [p.level, ", ".join(stats) if not stats.is_empty() else "no stats"]])
+	var totals := "Health %d, Mana %d, Stamina %d" % [rules.max_health(p), rules.max_mana(p), rules.max_stamina(p)]
+	if p.max_barrier() > 0:
+		totals += ", Barrier %d" % p.max_barrier()
+	if p.total_defense() > 0:
+		totals += ", Defense %d" % p.total_defense()
+	lines.append("%s.  Weight %d / %d" % [totals, p.equip_weight(), rules.carry_capacity(p)])
+	var worn := PackedStringArray()
+	for piece in p.armor():
+		worn.append(piece.display_name)
+	lines.append("Armor: %s" % (", ".join(worn) if not worn.is_empty() else "none"))
 	for set in 2:
 		var hands := PackedStringArray()
 		for w in [p.main_hand(set), p.off_hand_of(set)]:
@@ -220,6 +233,16 @@ static func _preset_summary(p: FighterStats) -> String:
 		lines.append("    Specials: %s" % _names(p.specials_of(set)))
 		lines.append("    Supers: %s.  Ultimate: %s" % [_names(p.supers_of(set)),
 			p.ultimate_of(set).display_name if p.ultimate_of(set) else "None"])
+	var spare := PackedStringArray()
+	var equipped: Array = []
+	for set in 2:
+		equipped.append_array(p.specials_of(set) + p.supers_of(set))
+		equipped.append(p.ultimate_of(set))
+	for a in p.learned_specials + p.learned_supers + p.learned_ultimates:
+		if a and not equipped.has(a):
+			spare.append(a.display_name)
+	if not spare.is_empty():
+		lines.append("Also learned: %s" % ", ".join(spare))
 	return "\n".join(lines)
 
 
@@ -257,7 +280,12 @@ func _build_character_tab() -> Control:
 	scroll.add_child(grid)
 	var catalog := TrainingRoom.CATALOG
 
-	# Stats: they scale damage and heals through the weapons in hand.
+	# Level and stats (see StatRules for what each one does).
+	var levels: Array = LEVEL_VALUES.map(func(v): return str(v))
+	_add_choice(grid, "Level", levels, maxi(LEVEL_VALUES.find(room.loadout_level), 0),
+		func(i):
+			room.loadout_level = LEVEL_VALUES[i]
+			room.reset())
 	for k in TrainingRoom.STAT_NAMES.size():
 		var options: Array = STAT_VALUES.map(func(v): return str(v))
 		_add_choice(grid, TrainingRoom.STAT_NAMES[k], options, maxi(STAT_VALUES.find(room.loadout_stats[k]), 0),
@@ -336,13 +364,18 @@ func _add_resource_choice(grid: GridContainer, label: String, options: Array, no
 			room.reset())
 
 
-## An item's name with its class: "Staff (Magic)", "Fireball (Magic)",
-## "Lightning Dash (Neutral)". Armor has no class.
+## An item's name with its types and needs: "Staff (Magic)", "Arcane Orb
+## (Magic, Int 10)", "Arcane Robe (Arcane, Int 40)".
 static func _item_name(o: Resource) -> String:
 	if o is WeaponData:
-		return "%s (%s)" % [o.display_name, ActionData.weapon_class_name(o.weapon_class)]
+		return "%s (%s)" % [o.display_name, o.types_text()]
 	if o is ActionData:
-		return "%s (%s)" % [o.display_name, ActionData.skill_class_name(o.required_class)]
+		var req: String = o.requirements_text()
+		return "%s (%s%s)" % [o.display_name, ActionData.skill_class_name(o.required_class),
+			", " + req if req != "" else ""]
+	if o is ArmorData and o.armor_type != ArmorData.ArmorType.NONE:
+		return "%s (%s, %s %d)" % [o.display_name, ArmorData.type_name(o.armor_type),
+			"Str" if o.armor_type == ArmorData.ArmorType.PLATE else "Int", o.requirement]
 	return o.display_name
 
 

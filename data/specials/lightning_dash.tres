@@ -26,3 +26,5 @@ move_distance = 132
 move_start = 6
 move_frames = 12
 pass_through = true
+requires_precision = 5
+requires_spirit = 5

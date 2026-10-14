@@ -21,3 +21,4 @@ is_special = true
 mana_cost = 40
 heal = 20
 no_hitbox = true
+requires_spirit = 10

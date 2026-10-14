@@ -27,3 +27,4 @@ area_radius = 120
 push_distance = -20
 push_frames = 8
 self_buff = ExtResource("2_self_buff")
+requires_strength = 55

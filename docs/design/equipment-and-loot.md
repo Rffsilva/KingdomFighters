@@ -14,21 +14,30 @@
 - **2 weapon sets**, swapped in combat with **RT + LT** (an Action). That's the only equipment change allowed in combat. In the Training Room, set 2 is chosen in the Character tab.
 - Weapons and sets are changed in the **menu**, like in Dark Souls.
 
-### Weapon classes
-> **Being replaced** by the [Soft Class System](soft-classes/README.md) (designed 2026-10-13, not built yet). This section describes the game as it is today.
+### Weapon types
+> Built 2026-10-14 as part of the [Soft Class System](soft-classes/README.md) (see [weapons.md](soft-classes/weapons.md)). Weapon types replace the old weapon classes.
 
-Every weapon has a **class**. It sets which stats the weapon scales with, and which Specials, Supers and Ultimates it can use (see [skills.md](skills.md)).
+Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each type has its own scaling** on the weapon (a weapon is of a type when it has that type's scaling). A Skill of a type needs a weapon of that type in hand (see [skills.md](skills.md#skill-types)). Every weapon also has a **weight**.
 
-| Class | Weapons | Scales with (**Proposed** weights) | Skills |
+| Weapon | Types | Scaling (**Proposed** weights) | Weight |
 |---|---|---|---|
-| **Melee** | Fists, Club, Spear, Arming Sword, Round Shield | Strength (100) | Martial |
-| **Magic** | Staves and wands: Staff | Intelligence (100), Precision (20) | Magic |
-| **Holy** | Sacred weapons: Sacred Mace | Strength + Endurance (50 each) **or** Endurance + Intelligence (50 each): whichever gives more | Incantations |
-| **Ranged** | Bows: Hunting Bow | Precision (100), Dexterity (30) | Ranged |
+| Fists | Melee | Melee: Str 100 | 0 |
+| Club | Melee | Melee: Str 100 | 5 |
+| Spear | Melee | Melee: Str 100 | 6 |
+| Arming Sword | Melee | Melee: Str 100 | 4 |
+| Round Shield | Melee | Melee: Str 100 | 5 |
+| War Hammer | Melee | Melee: Str 100 | 6 |
+| Greatmaul | Melee | Melee: Str 100 | 14 |
+| Staff | Magic | Magic: Int 100, Prec 20 | 4 |
+| Wand | Magic | Magic: Int 60, Prec 10 | 1 |
+| Catalyst | Magic | Magic: Int 80, Prec 10 | 2 |
+| Sacred Mace | Melee and Holy | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
+| Hunting Bow | Ranged | Ranged: Prec 100, Dex 30 | 3 |
 
-- A weight of 100 is **+1% damage per stat point**. Weights are per weapon (data), so a later weapon can scale differently from its class's default.
-- **Proposed**: a Holy weapon automatically uses the stat pair that gives more damage, so one weapon suits both a paladin (Strength + Endurance) and a cleric (Endurance + Intelligence) build.
-- **Proposed**: arrows and bolts don't start a gatling (only melee contact does), so ranged weapons fight from range rather than in chains.
+- A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
+- A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
+- The Wand and Catalyst scale less than the Staff because their scalings add up when they're dual wielded.
+- **Proposed**: arrows and bolts don't start a gatling (only melee contact does), so ranged weapons fight from range rather than in chains. The Catalyst's light bolt follows the same rule.
 
 ### Fists (default weapon)
 - **Fists are the weapon of any character with no weapon equipped** (both hands empty).
@@ -86,7 +95,7 @@ Weak melee with reach, and a heavy that fires a magic bolt. The full gatling (ja
 | Arcane Bolt (RT) | 20 / 2 / 26 | 20 | 16 | 30 / 14 | Projectile: 540 px/s, 32 frames (288 px) | Push 20 |
 | Parry (LT) | 3 / 9 / 7 | 10 | | | | |
 
-### Sacred Mace (Holy, one-handed)
+### Sacred Mace (Melee and Holy, one-handed)
 A club-like weapon whose heavy smites everything around the user.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
@@ -137,22 +146,23 @@ The Wizard's one-handed weapon: melee light, a long arcane lash for the medium (
 | Parry (LT) | 2 / 10 / 5 | 10 | | | | |
 
 ### Catalyst (Magic, one-handed)
-A crystal focus, meant for the off hand next to a Wand (**Proposed**: the Catalyst questions in the soft class docs are still open, so it's a plain one-handed weapon for now). Its medium is a short burst all around the user.
+A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 as decided: **fully magical** (every attack is a spell, no melee swing) and **slower than the Wand** on every attack. Numbers are **Proposed**.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
-| Focus Pulse (RB) | 6 / 3 / 11 | 12 | 5 | 16 / 6 | 40 (half width 16, proximity lock 45) | Push 8 |
-| Arcane Burst (LB) | 11 / 4 / 16 | 16 | 9 | 26 / 8 | **All around** (radius 52) | Push 16 |
-| Mana Lance (RT) | 20 / 2 / 26 | 20 | 15 | 30 / 14 | Projectile: 360 px/s, 50 frames (300 px), radius 14 | Push 24 |
+| Focus Pulse (RB) | 9 / 2 / 14 | 12 | 5 | 16 / 6 | Projectile: 420 px/s, 20 frames (140 px), radius 10 | Proximity lock 45, push 8. A short bolt: doesn't start a gatling, like an arrow |
+| Arcane Burst (LB) | 14 / 4 / 18 | 16 | 9 | 26 / 8 | **All around** (radius 52) | Push 16 |
+| Mana Lance (RT) | 22 / 2 / 28 | 20 | 15 | 30 / 14 | Projectile: 360 px/s, 50 frames (300 px), radius 14 | Push 24 |
 | Parry (LT) | 3 / 9 / 6 | 10 | | | | |
 
-**Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 11; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
+**Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 14; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
 
 **Sword and shield** gatling: sword light → Shield Bash → sword heavy (light hitstun 13 covers the bash's SF 10; the bash's hitstun 24 covers the heavy's SF 14, and also the Club's heavy SF 22).
 
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
+- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**. A piece below its requirement gives nothing. Untyped pieces (the leather set, the Iron Helm) have no requirement.
 - **Proposed** stats (a first pass, to be changed):
   - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `100 / (100 + total defense)`, so it never reaches zero (100 is a variable).
   - **Weight**: counts toward equip weight.
@@ -173,17 +183,37 @@ The full set gives 10 defense: about 9% less damage from every hit.
 | Piece | Slot | Rarity | Material | Defense | Weight | Source |
 |---|---|---|---|---|---|---|
 | Brigand Chief's Iron Helm | Helm | Rare (3 gem slots) | Iron (heavy) | 6 | 8 | Brigand Chief (boss) |
-| Wizard Hat | Helm | Normal | Cloth (light) | 1 | 1 | Wizard preset |
-| Arcane Robe | Chest | Normal | Cloth (light) | 3 | 3 | Wizard preset |
-| Fur Mantle | Chest | Normal | Fur and leather (light) | 5 | 6 | Barbarian preset |
 
 The Iron Helm is an open helm (the face shows) with a nasal bar, cheek guards and a red plume. Alone it cuts damage by about 6% (100 / 106); with the other 3 leather pieces (14 defense) about 12%. Its gem slots do nothing until gems are in the game, and the Brigand Chief and loot drops don't exist yet.
 
-_Proposed_ (2026-10-13): the presets' archetype pieces give each look its own colors (see [art-style.md](art-style.md)). Cloth is a little lighter than leather, fur a little heavier.
+- **Warlord set (Plate, Normal rarity)**: the Barbarian preset's armor. **Proposed** numbers (2026-10-14):
+
+| Piece | Slot | Requires | Defense | Weight |
+|---|---|---|---|---|
+| Horned Helm | Helm | Str 20 | 6 | 8 |
+| Iron Bracers | Gloves | Str 10 | 3 | 4 |
+| Fur Mantle | Chest | Str 40 | 12 | 16 |
+| Iron Greaves | Pants | Str 30 | 9 | 12 |
+
+The full set gives 30 defense (about 23% less damage) for 40 weight.
+
+- **Arcane set (Arcane, Normal rarity)**: the Wizard preset's armor. **Proposed** numbers (2026-10-14):
+
+| Piece | Slot | Requires | Barrier | Weight |
+|---|---|---|---|---|
+| Wizard Hat | Helm | Int 15 | 8 | 2 |
+| Spellweave Gloves | Gloves | Int 10 | 5 | 1 |
+| Arcane Robe | Chest | Int 40 | 20 | 6 |
+| Arcane Leggings | Pants | Int 25 | 12 | 3 |
+
+The full set gives a 45 Barrier for 12 weight, and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
+
+These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle numbers. _Proposed_ (2026-10-13): each look has its own colors (see [art-style.md](art-style.md)).
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.
 - **Carry capacity only limits equip weight.** Either the character can carry their equipment or they can't. There are no other effects or penalties.
+- **In the prototype** (2026-10-14): equip weight counts the 4 armor pieces and the weapons in all 4 hand slots (both weapon sets). Carry capacity comes from levels and the Carry Weight stat (see [stats.md](soft-classes/stats.md#carry-weight-secondary)). The Presets tab shows weight / capacity; going over isn't penalized yet.
 
 ## Items
 - **No consumable slots and no item buttons** (the D-pad only moves).

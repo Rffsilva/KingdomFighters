@@ -14,8 +14,9 @@ strength = 100
 [resource]
 script = ExtResource("1_script")
 id = &"spear"
+weight = 6
 display_name = "Spear"
-scaling = Array[ExtResource("9_scaling")]([SubResource("StatScaling_1")])
+melee_scaling = SubResource("StatScaling_1")
 two_handed = true
 light_attack = ExtResource("2_light")
 medium_attack = ExtResource("3_medium")

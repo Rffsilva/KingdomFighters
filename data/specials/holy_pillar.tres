@@ -21,3 +21,4 @@ required_class = 3
 is_special = true
 mana_cost = 30
 projectile = ExtResource("2_projectile")
+requires_spirit = 20

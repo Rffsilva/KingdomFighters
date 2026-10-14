@@ -149,19 +149,19 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 
 ## Damage Types
 - **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Super gauge.
-- **Special damage** comes from Specials. It scales with the held weapon of the Special's class (a Neutral Special: the main-hand weapon; see Scaling). It does **not** restore Mana but does build the Super gauge.
+- **Special damage** comes from Specials. It scales with the held weapons of the Special's type (a Neutral Special: its own scaling; see Scaling). It does **not** restore Mana but does build the Super gauge.
 - This creates the loop: **weapon attacks → Mana → Specials**.
 - **Armor defense** reduces all damage taken (see [equipment-and-loot.md](equipment-and-loot.md)).
 
 ## Scaling
 - Every weapon, Special, Super and Ultimate scales with stats through **formulas** (not letter grades).
-- **Damage scaling is in the game.** Each weapon has stat weights set by its class (see [equipment-and-loot.md](equipment-and-loot.md)): damage = `base × (10000 + Σ stat × weight) / 10000`, then armor. A weight of 100 is +1% damage per stat point. At 0 in every stat, damage is the base damage.
-  - A **weapon attack** scales with its own weapon (when dual wielding, the hand it comes from).
-  - A **Special, Super or Ultimate** of a class scales with the held weapon of that class: a better staff makes Magic stronger. A **Neutral** one scales with the main-hand weapon.
+- **Damage scaling is in the game.** Each weapon has stat weights for each of its types (see [equipment-and-loot.md](equipment-and-loot.md)): damage = `base × (10000 + Σ effective stat × weight) / 10000`, then armor. A weight of 100 is +1% damage per effective stat point (after diminishing returns, see [stats.md](soft-classes/stats.md)). At 0 in every stat, damage is the base damage.
+  - A **weapon attack** scales with its own weapon (when dual wielding, the hand it comes from), using the scaling of the attack's type (by default the weapon's first type).
+  - A **Special, Super or Ultimate** of a type scales with the held weapons' scaling of that type, added together when both hands hold one: a better staff makes Magic stronger. A **Neutral** one scales with its own scaling (or none).
   - **Projectiles** keep the scaling they were fired with. **Heals** scale like damage.
-- **Proposed**: the other stat effects below (and Strength → Health, Endurance → Stamina, Intelligence → Mana) are not in the game yet.
-- **Dexterity** speeds up **attacks and Specials** as a whole: SF, AF and RF all shrink together (the entire animation plays faster). It does **not** affect Supers, Ultimates or defense (parry, block), which stay fixed.
-- **Precision** extends dodge i-frames, up to a cap (see Dodge).
+- The other stat effects are in the game too (2026-10-14, see [stats.md](soft-classes/stats.md)): Strength's flat melee bonus, Intelligence → Mana, Endurance → Stamina, Spirit → Super gauge, Carry Weight → carry capacity.
+- **Dexterity** speeds up **attacks and Specials** as a whole: SF, AF and RF all shrink together (the entire animation plays faster). It does **not** affect Supers, Ultimates or defense (parry, block), which stay fixed. Built like the speed buffs: it skips SF and RF frames only, never AF frames.
+- **Precision** extends dodge i-frames, up to a cap (see Dodge), and cuts Stamina costs.
 
 ## Enemy AI
 - **The AI only presses buttons.** It decides a controller input each tick, and the sim applies every rule to it the same way it does to a player: Stamina costs, the input buffer, cancels, poise, hitstop. No AI-only shortcuts, so any fighter can be AI-controlled (this also keeps PvP and co-op symmetric).

@@ -7,6 +7,7 @@ Part of the [Soft Class System](README.md). An **archetype is a fantasy directio
 - **The more a Skill requires, the more powerful it is.** Not only more damage: **more extreme, more Mana, more defined or unique effects**.
 - Requirements apply **on top of** the Skill's weapon type (decided 2026-10-14): a Melee, Ranged, Magic or Holy Skill also needs a weapon of that type in hand (see below).
 - **Proposed**: the roguelike offers (3 random choices at each unlock, see [skills.md](../skills.md)) only draw Skills whose requirements the fighter meets, weighted by stats as today.
+- **Built** (2026-10-14): every Skill has its requirements set (`ActionData.requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity`), from the table below plus **Proposed** ones for the rest (see [balance.md](../../content/balance.md)). The Character tab shows them. **The sim doesn't enforce them yet**: any fighter can still equip and use any Skill.
 
 ## Skill types (decided 2026-10-14)
 Every Special, Super and Ultimate has a **type**: **Melee, Ranged, Magic, Holy or Neutral** (see [weapons.md](weapons.md#weapon-types-decided-2026-10-14)).
@@ -108,31 +109,32 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Examples**: *Lightning Dash* (already in the game), *Dragon Punch* (already in the game), Super *Barrage* (already in the game), Ultimate *Thunder God* (already in the game).
 
 ## Existing Skills, mapped
-**Proposed**, following [damage-types.md](damage-types.md):
+**Proposed**, following [damage-types.md](damage-types.md). The requirements are now set in the data (not enforced); the types are the built ones:
 
-| Skill | Today's class | Archetype | Proposed requirement |
+| Skill | Type (built) | Archetype | Requirement (set) |
 |---|---|---|---|
-| Ground Slam | Martial | Barbarian | Str 10 |
+| Ground Slam | Melee | Barbarian | Str 10 |
 | Rage Grab (Ultimate) | Neutral | Barbarian | Str 60 |
 | Arcane Orb | Magic | Wizard | Int 10 |
 | Arcane Nova | Magic | Wizard | Int 30 |
-| Lunge | Martial | Fencer | Prec 10 |
+| Lunge | Melee | Fencer | Prec 10 |
 | Pinning Shot, Retreating Shot | Ranged | Fencer | Prec 15 |
-| Heal | Incantation | Cleric | Spirit 10 |
-| Holy Pillar | Incantation | Cleric | Spirit 20 |
-| Cyclone Slash | Martial | Gladiator | Str 10 / Prec 10 |
-| Whirlwind (Super) | Martial | Gladiator | Str 15 / Prec 15 |
+| Heal | Holy | Cleric | Spirit 10 |
+| Holy Pillar | Holy | Cleric | Spirit 20 |
+| Cyclone Slash | Melee | Gladiator | Str 10 / Prec 10 |
+| Whirlwind (Super) | Melee | Gladiator | Str 15 / Prec 15 |
 | Fireball | Magic | Crusader | Str 5 / Spirit 5 |
 | Super Fireball (Super) | Magic | Crusader | Str 15 / Spirit 15 |
 | Lightning Dash | Neutral | Monk | Prec 5 / Spirit 5 |
-| Dragon Punch | Martial | Monk | Prec 10 / Spirit 10 |
-| Barrage (Super) | Martial | Monk | Prec 15 / Spirit 15 |
-| Thunder God (Ultimate) | Incantation | Monk | Prec 30 / Spirit 30 |
+| Dragon Punch | Melee | Monk | Prec 10 / Spirit 10 |
+| Barrage (Super) | Melee | Monk | Prec 15 / Spirit 15 |
+| Thunder God (Ultimate) | Holy | Monk | Prec 30 / Spirit 30 |
 
 ## Open questions
 1. ~~**Weapon in hand**~~: decided 2026-10-14, Melee, Ranged, Magic and Holy Skills need a weapon of their type; Neutral Skills don't.
 2. **Tiers**: are 5 tiers with totals 10 / 25 / 45 / 70 / 100 the right shape? Should Ultimates only exist at the top tiers?
 3. **Neutral Skills**: should some Skills have no requirement at all (a level 1 fighter at 0 in every stat has nothing otherwise)?
 4. **Fireball**: Crusader (Fire) as its damage type says, or reworked into a Wizard Arcane bolt?
-5. **Dexterity requirements**: can Skills require Dexterity (e.g. fast Fencer and Monk moves)?
+5. **Dexterity requirements**: can Skills require Dexterity (e.g. fast Fencer and Monk moves)? The field exists; only Time Slip uses it for now (Dex 20, **Proposed**).
 6. **Mentoring**: can a family member teach a Skill to one who doesn't meet its requirements yet?
+7. **Enforcing requirements**: should the sim refuse a Skill whose requirements aren't met, or only the menus and roguelike offers?

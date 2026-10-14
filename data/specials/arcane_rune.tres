@@ -23,3 +23,4 @@ mana_cost = 30
 push_distance = 20
 push_frames = 8
 projectile = ExtResource("2_projectile")
+requires_intelligence = 25

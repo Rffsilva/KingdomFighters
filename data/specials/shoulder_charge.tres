@@ -27,3 +27,4 @@ move_distance = 120
 move_start = 4
 move_frames = 12
 stop_on_contact = true
+requires_strength = 25

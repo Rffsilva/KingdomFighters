@@ -2,24 +2,25 @@
 
 ## Stats
 
-> **Being replaced** by the [Soft Class System](soft-classes/README.md) (designed 2026-10-13, not built yet). This section describes the game as it is today.
+> The [Soft Class System](soft-classes/README.md) replaced the old stat list. Its stats and levels are **built** (2026-10-14); see [stats.md](soft-classes/stats.md) for what each stat does.
 
-| Stat | Governs |
-|---|---|
-| **Strength** | Physical attack damage, Health |
-| **Dexterity** | Movement speed, overall speed of attacks and Specials |
-| **Endurance** | Stamina, carry capacity (equip weight) |
-| **Intelligence** | Mana, mana regeneration |
-| **Precision** | Dodge i-frames (capped), critical hit chance |
+| Stat | Kind | Governs |
+|---|---|---|
+| **Strength** | Combat | Flat bonus to melee damage |
+| **Intelligence** | Combat | Max Mana, Mana regeneration |
+| **Precision** | Combat | Dodge i-frames (capped), Stamina cost reduction |
+| **Spirit** | Combat | Super gauge gain and capacity |
+| **Dexterity** | Secondary | Speed of attacks and Specials, movement speed |
+| **Endurance** | Secondary | Max Stamina, Stamina regeneration |
+| **Carry Weight** | Secondary | Carry capacity (equip weight) |
 
-- Stats drive scaling (see [combat.md](combat.md)) and the odds of each option appearing in offers (see [skills.md](skills.md)).
-- **Weapon classes** scale with different stats: **Melee** with Strength, **Magic** with Intelligence (mainly), **Holy** with Strength + Endurance or Endurance + Intelligence, **Ranged** with Precision (mostly). See [equipment-and-loot.md](equipment-and-loot.md).
-- **In the prototype**, fighters have the 5 stats (0 by default) and they only scale damage and heals. The Training Room's Character tab sets them (0 to 100).
-- There are 5 stats for now. More may come later.
+- Stats drive weapon and Skill scaling (see [weapons.md](soft-classes/weapons.md)) and the odds of each option appearing in offers (see [skills.md](skills.md)). Every stat has diminishing returns.
+- **Weapon types** scale with stats per type: each weapon has its own Melee, Ranged, Magic and/or Holy scaling. See [equipment-and-loot.md](equipment-and-loot.md).
+- **In the prototype**, fighters have a level (1 to 60) and the 7 stats (0 by default). The Training Room's Character tab sets the level and the stats (in steps of 5). The Barbarian and Wizard presets are level 30.
 
 ## Leveling
 - **Max level is 60.**
-- Each level gives **stat points (5 to start)** plus base **Health, Mana, Stamina and carry capacity**.
+- Each level gives **stat points (5 to start)** plus base **Health, Mana, Stamina and carry capacity**. **Proposed** (built): per level past 1, +2 Health, +1 Mana, +1 Stamina, +1 carry capacity and 5 stat points (see [stats.md](soft-classes/stats.md#levels-and-stat-points)).
 - Specials, Supers and Ultimates unlock on a level schedule (see [skills.md](skills.md)).
 - **Age is not a factor.**
 

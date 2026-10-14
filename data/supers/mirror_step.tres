@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mirror_step"
+display_name = "Mirror Step"
+required_class = 2
+kind = 0
+startup = 12
+active = 4
+recovery = 24
+stamina_cost = 0
+damage = 26
+hitstun = 36
+blockstun = 14
+poise = 3
+hitstop = 14
+area_radius = 70
+push_distance = 50
+push_frames = 10
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 12
+move_distance = 180
+move_start = 0
+move_frames = 10
+pass_through = true
+requires_intelligence = 35
+requires_precision = 10

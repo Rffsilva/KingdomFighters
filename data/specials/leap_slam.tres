@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"leap_slam"
+display_name = "Leap Slam"
+required_class = 1
+kind = 0
+startup = 16
+active = 5
+recovery = 26
+stamina_cost = 25
+damage = 22
+hitstun = 32
+blockstun = 14
+poise = 2
+hitstop = 14
+area_radius = 56
+push_distance = 40
+push_frames = 10
+is_special = true
+mana_cost = 35
+move_distance = 140
+move_start = 2
+move_frames = 14
+requires_strength = 25
