@@ -18,7 +18,8 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
   - **S** is the wielder's points in the stats that hand's weapon scales with, added together for a weapon with two stats (a Flail with 20 Spirit and 10 Strength: S = 30).
   - So a hand you have few points for counts less, and dual wielding isn't punished for an off hand you're not fully attuned to. Two weapons scaling with the same stat give a plain average (a Wand at +43% and a Catalyst at +57%: +50%).
   - **Proposed**: with 0 points in both, the two hands average equally (nothing divides by zero).
-  - Dual wielding never scales above the better hand: the off hand brings its moves and its type, not extra damage (see the parked dual wielding bonus in [decisions.md](../../decisions.md#later)).
+  - Dual wielding never scales above the better hand (the user is fine with it: a hybrid build can take a weapon from one of its parent stats to lean into the play style it prefers). The off hand brings its moves and its type, not extra damage.
+  - **The formula stays open to tinker with**: when built, it lives in one place with its knobs as variables (the weights, and a dual wielding damage bonus at 0% for now; see the parked bonus in [decisions.md](../../decisions.md#later)).
 - **Two-handed weapons keep +20% to all their scalings** (see below).
 - **Weapons have stat requirements to wield** (decided 2026-10-14): you can't use a weapon you have no stats for. _Replaces the earlier Proposed "no stat requirement to wield"._
 
