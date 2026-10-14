@@ -8,10 +8,19 @@ extends RefCounted
 ## use chords too. Touch has its own on-screen button for every action and
 ## reports straight to set_touch().
 ##
+## One InputBindings reads one controller: every device together (the
+## Training Room), or just the keyboard and touch, or just one gamepad (each
+## side of a Versus match).
+##
 ## Inputs are written as codes: "k:<physical keycode>", "b:<joypad button>",
 ## "a:<joypad axis>:+" or "a:<axis>:-".
 
 enum Device { KEYBOARD, GAMEPAD }
+
+## The controllers a bindings can read: every device, the keyboard (with
+## touch), or one gamepad by its device id (0 and up).
+const ANY_CONTROLLER := -2
+const KEYBOARD_CONTROLLER := -1
 
 const SAVE_PATH := "user://bindings.cfg"
 ## How far a trigger or stick axis must go to count as pressed.
@@ -81,6 +90,8 @@ const AXIS_NAMES := {
 
 ## Device -> action -> Array of input codes (1 or 2; empty = unbound).
 var bindings := {}
+## The controller this reads (see ANY_CONTROLLER).
+var controller := ANY_CONTROLLER
 ## Touch: action -> held, and the on-screen stick (length 0 to 1).
 var touch_held := {}
 var touch_stick := Vector2.ZERO
@@ -124,7 +135,7 @@ func evaluate(held_codes: Dictionary) -> Dictionary:
 	for entry in ACTIONS:
 		result[entry[0]] = {"held": false, "pressed": false}
 
-	for device in [Device.KEYBOARD, Device.GAMEPAD]:
+	for device in devices():
 		var was: Dictionary = _was_active.get(device, {})
 		var now := {}
 		var pressed := {}
@@ -150,6 +161,23 @@ func evaluate(held_codes: Dictionary) -> Dictionary:
 
 	var was_touch: Dictionary = _was_active.get("touch", {})
 	var now_touch := {}
+	if controller == ANY_CONTROLLER or controller == KEYBOARD_CONTROLLER:
+		_evaluate_touch(result, was_touch, now_touch)
+	_was_active["touch"] = now_touch
+	return result
+
+
+## The devices this controller reads.
+func devices() -> Array:
+	match controller:
+		ANY_CONTROLLER:
+			return [Device.KEYBOARD, Device.GAMEPAD]
+		KEYBOARD_CONTROLLER:
+			return [Device.KEYBOARD]
+	return [Device.GAMEPAD]
+
+
+func _evaluate_touch(result: Dictionary, was_touch: Dictionary, now_touch: Dictionary) -> void:
 	for action in touch_held:
 		var active: bool = touch_held[action]
 		now_touch[action] = active
@@ -157,17 +185,16 @@ func evaluate(held_codes: Dictionary) -> Dictionary:
 			result[action].held = true
 			if not was_touch.get(action, false):
 				result[action].pressed = true
-	_was_active["touch"] = now_touch
-	return result
 
 
-## Reads the keyboard and every connected gamepad, then evaluates.
+## Reads the keyboard and every connected gamepad (or just this
+## controller's), then evaluates.
 func poll() -> Dictionary:
 	var held := {}
-	for device in bindings:
+	for device in devices():
 		for action in bindings[device]:
 			for code in bindings[device][action]:
-				if not held.has(code) and is_code_held(code):
+				if not held.has(code) and is_code_held(code, controller):
 					held[code] = true
 	return evaluate(held)
 
@@ -175,9 +202,9 @@ func poll() -> Dictionary:
 ## Movement from the move actions, the left stick of any gamepad and the
 ## touch stick, as a vector of length 0 to 1.
 func move_vector(state: Dictionary) -> Vector2:
-	if touch_stick != Vector2.ZERO:
+	if touch_stick != Vector2.ZERO and controller < 0:
 		return touch_stick
-	for pad in Input.get_connected_joypads():
+	for pad in _pads(controller):
 		var stick := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
 		if stick.length() >= STICK_DEADZONE:
 			return stick
@@ -193,21 +220,71 @@ func move_vector(state: Dictionary) -> Vector2:
 	return v
 
 
-static func is_code_held(code: String) -> bool:
+## The sim input for one tick, from a poll().
+func sim_input(state: Dictionary) -> SimInput:
+	var input := SimInput.new()
+	input.move_dir = Facing.from_stick(move_vector(state), 0.01)
+	input.light_attack = state.light_attack.pressed
+	input.medium_attack = state.medium_attack.pressed
+	input.heavy_attack = state.heavy_attack.pressed
+	input.defense = state.defense.pressed
+	input.defense_held = state.defense.held
+	input.dodge = state.dodge.pressed
+	input.weapon_swap = state.weapon_swap.pressed
+	input.special_x = state.special_x.pressed
+	input.special_b = state.special_b.pressed
+	input.special_y = state.special_y.pressed
+	input.super_1 = state.super_1.pressed
+	input.super_2 = state.super_2.pressed
+	input.ultimate = state.ultimate.pressed
+	return input
+
+
+## Godot's menus confirm with Enter or Space only: add the gamepad's A to
+## confirm and B to back out.
+static func add_gamepad_ui_buttons() -> void:
+	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = pair[1]
+		if not InputMap.action_has_event(pair[0], event):
+			InputMap.action_add_event(pair[0], event)
+
+
+## Whether an input is held on `on_controller` (any gamepad for
+## ANY_CONTROLLER, none for KEYBOARD_CONTROLLER).
+static func is_code_held(code: String, on_controller := ANY_CONTROLLER) -> bool:
 	var parts := code.split(":")
 	match parts[0]:
 		"k":
 			return Input.is_physical_key_pressed(int(parts[1]) as Key)
 		"b":
-			for pad in Input.get_connected_joypads():
+			for pad in _pads(on_controller):
 				if Input.is_joy_button_pressed(pad, int(parts[1]) as JoyButton):
 					return true
 		"a":
 			var sign := 1.0 if parts[2] == "+" else -1.0
-			for pad in Input.get_connected_joypads():
+			for pad in _pads(on_controller):
 				if Input.get_joy_axis(pad, int(parts[1]) as JoyAxis) * sign > AXIS_THRESHOLD:
 					return true
 	return false
+
+
+## The gamepads a controller reads.
+static func _pads(on_controller: int) -> Array:
+	match on_controller:
+		ANY_CONTROLLER:
+			return Input.get_connected_joypads()
+		KEYBOARD_CONTROLLER:
+			return []
+	return [on_controller]
+
+
+## The controller an event comes from: its gamepad, or the keyboard (keys,
+## mouse and touch).
+static func controller_of(event: InputEvent) -> int:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		return event.device
+	return KEYBOARD_CONTROLLER
 
 
 ## The input code an event presses, or "" if it doesn't press anything

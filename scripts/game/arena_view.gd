@@ -63,6 +63,11 @@ var show_hitboxes := true
 var frame_by_frame := false
 ## For button names in the HUD.
 var bindings: InputBindings
+## Versus: each side's name, shown over its bars (P1 left, P2 right) in place
+## of the Training Room's HUD. Empty in the Training Room.
+var versus_names: Array[String] = []
+## Big text across the middle of the arena (e.g. "P1 wins"), or "".
+var banner := ""
 var _popups: Array[Dictionary] = []
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
 var _bolts: Array[Dictionary] = []
@@ -188,8 +193,15 @@ func _draw() -> void:
 	_draw_impacts()
 	_draw_bolts()
 	_draw_popups()
-	_draw_hud()
+	if versus_names.is_empty():
+		_draw_hud()
+	else:
+		_draw_versus_hud()
 	_draw_combos()
+	if banner != "":
+		var size := 72
+		var width := _title_font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		_title(Vector2(640 - width / 2, 330), banner, size, STYLE.grace)
 
 
 ## Worn flagstones lit by grace from the center, a ritual circle at the
@@ -727,6 +739,22 @@ func _draw_hud() -> void:
 		header += "   FRAME BY FRAME  (step: %s)" % _button_names("step_frame")
 	_text(Vector2(500, 30), header, 16)
 	_text(Vector2(20, 700), _controls_text(), 14, Color(STYLE.bone, 0.6))
+
+
+## Versus: both sides' name, Health, Stamina, Mana, Super gauge and buff,
+## P1 on the left and P2 on the right.
+func _draw_versus_hud() -> void:
+	for side in mini(versus_names.size(), sim.fighters.size()):
+		var f := sim.fighters[side]
+		var x := 20.0 if side == 0 else 1020.0
+		_title(Vector2(x, 24), versus_names[side], 20, STYLE.grace)
+		_draw_bar(Vector2(x, 36), "Health", f.health(), f.stats.max_health, STYLE.health)
+		_draw_bar(Vector2(x, 62), "Stamina", f.stamina(), f.stats.max_stamina, STYLE.stamina)
+		_draw_bar(Vector2(x, 88), "Mana", f.mana(), f.stats.max_mana, STYLE.mana)
+		_draw_super_gauge(Vector2(x, 114), f)
+		if f.buff:
+			_text(Vector2(x, 156), "%s  %.1f s" % [f.buff.display_name.to_upper(), f.buff_ticks / 60.0],
+				16, _buff_color(f.buff).lightened(0.3))
 
 
 ## Keyboard / gamepad names of an action's binding, e.g. "J / RB".

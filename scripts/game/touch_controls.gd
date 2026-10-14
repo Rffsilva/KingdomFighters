@@ -67,6 +67,8 @@ const PORT_BOX_ANCHOR := 0.45
 var bindings: InputBindings
 ## The match being played, to name the buttons after the player's loadout.
 var sim: CombatSim
+## The fighter the buttons control (for the Skill names on them).
+var fighter := 0
 
 # Ink buttons with a parchment rim; gold when pressed and for the Super and Ultimate buttons.
 var _fill := Color(STYLE.ink, 0.35)
@@ -119,6 +121,17 @@ func wants_visible() -> bool:
 ## controls below it.
 static func is_portrait(view_size: Vector2) -> bool:
 	return view_size.y > view_size.x
+
+
+## Landscape screens show the 1280×720 view whole (with bars on the sides if
+## needed). Portrait screens grow the view downward: the game stays at the
+## top and the touch controls get the space below it.
+static func fit_screen(root: Window) -> void:
+	var aspect := Window.CONTENT_SCALE_ASPECT_KEEP
+	if is_portrait(Vector2(root.size)):
+		aspect = Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
+	if root.content_scale_aspect != aspect:
+		root.content_scale_aspect = aspect
 
 
 ## Places the buttons and stick for the view's shape.
@@ -236,7 +249,7 @@ func _to_view(screen_pos: Vector2) -> Vector2:
 func button_name(action: String) -> Array:
 	if NAMES.has(action):
 		return [NAMES[action], true]
-	var f: FighterState = sim.fighters[0] if sim and not sim.fighters.is_empty() else null
+	var f: FighterState = sim.fighters[fighter] if sim and fighter < sim.fighters.size() else null
 	if f == null:
 		return ["", true]
 	var skill: ActionData = null
