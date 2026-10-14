@@ -164,7 +164,7 @@ A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 a
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
 - **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**. A piece below its requirement gives nothing. Untyped pieces (the leather set, the Iron Helm) have no requirement.
 - **Proposed** stats (a first pass, to be changed):
-  - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `100 / (100 + total defense)`, so it never reaches zero (100 is a variable).
+  - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `50 / (50 + total defense)`, so it never reaches zero (50 is a variable, `SimConfig.defense_scale`; it was 100 before the 2026-10-14 balancing pass).
   - **Weight**: counts toward equip weight.
   - **Rarity**, which sets the gem slots (see Loot Rarities). **Rarity only changes the number of gem slots**, never the item's stats.
 - **First armor set: Leather (Normal rarity)**:
@@ -184,7 +184,7 @@ The full set gives 10 defense: about 9% less damage from every hit.
 |---|---|---|---|---|---|---|
 | Brigand Chief's Iron Helm | Helm | Rare (3 gem slots) | Iron (heavy) | 6 | 8 | Brigand Chief (boss) |
 
-The Iron Helm is an open helm (the face shows) with a nasal bar, cheek guards and a red plume. Alone it cuts damage by about 6% (100 / 106); with the other 3 leather pieces (14 defense) about 12%. Its gem slots do nothing until gems are in the game, and the Brigand Chief and loot drops don't exist yet.
+The Iron Helm is an open helm (the face shows) with a nasal bar, cheek guards and a red plume. Alone it cuts damage by about 11% (50 / 56); with the other 3 leather pieces (14 defense) about 22%. Its gem slots do nothing until gems are in the game, and the Brigand Chief and loot drops don't exist yet.
 
 - **Warlord set (Plate, Normal rarity)**: the Barbarian preset's armor. **Proposed** numbers (2026-10-14):
 
@@ -201,12 +201,12 @@ The full set gives 30 defense (about 23% less damage) for 40 weight.
 
 | Piece | Slot | Requires | Barrier | Weight |
 |---|---|---|---|---|
-| Wizard Hat | Helm | Int 15 | 8 | 2 |
-| Spellweave Gloves | Gloves | Int 10 | 5 | 1 |
-| Arcane Robe | Chest | Int 40 | 20 | 6 |
-| Arcane Leggings | Pants | Int 25 | 12 | 3 |
+| Wizard Hat | Helm | Int 15 | 40 | 2 |
+| Spellweave Gloves | Gloves | Int 10 | 25 | 1 |
+| Arcane Robe | Chest | Int 40 | 100 | 6 |
+| Arcane Leggings | Pants | Int 25 | 60 | 3 |
 
-The full set gives a 45 Barrier for 12 weight, and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
+The full set gives a 225 Barrier for 12 weight (raised from 45 in the 2026-10-14 balancing pass), and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
 
 These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle numbers. _Proposed_ (2026-10-13): each look has its own colors (see [art-style.md](art-style.md)).
 

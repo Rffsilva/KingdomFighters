@@ -569,13 +569,14 @@ func _resolve_hits() -> void:
 			damage_milli += damage_after_defense_milli(bonus, t)
 		var absorbed := _take_damage(t, damage_milli)
 		# Weapon attack damage restores Mana; Special damage doesn't. Both fill
-		# the Super gauge; Supers and Ultimates fill nothing.
+		# the Super gauge, of the attacker and (less) of the target; Supers and
+		# Ultimates fill nobody's.
 		if not a.is_special and not a.is_gauge_move:
 			f.mana_milli = mini(f.max_mana() * 1000,
 				f.mana_milli + damage_milli * config.mana_gain_percent / 100)
 		if not a.is_gauge_move:
-			var gain := config.super_gain_percent + rules.super_gain_bonus_percent(f.stats)
-			f.super_milli = mini(super_max_milli(f), f.super_milli + damage_milli * gain / 100)
+			_gain_super(f, damage_milli, t.max_health(), config.super_gain_per_health_percent)
+			_gain_super(t, damage_milli, t.max_health(), config.super_taken_per_health_percent)
 		t.parry_immunity_ticks = 0
 		var e := _event(r)
 		e["damage"] = (damage_milli + 500) / 1000
@@ -600,6 +601,17 @@ func _resolve_hits() -> void:
 				t.buffered = null
 				t.buffer_ticks = 0
 				t.status = FighterState.Status.KO
+
+
+## Fills `f`'s Super gauge for `damage_milli` of damage, counted in percent
+## of `health` (the max Health of the fighter that took it): `per_percent`
+## gauge points per 1%, plus Spirit's bonus.
+func _gain_super(f: FighterState, damage_milli: int, health: int, per_percent: int) -> void:
+	if health <= 0 or f.status == FighterState.Status.KO:
+		return
+	var gain := damage_milli * 100 * per_percent / health
+	gain = gain * (100 + rules.super_gain_bonus_percent(f.stats)) / 100
+	f.super_milli = mini(super_max_milli(f), f.super_milli + gain)
 
 
 ## Takes `damage_milli` (after armor) from `t`: the Barrier first, then

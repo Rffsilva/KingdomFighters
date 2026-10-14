@@ -16,7 +16,7 @@ extends Resource
 ## Stat points gained per level past level 1.
 @export var stat_points_per_level := 5
 ## What each level past level 1 adds on top of the fighter's base numbers.
-@export var health_per_level := 2
+@export var health_per_level := 16
 @export var mana_per_level := 1
 @export var stamina_per_level := 1
 @export var carry_capacity_per_level := 1
@@ -25,43 +25,44 @@ extends Resource
 
 @export_group("Strength")
 ## Flat damage added to every melee hit, in thousandths of a damage point
-## per effective point (100 = +0.1 damage per point).
-@export var melee_bonus_milli_per_point := 100
+## per effective point (200 = +0.2 damage per point).
+@export var melee_bonus_milli_per_point := 150
 
 @export_group("Intelligence")
 ## Max Mana per effective point.
-@export var mana_per_point := 1
+@export var mana_per_point := 4
 ## Mana regeneration per effective point, in thousandths of Mana per second.
-@export var mana_regen_milli_per_point := 50
+@export var mana_regen_milli_per_point := 200
 
 @export_group("Precision")
 ## Stamina cost reduction per effective point, in tenths of a percent, and
-## its cap (3 = -0.3% per point, capped at -30%).
-@export var stamina_cost_cut_per_point := 3
-@export var stamina_cost_cut_cap := 300
+## its cap (8 = -0.8% per point, capped at -50%).
+@export var stamina_cost_cut_per_point := 8
+@export var stamina_cost_cut_cap := 500
 ## Extra dodge invulnerability frames: one per this many effective points,
 ## up to the cap. They come out of the dodge's RF: its length stays the same.
-@export var points_per_dodge_iframe := 10
-@export var dodge_iframes_cap := 4
+@export var points_per_dodge_iframe := 6
+@export var dodge_iframes_cap := 6
 
 @export_group("Spirit")
-## Super gauge gain per effective point, in percent (+1% per point).
-@export var super_gain_percent_per_point := 1
+## Super gauge gain per effective point, in percent (+3% per point).
+@export var super_gain_percent_per_point := 3
 ## Super gauge capacity per effective point, in thousandths of a gauge point
-## (2500 = +2.5 points, so 20 Spirit holds 3.5 bars at 100 points a bar).
-@export var super_capacity_milli_per_point := 2500
+## (4000 = +4 points, so 20 Spirit, worth 24, holds about 4 bars at 100
+## points a bar).
+@export var super_capacity_milli_per_point := 4000
 
 @export_group("Dexterity")
 ## Speed of attacks and Specials, and movement speed, per effective point,
 ## in tenths of a percent.
-@export var action_speed_per_point := 2
-@export var move_speed_per_point := 2
+@export var action_speed_per_point := 4
+@export var move_speed_per_point := 4
 
 @export_group("Endurance")
-@export var stamina_per_point := 1
+@export var stamina_per_point := 3
 ## Stamina regeneration per effective point, in thousandths of Stamina per
 ## second.
-@export var stamina_regen_milli_per_point := 50
+@export var stamina_regen_milli_per_point := 300
 
 @export_group("Carry Weight")
 @export var carry_capacity_per_point := 1

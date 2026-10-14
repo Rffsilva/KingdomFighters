@@ -214,18 +214,24 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Iron Bracers (Warlord, Normal) _Proposed_ | Plate | Gloves | Str 10 | 3 | | 4 |
 | Fur Mantle (Warlord, Normal) _Proposed_ | Plate | Chest | Str 40 | 12 | | 16 |
 | Iron Greaves (Warlord, Normal) _Proposed_ | Plate | Pants | Str 30 | 9 | | 12 |
-| Wizard Hat (Arcane, Normal) _Proposed_ | Arcane | Helm | Int 15 | | 8 | 2 |
-| Spellweave Gloves (Arcane, Normal) _Proposed_ | Arcane | Gloves | Int 10 | | 5 | 1 |
-| Arcane Robe (Arcane, Normal) _Proposed_ | Arcane | Chest | Int 40 | | 20 | 6 |
-| Arcane Leggings (Arcane, Normal) _Proposed_ | Arcane | Pants | Int 25 | | 12 | 3 |
+| Wizard Hat (Arcane, Normal) _Proposed_ | Arcane | Helm | Int 15 | | 40 | 2 |
+| Spellweave Gloves (Arcane, Normal) _Proposed_ | Arcane | Gloves | Int 10 | | 25 | 1 |
+| Arcane Robe (Arcane, Normal) _Proposed_ | Arcane | Chest | Int 40 | | 100 | 6 |
+| Arcane Leggings (Arcane, Normal) _Proposed_ | Arcane | Pants | Int 25 | | 60 | 3 |
 
 - **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence. A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
-- The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 45 Barrier for 12 weight.
+- The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).
 - **Barrier** rules (`StatRules`): refills after 240 ticks without damage, from empty to full in 120 ticks; the hit that breaks it passes 100% of the rest into Health.
-- Damage taken × `100 / (100 + total defense)`. The full leather set (10) cuts about 9%.
+- Damage taken × `50 / (50 + total defense)` (`SimConfig.defense_scale`). The full leather set (10) cuts about 17%.
 - Slot weighting: **chest > pants > helm > gloves**.
-- **Proposed** material tiers (until the user sets real ones): light (leather) ≈ 1× leather, medium (chain, scale) ≈ 2× defense for 2.5× weight, heavy (plate) ≈ 3× defense for 4× weight. A full plate set (~30 defense) cuts about 23%.
+- **Proposed** material tiers (until the user sets real ones): light (leather) ≈ 1× leather, medium (chain, scale) ≈ 2× defense for 2.5× weight, heavy (plate) ≈ 3× defense for 4× weight. A full plate set (~30 defense) cuts about 38%.
 - Boss or unique pieces (not part of a set) follow the same tiers. What makes them special is their rarity (gem slots) and, for Legendaries, unique enchants (not in the game yet).
+
+## Fight length and the Super gauge
+Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on average, up to **99** when both sides turtle, and **10 to 15** in a blowout (low defense, no blocking). Dealing 20% of a fighter's Health and taking 20% of your own builds **3 bars**.
+- Check them with `tools/balance_sim.gd` (`godot --headless --path . --script res://tools/balance_sim.gd -- 40`): it plays Versus rounds AI vs AI with the presets (plus Specials, which the AI doesn't cast on its own) and prints each matchup's round length, wins, Health left, gauge built and where the damage came from, then each preset against one that never fights back.
+- Results on 2026-10-14 (40 rounds each, mean): Barbarian mirror 30 s, Barbarian vs Wizard 42 s (the Barbarian wins about 3 in 4), Wizard mirror 73 s. Each side builds 8 to 13 bars a round. The AI never blocks, so human rounds run longer.
+- The knobs: Health per level (`StatRules.health_per_level`) and base Health (`max_health` on the fighters and presets) for fight length; `SimConfig.defense_scale` and the armor pieces for defense; `super_gain_per_health_percent` and `super_taken_per_health_percent` for the gauge.
 
 ## Gem slots by rarity
 

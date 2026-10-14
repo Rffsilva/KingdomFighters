@@ -68,7 +68,7 @@ Two per type, picked in the Training Room's Character tab. Numbers are a first p
 | **Pinning Shot** | Ranged | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | A heavy arrow (700 px/s, 583 px) with **hitstun 44**: time to follow with a Quick Shot. |
 
 ## Super Gauge, Supers and Ultimates
-- The gauge has **3 bars**, like Street Fighter's super meter. With the soft class system, **Spirit** raises the capacity gradually, so a fighter can hold more than 3 bars, partial bars included (e.g. 3.5; see [stats.md](soft-classes/stats.md#spirit-the-cleric)). Filled by attack and Special damage (prototype: 100 points per bar, 1 point per point of damage dealt, both variables). Supers and Ultimates don't fill it. It starts empty.
+- The gauge has **3 bars**, like Street Fighter's super meter. With the soft class system, **Spirit** raises the capacity gradually, so a fighter can hold more than 3 bars, partial bars included (e.g. 3.5; see [stats.md](soft-classes/stats.md#spirit-the-cleric)). Filled by attack and Special damage, **dealt and taken** (decided 2026-10-14: taking damage fills it too, less than dealing it). Counted in percent of the max Health of the fighter hit: **Proposed** 10 gauge points per 1% dealt and 5 per 1% taken (100 points per bar), so dealing 20% of a fighter's Health and taking 20% of your own builds 3 bars, the user's target. All variables (`SimConfig`). Supers and Ultimates fill nobody's gauge. It starts empty.
 - **How it looks** (like Street Fighter 6): **a single bar** with **a number next to it** counting the full bars stored. The bar shows the progress of the bar being filled. When the fighter reaches their **last, partial bar** (capacity not a whole number), a **vertical line** on the bar marks how far it can fill. Example, a 3.5-bar capacity at full gauge: the number reads **3** and the bar is filled up to the line at its halfway point.
 - **Supers** (A + X, B + Y) cost **1 bar**. **Ultimates** (RB + LB) cost **3 bars**. Neither costs Stamina.
 - Supers have **super** poise and are invulnerable during SF. Ultimates have **ultimate** poise and are invulnerable during SF and AF. Only Ultimates make Bosses flinch.
@@ -111,7 +111,7 @@ The Training Room's **Presets** tab loads two ready-made characters; the Trainin
 |---|---|---|
 | **Stats** | Str 60, Prec 15, Dex 20, End 30, Carry Weight 20 | Int 65, Prec 20, Dex 30, End 30 |
 | **Totals** | Health 158, Mana 129, Stamina 163 | Health 158, Mana 196, Stamina 163 |
-| **Armor** | Warlord set (Plate): defense 30 | Arcane set: Barrier 45 |
+| **Armor** | Warlord set (Plate): defense 30 | Arcane set: Barrier 225 |
 | **Weight / capacity** | 65 / 73 | 19 / 49 |
 | **Set 1** | War Hammer + Round Shield | Wand + Catalyst |
 | Specials | Ground Slam, Shoulder Charge, War Cry | Magic Missile, Blink, Arcane Orb |
