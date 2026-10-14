@@ -6,6 +6,7 @@ extends VBoxContainer
 var bindings: InputBindings
 
 var _binding_buttons := {}
+var _hint: Label
 ## While rebinding: the device and action being bound, and the inputs held
 ## so far (one input, or two for a chord).
 var _capture_device := -1
@@ -36,9 +37,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _build() -> void:
-	var hint := _label("Click a binding, then press one input, or two together for a combination. Esc cancels.")
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD
-	add_child(hint)
+	_hint = _label("")
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD
+	add_child(_hint)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -90,6 +91,8 @@ func _label(text: String) -> Label:
 
 
 func refresh() -> void:
+	_hint.text = "Pick a binding, then press one input, or two together for a combination. Esc / %s cancels." % \
+		Gamepads.button_name(JOY_BUTTON_START)
 	for key in _binding_buttons:
 		_binding_buttons[key].text = bindings.describe(key[0], key[1])
 
@@ -108,13 +111,14 @@ func _start_capture(device: int, action: String) -> void:
 ## Collects the inputs pressed; the binding is set when the first one is let
 ## go (one input) or when a second one is pressed (a combination).
 func _capture_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.physical_keycode == KEY_ESCAPE:
+	if ((event is InputEventKey and event.physical_keycode == KEY_ESCAPE)
+			or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START)):
 		if event.pressed:
 			cancel_capture()
 		return
 	var code := InputBindings.code_from_event(event)
 	if code != "":
-		if InputBindings.device_of(code) != _capture_device or code == "b:%d" % JOY_BUTTON_START:
+		if InputBindings.device_of(code) != _capture_device:
 			return
 		if not _capture_codes.has(code):
 			_capture_codes.append(code)

@@ -59,4 +59,5 @@
 ## Rebinding
 - **Keyboard and gamepad can be rebound** in the menu. Each action has one binding per device: **one input, or two pressed together** (a combination). So Supers and the Ultimate can sit on a single key or on a pair.
 - When a combination completes, it replaces the single action of its last input: with Super 1 on A + X, pressing X while holding A gives Super 1, not Special 1. The SF-window rule above still decides how a Super replaces an action already started.
-- **Esc / the Menu button can't be rebound.** Bindings are saved on the device.
+- **Esc / the Menu button can't be rebound**, and cancel a rebind in progress. Bindings are saved on the device.
+- With a PlayStation pad, button names switch to PlayStation's (Cross = A, Circle = B, Square = X, Triangle = Y, L1 / R1 = LB / RB, L2 / R2 = LT / RT, Options = Menu).

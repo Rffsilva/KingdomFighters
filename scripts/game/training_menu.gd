@@ -10,6 +10,8 @@ extends CanvasLayer
 ##   Weapons and Skills show their class. A change resets.
 ## - Controls: rebind every action for keyboard and gamepad (ControlsPage).
 ## "Main menu" leaves the Training Room.
+## On a gamepad: D-pad or left stick to move, A to pick, B to close, LB / RB
+## to switch tabs.
 
 const ON_OFF := ["Normal", "Infinite"]
 const RANKS := ["Normal", "Champion", "Elite", "Boss"]
@@ -24,8 +26,9 @@ var room: TrainingRoom
 
 var _panel: Control
 var _tabs: TabContainer
-var _first_focus: Control
+var _hint: Label
 var _controls: ControlsPage
+var _resume: Button
 
 
 func _ready() -> void:
@@ -46,8 +49,10 @@ func open() -> void:
 	room.touch.release_all()
 	room.touch.visible = false
 	_controls.refresh()
-	if _first_focus:
-		_first_focus.grab_focus()
+	_resume.text = "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
+	_hint.text = "Gamepad: %s / %s switch tabs, %s closes." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
+		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER), Gamepads.button_name(JOY_BUTTON_B)]
+	_focus_tab()
 
 
 func close() -> void:
@@ -71,6 +76,41 @@ func _input(event: InputEvent) -> void:
 		else:
 			open()
 		get_viewport().set_input_as_handled()
+		return
+	if not is_open():
+		return
+	if event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_B:
+				close()
+			JOY_BUTTON_LEFT_SHOULDER:
+				_switch_tab(-1)
+			JOY_BUTTON_RIGHT_SHOULDER:
+				_switch_tab(1)
+			_:
+				return
+		get_viewport().set_input_as_handled()
+
+
+func _switch_tab(step: int) -> void:
+	_tabs.current_tab = posmod(_tabs.current_tab + step, _tabs.get_tab_count())
+
+
+## Focuses the first control of the open tab, so a gamepad can steer it.
+func _focus_tab() -> void:
+	var first := _first_focusable(_tabs.get_current_tab_control())
+	if first:
+		first.grab_focus()
+
+
+static func _first_focusable(node: Node) -> Control:
+	if node is Control and node.focus_mode == Control.FOCUS_ALL and node.is_visible_in_tree():
+		return node
+	for child in node.get_children():
+		var found := _first_focusable(child)
+		if found:
+			return found
+	return null
 
 
 # --- Building the UI ---
@@ -107,8 +147,14 @@ func _build() -> void:
 	title.add_theme_font_size_override("font_size", 26)
 	column.add_child(title)
 
+	_hint = Label.new()
+	_hint.add_theme_font_size_override("font_size", 14)
+	column.add_child(_hint)
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Gamepads switch tabs with LB / RB, so focus stays in the pages.
+	_tabs.get_tab_bar().focus_mode = Control.FOCUS_NONE
+	_tabs.tab_changed.connect(func(_tab): _focus_tab.call_deferred())
 	column.add_child(_tabs)
 	_tabs.add_child(_build_training_tab())
 	_tabs.add_child(_build_presets_tab())
@@ -119,12 +165,11 @@ func _build() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
-	var resume := Button.new()
-	resume.text = "Resume  (Esc / Menu button)"
-	resume.custom_minimum_size = Vector2(0, 44)
-	resume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	resume.pressed.connect(close)
-	buttons.add_child(resume)
+	_resume = Button.new()
+	_resume.custom_minimum_size = Vector2(0, 44)
+	_resume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_resume.pressed.connect(close)
+	buttons.add_child(_resume)
 	var leave := Button.new()
 	leave.text = "Main menu"
 	leave.custom_minimum_size = Vector2(200, 44)
@@ -141,7 +186,7 @@ func _build_training_tab() -> Control:
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 10)
 
-	_first_focus = _add_choice(grid, "Dummy", TrainingRoom.DUMMY_TYPE_NAMES, room.dummy_type,
+	_add_choice(grid, "Dummy", TrainingRoom.DUMMY_TYPE_NAMES, room.dummy_type,
 		func(i):
 			room.dummy_type = i
 			room.reset())
