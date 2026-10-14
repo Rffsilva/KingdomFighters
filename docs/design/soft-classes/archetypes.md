@@ -38,7 +38,7 @@ Every Special, Super and Ultimate is either an **attack** or a **spell**:
 - **Strength**: few Specials, more weapon-based moves. Supers and Ultimates are brutish: grabs, slams, hyperarmor, charges.
 - **Intelligence**: the Special user. Many Specials, ranged, high Mana, zoning. Supers and Ultimates are big spells.
 - **Precision**: cheap, fast, frequent. Mobility, counters, i-frames, follow-ups after a dodge. Low Mana costs (plus Precision's own cost reduction).
-- **Spirit**: big effects for clutch moments. Large AoEs, AoE heals, team buffs. Supers and Ultimates are its strength (it fills the Super gauge fastest).
+- **Spirit**: big effects for clutch moments. Large AoEs, AoE heals, team buffs. Supers and Ultimates are its strength (it fills the Super gauge fastest and can hold more than 3 bars).
 
 ## The 10 archetypes
 Example Skills are a **fantasy direction** (Proposed), not a list to build.

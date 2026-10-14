@@ -14,7 +14,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 | **Strength** | Carry weight, max Stamina | Armor | Blunt damage, Strength weapons and Skills |
 | **Intelligence** | Max Mana, Mana regeneration | Barrier | Arcane damage, Intelligence weapons and Skills |
 | **Precision** | Dodge i-frames, Mana and Stamina cost reduction | Glancing Blows | Pierce damage, Precision weapons and Skills |
-| **Spirit** | Super gauge generation (its main identity) | Max Health, Health regeneration | Holy damage, Spirit weapons and Skills |
+| **Spirit** | Super gauge generation and capacity (its main identity) | Max Health, Health regeneration | Holy damage, Spirit weapons and Skills |
 | **Dexterity** | Speed of attacks and Specials, movement speed | None | Nothing directly (**Proposed**) |
 
 ## Strength: the Barbarian
@@ -36,8 +36,9 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 - **Defense: Glancing Blows**: part of the damage taken becomes **gray health**, recovered by dealing damage (see [defenses.md](defenses.md)).
 
 ## Spirit: the Cleric
-**Identity**: the big Super and Ultimate fighter, with a **battery play style**: build the Super gauge faster than anyone, then spend it on big effects (big AoEs, big AoE heals, clutch moments). Good with Specials. Defensively it recovers fast from small hits but is vulnerable to big ones.
+**Identity**: the big Super and Ultimate fighter, with a **battery play style**: build the Super gauge faster than anyone, hold more of it than anyone (more than 3 bars), then spend it on big effects (big AoEs, big AoE heals, clutch moments). Good with Specials. Defensively it recovers fast from small hits but is vulnerable to big ones.
 - **Super gauge generation** (**Decided**, Spirit's main bonus): the Super gauge fills faster (today 1 point per point of damage dealt, 100 per bar). **Proposed**: +1% gauge gain per point.
+- **Super gauge capacity** (**Decided**): Spirit adds bars to the Super gauge, so a Spirit fighter can hold **more than 3 bars**. **Proposed**: +1 bar at 40 Spirit and another at 80 (5 bars max). Supers still cost 1 bar and Ultimates 3, so the extra bars mean more Supers in a row or an Ultimate with a Super ready behind it.
 - **Defense: Health and Health regeneration**: raises max Health and Health regeneration (see [defenses.md](defenses.md)).
 
 ## Dexterity (neutral)
