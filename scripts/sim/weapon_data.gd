@@ -12,6 +12,10 @@ extends Resource
 ## Shields go in the off hand. Their defense can be held into a block.
 @export var is_shield := false
 
+## Base damage. The weapon's own attacks and Melee and Ranged Skills deal a
+## percent of it (ActionData.damage_percent); spells ignore it.
+@export var damage := 10
+
 ## Counts toward equip weight, limited by carry capacity.
 @export var weight := 0
 
@@ -73,9 +77,25 @@ func primary_type() -> int:
 
 
 ## The damage bonus (hundredths of a percent) of its type `c` for `s`.
+## Two-handed weapons get StatRules.two_handed_scaling_percent of it.
 func scaling_bonus(c: int, s: FighterStats, rules: StatRules) -> int:
 	var sc := scaling_of(c)
-	return sc.bonus(s, rules) if sc else 0
+	if sc == null:
+		return 0
+	var b := sc.bonus(s, rules)
+	return b * rules.two_handed_scaling_percent / 100 if two_handed else b
+
+
+## The wielder's points in the stats its type `c` scales with.
+func scaling_points(c: int, s: FighterStats) -> int:
+	var sc := scaling_of(c)
+	return sc.points(s) if sc else 0
+
+
+## The base damage (whole points) of attack `a` with this weapon, before
+## stats: its percent of the weapon's damage, rounded.
+func attack_damage(a: ActionData) -> int:
+	return (damage * a.damage_percent + 50) / 100
 
 
 func types_text() -> String:

@@ -9,12 +9,13 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-intelligence = 60
-precision = 10
+intelligence = 100
+precision = 20
 
 [resource]
 script = ExtResource("1_script")
 id = &"wand"
+damage = 9
 weight = 1
 display_name = "Wand"
 magic_scaling = SubResource("StatScaling_1")

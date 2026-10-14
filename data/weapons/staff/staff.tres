@@ -15,6 +15,7 @@ precision = 20
 [resource]
 script = ExtResource("1_script")
 id = &"staff"
+damage = 9
 weight = 4
 display_name = "Staff"
 magic_scaling = SubResource("StatScaling_1")

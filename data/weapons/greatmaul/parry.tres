@@ -11,3 +11,4 @@ startup = 4
 active = 9
 recovery = 9
 stamina_cost = 12
+damage_percent = 0

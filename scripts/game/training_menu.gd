@@ -404,11 +404,11 @@ func _add_resource_choice(grid: GridContainer, label: String, options: Array, no
 			room.reset())
 
 
-## An item's name with its types and needs: "Staff (Magic)", "Arcane Orb
+## An item's name with its types and needs: "Staff (Magic, 9 dmg)", "Arcane Orb
 ## (Magic, Int 10)", "Arcane Robe (Arcane, Int 40)".
 static func _item_name(o: Resource) -> String:
 	if o is WeaponData:
-		return "%s (%s)" % [o.display_name, o.types_text()]
+		return "%s (%s, %d dmg)" % [o.display_name, o.types_text(), o.damage]
 	if o is ActionData:
 		var req: String = o.requirements_text()
 		return "%s (%s%s)" % [o.display_name, ActionData.skill_class_name(o.required_class),
