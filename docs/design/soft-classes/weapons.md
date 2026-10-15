@@ -208,10 +208,12 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 **Flails** (one-handed, decided 2026-10-15)
 - **Types**: Melee and Holy. **One-handed**. **Base damage**: 15.
 - **Move set**: **its attacks don't go over blocks** (decided 2026-10-15). **Proposed**: light a quick swing, medium an overhead swing, heavy a spin that hits all around and ends in a burst of holy fire (Holy); LT a parry.
+- **Built**: Sacred Mace (the family's move set), **Censer Flail** (2026-10-15, the Crusader preset: base damage 15, Melee and Holy Str 60 / Spirit 60, weight 5, reuses the Sacred Mace's moves).
 
 **Morning Stars** (two-handed, moved from the Cleric, decided 2026-10-15)
 - **Types**: Melee and Holy. **Two-handed**. **Base damage**: 18.
 - **Move set** (**Proposed**): light an overhead knock, medium a wide side swing, heavy a smite that bursts all around (like the Sacred Mace's Smite); LT a parry.
+- **Built**: **Dawnbreaker** (2026-10-15, the Crusader preset: base damage 18, Melee and Holy Str 60 / Spirit 60, weight 10). It built the family's move set in `data/weapons/dawnbreaker/`: Star Knock 10 / 4 / 15, Star Sweep 16 / 5 / 20, Dawn Smite 26 / 6 / 32 (all around, radius 72), Star Parry 3 / 9 / 8 (**Proposed**).
 
 ### Strength / Intelligence (Druid)
 **Clubs**

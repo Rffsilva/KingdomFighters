@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"burning_charge"
+display_name = "Burning Charge"
+required_class = 1
+kind = 0
+startup = 10
+active = 6
+recovery = 20
+stamina_cost = 15
+damage_percent = 100
+hitstun = 28
+blockstun = 12
+poise = 1
+hitstop = 12
+is_special = true
+mana_cost = 25
+reach = 26
+half_width = 22
+push_distance = 50
+push_frames = 10
+move_distance = 130
+move_start = 4
+move_frames = 12
+stop_on_contact = true
+requires_strength = 15
+requires_spirit = 10

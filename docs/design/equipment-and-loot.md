@@ -32,6 +32,8 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Catalyst | Magic | 9 | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee and Holy | 11 | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged | 10 | Ranged: Prec 100, Dex 30 | 3 |
+| Censer Flail (Flail) | Melee and Holy | 15 | Melee: Str 60, Spirit 60. Holy: Str 60, Spirit 60 | 5 |
+| Dawnbreaker (Morning Star, two-handed) | Melee and Holy | 18 | Melee: Str 60, Spirit 60. Holy: Str 60, Spirit 60 | 10 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
@@ -146,6 +148,21 @@ A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 a
 
 **Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 14; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
 
+### Censer Flail (Flail: Melee and Holy, one-handed)
+The Crusader preset's weapon, dual wielded (added 2026-10-15). A gilded handle, a chain and a pierced iron censer full of embers. It's a **Flail**: base damage 15, Melee and Holy both scaling Str 60 / Spirit 60, weight 5 (the family defaults). It reuses the Flails' built move set, the Sacred Mace's (Mace Strike, Mace Swing, Smite all around, Mace Parry), so at 0 stats it hits for 10 / 15 / 25. Dual wielded, both hands are Flails: the off hand gives the same medium and parry. Numbers are **Proposed**.
+
+### Dawnbreaker (Morning Star: Melee and Holy, two-handed)
+The Crusader preset's second weapon and the **first Morning Star** (added 2026-10-15): a long haft wrapped in red cloth and a gilded spiked ball like a rising sun. Base damage 18, Melee and Holy both scaling Str 60 / Spirit 60, weight 10 (the family defaults). It builds the Morning Stars' move set in `data/weapons/dawnbreaker/`, which later Morning Stars reuse: slower than a Flail, faster than a Colossal Weapon. Frame data is **Proposed**.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Star Knock (RB) | 10 / 4 / 15 | 16 | 11 (60%) | 20 / 8 | 66 (half width 20, proximity lock 55) | An overhead knock. Push 10 |
+| Star Sweep (LB) | 16 / 5 / 20 | 22 | 18 (100%) | 32 / 11 | 70 (half width 32) | A wide side swing. Push 18 |
+| Dawn Smite (RT) | 26 / 6 / 32 | 28 | 27 (150%) | 36 / 17 | **All around** (radius 72) | A smite that bursts all around, push 40 away from the user |
+| Star Parry (LT) | 3 / 9 / 8 | 11 | | | | |
+
+Gatling: Star Knock → Star Sweep → Dawn Smite (20 covers 16 + 2; 32 covers 26 + 2). The Smite's hitstun 36 covers the Crusader's Specials and the Divine Verdict Super (SF 12).
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
@@ -196,6 +213,17 @@ The full set gives 30 defense (about 23% less damage) for 40 weight.
 The full set gives a 225 Barrier for 12 weight (raised from 45 in the 2026-10-14 balancing pass), and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
 
 These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle numbers. _Proposed_ (2026-10-13): each look has its own colors (see [art-style.md](art-style.md)).
+
+- **Templar set (Plate, Normal rarity)**: the Crusader preset's armor (2026-10-15): a flat-topped great helm with a cross visor, steel gauntlets, mail under a white tabard with a red cross, and mail chausses with steel shin plates. The Crusader's own armor type, **Templar Mail** (Str / Spirit: Armor + Health regeneration), isn't built yet: the set is **Plate as a stand-in** until it exists. Heavy-ish, between medium and heavy. **Proposed** numbers:
+
+| Piece | Slot | Requires | Defense | Weight |
+|---|---|---|---|---|
+| Templar Great Helm | Helm | Str 15 | 5 | 6 |
+| Templar Gauntlets | Gloves | Str 10 | 3 | 4 |
+| Templar Tabard | Chest | Str 35 | 10 | 13 |
+| Templar Greaves | Pants | Str 25 | 7 | 9 |
+
+The full set gives 25 defense (about 33% less damage, 50 / 75) for 32 weight: a little lighter and weaker than the Warlord set.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

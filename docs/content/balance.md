@@ -230,6 +230,53 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 - **Proposed** material tiers (until the user sets real ones): light (leather) ≈ 1× leather, medium (chain, scale) ≈ 2× defense for 2.5× weight, heavy (plate) ≈ 3× defense for 4× weight. A full plate set (~30 defense) cuts about 38%.
 - Boss or unique pieces (not part of a set) follow the same tiers. What makes them special is their rarity (gem slots) and, for Legendaries, unique enchants (not in the game yet).
 
+## Crusader preset content (2026-10-15, **Proposed**)
+
+| | Dawnbreaker (Morning Star: Melee and Holy, 2H) |
+|---|---|
+| **Light** SF / AF / RF | 10 / 4 / 15 |
+| Stamina, damage | 16, 11 (60% of 18) |
+| Hitstun / blockstun | 20 / 8 |
+| Reach, push, lock | 66 (half width 20), 10, 55 |
+| **Medium** SF / AF / RF | 16 / 5 / 20 |
+| Stamina, damage | 22, 18 |
+| Hitstun / blockstun | 32 / 11 |
+| Reach, push | 70 (half width 32), 18 |
+| **Heavy** SF / AF / RF | 26 / 6 / 32 |
+| Stamina, damage | 28, 27 |
+| Hitstun / blockstun | 36 / 17 |
+| Reach, push | all around (radius 72), 40 |
+| **Parry** SF / AF / RF | 3 / 9 / 8 |
+
+Morning Stars sit between the War Hammer and the Greatmaul on every move. Scaling and weight: **Censer Flail** (Flail) Melee and Holy Str 60 / Spirit 60, base 15, weight 5; **Dawnbreaker** Melee and Holy Str 60 / Spirit 60, base 18, weight 10.
+
+| Skill | Kind | Type | SF / AF / RF | Cost | Damage | Notes | Requires |
+|---|---|---|---|---|---|---|---|
+| Burning Charge | Special | Melee | 10 / 6 / 20 | 25 Mana, 15 Stamina | 100% | Charges 130 px, stops on contact, push 50 | Str 15 / Spirit 10 |
+| Censer Storm | Special | Melee | 12 / 18 / 22 | 32 Mana, 18 Stamina | 3 × 60% | Area (radius 60), re-hits every 6 frames | Str 25 / Spirit 20 |
+| Hallowed Embers | Special | Holy | 16 / 2 / 18 | 30 Mana, 12 Stamina | 3 × 8 | Burning ground 90 px ahead (radius 34), 90 frames, a hit every 30 | Str 20 / Spirit 25 |
+| Falling Star | Special | Melee | 18 / 5 / 26 | 34 Mana, 22 Stamina | 120% | Leaps 130 px, area (radius 60), push 40 (Stamina 22: tier III) | Str 25 / Spirit 20 |
+| Zealot's Fury | Super | Melee | 8 / 24 / 0 → 3 / 4 / 28 | 1 bar | 6 × 27% + 107% (40 with a Flail) | Steps in 24 px, re-hits every 4 frames, finisher push 110 | Str 25 / Spirit 20 |
+| Aegis of Flame | Super | Holy | 8 / 20 / 24 | 1 bar | 4 × 8 | Area (radius 70), re-hits every 5; 8 s buff hit or miss: +1 poise, +2 burn per hit | Str 20 / Spirit 25 |
+| Cleansing Fire | Super | Holy | 16 / 2 / 30 | 1 bar | 4 × 9 | Wave 420 px/s, 60 frames (420 px), radius 28, 4 hits every 5 frames | Str 20 / Spirit 25 |
+| Divine Verdict | Super | Melee | 12 / 4 / 0 → 4 / 4 / 30 | 1 bar | 100% + 117% (39 with Dawnbreaker) | Steps in 30 px, pulls in, then a burst (radius 90, push 90) | Str 35 / Spirit 35 |
+| Crusade | Ultimate | Melee | 6 / 16 / 14 | 3 bars | 160% (24 with a Flail) | Dash-in up to 180 px, stops on contact, hitstun 50; 20 s buff on contact: +1 poise, costs × 50%, +3 burn per hit, Stamina refilled | Str 35 / Spirit 35 |
+| Pyre | Ultimate | Holy | 14 / 36 / 30 | 3 bars | 6 × 8 | Area (radius 130), re-hits every 6; heals 30 (scaled) on its first AF frame | Str 50 / Spirit 50 |
+| Sunfall | Ultimate | Holy | 16 / 2 / 30 | 3 bars | 4 × 11 | Column 150 px ahead (radius 50), 4 hits every 6 frames, hitstun 40 | Str 20 / Spirit 25 |
+
+**Crusade** buff: 1200 frames, +1 poise, costs × 50%, +3 hit damage, refills Stamina. **Aegis of Flame** buff: 480 frames, +1 poise, +2 hit damage.
+
+| Piece | Type | Slot | Requires | Defense | Weight |
+|---|---|---|---|---|---|
+| Templar Great Helm (Templar, Normal) | Plate (stand-in for Templar Mail) | Helm | Str 15 | 5 | 6 |
+| Templar Gauntlets (Templar, Normal) | Plate | Gloves | Str 10 | 3 | 4 |
+| Templar Tabard (Templar, Normal) | Plate | Chest | Str 35 | 10 | 13 |
+| Templar Greaves (Templar, Normal) | Plate | Pants | Str 25 | 7 | 9 |
+
+The Templar set: 25 defense for 32 weight, between the medium and heavy tiers.
+
+Balance smoke test (2026-10-15, `balance_sim.gd -- 10`): Barbarian vs Crusader 32 s (6 / 4), Wizard vs Crusader 38 s (0 / 10), Crusader mirror 32 s; no timeouts. The Crusader builds 6 to 10 bars a round (Spirit 50 raises gauge gain and capacity), about twice the others: watch it if Spirit builds feel Super-heavy.
+
 ## Fight length and the Super gauge
 Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on average, up to **99** when both sides turtle, and **10 to 15** in a blowout (low defense, no blocking). Dealing 80% of a fighter's Health and taking 80% of your own builds **3 bars**.
 - Check them with `tools/balance_sim.gd` (`godot --headless --path . --script res://tools/balance_sim.gd -- 40`): it plays Versus rounds AI vs AI with the presets (plus Specials, which the AI doesn't cast on its own) and prints each matchup's round length, wins, Health left, gauge built and where the damage came from, then each preset against one that never fights back.
