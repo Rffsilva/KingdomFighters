@@ -176,8 +176,8 @@ func test_monk_preset_is_a_level_30_monk() -> void:
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(MONK.display_name == "Monk" and MONK.level == 30, "a level 30 Monk")
 	_check(MONK.stat_points_spent() == 145, "145 stat points (got %d)" % MONK.stat_points_spent())
-	_check(MONK.precision == 45 and MONK.spirit == 40 and MONK.dexterity == 40 and MONK.endurance == 20,
-		"Precision and Spirit, high Dexterity")
+	_check(MONK.precision == 55 and MONK.spirit == 50 and MONK.dexterity == 25 and MONK.endurance == 15,
+		"Precision and Spirit first, then Dexterity")
 	_check(MONK.strength == 0 and MONK.intelligence == 0, "no Strength or Intelligence")
 	for stat in ["strength", "intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight"]:
 		_check(int(MONK.get(stat)) % 5 == 0, "%s in steps of 5" % stat)
@@ -339,7 +339,7 @@ func test_ascending_dragon_is_an_invulnerable_ranged_uppercut() -> void:
 	_check(events.any(func(e): return e.type == "evade"), "invulnerable during its SF")
 	_check(player.health() == player.max_health(), "no damage taken")
 	_run(sim, 60)
-	_check(_taken(sim) == WRAPS.attack_damage(a) and WRAPS.attack_damage(a) == 30, "30 damage with the Wraps")
+	_check(_taken(sim) == WRAPS.attack_damage(a) and WRAPS.attack_damage(a) == 39, "39 damage with the Wraps")
 	_check(_distance(sim) >= 24 + 26 + a.push_distance, "launched away")
 	_check(a.startup < WRAPS.heavy_attack.hitstun, "combos after the Palm of Dawn")
 
@@ -362,7 +362,7 @@ func test_reaping_gale_flies_its_range() -> void:
 	_check(range_px == 436, "436 px")
 	var sim := _sim(SCYTHE, null, 330, a)
 	_use(sim, a)
-	_check(_taken(sim) == SCYTHE.attack_damage(a) and SCYTHE.attack_damage(a) == 15, "15 damage with the Scythe")
+	_check(_taken(sim) == SCYTHE.attack_damage(a) and SCYTHE.attack_damage(a) == 18, "18 damage with the Scythe")
 	var far := _sim(SCYTHE, null, range_px + 20, a)
 	_use(far, a)
 	_check(_taken(far) == 0, "fades past its range")
@@ -402,7 +402,7 @@ func test_hundred_hands_ends_in_heavens_palm() -> void:
 	var flurry := a.active / a.rehit_interval
 	_check(_hits(events) == flurry + 1, "%d hits and the finisher (got %d)" % [flurry, _hits(events)])
 	var total := WRAPS.attack_damage(a) * flurry + WRAPS.attack_damage(a.next_action)
-	_check(_taken(sim) == total and total == 44, "44 damage with the Wraps (got %d)" % _taken(sim))
+	_check(_taken(sim) == total and total == 62, "62 damage with the Wraps (got %d)" % _taken(sim))
 	_check(_distance(sim) >= 24 + 26 + a.next_action.push_distance - 20, "sent flying")
 	_check(sim.fighters[0].super_milli == sim.super_max_milli() - BAR, "one bar")
 
@@ -412,7 +412,7 @@ func test_sunfall_palm_beam_carries_the_target() -> void:
 	var sim := _sim(WRAPS, WRAPS, 60, a)
 	var events := _use(sim, a)
 	_check(_hits(events) == a.projectile.max_hits, "%d hits (got %d)" % [a.projectile.max_hits, _hits(events)])
-	_check(_taken(sim) == a.damage * a.projectile.max_hits and _taken(sim) == 40, "40 damage")
+	_check(_taken(sim) == a.damage * a.projectile.max_hits and _taken(sim) == 60, "60 damage")
 
 
 func test_reapers_tempest_spins_through() -> void:
@@ -421,7 +421,7 @@ func test_reapers_tempest_spins_through() -> void:
 	var events := _use(sim, a)
 	var hits := a.active / a.rehit_interval
 	_check(_hits(events) == hits, "%d hits (got %d)" % [hits, _hits(events)])
-	_check(_taken(sim) == hits * SCYTHE.attack_damage(a) and _taken(sim) == 35, "35 damage with the Scythe")
+	_check(_taken(sim) == hits * SCYTHE.attack_damage(a) and _taken(sim) == 40, "40 damage with the Scythe")
 	_check(sim.fighters[0].pos.x > sim.fighters[1].pos.x, "ends on the far side")
 
 
@@ -432,7 +432,7 @@ func test_ninth_heaven_gale_carries_the_target() -> void:
 		var events := _use(sim, a, 200)
 		_check(_hits(events) == a.projectile.max_hits, "gap %d: %d hits (got %d)"
 			% [gap, a.projectile.max_hits, _hits(events)])
-		_check(_taken(sim) == 36, "gap %d: 36 damage (got %d)" % [gap, _taken(sim)])
+		_check(_taken(sim) == 54, "gap %d: 54 damage (got %d)" % [gap, _taken(sim)])
 
 
 func test_skyward_dragon_hits_twice() -> void:
@@ -500,7 +500,7 @@ func test_eye_of_the_storm_pulls_in_then_reaps() -> void:
 	events.append_array(_run(sim, 80))
 	var pulls := (a.active + a.rehit_interval - 1) / a.rehit_interval
 	_check(_hits(events) == pulls + 1, "%d pulls, then the reap (got %d hits)" % [pulls, _hits(events)])
-	_check(_taken(sim) == a.damage * pulls + a.next_action.damage and _taken(sim) == 45, "45 damage")
+	_check(_taken(sim) == a.damage * pulls + a.next_action.damage and _taken(sim) == 50, "50 damage")
 	var boss := _sim(SCYTHE, null, 90, a, FighterStats.Rank.BOSS)
 	_run(boss, a.startup + 1, {0: [_input("ult"), null]})
 	_check(boss.fighters[1].status == FighterState.Status.HITSTUN, "a Boss flinches")

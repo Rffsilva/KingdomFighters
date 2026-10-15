@@ -5,6 +5,9 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/balance_sim.gd
 ## Optional arguments after `--`: rounds per matchup (default 40), e.g.
 ##   godot --headless --path . --script res://tools/balance_sim.gd -- 100
+## More options after the rounds, as key=value: `set=1` starts both sides on
+## weapon set 2, `only=Monk` plays only that preset's matchups, `passive=0`
+## skips the blowouts. It ends with each preset's duel win rate.
 ## The AI never casts Specials, so this tool adds that on top of it: when the
 ## AI is free and pressing nothing, it casts a random affordable Special now
 ## and then (SPECIAL_PERCENT per tick), as a player would.
@@ -12,7 +15,8 @@ extends SceneTree
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
-const AI_PROFILE: AiProfile = preload("res://data/ai/brigand.tres")
+## The Versus AI (see versus.gd).
+const AI_PROFILE: AiProfile = preload("res://data/ai/versus.tres")
 const Versus := preload("res://scripts/game/versus.gd")
 const START_POS := [Vector2i(-120, 0), Vector2i(120, 0)]
 const START_FACING := [0, 4]
@@ -22,6 +26,10 @@ const MAX_TICKS := 99 * CombatSim.TICKS_PER_SECOND
 const SPECIAL_PERCENT := 10
 
 var _rng := RandomNumberGenerator.new()
+## The weapon set both sides start every round with (0 or 1).
+var _start_set := 0
+## Duel wins and rounds per preset name, for the summary.
+var _record := {}
 
 
 func _init() -> void:
@@ -29,6 +37,14 @@ func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		rounds = int(args[0])
+	var only := ""
+	var blowouts := true
+	for arg in args.slice(1):
+		var kv: PackedStringArray = arg.split("=")
+		match kv[0]:
+			"set": _start_set = clampi(int(kv[1]), 0, 1)
+			"only": only = kv[1]
+			"passive": blowouts = kv[1] != "0"
 	var presets := CATALOG.presets
 	var rules := CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	for p in presets:
@@ -43,11 +59,19 @@ func _init() -> void:
 	print("")
 	for a in presets.size():
 		for b in range(a, presets.size()):
-			_matchup(presets[a], presets[b], rounds)
+			if only == "" or only in [presets[a].display_name, presets[b].display_name]:
+				_matchup(presets[a], presets[b], rounds)
 	# Blowouts: against a fighter that never blocks or fights back.
 	for a in presets.size():
 		for b in presets.size():
-			_matchup(presets[a], presets[b], rounds, true)
+			if blowouts and (only == "" or only in [presets[a].display_name, presets[b].display_name]):
+				_matchup(presets[a], presets[b], rounds, true)
+	print("")
+	print("Duel win rates (mirrors left out):")
+	var names: Array = _record.keys()
+	names.sort_custom(func(x, y): return _record[x][0] * _record[y][1] > _record[y][0] * _record[x][1])
+	for n in names:
+		print("  %-10s %3d%%  (%d of %d)" % [n, 100 * _record[n][0] / maxi(1, _record[n][1]), _record[n][0], _record[n][1]])
 	quit(0)
 
 
@@ -72,7 +96,13 @@ func _think(sim: CombatSim, i: int) -> SimInput:
 	var k := _rng.randi_range(0, specials.size() - 1)
 	if k < 0 or specials[k] == null or not sim.can_start(f, specials[k]):
 		return input
+	# Nobody casts a heal at full Health.
+	if specials[k].heal > 0 and f.health_milli >= f.max_health() * 1000:
+		return input
 	var t := sim.fighters[1 - i]
+	# A projectile only flies in 8 directions: wait until the target is on one.
+	if EnemyAi._line_up(f, t, specials[k]) != Facing.NONE:
+		return input
 	input.move_dir = Facing.from_offset(t.pos.x - f.pos.x, t.pos.y - f.pos.y)
 	match k:
 		0: input.special_x = true
@@ -96,6 +126,8 @@ func _matchup(a: FighterStats, b: FighterStats, rounds: int, passive := false) -
 		var sim := CombatSim.new(CONFIG, 1000 + r)
 		sim.add_fighter(_fighter(a), START_POS[0], START_FACING[0])
 		sim.add_fighter(_fighter(b), START_POS[1], START_FACING[1])
+		for k in 2:
+			sim.fighters[k].weapon_set = _start_set
 		# Track the gauge built, not what is left after spending it.
 		var built := [0, 0]
 		var last := [0, 0]
@@ -127,6 +159,11 @@ func _matchup(a: FighterStats, b: FighterStats, rounds: int, passive := false) -
 			health_left[k] += f.health_milli / float(f.max_health() * 1000)
 			if f.health_milli > 0 and sim.fighters[1 - k].health_milli == 0:
 				wins[k] += 1
+	if not passive and a != b:
+		for k in 2:
+			var n: String = [a, b][k].display_name
+			var rec: Array = _record.get(n, [0, 0])
+			_record[n] = [rec[0] + wins[k], rec[1] + rounds]
 	lengths.sort()
 	var total := 0
 	for t in lengths:

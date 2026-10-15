@@ -466,7 +466,7 @@ func test_barkhide_set_gives_defense_and_barrier() -> void:
 	var expect := [[CROWN, ArmorData.Slot.HELM, ArmorData.ArmorType.PLATE, 15, 5, 0, 6],
 		[GLOVES, ArmorData.Slot.GLOVES, ArmorData.ArmorType.ARCANE, 10, 0, 30, 1],
 		[HAUBERK, ArmorData.Slot.CHEST, ArmorData.ArmorType.PLATE, 35, 10, 0, 12],
-		[LEGGINGS, ArmorData.Slot.PANTS, ArmorData.ArmorType.ARCANE, 30, 0, 80, 4]]
+		[LEGGINGS, ArmorData.Slot.PANTS, ArmorData.ArmorType.ARCANE, 30, 0, 50, 4]]
 	for e in expect:
 		var piece: ArmorData = e[0]
 		_check(piece.slot == e[1] and piece.armor_type == e[2] and piece.requirement == e[3]
@@ -475,7 +475,7 @@ func test_barkhide_set_gives_defense_and_barrier() -> void:
 		_check(DRUID.meets_requirement(piece), "the Druid meets %s's requirement" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the catalog" % piece.display_name)
 	_check(DRUID.total_defense() == 15, "15 defense from the Plate pieces (got %d)" % DRUID.total_defense())
-	_check(DRUID.max_barrier() == 110, "110 Barrier from the Arcane pieces (got %d)" % DRUID.max_barrier())
+	_check(DRUID.max_barrier() == 80, "80 Barrier from the Arcane pieces (got %d)" % DRUID.max_barrier())
 	# A strike lands softer on the Druid's bark: × 50 / (50 + 15).
 	var sim := _druid_sim(0, 10)
 	var player := sim.fighters[0]

@@ -11,8 +11,9 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## The base fighter every side starts from; the preset dresses it.
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
-## How the AI plays a side nobody took.
-const AI_PROFILE: AiProfile = preload("res://data/ai/brigand.tres")
+## How the AI plays a side nobody took: the Brigand's habits, but it never
+## loses interest in its opponent (aggro range wider than the arena).
+const AI_PROFILE: AiProfile = preload("res://data/ai/versus.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")

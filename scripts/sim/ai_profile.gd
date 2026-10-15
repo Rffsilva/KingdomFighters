@@ -31,6 +31,9 @@ extends Resource
 ## Chances to parry or dodge an attack it sees coming.
 @export var parry_percent := 30
 @export var dodge_percent := 15
+## Ticks ahead the AI sees a projectile coming at it, and may parry or dodge
+## it with the chances above (0: it never reacts to projectiles).
+@export var projectile_warning_ticks := 0
 ## Chance to punish an attack that whiffed.
 @export var punish_percent := 60
 
