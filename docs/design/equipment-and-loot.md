@@ -117,7 +117,7 @@ Every attack is an arrow, with a short bow bash as its melee hitbox. Up close th
 |---|---|---|---|---|---|---|
 | Quick Shot (RB) | 9 / 2 / 12 | 12 | 6 | 18 / 6 | 600 px/s, 40 frames (400 px) | Bash reach 24 (half width 12). Proximity lock 50, push 6 |
 | Aimed Shot (LB) | 14 / 2 / 16 | 16 | 10 | 24 / 8 | 700 px/s, 45 frames (525 px) | Bash reach 32 (half width 12), so it still reaches after the Quick Shot's push. Push 12 |
-| Power Shot (RT) | 20 / 2 / 24 | 22 | 18 | 30 / 14 | 800 px/s, 40 frames (533 px) | Bash reach 24 (half width 12). Push 40 |
+| Power Shot (RT) | 20 / 2 / 24 | 22 | 15 | 30 / 14 | 800 px/s, 40 frames (533 px) | Bash reach 24 (half width 12). Push 40 |
 | Parry (LT) | 3 / 8 / 8 | 10 | | | | |
 
 ### War Hammer (Melee, one-handed)
@@ -171,11 +171,11 @@ The Crusader preset's second weapon and the **first Morning Star** (added 2026-1
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
 | Star Knock (RB) | 10 / 4 / 15 | 16 | 11 (60%) | 20 / 8 | 66 (half width 20, proximity lock 55) | An overhead knock. Push 10 |
-| Star Sweep (LB) | 16 / 5 / 20 | 22 | 18 (100%) | 32 / 11 | 70 (half width 32) | A wide side swing. Push 18 |
+| Star Sweep (LB) | 14 / 5 / 20 | 22 | 18 (100%) | 32 / 11 | 70 (half width 32) | A wide side swing. Push 18 |
 | Dawn Smite (RT) | 26 / 6 / 32 | 28 | 27 (150%) | 36 / 17 | **All around** (radius 72) | A smite that bursts all around, push 40 away from the user |
 | Star Parry (LT) | 3 / 9 / 8 | 11 | | | | |
 
-Gatling: Star Knock → Star Sweep → Dawn Smite (20 covers 16 + 2; 32 covers 26 + 2). The Smite's hitstun 36 covers the Crusader's Specials and the Divine Verdict Super (SF 12).
+Gatling: Star Knock → Star Sweep → Dawn Smite (20 covers 14 + 2; 32 covers 26 + 2). The Smite's hitstun 36 covers the Crusader's Specials and the Divine Verdict Super (SF 12).
 
 ### Bloodsand Axe (Axes: Melee and Ranged, one-handed)
 The Gladiator's arena axe, carried in pairs (2026-10-15, built for the Gladiator preset). The first Axe: it builds the **Axes' shared move set** in `data/weapons/bloodsand_axe/`, which every later Axe reuses. Base damage 18 (17.5 rounded up), scaling Str 60 / Prec 60 on both types, weight 5. Fast, short slashes, and a heavy that throws the axe. Numbers are **Proposed**.
@@ -232,7 +232,7 @@ The Fencer preset's main hand and the first Rapier: it builds the family's move 
 |---|---|---|---|---|---|---|
 | Quick Thrust (RB) | 4 / 2 / 7 | 10 | 9 | 14 / 5 | 42 (half width 10, proximity lock 50) | Push 6 |
 | Advancing Thrust (LB) | 9 / 3 / 12 | 15 | 15 | 22 / 7 | 44 (half width 12) | Steps in 40 px, push 10 |
-| Thrust Flurry (RT) | 12 / 10 / 18 | 20 | 3 × 8 | 28 / 12 | 50 (half width 14) | **Hits every 4 frames** (3 hits, 50% each), push 4 per hit |
+| Thrust Flurry (RT) | 12 / 10 / 18 | 20 | 3 × 7 | 28 / 12 | 50 (half width 14) | **Hits every 4 frames** (3 hits, 45% each), push 4 per hit |
 | Rapier Parry (LT) | **1 / 12 / 3** | 8 | | | | The best parry (next best: Fists 2 / 10 / 4) |
 
 ### Wasp Hand Crossbow (Ranged, one-handed): the Crossbows' move set
@@ -465,9 +465,9 @@ The full set gives a 150 Barrier for 9 weight, and no defense.
 | Antler Crown | Plate | Helm | Str 15 | 5 | | 6 |
 | Rootbound Gloves | Arcane | Gloves | Int 10 | | 30 | 1 |
 | Barkhide Hauberk | Plate | Chest | Str 35 | 10 | | 12 |
-| Mossweave Leggings | Arcane | Pants | Int 30 | | 80 | 4 |
+| Mossweave Leggings | Arcane | Pants | Int 30 | | 50 | 4 |
 
-The full set gives 15 defense (about 23% less damage) and a 110 Barrier for 23 weight. Once Barkhide exists, each piece should give both at once and need both stats.
+The full set gives 15 defense (about 23% less damage) and an 80 Barrier for 23 weight. Once Barkhide exists, each piece should give both at once and need both stats.
 
 - **Shadowweave set (Arcane stand-in, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. The Assassin's own armor type, **Shadowweave** (Int / Prec: Barrier + Glancing Blows), isn't built yet, so the set is **Arcane** (Intelligence, Barrier) as a stand-in until it is, at the **light tier**: lower requirements and about 60% of the Arcane set's Barrier. **Proposed** numbers:
 

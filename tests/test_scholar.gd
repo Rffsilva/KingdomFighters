@@ -278,7 +278,7 @@ func test_sacred_rune_lingers_as_a_trap() -> void:
 	# The dummy walks onto it 100 frames later.
 	sim.fighters[1].pos = Vector2i(110, 0) * CombatSim.UNITS_PER_PX
 	var events := _run(sim, 2)
-	_check(_hits(events) == 1 and _taken_milli(sim) == 16000, "and it bursts for 16")
+	_check(_hits(events) == 1 and _taken_milli(sim) == 10000, "and it bursts for 10")
 	_check(sim.fighters[1].status == FighterState.Status.HITSTUN, "with medium poise")
 
 
@@ -287,7 +287,7 @@ func test_inscribed_ward_bursts_and_adds_poise() -> void:
 	var sim := _sim(SCROLL, null, Vector2i(-60, 0), [INSCRIBED_WARD])
 	var player := sim.fighters[0]
 	var events := _run(sim, INSCRIBED_WARD.startup + 2, {0: _input("x")})
-	_check(_hits(events) == 1 and _taken_milli(sim) == 10000, "a burst of 10 around the user")
+	_check(_hits(events) == 1 and _taken_milli(sim) == 8000, "a burst of 8 around the user")
 	_check(player.buff == INSCRIBED_WARD.self_buff and sim.flinch_threshold(player) == ActionData.Poise.MEDIUM,
 		"the Ward: light attacks no longer make it flinch")
 	var far := _sim(SCROLL, null, Vector2i(200, 0), [INSCRIBED_WARD])
@@ -300,9 +300,9 @@ func test_creeping_sigil_arrives_late_and_hits_twice() -> void:
 	_run(sim, CREEPING_SIGIL.startup + 60, {0: _input("x")})
 	_check(_taken_milli(sim) == 0, "still crawling after a second")
 	_run(sim, 60)
-	_check(_taken_milli(sim) == 8000, "arrives about 1.5 s later")
+	_check(_taken_milli(sim) == 12000, "arrives about 1.5 s later")
 	_run(sim, 60)
-	_check(_taken_milli(sim) == 16000, "and hits again 30 frames on")
+	_check(_taken_milli(sim) == 24000, "and hits again 30 frames on")
 
 
 func test_circle_of_warding_hits_all_around() -> void:
@@ -323,7 +323,7 @@ func test_thousand_verses_is_a_six_hit_beam() -> void:
 	_check(player.action == THOUSAND_VERSES and player.super_milli == 0 and player.is_invulnerable(),
 		"1 bar, invulnerable in its SF")
 	var events := _run(sim, 80)
-	_check(_hits(events) == 6 and _taken_milli(sim) == 36000, "6 hits of 6 (got %d)" % _hits(events))
+	_check(_hits(events) == 6 and _taken_milli(sim) == 48000, "6 hits of 8 (got %d)" % _hits(events))
 
 
 func test_binding_litany_ends_in_amen() -> void:
@@ -336,8 +336,8 @@ func test_binding_litany_ends_in_amen() -> void:
 		events.append_array(_run(sim, 1, {0: _input("s1")}))
 		saw_amen = saw_amen or player.action == BINDING_LITANY.next_action
 	_check(saw_amen, "the flurry ends in Amen")
-	_check(_hits(events) == 7 and _taken_milli(sim) == 6 * 4000 + 14000,
-		"6 lashes of 4 and Amen for 14 (%d hits, %d)" % [_hits(events), _taken_milli(sim)])
+	_check(_hits(events) == 7 and _taken_milli(sim) == 6 * 5000 + 14000,
+		"6 lashes of 5 and Amen for 14 (%d hits, %d)" % [_hits(events), _taken_milli(sim)])
 	_check(sim.fighters[1].pos.x > 150 * CombatSim.UNITS_PER_PX, "Amen sends it flying")
 
 
@@ -347,7 +347,7 @@ func test_scripture_hits_around_and_halves_costs() -> void:
 	var player := sim.fighters[0]
 	player.super_milli = BAR
 	var events := _run(sim, SCRIPTURE.total_frames() + 2, {0: _input("s1")})
-	_check(_hits(events) == 4 and _taken_milli(sim) == 28000, "4 hits of 7 around the user (got %d)" % _hits(events))
+	_check(_hits(events) == 4 and _taken_milli(sim) == 36000, "4 hits of 9 around the user (got %d)" % _hits(events))
 	_check(player.buff == SCRIPTURE.self_buff, "the Scripture buff")
 	_run(sim, 60)
 	var mana := player.mana_milli
@@ -367,7 +367,7 @@ func test_sigil_of_judgment_strikes_far_ahead() -> void:
 	var sim := _sim(CODEX, null, Vector2i(190, 0), [SIGIL_OF_JUDGMENT])
 	sim.fighters[0].super_milli = BAR
 	var events := _run(sim, 80, {0: _input("s1")})
-	_check(_hits(events) == 3 and _taken_milli(sim) == 36000, "3 strikes of 12 at 190 px (got %d)" % _hits(events))
+	_check(_hits(events) == 3 and _taken_milli(sim) == 51000, "3 strikes of 17 at 190 px (got %d)" % _hits(events))
 
 
 # --- Ultimates ---

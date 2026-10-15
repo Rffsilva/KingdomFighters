@@ -69,8 +69,8 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# The target's attack is coming: maybe parry or dodge it.
 	if (_is_attacking(t) and t.phase() == FighterState.Phase.STARTUP
 			and t.action_serial != f.ai_defend_serial and t.action_tick >= p.reaction_frames):
-		f.ai_defend_serial = t.action_serial
 		if sim.hitbox_contains(t, f):
+			f.ai_defend_serial = t.action_serial
 			# A Super is invulnerable during SF: a reversal through the attack.
 			var close := _super(sim, f, false)
 			var reversal := close if close and gap <= reach_of(close, f.stats.body_radius) else _super(sim, f, true)
@@ -78,17 +78,15 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 				f.ai_mode = Mode.SUPER
 				_press(sim, input, reversal, f, toward)
 				return input
-			var roll := sim.roll_percent()
-			if roll < p.parry_percent and w.defense and _affordable(sim, f, w.defense):
-				f.ai_mode = Mode.DEFEND
-				_press(sim, input, w.defense, f, Facing.NONE)
+			if _defend(sim, f, input, w, toward):
 				return input
-			if roll < p.parry_percent + p.dodge_percent and f.stats.dodge and _affordable(sim, f, f.stats.dodge):
-				f.ai_mode = Mode.DEFEND
-				# Sidestep: perpendicular to the target, to a random side.
-				var side := 2 if sim.roll_percent() < 50 else Facing.COUNT - 2
-				_press(sim, input, f.stats.dodge, f, (toward + side) % Facing.COUNT)
-				return input
+
+	# A projectile is about to hit it: maybe parry or dodge that too.
+	var shot := _incoming_projectile(sim, i)
+	if shot and shot.action_serial != f.ai_defend_serial:
+		f.ai_defend_serial = shot.action_serial
+		if _defend(sim, f, input, w, toward):
+			return input
 
 	# The target whiffed: maybe punish its recovery with the fastest attack in range.
 	if (_is_attacking(t) and t.phase() == FighterState.Phase.RECOVERY and not t.contact
@@ -147,6 +145,12 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	if gap > reach_of(a, f.stats.body_radius) - p.reach_margin:
 		f.ai_mode = Mode.APPROACH
 		input.move_dir = toward
+		return input
+	# Projectiles fly in 8 directions only: line up with the target first.
+	var line_up := _line_up(f, t, a)
+	if line_up != Facing.NONE:
+		f.ai_mode = Mode.APPROACH
+		input.move_dir = line_up
 		return input
 	if _affordable(sim, f, a):
 		f.ai_mode = Mode.ATTACK
@@ -211,6 +215,64 @@ static func _super(sim: CombatSim, f: FighterState, ranged: bool) -> ActionData:
 ## Enough bars for Super or Ultimate `a`, and a weapon of its class in hand.
 static func _can_use_gauge_move(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
 	return f.super_milli >= sim.super_cost_milli(a) and sim.has_class_for(f, a)
+
+
+## Rolls the profile's parry and dodge chances against an attack coming at
+## `f`, and presses the one that comes up. True when it pressed one.
+static func _defend(sim: CombatSim, f: FighterState, input: SimInput, w: WeaponData, toward: int) -> bool:
+	var p := f.stats.ai
+	var roll := sim.roll_percent()
+	if roll < p.parry_percent and w.defense and _affordable(sim, f, w.defense):
+		f.ai_mode = Mode.DEFEND
+		_press(sim, input, w.defense, f, Facing.NONE)
+		return true
+	if roll < p.parry_percent + p.dodge_percent and f.stats.dodge and _affordable(sim, f, f.stats.dodge):
+		f.ai_mode = Mode.DEFEND
+		# Sidestep: perpendicular to the target, to a random side.
+		var side := 2 if sim.roll_percent() < 50 else Facing.COUNT - 2
+		_press(sim, input, f.stats.dodge, f, (toward + side) % Facing.COUNT)
+		return true
+	return false
+
+
+## Where `f` steps to put `t` on one of the 8 lines a projectile of `a` can
+## fly along, or Facing.NONE when `t` is already on one (or `a` fires none).
+static func _line_up(f: FighterState, t: FighterState, a: ActionData) -> int:
+	if a.projectile == null:
+		return Facing.NONE
+	var d := t.pos - f.pos
+	var v: Vector2i = Facing.VECTORS[Facing.from_offset(d.x, d.y)]
+	var aside := absi(d.x * v.y - d.y * v.x) / Facing.SCALE
+	# Half the touch distance: a fast shot moves in steps and can skip an edge.
+	if aside <= (a.projectile.radius + t.stats.body_radius) * CombatSim.UNITS_PER_PX / 2:
+		return Facing.NONE
+	# Close the smaller gap: across to the nearest line (straight or diagonal).
+	var ax := absi(d.x)
+	var ay := absi(d.y)
+	if ax >= ay * 2 or (ax > ay and ay * 2 > ax):
+		return Facing.from_offset(0, d.y) if ax >= ay * 2 else Facing.from_offset(d.x, 0)
+	return Facing.from_offset(d.x, 0) if ay >= ax * 2 else Facing.from_offset(0, d.y)
+
+
+## An opponent's projectile flying at fighter `i` that reaches it within the
+## profile's `projectile_warning_ticks`, or null.
+static func _incoming_projectile(sim: CombatSim, i: int) -> ProjectileState:
+	var f := sim.fighters[i]
+	var warning := f.stats.ai.projectile_warning_ticks
+	if warning <= 0:
+		return null
+	for shot in sim.projectiles:
+		if shot.owner == i or shot.ignored.has(i) or shot.ticks_left <= 0:
+			continue
+		var v: Vector2i = Facing.VECTORS[shot.facing]
+		var d := f.pos - shot.pos
+		var ahead := (d.x * v.x + d.y * v.y) / Facing.SCALE
+		var aside := absi(d.x * v.y - d.y * v.x) / Facing.SCALE
+		var reach := (shot.action.projectile.radius + f.stats.body_radius) * CombatSim.UNITS_PER_PX
+		var per_tick := maxi(1, shot.action.projectile.speed * CombatSim.UNITS_PER_PX / CombatSim.TICKS_PER_SECOND)
+		if ahead > -reach and aside <= reach and (ahead - reach) / per_tick <= warning:
+			return shot
+	return null
 
 
 static func _is_attacking(f: FighterState) -> bool:

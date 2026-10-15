@@ -451,7 +451,7 @@ func test_flagellants_fury_lashes_then_finishes() -> void:
 	_check(lashes.size() == FURY.active / FURY.rehit_interval, "%d lashes (got %d)"
 		% [FURY.active / FURY.rehit_interval, lashes.size()])
 	_check(finisher.size() == 1, "then the Final Lash")
-	_check(_total(lashes) + _total(finisher) == 40, "40 damage at 0 stats (got %d)"
+	_check(_total(lashes) + _total(finisher) == 64, "64 damage at 0 stats (got %d)"
 		% (_total(lashes) + _total(finisher)))
 	_check(FURY.startup + 2 <= LASH.heavy_attack.hitstun, "combos after the Overhead Lash")
 
@@ -460,7 +460,7 @@ func test_ray_of_absolution_hits_five_times() -> void:
 	var sim := _sim(SEAL, null, 200, RAY)
 	var events := _use(sim, RAY, 90)
 	var hits := _hits(events, [RAY.id])
-	_check(hits.size() == 5 and _total(hits) == 35, "5 hits, 35 damage 200 px away (got %d, %d)"
+	_check(hits.size() == 5 and _total(hits) == 50, "5 hits, 50 damage 200 px away (got %d, %d)"
 		% [hits.size(), _total(hits)])
 
 
@@ -546,7 +546,7 @@ func test_heavens_verdict_fervor_only_on_contact() -> void:
 	var events := _use(sim, VERDICT, 70)
 	var hits := _hits(events, [VERDICT.id])
 	_check(hits.size() == 6, "the column strikes 6 times (got %d)" % hits.size())
-	_check(_total(hits) == 48, "48 damage at 0 stats (got %d)" % _total(hits))
+	_check(_total(hits) == 60, "60 damage at 0 stats (got %d)" % _total(hits))
 	_check(player.buff == VERDICT.contact_buff, "Zealous Fervor on contact")
 	_check(player.buff.action_speed_percent == 120 and player.buff.hit_bonus_damage == 3,
 		"attacks 20% faster, +3 damage a hit")

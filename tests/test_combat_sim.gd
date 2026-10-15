@@ -169,6 +169,8 @@ func _init() -> void:
 		test_ai_uses_an_area_attack_within_its_circle,
 		test_ai_waits_between_attacks,
 		test_ai_parries_an_attack_it_can_react_to,
+		test_ai_parries_a_projectile_it_sees_coming,
+		test_ai_lines_up_before_shooting,
 		test_ai_cannot_react_to_a_fast_attack,
 		test_ai_dodges_an_attack_it_can_react_to,
 		test_ai_punishes_a_whiff,
@@ -834,6 +836,43 @@ func test_ai_parries_an_attack_it_can_react_to() -> void:
 	var events := _run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
 	_check(_has_event(events, "parry"), "the AI parried the heavy")
 	_check(sim.fighters[1].health() == BRIGAND.max_health, "no damage taken")
+
+
+func test_ai_parries_a_projectile_it_sees_coming() -> void:
+	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
+	for warning in [0, 10]:
+		var sim := _make_ai_sim(200, func(p: AiProfile):
+			p.parry_percent = 100
+			p.projectile_warning_ticks = warning, true)
+		var shooter: FighterStats = PLAYER.duplicate()
+		shooter.weapon = wand
+		sim.fighters[0].stats = shooter
+		var events := _run(sim, 90, {0: [_input("heavy"), null]})
+		if warning == 0:
+			_check(_has_event(events, "hit"), "with no warning ticks the AI ignores projectiles")
+		else:
+			_check(_has_event(events, "parry") and not _has_event(events, "hit"),
+				"with %d warning ticks it parries the Wand's bolt" % warning)
+
+
+func test_ai_lines_up_before_shooting() -> void:
+	var sim := _make_ai_sim(200, func(p: AiProfile):
+		p.light_weight = 0
+		p.medium_weight = 0)
+	var brigand := sim.fighters[1]
+	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
+	brigand.stats.weapon = wand
+	brigand.stats.off_hand = null
+	# Off every one of the 8 lines a bolt can fly along.
+	brigand.pos = Vector2i(220, 90) * CombatSim.UNITS_PER_PX
+	_check(EnemyAi._line_up(brigand, sim.fighters[0], wand.heavy_attack) != Facing.NONE, "starts off-line")
+	var hit := false
+	for _i in 400:
+		var events := _run(sim, 1)
+		if _has_event(events, "hit"):
+			hit = true
+			break
+	_check(hit, "the AI lines up and its bolt hits")
 
 
 func test_ai_cannot_react_to_a_fast_attack() -> void:
