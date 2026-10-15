@@ -92,7 +92,14 @@ const BEAM_MIN_SPEED := 300
 ## Buffs not listed use Rage's.
 const BUFF_TYPES := {&"thunder_god": &"lightning", &"archmage": &"arcane", &"enraged": &"rage",
 	&"war_cry": &"blunt", &"titan": &"blunt", &"iron_skin": &"blunt", &"mana_surge": &"arcane",
-	&"time_slip": &"arcane"}
+	&"time_slip": &"arcane",
+	# Archetype presets (2026-10-15).
+	&"aegis_of_faith": &"holy", &"divine_grace": &"holy", &"hymn_of_the_faithful": &"holy",
+	&"zealous_fervor": &"holy", &"aegis_of_flame": &"fire", &"crusade": &"fire",
+	&"barkskin": &"nature", &"bear_form": &"nature", &"wild_heart": &"nature", &"alpha_fury": &"nature",
+	&"crowds_roar": &"slash", &"crowds_favor": &"rage", &"en_garde": &"pierce", &"deadeye": &"pierce",
+	&"inscribed_ward": &"sacred", &"scripture": &"sacred", &"enlightened": &"sacred", &"time_warp": &"sacred",
+	&"nirvana": &"lightning"}
 ## Frames an impact burst stays on screen.
 const IMPACT_LIFE := 12
 ## Motes rising through a buff's aura.
