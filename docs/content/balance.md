@@ -99,7 +99,7 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 ### Stat scaling and weight (**Proposed**, per weapon)
 | Weapon | Scaling per type (100 = +1% damage per effective point) | Weight |
 |---|---|---|
-| Fists, Club, Spear, Arming Sword, Round Shield, War Hammer, Greatmaul | Melee: Str 100 | 0, 5, 6, 4, 5, 6, 14 |
+| Fists, Club, Spear, Round Shield, War Hammer, Greatmaul | Melee: Str 100 | 0, 5, 6, 5, 6, 14 |
 | Staff | Magic: Int 100, Prec 20 | 4 |
 | Wand | Magic: Int 100, Prec 20 | 1 |
 | Catalyst | Magic: Int 100, Prec 20 | 2 |
@@ -121,7 +121,7 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | Guard counter | Shield Bash with 10 invulnerable frames | Invulnerable for its SF |
 | Bash (LB) | 10 / 4 / 14, 9 damage, hitstun 24, push 24 | Hitstun ≥ the main hand's heavy SF + 2 |
 
-- A shield's moves must combo **with any main-hand weapon**: main light hitstun ≥ bash SF + 2, bash hitstun ≥ main heavy SF + 2. Check against the Fists, the Club and the Arming Sword.
+- A shield's moves must combo **with any main-hand weapon**: main light hitstun ≥ bash SF + 2, bash hitstun ≥ main heavy SF + 2. Check against the Fists, the Club and the War Hammer.
 
 ## Specials
 

@@ -59,9 +59,9 @@ Part of the [Soft Class System](README.md). There are **10 damage types**, one p
 |---|---|
 | Fists, Round Shield | Blunt |
 | Club | Nature |
-| Sacred Mace (as a Morning Star) | Holy |
+| Sacred Mace (as a Flail) | Fire |
 | Spear, Hunting Bow arrows, Pinning Shot, Retreating Shot, Lunge | Pierce |
-| Arming Sword, Cyclone Slash, Whirlwind | Slash |
+| Cyclone Slash, Whirlwind | Slash |
 | Staff's Arcane Bolt, Arcane Orb, Arcane Nova | Arcane |
 | Fireball, Super Fireball | Fire |
 | Lightning Dash, Dragon Punch, Barrage, Thunder God | Lightning |

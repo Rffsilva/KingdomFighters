@@ -28,18 +28,18 @@ The user's diagram puts the 4 stats at the corners of a square: Strength top lef
 | **Strength** | The Barbarian | Blunt | Flat melee damage bonus | **Armor** | Colossal Weapons, Hammers, Shields |
 | **Intelligence** | The Wizard | Arcane | Mana, Mana regeneration | **Barrier** | Magic Scythes, Wands, Catalysts |
 | **Precision** | The Fencer | Pierce | Invulnerability frames, Stamina cost reduction | **Glancing Blows** | Crossbows, Rapiers, Bows |
-| **Spirit** | The Cleric | Holy | Super gauge generation and capacity (more than 3 bars) | **Health and Health regeneration** | Sceptres, Seals, Morning Stars |
+| **Spirit** | The Cleric | Holy | Super gauge generation and capacity (more than 3 bars) | **Health and Health regeneration** | Sceptres, Seals, Ceremonial Whips |
 
 ## The 6 hybrids
 
 | Stats | Archetype | Damage type | Weapons |
 |---|---|---|---|
 | Strength / Precision | The Gladiator | Slash | Axes, Halberds |
-| Strength / Spirit | The Crusader | Fire | Flails, Holy Shields |
+| Strength / Spirit | The Crusader | Fire | Flails, Morning Stars |
 | Strength / Intelligence | The Druid | Nature | Clubs, Spears |
 | Intelligence / Precision | The Assassin | Ice | Crystal Knives, Spellblades |
 | Intelligence / Spirit | The Scholar | Sacred | Tomes, Scrolls |
-| Precision / Spirit | The Monk | Lightning | Sacred Fists, Quarterstaffs |
+| Precision / Spirit | The Monk | Lightning | Spirit Fists, Quarterstaffs |
 
 Hybrids are **middle grounds**: they take the resource influences and play style of both parents, and their armor gives both defenses at about half strength each (see [archetypes.md](archetypes.md) and [defenses.md](defenses.md)).
 

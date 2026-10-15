@@ -67,7 +67,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Examples**: *Lunge* (I), *Riposte* (II, a counter stance), *Pinning Shot* (already in the game), Super *Thousand Cuts*, Ultimate *Perfect Duel* (a timed counter that triggers a cinematic flurry).
 
 ### The Cleric (Spirit, Holy)
-- **Fantasy**: a priest with a sceptre and seal. Holds the line with heals and smites, saves the team at the last second.
+- **Fantasy**: a priest with a sceptre, a seal or a ceremonial whip. Holds the line with heals and smites, saves the team at the last second.
 - **Armor**: Health and Health regeneration.
 - **Skills**: AoE heals, holy pillars, sanctified ground, resurrection-like clutch moves, big Super and Ultimate moments.
 - **Examples**: *Heal* (I), *Holy Pillar* (II), *Sanctuary* (III, a healing area), Super *Judgment* (a huge holy area), Ultimate *Divine Intervention* (full AoE heal and a burst of damage around the Cleric).
@@ -79,7 +79,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Examples**: *Cyclone Slash* (already in the game), *Axe Throw* (II), Super *Whirlwind* (already in the game), Ultimate *Execution* (a finisher grab on a low-Health target).
 
 ### The Crusader (Strength / Spirit, Fire)
-- **Fantasy**: a holy knight with a flail and a holy shield. Burns the wicked, shrugs off wounds.
+- **Fantasy**: a holy knight with a flail or a morning star. Burns the wicked, shrugs off wounds.
 - **Armor**: Armor + Health regeneration.
 - **Skills**: fire-charged swings, burning ground, holy fire shields, auras around the Crusader.
 - **Examples**: *Fireball* (I), *Burning Charge* (II), Super *Super Fireball* (already in the game), Ultimate *Pyre* (a burning area that heals the Crusader inside it).
@@ -103,7 +103,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Examples**: *Sacred Rune* (I, a delayed trap), *Ward* (II, Barrier to allies), Super *Scripture* (a zone that powers allies' Specials), Ultimate *Time Warp* (rewind 5 seconds, from the design's Ultimate examples).
 
 ### The Monk (Precision / Spirit, Lightning)
-- **Fantasy**: a martial artist with sacred fists and a quarterstaff. Fast, fluid, charged with lightning.
+- **Fantasy**: a martial artist with spirit fists and a quarterstaff, throwing waves of light and wind. Fast, fluid, charged with lightning.
 - **Armor**: Glancing Blows + Health regeneration.
 - **Skills**: rushes, uppercuts, lightning dashes, staff sweeps, flurries.
 - **Examples**: *Lightning Dash* (already in the game), *Dragon Punch* (already in the game), Super *Barrage* (already in the game), Ultimate *Thunder God* (already in the game).

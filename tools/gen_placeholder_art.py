@@ -743,19 +743,6 @@ def draw_spear():
     return p.finish()
 
 
-def draw_sword():
-    p = Pen((30, 76), WEAPON_SCALE)
-    w, h = 30, 76
-    c = w / 2
-    p.blob([("ellipse", [c - 4, 0.5, c + 4, 7])], GOLD, GOLD_SHADE, off=(1, 1))
-    p.rect([c - 2.8, 5.5, c + 2.8, 14], STRAP, radius=1, line=DETAIL)
-    p.blob([("poly", [(c - 6, 17), (c + 6, 17), (c + 5.5, h - 13), (c, h - 1), (c - 5.5, h - 13)])],
-           STEEL, STEEL_SHADE, off=(2.2, 0))
-    p.line([(c, 20), (c, h - 12)], STEEL_SHADE, 0.9)
-    p.blob([("rect", [c - 13, 13, c + 13, 18.5], 2.5)], GOLD, GOLD_SHADE, off=(0.8, 1.5))
-    return p.finish()
-
-
 def draw_round_shield():
     """A big Viking round shield: painted planks in crimson and bone
     quarters, an iron rim with rivets and a domed iron boss."""
@@ -917,7 +904,6 @@ def main():
     save(draw_spellweave_gloves(), "armor", "spellweave_gloves", "arm.png")
     save(draw_club(), "weapons", "club", "weapon.png")
     save(draw_spear(), "weapons", "spear", "weapon.png")
-    save(draw_sword(), "weapons", "arming_sword", "weapon.png")
     save(draw_round_shield(), "weapons", "round_shield", "weapon.png")
     save(draw_staff(), "weapons", "staff", "weapon.png")
     save(draw_sacred_mace(), "weapons", "sacred_mace", "weapon.png")

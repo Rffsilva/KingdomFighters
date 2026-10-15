@@ -25,7 +25,6 @@ const ACTION_DAMAGE_TYPES := {
 	&"magic_missile": &"arcane", &"blink": &"arcane", &"arcane_rune": &"arcane", &"arcane_barrage": &"arcane",
 	&"arcane_barrage_second": &"arcane", &"arcane_barrage_third": &"arcane", &"arcane_storm": &"arcane",
 	&"singularity": &"arcane", &"singularity_burst": &"arcane", &"archmage": &"arcane", &"meteor": &"fire",
-	&"arming_sword_light": &"slash", &"arming_sword_medium": &"slash", &"arming_sword_heavy": &"slash",
 	&"spear_light": &"pierce", &"spear_medium": &"pierce", &"spear_heavy": &"pierce", &"lunge": &"pierce",
 	&"hunting_bow_light": &"pierce", &"hunting_bow_medium": &"pierce", &"hunting_bow_heavy": &"pierce",
 	&"retreating_shot": &"pierce", &"pinning_shot": &"pierce", &"wand_medium": &"arcane",

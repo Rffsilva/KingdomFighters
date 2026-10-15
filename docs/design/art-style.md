@@ -90,9 +90,9 @@ Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear
 | **Barbarian** (Str, Blunt) | Wide, top-heavy, huge pauldrons and hammer | Fur, raw iron, bone, ochre | Floor cracks and dust rings | Elden Ring's Bloody Wolf, CotL's heavy brutes |
 | **Wizard** (Int, Arcane) | Tall pointed hat or hood, long staff, thin | Deep violet robes, blue-white crystal | Glyph circle under each cast | Glintstone sorcerers |
 | **Fencer** (Prec, Pierce) | Slim, cape, one long thin blade | Pale linen, polished steel, red sash | White speed lines on lunges | Elden Ring duelists |
-| **Cleric** (Spirit, Holy) | Robed, round halo-like hood, sceptre and seal | White and gold, cream cloth | Pillars of light, halos | Golden Order clerics, CotL's shrine |
+| **Cleric** (Spirit, Holy) | Robed, round halo-like hood, sceptre, seal or ceremonial whip | White and gold, cream cloth | Pillars of light, halos | Golden Order clerics, CotL's shrine |
 | **Gladiator** (Str / Prec, Slash) | Bare arm, one big pauldron, axes | Bronze, red leather, scars | Crescent smears and ink splashes | Arena fighters |
-| **Crusader** (Str / Spirit, Fire) | Heavy plate, tabard, flail and tower shield | Burnished steel, white tabard, flame red | Burning ground, ember trails | Fire monks, Templars |
+| **Crusader** (Str / Spirit, Fire) | Heavy plate, tabard, flail or morning star | Burnished steel, white tabard, flame red | Burning ground, ember trails | Fire monks, Templars |
 | **Druid** (Str / Int, Nature) | Antlers or a skull mask, cloak of leaves | Moss green, bark, mushrooms | Vines and spores | CotL's Anura, Elden Ring's Caelid flora |
 | **Assassin** (Int / Prec, Ice) | Hooded, crouched, crystal knives | Night blue, frost white, silver | Shards and frost rings | Black Knife assassins |
 | **Scholar** (Int / Spirit, Sacred) | Hunched under tomes, scrolls hanging | Parchment, rose ink, brass | Runes written in the air | Raya Lucaria scholars |
