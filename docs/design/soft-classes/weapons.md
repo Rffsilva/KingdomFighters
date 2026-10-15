@@ -228,10 +228,12 @@ A **magic assassin** (decided 2026-10-15): magic and cunning to kill their targe
 **Spellblades** (two-handed, decided 2026-10-15; the only swords in the game)
 - **Types**: Magic and Ranged. **Two-handed**. **Base damage**: 12.
 - **Move set** (**Proposed**): light a quick slash, medium a thrust, heavy a slash that fires a blade wave of magic; LT a parry.
+- Built: Gloamfrost Spellblade (2026-10-15, the Assassin preset; builds the family's move set).
 
 **Ritual Daggers** (one-handed, decided 2026-10-15; replace Crystal Knives)
 - **Types**: Magic and Ranged. **One-handed**. **Base damage**: 10.
 - **Move set** (**Proposed**): the fastest weapon. Light a quick stab, medium a thrown magic dagger, heavy a stab that bursts with a spell at the target; LT a parry with a short window and fast recovery.
+- Built: Rimeblood Kris (2026-10-15, the Assassin preset; builds the family's move set).
 
 ### Intelligence / Spirit (Scholar)
 

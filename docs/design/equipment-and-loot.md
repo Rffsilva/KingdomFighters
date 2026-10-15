@@ -32,6 +32,8 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Catalyst | Magic | 9 | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee and Holy | 11 | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged | 10 | Ranged: Prec 100, Dex 30 | 3 |
+| Rimeblood Kris (Ritual Dagger) | Ranged and Magic | 10 | Ranged and Magic: Int 60, Prec 60 | 1 |
+| Gloamfrost Spellblade (Spellblade, two-handed) | Ranged and Magic | 12 | Ranged and Magic: Int 60, Prec 60 | 7 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
@@ -146,6 +148,30 @@ A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 a
 
 **Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 14; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
 
+### Rimeblood Kris (Ritual Dagger: Ranged and Magic, one-handed)
+The Assassin's dagger (built 2026-10-15), the first **Ritual Dagger**: it builds the family's shared move set (`data/weapons/rimeblood_kris/`), which every later Ritual Dagger reuses. **The fastest weapon**: its light beats every other light's SF and RF. A wavy frost-steel kris with a blood-red pommel stone. Numbers are **Proposed**.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Kris Stab (RB) | 3 / 2 / 5 | 10 | 6 (60%) | 12 / 4 | 30 (half width 10, proximity lock 45) | Push 6 |
+| Hex Knife (LB) | 8 / 2 / 11 | 14 | 10 (100%, Magic scaling) | 22 / 6 | Thrown knife: 720 px/s, 30 frames (360 px), radius 7; melee 36 (half width 12) | Push 10 |
+| Blood Rite (RT) | 14 / 3 / 18 | 18 | 15 (150%, Magic scaling) | 28 / 12 | Melee 46 (half width 14); past it, a burst **70 px ahead** (radius 22) | Push 18 |
+| Kris Parry (LT) | 2 / 8 / 3 | 8 | | | | A short window, the fastest recovery |
+
+Gatling: stab hitstun 12 covers the Hex Knife's SF 8; the knife's hitstun 22 covers the Blood Rite's SF 14. **Off hand**: the Hex Knife and the Kris Parry. Kris + Kris, War Hammer + Kris and Wand + Kris all combo (main light hitstun ≥ 10, Hex Knife hitstun 22 ≥ main heavy SF + 2 for heavies up to SF 20); Kris + Round Shield too (stab hitstun 12 covers the bash's SF 10).
+
+### Gloamfrost Spellblade (Spellblade: Ranged and Magic, two-handed)
+The Assassin's sword (built 2026-10-15), the first **Spellblade**: it builds the family's move set (`data/weapons/gloamfrost_spellblade/`). A long blade with a frost rune channel. Its slashes use Ranged scaling (its first type); the Gloam Wave is Magic. Numbers are **Proposed**.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Spellblade Slash (RB) | 6 / 3 / 11 | 13 | 7 (60%) | 17 / 6 | 52 (half width 16, proximity lock 50) | Push 8 |
+| Spellblade Thrust (LB) | 11 / 4 / 15 | 17 | 12 (100%) | 26 / 8 | 66 (half width 10) | Steps in 16 px, push 12 |
+| Gloam Wave (RT) | 18 / 4 / 24 | 22 | 18 (150%, Magic scaling) | 30 / 14 | Melee 80 (half width 22); blade wave 480 px/s, 36 frames (288 px), radius 14 | Push 22 |
+| Spellblade Parry (LT) | 3 / 9 / 6 | 10 | | | | |
+
+Gatling: slash hitstun 17 covers the thrust's SF 11; the thrust's hitstun 26 covers the wave's SF 18. Each reach covers the previous push (52 + 8 ≤ 66, 66 + 12 ≤ 80).
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
@@ -196,6 +222,17 @@ The full set gives 30 defense (about 23% less damage) for 40 weight.
 The full set gives a 225 Barrier for 12 weight (raised from 45 in the 2026-10-14 balancing pass), and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
 
 These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle numbers. _Proposed_ (2026-10-13): each look has its own colors (see [art-style.md](art-style.md)).
+
+- **Shadowweave set (Arcane stand-in, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. The Assassin's own armor type, **Shadowweave** (Int / Prec: Barrier + Glancing Blows), isn't built yet, so the set is **Arcane** (Intelligence, Barrier) as a stand-in until it is, at the **light tier**: lower requirements and about 60% of the Arcane set's Barrier. **Proposed** numbers:
+
+| Piece | Slot | Requires | Barrier | Weight |
+|---|---|---|---|---|
+| Shadowweave Cowl | Helm | Int 10 | 25 | 1 |
+| Shadowweave Wraps | Gloves | Int 5 | 15 | 1 |
+| Shadowweave Coat | Chest | Int 30 | 60 | 4 |
+| Shadowweave Leggings | Pants | Int 20 | 40 | 2 |
+
+The full set gives a 140 Barrier for 8 weight, and no defense.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

@@ -96,6 +96,26 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 - A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
 - **Projectiles don't gatling**, but a weapon attack that fires one has a short melee hitbox (reach 24 to 40) that does. Each melee reach must still cover the previous attack's push, or the chain breaks up close (Bow: Quick Shot reach 24 + push 6, so Aimed Shot's reach is 32).
 
+### Assassin weapons (Ritual Daggers and Spellblades, **Proposed** 2026-10-15)
+
+| | Rimeblood Kris (Ritual Dagger, 1H, base 10) | Gloamfrost Spellblade (2H, base 12) |
+|---|---|---|
+| **Light** SF / AF / RF | 3 / 2 / 5 | 6 / 3 / 11 |
+| Stamina, damage | 10, 6 | 13, 7 |
+| Hitstun / blockstun | 12 / 4 | 17 / 6 |
+| Reach, push, lock | 30, 6, 45 | 52, 8, 50 |
+| **Medium** SF / AF / RF | 8 / 2 / 11 | 11 / 4 / 15 |
+| Stamina, damage | 14, 10 | 17, 12 |
+| Hitstun / blockstun | 22 / 6 | 26 / 8 |
+| Reach, push | knife 360 px (melee 36), 10 | 66, 12 |
+| **Heavy** SF / AF / RF | 14 / 3 / 18 | 18 / 4 / 24 |
+| Stamina, damage | 18, 15 | 22, 18 |
+| Hitstun / blockstun | 28 / 12 | 30 / 14 |
+| Reach, push | 46, burst 70 px ahead (radius 22), 18 | 80, wave 288 px, 22 |
+| **Parry** SF / AF / RF | 2 / 8 / 3 | 3 / 9 / 6 |
+
+The Ritual Daggers are the fastest family (light SF and RF below the Fists'): the stab is +6 on hit, paid for with the lowest damage and the shortest reach.
+
 ### Stat scaling and weight (**Proposed**, per weapon)
 | Weapon | Scaling per type (100 = +1% damage per effective point) | Weight |
 |---|---|---|
@@ -105,6 +125,8 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | Catalyst | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged: Prec 100, Dex 30 | 3 |
+| Rimeblood Kris (Ritual Dagger) | Ranged and Magic: Int 60, Prec 60 | 1 |
+| Gloamfrost Spellblade (Spellblade, 2H) | Ranged and Magic: Int 60, Prec 60 | 7 |
 
 - A type's scaling keeps a total weight of about 100–130 unless the weapon is meant to stand out. Two-handed weapons get **+20%** on top (the Staff's 120 counts as 144), and dual wielding **averages** the two hands (weighted by the wielder's points in each weapon's stats), so two one-handers never out-scale their better hand.
 - Weight grows with size: light one-handers 1–4, one-handed weapons and shields 5–6, Colossal Weapons 14.
@@ -155,6 +177,12 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | Mana Surge (Magic) | 18 / 4 / 18 | 20 | 8 | | | No hitbox; 6 s buff: costs × 60% | Int 40 |
 | Arcane Beam (Magic) | 14 / 4 / 22 | 40 | 12 | 4 × 5 | Medium | Projectile 500 px/s, 30 frames (250 px), radius 12, 4 hits every 6 frames | Int 45 |
 | Arcane Lance (Magic) | 22 / 2 / 26 | 55 | 15 | 2 × 22 | Heavy | Projectile 520 px/s, 50 frames (433 px), pierces: up to 2 hits 12 frames apart, push 36 | Int 60 |
+| Rime Knife (Ranged) | 10 / 2 / 14 | 25 | 10 | 100% | Light | Thrown knife 780 px/s, 24 frames (312 px) | Int 5 / Prec 5 |
+| Shadow Step (Magic) | 4 / 10 / 18 | 30 | 12 | 8 | Medium | Moves 150 px through fighters, hits on the way, invulnerable frames 0–5; hitstun 24 | Int 15 / Prec 10 |
+| Hoarfrost Sigil (Magic) | 16 / 2 / 18 | 30 | 12 | 12 | Medium | Stationary trap 110 px ahead (radius 20), 90 frames; hitstun 34, no push | Int 15 / Prec 10 |
+| Frost Crescent (Magic) | 14 / 2 / 18 | 28 | 12 | 2 × 7 | Medium | Projectile 480 px/s, 40 frames (320 px), radius 16, 2 hits 8 frames apart | Int 15 / Prec 10 |
+| Wraith Thrust (Ranged) | 8 / 4 / 22 | 30 | 14 | 140% | Medium | Moves 150 px, stops on contact, invulnerable during SF, push 40 | Int 20 / Prec 25 |
+| Shatter (Magic) | 12 / 4 / 24 | 35 | 14 | 18 | Heavy | Area (radius 60), push 50 | Int 25 / Prec 20 |
 
 Fireball is Magic, Dragon Punch and Ground Slam are Melee, Lightning Dash is Neutral. Leap Slam (Stamina 25) and Arcane Lance (Mana 55) go past the soft ranges: they're higher-tier Skills (requirements Str 25 and Int 60).
 
@@ -181,6 +209,10 @@ Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay 
 | Prismatic Ray | 12 / 2 / 34 | 42 (6 × 7) | Beam: 700 px/s, 40 frames (467 px), radius 20, 6 hits every 4 frames | Int 55 |
 | Mirror Step | 12 / 4 / 24 | 26 | Blinks 180 px through fighters during SF, then an area (radius 70), push 50 | Int 35 / Prec 10 |
 | Time Slip | 10 / 4 / 14 | | No hitbox; 8 s buff: attacks and Specials 40% faster (SF and RF), +25% movement | Int 50 / Dex 20 |
+| Frost Flurry | 6 / 20 / 0 → 3 / 4 / 28 | 40 with the Kris (5 × 5 + 15) | Steps in 30 px; re-hits every 4 frames (50%), then a finisher (150%) with push 100 | Int 10 / Prec 15 |
+| Hail of Knives | 14 / 2 / 30 | 36 (6 × 6) | Beam: 640 px/s, 42 frames (448 px), radius 18, 6 hits every 4 frames, carries the target | Int 25 / Prec 20 |
+| Frozen Waltz | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 5 / 30 | 38 with the Spellblade (10 + 10 + 18) | Steps in 40 px; three cuts chained by follow-ups, the last pushes 100 | Int 20 / Prec 25 |
+| Winter Moon | 16 / 2 / 32 | 40 (4 × 10) | Wave: 520 px/s, 48 frames (416 px), radius 28, 4 hits every 5 frames | Int 40 / Prec 30 |
 
 Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (punishable if blocked, but not by everything).
 
@@ -195,6 +227,8 @@ Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (pun
 | Rage Grab | 6 / 16 / 12 | 22 | Dash-in up to 176 px, stops on contact, pulls in (−30), hitstun 52 for a heavy follow-up; Enraged on contact | Str 60 |
 | Cataclysm | 16 / 30 / 30 | 50 (5 × 10) | Area (radius 140), pulls in (−10), re-hits every 6 frames | Str 60 |
 | Starfall | 16 / 36 / 30 | 54 (6 × 9) | Area (radius 150), re-hits every 6 frames, push 4 | Int 65 |
+| Absolute Zero | 12 / 6 / 22 | 28 + a full gatling | Area (radius 130), no push, hitstun 70: 43 frames of advantage, a full gatling from up close | Int 35 / Prec 35 |
+| Nightfall Execution | 6 / 14 / 14 | 250% (Spellblade 30) + a heavy | Dash-in up to 220 px, stops on contact, pulls in (−20), hitstun 52; Wraith Veil on contact (15 s: action speed 125%, movement 130%, costs × 60%) | Int 30 / Prec 40 |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.
 
@@ -221,6 +255,10 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Spellweave Gloves (Arcane, Normal) _Proposed_ | Arcane | Gloves | Int 10 | | 25 | 1 |
 | Arcane Robe (Arcane, Normal) _Proposed_ | Arcane | Chest | Int 40 | | 100 | 6 |
 | Arcane Leggings (Arcane, Normal) _Proposed_ | Arcane | Pants | Int 25 | | 60 | 3 |
+| Shadowweave Cowl (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Helm | Int 10 | | 25 | 1 |
+| Shadowweave Wraps (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Gloves | Int 5 | | 15 | 1 |
+| Shadowweave Coat (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Chest | Int 30 | | 60 | 4 |
+| Shadowweave Leggings (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Pants | Int 20 | | 40 | 2 |
 
 - **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence. A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).

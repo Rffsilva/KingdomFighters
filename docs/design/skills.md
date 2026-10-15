@@ -168,3 +168,42 @@ New Skills from this rebuild are in bold. The Wizard no longer has Fireball and 
 | **Starfall** | Magic | 16 / 36 / 30 | 6 × 9 | Stars rain on a **huge area** around the Wizard (radius 150), hitting every 6 frames. |
 
 Requirements of every Skill are in [balance.md](../content/balance.md).
+
+### Assassin preset (prototype)
+A third preset (2026-10-15): the **Assassin**, a magic assassin who freezes, strikes and vanishes. Level 30, 145 stat points, every number **Proposed**. Data: `data/presets/assassin.tres`.
+
+| | Assassin |
+|---|---|
+| **Stats** | Int 55, Prec 45, Dex 30, End 15 |
+| **Armor** | Shadowweave set (Arcane stand-in): Barrier 140 |
+| **Weight / capacity** | 17 / 49 |
+| **Set 1** | Rimeblood Kris + Rimeblood Kris (Ritual Daggers) |
+| Specials | **Rime Knife**, **Shadow Step**, **Hoarfrost Sigil** |
+| Supers, Ultimate | **Frost Flurry**, **Hail of Knives**; **Absolute Zero** |
+| **Set 2** | Gloamfrost Spellblade |
+| Specials | **Frost Crescent**, **Wraith Thrust**, **Shatter** |
+| Supers, Ultimate | **Frozen Waltz**, **Winter Moon**; **Nightfall Execution** |
+| **Also learned** | Spark, Magic Missile, Retreating Shot, Blink; Mirror Step, Time Slip; Singularity |
+
+Set 1 is the knife-thrower and trickster (throws, a vanishing strike, a freezing trap); set 2 the spell-swordsman (blade waves, a teleport thrust, a shattering burst). New Skills are in bold. Freezes and chills are their **look** (Ice) and long hitstuns: no slow or freeze status exists.
+
+| Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|---|
+| **Rime Knife** | Ranged | 10 / 2 / 14 | 25 | 10 | 100% of the weapon | Light | A thrown ice knife (780 px/s, 24 frames: 312 px). |
+| **Shadow Step** | Magic | 4 / 10 / 18 | 30 | 12 | 8 | Medium | Vanishes **150 px** forward **through fighters**, cutting on the way (reach 14, half width 22); **invulnerable for 6 frames** (SF + 2). Ends behind the target. Hitstun 24. |
+| **Hoarfrost Sigil** | Magic | 16 / 2 / 18 | 30 | 12 | 12 | Medium | A frost sigil on a spot **110 px ahead** (radius 20) for 1.5 s; it **freezes** whoever steps in (hitstun 34, no push). |
+| **Frost Crescent** | Magic | 14 / 2 / 18 | 28 | 12 | 2 × 7 | Medium | A crescent of ice off the blade (480 px/s, 40 frames: 320 px, radius 16) that hits **twice** (8 frames apart). |
+| **Wraith Thrust** | Ranged | 8 / 4 / 22 | 30 | 14 | 140% of the weapon | Medium | A teleport thrust: rushes **150 px**, stops on contact, **invulnerable during SF**; push 40. |
+| **Shatter** | Magic | 12 / 4 / 24 | 35 | 14 | 18 | Heavy | Ice bursts **all around** (radius 60), push 50. |
+
+| Super | Type | SF / AF / RF | Damage | What it does |
+|---|---|---|---|---|
+| **Frost Flurry** | Ranged | 6 / 20 / 0 → 3 / 4 / 28 | 5 × 50% + 150% (Kris: 5 × 5 + 15) | Steps in 30 px and stabs every 4 frames, then the **Shattering Stab** finisher sends the target 100 px away. |
+| **Hail of Knives** | Magic | 14 / 2 / 30 | 6 × 6 | A stream of ice knives (640 px/s, 42 frames: 448 px, radius 18), 6 hits every 4 frames, carrying the target. |
+| **Frozen Waltz** | Ranged | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 5 / 30 | 80% + 80% + 150% (Spellblade: 10 + 10 + 18) | Steps in 40 px into three sword cuts chained by follow-ups; the last pushes 100. |
+| **Winter Moon** | Magic | 16 / 2 / 32 | 4 × 10 | A huge crescent wave (520 px/s, 48 frames: 416 px, radius 28), 4 hits every 5 frames. |
+
+| Ultimate | Type | SF / AF / RF | Damage | What it does |
+|---|---|---|---|---|
+| **Absolute Zero** | Magic | 12 / 6 / 22 | 28 | Everything **around** the user freezes (radius 130, no push) with **hitstun 70**: from up close, time to walk in and land a full gatling. |
+| **Nightfall Execution** | Ranged | 6 / 14 / 14 | 250% of the weapon (Spellblade 30) | Dashes up to **220 px**, stops on contact, pulls in (−20), **hitstun 52** for a heavy follow-up; on contact, the **Wraith Veil** buff: 15 s, attacks and Specials 25% faster (SF and RF), +30% movement, costs −40%. |

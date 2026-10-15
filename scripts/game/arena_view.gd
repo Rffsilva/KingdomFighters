@@ -35,10 +35,17 @@ const ACTION_DAMAGE_TYPES := {
 	&"spark": &"arcane", &"repulse": &"arcane", &"mana_surge": &"arcane", &"arcane_beam": &"arcane",
 	&"arcane_lance": &"arcane", &"prismatic_ray": &"arcane", &"mirror_step": &"arcane", &"time_slip": &"arcane",
 	&"starfall": &"arcane",
+	&"rimeblood_kris_light": &"pierce", &"rimeblood_kris_medium": &"ice", &"rimeblood_kris_heavy": &"ice",
+	&"gloamfrost_spellblade_light": &"slash", &"gloamfrost_spellblade_medium": &"pierce",
+	&"gloamfrost_spellblade_heavy": &"ice", &"rime_knife": &"ice", &"shadow_step": &"arcane",
+	&"hoarfrost_sigil": &"ice", &"frost_crescent": &"ice", &"wraith_thrust": &"pierce", &"shatter": &"ice",
+	&"frost_flurry": &"ice", &"frost_flurry_finisher": &"ice", &"hail_of_knives": &"ice",
+	&"frozen_waltz": &"ice", &"frozen_waltz_second": &"ice", &"frozen_waltz_finale": &"ice",
+	&"winter_moon": &"ice", &"absolute_zero": &"ice", &"nightfall_execution": &"slash",
 }
 ## Projectiles drawn as arrows (a shaft and a head) instead of a glowing ball.
 const ARROWS := [&"hunting_bow_light", &"hunting_bow_medium", &"hunting_bow_heavy", &"retreating_shot",
-	&"pinning_shot"]
+	&"pinning_shot", &"rimeblood_kris_medium", &"rime_knife"]
 ## Multi-hit projectiles at least this fast (px/s) are drawn as beams, with a trail.
 const BEAM_MIN_SPEED := 300
 ## Buff auras by buff id: a damage type, or a buff color of the ArtStyle.
