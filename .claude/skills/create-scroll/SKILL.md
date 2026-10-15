@@ -15,7 +15,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 |---|---|
 | Archetype | Scholar (Intelligence / Spirit) |
 | Types | Magic and Holy |
-| Hands | One-handed |
+| Hands | One-handed (the Scholar's one-handed weapon; Tomes are the two-handed one) |
 | Base damage | 8 (7.5 rounded up) |
 | Scaling (default) | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 |
 | Weight (default) | 1 (**Proposed**) |

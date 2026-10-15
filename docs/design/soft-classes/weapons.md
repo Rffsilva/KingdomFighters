@@ -235,11 +235,11 @@ A **magic assassin** (decided 2026-10-15): magic and cunning to kill their targe
 
 ### Intelligence / Spirit (Scholar)
 
-**Tomes**
-- **Types**: Magic and Holy. **One-handed**. **Base damage**: 7.5.
+**Tomes** (the Scholar's two-handed weapon, decided 2026-10-15)
+- **Types**: Magic and Holy. **Two-handed**. **Base damage**: 9.
 - **Move set** (**Proposed**): light a page flick (short melee), medium a short arcane bolt (Magic), heavy a sacred glyph that bursts around the user (Holy); LT a parry.
 
-**Scrolls**
+**Scrolls** (the Scholar's one-handed weapon, decided 2026-10-15)
 - **Types**: Magic and Holy. **One-handed**. **Base damage**: 7.5.
 - **Move set** (**Proposed**): light a scroll swat, medium a mid-range sacred burst, heavy a long, slow-starting beam (multi-hit projectile); LT a parry.
 

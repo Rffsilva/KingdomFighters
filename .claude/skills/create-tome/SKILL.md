@@ -1,6 +1,6 @@
 ---
 name: create-tome
-description: Create a new Tome for Kingdom Fighters (Scholar, Intelligence / Spirit; Magic and Holy; one-handed) from a plain description, including its base damage, scaling, weight, the Tomes' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a tome, a book, a grimoire, a codex or a holy book, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+description: Create a new Tome for Kingdom Fighters (Scholar, Intelligence / Spirit; Magic and Holy; two-handed) from a plain description, including its base damage, scaling, weight, the Tomes' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a tome, a book, a grimoire, a codex or a holy book, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
 ---
 
 # Create a Tome
@@ -15,8 +15,8 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 |---|---|
 | Archetype | Scholar (Intelligence / Spirit) |
 | Types | Magic and Holy |
-| Hands | One-handed |
-| Base damage | 8 (7.5 rounded up) |
+| Hands | Two-handed (the Scholar's two-handed weapon; Scrolls are the one-handed one) |
+| Base damage | 9 (two-handed Magic and Holy) |
 | Scaling (default) | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 |
 | Weight (default) | 2 (**Proposed**) |
 
@@ -31,6 +31,7 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 ## Family notes
 
 - The glyph sets `scaling_type` Holy; the bolt uses Magic (the first type).
+- Two-handed: set `two_handed = true`. No off-hand combos to check; the sim adds the two-handed +20% to its scalings.
 
 ## Steps
 
