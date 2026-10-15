@@ -1,0 +1,488 @@
+extends SceneTree
+## Headless tests for the Druid preset: its weapons (Thornroot Cudgel,
+## Elderthorn Spear), its Skills and its Barkhide armor. Run with:
+##   godot --headless --path . --script res://tests/test_druid.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const DRUID: FighterStats = preload("res://data/presets/druid.tres")
+const CLUB: WeaponData = preload("res://data/weapons/club/club.tres")
+const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
+const CUDGEL: WeaponData = preload("res://data/weapons/thornroot_cudgel/thornroot_cudgel.tres")
+const ELDERTHORN: WeaponData = preload("res://data/weapons/elderthorn_spear/elderthorn_spear.tres")
+const THORN_LASH: ActionData = preload("res://data/specials/thorn_lash.tres")
+const ROOTS: ActionData = preload("res://data/specials/entangling_roots.tres")
+const BRIAR_WARD: ActionData = preload("res://data/specials/briar_ward.tres")
+const POUNCE: ActionData = preload("res://data/specials/feral_pounce.tres")
+const BLIGHTSPORE: ActionData = preload("res://data/specials/blightspore.tres")
+const BARKSKIN: ActionData = preload("res://data/specials/barkskin.tres")
+const BEAR_FORM: ActionData = preload("res://data/supers/bear_form.tres")
+const BRIARS: ActionData = preload("res://data/supers/strangling_briars.tres")
+const STAMPEDE: ActionData = preload("res://data/supers/spirit_stampede.tres")
+const IMPALER: ActionData = preload("res://data/supers/heartwood_impaler.tres")
+const WRATH: ActionData = preload("res://data/supers/wrath_of_the_wild.tres")
+const PRIMAL_HUNT: ActionData = preload("res://data/supers/primal_hunt.tres")
+const REBIRTH: ActionData = preload("res://data/supers/rebirth_of_the_grove.tres")
+const CROWN: ArmorData = preload("res://data/armor/barkhide/antler_crown.tres")
+const GLOVES: ArmorData = preload("res://data/armor/barkhide/rootbound_gloves.tres")
+const HAUBERK: ArmorData = preload("res://data/armor/barkhide/barkhide_hauberk.tres")
+const LEGGINGS: ArmorData = preload("res://data/armor/barkhide/mossweave_leggings.tres")
+
+var _failures: Array[String] = []
+var _current := ""
+
+
+func _init() -> void:
+	var tests: Array[Callable] = [
+		test_druid_preset_is_a_level_30_strength_intelligence_build,
+		test_druid_sets_use_their_own_skills,
+		test_druid_weapons_are_melee_and_magic_hybrids,
+		test_druid_weapons_full_gatling_is_a_true_combo,
+		test_thorn_lash_reaches_far_and_pulls_in,
+		test_entangling_roots_strike_ahead_and_link_a_lash,
+		test_briar_ward_hits_all_around_three_times,
+		test_feral_pounce_leaps_in_and_stops_on_contact,
+		test_blightspore_drifts_and_hits_four_times,
+		test_barkskin_shrugs_off_light_hits,
+		test_bear_form_mauls_then_adds_claw_damage,
+		test_strangling_briars_drag_the_target_in,
+		test_spirit_stampede_carries_the_target,
+		test_heartwood_impaler_lunges_then_bursts,
+		test_wrath_of_the_wild_is_invulnerable_and_blesses_on_contact,
+		test_primal_hunt_dashes_in_and_a_heavy_follows,
+		test_rebirth_of_the_grove_heals_and_blasts,
+		test_barkhide_set_gives_defense_and_barrier,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	if _failures.is_empty():
+		print("All %d tests passed." % tests.size())
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		print("%d of %d checks failed." % [_failures.size(), tests.size()])
+		quit(1)
+
+
+# --- Helpers ---
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+## The player with the Druid's weapons and Skills, its stats at 0 so damage
+## stays unscaled, on weapon set `set` (0 or 1); a dummy (no AI) `gap` px
+## away (body edge to body edge), to the east, or to the west if `gap` < 0.
+## The Super gauge starts full.
+func _druid_sim(set: int, gap: int) -> CombatSim:
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	var player: FighterStats = PLAYER.duplicate()
+	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
+			"specials_2", "supers_2", "ultimate_2", "dodge"]:
+		player.set(field, DRUID.get(field))
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	var d := player.body_radius + dummy.body_radius + absi(gap)
+	sim.add_fighter(dummy, Vector2i(d if gap >= 0 else -d, 0), 4 if gap >= 0 else 0)
+	var f := sim.fighters[0]
+	f.weapon_set = set
+	f.super_milli = sim.super_max_milli(f)
+	return sim
+
+
+func _input(button := "", dir := Facing.NONE) -> SimInput:
+	var input := SimInput.new()
+	input.move_dir = dir
+	input.light_attack = button == "light"
+	input.medium_attack = button == "medium"
+	input.heavy_attack = button == "heavy"
+	input.defense = button == "defense"
+	input.dodge = button == "dodge"
+	input.special_x = button == "x"
+	input.special_b = button == "b"
+	input.special_y = button == "y"
+	input.super_1 = button == "s1"
+	input.super_2 = button == "s2"
+	input.ultimate = button == "ult"
+	input.weapon_swap = button == "swap"
+	return input
+
+
+## Steps the sim. `schedule` maps tick -> [player input, dummy input].
+func _run(sim: CombatSim, ticks: int, schedule := {}) -> Array[Dictionary]:
+	var all_events: Array[Dictionary] = []
+	for _i in ticks:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		if schedule.has(sim.tick):
+			var entry: Array = schedule[sim.tick]
+			for k in entry.size():
+				if entry[k] != null:
+					inputs[k] = entry[k]
+		sim.step(inputs)
+		all_events.append_array(sim.events)
+	return all_events
+
+
+func _hits(events: Array[Dictionary]) -> int:
+	return events.filter(func(e): return e.type == "hit").size()
+
+
+func _lost(f: FighterState) -> int:
+	return f.max_health() - f.health()
+
+
+# --- The preset ---
+
+func test_druid_preset_is_a_level_30_strength_intelligence_build() -> void:
+	_check(CATALOG.presets.has(DRUID), "the Druid is in the Presets tab")
+	_check(DRUID.display_name == "Druid" and DRUID.level == 30, "a level 30 Druid")
+	_check(DRUID.stat_points_spent() == 145, "145 stat points (got %d)" % DRUID.stat_points_spent())
+	_check(DRUID.strength == 50 and DRUID.intelligence == 50 and DRUID.endurance == 30 and DRUID.dexterity == 15,
+		"Strength and Intelligence 50, Endurance 30, Dexterity 15")
+	_check(DRUID.weapon == CUDGEL and DRUID.off_hand == CUDGEL, "set 1: two Thornroot Cudgels")
+	_check(DRUID.weapon_2 == ELDERTHORN and DRUID.off_hand_2 == null, "set 2: the Elderthorn Spear")
+	_check(DRUID.helm == CROWN and DRUID.gloves == GLOVES and DRUID.chest == HAUBERK and DRUID.pants == LEGGINGS,
+		"wears the Barkhide set")
+	var learned := DRUID.learned_specials + DRUID.learned_supers + DRUID.learned_ultimates
+	for a in learned:
+		_check(a.requirements_met(DRUID), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
+	_check(WRATH.requires_strength == 50 and WRATH.requires_intelligence == 50,
+		"Wrath of the Wild is a tier V Skill the Druid just meets")
+
+
+func test_druid_sets_use_their_own_skills() -> void:
+	for set in 2:
+		var sim := _druid_sim(set, 400)
+		var f := sim.fighters[0]
+		var skills: Array[ActionData] = []
+		skills.append_array(f.specials())
+		skills.append_array(f.supers())
+		skills.append(f.ultimate())
+		_check(skills.size() == 6 and not skills.has(null), "set %d: 3 Specials, 2 Supers and an Ultimate" % (set + 1))
+		for a in skills:
+			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
+			_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC],
+				"%s is a Druid type (Melee or Magic)" % a.display_name)
+	_check(DRUID.specials == [THORN_LASH, ROOTS, BRIAR_WARD] and DRUID.specials_2 == [POUNCE, BLIGHTSPORE, BARKSKIN],
+		"roots and thorns on the cudgels, beast and blight on the spear")
+	_check(DRUID.supers == [BEAR_FORM, BRIARS] and DRUID.supers_2 == [STAMPEDE, IMPALER], "the Supers of each set")
+	_check(DRUID.ultimate == WRATH and DRUID.ultimate_2 == PRIMAL_HUNT, "the Ultimate of each set")
+
+
+# --- Weapons ---
+
+func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
+	for entry in [[CUDGEL, CLUB, 13, 5, false], [ELDERTHORN, SPEAR, 15, 6, true]]:
+		var w: WeaponData = entry[0]
+		var family: WeaponData = entry[1]
+		_check(w.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC],
+			"%s is Melee and Magic" % w.display_name)
+		_check(w.damage == entry[2] and w.weight == entry[3] and w.two_handed == entry[4],
+			"%s: base damage %d, weight %d" % [w.display_name, entry[2], entry[3]])
+		for sc in [w.melee_scaling, w.magic_scaling]:
+			_check(sc.strength == 60 and sc.intelligence == 60 and sc.precision == 0 and sc.spirit == 0,
+				"%s scales 60 / 60 with Strength and Intelligence" % w.display_name)
+		_check(w.light_attack == family.light_attack and w.medium_attack == family.medium_attack
+			and w.heavy_attack == family.heavy_attack and w.defense == family.defense,
+			"%s shares the %s's move set" % [w.display_name, family.display_name])
+	_check(CUDGEL.attack_damage(CUDGEL.light_attack) == 8, "a cudgel light deals 8 at 0 stats")
+	_check(ELDERTHORN.attack_damage(ELDERTHORN.heavy_attack) == 27, "a spear heavy deals 27 at 0 stats")
+
+
+## Light, medium, heavy (RB pressed again continues the chain): the dummy
+## never leaves hitstun. On the cudgels the medium comes from the off hand
+## (the same cudgel).
+func test_druid_weapons_full_gatling_is_a_true_combo() -> void:
+	for set in 2:
+		var sim := _druid_sim(set, 10)
+		var f := sim.fighters[0]
+		var dummy := sim.fighters[1]
+		var w: WeaponData = [CUDGEL, ELDERTHORN][set]
+		var light := w.light_attack
+		var medium := w.medium_attack
+		var heavy := w.heavy_attack
+		var light_hit := light.startup
+		var medium_hit := light_hit + light.hitstop + medium.startup
+		var schedule := {
+			0: [_input("light"), null],
+			light_hit + 1: [_input("light"), null],
+			medium_hit + 1: [_input("light"), null],
+		}
+		var total := w.attack_damage(light) + w.attack_damage(medium) + w.attack_damage(heavy)
+		var escaped := false
+		for _i in 120:
+			_run(sim, 1, schedule)
+			if _lost(dummy) == total:
+				break
+			if sim.tick > light_hit and dummy.status != FighterState.Status.HITSTUN:
+				escaped = true
+		_check(f.moveset == w or f.main_hand() == w, "%s in hand" % w.display_name)
+		_check(not escaped, "%s: the dummy stays in hitstun until the heavy hits" % w.display_name)
+		_check(_lost(dummy) == total, "%s: all three attacks hit (%d of %d)" % [w.display_name, _lost(dummy), total])
+
+
+# --- Specials ---
+
+func test_thorn_lash_reaches_far_and_pulls_in() -> void:
+	var vine := THORN_LASH.projectile
+	var reach := vine.speed * vine.lifetime / 60
+	_check(reach == 168, "the vine lashes out 168 px")
+	var sim := _druid_sim(0, 120)
+	var dummy := sim.fighters[1]
+	var before := sim.gap_px(sim.fighters[0], dummy)
+	var events := _run(sim, 40, {0: [_input("x"), null]})
+	_check(_hits(events) == 1 and _lost(dummy) == THORN_LASH.damage,
+		"the lash hits 120 px away for %d" % THORN_LASH.damage)
+	var after := sim.gap_px(sim.fighters[0], dummy)
+	_check(after <= before + THORN_LASH.push_distance + 2,
+		"the thorns drag the target in (gap %d -> %d)" % [before, after])
+	var far := _druid_sim(0, 200)
+	_run(far, 40, {0: [_input("x"), null]})
+	_check(_lost(far.fighters[1]) == 0, "out of reach at 200 px")
+
+
+func test_entangling_roots_strike_ahead_and_link_a_lash() -> void:
+	var p := ROOTS.projectile
+	_check(p.speed * p.lifetime / 60 == 220, "the roots race 220 px along the ground")
+	var mid := _druid_sim(0, 150)
+	_run(mid, 60, {0: [_input("b"), null]})
+	_check(_lost(mid.fighters[1]) == ROOTS.damage, "the roots catch a target 150 px away")
+	var far := _druid_sim(0, 260)
+	_run(far, 80, {0: [_input("b"), null]})
+	_check(_lost(far.fighters[1]) == 0, "not one 260 px away")
+	# Rooted (hitstun 36): the Thorn Lash links.
+	var sim := _druid_sim(0, 60)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var rooted := false
+	var escaped := false
+	var most := 0
+	var lashed := false
+	for _i in 120:
+		var schedule := {0: [_input("b"), null]}
+		lashed = lashed or player.action == THORN_LASH
+		if rooted and not lashed:
+			schedule[sim.tick] = [_input("x"), null]
+		_run(sim, 1, schedule)
+		most = maxi(most, dummy.combo_hits)
+		if dummy.status == FighterState.Status.HITSTUN:
+			rooted = true
+		elif rooted and most < 2:
+			escaped = true
+	_check(rooted, "the roots hit")
+	_check(not escaped and most >= 2, "roots, Thorn Lash: a 2-hit combo (got %d)" % most)
+	_check(_lost(dummy) == ROOTS.damage + THORN_LASH.damage, "both hit (lost %d)" % _lost(dummy))
+
+
+func test_briar_ward_hits_all_around_three_times() -> void:
+	var sim := _druid_sim(0, 10)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var events := _run(sim, BRIAR_WARD.total_frames() + 20, {0: [_input("y"), null]})
+	_check(_hits(events) == 3, "3 hits on a target in front (got %d)" % _hits(events))
+	_check(_lost(dummy) == 3 * BRIAR_WARD.damage, "3 × %d damage" % BRIAR_WARD.damage)
+	_check(player.pos.x > 0, "the Druid strides forward inside the thorns")
+	var behind := _druid_sim(0, -10)
+	var hits := _hits(_run(behind, BRIAR_WARD.total_frames() + 20, {0: [_input("y"), null]}))
+	_check(hits >= 1, "the ring also catches a target behind (got %d hits)" % hits)
+
+
+func test_feral_pounce_leaps_in_and_stops_on_contact() -> void:
+	var sim := _druid_sim(1, 90)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	_run(sim, POUNCE.total_frames() + 20, {0: [_input("x"), null]})
+	_check(_lost(dummy) == ELDERTHORN.attack_damage(POUNCE), "the pounce lands from 90 px for %d"
+		% ELDERTHORN.attack_damage(POUNCE))
+	_check(player.pos.x < POUNCE.move_distance * CombatSim.UNITS_PER_PX, "and stops on contact")
+	var whiff := _druid_sim(1, 400)
+	_run(whiff, POUNCE.total_frames() + 2, {0: [_input("x"), null]})
+	_check(whiff.fighters[0].pos.x == POUNCE.move_distance * CombatSim.UNITS_PER_PX,
+		"a whiff leaps the full %d px" % POUNCE.move_distance)
+
+
+func test_blightspore_drifts_and_hits_four_times() -> void:
+	var p := BLIGHTSPORE.projectile
+	_check(p.speed * p.lifetime / 60 == 300, "the cloud drifts 300 px")
+	var sim := _druid_sim(1, 150)
+	var events := _run(sim, 200, {0: [_input("b"), null]})
+	_check(_hits(events) == 4, "4 hits (got %d)" % _hits(events))
+	_check(_lost(sim.fighters[1]) == 4 * BLIGHTSPORE.damage, "4 × %d damage" % BLIGHTSPORE.damage)
+
+
+func test_barkskin_shrugs_off_light_hits() -> void:
+	var sim := _druid_sim(1, 10)
+	var player := sim.fighters[0]
+	_run(sim, BARKSKIN.startup + 1, {0: [_input("y"), null]})
+	_check(player.buff == BARKSKIN.self_buff and player.buff.poise_bonus == 1, "Barkskin is on (+1 poise)")
+	_run(sim, BARKSKIN.total_frames())
+	# A cudgel's light poise: Barkskin ignores it.
+	sim.fighters[1].stats.weapon = CUDGEL
+	var strike := CUDGEL.light_attack
+	var flinched := false
+	for _i in strike.total_frames() + 5:
+		_run(sim, 1, {sim.tick: [null, _input("light", 4)]})
+		flinched = flinched or player.status == FighterState.Status.HITSTUN
+	_check(_lost(player) > 0, "the light hit landed")
+	_check(not flinched, "but the Druid didn't flinch")
+
+
+# --- Supers ---
+
+func test_bear_form_mauls_then_adds_claw_damage() -> void:
+	var sim := _druid_sim(0, 20)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	_run(sim, BEAR_FORM.total_frames() + 2, {0: [_input("s1"), null]})
+	_check(_lost(dummy) == BEAR_FORM.damage, "the maul hits for %d" % BEAR_FORM.damage)
+	_check(player.buff == BEAR_FORM.self_buff, "Bear Form is on")
+	_check(sim.super_max_milli(player) - player.super_milli == CONFIG.super_bar_size * 1000, "1 bar spent")
+	# A cudgel light, in Bear Form, adds the claws' bonus damage.
+	_run(sim, 60)
+	dummy.pos = player.pos + Vector2i(player.stats.body_radius + dummy.stats.body_radius + 10, 0) * CombatSim.UNITS_PER_PX
+	var before := dummy.health()
+	_run(sim, CUDGEL.light_attack.startup + 2, {sim.tick: [_input("light"), null]})
+	_check(before - dummy.health() == CUDGEL.attack_damage(CUDGEL.light_attack) + BEAR_FORM.self_buff.hit_bonus_damage,
+		"a light deals %d + %d" % [CUDGEL.attack_damage(CUDGEL.light_attack), BEAR_FORM.self_buff.hit_bonus_damage])
+	var invulnerable := true
+	var check := _druid_sim(0, 400)
+	_run(check, 1, {0: [_input("s1"), null]})
+	for t in BEAR_FORM.startup - 1:
+		invulnerable = invulnerable and check.fighters[0].is_invulnerable()
+		_run(check, 1)
+	_check(invulnerable, "invulnerable during SF")
+
+
+func test_strangling_briars_drag_the_target_in() -> void:
+	var p := BRIARS.projectile
+	var sim := _druid_sim(0, p.spawn_distance - 50)
+	var dummy := sim.fighters[1]
+	var x := dummy.pos.x
+	var events := _run(sim, 90, {0: [_input("s2"), null]})
+	_check(_hits(events) == p.max_hits, "%d hits (got %d)" % [p.max_hits, _hits(events)])
+	_check(_lost(dummy) == p.max_hits * BRIARS.damage, "%d damage" % (p.max_hits * BRIARS.damage))
+	_check(dummy.pos.x < x, "the briars drag the target toward the Druid")
+
+
+func test_spirit_stampede_carries_the_target() -> void:
+	var sim := _druid_sim(1, 200)
+	var dummy := sim.fighters[1]
+	var x := dummy.pos.x
+	var events := _run(sim, 90, {0: [_input("s1"), null]})
+	var hits := STAMPEDE.projectile.max_hits
+	_check(_hits(events) == hits, "%d hits from 200 px (got %d)" % [hits, _hits(events)])
+	_check(_lost(dummy) == hits * STAMPEDE.damage, "%d damage" % (hits * STAMPEDE.damage))
+	_check(dummy.pos.x > x, "the herd carries the target away")
+
+
+func test_heartwood_impaler_lunges_then_bursts() -> void:
+	var burst := IMPALER.next_action
+	_check(burst and burst.is_gauge_move and burst.poise == IMPALER.poise and burst.required_class == IMPALER.required_class,
+		"the Thornburst is a follow-up of the same type and poise")
+	var sim := _druid_sim(1, 60)
+	var dummy := sim.fighters[1]
+	var events := _run(sim, 120, {0: [_input("s2"), null]})
+	var bursts := (burst.active - 1) / burst.rehit_interval + 1
+	_check(_hits(events) == 1 + bursts, "the thrust and %d thorn bursts (got %d)" % [bursts, _hits(events)])
+	var total := ELDERTHORN.attack_damage(IMPALER) + bursts * ELDERTHORN.attack_damage(burst)
+	_check(_lost(dummy) == total, "%d damage with the spear (got %d)" % [total, _lost(dummy)])
+
+
+# --- Ultimates ---
+
+func test_wrath_of_the_wild_is_invulnerable_and_blesses_on_contact() -> void:
+	var sim := _druid_sim(0, 100)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	player.mana_milli = 0
+	var invulnerable := true
+	var events: Array[Dictionary] = []
+	events.append_array(_run(sim, 1, {0: [_input("ult"), null]}))
+	_check(player.action == WRATH, "the Wrath starts")
+	while player.action == WRATH and player.action_tick < WRATH.startup + WRATH.active:
+		invulnerable = invulnerable and player.is_invulnerable()
+		events.append_array(_run(sim, 1))
+	_check(invulnerable, "invulnerable through SF and AF")
+	events.append_array(_run(sim, 40))
+	var hits := (WRATH.active - 1) / WRATH.rehit_interval + 1
+	_check(_hits(events) == hits, "%d hits on a target 100 px away (got %d)" % [hits, _hits(events)])
+	_check(_lost(dummy) == hits * WRATH.damage, "%d damage" % (hits * WRATH.damage))
+	_check(player.buff == WRATH.contact_buff, "Wild Heart on contact")
+	_check(player.mana_milli >= (player.max_mana() - 5) * 1000, "Mana refilled")
+	var whiff := _druid_sim(0, 400)
+	_run(whiff, WRATH.total_frames() + 2, {0: [_input("ult"), null]})
+	_check(whiff.fighters[0].buff == null, "no Wild Heart on a whiff")
+
+
+func test_primal_hunt_dashes_in_and_a_heavy_follows() -> void:
+	var sim := _druid_sim(1, 150)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var caught := false
+	var escaped := false
+	var heavy_pressed := false
+	var most := 0
+	for _i in 150:
+		var schedule := {0: [_input("ult"), null]}
+		if (caught and not heavy_pressed and player.action == PRIMAL_HUNT
+				and player.action_tick == PRIMAL_HUNT.total_frames() - 1):
+			schedule[sim.tick] = [_input("heavy"), null]
+			heavy_pressed = true
+		_run(sim, 1, schedule)
+		most = maxi(most, dummy.combo_hits)
+		if dummy.status == FighterState.Status.HITSTUN:
+			caught = true
+		elif caught and most < 2:
+			escaped = true
+	_check(caught, "the hunt caught the target 150 px away")
+	_check(player.buff == PRIMAL_HUNT.contact_buff, "Alpha's Fury on contact")
+	_check(not escaped and most >= 2, "hunt, spear heavy: a 2-hit combo (got %d)" % most)
+	var whiff := _druid_sim(1, 600)
+	_run(whiff, PRIMAL_HUNT.total_frames() + 2, {0: [_input("ult"), null]})
+	_check(whiff.fighters[0].buff == null, "no Alpha's Fury on a whiff")
+
+
+func test_rebirth_of_the_grove_heals_and_blasts() -> void:
+	var sim := _druid_sim(0, 20)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	player.stats.ultimate = REBIRTH
+	player.health_milli = 100 * 1000
+	_run(sim, REBIRTH.startup + 1, {0: [_input("ult"), null]})
+	_check(player.health() == 100 + REBIRTH.heal, "heals %d (got %d)" % [REBIRTH.heal, player.health() - 100])
+	_check(_lost(dummy) == REBIRTH.damage, "and blasts the target for %d" % REBIRTH.damage)
+	_check(CATALOG.ultimates.has(REBIRTH) and DRUID.learned_ultimates.has(REBIRTH), "learned, and in the catalog")
+
+
+# --- Armor ---
+
+func test_barkhide_set_gives_defense_and_barrier() -> void:
+	var expect := [[CROWN, ArmorData.Slot.HELM, ArmorData.ArmorType.PLATE, 15, 5, 0, 6],
+		[GLOVES, ArmorData.Slot.GLOVES, ArmorData.ArmorType.ARCANE, 10, 0, 30, 1],
+		[HAUBERK, ArmorData.Slot.CHEST, ArmorData.ArmorType.PLATE, 35, 10, 0, 12],
+		[LEGGINGS, ArmorData.Slot.PANTS, ArmorData.ArmorType.ARCANE, 30, 0, 80, 4]]
+	for e in expect:
+		var piece: ArmorData = e[0]
+		_check(piece.slot == e[1] and piece.armor_type == e[2] and piece.requirement == e[3]
+			and piece.defense == e[4] and piece.barrier == e[5] and piece.weight == e[6]
+			and piece.rarity == ArmorData.Rarity.NORMAL, "%s stats" % piece.display_name)
+		_check(DRUID.meets_requirement(piece), "the Druid meets %s's requirement" % piece.display_name)
+		_check(CATALOG.armor.has(piece), "%s is in the catalog" % piece.display_name)
+	_check(DRUID.total_defense() == 15, "15 defense from the Plate pieces (got %d)" % DRUID.total_defense())
+	_check(DRUID.max_barrier() == 110, "110 Barrier from the Arcane pieces (got %d)" % DRUID.max_barrier())
+	# A strike lands softer on the Druid's bark: × 50 / (50 + 15).
+	var sim := _druid_sim(0, 10)
+	var player := sim.fighters[0]
+	player.stats.helm = CROWN
+	player.stats.chest = HAUBERK
+	player.stats.strength = 50
+	var strike := DUMMY.weapon.light_attack
+	_run(sim, strike.startup + 2, {0: [null, _input("light", 4)]})
+	var raw := DUMMY.weapon.attack_damage(strike)
+	_check(_lost(player) > 0 and _lost(player) < raw, "armor cuts the hit (%d of %d)" % [_lost(player), raw])

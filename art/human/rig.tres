@@ -236,7 +236,21 @@ attack_motions = {
 &"scripture": "tome_raise",
 &"sigil_of_judgment": "raise",
 &"forbidden_chapter": "sky",
-&"time_warp": "time_warp"
+&"time_warp": "time_warp",
+&"thorn_lash": "wand_lash",
+&"entangling_roots": "cast",
+&"briar_ward": "burst",
+&"feral_pounce": "lunge",
+&"blightspore": "focus_pulse",
+&"barkskin": "roar",
+&"bear_form": "roar",
+&"strangling_briars": "raise",
+&"spirit_stampede": "beam",
+&"heartwood_impaler": "spear_lunge",
+&"heartwood_impaler_thornburst": "thrust",
+&"wrath_of_the_wild": "sky",
+&"primal_hunt": "grab",
+&"rebirth_of_the_grove": "pray"
 }
 motions = {
 "forward": {"windup": Vector3(-0.4, 0.2, -0.6), "strike": [Vector3(1, 0, 0.05)]},

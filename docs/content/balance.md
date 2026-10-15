@@ -489,6 +489,47 @@ The medium tier: 20 defense for 28 weight (2× leather's defense for about 2.5×
 ### Gladiator balance check
 `tools/balance_sim.gd -- 10` on 2026-10-15 (AI vs AI, mean round length): Gladiator mirror 34 s (5 / 5), Barbarian vs Gladiator 29 s (the Barbarian wins 10 / 10, keeping 34% Health), Wizard vs Gladiator 48 s (the Wizard wins 7 / 10). Against a passive target the Gladiator takes 30 to 33 s (the Barbarian 21 to 25 s, the Wizard 38 to 43 s). No timeouts. Most of its damage comes from weapon attacks (about 70%).
 
+## Druid preset (2026-10-15, **Proposed**)
+The Druid's weapons, Skills and armor, for comparing later content against. Full descriptions in [skills.md](../design/skills.md#druid-preset-strength--intelligence) and [equipment-and-loot.md](../design/equipment-and-loot.md#druid-weapons-thornroot-cudgel-and-elderthorn-spear).
+
+| Weapon | Scaling per type | Weight |
+|---|---|---|
+| Thornroot Cudgel (Club move set, 1H, base 13) | Melee: Str 60, Int 60. Magic: Str 60, Int 60 | 5 |
+| Elderthorn Spear (Spear move set, 2H, base 15) | Melee: Str 60, Int 60. Magic: Str 60, Int 60 | 6 |
+
+| Special | SF / AF / RF | Mana | Stamina | Damage | Poise | Notes | Requires |
+|---|---|---|---|---|---|---|---|
+| Thorn Lash (Magic) | 12 / 3 / 16 | 25 | 10 | 8 | Light | Vine 720 px/s, 14 frames (168 px), pull −30; hitstun 22 | Str 5 / Int 5 |
+| Entangling Roots (Magic) | 16 / 4 / 20 | 35 | 12 | 10 | Medium | Ground roots 300 px/s, 44 frames (220 px), radius 20; hitstun 36 links a Thorn Lash | Str 10 / Int 15 |
+| Briar Ward (Magic) | 8 / 13 / 24 | 35 | 16 | 3 × 6 | Medium | Area (radius 80), re-hits every 6 frames, strides 40 px; hitstun 24 | Str 20 / Int 25 |
+| Feral Pounce (Melee) | 8 / 5 / 20 | 25 | 15 | 120% | Medium | Leaps 110 px, stops on contact, push 30; hitstun 28 = +4 on hit | Str 15 / Int 10 |
+| Blightspore (Magic) | 16 / 2 / 18 | 30 | 10 | 4 × 5 | Light | Cloud 120 px/s, 150 frames (300 px), radius 20, 4 hits every 12 frames | Str 10 / Int 15 |
+| Barkskin (Magic) | 14 / 4 / 16 | 35 | 10 | | | No hitbox; 8 s buff: +1 poise, 90% movement | Str 25 / Int 20 |
+
+| Super | SF / AF / RF | Total damage | Notes | Requires |
+|---|---|---|---|---|
+| Bear Form (Magic) | 12 / 6 / 22 | 16 | Area (radius 64), push 50; then a 10 s buff (hit or miss): +1 poise, +3 damage per hit, 90% movement | Str 25 / Int 20 |
+| Strangling Briars (Magic) | 14 / 2 / 30 | 35 (5 × 7) | Stationary thicket 130 px ahead (radius 56), 5 hits every 6 frames, pull −6 per hit | Str 35 / Int 35 |
+| Spirit Stampede (Magic) | 14 / 2 / 30 | 36 (4 × 9) | Herd 420 px/s, 50 frames (350 px), radius 26, 4 hits every 5 frames, carries (push 30 over 4, hitstop 0) | Str 20 / Int 25 |
+| Heartwood Impaler (Melee) | 10 / 4 / 0 → 4 / 13 / 30 | 100% + 3 × 60% (42 with the spear) | Lunge 80 px, stops on contact, hitstun 40; Thornburst reach 100, re-hits every 6 frames | Str 15 / Int 10 |
+
+| Ultimate | SF / AF / RF | Damage | Notes | Requires |
+|---|---|---|---|---|
+| Wrath of the Wild (Magic) | 16 / 36 / 30 | 54 (6 × 9) | Area (radius 160), re-hits every 6 frames, pull −6; Wild Heart on contact | Str 50 / Int 50 |
+| Primal Hunt (Melee) | 6 / 18 / 14 | 150% (23 with the spear) | Dash-in up to 200 px, stops on contact, pull −20, hitstun 52 for a heavy; Alpha's Fury on contact | Str 40 / Int 30 |
+| Rebirth of the Grove (Magic) | 12 / 6 / 26 | 22 | Area (radius 110), push 70, heals 40 | Str 20 / Int 25 |
+
+Buffs: **Barkskin** 480 frames, +1 poise, movement 90%. **Bear Form** 600 frames, +1 poise, +3 damage per hit, movement 90%. **Wild Heart** 900 frames, +1 poise, costs × 50%, refills Stamina and Mana. **Alpha's Fury** 1200 frames, movement 125%, action speed 120%, +2 damage per hit.
+
+| Armor (Barkhide stand-in) | Type | Slot | Requires | Defense | Barrier | Weight |
+|---|---|---|---|---|---|---|
+| Antler Crown | Plate | Helm | Str 15 | 5 | | 6 |
+| Rootbound Gloves | Arcane | Gloves | Int 10 | | 30 | 1 |
+| Barkhide Hauberk | Plate | Chest | Str 35 | 10 | | 12 |
+| Mossweave Leggings | Arcane | Pants | Int 30 | | 80 | 4 |
+
+Balance sim (20 rounds each, 2026-10-15): Barbarian vs Druid 35 s (12 / 8), Wizard vs Druid 42 s (the Druid wins 19 of 20, like the Barbarian against the Wizard), Druid mirror 38 s; against a passive target the Druid takes 41 to 45 s (the Wizard 39 to 43, the Barbarian 23 to 25). The first pass had a melee-range Thorn Lash, a fixed-spot Entangling Roots and a standing Briar Ward: the balance sim's random Specials whiffed so often that rounds against passive targets ran to 99 s, so the lash became a short vine projectile, the roots a ground wave and the ward a striding ring.
+
 ## Fight length and the Super gauge
 Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on average, up to **99** when both sides turtle, and **10 to 15** in a blowout (low defense, no blocking). Dealing 80% of a fighter's Health and taking 80% of your own builds **3 bars**.
 - Check them with `tools/balance_sim.gd` (`godot --headless --path . --script res://tools/balance_sim.gd -- 40`): it plays Versus rounds AI vs AI with the presets (plus Specials, which the AI doesn't cast on its own) and prints each matchup's round length, wins, Health left, gauge built and where the damage came from, then each preset against one that never fights back.
