@@ -17,6 +17,7 @@
 - Map details (Select button).
 - Seeing other players' castles in a multiplayer lobby.
 - Content lists: weapon types, Specials, Supers, Ultimates, enemies, bosses, enchants.
+- **Our own TURN relay for Online Versus** (parked 2026-10-15: the Cloudflare free plan has no TURN). Only if players report they can't connect. A login Worker and the game hook are ready in closed PR #68; they need a TURN provider (e.g. Metered's free tier, or a paid Cloudflare plan).
 
 ## Decisions Log
 Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The design docs always reflect the latest decision.
