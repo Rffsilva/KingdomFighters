@@ -77,7 +77,7 @@ Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks
 | Intelligence | Wizard | Arcane | Magic Scythes, Wands, Catalysts |
 | Precision | Fencer | Pierce | Crossbows, Rapiers, Bows |
 | Spirit | Cleric | Holy | Sceptres, Seals, Morning Stars |
-| Strength / Precision | Gladiator | Slash | Axes, Halberds |
+| Strength / Precision | Gladiator | Slash | Axes, Halberds, Swords (**Proposed**) |
 | Strength / Spirit | Crusader | Fire | Flails, Holy Shields |
 | Strength / Intelligence | Druid | Nature | Clubs, Spears |
 | Intelligence / Precision | Assassin | Ice | Crystal Knives, Spellblades |
@@ -101,10 +101,10 @@ The diagram calls the pure stats' lists **"common weapons"**: they're the usual 
 | Staff | Magic | Intelligence: Magic Scythes | Replaces Staffs in the family list (2026-10-14); the built Staff stays until a Magic Scythe is made |
 | Wand, Catalyst | Magic | Intelligence: Wands, Catalysts | |
 | Spear | Melee | Strength / Intelligence: Spears (Druid) | Moved from the Fencer (2026-10-14); gets Melee and Magic types and the Druid's stats |
-| Sacred Mace | Melee and Holy | Spirit: Morning Stars | A mace is close to a morning star; or rename it |
-| Club | Melee | Strength / Intelligence: Clubs (Druid) | |
-| Fists | Melee | ? | Neutral default, or Monk (Sacred Fists)? |
-| Arming Sword | Melee | ? | Swords aren't in the diagram. Gladiator (Slash)? |
+| Sacred Mace | Melee and Holy | Spirit: Morning Stars (**Proposed**) | Becomes the first Morning Star, dropping Melee |
+| Club | Melee | Strength / Intelligence: Clubs (Druid) | Would gain the Magic type |
+| Fists | Melee | Neutral default (**Proposed**) | The Monk's version is Sacred Fists |
+| Arming Sword | Melee | Strength / Precision: Swords (Gladiator, **Proposed**) | Would gain the Ranged type |
 | Hunting Bow | Ranged | Precision: Bows | Bows joined the Fencer (2026-10-14) |
 
 The scalings and weights of each are in [equipment-and-loot.md](../equipment-and-loot.md#weapon-types).
@@ -172,85 +172,112 @@ The user will give each weapon a unique description. To build one, these are the
 
 **Bows** (decided 2026-10-14, replace Spears in the Fencer's list)
 - The built Hunting Bow is the starting point: ranged, two-handed.
-- Still open: the three attacks, the LT defense, whether it keeps the small Dexterity scaling it has today, and one-handed vs two-handed.
+- **Proposed** (inferred 2026-10-15): **two-handed**, keeps the built Hunting Bow's three shots (Quick, Aimed, Power), each with its short bash as melee hitbox, and its small Dexterity scaling. **Defense (LT)**: a parry.
 
 ### Spirit (Cleric, Holy)
-**Sceptres**
-- A caster weapon for Holy: does it fire, heal, or empower Supers?
-- Does it build the Super gauge faster on hit?
+**Sceptres** (**Proposed**, inferred 2026-10-15)
+- **One-handed Holy caster**: the Cleric's Wand. Types: **Holy** (Spirit 100, Precision 20).
+- **Light: a short holy mace knock** (melee). **Medium: a flash of light in front of it** (short cone). **Heavy: a holy orb** (projectile, with its short melee hitbox).
+- **Unique**: its hits build the **Super gauge faster** (e.g. +25%), so Clerics reach Supers sooner.
+- **Defense (LT)**: a parry.
 
-**Seals**
-- What is a seal (a holy sigil, a stamp, a relic)? Off hand?
-- Does it place something on the ground (a holy area, a ward)?
+**Seals** (**Proposed**, inferred 2026-10-15)
+- **One-handed holy sigil**, held up like Elden Ring's seals; the slow, fully holy caster (the Cleric's Catalyst). Types: **Holy** (Spirit 100, Precision 20).
+- **Light: a quick spark** (short projectile). **Medium: a holy ward on the ground in front of it** (a short-lived area that hits anyone standing in it). **Heavy: a column of light** at mid range.
+- **Unique**: the only weapon that places a lingering area with its own attacks.
+- **Slow to attack**, like the Catalyst. **Defense (LT)**: a parry.
 
-**Morning Stars**
-- The Cleric's melee weapon. One-handed with a shield?
-- Should the Sacred Mace become a Morning Star, or be its own thing?
+**Morning Stars** (**Proposed**, inferred 2026-10-15)
+- **One-handed melee for the Cleric**, made to pair with a shield or a Sceptre. Types: **Holy** only, with its swings using the Holy scaling (Spirit 100, Strength 20), like the Staff's jab uses Magic.
+- **Light: an overhead knock. Medium: a side swing. Heavy: a smite that bursts all around** (the built Sacred Mace's Smite).
+- **The Sacred Mace becomes the first Morning Star.** Today it is Melee and Holy; as a pure Spirit weapon it would drop Melee (open: keep it as a Crusader weapon instead).
+- **Defense (LT)**: a parry. Medium speed and reach, between a Hammer and a Wand.
+
+### Hybrid weapons (decided 2026-10-15)
+- **A hybrid family's weapons have both of their stats' types** and **scale with both stats**. Each stat brings its type: **Strength → Melee, Precision → Ranged, Intelligence → Magic, Spirit → Holy**.
+- **Proposed** weights: each type weights its own stat 100 and the other stat 40 (e.g. an Axe: Melee Str 100, Prec 40; Ranged Prec 100, Str 40). Two-handed hybrids get +20% on both, as usual.
+- Each attack says which type it uses (melee swings on the first type, shots or spells on the second), and both types open their Skills (an Axe can use Melee and Ranged Skills).
 
 ### Strength / Precision (Gladiator, Slash)
-**Axes**
-- One- or two-handed, or both? Dual-wield axes?
-- Bleed on hit? A throw?
+**Axes** (**Proposed**, inferred 2026-10-15)
+- **One-handed, made to dual wield**: fast, wide slashes. Types: **Melee and Ranged**.
+- **Light: a quick slash. Medium: a wide horizontal slash** (hits two targets side by side). **Heavy: a throw**: the axe flies straight ahead and **comes back** on its own (projectile, Ranged scaling, with its short melee hitbox on the throw).
+- **Unique**: while thrown, that hand is empty until the axe returns (its next attack waits).
+- **Bleed**: parked under "Later" until status effects exist. **Defense (LT)**: a parry.
 
-**Halberds**
-- Two-handed: sweeping slashes and thrusts. Wide arcs that hit several enemies?
-- How is it different from a Spear (Druid) and a Colossal Weapon (Strength)?
+**Halberds** (**Proposed**, inferred 2026-10-15)
+- **Two-handed polearm**: the Gladiator's reach weapon. Types: **Melee and Ranged**.
+- **Light: a long thrust. Medium: a wide sweeping slash** (hits all in a wide arc). **Heavy: a lunging thrust that releases a short air slash** (Ranged scaling, travels a little past the blade).
+- **Different from a Spear** (Druid): no spells, a wider arc and a hook-and-slash style. **Different from a Colossal Weapon**: long reach with medium speed, not the slowest and hardest hitting.
+- **Defense (LT)**: a parry.
 
 ### Strength / Spirit (Crusader, Fire)
-**Flails**
-- Swinging ball on a chain: goes around shields or ignores blocks?
-- Does the heavy spin, or keep momentum between swings?
-- Fire on every hit, or only on some moves?
+**Flails** (**Proposed**, inferred 2026-10-15)
+- **One-handed ball on a chain.** Types: **Melee and Holy**, like the Flail example above (Melee Str 100, Spirit 40; Holy Spirit 100, Str 40).
+- **Light: a quick swing. Medium: an overhead swing that comes down past a shield**. **Heavy: a spin** that hits all around and keeps the momentum (holding it spins longer for Stamina).
+- **Unique**: its medium **ignores blocks** (it goes over a shield), but it can still be parried.
+- **Fire**: the heavy's spin leaves a burst of holy fire (Holy scaling). **Defense (LT)**: a parry.
 
-**Holy Shields**
-- **Magical in nature** (decided): unlike the hefty Strength shields, their attacks are magic, like spewing fire or flash attacks.
-- Does blocking with it build the Super gauge or something else for Spirit?
+**Holy Shields** (magical in nature, decided)
+- **Proposed** (inferred 2026-10-15): **one-handed shield**, Types: **Melee and Holy**. Its block is a shield block like the Round Shield.
+- **Light: a shield bash** (melee). **Medium: a flash of light from the shield's face** (short cone, Holy). **Heavy: a gout of holy fire** spewed forward (short-range projectile stream, Holy).
+- **Unique**: a **blocked hit builds the Super gauge** (Spirit's role), so turtling pays the Crusader back.
 
 ### Strength / Intelligence (Druid, Nature)
-**Clubs**
-- Already in the game (Melee). Keep today's moveset and add Nature?
-- What makes it a Druid weapon: roots, thorns, growth?
+**Clubs** (**Proposed**, inferred 2026-10-15)
+- **One-handed**, keeps today's Club moveset (light, medium, heavy swings). Types: **Melee and Magic** (adds Magic to the built Club).
+- **Nature**: the heavy's impact makes **roots burst from the ground** in front of it (a small area, Magic scaling) after the swing.
+- **Defense (LT)**: a parry.
 
 **Spears** (decided, moved here from the Fencer on 2026-10-14)
 - **Druid stats**: they scale with the Druid's Strength / Intelligence and are a Nature weapon (decided 2026-10-14, replacing the Precision scaling decided while Spears were a Fencer weapon).
 - **Melee and Magic types**: a Spear has both weapon types, each with its own scaling, so it can use **melee attacks and spells** (Melee and Magic Skills).
 - **Two-handed**: they can't be used one-handed, and **can't be used with a shield** or a second weapon.
 - **Medium: a spear swipe.** Slower than the other attacks, but good for clearing groups (area of effect).
-- Still open: the light and heavy attacks, the LT defense, whether today's prototype Spear moveset is kept, and the weights of its Melee and Magic scalings.
+- **Proposed** (inferred 2026-10-15): **light: a quick thrust; heavy: a long thrust that ends in a burst of thorns** at its tip (Magic). Keep the prototype's thrust frame data. **Defense (LT)**: a parry. Weights: Melee Str 100, Int 40; Magic Int 100, Str 40.
 
 ### Intelligence / Precision (Assassin, Ice)
-**Crystal Knives**
-- Thrown, or melee, or both? Do they come back?
-- Dual wielded? Very fast with low damage?
-- Chill / slow on hit?
+**Crystal Knives** (**Proposed**, inferred 2026-10-15)
+- **One-handed, made to dual wield**: the fastest weapon, with low damage. Types: **Magic and Ranged**.
+- **Light: a quick stab. Medium: a thrown ice shard** (fast, short range). **Heavy: a fan of three shards**.
+- **Unique**: the stabs use the Ranged scaling (Precision), the shards the Magic one. **Chill / slow** on hit is parked under "Later" until status effects exist.
+- **Defense (LT)**: a parry with a short window and fast recovery.
 
-**Spellblades**
-- A sword that casts: does each hit cost Mana, or does it fire a blade wave?
-- Does it switch between melee and spell modes?
+**Spellblades** (**Proposed**, inferred 2026-10-15)
+- **One-handed sword that casts.** Types: **Magic and Ranged**.
+- **Light: a quick slash. Medium: a thrust. Heavy: a slash that fires an ice blade wave** (projectile, Magic scaling).
+- **No Mana per hit and no mode switch**: the heavy's wave is its spell.
+- **Defense (LT)**: a parry.
 
 ### Intelligence / Spirit (Scholar, Sacred)
-**Tomes**
-- Off hand only? Does a Tome change which Specials are equipped, or empower them?
-- Does it attack at all?
+**Tomes** (**Proposed**, inferred 2026-10-15)
+- **One-handed, held in the off hand or the main hand.** Types: **Magic and Holy**.
+- **Light: a page flick** (short melee). **Medium: a short arcane bolt** (Magic). **Heavy: a sacred glyph that bursts around the user** (Holy).
+- **Unique**: it **empowers Skills**: a Tome's scalings count for Magic and Holy spells cast with the other hand's weapon too (via dual wielding), so it's the best off hand for casters.
+- **Defense (LT)**: a parry.
 
-**Scrolls**
-- Consumable feel: a strong spell with a cooldown or limited charges?
-- How is a Scroll different from a Tome?
+**Scrolls** (**Proposed**, inferred 2026-10-15)
+- **One-handed, a strong spell on a slow weapon.** Types: **Magic and Holy**.
+- **Light: a scroll swat** (melee). **Medium: a mid-range sacred burst**. **Heavy: a long, slow-starting beam** (multi-hit projectile).
+- **Different from a Tome**: the Scroll hits hard on its own but is slow; the Tome is weak but boosts spells.
+- **Defense (LT)**: a parry.
 
 ### Precision / Spirit (Monk, Lightning)
 **Sacred Fists** (decided 2026-10-14, replace Fist Weapons)
-- Built on today's Fists moveset (light, hook, heavy)?
-- Lightning on hit or only on some moves?
-- Do bare Fists become a Monk weapon too?
+- **Proposed** (inferred 2026-10-15): **wraps or gauntlets on both hands**, built on today's Fists moveset (light jab, medium hook, heavy). Types: **Ranged and Holy**, so their punches use the Ranged scaling (Precision) like the Staff's jab uses Magic. They can't use Melee Skills.
+- **Lightning**: the heavy releases a **short lightning burst** in front of it (Holy).
+- **Bare Fists stay a Neutral default** (see below), not a Monk weapon.
+- **Defense (LT)**: a parry.
 
 **Quarterstaffs** (decided 2026-10-14, replace Whips / Chains, which are dropped)
-- A Monk staff: two-handed? How is it different from a Magic Scythe (Wizard)?
-- Reach and sweeps, or fast and fluid like the rest of the Monk?
+- **Proposed** (inferred 2026-10-15): **two-handed and fast**, fluid strikes from both ends. Types: **Ranged and Holy**.
+- **Light: a quick end strike. Medium: a spinning sweep** (all around). **Heavy: a vault strike** that moves forward and hits with a lightning crack.
+- **Different from a Magic Scythe** (Wizard): fast and close, no bolts, built for long gatlings.
+- **Defense (LT)**: a parry.
 
 ### Not in the diagram yet
-**Fists (default weapon)**
-- Neutral (no scaling), or a Monk weapon like Sacred Fists?
+**Fists (default weapon)** (**Proposed**, inferred 2026-10-15)
+- **Neutral**: a stand-in for any character without a weapon, kept as built (Melee, Strength scaling). The Monk's version is Sacred Fists.
 
-**Arming Sword**
-- Which family: Gladiator (Slash), a Precision blade, or does it go away?
-- Should swords be a family of their own somewhere?
+**Arming Sword** (**Proposed**, inferred 2026-10-15)
+- **Gladiator (Slash)**: swords join the Strength / Precision family as a third weapon. Types: **Melee and Ranged** (Ranged only for scaling and Skills; all its attacks stay melee). One-handed, pairs with a shield.
