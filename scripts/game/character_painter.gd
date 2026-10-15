@@ -83,6 +83,14 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		var front_arm: Dictionary = arms[0] if _lead == RIGHT else arms[1]
 		_grip_shaft(front_arm, lead_arm, y_scale, wrist)
 		order = [lead_arm, front_arm]
+	# A shield in use (a bash, a block, a parry) is brought in front of the
+	# body, so it reads even on the far side.
+	if f.status == FighterState.Status.ACTION or f.status == FighterState.Status.BLOCKSTUN:
+		for arm in arms:
+			var held := _held_in(f, arm.side)
+			if held and held.is_shield and (f.status == FighterState.Status.BLOCKSTUN
+					or _swing_side(f, f.action) * _lead == arm.side):
+				arm.depth = maxf(arm.depth, 0.0)
 	# Arms reaching away from the camera go behind the body.
 	for arm in order:
 		if arm.depth < 0.0:
@@ -351,6 +359,15 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 	var scale := Vector2(rig.art_scale, rig.art_scale * foreshorten)
 	var origin: Vector2 = arm.shoulder
 
+	# A held weapon goes under the arm, so the mitten hand closes over its grip.
+	if weapon and not weapon.is_shield and not weapon.id in rig.off_hand_held:
+		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
+		if tex:
+			var aim: Vector2 = arm.weapon
+			var aim_scale := Vector2(rig.art_scale, rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25))
+			canvas.draw_set_transform(origin + reach * 0.85, aim.angle() - PI / 2.0, aim_scale)
+			canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, 0), tint)
+
 	var layers := ["%s/arm.png" % rig.base_folder]
 	if s.gloves:
 		layers.append("%s/%s/arm.png" % [rig.armor_folder, s.gloves.id])
@@ -372,14 +389,6 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		if tex:
 			canvas.draw_set_transform(origin + reach * 0.8, 0.0, Vector2(rig.art_scale, rig.art_scale))
 			canvas.draw_texture(tex, -tex.get_size() / 2.0, tint)
-	elif weapon:
-		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
-		if tex:
-			var aim: Vector2 = arm.weapon
-			var aim_scale := Vector2(rig.art_scale, rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25))
-			# The grip sits in the hand, so the weapon starts a little before it.
-			canvas.draw_set_transform(origin + reach * 0.85, aim.angle() - PI / 2.0, aim_scale)
-			canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, 0), tint)
 
 
 ## The facing the sprite is drawn with: the fighter's, except in a spinning

@@ -17,7 +17,7 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## Pixels per second.
 @export var move_speed := 150
 ## Pixels.
-@export var body_radius := 16
+@export var body_radius := 24
 @export var rank: Rank = Rank.NORMAL
 
 @export_group("Stats")

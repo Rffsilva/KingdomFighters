@@ -304,10 +304,13 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	if f.hitstop_ticks > 0 and f.status != FighterState.Status.ACTION:
 		feet.x += 3.0 if f.hitstop_ticks % 2 == 0 else -3.0
 
-	# Shadow, with a ring in the fighter's team color.
+	# Shadow, with a ring in the fighter's team color. Both are as wide as
+	# the chunky sprite, not the (narrower) body in the sim.
+	var ring := r * RIG.shadow_scale
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-	draw_circle(Vector2.ZERO, r * 1.1, Color(STYLE.ink, 0.5))
-	draw_arc(Vector2.ZERO, r * 1.1, 0.0, TAU, 32, STYLE.team_colors[mini(i, STYLE.team_colors.size() - 1)], 2.0)
+	draw_circle(Vector2.ZERO, ring, Color(STYLE.ink, 0.5))
+	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, STYLE.ink, 4.5)
+	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, STYLE.team_colors[mini(i, STYLE.team_colors.size() - 1)], 2.5)
 	draw_set_transform(Vector2.ZERO)
 
 	var p := f.phase()
@@ -366,7 +369,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		draw_arc(mid, _painter.head_top() * 0.6, 0.0, TAU, 32, STYLE.parry, 4.0)
 	_draw_block_arc(f, feet)
 
-	var bar := Rect2(top + Vector2(-22, -10), Vector2(44, 5))
+	var bar := Rect2(top + Vector2(-28, -10), Vector2(56, 6))
 	draw_rect(bar.grow(1.0), STYLE.ink)
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.max_health(), bar.size.y)), STYLE.health)
 	if f.max_barrier() > 0:
@@ -606,6 +609,7 @@ func _draw_projectiles() -> void:
 			var dir := Vector2(Facing.VECTORS[p.facing]) / Facing.SCALE
 			var along := Vector2(dir.x, dir.y * Y_SCALE).normalized()
 			var tail := center - along * 26.0
+			draw_line(tail - along * 1.5, center + along * 1.5, STYLE.ink, 5.0)
 			draw_line(tail, center, STYLE.type_colors(&"pierce")[0], 2.5)
 			draw_line(tail, tail + along * 6.0, STYLE.fletching, 4.0)
 			var side := along.orthogonal() * 4.0
@@ -625,6 +629,8 @@ func _draw_projectiles() -> void:
 			draw_line(sky, center, Color(colors[0], 0.4), r * 0.8)
 			draw_line(sky, center, colors[1], r * 0.25)
 		draw_circle(center, r * 1.6, Color(colors[0], 0.25))
+		# An ink rim, like the fighters' outlines.
+		draw_circle(center, r + 2.0, STYLE.ink)
 		draw_circle(center, r, colors[0])
 		draw_circle(center, r * 0.5, colors[1])
 

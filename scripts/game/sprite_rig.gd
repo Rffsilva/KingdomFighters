@@ -4,7 +4,7 @@ extends Resource
 ## arms move. Art only: the sim never reads this. Heights and lengths are in
 ## screen pixels at 1x, measured up from the feet.
 
-## Art is drawn at 2x and shown at this scale (a bit over half size).
+## Art is drawn at 3x and shown at this scale (a third).
 @export var art_scale := 0.5
 
 @export_group("Folders")
@@ -25,6 +25,10 @@ extends Resource
 @export var shoulder_half_width := 9
 ## Shoulder to hand, when the arm is seen at full length.
 @export var arm_length := 22
+
+## The shadow and team ring under the feet, times the fighter's body radius
+## in the sim: the sprite is drawn wider than the body it collides with.
+@export var shadow_scale := 1.1
 
 @export_group("Animation")
 ## Walk frames: legs_<dir>_1 to legs_<dir>_<walk_frames>. legs_<dir>_0 is standing.

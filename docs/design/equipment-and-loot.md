@@ -59,9 +59,9 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Poise | Hitstop | Hitstun | Reach | Push |
 |---|---|---|---|---|---|---|---|---|
-| Light (RB) | 8 / 3 / 13 | 14 | 7 | Light | 8 | 18 | 58 (half width 10, proximity lock 55) | 8 |
-| Medium (LB) | 13 / 4 / 17 | 18 | 11 | Medium | 10 | 26 | 75 (half width 12) | 14 |
-| Heavy (RT) | 23 / 6 / 30 | 26 | 20 | Heavy | 12 | 30 | 90 (half width 14) | 24 |
+| Light (RB) | 8 / 3 / 13 | 14 | 7 | Light | 8 | 18 | 65 (half width 10, proximity lock 55) | 8 |
+| Medium (LB) | 13 / 4 / 17 | 18 | 11 | Medium | 10 | 26 | 85 (half width 12) | 14 |
+| Heavy (RT) | 23 / 6 / 30 | 26 | 20 | Heavy | 12 | 30 | 103 (half width 14) | 24 |
 | Parry (LT) | 3 / 9 / 7 | 10 | | | | | | |
 
 ### Arming Sword (one-handed)
@@ -69,8 +69,8 @@ Between the Fists and the Club: quick, solid reach.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Push |
 |---|---|---|---|---|---|---|
-| Light (RB) | 5 / 3 / 9 | 12 | 8 | 13 / 6 | 42 | 8 |
-| Medium (LB, alone) | 9 / 5 / 12 | 16 | 12 | 18 / 7 | 55 | 12 |
+| Light (RB) | 5 / 3 / 9 | 12 | 8 | 13 / 6 | 58 | 8 |
+| Medium (LB, alone) | 9 / 5 / 12 | 16 | 12 | 18 / 7 | 61 | 12 |
 | Heavy (RT) | 14 / 6 / 22 | 22 | 19 | 32 / 15 | 68 | 20 |
 | Parry (LT, alone) | 2 / 10 / 5 | 10 | | | | |
 
@@ -80,7 +80,7 @@ In the off hand next to a weapon it gives the **Shield Bash** (LB) and the **Shi
 | Move | Frame data | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
 | Shield Jab (RB, alone) | 6 / 3 / 10 | 12 | 5 | 14 / 6 | 32 | Push 10 |
-| Shield Bash (LB) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 40 | Steps in 16 px, push 24 |
+| Shield Bash (LB) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 55 (half width 34) | Steps in 30 px, push 24 |
 | Shield Slam (RT, alone) | 16 / 5 / 24 | 22 | 14 | 30 / 14 | 40 | Push 40 |
 | Shield Block (LT) | 3 / 10+ / 16 (AF held as long as LT is) | 8 + 12 per second held past the AF | | | | Directional block (3 front directions). No parry. |
 | Shield Counter (LB after a block) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 40 | The Shield Bash with **10 invulnerable frames**: only in the 5 frames after a blocked hit (a dodge works there too). Gatlings like the bash (LB again → heavy) and can be parried |
@@ -90,8 +90,8 @@ Weak melee with reach, and a heavy that fires a magic bolt. The full gatling (ja
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
-| Staff Jab (RB) | 6 / 3 / 11 | 12 | 6 | 16 / 6 | 52 (half width 10, proximity lock 50) | Push 8 |
-| Staff Sweep (LB) | 11 / 5 / 15 | 16 | 9 | 30 / 8 | 62 (half width 24) | Push 14 |
+| Staff Jab (RB) | 6 / 3 / 11 | 12 | 6 | 16 / 6 | 66 (half width 10, proximity lock 50) | Push 8 |
+| Staff Sweep (LB) | 11 / 5 / 15 | 16 | 9 | 30 / 8 | 81 (half width 24) | Push 14 |
 | Arcane Bolt (RT) | 20 / 2 / 26 | 20 | 16 | 30 / 14 | Projectile: 540 px/s, 32 frames (288 px); melee 40 (half width 14) | Push 20 |
 | Parry (LT) | 3 / 9 / 7 | 10 | | | | |
 
@@ -100,8 +100,8 @@ A club-like weapon whose heavy smites everything around the user.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
-| Mace Strike (RB) | 6 / 3 / 10 | 13 | 7 | 15 / 6 | 38 (half width 14, proximity lock 45) | Push 8 |
-| Mace Swing (LB) | 10 / 5 / 14 | 17 | 11 | 24 / 8 | 45 (half width 18) | Push 14. From the off hand it combos with every one-handed main hand (Club, Arming Sword) |
+| Mace Strike (RB) | 6 / 3 / 10 | 13 | 7 | 15 / 6 | 50 (half width 14, proximity lock 45) | Push 8 |
+| Mace Swing (LB) | 10 / 5 / 14 | 17 | 11 | 24 / 8 | 56 (half width 18) | Push 14. From the off hand it combos with every one-handed main hand (Club, Arming Sword) |
 | Smite (RT) | 20 / 5 / 26 | 24 | 18 | 32 / 15 | **All around** (radius 56) | Push 30 away from the user |
 | Parry (LT) | 2 / 10 / 5 | 10 | | | | |
 
@@ -120,8 +120,8 @@ The Barbarian's one-handed weapon (**Proposed** first pass of the Hammers family
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
-| Hammer Knock (RB) | 8 / 3 / 13 | 15 | 9 | 18 / 7 | 42 (half width 18, proximity lock 50) | Push 10 |
-| Hammer Swing (LB) | 14 / 5 / 18 | 20 | 14 | 28 / 9 | 52 (half width 24) | Push 16 |
+| Hammer Knock (RB) | 8 / 3 / 13 | 15 | 9 | 18 / 7 | 55 (half width 18, proximity lock 50) | Push 10 |
+| Hammer Swing (LB) | 14 / 5 / 18 | 20 | 14 | 28 / 9 | 57 (half width 24) | Push 16 |
 | Hammer Crush (RT) | 20 / 6 / 30 | 26 | 22 | 32 / 15 | 62 (half width 28) | Push 36 |
 | Parry (LT) | 3 / 9 / 8 | 10 | | | | |
 
@@ -130,7 +130,7 @@ The Barbarian's Colossal Weapon (**Proposed** first pass): the slowest startup a
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
-| Maul Shove (RB) | 11 / 4 / 16 | 18 | 12 | 22 / 9 | 62 (half width 22, proximity lock 60) | Push 12 |
+| Maul Shove (RB) | 11 / 4 / 16 | 18 | 12 | 22 / 9 | 78 (half width 22, proximity lock 60) | Push 12 |
 | Maul Sweep (LB) | 18 / 5 / 22 | 24 | 18 | 34 / 12 | 78 (half width 30) | Push 20 |
 | Maul Smash (RT) | 30 / 7 / 36 | 32 | 30 | 40 / 20 | 94 (half width 34) | Push 45 |
 | Parry (LT) | 4 / 9 / 9 | 12 | | | | |
