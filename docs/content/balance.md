@@ -277,6 +277,57 @@ The Templar set: 25 defense for 32 weight, between the medium and heavy tiers.
 
 Balance smoke test (2026-10-15, `balance_sim.gd -- 10`): Barbarian vs Crusader 32 s (6 / 4), Wizard vs Crusader 38 s (0 / 10), Crusader mirror 32 s; no timeouts. The Crusader builds 6 to 10 bars a round (Spirit 50 raises gauge gain and capacity), about twice the others: watch it if Spirit builds feel Super-heavy.
 
+## Gladiator preset (2026-10-15, **Proposed**)
+
+### Gladiator weapons (Axes and Halberds)
+| | Bloodsand Axe (Melee and Ranged, 1H) | Colosseum Halberd (Melee and Ranged, 2H) |
+|---|---|---|
+| Base damage, weight | 18, 5 | 21, 10 |
+| Scaling | Melee and Ranged: Str 60, Prec 60 | Melee and Ranged: Str 60, Prec 60 (+20% two-handed) |
+| **Light** SF / AF / RF | 6 / 3 / 11 | 9 / 3 / 14 |
+| Stamina, damage | 13, 11 | 15, 13 |
+| Hitstun / blockstun | 17 / 6 | 19 / 6 |
+| Reach, push, lock | 48, 8, 50 | 70, 8, 55 |
+| **Medium** SF / AF / RF | 11 / 5 / 15 | 14 / 5 / 18 |
+| Stamina, damage | 17, 18 | 19, 21 |
+| Hitstun / blockstun | 26 / 8 | 28 / 8 |
+| Reach, push | 52 (half width 30), 14 | 80 (half width 30), 14 |
+| **Heavy** SF / AF / RF | 18 / 2 / 24 (throw) | 22 / 2 / 30 (throw) |
+| Stamina, damage | 22, 27 | 26, 32 |
+| Hitstun / blockstun | 30 / 14 | 32 / 14 |
+| Reach, push | axe 320 px (melee 32), 24 | halberd 450 px (melee 40), 30 |
+| **Parry** SF / AF / RF | 2 / 10 / 6 | 3 / 9 / 7 |
+
+The heavies are throws (`scaling_type` Ranged). The Axe is the fastest one-hander after the Fists and Wand; the Halberd pays for its reach with SF. Both hit harder than the older weapons, whose base damages predate the 2026-10-15 table.
+
+### Gladiator preset Skills
+| Skill | Kind | Type | SF / AF / RF | Cost | Damage | Notes | Requires |
+|---|---|---|---|---|---|---|---|
+| Hurled Hatchet | Special | Ranged | 12 / 2 / 16 | 20 Mana, 12 Stamina | 80% | Projectile 450 px/s (450 px), medium poise | Str 5 / Prec 5 |
+| Crowd's Roar | Special | Neutral | 24 / 4 / 20 | 30 Mana, 10 Stamina | | 8 s buff: action speed 115%, movement 115% | Str 10 / Prec 15 |
+| Reaping Hook | Special | Melee | 14 / 4 / 18 | 25 Mana, 14 Stamina | 70% | Reach 110, pulls in 50, hitstun 34 (+13) | Str 10 / Prec 15 |
+| Crimson Gash | Special | Melee | 12 / 9 / 20 | 30 Mana, 16 Stamina | 3 × 45% | Reach 75, re-hits every 4 frames | Str 15 / Prec 10 |
+| Headsman's Cleave | Special | Melee | 20 / 4 / 26 | 35 Mana, 20 Stamina | 160% | Leaps 90 px, heavy poise, push 40 | Str 25 / Prec 20 |
+| Axe Storm | Super | Ranged | 14 / 2 / 30 | 1 bar | 5 × 40% | Beam 420 px/s (378 px), radius 20, every 5 frames | Str 20 / Prec 20 |
+| Impaler | Super | Melee | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 4 / 32 | 1 bar | 60 + 50 + 70% | Reach 100 then 60; the last pushes 110 | Str 25 / Prec 20 |
+| Execution | Ultimate | Melee | 8 / 14 / 0 → 16 / 4 / 30 | 3 bars | 60 + 220% | Dash 160 px, stops on contact, hitstun 60; Crowd's Favor on contact | Str 35 / Prec 35 |
+| Pollice Verso | Ultimate | Ranged | 14 / 2 / 34 | 3 bars | 6 × 45% | Beam 540 px/s (450 px), radius 24; Crowd's Favor on contact | Str 30 / Prec 40 |
+
+**Crowd's Roar** buff: 480 frames, action speed 115%, movement 115%. **Crowd's Favor** buff: 900 frames, +1 poise, costs × 50%, action speed 115%, movement 115%, Stamina refilled.
+
+### Gladiator armor
+| Piece | Type | Slot | Requires | Defense | Weight |
+|---|---|---|---|---|---|
+| Crested Galea (Gladiator, Normal) _Proposed_ | Plate (Brigandine stand-in) | Helm | Str 15 | 4 | 5 |
+| Gladiator's Manica (Gladiator, Normal) _Proposed_ | Plate (Brigandine stand-in) | Gloves | Str 10 | 2 | 3 |
+| Gladiator's Half-Plate (Gladiator, Normal) _Proposed_ | Plate (Brigandine stand-in) | Chest | Str 30 | 8 | 12 |
+| Gladiator's Greaves (Gladiator, Normal) _Proposed_ | Plate (Brigandine stand-in) | Pants | Str 20 | 6 | 8 |
+
+The medium tier: 20 defense for 28 weight (2× leather's defense for about 2.5× its weight).
+
+### Gladiator balance check
+`tools/balance_sim.gd -- 10` on 2026-10-15 (AI vs AI, mean round length): Gladiator mirror 34 s (5 / 5), Barbarian vs Gladiator 29 s (the Barbarian wins 10 / 10, keeping 34% Health), Wizard vs Gladiator 48 s (the Wizard wins 7 / 10). Against a passive target the Gladiator takes 30 to 33 s (the Barbarian 21 to 25 s, the Wizard 38 to 43 s). No timeouts. Most of its damage comes from weapon attacks (about 70%).
+
 ## Fight length and the Super gauge
 Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on average, up to **99** when both sides turtle, and **10 to 15** in a blowout (low defense, no blocking). Dealing 80% of a fighter's Health and taking 80% of your own builds **3 bars**.
 - Check them with `tools/balance_sim.gd` (`godot --headless --path . --script res://tools/balance_sim.gd -- 40`): it plays Versus rounds AI vs AI with the presets (plus Specials, which the AI doesn't cast on its own) and prints each matchup's round length, wins, Health left, gauge built and where the damage came from, then each preset against one that never fights back.

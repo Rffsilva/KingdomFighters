@@ -199,10 +199,12 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 **Axes**
 - **Types**: Melee and Ranged. **One-handed**. **Base damage**: 17.5.
 - **Move set** (**Proposed**): light a quick slash, medium a wide slash, heavy a **throw** that flies straight and comes back (Ranged, with its melee hitbox); LT a parry.
+- **Built**: Bloodsand Axe (2026-10-15, the Gladiator preset; base damage 18, weight 5): Hatchet Slash, Wide Cleave, Axe Throw (flies straight out; the return needs new code), Axe Parry. See [equipment-and-loot.md](../equipment-and-loot.md#bloodsand-axe-axes-melee-and-ranged-one-handed).
 
 **Halberds** (throwable, decided 2026-10-15)
 - **Types**: Melee and Ranged. **Two-handed**. **Base damage**: 21.
 - **Move set**: **Proposed** light a long thrust, medium a wide sweeping slash; **heavy a throw** (decided: it mixes melee and ranged), the halberd flying straight ahead (Ranged, with its melee hitbox); LT a parry.
+- **Built**: Colosseum Halberd (2026-10-15, the Gladiator preset; base damage 21, weight 10): Halberd Thrust, Sweeping Cut, Halberd Hurl, Halberd Parry. See [equipment-and-loot.md](../equipment-and-loot.md#colosseum-halberd-halberds-melee-and-ranged-two-handed).
 
 ### Strength / Spirit (Crusader)
 **Flails** (one-handed, decided 2026-10-15)

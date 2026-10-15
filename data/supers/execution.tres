@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/execution_blow.tres" id="2_next_action"]
+[ext_resource type="Resource" path="res://data/supers/crowds_favor.tres" id="3_buff"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"execution"
+display_name = "Execution"
+required_class = 1
+kind = 0
+startup = 8
+active = 14
+recovery = 0
+stamina_cost = 0
+damage_percent = 60
+hitstun = 60
+blockstun = 20
+poise = 4
+hitstop = 14
+reach = 26
+half_width = 26
+push_distance = -20
+push_frames = 6
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+contact_buff = ExtResource("3_buff")
+move_distance = 160
+move_start = 8
+move_frames = 14
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 22
+next_action = ExtResource("2_next_action")
+requires_strength = 35
+requires_precision = 35

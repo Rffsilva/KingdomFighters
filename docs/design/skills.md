@@ -203,3 +203,38 @@ A holy knight who burns the wicked and shrugs off wounds. Level 30, 145 points: 
 | **Sunfall** | Holy | 16 / 2 / 30 | 4 × 11 | A column of holy fire falls on a spot **150 px ahead** (radius 50) and burns 4 times (every 6 frames), hitstun 40. Misses anything close. | Str 20 / Spirit 25 |
 
 Buffs use the default aura (no HUD color of their own yet).
+
+### Gladiator preset (2026-10-15)
+The arena showman: a level 30 **Gladiator** (Strength / Precision) built for the Presets tab. Every new number is **Proposed**. Data: `data/presets/gladiator.tres`.
+
+| | Gladiator |
+|---|---|
+| **Stats** | Str 55, Prec 45, Dex 25, End 15, Carry Weight 5 |
+| **Totals** | Health 664, Mana 129, Stamina 183 |
+| **Armor** | Gladiator set (Plate, a stand-in for Brigandine): defense 20 |
+| **Weight / capacity** | 48 / 55 |
+| **Set 1** | Bloodsand Axe + Bloodsand Axe (dual wielded) |
+| Specials | Cyclone Slash, **Hurled Hatchet**, **Crowd's Roar** |
+| Supers, Ultimate | Whirlwind, **Axe Storm**; **Execution** |
+| **Set 2** | Colosseum Halberd |
+| Specials | **Reaping Hook**, **Crimson Gash**, **Headsman's Cleave** |
+| Supers, Ultimate | Berserker Rush, **Impaler**; **Pollice Verso** |
+| **Also learned** | Stomp, Lunge, Pinning Shot, Shoulder Charge; Earthsplitter, Bone Crusher; Titan's Wrath |
+
+Set 1 is the agile showman (spins, throws, playing to the crowd); set 2 the halberdier executioner (reach, hooks, cleaves). The bleeds are a look only (the slash damage type): bleeding as a status is a new mechanic.
+
+| Skill | Kind | Type | SF / AF / RF | Cost | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|---|
+| **Hurled Hatchet** | Special | Ranged | 12 / 2 / 16 | 20 Mana, 12 Stamina | 80% | Medium | Throws a hatchet (450 px/s, 60 frames: 450 px, radius 10), hitstun 24, push 16. The cheap poke. |
+| **Crowd's Roar** | Special | Neutral | 24 / 4 / 20 | 30 Mana, 10 Stamina | | | A taunt to the crowd: **Crowd's Roar** buff for 8 s, attacks and Specials **15% faster** (SF and RF), +15% movement. Hits nothing; a long, risky startup. |
+| **Reaping Hook** | Special | Melee | 14 / 4 / 18 | 25 Mana, 14 Stamina | 70% | Medium | Hooks with the halberd's beard at **110 px** and **yanks the target in** (−50). Hitstun 34: +13 on hit, links a Halberd Thrust. |
+| **Crimson Gash** | Special | Melee | 12 / 9 / 20 | 30 Mana, 16 Stamina | 3 × 45% | Medium | A lacerating sweep (reach 75, half width 26) that cuts **3 times** (every 4 frames). |
+| **Headsman's Cleave** | Special | Melee | 20 / 4 / 26 | 35 Mana, 20 Stamina | 160% | Heavy | Leaps **90 px** into an overhead cleave (reach 60), hitstop 14, push 40. |
+| **Axe Storm** | Super | Ranged | 14 / 2 / 30 | 1 bar | 5 × 40% | Super | A whirling axe that saws through (420 px/s, 54 frames: 378 px, radius 20), hitting up to 5 times (every 5 frames) and carrying the target (push 36, hitstop 0). |
+| **Impaler** | Super | Melee | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 4 / 32 | 1 bar | 60% + 50% + 70% | Super | Skewers at **100 px** (pulling in 20), lifts the target on the blade, then **hurls it 110 px** away. Each part a follow-up of the last. |
+| **Execution** | Ultimate | Melee | 8 / 14 / 0 → 16 / 4 / 30 | 3 bars | 60% + 220% | Ultimate | An invulnerable **dash of up to 160 px** that stops on contact and seizes the target (pull −20, hitstun 60), then the **Death Blow** (reach 60, push 80) lands inside the hitstun. On contact: **Crowd's Favor**. Whiffed, the Death Blow plays anyway (not invulnerable): the punish window. |
+| **Pollice Verso** | Ultimate | Ranged | 14 / 2 / 34 | 3 bars | 6 × 45% | Ultimate | "Thumbs down": the halberd is hurled as a spinning **beam** (540 px/s, 50 frames: 450 px, radius 24) that skewers up to 6 times (every 5 frames), carrying the target. On contact: **Crowd's Favor**. |
+
+**Crowd's Favor** (buff, on contact only): 900 frames (15 s), +1 poise, costs −50%, attacks and Specials 15% faster, +15% movement, Stamina refilled.
+
+Damage at 0 stats: the Axes' 18 or the Halberd's 21 times the percent (Execution with axes: 11 + 40; with the Halberd 13 + 46). Requirements are in [balance.md](../content/balance.md#gladiator-preset-skills).

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crimson_gash"
+display_name = "Crimson Gash"
+kind = 0
+startup = 12
+active = 9
+recovery = 20
+stamina_cost = 16
+damage_percent = 45
+hitstun = 22
+blockstun = 8
+poise = 1
+hitstop = 4
+reach = 75
+half_width = 26
+push_distance = 4
+push_frames = 3
+rehit_interval = 4
+required_class = 1
+is_special = true
+mana_cost = 30
+requires_strength = 15
+requires_precision = 10
