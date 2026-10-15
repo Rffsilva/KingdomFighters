@@ -168,3 +168,38 @@ New Skills from this rebuild are in bold. The Wizard no longer has Fireball and 
 | **Starfall** | Magic | 16 / 36 / 30 | 6 × 9 | Stars rain on a **huge area** around the Wizard (radius 150), hitting every 6 frames. |
 
 Requirements of every Skill are in [balance.md](../content/balance.md).
+
+### Crusader preset (2026-10-15)
+A holy knight who burns the wicked and shrugs off wounds. Level 30, 145 points: **Str 50, Spirit 50, End 25, Carry Weight 20** (Health as the Barbarian, Stamina 216, a Super gauge of 516 points thanks to Spirit). Armor: the **Templar set** (Plate stand-in for Templar Mail, defense 25). Weight 52 / 73. Every Skill below is Melee or Holy (Fireball and Super Fireball are Magic, which the Crusader's weapons can't cast, so it doesn't carry them). New Skills and all their numbers are **Proposed**.
+
+| | Set 1: two Censer Flails (fast, fire-charged) | Set 2: Dawnbreaker (slow, holy) |
+|---|---|---|
+| Specials | **Burning Charge**, **Censer Storm**, **Hallowed Embers** | **Falling Star**, Holy Pillar, Heal |
+| Supers | **Zealot's Fury**, **Aegis of Flame** | **Cleansing Fire**, **Divine Verdict** |
+| Ultimate | **Crusade** | **Pyre** |
+| Also learned | Stomp, Ground Slam, Shoulder Charge, War Cry; Earthsplitter, Bone Crusher; **Sunfall** | |
+
+#### Crusader Specials
+| Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does | Requires |
+|---|---|---|---|---|---|---|---|---|
+| **Burning Charge** | Melee | 10 / 6 / 20 | 25 | 15 | 100% (15 with a Flail) | Medium | Charges **130 px** wreathed in fire, stops on contact, push 50. Hitstun 28. | Str 15 / Spirit 10 |
+| **Censer Storm** | Melee | 12 / 18 / 22 | 32 | 18 | 3 × 60% (3 × 9) | Medium | Whirls the flails **all around** (radius 60), hitting every 6 frames. | Str 25 / Spirit 20 |
+| **Hallowed Embers** | Holy | 16 / 2 / 18 | 30 | 12 | 3 × 8 | Light | **Burning ground** on a spot 90 px ahead (radius 34) for 1.5 s: burns whoever stands in it every 30 frames, up to 3 times. | Str 20 / Spirit 25 |
+| **Falling Star** | Melee | 18 / 5 / 26 | 34 | 22 | 120% (22 with Dawnbreaker) | Heavy | Leaps **130 px** into a smite **all around** where it lands (radius 60), push 40. | Str 25 / Spirit 20 |
+
+#### Crusader Supers (1 bar, super poise, invulnerable during SF)
+| Super | Type | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|---|
+| **Zealot's Fury** | Melee | 8 / 24 / 0 → 3 / 4 / 28 | 6 × 27% + 107% (6 × 4 + 16 = 40 with a Flail) | Steps in 24 px and flails away every 4 frames, then a burning finisher that throws the target 110 px. Combos after the Smite (SF 8 vs hitstun 32). | Str 25 / Spirit 20 |
+| **Aegis of Flame** | Holy | 8 / 20 / 24 | 4 × 8 | A shield of holy fire **all around** (radius 70), hitting every 5 frames; then the **Aegis of Flame** buff, hit or miss: 8 s, **+1 poise**, +2 burn damage on weapon attacks and Specials. | Str 20 / Spirit 25 |
+| **Cleansing Fire** | Holy | 16 / 2 / 30 | 4 × 9 | A wave of holy fire (420 px/s, 420 px, radius 28) that hits up to 4 times (every 5 frames) and carries the target. | Str 20 / Spirit 25 |
+| **Divine Verdict** | Melee | 12 / 4 / 0 → 4 / 4 / 30 | 100% + 117% (18 + 21 with Dawnbreaker) | Steps in 30 px into an overhead smash that pulls the target in, then a burst of holy light **all around** (radius 90), push 90. Combos after the Dawn Smite. | Str 35 / Spirit 35 |
+
+#### Crusader Ultimates (3 bars, ultimate poise, invulnerable during SF and AF, cancel anything)
+| Ultimate | Type | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|---|
+| **Crusade** | Melee | 6 / 16 / 14 | 160% (24 with a Flail) | Charges up to **180 px**, stops on contact, pulls in (−20), **hitstun 50** (a light links after it). On contact, the **Crusade** buff: 20 s, **+1 poise**, costs −50%, **+3 burn damage** on weapon attacks and Specials, Stamina refilled. | Str 35 / Spirit 35 |
+| **Pyre** | Holy | 14 / 36 / 30 | 6 × 8 | The Crusader becomes a **pyre**: holy fire burns a **huge area** around them (radius 130), hitting every 6 frames, and **heals** them 30 Health on its first AF frame (scaled by Holy scaling: about 53 at the preset's stats). The closest fit to "heals the Crusader inside it" (one heal, not a heal over time). | Str 50 / Spirit 50 |
+| **Sunfall** | Holy | 16 / 2 / 30 | 4 × 11 | A column of holy fire falls on a spot **150 px ahead** (radius 50) and burns 4 times (every 6 frames), hitstun 40. Misses anything close. | Str 20 / Spirit 25 |
+
+Buffs use the default aura (no HUD color of their own yet).

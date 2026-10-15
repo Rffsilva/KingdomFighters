@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/crusade_buff.tres" id="2_buff"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crusade"
+display_name = "Crusade"
+required_class = 1
+kind = 0
+startup = 6
+active = 16
+recovery = 14
+stamina_cost = 0
+damage_percent = 160
+hitstun = 50
+blockstun = 20
+poise = 4
+hitstop = 16
+reach = 28
+half_width = 26
+push_distance = -20
+push_frames = 6
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+contact_buff = ExtResource("2_buff")
+move_distance = 180
+move_start = 6
+move_frames = 16
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 22
+requires_strength = 35
+requires_spirit = 35
