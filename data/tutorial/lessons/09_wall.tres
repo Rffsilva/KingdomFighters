@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_hammer.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "Hits push the dummy back, but a wall stops it, so it stays in reach. Combo it against the wall: 3 hits with it pinned there."
+goal = 1
+min_combo = 3
+near_wall = true
+demo = PackedStringArray("10 light", "20 light", "36 light")
+
+[resource]
+script = ExtResource("1")
+title = "Walls"
+chapter = "Combos"
+player = ExtResource("3")
+player_pos = Vector2i(395, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(470, 0)
+steps = Array[ExtResource("2")]([SubResource("step_1")])

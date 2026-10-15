@@ -1,6 +1,6 @@
 extends Control
-## The title screen the game opens on: Training Room, Versus, Online Versus,
-## Settings and What is Kingdom Fighters? (a short pitch, then the longer
+## The title screen the game opens on: Tutorial, Training Room, Versus,
+## Online Versus, Settings and What is Kingdom Fighters? (a short pitch, then the longer
 ## description, from ABOUT_PITCH and ABOUT_TEXT).
 ## Settings rebinds the controls (ControlsPage). The controller that starts
 ## Versus becomes its main controller.
@@ -10,6 +10,7 @@ const ControlsPage := preload("res://scripts/game/controls_page.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const Versus := preload("res://scripts/game/versus.gd")
 const OnlineVersus := preload("res://scripts/game/online_versus.gd")
+const TUTORIAL := "res://scenes/tutorial.tscn"
 const TRAINING_ROOM := "res://scenes/training_room.tscn"
 const VERSUS := "res://scenes/versus.tscn"
 const ONLINE_VERSUS := "res://scenes/online_versus.tscn"
@@ -34,7 +35,7 @@ From your castle you equip and prepare, then head out into dungeons and battles 
 On Easy a death only costs time. On Medium you leave your gear behind and must win the next run to get it back. On Hardcore the fighter is gone for good.
 
 [b]Play together[/b]
-Go on missions alone or with friends, on one screen or online. Today you can try the combat in the Training Room, fight the AI or a friend in Versus, and challenge someone over the internet in Online Versus."""
+Go on missions alone or with friends, on one screen or online. Today you can learn the combat step by step in the Tutorial, try it in the Training Room, fight the AI or a friend in Versus, and challenge someone over the internet in Online Versus."""
 
 ## An invite link (?room=CODE) opens Online Versus once, on the first menu.
 static var _invite_checked := false
@@ -115,7 +116,9 @@ func _build_main() -> Control:
 	column.add_child(title)
 	column.add_child(Control.new())
 
-	_first_button = _menu_button(column, "Training Room",
+	_first_button = _menu_button(column, "Tutorial",
+		func(): get_tree().change_scene_to_file(TUTORIAL))
+	_menu_button(column, "Training Room",
 		func(): get_tree().change_scene_to_file(TRAINING_ROOM))
 	_menu_button(column, "Versus", func():
 		Versus.main_controller = _last_controller

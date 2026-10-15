@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_fists.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "Walk onto the glowing marker with {move}. You move in 8 directions."
+goal = 0
+markers = Array[Vector2i]([Vector2i(30, -150), Vector2i(30, 150), Vector2i(-200, 150)])
+demo = PackedStringArray("0-84 NE", "85-205 S", "206-300 W")
+
+[resource]
+script = ExtResource("1")
+title = "Move"
+chapter = "Basics"
+player = ExtResource("3")
+player_pos = Vector2i(-120, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(320, 0)
+steps = Array[ExtResource("2")]([SubResource("step_1")])

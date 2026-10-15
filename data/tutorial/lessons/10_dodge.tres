@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_fists.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "The dummy strikes every 2 seconds. Press {dodge} as it swings to dash through the hit: you can't be hurt while you flash white. Dodge 2 strikes."
+goal = 4
+count = 2
+roles = Array[StringName]([&"dodge"])
+demo = PackedStringArray("105 dodge E", "225 dodge E")
+
+[resource]
+script = ExtResource("1")
+title = "Dodge"
+chapter = "Defense"
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+opponent_action = &"light_attack"
+opponent_interval = 120
+opponent_first = 90
+steps = Array[ExtResource("2")]([SubResource("step_1")])

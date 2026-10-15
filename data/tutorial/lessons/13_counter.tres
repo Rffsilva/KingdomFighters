@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_fists.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "After a parry you're immune for a moment, so the dummy can't trade hits. Parry with {defense}, then hit back right away with {light_attack}."
+goal = 1
+after_parry = true
+demo = PackedStringArray("104 parry", "132 light")
+
+[resource]
+script = ExtResource("1")
+title = "Counter a parry"
+chapter = "Defense"
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+opponent_action = &"light_attack"
+opponent_interval = 120
+opponent_first = 90
+steps = Array[ExtResource("2")]([SubResource("step_1")])

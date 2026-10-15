@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="2_dodge"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "You"
+max_health = 200
+max_stamina = 100
+health_regen_per_second = 1
+stamina_regen_per_second = 30
+max_mana = 100
+mana_regen_per_second = 3
+move_speed = 150
+body_radius = 24
+rank = 0
+dodge = ExtResource("2_dodge")
+refill_on_ko = true
+ai_attack_interval = 0

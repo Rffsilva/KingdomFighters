@@ -69,6 +69,12 @@ var bindings: InputBindings
 var sim: CombatSim
 ## The fighter the buttons control (for the Skill names on them).
 var fighter := 0
+## Names that replace a button's usual one (the tutorial's View button shows
+## "Show me").
+var name_overrides := {}
+## Actions drawn as pressed though no finger is on them (the tutorial's demo
+## shows its inputs on the buttons).
+var demo_actions: Array[String] = []
 
 # Ink buttons with a parchment rim; gold when pressed and for the Super and Ultimate buttons.
 var _fill := Color(STYLE.ink, 0.35)
@@ -247,6 +253,8 @@ func _to_view(screen_pos: Vector2) -> Vector2:
 ## the defense. Second value: whether it can be used now (a Skill needs a
 ## weapon of its class in hand).
 func button_name(action: String) -> Array:
+	if name_overrides.has(action):
+		return [name_overrides[action], true]
 	if NAMES.has(action):
 		return [NAMES[action], true]
 	var f: FighterState = sim.fighters[fighter] if sim and fighter < sim.fighters.size() else null
@@ -286,7 +294,8 @@ func _draw() -> void:
 		var center := _centers[b]
 		var r := _radii[b]
 		var outline := _gauge_outline if GAUGE_MOVES.has(button.action) else _outline
-		draw_circle(center, r, _fill_pressed if pressed.has(b) else _fill)
+		var down: bool = pressed.has(b) or demo_actions.has(button.action)
+		draw_circle(center, r, _fill_pressed if down else _fill)
 		draw_arc(center, r, 0.0, TAU, 32, outline, maxf(2.0, r * 0.05))
 		var named := button_name(button.action)
 		var pad_size := int(r * (0.42 if button.pad.length() <= 2 else 0.3))

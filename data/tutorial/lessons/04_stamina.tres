@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_fists.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "Every attack and dodge costs Stamina (the green bar). Attack until it runs low."
+goal = 8
+amount = 25
+demo = PackedStringArray("10 dodge W", "30 dodge E", "50 dodge W", "70 dodge E", "90 dodge W", "110 dodge E")
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+instruction = "Now stop and let it refill. Stamina doesn't come back while you act, and you can't start a move you can't pay for."
+goal = 9
+start_stamina_percent = 10
+demo = PackedStringArray("0-60")
+
+[resource]
+script = ExtResource("1")
+title = "Stamina"
+chapter = "Basics"
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+infinite_stamina = false
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])

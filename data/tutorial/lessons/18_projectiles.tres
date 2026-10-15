@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_hammer.tres" id="3"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/dummy_caster.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "This dummy throws Fireballs. Parry one with {defense} as it reaches you."
+goal = 2
+projectile = true
+demo = PackedStringArray("134 parry")
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+instruction = "Now dodge through one with {dodge}."
+goal = 4
+roles = Array[StringName]([&"dodge"])
+demo = PackedStringArray("134 dodge E")
+
+[resource]
+script = ExtResource("1")
+title = "Projectiles"
+chapter = "Skills"
+player = ExtResource("3")
+player_pos = Vector2i(-100, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(160, 0)
+opponent_action = &"special_x"
+opponent_interval = 120
+opponent_first = 90
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])

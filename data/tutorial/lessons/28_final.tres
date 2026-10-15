@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_hammer.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/brigand.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "Use everything you've learned: defeat the Brigand."
+goal = 7
+
+[resource]
+script = ExtResource("1")
+title = "Final test"
+chapter = "Final test"
+player = ExtResource("3")
+player_pos = Vector2i(-160, 0)
+infinite_stamina = false
+infinite_mana = false
+opponent = ExtResource("4")
+opponent_pos = Vector2i(160, 0)
+steps = Array[ExtResource("2")]([SubResource("step_1")])

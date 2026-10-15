@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/presets/barbarian.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "Right after you block a hit, press {medium_attack} for the guard counter: it can't be hit while it starts."
+goal = 1
+roles = Array[StringName]([&"guard_counter"])
+demo = PackedStringArray("95-125 block", "116 medium")
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+instruction = "You can also dash out of a block: block a strike, then press {dodge} right after it."
+goal = 5
+roles = Array[StringName]([&"dodge"])
+from_roles = Array[StringName]([&"blockstun"])
+demo = PackedStringArray("95-125 block", "116 dodge W")
+
+[resource]
+script = ExtResource("1")
+title = "Guard counter"
+chapter = "Defense"
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+opponent_action = &"light_attack"
+opponent_interval = 120
+opponent_first = 90
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])
