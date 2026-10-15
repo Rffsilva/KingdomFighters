@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/strangling_briars_thicket.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"strangling_briars"
+display_name = "Strangling Briars"
+kind = 0
+startup = 14
+active = 2
+recovery = 30
+stamina_cost = 0
+damage = 7
+hitstun = 26
+blockstun = 10
+poise = 3
+hitstop = 3
+push_distance = -6
+push_frames = 3
+required_class = 2
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 14
+requires_strength = 35
+requires_intelligence = 35
+projectile = ExtResource("2_projectile")

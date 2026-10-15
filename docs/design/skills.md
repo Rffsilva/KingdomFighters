@@ -168,3 +168,44 @@ New Skills from this rebuild are in bold. The Wizard no longer has Fireball and 
 | **Starfall** | Magic | 16 / 36 / 30 | 6 × 9 | Stars rain on a **huge area** around the Wizard (radius 150), hitting every 6 frames. |
 
 Requirements of every Skill are in [balance.md](../content/balance.md).
+
+### Druid preset (Strength / Intelligence)
+Added 2026-10-15: a wild caster of roots, thorns, blight and beasts. Set 1 (two cudgels) is the **grove warden**: roots and thorns that drag, hold and ward. Set 2 (the spear) is the **wild hunt**: pounces, a blight cloud, bark skin and a stampede of spirit beasts. Every number is **Proposed**. Data: `data/presets/druid.tres`.
+
+| | Druid |
+|---|---|
+| **Stats** | Str 50, Int 50, Dex 15, End 30 (145 points) |
+| **Totals** | Health 664, Mana 345 (+13.8/s), Stamina 231 |
+| **Armor** | Barkhide set (stand-in: helm and chest Plate, gloves and pants Arcane): defense 15, Barrier 110 |
+| **Weight / capacity** | 39 / 49 |
+| **Set 1** | Thornroot Cudgel + Thornroot Cudgel |
+| Specials | **Thorn Lash**, **Entangling Roots**, **Briar Ward** |
+| Supers, Ultimate | **Bear Form**, **Strangling Briars**; **Wrath of the Wild** |
+| **Set 2** | Elderthorn Spear |
+| Specials | **Feral Pounce**, **Blightspore**, **Barkskin** |
+| Supers, Ultimate | **Spirit Stampede**, **Heartwood Impaler**; **Primal Hunt** |
+| **Also learned** | Stomp, Ground Slam, Boulder Toss, Earthquake; Earthsplitter, Avalanche; **Rebirth of the Grove** |
+
+New Skills in bold. The earth Skills it also learned are the Barbarian's (Strength), fitting a Druid who moves stone as well as roots. Poison and shapeshifting are **looks only**: Blightspore is a slow, multi-hit cloud (no poison status), Bear Form a buff (no new move set), both closest fits to today's data. Their damage looks are Nature (green).
+
+| Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does | Requires |
+|---|---|---|---|---|---|---|---|---|
+| **Thorn Lash** | Magic | 12 / 3 / 16 | 25 | 10 | 8 | Light | A thorned vine lashes out (720 px/s, 168 px, radius 12) and **drags the target 30 px in**. Hitstun 22 | Str 5 / Int 5 |
+| **Entangling Roots** | Magic | 16 / 4 / 20 | 35 | 12 | 10 | Medium | Roots race along the ground (300 px/s, 220 px, radius 20) and hold the target: **hitstun 36**, so a Thorn Lash links after it | Str 10 / Int 15 |
+| **Briar Ward** | Magic | 8 / 13 / 24 | 35 | 16 | 3 × 6 | Medium | A ring of thorns **all around** (radius 80) that hits every 6 frames while the Druid strides 40 px forward, push 10 | Str 20 / Int 25 |
+| **Feral Pounce** | Melee | 8 / 5 / 20 | 25 | 15 | 120% | Medium | Pounces **110 px**, stops on contact (reach 28), push 30. Hitstun 28: +4 on hit. 18 with the Elderthorn Spear | Str 15 / Int 10 |
+| **Blightspore** | Magic | 16 / 2 / 18 | 30 | 10 | 4 × 5 | Light | A slow **blight cloud** (120 px/s, 300 px, radius 20) that hits up to 4 times, 12 frames apart. Zoning | Str 10 / Int 15 |
+| **Barkskin** | Magic | 14 / 4 / 16 | 35 | 10 | | | Bark grows over the skin: **Barkskin** buff for 8 s, **+1 poise**, −10% movement. Hits nothing | Str 25 / Int 20 |
+
+| Super | Type | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|---|
+| **Bear Form** | Magic | 12 / 6 / 22 | 16 | A roaring maul **all around** (radius 64, push 50), then the **Bear Form** buff, hit or miss: 10 s, **+1 poise**, **+3 damage on every hit** (claws), −10% movement. The closest fit to a transformation | Str 25 / Int 20 |
+| **Strangling Briars** | Magic | 14 / 2 / 30 | 5 × 7 | A thicket bursts on a spot **130 px ahead** (radius 56) and hits every 6 frames, **pulling the target in** (−6 per hit). Misses anything close | Str 35 / Int 35 |
+| **Spirit Stampede** | Magic | 14 / 2 / 30 | 4 × 9 | A herd of spirit beasts charges (420 px/s, 350 px, radius 26), hitting up to 4 times and **carrying the target** (push 30 over 4, hitstop 0) | Str 20 / Int 25 |
+| **Heartwood Impaler** | Melee | 10 / 4 / 0 → 4 / 13 / 30 | 100% + 3 × 60% | Lunges **80 px** (stops on contact, reach 60, hitstun 40), then the **Thornburst** follow-up: thorns erupt along the spear (reach 100) 3 times, 6 frames apart. 15 + 27 = 42 with the Elderthorn Spear | Str 15 / Int 10 |
+
+| Ultimate | Type | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|---|
+| **Wrath of the Wild** | Magic | 16 / 36 / 30 | 6 × 9 | The forest erupts in a **huge area** around the Druid (radius 160), hitting every 6 frames and **dragging targets in** (−6). On contact: **Wild Heart**, 15 s, **+1 poise**, costs −50%, Stamina and Mana refilled | Str 50 / Int 50 |
+| **Primal Hunt** | Melee | 6 / 18 / 14 | 150% | The Druid hunts like a beast: dashes in up to **200 px**, stops on contact, **pulls in** (−20), **hitstun 52** for a heavy follow-up (23 with the Elderthorn Spear). On contact: **Alpha's Fury**, 20 s, +25% movement, attacks and Specials 20% faster, +2 damage per hit | Str 40 / Int 30 |
+| **Rebirth of the Grove** | Magic | 12 / 6 / 26 | 22 | Learned, not equipped. A burst of new growth **all around** (radius 110, push 70) that **heals 40 Health** | Str 20 / Int 25 |

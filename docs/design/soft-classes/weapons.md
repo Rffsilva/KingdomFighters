@@ -217,10 +217,12 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 **Clubs**
 - **Types**: Melee and Magic. **One-handed**. **Base damage**: 12.5.
 - **Move set** (**Proposed**): today's Club swings for the light and medium; heavy a swing whose impact makes roots burst from the ground in front of it (Magic); LT a parry.
+- **Built**: **Thornroot Cudgel** (2026-10-15, the Druid preset): Melee and Magic, base damage 13, Str 60 / Int 60 on both types, weight 5, on the Club's move set.
 
 **Spears**
 - **Types**: Melee and Magic. **Two-handed**, no shield or second weapon. **Base damage**: 15.
 - **Move set**: **medium a spear swipe**, slower but good against groups. **Proposed**: light a quick thrust, heavy a long thrust ending in a burst of thorns at its tip (Magic); LT a parry.
+- **Built**: **Elderthorn Spear** (2026-10-15, the Druid preset): Melee and Magic, two-handed, base damage 15, Str 60 / Int 60 on both types, weight 6, on the Spear's move set.
 
 ### Intelligence / Precision (Assassin)
 A **magic assassin** (decided 2026-10-15): magic and cunning to kill their targets, with blades that cast magic.

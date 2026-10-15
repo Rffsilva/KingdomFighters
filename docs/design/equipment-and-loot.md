@@ -146,6 +146,17 @@ A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 a
 
 **Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 14; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
 
+### Druid weapons: Thornroot Cudgel and Elderthorn Spear
+The Druid preset's weapons (added 2026-10-15), the first built to the hybrid family rules: **Melee and Magic**, scaling **Str 60 / Int 60** on both types. Each reuses its family's built move set (the Club's and the Spear's: see the Spear above and the Club in [balance.md](../content/balance.md#weapon-attacks)). Base damages from the table in [weapons.md](soft-classes/weapons.md); weights the family defaults. **Proposed** wield requirements (not built): about Str 10 / Int 10 for the cudgel, Str 15 / Int 15 for the spear.
+
+| Weapon | Family | Types | Hands | Damage | Scaling | Weight | Light / medium / heavy at 0 stats |
+|---|---|---|---|---|---|---|---|
+| Thornroot Cudgel | Clubs | Melee and Magic | One | 13 | Melee: Str 60, Int 60. Magic: Str 60, Int 60 | 5 | 8 / 13 / 22 |
+| Elderthorn Spear | Spears | Melee and Magic | Two | 15 | Melee: Str 60, Int 60. Magic: Str 60, Int 60 | 6 | 10 / 15 / 27 |
+
+- A gnarled root cudgel with a mossy, thorned knot, and a bark-wrapped spear tipped with a pale thorn. The Druid dual wields two cudgels: the off hand gives the medium and the parry, so the gatling is the Club's (light hitstun 16 covers the medium's SF 12 + 2; medium hitstun 26 covers the heavy's SF 22 + 2).
+- They hit harder than the built Club (12) and Spear (11) until those are retuned to their families (they'd gain the Magic type).
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
@@ -196,6 +207,17 @@ The full set gives 30 defense (about 23% less damage) for 40 weight.
 The full set gives a 225 Barrier for 12 weight (raised from 45 in the 2026-10-14 balancing pass), and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
 
 These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle numbers. _Proposed_ (2026-10-13): each look has its own colors (see [art-style.md](art-style.md)).
+
+- **Barkhide set (Normal rarity)**: the Druid preset's armor, bark plates, moss and antlers. **Barkhide** (Str / Int, Armor + Barrier) isn't built yet, so the set is a **stand-in** mixing the built types: the helm and chest are **Plate** (Strength, defense), the gloves and pants **Arcane** (Intelligence, Barrier). The set gives both defenses at about half the Warlord's and the Arcane set's strength. **Proposed** numbers (2026-10-15):
+
+| Piece | Type (stand-in) | Slot | Requires | Defense | Barrier | Weight |
+|---|---|---|---|---|---|---|
+| Antler Crown | Plate | Helm | Str 15 | 5 | | 6 |
+| Rootbound Gloves | Arcane | Gloves | Int 10 | | 30 | 1 |
+| Barkhide Hauberk | Plate | Chest | Str 35 | 10 | | 12 |
+| Mossweave Leggings | Arcane | Pants | Int 30 | | 80 | 4 |
+
+The full set gives 15 defense (about 23% less damage) and a 110 Barrier for 23 weight. Once Barkhide exists, each piece should give both at once and need both stats.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

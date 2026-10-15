@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/heartwood_impaler_thornburst.tres" id="2_next_action"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"heartwood_impaler"
+display_name = "Heartwood Impaler"
+kind = 0
+startup = 10
+active = 4
+recovery = 0
+stamina_cost = 0
+damage_percent = 100
+hitstun = 40
+blockstun = 14
+poise = 3
+hitstop = 10
+reach = 60
+half_width = 14
+move_distance = 80
+move_start = 0
+move_frames = 10
+stop_on_contact = true
+required_class = 1
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_strength = 15
+requires_intelligence = 10
+next_action = ExtResource("2_next_action")
