@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e3a8"/>
+      <stop offset="0.45" stop-color="#e8b84a"/>
+      <stop offset="1" stop-color="#a87a2a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#3a2a1c"/>
+      <stop offset="1" stop-color="#120f16"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="496" height="496" rx="104" fill="url(#glow)"/>
+  <rect x="26" y="26" width="460" height="460" rx="88" fill="none" stroke="#8c6a2c" stroke-width="4"/>
+  <!-- the diagonal: a hairline blade from corner to corner -->
+  <path d="M92 432 L414 110" stroke="#e8b84a" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round"/>
+  <path d="M414 110 l20 -6 l-6 20 z" fill="#f6e3a8"/>
+  <circle cx="92" cy="432" r="7" fill="#e8b84a"/>
+  <g fill="url(#gold)" stroke="#5c4216" stroke-width="3" stroke-linejoin="round" transform="translate(40 0) skewX(-8)">
+    <!-- K: lozenge-topped stem -->
+    <path d="M118 96 L146 74 L172 96 L166 284 C165 302 154 314 136 316 C122 318 108 324 96 338 C104 316 118 304 120 284 Z"/>
+    <!-- K: hairline arm sweeping up and out -->
+    <path d="M160 214 C196 180 232 134 262 92 C270 82 284 80 290 90 C278 88 270 94 262 104 C236 144 200 188 168 226 Z"/>
+    <!-- K: heavy leg with a curled foot -->
+    <path d="M164 206 C196 236 222 272 240 300 C250 316 268 322 286 312 C278 330 252 336 232 322 C212 300 190 262 160 232 Z"/>
+    <!-- F: stem, broad at the top, tapering to a hooked tail -->
+    <path d="M292 222 L322 202 L344 222 L338 398 C336 430 312 446 286 436 C306 430 312 414 312 396 Z"/>
+    <!-- F: top bar, a thick-thin wave ending in a flick -->
+    <path d="M330 214 C362 198 392 210 420 194 C428 190 436 194 432 202 C410 232 378 222 340 238 Z"/>
+    <!-- F: middle bar -->
+    <path d="M334 302 C356 292 376 300 396 290 C402 288 406 292 402 298 C388 316 364 310 338 320 Z"/>
+  </g>
+  <!-- a spark of grace where the letters meet -->
+  <path transform="translate(6 0)" d="M256 250 l8 -22 l8 22 l22 8 l-22 8 l-8 22 l-8 -22 l-22 -8 z" fill="#f6e3a8"/>
+</svg>
