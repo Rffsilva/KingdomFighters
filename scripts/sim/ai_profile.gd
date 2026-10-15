@@ -40,6 +40,8 @@ extends Resource
 @export_group("Supers")
 ## Chance to end a combo with a melee Super when a heavy attack lands.
 @export var super_combo_percent := 60
+## Chance to cancel a heavy that lands into a Special (when no Super came out).
+@export var special_combo_percent := 0
 ## Chance to answer an attack it sees coming with a Super (invulnerable
 ## during SF): a melee one up close, a projectile one from further away.
 @export var super_reversal_percent := 25

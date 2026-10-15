@@ -28,3 +28,4 @@ followup_percent = 80
 retreat_stamina = 25
 engage_stamina = 60
 projectile_warning_ticks = 10
+special_combo_percent = 60
