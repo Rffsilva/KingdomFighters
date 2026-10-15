@@ -32,6 +32,8 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Catalyst | Magic | 9 | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee and Holy | 11 | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged | 10 | Ranged: Prec 100, Dex 30 | 3 |
+| Bloodsand Axe (Axes) | Melee and Ranged | 18 | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 | 5 |
+| Colosseum Halberd (Halberds, two-handed) | Melee and Ranged | 21 | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 | 10 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
@@ -146,6 +148,30 @@ A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 a
 
 **Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 14; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
 
+### Bloodsand Axe (Axes: Melee and Ranged, one-handed)
+The Gladiator's arena axe, carried in pairs (2026-10-15, built for the Gladiator preset). The first Axe: it builds the **Axes' shared move set** in `data/weapons/bloodsand_axe/`, which every later Axe reuses. Base damage 18 (17.5 rounded up), scaling Str 60 / Prec 60 on both types, weight 5. Fast, short slashes, and a heavy that throws the axe. Numbers are **Proposed**.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Hatchet Slash (RB) | 6 / 3 / 11 | 13 | 11 (60%) | 17 / 6 | 48 (half width 16, proximity lock 50) | Push 8 |
+| Wide Cleave (LB) | 11 / 5 / 15 | 17 | 18 (100%) | 26 / 8 | 52 (half width 30) | Push 14 |
+| Axe Throw (RT) | 18 / 2 / 24 | 22 | 27 (150%) | 30 / 14 | Projectile: 480 px/s, 40 frames (320 px), radius 10; melee 32 (half width 14) | Ranged scaling, push 24. Flies straight out: the return the family design proposes needs new code |
+| Parry (LT) | 2 / 10 / 6 | 10 | | | | |
+
+Gatling: slash hitstun 17 covers the cleave's SF 11 + 2; the cleave's 26 covers the throw's SF 18 + 2 and its short flight. Off hand: a Bloodsand Axe's Wide Cleave combos next to an Axe, a War Hammer or a Club in the main hand (their light hitstun ≥ 13, its hitstun 26 ≥ their heavy SF + 2), not next to Fists (light hitstun 10).
+
+### Colosseum Halberd (Halberds: Melee and Ranged, two-handed)
+The Gladiator's halberd (2026-10-15, built for the Gladiator preset). The first Halberd: it builds the **Halberds' shared move set** in `data/weapons/colosseum_halberd/`. Base damage 21, scaling Str 60 / Prec 60 on both types (+20% two-handed), weight 10. Long reach paid for in startup; the heavy hurls the halberd (decided: the Halberds' heavy is a throw). Numbers are **Proposed**.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Halberd Thrust (RB) | 9 / 3 / 14 | 15 | 13 (60%) | 19 / 6 | 70 (half width 10, proximity lock 55) | Push 8 |
+| Sweeping Cut (LB) | 14 / 5 / 18 | 19 | 21 (100%) | 28 / 8 | 80 (half width 30) | Push 14 |
+| Halberd Hurl (RT) | 22 / 2 / 30 | 26 | 32 (150%) | 32 / 14 | Projectile: 600 px/s, 45 frames (450 px), radius 12; melee 40 (half width 16) | Ranged scaling, push 30 |
+| Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+Gatling: thrust hitstun 19 covers the cut's SF 14 + 2; the cut's 28 covers the hurl's SF 22 + 2.
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
@@ -196,6 +222,17 @@ The full set gives 30 defense (about 23% less damage) for 40 weight.
 The full set gives a 225 Barrier for 12 weight (raised from 45 in the 2026-10-14 balancing pass), and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
 
 These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle numbers. _Proposed_ (2026-10-13): each look has its own colors (see [art-style.md](art-style.md)).
+
+- **Gladiator set (Plate as a stand-in for Brigandine, Normal rarity)**: the Gladiator preset's arena armor (2026-10-15): a bronze galea with a red transverse crest, a segmented steel manica, a half-plate harness (a bronze chest plate, one layered pauldron, a red sash) and bronze greaves over leather pteruges. The **medium tier** (about 2× leather's defense for 2.5× its weight). The Gladiator's own armor type, **Brigandine** (Str / Prec: Armor + Glancing Blows), isn't built, so the set is **Plate** (Strength) until it is. **Proposed** numbers:
+
+| Piece | Slot | Requires | Defense | Weight |
+|---|---|---|---|---|
+| Crested Galea | Helm | Str 15 | 4 | 5 |
+| Gladiator's Manica | Gloves | Str 10 | 2 | 3 |
+| Gladiator's Half-Plate | Chest | Str 30 | 8 | 12 |
+| Gladiator's Greaves | Pants | Str 20 | 6 | 8 |
+
+The full set gives 20 defense (about 29% less damage) for 28 weight.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

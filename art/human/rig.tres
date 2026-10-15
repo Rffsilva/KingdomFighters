@@ -107,7 +107,25 @@ attack_motions = {
 &"prismatic_ray": "beam",
 &"mirror_step": "dash",
 &"time_slip": "raise",
-&"starfall": "sky"
+&"starfall": "sky",
+&"bloodsand_axe_light": "axe_hack",
+&"bloodsand_axe_medium": "axe_cleave",
+&"bloodsand_axe_heavy": "axe_throw",
+&"colosseum_halberd_light": "halberd_thrust",
+&"colosseum_halberd_medium": "halberd_sweep",
+&"colosseum_halberd_heavy": "halberd_hurl",
+&"hurled_hatchet": "axe_throw",
+&"crowds_roar": "roar",
+&"reaping_hook": "halberd_hook",
+&"crimson_gash": "halberd_sweep",
+&"headsmans_cleave": "maul_smash",
+&"axe_storm": "axe_throw",
+&"arena_impaler": "halberd_thrust",
+&"arena_impaler_lift": "uppercut",
+&"arena_impaler_hurl": "halberd_hurl",
+&"execution": "dash",
+&"execution_blow": "maul_smash",
+&"pollice_verso": "halberd_hurl"
 }
 motions = {
 "forward": {"windup": Vector3(-0.4, 0.2, -0.6), "strike": [Vector3(1, 0, 0.05)]},
@@ -159,6 +177,13 @@ motions = {
 "shoulder_charge": {"both": true, "windup": Vector3(-0.5, 0.5, -0.4), "strike": [Vector3(0.3, 0.9, -0.3)]},
 "roar": {"both": true, "windup": Vector3(0.5, -0.4, -0.3), "strike": [Vector3(0.3, 0.5, 1)]},
 "throw": {"both": true, "wrist": 0.3, "windup": Vector3(-0.3, 0.2, 0.9), "strike": [Vector3(0.9, 0.1, 0.3), Vector3(1, 0, 0)]},
-"pray": {"both": true, "windup": Vector3(0.6, -0.45, 0.1), "strike": [Vector3(0.75, -0.55, 0.45)]}
+"pray": {"both": true, "windup": Vector3(0.6, -0.45, 0.1), "strike": [Vector3(0.75, -0.55, 0.45)]},
+"axe_hack": {"wrist": 0.35, "windup": Vector3(-0.1, 0.55, 0.95), "strike": [Vector3(0.9, -0.25, -0.3)]},
+"axe_cleave": {"wrist": 0.5, "windup": Vector3(-0.4, 1, 0.3), "strike": [Vector3(1, 0, 0.05), Vector3(0.2, -1, -0.15)]},
+"axe_throw": {"wrist": 0.3, "windup": Vector3(-0.6, 0.3, 0.9), "strike": [Vector3(0.9, 0.05, 0.35), Vector3(1, -0.1, -0.1)]},
+"halberd_thrust": {"windup": Vector3(-0.7, 0.2, 0.05), "strike": [Vector3(1, 0, 0)]},
+"halberd_sweep": {"wrist": 0.4, "windup": Vector3(-0.4, 1, 0.1), "strike": [Vector3(1, 0, -0.15), Vector3(0.15, -1, -0.3)]},
+"halberd_hurl": {"both": true, "wrist": 0.3, "windup": Vector3(-0.7, 0.25, 0.7), "strike": [Vector3(1, 0, 0.2)]},
+"halberd_hook": {"windup": Vector3(-0.3, 0.3, 0.3), "strike": [Vector3(1, 0, 0.05), Vector3(0.3, 0.3, 0)]}
 }
 off_hand_held = Array[StringName]([&"hunting_bow"])

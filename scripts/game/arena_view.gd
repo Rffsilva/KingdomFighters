@@ -35,6 +35,12 @@ const ACTION_DAMAGE_TYPES := {
 	&"spark": &"arcane", &"repulse": &"arcane", &"mana_surge": &"arcane", &"arcane_beam": &"arcane",
 	&"arcane_lance": &"arcane", &"prismatic_ray": &"arcane", &"mirror_step": &"arcane", &"time_slip": &"arcane",
 	&"starfall": &"arcane",
+	&"bloodsand_axe_light": &"slash", &"bloodsand_axe_medium": &"slash", &"bloodsand_axe_heavy": &"slash",
+	&"colosseum_halberd_light": &"pierce", &"colosseum_halberd_medium": &"slash",
+	&"colosseum_halberd_heavy": &"pierce", &"hurled_hatchet": &"slash", &"reaping_hook": &"slash",
+	&"crimson_gash": &"slash", &"headsmans_cleave": &"slash", &"axe_storm": &"slash",
+	&"arena_impaler": &"pierce", &"arena_impaler_lift": &"pierce", &"arena_impaler_hurl": &"pierce",
+	&"execution": &"slash", &"execution_blow": &"slash", &"pollice_verso": &"pierce",
 }
 ## Projectiles drawn as arrows (a shaft and a head) instead of a glowing ball.
 const ARROWS := [&"hunting_bow_light", &"hunting_bow_medium", &"hunting_bow_heavy", &"retreating_shot",
