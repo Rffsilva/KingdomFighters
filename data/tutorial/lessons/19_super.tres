@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_hammer.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "Supers spend 1 bar of the Super gauge, which fills as you deal and take damage. Press {super_1} for Earthsplitter."
+goal = 1
+roles = Array[StringName]([&"super_1"])
+demo = PackedStringArray("10 super1")
+
+[resource]
+script = ExtResource("1")
+title = "Supers"
+chapter = "Skills"
+player = ExtResource("3")
+player_pos = Vector2i(-80, 0)
+super_gauge = 2
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+steps = Array[ExtResource("2")]([SubResource("step_1")])

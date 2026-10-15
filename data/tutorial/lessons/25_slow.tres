@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_occult.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "Some Skills put a status effect on whoever they hit. Throw a Rime Knife with {special_x}: a Chilled fighter moves and attacks slower."
+goal = 6
+statuses = Array[StringName]([&"chilled"])
+demo = PackedStringArray("10 sp1")
+
+[resource]
+script = ExtResource("1")
+title = "Slow"
+chapter = "Poise and status effects"
+player = ExtResource("3")
+player_pos = Vector2i(-120, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(80, 0)
+steps = Array[ExtResource("2")]([SubResource("step_1")])

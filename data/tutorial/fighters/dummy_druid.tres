@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/thornroot_cudgel/thornroot_cudgel.tres" id="2_weapon"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_action"]
+[ext_resource type="Resource" path="res://data/specials/entangling_roots.tres" id="4_roots"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Druid Dummy"
+max_health = 200
+max_stamina = 100
+move_speed = 0
+body_radius = 26
+weapon = ExtResource("2_weapon")
+specials = Array[ExtResource("3_action")]([ExtResource("4_roots")])
+refill_on_ko = true

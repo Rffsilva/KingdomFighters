@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/rimeblood_kris/rimeblood_kris.tres" id="2_kris"]
+[ext_resource type="Resource" path="res://data/weapons/censer_flail/censer_flail.tres" id="3_flail"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="4_dodge"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="5_action"]
+[ext_resource type="Resource" path="res://data/specials/rime_knife.tres" id="6_rime_knife"]
+[ext_resource type="Resource" path="res://data/specials/entangling_roots.tres" id="7_roots"]
+[ext_resource type="Resource" path="res://data/specials/crimson_gash.tres" id="8_gash"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "You"
+max_health = 200
+max_stamina = 100
+health_regen_per_second = 1
+stamina_regen_per_second = 30
+max_mana = 100
+mana_regen_per_second = 3
+move_speed = 150
+body_radius = 24
+level = 30
+strength = 30
+intelligence = 40
+precision = 30
+spirit = 40
+endurance = 20
+weapon = ExtResource("2_kris")
+off_hand = ExtResource("3_flail")
+dodge = ExtResource("4_dodge")
+specials = Array[ExtResource("5_action")]([ExtResource("6_rime_knife"), ExtResource("7_roots"), ExtResource("8_gash")])
+refill_on_ko = true

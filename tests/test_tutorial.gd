@@ -1,0 +1,153 @@
+extends SceneTree
+## Headless tests for the tutorial: every step of every lesson has a demo
+## that completes it (so no lesson is impossible, and a balance change that
+## breaks one fails here), and the goals don't count the wrong thing.
+## Run with:
+##   godot --headless --script res://tests/test_tutorial.gd
+## Add "-- trace LESSON_FILE STEP" to print the fighters tick by tick while
+## playing that step's demo (for writing demo tracks).
+
+const COURSE: TutorialCourse = preload("res://data/tutorial/course.tres")
+## Ticks a demo gets past the end of its track to complete its step.
+const DEMO_GRACE := 150
+
+var _failures: Array[String] = []
+var _current := ""
+
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() >= 3 and args[0] == "trace":
+		_trace(args[1], int(args[2]))
+		quit(0)
+		return
+	var tests: Array[Callable] = [
+		test_every_step_has_a_working_demo,
+		test_idle_player_completes_nothing,
+		test_light_attacks_dont_count_for_a_heavy_goal,
+		test_a_light_combo_on_a_champion_is_not_a_combo,
+		test_demo_tracks_parse,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	if _failures.is_empty():
+		print("All %d tests passed." % tests.size())
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		print("%d checks failed." % _failures.size())
+		quit(1)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+func _name(l: LessonData) -> String:
+	return l.resource_path.get_file()
+
+
+## Plays step `index` of `l` from a fresh lesson with its demo. Returns the
+## tick it completed on, or -1.
+func _play_demo(l: LessonData, index: int) -> int:
+	var runner := TutorialRunner.new(l, index)
+	var track := TutorialRunner.parse_track(l.steps[index].demo)
+	var last := TutorialRunner.track_length(track) + DEMO_GRACE
+	for t in last:
+		var input: SimInput = track.get(runner.sim.tick, SimInput.new())
+		if runner.step(input):
+			return t
+	return -1
+
+
+func test_every_step_has_a_working_demo() -> void:
+	for l in COURSE.lessons:
+		_check(not l.steps.is_empty(), "%s has no steps" % _name(l))
+		for k in l.steps.size():
+			var s := l.steps[k]
+			# The final test has no demo: it's the player's fight.
+			if s.demo.is_empty():
+				_check(s.goal == LessonStep.Goal.KO, "%s step %d has no demo" % [_name(l), k + 1])
+				continue
+			_check(_play_demo(l, k) >= 0, "%s step %d: its demo doesn't complete it" % [_name(l), k + 1])
+
+
+func test_idle_player_completes_nothing() -> void:
+	for l in COURSE.lessons:
+		var runner := TutorialRunner.new(l)
+		var s := l.steps[0]
+		# Stamina starts full, so "let it refill" alone would pass.
+		if s.goal == LessonStep.Goal.STAMINA_FULL:
+			continue
+		var done := false
+		for t in 600:
+			if runner.step(SimInput.new()):
+				done = true
+				break
+		_check(not done, "%s completes with no input" % _name(l))
+
+
+func _lesson(file: String) -> LessonData:
+	for l in COURSE.lessons:
+		if _name(l) == file:
+			return l
+	_failures.append("%s: no lesson %s" % [_current, file])
+	return null
+
+
+func test_light_attacks_dont_count_for_a_heavy_goal() -> void:
+	var l := _lesson("03_medium_heavy.tres")
+	if l == null:
+		return
+	var runner := TutorialRunner.new(l, 1)
+	var track := TutorialRunner.parse_track(PackedStringArray(["10 light", "60 light", "110 light"]))
+	for t in 200:
+		_check(not runner.step(track.get(runner.sim.tick, SimInput.new())), "a light completed the heavy step")
+
+
+func test_a_light_combo_on_a_champion_is_not_a_combo() -> void:
+	var l := _lesson("24_poise.tres")
+	if l == null:
+		return
+	var runner := TutorialRunner.new(l)
+	var track := TutorialRunner.parse_track(PackedStringArray(["10 light", "16 light", "26 light"]))
+	for t in 150:
+		_check(not runner.step(track.get(runner.sim.tick, SimInput.new())), "a light chain made the Champion flinch")
+
+
+func test_demo_tracks_parse() -> void:
+	var track := TutorialRunner.parse_track(PackedStringArray(["5 light", "10-12 NE block", "12 sp2"]))
+	_check(track[5].light_attack, "light pressed on 5")
+	_check(track[10].defense and track[10].defense_held, "block pressed on 10")
+	_check(not track[11].defense and track[11].defense_held, "block held on 11")
+	_check(track[12].move_dir == 7, "NE held on 12")
+	_check(track[12].special_b, "sp2 pressed on 12")
+	_check(TutorialRunner.track_length(track) == 12, "track length")
+
+
+## Prints the fighters every tick while step `index` of the lesson in `file`
+## plays its demo.
+func _trace(file: String, index: int) -> void:
+	var l := _lesson(file)
+	var runner := TutorialRunner.new(l, index)
+	var track := TutorialRunner.parse_track(l.steps[index].demo)
+	for t in TutorialRunner.track_length(track) + DEMO_GRACE:
+		var done := runner.step(track.get(runner.sim.tick, SimInput.new()))
+		var line := "%3d" % (runner.sim.tick - 1)
+		for f in runner.sim.fighters:
+			var a := f.action.id if f.status == FighterState.Status.ACTION else &""
+			line += "  | %s %s t%d pos%s hp%d st%d mp%d sg%d combo%d" % [
+				FighterState.Status.keys()[f.status], a, f.action_tick, f.pos / CombatSim.UNITS_PER_PX,
+				f.health(), f.stamina(), f.mana(), f.super_milli / 1000, f.combo_hits]
+			if f.status_effect:
+				line += " [%s]" % f.status_effect.id
+		for e in runner.sim.events:
+			line += "  {%s}" % ", ".join(e.keys().map(func(k): return "%s=%s" % [k, e[k]]))
+		print(line)
+		if done:
+			print("STEP DONE")
+			return
+	print("NOT DONE (progress %d/%d)" % [runner.progress, runner.needed()])

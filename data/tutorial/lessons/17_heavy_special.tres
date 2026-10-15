@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_hammer.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "A heavy that connects can cancel into a Special. Land {heavy_attack}, then press {special_b} while it hits."
+goal = 1
+roles = Array[StringName]([&"special"])
+from_roles = Array[StringName]([&"heavy"])
+demo = PackedStringArray("10 heavy", "32 sp2")
+
+[resource]
+script = ExtResource("1")
+title = "Heavy into Special"
+chapter = "Skills"
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+steps = Array[ExtResource("2")]([SubResource("step_1")])

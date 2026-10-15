@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/presets/barbarian.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "With a shield, {defense} blocks instead of parrying. Hold it to keep the shield up, and block 3 strikes. Shields only cover your front: hits from the side or behind land."
+goal = 3
+count = 3
+demo = PackedStringArray("95-360 block")
+
+[resource]
+script = ExtResource("1")
+title = "Shield block"
+chapter = "Defense"
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+opponent_action = &"light_attack"
+opponent_interval = 120
+opponent_first = 90
+steps = Array[ExtResource("2")]([SubResource("step_1")])

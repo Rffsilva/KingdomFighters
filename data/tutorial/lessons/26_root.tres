@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_occult.tres" id="3"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/dummy_druid.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+instruction = "Entangling Roots ({special_b}) roots: a Rooted fighter can't walk. Root the dummy."
+goal = 6
+statuses = Array[StringName]([&"rooted"])
+demo = PackedStringArray("10 sp2")
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+instruction = "The dummy roots you back. You can't walk, but you can still attack and dodge: get rooted, then press {dodge} to break away."
+goal = 5
+roles = Array[StringName]([&"dodge"])
+self_status = &"rooted"
+demo = PackedStringArray("140 dodge W")
+
+[resource]
+script = ExtResource("1")
+title = "Root"
+chapter = "Poise and status effects"
+player = ExtResource("3")
+player_pos = Vector2i(-120, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(80, 0)
+opponent_action = &"special_x"
+opponent_interval = 180
+opponent_first = 60
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])

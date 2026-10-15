@@ -1,0 +1,60 @@
+# Tutorial
+
+Built 2026-10-15 (the user asked for "a full fledged tutorial, not a text one: step by step explaining every mechanic of the combat"). The lesson list was approved by the user before it was built. The wording of the instructions, the fighters and positions in each lesson and the timings below are **Proposed**.
+
+The **Tutorial** is the first entry of the main menu. It teaches every combat mechanic in the game, one lesson at a time, in the arena:
+- **Each step says what to do**, naming the buttons of the device the player is using (keyboard, gamepad with its preset or PlayStation names, or the touch buttons), from their own bindings.
+- **It moves on by itself** once the player does it: a "Nice!" between steps, "Lesson complete!" at the end of a lesson, then the next one.
+- **Show me** (the View button, Backspace, or the touch Show me button; also in the menu) plays a **demo**: the step starts over and the game presses the buttons for the player, showing them at the bottom of the screen and lighting the touch buttons, then says "Your turn". **A player stuck on a step for 20 seconds gets the demo once by itself.**
+- Each step starts the lesson's fight over (positions, Stamina, Mana).
+- **The menu** (Esc / Menu): Resume, Show me, Restart this step, Previous and Next lesson, every lesson by chapter (finished ones ticked) and Main menu. Finished lessons are saved; the tutorial opens on the first unfinished one.
+- **The HUD is plain**: bars, the Super gauge, the Skill bar, the opponent's Health and rank. No frame data, AI state or hitboxes (the Training Room has those).
+
+## Lessons
+
+| # | Lesson | The player does | Fighter |
+|---|---|---|---|
+| | **Basics** | | |
+| 1 | Move | Walk onto 3 markers (8 directions) | Fists |
+| 2 | Light attack | Hit 3 times with the light (proximity lock) | Fists |
+| 3 | Medium and heavy | Land a medium, then a heavy | Fists |
+| 4 | Stamina | Spend Stamina below 25%, then let it refill | Fists |
+| | **Combos** | | |
+| 5 | Gatling combo | Light ×3 on contact: light, medium, heavy | Fists |
+| 6 | Medium gatling | Medium ×2: medium, heavy | Fists |
+| 7 | Heavy into light | A heavy, then a light that links (combo 2) | Fists |
+| 8 | The long combo | A 6-hit combo (gatling, link, gatling) | Fists |
+| 9 | Walls | A 3-hit combo with the dummy against a wall | War Hammer |
+| | **Defense** | | |
+| 10 | Dodge | Dodge through 2 strikes | Fists |
+| 11 | Dash attack | Dodge, then the medium at the end of the dodge | Fists |
+| 12 | Parry | Parry 3 strikes | Fists |
+| 13 | Counter a parry | Hit back while still immune from a parry | Fists |
+| 14 | Shield block | Block 3 strikes | War Hammer + Round Shield |
+| 15 | Guard counter | The guard counter, then a block dash | War Hammer + Round Shield |
+| | **Skills** | | |
+| 16 | Specials and Mana | Fill Mana with weapon hits, then land Ground Slam | War Hammer |
+| 17 | Heavy into Special | A heavy canceled into a Special | War Hammer |
+| 18 | Projectiles | Parry a Fireball, then dodge through one | War Hammer |
+| 19 | Supers | Land Super 1 | War Hammer |
+| 20 | Super reversal | A strike passes through a starting Super | War Hammer |
+| 21 | Dodge into Super | A dodge canceled into a Super that lands | War Hammer |
+| 22 | Ultimate | Land the Ultimate | War Hammer |
+| 23 | Weapon swap | Swap sets, then land a set 2 Special | War Hammer / Greatmaul |
+| | **Poise and status effects** | | |
+| 24 | Poise | Combo a Champion (start with a medium) | Fists |
+| 25 | Slow | Chill the dummy (Rime Knife) | Kris + Censer Flail |
+| 26 | Root | Root the dummy, then dodge while rooted | Kris + Censer Flail |
+| 27 | Damage over time | Bleeding, Burning, then Poisoned | Kris + Censer Flail |
+| | **Final test** | | |
+| 28 | Final test | Defeat the Brigand (no demo) | War Hammer / Greatmaul |
+
+The War Hammer fighter is the Barbarian preset (level 30) without its shield. The opponents are the training dummy (standing, or striking every 2 seconds), a dummy that throws Fireballs, one that casts Entangling Roots, and the Brigand's full AI.
+
+## How it works
+- **Lessons are data** (`data/tutorial/lessons/`, in order in `data/tutorial/course.tres`): a `LessonData` with the fighters, positions, training options (Stamina, Mana, Super gauge), the opponent's rank and the button it presses on a timer, and its steps. A `LessonStep` has the instruction (with `{action}` placeholders for buttons), a **goal** and the **demo**.
+- **Goals** (`LessonStep.Goal`): reach markers, hit (filtered by the attack's role: light, medium, heavy, special, super 1, ultimate, guard counter...; what it canceled out of, like a dodge or a heavy; combo count; a wall; parry immunity; weapon set), parry (projectiles only, optionally), block, evade (dodge or invulnerability), start an action (out of a dodge or a block, while rooted), put a status on the opponent, KO, Stamina below or full, Mana above.
+- **Completion** is checked by `TutorialRunner` (`scripts/game/tutorial_runner.gd`) from the events the sim already reports (hit, block, parry, evade, status, KO) and the fighters' state. It only reads the sim.
+- **The opponent only presses buttons**, like the AI: the runner turns it toward the player and presses its button on its timer, counted from the step's start.
+- **A demo is an input track**: lines like `10 light`, `95-125 block` or `0-84 NE` (a button pressed on a tick, held over a range, or a direction held). The sim is deterministic, so a track always plays out the same.
+- **Tests** (`tests/test_tutorial.gd`) play every step's demo and check that it completes its step, so a balance change that makes a lesson impossible fails. Run it with `-- trace LESSON_FILE STEP` to print the fight tick by tick while writing a track.

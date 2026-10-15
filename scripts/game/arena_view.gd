@@ -137,6 +137,9 @@ var sim: CombatSim
 var show_hitboxes := true
 ## Shown in the header: the game only advances on "Step one frame".
 var frame_by_frame := false
+## The tutorial's plain HUD: no frame data, AI state, tick or controls text
+## (the lesson's own panel tells the player what to do).
+var plain_hud := false
 ## For button names in the HUD.
 var bindings: InputBindings
 ## Versus: each side's name, shown over its bars (P1 left, P2 right) in place
@@ -265,6 +268,9 @@ func on_step(events: Array[Dictionary]) -> void:
 			if _combos[i].age >= COMBO_LINGER:
 				_combos.erase(i)
 	for e in events:
+		# Some events have no target (a dash attack starting).
+		if not e.has("target"):
+			continue
 		var target: FighterState = sim.fighters[e.target]
 		match e.type:
 			"hit":
@@ -869,7 +875,8 @@ func _draw_hud() -> void:
 	if player.buff:
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
 			16, _buff_color(player.buff).lightened(0.3))
-	_text(Vector2(20, 118), _status_text(player), 18)
+	if not plain_hud:
+		_text(Vector2(20, 118), _status_text(player), 18)
 	var classes := PackedStringArray()
 	for w in sim.held_weapons(player):
 		for c in w.types():
@@ -880,7 +887,7 @@ func _draw_hud() -> void:
 		sim.weapon_of(player).display_name, " + ".join(classes), _button_names("weapon_swap")], 15,
 		Color(STYLE.bone, 0.7))
 	_draw_skill_bar(player, 640.0 - SKILL_BAR_WIDTH / 2.0)
-	if player.buffered:
+	if player.buffered and not plain_hud:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
 			16, Color(STYLE.bone, 0.7))
 	if player.status == FighterState.Status.ACTION and player.chain_length > 1:
@@ -900,19 +907,24 @@ func _draw_hud() -> void:
 				_text(Vector2(1130, 58), "%s %.1f s" % [dummy.buff.display_name.to_upper(), dummy.buff_ticks / 60.0],
 					14, _buff_color(dummy.buff).lightened(0.3))
 			y = 88
-		_text(Vector2(940, y), _status_text(dummy), 16)
-		var interval := dummy.stats.ai_attack_interval
-		if dummy.stats.ai:
-			var mode: String = EnemyAi.Mode.keys()[dummy.ai_mode]
-			var text := "AI: %s" % mode.capitalize()
-			if dummy.ai_intent:
-				text += "  (going for %s)" % dummy.ai_intent.display_name
-			_text(Vector2(940, y + 22), text, 16)
-		elif interval > 0:
-			_text(Vector2(940, y + 22), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
 		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.rank]
-		_text(Vector2(940, y + 44), "Rank: %s" % rank_name.capitalize(), 16)
+		if plain_hud:
+			_text(Vector2(940, y), "Rank: %s" % rank_name.capitalize(), 16)
+		else:
+			_text(Vector2(940, y), _status_text(dummy), 16)
+			var interval := dummy.stats.ai_attack_interval
+			if dummy.stats.ai:
+				var mode: String = EnemyAi.Mode.keys()[dummy.ai_mode]
+				var text := "AI: %s" % mode.capitalize()
+				if dummy.ai_intent:
+					text += "  (going for %s)" % dummy.ai_intent.display_name
+				_text(Vector2(940, y + 22), text, 16)
+			elif interval > 0:
+				_text(Vector2(940, y + 22), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
+			_text(Vector2(940, y + 44), "Rank: %s" % rank_name.capitalize(), 16)
 
+	if plain_hud:
+		return
 	var header := "Tick %d" % sim.tick
 	if frame_by_frame:
 		header += "   FRAME BY FRAME  (step: %s)" % _button_names("step_frame")
