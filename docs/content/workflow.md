@@ -1,6 +1,6 @@
 # Content Workflow
 
-The steps every content skill follows (`new-weapon`, `new-special`, `new-armor`, `new-super`, `new-ultimate` in `.claude/skills/`). Each skill adds its own type-specific steps on top. Field details are in [data-reference.md](data-reference.md), numbers in [balance.md](balance.md).
+The steps every content skill follows (the weapon class skills `create-bow`, `create-axe`, ..., plus `create-special`, `create-super`, `create-ultimate` and `create-armor` in `.claude/skills/`). Weapon class skills also follow [weapon-classes.md](weapon-classes.md); Skill skills follow [skill-archetypes.md](skill-archetypes.md). Each skill adds its own type-specific steps on top. Field details are in [data-reference.md](data-reference.md), numbers in [balance.md](balance.md).
 
 ## 1. Understand the request
 - Read the design doc for the content type and [balance.md](balance.md).
@@ -20,6 +20,8 @@ Show a short proposal and wait for the user's OK:
 - Any combo rule it takes part in, checked (e.g. "light hitstun 14 ≥ medium SF 10 + 2: the gatling combos").
 - Any soft guardrail it goes past, and why.
 - New code, if any (step 2).
+
+A weapon that reuses its family's built move set is only numbers (base damage, scaling, weight): show the proposal and build straight away. New frame data (a Skill, a family's first move set) waits for the OK.
 
 Numbers you came up with are **Proposed** until the user confirms them. If the user changes something, update the table and confirm again only if the change breaks a rule.
 
@@ -61,6 +63,6 @@ All tests must pass before committing.
 - If the Training Room changed, update [docs/tech.md](../tech.md). If the prototype summary in `CLAUDE.md` changes, update it too.
 
 ## 10. Ship
-- Work on a new branch from the latest `main` (e.g. `content/<id>`), unless you're already on a branch made for this work. Commit, push, and open a **draft PR** that lists the content with its numbers.
-- **Merging to `main` deploys to GitHub Pages.** Merge only when the user says so.
+- Work on a new branch from the latest `main` (e.g. `content/<id>`), unless you're already on a branch made for this work. Commit, push, and open a PR that lists the content with its numbers.
+- **Merging to `main` deploys to GitHub Pages.** The user asked for continuous development (2026-10-12): merge once checks pass, unless they said to wait.
 - In the final message to the user: what was added, the numbers, how to try it (Esc → Character), anything it needed beyond data, and the offer from step 7.
