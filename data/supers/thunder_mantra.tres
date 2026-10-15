@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/thunder_mantra_bolt.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"thunder_mantra"
+display_name = "Mantra of the Thunder King"
+required_class = 3
+kind = 0
+startup = 20
+active = 6
+recovery = 28
+stamina_cost = 0
+damage = 36
+hitstun = 40
+blockstun = 16
+poise = 3
+hitstop = 16
+push_distance = 40
+push_frames = 10
+projectile = ExtResource("2_projectile")
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 20
+requires_precision = 20
+requires_spirit = 25

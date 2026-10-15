@@ -247,7 +247,9 @@ A **magic assassin** (decided 2026-10-15): magic and cunning to kill their targe
 **Spirit Fists** (decided 2026-10-15, replace Fist Weapons)
 - **Types**: Ranged and Holy. **One-handed**. **Base damage**: 12.5.
 - **Move set**: **shoots waves of light as projectiles** (decided). **Proposed**: light a jab, medium a hook, heavy a palm strike that releases a wave of light (each projectile with its melee hitbox); LT a parry.
+- **Built** (2026-10-15): **Dawnfist Wraps** (the Monk preset's set 1, one in each hand): base damage 13, Ranged and Holy Prec 60 / Spirit 60, weight 2. Its move set (Spirit Jab, Spirit Hook, Palm of Dawn, Spirit Parry) is the family's, in `data/weapons/dawnfist_wraps/`.
 
 **Scythes** (moved to the Monk from the Wizard, decided 2026-10-15; they keep the move set decided for the Monk's two-handed weapon)
 - **Types**: Ranged and Holy. **Two-handed** (**Proposed**). **Base damage**: 15.
 - **Move set**: **shoots waves of wind as projectiles** (decided). **Proposed**: light a quick reaping cut, medium a spinning sweep that sends a wave of wind forward, heavy a leaping reap that moves forward and releases a big gust; LT a parry.
+- **Built** (2026-10-15): **Windreaper** (the Monk preset's set 2): base damage 15, Ranged and Holy Prec 60 / Spirit 60, weight 8, two-handed. Its move set (Reaping Cut, Gale Sweep, Leaping Reap, Scythe Parry) is the family's, in `data/weapons/windreaper/`.

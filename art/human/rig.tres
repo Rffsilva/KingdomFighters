@@ -107,7 +107,28 @@ attack_motions = {
 &"prismatic_ray": "beam",
 &"mirror_step": "dash",
 &"time_slip": "raise",
-&"starfall": "sky"
+&"starfall": "sky",
+&"dawnfist_wraps_light": "jab",
+&"dawnfist_wraps_medium": "hook",
+&"dawnfist_wraps_heavy": "palm_strike",
+&"windreaper_light": "reap_cut",
+&"windreaper_medium": "reap_sweep",
+&"windreaper_heavy": "reap_leap",
+&"ascending_dragon": "uppercut",
+&"thunderclap_palm": "palm_strike",
+&"reaping_gale": "reap_sweep",
+&"whirling_reap": "spin",
+&"zephyr_step": "dash",
+&"hundred_hands": "barrage",
+&"hundred_hands_finisher": "palm_strike",
+&"sunfall_palm": "beam",
+&"reapers_tempest": "spin",
+&"ninth_heaven_gale": "reap_sweep",
+&"skyward_dragon": "uppercut",
+&"thunder_mantra": "sky",
+&"eye_of_the_storm": "spin",
+&"eye_of_the_storm_reap": "reap_leap",
+&"nirvana_rush": "barrage"
 }
 motions = {
 "forward": {"windup": Vector3(-0.4, 0.2, -0.6), "strike": [Vector3(1, 0, 0.05)]},
@@ -159,6 +180,10 @@ motions = {
 "shoulder_charge": {"both": true, "windup": Vector3(-0.5, 0.5, -0.4), "strike": [Vector3(0.3, 0.9, -0.3)]},
 "roar": {"both": true, "windup": Vector3(0.5, -0.4, -0.3), "strike": [Vector3(0.3, 0.5, 1)]},
 "throw": {"both": true, "wrist": 0.3, "windup": Vector3(-0.3, 0.2, 0.9), "strike": [Vector3(0.9, 0.1, 0.3), Vector3(1, 0, 0)]},
-"pray": {"both": true, "windup": Vector3(0.6, -0.45, 0.1), "strike": [Vector3(0.75, -0.55, 0.45)]}
+"pray": {"both": true, "windup": Vector3(0.6, -0.45, 0.1), "strike": [Vector3(0.75, -0.55, 0.45)]},
+"palm_strike": {"both": true, "windup": Vector3(-0.3, 0.3, 0.1), "strike": [Vector3(1, 0, 0.15)]},
+"reap_cut": {"wrist": 0.4, "windup": Vector3(-0.2, 0.9, 0.5), "strike": [Vector3(1, 0, 0), Vector3(0.4, -0.9, -0.2)]},
+"reap_sweep": {"wrist": 0.5, "windup": Vector3(-0.5, 1, 0.1), "strike": [Vector3(1, 0.1, -0.1), Vector3(0.1, -1, -0.2)]},
+"reap_leap": {"wrist": 0.2, "windup": Vector3(-0.7, 0.3, 0.9), "strike": [Vector3(0.9, 0, -0.4), Vector3(0.6, -0.7, -0.7)]}
 }
 off_hand_held = Array[StringName]([&"hunting_bow"])

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/dawnfist_wraps/dawnfist_wraps.tres" id="3_dawnfist_wraps"]
+[ext_resource type="Resource" path="res://data/weapons/windreaper/windreaper.tres" id="5_windreaper"]
+[ext_resource type="Resource" path="res://data/armor/pilgrim/helm.tres" id="6_pilgrim_headwrap"]
+[ext_resource type="Resource" path="res://data/armor/pilgrim/gloves.tres" id="7_prayer_bead_wraps"]
+[ext_resource type="Resource" path="res://data/armor/pilgrim/chest.tres" id="8_pilgrim_wraps"]
+[ext_resource type="Resource" path="res://data/armor/pilgrim/pants.tres" id="9_pilgrim_trousers"]
+[ext_resource type="Resource" path="res://data/specials/lightning_dash.tres" id="10_lightning_dash"]
+[ext_resource type="Resource" path="res://data/specials/ascending_dragon.tres" id="11_ascending_dragon"]
+[ext_resource type="Resource" path="res://data/specials/thunderclap_palm.tres" id="12_thunderclap_palm"]
+[ext_resource type="Resource" path="res://data/supers/hundred_hands.tres" id="13_hundred_hands"]
+[ext_resource type="Resource" path="res://data/supers/sunfall_palm.tres" id="14_sunfall_palm"]
+[ext_resource type="Resource" path="res://data/supers/thunder_god.tres" id="15_thunder_god"]
+[ext_resource type="Resource" path="res://data/specials/reaping_gale.tres" id="16_reaping_gale"]
+[ext_resource type="Resource" path="res://data/specials/whirling_reap.tres" id="17_whirling_reap"]
+[ext_resource type="Resource" path="res://data/specials/zephyr_step.tres" id="18_zephyr_step"]
+[ext_resource type="Resource" path="res://data/supers/reapers_tempest.tres" id="19_reapers_tempest"]
+[ext_resource type="Resource" path="res://data/supers/ninth_heaven_gale.tres" id="20_ninth_heaven_gale"]
+[ext_resource type="Resource" path="res://data/supers/eye_of_the_storm.tres" id="21_eye_of_the_storm"]
+[ext_resource type="Resource" path="res://data/specials/heal.tres" id="22_heal"]
+[ext_resource type="Resource" path="res://data/specials/holy_pillar.tres" id="23_holy_pillar"]
+[ext_resource type="Resource" path="res://data/specials/retreating_shot.tres" id="24_retreating_shot"]
+[ext_resource type="Resource" path="res://data/specials/pinning_shot.tres" id="25_pinning_shot"]
+[ext_resource type="Resource" path="res://data/supers/skyward_dragon.tres" id="26_skyward_dragon"]
+[ext_resource type="Resource" path="res://data/supers/thunder_mantra.tres" id="27_thunder_mantra"]
+[ext_resource type="Resource" path="res://data/supers/nirvana_rush.tres" id="28_nirvana_rush"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="29_dodge"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Monk"
+max_health = 200
+max_stamina = 100
+health_regen_per_second = 1
+stamina_regen_per_second = 30
+max_mana = 100
+mana_regen_per_second = 3
+move_speed = 150
+body_radius = 24
+level = 30
+precision = 45
+spirit = 40
+dexterity = 40
+endurance = 20
+weapon = ExtResource("3_dawnfist_wraps")
+off_hand = ExtResource("3_dawnfist_wraps")
+weapon_2 = ExtResource("5_windreaper")
+helm = ExtResource("6_pilgrim_headwrap")
+gloves = ExtResource("7_prayer_bead_wraps")
+chest = ExtResource("8_pilgrim_wraps")
+pants = ExtResource("9_pilgrim_trousers")
+specials = Array[ExtResource("2_action")]([ExtResource("10_lightning_dash"), ExtResource("11_ascending_dragon"), ExtResource("12_thunderclap_palm")])
+supers = Array[ExtResource("2_action")]([ExtResource("13_hundred_hands"), ExtResource("14_sunfall_palm")])
+ultimate = ExtResource("15_thunder_god")
+specials_2 = Array[ExtResource("2_action")]([ExtResource("16_reaping_gale"), ExtResource("17_whirling_reap"), ExtResource("18_zephyr_step")])
+supers_2 = Array[ExtResource("2_action")]([ExtResource("19_reapers_tempest"), ExtResource("20_ninth_heaven_gale")])
+ultimate_2 = ExtResource("21_eye_of_the_storm")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("10_lightning_dash"), ExtResource("16_reaping_gale"), ExtResource("22_heal"), ExtResource("11_ascending_dragon"), ExtResource("23_holy_pillar"), ExtResource("18_zephyr_step"), ExtResource("24_retreating_shot"), ExtResource("12_thunderclap_palm"), ExtResource("17_whirling_reap"), ExtResource("25_pinning_shot")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("13_hundred_hands"), ExtResource("26_skyward_dragon"), ExtResource("19_reapers_tempest"), ExtResource("14_sunfall_palm"), ExtResource("27_thunder_mantra"), ExtResource("20_ninth_heaven_gale")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("15_thunder_god"), ExtResource("28_nirvana_rush"), ExtResource("21_eye_of_the_storm")])
+dodge = ExtResource("29_dodge")

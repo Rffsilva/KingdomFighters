@@ -167,4 +167,39 @@ New Skills from this rebuild are in bold. The Wizard no longer has Fireball and 
 | **Archmage** | Magic | 12 / 6 / 24 | 22 | An arcane burst **all around** (radius 110, push 70), then the **Archmage** buff, hit or miss: 20 s, costs −50%, attacks and Specials 20% faster, Mana refilled. |
 | **Starfall** | Magic | 16 / 36 / 30 | 6 × 9 | Stars rain on a **huge area** around the Wizard (radius 150), hitting every 6 frames. |
 
+### The Monk preset
+A martial artist charged with lightning, throwing waves of light with the fists and waves of wind with the scythe (added 2026-10-15; stats, armor and new Skills **Proposed**). Data: `data/presets/monk.tres`. Every Skill is **Ranged, Holy or Neutral**, the types its weapons (Ranged and Holy) can use. Dragon Punch and Barrage stay the Fists' Melee moves; the Monk has its own Ranged versions (Ascending Dragon, Hundred Hands of Heaven).
+
+| | Monk |
+|---|---|
+| **Stats** | Prec 45, Spirit 40, Dex 40, End 20 |
+| **Totals** | Health 664, Mana 129, Stamina 201, Super gauge 4.8 bars (Spirit) |
+| **Armor** | Pilgrim set (untyped stand-in for Pilgrim Wraps): defense 10 |
+| **Weight / capacity** | 20 / 49 |
+| **Set 1** | Dawnfist Wraps + Dawnfist Wraps (Spirit Fists) |
+| Specials | Lightning Dash, **Ascending Dragon**, **Thunderclap Palm** |
+| Supers, Ultimate | **Hundred Hands of Heaven**, **Sunfall Palm**; Thunder God |
+| **Set 2** | Windreaper (Scythe) |
+| Specials | **Reaping Gale**, **Whirling Reap**, **Zephyr Step** |
+| Supers, Ultimate | **Reaper's Tempest**, **Gale of the Ninth Heaven**; **Eye of the Storm** |
+| **Also learned** | Heal, Holy Pillar, Retreating Shot, Pinning Shot; **Skyward Dragon**, **Mantra of the Thunder King**; **Nirvana Rush** |
+
+New Skills in bold. Attack Skills (Ranged) deal a percent of the held weapon's damage: the numbers below are with the Dawnfist Wraps (13) or the Windreaper (15) at 0 stats.
+
+| Skill | Kind, type | SF / AF / RF | Cost | Damage | What it does | Requires |
+|---|---|---|---|---|---|---|
+| **Ascending Dragon** | Special, Ranged | 3 / 8 / 40 | 35 Mana, 18 Stamina | 230% (30) | The Monk's dragon punch: a rising lightning uppercut, **invulnerable during SF**, push 90, heavy poise. RF 40: punishable even on hit | Prec 15 / Spirit 10 |
+| **Thunderclap Palm** | Special, Holy | 8 / 4 / 24 | 30 Mana, 14 Stamina | 18 | A palm that bursts with lightning **all around** (radius 56), push 70. Gets them off you | Prec 10 / Spirit 15 |
+| **Reaping Gale** | Special, Ranged | 16 / 2 / 18 | 25 Mana, 14 Stamina | 100% (15) | A scythe swing that sends a **crescent of wind** (480 px/s, 50 frames: 436 px, radius 14), push 20 | Prec 5 / Spirit 5 |
+| **Whirling Reap** | Special, Ranged | 12 / 12 / 22 | 30 Mana, 18 Stamina | 2 × 60% (2 × 9) | A spinning reap **all around** (radius 70), hitting twice (6 frames apart), heavy poise | Prec 15 / Spirit 10 |
+| **Zephyr Step** | Special, Neutral | 3 / 8 / 16 | 20 Mana, 10 Stamina | | Slips **110 px back** on the wind, **invulnerable** for its SF and AF. Hits nothing | Prec 15 / Spirit 10 |
+| **Hundred Hands of Heaven** | Super, Ranged | 8 / 24 / 0 → 3 / 4 / 28 | 1 bar | 6 × 30% + 150% (6 × 4 + 20 = 44) | Steps in 20 px into a flurry of palms (every 4 frames), then **Heaven's Palm** sends the target 110 px away. Combos after the Palm of Dawn | Prec 15 / Spirit 10 |
+| **Sunfall Palm** | Super, Holy | 16 / 2 / 30 | 1 bar | 5 × 8 | A **beam of sunlight** from both palms (600 px/s, 45 frames, radius 22), 5 hits every 4 frames, carrying the target | Prec 20 / Spirit 25 |
+| **Reaper's Tempest** | Super, Ranged | 8 / 20 / 24 | 1 bar | 5 × 45% (5 × 7) | A spinning scythe rush **120 px through the target**, hitting every 4 frames and carrying it along. Combos after the Leaping Reap | Prec 25 / Spirit 20 |
+| **Gale of the Ninth Heaven** | Super, Holy | 18 / 2 / 30 | 1 bar | 6 × 6 | A slow **tornado** (210 px/s, 90 frames: 355 px, radius 30) that hits 6 times (every 8 frames) and **carries the target** (push 28 per hit) | Prec 15 / Spirit 30 |
+| **Skyward Dragon** | Super, Ranged | 6 / 10 / 32 | 1 bar | 2 × 120% (2 × 16) | A two-hit rising uppercut (5 frames apart) that steps in 16 px | Prec 15 / Spirit 10 |
+| **Mantra of the Thunder King** | Super, Holy | 20 / 6 / 28 | 1 bar | 36 | Calls lightning down on a spot **140 px ahead** (radius 44), hitstun 40, push 40. Misses anything close | Prec 20 / Spirit 25 |
+| **Eye of the Storm** | Ultimate, Holy | 14 / 30 / 0 → 2 / 4 / 30 | 3 bars | 5 × 3 + 30 | A storm whirls around the Monk and **pulls everything in** (radius 140, −12 every 6 frames), then **Harvest of Heaven** reaps all around (radius 120, push 120) | Prec 35 / Spirit 35 |
+| **Nirvana Rush** | Ultimate, Ranged | 6 / 20 / 30 | 3 bars | 5 × 55% (5 × 7) | **Dashes up to 180 px**, stops on contact, into a flurry every 4 frames; on contact, **Nirvana** for 10 s: **+1 poise**, costs −25% | Prec 25 / Spirit 20 |
+
 Requirements of every Skill are in [balance.md](../content/balance.md).
