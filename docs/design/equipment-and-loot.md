@@ -204,6 +204,7 @@ These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle number
 
 ## Items
 - **No consumable slots and no item buttons** (the D-pad only moves).
+- **Unique items drop from Champion and Elite monsters** (later development; see Later in [decisions.md](../decisions.md)).
 - **Potions drop from monsters**: each monster has a **chance to drop a potion**, picked up by **walking over it**. Saved for later development (open questions under Later in [decisions.md](../decisions.md)).
 - **Loot**: everything else comes from the player's chest at the end of a mission, and it is managed at the castle. Potions are the only thing that drops during a mission.
 
