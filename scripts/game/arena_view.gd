@@ -97,6 +97,9 @@ const ARROWS := [&"hunting_bow_light", &"hunting_bow_medium", &"hunting_bow_heav
 const BEAM_MIN_SPEED := 300
 ## Buff auras by buff id: a damage type, or a buff color of the ArtStyle.
 ## Buffs not listed use Rage's.
+## The look of each status effect (a damage type, or a buff color key).
+const STATUS_TYPES := {&"chilled": &"ice", &"rooted": &"nature", &"burning": &"fire",
+	&"poisoned": &"nature", &"bleeding": &"rage"}
 const BUFF_TYPES := {&"thunder_god": &"lightning", &"archmage": &"arcane", &"enraged": &"rage",
 	&"war_cry": &"blunt", &"titan": &"blunt", &"iron_skin": &"blunt", &"mana_surge": &"arcane",
 	&"time_slip": &"arcane",
@@ -246,6 +249,11 @@ func on_step(events: Array[Dictionary]) -> void:
 				_popups.append(_popup(text, target.pos, STYLE.bone))
 			"ko":
 				_popups.append(_popup("KO", target.pos, STYLE.grace))
+			"dot":
+				_popups.append(_popup("-%d" % e.damage, target.pos, _status_colors_by_id(e.status)[1]))
+			"status":
+				_popups.append(_popup(String(target.status_effect.display_name).to_upper(), target.pos,
+					_status_colors_by_id(e.status)[1]))
 			"heal":
 				_popups.append(_popup("+%d" % e.amount, target.pos, STYLE.type_colors(&"holy")[1]))
 
@@ -419,7 +427,11 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	# Swing smears take the colors of the move's damage type.
 	if f.status == FighterState.Status.ACTION:
 		_painter.trail_color = Color(_effect_colors(f.action.id)[1], STYLE.trail_alpha)
+	if f.status_effect and f.status != FighterState.Status.KO:
+		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
 	_painter.draw(self, f, feet, Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+	if f.status_effect and f.status != FighterState.Status.KO:
+		_draw_status(f, feet)
 	if f.buff:
 		_draw_aura_front(f, feet)
 
@@ -495,6 +507,31 @@ func _draw_bolt(from: Vector2, to: Vector2, color: Color, width: float, seed: in
 		points.append(from.lerp(to, float(k) / steps) + side * jitter)
 	points.append(to)
 	draw_polyline(points, color, width)
+
+
+## [glow, core] of a status effect's look.
+func _status_colors(s: BuffData) -> Array:
+	return _status_colors_by_id(s.id)
+
+
+func _status_colors_by_id(id: StringName) -> Array:
+	return STYLE.aura_colors(STATUS_TYPES.get(id, &"rage"))
+
+
+## A status effect on a fighter: motes of its color rising around the body,
+## and roots (a ring at the feet) while it can't walk.
+func _draw_status(f: FighterState, feet: Vector2) -> void:
+	var colors := _status_colors(f.status_effect)
+	var h := _painter.head_top()
+	var r := float(f.stats.body_radius)
+	for k in 5:
+		var phase := fmod(sim.tick * 0.02 + k * 0.2, 1.0)
+		var x := sin(k * 2.4 + sim.tick * 0.05) * r * 0.9
+		draw_circle(feet + Vector2(x, -phase * h), 2.5, Color(colors[1], 0.9 * (1.0 - phase)))
+	if f.status_effect.rooted:
+		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+		draw_arc(Vector2.ZERO, r * 1.2, 0.0, TAU, 24, Color(colors[0], 0.9), 3.0)
+		draw_set_transform(Vector2.ZERO)
 
 
 func _buff_color(b: BuffData) -> Color:

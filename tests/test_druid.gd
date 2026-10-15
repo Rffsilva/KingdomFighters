@@ -133,6 +133,15 @@ func _hits(events: Array[Dictionary]) -> int:
 	return events.filter(func(e): return e.type == "hit").size()
 
 
+## Damage dealt by status effects (the poison) in these events.
+func _dot(events: Array[Dictionary]) -> int:
+	var total := 0
+	for e in events:
+		if e.type == "dot":
+			total += e.damage
+	return total
+
+
 func _lost(f: FighterState) -> int:
 	return f.max_health() - f.health()
 
@@ -313,7 +322,8 @@ func test_blightspore_drifts_and_hits_four_times() -> void:
 	var sim := _druid_sim(1, 150)
 	var events := _run(sim, 200, {0: [_input("b"), null]})
 	_check(_hits(events) == 4, "4 hits (got %d)" % _hits(events))
-	_check(_lost(sim.fighters[1]) == 4 * BLIGHTSPORE.damage, "4 × %d damage" % BLIGHTSPORE.damage)
+	_check(_lost(sim.fighters[1]) - _dot(events) == 4 * BLIGHTSPORE.damage, "4 × %d damage" % BLIGHTSPORE.damage)
+	_check(_dot(events) > 0, "and the target is poisoned")
 
 
 func test_barkskin_shrugs_off_light_hits() -> void:

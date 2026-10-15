@@ -115,6 +115,15 @@ func _hits(events: Array[Dictionary]) -> int:
 	return events.filter(func(e): return e.type == "hit").size()
 
 
+## Damage dealt by status effects (the burn) in these events.
+func _dot(events: Array[Dictionary]) -> int:
+	var total := 0
+	for e in events:
+		if e.type == "dot":
+			total += e.damage
+	return total
+
+
 ## The player (stats at 0, so damage stays unscaled) with the Crusader's
 ## weapons and Skills, on weapon set `set`, with a full Super gauge; the
 ## dummy (no AI) `distance` px to the east (center to center), facing west.
@@ -292,8 +301,9 @@ func test_dawn_smite_hits_all_around() -> void:
 func test_burning_charge_closes_in_and_stops_on_contact() -> void:
 	var sim := _crusader_sim(130)
 	var player := sim.fighters[0]
-	_run(sim, BURNING_CHARGE.total_frames() + BURNING_CHARGE.hitstop, {0: [_input("x"), null]})
-	_check(_lost(sim) == FLAIL.attack_damage(BURNING_CHARGE), "hits from 130 px away (lost %d)" % _lost(sim))
+	var events := _run(sim, BURNING_CHARGE.total_frames() + BURNING_CHARGE.hitstop, {0: [_input("x"), null]})
+	_check(_lost(sim) - _dot(events) == FLAIL.attack_damage(BURNING_CHARGE), "hits from 130 px away (lost %d)" % _lost(sim))
+	_check(sim.fighters[1].status_effect == BURNING_CHARGE.hit_status, "sets the target burning")
 	_check(player.pos.x < BURNING_CHARGE.move_distance * CombatSim.UNITS_PER_PX, "stopped on contact")
 
 
@@ -311,7 +321,8 @@ func test_hallowed_embers_burn_a_spot_ahead() -> void:
 	var events := _run(sim, HALLOWED_EMBERS.startup + HALLOWED_EMBERS.projectile.lifetime + 2, {0: [_input("y"), null]})
 	_check(_hits(events) == HALLOWED_EMBERS.projectile.max_hits, "the embers burn %d times (got %d)"
 		% [HALLOWED_EMBERS.projectile.max_hits, _hits(events)])
-	_check(_lost(sim) == HALLOWED_EMBERS.damage * HALLOWED_EMBERS.projectile.max_hits, "spell damage per hit")
+	_check(_lost(sim) - _dot(events) == HALLOWED_EMBERS.damage * HALLOWED_EMBERS.projectile.max_hits, "spell damage per hit")
+	_check(_dot(events) > 0, "and the target burns")
 	var far := _crusader_sim(300)
 	_run(far, HALLOWED_EMBERS.startup + HALLOWED_EMBERS.projectile.lifetime + 2, {0: [_input("y"), null]})
 	_check(_lost(far) == 0, "nothing past the burning ground")
@@ -358,7 +369,8 @@ func test_cleansing_fire_is_a_multi_hit_wave() -> void:
 	var events := _run(sim, 90, {0: [_input("s1"), null]})
 	_check(_hits(events) == CLEANSING_FIRE.projectile.max_hits, "%d hits 220 px away (got %d)"
 		% [CLEANSING_FIRE.projectile.max_hits, _hits(events)])
-	_check(_lost(sim) == CLEANSING_FIRE.damage * CLEANSING_FIRE.projectile.max_hits, "spell damage per hit")
+	_check(_lost(sim) - _dot(events) == CLEANSING_FIRE.damage * CLEANSING_FIRE.projectile.max_hits, "spell damage per hit")
+	_check(_dot(events) > 0, "and the target burns")
 
 
 func test_divine_verdict_two_blows_combo() -> void:

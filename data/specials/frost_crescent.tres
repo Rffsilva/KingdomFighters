@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/frost_crescent_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="status_chilled"]
 
 [resource]
 script = ExtResource("1_script")
@@ -25,3 +26,4 @@ push_frames = 4
 requires_intelligence = 15
 requires_precision = 10
 projectile = ExtResource("2_projectile")
+hit_status = ExtResource("status_chilled")

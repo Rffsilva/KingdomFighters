@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/cleansing_fire_wave.tres" id="2_wave"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="status_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -27,3 +28,4 @@ invulnerable_from = 0
 invulnerable_frames = 16
 requires_strength = 20
 requires_spirit = 25
+hit_status = ExtResource("status_burning")

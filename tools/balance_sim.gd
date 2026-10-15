@@ -140,7 +140,7 @@ func _matchup(a: FighterStats, b: FighterStats, rounds: int, passive := false) -
 			sim.step(inputs)
 			ticks += 1
 			for e in sim.events:
-				if e.has("damage"):
+				if e.type == "hit":
 					var f := sim.fighters[e.attacker]
 					by_source[e.attacker][_source(sim, f, e.action)] += e.damage
 			for k in 2:

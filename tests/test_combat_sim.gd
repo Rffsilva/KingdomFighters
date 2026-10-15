@@ -13,6 +13,10 @@ const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
 const LEATHER_HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
 const IRON_HELM: ArmorData = preload("res://data/armor/standalone/brigand_chief_iron_helm.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const ROOTED: BuffData = preload("res://data/statuses/rooted.tres")
+const CHILLED: BuffData = preload("res://data/statuses/chilled.tres")
+const BURNING: BuffData = preload("res://data/statuses/burning.tres")
+const POISONED: BuffData = preload("res://data/statuses/poisoned.tres")
 const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
 const DASH: ActionData = preload("res://data/specials/lightning_dash.tres")
 const DRAGON_PUNCH: ActionData = preload("res://data/specials/dragon_punch.tres")
@@ -170,6 +174,11 @@ func _init() -> void:
 		test_ai_waits_between_attacks,
 		test_ai_parries_an_attack_it_can_react_to,
 		test_ai_parries_a_projectile_it_sees_coming,
+		test_root_stops_walking_then_immunity,
+		test_slow_cuts_movement_and_attack_speed,
+		test_damage_over_time_has_no_hitstun,
+		test_damage_over_time_can_ko,
+		test_status_effects_shorter_on_higher_ranks,
 		test_ai_cancels_a_heavy_into_a_special,
 		test_ai_links_after_a_heavy,
 		test_ai_lines_up_before_shooting,
@@ -875,6 +884,98 @@ func test_ai_lines_up_before_shooting() -> void:
 			hit = true
 			break
 	_check(hit, "the AI lines up and its bolt hits")
+
+
+# --- Status effects ---
+
+## Gives the player Fists whose light puts `status` on whoever it hits.
+func _status_jab(sim: CombatSim, status: BuffData) -> ActionData:
+	var jab: ActionData = FISTS.light_attack.duplicate()
+	jab.hit_status = status
+	var fists: WeaponData = sim.fighters[0].stats.weapon.duplicate()
+	fists.light_attack = jab
+	sim.fighters[0].stats.weapon = fists
+	return jab
+
+
+## Holds `dir` on the dummy for `ticks` frames; returns how far it moved (px).
+func _walk_dummy(sim: CombatSim, ticks: int, dir := 0) -> int:
+	var dummy := sim.fighters[1]
+	dummy.stats.move_speed = PLAYER.move_speed
+	var x := dummy.pos.x
+	for _i in ticks:
+		_run(sim, 1, {sim.tick: [null, _input("", dir)]})
+	return absi(dummy.pos.x - x) / CombatSim.UNITS_PER_PX
+
+
+func test_root_stops_walking_then_immunity() -> void:
+	var sim := _make_sim(30)
+	var dummy := sim.fighters[1]
+	var jab := _status_jab(sim, ROOTED)
+	var events := _run(sim, jab.startup + jab.active + 1, {0: [_input("light"), null]})
+	_check(_has_event(events, "status") and dummy.status_effect == ROOTED, "the jab roots the dummy")
+	_run(sim, jab.hitstun + 20)
+	_check(dummy.status == FighterState.Status.FREE, "out of hitstun")
+	_check(_walk_dummy(sim, 10) == 0, "it can't walk while rooted")
+	_run(sim, dummy.status_ticks)
+	_check(dummy.status_effect == null and dummy.root_immunity_ticks > 0, "the root wears off, then immunity")
+	sim.apply_status(dummy, ROOTED)
+	_check(dummy.status_effect == null, "no new root during the immunity")
+	_check(_walk_dummy(sim, 10) > 0, "it walks again")
+
+
+func test_slow_cuts_movement_and_attack_speed() -> void:
+	var normal := _make_sim(200)
+	var slowed := _make_sim(200)
+	slowed.apply_status(slowed.fighters[1], CHILLED)
+	var free_walk := _walk_dummy(normal, 30)
+	var slow_walk := _walk_dummy(slowed, 30)
+	_check(free_walk > 0 and slow_walk * 100 <= free_walk * (CHILLED.move_speed_percent + 5), "walks at %d%% speed (%d vs %d px)"
+		% [CHILLED.move_speed_percent, slow_walk, free_walk])
+	slowed.apply_status(slowed.fighters[0], CHILLED)
+	var lengths := []
+	for sim in [_make_sim(200), slowed]:
+		var player: FighterState = sim.fighters[0]
+		_run(sim, 1, {sim.tick: [_input("light"), null]})
+		var n := 1
+		while player.status == FighterState.Status.ACTION and n < 200:
+			_run(sim, 1)
+			n += 1
+		lengths.append(n)
+	_check(lengths[1] > lengths[0], "a slowed light takes longer (%d vs %d frames)" % [lengths[1], lengths[0]])
+
+
+func test_damage_over_time_has_no_hitstun() -> void:
+	var sim := _make_sim(200)
+	var dummy := sim.fighters[1]
+	var before := dummy.health_milli + dummy.barrier_milli
+	sim.apply_status(dummy, BURNING)
+	var events := _run(sim, BURNING.duration)
+	var ticks := events.filter(func(e): return e.type == "dot")
+	_check(ticks.size() == BURNING.duration / BURNING.dot_interval, "%d burn ticks (got %d)"
+		% [BURNING.duration / BURNING.dot_interval, ticks.size()])
+	_check(before - dummy.health_milli - dummy.barrier_milli
+		== ticks.size() * sim.damage_after_defense_milli(BURNING.dot_damage, dummy), "each after armor")
+	_check(dummy.status == FighterState.Status.FREE and dummy.status_effect == null, "no hitstun, then it's gone")
+
+
+func test_damage_over_time_can_ko() -> void:
+	var sim := _make_sim(200)
+	var dummy := sim.fighters[1]
+	dummy.stats.refill_on_ko = false
+	dummy.barrier_milli = 0
+	dummy.health_milli = 1
+	sim.apply_status(dummy, POISONED)
+	var events := _run(sim, POISONED.dot_interval + 1)
+	_check(_has_event(events, "ko") and dummy.status == FighterState.Status.KO, "the poison finishes it")
+
+
+func test_status_effects_shorter_on_higher_ranks() -> void:
+	var sim := _make_sim(200, FighterStats.Rank.ELITE)
+	sim.apply_status(sim.fighters[1], ROOTED)
+	var cut: int = CONFIG.status_rank_cut_percent
+	_check(sim.fighters[1].status_ticks == ROOTED.duration * (100 - 2 * cut) / 100,
+		"an Elite stays rooted %d%% as long" % (100 - 2 * cut))
 
 
 func test_ai_cannot_react_to_a_fast_attack() -> void:

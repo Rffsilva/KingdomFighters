@@ -65,7 +65,7 @@ Two per type, picked in the Training Room's Character tab. Numbers are a first p
 | **Holy Pillar** | Holy | 16 / 6 / 18 | 30 | 12 | 14 | Medium | A **pillar of light** comes down on a spot **100 px ahead** (radius 22). Misses anything closer. Hitstun 32. |
 | **Heal** | Holy | 24 / 4 / 24 | 40 | 10 | | | Restores **20 Health** on its first AF (scales like damage). Hits nothing; slow enough to be interrupted. |
 | **Retreating Shot** | Ranged | 10 / 2 / 14 | 20 | 14 | 7 | Light | **Hops back 70 px** during its SF, then fires an arrow (650 px/s, 488 px). |
-| **Pinning Shot** | Ranged | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | A heavy arrow (700 px/s, 583 px) with **hitstun 44**: time to follow with a Quick Shot. |
+| **Pinning Shot** | Ranged | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | A heavy arrow (700 px/s, 583 px) with **hitstun 44**: time to follow with a Quick Shot. **Roots** the target (status effect). |
 
 ## Super Gauge, Supers and Ultimates
 - The gauge has **3 bars**, like Street Fighter's super meter. With the soft class system, **Spirit** raises the capacity gradually, so a fighter can hold more than 3 bars, partial bars included (e.g. 3.5; see [stats.md](soft-classes/stats.md#spirit-the-cleric)). Filled by attack and Special damage, **dealt and taken** (decided 2026-10-14: taking damage fills it too, less than dealing it). Counted in percent of the max Health of the fighter hit: 2.5 gauge points per 1% dealt and 1.25 per 1% taken (100 points per bar), so dealing 80% of a fighter's Health and taking 80% of your own builds 3 bars (decided 2026-10-14, the user's target; 2 bars from dealing, 1 from taking is _Proposed_). All variables (`SimConfig`). Supers and Ultimates fill nobody's gauge. It starts empty.
@@ -283,9 +283,9 @@ A holy knight who burns the wicked and shrugs off wounds. Level 30, 145 points: 
 #### Crusader Specials
 | Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does | Requires |
 |---|---|---|---|---|---|---|---|---|
-| **Burning Charge** | Melee | 10 / 6 / 20 | 25 | 15 | 100% (15 with a Flail) | Medium | Charges **130 px** wreathed in fire, stops on contact, push 50. Hitstun 28. | Str 15 / Spirit 10 |
+| **Burning Charge** | Melee | 10 / 6 / 20 | 25 | 15 | 100% (15 with a Flail) | Medium | Charges **130 px** wreathed in fire, stops on contact, push 50. Hitstun 28. Sets the target **burning**. | Str 15 / Spirit 10 |
 | **Censer Storm** | Melee | 12 / 18 / 22 | 32 | 18 | 3 × 60% (3 × 9) | Medium | Whirls the flails **all around** (radius 60), hitting every 6 frames. | Str 25 / Spirit 20 |
-| **Hallowed Embers** | Holy | 16 / 2 / 18 | 30 | 12 | 3 × 8 | Light | **Burning ground** on a spot 90 px ahead (radius 34) for 1.5 s: burns whoever stands in it every 30 frames, up to 3 times. | Str 20 / Spirit 25 |
+| **Hallowed Embers** | Holy | 16 / 2 / 18 | 30 | 12 | 3 × 8 | Light | **Burning ground** on a spot 90 px ahead (radius 34) for 1.5 s: burns whoever stands in it every 30 frames, up to 3 times, and sets them **burning**. | Str 20 / Spirit 25 |
 | **Falling Star** | Melee | 18 / 5 / 26 | 34 | 22 | 210% (38 with Dawnbreaker) | Heavy | Leaps **130 px** into a smite **all around** where it lands (radius 60), push 40. | Str 25 / Spirit 20 |
 
 #### Crusader Supers (1 bar, super poise, invulnerable during SF)
@@ -322,7 +322,7 @@ The arena showman: a level 30 **Gladiator** (Strength / Precision) built for the
 | Supers, Ultimate | Berserker Rush, **Impaler**; **Pollice Verso** |
 | **Also learned** | Stomp, Lunge, Pinning Shot, Shoulder Charge; Earthsplitter, Bone Crusher; Titan's Wrath |
 
-Set 1 is the agile showman (spins, throws, playing to the crowd); set 2 the halberdier executioner (reach, hooks, cleaves). The bleeds are a look only (the slash damage type): bleeding as a status is a new mechanic.
+Set 1 is the agile showman (spins, throws, playing to the crowd); set 2 the halberdier executioner (reach, hooks, cleaves). Crimson Gash and Reaping Hook make the target **bleed** (a status effect since 2026-10-15, see [combat.md](combat.md#status-effects-crowd-control)).
 
 | Skill | Kind | Type | SF / AF / RF | Cost | Damage | Poise | What it does |
 |---|---|---|---|---|---|---|---|
@@ -438,7 +438,7 @@ Added 2026-10-15: a wild caster of roots, thorns, blight and beasts. Set 1 (two 
 | Supers, Ultimate | **Spirit Stampede**, **Heartwood Impaler**; **Primal Hunt** |
 | **Also learned** | Stomp, Ground Slam, Boulder Toss, Earthquake; Earthsplitter, Avalanche; **Rebirth of the Grove** |
 
-New Skills in bold. The earth Skills it also learned are the Barbarian's (Strength), fitting a Druid who moves stone as well as roots. Poison and shapeshifting are **looks only**: Blightspore is a slow, multi-hit cloud (no poison status), Bear Form a buff (no new move set), both closest fits to today's data. Their damage looks are Nature (green).
+New Skills in bold. The earth Skills it also learned are the Barbarian's (Strength), fitting a Druid who moves stone as well as roots. Shapeshifting is a **look only**: Bear Form is a buff (no new move set). Since 2026-10-15, Blightspore **poisons** and Entangling Roots and Strangling Briars **root** (status effects, see [combat.md](combat.md#status-effects-crowd-control)). Their damage looks are Nature (green).
 
 | Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does | Requires |
 |---|---|---|---|---|---|---|---|---|
@@ -478,7 +478,7 @@ A third preset (2026-10-15): the **Assassin**, a magic assassin who freezes, str
 | Supers, Ultimate | **Frozen Waltz**, **Winter Moon**; **Nightfall Execution** |
 | **Also learned** | Spark, Magic Missile, Retreating Shot, Blink; Mirror Step, Time Slip; Singularity |
 
-Set 1 is the knife-thrower and trickster (throws, a vanishing strike, a freezing trap); set 2 the spell-swordsman (blade waves, a teleport thrust, a shattering burst). New Skills are in bold. Freezes and chills are their **look** (Ice) and long hitstuns: no slow or freeze status exists.
+Set 1 is the knife-thrower and trickster (throws, a vanishing strike, a freezing trap); set 2 the spell-swordsman (blade waves, a teleport thrust, a shattering burst). New Skills are in bold. Freezes are their **look** (Ice) and long hitstuns; since 2026-10-15, Rime Knife, Hoarfrost Sigil and Frost Crescent also **chill** (Slow, a status effect, see [combat.md](combat.md#status-effects-crowd-control)).
 
 | Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
 |---|---|---|---|---|---|---|---|

@@ -56,6 +56,7 @@ Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and 
 | `is_gauge_move` | `true` on Supers, Ultimates and every follow-up they chain into. |
 | `cancels_anything` | The Ultimate: cancels any action, even on whiff. Ultimates only. |
 | `contact_buff` | A `BuffData` applied to the attacker on contact (hit or block). |
+| `hit_status` | A status effect (a `BuffData` from `data/statuses/`) put on the target on a hit (not a block or parry), replacing its current one. See [combat.md](../design/combat.md#status-effects-crowd-control). |
 | `self_buff` | A `BuffData` applied to the user on the action's first AF frame, hit or miss. |
 | `next_action` | Starts by itself when this action ends, free (a finisher). Its `startup` begins right after this action's last frame. |
 | `block_stamina_drain_per_second`, `block_arc`, `guard_cancel_frames`, `guard_counter` | BLOCK only: Stamina per second while held past the AF (the AF is the minimum block), directions covered on each side of the facing, frames after a blocked hit (after the hit freeze) when LB gives `guard_counter` or the dodge cancels the blockstun. |
@@ -90,6 +91,10 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 | `action_speed_percent` | Attacks and Specials play their SF and RF this much faster (AF unchanged). |
 | `hit_bonus_damage` | Extra damage on every hit of a weapon attack or Special (a small lightning strike). |
 | `refill_stamina`, `refill_mana` | Refill to full when applied. |
+| `rooted` | As a status effect: can't walk. |
+| `dot_damage`, `dot_interval` | As a status effect: this much damage (after armor) every `dot_interval` frames, with no hitstun. 0 = none. |
+
+As a status effect (`hit_status`), `move_speed_percent` and `action_speed_percent` below 100 slow the target down (Slow), and `duration` is cut on higher ranks.
 
 ## WeaponData (`scripts/sim/weapon_data.gd`)
 `id` (also the art folder `art/weapons/<id>/`), `display_name`, `damage` (base damage: its attacks deal `damage_percent` of it), `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored, and its scalings get `StatRules.two_handed_scaling_percent`), `is_shield` (off hand only; its defense is a BLOCK), `weight` (counts toward equip weight), `melee_scaling`, `ranged_scaling`, `magic_scaling`, `holy_scaling` (one `StatScaling` sub-resource per type; the weapon is of each type whose scaling is set, so set at least one), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
@@ -130,6 +135,8 @@ Global combat numbers. The ones the balancing pass (2026-10-14) set:
 | `super_bars`, `super_bar_size` | 3, 100 | The Super gauge: 3 bars of 100 points. |
 | `super_gain_milli_per_health_percent` | 2500 | Thousandths of a gauge point the attacker gains per 1% of the target's max Health dealt (weapon attacks and Specials). |
 | `super_taken_milli_per_health_percent` | 1250 | Thousandths of a gauge point the target gains per 1% of its own max Health taken. With 2500 and 1250, 80% dealt and 80% taken make 3 bars. |
+| `root_immunity_frames` | 90 | After a root ends, roots can't land for this long. |
+| `status_rank_cut_percent` | 30 | Status effects last this much less per rank above Normal. |
 
 ## StatRules (`scripts/sim/stat_rules.gd`)
 What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). Every number is a **Proposed** first pass except the diminishing returns.
@@ -153,7 +160,7 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 | `barrier_delay_ticks`, `barrier_refill_ticks`, `barrier_overflow_percent` | 240, 120, 100 | Barrier: ticks without damage before it refills, ticks from empty to full, and the share of the breaking hit's rest that goes into Health. |
 
 ## Sim events
-A `hit` event carries `damage` (after armor, Barrier included), `lightning` (a buff's bonus strike) and `barrier` (how much of it the Barrier soaked; the rest went into Health).
+A `hit` event carries `damage` (after armor, Barrier included), `lightning` (a buff's bonus strike) and `barrier` (how much of it the Barrier soaked; the rest went into Health). A `status` event (`target`, `status`) says a status effect landed; a `dot` event (`target`, `damage`, `status`) is one tick of damage over time.
 
 ## FighterStats loadout fields (`scripts/sim/fighter_stats.gd`)
 `weapon` (main hand), `off_hand` (a one-handed weapon or shield: gives the medium and defense next to a main-hand weapon), `weapon_2` and `off_hand_2` (the second weapon set, switched with RT + LT), `dodge`, `specials` (array of 3: X, B, Y), `supers` (array of 2), `ultimate`, `specials_2`, `supers_2`, `ultimate_2` (the Skills of weapon set 2; an empty slot uses set 1's), `helm`, `gloves`, `chest`, `pants`, `ai`. The player is `data/fighters/player.tres`, the Brigand is `data/fighters/brigand.tres`.

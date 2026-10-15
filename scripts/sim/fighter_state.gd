@@ -91,6 +91,12 @@ var hitstop_ticks := 0
 ## SimConfig.parry_immunity_frames. The parrier is immune only once the
 ## blockstun is over, so it can counter while safe attacks stay safe.
 var parry_immunity_ticks := 0
+## Status effect (slow, root, damage over time) put on by a hit, and the
+## frames it has left. Separate from `buff`, the fighter's own.
+var status_effect: BuffData
+var status_ticks := 0
+## Frames left before a root can take hold again.
+var root_immunity_ticks := 0
 ## The last pressed action that hasn't started yet, and how many more ticks
 ## (including the current one) it stays in the buffer.
 var buffered: ActionData
@@ -275,4 +281,5 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	] + "|%d|%d" % [barrier_milli, barrier_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s" % projectile_contact
+	] + "|%d|%d" % [barrier_milli, barrier_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s" % projectile_contact + "|%s|%d|%d" % [
+		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks]
