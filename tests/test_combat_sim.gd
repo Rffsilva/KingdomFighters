@@ -7,7 +7,6 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
-const SWORD: WeaponData = preload("res://data/weapons/arming_sword/arming_sword.tres")
 const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const LEATHER_CHEST: ArmorData = preload("res://data/armor/leather/chest.tres")
@@ -45,7 +44,7 @@ var _current := ""
 ## the Bow for Ranged ones); a spell's or Neutral Skill's own damage.
 func _dmg(a: ActionData, w: WeaponData = null) -> int:
 	if w == null:
-		for weapon in [FISTS, SPEAR, SWORD, SHIELD, WAR_HAMMER, GREATMAUL, WAND, CATALYST, STAFF, MACE, BOW,
+		for weapon in [FISTS, SPEAR, SHIELD, WAR_HAMMER, GREATMAUL, WAND, CATALYST, STAFF, MACE, BOW,
 				BRIGAND.weapon, DUMMY.weapon]:
 			if weapon.has_move(a):
 				return weapon.attack_damage(a)
@@ -219,6 +218,7 @@ func _init() -> void:
 		test_attack_skills_take_the_weapon_damage,
 		test_projectile_keeps_the_scaling_it_was_fired_with,
 		test_staff_full_gatling_ends_in_a_bolt,
+		test_bow_point_blank_gatling_hits_with_the_melee_hitbox,
 		test_bow_shoots_arrows_that_do_not_gatling,
 		test_sacred_mace_smite_hits_all_around,
 		test_lunge_closes_in_and_links_into_a_light,
@@ -2399,28 +2399,28 @@ func _block_schedule(ticks: int, attack_at: int, dir := Facing.NONE, attack := "
 
 
 func test_off_hand_gives_medium_and_defense() -> void:
-	var both := _moves(SWORD, SHIELD)
-	_check(both.light_attack == SWORD.light_attack and both.heavy_attack == SWORD.heavy_attack,
+	var both := _moves(WAR_HAMMER, SHIELD)
+	_check(both.light_attack == WAR_HAMMER.light_attack and both.heavy_attack == WAR_HAMMER.heavy_attack,
 		"light and heavy from the main hand")
 	_check(both.medium_attack == SHIELD.medium_attack and both.defense == SHIELD.defense,
 		"medium and defense from the off hand")
-	_check(_moves(SWORD, null) == SWORD, "a one-handed weapon alone gives all 4 moves")
+	_check(_moves(WAR_HAMMER, null) == WAR_HAMMER, "a one-handed weapon alone gives all 4 moves")
 	_check(_moves(null, SHIELD) == SHIELD, "a shield alone gives all 4 moves")
 	_check(_moves(SPEAR, SHIELD) == SPEAR, "nothing in the off hand next to a two-handed weapon")
 	_check(_moves(null, null) == FISTS, "both hands empty: Fists")
 
 
 func test_off_hand_medium_comes_out() -> void:
-	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
 	_run(sim, 1, {0: [_input("medium"), null]})
 	_check(sim.fighters[0].action == SHIELD.medium_attack, "LB throws the Shield Bash")
-	sim = _hands_sim(SWORD, SHIELD, 200)
+	sim = _hands_sim(WAR_HAMMER, SHIELD, 200)
 	_run(sim, 1, {0: [_input("light"), null]})
-	_check(sim.fighters[0].action == SWORD.light_attack, "RB throws the sword's light")
+	_check(sim.fighters[0].action == WAR_HAMMER.light_attack, "RB throws the sword's light")
 
 
 func test_tapped_block_lasts_its_af_then_rf() -> void:
-	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
 	var player := sim.fighters[0]
 	var g := SHIELD.defense
 	var held := false
@@ -2434,7 +2434,7 @@ func test_tapped_block_lasts_its_af_then_rf() -> void:
 
 
 func test_held_block_stays_up_then_rf() -> void:
-	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
 	var player := sim.fighters[0]
 	var g := SHIELD.defense
 	_run(sim, g.startup + g.active + 30, _hold_defense(0, g.startup + g.active + 30))
@@ -2448,7 +2448,7 @@ func test_held_block_stays_up_then_rf() -> void:
 
 
 func test_block_drains_stamina_and_drops_at_zero() -> void:
-	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
 	var player := sim.fighters[0]
 	var g := SHIELD.defense
 	var drain := g.block_stamina_drain_per_second * 1000 / CombatSim.TICKS_PER_SECOND
@@ -2463,7 +2463,7 @@ func test_block_drains_stamina_and_drops_at_zero() -> void:
 
 
 func test_block_stops_hits_from_the_front() -> void:
-	var sim := _hands_sim(SWORD, SHIELD)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	var g := SHIELD.defense
@@ -2482,7 +2482,7 @@ func test_block_stops_hits_from_the_front() -> void:
 
 
 func test_block_does_not_stop_hits_from_behind() -> void:
-	var sim := _hands_sim(SWORD, SHIELD)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD)
 	var player := sim.fighters[0]
 	var g := SHIELD.defense
 	var attack_at := g.startup + g.active + 5
@@ -2494,7 +2494,7 @@ func test_block_does_not_stop_hits_from_behind() -> void:
 
 
 func test_shield_block_does_not_parry() -> void:
-	var sim := _hands_sim(SWORD, SHIELD)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD)
 	var g := SHIELD.defense
 	var light := FISTS.light_attack
 	# Facing away; the light lands inside the block's minimum AF.
@@ -2505,7 +2505,7 @@ func test_shield_block_does_not_parry() -> void:
 
 
 func test_can_turn_but_not_move_while_blocking() -> void:
-	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
 	var player := sim.fighters[0]
 	var g := SHIELD.defense
 	_run(sim, g.startup + g.active + 2, _hold_defense(0, 100))
@@ -2516,7 +2516,7 @@ func test_can_turn_but_not_move_while_blocking() -> void:
 
 
 func test_block_resumes_after_blockstun_when_held() -> void:
-	var sim := _hands_sim(SWORD, SHIELD)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD)
 	var player := sim.fighters[0]
 	var g := SHIELD.defense
 	var light := FISTS.light_attack
@@ -2527,7 +2527,7 @@ func test_block_resumes_after_blockstun_when_held() -> void:
 
 
 func test_letting_go_in_blockstun_goes_to_rf() -> void:
-	var sim := _hands_sim(SWORD, SHIELD)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD)
 	var player := sim.fighters[0]
 	var g := SHIELD.defense
 	var light := FISTS.light_attack
@@ -2543,7 +2543,7 @@ func test_letting_go_in_blockstun_goes_to_rf() -> void:
 ## holding; the player presses `button` `delay` frames after the hit freeze
 ## ends. Returns the sim after that press.
 func _press_after_block(button: String, delay: int) -> CombatSim:
-	var sim := _hands_sim(SWORD, SHIELD)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD)
 	var g := SHIELD.defense
 	var heavy := FISTS.heavy_attack
 	var attack_at := g.startup + g.active + 5
@@ -2587,7 +2587,7 @@ func test_block_dash_in_the_window() -> void:
 
 
 func test_guard_counter_needs_a_blocked_hit() -> void:
-	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
 	var player := sim.fighters[0]
 	_check(not sim.can_start(player, SHIELD.defense.guard_counter), "no counter from neutral")
 	_run(sim, 1, {0: [_input("medium"), null]})
@@ -2607,16 +2607,16 @@ func test_guard_counter_gatlings_into_the_heavy() -> void:
 		if hit_tick < 0 and player.hit_landed:
 			hit_tick = sim.tick - 1
 	_check(hit_tick >= 0, "the counter hits")
-	_check(player.chain_length == 2 and player.action == SWORD.heavy_attack, "LB again: the sword heavy")
-	_check(dummy.health() == dummy.stats.max_health - _dmg(counter) - _dmg(SWORD.heavy_attack),
+	_check(player.chain_length == 2 and player.action == WAR_HAMMER.heavy_attack, "LB again: the sword heavy")
+	_check(dummy.health() == dummy.stats.max_health - _dmg(counter) - _dmg(WAR_HAMMER.heavy_attack),
 		"counter and heavy both hit")
 
 
 func test_sword_and_shield_gatling_is_a_true_combo() -> void:
-	var light := SWORD.light_attack
+	var light := WAR_HAMMER.light_attack
 	var medium := SHIELD.medium_attack
-	var heavy := SWORD.heavy_attack
-	var sim := _hands_sim(SWORD, SHIELD, light.reach - 5)
+	var heavy := WAR_HAMMER.heavy_attack
+	var sim := _hands_sim(WAR_HAMMER, SHIELD, light.reach - 5)
 	var dummy := sim.fighters[1]
 	var light_hit := light.startup
 	var medium_hit := light_hit + light.hitstop + medium.startup
@@ -2641,7 +2641,7 @@ func test_sword_and_shield_gatling_is_a_true_combo() -> void:
 
 ## Player with the sword and shield in set 1 and the Spear in set 2.
 func _two_sets_sim() -> CombatSim:
-	var sim := _hands_sim(SWORD, SHIELD, 200)
+	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
 	sim.fighters[0].stats.weapon_2 = SPEAR
 	return sim
 
@@ -2660,7 +2660,7 @@ func test_weapon_swap_switches_sets_on_its_first_af() -> void:
 	_check(player.action == SPEAR.heavy_attack, "attacks come from set 2")
 	_run(sim, 80)
 	_run(sim, swap.startup + 1, {sim.tick: [_input("swap"), null]})
-	_check(player.weapon_set == 0 and sim.weapon_of(player).light_attack == SWORD.light_attack, "and back")
+	_check(player.weapon_set == 0 and sim.weapon_of(player).light_attack == WAR_HAMMER.light_attack, "and back")
 
 
 func test_weapon_swap_replaces_an_action_in_its_sf() -> void:
@@ -2668,7 +2668,7 @@ func test_weapon_swap_replaces_an_action_in_its_sf() -> void:
 	var player := sim.fighters[0]
 	var stamina := player.stamina_milli
 	_run(sim, 1, {0: [_input("heavy"), null]})
-	_check(player.action == SWORD.heavy_attack, "heavy started")
+	_check(player.action == WAR_HAMMER.heavy_attack, "heavy started")
 	_run(sim, 1, {1: [_input("swap"), null]})
 	_check(player.action == CONFIG.weapon_swap, "RT then LT: the swap replaces the heavy in its SF")
 	_check(player.stamina_milli == stamina, "the heavy's Stamina is given back")
@@ -2677,7 +2677,7 @@ func test_weapon_swap_replaces_an_action_in_its_sf() -> void:
 func test_weapon_swap_does_not_cancel_after_sf() -> void:
 	var sim := _two_sets_sim()
 	var player := sim.fighters[0]
-	var light := SWORD.light_attack
+	var light := WAR_HAMMER.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null], light.startup: [_input("swap"), null]})
 	_check(player.action == light and player.weapon_set == 0, "no swap out of an attack's AF")
 
@@ -2745,8 +2745,8 @@ func test_fists_count_as_a_melee_weapon() -> void:
 
 func test_either_hand_gives_its_class() -> void:
 	var specials: Array[ActionData] = [HOLY_PILLAR, DRAGON_PUNCH]
-	_check(_starts(_class_sim(SWORD, MACE, 300, specials), "x", HOLY_PILLAR), "Incantation from the off-hand Mace")
-	_check(_starts(_class_sim(SWORD, MACE, 300, specials), "b", DRAGON_PUNCH), "Martial from the main-hand Sword")
+	_check(_starts(_class_sim(WAR_HAMMER, MACE, 300, specials), "x", HOLY_PILLAR), "Incantation from the off-hand Mace")
+	_check(_starts(_class_sim(WAR_HAMMER, MACE, 300, specials), "b", DRAGON_PUNCH), "Martial from the main-hand Sword")
 	_check(_starts(_class_sim(MACE, null, 300, specials), "x", HOLY_PILLAR), "the Mace alone too")
 
 
@@ -2973,6 +2973,36 @@ func test_staff_full_gatling_ends_in_a_bolt() -> void:
 	_check(most == 3, "jab, sweep, bolt: a 3-hit combo (got %d)" % most)
 	_check(dummy.health() == dummy.stats.max_health - _dmg(light) - _dmg(medium) - _dmg(heavy),
 		"all three hit")
+
+
+func test_bow_point_blank_gatling_hits_with_the_melee_hitbox() -> void:
+	# Every attack that fires a projectile also has a melee hitbox: up close it
+	# hits (once, not again with the arrow) and starts or continues a gatling.
+	var light := BOW.light_attack
+	var medium := BOW.medium_attack
+	var heavy := BOW.heavy_attack
+	for a in [light, medium, heavy]:
+		_check(a.projectile != null and a.has_melee_hitbox(), "%s fires an arrow and has a melee hitbox" % a.display_name)
+	var sim := _class_sim(BOW, null, light.reach)
+	var player := sim.fighters[0]
+	var dummy := sim.fighters[1]
+	var light_hit := light.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var schedule := {
+		0: [_input("light"), null],
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+	}
+	var most := 0
+	var longest_chain := 0
+	for _i in medium_hit + medium.hitstop + heavy.startup + 40:
+		_run(sim, 1, schedule)
+		most = maxi(most, dummy.combo_hits)
+		longest_chain = maxi(longest_chain, player.chain_length)
+	_check(longest_chain == 3, "light, medium, heavy: a full gatling (got %d)" % longest_chain)
+	_check(most == 3, "a 3-hit combo (got %d)" % most)
+	_check(dummy.health() == dummy.stats.max_health - _dmg(light) - _dmg(medium) - _dmg(heavy),
+		"each attack hits once: the arrows pass through")
 
 
 func test_bow_shoots_arrows_that_do_not_gatling() -> void:
@@ -3216,7 +3246,7 @@ func test_catalyst_is_fully_magical_and_slow() -> void:
 	var moves := [CATALYST.light_attack, CATALYST.medium_attack, CATALYST.heavy_attack]
 	_check(CATALYST.types() == [ActionData.WeaponClass.MAGIC], "Magic only")
 	_check(moves[0].projectile != null and moves[1].area_radius > 0 and moves[2].projectile != null,
-		"no melee swing: a bolt, a burst and a lance")
+		"a bolt, a burst and a lance")
 	var wand := [WAND.light_attack, WAND.medium_attack, WAND.heavy_attack]
 	for k in 3:
 		_check(moves[k].startup > wand[k].startup and moves[k].recovery > wand[k].recovery,

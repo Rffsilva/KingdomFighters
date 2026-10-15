@@ -1,6 +1,8 @@
 # Damage Types
 
-Part of the [Soft Class System](README.md). There are **10 damage types**, one per archetype.
+Part of the [Soft Class System](README.md). There are **10 damage types**.
+
+> **Status (decided 2026-10-15)**: **archetypes no longer have a damage type.** Each archetype is defined by its class identity, not an element: e.g. **Wizards cast elemental spells** (fire, ice, lightning, arcane), as they're usually shown in games and media. Damage types are only the look of individual Skills and effects (their colors in the art style). The table below is the earlier proposal, kept for reference.
 
 > **Status (decided 2026-10-14)**: the 10 damage types are now **design identities** (the fantasy, look and effects of each family and archetype), **not the damage mechanic**. Damage and scaling work through the **4 weapon types** (Melee, Ranged, Magic, Holy), each with its own scaling on the weapon (see [weapons.md](weapons.md#weapon-types-decided-2026-10-14)). The rules and scaling below are kept as the earlier proposal and for reference.
 
@@ -59,9 +61,9 @@ Part of the [Soft Class System](README.md). There are **10 damage types**, one p
 |---|---|
 | Fists, Round Shield | Blunt |
 | Club | Nature |
-| Sacred Mace (as a Morning Star) | Holy |
+| Sacred Mace (as a Flail) | Fire |
 | Spear, Hunting Bow arrows, Pinning Shot, Retreating Shot, Lunge | Pierce |
-| Arming Sword, Cyclone Slash, Whirlwind | Slash |
+| Cyclone Slash, Whirlwind | Slash |
 | Staff's Arcane Bolt, Arcane Orb, Arcane Nova | Arcane |
 | Fireball, Super Fireball | Fire |
 | Lightning Dash, Dragon Punch, Barrage, Thunder God | Lightning |

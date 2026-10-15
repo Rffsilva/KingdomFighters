@@ -22,8 +22,11 @@ var hits_left := 1
 var cooldown := 0
 ## Fighters it already passed through while they were invulnerable.
 var evaded_by: Array[int] = []
+## Fighters the action that fired it already hit with its melee hitbox: it
+## passes through them.
+var ignored: Array[int] = []
 
 
 func snapshot() -> String:
-	return "P%d|%d|%s|%s|%d|%d|%d|%d|%d|%d" % [owner, action_serial, action.id, pos, facing, poise, damage_milli, ticks_left,
-		hits_left, cooldown]
+	return "P%d|%d|%s|%s|%d|%d|%d|%d|%d|%d|%s" % [owner, action_serial, action.id, pos, facing, poise, damage_milli, ticks_left,
+		hits_left, cooldown, ignored]

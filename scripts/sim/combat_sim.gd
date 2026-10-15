@@ -556,10 +556,16 @@ func _resolve_hits() -> void:
 				"damage_milli": hit_damage_milli(f, f.action, true)})
 
 	for p in projectiles:
+		# The same action's melee hitbox and projectile hit a target once.
+		var shooter := fighters[p.owner]
+		var same_action := (p.action.has_melee_hitbox() and shooter.status == FighterState.Status.ACTION
+			and shooter.action_serial == p.action_serial)
 		for j in fighters.size():
 			var t := fighters[j]
+			if same_action and shooter.connected_with.has(j) and not p.ignored.has(j):
+				p.ignored.append(j)
 			if (j == p.owner or p.cooldown > 0 or t.status == FighterState.Status.KO
-					or not projectile_touches(p, t)):
+					or p.ignored.has(j) or not projectile_touches(p, t)):
 				continue
 			if t.is_invulnerable():
 				if not p.evaded_by.has(j):
@@ -569,6 +575,8 @@ func _resolve_hits() -> void:
 			# A projectile is gone after its last hit (or when parried); a beam
 			# with hits left waits hit_interval frames before hitting again.
 			var type := _defense_type(t, p.pos)
+			if same_action and not shooter.connected_with.has(j):
+				shooter.connected_with.append(j)
 			p.hits_left -= 1
 			if p.hits_left <= 0 or type == "parry":
 				p.ticks_left = 0

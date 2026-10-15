@@ -15,7 +15,7 @@ Every Special, Super and Ultimate has a **type**: **Melee, Ranged, Magic, Holy o
 - **Magic** and **Holy** Skills are **spells**: they need a Magic or Holy weapon in hand (like staves and seals in Elden Ring) and scale with **that weapon's Magic or Holy scaling**, never with its attack damage.
 - **Neutral** Skills need no weapon: they have their own built-in stat scaling (e.g. a shout or a stomp scaling with Strength only).
 - This replaces the 2026-10-13 rule that Skills aren't tied to weapons. Stat requirements (below) still apply on top.
-- Weapons and archetypes still trade off: a **staff has below-average attack damage** but strong Magic scaling, so a Wizard deals **high spell damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big Melee Skills from a big weapon.
+- Weapons and archetypes still trade off: a **Staff has below-average attack damage** but strong Magic scaling, so a Wizard deals **high spell damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big Melee Skills from a big weapon.
 - **Dual wielding** (decided): a Skill uses both hands when both hold a weapon of its type, adding the two weapons' scalings (spells) or damages (attacks). See [weapons.md](weapons.md#dual-wielding-decided-2026-10-14).
 
 ### Requirement tiers
@@ -48,64 +48,65 @@ The **Armor** line is the defense of that archetype's armor type (see [defenses.
 
 Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
-### The Barbarian (Strength, Blunt)
+### The Barbarian (Strength)
 - **Fantasy**: a brute in heavy armor with a huge hammer. Wins by hitting hardest and not falling over.
 - **Armor**: Armor.
 - **Skills**: ground slams, earthquakes, grabs and throws, war cries, hyperarmor charges. Rage states.
 - **Examples**: *Ground Slam* (I), *Shoulder Charge* with hyperarmor (II), Super *Earthsplitter* (a line quake), Ultimate *Rage Grab* (already in the game).
 
-### The Wizard (Intelligence, Arcane)
+### The Wizard (Intelligence)
 - **Fantasy**: the primordial spellcaster. Stands back behind a Barrier, controls space with spells.
+- **Elemental spells** (decided 2026-10-15): fire, ice, lightning and arcane, as wizards are usually shown in games and media.
 - **Armor**: Barrier.
 - **Skills**: bolts, orbs, novas, blinks, walls, slows. Higher tiers: huge Mana costs, spells that fill the screen.
 - **Examples**: *Arcane Orb* (I), *Blink* (II), *Arcane Nova* (III), Super *Arcane Barrage*, Ultimate *Singularity* (pulls everything in, then explodes).
 
-### The Fencer (Precision, Pierce)
-- **Fantasy**: a duelist. Light armor, a rapier or spear, never where the hit lands.
+### The Fencer (Precision)
+- **Fantasy**: a duelist. Light armor, a rapier or bow, never where the hit lands.
 - **Armor**: Glancing Blows (and dodge i-frames).
 - **Skills**: lunges, ripostes, quick shots, counters that trigger out of a dodge, cheap repeatable moves.
 - **Examples**: *Lunge* (I), *Riposte* (II, a counter stance), *Pinning Shot* (already in the game), Super *Thousand Cuts*, Ultimate *Perfect Duel* (a timed counter that triggers a cinematic flurry).
 
-### The Cleric (Spirit, Holy)
-- **Fantasy**: a priest with a sceptre and seal. Holds the line with heals and smites, saves the team at the last second.
+### The Cleric (Spirit)
+- **Fantasy**: a priest with a sceptre, a seal or a ceremonial whip. Holds the line with heals and smites, saves the team at the last second.
 - **Armor**: Health and Health regeneration.
 - **Skills**: AoE heals, holy pillars, sanctified ground, resurrection-like clutch moves, big Super and Ultimate moments.
 - **Examples**: *Heal* (I), *Holy Pillar* (II), *Sanctuary* (III, a healing area), Super *Judgment* (a huge holy area), Ultimate *Divine Intervention* (full AoE heal and a burst of damage around the Cleric).
 
-### The Gladiator (Strength / Precision, Slash)
+### The Gladiator (Strength / Precision)
 - **Fantasy**: an arena fighter with axes or a halberd. Armored but agile, a showman.
 - **Armor**: Armor + Glancing Blows.
 - **Skills**: spinning slashes, cleaves, bleeds, axe throws, executions.
 - **Examples**: *Cyclone Slash* (already in the game), *Axe Throw* (II), Super *Whirlwind* (already in the game), Ultimate *Execution* (a finisher grab on a low-Health target).
 
-### The Crusader (Strength / Spirit, Fire)
-- **Fantasy**: a holy knight with a flail and a holy shield. Burns the wicked, shrugs off wounds.
+### The Crusader (Strength / Spirit)
+- **Fantasy**: a holy knight with a flail or a morning star. Burns the wicked, shrugs off wounds.
 - **Armor**: Armor + Health regeneration.
 - **Skills**: fire-charged swings, burning ground, holy fire shields, auras around the Crusader.
 - **Examples**: *Fireball* (I), *Burning Charge* (II), Super *Super Fireball* (already in the game), Ultimate *Pyre* (a burning area that heals the Crusader inside it).
 
-### The Druid (Strength / Intelligence, Nature)
-- **Fantasy**: a wild caster with a club or scythe. Roots, thorns and beasts.
+### The Druid (Strength / Intelligence)
+- **Fantasy**: a wild caster with a club or spear. Roots, thorns and beasts.
 - **Armor**: Armor + Barrier.
 - **Skills**: roots, thorn walls, poison, shapeshifts (a bear form for melee), summoned vines.
 - **Examples**: *Thorn Lash* (I), *Entangling Roots* (II), Super *Bear Form* (a timed transformation), Ultimate *Wrath of the Wild* (a forest erupts in an area).
 
-### The Assassin (Intelligence / Precision, Ice)
-- **Fantasy**: a spell-blade killer with crystal knives. Freezes, strikes, vanishes.
+### The Assassin (Intelligence / Precision)
+- **Fantasy**: a **magic assassin** (decided 2026-10-15): magic and cunning to kill their targets, with blades that cast magic (two-handed Spellblades, one-handed Ritual Daggers). Strikes, curses, vanishes.
 - **Armor**: Barrier + Glancing Blows.
 - **Skills**: thrown ice knives, chilling slows, teleport strikes, shatter (bonus damage on frozen targets).
 - **Examples**: *Ice Knife* (I), *Shadow Step* (II, teleport behind), Super *Frost Flurry*, Ultimate *Absolute Zero* (freezes the area, then shatters it).
 
-### The Scholar (Intelligence / Spirit, Sacred)
+### The Scholar (Intelligence / Spirit)
 - **Fantasy**: a sage with tomes and scrolls. Knowledge as power: wards, sacred script, the long game.
 - **Armor**: Barrier + Health regeneration.
 - **Skills**: written wards on the ground, sacred runes, buffs and debuffs, Barrier for allies, delayed spells.
 - **Examples**: *Sacred Rune* (I, a delayed trap), *Ward* (II, Barrier to allies), Super *Scripture* (a zone that powers allies' Specials), Ultimate *Time Warp* (rewind 5 seconds, from the design's Ultimate examples).
 
-### The Monk (Precision / Spirit, Lightning)
-- **Fantasy**: a martial artist with fist weapons and chains. Fast, fluid, charged with lightning.
+### The Monk (Precision / Spirit)
+- **Fantasy**: a martial artist with spirit fists and a scythe, throwing waves of light and wind. Fast, fluid, charged with lightning.
 - **Armor**: Glancing Blows + Health regeneration.
-- **Skills**: rushes, uppercuts, lightning dashes, chains that pull, flurries.
+- **Skills**: rushes, uppercuts, lightning dashes, scythe sweeps, flurries.
 - **Examples**: *Lightning Dash* (already in the game), *Dragon Punch* (already in the game), Super *Barrage* (already in the game), Ultimate *Thunder God* (already in the game).
 
 ## Existing Skills, mapped
