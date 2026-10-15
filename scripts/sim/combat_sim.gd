@@ -325,13 +325,28 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 			var swap_cancel := (a.kind == ActionData.Kind.WEAPON_SWAP and not f.action.is_gauge_move
 				and f.phase() == FighterState.Phase.STARTUP)
 			return (dodge_cancel or swap_cancel or (chain and is_gatling(f, a)) or is_special_cancel(f, a)
-				or is_gauge_cancel(f, a))
+				or is_gauge_cancel(f, a) or is_dash_attack(f, a))
 	return false
 
 
 ## In the guard cancel window right after a blocked hit.
 func in_guard_cancel(f: FighterState) -> bool:
 	return f.status == FighterState.Status.BLOCKSTUN and f.block_resume != null and f.guard_cancel_ticks > 0
+
+
+## Whether starting `a` now would be a dash attack: the medium attack, pressed
+## in the last frames of a dodge (SimConfig.dash_attack_window_frames). It
+## cancels what is left of the dodge and starts on its first AF frame (no SF).
+func is_dash_attack(f: FighterState, a: ActionData) -> bool:
+	return a.kind == ActionData.Kind.ATTACK and in_dash_attack_window(f) and a == weapon_of(f).medium_attack
+
+
+## In the last SimConfig.dash_attack_window_frames frames of a dodge.
+func in_dash_attack_window(f: FighterState) -> bool:
+	return (f.status == FighterState.Status.ACTION
+		and f.action.kind == ActionData.Kind.DODGE
+		and config.dash_attack_window_frames > 0
+		and f.action.total_frames() - f.action_tick <= config.dash_attack_window_frames)
 
 
 ## Whether starting `a` now would be a gatling cancel: the current attack made
@@ -431,6 +446,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	var stamina := stamina_cost_milli(f, a)
 	var mana := mana_cost_milli(f, a)
 	var from_attack := f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK
+	var dash_attack := is_dash_attack(f, a)
 	if is_gatling(f, a) or is_special_cancel(f, a) or (is_gauge_cancel(f, a) and from_attack and (f.contact or f.projectile_contact)):
 		f.chain_length += 1
 	else:
@@ -451,6 +467,11 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.facing = dir
 	_auto_face(f, a)
 	_enter_action(f, a)
+	if dash_attack:
+		# The medium's SF is skipped, with the movement of those frames.
+		f.action_tick = a.startup
+		f.moved_on_tick = a.startup - 1
+		events.append({"type": "dash_attack", "attacker": fighters.find(f)})
 	f.stamina_milli -= stamina
 	f.mana_milli -= mana
 	f.super_milli -= super_cost_milli(a)

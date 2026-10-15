@@ -187,6 +187,13 @@ func _init() -> void:
 		test_ai_punishes_a_whiff,
 		test_ai_backs_off_when_low_on_stamina,
 		test_ai_gatlings_on_contact,
+		test_dash_attack_skips_the_medium_startup,
+		test_dash_attack_only_in_the_dodge_end,
+		test_dash_attack_is_buffered_into_the_window,
+		test_dash_attack_skips_the_medium_step,
+		test_dash_attack_starts_a_gatling,
+		test_ai_dashes_in_with_a_dash_attack,
+		test_ai_dash_attacks_out_of_a_sidestep,
 		test_ai_follows_stamina_rules,
 		test_ai_match_is_deterministic,
 		test_spear_is_two_handed_with_long_reach,
@@ -3748,3 +3755,107 @@ func test_presets_learned_skills_work() -> void:
 			_check(started, "%s: %s starts" % [p.display_name, a.display_name])
 			if _dmg(a) > 0:
 				_check(hit, "%s: %s hits" % [p.display_name, a.display_name])
+
+
+# --- Dash attacks ---
+
+## Player dodges east at tick 0 toward a dummy that ends inside the Fists
+## medium's reach once the dodge is over.
+func _dash_sim() -> CombatSim:
+	return _make_sim(PLAYER.dodge.move_distance + PLAYER.body_radius + DUMMY.body_radius + 40)
+
+
+## First tick of the dash attack window of a dodge started on tick 0.
+func _dash_window_start() -> int:
+	return PLAYER.dodge.total_frames() - CONFIG.dash_attack_window_frames
+
+
+func test_dash_attack_skips_the_medium_startup() -> void:
+	var sim := _dash_sim()
+	var player := sim.fighters[0]
+	var press := _dash_window_start()
+	var events := _run(sim, press, {0: [_input("dodge", 0), null]})
+	_check(player.action == PLAYER.dodge, "still dodging before the window")
+	events = _run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_check(_has_event(events, "dash_attack"), "the medium canceled the dodge")
+	_check(_has_event(events, "hit"), "it hit on the tick it was pressed: no SF")
+	_check(player.action == FISTS.medium_attack, "in the medium")
+
+
+func test_dash_attack_only_in_the_dodge_end() -> void:
+	var sim := _dash_sim()
+	var player := sim.fighters[0]
+	var early := _dash_window_start() - CONFIG.input_buffer_frames_early - 1
+	var events := _run(sim, PLAYER.dodge.total_frames(), {
+		0: [_input("dodge", 0), null],
+		early: [_input("medium"), null],
+	})
+	_check(not _has_event(events, "dash_attack"), "a medium pressed too early doesn't come out")
+	_check(player.status == FighterState.Status.FREE, "the dodge played out")
+	# Only the medium: a light in the window waits for the dodge to end.
+	sim = _dash_sim()
+	player = sim.fighters[0]
+	_run(sim, _dash_window_start() + 1, {
+		0: [_input("dodge", 0), null],
+		_dash_window_start(): [_input("light"), null],
+	})
+	_check(player.action == PLAYER.dodge, "a light doesn't cancel the dodge")
+
+
+func test_dash_attack_is_buffered_into_the_window() -> void:
+	var sim := _dash_sim()
+	var events := _run(sim, _dash_window_start() + 1, {
+		0: [_input("dodge", 0), null],
+		_dash_window_start() - CONFIG.input_buffer_frames_early: [_input("medium"), null],
+	})
+	_check(_has_event(events, "dash_attack"), "a medium pressed a little early comes out when the window opens")
+
+
+func test_dash_attack_skips_the_medium_step() -> void:
+	var sim := _make_sim(400)
+	var player := sim.fighters[0]
+	var medium := FISTS.medium_attack
+	_check(medium.move_distance > 0 and medium.move_start + medium.move_frames <= medium.startup,
+		"the hook steps during its SF")
+	_run(sim, PLAYER.dodge.total_frames() + medium.total_frames(), {
+		0: [_input("dodge", 0), null],
+		_dash_window_start(): [_input("medium"), null],
+	})
+	_check(player.pos.x == PLAYER.dodge.move_distance * CombatSim.UNITS_PER_PX,
+		"only the dodge moved: the hook's step is skipped with its SF")
+
+
+func test_dash_attack_starts_a_gatling() -> void:
+	var sim := _dash_sim()
+	var player := sim.fighters[0]
+	_run(sim, _dash_window_start() + 1, {
+		0: [_input("dodge", 0), null],
+		_dash_window_start(): [_input("medium"), null],
+	})
+	_check(player.chain_start == FISTS.medium_attack and player.chain_length == 1, "the dash attack starts a chain")
+	_run(sim, FISTS.medium_attack.hitstop, {sim.tick: [_input("medium"), null]})
+	_check(player.action == FISTS.heavy_attack, "medium again gatlings into the heavy")
+	_check(player.chain_length == 2, "it's a gatling")
+
+
+func test_ai_dashes_in_with_a_dash_attack() -> void:
+	var sim := _make_ai_sim(110, func(p: AiProfile):
+		p.dash_in_percent = 100
+		p.combo_percent = 0
+		p.super_combo_percent = 0
+		p.ultimate_percent = 0
+		p.super_ranged_percent = 0)
+	var events := _run(sim, 120)
+	var dashed := events.any(func(e): return e.type == "dash_attack" and e.attacker == 1)
+	_check(dashed, "the AI dodged in and dash attacked")
+
+
+func test_ai_dash_attacks_out_of_a_sidestep() -> void:
+	var sim := _make_ai_sim(20, func(p: AiProfile):
+		p.dodge_percent = 100
+		p.dash_attack_percent = 100
+		p.reaction_frames = 2, true)
+	var heavy := FISTS.heavy_attack
+	var events := _run(sim, heavy.total_frames() + PLAYER.dodge.total_frames(), {0: [_input("heavy"), null]})
+	var dashed := events.any(func(e): return e.type == "dash_attack" and e.attacker == 1)
+	_check(dashed, "the AI sidestepped the heavy and dash attacked")
