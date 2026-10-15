@@ -112,7 +112,7 @@ A weapon is **only** these four things, plus its weight (decided 2026-10-14, for
 | Magic and Holy | 7.5 | 9 |
 | Magic | 5 | 6 |
 
-Every weapon of a family has the same base damage (it follows from its categories and hands). Today's built weapons keep their old numbers until they're retuned (e.g. Fists, Club 12; Wand 9).
+Every weapon of a family has the same base damage (it follows from its categories and hands). **Strength adds to the base damage of physical hits** (its flat melee bonus, decided 2026-10-14 and built), so Strength users hit harder by nature. Today's built weapons keep their old numbers until they're retuned (e.g. Fists, Club 12; Wand 9).
 
 ### Scaling (**Proposed** weights)
 - **Pure weapons**: each category weights its stat 100 and a secondary stat 20 (as built, e.g. Wand Magic: Int 100, Prec 20).
@@ -144,7 +144,7 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 
 ### Strength (Barbarian, Blunt)
 **Colossal Weapons**
-- **Types**: Melee. **Two-handed** (**Proposed**). **Base damage**: 24, like every two-handed Melee weapon (the "big damage" decided earlier now comes from its heavy attack percents, **Proposed**).
+- **Types**: Melee. **Two-handed** (**Proposed**). **Base damage**: 24, like every two-handed Melee weapon. Their big damage comes from **higher scaling** than other Melee weapons (decided 2026-10-15) and from Strength's flat bonus.
 - **Move set**: **big reach, big Stamina costs, slower startup and recovery than any other family, the highest hitstun and blockstun.** **Proposed**: light an overhead slam, medium a wide horizontal swing, heavy a charged slam; LT a parry with a short window.
 
 **Hammers**
