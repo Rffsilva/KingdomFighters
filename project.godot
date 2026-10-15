@@ -30,3 +30,4 @@ renderer/rendering_method.mobile="gl_compatibility"
 [autoload]
 
 GamepadSupport="*res://scripts/game/gamepads.gd"
+ScrollSupport="*res://scripts/game/scroll_support.gd"

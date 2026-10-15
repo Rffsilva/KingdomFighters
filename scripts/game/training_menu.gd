@@ -427,6 +427,8 @@ func _add_choice(grid: GridContainer, label: String, options: Array, selected: i
 		choice.add_item(o)
 	choice.selected = selected
 	choice.custom_minimum_size = Vector2(260, 40)
+	# Opens when the finger lifts, so a drag that starts on it scrolls the tab.
+	choice.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	choice.item_selected.connect(on_change)
 	grid.add_child(choice)
 	return choice
