@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"seraphs_descent"
+display_name = "Seraph's Descent"
+required_class = 3
+kind = 0
+startup = 16
+active = 6
+recovery = 30
+stamina_cost = 0
+damage = 34
+hitstun = 36
+blockstun = 14
+hitstop = 14
+area_radius = 80
+push_distance = 60
+push_frames = 12
+move_distance = 150
+move_start = 0
+move_frames = 14
+pass_through = true
+poise = 3
+is_gauge_move = true
+super_cost = 1
+invulnerable_from = 0
+invulnerable_frames = 16
+requires_spirit = 45

@@ -107,7 +107,36 @@ attack_motions = {
 &"prismatic_ray": "beam",
 &"mirror_step": "dash",
 &"time_slip": "raise",
-&"starfall": "sky"
+&"starfall": "sky",
+&"penitent_lash_light": "whip_crack",
+&"penitent_lash_medium": "whip_sweep",
+&"penitent_lash_heavy": "whip_overhead",
+&"sunward_seal_light": "seal_spark",
+&"sunward_seal_medium": "burst",
+&"sunward_seal_heavy": "seal_column",
+&"last_rite_sceptre_light": "sceptre_knock",
+&"last_rite_sceptre_medium": "sceptre_flash",
+&"last_rite_sceptre_heavy": "sceptre_orb",
+&"lumen_shard": "seal_spark",
+&"chains_of_penance": "throw",
+&"mending_benediction": "burst",
+&"aegis_of_faith": "raise",
+&"consecrated_ground": "pray",
+&"sacred_rebuke": "burst",
+&"pillar_of_judgment": "raise",
+&"miracle_of_mending": "pray",
+&"flagellants_fury": "barrage",
+&"flagellants_fury_finisher": "whip_overhead",
+&"ray_of_absolution": "beam",
+&"sanctuary_of_light": "sky",
+&"triune_pillars": "raise",
+&"triune_pillars_second": "seal_column",
+&"triune_pillars_third": "raise",
+&"hymn_of_the_faithful": "pray",
+&"seraphs_descent": "slam",
+&"divine_intervention": "sky",
+&"heavens_verdict": "sky",
+&"requiem_of_light": "burst"
 }
 motions = {
 "forward": {"windup": Vector3(-0.4, 0.2, -0.6), "strike": [Vector3(1, 0, 0.05)]},
@@ -159,6 +188,14 @@ motions = {
 "shoulder_charge": {"both": true, "windup": Vector3(-0.5, 0.5, -0.4), "strike": [Vector3(0.3, 0.9, -0.3)]},
 "roar": {"both": true, "windup": Vector3(0.5, -0.4, -0.3), "strike": [Vector3(0.3, 0.5, 1)]},
 "throw": {"both": true, "wrist": 0.3, "windup": Vector3(-0.3, 0.2, 0.9), "strike": [Vector3(0.9, 0.1, 0.3), Vector3(1, 0, 0)]},
-"pray": {"both": true, "windup": Vector3(0.6, -0.45, 0.1), "strike": [Vector3(0.75, -0.55, 0.45)]}
+"pray": {"both": true, "windup": Vector3(0.6, -0.45, 0.1), "strike": [Vector3(0.75, -0.55, 0.45)]},
+"whip_crack": {"wrist": 1.4, "windup": Vector3(-0.3, 0.3, 0.5), "strike": [Vector3(1, 0, 0.1), Vector3(1, -0.1, -0.1)]},
+"whip_sweep": {"wrist": 1.3, "windup": Vector3(-0.4, 1, 0.3), "strike": [Vector3(1, 0, 0.1), Vector3(0.1, -1, 0)]},
+"whip_overhead": {"wrist": 1.2, "windup": Vector3(-0.8, 0.2, 1), "strike": [Vector3(0.7, 0, 0.6), Vector3(1, 0, -0.3)]},
+"seal_spark": {"windup": Vector3(0, 0.25, 0.1), "strike": [Vector3(1, 0, 0.2)]},
+"seal_column": {"windup": Vector3(0.6, 0.1, -0.4), "strike": [Vector3(0.8, 0.1, 0.8)]},
+"sceptre_knock": {"wrist": 0.3, "windup": Vector3(-0.2, 0.2, 0.7), "strike": [Vector3(1, 0, -0.2)]},
+"sceptre_flash": {"windup": Vector3(-0.3, 0.2, 0.3), "strike": [Vector3(1, 0, 0.4)]},
+"sceptre_orb": {"windup": Vector3(0.2, 0.2, 1), "strike": [Vector3(1, 0, 0.5)]}
 }
 off_hand_held = Array[StringName]([&"hunting_bow"])

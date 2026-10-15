@@ -35,6 +35,16 @@ const ACTION_DAMAGE_TYPES := {
 	&"spark": &"arcane", &"repulse": &"arcane", &"mana_surge": &"arcane", &"arcane_beam": &"arcane",
 	&"arcane_lance": &"arcane", &"prismatic_ray": &"arcane", &"mirror_step": &"arcane", &"time_slip": &"arcane",
 	&"starfall": &"arcane",
+	&"penitent_lash_light": &"slash", &"penitent_lash_medium": &"slash", &"penitent_lash_heavy": &"holy",
+	&"sunward_seal_light": &"holy", &"sunward_seal_medium": &"holy", &"sunward_seal_heavy": &"holy",
+	&"last_rite_sceptre_light": &"blunt", &"last_rite_sceptre_medium": &"holy", &"last_rite_sceptre_heavy": &"holy",
+	&"lumen_shard": &"holy", &"chains_of_penance": &"holy", &"mending_benediction": &"holy",
+	&"aegis_of_faith": &"holy", &"consecrated_ground": &"holy", &"sacred_rebuke": &"holy",
+	&"pillar_of_judgment": &"holy", &"miracle_of_mending": &"holy", &"flagellants_fury": &"holy",
+	&"flagellants_fury_finisher": &"holy", &"ray_of_absolution": &"holy", &"sanctuary_of_light": &"holy",
+	&"triune_pillars": &"holy", &"triune_pillars_second": &"holy", &"triune_pillars_third": &"holy",
+	&"hymn_of_the_faithful": &"holy", &"seraphs_descent": &"holy", &"divine_intervention": &"holy",
+	&"heavens_verdict": &"holy", &"requiem_of_light": &"holy",
 }
 ## Projectiles drawn as arrows (a shaft and a head) instead of a glowing ball.
 const ARROWS := [&"hunting_bow_light", &"hunting_bow_medium", &"hunting_bow_heavy", &"retreating_shot",

@@ -185,14 +185,17 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 **Sceptres** (two-handed, decided 2026-10-15)
 - **Types**: Holy. **Two-handed**. **Base damage**: 12.
 - **Move set** (**Proposed**): light a sceptre knock (melee), medium a flash of light in a short cone, heavy a holy orb (projectile); LT a parry.
+- Built: **Sceptre of the Last Rite** (2026-10-15, Cleric preset; Holy: Spirit 100, weight 5): Sceptre Knock, Flash of Grace (a wide short hitbox for the cone), Holy Orb, Sceptre Parry.
 
 **Seals** (one-handed, the heavy Holy scaling one, decided 2026-10-15)
 - **Types**: Holy. **One-handed**. **Base damage**: 10; **the highest Holy scaling** of the Cleric's weapons.
 - **Move set** (**Proposed**): every attack is a spell, slow like the Catalyst: light a quick spark, medium a burst of light around the user, heavy a column of light at mid range; LT a parry.
+- Built: **Sunward Seal** (2026-10-15, Cleric preset; Holy: Spirit 120, weight 1): Sacred Spark, Radiant Burst, Column of Light (90 px ahead), Seal Parry.
 
 **Ceremonial Whips** (one-handed, the attack-oriented one, decided 2026-10-15)
 - **Types**: Holy. **One-handed**. **Base damage**: 10, with **the lowest Holy scaling** of the Cleric's weapons.
 - **Move set** (**Proposed**): long-reach lashes: light a quick crack, medium a wide sweeping lash, heavy an overhead lash with the longest reach; LT a parry.
+- Built: **Penitent's Lash** (2026-10-15, Cleric preset; Holy: Spirit 80, weight 2): Lash Crack (reach 72), Sweeping Lash, Overhead Lash (reach 112), Lash Parry.
 
 ### Strength / Precision (Gladiator)
 

@@ -32,6 +32,9 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Catalyst | Magic | 9 | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee and Holy | 11 | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged | 10 | Ranged: Prec 100, Dex 30 | 3 |
+| Penitent's Lash (Ceremonial Whip) | Holy | 10 | Holy: Spirit 80 | 2 |
+| Sunward Seal (Seal) | Holy | 10 | Holy: Spirit 120 | 1 |
+| Sceptre of the Last Rite (Sceptre, two-handed) | Holy | 12 | Holy: Spirit 100 | 5 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
@@ -146,6 +149,38 @@ A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 a
 
 **Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 14; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
 
+### Cleric weapons (Holy, built 2026-10-15 for the Cleric preset)
+The first weapons of the Cleric's three families, so each builds its family's shared move set (later Ceremonial Whips, Seals and Sceptres reuse these files). Base damages from the family table (Holy 10, two-handed 12); every attack uses the Holy scaling. Frame data, names and weights are **Proposed**.
+
+**Penitent's Lash** (Ceremonial Whip, one-handed, the attack-oriented one): long-reach lashes, paid for with Spear-like startup.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Lash Crack (RB) | 8 / 3 / 13 | 13 | 6 | 18 / 6 | 72 (half width 8) | Proximity lock 55, push 8 |
+| Sweeping Lash (LB) | 13 / 5 / 17 | 18 | 10 | 27 / 8 | 80 (half width 30, wide) | Push 14 |
+| Overhead Lash (RT) | 22 / 5 / 30 | 24 | 15 | 31 / 14 | **112** (half width 12), the longest | Push 26 |
+| Lash Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+**Sunward Seal** (Seal, one-handed, the highest Holy scaling): every attack is a spell, slow like the Catalyst.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Sacred Spark (RB) | 9 / 2 / 14 | 12 | 6 | 16 / 6 | Projectile: 420 px/s, 24 frames (168 px), radius 10; melee 24 (half width 12) | Proximity lock 45, push 8 |
+| Radiant Burst (LB) | 14 / 4 / 18 | 16 | 10 | 26 / 8 | **All around** (radius 64) | Push 16 |
+| Column of Light (RT) | 22 / 2 / 28 | 20 | 15 | 32 / 14 | A column **90 px ahead** (radius 26, speed 0); melee 28 (half width 14) | Push 24 |
+| Seal Parry (LT) | 3 / 9 / 6 | 10 | | | | |
+
+**Sceptre of the Last Rite** (Sceptre, two-handed).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Sceptre Knock (RB) | 7 / 3 / 12 | 13 | 7 | 17 / 6 | 60 (half width 12) | Melee, Holy scaling. Proximity lock 50, push 8 |
+| Flash of Grace (LB) | 12 / 4 / 16 | 16 | 12 | 28 / 8 | 70 (half width 34): a short, wide cone of light | Push 16 |
+| Holy Orb (RT) | 20 / 2 / 26 | 20 | 18 | 32 / 14 | Projectile: 300 px/s, 60 frames (300 px), radius 14; melee 36 (half width 14) | Push 24 |
+| Sceptre Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+Gatlings: Lash 18 ≥ 13 + 2, 27 ≥ 22 + 2; Seal 16 ≥ 14 + 2, 26 ≥ 22 + 2; Sceptre 17 ≥ 12 + 2, 28 ≥ 20 + 2. **Lash and Seal** (the Cleric's set 1): Lash Crack → Radiant Burst → Overhead Lash (18 ≥ 16; 26 ≥ 24), up close only, since the burst reaches about 40 px from the body while the crack reaches 72. Off-hand pairs that combo: the Seal or the Lash next to the Club or the War Hammer; not next to the Fists (light hitstun 10).
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
@@ -196,6 +231,17 @@ The full set gives 30 defense (about 23% less damage) for 40 weight.
 The full set gives a 225 Barrier for 12 weight (raised from 45 in the 2026-10-14 balancing pass), and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
 
 These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle numbers. _Proposed_ (2026-10-13): each look has its own colors (see [art-style.md](art-style.md)).
+
+- **Dawn Vestments (untyped, Normal rarity)**: the Cleric preset's armor, priestly vestments of the light-to-medium tier. **Untyped (`armor_type` NONE) as a stand-in**: the Cleric's own armor type, **Vestments** (Spirit, Health and regeneration), isn't built yet; the set moves to it once it exists. **Proposed** numbers (2026-10-15):
+
+| Piece | Slot | Defense | Weight |
+|---|---|---|---|
+| Mitre of the Dawn | Helm | 3 | 3 |
+| Votive Gloves | Gloves | 2 | 2 |
+| Chasuble of the Dawn | Chest | 7 | 8 |
+| Hallowed Cassock | Pants | 5 | 6 |
+
+The full set gives 17 defense (about 25% less damage, 50 / 67) for 19 weight: between leather (10 for 11) and the medium tier. Ivory cloth with gold trim, a crimson stole and a sun on the chest and mitre.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

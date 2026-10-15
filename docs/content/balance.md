@@ -96,6 +96,26 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 - A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
 - **Projectiles don't gatling**, but a weapon attack that fires one has a short melee hitbox (reach 24 to 40) that does. Each melee reach must still cover the previous attack's push, or the chain breaks up close (Bow: Quick Shot reach 24 + push 6, so Aimed Shot's reach is 32).
 
+### Cleric weapons (Holy, 2026-10-15, **Proposed**)
+
+| | Penitent's Lash (Ceremonial Whip, 1H) | Sunward Seal (Seal, 1H) | Sceptre of the Last Rite (Sceptre, 2H) |
+|---|---|---|---|
+| **Light** SF / AF / RF | 8 / 3 / 13 | 9 / 2 / 14 (spark 168 px) | 7 / 3 / 12 |
+| Stamina, damage | 13, 6 | 12, 6 | 13, 7 |
+| Hitstun / blockstun | 18 / 6 | 16 / 6 | 17 / 6 |
+| Reach, push, lock | 72, 8, 55 | 24, 8, 45 | 60, 8, 50 |
+| **Medium** SF / AF / RF | 13 / 5 / 17 | 14 / 4 / 18 | 12 / 4 / 16 |
+| Stamina, damage | 18, 10 | 16, 10 | 16, 12 |
+| Hitstun / blockstun | 27 / 8 | 26 / 8 | 28 / 8 |
+| Reach, push | 80 (half width 30), 14 | all around (radius 64), 16 | 70 (half width 34), 16 |
+| **Heavy** SF / AF / RF | 22 / 5 / 30 | 22 / 2 / 28 | 20 / 2 / 26 |
+| Stamina, damage | 24, 15 | 20, 15 | 20, 18 |
+| Hitstun / blockstun | 31 / 14 | 32 / 14 | 32 / 14 |
+| Reach, push | 112, 26 | column 90 px ahead (radius 26), 24 | orb 300 px, 24 |
+| **Parry** SF / AF / RF | 3 / 9 / 7 | 3 / 9 / 6 | 3 / 9 / 7 |
+
+The Lash goes past the reach soft range on purpose (whips are the long-reach family), paying with Spear-like SF and low damage.
+
 ### Stat scaling and weight (**Proposed**, per weapon)
 | Weapon | Scaling per type (100 = +1% damage per effective point) | Weight |
 |---|---|---|
@@ -105,6 +125,7 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | Catalyst | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged: Prec 100, Dex 30 | 3 |
+| Penitent's Lash, Sunward Seal, Sceptre of the Last Rite | Holy: Spirit 80, 120, 100 | 2, 1, 5 |
 
 - A type's scaling keeps a total weight of about 100–130 unless the weapon is meant to stand out. Two-handed weapons get **+20%** on top (the Staff's 120 counts as 144), and dual wielding **averages** the two hands (weighted by the wielder's points in each weapon's stats), so two one-handers never out-scale their better hand.
 - Weight grows with size: light one-handers 1–4, one-handed weapons and shields 5–6, Colossal Weapons 14.
@@ -155,6 +176,14 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | Mana Surge (Magic) | 18 / 4 / 18 | 20 | 8 | | | No hitbox; 6 s buff: costs × 60% | Int 40 |
 | Arcane Beam (Magic) | 14 / 4 / 22 | 40 | 12 | 4 × 5 | Medium | Projectile 500 px/s, 30 frames (250 px), radius 12, 4 hits every 6 frames | Int 45 |
 | Arcane Lance (Magic) | 22 / 2 / 26 | 55 | 15 | 2 × 22 | Heavy | Projectile 520 px/s, 50 frames (433 px), pierces: up to 2 hits 12 frames apart, push 36 | Int 60 |
+| Lumen Shard (Holy) | 10 / 2 / 14 | 20 | 10 | 8 | Light | Projectile 480 px/s, 50 frames (400 px) | Spirit 10 |
+| Chains of Penance (Holy) | 14 / 2 / 20 | 30 | 12 | 10 | Medium | Projectile 540 px/s (324 px), pulls in 90 px; hitstun 34 links a Lash Crack | Spirit 25 |
+| Benediction (Holy) | 16 / 4 / 22 | 35 | 12 | 8 | Medium | Area (radius 60), heals 12, push 60 | Spirit 25 |
+| Aegis of Faith (Holy) | 18 / 4 / 18 | 30 | 10 | | | No hitbox; 8 s buff: +1 poise | Spirit 25 |
+| Consecrated Ground (Holy) | 18 / 2 / 20 | 35 | 12 | 3 × 6 | Light | Stationary zone 40 px ahead (radius 56), 120 frames, up to 3 hits 40 frames apart | Spirit 45 |
+| Sacred Rebuke (Holy) | 5 / 4 / 36 | 35 | 15 | 16 | Medium | Area (radius 64), invulnerable during SF, push 80; RF 36 | Spirit 45 |
+| Pillar of Judgment (Holy) | 22 / 6 / 24 | 38 | 15 | 22 | Heavy | Stationary strike 150 px ahead (radius 32); hitstun 36, push 30 | Spirit 45 |
+| Miracle of Mending (Holy) | 30 / 4 / 30 | 55 | 15 | | | No hitbox; heals 40 | Spirit 70 |
 
 Fireball is Magic, Dragon Punch and Ground Slam are Melee, Lightning Dash is Neutral. Leap Slam (Stamina 25) and Arcane Lance (Mana 55) go past the soft ranges: they're higher-tier Skills (requirements Str 25 and Int 60).
 
@@ -181,6 +210,12 @@ Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay 
 | Prismatic Ray | 12 / 2 / 34 | 42 (6 × 7) | Beam: 700 px/s, 40 frames (467 px), radius 20, 6 hits every 4 frames | Int 55 |
 | Mirror Step | 12 / 4 / 24 | 26 | Blinks 180 px through fighters during SF, then an area (radius 70), push 50 | Int 35 / Prec 10 |
 | Time Slip | 10 / 4 / 14 | | No hitbox; 8 s buff: attacks and Specials 40% faster (SF and RF), +25% movement | Int 50 / Dex 20 |
+| Flagellant's Fury (Holy) | 8 / 24 / 0 → 3 / 4 / 28 | 40 (6 × 4 + 16) | Steps in 24 px; lashes every 4 frames (reach 70), then the Final Lash (reach 80, push 110) | Spirit 45 |
+| Ray of Absolution (Holy) | 16 / 2 / 30 | 35 (5 × 7) | Beam: 640 px/s, 42 frames (448 px), radius 22, 5 hits every 4 frames, carries the target | Spirit 25 |
+| Sanctuary (Holy) | 10 / 6 / 26 | 24 | Area (radius 96), heals 30, push 80; the heal pays for the low damage | Spirit 70 |
+| Triune Pillars (Holy) | 14 / 2 / 0 → 6 / 2 / 0 → 6 / 2 / 28 | up to 38 (12 + 12 + 14) | Three stationary strikes 70, 130, 190 px ahead (radius 30); each target is in one or two | Spirit 45 |
+| Hymn of the Faithful (Holy) | 12 / 4 / 16 | | No hitbox; 10 s buff: +1 poise, costs × 60%, Stamina refilled | Spirit 25 |
+| Seraph's Descent (Holy) | 16 / 6 / 30 | 34 | Leaps 150 px through fighters, area (radius 80), push 60 | Spirit 45 |
 
 Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (punishable if blocked, but not by everything).
 
@@ -195,12 +230,17 @@ Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (pun
 | Rage Grab | 6 / 16 / 12 | 22 | Dash-in up to 176 px, stops on contact, pulls in (−30), hitstun 52 for a heavy follow-up; Enraged on contact | Str 60 |
 | Cataclysm | 16 / 30 / 30 | 50 (5 × 10) | Area (radius 140), pulls in (−10), re-hits every 6 frames | Str 60 |
 | Starfall | 16 / 36 / 30 | 54 (6 × 9) | Area (radius 150), re-hits every 6 frames, push 4 | Int 65 |
+| Divine Intervention (Holy) | 10 / 8 / 28 | 24 | Area (radius 130), push 100, heals 60; then a 20 s buff (hit or miss): +1 poise, costs × 50%, Stamina and Mana refilled | Spirit 70 |
+| Heaven's Verdict (Holy) | 14 / 6 / 30 | 48 (6 × 8) | Stationary column 130 px ahead (radius 60), 36 frames, 6 hits; on contact a 20 s buff: attacks and Specials 20% faster, +3 damage a hit | Spirit 60 |
+| Requiem of Light (Holy) | 16 / 30 / 30 | 45 (5 × 9) | Area (radius 130), pulls in (−8), re-hits every 6 frames | Spirit 45 |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.
 
 **Enraged** (buff): 1200 frames, +1 poise, costs × 25%, refills Stamina and Mana.
 
 Special and Super buffs: **War Cry** 480 frames, +1 poise, +10% movement. **Iron Skin** 360 frames, +2 poise. **Mana Surge** 360 frames, costs × 60%. **Time Slip** 480 frames, action speed 140%, movement 125%.
+
+Cleric buffs (2026-10-15, **Proposed**): **Aegis of Faith** 480 frames, +1 poise. **Hymn of the Faithful** 600 frames, +1 poise, costs × 60%, refills Stamina. **Divine Grace** 1200 frames, +1 poise, costs × 50%, refills Stamina and Mana. **Zealous Fervor** 1200 frames, action speed 120%, +3 damage a hit.
 
 Requirements in the tables are **Proposed**; they follow the tiers in [archetypes.md](../design/soft-classes/archetypes.md#requirement-tiers) (Specials I to IV, Supers II to V, Ultimates III to V).
 
@@ -221,6 +261,10 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Spellweave Gloves (Arcane, Normal) _Proposed_ | Arcane | Gloves | Int 10 | | 25 | 1 |
 | Arcane Robe (Arcane, Normal) _Proposed_ | Arcane | Chest | Int 40 | | 100 | 6 |
 | Arcane Leggings (Arcane, Normal) _Proposed_ | Arcane | Pants | Int 25 | | 60 | 3 |
+| Mitre of the Dawn (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Helm | | 3 | | 3 |
+| Votive Gloves (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Gloves | | 2 | | 2 |
+| Chasuble of the Dawn (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Chest | | 7 | | 8 |
+| Hallowed Cassock (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Pants | | 5 | | 6 |
 
 - **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence. A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).
@@ -234,6 +278,7 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on average, up to **99** when both sides turtle, and **10 to 15** in a blowout (low defense, no blocking). Dealing 80% of a fighter's Health and taking 80% of your own builds **3 bars**.
 - Check them with `tools/balance_sim.gd` (`godot --headless --path . --script res://tools/balance_sim.gd -- 40`): it plays Versus rounds AI vs AI with the presets (plus Specials, which the AI doesn't cast on its own) and prints each matchup's round length, wins, Health left, gauge built and where the damage came from, then each preset against one that never fights back.
 - Results on 2026-10-14 (40 rounds each, mean): Barbarian mirror 33 s, Barbarian vs Wizard 42 s (the Barbarian wins about 3 in 4), Wizard mirror 77 s. Each side builds 3 to 5 bars a round. The AI never blocks, so human rounds run longer.
+- Cleric (2026-10-15, 10 rounds each, mean): Barbarian vs Cleric 33 s (the Barbarian wins 9 in 10), Wizard vs Cleric 60 s (the Cleric wins 8 in 10), Cleric mirror 58 s. Spirit 80 gives the Cleric a 6.2-bar gauge and 7 to 13 bars built a round; Supers and Ultimates deal about 37% of its damage (9% for the Barbarian).
 - The knobs: Health per level (`StatRules.health_per_level`) and base Health (`max_health` on the fighters and presets) for fight length; `SimConfig.defense_scale` and the armor pieces for defense; `super_gain_milli_per_health_percent` and `super_taken_milli_per_health_percent` for the gauge.
 
 ## Gem slots by rarity

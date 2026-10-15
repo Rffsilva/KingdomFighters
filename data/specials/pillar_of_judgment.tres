@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/pillar_of_judgment_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pillar_of_judgment"
+display_name = "Pillar of Judgment"
+required_class = 3
+kind = 0
+startup = 22
+active = 6
+recovery = 24
+stamina_cost = 15
+damage = 22
+hitstun = 36
+blockstun = 14
+poise = 2
+hitstop = 14
+mana_cost = 38
+push_distance = 30
+push_frames = 10
+projectile = ExtResource("2_projectile")
+is_special = true
+requires_spirit = 45
