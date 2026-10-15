@@ -1,0 +1,41 @@
+---
+name: create-morning-star
+description: Create a new Morning Star for Kingdom Fighters (Crusader, Strength / Spirit; Melee and Holy; two-handed) from a plain description, including its base damage, scaling, weight, the Morning Stars' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a morning star, a two-handed spiked mace or a great holy mace, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+---
+
+# Create a Morning Star
+
+Turns a request like "create a morning star with higher scaling, heavier weight and slightly lower base damage called X" into a finished weapon of the **Morning Stars** family.
+
+Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) first: it has the rules every weapon class follows (what a weapon is, base damage, scaling, how to read the user's words, the files to touch, tests and docs). Then follow [docs/content/workflow.md](../../../docs/content/workflow.md) (propose, build, test, ship). The family's design is under its archetype in [docs/design/soft-classes/weapons.md](../../../docs/design/soft-classes/weapons.md#the-families); if it changed since this skill was written, the doc wins.
+
+## The Morning Stars family
+
+| | |
+|---|---|
+| Archetype | Crusader (Strength / Spirit) |
+| Types | Melee and Holy |
+| Hands | Two-handed |
+| Base damage | 18 |
+| Scaling (default) | Melee: Str 60, Spirit 60. Holy: Str 60, Spirit 60 |
+| Weight (default) | 10 (**Proposed**) |
+
+A hybrid: every type scales with both stats equally, so it needs both. A user's "more X scaling" raises X in every type.
+
+## Move set (shared by every Morning Star)
+
+- **Proposed**: light an overhead knock, medium a wide side swing, heavy a smite that bursts all around (like the Sacred Mace's Smite); LT a parry.
+
+**Not built yet.** The first Morning Star builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Morning Star reuses those files. Start from the Greatmaul (`data/weapons/greatmaul/`, two-handed timing) and the Sacred Mace's Smite (`area_radius`) for the heavy. Propose the frame data and wait for the OK before building.
+
+## Family notes
+
+- Moved from the Cleric to the Crusader (2026-10-15).
+
+## Steps
+
+1. Read the request: name and id, then each change from the family defaults (the word table in weapon-classes.md: "slightly" 10%, plain 20%, "much" 40%).
+2. Propose: a table of types, base damage, every scaling weight and the weight, next to the family defaults and the family's built weapon (if any), with each change and any exception from the family rules. If the family's move set is built, the weapon is only numbers: show the proposal and build straight away (the user can change a number later). If this weapon builds the family's move set, add its frame data and combo checks and wait for the OK.
+3. Build the `WeaponData` (and the move set if it's the family's first), the art, the Training Room catalog entry, the tests and the docs, as weapon-classes.md lists.
+4. Run every test, commit, push, open the PR, and merge it once checks pass (project instructions).
+5. Tell the user what was built, the numbers, and how to try it (Esc → Character).

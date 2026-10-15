@@ -1,0 +1,37 @@
+---
+name: create-catalyst
+description: Create a new Catalyst for Kingdom Fighters (Wizard, Intelligence; Magic; one-handed) from a plain description, including its base damage, scaling, weight, the Catalysts' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a catalyst, an orb, a crystal, a focus or any one-handed Intelligence item that casts every attack, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+---
+
+# Create a Catalyst
+
+Turns a request like "create a catalyst with higher scaling, heavier weight and slightly lower base damage called X" into a finished weapon of the **Catalysts** family.
+
+Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) first: it has the rules every weapon class follows (what a weapon is, base damage, scaling, how to read the user's words, the files to touch, tests and docs). Then follow [docs/content/workflow.md](../../../docs/content/workflow.md) (propose, build, test, ship). The family's design is under its archetype in [docs/design/soft-classes/weapons.md](../../../docs/design/soft-classes/weapons.md#the-families); if it changed since this skill was written, the doc wins.
+
+## The Catalysts family
+
+| | |
+|---|---|
+| Archetype | Wizard (Intelligence) |
+| Types | Magic |
+| Hands | One-handed |
+| Base damage | 5 |
+| Scaling (default) | Magic: Int 100, Prec 20 (as the Catalyst) |
+| Weight (default) | 2 (like the Catalyst) |
+
+## Move set (shared by every Catalyst)
+
+- **Decided**: every attack is magic, slow to attack. Built: light Focus Pulse (a short bolt), medium Arcane Burst (all around), heavy Mana Lance.
+- **Proposed**: LT a parry.
+
+**Built**: The Catalyst's moves (Focus Pulse, Arcane Burst, Mana Lance and their projectiles, Catalyst Parry) are the family's move set.
+A new Catalyst reuses them: point its four moves at `res://data/weapons/catalyst/` (copy `data/weapons/catalyst/catalyst.tres` and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
+
+## Steps
+
+1. Read the request: name and id, then each change from the family defaults (the word table in weapon-classes.md: "slightly" 10%, plain 20%, "much" 40%).
+2. Propose: a table of types, base damage, every scaling weight and the weight, next to the family defaults and the family's built weapon (if any), with each change and any exception from the family rules. If the family's move set is built, the weapon is only numbers: show the proposal and build straight away (the user can change a number later). If this weapon builds the family's move set, add its frame data and combo checks and wait for the OK.
+3. Build the `WeaponData` (and the move set if it's the family's first), the art, the Training Room catalog entry, the tests and the docs, as weapon-classes.md lists.
+4. Run every test, commit, push, open the PR, and merge it once checks pass (project instructions).
+5. Tell the user what was built, the numbers, and how to try it (Esc → Character).

@@ -1,17 +1,16 @@
 ---
-name: new-super
-description: Create a new Super (a 1-bar Super gauge move on A + X or B + Y) for Kingdom Fighters, with frame data, super poise, invulnerability, projectiles, multi-hits, finishers, arm motions, Training Room Character tab entry, tests and docs. Use this whenever the user wants to add, design or prototype a Super, a super move, a 1-bar move, or a flashy fighting-game super (a beam, a rush, a flurry, a big uppercut), even if they don't say "Super" explicitly. For 3-bar moves use new-ultimate.
+name: create-super
+description: Create a new Super (a 1-bar Super gauge move on A + X or B + Y) for Kingdom Fighters, with frame data, super poise, invulnerability, projectiles, multi-hits, finishers, arm motions, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Fencer, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor. Use this whenever the user wants to add, design or prototype a Super (e.g. "a Druid Super where roots grab the enemy"), a super move, a 1-bar move, or a flashy fighting-game super (a beam, a rush, a flurry, a big uppercut), even if they don't say "Super" explicitly. For 3-bar moves use create-ultimate.
 ---
 
 # New Super
 
 A Super is an `ActionData` that costs **1 bar** of the Super gauge and no Stamina. It has **super poise**, is **invulnerable during its SF**, and keeps its own poise inside a chain. It's an extravagant, game-changing move. You'll turn an idea into frame data that sits next to Super Fireball and Barrage, and build it so the user can try it in the Training Room.
 
-Follow the shared workflow in `docs/content/workflow.md`. Read it first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the "Super Gauge, Supers and Ultimates" section of `docs/design/skills.md`. This file covers what is specific to Supers.
+Follow the shared workflow in `docs/content/workflow.md` and the archetype rules in `docs/content/skill-archetypes.md`. Read them first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the "Super Gauge, Supers and Ultimates" section of `docs/design/skills.md`. This file covers what is specific to Supers.
 
 ## Super rules (keep them; changing one is a design decision for the user)
-- **Type** (`required_class`): Melee (1), Magic (2), Holy (3) or Ranged (4) needs a weapon of that type in hand and scales with the held weapons' scaling of that type (both hands added when both hold one); Neutral (0) needs no weapon and scales with its own `own_scaling` (a `StatScaling` sub-resource, e.g. Str 100 for a brute's move; leave it empty for no scaling). Pick the type from the idea (a spell is Magic, a prayer or holy light Holy, a weapon technique Melee, a shot Ranged, a shout or body move Neutral) and say it in the proposal. Follow-ups (`next_action`) get the same type. See the Skill types section of `docs/design/skills.md`.
-- **Stat requirements** (`requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity`): propose them from the archetype and the tiers in `docs/design/soft-classes/archetypes.md` (the stronger the Skill, the higher). Add them to the Skill's row in `docs/content/balance.md`. The sim doesn't enforce them yet; the Character tab shows them.
+- **Archetype, type and requirements**: follow [docs/content/skill-archetypes.md](../../../docs/content/skill-archetypes.md). Pick the archetype (the one the user named, or inferred from the idea), the Skill's type (`required_class`: Melee 1, Magic 2, Holy 3, Ranged 4 from the archetype's weapon types, or Neutral 0 with its own `own_scaling` from the archetype's stats), and its tier and stat requirements (`requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`). Supers are tiers II to V. Follow-ups (`next_action`) keep the type. Attacks (Melee, Ranged) set `damage_percent` of the held weapon's damage; spells (Magic, Holy) and Neutral Skills set `damage`.
 - `super_cost = 1`, `stamina_cost = 0`, `mana_cost = 0`, `is_special = false`.
 - `is_gauge_move = true`, `poise = 3` (SUPER), `gatling_slot = 0`, `cancels_anything = false`.
 - **Invulnerable during SF**: `invulnerable_from = 0`, `invulnerable_frames = startup`.
@@ -54,5 +53,6 @@ Follow workflow steps 6–10:
 - Add the Super to the Training Room catalog's `supers`, so it can go on Super 1 or Super 2.
 - Add it to the Supers table in `skills.md`.
 - Add a decisions-log entry.
-- Open a draft PR.
+- Add it to the mapped Skills table in `docs/design/soft-classes/archetypes.md` (type, archetype, requirement).
+- Open the PR and merge it once checks pass (project instructions).
 - Offer to give it to the Brigand. The AI picks Supers by whether they fire a projectile (ranged) or not (melee, after a heavy or as a reversal) in `scripts/sim/enemy_ai.gd`. Check that the new Super fits one of those uses.
