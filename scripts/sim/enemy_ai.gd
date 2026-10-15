@@ -41,9 +41,16 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			f.ai_combo_serial = f.action_serial
 			if f.action.gatling_slot == ActionData.GatlingSlot.HEAVY:
 				var sup := _super(sim, f, false)
+				var special := _combo_special(sim, f, t, gap)
 				if sup and sim.roll_percent() < p.super_combo_percent:
 					f.ai_mode = Mode.SUPER
 					_press(sim, input, sup, f, toward)
+				elif special and sim.roll_percent() < p.special_combo_percent:
+					f.ai_mode = Mode.COMBO
+					_press(sim, input, special, f, toward)
+				elif t.status == FighterState.Status.HITSTUN:
+					# No cancel: link an attack once the heavy ends.
+					f.ai_followup_armed = true
 			else:
 				var next := sim.gatling_follow_up(f, f.chain_start)
 				if next and _affordable(sim, f, next) and sim.roll_percent() < p.combo_percent:
@@ -58,9 +65,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	var armed := f.ai_followup_armed
 	f.ai_followup_armed = false
 	if armed and t.status == FighterState.Status.HITSTUN:
-		var follow := w.heavy_attack if w.heavy_attack and gap <= reach_of(w.heavy_attack, f.stats.body_radius) else null
-		if follow == null or not _affordable(sim, f, follow):
-			follow = _fastest_in_range(sim, f, w, gap)
+		var follow := _hardest_link(sim, f, t, w, gap)
 		if follow and sim.roll_percent() < p.followup_percent:
 			f.ai_mode = Mode.FOLLOW_UP
 			_start_attack(sim, f, input, follow, toward)
@@ -180,6 +185,32 @@ static func _start_attack(sim: CombatSim, f: FighterState, input: SimInput,
 	f.ai_cooldown = sim.roll_range(f.stats.ai.attack_cooldown_min, f.stats.ai.attack_cooldown_max)
 
 
+## A Special that can cancel the current heavy into a combo on `t`: it deals
+## damage, reaches the gap and can start now. A random one if several can.
+static func _combo_special(sim: CombatSim, f: FighterState, t: FighterState, gap: int) -> ActionData:
+	if t.status != FighterState.Status.HITSTUN:
+		return null
+	var picks: Array[ActionData] = []
+	for a in f.specials():
+		if (a and (a.damage > 0 or a.damage_percent > 0) and gap <= reach_of(a, f.stats.body_radius)
+				and sim.can_start(f, a)):
+			picks.append(a)
+	if picks.is_empty():
+		return null
+	return picks[sim.roll_range(0, picks.size() - 1)]
+
+
+## The weapon attack that hits hardest and still combos on `t`, still in
+## hitstun: it reaches and starts before the hitstun ends. Null if none does.
+static func _hardest_link(sim: CombatSim, f: FighterState, t: FighterState, w: WeaponData, gap: int) -> ActionData:
+	var best: ActionData = null
+	for a in [w.light_attack, w.medium_attack, w.heavy_attack]:
+		if (a and a.startup < t.stun_ticks and gap <= reach_of(a, f.stats.body_radius)
+				and _affordable(sim, f, a) and (best == null or a.damage_percent > best.damage_percent)):
+			best = a
+	return best
+
+
 ## Sets the button that starts `a`, and the direction to do it in.
 static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterState, dir: int) -> void:
 	input.move_dir = dir
@@ -191,6 +222,11 @@ static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterSta
 		input.super_1 = true
 	elif supers.size() > 1 and a == supers[1]:
 		input.super_2 = true
+	elif f.specials().has(a):
+		match f.specials().find(a):
+			0: input.special_x = true
+			1: input.special_b = true
+			2: input.special_y = true
 	elif a.kind == ActionData.Kind.DODGE:
 		input.dodge = true
 	elif a == w.defense:

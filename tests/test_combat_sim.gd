@@ -170,6 +170,8 @@ func _init() -> void:
 		test_ai_waits_between_attacks,
 		test_ai_parries_an_attack_it_can_react_to,
 		test_ai_parries_a_projectile_it_sees_coming,
+		test_ai_cancels_a_heavy_into_a_special,
+		test_ai_links_after_a_heavy,
 		test_ai_lines_up_before_shooting,
 		test_ai_cannot_react_to_a_fast_attack,
 		test_ai_dodges_an_attack_it_can_react_to,
@@ -2245,6 +2247,40 @@ func test_ai_ends_a_heavy_with_a_super() -> void:
 		p.super_combo_percent = 100)
 	sim.fighters[1].super_milli = BAR
 	_check(_ai_used(sim, 120, BARRAGE), "the AI canceled its heavy into the Barrage")
+
+
+func test_ai_cancels_a_heavy_into_a_special() -> void:
+	var sim := _make_ai_sim(20, func(p: AiProfile):
+		_supers_only(p)
+		p.light_weight = 0
+		p.medium_weight = 0
+		p.special_combo_percent = 100)
+	var brigand := sim.fighters[1]
+	var specials: Array[ActionData] = [LUNGE]
+	brigand.stats.specials = specials
+	brigand.mana_milli = brigand.max_mana() * 1000
+	_check(_ai_used(sim, 120, LUNGE), "the AI canceled its heavy into the Lunge")
+	_run(sim, LUNGE.startup + LUNGE.active + 1)
+	_check(sim.fighters[0].combo_hits >= 2, "as one combo (%d hits)" % sim.fighters[0].combo_hits)
+
+
+func test_ai_links_after_a_heavy() -> void:
+	var sim := _make_ai_sim(10, func(p: AiProfile):
+		_supers_only(p)
+		p.light_weight = 0
+		p.medium_weight = 0
+		p.combo_percent = 0
+		p.followup_percent = 100)
+	# Fists: their heavy leaves time for a light (the Club's doesn't).
+	sim.fighters[1].stats.weapon = FISTS
+	sim.fighters[1].stats.off_hand = null
+	var link := EnemyAi._hardest_link(sim, sim.fighters[1], sim.fighters[0], FISTS, 10)
+	var most_hits := 0
+	for _i in 150:
+		_run(sim, 1)
+		most_hits = maxi(most_hits, sim.fighters[0].combo_hits)
+	_check(link == null, "nothing links while the target isn't in hitstun")
+	_check(most_hits >= 2, "the AI linked an attack after its heavy hit (%d hits)" % most_hits)
 
 
 func test_ai_ultimate_then_heavy_follow_up() -> void:

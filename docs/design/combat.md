@@ -172,8 +172,9 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 - **Proposed** first behavior (the Brigand):
   - **Approach**: picks an attack by weight, then walks in until the target is within that attack's reach (for an area attack, its circle; for a projectile, how far it flies).
   - **Spacing**: after attacking, waits a random cooldown at a set distance, just outside the player's heavy.
-  - **Combos**: on contact, may gatling into the next attack.
+  - **Combos**: on contact, may gatling into the next attack. A heavy that hits may cancel into a Special that reaches (`special_combo_percent`, 0 for the Brigand); with no cancel, it links the hardest weapon attack that still starts within the target's hitstun.
   - **Reactions**: it needs to see an attack's SF for a number of frames (its reaction time) before it can parry or dodge it. Fast attacks can't be reacted to; slow ones (heavies) can. It can also punish a whiffed attack's RF with its fastest attack in range.
+  - **Projectiles** (the Versus profile): it may parry or dodge a projectile that will reach it within `projectile_warning_ticks`, and it lines up on one of the 8 lines before firing one.
   - **Retreat**: below a Stamina threshold, it backs off until it has recovered.
-  - **Supers and Ultimate** (when its gauge allows): it may end a heavy that lands with a melee Super, answer an attack it sees coming with a Super (invulnerable during SF) as a reversal, fire a projectile Super from range, use the Ultimate when the target is within its dash, and follow up with a heavy when its own Super or Ultimate leaves the target in hitstun. It picks Supers by what they do (melee or projectile), not by slot.
+  - **Supers and Ultimate** (when its gauge allows): it may end a heavy that lands with a melee Super, answer an attack it sees coming with a Super (invulnerable during SF) as a reversal, fire a projectile Super from range, use the Ultimate when the target is within its dash, and follow up when its own Super or Ultimate leaves the target in hitstun (the hardest attack that still combos). It picks Supers by what they do (melee or projectile), not by slot.
 - Random choices use a seeded random number generator inside the sim, so the AI stays deterministic (rollback-ready).
