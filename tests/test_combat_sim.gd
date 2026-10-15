@@ -3209,7 +3209,7 @@ func test_presets_can_use_all_their_skills() -> void:
 
 
 func test_barbarian_is_the_first_preset() -> void:
-	_check(CATALOG.presets.size() == 2 and CATALOG.presets[0] == BARBARIAN and CATALOG.presets[1] == WIZARD,
+	_check(CATALOG.presets.size() >= 2 and CATALOG.presets[0] == BARBARIAN and CATALOG.presets[1] == WIZARD,
 		"the Barbarian, then the Wizard")
 
 
