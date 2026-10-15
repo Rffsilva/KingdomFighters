@@ -77,6 +77,9 @@ The combinations stay on the same buttons in every preset: **A + X** Super 1, **
 - **Landscape**: the controls lie over the game.
 - **Portrait**: the game sits at the top and the controls on a panel below it, like a handheld console.
 
+## Scrolling Windows
+- Every window that scrolls (What is Kingdom Fighters?, Settings, the training menu's Presets and Character tabs) scrolls with a **finger drag** on touch screens and with the **right stick** on a gamepad (the mouse wheel on desktop). A drag that starts on a button scrolls instead of pressing it.
+
 ## Rebinding
 - **Keyboard and gamepad can be rebound** in the menu. Each action has one binding per device: **one input, or two pressed together** (a combination). So Supers and the Ultimate can sit on a single key or on a pair.
 - When a combination completes, it replaces the single action of its last input: with Super 1 on A + X, pressing X while holding A gives Super 1, not Special 1. The SF-window rule above still decides how a Super replaces an action already started.
