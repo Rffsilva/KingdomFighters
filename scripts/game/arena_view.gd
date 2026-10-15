@@ -167,15 +167,52 @@ var _title_font: Font
 var _painter := CharacterPainter.new(RIG)
 ## Per fighter: {"pos": last position, "ticks": ticks spent walking}.
 var _walking := {}
+## The floor is drawn once into its own texture (the stones alone were more
+## than a thousand draw calls a frame), redrawn only when the screen or the
+## arena changes, and shown behind everything else.
+var _floor_viewport := SubViewport.new()
+var _floor := Node2D.new()
+var _floor_sprite := Sprite2D.new()
+## The screen size, screen scale and arena the floor was last drawn for.
+var _floor_key := []
 
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	_title_font = STYLE.title_font if STYLE.title_font else _font
+	_floor_viewport.disable_3d = true
+	_floor_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_floor.draw.connect(_draw_floor)
+	_floor_viewport.add_child(_floor)
+	add_child(_floor_viewport)
+	_floor_sprite.centered = false
+	_floor_sprite.show_behind_parent = true
+	_floor_sprite.texture = _floor_viewport.get_texture()
+	add_child(_floor_sprite)
 
 
 func _process(_delta: float) -> void:
+	_update_floor()
 	queue_redraw()
+
+
+## Redraws the floor's texture when the screen or the arena changed. It is
+## drawn at the screen's real resolution, so it stays as sharp as the rest.
+func _update_floor() -> void:
+	var view := get_viewport_rect().size
+	var k := get_viewport().get_final_transform().get_scale().x
+	var key := [view, k, sim.config.arena_half_width, sim.config.arena_half_height] if sim else []
+	if key == _floor_key:
+		return
+	_floor_key = key
+	_floor_sprite.visible = sim != null
+	if sim == null or k <= 0.0:
+		return
+	_floor_viewport.size = Vector2i((view * k).ceil())
+	_floor_viewport.canvas_transform = Transform2D.IDENTITY.scaled(Vector2(k, k))
+	_floor_sprite.scale = Vector2(1.0 / k, 1.0 / k)
+	_floor.queue_redraw()
+	_floor_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func clear_popups() -> void:
@@ -186,6 +223,7 @@ func clear_popups() -> void:
 	_sky_strike_serials.clear()
 	_combos.clear()
 	_walking.clear()
+	_painter.forget_fighters()
 
 
 ## Called after every sim step with that step's events.
@@ -269,7 +307,7 @@ func to_screen(p: Vector2i) -> Vector2:
 func _draw() -> void:
 	if sim == null:
 		return
-	_draw_floor()
+	_draw_embers(get_viewport_rect().size)
 	var order := range(sim.fighters.size())
 	order.sort_custom(func(a, b): return sim.fighters[a].pos.y < sim.fighters[b].pos.y)
 	for i in order:
@@ -291,10 +329,13 @@ func _draw() -> void:
 
 
 ## Worn flagstones lit by grace from the center, a ritual circle at the
-## middle, embers drifting up and mist closing in at the edges.
+## middle and mist closing in at the edges. Drawn on `_floor` (see
+## _update_floor), not every frame.
 func _draw_floor() -> void:
+	if sim == null:
+		return
 	var view := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, view), STYLE.void_color)
+	_floor.draw_rect(Rect2(Vector2.ZERO, view), STYLE.void_color)
 	var hw := sim.config.arena_half_width
 	var hh := sim.config.arena_half_height
 	var u := CombatSim.UNITS_PER_PX
@@ -312,14 +353,14 @@ func _draw_floor() -> void:
 				to_screen(Vector2i(x1, y1) * u), to_screen(Vector2i(x, y1) * u)])
 			# The same stone gets the same tone every frame.
 			var pick := absi(xs * 73856093 ^ y * 19349663) % 7
-			draw_colored_polygon(tile, stones[mini(pick, 2)])
+			_floor.draw_colored_polygon(tile, stones[mini(pick, 2)])
 			tile.append(tile[0])
-			draw_polyline(tile, outline, 1.5)
+			_floor.draw_polyline(tile, outline, 1.5)
 	# Light of grace pooling at the center.
-	draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
+	_floor.draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
 	for k in 16:
-		draw_circle(Vector2.ZERO, 80.0 + k * 30.0, Color(STYLE.grace, 0.014))
-	draw_set_transform(Vector2.ZERO)
+		_floor.draw_circle(Vector2.ZERO, 80.0 + k * 30.0, Color(STYLE.grace, 0.014))
+	_floor.draw_set_transform(Vector2.ZERO)
 	_draw_ritual_circle()
 	# Mist: the edge of the arena fades into the dark.
 	var edge := [to_screen(Vector2i(-hw, -hh) * u), to_screen(Vector2i(hw, -hh) * u),
@@ -329,27 +370,26 @@ func _draw_floor() -> void:
 		for c in edge:
 			pts.append(c)
 		pts.append(edge[0])
-		draw_polyline(pts, Color(STYLE.void_color, 0.35), 40.0 - k * 9.0)
-	_draw_embers(view)
+		_floor.draw_polyline(pts, Color(STYLE.void_color, 0.35), 40.0 - k * 9.0)
 
 
 ## A faint golden circle of runes on the floor, the arena's center.
 func _draw_ritual_circle() -> void:
 	var gold := Color(STYLE.grace, 0.16)
-	draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
-	draw_arc(Vector2.ZERO, 150.0, 0.0, TAU, 96, gold, 3.0)
-	draw_arc(Vector2.ZERO, 132.0, 0.0, TAU, 96, gold, 1.5)
+	_floor.draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
+	_floor.draw_arc(Vector2.ZERO, 150.0, 0.0, TAU, 96, gold, 3.0)
+	_floor.draw_arc(Vector2.ZERO, 132.0, 0.0, TAU, 96, gold, 1.5)
 	# Rune ticks between the two rings, and a five-pointed star inside.
 	for k in 20:
 		var a := TAU * k / 20.0
 		var dir := Vector2(cos(a), sin(a))
-		draw_line(dir * 135.0, dir * (147.0 if k % 2 == 0 else 141.0), gold, 2.0)
+		_floor.draw_line(dir * 135.0, dir * (147.0 if k % 2 == 0 else 141.0), gold, 2.0)
 	var star := PackedVector2Array()
 	for k in 6:
 		var a := -PI / 2.0 + TAU * (k * 2 % 5) / 5.0
 		star.append(Vector2(cos(a), sin(a)) * 128.0)
-	draw_polyline(star, Color(STYLE.grace, 0.1), 2.0)
-	draw_set_transform(Vector2.ZERO)
+	_floor.draw_polyline(star, Color(STYLE.grace, 0.1), 2.0)
+	_floor.draw_set_transform(Vector2.ZERO)
 
 
 ## Embers of grace drifting up and swaying. They follow the sim's tick, so
