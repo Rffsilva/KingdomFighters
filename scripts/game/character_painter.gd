@@ -49,6 +49,12 @@ func _init(sprite_rig: SpriteRig) -> void:
 	rig = sprite_rig
 
 
+## Forgets the eased poses: call it when the fighters are replaced (a new
+## round or a reset), or one entry per fighter ever drawn piles up.
+func forget_fighters() -> void:
+	_anim_state.clear()
+
+
 ## Draws `f` with its feet at `feet`. `y_scale` is the view's vertical squash,
 ## `walk_ticks` how long it has been walking (0 = standing) and `tick` the
 ## sim's tick, which drives breathing and eases poses from tick to tick.
@@ -485,7 +491,18 @@ static func _along(path: Array, u: float) -> Vector3:
 static func _blend(a: Vector3, b: Vector3, t: float) -> Vector3:
 	if a.is_zero_approx() or b.is_zero_approx():
 		return a.lerp(b, t)
-	return a.normalized().slerp(b.normalized(), t)
+	var from := a.normalized()
+	var to := b.normalized()
+	# Nearly the same or nearly opposite directions: slerp's rotation axis
+	# comes out unnormalized there and the engine prints an error each time.
+	if from.cross(to).length_squared() < 0.0001:
+		if from.dot(to) > 0.0:
+			return from.lerp(to, t).normalized()
+		var axis := from.cross(Vector3.UP)
+		if axis.is_zero_approx():
+			axis = from.cross(Vector3.RIGHT)
+		return from.rotated(axis.normalized(), PI * t)
+	return from.slerp(to, t)
 
 
 ## 0 to 1 through the current phase of the action.
