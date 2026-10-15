@@ -13,6 +13,12 @@ extends Resource
 ## After a successful parry, the parrier is immune for its blockstun plus
 ## this many frames, so it can counter out of the parry.
 @export var parry_immunity_frames := 10
+## Once a root wears off, the fighter can't be rooted again for this many
+## frames (so roots can't chain forever in PvP).
+@export var root_immunity_frames := 90
+## Status effects last this much less per rank above Normal, in percent
+## (Champion 30% shorter, Elite 60%, Boss 90%).
+@export var status_rank_cut_percent := 30
 ## The weapon of any fighter with no weapon equipped.
 @export var default_weapon: WeaponData
 ## Switching between the 2 weapon sets (RT + LT): an Action like any other.

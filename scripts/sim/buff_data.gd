@@ -21,6 +21,14 @@ extends Resource
 ## strike on the target). Goes through armor like any damage.
 @export var hit_bonus_damage := 0
 
+@export_group("Status effect (put on whoever an attack hits)")
+## Can't walk (attacks, Skills and dodges still work, with their own movement).
+@export var rooted := false
+## Damage over time: this much damage every dot_interval frames, after armor,
+## with no hitstun and no Super gauge. 0 = none.
+@export var dot_damage := 0
+@export var dot_interval := 30
+
 @export_group("When applied")
 @export var refill_stamina := false
 @export var refill_mana := false

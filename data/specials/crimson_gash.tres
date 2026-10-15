@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="status_bleeding"]
 
 [resource]
 script = ExtResource("1_script")
@@ -26,3 +27,4 @@ is_special = true
 mana_cost = 30
 requires_strength = 15
 requires_precision = 10
+hit_status = ExtResource("status_bleeding")

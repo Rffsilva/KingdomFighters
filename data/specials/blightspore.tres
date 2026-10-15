@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/blightspore_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="status_poisoned"]
 
 [resource]
 script = ExtResource("1_script")
@@ -25,3 +26,4 @@ mana_cost = 30
 requires_strength = 10
 requires_intelligence = 15
 projectile = ExtResource("2_projectile")
+hit_status = ExtResource("status_poisoned")

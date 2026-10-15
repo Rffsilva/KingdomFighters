@@ -114,6 +114,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var cancels_anything := false
 ## Applied to the attacker when this action makes contact (hit or block).
 @export var contact_buff: BuffData
+## A status effect (slow, root, damage over time) put on the target when
+## this hits (not on block or parry). It replaces the target's current one.
+@export var hit_status: BuffData
 ## Applied to the user on the action's first active frame, hit or not.
 @export var self_buff: BuffData
 ## Starts by itself when this action ends, at no cost (e.g. a barrage's

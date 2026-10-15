@@ -29,6 +29,7 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 - **Re-hitting attacks**: during its AF, an attack can hit the same target again every few frames (e.g. a barrage).
 - **Follow-up actions**: an action can chain into another one by itself when it ends, at no cost (e.g. a barrage's finishing blow).
 - **Movement that stops on contact**: a dash-in move stops where it connects (e.g. a grab).
+- **Status effects**: an action can put a status effect on whoever it hits (see Status Effects below).
 - **Buffs**: an action can give the attacker a temporary state on contact, with a duration, extra poise defense, cheaper Stamina and Mana, and refills when it starts (e.g. Enraged from the Rage Grab, see [skills.md](skills.md)). Buff timers pause during hitstop like every timer.
 
 ## Invulnerable Frames
@@ -148,6 +149,24 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 - **Stamina doesn't regenerate during any frame (SF, AF, RF) of an action that costs Stamina.** Movement, Supers and Ultimates don't stop regeneration.
 - **Movement, Supers and Ultimates cost no Stamina**, so a combo can always end with a Super or Ultimate.
 - **Mana**: Specials need their full Mana cost to start, paid upfront like Stamina. Weapon attack damage restores Mana (100% of the damage dealt, a variable). Special damage restores none. Mana also regenerates slowly (prototype: 3 per second, from Intelligence later).
+
+## Status Effects (crowd control)
+Built 2026-10-15. Every number is **Proposed**. An attack, Skill or projectile can carry a **status effect** that it puts on whoever it **hits** (not on a block or a parry). It's data: a `BuffData` on the action's `hit_status`. A fighter has one status effect at a time; a new one replaces the old one. Status timers pause during hitstop like every timer, and a KO clears the effect.
+- **Slow**: moves and acts slower. Walking speed drops (Chilled: 60%), and attacks and Specials play their SF and RF slower (Chilled: 80% speed: one frame in five is held). AF frames are never stretched, like Dexterity and speed buffs.
+- **Root**: can't walk (turning still works). Attacks, Skills and the dodge still work, with their own movement, so a rooted fighter can still escape or fight back. After a root ends, the fighter is **immune to roots** for 90 frames (`SimConfig.root_immunity_frames`), so no one can be kept rooted (PvP).
+- **Damage over time** (Burning, Poisoned, Bleeding): a little damage every few frames, after armor. No hitstun, no Super gauge, no Mana. It can KO.
+- **Higher ranks shake it off faster**: each rank above Normal cuts the duration by 30% (`SimConfig.status_rank_cut_percent`): Champion 70%, Elite 40%, Boss 10%. Players are Normal rank.
+- **Stun** (can't act) is planned, not built.
+
+| Status | Duration | Effect | On |
+|---|---|---|---|
+| Chilled (Slow) | 150 frames | Move 60%, attacks and Specials 80% | Rime Knife, Hoarfrost Sigil, Frost Crescent |
+| Rooted | 75 frames | Can't walk | Entangling Roots, Chains of Penance, Pinning Shot, Strangling Briars |
+| Burning | 120 frames | 2 damage every 20 frames (12) | Hallowed Embers, Burning Charge, Cleansing Fire |
+| Poisoned | 300 frames | 1 damage every 15 frames (20) | Blightspore |
+| Bleeding | 180 frames | 2 damage every 30 frames (12) | Crimson Gash, Reaping Hook |
+
+The data is in `data/statuses/`. The arena tints a fighter toward the status's color with rising motes, draws a ring at a rooted fighter's feet, and pops up the status name and each tick of damage.
 
 ## Damage Types
 - **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Super gauge.

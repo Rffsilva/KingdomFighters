@@ -101,6 +101,8 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		f.facing = input.move_dir
 	if f.status == FighterState.Status.FREE and input.move_dir != Facing.NONE:
 		f.facing = input.move_dir
+		if f.status_effect and f.status_effect.rooted:
+			return
 		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(move_speed_of(f)) / Facing.SCALE
 
 
@@ -664,16 +666,59 @@ func _resolve_hits() -> void:
 			_push(t, r.facing, a)
 			t.stun_ticks = a.hitstun
 		events.append(e)
-		if t.health_milli == 0:
-			events.append({"type": "ko", "target": r.target})
-			if t.stats.refill_on_ko:
-				t.health_milli = t.max_health() * 1000
-				t.barrier_milli = t.max_barrier() * 1000
-			else:
-				t.clear_action()
-				t.buffered = null
-				t.buffer_ticks = 0
-				t.status = FighterState.Status.KO
+		if a.hit_status and t.health_milli > 0:
+			apply_status(t, a.hit_status)
+		_check_ko(t, r.target)
+
+
+## A fighter brought to 0 Health is KO (or refilled, in the Training Room).
+func _check_ko(t: FighterState, index: int) -> void:
+	if t.health_milli > 0 or t.status == FighterState.Status.KO:
+		return
+	events.append({"type": "ko", "target": index})
+	if t.stats.refill_on_ko:
+		t.health_milli = t.max_health() * 1000
+		t.barrier_milli = t.max_barrier() * 1000
+	else:
+		t.clear_action()
+		t.buffered = null
+		t.buffer_ticks = 0
+		t.status = FighterState.Status.KO
+		t.status_effect = null
+		t.status_ticks = 0
+
+
+## Puts status effect `s` on `t`, replacing its current one. Shorter on
+## higher ranks; a root does nothing while `t` is immune to roots.
+func apply_status(t: FighterState, s: BuffData) -> void:
+	if s.rooted and t.root_immunity_ticks > 0:
+		return
+	var ticks := s.duration * maxi(0, 100 - t.stats.rank * config.status_rank_cut_percent) / 100
+	if ticks <= 0:
+		return
+	t.status_effect = s
+	t.status_ticks = ticks
+	events.append({"type": "status", "target": fighters.find(t), "status": s.id})
+
+
+## One frame of `f`'s status effect: damage over time, and when it wears off,
+## the immunity after a root.
+func _advance_status(f: FighterState, index: int) -> void:
+	if f.root_immunity_ticks > 0:
+		f.root_immunity_ticks -= 1
+	if f.status_ticks <= 0:
+		return
+	var s := f.status_effect
+	f.status_ticks -= 1
+	if s.dot_damage > 0 and s.dot_interval > 0 and f.status_ticks % s.dot_interval == 0:
+		var damage_milli := damage_after_defense_milli(s.dot_damage, f)
+		_take_damage(f, damage_milli)
+		events.append({"type": "dot", "target": index, "damage": (damage_milli + 500) / 1000, "status": s.id})
+		_check_ko(f, index)
+	if f.status_ticks == 0:
+		if s.rooted:
+			f.root_immunity_ticks = config.root_immunity_frames
+		f.status_effect = null
 
 
 ## Fills `f`'s Super gauge for `damage_milli` of damage, counted in percent
@@ -751,6 +796,8 @@ func _apply_self_effects() -> void:
 ## Movement speed in pixels per second, with Dexterity and any buff.
 func move_speed_of(f: FighterState) -> int:
 	var speed := f.stats.move_speed * (1000 + rules.move_speed_bonus(f.stats)) / 1000
+	if f.status_effect:
+		speed = speed * f.status_effect.move_speed_percent / 100
 	return speed * f.buff.move_speed_percent / 100 if f.buff else speed
 
 
@@ -904,6 +951,9 @@ func _advance_timers(f: FighterState) -> void:
 			f.buff_ticks -= 1
 			if f.buff_ticks == 0:
 				f.buff = null
+		_advance_status(f, fighters.find(f))
+		if f.status == FighterState.Status.KO:
+			return
 		match f.status:
 			FighterState.Status.ACTION:
 				# A held block waits on its last AF frame.
@@ -975,12 +1025,21 @@ func _speed_up(f: FighterState) -> void:
 	var faster := rules.action_speed_bonus(f.stats)
 	if f.buff and f.buff.action_speed_percent > 100:
 		faster += (f.buff.action_speed_percent - 100) * 10
-	if faster <= 0:
+	# A slow (a status effect) plays SF and RF frames again instead.
+	if f.status_effect and f.status_effect.action_speed_percent < 100:
+		faster -= (100 - f.status_effect.action_speed_percent) * 10
+	if faster == 0:
 		return
-	f.speed_carry += faster
+	f.speed_carry += absi(faster)
 	if f.speed_carry < 1000:
 		return
 	f.speed_carry -= 1000
+	if faster < 0:
+		# Hold this frame if it and the one before are both SF or both RF.
+		var t := f.action_tick
+		if (t < a.startup and t > 0) or (t > a.startup + a.active and t < a.total_frames()):
+			f.action_tick = t - 1
+		return
 	var next := f.action_tick + 1
 	if next < a.startup or (f.action_tick >= a.startup + a.active and next < a.total_frames()):
 		f.action_tick = next
