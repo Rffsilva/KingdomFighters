@@ -74,7 +74,7 @@ Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks
 | Stat(s) | Archetype | Damage type | Weapons |
 |---|---|---|---|
 | Strength | Barbarian | Blunt | Colossal Weapons, Hammers, Shields |
-| Intelligence | Wizard | Arcane | Magic Scythes, Wands, Catalysts |
+| Intelligence | Wizard | Arcane | Staves, Wands, Catalysts |
 | Precision | Fencer | Pierce | Crossbows, Rapiers, Bows |
 | Spirit | Cleric | Holy | Sceptres, Seals, Ceremonial Whips |
 | Strength / Precision | Gladiator | Slash | Axes, Halberds |
@@ -82,7 +82,7 @@ Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks
 | Strength / Intelligence | Druid | Nature | Clubs, Spears |
 | Intelligence / Precision | Assassin | Ice | Crystal Knives, Spellblades |
 | Intelligence / Spirit | Scholar | Sacred | Tomes, Scrolls |
-| Precision / Spirit | Monk | Lightning | Spirit Fists, Quarterstaffs |
+| Precision / Spirit | Monk | Lightning | Spirit Fists, Scythes |
 
 The diagram calls the pure stats' lists **"common weapons"**: they're the usual picks, not the only ones. **Fists** are the unarmed weapon (no weapon in either hand), outside the families. **Swords exist only as Spellblades** (decided 2026-10-15: the Arming Sword is deleted).
 
@@ -119,7 +119,7 @@ Within a tier a family can sit a little higher or lower to match its move set's 
 | Fists | Melee | The unarmed weapon | Outside the families (decided 2026-10-15) |
 | Round Shield | Melee | Strength: Shields | |
 | War Hammer, Greatmaul | Melee | Strength: Hammers, Colossal Weapons | |
-| Staff | Magic | Intelligence: Magic Scythes | The built Staff stays until a Magic Scythe is made |
+| Staff | Magic | Intelligence: Staves | Its built moves (jab, sweep, bolt) predate the Staves move set below |
 | Wand, Catalyst | Magic | Intelligence: Wands, Catalysts | |
 | Hunting Bow | Ranged | Precision: Bows | |
 | Spear | Melee | Strength / Intelligence: Spears (Druid) | Would gain the Magic type |
@@ -145,7 +145,7 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 - **Move set**: **a full weapon with its own gatling; LT is a block. Hefty physical offense**: **Proposed** light a shield bash, medium a shield rush (moves forward), heavy a shield throw (projectile with its melee hitbox).
 
 ### Intelligence (Wizard, Arcane)
-**Magic Scythes** (replace Staffs)
+**Staves** (back with the Wizard, decided 2026-10-15; they keep the move set decided for the Wizard's two-handed weapon)
 - **Types**: Magic. **Two-handed**. **Base damage**: low, **below average** for attacks.
 - **Move set**: **light a quick bolt, medium a magic long forward cut spell, heavy a long swipe** (melee). **Proposed**: LT a parry.
 
@@ -237,6 +237,6 @@ Both categories are casters, so their base damage is low.
 - **Types**: Ranged and Holy. **One-handed**. **Base damage**: middle.
 - **Move set**: **shoots waves of light as projectiles** (decided). **Proposed**: light a jab, medium a hook, heavy a palm strike that releases a wave of light (each projectile with its melee hitbox); LT a parry.
 
-**Quarterstaffs** (decided 2026-10-15, replace Whips / Chains)
+**Scythes** (moved to the Monk from the Wizard, decided 2026-10-15; they keep the move set decided for the Monk's two-handed weapon)
 - **Types**: Ranged and Holy. **Two-handed** (**Proposed**). **Base damage**: middle.
-- **Move set**: **shoots waves of wind as projectiles** (decided). **Proposed**: light a quick end strike, medium a spinning sweep that sends a wave of wind forward, heavy a vault strike that moves forward and releases a big gust; LT a parry.
+- **Move set**: **shoots waves of wind as projectiles** (decided). **Proposed**: light a quick reaping cut, medium a spinning sweep that sends a wave of wind forward, heavy a leaping reap that moves forward and releases a big gust; LT a parry.

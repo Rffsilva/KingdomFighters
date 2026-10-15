@@ -15,7 +15,7 @@ Every Special, Super and Ultimate has a **type**: **Melee, Ranged, Magic, Holy o
 - **Magic** and **Holy** Skills are **spells**: they need a Magic or Holy weapon in hand (like staves and seals in Elden Ring) and scale with **that weapon's Magic or Holy scaling**, never with its attack damage.
 - **Neutral** Skills need no weapon: they have their own built-in stat scaling (e.g. a shout or a stomp scaling with Strength only).
 - This replaces the 2026-10-13 rule that Skills aren't tied to weapons. Stat requirements (below) still apply on top.
-- Weapons and archetypes still trade off: a **Magic Scythe has below-average attack damage** but strong Magic scaling, so a Wizard deals **high spell damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big Melee Skills from a big weapon.
+- Weapons and archetypes still trade off: a **Staff has below-average attack damage** but strong Magic scaling, so a Wizard deals **high spell damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big Melee Skills from a big weapon.
 - **Dual wielding** (decided): a Skill uses both hands when both hold a weapon of its type, adding the two weapons' scalings (spells) or damages (attacks). See [weapons.md](weapons.md#dual-wielding-decided-2026-10-14).
 
 ### Requirement tiers
@@ -103,9 +103,9 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Examples**: *Sacred Rune* (I, a delayed trap), *Ward* (II, Barrier to allies), Super *Scripture* (a zone that powers allies' Specials), Ultimate *Time Warp* (rewind 5 seconds, from the design's Ultimate examples).
 
 ### The Monk (Precision / Spirit, Lightning)
-- **Fantasy**: a martial artist with spirit fists and a quarterstaff, throwing waves of light and wind. Fast, fluid, charged with lightning.
+- **Fantasy**: a martial artist with spirit fists and a scythe, throwing waves of light and wind. Fast, fluid, charged with lightning.
 - **Armor**: Glancing Blows + Health regeneration.
-- **Skills**: rushes, uppercuts, lightning dashes, staff sweeps, flurries.
+- **Skills**: rushes, uppercuts, lightning dashes, scythe sweeps, flurries.
 - **Examples**: *Lightning Dash* (already in the game), *Dragon Punch* (already in the game), Super *Barrage* (already in the game), Ultimate *Thunder God* (already in the game).
 
 ## Existing Skills, mapped
