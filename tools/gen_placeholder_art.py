@@ -47,7 +47,10 @@ LEGS = (56, 24)
 BODY = (76, 42)
 HEAD = (68, 56)
 ARM = (18, 23)
-SHIELD = (46, 46)
+SHIELD = (64, 64)
+# Weapons are drawn this much bigger than their shapes below: they are where
+# the danger comes from, so they should catch the eye.
+WEAPON_SCALE = 1.15
 
 # Ink: the outline around each layer's silhouette, inner lines between
 # shapes of one layer, and detail lines (screen px).
@@ -117,9 +120,11 @@ class Pen:
     as one, with a shadow crescent and an ink edge. finish() adds the outer
     ink outline around everything drawn and scales the image down."""
 
-    def __init__(self, size):
-        self.size = size
-        self.k = RES * SS
+    def __init__(self, size, scale=1.0):
+        # `scale` draws the same shapes bigger (the whole canvas grows).
+        self.size = (size[0] * scale, size[1] * scale)
+        self.scale = scale
+        self.k = RES * SS * scale
         self.px = (round(size[0] * self.k), round(size[1] * self.k))
         self.img = Image.new("RGBA", self.px, (0, 0, 0, 0))
         self.g = ImageDraw.Draw(self.img)
@@ -215,7 +220,7 @@ class Pen:
         if outline:
             # Grow the silhouette and put it in ink behind the drawing.
             alpha = img.getchannel("A").point(lambda a: 255 if a > 40 else 0)
-            grow = alpha.filter(ImageFilter.GaussianBlur(outline * self.k / 1.88)).point(
+            grow = alpha.filter(ImageFilter.GaussianBlur(outline * self.k / self.scale / 1.88)).point(
                 lambda v: 255 if v > 8 else 0)
             back = Image.new("RGBA", img.size, INK)
             back.putalpha(grow)
@@ -713,7 +718,7 @@ def draw_spellweave_gloves():
 # hand closes over it. Lengths roughly follow the moves' reach in the sim.
 
 def draw_club():
-    p = Pen((26, 60))
+    p = Pen((26, 60), WEAPON_SCALE)
     w, h = 26, 60
     c = w / 2
     p.blob([("rect", [c - 3.2, 0.5, c + 3.2, 26], 2.5),
@@ -727,7 +732,7 @@ def draw_club():
 
 
 def draw_spear():
-    p = Pen((20, 98))
+    p = Pen((20, 98), WEAPON_SCALE)
     w, h = 20, 98
     c = w / 2
     p.blob([("rect", [c - 2.5, 0.5, c + 2.5, h - 22], 2)], WOOD, WOOD_SHADE, off=(1.4, 0))
@@ -739,7 +744,7 @@ def draw_spear():
 
 
 def draw_sword():
-    p = Pen((30, 76))
+    p = Pen((30, 76), WEAPON_SCALE)
     w, h = 30, 76
     c = w / 2
     p.blob([("ellipse", [c - 4, 0.5, c + 4, 7])], GOLD, GOLD_SHADE, off=(1, 1))
@@ -752,23 +757,41 @@ def draw_sword():
 
 
 def draw_round_shield():
+    """A big Viking round shield: painted planks in crimson and bone
+    quarters, an iron rim with rivets and a domed iron boss."""
     p = Pen(SHIELD)
     w, h = SHIELD
-    p.blob([("ellipse", [1.5, 1.5, w - 1.5, h - 1.5])], IRON, IRON_SHADE)
-    p.blob([("ellipse", [5.5, 5.5, w - 5.5, h - 5.5])], WOOD, WOOD_SHADE, off=(2.5, 2.5))
-    for x in (w / 2 - 9, w / 2, w / 2 + 9):
-        p.line([(x, 6), (x, h - 6)], WOOD_SHADE, 0.9)
-    for a in range(0, 360, 45):
-        rx = w / 2 + math.cos(math.radians(a)) * (w / 2 - 3.6)
-        ry = h / 2 + math.sin(math.radians(a)) * (h / 2 - 3.6)
-        p.ellipse([rx - 1, ry - 1, rx + 1, ry + 1], IRON_LIGHT, line=0)
-    p.blob([("ellipse", [w / 2 - 7, h / 2 - 7, w / 2 + 7, h / 2 + 7])], IRON, IRON_SHADE, off=(1.5, 1.5))
-    p.ellipse([w / 2 - 4, h / 2 - 4, w / 2 - 0.5, h / 2 - 0.5], IRON_LIGHT, line=0)
+    c = w / 2
+    p.blob([("ellipse", [1, 1, w - 1, h - 1])], IRON, IRON_SHADE)
+    face = p.mask([("ellipse", [5, 5, w - 5, h - 5])])
+    p.img.paste(BONE, (0, 0, *p.px), face)
+    # Painted quarters: crimson wedges twisting round the boss.
+    for k in range(4):
+        a = math.radians(90 * k - 15)
+        b = math.radians(90 * k + 30)
+        pts = [(c, c)]
+        for t in range(9):
+            ang = a + (b - a) * t / 8
+            pts.append((c + math.cos(ang) * c, c + math.sin(ang) * c))
+        pts.append((c + math.cos(b + 0.6) * 9, c + math.sin(b + 0.6) * 9))
+        p.blob([("poly", pts)], SCARF, line=0, clip=face)
+    # Planks, and the shadow tone on the lower right.
+    p.blob([("rect", [c + x * 8.5 - 0.4, 0, c + x * 8.5 + 0.4, h], 0) for x in range(-3, 4)],
+           (60, 40, 30, 110), line=0, clip=face)
+    shade = ImageChops.subtract(face, p._shift(face, -3, -3))
+    p.img.paste((40, 24, 24, 70), (0, 0, *p.px), shade)
+    for a in range(0, 360, 30):
+        rx = c + math.cos(math.radians(a)) * (c - 3)
+        ry = c + math.sin(math.radians(a)) * (c - 3)
+        p.ellipse([rx - 1.2, ry - 1.2, rx + 1.2, ry + 1.2], IRON_LIGHT, line=DETAIL)
+    p.blob([("ellipse", [c - 11, c - 11, c + 11, c + 11])], IRON_SHADE)
+    p.blob([("ellipse", [c - 8.5, c - 8.5, c + 8.5, c + 8.5])], IRON, IRON_SHADE, off=(2, 2))
+    p.ellipse([c - 5, c - 5.5, c - 1, c - 1.5], IRON_LIGHT, line=0)
     return p.finish()
 
 
 def draw_staff():
-    p = Pen((24, 92))
+    p = Pen((24, 92), WEAPON_SCALE)
     w, h = 24, 92
     c = w / 2
     p.blob([("rect", [c - 2.8, 0.5, c + 2.8, h - 18], 2.5)], WOOD, WOOD_SHADE, off=(1.5, 0))
@@ -784,7 +807,7 @@ def draw_staff():
 
 
 def draw_sacred_mace():
-    p = Pen((30, 70))
+    p = Pen((30, 70), WEAPON_SCALE)
     w, h = 30, 70
     c = w / 2
     p.blob([("rect", [c - 2.8, 0.5, c + 2.8, h - 24], 2)], WOOD_SHADE, STRAP, off=(1.5, 0))
@@ -801,7 +824,7 @@ def draw_sacred_mace():
 
 def draw_hunting_bow():
     # Centered on the hand, its belly toward +x (the aim).
-    p = Pen((30, 78))
+    p = Pen((30, 78), WEAPON_SCALE)
     w, h = 30, 78
     c = w / 2
     p.line([(c - 6, 4), (c - 6, h - 4)], STRING, 0.9)
@@ -818,7 +841,7 @@ def draw_hunting_bow():
 
 
 def draw_war_hammer():
-    p = Pen((38, 72))
+    p = Pen((38, 72), WEAPON_SCALE)
     w, h = 38, 72
     c = w / 2
     p.blob([("rect", [c - 3, 0.5, c + 3, h - 22], 2.5)], WOOD, WOOD_SHADE, off=(1.5, 0))
@@ -833,7 +856,7 @@ def draw_war_hammer():
 
 
 def draw_greatmaul():
-    p = Pen((54, 96))
+    p = Pen((54, 96), WEAPON_SCALE)
     w, h = 54, 96
     c = w / 2
     p.blob([("rect", [c - 3.5, 0.5, c + 3.5, h - 30], 3)], WOOD_SHADE, STRAP, off=(1.6, 0))
@@ -849,7 +872,7 @@ def draw_greatmaul():
 
 
 def draw_wand():
-    p = Pen((16, 44))
+    p = Pen((16, 44), WEAPON_SCALE)
     w, h = 16, 44
     c = w / 2
     p.rect([c - 2.8, 0.5, c + 2.8, 12], STRAP, radius=1.5, line=DETAIL)
@@ -861,7 +884,7 @@ def draw_wand():
 
 
 def draw_catalyst():
-    p = Pen((34, 44))
+    p = Pen((34, 44), WEAPON_SCALE)
     w, h = 34, 44
     c = w / 2
     p.rect([c - 2.8, 0.5, c + 2.8, 12], STRAP, radius=1.5, line=DETAIL)
