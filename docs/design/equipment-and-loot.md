@@ -32,6 +32,8 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Catalyst | Magic | 9 | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee and Holy | 11 | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged | 10 | Ranged: Prec 100, Dex 30 | 3 |
+| Litany Scroll (Scroll) | Magic and Holy | 8 | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 | 1 |
+| Codex of Ages (Tome, two-handed) | Magic and Holy | 9 | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 | 2 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
@@ -146,6 +148,30 @@ A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 a
 
 **Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 14; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
 
+### Litany Scroll (Scroll: Magic and Holy, one-handed)
+The Scholar's one-handed weapon, the first Scroll (2026-10-15): it builds the **Scrolls' move set**, which every later Scroll reuses. A parchment on a wooden roller: a swat, a burst of sacred verse at mid range, a slow ray of illuminated script. Numbers are **Proposed**. Damage at 0 stats (base damage 8).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Scroll Swat (RB) | 6 / 3 / 11 | 12 | 5 (60%) | 16 / 6 | 40 (half width 14, proximity lock 50) | Push 8 |
+| Verse Burst (LB) | 12 / 4 / 16 | 16 | 8 (100%) | 30 / 8 | 64 (half width 22) | Push 12; Holy scaling |
+| Illuminated Ray (RT) | 20 / 2 / 28 | 22 | 3 × 4 (50% each, 150% in all) | 30 / 14 | Projectile: 360 px/s, 40 frames (240 px), radius 16, 3 hits every 5 frames | Push 30 per hit over 5 frames and no hitstop, so it **carries** the target like Super Fireball. **No melee hitbox** (an exception to the short-hitbox rule): an action's hitbox and its projectile hit a target once, so a melee hitbox would replace the 3-hit ray up close with one 4-damage hit |
+| Scroll Parry (LT) | 2 / 10 / 6 | 10 | | | | |
+
+Gatling: swat hitstun 16 covers the burst's SF 12 + 2; the burst's 30 covers the ray's SF 20 + 2 and its flight. **Off hand**: the Verse Burst combos next to every one-handed main hand in the catalog (Club, War Hammer, Wand, Catalyst, Sacred Mace lights ≥ 14; burst hitstun 30 ≥ their heavies' SF + 2), and a Scroll main hand combos with every one-handed off hand (swat 16 ≥ their medium SF + 2; their medium hitstun ≥ the ray's SF 20 + 2). Fists (light hitstun 10) don't combo into it.
+
+### Codex of Ages (Tome: Magic and Holy, two-handed)
+The Scholar's two-handed weapon, the first Tome (2026-10-15): it builds the **Tomes' move set**. A heavy red-bound book on a chain: a page flick, a short arcane bolt, a sacred glyph that flares all around. Numbers are **Proposed**. Damage at 0 stats (base damage 9; the sim adds the two-handed +20% to its scalings).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Page Flick (RB) | 7 / 3 / 12 | 13 | 5 (60%) | 17 / 6 | 44 (half width 14, proximity lock 50) | Push 8 |
+| Footnote Bolt (LB) | 12 / 2 / 16 | 16 | 9 (100%) | 28 / 8 | Projectile: 480 px/s, 22 frames (176 px), radius 12; melee 32 (half width 14) | Push 14; Magic. Up close the melee hit starts the gatling |
+| Sacred Glyph (RT) | 20 / 5 / 26 | 22 | 14 (150%) | 32 / 15 | **All around** (radius 60) | Push 30; Holy scaling |
+| Codex Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+Gatling: flick hitstun 17 covers the bolt's SF 12 + 2; the bolt's 28 covers the glyph's SF 20 + 2. The glyph's hitstun 32 covers every Scholar Special's SF.
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
@@ -196,6 +222,17 @@ The full set gives 30 defense (about 23% less damage) for 40 weight.
 The full set gives a 225 Barrier for 12 weight (raised from 45 in the 2026-10-14 balancing pass), and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
 
 These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle numbers. _Proposed_ (2026-10-13): each look has its own colors (see [art-style.md](art-style.md)).
+
+- **Runescribe set (Arcane, Normal rarity)**: the Scholar preset's armor (2026-10-15): an ink-blue hooded robe with a parchment-lined collar, a sash of rolled scrolls and gold runes along the hem, ink-stained wraps and loose breeches. The Scholar's own armor type, **Runecloth** (Int / Spirit: Barrier + Health regeneration), isn't built, so this is **Arcane as a stand-in** (Intelligence, Barrier) until it exists. Light tier: less Barrier for less weight than the Arcane set. **Proposed** numbers:
+
+| Piece | Slot | Requires | Barrier | Weight |
+|---|---|---|---|---|
+| Runescribe Cowl | Helm | Int 10 | 25 | 1 |
+| Inkbound Gloves | Gloves | Int 5 | 15 | 1 |
+| Runescribe Robe | Chest | Int 30 | 70 | 5 |
+| Runescribe Breeches | Pants | Int 20 | 40 | 2 |
+
+The full set gives a 150 Barrier for 9 weight, and no defense.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

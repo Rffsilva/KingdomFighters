@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/glyph_bolt_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"glyph_bolt"
+display_name = "Glyph Bolt"
+kind = 0
+startup = 10
+active = 2
+recovery = 14
+stamina_cost = 10
+damage = 6
+hitstun = 20
+blockstun = 8
+poise = 0
+hitstop = 8
+required_class = 2
+is_special = true
+mana_cost = 22
+push_distance = 12
+push_frames = 6
+projectile = ExtResource("2_projectile")
+requires_intelligence = 5
+requires_spirit = 5

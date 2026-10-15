@@ -92,6 +92,26 @@ Trade-offs that keep weapons distinct:
 
 The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slowest and hit hardest). The Catalyst is fully magical and slower than the Wand on every attack (decided 2026-10-14); its light is a bolt, which starts a gatling only with its short melee hitbox.
 
+### Scholar weapons (2026-10-15, **Proposed**)
+
+| | Litany Scroll (Scroll: Magic and Holy, 1H) | Codex of Ages (Tome: Magic and Holy, 2H) |
+|---|---|---|
+| **Light** SF / AF / RF | 6 / 3 / 11 | 7 / 3 / 12 |
+| Stamina, damage | 12, 5 | 13, 5 |
+| Hitstun / blockstun | 16 / 6 | 17 / 6 |
+| Reach, push, lock | 40, 8, 50 | 44, 8, 50 |
+| **Medium** SF / AF / RF | 12 / 4 / 16 | 12 / 2 / 16 |
+| Stamina, damage | 16, 8 | 16, 9 |
+| Hitstun / blockstun | 30 / 8 | 28 / 8 |
+| Reach, push | 64 (half width 22), 12 | bolt 176 px, melee 32, 14 |
+| **Heavy** SF / AF / RF | 20 / 2 / 28 | 20 / 5 / 26 |
+| Stamina, damage | 22, 3 × 4 | 22, 14 |
+| Hitstun / blockstun | 30 / 14 | 32 / 15 |
+| Reach, push | ray 240 px (3 hits, no melee hitbox), 30 per hit | all around (radius 60), 30 |
+| **Parry** SF / AF / RF | 2 / 10 / 6 | 3 / 9 / 7 |
+
+The Illuminated Ray has no melee hitbox (an exception to the short-hitbox rule): a target is hit by an action's hitbox or its projectile, not both, so a melee hitbox would replace the 3-hit ray up close. It still cancels into Skills on the ray's contact.
+
 - Weapons that aren't Melee hit for **less in melee** than Melee weapons of the same speed: their strength is their type's Skills and their range.
 - A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
 - **Projectiles don't gatling**, but a weapon attack that fires one has a short melee hitbox (reach 24 to 40) that does. Each melee reach must still cover the previous attack's push, or the chain breaks up close (Bow: Quick Shot reach 24 + push 6, so Aimed Shot's reach is 32).
@@ -105,6 +125,7 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | Catalyst | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged: Prec 100, Dex 30 | 3 |
+| Litany Scroll, Codex of Ages | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 | 1, 2 |
 
 - A type's scaling keeps a total weight of about 100–130 unless the weapon is meant to stand out. Two-handed weapons get **+20%** on top (the Staff's 120 counts as 144), and dual wielding **averages** the two hands (weighted by the wielder's points in each weapon's stats), so two one-handers never out-scale their better hand.
 - Weight grows with size: light one-handers 1–4, one-handed weapons and shields 5–6, Colossal Weapons 14.
@@ -155,6 +176,11 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | Mana Surge (Magic) | 18 / 4 / 18 | 20 | 8 | | | No hitbox; 6 s buff: costs × 60% | Int 40 |
 | Arcane Beam (Magic) | 14 / 4 / 22 | 40 | 12 | 4 × 5 | Medium | Projectile 500 px/s, 30 frames (250 px), radius 12, 4 hits every 6 frames | Int 45 |
 | Arcane Lance (Magic) | 22 / 2 / 26 | 55 | 15 | 2 × 22 | Heavy | Projectile 520 px/s, 50 frames (433 px), pierces: up to 2 hits 12 frames apart, push 36 | Int 60 |
+| Glyph Bolt (Magic) | 10 / 2 / 14 | 22 | 10 | 2 × 6 | Light | Projectile 480 px/s, 50 frames (400 px), 2 hits 6 frames apart | Int 5 / Spirit 5 |
+| Sacred Rune (Holy) | 14 / 2 / 16 | 25 | 10 | 16 | Medium | Stationary trap 110 px ahead (radius 22), lasts 180 frames; hitstun 30 | Int 5 / Spirit 5 |
+| Inscribed Ward (Holy) | 14 / 4 / 20 | 35 | 12 | 10 | Medium | Area (radius 56), push 40; 8 s buff (hit or miss): +1 poise | Int 10 / Spirit 15 |
+| Creeping Sigil (Magic) | 16 / 2 / 18 | 30 | 12 | 2 × 8 | Medium | Slow projectile 75 px/s, 240 frames (300 px), radius 18, 2 hits 30 frames apart | Int 15 / Spirit 10 |
+| Circle of Warding (Holy) | 12 / 4 / 20 | 35 | 14 | 3 × 7 | Medium | Stationary ward around the user (radius 52), 100 frames, 3 hits 30 frames apart | Int 20 / Spirit 25 |
 
 Fireball is Magic, Dragon Punch and Ground Slam are Melee, Lightning Dash is Neutral. Leap Slam (Stamina 25) and Arcane Lance (Mana 55) go past the soft ranges: they're higher-tier Skills (requirements Str 25 and Int 60).
 
@@ -181,6 +207,10 @@ Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay 
 | Prismatic Ray | 12 / 2 / 34 | 42 (6 × 7) | Beam: 700 px/s, 40 frames (467 px), radius 20, 6 hits every 4 frames | Int 55 |
 | Mirror Step | 12 / 4 / 24 | 26 | Blinks 180 px through fighters during SF, then an area (radius 70), push 50 | Int 35 / Prec 10 |
 | Time Slip | 10 / 4 / 14 | | No hitbox; 8 s buff: attacks and Specials 40% faster (SF and RF), +25% movement | Int 50 / Dex 20 |
+| Thousand Verses | 14 / 2 / 30 | 36 (6 × 6) | Beam: 360 px/s, 78 frames (468 px), radius 20, 6 hits every 5 frames, carries the target (push 30 over 5, hitstop 0) | Int 25 / Spirit 20 |
+| Binding Litany | 8 / 24 / 0 → 3 / 4 / 28 | 38 (6 × 4 + 14) | Steps in 20 px; re-hits every 4 frames (reach 44), then Amen with push 100 | Int 15 / Spirit 30 |
+| Sigil of Judgment | 20 / 6 / 28 | 36 (3 × 12) | Stationary strike 170 px ahead (radius 48), 3 hits 10 frames apart | Int 20 / Spirit 25 |
+| Scripture | 10 / 20 / 24 | 28 (4 × 7) | Area (radius 84), re-hits every 6 frames; 10 s buff (hit or miss): costs × 50%, +2 damage per hit | Int 25 / Spirit 30 |
 
 Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (punishable if blocked, but not by everything).
 
@@ -195,12 +225,16 @@ Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (pun
 | Rage Grab | 6 / 16 / 12 | 22 | Dash-in up to 176 px, stops on contact, pulls in (−30), hitstun 52 for a heavy follow-up; Enraged on contact | Str 60 |
 | Cataclysm | 16 / 30 / 30 | 50 (5 × 10) | Area (radius 140), pulls in (−10), re-hits every 6 frames | Str 60 |
 | Starfall | 16 / 36 / 30 | 54 (6 × 9) | Area (radius 150), re-hits every 6 frames, push 4 | Int 65 |
+| The Forbidden Chapter | 16 / 8 / 30 | 45 (5 × 9) | Stationary seal 150 px ahead (radius 72), 5 hits 10 frames apart, hitstun 40; Enlightened on contact | Int 35 / Spirit 35 |
+| Time Warp | 14 / 6 / 28 | 22 | Slips 40 px back in SF, area (radius 110), push 60, hitstun 40, heals 40; then a 10 s buff (hit or miss): Stamina and Mana refilled, attacks and Specials 25% faster, +20% movement | Int 50 / Spirit 50 |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.
 
 **Enraged** (buff): 1200 frames, +1 poise, costs × 25%, refills Stamina and Mana.
 
 Special and Super buffs: **War Cry** 480 frames, +1 poise, +10% movement. **Iron Skin** 360 frames, +2 poise. **Mana Surge** 360 frames, costs × 60%. **Time Slip** 480 frames, action speed 140%, movement 125%.
+
+Scholar buffs (**Proposed**): **Inscribed Ward** 480 frames, +1 poise. **Scripture** 600 frames, costs × 50%, +2 damage per hit. **Enlightened** (The Forbidden Chapter, on contact) 1200 frames, costs × 50%, action speed 115%, +2 damage per hit, Mana refilled. **Time Warp** 600 frames, action speed 125%, movement 120%, Stamina and Mana refilled.
 
 Requirements in the tables are **Proposed**; they follow the tiers in [archetypes.md](../design/soft-classes/archetypes.md#requirement-tiers) (Specials I to IV, Supers II to V, Ultimates III to V).
 
@@ -221,6 +255,10 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Spellweave Gloves (Arcane, Normal) _Proposed_ | Arcane | Gloves | Int 10 | | 25 | 1 |
 | Arcane Robe (Arcane, Normal) _Proposed_ | Arcane | Chest | Int 40 | | 100 | 6 |
 | Arcane Leggings (Arcane, Normal) _Proposed_ | Arcane | Pants | Int 25 | | 60 | 3 |
+| Runescribe Cowl (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Helm | Int 10 | | 25 | 1 |
+| Inkbound Gloves (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Gloves | Int 5 | | 15 | 1 |
+| Runescribe Robe (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Chest | Int 30 | | 70 | 5 |
+| Runescribe Breeches (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Pants | Int 20 | | 40 | 2 |
 
 - **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence. A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).
@@ -234,6 +272,7 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on average, up to **99** when both sides turtle, and **10 to 15** in a blowout (low defense, no blocking). Dealing 80% of a fighter's Health and taking 80% of your own builds **3 bars**.
 - Check them with `tools/balance_sim.gd` (`godot --headless --path . --script res://tools/balance_sim.gd -- 40`): it plays Versus rounds AI vs AI with the presets (plus Specials, which the AI doesn't cast on its own) and prints each matchup's round length, wins, Health left, gauge built and where the damage came from, then each preset against one that never fights back.
 - Results on 2026-10-14 (40 rounds each, mean): Barbarian mirror 33 s, Barbarian vs Wizard 42 s (the Barbarian wins about 3 in 4), Wizard mirror 77 s. Each side builds 3 to 5 bars a round. The AI never blocks, so human rounds run longer.
+- Scholar results on 2026-10-15 (10 rounds each, mean): Barbarian vs Scholar 43 s (the Barbarian wins 7 in 10), Wizard vs Scholar 54 s (the Scholar wins 9 in 10), Scholar mirror 92 s (7 of 10 rounds time out: both sides out-heal and re-Barrier each other's chip damage, and the AI idles once beams push it past its 500 px aggro range). The Scholar builds 9 to 12 bars a round (Spirit 60) and kills a passive target in about 60 s (Barbarian 20 s, Wizard 35 to 43 s): it wins on gauge and attrition, not burst.
 - The knobs: Health per level (`StatRules.health_per_level`) and base Health (`max_health` on the fighters and presets) for fight length; `SimConfig.defense_scale` and the armor pieces for defense; `super_gain_milli_per_health_percent` and `super_taken_milli_per_health_percent` for the gauge.
 
 ## Gem slots by rarity
