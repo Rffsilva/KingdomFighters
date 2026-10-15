@@ -48,6 +48,8 @@ The **Armor** line is the defense of that archetype's armor type (see [defenses.
 
 Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
+**Presets** (2026-10-15): every archetype has a level 30 preset with its weapon sets, an armor set and the Skills it learned on the way (hybrids carry two of their one-handed weapon and their two-handed one). Their Skills, with types and requirements, are listed in [skills.md](../skills.md#all-ten-presets) and [balance.md](../../content/balance.md).
+
 ### The Barbarian (Strength)
 - **Fantasy**: a brute in heavy armor with a huge hammer. Wins by hitting hardest and not falling over.
 - **Armor**: Armor.

@@ -105,7 +105,25 @@ Each character equips one Ultimate; the Training Room's Character tab picks betw
 - Only starts **on contact**: a whiffed Rage Grab gives nothing.
 
 ## Preset characters (prototype)
-The Training Room's **Presets** tab loads two ready-made characters; the Training Room starts as the **Barbarian**. Rebuilt on 2026-10-14 on the new stats: each is a **level 30** fighter with **145 stat points**, its archetype's armor set and the Skills it would have learned on the way: **10 Specials, 6 Supers and 3 Ultimates** (one Special every 3 levels, a Super every 5, an Ultimate every 10). It equips 3 Specials, 2 Supers and 1 Ultimate per weapon set; the Presets tab lists the rest under "Also learned". The stat spreads, armor and new Skills are **Proposed** first passes. Data: `data/presets/`.
+The Training Room's **Presets** tab (and Versus) offers **ten ready-made characters, one per archetype** (2026-10-15; the Barbarian and Wizard came first); the Training Room starts as the **Barbarian**. Rebuilt on 2026-10-14 on the new stats: each is a **level 30** fighter with **145 stat points**, its archetype's armor set and the Skills it would have learned on the way: **10 Specials, 6 Supers and 3 Ultimates** (one Special every 3 levels, a Super every 5, an Ultimate every 10). It equips 3 Specials, 2 Supers and 1 Ultimate per weapon set; the Presets tab lists the rest under "Also learned". The stat spreads, armor and new Skills are **Proposed** first passes. Data: `data/presets/`.
+
+### All ten presets
+Each hybrid carries two of its one-handed weapon in set 1 and its two-handed weapon in set 2; pure archetypes carry two of their one-handed families and their two-handed one. Skills are listed as Specials; Supers; Ultimate. Armor for the Fencer, Cleric and Monk is untyped, and the other new sets use Plate or Arcane as stand-ins, until their own armor types (Duelist, Vestments, Brigandine, ...) are built. Each new archetype's weapons, Skills and armor are detailed in its own section below.
+
+| Preset | Stats | Armor (chest) | Set 1 | Set 1 Skills | Set 2 | Set 2 Skills |
+|---|---|---|---|---|---|---|
+| **Barbarian** | Str 60, Prec 15, Dex 20, End 30, CW 20 | Fur Mantle | War Hammer + Round Shield | Ground Slam, Shoulder Charge, War Cry; Earthsplitter, Avalanche; Rage Grab | Greatmaul | Skull Splitter, Leap Slam, Earthquake; Bone Crusher, Mountain Breaker; Titan's Wrath |
+| **Wizard** | Int 65, Prec 20, Dex 30, End 30 | Arcane Robe | Wand + Catalyst | Magic Missile, Blink, Arcane Orb; Arcane Barrage, Prismatic Ray; Singularity | Staff | Arcane Lance, Arcane Nova, Arcane Rune; Meteor, Arcane Storm; Archmage |
+| **Fencer** | Prec 65, Dex 40, End 30, CW 10 | Duelist's Doublet | Silverthorn Rapier + Wasp Hand Crossbow | Flèche, Riposte, Passata Sotto; Thousand Cuts, Bolt Storm; Perfect Duel | Galewing Recurve | Pinning Shot, Heartseeker, Arrow Rain; Arrow Storm, Gale Arrow; Deadeye |
+| **Cleric** | Spirit 80, Dex 20, End 45 | Chasuble of the Dawn | Penitent's Lash + Sunward Seal | Chains of Penance, Holy Pillar, Benediction; Flagellant's Fury, Ray of Absolution; Heaven's Verdict | Sceptre of the Last Rite | Heal, Consecrated Ground, Pillar of Judgment; Sanctuary, Triune Pillars; Divine Intervention |
+| **Gladiator** | Str 55, Prec 45, Dex 25, End 15, CW 5 | Gladiator's Half-Plate | Bloodsand Axe + Bloodsand Axe | Cyclone Slash, Hurled Hatchet, Crowd's Roar; Whirlwind, Axe Storm; Execution | Colosseum Halberd | Reaping Hook, Crimson Gash, Headsman's Cleave; Berserker Rush, Impaler; Pollice Verso |
+| **Crusader** | Str 50, Spirit 50, End 25, CW 20 | Templar Tabard | Censer Flail + Censer Flail | Burning Charge, Censer Storm, Hallowed Embers; Zealot's Fury, Aegis of Flame; Crusade | Dawnbreaker | Falling Star, Holy Pillar, Heal; Cleansing Fire, Divine Verdict; Pyre |
+| **Druid** | Str 50, Int 50, Dex 15, End 30 | Barkhide Hauberk | Thornroot Cudgel + Thornroot Cudgel | Thorn Lash, Entangling Roots, Briar Ward; Bear Form, Strangling Briars; Wrath of the Wild | Elderthorn Spear | Feral Pounce, Blightspore, Barkskin; Spirit Stampede, Heartwood Impaler; Primal Hunt |
+| **Assassin** | Int 55, Prec 45, Dex 30, End 15 | Shadowweave Coat | Rimeblood Kris + Rimeblood Kris | Rime Knife, Shadow Step, Hoarfrost Sigil; Frost Flurry, Hail of Knives; Absolute Zero | Gloamfrost Spellblade | Frost Crescent, Wraith Thrust, Shatter; Frozen Waltz, Winter Moon; Nightfall Execution |
+| **Scholar** | Int 60, Spirit 60, End 25 | Runescribe Robe | Litany Scroll + Litany Scroll | Glyph Bolt, Sacred Rune, Inscribed Ward; Thousand Verses, Binding Litany; The Forbidden Chapter | Codex of Ages | Creeping Sigil, Circle of Warding, Holy Pillar; Sigil of Judgment, Scripture; Time Warp |
+| **Monk** | Prec 45, Spirit 40, Dex 40, End 20 | Pilgrim's Wraps | Dawnfist Wraps + Dawnfist Wraps | Lightning Dash, Ascending Dragon, Thunderclap Palm; Hundred Hands of Heaven, Sunfall Palm; Thunder God | Windreaper | Reaping Gale, Whirling Reap, Zephyr Step; Reaper's Tempest, Gale of the Ninth Heaven; Eye of the Storm |
+
+### Barbarian and Wizard
 
 | | Barbarian | Wizard |
 |---|---|---|
@@ -115,11 +133,11 @@ The Training Room's **Presets** tab loads two ready-made characters; the Trainin
 | **Weight / capacity** | 65 / 73 | 19 / 49 |
 | **Set 1** | War Hammer + Round Shield | Wand + Catalyst |
 | Specials | Ground Slam, Shoulder Charge, War Cry | Magic Missile, Blink, Arcane Orb |
-| Supers, Ultimate | Earthsplitter, Whirlwind; Rage Grab | Arcane Barrage, **Prismatic Ray**; Singularity |
+| Supers, Ultimate | Earthsplitter, Avalanche; Rage Grab | Arcane Barrage, **Prismatic Ray**; Singularity |
 | **Set 2** | Greatmaul | Staff |
 | Specials | Skull Splitter, **Leap Slam**, Earthquake | **Arcane Lance**, Arcane Nova, Arcane Rune |
 | Supers, Ultimate | Bone Crusher, Mountain Breaker; Titan's Wrath | Meteor, Arcane Storm; Archmage |
-| **Also learned** | **Stomp**, Cyclone Slash, **Boulder Toss**, **Iron Skin**; **Avalanche**, **Berserker Rush**; **Cataclysm** | **Spark**, **Repulse**, **Mana Surge**, **Arcane Beam**; **Mirror Step**, **Time Slip**; **Starfall** |
+| **Also learned** | **Stomp**, Cyclone Slash, **Boulder Toss**, **Iron Skin**; Whirlwind, **Berserker Rush**; **Cataclysm** | **Spark**, **Repulse**, **Mana Surge**, **Arcane Beam**; **Mirror Step**, **Time Slip**; **Starfall** |
 
 New Skills from this rebuild are in bold. The Wizard no longer has Fireball and Super Fireball: they're Crusader Skills (Strength / Spirit). The Barbarian's War Hammer and Greatmaul, the Wizard's Wand, Catalyst and Staff are in [equipment-and-loot.md](equipment-and-loot.md); the armor sets too.
 

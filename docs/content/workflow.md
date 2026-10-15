@@ -53,6 +53,7 @@ godot --headless --path . --import
 godot --headless --path . --script res://tests/test_combat_sim.gd
 godot --headless --path . --script res://tests/test_input_bindings.gd
 ```
+plus every other `tests/test_*.gd` (CI runs them all).
 All tests must pass before committing.
 
 ## 9. Docs
