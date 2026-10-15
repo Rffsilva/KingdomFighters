@@ -157,9 +157,19 @@ func _build_ui() -> void:
 
 	_panels[Screen.PICK] = _panel("Pick your fighter")
 	var pick: VBoxContainer = _panels[Screen.PICK].get_meta("column")
+	# Two columns, so every archetype's preset fits on screen.
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
+	pick.add_child(grid)
 	for i in CATALOG.presets.size():
 		var p: FighterStats = CATALOG.presets[i]
-		var b := _button(pick, "%s  (level %d)" % [p.display_name, p.level], func(): _pick(i))
+		var b := Button.new()
+		b.text = "%s  (level %d)" % [p.display_name, p.level]
+		b.custom_minimum_size = Vector2(240, 36)
+		b.pressed.connect(func(): _pick(i))
+		grid.add_child(b)
 		_pick_buttons.append(b)
 	_set_button = _button(pick, "", func():
 		if not ready_flags[_me()]:
