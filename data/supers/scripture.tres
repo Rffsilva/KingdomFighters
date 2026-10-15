@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/scripture_buff.tres" id="2_self_buff"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"scripture"
+display_name = "Scripture"
+required_class = 3
+kind = 0
+startup = 10
+active = 20
+recovery = 24
+stamina_cost = 0
+damage = 7
+hitstun = 20
+blockstun = 10
+poise = 3
+hitstop = 4
+area_radius = 84
+rehit_interval = 6
+push_distance = 6
+push_frames = 4
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 10
+self_buff = ExtResource("2_self_buff")
+requires_intelligence = 25
+requires_spirit = 30

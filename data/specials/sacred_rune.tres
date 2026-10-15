@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/sacred_rune_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sacred_rune"
+display_name = "Sacred Rune"
+kind = 0
+startup = 14
+active = 2
+recovery = 16
+stamina_cost = 10
+damage = 16
+hitstun = 30
+blockstun = 12
+poise = 1
+hitstop = 12
+required_class = 3
+is_special = true
+mana_cost = 25
+push_distance = 20
+push_frames = 8
+projectile = ExtResource("2_projectile")
+requires_intelligence = 5
+requires_spirit = 5

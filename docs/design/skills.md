@@ -371,3 +371,34 @@ New Skills in bold. Set 1 hunts: it drags targets into whip range and punishes w
 | **Requiem of Light** | 16 / 30 / 30 | 5 × 9 | Light floods a **huge area** around the Cleric (radius 130), hitting every 6 frames and pulling in (−8). | Spirit 45 |
 
 Buff auras of Aegis of Faith, Hymn, Divine Grace and Zealous Fervor use the default look for now (a holy aura needs an entry in `BUFF_TYPES` in `arena_view.gd`).
+
+### Scholar preset
+Added 2026-10-15: the **Scholar** (Intelligence / Spirit), a sage of tomes and scrolls who wins the long game: written wards, sacred runes, spells that arrive late, buffs, and a huge Super gauge (Spirit). Level 30, 145 points, **Proposed** like the other presets. Set 1 is the nimble scribe (two scrolls: bolts, a rune trap, a ward), set 2 the sage with the book (slow sigils, warding circles, Scripture and Time Warp).
+
+| | Scholar |
+|---|---|
+| **Stats** | Int 60, Spirit 60, End 25 |
+| **Armor** | Runescribe set (Arcane, a stand-in for Runecloth): Barrier 150, 9 weight |
+| **Set 1** | Litany Scroll + Litany Scroll |
+| Specials | **Glyph Bolt**, **Sacred Rune**, **Inscribed Ward** |
+| Supers, Ultimate | **Thousand Verses**, **Binding Litany**; **The Forbidden Chapter** |
+| **Set 2** | Codex of Ages |
+| Specials | **Creeping Sigil**, **Circle of Warding**, Holy Pillar |
+| Supers, Ultimate | **Sigil of Judgment**, **Scripture**; **Time Warp** |
+| **Also learned** | Heal, Magic Missile, Arcane Rune, Spark; Arcane Barrage, Meteor; Singularity |
+
+New Skills in bold (all **Proposed**). Damage at 0 stats; Magic and Holy Skills scale with the held Scrolls' or Codex's Int 60 / Spirit 60 scaling (+77% at the preset's stats with the Scrolls, +92% with the Codex).
+
+| Skill | Type | SF / AF / RF | Cost | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|
+| **Glyph Bolt** (Special) | Magic | 10 / 2 / 14 | 22 Mana, 10 Stamina | 2 × 6 | Light | A glyph flung forward (480 px/s, 400 px, radius 10) that strikes **twice** (6 frames apart). |
+| **Sacred Rune** (Special) | Holy | 14 / 2 / 16 | 25 Mana, 10 Stamina | 16 | Medium | Writes a **rune trap** on a spot **110 px ahead** (radius 22) that waits **3 s** for the first fighter to step on it. Hitstun 30. Closer, longer-lived and cheaper than Arcane Rune. |
+| **Inscribed Ward** (Special) | Holy | 14 / 4 / 20 | 35 Mana, 12 Stamina | 10 | Medium | Script flares **all around** (radius 56, push 40), then the **Inscribed Ward** buff, hit or miss: 8 s, **+1 poise**. The closest fit to "Ward" (Barrier for allies would be a new mechanic). |
+| **Creeping Sigil** (Special) | Magic | 16 / 2 / 18 | 30 Mana, 12 Stamina | 2 × 8 | Medium | A **delayed spell**: a sigil that **crawls** forward (75 px/s, 4 s, 300 px, radius 18) and hits up to twice, 30 frames apart. Cast it and fight while it arrives. |
+| **Circle of Warding** (Special) | Holy | 12 / 4 / 20 | 35 Mana, 14 Stamina | 3 × 7 | Medium | A **ward written on the ground** around where the Scholar stands (radius 52, 100 frames) that hits anyone inside every 30 frames, up to 3 times. |
+| **Thousand Verses** (Super) | Magic | 14 / 2 / 30 | 1 bar | 6 × 6 | Super | A beam of scripture (360 px/s, 78 frames: 468 px, radius 20), 6 hits every 5 frames, carrying the target (push 30 per hit, no hitstop). |
+| **Binding Litany** (Super) | Holy | 8 / 24 / 0 → **Amen** 3 / 4 / 28 | 1 bar | 6 × 4 + 14 | Super | Steps in 20 px and lashes with scroll ribbons (reach 44, half width 26) every 4 frames, then **Amen** sends the target 100 px away. The melee Super (combos after the Sacred Glyph or a scroll heavy's hit). |
+| **Sigil of Judgment** (Super) | Holy | 20 / 6 / 28 | 1 bar | 3 × 12 | Super | A judgment sigil burns on a spot **170 px ahead** (radius 48, 30 frames), 3 hits 10 frames apart. Misses anything close. |
+| **Scripture** (Super) | Holy | 10 / 20 / 24 | 1 bar | 4 × 7 | Super | Pages of glowing script whirl **all around** (radius 84, every 6 frames), then the **Scripture** buff, hit or miss: 10 s, **costs −50%**, **+2 damage** on every weapon attack and Special hit. The closest fit to "a zone that powers Specials" (zones and team buffs are new mechanics). |
+| **The Forbidden Chapter** (Ultimate) | Holy | 16 / 8 / 30 | 3 bars | 5 × 9 | Ultimate | A forbidden seal opens on a spot **150 px ahead** (radius 72, 48 frames), hitting every 10 frames, hitstun 40. **On contact**: the **Enlightened** buff, 20 s: costs −50%, attacks and Specials 15% faster, +2 damage per hit, Mana refilled. |
+| **Time Warp** (Ultimate) | Magic | 14 / 6 / 28 | 3 bars | 22 | Ultimate | The closest fit to "rewind 5 seconds" (a real rewind is a new mechanic): the Scholar **slips 40 px back** through its SF, a clock-burst **all around** (radius 110, push 60, hitstun 40), **heals 40** (scales), then the **Time Warp** buff, hit or miss: 10 s, **Stamina and Mana refilled**, attacks and Specials 25% faster, +20% movement. |
