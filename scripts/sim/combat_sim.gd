@@ -730,12 +730,14 @@ static func _event(r: Dictionary) -> Dictionary:
 
 # --- Weapon sets ---
 
-## Applies an action's self buff and heal on its first active frame.
+## Applies an action's self buff and heal on its first active frame. Once:
+## a melee hit on that frame freezes the user on it (hitstop), and `contact`
+## keeps the effects from applying again when the freeze ends.
 func _apply_self_effects() -> void:
 	for i in fighters.size():
 		var f := fighters[i]
 		if (f.status != FighterState.Status.ACTION or f.hitstop_ticks > 0
-				or f.action_tick != f.action.startup):
+				or f.action_tick != f.action.startup or f.contact):
 			continue
 		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)

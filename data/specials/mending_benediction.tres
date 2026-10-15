@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mending_benediction"
+display_name = "Benediction"
+required_class = 3
+kind = 0
+startup = 16
+active = 4
+recovery = 22
+stamina_cost = 12
+damage = 8
+hitstun = 24
+blockstun = 10
+poise = 1
+hitstop = 10
+mana_cost = 35
+heal = 12
+area_radius = 60
+push_distance = 60
+push_frames = 10
+is_special = true
+requires_spirit = 25

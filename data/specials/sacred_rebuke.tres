@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sacred_rebuke"
+display_name = "Sacred Rebuke"
+required_class = 3
+kind = 0
+startup = 5
+active = 4
+recovery = 36
+stamina_cost = 15
+damage = 16
+hitstun = 30
+blockstun = 12
+poise = 1
+hitstop = 12
+mana_cost = 35
+area_radius = 64
+push_distance = 80
+push_frames = 12
+invulnerable_from = 0
+invulnerable_frames = 5
+is_special = true
+requires_spirit = 45

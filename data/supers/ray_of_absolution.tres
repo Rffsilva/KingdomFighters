@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/ray_of_absolution_beam.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ray_of_absolution"
+display_name = "Ray of Absolution"
+required_class = 3
+kind = 0
+startup = 16
+active = 2
+recovery = 30
+stamina_cost = 0
+damage = 7
+hitstun = 22
+blockstun = 12
+hitstop = 0
+push_distance = 40
+push_frames = 4
+projectile = ExtResource("2_projectile")
+poise = 3
+is_gauge_move = true
+super_cost = 1
+invulnerable_from = 0
+invulnerable_frames = 16
+requires_spirit = 25

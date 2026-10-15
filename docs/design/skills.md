@@ -321,3 +321,53 @@ Set 1 is the agile showman (spins, throws, playing to the crowd); set 2 the halb
 **Crowd's Favor** (buff, on contact only): 900 frames (15 s), +1 poise, costs −50%, attacks and Specials 15% faster, +15% movement, Stamina refilled.
 
 Damage at 0 stats: the Axes' 18 or the Halberd's 21 times the percent (Execution with axes: 11 + 40; with the Halberd 13 + 46). Requirements are in [balance.md](../content/balance.md#gladiator-preset-skills).
+
+### Cleric preset (2026-10-15)
+The **Cleric** (Spirit) joins the Presets tab: a priest who holds the line with heals and smites and saves the day at the last second. Spirit fills the Super gauge fastest and raises its capacity (6.2 bars at Spirit 80), so the kit leans on big Supers and Ultimates. Every Skill is **Holy** (needs a Holy weapon: the Lash, the Seal or the Sceptre) and requires Spirit only. Stat spread, armor, Skills and every number are **Proposed**.
+
+| | Cleric |
+|---|---|
+| **Stats** | Spirit 80, Endurance 45, Dex 20 (145 points) |
+| **Totals** | Health 664, Mana 129, Stamina 276, Super gauge 6.2 bars |
+| **Armor** | Dawn Vestments (untyped stand-in for Vestments): defense 17 |
+| **Weight / capacity** | 27 / 49 |
+| **Set 1: the Inquisitor** | Penitent's Lash + Sunward Seal |
+| Specials | **Chains of Penance**, Holy Pillar, **Benediction** |
+| Supers, Ultimate | **Flagellant's Fury**, **Ray of Absolution**; **Heaven's Verdict** |
+| **Set 2: the Shepherd** | Sceptre of the Last Rite |
+| Specials | Heal, **Consecrated Ground**, **Pillar of Judgment** |
+| Supers, Ultimate | **Sanctuary**, **Triune Pillars**; **Divine Intervention** |
+| **Also learned** | **Lumen Shard**, **Aegis of Faith**, **Sacred Rebuke**, **Miracle of Mending**; **Hymn of the Faithful**, **Seraph's Descent**; **Requiem of Light** |
+
+New Skills in bold. Set 1 hunts: it drags targets into whip range and punishes with lashes and a holy verdict. Set 2 keeps the line: heals, sanctified ground, pillars at range and the Ultimate that turns a lost round around.
+
+#### Cleric Specials
+| Special | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does | Requires |
+|---|---|---|---|---|---|---|---|
+| **Lumen Shard** | 10 / 2 / 14 | 20 | 10 | 8 | Light | A shard of light (480 px/s, 400 px). The first prayer. | Spirit 10 |
+| **Chains of Penance** | 14 / 2 / 20 | 30 | 12 | 10 | Medium | Holy chains (540 px/s, 324 px) that **drag the target 90 px in**; hitstun 34 links a Lash Crack. | Spirit 25 |
+| **Benediction** | 16 / 4 / 22 | 35 | 12 | 8 | Medium | A blessing **all around** (radius 60): **heals 12** (scales) and pushes 60 away. | Spirit 25 |
+| **Aegis of Faith** | 18 / 4 / 18 | 30 | 10 | | | **Aegis of Faith** buff for 8 s: **+1 poise**. Hits nothing. | Spirit 25 |
+| **Consecrated Ground** | 18 / 2 / 20 | 35 | 12 | 3 × 6 | Light | Sanctified ground **40 px ahead** (radius 56) that **lasts 2 s** and burns up to 3 times (40 frames apart). | Spirit 45 |
+| **Sacred Rebuke** | 5 / 4 / 36 | 35 | 15 | 16 | Medium | A reversal: **invulnerable during SF**, a burst all around (radius 64), push 80. RF 36. | Spirit 45 |
+| **Pillar of Judgment** | 22 / 6 / 24 | 38 | 15 | 22 | Heavy | A great pillar **150 px ahead** (radius 32), hitstun 36, push 30. Misses anything close. | Spirit 45 |
+| **Miracle of Mending** | 30 / 4 / 30 | 55 | 15 | | | **Heals 40** (scales). Slow and costly. Hits nothing. | Spirit 70 |
+
+#### Cleric Supers (1 bar, super poise, invulnerable during SF)
+| Super | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|
+| **Flagellant's Fury** | 8 / 24 / 0 → 3 / 4 / 28 | 6 × 4 + 16 | Steps in 24 px and lashes every 4 frames (reach 70), then the **Final Lash** (reach 80, push 110). Combos after the Overhead Lash (hitstun 31). | Spirit 45 |
+| **Ray of Absolution** | 16 / 2 / 30 | 5 × 7 | A beam of light (640 px/s, 448 px, radius 22), 5 hits, carries the target. | Spirit 25 |
+| **Sanctuary** | 10 / 6 / 26 | 24 | A dome of light **all around** (radius 96): **heals 30** (scales) and blasts 80 px away. The clutch save. | Spirit 70 |
+| **Triune Pillars** | 14 / 2 / 0 → 6 / 2 / 0 → 6 / 2 / 28 | 12 + 12 + 14 | Three pillars marching out (**70, 130 and 190 px** ahead, radius 30); a target between two is struck twice. | Spirit 45 |
+| **Hymn of the Faithful** | 12 / 4 / 16 | | **Hymn** buff for 10 s: **+1 poise**, costs **−40%**, Stamina refilled. Hits nothing. | Spirit 25 |
+| **Seraph's Descent** | 16 / 6 / 30 | 34 | Leaps **150 px** through fighters into a burst all around (radius 80), push 60. | Spirit 45 |
+
+#### Cleric Ultimates (3 bars, ultimate poise, invulnerable during SF and AF, cancel anything)
+| Ultimate | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|
+| **Divine Intervention** | 10 / 8 / 28 | 24 | The heavens answer: a burst **all around** (radius 130, push 100), **heals 60** (scales), then the **Divine Grace** buff, hit or miss: 20 s, +1 poise, costs −50%, Stamina and Mana refilled. | Spirit 70 |
+| **Heaven's Verdict** | 14 / 6 / 30 | 6 × 8 | A column of judgment **130 px ahead** (radius 60) for 36 frames, 6 hits; **on contact**, the **Zealous Fervor** buff: 20 s, attacks and Specials 20% faster, +3 holy damage a hit. | Spirit 60 |
+| **Requiem of Light** | 16 / 30 / 30 | 5 × 9 | Light floods a **huge area** around the Cleric (radius 130), hitting every 6 frames and pulling in (−8). | Spirit 45 |
+
+Buff auras of Aegis of Faith, Hymn, Divine Grace and Zealous Fervor use the default look for now (a holy aura needs an entry in `BUFF_TYPES` in `arena_view.gd`).
