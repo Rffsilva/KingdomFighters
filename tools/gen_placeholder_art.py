@@ -919,6 +919,7 @@ def main():
     __import__("placeholder_art_cleric").main()
     __import__("placeholder_art_scholar").main()
     __import__("placeholder_art_druid").main()
+    __import__("placeholder_art_assassin").main()
 
 
 if __name__ == "__main__":

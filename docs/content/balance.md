@@ -174,6 +174,26 @@ The Rapier is the fastest weapon after the Fists' light and reaches farther; it 
 
 The Lash goes past the reach soft range on purpose (whips are the long-reach family), paying with Spear-like SF and low damage.
 
+### Assassin weapons (Ritual Daggers and Spellblades, **Proposed** 2026-10-15)
+
+| | Rimeblood Kris (Ritual Dagger, 1H, base 10) | Gloamfrost Spellblade (2H, base 12) |
+|---|---|---|
+| **Light** SF / AF / RF | 3 / 2 / 5 | 6 / 3 / 11 |
+| Stamina, damage | 10, 6 | 13, 7 |
+| Hitstun / blockstun | 12 / 4 | 17 / 6 |
+| Reach, push, lock | 30, 6, 45 | 52, 8, 50 |
+| **Medium** SF / AF / RF | 8 / 2 / 11 | 11 / 4 / 15 |
+| Stamina, damage | 14, 10 | 17, 12 |
+| Hitstun / blockstun | 22 / 6 | 26 / 8 |
+| Reach, push | knife 360 px (melee 36), 10 | 66, 12 |
+| **Heavy** SF / AF / RF | 14 / 3 / 18 | 18 / 4 / 24 |
+| Stamina, damage | 18, 15 | 22, 18 |
+| Hitstun / blockstun | 28 / 12 | 30 / 14 |
+| Reach, push | 46, burst 70 px ahead (radius 22), 18 | 80, wave 288 px, 22 |
+| **Parry** SF / AF / RF | 2 / 8 / 3 | 3 / 9 / 6 |
+
+The Ritual Daggers are the fastest family (light SF and RF below the Fists'): the stab is +6 on hit, paid for with the lowest damage and the shortest reach.
+
 ### Stat scaling and weight (**Proposed**, per weapon)
 | Weapon | Scaling per type (100 = +1% damage per effective point) | Weight |
 |---|---|---|
@@ -186,6 +206,8 @@ The Lash goes past the reach soft range on purpose (whips are the long-reach fam
 | Silverthorn Rapier, Wasp Hand Crossbow, Galewing Recurve | Ranged: Prec 100, Dex 30 | 3, 4, 3 |
 | Penitent's Lash, Sunward Seal, Sceptre of the Last Rite | Holy: Spirit 80, 120, 100 | 2, 1, 5 |
 | Litany Scroll, Codex of Ages | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 | 1, 2 |
+| Rimeblood Kris (Ritual Dagger) | Ranged and Magic: Int 60, Prec 60 | 1 |
+| Gloamfrost Spellblade (Spellblade, 2H) | Ranged and Magic: Int 60, Prec 60 | 7 |
 
 - A type's scaling keeps a total weight of about 100–130 unless the weapon is meant to stand out. Two-handed weapons get **+20%** on top (the Staff's 120 counts as 144), and dual wielding **averages** the two hands (weighted by the wielder's points in each weapon's stats), so two one-handers never out-scale their better hand.
 - Weight grows with size: light one-handers 1–4, one-handed weapons and shields 5–6, Colossal Weapons 14.
@@ -262,6 +284,12 @@ The Lash goes past the reach soft range on purpose (whips are the long-reach fam
 | Inscribed Ward (Holy) | 14 / 4 / 20 | 35 | 12 | 10 | Medium | Area (radius 56), push 40; 8 s buff (hit or miss): +1 poise | Int 10 / Spirit 15 |
 | Creeping Sigil (Magic) | 16 / 2 / 18 | 30 | 12 | 2 × 8 | Medium | Slow projectile 75 px/s, 240 frames (300 px), radius 18, 2 hits 30 frames apart | Int 15 / Spirit 10 |
 | Circle of Warding (Holy) | 12 / 4 / 20 | 35 | 14 | 3 × 7 | Medium | Stationary ward around the user (radius 52), 100 frames, 3 hits 30 frames apart | Int 20 / Spirit 25 |
+| Rime Knife (Ranged) | 10 / 2 / 14 | 25 | 10 | 100% | Light | Thrown knife 780 px/s, 24 frames (312 px) | Int 5 / Prec 5 |
+| Shadow Step (Magic) | 4 / 10 / 18 | 30 | 12 | 8 | Medium | Moves 150 px through fighters, hits on the way, invulnerable frames 0–5; hitstun 24 | Int 15 / Prec 10 |
+| Hoarfrost Sigil (Magic) | 16 / 2 / 18 | 30 | 12 | 12 | Medium | Stationary trap 110 px ahead (radius 20), 90 frames; hitstun 34, no push | Int 15 / Prec 10 |
+| Frost Crescent (Magic) | 14 / 2 / 18 | 28 | 12 | 2 × 7 | Medium | Projectile 480 px/s, 40 frames (320 px), radius 16, 2 hits 8 frames apart | Int 15 / Prec 10 |
+| Wraith Thrust (Ranged) | 8 / 4 / 22 | 30 | 14 | 140% | Medium | Moves 150 px, stops on contact, invulnerable during SF, push 40 | Int 20 / Prec 25 |
+| Shatter (Magic) | 12 / 4 / 24 | 35 | 14 | 18 | Heavy | Area (radius 60), push 50 | Int 25 / Prec 20 |
 
 Fireball is Magic, Dragon Punch and Ground Slam are Melee, Lightning Dash is Neutral. Leap Slam (Stamina 25) and Arcane Lance (Mana 55) go past the soft ranges: they're higher-tier Skills (requirements Str 25 and Int 60).
 
@@ -310,6 +338,10 @@ Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay 
 | Binding Litany | 8 / 24 / 0 → 3 / 4 / 28 | 38 (6 × 4 + 14) | Steps in 20 px; re-hits every 4 frames (reach 44), then Amen with push 100 | Int 15 / Spirit 30 |
 | Sigil of Judgment | 20 / 6 / 28 | 36 (3 × 12) | Stationary strike 170 px ahead (radius 48), 3 hits 10 frames apart | Int 20 / Spirit 25 |
 | Scripture | 10 / 20 / 24 | 28 (4 × 7) | Area (radius 84), re-hits every 6 frames; 10 s buff (hit or miss): costs × 50%, +2 damage per hit | Int 25 / Spirit 30 |
+| Frost Flurry | 6 / 20 / 0 → 3 / 4 / 28 | 40 with the Kris (5 × 5 + 15) | Steps in 30 px; re-hits every 4 frames (50%), then a finisher (150%) with push 100 | Int 10 / Prec 15 |
+| Hail of Knives | 14 / 2 / 30 | 36 (6 × 6) | Beam: 640 px/s, 42 frames (448 px), radius 18, 6 hits every 4 frames, carries the target | Int 25 / Prec 20 |
+| Frozen Waltz | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 5 / 30 | 38 with the Spellblade (10 + 10 + 18) | Steps in 40 px; three cuts chained by follow-ups, the last pushes 100 | Int 20 / Prec 25 |
+| Winter Moon | 16 / 2 / 32 | 40 (4 × 10) | Wave: 520 px/s, 48 frames (416 px), radius 28, 4 hits every 5 frames | Int 40 / Prec 30 |
 
 Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (punishable if blocked, but not by everything).
 
@@ -334,6 +366,8 @@ Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (pun
 | Requiem of Light (Holy) | 16 / 30 / 30 | 45 (5 × 9) | Area (radius 130), pulls in (−8), re-hits every 6 frames | Spirit 45 |
 | The Forbidden Chapter | 16 / 8 / 30 | 45 (5 × 9) | Stationary seal 150 px ahead (radius 72), 5 hits 10 frames apart, hitstun 40; Enlightened on contact | Int 35 / Spirit 35 |
 | Time Warp | 14 / 6 / 28 | 22 | Slips 40 px back in SF, area (radius 110), push 60, hitstun 40, heals 40; then a 10 s buff (hit or miss): Stamina and Mana refilled, attacks and Specials 25% faster, +20% movement | Int 50 / Spirit 50 |
+| Absolute Zero | 12 / 6 / 22 | 28 + a full gatling | Area (radius 130), no push, hitstun 70: 43 frames of advantage, a full gatling from up close | Int 35 / Prec 35 |
+| Nightfall Execution | 6 / 14 / 14 | 250% (Spellblade 30) + a heavy | Dash-in up to 220 px, stops on contact, pulls in (−20), hitstun 52; Wraith Veil on contact (15 s: action speed 125%, movement 130%, costs × 60%) | Int 30 / Prec 40 |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.
 
@@ -382,6 +416,10 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Inkbound Gloves (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Gloves | Int 5 | | 15 | 1 |
 | Runescribe Robe (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Chest | Int 30 | | 70 | 5 |
 | Runescribe Breeches (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Pants | Int 20 | | 40 | 2 |
+| Shadowweave Cowl (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Helm | Int 10 | | 25 | 1 |
+| Shadowweave Wraps (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Gloves | Int 5 | | 15 | 1 |
+| Shadowweave Coat (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Chest | Int 30 | | 60 | 4 |
+| Shadowweave Leggings (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Pants | Int 20 | | 40 | 2 |
 
 - **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence. A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).

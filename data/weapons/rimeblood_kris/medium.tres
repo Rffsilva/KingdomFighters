@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/rimeblood_kris/hex_knife_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rimeblood_kris_medium"
+display_name = "Hex Knife"
+kind = 0
+startup = 8
+active = 2
+recovery = 11
+stamina_cost = 14
+damage_percent = 100
+hitstun = 22
+blockstun = 6
+poise = 1
+hitstop = 9
+reach = 36
+half_width = 12
+push_distance = 10
+push_frames = 8
+gatling_slot = 2
+scaling_type = 2
+projectile = ExtResource("2_projectile")

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/hoarfrost_sigil_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hoarfrost_sigil"
+display_name = "Hoarfrost Sigil"
+kind = 0
+startup = 16
+active = 2
+recovery = 18
+stamina_cost = 12
+damage = 12
+hitstun = 34
+blockstun = 12
+poise = 1
+hitstop = 14
+required_class = 2
+is_special = true
+mana_cost = 30
+push_distance = 0
+push_frames = 1
+requires_intelligence = 15
+requires_precision = 10
+projectile = ExtResource("2_projectile")
