@@ -56,9 +56,10 @@ jobs:
 
       - name: Run the tests
         run: |
-          ~/godot/godot --headless --path . --script res://tests/test_combat_sim.gd
-          ~/godot/godot --headless --path . --script res://tests/test_input_bindings.gd
-          ~/godot/godot --headless --path . --script res://tests/test_rollback.gd
+          for t in tests/test_*.gd; do
+            echo "== $t"
+            ~/godot/godot --headless --path . --script "res://$t"
+          done
 
       - name: Export for the web
         run: |

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/aegis_of_flame_buff.tres" id="2_buff"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"aegis_of_flame"
+display_name = "Aegis of Flame"
+required_class = 3
+kind = 0
+startup = 8
+active = 20
+recovery = 24
+stamina_cost = 0
+damage = 8
+hitstun = 24
+blockstun = 10
+poise = 3
+hitstop = 4
+area_radius = 70
+rehit_interval = 5
+push_distance = 8
+push_frames = 3
+super_cost = 1
+is_gauge_move = true
+self_buff = ExtResource("2_buff")
+invulnerable_from = 0
+invulnerable_frames = 8
+requires_strength = 20
+requires_spirit = 25

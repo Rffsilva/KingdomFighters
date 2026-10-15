@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/time_warp_buff.tres" id="2_self_buff"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"time_warp"
+display_name = "Time Warp"
+required_class = 2
+kind = 0
+startup = 14
+active = 6
+recovery = 28
+stamina_cost = 0
+damage = 22
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 16
+area_radius = 110
+push_distance = 60
+push_frames = 12
+heal = 40
+self_buff = ExtResource("2_self_buff")
+move_distance = -40
+move_start = 0
+move_frames = 14
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+invulnerable_from = 0
+invulnerable_frames = 20
+requires_intelligence = 50
+requires_spirit = 50

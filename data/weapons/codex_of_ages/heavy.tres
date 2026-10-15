@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"codex_of_ages_heavy"
+display_name = "Sacred Glyph"
+kind = 0
+startup = 20
+active = 5
+recovery = 26
+stamina_cost = 22
+damage_percent = 150
+hitstun = 32
+blockstun = 15
+poise = 2
+hitstop = 12
+area_radius = 60
+push_distance = 30
+push_frames = 10
+gatling_slot = 3
+scaling_type = 3

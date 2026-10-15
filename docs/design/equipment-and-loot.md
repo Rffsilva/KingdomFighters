@@ -32,6 +32,22 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Catalyst | Magic | 9 | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee and Holy | 11 | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged | 10 | Ranged: Prec 100, Dex 30 | 3 |
+| Censer Flail (Flail) | Melee and Holy | 15 | Melee: Str 60, Spirit 60. Holy: Str 60, Spirit 60 | 5 |
+| Dawnbreaker (Morning Star, two-handed) | Melee and Holy | 18 | Melee: Str 60, Spirit 60. Holy: Str 60, Spirit 60 | 10 |
+| Bloodsand Axe (Axes) | Melee and Ranged | 18 | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 | 5 |
+| Colosseum Halberd (Halberds, two-handed) | Melee and Ranged | 21 | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 | 10 |
+| Dawnfist Wraps (Spirit Fists) | Ranged and Holy | 13 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 2 |
+| Windreaper (Scythe, two-handed) | Ranged and Holy | 15 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 8 |
+| Silverthorn Rapier (Fencer, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 3 |
+| Wasp Hand Crossbow (Fencer, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 4 |
+| Galewing Recurve (Fencer, 2H) _Proposed_ | Ranged | 18 | Ranged: Prec 100, Dex 30 | 3 |
+| Penitent's Lash (Ceremonial Whip) | Holy | 10 | Holy: Spirit 80 | 2 |
+| Sunward Seal (Seal) | Holy | 10 | Holy: Spirit 120 | 1 |
+| Sceptre of the Last Rite (Sceptre, two-handed) | Holy | 12 | Holy: Spirit 100 | 5 |
+| Litany Scroll (Scroll) | Magic and Holy | 8 | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 | 1 |
+| Codex of Ages (Tome, two-handed) | Magic and Holy | 9 | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 | 2 |
+| Rimeblood Kris (Ritual Dagger) | Ranged and Magic | 10 | Ranged and Magic: Int 60, Prec 60 | 1 |
+| Gloamfrost Spellblade (Spellblade, two-handed) | Ranged and Magic | 12 | Ranged and Magic: Int 60, Prec 60 | 7 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
@@ -146,6 +162,185 @@ A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 a
 
 **Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 14; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
 
+### Censer Flail (Flail: Melee and Holy, one-handed)
+The Crusader preset's weapon, dual wielded (added 2026-10-15). A gilded handle, a chain and a pierced iron censer full of embers. It's a **Flail**: base damage 15, Melee and Holy both scaling Str 60 / Spirit 60, weight 5 (the family defaults). It reuses the Flails' built move set, the Sacred Mace's (Mace Strike, Mace Swing, Smite all around, Mace Parry), so at 0 stats it hits for 10 / 15 / 25. Dual wielded, both hands are Flails: the off hand gives the same medium and parry. Numbers are **Proposed**.
+
+### Dawnbreaker (Morning Star: Melee and Holy, two-handed)
+The Crusader preset's second weapon and the **first Morning Star** (added 2026-10-15): a long haft wrapped in red cloth and a gilded spiked ball like a rising sun. Base damage 18, Melee and Holy both scaling Str 60 / Spirit 60, weight 10 (the family defaults). It builds the Morning Stars' move set in `data/weapons/dawnbreaker/`, which later Morning Stars reuse: slower than a Flail, faster than a Colossal Weapon. Frame data is **Proposed**.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Star Knock (RB) | 10 / 4 / 15 | 16 | 11 (60%) | 20 / 8 | 66 (half width 20, proximity lock 55) | An overhead knock. Push 10 |
+| Star Sweep (LB) | 16 / 5 / 20 | 22 | 18 (100%) | 32 / 11 | 70 (half width 32) | A wide side swing. Push 18 |
+| Dawn Smite (RT) | 26 / 6 / 32 | 28 | 27 (150%) | 36 / 17 | **All around** (radius 72) | A smite that bursts all around, push 40 away from the user |
+| Star Parry (LT) | 3 / 9 / 8 | 11 | | | | |
+
+Gatling: Star Knock → Star Sweep → Dawn Smite (20 covers 16 + 2; 32 covers 26 + 2). The Smite's hitstun 36 covers the Crusader's Specials and the Divine Verdict Super (SF 12).
+
+### Bloodsand Axe (Axes: Melee and Ranged, one-handed)
+The Gladiator's arena axe, carried in pairs (2026-10-15, built for the Gladiator preset). The first Axe: it builds the **Axes' shared move set** in `data/weapons/bloodsand_axe/`, which every later Axe reuses. Base damage 18 (17.5 rounded up), scaling Str 60 / Prec 60 on both types, weight 5. Fast, short slashes, and a heavy that throws the axe. Numbers are **Proposed**.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Hatchet Slash (RB) | 6 / 3 / 11 | 13 | 11 (60%) | 17 / 6 | 48 (half width 16, proximity lock 50) | Push 8 |
+| Wide Cleave (LB) | 11 / 5 / 15 | 17 | 18 (100%) | 26 / 8 | 52 (half width 30) | Push 14 |
+| Axe Throw (RT) | 18 / 2 / 24 | 22 | 27 (150%) | 30 / 14 | Projectile: 480 px/s, 40 frames (320 px), radius 10; melee 32 (half width 14) | Ranged scaling, push 24. Flies straight out: the return the family design proposes needs new code |
+| Parry (LT) | 2 / 10 / 6 | 10 | | | | |
+
+Gatling: slash hitstun 17 covers the cleave's SF 11 + 2; the cleave's 26 covers the throw's SF 18 + 2 and its short flight. Off hand: a Bloodsand Axe's Wide Cleave combos next to an Axe, a War Hammer or a Club in the main hand (their light hitstun ≥ 13, its hitstun 26 ≥ their heavy SF + 2), not next to Fists (light hitstun 10).
+
+### Colosseum Halberd (Halberds: Melee and Ranged, two-handed)
+The Gladiator's halberd (2026-10-15, built for the Gladiator preset). The first Halberd: it builds the **Halberds' shared move set** in `data/weapons/colosseum_halberd/`. Base damage 21, scaling Str 60 / Prec 60 on both types (+20% two-handed), weight 10. Long reach paid for in startup; the heavy hurls the halberd (decided: the Halberds' heavy is a throw). Numbers are **Proposed**.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Halberd Thrust (RB) | 9 / 3 / 14 | 15 | 13 (60%) | 19 / 6 | 70 (half width 10, proximity lock 55) | Push 8 |
+| Sweeping Cut (LB) | 14 / 5 / 18 | 19 | 21 (100%) | 28 / 8 | 80 (half width 30) | Push 14 |
+| Halberd Hurl (RT) | 22 / 2 / 30 | 26 | 32 (150%) | 32 / 14 | Projectile: 600 px/s, 45 frames (450 px), radius 12; melee 40 (half width 16) | Ranged scaling, push 30 |
+| Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+Gatling: thrust hitstun 19 covers the cut's SF 14 + 2; the cut's 28 covers the hurl's SF 22 + 2.
+
+### Dawnfist Wraps (Spirit Fists: Ranged and Holy, one-handed)
+The Monk preset's set 1, one in each hand, and the first **Spirit Fists**: the family's shared move set lives in `data/weapons/dawnfist_wraps/` (built 2026-10-15, **Proposed** frame data). Fast like the Fists, and the heavy throws a **wave of light**. Base damage 13 (12.5 rounded up).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Spirit Jab (RB) | 4 / 3 / 6 | 11 | 8 | 14 / 5 | 36 (half width 15, proximity lock 45) | Push 8 |
+| Spirit Hook (LB) | 8 / 5 / 9 | 15 | 13 | 26 / 6 | 46 (half width 20) | Steps in 16 px, push 12 |
+| Palm of Dawn (RT) | 13 / 4 / 20 | 20 | 20 | 32 / 15 | Wave of light: 420 px/s, 40 frames (280 px), radius 14; melee 30 (half width 16) | Uses the Holy scaling. Push 24 |
+| Spirit Parry (LT) | 2 / 10 / 5 | 10 | | | | |
+
+Gatling: jab hitstun 14 covers the hook's SF 8, the hook's 26 covers the palm's SF 13 and the wave's flight. **Off hand**: the Spirit Hook combos inside every one-handed main hand's gatling (their lights' hitstun ≥ 10; 26 covers heavies up to SF 24), and the Round Shield's bash inside the Dawnfist Wraps' (14 covers 10; 24 covers 13). As a main hand next to an off-hand War Hammer or Catalyst, the jab (hitstun 14) is too short for their medium (SF 14).
+
+### Windreaper (Scythe: Ranged and Holy, two-handed)
+The Monk preset's set 2 and the first **Scythe**: the family's shared move set lives in `data/weapons/windreaper/` (built 2026-10-15, **Proposed** frame data). Long reaping cuts, and **waves of wind**. Base damage 15.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Reaping Cut (RB) | 8 / 3 / 12 | 14 | 9 | 18 / 6 | 62 (half width 18, proximity lock 55) | Push 8 |
+| Gale Sweep (LB) | 13 / 5 / 17 | 18 | 15 | 28 / 8 | Wave of wind: 360 px/s, 40 frames (240 px), radius 16; melee sweep 56 (half width 26) | Push 14. The melee sweep is longer than the usual 24–32 for a move that fires a projectile: a scythe's reach |
+| Leaping Reap (RT) | 20 / 5 / 26 | 24 | 23 | 32 / 15 | Leaps 50 px in its SF; big gust: 300 px/s, 44 frames (220 px), radius 24; melee 60 (half width 22) | Push 30 |
+| Scythe Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+Gatling: cut hitstun 18 covers the sweep's SF 13, the sweep's 28 covers the reap's SF 20.
+
+### Silverthorn Rapier (Ranged, one-handed): the Rapiers' move set
+The Fencer preset's main hand and the first Rapier: it builds the family's move set (`data/weapons/silverthorn_rapier/`, reused by every later Rapier). A needle blade under a swept silver hilt. Fast and long for its speed, with the **best parry in the game** (decided for Rapiers: fewer SF, more AF, fewer RF than any other parry). Its thrusts are **Ranged** attacks (Precision scaling, Ranged Skills), still melee hits. Frame data **Proposed** (2026-10-15).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Quick Thrust (RB) | 4 / 2 / 7 | 10 | 9 | 14 / 5 | 42 (half width 10, proximity lock 50) | Push 6 |
+| Advancing Thrust (LB) | 9 / 3 / 12 | 15 | 15 | 22 / 7 | 44 (half width 12) | Steps in 40 px, push 10 |
+| Thrust Flurry (RT) | 12 / 10 / 18 | 20 | 3 × 8 | 28 / 12 | 50 (half width 14) | **Hits every 4 frames** (3 hits, 50% each), push 4 per hit |
+| Rapier Parry (LT) | **1 / 12 / 3** | 8 | | | | The best parry (next best: Fists 2 / 10 / 4) |
+
+### Wasp Hand Crossbow (Ranged, one-handed): the Crossbows' move set
+The Fencer preset's off hand and the first Crossbow: it builds the family's move set (`data/weapons/wasp_crossbow/`). A small hand crossbow, fast and linear, **no reload**: a stock swipe up close, then a bolt per shot (bolts don't pierce). Frame data **Proposed** (2026-10-15).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Stock Swipe (RB) | 5 / 3 / 8 | 11 | 9 | 14 / 5 | 34 (half width 16, proximity lock 45) | Push 6. Melee only |
+| Snap Bolt (LB) | 8 / 2 / 12 | 14 | 15 | 22 / 7 | Bolt 900 px/s, 30 frames (450 px), radius 6; melee 40 | Push 10 |
+| Heavy Bolt (RT) | 16 / 2 / 22 | 20 | 23 | 30 / 14 | Bolt 1000 px/s, 32 frames (533 px), radius 8; melee 48 | Push 36 |
+| Crossbow Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+**Rapier and crossbow** (the Fencer's set 1: Rapier main hand, Crossbow off hand): Quick Thrust → Snap Bolt → Thrust Flurry (thrust hitstun 14 covers the bolt's SF 8; the bolt's 22 covers the flurry's SF 12). The other way round (Crossbow main, Rapier off) also combos: Stock Swipe → Advancing Thrust → Heavy Bolt (14 covers 9; 22 covers 16). From the off hand the Snap Bolt combos with every one-handed main hand built so far (War Hammer: 22 vs 20 + 2).
+
+### Galewing Recurve (Ranged, two-handed)
+The Fencer preset's second set: a pale ash recurve with a teal grip and white feather charms. **Reuses the Hunting Bow's moves** (the Bows' move set: Quick Shot, Aimed Shot, Power Shot, Bow Parry) at the table's base damage **18** (the Hunting Bow keeps its old 10 until the retune, so the Recurve hits 80% harder).
+
+### Cleric weapons (Holy, built 2026-10-15 for the Cleric preset)
+The first weapons of the Cleric's three families, so each builds its family's shared move set (later Ceremonial Whips, Seals and Sceptres reuse these files). Base damages from the family table (Holy 10, two-handed 12); every attack uses the Holy scaling. Frame data, names and weights are **Proposed**.
+
+**Penitent's Lash** (Ceremonial Whip, one-handed, the attack-oriented one): long-reach lashes, paid for with Spear-like startup.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Lash Crack (RB) | 8 / 3 / 13 | 13 | 6 | 18 / 6 | 72 (half width 8) | Proximity lock 55, push 8 |
+| Sweeping Lash (LB) | 13 / 5 / 17 | 18 | 10 | 27 / 8 | 80 (half width 30, wide) | Push 14 |
+| Overhead Lash (RT) | 22 / 5 / 30 | 24 | 15 | 31 / 14 | **112** (half width 12), the longest | Push 26 |
+| Lash Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+**Sunward Seal** (Seal, one-handed, the highest Holy scaling): every attack is a spell, slow like the Catalyst.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Sacred Spark (RB) | 9 / 2 / 14 | 12 | 6 | 16 / 6 | Projectile: 420 px/s, 24 frames (168 px), radius 10; melee 24 (half width 12) | Proximity lock 45, push 8 |
+| Radiant Burst (LB) | 14 / 4 / 18 | 16 | 10 | 26 / 8 | **All around** (radius 64) | Push 16 |
+| Column of Light (RT) | 22 / 2 / 28 | 20 | 15 | 32 / 14 | A column **90 px ahead** (radius 26, speed 0); melee 28 (half width 14) | Push 24 |
+| Seal Parry (LT) | 3 / 9 / 6 | 10 | | | | |
+
+**Sceptre of the Last Rite** (Sceptre, two-handed).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Sceptre Knock (RB) | 7 / 3 / 12 | 13 | 7 | 17 / 6 | 60 (half width 12) | Melee, Holy scaling. Proximity lock 50, push 8 |
+| Flash of Grace (LB) | 12 / 4 / 16 | 16 | 12 | 28 / 8 | 70 (half width 34): a short, wide cone of light | Push 16 |
+| Holy Orb (RT) | 20 / 2 / 26 | 20 | 18 | 32 / 14 | Projectile: 300 px/s, 60 frames (300 px), radius 14; melee 36 (half width 14) | Push 24 |
+| Sceptre Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+Gatlings: Lash 18 ≥ 13 + 2, 27 ≥ 22 + 2; Seal 16 ≥ 14 + 2, 26 ≥ 22 + 2; Sceptre 17 ≥ 12 + 2, 28 ≥ 20 + 2. **Lash and Seal** (the Cleric's set 1): Lash Crack → Radiant Burst → Overhead Lash (18 ≥ 16; 26 ≥ 24), up close only, since the burst reaches about 40 px from the body while the crack reaches 72. Off-hand pairs that combo: the Seal or the Lash next to the Club or the War Hammer; not next to the Fists (light hitstun 10).
+
+### Litany Scroll (Scroll: Magic and Holy, one-handed)
+The Scholar's one-handed weapon, the first Scroll (2026-10-15): it builds the **Scrolls' move set**, which every later Scroll reuses. A parchment on a wooden roller: a swat, a burst of sacred verse at mid range, a slow ray of illuminated script. Numbers are **Proposed**. Damage at 0 stats (base damage 8).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Scroll Swat (RB) | 6 / 3 / 11 | 12 | 5 (60%) | 16 / 6 | 40 (half width 14, proximity lock 50) | Push 8 |
+| Verse Burst (LB) | 12 / 4 / 16 | 16 | 8 (100%) | 30 / 8 | 64 (half width 22) | Push 12; Holy scaling |
+| Illuminated Ray (RT) | 20 / 2 / 28 | 22 | 3 × 4 (50% each, 150% in all) | 30 / 14 | Projectile: 360 px/s, 40 frames (240 px), radius 16, 3 hits every 5 frames | Push 30 per hit over 5 frames and no hitstop, so it **carries** the target like Super Fireball. **No melee hitbox** (an exception to the short-hitbox rule): an action's hitbox and its projectile hit a target once, so a melee hitbox would replace the 3-hit ray up close with one 4-damage hit |
+| Scroll Parry (LT) | 2 / 10 / 6 | 10 | | | | |
+
+Gatling: swat hitstun 16 covers the burst's SF 12 + 2; the burst's 30 covers the ray's SF 20 + 2 and its flight. **Off hand**: the Verse Burst combos next to every one-handed main hand in the catalog (Club, War Hammer, Wand, Catalyst, Sacred Mace lights ≥ 14; burst hitstun 30 ≥ their heavies' SF + 2), and a Scroll main hand combos with every one-handed off hand (swat 16 ≥ their medium SF + 2; their medium hitstun ≥ the ray's SF 20 + 2). Fists (light hitstun 10) don't combo into it.
+
+### Codex of Ages (Tome: Magic and Holy, two-handed)
+The Scholar's two-handed weapon, the first Tome (2026-10-15): it builds the **Tomes' move set**. A heavy red-bound book on a chain: a page flick, a short arcane bolt, a sacred glyph that flares all around. Numbers are **Proposed**. Damage at 0 stats (base damage 9; the sim adds the two-handed +20% to its scalings).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Page Flick (RB) | 7 / 3 / 12 | 13 | 5 (60%) | 17 / 6 | 44 (half width 14, proximity lock 50) | Push 8 |
+| Footnote Bolt (LB) | 12 / 2 / 16 | 16 | 9 (100%) | 28 / 8 | Projectile: 480 px/s, 22 frames (176 px), radius 12; melee 32 (half width 14) | Push 14; Magic. Up close the melee hit starts the gatling |
+| Sacred Glyph (RT) | 20 / 5 / 26 | 22 | 14 (150%) | 32 / 15 | **All around** (radius 60) | Push 30; Holy scaling |
+| Codex Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+Gatling: flick hitstun 17 covers the bolt's SF 12 + 2; the bolt's 28 covers the glyph's SF 20 + 2. The glyph's hitstun 32 covers every Scholar Special's SF.
+
+### Druid weapons: Thornroot Cudgel and Elderthorn Spear
+The Druid preset's weapons (added 2026-10-15), the first built to the hybrid family rules: **Melee and Magic**, scaling **Str 60 / Int 60** on both types. Each reuses its family's built move set (the Club's and the Spear's: see the Spear above and the Club in [balance.md](../content/balance.md#weapon-attacks)). Base damages from the table in [weapons.md](soft-classes/weapons.md); weights the family defaults. **Proposed** wield requirements (not built): about Str 10 / Int 10 for the cudgel, Str 15 / Int 15 for the spear.
+
+| Weapon | Family | Types | Hands | Damage | Scaling | Weight | Light / medium / heavy at 0 stats |
+|---|---|---|---|---|---|---|---|
+| Thornroot Cudgel | Clubs | Melee and Magic | One | 13 | Melee: Str 60, Int 60. Magic: Str 60, Int 60 | 5 | 8 / 13 / 22 |
+| Elderthorn Spear | Spears | Melee and Magic | Two | 15 | Melee: Str 60, Int 60. Magic: Str 60, Int 60 | 6 | 10 / 15 / 27 |
+
+- A gnarled root cudgel with a mossy, thorned knot, and a bark-wrapped spear tipped with a pale thorn. The Druid dual wields two cudgels: the off hand gives the medium and the parry, so the gatling is the Club's (light hitstun 16 covers the medium's SF 12 + 2; medium hitstun 26 covers the heavy's SF 22 + 2).
+- They hit harder than the built Club (12) and Spear (11) until those are retuned to their families (they'd gain the Magic type).
+
+### Rimeblood Kris (Ritual Dagger: Ranged and Magic, one-handed)
+The Assassin's dagger (built 2026-10-15), the first **Ritual Dagger**: it builds the family's shared move set (`data/weapons/rimeblood_kris/`), which every later Ritual Dagger reuses. **The fastest weapon**: its light beats every other light's SF and RF. A wavy frost-steel kris with a blood-red pommel stone. Numbers are **Proposed**.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Kris Stab (RB) | 3 / 2 / 5 | 10 | 6 (60%) | 12 / 4 | 30 (half width 10, proximity lock 45) | Push 6 |
+| Hex Knife (LB) | 8 / 2 / 11 | 14 | 10 (100%, Magic scaling) | 22 / 6 | Thrown knife: 720 px/s, 30 frames (360 px), radius 7; melee 36 (half width 12) | Push 10 |
+| Blood Rite (RT) | 14 / 3 / 18 | 18 | 15 (150%, Magic scaling) | 28 / 12 | Melee 46 (half width 14); past it, a burst **70 px ahead** (radius 22) | Push 18 |
+| Kris Parry (LT) | 2 / 8 / 3 | 8 | | | | A short window, the fastest recovery |
+
+Gatling: stab hitstun 12 covers the Hex Knife's SF 8; the knife's hitstun 22 covers the Blood Rite's SF 14. **Off hand**: the Hex Knife and the Kris Parry. Kris + Kris, War Hammer + Kris and Wand + Kris all combo (main light hitstun ≥ 10, Hex Knife hitstun 22 ≥ main heavy SF + 2 for heavies up to SF 20); Kris + Round Shield too (stab hitstun 12 covers the bash's SF 10).
+
+### Gloamfrost Spellblade (Spellblade: Ranged and Magic, two-handed)
+The Assassin's sword (built 2026-10-15), the first **Spellblade**: it builds the family's move set (`data/weapons/gloamfrost_spellblade/`). A long blade with a frost rune channel. Its slashes use Ranged scaling (its first type); the Gloam Wave is Magic. Numbers are **Proposed**.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Spellblade Slash (RB) | 6 / 3 / 11 | 13 | 7 (60%) | 17 / 6 | 52 (half width 16, proximity lock 50) | Push 8 |
+| Spellblade Thrust (LB) | 11 / 4 / 15 | 17 | 12 (100%) | 26 / 8 | 66 (half width 10) | Steps in 16 px, push 12 |
+| Gloam Wave (RT) | 18 / 4 / 24 | 22 | 18 (150%, Magic scaling) | 30 / 14 | Melee 80 (half width 22); blade wave 480 px/s, 36 frames (288 px), radius 14 | Push 22 |
+| Spellblade Parry (LT) | 3 / 9 / 6 | 10 | | | | |
+
+Gatling: slash hitstun 17 covers the thrust's SF 11; the thrust's hitstun 26 covers the wave's SF 18. Each reach covers the previous push (52 + 8 ≤ 66, 66 + 12 ≤ 80).
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
@@ -196,6 +391,94 @@ The full set gives 30 defense (about 23% less damage) for 40 weight.
 The full set gives a 225 Barrier for 12 weight (raised from 45 in the 2026-10-14 balancing pass), and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
 
 These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle numbers. _Proposed_ (2026-10-13): each look has its own colors (see [art-style.md](art-style.md)).
+
+- **Templar set (Plate, Normal rarity)**: the Crusader preset's armor (2026-10-15): a flat-topped great helm with a cross visor, steel gauntlets, mail under a white tabard with a red cross, and mail chausses with steel shin plates. The Crusader's own armor type, **Templar Mail** (Str / Spirit: Armor + Health regeneration), isn't built yet: the set is **Plate as a stand-in** until it exists. Heavy-ish, between medium and heavy. **Proposed** numbers:
+
+| Piece | Slot | Requires | Defense | Weight |
+|---|---|---|---|---|
+| Templar Great Helm | Helm | Str 15 | 5 | 6 |
+| Templar Gauntlets | Gloves | Str 10 | 3 | 4 |
+| Templar Tabard | Chest | Str 35 | 10 | 13 |
+| Templar Greaves | Pants | Str 25 | 7 | 9 |
+
+The full set gives 25 defense (about 33% less damage, 50 / 75) for 32 weight: a little lighter and weaker than the Warlord set.
+
+- **Gladiator set (Plate as a stand-in for Brigandine, Normal rarity)**: the Gladiator preset's arena armor (2026-10-15): a bronze galea with a red transverse crest, a segmented steel manica, a half-plate harness (a bronze chest plate, one layered pauldron, a red sash) and bronze greaves over leather pteruges. The **medium tier** (about 2× leather's defense for 2.5× its weight). The Gladiator's own armor type, **Brigandine** (Str / Prec: Armor + Glancing Blows), isn't built, so the set is **Plate** (Strength) until it is. **Proposed** numbers:
+
+| Piece | Slot | Requires | Defense | Weight |
+|---|---|---|---|---|
+| Crested Galea | Helm | Str 15 | 4 | 5 |
+| Gladiator's Manica | Gloves | Str 10 | 2 | 3 |
+| Gladiator's Half-Plate | Chest | Str 30 | 8 | 12 |
+| Gladiator's Greaves | Pants | Str 20 | 6 | 8 |
+
+The full set gives 20 defense (about 29% less damage) for 28 weight.
+
+- **Pilgrim set (untyped, Normal rarity)**: the Monk preset's armor, light tier. **Proposed** numbers (2026-10-15). The Monk's own armor type (**Pilgrim Wraps**: Glancing Blows + Health regeneration, needs Precision / Spirit) isn't built yet, so the set is **untyped as a stand-in** (no requirement, plain defense like leather) until it exists.
+
+| Piece | Slot | Defense | Weight |
+|---|---|---|---|
+| Pilgrim's Headwrap | Helm | 2 | 1 |
+| Prayer-Bead Wraps | Gloves | 1 | 1 |
+| Pilgrim's Wraps | Chest | 4 | 4 |
+| Pilgrim's Trousers | Pants | 3 | 2 |
+
+The full set gives 10 defense (about 17% less damage, like leather) for 8 weight. The look: a saffron headband with fluttering tails and a gold sun mark, white hand wraps with a loop of prayer beads, saffron robes over one shoulder with a big string of prayer beads, and baggy trousers with wrapped shins.
+
+- **Duelist set (untyped, Normal rarity)**: the Fencer preset's armor. A wine-red plumed hat, black fencing gloves, a teal doublet with a ruff and a short cape, teal breeches in tall boots. **Untyped** (no requirement) as a **stand-in until the Duelist armor type (Precision, Glancing Blows) is built**; light tier like leather. **Proposed** numbers (2026-10-15):
+
+| Piece | Slot | Defense | Weight |
+|---|---|---|---|
+| Duelist's Plumed Hat | Helm | 2 | 1 |
+| Duelist's Fencing Gloves | Gloves | 1 | 1 |
+| Duelist's Doublet | Chest | 4 | 4 |
+| Duelist's Breeches | Pants | 3 | 2 |
+
+The full set gives leather's 10 defense (about 17% less damage) for 8 weight instead of 11: a duelist dresses to move.
+
+- **Dawn Vestments (untyped, Normal rarity)**: the Cleric preset's armor, priestly vestments of the light-to-medium tier. **Untyped (`armor_type` NONE) as a stand-in**: the Cleric's own armor type, **Vestments** (Spirit, Health and regeneration), isn't built yet; the set moves to it once it exists. **Proposed** numbers (2026-10-15):
+
+| Piece | Slot | Defense | Weight |
+|---|---|---|---|
+| Mitre of the Dawn | Helm | 3 | 3 |
+| Votive Gloves | Gloves | 2 | 2 |
+| Chasuble of the Dawn | Chest | 7 | 8 |
+| Hallowed Cassock | Pants | 5 | 6 |
+
+The full set gives 17 defense (about 25% less damage, 50 / 67) for 19 weight: between leather (10 for 11) and the medium tier. Ivory cloth with gold trim, a crimson stole and a sun on the chest and mitre.
+
+- **Runescribe set (Arcane, Normal rarity)**: the Scholar preset's armor (2026-10-15): an ink-blue hooded robe with a parchment-lined collar, a sash of rolled scrolls and gold runes along the hem, ink-stained wraps and loose breeches. The Scholar's own armor type, **Runecloth** (Int / Spirit: Barrier + Health regeneration), isn't built, so this is **Arcane as a stand-in** (Intelligence, Barrier) until it exists. Light tier: less Barrier for less weight than the Arcane set. **Proposed** numbers:
+
+| Piece | Slot | Requires | Barrier | Weight |
+|---|---|---|---|---|
+| Runescribe Cowl | Helm | Int 10 | 25 | 1 |
+| Inkbound Gloves | Gloves | Int 5 | 15 | 1 |
+| Runescribe Robe | Chest | Int 30 | 70 | 5 |
+| Runescribe Breeches | Pants | Int 20 | 40 | 2 |
+
+The full set gives a 150 Barrier for 9 weight, and no defense.
+
+- **Barkhide set (Normal rarity)**: the Druid preset's armor, bark plates, moss and antlers. **Barkhide** (Str / Int, Armor + Barrier) isn't built yet, so the set is a **stand-in** mixing the built types: the helm and chest are **Plate** (Strength, defense), the gloves and pants **Arcane** (Intelligence, Barrier). The set gives both defenses at about half the Warlord's and the Arcane set's strength. **Proposed** numbers (2026-10-15):
+
+| Piece | Type (stand-in) | Slot | Requires | Defense | Barrier | Weight |
+|---|---|---|---|---|---|---|
+| Antler Crown | Plate | Helm | Str 15 | 5 | | 6 |
+| Rootbound Gloves | Arcane | Gloves | Int 10 | | 30 | 1 |
+| Barkhide Hauberk | Plate | Chest | Str 35 | 10 | | 12 |
+| Mossweave Leggings | Arcane | Pants | Int 30 | | 80 | 4 |
+
+The full set gives 15 defense (about 23% less damage) and a 110 Barrier for 23 weight. Once Barkhide exists, each piece should give both at once and need both stats.
+
+- **Shadowweave set (Arcane stand-in, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. The Assassin's own armor type, **Shadowweave** (Int / Prec: Barrier + Glancing Blows), isn't built yet, so the set is **Arcane** (Intelligence, Barrier) as a stand-in until it is, at the **light tier**: lower requirements and about 60% of the Arcane set's Barrier. **Proposed** numbers:
+
+| Piece | Slot | Requires | Barrier | Weight |
+|---|---|---|---|---|
+| Shadowweave Cowl | Helm | Int 10 | 25 | 1 |
+| Shadowweave Wraps | Gloves | Int 5 | 15 | 1 |
+| Shadowweave Coat | Chest | Int 30 | 60 | 4 |
+| Shadowweave Leggings | Pants | Int 20 | 40 | 2 |
+
+The full set gives a 140 Barrier for 8 weight, and no defense.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

@@ -105,7 +105,25 @@ Each character equips one Ultimate; the Training Room's Character tab picks betw
 - Only starts **on contact**: a whiffed Rage Grab gives nothing.
 
 ## Preset characters (prototype)
-The Training Room's **Presets** tab loads two ready-made characters; the Training Room starts as the **Barbarian**. Rebuilt on 2026-10-14 on the new stats: each is a **level 30** fighter with **145 stat points**, its archetype's armor set and the Skills it would have learned on the way: **10 Specials, 6 Supers and 3 Ultimates** (one Special every 3 levels, a Super every 5, an Ultimate every 10). It equips 3 Specials, 2 Supers and 1 Ultimate per weapon set; the Presets tab lists the rest under "Also learned". The stat spreads, armor and new Skills are **Proposed** first passes. Data: `data/presets/`.
+The Training Room's **Presets** tab (and Versus) offers **ten ready-made characters, one per archetype** (2026-10-15; the Barbarian and Wizard came first); the Training Room starts as the **Barbarian**. Rebuilt on 2026-10-14 on the new stats: each is a **level 30** fighter with **145 stat points**, its archetype's armor set and the Skills it would have learned on the way: **10 Specials, 6 Supers and 3 Ultimates** (one Special every 3 levels, a Super every 5, an Ultimate every 10). It equips 3 Specials, 2 Supers and 1 Ultimate per weapon set; the Presets tab lists the rest under "Also learned". The stat spreads, armor and new Skills are **Proposed** first passes. Data: `data/presets/`.
+
+### All ten presets
+Each hybrid carries two of its one-handed weapon in set 1 and its two-handed weapon in set 2; pure archetypes carry two of their one-handed families and their two-handed one. Skills are listed as Specials; Supers; Ultimate. Armor for the Fencer, Cleric and Monk is untyped, and the other new sets use Plate or Arcane as stand-ins, until their own armor types (Duelist, Vestments, Brigandine, ...) are built. Each new archetype's weapons, Skills and armor are detailed in its own section below.
+
+| Preset | Stats | Armor (chest) | Set 1 | Set 1 Skills | Set 2 | Set 2 Skills |
+|---|---|---|---|---|---|---|
+| **Barbarian** | Str 60, Prec 15, Dex 20, End 30, CW 20 | Fur Mantle | War Hammer + Round Shield | Ground Slam, Shoulder Charge, War Cry; Earthsplitter, Avalanche; Rage Grab | Greatmaul | Skull Splitter, Leap Slam, Earthquake; Bone Crusher, Mountain Breaker; Titan's Wrath |
+| **Wizard** | Int 65, Prec 20, Dex 30, End 30 | Arcane Robe | Wand + Catalyst | Magic Missile, Blink, Arcane Orb; Arcane Barrage, Prismatic Ray; Singularity | Staff | Arcane Lance, Arcane Nova, Arcane Rune; Meteor, Arcane Storm; Archmage |
+| **Fencer** | Prec 65, Dex 40, End 30, CW 10 | Duelist's Doublet | Silverthorn Rapier + Wasp Hand Crossbow | Flèche, Riposte, Passata Sotto; Thousand Cuts, Bolt Storm; Perfect Duel | Galewing Recurve | Pinning Shot, Heartseeker, Arrow Rain; Arrow Storm, Gale Arrow; Deadeye |
+| **Cleric** | Spirit 80, Dex 20, End 45 | Chasuble of the Dawn | Penitent's Lash + Sunward Seal | Chains of Penance, Holy Pillar, Benediction; Flagellant's Fury, Ray of Absolution; Heaven's Verdict | Sceptre of the Last Rite | Heal, Consecrated Ground, Pillar of Judgment; Sanctuary, Triune Pillars; Divine Intervention |
+| **Gladiator** | Str 55, Prec 45, Dex 25, End 15, CW 5 | Gladiator's Half-Plate | Bloodsand Axe + Bloodsand Axe | Cyclone Slash, Hurled Hatchet, Crowd's Roar; Whirlwind, Axe Storm; Execution | Colosseum Halberd | Reaping Hook, Crimson Gash, Headsman's Cleave; Berserker Rush, Impaler; Pollice Verso |
+| **Crusader** | Str 50, Spirit 50, End 25, CW 20 | Templar Tabard | Censer Flail + Censer Flail | Burning Charge, Censer Storm, Hallowed Embers; Zealot's Fury, Aegis of Flame; Crusade | Dawnbreaker | Falling Star, Holy Pillar, Heal; Cleansing Fire, Divine Verdict; Pyre |
+| **Druid** | Str 50, Int 50, Dex 15, End 30 | Barkhide Hauberk | Thornroot Cudgel + Thornroot Cudgel | Thorn Lash, Entangling Roots, Briar Ward; Bear Form, Strangling Briars; Wrath of the Wild | Elderthorn Spear | Feral Pounce, Blightspore, Barkskin; Spirit Stampede, Heartwood Impaler; Primal Hunt |
+| **Assassin** | Int 55, Prec 45, Dex 30, End 15 | Shadowweave Coat | Rimeblood Kris + Rimeblood Kris | Rime Knife, Shadow Step, Hoarfrost Sigil; Frost Flurry, Hail of Knives; Absolute Zero | Gloamfrost Spellblade | Frost Crescent, Wraith Thrust, Shatter; Frozen Waltz, Winter Moon; Nightfall Execution |
+| **Scholar** | Int 60, Spirit 60, End 25 | Runescribe Robe | Litany Scroll + Litany Scroll | Glyph Bolt, Sacred Rune, Inscribed Ward; Thousand Verses, Binding Litany; The Forbidden Chapter | Codex of Ages | Creeping Sigil, Circle of Warding, Holy Pillar; Sigil of Judgment, Scripture; Time Warp |
+| **Monk** | Prec 45, Spirit 40, Dex 40, End 20 | Pilgrim's Wraps | Dawnfist Wraps + Dawnfist Wraps | Lightning Dash, Ascending Dragon, Thunderclap Palm; Hundred Hands of Heaven, Sunfall Palm; Thunder God | Windreaper | Reaping Gale, Whirling Reap, Zephyr Step; Reaper's Tempest, Gale of the Ninth Heaven; Eye of the Storm |
+
+### Barbarian and Wizard
 
 | | Barbarian | Wizard |
 |---|---|---|
@@ -115,11 +133,11 @@ The Training Room's **Presets** tab loads two ready-made characters; the Trainin
 | **Weight / capacity** | 65 / 73 | 19 / 49 |
 | **Set 1** | War Hammer + Round Shield | Wand + Catalyst |
 | Specials | Ground Slam, Shoulder Charge, War Cry | Magic Missile, Blink, Arcane Orb |
-| Supers, Ultimate | Earthsplitter, Whirlwind; Rage Grab | Arcane Barrage, **Prismatic Ray**; Singularity |
+| Supers, Ultimate | Earthsplitter, Avalanche; Rage Grab | Arcane Barrage, **Prismatic Ray**; Singularity |
 | **Set 2** | Greatmaul | Staff |
 | Specials | Skull Splitter, **Leap Slam**, Earthquake | **Arcane Lance**, Arcane Nova, Arcane Rune |
 | Supers, Ultimate | Bone Crusher, Mountain Breaker; Titan's Wrath | Meteor, Arcane Storm; Archmage |
-| **Also learned** | **Stomp**, Cyclone Slash, **Boulder Toss**, **Iron Skin**; **Avalanche**, **Berserker Rush**; **Cataclysm** | **Spark**, **Repulse**, **Mana Surge**, **Arcane Beam**; **Mirror Step**, **Time Slip**; **Starfall** |
+| **Also learned** | **Stomp**, Cyclone Slash, **Boulder Toss**, **Iron Skin**; Whirlwind, **Berserker Rush**; **Cataclysm** | **Spark**, **Repulse**, **Mana Surge**, **Arcane Beam**; **Mirror Step**, **Time Slip**; **Starfall** |
 
 New Skills from this rebuild are in bold. The Wizard no longer has Fireball and Super Fireball: they're Crusader Skills (Strength / Spirit). The Barbarian's War Hammer and Greatmaul, the Wizard's Wand, Catalyst and Staff are in [equipment-and-loot.md](equipment-and-loot.md); the armor sets too.
 
@@ -167,4 +185,318 @@ New Skills from this rebuild are in bold. The Wizard no longer has Fireball and 
 | **Archmage** | Magic | 12 / 6 / 24 | 22 | An arcane burst **all around** (radius 110, push 70), then the **Archmage** buff, hit or miss: 20 s, costs −50%, attacks and Specials 20% faster, Mana refilled. |
 | **Starfall** | Magic | 16 / 36 / 30 | 6 × 9 | Stars rain on a **huge area** around the Wizard (radius 150), hitting every 6 frames. |
 
+### The Monk preset
+A martial artist charged with lightning, throwing waves of light with the fists and waves of wind with the scythe (added 2026-10-15; stats, armor and new Skills **Proposed**). Data: `data/presets/monk.tres`. Every Skill is **Ranged, Holy or Neutral**, the types its weapons (Ranged and Holy) can use. Dragon Punch and Barrage stay the Fists' Melee moves; the Monk has its own Ranged versions (Ascending Dragon, Hundred Hands of Heaven).
+
+| | Monk |
+|---|---|
+| **Stats** | Prec 45, Spirit 40, Dex 40, End 20 |
+| **Totals** | Health 664, Mana 129, Stamina 201, Super gauge 4.8 bars (Spirit) |
+| **Armor** | Pilgrim set (untyped stand-in for Pilgrim Wraps): defense 10 |
+| **Weight / capacity** | 20 / 49 |
+| **Set 1** | Dawnfist Wraps + Dawnfist Wraps (Spirit Fists) |
+| Specials | Lightning Dash, **Ascending Dragon**, **Thunderclap Palm** |
+| Supers, Ultimate | **Hundred Hands of Heaven**, **Sunfall Palm**; Thunder God |
+| **Set 2** | Windreaper (Scythe) |
+| Specials | **Reaping Gale**, **Whirling Reap**, **Zephyr Step** |
+| Supers, Ultimate | **Reaper's Tempest**, **Gale of the Ninth Heaven**; **Eye of the Storm** |
+| **Also learned** | Heal, Holy Pillar, Retreating Shot, Pinning Shot; **Skyward Dragon**, **Mantra of the Thunder King**; **Nirvana Rush** |
+
+New Skills in bold. Attack Skills (Ranged) deal a percent of the held weapon's damage: the numbers below are with the Dawnfist Wraps (13) or the Windreaper (15) at 0 stats.
+
+| Skill | Kind, type | SF / AF / RF | Cost | Damage | What it does | Requires |
+|---|---|---|---|---|---|---|
+| **Ascending Dragon** | Special, Ranged | 3 / 8 / 40 | 35 Mana, 18 Stamina | 230% (30) | The Monk's dragon punch: a rising lightning uppercut, **invulnerable during SF**, push 90, heavy poise. RF 40: punishable even on hit | Prec 15 / Spirit 10 |
+| **Thunderclap Palm** | Special, Holy | 8 / 4 / 24 | 30 Mana, 14 Stamina | 18 | A palm that bursts with lightning **all around** (radius 56), push 70. Gets them off you | Prec 10 / Spirit 15 |
+| **Reaping Gale** | Special, Ranged | 16 / 2 / 18 | 25 Mana, 14 Stamina | 100% (15) | A scythe swing that sends a **crescent of wind** (480 px/s, 50 frames: 436 px, radius 14), push 20 | Prec 5 / Spirit 5 |
+| **Whirling Reap** | Special, Ranged | 12 / 12 / 22 | 30 Mana, 18 Stamina | 2 × 60% (2 × 9) | A spinning reap **all around** (radius 70), hitting twice (6 frames apart), heavy poise | Prec 15 / Spirit 10 |
+| **Zephyr Step** | Special, Neutral | 3 / 8 / 16 | 20 Mana, 10 Stamina | | Slips **110 px back** on the wind, **invulnerable** for its SF and AF. Hits nothing | Prec 15 / Spirit 10 |
+| **Hundred Hands of Heaven** | Super, Ranged | 8 / 24 / 0 → 3 / 4 / 28 | 1 bar | 6 × 30% + 150% (6 × 4 + 20 = 44) | Steps in 20 px into a flurry of palms (every 4 frames), then **Heaven's Palm** sends the target 110 px away. Combos after the Palm of Dawn | Prec 15 / Spirit 10 |
+| **Sunfall Palm** | Super, Holy | 16 / 2 / 30 | 1 bar | 5 × 8 | A **beam of sunlight** from both palms (600 px/s, 45 frames, radius 22), 5 hits every 4 frames, carrying the target | Prec 20 / Spirit 25 |
+| **Reaper's Tempest** | Super, Ranged | 8 / 20 / 24 | 1 bar | 5 × 45% (5 × 7) | A spinning scythe rush **120 px through the target**, hitting every 4 frames and carrying it along. Combos after the Leaping Reap | Prec 25 / Spirit 20 |
+| **Gale of the Ninth Heaven** | Super, Holy | 18 / 2 / 30 | 1 bar | 6 × 6 | A slow **tornado** (210 px/s, 90 frames: 355 px, radius 30) that hits 6 times (every 8 frames) and **carries the target** (push 28 per hit) | Prec 15 / Spirit 30 |
+| **Skyward Dragon** | Super, Ranged | 6 / 10 / 32 | 1 bar | 2 × 120% (2 × 16) | A two-hit rising uppercut (5 frames apart) that steps in 16 px | Prec 15 / Spirit 10 |
+| **Mantra of the Thunder King** | Super, Holy | 20 / 6 / 28 | 1 bar | 36 | Calls lightning down on a spot **140 px ahead** (radius 44), hitstun 40, push 40. Misses anything close | Prec 20 / Spirit 25 |
+| **Eye of the Storm** | Ultimate, Holy | 14 / 30 / 0 → 2 / 4 / 30 | 3 bars | 5 × 3 + 30 | A storm whirls around the Monk and **pulls everything in** (radius 140, −12 every 6 frames), then **Harvest of Heaven** reaps all around (radius 120, push 120) | Prec 35 / Spirit 35 |
+| **Nirvana Rush** | Ultimate, Ranged | 6 / 20 / 30 | 3 bars | 5 × 55% (5 × 7) | **Dashes up to 180 px**, stops on contact, into a flurry every 4 frames; on contact, **Nirvana** for 10 s: **+1 poise**, costs −25% | Prec 25 / Spirit 20 |
+
+
+### Fencer preset (Proposed, 2026-10-15)
+The third preset: a duelist who is **never where the hit lands**. Light armor, a rapier and a hand crossbow for the duel, a recurve for the hunt; cheap, fast, repeatable Skills, reversals and dashes through the opponent. Every Skill is **Ranged** (it needs the Rapier, Crossbow or Bow in hand) or **Neutral**. Lunge (Melee) doesn't work with these weapons, so the Fencer has its own Ranged Flèche. Everything here is **Proposed**.
+
+| | Fencer |
+|---|---|
+| **Stats** | Prec 65, Dex 40, End 30, Carry Weight 10 |
+| **Totals** | Health, Mana and Stamina like the Barbarian (same Endurance) |
+| **Armor** | Duelist set (untyped stand-in for Duelist armor): defense 10 |
+| **Weight / capacity** | 18 / 61 |
+| **Set 1** | Silverthorn Rapier + Wasp Hand Crossbow (the duel) |
+| Specials | **Flèche**, **Riposte**, **Passata Sotto** |
+| Supers, Ultimate | **Thousand Cuts**, **Bolt Storm**; **Perfect Duel** |
+| **Set 2** | Galewing Recurve (the hunt) |
+| Specials | Pinning Shot, **Heartseeker**, **Arrow Rain** |
+| Supers, Ultimate | **Arrow Storm**, **Gale Arrow**; **Deadeye** |
+| **Also learned** | **Snap Shot**, Retreating Shot, **Feint Step**, **En Garde**; **Twin Fangs**, **Afterimage**; **Arrow Eclipse** |
+
+Damage below is at 0 stats with the Fencer's weapons (15 for set 1, 18 for the bow); Ranged Skills deal a percent of the weapon in hand, and set 1's two Ranged weapons combine for its Skills.
+
+| Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|---|
+| **Flèche** | Ranged | 7 / 3 / 16 | 15 | 10 | 80% (12) | Medium | A running thrust: **100 px**, stops on contact. Hitstun 26 = +8 on hit, **links a Quick Thrust**. Cheap and repeatable |
+| **Riposte** | Ranged | 4 / 3 / 30 | 25 | 14 | 160% (24) | Heavy | The counter: **invulnerable during its SF** (5 frames), a fast thrust (reach 46), push 60. RF 30: punished if it whiffs. The closest fit to a counter stance (a stance that waits for a hit would be a new mechanic) |
+| **Passata Sotto** | Ranged | 6 / 10 / 18 | 30 | 14 | 90% (14) | Medium | Ducks under and **through** the target (120 px, invulnerable frames 4 to 11) with a low cut on the way; ends behind it, hitstun 32 (+7) |
+| **Snap Shot** | Ranged | 6 / 2 / 12 | 12 | 8 | 70% (11) | Light | A quick bolt (900 px/s, 450 px). The cheapest shot |
+| **Feint Step** | Neutral | 2 / 8 / 10 | 15 | 8 | | | Steps **90 px back**, **invulnerable** for its SF and AF. Hits nothing |
+| **En Garde** | Neutral | 14 / 4 / 14 | 35 | 10 | | | **En Garde** buff for 8 s: attacks and Specials **20% faster** (SF and RF), **+15% movement**. Hits nothing |
+| **Heartseeker** | Ranged | 20 / 2 / 24 | 40 | 15 | 2 × 110% (2 × 20) | Heavy | A piercing arrow (780 px/s, 585 px): hits **twice**, 4 frames apart. Push 30 |
+| **Arrow Rain** | Ranged | 18 / 2 / 20 | 30 | 12 | 3 × 45% (3 × 8) | Medium | Arrows fall on a spot **150 px ahead** (radius 34), 3 hits every 8 frames. Misses anything close |
+
+| Super | Type | SF / AF / RF | Damage | What it does |
+|---|---|---|---|---|
+| **Thousand Cuts** | Ranged | 8 / 24 / 0 → 3 / 4 / 30 | 6 × 25% + 100% (6 × 4 + 15) | Steps in 30 px and thrusts every 4 frames, then a finishing lunge that sends the target **100 px** away |
+| **Afterimage** | Ranged | 8 / 18 / 24 | up to 3 × 70% (3 × 11) | Dashes **140 px through** the target, cutting every 6 frames, and ends behind it |
+| **Bolt Storm** | Ranged | 14 / 2 / 30 | 6 × 40% (6 × 6) | A **stream of bolts** (800 px/s, 533 px, radius 14) that hits up to 6 times (every 3 frames), push 40 |
+| **Twin Fangs** | Ranged | 10 / 2 / 4 → 4 / 2 / 26 | 2 × 120% (2 × 18) | Two arrows in a row (800 px/s, 533 px); the second pushes 40 |
+| **Arrow Storm** | Ranged | 16 / 2 / 28 | 5 × 40% (5 × 7) | A volley comes down on a spot **170 px ahead** (radius 56), hitting every 6 frames |
+| **Gale Arrow** | Ranged | 12 / 2 / 32 | 4 × 55% (4 × 10) | A **wind-wrapped arrow** (700 px/s, 525 px, radius 18) that hits up to 4 times (every 4 frames), push 60 |
+
+| Ultimate | Type | SF / AF / RF | Damage | What it does |
+|---|---|---|---|---|
+| **Perfect Duel** | Ranged | 6 / 14 / 0 → 2 / 30 / 0 → 4 / 4 / 30 | 60% + 6 × 30% + 120% (9 + 30 + 18) | A **170 px dash-in** that stops on contact (hitstun 60), then a cinematic **flurry** (every 5 frames) and a **finishing thrust** (push 120). The closest fit to the planned timed counter (a counter that triggers on being hit is a new mechanic) |
+| **Deadeye** | Ranged | 12 / 4 / 24 | 150% (27) | One perfect arrow (1000 px/s, 667 px, hitstun 50, push 80), then the **Deadeye** buff, hit or miss: 20 s, costs −50%, attacks and Specials **25% faster**, +10% movement, **+3 damage** on every hit |
+| **Arrow Eclipse** | Ranged | 16 / 4 / 30 | 6 × 50% (6 × 9) | Arrows blot out the sky over a **huge area** 160 px ahead (radius 100), hitting every 6 frames |
+
+Arm motions: new `rapier_thrust`, `rapier_lunge`, `rapier_flurry`, `riposte`, `crossbow_swipe`, `crossbow_shot`, `crossbow_heavy`, `en_garde` and `bow_sky` in `art/human/rig.tres`. The Fencer's buffs show the default (Rage) aura until their colors are picked.
+
 Requirements of every Skill are in [balance.md](../content/balance.md).
+
+### Crusader preset (2026-10-15)
+A holy knight who burns the wicked and shrugs off wounds. Level 30, 145 points: **Str 50, Spirit 50, End 25, Carry Weight 20** (Health as the Barbarian, Stamina 216, a Super gauge of 516 points thanks to Spirit). Armor: the **Templar set** (Plate stand-in for Templar Mail, defense 25). Weight 52 / 73. Every Skill below is Melee or Holy (Fireball and Super Fireball are Magic, which the Crusader's weapons can't cast, so it doesn't carry them). New Skills and all their numbers are **Proposed**.
+
+| | Set 1: two Censer Flails (fast, fire-charged) | Set 2: Dawnbreaker (slow, holy) |
+|---|---|---|
+| Specials | **Burning Charge**, **Censer Storm**, **Hallowed Embers** | **Falling Star**, Holy Pillar, Heal |
+| Supers | **Zealot's Fury**, **Aegis of Flame** | **Cleansing Fire**, **Divine Verdict** |
+| Ultimate | **Crusade** | **Pyre** |
+| Also learned | Stomp, Ground Slam, Shoulder Charge, War Cry; Earthsplitter, Bone Crusher; **Sunfall** | |
+
+#### Crusader Specials
+| Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does | Requires |
+|---|---|---|---|---|---|---|---|---|
+| **Burning Charge** | Melee | 10 / 6 / 20 | 25 | 15 | 100% (15 with a Flail) | Medium | Charges **130 px** wreathed in fire, stops on contact, push 50. Hitstun 28. | Str 15 / Spirit 10 |
+| **Censer Storm** | Melee | 12 / 18 / 22 | 32 | 18 | 3 × 60% (3 × 9) | Medium | Whirls the flails **all around** (radius 60), hitting every 6 frames. | Str 25 / Spirit 20 |
+| **Hallowed Embers** | Holy | 16 / 2 / 18 | 30 | 12 | 3 × 8 | Light | **Burning ground** on a spot 90 px ahead (radius 34) for 1.5 s: burns whoever stands in it every 30 frames, up to 3 times. | Str 20 / Spirit 25 |
+| **Falling Star** | Melee | 18 / 5 / 26 | 34 | 22 | 120% (22 with Dawnbreaker) | Heavy | Leaps **130 px** into a smite **all around** where it lands (radius 60), push 40. | Str 25 / Spirit 20 |
+
+#### Crusader Supers (1 bar, super poise, invulnerable during SF)
+| Super | Type | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|---|
+| **Zealot's Fury** | Melee | 8 / 24 / 0 → 3 / 4 / 28 | 6 × 27% + 107% (6 × 4 + 16 = 40 with a Flail) | Steps in 24 px and flails away every 4 frames, then a burning finisher that throws the target 110 px. Combos after the Smite (SF 8 vs hitstun 32). | Str 25 / Spirit 20 |
+| **Aegis of Flame** | Holy | 8 / 20 / 24 | 4 × 8 | A shield of holy fire **all around** (radius 70), hitting every 5 frames; then the **Aegis of Flame** buff, hit or miss: 8 s, **+1 poise**, +2 burn damage on weapon attacks and Specials. | Str 20 / Spirit 25 |
+| **Cleansing Fire** | Holy | 16 / 2 / 30 | 4 × 9 | A wave of holy fire (420 px/s, 420 px, radius 28) that hits up to 4 times (every 5 frames) and carries the target. | Str 20 / Spirit 25 |
+| **Divine Verdict** | Melee | 12 / 4 / 0 → 4 / 4 / 30 | 100% + 117% (18 + 21 with Dawnbreaker) | Steps in 30 px into an overhead smash that pulls the target in, then a burst of holy light **all around** (radius 90), push 90. Combos after the Dawn Smite. | Str 35 / Spirit 35 |
+
+#### Crusader Ultimates (3 bars, ultimate poise, invulnerable during SF and AF, cancel anything)
+| Ultimate | Type | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|---|
+| **Crusade** | Melee | 6 / 16 / 14 | 160% (24 with a Flail) | Charges up to **180 px**, stops on contact, pulls in (−20), **hitstun 50** (a light links after it). On contact, the **Crusade** buff: 20 s, **+1 poise**, costs −50%, **+3 burn damage** on weapon attacks and Specials, Stamina refilled. | Str 35 / Spirit 35 |
+| **Pyre** | Holy | 14 / 36 / 30 | 6 × 8 | The Crusader becomes a **pyre**: holy fire burns a **huge area** around them (radius 130), hitting every 6 frames, and **heals** them 30 Health on its first AF frame (scaled by Holy scaling: about 53 at the preset's stats). The closest fit to "heals the Crusader inside it" (one heal, not a heal over time). | Str 50 / Spirit 50 |
+| **Sunfall** | Holy | 16 / 2 / 30 | 4 × 11 | A column of holy fire falls on a spot **150 px ahead** (radius 50) and burns 4 times (every 6 frames), hitstun 40. Misses anything close. | Str 20 / Spirit 25 |
+
+Buffs use the default aura (no HUD color of their own yet).
+
+### Gladiator preset (2026-10-15)
+The arena showman: a level 30 **Gladiator** (Strength / Precision) built for the Presets tab. Every new number is **Proposed**. Data: `data/presets/gladiator.tres`.
+
+| | Gladiator |
+|---|---|
+| **Stats** | Str 55, Prec 45, Dex 25, End 15, Carry Weight 5 |
+| **Totals** | Health 664, Mana 129, Stamina 183 |
+| **Armor** | Gladiator set (Plate, a stand-in for Brigandine): defense 20 |
+| **Weight / capacity** | 48 / 55 |
+| **Set 1** | Bloodsand Axe + Bloodsand Axe (dual wielded) |
+| Specials | Cyclone Slash, **Hurled Hatchet**, **Crowd's Roar** |
+| Supers, Ultimate | Whirlwind, **Axe Storm**; **Execution** |
+| **Set 2** | Colosseum Halberd |
+| Specials | **Reaping Hook**, **Crimson Gash**, **Headsman's Cleave** |
+| Supers, Ultimate | Berserker Rush, **Impaler**; **Pollice Verso** |
+| **Also learned** | Stomp, Lunge, Pinning Shot, Shoulder Charge; Earthsplitter, Bone Crusher; Titan's Wrath |
+
+Set 1 is the agile showman (spins, throws, playing to the crowd); set 2 the halberdier executioner (reach, hooks, cleaves). The bleeds are a look only (the slash damage type): bleeding as a status is a new mechanic.
+
+| Skill | Kind | Type | SF / AF / RF | Cost | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|---|
+| **Hurled Hatchet** | Special | Ranged | 12 / 2 / 16 | 20 Mana, 12 Stamina | 80% | Medium | Throws a hatchet (450 px/s, 60 frames: 450 px, radius 10), hitstun 24, push 16. The cheap poke. |
+| **Crowd's Roar** | Special | Neutral | 24 / 4 / 20 | 30 Mana, 10 Stamina | | | A taunt to the crowd: **Crowd's Roar** buff for 8 s, attacks and Specials **15% faster** (SF and RF), +15% movement. Hits nothing; a long, risky startup. |
+| **Reaping Hook** | Special | Melee | 14 / 4 / 18 | 25 Mana, 14 Stamina | 70% | Medium | Hooks with the halberd's beard at **110 px** and **yanks the target in** (−50). Hitstun 34: +13 on hit, links a Halberd Thrust. |
+| **Crimson Gash** | Special | Melee | 12 / 9 / 20 | 30 Mana, 16 Stamina | 3 × 45% | Medium | A lacerating sweep (reach 75, half width 26) that cuts **3 times** (every 4 frames). |
+| **Headsman's Cleave** | Special | Melee | 20 / 4 / 26 | 35 Mana, 20 Stamina | 160% | Heavy | Leaps **90 px** into an overhead cleave (reach 60), hitstop 14, push 40. |
+| **Axe Storm** | Super | Ranged | 14 / 2 / 30 | 1 bar | 5 × 40% | Super | A whirling axe that saws through (420 px/s, 54 frames: 378 px, radius 20), hitting up to 5 times (every 5 frames) and carrying the target (push 36, hitstop 0). |
+| **Impaler** | Super | Melee | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 4 / 32 | 1 bar | 60% + 50% + 70% | Super | Skewers at **100 px** (pulling in 20), lifts the target on the blade, then **hurls it 110 px** away. Each part a follow-up of the last. |
+| **Execution** | Ultimate | Melee | 8 / 14 / 0 → 16 / 4 / 30 | 3 bars | 60% + 220% | Ultimate | An invulnerable **dash of up to 160 px** that stops on contact and seizes the target (pull −20, hitstun 60), then the **Death Blow** (reach 60, push 80) lands inside the hitstun. On contact: **Crowd's Favor**. Whiffed, the Death Blow plays anyway (not invulnerable): the punish window. |
+| **Pollice Verso** | Ultimate | Ranged | 14 / 2 / 34 | 3 bars | 6 × 45% | Ultimate | "Thumbs down": the halberd is hurled as a spinning **beam** (540 px/s, 50 frames: 450 px, radius 24) that skewers up to 6 times (every 5 frames), carrying the target. On contact: **Crowd's Favor**. |
+
+**Crowd's Favor** (buff, on contact only): 900 frames (15 s), +1 poise, costs −50%, attacks and Specials 15% faster, +15% movement, Stamina refilled.
+
+Damage at 0 stats: the Axes' 18 or the Halberd's 21 times the percent (Execution with axes: 11 + 40; with the Halberd 13 + 46). Requirements are in [balance.md](../content/balance.md#gladiator-preset-skills).
+
+### Cleric preset (2026-10-15)
+The **Cleric** (Spirit) joins the Presets tab: a priest who holds the line with heals and smites and saves the day at the last second. Spirit fills the Super gauge fastest and raises its capacity (6.2 bars at Spirit 80), so the kit leans on big Supers and Ultimates. Every Skill is **Holy** (needs a Holy weapon: the Lash, the Seal or the Sceptre) and requires Spirit only. Stat spread, armor, Skills and every number are **Proposed**.
+
+| | Cleric |
+|---|---|
+| **Stats** | Spirit 80, Endurance 45, Dex 20 (145 points) |
+| **Totals** | Health 664, Mana 129, Stamina 276, Super gauge 6.2 bars |
+| **Armor** | Dawn Vestments (untyped stand-in for Vestments): defense 17 |
+| **Weight / capacity** | 27 / 49 |
+| **Set 1: the Inquisitor** | Penitent's Lash + Sunward Seal |
+| Specials | **Chains of Penance**, Holy Pillar, **Benediction** |
+| Supers, Ultimate | **Flagellant's Fury**, **Ray of Absolution**; **Heaven's Verdict** |
+| **Set 2: the Shepherd** | Sceptre of the Last Rite |
+| Specials | Heal, **Consecrated Ground**, **Pillar of Judgment** |
+| Supers, Ultimate | **Sanctuary**, **Triune Pillars**; **Divine Intervention** |
+| **Also learned** | **Lumen Shard**, **Aegis of Faith**, **Sacred Rebuke**, **Miracle of Mending**; **Hymn of the Faithful**, **Seraph's Descent**; **Requiem of Light** |
+
+New Skills in bold. Set 1 hunts: it drags targets into whip range and punishes with lashes and a holy verdict. Set 2 keeps the line: heals, sanctified ground, pillars at range and the Ultimate that turns a lost round around.
+
+#### Cleric Specials
+| Special | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does | Requires |
+|---|---|---|---|---|---|---|---|
+| **Lumen Shard** | 10 / 2 / 14 | 20 | 10 | 8 | Light | A shard of light (480 px/s, 400 px). The first prayer. | Spirit 10 |
+| **Chains of Penance** | 14 / 2 / 20 | 30 | 12 | 10 | Medium | Holy chains (540 px/s, 324 px) that **drag the target 90 px in**; hitstun 34 links a Lash Crack. | Spirit 25 |
+| **Benediction** | 16 / 4 / 22 | 35 | 12 | 8 | Medium | A blessing **all around** (radius 60): **heals 12** (scales) and pushes 60 away. | Spirit 25 |
+| **Aegis of Faith** | 18 / 4 / 18 | 30 | 10 | | | **Aegis of Faith** buff for 8 s: **+1 poise**. Hits nothing. | Spirit 25 |
+| **Consecrated Ground** | 18 / 2 / 20 | 35 | 12 | 3 × 6 | Light | Sanctified ground **40 px ahead** (radius 56) that **lasts 2 s** and burns up to 3 times (40 frames apart). | Spirit 45 |
+| **Sacred Rebuke** | 5 / 4 / 36 | 35 | 15 | 16 | Medium | A reversal: **invulnerable during SF**, a burst all around (radius 64), push 80. RF 36. | Spirit 45 |
+| **Pillar of Judgment** | 22 / 6 / 24 | 38 | 15 | 22 | Heavy | A great pillar **150 px ahead** (radius 32), hitstun 36, push 30. Misses anything close. | Spirit 45 |
+| **Miracle of Mending** | 30 / 4 / 30 | 55 | 15 | | | **Heals 40** (scales). Slow and costly. Hits nothing. | Spirit 70 |
+
+#### Cleric Supers (1 bar, super poise, invulnerable during SF)
+| Super | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|
+| **Flagellant's Fury** | 8 / 24 / 0 → 3 / 4 / 28 | 6 × 4 + 16 | Steps in 24 px and lashes every 4 frames (reach 70), then the **Final Lash** (reach 80, push 110). Combos after the Overhead Lash (hitstun 31). | Spirit 45 |
+| **Ray of Absolution** | 16 / 2 / 30 | 5 × 7 | A beam of light (640 px/s, 448 px, radius 22), 5 hits, carries the target. | Spirit 25 |
+| **Sanctuary** | 10 / 6 / 26 | 24 | A dome of light **all around** (radius 96): **heals 30** (scales) and blasts 80 px away. The clutch save. | Spirit 70 |
+| **Triune Pillars** | 14 / 2 / 0 → 6 / 2 / 0 → 6 / 2 / 28 | 12 + 12 + 14 | Three pillars marching out (**70, 130 and 190 px** ahead, radius 30); a target between two is struck twice. | Spirit 45 |
+| **Hymn of the Faithful** | 12 / 4 / 16 | | **Hymn** buff for 10 s: **+1 poise**, costs **−40%**, Stamina refilled. Hits nothing. | Spirit 25 |
+| **Seraph's Descent** | 16 / 6 / 30 | 34 | Leaps **150 px** through fighters into a burst all around (radius 80), push 60. | Spirit 45 |
+
+#### Cleric Ultimates (3 bars, ultimate poise, invulnerable during SF and AF, cancel anything)
+| Ultimate | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|
+| **Divine Intervention** | 10 / 8 / 28 | 24 | The heavens answer: a burst **all around** (radius 130, push 100), **heals 60** (scales), then the **Divine Grace** buff, hit or miss: 20 s, +1 poise, costs −50%, Stamina and Mana refilled. | Spirit 70 |
+| **Heaven's Verdict** | 14 / 6 / 30 | 6 × 8 | A column of judgment **130 px ahead** (radius 60) for 36 frames, 6 hits; **on contact**, the **Zealous Fervor** buff: 20 s, attacks and Specials 20% faster, +3 holy damage a hit. | Spirit 60 |
+| **Requiem of Light** | 16 / 30 / 30 | 5 × 9 | Light floods a **huge area** around the Cleric (radius 130), hitting every 6 frames and pulling in (−8). | Spirit 45 |
+
+Buff auras of Aegis of Faith, Hymn, Divine Grace and Zealous Fervor use the default look for now (a holy aura needs an entry in `BUFF_TYPES` in `arena_view.gd`).
+
+### Scholar preset
+Added 2026-10-15: the **Scholar** (Intelligence / Spirit), a sage of tomes and scrolls who wins the long game: written wards, sacred runes, spells that arrive late, buffs, and a huge Super gauge (Spirit). Level 30, 145 points, **Proposed** like the other presets. Set 1 is the nimble scribe (two scrolls: bolts, a rune trap, a ward), set 2 the sage with the book (slow sigils, warding circles, Scripture and Time Warp).
+
+| | Scholar |
+|---|---|
+| **Stats** | Int 60, Spirit 60, End 25 |
+| **Armor** | Runescribe set (Arcane, a stand-in for Runecloth): Barrier 150, 9 weight |
+| **Set 1** | Litany Scroll + Litany Scroll |
+| Specials | **Glyph Bolt**, **Sacred Rune**, **Inscribed Ward** |
+| Supers, Ultimate | **Thousand Verses**, **Binding Litany**; **The Forbidden Chapter** |
+| **Set 2** | Codex of Ages |
+| Specials | **Creeping Sigil**, **Circle of Warding**, Holy Pillar |
+| Supers, Ultimate | **Sigil of Judgment**, **Scripture**; **Time Warp** |
+| **Also learned** | Heal, Magic Missile, Arcane Rune, Spark; Arcane Barrage, Meteor; Singularity |
+
+New Skills in bold (all **Proposed**). Damage at 0 stats; Magic and Holy Skills scale with the held Scrolls' or Codex's Int 60 / Spirit 60 scaling (+77% at the preset's stats with the Scrolls, +92% with the Codex).
+
+| Skill | Type | SF / AF / RF | Cost | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|
+| **Glyph Bolt** (Special) | Magic | 10 / 2 / 14 | 22 Mana, 10 Stamina | 2 × 6 | Light | A glyph flung forward (480 px/s, 400 px, radius 10) that strikes **twice** (6 frames apart). |
+| **Sacred Rune** (Special) | Holy | 14 / 2 / 16 | 25 Mana, 10 Stamina | 16 | Medium | Writes a **rune trap** on a spot **110 px ahead** (radius 22) that waits **3 s** for the first fighter to step on it. Hitstun 30. Closer, longer-lived and cheaper than Arcane Rune. |
+| **Inscribed Ward** (Special) | Holy | 14 / 4 / 20 | 35 Mana, 12 Stamina | 10 | Medium | Script flares **all around** (radius 56, push 40), then the **Inscribed Ward** buff, hit or miss: 8 s, **+1 poise**. The closest fit to "Ward" (Barrier for allies would be a new mechanic). |
+| **Creeping Sigil** (Special) | Magic | 16 / 2 / 18 | 30 Mana, 12 Stamina | 2 × 8 | Medium | A **delayed spell**: a sigil that **crawls** forward (75 px/s, 4 s, 300 px, radius 18) and hits up to twice, 30 frames apart. Cast it and fight while it arrives. |
+| **Circle of Warding** (Special) | Holy | 12 / 4 / 20 | 35 Mana, 14 Stamina | 3 × 7 | Medium | A **ward written on the ground** around where the Scholar stands (radius 52, 100 frames) that hits anyone inside every 30 frames, up to 3 times. |
+| **Thousand Verses** (Super) | Magic | 14 / 2 / 30 | 1 bar | 6 × 6 | Super | A beam of scripture (360 px/s, 78 frames: 468 px, radius 20), 6 hits every 5 frames, carrying the target (push 30 per hit, no hitstop). |
+| **Binding Litany** (Super) | Holy | 8 / 24 / 0 → **Amen** 3 / 4 / 28 | 1 bar | 6 × 4 + 14 | Super | Steps in 20 px and lashes with scroll ribbons (reach 44, half width 26) every 4 frames, then **Amen** sends the target 100 px away. The melee Super (combos after the Sacred Glyph or a scroll heavy's hit). |
+| **Sigil of Judgment** (Super) | Holy | 20 / 6 / 28 | 1 bar | 3 × 12 | Super | A judgment sigil burns on a spot **170 px ahead** (radius 48, 30 frames), 3 hits 10 frames apart. Misses anything close. |
+| **Scripture** (Super) | Holy | 10 / 20 / 24 | 1 bar | 4 × 7 | Super | Pages of glowing script whirl **all around** (radius 84, every 6 frames), then the **Scripture** buff, hit or miss: 10 s, **costs −50%**, **+2 damage** on every weapon attack and Special hit. The closest fit to "a zone that powers Specials" (zones and team buffs are new mechanics). |
+| **The Forbidden Chapter** (Ultimate) | Holy | 16 / 8 / 30 | 3 bars | 5 × 9 | Ultimate | A forbidden seal opens on a spot **150 px ahead** (radius 72, 48 frames), hitting every 10 frames, hitstun 40. **On contact**: the **Enlightened** buff, 20 s: costs −50%, attacks and Specials 15% faster, +2 damage per hit, Mana refilled. |
+| **Time Warp** (Ultimate) | Magic | 14 / 6 / 28 | 3 bars | 22 | Ultimate | The closest fit to "rewind 5 seconds" (a real rewind is a new mechanic): the Scholar **slips 40 px back** through its SF, a clock-burst **all around** (radius 110, push 60, hitstun 40), **heals 40** (scales), then the **Time Warp** buff, hit or miss: 10 s, **Stamina and Mana refilled**, attacks and Specials 25% faster, +20% movement. |
+
+### Druid preset (Strength / Intelligence)
+Added 2026-10-15: a wild caster of roots, thorns, blight and beasts. Set 1 (two cudgels) is the **grove warden**: roots and thorns that drag, hold and ward. Set 2 (the spear) is the **wild hunt**: pounces, a blight cloud, bark skin and a stampede of spirit beasts. Every number is **Proposed**. Data: `data/presets/druid.tres`.
+
+| | Druid |
+|---|---|
+| **Stats** | Str 50, Int 50, Dex 15, End 30 (145 points) |
+| **Totals** | Health 664, Mana 345 (+13.8/s), Stamina 231 |
+| **Armor** | Barkhide set (stand-in: helm and chest Plate, gloves and pants Arcane): defense 15, Barrier 110 |
+| **Weight / capacity** | 39 / 49 |
+| **Set 1** | Thornroot Cudgel + Thornroot Cudgel |
+| Specials | **Thorn Lash**, **Entangling Roots**, **Briar Ward** |
+| Supers, Ultimate | **Bear Form**, **Strangling Briars**; **Wrath of the Wild** |
+| **Set 2** | Elderthorn Spear |
+| Specials | **Feral Pounce**, **Blightspore**, **Barkskin** |
+| Supers, Ultimate | **Spirit Stampede**, **Heartwood Impaler**; **Primal Hunt** |
+| **Also learned** | Stomp, Ground Slam, Boulder Toss, Earthquake; Earthsplitter, Avalanche; **Rebirth of the Grove** |
+
+New Skills in bold. The earth Skills it also learned are the Barbarian's (Strength), fitting a Druid who moves stone as well as roots. Poison and shapeshifting are **looks only**: Blightspore is a slow, multi-hit cloud (no poison status), Bear Form a buff (no new move set), both closest fits to today's data. Their damage looks are Nature (green).
+
+| Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does | Requires |
+|---|---|---|---|---|---|---|---|---|
+| **Thorn Lash** | Magic | 12 / 3 / 16 | 25 | 10 | 8 | Light | A thorned vine lashes out (720 px/s, 168 px, radius 12) and **drags the target 30 px in**. Hitstun 22 | Str 5 / Int 5 |
+| **Entangling Roots** | Magic | 16 / 4 / 20 | 35 | 12 | 10 | Medium | Roots race along the ground (300 px/s, 220 px, radius 20) and hold the target: **hitstun 36**, so a Thorn Lash links after it | Str 10 / Int 15 |
+| **Briar Ward** | Magic | 8 / 13 / 24 | 35 | 16 | 3 × 6 | Medium | A ring of thorns **all around** (radius 80) that hits every 6 frames while the Druid strides 40 px forward, push 10 | Str 20 / Int 25 |
+| **Feral Pounce** | Melee | 8 / 5 / 20 | 25 | 15 | 120% | Medium | Pounces **110 px**, stops on contact (reach 28), push 30. Hitstun 28: +4 on hit. 18 with the Elderthorn Spear | Str 15 / Int 10 |
+| **Blightspore** | Magic | 16 / 2 / 18 | 30 | 10 | 4 × 5 | Light | A slow **blight cloud** (120 px/s, 300 px, radius 20) that hits up to 4 times, 12 frames apart. Zoning | Str 10 / Int 15 |
+| **Barkskin** | Magic | 14 / 4 / 16 | 35 | 10 | | | Bark grows over the skin: **Barkskin** buff for 8 s, **+1 poise**, −10% movement. Hits nothing | Str 25 / Int 20 |
+
+| Super | Type | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|---|
+| **Bear Form** | Magic | 12 / 6 / 22 | 16 | A roaring maul **all around** (radius 64, push 50), then the **Bear Form** buff, hit or miss: 10 s, **+1 poise**, **+3 damage on every hit** (claws), −10% movement. The closest fit to a transformation | Str 25 / Int 20 |
+| **Strangling Briars** | Magic | 14 / 2 / 30 | 5 × 7 | A thicket bursts on a spot **130 px ahead** (radius 56) and hits every 6 frames, **pulling the target in** (−6 per hit). Misses anything close | Str 35 / Int 35 |
+| **Spirit Stampede** | Magic | 14 / 2 / 30 | 4 × 9 | A herd of spirit beasts charges (420 px/s, 350 px, radius 26), hitting up to 4 times and **carrying the target** (push 30 over 4, hitstop 0) | Str 20 / Int 25 |
+| **Heartwood Impaler** | Melee | 10 / 4 / 0 → 4 / 13 / 30 | 100% + 3 × 60% | Lunges **80 px** (stops on contact, reach 60, hitstun 40), then the **Thornburst** follow-up: thorns erupt along the spear (reach 100) 3 times, 6 frames apart. 15 + 27 = 42 with the Elderthorn Spear | Str 15 / Int 10 |
+
+| Ultimate | Type | SF / AF / RF | Damage | What it does | Requires |
+|---|---|---|---|---|---|
+| **Wrath of the Wild** | Magic | 16 / 36 / 30 | 6 × 9 | The forest erupts in a **huge area** around the Druid (radius 160), hitting every 6 frames and **dragging targets in** (−6). On contact: **Wild Heart**, 15 s, **+1 poise**, costs −50%, Stamina and Mana refilled | Str 50 / Int 50 |
+| **Primal Hunt** | Melee | 6 / 18 / 14 | 150% | The Druid hunts like a beast: dashes in up to **200 px**, stops on contact, **pulls in** (−20), **hitstun 52** for a heavy follow-up (23 with the Elderthorn Spear). On contact: **Alpha's Fury**, 20 s, +25% movement, attacks and Specials 20% faster, +2 damage per hit | Str 40 / Int 30 |
+| **Rebirth of the Grove** | Magic | 12 / 6 / 26 | 22 | Learned, not equipped. A burst of new growth **all around** (radius 110, push 70) that **heals 40 Health** | Str 20 / Int 25 |
+
+### Assassin preset (prototype)
+A third preset (2026-10-15): the **Assassin**, a magic assassin who freezes, strikes and vanishes. Level 30, 145 stat points, every number **Proposed**. Data: `data/presets/assassin.tres`.
+
+| | Assassin |
+|---|---|
+| **Stats** | Int 55, Prec 45, Dex 30, End 15 |
+| **Armor** | Shadowweave set (Arcane stand-in): Barrier 140 |
+| **Weight / capacity** | 17 / 49 |
+| **Set 1** | Rimeblood Kris + Rimeblood Kris (Ritual Daggers) |
+| Specials | **Rime Knife**, **Shadow Step**, **Hoarfrost Sigil** |
+| Supers, Ultimate | **Frost Flurry**, **Hail of Knives**; **Absolute Zero** |
+| **Set 2** | Gloamfrost Spellblade |
+| Specials | **Frost Crescent**, **Wraith Thrust**, **Shatter** |
+| Supers, Ultimate | **Frozen Waltz**, **Winter Moon**; **Nightfall Execution** |
+| **Also learned** | Spark, Magic Missile, Retreating Shot, Blink; Mirror Step, Time Slip; Singularity |
+
+Set 1 is the knife-thrower and trickster (throws, a vanishing strike, a freezing trap); set 2 the spell-swordsman (blade waves, a teleport thrust, a shattering burst). New Skills are in bold. Freezes and chills are their **look** (Ice) and long hitstuns: no slow or freeze status exists.
+
+| Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|---|
+| **Rime Knife** | Ranged | 10 / 2 / 14 | 25 | 10 | 100% of the weapon | Light | A thrown ice knife (780 px/s, 24 frames: 312 px). |
+| **Shadow Step** | Magic | 4 / 10 / 18 | 30 | 12 | 8 | Medium | Vanishes **150 px** forward **through fighters**, cutting on the way (reach 14, half width 22); **invulnerable for 6 frames** (SF + 2). Ends behind the target. Hitstun 24. |
+| **Hoarfrost Sigil** | Magic | 16 / 2 / 18 | 30 | 12 | 12 | Medium | A frost sigil on a spot **110 px ahead** (radius 20) for 1.5 s; it **freezes** whoever steps in (hitstun 34, no push). |
+| **Frost Crescent** | Magic | 14 / 2 / 18 | 28 | 12 | 2 × 7 | Medium | A crescent of ice off the blade (480 px/s, 40 frames: 320 px, radius 16) that hits **twice** (8 frames apart). |
+| **Wraith Thrust** | Ranged | 8 / 4 / 22 | 30 | 14 | 140% of the weapon | Medium | A teleport thrust: rushes **150 px**, stops on contact, **invulnerable during SF**; push 40. |
+| **Shatter** | Magic | 12 / 4 / 24 | 35 | 14 | 18 | Heavy | Ice bursts **all around** (radius 60), push 50. |
+
+| Super | Type | SF / AF / RF | Damage | What it does |
+|---|---|---|---|---|
+| **Frost Flurry** | Ranged | 6 / 20 / 0 → 3 / 4 / 28 | 5 × 50% + 150% (Kris: 5 × 5 + 15) | Steps in 30 px and stabs every 4 frames, then the **Shattering Stab** finisher sends the target 100 px away. |
+| **Hail of Knives** | Magic | 14 / 2 / 30 | 6 × 6 | A stream of ice knives (640 px/s, 42 frames: 448 px, radius 18), 6 hits every 4 frames, carrying the target. |
+| **Frozen Waltz** | Ranged | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 5 / 30 | 80% + 80% + 150% (Spellblade: 10 + 10 + 18) | Steps in 40 px into three sword cuts chained by follow-ups; the last pushes 100. |
+| **Winter Moon** | Magic | 16 / 2 / 32 | 4 × 10 | A huge crescent wave (520 px/s, 48 frames: 416 px, radius 28), 4 hits every 5 frames. |
+
+| Ultimate | Type | SF / AF / RF | Damage | What it does |
+|---|---|---|---|---|
+| **Absolute Zero** | Magic | 12 / 6 / 22 | 28 | Everything **around** the user freezes (radius 130, no push) with **hitstun 70**: from up close, time to walk in and land a full gatling. |
+| **Nightfall Execution** | Ranged | 6 / 14 / 14 | 250% of the weapon (Spellblade 30) | Dashes up to **220 px**, stops on contact, pulls in (−20), **hitstun 52** for a heavy follow-up; on contact, the **Wraith Veil** buff: 15 s, attacks and Specials 25% faster (SF and RF), +30% movement, costs −40%. |

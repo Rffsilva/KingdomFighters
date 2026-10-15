@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/divine_grace.tres" id="2_self_buff"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"divine_intervention"
+display_name = "Divine Intervention"
+required_class = 3
+kind = 0
+startup = 10
+active = 8
+recovery = 28
+stamina_cost = 0
+damage = 24
+hitstun = 40
+blockstun = 16
+hitstop = 16
+area_radius = 130
+heal = 60
+push_distance = 100
+push_frames = 14
+self_buff = ExtResource("2_self_buff")
+poise = 4
+is_gauge_move = true
+super_cost = 3
+invulnerable_from = 0
+invulnerable_frames = 18
+cancels_anything = true
+requires_spirit = 70

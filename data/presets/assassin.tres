@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/rimeblood_kris/rimeblood_kris.tres" id="3_kris"]
+[ext_resource type="Resource" path="res://data/weapons/gloamfrost_spellblade/gloamfrost_spellblade.tres" id="5_spellblade"]
+[ext_resource type="Resource" path="res://data/armor/shadowweave/helm.tres" id="6_cowl"]
+[ext_resource type="Resource" path="res://data/armor/shadowweave/gloves.tres" id="7_wraps"]
+[ext_resource type="Resource" path="res://data/armor/shadowweave/chest.tres" id="8_coat"]
+[ext_resource type="Resource" path="res://data/armor/shadowweave/pants.tres" id="9_leggings"]
+[ext_resource type="Resource" path="res://data/specials/rime_knife.tres" id="10_rime_knife"]
+[ext_resource type="Resource" path="res://data/specials/shadow_step.tres" id="11_shadow_step"]
+[ext_resource type="Resource" path="res://data/specials/hoarfrost_sigil.tres" id="12_hoarfrost_sigil"]
+[ext_resource type="Resource" path="res://data/supers/frost_flurry.tres" id="13_frost_flurry"]
+[ext_resource type="Resource" path="res://data/supers/hail_of_knives.tres" id="14_hail_of_knives"]
+[ext_resource type="Resource" path="res://data/supers/absolute_zero.tres" id="15_absolute_zero"]
+[ext_resource type="Resource" path="res://data/specials/frost_crescent.tres" id="16_frost_crescent"]
+[ext_resource type="Resource" path="res://data/specials/wraith_thrust.tres" id="17_wraith_thrust"]
+[ext_resource type="Resource" path="res://data/specials/shatter.tres" id="18_shatter"]
+[ext_resource type="Resource" path="res://data/supers/frozen_waltz.tres" id="19_frozen_waltz"]
+[ext_resource type="Resource" path="res://data/supers/winter_moon.tres" id="20_winter_moon"]
+[ext_resource type="Resource" path="res://data/supers/nightfall_execution.tres" id="21_nightfall_execution"]
+[ext_resource type="Resource" path="res://data/specials/spark.tres" id="22_spark"]
+[ext_resource type="Resource" path="res://data/specials/magic_missile.tres" id="23_magic_missile"]
+[ext_resource type="Resource" path="res://data/specials/retreating_shot.tres" id="24_retreating_shot"]
+[ext_resource type="Resource" path="res://data/specials/blink.tres" id="25_blink"]
+[ext_resource type="Resource" path="res://data/supers/mirror_step.tres" id="26_mirror_step"]
+[ext_resource type="Resource" path="res://data/supers/time_slip.tres" id="27_time_slip"]
+[ext_resource type="Resource" path="res://data/supers/singularity.tres" id="28_singularity"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="29_dodge"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Assassin"
+max_health = 200
+max_stamina = 100
+health_regen_per_second = 1
+stamina_regen_per_second = 30
+max_mana = 100
+mana_regen_per_second = 3
+move_speed = 150
+body_radius = 24
+level = 30
+intelligence = 55
+precision = 45
+dexterity = 30
+endurance = 15
+weapon = ExtResource("3_kris")
+off_hand = ExtResource("3_kris")
+weapon_2 = ExtResource("5_spellblade")
+helm = ExtResource("6_cowl")
+gloves = ExtResource("7_wraps")
+chest = ExtResource("8_coat")
+pants = ExtResource("9_leggings")
+specials = Array[ExtResource("2_action")]([ExtResource("10_rime_knife"), ExtResource("11_shadow_step"), ExtResource("12_hoarfrost_sigil")])
+supers = Array[ExtResource("2_action")]([ExtResource("13_frost_flurry"), ExtResource("14_hail_of_knives")])
+ultimate = ExtResource("15_absolute_zero")
+specials_2 = Array[ExtResource("2_action")]([ExtResource("16_frost_crescent"), ExtResource("17_wraith_thrust"), ExtResource("18_shatter")])
+supers_2 = Array[ExtResource("2_action")]([ExtResource("19_frozen_waltz"), ExtResource("20_winter_moon")])
+ultimate_2 = ExtResource("21_nightfall_execution")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("22_spark"), ExtResource("10_rime_knife"), ExtResource("23_magic_missile"), ExtResource("24_retreating_shot"), ExtResource("11_shadow_step"), ExtResource("16_frost_crescent"), ExtResource("12_hoarfrost_sigil"), ExtResource("25_blink"), ExtResource("17_wraith_thrust"), ExtResource("18_shatter")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("13_frost_flurry"), ExtResource("26_mirror_step"), ExtResource("14_hail_of_knives"), ExtResource("19_frozen_waltz"), ExtResource("27_time_slip"), ExtResource("20_winter_moon")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("15_absolute_zero"), ExtResource("28_singularity"), ExtResource("21_nightfall_execution")])
+dodge = ExtResource("29_dodge")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wasp_crossbow_parry"
+display_name = "Crossbow Parry"
+kind = 1
+startup = 3
+active = 9
+recovery = 7
+stamina_cost = 10
+damage_percent = 0

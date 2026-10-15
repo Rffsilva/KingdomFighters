@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"feint_step"
+display_name = "Feint Step"
+kind = 0
+startup = 2
+active = 8
+recovery = 10
+stamina_cost = 8
+damage = 0
+is_special = true
+mana_cost = 15
+no_hitbox = true
+move_distance = -90
+move_start = 0
+move_frames = 10
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_precision = 25

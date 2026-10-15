@@ -302,6 +302,12 @@ func _side_column(side: int) -> Control:
 	start.disabled = setup.locked[side]
 	column.add_child(start)
 
+	# Five columns, so every archetype's preset fits on screen.
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	column.add_child(grid)
 	for i in presets.size():
 		var b := _button(presets[i].display_name, func():
 			setup.choose(side, i)
@@ -309,12 +315,14 @@ func _side_column(side: int) -> Control:
 				finished.emit()
 			else:
 				_rebuild())
-		b.custom_minimum_size = Vector2(0, 44)
+		b.custom_minimum_size = Vector2(0, 32)
+		b.add_theme_font_size_override("font_size", 15)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
 		b.button_pressed = setup.pick[side] == i
-		column.add_child(b)
+		grid.add_child(b)
 	var summary := Label.new()
-	summary.text = TrainingMenu.preset_summary(presets[setup.pick[side]])
+	summary.text = TrainingMenu.preset_summary(presets[setup.pick[side]], false)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD
 	summary.custom_minimum_size = Vector2(470, 0)
 	summary.add_theme_font_size_override("font_size", 14)

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/censer_flail/censer_flail.tres" id="3_censer_flail"]
+[ext_resource type="Resource" path="res://data/weapons/dawnbreaker/dawnbreaker.tres" id="5_dawnbreaker"]
+[ext_resource type="Resource" path="res://data/armor/templar/templar_great_helm.tres" id="6_helm"]
+[ext_resource type="Resource" path="res://data/armor/templar/templar_gauntlets.tres" id="7_gauntlets"]
+[ext_resource type="Resource" path="res://data/armor/templar/templar_tabard.tres" id="8_tabard"]
+[ext_resource type="Resource" path="res://data/armor/templar/templar_greaves.tres" id="9_greaves"]
+[ext_resource type="Resource" path="res://data/specials/burning_charge.tres" id="10_burning_charge"]
+[ext_resource type="Resource" path="res://data/specials/censer_storm.tres" id="11_censer_storm"]
+[ext_resource type="Resource" path="res://data/specials/hallowed_embers.tres" id="12_hallowed_embers"]
+[ext_resource type="Resource" path="res://data/supers/zealots_fury.tres" id="13_zealots_fury"]
+[ext_resource type="Resource" path="res://data/supers/aegis_of_flame.tres" id="14_aegis_of_flame"]
+[ext_resource type="Resource" path="res://data/supers/crusade.tres" id="15_crusade"]
+[ext_resource type="Resource" path="res://data/specials/falling_star.tres" id="16_falling_star"]
+[ext_resource type="Resource" path="res://data/specials/holy_pillar.tres" id="17_holy_pillar"]
+[ext_resource type="Resource" path="res://data/specials/heal.tres" id="18_heal"]
+[ext_resource type="Resource" path="res://data/supers/cleansing_fire.tres" id="19_cleansing_fire"]
+[ext_resource type="Resource" path="res://data/supers/divine_verdict.tres" id="20_divine_verdict"]
+[ext_resource type="Resource" path="res://data/supers/pyre.tres" id="21_pyre"]
+[ext_resource type="Resource" path="res://data/specials/ground_slam.tres" id="22_ground_slam"]
+[ext_resource type="Resource" path="res://data/specials/stomp.tres" id="23_stomp"]
+[ext_resource type="Resource" path="res://data/specials/shoulder_charge.tres" id="24_shoulder_charge"]
+[ext_resource type="Resource" path="res://data/specials/war_cry.tres" id="25_war_cry"]
+[ext_resource type="Resource" path="res://data/supers/earthsplitter.tres" id="26_earthsplitter"]
+[ext_resource type="Resource" path="res://data/supers/bone_crusher.tres" id="27_bone_crusher"]
+[ext_resource type="Resource" path="res://data/supers/sunfall.tres" id="28_sunfall"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="29_dodge"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Crusader"
+max_health = 200
+max_stamina = 100
+health_regen_per_second = 1
+stamina_regen_per_second = 30
+max_mana = 100
+mana_regen_per_second = 3
+move_speed = 150
+body_radius = 24
+level = 30
+strength = 50
+spirit = 50
+endurance = 25
+carry_weight = 20
+weapon = ExtResource("3_censer_flail")
+off_hand = ExtResource("3_censer_flail")
+weapon_2 = ExtResource("5_dawnbreaker")
+helm = ExtResource("6_helm")
+gloves = ExtResource("7_gauntlets")
+chest = ExtResource("8_tabard")
+pants = ExtResource("9_greaves")
+specials = Array[ExtResource("2_action")]([ExtResource("10_burning_charge"), ExtResource("11_censer_storm"), ExtResource("12_hallowed_embers")])
+supers = Array[ExtResource("2_action")]([ExtResource("13_zealots_fury"), ExtResource("14_aegis_of_flame")])
+ultimate = ExtResource("15_crusade")
+specials_2 = Array[ExtResource("2_action")]([ExtResource("16_falling_star"), ExtResource("17_holy_pillar"), ExtResource("18_heal")])
+supers_2 = Array[ExtResource("2_action")]([ExtResource("19_cleansing_fire"), ExtResource("20_divine_verdict")])
+ultimate_2 = ExtResource("21_pyre")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("18_heal"), ExtResource("23_stomp"), ExtResource("22_ground_slam"), ExtResource("10_burning_charge"), ExtResource("17_holy_pillar"), ExtResource("24_shoulder_charge"), ExtResource("25_war_cry"), ExtResource("12_hallowed_embers"), ExtResource("11_censer_storm"), ExtResource("16_falling_star")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("13_zealots_fury"), ExtResource("26_earthsplitter"), ExtResource("14_aegis_of_flame"), ExtResource("19_cleansing_fire"), ExtResource("20_divine_verdict"), ExtResource("27_bone_crusher")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("28_sunfall"), ExtResource("15_crusade"), ExtResource("21_pyre")])
+dodge = ExtResource("29_dodge")

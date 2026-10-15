@@ -72,7 +72,7 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 - Weapon types: `WeaponData` has `melee_scaling`, `ranged_scaling`, `magic_scaling` and `holy_scaling` (a weapon is of a type when that scaling is set), a base `damage` and a `weight`. Attacks deal `ActionData.damage_percent` of the weapon's damage, spells their own `damage`; two hands combine as a stat-weighted average, two-handed weapons get +20% scaling (see [weapons.md](weapons.md#damage-and-scaling-decided-and-built-2026-10-14)). `weapon_class` and `scaling` are gone. Skills use `ActionData.required_class` (shown as Neutral, Melee, Magic, Holy, Ranged) and Neutral Skills use `own_scaling` (see [weapons.md](weapons.md)).
 - Armor types: `ArmorData` has `armor_type` (`NONE`, `PLATE`, `ARCANE`), `requirement` and `barrier`. Plate (Strength) gives defense, Arcane (Intelligence) gives Barrier (see [defenses.md](defenses.md)).
 - Skill stat requirements: `ActionData.requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity`. Shown in the Character tab, **not enforced** by the sim yet.
-- The Barbarian and Wizard presets are level 30 fighters built on these rules (see [skills.md](../skills.md)).
+- The ten archetype presets (Barbarian, Wizard, Fencer, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk) are level 30 fighters built on these rules (see [skills.md](../skills.md)).
 
 **Not built yet**:
 - Duelist armor (Glancing Blows) and Vestments (Health regeneration), hybrid armor, gray health.

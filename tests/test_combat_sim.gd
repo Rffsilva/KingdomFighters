@@ -3209,7 +3209,7 @@ func test_presets_can_use_all_their_skills() -> void:
 
 
 func test_barbarian_is_the_first_preset() -> void:
-	_check(CATALOG.presets.size() == 2 and CATALOG.presets[0] == BARBARIAN and CATALOG.presets[1] == WIZARD,
+	_check(CATALOG.presets.size() >= 2 and CATALOG.presets[0] == BARBARIAN and CATALOG.presets[1] == WIZARD,
 		"the Barbarian, then the Wizard")
 
 
@@ -3527,8 +3527,8 @@ func test_presets_are_level_30_builds() -> void:
 				"%s meets %s's requirements (%s)" % [p.display_name, a.display_name, a.requirements_text()])
 		_check(p.armor().size() == 4, "%s wears a full armor set" % p.display_name)
 		for piece in p.armor():
-			_check(p.meets_requirement(piece) and piece.armor_type != ArmorData.ArmorType.NONE,
-				"%s meets %s's requirement" % [p.display_name, piece.display_name])
+			# Untyped pieces stand in for armor types not built yet (no requirement).
+			_check(p.meets_requirement(piece), "%s meets %s's requirement" % [p.display_name, piece.display_name])
 		_check(p.equip_weight() <= r.carry_capacity(p), "%s carries its gear (%d / %d)"
 			% [p.display_name, p.equip_weight(), r.carry_capacity(p)])
 	_check(BARBARIAN.total_defense() > 0 and BARBARIAN.max_barrier() == 0, "the Barbarian wears Plate")

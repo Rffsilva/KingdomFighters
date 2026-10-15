@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/chains_of_penance_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"chains_of_penance"
+display_name = "Chains of Penance"
+required_class = 3
+kind = 0
+startup = 14
+active = 2
+recovery = 20
+stamina_cost = 12
+damage = 10
+hitstun = 34
+blockstun = 10
+poise = 1
+hitstop = 10
+mana_cost = 30
+push_distance = -90
+push_frames = 10
+projectile = ExtResource("2_projectile")
+is_special = true
+requires_spirit = 25

@@ -912,6 +912,14 @@ def main():
     save(draw_greatmaul(), "weapons", "greatmaul", "weapon.png")
     save(draw_wand(), "weapons", "wand", "weapon.png")
     save(draw_catalyst(), "weapons", "catalyst", "weapon.png")
+    __import__("placeholder_art_crusader").main()
+    __import__("placeholder_art_gladiator").main()
+    __import__("placeholder_art_monk").main()
+    __import__("placeholder_art_fencer").main()
+    __import__("placeholder_art_cleric").main()
+    __import__("placeholder_art_scholar").main()
+    __import__("placeholder_art_druid").main()
+    __import__("placeholder_art_assassin").main()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/litany_scroll/litany_scroll.tres" id="3_scroll"]
+[ext_resource type="Resource" path="res://data/weapons/codex_of_ages/codex_of_ages.tres" id="4_codex"]
+[ext_resource type="Resource" path="res://data/armor/runescribe/helm.tres" id="5_helm"]
+[ext_resource type="Resource" path="res://data/armor/runescribe/gloves.tres" id="6_gloves"]
+[ext_resource type="Resource" path="res://data/armor/runescribe/chest.tres" id="7_chest"]
+[ext_resource type="Resource" path="res://data/armor/runescribe/pants.tres" id="8_pants"]
+[ext_resource type="Resource" path="res://data/specials/glyph_bolt.tres" id="10_glyph_bolt"]
+[ext_resource type="Resource" path="res://data/specials/sacred_rune.tres" id="11_sacred_rune"]
+[ext_resource type="Resource" path="res://data/specials/inscribed_ward.tres" id="12_inscribed_ward"]
+[ext_resource type="Resource" path="res://data/specials/creeping_sigil.tres" id="13_creeping_sigil"]
+[ext_resource type="Resource" path="res://data/specials/circle_of_warding.tres" id="14_circle_of_warding"]
+[ext_resource type="Resource" path="res://data/specials/holy_pillar.tres" id="15_holy_pillar"]
+[ext_resource type="Resource" path="res://data/specials/heal.tres" id="16_heal"]
+[ext_resource type="Resource" path="res://data/specials/magic_missile.tres" id="17_magic_missile"]
+[ext_resource type="Resource" path="res://data/specials/arcane_rune.tres" id="18_arcane_rune"]
+[ext_resource type="Resource" path="res://data/specials/spark.tres" id="19_spark"]
+[ext_resource type="Resource" path="res://data/supers/thousand_verses.tres" id="20_thousand_verses"]
+[ext_resource type="Resource" path="res://data/supers/binding_litany.tres" id="21_binding_litany"]
+[ext_resource type="Resource" path="res://data/supers/sigil_of_judgment.tres" id="22_sigil_of_judgment"]
+[ext_resource type="Resource" path="res://data/supers/scripture.tres" id="23_scripture"]
+[ext_resource type="Resource" path="res://data/supers/arcane_barrage.tres" id="24_arcane_barrage"]
+[ext_resource type="Resource" path="res://data/supers/meteor.tres" id="25_meteor"]
+[ext_resource type="Resource" path="res://data/supers/forbidden_chapter.tres" id="26_forbidden_chapter"]
+[ext_resource type="Resource" path="res://data/supers/time_warp.tres" id="27_time_warp"]
+[ext_resource type="Resource" path="res://data/supers/singularity.tres" id="28_singularity"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="29_dodge"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Scholar"
+max_health = 200
+max_stamina = 100
+health_regen_per_second = 1
+stamina_regen_per_second = 30
+max_mana = 100
+mana_regen_per_second = 3
+move_speed = 150
+body_radius = 24
+level = 30
+intelligence = 60
+spirit = 60
+endurance = 25
+weapon = ExtResource("3_scroll")
+off_hand = ExtResource("3_scroll")
+weapon_2 = ExtResource("4_codex")
+helm = ExtResource("5_helm")
+gloves = ExtResource("6_gloves")
+chest = ExtResource("7_chest")
+pants = ExtResource("8_pants")
+specials = Array[ExtResource("2_action")]([ExtResource("10_glyph_bolt"), ExtResource("11_sacred_rune"), ExtResource("12_inscribed_ward")])
+supers = Array[ExtResource("2_action")]([ExtResource("20_thousand_verses"), ExtResource("21_binding_litany")])
+ultimate = ExtResource("26_forbidden_chapter")
+specials_2 = Array[ExtResource("2_action")]([ExtResource("13_creeping_sigil"), ExtResource("14_circle_of_warding"), ExtResource("15_holy_pillar")])
+supers_2 = Array[ExtResource("2_action")]([ExtResource("22_sigil_of_judgment"), ExtResource("23_scripture")])
+ultimate_2 = ExtResource("27_time_warp")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("10_glyph_bolt"), ExtResource("11_sacred_rune"), ExtResource("16_heal"), ExtResource("17_magic_missile"), ExtResource("12_inscribed_ward"), ExtResource("13_creeping_sigil"), ExtResource("15_holy_pillar"), ExtResource("18_arcane_rune"), ExtResource("14_circle_of_warding"), ExtResource("19_spark")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("21_binding_litany"), ExtResource("20_thousand_verses"), ExtResource("24_arcane_barrage"), ExtResource("22_sigil_of_judgment"), ExtResource("23_scripture"), ExtResource("25_meteor")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("26_forbidden_chapter"), ExtResource("28_singularity"), ExtResource("27_time_warp")])
+dodge = ExtResource("29_dodge")

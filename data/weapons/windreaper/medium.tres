@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/windreaper/gale_sweep_wave.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"windreaper_medium"
+display_name = "Gale Sweep"
+kind = 0
+startup = 13
+active = 5
+recovery = 17
+stamina_cost = 18
+damage_percent = 100
+hitstun = 28
+blockstun = 8
+poise = 1
+hitstop = 10
+reach = 56
+half_width = 26
+push_distance = 14
+push_frames = 8
+gatling_slot = 2
+projectile = ExtResource("2_projectile")

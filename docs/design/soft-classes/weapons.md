@@ -172,55 +172,67 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 **Crossbows**
 - **Types**: Ranged. **One-handed**. **Base damage**: 15.
 - **Move set**: **fast and linear, no reload. Light a fast short-range melee swipe, medium a fast shot, heavy a heavy shot**, each firing a single bolt. **Proposed**: LT a parry; bolts don't pierce.
+- **Built**: Wasp Hand Crossbow (2026-10-15, the Fencer preset; builds the move set: Stock Swipe, Snap Bolt, Heavy Bolt, Crossbow Parry in `data/weapons/wasp_crossbow/`).
 
 **Rapiers**
 - **Types**: Ranged (Precision's category). **One-handed**. **Base damage**: 15.
 - **Move set**: **fast, with an improved parry** (fewer startup, more active and fewer recovery frames than other parries); no riposte, no bonus out of a dodge. **Proposed**: light a quick thrust, medium a lunge (moves forward), heavy a flurry of thrusts (multi-hit).
+- **Built**: Silverthorn Rapier (2026-10-15, the Fencer preset; builds the move set: Quick Thrust, Advancing Thrust, Thrust Flurry, Rapier Parry 1 / 12 / 3 in `data/weapons/silverthorn_rapier/`).
 
 **Bows**
 - **Types**: Ranged. **Two-handed**. **Base damage**: 18.
 - **Move set** (**Proposed**): the built Hunting Bow's three shots (Quick, Aimed, Power), each with a short bash as its melee hitbox; LT a parry.
+- **Built**: Galewing Recurve (2026-10-15, the Fencer preset; base damage 18, the Hunting Bow's moves).
 
 ### Spirit (Cleric)
 **Sceptres** (two-handed, decided 2026-10-15)
 - **Types**: Holy. **Two-handed**. **Base damage**: 12.
 - **Move set** (**Proposed**): light a sceptre knock (melee), medium a flash of light in a short cone, heavy a holy orb (projectile); LT a parry.
+- Built: **Sceptre of the Last Rite** (2026-10-15, Cleric preset; Holy: Spirit 100, weight 5): Sceptre Knock, Flash of Grace (a wide short hitbox for the cone), Holy Orb, Sceptre Parry.
 
 **Seals** (one-handed, the heavy Holy scaling one, decided 2026-10-15)
 - **Types**: Holy. **One-handed**. **Base damage**: 10; **the highest Holy scaling** of the Cleric's weapons.
 - **Move set** (**Proposed**): every attack is a spell, slow like the Catalyst: light a quick spark, medium a burst of light around the user, heavy a column of light at mid range; LT a parry.
+- Built: **Sunward Seal** (2026-10-15, Cleric preset; Holy: Spirit 120, weight 1): Sacred Spark, Radiant Burst, Column of Light (90 px ahead), Seal Parry.
 
 **Ceremonial Whips** (one-handed, the attack-oriented one, decided 2026-10-15)
 - **Types**: Holy. **One-handed**. **Base damage**: 10, with **the lowest Holy scaling** of the Cleric's weapons.
 - **Move set** (**Proposed**): long-reach lashes: light a quick crack, medium a wide sweeping lash, heavy an overhead lash with the longest reach; LT a parry.
+- Built: **Penitent's Lash** (2026-10-15, Cleric preset; Holy: Spirit 80, weight 2): Lash Crack (reach 72), Sweeping Lash, Overhead Lash (reach 112), Lash Parry.
 
 ### Strength / Precision (Gladiator)
 
 **Axes**
 - **Types**: Melee and Ranged. **One-handed**. **Base damage**: 17.5.
 - **Move set** (**Proposed**): light a quick slash, medium a wide slash, heavy a **throw** that flies straight and comes back (Ranged, with its melee hitbox); LT a parry.
+- **Built**: Bloodsand Axe (2026-10-15, the Gladiator preset; base damage 18, weight 5): Hatchet Slash, Wide Cleave, Axe Throw (flies straight out; the return needs new code), Axe Parry. See [equipment-and-loot.md](../equipment-and-loot.md#bloodsand-axe-axes-melee-and-ranged-one-handed).
 
 **Halberds** (throwable, decided 2026-10-15)
 - **Types**: Melee and Ranged. **Two-handed**. **Base damage**: 21.
 - **Move set**: **Proposed** light a long thrust, medium a wide sweeping slash; **heavy a throw** (decided: it mixes melee and ranged), the halberd flying straight ahead (Ranged, with its melee hitbox); LT a parry.
+- **Built**: Colosseum Halberd (2026-10-15, the Gladiator preset; base damage 21, weight 10): Halberd Thrust, Sweeping Cut, Halberd Hurl, Halberd Parry. See [equipment-and-loot.md](../equipment-and-loot.md#colosseum-halberd-halberds-melee-and-ranged-two-handed).
 
 ### Strength / Spirit (Crusader)
 **Flails** (one-handed, decided 2026-10-15)
 - **Types**: Melee and Holy. **One-handed**. **Base damage**: 15.
 - **Move set**: **its attacks don't go over blocks** (decided 2026-10-15). **Proposed**: light a quick swing, medium an overhead swing, heavy a spin that hits all around and ends in a burst of holy fire (Holy); LT a parry.
+- **Built**: Sacred Mace (the family's move set), **Censer Flail** (2026-10-15, the Crusader preset: base damage 15, Melee and Holy Str 60 / Spirit 60, weight 5, reuses the Sacred Mace's moves).
 
 **Morning Stars** (two-handed, moved from the Cleric, decided 2026-10-15)
 - **Types**: Melee and Holy. **Two-handed**. **Base damage**: 18.
 - **Move set** (**Proposed**): light an overhead knock, medium a wide side swing, heavy a smite that bursts all around (like the Sacred Mace's Smite); LT a parry.
+- **Built**: **Dawnbreaker** (2026-10-15, the Crusader preset: base damage 18, Melee and Holy Str 60 / Spirit 60, weight 10). It built the family's move set in `data/weapons/dawnbreaker/`: Star Knock 10 / 4 / 15, Star Sweep 16 / 5 / 20, Dawn Smite 26 / 6 / 32 (all around, radius 72), Star Parry 3 / 9 / 8 (**Proposed**).
 
 ### Strength / Intelligence (Druid)
 **Clubs**
 - **Types**: Melee and Magic. **One-handed**. **Base damage**: 12.5.
 - **Move set** (**Proposed**): today's Club swings for the light and medium; heavy a swing whose impact makes roots burst from the ground in front of it (Magic); LT a parry.
+- **Built**: **Thornroot Cudgel** (2026-10-15, the Druid preset): Melee and Magic, base damage 13, Str 60 / Int 60 on both types, weight 5, on the Club's move set.
 
 **Spears**
 - **Types**: Melee and Magic. **Two-handed**, no shield or second weapon. **Base damage**: 15.
 - **Move set**: **medium a spear swipe**, slower but good against groups. **Proposed**: light a quick thrust, heavy a long thrust ending in a burst of thorns at its tip (Magic); LT a parry.
+- **Built**: **Elderthorn Spear** (2026-10-15, the Druid preset): Melee and Magic, two-handed, base damage 15, Str 60 / Int 60 on both types, weight 6, on the Spear's move set.
 
 ### Intelligence / Precision (Assassin)
 A **magic assassin** (decided 2026-10-15): magic and cunning to kill their targets, with blades that cast magic.
@@ -228,26 +240,32 @@ A **magic assassin** (decided 2026-10-15): magic and cunning to kill their targe
 **Spellblades** (two-handed, decided 2026-10-15; the only swords in the game)
 - **Types**: Magic and Ranged. **Two-handed**. **Base damage**: 12.
 - **Move set** (**Proposed**): light a quick slash, medium a thrust, heavy a slash that fires a blade wave of magic; LT a parry.
+- Built: Gloamfrost Spellblade (2026-10-15, the Assassin preset; builds the family's move set).
 
 **Ritual Daggers** (one-handed, decided 2026-10-15; replace Crystal Knives)
 - **Types**: Magic and Ranged. **One-handed**. **Base damage**: 10.
 - **Move set** (**Proposed**): the fastest weapon. Light a quick stab, medium a thrown magic dagger, heavy a stab that bursts with a spell at the target; LT a parry with a short window and fast recovery.
+- Built: Rimeblood Kris (2026-10-15, the Assassin preset; builds the family's move set).
 
 ### Intelligence / Spirit (Scholar)
 
 **Tomes** (the Scholar's two-handed weapon, decided 2026-10-15)
 - **Types**: Magic and Holy. **Two-handed**. **Base damage**: 9.
 - **Move set** (**Proposed**): light a page flick (short melee), medium a short arcane bolt (Magic), heavy a sacred glyph that bursts around the user (Holy); LT a parry.
+- Built: **Codex of Ages** (2026-10-15, the Scholar preset's set 2; builds the Tomes' move set: Page Flick, Footnote Bolt, Sacred Glyph, Codex Parry).
 
 **Scrolls** (the Scholar's one-handed weapon, decided 2026-10-15)
 - **Types**: Magic and Holy. **One-handed**. **Base damage**: 7.5.
 - **Move set** (**Proposed**): light a scroll swat, medium a mid-range sacred burst, heavy a long, slow-starting beam (multi-hit projectile); LT a parry.
+- Built: **Litany Scroll** (2026-10-15, base damage 8, the Scholar preset's set 1, one in each hand; builds the Scrolls' move set: Scroll Swat, Verse Burst, Illuminated Ray, Scroll Parry).
 
 ### Precision / Spirit (Monk)
 **Spirit Fists** (decided 2026-10-15, replace Fist Weapons)
 - **Types**: Ranged and Holy. **One-handed**. **Base damage**: 12.5.
 - **Move set**: **shoots waves of light as projectiles** (decided). **Proposed**: light a jab, medium a hook, heavy a palm strike that releases a wave of light (each projectile with its melee hitbox); LT a parry.
+- **Built** (2026-10-15): **Dawnfist Wraps** (the Monk preset's set 1, one in each hand): base damage 13, Ranged and Holy Prec 60 / Spirit 60, weight 2. Its move set (Spirit Jab, Spirit Hook, Palm of Dawn, Spirit Parry) is the family's, in `data/weapons/dawnfist_wraps/`.
 
 **Scythes** (moved to the Monk from the Wizard, decided 2026-10-15; they keep the move set decided for the Monk's two-handed weapon)
 - **Types**: Ranged and Holy. **Two-handed** (**Proposed**). **Base damage**: 15.
 - **Move set**: **shoots waves of wind as projectiles** (decided). **Proposed**: light a quick reaping cut, medium a spinning sweep that sends a wave of wind forward, heavy a leaping reap that moves forward and releases a big gust; LT a parry.
+- **Built** (2026-10-15): **Windreaper** (the Monk preset's set 2): base damage 15, Ranged and Holy Prec 60 / Spirit 60, weight 8, two-handed. Its move set (Reaping Cut, Gale Sweep, Leaping Reap, Scythe Parry) is the family's, in `data/weapons/windreaper/`.

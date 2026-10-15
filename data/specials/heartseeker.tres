@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/heartseeker_arrow.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"heartseeker"
+display_name = "Heartseeker"
+kind = 0
+startup = 20
+active = 2
+recovery = 24
+stamina_cost = 15
+damage_percent = 110
+hitstun = 32
+blockstun = 14
+poise = 2
+hitstop = 12
+required_class = 4
+is_special = true
+mana_cost = 40
+push_distance = 30
+push_frames = 8
+requires_precision = 45
+projectile = ExtResource("2_projectile")

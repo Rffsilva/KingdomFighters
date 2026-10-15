@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/bloodsand_axe/bloodsand_axe.tres" id="3_bloodsand_axe"]
+[ext_resource type="Resource" path="res://data/weapons/colosseum_halberd/colosseum_halberd.tres" id="5_colosseum_halberd"]
+[ext_resource type="Resource" path="res://data/armor/gladiator/crested_galea.tres" id="6_crested_galea"]
+[ext_resource type="Resource" path="res://data/armor/gladiator/gladiator_manica.tres" id="7_gladiator_manica"]
+[ext_resource type="Resource" path="res://data/armor/gladiator/gladiator_half_plate.tres" id="8_gladiator_half_plate"]
+[ext_resource type="Resource" path="res://data/armor/gladiator/gladiator_greaves.tres" id="9_gladiator_greaves"]
+[ext_resource type="Resource" path="res://data/specials/cyclone_slash.tres" id="10_cyclone_slash"]
+[ext_resource type="Resource" path="res://data/specials/hurled_hatchet.tres" id="11_hurled_hatchet"]
+[ext_resource type="Resource" path="res://data/specials/crowds_roar.tres" id="12_crowds_roar"]
+[ext_resource type="Resource" path="res://data/supers/whirlwind.tres" id="13_whirlwind"]
+[ext_resource type="Resource" path="res://data/supers/axe_storm.tres" id="14_axe_storm"]
+[ext_resource type="Resource" path="res://data/supers/execution.tres" id="15_execution"]
+[ext_resource type="Resource" path="res://data/specials/reaping_hook.tres" id="16_reaping_hook"]
+[ext_resource type="Resource" path="res://data/specials/crimson_gash.tres" id="17_crimson_gash"]
+[ext_resource type="Resource" path="res://data/specials/headsmans_cleave.tres" id="18_headsmans_cleave"]
+[ext_resource type="Resource" path="res://data/supers/berserker_rush.tres" id="19_berserker_rush"]
+[ext_resource type="Resource" path="res://data/supers/arena_impaler.tres" id="20_arena_impaler"]
+[ext_resource type="Resource" path="res://data/supers/pollice_verso.tres" id="21_pollice_verso"]
+[ext_resource type="Resource" path="res://data/specials/lunge.tres" id="22_lunge"]
+[ext_resource type="Resource" path="res://data/specials/stomp.tres" id="23_stomp"]
+[ext_resource type="Resource" path="res://data/specials/pinning_shot.tres" id="24_pinning_shot"]
+[ext_resource type="Resource" path="res://data/specials/shoulder_charge.tres" id="25_shoulder_charge"]
+[ext_resource type="Resource" path="res://data/supers/earthsplitter.tres" id="26_earthsplitter"]
+[ext_resource type="Resource" path="res://data/supers/bone_crusher.tres" id="27_bone_crusher"]
+[ext_resource type="Resource" path="res://data/supers/titans_wrath.tres" id="28_titans_wrath"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="29_dodge"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Gladiator"
+max_health = 200
+max_stamina = 100
+health_regen_per_second = 1
+stamina_regen_per_second = 30
+max_mana = 100
+mana_regen_per_second = 3
+move_speed = 150
+body_radius = 24
+level = 30
+strength = 55
+precision = 45
+dexterity = 25
+endurance = 15
+carry_weight = 5
+weapon = ExtResource("3_bloodsand_axe")
+off_hand = ExtResource("3_bloodsand_axe")
+weapon_2 = ExtResource("5_colosseum_halberd")
+helm = ExtResource("6_crested_galea")
+gloves = ExtResource("7_gladiator_manica")
+chest = ExtResource("8_gladiator_half_plate")
+pants = ExtResource("9_gladiator_greaves")
+specials = Array[ExtResource("2_action")]([ExtResource("10_cyclone_slash"), ExtResource("11_hurled_hatchet"), ExtResource("12_crowds_roar")])
+supers = Array[ExtResource("2_action")]([ExtResource("13_whirlwind"), ExtResource("14_axe_storm")])
+ultimate = ExtResource("15_execution")
+specials_2 = Array[ExtResource("2_action")]([ExtResource("16_reaping_hook"), ExtResource("17_crimson_gash"), ExtResource("18_headsmans_cleave")])
+supers_2 = Array[ExtResource("2_action")]([ExtResource("19_berserker_rush"), ExtResource("20_arena_impaler")])
+ultimate_2 = ExtResource("21_pollice_verso")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("23_stomp"), ExtResource("11_hurled_hatchet"), ExtResource("22_lunge"), ExtResource("10_cyclone_slash"), ExtResource("24_pinning_shot"), ExtResource("12_crowds_roar"), ExtResource("16_reaping_hook"), ExtResource("17_crimson_gash"), ExtResource("25_shoulder_charge"), ExtResource("18_headsmans_cleave")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("13_whirlwind"), ExtResource("14_axe_storm"), ExtResource("26_earthsplitter"), ExtResource("20_arena_impaler"), ExtResource("19_berserker_rush"), ExtResource("27_bone_crusher")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("15_execution"), ExtResource("21_pollice_verso"), ExtResource("28_titans_wrath")])
+dodge = ExtResource("29_dodge")

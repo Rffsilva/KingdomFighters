@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wraith_thrust"
+display_name = "Wraith Thrust"
+kind = 0
+startup = 8
+active = 4
+recovery = 22
+stamina_cost = 14
+damage_percent = 140
+hitstun = 26
+blockstun = 10
+poise = 1
+hitstop = 12
+reach = 40
+half_width = 16
+required_class = 4
+is_special = true
+mana_cost = 30
+push_distance = 40
+push_frames = 8
+move_distance = 150
+move_start = 2
+move_frames = 8
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 8
+requires_intelligence = 20
+requires_precision = 25

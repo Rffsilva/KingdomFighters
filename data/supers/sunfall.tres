@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/sunfall_column.tres" id="2_column"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sunfall"
+display_name = "Sunfall"
+required_class = 3
+kind = 0
+startup = 16
+active = 2
+recovery = 30
+stamina_cost = 0
+damage = 11
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 6
+push_distance = 6
+push_frames = 3
+projectile = ExtResource("2_column")
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+invulnerable_from = 0
+invulnerable_frames = 18
+requires_strength = 20
+requires_spirit = 25

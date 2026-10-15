@@ -246,7 +246,7 @@ func _build_presets_tab() -> Control:
 
 ## What a preset carries: its level and stats, what they give, its armor,
 ## each weapon set with its Skills, and the other Skills it learned.
-static func preset_summary(p: FighterStats) -> String:
+static func preset_summary(p: FighterStats, with_learned := true) -> String:
 	var rules: StatRules = TrainingRoom.CONFIG.stat_rules if TrainingRoom.CONFIG.stat_rules else StatRules.new()
 	var stats := PackedStringArray()
 	for k in TrainingRoom.STAT_KEYS.size():
@@ -281,7 +281,7 @@ static func preset_summary(p: FighterStats) -> String:
 	for a in p.learned_specials + p.learned_supers + p.learned_ultimates:
 		if a and not equipped.has(a):
 			spare.append(a.display_name)
-	if not spare.is_empty():
+	if with_learned and not spare.is_empty():
 		lines.append("Also learned: %s" % ", ".join(spare))
 	return "\n".join(lines)
 

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/bear_form_buff.tres" id="2_self_buff"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"bear_form"
+display_name = "Bear Form"
+kind = 0
+startup = 12
+active = 6
+recovery = 22
+stamina_cost = 0
+damage = 16
+hitstun = 30
+blockstun = 12
+poise = 3
+hitstop = 12
+area_radius = 64
+push_distance = 50
+push_frames = 10
+required_class = 2
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 12
+requires_strength = 25
+requires_intelligence = 20
+self_buff = ExtResource("2_self_buff")

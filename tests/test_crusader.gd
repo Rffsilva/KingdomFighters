@@ -1,0 +1,500 @@
+extends SceneTree
+## Headless tests for the Crusader preset and its content (Censer Flail,
+## Dawnbreaker, the Templar set and the Crusader's Skills). Run with:
+##   godot --headless --path . --script res://tests/test_crusader.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const CRUSADER: FighterStats = preload("res://data/presets/crusader.tres")
+const MACE: WeaponData = preload("res://data/weapons/sacred_mace/sacred_mace.tres")
+const FLAIL: WeaponData = preload("res://data/weapons/censer_flail/censer_flail.tres")
+const STAR: WeaponData = preload("res://data/weapons/dawnbreaker/dawnbreaker.tres")
+const BURNING_CHARGE: ActionData = preload("res://data/specials/burning_charge.tres")
+const CENSER_STORM: ActionData = preload("res://data/specials/censer_storm.tres")
+const HALLOWED_EMBERS: ActionData = preload("res://data/specials/hallowed_embers.tres")
+const FALLING_STAR: ActionData = preload("res://data/specials/falling_star.tres")
+const ZEALOTS_FURY: ActionData = preload("res://data/supers/zealots_fury.tres")
+const AEGIS: ActionData = preload("res://data/supers/aegis_of_flame.tres")
+const CLEANSING_FIRE: ActionData = preload("res://data/supers/cleansing_fire.tres")
+const DIVINE_VERDICT: ActionData = preload("res://data/supers/divine_verdict.tres")
+const CRUSADE: ActionData = preload("res://data/supers/crusade.tres")
+const PYRE: ActionData = preload("res://data/supers/pyre.tres")
+const SUNFALL: ActionData = preload("res://data/supers/sunfall.tres")
+const HELM: ArmorData = preload("res://data/armor/templar/templar_great_helm.tres")
+const GAUNTLETS: ArmorData = preload("res://data/armor/templar/templar_gauntlets.tres")
+const TABARD: ArmorData = preload("res://data/armor/templar/templar_tabard.tres")
+const GREAVES: ArmorData = preload("res://data/armor/templar/templar_greaves.tres")
+const RULES := preload("res://scripts/sim/stat_rules.gd")
+
+var _failures: Array[String] = []
+var _current := ""
+
+
+func _init() -> void:
+	var tests: Array[Callable] = [
+		test_crusader_preset_is_a_level_30_build,
+		test_crusader_sets_use_their_skills,
+		test_crusader_is_in_the_catalog,
+		test_censer_flail_stats,
+		test_dawnbreaker_stats,
+		test_dual_censer_flails_full_gatling_is_a_true_combo,
+		test_dawnbreaker_full_gatling_is_a_true_combo,
+		test_dawn_smite_hits_all_around,
+		test_burning_charge_closes_in_and_stops_on_contact,
+		test_censer_storm_hits_three_times_all_around,
+		test_hallowed_embers_burn_a_spot_ahead,
+		test_falling_star_leaps_in,
+		test_zealots_fury_flurry_ends_in_a_finisher,
+		test_aegis_of_flame_burns_around_and_buffs_hit_or_miss,
+		test_cleansing_fire_is_a_multi_hit_wave,
+		test_divine_verdict_two_blows_combo,
+		test_crusade_dashes_in_and_buffs_on_contact,
+		test_crusade_whiff_gives_no_buff,
+		test_a_light_links_after_crusade,
+		test_pyre_burns_around_and_heals,
+		test_pyre_makes_a_boss_flinch,
+		test_sunfall_strikes_a_spot_ahead,
+		test_templar_set_stats,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	if _failures.is_empty():
+		print("All %d tests passed." % tests.size())
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		print("%d of %d checks failed." % [_failures.size(), tests.size()])
+		quit(1)
+
+
+# --- Helpers ---
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+func _input(button := "", dir := Facing.NONE) -> SimInput:
+	var input := SimInput.new()
+	input.move_dir = dir
+	input.light_attack = button == "light"
+	input.medium_attack = button == "medium"
+	input.heavy_attack = button == "heavy"
+	input.defense = button == "defense"
+	input.dodge = button == "dodge"
+	input.special_x = button == "x"
+	input.special_b = button == "b"
+	input.special_y = button == "y"
+	input.super_1 = button == "s1"
+	input.super_2 = button == "s2"
+	input.ultimate = button == "ult"
+	input.weapon_swap = button == "swap"
+	return input
+
+
+## Steps the sim. `schedule` maps tick -> [player input, dummy input].
+func _run(sim: CombatSim, ticks: int, schedule := {}) -> Array[Dictionary]:
+	var all_events: Array[Dictionary] = []
+	for _i in ticks:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		if schedule.has(sim.tick):
+			var entry: Array = schedule[sim.tick]
+			for k in entry.size():
+				if entry[k] != null:
+					inputs[k] = entry[k]
+		sim.step(inputs)
+		all_events.append_array(sim.events)
+	return all_events
+
+
+func _hits(events: Array[Dictionary]) -> int:
+	return events.filter(func(e): return e.type == "hit").size()
+
+
+## The player (stats at 0, so damage stays unscaled) with the Crusader's
+## weapons and Skills, on weapon set `set`, with a full Super gauge; the
+## dummy (no AI) `distance` px to the east (center to center), facing west.
+func _crusader_sim(distance := 60, set := 0, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
+	var player: FighterStats = PLAYER.duplicate()
+	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
+			"specials_2", "supers_2", "ultimate_2"]:
+		player.set(field, CRUSADER.get(field))
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	dummy.rank = dummy_rank
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, Vector2i(distance, 0), 4)
+	sim.fighters[0].weapon_set = set
+	sim.fighters[0].super_milli = sim.super_max_milli(sim.fighters[0])
+	return sim
+
+
+func _lost(sim: CombatSim) -> int:
+	var dummy := sim.fighters[1]
+	return dummy.stats.max_health - dummy.health()
+
+
+func _gatling_is_a_true_combo(main: WeaponData, off: WeaponData) -> void:
+	var player: FighterStats = PLAYER.duplicate()
+	player.weapon = main
+	player.off_hand = off
+	player.weapon_2 = null
+	var dummy_stats: FighterStats = DUMMY.duplicate()
+	dummy_stats.ai_attack_interval = 0
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy_stats, Vector2i(52, 0), 4)
+	var dummy := sim.fighters[1]
+	var light := main.light_attack
+	var medium := off.medium_attack if off else main.medium_attack
+	var heavy := main.heavy_attack
+	var light_hit := light.startup
+	var medium_hit := light_hit + light.hitstop + medium.startup
+	var schedule := {
+		0: [_input("light"), null],
+		light_hit + 1: [_input("light"), null],
+		medium_hit + 1: [_input("light"), null],
+	}
+	var total := main.attack_damage(light) + (off if off else main).attack_damage(medium) + main.attack_damage(heavy)
+	var escaped := false
+	for _i in 140:
+		_run(sim, 1, schedule)
+		if _lost(sim) == total:
+			break
+		if sim.tick > light_hit and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+	_check(not escaped, "%s: the dummy stays in hitstun until the heavy hits" % main.display_name)
+	_check(_lost(sim) == total, "%s: all three attacks hit (%d, got %d)" % [main.display_name, total, _lost(sim)])
+
+
+# --- The preset ---
+
+func test_crusader_preset_is_a_level_30_build() -> void:
+	var r: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else RULES.new()
+	_check(CRUSADER.display_name == "Crusader" and CRUSADER.level == 30, "the Crusader, level 30")
+	_check(CRUSADER.stat_points_spent() == 145, "145 stat points (got %d)" % CRUSADER.stat_points_spent())
+	_check(CRUSADER.strength == 50 and CRUSADER.spirit == 50 and CRUSADER.intelligence == 0
+		and CRUSADER.precision == 0, "a Strength / Spirit build")
+	_check(CRUSADER.weapon == FLAIL and CRUSADER.off_hand == FLAIL and CRUSADER.weapon_2 == STAR
+		and CRUSADER.off_hand_2 == null, "two Censer Flails, then Dawnbreaker")
+	_check(CRUSADER.learned_specials.size() == 10 and CRUSADER.learned_supers.size() == 6
+		and CRUSADER.learned_ultimates.size() == 3, "10 Specials, 6 Supers and 3 Ultimates learned")
+	var learned := CRUSADER.learned_specials + CRUSADER.learned_supers + CRUSADER.learned_ultimates
+	for a in learned:
+		_check(a.requirements_met(CRUSADER), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
+	_check(CRUSADER.armor() == [HELM, GAUNTLETS, TABARD, GREAVES], "wears the Templar set")
+	for piece in CRUSADER.armor():
+		_check(CRUSADER.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
+	_check(CRUSADER.total_defense() == 25 and CRUSADER.max_barrier() == 0, "25 defense, no Barrier")
+	_check(CRUSADER.equip_weight() <= r.carry_capacity(CRUSADER), "carries its gear (%d / %d)"
+		% [CRUSADER.equip_weight(), r.carry_capacity(CRUSADER)])
+
+
+func test_crusader_sets_use_their_skills() -> void:
+	var sim := _crusader_sim()
+	var f := sim.fighters[0]
+	var all := {}
+	for set in 2:
+		f.weapon_set = set
+		var skills: Array[ActionData] = []
+		skills.append_array(f.specials())
+		skills.append_array(f.supers())
+		skills.append(f.ultimate())
+		_check(skills.size() == 6 and not skills.has(null), "set %d: 3 Specials, 2 Supers, an Ultimate" % (set + 1))
+		for a in skills:
+			if a:
+				all[a] = true
+				_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
+				var learned := CRUSADER.learned_specials + CRUSADER.learned_supers + CRUSADER.learned_ultimates
+				_check(learned.has(a), "%s is learned" % a.display_name)
+				_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY,
+					ActionData.WeaponClass.NONE], "%s is Melee, Holy or Neutral" % a.display_name)
+	_check(all.size() == 12, "12 different Skills")
+	f.weapon_set = 0
+	_check(f.specials() == CRUSADER.specials and f.ultimate() == CRUSADE, "set 1: Crusade")
+	f.weapon_set = 1
+	_check(f.specials() == CRUSADER.specials_2 and f.ultimate() == PYRE, "set 2: Pyre")
+
+
+func test_crusader_is_in_the_catalog() -> void:
+	_check(CATALOG.presets.has(CRUSADER), "a preset")
+	_check(CATALOG.weapons.has(FLAIL) and CATALOG.weapons.has(STAR), "both weapons")
+	for piece in [HELM, GAUNTLETS, TABARD, GREAVES]:
+		_check(CATALOG.armor.has(piece), "%s" % piece.display_name)
+	for a in [BURNING_CHARGE, CENSER_STORM, HALLOWED_EMBERS, FALLING_STAR]:
+		_check(CATALOG.specials.has(a), "%s" % a.display_name)
+	for a in [ZEALOTS_FURY, AEGIS, CLEANSING_FIRE, DIVINE_VERDICT]:
+		_check(CATALOG.supers.has(a), "%s" % a.display_name)
+	for a in [CRUSADE, PYRE, SUNFALL]:
+		_check(CATALOG.ultimates.has(a), "%s" % a.display_name)
+
+
+# --- Weapons ---
+
+func test_censer_flail_stats() -> void:
+	_check(FLAIL.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
+	_check(FLAIL.damage == 15 and FLAIL.weight == 5 and not FLAIL.two_handed, "15 damage, weight 5, one-handed")
+	for sc in [FLAIL.melee_scaling, FLAIL.holy_scaling]:
+		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
+	_check(FLAIL.light_attack == MACE.light_attack and FLAIL.medium_attack == MACE.medium_attack
+		and FLAIL.heavy_attack == MACE.heavy_attack and FLAIL.defense == MACE.defense, "the Flails' move set")
+	_check(FLAIL.attack_damage(FLAIL.light_attack) == 10, "light: 10 at 0 stats")
+	# Holy scales with Strength too, unlike the Sacred Mace's Spirit-only Holy.
+	var s: FighterStats = PLAYER.duplicate()
+	s.strength = 30
+	var r: StatRules = RULES.new()
+	_check(FLAIL.scaling_bonus(ActionData.WeaponClass.HOLY, s, r) > MACE.scaling_bonus(ActionData.WeaponClass.HOLY, s, r),
+		"Strength raises its Holy scaling")
+
+
+func test_dawnbreaker_stats() -> void:
+	_check(STAR.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
+	_check(STAR.damage == 18 and STAR.weight == 10 and STAR.two_handed, "18 damage, weight 10, two-handed")
+	for sc in [STAR.melee_scaling, STAR.holy_scaling]:
+		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
+	var moves := [STAR.light_attack, STAR.medium_attack, STAR.heavy_attack]
+	var percents := [60, 100, 150]
+	for k in 3:
+		_check(moves[k].damage_percent == percents[k], "%s: %d%%" % [moves[k].display_name, percents[k]])
+	_check(STAR.attack_damage(STAR.light_attack) == 11 and STAR.attack_damage(STAR.heavy_attack) == 27,
+		"light 11, heavy 27 at 0 stats")
+	# Slower than the Flails, faster than the Greatmaul (Colossal).
+	_check(STAR.light_attack.startup > MACE.light_attack.startup and STAR.heavy_attack.startup < 30,
+		"between a Flail and a Colossal Weapon")
+
+
+func test_dual_censer_flails_full_gatling_is_a_true_combo() -> void:
+	_gatling_is_a_true_combo(FLAIL, FLAIL)
+
+
+func test_dawnbreaker_full_gatling_is_a_true_combo() -> void:
+	_gatling_is_a_true_combo(STAR, null)
+	_check(STAR.light_attack.hitstun >= STAR.medium_attack.startup + 2
+		and STAR.medium_attack.hitstun >= STAR.heavy_attack.startup + 2, "hitstun >= next SF + 2")
+
+
+func test_dawn_smite_hits_all_around() -> void:
+	var smite := STAR.heavy_attack
+	var sim := _crusader_sim(60, 1)
+	var dummy := sim.fighters[1]
+	dummy.pos = Vector2i(-70, 0) * CombatSim.UNITS_PER_PX
+	_run(sim, smite.startup + 1, {0: [_input("heavy"), null]})
+	_check(_lost(sim) == STAR.attack_damage(smite), "the Dawn Smite hits behind the user")
+
+
+# --- Specials ---
+
+func test_burning_charge_closes_in_and_stops_on_contact() -> void:
+	var sim := _crusader_sim(130)
+	var player := sim.fighters[0]
+	_run(sim, BURNING_CHARGE.total_frames() + BURNING_CHARGE.hitstop, {0: [_input("x"), null]})
+	_check(_lost(sim) == FLAIL.attack_damage(BURNING_CHARGE), "hits from 130 px away (lost %d)" % _lost(sim))
+	_check(player.pos.x < BURNING_CHARGE.move_distance * CombatSim.UNITS_PER_PX, "stopped on contact")
+
+
+func test_censer_storm_hits_three_times_all_around() -> void:
+	var sim := _crusader_sim(60)
+	sim.fighters[1].pos = Vector2i(-60, 0) * CombatSim.UNITS_PER_PX
+	var events := _run(sim, CENSER_STORM.total_frames() + 30, {0: [_input("b"), null]})
+	_check(_hits(events) == 3, "three hits behind the user (got %d)" % _hits(events))
+	_check(_lost(sim) == 3 * FLAIL.attack_damage(CENSER_STORM), "3 × %d" % FLAIL.attack_damage(CENSER_STORM))
+
+
+func test_hallowed_embers_burn_a_spot_ahead() -> void:
+	var at := HALLOWED_EMBERS.projectile.spawn_distance
+	var sim := _crusader_sim(at)
+	var events := _run(sim, HALLOWED_EMBERS.startup + HALLOWED_EMBERS.projectile.lifetime + 2, {0: [_input("y"), null]})
+	_check(_hits(events) == HALLOWED_EMBERS.projectile.max_hits, "the embers burn %d times (got %d)"
+		% [HALLOWED_EMBERS.projectile.max_hits, _hits(events)])
+	_check(_lost(sim) == HALLOWED_EMBERS.damage * HALLOWED_EMBERS.projectile.max_hits, "spell damage per hit")
+	var far := _crusader_sim(300)
+	_run(far, HALLOWED_EMBERS.startup + HALLOWED_EMBERS.projectile.lifetime + 2, {0: [_input("y"), null]})
+	_check(_lost(far) == 0, "nothing past the burning ground")
+
+
+func test_falling_star_leaps_in() -> void:
+	var sim := _crusader_sim(150, 1)
+	var player := sim.fighters[0]
+	_run(sim, FALLING_STAR.total_frames() + FALLING_STAR.hitstop, {0: [_input("x"), null]})
+	_check(_lost(sim) == STAR.attack_damage(FALLING_STAR), "lands on a target 150 px away (lost %d)" % _lost(sim))
+	_check(player.pos.x >= 100 * CombatSim.UNITS_PER_PX, "leapt forward")
+
+
+# --- Supers ---
+
+func test_zealots_fury_flurry_ends_in_a_finisher() -> void:
+	var sim := _crusader_sim(60)
+	var dummy := sim.fighters[1]
+	var finisher := ZEALOTS_FURY.next_action
+	var events := _run(sim, 120, {0: [_input("s1"), null]})
+	var flurry := events.filter(func(e): return e.type == "hit" and e.get("action", &"") == ZEALOTS_FURY.id).size()
+	var final := events.filter(func(e): return e.type == "hit" and e.get("action", &"") == finisher.id).size()
+	_check(flurry == 6, "six flurry hits (got %d)" % flurry)
+	_check(final == 1, "then the finisher")
+	_check(_lost(sim) == 6 * FLAIL.attack_damage(ZEALOTS_FURY) + FLAIL.attack_damage(finisher),
+		"all damage (lost %d)" % _lost(sim))
+	_check(dummy.pos.x > 120 * CombatSim.UNITS_PER_PX, "the finisher throws it away")
+
+
+func test_aegis_of_flame_burns_around_and_buffs_hit_or_miss() -> void:
+	var sim := _crusader_sim(60)
+	sim.fighters[1].pos = Vector2i(-60, 0) * CombatSim.UNITS_PER_PX
+	var events := _run(sim, AEGIS.total_frames(), {0: [_input("s2"), null]})
+	_check(_hits(events) == 4, "four hits all around (got %d)" % _hits(events))
+	_check(_lost(sim) >= 4 * AEGIS.damage, "spell damage, plus the aura's burn once buffed")
+	var whiff := _crusader_sim(700)
+	_run(whiff, AEGIS.startup + 1, {0: [_input("s2"), null]})
+	_check(whiff.fighters[0].buff == AEGIS.self_buff, "buffed on the first AF frame, even on a whiff")
+	_check(whiff.flinch_threshold(whiff.fighters[0]) > ActionData.Poise.LIGHT, "lights no longer flinch")
+
+
+func test_cleansing_fire_is_a_multi_hit_wave() -> void:
+	var sim := _crusader_sim(220, 1)
+	var events := _run(sim, 90, {0: [_input("s1"), null]})
+	_check(_hits(events) == CLEANSING_FIRE.projectile.max_hits, "%d hits 220 px away (got %d)"
+		% [CLEANSING_FIRE.projectile.max_hits, _hits(events)])
+	_check(_lost(sim) == CLEANSING_FIRE.damage * CLEANSING_FIRE.projectile.max_hits, "spell damage per hit")
+
+
+func test_divine_verdict_two_blows_combo() -> void:
+	var sim := _crusader_sim(70, 1)
+	var dummy := sim.fighters[1]
+	var burst := DIVINE_VERDICT.next_action
+	var total := STAR.attack_damage(DIVINE_VERDICT) + STAR.attack_damage(burst)
+	var first_hit := -1
+	var escaped := false
+	for _i in 120:
+		_run(sim, 1, {0: [_input("s2"), null]})
+		if first_hit < 0 and _lost(sim) > 0:
+			first_hit = sim.tick
+		if _lost(sim) == total:
+			break
+		if first_hit >= 0 and dummy.status != FighterState.Status.HITSTUN:
+			escaped = true
+	_check(_lost(sim) == total, "the smash and the burst hit (%d, got %d)" % [total, _lost(sim)])
+	_check(not escaped, "the dummy stays in hitstun between them")
+	_check(DIVINE_VERDICT.startup + 2 <= STAR.heavy_attack.hitstun, "combos after the Dawn Smite")
+
+
+# --- Ultimates ---
+
+func test_crusade_dashes_in_and_buffs_on_contact() -> void:
+	var sim := _crusader_sim(160)
+	var player := sim.fighters[0]
+	player.stamina_milli = 0
+	_run(sim, CRUSADE.total_frames(), {0: [_input("ult"), null]})
+	_check(_lost(sim) == FLAIL.attack_damage(CRUSADE), "connected from 160 px away (lost %d)" % _lost(sim))
+	_check(player.buff == CRUSADE.contact_buff, "Crusade buff on contact")
+	_check(player.stamina_milli >= (PLAYER.max_stamina - 5) * 1000, "Stamina refilled")
+	_check(player.pos.x < CRUSADE.move_distance * CombatSim.UNITS_PER_PX, "the dash stopped on contact")
+	# The buff's burn adds damage to the next weapon attack.
+	_run(sim, 60)
+	var before := _lost(sim)
+	_run(sim, 30, {sim.tick: [_input("light"), null]})
+	_check(_lost(sim) - before == FLAIL.attack_damage(FLAIL.light_attack) + CRUSADE.contact_buff.hit_bonus_damage,
+		"a light burns for +%d" % CRUSADE.contact_buff.hit_bonus_damage)
+
+
+func test_crusade_whiff_gives_no_buff() -> void:
+	var sim := _crusader_sim(700)
+	_run(sim, CRUSADE.total_frames() + 2, {0: [_input("ult"), null]})
+	_check(sim.fighters[0].buff == null, "no buff without contact")
+
+
+func test_a_light_links_after_crusade() -> void:
+	var sim := _crusader_sim(160)
+	var dummy := sim.fighters[1]
+	var schedule := {0: [_input("ult"), null]}
+	for t in range(CRUSADE.startup + 2, 90, 2):
+		schedule[t] = [_input("light"), null]
+	var most := 0
+	for _i in 90:
+		_run(sim, 1, schedule)
+		most = maxi(most, dummy.combo_hits)
+	_check(most >= 2, "Crusade, light: a combo (got %d hits)" % most)
+
+
+func test_pyre_burns_around_and_heals() -> void:
+	var sim := _crusader_sim(60, 1)
+	var player := sim.fighters[0]
+	sim.fighters[1].pos = Vector2i(-110, 0) * CombatSim.UNITS_PER_PX
+	player.health_milli = 100 * 1000
+	var events := _run(sim, PYRE.startup + 1, {0: [_input("ult"), null]})
+	_check(player.health() == 100 + PYRE.heal, "healed %d at 0 stats (got %d)" % [PYRE.heal, player.health()])
+	events.append_array(_run(sim, PYRE.active + 60))
+	var hits := (PYRE.active + PYRE.rehit_interval - 1) / PYRE.rehit_interval
+	_check(_hits(events) == hits, "%d hits behind the user (got %d)" % [hits, _hits(events)])
+	_check(_lost(sim) == hits * PYRE.damage, "spell damage per hit")
+	# Scaled: Holy scaling heals more with the Crusader's stats.
+	var strong := _crusader_sim(600, 1)
+	strong.fighters[0].stats.strength = 50
+	strong.fighters[0].stats.spirit = 50
+	strong.fighters[0].health_milli = 100 * 1000
+	_run(strong, PYRE.startup + 1, {0: [_input("ult"), null]})
+	_check(strong.fighters[0].health() > 100 + PYRE.heal, "heals more with Strength and Spirit")
+
+
+func test_pyre_makes_a_boss_flinch() -> void:
+	var sim := _crusader_sim(80, 1, FighterStats.Rank.BOSS)
+	_run(sim, PYRE.startup + 1, {0: [_input("ult"), null]})
+	_check(sim.fighters[1].status == FighterState.Status.HITSTUN, "a Boss flinches")
+
+
+func test_sunfall_strikes_a_spot_ahead() -> void:
+	var at := SUNFALL.projectile.spawn_distance
+	for pair in [[at, true], [40, false]]:
+		var sim := _crusader_sim(pair[0])
+		var f := sim.fighters[0]
+		f.stats.ultimate = SUNFALL
+		var events := _run(sim, SUNFALL.startup + SUNFALL.projectile.lifetime + 2, {0: [_input("ult"), null]})
+		if pair[1]:
+			_check(_hits(events) == SUNFALL.projectile.max_hits, "the column hits %d times (got %d)"
+				% [SUNFALL.projectile.max_hits, _hits(events)])
+			_check(_lost(sim) == SUNFALL.damage * SUNFALL.projectile.max_hits, "spell damage per hit")
+		else:
+			_check(_lost(sim) == 0, "nothing hits right in front")
+
+
+# --- Armor ---
+
+func test_templar_set_stats() -> void:
+	var pieces := [HELM, GAUNTLETS, TABARD, GREAVES]
+	var slots := [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS]
+	var defense := 0
+	var weight := 0
+	for k in 4:
+		var piece: ArmorData = pieces[k]
+		_check(piece.slot == slots[k] and piece.rarity == ArmorData.Rarity.NORMAL, "%s slot and rarity" % piece.display_name)
+		_check(piece.armor_type == ArmorData.ArmorType.PLATE and piece.barrier == 0, "%s is Plate" % piece.display_name)
+		defense += piece.defense
+		weight += piece.weight
+	_check(defense == 25 and weight == 32, "25 defense for 32 weight (got %d, %d)" % [defense, weight])
+	_check(TABARD.requirement > GREAVES.requirement and GREAVES.requirement > HELM.requirement
+		and HELM.requirement > GAUNTLETS.requirement, "the requirement grows with the weight")
+	# A light from the Fists into the Templar set: × 50 / 75.
+	var wearer: FighterStats = DUMMY.duplicate()
+	wearer.ai_attack_interval = 0
+	wearer.strength = 50
+	wearer.helm = HELM
+	wearer.gloves = GAUNTLETS
+	wearer.chest = TABARD
+	wearer.pants = GREAVES
+	var weak: FighterStats = wearer.duplicate()
+	weak.strength = 0
+	_check(wearer.total_defense() == 25 and weak.total_defense() == 0, "no Strength, no defense")
+	var player: FighterStats = PLAYER.duplicate()
+	player.weapon = STAR
+	player.off_hand = null
+	player.weapon_2 = null
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(wearer, Vector2i(60, 0), 4)
+	_run(sim, STAR.heavy_attack.startup + 2, {0: [_input("heavy"), null]})
+	var expected := STAR.attack_damage(STAR.heavy_attack) * CONFIG.defense_scale / (CONFIG.defense_scale + 25)
+	var lost := sim.fighters[1].max_health() - sim.fighters[1].health()
+	_check(absi(lost - expected) <= 1, "the heavy deals about %d through the set (got %d)" % [expected, lost])
