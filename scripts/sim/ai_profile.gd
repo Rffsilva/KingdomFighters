@@ -25,6 +25,13 @@ extends Resource
 ## Chance to gatling into the next attack when one makes contact.
 @export var combo_percent := 50
 
+## Chance, when picking its next attack, to dash in instead: dodge toward
+## the target from just inside the dodge's distance plus the medium's reach,
+## then dash attack (the medium at the end of the dodge).
+@export var dash_in_percent := 25
+## Chance to dash attack at the end of any other dodge (e.g. a sidestep).
+@export var dash_attack_percent := 50
+
 @export_group("Reactions")
 ## Frames the AI needs to see an attack's SF (or a whiff's RF) before it can react.
 @export var reaction_frames := 8

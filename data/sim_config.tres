@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 input_buffer_frames_early = 4
 dodge_buffer_frames_early = 7
+dash_attack_window_frames = 10
 parry_immunity_frames = 10
 default_weapon = ExtResource("2_fists")
 weapon_swap = ExtResource("3_swap")

@@ -108,6 +108,7 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - Apart from the Ultimate, **nothing can be canceled on whiff**.
 - **Any dodge can be canceled into a Super** (either one), at any point of the dodge. This also makes A + X reliable (see [controls.md](controls.md)).
 - **Heavy attacks cancel into Supers** on contact, like into Specials.
+- **Dash attacks**: the **medium attack** cancels the **last 10 frames of a dodge** (see [Dodge](#dodge-a)). Even on whiff: the dodge hits nothing.
 - **Projectile heavies** (Wand, Staff, Catalyst, bow): their AF is over before the projectile lands, so the projectile's contact (hit or block) opens the cancel into Specials and Supers for the rest of the heavy.
 - **A Super or the Ultimate replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Stamina and Mana are given back, since it never came out.
 
@@ -135,6 +136,14 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 - **The dodge has 0 SF: i-frames start on its very first frame.**
 - The dodge's **total length is fixed**. **Precision adds AF (i-frames) up to a cap**, and RF is whatever frames remain.
   - Example: 20 frames total. If Precision gives 10 AF, RF is 10 (`0 / 10 / 10`).
+
+### Dash attack
+Built 2026-10-15 (the user: "the game is a bit slow").
+- **The medium attack can be pressed during the last 10 frames of a dodge** (`SimConfig.dash_attack_window_frames`, a variable). It **cancels what is left of the dodge** (its RF, and any of Precision's extra i-frames that fall in the window) and **skips its own SF**: it starts on its first AF frame, so its hitbox is out on the frame it comes out. With the default dodge (`0 / 10 / 10`) the window is exactly the dodge's RF.
+- The medium's SF movement is skipped with its SF (e.g. the Fists hook's 20 px step): the dodge already carried the fighter in.
+- Every weapon's medium works, and dual wielding uses the off hand's medium, as usual. Only the medium: the other buttons still wait for the dodge to end (pressed early, they're buffered like any input; so is the medium, which then comes out as the window opens).
+- **It can start a gatling**: it's a medium like any other, so pressing medium again during its AF on contact gives the heavy. It costs the medium's normal Stamina.
+- **Proposed**: the 10-frame window (the user's number) applies to every weapon class; the AI uses it (see [Enemy AI](#enemy-ai)).
 
 ## Resources
 
@@ -194,6 +203,7 @@ The data is in `data/statuses/`. The arena tints a fighter toward the status's c
   - **Combos**: on contact, may gatling into the next attack. A heavy that hits may cancel into a Special that reaches (`special_combo_percent`, 0 for the Brigand); with no cancel, it links the hardest weapon attack that still starts within the target's hitstun.
   - **Reactions**: it needs to see an attack's SF for a number of frames (its reaction time) before it can parry or dodge it. Fast attacks can't be reacted to; slow ones (heavies) can. It can also punish a whiffed attack's RF with its fastest attack in range.
   - **Projectiles** (the Versus profile): it may parry or dodge a projectile that will reach it within `projectile_warning_ticks`, and it lines up on one of the 8 lines before firing one.
+  - **Dash attacks** (**Proposed**): when picking its next attack, it may **dash in** instead (`dash_in_percent`, 25): it walks in until a dodge toward the target ends with it inside the medium's reach, dodges, then dash attacks. After a sidestep, it may dash attack too (`dash_attack_percent`, 50); planning one, it sidesteps diagonally forward instead of straight aside so the target stays in reach.
   - **Retreat**: below a Stamina threshold, it backs off until it has recovered.
   - **Supers and Ultimate** (when its gauge allows): it may end a heavy that lands with a melee Super, answer an attack it sees coming with a Super (invulnerable during SF) as a reversal, fire a projectile Super from range, use the Ultimate when the target is within its dash, and follow up when its own Super or Ultimate leaves the target in hitstun (the hardest attack that still combos). It picks Supers by what they do (melee or projectile), not by slot.
 - Random choices use a seeded random number generator inside the sim, so the AI stays deterministic (rollback-ready).

@@ -5,7 +5,7 @@ extends RefCounted
 ## to it (Stamina, buffer, cancels, poise). Random choices use the sim's seeded
 ## RNG, so the AI stays deterministic.
 
-enum Mode { IDLE, APPROACH, SPACING, RETREAT, ATTACK, COMBO, DEFEND, PUNISH, SUPER, FOLLOW_UP }
+enum Mode { IDLE, APPROACH, SPACING, RETREAT, ATTACK, COMBO, DEFEND, PUNISH, SUPER, FOLLOW_UP, DASH_IN }
 
 
 static func think(sim: CombatSim, i: int) -> SimInput:
@@ -34,6 +34,16 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# Mid-attack, once it made contact: a heavy may end in a melee Super;
 	# anything else may gatling, by pressing the chain's first attack again.
 	if f.status == FighterState.Status.ACTION:
+		# Mid-dodge: a dash attack (the medium) at its end, if it planned one
+		# when it dodged (see _defend and the dash-in).
+		if f.action.kind == ActionData.Kind.DODGE:
+			var m := w.medium_attack
+			if (f.ai_dash_attack and m and sim.in_dash_attack_window(f)
+					and gap <= reach_of(m, f.stats.body_radius) and _affordable(sim, f, m)):
+				f.ai_dash_attack = false
+				f.ai_mode = Mode.ATTACK
+				_press(sim, input, m, f, toward)
+			return input
 		if f.action.is_gauge_move:
 			f.ai_followup_armed = true
 		if (f.action.kind == ActionData.Kind.ATTACK and f.contact
@@ -140,12 +150,26 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			_start_attack(sim, f, input, ranged, toward)
 			return input
 
-	# Pick an attack, close in until it reaches, then press it.
+	# Pick an attack, close in until it reaches, then press it. Or dash in:
+	# close in until a dodge toward the target ends with it in the medium's
+	# reach, dodge, then dash attack.
 	if f.ai_intent == null:
 		f.ai_intent = _pick_attack(sim, w, p)
+		if (f.ai_intent and f.stats.dodge and w.medium_attack and gap > dash_in_reach(f, w) / 2
+				and sim.roll_percent() < p.dash_in_percent):
+			f.ai_intent = f.stats.dodge
 	var a := f.ai_intent
 	if a == null:
 		f.ai_mode = Mode.IDLE
+		return input
+	if a.kind == ActionData.Kind.DODGE:
+		if gap > dash_in_reach(f, w) - p.reach_margin:
+			f.ai_mode = Mode.APPROACH
+			input.move_dir = toward
+		elif f.stamina_milli >= sim.stamina_cost_milli(f, a) + sim.stamina_cost_milli(f, w.medium_attack):
+			_start_attack(sim, f, input, a, toward)
+			f.ai_mode = Mode.DASH_IN
+			f.ai_dash_attack = true
 		return input
 	if gap > reach_of(a, f.stats.body_radius) - p.reach_margin:
 		f.ai_mode = Mode.APPROACH
@@ -211,6 +235,11 @@ static func _hardest_link(sim: CombatSim, f: FighterState, t: FighterState, w: W
 	return best
 
 
+## How far a dash-in reaches: the dodge's distance plus the medium's reach.
+static func dash_in_reach(f: FighterState, w: WeaponData) -> int:
+	return f.stats.dodge.move_distance + reach_of(w.medium_attack, f.stats.body_radius)
+
+
 ## Sets the button that starts `a`, and the direction to do it in.
 static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterState, dir: int) -> void:
 	input.move_dir = dir
@@ -264,8 +293,11 @@ static func _defend(sim: CombatSim, f: FighterState, input: SimInput, w: WeaponD
 		return true
 	if roll < p.parry_percent + p.dodge_percent and f.stats.dodge and _affordable(sim, f, f.stats.dodge):
 		f.ai_mode = Mode.DEFEND
-		# Sidestep: perpendicular to the target, to a random side.
-		var side := 2 if sim.roll_percent() < 50 else Facing.COUNT - 2
+		# Sidestep: perpendicular to the target, to a random side. Planning a
+		# dash attack out of it: diagonally forward, to stay in its reach.
+		f.ai_dash_attack = sim.roll_percent() < p.dash_attack_percent
+		var step := 1 if f.ai_dash_attack else 2
+		var side := step if sim.roll_percent() < 50 else Facing.COUNT - step
 		_press(sim, input, f.stats.dodge, f, (toward + side) % Facing.COUNT)
 		return true
 	return false

@@ -10,6 +10,9 @@ extends Resource
 @export var input_buffer_frames_early := 4
 ## The dodge gets a longer buffer, like dashes and wakeup reversals in SF6.
 @export var dodge_buffer_frames_early := 7
+## Dash attacks: the medium attack can be pressed in this many last frames of
+## the dodge. It cancels the rest of the dodge and skips its own SF.
+@export var dash_attack_window_frames := 10
 ## After a successful parry, the parrier is immune for its blockstun plus
 ## this many frames, so it can counter out of the parry.
 @export var parry_immunity_frames := 10

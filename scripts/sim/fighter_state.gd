@@ -124,6 +124,8 @@ var ai_recovering := false
 var ai_defend_serial := 0
 var ai_punish_serial := 0
 var ai_combo_serial := 0
+## The AI dash attacks at the end of its current dodge.
+var ai_dash_attack := false
 ## Set during the AI's own Super or Ultimate: once free, it may follow up.
 var ai_followup_armed := false
 
