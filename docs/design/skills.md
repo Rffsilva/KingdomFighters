@@ -202,6 +202,54 @@ New Skills in bold. Attack Skills (Ranged) deal a percent of the held weapon's d
 | **Eye of the Storm** | Ultimate, Holy | 14 / 30 / 0 → 2 / 4 / 30 | 3 bars | 5 × 3 + 30 | A storm whirls around the Monk and **pulls everything in** (radius 140, −12 every 6 frames), then **Harvest of Heaven** reaps all around (radius 120, push 120) | Prec 35 / Spirit 35 |
 | **Nirvana Rush** | Ultimate, Ranged | 6 / 20 / 30 | 3 bars | 5 × 55% (5 × 7) | **Dashes up to 180 px**, stops on contact, into a flurry every 4 frames; on contact, **Nirvana** for 10 s: **+1 poise**, costs −25% | Prec 25 / Spirit 20 |
 
+
+### Fencer preset (Proposed, 2026-10-15)
+The third preset: a duelist who is **never where the hit lands**. Light armor, a rapier and a hand crossbow for the duel, a recurve for the hunt; cheap, fast, repeatable Skills, reversals and dashes through the opponent. Every Skill is **Ranged** (it needs the Rapier, Crossbow or Bow in hand) or **Neutral**. Lunge (Melee) doesn't work with these weapons, so the Fencer has its own Ranged Flèche. Everything here is **Proposed**.
+
+| | Fencer |
+|---|---|
+| **Stats** | Prec 65, Dex 40, End 30, Carry Weight 10 |
+| **Totals** | Health, Mana and Stamina like the Barbarian (same Endurance) |
+| **Armor** | Duelist set (untyped stand-in for Duelist armor): defense 10 |
+| **Weight / capacity** | 18 / 61 |
+| **Set 1** | Silverthorn Rapier + Wasp Hand Crossbow (the duel) |
+| Specials | **Flèche**, **Riposte**, **Passata Sotto** |
+| Supers, Ultimate | **Thousand Cuts**, **Bolt Storm**; **Perfect Duel** |
+| **Set 2** | Galewing Recurve (the hunt) |
+| Specials | Pinning Shot, **Heartseeker**, **Arrow Rain** |
+| Supers, Ultimate | **Arrow Storm**, **Gale Arrow**; **Deadeye** |
+| **Also learned** | **Snap Shot**, Retreating Shot, **Feint Step**, **En Garde**; **Twin Fangs**, **Afterimage**; **Arrow Eclipse** |
+
+Damage below is at 0 stats with the Fencer's weapons (15 for set 1, 18 for the bow); Ranged Skills deal a percent of the weapon in hand, and set 1's two Ranged weapons combine for its Skills.
+
+| Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
+|---|---|---|---|---|---|---|---|
+| **Flèche** | Ranged | 7 / 3 / 16 | 15 | 10 | 80% (12) | Medium | A running thrust: **100 px**, stops on contact. Hitstun 26 = +8 on hit, **links a Quick Thrust**. Cheap and repeatable |
+| **Riposte** | Ranged | 4 / 3 / 30 | 25 | 14 | 160% (24) | Heavy | The counter: **invulnerable during its SF** (5 frames), a fast thrust (reach 46), push 60. RF 30: punished if it whiffs. The closest fit to a counter stance (a stance that waits for a hit would be a new mechanic) |
+| **Passata Sotto** | Ranged | 6 / 10 / 18 | 30 | 14 | 90% (14) | Medium | Ducks under and **through** the target (120 px, invulnerable frames 4 to 11) with a low cut on the way; ends behind it, hitstun 32 (+7) |
+| **Snap Shot** | Ranged | 6 / 2 / 12 | 12 | 8 | 70% (11) | Light | A quick bolt (900 px/s, 450 px). The cheapest shot |
+| **Feint Step** | Neutral | 2 / 8 / 10 | 15 | 8 | | | Steps **90 px back**, **invulnerable** for its SF and AF. Hits nothing |
+| **En Garde** | Neutral | 14 / 4 / 14 | 35 | 10 | | | **En Garde** buff for 8 s: attacks and Specials **20% faster** (SF and RF), **+15% movement**. Hits nothing |
+| **Heartseeker** | Ranged | 20 / 2 / 24 | 40 | 15 | 2 × 110% (2 × 20) | Heavy | A piercing arrow (780 px/s, 585 px): hits **twice**, 4 frames apart. Push 30 |
+| **Arrow Rain** | Ranged | 18 / 2 / 20 | 30 | 12 | 3 × 45% (3 × 8) | Medium | Arrows fall on a spot **150 px ahead** (radius 34), 3 hits every 8 frames. Misses anything close |
+
+| Super | Type | SF / AF / RF | Damage | What it does |
+|---|---|---|---|---|
+| **Thousand Cuts** | Ranged | 8 / 24 / 0 → 3 / 4 / 30 | 6 × 25% + 100% (6 × 4 + 15) | Steps in 30 px and thrusts every 4 frames, then a finishing lunge that sends the target **100 px** away |
+| **Afterimage** | Ranged | 8 / 18 / 24 | up to 3 × 70% (3 × 11) | Dashes **140 px through** the target, cutting every 6 frames, and ends behind it |
+| **Bolt Storm** | Ranged | 14 / 2 / 30 | 6 × 40% (6 × 6) | A **stream of bolts** (800 px/s, 533 px, radius 14) that hits up to 6 times (every 3 frames), push 40 |
+| **Twin Fangs** | Ranged | 10 / 2 / 4 → 4 / 2 / 26 | 2 × 120% (2 × 18) | Two arrows in a row (800 px/s, 533 px); the second pushes 40 |
+| **Arrow Storm** | Ranged | 16 / 2 / 28 | 5 × 40% (5 × 7) | A volley comes down on a spot **170 px ahead** (radius 56), hitting every 6 frames |
+| **Gale Arrow** | Ranged | 12 / 2 / 32 | 4 × 55% (4 × 10) | A **wind-wrapped arrow** (700 px/s, 525 px, radius 18) that hits up to 4 times (every 4 frames), push 60 |
+
+| Ultimate | Type | SF / AF / RF | Damage | What it does |
+|---|---|---|---|---|
+| **Perfect Duel** | Ranged | 6 / 14 / 0 → 2 / 30 / 0 → 4 / 4 / 30 | 60% + 6 × 30% + 120% (9 + 30 + 18) | A **170 px dash-in** that stops on contact (hitstun 60), then a cinematic **flurry** (every 5 frames) and a **finishing thrust** (push 120). The closest fit to the planned timed counter (a counter that triggers on being hit is a new mechanic) |
+| **Deadeye** | Ranged | 12 / 4 / 24 | 150% (27) | One perfect arrow (1000 px/s, 667 px, hitstun 50, push 80), then the **Deadeye** buff, hit or miss: 20 s, costs −50%, attacks and Specials **25% faster**, +10% movement, **+3 damage** on every hit |
+| **Arrow Eclipse** | Ranged | 16 / 4 / 30 | 6 × 50% (6 × 9) | Arrows blot out the sky over a **huge area** 160 px ahead (radius 100), hitting every 6 frames |
+
+Arm motions: new `rapier_thrust`, `rapier_lunge`, `rapier_flurry`, `riposte`, `crossbow_swipe`, `crossbow_shot`, `crossbow_heavy`, `en_garde` and `bow_sky` in `art/human/rig.tres`. The Fencer's buffs show the default (Rage) aura until their colors are picked.
+
 Requirements of every Skill are in [balance.md](../content/balance.md).
 
 ### Crusader preset (2026-10-15)

@@ -162,7 +162,34 @@ attack_motions = {
 &"thunder_mantra": "sky",
 &"eye_of_the_storm": "spin",
 &"eye_of_the_storm_reap": "reap_leap",
-&"nirvana_rush": "barrage"
+&"nirvana_rush": "barrage",
+&"silverthorn_rapier_light": "rapier_thrust",
+&"silverthorn_rapier_medium": "rapier_lunge",
+&"silverthorn_rapier_heavy": "rapier_flurry",
+&"wasp_crossbow_light": "crossbow_swipe",
+&"wasp_crossbow_medium": "crossbow_shot",
+&"wasp_crossbow_heavy": "crossbow_heavy",
+&"fleche": "rapier_lunge",
+&"riposte": "riposte",
+&"passata_sotto": "dash",
+&"snap_shot": "crossbow_shot",
+&"feint_step": "dash",
+&"en_garde": "en_garde",
+&"heartseeker": "bow_power",
+&"arrow_rain": "bow_sky",
+&"thousand_cuts": "rapier_flurry",
+&"thousand_cuts_finisher": "rapier_lunge",
+&"afterimage": "dash",
+&"bolt_storm": "crossbow_shot",
+&"twin_fangs": "bow_shot",
+&"twin_fangs_second": "bow_shot",
+&"arrow_storm": "bow_sky",
+&"gale_arrow": "bow_power",
+&"perfect_duel": "rapier_lunge",
+&"perfect_duel_flurry": "rapier_flurry",
+&"perfect_duel_finisher": "rapier_lunge",
+&"deadeye": "bow_power",
+&"arrow_eclipse": "bow_sky"
 }
 motions = {
 "forward": {"windup": Vector3(-0.4, 0.2, -0.6), "strike": [Vector3(1, 0, 0.05)]},
@@ -229,6 +256,15 @@ motions = {
 "palm_strike": {"both": true, "windup": Vector3(-0.3, 0.3, 0.1), "strike": [Vector3(1, 0, 0.15)]},
 "reap_cut": {"wrist": 0.4, "windup": Vector3(-0.2, 0.9, 0.5), "strike": [Vector3(1, 0, 0), Vector3(0.4, -0.9, -0.2)]},
 "reap_sweep": {"wrist": 0.5, "windup": Vector3(-0.5, 1, 0.1), "strike": [Vector3(1, 0.1, -0.1), Vector3(0.1, -1, -0.2)]},
-"reap_leap": {"wrist": 0.2, "windup": Vector3(-0.7, 0.3, 0.9), "strike": [Vector3(0.9, 0, -0.4), Vector3(0.6, -0.7, -0.7)]}
+"reap_leap": {"wrist": 0.2, "windup": Vector3(-0.7, 0.3, 0.9), "strike": [Vector3(0.9, 0, -0.4), Vector3(0.6, -0.7, -0.7)]},
+"rapier_thrust": {"windup": Vector3(-0.3, 0.1, 0.1), "strike": [Vector3(1, 0, 0.05)]},
+"rapier_lunge": {"windup": Vector3(-0.8, 0.25, 0.15), "strike": [Vector3(1, 0, 0)]},
+"rapier_flurry": {"windup": Vector3(-0.5, 0.15, 0.1), "strike": [Vector3(1, 0, 0.1), Vector3(0.6, 0.1, 0), Vector3(1, -0.15, 0.05), Vector3(0.6, 0.1, 0), Vector3(1, 0.15, 0)]},
+"riposte": {"windup": Vector3(0.3, -0.4, 0.35), "strike": [Vector3(1, 0, 0.1)]},
+"crossbow_swipe": {"wrist": 0.5, "windup": Vector3(-0.2, 0.8, 0.2), "strike": [Vector3(1, 0, 0), Vector3(0.4, -0.8, 0)]},
+"crossbow_shot": {"windup": Vector3(0.6, 0, 0.15), "strike": [Vector3(1, 0, 0.1)]},
+"crossbow_heavy": {"windup": Vector3(0.4, 0.1, 0.35), "strike": [Vector3(1, 0, 0.2)]},
+"en_garde": {"windup": Vector3(0.2, 0.3, 0.6), "strike": [Vector3(1, 0, 0.25)]},
+"bow_sky": {"off": Vector3(0.6, 0, 0.8), "windup": Vector3(0.3, -0.5, 0.6), "strike": [Vector3(-0.3, 0.4, 0.7)]}
 }
-off_hand_held = Array[StringName]([&"hunting_bow"])
+off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve"])

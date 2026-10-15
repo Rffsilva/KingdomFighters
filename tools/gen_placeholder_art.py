@@ -915,6 +915,7 @@ def main():
     __import__("placeholder_art_crusader").main()
     __import__("placeholder_art_gladiator").main()
     __import__("placeholder_art_monk").main()
+    __import__("placeholder_art_fencer").main()
 
 
 if __name__ == "__main__":

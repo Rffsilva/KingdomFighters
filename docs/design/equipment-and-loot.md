@@ -38,6 +38,9 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Colosseum Halberd (Halberds, two-handed) | Melee and Ranged | 21 | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 | 10 |
 | Dawnfist Wraps (Spirit Fists) | Ranged and Holy | 13 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 2 |
 | Windreaper (Scythe, two-handed) | Ranged and Holy | 15 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 8 |
+| Silverthorn Rapier (Fencer, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 3 |
+| Wasp Hand Crossbow (Fencer, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 4 |
+| Galewing Recurve (Fencer, 2H) _Proposed_ | Ranged | 18 | Ranged: Prec 100, Dex 30 | 3 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
@@ -215,6 +218,31 @@ The Monk preset's set 2 and the first **Scythe**: the family's shared move set l
 
 Gatling: cut hitstun 18 covers the sweep's SF 13, the sweep's 28 covers the reap's SF 20.
 
+### Silverthorn Rapier (Ranged, one-handed): the Rapiers' move set
+The Fencer preset's main hand and the first Rapier: it builds the family's move set (`data/weapons/silverthorn_rapier/`, reused by every later Rapier). A needle blade under a swept silver hilt. Fast and long for its speed, with the **best parry in the game** (decided for Rapiers: fewer SF, more AF, fewer RF than any other parry). Its thrusts are **Ranged** attacks (Precision scaling, Ranged Skills), still melee hits. Frame data **Proposed** (2026-10-15).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Quick Thrust (RB) | 4 / 2 / 7 | 10 | 9 | 14 / 5 | 42 (half width 10, proximity lock 50) | Push 6 |
+| Advancing Thrust (LB) | 9 / 3 / 12 | 15 | 15 | 22 / 7 | 44 (half width 12) | Steps in 40 px, push 10 |
+| Thrust Flurry (RT) | 12 / 10 / 18 | 20 | 3 × 8 | 28 / 12 | 50 (half width 14) | **Hits every 4 frames** (3 hits, 50% each), push 4 per hit |
+| Rapier Parry (LT) | **1 / 12 / 3** | 8 | | | | The best parry (next best: Fists 2 / 10 / 4) |
+
+### Wasp Hand Crossbow (Ranged, one-handed): the Crossbows' move set
+The Fencer preset's off hand and the first Crossbow: it builds the family's move set (`data/weapons/wasp_crossbow/`). A small hand crossbow, fast and linear, **no reload**: a stock swipe up close, then a bolt per shot (bolts don't pierce). Frame data **Proposed** (2026-10-15).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Stock Swipe (RB) | 5 / 3 / 8 | 11 | 9 | 14 / 5 | 34 (half width 16, proximity lock 45) | Push 6. Melee only |
+| Snap Bolt (LB) | 8 / 2 / 12 | 14 | 15 | 22 / 7 | Bolt 900 px/s, 30 frames (450 px), radius 6; melee 40 | Push 10 |
+| Heavy Bolt (RT) | 16 / 2 / 22 | 20 | 23 | 30 / 14 | Bolt 1000 px/s, 32 frames (533 px), radius 8; melee 48 | Push 36 |
+| Crossbow Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+**Rapier and crossbow** (the Fencer's set 1: Rapier main hand, Crossbow off hand): Quick Thrust → Snap Bolt → Thrust Flurry (thrust hitstun 14 covers the bolt's SF 8; the bolt's 22 covers the flurry's SF 12). The other way round (Crossbow main, Rapier off) also combos: Stock Swipe → Advancing Thrust → Heavy Bolt (14 covers 9; 22 covers 16). From the off hand the Snap Bolt combos with every one-handed main hand built so far (War Hammer: 22 vs 20 + 2).
+
+### Galewing Recurve (Ranged, two-handed)
+The Fencer preset's second set: a pale ash recurve with a teal grip and white feather charms. **Reuses the Hunting Bow's moves** (the Bows' move set: Quick Shot, Aimed Shot, Power Shot, Bow Parry) at the table's base damage **18** (the Hunting Bow keeps its old 10 until the retune, so the Recurve hits 80% harder).
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
@@ -298,6 +326,17 @@ The full set gives 20 defense (about 29% less damage) for 28 weight.
 | Pilgrim's Trousers | Pants | 3 | 2 |
 
 The full set gives 10 defense (about 17% less damage, like leather) for 8 weight. The look: a saffron headband with fluttering tails and a gold sun mark, white hand wraps with a loop of prayer beads, saffron robes over one shoulder with a big string of prayer beads, and baggy trousers with wrapped shins.
+
+- **Duelist set (untyped, Normal rarity)**: the Fencer preset's armor. A wine-red plumed hat, black fencing gloves, a teal doublet with a ruff and a short cape, teal breeches in tall boots. **Untyped** (no requirement) as a **stand-in until the Duelist armor type (Precision, Glancing Blows) is built**; light tier like leather. **Proposed** numbers (2026-10-15):
+
+| Piece | Slot | Defense | Weight |
+|---|---|---|---|
+| Duelist's Plumed Hat | Helm | 2 | 1 |
+| Duelist's Fencing Gloves | Gloves | 1 | 1 |
+| Duelist's Doublet | Chest | 4 | 4 |
+| Duelist's Breeches | Pants | 3 | 2 |
+
+The full set gives leather's 10 defense (about 17% less damage) for 8 weight instead of 11: a duelist dresses to move.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

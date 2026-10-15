@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_crossbow/heavy_bolt.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wasp_crossbow_heavy"
+display_name = "Heavy Bolt"
+kind = 0
+startup = 16
+active = 2
+recovery = 22
+stamina_cost = 20
+damage_percent = 150
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 12
+reach = 48
+half_width = 12
+push_distance = 36
+push_frames = 10
+gatling_slot = 3
+projectile = ExtResource("2_projectile")

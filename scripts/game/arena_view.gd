@@ -52,10 +52,20 @@ const ACTION_DAMAGE_TYPES := {
 	&"sunfall_palm": &"holy", &"reapers_tempest": &"slash", &"ninth_heaven_gale": &"slash",
 	&"skyward_dragon": &"lightning", &"thunder_mantra": &"lightning", &"eye_of_the_storm": &"slash",
 	&"eye_of_the_storm_reap": &"holy", &"nirvana_rush": &"lightning",
+	&"silverthorn_rapier_light": &"pierce", &"silverthorn_rapier_medium": &"pierce",
+	&"silverthorn_rapier_heavy": &"pierce", &"wasp_crossbow_light": &"pierce",
+	&"wasp_crossbow_medium": &"pierce", &"wasp_crossbow_heavy": &"pierce", &"fleche": &"pierce",
+	&"riposte": &"pierce", &"passata_sotto": &"pierce", &"snap_shot": &"pierce", &"heartseeker": &"pierce",
+	&"arrow_rain": &"pierce", &"thousand_cuts": &"pierce", &"thousand_cuts_finisher": &"pierce",
+	&"afterimage": &"pierce", &"bolt_storm": &"pierce", &"twin_fangs": &"pierce",
+	&"twin_fangs_second": &"pierce", &"arrow_storm": &"pierce", &"gale_arrow": &"pierce",
+	&"perfect_duel": &"pierce", &"perfect_duel_flurry": &"pierce", &"perfect_duel_finisher": &"pierce",
+	&"deadeye": &"pierce", &"arrow_eclipse": &"pierce",
 }
 ## Projectiles drawn as arrows (a shaft and a head) instead of a glowing ball.
 const ARROWS := [&"hunting_bow_light", &"hunting_bow_medium", &"hunting_bow_heavy", &"retreating_shot",
-	&"pinning_shot"]
+	&"pinning_shot", &"wasp_crossbow_medium", &"wasp_crossbow_heavy", &"snap_shot", &"heartseeker",
+	&"twin_fangs", &"twin_fangs_second", &"deadeye"]
 ## Multi-hit projectiles at least this fast (px/s) are drawn as beams, with a trail.
 const BEAM_MIN_SPEED := 300
 ## Buff auras by buff id: a damage type, or a buff color of the ArtStyle.
