@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"greatmaul_heavy"
+display_name = "Maul Smash"
+kind = 0
+startup = 30
+active = 7
+recovery = 36
+stamina_cost = 32
+damage_percent = 167
+hitstun = 40
+blockstun = 20
+poise = 2
+hitstop = 16
+reach = 94
+half_width = 34
+push_distance = 45
+push_frames = 12
+gatling_slot = 3

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ArtStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/art_style.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://art/fonts/Cinzel.ttf" id="2_font"]
+
+[resource]
+script = ExtResource("1_script")
+title_font = ExtResource("2_font")

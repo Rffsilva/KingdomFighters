@@ -8,7 +8,10 @@ extends RefCounted
 ## Legs, body and head are drawn for 5 directions; W, SW and NW mirror E, SE
 ## and NE. Arms are posed by code: each pose is a direction in 3D (forward,
 ## outward, up) projected into the isometric view, so one animation works in
-## all 8 facings and follows the action's frame data.
+## all 8 facings and follows the action's frame data. Each attack plays an arm
+## motion from the rig's library (`SpriteRig.motions`). Two-handed weapons
+## are held with both hands: the off hand grips the shaft below the main
+## hand (a bow is held in the off hand while the main hand draws).
 
 ## Facing index -> [drawn direction, mirrored].
 const DIRECTIONS := [
@@ -22,61 +25,225 @@ const GUARD := Vector3(0.6, 0.15, -0.6)
 const REST := Vector3(0.1, 0.25, -1.0)
 const WIND_BACK := Vector3(-0.4, 0.2, -0.6)
 const EXTENDED := Vector3(1.0, 0.0, 0.05)
-const OUT_WIDE := Vector3(0.1, 1.0, 0.0)
-const ACROSS := Vector3(0.9, -0.35, 0.0)
-const RAISED := Vector3(-0.2, 0.1, 1.0)
-const DOWN_SWING := Vector3(0.9, 0.0, -0.45)
 const BLOCK := Vector3(0.6, -0.15, 0.6)
 const TUCK := Vector3(0.2, 0.3, -0.9)
 const REELING := Vector3(-0.5, 0.4, -0.5)
-const LOW := Vector3(0.3, 0.15, -1.0)
-const OVERHEAD := Vector3(0.35, 0.0, 1.0)
-const TRAILING := Vector3(-0.8, 0.3, -0.25)
 
 ## The main hand (right) and the off hand (left).
 const RIGHT := 1
 const LEFT := -1
 
 var rig: SpriteRig
+## The swing smear's color for the next fighter drawn (the view sets it from
+## the move's damage type); the rig's trail color when left unset.
+var trail_color := Color(0, 0, 0, 0)
 var _textures := {}
+## Per fighter (instance id): {tick, poses, lean}, eased from tick to tick.
+var _anim_state := {}
+## The hand holding the butt of a two-handed weapon in the fighter being
+## drawn: the main hand, or the off hand when it is nearer the camera.
+var _lead := RIGHT
 
 
 func _init(sprite_rig: SpriteRig) -> void:
 	rig = sprite_rig
 
 
-## Draws `f` with its feet at `feet`. `y_scale` is the view's vertical squash
-## and `walk_frame` the legs' frame.
+## Draws `f` with its feet at `feet`. `y_scale` is the view's vertical squash,
+## `walk_ticks` how long it has been walking (0 = standing) and `tick` the
+## sim's tick, which drives breathing and eases poses from tick to tick.
 func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
-		y_scale: float, walk_frame: int, tint: Color) -> void:
-	var dir: String = DIRECTIONS[f.facing][0]
-	var mirror := -1.0 if DIRECTIONS[f.facing][1] else 1.0
+		y_scale: float, walk_ticks: int, tick: int, tint: Color) -> void:
+	var facing := _draw_facing(f)
+	var dir: String = DIRECTIONS[facing][0]
+	var mirror := -1.0 if DIRECTIONS[facing][1] else 1.0
 	var s := f.stats
+	var anim := _animate(f, facing, walk_ticks, tick)
+	var wrist: float = anim.wrist
+	var squash: Vector2 = anim.squash
+	# Body and head move together; the head leans a bit further.
+	var body_shift: Vector2 = anim.body
+	var head_shift: Vector2 = anim.head
 
+	# A two-handed weapon is held at the butt by the hand nearer the camera,
+	# so both hands stay in view: facing left, the hands swap roles.
+	var gripping := _grips_with_both_hands(f)
+	_lead = RIGHT
+	if gripping and Facing.VECTORS[facing].x < 0:
+		_lead = LEFT
 	var arms := []
 	for side in [LEFT, RIGHT]:
-		arms.append(_arm_geometry(f, side, feet, y_scale))
+		var pose: Vector3 = anim.poses[side * _lead]
+		arms.append(_arm_geometry(facing, side, pose, feet + body_shift, squash, y_scale, wrist))
+	# Drawing order: a two-handed grip draws the butt hand (and the shaft)
+	# first, so the front hand closes over the shaft.
+	var order := arms
+	if gripping:
+		var lead_arm: Dictionary = arms[1] if _lead == RIGHT else arms[0]
+		var front_arm: Dictionary = arms[0] if _lead == RIGHT else arms[1]
+		_grip_shaft(front_arm, lead_arm, y_scale, wrist)
+		order = [lead_arm, front_arm]
+	# A shield in use (a bash, a block, a parry) is brought in front of the
+	# body, so it reads even on the far side.
+	if f.status == FighterState.Status.ACTION or f.status == FighterState.Status.BLOCKSTUN:
+		for arm in arms:
+			var held := _held_in(f, arm.side)
+			if held and held.is_shield and (f.status == FighterState.Status.BLOCKSTUN
+					or _swing_side(f, f.action) * _lead == arm.side):
+				arm.depth = maxf(arm.depth, 0.0)
 	# Arms reaching away from the camera go behind the body.
-	for arm in arms:
+	for arm in order:
 		if arm.depth < 0.0:
 			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
 
-	var legs := "legs_%s_%d" % [dir, walk_frame]
-	_draw_part(canvas, legs, s.pants, feet, mirror, tint)
-	_draw_part(canvas, "body_" + dir, s.chest, feet - Vector2(0, rig.hip_height), mirror, tint)
-	_draw_part(canvas, "head_" + dir, s.helm, feet - Vector2(0, rig.neck_height), mirror, tint)
+	var frame := 0
+	if walk_ticks > 0:
+		frame = 1 + (walk_ticks / rig.walk_frame_ticks) % rig.walk_frames
+	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint)
+	_draw_part(canvas, "body_" + dir, s.chest, feet - Vector2(0, rig.hip_height * squash.y) + body_shift,
+		mirror, squash, tint)
+	_draw_part(canvas, "head_" + dir, s.helm, feet - Vector2(0, rig.neck_height * squash.y) + head_shift,
+		mirror, squash, tint)
 
-	for arm in arms:
+	for arm in order:
 		if arm.depth >= 0.0:
 			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
 	canvas.draw_set_transform(Vector2.ZERO)
+	_draw_trail(canvas, f, arms, feet, tick)
+
+
+## A smear behind the swinging weapon (or fist) through AF, fading after it:
+## the band swept between grip and tip over the last few ticks.
+func _draw_trail(canvas: CanvasItem, f: FighterState, arms: Array, feet: Vector2, tick: int) -> void:
+	var st: Dictionary = _anim_state[f.get_instance_id()]
+	var trail: Array = st.get("trail", [])
+	if st.get("trail_tick", -1) != tick:
+		st.trail_tick = tick
+		# Sampled from the wind-up on, so the first AF frame sweeps the whole swing.
+		var swinging := (f.status == FighterState.Status.ACTION and f.phase() != FighterState.Phase.RECOVERY
+				and f.action.kind == ActionData.Kind.ATTACK
+				and (f.action.has_melee_hitbox() or f.action.area_radius > 0))
+		if swinging:
+			var side := _swing_side(f, f.action) * _lead
+			var arm: Dictionary = arms[0] if arms[0].side == side else arms[1]
+			trail.append(_grip_and_tip(arm, _held_in(f, side), feet))
+			if trail.size() > rig.trail_length:
+				trail.pop_front()
+		elif not trail.is_empty():
+			trail.pop_front()
+		st.trail = trail
+	if f.status == FighterState.Status.ACTION and f.phase() == FighterState.Phase.STARTUP:
+		return
+	for k in range(1, trail.size()):
+		var a: Array = trail[k - 1]
+		var b: Array = trail[k]
+		var base := trail_color if trail_color.a > 0.0 else rig.trail_color
+		var color := Color(base, base.a * k / trail.size())
+		# Two triangles: a swept quad can twist, which a polygon can't take.
+		var colors := PackedColorArray([color, color, color])
+		canvas.draw_primitive(PackedVector2Array([feet + a[0], feet + a[1], feet + b[1]]), colors, PackedVector2Array())
+		canvas.draw_primitive(PackedVector2Array([feet + a[0], feet + b[1], feet + b[0]]), colors, PackedVector2Array())
+
+
+## Grip and tip of what the arm swings, relative to the feet.
+func _grip_and_tip(arm: Dictionary, weapon: WeaponData, feet: Vector2) -> Array:
+	var reach: Vector2 = arm.reach
+	var shoulder: Vector2 = arm.shoulder - feet
+	if weapon and not weapon.is_shield:
+		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
+		if tex:
+			var aim: Vector2 = arm.weapon
+			var grip := shoulder + reach * 0.85
+			var length := tex.get_height() * rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25)
+			return [grip + aim.normalized() * length * 0.3, grip + aim.normalized() * length]
+	return [shoulder + reach * 0.6, shoulder + reach * 1.1]
+
+
+## The fighter's motion this tick: arm poses, body and head offsets and
+## squash. Poses and lean ease toward their targets from one sim tick to
+## the next (snapping in AF), so state changes don't pop.
+func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) -> Dictionary:
+	var facing := Vector2(Facing.VECTORS[facing_index]) / Facing.SCALE
+	var along := Vector2(facing.x, facing.y * 0.5)
+	var p := f.phase() if f.status == FighterState.Status.ACTION else -1
+	var active := p == FighterState.Phase.ACTIVE
+
+	var targets := {LEFT: _pose(f, LEFT), RIGHT: _pose(f, RIGHT)}
+	# How much the wrist turns the weapon ahead: the motion's own value
+	# through SF and AF, back to normal over RF.
+	var wrist := 1.0
+	var motion := _motion_of(f)
+	if motion.has("wrist") and p != FighterState.Phase.RECOVERY:
+		wrist = motion.wrist
+	if f.status == FighterState.Status.FREE and walk_ticks > 0:
+		# Arms swing opposite each other while walking.
+		var swing := sin(PI * (walk_ticks + rig.walk_frame_ticks * 0.5) / (2.0 * rig.walk_frame_ticks)) * rig.walk_arm_swing
+		targets[LEFT] += Vector3(swing, 0, 0)
+		targets[RIGHT] -= Vector3(swing, 0, 0)
+
+	var lean := 0.0
+	match f.status:
+		FighterState.Status.HITSTUN:
+			lean = rig.lean_hit
+		FighterState.Status.BLOCKSTUN:
+			lean = rig.lean_block
+		FighterState.Status.ACTION:
+			if f.action.kind == ActionData.Kind.DODGE:
+				lean = rig.lean_active
+			elif f.action.kind in [ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+				lean = rig.lean_block
+			elif p == FighterState.Phase.STARTUP:
+				lean = rig.lean_startup
+			elif active:
+				lean = rig.lean_active
+
+	# Ease from last tick's state (render-only, kept per fighter).
+	var key := f.get_instance_id()
+	var st: Dictionary = _anim_state.get(key, {})
+	if st.is_empty() or st.tick > tick:
+		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist}
+	elif st.tick != tick:
+		var k := 1.0 if active else rig.pose_follow
+		for side in targets:
+			st.poses[side] = _blend(st.poses[side], targets[side], k)
+		st.lean = lerpf(st.lean, lean, k)
+		st.wrist = lerpf(st.get("wrist", wrist), wrist, k)
+		st.tick = tick
+	_anim_state[key] = st
+
+	var bob := 0.0
+	if walk_ticks > 0:
+		# Highest mid-step, lowest as each foot lands.
+		bob = rig.walk_bob * absf(sin(PI * (walk_ticks - rig.walk_frame_ticks * 0.5) / (2.0 * rig.walk_frame_ticks)))
+	elif f.status == FighterState.Status.FREE:
+		bob = rig.breathe_amount * (0.5 + 0.5 * sin(tick * rig.breathe_speed))
+
+	var squash := Vector2.ONE
+	if f.status == FighterState.Status.HITSTUN and f.hitstop_ticks > 0:
+		squash = Vector2(1.0 + rig.hit_squash, 1.0 - rig.hit_squash)
+	elif active and f.action_tick - f.action.startup < rig.stretch_ticks:
+		squash = Vector2(1.0 - rig.attack_stretch, 1.0 + rig.attack_stretch)
+
+	var lean_px: Vector2 = along * st.lean
+	return {
+		"poses": st.poses,
+		"body": lean_px - Vector2(0, bob * 0.6),
+		"head": lean_px * 1.5 - Vector2(0, bob),
+		"squash": squash,
+		"wrist": st.get("wrist", wrist),
+	}
 
 
 ## The weapon or shield held on `side` in the current weapon set: the
 ## main-hand weapon on the right, the off-hand one on the left (none next to a
 ## two-handed weapon).
-static func _held_in(f: FighterState, side: int) -> WeaponData:
+func _held_in(f: FighterState, side: int) -> WeaponData:
 	var main := f.main_hand()
+	if main and main.two_handed and _grips_with_both_hands(f):
+		return main if side == _lead else null
+	if main and main.two_handed and main.id in rig.off_hand_held:
+		# A bow is held in the off hand; the main hand draws the string.
+		return main if side == LEFT else null
 	if side == RIGHT:
 		return main
 	if main and main.two_handed:
@@ -84,19 +251,43 @@ static func _held_in(f: FighterState, side: int) -> WeaponData:
 	return f.off_hand()
 
 
+## True while the off hand grips the main-hand weapon: a two-handed weapon
+## (not a bow), unless the current move uses both hands on its own.
+func _grips_with_both_hands(f: FighterState) -> bool:
+	var main := f.main_hand()
+	if main == null or not main.two_handed or main.id in rig.off_hand_held:
+		return false
+	var motion := _motion_of(f)
+	return motion.is_empty() or not motion.get("both", false)
+
+
+## Moves the off arm so its hand grips the weapon's shaft, up the shaft from
+## the main hand. Worked out in 3D, so both hands stay on the shaft from
+## every facing; the main hand is pulled back toward the hip to make room.
+func _grip_shaft(off: Dictionary, main: Dictionary, y_scale: float, wrist: float) -> void:
+	# A shaft held in both hands stays nearer level, pointing ahead (less so
+	# in a swing that lets the weapon follow the arms).
+	var aim: Vector3 = (main.weapon_3d + main.forward_3d * rig.two_hand_level * wrist).normalized()
+	main.weapon = _project(aim * rig.arm_length, y_scale)
+	var main_hand: Vector3 = main.shoulder_3d + main.reach_3d * rig.two_hand_main_reach
+	var grip := main_hand + aim * rig.two_hand_grip
+	var off_reach: Vector3 = (grip - off.shoulder_3d).limit_length(rig.arm_length * rig.grip_stretch)
+	main.reach = _project(main.reach_3d * rig.two_hand_main_reach, y_scale)
+	off.reach = _project(off_reach, y_scale)
+	off.weapon = main.weapon
+	off.depth = off.shoulder_3d.y + off_reach.y * 0.5
+
+
 ## The arm that throws `a`: the left one for moves of the off-hand weapon or
 ## shield that the main hand doesn't provide, else the right one.
-static func _swing_side(f: FighterState, a: ActionData) -> int:
-	var off := _held_in(f, LEFT)
+func _swing_side(f: FighterState, a: ActionData) -> int:
 	var main := f.main_hand()
-	if off and _has_move(off, a) and not (main and _has_move(main, a)):
+	if main and main.two_handed:
+		return RIGHT
+	var off := _held_in(f, LEFT)
+	if off and off.has_move(a) and not (main and main.has_move(a)):
 		return LEFT
 	return RIGHT
-
-
-static func _has_move(w: WeaponData, a: ActionData) -> bool:
-	var counter: ActionData = w.defense.guard_counter if w.defense else null
-	return a in [w.light_attack, w.medium_attack, w.heavy_attack, w.defense, counter]
 
 
 ## Height of the top of the head above the feet, for things drawn above it.
@@ -110,7 +301,7 @@ func head_top() -> float:
 ## Draws a base part and, on top of it, the armor piece covering it (if any).
 ## Both are anchored at their bottom center.
 func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vector2,
-		mirror: float, tint: Color) -> void:
+		mirror: float, squash: Vector2, tint: Color) -> void:
 	var paths := ["%s/%s.png" % [rig.base_folder, file]]
 	if armor:
 		paths.append("%s/%s/%s.png" % [rig.armor_folder, armor.id, file])
@@ -118,28 +309,43 @@ func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vect
 		var tex := _texture(path)
 		if tex == null:
 			continue
-		canvas.draw_set_transform(bottom, 0.0, Vector2(rig.art_scale * mirror, rig.art_scale))
+		canvas.draw_set_transform(bottom, 0.0, Vector2(rig.art_scale * mirror, rig.art_scale) * squash)
 		canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, -tex.get_height()), tint)
 
 
 # --- Arms ---
 
-func _arm_geometry(f: FighterState, side: int, feet: Vector2, y_scale: float) -> Dictionary:
-	var facing := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
+func _arm_geometry(facing_index: int, side: int, pose: Vector3, feet: Vector2, squash: Vector2,
+		y_scale: float, wrist := 1.0) -> Dictionary:
+	var facing := Vector2(Facing.VECTORS[facing_index]) / Facing.SCALE
 	var forward := Vector3(facing.x, facing.y, 0.0)
 	# The fighter's right, on the ground plane (y points toward the camera).
 	var right := Vector3(-facing.y, facing.x, 0.0)
 	var up := Vector3(0, 0, 1)
 
-	var pose := _pose(f, side)
 	var reach := (forward * pose.x + right * side * pose.y + up * pose.z).normalized() * rig.arm_length
-	var shoulder := right * side * rig.shoulder_half_width + up * rig.shoulder_height
+	var shoulder := right * side * rig.shoulder_half_width * squash.x + up * rig.shoulder_height * squash.y
+	# The wrist turns the weapon forward and up from the arm, so a weapon in
+	# a lowered arm is held out in front, not dragged along the ground.
+	var dir := reach.normalized()
+	# An arm pulled back still points its weapon ahead (a cocked thrust).
+	# `wrist` scales that turn: a swing that lets the weapon follow the arm
+	# (an overhead smash) points it up in the wind-up and down at impact.
+	var ahead := (rig.weapon_forward + maxf(0.0, -dir.dot(forward))) * wrist
+	var weapon := (dir + forward * ahead + up * maxf(0.0, -dir.z) * rig.weapon_lift * wrist).normalized()
 	return {
 		"side": side,
 		"shoulder": feet + _project(shoulder, y_scale),
 		"reach": _project(reach, y_scale),
+		"weapon": _project(weapon * rig.arm_length, y_scale),
 		# How close to the camera the arm is, compared with the body's center.
 		"depth": shoulder.y + reach.y * 0.5,
+		# The same in 3D (from the feet), for the two-handed grip.
+		"shoulder_3d": shoulder,
+		"reach_3d": reach,
+		"weapon_3d": weapon,
+		"forward_3d": forward,
+		"feet": feet,
 	}
 
 
@@ -153,6 +359,15 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 	var scale := Vector2(rig.art_scale, rig.art_scale * foreshorten)
 	var origin: Vector2 = arm.shoulder
 
+	# A held weapon goes under the arm, so the mitten hand closes over its grip.
+	if weapon and not weapon.is_shield and not weapon.id in rig.off_hand_held:
+		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
+		if tex:
+			var aim: Vector2 = arm.weapon
+			var aim_scale := Vector2(rig.art_scale, rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25))
+			canvas.draw_set_transform(origin + reach * 0.85, aim.angle() - PI / 2.0, aim_scale)
+			canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, 0), tint)
+
 	var layers := ["%s/arm.png" % rig.base_folder]
 	if s.gloves:
 		layers.append("%s/%s/arm.png" % [rig.armor_folder, s.gloves.id])
@@ -162,18 +377,36 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 			canvas.draw_set_transform(origin, angle, scale)
 			canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, 0), tint)
 
-	if weapon and weapon.is_shield:
+	if weapon and weapon.id in rig.off_hand_held:
+		# A bow: centered on the hand, its stave across the aim, belly forward.
+		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
+		if tex:
+			canvas.draw_set_transform(origin + reach, reach.angle(), Vector2(rig.art_scale, rig.art_scale))
+			canvas.draw_texture(tex, -tex.get_size() / 2.0, tint)
+	elif weapon and weapon.is_shield:
 		# A shield is strapped to the forearm: drawn upright, centered on the hand.
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		if tex:
 			canvas.draw_set_transform(origin + reach * 0.8, 0.0, Vector2(rig.art_scale, rig.art_scale))
 			canvas.draw_texture(tex, -tex.get_size() / 2.0, tint)
-	elif weapon:
-		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
-		if tex:
-			# The grip sits in the hand, so the weapon starts a little before it.
-			canvas.draw_set_transform(origin + reach * 0.85, angle, scale)
-			canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, 0), tint)
+
+
+## The facing the sprite is drawn with: the fighter's, except in a spinning
+## move's AF, where it turns a step every few ticks.
+func _draw_facing(f: FighterState) -> int:
+	var motion := _motion_of(f)
+	if motion.get("spin", false) and f.phase() == FighterState.Phase.ACTIVE:
+		var turned := (f.action_tick - f.action.startup) / maxi(1, rig.spin_ticks_per_step)
+		return (f.facing + turned) % Facing.COUNT
+	return f.facing
+
+
+## The motion the fighter's current attack plays ({} when not attacking).
+func _motion_of(f: FighterState) -> Dictionary:
+	if f.status != FighterState.Status.ACTION or f.action.kind != ActionData.Kind.ATTACK:
+		return {}
+	var name: String = rig.attack_motions.get(f.action.id, rig.default_motion)
+	return rig.motions.get(name, rig.motions.get(rig.default_motion, {}))
 
 
 ## The arm's pose for the fighter's current state, as (forward, outward, up).
@@ -190,6 +423,9 @@ func _pose(f: FighterState, side: int) -> Vector3:
 	var a := f.action
 	var p := f.phase()
 	var t := _phase_progress(f)
+	# The wind-up gets there fast and holds (anticipation); the return eases.
+	var wind := 1.0 - (1.0 - t) * (1.0 - t)
+	var back := t * t * (3.0 - 2.0 * t)
 	match a.kind:
 		ActionData.Kind.DODGE, ActionData.Kind.WEAPON_SWAP:
 			return TUCK
@@ -199,58 +435,57 @@ func _pose(f: FighterState, side: int) -> Vector3:
 				return GUARD
 			match p:
 				FighterState.Phase.STARTUP:
-					return GUARD.lerp(BLOCK, t)
+					return _blend(GUARD, BLOCK, wind)
 				FighterState.Phase.ACTIVE:
 					return BLOCK
 				_:
-					return BLOCK.lerp(GUARD, t)
-	var motion: String = rig.attack_motions.get(a.id, "forward")
-	# Both hands pushed out together (a beam), or reaching out to grab.
-	if motion == "beam" or motion == "grab":
-		var start := WIND_BACK if motion == "beam" else GUARD
-		match p:
-			FighterState.Phase.STARTUP:
-				return GUARD.lerp(start, t)
-			FighterState.Phase.ACTIVE:
-				return EXTENDED
-			_:
-				return EXTENDED.lerp(GUARD, t)
+					return _blend(BLOCK, GUARD, back)
+	var motion := _motion_of(f)
 	# A barrage: the arms take turns punching, a few frames each.
-	if motion == "barrage" and p == FighterState.Phase.ACTIVE:
+	if motion.get("barrage", false) and p == FighterState.Phase.ACTIVE:
 		var turn := ((f.action_tick - a.startup) / 2) % 2
 		var punching := RIGHT if turn == 0 else LEFT
 		return EXTENDED if side == punching else WIND_BACK
-	# A dash sweeps both arms back while it moves.
-	if motion == "dash":
+	# The arm that doesn't swing keeps its guard, or takes the motion's
+	# off-hand pose (a bow held out) through the move.
+	if not motion.get("both", false) and side != _swing_side(f, a):
+		var off: Vector3 = motion.get("off", GUARD)
 		match p:
 			FighterState.Phase.STARTUP:
-				return GUARD.lerp(TRAILING, t)
+				return _blend(GUARD, off, wind)
 			FighterState.Phase.ACTIVE:
-				return TRAILING
+				return off
 			_:
-				return TRAILING.lerp(GUARD, t)
-	# Attacks: one arm swings (the off hand for its own moves), the other
-	# keeps its guard.
-	if side != _swing_side(f, a):
-		return GUARD
-	var keys: Array[Vector3]
-	match motion:
-		"outward":
-			keys = [OUT_WIDE, ACROSS]
-		"updown":
-			keys = [RAISED, DOWN_SWING]
-		"uppercut":
-			keys = [LOW, OVERHEAD]
-		_:
-			keys = [WIND_BACK, EXTENDED]
+				return _blend(off, GUARD, back)
+	# The swing: guard to the wind-up in SF, through the strike's poses in
+	# AF (mostly done on its first frame, so hits read crisp), back in RF.
+	var path: Array = [motion.get("windup", WIND_BACK)]
+	path.append_array(motion.get("strike", [EXTENDED]))
 	match p:
 		FighterState.Phase.STARTUP:
-			return GUARD.lerp(keys[0], t)
+			return _blend(GUARD, path[0], wind)
 		FighterState.Phase.ACTIVE:
-			# The swing is mostly done on the first active frame.
-			return keys[0].lerp(keys[1], minf(1.0, 0.6 + t))
+			return _along(path, minf(1.0, 0.6 + t))
 		_:
-			return keys[1].lerp(GUARD, t)
+			return _blend((path[-1] as Vector3), GUARD, back)
+
+
+## A point `u` (0 to 1) of the way along a path of poses.
+static func _along(path: Array, u: float) -> Vector3:
+	if path.size() == 1:
+		return path[0]
+	var x := u * (path.size() - 1)
+	var k := mini(int(x), path.size() - 2)
+	return _blend(path[k], path[k + 1], x - k)
+
+
+## Turns pose `a` toward pose `b` by `t`, along the arc between their
+## directions: a straight blend of two near-opposite poses would pass
+## through a near-zero vector and flick the arm in between.
+static func _blend(a: Vector3, b: Vector3, t: float) -> Vector3:
+	if a.is_zero_approx() or b.is_zero_approx():
+		return a.lerp(b, t)
+	return a.normalized().slerp(b.normalized(), t)
 
 
 ## 0 to 1 through the current phase of the action.

@@ -6,7 +6,7 @@
 
 ## Art Style
 Confirmed:
-- **Mood: grim but colorful.** References: **MU Online**, **No Rest for the Wicked**, **Cult of the Lamb**. The exact look will be iterated during development.
+- **Mood: grim but colorful.** The look mixes **Elden Ring** and **Cult of the Lamb**: cute, chunky, ink-outlined fighters in a vast, decaying golden world. The full style guide (palette, damage type colors, archetype looks, UI) is [art-style.md](art-style.md). The exact look will be iterated during development.
 - **Hand-drawn style**, kept flexible: switchable art styles may come in the future, so art must stay separate from gameplay code.
 - **Sprite-based**, with **customizable** sprites.
 - Animations are simple, light and crisp.
@@ -16,7 +16,7 @@ Confirmed:
 |---|---|---|
 | **Head** | Helm | The character's identity (face, hair) |
 | **Body** | Chest | Torso |
-| **Arms** | Gloves | Only **3 motion types**: back and forward, up and down, outward and inward (rotating on the horizontal plane) |
+| **Arms** | Gloves | Posed by **motions** (data in `rig.tres`): a wind-up and a sweep of strike poses, one set per weapon attack, Special, Super and Ultimate. Two-handed weapons are held in both hands |
 | **Legs** | Pants | Animate movement (walk cycle) |
 
 - **All attacks are combinations of these 3 arm motions.**
@@ -27,13 +27,15 @@ Confirmed:
 **Built in the prototype** (to iterate during development):
 - **Draw 5 directions and mirror 3** (E→W, NE→NW, SE→SW) for legs, body and head, so each part needs 5 drawings instead of 8.
 - **Arms and weapons are moved by code**, not drawn frame by frame (a "cutout" style, as in Cult of the Lamb). Each arm motion is stored as a rotation of the shoulder (the 3 motion types are its 3 axes), and the game projects it into the isometric view for each facing. One attack definition then works in all 8 directions, and its animation comes straight from its frame data (SF = wind-up, AF = swing, RF = return).
+- **Motion is layered on in code** (`character_painter.gd`, tuned in `rig.tres`): a 4-frame walk cycle with the legs swinging from the hip and the trailing foot lifting, the body bobbing mid-step and the arms swinging opposite the legs; idle breathing; the body leaning back in SF, forward in AF and back when hit or blocking; a squash on the hit freeze and a stretch at the start of AF; a smear behind each swing. Arm poses ease in SF (fast into the wind-up, then hold) and RF, and ease from one state to the next so nothing pops, but AF always snaps so hits stay crisp. The wrist aims weapons forward and up from the arm, so a lowered weapon is held out in front. Each weapon attack, Special, Super and Ultimate plays its own motion from the `motions` library in `rig.tres` (wind-up, strike poses, the off arm's pose, and flags for both-arm moves, spins and barrages). Two-handed weapons are gripped with both hands; the bow is held in the off hand and drawn with the main hand.
 - **Customization** through palette swaps (e.g. family colors), swappable torso and head parts, and equipment that shows on the sprite.
 
 ## Art Files
 - Art lives in `art/`, apart from gameplay data, so the art style can be swapped:
-  - `art/human/base/`: the base human. `head_<dir>.png`, `body_<dir>.png`, `legs_<dir>_<frame>.png` (4 walk frames) for the 5 drawn directions (S, SE, E, NE, N), and one `arm.png` (hanging down, shoulder at the top).
+  - `art/human/base/`: the base human. `head_<dir>.png`, `body_<dir>.png`, `legs_<dir>_<frame>.png` (frame 0 standing, 1 to 4 the walk cycle) for the 5 drawn directions (S, SE, E, NE, N), and one `arm.png` (hanging down, shoulder at the top).
   - `art/armor/<armor id>/`: the same file names, only for the part the piece covers.
   - `art/weapons/<weapon id>/weapon.png`: grip at the top. Fists have none.
   - `art/human/rig.tres`: where the parts sit (hip, neck and shoulder heights, arm length) and which arm motion each attack uses.
-- Everything is drawn at 2x and shown at half size.
+- `art/style/`: the `ArtStyle` resources (palette, damage type colors, title font). `art/fonts/`: fonts and their licenses.
+- Everything is drawn at 3x and shown at `art_scale` (1/3 in `rig.tres`). The fighters are short and wide (2026-10-14): about 90 px tall on screen, a 54 px head and a 50 px wide body. Their body in the sim matches the sprite (`body_radius` 24, 2026-10-15), so the shadow and team ring (`shadow_scale`) show both.
 - **The current art is placeholder**, made by `tools/gen_placeholder_art.py`. Real hand-drawn art replaces those files later, with the same names and canvas sizes.

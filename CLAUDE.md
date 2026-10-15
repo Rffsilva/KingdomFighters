@@ -3,20 +3,24 @@
 An **action RPG** with a **roguelike** layer. The player names a **family of fighters** (like the Belmonts); each starts as a blank shell at level 1 and grows to their peak at level 60. **Souls-like combat with fighting-game frame data**, in **2D isometric** (like Diablo, steeper camera). Missions start from the player's castle, solo or in co-op.
 
 ## Project Status
-- The core design is done. A first **combat prototype** exists in the **Training Room** (with a training menu on Esc, including a Character tab to change the player's weapon, armor, Skills, Supers and Ultimate): one fighter (Fists: light, medium, heavy, parry, dodge; Skills: Fireball, Lightning Dash, Dragon Punch; Supers: Super Fireball, Barrage; Ultimate: Rage Grab; more content to pick in the Character tab: Club, Spear, Arming Sword and Round Shield (dual wielding and shield block), the Iron Helm, Ground Slam, Whirlwind, Thunder God) against an AI-controlled Brigand or a training dummy. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art, and wear armor (a Normal leather set).
+- The core design is done. The game opens on a **main menu**: **Training Room**, **Versus** (1 vs 1 in rounds, first to 2 round wins by default, Super gauge carried between rounds: each controller picks a side, then a preset and its gamepad controls; empty sides are played by the AI) and **Online Versus** (web build only: an invite-based room, host is P1 and guest P2, peer to peer over WebRTC with rollback netcode, see [docs/design/online.md](docs/design/online.md)) and **Settings** (controls: keyboard, and the Arcade (default), Soulslike or Custom gamepad preset). A first **combat prototype** exists in the **Training Room** (with a training menu on Esc, including a Presets tab with a ready-made level 30 **Barbarian** (the starting loadout) and **Wizard**, each with its armor set, both weapon sets and every Skill learned on the way, and a Character tab to change the player's level, stats, weapons, armor, Specials, Supers and Ultimate; each weapon set carries its own Skills): one fighter (Fists: light, medium, heavy, parry, dodge; Specials: Fireball, Lightning Dash, Dragon Punch; Supers: Super Fireball, Barrage; Ultimate: Rage Grab; more content to pick in the Character tab: Club, Spear, Arming Sword and Round Shield (dual wielding and shield block), the Iron Helm, Ground Slam, Whirlwind, Thunder God, and the presets' War Hammer, Greatmaul, Wand, Catalyst and their Skills) against an AI-controlled Brigand or a training dummy.
+- **Weapon types** (part of the soft class system, partly built): a weapon has one or more types (Melee, Ranged, Magic, Holy), each with its own stat scaling, and a weight. Specials, Supers and Ultimates are Melee, Magic, Holy, Ranged or Neutral; weapons have a base damage that attacks and Melee or Ranged Skills deal a percent of, spells have their own; a typed Skill needs a weapon of its type in hand and averages both hands (stat-weighted), two-handed weapons get +20% scaling, a Neutral Skill has its own scaling (two type Specials each, e.g. Lunge, Arcane Orb, Heal, Pinning Shot). Skills have stat requirements (shown, not enforced yet).
+- **Stats and levels**: fighters have a level (1 to 60) and 7 stats (Strength, Intelligence, Precision, Spirit, Dexterity, Endurance, Carry Weight; 0 by default), with diminishing returns; every number is in `StatRules`. Armor has types: Plate (needs Strength, gives defense) and Arcane (needs Intelligence, gives a Barrier); the leather set is untyped. Fighters are drawn as paper-doll sprites (4 parts with armor layered on top) using placeholder art.
 - Only write code for what the user has asked for.
 
 ## Commands
 - Run the game: `godot --path .`
-- Run the tests: `godot --headless --path . --script res://tests/test_combat_sim.gd` and `godot --headless --path . --script res://tests/test_input_bindings.gd`
+- Run the tests: `godot --headless --path . --script res://tests/test_combat_sim.gd` and `godot --headless --path . --script res://tests/test_input_bindings.gd` and `godot --headless --path . --script res://tests/test_rollback.gd`
+- Check fight length and Super gauge balance (AI vs AI Versus rounds with the presets): `godot --headless --path . --script res://tools/balance_sim.gd -- 40`. Targets and knobs: [docs/content/balance.md](docs/content/balance.md#fight-length-and-the-super-gauge).
 - After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
 - Export the web build: `godot --headless --path . --export-release "Web" build/web/index.html`. Pushes to `main` deploy it to GitHub Pages (see [docs/tech.md](docs/tech.md)).
 
 ## Code Layout
 - `scripts/sim/`: the deterministic combat simulation, including the enemy AI (`enemy_ai.gd`). Plain `RefCounted` classes, **integer math only**, no nodes, no rendering, no `Input`. Never use floats or engine time in here.
-- `scripts/game/`: everything engine-facing. Reads input (`input_bindings.gd`, `touch_controls.gd`), steps the sim once per physics tick (`training_room.gd`), draws the state, and the menus. Never changes sim state directly.
-- `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). `data/armor/<set>/` holds armor pieces (`ArmorData`). `data/skills/` holds Skills (`ActionData` with `is_skill`) and their projectiles (`ProjectileData`). `data/supers/` holds Supers, the Ultimate and their buff (`BuffData`). Fighters, AI profiles (`data/ai/`), the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
-- `art/`: sprite art, apart from gameplay data (base human parts, armor and weapon layers, `art/human/rig.tres`). Placeholder art comes from `tools/gen_placeholder_art.py`.
+- `scripts/game/`: everything engine-facing. Reads input (`input_bindings.gd`, `touch_controls.gd`, `gamepads.gd` for PlayStation layouts and menu stick steps), steps the sim once per physics tick (`training_room.gd`, `versus.gd`), draws the state, and the menus (`main_menu.gd`, `training_menu.gd`, `versus_select.gd`). Never changes sim state directly.
+- `scripts/net/`: online Versus netcode: the rollback session, the match it drives, input packing and the PeerJS transport. `scripts/sim/` stays free of networking; a new sim state variable must be copyable by `StateUtil` (ints, bools, Vector2i, resources, arrays of those).
+- `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). `data/armor/<set>/` holds armor pieces (`ArmorData`). `data/specials/` holds Specials (`ActionData` with `is_special`) and their projectiles (`ProjectileData`). `data/supers/` holds Supers, the Ultimate and their buff (`BuffData`). Fighters, AI profiles (`data/ai/`), the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside.
+- `art/`: sprite art, apart from gameplay data (base human parts, armor and weapon layers, `art/human/rig.tres`). Placeholder art comes from `tools/gen_placeholder_art.py`. The palette, damage type colors and title font are an `ArtStyle` resource (`art/style/kingdom.tres`): draw code takes its colors from it, never hard-coded.
 - `tests/`: headless tests for the sim and the controls. Add a test for every new combat rule.
 
 ## Design Docs
@@ -27,16 +31,19 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/overview.md](docs/design/overview.md) | Concept, pillars, setting, game loop, missions, death and difficulty, multiplayer |
 | [docs/design/combat.md](docs/design/combat.md) | Action model, parry/block, hitstun, poise, cancels, dodge, resources, damage, scaling |
 | [docs/design/controls.md](docs/design/controls.md) | Button layout, two-button input rule |
-| [docs/design/abilities.md](docs/design/abilities.md) | Skills, Supers, Ultimates, roguelike offers, mentoring |
+| [docs/design/skills.md](docs/design/skills.md) | Skills: Specials, Supers, Ultimates, roguelike offers, mentoring |
 | [docs/design/equipment-and-loot.md](docs/design/equipment-and-loot.md) | Weapons, armor, items, rarities, gems and crafting |
 | [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
+| [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (partly built)**: 4 combat stats + secondary stats, diminishing returns, defenses from armor types, weapon types (Melee, Ranged, Magic, Holy) with per-type scaling, weapon families, archetypes, Skill stat requirements |
+| [docs/design/online.md](docs/design/online.md) | Online Versus: rooms, WebRTC and PeerJS, rollback netcode, desync check |
 | [docs/design/art.md](docs/design/art.md) | Camera, art style, sprite structure |
+| [docs/design/art-style.md](docs/design/art-style.md) | **Art style guide** (Elden Ring x Cult of the Lamb): palette, damage type colors, archetype looks, UI |
 | [docs/tech.md](docs/tech.md) | Engine and technical foundations |
 | [docs/decisions.md](docs/decisions.md) | Open questions, ideas for later, dated decisions log |
 | [docs/content/](docs/content/) | Making content: data reference, balance guidelines, workflow |
 
-## Content Skills
-To add game content, use the project's Claude skills in `.claude/skills/`: **new-weapon**, **new-armor**, **new-skill**, **new-super** and **new-ultimate**. They share [docs/content/workflow.md](docs/content/workflow.md): propose the numbers first and wait for the user's OK, then build the data, art, Training Room loadout entry, tests and docs, and open a draft PR. Merge (which deploys) only when the user says so.
+## Claude Skills for Content
+To add game content, use the project's Claude skills in `.claude/skills/`: one per weapon family (**create-bow**, **create-axe**, **create-staff**, ... 24 in all, sharing [docs/content/weapon-classes.md](docs/content/weapon-classes.md)), **create-special**, **create-super** and **create-ultimate** (built from an archetype, sharing [docs/content/skill-archetypes.md](docs/content/skill-archetypes.md)) and **create-armor**. They share [docs/content/workflow.md](docs/content/workflow.md): propose the numbers first (and wait for the user's OK when they design new frame data), then build the data, art, Training Room loadout entry, tests and docs, open a PR and merge it once checks pass (the user asked for continuous development; merging deploys).
 
 ## Core Rules (always apply)
 - **Everything except movement is an Action** with startup, active and recovery frames. Any new mechanic must follow this.
@@ -49,7 +56,7 @@ To add game content, use the project's Claude skills in `.claude/skills/`: **new
 ## Conventions
 - **Frame notation**: **SF** = startup, **AF** = active, **RF** = recovery frames. Written `SF / AF / RF`, e.g. `2 / 10 / 4`.
 - **Contact** = hit or block. **Whiff** = connected with nothing.
-- **Naming**: **Skill** (X / B / Y), **Super** (1 bar), **Ultimate** (3 bars).
+- **Naming**: **Skills** = Specials, Supers and Ultimates. **Special** (3 per weapon set: RB / RT / LB on the Arcade gamepad preset, X / B / Y on Soulslike; Mana), **Super** (1 bar), **Ultimate** (3 bars), both on the **Super gauge**.
 - Numbers in the docs are examples unless stated otherwise.
 - Items marked **Proposed** are Claude's suggestions, not confirmed by the user.
 

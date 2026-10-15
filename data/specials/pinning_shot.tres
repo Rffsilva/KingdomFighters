@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/pinning_shot_arrow.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pinning_shot"
+display_name = "Pinning Shot"
+kind = 0
+startup = 22
+active = 2
+recovery = 18
+stamina_cost = 16
+damage_percent = 140
+hitstun = 44
+blockstun = 12
+poise = 2
+hitstop = 12
+required_class = 4
+is_special = true
+mana_cost = 32
+projectile = ExtResource("2_projectile")
+requires_precision = 15

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"staff_light"
+display_name = "Staff Jab"
+kind = 0
+startup = 6
+active = 3
+recovery = 11
+stamina_cost = 12
+damage_percent = 67
+hitstun = 16
+blockstun = 6
+poise = 0
+hitstop = 8
+reach = 66
+half_width = 10
+push_distance = 8
+push_frames = 6
+gatling_slot = 1
+auto_face_range = 50

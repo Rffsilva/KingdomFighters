@@ -8,10 +8,28 @@ extends RefCounted
 ## use chords too. Touch has its own on-screen button for every action and
 ## reports straight to set_touch().
 ##
+## One InputBindings reads one controller: every device together (the
+## Training Room), or just the keyboard and touch, or just one gamepad (each
+## side of a Versus match).
+##
+## The gamepad has presets (GAMEPAD_PRESETS): Arcade (the default),
+## Soulslike, and Custom, which starts as Arcade and is the one the player
+## rebinds. The keyboard has one layout, rebound directly.
+##
+## Gamepad inputs use Xbox names, or PlayStation names when a PlayStation pad
+## is in use (see Gamepads).
+##
 ## Inputs are written as codes: "k:<physical keycode>", "b:<joypad button>",
 ## "a:<joypad axis>:+" or "a:<axis>:-".
 
 enum Device { KEYBOARD, GAMEPAD }
+
+## The controllers a bindings can read: every device, the keyboard (with
+## touch), or one gamepad by its device id (0 and up).
+const ANY_CONTROLLER := -2
+const KEYBOARD_CONTROLLER := -1
+## An input event's device for "every gamepad" (InputMap's ALL_DEVICES).
+const ALL_GAMEPADS := -1
 
 const SAVE_PATH := "user://bindings.cfg"
 ## How far a trigger or stick axis must go to count as pressed.
@@ -26,7 +44,7 @@ const ACTIONS := [
 	["light_attack", "Light attack"], ["medium_attack", "Medium attack"],
 	["heavy_attack", "Heavy attack"], ["defense", "Parry / block"], ["dodge", "Dodge"],
 	["weapon_swap", "Switch weapon set"],
-	["skill_x", "Skill 1"], ["skill_b", "Skill 2"], ["skill_y", "Skill 3"],
+	["special_x", "Special 1"], ["special_b", "Special 2"], ["special_y", "Special 3"],
 	["super_1", "Super 1"], ["super_2", "Super 2"], ["ultimate", "Ultimate"],
 	["reset", "Reset positions"], ["step_frame", "Step one frame"],
 ]
@@ -40,14 +58,39 @@ const DEFAULTS := {
 		"dodge": ["k:%d" % KEY_SPACE],
 		# Same shape as the gamepad's RT + LT: heavy + defense.
 		"weapon_swap": ["k:%d" % KEY_I, "k:%d" % KEY_K],
-		"skill_x": ["k:%d" % KEY_1], "skill_b": ["k:%d" % KEY_2], "skill_y": ["k:%d" % KEY_3],
-		# Same shapes as the gamepad: dodge + skill 1, skill 2 + skill 3, light + medium.
+		"special_x": ["k:%d" % KEY_1], "special_b": ["k:%d" % KEY_2], "special_y": ["k:%d" % KEY_3],
+		# Same shapes as the gamepad: dodge + special 1, special 2 + special 3, light + medium.
 		"super_1": ["k:%d" % KEY_SPACE, "k:%d" % KEY_1],
 		"super_2": ["k:%d" % KEY_2, "k:%d" % KEY_3],
 		"ultimate": ["k:%d" % KEY_J, "k:%d" % KEY_L],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
-	Device.GAMEPAD: {
+	Device.GAMEPAD: ARCADE,
+}
+
+## The gamepad presets, in menu order: [id, label]. Custom is the player's.
+const GAMEPAD_PRESETS := [["arcade", "Arcade"], ["soulslike", "Soulslike"], ["custom", "Custom"]]
+const DEFAULT_GAMEPAD_PRESET := "arcade"
+
+## Arcade: face buttons attack, shoulders and triggers hold the Specials and
+## the parry. The combinations are on the same buttons as Soulslike.
+const ARCADE := {
+	"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
+	"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
+	"dodge": ["b:%d" % JOY_BUTTON_A],
+	"light_attack": ["b:%d" % JOY_BUTTON_X], "medium_attack": ["b:%d" % JOY_BUTTON_Y],
+	"heavy_attack": ["b:%d" % JOY_BUTTON_B],
+	"special_x": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER], "special_b": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT],
+	"special_y": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER], "defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
+	"weapon_swap": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT, "a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
+	"super_1": ["b:%d" % JOY_BUTTON_A, "b:%d" % JOY_BUTTON_X],
+	"super_2": ["b:%d" % JOY_BUTTON_B, "b:%d" % JOY_BUTTON_Y],
+	"ultimate": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER, "b:%d" % JOY_BUTTON_LEFT_SHOULDER],
+	"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
+}
+
+## Soulslike: shoulders and triggers attack, face buttons hold the Specials.
+const SOULSLIKE := {
 		"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
 		"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
 		"light_attack": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
@@ -55,12 +98,11 @@ const DEFAULTS := {
 		"heavy_attack": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT], "defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 		"dodge": ["b:%d" % JOY_BUTTON_A],
 		"weapon_swap": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT, "a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
-		"skill_x": ["b:%d" % JOY_BUTTON_X], "skill_b": ["b:%d" % JOY_BUTTON_B], "skill_y": ["b:%d" % JOY_BUTTON_Y],
+		"special_x": ["b:%d" % JOY_BUTTON_X], "special_b": ["b:%d" % JOY_BUTTON_B], "special_y": ["b:%d" % JOY_BUTTON_Y],
 		"super_1": ["b:%d" % JOY_BUTTON_A, "b:%d" % JOY_BUTTON_X],
 		"super_2": ["b:%d" % JOY_BUTTON_B, "b:%d" % JOY_BUTTON_Y],
 		"ultimate": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER, "b:%d" % JOY_BUTTON_LEFT_SHOULDER],
 		"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
-	},
 }
 
 const BUTTON_NAMES := {
@@ -79,8 +121,15 @@ const AXIS_NAMES := {
 	"%d:-" % JOY_AXIS_RIGHT_Y: "Right stick Up", "%d:+" % JOY_AXIS_RIGHT_Y: "Right stick Down",
 }
 
-## Device -> action -> Array of input codes (1 or 2; empty = unbound).
+## Device -> action -> Array of input codes (1 or 2; empty = unbound). The
+## gamepad's are the active preset's.
 var bindings := {}
+## The active gamepad preset (an id of GAMEPAD_PRESETS), and the Custom
+## preset's bindings.
+var gamepad_preset := DEFAULT_GAMEPAD_PRESET
+var custom_gamepad := {}
+## The controller this reads (see ANY_CONTROLLER).
+var controller := ANY_CONTROLLER
 ## Touch: action -> held, and the on-screen stick (length 0 to 1).
 var touch_held := {}
 var touch_stick := Vector2.ZERO
@@ -93,21 +142,62 @@ func _init() -> void:
 	reset_to_defaults()
 
 
+## Resets the keyboard, or the Custom gamepad preset (back to Arcade), or
+## both (-1).
 func reset_to_defaults(device := -1) -> void:
-	for d in [Device.KEYBOARD, Device.GAMEPAD]:
-		if device != -1 and d != device:
-			continue
-		bindings[d] = {}
-		for action in DEFAULTS[d]:
-			bindings[d][action] = DEFAULTS[d][action].duplicate()
+	if device != Device.GAMEPAD:
+		bindings[Device.KEYBOARD] = _copy(DEFAULTS[Device.KEYBOARD])
+	if device != Device.KEYBOARD:
+		custom_gamepad = _copy(ARCADE)
+		set_gamepad_preset(gamepad_preset)
+
+
+static func _copy(layout: Dictionary) -> Dictionary:
+	var out := {}
+	for action in layout:
+		out[action] = layout[action].duplicate()
+	return out
+
+
+## Switches the gamepad to a preset. Custom's bindings are the ones the
+## player edits.
+func set_gamepad_preset(id: String) -> void:
+	gamepad_preset = id if preset_index(id) >= 0 else DEFAULT_GAMEPAD_PRESET
+	match gamepad_preset:
+		"custom":
+			bindings[Device.GAMEPAD] = custom_gamepad
+		"soulslike":
+			bindings[Device.GAMEPAD] = _copy(SOULSLIKE)
+		_:
+			bindings[Device.GAMEPAD] = _copy(ARCADE)
+
+
+static func preset_index(id: String) -> int:
+	for i in GAMEPAD_PRESETS.size():
+		if GAMEPAD_PRESETS[i][0] == id:
+			return i
+	return -1
+
+
+static func preset_label(id: String) -> String:
+	var i := preset_index(id)
+	return GAMEPAD_PRESETS[i][1] if i >= 0 else id
+
+
+## Whether a device's bindings can be edited: the keyboard, and the gamepad
+## on its Custom preset.
+func is_editable(device: int) -> bool:
+	return device == Device.KEYBOARD or gamepad_preset == "custom"
 
 
 func binding(device: int, action: String) -> Array:
 	return bindings[device].get(action, [])
 
 
+## Rebinds an action (on the gamepad, only the Custom preset changes).
 func set_binding(device: int, action: String, codes: Array) -> void:
-	bindings[device][action] = codes.duplicate()
+	if is_editable(device):
+		bindings[device][action] = codes.duplicate()
 
 
 # --- Reading input ---
@@ -118,13 +208,13 @@ func set_binding(device: int, action: String, codes: Array) -> void:
 ##
 ## A chord that completes this poll swallows the single-input actions of
 ## its own inputs pressed in the same poll: with Super 1 on A + X, pressing X
-## while holding A gives Super 1, not Skill 1.
+## while holding A gives Super 1, not Special 1.
 func evaluate(held_codes: Dictionary) -> Dictionary:
 	var result := {}
 	for entry in ACTIONS:
 		result[entry[0]] = {"held": false, "pressed": false}
 
-	for device in [Device.KEYBOARD, Device.GAMEPAD]:
+	for device in devices():
 		var was: Dictionary = _was_active.get(device, {})
 		var now := {}
 		var pressed := {}
@@ -150,6 +240,23 @@ func evaluate(held_codes: Dictionary) -> Dictionary:
 
 	var was_touch: Dictionary = _was_active.get("touch", {})
 	var now_touch := {}
+	if controller == ANY_CONTROLLER or controller == KEYBOARD_CONTROLLER:
+		_evaluate_touch(result, was_touch, now_touch)
+	_was_active["touch"] = now_touch
+	return result
+
+
+## The devices this controller reads.
+func devices() -> Array:
+	match controller:
+		ANY_CONTROLLER:
+			return [Device.KEYBOARD, Device.GAMEPAD]
+		KEYBOARD_CONTROLLER:
+			return [Device.KEYBOARD]
+	return [Device.GAMEPAD]
+
+
+func _evaluate_touch(result: Dictionary, was_touch: Dictionary, now_touch: Dictionary) -> void:
 	for action in touch_held:
 		var active: bool = touch_held[action]
 		now_touch[action] = active
@@ -157,17 +264,16 @@ func evaluate(held_codes: Dictionary) -> Dictionary:
 			result[action].held = true
 			if not was_touch.get(action, false):
 				result[action].pressed = true
-	_was_active["touch"] = now_touch
-	return result
 
 
-## Reads the keyboard and every connected gamepad, then evaluates.
+## Reads the keyboard and every connected gamepad (or just this
+## controller's), then evaluates.
 func poll() -> Dictionary:
 	var held := {}
-	for device in bindings:
+	for device in devices():
 		for action in bindings[device]:
 			for code in bindings[device][action]:
-				if not held.has(code) and is_code_held(code):
+				if not held.has(code) and is_code_held(code, controller):
 					held[code] = true
 	return evaluate(held)
 
@@ -175,9 +281,9 @@ func poll() -> Dictionary:
 ## Movement from the move actions, the left stick of any gamepad and the
 ## touch stick, as a vector of length 0 to 1.
 func move_vector(state: Dictionary) -> Vector2:
-	if touch_stick != Vector2.ZERO:
+	if touch_stick != Vector2.ZERO and controller < 0:
 		return touch_stick
-	for pad in Input.get_connected_joypads():
+	for pad in _pads(controller):
 		var stick := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
 		if stick.length() >= STICK_DEADZONE:
 			return stick
@@ -193,21 +299,73 @@ func move_vector(state: Dictionary) -> Vector2:
 	return v
 
 
-static func is_code_held(code: String) -> bool:
+## The sim input for one tick, from a poll().
+func sim_input(state: Dictionary) -> SimInput:
+	var input := SimInput.new()
+	input.move_dir = Facing.from_stick(move_vector(state), 0.01)
+	input.light_attack = state.light_attack.pressed
+	input.medium_attack = state.medium_attack.pressed
+	input.heavy_attack = state.heavy_attack.pressed
+	input.defense = state.defense.pressed
+	input.defense_held = state.defense.held
+	input.dodge = state.dodge.pressed
+	input.weapon_swap = state.weapon_swap.pressed
+	input.special_x = state.special_x.pressed
+	input.special_b = state.special_b.pressed
+	input.special_y = state.special_y.pressed
+	input.super_1 = state.super_1.pressed
+	input.super_2 = state.super_2.pressed
+	input.ultimate = state.ultimate.pressed
+	return input
+
+
+## Godot's menus confirm with Enter or Space only: add the gamepad's A to
+## confirm and B to back out, on every gamepad (a new event only matches
+## gamepad 0, and browsers often number a pad 1 or more).
+static func add_gamepad_ui_buttons() -> void:
+	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = pair[1]
+		event.device = ALL_GAMEPADS
+		if not InputMap.action_has_event(pair[0], event):
+			InputMap.action_add_event(pair[0], event)
+
+
+## Whether an input is held on `on_controller` (any gamepad for
+## ANY_CONTROLLER, none for KEYBOARD_CONTROLLER).
+static func is_code_held(code: String, on_controller := ANY_CONTROLLER) -> bool:
 	var parts := code.split(":")
 	match parts[0]:
 		"k":
 			return Input.is_physical_key_pressed(int(parts[1]) as Key)
 		"b":
-			for pad in Input.get_connected_joypads():
+			for pad in _pads(on_controller):
 				if Input.is_joy_button_pressed(pad, int(parts[1]) as JoyButton):
 					return true
 		"a":
 			var sign := 1.0 if parts[2] == "+" else -1.0
-			for pad in Input.get_connected_joypads():
+			for pad in _pads(on_controller):
 				if Input.get_joy_axis(pad, int(parts[1]) as JoyAxis) * sign > AXIS_THRESHOLD:
 					return true
 	return false
+
+
+## The gamepads a controller reads.
+static func _pads(on_controller: int) -> Array:
+	match on_controller:
+		ANY_CONTROLLER:
+			return Input.get_connected_joypads()
+		KEYBOARD_CONTROLLER:
+			return []
+	return [on_controller]
+
+
+## The controller an event comes from: its gamepad, or the keyboard (keys,
+## mouse and touch).
+static func controller_of(event: InputEvent) -> int:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		return event.device
+	return KEYBOARD_CONTROLLER
 
 
 ## The input code an event presses, or "" if it doesn't press anything
@@ -235,8 +393,13 @@ static func code_name(code: String) -> String:
 		"k":
 			return OS.get_keycode_string(int(parts[1]) as Key)
 		"b":
-			return BUTTON_NAMES.get(int(parts[1]), "Button %s" % parts[1])
+			var ps := Gamepads.playstation_button_name(int(parts[1])) if Gamepads.playstation_names() else ""
+			return ps if ps != "" else BUTTON_NAMES.get(int(parts[1]), "Button %s" % parts[1])
 		"a":
+			if parts[2] == "+" and Gamepads.playstation_names():
+				var ps := Gamepads.playstation_trigger_name(int(parts[1]))
+				if ps != "":
+					return ps
 			return AXIS_NAMES.get("%s:%s" % [parts[1], parts[2]], "Axis %s%s" % [parts[1], parts[2]])
 	return code
 
@@ -250,22 +413,47 @@ func describe(device: int, action: String) -> String:
 
 # --- Saving ---
 
+## Saves the keyboard, the Custom gamepad preset and the preset in use.
 func save() -> void:
+	to_config().save(SAVE_PATH)
+
+
+func to_config() -> ConfigFile:
 	var cfg := ConfigFile.new()
-	for device in bindings:
-		for action in bindings[device]:
-			cfg.set_value(Device.keys()[device], action, PackedStringArray(bindings[device][action]))
-	cfg.save(SAVE_PATH)
+	for action in bindings[Device.KEYBOARD]:
+		cfg.set_value("KEYBOARD", action, PackedStringArray(bindings[Device.KEYBOARD][action]))
+	for action in custom_gamepad:
+		cfg.set_value("GAMEPAD", action, PackedStringArray(custom_gamepad[action]))
+	cfg.set_value("settings", "gamepad_preset", gamepad_preset)
+	return cfg
 
 
 func load_saved() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
-		return
-	for device in bindings:
-		var section: String = Device.keys()[device]
-		if not cfg.has_section(section):
-			continue
-		for action in bindings[device]:
-			if cfg.has_section_key(section, action):
-				bindings[device][action] = Array(cfg.get_value(section, action))
+	if cfg.load(SAVE_PATH) == OK:
+		from_config(cfg)
+
+
+func from_config(cfg: ConfigFile) -> void:
+	for action in bindings[Device.KEYBOARD]:
+		if cfg.has_section_key("KEYBOARD", action):
+			bindings[Device.KEYBOARD][action] = Array(cfg.get_value("KEYBOARD", action))
+	for action in custom_gamepad:
+		if cfg.has_section_key("GAMEPAD", action):
+			custom_gamepad[action] = Array(cfg.get_value("GAMEPAD", action))
+	var preset: String = cfg.get_value("settings", "gamepad_preset", "")
+	if preset == "":
+		# Saved before the presets: the gamepad bindings were Soulslike's.
+		# Changed ones become the Custom preset; untouched ones move to the
+		# new default.
+		preset = DEFAULT_GAMEPAD_PRESET
+		var changed := false
+		if cfg.has_section("GAMEPAD"):
+			for action in cfg.get_section_keys("GAMEPAD"):
+				if Array(cfg.get_value("GAMEPAD", action)) != SOULSLIKE.get(action, []):
+					changed = true
+		if changed:
+			preset = "custom"
+		else:
+			custom_gamepad = _copy(ARCADE)
+	set_gamepad_preset(preset)

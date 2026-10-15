@@ -4,6 +4,7 @@ extends SceneTree
 
 const K := InputBindings.Device.KEYBOARD
 const G := InputBindings.Device.GAMEPAD
+const TouchControls := preload("res://scripts/game/touch_controls.gd")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -21,6 +22,27 @@ func _init() -> void:
 		test_every_action_has_defaults,
 		test_triggers_together_switch_weapons,
 		test_dpad_moves,
+		test_touch_has_every_action,
+		test_touch_layouts_dont_overlap,
+		test_controller_reads_only_its_device,
+		test_versus_sides,
+		test_versus_main_picks_for_ai,
+		test_versus_two_players_pick_their_own,
+		test_versus_back,
+		test_versus_rounds,
+		test_versus_starting_weapon_set,
+		test_playstation_layouts_are_known,
+		test_hat_axis_dpad,
+		test_menu_stick_direction,
+		test_gamepad_setup_learns_a_layout,
+		test_gamepad_setup_standard_triggers,
+		test_every_gamepad_confirms_menus,
+		test_arcade_is_the_default_gamepad_preset,
+		test_soulslike_preset,
+		test_custom_preset_starts_as_arcade_and_is_the_only_editable_one,
+		test_presets_save_and_load,
+		test_old_saves_keep_changed_gamepad_bindings,
+		test_versus_players_pick_their_gamepad_preset,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -68,10 +90,10 @@ func test_single_key_pressed_once() -> void:
 
 func test_gamepad_and_keyboard_both_work() -> void:
 	var b := InputBindings.new()
-	var s := b.evaluate(_held([_b(JOY_BUTTON_RIGHT_SHOULDER)]))
-	_check(s.light_attack.pressed, "RB presses light")
-	s = b.evaluate(_held(["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT]))
-	_check(s.heavy_attack.pressed, "RT presses heavy")
+	var s := b.evaluate(_held([_b(JOY_BUTTON_X)]))
+	_check(s.light_attack.pressed, "X presses light")
+	s = b.evaluate(_held([_k(KEY_I)]))
+	_check(s.heavy_attack.pressed, "I presses heavy")
 
 
 func test_chord_fires_and_swallows_its_second_input() -> void:
@@ -80,18 +102,18 @@ func test_chord_fires_and_swallows_its_second_input() -> void:
 	_check(s.dodge.pressed, "A alone is a dodge")
 	s = b.evaluate(_held([_b(JOY_BUTTON_A), _b(JOY_BUTTON_X)]))
 	_check(s.super_1.pressed, "A + X is Super 1")
-	_check(not s.skill_x.pressed, "X doesn't also start Skill 1")
+	_check(not s.light_attack.pressed, "X doesn't also start a light attack")
 	# Both pressed on the same frame.
 	var b2 := InputBindings.new()
 	s = b2.evaluate(_held([_b(JOY_BUTTON_B), _b(JOY_BUTTON_Y)]))
 	_check(s.super_2.pressed, "B + Y together is Super 2")
-	_check(not s.skill_b.pressed and not s.skill_y.pressed, "neither skill fires")
+	_check(not s.heavy_attack.pressed and not s.medium_attack.pressed, "neither attack fires")
 
 
 func test_chord_first_input_still_fires_alone() -> void:
 	var b := InputBindings.new()
 	var s := b.evaluate(_held([_b(JOY_BUTTON_X)]))
-	_check(s.skill_x.pressed and not s.super_1.pressed, "X alone is Skill 1")
+	_check(s.light_attack.pressed and not s.super_1.pressed, "X alone is a light attack")
 
 
 func test_rebind_to_single_key() -> void:
@@ -119,6 +141,30 @@ func test_touch_buttons() -> void:
 	_check(not s.super_2.pressed and s.super_2.held, "held, not pressed again")
 
 
+## Every action but moving and frame stepping has an on-screen button.
+func test_touch_has_every_action() -> void:
+	var actions := TouchControls.BUTTONS.map(func(b): return b.action)
+	for entry in InputBindings.ACTIONS:
+		if entry[0].begins_with("move_") or entry[0] == "step_frame":
+			continue
+		_check(actions.has(entry[0]), "touch button for %s" % entry[0])
+
+
+## In both layouts the buttons don't overlap and stay on screen.
+func test_touch_layouts_dont_overlap() -> void:
+	for layout in [["land", TouchControls.VIEW], ["port", TouchControls.PORT_BOX]]:
+		var buttons := TouchControls.BUTTONS
+		for i in buttons.size():
+			var a: Array = buttons[i][layout[0]]
+			var area: Vector2 = layout[1]
+			_check(a[0].x - a[1] >= 0 and a[0].x + a[1] <= area.x and a[0].y - a[1] >= 0
+				and a[0].y + a[1] <= area.y, "%s %s on screen" % [layout[0], buttons[i].action])
+			for j in range(i + 1, buttons.size()):
+				var c: Array = buttons[j][layout[0]]
+				_check(a[0].distance_to(c[0]) >= a[1] + c[1], "%s %s and %s apart" % [layout[0],
+					buttons[i].action, buttons[j].action])
+
+
 func test_every_action_has_defaults() -> void:
 	var b := InputBindings.new()
 	for entry in InputBindings.ACTIONS:
@@ -142,3 +188,333 @@ func test_dpad_moves() -> void:
 	var b := InputBindings.new()
 	var s := b.evaluate(_held([_b(JOY_BUTTON_DPAD_LEFT), _b(JOY_BUTTON_DPAD_UP)]))
 	_check(s.move_left.held and s.move_up.held, "the D-pad moves, as an alternative to the stick")
+
+
+func test_controller_reads_only_its_device() -> void:
+	var keyboard := InputBindings.new()
+	keyboard.controller = InputBindings.KEYBOARD_CONTROLLER
+	var pad := InputBindings.new()
+	pad.controller = 0
+	var both := _held([_k(KEY_J), _b(JOY_BUTTON_Y)])
+	var s := keyboard.evaluate(both)
+	_check(s.light_attack.pressed and not s.medium_attack.held, "the keyboard ignores the gamepad")
+	s = pad.evaluate(both)
+	_check(s.medium_attack.pressed and not s.light_attack.held, "a gamepad ignores the keyboard")
+	keyboard.touch_held["dodge"] = true
+	pad.touch_held["dodge"] = true
+	_check(keyboard.evaluate({}).dodge.pressed, "touch plays with the keyboard")
+	_check(not pad.evaluate({}).dodge.held, "touch doesn't play with a gamepad")
+
+
+const KB := InputBindings.KEYBOARD_CONTROLLER
+
+
+func test_versus_sides() -> void:
+	var v := VersusSetup.new(KB, 2)
+	v.set_controllers([KB, 0])
+	_check(v.side_of[KB] == 0 and v.side_of[0] == VersusSetup.NO_SIDE, "the main controller starts on P1")
+	_check(v.is_ai(1), "an empty side is played by the AI")
+	v.move(0, -1)
+	_check(v.side_of[0] == VersusSetup.NO_SIDE, "a taken side stays closed")
+	v.move(0, 1)
+	_check(v.controller_on(1) == 0 and not v.is_ai(1), "the gamepad moves right to P2")
+	v.move(KB, 1)
+	_check(v.side_of[KB] == VersusSetup.NO_SIDE and v.is_ai(0), "back to the middle: P1 is the AI's")
+	v.set_controllers([KB])
+	_check(v.is_ai(1) and not v.side_of.has(0), "an unplugged gamepad leaves its side")
+
+
+func test_versus_main_picks_for_ai() -> void:
+	var v := VersusSetup.new(KB, 2)
+	_check(v.active_side(KB) == 0, "the main controller picks its own side first")
+	v.move_cursor(KB, 1)
+	v.confirm(KB)
+	_check(v.pick[0] == 1 and v.locked[0], "P1 picked the second preset")
+	_check(v.active_side(KB) == 1 and not v.all_locked(), "then the AI side")
+	v.move_cursor(KB, 1)
+	v.confirm(KB)
+	_check(v.pick[1] == 0 and v.all_locked(), "the cursor wraps; both picked")
+
+
+func test_versus_two_players_pick_their_own() -> void:
+	var v := VersusSetup.new(KB, 2)
+	v.set_controllers([KB, 0])
+	v.place(0, 1)
+	v.confirm(KB)
+	_check(v.active_side(KB) == VersusSetup.NO_SIDE, "with no AI side, the main controller picks only its own")
+	v.move_cursor(KB, 1)
+	_check(v.pick[1] == 1, "P2's cursor is untouched by P1")
+	v.move_cursor(0, 1)
+	v.confirm(0)
+	_check(v.pick[1] == 0 and v.all_locked(), "the gamepad picks for P2")
+
+
+func test_versus_back() -> void:
+	var v := VersusSetup.new(KB, 2)
+	v.set_controllers([KB, 0])
+	v.place(0, 1)
+	v.confirm(KB)
+	v.confirm(0)
+	_check(not v.back(0) and not v.locked[1] and v.locked[0], "back takes back the gamepad's own pick")
+	_check(not v.back(0), "a player who isn't the main controller can't leave")
+	_check(not v.back(KB) and not v.locked[0], "the main controller takes back its pick")
+	_check(v.back(KB), "then goes back to side select")
+	v.place(KB, VersusSetup.NO_SIDE)
+	v.place(0, VersusSetup.NO_SIDE)
+	v.confirm(0)
+	_check(not v.locked.has(true), "a controller with no side picks nothing")
+	v.confirm(KB)
+	v.confirm(KB)
+	_check(v.all_locked(), "the main controller picks for two AI sides")
+
+
+func test_playstation_layouts_are_known() -> void:
+	# Every layout maps the face buttons, shoulders, triggers, sticks and
+	# menu buttons, each from its own input.
+	var outputs := ["a", "b", "x", "y", "leftshoulder", "rightshoulder", "lefttrigger",
+		"righttrigger", "leftx", "lefty", "rightx", "righty", "start", "back"]
+	for os in Gamepads.LAYOUTS:
+		var found := {}
+		var inputs := {}
+		for entry in Gamepads.LAYOUTS[os].split(",", false):
+			var parts: PackedStringArray = entry.split(":")
+			found[parts[0]] = true
+			if parts[0] != "platform":
+				_check(not inputs.has(parts[1]), "%s maps %s once" % [os, parts[1]])
+				inputs[parts[1]] = true
+		for o in outputs:
+			_check(found.has(o), "%s layout maps %s" % [os, o])
+	# Browser ids name the pad even when Godot names it after a mapping.
+	_check(Gamepads.is_playstation_id("wireless controller (standard gamepad vendor: 054c product: 09cc)"),
+		"a DualShock 4 is a PlayStation pad")
+	_check(Gamepads.is_playstation_id("054c-0ce6-dualsense wireless controller"), "so is a DualSense")
+	_check(not Gamepads.is_playstation_id("xbox wireless controller (standard gamepad vendor: 045e product: 0b13)"),
+		"an Xbox pad isn't a PlayStation pad")
+
+
+func test_hat_axis_dpad() -> void:
+	var step := Gamepads.HAT_STEP
+	_check(Gamepads.hat_buttons(-1.0) == [JOY_BUTTON_DPAD_UP], "-1 is up")
+	_check(Gamepads.hat_buttons(-1.0 + 2 * step) == [JOY_BUTTON_DPAD_RIGHT], "right")
+	_check(Gamepads.hat_buttons(-1.0 + 4 * step) == [JOY_BUTTON_DPAD_DOWN], "down")
+	_check(Gamepads.hat_buttons(-1.0 + 6 * step) == [JOY_BUTTON_DPAD_LEFT], "left")
+	_check(Gamepads.hat_buttons(1.0).size() == 2, "1 is up-left")
+	_check(Gamepads.hat_buttons(-1.0 + 8 * step).is_empty(), "past up-left is centered")
+	_check(Gamepads.hat_buttons(0.0).is_empty(), "between steps is centered")
+
+
+func test_menu_stick_direction() -> void:
+	_check(Gamepads.menu_direction(0.1, -0.2) == "", "near the center")
+	_check(Gamepads.menu_direction(0.0, -0.9) == "ui_up", "up")
+	_check(Gamepads.menu_direction(0.8, 0.3) == "ui_right", "mostly right")
+	_check(Gamepads.menu_direction(-0.4, 0.7) == "ui_down", "mostly down")
+
+
+## Raw DualShock 4 snapshots, the way some browsers report it: Square,
+## Cross, Circle, Triangle on buttons 0 to 3, triggers on axes 3 and 4
+## (resting at -1), the D-pad on a hat axis (9, resting at 1.29).
+func _ds4(pressed := -1, axis := -1, value := 0.0) -> Array:
+	var buttons := []
+	buttons.resize(14)
+	buttons.fill(0.0)
+	if pressed >= 0:
+		buttons[pressed] = 1.0
+	var axes := [0.0, 0.0, 0.0, -1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.2857]
+	if axis >= 0:
+		axes[axis] = value
+	return [buttons, axes]
+
+
+func _feed(setup: GamepadSetup, snapshot: Array) -> void:
+	setup.update(snapshot[0], snapshot[1])
+	var rest := _ds4()
+	setup.update(rest[0], rest[1])
+
+
+func test_gamepad_setup_learns_a_layout() -> void:
+	var setup := GamepadSetup.new()
+	var rest := _ds4()
+	setup.update(rest[0], rest[1])
+	_check(setup.prompt(true).contains("Cross"), "asks for Cross first")
+	_feed(setup, _ds4(1))  # Cross
+	_feed(setup, _ds4(1))  # Cross again: already used, ignored
+	_check(setup.step == 1, "an input already used doesn't count")
+	_feed(setup, _ds4(2))  # Circle
+	_feed(setup, _ds4(0))  # Square
+	_feed(setup, _ds4(3))  # Triangle
+	_feed(setup, _ds4(4))
+	_feed(setup, _ds4(5))
+	_feed(setup, _ds4(-1, 3, 1.0))  # L2 as an axis
+	_feed(setup, _ds4(-1, 4, 1.0))
+	_feed(setup, _ds4(8))
+	_feed(setup, _ds4(9))
+	_feed(setup, _ds4(10))
+	setup.skip()  # R3
+	setup.update(rest[0], rest[1])
+	_feed(setup, _ds4(-1, 9, -1.0))  # D-pad on the hat
+	_feed(setup, _ds4(-1, 9, 0.142857))
+	_feed(setup, _ds4(-1, 9, 0.714286))
+	_feed(setup, _ds4(-1, 9, -0.428571))
+	_feed(setup, _ds4(-1, 0, 1.0))
+	_feed(setup, _ds4(-1, 1, 1.0))
+	_feed(setup, _ds4(-1, 2, -1.0))  # right stick x reported inverted
+	_feed(setup, _ds4(-1, 5, 1.0))
+	_check(setup.is_done(), "every step done")
+	_check(setup.entries.a == "b1" and setup.entries.b == "b2" and setup.entries.x == "b0", "face buttons")
+	_check(setup.entries.lefttrigger == "a3", "a trigger axis uses the full axis")
+	_check(not setup.entries.has("rightstick"), "a skipped step isn't mapped")
+	_check(setup.hat_axis == 9 and not setup.entries.has("dpup"), "the D-pad is the hat axis")
+	_check(setup.entries.rightx == "a2~", "an axis pushed the wrong way is inverted")
+	var m := setup.mapping("Windows054c09cc")
+	_check(m.begins_with("Windows054c09cc,") and m.contains("a:b1,") and m.ends_with("platform:Web,"),
+		"builds an SDL mapping")
+
+
+func test_gamepad_setup_standard_triggers() -> void:
+	var setup := GamepadSetup.new()
+	setup.standard = true
+	var buttons := []
+	buttons.resize(17)
+	buttons.fill(0.0)
+	var axes := [0.0, 0.0, 0.0, 0.0]
+	setup.update(buttons, axes)
+	for i in [0, 1, 2, 3, 4, 5, 6]:
+		var b := buttons.duplicate()
+		b[i] = 1.0
+		setup.update(b, axes)
+		setup.update(buttons, axes)
+	_check(setup.entries.lefttrigger == "+a4", "the web build turns button 6 into axis 4")
+
+
+func test_every_gamepad_confirms_menus() -> void:
+	InputBindings.add_gamepad_ui_buttons()
+	for pad in [0, 1, 3]:
+		for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+			var event := InputEventJoypadButton.new()
+			event.device = pad
+			event.button_index = pair[1]
+			event.pressed = true
+			_check(event.is_action_pressed(pair[0]), "gamepad %d's %s is %s" % [pad, pair[1], pair[0]])
+
+
+func test_arcade_is_the_default_gamepad_preset() -> void:
+	var b := InputBindings.new()
+	_check(b.gamepad_preset == "arcade", "Arcade by default")
+	var expect := {
+		"dodge": _b(JOY_BUTTON_A), "light_attack": _b(JOY_BUTTON_X), "medium_attack": _b(JOY_BUTTON_Y),
+		"heavy_attack": _b(JOY_BUTTON_B), "special_x": _b(JOY_BUTTON_RIGHT_SHOULDER),
+		"special_b": "a:%d:+" % JOY_AXIS_TRIGGER_RIGHT, "special_y": _b(JOY_BUTTON_LEFT_SHOULDER),
+		"defense": "a:%d:+" % JOY_AXIS_TRIGGER_LEFT,
+	}
+	for action in expect:
+		_check(b.binding(G, action) == [expect[action]], "Arcade %s" % action)
+	# The combinations are on the same buttons as Soulslike.
+	for action in ["super_1", "super_2", "ultimate", "weapon_swap", "reset"]:
+		_check(b.binding(G, action) == InputBindings.SOULSLIKE[action], "Arcade %s as Soulslike" % action)
+	var s := b.evaluate(_held(["a:%d:+" % JOY_AXIS_TRIGGER_LEFT]))
+	_check(s.defense.pressed, "LT parries")
+
+
+func test_soulslike_preset() -> void:
+	var b := InputBindings.new()
+	b.set_gamepad_preset("soulslike")
+	var s := b.evaluate(_held([_b(JOY_BUTTON_RIGHT_SHOULDER)]))
+	_check(s.light_attack.pressed, "RB presses light")
+	s = b.evaluate(_held(["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT]))
+	_check(s.heavy_attack.pressed, "RT presses heavy")
+	s = b.evaluate(_held([_b(JOY_BUTTON_X)]))
+	_check(s.special_x.pressed, "X is Special 1")
+
+
+func test_custom_preset_starts_as_arcade_and_is_the_only_editable_one() -> void:
+	var b := InputBindings.new()
+	b.set_binding(G, "dodge", [_b(JOY_BUTTON_Y)])
+	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_A)], "Arcade can't be rebound")
+	b.set_gamepad_preset("custom")
+	_check(b.binding(G, "light_attack") == [_b(JOY_BUTTON_X)], "Custom starts as Arcade")
+	b.set_binding(G, "dodge", [_b(JOY_BUTTON_Y)])
+	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_Y)], "Custom can be rebound")
+	b.set_gamepad_preset("arcade")
+	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_A)], "Arcade is unchanged")
+	b.set_gamepad_preset("custom")
+	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_Y)], "Custom keeps its change")
+	b.reset_to_defaults(G)
+	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_A)], "resetting Custom brings back Arcade")
+
+
+func test_presets_save_and_load() -> void:
+	var b := InputBindings.new()
+	b.set_gamepad_preset("custom")
+	b.set_binding(G, "dodge", [_b(JOY_BUTTON_Y)])
+	b.set_binding(K, "dodge", [_k(KEY_Q)])
+	var loaded := InputBindings.new()
+	loaded.from_config(b.to_config())
+	_check(loaded.gamepad_preset == "custom", "the preset is saved")
+	_check(loaded.binding(G, "dodge") == [_b(JOY_BUTTON_Y)], "Custom is saved")
+	_check(loaded.binding(K, "dodge") == [_k(KEY_Q)], "the keyboard is saved")
+	b.set_gamepad_preset("soulslike")
+	loaded = InputBindings.new()
+	loaded.from_config(b.to_config())
+	_check(loaded.gamepad_preset == "soulslike", "Soulslike is saved")
+	loaded.set_gamepad_preset("custom")
+	_check(loaded.binding(G, "dodge") == [_b(JOY_BUTTON_Y)], "Custom is kept while on Soulslike")
+
+
+func test_old_saves_keep_changed_gamepad_bindings() -> void:
+	# Saved before the presets, with the old (Soulslike) gamepad bindings.
+	var cfg := ConfigFile.new()
+	for action in InputBindings.SOULSLIKE:
+		cfg.set_value("GAMEPAD", action, PackedStringArray(InputBindings.SOULSLIKE[action]))
+	var b := InputBindings.new()
+	b.from_config(cfg)
+	_check(b.gamepad_preset == "arcade", "untouched old bindings move to Arcade")
+	cfg.set_value("GAMEPAD", "dodge", PackedStringArray([_b(JOY_BUTTON_Y)]))
+	b = InputBindings.new()
+	b.from_config(cfg)
+	_check(b.gamepad_preset == "custom", "changed old bindings become Custom")
+	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_Y)] and b.binding(G, "light_attack") ==
+		InputBindings.SOULSLIKE.light_attack, "with every old binding")
+
+
+func test_versus_players_pick_their_gamepad_preset() -> void:
+	var v := VersusSetup.new(0, 2, "soulslike")
+	v.set_controllers([KB, 0, 1])
+	v.place(1, 1)
+	_check(v.controls == ["soulslike", "soulslike"], "both sides start on the saved preset")
+	v.cycle_controls(0, 1)
+	_check(v.controls[0] == "custom" and v.controls[1] == "soulslike", "a pad changes only its own side")
+	v.cycle_controls(1, -1)
+	_check(v.controls[1] == "arcade", "LB goes back")
+	v.cycle_controls(KB, 1)
+	_check(v.controls == ["custom", "arcade"], "the keyboard has no presets")
+	v.confirm(1)
+	v.cycle_controls(1, 1)
+	_check(v.controls[1] == "arcade", "a picked side keeps its preset")
+
+
+func test_versus_rounds() -> void:
+	var v := VersusSetup.new(KB, 2)
+	v.set_controllers([KB, 0])
+	_check(v.rounds_to_win == 2, "a match is first to 2 round wins by default")
+	v.cycle_rounds(0, 1)
+	_check(v.rounds_to_win == 2, "only the main controller sets the rounds")
+	v.cycle_rounds(KB, 1)
+	_check(v.rounds_to_win == 3, "up: first to 3")
+	v.cycle_rounds(KB, 1)
+	v.cycle_rounds(KB, 1)
+	_check(v.rounds_to_win == 1, "the choices wrap: 5, then 1")
+
+
+func test_versus_starting_weapon_set() -> void:
+	var v := VersusSetup.new(KB, 2)
+	v.set_controllers([KB, 0])
+	v.place(0, 1)
+	_check(v.start_set == [0, 0], "both sides start on weapon set 1")
+	v.choose_start_set(KB, 1)
+	_check(v.start_set == [1, 0], "right: P1 starts on set 2")
+	v.choose_start_set(0, 1)
+	v.choose_start_set(0, 0)
+	_check(v.start_set == [1, 0], "left: back to set 1, for the gamepad's own side")
+	v.confirm(KB)
+	v.choose_start_set(KB, 0)
+	_check(v.start_set[0] == 1, "a picked side keeps its set")

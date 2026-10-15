@@ -13,6 +13,11 @@ enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }
 ## Place in the gatling chain: light → medium → heavy. NONE = not part of it.
 enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 
+## Weapon and Skill types. A weapon has one or more; a Special, Super or
+## Ultimate of a type needs a weapon of that type in hand. NONE = a Neutral
+## Skill (no weapon needed).
+enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
+
 @export var id: StringName
 @export var display_name: String
 @export var kind: Kind = Kind.ATTACK
@@ -27,7 +32,13 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var stamina_cost := 0
 
 @export_group("Attack")
+## Spells (Magic and Holy Skills) and Neutral Skills: damage per hit, before
+## stats. Attacks use damage_percent instead.
 @export var damage := 0
+## Attacks (a weapon's own moves, and Melee and Ranged Skills): the percent
+## of the weapon's damage each hit deals (defaults for new attacks: light 60,
+## medium 100, heavy 150). Spells and Neutral Skills use damage instead.
+@export var damage_percent := 100
 @export var hitstun := 0
 @export var blockstun := 0
 @export var poise: Poise = Poise.LIGHT
@@ -38,6 +49,10 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var reach := 0
 ## Hitbox half-width, in pixels.
 @export var half_width := 0
+## When above 0, the hitbox is a circle of this radius (pixels) around the
+## user instead of a rectangle in front: an area attack. Targets are pushed
+## away from the user.
+@export var area_radius := 0
 ## Proximity lock: when the action starts, the character turns to face the
 ## nearest opponent whose body edge is at most this many pixels away,
 ## whatever the stick says. 0 = off.
@@ -48,26 +63,58 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 @export var rehit_interval := 0
 @export var gatling_slot: GatlingSlot = GatlingSlot.NONE
 
-@export_group("Skill")
-## Skills (X, B, Y) cost Mana as well as Stamina, deal Skill damage (which
+@export_group("Type")
+## Specials, Supers and Ultimates: the weapon type needed in hand (in either
+## hand of the current weapon set) to start it. Melee and Ranged Skills are
+## attacks (a percent of the held weapon's damage), Magic and Holy Skills
+## spells (their own damage); both scale with the held weapons' scaling of
+## that type, combined when both hands hold one (StatRules.combine_hands).
+## NONE = Neutral: no weapon needed, scales with own_scaling.
+## Follow-ups (next_action) share their action's type.
+@export var required_class: WeaponClass = WeaponClass.NONE
+## A weapon's own attacks: which of the weapon's scalings they use. NONE =
+## the weapon's first type (e.g. a staff's melee swing uses its Magic scaling).
+@export var scaling_type: WeaponClass = WeaponClass.NONE
+## Neutral Skills: their built-in stat scaling (none = no scaling).
+@export var own_scaling: StatScaling
+
+@export_group("Requirements")
+## Specials, Supers and Ultimates: the stat points needed to learn and use
+## the Skill (see docs/design/soft-classes/archetypes.md). Shown in the
+## training menu; the sim doesn't enforce them yet.
+@export var requires_strength := 0
+@export var requires_intelligence := 0
+@export var requires_precision := 0
+@export var requires_spirit := 0
+@export var requires_dexterity := 0
+
+@export_group("Special")
+## Specials (X, B, Y) cost Mana as well as Stamina, deal Special damage (which
 ## restores no Mana) and can cancel a heavy attack on contact.
-@export var is_skill := false
+@export var is_special := false
 @export var mana_cost := 0
 ## Fired on the first active frame. An action with a projectile has no melee
 ## hitbox: only the projectile hits.
 @export var projectile: ProjectileData
+## Health restored to the user on the first active frame (e.g. a heal).
+## Scales with stats like damage.
+@export var heal := 0
+## The action hits nothing: no melee hitbox (e.g. a heal).
+@export var no_hitbox := false
 
-@export_group("Special")
-## Supers and Ultimates: bars of the Special gauge spent to start (no
+@export_group("Super gauge")
+## Supers and Ultimates: bars of the Super gauge spent to start (no
 ## Stamina). Their damage builds no gauge and restores no Mana, and they
 ## keep their own poise inside a chain.
-@export var special_cost := 0
+@export var super_cost := 0
 ## Part of a Super or Ultimate (including follow-up actions it chains into).
-@export var is_special := false
+@export var is_gauge_move := false
 ## The Ultimate: cancels any action, at any time, even on whiff.
 @export var cancels_anything := false
 ## Applied to the attacker when this action makes contact (hit or block).
 @export var contact_buff: BuffData
+## Applied to the user on the action's first active frame, hit or not.
+@export var self_buff: BuffData
 ## Starts by itself when this action ends, at no cost (e.g. a barrage's
 ## finishing blow).
 @export var next_action: ActionData
@@ -118,7 +165,32 @@ enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 
 
 func has_melee_hitbox() -> bool:
-	return kind == Kind.ATTACK and projectile == null
+	return kind == Kind.ATTACK and projectile == null and not no_hitbox
+
+
+## The Skill's stat requirements, as [stat name, points] pairs (only the
+## ones above 0).
+func requirements() -> Array:
+	var out := []
+	for pair in [["Str", requires_strength], ["Int", requires_intelligence], ["Prec", requires_precision],
+			["Spirit", requires_spirit], ["Dex", requires_dexterity]]:
+		if pair[1] > 0:
+			out.append(pair)
+	return out
+
+
+## Whether `s` has the stats this Skill requires.
+func requirements_met(s: FighterStats) -> bool:
+	return (s.strength >= requires_strength and s.intelligence >= requires_intelligence
+		and s.precision >= requires_precision and s.spirit >= requires_spirit
+		and s.dexterity >= requires_dexterity)
+
+
+func requirements_text() -> String:
+	var parts := PackedStringArray()
+	for pair in requirements():
+		parts.append("%s %d" % pair)
+	return " / ".join(parts)
 
 
 func total_frames() -> int:
@@ -127,3 +199,13 @@ func total_frames() -> int:
 
 func frame_data_text() -> String:
 	return "%d / %d / %d" % [startup, active, recovery]
+
+
+## The type's name as Skills show it: Neutral, Melee, Magic, Holy or Ranged.
+static func skill_class_name(c: WeaponClass) -> String:
+	return ["Neutral", "Melee", "Magic", "Holy", "Ranged"][c]
+
+
+## The type's name as weapons show it: Melee, Magic, Holy or Ranged.
+static func weapon_class_name(c: WeaponClass) -> String:
+	return ["None", "Melee", "Magic", "Holy", "Ranged"][c]

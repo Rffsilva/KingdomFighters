@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"greatmaul_parry"
+display_name = "Maul Parry"
+kind = 1
+startup = 4
+active = 9
+recovery = 9
+stamina_cost = 12
+damage_percent = 0

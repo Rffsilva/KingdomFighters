@@ -1,7 +1,8 @@
 class_name FighterStats
 extends Resource
-## Tunable numbers for one fighter. Prototype only: in the full game these
-## come from stats, level and equipment.
+## Tunable numbers for one fighter: its base numbers (at level 1, with no
+## stats), level, stats, loadout and armor. What levels and stats add on top
+## is in StatRules (see FighterState for the totals).
 
 ## Which poise levels a fighter flinches from. Players are always NORMAL.
 enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
@@ -16,8 +17,23 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## Pixels per second.
 @export var move_speed := 150
 ## Pixels.
-@export var body_radius := 16
+@export var body_radius := 24
 @export var rank: Rank = Rank.NORMAL
+
+@export_group("Stats")
+## 1 to 60. Each level past 1 adds Health, Mana, Stamina and carry capacity
+## (see StatRules) and stat points to spend.
+@export var level := 1
+## The 4 combat stats (Strength, Intelligence, Precision, Spirit) and the 3
+## secondary stats (Dexterity, Endurance, Carry Weight). All start at 0. What
+## each one does is in StatRules; they count after diminishing returns.
+@export var strength := 0
+@export var intelligence := 0
+@export var precision := 0
+@export var spirit := 0
+@export var dexterity := 0
+@export var endurance := 0
+@export var carry_weight := 0
 
 @export_group("Loadout")
 ## Main hand. With both hands empty the fighter uses the default weapon
@@ -32,11 +48,24 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var off_hand_2: WeaponData
 @export var dodge: ActionData
 
-## Skills on X, B and Y, in that order. Empty entries mean no Skill.
-@export var skills: Array[ActionData] = []
+## Specials on X, B and Y, in that order. Empty entries mean no Special.
+@export var specials: Array[ActionData] = []
 ## Super 1 and Super 2, in that order.
 @export var supers: Array[ActionData] = []
 @export var ultimate: ActionData
+## The Skills of weapon set 2, slot by slot. An empty slot uses set 1's Skill
+## in that slot, so a fighter with no set 2 Skills keeps the same ones.
+@export var specials_2: Array[ActionData] = []
+@export var supers_2: Array[ActionData] = []
+@export var ultimate_2: ActionData
+
+@export_group("Learned")
+## Every Skill the fighter has learned on the way to its level (one Special
+## every 3 levels, a Super every 5, an Ultimate every 10), equipped or not.
+## Only shown for now: the Character tab can still equip any Skill.
+@export var learned_specials: Array[ActionData] = []
+@export var learned_supers: Array[ActionData] = []
+@export var learned_ultimates: Array[ActionData] = []
 
 @export_group("Armor")
 @export var helm: ArmorData
@@ -54,7 +83,7 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## Training options: Stamina or Mana always full.
 @export var infinite_stamina := false
 @export var infinite_mana := false
-@export var infinite_special := false
+@export var infinite_super := false
 ## When above 0, the fighter is a training dummy that presses light attack
 ## toward the nearest fighter every this many ticks.
 @export var ai_attack_interval := 0
@@ -69,6 +98,30 @@ func off_hand_of(set: int) -> WeaponData:
 	return off_hand_2 if set == 1 else off_hand
 
 
+## The Specials (X, B, Y) of weapon set `set` (0 or 1).
+func specials_of(set: int) -> Array[ActionData]:
+	return specials if set == 0 else _with_fallback(specials_2, specials)
+
+
+## Super 1 and Super 2 of weapon set `set`.
+func supers_of(set: int) -> Array[ActionData]:
+	return supers if set == 0 else _with_fallback(supers_2, supers)
+
+
+## The Ultimate of weapon set `set`.
+func ultimate_of(set: int) -> ActionData:
+	return ultimate_2 if set == 1 and ultimate_2 else ultimate
+
+
+## `own`, with its empty slots filled from `base`.
+static func _with_fallback(own: Array[ActionData], base: Array[ActionData]) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for k in maxi(own.size(), base.size()):
+		var a: ActionData = own[k] if k < own.size() else null
+		out.append(a if a else (base[k] if k < base.size() else null))
+	return out
+
+
 ## The armor pieces worn, in slot order (empty slots left out).
 func armor() -> Array[ArmorData]:
 	var worn: Array[ArmorData] = []
@@ -78,18 +131,49 @@ func armor() -> Array[ArmorData]:
 	return worn
 
 
+## The armor pieces that count: worn, with their type's requirement met.
+func active_armor() -> Array[ArmorData]:
+	var out: Array[ArmorData] = []
+	for piece in armor():
+		if meets_requirement(piece):
+			out.append(piece)
+	return out
+
+
+func meets_requirement(piece: ArmorData) -> bool:
+	var stat := piece.required_stat()
+	return stat == &"" or int(get(stat)) >= piece.requirement
+
+
 func total_defense() -> int:
 	var total := 0
-	for piece in armor():
+	for piece in active_armor():
 		total += piece.defense
 	return total
 
 
+## Max Barrier from the Arcane armor worn.
+func max_barrier() -> int:
+	var total := 0
+	for piece in active_armor():
+		total += piece.barrier
+	return total
+
+
+## The weight of everything equipped: armor and the weapons of both sets.
 func equip_weight() -> int:
 	var total := 0
 	for piece in armor():
 		total += piece.weight
+	for w in [weapon, off_hand, weapon_2, off_hand_2]:
+		if w:
+			total += w.weight
 	return total
+
+
+## Stat points spent: 5 per level past 1 for a fighter built by the rules.
+func stat_points_spent() -> int:
+	return strength + intelligence + precision + spirit + dexterity + endurance + carry_weight
 
 
 ## The lowest attack poise level this fighter flinches from.

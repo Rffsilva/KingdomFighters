@@ -4,7 +4,7 @@ extends Resource
 ## arms move. Art only: the sim never reads this. Heights and lengths are in
 ## screen pixels at 1x, measured up from the feet.
 
-## Art is drawn at 2x, so it's shown at half size.
+## Art is drawn at 3x and shown at this scale (a third).
 @export var art_scale := 0.5
 
 @export_group("Folders")
@@ -26,14 +26,75 @@ extends Resource
 ## Shoulder to hand, when the arm is seen at full length.
 @export var arm_length := 22
 
+## The shadow and team ring under the feet, times the fighter's body radius
+## in the sim: the sprite is drawn wider than the body it collides with.
+@export var shadow_scale := 1.1
+
 @export_group("Animation")
+## Walk frames: legs_<dir>_1 to legs_<dir>_<walk_frames>. legs_<dir>_0 is standing.
 @export var walk_frames := 4
 ## Ticks each walk frame is shown.
 @export var walk_frame_ticks := 6
-## How each attack swings the arm, by action id: "forward" (jab or thrust),
-## "outward" (hook, a horizontal swing in from the side), "updown" (overhead
-## swing), "uppercut" (low to overhead), "dash" (both arms trail behind),
-## "beam" (both hands pushed out), "barrage" (arms take turns punching) or
-## "grab" (both arms reach out).
-## Attacks not listed use "forward".
+## How far the body and head rise mid-step while walking (px).
+@export var walk_bob := 1.5
+## How far the arms swing forward and back while walking (pose units).
+@export var walk_arm_swing := 0.35
+## Idle breathing: how far the head rises (px) and how fast (radians per tick).
+@export var breathe_amount := 0.8
+@export var breathe_speed := 0.07
+## Body lean along the facing (px, the head leans 1.5x as far): back in an
+## attack's SF, forward in its AF, back when hit or blocking.
+@export var lean_startup := -1.5
+@export var lean_active := 3.0
+@export var lean_hit := -3.0
+@export var lean_block := -1.5
+## Squash on the hit freeze when hit (x grows, y shrinks by this much), and
+## the stretch in the first frames of an attack's AF.
+@export var hit_squash := 0.08
+@export var attack_stretch := 0.04
+## Ticks of AF that stretch.
+@export var stretch_ticks := 3
+## How the wrist aims a weapon: this much of the facing is added to the arm's
+## direction, and lowered arms lift the weapon up by this much times how low
+## they hang.
+@export var weapon_forward := 0.8
+@export var weapon_lift := 1.2
+## The smear behind a swing: how many ticks it spans and its color.
+@export var trail_length := 4
+@export var trail_color := Color(1.0, 0.98, 0.92, 0.55)
+## How much of the way to the new arm pose and lean is covered each tick
+## outside AF (1 = snap). AF always snaps, so swings stay crisp.
+@export var pose_follow := 0.45
+## Which motion each attack plays, by action id (a key of `motions`).
+## Attacks not listed play `default_motion`.
 @export var attack_motions := {}
+@export var default_motion := "forward"
+## The arm motions, by name. Poses are (forward, outward, up) directions of
+## the arm, outward pointing away from the body on that arm's side:
+## - "windup": the swinging arm's pose at the end of SF.
+## - "strike": the poses it sweeps through in AF (one or more).
+## - "off": the other arm's pose through the move (default: its guard).
+## - "both": true when both arms play the swing (pushes, grabs, slams).
+## - "spin": true when the fighter turns around through AF.
+## - "barrage": true when the arms take turns punching through AF.
+## - "wrist": how much the wrist turns the weapon ahead of the arm (default 1,
+##   see weapon_forward). Low values let the weapon follow the arm, so an
+##   overhead smash raises the weapon high and brings it down on the target.
+@export var motions := {}
+## Ticks per 45° turn in a spinning move's AF.
+@export var spin_ticks_per_step := 2
+
+@export_group("Two-handed weapons")
+## Two-handed weapons held in the off hand (bows): drawn centered on the
+## hand, across the aim, while the main hand draws.
+@export var off_hand_held: Array[StringName] = []
+## How far up the shaft from the main hand the off hand grips (px, in 3D).
+@export var two_hand_grip := 13.0
+## The main hand is pulled back to this much of its reach, holding the butt
+## of the shaft near the hip.
+@export var two_hand_main_reach := 0.8
+## How much of the facing is added to a two-handed shaft's aim, keeping it
+## nearer level and pointing ahead.
+@export var two_hand_level := 0.6
+## How far the off arm may stretch to reach the shaft (x arm length).
+@export var grip_stretch := 1.35

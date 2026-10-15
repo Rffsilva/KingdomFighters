@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dragon_punch"
+display_name = "Dragon Punch"
+required_class = 1
+kind = 0
+startup = 3
+active = 8
+recovery = 40
+stamina_cost = 18
+damage_percent = 217
+hitstun = 30
+blockstun = 16
+poise = 2
+hitstop = 14
+reach = 30
+push_distance = 90
+push_frames = 14
+half_width = 22
+is_special = true
+mana_cost = 35
+move_distance = 12
+move_start = 3
+move_frames = 8
+invulnerable_from = 0
+invulnerable_frames = 3
+requires_precision = 10
+requires_spirit = 10

@@ -9,6 +9,8 @@ const UNITS_PER_PX := 100
 const RNG_MASK := 0x7fffffff
 
 var config: SimConfig
+## config.stat_rules, or the defaults.
+var rules: StatRules
 var fighters: Array[FighterState] = []
 var projectiles: Array[ProjectileState] = []
 var tick := 0
@@ -22,11 +24,12 @@ var next_action_serial := 1
 
 func _init(sim_config: SimConfig, rng_seed := 1) -> void:
 	config = sim_config
+	rules = config.stat_rules if config.stat_rules else StatRules.new()
 	rng_state = rng_seed & RNG_MASK
 
 
 func add_fighter(stats: FighterStats, pos_px: Vector2i, facing: int) -> int:
-	var f := FighterState.new(stats)
+	var f := FighterState.new(stats, rules)
 	f.pos = pos_px * UNITS_PER_PX
 	f.facing = facing
 	fighters.append(f)
@@ -57,6 +60,7 @@ func step(inputs: Array[SimInput]) -> void:
 		_apply_action_motion(f)
 		_apply_push(f)
 	_swap_weapons()
+	_apply_self_effects()
 	_spawn_projectiles()
 	_move_projectiles()
 	_resolve_hits()
@@ -97,18 +101,19 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		f.facing = input.move_dir
 	if f.status == FighterState.Status.FREE and input.move_dir != Facing.NONE:
 		f.facing = input.move_dir
-		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(f.stats.move_speed) / Facing.SCALE
+		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(move_speed_of(f)) / Facing.SCALE
 
 
 func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	# Supers and the Ultimate first: their inputs can be two-button chords
 	# that include other actions' buttons.
-	if input.ultimate and f.stats.ultimate:
-		return f.stats.ultimate
+	if input.ultimate and f.ultimate():
+		return f.ultimate()
+	var supers := f.supers()
 	var super_buttons := [input.super_1, input.super_2]
-	for k in mini(super_buttons.size(), f.stats.supers.size()):
-		if super_buttons[k] and f.stats.supers[k]:
-			return f.stats.supers[k]
+	for k in mini(super_buttons.size(), supers.size()):
+		if super_buttons[k] and supers[k]:
+			return supers[k]
 	if input.weapon_swap and config.weapon_swap:
 		return config.weapon_swap
 	if input.dodge and f.stats.dodge:
@@ -116,10 +121,11 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	var w := weapon_of(f)
 	if input.defense and w.defense:
 		return w.defense
-	var skill_buttons := [input.skill_x, input.skill_b, input.skill_y]
-	for k in mini(skill_buttons.size(), f.stats.skills.size()):
-		if skill_buttons[k] and f.stats.skills[k]:
-			return f.stats.skills[k]
+	var specials := f.specials()
+	var special_buttons := [input.special_x, input.special_b, input.special_y]
+	for k in mini(special_buttons.size(), specials.size()):
+		if special_buttons[k] and specials[k]:
+			return specials[k]
 	if input.heavy_attack and w.heavy_attack:
 		return w.heavy_attack
 	# Right after a blocked hit, the medium attack is the block's guard counter.
@@ -162,6 +168,126 @@ func weapon_of(f: FighterState) -> WeaponData:
 	return f.moveset
 
 
+## The weapons in the fighter's hands in the current weapon set: the main
+## hand first, then the off hand (none next to a two-handed weapon). Both
+## hands empty: the default weapon (Fists).
+func held_weapons(f: FighterState) -> Array[WeaponData]:
+	var held: Array[WeaponData] = []
+	var main := f.main_hand()
+	var off := f.off_hand()
+	if main:
+		held.append(main)
+	if off and not (main and main.two_handed):
+		held.append(off)
+	if held.is_empty():
+		held.append(config.default_weapon)
+	return held
+
+
+## Whether a weapon of `a`'s type is in hand (in either hand of the current
+## weapon set). Neutral actions always are.
+func has_class_for(f: FighterState, a: ActionData) -> bool:
+	if a.required_class == ActionData.WeaponClass.NONE:
+		return true
+	for w in held_weapons(f):
+		if w.has_type(a.required_class):
+			return true
+	return false
+
+
+## The weapon in hand that gives action `a` (one of its own moves), if any.
+func weapon_with_move(f: FighterState, a: ActionData) -> WeaponData:
+	for w in held_weapons(f):
+		if w.has_move(a):
+			return w
+	return null
+
+
+## The held weapons of type `c` (both hands when dual wielding).
+func weapons_of_type(f: FighterState, c: int) -> Array[WeaponData]:
+	var out: Array[WeaponData] = []
+	for w in held_weapons(f):
+		if w.has_type(c):
+			out.append(w)
+	return out
+
+
+## The scaling type a weapon's own attack `a` uses: the one it names, or the
+## weapon's first type.
+static func attack_type(w: WeaponData, a: ActionData) -> int:
+	return a.scaling_type if a.scaling_type != ActionData.WeaponClass.NONE else w.primary_type()
+
+
+## The stat bonus (hundredths of a percent) on a spell's or Neutral Skill's
+## damage and heals, and on a weapon's own move:
+## - a weapon's own move: that weapon's scaling of the attack's type;
+## - a Magic or Holy Skill: the held weapons' scaling of its type, combined
+##   by StatRules.combine_hands when both hands hold one;
+## - a Neutral Skill: its own scaling.
+func scaling_bonus(f: FighterState, a: ActionData) -> int:
+	var own := weapon_with_move(f, a)
+	if own:
+		return own.scaling_bonus(attack_type(own, a), f.stats, rules)
+	if a.required_class == ActionData.WeaponClass.NONE:
+		return a.own_scaling.bonus(f.stats, rules) if a.own_scaling else 0
+	var values: Array[int] = []
+	var points: Array[int] = []
+	for w in weapons_of_type(f, a.required_class):
+		values.append(w.scaling_bonus(a.required_class, f.stats, rules))
+		points.append(w.scaling_points(a.required_class, f.stats))
+	return rules.combine_hands(values, points) if not values.is_empty() else 0
+
+
+## Damage (×1000, before armor) of one hit of `a` by `f` (see
+## docs/design/soft-classes/weapons.md, "Damage and scaling"):
+## - attacks (a weapon's own moves, Melee and Ranged Skills): the weapon's
+##   damage × the attack's percent × (1 + the weapon's scaling); a Skill
+##   with a weapon of its type in each hand combines the two hands' damages;
+## - spells (Magic and Holy Skills): the Skill's own damage × (1 + scaling);
+## - Neutral Skills: their own damage × (1 + their own scaling).
+## A `melee` hit adds Strength's flat bonus to the base of attacks and
+## Neutral Skills; spells get none.
+func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
+	var flat_milli := rules.melee_bonus_milli(f.stats) if melee else 0
+	var own := weapon_with_move(f, a)
+	if own:
+		return _attack_milli(own, a, attack_type(own, a), flat_milli, f.stats)
+	var c := a.required_class
+	if c == ActionData.WeaponClass.MELEE or c == ActionData.WeaponClass.RANGED:
+		var held := weapons_of_type(f, c)
+		if held.is_empty() or a.damage_percent <= 0:
+			return 0
+		var values: Array[int] = []
+		var points: Array[int] = []
+		for w in held:
+			values.append(_attack_milli(w, a, c, flat_milli, f.stats))
+			points.append(w.scaling_points(c, f.stats))
+		return _dual_wield(rules.combine_hands(values, points), held.size())
+	if a.damage <= 0:
+		return 0
+	var bonus := scaling_bonus(f, a)
+	if c == ActionData.WeaponClass.NONE:
+		return (a.damage * 1000 + flat_milli) * (10000 + bonus) / 10000
+	return _dual_wield(scaled_milli(a.damage, bonus), weapons_of_type(f, c).size())
+
+
+## One hand's damage (×1000) for attack `a` with weapon `w`, scaling of type `c`.
+func _attack_milli(w: WeaponData, a: ActionData, c: int, flat_milli: int, s: FighterStats) -> int:
+	if a.damage_percent <= 0:
+		return 0
+	var base_milli := w.attack_damage(a) * 1000 + flat_milli * a.damage_percent / 100
+	return base_milli * (10000 + w.scaling_bonus(c, s, rules)) / 10000
+
+
+func _dual_wield(damage_milli: int, hands: int) -> int:
+	return damage_milli * (100 + rules.dual_wield_bonus_percent) / 100 if hands > 1 else damage_milli
+
+
+## `amount` (×1000) with a scaling bonus of `bonus` hundredths of a percent.
+static func scaled_milli(amount: int, bonus: int) -> int:
+	return amount * 1000 * (10000 + bonus) / 10000
+
+
 ## How many frames early this action can be pressed and still come out.
 func buffer_frames_early(a: ActionData) -> int:
 	if a.kind == ActionData.Kind.DODGE:
@@ -174,9 +300,11 @@ func buffer_frames_early(a: ActionData) -> int:
 ## gatling_follow_up): only that cancels an attack into the next one.
 func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 	if (f.stamina_milli < stamina_cost_milli(f, a) or f.mana_milli < mana_cost_milli(f, a)
-			or f.special_milli < special_cost_milli(a)):
+			or f.super_milli < super_cost_milli(a)):
 		return false
 	if a.is_guard_counter and not in_guard_cancel(f):
+		return false
+	if not has_class_for(f, a):
 		return false
 	match f.status:
 		FighterState.Status.FREE:
@@ -192,10 +320,10 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 				and f.hit_landed)
 			# The weapon swap (RT + LT) replaces an action still in its SF:
 			# the two-button input rule.
-			var swap_cancel := (a.kind == ActionData.Kind.WEAPON_SWAP and not f.action.is_special
+			var swap_cancel := (a.kind == ActionData.Kind.WEAPON_SWAP and not f.action.is_gauge_move
 				and f.phase() == FighterState.Phase.STARTUP)
-			return (dodge_cancel or swap_cancel or (chain and is_gatling(f, a)) or is_skill_cancel(f, a)
-				or is_special_cancel(f, a))
+			return (dodge_cancel or swap_cancel or (chain and is_gatling(f, a)) or is_special_cancel(f, a)
+				or is_gauge_cancel(f, a))
 	return false
 
 
@@ -230,56 +358,67 @@ func gatling_follow_up(f: FighterState, a: ActionData) -> ActionData:
 	return null
 
 
-## Whether starting skill `a` now would cancel a heavy attack: the heavy made
-## contact and is in its AF. The skill continues the chain.
-func is_skill_cancel(f: FighterState, a: ActionData) -> bool:
-	return (a.is_skill
-		and f.status == FighterState.Status.ACTION
+## Whether starting special `a` now would cancel a heavy attack: the heavy made
+## contact and is in its AF. The special continues the chain.
+func is_special_cancel(f: FighterState, a: ActionData) -> bool:
+	return a.is_special and in_heavy_cancel(f)
+
+
+## The heavy-attack cancel window into Skills: a melee heavy in its AF after
+## contact, or a projectile heavy (Wand, Staff, Catalyst, bow) from its
+## projectile's contact to the end of the heavy, since its short AF is over
+## before the projectile lands.
+func in_heavy_cancel(f: FighterState) -> bool:
+	return (f.status == FighterState.Status.ACTION
 		and f.action.kind == ActionData.Kind.ATTACK
 		and f.action.gatling_slot == ActionData.GatlingSlot.HEAVY
-		and f.contact
-		and f.phase() == FighterState.Phase.ACTIVE)
+		and ((f.contact and f.phase() == FighterState.Phase.ACTIVE) or f.projectile_contact))
 
 
 ## Whether Super or Ultimate `a` can cancel the current action now:
 ## - the Ultimate cancels anything, at any time, even on whiff;
-## - a Super cancels any dodge at any point, a heavy attack on contact (in
-##   its AF), and any action still in its SF (the two-button input rule: the
+## - a Super cancels any dodge at any point, a heavy attack on contact (see
+##   in_heavy_cancel), and any action still in its SF (the two-button input rule: the
 ##   second button replaces the action the first one started).
-func is_special_cancel(f: FighterState, a: ActionData) -> bool:
-	if a.special_cost <= 0 or f.status != FighterState.Status.ACTION:
+func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
+	if a.super_cost <= 0 or f.status != FighterState.Status.ACTION:
 		return false
 	if a.cancels_anything:
 		return true
-	if f.action.is_special:
+	if f.action.is_gauge_move:
 		return false
 	if f.action.kind == ActionData.Kind.DODGE or f.phase() == FighterState.Phase.STARTUP:
 		return true
-	return (f.action.kind == ActionData.Kind.ATTACK
-		and f.action.gatling_slot == ActionData.GatlingSlot.HEAVY
-		and f.contact
-		and f.phase() == FighterState.Phase.ACTIVE)
+	return in_heavy_cancel(f)
 
 
-## Attacks after the first in a chain cost more Stamina. A buff can make
-## everything cheaper.
+## Attacks after the first in a chain cost more Stamina. Precision makes
+## every Stamina cost cheaper, and a buff can make everything cheaper.
 func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.stamina_cost * 1000
-	if is_gatling(f, a) or is_skill_cancel(f, a):
+	if is_gatling(f, a) or is_special_cancel(f, a):
 		cost = cost * config.gatling_stamina_percent / 100
-	return _apply_cost_buff(f, cost)
+	return _apply_cost_buff(f, _precision_cut(f, cost))
+
+
+## A Stamina amount after Precision's cost reduction.
+func _precision_cut(f: FighterState, stamina_milli: int) -> int:
+	return stamina_milli * (1000 - rules.stamina_cost_cut(f.stats)) / 1000
 
 
 func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 	return _apply_cost_buff(f, a.mana_cost * 1000)
 
 
-func special_cost_milli(a: ActionData) -> int:
-	return a.special_cost * config.special_bar_size * 1000
+func super_cost_milli(a: ActionData) -> int:
+	return a.super_cost * config.super_bar_size * 1000
 
 
-func special_max_milli() -> int:
-	return config.special_bars * config.special_bar_size * 1000
+## The Super gauge's capacity: 3 bars, plus what `f`'s Spirit adds (a gauge
+## can hold partial bars, e.g. 3.5).
+func super_max_milli(f: FighterState = null) -> int:
+	var base := config.super_bars * config.super_bar_size * 1000
+	return base + (rules.super_capacity_bonus_milli(f.stats) if f else 0)
 
 
 func _apply_cost_buff(f: FighterState, cost: int) -> int:
@@ -290,7 +429,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	var stamina := stamina_cost_milli(f, a)
 	var mana := mana_cost_milli(f, a)
 	var from_attack := f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK
-	if is_gatling(f, a) or is_skill_cancel(f, a) or (is_special_cancel(f, a) and from_attack and f.contact):
+	if is_gatling(f, a) or is_special_cancel(f, a) or (is_gauge_cancel(f, a) and from_attack and (f.contact or f.projectile_contact)):
 		f.chain_length += 1
 	else:
 		f.chain_length = 1
@@ -302,7 +441,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 			f.chain_start = weapon_of(f).medium_attack
 	# A Super, Ultimate or weapon swap replacing an action still in its SF gives back what
 	# that action cost: it never came out.
-	if ((a.special_cost > 0 or a.kind == ActionData.Kind.WEAPON_SWAP) and f.status == FighterState.Status.ACTION
+	if ((a.super_cost > 0 or a.kind == ActionData.Kind.WEAPON_SWAP) and f.status == FighterState.Status.ACTION
 			and f.phase() == FighterState.Phase.STARTUP):
 		f.stamina_milli += f.paid_stamina_milli
 		f.mana_milli += f.paid_mana_milli
@@ -312,7 +451,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	_enter_action(f, a)
 	f.stamina_milli -= stamina
 	f.mana_milli -= mana
-	f.special_milli -= special_cost_milli(a)
+	f.super_milli -= super_cost_milli(a)
 	f.paid_stamina_milli = stamina
 	f.paid_mana_milli = mana
 
@@ -353,14 +492,20 @@ func _apply_action_motion(f: FighterState) -> void:
 	if f.status != FighterState.Status.ACTION or f.action.move_distance == 0 or f.hitstop_ticks > 0:
 		return
 	var a := f.action
-	var k := f.action_tick - a.move_start
-	if k < 0 or k >= a.move_frames or f.moved_on_tick == f.action_tick:
+	if f.action_tick <= f.moved_on_tick:
+		return
+	# Every movement frame since the last one applied (a faster action can
+	# skip frames, and their movement still happens).
+	var first := maxi(f.moved_on_tick + 1, a.move_start) - a.move_start
+	var last := mini(f.action_tick - a.move_start, a.move_frames - 1)
+	if last < 0:
 		return
 	if a.stop_on_contact and f.contact:
 		return
 	f.moved_on_tick = f.action_tick
 	var total := Facing.VECTORS[f.facing] * a.move_distance * UNITS_PER_PX / Facing.SCALE
-	f.pos += _spread(total, k, a.move_frames)
+	for k in range(first, last + 1):
+		f.pos += _spread(total, k, a.move_frames)
 
 
 ## Moves a fighter that was pushed by a hit, one share per tick.
@@ -407,7 +552,8 @@ func _resolve_hits() -> void:
 			# Remember the action and poise now: in a trade, applying the
 			# first hit clears the other attacker's action.
 			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j,
-				"action": f.action, "poise": attack_poise(f), "facing": f.facing, "melee": true})
+				"action": f.action, "poise": attack_poise(f), "facing": _push_facing(f, t), "melee": true,
+				"damage_milli": hit_damage_milli(f, f.action, true)})
 
 	for p in projectiles:
 		for j in fighters.size():
@@ -429,7 +575,8 @@ func _resolve_hits() -> void:
 			else:
 				p.cooldown = p.action.projectile.hit_interval
 			results.append({"type": type, "attacker": p.owner, "target": j,
-				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false})
+				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false,
+				"damage_milli": p.damage_milli, "serial": p.action_serial})
 			break
 
 	for r in results:
@@ -448,6 +595,9 @@ func _resolve_hits() -> void:
 		if r.melee:
 			f.contact = true
 			f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
+		elif (r.type != "parry" and f.status == FighterState.Status.ACTION
+				and f.action_serial == r.serial):
+			f.projectile_contact = true
 		if flinches:
 			t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
 		if r.type == "block":
@@ -475,19 +625,28 @@ func _resolve_hits() -> void:
 			f.hit_landed = true
 			if f.chain_poise < 0:
 				f.chain_poise = a.poise
-		var damage_milli := damage_after_defense_milli(a.damage, t)
-		t.health_milli = maxi(0, t.health_milli - damage_milli)
-		# Weapon attack damage restores Mana; Skill damage doesn't. Both fill
-		# the Special gauge; Supers and Ultimates fill nothing.
-		if not a.is_skill and not a.is_special:
-			f.mana_milli = mini(f.stats.max_mana * 1000,
+		# Weapons and stats set the damage (see hit_damage_milli), then armor
+		# reduces it.
+		var damage_milli := after_defense_milli(r.damage_milli, t)
+		# A buff can add a small lightning strike to weapon attacks and Specials.
+		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_gauge_move else 0
+		if bonus > 0:
+			damage_milli += damage_after_defense_milli(bonus, t)
+		var absorbed := _take_damage(t, damage_milli)
+		# Weapon attack damage restores Mana; Special damage doesn't. Both fill
+		# the Super gauge, of the attacker and (less) of the target; Supers and
+		# Ultimates fill nobody's.
+		if not a.is_special and not a.is_gauge_move:
+			f.mana_milli = mini(f.max_mana() * 1000,
 				f.mana_milli + damage_milli * config.mana_gain_percent / 100)
-		if not a.is_special:
-			f.special_milli = mini(special_max_milli(),
-				f.special_milli + damage_milli * config.special_gain_percent / 100)
+		if not a.is_gauge_move:
+			_gain_super(f, damage_milli, t.max_health(), config.super_gain_milli_per_health_percent)
+			_gain_super(t, damage_milli, t.max_health(), config.super_taken_milli_per_health_percent)
 		t.parry_immunity_ticks = 0
 		var e := _event(r)
 		e["damage"] = (damage_milli + 500) / 1000
+		e["lightning"] = bonus > 0
+		e["barrier"] = (absorbed + 500) / 1000
 		# A hit while still in hitstun continues the combo; otherwise one starts.
 		t.combo_hits = t.combo_hits + 1 if t.status == FighterState.Status.HITSTUN else 1
 		if flinches:
@@ -500,12 +659,42 @@ func _resolve_hits() -> void:
 		if t.health_milli == 0:
 			events.append({"type": "ko", "target": r.target})
 			if t.stats.refill_on_ko:
-				t.health_milli = t.stats.max_health * 1000
+				t.health_milli = t.max_health() * 1000
+				t.barrier_milli = t.max_barrier() * 1000
 			else:
 				t.clear_action()
 				t.buffered = null
 				t.buffer_ticks = 0
 				t.status = FighterState.Status.KO
+
+
+## Fills `f`'s Super gauge for `damage_milli` of damage, counted in percent
+## of `health` (the max Health of the fighter that took it): `per_percent_milli`
+## thousandths of a gauge point per 1%, plus Spirit's bonus.
+func _gain_super(f: FighterState, damage_milli: int, health: int, per_percent_milli: int) -> void:
+	if health <= 0 or f.status == FighterState.Status.KO:
+		return
+	var gain := damage_milli * 100 * per_percent_milli / (1000 * health)
+	gain = gain * (100 + rules.super_gain_bonus_percent(f.stats)) / 100
+	f.super_milli = mini(super_max_milli(f), f.super_milli + gain)
+
+
+## Takes `damage_milli` (after armor) from `t`: the Barrier first, then
+## Health. A hit bigger than the Barrier breaks it, and the rest (times the
+## overflow percent) goes into Health. Any damage delays the Barrier's refill.
+## Returns what the Barrier absorbed.
+func _take_damage(t: FighterState, damage_milli: int) -> int:
+	if damage_milli <= 0:
+		return 0
+	var absorbed := mini(t.barrier_milli, damage_milli)
+	var rest := damage_milli - absorbed
+	if absorbed > 0 and rest > 0:
+		rest = rest * rules.barrier_overflow_percent / 100
+	t.barrier_milli -= absorbed
+	t.health_milli = maxi(0, t.health_milli - rest)
+	if t.max_barrier() > 0:
+		t.barrier_delay_ticks = rules.barrier_delay_ticks
+	return absorbed
 
 
 ## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
@@ -528,10 +717,32 @@ func _push(t: FighterState, facing: int, a: ActionData) -> void:
 
 ## The public part of a hit result, for the view.
 static func _event(r: Dictionary) -> Dictionary:
-	return {"type": r.type, "attacker": r.attacker, "target": r.target}
+	return {"type": r.type, "attacker": r.attacker, "target": r.target, "action": r.action.id}
 
 
 # --- Weapon sets ---
+
+## Applies an action's self buff and heal on its first active frame.
+func _apply_self_effects() -> void:
+	for i in fighters.size():
+		var f := fighters[i]
+		if (f.status != FighterState.Status.ACTION or f.hitstop_ticks > 0
+				or f.action_tick != f.action.startup):
+			continue
+		if f.action.self_buff:
+			apply_buff(f, f.action.self_buff)
+		if f.action.heal > 0:
+			var healed := mini(scaled_milli(f.action.heal, scaling_bonus(f, f.action)),
+				f.max_health() * 1000 - f.health_milli)
+			f.health_milli += healed
+			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
+
+
+## Movement speed in pixels per second, with Dexterity and any buff.
+func move_speed_of(f: FighterState) -> int:
+	var speed := f.stats.move_speed * (1000 + rules.move_speed_bonus(f.stats)) / 1000
+	return speed * f.buff.move_speed_percent / 100 if f.buff else speed
+
 
 ## Switches weapon sets on a weapon swap's first active frame.
 func _swap_weapons() -> void:
@@ -554,8 +765,10 @@ func _spawn_projectiles() -> void:
 		var p := ProjectileState.new()
 		p.owner = i
 		p.action = f.action
+		p.action_serial = f.action_serial
 		p.facing = f.facing
 		p.poise = attack_poise(f)
+		p.damage_milli = hit_damage_milli(f, f.action, false)
 		p.ticks_left = data.lifetime
 		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE
@@ -597,31 +810,51 @@ func apply_buff(f: FighterState, b: BuffData) -> void:
 	f.buff = b
 	f.buff_ticks = b.duration
 	if b.refill_stamina:
-		f.stamina_milli = f.stats.max_stamina * 1000
+		f.stamina_milli = f.max_stamina() * 1000
 	if b.refill_mana:
-		f.mana_milli = f.stats.max_mana * 1000
+		f.mana_milli = f.max_mana() * 1000
 
 
 ## Damage (×1000) an attack deals to `t` after its armor's defense.
 func damage_after_defense_milli(damage: int, t: FighterState) -> int:
-	return damage * 1000 * config.defense_scale / (config.defense_scale + t.stats.total_defense())
+	return after_defense_milli(damage * 1000, t)
+
+
+## Damage (already ×1000) after `t`'s armor's defense.
+func after_defense_milli(damage_milli: int, t: FighterState) -> int:
+	return damage_milli * config.defense_scale / (config.defense_scale + t.stats.total_defense())
 
 
 ## The poise the fighter's current attack hits with: a gatling chain keeps the
 ## poise of its first attack that hit.
 func attack_poise(f: FighterState) -> int:
-	if f.action.is_special:
+	if f.action.is_gauge_move:
 		return f.action.poise
 	if f.chain_poise >= 0:
 		return f.chain_poise
 	return f.action.poise
 
 
+## The direction a hit pushes the target: the attacker's facing, or away from
+## the attacker for an area attack.
+func _push_facing(f: FighterState, t: FighterState) -> int:
+	if f.action.area_radius > 0:
+		var d := t.pos - f.pos
+		var dir := Facing.from_offset(d.x, d.y)
+		if dir != Facing.NONE:
+			return dir
+	return f.facing
+
+
 ## The hitbox is a rectangle in front of the attacker: from its center out to
-## body radius + reach, and half_width to each side. Targets count as circles.
+## body radius + reach, and half_width to each side. An area attack's is a
+## circle of area_radius around the attacker. Targets count as circles.
 func hitbox_contains(f: FighterState, t: FighterState) -> bool:
-	var dir := Facing.VECTORS[f.facing]
 	var rel := t.pos - f.pos
+	if f.action.area_radius > 0:
+		var reach := (f.action.area_radius + t.stats.body_radius) * UNITS_PER_PX
+		return rel.x * rel.x + rel.y * rel.y <= reach * reach
+	var dir := Facing.VECTORS[f.facing]
 	var forward := (rel.x * dir.x + rel.y * dir.y) / Facing.SCALE
 	var lateral := absi(rel.x * dir.y - rel.y * dir.x) / Facing.SCALE
 	var target_r := t.stats.body_radius * UNITS_PER_PX
@@ -668,6 +901,7 @@ func _advance_timers(f: FighterState) -> void:
 					_hold_block(f)
 				else:
 					f.action_tick += 1
+					_speed_up(f)
 					if _block_holds(f):
 						f.action_tick -= 1
 						f.holding_block = true
@@ -689,23 +923,57 @@ func _advance_timers(f: FighterState) -> void:
 						_resume_block(f, resume)
 
 	if regen_stamina:
-		f.stamina_milli = mini(f.stats.max_stamina * 1000,
-			f.stamina_milli + f.stats.stamina_regen_per_second * 1000 / TICKS_PER_SECOND)
-	f.health_milli = mini(f.stats.max_health * 1000,
+		f.stamina_milli = mini(f.max_stamina() * 1000,
+			f.stamina_milli + rules.stamina_regen_milli_per_second(f.stats) / TICKS_PER_SECOND)
+	f.health_milli = mini(f.max_health() * 1000,
 		f.health_milli + f.stats.health_regen_per_second * 1000 / TICKS_PER_SECOND)
-	f.mana_milli = mini(f.stats.max_mana * 1000,
-		f.mana_milli + f.stats.mana_regen_per_second * 1000 / TICKS_PER_SECOND)
+	f.mana_milli = mini(f.max_mana() * 1000,
+		f.mana_milli + rules.mana_regen_milli_per_second(f.stats) / TICKS_PER_SECOND)
+	_regen_barrier(f)
 	if f.stats.infinite_stamina:
-		f.stamina_milli = f.stats.max_stamina * 1000
+		f.stamina_milli = f.max_stamina() * 1000
 	if f.stats.infinite_mana:
-		f.mana_milli = f.stats.max_mana * 1000
-	if f.stats.infinite_special:
-		f.special_milli = special_max_milli()
+		f.mana_milli = f.max_mana() * 1000
+	if f.stats.infinite_super:
+		f.super_milli = super_max_milli(f)
 
 	if f.buffer_ticks > 0 and not frozen:
 		f.buffer_ticks -= 1
 		if f.buffer_ticks == 0:
 			f.buffered = null
+
+
+## The Barrier refills (from empty to full in barrier_refill_ticks) once no
+## damage has been taken for barrier_delay_ticks, even during actions.
+func _regen_barrier(f: FighterState) -> void:
+	var cap := f.max_barrier() * 1000
+	if f.barrier_delay_ticks > 0:
+		f.barrier_delay_ticks -= 1
+	elif f.barrier_milli < cap:
+		var ticks := maxi(1, rules.barrier_refill_ticks)
+		f.barrier_milli = mini(cap, f.barrier_milli + (cap + ticks - 1) / ticks)
+
+
+## A faster action speed (Dexterity, a buff) skips some SF and RF frames of
+## attacks and Specials: never AF frames, or the first AF frame, so hits,
+## projectiles and cancel windows are unchanged.
+func _speed_up(f: FighterState) -> void:
+	var a := f.action
+	if a.kind != ActionData.Kind.ATTACK or a.is_gauge_move:
+		return
+	# Tenths of a percent faster than normal.
+	var faster := rules.action_speed_bonus(f.stats)
+	if f.buff and f.buff.action_speed_percent > 100:
+		faster += (f.buff.action_speed_percent - 100) * 10
+	if faster <= 0:
+		return
+	f.speed_carry += faster
+	if f.speed_carry < 1000:
+		return
+	f.speed_carry -= 1000
+	var next := f.action_tick + 1
+	if next < a.startup or (f.action_tick >= a.startup + a.active and next < a.total_frames()):
+		f.action_tick = next
 
 
 ## A block reaching the end of its AF with the button still held stays up.
@@ -719,7 +987,7 @@ func _block_holds(f: FighterState) -> bool:
 ## running out of Stamina, drops it: its RF follows.
 func _hold_block(f: FighterState) -> void:
 	if f.defense_held:
-		f.stamina_milli -= f.action.block_stamina_drain_per_second * 1000 / TICKS_PER_SECOND
+		f.stamina_milli -= _precision_cut(f, f.action.block_stamina_drain_per_second * 1000 / TICKS_PER_SECOND)
 	if not f.defense_held or f.stamina_milli <= 0:
 		f.stamina_milli = maxi(0, f.stamina_milli)
 		f.holding_block = false
@@ -848,3 +1116,31 @@ func snapshot() -> String:
 	for p in projectiles:
 		parts.append(p.snapshot())
 	return "\n".join(parts)
+
+
+## Copies the whole state of the sim (rollback netcode saves one per tick).
+## `events` is left out: it only describes the last step.
+func save_state() -> Dictionary:
+	var fighter_states: Array[Dictionary] = []
+	for f in fighters:
+		fighter_states.append(StateUtil.read(f))
+	var projectile_states: Array[Dictionary] = []
+	for p in projectiles:
+		projectile_states.append(StateUtil.read(p))
+	return {"tick": tick, "rng_state": rng_state, "next_action_serial": next_action_serial,
+		"fighters": fighter_states, "projectiles": projectile_states}
+
+
+## Goes back to a state from save_state() of this sim (same fighters).
+func load_state(state: Dictionary) -> void:
+	tick = state.tick
+	rng_state = state.rng_state
+	next_action_serial = state.next_action_serial
+	for i in fighters.size():
+		StateUtil.write(fighters[i], state.fighters[i])
+	projectiles.clear()
+	for saved in state.projectiles:
+		var p := ProjectileState.new()
+		StateUtil.write(p, saved)
+		projectiles.append(p)
+	events.clear()

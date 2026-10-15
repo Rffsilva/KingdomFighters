@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sacred_mace_parry"
+display_name = "Mace Parry"
+kind = 1
+startup = 2
+active = 10
+recovery = 5
+stamina_cost = 10
+damage_percent = 0

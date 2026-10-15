@@ -58,6 +58,7 @@ jobs:
         run: |
           ~/godot/godot --headless --path . --script res://tests/test_combat_sim.gd
           ~/godot/godot --headless --path . --script res://tests/test_input_bindings.gd
+          ~/godot/godot --headless --path . --script res://tests/test_rollback.gd
 
       - name: Export for the web
         run: |

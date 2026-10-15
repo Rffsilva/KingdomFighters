@@ -34,7 +34,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# Mid-attack, once it made contact: a heavy may end in a melee Super;
 	# anything else may gatling, by pressing the chain's first attack again.
 	if f.status == FighterState.Status.ACTION:
-		if f.action.is_special:
+		if f.action.is_gauge_move:
 			f.ai_followup_armed = true
 		if (f.action.kind == ActionData.Kind.ATTACK and f.contact
 				and f.ai_combo_serial != f.action_serial):
@@ -58,7 +58,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	var armed := f.ai_followup_armed
 	f.ai_followup_armed = false
 	if armed and t.status == FighterState.Status.HITSTUN:
-		var follow := w.heavy_attack if w.heavy_attack and gap <= w.heavy_attack.reach else null
+		var follow := w.heavy_attack if w.heavy_attack and gap <= reach_of(w.heavy_attack, f.stats.body_radius) else null
 		if follow == null or not _affordable(sim, f, follow):
 			follow = _fastest_in_range(sim, f, w, gap)
 		if follow and sim.roll_percent() < p.followup_percent:
@@ -73,7 +73,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		if sim.hitbox_contains(t, f):
 			# A Super is invulnerable during SF: a reversal through the attack.
 			var close := _super(sim, f, false)
-			var reversal := close if close and gap <= close.reach else _super(sim, f, true)
+			var reversal := close if close and gap <= reach_of(close, f.stats.body_radius) else _super(sim, f, true)
 			if reversal and sim.roll_percent() < p.super_reversal_percent:
 				f.ai_mode = Mode.SUPER
 				_press(sim, input, reversal, f, toward)
@@ -124,8 +124,8 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# Ready for the next attack: maybe the Ultimate up close, or a projectile
 	# Super from range.
 	if f.ai_intent == null:
-		var ult := f.stats.ultimate
-		if (ult and _has_bars(sim, f, ult) and gap <= p.ultimate_max_gap
+		var ult := f.ultimate()
+		if (ult and _can_use_gauge_move(sim, f, ult) and gap <= p.ultimate_max_gap
 				and sim.roll_percent() < p.ultimate_percent):
 			f.ai_mode = Mode.SUPER
 			_start_attack(sim, f, input, ult, toward)
@@ -144,7 +144,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	if a == null:
 		f.ai_mode = Mode.IDLE
 		return input
-	if gap > a.reach - p.reach_margin:
+	if gap > reach_of(a, f.stats.body_radius) - p.reach_margin:
 		f.ai_mode = Mode.APPROACH
 		input.move_dir = toward
 		return input
@@ -152,6 +152,21 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		f.ai_mode = Mode.ATTACK
 		_start_attack(sim, f, input, a, toward)
 	return input
+
+
+## How far an attack reaches, in px from the user's body: its hitbox; for an
+## area attack (e.g. the Catalyst's Arcane Burst), its circle past the body;
+## for one that fires a projectile (e.g. a Wand's heavy), how far the
+## projectile flies.
+static func reach_of(a: ActionData, body_radius := 0) -> int:
+	if a.reach > 0:
+		return a.reach
+	if a.area_radius > 0:
+		return a.area_radius - body_radius
+	if a.projectile:
+		var shot := a.projectile
+		return shot.spawn_distance + shot.radius + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
+	return 0
 
 
 static func _start_attack(sim: CombatSim, f: FighterState, input: SimInput,
@@ -165,11 +180,12 @@ static func _start_attack(sim: CombatSim, f: FighterState, input: SimInput,
 static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterState, dir: int) -> void:
 	input.move_dir = dir
 	var w := sim.weapon_of(f)
-	if a == f.stats.ultimate:
+	var supers := f.supers()
+	if a == f.ultimate():
 		input.ultimate = true
-	elif f.stats.supers.size() > 0 and a == f.stats.supers[0]:
+	elif supers.size() > 0 and a == supers[0]:
 		input.super_1 = true
-	elif f.stats.supers.size() > 1 and a == f.stats.supers[1]:
+	elif supers.size() > 1 and a == supers[1]:
 		input.super_2 = true
 	elif a.kind == ActionData.Kind.DODGE:
 		input.dodge = true
@@ -186,14 +202,15 @@ static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterSta
 ## A Super the fighter can afford right now: one that fires a projectile
 ## (`ranged`), or a melee one.
 static func _super(sim: CombatSim, f: FighterState, ranged: bool) -> ActionData:
-	for a in f.stats.supers:
-		if a and (a.projectile != null) == ranged and _has_bars(sim, f, a):
+	for a in f.supers():
+		if a and (a.projectile != null) == ranged and _can_use_gauge_move(sim, f, a):
 			return a
 	return null
 
 
-static func _has_bars(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
-	return f.special_milli >= sim.special_cost_milli(a)
+## Enough bars for Super or Ultimate `a`, and a weapon of its class in hand.
+static func _can_use_gauge_move(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
+	return f.super_milli >= sim.super_cost_milli(a) and sim.has_class_for(f, a)
 
 
 static func _is_attacking(f: FighterState) -> bool:
@@ -237,6 +254,6 @@ static func _pick_attack(sim: CombatSim, w: WeaponData, p: AiProfile) -> ActionD
 static func _fastest_in_range(sim: CombatSim, f: FighterState, w: WeaponData, gap: int) -> ActionData:
 	var best: ActionData
 	for a in _attacks(w):
-		if a.reach >= gap and _affordable(sim, f, a) and (best == null or a.startup < best.startup):
+		if reach_of(a, f.stats.body_radius) >= gap and _affordable(sim, f, a) and (best == null or a.startup < best.startup):
 			best = a
 	return best

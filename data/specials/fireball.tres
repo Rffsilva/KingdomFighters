@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/fireball_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fireball"
+display_name = "Fireball"
+required_class = 2
+kind = 0
+startup = 14
+active = 2
+recovery = 16
+stamina_cost = 10
+damage = 10
+hitstun = 18
+blockstun = 10
+poise = 0
+hitstop = 8
+reach = 0
+push_distance = 12
+push_frames = 8
+half_width = 0
+is_special = true
+mana_cost = 25
+projectile = ExtResource("2_projectile")
+requires_strength = 5
+requires_spirit = 5

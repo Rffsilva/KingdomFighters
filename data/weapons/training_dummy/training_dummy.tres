@@ -2,9 +2,17 @@
 
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/weapons/training_dummy/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 100
 
 [resource]
 script = ExtResource("1_script")
 id = &"training_dummy"
+damage = 15
+weight = 0
 display_name = "Training Dummy"
+melee_scaling = SubResource("StatScaling_1")
 light_attack = ExtResource("2_strike")

@@ -1,0 +1,151 @@
+# Art Style: "Gilded Ruin"
+
+The game's look is a mix of **Elden Ring** and **Cult of the Lamb** (the user's direction, 2026-10-13). This file is the style guide: what to draw, in which colors, and how the prototype applies it. Camera, sprite structure and art files are in [art.md](art.md).
+
+The direction is confirmed. **Everything below is Proposed** (Claude's take on that mix) unless marked otherwise; the parts already built are listed at the end.
+
+## The mix in one line
+**Cute, chunky, ink-outlined fighters (Cult of the Lamb) in a vast, decaying golden world (Elden Ring).** The characters are toys you get attached to; the world is old, huge and wants them dead.
+
+| Take from Elden Ring | Take from Cult of the Lamb |
+|---|---|
+| Decayed grandeur: ruined castles, catacombs, giant trees, broken statues | Chunky characters: big round heads, wide round bodies, stubby limbs, big round eyes |
+| A muted, earthy world lit by **gold** (the light of grace) | **Thick dark ink outlines**, flat color with one shadow tone |
+| Mist, ash and embers in the air; scale that makes you feel small | Paper-cutout puppets: parts that rotate and squash, not frame-by-frame |
+| Gothic serif titles, gold filigree UI, sparse HUD | Occult symbols, ritual circles, runes drawn on the ground |
+| Each magic school has its own color and shape | Saturated accent colors that pop off a dark background |
+| Bosses as towering, grotesque, beautiful set pieces | Cute-grim tone: dark themes drawn with charm |
+
+**The rule that ties them together: the world is desaturated, the fighters and effects are saturated.** Value and saturation carry readability: whatever matters to combat (fighters, hits, projectiles, telegraphs) is brighter and more colorful than anything in the environment.
+
+## Pillars
+1. **Readable first.** Combat is frame data. A startup, a hitbox, a parry must read at a glance, at gameplay zoom, on a phone. Silhouette and color beat detail.
+2. **Cute fighters, grim world.** Proportions and faces are Cult of the Lamb; themes, ruins and enemies are Elden Ring. Gore is stylized: ink splashes and bursts, not realism.
+3. **Gold is grace.** Gold means power, safety and the player's progress: the Super gauge, the castle, sites of rest, legendary loot. Don't spend it on decoration.
+4. **Every damage type is a look.** A Fire Special and an Arcane Special must be told apart by color and shape alone (see [Damage types](#damage-types)).
+5. **Hand-drawn, cutout-animated.** Drawn parts moved by code (see [art.md](art.md)). Art stays swappable: the palette is a resource, not code.
+
+## Shape language
+- **Fighters** (the user's direction, 2026-10-14: Cult of the Lamb, but humans; short and wide, never tall and lanky): round and soft. A **big round head** (about half the height, a bit wider than the body), a **wide potato body** (wider than tall), **stubby legs** that are mostly round shoes, **short puffy arms** with big mitten hands, big round ink eyes with a glint, blush and a small smile, a tuft of hair on the crown. About 90 px tall on screen and 50 px wide at the belly. The face is the family's identity; armor and weapons carry the archetype.
+- **Weapons**: **big**, about as long as the fighter is tall or more (roughly the reach of their heavy attack in the sim): a war hammer is a shaft with a huge iron block, a greatmaul is longer than its wielder, a spear is longer still. Thick handles the mitten hand closes over, heads twice as wide as the shaft or more. Readable as a silhouette in all 8 facings.
+- **Armor**: chunky and oversized like the weapons: helms wider than the head with wide brims, big horns, fur mantles past the shoulders, round shoulder pads.
+- **Enemies**: the further from human, the more angular and Elden Ring: spikes, too many limbs, grotesque scale. Brigands are still chunky humans; demons and bosses break the proportions.
+- **Environment**: heavy and vertical. Worn flagstone, broken arches, roots through stone, giant statues cut off by the camera. Big simple shapes with soft painted texture; never busy behind the fighters.
+- **Magic**: geometric. Circles, runes, stars and glyphs (ritual circles under casts, sigils on Supers), against the organic world.
+
+## Line and shading
+- **Outline**: one warm near-black ink (`ink`, #1a1418) on every character, weapon and effect core. Thick: about 1.7 px on screen around each layer's silhouette, thinner (about 0.75 px) between shapes inside a layer, and thinner still for details (stitches, rivets).
+- **Shading**: flat base color plus **one** shadow tone, a crescent along the lower right edge of each shape (away from the top-left light). An optional highlight on metal, hair and wet surfaces. No gradients on characters.
+- **Environment**: painted, softer edges, lower contrast, no ink outline (so fighters always sit in front).
+- **Light**: the arena is lit by warm gold from above and the center; the edges fall into cool purple mist and dark.
+
+## Palette
+The palette lives in [art/style/kingdom.tres](../../art/style/kingdom.tres) (an `ArtStyle`, see [scripts/game/art_style.gd](../../scripts/game/art_style.gd)). Every color the arena, the HUD and the menus draw comes from it, so a new style is a new resource.
+
+### World and UI
+| Name | Hex | Use |
+|---|---|---|
+| `ink` | #1a1418 | Outlines, panel backgrounds, shadows |
+| `void_color` | #120f16 | Behind the arena, the darkness at the edges |
+| `stone_dark` / `stone` / `stone_light` | #221d27 / #29232e / #302935 | Flagstones, buttons |
+| `grace` | #e8b84a | The light of grace: Super gauge, titles, focus, the player's ring |
+| `grace_dark` | #8c6a2c | Gold trim, unfilled gauge, pressed buttons |
+| `grace_pale` | #f6e3a8 | Embers, highlighted text |
+| `bone` | #ecdfc4 | All text (parchment), damage numbers |
+
+### Resources
+Elden Ring's convention, so it reads at once: **Health** blood red #b8323a, **Stamina** moss green #6f9a4a, **Mana** blue #4a7fd0. The **Super gauge** is gold (`grace`): a single bar with a bar count next to it, and a vertical line marking the cap of a partial last bar (see [skills.md](skills.md#super-gauge-supers-and-ultimates)).
+
+### Fighters
+- **Team rings** under the feet: the player in `grace` gold, opponents in blood red.
+- **Skin** cream #eed0ae, **hair** dark umber, **cloth** undyed linen #ded2b6, **leather** warm brown #9c5c34, **iron** worn gray #7a7c84, **trim** gold #e8b84a.
+- **Family colors (Proposed)**: each family picks a **primary** (tabard, cloak, hood) and a **trim** color from a set of 12 deep heraldic colors (crimson, ultramarine, forest, plum, ochre...). Drawn as palette swaps of two reserved colors on armor layers, so any armor can wear any family's colors.
+- **State tints** stay functional: hitstun red, blockstun blue, startup warm, recovery gray, invulnerable translucent.
+
+## Damage types
+Each of the 10 damage types ([damage-types.md](soft-classes/damage-types.md)) has a **glow** and a **core** color and a **shape**. Effects, projectiles, auras and loot glows of that type use them. The colors are in the `ArtStyle` (`damage_type_colors`).
+
+| Type | Glow / core | Shape and motion | Elden Ring feel | Cult of the Lamb feel |
+|---|---|---|---|---|
+| **Blunt** | #c8873a / #f2d29a | Shockwave rings, cracks in the floor, dust | Giant-crusher impacts | Cartoon impact stars |
+| **Slash** | #d9dde4 / #ffffff | Crescent arcs, quick white smears, ink splashes | Bloodhound arcs | Swooshes with ink droplets |
+| **Pierce** | #e8d9b8 / #ffffff | Thin straight lines, sparks at the tip | Thrusts and arrows | Speed lines |
+| **Arcane** | #9b5cff / #eadcff | Orbs, glyph circles, star points | Glintstone sorcery | The purple occult glow |
+| **Holy** | #f2c14e / #fff6d8 | Pillars of light from above, halos | Golden Order incantations | Golden ritual light |
+| **Fire** | #ff6a2b / #ffd27a | Licking flames, embers, lingering burn | Fire Giant, Messmer's flames | Flat stylized flame tongues |
+| **Nature** | #7fb83a / #e2f5b0 | Vines, thorns, spores, leaves | Rot and roots (tamed) | Anura's mushrooms and moss |
+| **Ice** | #7fd8e8 / #f0fdff | Shards, frost rings, crystal facets | Frost and crystal sorcery | Flat faceted crystals |
+| **Sacred** | #e88aa8 / #fff0f5 | Written runes, scrolls of light, petals | Erdtree prayers in script | Pink rune sigils |
+| **Lightning** | #6fa8ff / #f4f9ff | Jagged bolts from the sky, crackle | Ancient dragon lightning | Zigzag bolts |
+
+- **Readability rule**: the **core** is bright and outlined in ink; the **glow** is translucent. Telegraphs (an SF windup, an area about to land) use the glow alone; the hit uses the core.
+- **Fire vs Holy** are close in hue: Fire is orange-red with ragged edges, Holy is yellow-gold with straight vertical shapes. Keep the shapes apart.
+- **Neutral** Skills (no type yet) use Blunt's colors.
+
+## Archetypes
+Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear, poses and effects lean into, so a fighter's build reads from their silhouette. Archetypes aren't classes: these are the looks of the gear and Skills a build tends to use.
+
+| Archetype | Silhouette | Materials and colors | Signature effect | Reference |
+|---|---|---|---|---|
+| **Barbarian** (Str, Blunt) | Wide, top-heavy, huge pauldrons and hammer | Fur, raw iron, bone, ochre | Floor cracks and dust rings | Elden Ring's Bloody Wolf, CotL's heavy brutes |
+| **Wizard** (Int, Arcane) | Tall pointed hat or hood, long staff, thin | Deep violet robes, blue-white crystal | Glyph circle under each cast | Glintstone sorcerers |
+| **Fencer** (Prec, Pierce) | Slim, cape, one long thin blade | Pale linen, polished steel, red sash | White speed lines on lunges | Elden Ring duelists |
+| **Cleric** (Spirit, Holy) | Robed, round halo-like hood, sceptre and seal | White and gold, cream cloth | Pillars of light, halos | Golden Order clerics, CotL's shrine |
+| **Gladiator** (Str / Prec, Slash) | Bare arm, one big pauldron, axes | Bronze, red leather, scars | Crescent smears and ink splashes | Arena fighters |
+| **Crusader** (Str / Spirit, Fire) | Heavy plate, tabard, flail and tower shield | Burnished steel, white tabard, flame red | Burning ground, ember trails | Fire monks, Templars |
+| **Druid** (Str / Int, Nature) | Antlers or a skull mask, cloak of leaves | Moss green, bark, mushrooms | Vines and spores | CotL's Anura, Elden Ring's Caelid flora |
+| **Assassin** (Int / Prec, Ice) | Hooded, crouched, crystal knives | Night blue, frost white, silver | Shards and frost rings | Black Knife assassins |
+| **Scholar** (Int / Spirit, Sacred) | Hunched under tomes, scrolls hanging | Parchment, rose ink, brass | Runes written in the air | Raya Lucaria scholars |
+| **Monk** (Prec / Spirit, Lightning) | Barefoot, wrapped hands, chain sash | Saffron, blue cloth, bare skin | Lightning crackle and afterimages | Shaolin monks, CotL's dash afterimages |
+
+## Defenses (Proposed)
+How the 4 defenses ([defenses.md](soft-classes/defenses.md)) could show on the HUD and on the fighter:
+- **Armor**: a thin iron rim on the Health bar; hits on an armored fighter spark gray.
+- **Barrier**: a translucent violet-blue shell around the fighter, cracking as it takes damage; its own bar above Health. Built (2026-10-14): a violet band over the top of the Health bars (`ArtStyle.barrier`); the shell isn't drawn yet.
+- **Glancing Blows**: the lost Health stays as a pale **gray** segment that decays (like Bloodborne's rally), regained by hitting back.
+- **Health regeneration**: a soft gold pulse on the Health bar while it regenerates.
+
+## Environment
+- **The castle** (hub): a ruined family castle being rebuilt; warm firelight inside, mist outside. It grows as the family does (Cult of the Lamb's cult base).
+- **Mission biomes (Proposed)**: each a ruined place under a big landmark: the **Erdtree-like golden tree** over everything, a **catacomb** (cold blue torchlight), a **rotting swamp** (Nature green haze), a **frozen keep** (Ice), a **burning cathedral** (Fire).
+- **Arena floors**: worn flagstones in 3 close tones, laid like bricks, with soft gold light pooling at the center and dark mist at the edges. Ritual circles and runes on the floor mark special spots (boss arenas, sites of grace).
+- **Atmosphere**: gold embers drifting up, ash, mist, falling leaves; slow, always in the background, never over the fighters.
+
+## UI
+- **Panels**: ink background, a thin gold rim, square-ish corners. Sparse, like Elden Ring's HUD.
+- **Text**: parchment (`bone`) on ink. Titles, names, KO and combo counts in **Cinzel** (a classical serif, [art/fonts/](../../art/fonts/), SIL Open Font License); body text in the engine's default sans for legibility.
+- **Bars**: framed in ink and gold, a lighter band on top like a wet paint stroke.
+- **Buttons**: stone with an ink rim; hover and focus light up gold. Touch buttons are ink discs with a parchment rim; Supers and the Ultimate get gold rims.
+- **Hand-drawn touches (Proposed)**: occult corner ornaments, a ritual circle behind the menu title, ink splashes behind KO.
+
+## Animation
+- **Cutout puppets**: parts rotate and slide, as already built (arms posed by code from frame data).
+- **Squash and stretch** on impacts, landings and windups (Proposed): a 1 to 2 frame squash on hit, a stretch in AF.
+- **Hitstop and shake** already sell hits; add ink splash bursts (Proposed) colored by damage type.
+- **Idle breathing** and blinking eyes (Proposed) to make the fighters feel alive.
+
+## In the prototype
+Built (2026-10-13):
+- `ArtStyle` resource with the palette, the damage type colors and the title font ([art/style/kingdom.tres](../../art/style/kingdom.tres)).
+- The arena: flagstone floor in 3 tones, gold light at the center, a ritual circle, embers drifting up, mist at the edges.
+- Projectiles, areas, heals and buff auras colored by their action's damage type (the Proposed classification in [damage-types.md](soft-classes/damage-types.md), mapped in the arena view until `ActionData` carries a damage type). So the Super Fireball is now fire orange, not blue.
+- HUD bars and gauges framed in ink and gold, parchment text, Cinzel for combo counts, popups and the menu title. Team rings: gold for the player, red for opponents.
+- The training menu themed (`UiTheme`): ink panels, gold rims, stone buttons. Touch controls in ink and parchment.
+- Placeholder sprites regenerated with the palette, thicker ink outlines and big round eyes with a glint and blush (`tools/gen_placeholder_art.py`).
+- The fighters redrawn in the style (2026-10-13): a big round head with a fringe (head canvas now 56×52), a small bell-shaped tunic, short stubby legs with round shoes, sleeve arms with mitten hands. Shapes are drawn smooth (supersampled) with one shade tone, and each layer gets an ink outline around its silhouette. The leather set gets a stitched cap, a crimson scarf and shoulder pads; the Iron Helm is a riveted kettle helm. Weapons are chunkier. The fighters are shown about 35% larger (`rig.tres`: `art_scale` 0.675), closer to their body size and weapon reach in the sim.
+- Effects pass (2026-10-13):
+  - Buff auras are no longer a translucent disc and a body tint. A buff now draws a rotating dashed sigil ring under the feet with motes rising from it, plus an accent by type: flame tongues for Rage, sparks for lightning, an arcane star, shockwaves for blunt buffs. Rage has its own buff colors (`buff_colors`).
+  - Hits burst by damage type at the target: a floor ring and star for blunt, an ink-edged crescent for slash, speed lines for pierce, a starburst otherwise. Swing smears take the attack's damage type color.
+  - Every effect and state tint color (flash, hitboxes, arrows, hitstun, blockstun, startup, recovery, invulnerable) now comes from the `ArtStyle` (groups Effects and State tints), so nothing in the arena view is hard-coded.
+- Attack motions (2026-10-13): a `wrist` key per motion lets the weapon follow the arm. Overhead smashes (hammer, maul, chop, smite, slam) raise the weapon high in SF and land it on the target in AF; sweeps wind up to the side and swing wide.
+- Archetype gear (2026-10-13): the presets get their own looks. The Wizard wears a violet bent-cone hat with a gold band and crystal star, and a violet hooded robe with gold trim. The Barbarian wears an ochre vest with a fur mantle and bone toggles.
+- Archetype gear (2026-10-14): full sets for both presets. The Barbarian's **Warlord** set adds a horned iron helm with a fur trim, iron bracers with fur cuffs over hide mittens, and iron greaves (hide trousers with iron shin plates and fur at the top of the boots). The Wizard's **Arcane** set adds spellweave gloves (long violet gloves with a gold band and a wrist crystal) and arcane leggings (violet cloth with gold bands below the knee).
+- Barrier color (2026-10-14): `barrier` in the `ArtStyle` palette (a pale violet), used for the Barrier band on the Health bars.
+
+- Animation (2026-10-13): a real walk cycle (legs swing from the hip, the trailing foot lifts), body bob, arm swing, idle breathing, lean into attacks and away from hits, squash on hit and stretch in AF, eased poses and a smear behind swings (see [art.md](art.md)). State tints are softer, and the hit flash lasts only the hit freeze.
+- Weapon motions (2026-10-13): two-handed weapons (Spear, Staff) are held in both hands, and the bow sits in the off hand while the main hand draws. Every weapon attack, Special, Super and Ultimate has its own motion: jabs and hooks, club bashes, spear thrusts, sword slashes, staff sweeps, mace smites, bow draws, casts, bursts, slams, spins and prayers (`motions` in `rig.tres`).
+
+- **New look (2026-10-14)**: the user asked for a complete new style, Cult of the Lamb with humans, short and wide fighters and much bigger weapons. Every sprite was redrawn (`tools/gen_placeholder_art.py`, rewritten): a big round head (54×46 px) with a mop of hair, a crown tuft, ears and a smile; a wide potato body (50 px at the belly); stubby legs that are mostly round shoes; short puffy arms with big mitten hands that close over the weapon's grip (the weapon is now drawn under the hand). The same height as before (about 90 px), about twice as wide. All armor redrawn to match: a kettle helm with a wide brim, a horned helm with big curling horns, a floppy wizard hat, a fur mantle that spills past the shoulders. Weapons are 1.5 to 2 times bigger, sized near their moves' reach. Thicker ink outlines and a shade crescent on every shape. Art is now drawn at 3x (`art_scale` 1/3). The shadow and team ring are drawn wider (`shadow_scale`), projectiles and arrows get an ink rim, and the overhead Health bar is wider. Follow-up (2026-10-15): with the sim unchanged, hits only landed with the sprites nearly touching, so the bodies in the sim were widened to match the sprites (`body_radius` 16 to 24) and the light attacks whose art reached furthest past their hitbox got longer reach (see the [decisions log](../decisions.md)).
+- Weapons and shield (2026-10-15, the user asked): weapons are where the eye goes and where the danger comes from, so every weapon is drawn 15% bigger (`WEAPON_SCALE`). The Round Shield is now a big Viking shield (64 px across, painted crimson and bone quarters, planks, a riveted iron rim and a domed boss), brought in front of the body while bashing or blocking so it reads from every facing.
+
+Not built yet: family color swaps, archetype gear for the other 8 archetypes, environment art, the other defenses on the HUD (only the Barrier is shown), ink splashes, blinking.

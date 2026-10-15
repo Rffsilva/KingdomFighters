@@ -6,10 +6,16 @@ extends RefCounted
 var owner := 0
 ## The action that fired it: its hit properties are used on contact.
 var action: ActionData
+## The owner's action_serial when it fired: contact counts for that action's
+## cancels only while the owner is still in it.
+var action_serial := 0
 var pos := Vector2i.ZERO
 var facing := 0
 ## Poise it hits with, fixed when fired (a gatling keeps its first hit's poise).
 var poise := 0
+## Damage per hit (×1000, before armor) with the shooter's weapons and stats,
+## fixed when fired.
+var damage_milli := 0
 var ticks_left := 0
 var hits_left := 1
 ## Frames before it can hit again.
@@ -19,4 +25,5 @@ var evaded_by: Array[int] = []
 
 
 func snapshot() -> String:
-	return "P%d|%s|%s|%d|%d|%d|%d|%d" % [owner, action.id, pos, facing, poise, ticks_left, hits_left, cooldown]
+	return "P%d|%d|%s|%s|%d|%d|%d|%d|%d|%d" % [owner, action_serial, action.id, pos, facing, poise, damage_milli, ticks_left,
+		hits_left, cooldown]

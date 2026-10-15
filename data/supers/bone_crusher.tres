@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/bone_crusher_second.tres" id="2_next_action"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"bone_crusher"
+display_name = "Bone Crusher"
+required_class = 1
+kind = 0
+startup = 10
+active = 4
+recovery = 0
+stamina_cost = 0
+damage_percent = 56
+hitstun = 20
+blockstun = 10
+poise = 3
+hitstop = 10
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 10
+reach = 50
+half_width = 26
+push_distance = 4
+push_frames = 4
+move_distance = 24
+move_start = 0
+move_frames = 10
+next_action = ExtResource("2_next_action")
+requires_strength = 45

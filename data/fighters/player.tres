@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/actions/dodge.tres" id="2_dodge"]
-[ext_resource type="Resource" path="res://data/skills/fireball.tres" id="3_fireball"]
-[ext_resource type="Resource" path="res://data/skills/lightning_dash.tres" id="4_dash"]
-[ext_resource type="Resource" path="res://data/skills/dragon_punch.tres" id="5_dp"]
+[ext_resource type="Resource" path="res://data/specials/fireball.tres" id="3_fireball"]
+[ext_resource type="Resource" path="res://data/specials/lightning_dash.tres" id="4_dash"]
+[ext_resource type="Resource" path="res://data/specials/dragon_punch.tres" id="5_dp"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="6_action"]
 [ext_resource type="Resource" path="res://data/supers/super_fireball.tres" id="7_super1"]
 [ext_resource type="Resource" path="res://data/supers/barrage.tres" id="8_super2"]
@@ -13,17 +13,17 @@
 [resource]
 script = ExtResource("1_script")
 display_name = "Player"
-max_health = 100
+max_health = 200
 max_stamina = 100
 health_regen_per_second = 1
 stamina_regen_per_second = 30
 max_mana = 100
 mana_regen_per_second = 3
 move_speed = 150
-body_radius = 16
+body_radius = 24
 rank = 0
 dodge = ExtResource("2_dodge")
-skills = Array[ExtResource("6_action")]([ExtResource("3_fireball"), ExtResource("4_dash"), ExtResource("5_dp")])
+specials = Array[ExtResource("6_action")]([ExtResource("3_fireball"), ExtResource("4_dash"), ExtResource("5_dp")])
 supers = Array[ExtResource("6_action")]([ExtResource("7_super1"), ExtResource("8_super2")])
 ultimate = ExtResource("9_ultimate")
 refill_on_ko = true
