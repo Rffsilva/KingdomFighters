@@ -83,6 +83,14 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		var front_arm: Dictionary = arms[0] if _lead == RIGHT else arms[1]
 		_grip_shaft(front_arm, lead_arm, y_scale, wrist)
 		order = [lead_arm, front_arm]
+	# A shield in use (a bash, a block, a parry) is brought in front of the
+	# body, so it reads even on the far side.
+	if f.status == FighterState.Status.ACTION or f.status == FighterState.Status.BLOCKSTUN:
+		for arm in arms:
+			var held := _held_in(f, arm.side)
+			if held and held.is_shield and (f.status == FighterState.Status.BLOCKSTUN
+					or _swing_side(f, f.action) * _lead == arm.side):
+				arm.depth = maxf(arm.depth, 0.0)
 	# Arms reaching away from the camera go behind the body.
 	for arm in order:
 		if arm.depth < 0.0:
