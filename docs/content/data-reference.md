@@ -1,6 +1,6 @@
 # Content Data Reference
 
-How game content is stored: which resource types exist, what each field does, and how a `.tres` file is written by hand. Used by the content skills in `.claude/skills/` (`new-weapon`, `new-special`, `new-armor`, `new-super`, `new-ultimate`). The scripts in `scripts/sim/` are the source of truth: if this page and a script disagree, the script wins, and this page should be fixed.
+How game content is stored: which resource types exist, what each field does, and how a `.tres` file is written by hand. Used by the content skills in `.claude/skills/` (the weapon class skills such as `create-bow`, and `create-special`, `create-super`, `create-ultimate`, `create-armor`). The scripts in `scripts/sim/` are the source of truth: if this page and a script disagree, the script wins, and this page should be fixed.
 
 ## Units
 - **Frames** are sim ticks (60 per second). SF / AF / RF = `startup` / `active` / `recovery`.

@@ -1,0 +1,37 @@
+---
+name: create-scroll
+description: Create a new Scroll for Kingdom Fighters (Scholar, Intelligence / Spirit; Magic and Holy; one-handed) from a plain description, including its base damage, scaling, weight, the Scrolls' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a scroll, a parchment, a sacred script or a spell scroll, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+---
+
+# Create a Scroll
+
+Turns a request like "create a scroll with higher scaling, heavier weight and slightly lower base damage called X" into a finished weapon of the **Scrolls** family.
+
+Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) first: it has the rules every weapon class follows (what a weapon is, base damage, scaling, how to read the user's words, the files to touch, tests and docs). Then follow [docs/content/workflow.md](../../../docs/content/workflow.md) (propose, build, test, ship). The family's design is under its archetype in [docs/design/soft-classes/weapons.md](../../../docs/design/soft-classes/weapons.md#the-families); if it changed since this skill was written, the doc wins.
+
+## The Scrolls family
+
+| | |
+|---|---|
+| Archetype | Scholar (Intelligence / Spirit) |
+| Types | Magic and Holy |
+| Hands | One-handed |
+| Base damage | 8 (7.5 rounded up) |
+| Scaling (default) | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 |
+| Weight (default) | 1 (**Proposed**) |
+
+A hybrid: every type scales with both stats equally, so it needs both. A user's "more X scaling" raises X in every type.
+
+## Move set (shared by every Scroll)
+
+- **Proposed**: light a scroll swat, medium a mid-range sacred burst, heavy a long, slow-starting beam (multi-hit projectile); LT a parry.
+
+**Not built yet.** The first Scroll builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Scroll reuses those files. Start from the Catalyst (`data/weapons/catalyst/`) and Super Fireball's beam (`data/supers/super_fireball_beam.tres`, `max_hits`, `hit_interval`) for the heavy. Propose the frame data and wait for the OK before building.
+
+## Steps
+
+1. Read the request: name and id, then each change from the family defaults (the word table in weapon-classes.md: "slightly" 10%, plain 20%, "much" 40%).
+2. Propose: a table of types, base damage, every scaling weight and the weight, next to the family defaults and the family's built weapon (if any), with each change and any exception from the family rules. If the family's move set is built, the weapon is only numbers: show the proposal and build straight away (the user can change a number later). If this weapon builds the family's move set, add its frame data and combo checks and wait for the OK.
+3. Build the `WeaponData` (and the move set if it's the family's first), the art, the Training Room catalog entry, the tests and the docs, as weapon-classes.md lists.
+4. Run every test, commit, push, open the PR, and merge it once checks pass (project instructions).
+5. Tell the user what was built, the numbers, and how to try it (Esc → Character).

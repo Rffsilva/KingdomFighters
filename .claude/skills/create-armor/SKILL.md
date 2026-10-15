@@ -1,6 +1,6 @@
 ---
-name: new-armor
-description: Create new armor for Kingdom Fighters: a single piece (helm, gloves, chest or pants, e.g. a boss helmet) or a whole set, with stats, rarity, placeholder art layered on the paper-doll sprite, Training Room Character tab entries, tests and docs. Use this whenever the user wants to add, design or make armor, a helmet, gloves, a chestpiece, pants, an armor set, or any wearable gear, even if they just describe a look or a material ("chainmail", "a knight's helm from the first boss").
+name: create-armor
+description: Create new armor for Kingdom Fighters, a single piece (helm, gloves, chest or pants, e.g. a boss helmet) or a whole set, from a plain description or an archetype (Barbarian Plate, Wizard Arcane, ...), with armor type, requirement, defense or Barrier, weight, rarity, placeholder art layered on the paper-doll sprite, Training Room Character tab entries, tests and docs. Use this whenever the user wants to add, design or make armor, a helmet, gloves, a chestpiece, pants, an armor set, or any wearable gear, even if they just describe a look or a material ("chainmail", "a knight's helm from the first boss", "a heavier Wizard robe with more Barrier").
 ---
 
 # New Armor
@@ -19,6 +19,25 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
   - A **Legendary** needs unique enchants, which don't exist yet. Build the piece with its rarity and stats, list the intended enchants in the docs as **Proposed**, and say they need the enchant system before they do anything.
 - **Defense and weight come from the material**, not the rarity. Use the tiers in `balance.md` (light: cloth, leather ≈ 1×; medium: chain, scale, brigandine ≈ 2× defense for 2.5× weight; heavy: plate, solid iron or steel ≈ 3× for 4×). If a material could fit two tiers, pick one and say why in the proposal, keeping the slot weighting chest > pants > helm > gloves. Show the damage reduction a full set (or the piece with leather) gives: `100 / (100 + defense)`.
 - **Armor type** (`armor_type`): Plate (needs Strength, gives `defense`) or Arcane (needs Intelligence, gives `barrier`), or NONE for untyped pieces like the leather set. A typed piece needs a `requirement` in its stat that grows with its weight (see the Warlord and Arcane sets in `balance.md`); below it, the piece gives nothing. Duelist and Vestments aren't built yet.
+- **Archetype → armor type** (see `docs/design/soft-classes/defenses.md`): each stat has one armor type, and each hybrid one that gives both defenses.
+
+| Archetype | Armor type | Requires | Gives | Built? |
+|---|---|---|---|---|
+| Barbarian | Plate | Strength | Armor (`defense`) | Yes (`ArmorType.PLATE`, Warlord set) |
+| Wizard | Arcane | Intelligence | Barrier (`barrier`) | Yes (`ArmorType.ARCANE`, Arcane set) |
+| Fencer | Duelist | Precision | Glancing Blows | No |
+| Cleric | Vestments | Spirit | Health and regeneration | No |
+| Gladiator | Brigandine | Str / Prec | Armor + Glancing Blows | No |
+| Crusader | Templar Mail | Str / Spirit | Armor + Health regeneration | No |
+| Druid | Barkhide | Str / Int | Armor + Barrier | No |
+| Assassin | Shadowweave | Int / Prec | Barrier + Glancing Blows | No |
+| Scholar | Runecloth | Int / Spirit | Barrier + Health regeneration | No |
+| Monk | Pilgrim Wraps | Prec / Spirit | Glancing Blows + Health regeneration | No |
+
+  - Use the archetype or armor type the user names, or infer it from the look (plate and iron: Plate; robes and runes: Arcane) and say which.
+  - **Plate and Arcane** are buildable today. The others need their defense built first (Glancing Blows, Health regeneration) or two requirements and two defenses on one piece (hybrids): a **new mechanic** (workflow step 2). Stop, explain, and offer the closest buildable piece (e.g. a Druid's Barkhide as Plate or Arcane until hybrids exist).
+  - Hybrid armor gives both defenses at about half strength each (Proposed).
+- **Reading the user's words** for changes from the closest built piece of the same slot and type: "slightly" 10%, no qualifier ("more Barrier", "heavier") 20%, "much" 40%, an exact number as given (Claude's default, the same reading as weapons in `docs/content/weapon-classes.md`). The requirement follows the weight: a heavier piece needs more of its stat. Say each change in the proposal.
 - **Id = art folder**: `art/armor/<armor id>/`. Ids are unique across all armor (`chain_coif`, `bandit_king_crown`).
 
 ## Art
@@ -39,5 +58,5 @@ Follow workflow steps 6–10:
 - Add every piece to the Training Room catalog's armor list.
 - Add the pieces to the Armor section of `equipment-and-loot.md` with a table like the leather one (piece, slot, rarity, defense, weight).
 - Add a decisions-log entry, and update `balance.md` if a new material tier was set.
-- Open a draft PR.
+- Open the PR and merge it once checks pass (project instructions).
 - Offer to dress the Brigand or another enemy in it.

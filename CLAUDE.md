@@ -43,7 +43,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/content/](docs/content/) | Making content: data reference, balance guidelines, workflow |
 
 ## Claude Skills for Content
-To add game content, use the project's Claude skills in `.claude/skills/`: **new-weapon**, **new-armor**, **new-special**, **new-super** and **new-ultimate**. They share [docs/content/workflow.md](docs/content/workflow.md): propose the numbers first and wait for the user's OK, then build the data, art, Training Room loadout entry, tests and docs, and open a draft PR. Merge (which deploys) only when the user says so.
+To add game content, use the project's Claude skills in `.claude/skills/`: one per weapon family (**create-bow**, **create-axe**, **create-staff**, ... 24 in all, sharing [docs/content/weapon-classes.md](docs/content/weapon-classes.md)), **create-special**, **create-super** and **create-ultimate** (built from an archetype, sharing [docs/content/skill-archetypes.md](docs/content/skill-archetypes.md)) and **create-armor**. They share [docs/content/workflow.md](docs/content/workflow.md): propose the numbers first (and wait for the user's OK when they design new frame data), then build the data, art, Training Room loadout entry, tests and docs, open a PR and merge it once checks pass (the user asked for continuous development; merging deploys).
 
 ## Core Rules (always apply)
 - **Everything except movement is an Action** with startup, active and recovery frames. Any new mechanic must follow this.

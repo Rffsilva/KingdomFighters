@@ -1,17 +1,16 @@
 ---
-name: new-special
-description: Create a new Special (the X / B / Y moves that cost Mana and Stamina) for Kingdom Fighters, with frame data, Mana cost, poise, projectiles, movement or invulnerability, arm motion, Training Room Character tab entry, tests and docs. Use this whenever the user wants to add, design or prototype a Special, spell, special move, ability or technique (a fireball, a teleport strike, a charge, a reversal), even if they describe it in fighting-game or action-RPG terms rather than calling it a "Special". For 1-bar or 3-bar moves use new-super or new-ultimate instead.
+name: create-special
+description: Create a new Special (the X / B / Y moves that cost Mana and Stamina) for Kingdom Fighters, with frame data, Mana cost, poise, projectiles, movement or invulnerability, arm motion, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Fencer, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor. Use this whenever the user wants to add, design or prototype a Special (e.g. "a Druid Special where roots grab the enemy"), spell, special move, ability or technique (a fireball, a teleport strike, a charge, a reversal), even if they describe it in fighting-game or action-RPG terms rather than calling it a "Special". For 1-bar or 3-bar moves use create-super or create-ultimate instead.
 ---
 
 # New Special
 
 A Special is an `ActionData` with `is_special = true`. It costs Mana and Stamina, deals Special damage (which builds the Super gauge but restores no Mana), and a heavy attack cancels into it on contact. You'll turn an idea ("an ice spike that pops up in front of you") into frame data that sits next to Fireball, Lightning Dash and Dragon Punch, and build it so the user can try it in the Training Room.
 
-Follow the shared workflow in `docs/content/workflow.md`. Read it first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the Specials section of `docs/design/skills.md`. This file covers what is specific to Specials.
+Follow the shared workflow in `docs/content/workflow.md` and the archetype rules in `docs/content/skill-archetypes.md`. Read them first, along with `docs/content/balance.md`, `docs/content/data-reference.md` and the Specials section of `docs/design/skills.md`. This file covers what is specific to Specials.
 
 ## Special rules
-- **Type** (`required_class`): Melee (1), Magic (2), Holy (3) or Ranged (4) needs a weapon of that type in hand and scales with the held weapons' scaling of that type (both hands added when both hold one); Neutral (0) needs no weapon and scales with its own `own_scaling` (a `StatScaling` sub-resource, e.g. Str 100 for a brute's move; leave it empty for no scaling). Pick the type from the idea (a spell is Magic, a prayer or holy light Holy, a weapon technique Melee, a shot Ranged, a shout or body move Neutral) and say it in the proposal. Follow-ups (`next_action`) get the same type. See the Skill types section of `docs/design/skills.md`.
-- **Stat requirements** (`requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity`): propose them from the archetype and the tiers in `docs/design/soft-classes/archetypes.md` (the stronger the Skill, the higher). Add them to the Skill's row in `docs/content/balance.md`. The sim doesn't enforce them yet; the Character tab shows them.
+- **Archetype, type and requirements**: follow [docs/content/skill-archetypes.md](../../../docs/content/skill-archetypes.md). Pick the archetype (the one the user named, or inferred from the idea), the Skill's type (`required_class`: Melee 1, Magic 2, Holy 3, Ranged 4 from the archetype's weapon types, or Neutral 0 with its own `own_scaling` from the archetype's stats), and its tier and stat requirements (`requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`). Specials are tiers I to IV. Follow-ups (`next_action`) keep the type. Attacks (Melee, Ranged) set `damage_percent` of the held weapon's damage; spells (Magic, Holy) and Neutral Skills set `damage`.
 - `is_special = true`, a `mana_cost` (20–40) and a `stamina_cost` (10–20).
 - `poise` is **light, medium or heavy** (0–2). Never super or ultimate.
 - `gatling_slot = 0`: Specials aren't in the chain. They come after a heavy on contact, and continue the chain (its poise, the +20% Stamina).
@@ -53,5 +52,6 @@ Follow workflow steps 6–10:
 - Add the Special to the Training Room catalog's `specials`, so it can be put on X, B or Y.
 - Add it to the Specials table in `skills.md`.
 - Add a decisions-log entry.
-- Open a draft PR.
+- Add it to the mapped Skills table in `docs/design/soft-classes/archetypes.md` (type, archetype, requirement).
+- Open the PR and merge it once checks pass (project instructions).
 - Offer to give it to the Brigand or another enemy. The AI only uses Specials it has logic for, so check `scripts/sim/enemy_ai.gd` and say what it would need.
