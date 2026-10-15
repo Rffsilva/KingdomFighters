@@ -11,7 +11,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 - **Spells** (Magic and Holy Skills) ignore the weapon's damage and use their **own base damage**. The weapon is the catalyst: only its scaling counts.
 - **Scaling is a percent increase** on that base: each weapon has, per type, a scaling per stat point. A Strength scaling of 2 with 20 Strength gives **+40%** to every attack and Skill used with that weapon. Same for Intelligence, Precision and Spirit.
   - **Proposed**: diminishing returns still apply, so 20 Strength counts as 24 and gives +48%.
-- **How this keeps casters and fighters apart**: a caster weapon has a **low base damage** (a Wand: 10) and its spells have **high base damages** (e.g. 40). With +40% scaling, the Wand's medium deals 14 and a 40 spell deals 56. Melee and Ranged weapons have **higher base damages**, and since their Skills are mostly attacks, those Skills inherit it. Holy weapons and Spirit work like Magic and Intelligence.
+- **How this keeps casters and fighters apart**: a caster weapon has a **low base damage** (a Wand: 5) and its spells have **high base damages** (e.g. 40). With +40% scaling, the Wand's medium deals 7 and a 40 spell deals 56. Melee and Ranged weapons have **higher base damages**, and since their Skills are mostly attacks, those Skills inherit it. Holy weapons and Spirit work like Magic and Intelligence.
 - **Strength's flat bonus is added to the weapon's base damage** (decided 2026-10-14), so it grows with the attack's percent and the scaling like the rest of the base (a light gets 60% of it, a heavy 150%). It goes on the melee hits of attacks; spells don't use the weapon's damage, so they get none.
 - **Formula**: `attack = (weapon damage + Strength bonus on melee hits) × attack percent × (1 + scaling)`, `spell = spell damage × (1 + scaling)`, then armor.
 - **Dual wielding: a stat-weighted average** (decided 2026-10-14). When both hands hold a weapon of a Skill's type, the two hands combine as `(SC1 × S1 + SC2 × S2) / (S1 + S2)`:
@@ -57,7 +57,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 - **A weapon's types are what it has, not what its attacks look like.** A staff is **Magic only**, even though its light is a melee swing, so it **can't use Melee Skills**. Its swing still counts as a melee hit, so it gets Strength's flat bonus (decided).
 
 ### Two-handed weapons (decided 2026-10-14)
-- A two-handed weapon gets **+20% to all its scalings** (every type it has; a variable). Built as `StatRules.two_handed_scaling_percent`. It gives up the flexibility of a second weapon or a shield for raw power.
+- A two-handed weapon gets **+20% to all its scalings** (every type it has; a variable) and **+20% base damage** (decided 2026-10-15, not built yet). Built as `StatRules.two_handed_scaling_percent`. It gives up the flexibility of a second weapon or a shield for raw power.
 - Example: a two-handed weapon with Melee scaling 5 × Strength scales as 6 × Strength.
 
 ### Dual wielding (decided 2026-10-14)
@@ -90,18 +90,29 @@ The diagram calls the pure stats' lists **"common weapons"**: they're the usual 
 A weapon is **only** these four things, plus its weight (decided 2026-10-14, for the Carry Weight stat). **No unique effects**: no boosts to spells or Skills, no extra Super gauge or Mana, no special rules.
 
 1. **Categories (types)**: Melee, Ranged, Magic, Holy. One or more.
-2. **Base damage**: what attack damage is calculated from (see "Damage and scaling" above). **Melee and Ranged weapons have the highest, Magic and Holy the smallest, and hybrids sit in the middle.**
+2. **Base damage**: what attack damage is calculated from (see "Damage and scaling" above). **Melee 20, Ranged 15, Holy 10, Magic 5; hybrids average their two; two-handed +20%** (see below).
 3. **Scaling**: how much the wielder's stats multiply the base damage of its attacks and the spells cast with it.
 4. **A move set**: light (RB), medium (LB), heavy (RT) and defense (LT). **Every weapon of a family has the same move set**, including frame data, reach, pushback and movement. Two Axes differ only in base damage, scaling and weight.
 
-### Base damage tiers (**Proposed** numbers)
-| Tier | Categories | One-handed | Two-handed |
-|---|---|---|---|
-| High | Melee, Ranged, Melee and Ranged | 12 | 16 (Colossal Weapons 18) |
-| Middle | A physical and a caster category (Melee or Ranged with Magic or Holy) | 10 | 13 |
-| Low | Magic, Holy, Magic and Holy | 8 | 10 |
+### Base damage (decided 2026-10-15)
+- **By category**: **Melee 20, Ranged 15, Holy 10, Magic 5.**
+- **Hybrids** take the **average** of their two categories.
+- **Two-handed** weapons get **+20% base damage** (on top of their +20% scaling).
 
-Within a tier a family can sit a little higher or lower to match its move set's speed (e.g. a Rapier below an Axe). Today's built weapons keep their numbers until they're retuned (the Hunting Bow's 10 is under its tier).
+| Categories | One-handed | Two-handed |
+|---|---|---|
+| Melee | 20 | 24 |
+| Melee and Ranged | 17.5 | 21 |
+| Ranged | 15 | 18 |
+| Melee and Holy | 15 | 18 |
+| Melee and Magic | 12.5 | 15 |
+| Ranged and Holy | 12.5 | 15 |
+| Holy | 10 | 12 |
+| Ranged and Magic | 10 | 12 |
+| Magic and Holy | 7.5 | 9 |
+| Magic | 5 | 6 |
+
+Every weapon of a family has the same base damage (it follows from its categories and hands). Today's built weapons keep their old numbers until they're retuned (e.g. Fists, Club 12; Wand 9).
 
 ### Scaling (**Proposed** weights)
 - **Pure weapons**: each category weights its stat 100 and a secondary stat 20 (as built, e.g. Wand Magic: Int 100, Prec 20).
@@ -133,110 +144,108 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 
 ### Strength (Barbarian, Blunt)
 **Colossal Weapons**
-- **Types**: Melee. **Two-handed** (**Proposed**). **Base damage**: the highest (18).
+- **Types**: Melee. **Two-handed** (**Proposed**). **Base damage**: 24, like every two-handed Melee weapon (the "big damage" decided earlier now comes from its heavy attack percents, **Proposed**).
 - **Move set**: **big reach, big Stamina costs, slower startup and recovery than any other family, the highest hitstun and blockstun.** **Proposed**: light an overhead slam, medium a wide horizontal swing, heavy a charged slam; LT a parry with a short window.
 
 **Hammers**
-- **Types**: Melee. **One-handed**: the Barbarian's one-handed option. **Base damage**: high (14).
+- **Types**: Melee. **One-handed**: the Barbarian's one-handed option. **Base damage**: 20.
 - **Move set**: **smaller and faster than Colossal Weapons, but still hefty; every attack is a swing** (blunt). **Proposed**: light a short knock, medium a side swing, heavy an overhead crush; LT a parry.
 
 **Shields** (Strength only, decided 2026-10-15: Holy Shields are removed)
-- **Types**: Melee. **One-handed**, main or off hand. **Base damage**: high (9 today, low for its tier).
+- **Types**: Melee. **One-handed**, main or off hand. **Base damage**: 20.
 - **Move set**: **a full weapon with its own gatling; LT is a block. Hefty physical offense**: **Proposed** light a shield bash, medium a shield rush (moves forward), heavy a shield throw (projectile with its melee hitbox).
 
 ### Intelligence (Wizard, Arcane)
 **Staves** (back with the Wizard, decided 2026-10-15; they keep the move set decided for the Wizard's two-handed weapon)
-- **Types**: Magic. **Two-handed**. **Base damage**: low, **below average** for attacks.
+- **Types**: Magic. **Two-handed**. **Base damage**: 6.
 - **Move set**: **light a quick bolt, medium a magic long forward cut spell, heavy a long swipe** (melee). **Proposed**: LT a parry.
 
 **Wands**
-- **Types**: Magic. **One-handed**. **Base damage**: low.
+- **Types**: Magic. **One-handed**. **Base damage**: 5.
 - **Move set**: **light melee, medium a hybrid of melee and ranged, heavy a strong ranged attack; LT a parry.**
 
 **Catalysts**
-- **Types**: Magic. **One-handed**. **Base damage**: low.
+- **Types**: Magic. **One-handed**. **Base damage**: 5.
 - **Move set**: **every attack is magic, slow to attack.** Built: light Focus Pulse (a short bolt), medium Arcane Burst (all around), heavy Mana Lance. **Proposed**: LT a parry.
 
 ### Precision (Fencer, Pierce)
 **Crossbows**
-- **Types**: Ranged. **One-handed**. **Base damage**: high.
+- **Types**: Ranged. **One-handed**. **Base damage**: 15.
 - **Move set**: **fast and linear, no reload. Light a fast short-range melee swipe, medium a fast shot, heavy a heavy shot**, each firing a single bolt. **Proposed**: LT a parry; bolts don't pierce.
 
 **Rapiers**
-- **Types**: Ranged (Precision's category). **One-handed**. **Base damage**: high (low end of the tier).
+- **Types**: Ranged (Precision's category). **One-handed**. **Base damage**: 15.
 - **Move set**: **fast, with an improved parry** (fewer startup, more active and fewer recovery frames than other parries); no riposte, no bonus out of a dodge. **Proposed**: light a quick thrust, medium a lunge (moves forward), heavy a flurry of thrusts (multi-hit).
 
 **Bows**
-- **Types**: Ranged. **Two-handed**. **Base damage**: high.
+- **Types**: Ranged. **Two-handed**. **Base damage**: 18.
 - **Move set** (**Proposed**): the built Hunting Bow's three shots (Quick, Aimed, Power), each with a short bash as its melee hitbox; LT a parry.
 
 ### Spirit (Cleric, Holy)
 **Sceptres** (two-handed, decided 2026-10-15)
-- **Types**: Holy. **Two-handed**. **Base damage**: low (two-handed: 10).
+- **Types**: Holy. **Two-handed**. **Base damage**: 12.
 - **Move set** (**Proposed**): light a sceptre knock (melee), medium a flash of light in a short cone, heavy a holy orb (projectile); LT a parry.
 
 **Seals** (one-handed, the heavy Holy scaling one, decided 2026-10-15)
-- **Types**: Holy. **One-handed**. **Base damage**: the lowest; **the highest Holy scaling** of the Cleric's weapons.
+- **Types**: Holy. **One-handed**. **Base damage**: 10; **the highest Holy scaling** of the Cleric's weapons.
 - **Move set** (**Proposed**): every attack is a spell, slow like the Catalyst: light a quick spark, medium a burst of light around the user, heavy a column of light at mid range; LT a parry.
 
 **Ceremonial Whips** (one-handed, the attack-oriented one, decided 2026-10-15)
-- **Types**: Holy. **One-handed**. **Base damage**: the highest of the Cleric's weapons, with the lowest Holy scaling.
+- **Types**: Holy. **One-handed**. **Base damage**: 10, with **the lowest Holy scaling** of the Cleric's weapons.
 - **Move set** (**Proposed**): long-reach lashes: light a quick crack, medium a wide sweeping lash, heavy an overhead lash with the longest reach; LT a parry.
 
 ### Strength / Precision (Gladiator, Slash)
-Both categories are physical, so their base damage is high.
 
 **Axes**
-- **Types**: Melee and Ranged. **One-handed**. **Base damage**: high.
+- **Types**: Melee and Ranged. **One-handed**. **Base damage**: 17.5.
 - **Move set** (**Proposed**): light a quick slash, medium a wide slash, heavy a **throw** that flies straight and comes back (Ranged, with its melee hitbox); LT a parry.
 
 **Halberds** (throwable, decided 2026-10-15)
-- **Types**: Melee and Ranged. **Two-handed**. **Base damage**: high.
+- **Types**: Melee and Ranged. **Two-handed**. **Base damage**: 21.
 - **Move set**: **Proposed** light a long thrust, medium a wide sweeping slash; **heavy a throw** (decided: it mixes melee and ranged), the halberd flying straight ahead (Ranged, with its melee hitbox); LT a parry.
 
 ### Strength / Spirit (Crusader, Fire)
 **Flails** (one-handed, decided 2026-10-15)
-- **Types**: Melee and Holy. **One-handed**. **Base damage**: middle.
+- **Types**: Melee and Holy. **One-handed**. **Base damage**: 15.
 - **Move set**: **its attacks don't go over blocks** (decided 2026-10-15). **Proposed**: light a quick swing, medium an overhead swing, heavy a spin that hits all around and ends in a burst of holy fire (Holy); LT a parry.
 
 **Morning Stars** (two-handed, moved from the Cleric, decided 2026-10-15)
-- **Types**: Melee and Holy. **Two-handed**. **Base damage**: middle (two-handed: 13).
+- **Types**: Melee and Holy. **Two-handed**. **Base damage**: 18.
 - **Move set** (**Proposed**): light an overhead knock, medium a wide side swing, heavy a smite that bursts all around (like the Sacred Mace's Smite); LT a parry.
 
 ### Strength / Intelligence (Druid, Nature)
 **Clubs**
-- **Types**: Melee and Magic. **One-handed**. **Base damage**: middle.
+- **Types**: Melee and Magic. **One-handed**. **Base damage**: 12.5.
 - **Move set** (**Proposed**): today's Club swings for the light and medium; heavy a swing whose impact makes roots burst from the ground in front of it (Magic); LT a parry.
 
 **Spears**
-- **Types**: Melee and Magic. **Two-handed**, no shield or second weapon. **Base damage**: middle.
+- **Types**: Melee and Magic. **Two-handed**, no shield or second weapon. **Base damage**: 15.
 - **Move set**: **medium a spear swipe**, slower but good against groups. **Proposed**: light a quick thrust, heavy a long thrust ending in a burst of thorns at its tip (Magic); LT a parry.
 
 ### Intelligence / Precision (Assassin, Ice)
 **Crystal Knives**
-- **Types**: Magic and Ranged. **One-handed**. **Base damage**: middle (low end, it's the fastest weapon).
+- **Types**: Magic and Ranged. **One-handed**. **Base damage**: 10.
 - **Move set** (**Proposed**): light a quick stab, medium a thrown ice shard, heavy a fan of three shards; LT a parry with a short window and fast recovery.
 
 **Spellblades** (the only swords in the game, decided 2026-10-15)
-- **Types**: Magic and Ranged. **One-handed**. **Base damage**: middle.
+- **Types**: Magic and Ranged. **One-handed**. **Base damage**: 10.
 - **Move set** (**Proposed**): light a quick slash, medium a thrust, heavy a slash that fires an ice blade wave (Magic); LT a parry.
 
 ### Intelligence / Spirit (Scholar, Sacred)
-Both categories are casters, so their base damage is low.
 
 **Tomes**
-- **Types**: Magic and Holy. **One-handed**. **Base damage**: low.
+- **Types**: Magic and Holy. **One-handed**. **Base damage**: 7.5.
 - **Move set** (**Proposed**): light a page flick (short melee), medium a short arcane bolt (Magic), heavy a sacred glyph that bursts around the user (Holy); LT a parry.
 
 **Scrolls**
-- **Types**: Magic and Holy. **One-handed**. **Base damage**: low.
+- **Types**: Magic and Holy. **One-handed**. **Base damage**: 7.5.
 - **Move set** (**Proposed**): light a scroll swat, medium a mid-range sacred burst, heavy a long, slow-starting beam (multi-hit projectile); LT a parry.
 
 ### Precision / Spirit (Monk, Lightning)
 **Spirit Fists** (decided 2026-10-15, replace Fist Weapons)
-- **Types**: Ranged and Holy. **One-handed**. **Base damage**: middle.
+- **Types**: Ranged and Holy. **One-handed**. **Base damage**: 12.5.
 - **Move set**: **shoots waves of light as projectiles** (decided). **Proposed**: light a jab, medium a hook, heavy a palm strike that releases a wave of light (each projectile with its melee hitbox); LT a parry.
 
 **Scythes** (moved to the Monk from the Wizard, decided 2026-10-15; they keep the move set decided for the Monk's two-handed weapon)
-- **Types**: Ranged and Holy. **Two-handed** (**Proposed**). **Base damage**: middle.
+- **Types**: Ranged and Holy. **Two-handed** (**Proposed**). **Base damage**: 15.
 - **Move set**: **shoots waves of wind as projectiles** (decided). **Proposed**: light a quick reaping cut, medium a spinning sweep that sends a wave of wind forward, heavy a leaping reap that moves forward and releases a big gust; LT a parry.
