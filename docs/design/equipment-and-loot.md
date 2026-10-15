@@ -36,6 +36,8 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Dawnbreaker (Morning Star, two-handed) | Melee and Holy | 18 | Melee: Str 60, Spirit 60. Holy: Str 60, Spirit 60 | 10 |
 | Bloodsand Axe (Axes) | Melee and Ranged | 18 | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 | 5 |
 | Colosseum Halberd (Halberds, two-handed) | Melee and Ranged | 21 | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 | 10 |
+| Dawnfist Wraps (Spirit Fists) | Ranged and Holy | 13 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 2 |
+| Windreaper (Scythe, two-handed) | Ranged and Holy | 15 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 8 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
@@ -189,6 +191,30 @@ The Gladiator's halberd (2026-10-15, built for the Gladiator preset). The first 
 
 Gatling: thrust hitstun 19 covers the cut's SF 14 + 2; the cut's 28 covers the hurl's SF 22 + 2.
 
+### Dawnfist Wraps (Spirit Fists: Ranged and Holy, one-handed)
+The Monk preset's set 1, one in each hand, and the first **Spirit Fists**: the family's shared move set lives in `data/weapons/dawnfist_wraps/` (built 2026-10-15, **Proposed** frame data). Fast like the Fists, and the heavy throws a **wave of light**. Base damage 13 (12.5 rounded up).
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Spirit Jab (RB) | 4 / 3 / 6 | 11 | 8 | 14 / 5 | 36 (half width 15, proximity lock 45) | Push 8 |
+| Spirit Hook (LB) | 8 / 5 / 9 | 15 | 13 | 26 / 6 | 46 (half width 20) | Steps in 16 px, push 12 |
+| Palm of Dawn (RT) | 13 / 4 / 20 | 20 | 20 | 32 / 15 | Wave of light: 420 px/s, 40 frames (280 px), radius 14; melee 30 (half width 16) | Uses the Holy scaling. Push 24 |
+| Spirit Parry (LT) | 2 / 10 / 5 | 10 | | | | |
+
+Gatling: jab hitstun 14 covers the hook's SF 8, the hook's 26 covers the palm's SF 13 and the wave's flight. **Off hand**: the Spirit Hook combos inside every one-handed main hand's gatling (their lights' hitstun ≥ 10; 26 covers heavies up to SF 24), and the Round Shield's bash inside the Dawnfist Wraps' (14 covers 10; 24 covers 13). As a main hand next to an off-hand War Hammer or Catalyst, the jab (hitstun 14) is too short for their medium (SF 14).
+
+### Windreaper (Scythe: Ranged and Holy, two-handed)
+The Monk preset's set 2 and the first **Scythe**: the family's shared move set lives in `data/weapons/windreaper/` (built 2026-10-15, **Proposed** frame data). Long reaping cuts, and **waves of wind**. Base damage 15.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| Reaping Cut (RB) | 8 / 3 / 12 | 14 | 9 | 18 / 6 | 62 (half width 18, proximity lock 55) | Push 8 |
+| Gale Sweep (LB) | 13 / 5 / 17 | 18 | 15 | 28 / 8 | Wave of wind: 360 px/s, 40 frames (240 px), radius 16; melee sweep 56 (half width 26) | Push 14. The melee sweep is longer than the usual 24–32 for a move that fires a projectile: a scythe's reach |
+| Leaping Reap (RT) | 20 / 5 / 26 | 24 | 23 | 32 / 15 | Leaps 50 px in its SF; big gust: 300 px/s, 44 frames (220 px), radius 24; melee 60 (half width 22) | Push 30 |
+| Scythe Parry (LT) | 3 / 9 / 7 | 10 | | | | |
+
+Gatling: cut hitstun 18 covers the sweep's SF 13, the sweep's 28 covers the reap's SF 20.
+
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
@@ -261,6 +287,17 @@ The full set gives 25 defense (about 33% less damage, 50 / 75) for 32 weight: a 
 | Gladiator's Greaves | Pants | Str 20 | 6 | 8 |
 
 The full set gives 20 defense (about 29% less damage) for 28 weight.
+
+- **Pilgrim set (untyped, Normal rarity)**: the Monk preset's armor, light tier. **Proposed** numbers (2026-10-15). The Monk's own armor type (**Pilgrim Wraps**: Glancing Blows + Health regeneration, needs Precision / Spirit) isn't built yet, so the set is **untyped as a stand-in** (no requirement, plain defense like leather) until it exists.
+
+| Piece | Slot | Defense | Weight |
+|---|---|---|---|
+| Pilgrim's Headwrap | Helm | 2 | 1 |
+| Prayer-Bead Wraps | Gloves | 1 | 1 |
+| Pilgrim's Wraps | Chest | 4 | 4 |
+| Pilgrim's Trousers | Pants | 3 | 2 |
+
+The full set gives 10 defense (about 17% less damage, like leather) for 8 weight. The look: a saffron headband with fluttering tails and a gold sun mark, white hand wraps with a loop of prayer beads, saffron robes over one shoulder with a big string of prayer beads, and baggy trousers with wrapped shins.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

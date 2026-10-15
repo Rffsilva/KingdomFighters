@@ -90,6 +90,26 @@ Trade-offs that keep weapons distinct:
 | Hitstun / blockstun | 32 / 15 | 40 / 20 | 30 / 14 (bolt 400 px) | 30 / 14 (lance 300 px) |
 | **Parry** SF / AF / RF | 3 / 9 / 8 | 4 / 9 / 9 | 2 / 10 / 5 | 3 / 9 / 6 |
 
+### Monk weapons (Spirit Fists and Scythes, **Proposed** 2026-10-15)
+
+| | Dawnfist Wraps (Ranged and Holy, 1H) | Windreaper (Ranged and Holy, 2H) |
+|---|---|---|
+| **Light** SF / AF / RF | 4 / 3 / 6 | 8 / 3 / 12 |
+| Stamina, damage | 11, 8 | 14, 9 |
+| Hitstun / blockstun | 14 / 5 | 18 / 6 |
+| Reach, push, lock | 36, 8, 45 | 62, 8, 55 |
+| **Medium** SF / AF / RF | 8 / 5 / 9 | 13 / 5 / 17 |
+| Stamina, damage | 15, 13 | 18, 15 |
+| Hitstun / blockstun | 26 / 6 | 28 / 8 |
+| Reach, push | 46 (steps in 16), 12 | wind wave 240 px, melee 56 (half width 26), 14 |
+| **Heavy** SF / AF / RF | 13 / 4 / 20 | 20 / 5 / 26 |
+| Stamina, damage | 20, 20 | 24, 23 |
+| Hitstun / blockstun | 32 / 15 | 32 / 15 |
+| Reach, push | wave of light 280 px, melee 30, 24 | leaps 50, gust 220 px, melee 60, 30 |
+| **Parry** SF / AF / RF | 2 / 10 / 5 | 3 / 9 / 7 |
+
+Scaling: Ranged and Holy, Prec 60 / Spirit 60 each (the hybrid default); weights 2 and 8. The Dawnfist Wraps are as fast as the Fists (one frame faster on the hook and the heavy, retuned after the balance check); the Windreaper's Gale Sweep keeps a long melee sweep (56) next to its wave, past the usual 24–32 for a move that fires a projectile.
+
 The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slowest and hit hardest). The Catalyst is fully magical and slower than the Wand on every attack (decided 2026-10-14); its light is a bolt, which starts a gatling only with its short melee hitbox.
 
 - Weapons that aren't Melee hit for **less in melee** than Melee weapons of the same speed: their strength is their type's Skills and their range.
@@ -155,6 +175,11 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | Mana Surge (Magic) | 18 / 4 / 18 | 20 | 8 | | | No hitbox; 6 s buff: costs × 60% | Int 40 |
 | Arcane Beam (Magic) | 14 / 4 / 22 | 40 | 12 | 4 × 5 | Medium | Projectile 500 px/s, 30 frames (250 px), radius 12, 4 hits every 6 frames | Int 45 |
 | Arcane Lance (Magic) | 22 / 2 / 26 | 55 | 15 | 2 × 22 | Heavy | Projectile 520 px/s, 50 frames (433 px), pierces: up to 2 hits 12 frames apart, push 36 | Int 60 |
+| Ascending Dragon (Ranged) | 3 / 8 / 40 | 35 | 18 | 230% (30 with the Dawnfist Wraps) | Heavy | The Monk's dragon punch: invulnerable during SF, push 90 | Prec 15 / Spirit 10 |
+| Thunderclap Palm (Holy) | 8 / 4 / 24 | 30 | 14 | 18 | Medium | Area (radius 56), push 70 | Prec 10 / Spirit 15 |
+| Reaping Gale (Ranged) | 16 / 2 / 18 | 25 | 14 | 100% (15 with the Windreaper) | Medium | Wind crescent 480 px/s, 50 frames (436 px), radius 14 | Prec 5 / Spirit 5 |
+| Whirling Reap (Ranged) | 12 / 12 / 22 | 30 | 18 | 2 × 60% (2 × 9) | Heavy | Area (radius 70), 2 hits 6 frames apart, push 10 | Prec 15 / Spirit 10 |
+| Zephyr Step (Neutral) | 3 / 8 / 16 | 20 | 10 | | | Moves 110 px back, invulnerable SF + AF, no hitbox | Prec 15 / Spirit 10 |
 
 Fireball is Magic, Dragon Punch and Ground Slam are Melee, Lightning Dash is Neutral. Leap Slam (Stamina 25) and Arcane Lance (Mana 55) go past the soft ranges: they're higher-tier Skills (requirements Str 25 and Int 60).
 
@@ -181,6 +206,12 @@ Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay 
 | Prismatic Ray | 12 / 2 / 34 | 42 (6 × 7) | Beam: 700 px/s, 40 frames (467 px), radius 20, 6 hits every 4 frames | Int 55 |
 | Mirror Step | 12 / 4 / 24 | 26 | Blinks 180 px through fighters during SF, then an area (radius 70), push 50 | Int 35 / Prec 10 |
 | Time Slip | 10 / 4 / 14 | | No hitbox; 8 s buff: attacks and Specials 40% faster (SF and RF), +25% movement | Int 50 / Dex 20 |
+| Hundred Hands of Heaven (Ranged) | 8 / 24 / 0 → 3 / 4 / 28 | 44 (6 × 4 + 20, Dawnfist Wraps) | Barrage for Ranged weapons: 30% per flurry hit, finisher 150% with push 110 | Prec 15 / Spirit 10 |
+| Sunfall Palm (Holy) | 16 / 2 / 30 | 40 (5 × 8) | Beam: 600 px/s, 45 frames, radius 22, 5 hits every 4 frames, carries the target | Prec 20 / Spirit 25 |
+| Reaper's Tempest (Ranged) | 8 / 20 / 24 | 35 (5 × 7, Windreaper) | Spins 120 px through the target, re-hits every 4 frames, push +6 carries it | Prec 25 / Spirit 20 |
+| Gale of the Ninth Heaven (Holy) | 18 / 2 / 30 | 36 (6 × 6) | Tornado: 210 px/s, 90 frames (355 px), radius 30, 6 hits every 8 frames, push 28 per hit carries the target | Prec 15 / Spirit 30 |
+| Skyward Dragon (Ranged) | 6 / 10 / 32 | 32 (2 × 16, Dawnfist Wraps) | Two-hit rising uppercut, 5 frames apart, steps in 16 px | Prec 15 / Spirit 10 |
+| Mantra of the Thunder King (Holy) | 20 / 6 / 28 | 36 | Stationary strike 140 px ahead (radius 44), hitstun 40, push 40 | Prec 20 / Spirit 25 |
 
 Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (punishable if blocked, but not by everything).
 
@@ -195,6 +226,8 @@ Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (pun
 | Rage Grab | 6 / 16 / 12 | 22 | Dash-in up to 176 px, stops on contact, pulls in (−30), hitstun 52 for a heavy follow-up; Enraged on contact | Str 60 |
 | Cataclysm | 16 / 30 / 30 | 50 (5 × 10) | Area (radius 140), pulls in (−10), re-hits every 6 frames | Str 60 |
 | Starfall | 16 / 36 / 30 | 54 (6 × 9) | Area (radius 150), re-hits every 6 frames, push 4 | Int 65 |
+| Eye of the Storm (Holy) | 14 / 30 / 0 → 2 / 4 / 30 | 45 (5 × 3 + 30) | Area pull (radius 140, −12 every 6 frames), then Harvest of Heaven (radius 120, push 120) | Prec 35 / Spirit 35 |
+| Nirvana Rush (Ranged) | 6 / 20 / 30 | 35 (5 × 7, Dawnfist Wraps) | Dash-in up to 180 px, stops on contact, re-hits every 4 frames; Nirvana on contact (600 frames, +1 poise, costs × 75%) | Prec 25 / Spirit 20 |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.
 
@@ -221,6 +254,10 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Spellweave Gloves (Arcane, Normal) _Proposed_ | Arcane | Gloves | Int 10 | | 25 | 1 |
 | Arcane Robe (Arcane, Normal) _Proposed_ | Arcane | Chest | Int 40 | | 100 | 6 |
 | Arcane Leggings (Arcane, Normal) _Proposed_ | Arcane | Pants | Int 25 | | 60 | 3 |
+| Pilgrim's Headwrap (Pilgrim, Normal) _Proposed_ | Untyped (stand-in) | Helm | | 2 | | 1 |
+| Prayer-Bead Wraps (Pilgrim, Normal) _Proposed_ | Untyped (stand-in) | Gloves | | 1 | | 1 |
+| Pilgrim's Wraps (Pilgrim, Normal) _Proposed_ | Untyped (stand-in) | Chest | | 4 | | 4 |
+| Pilgrim's Trousers (Pilgrim, Normal) _Proposed_ | Untyped (stand-in) | Pants | | 3 | | 2 |
 
 - **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence. A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).

@@ -914,6 +914,7 @@ def main():
     save(draw_catalyst(), "weapons", "catalyst", "weapon.png")
     __import__("placeholder_art_crusader").main()
     __import__("placeholder_art_gladiator").main()
+    __import__("placeholder_art_monk").main()
 
 
 if __name__ == "__main__":

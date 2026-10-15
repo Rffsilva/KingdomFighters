@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dawnfist_wraps_medium"
+display_name = "Spirit Hook"
+kind = 0
+startup = 8
+active = 5
+recovery = 9
+stamina_cost = 15
+damage_percent = 100
+hitstun = 26
+blockstun = 6
+poise = 1
+hitstop = 10
+reach = 46
+half_width = 20
+push_distance = 12
+push_frames = 8
+gatling_slot = 2
+move_distance = 16
+move_start = 0
+move_frames = 8
