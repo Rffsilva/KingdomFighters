@@ -23,23 +23,23 @@ The user's diagram puts the 4 stats at the corners of a square: Strength top lef
 
 ## The 4 combat stats at a glance
 
-| Stat | Archetype | Damage type | Influences | Its armor's defense | Common weapons |
-|---|---|---|---|---|---|
-| **Strength** | The Barbarian | Blunt | Flat melee damage bonus | **Armor** | Colossal Weapons, Hammers, Shields |
-| **Intelligence** | The Wizard | Arcane | Mana, Mana regeneration | **Barrier** | Staves, Wands, Catalysts |
-| **Precision** | The Fencer | Pierce | Invulnerability frames, Stamina cost reduction | **Glancing Blows** | Crossbows, Rapiers, Bows |
-| **Spirit** | The Cleric | Holy | Super gauge generation and capacity (more than 3 bars) | **Health and Health regeneration** | Sceptres, Seals, Ceremonial Whips |
+| Stat | Archetype | Influences | Its armor's defense | Common weapons |
+|---|---|---|---|---|
+| **Strength** | The Barbarian | Flat melee damage bonus | **Armor** | Colossal Weapons, Hammers, Shields |
+| **Intelligence** | The Wizard | Mana, Mana regeneration | **Barrier** | Staves, Wands, Catalysts |
+| **Precision** | The Fencer | Invulnerability frames, Stamina cost reduction | **Glancing Blows** | Crossbows, Rapiers, Bows |
+| **Spirit** | The Cleric | Super gauge generation and capacity (more than 3 bars) | **Health and Health regeneration** | Sceptres, Seals, Ceremonial Whips |
 
 ## The 6 hybrids
 
-| Stats | Archetype | Damage type | Weapons |
-|---|---|---|---|
-| Strength / Precision | The Gladiator | Slash | Axes, Halberds |
-| Strength / Spirit | The Crusader | Fire | Flails, Morning Stars |
-| Strength / Intelligence | The Druid | Nature | Clubs, Spears |
-| Intelligence / Precision | The Assassin | Ice | Crystal Knives, Spellblades |
-| Intelligence / Spirit | The Scholar | Sacred | Tomes, Scrolls |
-| Precision / Spirit | The Monk | Lightning | Spirit Fists, Scythes |
+| Stats | Archetype | Weapons |
+|---|---|---|
+| Strength / Precision | The Gladiator | Axes, Halberds |
+| Strength / Spirit | The Crusader | Flails, Morning Stars |
+| Strength / Intelligence | The Druid | Clubs, Spears |
+| Intelligence / Precision | The Assassin | Spellblades, Ritual Daggers |
+| Intelligence / Spirit | The Scholar | Tomes, Scrolls |
+| Precision / Spirit | The Monk | Spirit Fists, Scythes |
 
 Hybrids are **middle grounds**: they take the resource influences and play style of both parents, and their armor gives both defenses at about half strength each (see [archetypes.md](archetypes.md) and [defenses.md](defenses.md)).
 
