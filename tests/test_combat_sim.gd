@@ -1110,7 +1110,8 @@ func test_dodge_travels_its_distance() -> void:
 ## Runs `button` from the player at the dummy and returns how far the dummy
 ## moved along x, in pixels, once the push is over.
 func _push_after(button: String, dummy_rank := FighterStats.Rank.NORMAL) -> int:
-	var sim := _make_sim(50, dummy_rank)
+	# Body edges 16 px apart, so a pull-in has room.
+	var sim := _make_sim(PLAYER.body_radius + DUMMY.body_radius + 16, dummy_rank)
 	var dummy := sim.fighters[1]
 	var x := dummy.pos.x
 	_run(sim, 80, {0: [_input(button), null]})
@@ -1398,7 +1399,9 @@ func test_fireball_passes_through_a_dodge() -> void:
 	var events: Array[Dictionary] = []
 	events.append_array(_run(sim, 1, {0: [_input("x"), null]}))
 	for _i in 80:
-		var close := not sim.projectiles.is_empty() and absi(sim.projectiles[0].pos.x - dummy.pos.x) < 3500
+		# Dodge just before the fireball would touch the dummy's body.
+		var touch := (FIREBALL.projectile.radius + dummy.stats.body_radius + 10) * CombatSim.UNITS_PER_PX
+		var close := not sim.projectiles.is_empty() and absi(sim.projectiles[0].pos.x - dummy.pos.x) < touch
 		if close and not dodged:
 			dodged = true
 			# Dodge forward, through the fireball.

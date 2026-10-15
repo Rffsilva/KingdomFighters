@@ -16,7 +16,7 @@ arm_length = 17
 walk_frames = 4
 walk_frame_ticks = 5
 two_hand_grip = 15.0
-shadow_scale = 1.55
+shadow_scale = 1.05
 attack_motions = {
 &"fists_light": "jab",
 &"fists_medium": "hook",
