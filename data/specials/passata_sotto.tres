@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"passata_sotto"
+display_name = "Passata Sotto"
+kind = 0
+startup = 6
+active = 10
+recovery = 18
+stamina_cost = 14
+damage_percent = 90
+hitstun = 32
+blockstun = 10
+poise = 1
+hitstop = 10
+required_class = 4
+is_special = true
+mana_cost = 30
+reach = 14
+half_width = 22
+push_distance = 0
+push_frames = 1
+move_distance = 120
+move_start = 6
+move_frames = 10
+pass_through = true
+invulnerable_from = 4
+invulnerable_frames = 8
+requires_precision = 25

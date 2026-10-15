@@ -96,6 +96,24 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 - A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
 - **Projectiles don't gatling**, but a weapon attack that fires one has a short melee hitbox (reach 24 to 40) that does. Each melee reach must still cover the previous attack's push, or the chain breaks up close (Bow: Quick Shot reach 24 + push 6, so Aimed Shot's reach is 32).
 
+### Fencer weapons (Rapier, Crossbow: Ranged, 1H, base damage 15)
+
+| | Silverthorn Rapier | Wasp Hand Crossbow |
+|---|---|---|
+| **Light** SF / AF / RF | 4 / 2 / 7 | 5 / 3 / 8 |
+| Stamina, damage | 10, 9 | 11, 9 |
+| Hitstun / blockstun | 14 / 5 | 14 / 5 |
+| Reach, push, lock | 42, 6, 50 | 34, 6, 45 |
+| **Medium** SF / AF / RF | 9 / 3 / 12 (steps in 40) | 8 / 2 / 12 (bolt 450 px) |
+| Stamina, damage | 15, 15 | 14, 15 |
+| Hitstun / blockstun | 22 / 7 | 22 / 7 |
+| **Heavy** SF / AF / RF | 12 / 10 / 18 (3 hits) | 16 / 2 / 22 (bolt 533 px) |
+| Stamina, damage | 20, 3 × 8 | 20, 23 |
+| Hitstun / blockstun | 28 / 12 | 30 / 14 |
+| **Parry** SF / AF / RF | **1 / 12 / 3** (the best) | 3 / 9 / 7 |
+
+The Rapier is the fastest weapon after the Fists' light and reaches farther; it pays with a light damage per hit (Ranged weapons hit for less in melee than Melee ones of the same speed would at 20 base). Its parry is better than every other (decided for the family).
+
 ### Stat scaling and weight (**Proposed**, per weapon)
 | Weapon | Scaling per type (100 = +1% damage per effective point) | Weight |
 |---|---|---|
@@ -105,6 +123,7 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | Catalyst | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
 | Hunting Bow | Ranged: Prec 100, Dex 30 | 3 |
+| Silverthorn Rapier, Wasp Hand Crossbow, Galewing Recurve | Ranged: Prec 100, Dex 30 | 3, 4, 3 |
 
 - A type's scaling keeps a total weight of about 100–130 unless the weapon is meant to stand out. Two-handed weapons get **+20%** on top (the Staff's 120 counts as 144), and dual wielding **averages** the two hands (weighted by the wielder's points in each weapon's stats), so two one-handers never out-scale their better hand.
 - Weight grows with size: light one-handers 1–4, one-handed weapons and shields 5–6, Colossal Weapons 14.
@@ -155,6 +174,14 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | Mana Surge (Magic) | 18 / 4 / 18 | 20 | 8 | | | No hitbox; 6 s buff: costs × 60% | Int 40 |
 | Arcane Beam (Magic) | 14 / 4 / 22 | 40 | 12 | 4 × 5 | Medium | Projectile 500 px/s, 30 frames (250 px), radius 12, 4 hits every 6 frames | Int 45 |
 | Arcane Lance (Magic) | 22 / 2 / 26 | 55 | 15 | 2 × 22 | Heavy | Projectile 520 px/s, 50 frames (433 px), pierces: up to 2 hits 12 frames apart, push 36 | Int 60 |
+| Flèche (Ranged) | 7 / 3 / 16 | 15 | 10 | 80% | Medium | Moves 100 px, stops on contact; hitstun 26 = +8, links a light | Prec 10 |
+| Riposte (Ranged) | 4 / 3 / 30 | 25 | 14 | 160% | Heavy | Invulnerable during SF (5 frames), reach 46, push 60; RF 30 | Prec 25 |
+| Passata Sotto (Ranged) | 6 / 10 / 18 | 30 | 14 | 90% | Medium | Moves 120 px through fighters, invulnerable frames 4 to 11; hitstun 32 | Prec 25 |
+| Snap Shot (Ranged) | 6 / 2 / 12 | 12 | 8 | 70% | Light | Bolt 900 px/s (450 px) | Prec 10 |
+| Feint Step (Neutral) | 2 / 8 / 10 | 15 | 8 | | | Moves 90 px back, invulnerable SF + AF, no hitbox | Prec 25 |
+| En Garde (Neutral) | 14 / 4 / 14 | 35 | 10 | | | No hitbox; 8 s buff: action speed 120%, movement 115% | Prec 45 |
+| Heartseeker (Ranged) | 20 / 2 / 24 | 40 | 15 | 2 × 110% | Heavy | Arrow 780 px/s (585 px), pierces: up to 2 hits 4 frames apart, push 30 | Prec 45 |
+| Arrow Rain (Ranged) | 18 / 2 / 20 | 30 | 12 | 3 × 45% | Medium | Stationary strike 150 px ahead (radius 34), 3 hits every 8 frames | Prec 25 |
 
 Fireball is Magic, Dragon Punch and Ground Slam are Melee, Lightning Dash is Neutral. Leap Slam (Stamina 25) and Arcane Lance (Mana 55) go past the soft ranges: they're higher-tier Skills (requirements Str 25 and Int 60).
 
@@ -181,6 +208,12 @@ Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay 
 | Prismatic Ray | 12 / 2 / 34 | 42 (6 × 7) | Beam: 700 px/s, 40 frames (467 px), radius 20, 6 hits every 4 frames | Int 55 |
 | Mirror Step | 12 / 4 / 24 | 26 | Blinks 180 px through fighters during SF, then an area (radius 70), push 50 | Int 35 / Prec 10 |
 | Time Slip | 10 / 4 / 14 | | No hitbox; 8 s buff: attacks and Specials 40% faster (SF and RF), +25% movement | Int 50 / Dex 20 |
+| Thousand Cuts (Ranged) | 8 / 24 / 0 → 3 / 4 / 30 | 39 (6 × 4 + 15 with 15-damage weapons) | Steps in 30 px; re-hits every 4 frames, then a finisher with push 100 | Prec 45 |
+| Afterimage (Ranged) | 8 / 18 / 24 | up to 33 (3 × 11) | Dashes 140 px through the target, re-hits every 6 frames | Prec 25 |
+| Bolt Storm (Ranged) | 14 / 2 / 30 | 36 (6 × 6) | Bolt stream 800 px/s, 40 frames, radius 14, 6 hits every 3 frames, push 40 | Prec 40 |
+| Twin Fangs (Ranged) | 10 / 2 / 4 → 4 / 2 / 26 | 36 (2 × 18) | Two arrows, 800 px/s, 40 frames | Prec 25 |
+| Arrow Storm (Ranged) | 16 / 2 / 28 | 35 (5 × 7 with the bow) | Stationary strike 170 px ahead (radius 56), 5 hits every 6 frames | Prec 45 |
+| Gale Arrow (Ranged) | 12 / 2 / 32 | 40 (4 × 10 with the bow) | Arrow beam 700 px/s, 45 frames, radius 18, 4 hits every 4 frames, push 60 | Prec 55 |
 
 Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (punishable if blocked, but not by everything).
 
@@ -195,10 +228,15 @@ Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (pun
 | Rage Grab | 6 / 16 / 12 | 22 | Dash-in up to 176 px, stops on contact, pulls in (−30), hitstun 52 for a heavy follow-up; Enraged on contact | Str 60 |
 | Cataclysm | 16 / 30 / 30 | 50 (5 × 10) | Area (radius 140), pulls in (−10), re-hits every 6 frames | Str 60 |
 | Starfall | 16 / 36 / 30 | 54 (6 × 9) | Area (radius 150), re-hits every 6 frames, push 4 | Int 65 |
+| Perfect Duel (Ranged) | 6 / 14 / 0 → 2 / 30 / 0 → 4 / 4 / 30 | 57 (9 + 6 × 5 + 18) | Dash-in up to 170 px, stops on contact, hitstun 60; a flurry every 5 frames, then a finisher with push 120 | Prec 65 |
+| Deadeye (Ranged) | 12 / 4 / 24 | 27 (with the bow) | Arrow 1000 px/s, hitstun 50, push 80; then a 20 s buff (hit or miss): costs × 50%, attacks and Specials 25% faster, +10% movement, +3 damage per hit | Prec 60 |
+| Arrow Eclipse (Ranged) | 16 / 4 / 30 | 54 (6 × 9 with the bow) | Stationary area 160 px ahead (radius 100), 6 hits every 6 frames | Prec 60 |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.
 
 **Enraged** (buff): 1200 frames, +1 poise, costs × 25%, refills Stamina and Mana.
+
+Fencer buffs: **En Garde** 480 frames, action speed 120%, movement 115%. **Deadeye** 1200 frames, costs × 50%, action speed 125%, movement 110%, +3 damage per hit.
 
 Special and Super buffs: **War Cry** 480 frames, +1 poise, +10% movement. **Iron Skin** 360 frames, +2 poise. **Mana Surge** 360 frames, costs × 60%. **Time Slip** 480 frames, action speed 140%, movement 125%.
 
@@ -221,6 +259,10 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Spellweave Gloves (Arcane, Normal) _Proposed_ | Arcane | Gloves | Int 10 | | 25 | 1 |
 | Arcane Robe (Arcane, Normal) _Proposed_ | Arcane | Chest | Int 40 | | 100 | 6 |
 | Arcane Leggings (Arcane, Normal) _Proposed_ | Arcane | Pants | Int 25 | | 60 | 3 |
+| Duelist's Plumed Hat (Duelist, Normal) _Proposed_ | Untyped (Duelist stand-in) | Helm | | 2 | | 1 |
+| Duelist's Fencing Gloves (Duelist, Normal) _Proposed_ | Untyped (Duelist stand-in) | Gloves | | 1 | | 1 |
+| Duelist's Doublet (Duelist, Normal) _Proposed_ | Untyped (Duelist stand-in) | Chest | | 4 | | 4 |
+| Duelist's Breeches (Duelist, Normal) _Proposed_ | Untyped (Duelist stand-in) | Pants | | 3 | | 2 |
 
 - **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence. A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).

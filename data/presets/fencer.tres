@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/silverthorn_rapier/silverthorn_rapier.tres" id="3_rapier"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_crossbow/wasp_crossbow.tres" id="4_crossbow"]
+[ext_resource type="Resource" path="res://data/weapons/galewing_recurve/galewing_recurve.tres" id="5_bow"]
+[ext_resource type="Resource" path="res://data/armor/duelist/plumed_hat.tres" id="6_plumed_hat"]
+[ext_resource type="Resource" path="res://data/armor/duelist/fencing_gloves.tres" id="7_fencing_gloves"]
+[ext_resource type="Resource" path="res://data/armor/duelist/doublet.tres" id="8_doublet"]
+[ext_resource type="Resource" path="res://data/armor/duelist/breeches.tres" id="9_breeches"]
+[ext_resource type="Resource" path="res://data/specials/fleche.tres" id="10_fleche"]
+[ext_resource type="Resource" path="res://data/specials/riposte.tres" id="11_riposte"]
+[ext_resource type="Resource" path="res://data/specials/passata_sotto.tres" id="12_passata_sotto"]
+[ext_resource type="Resource" path="res://data/supers/thousand_cuts.tres" id="13_thousand_cuts"]
+[ext_resource type="Resource" path="res://data/supers/bolt_storm.tres" id="14_bolt_storm"]
+[ext_resource type="Resource" path="res://data/supers/perfect_duel.tres" id="15_perfect_duel"]
+[ext_resource type="Resource" path="res://data/specials/pinning_shot.tres" id="16_pinning_shot"]
+[ext_resource type="Resource" path="res://data/specials/heartseeker.tres" id="17_heartseeker"]
+[ext_resource type="Resource" path="res://data/specials/arrow_rain.tres" id="18_arrow_rain"]
+[ext_resource type="Resource" path="res://data/supers/arrow_storm.tres" id="19_arrow_storm"]
+[ext_resource type="Resource" path="res://data/supers/gale_arrow.tres" id="20_gale_arrow"]
+[ext_resource type="Resource" path="res://data/supers/deadeye.tres" id="21_deadeye"]
+[ext_resource type="Resource" path="res://data/specials/snap_shot.tres" id="22_snap_shot"]
+[ext_resource type="Resource" path="res://data/specials/retreating_shot.tres" id="23_retreating_shot"]
+[ext_resource type="Resource" path="res://data/specials/feint_step.tres" id="24_feint_step"]
+[ext_resource type="Resource" path="res://data/specials/en_garde.tres" id="25_en_garde"]
+[ext_resource type="Resource" path="res://data/supers/afterimage.tres" id="26_afterimage"]
+[ext_resource type="Resource" path="res://data/supers/twin_fangs.tres" id="27_twin_fangs"]
+[ext_resource type="Resource" path="res://data/supers/arrow_eclipse.tres" id="28_arrow_eclipse"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="29_dodge"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Fencer"
+max_health = 200
+max_stamina = 100
+health_regen_per_second = 1
+stamina_regen_per_second = 30
+max_mana = 100
+mana_regen_per_second = 3
+move_speed = 150
+body_radius = 24
+level = 30
+precision = 65
+dexterity = 40
+endurance = 30
+carry_weight = 10
+weapon = ExtResource("3_rapier")
+off_hand = ExtResource("4_crossbow")
+weapon_2 = ExtResource("5_bow")
+helm = ExtResource("6_plumed_hat")
+gloves = ExtResource("7_fencing_gloves")
+chest = ExtResource("8_doublet")
+pants = ExtResource("9_breeches")
+specials = Array[ExtResource("2_action")]([ExtResource("10_fleche"), ExtResource("11_riposte"), ExtResource("12_passata_sotto")])
+supers = Array[ExtResource("2_action")]([ExtResource("13_thousand_cuts"), ExtResource("14_bolt_storm")])
+ultimate = ExtResource("15_perfect_duel")
+specials_2 = Array[ExtResource("2_action")]([ExtResource("16_pinning_shot"), ExtResource("17_heartseeker"), ExtResource("18_arrow_rain")])
+supers_2 = Array[ExtResource("2_action")]([ExtResource("19_arrow_storm"), ExtResource("20_gale_arrow")])
+ultimate_2 = ExtResource("21_deadeye")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("22_snap_shot"), ExtResource("10_fleche"), ExtResource("23_retreating_shot"), ExtResource("16_pinning_shot"), ExtResource("11_riposte"), ExtResource("24_feint_step"), ExtResource("12_passata_sotto"), ExtResource("18_arrow_rain"), ExtResource("17_heartseeker"), ExtResource("25_en_garde")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("27_twin_fangs"), ExtResource("26_afterimage"), ExtResource("14_bolt_storm"), ExtResource("13_thousand_cuts"), ExtResource("19_arrow_storm"), ExtResource("20_gale_arrow")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("28_arrow_eclipse"), ExtResource("21_deadeye"), ExtResource("15_perfect_duel")])
+dodge = ExtResource("29_dodge")

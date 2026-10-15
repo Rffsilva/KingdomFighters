@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/twin_fangs_arrow.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/supers/twin_fangs_second.tres" id="3_next_action"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"twin_fangs"
+display_name = "Twin Fangs"
+required_class = 4
+kind = 0
+startup = 10
+active = 2
+recovery = 4
+stamina_cost = 0
+damage_percent = 120
+hitstun = 28
+blockstun = 12
+poise = 3
+hitstop = 8
+push_distance = 10
+push_frames = 6
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_precision = 25
+projectile = ExtResource("2_projectile")
+next_action = ExtResource("3_next_action")

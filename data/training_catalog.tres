@@ -78,13 +78,38 @@
 [ext_resource type="Resource" path="res://data/supers/time_slip.tres" id="n_time_slip"]
 [ext_resource type="Resource" path="res://data/supers/cataclysm.tres" id="n_cataclysm"]
 [ext_resource type="Resource" path="res://data/supers/starfall.tres" id="n_starfall"]
+[ext_resource type="Resource" path="res://data/weapons/silverthorn_rapier/silverthorn_rapier.tres" id="fencer_rapier"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_crossbow/wasp_crossbow.tres" id="fencer_crossbow"]
+[ext_resource type="Resource" path="res://data/weapons/galewing_recurve/galewing_recurve.tres" id="fencer_bow"]
+[ext_resource type="Resource" path="res://data/armor/duelist/plumed_hat.tres" id="fencer_plumed_hat"]
+[ext_resource type="Resource" path="res://data/armor/duelist/fencing_gloves.tres" id="fencer_fencing_gloves"]
+[ext_resource type="Resource" path="res://data/armor/duelist/doublet.tres" id="fencer_doublet"]
+[ext_resource type="Resource" path="res://data/armor/duelist/breeches.tres" id="fencer_breeches"]
+[ext_resource type="Resource" path="res://data/specials/fleche.tres" id="fencer_fleche"]
+[ext_resource type="Resource" path="res://data/specials/riposte.tres" id="fencer_riposte"]
+[ext_resource type="Resource" path="res://data/specials/passata_sotto.tres" id="fencer_passata_sotto"]
+[ext_resource type="Resource" path="res://data/specials/snap_shot.tres" id="fencer_snap_shot"]
+[ext_resource type="Resource" path="res://data/specials/feint_step.tres" id="fencer_feint_step"]
+[ext_resource type="Resource" path="res://data/specials/en_garde.tres" id="fencer_en_garde"]
+[ext_resource type="Resource" path="res://data/specials/heartseeker.tres" id="fencer_heartseeker"]
+[ext_resource type="Resource" path="res://data/specials/arrow_rain.tres" id="fencer_arrow_rain"]
+[ext_resource type="Resource" path="res://data/supers/thousand_cuts.tres" id="fencer_thousand_cuts"]
+[ext_resource type="Resource" path="res://data/supers/afterimage.tres" id="fencer_afterimage"]
+[ext_resource type="Resource" path="res://data/supers/bolt_storm.tres" id="fencer_bolt_storm"]
+[ext_resource type="Resource" path="res://data/supers/twin_fangs.tres" id="fencer_twin_fangs"]
+[ext_resource type="Resource" path="res://data/supers/arrow_storm.tres" id="fencer_arrow_storm"]
+[ext_resource type="Resource" path="res://data/supers/gale_arrow.tres" id="fencer_gale_arrow"]
+[ext_resource type="Resource" path="res://data/supers/perfect_duel.tres" id="fencer_perfect_duel"]
+[ext_resource type="Resource" path="res://data/supers/deadeye.tres" id="fencer_deadeye"]
+[ext_resource type="Resource" path="res://data/supers/arrow_eclipse.tres" id="fencer_arrow_eclipse"]
+[ext_resource type="Resource" path="res://data/presets/fencer.tres" id="fencer_preset"]
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="99_fighter"]
 
 [resource]
 script = ExtResource("1_script")
-weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club"), ExtResource("17_spear"), ExtResource("23_shield"), ExtResource("24_staff"), ExtResource("25_mace"), ExtResource("26_bow"), ExtResource("35_war_hammer"), ExtResource("36_greatmaul"), ExtResource("37_wand"), ExtResource("38_catalyst")])
-armor = Array[ExtResource("3_armor")]([ExtResource("6_leather_helm"), ExtResource("7_leather_gloves"), ExtResource("8_leather_chest"), ExtResource("9_leather_pants"), ExtResource("18_iron_helm"), ExtResource("a1_wizard_hat"), ExtResource("a2_arcane_robe"), ExtResource("a3_fur_mantle"), ExtResource("n_horned_helm"), ExtResource("n_iron_bracers"), ExtResource("n_iron_greaves"), ExtResource("n_spellweave_gloves"), ExtResource("n_arcane_leggings")])
-specials = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp"), ExtResource("19_ground_slam"), ExtResource("27_lunge"), ExtResource("28_cyclone_slash"), ExtResource("29_arcane_orb"), ExtResource("30_arcane_nova"), ExtResource("31_holy_pillar"), ExtResource("32_heal"), ExtResource("33_retreating_shot"), ExtResource("34_pinning_shot"), ExtResource("39_shoulder_charge"), ExtResource("40_war_cry"), ExtResource("41_skull_splitter"), ExtResource("42_earthquake"), ExtResource("43_magic_missile"), ExtResource("44_blink"), ExtResource("45_arcane_rune"), ExtResource("n_stomp"), ExtResource("n_boulder_toss"), ExtResource("n_leap_slam"), ExtResource("n_iron_skin"), ExtResource("n_spark"), ExtResource("n_repulse"), ExtResource("n_mana_surge"), ExtResource("n_arcane_beam"), ExtResource("n_arcane_lance")])
-supers = Array[ExtResource("4_action")]([ExtResource("14_super_fireball"), ExtResource("15_barrage"), ExtResource("20_whirlwind"), ExtResource("46_earthsplitter"), ExtResource("47_bone_crusher"), ExtResource("48_mountain_breaker"), ExtResource("49_arcane_barrage"), ExtResource("50_meteor"), ExtResource("51_arcane_storm"), ExtResource("n_avalanche"), ExtResource("n_berserker_rush"), ExtResource("n_prismatic_ray"), ExtResource("n_mirror_step"), ExtResource("n_time_slip")])
-ultimates = Array[ExtResource("4_action")]([ExtResource("16_rage_grab"), ExtResource("21_thunder_god"), ExtResource("52_titans_wrath"), ExtResource("53_singularity"), ExtResource("54_archmage"), ExtResource("n_cataclysm"), ExtResource("n_starfall")])
-presets = Array[ExtResource("99_fighter")]([ExtResource("55_barbarian"), ExtResource("56_wizard")])
+weapons = Array[ExtResource("2_weapon")]([ExtResource("5_club"), ExtResource("17_spear"), ExtResource("23_shield"), ExtResource("24_staff"), ExtResource("25_mace"), ExtResource("26_bow"), ExtResource("35_war_hammer"), ExtResource("36_greatmaul"), ExtResource("37_wand"), ExtResource("38_catalyst"), ExtResource("fencer_rapier"), ExtResource("fencer_crossbow"), ExtResource("fencer_bow")])
+armor = Array[ExtResource("3_armor")]([ExtResource("6_leather_helm"), ExtResource("7_leather_gloves"), ExtResource("8_leather_chest"), ExtResource("9_leather_pants"), ExtResource("18_iron_helm"), ExtResource("a1_wizard_hat"), ExtResource("a2_arcane_robe"), ExtResource("a3_fur_mantle"), ExtResource("n_horned_helm"), ExtResource("n_iron_bracers"), ExtResource("n_iron_greaves"), ExtResource("n_spellweave_gloves"), ExtResource("n_arcane_leggings"), ExtResource("fencer_plumed_hat"), ExtResource("fencer_fencing_gloves"), ExtResource("fencer_doublet"), ExtResource("fencer_breeches")])
+specials = Array[ExtResource("4_action")]([ExtResource("11_fireball"), ExtResource("12_dash"), ExtResource("13_dp"), ExtResource("19_ground_slam"), ExtResource("27_lunge"), ExtResource("28_cyclone_slash"), ExtResource("29_arcane_orb"), ExtResource("30_arcane_nova"), ExtResource("31_holy_pillar"), ExtResource("32_heal"), ExtResource("33_retreating_shot"), ExtResource("34_pinning_shot"), ExtResource("39_shoulder_charge"), ExtResource("40_war_cry"), ExtResource("41_skull_splitter"), ExtResource("42_earthquake"), ExtResource("43_magic_missile"), ExtResource("44_blink"), ExtResource("45_arcane_rune"), ExtResource("n_stomp"), ExtResource("n_boulder_toss"), ExtResource("n_leap_slam"), ExtResource("n_iron_skin"), ExtResource("n_spark"), ExtResource("n_repulse"), ExtResource("n_mana_surge"), ExtResource("n_arcane_beam"), ExtResource("n_arcane_lance"), ExtResource("fencer_fleche"), ExtResource("fencer_riposte"), ExtResource("fencer_passata_sotto"), ExtResource("fencer_snap_shot"), ExtResource("fencer_feint_step"), ExtResource("fencer_en_garde"), ExtResource("fencer_heartseeker"), ExtResource("fencer_arrow_rain")])
+supers = Array[ExtResource("4_action")]([ExtResource("14_super_fireball"), ExtResource("15_barrage"), ExtResource("20_whirlwind"), ExtResource("46_earthsplitter"), ExtResource("47_bone_crusher"), ExtResource("48_mountain_breaker"), ExtResource("49_arcane_barrage"), ExtResource("50_meteor"), ExtResource("51_arcane_storm"), ExtResource("n_avalanche"), ExtResource("n_berserker_rush"), ExtResource("n_prismatic_ray"), ExtResource("n_mirror_step"), ExtResource("n_time_slip"), ExtResource("fencer_thousand_cuts"), ExtResource("fencer_afterimage"), ExtResource("fencer_bolt_storm"), ExtResource("fencer_twin_fangs"), ExtResource("fencer_arrow_storm"), ExtResource("fencer_gale_arrow")])
+ultimates = Array[ExtResource("4_action")]([ExtResource("16_rage_grab"), ExtResource("21_thunder_god"), ExtResource("52_titans_wrath"), ExtResource("53_singularity"), ExtResource("54_archmage"), ExtResource("n_cataclysm"), ExtResource("n_starfall"), ExtResource("fencer_perfect_duel"), ExtResource("fencer_deadeye"), ExtResource("fencer_arrow_eclipse")])
+presets = Array[ExtResource("99_fighter")]([ExtResource("55_barbarian"), ExtResource("56_wizard"), ExtResource("fencer_preset")])
