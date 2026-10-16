@@ -21,7 +21,10 @@
 ## Leveling
 - **Max level is 30** (decided 2026-10-16, was 60; `StatRules.max_level`). A higher `level` counts as 30.
 - Each level gives **stat points (5 to start)** plus base **Health, Mana, Stamina and carry capacity**. **Proposed** (built): per level past 1, +16 Health (raised from 2 in the 2026-10-14 balancing pass), +1 Mana, +1 Stamina, +1 carry capacity and 5 stat points (see [stats.md](soft-classes/stats.md#levels-and-stat-points)).
-- Specials, Supers and Ultimates unlock on a level schedule (see [skills.md](skills.md)).
+- Specials, Supers and Ultimates unlock on a level schedule (see [skills.md](skills.md)); the cadence is in `StatRules` (`special_every_levels`, `super_every_levels`, `ultimate_every_levels`).
+
+## Characters screen (built 2026-10-16)
+The main menu's **Characters** screen has **3 slots**: an empty slot has **Create**, a filled one **Level up** and **Delete** (asks first). Creating a character names it and starts it at level 1 with no stat points, then levels it up **one level at a time**, simulating the leveling process: each level spends its 5 stat points (taken back with − until the level is confirmed), then makes the level's Skill offers (3 Skills, pick 1, rolled as in [skills.md](skills.md#the-offer-roll-decided-2026-10-16-built-on-the-characters-screen)). A level is saved once it is done, so the player can stop at any level and come back; leaving halfway drops that level. Characters are saved in `user://characters.json` (the browser's storage on the web build). They aren't playable in the Training Room or Versus yet. Code: `scripts/game/characters_screen.gd`, `character_sheet.gd`, `character_roster.gd`, `skill_offers.gd`; tests: `tests/test_characters.gd`.
 - **Age is not a factor.**
 
 ## Family
