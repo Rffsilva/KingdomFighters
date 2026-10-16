@@ -31,6 +31,18 @@ const COAT: ArmorData = preload("res://data/armor/shadowweave/chest.tres")
 const LEGGINGS: ArmorData = preload("res://data/armor/shadowweave/pants.tres")
 const BAR := 100 * 1000
 
+## The Skills the tests press, slot by slot: the Assassin's original loadout, so
+## each Skill keeps a button whatever the preset equips now (the preset's own
+## picks are checked by the sets test).
+const TEST_KIT := {
+	"specials": [preload("res://data/specials/rime_knife.tres"), preload("res://data/specials/shadow_step.tres"), preload("res://data/specials/hoarfrost_sigil.tres")],
+	"supers": [preload("res://data/supers/frost_flurry.tres"), preload("res://data/supers/hail_of_knives.tres")],
+	"ultimate": preload("res://data/supers/absolute_zero.tres"),
+	"specials_2": [preload("res://data/specials/frost_crescent.tres"), preload("res://data/specials/wraith_thrust.tres"), preload("res://data/specials/shatter.tres")],
+	"supers_2": [preload("res://data/supers/frozen_waltz.tres"), preload("res://data/supers/winter_moon.tres")],
+	"ultimate_2": preload("res://data/supers/nightfall_execution.tres"),
+}
+
 var _failures: Array[String] = []
 var _current := ""
 
@@ -99,6 +111,13 @@ func _sim(distance: int, set := 0, bars := 0) -> CombatSim:
 	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
 			"specials_2", "supers_2", "ultimate_2"]:
 		player.set(field, ASSASSIN.get(field))
+	for field in TEST_KIT:
+		if TEST_KIT[field] is Array:
+			var skills: Array[ActionData] = []
+			skills.assign(TEST_KIT[field])
+			player.set(field, skills)
+		else:
+			player.set(field, TEST_KIT[field])
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	sim.add_fighter(dummy, Vector2i(distance, 0), 4)

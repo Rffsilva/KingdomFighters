@@ -3600,8 +3600,9 @@ func test_blink_passes_through_untouchable() -> void:
 func test_war_cry_shrugs_off_lights() -> void:
 	var sim := _preset_sim(BARBARIAN, 50)
 	var player := sim.fighters[0]
+	player.stats.specials = [WAR_CRY]
 	sim.fighters[1].stats.weapon = FISTS
-	_run(sim, WAR_CRY.total_frames(), {0: [_input("y"), null]})
+	_run(sim, WAR_CRY.total_frames(), {0: [_input("x"), null]})
 	_check(player.buff == WAR_CRY.self_buff, "War Cry buffs the user")
 	var strike := FISTS.light_attack
 	_run(sim, strike.startup + 1, {sim.tick: [null, _input("light", 4)]})
@@ -3637,6 +3638,7 @@ func test_bone_crusher_three_blows_combo() -> void:
 func test_arcane_barrage_fires_three_bolts() -> void:
 	var sim := _preset_sim(WIZARD, 200)
 	var dummy := sim.fighters[1]
+	sim.fighters[0].stats.supers = [ARCANE_BARRAGE]
 	sim.fighters[0].super_milli = sim.super_max_milli()
 	var events := _run(sim, 120, {0: [_input("s1"), null]})
 	var second := ARCANE_BARRAGE.next_action
@@ -3670,6 +3672,7 @@ func test_singularity_pulls_in_then_bursts() -> void:
 func test_titans_wrath_buffs_the_user_hit_or_miss() -> void:
 	var sim := _preset_sim(BARBARIAN, 600)
 	var player := sim.fighters[0]
+	player.stats.ultimate_2 = TITANS_WRATH
 	player.weapon_set = 1
 	player.super_milli = sim.super_max_milli()
 	_run(sim, TITANS_WRATH.startup + 1, {0: [_input("ult"), null]})
