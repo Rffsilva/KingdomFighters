@@ -14,21 +14,25 @@ Read first: the design guide, [docs/content/skill-charts.md](../../../docs/conte
 - Pick the archetype, type and tier as [skill-archetypes.md](../../../docs/content/skill-archetypes.md) says.
 
 ## 2. Chart the idea
-Score every axis from 0 to 10 (**Proposed** scale), reading the numbers you propose (or the Skill's data, for an existing one) against the other Skills of the **same category**:
+Score every axis from 0 to 10 with `tools/skill_chart.py`, so every Skill is scored the same way:
+- Once the data exists: `python3 tools/skill_chart.py data/specials/<id>.tres` prints its scores, raw values and budget.
+- Before the data exists (the proposal), score the proposed numbers by hand with the same breakpoints (the `BREAKPOINTS`, `CAST_FRAMES` and `POISE_POINTS` at the top of the script), then confirm with the script once the `.tres` is written.
 
-| Axis | Read it from |
+What each axis reads (details in the script):
+
+| Axis | Read from |
 |---|---|
-| Damage | `damage` (spells, Neutral) or `damage_percent` (attacks), all hits and follow-ups together |
-| Cast time | fast `startup` and little `recovery`: the faster and safer to recover, the higher |
-| Range | how far it travels: projectile range (`speed × lifetime / 60` px), `move_distance`, `reach` |
-| Area | how big its hitbox is: `half_width`, `area_radius`, projectile `radius` |
-| Hitstun | `hitstun` (combo potential) and how safe it is on block (`blockstun` vs `recovery`) |
-| CC | `hit_status` (Slow, Root, damage over time) and how strong and long it is |
-| Displacement | `push_distance` (push back or pull in) on the targets it hits |
-| Utility | everything else: invulnerable frames, `heal`, `self_buff` / `contact_buff`, `pass_through`, `rehit_interval` multi-hits, `next_action` follow-ups |
-| Poise (**Specials only**) | light 0, medium 3, heavy 6 (the user's scale). Supers and Ultimates have their own poise levels, so they don't score it |
+| Damage | every hit's damage, follow-ups and damage over time: `damage` (spells, Neutral) or `damage_percent` of a 15-damage reference weapon (attacks) |
+| Cast time | SF + the last follow-up's RF: the faster, the higher |
+| Range | projectile range (`speed × lifetime / 60` + spawn distance), or `move_distance` + `reach` |
+| Area | hitbox width: 2 × `half_width`, 2 × `area_radius`, 2 × projectile `radius` |
+| Hitstun | `hitstun` |
+| CC | `hit_status`: Root 5, Slow 1 per 10%, damage over time 2, times its seconds |
+| Displacement | `push_distance` (push back or pull in) |
+| Utility | invulnerable frames, `heal`, `self_buff` / `contact_buff`, `pass_through` |
+| Poise (**Specials only**) | light 0, medium 3, heavy 6 (the user). Supers and Ultimates have their own poise levels, so they don't score it |
 
-The **budget** is the sum. Some axes are judgment calls: estimate, and say in one line why for any score that isn't obvious from the numbers.
+The **budget** is the sum. If a score misreads the Skill (a judgment call the formula can't see), say why and add it to `SCORE_OVERRIDES` in the script.
 
 ## 3. Check the budget
 - **Within the category**: compare the budget with the other Skills of the same category in `skill-charts.md`. Supers should all sit around the same budget, and Ultimates too (they don't cost Mana; the Super gauge is their cost). A Special's budget can vary, but it pays for it: more budget means more Mana and Stamina and a higher requirement tier. Flag a Skill well above or below its peers and say what to trade (e.g. less Range for more Area).
@@ -42,8 +46,8 @@ Then wait for the user's OK as the category skill says (new frame data always wa
 
 ## 5. Build and record
 - Build it with the category skill (create-special, create-super or create-ultimate), steps and tests included.
-- Add the Skill's row to its category table in [skill-charts.md](../../../docs/content/skill-charts.md), and update the row if the user changes its numbers.
+- Once it's in a preset or the Training Room catalog, run `python3 tools/skill_chart.py` to add its row to [skill-charts.md](../../../docs/content/skill-charts.md); run it again whenever its numbers change.
 - The PR lists the chart values with the frame data.
 
 ## Charting existing Skills
-To chart or review Skills that are already built (no new content): score each one from its data files as in step 2, write the rows in `skill-charts.md`, and report per archetype and category the budgets and which axes are over- or under-covered. Changing a Skill's numbers to rebalance it is a design change: propose it first.
+To chart or review Skills that are already built (no new content): run `python3 tools/skill_chart.py` (add `--json <file>` for every raw value), and report per archetype and category the budgets and which axes are over- or under-covered. Changing a Skill's numbers to rebalance it is a design change: propose it first.
