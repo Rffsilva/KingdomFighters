@@ -144,7 +144,7 @@ static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
 The Strength bonus only goes on Melee weapons, on their melee hits. A staff's swing or a bow's shot gets none.
 [b]Spells[/b] (Magic and Holy Skills) use their own base damage instead of the weapon's. The weapon only brings its Power:
     spell damage × (1 + Power)
-[b]Then defenses[/b]: Armor cuts what's left, then the Barrier soaks it, then Health takes the rest.
+[b]Then defenses[/b]: Armor cuts what's left, then the Barrier soaks it, then Health takes the rest, and Glancing Blows turn a share of that gray.
 
 [b]Example[/b]: %d Strength counts as %s and gives a %s (scaling %d Strength) a Power of +%s%% and a Strength bonus of +%s. Its medium (%d%% of %d) deals (%d + %s) × %d%% × %s = %s. Against %d Armor that becomes %s. A %d damage spell cast with the same Power deals %s.
 [b]Super gauge and Mana[/b] are counted on the damage actually dealt.""" % [
@@ -160,12 +160,14 @@ static func _defenses(c: SimConfig, r: StatRules, h: Color) -> String:
 	return _section("Defenses", h) + """Defenses come from armor, not stats. Each armor type needs points in its stat to work: below the requirement a piece gives nothing (but still weighs). Heavier pieces give more.
 [b]Armor[/b] (Plate armor, needs Strength): cuts every hit. Damage taken is multiplied by %d / (%d + Armor), so %d Armor takes about %d%% off. The most reliable defense, and the heaviest.
 [b]Barrier[/b] (Arcane armor, needs Intelligence): a shield on top of your Health, the violet band over the Health bar. Hits empty it first. After %s seconds without taking damage it refills, full in %s seconds. A hit bigger than what's left breaks it and the rest goes into Health, so it soaks pokes, not big hits.
-[b]Glancing Blows[/b] (Duelist armor, needs Precision; coming later): part of the damage you take turns gray. Gray Health drains away fast, but hitting back wins it back.
-[b]Health regeneration[/b] (Vestments, needs Spirit; coming later): more Health that keeps coming back, even mid-fight. Good against small hits, weak against bursts.
-Hybrid armor (coming later) needs two stats and gives both defenses at about half strength.
+[b]Glancing Blows[/b] (Duelist armor, needs Precision): a share of the Health you lose turns gray, the gray part of the Health bar. %s seconds after the last hit it starts draining, %d Health a second, but every point of damage you deal wins back %s Health of it. It only works on Health: what the Barrier soaks never turns gray.
+[b]Health regeneration[/b] (Vestments, needs Spirit): more max Health, and Health that keeps coming back, even mid-fight. It fills the gray part first. Good against small hits, weak against bursts.
+[b]Hybrid armor[/b] (Brigandine, Templar Mail, Barkhide, Shadowweave, Runecloth, Pilgrim Wraps) needs both of its stats and gives both of their defenses, about half of each.
 [b]Blocked or parried hits[/b] deal no damage at all.""" % [
 		c.defense_scale, c.defense_scale, EXAMPLE_DEFENSE, cut,
-		_num(r.barrier_delay_ticks / 60.0, 1), _num(r.barrier_refill_ticks / 60.0, 1)]
+		_num(r.barrier_delay_ticks / 60.0, 1), _num(r.barrier_refill_ticks / 60.0, 1),
+		_num(r.gray_delay_ticks / 60.0, 1), r.gray_decay_milli_per_second / 1000,
+		_num(r.gray_recovery_percent / 100.0, 2)]
 
 
 static func _frame_data(c: SimConfig, h: Color) -> String:

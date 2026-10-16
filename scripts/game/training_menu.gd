@@ -261,6 +261,10 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 		totals += ", Barrier %d" % p.max_barrier()
 	if p.total_defense() > 0:
 		totals += ", Defense %d" % p.total_defense()
+	if p.glancing_percent() > 0:
+		totals += ", Glancing Blows %d%%" % p.glancing_percent()
+	if p.health_regen_milli() > p.health_regen_per_second * 1000:
+		totals += ", Health regen %.1f/s" % (p.health_regen_milli() / 1000.0)
 	lines.append("%s.  Weight %d / %d" % [totals, p.equip_weight(), rules.carry_capacity(p)])
 	var worn := PackedStringArray()
 	for piece in p.armor():
@@ -447,8 +451,7 @@ static func _item_name(o: Resource) -> String:
 		return "%s (%s%s)" % [o.display_name, ActionData.skill_class_name(o.required_class),
 			", " + req if req != "" else ""]
 	if o is ArmorData and o.armor_type != ArmorData.ArmorType.NONE:
-		return "%s (%s, %s %d)" % [o.display_name, ArmorData.type_name(o.armor_type),
-			"Str" if o.armor_type == ArmorData.ArmorType.PLATE else "Int", o.requirement]
+		return "%s (%s, %s)" % [o.display_name, ArmorData.type_name(o.armor_type), o.requirement_text()]
 	return o.display_name
 
 

@@ -86,6 +86,15 @@ extends Resource
 @export var barrier_refill_ticks := 120
 @export var barrier_overflow_percent := 100
 
+@export_group("Glancing Blows")
+## Duelist armor's gray health: it starts draining this many ticks after the
+## last hit that added to it, at this many thousandths of Health per second.
+## Dealing damage turns gray health back into Health: this percent of the
+## damage dealt (after the target's armor), up to the gray amount.
+@export var gray_delay_ticks := 60
+@export var gray_decay_milli_per_second := 40000
+@export var gray_recovery_percent := 100
+
 
 ## `points` of a stat after diminishing returns, in thousandths. With the
 ## default rules, 20 points give 24000 and 60 give 64000.
@@ -113,8 +122,9 @@ func levels_past_first(s: FighterStats) -> int:
 	return clampi(s.level, 1, max_level) - 1
 
 
+## Base Health, levels and armor (Vestments and its hybrids).
 func max_health(s: FighterStats) -> int:
-	return s.max_health + health_per_level * levels_past_first(s)
+	return s.max_health + health_per_level * levels_past_first(s) + s.armor_health()
 
 
 func max_mana(s: FighterStats) -> int:

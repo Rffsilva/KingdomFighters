@@ -532,23 +532,40 @@ func test_pilgrim_set_stats() -> void:
 	var ids := pieces.map(func(p): return p.id)
 	_check(ids == [&"pilgrim_headwrap", &"prayer_bead_wraps", &"pilgrim_wraps", &"pilgrim_trousers"],
 		"headwrap, prayer-bead wraps, pilgrim's wraps and trousers")
-	var defense := [2, 1, 4, 3]
+	var glancing := [3, 2, 4, 3]
+	var health := [6, 4, 12, 8]
+	var regen := [500, 250, 750, 500]
 	var weight := [1, 1, 4, 2]
 	for k in 4:
 		var p: ArmorData = pieces[k]
 		_check(p.slot == k and p.rarity == ArmorData.Rarity.NORMAL, "%s: slot and rarity" % p.display_name)
-		_check(p.armor_type == ArmorData.ArmorType.NONE and p.requirement == 0, "%s is untyped" % p.display_name)
-		_check(p.defense == defense[k] and p.weight == weight[k] and p.barrier == 0, "%s: defense and weight"
-			% p.display_name)
-	_check(MONK.total_defense() == 10 and MONK.max_barrier() == 0, "10 defense in all")
-	# Worn by the dummy: a Spirit Jab deals 8 × 50 / 60.
+		_check(p.armor_type == ArmorData.ArmorType.PILGRIM_WRAPS and p.required_stats() == [&"precision", &"spirit"],
+			"%s is Pilgrim Wraps (Prec / Spirit)" % p.display_name)
+		_check(p.glancing_percent == glancing[k] and p.health == health[k] and p.health_regen_milli == regen[k]
+			and p.weight == weight[k] and p.defense == 0 and p.barrier == 0,
+			"%s: Glancing Blows, Health, regeneration and weight" % p.display_name)
+	# Half of a light Duelist set (24%) and of light Vestments (+60 Health,
+	# +4 Health a second).
+	_check(MONK.glancing_percent() == 12 and MONK.armor_health() == 30 and MONK.total_defense() == 0,
+		"12% Glancing Blows and +30 Health in all")
+	_check(MONK.health_regen_milli() == MONK.health_regen_per_second * 1000 + 2000, "+2 Health a second")
+	# Worn by the dummy: a Spirit Jab deals all its 8, and 12% of it turns gray.
 	var sim := _sim(WRAPS, null, 5)
-	for field in ["helm", "gloves", "chest", "pants"]:
-		sim.fighters[1].stats.set(field, MONK.get(field))
-	_run(sim, 30, {0: [_input("light"), null]})
 	var dummy := sim.fighters[1]
-	var taken := dummy.stats.max_health * 1000 - dummy.health_milli
-	_check(taken == 8000 * CONFIG.defense_scale / (CONFIG.defense_scale + 10), "about 17%% less damage (%d)" % taken)
+	for field in ["helm", "gloves", "chest", "pants", "precision", "spirit"]:
+		dummy.stats.set(field, MONK.get(field))
+	dummy.health_milli = dummy.max_health() * 1000
+	_check(dummy.max_health() == dummy.rules.max_health(DUMMY) + 30, "+30 max Health on the dummy")
+	var events := _run(sim, 30, {0: [_input("light"), null]})
+	var dealt := 0
+	for e in events:
+		if e.type == "hit" and e.target == 1:
+			dealt += e.damage
+	_check(dealt > 0 and dummy.max_health() - dummy.health() <= dealt, "the jab lands, no defense cuts it")
+	# Gray health still waits on its delay; regeneration fills it first.
+	var won_back := dummy.stats.health_regen_milli() * 30 / CombatSim.TICKS_PER_SECOND
+	_check(absi(dummy.gray_milli - (dealt * 1000 * 12 / 100 - won_back)) <= 1000,
+		"12%% of it turned gray, minus what regeneration won back (%d)" % dummy.gray_milli)
 
 
 func test_monk_content_is_in_the_catalog() -> void:

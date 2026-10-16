@@ -18,25 +18,24 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
   - Gems and enchants aren't in the game yet. Set the `rarity` field and mention that its gem slots will matter once gems exist.
   - A **Legendary** needs unique enchants, which don't exist yet. Build the piece with its rarity and stats, list the intended enchants in the docs as **Proposed**, and say they need the enchant system before they do anything.
 - **Defense and weight come from the material**, not the rarity. Use the tiers in `balance.md` (light: cloth, leather ≈ 1×; medium: chain, scale, brigandine ≈ 2× defense for 2.5× weight; heavy: plate, solid iron or steel ≈ 3× for 4×). If a material could fit two tiers, pick one and say why in the proposal, keeping the slot weighting chest > pants > helm > gloves. Show the damage reduction a full set (or the piece with leather) gives: `100 / (100 + defense)`.
-- **Armor type** (`armor_type`): Plate (needs Strength, gives `defense`) or Arcane (needs Intelligence, gives `barrier`), or NONE for untyped pieces like the leather set. A typed piece needs a `requirement` in its stat that grows with its weight (see the Warlord and Arcane sets in `balance.md`); below it, the piece gives nothing. Duelist and Vestments aren't built yet.
+- **Armor type** (`armor_type`): Plate (needs Strength, gives `defense`), Arcane (needs Intelligence, gives `barrier`), Duelist (needs Precision, gives `glancing_percent`), Vestments (needs Spirit, gives `health` and `health_regen_milli`), one of the 6 hybrids (needs its `requirement` in **both** stats, gives both defenses), or NONE for untyped pieces like the leather set. A typed piece needs a `requirement` that grows with its weight (see the Warlord, Arcane and Duelist sets in `balance.md`); below it, the piece gives nothing.
 - **Archetype → armor type** (see `docs/design/soft-classes/defenses.md`): each stat has one armor type, and each hybrid one that gives both defenses.
 
 | Archetype | Armor type | Requires | Gives | Built? |
 |---|---|---|---|---|
 | Barbarian | Plate | Strength | Armor (`defense`) | Yes (`ArmorType.PLATE`, Warlord set) |
 | Wizard | Arcane | Intelligence | Barrier (`barrier`) | Yes (`ArmorType.ARCANE`, Arcane set) |
-| Fencer | Duelist | Precision | Glancing Blows | No |
-| Cleric | Vestments | Spirit | Health and regeneration | No |
-| Gladiator | Brigandine | Str / Prec | Armor + Glancing Blows | No |
-| Crusader | Templar Mail | Str / Spirit | Armor + Health regeneration | No |
-| Druid | Barkhide | Str / Int | Armor + Barrier | No |
-| Assassin | Shadowweave | Int / Prec | Barrier + Glancing Blows | No |
-| Scholar | Runecloth | Int / Spirit | Barrier + Health regeneration | No |
-| Monk | Pilgrim Wraps | Prec / Spirit | Glancing Blows + Health regeneration | No |
+| Fencer | Duelist | Precision | Glancing Blows | Yes (`ArmorType.DUELIST`, Duelist set) |
+| Cleric | Vestments | Spirit | Health and regeneration | Type only (`ArmorType.VESTMENTS`, no piece yet) |
+| Gladiator | Brigandine | Str / Prec | Armor + Glancing Blows | Yes (`ArmorType.BRIGANDINE`, Gladiator set) |
+| Crusader | Templar Mail | Str / Spirit | Armor + Health regeneration | Type only (`ArmorType.TEMPLAR_MAIL`; the Templar set is still Plate) |
+| Druid | Barkhide | Str / Int | Armor + Barrier | Type only (`ArmorType.BARKHIDE`; the Barkhide set still mixes Plate and Arcane) |
+| Assassin | Shadowweave | Int / Prec | Barrier + Glancing Blows | Yes (`ArmorType.SHADOWWEAVE`, Shadowweave set) |
+| Scholar | Runecloth | Int / Spirit | Barrier + Health regeneration | Type only (`ArmorType.RUNECLOTH`; the Runescribe set is still Arcane) |
+| Monk | Pilgrim Wraps | Prec / Spirit | Glancing Blows + Health regeneration | Yes (`ArmorType.PILGRIM_WRAPS`, Pilgrim set) |
 
   - Use the archetype or armor type the user names, or infer it from the look (plate and iron: Plate; robes and runes: Arcane) and say which.
-  - **Plate and Arcane** are buildable today. The others need their defense built first (Glancing Blows, Health regeneration) or two requirements and two defenses on one piece (hybrids): a **new mechanic** (workflow step 2). Stop, explain, and offer the closest buildable piece (e.g. a Druid's Barkhide as Plate or Arcane until hybrids exist).
-  - Hybrid armor gives both defenses at about half strength each (Proposed).
+  - **Every armor type is buildable** (since 2026-10-16). A hybrid gives both defenses at about half strength each (half of each parent's set at the same weight tier); when its two defenses don't help each other (Shadowweave: Glancing Blows never count what the Barrier soaks), give it more, as the user asked for Shadowweave (about 40% more than half of each).
 - **Reading the user's words** for changes from the closest built piece of the same slot and type: "slightly" 10%, no qualifier ("more Barrier", "heavier") 20%, "much" 40%, an exact number as given (Claude's default, the same reading as weapons in `docs/content/weapon-classes.md`). The requirement follows the weight: a heavier piece needs more of its stat. Say each change in the proposal.
 - **Id = art folder**: `art/armor/<armor id>/`. Ids are unique across all armor (`chain_coif`, `bandit_king_crown`).
 

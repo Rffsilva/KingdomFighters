@@ -7,10 +7,21 @@ enum Slot { HELM, GLOVES, CHEST, PANTS }
 ## Loot rarity: Normal items have no enchant slots.
 enum Rarity { NORMAL, UNCOMMON, RARE, LEGENDARY }
 ## Armor types (see docs/design/soft-classes/defenses.md). Each requires its
-## stat. NONE: untyped pieces from before the armor types (leather), no
-## requirement. PLATE (Strength) gives defense; ARCANE (Intelligence) gives
-## Barrier.
-enum ArmorType { NONE, PLATE, ARCANE }
+## stat (a hybrid both of its stats). NONE: untyped pieces from before the
+## armor types (leather), no requirement. The pure types: PLATE (Strength)
+## gives defense, ARCANE (Intelligence) Barrier, DUELIST (Precision) Glancing
+## Blows, VESTMENTS (Spirit) Health and Health regeneration. The 6 hybrids give
+## the defenses of both their stats.
+enum ArmorType { NONE, PLATE, ARCANE, DUELIST, VESTMENTS, BRIGANDINE, TEMPLAR_MAIL,
+	BARKHIDE, SHADOWWEAVE, RUNECLOTH, PILGRIM_WRAPS }
+
+## The stats each armor type requires, in ArmorType order.
+const TYPE_STATS := [[], [&"strength"], [&"intelligence"], [&"precision"], [&"spirit"],
+	[&"strength", &"precision"], [&"strength", &"spirit"], [&"strength", &"intelligence"],
+	[&"intelligence", &"precision"], [&"intelligence", &"spirit"], [&"precision", &"spirit"]]
+const TYPE_NAMES := ["Untyped", "Plate", "Arcane", "Duelist", "Vestments", "Brigandine",
+	"Templar Mail", "Barkhide", "Shadowweave", "Runecloth", "Pilgrim Wraps"]
+const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"precision": "Prec", &"spirit": "Spirit"}
 
 ## Also names the item's art folder (art/armor/<id>/).
 @export var id: StringName
@@ -18,9 +29,9 @@ enum ArmorType { NONE, PLATE, ARCANE }
 @export var slot: Slot = Slot.CHEST
 @export var rarity: Rarity = Rarity.NORMAL
 @export var armor_type: ArmorType = ArmorType.NONE
-## Points needed in the armor type's stat (Plate: Strength, Arcane:
-## Intelligence). Below it the piece gives nothing (it's a gate only: more of
-## the stat doesn't make it stronger).
+## Points needed in the armor type's stat (in each of a hybrid's two stats).
+## Below it the piece gives nothing (it's a gate only: more of the stat doesn't
+## make it stronger).
 @export var requirement := 0
 
 @export_group("Stats")
@@ -30,19 +41,30 @@ enum ArmorType { NONE, PLATE, ARCANE }
 ## Max Barrier it adds: a shield over Health that soaks damage and refills
 ## after a while without taking any (see StatRules, Barrier).
 @export var barrier := 0
+## Glancing Blows: percent of the Health damage taken that turns into gray
+## health, which decays but comes back as Health by dealing damage (see
+## StatRules, Glancing Blows).
+@export var glancing_percent := 0
+## Max Health it adds.
+@export var health := 0
+## Health regeneration it adds, in thousandths of Health per second.
+@export var health_regen_milli := 0
 ## Counts toward equip weight, limited by carry capacity.
 @export var weight := 0
 
 
-## The stat the armor type requires, or "" for none.
-func required_stat() -> StringName:
-	match armor_type:
-		ArmorType.PLATE:
-			return &"strength"
-		ArmorType.ARCANE:
-			return &"intelligence"
-	return &""
+## The stats the armor type requires (none for untyped pieces).
+func required_stats() -> Array:
+	return TYPE_STATS[armor_type]
 
 
 static func type_name(t: ArmorType) -> String:
-	return ["Untyped", "Plate", "Arcane"][t]
+	return TYPE_NAMES[t]
+
+
+## The requirement as shown in menus, e.g. "Int 30 / Prec 30" ("" for none).
+func requirement_text() -> String:
+	var parts: PackedStringArray = []
+	for stat in required_stats():
+		parts.append("%s %d" % [STAT_ABBREVIATIONS[stat], requirement])
+	return " / ".join(parts)

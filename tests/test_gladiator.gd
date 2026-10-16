@@ -400,21 +400,28 @@ func test_pollice_verso_skewers_and_wins_the_crowd() -> void:
 # --- Armor ---
 
 func test_gladiator_armor_stats() -> void:
-	var expected := [[0, 15, 4, 5], [1, 10, 2, 3], [2, 30, 8, 12], [3, 20, 6, 8]]
+	# Slot, requirement (Str and Prec), defense, Glancing Blows %, weight.
+	var expected := [[0, 15, 2, 3, 5], [1, 10, 1, 2, 3], [2, 30, 4, 6, 12], [3, 20, 3, 5, 8]]
 	var defense := 0
+	var glancing := 0
 	var weight := 0
 	for k in 4:
 		var piece: ArmorData = ARMOR[k]
 		var e: Array = expected[k]
-		_check(piece.slot == e[0] and piece.requirement == e[1] and piece.defense == e[2] and piece.weight == e[3],
-			"%s: slot, requirement, defense, weight" % piece.display_name)
-		_check(piece.armor_type == ArmorData.ArmorType.PLATE and piece.rarity == ArmorData.Rarity.NORMAL,
-			"%s: Plate (Brigandine stand-in), Normal" % piece.display_name)
+		_check(piece.slot == e[0] and piece.requirement == e[1] and piece.defense == e[2]
+			and piece.glancing_percent == e[3] and piece.weight == e[4],
+			"%s: slot, requirement, defense, Glancing Blows, weight" % piece.display_name)
+		_check(piece.armor_type == ArmorData.ArmorType.BRIGANDINE and piece.rarity == ArmorData.Rarity.NORMAL,
+			"%s: Brigandine, Normal" % piece.display_name)
+		_check(piece.required_stats() == [&"strength", &"precision"], "%s needs Str and Prec" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the catalog" % piece.display_name)
 		defense += piece.defense
+		glancing += piece.glancing_percent
 		weight += piece.weight
-	_check(defense == 20 and weight == 28, "medium tier: 20 defense for 28 weight")
-	_check(GLADIATOR.total_defense() == 20 and GLADIATOR.max_barrier() == 0, "the Gladiator gets all 20")
+	_check(defense == 10 and glancing == 16 and weight == 28,
+		"medium tier, half of each: 10 defense and 16% Glancing Blows for 28 weight")
+	_check(GLADIATOR.total_defense() == 10 and GLADIATOR.glancing_percent() == 16 and GLADIATOR.max_barrier() == 0,
+		"the Gladiator gets all of it")
 
 
 func test_gladiator_armor_reduces_damage() -> void:
@@ -428,8 +435,10 @@ func test_gladiator_armor_reduces_damage() -> void:
 	dummy.chest = ARMOR[2]
 	dummy.pants = ARMOR[3]
 	dummy.strength = 30
+	dummy.precision = 30
 	_run(sim, 30, {0: [_input("heavy"), null]})
 	var armored := dummy.max_health - sim.fighters[1].health()
-	var expected := (unarmored * CONFIG.defense_scale + (CONFIG.defense_scale + 20) / 2) / (CONFIG.defense_scale + 20)
+	var expected := (unarmored * CONFIG.defense_scale + (CONFIG.defense_scale + 10) / 2) / (CONFIG.defense_scale + 10)
 	_check(armored < unarmored and absi(armored - expected) <= 1,
-		"20 defense: %d -> %d (expected about %d)" % [unarmored, armored, expected])
+		"10 defense: %d -> %d (expected about %d)" % [unarmored, armored, expected])
+	_check(sim.fighters[1].gray() > 0, "and part of it turns gray")
