@@ -102,10 +102,10 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel"):
 			_show_main()
 			get_viewport().set_input_as_handled()
-		elif _is_tab_switch(event, JOY_BUTTON_LEFT_SHOULDER, KEY_LEFT):
+		elif _is_tab_switch(event, JOY_BUTTON_LEFT_SHOULDER, [KEY_LEFT, KEY_A]):
 			_switch_info_tab(-1)
 			get_viewport().set_input_as_handled()
-		elif _is_tab_switch(event, JOY_BUTTON_RIGHT_SHOULDER, KEY_RIGHT):
+		elif _is_tab_switch(event, JOY_BUTTON_RIGHT_SHOULDER, [KEY_RIGHT, KEY_D]):
 			_switch_info_tab(1)
 			get_viewport().set_input_as_handled()
 	if _settings.visible and event.is_action_pressed("ui_cancel") and not _controls.is_capturing():
@@ -255,11 +255,11 @@ func _text_page(bbcode: String) -> ScrollContainer:
 	return scroll
 
 
-static func _is_tab_switch(event: InputEvent, button: JoyButton, key: Key) -> bool:
+static func _is_tab_switch(event: InputEvent, button: JoyButton, keys: Array) -> bool:
 	if event is InputEventJoypadButton:
 		return event.pressed and event.button_index == button
 	if event is InputEventKey:
-		return event.pressed and not event.echo and event.physical_keycode == key
+		return event.pressed and not event.echo and event.physical_keycode in keys
 	return false
 
 

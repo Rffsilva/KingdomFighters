@@ -252,7 +252,7 @@ func _input(event: InputEvent) -> void:
 
 # --- Button names ---
 
-## The button for `action` on the device in use, e.g. "J", "X", "Space + 1".
+## The button for `action` on the device in use, e.g. "J", "X", "A + X".
 func button_text(action: String) -> String:
 	if action == "move":
 		match device:
