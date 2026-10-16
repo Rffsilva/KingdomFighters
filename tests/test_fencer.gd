@@ -289,7 +289,7 @@ func test_fencer_wears_the_duelist_set() -> void:
 func test_rapier_stats_and_moves() -> void:
 	_check(RAPIER.types() == [ActionData.WeaponClass.RANGED], "Ranged only")
 	_check(RAPIER.damage == 15 and RAPIER.weight == 3 and not RAPIER.two_handed, "15 damage, weight 3, one-handed")
-	_check(RAPIER.ranged_scaling.precision == 100 and RAPIER.ranged_scaling.dexterity == 30, "Prec 100, Dex 30")
+	_check(RAPIER.scaling.precision == 100 and RAPIER.scaling.dexterity == 30, "Prec 100, Dex 30")
 	var light := RAPIER.light_attack
 	_check(light.startup <= 4 and light.reach >= 40, "a fast, long thrust")
 	_check(RAPIER.medium_attack.move_distance > 0, "the medium lunges forward")
@@ -333,7 +333,7 @@ func test_crossbow_stats_and_moves() -> void:
 	_check(CROSSBOW.types() == [ActionData.WeaponClass.RANGED], "Ranged only")
 	_check(CROSSBOW.damage == 15 and CROSSBOW.weight == 4 and not CROSSBOW.two_handed,
 		"15 damage, weight 4, one-handed")
-	_check(CROSSBOW.ranged_scaling.precision == 100 and CROSSBOW.ranged_scaling.dexterity == 30, "Prec 100, Dex 30")
+	_check(CROSSBOW.scaling.precision == 100 and CROSSBOW.scaling.dexterity == 30, "Prec 100, Dex 30")
 	_check(CROSSBOW.light_attack.projectile == null and CROSSBOW.light_attack.reach > 0, "the light is a melee swipe")
 	for a in [CROSSBOW.medium_attack, CROSSBOW.heavy_attack]:
 		_check(a.projectile != null and a.projectile.max_hits == 1 and a.reach > 0,
@@ -378,7 +378,7 @@ func test_rapier_and_crossbow_off_hand_combos() -> void:
 func test_galewing_recurve_is_a_bow() -> void:
 	_check(RECURVE.types() == [ActionData.WeaponClass.RANGED] and RECURVE.two_handed, "two-handed, Ranged")
 	_check(RECURVE.damage == 18 and RECURVE.weight == 3, "base damage 18, weight 3")
-	_check(RECURVE.ranged_scaling.precision == 100 and RECURVE.ranged_scaling.dexterity == 30, "Prec 100, Dex 30")
+	_check(RECURVE.scaling.precision == 100 and RECURVE.scaling.dexterity == 30, "Prec 100, Dex 30")
 	_check(RECURVE.light_attack == HUNTING_BOW.light_attack and RECURVE.medium_attack == HUNTING_BOW.medium_attack
 		and RECURVE.heavy_attack == HUNTING_BOW.heavy_attack and RECURVE.defense == HUNTING_BOW.defense,
 		"the Bows' move set")

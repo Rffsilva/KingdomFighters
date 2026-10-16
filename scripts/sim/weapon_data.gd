@@ -19,16 +19,18 @@ extends Resource
 ## Counts toward equip weight, limited by carry capacity.
 @export var weight := 0
 
+## The weapon's one stat scaling (decided 2026-10-16): it converts the
+## wielder's stats into Power, which scales all its attacks and Skills (see
+## StatRules.power). None = no scaling.
+@export var scaling: StatScaling
+
 @export_group("Types")
-## A weapon has a type for each scaling set here: Melee, Ranged, Magic and/or
-## Holy, each with its own stat weights. A Skill of a type needs a weapon of
-## that type in hand. Melee and Ranged scalings power attacks (the weapon's
-## own, and Melee and Ranged Skills); Magic and Holy scalings power spells
-## (Magic and Holy Skills), like Elden Ring staves and seals.
-@export var melee_scaling: StatScaling
-@export var ranged_scaling: StatScaling
-@export var magic_scaling: StatScaling
-@export var holy_scaling: StatScaling
+## Its types: Melee, Ranged, Magic and/or Holy. A Skill of a type needs a
+## weapon of that type in hand. Types don't change the scaling.
+@export var melee := false
+@export var ranged := false
+@export var magic := false
+@export var holy := false
 
 @export_group("Moves")
 ## RB
@@ -41,23 +43,17 @@ extends Resource
 @export var defense: ActionData
 
 
-## The scaling of type `c` (an ActionData.WeaponClass), or null if the
-## weapon isn't of that type.
-func scaling_of(c: int) -> StatScaling:
+func has_type(c: int) -> bool:
 	match c:
 		ActionData.WeaponClass.MELEE:
-			return melee_scaling
+			return melee
 		ActionData.WeaponClass.RANGED:
-			return ranged_scaling
+			return ranged
 		ActionData.WeaponClass.MAGIC:
-			return magic_scaling
+			return magic
 		ActionData.WeaponClass.HOLY:
-			return holy_scaling
-	return null
-
-
-func has_type(c: int) -> bool:
-	return scaling_of(c) != null
+			return holy
+	return false
 
 
 ## The weapon's types, in the order Melee, Ranged, Magic, Holy.
@@ -76,33 +72,20 @@ func primary_type() -> int:
 	return t[0] if not t.is_empty() else ActionData.WeaponClass.NONE
 
 
-## The damage bonus (hundredths of a percent) of its type `c` for `s`.
-## Two-handed weapons get StatRules.two_handed_scaling_percent of it.
-func scaling_bonus(c: int, s: FighterStats, rules: StatRules) -> int:
-	var sc := scaling_of(c)
-	if sc == null:
+## Its scaling bonus (hundredths of a percent) for `s`: what this hand
+## brings to the wielder's Power. Two-handed weapons get
+## StatRules.two_handed_scaling_percent of it.
+func scaling_bonus(s: FighterStats, rules: StatRules) -> int:
+	if scaling == null:
 		return 0
-	var b := sc.bonus(s, rules)
+	var b := scaling.bonus(s, rules)
 	return b * rules.two_handed_scaling_percent / 100 if two_handed else b
 
 
-## The type whose scaling gives `s` the biggest bonus (the first on a tie):
-## what this hand brings to the wielder's Power (see StatRules.power).
-func best_type(s: FighterStats, rules: StatRules) -> int:
-	var best := ActionData.WeaponClass.NONE
-	var best_bonus := -1
-	for c in types():
-		var b := scaling_bonus(c, s, rules)
-		if b > best_bonus:
-			best = c
-			best_bonus = b
-	return best
-
-
-## The wielder's points in the stats its type `c` scales with.
-func scaling_points(c: int, s: FighterStats) -> int:
-	var sc := scaling_of(c)
-	return sc.points(s) if sc else 0
+## The wielder's points in the stats it scales with: how much this hand
+## counts in Power (StatRules.combine_hands).
+func scaling_points(s: FighterStats) -> int:
+	return scaling.points(s) if scaling else 0
 
 
 ## The base damage (whole points) of attack `a` with this weapon, before

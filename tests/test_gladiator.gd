@@ -219,7 +219,7 @@ func test_bloodsand_axe_stats() -> void:
 	_check(AXE.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
 	_check(AXE.damage == 18 and AXE.weight == 5 and not AXE.two_handed and not AXE.is_shield,
 		"one-handed, base damage 18, weight 5")
-	for sc in [AXE.melee_scaling, AXE.ranged_scaling]:
+	for sc in [AXE.scaling]:
 		_check(sc.strength == 60 and sc.precision == 60, "scaling Str 60 / Prec 60")
 	_check(AXE.attack_damage(AXE.light_attack) == 11 and AXE.attack_damage(AXE.medium_attack) == 18
 		and AXE.attack_damage(AXE.heavy_attack) == 27, "60 / 100 / 150% of 18")
@@ -231,7 +231,7 @@ func test_bloodsand_axe_stats() -> void:
 func test_colosseum_halberd_stats() -> void:
 	_check(HALBERD.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
 	_check(HALBERD.damage == 21 and HALBERD.weight == 10 and HALBERD.two_handed, "two-handed, 21, weight 10")
-	for sc in [HALBERD.melee_scaling, HALBERD.ranged_scaling]:
+	for sc in [HALBERD.scaling]:
 		_check(sc.strength == 60 and sc.precision == 60, "scaling Str 60 / Prec 60")
 	_check(HALBERD.heavy_attack.projectile != null
 		and HALBERD.heavy_attack.scaling_type == ActionData.WeaponClass.RANGED, "the heavy is a Ranged throw")

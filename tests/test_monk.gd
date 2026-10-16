@@ -222,10 +222,9 @@ func test_monk_weapon_stats() -> void:
 	var both := [ActionData.WeaponClass.RANGED, ActionData.WeaponClass.HOLY]
 	for w in [WRAPS, SCYTHE]:
 		_check(w.types() == both, "%s is Ranged and Holy" % w.display_name)
-		for c in both:
-			var sc: StatScaling = w.scaling_of(c)
-			_check(sc.precision == 60 and sc.spirit == 60 and sc.strength == 0 and sc.intelligence == 0
-				and sc.dexterity == 0, "%s: Prec 60 / Spirit 60 in each type" % w.display_name)
+		var sc: StatScaling = w.scaling
+		_check(sc.precision == 60 and sc.spirit == 60 and sc.strength == 0 and sc.intelligence == 0
+			and sc.dexterity == 0, "%s: Prec 60 / Spirit 60" % w.display_name)
 		_check(w.defense.kind == ActionData.Kind.PARRY and not w.is_shield, "%s parries" % w.display_name)
 	_check(WRAPS.damage == 13 and WRAPS.weight == 2 and not WRAPS.two_handed, "Spirit Fists: 13, weight 2, one-handed")
 	_check(SCYTHE.damage == 15 and SCYTHE.weight == 8 and SCYTHE.two_handed, "Scythe: 15, weight 8, two-handed")

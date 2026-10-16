@@ -11,8 +11,8 @@ Part of the [Soft Class System](README.md). An **archetype is a fantasy directio
 
 ## Skill types (decided 2026-10-14)
 Every Special, Super and Ultimate has a **type**: **Melee, Ranged, Magic, Holy or Neutral** (see [weapons.md](weapons.md#weapon-types-decided-2026-10-14)).
-- **Melee** and **Ranged** Skills are **attacks**: they need a weapon of that type in hand and use its damage and its Melee or Ranged scaling (e.g. a lunging strike with a spear).
-- **Magic** and **Holy** Skills are **spells**: they need a Magic or Holy weapon in hand (like staves and seals in Elden Ring) and scale with **that weapon's Magic or Holy scaling**, never with its attack damage.
+- **Melee** and **Ranged** Skills are **attacks**: they need a weapon of that type in hand and use its damage, scaled by Power (e.g. a lunging strike with a spear).
+- **Magic** and **Holy** Skills are **spells**: they need a Magic or Holy weapon in hand (like staves and seals in Elden Ring) and scale with **Power**, never with the weapon's attack damage.
 - **Neutral** Skills need no weapon: they have their own built-in stat scaling (e.g. a shout or a stomp scaling with Strength only).
 - This replaces the 2026-10-13 rule that Skills aren't tied to weapons. Stat requirements (below) still apply on top.
 - Weapons and archetypes still trade off: a **Staff has below-average attack damage** but strong Magic scaling, so a Wizard deals **high spell damage with low weapon damage**. A Barbarian with a Colossal Weapon gets the opposite: big Melee Skills from a big weapon.

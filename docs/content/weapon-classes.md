@@ -5,9 +5,9 @@ The rules every weapon class skill follows (`create-bow`, `create-axe`, ... in `
 ## What a weapon is
 A weapon is **only** four things plus its weight (decided 2026-10-15). **No unique effects**: no boosts to spells or Skills, no extra Super gauge or Mana, no special rules. If the user asks for one, say it breaks that rule and ask whether to make an exception (a design decision, logged in [decisions.md](../decisions.md)).
 
-1. **Types** (categories): Melee, Ranged, Magic, Holy. Set by the family. Each type is a `StatScaling` on `WeaponData` (`melee_scaling`, `ranged_scaling`, `magic_scaling`, `holy_scaling`); the weapon is of a type when that scaling is set.
+1. **Types** (categories): Melee, Ranged, Magic, Holy. Set by the family, as the flags `melee`, `ranged`, `magic`, `holy` on `WeaponData`. Types only decide which Skills the weapon unlocks.
 2. **Base damage** (`WeaponData.damage`): set by the family's types and hands (table below).
-3. **Scaling**: the stat weights of each type (100 = +1% damage per effective stat point).
+3. **Scaling**: one `StatScaling` (`WeaponData.scaling`), whatever the types (100 = +1% damage per effective stat point). It converts into the wielder's Power, which scales every attack and Skill (decided 2026-10-16).
 4. **A move set**: light (RB), medium (LB), heavy (RT), defense (LT). **Every weapon of a family shares the same move set**, frame data, reach, pushback and movement included.
 
 Plus **weight** (`WeaponData.weight`), for equip weight and the Carry Weight stat.
@@ -58,8 +58,8 @@ The user describes a weapon in plain words, e.g. "a bow with higher scaling with
 | an exact number | that number |
 
    - Round to whole numbers (weights of a scaling round to the nearest 5).
-   - "Higher scaling with Precision" raises only that stat's weight, in every type that has it. "Higher scaling" with no stat raises every weight.
-   - A stat the family doesn't scale with ("a bow that scales with Strength") adds that weight at 20 (no qualifier) to each type. Say it makes the weapon lean toward a hybrid.
+   - "Higher scaling with Precision" raises only that stat's weight. "Higher scaling" with no stat raises every weight.
+   - A stat the family doesn't scale with ("a bow that scales with Strength") adds that weight at 20 (no qualifier). Say it makes the weapon lean toward a hybrid.
 4. **Exceptions are fine when asked for.** A base damage off the table or a weight off the default breaks "every weapon of a family has the same base damage"; the user asked, so build it as asked and note the exception in the proposal and the docs.
 5. **Something only the move set could give** ("a faster bow", "a spear with longer reach", "a hammer that sets things on fire") would change the family's shared move set or add a unique effect. Say so, and offer the options: change the whole family's move set (every sibling changes too), or build it as a separate family (a design decision).
 6. **Ask only about what you can't infer.** Numbers are proposed, not asked.

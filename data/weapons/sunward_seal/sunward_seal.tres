@@ -21,4 +21,5 @@ light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")
 heavy_attack = ExtResource("4_heavy_attack")
 defense = ExtResource("5_defense")
-holy_scaling = SubResource("StatScaling_1")
+scaling = SubResource("StatScaling_1")
+holy = true

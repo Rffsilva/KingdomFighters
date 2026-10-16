@@ -194,7 +194,7 @@ func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
 			"%s is Melee and Magic" % w.display_name)
 		_check(w.damage == entry[2] and w.weight == entry[3] and w.two_handed == entry[4],
 			"%s: base damage %d, weight %d" % [w.display_name, entry[2], entry[3]])
-		for sc in [w.melee_scaling, w.magic_scaling]:
+		for sc in [w.scaling]:
 			_check(sc.strength == 60 and sc.intelligence == 60 and sc.precision == 0 and sc.spirit == 0,
 				"%s scales 60 / 60 with Strength and Intelligence" % w.display_name)
 		_check(w.light_attack == family.light_attack and w.medium_attack == family.medium_attack

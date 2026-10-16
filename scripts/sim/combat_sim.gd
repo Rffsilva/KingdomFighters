@@ -248,7 +248,7 @@ func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 		var points: Array[int] = []
 		for w in held:
 			bases.append(_attack_base_milli(w, a, flat_milli))
-			points.append(w.scaling_points(c, f.stats))
+			points.append(w.scaling_points(f.stats))
 		var base := rules.combine_hands(bases, points)
 		return _dual_wield(base * (10000 + power(f)) / 10000, held_weapons(f).size())
 	if a.damage <= 0:

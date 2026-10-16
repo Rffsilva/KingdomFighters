@@ -12,19 +12,15 @@ script = ExtResource("9_scaling")
 strength = 60
 intelligence = 60
 
-[sub_resource type="Resource" id="StatScaling_magic"]
-script = ExtResource("9_scaling")
-strength = 60
-intelligence = 60
-
 [resource]
 script = ExtResource("1_script")
 id = &"elderthorn_spear"
 damage = 15
 weight = 6
 display_name = "Elderthorn Spear"
-melee_scaling = SubResource("StatScaling_melee")
-magic_scaling = SubResource("StatScaling_magic")
+scaling = SubResource("StatScaling_melee")
+melee = true
+magic = true
 two_handed = true
 light_attack = ExtResource("2_light")
 medium_attack = ExtResource("3_medium")

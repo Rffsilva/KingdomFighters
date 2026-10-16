@@ -248,23 +248,23 @@ func test_crusader_is_in_the_catalog() -> void:
 func test_censer_flail_stats() -> void:
 	_check(FLAIL.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
 	_check(FLAIL.damage == 15 and FLAIL.weight == 5 and not FLAIL.two_handed, "15 damage, weight 5, one-handed")
-	for sc in [FLAIL.melee_scaling, FLAIL.holy_scaling]:
+	for sc in [FLAIL.scaling]:
 		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
 	_check(FLAIL.light_attack == MACE.light_attack and FLAIL.medium_attack == MACE.medium_attack
 		and FLAIL.heavy_attack == MACE.heavy_attack and FLAIL.defense == MACE.defense, "the Flails' move set")
 	_check(FLAIL.attack_damage(FLAIL.light_attack) == 10, "light: 10 at 0 stats")
-	# Holy scales with Strength too, unlike the Sacred Mace's Spirit-only Holy.
+	# Strength 60 against the Sacred Mace's 50.
 	var s: FighterStats = PLAYER.duplicate()
 	s.strength = 30
 	var r: StatRules = RULES.new()
-	_check(FLAIL.scaling_bonus(ActionData.WeaponClass.HOLY, s, r) > MACE.scaling_bonus(ActionData.WeaponClass.HOLY, s, r),
-		"Strength raises its Holy scaling")
+	_check(FLAIL.scaling_bonus(s, r) > MACE.scaling_bonus(s, r),
+		"more Strength scaling than the Sacred Mace")
 
 
 func test_dawnbreaker_stats() -> void:
 	_check(STAR.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
 	_check(STAR.damage == 18 and STAR.weight == 10 and STAR.two_handed, "18 damage, weight 10, two-handed")
-	for sc in [STAR.melee_scaling, STAR.holy_scaling]:
+	for sc in [STAR.scaling]:
 		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
 	var moves := [STAR.light_attack, STAR.medium_attack, STAR.heavy_attack]
 	var percents := [60, 100, 150]

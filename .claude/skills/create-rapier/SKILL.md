@@ -29,7 +29,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 ## Family notes
 
-- Its attacks are Ranged-typed: they use the Ranged scaling (the first type) and unlock Ranged Skills, not Melee ones. Their hits are still melee hits (Strength's flat bonus applies).
+- Its attacks are Ranged-typed: they're typed Ranged (the first type) and unlock Ranged Skills, not Melee ones. Their hits are still melee hits (Strength's flat bonus applies).
 - Swords exist only as Spellblades: a rapier is the Fencer's thrusting blade, not a sword family.
 
 ## Steps

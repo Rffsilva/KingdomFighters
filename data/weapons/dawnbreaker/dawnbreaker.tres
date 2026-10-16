@@ -12,11 +12,6 @@ script = ExtResource("9_scaling")
 strength = 60
 spirit = 60
 
-[sub_resource type="Resource" id="StatScaling_2"]
-script = ExtResource("9_scaling")
-strength = 60
-spirit = 60
-
 [resource]
 script = ExtResource("1_script")
 id = &"dawnbreaker"
@@ -24,8 +19,9 @@ damage = 18
 weight = 10
 display_name = "Dawnbreaker"
 two_handed = true
-melee_scaling = SubResource("StatScaling_1")
-holy_scaling = SubResource("StatScaling_2")
+scaling = SubResource("StatScaling_1")
+melee = true
+holy = true
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")
 heavy_attack = ExtResource("4_heavy_attack")

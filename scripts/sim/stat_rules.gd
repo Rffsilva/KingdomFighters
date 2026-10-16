@@ -157,17 +157,16 @@ func combine_hands(values: Array[int], points: Array[int]) -> int:
 
 
 ## Power (decided 2026-10-16), in hundredths of a percent: the scaling bonus
-## of every typed Skill (Melee, Ranged, Magic, Holy). Both hands count,
-## whatever their types: each hand brings its best type's scaling bonus,
-## weighted by the wielder's points in that type's stats (combine_hands).
-## `hands` is what's held (FighterStats.held_weapons).
+## of everything the fighter deals (weapon attacks and typed Skills). Each
+## hand brings its weapon's scaling bonus, every stat it scales with counted,
+## and the hands combine by combine_hands, whatever their types. `hands` is
+## what's held (FighterStats.held_weapons).
 func power(hands: Array[WeaponData], s: FighterStats) -> int:
 	var values: Array[int] = []
 	var points: Array[int] = []
 	for w in hands:
-		var c := w.best_type(s, self)
-		values.append(w.scaling_bonus(c, s, self))
-		points.append(w.scaling_points(c, s))
+		values.append(w.scaling_bonus(s, self))
+		points.append(w.scaling_points(s))
 	return combine_hands(values, points) if not values.is_empty() else 0
 
 
