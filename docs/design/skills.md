@@ -64,7 +64,7 @@ Two per type, picked in the Training Room's Character tab. Numbers are a first p
 | **Cyclone Slash** | Melee | 12 / 6 / 22 | 30 | 18 | 18 | Heavy | Spins, hitting **all around** (radius 60), push 40. −15 on parry. |
 | **Arcane Orb** | Magic | 18 / 2 / 20 | 30 | 10 | 3 × 11 | Light | A **slow orb** (150 px/s, 375 px) that hits **up to 3 times** (every 10 frames), as one combo. Zoning. |
 | **Arcane Nova** | Magic | 4 / 4 / 36 | 35 | 15 | 16 | Medium | A burst **all around** (radius 64), **invulnerable during its SF**, pushes **70 px** away. The mage's reversal; RF 36. |
-| **Holy Pillar** | Holy | 16 / 6 / 18 | 30 | 12 | 14 | Medium | A **pillar of light** comes down on a spot **100 px ahead** (radius 22). Misses anything closer. Hitstun 32. |
+| **Holy Pillar** | Holy | 16 / 6 / 18 | 30 | 12 | 14 | Medium | A **pillar of light** comes down on a spot **100 px ahead** (radius 22). Up close only its melee hitbox hits (once)r. Hitstun 32. |
 | **Heal** | Holy | 24 / 4 / 24 | 40 | 10 | | | Restores **20 Health** on its first AF (scales like damage). Hits nothing; slow enough to be interrupted. |
 | **Retreating Shot** | Ranged | 10 / 2 / 14 | 20 | 14 | 7 | Light | **Hops back 70 px** during its SF, then fires an arrow (650 px/s, 488 px). |
 | **Pinning Shot** | Ranged | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | A heavy arrow (700 px/s, 583 px) with **hitstun 44**: time to follow with a Quick Shot. **Roots** the target (status effect). |
@@ -172,7 +172,7 @@ New Skills from this rebuild are in bold. The Wizard no longer has Fireball and 
 | **Avalanche** | Melee | 14 / 2 / 30 | 3 × 12 | **Rolling rocks** (240 px/s, 280 px, radius 24) that hit up to 3 times (every 8 frames). |
 | **Berserker Rush** | Melee | 8 / 30 / 24 | 5 × 6 | A **charge of 200 px** that hits again every 6 frames (reach 30), carrying the target along. |
 | **Arcane Barrage** | Magic | 14 / 2 / 4 → 4 / 2 / 4 → 4 / 2 / 26 | 15 + 11 + 13 | Three arcane bolts in a row (540 px/s, 450 px). |
-| **Meteor** | Magic | 24 / 8 / 26 | 40 | A meteor comes down on a spot **180 px ahead** (radius 48), push 50. Misses anything close. |
+| **Meteor** | Magic | 24 / 8 / 26 | 40 | A meteor comes down on a spot **180 px ahead** (radius 48), push 50. Up close only its melee hitbox hits (once). |
 | **Arcane Storm** | Magic | 10 / 24 / 26 | 5 × 7 | A storm **all around** the Wizard (radius 90), hitting every 5 frames. |
 | **Prismatic Ray** | Magic | 12 / 2 / 34 | 6 × 11 | A wide **beam** (700 px/s, 467 px, radius 20) that hits up to 6 times (every 4 frames). |
 | **Mirror Step** | Magic | 12 / 4 / 24 | 26 | **Blinks 180 px** during its SF, **through fighters**, into a burst **all around** (radius 70), push 50. |
@@ -218,7 +218,7 @@ New Skills in bold. Attack Skills (Ranged) deal a percent of the held weapon's d
 | **Reaper's Tempest** | Super, Ranged | 8 / 20 / 24 | 1 bar | 5 × 55% (5 × 8) | A spinning scythe rush **120 px through the target**, hitting every 4 frames and carrying it along. Combos after the Leaping Reap | Prec 25 / Spirit 20 |
 | **Gale of the Ninth Heaven** | Super, Holy | 18 / 2 / 30 | 1 bar | 6 × 9 | A slow **tornado** (210 px/s, 90 frames: 355 px, radius 30) that hits 6 times (every 8 frames) and **carries the target** (push 28 per hit) | Prec 15 / Spirit 30 |
 | **Skyward Dragon** | Super, Ranged | 6 / 10 / 32 | 1 bar | 2 × 120% (2 × 16) | A two-hit rising uppercut (5 frames apart) that steps in 16 px | Prec 15 / Spirit 10 |
-| **Mantra of the Thunder King** | Super, Holy | 20 / 6 / 28 | 1 bar | 36 | Calls lightning down on a spot **140 px ahead** (radius 44), hitstun 40, push 40. Misses anything close | Prec 20 / Spirit 25 |
+| **Mantra of the Thunder King** | Super, Holy | 20 / 6 / 28 | 1 bar | 36 | Calls lightning down on a spot **140 px ahead** (radius 44), hitstun 40, push 40. Up close only its melee hitbox hits (once) | Prec 20 / Spirit 25 |
 | **Eye of the Storm** | Ultimate, Holy | 14 / 30 / 0 → 2 / 4 / 30 | 3 bars | 5 × 4 + 30 | A storm whirls around the Monk and **pulls everything in** (radius 140, −12 every 6 frames), then **Harvest of Heaven** reaps all around (radius 120, push 120) | Prec 35 / Spirit 35 |
 | **Nirvana Rush** | Ultimate, Ranged | 6 / 20 / 30 | 3 bars | 5 × 55% (5 × 7) | **Dashes up to 180 px**, stops on contact, into a flurry every 4 frames; on contact, **Nirvana** for 10 s: **+1 poise**, costs −25% | Prec 25 / Spirit 20 |
 
@@ -251,7 +251,7 @@ Damage below is at 0 stats with the Fencer's weapons (15 for set 1, 18 for the b
 | **Feint Step** | Neutral | 2 / 8 / 10 | 15 | 8 | | | Steps **90 px back**, **invulnerable** for its SF and AF. Hits nothing |
 | **En Garde** | Neutral | 14 / 4 / 14 | 35 | 10 | | | **En Garde** buff for 8 s: attacks and Specials **20% faster** (SF and RF), **+15% movement**. Hits nothing |
 | **Heartseeker** | Ranged | 20 / 2 / 24 | 40 | 15 | 2 × 60% (2 × 11) | Heavy | A piercing arrow (780 px/s, 585 px): hits **twice**, 4 frames apart. Push 30 |
-| **Arrow Rain** | Ranged | 18 / 2 / 20 | 30 | 12 | 3 × 30% (3 × 5) | Medium | Arrows fall on a spot **150 px ahead** (radius 34), 3 hits every 8 frames. Misses anything close |
+| **Arrow Rain** | Ranged | 18 / 2 / 20 | 30 | 12 | 3 × 30% (3 × 5) | Medium | Arrows fall on a spot **150 px ahead** (radius 34), 3 hits every 8 frames. Up close only its melee hitbox hits (once) |
 
 | Super | Type | SF / AF / RF | Damage | What it does |
 |---|---|---|---|---|
@@ -303,7 +303,7 @@ A holy knight who burns the wicked and shrugs off wounds. Level 30, 145 points: 
 |---|---|---|---|---|---|
 | **Crusade** | Melee | 6 / 16 / 14 | 160% (24 with a Flail) | Charges up to **180 px**, stops on contact, pulls in (−20), **hitstun 50** (a light links after it). On contact, the **Crusade** buff: 20 s, **+1 poise**, costs −50%, **+3 burn damage** on weapon attacks and Specials, Stamina refilled. | Str 35 / Spirit 35 |
 | **Pyre** | Holy | 14 / 36 / 18 | 6 × 14 | The Crusader becomes a **pyre**: holy fire burns a **huge area** around them (radius 130), hitting every 6 frames, and **heals** them 30 Health on its first AF frame (scaled by Holy scaling: about 53 at the preset's stats). The closest fit to "heals the Crusader inside it" (one heal, not a heal over time). | Str 50 / Spirit 50 |
-| **Sunfall** | Holy | 16 / 2 / 30 | 4 × 11 | A column of holy fire falls on a spot **150 px ahead** (radius 50) and burns 4 times (every 6 frames), hitstun 40. Misses anything close. | Str 20 / Spirit 25 |
+| **Sunfall** | Holy | 16 / 2 / 30 | 4 × 11 | A column of holy fire falls on a spot **150 px ahead** (radius 50) and burns 4 times (every 6 frames), hitstun 40. Up close only its melee hitbox hits (once). | Str 20 / Spirit 25 |
 
 Buffs use the default aura (no HUD color of their own yet).
 
@@ -370,7 +370,7 @@ New Skills in bold. Set 1 hunts: it drags targets into whip range and punishes w
 | **Aegis of Faith** | 18 / 4 / 18 | 30 | 10 | | | **Aegis of Faith** buff for 8 s: **+1 poise**. Hits nothing. | Spirit 25 |
 | **Consecrated Ground** | 18 / 2 / 20 | 35 | 12 | 3 × 4 | Light | Sanctified ground **40 px ahead** (radius 56) that **lasts 2 s** and burns up to 3 times (40 frames apart). | Spirit 45 |
 | **Sacred Rebuke** | 5 / 4 / 36 | 35 | 15 | 16 | Medium | A reversal: **invulnerable during SF**, a burst all around (radius 64), push 80. RF 36. | Spirit 45 |
-| **Pillar of Judgment** | 22 / 6 / 24 | 38 | 15 | 15 | Heavy | A great pillar **150 px ahead** (radius 32), hitstun 36, push 30. Misses anything close. | Spirit 45 |
+| **Pillar of Judgment** | 22 / 6 / 24 | 38 | 15 | 15 | Heavy | A great pillar **150 px ahead** (radius 32), hitstun 36, push 30. Up close only its melee hitbox hits (once). | Spirit 45 |
 | **Miracle of Mending** | 30 / 4 / 30 | 55 | 15 | | | **Heals 40** (scales). Slow and costly. Hits nothing. | Spirit 70 |
 
 #### Cleric Supers (1 bar, super poise, invulnerable during SF)
@@ -418,7 +418,7 @@ New Skills in bold (all **Proposed**). Damage at 0 stats; Magic and Holy Skills 
 | **Circle of Warding** (Special) | Holy | 12 / 4 / 20 | 35 Mana, 14 Stamina | 3 × 11 | Medium | A **ward written on the ground** around where the Scholar stands (radius 52, 100 frames) that hits anyone inside every 30 frames, up to 3 times. |
 | **Thousand Verses** (Super) | Magic | 14 / 2 / 30 | 1 bar | 6 × 8 | Super | A beam of scripture (360 px/s, 78 frames: 468 px, radius 20), 6 hits every 5 frames, carrying the target (push 30 per hit, no hitstop). |
 | **Binding Litany** (Super) | Holy | 8 / 24 / 0 → **Amen** 3 / 4 / 28 | 1 bar | 6 × 5 + 14 | Super | Steps in 20 px and lashes with scroll ribbons (reach 44, half width 26) every 4 frames, then **Amen** sends the target 100 px away. The melee Super (combos after the Sacred Glyph or a scroll heavy's hit). |
-| **Sigil of Judgment** (Super) | Holy | 20 / 6 / 28 | 1 bar | 3 × 17 | Super | A judgment sigil burns on a spot **170 px ahead** (radius 48, 30 frames), 3 hits 10 frames apart. Misses anything close. |
+| **Sigil of Judgment** (Super) | Holy | 20 / 6 / 28 | 1 bar | 3 × 17 | Super | A judgment sigil burns on a spot **170 px ahead** (radius 48, 30 frames), 3 hits 10 frames apart. Up close only its melee hitbox hits (once). |
 | **Scripture** (Super) | Holy | 10 / 20 / 24 | 1 bar | 4 × 9 | Super | Pages of glowing script whirl **all around** (radius 84, every 6 frames), then the **Scripture** buff, hit or miss: 10 s, **costs −50%**, **+2 damage** on every weapon attack and Special hit. The closest fit to "a zone that powers Specials" (zones and team buffs are new mechanics). |
 | **The Forbidden Chapter** (Ultimate) | Holy | 16 / 8 / 30 | 3 bars | 5 × 9 | Ultimate | A forbidden seal opens on a spot **150 px ahead** (radius 72, 48 frames), hitting every 10 frames, hitstun 40. **On contact**: the **Enlightened** buff, 20 s: costs −50%, attacks and Specials 15% faster, +2 damage per hit, Mana refilled. |
 | **Time Warp** (Ultimate) | Magic | 14 / 6 / 28 | 3 bars | 22 | Ultimate | The closest fit to "rewind 5 seconds" (a real rewind is a new mechanic): the Scholar **slips 40 px back** through its SF, a clock-burst **all around** (radius 110, push 60, hitstun 40), **heals 40** (scales), then the **Time Warp** buff, hit or miss: 10 s, **Stamina and Mana refilled**, attacks and Specials 25% faster, +20% movement. |
@@ -454,7 +454,7 @@ New Skills in bold. The earth Skills it also learned are the Barbarian's (Streng
 | Super | Type | SF / AF / RF | Damage | What it does | Requires |
 |---|---|---|---|---|---|
 | **Bear Form** | Magic | 12 / 6 / 22 | 16 | A roaring maul **all around** (radius 64, push 50), then the **Bear Form** buff, hit or miss: 10 s, **+1 poise**, **+3 damage on every hit** (claws), −10% movement. The closest fit to a transformation | Str 25 / Int 20 |
-| **Strangling Briars** | Magic | 14 / 2 / 30 | 5 × 7 | A thicket bursts on a spot **130 px ahead** (radius 56) and hits every 6 frames, **pulling the target in** (−6 per hit). Misses anything close | Str 35 / Int 35 |
+| **Strangling Briars** | Magic | 14 / 2 / 30 | 5 × 7 | A thicket bursts on a spot **130 px ahead** (radius 56) and hits every 6 frames, **pulling the target in** (−6 per hit). Up close only its melee hitbox hits (once) | Str 35 / Int 35 |
 | **Spirit Stampede** | Magic | 14 / 2 / 30 | 4 × 6 | A herd of spirit beasts charges (420 px/s, 350 px, radius 26), hitting up to 4 times and **carrying the target** (push 30 over 4, hitstop 0) | Str 20 / Int 25 |
 | **Heartwood Impaler** | Melee | 10 / 4 / 0 → 4 / 13 / 30 | 70% + 3 × 60% | Lunges **80 px** (stops on contact, reach 60, hitstun 40), then the **Thornburst** follow-up: thorns erupt along the spear (reach 100) 3 times, 6 frames apart. 11 + 27 = 38 with the Elderthorn Spear | Str 15 / Int 10 |
 

@@ -38,7 +38,7 @@ Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and 
 | `poise` | Which ranks flinch. Weapon attacks: light, medium, heavy by slot. Specials: light, medium or heavy. Supers: SUPER. Ultimates: ULTIMATE. |
 | `hitstop` | Frames both fighters freeze on contact (defender only if it flinches). Fists: 8 / 10 / 12. |
 | `area_radius` | When above 0, the hitbox is a circle of this radius around the user instead of a rectangle in front (an area attack). Targets are pushed away from the user. |
-| `reach`, `half_width` | Melee hitbox: `reach` px in front of the body edge, `half_width` px to each side. 0 for parries and for Specials and Supers that fire a projectile. A weapon attack that fires a projectile keeps a short melee hitbox (it can gatling; the projectile can't). |
+| `reach`, `half_width` | Melee hitbox: `reach` px in front of the body edge, `half_width` px to each side. **Every attack has one** (a reach or an `area_radius`), projectile or not; 0 only for parries, blocks and `no_hitbox` actions. An attack that fires a projectile keeps a short one (weapon attacks 24 to 40, Skills 24 / 12): it can gatling, the projectile can't. A test checks every attack in `data/`. |
 | `auto_face_range` | Proximity lock: turn toward an opponent this close when starting. **Light attacks only** (Fists 45, Club 50). |
 | `dodge_cancel_on_hit` | Can dodge-cancel on hit. Keep `true` (design rule). |
 | `rehit_interval` | During AF, hit the same target again every N frames (a barrage). 0 = once. |
@@ -49,9 +49,9 @@ Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and 
 | `requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity` | Specials, Supers and Ultimates: stat points needed to learn and use the Skill (see [archetypes.md](../design/soft-classes/archetypes.md)). Shown in the Character tab; **not enforced** by the sim yet. 0 = none. |
 | `is_special` | A Special (X / B / Y): costs Mana, deals Special damage, a heavy cancels into it on contact. |
 | `mana_cost` | Specials only. |
-| `projectile` | A `ProjectileData` fired on the first AF frame. The action has a melee hitbox too only if it has a `reach` (or `area_radius`); a target is hit by one or the other, not both. |
+| `projectile` | A `ProjectileData` fired on the first AF frame, with its own hitbox (its `radius`). The action keeps its melee hitbox; one attack hits a target once, by whichever connects first (a multi-hit projectile counts the melee hit as its first hit and deals the rest). |
 | `heal` | Health restored to the user on its first AF frame (Heal). Scales with stats like damage. |
-| `no_hitbox` | The action hits nothing (Heal). |
+| `no_hitbox` | The action hits nothing (Heal, buffs, teleports). The only attacks without a melee hitbox. |
 | `super_cost` | Bars: 1 for a Super, 3 for an Ultimate. |
 | `is_gauge_move` | `true` on Supers, Ultimates and every follow-up they chain into. |
 | `cancels_anything` | The Ultimate: cancels any action, even on whiff. Ultimates only. |

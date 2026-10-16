@@ -52,7 +52,7 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Strength's flat bonus only goes to Melee weapons, so the Staff's jab gets none.
 - Two-handed weapons get +20% on their scalings, so the Staff out-scales the one-handed Wand and Catalyst. Dual wielded, two hands combine as a stat-weighted average (they don't add up).
-- Arrows and bolts don't start a gatling, but every weapon attack that fires one also has a short melee hitbox that does (decided 2026-10-14). Up close a bow or Catalyst chains like a melee weapon; from range its shots are separate.
+- Arrows and bolts don't start a gatling, but every attack that fires one also has a short melee hitbox that does (decided 2026-10-14 for weapon attacks, 2026-10-16 for every attack). Up close a bow or Catalyst chains like a melee weapon; from range its shots are separate.
 
 ### Fists (default weapon)
 - **Fists are the weapon of any character with no weapon equipped** (both hands empty).
@@ -289,7 +289,7 @@ The Scholar's one-handed weapon, the first Scroll (2026-10-15): it builds the **
 |---|---|---|---|---|---|---|
 | Scroll Swat (RB) | 6 / 3 / 11 | 12 | 5 (60%) | 16 / 6 | 40 (half width 14, proximity lock 50) | Push 8 |
 | Verse Burst (LB) | 12 / 4 / 16 | 16 | 8 (100%) | 30 / 8 | 64 (half width 22) | Push 12; Holy scaling |
-| Illuminated Ray (RT) | 20 / 2 / 28 | 22 | 3 × 4 (50% each, 150% in all) | 30 / 14 | Projectile: 360 px/s, 40 frames (240 px), radius 16, 3 hits every 5 frames | Push 30 per hit over 5 frames and no hitstop, so it **carries** the target like Super Fireball. **No melee hitbox** (an exception to the short-hitbox rule): an action's hitbox and its projectile hit a target once, so a melee hitbox would replace the 3-hit ray up close with one 4-damage hit |
+| Illuminated Ray (RT) | 20 / 2 / 28 | 22 | 3 × 4 (50% each, 150% in all) | 30 / 14 | Projectile: 360 px/s, 40 frames (240 px), radius 16, 3 hits every 5 frames | Push 30 per hit over 5 frames and no hitstop, so it **carries** the target like Super Fireball. Melee 40 (half width 14), like every attack (2026-10-16): up close it counts as the ray's first hit and the ray deals the other 2 |
 | Scroll Parry (LT) | 2 / 10 / 6 | 10 | | | | |
 
 Gatling: swat hitstun 16 covers the burst's SF 12 + 2; the burst's 30 covers the ray's SF 20 + 2 and its flight. **Off hand**: the Verse Burst combos next to every one-handed main hand in the catalog (Club, War Hammer, Wand, Catalyst, Sacred Mace lights ≥ 14; burst hitstun 30 ≥ their heavies' SF + 2), and a Scroll main hand combos with every one-handed off hand (swat 16 ≥ their medium SF + 2; their medium hitstun ≥ the ray's SF 20 + 2). Fists (light hitstun 10) don't combo into it.

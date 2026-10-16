@@ -27,7 +27,7 @@ It should **change the fight**, not just deal more damage than a Super. With tod
 Buffs that need new fields (faster attacks, lifesteal, damage boosts, a transformation with a new moveset) or effects like time rewinds are **new mechanics**: stop and explain (workflow step 2). Small new `BuffData` fields are fine as a small addition if the user agrees, with a test.
 
 ## Ranged and area Ultimates
-- An **area strike** on a spot in front of the user is a projectile with `speed = 0`, placed by `spawn_distance` and sized by `radius`.
+- An **area strike** on a spot in front of the user is a projectile with `speed = 0`, placed by `spawn_distance` and sized by `radius`. It still gets a short melee hitbox (`reach = 24`, `half_width = 12` by default), like every attack: up close that hits once instead.
 - **Projectile hits don't freeze the attacker** (no hitstop on the user), and the user may need to **walk in** before following up. Count the walk-in time in any follow-up claim, and check it from the far edge of the area too.
 - If the user asks for a "full combo" afterwards and doesn't say which, take it to mean the weapon's light → medium → heavy gatling, and say so in the proposal.
 - Damage ranges count the Ultimate plus its guaranteed follow-up, not optional cancels after it.
