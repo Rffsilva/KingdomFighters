@@ -297,6 +297,13 @@ func _init() -> void:
 		test_armor_health_and_regeneration,
 		test_presets_are_level_30_builds,
 		test_presets_learned_skills_work,
+		test_body_skills_need_no_weapon_or_stats,
+		test_body_skills_wind_and_daze,
+		test_battle_cry_and_iron_body_buff_the_user,
+		test_second_wind_heals,
+		test_somersault_kick_is_invulnerable_as_it_starts,
+		test_giant_swing_grabs_then_swings,
+		test_inner_awakening_buffs_only_on_contact,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -4164,3 +4171,123 @@ func test_ai_dash_attacks_out_of_a_sidestep() -> void:
 	var events := _run(sim, heavy.total_frames() + PLAYER.dodge.total_frames(), {0: [_input("heavy"), null]})
 	var dashed := events.any(func(e): return e.type == "dash_attack" and e.attacker == 1)
 	_check(dashed, "the AI sidestepped the heavy and dash attacked")
+
+
+# --- Neutral body Skills ---
+
+const WINDED: BuffData = preload("res://data/statuses/winded.tres")
+const DAZED: BuffData = preload("res://data/statuses/dazed.tres")
+const TIGER_KNUCKLE: ActionData = preload("res://data/specials/tiger_knuckle.tres")
+const HEADBUTT: ActionData = preload("res://data/specials/headbutt.tres")
+const BATTLE_CRY: ActionData = preload("res://data/specials/battle_cry.tres")
+const SECOND_WIND: ActionData = preload("res://data/specials/second_wind.tres")
+const SOMERSAULT_KICK: ActionData = preload("res://data/specials/somersault_kick.tres")
+const IRON_BODY: ActionData = preload("res://data/supers/iron_body.tres")
+const GIANT_SWING: ActionData = preload("res://data/supers/giant_swing.tres")
+const INNER_AWAKENING: ActionData = preload("res://data/supers/inner_awakening.tres")
+
+
+## The catalog's Skills that require nothing (the Neutral body Skills).
+func _body_skills(list: Array) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for a in list:
+		if a and not a.has_requirements():
+			out.append(a)
+	return out
+
+
+func test_body_skills_need_no_weapon_or_stats() -> void:
+	var specials := _body_skills(CATALOG.specials)
+	var supers := _body_skills(CATALOG.supers)
+	var ultimates := _body_skills(CATALOG.ultimates)
+	_check(specials.size() == 12 and supers.size() == 9 and ultimates.size() == 6,
+		"12 Specials, 9 Supers, 6 Ultimates (got %d, %d, %d)" % [specials.size(), supers.size(), ultimates.size()])
+	for w in [null, SPEAR, BOW]:
+		var name: String = "Fists" if w == null else w.display_name
+		for a in specials:
+			_check(a.required_class == ActionData.WeaponClass.NONE and a.own_scaling != null,
+				"%s is Neutral with its own scaling" % a.display_name)
+			_check(_starts(_class_sim(w, null, 300, [a]), "x", a), "%s with %s" % [a.display_name, name])
+		for a in supers:
+			var sim := _class_sim(w, null, 300)
+			sim.fighters[0].stats.supers = [a]
+			sim.fighters[0].super_milli = 3 * BAR
+			_check(_starts(sim, "s1", a), "%s with %s" % [a.display_name, name])
+		for a in ultimates:
+			var sim := _class_sim(w, null, 300)
+			sim.fighters[0].stats.ultimate = a
+			sim.fighters[0].super_milli = 3 * BAR
+			_check(_starts(sim, "ult", a), "%s with %s" % [a.display_name, name])
+
+
+func test_body_skills_wind_and_daze() -> void:
+	for pair in [[TIGER_KNUCKLE, WINDED], [HEADBUTT, DAZED]]:
+		var a: ActionData = pair[0]
+		var sim := _class_sim(null, null, 10, [a])
+		_run(sim, a.startup + a.active + 1, {0: [_input("x"), null]})
+		_check(sim.fighters[1].status_effect == pair[1], "%s puts %s on the target" % [a.display_name, pair[1].id])
+	# Winded slows walking; Dazed slows walking and actions.
+	_check(WINDED.move_speed_percent < 100 and DAZED.move_speed_percent < 100
+		and DAZED.action_speed_percent < 100, "Winded and Dazed slow the target")
+
+
+func test_battle_cry_and_iron_body_buff_the_user() -> void:
+	var sim := _class_sim(null, null, 300, [BATTLE_CRY])
+	_run(sim, BATTLE_CRY.total_frames(), {0: [_input("x"), null]})
+	_check(sim.fighters[0].buff == BATTLE_CRY.self_buff, "Battle Cry buffs the user")
+	sim = _class_sim(SPEAR, null, 300)
+	sim.fighters[0].stats.supers = [IRON_BODY]
+	sim.fighters[0].super_milli = BAR
+	_run(sim, IRON_BODY.total_frames(), {0: [_input("s1"), null]})
+	_check(sim.fighters[0].buff == IRON_BODY.self_buff, "Iron Body buffs the user")
+
+
+func test_second_wind_heals() -> void:
+	var sim := _class_sim(null, null, 300, [SECOND_WIND])
+	var player := sim.fighters[0]
+	player.health_milli = 30 * 1000
+	_run(sim, SECOND_WIND.total_frames(), {0: [_input("x"), null]})
+	_check(player.health() == 30 + SECOND_WIND.heal, "Second Wind heals %d (got %d)" % [SECOND_WIND.heal,
+		player.health() - 30])
+
+
+func test_somersault_kick_is_invulnerable_as_it_starts() -> void:
+	var sim := _class_sim(null, null, 300, [SOMERSAULT_KICK])
+	var player := sim.fighters[0]
+	var last := -1
+	var first := -1
+	_run(sim, 1, {0: [_input("x"), null]})
+	while player.action == SOMERSAULT_KICK and player.status == FighterState.Status.ACTION:
+		if player.is_invulnerable():
+			last = player.action_tick
+			if first < 0:
+				first = player.action_tick
+		_run(sim, 1)
+	_check(first in [0, 1] and last == SOMERSAULT_KICK.invulnerable_frames - 1,
+		"invulnerable from frame 0 to %d (got %d to %d)" % [SOMERSAULT_KICK.invulnerable_frames - 1, first, last])
+
+
+func test_giant_swing_grabs_then_swings() -> void:
+	var sim := _class_sim(null, null, 30)
+	var player := sim.fighters[0]
+	player.stats.supers = [GIANT_SWING]
+	player.super_milli = BAR
+	var seen := {}
+	_run(sim, 1, {0: [_input("s1"), null]})
+	for _i in 120:
+		_run(sim, 1)
+		if player.status == FighterState.Status.ACTION:
+			seen[player.action] = true
+	_check(GIANT_SWING.next_action in seen, "the grab chains into the swing")
+	_check(sim.fighters[1].status_effect == DAZED, "the swing leaves the target dazed")
+
+
+func test_inner_awakening_buffs_only_on_contact() -> void:
+	for gap in [10, 300]:
+		var sim := _class_sim(null, null, gap)
+		var player := sim.fighters[0]
+		player.stats.ultimate = INNER_AWAKENING
+		player.super_milli = 3 * BAR
+		_run(sim, INNER_AWAKENING.total_frames(), {0: [_input("ult"), null]})
+		_check((player.buff == INNER_AWAKENING.contact_buff) == (gap == 10),
+			"gap %d: awakened %s" % [gap, gap == 10])

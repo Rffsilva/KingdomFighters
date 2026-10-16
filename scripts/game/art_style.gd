@@ -51,6 +51,7 @@ extends Resource
 	&"ice": [Color("7fd8e8"), Color("f0fdff")],
 	&"sacred": [Color("e88aa8"), Color("fff0f5")],
 	&"lightning": [Color("6fa8ff"), Color("f4f9ff")],
+	&"ki": [Color("3ec9a7"), Color("e6fff8")],
 }
 
 ## Auras of buffs that aren't a damage type, [glow, core]: Rage (Enraged).

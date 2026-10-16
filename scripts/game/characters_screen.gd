@@ -315,9 +315,9 @@ func _roll(kind: CharacterSheet.Kind, skip: Array[ActionData]) -> void:
 	var s := _draft.fighter_stats()
 	var known: Array[ActionData] = _draft.learned(kind).duplicate()
 	known.append_array(skip)
-	_offer = SkillOffers.roll(_pool(kind), s, known, rules.offer_choices, rng)
+	_offer = SkillOffers.roll(_pool(kind), s, known, rules.offer_choices, rng, rules)
 	if _offer.is_empty() and not skip.is_empty():
-		_offer = SkillOffers.roll(_pool(kind), s, _draft.learned(kind), rules.offer_choices, rng)
+		_offer = SkillOffers.roll(_pool(kind), s, _draft.learned(kind), rules.offer_choices, rng, rules)
 	_saved().set_offer(_draft.level, kind, _offer)
 	roster.save()
 
@@ -341,8 +341,8 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	var s := _draft.fighter_stats()
 	_show_side(s)
 	var total := 0
-	for skill in SkillOffers.candidates(_pool(kind), s, _draft.learned(kind)):
-		total += SkillOffers.weight(skill, s)
+	for skill in SkillOffers.candidates(_pool(kind), s, _draft.learned(kind), rules):
+		total += SkillOffers.weight(skill, s, rules)
 	if _offer.is_empty():
 		_text("No %s's requirements are met by your stats yet: put points in the stats Skills require (Strength, Intelligence, Precision, Spirit or Dexterity)." %
 			kind_name)
@@ -353,9 +353,11 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 		kind_name, kind_name, total])
 	var first: Button = null
 	for skill in _offer:
-		var b := _skill_card(skill, "%s %s · requires %s · weight %d" % [
-			ActionData.skill_class_name(skill.required_class), kind_name, skill.requirements_text(),
-			SkillOffers.weight(skill, s)])
+		var needs := skill.requirements_text()
+		var b := _skill_card(skill, "%s %s · %s · weight %d" % [
+			ActionData.skill_class_name(skill.required_class), kind_name,
+			"requires " + needs if needs != "" else "no requirements, no weapon needed",
+			SkillOffers.weight(skill, s, rules)])
 		b.pressed.connect(_picked.bind(skill))
 		_body.add_child(b)
 		if first == null:

@@ -381,6 +381,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	if f.status_effect and f.status != FighterState.Status.KO:
 		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
 	_painter.draw(self, f, feet, Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+	_draw_melee_strike(f, feet)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		_draw_status(f, feet)
 	if f.buff:
@@ -606,6 +607,62 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 			draw_line(Vector2.ZERO, hand * radius * 0.5, Color(colors[0], alpha), 3.5)
 			draw_set_transform(Vector2.ZERO)
 			_draw_ring(feet, radius, colors, alpha, 4.0)
+		&"roar":
+			# Rings of sound bursting out from the mouth, the floor shaking.
+			var mouth := feet - Vector2(0, RIG.neck_height + 6)
+			for k in 3:
+				var wave := fmod(t + k / 3.0, 1.0)
+				draw_arc(mouth, 10.0 + radius * 0.5 * wave, 0.0, TAU, 32, Color(colors[0], alpha * (1.0 - wave)), 4.0)
+				draw_arc(mouth, 10.0 + radius * 0.5 * wave, 0.0, TAU, 32, Color(colors[1], 0.6 * alpha * (1.0 - wave)), 1.5)
+			for k in 3:
+				_draw_ring(feet, radius * (0.4 + 0.3 * k) * (0.6 + 0.4 * t), colors, alpha * (1.0 - k * 0.25), 4.0 - k)
+			for k in 10:
+				var ang := TAU * k / 10.0 + 0.2
+				var dir := Vector2(cos(ang), sin(ang))
+				var from := _ground(feet, dir * radius * 0.55)
+				var to := _ground(feet, dir * radius * (0.75 + 0.2 * t))
+				draw_line(from, to, Color(STYLE.ink, 0.5 * alpha), 4.0)
+				draw_line(from, to, Color(colors[1], alpha), 2.0)
+		&"sweep":
+			# A low arc of dust swept around the feet by the sweeping leg.
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			var turn := t * TAU
+			draw_arc(Vector2.ZERO, radius * 0.9, turn - 2.2, turn, 20, Color(STYLE.ink, 0.6 * alpha), 10.0)
+			draw_arc(Vector2.ZERO, radius * 0.9, turn - 2.2, turn, 20, Color(colors[0], 0.8 * alpha), 7.0)
+			draw_arc(Vector2.ZERO, radius * 0.9, turn - 0.8, turn, 10, Color(colors[1], alpha), 2.5)
+			draw_set_transform(Vector2.ZERO)
+			for k in 6:
+				var ang := turn - 0.35 * k
+				var puff := _ground(feet, Vector2(cos(ang), sin(ang)) * radius * (0.9 + 0.1 * k)) - Vector2(0, 3.0 * k)
+				draw_circle(puff, 5.0 + k, Color(colors[0], 0.3 * alpha * (1.0 - k / 6.0)))
+		&"chi":
+			# Inner energy flaring out: a bright flash, wisps rising and a ring.
+			var body := feet - Vector2(0, RIG.hip_height + 10)
+			draw_circle(body, 26.0 * (1.0 - t * 0.5), Color(colors[0], 0.3 * alpha))
+			draw_circle(body, 12.0 * (1.0 - t * 0.5), Color(STYLE.flash, 0.6 * alpha))
+			for k in 10:
+				var ang := TAU * k / 10.0 + tick * 0.05
+				var base := _ground(feet, Vector2(cos(ang), sin(ang)) * radius * (0.35 + 0.6 * t))
+				var rise := 18.0 + 30.0 * _hash(k, 3)
+				var sway := Vector2(sin(tick * 0.3 + k) * 4.0, 0)
+				draw_line(base, base - Vector2(0, rise) + sway, Color(colors[0], 0.6 * alpha), 4.0)
+				draw_line(base, base - Vector2(0, rise * 0.7) + sway, Color(colors[1], 0.8 * alpha), 1.5)
+			_draw_ring(feet, radius, colors, alpha, 4.0)
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, radius, Color(colors[1], alpha * 0.12))
+			draw_set_transform(Vector2.ZERO)
+		&"gale":
+			# Wind whipped up by whirling kicks: curved gusts circling the user.
+			var turn := tick * 0.45
+			for k in 4:
+				var from := turn + TAU * k / 4.0
+				var lift := 10.0 + 14.0 * (k % 2)
+				var center := feet - Vector2(0, lift)
+				draw_set_transform(center, 0.0, Vector2(1.0, Y_SCALE * 0.7))
+				draw_arc(Vector2.ZERO, radius * (0.7 + 0.1 * k), from, from + 1.1, 12, Color(colors[0], 0.6 * alpha), 4.0)
+				draw_arc(Vector2.ZERO, radius * (0.7 + 0.1 * k), from + 0.5, from + 1.1, 8, Color(colors[1], 0.9 * alpha), 1.5)
+				draw_set_transform(Vector2.ZERO)
+			_draw_ring(feet, radius, colors, alpha * 0.6, 2.0)
 		_:
 			_draw_ring(feet, radius, colors, alpha, 5.0)
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
@@ -626,6 +683,17 @@ func _draw_area_charge(shape: StringName, f: FighterState, feet: Vector2, full: 
 				var life := 1.0 - fmod(f.action_tick * 0.05 + k / 8.0, 1.0)
 				var ang := TAU * k / 8.0 + f.action_tick * 0.1
 				draw_circle(_ground(feet, Vector2(cos(ang), sin(ang)) * full * life), 2.5, Color(colors[1], 1.0 - life))
+		&"chi":
+			# Energy gathering into the body.
+			for k in 8:
+				var life := 1.0 - fmod(f.action_tick * 0.06 + k / 8.0, 1.0)
+				var ang := TAU * k / 8.0 - f.action_tick * 0.08
+				var spot := _ground(feet, Vector2(cos(ang), sin(ang)) * full * 0.6 * life) - Vector2(0, RIG.hip_height + 10)
+				draw_circle(spot, 2.5, Color(colors[1], 1.0 - life))
+		&"roar":
+			# Drawing breath: the chest swells, a faint ring of what's coming.
+			var grow := clampf(float(f.action_tick + 1) / maxi(f.action.startup, 1), 0.0, 1.0)
+			_draw_ring(feet, full * 0.4 * grow, colors, 0.2 + 0.2 * grow, 2.0)
 		&"rune_ring", &"holy_light", &"sky_bolts", &"meteor_shower", &"clock", &"bloom", &"frost":
 			var grow := clampf(float(f.action_tick + 1) / maxi(f.action.startup, 1), 0.0, 1.0)
 			_draw_ring(feet, full, colors, 0.25 + 0.2 * grow, 2.0)
@@ -1051,6 +1119,30 @@ func _draw_flying(shape: StringName, c: Vector2, along: Vector2, r: float, color
 			draw_colored_polygon(PackedVector2Array([c + side * r * 0.6, c.lerp(tail, 0.6), c - side * r * 0.6]),
 				Color(colors[1], 0.7))
 			_draw_orb(c, r, colors)
+		&"palm":
+			# An open hand of force shoved forward, speed lines behind it.
+			for k in 3:
+				var off := side * (k - 1) * r * 0.7
+				draw_line(c + off - along * r * 3.2, c + off - along * r * 1.2, Color(colors[0], 0.45), 3.0)
+			_draw_hand(c, along, r * 1.1, colors, 0.9)
+		&"ki":
+			# A ball of inner energy with wisps swirling around it.
+			draw_circle(c, r * 1.9, Color(colors[0], 0.18))
+			for k in 3:
+				var turn := age * 0.35 + TAU * k / 3.0
+				draw_arc(c, r * 1.45, turn, turn + 1.6, 12, Color(colors[0], 0.75), 3.0)
+				draw_arc(c, r * 1.45, turn + 0.9, turn + 1.6, 8, Color(colors[1], 0.9), 1.5)
+			_draw_orb(c, r, colors)
+		&"roar":
+			# Arcs of sound rolling forward, the front one widest.
+			var a := along.angle()
+			for k in 4:
+				var back := c - along * k * r * 0.45
+				var wide := r * (1.4 - k * 0.22)
+				var pulse := 0.85 + 0.15 * sin(age * 0.9 + k)
+				draw_arc(back, wide * pulse, a - 1.0, a + 1.0, 18, Color(STYLE.ink, 0.45 - k * 0.08), 7.0)
+				draw_arc(back, wide * pulse, a - 1.0, a + 1.0, 18, Color(colors[0], 0.85 - k * 0.17), 4.0)
+				draw_arc(back, wide * pulse, a - 0.6, a + 0.6, 12, Color(colors[1], 0.7 - k * 0.15), 1.5)
 		&"beam":
 			# A fast beam leaves a trail back toward its shooter.
 			draw_line(c - along * 70.0, c, Color(colors[0], 0.35), r * 1.6)
@@ -1058,6 +1150,112 @@ func _draw_flying(shape: StringName, c: Vector2, along: Vector2, r: float, color
 			_draw_orb(c, r, colors)
 		_:
 			_draw_orb(c, r, colors)
+
+
+## The flash of a body Skill's melee hit through its AF (and a few frames
+## after), in front of its user at the hitbox's reach: a fist, an open palm,
+## a kick's arc, a rising knee or a crashing impact (EffectLooks.melee_shapes).
+func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
+	if f.status != FighterState.Status.ACTION:
+		return
+	var shape := LOOKS.melee_shape(f.action.id)
+	if shape == &"":
+		return
+	var a := f.action
+	var since := f.action_tick - a.startup
+	var fade := 6
+	if since < 0 or since >= a.active + fade:
+		return
+	var alpha := 1.0 if since < a.active else 1.0 - float(since - a.active) / fade
+	var t := clampf(float(since + 1) / maxi(a.active, 1), 0.0, 1.0)
+	var colors: Array = _effect_colors(a.id)
+	var along := _screen_dir(f.facing)
+	var side := along.orthogonal()
+	var front := float(f.stats.body_radius) + maxf(a.reach, 12) * 0.8
+	var tick := f.action_tick
+	match shape:
+		&"fist":
+			# A fist punching out, speed lines behind it; repeats on a flurry.
+			var punch := 0.6 + 0.4 * (1.0 - fmod(t * maxf(a.active / 4.0, 1.0), 1.0)) if a.rehit_interval > 0 else t
+			var c := feet - Vector2(0, RIG.shoulder_height) + along * front * (0.7 + 0.3 * punch)
+			if a.rehit_interval > 0:
+				c += side * (6.0 if tick % 2 == 0 else -6.0)
+			for k in 3:
+				var off := side * (k - 1) * 5.0
+				draw_line(c + off - along * 34.0, c + off - along * 12.0, Color(colors[0], 0.5 * alpha), 3.0)
+			_draw_fist(c, along, 9.0, colors, alpha)
+			if since < 3:
+				_draw_star(c + along * 8.0, 12.0, 6, colors, alpha, tick)
+		&"palm":
+			var c := feet - Vector2(0, RIG.shoulder_height) + along * front
+			if a.rehit_interval > 0:
+				c += side * (8.0 if tick % 2 == 0 else -8.0) + Vector2(0, -6.0 if tick % 4 < 2 else 4.0)
+			_draw_hand(c, along, 12.0, colors, alpha)
+			draw_arc(c + along * 6.0, 16.0 + 8.0 * t, along.angle() - 1.1, along.angle() + 1.1, 14,
+				Color(colors[0], 0.6 * alpha), 3.0)
+		&"kick":
+			# The arc the foot sweeps, from low behind the target up through it
+			# (higher on a big kick).
+			var center := feet - Vector2(0, RIG.hip_height + 6)
+			var turn := 1.0 if along.x >= 0.0 else -1.0
+			var high := a.hitstun >= 30
+			var from := along.angle() + (1.3 if high else 0.9) * turn
+			var to := along.angle() - (0.9 if high else 0.5) * turn
+			var sweep := lerpf(from, to, t)
+			var rad := front * 0.9
+			draw_arc(center, rad, from, sweep, 16, Color(STYLE.ink, 0.5 * alpha), 9.0)
+			draw_arc(center, rad, from, sweep, 16, Color(colors[0], 0.85 * alpha), 6.0)
+			draw_arc(center, rad, lerpf(from, sweep, 0.5), sweep, 10, Color(colors[1], alpha), 2.0)
+			var foot := center + Vector2(cos(sweep), sin(sweep)) * rad
+			draw_circle(foot, 5.0, Color(colors[1], alpha))
+			if since < 3:
+				_draw_star(foot, 12.0, 6, colors, alpha, tick)
+		&"knee":
+			# A short rising arc and an upward burst where the knee lands.
+			var c := feet - Vector2(0, RIG.hip_height + 10) + along * front * 0.8
+			draw_arc(c + Vector2(0, 10), 16.0, -PI * 0.9, -PI * 0.1, 12, Color(colors[0], 0.8 * alpha), 5.0)
+			for k in 4:
+				var up := Vector2(sin(k - 1.5) * 0.5, -1.0).normalized()
+				draw_line(c + up * 10.0, c + up * (18.0 + 10.0 * t), Color(colors[1], alpha), 2.0)
+			_draw_star(c, 10.0 + 6.0 * t, 5, colors, alpha, tick)
+		&"crash":
+			# A heavy impact right in front: a burst star and a shock ring.
+			var c := feet - Vector2(0, RIG.neck_height - 4) + along * front * 0.7
+			draw_circle(c, 18.0 + 14.0 * t, Color(colors[0], 0.25 * alpha))
+			_draw_star(c, 12.0 + 10.0 * t, 7, colors, alpha, tick)
+			draw_arc(c, 20.0 + 18.0 * t, 0.0, TAU, 24, Color(colors[1], 0.6 * alpha), 2.5)
+
+
+## A cartoon fist pointing along `along`, `r` px across.
+func _draw_fist(c: Vector2, along: Vector2, r: float, colors: Array, alpha: float) -> void:
+	var side := along.orthogonal()
+	var pts := PackedVector2Array([c + along * r + side * r * 0.8, c + along * r - side * r * 0.8,
+		c - along * r * 0.6 - side * r * 0.9, c - along * r * 0.6 + side * r * 0.9])
+	draw_colored_polygon(pts, Color(colors[1], alpha))
+	var ring := pts.duplicate()
+	ring.append(pts[0])
+	draw_polyline(ring, Color(STYLE.ink, alpha), 2.5)
+	for k in 3:
+		var knuckle := c + along * r * 0.95 + side * r * (0.55 - k * 0.55)
+		draw_line(knuckle, knuckle - along * r * 0.5, Color(STYLE.ink, 0.8 * alpha), 1.5)
+	draw_circle(c, r * 1.6, Color(colors[0], 0.25 * alpha))
+
+
+## An open hand of light pushing along `along`, `r` px across the palm.
+func _draw_hand(c: Vector2, along: Vector2, r: float, colors: Array, alpha: float) -> void:
+	var side := along.orthogonal()
+	draw_circle(c, r * 1.7, Color(colors[0], 0.25 * alpha))
+	for k in 4:
+		var base := c + along * r * 0.5 + side * r * (0.75 - k * 0.5)
+		var tip := base + along * r * (0.9 if k in [1, 2] else 0.7)
+		draw_line(base, tip, Color(STYLE.ink, alpha), r * 0.5)
+		draw_line(base, tip, Color(colors[1], alpha), r * 0.3)
+	var thumb := c + side * r * 1.0
+	draw_line(c, thumb + along * r * 0.4, Color(STYLE.ink, alpha), r * 0.5)
+	draw_line(c, thumb + along * r * 0.4, Color(colors[1], alpha), r * 0.3)
+	draw_circle(c, r * 0.8, STYLE.ink)
+	draw_circle(c, r * 0.65, Color(colors[1], alpha))
+	draw_circle(c, r * 0.3, Color(STYLE.flash, alpha))
 
 
 func _draw_orb(c: Vector2, r: float, colors: Array) -> void:
@@ -1215,6 +1413,19 @@ func _draw_strike(shape: StringName, ground: Vector2, r: float, colors: Array, a
 				_draw_spike(base, 3.5, r * (0.6 + 0.6 * _hash(k, 3)) * grow, (_hash(k, 4) - 0.5) * 10.0,
 					Color(STYLE.stone_dark.lerp(colors[0], 0.6), alpha), Color(colors[1], alpha))
 			_draw_ring(ground, r, colors, alpha * 0.7, 2.0)
+		&"clap":
+			# A boom of air: a flash, a burst ring and dust thrown out.
+			var mid := ground - Vector2(0, RIG.shoulder_height * 0.7)
+			if age < 4:
+				draw_circle(mid, r * 0.7 * grow, Color(STYLE.flash, 0.8 * alpha))
+			_draw_star(mid, r * (0.4 + 0.5 * grow), 10, colors, alpha, age)
+			draw_arc(mid, r * (0.5 + 0.9 * grow), 0.0, TAU, 32, Color(colors[0], 0.7 * alpha), 4.0)
+			draw_arc(mid, r * (0.3 + 1.1 * grow), 0.0, TAU, 32, Color(colors[1], 0.4 * alpha), 2.0)
+			for k in 8:
+				var ang := TAU * k / 8.0
+				var puff := _ground(ground, Vector2(cos(ang), sin(ang)) * r * (0.5 + 0.8 * grow))
+				draw_circle(puff, 4.0 + 4.0 * (1.0 - grow), Color(colors[0], 0.35 * alpha))
+			_draw_ring(ground, r * (0.6 + 0.6 * grow), colors, alpha, 3.0)
 		_:
 			# A column of light coming down onto the spot.
 			draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))

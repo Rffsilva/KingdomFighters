@@ -77,10 +77,29 @@ extends Resource
 ## - "both": true when both arms play the swing (pushes, grabs, slams).
 ## - "spin": true when the fighter turns around through AF.
 ## - "barrage": true when the arms take turns punching through AF.
+## - "hop": px the whole fighter rises, in an arc over the move's travel (or
+##   its AF): jumping kicks and knees.
+## - "crouch": px the body and head drop through SF and AF: sweeps, stances.
+## - "lean": the body's lean through AF (px, see lean_active), for a whole-body
+##   strike like a headbutt or a shoulder.
+## - "stride": true to plant the legs wide (walk frame 2) through SF and AF.
+## - "kick": a leg kicks out through AF, rising to this many radians above
+##   level (see kick_low, kick_length).
+## - "kick_flurry": true when the kicks snap out high and low by turns.
 ## - "wrist": how much the wrist turns the weapon ahead of the arm (default 1,
 ##   see weapon_forward). Low values let the weapon follow the arm, so an
 ##   overhead smash raises the weapon high and brings it down on the target.
 @export var motions := {}
+## Kicking legs (motions with "kick"): how far the foot reaches from the hip,
+## the angle it starts from (radians, below level), its width and colors.
+@export var kick_length := 30.0
+@export var kick_low := -0.5
+## RF frames the kicking leg takes to pull back in.
+@export var kick_retract_ticks := 6
+@export var kick_width := 11.0
+@export var kick_leg_color := Color("7a6450")
+@export var kick_foot_color := Color("3b2f28")
+@export var kick_outline := Color("1a1418")
 ## Ticks per 45° turn in a spinning move's AF.
 @export var spin_ticks_per_step := 2
 

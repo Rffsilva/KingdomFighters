@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="4_status"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 30
+intelligence = 30
+precision = 30
+spirit = 30
+dexterity = 30
+endurance = 30
+
+[resource]
+script = ExtResource("1_script")
+id = &"pressure_points_finisher"
+display_name = "Pressure Points Finisher"
+kind = 0
+startup = 4
+active = 3
+recovery = 30
+stamina_cost = 0
+damage = 16
+hitstun = 40
+blockstun = 16
+poise = 3
+hitstop = 14
+reach = 32
+half_width = 16
+push_distance = 10
+push_frames = 6
+is_gauge_move = true
+hit_status = ExtResource("4_status")
+own_scaling = SubResource("StatScaling_1")

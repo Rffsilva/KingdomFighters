@@ -65,6 +65,8 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var mirror := -1.0 if DIRECTIONS[facing][1] else 1.0
 	var s := f.stats
 	var anim := _animate(f, facing, walk_ticks, tick)
+	# A hop lifts the whole fighter (the shadow stays on the floor).
+	feet -= Vector2(0, anim.lift)
 	var wrist: float = anim.wrist
 	var squash: Vector2 = anim.squash
 	# Body and head move together; the head leans a bit further.
@@ -105,12 +107,19 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var frame := 0
 	if walk_ticks > 0:
 		frame = 1 + (walk_ticks / rig.walk_frame_ticks) % rig.walk_frames
+	if _motion_of(f).get("stride", false) and f.phase() != FighterState.Phase.RECOVERY:
+		frame = 2
 	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint)
+	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
+	if not kick.is_empty() and kick.behind:
+		_draw_kick_leg(canvas, kick, tint)
 	_draw_part(canvas, "body_" + dir, s.chest, feet - Vector2(0, rig.hip_height * squash.y) + body_shift,
 		mirror, squash, tint)
 	_draw_part(canvas, "head_" + dir, s.helm, feet - Vector2(0, rig.neck_height * squash.y) + head_shift,
 		mirror, squash, tint)
 
+	if not kick.is_empty() and not kick.behind:
+		_draw_kick_leg(canvas, kick, tint)
 	for arm in order:
 		if arm.depth >= 0.0:
 			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
@@ -201,7 +210,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			elif p == FighterState.Phase.STARTUP:
 				lean = rig.lean_startup
 			elif active:
-				lean = rig.lean_active
+				lean = float(_motion_of(f).get("lean", rig.lean_active))
 
 	# Ease from last tick's state (render-only, kept per fighter).
 	var key := f.get_instance_id()
@@ -230,14 +239,82 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	elif active and f.action_tick - f.action.startup < rig.stretch_ticks:
 		squash = Vector2(1.0 - rig.attack_stretch, 1.0 + rig.attack_stretch)
 
+	# Body moves: a lean of their own, a crouch through SF and AF, a hop.
+	var crouch := 0.0
+	var lift := 0.0
+	if p != -1 and p != FighterState.Phase.RECOVERY:
+		crouch = float(motion.get("crouch", 0.0))
+	if p != -1 and motion.has("hop"):
+		lift = float(motion.hop) * _hop_curve(f)
 	var lean_px: Vector2 = along * st.lean
 	return {
 		"poses": st.poses,
-		"body": lean_px - Vector2(0, bob * 0.6),
-		"head": lean_px * 1.5 - Vector2(0, bob),
+		"body": lean_px - Vector2(0, bob * 0.6 - crouch),
+		"head": lean_px * 1.5 - Vector2(0, bob - crouch),
 		"squash": squash,
 		"wrist": st.get("wrist", wrist),
+		"lift": lift,
 	}
+
+
+## How high a hopping move is (0 to 1): an arc over its travel (move_start for
+## move_frames), or over its AF when it doesn't move.
+func _hop_curve(f: FighterState) -> float:
+	var a := f.action
+	var from := a.startup
+	var length := a.active
+	if a.move_frames > 0:
+		from = a.move_start
+		length = a.move_frames
+	var k := f.action_tick - from
+	if k < 0 or k >= length:
+		return 0.0
+	return sin(PI * (k + 1) / (length + 1))
+
+
+## A kicking leg ({} when not kicking): through the AF of a motion with
+## "kick" (and the last SF frames, chambered, and the first RF frames,
+## pulled back), from the hip out along the
+## facing, rising from `kick_low` to the motion's "kick" height (radians up
+## from level). A "kick_flurry" motion snaps kicks out high and low by turns.
+func _kick_leg(f: FighterState, facing_index: int, feet: Vector2, y_scale: float) -> Dictionary:
+	var motion := _motion_of(f)
+	if not motion.has("kick") or f.status != FighterState.Status.ACTION:
+		return {}
+	var a := f.action
+	var since := f.action_tick - a.startup
+	if since < -2 or since >= a.active + rig.kick_retract_ticks:
+		return {}
+	var high := float(motion.kick)
+	var angle := rig.kick_low
+	var reach := rig.kick_length * (0.6 if since < 0 else 1.0)
+	if since >= a.active:
+		# Pulled back in over the first RF frames.
+		var back := float(since - a.active + 1) / (rig.kick_retract_ticks + 1)
+		angle = lerpf(high, rig.kick_low, back)
+		reach = rig.kick_length * lerpf(1.0, 0.6, back)
+	elif since >= 0:
+		var t := float(since + 1) / maxi(a.active, 1)
+		if motion.get("kick_flurry", false):
+			angle = high if (since / 3) % 2 == 0 else (high + rig.kick_low) * 0.5
+		else:
+			angle = lerpf(rig.kick_low, high, minf(t * 2.0, 1.0))
+	var facing := Vector2(Facing.VECTORS[facing_index]) / Facing.SCALE
+	var flat := Vector2(facing.x, facing.y * y_scale).normalized()
+	var hip := feet - Vector2(0, rig.hip_height)
+	var foot := hip + flat * cos(angle) * reach - Vector2(0, sin(angle) * reach)
+	return {"hip": hip, "foot": foot, "behind": facing.y < 0.0}
+
+
+func _draw_kick_leg(canvas: CanvasItem, kick: Dictionary, tint: Color) -> void:
+	var hip: Vector2 = kick.hip
+	var foot: Vector2 = kick.foot
+	var knee := hip.lerp(foot, 0.5) - Vector2(0, 2)
+	canvas.draw_set_transform(Vector2.ZERO)
+	for pair in [[rig.kick_outline, rig.kick_width + 3.0], [rig.kick_leg_color * tint, rig.kick_width]]:
+		canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), pair[0], pair[1])
+	canvas.draw_circle(foot, rig.kick_width * 0.7 + 1.5, rig.kick_outline)
+	canvas.draw_circle(foot, rig.kick_width * 0.7, rig.kick_foot_color * tint)
 
 
 ## The weapon or shield held on `side` in the current weapon set: the

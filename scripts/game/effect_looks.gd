@@ -9,12 +9,19 @@ extends Resource
 ## (ground ones hug the floor); a projectile with speed 0 is a strike that
 ## comes down on, or rises from, a spot.
 const FLYING_SHAPES := [&"orb", &"fireball", &"beam", &"arrow", &"knife", &"axe", &"boulder", &"shard",
-	&"missile", &"spark", &"crescent", &"cloud", &"vine", &"chain", &"spear", &"glyph", &"tornado"]
+	&"missile", &"spark", &"crescent", &"cloud", &"vine", &"chain", &"spear", &"glyph", &"tornado",
+	&"palm", &"ki", &"roar"]
 const GROUND_SHAPES := [&"roots", &"fissure", &"stampede", &"crawl_rune"]
-const STRIKE_SHAPES := [&"pillar", &"rune", &"arrow_rain", &"meteor", &"lightning", &"flames", &"thorns"]
+const STRIKE_SHAPES := [&"pillar", &"rune", &"arrow_rain", &"meteor", &"lightning", &"flames", &"thorns",
+	&"clap"]
 ## Shapes an area attack (area_radius) can be drawn as, around its user.
 const AREA_SHAPES := [&"shockwave", &"quake", &"spin", &"nova", &"vortex", &"frost", &"flames", &"thorns",
-	&"bloom", &"holy_light", &"rune_ring", &"sky_bolts", &"meteor_shower", &"sky_lightning", &"clock"]
+	&"bloom", &"holy_light", &"rune_ring", &"sky_bolts", &"meteor_shower", &"sky_lightning", &"clock",
+	&"roar", &"sweep", &"chi", &"gale"]
+## Shapes a melee hit can flash in front of its user through AF (body
+## Skills: a fist, an open palm, a kick's arc, a rising knee, a crashing
+## head or shoulder).
+const MELEE_SHAPES := [&"fist", &"palm", &"kick", &"knee", &"crash"]
 
 ## Damage type of each action, by action id: blunt, slash, pierce, arcane,
 ## holy, fire, nature, ice, sacred or lightning (keys of the ArtStyle's
@@ -24,6 +31,9 @@ const AREA_SHAPES := [&"shockwave", &"quake", &"spin", &"nova", &"vortex", &"fro
 @export var projectile_shapes := {}
 ## Shape of each area attack, by action id.
 @export var area_shapes := {}
+## Shape of each melee hit's flash, by action id (see MELEE_SHAPES). Actions
+## not listed show none (their swing smear is enough).
+@export var melee_shapes := {}
 ## Aura of each buff, by buff id: a damage type or a buff color of the
 ## ArtStyle. A buff not listed takes the damage type of the Skill of the same
 ## id, else Rage's.
@@ -43,6 +53,11 @@ func projectile_shape(action_id: StringName, speed: int) -> StringName:
 
 func area_shape(action_id: StringName) -> StringName:
 	return area_shapes.get(action_id, &"shockwave")
+
+
+## Shape of a melee hit's flash, or &"" for none.
+func melee_shape(action_id: StringName) -> StringName:
+	return melee_shapes.get(action_id, &"")
 
 
 func buff_type(buff_id: StringName) -> StringName:

@@ -35,6 +35,9 @@ extends Resource
 @export var ultimate_every_levels := 10
 ## How many Skills each offer shows; the player picks one.
 @export var offer_choices := 3
+## The offer weight of a Skill with no stat requirements (the Neutral body
+## Skills, decided 2026-10-16): always this, whatever the character's stats.
+@export var free_skill_weight := 1
 ## Rerolls of an offer, for a character's whole life, per kind.
 @export var special_rerolls := 5
 @export var super_rerolls := 2

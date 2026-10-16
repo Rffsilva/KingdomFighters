@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+[ext_resource type="Resource" path="res://data/supers/raging_demon_flurry.tres" id="3_next"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 30
+intelligence = 30
+precision = 30
+spirit = 30
+dexterity = 30
+endurance = 30
+
+[resource]
+script = ExtResource("1_script")
+id = &"raging_demon"
+display_name = "Raging Demon"
+description = "Glides forward and seizes the first enemy it reaches, unleashing a storm of blows that ends in a staggering final strike."
+kind = 0
+startup = 8
+active = 20
+recovery = 0
+stamina_cost = 0
+damage = 10
+hitstun = 60
+blockstun = 20
+poise = 4
+hitstop = 12
+reach = 20
+half_width = 20
+push_distance = -10
+push_frames = 6
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+move_distance = 200
+move_start = 8
+move_frames = 20
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 28
+next_action = ExtResource("3_next")
+own_scaling = SubResource("StatScaling_1")

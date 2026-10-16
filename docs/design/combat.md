@@ -177,6 +177,8 @@ Built 2026-10-15. Every number is **Proposed**. An attack, Skill or projectile c
 | Burning | 120 frames | 2 damage every 20 frames (12) | Wizard, Cleric, Crusader, Assassin, Scholar, Monk |
 | Poisoned | 300 frames | 1 damage every 15 frames (20) | Druid, Assassin |
 | Bleeding | 180 frames | 2 damage every 30 frames (12) | Barbarian, Fencer, Gladiator, Crusader, Druid, Assassin |
+| Winded (Slow) | 60 frames | Move 70% | Neutral body Skills |
+| Dazed (Slow) | 90 frames | Move 75%, attacks and Specials 85% | Neutral body Skills |
 
 Which Skill carries which status is in the Skills' data (`hit_status`); [skill-charts.md](../content/skill-charts.md) scores each one's CC.
 

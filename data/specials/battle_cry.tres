@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+[ext_resource type="Resource" path="res://data/statuses/dazed.tres" id="4_status"]
+[ext_resource type="Resource" path="res://data/specials/battle_cry_buff.tres" id="5_self_buff"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 30
+intelligence = 30
+precision = 30
+spirit = 30
+dexterity = 30
+endurance = 30
+
+[resource]
+script = ExtResource("1_script")
+id = &"battle_cry"
+display_name = "Battle Cry"
+description = "Lets out a mighty shout that blasts nearby enemies back and dazes them, and steels you with extra poise for a few seconds."
+kind = 0
+startup = 14
+active = 3
+recovery = 16
+stamina_cost = 12
+damage = 4
+hitstun = 18
+blockstun = 6
+poise = 0
+hitstop = 10
+area_radius = 70
+push_distance = 60
+push_frames = 10
+is_special = true
+mana_cost = 30
+hit_status = ExtResource("4_status")
+self_buff = ExtResource("5_self_buff")
+own_scaling = SubResource("StatScaling_1")
