@@ -16,6 +16,7 @@ script = ExtResource("1_script")
 id = &"war_hammer"
 damage = 14
 weight = 6
+requirement = 10
 display_name = "War Hammer"
 scaling = SubResource("StatScaling_1")
 melee = true

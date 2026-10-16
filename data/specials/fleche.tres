@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"fleche"
 display_name = "Flèche"
+description = "A lightning-fast running thrust that stops on contact and staggers the target (slowed movement and actions)."
 kind = 0
 startup = 8
 active = 3

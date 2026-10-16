@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"creeping_sigil"
 display_name = "Creeping Sigil"
+description = "Sends out a slow sigil that crawls along the ground for a long time, hitting up to twice."
 kind = 0
 startup = 16
 active = 2

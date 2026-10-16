@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"catalyst"
 damage = 9
 weight = 2
+requirement = 10
 display_name = "Catalyst"
 scaling = SubResource("StatScaling_1")
 magic = true

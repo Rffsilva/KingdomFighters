@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"frost_flurry"
 display_name = "Frost Flurry"
+description = "Steps in with a quick flurry of cold stabs that holds the target close, finishing with a Shattering Stab that knocks them away and makes them bleed."
 required_class = 4
 kind = 0
 startup = 6

@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"earthsplitter"
 display_name = "Earthsplitter"
+description = "Smashes the ground to send a multi-hit quake wave forward that makes the target bleed; landing it boosts your poise and speed briefly."
 required_class = 1
 kind = 0
 startup = 16

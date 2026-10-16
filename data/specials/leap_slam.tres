@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"leap_slam"
 display_name = "Leap Slam"
+description = "Leaps forward and slams down, hitting an area around the landing spot and staggering foes (slowed movement and actions)."
 required_class = 1
 kind = 0
 startup = 16

@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"holy_pillar"
 display_name = "Holy Pillar"
+description = "Calls down a pillar of holy light a short distance ahead that binds the target in place for a while."
 kind = 0
 startup = 20
 active = 6

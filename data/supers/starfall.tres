@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"starfall"
 display_name = "Starfall"
+description = "Rains falling stars over a wide area around you for a long time, hitting repeatedly and setting foes burning. Invulnerable throughout."
 required_class = 2
 kind = 0
 startup = 15

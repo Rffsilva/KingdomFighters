@@ -27,7 +27,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
   - Dual wielding never scales above the better hand (the user is fine with it: a hybrid build can take a weapon from one of its parent stats to lean into the play style it prefers). The off hand brings its moves and its type, not extra damage.
   - **The formula stays open to tinker with**: it lives in one place (`StatRules.combine_hands`), with a dual wielding damage bonus at 0% for now (`StatRules.dual_wield_bonus_percent`; see the parked bonus in [decisions.md](../../decisions.md#later)).
 - **Two-handed weapons keep +20% to all their scalings** (see below).
-- **Weapons have stat requirements to wield** (decided 2026-10-14): you can't use a weapon you have no stats for. _Replaces the earlier Proposed "no stat requirement to wield"._ Not built yet.
+- **Weapons have stat requirements to wield** (decided 2026-10-14): you can't use a weapon you have no stats for. _Replaces the earlier Proposed "no stat requirement to wield"._ **Built 2026-10-16** (`WeaponData.requirement`, the same number in each stat its scaling uses; enforced on the Characters screen, not in the sim). **Proposed** numbers: one-handed 10, two-handed 15, weight 10 or more 25; Fists none.
 - **Neutral Skills** keep their own damage and their own scaling (Strength's flat bonus doesn't apply to them, decided 2026-10-16).
 - **Built** (2026-10-14):
   - `WeaponData.damage` is the weapon's base damage. **Proposed** starting values: each weapon's old medium damage (Fists, Club 12; War Hammer 14; Greatmaul 18; Spear, Sacred Mace 11; Hunting Bow 10; Round Shield, Staff, Wand, Catalyst 9), so lights and heavies kept their old numbers.

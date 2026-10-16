@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"arcane_beam"
 display_name = "Arcane Beam"
+description = "Fires a short arcane beam that hits several times in quick succession and roots the target."
 required_class = 2
 kind = 0
 startup = 15

@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"strangling_briars"
 display_name = "Strangling Briars"
+description = "Grows a thicket of briars at range that lashes repeatedly, pulls the target in and roots them."
 kind = 0
 startup = 11
 active = 2

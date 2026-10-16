@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"sigil_of_judgment"
 display_name = "Sigil of Judgment"
+description = "Inscribes a sigil at a distance that erupts several times, setting foes burning; landing it grants Inscribed Ward, extra poise for a few seconds."
 required_class = 3
 kind = 0
 startup = 20

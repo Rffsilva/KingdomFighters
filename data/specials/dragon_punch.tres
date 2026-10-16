@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"dragon_punch"
 display_name = "Dragon Punch"
+description = "A rising uppercut that is briefly invulnerable at the start, ideal for reversing pressure; knocks the target back hard."
 required_class = 1
 kind = 0
 startup = 3

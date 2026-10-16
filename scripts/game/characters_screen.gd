@@ -6,7 +6,12 @@ extends Control
 ## Ultimate every 10: SkillOffers rolls 3, the player picks 1, or spends one
 ## of the character's rerolls for 3 others). A level is saved once it's done;
 ## leaving halfway drops that level, but its rolled offers and the rerolls
-## spent are kept, so coming back shows the same offers.
+## spent are kept, so coming back shows the same offers. Only Skills whose
+## requirements the character meets are offered; each offer card shows what
+## the Skill does and its star chart, and a side panel lists the Skills
+## learned so far. At level 30 (and from Edit gear afterwards) the player
+## picks the weapons and armor whose requirements they meet, within carry
+## capacity, and which learned Skills each weapon set equips.
 ## Gamepad: D-pad or left stick to move, A to pick, B to go back. Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
@@ -17,8 +22,14 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
+const StarChart := preload("res://scripts/game/star_chart.gd")
 
-enum Page { SLOTS, NAME, DELETE, STATS, OFFER, WEAPONS, DONE }
+enum Page { SLOTS, NAME, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
+
+## The panel's size, and with the side panel of learned Skills.
+const BOX_SIZE := Vector2(860, 660)
+const BOX_SIZE_WITH_SIDE := Vector2(1240, 690)
+const SIDE_WIDTH := 330
 
 var roster := CharacterRoster.new()
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
@@ -39,6 +50,12 @@ var _added: Array[int] = []
 var _pending: Array[CharacterSheet.Kind] = []
 var _offer: Array[ActionData] = []
 var _name_edit: LineEdit
+var _box: PanelContainer
+var _side: PanelContainer
+var _side_body: VBoxContainer
+## Gear editing: whether the Skill picker starts from the automatic loadout
+## (no Skills picked yet).
+var _auto_skills := false
 
 
 func _ready() -> void:
@@ -56,16 +73,21 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
-	var box := PanelContainer.new()
-	box.custom_minimum_size = Vector2(860, 660)
-	center.add_child(box)
+	_box = PanelContainer.new()
+	_box.custom_minimum_size = BOX_SIZE
+	center.add_child(_box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 18)
-	box.add_child(margin)
+	_box.add_child(margin)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	margin.add_child(row)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
-	margin.add_child(column)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(column)
+	_build_side(row)
 	_title = Label.new()
 	_title.theme_type_variation = &"TitleLabel"
 	_title.add_theme_font_size_override("font_size", 26)
@@ -88,7 +110,8 @@ func _input(event: InputEvent) -> void:
 	match _page:
 		Page.SLOTS:
 			get_tree().change_scene_to_file(MAIN_MENU)
-		Page.DONE, Page.WEAPONS:
+		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS:
+			# Gear changes are saved only by the Skills page's Save.
 			_show_slots(_slot)
 		_:
 			# Leaving a level halfway drops it: nothing is saved.
@@ -127,7 +150,7 @@ func _show_slots(focus_slot := -1) -> void:
 			main = _button(buttons, "Create", func(): _show_name(slot))
 		else:
 			if c.level >= rules.max_level:
-				main = _button(buttons, "Weapons", func(): _open_weapons(slot))
+				main = _button(buttons, "Edit gear", func(): _open_gear(slot))
 			else:
 				main = _button(buttons, "Level up", func(): _start_level(slot))
 			_button(buttons, "Delete", func(): _show_delete(slot))
@@ -235,6 +258,7 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 		if k == focus_row:
 			focus = plus if focus_plus else minus
 	var s := _draft.fighter_stats(BASE)
+	_show_side(s)
 	_text("Health %d   Mana %d   Stamina %d   Carry capacity %d" % [rules.max_health(s), rules.max_mana(s),
 		rules.max_stamina(s), rules.carry_capacity(s)])
 	var unlocks := CharacterSheet.unlocks_at(_draft.level, rules)
@@ -315,26 +339,25 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	var kind_name: String = CharacterSheet.KIND_NAMES[kind]
 	_start_page(Page.OFFER, "%s: level %d" % [_draft.name, _draft.level])
 	var s := _draft.fighter_stats()
-	var lists := SkillOffers.candidates(_pool(kind), s, _draft.learned(kind))
+	_show_side(s)
 	var total := 0
-	for skill in lists[0]:
+	for skill in SkillOffers.candidates(_pool(kind), s, _draft.learned(kind)):
 		total += SkillOffers.weight(skill, s)
 	if _offer.is_empty():
-		_text("No %s matches your stats yet: put points in Strength, Intelligence, Precision, Spirit or Dexterity." %
+		_text("No %s's requirements are met by your stats yet: put points in the stats Skills require (Strength, Intelligence, Precision, Spirit or Dexterity)." %
 			kind_name)
 		_button(_body, "Continue", _picked.bind(null)).grab_focus()
 		return
 	var left := _draft.rerolls_left(kind, rules)
-	_text("Choose a %s. Offers are rolled from the %ss your stats can use, weighted by your points in the stats each one requires (%d in all)." % [
+	_text("Choose a %s. Offers are rolled from the %ss whose requirements you meet, weighted by your points in the stats each one requires (%d in all)." % [
 		kind_name, kind_name, total])
 	var first: Button = null
 	for skill in _offer:
-		var b := _button(_body, "", _picked.bind(skill))
-		b.text = "%s\n%s %s · requires %s · weight %d%s" % [skill.display_name,
+		var b := _skill_card(skill, "%s %s · requires %s · weight %d" % [
 			ActionData.skill_class_name(skill.required_class), kind_name, skill.requirements_text(),
-			SkillOffers.weight(skill, s), "" if skill.requirements_met(s) else " · requirements not met yet"]
-		b.custom_minimum_size = Vector2(0, 72)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			SkillOffers.weight(skill, s)])
+		b.pressed.connect(_picked.bind(skill))
+		_body.add_child(b)
 		if first == null:
 			first = b
 	var reroll := _button(_body, "Reroll  (%d of %d %s rerolls left)" % [left,
@@ -342,6 +365,37 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	reroll.disabled = left <= 0
 	_button(_body, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
 	first.grab_focus()
+
+
+## A button showing a Skill: its name, `info`, what it does and its star
+## chart.
+func _skill_card(skill: ActionData, info: String) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, 168)
+	var pad := MarginContainer.new()
+	pad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "top", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 10)
+	b.add_child(pad)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 12)
+	pad.add_child(row)
+	var words := VBoxContainer.new()
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 2)
+	row.add_child(words)
+	var title := _small(words, skill.display_name, 20)
+	title.add_theme_color_override("font_color", STYLE.grace)
+	_small(words, info, 14).add_theme_color_override("font_color", STYLE.grace_pale)
+	_small(words, skill.description, 15)
+	var chart := StarChart.new()
+	chart.scores = StarChart.scores_for(skill)
+	chart.custom_minimum_size = Vector2(220, 148)
+	row.add_child(chart)
+	return b
 
 
 func _picked(skill: ActionData) -> void:
@@ -356,81 +410,202 @@ func _finish_level() -> void:
 	roster.slots[_slot] = _draft
 	roster.save()
 	if _draft.level >= rules.max_level:
-		_open_weapons(_slot)
+		_open_gear(_slot)
 	else:
 		_start_level(_slot)
 
 
-## Weapons, at the end of creation (and from a level 30 slot): each hand of
-## both weapon sets, starting from the picked ones, or the closest archetype
-## preset's.
-func _open_weapons(slot: int) -> void:
+## Gear, at the end of creation (and from Edit gear on a level 30 slot):
+## weapons, then armor, then each weapon set's Skills, saved together at the
+## end. Each starts from the picked ones, or the closest archetype preset's
+## (those whose requirements the character meets).
+func _open_gear(slot: int) -> void:
 	_slot = slot
 	_draft = CharacterSheet.from_dict(_saved().to_dict())
+	var s := _draft.fighter_stats()
+	var gear := _draft.closest_preset(CATALOG.presets)
 	if not _draft.weapons_chosen:
-		var gear := _draft.closest_preset(CATALOG.presets)
 		for k in CharacterSheet.WEAPON_KEYS.size():
-			_draft.weapons[k] = gear.get(CharacterSheet.WEAPON_KEYS[k]) if gear else null
+			var w: WeaponData = gear.get(CharacterSheet.WEAPON_KEYS[k]) if gear else null
+			_draft.weapons[k] = w if w and w in hand_choices(k, s) else null
+	if not _draft.armor_chosen:
+		for k in CharacterSheet.ARMOR_KEYS.size():
+			var piece: ArmorData = gear.get(CharacterSheet.ARMOR_KEYS[k]) if gear else null
+			_draft.armor[k] = piece if piece and s.meets_requirement(piece) else null
+	_auto_skills = not _draft.skills_chosen
+	_draft.weapons_chosen = true
+	_draft.armor_chosen = true
 	_show_weapons()
 
 
 const HAND_NAMES := ["Set 1 main hand", "Set 1 off hand", "Set 2 main hand", "Set 2 off hand"]
+const SLOT_NAMES := ["Helm", "Gloves", "Chest", "Pants"]
+const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Special 3", "Super 1", "Super 2", "Ultimate"]
 
 
 ## The weapons a hand can hold: any but a shield in a main hand, a
-## one-handed weapon or a shield in an off hand; null is empty.
-static func hand_choices(hand: int) -> Array:
+## one-handed weapon or a shield in an off hand, whose requirements `s` meets
+## (any when null); null is empty.
+static func hand_choices(hand: int, s: FighterStats = null) -> Array:
 	var out: Array = [null]
 	for w in CATALOG.weapons:
+		if s and not w.requirements_met(s):
+			continue
 		if (hand % 2 == 0 and not w.is_shield) or (hand % 2 == 1 and not w.two_handed):
 			out.append(w)
 	return out
 
 
+## The armor pieces for `slot` (ArmorData.Slot) whose requirements `s`
+## meets; null is none.
+static func armor_choices(slot: int, s: FighterStats) -> Array:
+	var out: Array = [null]
+	for piece in CATALOG.armor:
+		if piece.slot == slot and s.meets_requirement(piece):
+			out.append(piece)
+	return out
+
+
+## The Skills slot `index` (CharacterSheet.SET_KINDS) of weapon set `set`
+## can hold: learned ones of its kind the set's weapons can use, not already
+## in another slot of that set; null is empty.
+func skill_choices(set: int, index: int, p: FighterStats) -> Array:
+	var out: Array = [null]
+	var hands := CharacterSheet.hands(p, set)
+	var taken := _draft.set_skills.slice(set * CharacterSheet.SET_SIZE, (set + 1) * CharacterSheet.SET_SIZE)
+	taken.remove_at(index)
+	for a in _draft.learned(CharacterSheet.SET_KINDS[index]):
+		if a not in taken and CharacterSheet.usable(a, hands):
+			out.append(a)
+	return out
+
+
 func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 	_start_page(Page.WEAPONS, "%s: weapons" % _draft.name)
-	_text("Choose the weapons of both weapon sets (RT + LT switches in a fight). Each set equips the Skills its weapons can use. Armor comes from the closest archetype.")
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 6)
-	_body.add_child(grid)
+	var s := _draft.fighter_stats()
+	_text("Choose the weapons of both weapon sets (RT + LT switches in a fight). Only weapons whose requirements you meet are listed. Next: armor, then each set's Skills.")
+	var grid := _picker_grid()
 	var focus: Button = null
 	for hand in HAND_NAMES.size():
-		var label := Label.new()
-		label.text = HAND_NAMES[hand]
-		label.custom_minimum_size = Vector2(190, 0)
-		grid.add_child(label)
 		var main: WeaponData = _draft.weapons[hand - hand % 2]
 		var blocked := hand % 2 == 1 and main != null and main.two_handed
-		var prev := _button(grid, "<", _cycle_weapon.bind(hand, -1))
-		prev.custom_minimum_size = Vector2(56, 44)
-		var value := Label.new()
 		var w: WeaponData = _draft.weapons[hand]
-		value.text = "(two-handed main hand)" if blocked else _weapon_text(w)
-		value.custom_minimum_size = Vector2(380, 0)
-		grid.add_child(value)
-		var next := _button(grid, ">", _cycle_weapon.bind(hand, 1))
-		next.custom_minimum_size = Vector2(56, 44)
-		prev.disabled = blocked
-		next.disabled = blocked
+		var buttons := _picker_row(grid, HAND_NAMES[hand],
+			"(two-handed main hand)" if blocked else _weapon_text(w), func(step): _cycle_weapon(hand, step), blocked)
 		if hand == focus_hand:
-			focus = next if focus_next else prev
-	_text(_loadout_text(_draft.to_preset(CATALOG.presets, BASE)))
-	var confirm := _button(_body, "Confirm weapons", _confirm_weapons)
+			focus = buttons[1] if focus_next else buttons[0]
+	var p := _draft.to_preset(CATALOG.presets, BASE)
+	_text("Weapons weigh %d. Carry capacity %d." % [_weapons_weight(), rules.carry_capacity(s)])
+	var next := _button(_body, "Next: armor", _show_armor)
 	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
-	(focus if focus and not focus.disabled else confirm).grab_focus()
+	(focus if focus and not focus.disabled else next).grab_focus()
+	_show_side(p)
 
 
 func _cycle_weapon(hand: int, step: int) -> void:
-	var choices := hand_choices(hand)
+	var choices := hand_choices(hand, _draft.fighter_stats())
 	var i := maxi(choices.find(_draft.weapons[hand]), 0)
 	_draft.weapons[hand] = choices[posmod(i + step, choices.size())]
 	_show_weapons(hand, step > 0)
 
 
-func _confirm_weapons() -> void:
+func _weapons_weight() -> int:
+	var total := 0
+	for hand in _draft.weapons.size():
+		var w: WeaponData = _draft.weapons[hand]
+		var main: WeaponData = _draft.weapons[hand - hand % 2]
+		if w and not (hand % 2 == 1 and main and main.two_handed):
+			total += w.weight
+	return total
+
+
+func _show_armor(focus_slot := 0, focus_next := true) -> void:
+	_start_page(Page.ARMOR, "%s: armor" % _draft.name)
+	var s := _draft.fighter_stats()
+	_text("Choose each armor piece. Only pieces whose requirements you meet are listed. Light, Medium, Heavy and Fortified pieces give more of their type's defenses the heavier they are.")
+	var grid := _picker_grid()
+	var focus: Button = null
+	for slot in SLOT_NAMES.size():
+		var buttons := _picker_row(grid, SLOT_NAMES[slot], _armor_text(_draft.armor[slot]),
+			func(step): _cycle_armor(slot, step), false)
+		if slot == focus_slot:
+			focus = buttons[1] if focus_next else buttons[0]
+	var p := _draft.to_preset(CATALOG.presets, BASE)
+	var weight := p.equip_weight()
+	var capacity := rules.carry_capacity(s)
+	_text("Defense %d   Barrier %d   Glancing Blows %d%%   Health %d   Health regeneration %s/s" % [
+		p.total_defense(), p.max_barrier(), p.glancing_percent(), rules.max_health(p),
+		_milli_text(p.health_regen_milli())])
+	var weight_line := _text("Weight %d of %d (weapons %d, armor %d)%s" % [weight, capacity, _weapons_weight(),
+		weight - _weapons_weight(), "" if weight <= capacity else ": too heavy, put on lighter pieces"])
+	if weight > capacity:
+		weight_line.add_theme_color_override("font_color", STYLE.health)
+	var next := _button(_body, "Next: Skills", _show_skills)
+	next.disabled = weight > capacity
+	_button(_body, "Back to weapons", _show_weapons)
+	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
+	(focus if focus else next).grab_focus()
+	_show_side(p)
+
+
+func _cycle_armor(slot: int, step: int) -> void:
+	var choices := armor_choices(slot, _draft.fighter_stats())
+	var i := maxi(choices.find(_draft.armor[slot]), 0)
+	_draft.armor[slot] = choices[posmod(i + step, choices.size())]
+	_show_armor(slot, step > 0)
+
+
+func _show_skills(focus_slot := 0, focus_next := true) -> void:
+	_start_page(Page.SKILLS, "%s: Skills" % _draft.name)
+	if _auto_skills:
+		var auto := CharacterSheet.from_dict(_draft.to_dict())
+		auto.skills_chosen = false
+		_draft.pick_skills_from(auto.to_preset(CATALOG.presets, BASE))
+		_auto_skills = false
+	_draft.skills_chosen = true
+	var p := _draft.to_preset(CATALOG.presets, BASE)
+	# Drop picks the set's weapons can no longer use.
+	for i in _draft.set_skills.size():
+		var a: ActionData = _draft.set_skills[i]
+		var set := i / CharacterSheet.SET_SIZE
+		if a and not CharacterSheet.usable(a, CharacterSheet.hands(p, set)):
+			_draft.set_skills[i] = null
+	_text("Choose the Skills each weapon set equips, from the ones you learned that its weapons can use. A Skill can be in both sets. An empty set 2 slot uses set 1's Skill.")
+	var focus: Button = null
+	for set in 2:
+		if set == 1 and p.main_hand(1) == null and p.off_hand_of(1) == null:
+			_text("Set 2 has no weapons: it uses set 1's Skills.")
+			continue
+		_text(VersusSelectScript.weapon_set_name(p, set)).add_theme_color_override("font_color", STYLE.grace)
+		var grid := _picker_grid()
+		for i in CharacterSheet.SET_SIZE:
+			var index := set * CharacterSheet.SET_SIZE + i
+			var a: ActionData = _draft.set_skills[index]
+			var value := "Empty" if a == null else "%s  (%s)" % [a.display_name,
+				ActionData.skill_class_name(a.required_class)]
+			var buttons := _picker_row(grid, SKILL_SLOT_NAMES[i], value, func(step): _cycle_skill(set, i, step),
+				skill_choices(set, i, p).size() <= 1 and a == null)
+			if index == focus_slot:
+				focus = buttons[1] if focus_next else buttons[0]
+	var save := _button(_body, "Save", _confirm_gear)
+	_button(_body, "Back to armor", _show_armor)
+	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
+	(focus if focus and not focus.disabled else save).grab_focus()
+	_show_side(p)
+
+
+func _cycle_skill(set: int, i: int, step: int) -> void:
+	var choices := skill_choices(set, i, _draft.to_preset(CATALOG.presets, BASE))
+	var index := set * CharacterSheet.SET_SIZE + i
+	var at := maxi(choices.find(_draft.set_skills[index]), 0)
+	_draft.set_skills[index] = choices[posmod(at + step, choices.size())]
+	_show_skills(index, step > 0)
+
+
+func _confirm_gear() -> void:
 	_draft.weapons_chosen = true
+	_draft.armor_chosen = true
+	_draft.skills_chosen = true
 	roster.slots[_slot] = _draft
 	roster.save()
 	_show_done()
@@ -439,10 +614,34 @@ func _confirm_weapons() -> void:
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
-	return "%s  (%s%s)" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else ""]
+	var needs := w.requirement_text()
+	return "%s  (%s%s%s)" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else "",
+		", needs " + needs if needs != "" else ""]
 
 
-## What each weapon set equips with these weapons.
+static func _armor_text(piece: ArmorData) -> String:
+	if piece == null:
+		return "None"
+	var gives := PackedStringArray()
+	if piece.defense:
+		gives.append("defense %d" % piece.defense)
+	if piece.barrier:
+		gives.append("barrier %d" % piece.barrier)
+	if piece.glancing_percent:
+		gives.append("glancing %d%%" % piece.glancing_percent)
+	if piece.health:
+		gives.append("health %d" % piece.health)
+	if piece.health_regen_milli:
+		gives.append("regen %s/s" % _milli_text(piece.health_regen_milli))
+	gives.append("weight %d" % piece.weight)
+	return "%s\n%s" % [piece.display_name, ", ".join(gives)]
+
+
+static func _milli_text(milli: int) -> String:
+	return "%d.%d" % [milli / 1000, milli % 1000 / 100]
+
+
+## What each weapon set equips.
 static func _loadout_text(p: FighterStats) -> String:
 	var lines := PackedStringArray()
 	for set in 2:
@@ -460,8 +659,15 @@ static func _loadout_text(p: FighterStats) -> String:
 
 func _show_done() -> void:
 	_start_page(Page.DONE, "%s: level %d" % [_draft.name, _draft.level])
-	_text("%s reached level %d, their peak." % [_draft.name, _draft.level])
+	_text("%s reached level %d, their peak. Edit gear on their slot changes weapons, armor and Skills." % [
+		_draft.name, _draft.level])
 	_text(_summary(_draft))
+	var p := _draft.to_preset(CATALOG.presets, BASE)
+	_text(_loadout_text(p))
+	var worn := PackedStringArray()
+	for piece in p.armor():
+		worn.append(piece.display_name)
+	_text("Armor: " + (", ".join(worn) if not worn.is_empty() else "none"))
 	_button(_body, "Done", func(): _show_slots(_slot)).grab_focus()
 
 
@@ -470,6 +676,8 @@ func _show_done() -> void:
 func _start_page(page: Page, title: String) -> void:
 	_page = page
 	_title.text = title
+	_side.visible = false
+	_box.custom_minimum_size = BOX_SIZE
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
@@ -482,6 +690,106 @@ func _text(s: String) -> Label:
 	label.custom_minimum_size = Vector2(780, 0)
 	_body.add_child(label)
 	return label
+
+
+func _small(parent: Control, text: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	parent.add_child(label)
+	return label
+
+
+func _picker_grid() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 6)
+	_body.add_child(grid)
+	return grid
+
+
+## A picker row: a label, < value >. `on_step` takes -1 or 1. Returns the
+## < and > buttons.
+func _picker_row(grid: GridContainer, label_text: String, value_text: String, on_step: Callable,
+		disabled: bool) -> Array[Button]:
+	var label := Label.new()
+	label.text = label_text
+	label.custom_minimum_size = Vector2(170, 0)
+	grid.add_child(label)
+	var prev := _button(grid, "<", func(): on_step.call(-1))
+	prev.custom_minimum_size = Vector2(56, 44)
+	var value := Label.new()
+	value.text = value_text
+	value.custom_minimum_size = Vector2(420, 0)
+	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	grid.add_child(value)
+	var next := _button(grid, ">", func(): on_step.call(1))
+	next.custom_minimum_size = Vector2(56, 44)
+	prev.disabled = disabled
+	next.disabled = disabled
+	return [prev, next]
+
+
+# --- Side panel: the Skills learned so far ---
+
+func _build_side(row: HBoxContainer) -> void:
+	_side = PanelContainer.new()
+	_side.custom_minimum_size = Vector2(SIDE_WIDTH, 0)
+	_side.visible = false
+	row.add_child(_side)
+	var pad := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 10)
+	_side.add_child(pad)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	pad.add_child(column)
+	var title := Label.new()
+	title.text = "Your Skills"
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override("font_size", 20)
+	column.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = false
+	column.add_child(scroll)
+	_side_body = VBoxContainer.new()
+	_side_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_side_body.add_theme_constant_override("separation", 6)
+	scroll.add_child(_side_body)
+
+
+## Shows the side panel with the Skills learned so far: what each one does
+## and its requirements, against `s`'s stats (gold when met).
+func _show_side(s: FighterStats) -> void:
+	_side.visible = true
+	_box.custom_minimum_size = BOX_SIZE_WITH_SIDE
+	for child in _side_body.get_children():
+		_side_body.remove_child(child)
+		child.queue_free()
+	var any := false
+	for kind in CharacterSheet.Kind.values():
+		var skills: Array[ActionData] = _draft.learned(kind)
+		if skills.is_empty():
+			continue
+		any = true
+		_small(_side_body, CharacterSheet.KIND_NAMES[kind] + "s", 17).add_theme_color_override(
+			"font_color", STYLE.grace_pale)
+		for a in skills:
+			var met := a.requirements_met(s)
+			var needs := a.requirements_text()
+			_small(_side_body, a.display_name, 16).add_theme_color_override("font_color",
+				STYLE.grace if met else STYLE.health)
+			_small(_side_body, "%s · %s%s" % [ActionData.skill_class_name(a.required_class),
+				"requires " + needs if needs != "" else "no requirements", "" if met else " (not met)"], 13)
+			_small(_side_body, a.description, 13).add_theme_color_override("font_color", STYLE.staggered)
+	if not any:
+		_small(_side_body, "None yet. Specials come every %d levels, Supers every %d, Ultimates every %d." % [
+			rules.special_every_levels, rules.super_every_levels, rules.ultimate_every_levels], 14)
 
 
 func _button(parent: Control, text: String, on_press: Callable) -> Button:

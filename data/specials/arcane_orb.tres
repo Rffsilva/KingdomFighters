@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"arcane_orb"
 display_name = "Arcane Orb"
+description = "Launches a slow arcane orb that drifts forward and hits up to three times; contact briefly makes your Skills cheaper."
 kind = 0
 startup = 22
 active = 2

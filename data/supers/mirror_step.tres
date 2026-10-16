@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"mirror_step"
 display_name = "Mirror Step"
+description = "Teleports forward through the enemy, then explodes in a burst around you that hits hard and sets enemies burning."
 required_class = 2
 kind = 0
 startup = 14

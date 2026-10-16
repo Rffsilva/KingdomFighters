@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"rime_knife"
 display_name = "Rime Knife"
+description = "Throws a very fast, short-range icy knife that chills the target, slowing their movement and actions."
 kind = 0
 startup = 10
 active = 2

@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"pyre"
 display_name = "Pyre"
+description = "Engulfs the area around you in a lasting holy blaze that burns foes repeatedly and heals you a lot. Invulnerable throughout."
 required_class = 3
 kind = 0
 startup = 14

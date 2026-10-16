@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"triune_pillars"
 display_name = "Triune Pillars"
+description = "Calls down three pillars of light, each one farther ahead than the last; the third knocks back and sets the target burning."
 required_class = 3
 kind = 0
 startup = 15

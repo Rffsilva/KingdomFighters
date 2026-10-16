@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"spirit_stampede"
 display_name = "Spirit Stampede"
+description = "Sends a herd of spirit beasts charging forward that tramples the target several times and roots them."
 kind = 0
 startup = 15
 active = 2

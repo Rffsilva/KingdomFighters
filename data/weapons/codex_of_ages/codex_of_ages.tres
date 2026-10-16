@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"codex_of_ages"
 damage = 9
 weight = 2
+requirement = 15
 two_handed = true
 display_name = "Codex of Ages"
 scaling = SubResource("StatScaling_1")

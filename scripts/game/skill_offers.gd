@@ -5,8 +5,8 @@ extends RefCounted
 ## Every Skill of the kind the character doesn't know yet gets a weight: the
 ## character's points in the stats the Skill requires, added up (Str 20 and
 ## Int 5 give a Str / Int Skill a weight of 25, a Str Skill 20, a Spirit
-## Skill 0). Skills whose requirements the character meets come first; the
-## others with a weight above 0 only fill the offer when too few qualify.
+## Skill 0). Only Skills whose requirements the character meets are offered
+## (decided 2026-10-16), so an offer can hold fewer Skills, or none.
 ## Going down the list, each Skill takes the next `weight` numbers (a first
 ## Skill of weight 20 takes 1 to 20, a second of weight 10 takes 21 to 30,
 ## ...), a number from 1 to the total is rolled, and the Skill holding it is
@@ -29,32 +29,27 @@ static func weight(skill: ActionData, s: FighterStats) -> int:
 	return total
 
 
-## The Skills that can be offered, as two lists in pool order: [those whose
-## requirements are met, the other ones with a weight above 0]. Known Skills
-## are left out.
-static func candidates(pool: Array[ActionData], s: FighterStats, known: Array[ActionData]) -> Array:
+## The Skills that can be offered, in pool order: those whose requirements
+## the character meets, with a weight above 0. Known Skills are left out.
+static func candidates(pool: Array[ActionData], s: FighterStats, known: Array[ActionData]) -> Array[ActionData]:
 	var met: Array[ActionData] = []
-	var rest: Array[ActionData] = []
 	for skill in pool:
 		if skill == null or skill in known or weight(skill, s) <= 0:
 			continue
 		if skill.requirements_met(s):
 			met.append(skill)
-		else:
-			rest.append(skill)
-	return [met, rest]
+	return met
 
 
 ## Up to `count` different Skills from `pool` (see the top of this file).
 static func roll(pool: Array[ActionData], s: FighterStats, known: Array[ActionData], count: int,
 		rng: RandomNumberGenerator) -> Array[ActionData]:
-	var lists := candidates(pool, s, known)
+	var list := candidates(pool, s, known)
 	var out: Array[ActionData] = []
-	for list: Array[ActionData] in lists:
-		while out.size() < count and not list.is_empty():
-			var i := pick(list, s, rng)
-			out.append(list[i])
-			list.remove_at(i)
+	while out.size() < count and not list.is_empty():
+		var i := pick(list, s, rng)
+		out.append(list[i])
+		list.remove_at(i)
 	return out
 
 

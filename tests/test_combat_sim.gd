@@ -1460,7 +1460,7 @@ func test_training_catalog_follows_design_rules() -> void:
 		_check(not ids.has(piece.id), "armor id %s is unique" % piece.id)
 		ids[piece.id] = true
 		var file: String = ["head_S.png", "arm.png", "body_S.png", "legs_S_0.png"][piece.slot]
-		_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.id, file]),
+		_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.art_folder(), file]),
 			"%s has art for its slot" % piece.display_name)
 	for a in CATALOG.specials:
 		_check(a.is_special and a.mana_cost > 0 and a.stamina_cost > 0, "%s costs Mana and Stamina" % a.display_name)

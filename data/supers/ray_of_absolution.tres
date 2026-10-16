@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"ray_of_absolution"
 display_name = "Ray of Absolution"
+description = "Projects a holy beam that hits several times and binds the target in place; landing it grants Aegis of Faith, extra poise for several seconds."
 required_class = 3
 kind = 0
 startup = 16

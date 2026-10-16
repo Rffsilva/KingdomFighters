@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tier_brigandine_fortified_pants"
+art_id = &"gladiator_greaves"
+display_name = "Fortified Brigandine Pants"
+slot = 3
+rarity = 0
+armor_type = 5
+requirement = 40
+defense = 4
+glancing_percent = 6
+weight = 12

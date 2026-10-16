@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"fireball"
 display_name = "Fireball"
+description = "Hurls a fireball that travels across the screen to hit foes at range."
 required_class = 2
 kind = 0
 startup = 14

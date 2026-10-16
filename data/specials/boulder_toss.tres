@@ -13,6 +13,7 @@ strength = 100
 script = ExtResource("1_script")
 id = &"boulder_toss"
 display_name = "Boulder Toss"
+description = "Heaves a boulder forward as a projectile that makes the target bleed."
 kind = 0
 startup = 24
 active = 2

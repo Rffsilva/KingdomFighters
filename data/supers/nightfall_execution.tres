@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"nightfall_execution"
 display_name = "Nightfall Execution"
+description = "Vanishes into a very long dash that strikes the first enemy reached for huge damage and poisons them; landing it grants Wraith Veil: faster movement and attacks, cheaper costs."
 required_class = 4
 kind = 0
 startup = 6

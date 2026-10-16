@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"sacred_rebuke"
 display_name = "Sacred Rebuke"
+description = "An invulnerable holy burst around you that shoves enemies away; landing it grants a few seconds of extra poise."
 required_class = 3
 kind = 0
 startup = 6

@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"falling_star"
 display_name = "Falling Star"
+description = "Leaps forward and crashes down like a falling star, hitting an area around the landing spot and setting foes burning."
 required_class = 1
 kind = 0
 startup = 21

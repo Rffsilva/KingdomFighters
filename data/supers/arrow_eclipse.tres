@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"arrow_eclipse"
 display_name = "Arrow Eclipse"
+description = "Blots out the sky with a huge volley over a wide area ahead, hitting repeatedly and staggering everything caught in it."
 required_class = 4
 kind = 0
 startup = 15

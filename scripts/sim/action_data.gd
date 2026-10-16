@@ -20,6 +20,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 
 @export var id: StringName
 @export var display_name: String
+## Specials, Supers and Ultimates: what the Skill does, in a sentence or two,
+## for menus (the Characters screen's offers).
+@export_multiline var description := ""
 @export var kind: Kind = Kind.ATTACK
 
 @export_group("Frame Data")

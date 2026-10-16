@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"circle_of_warding"
 display_name = "Circle of Warding"
+description = "Draws a protective circle around you that hits nearby enemies several times; hitting with it grants a few seconds of extra poise."
 kind = 0
 startup = 14
 active = 4

@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"arrow_storm"
 display_name = "Arrow Storm"
+description = "Rains a volley of arrows on an area ahead, hitting repeatedly and causing bleeding; landing it grants En Garde, boosting movement and attack speed for a long while."
 required_class = 4
 kind = 0
 startup = 12

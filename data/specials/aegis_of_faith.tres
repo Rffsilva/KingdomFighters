@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"aegis_of_faith"
 display_name = "Aegis of Faith"
+description = "Wraps you in a protective aura for about 16 seconds, giving extra poise so hits are less likely to stagger you."
 required_class = 3
 kind = 0
 startup = 13

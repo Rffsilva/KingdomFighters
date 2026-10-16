@@ -480,10 +480,22 @@ The full set gives 15 defense (about 18% less damage, 70 / 85) and an 80 Barrier
 
 The full set gives a 100 Barrier and 17% Glancing Blows for 8 weight, and no defense.
 
+### Armor tiers
+Built 2026-10-16 (the user asked for 4 tiers, lighter to heavier, each piece selectable, heavier giving more defenses). Every armor type comes in **Light, Medium, Heavy and Fortified**, each a helm, gloves, chest and pants (160 pieces in `data/armor/tiers/`, written by `tools/gen_armor_tiers.py`, which holds every number). They reuse the look of their type's archetype set (`ArmorData.art_id`). **Proposed** numbers, for a full set of a pure type:
+
+| Tier | Defense (Plate) | Barrier (Arcane) | Glancing Blows (Duelist) | Health / regen a second (Vestments) | Weight | Requirement |
+|---|---|---|---|---|---|---|
+| Light | 8 | 120 | 20% | 60 / 4 | 8 | 10 |
+| Medium | 15 | 180 | 27% | 100 / 6 | 16 | 20 |
+| Heavy | 22 | 240 | 34% | 140 / 8 | 28 | 30 |
+| Fortified | 30 | 300 | 40% | 180 / 10 | 40 | 40 |
+
+A piece's share of the set: helm 20%, gloves 10%, chest 40%, pants 30%. Hybrids give half of each parent's defenses (Shadowweave 70%, as in [defenses.md](soft-classes/defenses.md)) and need the requirement in both stats. At level 30 with no Carry Weight, carry capacity is 49: a Fortified set (40) plus weapons needs some Carry Weight.
+
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.
 - **Carry capacity only limits equip weight.** Either the character can carry their equipment or they can't. There are no other effects or penalties.
-- **In the prototype** (2026-10-14): equip weight counts the 4 armor pieces and the weapons in all 4 hand slots (both weapon sets). Carry capacity comes from levels and the Carry Weight stat (see [stats.md](soft-classes/stats.md#carry-weight-secondary)). The Presets tab shows weight / capacity; going over isn't penalized yet.
+- **In the prototype** (2026-10-14): equip weight counts the 4 armor pieces and the weapons in all 4 hand slots (both weapon sets). Carry capacity comes from levels and the Carry Weight stat (see [stats.md](soft-classes/stats.md#carry-weight-secondary)). The Presets tab shows weight / capacity; going over isn't penalized in the sim, but the Characters screen won't save a character's gear over capacity (2026-10-16).
 
 ## Items
 - **No consumable slots and no item buttons** (the D-pad only moves).

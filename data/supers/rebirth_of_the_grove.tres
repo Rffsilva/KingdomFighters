@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"rebirth_of_the_grove"
 display_name = "Rebirth of the Grove"
+description = "Blooms the grove around you, healing you a lot, blasting foes away and rooting them; landing it grants Barkskin, extra poise at a slight speed cost for a long while."
 kind = 0
 startup = 9
 active = 6

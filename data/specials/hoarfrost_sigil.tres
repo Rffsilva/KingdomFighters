@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"hoarfrost_sigil"
 display_name = "Hoarfrost Sigil"
+description = "Places a frost sigil a short way ahead that chills whoever touches it; a hit briefly speeds up your movement and attacks."
 kind = 0
 startup = 20
 active = 2

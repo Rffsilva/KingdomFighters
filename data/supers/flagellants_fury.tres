@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"flagellants_fury"
 display_name = "Flagellant's Fury"
+description = "Steps in with a long-reaching whip flurry that holds the target in place, finishing with a Final Lash that knocks them away and sets them burning."
 required_class = 3
 kind = 0
 startup = 8

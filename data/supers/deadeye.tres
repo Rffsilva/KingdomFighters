@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"deadeye"
 display_name = "Deadeye"
+description = "Fires a lightning-fast arrow that blasts the target away and makes them bleed, then grants Deadeye: faster attacks and movement, cheaper costs and bonus hit damage."
 required_class = 4
 kind = 0
 startup = 14

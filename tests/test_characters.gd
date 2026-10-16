@@ -1,6 +1,7 @@
 extends SceneTree
 ## Headless tests for the Characters screen: Skill offers, level unlocks,
-## saving the slots and a whole level 1 to 30 run. Run with:
+## saving the slots, gear (weapon requirements, armor tiers, each set's
+## Skills), Skill descriptions and charts, and a whole level 1 to 30 run. Run with:
 ##   godot --headless --path . --script res://tests/test_characters.gd
 
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
@@ -19,6 +20,9 @@ func _init() -> void:
 	_test_roster()
 	_test_to_preset()
 	_test_weapons_and_code()
+	_test_gear()
+	_test_skill_info()
+	_test_armor_tiers()
 	_test_screen.call_deferred()
 
 
@@ -68,21 +72,24 @@ func _test_ranges() -> void:
 func _test_roll() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	var s := _stats(10, 0)
 	var known: Array[ActionData] = []
+	var strong := _stats(40, 0)
 	for n in 50:
-		var offer := SkillOffers.roll(CATALOG.specials, s, known, 3, rng)
+		var offer := SkillOffers.roll(CATALOG.specials, strong, known, 3, rng)
 		_check(offer.size() == 3, "a Strength character gets 3 Specials")
 		var distinct := {}
 		for skill in offer:
 			distinct[skill] = true
-			_check(SkillOffers.weight(skill, s) > 0, "%s shares a stat" % skill.display_name)
+			_check(SkillOffers.weight(skill, strong) > 0, "%s shares a stat" % skill.display_name)
+			_check(skill.requirements_met(strong), "%s's requirements are met" % skill.display_name)
 		_check(distinct.size() == offer.size(), "no Skill twice in one offer")
-	# Skills whose requirements are met come first: Str 10 meets Ground Slam
-	# and Stomp (Str 10) only, so both are always offered.
+	# Only Skills whose requirements are met are offered: Str 10 meets Ground
+	# Slam and Stomp (Str 10) only, so the offer is those two.
+	var s := _stats(10, 0)
 	var offer := SkillOffers.roll(CATALOG.specials, s, known, 3, rng)
 	var names := offer.map(func(a): return a.display_name)
-	_check("Ground Slam" in names and "Stomp" in names, "Skills with their requirements met come first")
+	_check(offer.size() == 2 and "Ground Slam" in names and "Stomp" in names,
+		"only Skills with their requirements met (%s)" % [names])
 	# Known Skills aren't offered again.
 	var ground_slam: ActionData = offer[names.find("Ground Slam")]
 	known.append(ground_slam)
@@ -182,6 +189,8 @@ func _test_weapons_and_code() -> void:
 	var two_handed: WeaponData = null
 	var one_handed: WeaponData = null
 	for w in CATALOG.weapons:
+		if w.requirement <= 0 or not w.requirements_met(c.fighter_stats()):
+			continue
 		if w.two_handed and two_handed == null:
 			two_handed = w
 		if not w.two_handed and not w.is_shield and one_handed == null:
@@ -213,6 +222,103 @@ func _test_weapons_and_code() -> void:
 	_test_online(c)
 
 
+## Picked armor and each set's Skills: worn, equipped where the set's
+## weapons can use them, and carried by the code.
+func _test_gear() -> void:
+	var r := StatRules.new()
+	var c := CharacterSheet.new()
+	c.name = "Ivo"
+	c.level = 30
+	c.stats = [40, 40, 20, 0, 0, 0, 45]
+	var club: WeaponData = load("res://data/weapons/club/club.tres")
+	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
+	var hammer: WeaponData = load("res://data/weapons/war_hammer/war_hammer.tres")
+	var fireball: ActionData = load("res://data/specials/fireball.tres")
+	var slam: ActionData = load("res://data/specials/ground_slam.tres")
+	var pillar: ActionData = load("res://data/specials/holy_pillar.tres")
+	c.specials = [fireball, slam, pillar]
+	c.weapons = [wand, null, hammer, null]
+	c.weapons_chosen = true
+	var helm: ArmorData = load("res://data/armor/tiers/barkhide/heavy_helm.tres")
+	var chest: ArmorData = load("res://data/armor/tiers/plate/fortified_chest.tres")
+	c.armor = [helm, null, chest, null]
+	c.armor_chosen = true
+	# Fireball in both sets (repeats between sets are fine), Holy Pillar
+	# needs a Holy weapon: left out.
+	c.set_skills[0] = fireball
+	c.set_skills[1] = pillar
+	c.set_skills[CharacterSheet.SET_SIZE] = slam
+	c.set_skills[CharacterSheet.SET_SIZE + 1] = fireball
+	c.skills_chosen = true
+	var p := c.to_preset(CATALOG.presets, PLAYER)
+	_check(p.helm == helm and p.chest == chest and p.gloves == null and p.pants == null, "picked armor worn")
+	_check(p.specials == [fireball, null, null], "set 1: Fireball, Holy Pillar left out (%s)" % [p.specials])
+	_check(p.specials_2[0] == slam and (p.specials_2[1] == fireball) == CharacterSheet.usable(fireball, [hammer]),
+		"set 2: its picks, where its weapons can use them")
+	_check(p.supers == [null, null] and p.ultimate == null, "empty slots stay empty")
+	# Weapons whose requirements aren't met are left out.
+	var weak := CharacterSheet.from_dict(c.to_dict())
+	weak.stats = [0, 40, 20, 0, 0, 0, 0]
+	_check(weak.to_preset(CATALOG.presets, PLAYER).weapon_2 == null, "War Hammer needs Strength")
+	# The code carries the armor and each set's Skills.
+	var back := CharacterSheet.from_code(c.to_code(), r)
+	_check(back.armor == c.armor and back.armor_chosen, "code: armor")
+	_check(back.set_skills == c.set_skills and back.skills_chosen, "code: each set's Skills")
+	var q := back.to_preset(CATALOG.presets, PLAYER)
+	for key in [&"helm", &"chest", &"specials", &"specials_2", &"weapon_2"]:
+		_check(p.get(key) == q.get(key), "both players build the same %s" % key)
+	# Weapon requirements: every weapon but Fists and the dummy has one.
+	for w in CATALOG.weapons:
+		if w.id not in [&"fists", &"training_dummy"]:
+			_check(w.requirement > 0 and w.requirement_text() != "", "%s has a requirement" % w.display_name)
+
+
+## Every Skill in the catalog says what it does and has a star chart.
+func _test_skill_info() -> void:
+	const StarChart := preload("res://scripts/game/star_chart.gd")
+	for pool in [CATALOG.specials, CATALOG.supers, CATALOG.ultimates]:
+		for a in pool:
+			_check(a.description.length() > 20, "%s has a description" % a.display_name)
+			var scores := StarChart.scores_for(a)
+			_check(scores.size() >= 8, "%s has a star chart" % a.display_name)
+			_check(scores.has("poise") == a.is_special, "%s: Poise on Specials only" % a.display_name)
+
+
+## The armor tiers: each heavier tier gives more of its type's defenses,
+## weighs more and needs more.
+func _test_armor_tiers() -> void:
+	var s := FighterStats.new()
+	for key in [&"strength", &"intelligence", &"precision", &"spirit"]:
+		s.set(key, 99)
+	var by_type := {}
+	var count := 0
+	for piece in CATALOG.armor:
+		if not String(piece.id).begins_with("tier_"):
+			continue
+		count += 1
+		var key := "%d" % piece.armor_type
+		if not by_type.has(key):
+			by_type[key] = [[], [], [], []]
+		var tier := ["light", "medium", "heavy", "fortified"].find(String(piece.id).split("_")[-2])
+		_check(tier >= 0, "%s has a tier" % piece.display_name)
+		by_type[key][tier].append(piece)
+	_check(count == 160, "4 pieces x 4 tiers x 10 types (%d)" % count)
+	for key in by_type:
+		var last := [-1, -1, -1]
+		for tier in 4:
+			var f := FighterStats.new()
+			for key2 in [&"strength", &"intelligence", &"precision", &"spirit"]:
+				f.set(key2, 99)
+			for piece: ArmorData in by_type[key][tier]:
+				f.set([&"helm", &"gloves", &"chest", &"pants"][piece.slot], piece)
+			var defenses: int = f.total_defense() * 100 + f.max_barrier() + f.glancing_percent() * 10 + f.armor_health()
+			var weight := f.equip_weight()
+			var need: int = by_type[key][tier][0].requirement
+			_check(defenses > last[0] and weight > last[1] and need > last[2],
+				"armor type %s: tier %d gives more, weighs more and needs more" % [key, tier])
+			last = [defenses, weight, need]
+
+
 ## Online Versus: the other player's character arrives as a code, then its
 ## pick (-1), and that side plays it.
 func _test_online(c: CharacterSheet) -> void:
@@ -238,15 +344,15 @@ func _test_rerolls(screen) -> void:
 	var r: StatRules = screen.rules
 	var c := CharacterSheet.new()
 	c.name = "Rex"
-	c.level = 2
-	c.stats = [5, 5, 0, 0, 0, 0, 0]
+	c.level = 8
+	c.stats = [20, 15, 0, 0, 0, 0, 0]
 	screen.roster.slots[1] = c
 	screen.roster.save()
 	screen._start_level(1)
 	while screen._points_left() > 0:
 		screen._change(0, 1, true)
 	screen._after_stats()
-	_check(screen._page == Screen.Page.OFFER, "level 3 offers a Special")
+	_check(screen._page == Screen.Page.OFFER, "level 9 offers a Special")
 	var first: Array[ActionData] = screen._offer.duplicate()
 	screen._reroll(CharacterSheet.Kind.SPECIAL)
 	var second: Array[ActionData] = screen._offer.duplicate()
@@ -272,7 +378,7 @@ func _test_rerolls(screen) -> void:
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()
 	var back: CharacterSheet = saved.slots[1]
-	_check(back.level == 3 and back.specials.size() == 1, "level 3 saved with its Special")
+	_check(back.level == 9 and back.specials.size() == 1, "level 9 saved with its Special")
 	_check(back.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == 0 and back.offers.is_empty(),
 		"rerolls spent and no offer left after the level")
 	screen.roster.slots[1] = null
@@ -299,23 +405,55 @@ func _test_screen() -> void:
 				screen._change(stat, 1, true)
 			screen._after_stats()
 		elif screen._page == Screen.Page.OFFER:
+			for a in screen._offer:
+				_check(a.requirements_met(screen._draft.fighter_stats()), "offered %s is usable" % a.display_name)
 			screen._picked(screen._offer[0] if not screen._offer.is_empty() else null)
 		else:
 			break
 	_check(screen._page == Screen.Page.WEAPONS, "level 30 ends on the weapons page")
+	var s: FighterStats = screen._draft.fighter_stats()
+	for hand in 4:
+		for w in Screen.hand_choices(hand, s):
+			_check(w == null or w.requirements_met(s), "only weapons with their requirements met")
+	_check(Screen.hand_choices(0, s).size() < Screen.hand_choices(0).size(), "some weapons are out of reach")
 	screen._cycle_weapon(0, 1)
 	var picked: WeaponData = screen._draft.weapons[0]
-	screen._confirm_weapons()
+	screen._show_armor()
+	_check(screen._page == Screen.Page.ARMOR, "then the armor page")
+	for slot in 4:
+		for piece in Screen.armor_choices(slot, s):
+			_check(piece == null or (piece.slot == slot and s.meets_requirement(piece)), "only armor with its requirements met")
+	screen._cycle_armor(ArmorData.Slot.CHEST, 1)
+	var chest: ArmorData = screen._draft.armor[ArmorData.Slot.CHEST]
+	screen._show_skills()
+	_check(screen._page == Screen.Page.SKILLS, "then the Skills page")
+	var slot_1: ActionData = screen._draft.set_skills[0]
+	var options: Array = screen.skill_choices(0, 0, screen._draft.to_preset(CATALOG.presets, PLAYER))
+	screen._cycle_skill(0, 0, 1)
+	_check(options.size() < 2 or screen._draft.set_skills[0] != slot_1, "a Special slot changes")
+	for a in options:
+		_check(a == null or a in screen._draft.specials, "only learned Specials to pick")
+	var set_1: Array = screen._draft.set_skills.slice(0, CharacterSheet.SET_SIZE).filter(func(a): return a != null)
+	var distinct := {}
+	for a in set_1:
+		distinct[a] = true
+	_check(distinct.size() == set_1.size(), "no Skill twice in one set")
+	var picks: Array[ActionData] = screen._draft.set_skills.duplicate()
+	screen._confirm_gear()
 	_check(screen._page == Screen.Page.DONE, "then the done page")
-	_check(screen.roster.slots[0].weapons_chosen and screen.roster.slots[0].weapons[0] == picked, "weapons saved")
+	var done: CharacterSheet = screen.roster.slots[0]
+	_check(done.weapons_chosen and done.weapons[0] == picked, "weapons saved")
+	_check(done.armor_chosen and done.armor[ArmorData.Slot.CHEST] == chest, "armor saved")
+	_check(done.skills_chosen and done.set_skills == picks, "each set's Skills saved")
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()
 	var c: CharacterSheet = saved.slots[0]
 	_check(c != null and c.name == "Bea" and c.level == 30, "level 30 character saved")
 	if c:
 		_check(c.spent_points() == 145, "every stat point spent")
-		_check(c.specials.size() == 10 and c.supers.size() == 6 and c.ultimates.size() == 3,
-			"10 Specials, 6 Supers, 3 Ultimates learned (%d, %d, %d)" % [c.specials.size(), c.supers.size(),
+		# Early offers can be empty: no Skill's requirements met yet.
+		_check(c.specials.size() >= 5 and c.supers.size() >= 3 and c.ultimates.size() >= 1,
+			"Specials, Supers and Ultimates learned (%d, %d, %d)" % [c.specials.size(), c.supers.size(),
 			c.ultimates.size()])
 	# Delete empties the slot.
 	screen._show_delete(0)

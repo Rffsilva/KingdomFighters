@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"hundred_hands"
 display_name = "Hundred Hands of Heaven"
+description = "A blur of palm strikes that hits many times, ending in a burning finishing palm that knocks the target far back."
 required_class = 4
 kind = 0
 startup = 8

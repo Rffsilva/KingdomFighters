@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"shoulder_charge"
 display_name = "Shoulder Charge"
+description = "Charges forward shoulder-first and stops on contact; contact grants brief extra poise and movement speed."
 kind = 0
 startup = 10
 active = 6

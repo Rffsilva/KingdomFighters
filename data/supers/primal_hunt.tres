@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"primal_hunt"
 display_name = "Primal Hunt"
+description = "Pounces a long way forward onto the first enemy, dragging them close and poisoning them; landing it grants Alpha's Fury, faster movement and attacks plus bonus hit damage."
 kind = 0
 startup = 6
 active = 18

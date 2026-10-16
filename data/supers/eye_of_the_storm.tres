@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"eye_of_the_storm"
 display_name = "Eye of the Storm"
+description = "Spins a whirlwind around you that pulls enemies in and cuts them repeatedly, then reaps them in a blast that knocks them away and staggers them. Invulnerable throughout."
 required_class = 3
 kind = 0
 startup = 14

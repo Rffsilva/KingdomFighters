@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"meteor"
 display_name = "Meteor"
+description = "Calls a meteor down at a distance, crushing and burning the target; landing it makes your Skills much cheaper for about 13 seconds."
 required_class = 2
 kind = 0
 startup = 22

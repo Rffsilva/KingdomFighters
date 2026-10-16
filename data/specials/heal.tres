@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"heal"
 display_name = "Heal"
+description = "Restores some of your Health and grants extra poise for several seconds so attacks don't make you flinch."
 kind = 0
 startup = 19
 active = 4

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tier_pilgrim_wraps_fortified_gloves"
+art_id = &"prayer_bead_wraps"
+display_name = "Fortified Pilgrim Wraps Gloves"
+slot = 1
+rarity = 0
+armor_type = 10
+requirement = 40
+glancing_percent = 2
+health = 9
+health_regen_milli = 500
+weight = 4

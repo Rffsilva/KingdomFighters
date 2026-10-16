@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"singularity"
 display_name = "Singularity"
+description = "Opens a black hole around you that pulls enemies in and grinds them, then explodes to blast them away and root them. Invulnerable throughout."
 required_class = 2
 kind = 0
 startup = 15

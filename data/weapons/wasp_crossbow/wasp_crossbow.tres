@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"wasp_crossbow"
 damage = 15
 weight = 4
+requirement = 10
 display_name = "Wasp Hand Crossbow"
 scaling = SubResource("StatScaling_1")
 ranged = true

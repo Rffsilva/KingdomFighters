@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"thunder_mantra"
 display_name = "Mantra of the Thunder King"
+description = "Calls a thunderbolt down at a distance that hits hard and staggers the target, slowing them; landing it briefly adds poise and cheaper Skills."
 required_class = 3
 kind = 0
 startup = 20

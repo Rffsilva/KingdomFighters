@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"avalanche"
 display_name = "Avalanche"
+description = "Sends a rolling wave of rocks forward that hits several times and makes the target bleed. Invulnerable at the start."
 required_class = 1
 kind = 0
 startup = 14

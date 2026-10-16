@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"repulse"
 display_name = "Repulse"
+description = "A burst all around you that pushes enemies away; used for creating space rather than damage."
 required_class = 2
 kind = 0
 startup = 13

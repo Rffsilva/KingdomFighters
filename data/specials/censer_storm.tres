@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"censer_storm"
 display_name = "Censer Storm"
+description = "Swings a censer all around you in a flurry of hits that sets nearby foes burning."
 required_class = 1
 kind = 0
 startup = 15

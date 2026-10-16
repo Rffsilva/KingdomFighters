@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"headsmans_cleave"
 display_name = "Headsman's Cleave"
+description = "Leaps forward into a heavy overhead cleave with strong poise that knocks the target back."
 kind = 0
 startup = 22
 active = 4

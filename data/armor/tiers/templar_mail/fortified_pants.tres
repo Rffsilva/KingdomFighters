@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tier_templar_mail_fortified_pants"
+art_id = &"templar_greaves"
+display_name = "Fortified Templar Mail Pants"
+slot = 3
+rarity = 0
+armor_type = 6
+requirement = 40
+defense = 4
+health = 27
+health_regen_milli = 1500
+weight = 12

@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"rimeblood_kris"
 damage = 10
 weight = 1
+requirement = 10
 display_name = "Rimeblood Kris"
 scaling = SubResource("StatScaling_1")
 ranged = true

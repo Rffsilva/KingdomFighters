@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"arena_impaler"
 display_name = "Impaler"
+description = "Impales the target from long range and drags them in, lifts them up, then hurls them far away bleeding."
 required_class = 1
 kind = 0
 startup = 8

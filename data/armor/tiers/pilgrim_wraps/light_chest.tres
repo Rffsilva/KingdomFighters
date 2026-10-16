@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tier_pilgrim_wraps_light_chest"
+art_id = &"pilgrim_wraps"
+display_name = "Light Pilgrim Wraps Chest"
+slot = 2
+rarity = 0
+armor_type = 10
+requirement = 10
+glancing_percent = 4
+health = 12
+health_regen_milli = 800
+weight = 3

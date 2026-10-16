@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"colosseum_halberd"
 damage = 21
 weight = 10
+requirement = 25
 display_name = "Colosseum Halberd"
 scaling = SubResource("StatScaling_1")
 melee = true

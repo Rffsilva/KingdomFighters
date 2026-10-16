@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"whirling_reap"
 display_name = "Whirling Reap"
+description = "Spins the scythe around you, hitting nearby foes repeatedly and staggering them; contact grants brief extra poise and cheaper Skills."
 required_class = 4
 kind = 0
 startup = 15

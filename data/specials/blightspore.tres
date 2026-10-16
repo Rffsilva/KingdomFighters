@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"blightspore"
 display_name = "Blightspore"
+description = "Releases a slow-drifting cloud of spores that hits repeatedly and poisons whoever it touches."
 kind = 0
 startup = 16
 active = 2

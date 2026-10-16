@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"inscribed_ward"
 display_name = "Inscribed Ward"
+description = "Releases a ward around you that pushes enemies away and roots them, while giving you extra poise for about 16 seconds."
 kind = 0
 startup = 17
 active = 4

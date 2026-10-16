@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"spark"
 display_name = "Spark"
+description = "Flicks a very fast, short-range spark that chills the target, slowing its movement and actions."
 required_class = 2
 kind = 0
 startup = 9

@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"lightning_dash"
 display_name = "Lightning Dash"
+description = "Dashes forward in a burst of lightning, passing through the enemy; making contact grants a few seconds of extra poise and cheaper Skill costs."
 kind = 0
 startup = 6
 active = 12

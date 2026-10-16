@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"scripture"
 display_name = "Scripture"
+description = "Unleashes a sustained aura of holy text around you that hits repeatedly and roots foes, then empowers you: cheaper Skills and extra hit damage for a long while."
 required_class = 3
 kind = 0
 startup = 12

@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"arcane_nova"
 display_name = "Arcane Nova"
+description = "A burst of arcane energy all around you, invulnerable as it starts, that roots anyone it hits in place."
 kind = 0
 startup = 5
 active = 4

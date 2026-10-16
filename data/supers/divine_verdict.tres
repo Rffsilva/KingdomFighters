@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"divine_verdict"
 display_name = "Divine Verdict"
+description = "A lunging strike that pulls the target in, followed by a large holy burst that knocks enemies away and sets them burning."
 required_class = 1
 kind = 0
 startup = 10

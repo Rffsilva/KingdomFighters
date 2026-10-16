@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tier_duelist_light_gloves"
+art_id = &"duelist_fencing_gloves"
+display_name = "Light Duelist Gloves"
+slot = 1
+rarity = 0
+armor_type = 3
+requirement = 10
+glancing_percent = 2
+weight = 1

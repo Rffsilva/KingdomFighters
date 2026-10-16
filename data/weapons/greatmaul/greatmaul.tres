@@ -16,6 +16,7 @@ script = ExtResource("1_script")
 id = &"greatmaul"
 damage = 18
 weight = 14
+requirement = 25
 display_name = "Greatmaul"
 two_handed = true
 scaling = SubResource("StatScaling_1")

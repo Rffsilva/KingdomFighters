@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"burning_charge"
 display_name = "Burning Charge"
+description = "Charges forward wreathed in flame, stopping on contact and setting the target burning."
 required_class = 1
 kind = 0
 startup = 13

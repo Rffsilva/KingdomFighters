@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"ninth_heaven_gale"
 display_name = "Gale of the Ninth Heaven"
+description = "Sends a slow tornado forward that hits many times and roots the target; landing it briefly adds poise and makes Skills cheaper."
 required_class = 3
 kind = 0
 startup = 18

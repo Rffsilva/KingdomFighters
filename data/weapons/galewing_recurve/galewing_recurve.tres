@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"galewing_recurve"
 damage = 18
 weight = 3
+requirement = 15
 display_name = "Galewing Recurve"
 scaling = SubResource("StatScaling_1")
 ranged = true

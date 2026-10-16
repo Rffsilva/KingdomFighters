@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"wraith_thrust"
 display_name = "Wraith Thrust"
+description = "A long, briefly invulnerable lunging thrust that stops on contact, hits very hard and knocks the target far back."
 kind = 0
 startup = 10
 active = 4
