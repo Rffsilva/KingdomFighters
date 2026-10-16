@@ -1,0 +1,215 @@
+extends RefCounted
+## The Info screen's Glossary tab: the game's mechanics in plain words, as
+## BBCode for a RichTextLabel. The numbers come from the game data (SimConfig,
+## StatRules, the Fists, the War Hammer, the dodge), so the text stays true
+## when they're retuned.
+
+const FISTS_LIGHT: ActionData = preload("res://data/weapons/fists/light.tres")
+const FISTS_HEAVY: ActionData = preload("res://data/weapons/fists/heavy.tres")
+const FISTS_PARRY: ActionData = preload("res://data/weapons/fists/parry.tres")
+const DODGE: ActionData = preload("res://data/actions/dodge.tres")
+const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
+
+## Strength in the worked damage example, and the armor defense it hits.
+const EXAMPLE_STRENGTH := 40
+const EXAMPLE_DEFENSE := 30
+## The base damage of the example spell.
+const EXAMPLE_SPELL := 40
+
+
+## The whole Glossary. Section headings are drawn in `heading`.
+static func text(config: SimConfig, heading: Color) -> String:
+	var r: StatRules = config.stat_rules if config.stat_rules else StatRules.new()
+	var parts := PackedStringArray()
+	parts.append(_basics(r, heading))
+	parts.append(_resources(config, heading))
+	parts.append(_skills(config, heading))
+	parts.append(_stats(config, r, heading))
+	parts.append(_power(r, heading))
+	parts.append(_damage(config, r, heading))
+	parts.append(_defenses(config, r, heading))
+	parts.append(_frame_data(config, heading))
+	parts.append(_defending(config, r, heading))
+	parts.append(_poise(config, heading))
+	return "\n\n".join(parts)
+
+
+static func _section(title: String, heading: Color) -> String:
+	return "[font_size=21][color=#%s][b]%s[/b][/color][/font_size]\n" % [heading.to_html(false), title]
+
+
+## A number in thousandths, written plainly: 125 -> "0.125", 5500 -> "5.5",
+## 24000 -> "24".
+static func _milli(v: int) -> String:
+	return _num(v / 1000.0, 3)
+
+
+## `v` with up to `decimals` decimals and no trailing ".0".
+static func _num(v: float, decimals: int) -> String:
+	var t := String.num(v, decimals)
+	return t.left(-2) if t.ends_with(".0") else t
+
+
+## Frame advantage written with its sign: +2, -3, 0.
+static func _signed(v: int) -> String:
+	return "+%d" % v if v > 0 else str(v)
+
+
+## Frames left for the attacker after a hit on the first active frame:
+## the rest of the AF and all of the RF.
+static func _frames_after_contact(a: ActionData) -> int:
+	return a.active - 1 + a.recovery
+
+
+static func _sf_af_rf(a: ActionData) -> String:
+	return "%d / %d / %d" % [a.startup, a.active, a.recovery]
+
+
+static func _basics(r: StatRules, h: Color) -> String:
+	return _section("The basics", h) + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level past the first gives %d stat points to spend, +%d Health, +%d Mana, +%d Stamina and +%d carry capacity.
+[b]Archetype[/b]: there are no classes to pick. Your stats and weapons make you a Barbarian, a Wizard, a Fencer, a Cleric or one of the six hybrids between them. Nothing locks you in.
+[b]Weapon set[/b]: you carry two. Each set has a weapon in each hand (or one two-handed weapon) and its own Skills. Pressing both triggers together (RT + LT on a gamepad) switches sets, which is an action like any other.
+[b]Light, medium and heavy attacks[/b]: every weapon has three attacks and a defense (a parry, or a block for shields). The light is fast, the heavy slow and strong. With a weapon in each hand, the medium comes from the off hand.
+[b]Contact[/b]: an attack that hits or is blocked. [b]Whiff[/b]: an attack that connects with nothing.""" % [
+		r.max_level, r.stat_points_per_level, r.health_per_level, r.mana_per_level,
+		r.stamina_per_level, r.carry_capacity_per_level]
+
+
+static func _resources(c: SimConfig, h: Color) -> String:
+	return _section("Resources", h) + """[b]Health[/b]: at zero, you're down.
+[b]Stamina[/b]: spent by attacks, Specials, dodges, parries and blocks. An action only starts if you have its whole cost, and pays it all upfront. Stamina doesn't come back during an action that costs it, so spamming leaves you empty. Walking, Supers and Ultimates are free.
+[b]Mana[/b]: spent by Specials. Damage from your weapon attacks gives back Mana (%d%% of the damage dealt), and it also comes back slowly by itself. Damage from Specials gives none, so weapon attacks feed your Specials.
+[b]Super gauge[/b]: %d bars of %d points each, spent by Supers (1 bar) and Ultimates (3 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per 1%% of the target's max Health you take off, %s per 1%% of your own you lose. Supers and Ultimates fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
+		c.mana_gain_percent, c.super_bars, c.super_bar_size,
+		_milli(c.super_gain_milli_per_health_percent), _milli(c.super_taken_milli_per_health_percent),
+		c.super_bars]
+
+
+static func _skills(c: SimConfig, h: Color) -> String:
+	return _section("Skills", h) + """[b]Skills[/b] is the name for all three kinds of special moves: Specials, Supers and Ultimates. Each weapon set carries its own: 3 Specials, 2 Supers and 1 Ultimate. On a run, you'll learn new ones by picking 1 of 3 random offers, weighted by your stats.
+[b]Specials[/b]: your three Special buttons. They cost Mana and Stamina. Spells, dashes, reversals, projectiles: the moves you build your game around.
+[b]Supers[/b]: cost 1 bar of the Super gauge and no Stamina (A + X and B + Y on a gamepad). They stagger harder than any attack (super poise) and you're invulnerable during their startup, so they work as reversals.
+[b]Ultimates[/b]: cost %d bars and no Stamina (RB + LB on a gamepad). Invulnerable during startup and active frames, and they can cancel anything, at any time, even a whiff. The only moves that make a Boss flinch.
+[b]Skill types[/b]: a Skill is [b]Melee[/b], [b]Ranged[/b], [b]Magic[/b] or [b]Holy[/b], and needs a weapon of that type in either hand of the current set to be used (Fists count as Melee). [b]Neutral[/b] Skills need no weapon. The screen marks the Skills your weapons in hand can't use.
+[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" % [
+		c.super_bars]
+
+
+static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
+	var bars_per_point := _milli(r.super_capacity_milli_per_point * 1000 / (c.super_bar_size * 1000))
+	return _section("Stats", h) + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Intelligence, Precision, Spirit), each with its own weapons and armor, and three [b]secondary stats[/b] (Dexterity, Endurance, Carry Weight) that help every build.
+[b]Diminishing returns[/b]: points are worth %d%% each up to %d, %d%% up to %d, %d%% up to %d and %d%% after. So 20 points count as %s and 60 as %s. Every number below counts these effective points, which makes spreading points worthwhile.
+[b]Strength[/b]: +%s damage per point on the melee hits of Melee weapons (added to the weapon's base damage, see Damage). Powers Strength weapons.
+[b]Intelligence[/b]: +%d max Mana and +%s Mana per second per point. Powers Intelligence weapons.
+[b]Precision[/b]: Stamina costs %s%% cheaper per point (up to %d%%), and one extra dodge invulnerability frame per %d points (up to %d). Powers Precision weapons.
+[b]Spirit[/b]: the Super gauge fills %d%% faster per point and holds %s more gauge points per point (%s of a bar), so it can go past %d bars. Powers Spirit weapons.
+[b]Dexterity[/b]: attacks and Specials %s%% faster per point, and you walk %s%% faster per point. Only startup and recovery frames get shorter: active frames, and so hits and cancel windows, stay the same. Supers, Ultimates, parries and blocks aren't sped up.
+[b]Endurance[/b]: +%d max Stamina and +%s Stamina per second per point.
+[b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor and weapons (both sets) you can wear; heavier armor protects more. You start with %d, plus %d per level.""" % [
+		r.percents[0], r.thresholds[0], r.percents[1], r.thresholds[1], r.percents[2], r.thresholds[2], r.percents[3],
+		_milli(r.effective_milli(20)), _milli(r.effective_milli(60)),
+		_milli(r.melee_bonus_milli_per_point),
+		r.mana_per_point, _milli(r.mana_regen_milli_per_point),
+		_num(r.stamina_cost_cut_per_point / 10.0, 1), r.stamina_cost_cut_cap / 10,
+		r.points_per_dodge_iframe, r.dodge_iframes_cap,
+		r.super_gain_percent_per_point, _milli(r.super_capacity_milli_per_point), bars_per_point, c.super_bars,
+		_num(r.action_speed_per_point / 10.0, 1), _num(r.move_speed_per_point / 10.0, 1),
+		r.stamina_per_point, _milli(r.stamina_regen_milli_per_point),
+		r.carry_capacity_per_point, r.base_carry_capacity, r.carry_capacity_per_level]
+
+
+static func _power(r: StatRules, h: Color) -> String:
+	return _section("Weapons and Power", h) + """[b]Weapon types[/b]: a weapon is Melee, Ranged, Magic or Holy, or several of them (a throwing axe can be Melee and Ranged). Its types decide which Skills it lets you use.
+[b]Base damage[/b]: every weapon has one. Its attacks deal a percent of it (a light less than 100%%, a medium about 100%%, a heavy more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
+[b]Scaling[/b]: each weapon scales with one or two stats. A scaling of 100 in Strength means +1%% damage per effective Strength point. Two-handed weapons get +%d%% scaling on top.
+[b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your held weapons' scaling with your stats, whatever their types. With a weapon in each hand, the two are averaged, each weighted by your points in the stats it scales with, so a weapon you have few points for counts less. Your Power is shown in the Training Room's Character tab.
+[b]Neutral Skills[/b] ignore Power: they have their own damage and scaling.""" % [
+		r.two_handed_scaling_percent - 100]
+
+
+static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
+	# The worked example, computed with the real rules and data.
+	var s := FighterStats.new()
+	s.strength = EXAMPLE_STRENGTH
+	var hands: Array[WeaponData] = [WAR_HAMMER]
+	var power := r.power(hands, s)
+	var flat := r.melee_bonus_milli(s) if WAR_HAMMER.melee else 0
+	var medium := WAR_HAMMER.medium_attack
+	var base := WAR_HAMMER.attack_damage(medium) * 1000 + flat * medium.damage_percent / 100
+	var hit := base * (10000 + power) / 10000
+	var armored := hit * c.defense_scale / (c.defense_scale + EXAMPLE_DEFENSE)
+	var spell := EXAMPLE_SPELL * 1000 * (10000 + power) / 10000
+	return _section("How damage is calculated", h) + """[b]Attacks[/b] (your weapon's light, medium and heavy, and Melee and Ranged Skills):
+    (weapon base damage + Strength bonus) × attack percent × (1 + Power)
+The Strength bonus only goes on Melee weapons, on their melee hits. A staff's swing or a bow's shot gets none.
+[b]Spells[/b] (Magic and Holy Skills) use their own base damage instead of the weapon's. The weapon only brings its Power:
+    spell damage × (1 + Power)
+[b]Then defenses[/b]: Armor cuts what's left, then the Barrier soaks it, then Health takes the rest.
+
+[b]Example[/b]: %d Strength counts as %s and gives a %s (scaling %d Strength) a Power of +%s%% and a Strength bonus of +%s. Its medium (%d%% of %d) deals (%d + %s) × %d%% × %s = %s. Against %d Armor that becomes %s. A %d damage spell cast with the same Power deals %s.
+[b]Super gauge and Mana[/b] are counted on the damage actually dealt.""" % [
+		EXAMPLE_STRENGTH, _milli(r.effective_milli(EXAMPLE_STRENGTH)), WAR_HAMMER.display_name,
+		WAR_HAMMER.scaling.strength, _num(power / 100.0, 2), _milli(flat),
+		medium.damage_percent, WAR_HAMMER.damage, WAR_HAMMER.damage, _milli(flat), medium.damage_percent,
+		_num((10000 + power) / 10000.0, 4), _num(hit / 1000.0, 1),
+		EXAMPLE_DEFENSE, _num(armored / 1000.0, 1), EXAMPLE_SPELL, _num(spell / 1000.0, 1)]
+
+
+static func _defenses(c: SimConfig, r: StatRules, h: Color) -> String:
+	var cut := 100 - 100 * c.defense_scale / (c.defense_scale + EXAMPLE_DEFENSE)
+	return _section("Defenses", h) + """Defenses come from armor, not stats. Each armor type needs points in its stat to work: below the requirement a piece gives nothing (but still weighs). Heavier pieces give more.
+[b]Armor[/b] (Plate armor, needs Strength): cuts every hit. Damage taken is multiplied by %d / (%d + Armor), so %d Armor takes about %d%% off. The most reliable defense, and the heaviest.
+[b]Barrier[/b] (Arcane armor, needs Intelligence): a shield on top of your Health, the violet band over the Health bar. Hits empty it first. After %s seconds without taking damage it refills, full in %s seconds. A hit bigger than what's left breaks it and the rest goes into Health, so it soaks pokes, not big hits.
+[b]Glancing Blows[/b] (Duelist armor, needs Precision; coming later): part of the damage you take turns gray. Gray Health drains away fast, but hitting back wins it back.
+[b]Health regeneration[/b] (Vestments, needs Spirit; coming later): more Health that keeps coming back, even mid-fight. Good against small hits, weak against bursts.
+Hybrid armor (coming later) needs two stats and gives both defenses at about half strength.
+[b]Blocked or parried hits[/b] deal no damage at all.""" % [
+		c.defense_scale, c.defense_scale, EXAMPLE_DEFENSE, cut,
+		_num(r.barrier_delay_ticks / 60.0, 1), _num(r.barrier_refill_ticks / 60.0, 1)]
+
+
+static func _frame_data(c: SimConfig, h: Color) -> String:
+	var light := FISTS_LIGHT
+	var heavy := FISTS_HEAVY
+	var light_hit := light.hitstun - _frames_after_contact(light)
+	var light_block := light.blockstun - _frames_after_contact(light)
+	var heavy_hit := heavy.hitstun - _frames_after_contact(heavy)
+	return _section("Frame data", h) + """The game runs at 60 frames per second, and everything except walking is an [b]action[/b] measured in frames: attacks, Skills, parries, blocks, dodges, even switching weapons.
+[b]Startup (SF)[/b]: frames before the action does anything. The shorter, the harder to react to.
+[b]Active (AF)[/b]: frames where it does its thing: the attack can hit, the parry catches, the dodge is invulnerable.
+[b]Recovery (RF)[/b]: frames after that, before you can act again. This is when you're open.
+Written [b]SF / AF / RF[/b]: the Fists light is %s, their heavy %s.
+[b]Hitstun[/b] and [b]blockstun[/b]: how long the target can't act after being hit or blocking.
+[b]Frame advantage[/b]: who can act first once a hit is over: the target's hitstun (or blockstun) minus the attacker's frames left. Plus means you act first, minus means they do. The Fists light is %s on hit and %s on block; the heavy is %s on hit.
+[b]Punish[/b]: hitting someone during their recovery, or while they're at a big disadvantage. [b]Safe[/b]: an attack the opponent can't punish after blocking or parrying it.
+[b]Hitstop[/b]: the short freeze when a hit lands, which gives it weight. Buttons pressed during it still count.
+[b]Input buffer[/b]: press an action up to %d frames before you're allowed (the dodge up to %d) and it comes out on the first frame it can.
+[b]Link[/b]: a new attack that starts after the last one ended and still hits while the target is in hitstun. It needs enough advantage: the Fists heavy (%s) links into a light (%d startup) at point blank.
+[b]Cancel[/b]: cutting an action short to start another. An attack that whiffs can't be canceled, except into the Ultimate. The cancels:
+    • on hit, an attack cancels into a dodge
+    • a heavy cancels into a Special or a Super
+    • a Super pressed during another action's startup replaces it, and its cost is given back
+    • a dodge cancels into a Super at any time, and into a dash attack (the medium) in its last %d frames
+    • anything cancels into the Ultimate, even a whiff
+[b]Gatling[/b]: a chain made by repeating the button that started it during the active frames, on contact: light, light, light gives light → medium → heavy, and medium, medium gives medium → heavy. Every attack after the first costs %d%% more Stamina. A chain keeps the poise of its first hit.
+[b]Combo[/b]: hits landing while the target is still in hitstun, counted on screen as "N HITS".
+[b]Invulnerable frames (i-frames)[/b]: frames where attacks pass through you, shown by a white tint.""" % [
+		_sf_af_rf(light), _sf_af_rf(heavy), _signed(light_hit), _signed(light_block), _signed(heavy_hit),
+		c.input_buffer_frames_early, c.dodge_buffer_frames_early,
+		_signed(heavy_hit), light.startup, c.dash_attack_window_frames, c.gatling_stamina_percent - 100]
+
+
+static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
+	return _section("Parry, block and dodge", h) + """[b]Parry[/b] (every weapon but shields): a short window that stops a hit. Fists: %s. A successful parry makes you immune for %d frames after its blockstun, so you can counter-attack and nothing can trade with you. A parry doesn't push the attacker away: they're left right in front of you.
+[b]Block[/b] (shields): hold to keep the shield up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the medium attack, invulnerable during its startup) or a dodge.
+[b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). Precision adds invulnerable frames, taken from its recovery. Projectiles pass through a dodging fighter.
+[b]Dash attack[/b]: press the medium attack in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
+		_sf_af_rf(FISTS_PARRY), c.parry_immunity_frames, _sf_af_rf(DODGE), c.dash_attack_window_frames]
+
+
+static func _poise(c: SimConfig, h: Color) -> String:
+	return _section("Poise, push and status effects", h) + """[b]Poise[/b]: how hard an attack staggers. From weakest to strongest: light, medium, heavy, super, ultimate. Players flinch from everything; tougher enemies ignore weaker hits: a Champion flinches from medium and up, an Elite from heavy and up, a Boss only from Ultimates.
+[b]Push[/b]: each attack pushes the target back (or pulls it in) on hit and block, never on a parry. You don't get pushed off a target pinned against a wall, so walls are where big combos happen.
+[b]Proximity lock[/b]: there's no lock-on, but a light attack turns you toward a close opponent. Other attacks go where the stick points.
+[b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] (Chilled): you walk slower and your attacks and Specials take longer. [b]Root[/b]: you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. [b]Damage over time[/b] (Burning, Poisoned, Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
+		c.root_immunity_frames, c.status_rank_cut_percent]

@@ -1,0 +1,46 @@
+extends SceneTree
+## Headless tests for the Info screen's Glossary. Run with:
+##   godot --headless --path . --script res://tests/test_glossary.gd
+
+const Glossary := preload("res://scripts/game/glossary.gd")
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	var text := Glossary.text(CONFIG, Color.WHITE)
+	if OS.get_cmdline_user_args().has("--print"):
+		print(text)
+	# Every topic the player asked about is covered.
+	for term in ["Skills", "Specials", "Supers", "Ultimates", "Super gauge", "Strength", "Intelligence",
+			"Precision", "Spirit", "Dexterity", "Endurance", "Carry Weight", "Power",
+			"How damage is calculated", "Armor", "Barrier", "Glancing Blows", "Health regeneration",
+			"Frame data", "Startup (SF)", "Active (AF)", "Recovery (RF)", "Frame advantage", "Link",
+			"Gatling", "Cancel", "Poise"]:
+		_check(text.contains(term), "mentions %s" % term)
+	# The numbers come from the data, not the text.
+	var r: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	_check(text.contains("level %d" % r.max_level), "max level from StatRules")
+	_check(text.contains("multiplied by %d / (%d + Armor)" % [CONFIG.defense_scale, CONFIG.defense_scale]),
+		"armor formula from SimConfig")
+	# Every format placeholder was filled.
+	for placeholder in ["%d", "%s", "%%"]:
+		_check(not text.contains(placeholder), "no leftover %s" % placeholder)
+	# The Fists light: 4 / 3 / 6 with 10 hitstun is +2 on hit.
+	var light: ActionData = Glossary.FISTS_LIGHT
+	var advantage := light.hitstun - (light.active - 1 + light.recovery)
+	_check(text.contains("light is %s on hit" % Glossary._signed(advantage)), "light advantage")
+
+	if _failures.is_empty():
+		print("test_glossary: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			print("FAILED: ", f)
+		quit(1)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
