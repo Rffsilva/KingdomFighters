@@ -18,7 +18,7 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 - **Armor rarity only sets gem slots.** It never changes defense or weight.
 - **Integers only.** Every tunable number is data.
 - **Symmetric**: nothing is player-only. Any fighter (the Brigand included) can use any content.
-- **Every weapon has one or more types** (Melee, Ranged, Magic, Holy): one per scaling it sets (`melee_scaling`, `ranged_scaling`, `magic_scaling`, `holy_scaling`), and a `weight`. **Every Special, Super and Ultimate has a type** (`required_class`: Melee, Magic, Holy, Ranged) or is Neutral (with its own `own_scaling`, or none); its follow-ups share it. Typed Skills add both hands' scalings of their type when dual wielding.
+- **Every weapon has one or more types** (Melee, Ranged, Magic, Holy: the flags `melee`, `ranged`, `magic`, `holy`), **one** `scaling` and a `weight`. **Every Special, Super and Ultimate has a type** (`required_class`: Melee, Magic, Holy, Ranged) or is Neutral (with its own `own_scaling`, or none); its follow-ups share it. Attacks and typed Skills scale with Power, both hands' scalings stat-weighted, whatever their types.
 - **Every Special, Super and Ultimate has stat requirements** (`requires_*`, see [archetypes.md](../design/soft-classes/archetypes.md#requirement-tiers) for the tiers). Shown, not enforced by the sim yet.
 
 ## Combo rules to check
@@ -195,23 +195,23 @@ The Lash goes past the reach soft range on purpose (whips are the long-reach fam
 The Ritual Daggers are the fastest family (light SF and RF below the Fists'): the stab is +6 on hit, paid for with the lowest damage and the shortest reach.
 
 ### Stat scaling and weight (**Proposed**, per weapon)
-| Weapon | Scaling per type (100 = +1% damage per effective point) | Weight |
+| Weapon | Scaling, one per weapon (100 = +1% damage per effective point) | Weight |
 |---|---|---|
 | Fists, Club, Spear, Round Shield, War Hammer, Greatmaul | Melee: Str 100 | 0, 5, 6, 5, 6, 14 |
 | Staff | Magic: Int 100, Prec 20 | 4 |
 | Wand | Magic: Int 100, Prec 20 | 1 |
 | Catalyst | Magic: Int 100, Prec 20 | 2 |
-| Sacred Mace | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
+| Sacred Mace | Melee and Holy: Str 50, Spirit 50 | 5 |
 | Hunting Bow | Ranged: Prec 100, Dex 30 | 3 |
 | Silverthorn Rapier, Wasp Hand Crossbow, Galewing Recurve | Ranged: Prec 100, Dex 30 | 3, 4, 3 |
 | Penitent's Lash, Sunward Seal, Sceptre of the Last Rite | Holy: Spirit 80, 120, 100 | 2, 1, 5 |
-| Litany Scroll, Codex of Ages | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 | 1, 2 |
+| Litany Scroll, Codex of Ages | Magic and Holy: Int 60, Spirit 60 | 1, 2 |
 | Rimeblood Kris (Ritual Dagger) | Ranged and Magic: Int 60, Prec 60 | 1 |
 | Gloamfrost Spellblade (Spellblade, 2H) | Ranged and Magic: Int 60, Prec 60 | 7 |
 
-- A type's scaling keeps a total weight of about 100–130 unless the weapon is meant to stand out. Two-handed weapons get **+20%** on top (the Staff's 120 counts as 144), and dual wielding **averages** the two hands (weighted by the wielder's points in each weapon's stats), so two one-handers never out-scale their better hand.
+- A weapon's scaling keeps a total weight of about 100–130 unless the weapon is meant to stand out. Two-handed weapons get **+20%** on top (the Staff's 120 counts as 144), and dual wielding **averages** the two hands (weighted by the wielder's points in each weapon's stats), so two one-handers never out-scale their better hand.
 - Weight grows with size: light one-handers 1–4, one-handed weapons and shields 5–6, Colossal Weapons 14.
-- A weapon's own attacks use its first type's scaling unless `scaling_type` names another.
+- Every attack and typed Skill scales with the wielder's **Power**: both hands' scalings, stat-weighted (2026-10-16).
 - Neutral Skills that deal damage scale with their own `own_scaling` (Stomp, Boulder Toss, Rage Grab: Str 100); Neutral Skills without it don't scale.
 
 ### Shields
@@ -530,10 +530,10 @@ The medium tier: 20 defense for 28 weight (2× leather's defense for about 2.5×
 ## Druid preset (2026-10-15, **Proposed**)
 The Druid's weapons, Skills and armor, for comparing later content against. Full descriptions in [skills.md](../design/skills.md#druid-preset-strength--intelligence) and [equipment-and-loot.md](../design/equipment-and-loot.md#druid-weapons-thornroot-cudgel-and-elderthorn-spear).
 
-| Weapon | Scaling per type | Weight |
+| Weapon | Scaling (one per weapon) | Weight |
 |---|---|---|
-| Thornroot Cudgel (Club move set, 1H, base 13) | Melee: Str 60, Int 60. Magic: Str 60, Int 60 | 5 |
-| Elderthorn Spear (Spear move set, 2H, base 15) | Melee: Str 60, Int 60. Magic: Str 60, Int 60 | 6 |
+| Thornroot Cudgel (Club move set, 1H, base 13) | Melee and Magic: Str 60, Int 60 | 5 |
+| Elderthorn Spear (Spear move set, 2H, base 15) | Melee and Magic: Str 60, Int 60 | 6 |
 
 | Special | SF / AF / RF | Mana | Stamina | Damage | Poise | Notes | Requires |
 |---|---|---|---|---|---|---|---|

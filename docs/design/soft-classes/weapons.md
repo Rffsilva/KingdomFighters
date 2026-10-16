@@ -1,6 +1,6 @@
 # Weapons
 
-Part of the [Soft Class System](README.md). Every weapon **belongs to one stat or one hybrid** (its family and design identity) and has one or more **weapon types** (Melee, Ranged, Magic, Holy), **each with its own stat scaling**.
+Part of the [Soft Class System](README.md). Every weapon **belongs to one stat or one hybrid** (its family and design identity) and has one or more **weapon types** (Melee, Ranged, Magic, Holy) and **one stat scaling** that converts into the wielder's **Power** (decided 2026-10-16).
 
 ## Damage and scaling (decided and built 2026-10-14)
 > Replaces the per-move damage numbers. Built in `CombatSim.hit_damage_milli`; every knob is data (see "Built" at the end of this section).
@@ -9,13 +9,13 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 - **Attacks** (a weapon's light, medium and heavy, and Melee and Ranged Skills) take the **weapon's damage** as their base.
   - **Each attack sets what percent of its weapon's damage it deals** (a variable on the attack). **Defaults: light 60%, medium 100%, heavy 150%.** An attack Skill sets its own percent too (e.g. Lunge 120%, **Proposed**).
 - **Spells** (Magic and Holy Skills) ignore the weapon's damage and use their **own base damage**. The weapon is the catalyst: only its scaling counts.
-- **Scaling is a percent increase** on that base: each weapon has, per type, a scaling per stat point. A Strength scaling of 2 with 20 Strength gives **+40%** to every attack and Skill used with that weapon. Same for Intelligence, Precision and Spirit.
+- **Scaling is a percent increase** on that base: each weapon has **one scaling** (stat weights), whatever its types, and it turns into **Power**. A Strength scaling of 2 with 20 Strength gives **+40%** to every attack and Skill used with that weapon. Same for Intelligence, Precision and Spirit.
   - **Proposed**: diminishing returns still apply, so 20 Strength counts as 24 and gives +48%.
 - **How this keeps casters and fighters apart**: a caster weapon has a **low base damage** (a Wand: 5) and its spells have **high base damages** (e.g. 40). With +40% scaling, the Wand's medium deals 7 and a 40 spell deals 56. Melee and Ranged weapons have **higher base damages**, and since their Skills are mostly attacks, those Skills inherit it. Holy weapons and Spirit work like Magic and Intelligence.
 - **Strength's flat bonus is added to the weapon's base damage** (decided 2026-10-14), so it grows with the attack's percent and the scaling like the rest of the base (a light gets 60% of it, a heavy 150%). It goes on the melee hits of attacks; spells don't use the weapon's damage, so they get none.
 - **Formula**: `attack = (weapon damage + Strength bonus on melee hits) × attack percent × (1 + scaling)`, `spell = spell damage × (1 + scaling)`, then armor. The scaling is the character's **Power** (below) for every attack and typed Skill.
 - **Power** (decided 2026-10-16): a stat on the character, **the scaling bonus of everything it deals**: the weapons' light, medium and heavy attacks and every typed Skill (Melee, Ranged, Magic, Holy). The user: "damage is calculated by base damage of what you are doing times the power". Both hands count, **whatever their types**: a War Hammer and a Hand Crossbow both feed a Ranged Skill's scaling, even though only the crossbow is Ranged. A Skill still only needs one hand of its type to be used.
-  - Each hand brings its scaling bonus, **every stat it scales with counted**: a Flail with Strength 60 and Spirit 60, wielded with 20 Strength and 10 Spirit, gives 20 × 60 + 10 × 60 (after diminishing returns). The hands combine with the stat-weighted average below. A weapon whose types scale differently (only the Sacred Mace: Melee Str 50 / Spi 50, Holy Spi 100) brings its higher one.
+  - Each hand brings its weapon's scaling bonus, **every stat it scales with counted**: a Flail with Strength 60 and Spirit 60, wielded with 20 Strength and 10 Spirit, gives 20 × 60 + 10 × 60 (after diminishing returns). The hands combine with the stat-weighted average below.
   - Melee and Ranged Skills still take their **base** from the held weapons of their type (both hands' bases averaged the same way when both are of its type), then multiply it by `1 + Power`. Spells: `spell damage × (1 + Power)`.
   - A weapon's own moves (light, medium, heavy): that weapon's base × the attack's percent × `1 + Power` (since 2026-10-16, second entry). Neutral Skills keep their own scaling.
   - Built: `StatRules.power`, `CombatSim.power`; shown in the Training Room's Character tab and each preset's summary.
@@ -38,32 +38,29 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 ## Weapon types (decided 2026-10-14)
 - **Four weapon types**: **Melee, Ranged, Magic, Holy**. They are the mechanical damage categories. The 10 damage types (Blunt, Fire, Ice, ...) are **not a mechanic and no longer belong to an archetype** (2026-10-15): they're the look of individual Skills (see [damage-types.md](damage-types.md)).
 - **A weapon has one or more types.** A throwing axe can be **Melee and Ranged**; a flail can be **Melee and Holy**.
-- **Each type on a weapon has its own scaling** (stat weights). The weapon carries the scaling of every type it has. Example, a **Flail** (Melee and Holy, a Strength / Spirit hybrid), **Proposed** weights:
-  - **Melee scaling**: 60 × Strength + 60 × Spirit.
-  - **Holy scaling**: 60 × Spirit + 60 × Strength.
-- **Melee and Ranged** scaling power the weapon's **attacks** (weapon attacks and Melee or Ranged Skills).
-- **Magic and Holy** scaling power **spells**, like staves and seals in Elden Ring: the weapon is the catalyst, and a spell's damage comes from the catalyst's Magic or Holy scaling, never from the weapon's attack damage.
+- **A weapon has one scaling, not one per type** (decided 2026-10-16; replaces "each type has its own scaling" from 2026-10-14). All of it converts into Power, which scales every attack and Skill. Types only decide which Skills the weapon unlocks. Example, a **Flail** (Melee and Holy, a Strength / Spirit hybrid): scaling 60 × Strength + 60 × Spirit, so 20 Strength and 10 Spirit give 20 × 60 + 10 × 60 (after diminishing returns).
+- **Melee and Ranged** Skills are **attacks** (they use the weapon's damage); **Magic and Holy** Skills are **spells**, like staves and seals in Elden Ring: their own base damage, never the weapon's. Both scale with Power.
 - **Skills** have the same four types plus **Neutral** (see [archetypes.md](archetypes.md#skill-types-decided-2026-10-14)):
 
 | Skill type | Kind | Needs in hand | Damage from |
 |---|---|---|---|
-| **Melee** | Attack | A Melee weapon | That weapon's damage and Melee scaling |
-| **Ranged** | Attack | A Ranged weapon | That weapon's damage and Ranged scaling |
-| **Magic** | Spell | A Magic weapon | The Skill's own base, with the weapon's Magic scaling |
-| **Holy** | Spell | A Holy weapon | The Skill's own base, with the weapon's Holy scaling |
+| **Melee** | Attack | A Melee weapon | That weapon's damage, × (1 + Power) |
+| **Ranged** | Attack | A Ranged weapon | That weapon's damage, × (1 + Power) |
+| **Magic** | Spell | A Magic weapon | The Skill's own base, × (1 + Power) |
+| **Holy** | Spell | A Holy weapon | The Skill's own base, × (1 + Power) |
 | **Neutral** | Either | Nothing | The Skill's own base and its own stat scaling (e.g. a shout or a stomp scaling with Strength only) |
 
 - **Strength's flat melee bonus** (see [stats.md](stats.md)) joins the base damage of every melee hit of an attack (not spells).
-- **Built** (2026-10-14): `WeaponData` has `melee_scaling`, `ranged_scaling`, `magic_scaling` and `holy_scaling`. A weapon is of a type when that scaling is set. It also has a `weight` (see [equipment-and-loot.md](../equipment-and-loot.md)). Skills need a held weapon of their type (`ActionData.required_class`); Neutral Skills scale with their own `own_scaling` (none means no scaling).
+- **Built** (2026-10-16): `WeaponData` has one `scaling` (`StatScaling`) and the type flags `melee`, `ranged`, `magic` and `holy`. It also has a `weight` (see [equipment-and-loot.md](../equipment-and-loot.md)). Skills need a held weapon of their type (`ActionData.required_class`); Neutral Skills scale with their own `own_scaling` (none means no scaling).
 
 ### Basic attacks (decided 2026-10-14)
 - A weapon's own attacks (light, medium, heavy) **always start from the weapon's base damage** (each at its own percent, see "Damage and scaling" above).
-- **Each attack says which of its weapon's scalings it uses** (a field on the attack). Example: a bow whose light is an arrow uses the bow's Ranged scaling; a staff's melee light uses the staff's **Magic** scaling. Built as `ActionData.scaling_type`; left empty, an attack uses its weapon's first type (in the order Melee, Ranged, Magic, Holy).
+- **Each attack can say which type it is** (`ActionData.scaling_type`, e.g. a staff's melee light is Magic); left empty, it's the weapon's first type. It doesn't change the damage: every attack scales with Power.
 - **A weapon's types are what it has, not what its attacks look like.** A staff is **Magic only**, even though its light is a melee swing, so it **can't use Melee Skills**. Its swing still counts as a melee hit, so it gets Strength's flat bonus (decided).
 
 ### Two-handed weapons (decided 2026-10-14)
-- A two-handed weapon gets **+20% to all its scalings** (every type it has; a variable) and **+20% base damage** (decided 2026-10-15, not built yet). Built as `StatRules.two_handed_scaling_percent`. It gives up the flexibility of a second weapon or a shield for raw power.
-- Example: a two-handed weapon with Melee scaling 5 × Strength scales as 6 × Strength.
+- A two-handed weapon gets **+20% to its scaling** (a variable) and **+20% base damage** (decided 2026-10-15, not built yet). Built as `StatRules.two_handed_scaling_percent`. It gives up the flexibility of a second weapon or a shield for raw power.
+- Example: a two-handed weapon with scaling 5 × Strength scales as 6 × Strength.
 
 ### Dual wielding (decided 2026-10-14)
 - A Skill uses **both hands when both hold a weapon of its type**.

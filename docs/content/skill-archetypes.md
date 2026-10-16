@@ -24,8 +24,8 @@ A Skill's type decides what it needs in hand and what it scales with. **Pick it 
 | Scholar | Intelligence / Spirit | Tomes, Scrolls | Magic, Holy, Neutral |
 | Monk | Precision / Spirit | Spirit Fists, Scythes | Ranged, Holy, Neutral |
 
-- **Melee / Ranged** Skills are **attacks**: they use the held weapon's damage (`damage_percent`, e.g. 120) and its Melee or Ranged scaling. A weapon technique, a shot, a throw.
-- **Magic / Holy** Skills are **spells**: their own base `damage`, scaled by the held weapon's Magic or Holy scaling. A spell, a prayer, holy light.
+- **Melee / Ranged** Skills are **attacks**: they use the held weapon's damage (`damage_percent`, e.g. 120), scaled by the wielder's Power. A weapon technique, a shot, a throw.
+- **Magic / Holy** Skills are **spells**: their own base `damage`, scaled by the wielder's Power. A spell, a prayer, holy light.
 - **Neutral** Skills need no weapon and scale with their own `own_scaling` (a `StatScaling`): use the archetype's stats (pure: its stat at 100; hybrid: 60 and 60). A shout, a stomp, a body move, a dash.
 - A hybrid's Skill can be either of its types: pick the one the idea is (a Druid's thorn lash is Magic, a Druid's charging tackle is Melee).
 - Follow-ups (`next_action`) keep the Skill's type.

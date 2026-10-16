@@ -97,10 +97,10 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 As a status effect (`hit_status`), `move_speed_percent` and `action_speed_percent` below 100 slow the target down (Slow), and `duration` is cut on higher ranks.
 
 ## WeaponData (`scripts/sim/weapon_data.gd`)
-`id` (also the art folder `art/weapons/<id>/`), `display_name`, `damage` (base damage: its attacks deal `damage_percent` of it), `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored, and its scalings get `StatRules.two_handed_scaling_percent`), `is_shield` (off hand only; its defense is a BLOCK), `weight` (counts toward equip weight), `melee_scaling`, `ranged_scaling`, `magic_scaling`, `holy_scaling` (one `StatScaling` sub-resource per type; the weapon is of each type whose scaling is set, so set at least one), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
+`id` (also the art folder `art/weapons/<id>/`), `display_name`, `damage` (base damage: its attacks deal `damage_percent` of it), `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored, and its scaling gets `StatRules.two_handed_scaling_percent`), `is_shield` (off hand only; its defense is a BLOCK), `weight` (counts toward equip weight), `scaling` (one `StatScaling` sub-resource: it converts into the wielder's Power, see StatRules.power), `melee`, `ranged`, `magic`, `holy` (its types: set at least one), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
 
 ## StatScaling (`scripts/sim/stat_scaling.gd`)
-`strength`, `dexterity`, `endurance`, `intelligence`, `precision`, `spirit`: weights in hundredths of a percent per **effective** stat point (after diminishing returns, see StatRules; 100 = +1% damage per point). Damage = `base × (10000 + Σ effective stat × weight) / 10000`, before armor (two-handed: the bonus × 120%). Current weights: Melee Strength 100; Staff, Wand and Catalyst Magic Intelligence 100 + Precision 20; Sacred Mace Melee Str 50 + Spirit 50 and Holy Spirit 100; Hunting Bow Ranged Precision 100 + Dexterity 30. In a weapon `.tres`:
+`strength`, `dexterity`, `endurance`, `intelligence`, `precision`, `spirit`: weights in hundredths of a percent per **effective** stat point (after diminishing returns, see StatRules; 100 = +1% damage per point). Damage = `base × (10000 + Σ effective stat × weight) / 10000`, before armor (two-handed: the bonus × 120%). Example weights: War Hammer Strength 100; Staff, Wand and Catalyst Intelligence 100 + Precision 20; Sacred Mace Str 50 + Spirit 50; Hunting Bow Precision 100 + Dexterity 30. In a weapon `.tres`:
 
 ```
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
@@ -112,7 +112,8 @@ strength = 100
 [resource]
 ...
 weight = 5
-melee_scaling = SubResource("StatScaling_1")
+scaling = SubResource("StatScaling_1")
+melee = true
 ```
 
 A Neutral Skill's `own_scaling` is written the same way, as `own_scaling = SubResource("StatScaling_1")` in the ActionData.

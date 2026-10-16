@@ -230,7 +230,7 @@ func _init() -> void:
 		test_strength_scales_melee_damage,
 		test_class_skill_scales_with_its_weapon,
 		test_neutral_skill_uses_its_own_scaling,
-		test_weapon_types_have_their_own_scaling,
+		test_one_scaling_for_every_type,
 		test_dual_wielded_spells_average_both_scalings,
 		test_hands_combine_by_stat_weighted_average,
 		test_two_handed_weapons_get_more_scaling,
@@ -330,8 +330,8 @@ func _make_ai_sim(gap := 40, setup := func(_p: AiProfile): pass, passive := fals
 	brigand.ai = ai
 	# A Magic club as well, so it can use all its Supers (Super Fireball is Magic).
 	var magic_club: WeaponData = BRIGAND.weapon.duplicate()
-	magic_club.magic_scaling = magic_club.melee_scaling
-	magic_club.melee_scaling = null
+	magic_club.magic = true
+	magic_club.melee = false
 	brigand.off_hand = magic_club
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
@@ -344,17 +344,10 @@ func _make_ai_sim(gap := 40, setup := func(_p: AiProfile): pass, passive := fals
 ## Fists that count as a weapon of type `cls` only: same moves and scaling.
 func _fists_of_class(cls: ActionData.WeaponClass) -> WeaponData:
 	var w: WeaponData = FISTS.duplicate()
-	var sc := FISTS.melee_scaling
-	w.melee_scaling = null
-	match cls:
-		ActionData.WeaponClass.MELEE:
-			w.melee_scaling = sc
-		ActionData.WeaponClass.RANGED:
-			w.ranged_scaling = sc
-		ActionData.WeaponClass.MAGIC:
-			w.magic_scaling = sc
-		ActionData.WeaponClass.HOLY:
-			w.holy_scaling = sc
+	w.melee = cls == ActionData.WeaponClass.MELEE
+	w.ranged = cls == ActionData.WeaponClass.RANGED
+	w.magic = cls == ActionData.WeaponClass.MAGIC
+	w.holy = cls == ActionData.WeaponClass.HOLY
 	return w
 
 
@@ -3031,20 +3024,19 @@ func test_neutral_skill_uses_its_own_scaling() -> void:
 	_check(_damage_taken_milli(sim) == _scaled(_dmg(DASH), 5400), "with its own Precision scaling: +54%")
 
 
-func test_weapon_types_have_their_own_scaling() -> void:
-	# Sacred Mace: Melee (Strength 50 + Spirit 50) and Holy (Spirit 100). With
-	# Spirit only, Holy is its best type, so Power (its attacks and its Holy
-	# Skills alike) is +54%.
+func test_one_scaling_for_every_type() -> void:
+	# Sacred Mace: Melee and Holy, one scaling (Strength 50 + Spirit 50). Its
+	# attacks and its Holy Skills get the same Power: +27% at Spirit 50.
 	_check(MACE.has_type(ActionData.WeaponClass.MELEE) and MACE.has_type(ActionData.WeaponClass.HOLY),
 		"the Mace is Melee and Holy")
 	var light := MACE.light_attack
 	var sim := _class_sim(MACE, null, 20, [], {"spirit": 50})
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(light), 5400), "Mace light with Spirit 50: Power +54%")
+	_check(_damage_taken_milli(sim) == _scaled(_dmg(light), 2700), "Mace light with Spirit 50: Power +27%")
 	var pillar := _class_sim(MACE, null, 0, [HOLY_PILLAR], {"spirit": 50})
 	pillar.fighters[1].pos = Vector2i(100, 0) * CombatSim.UNITS_PER_PX
 	_run(pillar, HOLY_PILLAR.startup + HOLY_PILLAR.projectile.lifetime + 1, {0: [_input("x"), null]})
-	_check(_damage_taken_milli(pillar) == _scaled(_dmg(HOLY_PILLAR), 5400), "Holy Pillar with Spirit 50: +54%")
+	_check(_damage_taken_milli(pillar) == _scaled(_dmg(HOLY_PILLAR), 2700), "Holy Pillar with Spirit 50: +27%")
 
 
 func test_dual_wielded_spells_average_both_scalings() -> void:
@@ -3055,8 +3047,8 @@ func test_dual_wielded_spells_average_both_scalings() -> void:
 	var one := _class_sim(WAND, null, 100, [ARCANE_ORB], {"intelligence": 50})
 	_run(one, 90, {0: [_input("x"), null]})
 	var s := sim.fighters[0].stats
-	var wand := WAND.scaling_bonus(ActionData.WeaponClass.MAGIC, s, _rules())
-	var catalyst := CATALYST.scaling_bonus(ActionData.WeaponClass.MAGIC, s, _rules())
+	var wand := WAND.scaling_bonus(s, _rules())
+	var catalyst := CATALYST.scaling_bonus(s, _rules())
 	var orb_hits := _damage_taken_milli(one) / _scaled(_dmg(ARCANE_ORB), wand)
 	_check(orb_hits > 0 and _damage_taken_milli(one) == orb_hits * _scaled(_dmg(ARCANE_ORB), wand),
 		"the Wand alone: its own scaling per hit")
@@ -3072,14 +3064,14 @@ func test_hands_combine_by_stat_weighted_average() -> void:
 	# A Spirit catalyst next to the Wand: 50 Intelligence and 25 Spirit, so the
 	# Wand counts twice as much.
 	var spirit_catalyst: WeaponData = CATALYST.duplicate()
-	spirit_catalyst.magic_scaling = StatScaling.new()
-	spirit_catalyst.magic_scaling.spirit = 100
+	spirit_catalyst.scaling = StatScaling.new()
+	spirit_catalyst.scaling.spirit = 100
 	var stats := {"intelligence": 50, "spirit": 25}
 	var sim := _class_sim(WAND, spirit_catalyst, 100, [FIREBALL], stats)
 	_run(sim, 60, {0: [_input("x"), null]})
 	var s := sim.fighters[0].stats
-	var wand := WAND.scaling_bonus(ActionData.WeaponClass.MAGIC, s, rules)
-	var other := spirit_catalyst.scaling_bonus(ActionData.WeaponClass.MAGIC, s, rules)
+	var wand := WAND.scaling_bonus(s, rules)
+	var other := spirit_catalyst.scaling_bonus(s, rules)
 	var expected := _scaled(_dmg(FIREBALL), (wand * 50 + other * 25) / 75)
 	_check(_damage_taken_milli(sim) == expected, "Fireball: %d (got %d)" % [expected, _damage_taken_milli(sim)])
 
@@ -3125,7 +3117,7 @@ func test_attack_skills_take_the_weapon_damage() -> void:
 	var hands: Array[int] = []
 	for w in [WAR_HAMMER, SHIELD]:
 		var base: int = w.attack_damage(LUNGE) * 1000 + flat * LUNGE.damage_percent / 100
-		hands.append(base * (10000 + w.scaling_bonus(ActionData.WeaponClass.MELEE, dual.fighters[0].stats, dual.rules)) / 10000)
+		hands.append(base * (10000 + w.scaling_bonus(dual.fighters[0].stats, dual.rules)) / 10000)
 	_check(_damage_taken_milli(dual) == (hands[0] + hands[1]) / 2,
 		"War Hammer + Round Shield: the average of both hands (got %d)" % _damage_taken_milli(dual))
 
@@ -3139,18 +3131,22 @@ func test_power_combines_both_hands_whatever_their_types() -> void:
 	var sim := _class_sim(WAR_HAMMER, WASP_CROSSBOW, 70, [], {"strength": 40, "precision": 20})
 	var f := sim.fighters[0]
 	var rules := sim.rules
-	var hammer := WAR_HAMMER.scaling_bonus(ActionData.WeaponClass.MELEE, f.stats, rules)
-	var crossbow := WASP_CROSSBOW.scaling_bonus(ActionData.WeaponClass.RANGED, f.stats, rules)
+	var hammer := WAR_HAMMER.scaling_bonus(f.stats, rules)
+	var crossbow := WASP_CROSSBOW.scaling_bonus(f.stats, rules)
 	_check(sim.power(f) == (hammer * 40 + crossbow * 20) / 60,
 		"Power: (hammer × 40 + crossbow × 20) / 60 (got %d)" % sim.power(f))
 	var alone := _class_sim(WAR_HAMMER, null, 70, [], {"strength": 40, "precision": 20})
 	_check(alone.power(alone.fighters[0]) == hammer, "one weapon: its own scaling")
-	# A hybrid weapon brings its best type.
-	var both: WeaponData = WAR_HAMMER.duplicate()
-	both.ranged_scaling = StatScaling.new()
-	both.ranged_scaling.precision = 300
-	_check(rules.power([both], f.stats) == both.scaling_bonus(ActionData.WeaponClass.RANGED, f.stats, rules),
-		"a hand with two types: its best one")
+	# A weapon with two stats counts both (a Flail: Strength and Spirit).
+	var flail: WeaponData = WAR_HAMMER.duplicate()
+	flail.scaling = StatScaling.new()
+	flail.scaling.strength = 60
+	flail.scaling.spirit = 60
+	var s := FighterStats.new()
+	s.strength = 20
+	s.spirit = 10
+	_check(rules.power([flail], s) == (rules.eff(20) * 60 + rules.eff(10) * 60) / 1000,
+		"Flail at Str 20 / Spirit 10: 20 × 60 + 10 × 60, after diminishing returns")
 
 
 func test_weapon_attacks_scale_with_power() -> void:
@@ -3162,7 +3158,7 @@ func test_weapon_attacks_scale_with_power() -> void:
 	var f := sim.fighters[0]
 	var base: int = WAR_HAMMER.attack_damage(light) * 1000 + sim.rules.melee_bonus_milli(f.stats) * light.damage_percent / 100
 	var expected: int = base * (10000 + sim.power(f)) / 10000
-	_check(sim.power(f) != WAR_HAMMER.scaling_bonus(ActionData.WeaponClass.MELEE, f.stats, sim.rules),
+	_check(sim.power(f) != WAR_HAMMER.scaling_bonus(f.stats, sim.rules),
 		"the crossbow changes Power")
 	_check(_damage_taken_milli(sim) == expected, "hammer light: base × (1 + Power) = %d (got %d)" % [expected, _damage_taken_milli(sim)])
 
@@ -3353,7 +3349,7 @@ func test_holy_pillar_strikes_a_spot_ahead() -> void:
 
 func test_heal_restores_scaled_health() -> void:
 	var top := PLAYER.max_health
-	for entry in [[{}, 30, 50], [{"spirit": 50}, 30, 61], [{}, top - 5, top]]:
+	for entry in [[{}, 30, 50], [{"spirit": 50}, 30, 55], [{}, top - 5, top]]:
 		var sim := _class_sim(MACE, null, 0, [HEAL], entry[0])
 		var player := sim.fighters[0]
 		player.health_milli = entry[1] * 1000

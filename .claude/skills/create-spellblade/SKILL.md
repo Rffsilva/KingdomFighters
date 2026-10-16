@@ -31,7 +31,7 @@ A hybrid: every type scales with both stats equally, so it needs both. A user's 
 ## Family notes
 
 - **The only swords in the game** (2026-10-15: the Arming Sword is deleted). Any request for a sword lands here; say so if the user wanted a one-handed sword.
-- Its first type is Ranged (Melee, Ranged, Magic, Holy order): the slashes use Ranged scaling unless an attack sets `scaling_type`; the blade wave sets Magic.
+- Its first type is Ranged (Melee, Ranged, Magic, Holy order): the slashes are typed Ranged unless an attack sets `scaling_type`; the blade wave sets Magic.
 
 ## Steps
 

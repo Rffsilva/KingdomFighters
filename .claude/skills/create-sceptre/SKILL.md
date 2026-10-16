@@ -28,7 +28,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 ## Family notes
 
-- Its melee light uses the Holy scaling (`scaling_type`), like the Staff's jab uses Magic.
+- Its melee light is typed Holy (`scaling_type`), like the Staff's jab is Magic. Its damage scales with Power, like every attack.
 
 ## Steps
 

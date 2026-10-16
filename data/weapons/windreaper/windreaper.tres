@@ -12,11 +12,6 @@ script = ExtResource("9_scaling")
 precision = 60
 spirit = 60
 
-[sub_resource type="Resource" id="StatScaling_2"]
-script = ExtResource("9_scaling")
-precision = 60
-spirit = 60
-
 [resource]
 script = ExtResource("1_script")
 id = &"windreaper"
@@ -24,8 +19,9 @@ display_name = "Windreaper"
 damage = 15
 weight = 8
 two_handed = true
-ranged_scaling = SubResource("StatScaling_1")
-holy_scaling = SubResource("StatScaling_2")
+scaling = SubResource("StatScaling_1")
+ranged = true
+holy = true
 light_attack = ExtResource("2_light")
 medium_attack = ExtResource("3_medium")
 heavy_attack = ExtResource("4_heavy")
