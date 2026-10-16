@@ -57,15 +57,15 @@ The combinations stay on the same buttons in every preset: **A + X** Super 1, **
 
 | Action | Key |
 |---|---|
-| Move | W A S D |
-| Light / Medium / Heavy | J / L / I |
-| Parry | K |
+| Move | W A S D (they steer the menus too, like the arrows) |
+| Light / Medium / Heavy | J / K / L |
+| Parry | I |
 | Dodge | Space |
 | Specials (X / B / Y) | 1 / 2 / 3 |
-| Super 1 | Space + 1 (like A + X) |
-| Super 2 | 2 + 3 (like B + Y) |
-| Ultimate | J + L (like RB + LB) |
-| Switch weapon set | I + K (like RT + LT) |
+| Super 1 | Q |
+| Super 2 | E |
+| Ultimate | R |
+| Switch weapon set | L + I (like RT + LT: heavy + parry) |
 | Menu | Esc |
 
 ## Touch

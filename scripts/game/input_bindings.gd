@@ -49,20 +49,20 @@ const ACTIONS := [
 	["reset", "Reset positions"], ["step_frame", "Step one frame"],
 ]
 
+## The keys that steer the menus on top of the arrows: [ui action, key].
+const MENU_KEYS := [["ui_up", KEY_W], ["ui_down", KEY_S], ["ui_left", KEY_A], ["ui_right", KEY_D]]
+
 const DEFAULTS := {
 	Device.KEYBOARD: {
 		"move_up": ["k:%d" % KEY_W], "move_down": ["k:%d" % KEY_S],
 		"move_left": ["k:%d" % KEY_A], "move_right": ["k:%d" % KEY_D],
-		"light_attack": ["k:%d" % KEY_J], "medium_attack": ["k:%d" % KEY_L],
-		"heavy_attack": ["k:%d" % KEY_I], "defense": ["k:%d" % KEY_K],
+		"light_attack": ["k:%d" % KEY_J], "medium_attack": ["k:%d" % KEY_K],
+		"heavy_attack": ["k:%d" % KEY_L], "defense": ["k:%d" % KEY_I],
 		"dodge": ["k:%d" % KEY_SPACE],
 		# Same shape as the gamepad's RT + LT: heavy + defense.
-		"weapon_swap": ["k:%d" % KEY_I, "k:%d" % KEY_K],
+		"weapon_swap": ["k:%d" % KEY_L, "k:%d" % KEY_I],
 		"special_x": ["k:%d" % KEY_1], "special_b": ["k:%d" % KEY_2], "special_y": ["k:%d" % KEY_3],
-		# Same shapes as the gamepad: dodge + special 1, special 2 + special 3, light + medium.
-		"super_1": ["k:%d" % KEY_SPACE, "k:%d" % KEY_1],
-		"super_2": ["k:%d" % KEY_2, "k:%d" % KEY_3],
-		"ultimate": ["k:%d" % KEY_J, "k:%d" % KEY_L],
+		"super_1": ["k:%d" % KEY_Q], "super_2": ["k:%d" % KEY_E], "ultimate": ["k:%d" % KEY_R],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
 	Device.GAMEPAD: ARCADE,
@@ -321,7 +321,8 @@ func sim_input(state: Dictionary) -> SimInput:
 
 ## Godot's menus confirm with Enter or Space only: add the gamepad's A to
 ## confirm and B to back out, on every gamepad (a new event only matches
-## gamepad 0, and browsers often number a pad 1 or more).
+## gamepad 0, and browsers often number a pad 1 or more). W A S D steer the
+## menus too, like the arrows.
 static func add_gamepad_ui_buttons() -> void:
 	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
 		var event := InputEventJoypadButton.new()
@@ -329,6 +330,11 @@ static func add_gamepad_ui_buttons() -> void:
 		event.device = ALL_GAMEPADS
 		if not InputMap.action_has_event(pair[0], event):
 			InputMap.action_add_event(pair[0], event)
+	for pair in MENU_KEYS:
+		var key := InputEventKey.new()
+		key.physical_keycode = pair[1]
+		if not InputMap.action_has_event(pair[0], key):
+			InputMap.action_add_event(pair[0], key)
 
 
 ## Whether an input is held on `on_controller` (any gamepad for

@@ -18,6 +18,8 @@ func _init() -> void:
 		test_chord_first_input_still_fires_alone,
 		test_rebind_to_single_key,
 		test_keyboard_chord_rebind,
+		test_keyboard_default_layout,
+		test_wasd_steers_menus,
 		test_touch_buttons,
 		test_every_action_has_defaults,
 		test_triggers_together_switch_weapons,
@@ -92,8 +94,8 @@ func test_gamepad_and_keyboard_both_work() -> void:
 	var b := InputBindings.new()
 	var s := b.evaluate(_held([_b(JOY_BUTTON_X)]))
 	_check(s.light_attack.pressed, "X presses light")
-	s = b.evaluate(_held([_k(KEY_I)]))
-	_check(s.heavy_attack.pressed, "I presses heavy")
+	s = b.evaluate(_held([_k(KEY_L)]))
+	_check(s.heavy_attack.pressed, "L presses heavy")
 
 
 func test_chord_fires_and_swallows_its_second_input() -> void:
@@ -130,6 +132,34 @@ func test_keyboard_chord_rebind() -> void:
 	var s := b.evaluate(_held([_k(KEY_SHIFT), _k(KEY_U)]))
 	_check(s.ultimate.pressed, "Shift + U is the Ultimate")
 	_check(b.describe(K, "ultimate") == "Shift + U", "described (got %s)" % b.describe(K, "ultimate"))
+
+
+func test_keyboard_default_layout() -> void:
+	var b := InputBindings.new()
+	var expected := {
+		"move_up": [KEY_W], "move_left": [KEY_A], "move_down": [KEY_S], "move_right": [KEY_D],
+		"light_attack": [KEY_J], "medium_attack": [KEY_K], "heavy_attack": [KEY_L],
+		"defense": [KEY_I], "dodge": [KEY_SPACE],
+		"special_x": [KEY_1], "special_b": [KEY_2], "special_y": [KEY_3],
+		"super_1": [KEY_Q], "super_2": [KEY_E], "ultimate": [KEY_R],
+	}
+	for action in expected:
+		var codes: Array = expected[action].map(func(key: Key) -> String: return _k(key))
+		_check(b.binding(K, action) == codes, "%s on %s (got %s)" % [action, codes, b.binding(K, action)])
+	var s := b.evaluate(_held([_k(KEY_Q)]))
+	_check(s.super_1.pressed and not s.dodge.held, "Q alone is Super 1")
+	b = InputBindings.new()
+	s = b.evaluate(_held([_k(KEY_R)]))
+	_check(s.ultimate.pressed, "R is the Ultimate")
+
+
+func test_wasd_steers_menus() -> void:
+	InputBindings.add_gamepad_ui_buttons()
+	for pair in [["ui_up", KEY_W], ["ui_down", KEY_S], ["ui_left", KEY_A], ["ui_right", KEY_D]]:
+		var event := InputEventKey.new()
+		event.physical_keycode = pair[1]
+		event.pressed = true
+		_check(event.is_action_pressed(pair[0]), "%s is %s" % [OS.get_keycode_string(pair[1]), pair[0]])
 
 
 func test_touch_buttons() -> void:
@@ -180,8 +210,8 @@ func test_triggers_together_switch_weapons() -> void:
 	_check(s.weapon_swap.pressed, "RT + LT switches weapon set")
 	_check(not s.heavy_attack.pressed and not s.defense.pressed, "the chord swallows RT and LT")
 	b = InputBindings.new()
-	s = b.evaluate(_held([_k(KEY_I), _k(KEY_K)]))
-	_check(s.weapon_swap.pressed, "I + K on the keyboard")
+	s = b.evaluate(_held([_k(KEY_L), _k(KEY_I)]))
+	_check(s.weapon_swap.pressed, "L + I on the keyboard")
 
 
 func test_dpad_moves() -> void:
