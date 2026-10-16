@@ -8,11 +8,13 @@
 ## Acquisition (roguelike offers)
 - At each unlock, the player is **offered 3 random choices and picks 1** (3 is a variable). Offers are drawn from a pool, and each option's chance to appear comes from a **formula based on the character's stats**.
 
-| Unlock | Every | Total by level 60 | Rerolls (whole character life) |
+| Unlock | Every | Total by level 30 | Rerolls (whole character life) |
 |---|---|---|---|
-| **Special** | 3 levels | 20 | 5 |
-| **Super** | 5 levels | 12 | 2 |
-| **Ultimate** | 10 levels | 6 | 1 |
+| **Special** | 3 levels | 10 | 5 |
+| **Super** | 5 levels | 6 | 2 |
+| **Ultimate** | 10 levels | 3 | 1 |
+
+The cadence stayed the same when the max level went from 60 to 30 (2026-10-16), so the totals halved; still enough to fill both weapon sets (6 Specials, 4 Supers, 2 Ultimates). **Proposed**: keeping the cadence and the rerolls.
 
 ## Mentoring
 - Each character can **be mentored once** (a variable). Mentoring makes a **specific Special, Super or Ultimate appear** in the student's next offer of that type.
