@@ -3652,15 +3652,22 @@ func test_intelligence_and_endurance_raise_resources() -> void:
 
 
 func test_strength_bonus_is_melee_only() -> void:
-	# The Staff's melee light gets Strength's flat bonus; its bolt doesn't.
+	# Strength's flat bonus only adds to the base damage of Melee weapons: the
+	# Staff (Magic) gets none, on its melee swing or its bolt.
 	var light := STAFF.light_attack
 	var sim := _class_sim(STAFF, null, 20, [], {"strength": 50})
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(_damage_taken_milli(sim) == _dmg(light) * 1000 + 54 * _rules().melee_bonus_milli_per_point
-		* light.damage_percent / 100, "the staff swing: Strength's flat bonus, at the light's percent")
+	_check(_damage_taken_milli(sim) == _dmg(light) * 1000, "the staff swing: no Strength bonus (not a Melee weapon)")
 	var bolt := _class_sim(STAFF, null, 100, [FIREBALL], {"strength": 50})
 	_run(bolt, 60, {0: [_input("x"), null]})
 	_check(_damage_taken_milli(bolt) == _dmg(FIREBALL) * 1000, "the Fireball: no Strength bonus")
+	var hammer := WAR_HAMMER.light_attack
+	var melee := _class_sim(WAR_HAMMER, null, 20, [], {"strength": 50})
+	var f := melee.fighters[0]
+	_run(melee, hammer.startup + 1, {0: [_input("light"), null]})
+	var base: int = WAR_HAMMER.attack_damage(hammer) * 1000 + 54 * _rules().melee_bonus_milli_per_point * hammer.damage_percent / 100
+	_check(_damage_taken_milli(melee) == base * (10000 + melee.power(f)) / 10000,
+		"the hammer swing: Strength's flat bonus, at the light's percent")
 
 
 func test_precision_cuts_stamina_and_extends_dodge_iframes() -> void:

@@ -50,7 +50,7 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Gloamfrost Spellblade (Spellblade, two-handed) | Ranged and Magic | 12 | Ranged and Magic: Int 60, Prec 60 | 7 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
-- A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Its melee hits still get Strength's flat bonus.
+- A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Strength's flat bonus only goes to Melee weapons, so the Staff's jab gets none.
 - Two-handed weapons get +20% on their scalings, so the Staff out-scales the one-handed Wand and Catalyst. Dual wielded, two hands combine as a stat-weighted average (they don't add up).
 - Arrows and bolts don't start a gatling, but every weapon attack that fires one also has a short melee hitbox that does (decided 2026-10-14). Up close a bow or Catalyst chains like a melee weapon; from range its shots are separate.
 

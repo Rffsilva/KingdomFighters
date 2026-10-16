@@ -32,8 +32,8 @@ Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and 
 | `kind` | ATTACK, PARRY, DODGE or BLOCK (a shield's defense). |
 | `startup`, `active`, `recovery` | SF / AF / RF. Tick 0 is the first SF frame; the first AF frame is tick `startup`. |
 | `stamina_cost` | Paid in full when the action starts. 0 for Supers and Ultimates. |
-| `damage` | **Spells (Magic and Holy Skills) and Neutral Skills**: damage per hit at 0 stats. Scaled by the attacker's stats (see StatScaling), then reduced by armor (`× 70 / (70 + defense)`, `SimConfig.defense_scale`), then soaked by the target's Barrier. Neutral Skills add Strength's flat bonus to it on melee hits. Unused by attacks. |
-| `damage_percent` | **Attacks** (a weapon's own moves, Melee and Ranged Skills): percent of the weapon's `damage` each hit deals (rounded to whole points at 0 stats). Defaults for new attacks: light 60, medium 100, heavy 150; parries and guards 0. Strength's flat bonus joins the weapon's damage on melee hits before the percent; then the weapon's scaling and armor apply. A Skill with a weapon of its type in each hand averages the two hands (`StatRules.combine_hands`). |
+| `damage` | **Spells (Magic and Holy Skills) and Neutral Skills**: damage per hit at 0 stats. Scaled by the attacker's stats (see StatScaling), then reduced by armor (`× 70 / (70 + defense)`, `SimConfig.defense_scale`), then soaked by the target's Barrier. Unused by attacks. |
+| `damage_percent` | **Attacks** (a weapon's own moves, Melee and Ranged Skills): percent of the weapon's `damage` each hit deals (rounded to whole points at 0 stats). Defaults for new attacks: light 60, medium 100, heavy 150; parries and guards 0. Strength's flat bonus joins a Melee weapon's damage on melee hits before the percent (other weapons get none); then the weapon's scaling and armor apply. A Skill with a weapon of its type in each hand averages the two hands (`StatRules.combine_hands`). |
 | `hitstun`, `blockstun` | Frames the target is stunned on hit / on parry or block. |
 | `poise` | Which ranks flinch. Weapon attacks: light, medium, heavy by slot. Specials: light, medium or heavy. Supers: SUPER. Ultimates: ULTIMATE. |
 | `hitstop` | Frames both fighters freeze on contact (defender only if it flinches). Fists: 8 / 10 / 12. |
@@ -150,7 +150,7 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 | `base_carry_capacity` | 20 | Carry capacity at level 1 with no Carry Weight. |
 | `two_handed_scaling_percent` | 120 | Two-handed weapons get this percent of their scaling bonus (+20%). |
 | `dual_wield_bonus_percent` | 0 | Extra damage, in percent, when a Skill uses both hands (the parked dual wielding bonus). |
-| `melee_bonus_milli_per_point` | 125 | Strength: flat damage added to the base of melee hits (before the attack percent and scaling), in thousandths per effective point (+0.125). Only attacks and Neutral Skills that deal damage; not spells or projectiles. |
+| `melee_bonus_milli_per_point` | 125 | Strength: flat damage added to the base of melee hits (before the attack percent and scaling), in thousandths per effective point (+0.125). Only Melee weapons (their attacks and the Melee Skills they power); not other weapons, Neutral Skills, spells or projectiles. |
 | `mana_per_point`, `mana_regen_milli_per_point` | 4, 200 | Intelligence: max Mana, and Mana per second in thousandths (+0.2). |
 | `stamina_cost_cut_per_point`, `stamina_cost_cut_cap` | 8, 500 | Precision: Stamina cost cut in tenths of a percent (−0.8% per point, cap −50%). Also cuts a held block's drain. |
 | `points_per_dodge_iframe`, `dodge_iframes_cap` | 6, 6 | Precision: +1 dodge i-frame per 6 effective points, up to 6, taken from the start of the dodge's RF. |

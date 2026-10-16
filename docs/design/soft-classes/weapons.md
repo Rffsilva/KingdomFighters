@@ -12,7 +12,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 - **Scaling is a percent increase** on that base: each weapon has **one scaling** (stat weights), whatever its types, and it turns into **Power**. A Strength scaling of 2 with 20 Strength gives **+40%** to every attack and Skill used with that weapon. Same for Intelligence, Precision and Spirit.
   - **Proposed**: diminishing returns still apply, so 20 Strength counts as 24 and gives +48%.
 - **How this keeps casters and fighters apart**: a caster weapon has a **low base damage** (a Wand: 5) and its spells have **high base damages** (e.g. 40). With +40% scaling, the Wand's medium deals 7 and a 40 spell deals 56. Melee and Ranged weapons have **higher base damages**, and since their Skills are mostly attacks, those Skills inherit it. Holy weapons and Spirit work like Magic and Intelligence.
-- **Strength's flat bonus is added to the weapon's base damage** (decided 2026-10-14), so it grows with the attack's percent and the scaling like the rest of the base (a light gets 60% of it, a heavy 150%). It goes on the melee hits of attacks; spells don't use the weapon's damage, so they get none.
+- **Strength's flat bonus is added to the weapon's base damage** (decided 2026-10-14), so it grows with the attack's percent and the scaling like the rest of the base (a light gets 60% of it, a heavy 150%). It goes only on **Melee weapons** (decided 2026-10-16): the melee hits of their attacks and of the Melee Skills they power. Nothing else gets it: not other weapons' swings (a staff jab, a rapier thrust), Ranged Skills, spells or Neutral Skills.
 - **Formula**: `attack = (weapon damage + Strength bonus on melee hits) × attack percent × (1 + scaling)`, `spell = spell damage × (1 + scaling)`, then armor. The scaling is the character's **Power** (below) for every attack and typed Skill.
 - **Power** (decided 2026-10-16): a stat on the character, **the scaling bonus of everything it deals**: the weapons' light, medium and heavy attacks and every typed Skill (Melee, Ranged, Magic, Holy). The user: "damage is calculated by base damage of what you are doing times the power". Both hands count, **whatever their types**: a War Hammer and a Hand Crossbow both feed a Ranged Skill's scaling, even though only the crossbow is Ranged. A Skill still only needs one hand of its type to be used.
   - Each hand brings its weapon's scaling bonus, **every stat it scales with counted**: a Flail with Strength 60 and Spirit 60, wielded with 20 Strength and 10 Spirit, gives 20 × 60 + 10 × 60 (after diminishing returns). The hands combine with the stat-weighted average below.
@@ -28,7 +28,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
   - **The formula stays open to tinker with**: it lives in one place (`StatRules.combine_hands`), with a dual wielding damage bonus at 0% for now (`StatRules.dual_wield_bonus_percent`; see the parked bonus in [decisions.md](../../decisions.md#later)).
 - **Two-handed weapons keep +20% to all their scalings** (see below).
 - **Weapons have stat requirements to wield** (decided 2026-10-14): you can't use a weapon you have no stats for. _Replaces the earlier Proposed "no stat requirement to wield"._ Not built yet.
-- **Neutral Skills** keep their own damage and their own scaling (**Proposed**: Strength's flat bonus joins their base on melee hits, like an attack's).
+- **Neutral Skills** keep their own damage and their own scaling (Strength's flat bonus doesn't apply to them, decided 2026-10-16).
 - **Built** (2026-10-14):
   - `WeaponData.damage` is the weapon's base damage. **Proposed** starting values: each weapon's old medium damage (Fists, Club 12; War Hammer 14; Greatmaul 18; Spear, Sacred Mace 11; Hunting Bow 10; Round Shield, Staff, Wand, Catalyst 9), so lights and heavies kept their old numbers.
   - `ActionData.damage_percent` is an attack's percent of its weapon's damage: the weapon's own moves and Melee and Ranged Skills (parries and guards: 0). Attacks round the weapon part to whole points at 0 stats (`WeaponData.attack_damage`). Spells and Neutral Skills keep `ActionData.damage`. **Proposed** Skill percents were set so each Skill hits as hard as before with the weapon it was made for: Fists (12) for Melee Skills, the Greatmaul (18) for the Barbarian's second set, the Hunting Bow (10) for Ranged Skills. With a bigger weapon they now hit harder (a Lunge: 12 with Fists, 18 with the Greatmaul).
@@ -50,13 +50,13 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 | **Holy** | Spell | A Holy weapon | The Skill's own base, × (1 + Power) |
 | **Neutral** | Either | Nothing | The Skill's own base and its own stat scaling (e.g. a shout or a stomp scaling with Strength only) |
 
-- **Strength's flat melee bonus** (see [stats.md](stats.md)) joins the base damage of every melee hit of an attack (not spells).
+- **Strength's flat melee bonus** (see [stats.md](stats.md)) joins the base damage of the melee hits of Melee weapons only (not other weapons, spells or Neutral Skills).
 - **Built** (2026-10-16): `WeaponData` has one `scaling` (`StatScaling`) and the type flags `melee`, `ranged`, `magic` and `holy`. It also has a `weight` (see [equipment-and-loot.md](../equipment-and-loot.md)). Skills need a held weapon of their type (`ActionData.required_class`); Neutral Skills scale with their own `own_scaling` (none means no scaling).
 
 ### Basic attacks (decided 2026-10-14)
 - A weapon's own attacks (light, medium, heavy) **always start from the weapon's base damage** (each at its own percent, see "Damage and scaling" above).
 - **Each attack can say which type it is** (`ActionData.scaling_type`, e.g. a staff's melee light is Magic); left empty, it's the weapon's first type. It doesn't change the damage: every attack scales with Power.
-- **A weapon's types are what it has, not what its attacks look like.** A staff is **Magic only**, even though its light is a melee swing, so it **can't use Melee Skills**. Its swing still counts as a melee hit, so it gets Strength's flat bonus (decided).
+- **A weapon's types are what it has, not what its attacks look like.** A staff is **Magic only**, even though its light is a melee swing, so it **can't use Melee Skills**. Its swing gets no Strength flat bonus either, since that goes only to Melee weapons (decided 2026-10-16).
 
 ### Two-handed weapons (decided 2026-10-14)
 - A two-handed weapon gets **+20% to its scaling** (a variable) and **+20% base damage** (decided 2026-10-15, not built yet). Built as `StatRules.two_handed_scaling_percent`. It gives up the flexibility of a second weapon or a shield for raw power.

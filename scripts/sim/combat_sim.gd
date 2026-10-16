@@ -232,8 +232,8 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 ##   × (1 + Power);
 ## - spells (Magic and Holy Skills): the Skill's own damage × (1 + Power);
 ## - Neutral Skills: their own damage × (1 + their own scaling).
-## A `melee` hit adds Strength's flat bonus to the base of attacks and
-## Neutral Skills; spells get none.
+## A `melee` hit adds Strength's flat bonus to the base of attacks made with
+## a Melee weapon, and to nothing else.
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var flat_milli := rules.melee_bonus_milli(f.stats) if melee else 0
 	var own := weapon_with_move(f, a)
@@ -255,14 +255,16 @@ func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 		return 0
 	var bonus := scaling_bonus(f, a)
 	if c == ActionData.WeaponClass.NONE:
-		return (a.damage * 1000 + flat_milli) * (10000 + bonus) / 10000
+		return a.damage * 1000 * (10000 + bonus) / 10000
 	return _dual_wield(scaled_milli(a.damage, bonus), held_weapons(f).size())
 
 
 ## Attack `a`'s base damage (×1000) with weapon `w`, before scaling: its
-## percent of the weapon's damage, plus that percent of Strength's flat bonus.
+## percent of the weapon's damage, plus that percent of Strength's flat bonus
+## when `w` is a Melee weapon.
 func _attack_base_milli(w: WeaponData, a: ActionData, flat_milli: int) -> int:
-	return w.attack_damage(a) * 1000 + flat_milli * a.damage_percent / 100
+	var flat := flat_milli * a.damage_percent / 100 if w.melee else 0
+	return w.attack_damage(a) * 1000 + flat
 
 
 func _dual_wield(damage_milli: int, hands: int) -> int:
