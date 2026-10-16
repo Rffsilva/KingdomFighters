@@ -102,7 +102,7 @@ extends Resource
 
 @export_group("Glancing Blows")
 ## Duelist armor's Staggered damage: every interval it deals this percent of
-## what's left (at least the minimum, at most all of it) straight into Health.
+## what's left (at least the minimum, at most all of it), Barrier first.
 ## Dealing damage takes this percent of it (after the target's armor) off.
 @export var stagger_interval_ticks := 60
 @export var stagger_tick_percent := 10
