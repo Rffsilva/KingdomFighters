@@ -1,0 +1,39 @@
+class_name CharacterRoster
+extends RefCounted
+## The Characters screen's slots: up to SLOTS characters, each saved after
+## every level so a character can be levelled up over several visits. On the
+## web build user:// lives in the browser's storage.
+
+const SLOTS := 3
+const SAVE_PATH := "user://characters.json"
+
+## One entry per slot: a CharacterSheet, or null for an empty slot.
+var slots: Array = []
+var path := SAVE_PATH
+
+
+func _init(save_path := SAVE_PATH) -> void:
+	path = save_path
+	slots.resize(SLOTS)
+
+
+func load_saved() -> void:
+	slots.fill(null)
+	if not FileAccess.file_exists(path):
+		return
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary:
+		return
+	var saved: Array = data.get("slots", [])
+	for i in mini(saved.size(), SLOTS):
+		if saved[i] is Dictionary:
+			slots[i] = CharacterSheet.from_dict(saved[i])
+
+
+func save() -> void:
+	var out := []
+	for c in slots:
+		out.append(c.to_dict() if c else null)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify({"slots": out}, "\t"))

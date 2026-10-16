@@ -26,6 +26,16 @@ extends Resource
 ## Carry capacity at level 1 with no Carry Weight.
 @export var base_carry_capacity := 20
 
+@export_group("Skill unlocks")
+## A new Special, Super or Ultimate is offered every this many levels (see
+## docs/design/skills.md): levels 3, 6, ... for Specials, 5, 10, ... for
+## Supers, 10, 20, 30 for Ultimates.
+@export var special_every_levels := 3
+@export var super_every_levels := 5
+@export var ultimate_every_levels := 10
+## How many Skills each offer shows; the player picks one.
+@export var offer_choices := 3
+
 @export_group("Weapons")
 ## Two-handed weapons get this percent of their scalings (120 = +20%).
 @export var two_handed_scaling_percent := 120

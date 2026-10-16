@@ -20,6 +20,15 @@ The numbers in the Skill lists below are from when each Skill was built. The sta
 
 The cadence stayed the same when the max level went from 60 to 30 (2026-10-16), so the totals halved; still enough to fill both weapon sets (6 Specials, 4 Supers, 2 Ultimates). **Proposed**: keeping the cadence and the rerolls.
 
+### The offer roll (decided 2026-10-16, built on the Characters screen)
+The user's formula for which Skills appear in an offer (`scripts/game/skill_offers.gd`):
+1. List every Skill of the kind (Special, Super or Ultimate) the character can be offered, in the catalog's order, leaving out the ones already learned.
+2. Each Skill's **weight** is the character's points in the stats it requires, added up: Str 20 and Int 5 give a Str / Int Skill 25, a Str Skill 20 and a Spirit Skill 0 (out of the list).
+3. Going down the list, each Skill takes the next `weight` numbers: a first Skill of weight 20 holds 1 to 20, a second of weight 10 holds 21 to 30, and so on.
+4. Roll a number from 1 to the total; the Skill holding it is offered. Roll again without it until the offer has 3 (`StatRules.offer_choices`), so no Skill appears twice.
+
+**Proposed** (built): Skills whose requirements the character meets are rolled first; the rest of the list (weight above 0, requirements not met yet) only fills the offer when fewer than 3 qualify, so an early offer is never short. A character with no points in Strength, Intelligence, Precision, Spirit or Dexterity gets no offer. Rerolls aren't built yet.
+
 ## Mentoring
 - Each character can **be mentored once** (a variable). Mentoring makes a **specific Special, Super or Ultimate appear** in the student's next offer of that type.
 - Mentors can only pass on **Specials, Supers and Ultimates they unlocked themselves**.

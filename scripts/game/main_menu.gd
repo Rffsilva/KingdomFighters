@@ -1,6 +1,6 @@
 extends Control
 ## The title screen the game opens on: Tutorial, Training Room, Versus,
-## Online Versus, Settings and Info, with two tabs: What is Kingdom Fighters? (a
+## Online Versus, Characters (characters_screen.gd), Settings and Info, with two tabs: What is Kingdom Fighters? (a
 ## short pitch, then the longer description, from ABOUT_PITCH and ABOUT_TEXT)
 ## and the Glossary of the game's mechanics (Glossary).
 ## Settings rebinds the controls (ControlsPage). The controller that starts
@@ -17,6 +17,7 @@ const TUTORIAL := "res://scenes/tutorial.tscn"
 const TRAINING_ROOM := "res://scenes/training_room.tscn"
 const VERSUS := "res://scenes/versus.tscn"
 const ONLINE_VERSUS := "res://scenes/online_versus.tscn"
+const CHARACTERS := "res://scenes/characters.tscn"
 
 const ABOUT_PITCH := "Raise a family of fighters, send them out from your castle and watch each one grow from a blank shell into a legend. Punishing, deliberate combat with the frame data of a fighting game, roguelike Skill drafts, solo or with friends."
 const ABOUT_TEXT := """[b]A family, not a single hero[/b]
@@ -136,6 +137,8 @@ func _build_main() -> Control:
 		Versus.main_controller = _last_controller
 		get_tree().change_scene_to_file(VERSUS))
 	_menu_button(column, "Online Versus", _open_online)
+	_menu_button(column, "Characters",
+		func(): get_tree().change_scene_to_file(CHARACTERS))
 	_menu_button(column, "Settings", _show_settings)
 	_menu_button(column, "Info", _show_info)
 	return center
