@@ -21,7 +21,7 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var rank: Rank = Rank.NORMAL
 
 @export_group("Stats")
-## 1 to 60. Each level past 1 adds Health, Mana, Stamina and carry capacity
+## 1 to 30 (StatRules.max_level). Each level past 1 adds Health, Mana, Stamina and carry capacity
 ## (see StatRules) and stat points to spend.
 @export var level := 1
 ## The 4 combat stats (Strength, Intelligence, Precision, Spirit) and the 3

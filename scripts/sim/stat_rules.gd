@@ -13,6 +13,9 @@ extends Resource
 @export var percents: Array[int] = [120, 100, 75, 50]
 
 @export_group("Levels")
+## The highest level a fighter can reach (decided 2026-10-16). Levels past
+## it count as this one.
+@export var max_level := 30
 ## Stat points gained per level past level 1.
 @export var stat_points_per_level := 5
 ## What each level past level 1 adds on top of the fighter's base numbers.
@@ -105,16 +108,21 @@ func eff(points: int) -> int:
 
 # --- Totals for a fighter: base numbers + level + stats ---
 
+## Levels past level 1 that count, up to max_level.
+func levels_past_first(s: FighterStats) -> int:
+	return clampi(s.level, 1, max_level) - 1
+
+
 func max_health(s: FighterStats) -> int:
-	return s.max_health + health_per_level * (s.level - 1)
+	return s.max_health + health_per_level * levels_past_first(s)
 
 
 func max_mana(s: FighterStats) -> int:
-	return s.max_mana + mana_per_level * (s.level - 1) + eff(s.intelligence) * mana_per_point / 1000
+	return s.max_mana + mana_per_level * levels_past_first(s) + eff(s.intelligence) * mana_per_point / 1000
 
 
 func max_stamina(s: FighterStats) -> int:
-	return s.max_stamina + stamina_per_level * (s.level - 1) + eff(s.endurance) * stamina_per_point / 1000
+	return s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.endurance) * stamina_per_point / 1000
 
 
 func mana_regen_milli_per_second(s: FighterStats) -> int:
@@ -126,7 +134,7 @@ func stamina_regen_milli_per_second(s: FighterStats) -> int:
 
 
 func carry_capacity(s: FighterStats) -> int:
-	return (base_carry_capacity + carry_capacity_per_level * (s.level - 1)
+	return (base_carry_capacity + carry_capacity_per_level * levels_past_first(s)
 		+ eff(s.carry_weight) * carry_capacity_per_point / 1000)
 
 

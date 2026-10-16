@@ -121,7 +121,7 @@ A Neutral Skill's `own_scaling` is written the same way, as `own_scaling = SubRe
 `id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `armor_type` (NONE, PLATE or ARCANE), `requirement` (points needed in the type's stat: Plate Strength, Arcane Intelligence; below it the piece gives nothing, but its weight counts), `defense` (Plate and untyped pieces), `barrier` (Arcane pieces: max Barrier added), `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
 
 ## FighterStats stats (`scripts/sim/fighter_stats.gd`)
-`max_health`, `max_mana`, `max_stamina`, the regeneration numbers and `move_speed` are the **base** numbers (level 1, no stats). `level` (1 to 60), and the 7 stats `strength`, `intelligence`, `precision`, `spirit`, `dexterity`, `endurance`, `carry_weight`: 0 by default. What levels and stats add is in StatRules; the totals are on `FighterState` (`max_health()`, `max_mana()`, `max_stamina()`, `max_barrier()`).
+`max_health`, `max_mana`, `max_stamina`, the regeneration numbers and `move_speed` are the **base** numbers (level 1, no stats). `level` (1 to 30; higher counts as 30), and the 7 stats `strength`, `intelligence`, `precision`, `spirit`, `dexterity`, `endurance`, `carry_weight`: 0 by default. What levels and stats add is in StatRules; the totals are on `FighterState` (`max_health()`, `max_mana()`, `max_stamina()`, `max_barrier()`).
 
 `learned_specials`, `learned_supers`, `learned_ultimates`: every Skill the fighter learned on the way to its level (one Special every 3 levels, a Super every 5, an Ultimate every 10), equipped or not. Only shown (the Presets tab's "Also learned"); the Character tab can still equip any Skill.
 

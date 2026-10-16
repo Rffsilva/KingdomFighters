@@ -17,7 +17,7 @@ const ON_OFF := ["Normal", "Infinite"]
 const RANKS := ["Normal", "Champion", "Elite", "Boss"]
 ## The values the Character tab offers for each stat.
 const STAT_VALUES := [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
-const LEVEL_VALUES := [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+const LEVEL_VALUES := [1, 5, 10, 15, 20, 25, 30]
 const TrainingRoom := preload("res://scripts/game/training_room.gd")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const ControlsPage := preload("res://scripts/game/controls_page.gd")

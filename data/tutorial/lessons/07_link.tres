@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "A heavy that hits leaves you time to attack again. Land a heavy with {heavy_attack}, then press {light_attack} right as it ends to keep the combo going."
+instruction = "Some attacks stun the target for so long that you can hit it again with another attack once yours ends. These are called links. With the Fists, a heavy links into a light: land {heavy_attack}, then press {light_attack} right as it ends."
 goal = 1
 roles = Array[StringName]([&"light"])
 from_roles = Array[StringName]([&"free"])
