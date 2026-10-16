@@ -1,0 +1,60 @@
+# Skill design guide
+
+The philosophy behind every Skill (Specials, Supers and Ultimates) in Kingdom Fighters, written by the user (2026-10-16). It is the base for designing all the game's Skills, so they come out balanced and meaningful. The Skills themselves are listed in [skills.md](skills.md).
+
+## The Skill star chart
+
+![The Skill star chart: an octagon with eight axes (Range, Area, Hitstun, CC, Displacement, Utility, Damage, Cast time), showing the beam example](images/skill-star-chart.svg)
+
+The star chart is the main tool for understanding a Skill: every Skill is charted inside this octagon, with a value on each of its eight axes. The sum of all the points on the chart is the Skill's **budget**. The budget sets how much a Skill costs to cast and how many stat requirements it has: the more budget it spends, the more it costs and the more stats a fighter needs to unlock it.
+
+### The axes
+
+- **Damage**: the Skill's base damage. For spells this is a flat number; for Skills that are attacks it is a percent of the weapon's base damage, like the light, medium and heavy attacks.
+- **Cast time**: how fast the Skill comes out, and how few recovery frames it has. The faster the Skill, the more points it has in Cast time.
+- **Range**: the distance the Skill travels: how far a beam reaches, or how far a melee Skill moves its user.
+- **Area**: the Skill's area of effect, how big its hitbox is. The bigger the hitbox, the more points in Area.
+- **Hitstun**: how much hitstun the Skill deals. This matters for Skills meant to combo, and it also tells how safe the Skill is to throw out.
+- **CC** (crowd control): whether the Skill puts crowd control on its targets (see the status effects: Slow, Root, damage over time), and how strong it is.
+- **Displacement**: how much the Skill moves the targets it hits: how far it pulls enemies in (to group them up for a big damage Skill next) or pushes them back (to keep them away).
+- **Utility**: everything else the Skill does: buffs, healing, invulnerable frames and other effects all count toward Utility.
+
+### Range vs Area
+
+Range is how far a Skill travels; Area is how much space its effect covers. A small fireball has high Range and low Area. An earthquake around the player has high Area and low Range. A thick beam that crosses the whole screen has high Area and high Range.
+
+### Poise (Specials only)
+
+A **Special** also spends budget on its **Poise**: light, medium or heavy. Supers and Ultimates have their own poise levels (super and ultimate poise), so Poise is not part of their budget; only Specials define it.
+
+## Recording the chart
+
+Most of the axes are objective, some are not, but a Skill designer should always keep the chart in mind when designing a new Skill. Estimate how many points the Skill has on each axis and **save the values with the Skill**, so anyone (or any AI) designing the next one knows what kind of Skills an archetype already has.
+
+Example: the beam Skill (a Special) from the Range vs Area note:
+
+| Axis | Points |
+|---|---|
+| Damage | 3 |
+| Cast time | 4 |
+| Range | 6 |
+| Area | 3 |
+| Hitstun | 2 |
+| CC | 0 |
+| Displacement | 4 |
+| Utility | 0 |
+| Poise | 3 (medium) |
+| **Total budget** | **25** |
+
+## Budget rules
+
+- **Diversity**: each archetype should have a good balance of every axis within each category (Specials, Supers, Ultimates): not every Special of a class should be, say, a long-range projectile.
+- **Budgets balanced within a category**: Skills of the same category should have comparable budgets.
+- **Supers and Ultimates sit at the same budget**: they don't have a cost as such (they spend the Super gauge: 1 bar for a Super, 3 for an Ultimate), so every Super is around the same budget, and every Ultimate too.
+- **Specials pay for their budget**: a Special that spends more budget costs more Mana and Stamina, and needs more stats (a higher tier of requirements, see [skill-archetypes.md](../content/skill-archetypes.md)).
+
+## Open questions
+
+- **Scale of the axes**: the beam example uses values up to 6. The chart above is drawn on a 0 to 10 scale (**Proposed**); is that the range of each axis?
+- **Poise points**: medium Poise is worth 3 points in the beam example. What are light and heavy worth?
+- **Budget targets**: the budget a Super and an Ultimate should sit at, and how a Special's budget maps to its Mana cost and requirement tier.

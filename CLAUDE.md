@@ -33,6 +33,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/combat.md](docs/design/combat.md) | Action model, parry/block, hitstun, poise, cancels, dodge, resources, damage, scaling |
 | [docs/design/controls.md](docs/design/controls.md) | Button layout, two-button input rule |
 | [docs/design/skills.md](docs/design/skills.md) | Skills: Specials, Supers, Ultimates, roguelike offers, mentoring |
+| [docs/design/skill-design-guide.md](docs/design/skill-design-guide.md) | **Skill design guide**: the Skill star chart (8 axes, plus Poise for Specials), budgets, recording each Skill's chart values |
 | [docs/design/equipment-and-loot.md](docs/design/equipment-and-loot.md) | Weapons, armor, items, rarities, gems and crafting |
 | [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
 | [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (partly built)**: 4 combat stats + secondary stats, diminishing returns, defenses from armor types, weapon types (Melee, Ranged, Magic, Holy), one scaling per weapon feeding Power, weapon families, archetypes, Skill stat requirements |
