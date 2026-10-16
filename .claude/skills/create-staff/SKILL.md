@@ -30,7 +30,7 @@ A new Staff reuses them: point its four moves at `res://data/weapons/staff/` (co
 
 ## Family notes
 
-- Its melee attacks are typed Magic (`scaling_type`; damage scales with Power, like every attack), and still get Strength's flat bonus as melee hits.
+- Its melee attacks are typed Magic (`scaling_type`; damage scales with Power, like every attack). They get no Strength flat bonus: that goes only to Melee weapons.
 - A Magic-only staff can't use Melee Skills.
 
 ## Steps

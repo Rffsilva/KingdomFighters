@@ -62,7 +62,7 @@ The user's definition: **part of the damage taken becomes gray health. Gray heal
 
 ## How they stack (order of a hit)
 **Proposed** order, for every hit (attack, Special, Super, Ultimate, projectile):
-1. Base damage, with the attacker's scaling (see [weapons.md](weapons.md)), plus Strength's flat bonus on melee hits.
+1. Base damage, with the attacker's scaling (see [weapons.md](weapons.md)), plus Strength's flat bonus on the melee hits of Melee weapons.
 2. **Damage type** modifier, if types get resistances (open question in [damage-types.md](damage-types.md)).
 3. **Armor**: `× 50 / (50 + defense)`.
 4. **Barrier** absorbs what's left; if it breaks, the rest goes on.
