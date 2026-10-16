@@ -27,6 +27,7 @@ func _init() -> void:
 		test_light_attacks_dont_count_for_a_heavy_goal,
 		test_a_light_combo_on_a_champion_is_not_a_combo,
 		test_demo_tracks_parse,
+		test_a_whiffed_attack_is_not_a_dash_cancel,
 		test_progress_is_saved_by_lesson_name,
 	]
 	for t in tests:
@@ -110,7 +111,7 @@ func test_light_attacks_dont_count_for_a_heavy_goal() -> void:
 
 
 func test_a_light_combo_on_a_champion_is_not_a_combo() -> void:
-	var l := _lesson("25_poise.tres")
+	var l := _lesson("26_poise.tres")
 	if l == null:
 		return
 	var runner := TutorialRunner.new(l)
@@ -129,13 +130,24 @@ func test_demo_tracks_parse() -> void:
 	_check(TutorialRunner.track_length(track) == 12, "track length")
 
 
+## Only a hit can be canceled into a dash: a heavy that whiffs, then a
+## dodge once it's over, doesn't count.
+func test_a_whiffed_attack_is_not_a_dash_cancel() -> void:
+	var l := _lesson("12_dash_cancel.tres").duplicate()
+	l.opponent_pos = Vector2i(400, 0)
+	var runner := TutorialRunner.new(l)
+	var track := TutorialRunner.parse_track(PackedStringArray(["10 heavy", "26 dodge W", "40 dodge W", "70 dodge W"]))
+	for t in 200:
+		_check(not runner.step(track.get(runner.sim.tick, SimInput.new())), "a whiffed heavy counted as a dash cancel")
+
+
 ## Adding a lesson renumbers the files after it: saved progress must still
 ## match, so lessons are saved by name without their number.
 func test_progress_is_saved_by_lesson_name() -> void:
 	var Tutorial := load("res://scripts/game/tutorial.gd")
 	_check(Tutorial._strip_number("16_specials") == "specials", "number stripped")
 	_check(Tutorial._strip_number("specials") == "specials", "name kept")
-	_check(Tutorial._lesson_key(_lesson("17_specials.tres")) == "specials", "lesson key")
+	_check(Tutorial._lesson_key(_lesson("18_specials.tres")) == "specials", "lesson key")
 	var keys := {}
 	for l in COURSE.lessons:
 		keys[Tutorial._lesson_key(l)] = true
