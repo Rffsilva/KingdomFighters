@@ -210,8 +210,8 @@ func test_triggers_together_switch_weapons() -> void:
 	_check(s.weapon_swap.pressed, "RT + LT switches weapon set")
 	_check(not s.heavy_attack.pressed and not s.defense.pressed, "the chord swallows RT and LT")
 	b = InputBindings.new()
-	s = b.evaluate(_held([_k(KEY_L), _k(KEY_I)]))
-	_check(s.weapon_swap.pressed, "L + I on the keyboard")
+	s = b.evaluate(_held([_k(KEY_TAB)]))
+	_check(s.weapon_swap.pressed, "Tab on the keyboard")
 
 
 func test_dpad_moves() -> void:
