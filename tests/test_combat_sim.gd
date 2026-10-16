@@ -238,6 +238,7 @@ func _init() -> void:
 		test_attack_skills_take_the_weapon_damage,
 		test_power_combines_both_hands_whatever_their_types,
 		test_typed_skills_scale_with_power,
+		test_weapon_attacks_scale_with_power,
 		test_projectile_keeps_the_scaling_it_was_fired_with,
 		test_staff_full_gatling_ends_in_a_bolt,
 		test_bow_point_blank_gatling_hits_with_the_melee_hitbox,
@@ -3031,14 +3032,15 @@ func test_neutral_skill_uses_its_own_scaling() -> void:
 
 
 func test_weapon_types_have_their_own_scaling() -> void:
-	# Sacred Mace: Melee (Strength 50 + Spirit 50) and Holy (Spirit 100). Its
-	# attacks use its Melee scaling, its Holy Skills the Holy one.
+	# Sacred Mace: Melee (Strength 50 + Spirit 50) and Holy (Spirit 100). With
+	# Spirit only, Holy is its best type, so Power (its attacks and its Holy
+	# Skills alike) is +54%.
 	_check(MACE.has_type(ActionData.WeaponClass.MELEE) and MACE.has_type(ActionData.WeaponClass.HOLY),
 		"the Mace is Melee and Holy")
 	var light := MACE.light_attack
 	var sim := _class_sim(MACE, null, 20, [], {"spirit": 50})
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(light), 2700), "Mace light with Spirit 50: +27%")
+	_check(_damage_taken_milli(sim) == _scaled(_dmg(light), 5400), "Mace light with Spirit 50: Power +54%")
 	var pillar := _class_sim(MACE, null, 0, [HOLY_PILLAR], {"spirit": 50})
 	pillar.fighters[1].pos = Vector2i(100, 0) * CombatSim.UNITS_PER_PX
 	_run(pillar, HOLY_PILLAR.startup + HOLY_PILLAR.projectile.lifetime + 1, {0: [_input("x"), null]})
@@ -3149,6 +3151,20 @@ func test_power_combines_both_hands_whatever_their_types() -> void:
 	both.ranged_scaling.precision = 300
 	_check(rules.power([both], f.stats) == both.scaling_bonus(ActionData.WeaponClass.RANGED, f.stats, rules),
 		"a hand with two types: its best one")
+
+
+func test_weapon_attacks_scale_with_power() -> void:
+	# The hammer's light, with a crossbow in the other hand: the hammer's base
+	# × (1 + Power), and Power counts both hands.
+	var light := WAR_HAMMER.light_attack
+	var sim := _class_sim(WAR_HAMMER, WASP_CROSSBOW, 20, [], {"strength": 40, "precision": 20})
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	var f := sim.fighters[0]
+	var base: int = WAR_HAMMER.attack_damage(light) * 1000 + sim.rules.melee_bonus_milli(f.stats) * light.damage_percent / 100
+	var expected: int = base * (10000 + sim.power(f)) / 10000
+	_check(sim.power(f) != WAR_HAMMER.scaling_bonus(ActionData.WeaponClass.MELEE, f.stats, sim.rules),
+		"the crossbow changes Power")
+	_check(_damage_taken_milli(sim) == expected, "hammer light: base × (1 + Power) = %d (got %d)" % [expected, _damage_taken_milli(sim)])
 
 
 func test_typed_skills_scale_with_power() -> void:

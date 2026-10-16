@@ -211,21 +211,12 @@ func weapons_of_type(f: FighterState, c: int) -> Array[WeaponData]:
 	return out
 
 
-## The scaling type a weapon's own attack `a` uses: the one it names, or the
-## weapon's first type.
-static func attack_type(w: WeaponData, a: ActionData) -> int:
-	return a.scaling_type if a.scaling_type != ActionData.WeaponClass.NONE else w.primary_type()
-
-
-## The stat bonus (hundredths of a percent) on a spell's or Neutral Skill's
-## damage and heals, and on a weapon's own move:
-## - a weapon's own move: that weapon's scaling of the attack's type;
-## - a typed Skill (Melee, Ranged, Magic, Holy): the fighter's Power;
-## - a Neutral Skill: its own scaling.
+## The stat bonus (hundredths of a percent) on an action's damage and heals:
+## the fighter's Power for a weapon's own moves and typed Skills (Melee,
+## Ranged, Magic, Holy); a Neutral Skill's own scaling.
 func scaling_bonus(f: FighterState, a: ActionData) -> int:
-	var own := weapon_with_move(f, a)
-	if own:
-		return own.scaling_bonus(attack_type(own, a), f.stats, rules)
+	if weapon_with_move(f, a):
+		return power(f)
 	if a.required_class == ActionData.WeaponClass.NONE:
 		return a.own_scaling.bonus(f.stats, rules) if a.own_scaling else 0
 	return power(f)
@@ -234,7 +225,7 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 ## Damage (×1000, before armor) of one hit of `a` by `f` (see
 ## docs/design/soft-classes/weapons.md, "Damage and scaling"):
 ## - a weapon's own moves: the weapon's damage × the attack's percent ×
-##   (1 + the weapon's scaling);
+##   (1 + Power);
 ## - Melee and Ranged Skills: the held weapons of the Skill's type give the
 ##   base (the weapon's damage × the attack's percent; both hands' bases
 ##   combined by StatRules.combine_hands when both are of its type), then
@@ -247,7 +238,7 @@ func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var flat_milli := rules.melee_bonus_milli(f.stats) if melee else 0
 	var own := weapon_with_move(f, a)
 	if own:
-		return _attack_milli(own, a, attack_type(own, a), flat_milli, f.stats)
+		return _attack_base_milli(own, a, flat_milli) * (10000 + power(f)) / 10000
 	var c := a.required_class
 	if c == ActionData.WeaponClass.MELEE or c == ActionData.WeaponClass.RANGED:
 		var held := weapons_of_type(f, c)
@@ -266,13 +257,6 @@ func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	if c == ActionData.WeaponClass.NONE:
 		return (a.damage * 1000 + flat_milli) * (10000 + bonus) / 10000
 	return _dual_wield(scaled_milli(a.damage, bonus), held_weapons(f).size())
-
-
-## One hand's damage (×1000) for attack `a` with weapon `w`, scaling of type `c`.
-func _attack_milli(w: WeaponData, a: ActionData, c: int, flat_milli: int, s: FighterStats) -> int:
-	if a.damage_percent <= 0:
-		return 0
-	return _attack_base_milli(w, a, flat_milli) * (10000 + w.scaling_bonus(c, s, rules)) / 10000
 
 
 ## Attack `a`'s base damage (×1000) with weapon `w`, before scaling: its

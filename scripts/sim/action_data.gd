@@ -72,8 +72,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## NONE = Neutral: no weapon needed, scales with own_scaling.
 ## Follow-ups (next_action) share their action's type.
 @export var required_class: WeaponClass = WeaponClass.NONE
-## A weapon's own attacks: which of the weapon's scalings they use. NONE =
-## the weapon's first type (e.g. a staff's melee swing uses its Magic scaling).
+## A weapon's own attacks: which type the attack is (e.g. a staff's melee
+## swing is Magic). NONE = the weapon's first type. Its damage scales with
+## the fighter's Power, like every attack (StatRules.power).
 @export var scaling_type: WeaponClass = WeaponClass.NONE
 ## Neutral Skills: their built-in stat scaling (none = no scaling).
 @export var own_scaling: StatScaling
