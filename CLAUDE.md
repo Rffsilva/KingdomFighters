@@ -13,6 +13,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 - Run the game: `godot --path .`
 - Run the tests: every `tests/test_*.gd`, e.g. `for t in tests/test_*.gd; do godot --headless --path . --script res://$t; done` (test_combat_sim, test_input_bindings, test_rollback, test_tutorial, test_glossary, plus one per archetype preset: test_fencer, test_cleric, ...)
 - Check fight length and Super gauge balance (AI vs AI Versus rounds with the presets): `godot --headless --path . --script res://tools/balance_sim.gd -- 40`. Targets and knobs: [docs/content/balance.md](docs/content/balance.md#fight-length-and-the-super-gauge).
+- Score every Skill on the star chart and rewrite [docs/content/skill-charts.md](docs/content/skill-charts.md): `python3 tools/skill_chart.py`.
 - After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
 - Export the web build: `godot --headless --path . --export-release "Web" build/web/index.html`. Pushes to `main` deploy it to GitHub Pages (see [docs/tech.md](docs/tech.md)).
 

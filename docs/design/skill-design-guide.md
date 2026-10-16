@@ -29,7 +29,7 @@ A **Special** also spends budget on its **Poise**: light, medium or heavy. Super
 
 ## Recording the chart
 
-Most of the axes are objective, some are not, but a Skill designer should always keep the chart in mind when designing a new Skill. Estimate how many points the Skill has on each axis and **save the values with the Skill**, so anyone (or any AI) designing the next one knows what kind of Skills an archetype already has.
+Most of the axes are objective, some are not, but a Skill designer should always keep the chart in mind when designing a new Skill. Each axis scores **0 to 10** (the user, 2026-10-16). Estimate how many points the Skill has on each axis and **save the values with the Skill** (in [skill-charts.md](../content/skill-charts.md), which `tools/skill_chart.py` fills from the Skills' data; the chart itself is a visualization), so anyone (or any AI) designing the next one knows what kind of Skills an archetype already has.
 
 Example: the beam Skill (a Special) from the Range vs Area note:
 
@@ -55,5 +55,4 @@ Example: the beam Skill (a Special) from the Range vs Area note:
 
 ## Open questions
 
-- **Scale of the axes**: the beam example uses values up to 6. The chart above is drawn on a 0 to 10 scale (**Proposed**); is that the range of each axis?
 - **Budget targets**: the budget a Super and an Ultimate should sit at, and how a Special's budget maps to its Mana cost and requirement tier.

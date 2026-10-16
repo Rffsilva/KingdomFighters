@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Scores every Skill on the Skill star chart (docs/design/skill-design-guide.md).
+
+Reads the Skills' .tres data (no Godot needed), scores each axis from 0 to 10 and
+rewrites the tables in docs/content/skill-charts.md.
+
+    python3 tools/skill_chart.py                 # rewrite skill-charts.md
+    python3 tools/skill_chart.py data/specials/fireball.tres   # print one Skill's scores
+    python3 tools/skill_chart.py --json out.json # also dump every score and raw value
+
+The scores come from the data and the breakpoints below; the user can override a
+judgment call by editing SCORE_OVERRIDES.
+"""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CHARTS = os.path.join(ROOT, "docs/content/skill-charts.md")
+
+AXES = ["dmg", "cast", "rng", "area", "hs", "cc", "disp", "util"]
+AXIS_NAMES = {"dmg": "Damage", "cast": "Cast time", "rng": "Range", "area": "Area", "hs": "Hitstun",
+              "cc": "CC", "disp": "Displacement", "util": "Utility"}
+
+# An attack Skill (Melee or Ranged) deals a percent of the held weapon's damage:
+# it is scored against this reference base damage, so the score doesn't depend on the weapon.
+REFERENCE_WEAPON_DAMAGE = 15
+
+# Score n (1 to 10) when the raw value reaches BREAKPOINTS[axis][n - 1]; below the first one it scores 0.
+BREAKPOINTS = {
+    "dmg": [1, 8, 12, 16, 20, 26, 34, 44, 56, 70],        # damage of every hit, follow-ups and damage over time
+    "rng": [40, 80, 120, 160, 200, 260, 340, 420, 500, 600],  # px: projectile range, or movement + reach
+    "area": [16, 24, 32, 44, 56, 80, 120, 170, 230, 280],  # px: hitbox width (2 x half_width, area_radius, projectile radius)
+    "hs": [1, 16, 20, 24, 28, 32, 36, 42, 50, 60],         # frames of hitstun
+    "cc": [1, 3, 5, 6, 8, 10, 12, 15, 20, 25],             # status strength x seconds (see cc_value)
+    "disp": [1, 10, 20, 30, 40, 55, 70, 90, 110, 130],     # px of push back or pull in
+    "util": [1, 2, 3, 4, 6, 9, 14, 20, 30, 40],            # see utility_value
+}
+# Cast time is the other way round: score n when SF + RF (the last follow-up's RF) is at most CAST_FRAMES[n - 1].
+CAST_FRAMES = [54, 48, 44, 40, 36, 32, 28, 24, 20, 16]
+# Specials also spend budget on Poise (the user, 2026-10-16): light, medium, heavy.
+POISE_POINTS = [0, 3, 6]
+
+# Judgment calls the formulas get wrong: {"skill_id": {"axis": score}}.
+SCORE_OVERRIDES = {}
+
+CATEGORIES = [("learned_specials", "Specials"), ("learned_supers", "Supers"), ("learned_ultimates", "Ultimates")]
+CATALOG_KEYS = {"specials": "learned_specials", "supers": "learned_supers", "ultimates": "learned_ultimates"}
+TYPES = {0: "Neutral", 1: "Melee", 2: "Magic", 3: "Holy", 4: "Ranged"}
+
+_cache = {}
+
+
+def parse(path):
+    """Reads a .tres file into a dict, resolving its sub- and external resources."""
+    if path in _cache:
+        return _cache[path]
+    text = open(os.path.join(ROOT, path.replace("res://", ""))).read()
+    ext = {m.group(2): m.group(1) for m in re.finditer(r'\[ext_resource[^\]]*path="([^"]+)"[^\]]*id="([^"]+)"', text)}
+    subs, main, cur = {}, {}, None
+    for line in text.splitlines():
+        m = re.match(r'\[sub_resource[^\]]*id="([^"]+)"', line)
+        if m:
+            cur = subs.setdefault(m.group(1), {})
+        elif line.startswith("[resource]"):
+            cur = main
+        elif line.startswith("["):
+            cur = None
+        else:
+            m = re.match(r"(\w+) = (.*)", line)
+            if m and cur is not None:
+                cur[m.group(1)] = m.group(2)
+
+    def value(v):
+        m = re.fullmatch(r'ExtResource\("([^"]+)"\)', v)
+        if m:
+            p = ext[m.group(1)]
+            return parse(p) if p.endswith(".tres") else None
+        m = re.fullmatch(r'SubResource\("([^"]+)"\)', v)
+        if m:
+            return build(subs[m.group(1)])
+        if v in ("true", "false"):
+            return v == "true"
+        if re.fullmatch(r"-?\d+", v):
+            return int(v)
+        if v.startswith("Array"):
+            items = [value(x) for x in re.findall(r'(?:Ext|Sub)Resource\("[^"]+"\)', v.split("](", 1)[-1])]
+            return [x for x in items if isinstance(x, dict)]
+        return v.strip('"').replace('&"', "")
+
+    def build(d):
+        return {k: value(v) for k, v in d.items() if k != "script"}
+
+    result = build(main)
+    _cache[path] = result
+    return result
+
+
+def stages(action):
+    out = [action]
+    while isinstance(action.get("next_action"), dict):
+        action = action["next_action"]
+        out.append(action)
+    return out
+
+
+def buff_value(b):
+    """How much a buff is worth: its effects, times how long it lasts (capped at 20 s), plus refills."""
+    if not b:
+        return 0
+    seconds = b.get("duration", 1200) / 60
+    effect = (b.get("poise_bonus", 0) * 2
+              + abs(100 - b.get("move_speed_percent", 100)) / 10
+              + abs(100 - b.get("action_speed_percent", 100)) / 10
+              + (100 - b.get("cost_percent", 100)) / 10
+              + b.get("hit_bonus_damage", 0) / 2)
+    return effect * min(seconds, 20) / 5 + 3 * (b.get("refill_stamina", False) + b.get("refill_mana", False))
+
+
+def cc_value(status):
+    """A status effect's strength (Root 5, Slow 1 per 10%, damage over time 2) times its seconds (capped at 10)."""
+    strength = ((5 if status.get("rooted") else 0)
+                + (100 - status.get("move_speed_percent", 100)) / 10
+                + (100 - status.get("action_speed_percent", 100)) / 10
+                + (2 if status.get("dot_damage") else 0))
+    return strength * min(status.get("duration", 0) / 60, 10)
+
+
+def utility_value(stage):
+    """Invulnerable frames (1 per 5), healing (1 per 2), buffs (2 x buff_value) and passing through enemies (2)."""
+    return (stage.get("invulnerable_frames", 0) / 5 + stage.get("heal", 0) / 2
+            + 2 * buff_value(stage.get("self_buff")) + 2 * buff_value(stage.get("contact_buff"))
+            + 2 * stage.get("pass_through", False))
+
+
+def raw_values(action):
+    raw = dict.fromkeys(AXES, 0)
+    for s in stages(action):
+        p = s.get("projectile")
+        if s.get("no_hitbox"):
+            hits = 0
+        elif p:
+            hits = p.get("max_hits", 1) or 1
+        elif s.get("rehit_interval", 0):
+            hits = max(1, s["active"] // s["rehit_interval"])
+        else:
+            hits = 1
+        if s.get("required_class", 0) in (1, 4):
+            per_hit = s.get("damage_percent", 100) * REFERENCE_WEAPON_DAMAGE / 100
+        else:
+            per_hit = s.get("damage", 0)
+        raw["dmg"] += per_hit * hits
+        if p:
+            raw["rng"] = max(raw["rng"], p["speed"] * p["lifetime"] / 60 + p.get("spawn_distance", 0))
+        raw["rng"] = max(raw["rng"], s.get("move_distance", 0) + s.get("reach", 0))
+        raw["area"] = max(raw["area"], 2 * s.get("half_width", 0), 2 * s.get("area_radius", 0), 2 * (p["radius"] if p else 0))
+        status = s.get("hit_status")
+        if status:
+            raw["cc"] = max(raw["cc"], cc_value(status))
+            if status.get("dot_damage"):
+                raw["dmg"] += status["dot_damage"] * status.get("duration", 0) // max(1, status.get("dot_interval", 30))
+        if hits:
+            raw["hs"] = max(raw["hs"], s.get("hitstun", 0))
+            raw["disp"] = max(raw["disp"], abs(s.get("push_distance", 0)))
+        raw["util"] += utility_value(s)
+    raw["cast"] = action["startup"] + stages(action)[-1]["recovery"]
+    return raw
+
+
+def score(action, special):
+    raw = raw_values(action)
+    s = {}
+    for ax in AXES:
+        if ax == "cast":
+            s[ax] = sum(1 for b in CAST_FRAMES if raw[ax] <= b)
+        else:
+            s[ax] = sum(1 for b in BREAKPOINTS[ax] if raw[ax] >= b)
+    if special:
+        s["poise"] = POISE_POINTS[min(action.get("poise", 0), 2)]
+    s.update(SCORE_OVERRIDES.get(action["id"], {}))
+    return s, raw
+
+
+def collect():
+    """Every Skill a preset learns or the Training Room offers, with the archetypes that use it."""
+    skills = {}
+    presets = sorted(os.listdir(os.path.join(ROOT, "data/presets")))
+    for f in presets:
+        preset = parse("res://data/presets/" + f)
+        for key, _ in CATEGORIES:
+            for a in preset.get(key) or []:
+                e = skills.setdefault(a["id"], {"action": a, "cat": key, "archetypes": []})
+                e["archetypes"].append(preset.get("display_name", f[:-5]))
+    catalog = parse("res://data/training_catalog.tres")
+    for key, cat in CATALOG_KEYS.items():
+        for a in catalog.get(key) or []:
+            skills.setdefault(a["id"], {"action": a, "cat": cat, "archetypes": []})
+    for e in skills.values():
+        e["scores"], e["raw"] = score(e["action"], e["cat"] == "learned_specials")
+        e["budget"] = sum(e["scores"].values())
+    return skills
+
+
+def table(skills, key):
+    special = key == "learned_specials"
+    head = "| Skill | Archetypes | Type | Dmg | Cast | Rng | Area | Hit | CC | Disp | Util |" + (" Poise |" if special else "") + " Budget |"
+    rows = [head, "|" + "---|" * (head.count("|") - 1)]
+    for e in sorted((e for e in skills.values() if e["cat"] == key), key=lambda e: e["action"]["display_name"]):
+        a, s = e["action"], e["scores"]
+        archs = ", ".join(e["archetypes"]) or "prototype"
+        cells = [a["display_name"], archs, TYPES.get(a.get("required_class", 0), "?")] + [str(s[ax]) for ax in AXES]
+        if special:
+            cells.append(str(s["poise"]))
+        cells.append("**%d**" % e["budget"])
+        rows.append("| " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def write_charts(skills):
+    text = open(CHARTS).read()
+    for key, title in CATEGORIES:
+        text = re.sub(r"(## %s\n\n)(\|.*?\n)(?=\n## |\Z)" % title, lambda m: m.group(1) + table(skills, key) + "\n", text, flags=re.S)
+    open(CHARTS, "w").write(text)
+
+
+def main(argv):
+    if argv and argv[0].endswith(".tres"):
+        action = parse("res://" + os.path.relpath(os.path.abspath(argv[0]), ROOT))
+        special = bool(action.get("is_special"))
+        s, raw = score(action, special)
+        for ax in AXES + (["poise"] if special else []):
+            print("%-13s %2d   (raw %s)" % (AXIS_NAMES.get(ax, "Poise"), s[ax], round(raw.get(ax, action.get("poise", 0)), 1)))
+        print("Budget        %d" % sum(s.values()))
+        return
+    skills = collect()
+    write_charts(skills)
+    if "--json" in argv:
+        out = {k: {"name": e["action"]["display_name"], "category": e["cat"], "archetypes": e["archetypes"],
+                   "scores": e["scores"], "raw": e["raw"], "budget": e["budget"],
+                   "mana": e["action"].get("mana_cost", 0)} for k, e in skills.items()}
+        json.dump(out, open(argv[argv.index("--json") + 1], "w"), indent=1)
+    print("Scored %d Skills into %s" % (len(skills), os.path.relpath(CHARTS, ROOT)))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
