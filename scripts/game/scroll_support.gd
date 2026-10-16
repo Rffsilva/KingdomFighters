@@ -1,6 +1,6 @@
 extends Node
-## Scrolls every window that scrolls (any ScrollContainer: What is Kingdom
-## Fighters?, Settings, the training menu's Presets and Character tabs) by
+## Scrolls every window that scrolls (any ScrollContainer: Info's What is
+## Kingdom Fighters? and Glossary tabs, Settings, the training menu's Presets and Character tabs) by
 ## dragging a finger on touch screens and with a gamepad's right stick.
 ## An autoload (ScrollSupport), so every screen gets it.
 ##

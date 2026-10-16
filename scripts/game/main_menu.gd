@@ -1,7 +1,8 @@
 extends Control
 ## The title screen the game opens on: Tutorial, Training Room, Versus,
-## Online Versus, Settings and What is Kingdom Fighters? (a short pitch, then the longer
-## description, from ABOUT_PITCH and ABOUT_TEXT).
+## Online Versus, Settings and Info, with two tabs: What is Kingdom Fighters? (a
+## short pitch, then the longer description, from ABOUT_PITCH and ABOUT_TEXT)
+## and the Glossary of the game's mechanics (Glossary).
 ## Settings rebinds the controls (ControlsPage). The controller that starts
 ## Versus becomes its main controller.
 
@@ -10,6 +11,8 @@ const ControlsPage := preload("res://scripts/game/controls_page.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const Versus := preload("res://scripts/game/versus.gd")
 const OnlineVersus := preload("res://scripts/game/online_versus.gd")
+const Glossary := preload("res://scripts/game/glossary.gd")
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const TUTORIAL := "res://scenes/tutorial.tscn"
 const TRAINING_ROOM := "res://scenes/training_room.tscn"
 const VERSUS := "res://scenes/versus.tscn"
@@ -44,8 +47,10 @@ var bindings := InputBindings.new()
 
 var _main: Control
 var _settings: Control
-var _about: Control
-var _about_back: Button
+var _info: Control
+var _info_tabs: TabContainer
+var _info_hint: Label
+var _info_back: Button
 var _controls: ControlsPage
 var _first_button: Button
 var _back: Button
@@ -69,8 +74,8 @@ func _ready() -> void:
 	add_child(_main)
 	_settings = _build_settings()
 	add_child(_settings)
-	_about = _build_about()
-	add_child(_about)
+	_info = _build_info()
+	add_child(_info)
 	_show_main()
 	if not _invite_checked:
 		_invite_checked = true
@@ -93,9 +98,16 @@ func _fit_screen() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_pressed():
 		_last_controller = InputBindings.controller_of(event)
-	if _about.visible and event.is_action_pressed("ui_cancel"):
-		_show_main()
-		get_viewport().set_input_as_handled()
+	if _info.visible:
+		if event.is_action_pressed("ui_cancel"):
+			_show_main()
+			get_viewport().set_input_as_handled()
+		elif _is_tab_switch(event, JOY_BUTTON_LEFT_SHOULDER, KEY_LEFT):
+			_switch_info_tab(-1)
+			get_viewport().set_input_as_handled()
+		elif _is_tab_switch(event, JOY_BUTTON_RIGHT_SHOULDER, KEY_RIGHT):
+			_switch_info_tab(1)
+			get_viewport().set_input_as_handled()
 	if _settings.visible and event.is_action_pressed("ui_cancel") and not _controls.is_capturing():
 		_show_main()
 		get_viewport().set_input_as_handled()
@@ -125,7 +137,7 @@ func _build_main() -> Control:
 		get_tree().change_scene_to_file(VERSUS))
 	_menu_button(column, "Online Versus", _open_online)
 	_menu_button(column, "Settings", _show_settings)
-	_menu_button(column, "What is Kingdom Fighters?", _show_about)
+	_menu_button(column, "Info", _show_info)
 	return center
 
 
@@ -169,9 +181,9 @@ func _build_settings() -> Control:
 	return center
 
 
-## What is Kingdom Fighters?: the pitch on top, the description below it
-## (scrolls on small screens).
-func _build_about() -> Control:
+## Info: two tabs, What is Kingdom Fighters? (the pitch on top, the
+## description below it) and the Glossary. Both scroll on small screens.
+func _build_info() -> Control:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var box := PanelContainer.new()
@@ -186,51 +198,88 @@ func _build_about() -> Control:
 	margin.add_child(column)
 
 	var title := Label.new()
-	title.text = "What is Kingdom Fighters?"
+	title.text = "Info"
 	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override("font_size", 26)
 	column.add_child(title)
+	_info_hint = Label.new()
+	_info_hint.add_theme_font_size_override("font_size", 14)
+	column.add_child(_info_hint)
+	_info_tabs = TabContainer.new()
+	_info_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Tabs switch with LB / RB or the arrow keys, so focus stays on Back.
+	_info_tabs.get_tab_bar().focus_mode = Control.FOCUS_NONE
+	column.add_child(_info_tabs)
+
+	var about := VBoxContainer.new()
+	about.name = "What is Kingdom Fighters?"
+	about.add_theme_constant_override("separation", 12)
+	_info_tabs.add_child(about)
 	var pitch := Label.new()
 	pitch.text = ABOUT_PITCH
 	pitch.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pitch.custom_minimum_size = Vector2(784, 0)
+	pitch.custom_minimum_size = Vector2(730, 0)
 	pitch.add_theme_font_size_override("font_size", 20)
 	pitch.add_theme_color_override("font_color", STYLE.grace)
-	column.add_child(pitch)
-	# A scroll container, so touch screens can drag the text.
+	about.add_child(pitch)
+	about.add_child(_text_page(ABOUT_TEXT))
+
+	var glossary := _text_page(Glossary.text(CONFIG, STYLE.grace))
+	glossary.name = "Glossary"
+	_info_tabs.add_child(glossary)
+
+	_info_back = Button.new()
+	_info_back.custom_minimum_size = Vector2(0, 44)
+	_info_back.pressed.connect(_show_main)
+	column.add_child(_info_back)
+	return center
+
+
+## A scrolling page of BBCode text (a scroll container, so touch screens can
+## drag it and the right stick can scroll it).
+func _text_page(bbcode: String) -> ScrollContainer:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.focus_mode = Control.FOCUS_ALL
-	column.add_child(scroll)
 	var text := RichTextLabel.new()
 	text.bbcode_enabled = true
 	text.fit_content = true
 	text.scroll_active = false
-	text.text = ABOUT_TEXT
+	text.text = bbcode
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_font_size_override("normal_font_size", 16)
 	text.add_theme_font_size_override("bold_font_size", 17)
 	text.add_theme_color_override("default_color", STYLE.bone)
 	scroll.add_child(text)
-	_about_back = Button.new()
-	_about_back.custom_minimum_size = Vector2(0, 44)
-	_about_back.pressed.connect(_show_main)
-	column.add_child(_about_back)
-	return center
+	return scroll
 
 
-func _show_about() -> void:
+static func _is_tab_switch(event: InputEvent, button: JoyButton, key: Key) -> bool:
+	if event is InputEventJoypadButton:
+		return event.pressed and event.button_index == button
+	if event is InputEventKey:
+		return event.pressed and not event.echo and event.physical_keycode == key
+	return false
+
+
+func _switch_info_tab(step: int) -> void:
+	_info_tabs.current_tab = posmod(_info_tabs.current_tab + step, _info_tabs.get_tab_count())
+
+
+func _show_info() -> void:
 	_main.visible = false
-	_about.visible = true
-	_about_back.text = "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
-	_about_back.grab_focus()
+	_info.visible = true
+	_info_hint.text = "Switch tabs: %s / %s or the arrow keys." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
+		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)]
+	_info_back.text = "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
+	_info_back.grab_focus()
 
 
 func _show_main() -> void:
 	_controls.cancel_capture()
 	_settings.visible = false
-	_about.visible = false
+	_info.visible = false
 	_main.visible = true
 	_first_button.grab_focus()
 
