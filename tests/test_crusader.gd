@@ -28,6 +28,18 @@ const TABARD: ArmorData = preload("res://data/armor/templar/templar_tabard.tres"
 const GREAVES: ArmorData = preload("res://data/armor/templar/templar_greaves.tres")
 const RULES := preload("res://scripts/sim/stat_rules.gd")
 
+## The Skills the tests press, slot by slot: the Crusader's original loadout, so
+## each Skill keeps a button whatever the preset equips now (the preset's own
+## picks are checked by the sets test).
+const TEST_KIT := {
+	"specials": [preload("res://data/specials/burning_charge.tres"), preload("res://data/specials/censer_storm.tres"), preload("res://data/specials/hallowed_embers.tres")],
+	"supers": [preload("res://data/supers/zealots_fury.tres"), preload("res://data/supers/aegis_of_flame.tres")],
+	"ultimate": preload("res://data/supers/crusade.tres"),
+	"specials_2": [preload("res://data/specials/falling_star.tres"), preload("res://data/specials/holy_pillar.tres"), preload("res://data/specials/shoulder_charge.tres")],
+	"supers_2": [preload("res://data/supers/cleansing_fire.tres"), preload("res://data/supers/divine_verdict.tres")],
+	"ultimate_2": preload("res://data/supers/pyre.tres"),
+}
+
 var _failures: Array[String] = []
 var _current := ""
 
@@ -132,6 +144,13 @@ func _crusader_sim(distance := 60, set := 0, dummy_rank := FighterStats.Rank.NOR
 	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
 			"specials_2", "supers_2", "ultimate_2"]:
 		player.set(field, CRUSADER.get(field))
+	for field in TEST_KIT:
+		if TEST_KIT[field] is Array:
+			var skills: Array[ActionData] = []
+			skills.assign(TEST_KIT[field])
+			player.set(field, skills)
+		else:
+			player.set(field, TEST_KIT[field])
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	dummy.rank = dummy_rank
@@ -206,7 +225,8 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 
 
 func test_crusader_sets_use_their_skills() -> void:
-	var sim := _crusader_sim()
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(CRUSADER, Vector2i(0, 0), 0)
 	var f := sim.fighters[0]
 	var all := {}
 	for set in 2:
@@ -226,9 +246,13 @@ func test_crusader_sets_use_their_skills() -> void:
 					ActionData.WeaponClass.NONE], "%s is Melee, Holy or Neutral" % a.display_name)
 	_check(all.size() == 12, "12 different Skills")
 	f.weapon_set = 0
-	_check(f.specials() == CRUSADER.specials and f.ultimate() == CRUSADE, "set 1: Crusade")
+	_check(_names(f.specials()) == ["Burning Charge", "Censer Storm", "Holy Pillar"]
+		and _names(f.supers()) == ["Zealot's Fury", "Earthsplitter"] and f.ultimate() == CRUSADE,
+		"set 1: the charging zealot, Crusade")
 	f.weapon_set = 1
-	_check(f.specials() == CRUSADER.specials_2 and f.ultimate() == PYRE, "set 2: Pyre")
+	_check(_names(f.specials()) == ["Falling Star", "Hallowed Embers", "Heal"]
+		and _names(f.supers()) == ["Cleansing Fire", "Divine Verdict"] and f.ultimate() == PYRE,
+		"set 2: the burning templar, Pyre")
 
 
 func test_crusader_is_in_the_catalog() -> void:
@@ -523,3 +547,8 @@ func test_templar_set_stats() -> void:
 	var lost := sim.fighters[1].max_health() - sim.fighters[1].health()
 	# Regeneration may already have won a point back.
 	_check(lost <= expected + 1 and lost >= expected - 2, "the heavy deals about %d through the set (got %d)" % [expected, lost])
+
+
+## Display names of Skills, to compare loadouts.
+func _names(skills: Array) -> Array:
+	return skills.map(func(a): return a.display_name)

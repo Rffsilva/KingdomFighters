@@ -30,6 +30,18 @@ const GLOVES: ArmorData = preload("res://data/armor/barkhide/rootbound_gloves.tr
 const HAUBERK: ArmorData = preload("res://data/armor/barkhide/barkhide_hauberk.tres")
 const LEGGINGS: ArmorData = preload("res://data/armor/barkhide/mossweave_leggings.tres")
 
+## The Skills the tests press, slot by slot: the Druid's original loadout, so
+## each Skill keeps a button whatever the preset equips now (the preset's own
+## picks are checked by the sets test).
+const TEST_KIT := {
+	"specials": [preload("res://data/specials/thorn_lash.tres"), preload("res://data/specials/entangling_roots.tres"), preload("res://data/specials/briar_ward.tres")],
+	"supers": [preload("res://data/supers/bear_form.tres"), preload("res://data/supers/strangling_briars.tres")],
+	"ultimate": preload("res://data/supers/wrath_of_the_wild.tres"),
+	"specials_2": [preload("res://data/specials/feral_pounce.tres"), preload("res://data/specials/blightspore.tres"), preload("res://data/specials/barkskin.tres")],
+	"supers_2": [preload("res://data/supers/spirit_stampede.tres"), preload("res://data/supers/heartwood_impaler.tres")],
+	"ultimate_2": preload("res://data/supers/primal_hunt.tres"),
+}
+
 var _failures: Array[String] = []
 var _current := ""
 
@@ -86,6 +98,13 @@ func _druid_sim(set: int, gap: int) -> CombatSim:
 	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
 			"specials_2", "supers_2", "ultimate_2", "dodge"]:
 		player.set(field, DRUID.get(field))
+	for field in TEST_KIT:
+		if TEST_KIT[field] is Array:
+			var skills: Array[ActionData] = []
+			skills.assign(TEST_KIT[field])
+			player.set(field, skills)
+		else:
+			player.set(field, TEST_KIT[field])
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	var d := player.body_radius + dummy.body_radius + absi(gap)
@@ -166,9 +185,11 @@ func test_druid_preset_is_a_level_30_strength_intelligence_build() -> void:
 
 
 func test_druid_sets_use_their_own_skills() -> void:
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(DRUID, Vector2i(0, 0), 0)
+	var f := sim.fighters[0]
 	for set in 2:
-		var sim := _druid_sim(set, 400)
-		var f := sim.fighters[0]
+		f.weapon_set = set
 		var skills: Array[ActionData] = []
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
@@ -176,11 +197,12 @@ func test_druid_sets_use_their_own_skills() -> void:
 		_check(skills.size() == 6 and not skills.has(null), "set %d: 3 Specials, 2 Supers and an Ultimate" % (set + 1))
 		for a in skills:
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
-			_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC],
-				"%s is a Druid type (Melee or Magic)" % a.display_name)
-	_check(DRUID.specials == [THORN_LASH, ROOTS, BRIAR_WARD] and DRUID.specials_2 == [POUNCE, BLIGHTSPORE, BARKSKIN],
-		"roots and thorns on the cudgels, beast and blight on the spear")
-	_check(DRUID.supers == [BEAR_FORM, BRIARS] and DRUID.supers_2 == [STAMPEDE, IMPALER], "the Supers of each set")
+			_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC,
+				ActionData.WeaponClass.NONE], "%s is a Druid type (Melee, Magic or Neutral)" % a.display_name)
+	_check(_names(DRUID.specials) == ["Entangling Roots", "Blightspore", "Earthquake"]
+		and _names(DRUID.specials_2) == ["Feral Pounce", "Boulder Toss", "Briar Ward"],
+		"roots, blight and quakes on the cudgels; pounces, boulders and briars on the spear")
+	_check(DRUID.supers == [STAMPEDE, BRIARS] and DRUID.supers_2 == [BEAR_FORM, IMPALER], "the Supers of each set")
 	_check(DRUID.ultimate == WRATH and DRUID.ultimate_2 == PRIMAL_HUNT, "the Ultimate of each set")
 
 
@@ -503,3 +525,8 @@ func test_barkhide_set_gives_defense_and_barrier() -> void:
 	_run(sim, strike.startup + 2, {0: [null, _input("light", 4)]})
 	var raw := DUMMY.weapon.attack_damage(strike)
 	_check(_lost(player) > 0 and _lost(player) < raw, "armor cuts the hit (%d of %d)" % [_lost(player), raw])
+
+
+## Display names of Skills, to compare loadouts.
+func _names(skills: Array) -> Array:
+	return skills.map(func(a): return a.display_name)

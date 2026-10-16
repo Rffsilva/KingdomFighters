@@ -200,10 +200,11 @@ func test_gladiator_preset_is_a_level_30_build() -> void:
 
 func test_gladiator_sets_use_their_skills() -> void:
 	var p := GLADIATOR
-	_check(p.specials == [CYCLONE_SLASH, HURLED_HATCHET, CROWDS_ROAR] and p.supers == [WHIRLWIND, AXE_STORM]
+	_check(_names(p.specials) == ["Hurled Hatchet", "Cyclone Slash", "Lunge"] and p.supers == [WHIRLWIND, AXE_STORM]
 		and p.ultimate == EXECUTION, "set 1: the arena showman")
-	_check(p.specials_2 == [REAPING_HOOK, CRIMSON_GASH, HEADSMANS_CLEAVE] and p.supers_2 == [BERSERKER_RUSH, IMPALER]
-		and p.ultimate_2 == POLLICE_VERSO, "set 2: the halberdier executioner")
+	_check(p.specials_2 == [REAPING_HOOK, CRIMSON_GASH, CROWDS_ROAR]
+		and _names(p.supers_2) == ["Impaler", "Earthsplitter"] and p.ultimate_2 == POLLICE_VERSO,
+		"set 2: the halberdier executioner")
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(p, Vector2i(0, 0), 0)
 	var f := sim.fighters[0]
@@ -443,3 +444,8 @@ func test_gladiator_armor_reduces_damage() -> void:
 	_check(armored < unarmored and absi(armored - expected) <= 2,
 		"10 defense: %d -> %d (expected about %d)" % [unarmored, armored, expected])
 	_check(sim.fighters[1].stagger() > 0, "and part of it is staggered")
+
+
+## Display names of Skills, to compare loadouts.
+func _names(skills: Array) -> Array:
+	return skills.map(func(a): return a.display_name)
