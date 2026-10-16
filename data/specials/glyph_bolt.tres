@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/glyph_bolt_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="status_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -25,3 +26,4 @@ push_frames = 6
 projectile = ExtResource("2_projectile")
 requires_intelligence = 5
 requires_spirit = 5
+hit_status = ExtResource("status_burning")

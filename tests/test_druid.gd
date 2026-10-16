@@ -422,7 +422,8 @@ func test_wrath_of_the_wild_is_invulnerable_and_blesses_on_contact() -> void:
 	events.append_array(_run(sim, 40))
 	var hits := (WRATH.active - 1) / WRATH.rehit_interval + 1
 	_check(_hits(events) == hits, "%d hits on a target 100 px away (got %d)" % [hits, _hits(events)])
-	_check(_lost(dummy) == hits * WRATH.damage, "%d damage" % (hits * WRATH.damage))
+	_check(_lost(dummy) - _dot(events) == hits * WRATH.damage, "%d damage" % (hits * WRATH.damage))
+	_check(_dot(events) > 0, "the Wrath poisons its targets")
 	_check(player.buff == WRATH.contact_buff, "Wild Heart on contact")
 	_check(player.mana_milli >= (player.max_mana() - 5) * 1000, "Mana refilled")
 	var whiff := _druid_sim(0, 400)

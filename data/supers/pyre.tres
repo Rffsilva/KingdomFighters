@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="status_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,7 +13,7 @@ startup = 14
 active = 36
 recovery = 18
 stamina_cost = 0
-damage = 14
+damage = 12
 hitstun = 26
 blockstun = 10
 poise = 4
@@ -29,3 +30,4 @@ invulnerable_from = 0
 invulnerable_frames = 50
 requires_strength = 50
 requires_spirit = 50
+hit_status = ExtResource("status_burning")

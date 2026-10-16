@@ -441,7 +441,8 @@ func test_pyre_burns_around_and_heals() -> void:
 	events.append_array(_run(sim, PYRE.active + 60))
 	var hits := (PYRE.active + PYRE.rehit_interval - 1) / PYRE.rehit_interval
 	_check(_hits(events) == hits, "%d hits behind the user (got %d)" % [hits, _hits(events)])
-	_check(_lost(sim) == hits * PYRE.damage, "spell damage per hit")
+	_check(_lost(sim) - _dot(events) == hits * PYRE.damage, "spell damage per hit")
+	_check(_dot(events) > 0, "the Pyre sets its targets Burning")
 	# Scaled: Holy scaling heals more with the Crusader's stats.
 	var strong := _crusader_sim(600, 1)
 	strong.fighters[0].stats.strength = 50

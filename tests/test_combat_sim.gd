@@ -110,6 +110,7 @@ func _init() -> void:
 		test_brigand_chief_iron_helm_stats,
 		test_iron_helm_reduces_damage,
 		test_training_catalog_follows_design_rules,
+		test_skill_review_crowd_control,
 		test_special_buttons_start_specials_and_cost_mana,
 		test_special_needs_mana,
 		test_weapon_hits_restore_mana_special_hits_dont,
@@ -1385,6 +1386,28 @@ func test_iron_helm_reduces_damage() -> void:
 
 ## Every entry of the Training Room's Character tab catalog follows the design rules
 ## in docs/content/balance.md.
+## The 2026-10-16 Skill review gave crowd control to archetypes and categories
+## that had none (see docs/content/skill-charts.md).
+func test_skill_review_crowd_control() -> void:
+	var expected := {
+		"res://data/specials/skull_splitter.tres": &"bleeding",
+		"res://data/specials/arcane_rune.tres": &"rooted",
+		"res://data/specials/glyph_bolt.tres": &"burning",
+		"res://data/supers/arena_impaler_hurl.tres": &"bleeding",
+		"res://data/supers/binding_litany_amen.tres": &"rooted",
+		"res://data/supers/singularity_burst.tres": &"rooted",
+		"res://data/supers/sunfall.tres": &"burning",
+		"res://data/supers/requiem_of_light.tres": &"burning",
+		"res://data/supers/pyre.tres": &"burning",
+		"res://data/supers/wrath_of_the_wild.tres": &"poisoned",
+		"res://data/supers/absolute_zero.tres": &"chilled",
+	}
+	for path in expected:
+		var a: ActionData = load(path)
+		_check(a.hit_status != null and a.hit_status.id == expected[path],
+			"%s puts %s on its targets" % [a.display_name, expected[path]])
+
+
 func test_training_catalog_follows_design_rules() -> void:
 	for w in CATALOG.weapons:
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack, w.defense]
