@@ -86,6 +86,19 @@ func scaling_bonus(c: int, s: FighterStats, rules: StatRules) -> int:
 	return b * rules.two_handed_scaling_percent / 100 if two_handed else b
 
 
+## The type whose scaling gives `s` the biggest bonus (the first on a tie):
+## what this hand brings to the wielder's Power (see StatRules.power).
+func best_type(s: FighterStats, rules: StatRules) -> int:
+	var best := ActionData.WeaponClass.NONE
+	var best_bonus := -1
+	for c in types():
+		var b := scaling_bonus(c, s, rules)
+		if b > best_bonus:
+			best = c
+			best_bonus = b
+	return best
+
+
 ## The wielder's points in the stats its type `c` scales with.
 func scaling_points(c: int, s: FighterStats) -> int:
 	var sc := scaling_of(c)

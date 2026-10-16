@@ -67,8 +67,8 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## Specials, Supers and Ultimates: the weapon type needed in hand (in either
 ## hand of the current weapon set) to start it. Melee and Ranged Skills are
 ## attacks (a percent of the held weapon's damage), Magic and Holy Skills
-## spells (their own damage); both scale with the held weapons' scaling of
-## that type, combined when both hands hold one (StatRules.combine_hands).
+## spells (their own damage); both scale with the fighter's Power, from both
+## hands whatever their types (StatRules.power).
 ## NONE = Neutral: no weapon needed, scales with own_scaling.
 ## Follow-ups (next_action) share their action's type.
 @export var required_class: WeaponClass = WeaponClass.NONE

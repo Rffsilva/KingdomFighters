@@ -98,6 +98,22 @@ func off_hand_of(set: int) -> WeaponData:
 	return off_hand_2 if set == 1 else off_hand
 
 
+## The weapons in hand in weapon set `set`: the main hand first, then the off
+## hand (none next to a two-handed weapon). Both hands empty: `default_weapon`
+## (Fists).
+func held_weapons(set: int, default_weapon: WeaponData) -> Array[WeaponData]:
+	var held: Array[WeaponData] = []
+	var main := main_hand(set)
+	var off := off_hand_of(set)
+	if main:
+		held.append(main)
+	if off and not (main and main.two_handed):
+		held.append(off)
+	if held.is_empty() and default_weapon:
+		held.append(default_weapon)
+	return held
+
+
 ## The Specials (X, B, Y) of weapon set `set` (0 or 1).
 func specials_of(set: int) -> Array[ActionData]:
 	return specials if set == 0 else _with_fallback(specials_2, specials)

@@ -236,6 +236,8 @@ func _init() -> void:
 		test_two_handed_weapons_get_more_scaling,
 		test_weapon_attacks_deal_a_percent_of_the_weapon_damage,
 		test_attack_skills_take_the_weapon_damage,
+		test_power_combines_both_hands_whatever_their_types,
+		test_typed_skills_scale_with_power,
 		test_projectile_keeps_the_scaling_it_was_fired_with,
 		test_staff_full_gatling_ends_in_a_bolt,
 		test_bow_point_blank_gatling_hits_with_the_melee_hitbox,
@@ -3123,6 +3125,48 @@ func test_attack_skills_take_the_weapon_damage() -> void:
 		hands.append(base * (10000 + w.scaling_bonus(ActionData.WeaponClass.MELEE, dual.fighters[0].stats, dual.rules)) / 10000)
 	_check(_damage_taken_milli(dual) == (hands[0] + hands[1]) / 2,
 		"War Hammer + Round Shield: the average of both hands (got %d)" % _damage_taken_milli(dual))
+
+
+const WASP_CROSSBOW: WeaponData = preload("res://data/weapons/wasp_crossbow/wasp_crossbow.tres")
+
+
+func test_power_combines_both_hands_whatever_their_types() -> void:
+	# War Hammer (Melee, Strength) + Wasp Hand Crossbow (Ranged, Precision):
+	# no shared type, but both hands count, weighted by their stats' points.
+	var sim := _class_sim(WAR_HAMMER, WASP_CROSSBOW, 70, [], {"strength": 40, "precision": 20})
+	var f := sim.fighters[0]
+	var rules := sim.rules
+	var hammer := WAR_HAMMER.scaling_bonus(ActionData.WeaponClass.MELEE, f.stats, rules)
+	var crossbow := WASP_CROSSBOW.scaling_bonus(ActionData.WeaponClass.RANGED, f.stats, rules)
+	_check(sim.power(f) == (hammer * 40 + crossbow * 20) / 60,
+		"Power: (hammer × 40 + crossbow × 20) / 60 (got %d)" % sim.power(f))
+	var alone := _class_sim(WAR_HAMMER, null, 70, [], {"strength": 40, "precision": 20})
+	_check(alone.power(alone.fighters[0]) == hammer, "one weapon: its own scaling")
+	# A hybrid weapon brings its best type.
+	var both: WeaponData = WAR_HAMMER.duplicate()
+	both.ranged_scaling = StatScaling.new()
+	both.ranged_scaling.precision = 300
+	_check(rules.power([both], f.stats) == both.scaling_bonus(ActionData.WeaponClass.RANGED, f.stats, rules),
+		"a hand with two types: its best one")
+
+
+func test_typed_skills_scale_with_power() -> void:
+	var stats := {"strength": 40, "precision": 20}
+	# Lunge (Melee) with the hammer in hand and a crossbow in the other: the
+	# hammer's base, scaled by Power.
+	var sim := _class_sim(WAR_HAMMER, WASP_CROSSBOW, 70, [LUNGE], stats)
+	_run(sim, LUNGE.total_frames(), {0: [_input("x"), null]})
+	var f := sim.fighters[0]
+	var base: int = WAR_HAMMER.attack_damage(LUNGE) * 1000 + sim.rules.melee_bonus_milli(f.stats) * LUNGE.damage_percent / 100
+	var expected: int = base * (10000 + sim.power(f)) / 10000
+	_check(_damage_taken_milli(sim) == expected, "Lunge: hammer base × (1 + Power) = %d (got %d)" % [expected, _damage_taken_milli(sim)])
+	# Arcane Orb (Magic) with Wand + War Hammer: the spell scales with Power.
+	var orb := _class_sim(WAND, WAR_HAMMER, 100, [ARCANE_ORB], {"intelligence": 50, "strength": 30})
+	_run(orb, 90, {0: [_input("x"), null]})
+	var power := orb.power(orb.fighters[0])
+	var hit := _scaled(_dmg(ARCANE_ORB), power)
+	_check(_damage_taken_milli(orb) > 0 and _damage_taken_milli(orb) % hit == 0,
+		"Arcane Orb: each hit scales with Power (+%d)" % power)
 
 
 func test_projectile_keeps_the_scaling_it_was_fired_with() -> void:
