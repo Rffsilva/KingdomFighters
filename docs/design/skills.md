@@ -2,6 +2,8 @@
 
 **Skills** is the group name for a fighter's **Specials** (X / B / Y, cost Mana and Stamina), **Supers** (1 bar of the Super gauge) and **Ultimates** (3 bars).
 
+Every Skill is designed with the [Skill design guide](skill-design-guide.md): its **star chart** (Damage, Cast time, Range, Area, Hitstun, CC, Displacement, Utility, plus Poise for Specials) and the **budget** rules.
+
 ## Loadout
 - Each character equips **3 Specials** (X, B, Y), **2 Supers** (A + X, B + Y) and **1 Ultimate** (RB + LB) **per weapon set**: switching weapon sets (RT + LT) also switches the Skills, so a fighter carries up to 6 Specials, 4 Supers and 2 Ultimates. An empty set 2 slot keeps set 1's Skill in that slot (**Proposed**, built in the prototype).
 

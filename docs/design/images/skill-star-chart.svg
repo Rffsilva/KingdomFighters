@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" font-family="sans-serif">
+<rect width="600" height="600" fill="#ffffff"/>
+<text x="300" y="28" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">Skill star chart</text>
+<polygon points="285.5,254.9 314.5,254.9 335.1,275.5 335.1,304.5 314.5,325.1 285.5,325.1 264.9,304.5 264.9,275.5" fill="none" stroke="#ccc" stroke-width="1"/>
+<text x="281.5" y="258.9" font-size="11" fill="#888" text-anchor="end">2</text>
+<polygon points="270.9,219.8 329.1,219.8 370.2,260.9 370.2,319.1 329.1,360.2 270.9,360.2 229.8,319.1 229.8,260.9" fill="none" stroke="#ccc" stroke-width="1"/>
+<text x="266.9" y="223.8" font-size="11" fill="#888" text-anchor="end">4</text>
+<polygon points="256.4,184.7 343.6,184.7 405.3,246.4 405.3,333.6 343.6,395.3 256.4,395.3 194.7,333.6 194.7,246.4" fill="none" stroke="#ccc" stroke-width="1"/>
+<text x="252.4" y="188.7" font-size="11" fill="#888" text-anchor="end">6</text>
+<polygon points="241.8,149.6 358.2,149.6 440.4,231.8 440.4,348.2 358.2,430.4 241.8,430.4 159.6,348.2 159.6,231.8" fill="none" stroke="#ccc" stroke-width="1"/>
+<text x="237.8" y="153.6" font-size="11" fill="#888" text-anchor="end">8</text>
+<polygon points="227.3,114.5 372.7,114.5 475.5,217.3 475.5,362.7 372.7,465.5 227.3,465.5 124.5,362.7 124.5,217.3" fill="none" stroke="#333" stroke-width="2"/>
+<text x="223.3" y="118.5" font-size="11" fill="#888" text-anchor="end">10</text>
+<line x1="300" y1="290" x2="227.3" y2="114.5" stroke="#ccc"/>
+<text x="217.1" y="94.9" font-size="16" font-weight="bold" fill="#222" text-anchor="end">Range</text>
+<line x1="300" y1="290" x2="372.7" y2="114.5" stroke="#ccc"/>
+<text x="382.9" y="94.9" font-size="16" font-weight="bold" fill="#222" text-anchor="start">Area</text>
+<line x1="300" y1="290" x2="475.5" y2="217.3" stroke="#ccc"/>
+<text x="500.1" y="212.1" font-size="16" font-weight="bold" fill="#222" text-anchor="start">Hitstun</text>
+<line x1="300" y1="290" x2="475.5" y2="362.7" stroke="#ccc"/>
+<text x="500.1" y="377.9" font-size="16" font-weight="bold" fill="#222" text-anchor="start">CC</text>
+<line x1="300" y1="290" x2="372.7" y2="465.5" stroke="#ccc"/>
+<text x="382.9" y="495.1" font-size="16" font-weight="bold" fill="#222" text-anchor="start">Displacement</text>
+<line x1="300" y1="290" x2="227.3" y2="465.5" stroke="#ccc"/>
+<text x="217.1" y="495.1" font-size="16" font-weight="bold" fill="#222" text-anchor="end">Utility</text>
+<line x1="300" y1="290" x2="124.5" y2="362.7" stroke="#ccc"/>
+<text x="99.9" y="377.9" font-size="16" font-weight="bold" fill="#222" text-anchor="end">Damage</text>
+<line x1="300" y1="290" x2="124.5" y2="217.3" stroke="#ccc"/>
+<text x="99.9" y="212.1" font-size="16" font-weight="bold" fill="#222" text-anchor="end">Cast time</text>
+<polygon points="256.4,184.7 321.8,237.3 335.1,275.5 300.0,290.0 329.1,360.2 300.0,290.0 247.3,311.8 229.8,260.9" fill="#d9822b" fill-opacity="0.35" stroke="#b5651d" stroke-width="2.5"/>
+<circle cx="256.4" cy="184.7" r="4" fill="#b5651d"/>
+<circle cx="321.8" cy="237.3" r="4" fill="#b5651d"/>
+<circle cx="335.1" cy="275.5" r="4" fill="#b5651d"/>
+<circle cx="300.0" cy="290.0" r="4" fill="#b5651d"/>
+<circle cx="329.1" cy="360.2" r="4" fill="#b5651d"/>
+<circle cx="300.0" cy="290.0" r="4" fill="#b5651d"/>
+<circle cx="247.3" cy="311.8" r="4" fill="#b5651d"/>
+<circle cx="229.8" cy="260.9" r="4" fill="#b5651d"/>
+<rect x="20" y="556" width="16" height="16" fill="#d9822b" fill-opacity="0.35" stroke="#b5651d" stroke-width="2"/>
+<text x="44" y="569" font-size="13" fill="#222">Example: the beam Special (budget 25, including medium Poise 3)</text>
+</svg>
