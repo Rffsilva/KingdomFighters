@@ -4,7 +4,7 @@ A 1 vs 1 match against a friend over the internet, on **rollback netcode**. Main
 
 ## Flow
 1. **Host a room**: the game shows a 5-letter room code and an invite link (`...?room=CODE`). **Join with code**, or open the link, which skips straight to joining. On a phone, tapping the code field opens the browser's own text box (Godot's field doesn't reliably bring up the phone keyboard in the browser).
-2. When both are in, each picks a preset, the weapon set it starts every round with, and its gamepad controls (Arcade, Soulslike or Custom, kept on this device only), then presses Ready. The opponent's pick and weapon set are shown. The host picks the match seed and starts it. The host is **P1**, the guest **P2**.
+2. When both are in, each picks a preset or one of their own characters (Characters screen; the character is sent to the other player as one line of text, `C|` plus `CharacterSheet.to_code`, before the pick, which goes out as -1), the weapon set it starts every round with, and its gamepad controls (Arcade, Soulslike or Custom, kept on this device only), then presses Ready. The opponent's pick and weapon set are shown. The host picks the match seed and starts it. The host is **P1**, the guest **P2**.
 3. The fight plays like Versus. Esc, the gamepad's Menu button or the touch Menu button opens a menu, but **the match doesn't pause**. At the end of the match: Rematch (both must ask) or leave.
 4. If the other player leaves, or no packet comes for 5 seconds, the match ends with a message. If the two games ever disagree (see below), it ends too.
 

@@ -1,7 +1,9 @@
 extends Node2D
 ## Online Versus: a 1 vs 1 match against a friend over the internet. The host
 ## opens a room and shares its code or link; the guest joins. Each picks a
-## preset, then the match plays like Versus (rounds, the Super gauge carried
+## preset or one of their own characters (Characters screen: the whole
+## character is sent to the other player as text, CharacterSheet.to_code),
+## then the match plays like Versus (rounds, the Super gauge carried
 ## over) on rollback netcode (scripts/net/): the host is P1, the guest P2.
 ## Esc, the gamepad's Menu button or the touch Menu button opens the menu
 ## (the match keeps going, there is no pause online).
@@ -12,6 +14,8 @@ const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const Versus := preload("res://scripts/game/versus.gd")
 const VersusSelect := preload("res://scripts/game/versus_select.gd")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
 ## No packet for this many ticks (5 s) means the other player is gone.
 const TIMEOUT_TICKS := 300
@@ -24,8 +28,16 @@ enum Screen { START, HOSTING, JOINING, PICK, FIGHT, ENDED }
 var transport: NetTransport
 var screen := Screen.START
 var is_host := false
-## Per side: the preset index picked, and whether it's locked in.
+## Per side: the preset index picked, and whether it's locked in. This
+## player's own pick indexes the presets, then their characters
+## (_my_characters); on the wire a character is -1, sent beforehand with a
+## "C" message.
 var picks: Array[int] = [0, 0]
+## Per side: the character picked (a CharacterSheet), or null for a preset.
+var characters: Array = [null, null]
+## This player's saved characters, and their fighters.
+var _my_characters: Array[CharacterSheet] = []
+var _my_fighters: Array[FighterStats] = []
 var ready_flags: Array[bool] = [false, false]
 ## Per side: the weapon set it starts every round with (0 or 1).
 var start_sets: Array[int] = [0, 0]
@@ -163,8 +175,14 @@ func _build_ui() -> void:
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 6)
 	pick.add_child(grid)
-	for i in CATALOG.presets.size():
-		var p: FighterStats = CATALOG.presets[i]
+	var roster := CharacterRoster.new()
+	roster.load_saved()
+	for c in roster.slots:
+		if c:
+			_my_characters.append(c)
+			_my_fighters.append(c.to_preset(CATALOG.presets, PLAYER))
+	for i in _pick_count():
+		var p: FighterStats = _local_fighter(i)
 		var b := Button.new()
 		b.text = "%s  (level %d)" % [p.display_name, p.level]
 		b.custom_minimum_size = Vector2(240, 36)
@@ -332,6 +350,7 @@ func _on_connected() -> void:
 	if screen != Screen.HOSTING and screen != Screen.JOINING:
 		return
 	picks = [0, 0]
+	characters = [null, null]
 	start_sets = [0, 0]
 	ready_flags = [false, false]
 	var saved := InputBindings.new()
@@ -362,10 +381,36 @@ func _me() -> int:
 	return 0 if is_host else 1
 
 
+## Presets, then this player's characters.
+func _pick_count() -> int:
+	return CATALOG.presets.size() + _my_fighters.size()
+
+
+func _local_fighter(index: int) -> FighterStats:
+	var n := CATALOG.presets.size()
+	return CATALOG.presets[index] if index < n else _my_fighters[index - n]
+
+
+## The fighter a side plays: its character, or its preset.
+func fighter_for(side: int) -> FighterStats:
+	if side == _me():
+		return _local_fighter(picks[side])
+	if characters[side]:
+		return characters[side].to_preset(CATALOG.presets, PLAYER)
+	return CATALOG.presets[clampi(picks[side], 0, CATALOG.presets.size() - 1)]
+
+
+## A side's pick as sent: a preset index, or -1 for a character.
+func _wire_pick(side: int) -> int:
+	return picks[side] if picks[side] < CATALOG.presets.size() else -1
+
+
 func _pick(index: int) -> void:
 	if ready_flags[_me()]:
 		return
 	picks[_me()] = index
+	var n := CATALOG.presets.size()
+	characters[_me()] = _my_characters[index - n] if index >= n else null
 	_send_pick()
 	_refresh_pick()
 
@@ -378,23 +423,27 @@ func _toggle_ready() -> void:
 
 
 func _send_pick() -> void:
-	transport.send("ctl", "P|%d|%d|%d" % [picks[_me()], 1 if ready_flags[_me()] else 0, start_sets[_me()]])
+	if characters[_me()]:
+		transport.send("ctl", "C|" + characters[_me()].to_code())
+	transport.send("ctl", "P|%d|%d|%d" % [_wire_pick(_me()), 1 if ready_flags[_me()] else 0, start_sets[_me()]])
 
 
 func _refresh_pick() -> void:
 	for i in _pick_buttons.size():
 		var chosen := i == picks[_me()]
-		_pick_buttons[i].text = ("> " if chosen else "") + "%s  (level %d)" % [CATALOG.presets[i].display_name, CATALOG.presets[i].level]
+		var p := _local_fighter(i)
+		_pick_buttons[i].text = ("> " if chosen else "") + "%s  (level %d)" % [p.display_name, p.level]
 		_pick_buttons[i].disabled = ready_flags[_me()]
-	var mine: FighterStats = CATALOG.presets[picks[_me()]]
+	var mine: FighterStats = fighter_for(_me())
 	_set_button.text = "Starts with:  < %s >" % VersusSelect.weapon_set_name(mine, start_sets[_me()])
 	_set_button.disabled = ready_flags[_me()]
 	_controls_button.text = "Gamepad controls:  < %s >" % InputBindings.preset_label(gamepad_preset)
 	_controls_button.disabled = ready_flags[_me()]
 	_ready_button.text = "Ready: waiting (tap to change)" if ready_flags[_me()] else "Ready"
 	var other := 1 - _me()
-	var name: String = CATALOG.presets[picks[other]].display_name
-	_opponent_label.text = "Opponent: %s, %s%s" % [name, VersusSelect.weapon_set_name(CATALOG.presets[picks[other]], start_sets[other]),
+	var theirs := fighter_for(other)
+	_opponent_label.text = "Opponent: %s (level %d), %s%s" % [theirs.display_name, theirs.level,
+		VersusSelect.weapon_set_name(theirs, start_sets[other]),
 		"  (ready)" if ready_flags[other] else "  (choosing)"]
 
 
@@ -412,7 +461,7 @@ func _maybe_start() -> void:
 	if not is_host or not (ready_flags[0] and ready_flags[1]):
 		return
 	var match_seed := randi()
-	transport.send("ctl", "S|%d|%d|%d|%d|%d|%d" % [match_seed, rounds_to_win, picks[0], picks[1], start_sets[0], start_sets[1]])
+	transport.send("ctl", "S|%d|%d|%d|%d|%d|%d" % [match_seed, rounds_to_win, _wire_pick(0), _wire_pick(1), start_sets[0], start_sets[1]])
 	_start_match(match_seed)
 
 
@@ -421,11 +470,20 @@ func _on_message(channel: String, text: String) -> void:
 		if session:
 			session.receive(text, Time.get_ticks_msec())
 		return
+	if text.begins_with("C|"):
+		# The other player's character: the rest of the message is its code.
+		characters[1 - _me()] = CharacterSheet.from_code(text.substr(2), _rules())
+		return
 	var parts := text.split("|")
 	match parts[0]:
 		"P":
 			var other := 1 - _me()
-			picks[other] = clampi(int(parts[1]), 0, CATALOG.presets.size() - 1)
+			var pick := int(parts[1])
+			if pick < 0 and characters[other] == null:
+				return
+			if pick >= 0:
+				characters[other] = null
+			picks[other] = clampi(pick, -1, CATALOG.presets.size() - 1)
 			ready_flags[other] = parts[2] == "1"
 			start_sets[other] = clampi(int(parts[3]), 0, 1)
 			if screen == Screen.PICK:
@@ -434,7 +492,8 @@ func _on_message(channel: String, text: String) -> void:
 		"S":
 			if not is_host:
 				rounds_to_win = int(parts[2])
-				picks = [int(parts[3]), int(parts[4])]
+				# Only the host's pick: this player's own pick stays as it is.
+				picks[0] = int(parts[3])
 				start_sets = [int(parts[5]), int(parts[6])]
 				_start_match(int(parts[1]))
 		"R":
@@ -445,7 +504,7 @@ func _on_message(channel: String, text: String) -> void:
 # --- The match ---
 
 func _start_match(match_seed: int) -> void:
-	var presets: Array[FighterStats] = [CATALOG.presets[picks[0]], CATALOG.presets[picks[1]]]
+	var presets: Array[FighterStats] = [fighter_for(0), fighter_for(1)]
 	match_state = OnlineMatch.new(match_seed, presets, rounds_to_win, start_sets)
 	session = RollbackSession.new(match_state, _me())
 	_rematch = [false, false]
@@ -556,5 +615,9 @@ func _maybe_rematch() -> void:
 	if not (_rematch[0] and _rematch[1]) or not is_host:
 		return
 	var match_seed := randi()
-	transport.send("ctl", "S|%d|%d|%d|%d|%d|%d" % [match_seed, rounds_to_win, picks[0], picks[1], start_sets[0], start_sets[1]])
+	transport.send("ctl", "S|%d|%d|%d|%d|%d|%d" % [match_seed, rounds_to_win, _wire_pick(0), _wire_pick(1), start_sets[0], start_sets[1]])
 	_start_match(match_seed)
+
+
+func _rules() -> StatRules:
+	return CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()

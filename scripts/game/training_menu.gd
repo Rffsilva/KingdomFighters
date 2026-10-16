@@ -236,7 +236,7 @@ func _build_presets_tab() -> Control:
 	scroll.add_child(column)
 	var characters := CharacterRoster.playable(TrainingRoom.CATALOG.presets, TrainingRoom.PLAYER)
 	if not characters.is_empty():
-		var heading := _label("Your characters (from the Characters screen; weapons and armor from the closest archetype)")
+		var heading := _label("Your characters (from the Characters screen; armor, and weapons until picked, from the closest archetype)")
 		heading.autowrap_mode = TextServer.AUTOWRAP_WORD
 		column.add_child(heading)
 	for p in characters + TrainingRoom.CATALOG.presets:
