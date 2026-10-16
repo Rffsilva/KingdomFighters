@@ -134,7 +134,7 @@ The Illuminated Ray has a melee hitbox like every attack (since 2026-10-16; it w
 
 - Weapons that aren't Melee hit for **less in melee** than Melee weapons of the same speed: their strength is their type's Skills and their range.
 - A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
-- **Projectiles don't gatling**, but every attack that fires one has a short melee hitbox (weapon attacks reach 24 to 40, Skills 24) that does. Each melee reach must still cover the previous attack's push, or the chain breaks up close (Bow: Quick Shot reach 24 + push 6, so Aimed Shot's reach is 32).
+- **Projectiles don't gatling**, but every weapon attack that fires one has a short melee hitbox (reach 24 to 40) that does. Each melee reach must still cover the previous attack's push, or the chain breaks up close (Bow: Quick Shot reach 24 + push 6, so Aimed Shot's reach is 32).
 
 ### Fencer weapons (Rapier, Crossbow: Ranged, 1H, base damage 15)
 

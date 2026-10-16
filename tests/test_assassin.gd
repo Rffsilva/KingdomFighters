@@ -392,8 +392,7 @@ func test_hoarfrost_sigil_freezes_at_range() -> void:
 		longest = maxi(longest, stun)
 	_check(_hits(events) == 1, "the sigil caught the dummy 110 px away")
 	_check(longest >= HOARFROST_SIGIL.hitstun, "frozen for its hitstun (%d frames)" % longest)
-	# Up close only its short melee hitbox hits (once): the trap is far ahead.
-	_check(_hits(_cast(40, "y")[1]) == 1, "up close only its melee hitbox hits")
+	_check(_hits(_cast(40, "y")[1]) == 0, "it misses up close: a zoning trap")
 
 
 func test_frost_crescent_hits_twice() -> void:
