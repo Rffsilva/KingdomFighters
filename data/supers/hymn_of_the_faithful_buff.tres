@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"hymn_of_the_faithful"
 display_name = "Hymn of the Faithful"
-duration = 600
+duration = 420
 poise_bonus = 1
 cost_percent = 60
 refill_stamina = true

@@ -153,6 +153,15 @@ func _run(sim: CombatSim, ticks: int, schedule := {}) -> Array[Dictionary]:
 	return all_events
 
 
+## Damage over time dealt in these events.
+func _dot(events: Array[Dictionary]) -> int:
+	var total := 0
+	for e in events:
+		if e.type == "dot":
+			total += e.damage
+	return total
+
+
 func _hits(events: Array[Dictionary]) -> int:
 	return events.filter(func(e): return e.type == "hit").size()
 
@@ -452,7 +461,7 @@ func test_frost_flurry_ends_in_a_shattering_stab() -> void:
 	_check(dummy.pos.x - x >= (FROST_FLURRY.next_action.push_distance - 20) * CombatSim.UNITS_PER_PX,
 		"the finisher sends the target flying")
 	var total := KRIS.attack_damage(FROST_FLURRY) * stabs + KRIS.attack_damage(FROST_FLURRY.next_action)
-	_check(dummy.max_health() - dummy.health() == total, "%d damage in all" % total)
+	_check(dummy.max_health() - dummy.health() - _dot(events) == total, "%d damage in all" % total)
 
 
 func test_hail_of_knives_hits_six_times() -> void:
@@ -469,7 +478,7 @@ func test_frozen_waltz_lands_three_cuts() -> void:
 	while a:
 		total += SPELLBLADE.attack_damage(a)
 		a = a.next_action
-	_check(sim.fighters[1].max_health() - sim.fighters[1].health() == total, "%d damage" % total)
+	_check(sim.fighters[1].max_health() - sim.fighters[1].health() - _dot(r[1]) == total, "%d damage" % total)
 
 
 func test_winter_moon_hits_four_times() -> void:

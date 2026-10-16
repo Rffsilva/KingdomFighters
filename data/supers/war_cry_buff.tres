@@ -6,6 +6,6 @@
 script = ExtResource("1_script")
 id = &"war_cry"
 display_name = "War Cry"
-duration = 480
+duration = 840
 poise_bonus = 1
 move_speed_percent = 110

@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"crusade"
 display_name = "Crusade"
-duration = 1200
+duration = 600
 poise_bonus = 1
 cost_percent = 50
 hit_bonus_damage = 3

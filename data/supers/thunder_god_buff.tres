@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"thunder_god"
 display_name = "Thunder God"
-duration = 1200
+duration = 600
 move_speed_percent = 130
 action_speed_percent = 130
 hit_bonus_damage = 4

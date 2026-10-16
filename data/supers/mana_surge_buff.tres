@@ -6,5 +6,5 @@
 script = ExtResource("1_script")
 id = &"mana_surge"
 display_name = "Mana Surge"
-duration = 360
+duration = 630
 cost_percent = 60

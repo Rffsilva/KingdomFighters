@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="redo_bleeding"]
+[ext_resource type="Resource" path="res://data/supers/mountain_breaker_buff.tres" id="redo_mountain_breaker_buff"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,7 +14,7 @@ startup = 22
 active = 6
 recovery = 30
 stamina_cost = 0
-damage_percent = 250
+damage_percent = 156
 hitstun = 36
 blockstun = 14
 poise = 3
@@ -22,10 +24,12 @@ is_gauge_move = true
 invulnerable_from = 0
 invulnerable_frames = 22
 area_radius = 80
-push_distance = 60
+push_distance = 47
 push_frames = 12
 move_distance = 120
 move_start = 2
 move_frames = 20
 pass_through = true
 requires_strength = 45
+hit_status = ExtResource("redo_bleeding")
+contact_buff = ExtResource("redo_mountain_breaker_buff")

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/hail_of_knives_volley.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="redo_bleeding"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,12 +10,12 @@ id = &"hail_of_knives"
 display_name = "Hail of Knives"
 required_class = 2
 kind = 0
-startup = 14
+startup = 15
 active = 2
-recovery = 30
+recovery = 31
 stamina_cost = 0
-damage = 6
-hitstun = 22
+damage = 3
+hitstun = 23
 blockstun = 12
 poise = 3
 hitstop = 0
@@ -23,7 +24,8 @@ push_frames = 4
 super_cost = 1
 is_gauge_move = true
 invulnerable_from = 0
-invulnerable_frames = 14
+invulnerable_frames = 15
 requires_intelligence = 25
 requires_precision = 20
 projectile = ExtResource("2_projectile")
+hit_status = ExtResource("redo_bleeding")

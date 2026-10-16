@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/lumen_shard_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="redo_bound"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,18 +10,19 @@ id = &"lumen_shard"
 display_name = "Lumen Shard"
 required_class = 3
 kind = 0
-startup = 10
+startup = 12
 active = 2
-recovery = 14
+recovery = 18
 stamina_cost = 10
-damage = 8
-hitstun = 18
+damage = 14
+hitstun = 22
 blockstun = 6
 poise = 0
 hitstop = 8
-mana_cost = 20
-push_distance = 10
+mana_cost = 35
+push_distance = 35
 push_frames = 6
 projectile = ExtResource("2_projectile")
 is_special = true
 requires_spirit = 10
+hit_status = ExtResource("redo_bound")

@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"enlightened"
 display_name = "Enlightened"
-duration = 1200
+duration = 600
 cost_percent = 50
 action_speed_percent = 115
 hit_bonus_damage = 2

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/aegis_of_flame_buff.tres" id="2_buff"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -11,10 +12,10 @@ required_class = 3
 kind = 0
 startup = 8
 active = 20
-recovery = 24
+recovery = 26
 stamina_cost = 0
-damage = 8
-hitstun = 24
+damage = 4
+hitstun = 26
 blockstun = 10
 poise = 3
 hitstop = 4
@@ -29,3 +30,4 @@ invulnerable_from = 0
 invulnerable_frames = 8
 requires_strength = 20
 requires_spirit = 25
+hit_status = ExtResource("redo_burning")

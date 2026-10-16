@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/titan_buff.tres" id="2_self_buff"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="redo_bleeding"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,7 +14,7 @@ startup = 12
 active = 8
 recovery = 28
 stamina_cost = 0
-damage_percent = 167
+damage_percent = 92
 hitstun = 56
 blockstun = 20
 poise = 4
@@ -28,3 +29,4 @@ push_distance = -20
 push_frames = 8
 self_buff = ExtResource("2_self_buff")
 requires_strength = 55
+hit_status = ExtResource("redo_bleeding")

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/triune_pillars_third_strike.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -11,10 +12,10 @@ required_class = 3
 kind = 0
 startup = 6
 active = 2
-recovery = 28
+recovery = 31
 stamina_cost = 0
-damage = 14
-hitstun = 34
+damage = 7
+hitstun = 46
 blockstun = 14
 hitstop = 12
 push_distance = 50
@@ -22,3 +23,4 @@ push_frames = 10
 projectile = ExtResource("2_projectile")
 poise = 3
 is_gauge_move = true
+hit_status = ExtResource("redo_burning")

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="redo_staggered"]
 
 [resource]
 script = ExtResource("1_script")
@@ -8,12 +9,12 @@ id = &"cataclysm"
 display_name = "Cataclysm"
 required_class = 1
 kind = 0
-startup = 16
+startup = 15
 active = 30
-recovery = 30
+recovery = 27
 stamina_cost = 0
 damage_percent = 83
-hitstun = 30
+hitstun = 27
 blockstun = 12
 poise = 4
 hitstop = 6
@@ -25,5 +26,6 @@ super_cost = 3
 is_gauge_move = true
 cancels_anything = true
 invulnerable_from = 0
-invulnerable_frames = 46
+invulnerable_frames = 45
 requires_strength = 60
+hit_status = ExtResource("redo_staggered")

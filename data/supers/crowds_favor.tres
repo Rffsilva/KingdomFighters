@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"crowds_favor"
 display_name = "Crowd's Favor"
-duration = 900
+duration = 450
 poise_bonus = 1
 cost_percent = 50
 move_speed_percent = 115

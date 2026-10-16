@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"wraith_veil"
 display_name = "Wraith Veil"
-duration = 900
+duration = 450
 cost_percent = 60
 move_speed_percent = 130
 action_speed_percent = 125

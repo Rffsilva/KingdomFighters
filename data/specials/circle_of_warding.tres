@@ -2,26 +2,28 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/circle_of_warding_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/specials/circle_of_warding_buff.tres" id="redo_circle_of_warding_buff"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"circle_of_warding"
 display_name = "Circle of Warding"
 kind = 0
-startup = 12
+startup = 14
 active = 4
-recovery = 20
+recovery = 24
 stamina_cost = 14
-damage = 11
-hitstun = 24
+damage = 22
+hitstun = 28
 blockstun = 10
 poise = 1
 hitstop = 8
 required_class = 3
 is_special = true
-mana_cost = 35
-push_distance = 16
+mana_cost = 30
+push_distance = 5
 push_frames = 8
 projectile = ExtResource("2_projectile")
 requires_intelligence = 20
 requires_spirit = 25
+contact_buff = ExtResource("redo_circle_of_warding_buff")

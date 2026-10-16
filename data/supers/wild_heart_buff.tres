@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"wild_heart"
 display_name = "Wild Heart"
-duration = 900
+duration = 450
 poise_bonus = 1
 cost_percent = 50
 refill_stamina = true

@@ -2,18 +2,19 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/holy_pillar_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="redo_bound"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"holy_pillar"
 display_name = "Holy Pillar"
 kind = 0
-startup = 16
+startup = 20
 active = 6
-recovery = 18
+recovery = 22
 stamina_cost = 12
 damage = 14
-hitstun = 32
+hitstun = 39
 blockstun = 12
 poise = 1
 hitstop = 12
@@ -22,3 +23,6 @@ is_special = true
 mana_cost = 30
 projectile = ExtResource("2_projectile")
 requires_spirit = 20
+hit_status = ExtResource("redo_bound")
+push_distance = 5
+push_frames = 4

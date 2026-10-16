@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -8,12 +9,12 @@ id = &"reapers_tempest"
 display_name = "Reaper's Tempest"
 required_class = 4
 kind = 0
-startup = 8
+startup = 6
 active = 20
-recovery = 24
+recovery = 16
 stamina_cost = 0
-damage_percent = 55
-hitstun = 30
+damage_percent = 64
+hitstun = 39
 blockstun = 12
 poise = 3
 hitstop = 3
@@ -25,10 +26,11 @@ rehit_interval = 4
 super_cost = 1
 is_gauge_move = true
 move_distance = 120
-move_start = 8
+move_start = 6
 move_frames = 20
 pass_through = true
 invulnerable_from = 0
-invulnerable_frames = 8
+invulnerable_frames = 6
 requires_precision = 25
 requires_spirit = 20
+hit_status = ExtResource("redo_burning")

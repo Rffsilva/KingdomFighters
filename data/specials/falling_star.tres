@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -8,22 +9,23 @@ id = &"falling_star"
 display_name = "Falling Star"
 required_class = 1
 kind = 0
-startup = 18
+startup = 21
 active = 5
-recovery = 26
+recovery = 30
 stamina_cost = 22
-damage_percent = 210
-hitstun = 34
+damage_percent = 105
+hitstun = 38
 blockstun = 14
 poise = 2
 hitstop = 14
 area_radius = 60
-push_distance = 40
+push_distance = 35
 push_frames = 10
 is_special = true
-mana_cost = 34
+mana_cost = 35
 move_distance = 130
 move_start = 2
-move_frames = 16
+move_frames = 19
 requires_strength = 25
 requires_spirit = 20
+hit_status = ExtResource("redo_burning")

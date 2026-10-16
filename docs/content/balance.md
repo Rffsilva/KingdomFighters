@@ -228,6 +228,8 @@ The Ritual Daggers are the fastest family (light SF and RF below the Fists'): th
 
 ## Specials
 
+_The tables below are from when each Skill was built; the star chart redo (2026-10-16) retuned most of them. Current numbers are in the data and [skill-charts.md](skill-charts.md)._
+
 | Special | SF / AF / RF | Mana | Stamina | Damage | Poise | Notes | Requires |
 |---|---|---|---|---|---|---|---|
 | Fireball | 14 / 2 / 16 | 25 | 10 | 10 | Light | Projectile 330 px/s, 100 frames (550 px) | Str 5 / Spirit 5 |
@@ -300,6 +302,8 @@ Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay 
 
 ## Supers (1 bar, no Stamina, SUPER poise, invulnerable during SF)
 
+_The tables below are from when each Skill was built; the star chart redo (2026-10-16) retuned most of them. Current numbers are in the data and [skill-charts.md](skill-charts.md)._
+
 | Super | SF / AF / RF | Total damage | Notes | Requires |
 |---|---|---|---|---|
 | Super Fireball | 18 / 2 / 30 | 35 (5 × 7) | Beam: 600 px/s, 45 frames, radius 22, 5 hits every 4 frames, carries the target (push 40 over 4, hitstop 0) | Str 15 / Spirit 15 |
@@ -346,6 +350,8 @@ Soft ranges: Mana 20–40, Stamina 10–20, damage 8–28. Stronger effects pay 
 Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (punishable if blocked, but not by everything).
 
 ## Ultimates (3 bars, no Stamina, ULTIMATE poise, invulnerable during SF and AF, cancels anything)
+
+_The tables below are from when each Skill was built; the star chart redo (2026-10-16) retuned most of them. Current numbers are in the data and [skill-charts.md](skill-charts.md)._
 
 | Ultimate | SF / AF / RF | Damage | Notes | Requires |
 |---|---|---|---|---|
@@ -582,6 +588,7 @@ Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on aver
 - After the status effects (2026-10-15, 20 rounds per matchup, no number retuned): set 1 from 22% (Monk) to 71% (Assassin); set 2 from 25% (Barbarian, Monk) to 87% (Fencer). The chills lift the Assassin's set 1 (63% to 71%) and the burns the Crusader's (57% to 65%); everyone else moved 4 points or less. Mean rounds 29 to 52 s. The Cleric, Wizard and Scholar mirrors still time out.
 - After dash attacks (2026-10-15, 40 rounds per matchup, no number retuned): duel rounds average 40.2 s (42.2 s before); the slow matchups shortened most (Cleric vs Scholar 63 to 51 s, Gladiator vs Scholar 59 to 50 s, Cleric mirror 48 to 38 s, Scholar mirror 96 to 86 s). Gauge built per round moved by less than half a bar.
 - After the star chart Skill rebalance (2026-10-16, 10 rounds per matchup, `passive=0`): set 1 from 22% (Wizard) to 70% (Druid), Assassin 75% → 68%; set 2 from 24% (Scholar) to 83% (Druid), every preset within 3 points of before. The new CC and the small Skill buffs don't lift the Wizard, Gladiator and Monk: the Gladiator and Monk deal 50 to 70% of their damage with weapons, and the Wizard, which already deals about 60% with Specials, suffers from an AI that doesn't kite or zone.
+- After the star chart redo (2026-10-16, 10 rounds per matchup, `passive=0`): set 1 from 32% (Scholar) to 60% (Barbarian), set 2 from 28% (Assassin) to 80% (Fencer); before it, 22% to 75% and 25% to 82%. Mean rounds 38 s on both sets. Damage was tuned per archetype and weapon set (Skills only one archetype learns) toward 50%; the Fencer's bow set stays on top, as before, and 10 rounds per matchup move a rate by about 5 points from run to run.
 - The knobs: Health per level (`StatRules.health_per_level`) and base Health (`max_health` on the fighters and presets) for fight length; `SimConfig.defense_scale` and the armor pieces for defense; `super_gain_milli_per_health_percent` and `super_taken_milli_per_health_percent` for the gauge.
 
 ## Gem slots by rarity

@@ -99,7 +99,7 @@ const BEAM_MIN_SPEED := 300
 ## Buffs not listed use Rage's.
 ## The look of each status effect (a damage type, or a buff color key).
 const STATUS_TYPES := {&"chilled": &"ice", &"rooted": &"nature", &"burning": &"fire",
-	&"poisoned": &"nature", &"bleeding": &"rage"}
+	&"poisoned": &"nature", &"bleeding": &"rage", &"staggered": &"blunt", &"bound": &"holy"}
 const BUFF_TYPES := {&"thunder_god": &"lightning", &"archmage": &"arcane", &"enraged": &"rage",
 	&"war_cry": &"blunt", &"titan": &"blunt", &"iron_skin": &"blunt", &"mana_surge": &"arcane",
 	&"time_slip": &"arcane",

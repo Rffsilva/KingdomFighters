@@ -55,4 +55,5 @@ Example: the beam Skill (a Special) from the Range vs Area note:
 
 ## Open questions
 
-- **Budget targets**: the budget a Super and an Ultimate should sit at, and how a Special's budget maps to its Mana cost and requirement tier.
+- **Budget targets**: the budget a Super and an Ultimate should sit at, and how a Special's budget maps to its requirement tier. A Special's Mana follows its budget since the 2026-10-16 redo (**Proposed**: 10 + 0.75 × budget, rounded to 5, 20 to 40; buffs and heals keep theirs).
+- **Shapes no number can fix**: Range on most Ultimates and on the Barbarian's and Crusader's Specials, and Area on the Fencer's Specials, stay low after the redo, which only changed numbers. Filling them takes new Skill shapes (a long-range Ultimate, a wide Fencer sweep).

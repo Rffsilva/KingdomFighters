@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/alpha_fury_buff.tres" id="2_contact_buff"]
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="redo_poisoned"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,14 +13,14 @@ startup = 6
 active = 18
 recovery = 14
 stamina_cost = 0
-damage_percent = 85
+damage_percent = 42
 hitstun = 52
 blockstun = 20
 poise = 4
 hitstop = 16
 reach = 26
 half_width = 26
-push_distance = -20
+push_distance = -47
 push_frames = 6
 move_distance = 200
 move_start = 6
@@ -34,3 +35,4 @@ invulnerable_frames = 24
 requires_strength = 40
 requires_intelligence = 30
 contact_buff = ExtResource("2_contact_buff")
+hit_status = ExtResource("redo_poisoned")

@@ -1,18 +1,19 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="redo_rooted"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"arcane_nova"
 display_name = "Arcane Nova"
 kind = 0
-startup = 4
+startup = 5
 active = 4
-recovery = 36
+recovery = 41
 stamina_cost = 15
-damage = 16
-hitstun = 22
+damage = 32
+hitstun = 27
 blockstun = 10
 poise = 1
 hitstop = 12
@@ -23,5 +24,6 @@ area_radius = 64
 push_distance = 70
 push_frames = 12
 invulnerable_from = 0
-invulnerable_frames = 4
+invulnerable_frames = 5
 requires_intelligence = 30
+hit_status = ExtResource("redo_rooted")

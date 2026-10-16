@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,10 +11,10 @@ required_class = 1
 kind = 0
 startup = 4
 active = 4
-recovery = 30
+recovery = 24
 stamina_cost = 0
-damage_percent = 117
-hitstun = 36
+damage_percent = 58
+hitstun = 34
 blockstun = 16
 poise = 3
 hitstop = 14
@@ -21,3 +22,4 @@ area_radius = 90
 push_distance = 90
 push_frames = 12
 is_gauge_move = true
+hit_status = ExtResource("redo_burning")

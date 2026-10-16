@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/lightning_dash_buff.tres" id="redo_lightning_dash_buff"]
 
 [resource]
 script = ExtResource("1_script")
@@ -11,20 +12,21 @@ startup = 6
 active = 12
 recovery = 14
 stamina_cost = 15
-damage = 12
+damage = 19
 hitstun = 34
 blockstun = 12
 poise = 1
 hitstop = 10
 reach = 12
-push_distance = 0
-push_frames = 1
+push_distance = 5
+push_frames = 4
 half_width = 22
 is_special = true
-mana_cost = 30
+mana_cost = 35
 move_distance = 132
 move_start = 6
 move_frames = 12
 pass_through = true
 requires_precision = 5
 requires_spirit = 5
+contact_buff = ExtResource("redo_lightning_dash_buff")

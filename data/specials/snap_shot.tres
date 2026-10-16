@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/snap_shot_bolt.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="redo_bleeding"]
+[ext_resource type="Resource" path="res://data/specials/snap_shot_buff.tres" id="redo_snap_shot_buff"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,7 +14,7 @@ startup = 6
 active = 2
 recovery = 12
 stamina_cost = 8
-damage_percent = 70
+damage_percent = 56
 hitstun = 18
 blockstun = 6
 poise = 0
@@ -24,3 +26,5 @@ push_distance = 6
 push_frames = 6
 requires_precision = 10
 projectile = ExtResource("2_projectile")
+hit_status = ExtResource("redo_bleeding")
+contact_buff = ExtResource("redo_snap_shot_buff")

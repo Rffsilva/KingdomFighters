@@ -130,6 +130,15 @@ func _hits(events: Array[Dictionary]) -> int:
 	return events.filter(func(e): return e.type == "hit").size()
 
 
+## Damage over time dealt in these events, in milli.
+func _dot_milli(events: Array[Dictionary]) -> int:
+	var total := 0
+	for e in events:
+		if e.type == "dot":
+			total += e.damage * 1000
+	return total
+
+
 func _taken_milli(sim: CombatSim) -> int:
 	var d := sim.fighters[1]
 	return d.stats.max_health * 1000 - d.health_milli
@@ -263,7 +272,8 @@ func test_codex_of_ages_full_gatling_is_a_true_combo() -> void:
 func test_glyph_bolt_flies_its_range() -> void:
 	var sim := _sim(SCROLL, SCROLL, Vector2i(380, 0), [GLYPH_BOLT])
 	var events := _run(sim, 80, {0: _input("x")})
-	_check(_hits(events) == 2 and _taken_milli(sim) == 12000, "hits twice 380 px away for 6 each")
+	_check(_hits(events) == 2 and _taken_milli(sim) - _dot_milli(events) == 2 * GLYPH_BOLT.damage * 1000,
+		"hits twice 380 px away for %d each" % GLYPH_BOLT.damage)
 	_check(sim.fighters[0].mana_milli <= (PLAYER.max_mana - GLYPH_BOLT.mana_cost + 4) * 1000, "costs 20 Mana")
 	var far := _sim(SCROLL, SCROLL, Vector2i(520, 0), [GLYPH_BOLT])
 	_check(_hits(_run(far, 120, {0: _input("x")})) == 0, "fades before 520 px")
@@ -276,7 +286,7 @@ func test_sacred_rune_lingers_as_a_trap() -> void:
 	# The dummy walks onto it 100 frames later.
 	sim.fighters[1].pos = Vector2i(110, 0) * CombatSim.UNITS_PER_PX
 	var events := _run(sim, 2)
-	_check(_hits(events) == 1 and _taken_milli(sim) == 10000, "and it bursts for 10")
+	_check(_hits(events) == 1 and _taken_milli(sim) == SACRED_RUNE.damage * 1000, "and it bursts for %d" % SACRED_RUNE.damage)
 	_check(sim.fighters[1].status == FighterState.Status.HITSTUN, "with medium poise")
 
 
@@ -285,7 +295,8 @@ func test_inscribed_ward_bursts_and_adds_poise() -> void:
 	var sim := _sim(SCROLL, null, Vector2i(-60, 0), [INSCRIBED_WARD])
 	var player := sim.fighters[0]
 	var events := _run(sim, INSCRIBED_WARD.startup + 2, {0: _input("x")})
-	_check(_hits(events) == 1 and _taken_milli(sim) == 8000, "a burst of 8 around the user")
+	_check(_hits(events) == 1 and _taken_milli(sim) == INSCRIBED_WARD.damage * 1000,
+		"a burst of %d around the user" % INSCRIBED_WARD.damage)
 	_check(player.buff == INSCRIBED_WARD.self_buff and sim.flinch_threshold(player) == ActionData.Poise.MEDIUM,
 		"the Ward: light attacks no longer make it flinch")
 	var far := _sim(SCROLL, null, Vector2i(200, 0), [INSCRIBED_WARD])
@@ -298,9 +309,9 @@ func test_creeping_sigil_arrives_late_and_hits_twice() -> void:
 	_run(sim, CREEPING_SIGIL.startup + 60, {0: _input("x")})
 	_check(_taken_milli(sim) == 0, "still crawling after a second")
 	_run(sim, 60)
-	_check(_taken_milli(sim) == 12000, "arrives about 1.5 s later")
+	_check(_taken_milli(sim) == CREEPING_SIGIL.damage * 1000, "arrives about 1.5 s later")
 	_run(sim, 60)
-	_check(_taken_milli(sim) == 24000, "and hits again 30 frames on")
+	_check(_taken_milli(sim) == 2 * CREEPING_SIGIL.damage * 1000, "and hits again 30 frames on")
 
 
 func test_circle_of_warding_hits_all_around() -> void:
@@ -321,7 +332,8 @@ func test_thousand_verses_is_a_six_hit_beam() -> void:
 	_check(player.action == THOUSAND_VERSES and player.super_milli == 0 and player.is_invulnerable(),
 		"1 bar, invulnerable in its SF")
 	var events := _run(sim, 80)
-	_check(_hits(events) == 6 and _taken_milli(sim) == 48000, "6 hits of 8 (got %d)" % _hits(events))
+	_check(_hits(events) == 6 and _taken_milli(sim) == 6 * THOUSAND_VERSES.damage * 1000,
+		"6 hits of %d (got %d)" % [THOUSAND_VERSES.damage, _hits(events)])
 
 
 func test_binding_litany_ends_in_amen() -> void:
@@ -334,8 +346,8 @@ func test_binding_litany_ends_in_amen() -> void:
 		events.append_array(_run(sim, 1, {0: _input("s1")}))
 		saw_amen = saw_amen or player.action == BINDING_LITANY.next_action
 	_check(saw_amen, "the flurry ends in Amen")
-	_check(_hits(events) == 7 and _taken_milli(sim) == 6 * 5000 + 14000,
-		"6 lashes of 5 and Amen for 14 (%d hits, %d)" % [_hits(events), _taken_milli(sim)])
+	_check(_hits(events) == 7 and _taken_milli(sim) == (6 * BINDING_LITANY.damage + BINDING_LITANY.next_action.damage) * 1000,
+		"6 lashes and Amen (%d hits, %d)" % [_hits(events), _taken_milli(sim)])
 	_check(sim.fighters[1].pos.x > 150 * CombatSim.UNITS_PER_PX, "Amen sends it flying")
 
 
@@ -345,7 +357,8 @@ func test_scripture_hits_around_and_halves_costs() -> void:
 	var player := sim.fighters[0]
 	player.super_milli = BAR
 	var events := _run(sim, SCRIPTURE.total_frames() + 2, {0: _input("s1")})
-	_check(_hits(events) == 4 and _taken_milli(sim) == 36000, "4 hits of 9 around the user (got %d)" % _hits(events))
+	_check(_hits(events) == 4 and _taken_milli(sim) == 4 * SCRIPTURE.damage * 1000,
+		"4 hits of %d around the user (got %d)" % [SCRIPTURE.damage, _hits(events)])
 	_check(player.buff == SCRIPTURE.self_buff, "the Scripture buff")
 	_run(sim, 60)
 	var mana := player.mana_milli
@@ -365,7 +378,8 @@ func test_sigil_of_judgment_strikes_far_ahead() -> void:
 	var sim := _sim(CODEX, null, Vector2i(190, 0), [SIGIL_OF_JUDGMENT])
 	sim.fighters[0].super_milli = BAR
 	var events := _run(sim, 80, {0: _input("s1")})
-	_check(_hits(events) == 3 and _taken_milli(sim) == 51000, "3 strikes of 17 at 190 px (got %d)" % _hits(events))
+	_check(_hits(events) == 3 and _taken_milli(sim) - _dot_milli(events) == 3 * SIGIL_OF_JUDGMENT.damage * 1000,
+		"3 strikes of %d at 190 px (got %d)" % [SIGIL_OF_JUDGMENT.damage, _hits(events)])
 
 
 # --- Ultimates ---
@@ -381,7 +395,8 @@ func test_forbidden_chapter_enlightens_on_contact_only() -> void:
 	for _i in 80:
 		events.append_array(_run(sim, 1))
 		flinched = flinched or sim.fighters[1].status == FighterState.Status.HITSTUN
-	_check(_hits(events) == 5 and _taken_milli(sim) == 45000, "5 hits of 9 (got %d)" % _hits(events))
+	_check(_hits(events) == 5 and _taken_milli(sim) - _dot_milli(events) == 5 * FORBIDDEN_CHAPTER.damage * 1000,
+		"5 hits of %d (got %d)" % [FORBIDDEN_CHAPTER.damage, _hits(events)])
 	_check(flinched, "a Boss flinches")
 	_check(player.buff == FORBIDDEN_CHAPTER.contact_buff and player.buff.cost_percent == 50,
 		"Enlightened on contact")
@@ -408,8 +423,8 @@ func test_time_warp_rewinds() -> void:
 	_check(player.health_milli >= 140 * 1000, "heals 40 (got %d)" % player.health_milli)
 	_check(player.buff == TIME_WARP.self_buff and player.mana_milli == player.max_mana() * 1000
 		and player.stamina_milli == player.max_stamina() * 1000, "Mana and Stamina rewound to full")
-	_check(sim.fighters[1].status == FighterState.Status.HITSTUN and _taken_milli(sim) == 22000,
-		"the burst makes a Boss flinch for 22")
+	_check(sim.fighters[1].status == FighterState.Status.HITSTUN and _taken_milli(sim) == TIME_WARP.damage * 1000,
+		"the burst makes a Boss flinch for %d" % TIME_WARP.damage)
 	for _i in 60:
 		if player.phase() == FighterState.Phase.RECOVERY:
 			break

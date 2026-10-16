@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/twin_fangs_arrow.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="redo_bleeding"]
 
 [resource]
 script = ExtResource("1_script")
@@ -11,9 +12,9 @@ required_class = 4
 kind = 0
 startup = 4
 active = 2
-recovery = 26
+recovery = 19
 stamina_cost = 0
-damage_percent = 120
+damage_percent = 60
 hitstun = 30
 blockstun = 12
 poise = 3
@@ -22,3 +23,4 @@ push_distance = 40
 push_frames = 8
 is_gauge_move = true
 projectile = ExtResource("2_projectile")
+hit_status = ExtResource("redo_bleeding")

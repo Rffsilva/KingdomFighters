@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/spark_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="redo_chilled"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,18 +10,19 @@ id = &"spark"
 display_name = "Spark"
 required_class = 2
 kind = 0
-startup = 6
+startup = 9
 active = 2
-recovery = 12
+recovery = 17
 stamina_cost = 5
-damage = 4
-hitstun = 14
+damage = 8
+hitstun = 19
 blockstun = 5
 poise = 0
 hitstop = 6
 push_distance = 6
 push_frames = 4
 is_special = true
-mana_cost = 12
+mana_cost = 30
 projectile = ExtResource("2_projectile")
 requires_intelligence = 10
+hit_status = ExtResource("redo_chilled")

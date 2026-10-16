@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/nirvana_buff.tres" id="2_buff"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,12 +10,12 @@ id = &"nirvana_rush"
 display_name = "Nirvana Rush"
 required_class = 4
 kind = 0
-startup = 6
+startup = 4
 active = 20
-recovery = 30
+recovery = 22
 stamina_cost = 0
-damage_percent = 55
-hitstun = 30
+damage_percent = 40
+hitstun = 26
 blockstun = 12
 poise = 4
 hitstop = 4
@@ -28,10 +29,11 @@ is_gauge_move = true
 cancels_anything = true
 contact_buff = ExtResource("2_buff")
 move_distance = 180
-move_start = 6
+move_start = 4
 move_frames = 10
 stop_on_contact = true
 invulnerable_from = 0
-invulnerable_frames = 26
+invulnerable_frames = 24
 requires_precision = 25
 requires_spirit = 20
+hit_status = ExtResource("redo_burning")

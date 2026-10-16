@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/ray_of_absolution_beam.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="redo_bound"]
+[ext_resource type="Resource" path="res://data/supers/ray_of_absolution_buff.tres" id="redo_ray_of_absolution_buff"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,7 +15,7 @@ startup = 16
 active = 2
 recovery = 30
 stamina_cost = 0
-damage = 10
+damage = 9
 hitstun = 22
 blockstun = 12
 hitstop = 0
@@ -26,3 +28,5 @@ super_cost = 1
 invulnerable_from = 0
 invulnerable_frames = 16
 requires_spirit = 25
+hit_status = ExtResource("redo_bound")
+contact_buff = ExtResource("redo_ray_of_absolution_buff")

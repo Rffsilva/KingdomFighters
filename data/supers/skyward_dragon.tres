@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -8,12 +9,12 @@ id = &"skyward_dragon"
 display_name = "Skyward Dragon"
 required_class = 4
 kind = 0
-startup = 6
+startup = 5
 active = 10
-recovery = 32
+recovery = 29
 stamina_cost = 0
 damage_percent = 120
-hitstun = 34
+hitstun = 46
 blockstun = 14
 poise = 3
 hitstop = 8
@@ -25,9 +26,10 @@ rehit_interval = 5
 super_cost = 1
 is_gauge_move = true
 move_distance = 16
-move_start = 6
+move_start = 5
 move_frames = 8
 invulnerable_from = 0
-invulnerable_frames = 6
+invulnerable_frames = 5
 requires_precision = 15
 requires_spirit = 10
+hit_status = ExtResource("redo_burning")

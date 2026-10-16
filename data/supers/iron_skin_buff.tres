@@ -6,5 +6,5 @@
 script = ExtResource("1_script")
 id = &"iron_skin"
 display_name = "Iron Skin"
-duration = 360
+duration = 630
 poise_bonus = 2

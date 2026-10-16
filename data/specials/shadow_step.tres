@@ -1,18 +1,19 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/shadow_step_buff.tres" id="redo_shadow_step_buff"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"shadow_step"
 display_name = "Shadow Step"
 kind = 0
-startup = 4
+startup = 5
 active = 10
-recovery = 18
+recovery = 21
 stamina_cost = 12
-damage = 8
-hitstun = 24
+damage = 5
+hitstun = 27
 blockstun = 10
 poise = 1
 hitstop = 10
@@ -20,12 +21,15 @@ reach = 14
 half_width = 22
 required_class = 2
 is_special = true
-mana_cost = 30
+mana_cost = 35
 move_distance = 150
-move_start = 4
+move_start = 5
 move_frames = 10
 pass_through = true
 invulnerable_from = 0
-invulnerable_frames = 6
+invulnerable_frames = 7
 requires_intelligence = 15
 requires_precision = 10
+push_distance = 15
+push_frames = 4
+contact_buff = ExtResource("redo_shadow_step_buff")

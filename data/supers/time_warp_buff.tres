@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"time_warp"
 display_name = "Time Warp"
-duration = 600
+duration = 300
 move_speed_percent = 120
 action_speed_percent = 125
 refill_stamina = true
