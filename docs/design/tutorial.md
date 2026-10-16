@@ -31,25 +31,26 @@ The **Tutorial** is the first entry of the main menu. It teaches every combat me
 | 12 | Parry | Parry 3 strikes | Fists |
 | 13 | Counter a parry | Hit back while still immune from a parry | Fists |
 | 14 | Shield block | Block 3 strikes | War Hammer + Round Shield |
-| 15 | Guard counter | The guard counter, then a block dash | War Hammer + Round Shield |
+| 15 | Guard counter | The guard counter after a block | War Hammer + Round Shield |
+| 16 | Guard dash | A dodge out of a block | War Hammer + Round Shield |
 | | **Skills** | | |
-| 16 | Specials and Mana | Fill Mana with weapon hits, then land Ground Slam | War Hammer |
-| 17 | Heavy into Special | A heavy canceled into a Special | War Hammer |
-| 18 | Projectiles | Parry a Fireball, then dodge through one | War Hammer |
-| 19 | Supers | Land Super 1 | War Hammer |
-| 20 | Super reversal | A strike passes through a starting Super | War Hammer |
-| 21 | Dodge into Super | A dodge canceled into a Super that lands | War Hammer |
-| 22 | Ultimate | Land the Ultimate | War Hammer |
-| 23 | Weapon swap | Swap sets, then land a set 2 Special | War Hammer / Greatmaul |
+| 17 | Specials and Mana | Fill Mana with weapon hits, then land Ground Slam | War Hammer |
+| 18 | Heavy into Special | A heavy canceled into a Special | War Hammer |
+| 19 | Projectiles | Parry a Fireball, then dodge through one | War Hammer |
+| 20 | Supers | Land Super 1 | War Hammer |
+| 21 | Super reversal | A strike passes through a starting Super | War Hammer |
+| 22 | Dodge into Super | A dodge canceled into a Super that lands | War Hammer |
+| 23 | Ultimate | Land the Ultimate | War Hammer |
+| 24 | Weapon swap | Swap sets, then land a set 2 Special | War Hammer / Greatmaul |
 | | **Poise and status effects** | | |
-| 24 | Poise | Combo a Champion (start with a medium) | Fists |
-| 25 | Slow | Chill the dummy (Rime Knife) | Kris + Censer Flail |
-| 26 | Root | Root the dummy, then dodge while rooted | Kris + Censer Flail |
-| 27 | Damage over time | Bleeding, Burning, then Poisoned | Kris + Censer Flail |
+| 25 | Poise | Combo a Champion (start with a medium) | Fists |
+| 26 | Slow | Chill the dummy (Rime Knife) | Kris + Censer Flail |
+| 27 | Root | Root the dummy, then dodge while rooted | Kris + Censer Flail |
+| 28 | Damage over time | Bleeding, Burning, then Poisoned | Kris + Censer Flail |
 | | **Final test** | | |
-| 28 | Final test | Defeat the Brigand (no demo) | War Hammer / Greatmaul |
+| 29 | Final test | Defeat the Brigand (no demo) | War Hammer / Greatmaul |
 
-The War Hammer fighter is the Barbarian preset (level 30) without its shield. The opponents are the training dummy (standing), a dummy with a Greatmaul swinging its slow heavy every 2.5 seconds (the dodge, parry, counter, block, guard counter and Super reversal lessons, so the player has time to react), a dummy that throws Fireballs, one that casts Entangling Roots, and the Brigand's full AI.
+The War Hammer fighter is the Barbarian preset (level 30) without its shield. The opponents are the training dummy (standing), a dummy with a Greatmaul swinging its slow heavy every 2.5 seconds (the dodge, parry, counter, block, guard counter, guard dash and Super reversal lessons, so the player has time to react), a dummy that throws Fireballs, one that casts Entangling Roots, and the Brigand's full AI.
 
 ## How it works
 - **Lessons are data** (`data/tutorial/lessons/`, in order in `data/tutorial/course.tres`): a `LessonData` with the fighters, positions, training options (Stamina, Mana, Super gauge), the opponent's rank and the button it presses on a timer, and its steps. A `LessonStep` has the instruction (with `{action}` placeholders for buttons), a **goal** and the **demo**.
