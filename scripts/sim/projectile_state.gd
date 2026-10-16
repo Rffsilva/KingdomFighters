@@ -25,8 +25,11 @@ var evaded_by: Array[int] = []
 ## Fighters the action that fired it already hit with its melee hitbox: it
 ## passes through them.
 var ignored: Array[int] = []
+## Fighters this projectile hit, or a beam counted as hit by its action's
+## melee hitbox: the beam keeps hitting them, the melee hitbox doesn't.
+var struck: Array[int] = []
 
 
 func snapshot() -> String:
-	return "P%d|%d|%s|%s|%d|%d|%d|%d|%d|%d|%s" % [owner, action_serial, action.id, pos, facing, poise, damage_milli, ticks_left,
-		hits_left, cooldown, ignored]
+	return "P%d|%d|%s|%s|%d|%d|%d|%d|%d|%d|%s|%s" % [owner, action_serial, action.id, pos, facing, poise, damage_milli, ticks_left,
+		hits_left, cooldown, ignored, struck]

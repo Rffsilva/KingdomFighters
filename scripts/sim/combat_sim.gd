@@ -565,14 +565,22 @@ func _resolve_hits() -> void:
 				"damage_milli": hit_damage_milli(f, f.action, true)})
 
 	for p in projectiles:
-		# The same action's melee hitbox and projectile hit a target once.
+		# One attack hits a target once: its melee hitbox and its projectile
+		# share the attacker's connected_with while the attack lasts. A target
+		# the melee hit is passed through (ignored); a multi-hit projectile (a
+		# beam) counts the melee hit as its first one and deals the rest.
 		var shooter := fighters[p.owner]
-		var same_action := (p.action.has_melee_hitbox() and shooter.status == FighterState.Status.ACTION
+		var same_action := (shooter.status == FighterState.Status.ACTION
 			and shooter.action_serial == p.action_serial)
 		for j in fighters.size():
 			var t := fighters[j]
-			if same_action and shooter.connected_with.has(j) and not p.ignored.has(j):
-				p.ignored.append(j)
+			if same_action and shooter.connected_with.has(j) and not p.struck.has(j) and not p.ignored.has(j):
+				if p.hits_left > 1:
+					p.struck.append(j)
+					p.hits_left -= 1
+					p.cooldown = maxi(p.cooldown, p.action.projectile.hit_interval)
+				else:
+					p.ignored.append(j)
 			if (j == p.owner or p.cooldown > 0 or t.status == FighterState.Status.KO
 					or p.ignored.has(j) or not projectile_touches(p, t)):
 				continue
@@ -586,6 +594,8 @@ func _resolve_hits() -> void:
 			var type := _defense_type(t, p.pos)
 			if same_action and not shooter.connected_with.has(j):
 				shooter.connected_with.append(j)
+			if not p.struck.has(j):
+				p.struck.append(j)
 			p.hits_left -= 1
 			if p.hits_left <= 0 or type == "parry":
 				p.ticks_left = 0

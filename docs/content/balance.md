@@ -127,14 +127,14 @@ The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slo
 | **Heavy** SF / AF / RF | 20 / 2 / 28 | 20 / 5 / 26 |
 | Stamina, damage | 22, 3 × 4 | 22, 14 |
 | Hitstun / blockstun | 30 / 14 | 32 / 15 |
-| Reach, push | ray 240 px (3 hits, no melee hitbox), 30 per hit | all around (radius 60), 30 |
+| Reach, push | ray 240 px (3 hits; up close its melee hitbox 40 is the first), 30 per hit | all around (radius 60), 30 |
 | **Parry** SF / AF / RF | 2 / 10 / 6 | 3 / 9 / 7 |
 
-The Illuminated Ray has no melee hitbox (an exception to the short-hitbox rule): a target is hit by an action's hitbox or its projectile, not both, so a melee hitbox would replace the 3-hit ray up close. It still cancels into Skills on the ray's contact.
+The Illuminated Ray has a melee hitbox like every attack (since 2026-10-16; it was the one exception): up close the melee hit counts as the ray's first hit and the ray deals the other 2, so the 3-hit total holds. It still cancels into Skills on the ray's contact.
 
 - Weapons that aren't Melee hit for **less in melee** than Melee weapons of the same speed: their strength is their type's Skills and their range.
 - A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
-- **Projectiles don't gatling**, but a weapon attack that fires one has a short melee hitbox (reach 24 to 40) that does. Each melee reach must still cover the previous attack's push, or the chain breaks up close (Bow: Quick Shot reach 24 + push 6, so Aimed Shot's reach is 32).
+- **Projectiles don't gatling**, but every attack that fires one has a short melee hitbox (weapon attacks reach 24 to 40, Skills 24) that does. Each melee reach must still cover the previous attack's push, or the chain breaks up close (Bow: Quick Shot reach 24 + push 6, so Aimed Shot's reach is 32).
 
 ### Fencer weapons (Rapier, Crossbow: Ranged, 1H, base damage 15)
 

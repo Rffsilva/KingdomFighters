@@ -206,10 +206,8 @@ func test_litany_scroll_stats() -> void:
 	var ray := SCROLL.heavy_attack.projectile
 	_check(ray.max_hits == 3 and ray.hit_interval > 0 and ray.speed * ray.lifetime / 60 == 240,
 		"the heavy is a 3-hit ray flying 240 px")
-	# No melee hitbox: up close it would take the ray's place (a target is hit
-	# by an action's hitbox or its projectile, not both), so the ray hits 3 times
-	# at point blank too.
-	_check(SCROLL.heavy_attack.reach == 0 and SCROLL.heavy_attack.area_radius == 0, "the ray has no melee hitbox")
+	# Its melee hitbox counts as the ray's first hit up close: still 3 hits in all.
+	_check(SCROLL.heavy_attack.has_melee_hitbox() and SCROLL.heavy_attack.reach > 0, "the ray has a melee hitbox")
 
 
 func test_litany_scroll_full_gatling_is_a_true_combo() -> void:
@@ -363,7 +361,7 @@ func test_scripture_hits_around_and_halves_costs() -> void:
 func test_sigil_of_judgment_strikes_far_ahead() -> void:
 	var near := _sim(CODEX, null, Vector2i(60, 0), [SIGIL_OF_JUDGMENT])
 	near.fighters[0].super_milli = BAR
-	_check(_hits(_run(near, 80, {0: _input("s1")})) == 0, "nothing up close")
+	_check(_hits(_run(near, 80, {0: _input("s1")})) == 1, "up close only its melee hitbox hits, once")
 	var sim := _sim(CODEX, null, Vector2i(190, 0), [SIGIL_OF_JUDGMENT])
 	sim.fighters[0].super_milli = BAR
 	var events := _run(sim, 80, {0: _input("s1")})
