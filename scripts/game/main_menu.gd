@@ -15,12 +15,12 @@ const TRAINING_ROOM := "res://scenes/training_room.tscn"
 const VERSUS := "res://scenes/versus.tscn"
 const ONLINE_VERSUS := "res://scenes/online_versus.tscn"
 
-const ABOUT_PITCH := "Raise a family of fighters, send them out from your castle and watch each one grow from a blank shell into a legend. Souls-like combat with the frame data of a fighting game, roguelike Skill drafts, solo or with friends."
+const ABOUT_PITCH := "Raise a family of fighters, send them out from your castle and watch each one grow from a blank shell into a legend. Punishing, deliberate combat with the frame data of a fighting game, roguelike Skill drafts, solo or with friends."
 const ABOUT_TEXT := """[b]A family, not a single hero[/b]
-You name a family of fighters, like the Belmonts. Every member starts at level 1 as a blank shell and grows to their peak at level 60. Their stats, their weapons and the Skills they draft make each one different, and older members can mentor the young.
+You name a family of fighters, a dynasty of warriors passing their craft down the generations. Every member starts at level 1 as a blank shell and grows to their peak at level 30. Their stats, their weapons and the Skills they draft make each one different, and older members can mentor the young.
 
 [b]Combat[/b]
-Every attack, parry, dodge and spell is an action with startup, active and recovery frames, like in a fighting game. Read your opponent, punish their mistakes and chain light, medium and heavy attacks into Specials. Fights are seen from a steep isometric camera, like Diablo.
+Every attack, parry, dodge and spell is an action with startup, active and recovery frames, like in a fighting game. Read your opponent, punish their mistakes and chain light, medium and heavy attacks into Specials. Fights are seen from above at a steep isometric angle, like a classic dungeon-crawling action RPG.
 
 [b]Skills[/b]
 Specials cost Mana and Stamina. Supers spend one bar of the Super gauge, Ultimates spend all three. On a run, Skills are offered at random, weighted by your stats, so no two builds are alike.
