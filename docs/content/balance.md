@@ -385,44 +385,47 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 
 ## Armor
 
-| Piece | Type | Slot | Requires | Defense | Barrier | Weight |
-|---|---|---|---|---|---|---|
-| Leather Cap (Normal) | Untyped | Helm | | 2 | | 2 |
-| Leather Gloves (Normal) | Untyped | Gloves | | 1 | | 1 |
-| Leather Jerkin (Normal) | Untyped | Chest | | 4 | | 5 |
-| Leather Trousers (Normal) | Untyped | Pants | | 3 | | 3 |
-| Brigand Chief's Iron Helm (Rare, iron) | Untyped | Helm | | 6 | | 8 |
-| Horned Helm (Warlord, Normal) _Proposed_ | Plate | Helm | Str 20 | 6 | | 8 |
-| Iron Bracers (Warlord, Normal) _Proposed_ | Plate | Gloves | Str 10 | 3 | | 4 |
-| Fur Mantle (Warlord, Normal) _Proposed_ | Plate | Chest | Str 40 | 12 | | 16 |
-| Iron Greaves (Warlord, Normal) _Proposed_ | Plate | Pants | Str 30 | 9 | | 12 |
-| Wizard Hat (Arcane, Normal) _Proposed_ | Arcane | Helm | Int 15 | | 40 | 2 |
-| Spellweave Gloves (Arcane, Normal) _Proposed_ | Arcane | Gloves | Int 10 | | 25 | 1 |
-| Arcane Robe (Arcane, Normal) _Proposed_ | Arcane | Chest | Int 40 | | 100 | 6 |
-| Arcane Leggings (Arcane, Normal) _Proposed_ | Arcane | Pants | Int 25 | | 60 | 3 |
-| Pilgrim's Headwrap (Pilgrim, Normal) _Proposed_ | Untyped (stand-in) | Helm | | 2 | | 1 |
-| Prayer-Bead Wraps (Pilgrim, Normal) _Proposed_ | Untyped (stand-in) | Gloves | | 1 | | 1 |
-| Pilgrim's Wraps (Pilgrim, Normal) _Proposed_ | Untyped (stand-in) | Chest | | 4 | | 4 |
-| Pilgrim's Trousers (Pilgrim, Normal) _Proposed_ | Untyped (stand-in) | Pants | | 3 | | 2 |
-| Duelist's Plumed Hat (Duelist, Normal) _Proposed_ | Untyped (Duelist stand-in) | Helm | | 2 | | 1 |
-| Duelist's Fencing Gloves (Duelist, Normal) _Proposed_ | Untyped (Duelist stand-in) | Gloves | | 1 | | 1 |
-| Duelist's Doublet (Duelist, Normal) _Proposed_ | Untyped (Duelist stand-in) | Chest | | 4 | | 4 |
-| Duelist's Breeches (Duelist, Normal) _Proposed_ | Untyped (Duelist stand-in) | Pants | | 3 | | 2 |
-| Mitre of the Dawn (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Helm | | 3 | | 3 |
-| Votive Gloves (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Gloves | | 2 | | 2 |
-| Chasuble of the Dawn (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Chest | | 7 | | 8 |
-| Hallowed Cassock (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Pants | | 5 | | 6 |
-| Runescribe Cowl (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Helm | Int 10 | | 25 | 1 |
-| Inkbound Gloves (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Gloves | Int 5 | | 15 | 1 |
-| Runescribe Robe (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Chest | Int 30 | | 70 | 5 |
-| Runescribe Breeches (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Pants | Int 20 | | 40 | 2 |
-| Shadowweave Cowl (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Helm | Int 10 | | 25 | 1 |
-| Shadowweave Wraps (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Gloves | Int 5 | | 15 | 1 |
-| Shadowweave Coat (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Chest | Int 30 | | 60 | 4 |
-| Shadowweave Leggings (Shadowweave stand-in, Normal) _Proposed_ | Arcane | Pants | Int 20 | | 40 | 2 |
+| Piece | Type | Slot | Requires | Defense | Barrier | Glancing | Health / regen | Weight |
+|---|---|---|---|---|---|---|---|---|
+| Leather Cap (Normal) | Untyped | Helm | | 2 | | | | 2 |
+| Leather Gloves (Normal) | Untyped | Gloves | | 1 | | | | 1 |
+| Leather Jerkin (Normal) | Untyped | Chest | | 4 | | | | 5 |
+| Leather Trousers (Normal) | Untyped | Pants | | 3 | | | | 3 |
+| Brigand Chief's Iron Helm (Rare, iron) | Untyped | Helm | | 6 | | | | 8 |
+| Horned Helm (Warlord, Normal) _Proposed_ | Plate | Helm | Str 20 | 6 | | | | 8 |
+| Iron Bracers (Warlord, Normal) _Proposed_ | Plate | Gloves | Str 10 | 3 | | | | 4 |
+| Fur Mantle (Warlord, Normal) _Proposed_ | Plate | Chest | Str 40 | 12 | | | | 16 |
+| Iron Greaves (Warlord, Normal) _Proposed_ | Plate | Pants | Str 30 | 9 | | | | 12 |
+| Wizard Hat (Arcane, Normal) _Proposed_ | Arcane | Helm | Int 15 | | 40 | | | 2 |
+| Spellweave Gloves (Arcane, Normal) _Proposed_ | Arcane | Gloves | Int 10 | | 25 | | | 1 |
+| Arcane Robe (Arcane, Normal) _Proposed_ | Arcane | Chest | Int 40 | | 100 | | | 6 |
+| Arcane Leggings (Arcane, Normal) _Proposed_ | Arcane | Pants | Int 25 | | 60 | | | 3 |
+| Pilgrim's Headwrap (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Helm | Prec 10 / Spirit 10 | | | 3% | +6 / +0.5/s | 1 |
+| Prayer-Bead Wraps (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Gloves | Prec 5 / Spirit 5 | | | 2% | +4 / +0.25/s | 1 |
+| Pilgrim's Wraps (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Chest | Prec 30 / Spirit 30 | | | 4% | +12 / +0.75/s | 4 |
+| Pilgrim's Trousers (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Pants | Prec 20 / Spirit 20 | | | 3% | +8 / +0.5/s | 2 |
+| Duelist's Plumed Hat (Duelist, Normal) _Proposed_ | Duelist | Helm | Prec 10 | | | 5% | | 1 |
+| Duelist's Fencing Gloves (Duelist, Normal) _Proposed_ | Duelist | Gloves | Prec 5 | | | 3% | | 1 |
+| Duelist's Doublet (Duelist, Normal) _Proposed_ | Duelist | Chest | Prec 30 | | | 10% | | 4 |
+| Duelist's Breeches (Duelist, Normal) _Proposed_ | Duelist | Pants | Prec 20 | | | 6% | | 2 |
+| Mitre of the Dawn (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Helm | | 3 | | | | 3 |
+| Votive Gloves (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Gloves | | 2 | | | | 2 |
+| Chasuble of the Dawn (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Chest | | 7 | | | | 8 |
+| Hallowed Cassock (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Pants | | 5 | | | | 6 |
+| Runescribe Cowl (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Helm | Int 10 | | 25 | | | 1 |
+| Inkbound Gloves (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Gloves | Int 5 | | 15 | | | 1 |
+| Runescribe Robe (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Chest | Int 30 | | 70 | | | 5 |
+| Runescribe Breeches (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Pants | Int 20 | | 40 | | | 2 |
+| Shadowweave Cowl (Shadowweave, Normal) _Proposed_ | Shadowweave | Helm | Int 10 / Prec 10 | | 15 | 3% | | 1 |
+| Shadowweave Wraps (Shadowweave, Normal) _Proposed_ | Shadowweave | Gloves | Int 5 / Prec 5 | | 10 | 2% | | 1 |
+| Shadowweave Coat (Shadowweave, Normal) _Proposed_ | Shadowweave | Chest | Int 30 / Prec 30 | | 45 | 7% | | 4 |
+| Shadowweave Leggings (Shadowweave, Normal) _Proposed_ | Shadowweave | Pants | Int 20 / Prec 20 | | 30 | 5% | | 2 |
 
-- **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence. A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
+- **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence; **Duelist** gives Glancing Blows and needs Precision; **Vestments** gives Health and Health regeneration and needs Spirit. A **hybrid** piece needs its requirement in both of its stats and gives both defenses at about half strength each (Shadowweave about 70% of each, to make up for Glancing Blows not counting what the Barrier soaks). A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).
+- **Glancing Blows tiers** (**Proposed**, 2026-10-16): a full light Duelist set 24%, medium about 32%, heavy 40%. **Vestments tiers** (**Proposed**, no pure piece built yet): a full light set +60 Health and +4 Health a second. Hybrids take half of each parent at their tier.
+- **Glancing Blows** rules (`StatRules`): gray health starts draining 60 ticks after the last hit that added to it, 40 Health a second; dealing damage turns 100% of it (after the target's armor) back into Health, up to the gray amount. Health regeneration and heals fill the gray part first.
+- **Balance check after the Glancing Blows armor** (2026-10-16, `balance_sim.gd -- 40`, duel win rates before → after): Assassin 65% → 66%, Fencer 61% → 60%, Monk 29% → 31%, **Gladiator 34% → 28%** (Brigandine halves its old Plate stand-in's 20 defense, and the AI doesn't press to win gray health back); everyone else within 2 points. Mean round lengths moved by 3 s or less.
 - **Barrier** rules (`StatRules`): refills after 240 ticks without damage, from empty to full in 120 ticks; the hit that breaks it passes 100% of the rest into Health.
 - Damage taken × `50 / (50 + total defense)` (`SimConfig.defense_scale`). The full leather set (10) cuts about 17%.
 - Slot weighting: **chest > pants > helm > gloves**.
@@ -515,14 +518,14 @@ The heavies are throws (`scaling_type` Ranged). The Axe is the fastest one-hande
 **Crowd's Roar** buff: 480 frames, action speed 115%, movement 115%. **Crowd's Favor** buff: 900 frames, +1 poise, costs × 50%, action speed 115%, movement 115%, Stamina refilled.
 
 ### Gladiator armor
-| Piece | Type | Slot | Requires | Defense | Weight |
-|---|---|---|---|---|---|
-| Crested Galea (Gladiator, Normal) _Proposed_ | Plate (Brigandine stand-in) | Helm | Str 15 | 4 | 5 |
-| Gladiator's Manica (Gladiator, Normal) _Proposed_ | Plate (Brigandine stand-in) | Gloves | Str 10 | 2 | 3 |
-| Gladiator's Half-Plate (Gladiator, Normal) _Proposed_ | Plate (Brigandine stand-in) | Chest | Str 30 | 8 | 12 |
-| Gladiator's Greaves (Gladiator, Normal) _Proposed_ | Plate (Brigandine stand-in) | Pants | Str 20 | 6 | 8 |
+| Piece | Type | Slot | Requires | Defense | Glancing Blows | Weight |
+|---|---|---|---|---|---|---|
+| Crested Galea (Gladiator, Normal) _Proposed_ | Brigandine | Helm | Str 15 / Prec 15 | 2 | 3% | 5 |
+| Gladiator's Manica (Gladiator, Normal) _Proposed_ | Brigandine | Gloves | Str 10 / Prec 10 | 1 | 2% | 3 |
+| Gladiator's Half-Plate (Gladiator, Normal) _Proposed_ | Brigandine | Chest | Str 30 / Prec 30 | 4 | 6% | 12 |
+| Gladiator's Greaves (Gladiator, Normal) _Proposed_ | Brigandine | Pants | Str 20 / Prec 20 | 3 | 5% | 8 |
 
-The medium tier: 20 defense for 28 weight (2× leather's defense for about 2.5× its weight).
+The medium tier, half of each parent: 10 defense and 16% Glancing Blows for 28 weight (Plate as a stand-in before 2026-10-16: 20 defense).
 
 ### Gladiator balance check
 `tools/balance_sim.gd -- 10` on 2026-10-15 (AI vs AI, mean round length): Gladiator mirror 34 s (5 / 5), Barbarian vs Gladiator 29 s (the Barbarian wins 10 / 10, keeping 34% Health), Wizard vs Gladiator 48 s (the Wizard wins 7 / 10). Against a passive target the Gladiator takes 30 to 33 s (the Barbarian 21 to 25 s, the Wizard 38 to 43 s). No timeouts. Most of its damage comes from weapon attacks (about 70%).

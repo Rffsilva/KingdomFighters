@@ -215,7 +215,8 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 	_check(p.armor() == [COWL, WRAPS, COAT, LEGGINGS], "wears the Shadowweave set")
 	for piece in p.armor():
 		_check(p.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
-	_check(p.max_barrier() == 140 and p.total_defense() == 0, "140 Barrier, no defense (Arcane stand-in)")
+	_check(p.max_barrier() == 100 and p.glancing_percent() == 17 and p.total_defense() == 0,
+		"100 Barrier and 17% Glancing Blows, no defense")
 	_check(p.equip_weight() <= _rules().carry_capacity(p), "carries its gear")
 
 
@@ -555,19 +556,27 @@ func test_shadowweave_set_stats() -> void:
 	var pieces := [COWL, WRAPS, COAT, LEGGINGS]
 	var slots := [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS]
 	var barrier := 0
+	var glancing := 0
 	var weight := 0
 	for k in 4:
 		var piece: ArmorData = pieces[k]
 		_check(piece.slot == slots[k] and piece.rarity == ArmorData.Rarity.NORMAL, "%s slot and rarity" % piece.display_name)
-		_check(piece.armor_type == ArmorData.ArmorType.ARCANE and piece.defense == 0,
-			"%s is Arcane (the Shadowweave stand-in)" % piece.display_name)
+		_check(piece.armor_type == ArmorData.ArmorType.SHADOWWEAVE and piece.defense == 0,
+			"%s is Shadowweave" % piece.display_name)
 		barrier += piece.barrier
+		glancing += piece.glancing_percent
 		weight += piece.weight
-	_check(barrier == 140 and weight == 8, "140 Barrier for 8 weight (got %d, %d)" % [barrier, weight])
+	# Half of a light Arcane set (140) and of the Duelist set (24%) would be 70
+	# and 12%: Shadowweave gets about 40% more of each, since Glancing Blows
+	# never count what the Barrier soaks.
+	_check(barrier == 100 and glancing == 17 and weight == 8,
+		"100 Barrier and 17%% Glancing Blows for 8 weight (got %d, %d, %d)" % [barrier, glancing, weight])
 	_check(COAT.requirement > LEGGINGS.requirement and LEGGINGS.requirement > COWL.requirement
 		and COWL.requirement > WRAPS.requirement, "requirements grow with weight: chest > pants > helm > gloves")
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = COAT
-	_check(s.max_barrier() == 0, "nothing below Int %d" % COAT.requirement)
 	s.intelligence = COAT.requirement
-	_check(s.max_barrier() == COAT.barrier, "its Barrier once met")
+	_check(s.max_barrier() == 0, "nothing below Prec %d" % COAT.requirement)
+	s.precision = COAT.requirement
+	_check(s.max_barrier() == COAT.barrier and s.glancing_percent() == COAT.glancing_percent,
+		"its Barrier and Glancing Blows once both are met")

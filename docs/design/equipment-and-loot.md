@@ -344,7 +344,7 @@ Gatling: slash hitstun 17 covers the thrust's SF 11; the thrust's hitstun 26 cov
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
-- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**. A piece below its requirement gives nothing. Untyped pieces (the leather set, the Iron Helm) have no requirement.
+- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Precision and gives **Glancing Blows** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (the mechanic is built 2026-10-16, no pure Vestments piece yet). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Brigandine, Shadowweave and Pilgrim Wraps are worn today. A piece below its requirement gives nothing. Untyped pieces (the leather set, the Iron Helm) have no requirement.
 - **Proposed** stats (a first pass, to be changed):
   - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `50 / (50 + total defense)`, so it never reaches zero (50 is a variable, `SimConfig.defense_scale`; it was 100 before the 2026-10-14 balancing pass).
   - **Weight**: counts toward equip weight.
@@ -403,38 +403,38 @@ These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle number
 
 The full set gives 25 defense (about 33% less damage, 50 / 75) for 32 weight: a little lighter and weaker than the Warlord set.
 
-- **Gladiator set (Plate as a stand-in for Brigandine, Normal rarity)**: the Gladiator preset's arena armor (2026-10-15): a bronze galea with a red transverse crest, a segmented steel manica, a half-plate harness (a bronze chest plate, one layered pauldron, a red sash) and bronze greaves over leather pteruges. The **medium tier** (about 2× leather's defense for 2.5× its weight). The Gladiator's own armor type, **Brigandine** (Str / Prec: Armor + Glancing Blows), isn't built, so the set is **Plate** (Strength) until it is. **Proposed** numbers:
+- **Gladiator set (Brigandine, Normal rarity)**: the Gladiator preset's arena armor (2026-10-15): a bronze galea with a red transverse crest, a segmented steel manica, a half-plate harness (a bronze chest plate, one layered pauldron, a red sash) and bronze greaves over leather pteruges. The **medium tier**. **Brigandine** (Str / Prec: Armor + Glancing Blows) since 2026-10-16 (Plate as a stand-in before, 20 defense): each piece needs its requirement in **both Strength and Precision** and gives half of a medium Plate set's defense and half of a medium Duelist set's Glancing Blows. **Proposed** numbers:
 
-| Piece | Slot | Requires | Defense | Weight |
+| Piece | Slot | Requires | Defense | Glancing Blows | Weight |
+|---|---|---|---|---|---|
+| Crested Galea | Helm | Str 15 / Prec 15 | 2 | 3% | 5 |
+| Gladiator's Manica | Gloves | Str 10 / Prec 10 | 1 | 2% | 3 |
+| Gladiator's Half-Plate | Chest | Str 30 / Prec 30 | 4 | 6% | 12 |
+| Gladiator's Greaves | Pants | Str 20 / Prec 20 | 3 | 5% | 8 |
+
+The full set gives 10 defense (about 12.5% less damage, 70 / 80) and 16% Glancing Blows for 28 weight.
+
+- **Pilgrim set (Pilgrim Wraps, Normal rarity)**: the Monk preset's armor, light tier. **Pilgrim Wraps** (Prec / Spirit: Glancing Blows + Health regeneration) since 2026-10-16 (untyped with 10 defense before): each piece needs its requirement in **both Precision and Spirit** and gives half of the light Duelist set's Glancing Blows and half of a light Vestments set's Health and regeneration (light Vestments, **Proposed**: +60 Health and +4 Health a second for a full set). **Proposed** numbers:
+
+| Piece | Slot | Requires | Glancing Blows | Health | Health regen | Weight |
+|---|---|---|---|---|---|---|
+| Pilgrim's Headwrap | Helm | Prec 10 / Spirit 10 | 3% | +6 | +0.5/s | 1 |
+| Prayer-Bead Wraps | Gloves | Prec 5 / Spirit 5 | 2% | +4 | +0.25/s | 1 |
+| Pilgrim's Wraps | Chest | Prec 30 / Spirit 30 | 4% | +12 | +0.75/s | 4 |
+| Pilgrim's Trousers | Pants | Prec 20 / Spirit 20 | 3% | +8 | +0.5/s | 2 |
+
+The full set gives 12% Glancing Blows, +30 Health and +2 Health a second for 8 weight, and no defense. The look: a saffron headband with fluttering tails and a gold sun mark, white hand wraps with a loop of prayer beads, saffron robes over one shoulder with a big string of prayer beads, and baggy trousers with wrapped shins.
+
+- **Duelist set (Duelist, Normal rarity)**: the Fencer preset's armor. A wine-red plumed hat, black fencing gloves, a teal doublet with a ruff and a short cape, teal breeches in tall boots. **Duelist** armor (Precision, Glancing Blows) since 2026-10-16 (untyped with 10 defense before), the **light tier**: about 60% of a full heavy Duelist set's 40%. **Proposed** numbers:
+
+| Piece | Slot | Requires | Glancing Blows | Weight |
 |---|---|---|---|---|
-| Crested Galea | Helm | Str 15 | 4 | 5 |
-| Gladiator's Manica | Gloves | Str 10 | 2 | 3 |
-| Gladiator's Half-Plate | Chest | Str 30 | 8 | 12 |
-| Gladiator's Greaves | Pants | Str 20 | 6 | 8 |
+| Duelist's Plumed Hat | Helm | Prec 10 | 5% | 1 |
+| Duelist's Fencing Gloves | Gloves | Prec 5 | 3% | 1 |
+| Duelist's Doublet | Chest | Prec 30 | 10% | 4 |
+| Duelist's Breeches | Pants | Prec 20 | 6% | 2 |
 
-The full set gives 20 defense (about 29% less damage) for 28 weight.
-
-- **Pilgrim set (untyped, Normal rarity)**: the Monk preset's armor, light tier. **Proposed** numbers (2026-10-15). The Monk's own armor type (**Pilgrim Wraps**: Glancing Blows + Health regeneration, needs Precision / Spirit) isn't built yet, so the set is **untyped as a stand-in** (no requirement, plain defense like leather) until it exists.
-
-| Piece | Slot | Defense | Weight |
-|---|---|---|---|
-| Pilgrim's Headwrap | Helm | 2 | 1 |
-| Prayer-Bead Wraps | Gloves | 1 | 1 |
-| Pilgrim's Wraps | Chest | 4 | 4 |
-| Pilgrim's Trousers | Pants | 3 | 2 |
-
-The full set gives 10 defense (about 17% less damage, like leather) for 8 weight. The look: a saffron headband with fluttering tails and a gold sun mark, white hand wraps with a loop of prayer beads, saffron robes over one shoulder with a big string of prayer beads, and baggy trousers with wrapped shins.
-
-- **Duelist set (untyped, Normal rarity)**: the Fencer preset's armor. A wine-red plumed hat, black fencing gloves, a teal doublet with a ruff and a short cape, teal breeches in tall boots. **Untyped** (no requirement) as a **stand-in until the Duelist armor type (Precision, Glancing Blows) is built**; light tier like leather. **Proposed** numbers (2026-10-15):
-
-| Piece | Slot | Defense | Weight |
-|---|---|---|---|
-| Duelist's Plumed Hat | Helm | 2 | 1 |
-| Duelist's Fencing Gloves | Gloves | 1 | 1 |
-| Duelist's Doublet | Chest | 4 | 4 |
-| Duelist's Breeches | Pants | 3 | 2 |
-
-The full set gives leather's 10 defense (about 17% less damage) for 8 weight instead of 11: a duelist dresses to move.
+The full set gives 24% Glancing Blows for 8 weight, and no defense: a duelist dresses to move, and wins back what they lose by hitting back.
 
 - **Dawn Vestments (untyped, Normal rarity)**: the Cleric preset's armor, priestly vestments of the light-to-medium tier. **Untyped (`armor_type` NONE) as a stand-in**: the Cleric's own armor type, **Vestments** (Spirit, Health and regeneration), isn't built yet; the set moves to it once it exists. **Proposed** numbers (2026-10-15):
 
@@ -469,16 +469,16 @@ The full set gives a 150 Barrier for 9 weight, and no defense.
 
 The full set gives 15 defense (about 23% less damage) and an 80 Barrier for 23 weight. Once Barkhide exists, each piece should give both at once and need both stats.
 
-- **Shadowweave set (Arcane stand-in, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. The Assassin's own armor type, **Shadowweave** (Int / Prec: Barrier + Glancing Blows), isn't built yet, so the set is **Arcane** (Intelligence, Barrier) as a stand-in until it is, at the **light tier**: lower requirements and about 60% of the Arcane set's Barrier. **Proposed** numbers:
+- **Shadowweave set (Shadowweave, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. **Shadowweave** (Int / Prec: Barrier + Glancing Blows) since 2026-10-16 (Arcane with a 140 Barrier before), at the **light tier**: each piece needs its requirement in **both Intelligence and Precision**. Half of a light Arcane set (140 Barrier) and of the light Duelist set (24%) would be a 70 Barrier and 12%; Shadowweave gets **about 40% more of each** (the user, 2026-10-16), because Glancing Blows only turn **Health** damage gray, never what the Barrier soaks, so its two defenses don't work together the way the other hybrids' do. **Proposed** numbers:
 
-| Piece | Slot | Requires | Barrier | Weight |
-|---|---|---|---|---|
-| Shadowweave Cowl | Helm | Int 10 | 25 | 1 |
-| Shadowweave Wraps | Gloves | Int 5 | 15 | 1 |
-| Shadowweave Coat | Chest | Int 30 | 60 | 4 |
-| Shadowweave Leggings | Pants | Int 20 | 40 | 2 |
+| Piece | Slot | Requires | Barrier | Glancing Blows | Weight |
+|---|---|---|---|---|---|
+| Shadowweave Cowl | Helm | Int 10 / Prec 10 | 15 | 3% | 1 |
+| Shadowweave Wraps | Gloves | Int 5 / Prec 5 | 10 | 2% | 1 |
+| Shadowweave Coat | Chest | Int 30 / Prec 30 | 45 | 7% | 4 |
+| Shadowweave Leggings | Pants | Int 20 / Prec 20 | 30 | 5% | 2 |
 
-The full set gives a 140 Barrier for 8 weight, and no defense.
+The full set gives a 100 Barrier and 17% Glancing Blows for 8 weight, and no defense.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

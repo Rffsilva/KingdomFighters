@@ -277,6 +277,11 @@ func _init() -> void:
 		test_armor_requirements_gate_the_piece,
 		test_barrier_soaks_pokes_and_breaks,
 		test_barrier_refills_after_a_delay,
+		test_hybrid_armor_needs_both_stats,
+		test_glancing_blows_turn_health_damage_gray,
+		test_glancing_blows_skip_what_the_barrier_soaks,
+		test_dealing_damage_wins_gray_health_back,
+		test_armor_health_and_regeneration,
 		test_presets_are_level_30_builds,
 		test_presets_learned_skills_work,
 	]
@@ -3637,6 +3642,9 @@ func test_titans_wrath_buffs_the_user_hit_or_miss() -> void:
 const RULES := preload("res://scripts/sim/stat_rules.gd")
 const ARCANE_ROBE: ArmorData = preload("res://data/armor/arcane/arcane_robe.tres")
 const FUR_MANTLE: ArmorData = preload("res://data/armor/warlord/fur_mantle.tres")
+const DUELIST_DOUBLET: ArmorData = preload("res://data/armor/duelist/doublet.tres")
+const SHADOWWEAVE_COAT: ArmorData = preload("res://data/armor/shadowweave/chest.tres")
+const PILGRIM_WRAPS: ArmorData = preload("res://data/armor/pilgrim/chest.tres")
 
 
 func _rules() -> StatRules:
@@ -3807,6 +3815,99 @@ func test_barrier_refills_after_a_delay() -> void:
 	_check(dummy.barrier() == dummy.max_barrier(), "full again after the refill time")
 
 
+func test_hybrid_armor_needs_both_stats() -> void:
+	var s: FighterStats = PLAYER.duplicate()
+	s.chest = SHADOWWEAVE_COAT
+	_check(SHADOWWEAVE_COAT.requirement_text() == "Int 30 / Prec 30", "Shadowweave needs Int and Prec")
+	s.intelligence = SHADOWWEAVE_COAT.requirement
+	_check(s.max_barrier() == 0 and s.glancing_percent() == 0, "one stat isn't enough")
+	s.precision = SHADOWWEAVE_COAT.requirement
+	_check(s.max_barrier() == SHADOWWEAVE_COAT.barrier and s.glancing_percent() == SHADOWWEAVE_COAT.glancing_percent,
+		"with both it gives both defenses")
+
+
+## The dummy wearing `chest` (with every stat at its requirement), no Health
+## regeneration, hit by the player's Fists.
+func _armored_sim(chest: ArmorData) -> CombatSim:
+	var sim := _stat_sim({"health_regen_per_second": 0}, 20)
+	var dummy := sim.fighters[1]
+	dummy.stats.chest = chest
+	dummy.stats.health_regen_per_second = 0
+	for stat in chest.required_stats():
+		dummy.stats.set(stat, chest.requirement)
+	dummy.health_milli = dummy.max_health() * 1000
+	dummy.barrier_milli = dummy.max_barrier() * 1000
+	return sim
+
+
+func test_glancing_blows_turn_health_damage_gray() -> void:
+	var sim := _armored_sim(DUELIST_DOUBLET)
+	var dummy := sim.fighters[1]
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	var dealt := sim.damage_after_defense_milli(_dmg(light), dummy)
+	_check(dummy.health_milli == dummy.max_health() * 1000 - dealt, "Health drops by the full hit")
+	_check(dummy.gray_milli == dealt * DUELIST_DOUBLET.glancing_percent / 100,
+		"%d%% of it turns gray (%d)" % [DUELIST_DOUBLET.glancing_percent, dummy.gray_milli])
+	var gray := dummy.gray_milli
+	# The hit's own tick counts as the first tick of the delay.
+	_run(sim, _rules().gray_delay_ticks - 1)
+	_check(dummy.gray_milli == gray, "nothing drains during the delay")
+	_run(sim, 1)
+	_check(dummy.gray_milli == gray - _rules().gray_decay_milli_per_second / CombatSim.TICKS_PER_SECOND,
+		"then it drains")
+	_run(sim, 600)
+	_check(dummy.gray_milli == 0 and dummy.health_milli == dummy.max_health() * 1000 - dealt,
+		"until it's gone, with Health left as it was")
+
+
+func test_glancing_blows_skip_what_the_barrier_soaks() -> void:
+	var sim := _armored_sim(SHADOWWEAVE_COAT)
+	var dummy := sim.fighters[1]
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(dummy.barrier_milli < dummy.max_barrier() * 1000 and dummy.gray_milli == 0,
+		"a hit the Barrier soaks turns nothing gray")
+	dummy.barrier_milli = 0
+	dummy.barrier_delay_ticks = 1000
+	var before := dummy.health_milli
+	_run(sim, FISTS.light_attack.total_frames() + 5)
+	_run(sim, light.startup + 1, {sim.tick: [_input("light"), null]})
+	var lost := before - dummy.health_milli
+	_check(lost > 0 and dummy.gray_milli == lost * SHADOWWEAVE_COAT.glancing_percent / 100,
+		"with the Barrier down, Health damage does (%d of %d)" % [dummy.gray_milli, lost])
+
+
+func test_dealing_damage_wins_gray_health_back() -> void:
+	var sim := _stat_sim({"health_regen_per_second": 0}, 20)
+	var f := sim.fighters[0]
+	f.health_milli = f.max_health() * 1000 - 50000
+	f.gray_milli = 5000
+	f.gray_delay_ticks = 1000
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	var dealt := sim.damage_after_defense_milli(_dmg(light), sim.fighters[1])
+	var back := mini(5000, dealt * _rules().gray_recovery_percent / 100)
+	_check(f.health_milli == f.max_health() * 1000 - 50000 + back and f.gray_milli == 5000 - back,
+		"the hit turns %d gray health back into Health" % back)
+
+
+func test_armor_health_and_regeneration() -> void:
+	var sim := _armored_sim(PILGRIM_WRAPS)
+	var dummy := sim.fighters[1]
+	var base := _rules().max_health(DUMMY)
+	_check(dummy.max_health() == base + PILGRIM_WRAPS.health, "+%d max Health" % PILGRIM_WRAPS.health)
+	_check(dummy.stats.health_regen_milli() == PILGRIM_WRAPS.health_regen_milli, "and its regeneration")
+	dummy.health_milli = dummy.max_health() * 1000 - 20000
+	dummy.gray_milli = 10000
+	dummy.gray_delay_ticks = 1000
+	_run(sim, CombatSim.TICKS_PER_SECOND)
+	var healed := PILGRIM_WRAPS.health_regen_milli / CombatSim.TICKS_PER_SECOND * CombatSim.TICKS_PER_SECOND
+	_check(dummy.health_milli == dummy.max_health() * 1000 - 20000 + healed, "Health comes back every tick")
+	_check(dummy.gray_milli == 10000 - healed, "filling the gray part first")
+	dummy.stats.chest = null
+	_check(dummy.stats.health_regen_milli() == 0, "nothing without it")
+
 func test_presets_are_level_30_builds() -> void:
 	var r := _rules()
 	for p in CATALOG.presets:
@@ -3825,7 +3926,6 @@ func test_presets_are_level_30_builds() -> void:
 				"%s meets %s's requirements (%s)" % [p.display_name, a.display_name, a.requirements_text()])
 		_check(p.armor().size() == 4, "%s wears a full armor set" % p.display_name)
 		for piece in p.armor():
-			# Untyped pieces stand in for armor types not built yet (no requirement).
 			_check(p.meets_requirement(piece), "%s meets %s's requirement" % [p.display_name, piece.display_name])
 		_check(p.equip_weight() <= r.carry_capacity(p), "%s carries its gear (%d / %d)"
 			% [p.display_name, p.equip_weight(), r.carry_capacity(p)])

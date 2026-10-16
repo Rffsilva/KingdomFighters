@@ -70,11 +70,10 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 **Built** (2026-10-14):
 - `FighterStats` has `level` (1 to 30, `StatRules.max_level`) and the 7 stats: `strength`, `intelligence`, `precision`, `spirit`, `dexterity`, `endurance`, `carry_weight`. Every number for what levels and stats do is in `scripts/sim/stat_rules.gd` (`StatRules`, set on `SimConfig.stat_rules`), with diminishing returns applied to every stat effect (see [stats.md](stats.md)).
 - Weapon types: `WeaponData` has the type flags `melee`, `ranged`, `magic` and `holy`, one `scaling` (2026-10-16), a base `damage` and a `weight`. Attacks deal `ActionData.damage_percent` of the weapon's damage, spells their own `damage`; everything scales with Power (both hands' scalings, stat-weighted), two-handed weapons get +20% scaling (see [weapons.md](weapons.md#damage-and-scaling-decided-and-built-2026-10-14)). `weapon_class` is gone. Skills use `ActionData.required_class` (shown as Neutral, Melee, Magic, Holy, Ranged) and Neutral Skills use `own_scaling` (see [weapons.md](weapons.md)).
-- Armor types: `ArmorData` has `armor_type` (`NONE`, `PLATE`, `ARCANE`), `requirement` and `barrier`. Plate (Strength) gives defense, Arcane (Intelligence) gives Barrier (see [defenses.md](defenses.md)).
+- Armor types: `ArmorData` has `armor_type` (`NONE`, the 4 pure types and the 6 hybrids), `requirement` (in each of a hybrid's two stats), `defense`, `barrier`, `glancing_percent`, `health` and `health_regen_milli`. Plate (Strength) gives defense, Arcane (Intelligence) Barrier, Duelist (Precision) Glancing Blows and gray health (2026-10-16), Vestments (Spirit) Health and Health regeneration (2026-10-16); hybrids give both (see [defenses.md](defenses.md)).
 - Skill stat requirements: `ActionData.requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity`. Shown in the Character tab, **not enforced** by the sim yet.
 - The ten archetype presets (Barbarian, Wizard, Fencer, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk) are level 30 fighters built on these rules (see [skills.md](../skills.md)).
 
 **Not built yet**:
-- Duelist armor (Glancing Blows) and Vestments (Health regeneration), hybrid armor, gray health.
+- Pure Vestments pieces, and the Templar Mail, Barkhide and Runecloth hybrids as their own types (their presets still wear stand-ins; the mechanics exist since 2026-10-16).
 - Damage types, the hybrid weapon families, and any carry capacity penalty (equip weight is counted and shown only).
-- Health regeneration is still a flat number on `FighterStats`.

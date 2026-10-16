@@ -20,6 +20,11 @@ var mana_milli := 0
 ## refilling (any damage taken resets it).
 var barrier_milli := 0
 var barrier_delay_ticks := 0
+## Gray health ×1000 (Glancing Blows, from Duelist armor): a part of the
+## Health just lost, shown above current Health. It drains once gray_delay_ticks
+## run out; dealing damage turns it back into Health.
+var gray_milli := 0
+var gray_delay_ticks := 0
 ## Super gauge points ×1000 (one bar = SimConfig.super_bar_size points).
 var super_milli := 0
 ## Stamina and Mana paid for the current action, refunded if a Super or
@@ -236,6 +241,10 @@ func stamina() -> int:
 	return stamina_milli / 1000
 
 
+func gray() -> int:
+	return gray_milli / 1000
+
+
 ## The block being held: in a block's AF, or in the blockstun of a blocked hit.
 func current_block() -> ActionData:
 	if is_in(ActionData.Kind.BLOCK, Phase.ACTIVE):
@@ -283,5 +292,5 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	] + "|%d|%d" % [barrier_milli, barrier_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s" % projectile_contact + "|%s|%d|%d" % [
+	] + "|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, gray_milli, gray_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s" % projectile_contact + "|%s|%d|%d" % [
 		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks]

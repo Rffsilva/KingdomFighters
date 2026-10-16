@@ -660,6 +660,7 @@ func _resolve_hits() -> void:
 		if bonus > 0:
 			damage_milli += damage_after_defense_milli(bonus, t)
 		var absorbed := _take_damage(t, damage_milli)
+		_recover_gray(f, damage_milli)
 		# Weapon attack damage restores Mana; Special damage doesn't. Both fill
 		# the Super gauge, of the attacker and (less) of the target; Supers and
 		# Ultimates fill nobody's.
@@ -696,10 +697,12 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if t.stats.refill_on_ko:
 		t.health_milli = t.max_health() * 1000
 		t.barrier_milli = t.max_barrier() * 1000
+		t.gray_milli = 0
 	else:
 		t.clear_action()
 		t.buffered = null
 		t.buffer_ticks = 0
+		t.gray_milli = 0
 		t.status = FighterState.Status.KO
 		t.status_effect = null
 		t.status_ticks = 0
@@ -752,7 +755,8 @@ func _gain_super(f: FighterState, damage_milli: int, health: int, per_percent_mi
 ## Takes `damage_milli` (after armor) from `t`: the Barrier first, then
 ## Health. A hit bigger than the Barrier breaks it, and the rest (times the
 ## overflow percent) goes into Health. Any damage delays the Barrier's refill.
-## Returns what the Barrier absorbed.
+## Glancing Blows turn a share of the Health lost into gray health (never of
+## what the Barrier soaked). Returns what the Barrier absorbed.
 func _take_damage(t: FighterState, damage_milli: int) -> int:
 	if damage_milli <= 0:
 		return 0
@@ -761,10 +765,44 @@ func _take_damage(t: FighterState, damage_milli: int) -> int:
 	if absorbed > 0 and rest > 0:
 		rest = rest * rules.barrier_overflow_percent / 100
 	t.barrier_milli -= absorbed
-	t.health_milli = maxi(0, t.health_milli - rest)
+	var lost := mini(t.health_milli, rest)
+	t.health_milli -= lost
+	var glancing := t.stats.glancing_percent()
+	if glancing > 0 and lost > 0:
+		t.gray_milli = mini(t.max_health() * 1000 - t.health_milli,
+			t.gray_milli + lost * glancing / 100)
+		t.gray_delay_ticks = rules.gray_delay_ticks
 	if t.max_barrier() > 0:
 		t.barrier_delay_ticks = rules.barrier_delay_ticks
 	return absorbed
+
+
+## Glancing Blows: dealing `damage_milli` turns some of `f`'s gray health back
+## into Health (gray_recovery_percent of it, up to the gray amount).
+func _recover_gray(f: FighterState, damage_milli: int) -> void:
+	if f.gray_milli <= 0 or f.health_milli <= 0:
+		return
+	var back := mini(f.gray_milli, damage_milli * rules.gray_recovery_percent / 100)
+	f.gray_milli -= back
+	f.health_milli = mini(f.max_health() * 1000, f.health_milli + back)
+
+
+## Heals `f` by up to `amount_milli`, to its max Health. Healing fills the
+## gray part of the bar first (it sits right above current Health), so it
+## doesn't count twice. Returns what was healed.
+func heal(f: FighterState, amount_milli: int) -> int:
+	var healed := clampi(f.max_health() * 1000 - f.health_milli, 0, amount_milli)
+	f.health_milli += healed
+	f.gray_milli = maxi(0, f.gray_milli - healed)
+	return healed
+
+
+## Gray health drains once its delay has run out.
+func _decay_gray(f: FighterState) -> void:
+	if f.gray_delay_ticks > 0:
+		f.gray_delay_ticks -= 1
+	elif f.gray_milli > 0:
+		f.gray_milli = maxi(0, f.gray_milli - rules.gray_decay_milli_per_second / TICKS_PER_SECOND)
 
 
 ## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
@@ -804,9 +842,7 @@ func _apply_self_effects() -> void:
 		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)
 		if f.action.heal > 0:
-			var healed := mini(scaled_milli(f.action.heal, scaling_bonus(f, f.action)),
-				f.max_health() * 1000 - f.health_milli)
-			f.health_milli += healed
+			var healed := heal(f, scaled_milli(f.action.heal, scaling_bonus(f, f.action)))
 			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
 
 
@@ -1002,8 +1038,8 @@ func _advance_timers(f: FighterState) -> void:
 	if regen_stamina:
 		f.stamina_milli = mini(f.max_stamina() * 1000,
 			f.stamina_milli + rules.stamina_regen_milli_per_second(f.stats) / TICKS_PER_SECOND)
-	f.health_milli = mini(f.max_health() * 1000,
-		f.health_milli + f.stats.health_regen_per_second * 1000 / TICKS_PER_SECOND)
+	heal(f, f.stats.health_regen_milli() / TICKS_PER_SECOND)
+	_decay_gray(f)
 	f.mana_milli = mini(f.max_mana() * 1000,
 		f.mana_milli + rules.mana_regen_milli_per_second(f.stats) / TICKS_PER_SECOND)
 	_regen_barrier(f)

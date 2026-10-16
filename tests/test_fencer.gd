@@ -265,23 +265,26 @@ func test_fencer_wears_the_duelist_set() -> void:
 	for piece in worn:
 		slots.append(piece.slot)
 		weight += piece.weight
-		_check(piece.armor_type == ArmorData.ArmorType.NONE and piece.requirement == 0,
-			"%s is untyped (a stand-in for Duelist armor)" % piece.display_name)
-		_check(piece.rarity == ArmorData.Rarity.NORMAL and piece.barrier == 0, "%s: Normal, no Barrier"
-			% piece.display_name)
+		_check(piece.armor_type == ArmorData.ArmorType.DUELIST and piece.required_stats() == [&"precision"],
+			"%s is Duelist armor (Precision)" % piece.display_name)
+		_check(piece.rarity == ArmorData.Rarity.NORMAL and piece.barrier == 0 and piece.defense == 0,
+			"%s: Normal, Glancing Blows only" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the Training Room" % piece.display_name)
 	_check(slots == [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS],
 		"one piece per slot")
-	_check(FENCER.total_defense() == 10 and weight == 8, "light tier: defense 10 for weight 8 (leather: 10 for 11)")
-	# Damage taken with the set on.
+	_check(FENCER.glancing_percent() == 24 and FENCER.total_defense() == 0 and weight == 8,
+		"light tier: 24% Glancing Blows for weight 8")
+	# Damage taken with the set on: all of it, and 24% of it gray.
 	var sim := _sim(RAPIER, null, 10)
 	var dummy := sim.fighters[1]
 	for field in ["helm", "gloves", "chest", "pants"]:
 		dummy.stats.set(field, FENCER.get(field))
+	dummy.stats.precision = FENCER.precision
 	var a := RAPIER.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
-	var expected := RAPIER.attack_damage(a) * 1000 * CONFIG.defense_scale / (CONFIG.defense_scale + 10)
-	_check(dummy.max_health() * 1000 - dummy.health_milli == expected, "the set cuts damage by its defense")
+	var dealt := RAPIER.attack_damage(a) * 1000
+	_check(dummy.max_health() * 1000 - dummy.health_milli == dealt, "the set doesn't cut damage")
+	_check(dummy.gray_milli == dealt * 24 / 100, "it turns 24% of it gray")
 
 
 # --- Weapons ---

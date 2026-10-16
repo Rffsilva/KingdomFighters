@@ -156,9 +156,12 @@ func active_armor() -> Array[ArmorData]:
 	return out
 
 
+## A hybrid piece needs its requirement in both of its stats.
 func meets_requirement(piece: ArmorData) -> bool:
-	var stat := piece.required_stat()
-	return stat == &"" or int(get(stat)) >= piece.requirement
+	for stat in piece.required_stats():
+		if int(get(stat)) < piece.requirement:
+			return false
+	return true
 
 
 func total_defense() -> int:
@@ -168,11 +171,36 @@ func total_defense() -> int:
 	return total
 
 
-## Max Barrier from the Arcane armor worn.
+## Max Barrier from the armor worn (Arcane and its hybrids).
 func max_barrier() -> int:
 	var total := 0
 	for piece in active_armor():
 		total += piece.barrier
+	return total
+
+
+## Glancing Blows percent from the armor worn (Duelist and its hybrids).
+func glancing_percent() -> int:
+	var total := 0
+	for piece in active_armor():
+		total += piece.glancing_percent
+	return total
+
+
+## Max Health the armor worn adds (Vestments and its hybrids).
+func armor_health() -> int:
+	var total := 0
+	for piece in active_armor():
+		total += piece.health
+	return total
+
+
+## Health regeneration, in thousandths of Health per second: the fighter's
+## own plus what the armor worn adds.
+func health_regen_milli() -> int:
+	var total := health_regen_per_second * 1000
+	for piece in active_armor():
+		total += piece.health_regen_milli
 	return total
 
 

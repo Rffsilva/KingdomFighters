@@ -20,7 +20,7 @@ How game content is stored: which resource types exist, what each field does, an
 | `ActionData.WeaponClass` | Weapon and Skill types: 0 NONE (Neutral Skills; for `scaling_type`, the weapon's first type), 1 MELEE, 2 MAGIC, 3 HOLY, 4 RANGED |
 | `ArmorData.Slot` | 0 HELM, 1 GLOVES, 2 CHEST, 3 PANTS |
 | `ArmorData.Rarity` | 0 NORMAL, 1 UNCOMMON, 2 RARE, 3 LEGENDARY |
-| `ArmorData.ArmorType` | 0 NONE (untyped, no requirement), 1 PLATE (Strength, defense), 2 ARCANE (Intelligence, Barrier) |
+| `ArmorData.ArmorType` | 0 NONE (untyped, no requirement), 1 PLATE (Strength, defense), 2 ARCANE (Intelligence, Barrier), 3 DUELIST (Precision, Glancing Blows), 4 VESTMENTS (Spirit, Health and regeneration), hybrids needing both stats: 5 BRIGANDINE (Str / Prec), 6 TEMPLAR_MAIL (Str / Spirit), 7 BARKHIDE (Str / Int), 8 SHADOWWEAVE (Int / Prec), 9 RUNECLOTH (Int / Spirit), 10 PILGRIM_WRAPS (Prec / Spirit) |
 
 ## ActionData (`scripts/sim/action_data.gd`)
 Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and their follow-ups.
@@ -119,7 +119,7 @@ melee = true
 A Neutral Skill's `own_scaling` is written the same way, as `own_scaling = SubResource("StatScaling_1")` in the ActionData.
 
 ## ArmorData (`scripts/sim/armor_data.gd`)
-`id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `armor_type` (NONE, PLATE or ARCANE), `requirement` (points needed in the type's stat: Plate Strength, Arcane Intelligence; below it the piece gives nothing, but its weight counts), `defense` (Plate and untyped pieces), `barrier` (Arcane pieces: max Barrier added), `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
+`id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `armor_type` (see the enum above), `requirement` (points needed in the type's stat, or in **each** of a hybrid's two stats: Plate Strength, Arcane Intelligence, Duelist Precision, Vestments Spirit; below it the piece gives nothing, but its weight counts), `defense` (Plate, its hybrids and untyped pieces), `barrier` (Arcane and its hybrids: max Barrier added), `glancing_percent` (Duelist and its hybrids: percent of the Health damage taken that turns gray), `health` and `health_regen_milli` (Vestments and its hybrids: max Health added, and thousandths of Health regenerated per second), `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
 
 ## FighterStats stats (`scripts/sim/fighter_stats.gd`)
 `max_health`, `max_mana`, `max_stamina`, the regeneration numbers and `move_speed` are the **base** numbers (level 1, no stats). `level` (1 to 30; higher counts as 30), and the 7 stats `strength`, `intelligence`, `precision`, `spirit`, `dexterity`, `endurance`, `carry_weight`: 0 by default. What levels and stats add is in StatRules; the totals are on `FighterState` (`max_health()`, `max_mana()`, `max_stamina()`, `max_barrier()`).
@@ -159,6 +159,7 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 | `stamina_per_point`, `stamina_regen_milli_per_point` | 3, 300 | Endurance: max Stamina, and Stamina per second in thousandths (+0.3). |
 | `carry_capacity_per_point` | 1 | Carry Weight. |
 | `barrier_delay_ticks`, `barrier_refill_ticks`, `barrier_overflow_percent` | 240, 120, 100 | Barrier: ticks without damage before it refills, ticks from empty to full, and the share of the breaking hit's rest that goes into Health. |
+| `gray_delay_ticks`, `gray_decay_milli_per_second`, `gray_recovery_percent` | 60, 40000, 100 | Glancing Blows: ticks after the last hit that added gray health before it drains, how fast it drains (thousandths of Health per second), and the share of the damage dealt that turns it back into Health. |
 
 ## Sim events
 A `hit` event carries `damage` (after armor, Barrier included), `lightning` (a buff's bonus strike) and `barrier` (how much of it the Barrier soaked; the rest went into Health). A `status` event (`target`, `status`) says a status effect landed; a `dot` event (`target`, `damage`, `status`) is one tick of damage over time.
