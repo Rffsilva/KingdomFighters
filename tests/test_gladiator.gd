@@ -437,8 +437,9 @@ func test_gladiator_armor_reduces_damage() -> void:
 	dummy.strength = 30
 	dummy.precision = 30
 	_run(sim, 30, {0: [_input("heavy"), null]})
-	var armored := dummy.max_health - sim.fighters[1].health()
+	# Staggered damage is still to come: count it in.
+	var armored := dummy.max_health - sim.fighters[1].health() + sim.fighters[1].stagger()
 	var expected := (unarmored * CONFIG.defense_scale + (CONFIG.defense_scale + 10) / 2) / (CONFIG.defense_scale + 10)
-	_check(armored < unarmored and absi(armored - expected) <= 1,
+	_check(armored < unarmored and absi(armored - expected) <= 2,
 		"10 defense: %d -> %d (expected about %d)" % [unarmored, armored, expected])
-	_check(sim.fighters[1].gray() > 0, "and part of it turns gray")
+	_check(sim.fighters[1].stagger() > 0, "and part of it is staggered")

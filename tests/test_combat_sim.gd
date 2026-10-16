@@ -288,9 +288,11 @@ func _init() -> void:
 		test_barrier_soaks_pokes_and_breaks,
 		test_barrier_refills_after_a_delay,
 		test_hybrid_armor_needs_both_stats,
-		test_glancing_blows_turn_health_damage_gray,
+		test_glancing_blows_stagger_part_of_a_hit,
+		test_staggered_damage_ticks_ten_percent,
+		test_staggered_ticks_deal_at_least_ten,
+		test_dealing_damage_reduces_staggered_damage,
 		test_glancing_blows_skip_what_the_barrier_soaks,
-		test_dealing_damage_wins_gray_health_back,
 		test_armor_health_and_regeneration,
 		test_presets_are_level_30_builds,
 		test_presets_learned_skills_work,
@@ -3871,25 +3873,73 @@ func _armored_sim(chest: ArmorData) -> CombatSim:
 	return sim
 
 
-func test_glancing_blows_turn_health_damage_gray() -> void:
+func test_glancing_blows_stagger_part_of_a_hit() -> void:
 	var sim := _armored_sim(DUELIST_DOUBLET)
 	var dummy := sim.fighters[1]
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	var dealt := sim.damage_after_defense_milli(_dmg(light), dummy)
-	_check(dummy.health_milli == dummy.max_health() * 1000 - dealt, "Health drops by the full hit")
-	_check(dummy.gray_milli == dealt * DUELIST_DOUBLET.glancing_percent / 100,
-		"%d%% of it turns gray (%d)" % [DUELIST_DOUBLET.glancing_percent, dummy.gray_milli])
-	var gray := dummy.gray_milli
-	# The hit's own tick counts as the first tick of the delay.
-	_run(sim, _rules().gray_delay_ticks - 1)
-	_check(dummy.gray_milli == gray, "nothing drains during the delay")
-	_run(sim, 1)
-	_check(dummy.gray_milli == gray - _rules().gray_decay_milli_per_second / CombatSim.TICKS_PER_SECOND,
-		"then it drains")
-	_run(sim, 600)
-	_check(dummy.gray_milli == 0 and dummy.health_milli == dummy.max_health() * 1000 - dealt,
-		"until it's gone, with Health left as it was")
+	var staggered := dealt * DUELIST_DOUBLET.glancing_percent / 100
+	_check(dummy.stagger_milli == staggered,
+		"%d%% of the hit is Staggered damage (%d)" % [DUELIST_DOUBLET.glancing_percent, dummy.stagger_milli])
+	_check(dummy.health_milli == dummy.max_health() * 1000 - (dealt - staggered), "Health takes the rest now")
+	# Like damage over time, it waits out hit freeze.
+	_run(sim, _rules().stagger_interval_ticks + 30)
+	_check(dummy.stagger_milli < staggered and dummy.health_milli < dummy.max_health() * 1000 - (dealt - staggered),
+		"a second later, some of it is taken")
+	_run(sim, 60 * 30)
+	_check(dummy.stagger_milli == 0 and dummy.health_milli == dummy.max_health() * 1000 - dealt,
+		"until all of the hit has been taken")
+
+
+## The dummy in a Duelist Doublet with `stagger_milli` Staggered damage, the
+## next tick a full interval away.
+func _staggered_sim(stagger_milli: int) -> CombatSim:
+	var sim := _armored_sim(DUELIST_DOUBLET)
+	sim.fighters[1].stagger_milli = stagger_milli
+	sim.fighters[1].stagger_ticks = _rules().stagger_interval_ticks
+	return sim
+
+
+func test_staggered_damage_ticks_ten_percent() -> void:
+	var sim := _staggered_sim(400000)
+	var dummy := sim.fighters[1]
+	var full := dummy.max_health() * 1000
+	_run(sim, _rules().stagger_interval_ticks - 1)
+	_check(dummy.stagger_milli == 400000 and dummy.health_milli == full, "nothing before a second")
+	var events := _run(sim, 1)
+	_check(dummy.stagger_milli == 360000 and dummy.health_milli == full - 40000,
+		"400 Staggered: 40 taken, 360 left")
+	var seen := false
+	for e in events:
+		if e.type == "stagger" and e.target == 1 and e.damage == 40:
+			seen = true
+	_check(seen, "with a stagger event of 40")
+	_run(sim, _rules().stagger_interval_ticks)
+	_check(dummy.stagger_milli == 324000 and dummy.health_milli == full - 76000, "then 36 more")
+
+
+func test_staggered_ticks_deal_at_least_ten() -> void:
+	var sim := _staggered_sim(25000)
+	var dummy := sim.fighters[1]
+	var full := dummy.max_health() * 1000
+	_run(sim, _rules().stagger_interval_ticks)
+	_check(dummy.stagger_milli == 15000 and dummy.health_milli == full - 10000, "25 Staggered: a tick of 10, not 2.5")
+	_run(sim, _rules().stagger_interval_ticks * 2)
+	_check(dummy.stagger_milli == 0 and dummy.health_milli == full - 25000, "the last tick takes only what's left")
+
+
+func test_dealing_damage_reduces_staggered_damage() -> void:
+	var sim := _stat_sim({"health_regen_per_second": 0}, 20)
+	var f := sim.fighters[0]
+	f.stagger_milli = 400000
+	f.stagger_ticks = 1000
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	var dealt := sim.damage_after_defense_milli(_dmg(light), sim.fighters[1])
+	_check(dealt > 0 and f.stagger_milli == 400000 - dealt * _rules().stagger_recovery_percent / 100,
+		"the hit takes %d off the Staggered damage" % dealt)
+	_check(f.health_milli == f.max_health() * 1000, "Health is untouched")
 
 
 func test_glancing_blows_skip_what_the_barrier_soaks() -> void:
@@ -3897,30 +3947,17 @@ func test_glancing_blows_skip_what_the_barrier_soaks() -> void:
 	var dummy := sim.fighters[1]
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(dummy.barrier_milli < dummy.max_barrier() * 1000 and dummy.gray_milli == 0,
-		"a hit the Barrier soaks turns nothing gray")
+	_check(dummy.barrier_milli < dummy.max_barrier() * 1000 and dummy.stagger_milli == 0,
+		"a hit the Barrier soaks staggers nothing")
 	dummy.barrier_milli = 0
 	dummy.barrier_delay_ticks = 1000
 	var before := dummy.health_milli
 	_run(sim, FISTS.light_attack.total_frames() + 5)
 	_run(sim, light.startup + 1, {sim.tick: [_input("light"), null]})
 	var lost := before - dummy.health_milli
-	_check(lost > 0 and dummy.gray_milli == lost * SHADOWWEAVE_COAT.glancing_percent / 100,
-		"with the Barrier down, Health damage does (%d of %d)" % [dummy.gray_milli, lost])
-
-
-func test_dealing_damage_wins_gray_health_back() -> void:
-	var sim := _stat_sim({"health_regen_per_second": 0}, 20)
-	var f := sim.fighters[0]
-	f.health_milli = f.max_health() * 1000 - 50000
-	f.gray_milli = 5000
-	f.gray_delay_ticks = 1000
-	var light := FISTS.light_attack
-	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	var dealt := sim.damage_after_defense_milli(_dmg(light), sim.fighters[1])
-	var back := mini(5000, dealt * _rules().gray_recovery_percent / 100)
-	_check(f.health_milli == f.max_health() * 1000 - 50000 + back and f.gray_milli == 5000 - back,
-		"the hit turns %d gray health back into Health" % back)
+	var total := lost + dummy.stagger_milli
+	_check(lost > 0 and dummy.stagger_milli == total * SHADOWWEAVE_COAT.glancing_percent / 100,
+		"with the Barrier down, Health damage does (%d of %d)" % [dummy.stagger_milli, total])
 
 
 func test_armor_health_and_regeneration() -> void:
@@ -3930,12 +3967,9 @@ func test_armor_health_and_regeneration() -> void:
 	_check(dummy.max_health() == base + PILGRIM_WRAPS.health, "+%d max Health" % PILGRIM_WRAPS.health)
 	_check(dummy.stats.health_regen_milli() == PILGRIM_WRAPS.health_regen_milli, "and its regeneration")
 	dummy.health_milli = dummy.max_health() * 1000 - 20000
-	dummy.gray_milli = 10000
-	dummy.gray_delay_ticks = 1000
 	_run(sim, CombatSim.TICKS_PER_SECOND)
 	var healed := PILGRIM_WRAPS.health_regen_milli / CombatSim.TICKS_PER_SECOND * CombatSim.TICKS_PER_SECOND
 	_check(dummy.health_milli == dummy.max_health() * 1000 - 20000 + healed, "Health comes back every tick")
-	_check(dummy.gray_milli == 10000 - healed, "filling the gray part first")
 	dummy.stats.chest = null
 	_check(dummy.stats.health_regen_milli() == 0, "nothing without it")
 

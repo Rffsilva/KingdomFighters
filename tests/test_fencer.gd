@@ -274,7 +274,7 @@ func test_fencer_wears_the_duelist_set() -> void:
 		"one piece per slot")
 	_check(FENCER.glancing_percent() == 24 and FENCER.total_defense() == 0 and weight == 8,
 		"light tier: 24% Glancing Blows for weight 8")
-	# Damage taken with the set on: all of it, and 24% of it gray.
+	# Damage taken with the set on: all of it, 24% of it as Staggered damage.
 	var sim := _sim(RAPIER, null, 10)
 	var dummy := sim.fighters[1]
 	for field in ["helm", "gloves", "chest", "pants"]:
@@ -283,8 +283,9 @@ func test_fencer_wears_the_duelist_set() -> void:
 	var a := RAPIER.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	var dealt := RAPIER.attack_damage(a) * 1000
-	_check(dummy.max_health() * 1000 - dummy.health_milli == dealt, "the set doesn't cut damage")
-	_check(dummy.gray_milli == dealt * 24 / 100, "it turns 24% of it gray")
+	_check(dummy.stagger_milli == dealt * 24 / 100, "24% of it is staggered")
+	_check(dummy.max_health() * 1000 - dummy.health_milli == dealt - dummy.stagger_milli,
+		"the rest is taken now, nothing cut")
 
 
 # --- Weapons ---

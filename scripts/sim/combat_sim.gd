@@ -659,8 +659,8 @@ func _resolve_hits() -> void:
 		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_gauge_move else 0
 		if bonus > 0:
 			damage_milli += damage_after_defense_milli(bonus, t)
-		var absorbed := _take_damage(t, damage_milli)
-		_recover_gray(f, damage_milli)
+		var absorbed := _take_damage(t, damage_milli, true)
+		_reduce_stagger(f, damage_milli)
 		# Weapon attack damage restores Mana; Special damage doesn't. Both fill
 		# the Super gauge, of the attacker and (less) of the target; Supers and
 		# Ultimates fill nobody's.
@@ -697,12 +697,12 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if t.stats.refill_on_ko:
 		t.health_milli = t.max_health() * 1000
 		t.barrier_milli = t.max_barrier() * 1000
-		t.gray_milli = 0
+		t.stagger_milli = 0
 	else:
 		t.clear_action()
 		t.buffered = null
 		t.buffer_ticks = 0
-		t.gray_milli = 0
+		t.stagger_milli = 0
 		t.status = FighterState.Status.KO
 		t.status_effect = null
 		t.status_ticks = 0
@@ -755,9 +755,10 @@ func _gain_super(f: FighterState, damage_milli: int, health: int, per_percent_mi
 ## Takes `damage_milli` (after armor) from `t`: the Barrier first, then
 ## Health. A hit bigger than the Barrier breaks it, and the rest (times the
 ## overflow percent) goes into Health. Any damage delays the Barrier's refill.
-## Glancing Blows turn a share of the Health lost into gray health (never of
-## what the Barrier soaked). Returns what the Barrier absorbed.
-func _take_damage(t: FighterState, damage_milli: int) -> int:
+## On a `staggerable` hit, Glancing Blows send a share of what Health would
+## take to Staggered damage instead (never of what the Barrier soaked).
+## Returns what the Barrier absorbed.
+func _take_damage(t: FighterState, damage_milli: int, staggerable := false) -> int:
 	if damage_milli <= 0:
 		return 0
 	var absorbed := mini(t.barrier_milli, damage_milli)
@@ -765,44 +766,50 @@ func _take_damage(t: FighterState, damage_milli: int) -> int:
 	if absorbed > 0 and rest > 0:
 		rest = rest * rules.barrier_overflow_percent / 100
 	t.barrier_milli -= absorbed
-	var lost := mini(t.health_milli, rest)
-	t.health_milli -= lost
-	var glancing := t.stats.glancing_percent()
-	if glancing > 0 and lost > 0:
-		t.gray_milli = mini(t.max_health() * 1000 - t.health_milli,
-			t.gray_milli + lost * glancing / 100)
-		t.gray_delay_ticks = rules.gray_delay_ticks
+	var glancing := t.stats.glancing_percent() if staggerable else 0
+	if glancing > 0 and rest > 0:
+		var staggered := rest * glancing / 100
+		if t.stagger_milli <= 0:
+			t.stagger_ticks = rules.stagger_interval_ticks
+		t.stagger_milli += staggered
+		rest -= staggered
+	t.health_milli = maxi(0, t.health_milli - rest)
 	if t.max_barrier() > 0:
 		t.barrier_delay_ticks = rules.barrier_delay_ticks
 	return absorbed
 
 
-## Glancing Blows: dealing `damage_milli` turns some of `f`'s gray health back
-## into Health (gray_recovery_percent of it, up to the gray amount).
-func _recover_gray(f: FighterState, damage_milli: int) -> void:
-	if f.gray_milli <= 0 or f.health_milli <= 0:
-		return
-	var back := mini(f.gray_milli, damage_milli * rules.gray_recovery_percent / 100)
-	f.gray_milli -= back
-	f.health_milli = mini(f.max_health() * 1000, f.health_milli + back)
+## Glancing Blows: dealing `damage_milli` takes as much off `f`'s Staggered
+## damage (stagger_recovery_percent of it).
+func _reduce_stagger(f: FighterState, damage_milli: int) -> void:
+	if f.stagger_milli > 0:
+		f.stagger_milli = maxi(0, f.stagger_milli - damage_milli * rules.stagger_recovery_percent / 100)
 
 
-## Heals `f` by up to `amount_milli`, to its max Health. Healing fills the
-## gray part of the bar first (it sits right above current Health), so it
-## doesn't count twice. Returns what was healed.
+## Heals `f` by up to `amount_milli`, to its max Health. Returns what was
+## healed.
 func heal(f: FighterState, amount_milli: int) -> int:
 	var healed := clampi(f.max_health() * 1000 - f.health_milli, 0, amount_milli)
 	f.health_milli += healed
-	f.gray_milli = maxi(0, f.gray_milli - healed)
 	return healed
 
 
-## Gray health drains once its delay has run out.
-func _decay_gray(f: FighterState) -> void:
-	if f.gray_delay_ticks > 0:
-		f.gray_delay_ticks -= 1
-	elif f.gray_milli > 0:
-		f.gray_milli = maxi(0, f.gray_milli - rules.gray_decay_milli_per_second / TICKS_PER_SECOND)
+## Staggered damage: every stagger_interval_ticks, `f` takes
+## stagger_tick_percent of it (at least stagger_min_tick_damage, at most all
+## that's left) straight into Health, past armor and the Barrier.
+func _advance_stagger(f: FighterState, index: int) -> void:
+	if f.stagger_milli <= 0:
+		return
+	f.stagger_ticks -= 1
+	if f.stagger_ticks > 0:
+		return
+	f.stagger_ticks = rules.stagger_interval_ticks
+	var tick := mini(f.stagger_milli, maxi(f.stagger_milli * rules.stagger_tick_percent / 100,
+		rules.stagger_min_tick_damage * 1000))
+	f.stagger_milli -= tick
+	f.health_milli = maxi(0, f.health_milli - tick)
+	events.append({"type": "stagger", "target": index, "damage": (tick + 500) / 1000})
+	_check_ko(f, index)
 
 
 ## How `t` takes an attack coming from `from_pos`: "parry" during a parry's
@@ -1005,6 +1012,7 @@ func _advance_timers(f: FighterState) -> void:
 			if f.buff_ticks == 0:
 				f.buff = null
 		_advance_status(f, fighters.find(f))
+		_advance_stagger(f, fighters.find(f))
 		if f.status == FighterState.Status.KO:
 			return
 		match f.status:
@@ -1039,7 +1047,6 @@ func _advance_timers(f: FighterState) -> void:
 		f.stamina_milli = mini(f.max_stamina() * 1000,
 			f.stamina_milli + rules.stamina_regen_milli_per_second(f.stats) / TICKS_PER_SECOND)
 	heal(f, f.stats.health_regen_milli() / TICKS_PER_SECOND)
-	_decay_gray(f)
 	f.mana_milli = mini(f.max_mana() * 1000,
 		f.mana_milli + rules.mana_regen_milli_per_second(f.stats) / TICKS_PER_SECOND)
 	_regen_barrier(f)

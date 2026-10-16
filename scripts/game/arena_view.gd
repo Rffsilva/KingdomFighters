@@ -198,6 +198,8 @@ func on_step(events: Array[Dictionary]) -> void:
 				_popups.append(_popup("KO", target.pos, STYLE.grace))
 			"dot":
 				_popups.append(_popup("-%d" % e.damage, target.pos, _status_colors_by_id(e.status)[1]))
+			"stagger":
+				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.staggered.lightened(0.3)))
 			"status":
 				_popups.append(_popup(String(target.status_effect.display_name).to_upper(), target.pos,
 					_status_colors_by_id(e.status)[1]))
@@ -393,7 +395,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	var bar := Rect2(top + Vector2(-28, -10), Vector2(56, 6))
 	draw_rect(bar.grow(1.0), STYLE.ink)
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.max_health(), bar.size.y)), STYLE.health)
-	_draw_gray(bar, f)
+	_draw_stagger(bar, f)
 	if f.max_barrier() > 0:
 		var shield := Rect2(bar.position - Vector2(0, 4), Vector2(bar.size.x * f.barrier() / f.max_barrier(), 3))
 		draw_rect(shield.grow(0.5), STYLE.ink)
@@ -1384,7 +1386,7 @@ func _draw_popups() -> void:
 
 func _draw_hud() -> void:
 	var player := sim.fighters[0]
-	_draw_bar(Vector2(20, 20), "Health", player.health(), player.max_health(), STYLE.health, player.gray())
+	_draw_bar(Vector2(20, 20), "Health", player.health(), player.max_health(), STYLE.health, player.stagger())
 	_draw_barrier(Vector2(20, 20), player)
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.max_stamina(), STYLE.stamina)
 	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.max_mana(), STYLE.mana)
@@ -1414,7 +1416,7 @@ func _draw_hud() -> void:
 
 	if sim.fighters.size() > 1:
 		var dummy := sim.fighters[1]
-		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.max_health(), STYLE.health, dummy.gray())
+		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
 		_draw_barrier(Vector2(940, 20), dummy)
 		# Opponents with Supers show their gauge (and Enraged) too.
 		var y := 66
@@ -1456,7 +1458,7 @@ func _draw_versus_hud() -> void:
 		var f := sim.fighters[side]
 		var x := 20.0 if side == 0 else 1020.0
 		_title(Vector2(x, 24), versus_names[side], 20, STYLE.grace)
-		_draw_bar(Vector2(x, 36), "Health", f.health(), f.max_health(), STYLE.health, f.gray())
+		_draw_bar(Vector2(x, 36), "Health", f.health(), f.max_health(), STYLE.health, f.stagger())
 		_draw_bar(Vector2(x, 62), "Stamina", f.stamina(), f.max_stamina(), STYLE.stamina)
 		_draw_bar(Vector2(x, 88), "Mana", f.mana(), f.max_mana(), STYLE.mana)
 		_draw_super_gauge(Vector2(x, 114), f)
@@ -1561,27 +1563,32 @@ func _draw_super_gauge(pos: Vector2, f: FighterState) -> void:
 	_text(pos + Vector2(size.x + 28, 14), "Super", 14)
 
 
-## `gray`: Glancing Blows' gray health, drawn right after the value.
-func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: Color, gray := 0) -> void:
+## `staggered`: Glancing Blows' Staggered damage, drawn over the end of the
+## value (the Health it will still take).
+func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: Color, staggered := 0) -> void:
 	var size := Vector2(240, 18)
 	_draw_frame(Rect2(pos, size))
 	draw_rect(Rect2(pos, Vector2(size.x * value / max_value, size.y)), color)
 	# A lighter band along the top, like a wet paint stroke.
 	draw_rect(Rect2(pos, Vector2(size.x * value / max_value, 4)), color.lightened(0.25))
-	if gray > 0:
-		draw_rect(Rect2(pos + Vector2(size.x * value / max_value, 0), Vector2(size.x * gray / max_value, size.y)),
-			STYLE.gray_health)
+	var pending := mini(staggered, value)
+	if pending > 0:
+		draw_rect(Rect2(pos + Vector2(size.x * (value - pending) / max_value, 0), Vector2(size.x * pending / max_value, size.y)),
+			STYLE.staggered)
 	_text(pos + Vector2(6, 14), "%s  %d / %d" % [label, value, max_value], 14)
+	if staggered > 0:
+		_text(pos + Vector2(140, -6), "Staggered %d" % staggered, 13, STYLE.staggered.lightened(0.5))
 
 
-## Glancing Blows' gray health: the part of the Health bar `bar` right
-## above current Health.
-func _draw_gray(bar: Rect2, f: FighterState) -> void:
-	if f.gray_milli <= 0:
+## Glancing Blows' Staggered damage: the end of the Health bar `bar` that it
+## will still take.
+func _draw_stagger(bar: Rect2, f: FighterState) -> void:
+	var pending := mini(f.stagger_milli, f.health_milli)
+	if pending <= 0:
 		return
-	var from := bar.size.x * f.health_milli / (f.max_health() * 1000.0)
-	var width := bar.size.x * f.gray_milli / (f.max_health() * 1000.0)
-	draw_rect(Rect2(bar.position + Vector2(from, 0), Vector2(width, bar.size.y)), STYLE.gray_health)
+	var to := bar.size.x * f.health_milli / (f.max_health() * 1000.0)
+	var width := bar.size.x * pending / (f.max_health() * 1000.0)
+	draw_rect(Rect2(bar.position + Vector2(to - width, 0), Vector2(width, bar.size.y)), STYLE.staggered)
 
 
 ## Arcane armor's Barrier: a band over the top of the Health bar at `pos`,

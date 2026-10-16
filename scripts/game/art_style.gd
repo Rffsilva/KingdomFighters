@@ -28,8 +28,9 @@ extends Resource
 @export var mana := Color("4a7fd0")
 ## Arcane armor's Barrier, over the Health bar.
 @export var barrier := Color("b9a6f2")
-## Gray health (Glancing Blows), right above current Health in its bar.
-@export var gray_health := Color("9a9298")
+## Staggered damage (Glancing Blows): the end of the Health bar it will
+## still take.
+@export var staggered := Color("9a9298")
 
 @export_group("Fighters")
 ## The ring under each fighter: the player's, then the opponents'.

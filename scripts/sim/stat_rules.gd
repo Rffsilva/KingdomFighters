@@ -101,13 +101,13 @@ extends Resource
 @export var barrier_overflow_percent := 100
 
 @export_group("Glancing Blows")
-## Duelist armor's gray health: it starts draining this many ticks after the
-## last hit that added to it, at this many thousandths of Health per second.
-## Dealing damage turns gray health back into Health: this percent of the
-## damage dealt (after the target's armor), up to the gray amount.
-@export var gray_delay_ticks := 60
-@export var gray_decay_milli_per_second := 40000
-@export var gray_recovery_percent := 100
+## Duelist armor's Staggered damage: every interval it deals this percent of
+## what's left (at least the minimum, at most all of it) straight into Health.
+## Dealing damage takes this percent of it (after the target's armor) off.
+@export var stagger_interval_ticks := 60
+@export var stagger_tick_percent := 10
+@export var stagger_min_tick_damage := 10
+@export var stagger_recovery_percent := 100
 
 
 ## `points` of a stat after diminishing returns, in thousandths. With the
