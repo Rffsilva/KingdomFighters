@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"wrath_of_the_wild"
 display_name = "Wrath of the Wild"
+description = "Unleashes nature's wrath over a very wide area for a long time, pulling foes in and poisoning them; landing it grants Wild Heart: refilled resources, poise and cheaper costs."
 kind = 0
 startup = 15
 active = 36

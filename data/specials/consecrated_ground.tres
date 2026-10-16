@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"consecrated_ground"
 display_name = "Consecrated Ground"
+description = "Blesses a patch of ground in front of you that hits enemies standing in it several times and roots them."
 required_class = 3
 kind = 0
 startup = 18

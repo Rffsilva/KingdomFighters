@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"gale_arrow"
 display_name = "Gale Arrow"
+description = "Fires a gusting arrow that hits several times, knocks back and causes bleeding; landing it briefly boosts your movement and attack speed."
 required_class = 4
 kind = 0
 startup = 13

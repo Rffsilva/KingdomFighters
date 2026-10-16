@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"sunfall_palm"
 display_name = "Sunfall Palm"
+description = "Fires a beam of sunlight from your palm that hits several times and roots the target; landing it adds poise and cheaper Skills for a while."
 required_class = 3
 kind = 0
 startup = 16

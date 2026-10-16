@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"miracle_of_mending"
 display_name = "Miracle of Mending"
+description = "A prayer that heals you for a large amount of Health. Deals no damage."
 required_class = 3
 kind = 0
 startup = 23

@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"thousand_cuts"
 display_name = "Thousand Cuts"
+description = "Lunges in with a rapid flurry of cuts that keeps the target close, ending in a heavy blow that knocks them away and leaves them staggered."
 required_class = 4
 kind = 0
 startup = 10

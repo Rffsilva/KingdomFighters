@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"pillar_of_judgment"
 display_name = "Pillar of Judgment"
+description = "Calls down a pillar of light at a distance in front of you, striking hard wherever it lands."
 required_class = 3
 kind = 0
 startup = 24

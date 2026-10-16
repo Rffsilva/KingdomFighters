@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"execution"
 display_name = "Execution"
+description = "Rushes the enemy and, on contact, delivers a devastating death blow that knocks them away and makes them bleed; also grants Crowd's Favor, boosting speed, poise and costs."
 required_class = 1
 kind = 0
 startup = 9

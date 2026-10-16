@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"heartwood_impaler"
 display_name = "Heartwood Impaler"
+description = "Lunges forward with a spear thrust that stops on contact, then bursts thorns along its length to root the target; landing it grants Barkskin, extra poise at a slight speed cost."
 kind = 0
 startup = 8
 active = 4

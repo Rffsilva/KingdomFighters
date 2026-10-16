@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"skull_splitter"
 display_name = "Skull Splitter"
+description = "Leaps forward into a crushing overhead blow that deals heavy damage and makes the target bleed."
 kind = 0
 startup = 20
 active = 4

@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"zealots_fury"
 display_name = "Zealot's Fury"
+description = "A rapid flurry of blows ending in a fiery finisher that knocks the target far back and sets them burning."
 required_class = 1
 kind = 0
 startup = 6

@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"shadow_step"
 display_name = "Shadow Step"
+description = "Dashes through the enemy while briefly invulnerable, hitting on the way; landing it speeds up your movement and attacks for a while."
 kind = 0
 startup = 5
 active = 10

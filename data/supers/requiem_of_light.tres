@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"requiem_of_light"
 display_name = "Requiem of Light"
+description = "Sings a requiem of light that floods the area around you for a long time, pulling foes in, hitting repeatedly and burning them. Invulnerable throughout."
 required_class = 3
 kind = 0
 startup = 15

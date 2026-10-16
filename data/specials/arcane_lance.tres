@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"arcane_lance"
 display_name = "Arcane Lance"
+description = "Throws a piercing lance of arcane energy that travels forward and can hit twice."
 required_class = 2
 kind = 0
 startup = 23

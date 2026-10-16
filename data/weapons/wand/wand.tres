@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"wand"
 damage = 9
 weight = 1
+requirement = 10
 display_name = "Wand"
 scaling = SubResource("StatScaling_1")
 magic = true

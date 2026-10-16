@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"binding_litany"
 display_name = "Binding Litany"
+description = "Steps in with a chanting flurry of blows that holds the target close, ending in Amen, a strike that knocks them away and roots them."
 required_class = 3
 kind = 0
 startup = 6

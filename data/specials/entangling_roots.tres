@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"entangling_roots"
 display_name = "Entangling Roots"
+description = "Sends roots crawling forward that root the target in place; hitting grants a short burst of extra poise."
 kind = 0
 startup = 16
 active = 4

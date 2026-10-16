@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"blink"
 display_name = "Blink"
+description = "Teleports a long way forward, invulnerable and passing through enemies, then makes your Skills cheaper for several seconds."
 kind = 0
 startup = 5
 active = 6

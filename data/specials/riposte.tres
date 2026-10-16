@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"riposte"
 display_name = "Riposte"
+description = "A counter thrust that is invulnerable as it starts and hits hard with knockback, but is punished if it whiffs."
 kind = 0
 startup = 4
 active = 3

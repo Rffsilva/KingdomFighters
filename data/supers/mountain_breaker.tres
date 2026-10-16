@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"mountain_breaker"
 display_name = "Mountain Breaker"
+description = "Charges far forward through enemies into a huge area slam that causes bleeding; landing it boosts poise and speed for about 15 seconds."
 required_class = 1
 kind = 0
 startup = 22

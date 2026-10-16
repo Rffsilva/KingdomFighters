@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"retreating_shot"
 display_name = "Retreating Shot"
+description = "Hops backward while firing a fast arrow, creating space as you shoot."
 kind = 0
 startup = 11
 active = 2

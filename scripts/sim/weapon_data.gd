@@ -18,6 +18,10 @@ extends Resource
 
 ## Counts toward equip weight, limited by carry capacity.
 @export var weight := 0
+## Points needed to wield it in each stat its scaling uses (decided
+## 2026-10-14, built 2026-10-16 on the Characters screen; the sim doesn't
+## check it). 0 = none.
+@export var requirement := 0
 
 ## The weapon's one stat scaling (decided 2026-10-16): it converts the
 ## wielder's stats into Power, which scales all its attacks and Skills (see
@@ -105,3 +109,31 @@ func types_text() -> String:
 func has_move(a: ActionData) -> bool:
 	var counter: ActionData = defense.guard_counter if defense else null
 	return a != null and a in [light_attack, medium_attack, heavy_attack, defense, counter]
+
+
+## The stats the requirement is needed in: those its scaling uses.
+func required_stats() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if requirement <= 0 or scaling == null:
+		return out
+	for key in [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity"]:
+		if int(scaling.get(key)) != 0:
+			out.append(key)
+	return out
+
+
+func requirements_met(s: FighterStats) -> bool:
+	for key in required_stats():
+		if int(s.get(key)) < requirement:
+			return false
+	return true
+
+
+## The requirement as shown in menus, e.g. "Str 10 / Int 10" ("" for none).
+func requirement_text() -> String:
+	var parts := PackedStringArray()
+	var short := {&"strength": "Str", &"intelligence": "Int", &"precision": "Prec", &"spirit": "Spirit",
+		&"dexterity": "Dex"}
+	for key in required_stats():
+		parts.append("%s %d" % [short[key], requirement])
+	return " / ".join(parts)

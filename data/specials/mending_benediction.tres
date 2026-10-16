@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"mending_benediction"
 display_name = "Benediction"
+description = "A blessing that heals you and blasts enemies close around you, pushing them back."
 required_class = 3
 kind = 0
 startup = 19

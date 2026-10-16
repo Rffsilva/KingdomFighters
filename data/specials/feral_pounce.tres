@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"feral_pounce"
 display_name = "Feral Pounce"
+description = "Leaps forward like a beast, stopping on contact; landing it gives you extra poise for about 14 seconds."
 kind = 0
 startup = 8
 active = 5

@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"lunge"
 display_name = "Lunge"
+description = "Darts forward and stops on contact, making the target bleed; landing it boosts your attack and movement speed for a while."
 kind = 0
 startup = 9
 active = 4

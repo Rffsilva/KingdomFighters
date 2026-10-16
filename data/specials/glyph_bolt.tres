@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"glyph_bolt"
 display_name = "Glyph Bolt"
+description = "Shoots a fast runic bolt that hits twice and sets the target burning."
 kind = 0
 startup = 12
 active = 2

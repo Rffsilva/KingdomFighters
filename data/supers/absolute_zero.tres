@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"absolute_zero"
 display_name = "Absolute Zero"
+description = "Freezes the area around you in a burst of extreme cold that locks foes in long hitstun and chills them, slowing their movement and actions."
 required_class = 2
 kind = 0
 startup = 11

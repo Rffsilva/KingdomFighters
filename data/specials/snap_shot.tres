@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"snap_shot"
 display_name = "Snap Shot"
+description = "Fires a very fast crossbow bolt that makes the target bleed; contact briefly boosts your attack and movement speed."
 kind = 0
 startup = 6
 active = 2

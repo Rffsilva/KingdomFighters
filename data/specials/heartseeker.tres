@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"heartseeker"
 display_name = "Heartseeker"
+description = "Looses a fast piercing arrow that can hit twice."
 kind = 0
 startup = 23
 active = 2

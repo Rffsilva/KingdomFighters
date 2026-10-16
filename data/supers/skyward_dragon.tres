@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"skyward_dragon"
 display_name = "Skyward Dragon"
+description = "A rising dragon uppercut that hits several times and sets the target burning. Invulnerable at the start."
 required_class = 4
 kind = 0
 startup = 5

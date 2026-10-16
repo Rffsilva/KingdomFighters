@@ -16,6 +16,7 @@ script = ExtResource("1_script")
 id = &"sunward_seal"
 damage = 10
 weight = 1
+requirement = 10
 display_name = "Sunward Seal"
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")

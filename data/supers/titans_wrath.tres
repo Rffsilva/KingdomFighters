@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"titans_wrath"
 display_name = "Titan's Wrath"
+description = "Slams the ground in a huge area, dragging foes in for massive damage and bleeding, then grants Titan: refilled Stamina, much more poise, cheaper costs and faster movement."
 required_class = 1
 kind = 0
 startup = 12

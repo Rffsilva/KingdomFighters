@@ -310,7 +310,7 @@ func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vect
 		mirror: float, squash: Vector2, tint: Color) -> void:
 	var paths := ["%s/%s.png" % [rig.base_folder, file]]
 	if armor:
-		paths.append("%s/%s/%s.png" % [rig.armor_folder, armor.id, file])
+		paths.append("%s/%s/%s.png" % [rig.armor_folder, armor.art_folder(), file])
 	for path in paths:
 		var tex := _texture(path)
 		if tex == null:
@@ -376,7 +376,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 
 	var layers := ["%s/arm.png" % rig.base_folder]
 	if s.gloves:
-		layers.append("%s/%s/arm.png" % [rig.armor_folder, s.gloves.id])
+		layers.append("%s/%s/arm.png" % [rig.armor_folder, s.gloves.art_folder()])
 	for path in layers:
 		var tex := _texture(path)
 		if tex:

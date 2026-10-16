@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"axe_storm"
 display_name = "Axe Storm"
+description = "Hurls a spinning storm of axes that hits several times and causes bleeding; landing it speeds up your movement and attacks for about 19 seconds."
 required_class = 4
 kind = 0
 startup = 11

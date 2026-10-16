@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"pollice_verso"
 display_name = "Pollice Verso"
+description = "Hurls a multi-hit projectile that staggers the target; landing it grants Crowd's Favor: refilled Stamina, extra poise, cheaper costs and faster movement and attacks."
 required_class = 4
 kind = 0
 startup = 12

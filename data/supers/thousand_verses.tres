@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"thousand_verses"
 display_name = "Thousand Verses"
+description = "Sends out a slow, long-lived beam of verses that hits many times and roots the target."
 required_class = 2
 kind = 0
 startup = 15

@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"arcane_storm"
 display_name = "Arcane Storm"
+description = "Conjures a storm of magic all around you that hits many times and chills enemies, slowing them. Invulnerable at the start."
 required_class = 2
 kind = 0
 startup = 10

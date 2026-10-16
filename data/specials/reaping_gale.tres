@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"reaping_gale"
 display_name = "Reaping Gale"
+description = "Swings the scythe to send a hard-hitting blade of wind flying forward."
 required_class = 4
 kind = 0
 startup = 18

@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"chains_of_penance"
 display_name = "Chains of Penance"
+description = "Flings a quick holy chain that yanks the target toward you and roots them briefly."
 required_class = 3
 kind = 0
 startup = 17

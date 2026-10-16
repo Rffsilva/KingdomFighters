@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"cleansing_fire"
 display_name = "Cleansing Fire"
+description = "Sends a wave of holy fire forward that hits several times and sets the target burning. Invulnerable at the start."
 required_class = 3
 kind = 0
 startup = 13

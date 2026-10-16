@@ -12,6 +12,7 @@ strength = 100
 script = ExtResource("1_script")
 id = &"stomp"
 display_name = "Stomp"
+description = "Stomps the ground, hitting foes close around you; contact grants brief extra poise and movement speed."
 kind = 0
 startup = 10
 active = 3

@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"gloamfrost_spellblade"
 damage = 12
 weight = 7
+requirement = 15
 display_name = "Gloamfrost Spellblade"
 two_handed = true
 scaling = SubResource("StatScaling_1")

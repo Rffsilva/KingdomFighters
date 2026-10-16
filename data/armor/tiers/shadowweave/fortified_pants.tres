@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tier_shadowweave_fortified_pants"
+art_id = &"shadowweave_leggings"
+display_name = "Fortified Shadowweave Pants"
+slot = 3
+rarity = 0
+armor_type = 8
+requirement = 40
+barrier = 63
+glancing_percent = 8
+weight = 12

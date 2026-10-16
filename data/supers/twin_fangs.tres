@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"twin_fangs"
 display_name = "Twin Fangs"
+description = "Looses two fast arrows in quick succession; the second knocks the target back and makes them bleed."
 required_class = 4
 kind = 0
 startup = 7

@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"heavens_verdict"
 display_name = "Heaven's Verdict"
+description = "Brings down a column of holy fire at range that hits many times and burns; landing it grants Zealous Fervor, faster attacks and bonus hit damage for a long while."
 required_class = 3
 kind = 0
 startup = 11

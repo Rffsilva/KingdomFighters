@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"mana_surge"
 display_name = "Mana Surge"
+description = "Channels mana to make your Skills much cheaper for about ten seconds."
 required_class = 2
 kind = 0
 startup = 13

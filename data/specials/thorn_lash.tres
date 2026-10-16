@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"thorn_lash"
 display_name = "Thorn Lash"
+description = "Lashes out with a fast, short-range thorny vine that pulls the target toward you."
 kind = 0
 startup = 12
 active = 3

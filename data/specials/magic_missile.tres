@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"magic_missile"
 display_name = "Magic Missile"
+description = "Fires a very fast arcane bolt that roots the target; contact briefly makes your Skills cheaper."
 kind = 0
 startup = 9
 active = 2

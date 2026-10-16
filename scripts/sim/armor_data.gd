@@ -23,8 +23,11 @@ const TYPE_NAMES := ["Untyped", "Plate", "Arcane", "Duelist", "Vestments", "Brig
 	"Templar Mail", "Barkhide", "Shadowweave", "Runecloth", "Pilgrim Wraps"]
 const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"precision": "Prec", &"spirit": "Spirit"}
 
-## Also names the item's art folder (art/armor/<id>/).
+## Also names the item's art folder (art/armor/<id>/) unless art_id is set.
 @export var id: StringName
+## The art folder to draw instead of the id's (pieces sharing a look, like the
+## armor tiers). Empty = the id.
+@export var art_id: StringName
 @export var display_name: String
 @export var slot: Slot = Slot.CHEST
 @export var rarity: Rarity = Rarity.NORMAL
@@ -68,3 +71,8 @@ func requirement_text() -> String:
 	for stat in required_stats():
 		parts.append("%s %d" % [STAT_ABBREVIATIONS[stat], requirement])
 	return " / ".join(parts)
+
+
+## The folder its art is in (art/armor/<this>/).
+func art_folder() -> StringName:
+	return art_id if art_id != &"" else id

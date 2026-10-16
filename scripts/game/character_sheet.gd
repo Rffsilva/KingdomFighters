@@ -30,10 +30,31 @@ var offers := {}
 ## (`weapons_chosen`), the closest archetype preset's are used.
 var weapons: Array[WeaponData] = [null, null, null, null]
 var weapons_chosen := false
+## The armor picked at the end of creation, by ArmorData.Slot (helm, gloves,
+## chest, pants; null = none). Until it's picked (`armor_chosen`), the
+## closest archetype preset's is worn.
+var armor: Array[ArmorData] = [null, null, null, null]
+var armor_chosen := false
+## The Skills each weapon set equips, picked from the learned ones: SET_SIZE
+## per set (set 1 first), in SET_KINDS order (null = empty slot). A Skill can
+## be in both sets, not twice in one. Until they're picked (`skills_chosen`),
+## each set equips the learned Skills its weapons can use, in the order they
+## were learned.
+var set_skills: Array[ActionData] = []
+var skills_chosen := false
 
 const WEAPON_KEYS := [&"weapon", &"off_hand", &"weapon_2", &"off_hand_2"]
+const ARMOR_KEYS := [&"helm", &"gloves", &"chest", &"pants"]
+## The Skill slots of a weapon set: 3 Specials, 2 Supers and an Ultimate.
+const SET_KINDS := [Kind.SPECIAL, Kind.SPECIAL, Kind.SPECIAL, Kind.SUPER, Kind.SUPER, Kind.ULTIMATE]
+const SET_SIZE := 6
 ## Only resources from here are loaded from a saved or received character.
 const DATA_PREFIX := "res://data/"
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+
+
+func _init() -> void:
+	set_skills.resize(SET_SIZE * 2)
 
 
 func stat(key: StringName) -> int:
@@ -116,36 +137,75 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 
 ## A ready-to-fight fighter for the Training Room and Versus: this
 ## character's level, stats and learned Skills on top of `base`, with its
-## picked weapons and the armor of the archetype preset closest to its
-## combat stats (`presets`; that preset's weapons too until weapons are
-## picked). Each weapon set equips, in the order they were learned, the
-## learned Skills its weapons can use (Neutral ones always): 3 Specials, 2
-## Supers and an Ultimate. Set 2 takes the ones set 1 left first.
+## picked weapons and armor (those of the archetype preset closest to its
+## combat stats, `presets`, until they're picked; picked weapons whose
+## requirements aren't met are left out). Each weapon set equips its picked
+## Skills, those its weapons can use; until they're picked, the learned
+## Skills its weapons can use (Neutral ones always) in the order they were
+## learned, 3 Specials, 2 Supers and an Ultimate, set 2 taking the ones set 1
+## left first.
 func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> FighterStats:
 	var s := fighter_stats(base)
 	var gear := closest_preset(presets)
 	if gear:
-		for key in [&"weapon", &"off_hand", &"weapon_2", &"off_hand_2", &"helm", &"gloves", &"chest", &"pants"]:
+		for key in WEAPON_KEYS + ARMOR_KEYS:
 			s.set(key, gear.get(key))
 	if weapons_chosen:
 		for k in WEAPON_KEYS.size():
-			s.set(WEAPON_KEYS[k], weapons[k])
+			var w := weapons[k]
+			s.set(WEAPON_KEYS[k], w if w == null or w.requirements_met(s) else null)
+	if armor_chosen:
+		for k in ARMOR_KEYS.size():
+			s.set(ARMOR_KEYS[k], armor[k])
 	# An off hand next to a two-handed weapon is ignored.
 	if s.weapon and s.weapon.two_handed:
 		s.off_hand = null
 	if s.weapon_2 and s.weapon_2.two_handed:
 		s.off_hand_2 = null
-	s.specials = _equip(specials, 3, [s.weapon, s.off_hand], [])
-	s.supers = _equip(supers, 2, [s.weapon, s.off_hand], [])
-	s.ultimate = _first(_equip(ultimates, 1, [s.weapon, s.off_hand], []))
+	var hands_1 := hands(s, 0)
+	var hands_2 := hands(s, 1)
+	var has_set_2: bool = s.weapon_2 != null or s.off_hand_2 != null
+	if skills_chosen:
+		s.specials = set_slots(0, Kind.SPECIAL, hands_1)
+		s.supers = set_slots(0, Kind.SUPER, hands_1)
+		s.ultimate = _first(set_slots(0, Kind.ULTIMATE, hands_1))
+		s.specials_2 = set_slots(1, Kind.SPECIAL, hands_2) if has_set_2 else ([] as Array[ActionData])
+		s.supers_2 = set_slots(1, Kind.SUPER, hands_2) if has_set_2 else ([] as Array[ActionData])
+		s.ultimate_2 = _first(set_slots(1, Kind.ULTIMATE, hands_2)) if has_set_2 else null
+		return s
+	s.specials = _equip(specials, 3, hands_1, [])
+	s.supers = _equip(supers, 2, hands_1, [])
+	s.ultimate = _first(_equip(ultimates, 1, hands_1, []))
 	s.specials_2.clear()
 	s.supers_2.clear()
 	s.ultimate_2 = null
-	if s.weapon_2 or s.off_hand_2:
-		s.specials_2 = _equip(specials, 3, [s.weapon_2, s.off_hand_2], s.specials)
-		s.supers_2 = _equip(supers, 2, [s.weapon_2, s.off_hand_2], s.supers)
-		s.ultimate_2 = _first(_equip(ultimates, 1, [s.weapon_2, s.off_hand_2], [s.ultimate]))
+	if has_set_2:
+		s.specials_2 = _equip(specials, 3, hands_2, s.specials)
+		s.supers_2 = _equip(supers, 2, hands_2, s.supers)
+		s.ultimate_2 = _first(_equip(ultimates, 1, hands_2, [s.ultimate]))
 	return s
+
+
+## The picked Skills of `kind` in weapon set `set` (0 or 1), in slot order,
+## those `hands` can't use (or no longer known) as null.
+func set_slots(set: int, kind: Kind, hands: Array) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for i in SET_SIZE:
+		if SET_KINDS[i] != kind:
+			continue
+		var a := set_skills[set * SET_SIZE + i]
+		out.append(a if a and a in learned(kind) and usable(a, hands) else null)
+	return out
+
+
+## Picks every set's Skills from what `p` (to_preset with skills not picked
+## yet) equips, so the picker starts from the automatic loadout.
+func pick_skills_from(p: FighterStats) -> void:
+	var lists := [p.specials + p.supers + [p.ultimate], p.specials_2 + p.supers_2 + [p.ultimate_2]]
+	for set in 2:
+		var list: Array = lists[set]
+		for i in SET_SIZE:
+			set_skills[set * SET_SIZE + i] = list[i] if i < list.size() else null
 
 
 ## The preset whose share of Strength, Intelligence, Precision and Spirit
@@ -182,13 +242,23 @@ static func _equip(skills: Array[ActionData], count: int, hands: Array, taken: A
 		for a in skills:
 			if out.size() >= count:
 				break
-			if (a in taken) == pass_taken and a not in out and _usable(a, hands):
+			if (a in taken) == pass_taken and a not in out and usable(a, hands):
 				out.append(a)
 	out.resize(count)
 	return out
 
 
-static func _usable(a: ActionData, hands: Array) -> bool:
+## The weapons `p` holds in weapon set `set`, Fists (the default weapon)
+## with both hands empty.
+static func hands(p: FighterStats, set: int) -> Array:
+	var out: Array = []
+	out.assign(p.held_weapons(set, CONFIG.default_weapon))
+	return out
+
+
+## Whether `hands` (weapons, nulls allowed) can use Skill `a`: a Neutral one
+## always, a typed one with a weapon of its type.
+static func usable(a: ActionData, hands: Array) -> bool:
 	if a.required_class == ActionData.WeaponClass.NONE:
 		return true
 	for w in hands:
@@ -214,6 +284,10 @@ func to_dict() -> Dictionary:
 		"offers": _offer_paths(),
 		"weapons": weapons.map(func(w: WeaponData): return w.resource_path if w else ""),
 		"weapons_chosen": weapons_chosen,
+		"armor": armor.map(func(a: ArmorData): return a.resource_path if a else ""),
+		"armor_chosen": armor_chosen,
+		"set_skills": set_skills.map(func(a: ActionData): return a.resource_path if a else ""),
+		"skills_chosen": skills_chosen,
 	}
 
 
@@ -238,12 +312,21 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	for k in mini(saved_weapons.size(), c.weapons.size()):
 		c.weapons[k] = _load(str(saved_weapons[k])) as WeaponData
 	c.weapons_chosen = bool(d.get("weapons_chosen", false))
+	var saved_armor: Array = d.get("armor", [])
+	for k in mini(saved_armor.size(), c.armor.size()):
+		var piece := _load(str(saved_armor[k])) as ArmorData
+		c.armor[k] = piece if piece and piece.slot == k else null
+	c.armor_chosen = bool(d.get("armor_chosen", false))
+	var saved_skills: Array = d.get("set_skills", [])
+	for k in mini(saved_skills.size(), c.set_skills.size()):
+		c.set_skills[k] = _load(str(saved_skills[k])) as ActionData
+	c.skills_chosen = bool(d.get("skills_chosen", false))
 	return c
 
 
 ## The character as one line of text, to send to the other player in
-## Online Versus: name, level, stats, learned Skills and weapons (not the
-## rerolls or pending offers).
+## Online Versus: name, level, stats, learned Skills, weapons, armor and
+## each set's Skills (not the rerolls or pending offers).
 func to_code() -> String:
 	var d := to_dict()
 	d.erase("rerolls_used")

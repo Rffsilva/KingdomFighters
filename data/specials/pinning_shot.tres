@@ -9,6 +9,7 @@
 script = ExtResource("1_script")
 id = &"pinning_shot"
 display_name = "Pinning Shot"
+description = "Fires a fast arrow that roots the target in place; contact briefly boosts your attack and movement speed."
 kind = 0
 startup = 25
 active = 2

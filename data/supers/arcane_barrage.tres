@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"arcane_barrage"
 display_name = "Arcane Barrage"
+description = "Fires three magic bolts in quick succession; the last knocks back, sets the target burning and makes your Skills cheaper for a moment."
 required_class = 2
 kind = 0
 startup = 12

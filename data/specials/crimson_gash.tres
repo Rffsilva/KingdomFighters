@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"crimson_gash"
 display_name = "Crimson Gash"
+description = "A lacerating sweep that cuts several times in quick succession and makes the target bleed."
 kind = 0
 startup = 12
 active = 9

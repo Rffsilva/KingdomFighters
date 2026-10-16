@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"cyclone_slash"
 display_name = "Cyclone Slash"
+description = "A spinning slash that hits everything in an area around you."
 kind = 0
 startup = 13
 active = 6

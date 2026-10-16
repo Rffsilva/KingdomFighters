@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"iron_skin"
 display_name = "Iron Skin"
+description = "Hardens your body, granting a large poise boost for about ten seconds so attacks don't make you flinch."
 kind = 0
 startup = 12
 active = 4

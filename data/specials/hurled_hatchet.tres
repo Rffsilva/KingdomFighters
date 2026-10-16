@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"hurled_hatchet"
 display_name = "Hurled Hatchet"
+description = "Throws a hatchet forward as a hard-hitting projectile."
 kind = 0
 startup = 12
 active = 2

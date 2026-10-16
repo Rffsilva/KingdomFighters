@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"litany_scroll"
 damage = 8
 weight = 1
+requirement = 10
 display_name = "Litany Scroll"
 scaling = SubResource("StatScaling_1")
 magic = true

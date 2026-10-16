@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tier_runecloth_fortified_helm"
+art_id = &"runescribe_cowl"
+display_name = "Fortified Runecloth Helm"
+slot = 0
+rarity = 0
+armor_type = 9
+requirement = 40
+barrier = 30
+health = 18
+health_regen_milli = 1000
+weight = 8

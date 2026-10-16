@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"shatter"
 display_name = "Shatter"
+description = "Smashes the ground around you, hitting nearby enemies hard, knocking them away and making them bleed."
 kind = 0
 startup = 14
 active = 4

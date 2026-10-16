@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"archmage"
 display_name = "Archmage"
+description = "Erupts in an arcane blast around you that blows foes away and roots them, then grants Archmage: refilled Mana, cheaper Skills and faster casting for a long while."
 required_class = 2
 kind = 0
 startup = 10

@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"sacred_rune"
 display_name = "Sacred Rune"
+description = "Places a rune on the ground ahead that lingers for a few seconds; an enemy who touches it is knocked back and rooted."
 kind = 0
 startup = 18
 active = 2

@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"berserker_rush"
 display_name = "Berserker Rush"
+description = "Charges a long way forward, hitting many times and causing bleeding; landing it briefly boosts your poise and speed."
 required_class = 1
 kind = 0
 startup = 6

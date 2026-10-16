@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"winter_moon"
 display_name = "Winter Moon"
+description = "Sends out a crescent wave of frost that hits several times and chills the target, slowing their movement and actions."
 required_class = 2
 kind = 0
 startup = 16

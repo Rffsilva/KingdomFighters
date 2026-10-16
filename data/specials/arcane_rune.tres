@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"arcane_rune"
 display_name = "Arcane Rune"
+description = "Places an arcane rune on the ground ahead that lingers for a couple of seconds and roots whoever steps on it."
 kind = 0
 startup = 21
 active = 2

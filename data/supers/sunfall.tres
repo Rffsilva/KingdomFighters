@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"sunfall"
 display_name = "Sunfall"
+description = "Drops a column of sunfire at range that hits several times and sets the target burning."
 required_class = 3
 kind = 0
 startup = 15

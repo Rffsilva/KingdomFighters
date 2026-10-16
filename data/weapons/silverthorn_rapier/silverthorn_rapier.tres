@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"silverthorn_rapier"
 damage = 15
 weight = 3
+requirement = 10
 display_name = "Silverthorn Rapier"
 scaling = SubResource("StatScaling_1")
 ranged = true

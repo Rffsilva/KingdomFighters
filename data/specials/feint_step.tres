@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"feint_step"
 display_name = "Feint Step"
+description = "An invulnerable backstep feint that then boosts your attack and movement speed for about ten seconds."
 kind = 0
 startup = 4
 active = 8

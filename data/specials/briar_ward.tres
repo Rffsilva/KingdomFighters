@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"briar_ward"
 display_name = "Briar Ward"
+description = "Steps forward inside a ring of thorns that hits everyone around you many times in quick succession."
 kind = 0
 startup = 10
 active = 13

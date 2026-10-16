@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"barrage"
 display_name = "Barrage"
+description = "A rapid flurry of punches that hits many times, ending in a heavy finishing blow that sends the target flying. Invulnerable at the start."
 required_class = 1
 kind = 0
 startup = 8

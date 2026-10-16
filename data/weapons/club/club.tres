@@ -16,6 +16,7 @@ script = ExtResource("1_script")
 id = &"club"
 damage = 12
 weight = 5
+requirement = 10
 display_name = "Club"
 scaling = SubResource("StatScaling_1")
 melee = true

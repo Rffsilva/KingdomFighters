@@ -2,7 +2,8 @@
 """Scores every Skill on the Skill star chart (docs/design/skill-design-guide.md).
 
 Reads the Skills' .tres data (no Godot needed), scores each axis from 0 to 10 and
-rewrites the tables in docs/content/skill-charts.md.
+rewrites the tables in docs/content/skill-charts.md and the game's copy of the
+scores, data/skill_charts.json (drawn as each Skill's star chart).
 
     python3 tools/skill_chart.py                 # rewrite skill-charts.md
     python3 tools/skill_chart.py data/specials/fireball.tres   # print one Skill's scores
@@ -18,6 +19,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHARTS = os.path.join(ROOT, "docs/content/skill-charts.md")
+# The scores the game draws as each Skill's star chart (Characters screen).
+GAME_CHARTS = os.path.join(ROOT, "data/skill_charts.json")
 
 AXES = ["dmg", "cast", "rng", "area", "hs", "cc", "disp", "util"]
 AXIS_NAMES = {"dmg": "Damage", "cast": "Cast time", "rng": "Range", "area": "Area", "hs": "Hitstun",
@@ -93,6 +96,7 @@ def parse(path):
         return {k: value(v) for k, v in d.items() if k != "script"}
 
     result = build(main)
+    result["_path"] = path
     _cache[path] = result
     return result
 
@@ -249,6 +253,14 @@ def write_charts(skills):
     open(CHARTS, "w").write(text)
 
 
+def write_game_charts(skills):
+    """Every Skill's scores by its res:// path, for the game's star charts."""
+    out = {e["action"]["_path"]: e["scores"] for e in sorted(skills.values(), key=lambda e: e["action"]["_path"])}
+    with open(GAME_CHARTS, "w") as f:
+        json.dump(out, f, indent=1, sort_keys=True)
+        f.write("\n")
+
+
 def main(argv):
     if argv and argv[0].endswith(".tres"):
         action = parse("res://" + os.path.relpath(os.path.abspath(argv[0]), ROOT))
@@ -260,6 +272,7 @@ def main(argv):
         return
     skills = collect()
     write_charts(skills)
+    write_game_charts(skills)
     if "--json" in argv:
         out = {k: {"name": e["action"]["display_name"], "category": e["cat"], "archetypes": e["archetypes"],
                    "scores": e["scores"], "raw": e["raw"], "budget": e["budget"],

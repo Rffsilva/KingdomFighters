@@ -7,6 +7,7 @@
 script = ExtResource("1_script")
 id = &"reaping_hook"
 display_name = "Reaping Hook"
+description = "Hooks the target from long reach with a halberd and yanks them in toward you, making them bleed."
 kind = 0
 startup = 17
 active = 4

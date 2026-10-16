@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"nirvana_rush"
 display_name = "Nirvana Rush"
+description = "Dashes far forward into a rapid flurry of blows that sets the target burning; landing it grants Nirvana, extra poise and cheaper costs for a few seconds."
 required_class = 4
 kind = 0
 startup = 4

@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"bear_form"
 display_name = "Bear Form"
+description = "Transforms into a bear with a roar that hits and roots nearby foes; for a long while you gain poise and bonus hit damage but move a little slower."
 kind = 0
 startup = 12
 active = 6

@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"afterimage"
 display_name = "Afterimage"
+description = "Dashes straight through the enemy, slashing repeatedly and making them bleed; landing it grants En Garde, boosting your movement and attack speed for a few seconds."
 required_class = 4
 kind = 0
 startup = 6

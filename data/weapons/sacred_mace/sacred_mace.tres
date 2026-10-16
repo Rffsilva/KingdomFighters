@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 id = &"sacred_mace"
 damage = 11
 weight = 5
+requirement = 10
 display_name = "Sacred Mace"
 scaling = SubResource("StatScaling_1")
 melee = true

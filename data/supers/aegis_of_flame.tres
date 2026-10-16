@@ -8,6 +8,7 @@
 script = ExtResource("1_script")
 id = &"aegis_of_flame"
 display_name = "Aegis of Flame"
+description = "Bursts into flames around you, hitting and burning nearby enemies, then keeps a fiery aura that adds poise and bonus damage for about 16 seconds."
 required_class = 3
 kind = 0
 startup = 8
