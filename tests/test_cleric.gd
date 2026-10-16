@@ -199,7 +199,8 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 	_check(p.armor() == VESTMENTS, "wears the Dawn Vestments")
 	var rules := CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(p.equip_weight() <= rules.carry_capacity(p), "carries its gear")
-	_check(p.total_defense() == 17 and p.max_barrier() == 0, "17 defense, no Barrier")
+	_check(p.armor_health() == 100 and p.total_defense() == 0 and p.max_barrier() == 0,
+		"+100 Health from the Vestments, no defense or Barrier")
 
 
 func test_cleric_sets_use_their_skills() -> void:
@@ -577,31 +578,42 @@ func test_cleric_supers_invulnerable_during_startup() -> void:
 # --- Armor ---
 
 func test_dawn_vestments_stats() -> void:
-	var expected := [["Mitre of the Dawn", ArmorData.Slot.HELM, 3, 3],
-		["Votive Gloves", ArmorData.Slot.GLOVES, 2, 2],
-		["Chasuble of the Dawn", ArmorData.Slot.CHEST, 7, 8],
-		["Hallowed Cassock", ArmorData.Slot.PANTS, 5, 6]]
-	var defense := 0
+	# Name, slot, Spirit requirement, Health, Health regen (thousandths a second), weight.
+	var expected := [["Mitre of the Dawn", ArmorData.Slot.HELM, 15, 15, 1000, 3],
+		["Votive Gloves", ArmorData.Slot.GLOVES, 10, 10, 500, 2],
+		["Chasuble of the Dawn", ArmorData.Slot.CHEST, 35, 45, 2500, 8],
+		["Hallowed Cassock", ArmorData.Slot.PANTS, 25, 30, 2000, 6]]
+	var health := 0
+	var regen := 0
 	var weight := 0
 	for k in 4:
 		var piece := VESTMENTS[k]
 		var e: Array = expected[k]
 		_check(piece.display_name == e[0] and piece.slot == e[1], "%s in its slot" % e[0])
-		_check(piece.defense == e[2] and piece.weight == e[3], "%s: defense %d, weight %d" % [e[0], e[2], e[3]])
-		_check(piece.armor_type == ArmorData.ArmorType.NONE and piece.rarity == ArmorData.Rarity.NORMAL,
-			"%s: untyped (stand-in for Vestments), Normal" % e[0])
+		_check(piece.requirement == e[2] and piece.health == e[3] and piece.health_regen_milli == e[4]
+			and piece.weight == e[5] and piece.defense == 0, "%s: Spirit, Health, regeneration, weight" % e[0])
+		_check(piece.armor_type == ArmorData.ArmorType.VESTMENTS and piece.rarity == ArmorData.Rarity.NORMAL,
+			"%s: Vestments, Normal" % e[0])
 		_check(CATALOG.armor.has(piece), "%s is in the catalog" % e[0])
-		defense += piece.defense
+		health += piece.health
+		regen += piece.health_regen_milli
 		weight += piece.weight
-	_check(defense == 17 and weight == 19, "the set: 17 defense for 19 weight")
-	# Worn: damage × 50 / (50 + 17).
+	_check(health == 100 and regen == 6000 and weight == 19, "the set: +100 Health and +6 a second for 19 weight")
+	# Worn by a dummy with the Spirit for it: the Overhead Lash's full 15, then
+	# regeneration brings it back.
 	var sim := _sim(LASH, null, 20)
 	var dummy := sim.fighters[1]
 	dummy.stats.helm = VESTMENTS[0]
 	dummy.stats.gloves = VESTMENTS[1]
 	dummy.stats.chest = VESTMENTS[2]
 	dummy.stats.pants = VESTMENTS[3]
+	dummy.stats.spirit = 35
+	_check(dummy.max_health() == dummy.rules.max_health(dummy.stats) and dummy.stats.armor_health() == 100,
+		"+100 max Health")
+	dummy.health_milli = dummy.max_health() * 1000
 	var events := _run(sim, LASH.heavy_attack.startup + 1, {0: [_input("heavy"), null]})
 	var hits := _hits(events, [LASH.heavy_attack.id])
-	var expect := (15 * 1000 * CONFIG.defense_scale / (CONFIG.defense_scale + 17) + 500) / 1000
-	_check(hits.size() == 1 and hits[0].damage == expect, "the vestments cut the Overhead Lash to %d" % expect)
+	_check(hits.size() == 1 and hits[0].damage == 15, "no defense: the Overhead Lash deals its 15")
+	var low := dummy.health_milli
+	_run(sim, 60)
+	_check(dummy.health_milli - low >= 5000, "about 6 Health a second comes back (%d)" % (dummy.health_milli - low))
