@@ -1,6 +1,6 @@
 # Content Workflow
 
-The steps every content skill follows (the weapon class skills `create-bow`, `create-axe`, ..., plus `create-special`, `create-super`, `create-ultimate` and `create-armor` in `.claude/skills/`). Weapon class skills also follow [weapon-classes.md](weapon-classes.md); Skill skills follow [skill-archetypes.md](skill-archetypes.md). Each skill adds its own type-specific steps on top. Field details are in [data-reference.md](data-reference.md), numbers in [balance.md](balance.md).
+The steps every content skill follows (the weapon class skills `create-bow`, `create-axe`, ..., plus `create-special`, `create-super`, `create-ultimate` and `create-armor` in `.claude/skills/`). Weapon class skills also follow [weapon-classes.md](weapon-classes.md); Skill skills follow [skill-archetypes.md](skill-archetypes.md), and start with `create-skill`, which charts the Skill on the star chart of the [Skill design guide](../design/skill-design-guide.md) and records its values in [skill-charts.md](skill-charts.md). Each skill adds its own type-specific steps on top. Field details are in [data-reference.md](data-reference.md), numbers in [balance.md](balance.md).
 
 ## 1. Understand the request
 - Read the design doc for the content type and [balance.md](balance.md).
