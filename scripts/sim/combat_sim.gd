@@ -754,11 +754,12 @@ func _gain_super(f: FighterState, damage_milli: int, health: int, per_percent_mi
 
 ## Takes `damage_milli` (after armor) from `t`: the Barrier first, then
 ## Health. A hit bigger than the Barrier breaks it, and the rest (times the
-## overflow percent) goes into Health. Any damage delays the Barrier's refill.
+## overflow percent) goes into Health. Any damage delays the Barrier's refill,
+## unless `delays_barrier` is false (Staggered damage ticks).
 ## On a `staggerable` hit, Glancing Blows send a share of what Health would
 ## take to Staggered damage instead (never of what the Barrier soaked).
 ## Returns what the Barrier absorbed.
-func _take_damage(t: FighterState, damage_milli: int, staggerable := false) -> int:
+func _take_damage(t: FighterState, damage_milli: int, staggerable := false, delays_barrier := true) -> int:
 	if damage_milli <= 0:
 		return 0
 	var absorbed := mini(t.barrier_milli, damage_milli)
@@ -774,7 +775,7 @@ func _take_damage(t: FighterState, damage_milli: int, staggerable := false) -> i
 		t.stagger_milli += staggered
 		rest -= staggered
 	t.health_milli = maxi(0, t.health_milli - rest)
-	if t.max_barrier() > 0:
+	if delays_barrier and t.max_barrier() > 0:
 		t.barrier_delay_ticks = rules.barrier_delay_ticks
 	return absorbed
 
@@ -796,7 +797,8 @@ func heal(f: FighterState, amount_milli: int) -> int:
 
 ## Staggered damage: every stagger_interval_ticks, `f` takes
 ## stagger_tick_percent of it (at least stagger_min_tick_damage, at most all
-## that's left) straight into Health, past armor and the Barrier.
+## that's left), past armor: the Barrier takes it first, then Health. It
+## doesn't delay the Barrier's refill.
 func _advance_stagger(f: FighterState, index: int) -> void:
 	if f.stagger_milli <= 0:
 		return
@@ -807,7 +809,7 @@ func _advance_stagger(f: FighterState, index: int) -> void:
 	var tick := mini(f.stagger_milli, maxi(f.stagger_milli * rules.stagger_tick_percent / 100,
 		rules.stagger_min_tick_damage * 1000))
 	f.stagger_milli -= tick
-	f.health_milli = maxi(0, f.health_milli - tick)
+	_take_damage(f, tick, false, false)
 	events.append({"type": "stagger", "target": index, "damage": (tick + 500) / 1000})
 	_check_ko(f, index)
 

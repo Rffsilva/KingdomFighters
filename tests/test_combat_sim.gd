@@ -291,6 +291,7 @@ func _init() -> void:
 		test_glancing_blows_stagger_part_of_a_hit,
 		test_staggered_damage_ticks_ten_percent,
 		test_staggered_ticks_deal_at_least_ten,
+		test_staggered_ticks_hit_the_barrier_first,
 		test_dealing_damage_reduces_staggered_damage,
 		test_glancing_blows_skip_what_the_barrier_soaks,
 		test_armor_health_and_regeneration,
@@ -3927,6 +3928,30 @@ func test_staggered_ticks_deal_at_least_ten() -> void:
 	_check(dummy.stagger_milli == 15000 and dummy.health_milli == full - 10000, "25 Staggered: a tick of 10, not 2.5")
 	_run(sim, _rules().stagger_interval_ticks * 2)
 	_check(dummy.stagger_milli == 0 and dummy.health_milli == full - 25000, "the last tick takes only what's left")
+
+
+func test_staggered_ticks_hit_the_barrier_first() -> void:
+	var sim := _armored_sim(SHADOWWEAVE_COAT)
+	var dummy := sim.fighters[1]
+	var full := dummy.max_health() * 1000
+	var barrier := dummy.barrier_milli
+	_check(barrier > 40000, "the coat gives a Barrier over 40")
+	dummy.stagger_milli = 400000
+	dummy.stagger_ticks = _rules().stagger_interval_ticks
+	_run(sim, _rules().stagger_interval_ticks)
+	# The refill isn't delayed, so it already starts on the tick itself.
+	var after := dummy.barrier_milli
+	_check(after >= barrier - 40000 and after < barrier - 30000 and dummy.health_milli == full,
+		"the 40 tick comes off the Barrier, Health untouched")
+	_check(dummy.barrier_delay_ticks == 0, "without delaying its refill")
+	_run(sim, 5)
+	_check(dummy.barrier_milli > after, "which goes on at once")
+	dummy.barrier_milli = 15000
+	dummy.barrier_delay_ticks = 1000
+	_run(sim, _rules().stagger_interval_ticks)
+	var rest := (36000 - 15000) * _rules().barrier_overflow_percent / 100
+	_check(dummy.barrier_milli == 0 and dummy.health_milli == full - rest,
+		"a tick bigger than the Barrier breaks it, the rest goes into Health")
 
 
 func test_dealing_damage_reduces_staggered_damage() -> void:

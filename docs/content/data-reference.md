@@ -159,7 +159,7 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 | `stamina_per_point`, `stamina_regen_milli_per_point` | 3, 300 | Endurance: max Stamina, and Stamina per second in thousandths (+0.3). |
 | `carry_capacity_per_point` | 1 | Carry Weight. |
 | `barrier_delay_ticks`, `barrier_refill_ticks`, `barrier_overflow_percent` | 240, 120, 100 | Barrier: ticks without damage before it refills, ticks from empty to full, and the share of the breaking hit's rest that goes into Health. |
-| `stagger_interval_ticks`, `stagger_tick_percent`, `stagger_min_tick_damage`, `stagger_recovery_percent` | 60, 10, 10, 100 | Glancing Blows: ticks between Staggered damage ticks, the percent of what's left each tick deals straight into Health, the least a tick deals, and the percent of the damage dealt that comes off it. |
+| `stagger_interval_ticks`, `stagger_tick_percent`, `stagger_min_tick_damage`, `stagger_recovery_percent` | 60, 10, 10, 100 | Glancing Blows: ticks between Staggered damage ticks, the percent of what's left each tick deals (Barrier first, then Health), the least a tick deals, and the percent of the damage dealt that comes off it. |
 
 ## Sim events
 A `hit` event carries `damage` (after armor, Barrier included), `lightning` (a buff's bonus strike) and `barrier` (how much of it the Barrier soaked; the rest went into Health). A `status` event (`target`, `status`) says a status effect landed; a `dot` event (`target`, `damage`, `status`) is one tick of damage over time.
