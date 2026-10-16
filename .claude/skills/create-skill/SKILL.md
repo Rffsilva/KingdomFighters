@@ -26,7 +26,7 @@ Score every axis from 0 to 10 (**Proposed** scale), reading the numbers you prop
 | CC | `hit_status` (Slow, Root, damage over time) and how strong and long it is |
 | Displacement | `push_distance` (push back or pull in) on the targets it hits |
 | Utility | everything else: invulnerable frames, `heal`, `self_buff` / `contact_buff`, `pass_through`, `rehit_interval` multi-hits, `next_action` follow-ups |
-| Poise (**Specials only**) | light 1, medium 3, heavy 5 (**Proposed**; medium 3 is the guide's example). Supers and Ultimates have their own poise levels, so they don't score it |
+| Poise (**Specials only**) | light 0, medium 3, heavy 6 (the user's scale). Supers and Ultimates have their own poise levels, so they don't score it |
 
 The **budget** is the sum. Some axes are judgment calls: estimate, and say in one line why for any score that isn't obvious from the numbers.
 

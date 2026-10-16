@@ -25,7 +25,7 @@ Range is how far a Skill travels; Area is how much space its effect covers. A sm
 
 ### Poise (Specials only)
 
-A **Special** also spends budget on its **Poise**: light, medium or heavy. Supers and Ultimates have their own poise levels (super and ultimate poise), so Poise is not part of their budget; only Specials define it.
+A **Special** also spends budget on its **Poise**: light, medium or heavy. Supers and Ultimates have their own poise levels (super and ultimate poise), so Poise is not part of their budget; only Specials define it. Poise is worth **light 0, medium 3, heavy 6** points (the user, 2026-10-16), so a heavier Poise takes a big share of a Special's budget.
 
 ## Recording the chart
 
@@ -56,5 +56,4 @@ Example: the beam Skill (a Special) from the Range vs Area note:
 ## Open questions
 
 - **Scale of the axes**: the beam example uses values up to 6. The chart above is drawn on a 0 to 10 scale (**Proposed**); is that the range of each axis?
-- **Poise points**: medium Poise is worth 3 points in the beam example. What are light and heavy worth?
 - **Budget targets**: the budget a Super and an Ultimate should sit at, and how a Special's budget maps to its Mana cost and requirement tier.
