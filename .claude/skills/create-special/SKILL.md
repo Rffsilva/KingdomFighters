@@ -18,7 +18,7 @@ Follow the shared workflow in `docs/content/workflow.md` and the archetype rules
 - Files go in `data/specials/<id>.tres`, with `data/specials/<id>_projectile.tres` if it fires one.
 
 ## What a Special can do with today's data
-- **Fire a projectile** (`projectile`): single hit, or several hits as it travels (`max_hits`, `hit_interval`). Range = `speed × lifetime / 60` px. The action still needs its own short melee hitbox (`reach = 24`, `half_width = 12` by default): **every attack has one** (a test checks), and one attack hits a target once, melee or projectile, whichever first. Only Specials that hit nothing (heals, buffs, teleports) set `no_hitbox` instead.
+- **Fire a projectile** (`projectile`): single hit, or several hits as it travels (`max_hits`, `hit_interval`). The action then has no melee hitbox. Range = `speed × lifetime / 60` px.
 - **Move** the user (`move_distance`, `move_start`, `move_frames`), forward or back, **through** enemies (`pass_through`) or stopping when it connects (`stop_on_contact`).
 - **Invulnerable frames** (`invulnerable_from`, `invulnerable_frames`), e.g. a reversal invulnerable during its SF.
 - **Hit several times** during AF (`rehit_interval`).

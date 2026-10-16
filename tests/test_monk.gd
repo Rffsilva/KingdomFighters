@@ -449,7 +449,7 @@ func test_thunder_mantra_strikes_at_range() -> void:
 	_check(_taken(sim) == 36, "36 damage %d px ahead" % a.projectile.spawn_distance)
 	var close := _sim(WRAPS, WRAPS, 2, a)
 	_use(close, a)
-	_check(_taken(close) == 36, "point blank its melee hitbox hits once instead")
+	_check(_taken(close) == 0, "misses point blank")
 
 
 func test_monk_supers_invulnerable_during_startup() -> void:

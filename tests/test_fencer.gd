@@ -456,7 +456,7 @@ func test_arrow_rain_strikes_a_spot_ahead() -> void:
 	# The rain falls 150 px ahead of the archer's center.
 	var gap := 150 - PLAYER.body_radius - DUMMY.body_radius
 	_check(_hits(_use(ARROW_RAIN, RECURVE, null, gap, 90)) == 3, "3 hits on the spot")
-	_check(_hits(_use(ARROW_RAIN, RECURVE, null, 0, 90)) == 1, "up close only its melee hitbox hits, once")
+	_check(_hits(_use(ARROW_RAIN, RECURVE, null, 0, 90)) == 0, "nothing up close")
 
 
 # --- Supers ---

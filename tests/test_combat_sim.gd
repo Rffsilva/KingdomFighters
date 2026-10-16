@@ -242,9 +242,8 @@ func _init() -> void:
 		test_projectile_keeps_the_scaling_it_was_fired_with,
 		test_staff_full_gatling_ends_in_a_bolt,
 		test_bow_point_blank_gatling_hits_with_the_melee_hitbox,
-		test_every_attack_has_a_melee_hitbox,
-		test_point_blank_fireball_hits_once_with_its_melee_hitbox,
-		test_point_blank_beam_keeps_its_hit_count,
+		test_every_weapon_attack_has_a_melee_hitbox,
+		test_point_blank_fireball_hits_with_the_fireball,
 		test_bow_shoots_arrows_that_do_not_gatling,
 		test_sacred_mace_smite_hits_all_around,
 		test_lunge_closes_in_and_links_into_a_light,
@@ -3248,21 +3247,21 @@ func test_bow_point_blank_gatling_hits_with_the_melee_hitbox() -> void:
 		"each attack hits once: the arrows pass through")
 
 
-## Every attack in the game data has a melee hitbox (a reach or an area),
-## projectile or not. Only actions that hit nothing (heals, buffs) skip it.
-func test_every_attack_has_a_melee_hitbox() -> void:
+## Every weapon attack (light, medium, heavy, guard counter) has a melee
+## hitbox (a reach or an area), projectile or not. Skills don't need one.
+func test_every_weapon_attack_has_a_melee_hitbox() -> void:
 	var paths: Array[String] = []
-	_find_resources("res://data", paths)
+	_find_resources("res://data/weapons", paths)
 	var missing: Array[String] = []
 	var count := 0
 	for path in paths:
 		var a := load(path) as ActionData
-		if a == null or a.kind != ActionData.Kind.ATTACK or a.no_hitbox:
+		if a == null or a.kind != ActionData.Kind.ATTACK or a.is_special or a.is_gauge_move:
 			continue
 		count += 1
-		if not a.has_melee_hitbox() or (a.reach <= 0 and a.area_radius <= 0):
+		if a.no_hitbox or not a.has_melee_hitbox() or (a.reach <= 0 and a.area_radius <= 0):
 			missing.append(path)
-	_check(count > 100 and missing.is_empty(), "%d attacks, all with a melee hitbox (missing: %s)" % [count, missing])
+	_check(count > 50 and missing.is_empty(), "%d weapon attacks, all with a melee hitbox (missing: %s)" % [count, missing])
 
 
 func _find_resources(dir: String, out: Array[String]) -> void:
@@ -3274,29 +3273,16 @@ func _find_resources(dir: String, out: Array[String]) -> void:
 			out.append(dir + "/" + file)
 
 
-## Up close a Fireball hits with its melee hitbox (a contact that freezes the
-## caster) and the fireball passes through: one attack, one hit.
-func test_point_blank_fireball_hits_once_with_its_melee_hitbox() -> void:
+## Skills keep no melee hitbox: up close a Fireball hits with the fireball
+## itself, once, and the caster doesn't freeze.
+func test_point_blank_fireball_hits_with_the_fireball() -> void:
+	_check(not FIREBALL.has_melee_hitbox(), "a Fireball has no melee hitbox")
 	var sim := _special_sim(50)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	var events := _run(sim, FIREBALL.startup + 1, {0: [_input("x"), null]})
-	_check(_has_event(events, "hit") and player.contact and player.hitstop_ticks > 0, "the melee hitbox hits")
-	_check(sim.projectiles.size() == 1, "the fireball still flies")
-	events = _run(sim, 80)
-	_check(not _has_event(events, "hit"), "the fireball passes through the dummy")
-	_check(dummy.health() == dummy.stats.max_health - _dmg(FIREBALL), "one hit of special damage")
-
-
-## A multi-hit projectile counts its action's melee hit as its first hit:
-## point blank, Super Fireball still hits its full count, no more.
-func test_point_blank_beam_keeps_its_hit_count() -> void:
-	var sim := _gauge_sim(50, 1)
-	var dummy := sim.fighters[1]
-	var events := _run(sim, 100, {0: [_input("s1"), null]})
-	var hits := events.filter(func(e): return e.type == "hit").size()
-	_check(hits == SUPER_FIREBALL.projectile.max_hits, "%d hits point blank (got %d)" % [SUPER_FIREBALL.projectile.max_hits, hits])
-	_check(dummy.health() == dummy.stats.max_health - _dmg(SUPER_FIREBALL) * hits, "damage per hit")
+	var events := _run(sim, FIREBALL.startup + 80, {0: [_input("x"), null]})
+	_check(events.filter(func(e): return e.type == "hit").size() == 1 and not player.contact, "one hit, by the fireball")
+	_check(dummy.health() == dummy.stats.max_health - _dmg(FIREBALL), "special damage")
 
 
 func test_bow_shoots_arrows_that_do_not_gatling() -> void:
@@ -3391,9 +3377,8 @@ func test_arcane_nova_is_a_reversal() -> void:
 
 
 func test_holy_pillar_strikes_a_spot_ahead() -> void:
-	# On the spot: the pillar. Up close: its melee hitbox (every attack has one).
 	var at := HOLY_PILLAR.projectile.spawn_distance
-	for pair in [[at, true], [40, true]]:
+	for pair in [[at, true], [40, false]]:
 		var sim := _class_sim(MACE, null, 0, [HOLY_PILLAR])
 		var dummy := sim.fighters[1]
 		dummy.pos = Vector2i(pair[0], 0) * CombatSim.UNITS_PER_PX

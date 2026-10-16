@@ -19,7 +19,7 @@ Follow the shared workflow in `docs/content/workflow.md` and the archetype rules
 - Files go in `data/supers/<id>.tres`, plus `<id>_<part>.tres` for its projectile or follow-ups.
 
 ## What a Super can do with today's data
-- A **beam** or big projectile (`projectile` with `max_hits` > 1 and a `hit_interval`). Use a small `push_distance` over few frames and `hitstop = 0` so it carries the target with it (see Super Fireball). Like every attack it also needs a short melee hitbox (`reach = 24`, `half_width = 12` by default; a test checks): up close the melee hit counts as the beam's first hit.
+- A **beam** or big projectile (`projectile` with `max_hits` > 1 and a `hit_interval`). Use a small `push_distance` over few frames and `hitstop = 0` so it carries the target with it (see Super Fireball).
 - A **flurry** (`rehit_interval` during a long AF, a small negative push to keep the target close), then a **finisher** (`next_action`) with big push back (see Barrage).
 - **Movement**: step or rush in (`move_distance`), through enemies (`pass_through`) or stopping on contact (`stop_on_contact`).
 - A **buff on contact** (`contact_buff`, a `BuffData`).

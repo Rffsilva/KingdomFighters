@@ -59,7 +59,7 @@ func _init() -> void:
 		test_benediction_heals_and_repels,
 		test_consecrated_ground_hits_three_times,
 		test_sacred_rebuke_invulnerable_during_startup,
-		test_pillar_of_judgment_strikes_far_and_close,
+		test_pillar_of_judgment_strikes_far_not_close,
 		test_miracle_of_mending_heals_big,
 		test_aegis_of_faith_shrugs_off_lights,
 		test_flagellants_fury_lashes_then_finishes,
@@ -411,12 +411,12 @@ func test_sacred_rebuke_invulnerable_during_startup() -> void:
 	_check(not player.is_invulnerable(), "hittable in RF")
 
 
-func test_pillar_of_judgment_strikes_far_and_close() -> void:
-	# Far: the pillar. Close: the action's own melee hitbox (every attack has one).
-	for gap in [100, 10]:
-		var sim := _sim(SEAL, null, gap, JUDGMENT)
+func test_pillar_of_judgment_strikes_far_not_close() -> void:
+	for pair in [[100, true], [10, false]]:
+		var sim := _sim(SEAL, null, pair[0], JUDGMENT)
 		var events := _use(sim, JUDGMENT, JUDGMENT.startup + 10)
-		_check(_hits(events, [JUDGMENT.id]).size() == 1, "Pillar of Judgment hits once at %d px" % gap)
+		_check((_hits(events, [JUDGMENT.id]).size() == 1) == pair[1], "Pillar of Judgment at %d px: %s"
+			% [pair[0], pair[1]])
 	_check(JUDGMENT.poise == ActionData.Poise.HEAVY and JUDGMENT.damage > HOLY_PILLAR.damage,
 		"a heavier pillar than Holy Pillar")
 
