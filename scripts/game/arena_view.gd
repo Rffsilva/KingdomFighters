@@ -12,110 +12,13 @@ const POPUP_LIFE := 45
 const COMBO_LINGER := 60
 ## The palette, damage type colors and title font (see docs/design/art-style.md).
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-## Each effect takes the colors of its damage type. Proposed types from
-## docs/design/soft-classes/damage-types.md, until ActionData carries its own.
-const ACTION_DAMAGE_TYPES := {
-	&"fireball": &"fire", &"super_fireball": &"fire",
-	&"thunder_god": &"lightning", &"lightning_dash": &"lightning",
-	&"staff_heavy": &"arcane", &"arcane_orb": &"arcane", &"arcane_nova": &"arcane",
-	&"holy_pillar": &"holy", &"sacred_mace_heavy": &"holy", &"heal": &"holy",
-	&"cyclone_slash": &"slash", &"whirlwind": &"slash",
-	&"ground_slam": &"blunt", &"rage_grab": &"blunt",
-	&"wand_heavy": &"arcane", &"catalyst_medium": &"arcane", &"catalyst_heavy": &"arcane",
-	&"magic_missile": &"arcane", &"blink": &"arcane", &"arcane_rune": &"arcane", &"arcane_barrage": &"arcane",
-	&"arcane_barrage_second": &"arcane", &"arcane_barrage_third": &"arcane", &"arcane_storm": &"arcane",
-	&"singularity": &"arcane", &"singularity_burst": &"arcane", &"archmage": &"arcane", &"meteor": &"fire",
-	&"spear_light": &"pierce", &"spear_medium": &"pierce", &"spear_heavy": &"pierce", &"lunge": &"pierce",
-	&"hunting_bow_light": &"pierce", &"hunting_bow_medium": &"pierce", &"hunting_bow_heavy": &"pierce",
-	&"retreating_shot": &"pierce", &"pinning_shot": &"pierce", &"wand_medium": &"arcane",
-	&"catalyst_light": &"arcane", &"barrage": &"lightning", &"barrage_finisher": &"lightning",
-	&"dragon_punch": &"lightning",
-	&"stomp": &"blunt", &"boulder_toss": &"blunt", &"leap_slam": &"blunt", &"avalanche": &"blunt",
-	&"berserker_rush": &"blunt", &"cataclysm": &"blunt",
-	&"spark": &"arcane", &"repulse": &"arcane", &"mana_surge": &"arcane", &"arcane_beam": &"arcane",
-	&"arcane_lance": &"arcane", &"prismatic_ray": &"arcane", &"mirror_step": &"arcane", &"time_slip": &"arcane",
-	&"starfall": &"arcane",
-	&"dawnbreaker_light": &"blunt", &"dawnbreaker_medium": &"blunt", &"dawnbreaker_heavy": &"holy",
-	&"burning_charge": &"fire", &"censer_storm": &"fire", &"hallowed_embers": &"fire", &"falling_star": &"holy",
-	&"zealots_fury": &"fire", &"zealots_fury_finisher": &"fire", &"aegis_of_flame": &"fire",
-	&"cleansing_fire": &"fire", &"divine_verdict": &"holy", &"divine_verdict_burst": &"holy",
-	&"crusade": &"fire", &"pyre": &"fire", &"sunfall": &"holy",
-	&"bloodsand_axe_light": &"slash", &"bloodsand_axe_medium": &"slash", &"bloodsand_axe_heavy": &"slash",
-	&"colosseum_halberd_light": &"pierce", &"colosseum_halberd_medium": &"slash",
-	&"colosseum_halberd_heavy": &"pierce", &"hurled_hatchet": &"slash", &"reaping_hook": &"slash",
-	&"crimson_gash": &"slash", &"headsmans_cleave": &"slash", &"axe_storm": &"slash",
-	&"arena_impaler": &"pierce", &"arena_impaler_lift": &"pierce", &"arena_impaler_hurl": &"pierce",
-	&"execution": &"slash", &"execution_blow": &"slash", &"pollice_verso": &"pierce",
-	&"dawnfist_wraps_heavy": &"holy", &"windreaper_medium": &"slash", &"windreaper_heavy": &"slash",
-	&"ascending_dragon": &"lightning", &"thunderclap_palm": &"lightning", &"reaping_gale": &"slash",
-	&"whirling_reap": &"slash", &"hundred_hands": &"lightning", &"hundred_hands_finisher": &"holy",
-	&"sunfall_palm": &"holy", &"reapers_tempest": &"slash", &"ninth_heaven_gale": &"slash",
-	&"skyward_dragon": &"lightning", &"thunder_mantra": &"lightning", &"eye_of_the_storm": &"slash",
-	&"eye_of_the_storm_reap": &"holy", &"nirvana_rush": &"lightning",
-	&"silverthorn_rapier_light": &"pierce", &"silverthorn_rapier_medium": &"pierce",
-	&"silverthorn_rapier_heavy": &"pierce", &"wasp_crossbow_light": &"pierce",
-	&"wasp_crossbow_medium": &"pierce", &"wasp_crossbow_heavy": &"pierce", &"fleche": &"pierce",
-	&"riposte": &"pierce", &"passata_sotto": &"pierce", &"snap_shot": &"pierce", &"heartseeker": &"pierce",
-	&"arrow_rain": &"pierce", &"thousand_cuts": &"pierce", &"thousand_cuts_finisher": &"pierce",
-	&"afterimage": &"pierce", &"bolt_storm": &"pierce", &"twin_fangs": &"pierce",
-	&"twin_fangs_second": &"pierce", &"arrow_storm": &"pierce", &"gale_arrow": &"pierce",
-	&"perfect_duel": &"pierce", &"perfect_duel_flurry": &"pierce", &"perfect_duel_finisher": &"pierce",
-	&"deadeye": &"pierce", &"arrow_eclipse": &"pierce",
-	&"penitent_lash_light": &"slash", &"penitent_lash_medium": &"slash", &"penitent_lash_heavy": &"holy",
-	&"sunward_seal_light": &"holy", &"sunward_seal_medium": &"holy", &"sunward_seal_heavy": &"holy",
-	&"last_rite_sceptre_light": &"blunt", &"last_rite_sceptre_medium": &"holy", &"last_rite_sceptre_heavy": &"holy",
-	&"lumen_shard": &"holy", &"chains_of_penance": &"holy", &"mending_benediction": &"holy",
-	&"aegis_of_faith": &"holy", &"consecrated_ground": &"holy", &"sacred_rebuke": &"holy",
-	&"pillar_of_judgment": &"holy", &"miracle_of_mending": &"holy", &"flagellants_fury": &"holy",
-	&"flagellants_fury_finisher": &"holy", &"ray_of_absolution": &"holy", &"sanctuary_of_light": &"holy",
-	&"triune_pillars": &"holy", &"triune_pillars_second": &"holy", &"triune_pillars_third": &"holy",
-	&"hymn_of_the_faithful": &"holy", &"seraphs_descent": &"holy", &"divine_intervention": &"holy",
-	&"heavens_verdict": &"holy", &"requiem_of_light": &"holy",
-	&"litany_scroll_medium": &"holy", &"litany_scroll_heavy": &"holy", &"codex_of_ages_medium": &"arcane",
-	&"codex_of_ages_heavy": &"holy", &"glyph_bolt": &"arcane", &"sacred_rune": &"holy", &"inscribed_ward": &"holy",
-	&"creeping_sigil": &"arcane", &"circle_of_warding": &"holy", &"thousand_verses": &"arcane",
-	&"binding_litany": &"holy", &"binding_litany_amen": &"holy", &"scripture": &"holy",
-	&"sigil_of_judgment": &"holy", &"forbidden_chapter": &"holy", &"time_warp": &"arcane",
-	&"thorn_lash": &"nature", &"entangling_roots": &"nature", &"briar_ward": &"nature",
-	&"feral_pounce": &"slash", &"blightspore": &"nature", &"barkskin": &"nature", &"bear_form": &"slash",
-	&"strangling_briars": &"nature", &"spirit_stampede": &"nature", &"heartwood_impaler": &"pierce",
-	&"heartwood_impaler_thornburst": &"nature", &"wrath_of_the_wild": &"nature", &"primal_hunt": &"slash",
-	&"rebirth_of_the_grove": &"nature",
-	&"rimeblood_kris_light": &"pierce", &"rimeblood_kris_medium": &"ice", &"rimeblood_kris_heavy": &"ice",
-	&"gloamfrost_spellblade_light": &"slash", &"gloamfrost_spellblade_medium": &"pierce",
-	&"gloamfrost_spellblade_heavy": &"ice", &"rime_knife": &"ice", &"shadow_step": &"arcane",
-	&"hoarfrost_sigil": &"ice", &"frost_crescent": &"ice", &"wraith_thrust": &"pierce", &"shatter": &"ice",
-	&"frost_flurry": &"ice", &"frost_flurry_finisher": &"ice", &"hail_of_knives": &"ice",
-	&"frozen_waltz": &"ice", &"frozen_waltz_second": &"ice", &"frozen_waltz_finale": &"ice",
-	&"winter_moon": &"ice", &"absolute_zero": &"ice", &"nightfall_execution": &"slash",
-}
-## Projectiles drawn as arrows (a shaft and a head) instead of a glowing ball.
-const ARROWS := [&"hunting_bow_light", &"hunting_bow_medium", &"hunting_bow_heavy", &"retreating_shot",
-	&"pinning_shot", &"wasp_crossbow_medium", &"wasp_crossbow_heavy", &"snap_shot", &"heartseeker",
-	&"twin_fangs", &"twin_fangs_second", &"deadeye", &"rimeblood_kris_medium", &"rime_knife"]
-## Multi-hit projectiles at least this fast (px/s) are drawn as beams, with a trail.
-const BEAM_MIN_SPEED := 300
-## Buff auras by buff id: a damage type, or a buff color of the ArtStyle.
-## Buffs not listed use Rage's.
-## The look of each status effect (a damage type, or a buff color key).
-const STATUS_TYPES := {&"chilled": &"ice", &"rooted": &"nature", &"burning": &"fire",
-	&"poisoned": &"nature", &"bleeding": &"rage", &"staggered": &"blunt", &"bound": &"holy"}
-const BUFF_TYPES := {&"thunder_god": &"lightning", &"archmage": &"arcane", &"enraged": &"rage",
-	&"war_cry": &"blunt", &"titan": &"blunt", &"iron_skin": &"blunt", &"mana_surge": &"arcane",
-	&"time_slip": &"arcane",
-	# Archetype presets (2026-10-15).
-	&"aegis_of_faith": &"holy", &"divine_grace": &"holy", &"hymn_of_the_faithful": &"holy",
-	&"zealous_fervor": &"holy", &"aegis_of_flame": &"fire", &"crusade": &"fire",
-	&"barkskin": &"nature", &"bear_form": &"nature", &"wild_heart": &"nature", &"alpha_fury": &"nature",
-	&"crowds_roar": &"slash", &"crowds_favor": &"rage", &"en_garde": &"pierce", &"deadeye": &"pierce",
-	&"inscribed_ward": &"sacred", &"scripture": &"sacred", &"enlightened": &"sacred", &"time_warp": &"sacred",
-	&"nirvana": &"lightning", &"wraith_veil": &"ice"}
+## Each action's effect look: its damage type (colors) and the shape of its
+## projectile, strike or area (see docs/design/art-style.md).
+const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## Frames an impact burst stays on screen.
 const IMPACT_LIFE := 12
 ## Motes rising through a buff's aura.
 const AURA_MOTES := 7
-## Area attacks that come down from the sky onto the user, by action id.
-const SKY_STRIKES := [&"thunder_god"]
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
 ## Frames a strike from the sky (Holy Pillar) stays on screen.
@@ -251,7 +154,7 @@ func on_step(events: Array[Dictionary]) -> void:
 			_sky_strike_serials[i] = f.action_serial
 			var spot := f.pos + Facing.VECTORS[f.facing] * proj.spawn_distance * CombatSim.UNITS_PER_PX / Facing.SCALE
 			_sky_strikes.append({"pos": spot, "radius": float(proj.radius), "age": 0,
-				"colors": _effect_colors(f.action.id)})
+				"colors": _effect_colors(f.action.id), "shape": LOOKS.projectile_shape(f.action.id, 0)})
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
 		var w: Dictionary = _walking.get(i, {"pos": f.pos, "ticks": 0})
@@ -276,7 +179,7 @@ func on_step(events: Array[Dictionary]) -> void:
 			"hit":
 				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.bone))
 				var attacker: FighterState = sim.fighters[e.attacker]
-				_impacts.append({"pos": target.pos, "type": ACTION_DAMAGE_TYPES.get(e.get("action", &""), &"blunt"),
+				_impacts.append({"pos": target.pos, "type": LOOKS.damage_type(e.get("action", &"")),
 					"facing": attacker.facing, "age": 0, "big": e.damage >= 18})
 				if e.get("lightning", false):
 					_bolts.append({"pos": target.pos, "age": 0})
@@ -511,19 +414,19 @@ func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
 	draw_polyline(points, STYLE.parry, 4.0)
 
 
-## An area attack: a ring spreading to its radius on the ground, and for a
-## strike from the sky, a bolt coming down onto the user (charging during SF).
+## An area attack around its user, shaped by its look (art/style/effects.tres):
+## a ring spreading to its radius on the ground, and the shape's own pieces
+## (cracks and rocks for a quake, blades for a spin, columns of light...).
+## Spells mark their reach while they charge in SF.
 func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 	if f.status != FighterState.Status.ACTION or f.action.area_radius <= 0:
 		return
 	var a := f.action
-	var from_sky := a.id in SKY_STRIKES
-	var sky := feet - Vector2(0, 420)
-	var head := feet - Vector2(0, _painter.head_top())
-	var p := f.phase()
-	if p == FighterState.Phase.STARTUP:
-		if from_sky and f.action_tick % 4 < 2:
-			_draw_bolt(sky, head, Color(_lightning()[1], 0.45), 2.0, f.action_tick)
+	var shape := LOOKS.area_shape(a.id)
+	var colors: Array = _effect_colors(a.id)
+	var full := float(a.area_radius)
+	if f.phase() == FighterState.Phase.STARTUP:
+		_draw_area_charge(shape, f, feet, full, colors)
 		return
 	# AF and the first frames after it: the strike and the shockwave.
 	var since := f.action_tick - a.startup
@@ -532,17 +435,235 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 		return
 	var t := clampf(float(since + 1) / a.active, 0.0, 1.0)
 	var alpha := 1.0 if since < a.active else 1.0 - float(since - a.active) / fade
-	var colors: Array = _effect_colors(a.id)
-	if from_sky:
-		_draw_bolt(sky, feet, Color(colors[1], alpha), 7.0, f.action_tick)
-		_draw_bolt(sky + Vector2(18, 0), feet, Color(colors[0], alpha * 0.7), 3.0, f.action_tick + 7)
-		draw_circle(feet - Vector2(0, 10), 26.0 * (1.0 - t * 0.4), Color(STYLE.flash, alpha * 0.6))
-	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-	var radius := float(a.area_radius) * (0.3 + 0.7 * t)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(colors[0], alpha), 5.0)
-	draw_circle(Vector2.ZERO, radius, Color(colors[1], alpha * 0.18))
+	var radius := full * (0.3 + 0.7 * t)
+	var tick := f.action_tick
+	match shape:
+		&"quake":
+			# Cracks running out through the floor, rocks thrown up.
+			for k in 7:
+				var ang := TAU * k / 7.0 + _hash(a.area_radius, k)
+				var pts := PackedVector2Array([feet])
+				for n in range(1, 5):
+					var d := radius * n / 4.0
+					var bend := ang + (_hash(k, n) - 0.5) * 0.5
+					pts.append(_ground(feet, Vector2(cos(bend), sin(bend)) * d))
+				draw_polyline(pts, Color(STYLE.ink, 0.8 * alpha), 4.0)
+				draw_polyline(pts, Color(colors[0], 0.7 * alpha), 1.5)
+			for k in 6:
+				var ang := TAU * (k + 0.5) / 6.0
+				var lift := sin(clampf(t * 1.3 - k * 0.05, 0.0, 1.0) * PI) * 34.0
+				var spot := _ground(feet, Vector2(cos(ang), sin(ang)) * radius * 0.75) - Vector2(0, lift)
+				_draw_rock(spot, 5.0 + 3.0 * _hash(k, 9), tick * 0.3 + k, colors, alpha, k)
+			_draw_ring(feet, radius, colors, alpha, 5.0)
+		&"spin":
+			# Blades whirling around the user.
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			var turn := tick * 0.55
+			for k in 3:
+				var from := turn + TAU * k / 3.0
+				draw_arc(Vector2.ZERO, radius * 0.9, from, from + 1.4, 14, Color(STYLE.ink, 0.6 * alpha), 8.0)
+				draw_arc(Vector2.ZERO, radius * 0.9, from, from + 1.4, 14, Color(colors[0], alpha), 5.0)
+				draw_arc(Vector2.ZERO, radius * 0.9, from + 0.6, from + 1.4, 8, Color(colors[1], alpha), 2.0)
+				draw_arc(Vector2.ZERO, radius * 0.6, from + 0.8, from + 1.8, 10, Color(colors[0], 0.4 * alpha), 3.0)
+			draw_circle(Vector2.ZERO, radius, Color(colors[1], alpha * 0.1))
+			draw_set_transform(Vector2.ZERO)
+		&"nova":
+			# A bright burst: a flash at the center and rays out to the edge.
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, radius, Color(colors[0], alpha * 0.25 * (1.0 - t * 0.5)))
+			for k in 12:
+				var ang := TAU * k / 12.0 + 0.2
+				var dir := Vector2(cos(ang), sin(ang))
+				draw_line(dir * radius * 0.35, dir * radius * 1.05, Color(colors[1], 0.8 * alpha), 2.5)
+			draw_set_transform(Vector2.ZERO)
+			_draw_ring(feet, radius, colors, alpha, 5.0)
+			draw_circle(feet - Vector2(0, _painter.head_top() * 0.5), 30.0 * (1.0 - t * 0.6),
+				Color(STYLE.flash, alpha * 0.45))
+		&"vortex":
+			# A dark heart with arms spiraling in, pulling motes toward it.
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, radius, Color(colors[0], alpha * 0.15))
+			for k in 4:
+				var pts := PackedVector2Array()
+				for n in 13:
+					var d := radius * (1.0 - n / 13.0)
+					var ang := -tick * 0.25 + TAU * k / 4.0 + n * 0.35
+					pts.append(Vector2(cos(ang), sin(ang)) * d)
+				draw_polyline(pts, Color(colors[0], 0.8 * alpha), 4.0)
+				draw_polyline(pts, Color(colors[1], alpha), 1.5)
+			draw_circle(Vector2.ZERO, radius * 0.18, Color(STYLE.ink, 0.85 * alpha))
+			draw_arc(Vector2.ZERO, radius * 0.18, 0.0, TAU, 16, Color(colors[1], alpha), 2.0)
+			draw_set_transform(Vector2.ZERO)
+			_draw_ring(feet, full, colors, alpha * 0.6, 3.0)
+		&"frost":
+			# Ice crystals shooting up in a ring, the floor rimed over.
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, radius, Color(colors[1], alpha * 0.2))
+			draw_set_transform(Vector2.ZERO)
+			for k in 12:
+				var ang := TAU * k / 12.0 + _hash(k, 4) * 0.3
+				var d := radius * (0.55 + 0.4 * _hash(k, 5))
+				var base := _ground(feet, Vector2(cos(ang), sin(ang)) * d)
+				var h := (14.0 + 22.0 * _hash(k, 6)) * minf(t * 2.0, 1.0)
+				var w := 4.0 + 3.0 * _hash(k, 7)
+				_inked(PackedVector2Array([base + Vector2(-w, 0), base + Vector2(-w * 0.4, -h * 0.7),
+					base + Vector2(0, -h), base + Vector2(w * 0.4, -h * 0.7), base + Vector2(w, 0)]),
+					Color(colors[0], 0.85 * alpha), 1.5)
+				draw_line(base, base - Vector2(0, h * 0.9), Color(colors[1], alpha), 1.5)
+			_draw_ring(feet, radius, colors, alpha, 3.0)
+		&"flames":
+			# Fire bursting up around the edge.
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, radius, Color(colors[0], alpha * 0.15))
+			draw_set_transform(Vector2.ZERO)
+			for k in 14:
+				var ang := TAU * k / 14.0
+				var base := _ground(feet, Vector2(cos(ang), sin(ang)) * radius * (0.8 + 0.2 * _hash(k, 2)))
+				_draw_flame(base, 12.0 + 10.0 * _hash(k, 3), colors, alpha, k)
+			_draw_ring(feet, radius, colors, alpha * 0.8, 3.0)
+		&"thorns":
+			# Thorny briars bursting out of the ground.
+			for k in 14:
+				var ang := TAU * k / 14.0 + _hash(k, 8) * 0.4
+				var base := _ground(feet, Vector2(cos(ang), sin(ang)) * radius * (0.5 + 0.5 * _hash(k, 1)))
+				var h := (16.0 + 20.0 * _hash(k, 2)) * minf(t * 2.0, 1.0)
+				_draw_spike(base, 4.0, h, (_hash(k, 3) - 0.5) * 12.0,
+					Color(STYLE.stone_dark.lerp(colors[0], 0.6), alpha), Color(colors[1], alpha))
+			_draw_ring(feet, radius, colors, alpha * 0.7, 3.0)
+		&"bloom":
+			# Petals opening on the ground, leaves drifting up.
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			for k in 8:
+				var ang := TAU * k / 8.0 + tick * 0.01
+				var dir := Vector2(cos(ang), sin(ang))
+				var pts := PackedVector2Array([dir * radius * 0.15, dir.rotated(0.32) * radius * 0.6,
+					dir * radius, dir.rotated(-0.32) * radius * 0.6])
+				draw_colored_polygon(pts, Color(colors[0], 0.35 * alpha))
+				pts.append(pts[0])
+				draw_polyline(pts, Color(colors[1], 0.7 * alpha), 1.5)
+			draw_set_transform(Vector2.ZERO)
+			_draw_motes(feet, radius, colors, alpha, tick)
+			_draw_ring(feet, radius, colors, alpha * 0.8, 3.0)
+		&"holy_light":
+			# Columns of light coming down across the area.
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, radius, Color(colors[1], alpha * 0.22))
+			draw_set_transform(Vector2.ZERO)
+			for k in 5:
+				var ang := TAU * k / 5.0 + 0.6
+				var spot := feet if k == 0 else _ground(feet, Vector2(cos(ang), sin(ang)) * radius * 0.65)
+				_draw_column(spot, 10.0 if k == 0 else 6.0, colors, alpha * (0.6 + 0.4 * sin(tick * 0.3 + k)))
+			_draw_motes(feet, radius, colors, alpha, tick)
+			_draw_ring(feet, radius, colors, alpha, 4.0)
+		&"rune_ring":
+			_draw_rune(feet, radius, colors, alpha, tick)
+		&"sky_bolts":
+			# Bolts of the spell striking all over the area, a few at a time.
+			for k in 4:
+				var n := int(tick / 4.0) + k * 3
+				var ang := TAU * _hash(n, k)
+				var spot := _ground(feet, Vector2(cos(ang), sin(ang)) * radius * _hash(n, k + 7))
+				_draw_bolt(spot - Vector2(0, 320), spot, Color(colors[1], alpha), 3.0, n)
+				draw_circle(spot, 8.0, Color(colors[0], 0.6 * alpha))
+			_draw_ring(feet, radius, colors, alpha, 4.0)
+		&"meteor_shower":
+			# Stars falling one after another onto the area.
+			for k in 6:
+				var land := k * 3 - 2
+				var fall := clampf(float(since - land + 8) / 8.0, 0.0, 1.0)
+				var ang := TAU * _hash(k, 2)
+				var spot := _ground(feet, Vector2(cos(ang), sin(ang)) * radius * (0.2 + 0.75 * _hash(k, 3)))
+				if fall < 1.0:
+					var rock := spot + Vector2(-160, -340) * (1.0 - fall)
+					draw_line(rock + Vector2(-60, -120) * 0.5, rock, Color(colors[0], 0.5 * alpha), 6.0)
+					_draw_rock(rock, 7.0, tick * 0.4, colors, alpha, k)
+				elif since - land < 8:
+					var boom := float(since - land) / 8.0
+					_draw_ring(spot, 10.0 + 26.0 * boom, colors, alpha * (1.0 - boom), 3.0)
+					draw_circle(spot - Vector2(0, 6), 12.0 * (1.0 - boom), Color(STYLE.flash, alpha))
+			_draw_ring(feet, radius, colors, alpha * 0.7, 3.0)
+		&"sky_lightning":
+			# A bolt from the sky onto the user, the shock spreading out.
+			var sky := feet - Vector2(0, 420)
+			_draw_bolt(sky, feet, Color(colors[1], alpha), 7.0, tick)
+			_draw_bolt(sky + Vector2(18, 0), feet, Color(colors[0], alpha * 0.7), 3.0, tick + 7)
+			draw_circle(feet - Vector2(0, 10), 26.0 * (1.0 - t * 0.4), Color(STYLE.flash, alpha * 0.6))
+			_draw_ring(feet, radius, colors, alpha, 5.0)
+		&"clock":
+			# A clock face on the floor, its hands spinning backward.
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, radius, Color(colors[0], alpha * 0.15))
+			for k in 12:
+				var dir := Vector2(cos(TAU * k / 12.0), sin(TAU * k / 12.0))
+				draw_line(dir * radius * (0.8 if k % 3 == 0 else 0.88), dir * radius * 0.97, Color(colors[1], alpha), 2.5)
+			var hand := Vector2(cos(-tick * 0.3), sin(-tick * 0.3))
+			var slow := Vector2(cos(-tick * 0.08), sin(-tick * 0.08))
+			draw_line(Vector2.ZERO, slow * radius * 0.75, Color(STYLE.ink, alpha), 5.0)
+			draw_line(Vector2.ZERO, slow * radius * 0.75, Color(colors[1], alpha), 2.5)
+			draw_line(Vector2.ZERO, hand * radius * 0.5, Color(STYLE.ink, alpha), 6.0)
+			draw_line(Vector2.ZERO, hand * radius * 0.5, Color(colors[0], alpha), 3.5)
+			draw_set_transform(Vector2.ZERO)
+			_draw_ring(feet, radius, colors, alpha, 4.0)
+		_:
+			_draw_ring(feet, radius, colors, alpha, 5.0)
+			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, radius, Color(colors[1], alpha * 0.18))
+			draw_set_transform(Vector2.ZERO)
+
+
+## While an area attack charges (SF): a strike from the sky crackles above the
+## user, a vortex pulls motes in, other spells mark their reach on the floor.
+func _draw_area_charge(shape: StringName, f: FighterState, feet: Vector2, full: float, colors: Array) -> void:
+	match shape:
+		&"sky_lightning":
+			if f.action_tick % 4 < 2:
+				var head := feet - Vector2(0, _painter.head_top())
+				_draw_bolt(feet - Vector2(0, 420), head, Color(colors[1], 0.45), 2.0, f.action_tick)
+		&"vortex":
+			for k in 8:
+				var life := 1.0 - fmod(f.action_tick * 0.05 + k / 8.0, 1.0)
+				var ang := TAU * k / 8.0 + f.action_tick * 0.1
+				draw_circle(_ground(feet, Vector2(cos(ang), sin(ang)) * full * life), 2.5, Color(colors[1], 1.0 - life))
+		&"rune_ring", &"holy_light", &"sky_bolts", &"meteor_shower", &"clock", &"bloom", &"frost":
+			var grow := clampf(float(f.action_tick + 1) / maxi(f.action.startup, 1), 0.0, 1.0)
+			_draw_ring(feet, full, colors, 0.25 + 0.2 * grow, 2.0)
+
+
+## A ring on the ground around `center`, in ink with the glow color on top.
+func _draw_ring(center: Vector2, radius: float, colors: Array, alpha: float, width: float) -> void:
+	draw_set_transform(center, 0.0, Vector2(1.0, Y_SCALE))
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(STYLE.ink, 0.5 * alpha), width + 2.0)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(colors[0], alpha), width)
 	draw_set_transform(Vector2.ZERO)
 
+
+## A magic circle on the floor: two rings, rune ticks and a turning star.
+func _draw_rune(center: Vector2, radius: float, colors: Array, alpha: float, tick: int) -> void:
+	draw_set_transform(center, 0.0, Vector2(1.0, Y_SCALE))
+	draw_circle(Vector2.ZERO, radius, Color(colors[0], alpha * 0.18))
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(STYLE.ink, 0.6 * alpha), 5.0)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(colors[0], alpha), 3.0)
+	draw_arc(Vector2.ZERO, radius * 0.78, 0.0, TAU, 32, Color(colors[1], 0.8 * alpha), 1.5)
+	var turn := tick * 0.03
+	for k in 16:
+		var ang := turn + TAU * k / 16.0
+		var dir := Vector2(cos(ang), sin(ang))
+		draw_line(dir * radius * 0.8, dir * radius * (0.92 if k % 2 == 0 else 0.86), Color(colors[1], alpha), 2.0)
+	var star := PackedVector2Array()
+	for k in 6:
+		var ang := -turn * 2.0 + TAU * (k * 2 % 5) / 5.0
+		star.append(Vector2(cos(ang), sin(ang)) * radius * 0.72)
+	draw_polyline(star, Color(colors[1], 0.9 * alpha), 2.0)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Motes rising from an area, like leaves or sparks of light.
+func _draw_motes(center: Vector2, radius: float, colors: Array, alpha: float, tick: int) -> void:
+	for k in 8:
+		var life := fmod(tick * 0.03 + k / 8.0, 1.0)
+		var ang := TAU * _hash(k, 11)
+		var spot := _ground(center, Vector2(cos(ang), sin(ang)) * radius * _hash(k, 12)) - Vector2(0, life * 70.0)
+		draw_circle(spot, 2.5, Color(colors[1], alpha * (1.0 - life)))
 
 ## A jagged bolt of lightning from `from` to `to`. `seed` varies the zigzag.
 func _draw_bolt(from: Vector2, to: Vector2, color: Color, width: float, seed: int) -> void:
@@ -562,7 +683,7 @@ func _status_colors(s: BuffData) -> Array:
 
 
 func _status_colors_by_id(id: StringName) -> Array:
-	return STYLE.aura_colors(STATUS_TYPES.get(id, &"rage"))
+	return STYLE.aura_colors(LOOKS.status_type(id))
 
 
 ## A status effect on a fighter: motes of its color rising around the body,
@@ -587,7 +708,7 @@ func _buff_color(b: BuffData) -> Color:
 
 ## [glow, core] of a buff's aura.
 func _aura_colors(b: BuffData) -> Array:
-	return STYLE.aura_colors(BUFF_TYPES.get(b.id, &"rage"))
+	return STYLE.aura_colors(LOOKS.buff_type(b.id))
 
 
 ## A buff's aura, behind the fighter: a sigil turning on the ground under the
@@ -596,7 +717,7 @@ func _aura_colors(b: BuffData) -> Array:
 ## a blunt one sends a shockwave out now and then.
 func _draw_aura_back(f: FighterState, feet: Vector2) -> void:
 	var colors := _aura_colors(f.buff)
-	var key: StringName = BUFF_TYPES.get(f.buff.id, &"rage")
+	var key := LOOKS.buff_type(f.buff.id)
 	var r := float(f.stats.body_radius) * 2.0
 	var breathe := 0.5 + 0.5 * sin(sim.tick * 0.12)
 	var spin := sim.tick * 0.03
@@ -625,7 +746,7 @@ func _draw_aura_back(f: FighterState, feet: Vector2) -> void:
 ## the type's own accent.
 func _draw_aura_front(f: FighterState, feet: Vector2) -> void:
 	var colors := _aura_colors(f.buff)
-	var key: StringName = BUFF_TYPES.get(f.buff.id, &"rage")
+	var key := LOOKS.buff_type(f.buff.id)
 	var r := float(f.stats.body_radius) * 2.0
 	var height := _painter.head_top()
 	for k in AURA_MOTES:
@@ -703,31 +824,39 @@ func _draw_star(center: Vector2, radius: float, points: int, colors: Array, alph
 
 ## [glow, core] of an action's damage type.
 func _effect_colors(action_id: StringName) -> Array:
-	return STYLE.type_colors(ACTION_DAMAGE_TYPES.get(action_id, &"blunt"))
+	return STYLE.type_colors(LOOKS.damage_type(action_id))
 
 
 func _lightning() -> Array:
 	return STYLE.type_colors(&"lightning")
 
 
-## A jagged lightning streak trailing a fighter dashing through others.
+## A streak trailing a fighter dashing through others, in the dash's colors:
+## jagged for lightning, speed lines for anything else.
 func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
 	if f.status != FighterState.Status.ACTION or not f.action.pass_through:
 		return
 	var k := f.action_tick - f.action.move_start
 	if k < 0 or k >= f.action.move_frames:
 		return
-	var dir := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
-	var back := Vector2(-dir.x, -dir.y * Y_SCALE) * 60.0
-	var side := Vector2(-back.y, back.x).normalized() * 6.0
+	var colors: Array = _effect_colors(f.action.id)
+	var along := _screen_dir(f.facing)
+	var back := -along * 60.0
+	var side := along.orthogonal() * 6.0
 	var mid := feet - Vector2(0, RIG.hip_height + 6)
-	var pts := PackedVector2Array()
-	for n in 6:
-		var zig := side if n % 2 == 0 else -side
-		pts.append(mid + back * n / 5.0 + (zig if n > 0 else Vector2.ZERO))
-	draw_polyline(pts, Color(_lightning()[0], 0.45), 7.0)
-	draw_polyline(pts, _lightning()[1], 2.5)
-
+	if LOOKS.damage_type(f.action.id) == &"lightning":
+		var pts := PackedVector2Array()
+		for n in 6:
+			var zig := side if n % 2 == 0 else -side
+			pts.append(mid + back * n / 5.0 + (zig if n > 0 else Vector2.ZERO))
+		draw_polyline(pts, Color(colors[0], 0.45), 7.0)
+		draw_polyline(pts, colors[1], 2.5)
+		return
+	for n in 3:
+		var off := side * (n - 1) * 2.0 + Vector2(0, (n - 1) * 14.0)
+		var length := 1.0 - absf(n - 1) * 0.3
+		draw_line(mid + off, mid + off + back * length, Color(colors[0], 0.45), 6.0)
+		draw_line(mid + off, mid + off + back * length * 0.7, colors[1], 2.0)
 
 ## Shown on the attacker's side: combos on the opponent appear on the left,
 ## under the player's bars, and combos on the player on the right.
@@ -740,44 +869,422 @@ func _draw_combos() -> void:
 		_title(pos, "%d HITS" % c.hits, 40, color)
 
 
-## Projectiles fly at about chest height, with a shadow on the ground.
+## Projectiles, each drawn as its look's shape (art/style/effects.tres) in its
+## damage type's colors: flying ones at about chest height with a shadow on
+## the ground, ground ones along the floor, strikes (speed 0) on their spot.
 func _draw_projectiles() -> void:
 	for p in sim.projectiles:
+		var data := p.action.projectile
 		var ground := to_screen(p.pos)
-		var r := float(p.action.projectile.radius)
+		var r := float(data.radius)
+		var shape := LOOKS.projectile_shape(p.action.id, data.speed)
+		var colors: Array = _effect_colors(p.action.id)
+		var age := data.lifetime - p.ticks_left
+		if data.speed == 0:
+			_draw_strike(shape, ground, r, colors, age, data.lifetime)
+			continue
+		var along := _screen_dir(p.facing)
+		if shape in EffectLooks.GROUND_SHAPES:
+			var traveled := float(data.speed) * age / 60.0
+			_draw_ground_projectile(shape, ground, along, r, colors, age, traveled)
+			continue
 		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
 		draw_circle(Vector2.ZERO, r, Color(STYLE.ink, 0.4))
 		draw_set_transform(Vector2.ZERO)
-		var center := ground - Vector2(0, RIG.shoulder_height)
-		if p.action.id in ARROWS:
-			var dir := Vector2(Facing.VECTORS[p.facing]) / Facing.SCALE
-			var along := Vector2(dir.x, dir.y * Y_SCALE).normalized()
-			var tail := center - along * 26.0
-			draw_line(tail - along * 1.5, center + along * 1.5, STYLE.ink, 5.0)
-			draw_line(tail, center, STYLE.type_colors(&"pierce")[0], 2.5)
-			draw_line(tail, tail + along * 6.0, STYLE.fletching, 4.0)
-			var side := along.orthogonal() * 4.0
-			draw_colored_polygon(PackedVector2Array([center + along * 7.0, center + side, center - side]),
-				STYLE.arrowhead)
-			continue
-		var colors: Array = _effect_colors(p.action.id)
-		# A fast multi-hit beam leaves a trail back toward its shooter.
-		if p.action.projectile.max_hits > 1 and p.action.projectile.speed >= BEAM_MIN_SPEED:
-			var dir := Vector2(Facing.VECTORS[p.facing]) / Facing.SCALE
-			var tail := center - Vector2(dir.x, dir.y * Y_SCALE) * 70.0
-			draw_line(tail, center, Color(colors[0], 0.35), r * 1.6)
-			draw_line(tail, center, Color(colors[1], 0.6), r * 0.6)
-		# A strike that doesn't move (speed 0) comes down from above.
-		if p.action.projectile.speed == 0:
-			var sky := center - Vector2(0, 260.0)
-			draw_line(sky, center, Color(colors[0], 0.4), r * 0.8)
-			draw_line(sky, center, colors[1], r * 0.25)
-		draw_circle(center, r * 1.6, Color(colors[0], 0.25))
-		# An ink rim, like the fighters' outlines.
-		draw_circle(center, r + 2.0, STYLE.ink)
-		draw_circle(center, r, colors[0])
-		draw_circle(center, r * 0.5, colors[1])
+		_draw_flying(shape, ground - Vector2(0, RIG.shoulder_height), along, r, colors, age, data.max_hits > 1)
 
+
+## A flying projectile at `c`, heading along `along`. `multi`: it hits more
+## than once, and leaves a trail.
+func _draw_flying(shape: StringName, c: Vector2, along: Vector2, r: float, colors: Array, age: int,
+		multi: bool) -> void:
+	var side := along.orthogonal()
+	match shape:
+		&"arrow":
+			var s := maxf(r / 8.0, 0.8)
+			if multi:
+				# A streak of wind behind a shot that goes through.
+				draw_line(c - along * 90.0 * s, c, Color(colors[0], 0.3), r * 1.2)
+				draw_line(c - along * 60.0 * s, c, Color(colors[1], 0.5), r * 0.4)
+			_draw_arrow(c, along, s)
+		&"knife":
+			var tip := c + along * r * 1.8
+			var hilt := c - along * r * 0.9
+			if multi:
+				for k in 2:
+					var off := side * (k * 2 - 1) * r * 1.4 - along * r * 2.0
+					_draw_knife(c + off, tip + off, hilt + off, side, r, colors, 0.6)
+			draw_line(c - along * r * 4.0, hilt, Color(colors[0], 0.45), 2.0)
+			_draw_knife(c, tip, hilt, side, r, colors, 1.0)
+		&"axe":
+			# A hatchet spinning end over end.
+			var spin := age * 0.55
+			var a := Vector2(cos(spin), sin(spin))
+			var o := a.orthogonal()
+			var handle := c - a * r * 1.4
+			var head := c + a * r
+			draw_circle(c, r * 1.8, Color(colors[0], 0.2))
+			draw_arc(c, r * 1.8, spin - 2.4, spin - 0.6, 10, Color(colors[1], 0.6), 2.0)
+			draw_line(handle, head, STYLE.ink, 5.0)
+			draw_line(handle, head, STYLE.grace_dark, 2.5)
+			_inked(PackedVector2Array([head - a * r * 0.3 + o * r * 0.2, head + a * r * 0.4 + o * r * 0.9,
+				head + a * r * 0.7, head + a * r * 0.4 - o * r * 0.9, head - a * r * 0.3 - o * r * 0.2]),
+				STYLE.arrowhead, 1.5)
+		&"boulder":
+			for k in 3:
+				# Dust kicked up behind it.
+				var puff := c - along * r * (1.3 + k * 0.9) + Vector2(0, r * 0.5)
+				draw_circle(puff, r * (0.6 - k * 0.12), Color(colors[0], 0.3 - k * 0.08))
+			_draw_rock(c, r * 1.2, age * 0.2, colors, 1.0, 7)
+		&"shard":
+			# A crystal of light, glinting.
+			var tip := c + along * r * 1.9
+			var tail := c - along * r * 1.5
+			draw_line(c - along * r * 4.0, tail, Color(colors[0], 0.4), r * 0.6)
+			draw_circle(c, r * 1.8, Color(colors[0], 0.3))
+			_inked(PackedVector2Array([tip, c + side * r * 0.6, tail, c - side * r * 0.6]), colors[0], 1.5)
+			draw_line(tail, tip, colors[1], 2.0)
+			if age % 8 < 3:
+				_draw_star(c + side * r * 0.3, r * 0.8, 4, colors, 1.0, 0)
+		&"missile":
+			# A bright dart weaving a little, with a comet tail.
+			for k in range(5, 0, -1):
+				var back := c - along * k * r * 1.1 + side * sin(age * 0.6 - k) * r * 0.5
+				draw_circle(back, r * (1.0 - k * 0.14), Color(colors[0], 0.55 - k * 0.09))
+			draw_circle(c, r + 2.0, STYLE.ink)
+			draw_circle(c, r, colors[0])
+			draw_circle(c + along * r * 0.3, r * 0.5, colors[1])
+		&"spark":
+			# A crackling spark.
+			for k in 4:
+				var ang := age * 0.9 + TAU * k / 4.0 + _hash(age, k)
+				var tip := c + Vector2(cos(ang), sin(ang)) * r * (1.8 + _hash(k, age))
+				draw_line(c, tip, colors[0], 1.5)
+			draw_line(c - along * r * 3.0, c, Color(colors[0], 0.4), r * 0.5)
+			_draw_star(c, r * 1.4, 4, colors, 1.0, age * 5)
+		&"crescent":
+			# A crescent wave (wind, frost or light) with its horns trailing.
+			var ang := along.angle()
+			var rad := r * 1.8
+			var mid := c - along * rad * 0.6
+			draw_arc(mid, rad, ang - 1.2, ang + 1.2, 16, Color(STYLE.ink, 0.7), r * 0.8)
+			draw_arc(mid, rad, ang - 1.2, ang + 1.2, 16, colors[0], r * 0.55)
+			draw_arc(mid, rad, ang - 0.9, ang + 0.9, 12, colors[1], r * 0.22)
+			for k in 2:
+				var off := side * (k * 2 - 1) * rad * 0.5
+				draw_line(c + off - along * rad * 1.6, c + off - along * rad * 0.7, Color(colors[0], 0.4), 2.0)
+		&"cloud":
+			# A drifting cloud of spores.
+			for k in 6:
+				var ang := TAU * k / 6.0 + age * 0.04
+				var puff := c + Vector2(cos(ang) * r * 0.9, sin(ang) * r * 0.5)
+				draw_circle(puff, r * (0.65 + 0.15 * sin(age * 0.15 + k)), Color(colors[0], 0.3))
+			draw_circle(c, r * 0.75, Color(colors[0], 0.45))
+			for k in 6:
+				var ang := TAU * _hash(k, 3) + age * 0.05
+				var d := r * (0.4 + fmod(age * 0.02 + k * 0.17, 1.0))
+				draw_circle(c + Vector2(cos(ang), sin(ang)) * d, 2.0, Color(colors[1], 0.85))
+		&"vine":
+			# A thorny vine lashing out, whipping behind its tip.
+			var pts := PackedVector2Array()
+			for k in 9:
+				pts.append(c - along * k * r * 0.9 + side * sin(age * 0.5 - k * 0.8) * r * 0.5 * k / 8.0)
+			draw_polyline(pts, STYLE.ink, r * 0.7)
+			draw_polyline(pts, colors[0], r * 0.4)
+			for k in range(1, 9, 2):
+				var n := side * (1.0 if k % 4 == 1 else -1.0)
+				draw_line(pts[k], pts[k] + (n - along * 0.6) * r * 0.7, colors[1], 1.5)
+			draw_circle(c, r * 0.45, colors[1])
+		&"chain":
+			# Links back toward the caster and a spike at the head.
+			for k in range(8, 0, -1):
+				var link := c - along * k * r * 0.9
+				var o := (side if k % 2 == 0 else along) * r * 0.45
+				draw_line(link - o, link + o, STYLE.ink, 5.0)
+				draw_line(link - o, link + o, colors[0], 2.5)
+			draw_circle(c, r * 1.4, Color(colors[0], 0.25))
+			_inked(PackedVector2Array([c + along * r * 1.4, c + side * r * 0.6, c - along * r * 0.3,
+				c - side * r * 0.6]), colors[1], 1.5)
+		&"spear":
+			# A spear or lance of light, flying point first.
+			var tip := c + along * r * 1.6
+			var tail := c - along * r * 5.0
+			draw_line(tail, c, Color(colors[0], 0.3), r * 1.3)
+			draw_line(tail, c, STYLE.ink, 5.0)
+			draw_line(tail, c, colors[0], 2.5)
+			_inked(PackedVector2Array([tip, c + side * r * 0.55, c - along * r * 0.2, c - side * r * 0.55]),
+				colors[1], 1.5)
+		&"glyph":
+			# A turning rune: a square sigil in a ring.
+			if multi:
+				draw_line(c - along * 70.0, c, Color(colors[0], 0.3), r * 1.4)
+			draw_circle(c, r * 1.6, Color(colors[0], 0.25))
+			draw_arc(c, r * 1.2, 0.0, TAU, 20, STYLE.ink, 4.0)
+			draw_arc(c, r * 1.2, 0.0, TAU, 20, colors[0], 2.0)
+			var square := PackedVector2Array()
+			for k in 5:
+				var ang := age * 0.15 + TAU * k / 4.0
+				square.append(c + Vector2(cos(ang), sin(ang)) * r * 0.9)
+			draw_polyline(square, colors[1], 2.0)
+			draw_line(square[0], square[2], Color(colors[1], 0.6), 1.5)
+			draw_line(square[1], square[3], Color(colors[1], 0.6), 1.5)
+		&"tornado":
+			# A whirling funnel standing on the floor, wider at the top.
+			var base := c + Vector2(0, RIG.shoulder_height)
+			for k in 7:
+				var h := float(k) / 6.0
+				var ring := base - Vector2(sin(age * 0.2 + k * 0.6) * r * 0.3, h * r * 4.0)
+				var w := r * (0.35 + h * 1.1)
+				var turn := age * 0.45 + k
+				draw_set_transform(ring, 0.0, Vector2(1.0, 0.35))
+				draw_arc(Vector2.ZERO, w, turn, turn + 4.2, 16, Color(colors[0], 0.7), 4.0)
+				draw_arc(Vector2.ZERO, w, turn + 1.0, turn + 3.0, 10, Color(colors[1], 0.9), 1.5)
+				draw_set_transform(Vector2.ZERO)
+		&"fireball":
+			# A ball of fire with flames streaming back.
+			var flick := sin(age * 0.8) * r * 0.25
+			var tail := c - along * (r * (4.0 if multi else 3.0) + flick)
+			draw_colored_polygon(PackedVector2Array([c + side * r * 1.1, tail + side * r * 0.25, tail,
+				tail - side * r * 0.25, c - side * r * 1.1]), Color(colors[0], 0.55))
+			draw_colored_polygon(PackedVector2Array([c + side * r * 0.6, c.lerp(tail, 0.6), c - side * r * 0.6]),
+				Color(colors[1], 0.7))
+			_draw_orb(c, r, colors)
+		&"beam":
+			# A fast beam leaves a trail back toward its shooter.
+			draw_line(c - along * 70.0, c, Color(colors[0], 0.35), r * 1.6)
+			draw_line(c - along * 70.0, c, Color(colors[1], 0.6), r * 0.6)
+			_draw_orb(c, r, colors)
+		_:
+			_draw_orb(c, r, colors)
+
+
+func _draw_orb(c: Vector2, r: float, colors: Array) -> void:
+	draw_circle(c, r * 1.6, Color(colors[0], 0.25))
+	# An ink rim, like the fighters' outlines.
+	draw_circle(c, r + 2.0, STYLE.ink)
+	draw_circle(c, r, colors[0])
+	draw_circle(c, r * 0.5, colors[1])
+
+
+## An arrow (a shaft, fletching and a head) pointing along `along`, `s` times
+## the normal size.
+func _draw_arrow(head: Vector2, along: Vector2, s: float) -> void:
+	var tail := head - along * 26.0 * s
+	draw_line(tail - along * 1.5, head + along * 1.5, STYLE.ink, 5.0 * s)
+	draw_line(tail, head, STYLE.type_colors(&"pierce")[0], 2.5 * s)
+	draw_line(tail, tail + along * 6.0 * s, STYLE.fletching, 4.0 * s)
+	var side := along.orthogonal() * 4.0 * s
+	draw_colored_polygon(PackedVector2Array([head + along * 7.0 * s, head + side, head - side]), STYLE.arrowhead)
+
+
+func _draw_knife(c: Vector2, tip: Vector2, hilt: Vector2, side: Vector2, r: float, colors: Array,
+		alpha: float) -> void:
+	draw_circle(c, r * 1.5, Color(colors[0], 0.25 * alpha))
+	_inked(PackedVector2Array([tip, c + side * r * 0.45, hilt, c - side * r * 0.45]), Color(colors[1], alpha), 1.5)
+	var along := (tip - hilt).normalized()
+	draw_line(hilt, hilt - along * r * 0.9, Color(STYLE.ink, alpha), 3.0)
+	draw_line(hilt + side * r * 0.6, hilt - side * r * 0.6, Color(STYLE.ink, alpha), 2.5)
+
+
+## A projectile moving along the floor at `ground`, `traveled` px from where
+## it started.
+func _draw_ground_projectile(shape: StringName, ground: Vector2, along: Vector2, r: float, colors: Array,
+		age: int, traveled: float) -> void:
+	var side := along.orthogonal()
+	match shape:
+		&"roots":
+			# Roots bursting out of the floor along the way, the tallest at the head.
+			for k in 6:
+				var d := k * r * 0.8
+				if d > traveled:
+					break
+				var base := ground - along * d + side * (_hash(k, 1) - 0.5) * r
+				_draw_spike(base, r * 0.25, r * (1.8 - k * 0.25), (_hash(k, 2) - 0.5) * r,
+					STYLE.grace_dark.lerp(colors[0], 0.5), colors[1])
+			_draw_ring(ground, r * 0.8, colors, 0.6, 2.0)
+		&"fissure":
+			# A crack splitting the floor up to the head, rock spikes bursting there.
+			var length := minf(traveled, 160.0)
+			var pts := PackedVector2Array()
+			for k in 9:
+				var d := length * (1.0 - k / 8.0)
+				pts.append(ground - along * d + side * (_hash(k, int(d / 20.0)) - 0.5) * 10.0)
+			draw_polyline(pts, STYLE.ink, 6.0)
+			draw_polyline(pts, colors[0], 2.5)
+			for k in 3:
+				var base := ground + side * (k - 1) * r * 0.7 - along * absf(k - 1) * r * 0.4
+				_draw_spike(base, r * 0.35, r * (1.6 + 0.6 * sin(age * 0.4 + k)), (k - 1) * 4.0,
+					STYLE.stone_light.lerp(colors[0], 0.4), colors[1])
+			_draw_rock(ground - Vector2(0, r * 2.2 + absf(sin(age * 0.3)) * 18.0), r * 0.35, age * 0.4, colors, 1.0, age)
+		&"stampede":
+			# Spirit beasts charging: see-through bodies galloping at the head.
+			var sx := 1.0 if along.x >= 0.0 else -1.0
+			for k in 3:
+				var off := side * (k - 1) * r * 1.1 - along * absf(k - 1) * r
+				var bob := absf(sin(age * 0.5 + k * 1.3)) * 4.0
+				_draw_beast(ground + off, r, sx, bob, age + k * 5, colors)
+			for k in 4:
+				draw_circle(ground - along * r * (1.5 + k), r * (0.5 - k * 0.08), Color(colors[0], 0.2))
+		&"crawl_rune":
+			# A rune creeping along the floor, leaving a fading trail.
+			for k in 3:
+				_draw_ring(ground - along * r * (1.2 + k * 0.9), r * (0.6 - k * 0.12), colors, 0.4 - k * 0.1, 2.0)
+			_draw_rune(ground, r * 1.3, colors, 1.0, age * 3)
+
+
+## A spirit beast (a stag or boar of light) standing on `ground`, facing `sx`.
+func _draw_beast(ground: Vector2, r: float, sx: float, bob: float, step: int, colors: Array) -> void:
+	var body := ground - Vector2(0, r * 0.7 + bob)
+	for k in 4:
+		var x := (k - 1.5) * r * 0.4
+		var swing := sin(step * 0.6 + k * 1.6) * r * 0.3
+		draw_line(body + Vector2(x, 0), ground + Vector2(x + swing, -bob * 0.5), Color(colors[0], 0.7), 2.5)
+	draw_set_transform(body, 0.0, Vector2(1.6, 0.9))
+	draw_circle(Vector2.ZERO, r * 0.6, Color(colors[0], 0.55))
+	draw_circle(Vector2.ZERO, r * 0.35, Color(colors[1], 0.5))
+	draw_set_transform(Vector2.ZERO)
+	var head := body + Vector2(sx * r * 1.0, -r * 0.45)
+	draw_circle(head, r * 0.35, Color(colors[1], 0.75))
+	draw_line(head, head + Vector2(sx * r * 0.2, -r * 0.8), Color(colors[1], 0.8), 2.0)
+	draw_line(head, head + Vector2(-sx * r * 0.3, -r * 0.7), Color(colors[1], 0.8), 2.0)
+
+
+## A strike on a spot (a projectile with speed 0), `age` frames into its
+## `life`: a column of light, a magic circle, a rain of arrows, a meteor...
+func _draw_strike(shape: StringName, ground: Vector2, r: float, colors: Array, age: int, life: int) -> void:
+	var alpha := clampf(float(life - age) / 8.0, 0.0, 1.0)
+	var grow := clampf((age + 1) / 6.0, 0.0, 1.0)
+	match shape:
+		&"rune":
+			_draw_rune(ground, r * (0.6 + 0.6 * grow), colors, alpha, age)
+		&"arrow_rain":
+			# Arrows falling all over the spot, more stuck in the floor.
+			draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, r * 1.2, Color(STYLE.ink, 0.25 * alpha))
+			draw_set_transform(Vector2.ZERO)
+			var count := 4 + int(r / 6.0)
+			for k in count:
+				var spot := _ground(ground, Vector2(_hash(k, 1) * 2.0 - 1.0, _hash(k, 2) * 2.0 - 1.0) * r)
+				var fall := fmod(age * 0.07 + _hash(k, 3), 1.0)
+				var down := Vector2(0.25, 1.0).normalized()
+				_draw_arrow(spot - down * (1.0 - fall) * 170.0, down, 0.8)
+				if age > 8 and k % 2 == 0:
+					var stuck := _ground(ground, Vector2(_hash(k, 4) * 2.0 - 1.0, _hash(k, 5) * 2.0 - 1.0) * r)
+					draw_line(stuck, stuck - down * 14.0, Color(STYLE.ink, alpha), 3.0)
+					draw_line(stuck - down * 14.0, stuck - down * 10.0, Color(STYLE.fletching, alpha), 3.0)
+		&"meteor":
+			# A burning rock falls onto the spot, then the crater burns.
+			if age < 8:
+				var fall := float(age + 1) / 8.0
+				var rock := ground + Vector2(-180, -380) * (1.0 - fall)
+				draw_line(rock + Vector2(-90, -190), rock, Color(colors[0], 0.5), r * 0.8)
+				draw_line(rock + Vector2(-45, -95), rock, Color(colors[1], 0.7), r * 0.3)
+				_draw_rock(rock, r * 0.6, age * 0.4, colors, 1.0, 3)
+			else:
+				for k in 8:
+					var ang := TAU * k / 8.0
+					var base := _ground(ground, Vector2(cos(ang), sin(ang)) * r * 0.8)
+					_draw_flame(base, r * 0.45, colors, alpha, k)
+			_draw_ring(ground, r * (0.6 + 0.6 * grow), colors, alpha, 4.0)
+			draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, r, Color(colors[0], 0.25 * alpha))
+			draw_set_transform(Vector2.ZERO)
+		&"lightning":
+			# Bolts hammering down onto the spot.
+			if age % 6 < 3:
+				_draw_bolt(ground - Vector2(0, 420), ground, Color(colors[1], alpha), 6.0, age)
+				_draw_bolt(ground - Vector2(-20, 420), ground, Color(colors[0], 0.7 * alpha), 3.0, age + 5)
+			draw_circle(ground - Vector2(0, 8), r * 0.6, Color(STYLE.flash, 0.4 * alpha))
+			_draw_ring(ground, r, colors, alpha, 3.0)
+		&"flames":
+			# Fire licking up from the spot.
+			draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, r * 1.1, Color(colors[0], 0.25 * alpha))
+			draw_set_transform(Vector2.ZERO)
+			for k in 7:
+				var ang := TAU * _hash(k, 1)
+				var base := _ground(ground, Vector2(cos(ang), sin(ang)) * r * _hash(k, 2))
+				_draw_flame(base, r * (0.5 + 0.4 * _hash(k, 3)) * grow, colors, alpha, k)
+		&"thorns":
+			# Briars erupting from the spot.
+			for k in 10:
+				var ang := TAU * _hash(k, 1)
+				var base := _ground(ground, Vector2(cos(ang), sin(ang)) * r * (0.2 + 0.8 * _hash(k, 2)))
+				_draw_spike(base, 3.5, r * (0.6 + 0.6 * _hash(k, 3)) * grow, (_hash(k, 4) - 0.5) * 10.0,
+					Color(STYLE.stone_dark.lerp(colors[0], 0.6), alpha), Color(colors[1], alpha))
+			_draw_ring(ground, r, colors, alpha * 0.7, 2.0)
+		_:
+			# A column of light coming down onto the spot.
+			draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+			draw_circle(Vector2.ZERO, r * 1.3, Color(colors[0], 0.35 * alpha))
+			draw_set_transform(Vector2.ZERO)
+			_draw_column(ground, r, colors, alpha)
+			_draw_motes(ground, r, colors, alpha, age)
+
+
+## The screen direction a facing points to, squashed by the camera.
+func _screen_dir(facing: int) -> Vector2:
+	var dir := Vector2(Facing.VECTORS[facing]) / Facing.SCALE
+	return Vector2(dir.x, dir.y * Y_SCALE).normalized()
+
+
+## A point on the floor `offset` px (flat, before the camera squash) from `center`.
+func _ground(center: Vector2, offset: Vector2) -> Vector2:
+	return center + Vector2(offset.x, offset.y * Y_SCALE)
+
+
+## A filled polygon with an ink outline.
+func _inked(points: PackedVector2Array, fill: Color, width: float) -> void:
+	draw_colored_polygon(points, fill)
+	var ring := points.duplicate()
+	ring.append(points[0])
+	draw_polyline(ring, Color(STYLE.ink, 0.85 * fill.a), width)
+
+
+## A steady pseudo-random number in [0, 1) for a pair of ints, so that
+## scattered pieces stay put from frame to frame.
+func _hash(a: int, b: int) -> float:
+	return fposmod(sin(float(a * 127 + b * 311) + 0.5) * 43758.5453, 1.0)
+
+
+## A flame tongue rising from `base`: a flickering teardrop `size` px tall.
+func _draw_flame(base: Vector2, size: float, colors: Array, alpha: float, seed: int) -> void:
+	if size < 1.0:
+		return
+	var w := size * 0.45
+	var tip := base - Vector2(sin(sim.tick * 0.4 + seed) * size * 0.25,
+		size * (1.0 + 0.25 * sin(sim.tick * 0.5 + seed * 1.7)))
+	draw_colored_polygon(PackedVector2Array([base + Vector2(-w, 0), tip, base + Vector2(w, 0),
+		base + Vector2(0, w * 0.7)]), Color(colors[0], 0.8 * alpha))
+	draw_colored_polygon(PackedVector2Array([base + Vector2(-w * 0.45, 0), base.lerp(tip, 0.6),
+		base + Vector2(w * 0.45, 0)]), Color(colors[1], alpha))
+
+
+## A thorn, spike or crystal rising from `base`: an inked triangle `h` px tall.
+func _draw_spike(base: Vector2, w: float, h: float, lean: float, fill: Color, tip_color: Color) -> void:
+	if h < 1.0:
+		return
+	var tip := base + Vector2(lean, -h)
+	_inked(PackedVector2Array([base - Vector2(w, 0), tip, base + Vector2(w, 0)]), fill, 1.5)
+	draw_line(base.lerp(tip, 0.55), tip, tip_color, 1.5)
+
+
+## A column of light from the sky onto `ground`.
+func _draw_column(ground: Vector2, width: float, colors: Array, alpha: float) -> void:
+	var sky := ground - Vector2(0, 420)
+	draw_line(sky, ground, Color(colors[0], 0.45 * alpha), width * 1.4)
+	draw_line(sky, ground, Color(colors[1], alpha), width * 0.5)
+
+
+## A rock: an irregular inked polygon of `r` px, turned by `spin`.
+func _draw_rock(center: Vector2, r: float, spin: float, colors: Array, alpha: float, seed: int) -> void:
+	var pts := PackedVector2Array()
+	for k in 8:
+		var ang := spin + TAU * k / 8.0
+		pts.append(center + Vector2(cos(ang), sin(ang)) * r * (0.75 + 0.3 * _hash(seed, k)))
+	_inked(pts, Color(STYLE.stone_light.lerp(colors[0], 0.35), alpha), 2.0)
+	draw_line(center + Vector2(cos(spin), sin(spin)) * r * 0.5, center - Vector2(cos(spin + 0.6),
+		sin(spin + 0.6)) * r * 0.3, Color(STYLE.ink, 0.6 * alpha), 1.5)
 
 ## The Skills bar along the bottom edge: a slot per Special, Super and the
 ## Ultimate with its input and cost, lit when usable now, dimmed when a
@@ -834,7 +1341,8 @@ func _text_centered(pos: Vector2, text: String, size: int, color: Color, width: 
 	_text(pos - Vector2(w / 2.0, 0), text, size, color)
 
 
-## A column of light coming down onto a spot, fading out.
+## The flash left where a strike (a projectile with speed 0) came down, fading
+## out: a column of light, a bolt, or a glow on the floor.
 func _draw_sky_strikes() -> void:
 	for st in _sky_strikes:
 		var ground := to_screen(st.pos)
@@ -844,10 +1352,18 @@ func _draw_sky_strikes() -> void:
 		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
 		draw_circle(Vector2.ZERO, r * 1.3, Color(colors[0], 0.35 * alpha))
 		draw_set_transform(Vector2.ZERO)
-		var sky := ground - Vector2(0, 420)
-		draw_line(sky, ground, Color(colors[0], 0.45 * alpha), r * 1.4)
-		draw_line(sky, ground, Color(colors[1], alpha), r * 0.5)
-
+		match st.shape:
+			&"pillar":
+				_draw_column(ground, r, colors, alpha)
+			&"lightning":
+				_draw_bolt(ground - Vector2(0, 420), ground, Color(colors[1], alpha), 5.0, st.age)
+				_draw_bolt(ground - Vector2(-20, 420), ground, Color(colors[0], 0.7 * alpha), 3.0, st.age + 5)
+			&"meteor":
+				var t := float(st.age) / SKY_STRIKE_LIFE
+				_draw_ring(ground, r * (0.6 + t), colors, alpha, 4.0)
+				for k in 6:
+					var ang := TAU * k / 6.0
+					_draw_flame(_ground(ground, Vector2(cos(ang), sin(ang)) * r * 0.7), r * 0.5, colors, alpha, k)
 
 ## Small bolts striking targets hit with a lightning buff's bonus damage.
 func _draw_bolts() -> void:

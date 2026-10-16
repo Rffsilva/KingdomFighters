@@ -65,12 +65,12 @@ The user describes a weapon in plain words, e.g. "a bow with higher scaling with
 6. **Ask only about what you can't infer.** Numbers are proposed, not asked.
 
 ## The move set
-- **If the family has a built move set** (the class skill names its files), the new weapon **reuses the same `ActionData` files**: its `light_attack`, `medium_attack`, `heavy_attack` and `defense` point at `res://data/weapons/<family weapon>/light.tres` and so on. No new actions, so arm motions (`attack_motions` in `art/human/rig.tres`), damage looks (`ACTION_DAMAGE_TYPES` and `ARROWS` in `scripts/game/arena_view.gd`) and the enemy AI already work for it.
+- **If the family has a built move set** (the class skill names its files), the new weapon **reuses the same `ActionData` files**: its `light_attack`, `medium_attack`, `heavy_attack` and `defense` point at `res://data/weapons/<family weapon>/light.tres` and so on. No new actions, so arm motions (`attack_motions` in `art/human/rig.tres`), effect looks (`damage_types` and `projectile_shapes` in `art/style/effects.tres`) and the enemy AI already work for it.
   - When the built move set doesn't match the family's decided move set (the class skill says so), reuse it anyway and tell the user the family's decided move set isn't built yet; offer to build it for the whole family as its own step.
 - **If no weapon of the family is built yet**, this weapon builds the family's move set from the class skill's description (decided parts as given, **Proposed** parts as defaults):
   - Put the moves in `data/weapons/<weapon id>/` (`light.tres`, `medium.tres`, `heavy.tres`, `parry.tres` or `guard.tres`, plus projectiles), with ids `<weapon id>_light` and so on. Later weapons of the family reuse them.
   - Start from the closest built weapon the class skill names and follow the rules below. Propose the frame data in a table next to it (workflow step 3) and wait for the OK.
-  - Add the new action ids to `attack_motions` in `art/human/rig.tres` (copy the closest motions into new ones in `motions` so the family moves its own way), to `ACTION_DAMAGE_TYPES` in `scripts/game/arena_view.gd`, and to `ARROWS` there if a move fires an arrow or bolt.
+  - Add the new action ids to `attack_motions` in `art/human/rig.tres` (copy the closest motions into new ones in `motions` so the family moves its own way), to `damage_types` in `art/style/effects.tres`, and to `projectile_shapes` (`arrow` for an arrow or bolt) or `area_shapes` there if a move fires a projectile or hits an area ([art-style.md](../design/art-style.md#skill-effects)).
   - Add the family's move table to the Weapons section of [equipment-and-loot.md](../design/equipment-and-loot.md), and a column to the weapon table in [balance.md](balance.md).
 
 ### Move set rules

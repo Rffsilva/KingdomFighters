@@ -29,7 +29,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 ## Family notes
 
-- Add the bolt-firing action ids to `ARROWS` in `scripts/game/arena_view.gd` so they're drawn as bolts.
+- Give the bolt-firing action ids the `arrow` shape in `projectile_shapes` of `art/style/effects.tres` so they're drawn as bolts.
 
 ## Steps
 
