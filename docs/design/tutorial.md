@@ -22,7 +22,7 @@ The **Tutorial** is the first entry of the main menu. It teaches every combat me
 | | **Combos** | | |
 | 5 | Gatling combo | Light ×3 on contact: light, medium, heavy | Fists |
 | 6 | Medium gatling | Medium ×2: medium, heavy | Fists |
-| 7 | Heavy into light | A heavy, then a light that links (combo 2) | Fists |
+| 7 | Heavy into light | Links explained (an attack that stuns long enough to follow with another); a heavy, then a light that links (combo 2) | Fists |
 | 8 | The long combo | A 6-hit combo (gatling, link, gatling) | Fists |
 | 9 | Walls | A 3-hit combo with the dummy against a wall | War Hammer |
 | | **Defense** | | |
@@ -49,7 +49,7 @@ The **Tutorial** is the first entry of the main menu. It teaches every combat me
 | | **Final test** | | |
 | 28 | Final test | Defeat the Brigand (no demo) | War Hammer / Greatmaul |
 
-The War Hammer fighter is the Barbarian preset (level 30) without its shield. The opponents are the training dummy (standing, or striking every 2 seconds), a dummy that throws Fireballs, one that casts Entangling Roots, and the Brigand's full AI.
+The War Hammer fighter is the Barbarian preset (level 30) without its shield. The opponents are the training dummy (standing), a dummy with a Greatmaul swinging its slow heavy every 2.5 seconds (the dodge, parry, counter, block, guard counter and Super reversal lessons, so the player has time to react), a dummy that throws Fireballs, one that casts Entangling Roots, and the Brigand's full AI.
 
 ## How it works
 - **Lessons are data** (`data/tutorial/lessons/`, in order in `data/tutorial/course.tres`): a `LessonData` with the fighters, positions, training options (Stamina, Mana, Super gauge), the opponent's rank and the button it presses on a timer, and its steps. A `LessonStep` has the instruction (with `{action}` placeholders for buttons), a **goal** and the **demo**.
