@@ -57,7 +57,7 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
   - **After the blockstun**: still holding goes straight back to blocking; letting go goes into the RF.
   - **Getting out safely: the guard cancel window.** For **5 frames after a blocked hit** (counted after the hit freeze; a variable per shield), the blockstun can be canceled into:
     - **the guard counter** (press the medium attack, LB): the shield's medium attack with **10 frames of invulnerability** (data per shield), or
-    - **a block dash** (the dodge).
+    - **a guard dash** (the dodge).
     Each shield is self-contained: its block carries its counter and its window. Outside the window, LB is the normal shield bash.
   - **The guard counter is the medium attack with invulnerability**: it gatlings like the medium (LB again → the heavy). Its invulnerability only covers its SF, so the attacker can still **parry the counter** and punish it: blocking doesn't make the defender untouchable.
   - Example (Round Shield): `3 / 10+ / 16`, costing 8 Stamina + 12 per second held past the AF; guard cancel window 5 frames; Shield Counter `10 / 4 / 14`, invulnerable for 10 frames.

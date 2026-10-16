@@ -27,6 +27,7 @@ func _init() -> void:
 		test_light_attacks_dont_count_for_a_heavy_goal,
 		test_a_light_combo_on_a_champion_is_not_a_combo,
 		test_demo_tracks_parse,
+		test_progress_is_saved_by_lesson_name,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -109,7 +110,7 @@ func test_light_attacks_dont_count_for_a_heavy_goal() -> void:
 
 
 func test_a_light_combo_on_a_champion_is_not_a_combo() -> void:
-	var l := _lesson("24_poise.tres")
+	var l := _lesson("25_poise.tres")
 	if l == null:
 		return
 	var runner := TutorialRunner.new(l)
@@ -126,6 +127,19 @@ func test_demo_tracks_parse() -> void:
 	_check(track[12].move_dir == 7, "NE held on 12")
 	_check(track[12].special_b, "sp2 pressed on 12")
 	_check(TutorialRunner.track_length(track) == 12, "track length")
+
+
+## Adding a lesson renumbers the files after it: saved progress must still
+## match, so lessons are saved by name without their number.
+func test_progress_is_saved_by_lesson_name() -> void:
+	var Tutorial := load("res://scripts/game/tutorial.gd")
+	_check(Tutorial._strip_number("16_specials") == "specials", "number stripped")
+	_check(Tutorial._strip_number("specials") == "specials", "name kept")
+	_check(Tutorial._lesson_key(_lesson("17_specials.tres")) == "specials", "lesson key")
+	var keys := {}
+	for l in COURSE.lessons:
+		keys[Tutorial._lesson_key(l)] = true
+	_check(keys.size() == COURSE.lessons.size(), "every lesson has its own key")
 
 
 ## Prints the fighters every tick while step `index` of the lesson in `file`

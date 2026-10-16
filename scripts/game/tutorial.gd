@@ -418,7 +418,16 @@ func _draw_markers() -> void:
 # --- Progress ---
 
 static func _lesson_key(l: LessonData) -> String:
-	return l.resource_path.get_file().get_basename()
+	return _strip_number(l.resource_path.get_file().get_basename())
+
+
+## "16_specials" → "specials": lessons are saved by name, so adding a lesson
+## (which renumbers the files after it) keeps the player's progress.
+static func _strip_number(key: String) -> String:
+	var cut := key.find("_")
+	if cut > 0 and key.left(cut).is_valid_int():
+		return key.substr(cut + 1)
+	return key
 
 
 func is_completed(index: int) -> bool:
@@ -437,7 +446,7 @@ func _load_progress() -> void:
 	if cfg.load(SAVE_PATH) != OK:
 		return
 	for key in cfg.get_value("tutorial", "completed", []):
-		completed[key] = true
+		completed[_strip_number(key)] = true
 
 
 func _save_progress() -> void:
