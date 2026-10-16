@@ -13,9 +13,14 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
   - **Proposed**: diminishing returns still apply, so 20 Strength counts as 24 and gives +48%.
 - **How this keeps casters and fighters apart**: a caster weapon has a **low base damage** (a Wand: 5) and its spells have **high base damages** (e.g. 40). With +40% scaling, the Wand's medium deals 7 and a 40 spell deals 56. Melee and Ranged weapons have **higher base damages**, and since their Skills are mostly attacks, those Skills inherit it. Holy weapons and Spirit work like Magic and Intelligence.
 - **Strength's flat bonus is added to the weapon's base damage** (decided 2026-10-14), so it grows with the attack's percent and the scaling like the rest of the base (a light gets 60% of it, a heavy 150%). It goes on the melee hits of attacks; spells don't use the weapon's damage, so they get none.
-- **Formula**: `attack = (weapon damage + Strength bonus on melee hits) × attack percent × (1 + scaling)`, `spell = spell damage × (1 + scaling)`, then armor.
-- **Dual wielding: a stat-weighted average** (decided 2026-10-14). When both hands hold a weapon of a Skill's type, the two hands combine as `(SC1 × S1 + SC2 × S2) / (S1 + S2)`:
-  - **SC** is that hand's result: its scaling bonus for a spell, or its damage after scaling for an attack Skill.
+- **Formula**: `attack = (weapon damage + Strength bonus on melee hits) × attack percent × (1 + scaling)`, `spell = spell damage × (1 + scaling)`, then armor. For typed Skills the scaling is the character's **Power** (below).
+- **Power** (decided 2026-10-16): a stat on the character, **the scaling bonus of every typed Skill** (Melee, Ranged, Magic, Holy). Both hands count, **whatever their types**: a War Hammer and a Hand Crossbow both feed a Ranged Skill's scaling, even though only the crossbow is Ranged. A Skill still only needs one hand of its type to be used.
+  - Each hand brings its **best type's** scaling bonus (a hybrid like a Flail brings whichever of Melee or Holy is higher), and the hands combine with the stat-weighted average below.
+  - Melee and Ranged Skills still take their **base** from the held weapons of their type (both hands' bases averaged the same way when both are of its type), then multiply it by `1 + Power`. Spells: `spell damage × (1 + Power)`.
+  - A weapon's own moves (light, medium, heavy) keep their own weapon's scaling; Neutral Skills keep their own scaling.
+  - Built: `StatRules.power`, `CombatSim.power`; shown in the Training Room's Character tab and each preset's summary.
+- **Dual wielding: a stat-weighted average** (decided 2026-10-14, applied to Power since 2026-10-16). The two hands combine as `(SC1 × S1 + SC2 × S2) / (S1 + S2)`:
+  - **SC** is that hand's scaling bonus (for an attack Skill's base: that hand's base damage).
   - **S** is the wielder's points in the stats that hand's weapon scales with, added together for a weapon with two stats (a Flail with 20 Spirit and 10 Strength: S = 30).
   - So a hand you have few points for counts less, and dual wielding isn't punished for an off hand you're not fully attuned to. Two weapons scaling with the same stat give a plain average (a Wand at +43% and a Catalyst at +57%: +50%).
   - **Proposed**: with 0 points in both, the two hands average equally (nothing divides by zero).

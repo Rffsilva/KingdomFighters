@@ -174,16 +174,13 @@ func weapon_of(f: FighterState) -> WeaponData:
 ## hand first, then the off hand (none next to a two-handed weapon). Both
 ## hands empty: the default weapon (Fists).
 func held_weapons(f: FighterState) -> Array[WeaponData]:
-	var held: Array[WeaponData] = []
-	var main := f.main_hand()
-	var off := f.off_hand()
-	if main:
-		held.append(main)
-	if off and not (main and main.two_handed):
-		held.append(off)
-	if held.is_empty():
-		held.append(config.default_weapon)
-	return held
+	return f.stats.held_weapons(f.weapon_set, config.default_weapon)
+
+
+## The fighter's Power (hundredths of a percent): the scaling bonus of its
+## typed Skills, from both hands whatever their types (StatRules.power).
+func power(f: FighterState) -> int:
+	return rules.power(held_weapons(f), f.stats)
 
 
 ## Whether a weapon of `a`'s type is in hand (in either hand of the current
@@ -223,8 +220,7 @@ static func attack_type(w: WeaponData, a: ActionData) -> int:
 ## The stat bonus (hundredths of a percent) on a spell's or Neutral Skill's
 ## damage and heals, and on a weapon's own move:
 ## - a weapon's own move: that weapon's scaling of the attack's type;
-## - a Magic or Holy Skill: the held weapons' scaling of its type, combined
-##   by StatRules.combine_hands when both hands hold one;
+## - a typed Skill (Melee, Ranged, Magic, Holy): the fighter's Power;
 ## - a Neutral Skill: its own scaling.
 func scaling_bonus(f: FighterState, a: ActionData) -> int:
 	var own := weapon_with_move(f, a)
@@ -232,20 +228,18 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 		return own.scaling_bonus(attack_type(own, a), f.stats, rules)
 	if a.required_class == ActionData.WeaponClass.NONE:
 		return a.own_scaling.bonus(f.stats, rules) if a.own_scaling else 0
-	var values: Array[int] = []
-	var points: Array[int] = []
-	for w in weapons_of_type(f, a.required_class):
-		values.append(w.scaling_bonus(a.required_class, f.stats, rules))
-		points.append(w.scaling_points(a.required_class, f.stats))
-	return rules.combine_hands(values, points) if not values.is_empty() else 0
+	return power(f)
 
 
 ## Damage (×1000, before armor) of one hit of `a` by `f` (see
 ## docs/design/soft-classes/weapons.md, "Damage and scaling"):
-## - attacks (a weapon's own moves, Melee and Ranged Skills): the weapon's
-##   damage × the attack's percent × (1 + the weapon's scaling); a Skill
-##   with a weapon of its type in each hand combines the two hands' damages;
-## - spells (Magic and Holy Skills): the Skill's own damage × (1 + scaling);
+## - a weapon's own moves: the weapon's damage × the attack's percent ×
+##   (1 + the weapon's scaling);
+## - Melee and Ranged Skills: the held weapons of the Skill's type give the
+##   base (the weapon's damage × the attack's percent; both hands' bases
+##   combined by StatRules.combine_hands when both are of its type), then
+##   × (1 + Power);
+## - spells (Magic and Holy Skills): the Skill's own damage × (1 + Power);
 ## - Neutral Skills: their own damage × (1 + their own scaling).
 ## A `melee` hit adds Strength's flat bonus to the base of attacks and
 ## Neutral Skills; spells get none.
@@ -259,26 +253,32 @@ func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 		var held := weapons_of_type(f, c)
 		if held.is_empty() or a.damage_percent <= 0:
 			return 0
-		var values: Array[int] = []
+		var bases: Array[int] = []
 		var points: Array[int] = []
 		for w in held:
-			values.append(_attack_milli(w, a, c, flat_milli, f.stats))
+			bases.append(_attack_base_milli(w, a, flat_milli))
 			points.append(w.scaling_points(c, f.stats))
-		return _dual_wield(rules.combine_hands(values, points), held.size())
+		var base := rules.combine_hands(bases, points)
+		return _dual_wield(base * (10000 + power(f)) / 10000, held_weapons(f).size())
 	if a.damage <= 0:
 		return 0
 	var bonus := scaling_bonus(f, a)
 	if c == ActionData.WeaponClass.NONE:
 		return (a.damage * 1000 + flat_milli) * (10000 + bonus) / 10000
-	return _dual_wield(scaled_milli(a.damage, bonus), weapons_of_type(f, c).size())
+	return _dual_wield(scaled_milli(a.damage, bonus), held_weapons(f).size())
 
 
 ## One hand's damage (×1000) for attack `a` with weapon `w`, scaling of type `c`.
 func _attack_milli(w: WeaponData, a: ActionData, c: int, flat_milli: int, s: FighterStats) -> int:
 	if a.damage_percent <= 0:
 		return 0
-	var base_milli := w.attack_damage(a) * 1000 + flat_milli * a.damage_percent / 100
-	return base_milli * (10000 + w.scaling_bonus(c, s, rules)) / 10000
+	return _attack_base_milli(w, a, flat_milli) * (10000 + w.scaling_bonus(c, s, rules)) / 10000
+
+
+## Attack `a`'s base damage (×1000) with weapon `w`, before scaling: its
+## percent of the weapon's damage, plus that percent of Strength's flat bonus.
+func _attack_base_milli(w: WeaponData, a: ActionData, flat_milli: int) -> int:
+	return w.attack_damage(a) * 1000 + flat_milli * a.damage_percent / 100
 
 
 func _dual_wield(damage_milli: int, hands: int) -> int:

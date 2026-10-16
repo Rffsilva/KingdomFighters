@@ -30,6 +30,8 @@ var _tabs: TabContainer
 var _hint: Label
 var _controls: ControlsPage
 var _resume: Button
+## The Character tab's Power line, refreshed after every change.
+var _power: Label
 
 
 func _ready() -> void:
@@ -269,7 +271,8 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 		for w in [p.main_hand(set), p.off_hand_of(set)]:
 			if w:
 				hands.append(w.display_name)
-		lines.append("Set %d: %s" % [set + 1, " + ".join(hands) if not hands.is_empty() else "Fists"])
+		lines.append("Set %d: %s.  Power %s" % [set + 1, " + ".join(hands) if not hands.is_empty() else "Fists",
+			_percent(_set_power(p, set, rules))])
 		lines.append("    Specials: %s" % _names(p.specials_of(set)))
 		lines.append("    Supers: %s.  Ultimate: %s" % [_names(p.supers_of(set)),
 			p.ultimate_of(set).display_name if p.ultimate_of(set) else "None"])
@@ -284,6 +287,30 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 	if with_learned and not spare.is_empty():
 		lines.append("Also learned: %s" % ", ".join(spare))
 	return "\n".join(lines)
+
+
+## Power of weapon set `set` (hundredths of a percent): the scaling bonus of
+## its typed Skills (StatRules.power).
+static func _set_power(p: FighterStats, set: int, rules: StatRules) -> int:
+	return rules.power(p.held_weapons(set, TrainingRoom.CONFIG.default_weapon), p)
+
+
+## Hundredths of a percent as "+73.37%".
+static func _percent(hundredths: int) -> String:
+	return "+%d.%02d%%" % [hundredths / 100, hundredths % 100]
+
+
+## The Character tab's Power line, for both weapon sets of `p`.
+static func power_text(p: FighterStats) -> String:
+	var rules: StatRules = TrainingRoom.CONFIG.stat_rules if TrainingRoom.CONFIG.stat_rules else StatRules.new()
+	return "Set 1 %s, set 2 %s" % [_percent(_set_power(p, 0, rules)), _percent(_set_power(p, 1, rules))]
+
+
+func _refresh_power() -> void:
+	if _power:
+		var p: FighterStats = TrainingRoom.PLAYER.duplicate()
+		room.apply_loadout(p)
+		_power.text = power_text(p)
 
 
 static func _names(actions: Array[ActionData]) -> String:
@@ -319,6 +346,12 @@ func _build_character_tab() -> Control:
 	grid.add_theme_constant_override("v_separation", 10)
 	scroll.add_child(grid)
 	var catalog := TrainingRoom.CATALOG
+
+	# Power: the scaling bonus of typed Skills, from both hands.
+	grid.add_child(_label("Power"))
+	_power = _label("")
+	grid.add_child(_power)
+	_refresh_power()
 
 	# Level and stats (see StatRules for what each one does).
 	var levels: Array = LEVEL_VALUES.map(func(v): return str(v))
@@ -430,6 +463,7 @@ func _add_choice(grid: GridContainer, label: String, options: Array, selected: i
 	# Opens when the finger lifts, so a drag that starts on it scrolls the tab.
 	choice.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	choice.item_selected.connect(on_change)
+	choice.item_selected.connect(func(_i): _refresh_power())
 	grid.add_child(choice)
 	return choice
 
