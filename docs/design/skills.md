@@ -353,7 +353,7 @@ The **Cleric** (Spirit) joins the Presets tab: a priest who holds the line with 
 |---|---|
 | **Stats** | Spirit 80, Endurance 45, Dex 20 (145 points) |
 | **Totals** | Health 664, Mana 129, Stamina 276, Super gauge 6.2 bars |
-| **Armor** | Dawn Vestments (untyped stand-in for Vestments): defense 17 |
+| **Armor** | Dawn Vestments (Vestments): +100 Health, +6 Health a second |
 | **Weight / capacity** | 27 / 49 |
 | **Set 1: the Inquisitor** | Penitent's Lash + Sunward Seal |
 | Specials | **Chains of Penance**, Holy Pillar, **Benediction** |
@@ -402,7 +402,7 @@ Added 2026-10-15: the **Scholar** (Intelligence / Spirit), a sage of tomes and s
 | | Scholar |
 |---|---|
 | **Stats** | Int 60, Spirit 60, End 25 |
-| **Armor** | Runescribe set (Arcane, a stand-in for Runecloth): Barrier 150, 9 weight |
+| **Armor** | Runescribe set (Runecloth): Barrier 70, +30 Health, +2 Health a second, 9 weight |
 | **Set 1** | Litany Scroll + Litany Scroll |
 | Specials | **Glyph Bolt**, **Sacred Rune**, **Inscribed Ward** |
 | Supers, Ultimate | **Thousand Verses**, **Binding Litany**; **The Forbidden Chapter** |
@@ -434,7 +434,7 @@ Added 2026-10-15: a wild caster of roots, thorns, blight and beasts. Set 1 (two 
 |---|---|
 | **Stats** | Str 50, Int 50, Dex 15, End 30 (145 points) |
 | **Totals** | Health 664, Mana 345 (+13.8/s), Stamina 231 |
-| **Armor** | Barkhide set (stand-in: helm and chest Plate, gloves and pants Arcane): defense 15, Barrier 80 |
+| **Armor** | Barkhide set (Barkhide): defense 15, Barrier 80 |
 | **Weight / capacity** | 39 / 49 |
 | **Set 1** | Thornroot Cudgel + Thornroot Cudgel |
 | Specials | **Thorn Lash**, **Entangling Roots**, **Briar Ward** |

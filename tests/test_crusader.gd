@@ -199,7 +199,8 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 	_check(CRUSADER.armor() == [HELM, GAUNTLETS, TABARD, GREAVES], "wears the Templar set")
 	for piece in CRUSADER.armor():
 		_check(CRUSADER.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
-	_check(CRUSADER.total_defense() == 25 and CRUSADER.max_barrier() == 0, "25 defense, no Barrier")
+	_check(CRUSADER.total_defense() == 13 and CRUSADER.armor_health() == 75 and CRUSADER.max_barrier() == 0,
+		"13 defense and +75 Health, no Barrier")
 	_check(CRUSADER.equip_weight() <= r.carry_capacity(CRUSADER), "carries its gear (%d / %d)"
 		% [CRUSADER.equip_weight(), r.carry_capacity(CRUSADER)])
 
@@ -479,27 +480,37 @@ func test_templar_set_stats() -> void:
 	var pieces := [HELM, GAUNTLETS, TABARD, GREAVES]
 	var slots := [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS]
 	var defense := 0
+	var health := 0
+	var regen := 0
 	var weight := 0
 	for k in 4:
 		var piece: ArmorData = pieces[k]
 		_check(piece.slot == slots[k] and piece.rarity == ArmorData.Rarity.NORMAL, "%s slot and rarity" % piece.display_name)
-		_check(piece.armor_type == ArmorData.ArmorType.PLATE and piece.barrier == 0, "%s is Plate" % piece.display_name)
+		_check(piece.armor_type == ArmorData.ArmorType.TEMPLAR_MAIL and piece.barrier == 0,
+			"%s is Templar Mail" % piece.display_name)
 		defense += piece.defense
+		health += piece.health
+		regen += piece.health_regen_milli
 		weight += piece.weight
-	_check(defense == 25 and weight == 32, "25 defense for 32 weight (got %d, %d)" % [defense, weight])
+	# Half of a Plate and of a Vestments set at this weight.
+	_check(defense == 13 and health == 75 and regen == 5000 and weight == 32,
+		"13 defense, +75 Health, +5 a second for 32 weight (got %d, %d, %d, %d)" % [defense, health, regen, weight])
 	_check(TABARD.requirement > GREAVES.requirement and GREAVES.requirement > HELM.requirement
 		and HELM.requirement > GAUNTLETS.requirement, "the requirement grows with the weight")
-	# A light from the Fists into the Templar set: × 50 / 75.
+	# A heavy from the Morning Star into the Templar set: × 70 / 83.
 	var wearer: FighterStats = DUMMY.duplicate()
 	wearer.ai_attack_interval = 0
 	wearer.strength = 50
+	wearer.spirit = 50
+	wearer.health_regen_per_second = 0
 	wearer.helm = HELM
 	wearer.gloves = GAUNTLETS
 	wearer.chest = TABARD
 	wearer.pants = GREAVES
 	var weak: FighterStats = wearer.duplicate()
-	weak.strength = 0
-	_check(wearer.total_defense() == 25 and weak.total_defense() == 0, "no Strength, no defense")
+	weak.spirit = 0
+	_check(wearer.total_defense() == 13 and weak.total_defense() == 0 and weak.armor_health() == 0,
+		"it needs Spirit too")
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = STAR
 	player.off_hand = null
@@ -508,6 +519,7 @@ func test_templar_set_stats() -> void:
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	sim.add_fighter(wearer, Vector2i(60, 0), 4)
 	_run(sim, STAR.heavy_attack.startup + 2, {0: [_input("heavy"), null]})
-	var expected := STAR.attack_damage(STAR.heavy_attack) * CONFIG.defense_scale / (CONFIG.defense_scale + 25)
+	var expected := STAR.attack_damage(STAR.heavy_attack) * CONFIG.defense_scale / (CONFIG.defense_scale + 13)
 	var lost := sim.fighters[1].max_health() - sim.fighters[1].health()
-	_check(absi(lost - expected) <= 1, "the heavy deals about %d through the set (got %d)" % [expected, lost])
+	# Regeneration may already have won a point back.
+	_check(lost <= expected + 1 and lost >= expected - 2, "the heavy deals about %d through the set (got %d)" % [expected, lost])

@@ -198,7 +198,8 @@ func test_scholar_preset() -> void:
 		_check(p.meets_requirement(piece), "the Scholar meets %s's requirement" % piece.display_name)
 	_check(p.helm == ARMOR.helm and p.gloves == ARMOR.gloves and p.chest == ARMOR.chest and p.pants == ARMOR.pants,
 		"wears the Runescribe set")
-	_check(p.max_barrier() == 150 and p.total_defense() == 0, "150 Barrier, no defense")
+	_check(p.max_barrier() == 70 and p.armor_health() == 30 and p.total_defense() == 0,
+		"70 Barrier and +30 Health, no defense")
 
 
 # --- Litany Scroll (Scrolls) ---
@@ -435,23 +436,34 @@ func test_time_warp_rewinds() -> void:
 # --- Armor ---
 
 func test_runescribe_set_stats() -> void:
-	var expected := {"helm": [0, 10, 25, 1], "gloves": [1, 5, 15, 1], "chest": [2, 30, 70, 5], "pants": [3, 20, 40, 2]}
+	# Slot, requirement (Int and Spirit), Barrier, Health, Health regen, weight.
+	var expected := {"helm": [0, 10, 10, 6, 500, 1], "gloves": [1, 5, 5, 4, 250, 1],
+		"chest": [2, 30, 35, 12, 750, 5], "pants": [3, 20, 20, 8, 500, 2]}
 	var barrier := 0
+	var health := 0
+	var regen := 0
 	var weight := 0
 	for key in expected:
 		var piece: ArmorData = ARMOR[key]
 		var e: Array = expected[key]
-		_check(piece.slot == e[0] and piece.requirement == e[1] and piece.barrier == e[2] and piece.weight == e[3]
+		_check(piece.slot == e[0] and piece.requirement == e[1] and piece.barrier == e[2] and piece.health == e[3]
+			and piece.health_regen_milli == e[4] and piece.weight == e[5]
 			and piece.defense == 0 and piece.rarity == ArmorData.Rarity.NORMAL
-			and piece.armor_type == ArmorData.ArmorType.ARCANE, "%s stats" % piece.display_name)
+			and piece.armor_type == ArmorData.ArmorType.RUNECLOTH, "%s stats" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the Character tab" % piece.display_name)
 		barrier += piece.barrier
+		health += piece.health
+		regen += piece.health_regen_milli
 		weight += piece.weight
-	_check(barrier == 150 and weight == 9, "the set: 150 Barrier for 9 weight")
-	# Lighter than the Wizard's Arcane set (225 for 12). Intelligence 20 meets
-	# the cowl's requirement, not the robe's.
+	# Half of a light Arcane set (140) and of light Vestments (+60, +4 a second).
+	_check(barrier == 70 and health == 30 and regen == 2000 and weight == 9,
+		"the set: 70 Barrier, +30 Health and +2 a second for 9 weight")
+	# Intelligence and Spirit 20 meet the cowl's requirement, not the robe's;
+	# Intelligence alone meets neither.
 	var s: FighterStats = PLAYER.duplicate()
 	s.helm = ARMOR.helm
 	s.chest = ARMOR.chest
 	s.intelligence = 20
-	_check(s.max_barrier() == 25, "below the robe's requirement only the cowl counts")
+	_check(s.max_barrier() == 0, "Intelligence alone isn't enough")
+	s.spirit = 20
+	_check(s.max_barrier() == 10 and s.armor_health() == 6, "below the robe's requirement only the cowl counts")

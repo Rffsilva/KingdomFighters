@@ -344,7 +344,7 @@ Gatling: slash hitstun 17 covers the thrust's SF 11; the thrust's hitstun 26 cov
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
-- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Precision and gives **Glancing Blows** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (the mechanic is built 2026-10-16, no pure Vestments piece yet). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Brigandine, Shadowweave and Pilgrim Wraps are worn today. A piece below its requirement gives nothing. Untyped pieces (the leather set, the Iron Helm) have no requirement.
+- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Precision and gives **Glancing Blows** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (built 2026-10-16, the Dawn Vestments). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Every preset wears its own archetype's armor type (2026-10-16). A piece below its requirement gives nothing. Untyped pieces (the leather set, the Iron Helm) have no requirement.
 - **Proposed** stats (a first pass, to be changed):
   - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `50 / (50 + total defense)`, so it never reaches zero (50 is a variable, `SimConfig.defense_scale`; it was 100 before the 2026-10-14 balancing pass).
   - **Weight**: counts toward equip weight.
@@ -392,16 +392,16 @@ The full set gives a 225 Barrier for 12 weight (raised from 45 in the 2026-10-14
 
 These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle numbers. _Proposed_ (2026-10-13): each look has its own colors (see [art-style.md](art-style.md)).
 
-- **Templar set (Plate, Normal rarity)**: the Crusader preset's armor (2026-10-15): a flat-topped great helm with a cross visor, steel gauntlets, mail under a white tabard with a red cross, and mail chausses with steel shin plates. The Crusader's own armor type, **Templar Mail** (Str / Spirit: Armor + Health regeneration), isn't built yet: the set is **Plate as a stand-in** until it exists. Heavy-ish, between medium and heavy. **Proposed** numbers:
+- **Templar set (Templar Mail, Normal rarity)**: the Crusader preset's armor (2026-10-15): a flat-topped great helm with a cross visor, steel gauntlets, mail under a white tabard with a red cross, and mail chausses with steel shin plates. **Templar Mail** (Str / Spirit: Armor + Health regeneration) since 2026-10-16 (Plate as a stand-in before, 25 defense): each piece needs its requirement in **both Strength and Spirit** and gives half of a Plate set's defense and half of a Vestments set's Health and regeneration at its weight (between medium and heavy, about 2.5× light: Vestments +150 Health and +10 a second, **Proposed**). **Proposed** numbers:
 
-| Piece | Slot | Requires | Defense | Weight |
-|---|---|---|---|---|
-| Templar Great Helm | Helm | Str 15 | 5 | 6 |
-| Templar Gauntlets | Gloves | Str 10 | 3 | 4 |
-| Templar Tabard | Chest | Str 35 | 10 | 13 |
-| Templar Greaves | Pants | Str 25 | 7 | 9 |
+| Piece | Slot | Requires | Defense | Health | Health regen | Weight |
+|---|---|---|---|---|---|---|
+| Templar Great Helm | Helm | Str 15 / Spirit 15 | 3 | +15 | +1/s | 6 |
+| Templar Gauntlets | Gloves | Str 10 / Spirit 10 | 2 | +10 | +0.5/s | 4 |
+| Templar Tabard | Chest | Str 35 / Spirit 35 | 5 | +30 | +2/s | 13 |
+| Templar Greaves | Pants | Str 25 / Spirit 25 | 3 | +20 | +1.5/s | 9 |
 
-The full set gives 25 defense (about 33% less damage, 50 / 75) for 32 weight: a little lighter and weaker than the Warlord set.
+The full set gives 13 defense (about 16% less damage, 70 / 83), +75 Health and +5 Health a second for 32 weight.
 
 - **Gladiator set (Brigandine, Normal rarity)**: the Gladiator preset's arena armor (2026-10-15): a bronze galea with a red transverse crest, a segmented steel manica, a half-plate harness (a bronze chest plate, one layered pauldron, a red sash) and bronze greaves over leather pteruges. The **medium tier**. **Brigandine** (Str / Prec: Armor + Glancing Blows) since 2026-10-16 (Plate as a stand-in before, 20 defense): each piece needs its requirement in **both Strength and Precision** and gives half of a medium Plate set's defense and half of a medium Duelist set's Glancing Blows. **Proposed** numbers:
 
@@ -436,38 +436,38 @@ The full set gives 12% Glancing Blows, +30 Health and +2 Health a second for 8 w
 
 The full set gives 24% Glancing Blows for 8 weight, and no defense: a duelist dresses to move, and wins back what they lose by hitting back.
 
-- **Dawn Vestments (untyped, Normal rarity)**: the Cleric preset's armor, priestly vestments of the light-to-medium tier. **Untyped (`armor_type` NONE) as a stand-in**: the Cleric's own armor type, **Vestments** (Spirit, Health and regeneration), isn't built yet; the set moves to it once it exists. **Proposed** numbers (2026-10-15):
+- **Dawn Vestments (Vestments, Normal rarity)**: the Cleric preset's armor, priestly vestments of the light-to-medium tier. **Vestments** (Spirit: Health and Health regeneration) since 2026-10-16 (untyped with 17 defense before). About 1.7× the light tier (light Vestments +60 Health and +4 a second, **Proposed**), with regeneration kept a little lower since the Cleric already heals. **Proposed** numbers:
 
-| Piece | Slot | Defense | Weight |
-|---|---|---|---|
-| Mitre of the Dawn | Helm | 3 | 3 |
-| Votive Gloves | Gloves | 2 | 2 |
-| Chasuble of the Dawn | Chest | 7 | 8 |
-| Hallowed Cassock | Pants | 5 | 6 |
+| Piece | Slot | Requires | Health | Health regen | Weight |
+|---|---|---|---|---|---|
+| Mitre of the Dawn | Helm | Spirit 15 | +15 | +1/s | 3 |
+| Votive Gloves | Gloves | Spirit 10 | +10 | +0.5/s | 2 |
+| Chasuble of the Dawn | Chest | Spirit 35 | +45 | +2.5/s | 8 |
+| Hallowed Cassock | Pants | Spirit 25 | +30 | +2/s | 6 |
 
-The full set gives 17 defense (about 25% less damage, 50 / 67) for 19 weight: between leather (10 for 11) and the medium tier. Ivory cloth with gold trim, a crimson stole and a sun on the chest and mitre.
+The full set gives +100 Health and +6 Health a second for 19 weight, and no defense. Ivory cloth with gold trim, a crimson stole and a sun on the chest and mitre.
 
-- **Runescribe set (Arcane, Normal rarity)**: the Scholar preset's armor (2026-10-15): an ink-blue hooded robe with a parchment-lined collar, a sash of rolled scrolls and gold runes along the hem, ink-stained wraps and loose breeches. The Scholar's own armor type, **Runecloth** (Int / Spirit: Barrier + Health regeneration), isn't built, so this is **Arcane as a stand-in** (Intelligence, Barrier) until it exists. Light tier: less Barrier for less weight than the Arcane set. **Proposed** numbers:
+- **Runescribe set (Runecloth, Normal rarity)**: the Scholar preset's armor (2026-10-15): an ink-blue hooded robe with a parchment-lined collar, a sash of rolled scrolls and gold runes along the hem, ink-stained wraps and loose breeches. **Runecloth** (Int / Spirit: Barrier + Health regeneration) since 2026-10-16 (Arcane with a 150 Barrier before): each piece needs its requirement in **both Intelligence and Spirit** and gives half of a light Arcane set's Barrier (140) and half of light Vestments (+60 Health, +4 a second). **Proposed** numbers:
 
-| Piece | Slot | Requires | Barrier | Weight |
-|---|---|---|---|---|
-| Runescribe Cowl | Helm | Int 10 | 25 | 1 |
-| Inkbound Gloves | Gloves | Int 5 | 15 | 1 |
-| Runescribe Robe | Chest | Int 30 | 70 | 5 |
-| Runescribe Breeches | Pants | Int 20 | 40 | 2 |
-
-The full set gives a 150 Barrier for 9 weight, and no defense.
-
-- **Barkhide set (Normal rarity)**: the Druid preset's armor, bark plates, moss and antlers. **Barkhide** (Str / Int, Armor + Barrier) isn't built yet, so the set is a **stand-in** mixing the built types: the helm and chest are **Plate** (Strength, defense), the gloves and pants **Arcane** (Intelligence, Barrier). The set gives both defenses at about half the Warlord's and the Arcane set's strength. **Proposed** numbers (2026-10-15):
-
-| Piece | Type (stand-in) | Slot | Requires | Defense | Barrier | Weight |
+| Piece | Slot | Requires | Barrier | Health | Health regen | Weight |
 |---|---|---|---|---|---|---|
-| Antler Crown | Plate | Helm | Str 15 | 5 | | 6 |
-| Rootbound Gloves | Arcane | Gloves | Int 10 | | 30 | 1 |
-| Barkhide Hauberk | Plate | Chest | Str 35 | 10 | | 12 |
-| Mossweave Leggings | Arcane | Pants | Int 30 | | 50 | 4 |
+| Runescribe Cowl | Helm | Int 10 / Spirit 10 | 10 | +6 | +0.5/s | 1 |
+| Inkbound Gloves | Gloves | Int 5 / Spirit 5 | 5 | +4 | +0.25/s | 1 |
+| Runescribe Robe | Chest | Int 30 / Spirit 30 | 35 | +12 | +0.75/s | 5 |
+| Runescribe Breeches | Pants | Int 20 / Spirit 20 | 20 | +8 | +0.5/s | 2 |
 
-The full set gives 15 defense (about 23% less damage) and an 80 Barrier for 23 weight. Once Barkhide exists, each piece should give both at once and need both stats.
+The full set gives a 70 Barrier, +30 Health and +2 Health a second for 9 weight, and no defense.
+
+- **Barkhide set (Barkhide, Normal rarity)**: the Druid preset's armor, bark plates, moss and antlers. **Barkhide** (Str / Int: Armor + Barrier) since 2026-10-16 (before, the helm and chest were Plate and the gloves and pants Arcane): every piece now gives both and needs its requirement in **both Strength and Intelligence**. The totals stay the same: about half the Warlord's and the Arcane set's strength. **Proposed** numbers:
+
+| Piece | Slot | Requires | Defense | Barrier | Weight |
+|---|---|---|---|---|---|
+| Antler Crown | Helm | Str 15 / Int 15 | 3 | 15 | 6 |
+| Rootbound Gloves | Gloves | Str 10 / Int 10 | 2 | 10 | 1 |
+| Barkhide Hauberk | Chest | Str 35 / Int 35 | 6 | 30 | 12 |
+| Mossweave Leggings | Pants | Str 30 / Int 30 | 4 | 25 | 4 |
+
+The full set gives 15 defense (about 18% less damage, 70 / 85) and an 80 Barrier for 23 weight.
 
 - **Shadowweave set (Shadowweave, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. **Shadowweave** (Int / Prec: Barrier + Glancing Blows) since 2026-10-16 (Arcane with a 140 Barrier before), at the **light tier**: each piece needs its requirement in **both Intelligence and Precision**. Half of a light Arcane set (140 Barrier) and of the light Duelist set (24%) would be a 70 Barrier and 12%; Shadowweave gets **about 40% more of each** (the user, 2026-10-16), because Glancing Blows only turn **Health** damage gray, never what the Barrier soaks, so its two defenses don't work together the way the other hybrids' do. **Proposed** numbers:
 

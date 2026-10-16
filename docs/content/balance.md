@@ -414,14 +414,14 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Duelist's Fencing Gloves (Duelist, Normal) _Proposed_ | Duelist | Gloves | Prec 5 | | | 3% | | 1 |
 | Duelist's Doublet (Duelist, Normal) _Proposed_ | Duelist | Chest | Prec 30 | | | 10% | | 4 |
 | Duelist's Breeches (Duelist, Normal) _Proposed_ | Duelist | Pants | Prec 20 | | | 6% | | 2 |
-| Mitre of the Dawn (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Helm | | 3 | | | | 3 |
-| Votive Gloves (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Gloves | | 2 | | | | 2 |
-| Chasuble of the Dawn (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Chest | | 7 | | | | 8 |
-| Hallowed Cassock (Dawn Vestments, Normal) _Proposed_ | Untyped (Vestments stand-in) | Pants | | 5 | | | | 6 |
-| Runescribe Cowl (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Helm | Int 10 | | 25 | | | 1 |
-| Inkbound Gloves (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Gloves | Int 5 | | 15 | | | 1 |
-| Runescribe Robe (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Chest | Int 30 | | 70 | | | 5 |
-| Runescribe Breeches (Scholar, Normal) _Proposed_ | Arcane (stand-in for Runecloth) | Pants | Int 20 | | 40 | | | 2 |
+| Mitre of the Dawn (Dawn Vestments, Normal) _Proposed_ | Vestments | Helm | Spirit 15 | | | | +15 / +1/s | 3 |
+| Votive Gloves (Dawn Vestments, Normal) _Proposed_ | Vestments | Gloves | Spirit 10 | | | | +10 / +0.5/s | 2 |
+| Chasuble of the Dawn (Dawn Vestments, Normal) _Proposed_ | Vestments | Chest | Spirit 35 | | | | +45 / +2.5/s | 8 |
+| Hallowed Cassock (Dawn Vestments, Normal) _Proposed_ | Vestments | Pants | Spirit 25 | | | | +30 / +2/s | 6 |
+| Runescribe Cowl (Scholar, Normal) _Proposed_ | Runecloth | Helm | Int 10 / Spirit 10 | | 10 | | +6 / +0.5/s | 1 |
+| Inkbound Gloves (Scholar, Normal) _Proposed_ | Runecloth | Gloves | Int 5 / Spirit 5 | | 5 | | +4 / +0.25/s | 1 |
+| Runescribe Robe (Scholar, Normal) _Proposed_ | Runecloth | Chest | Int 30 / Spirit 30 | | 35 | | +12 / +0.75/s | 5 |
+| Runescribe Breeches (Scholar, Normal) _Proposed_ | Runecloth | Pants | Int 20 / Spirit 20 | | 20 | | +8 / +0.5/s | 2 |
 | Shadowweave Cowl (Shadowweave, Normal) _Proposed_ | Shadowweave | Helm | Int 10 / Prec 10 | | 15 | 3% | | 1 |
 | Shadowweave Wraps (Shadowweave, Normal) _Proposed_ | Shadowweave | Gloves | Int 5 / Prec 5 | | 10 | 2% | | 1 |
 | Shadowweave Coat (Shadowweave, Normal) _Proposed_ | Shadowweave | Chest | Int 30 / Prec 30 | | 45 | 7% | | 4 |
@@ -429,9 +429,10 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 
 - **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence; **Duelist** gives Glancing Blows and needs Precision; **Vestments** gives Health and Health regeneration and needs Spirit. A **hybrid** piece needs its requirement in both of its stats and gives both defenses at about half strength each (Shadowweave about 70% of each, to make up for Glancing Blows not counting what the Barrier soaks). A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).
-- **Glancing Blows tiers** (**Proposed**, 2026-10-16): a full light Duelist set 24%, medium about 32%, heavy 40%. **Vestments tiers** (**Proposed**, no pure piece built yet): a full light set +60 Health and +4 Health a second. Hybrids take half of each parent at their tier.
+- **Glancing Blows tiers** (**Proposed**, 2026-10-16): a full light Duelist set 24%, medium about 32%, heavy 40%. **Vestments tiers** (**Proposed**): a full light set +60 Health and +4 Health a second, scaling with weight like Plate (the Dawn Vestments, about 1.7×, give +100 and +6, a little less regeneration since the Cleric heals). Hybrids take half of each parent at their tier.
 - **Glancing Blows** rules (`StatRules`): gray health starts draining 60 ticks after the last hit that added to it, 40 Health a second; dealing damage turns 100% of it (after the target's armor) back into Health, up to the gray amount. Health regeneration and heals fill the gray part first.
 - **Balance check after the Glancing Blows armor** (2026-10-16, `balance_sim.gd -- 40`, duel win rates before → after): Assassin 65% → 66%, Fencer 61% → 60%, Monk 29% → 31%, **Gladiator 34% → 28%** (Brigandine halves its old Plate stand-in's 20 defense, and the AI doesn't press to win gray health back); everyone else within 2 points. Mean round lengths moved by 3 s or less.
+- **Balance check after the remaining sets** (2026-10-16, `balance_sim.gd -- 40 passive=0`, duel win rates before → after): **Crusader 57% → 76%**, **Cleric 49% → 64%** (Health regeneration outlasts chip damage; their rounds run 2 to 15 s longer), Scholar 47% → 37%, Druid 46% → 39%, Assassin 48% → 42%, Barbarian 59% → 54%, Gladiator 40% → 36%; the rest within 1 point. Not retuned yet: the user may rework Glancing Blows first.
 - **Barrier** rules (`StatRules`): refills after 240 ticks without damage, from empty to full in 120 ticks; the hit that breaks it passes 100% of the rest into Health.
 - Damage taken × `50 / (50 + total defense)` (`SimConfig.defense_scale`). The full leather set (10) cuts about 17%.
 - Slot weighting: **chest > pants > helm > gloves**.
@@ -474,14 +475,14 @@ Morning Stars sit between the War Hammer and the Greatmaul on every move. Scalin
 
 **Crusade** buff: 1200 frames, +1 poise, costs × 50%, +3 hit damage, refills Stamina. **Aegis of Flame** buff: 480 frames, +1 poise, +2 hit damage.
 
-| Piece | Type | Slot | Requires | Defense | Weight |
-|---|---|---|---|---|---|
-| Templar Great Helm (Templar, Normal) | Plate (stand-in for Templar Mail) | Helm | Str 15 | 5 | 6 |
-| Templar Gauntlets (Templar, Normal) | Plate | Gloves | Str 10 | 3 | 4 |
-| Templar Tabard (Templar, Normal) | Plate | Chest | Str 35 | 10 | 13 |
-| Templar Greaves (Templar, Normal) | Plate | Pants | Str 25 | 7 | 9 |
+| Piece | Type | Slot | Requires | Defense | Health | Health regen | Weight |
+|---|---|---|---|---|---|---|---|
+| Templar Great Helm (Templar, Normal) | Templar Mail | Helm | Str 15 / Spirit 15 | 3 | +15 | +1/s | 6 |
+| Templar Gauntlets (Templar, Normal) | Templar Mail | Gloves | Str 10 / Spirit 10 | 2 | +10 | +0.5/s | 4 |
+| Templar Tabard (Templar, Normal) | Templar Mail | Chest | Str 35 / Spirit 35 | 5 | +30 | +2/s | 13 |
+| Templar Greaves (Templar, Normal) | Templar Mail | Pants | Str 25 / Spirit 25 | 3 | +20 | +1.5/s | 9 |
 
-The Templar set: 25 defense for 32 weight, between the medium and heavy tiers.
+The Templar set (Templar Mail since 2026-10-16): 13 defense, +75 Health and +5 Health a second for 32 weight, between the medium and heavy tiers (Plate with 25 defense before).
 
 Balance smoke test (2026-10-15, `balance_sim.gd -- 10`): Barbarian vs Crusader 32 s (6 / 4), Wizard vs Crusader 38 s (0 / 10), Crusader mirror 32 s; no timeouts. The Crusader builds 6 to 10 bars a round (Spirit 50 raises gauge gain and capacity), about twice the others: watch it if Spirit builds feel Super-heavy.
 
@@ -568,12 +569,12 @@ The Druid's weapons, Skills and armor, for comparing later content against. Full
 
 Buffs: **Barkskin** 480 frames, +1 poise, movement 90%. **Bear Form** 600 frames, +1 poise, +3 damage per hit, movement 90%. **Wild Heart** 900 frames, +1 poise, costs × 50%, refills Stamina and Mana. **Alpha's Fury** 1200 frames, movement 125%, action speed 120%, +2 damage per hit.
 
-| Armor (Barkhide stand-in) | Type | Slot | Requires | Defense | Barrier | Weight |
+| Armor (Barkhide) | Type | Slot | Requires | Defense | Barrier | Weight |
 |---|---|---|---|---|---|---|
-| Antler Crown | Plate | Helm | Str 15 | 5 | | 6 |
-| Rootbound Gloves | Arcane | Gloves | Int 10 | | 30 | 1 |
-| Barkhide Hauberk | Plate | Chest | Str 35 | 10 | | 12 |
-| Mossweave Leggings | Arcane | Pants | Int 30 | | 50 | 4 |
+| Antler Crown | Barkhide | Helm | Str 15 / Int 15 | 3 | 15 | 6 |
+| Rootbound Gloves | Barkhide | Gloves | Str 10 / Int 10 | 2 | 10 | 1 |
+| Barkhide Hauberk | Barkhide | Chest | Str 35 / Int 35 | 6 | 30 | 12 |
+| Mossweave Leggings | Barkhide | Pants | Str 30 / Int 30 | 4 | 25 | 4 |
 
 Balance sim (20 rounds each, 2026-10-15): Barbarian vs Druid 35 s (12 / 8), Wizard vs Druid 42 s (the Druid wins 19 of 20, like the Barbarian against the Wizard), Druid mirror 38 s; against a passive target the Druid takes 41 to 45 s (the Wizard 39 to 43, the Barbarian 23 to 25). The first pass had a melee-range Thorn Lash, a fixed-spot Entangling Roots and a standing Briar Ward: the balance sim's random Specials whiffed so often that rounds against passive targets ran to 99 s, so the lash became a short vine projectile, the roots a ground wave and the ward a striding ring.
 

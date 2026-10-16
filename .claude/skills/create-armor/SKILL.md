@@ -26,12 +26,12 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 | Barbarian | Plate | Strength | Armor (`defense`) | Yes (`ArmorType.PLATE`, Warlord set) |
 | Wizard | Arcane | Intelligence | Barrier (`barrier`) | Yes (`ArmorType.ARCANE`, Arcane set) |
 | Fencer | Duelist | Precision | Glancing Blows | Yes (`ArmorType.DUELIST`, Duelist set) |
-| Cleric | Vestments | Spirit | Health and regeneration | Type only (`ArmorType.VESTMENTS`, no piece yet) |
+| Cleric | Vestments | Spirit | Health and regeneration | Yes (`ArmorType.VESTMENTS`, Dawn Vestments) |
 | Gladiator | Brigandine | Str / Prec | Armor + Glancing Blows | Yes (`ArmorType.BRIGANDINE`, Gladiator set) |
-| Crusader | Templar Mail | Str / Spirit | Armor + Health regeneration | Type only (`ArmorType.TEMPLAR_MAIL`; the Templar set is still Plate) |
-| Druid | Barkhide | Str / Int | Armor + Barrier | Type only (`ArmorType.BARKHIDE`; the Barkhide set still mixes Plate and Arcane) |
+| Crusader | Templar Mail | Str / Spirit | Armor + Health regeneration | Yes (`ArmorType.TEMPLAR_MAIL`, Templar set) |
+| Druid | Barkhide | Str / Int | Armor + Barrier | Yes (`ArmorType.BARKHIDE`, Barkhide set) |
 | Assassin | Shadowweave | Int / Prec | Barrier + Glancing Blows | Yes (`ArmorType.SHADOWWEAVE`, Shadowweave set) |
-| Scholar | Runecloth | Int / Spirit | Barrier + Health regeneration | Type only (`ArmorType.RUNECLOTH`; the Runescribe set is still Arcane) |
+| Scholar | Runecloth | Int / Spirit | Barrier + Health regeneration | Yes (`ArmorType.RUNECLOTH`, Runescribe set) |
 | Monk | Pilgrim Wraps | Prec / Spirit | Glancing Blows + Health regeneration | Yes (`ArmorType.PILGRIM_WRAPS`, Pilgrim set) |
 
   - Use the archetype or armor type the user names, or infer it from the look (plate and iron: Plate; robes and runes: Arcane) and say which.

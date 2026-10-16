@@ -474,10 +474,11 @@ func test_rebirth_of_the_grove_heals_and_blasts() -> void:
 # --- Armor ---
 
 func test_barkhide_set_gives_defense_and_barrier() -> void:
-	var expect := [[CROWN, ArmorData.Slot.HELM, ArmorData.ArmorType.PLATE, 15, 5, 0, 6],
-		[GLOVES, ArmorData.Slot.GLOVES, ArmorData.ArmorType.ARCANE, 10, 0, 30, 1],
-		[HAUBERK, ArmorData.Slot.CHEST, ArmorData.ArmorType.PLATE, 35, 10, 0, 12],
-		[LEGGINGS, ArmorData.Slot.PANTS, ArmorData.ArmorType.ARCANE, 30, 0, 50, 4]]
+	var barkhide := ArmorData.ArmorType.BARKHIDE
+	var expect := [[CROWN, ArmorData.Slot.HELM, barkhide, 15, 3, 15, 6],
+		[GLOVES, ArmorData.Slot.GLOVES, barkhide, 10, 2, 10, 1],
+		[HAUBERK, ArmorData.Slot.CHEST, barkhide, 35, 6, 30, 12],
+		[LEGGINGS, ArmorData.Slot.PANTS, barkhide, 30, 4, 25, 4]]
 	for e in expect:
 		var piece: ArmorData = e[0]
 		_check(piece.slot == e[1] and piece.armor_type == e[2] and piece.requirement == e[3]
@@ -485,14 +486,19 @@ func test_barkhide_set_gives_defense_and_barrier() -> void:
 			and piece.rarity == ArmorData.Rarity.NORMAL, "%s stats" % piece.display_name)
 		_check(DRUID.meets_requirement(piece), "the Druid meets %s's requirement" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the catalog" % piece.display_name)
-	_check(DRUID.total_defense() == 15, "15 defense from the Plate pieces (got %d)" % DRUID.total_defense())
-	_check(DRUID.max_barrier() == 80, "80 Barrier from the Arcane pieces (got %d)" % DRUID.max_barrier())
+	# Every piece gives both, and needs both Strength and Intelligence.
+	_check(DRUID.total_defense() == 15, "15 defense (got %d)" % DRUID.total_defense())
+	_check(DRUID.max_barrier() == 80, "80 Barrier (got %d)" % DRUID.max_barrier())
+	var half: FighterStats = DRUID.duplicate()
+	half.intelligence = 0
+	_check(half.total_defense() == 0 and half.max_barrier() == 0, "nothing with Strength alone")
 	# A strike lands softer on the Druid's bark: × 50 / (50 + 15).
 	var sim := _druid_sim(0, 10)
 	var player := sim.fighters[0]
 	player.stats.helm = CROWN
 	player.stats.chest = HAUBERK
 	player.stats.strength = 50
+	player.stats.intelligence = 50
 	var strike := DUMMY.weapon.light_attack
 	_run(sim, strike.startup + 2, {0: [null, _input("light", 4)]})
 	var raw := DUMMY.weapon.attack_damage(strike)

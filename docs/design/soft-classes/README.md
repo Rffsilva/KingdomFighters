@@ -75,5 +75,4 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 - The ten archetype presets (Barbarian, Wizard, Fencer, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk) are level 30 fighters built on these rules (see [skills.md](../skills.md)).
 
 **Not built yet**:
-- Pure Vestments pieces, and the Templar Mail, Barkhide and Runecloth hybrids as their own types (their presets still wear stand-ins; the mechanics exist since 2026-10-16).
 - Damage types, the hybrid weapon families, and any carry capacity penalty (equip weight is counted and shown only).
