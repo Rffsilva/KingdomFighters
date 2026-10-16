@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+[ext_resource type="Resource" path="res://data/supers/cyclone_ascension_finisher.tres" id="3_next"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 30
+intelligence = 30
+precision = 30
+spirit = 30
+dexterity = 30
+endurance = 30
+
+[resource]
+script = ExtResource("1_script")
+id = &"cyclone_ascension"
+display_name = "Cyclone Ascension"
+description = "Rises in a whirlwind of spinning kicks that hits everything around you six times, ending in a kick that sends the target flying."
+kind = 0
+startup = 8
+active = 30
+recovery = 0
+stamina_cost = 0
+damage = 5
+hitstun = 20
+blockstun = 10
+poise = 4
+hitstop = 3
+area_radius = 50
+push_distance = -2
+push_frames = 2
+rehit_interval = 5
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+move_distance = 40
+move_start = 8
+move_frames = 30
+invulnerable_from = 0
+invulnerable_frames = 38
+next_action = ExtResource("3_next")
+own_scaling = SubResource("StatScaling_1")

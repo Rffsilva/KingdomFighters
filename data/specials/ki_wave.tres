@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+[ext_resource type="Resource" path="res://data/specials/ki_wave_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/winded.tres" id="4_status"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 30
+intelligence = 30
+precision = 30
+spirit = 30
+dexterity = 30
+endurance = 30
+
+[resource]
+script = ExtResource("1_script")
+id = &"ki_wave"
+display_name = "Ki Wave"
+description = "Gathers your inner energy in both hands and pushes it out as a slow ball of ki that flies a long way and leaves whoever it hits winded."
+kind = 0
+startup = 15
+active = 2
+recovery = 17
+stamina_cost = 10
+damage = 11
+hitstun = 22
+blockstun = 10
+poise = 0
+hitstop = 10
+push_distance = 20
+push_frames = 6
+is_special = true
+mana_cost = 30
+projectile = ExtResource("2_projectile")
+hit_status = ExtResource("4_status")
+own_scaling = SubResource("StatScaling_1")

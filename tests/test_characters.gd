@@ -84,20 +84,41 @@ func _test_roll() -> void:
 			_check(skill.requirements_met(strong), "%s's requirements are met" % skill.display_name)
 		_check(distinct.size() == offer.size(), "no Skill twice in one offer")
 	# Only Skills whose requirements are met are offered: Str 10 meets Ground
-	# Slam and Stomp (Str 10) only, so the offer is those two.
+	# Slam and Stomp (Str 10) only, next to the Neutral body Skills, which
+	# require nothing.
 	var s := _stats(10, 0)
-	var offer := SkillOffers.roll(CATALOG.specials, s, known, 3, rng)
+	var with_needs: Array[ActionData] = []
+	for skill in CATALOG.specials:
+		if skill.has_requirements():
+			with_needs.append(skill)
+	var offer := SkillOffers.roll(with_needs, s, known, 3, rng)
 	var names := offer.map(func(a): return a.display_name)
 	_check(offer.size() == 2 and "Ground Slam" in names and "Stomp" in names,
 		"only Skills with their requirements met (%s)" % [names])
+	for n in 20:
+		for skill in SkillOffers.roll(CATALOG.specials, s, known, 3, rng):
+			_check(skill.requirements_met(s), "%s's requirements are met at Str 10" % skill.display_name)
 	# Known Skills aren't offered again.
 	var ground_slam: ActionData = offer[names.find("Ground Slam")]
 	known.append(ground_slam)
 	for n in 20:
 		_check(ground_slam not in SkillOffers.roll(CATALOG.specials, s, known, 3, rng), "known Skill left out")
-	# No points in a stat any Skill requires: nothing to offer.
-	_check(SkillOffers.roll(CATALOG.specials, _stats(0, 0, 0, 10), [], 3, rng).is_empty(),
-		"Endurance only: no offer")
+	# No points in a stat any Skill requires: the body Skills are still offered,
+	# so a level-up offer is never empty.
+	var endurance := _stats(0, 0, 0, 10)
+	var body := SkillOffers.roll(CATALOG.specials, endurance, [], 3, rng)
+	_check(body.size() == 3, "Endurance only: 3 body Specials offered (%d)" % body.size())
+	for skill in body:
+		_check(not skill.has_requirements(), "%s requires nothing" % skill.display_name)
+	_check(SkillOffers.roll(CATALOG.supers, endurance, [], 3, rng).size() == 3, "Endurance only: 3 Supers")
+	_check(SkillOffers.roll(CATALOG.ultimates, endurance, [], 3, rng).size() == 3, "Endurance only: 3 Ultimates")
+	# A Skill that requires nothing always weighs free_skill_weight (1).
+	var rules := StatRules.new()
+	for skill in body:
+		_check(SkillOffers.weight(skill, endurance, rules) == rules.free_skill_weight
+			and SkillOffers.weight(skill, strong, rules) == 1, "%s weighs 1" % skill.display_name)
+	rules.free_skill_weight = 5
+	_check(SkillOffers.weight(body[0], strong, rules) == 5, "free_skill_weight is data")
 
 
 func _test_unlocks() -> void:

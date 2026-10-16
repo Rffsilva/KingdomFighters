@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+[ext_resource type="Resource" path="res://data/statuses/dazed.tres" id="4_status"]
+[ext_resource type="Resource" path="res://data/supers/awakened.tres" id="6_contact_buff"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 30
+intelligence = 30
+precision = 30
+spirit = 30
+dexterity = 30
+endurance = 30
+
+[resource]
+script = ExtResource("1_script")
+id = &"inner_awakening"
+display_name = "Inner Awakening"
+description = "Releases your inner energy in a burst that blasts enemies around you away, dazed; if it touches one, you awaken: refilled Stamina and Mana, faster attacks and movement, more poise and cheaper costs for a long while."
+kind = 0
+startup = 12
+active = 6
+recovery = 20
+stamina_cost = 0
+damage = 14
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 10
+area_radius = 90
+push_distance = 90
+push_frames = 14
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+invulnerable_from = 0
+invulnerable_frames = 18
+hit_status = ExtResource("4_status")
+contact_buff = ExtResource("6_contact_buff")
+own_scaling = SubResource("StatScaling_1")

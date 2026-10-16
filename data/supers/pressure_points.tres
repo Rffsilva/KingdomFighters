@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+[ext_resource type="Resource" path="res://data/supers/pressure_points_finisher.tres" id="3_next"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 30
+intelligence = 30
+precision = 30
+spirit = 30
+dexterity = 30
+endurance = 30
+
+[resource]
+script = ExtResource("1_script")
+id = &"pressure_points"
+display_name = "Pressure Points"
+description = "Steps in with quick jabs to the target's pressure points, ending in a strike that binds them in place. Invulnerable at the start."
+kind = 0
+startup = 6
+active = 12
+recovery = 0
+stamina_cost = 0
+damage = 6
+hitstun = 18
+blockstun = 10
+poise = 3
+hitstop = 4
+reach = 30
+half_width = 14
+push_distance = -2
+push_frames = 2
+rehit_interval = 4
+super_cost = 1
+is_gauge_move = true
+move_distance = 30
+move_start = 0
+move_frames = 6
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 6
+next_action = ExtResource("3_next")
+own_scaling = SubResource("StatScaling_1")

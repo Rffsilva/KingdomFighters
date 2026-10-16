@@ -80,17 +80,18 @@ Each of the 10 damage types ([damage-types.md](soft-classes/damage-types.md)) ha
 
 - **Readability rule**: the **core** is bright and outlined in ink; the **glow** is translucent. Telegraphs (an SF windup, an area about to land) use the glow alone; the hit uses the core.
 - **Fire vs Holy** are close in hue: Fire is orange-red with ragged edges, Holy is yellow-gold with straight vertical shapes. Keep the shapes apart.
-- **Neutral** Skills (no type yet) use Blunt's colors.
+- **Neutral** Skills (no type yet) use Blunt's colors. The Neutral body Skills' ki (palms, ki balls, beams, auras) has a look of its own, **Ki** (#3ec9a7 / #e6fff8, a jade green), an art-only entry in `damage_type_colors`: not a damage type of the sim.
 
 ## Skill effects
 Every Skill has a **look** of its own, as data in the `EffectLooks` resource ([art/style/effects.tres](../../art/style/effects.tres), class in `scripts/game/effect_looks.gd`): its **damage type** (the colors above) and the **shape** of its projectile, ground strike or area. The arena view draws the shapes; the sim never reads this file.
 
 | Kind | Shapes |
 |---|---|
-| Flying projectiles (chest height) | `orb`, `fireball` (flames streaming back), `beam` (a trail to the shooter), `arrow`, `knife`, `axe` (spinning), `boulder`, `shard`, `missile` (a weaving comet), `spark`, `crescent` (a wave of wind, frost or light), `cloud` (spores), `vine`, `chain`, `spear` (also lances of light), `glyph`, `tornado` |
+| Flying projectiles (chest height) | `orb`, `fireball` (flames streaming back), `beam` (a trail to the shooter), `arrow`, `knife`, `axe` (spinning), `boulder`, `shard`, `missile` (a weaving comet), `spark`, `crescent` (a wave of wind, frost or light), `cloud` (spores), `vine`, `chain`, `spear` (also lances of light), `glyph`, `tornado`, `palm` (an open hand of force), `ki` (a ball of ki with a trailing wisp), `roar` (rolling sound waves) |
 | Ground projectiles (along the floor) | `roots`, `fissure` (a crack with rock spikes), `stampede` (spirit beasts), `crawl_rune` |
-| Strikes on a spot (speed 0) | `pillar` (a column of light), `rune` (a magic circle), `arrow_rain`, `meteor`, `lightning`, `flames`, `thorns` |
-| Areas around the user | `shockwave`, `quake` (cracks and rocks), `spin` (whirling blades), `nova` (rays and a flash), `vortex`, `frost` (ice crystals), `flames`, `thorns`, `bloom` (petals and leaves), `holy_light` (columns from the sky), `rune_ring`, `sky_bolts`, `meteor_shower`, `sky_lightning`, `clock` |
+| Strikes on a spot (speed 0) | `pillar` (a column of light), `rune` (a magic circle), `arrow_rain`, `meteor`, `lightning`, `flames`, `thorns`, `clap` (a booming burst of rings and rays) |
+| Areas around the user | `shockwave`, `quake` (cracks and rocks), `spin` (whirling blades), `nova` (rays and a flash), `vortex`, `frost` (ice crystals), `flames`, `thorns`, `bloom` (petals and leaves), `holy_light` (columns from the sky), `rune_ring`, `sky_bolts`, `meteor_shower`, `sky_lightning`, `clock`, `roar` (a shout's rings), `sweep` (a low arc along the floor), `chi` (rising ki motes and rings), `gale` (whirling wind of kicks) |
+| Unarmed blows (on the target, `melee_shapes`) | `fist` (a fist and impact lines), `palm` (an open hand), `kick` (an arc from the hip), `knee`, `crash` (a body blow's burst) |
 
 - A Skill's shape says **what it is** (a hatchet, a boulder, a clock face), its damage type says **what it's made of**. Two Skills share a shape only when they are the same kind of thing (two arrow volleys, two magic circles).
 - Pass-through dashes leave a streak in their colors: a zigzag for lightning, speed lines otherwise. A buff's aura takes its own entry in `buff_types`, else the damage type of the Skill of the same id.

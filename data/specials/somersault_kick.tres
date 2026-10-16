@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+[ext_resource type="Resource" path="res://data/statuses/winded.tres" id="4_status"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 30
+intelligence = 30
+precision = 30
+spirit = 30
+dexterity = 30
+endurance = 30
+
+[resource]
+script = ExtResource("1_script")
+id = &"somersault_kick"
+display_name = "Somersault Kick"
+description = "Flips backward with a rising kick, untouchable as it starts: a reversal that knocks attackers away, winded."
+kind = 0
+startup = 4
+active = 8
+recovery = 30
+stamina_cost = 14
+damage = 13
+hitstun = 30
+blockstun = 12
+poise = 1
+hitstop = 10
+reach = 26
+half_width = 18
+push_distance = 50
+push_frames = 10
+is_special = true
+mana_cost = 30
+move_distance = -30
+move_start = 4
+move_frames = 12
+invulnerable_from = 0
+invulnerable_frames = 6
+hit_status = ExtResource("4_status")
+own_scaling = SubResource("StatScaling_1")

@@ -189,6 +189,11 @@ func requirements() -> Array:
 	return out
 
 
+## Whether the Skill requires any stat (the Neutral body Skills don't).
+func has_requirements() -> bool:
+	return not requirements().is_empty()
+
+
 ## Whether `s` has the stats this Skill requires.
 func requirements_met(s: FighterStats) -> bool:
 	return (s.strength >= requires_strength and s.intelligence >= requires_intelligence

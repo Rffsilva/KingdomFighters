@@ -213,6 +213,7 @@ The Ritual Daggers are the fastest family (light SF and RF below the Fists'): th
 - Weight grows with size: light one-handers 1–4, one-handed weapons and shields 5–6, Colossal Weapons 14.
 - Every attack and typed Skill scales with the wielder's **Power**: both hands' scalings, stat-weighted (2026-10-16).
 - Neutral Skills that deal damage scale with their own `own_scaling` (Stomp, Boulder Toss, Rage Grab: Str 100); Neutral Skills without it don't scale.
+- The **Neutral body Skills** (punches, kicks, shouts, ki: [skills.md](../design/skills.md#neutral-body-skills-2026-10-16)) belong to no archetype: no requirements, `own_scaling` of 30 in every stat but Carry Weight (a third of a weapon's usual 100), damage set directly (`damage`), so they carry an early character and fall behind focused builds.
 
 ### Shields
 | | Round Shield | Soft range |
