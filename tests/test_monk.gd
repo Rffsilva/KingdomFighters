@@ -560,7 +560,7 @@ func test_pilgrim_set_stats() -> void:
 	_check(MONK.glancing_percent() == 12 and MONK.armor_health() == 30 and MONK.total_defense() == 0,
 		"12% Glancing Blows and +30 Health in all")
 	_check(MONK.health_regen_milli() == MONK.health_regen_per_second * 1000 + 2000, "+2 Health a second")
-	# Worn by the dummy: a Spirit Jab deals all its 8, and 12% of it turns gray.
+	# Worn by the dummy: a Spirit Jab deals all its 8, 12% of it staggered.
 	var sim := _sim(WRAPS, null, 5)
 	var dummy := sim.fighters[1]
 	for field in ["helm", "gloves", "chest", "pants", "precision", "spirit"]:
@@ -573,10 +573,9 @@ func test_pilgrim_set_stats() -> void:
 		if e.type == "hit" and e.target == 1:
 			dealt += e.damage
 	_check(dealt > 0 and dummy.max_health() - dummy.health() <= dealt, "the jab lands, no defense cuts it")
-	# Gray health still waits on its delay; regeneration fills it first.
-	var won_back := dummy.stats.health_regen_milli() * 30 / CombatSim.TICKS_PER_SECOND
-	_check(absi(dummy.gray_milli - (dealt * 1000 * 12 / 100 - won_back)) <= 1000,
-		"12%% of it turned gray, minus what regeneration won back (%d)" % dummy.gray_milli)
+	# Before the first Staggered tick: 12% of the jab is still pending.
+	_check(absi(dummy.stagger_milli - dealt * 1000 * 12 / 100) <= 1000,
+		"12%% of it is staggered (%d)" % dummy.stagger_milli)
 
 
 func test_monk_content_is_in_the_catalog() -> void:

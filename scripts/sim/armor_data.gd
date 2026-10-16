@@ -41,9 +41,9 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"preci
 ## Max Barrier it adds: a shield over Health that soaks damage and refills
 ## after a while without taking any (see StatRules, Barrier).
 @export var barrier := 0
-## Glancing Blows: percent of the Health damage taken that turns into gray
-## health, which decays but comes back as Health by dealing damage (see
-## StatRules, Glancing Blows).
+## Glancing Blows: percent of the Health damage from hits that becomes
+## Staggered damage instead, taken a share at a time and reduced by dealing
+## damage (see StatRules, Glancing Blows).
 @export var glancing_percent := 0
 ## Max Health it adds.
 @export var health := 0

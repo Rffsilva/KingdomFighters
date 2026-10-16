@@ -117,7 +117,7 @@ Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear
 How the 4 defenses ([defenses.md](soft-classes/defenses.md)) could show on the HUD and on the fighter:
 - **Armor**: a thin iron rim on the Health bar; hits on an armored fighter spark gray.
 - **Barrier**: a translucent violet-blue shell around the fighter, cracking as it takes damage; its own bar above Health. Built (2026-10-14): a violet band over the top of the Health bars (`ArtStyle.barrier`); the shell isn't drawn yet.
-- **Glancing Blows**: the lost Health stays as a pale **gray** segment that decays (like Bloodborne's rally), regained by hitting back.
+- **Glancing Blows**: Staggered damage still to come shows as a pale segment at the end of current Health (`ArtStyle.staggered`) with a "Staggered N" label; each tick pops a pale number.
 - **Health regeneration**: a soft gold pulse on the Health bar while it regenerates.
 
 ## Environment

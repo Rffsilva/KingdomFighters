@@ -434,7 +434,7 @@ The full set gives 12% Glancing Blows, +30 Health and +2 Health a second for 8 w
 | Duelist's Doublet | Chest | Prec 30 | 10% | 4 |
 | Duelist's Breeches | Pants | Prec 20 | 6% | 2 |
 
-The full set gives 24% Glancing Blows for 8 weight, and no defense: a duelist dresses to move, and wins back what they lose by hitting back.
+The full set gives 24% Glancing Blows for 8 weight, and no defense: a duelist dresses to move, and hitting back cancels damage still to come.
 
 - **Dawn Vestments (Vestments, Normal rarity)**: the Cleric preset's armor, priestly vestments of the light-to-medium tier. **Vestments** (Spirit: Health and Health regeneration) since 2026-10-16 (untyped with 17 defense before). About 1.7× the light tier (light Vestments +60 Health and +4 a second, **Proposed**), with regeneration kept a little lower since the Cleric already heals. **Proposed** numbers:
 
@@ -469,7 +469,7 @@ The full set gives a 70 Barrier, +30 Health and +2 Health a second for 9 weight,
 
 The full set gives 15 defense (about 18% less damage, 70 / 85) and an 80 Barrier for 23 weight.
 
-- **Shadowweave set (Shadowweave, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. **Shadowweave** (Int / Prec: Barrier + Glancing Blows) since 2026-10-16 (Arcane with a 140 Barrier before), at the **light tier**: each piece needs its requirement in **both Intelligence and Precision**. Half of a light Arcane set (140 Barrier) and of the light Duelist set (24%) would be a 70 Barrier and 12%; Shadowweave gets **about 40% more of each** (the user, 2026-10-16), because Glancing Blows only turn **Health** damage gray, never what the Barrier soaks, so its two defenses don't work together the way the other hybrids' do. **Proposed** numbers:
+- **Shadowweave set (Shadowweave, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. **Shadowweave** (Int / Prec: Barrier + Glancing Blows) since 2026-10-16 (Arcane with a 140 Barrier before), at the **light tier**: each piece needs its requirement in **both Intelligence and Precision**. Half of a light Arcane set (140 Barrier) and of the light Duelist set (24%) would be a 70 Barrier and 12%; Shadowweave gets **about 40% more of each** (the user, 2026-10-16), because Glancing Blows only stagger **Health** damage, never what the Barrier soaks, so its two defenses don't work together the way the other hybrids' do. **Proposed** numbers:
 
 | Piece | Slot | Requires | Barrier | Glancing Blows | Weight |
 |---|---|---|---|---|---|
