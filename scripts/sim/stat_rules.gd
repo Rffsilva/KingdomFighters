@@ -35,6 +35,10 @@ extends Resource
 @export var ultimate_every_levels := 10
 ## How many Skills each offer shows; the player picks one.
 @export var offer_choices := 3
+## Rerolls of an offer, for a character's whole life, per kind.
+@export var special_rerolls := 5
+@export var super_rerolls := 2
+@export var ultimate_rerolls := 1
 
 @export_group("Weapons")
 ## Two-handed weapons get this percent of their scalings (120 = +20%).

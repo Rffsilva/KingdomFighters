@@ -37,3 +37,15 @@ func save() -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify({"slots": out}, "\t"))
+
+
+## The saved characters as fighters for the Training Room and Versus (see
+## CharacterSheet.to_preset), slot order, empty slots skipped.
+static func playable(presets: Array[FighterStats], base: FighterStats = null, save_path := SAVE_PATH) -> Array[FighterStats]:
+	var roster := CharacterRoster.new(save_path)
+	roster.load_saved()
+	var out: Array[FighterStats] = []
+	for c in roster.slots:
+		if c:
+			out.append(c.to_preset(presets, base))
+	return out

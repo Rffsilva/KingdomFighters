@@ -1,5 +1,6 @@
 extends Node2D
-## Versus: a 1 vs 1 match. Side select, then character select (the presets),
+## Versus: a 1 vs 1 match. Side select, then character select (the presets,
+## then the characters made on the Characters screen),
 ## then the fight. Each side is played by its own controller, or by the AI
 ## when no controller took it. A match is played in rounds: a KO wins the
 ## round, and the first side to the round wins picked on side select takes
@@ -30,6 +31,8 @@ const END_DELAY := 120
 static var main_controller := InputBindings.KEYBOARD_CONTROLLER
 
 var setup: VersusSetup
+## The archetype presets, then the saved characters (CharacterRoster.playable).
+var presets: Array[FighterStats] = []
 var sim: CombatSim
 var view: ArenaView
 var touch: TouchControls
@@ -58,7 +61,9 @@ func _ready() -> void:
 	InputBindings.add_gamepad_ui_buttons()
 	var saved := InputBindings.new()
 	saved.load_saved()
-	setup = VersusSetup.new(main_controller, CATALOG.presets.size(), saved.gamepad_preset)
+	presets.assign(CATALOG.presets)
+	presets.append_array(CharacterRoster.playable(CATALOG.presets, PLAYER))
+	setup = VersusSetup.new(main_controller, presets.size(), saved.gamepad_preset)
 	view = ArenaView.new()
 	view.show_hitboxes = false
 	add_child(view)
@@ -70,7 +75,7 @@ func _ready() -> void:
 	touch.visible = false
 	select = VersusSelect.new()
 	select.setup = setup
-	select.presets = CATALOG.presets
+	select.presets = presets
 	select.finished.connect(_start_fight)
 	select.cancelled.connect(_to_main_menu)
 	add_child(select)
@@ -124,7 +129,7 @@ func _start_round(gauges: Array) -> void:
 	touch.visible = false
 	for side in VersusSetup.SIDES:
 		var stats: FighterStats = PLAYER.duplicate()
-		dress(stats, CATALOG.presets[setup.pick[side]])
+		dress(stats, presets[setup.pick[side]])
 		stats.refill_on_ko = false
 		var c := setup.controller_on(side)
 		if c == VersusSetup.NOBODY:

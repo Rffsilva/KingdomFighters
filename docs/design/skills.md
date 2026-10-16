@@ -27,7 +27,9 @@ The user's formula for which Skills appear in an offer (`scripts/game/skill_offe
 3. Going down the list, each Skill takes the next `weight` numbers: a first Skill of weight 20 holds 1 to 20, a second of weight 10 holds 21 to 30, and so on.
 4. Roll a number from 1 to the total; the Skill holding it is offered. Roll again without it until the offer has 3 (`StatRules.offer_choices`), so no Skill appears twice.
 
-**Proposed** (built): Skills whose requirements the character meets are rolled first; the rest of the list (weight above 0, requirements not met yet) only fills the offer when fewer than 3 qualify, so an early offer is never short. A character with no points in Strength, Intelligence, Precision, Spirit or Dexterity gets no offer. Rerolls aren't built yet.
+**Proposed** (built): Skills whose requirements the character meets are rolled first; the rest of the list (weight above 0, requirements not met yet) only fills the offer when fewer than 3 qualify, so an early offer is never short. A character with no points in Strength, Intelligence, Precision, Spirit or Dexterity gets no offer.
+
+**Rerolls** (built 2026-10-16): the table's counts, per kind, for the character's whole life (`StatRules.special_rerolls`, `super_rerolls`, `ultimate_rerolls`). A reroll replaces the offer with 3 Skills rolled the same way, leaving out the ones just shown (unless nothing else is left). **Proposed** (built): an offer is saved as soon as it is rolled, and a reroll as soon as it is spent, so leaving the level and coming back shows the same offer and doesn't give rerolls back.
 
 ## Mentoring
 - Each character can **be mentored once** (a variable). Mentoring makes a **specific Special, Super or Ultimate appear** in the student's next offer of that type.
