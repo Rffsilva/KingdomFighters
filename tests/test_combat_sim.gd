@@ -263,6 +263,7 @@ func _init() -> void:
 		test_titans_wrath_buffs_the_user_hit_or_miss,
 		test_diminishing_returns,
 		test_levels_raise_resources,
+		test_levels_stop_at_max_level,
 		test_intelligence_and_endurance_raise_resources,
 		test_strength_bonus_is_melee_only,
 		test_precision_cuts_stamina_and_extends_dodge_iframes,
@@ -3568,6 +3569,17 @@ func test_levels_raise_resources() -> void:
 		and f.max_stamina() == PLAYER.max_stamina + r.stamina_per_level * 29, "Mana and Stamina from levels")
 	_check(f.health() == f.max_health() and f.mana() == f.max_mana(), "starts full")
 	_check(_rules().carry_capacity(f.stats) == 20 + 29, "+1 carry capacity a level")
+
+
+func test_levels_stop_at_max_level() -> void:
+	var r := _rules()
+	_check(r.max_level == 30, "max level is 30")
+	var capped := _stat_sim({"level": 60}).fighters[0]
+	var top := _stat_sim({"level": r.max_level}).fighters[0]
+	_check(capped.max_health() == top.max_health() and capped.max_mana() == top.max_mana()
+		and capped.max_stamina() == top.max_stamina()
+		and r.carry_capacity(capped.stats) == r.carry_capacity(top.stats),
+		"levels past the max count as the max")
 
 
 func test_intelligence_and_endurance_raise_resources() -> void:
