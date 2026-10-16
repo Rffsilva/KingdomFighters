@@ -82,6 +82,21 @@ Each of the 10 damage types ([damage-types.md](soft-classes/damage-types.md)) ha
 - **Fire vs Holy** are close in hue: Fire is orange-red with ragged edges, Holy is yellow-gold with straight vertical shapes. Keep the shapes apart.
 - **Neutral** Skills (no type yet) use Blunt's colors.
 
+## Skill effects
+Every Skill has a **look** of its own, as data in the `EffectLooks` resource ([art/style/effects.tres](../../art/style/effects.tres), class in `scripts/game/effect_looks.gd`): its **damage type** (the colors above) and the **shape** of its projectile, ground strike or area. The arena view draws the shapes; the sim never reads this file.
+
+| Kind | Shapes |
+|---|---|
+| Flying projectiles (chest height) | `orb`, `fireball` (flames streaming back), `beam` (a trail to the shooter), `arrow`, `knife`, `axe` (spinning), `boulder`, `shard`, `missile` (a weaving comet), `spark`, `crescent` (a wave of wind, frost or light), `cloud` (spores), `vine`, `chain`, `spear` (also lances of light), `glyph`, `tornado` |
+| Ground projectiles (along the floor) | `roots`, `fissure` (a crack with rock spikes), `stampede` (spirit beasts), `crawl_rune` |
+| Strikes on a spot (speed 0) | `pillar` (a column of light), `rune` (a magic circle), `arrow_rain`, `meteor`, `lightning`, `flames`, `thorns` |
+| Areas around the user | `shockwave`, `quake` (cracks and rocks), `spin` (whirling blades), `nova` (rays and a flash), `vortex`, `frost` (ice crystals), `flames`, `thorns`, `bloom` (petals and leaves), `holy_light` (columns from the sky), `rune_ring`, `sky_bolts`, `meteor_shower`, `sky_lightning`, `clock` |
+
+- A Skill's shape says **what it is** (a hatchet, a boulder, a clock face), its damage type says **what it's made of**. Two Skills share a shape only when they are the same kind of thing (two arrow volleys, two magic circles).
+- Pass-through dashes leave a streak in their colors: a zigzag for lightning, speed lines otherwise. A buff's aura takes its own entry in `buff_types`, else the damage type of the Skill of the same id.
+- Spells that mark the floor (runes, columns of light, clocks, vortexes) show their reach as a faint ring while they charge in SF.
+- `tests/test_effect_looks.gd` checks that every Skill stage has a damage type and an arm motion, and that every projectile and area has a shape that fits its kind.
+
 ## Archetypes
 Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear, poses and effects lean into, so a fighter's build reads from their silhouette. Archetypes aren't classes: these are the looks of the gear and Skills a build tends to use.
 
@@ -147,5 +162,7 @@ Built (2026-10-13):
 
 - **New look (2026-10-14)**: the user asked for a complete new style, Cult of the Lamb with humans, short and wide fighters and much bigger weapons. Every sprite was redrawn (`tools/gen_placeholder_art.py`, rewritten): a big round head (54×46 px) with a mop of hair, a crown tuft, ears and a smile; a wide potato body (50 px at the belly); stubby legs that are mostly round shoes; short puffy arms with big mitten hands that close over the weapon's grip (the weapon is now drawn under the hand). The same height as before (about 90 px), about twice as wide. All armor redrawn to match: a kettle helm with a wide brim, a horned helm with big curling horns, a floppy wizard hat, a fur mantle that spills past the shoulders. Weapons are 1.5 to 2 times bigger, sized near their moves' reach. Thicker ink outlines and a shade crescent on every shape. Art is now drawn at 3x (`art_scale` 1/3). The shadow and team ring are drawn wider (`shadow_scale`), projectiles and arrows get an ink rim, and the overhead Health bar is wider. Follow-up (2026-10-15): with the sim unchanged, hits only landed with the sprites nearly touching, so the bodies in the sim were widened to match the sprites (`body_radius` 16 to 24) and the light attacks whose art reached furthest past their hitbox got longer reach (see the [decisions log](../decisions.md)).
 - Weapons and shield (2026-10-15, the user asked): weapons are where the eye goes and where the danger comes from, so every weapon is drawn 15% bigger (`WEAPON_SCALE`). The Round Shield is now a big Viking shield (64 px across, painted crimson and bone quarters, planks, a riveted iron rim and a domed boss), brought in front of the body while bashing or blocking so it reads from every facing.
+
+- **Skill effects review (2026-10-16, the user asked)**: many Skills reused the same orb, beam or ring, or a look that didn't match them. Every Skill now has its own look in `art/style/effects.tres` (see [Skill effects](#skill-effects)): 31 shapes for projectiles, strikes and areas, the missing damage types filled in (Earthquake, War Cry, Iron Skin, Bone Crusher, Titan's Wrath...), dash streaks in the dash's own colors, buff auras of Skill buffs in their Skill's colors. Arm motions that didn't fit were changed: Cataclysm and Titan's Wrath slam the ground, Spirit Stampede and Wrath of the Wild roar, Sanctuary of Light is a prayer, Forbidden Chapter raises the tome.
 
 Not built yet: family color swaps, archetype gear for the other 8 archetypes, environment art, the other defenses on the HUD (only the Barrier is shown), ink splashes, blinking.

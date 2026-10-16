@@ -1,0 +1,53 @@
+class_name EffectLooks
+extends Resource
+## What each action's effects look like, as data: its damage type (which sets
+## the colors, from the ArtStyle) and the shape of its projectile, ground
+## strike or area. Art only: the sim never reads this. Data in
+## art/style/effects.tres, see docs/design/art-style.md.
+
+## Shapes a projectile can be drawn as. Flying ones travel at chest height
+## (ground ones hug the floor); a projectile with speed 0 is a strike that
+## comes down on, or rises from, a spot.
+const FLYING_SHAPES := [&"orb", &"fireball", &"beam", &"arrow", &"knife", &"axe", &"boulder", &"shard",
+	&"missile", &"spark", &"crescent", &"cloud", &"vine", &"chain", &"spear", &"glyph", &"tornado"]
+const GROUND_SHAPES := [&"roots", &"fissure", &"stampede", &"crawl_rune"]
+const STRIKE_SHAPES := [&"pillar", &"rune", &"arrow_rain", &"meteor", &"lightning", &"flames", &"thorns"]
+## Shapes an area attack (area_radius) can be drawn as, around its user.
+const AREA_SHAPES := [&"shockwave", &"quake", &"spin", &"nova", &"vortex", &"frost", &"flames", &"thorns",
+	&"bloom", &"holy_light", &"rune_ring", &"sky_bolts", &"meteor_shower", &"sky_lightning", &"clock"]
+
+## Damage type of each action, by action id: blunt, slash, pierce, arcane,
+## holy, fire, nature, ice, sacred or lightning (keys of the ArtStyle's
+## damage_type_colors).
+@export var damage_types := {}
+## Shape of each action's projectile, by action id (see the shape lists above).
+@export var projectile_shapes := {}
+## Shape of each area attack, by action id.
+@export var area_shapes := {}
+## Aura of each buff, by buff id: a damage type or a buff color of the
+## ArtStyle. A buff not listed takes the damage type of the Skill of the same
+## id, else Rage's.
+@export var buff_types := {}
+## Look of each status effect, by status id: a damage type or a buff color.
+@export var status_types := {}
+
+
+func damage_type(action_id: StringName) -> StringName:
+	return damage_types.get(action_id, &"blunt")
+
+
+## Shape of a projectile: its own, else an orb (or a pillar for a strike).
+func projectile_shape(action_id: StringName, speed: int) -> StringName:
+	return projectile_shapes.get(action_id, &"orb" if speed > 0 else &"pillar")
+
+
+func area_shape(action_id: StringName) -> StringName:
+	return area_shapes.get(action_id, &"shockwave")
+
+
+func buff_type(buff_id: StringName) -> StringName:
+	return buff_types.get(buff_id, damage_types.get(buff_id, &"rage"))
+
+
+func status_type(status_id: StringName) -> StringName:
+	return status_types.get(status_id, &"rage")

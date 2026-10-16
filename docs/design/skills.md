@@ -394,7 +394,7 @@ New Skills in bold. Set 1 hunts: it drags targets into whip range and punishes w
 | **Heaven's Verdict** | 14 / 6 / 30 | 6 × 10 | A column of judgment **130 px ahead** (radius 60) for 36 frames, 6 hits; **on contact**, the **Zealous Fervor** buff: 20 s, attacks and Specials 20% faster, +3 holy damage a hit. | Spirit 60 |
 | **Requiem of Light** | 16 / 30 / 30 | 5 × 9 | Light floods a **huge area** around the Cleric (radius 130), hitting every 6 frames, pulling in (−8) and setting targets **Burning**. | Spirit 45 |
 
-Buff auras of Aegis of Faith, Hymn, Divine Grace and Zealous Fervor use the default look for now (a holy aura needs an entry in `BUFF_TYPES` in `arena_view.gd`).
+Buff auras of Aegis of Faith, Hymn, Divine Grace and Zealous Fervor are holy (`buff_types` in `art/style/effects.tres`).
 
 ### Scholar preset
 Added 2026-10-15: the **Scholar** (Intelligence / Spirit), a sage of tomes and scrolls who wins the long game: written wards, sacred runes, spells that arrive late, buffs, and a huge Super gauge (Spirit). Level 30, 145 points, **Proposed** like the other presets. Set 1 is the nimble scribe (two scrolls: bolts, a rune trap, a ward), set 2 the sage with the book (slow sigils, warding circles, Scripture and Time Warp).
