@@ -28,27 +28,28 @@ The **Tutorial** is the first entry of the main menu. It teaches every combat me
 | | **Defense** | | |
 | 10 | Dodge | Dodge through 2 strikes | Fists |
 | 11 | Dash attack | Dodge, then the medium at the end of the dodge | Fists |
-| 12 | Parry | Parry 3 strikes | Fists |
-| 13 | Counter a parry | Hit back while still immune from a parry | Fists |
-| 14 | Shield block | Block 3 strikes | War Hammer + Round Shield |
-| 15 | Guard counter | The guard counter after a block | War Hammer + Round Shield |
-| 16 | Guard dash | A dodge out of a block | War Hammer + Round Shield |
+| 12 | Dash cancel | A heavy that hits, canceled into a dodge | Fists |
+| 13 | Parry | Parry 3 strikes | Fists |
+| 14 | Counter a parry | Hit back while still immune from a parry | Fists |
+| 15 | Shield block | Block 3 strikes | War Hammer + Round Shield |
+| 16 | Guard counter | The guard counter after a block | War Hammer + Round Shield |
+| 17 | Guard dash | A dodge out of a block | War Hammer + Round Shield |
 | | **Skills** | | |
-| 17 | Specials and Mana | Fill Mana with weapon hits, then land Ground Slam | War Hammer |
-| 18 | Heavy into Special | A heavy canceled into a Special | War Hammer |
-| 19 | Projectiles | Parry a Fireball, then dodge through one | War Hammer |
-| 20 | Supers | Land Super 1 | War Hammer |
-| 21 | Super reversal | A strike passes through a starting Super | War Hammer |
-| 22 | Dodge into Super | A dodge canceled into a Super that lands | War Hammer |
-| 23 | Ultimate | Land the Ultimate | War Hammer |
-| 24 | Weapon swap | Swap sets, then land a set 2 Special | War Hammer / Greatmaul |
+| 18 | Specials and Mana | Fill Mana with weapon hits, then land Ground Slam | War Hammer |
+| 19 | Heavy into Special | A heavy canceled into a Special | War Hammer |
+| 20 | Projectiles | Parry a Fireball, then dodge through one | War Hammer |
+| 21 | Supers | Land Super 1 | War Hammer |
+| 22 | Super reversal | A strike passes through a starting Super | War Hammer |
+| 23 | Dodge into Super | A dodge canceled into a Super that lands | War Hammer |
+| 24 | Ultimate | Land the Ultimate | War Hammer |
+| 25 | Weapon swap | Swap sets, then land a set 2 Special | War Hammer / Greatmaul |
 | | **Poise and status effects** | | |
-| 25 | Poise | Combo a Champion (start with a medium) | Fists |
-| 26 | Slow | Chill the dummy (Rime Knife) | Kris + Censer Flail |
-| 27 | Root | Root the dummy, then dodge while rooted | Kris + Censer Flail |
-| 28 | Damage over time | Bleeding, Burning, then Poisoned | Kris + Censer Flail |
+| 26 | Poise | Combo a Champion (start with a medium) | Fists |
+| 27 | Slow | Chill the dummy (Rime Knife) | Kris + Censer Flail |
+| 28 | Root | Root the dummy, then dodge while rooted | Kris + Censer Flail |
+| 29 | Damage over time | Bleeding, Burning, then Poisoned | Kris + Censer Flail |
 | | **Final test** | | |
-| 29 | Final test | Defeat the Brigand (no demo) | War Hammer / Greatmaul |
+| 30 | Final test | Defeat the Brigand (no demo) | War Hammer / Greatmaul |
 
 The War Hammer fighter is the Barbarian preset (level 30) without its shield. The opponents are the training dummy (standing), a dummy with a Greatmaul swinging its slow heavy every 2.5 seconds (the dodge, parry, counter, block, guard counter, guard dash and Super reversal lessons, so the player has time to react), a dummy that throws Fireballs, one that casts Entangling Roots, and the Brigand's full AI.
 
