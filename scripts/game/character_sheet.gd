@@ -19,6 +19,12 @@ var stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 var specials: Array[ActionData] = []
 var supers: Array[ActionData] = []
 var ultimates: Array[ActionData] = []
+## Rerolls spent, per kind (Kind order).
+var rerolls_used: Array[int] = [0, 0, 0]
+## The offers rolled for `offer_level` and not answered yet, by kind: kept
+## so leaving a level halfway and coming back shows the same offers.
+var offer_level := 0
+var offers := {}
 
 
 func stat(key: StringName) -> int:
@@ -48,6 +54,34 @@ static func unlocks_at(lvl: int, rules: StatRules) -> Array[Kind]:
 	return out
 
 
+static func rerolls_for(kind: Kind, rules: StatRules) -> int:
+	return [rules.special_rerolls, rules.super_rerolls, rules.ultimate_rerolls][kind]
+
+
+func rerolls_left(kind: Kind, rules: StatRules) -> int:
+	return maxi(rerolls_for(kind, rules) - rerolls_used[kind], 0)
+
+
+## The offer of `kind` rolled for `lvl` and not answered yet (empty if none).
+func offer_for(lvl: int, kind: Kind) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	if offer_level == lvl:
+		out.assign(offers.get(kind, []))
+	return out
+
+
+func set_offer(lvl: int, kind: Kind, offer: Array[ActionData]) -> void:
+	if offer_level != lvl:
+		offers = {}
+		offer_level = lvl
+	offers[kind] = offer.duplicate()
+
+
+func clear_offers() -> void:
+	offers = {}
+	offer_level = 0
+
+
 func learned(kind: Kind) -> Array[ActionData]:
 	return [specials, supers, ultimates][kind]
 
@@ -71,6 +105,84 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 	return s
 
 
+## A ready-to-fight fighter for the Training Room and Versus: this
+## character's level, stats and learned Skills on top of `base`, with the
+## weapons and armor of the archetype preset closest to its combat stats
+## (`presets`). Each weapon set equips, in the order they were learned, the
+## learned Skills its weapons can use (Neutral ones always): 3 Specials, 2
+## Supers and an Ultimate. Set 2 takes the ones set 1 left first.
+func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> FighterStats:
+	var s := fighter_stats(base)
+	var gear := closest_preset(presets)
+	if gear:
+		for key in [&"weapon", &"off_hand", &"weapon_2", &"off_hand_2", &"helm", &"gloves", &"chest", &"pants"]:
+			s.set(key, gear.get(key))
+	s.specials = _equip(specials, 3, [s.weapon, s.off_hand], [])
+	s.supers = _equip(supers, 2, [s.weapon, s.off_hand], [])
+	s.ultimate = _first(_equip(ultimates, 1, [s.weapon, s.off_hand], []))
+	s.specials_2.clear()
+	s.supers_2.clear()
+	s.ultimate_2 = null
+	if s.weapon_2 or s.off_hand_2:
+		s.specials_2 = _equip(specials, 3, [s.weapon_2, s.off_hand_2], s.specials)
+		s.supers_2 = _equip(supers, 2, [s.weapon_2, s.off_hand_2], s.supers)
+		s.ultimate_2 = _first(_equip(ultimates, 1, [s.weapon_2, s.off_hand_2], [s.ultimate]))
+	return s
+
+
+## The preset whose share of Strength, Intelligence, Precision and Spirit
+## overlaps this character's the most (the first one on a tie or with no
+## combat stats).
+func closest_preset(presets: Array[FighterStats]) -> FighterStats:
+	var best: FighterStats = null
+	var best_score := -1
+	var mine := _combat_shares(stats[0], stats[1], stats[2], stats[3])
+	for p in presets:
+		var theirs := _combat_shares(p.strength, p.intelligence, p.precision, p.spirit)
+		var score := 0
+		for k in 4:
+			score += mini(mine[k], theirs[k])
+		if score > best_score:
+			best_score = score
+			best = p
+	return best
+
+
+## Each combat stat's share of their total, in thousandths.
+static func _combat_shares(a: int, b: int, c: int, d: int) -> Array[int]:
+	var total := a + b + c + d
+	if total == 0:
+		return [0, 0, 0, 0]
+	return [a * 1000 / total, b * 1000 / total, c * 1000 / total, d * 1000 / total]
+
+
+## Up to `count` of `skills` that `hands` can use, those not in `taken`
+## first, then the taken ones; padded with nulls.
+static func _equip(skills: Array[ActionData], count: int, hands: Array, taken: Array) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for pass_taken in [false, true]:
+		for a in skills:
+			if out.size() >= count:
+				break
+			if (a in taken) == pass_taken and a not in out and _usable(a, hands):
+				out.append(a)
+	out.resize(count)
+	return out
+
+
+static func _usable(a: ActionData, hands: Array) -> bool:
+	if a.required_class == ActionData.WeaponClass.NONE:
+		return true
+	for w in hands:
+		if w and w.has_type(a.required_class):
+			return true
+	return false
+
+
+static func _first(list: Array[ActionData]) -> ActionData:
+	return list[0] if not list.is_empty() else null
+
+
 func to_dict() -> Dictionary:
 	return {
 		"name": name,
@@ -79,6 +191,9 @@ func to_dict() -> Dictionary:
 		"specials": _paths(specials),
 		"supers": _paths(supers),
 		"ultimates": _paths(ultimates),
+		"rerolls_used": rerolls_used.duplicate(),
+		"offer_level": offer_level,
+		"offers": _offer_paths(),
 	}
 
 
@@ -92,7 +207,21 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	c.specials = _skills(d.get("specials", []))
 	c.supers = _skills(d.get("supers", []))
 	c.ultimates = _skills(d.get("ultimates", []))
+	var used: Array = d.get("rerolls_used", [])
+	for k in mini(used.size(), c.rerolls_used.size()):
+		c.rerolls_used[k] = int(used[k])
+	c.offer_level = int(d.get("offer_level", 0))
+	var saved_offers: Dictionary = d.get("offers", {})
+	for key in saved_offers:
+		c.offers[int(key)] = _skills(saved_offers[key])
 	return c
+
+
+func _offer_paths() -> Dictionary:
+	var out := {}
+	for kind in offers:
+		out[str(kind)] = _paths(offers[kind])
+	return out
 
 
 static func _paths(skills: Array[ActionData]) -> Array:

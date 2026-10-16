@@ -5,6 +5,7 @@ extends SceneTree
 
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const Screen := preload("res://scripts/game/characters_screen.gd")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const TEST_SAVE := "user://test_characters.json"
 
 var _failures: Array[String] = []
@@ -16,6 +17,7 @@ func _init() -> void:
 	_test_roll()
 	_test_unlocks()
 	_test_roster()
+	_test_to_preset()
 	_test_screen.call_deferred()
 
 
@@ -123,6 +125,96 @@ func _test_roster() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
 
+func _test_to_preset() -> void:
+	var by_name := {}
+	for p in CATALOG.presets:
+		by_name[p.display_name] = p
+	# A Strength / Intelligence character dresses like the Druid.
+	var c := CharacterSheet.new()
+	c.name = "Dru"
+	c.level = 12
+	c.stats = [25, 20, 0, 0, 5, 5, 0]
+	var thorn: ActionData = load("res://data/specials/thorn_lash.tres")
+	var pillar: ActionData = load("res://data/specials/holy_pillar.tres")
+	var arcane_orb: ActionData = load("res://data/specials/arcane_orb.tres")
+	c.specials = [thorn, pillar, arcane_orb]
+	var p := c.to_preset(CATALOG.presets, PLAYER)
+	var druid: FighterStats = by_name["Druid"]
+	_check(c.closest_preset(CATALOG.presets) == druid, "Str / Int is closest to the Druid")
+	_check(p.weapon == druid.weapon and p.chest == druid.chest, "the Druid's weapons and armor")
+	_check(p.display_name == "Dru" and p.level == 12 and p.strength == 25 and p.intelligence == 20,
+		"the character's name, level and stats")
+	_check(p.max_health == PLAYER.max_health, "the base fighter's numbers")
+	_check(p.learned_specials == c.specials, "learned Skills carried")
+	# Only Skills the set's weapons can use are equipped, in learned order.
+	for a in p.specials:
+		if a:
+			_check(a.required_class == ActionData.WeaponClass.NONE or p.weapon.has_type(a.required_class)
+				or (p.off_hand and p.off_hand.has_type(a.required_class)), "%s usable in set 1" % a.display_name)
+	_check(p.specials.size() == 3 and p.supers.size() == 2, "3 Special and 2 Super slots")
+	_check(p.specials[0] == thorn, "first learned usable Special in slot 1")
+	_check(pillar not in p.specials and pillar not in p.specials_2, "Holy Pillar left out: no Holy weapon")
+	# A Precision character dresses like the Fencer.
+	var f := CharacterSheet.new()
+	f.stats = [0, 0, 30, 0, 0, 0, 0]
+	_check(f.closest_preset(CATALOG.presets) == by_name["Fencer"], "Precision is closest to the Fencer")
+	# Saved characters show up for the Training Room and Versus.
+	var roster := CharacterRoster.new(TEST_SAVE)
+	roster.slots[2] = c
+	roster.save()
+	var playable := CharacterRoster.playable(CATALOG.presets, PLAYER, TEST_SAVE)
+	_check(playable.size() == 1 and playable[0].display_name == "Dru", "saved characters are playable")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+
+
+## Rerolls: a limited number per kind for the character's life, each
+## rolling Skills other than the ones shown; the offer and the spent rerolls
+## survive leaving the level halfway.
+func _test_rerolls(screen) -> void:
+	var r: StatRules = screen.rules
+	var c := CharacterSheet.new()
+	c.name = "Rex"
+	c.level = 2
+	c.stats = [5, 5, 0, 0, 0, 0, 0]
+	screen.roster.slots[1] = c
+	screen.roster.save()
+	screen._start_level(1)
+	while screen._points_left() > 0:
+		screen._change(0, 1, true)
+	screen._after_stats()
+	_check(screen._page == Screen.Page.OFFER, "level 3 offers a Special")
+	var first: Array[ActionData] = screen._offer.duplicate()
+	screen._reroll(CharacterSheet.Kind.SPECIAL)
+	var second: Array[ActionData] = screen._offer.duplicate()
+	_check(screen._draft.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == r.special_rerolls - 1, "a reroll is spent")
+	var overlap := 0
+	for a in second:
+		if a in first:
+			overlap += 1
+	_check(overlap == 0, "a reroll offers other Skills")
+	# Leave and come back: same offer, the reroll still spent.
+	screen._show_slots(1)
+	screen._start_level(1)
+	while screen._points_left() > 0:
+		screen._change(0, 1, true)
+	screen._after_stats()
+	_check(screen._offer == second, "the same offer after leaving the level")
+	_check(screen._draft.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == r.special_rerolls - 1,
+		"leaving doesn't give the reroll back")
+	for i in r.special_rerolls + 2:
+		screen._reroll(CharacterSheet.Kind.SPECIAL)
+	_check(screen._draft.rerolls_used[CharacterSheet.Kind.SPECIAL] == r.special_rerolls, "no more than the limit")
+	screen._picked(screen._offer[0])
+	var saved := CharacterRoster.new(TEST_SAVE)
+	saved.load_saved()
+	var back: CharacterSheet = saved.slots[1]
+	_check(back.level == 3 and back.specials.size() == 1, "level 3 saved with its Special")
+	_check(back.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == 0 and back.offers.is_empty(),
+		"rerolls spent and no offer left after the level")
+	screen.roster.slots[1] = null
+	screen.roster.save()
+
+
 ## Create a character in slot 1 and level it to 30, picking the first Skill
 ## of every offer.
 func _test_screen() -> void:
@@ -163,6 +255,7 @@ func _test_screen() -> void:
 			child.pressed.emit()
 	saved.load_saved()
 	_check(saved.slots[0] == null, "deleted slot is empty")
+	_test_rerolls(screen)
 	screen.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	_finish()

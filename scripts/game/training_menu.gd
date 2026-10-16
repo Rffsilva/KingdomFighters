@@ -234,9 +234,16 @@ func _build_presets_tab() -> Control:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 14)
 	scroll.add_child(column)
-	for p in TrainingRoom.CATALOG.presets:
+	var characters := CharacterRoster.playable(TrainingRoom.CATALOG.presets, TrainingRoom.PLAYER)
+	if not characters.is_empty():
+		var heading := _label("Your characters (from the Characters screen; weapons and armor from the closest archetype)")
+		heading.autowrap_mode = TextServer.AUTOWRAP_WORD
+		column.add_child(heading)
+	for p in characters + TrainingRoom.CATALOG.presets:
+		if p == TrainingRoom.CATALOG.presets[0] and not characters.is_empty():
+			column.add_child(_label("Archetype presets"))
 		var load := Button.new()
-		load.text = "Load the %s" % p.display_name
+		load.text = ("Load %s" if p in characters else "Load the %s") % p.display_name
 		load.custom_minimum_size = Vector2(0, 40)
 		load.pressed.connect(_load_preset.bind(p))
 		column.add_child(load)

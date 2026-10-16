@@ -3,8 +3,10 @@ extends Control
 ## a filled one Level up and Delete. A new character starts at level 1 and
 ## grows one level at a time: each level spends its stat points, then makes
 ## the level's Skill offers (a Special every 3 levels, a Super every 5, an
-## Ultimate every 10: SkillOffers rolls 3, the player picks 1). A level is
-## saved once it's done; leaving halfway drops that level.
+## Ultimate every 10: SkillOffers rolls 3, the player picks 1, or spends one
+## of the character's rerolls for 3 others). A level is saved once it's done;
+## leaving halfway drops that level, but its rolled offers and the rerolls
+## spent are kept, so coming back shows the same offers.
 ## Gamepad: D-pad or left stick to move, A to pick, B to go back. Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
@@ -274,8 +276,35 @@ func _next_offer() -> void:
 		_finish_level()
 		return
 	var kind: CharacterSheet.Kind = _pending[0]
+	_offer = _saved().offer_for(_draft.level, kind)
+	if _offer.is_empty():
+		_roll(kind, [])
+	_show_offer(kind)
+
+
+func _saved() -> CharacterSheet:
+	return roster.slots[_slot]
+
+
+## Rolls the offer of `kind`, leaving out `skip` too (the offer a reroll
+## replaces) unless that leaves nothing, and saves it on the character.
+func _roll(kind: CharacterSheet.Kind, skip: Array[ActionData]) -> void:
 	var s := _draft.fighter_stats()
-	_offer = SkillOffers.roll(_pool(kind), s, _draft.learned(kind), rules.offer_choices, rng)
+	var known: Array[ActionData] = _draft.learned(kind).duplicate()
+	known.append_array(skip)
+	_offer = SkillOffers.roll(_pool(kind), s, known, rules.offer_choices, rng)
+	if _offer.is_empty() and not skip.is_empty():
+		_offer = SkillOffers.roll(_pool(kind), s, _draft.learned(kind), rules.offer_choices, rng)
+	_saved().set_offer(_draft.level, kind, _offer)
+	roster.save()
+
+
+func _reroll(kind: CharacterSheet.Kind) -> void:
+	if _draft.rerolls_left(kind, rules) <= 0:
+		return
+	_draft.rerolls_used[kind] += 1
+	_saved().rerolls_used[kind] = _draft.rerolls_used[kind]
+	_roll(kind, _offer.duplicate())
 	_show_offer(kind)
 
 
@@ -296,6 +325,7 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 			kind_name)
 		_button(_body, "Continue", _picked.bind(null)).grab_focus()
 		return
+	var left := _draft.rerolls_left(kind, rules)
 	_text("Choose a %s. Offers are rolled from the %ss your stats can use, weighted by your points in the stats each one requires (%d in all)." % [
 		kind_name, kind_name, total])
 	var first: Button = null
@@ -308,6 +338,9 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		if first == null:
 			first = b
+	var reroll := _button(_body, "Reroll  (%d of %d %s rerolls left)" % [left,
+		CharacterSheet.rerolls_for(kind, rules), kind_name], _reroll.bind(kind))
+	reroll.disabled = left <= 0
 	_button(_body, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
 	first.grab_focus()
 
@@ -320,6 +353,7 @@ func _picked(skill: ActionData) -> void:
 
 
 func _finish_level() -> void:
+	_draft.clear_offers()
 	roster.slots[_slot] = _draft
 	roster.save()
 	if _draft.level >= rules.max_level:
@@ -363,7 +397,7 @@ func _button(parent: Control, text: String, on_press: Callable) -> Button:
 	return b
 
 
-static func _summary(c: CharacterSheet) -> String:
+func _summary(c: CharacterSheet) -> String:
 	var lines := PackedStringArray()
 	lines.append("%s, level %d" % [c.name, c.level])
 	var stats := PackedStringArray()
@@ -376,4 +410,8 @@ static func _summary(c: CharacterSheet) -> String:
 		if not skills.is_empty():
 			lines.append("%ss: %s" % [CharacterSheet.KIND_NAMES[kind],
 				", ".join(skills.map(func(a: ActionData): return a.display_name))])
+	var rerolls := PackedStringArray()
+	for kind in CharacterSheet.Kind.values():
+		rerolls.append("%d %s" % [c.rerolls_left(kind, rules), CharacterSheet.KIND_NAMES[kind]])
+	lines.append("Rerolls left: " + ", ".join(rerolls))
 	return "\n".join(lines)
