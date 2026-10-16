@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/feral_pounce_buff.tres" id="redo_feral_pounce_buff"]
 
 [resource]
 script = ExtResource("1_script")
@@ -11,14 +12,14 @@ startup = 8
 active = 5
 recovery = 20
 stamina_cost = 15
-damage_percent = 65
+damage_percent = 32
 hitstun = 28
 blockstun = 10
 poise = 1
 hitstop = 10
 reach = 28
 half_width = 22
-push_distance = 30
+push_distance = 15
 push_frames = 8
 move_distance = 110
 move_start = 2
@@ -26,7 +27,7 @@ move_frames = 10
 stop_on_contact = true
 required_class = 1
 is_special = true
-mana_cost = 25
+mana_cost = 35
 requires_strength = 15
 requires_intelligence = 10
-
+contact_buff = ExtResource("redo_feral_pounce_buff")

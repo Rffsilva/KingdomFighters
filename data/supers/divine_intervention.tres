@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/divine_grace.tres" id="2_self_buff"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,23 +10,24 @@ id = &"divine_intervention"
 display_name = "Divine Intervention"
 required_class = 3
 kind = 0
-startup = 10
+startup = 11
 active = 8
-recovery = 28
+recovery = 31
 stamina_cost = 0
-damage = 20
-hitstun = 40
+damage = 10
+hitstun = 43
 blockstun = 16
 hitstop = 16
 area_radius = 130
 heal = 20
-push_distance = 100
+push_distance = 120
 push_frames = 14
 self_buff = ExtResource("2_self_buff")
 poise = 4
 is_gauge_move = true
 super_cost = 3
 invulnerable_from = 0
-invulnerable_frames = 18
+invulnerable_frames = 19
 cancels_anything = true
 requires_spirit = 70
+hit_status = ExtResource("redo_burning")

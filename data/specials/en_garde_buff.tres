@@ -6,6 +6,6 @@
 script = ExtResource("1_script")
 id = &"en_garde"
 display_name = "En Garde"
-duration = 480
+duration = 720
 move_speed_percent = 115
 action_speed_percent = 120

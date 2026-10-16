@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/meteor_strike.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
+[ext_resource type="Resource" path="res://data/supers/meteor_buff.tres" id="redo_meteor_buff"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,20 +11,22 @@ id = &"meteor"
 display_name = "Meteor"
 required_class = 2
 kind = 0
-startup = 24
+startup = 22
 active = 8
-recovery = 26
+recovery = 24
 stamina_cost = 0
-damage = 40
-hitstun = 40
+damage = 20
+hitstun = 46
 blockstun = 16
 poise = 3
 hitstop = 16
 super_cost = 1
 is_gauge_move = true
 invulnerable_from = 0
-invulnerable_frames = 24
+invulnerable_frames = 22
 push_distance = 50
 push_frames = 10
 projectile = ExtResource("2_projectile")
 requires_intelligence = 45
+hit_status = ExtResource("redo_burning")
+contact_buff = ExtResource("redo_meteor_buff")

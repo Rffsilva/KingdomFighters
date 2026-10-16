@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"bear_form"
 display_name = "Bear Form"
-duration = 600
+duration = 750
 poise_bonus = 1
 move_speed_percent = 90
 hit_bonus_damage = 3

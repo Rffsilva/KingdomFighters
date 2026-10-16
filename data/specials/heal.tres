@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/heal_buff.tres" id="redo_heal_buff"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"heal"
 display_name = "Heal"
 kind = 0
-startup = 24
+startup = 19
 active = 4
-recovery = 24
+recovery = 19
 stamina_cost = 10
 damage = 0
 hitstun = 0
@@ -22,3 +23,4 @@ mana_cost = 40
 heal = 20
 no_hitbox = true
 requires_spirit = 10
+self_buff = ExtResource("redo_heal_buff")

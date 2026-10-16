@@ -6,6 +6,6 @@
 script = ExtResource("1_script")
 id = &"zealous_fervor"
 display_name = "Zealous Fervor"
-duration = 1200
+duration = 600
 action_speed_percent = 120
 hit_bonus_damage = 3

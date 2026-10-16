@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/heavens_verdict_column.tres" id="2_projectile"]
 [ext_resource type="Resource" path="res://data/supers/zealous_fervor.tres" id="3_contact_buff"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,12 +11,12 @@ id = &"heavens_verdict"
 display_name = "Heaven's Verdict"
 required_class = 3
 kind = 0
-startup = 14
+startup = 11
 active = 6
-recovery = 30
+recovery = 23
 stamina_cost = 0
-damage = 10
-hitstun = 30
+damage = 13
+hitstun = 26
 blockstun = 12
 hitstop = 4
 push_distance = 2
@@ -26,6 +27,7 @@ poise = 4
 is_gauge_move = true
 super_cost = 3
 invulnerable_from = 0
-invulnerable_frames = 20
+invulnerable_frames = 17
 cancels_anything = true
 requires_spirit = 60
+hit_status = ExtResource("redo_burning")

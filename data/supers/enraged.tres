@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"enraged"
 display_name = "Enraged"
-duration = 1200
+duration = 600
 poise_bonus = 1
 cost_percent = 25
 refill_stamina = true

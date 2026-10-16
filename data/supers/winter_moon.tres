@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/winter_moon_wave.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="redo_chilled"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,12 +14,12 @@ startup = 16
 active = 2
 recovery = 32
 stamina_cost = 0
-damage = 10
-hitstun = 24
+damage = 7
+hitstun = 30
 blockstun = 12
 poise = 3
 hitstop = 0
-push_distance = 30
+push_distance = 15
 push_frames = 4
 super_cost = 1
 is_gauge_move = true
@@ -27,3 +28,4 @@ invulnerable_frames = 16
 requires_intelligence = 40
 requires_precision = 30
 projectile = ExtResource("2_projectile")
+hit_status = ExtResource("redo_chilled")

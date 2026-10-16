@@ -36,7 +36,9 @@ The **budget** is the sum. If a score misreads the Skill (a judgment call the fo
 
 ## 3. Check the budget
 - **Within the category**: compare the budget with the other Skills of the same category in `skill-charts.md`. Supers should all sit around the same budget, and Ultimates too (they don't cost Mana; the Super gauge is their cost). A Special's budget can vary, but it pays for it: more budget means more Mana and Stamina and a higher requirement tier. Flag a Skill well above or below its peers and say what to trade (e.g. less Range for more Area).
-- **Within the archetype**: list the archetype's Skills of the same category with the new one, and their scores per axis. Each archetype should cover the axes evenly within each category: point out an axis it already leans on heavily (three long-range projectiles) or never touches, and whether the new Skill helps or hurts that balance.
+- **Mana** (hitting Specials, **Proposed** 2026-10-16): 10 + 0.75 × budget, rounded to 5, between 20 and 40. Buffs and heals keep their own Mana.
+- **CC**: pick the status from the archetype's own (the "Archetypes using it" column of the status table in [combat.md](../../../docs/design/combat.md#status-effects)); a new status is a new mechanic.
+- **Within the archetype**: list the archetype's Skills of the same category with the new one, and their scores per axis. Each archetype should cover the axes evenly within each category (its average star is under "Archetype averages" in `skill-charts.md`): point out an axis it already leans on heavily (three long-range projectiles) or never touches, and whether the new Skill helps or hurts that balance.
 
 ## 4. Propose
 Add to the category skill's proposal:

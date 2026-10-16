@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/boulder_toss_projectile.tres" id="2_projectile"]
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="redo_bleeding"]
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
@@ -13,19 +14,20 @@ script = ExtResource("1_script")
 id = &"boulder_toss"
 display_name = "Boulder Toss"
 kind = 0
-startup = 20
+startup = 24
 active = 2
-recovery = 22
+recovery = 27
 stamina_cost = 20
-damage = 20
-hitstun = 30
+damage = 27
+hitstun = 35
 blockstun = 12
 poise = 2
 hitstop = 14
-push_distance = 40
+push_distance = 35
 push_frames = 10
 is_special = true
-mana_cost = 30
+mana_cost = 35
 projectile = ExtResource("2_projectile")
 own_scaling = SubResource("StatScaling_1")
 requires_strength = 25
+hit_status = ExtResource("redo_bleeding")

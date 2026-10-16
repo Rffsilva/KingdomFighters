@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -8,12 +9,12 @@ id = &"starfall"
 display_name = "Starfall"
 required_class = 2
 kind = 0
-startup = 16
+startup = 15
 active = 36
-recovery = 30
+recovery = 27
 stamina_cost = 0
 damage = 9
-hitstun = 30
+hitstun = 27
 blockstun = 12
 poise = 4
 hitstop = 6
@@ -25,5 +26,6 @@ super_cost = 3
 is_gauge_move = true
 cancels_anything = true
 invulnerable_from = 0
-invulnerable_frames = 52
+invulnerable_frames = 51
 requires_intelligence = 65
+hit_status = ExtResource("redo_burning")

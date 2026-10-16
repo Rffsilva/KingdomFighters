@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/thunder_mantra_bolt.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="redo_staggered"]
+[ext_resource type="Resource" path="res://data/supers/thunder_mantra_buff.tres" id="redo_thunder_mantra_buff"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,12 +15,12 @@ startup = 20
 active = 6
 recovery = 28
 stamina_cost = 0
-damage = 36
-hitstun = 40
+damage = 18
+hitstun = 46
 blockstun = 16
 poise = 3
 hitstop = 16
-push_distance = 40
+push_distance = 25
 push_frames = 10
 projectile = ExtResource("2_projectile")
 super_cost = 1
@@ -27,3 +29,5 @@ invulnerable_from = 0
 invulnerable_frames = 20
 requires_precision = 20
 requires_spirit = 25
+hit_status = ExtResource("redo_staggered")
+contact_buff = ExtResource("redo_thunder_mantra_buff")

@@ -6,5 +6,5 @@
 script = ExtResource("1_script")
 id = &"inscribed_ward"
 display_name = "Inscribed Ward"
-duration = 480
+duration = 960
 poise_bonus = 1

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/crusade_buff.tres" id="2_buff"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="redo_burning"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,7 +14,7 @@ startup = 6
 active = 16
 recovery = 14
 stamina_cost = 0
-damage_percent = 160
+damage_percent = 87
 hitstun = 50
 blockstun = 20
 poise = 4
@@ -34,3 +35,4 @@ invulnerable_from = 0
 invulnerable_frames = 22
 requires_strength = 35
 requires_spirit = 35
+hit_status = ExtResource("redo_burning")

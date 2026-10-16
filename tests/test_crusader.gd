@@ -312,7 +312,7 @@ func test_censer_storm_hits_three_times_all_around() -> void:
 	sim.fighters[1].pos = Vector2i(-60, 0) * CombatSim.UNITS_PER_PX
 	var events := _run(sim, CENSER_STORM.total_frames() + 30, {0: [_input("b"), null]})
 	_check(_hits(events) == 3, "three hits behind the user (got %d)" % _hits(events))
-	_check(_lost(sim) == 3 * FLAIL.attack_damage(CENSER_STORM), "3 × %d" % FLAIL.attack_damage(CENSER_STORM))
+	_check(_lost(sim) - _dot(events) == 3 * FLAIL.attack_damage(CENSER_STORM), "3 × %d" % FLAIL.attack_damage(CENSER_STORM))
 
 
 func test_hallowed_embers_burn_a_spot_ahead() -> void:
@@ -331,8 +331,8 @@ func test_hallowed_embers_burn_a_spot_ahead() -> void:
 func test_falling_star_leaps_in() -> void:
 	var sim := _crusader_sim(150, 1)
 	var player := sim.fighters[0]
-	_run(sim, FALLING_STAR.total_frames() + FALLING_STAR.hitstop, {0: [_input("x"), null]})
-	_check(_lost(sim) == STAR.attack_damage(FALLING_STAR), "lands on a target 150 px away (lost %d)" % _lost(sim))
+	var events := _run(sim, FALLING_STAR.total_frames() + FALLING_STAR.hitstop, {0: [_input("x"), null]})
+	_check(_lost(sim) - _dot(events) == STAR.attack_damage(FALLING_STAR), "lands on a target 150 px away (lost %d)" % _lost(sim))
 	_check(player.pos.x >= 100 * CombatSim.UNITS_PER_PX, "leapt forward")
 
 
@@ -347,7 +347,7 @@ func test_zealots_fury_flurry_ends_in_a_finisher() -> void:
 	var final := events.filter(func(e): return e.type == "hit" and e.get("action", &"") == finisher.id).size()
 	_check(flurry == 6, "six flurry hits (got %d)" % flurry)
 	_check(final == 1, "then the finisher")
-	_check(_lost(sim) == 6 * FLAIL.attack_damage(ZEALOTS_FURY) + FLAIL.attack_damage(finisher),
+	_check(_lost(sim) - _dot(events) == 6 * FLAIL.attack_damage(ZEALOTS_FURY) + FLAIL.attack_damage(finisher),
 		"all damage (lost %d)" % _lost(sim))
 	_check(dummy.pos.x > 120 * CombatSim.UNITS_PER_PX, "the finisher throws it away")
 
@@ -407,8 +407,8 @@ func test_crusade_dashes_in_and_buffs_on_contact() -> void:
 	# The buff's burn adds damage to the next weapon attack.
 	_run(sim, 60)
 	var before := _lost(sim)
-	_run(sim, 30, {sim.tick: [_input("light"), null]})
-	_check(_lost(sim) - before == FLAIL.attack_damage(FLAIL.light_attack) + CRUSADE.contact_buff.hit_bonus_damage,
+	var light := _run(sim, 30, {sim.tick: [_input("light"), null]})
+	_check(_lost(sim) - before - _dot(light) == FLAIL.attack_damage(FLAIL.light_attack) + CRUSADE.contact_buff.hit_bonus_damage,
 		"a light burns for +%d" % CRUSADE.contact_buff.hit_bonus_damage)
 
 

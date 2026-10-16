@@ -1,30 +1,34 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="redo_bleeding"]
+[ext_resource type="Resource" path="res://data/specials/lunge_buff.tres" id="redo_lunge_buff"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"lunge"
 display_name = "Lunge"
 kind = 0
-startup = 8
+startup = 9
 active = 4
-recovery = 16
+recovery = 17
 stamina_cost = 12
-damage_percent = 100
-hitstun = 26
+damage_percent = 56
+hitstun = 27
 blockstun = 10
 poise = 1
 hitstop = 10
 required_class = 1
 is_special = true
-mana_cost = 20
+mana_cost = 35
 reach = 30
 half_width = 14
-push_distance = 10
+push_distance = 5
 push_frames = 6
 move_distance = 90
 move_start = 2
 move_frames = 8
 stop_on_contact = true
 requires_precision = 10
+hit_status = ExtResource("redo_bleeding")
+contact_buff = ExtResource("redo_lunge_buff")

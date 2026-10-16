@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+[ext_resource type="Resource" path="res://data/specials/stomp_buff.tres" id="redo_stomp_buff"]
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
@@ -12,19 +13,20 @@ script = ExtResource("1_script")
 id = &"stomp"
 display_name = "Stomp"
 kind = 0
-startup = 8
+startup = 10
 active = 3
-recovery = 16
+recovery = 20
 stamina_cost = 12
-damage = 10
-hitstun = 20
+damage = 14
+hitstun = 30
 blockstun = 8
 poise = 1
 hitstop = 10
 area_radius = 44
-push_distance = 30
+push_distance = 15
 push_frames = 8
 is_special = true
-mana_cost = 20
+mana_cost = 30
 own_scaling = SubResource("StatScaling_1")
 requires_strength = 10
+contact_buff = ExtResource("redo_stomp_buff")

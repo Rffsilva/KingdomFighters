@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/sacred_rebuke_buff.tres" id="redo_sacred_rebuke_buff"]
 
 [resource]
 script = ExtResource("1_script")
@@ -8,12 +9,12 @@ id = &"sacred_rebuke"
 display_name = "Sacred Rebuke"
 required_class = 3
 kind = 0
-startup = 5
+startup = 6
 active = 4
-recovery = 36
+recovery = 45
 stamina_cost = 15
-damage = 16
-hitstun = 30
+damage = 14
+hitstun = 39
 blockstun = 12
 poise = 1
 hitstop = 12
@@ -22,6 +23,7 @@ area_radius = 64
 push_distance = 80
 push_frames = 12
 invulnerable_from = 0
-invulnerable_frames = 5
+invulnerable_frames = 6
 is_special = true
 requires_spirit = 45
+contact_buff = ExtResource("redo_sacred_rebuke_buff")

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/wraith_veil.tres" id="2_contact_buff"]
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="redo_poisoned"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,7 +14,7 @@ startup = 6
 active = 14
 recovery = 14
 stamina_cost = 0
-damage_percent = 250
+damage_percent = 152
 hitstun = 52
 blockstun = 20
 poise = 4
@@ -34,3 +35,4 @@ invulnerable_frames = 20
 requires_intelligence = 30
 requires_precision = 40
 contact_buff = ExtResource("2_contact_buff")
+hit_status = ExtResource("redo_poisoned")

@@ -6,6 +6,6 @@
 script = ExtResource("1_script")
 id = &"aegis_of_flame"
 display_name = "Aegis of Flame"
-duration = 480
+duration = 960
 poise_bonus = 1
 hit_bonus_damage = 2

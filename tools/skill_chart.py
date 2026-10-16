@@ -217,10 +217,35 @@ def table(skills, key):
     return "\n".join(rows)
 
 
+def averages(skills):
+    """Each archetype's average score per axis, by category: the shape of its star."""
+    archetypes = []
+    for e in skills.values():
+        for name in e["archetypes"]:
+            if name not in archetypes:
+                archetypes.append(name)
+    out = []
+    for key, title in CATEGORIES:
+        out.append("**%s**\n" % title)
+        out.append("| Archetype | " + " | ".join(AXIS_NAMES[ax] for ax in AXES) + " |")
+        out.append("|" + "---|" * (len(AXES) + 1))
+        for name in archetypes:
+            xs = [e for e in skills.values() if e["cat"] == key and name in e["archetypes"]]
+            if xs:
+                out.append("| %s | " % name + " | ".join("%.1f" % (sum(e["scores"][ax] for e in xs) / len(xs)) for ax in AXES) + " |")
+        out.append("")
+    return "\n".join(out)
+
+
 def write_charts(skills):
     text = open(CHARTS).read()
     for key, title in CATEGORIES:
         text = re.sub(r"(## %s\n\n)(\|.*?\n)(?=\n## |\Z)" % title, lambda m: m.group(1) + table(skills, key) + "\n", text, flags=re.S)
+    head = "## Archetype averages\n\nEach archetype's average score on each axis, per category: the shape of its star. A balanced archetype has no axis near 0 and none far above the rest.\n\n"
+    if "## Archetype averages" in text:
+        text = re.sub(r"## Archetype averages\n.*?(?=\n## |\Z)", lambda m: head + averages(skills), text, flags=re.S)
+    else:
+        text = text.rstrip("\n") + "\n\n" + head + averages(skills)
     open(CHARTS, "w").write(text)
 
 

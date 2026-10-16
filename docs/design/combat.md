@@ -162,19 +162,23 @@ Built 2026-10-15 (the user: "the game is a bit slow").
 
 ## Status Effects (crowd control)
 Built 2026-10-15. Every number is **Proposed**. An attack, Skill or projectile can carry a **status effect** that it puts on whoever it **hits** (not on a block or a parry). It's data: a `BuffData` on the action's `hit_status`. A fighter has one status effect at a time; a new one replaces the old one. Status timers pause during hitstop like every timer, and a KO clears the effect.
-- **Slow**: moves and acts slower. Walking speed drops (Chilled: 60%), and attacks and Specials play their SF and RF slower (Chilled: 80% speed: one frame in five is held). AF frames are never stretched, like Dexterity and speed buffs.
-- **Root**: can't walk (turning still works). Attacks, Skills and the dodge still work, with their own movement, so a rooted fighter can still escape or fight back. After a root ends, the fighter is **immune to roots** for 90 frames (`SimConfig.root_immunity_frames`), so no one can be kept rooted (PvP).
+- **Slow** (Chilled, Staggered): moves and acts slower. Walking speed drops (Chilled: 60%), and attacks and Specials play their SF and RF slower (Chilled: 80% speed: one frame in five is held). AF frames are never stretched, like Dexterity and speed buffs.
+- **Root** (Rooted, and the longer Bound): can't walk (turning still works). Attacks, Skills and the dodge still work, with their own movement, so a rooted fighter can still escape or fight back. After a root ends, the fighter is **immune to roots** for 90 frames (`SimConfig.root_immunity_frames`), so no one can be kept rooted (PvP).
 - **Damage over time** (Burning, Poisoned, Bleeding): a little damage every few frames, after armor. No hitstun, no Super gauge, no Mana. It can KO.
 - **Higher ranks shake it off faster**: each rank above Normal cuts the duration by 30% (`SimConfig.status_rank_cut_percent`): Champion 70%, Elite 40%, Boss 10%. Players are Normal rank.
 - **Stun** (can't act) is planned, not built.
 
-| Status | Duration | Effect | On |
+| Status | Duration | Effect | Archetypes using it (2026-10-16) |
 |---|---|---|---|
-| Chilled (Slow) | 150 frames | Move 60%, attacks and Specials 80% | Rime Knife, Hoarfrost Sigil, Frost Crescent |
-| Rooted | 75 frames | Can't walk | Entangling Roots, Chains of Penance, Pinning Shot, Strangling Briars |
-| Burning | 120 frames | 2 damage every 20 frames (12) | Hallowed Embers, Burning Charge, Cleansing Fire |
-| Poisoned | 300 frames | 1 damage every 15 frames (20) | Blightspore |
-| Bleeding | 180 frames | 2 damage every 30 frames (12) | Crimson Gash, Reaping Hook |
+| Chilled (Slow) | 150 frames | Move 60%, attacks and Specials 80% | Wizard, Assassin, Scholar |
+| Staggered (Slow) | 120 frames | Move 50%, attacks and Specials 85% | Barbarian, Fencer, Gladiator, Monk |
+| Rooted | 75 frames | Can't walk | Wizard, Fencer, Cleric, Gladiator, Druid, Assassin, Scholar, Monk |
+| Bound (Root) | 150 frames | Can't walk | Cleric, Crusader, Scholar, Monk |
+| Burning | 120 frames | 2 damage every 20 frames (12) | Wizard, Cleric, Crusader, Assassin, Scholar, Monk |
+| Poisoned | 300 frames | 1 damage every 15 frames (20) | Druid, Assassin |
+| Bleeding | 180 frames | 2 damage every 30 frames (12) | Barbarian, Fencer, Gladiator, Crusader, Druid, Assassin |
+
+Which Skill carries which status is in the Skills' data (`hit_status`); [skill-charts.md](../content/skill-charts.md) scores each one's CC.
 
 The data is in `data/statuses/`. The arena tints a fighter toward the status's color with rising motes, draws a ring at a rooted fighter's feet, and pops up the status name and each tick of damage.
 

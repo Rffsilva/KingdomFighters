@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"titan"
 display_name = "Titan"
-duration = 900
+duration = 450
 poise_bonus = 2
 cost_percent = 50
 move_speed_percent = 115
