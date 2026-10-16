@@ -18,6 +18,7 @@ func _init() -> void:
 	_test_unlocks()
 	_test_roster()
 	_test_to_preset()
+	_test_weapons_and_code()
 	_test_screen.call_deferred()
 
 
@@ -167,6 +168,69 @@ func _test_to_preset() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
 
+func _test_weapons_and_code() -> void:
+	var r := StatRules.new()
+	var c := CharacterSheet.new()
+	c.name = "Wren"
+	c.level = 30
+	c.stats = [0, 60, 50, 0, 20, 15, 0]
+	c.specials = [load("res://data/specials/magic_missile.tres"), load("res://data/specials/lunge.tres")]
+	c.supers = [load("res://data/supers/arcane_barrage.tres")]
+	var weapons_by_name := {}
+	for w in CATALOG.weapons:
+		weapons_by_name[w.display_name] = w
+	var two_handed: WeaponData = null
+	var one_handed: WeaponData = null
+	for w in CATALOG.weapons:
+		if w.two_handed and two_handed == null:
+			two_handed = w
+		if not w.two_handed and not w.is_shield and one_handed == null:
+			one_handed = w
+	# Picked weapons replace the borrowed ones; an off hand next to a
+	# two-handed weapon is dropped.
+	c.weapons = [one_handed, one_handed, two_handed, one_handed]
+	c.weapons_chosen = true
+	var p := c.to_preset(CATALOG.presets, PLAYER)
+	_check(p.weapon == one_handed and p.off_hand == one_handed, "picked set 1 weapons")
+	_check(p.weapon_2 == two_handed and p.off_hand_2 == null, "two-handed set 2 drops its off hand")
+	_check(p.chest == c.closest_preset(CATALOG.presets).chest, "armor still from the closest archetype")
+	# The code carries everything the fight needs, and builds the same fighter.
+	var code := c.to_code()
+	var back := CharacterSheet.from_code(code, r)
+	_check(back != null and back.name == "Wren" and back.level == 30 and back.stats == c.stats, "code: name, level, stats")
+	_check(back != null and back.specials == c.specials and back.supers == c.supers, "code: Skills")
+	_check(back != null and back.weapons == c.weapons and back.weapons_chosen, "code: weapons")
+	var q := back.to_preset(CATALOG.presets, PLAYER)
+	for key in [&"weapon", &"off_hand", &"weapon_2", &"off_hand_2", &"chest", &"specials", &"supers", &"ultimate",
+			&"specials_2", &"supers_2", &"strength", &"intelligence", &"precision", &"level"]:
+		_check(p.get(key) == q.get(key), "both players build the same %s" % key)
+	# Bad or out-of-bounds codes are refused or clamped.
+	_check(CharacterSheet.from_code("not json", r) == null, "garbage refused")
+	var cheat := CharacterSheet.from_code(JSON.stringify({"name": "X", "level": 99, "stats": [500, 500, 0, 0, 0, 0, 0],
+		"specials": ["res://scripts/game/main_menu.gd", "user://evil.tres"]}), r)
+	_check(cheat.level == 30 and cheat.spent_points() <= 145, "level and stats clamped")
+	_check(cheat.specials.is_empty(), "only game data is loaded")
+	_test_online(c)
+
+
+## Online Versus: the other player's character arrives as a code, then its
+## pick (-1), and that side plays it.
+func _test_online(c: CharacterSheet) -> void:
+	var online = load("res://scenes/online_versus.tscn").instantiate()
+	root.add_child(online)
+	online.is_host = true
+	online._on_message("ctl", "C|" + c.to_code())
+	online._on_message("ctl", "P|-1|1|1")
+	var theirs: FighterStats = online.fighter_for(1)
+	_check(theirs.display_name == "Wren" and theirs.weapon_2 == c.weapons[2], "the opponent plays the character sent")
+	_check(online.ready_flags[1] and online.start_sets[1] == 1, "its pick, ready and weapon set")
+	_check(online._wire_pick(1) == -1, "a character is sent as -1")
+	# Back to a preset.
+	online._on_message("ctl", "P|2|0|0")
+	_check(online.fighter_for(1) == CATALOG.presets[2], "a preset again")
+	online.queue_free()
+
+
 ## Rerolls: a limited number per kind for the character's life, each
 ## rolling Skills other than the ones shown; the offer and the spent rerolls
 ## survive leaving the level halfway.
@@ -238,7 +302,12 @@ func _test_screen() -> void:
 			screen._picked(screen._offer[0] if not screen._offer.is_empty() else null)
 		else:
 			break
-	_check(screen._page == Screen.Page.DONE, "the run ends on the level 30 page")
+	_check(screen._page == Screen.Page.WEAPONS, "level 30 ends on the weapons page")
+	screen._cycle_weapon(0, 1)
+	var picked: WeaponData = screen._draft.weapons[0]
+	screen._confirm_weapons()
+	_check(screen._page == Screen.Page.DONE, "then the done page")
+	_check(screen.roster.slots[0].weapons_chosen and screen.roster.slots[0].weapons[0] == picked, "weapons saved")
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()
 	var c: CharacterSheet = saved.slots[0]

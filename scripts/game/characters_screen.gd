@@ -16,8 +16,9 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
+const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 
-enum Page { SLOTS, NAME, DELETE, STATS, OFFER, DONE }
+enum Page { SLOTS, NAME, DELETE, STATS, OFFER, WEAPONS, DONE }
 
 var roster := CharacterRoster.new()
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
@@ -87,8 +88,8 @@ func _input(event: InputEvent) -> void:
 	match _page:
 		Page.SLOTS:
 			get_tree().change_scene_to_file(MAIN_MENU)
-		Page.DONE:
-			_show_slots()
+		Page.DONE, Page.WEAPONS:
+			_show_slots(_slot)
 		_:
 			# Leaving a level halfway drops it: nothing is saved.
 			_show_slots()
@@ -125,13 +126,11 @@ func _show_slots(focus_slot := -1) -> void:
 		if c == null:
 			main = _button(buttons, "Create", func(): _show_name(slot))
 		else:
-			main = _button(buttons, "Level up", func(): _start_level(slot))
-			main.disabled = c.level >= rules.max_level
-			if main.disabled:
-				main.text = "Level %d" % rules.max_level
-			var delete := _button(buttons, "Delete", func(): _show_delete(slot))
-			if main.disabled:
-				main = delete
+			if c.level >= rules.max_level:
+				main = _button(buttons, "Weapons", func(): _open_weapons(slot))
+			else:
+				main = _button(buttons, "Level up", func(): _start_level(slot))
+			_button(buttons, "Delete", func(): _show_delete(slot))
 		if first == null:
 			first = main
 		if i == focus_slot:
@@ -357,9 +356,106 @@ func _finish_level() -> void:
 	roster.slots[_slot] = _draft
 	roster.save()
 	if _draft.level >= rules.max_level:
-		_show_done()
+		_open_weapons(_slot)
 	else:
 		_start_level(_slot)
+
+
+## Weapons, at the end of creation (and from a level 30 slot): each hand of
+## both weapon sets, starting from the picked ones, or the closest archetype
+## preset's.
+func _open_weapons(slot: int) -> void:
+	_slot = slot
+	_draft = CharacterSheet.from_dict(_saved().to_dict())
+	if not _draft.weapons_chosen:
+		var gear := _draft.closest_preset(CATALOG.presets)
+		for k in CharacterSheet.WEAPON_KEYS.size():
+			_draft.weapons[k] = gear.get(CharacterSheet.WEAPON_KEYS[k]) if gear else null
+	_show_weapons()
+
+
+const HAND_NAMES := ["Set 1 main hand", "Set 1 off hand", "Set 2 main hand", "Set 2 off hand"]
+
+
+## The weapons a hand can hold: any but a shield in a main hand, a
+## one-handed weapon or a shield in an off hand; null is empty.
+static func hand_choices(hand: int) -> Array:
+	var out: Array = [null]
+	for w in CATALOG.weapons:
+		if (hand % 2 == 0 and not w.is_shield) or (hand % 2 == 1 and not w.two_handed):
+			out.append(w)
+	return out
+
+
+func _show_weapons(focus_hand := 0, focus_next := true) -> void:
+	_start_page(Page.WEAPONS, "%s: weapons" % _draft.name)
+	_text("Choose the weapons of both weapon sets (RT + LT switches in a fight). Each set equips the Skills its weapons can use. Armor comes from the closest archetype.")
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 6)
+	_body.add_child(grid)
+	var focus: Button = null
+	for hand in HAND_NAMES.size():
+		var label := Label.new()
+		label.text = HAND_NAMES[hand]
+		label.custom_minimum_size = Vector2(190, 0)
+		grid.add_child(label)
+		var main: WeaponData = _draft.weapons[hand - hand % 2]
+		var blocked := hand % 2 == 1 and main != null and main.two_handed
+		var prev := _button(grid, "<", _cycle_weapon.bind(hand, -1))
+		prev.custom_minimum_size = Vector2(56, 44)
+		var value := Label.new()
+		var w: WeaponData = _draft.weapons[hand]
+		value.text = "(two-handed main hand)" if blocked else _weapon_text(w)
+		value.custom_minimum_size = Vector2(380, 0)
+		grid.add_child(value)
+		var next := _button(grid, ">", _cycle_weapon.bind(hand, 1))
+		next.custom_minimum_size = Vector2(56, 44)
+		prev.disabled = blocked
+		next.disabled = blocked
+		if hand == focus_hand:
+			focus = next if focus_next else prev
+	_text(_loadout_text(_draft.to_preset(CATALOG.presets, BASE)))
+	var confirm := _button(_body, "Confirm weapons", _confirm_weapons)
+	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
+	(focus if focus and not focus.disabled else confirm).grab_focus()
+
+
+func _cycle_weapon(hand: int, step: int) -> void:
+	var choices := hand_choices(hand)
+	var i := maxi(choices.find(_draft.weapons[hand]), 0)
+	_draft.weapons[hand] = choices[posmod(i + step, choices.size())]
+	_show_weapons(hand, step > 0)
+
+
+func _confirm_weapons() -> void:
+	_draft.weapons_chosen = true
+	roster.slots[_slot] = _draft
+	roster.save()
+	_show_done()
+
+
+static func _weapon_text(w: WeaponData) -> String:
+	if w == null:
+		return "Empty"
+	return "%s  (%s%s)" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else ""]
+
+
+## What each weapon set equips with these weapons.
+static func _loadout_text(p: FighterStats) -> String:
+	var lines := PackedStringArray()
+	for set in 2:
+		var specials: Array[ActionData] = p.specials if set == 0 else p.specials_2
+		var supers: Array[ActionData] = p.supers if set == 0 else p.supers_2
+		var ultimate: ActionData = p.ultimate if set == 0 else p.ultimate_2
+		var names := PackedStringArray()
+		for a in specials + supers + [ultimate]:
+			if a:
+				names.append(a.display_name)
+		lines.append("%s equips: %s" % [VersusSelectScript.weapon_set_name(p, set),
+			", ".join(names) if not names.is_empty() else "no Skills"])
+	return "\n".join(lines)
 
 
 func _show_done() -> void:

@@ -25,6 +25,15 @@ var rerolls_used: Array[int] = [0, 0, 0]
 ## so leaving a level halfway and coming back shows the same offers.
 var offer_level := 0
 var offers := {}
+## The weapons picked at the end of creation: set 1 main and off hand, set 2
+## main and off hand (null = empty). Until they're picked
+## (`weapons_chosen`), the closest archetype preset's are used.
+var weapons: Array[WeaponData] = [null, null, null, null]
+var weapons_chosen := false
+
+const WEAPON_KEYS := [&"weapon", &"off_hand", &"weapon_2", &"off_hand_2"]
+## Only resources from here are loaded from a saved or received character.
+const DATA_PREFIX := "res://data/"
 
 
 func stat(key: StringName) -> int:
@@ -106,9 +115,10 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 
 
 ## A ready-to-fight fighter for the Training Room and Versus: this
-## character's level, stats and learned Skills on top of `base`, with the
-## weapons and armor of the archetype preset closest to its combat stats
-## (`presets`). Each weapon set equips, in the order they were learned, the
+## character's level, stats and learned Skills on top of `base`, with its
+## picked weapons and the armor of the archetype preset closest to its
+## combat stats (`presets`; that preset's weapons too until weapons are
+## picked). Each weapon set equips, in the order they were learned, the
 ## learned Skills its weapons can use (Neutral ones always): 3 Specials, 2
 ## Supers and an Ultimate. Set 2 takes the ones set 1 left first.
 func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> FighterStats:
@@ -117,6 +127,14 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 	if gear:
 		for key in [&"weapon", &"off_hand", &"weapon_2", &"off_hand_2", &"helm", &"gloves", &"chest", &"pants"]:
 			s.set(key, gear.get(key))
+	if weapons_chosen:
+		for k in WEAPON_KEYS.size():
+			s.set(WEAPON_KEYS[k], weapons[k])
+	# An off hand next to a two-handed weapon is ignored.
+	if s.weapon and s.weapon.two_handed:
+		s.off_hand = null
+	if s.weapon_2 and s.weapon_2.two_handed:
+		s.off_hand_2 = null
 	s.specials = _equip(specials, 3, [s.weapon, s.off_hand], [])
 	s.supers = _equip(supers, 2, [s.weapon, s.off_hand], [])
 	s.ultimate = _first(_equip(ultimates, 1, [s.weapon, s.off_hand], []))
@@ -194,6 +212,8 @@ func to_dict() -> Dictionary:
 		"rerolls_used": rerolls_used.duplicate(),
 		"offer_level": offer_level,
 		"offers": _offer_paths(),
+		"weapons": weapons.map(func(w: WeaponData): return w.resource_path if w else ""),
+		"weapons_chosen": weapons_chosen,
 	}
 
 
@@ -214,6 +234,38 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	var saved_offers: Dictionary = d.get("offers", {})
 	for key in saved_offers:
 		c.offers[int(key)] = _skills(saved_offers[key])
+	var saved_weapons: Array = d.get("weapons", [])
+	for k in mini(saved_weapons.size(), c.weapons.size()):
+		c.weapons[k] = _load(str(saved_weapons[k])) as WeaponData
+	c.weapons_chosen = bool(d.get("weapons_chosen", false))
+	return c
+
+
+## The character as one line of text, to send to the other player in
+## Online Versus: name, level, stats, learned Skills and weapons (not the
+## rerolls or pending offers).
+func to_code() -> String:
+	var d := to_dict()
+	d.erase("rerolls_used")
+	d.erase("offer_level")
+	d.erase("offers")
+	return JSON.stringify(d)
+
+
+## A character from to_code's text, or null if it isn't one. Levels and
+## stats are clamped to what a character can have.
+static func from_code(code: String, rules: StatRules) -> CharacterSheet:
+	var json := JSON.new()
+	if json.parse(code) != OK or not json.data is Dictionary:
+		return null
+	var d: Dictionary = json.data
+	var c := from_dict(d)
+	c.name = c.name.left(24)
+	c.level = clampi(c.level, 1, rules.max_level)
+	var budget := points_at(c.level, rules)
+	for k in c.stats.size():
+		c.stats[k] = clampi(c.stats[k], 0, budget)
+		budget -= c.stats[k]
 	return c
 
 
@@ -232,8 +284,14 @@ static func _paths(skills: Array[ActionData]) -> Array:
 static func _skills(paths: Array) -> Array[ActionData]:
 	var out: Array[ActionData] = []
 	for p in paths:
-		if ResourceLoader.exists(str(p)):
-			var a := load(str(p)) as ActionData
-			if a:
-				out.append(a)
+		var a := _load(str(p)) as ActionData
+		if a:
+			out.append(a)
 	return out
+
+
+## The game data resource at `path`, or null if it's not one.
+static func _load(path: String) -> Resource:
+	if not path.begins_with(DATA_PREFIX) or not path.ends_with(".tres") or ".." in path:
+		return null
+	return load(path) if ResourceLoader.exists(path) else null
