@@ -4,7 +4,7 @@ Every Skill's **star chart** values (see the [Skill design guide](../design/skil
 
 Axes: **Dmg** Damage, **Cast** Cast time, **Rng** Range, **Area**, **Hit** Hitstun, **CC**, **Disp** Displacement, **Util** Utility, **Poise** (Specials only). **Budget** is the sum.
 
-Scale (**Proposed**, see the guide's open questions): each axis is 0 to 10; Poise is light 1, medium 3, heavy 5 (medium 3 is from the guide's beam example).
+Scale: each axis is 0 to 10 (**Proposed**, see the guide's open questions); Poise is light 0, medium 3, heavy 6 (the user).
 
 Not charted yet: the Skills built before the guide. The review of every archetype's Skills fills them in.
 
