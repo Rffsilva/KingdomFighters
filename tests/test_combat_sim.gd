@@ -3939,10 +3939,15 @@ func test_staggered_ticks_hit_the_barrier_first() -> void:
 	dummy.stagger_milli = 400000
 	dummy.stagger_ticks = _rules().stagger_interval_ticks
 	_run(sim, _rules().stagger_interval_ticks)
-	_check(dummy.barrier_milli == barrier - 40000 and dummy.health_milli == full,
+	# The refill isn't delayed, so it already starts on the tick itself.
+	var after := dummy.barrier_milli
+	_check(after >= barrier - 40000 and after < barrier - 30000 and dummy.health_milli == full,
 		"the 40 tick comes off the Barrier, Health untouched")
-	_check(dummy.barrier_delay_ticks > 0, "and delays its refill")
+	_check(dummy.barrier_delay_ticks == 0, "without delaying its refill")
+	_run(sim, 5)
+	_check(dummy.barrier_milli > after, "which goes on at once")
 	dummy.barrier_milli = 15000
+	dummy.barrier_delay_ticks = 1000
 	_run(sim, _rules().stagger_interval_ticks)
 	var rest := (36000 - 15000) * _rules().barrier_overflow_percent / 100
 	_check(dummy.barrier_milli == 0 and dummy.health_milli == full - rest,
