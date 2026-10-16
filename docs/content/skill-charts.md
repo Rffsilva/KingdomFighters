@@ -16,8 +16,8 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Arcane Beam | Wizard | Magic | 5 | 5 | 6 | 2 | 3 | 0 | 1 | 0 | 3 | **25** |
 | Arcane Lance | Wizard | Magic | 8 | 2 | 8 | 1 | 6 | 0 | 4 | 0 | 6 | **35** |
 | Arcane Nova | Wizard | Magic | 4 | 4 | 0 | 7 | 3 | 0 | 7 | 0 | 3 | **28** |
-| Arcane Orb | Wizard | Magic | 6 | 4 | 7 | 2 | 3 | 0 | 1 | 0 | 0 | **23** |
-| Arcane Rune | Scholar, Wizard | Magic | 3 | 5 | 3 | 3 | 6 | 0 | 3 | 0 | 3 | **26** |
+| Arcane Orb | Wizard | Magic | 7 | 4 | 7 | 2 | 3 | 0 | 1 | 0 | 0 | **24** |
+| Arcane Rune | Scholar, Wizard | Magic | 3 | 5 | 3 | 3 | 6 | 4 | 3 | 0 | 3 | **30** |
 | Arrow Rain | Fencer | Ranged | 3 | 4 | 3 | 5 | 4 | 0 | 1 | 0 | 3 | **23** |
 | Ascending Dragon | Monk | Ranged | 8 | 3 | 1 | 4 | 5 | 0 | 8 | 0 | 6 | **35** |
 | Barkskin | Druid | Magic | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | **12** |
@@ -45,7 +45,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Fireball | prototype | Magic | 2 | 6 | 9 | 1 | 2 | 0 | 2 | 0 | 0 | **22** |
 | Flèche | Fencer | Ranged | 2 | 8 | 3 | 2 | 4 | 0 | 2 | 0 | 3 | **24** |
 | Frost Crescent | Assassin | Magic | 3 | 6 | 7 | 3 | 4 | 8 | 1 | 0 | 3 | **35** |
-| Glyph Bolt | Scholar | Magic | 3 | 8 | 8 | 1 | 3 | 0 | 2 | 0 | 0 | **25** |
+| Glyph Bolt | Scholar | Magic | 5 | 8 | 8 | 1 | 3 | 2 | 2 | 0 | 0 | **29** |
 | Ground Slam | Barbarian, Crusader, Druid | Melee | 6 | 3 | 2 | 5 | 5 | 0 | 5 | 0 | 6 | **32** |
 | Hallowed Embers | Crusader | Holy | 7 | 5 | 2 | 5 | 3 | 2 | 0 | 0 | 0 | **24** |
 | Headsman's Cleave | Gladiator | Melee | 5 | 2 | 3 | 4 | 6 | 0 | 5 | 0 | 6 | **31** |
@@ -53,7 +53,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Heartseeker | Fencer | Ranged | 4 | 3 | 10 | 1 | 6 | 0 | 4 | 0 | 6 | **34** |
 | Hoarfrost Sigil | Assassin | Magic | 2 | 5 | 2 | 3 | 6 | 8 | 0 | 0 | 3 | **29** |
 | Holy Pillar | Cleric, Crusader, Monk, Scholar | Holy | 3 | 5 | 2 | 4 | 6 | 0 | 0 | 0 | 3 | **23** |
-| Hurled Hatchet | Gladiator | Ranged | 3 | 7 | 8 | 1 | 4 | 0 | 2 | 0 | 3 | **28** |
+| Hurled Hatchet | Gladiator | Ranged | 4 | 7 | 8 | 1 | 4 | 0 | 2 | 0 | 3 | **29** |
 | Inscribed Ward | Scholar | Holy | 2 | 5 | 0 | 6 | 4 | 0 | 5 | 5 | 3 | **30** |
 | Iron Skin | Barbarian | Neutral | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | **11** |
 | Leap Slam | Barbarian | Melee | 5 | 3 | 3 | 6 | 6 | 0 | 5 | 0 | 6 | **34** |
@@ -77,12 +77,12 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Shadow Step | Assassin | Magic | 2 | 8 | 4 | 4 | 4 | 0 | 0 | 3 | 3 | **28** |
 | Shatter | Assassin | Magic | 5 | 5 | 0 | 7 | 5 | 0 | 5 | 0 | 6 | **33** |
 | Shoulder Charge | Barbarian, Crusader, Gladiator | Melee | 4 | 6 | 3 | 4 | 5 | 0 | 6 | 0 | 3 | **31** |
-| Skull Splitter | Barbarian | Melee | 6 | 2 | 4 | 3 | 6 | 0 | 5 | 0 | 6 | **32** |
+| Skull Splitter | Barbarian | Melee | 7 | 2 | 4 | 3 | 6 | 4 | 5 | 0 | 6 | **37** |
 | Snap Shot | Fencer | Ranged | 2 | 9 | 8 | 0 | 2 | 0 | 1 | 0 | 0 | **22** |
 | Spark | Assassin, Scholar, Wizard | Magic | 1 | 9 | 7 | 0 | 1 | 0 | 1 | 0 | 0 | **19** |
 | Stomp | Barbarian, Crusader, Druid, Gladiator | Neutral | 2 | 8 | 0 | 6 | 3 | 0 | 4 | 0 | 3 | **26** |
 | Thorn Lash | Druid | Magic | 1 | 7 | 4 | 2 | 3 | 0 | 4 | 0 | 0 | **21** |
-| Thunderclap Palm | Monk | Holy | 6 | 6 | 0 | 6 | 5 | 0 | 7 | 0 | 3 | **33** |
+| Thunderclap Palm | Monk | Holy | 7 | 6 | 0 | 6 | 5 | 0 | 7 | 0 | 3 | **34** |
 | War Cry | Barbarian, Crusader | Melee | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | **10** |
 | Whirling Reap | Monk | Ranged | 5 | 5 | 0 | 7 | 5 | 0 | 2 | 0 | 6 | **30** |
 | Wraith Thrust | Assassin | Ranged | 5 | 6 | 4 | 3 | 4 | 0 | 5 | 1 | 3 | **31** |
@@ -102,7 +102,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Barrage | prototype | Melee | 8 | 5 | 1 | 4 | 6 | 0 | 9 | 1 | **34** |
 | Bear Form | Druid | Magic | 4 | 5 | 0 | 7 | 5 | 0 | 5 | 8 | **34** |
 | Berserker Rush | Barbarian, Gladiator | Melee | 7 | 6 | 5 | 4 | 4 | 0 | 2 | 1 | **29** |
-| Binding Litany | Scholar | Holy | 8 | 5 | 1 | 5 | 6 | 0 | 8 | 1 | **34** |
+| Binding Litany | Scholar | Holy | 8 | 5 | 1 | 5 | 6 | 4 | 8 | 1 | **38** |
 | Bolt Storm | Fencer | Ranged | 7 | 3 | 9 | 2 | 3 | 0 | 5 | 2 | **31** |
 | Bone Crusher | Barbarian, Crusader, Gladiator | Melee | 7 | 3 | 1 | 5 | 6 | 0 | 8 | 2 | **32** |
 | Cleansing Fire | Crusader | Holy | 10 | 2 | 8 | 5 | 3 | 2 | 4 | 3 | **37** |
@@ -117,7 +117,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Heartwood Impaler | Druid | Melee | 6 | 4 | 3 | 3 | 7 | 0 | 2 | 2 | **27** |
 | Hundred Hands of Heaven | Monk | Ranged | 9 | 5 | 1 | 4 | 6 | 0 | 9 | 1 | **35** |
 | Hymn of the Faithful | Cleric | Holy | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 9 | **16** |
-| Impaler | Gladiator | Melee | 6 | 3 | 2 | 4 | 6 | 0 | 9 | 2 | **32** |
+| Impaler | Gladiator | Melee | 7 | 3 | 2 | 4 | 6 | 4 | 9 | 2 | **37** |
 | Mantra of the Thunder King | Monk | Holy | 7 | 2 | 3 | 6 | 7 | 0 | 5 | 4 | **34** |
 | Meteor | Scholar, Wizard | Magic | 7 | 1 | 4 | 6 | 7 | 0 | 5 | 4 | **34** |
 | Mirror Step | Assassin, Wizard | Magic | 6 | 5 | 4 | 7 | 7 | 0 | 5 | 4 | **38** |
@@ -147,7 +147,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 
 | Skill | Archetypes | Type | Dmg | Cast | Rng | Area | Hit | CC | Disp | Util | Budget |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Absolute Zero | Assassin | Magic | 6 | 5 | 0 | 9 | 10 | 0 | 0 | 3 | **33** |
+| Absolute Zero | Assassin | Magic | 5 | 5 | 0 | 9 | 10 | 8 | 0 | 3 | **40** |
 | Archmage | Wizard | Magic | 5 | 5 | 0 | 8 | 7 | 0 | 7 | 10 | **42** |
 | Arrow Eclipse | Fencer | Ranged | 8 | 2 | 4 | 8 | 5 | 0 | 1 | 4 | **32** |
 | Cataclysm | Barbarian | Melee | 9 | 2 | 0 | 10 | 5 | 0 | 2 | 6 | **34** |
@@ -162,15 +162,15 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Perfect Duel | Fencer | Ranged | 8 | 5 | 5 | 4 | 10 | 0 | 9 | 4 | **45** |
 | Pollice Verso | Gladiator | Ranged | 7 | 2 | 8 | 4 | 5 | 0 | 5 | 10 | **41** |
 | Primal Hunt | Druid | Melee | 3 | 9 | 5 | 4 | 9 | 0 | 3 | 10 | **43** |
-| Pyre | Crusader | Holy | 10 | 6 | 0 | 9 | 4 | 0 | 1 | 8 | **38** |
+| Pyre | Crusader | Holy | 10 | 6 | 0 | 9 | 4 | 2 | 1 | 8 | **40** |
 | Rage Grab | Barbarian | Neutral | 5 | 9 | 5 | 4 | 9 | 0 | 4 | 10 | **46** |
 | Rebirth of the Grove | Druid | Magic | 5 | 4 | 0 | 8 | 7 | 0 | 7 | 8 | **39** |
-| Requiem of Light | Cleric | Holy | 8 | 2 | 0 | 9 | 5 | 0 | 1 | 6 | **31** |
-| Singularity | Assassin, Scholar, Wizard | Magic | 8 | 2 | 0 | 10 | 7 | 0 | 9 | 6 | **42** |
+| Requiem of Light | Cleric | Holy | 9 | 2 | 0 | 9 | 5 | 2 | 1 | 6 | **34** |
+| Singularity | Assassin, Scholar, Wizard | Magic | 8 | 2 | 0 | 10 | 7 | 4 | 9 | 6 | **46** |
 | Starfall | Wizard | Magic | 8 | 2 | 0 | 10 | 5 | 0 | 1 | 6 | **32** |
-| Sunfall | Crusader | Holy | 8 | 2 | 3 | 6 | 7 | 0 | 1 | 3 | **30** |
+| Sunfall | Crusader | Holy | 9 | 2 | 3 | 6 | 7 | 2 | 1 | 3 | **33** |
 | The Forbidden Chapter | Scholar | Holy | 8 | 2 | 3 | 7 | 7 | 0 | 0 | 10 | **37** |
 | Thunder God | Monk | Holy | 5 | 4 | 0 | 8 | 7 | 0 | 6 | 10 | **40** |
 | Time Warp | Scholar | Magic | 5 | 3 | 0 | 8 | 7 | 0 | 6 | 10 | **39** |
 | Titan's Wrath | Barbarian, Gladiator | Melee | 5 | 4 | 0 | 9 | 9 | 0 | 3 | 10 | **40** |
-| Wrath of the Wild | Druid | Magic | 8 | 2 | 0 | 10 | 5 | 0 | 1 | 10 | **36** |
+| Wrath of the Wild | Druid | Magic | 9 | 2 | 0 | 10 | 5 | 6 | 1 | 10 | **43** |

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="status_bleeding"]
 
 [resource]
 script = ExtResource("1_script")
@@ -11,7 +12,7 @@ startup = 20
 active = 4
 recovery = 26
 stamina_cost = 20
-damage_percent = 185
+damage_percent = 170
 hitstun = 34
 blockstun = 14
 poise = 2
@@ -27,3 +28,4 @@ move_distance = 110
 move_start = 2
 move_frames = 16
 requires_strength = 45
+hit_status = ExtResource("status_bleeding")

@@ -64,7 +64,7 @@ Two per type, picked in the Training Room's Character tab. Numbers are a first p
 |---|---|---|---|---|---|---|---|
 | **Lunge** | Melee | 8 / 4 / 16 | 20 | 12 | 12 | Medium | Dashes **90 px** forward and **stops when it connects**. Hitstun 26: +7 on hit, **links into a light**. |
 | **Cyclone Slash** | Melee | 12 / 6 / 22 | 30 | 18 | 18 | Heavy | Spins, hitting **all around** (radius 60), push 40. −15 on parry. |
-| **Arcane Orb** | Magic | 18 / 2 / 20 | 30 | 10 | 3 × 11 | Light | A **slow orb** (150 px/s, 375 px) that hits **up to 3 times** (every 10 frames), as one combo. Zoning. |
+| **Arcane Orb** | Magic | 18 / 2 / 20 | 30 | 10 | 3 × 13 | Light | A **slow orb** (150 px/s, 375 px) that hits **up to 3 times** (every 10 frames), as one combo. Zoning. |
 | **Arcane Nova** | Magic | 4 / 4 / 36 | 35 | 15 | 16 | Medium | A burst **all around** (radius 64), **invulnerable during its SF**, pushes **70 px** away. The mage's reversal; RF 36. |
 | **Holy Pillar** | Holy | 16 / 6 / 18 | 30 | 12 | 14 | Medium | A **pillar of light** comes down on a spot **100 px ahead** (radius 22). Misses anything closer. Hitstun 32. |
 | **Heal** | Holy | 24 / 4 / 24 | 40 | 10 | | | Restores **20 Health** on its first AF (scales like damage). Hits nothing; slow enough to be interrupted. |
@@ -150,15 +150,15 @@ New Skills from this rebuild are in bold. The Wizard no longer has Fireball and 
 |---|---|---|---|---|---|---|---|
 | **Shoulder Charge** | Melee | 10 / 6 / 20 | 25 | 15 | 14 | Medium | Charges **120 px**, stops on contact, push 60. Hitstun 28. (No hyperarmor yet: that would be a new mechanic.) |
 | **War Cry** | Melee | 20 / 4 / 20 | 35 | 10 | | | A roar: **War Cry** buff for 8 s, **+1 poise** (lights no longer make the user flinch) and +10% movement. Hits nothing. |
-| **Skull Splitter** | Melee | 20 / 4 / 26 | 30 | 20 | 33 | Heavy | Leaps **110 px** into an overhead smash (reach 50), push 40. |
+| **Skull Splitter** | Melee | 20 / 4 / 26 | 30 | 20 | 31 (170%) | Heavy | Leaps **110 px** into an overhead smash (reach 50), push 40, and leaves the target **Bleeding**. |
 | **Earthquake** | Melee | 16 / 6 / 30 | 40 | 18 | 18 | Medium | The ground shakes **all around** (radius 96), **hitstun 40**, push 20. |
 | **Stomp** | Neutral | 8 / 3 / 16 | 20 | 12 | 10 | Medium | A quick stomp **all around** (radius 44), push 30. Scales with Strength on its own (Str 100), so it works with any weapon. |
 | **Boulder Toss** | Neutral | 20 / 2 / 22 | 30 | 20 | 20 | Heavy | Throws a boulder (300 px/s, 300 px, radius 14), push 40. Own Strength scaling (Str 100); a projectile, so no flat melee bonus. |
 | **Leap Slam** | Melee | 16 / 5 / 26 | 35 | 25 | 25 | Heavy | Leaps **140 px** into a slam **all around** where it lands (radius 56), push 40. |
 | **Iron Skin** | Neutral | 16 / 4 / 18 | 40 | 10 | | | Hardens the skin: **Iron Skin** buff for 6 s, **+2 poise** (lights and mediums don't flinch). Hits nothing. |
-| **Magic Missile** | Magic | 8 / 2 / 14 | 20 | 8 | 12 | Light | A fast, cheap bolt (720 px/s, 480 px). |
+| **Magic Missile** | Magic | 8 / 2 / 14 | 20 | 8 | 14 | Light | A fast, cheap bolt (720 px/s, 480 px). |
 | **Blink** | Magic | 3 / 6 / 14 | 25 | 10 | | | Flashes **160 px** along the stick, **through fighters**, **invulnerable** for its SF and AF. Hits nothing. The closest fit to a teleport. |
-| **Arcane Rune** | Magic | 18 / 2 / 18 | 30 | 12 | 14 | Medium | A **rune trap** on a spot **120 px ahead** that lasts **2 s** (radius 20) and goes off on the first fighter to step in. Hitstun 34. |
+| **Arcane Rune** | Magic | 18 / 2 / 18 | 30 | 12 | 14 | Medium | A **rune trap** on a spot **120 px ahead** that lasts **2 s** (radius 20) and goes off on the first fighter to step in and **Roots** them. Hitstun 34. |
 | **Spark** | Magic | 6 / 2 / 12 | 12 | 5 | 4 | Light | The Wizard's first spell: a tiny, very fast bolt (820 px/s, 328 px). |
 | **Repulse** | Magic | 10 / 3 / 20 | 30 | 10 | 6 | Medium | A burst **all around** (radius 64) that pushes **80 px** away. Space, not damage. |
 | **Mana Surge** | Magic | 18 / 4 / 18 | 20 | 8 | | | **Mana Surge** buff for 6 s: costs **−40%**. Hits nothing. |
@@ -185,7 +185,7 @@ New Skills from this rebuild are in bold. The Wizard no longer has Fireball and 
 |---|---|---|---|---|
 | **Titan's Wrath** | Melee | 12 / 8 / 28 | 30 | A giant slam **all around** (radius 120) that **pulls targets in** (−20) with **hitstun 56** for a follow-up. Then the **Titan** buff, hit or miss: 15 s, **+2 poise** (lights and mediums don't flinch), costs −50%, +15% movement, Stamina refilled. |
 | **Cataclysm** | Melee | 16 / 30 / 30 | 5 × 10 | The ground breaks in a **huge area** around the user (radius 140), hitting every 6 frames and **pulling targets in** (−10). |
-| **Singularity** | Magic | 16 / 30 / 0, then the burst 2 / 4 / 30 | 5 × 3 + 30 | A void **pulls everything in** (radius 140, every 6 frames), then **explodes** (radius 120, push 120). |
+| **Singularity** | Magic | 16 / 30 / 0, then the burst 2 / 4 / 30 | 5 × 3 + 30 | A void **pulls everything in** (radius 140, every 6 frames), then **explodes** (radius 120, push 120), **Rooting** whoever it hits. |
 | **Archmage** | Magic | 12 / 6 / 24 | 22 | An arcane burst **all around** (radius 110, push 70), then the **Archmage** buff, hit or miss: 20 s, costs −50%, attacks and Specials 20% faster, Mana refilled. |
 | **Starfall** | Magic | 16 / 36 / 30 | 6 × 9 | Stars rain on a **huge area** around the Wizard (radius 150), hitting every 6 frames. |
 
@@ -211,7 +211,7 @@ New Skills in bold. Attack Skills (Ranged) deal a percent of the held weapon's d
 | Skill | Kind, type | SF / AF / RF | Cost | Damage | What it does | Requires |
 |---|---|---|---|---|---|---|
 | **Ascending Dragon** | Special, Ranged | 3 / 8 / 40 | 35 Mana, 18 Stamina | 300% (39) | The Monk's dragon punch: a rising lightning uppercut, **invulnerable during SF**, push 90, heavy poise. RF 40: punishable even on hit | Prec 15 / Spirit 10 |
-| **Thunderclap Palm** | Special, Holy | 8 / 4 / 24 | 30 Mana, 14 Stamina | 30 | A palm that bursts with lightning **all around** (radius 56), push 70. Gets them off you | Prec 10 / Spirit 15 |
+| **Thunderclap Palm** | Special, Holy | 8 / 4 / 24 | 30 Mana, 14 Stamina | 35 | A palm that bursts with lightning **all around** (radius 56), push 70. Gets them off you | Prec 10 / Spirit 15 |
 | **Reaping Gale** | Special, Ranged | 16 / 2 / 18 | 25 Mana, 14 Stamina | 120% (18) | A scythe swing that sends a **crescent of wind** (480 px/s, 50 frames: 436 px, radius 14), push 20 | Prec 5 / Spirit 5 |
 | **Whirling Reap** | Special, Ranged | 12 / 12 / 22 | 30 Mana, 18 Stamina | 2 × 75% (2 × 11) | A spinning reap **all around** (radius 70), hitting twice (6 frames apart), heavy poise | Prec 15 / Spirit 10 |
 | **Zephyr Step** | Special, Neutral | 3 / 8 / 16 | 20 Mana, 10 Stamina | | Slips **110 px back** on the wind, **invulnerable** for its SF and AF. Hits nothing | Prec 15 / Spirit 10 |
@@ -304,8 +304,8 @@ A holy knight who burns the wicked and shrugs off wounds. Level 30, 145 points: 
 | Ultimate | Type | SF / AF / RF | Damage | What it does | Requires |
 |---|---|---|---|---|---|
 | **Crusade** | Melee | 6 / 16 / 14 | 160% (24 with a Flail) | Charges up to **180 px**, stops on contact, pulls in (−20), **hitstun 50** (a light links after it). On contact, the **Crusade** buff: 20 s, **+1 poise**, costs −50%, **+3 burn damage** on weapon attacks and Specials, Stamina refilled. | Str 35 / Spirit 35 |
-| **Pyre** | Holy | 14 / 36 / 18 | 6 × 14 | The Crusader becomes a **pyre**: holy fire burns a **huge area** around them (radius 130), hitting every 6 frames, and **heals** them 30 Health on its first AF frame (scaled by Holy scaling: about 53 at the preset's stats). The closest fit to "heals the Crusader inside it" (one heal, not a heal over time). | Str 50 / Spirit 50 |
-| **Sunfall** | Holy | 16 / 2 / 30 | 4 × 11 | A column of holy fire falls on a spot **150 px ahead** (radius 50) and burns 4 times (every 6 frames), hitstun 40. Misses anything close. | Str 20 / Spirit 25 |
+| **Pyre** | Holy | 14 / 36 / 18 | 6 × 12 | The Crusader becomes a **pyre**: holy fire burns a **huge area** around them (radius 130), hitting every 6 frames and setting targets **Burning**, and **heals** them 30 Health on its first AF frame (scaled by Holy scaling: about 53 at the preset's stats). The closest fit to "heals the Crusader inside it" (one heal, not a heal over time). | Str 50 / Spirit 50 |
+| **Sunfall** | Holy | 16 / 2 / 30 | 4 × 11 | A column of holy fire falls on a spot **150 px ahead** (radius 50) and burns 4 times (every 6 frames), hitstun 40, leaving targets **Burning**. Misses anything close. | Str 20 / Spirit 25 |
 
 Buffs use the default aura (no HUD color of their own yet).
 
@@ -330,13 +330,13 @@ Set 1 is the agile showman (spins, throws, playing to the crowd); set 2 the halb
 
 | Skill | Kind | Type | SF / AF / RF | Cost | Damage | Poise | What it does |
 |---|---|---|---|---|---|---|---|
-| **Hurled Hatchet** | Special | Ranged | 12 / 2 / 16 | 20 Mana, 12 Stamina | 100% | Medium | Throws a hatchet (450 px/s, 60 frames: 450 px, radius 10), hitstun 24, push 16. The cheap poke. |
+| **Hurled Hatchet** | Special | Ranged | 12 / 2 / 16 | 20 Mana, 12 Stamina | 120% | Medium | Throws a hatchet (450 px/s, 60 frames: 450 px, radius 10), hitstun 24, push 16. The cheap poke. |
 | **Crowd's Roar** | Special | Neutral | 24 / 4 / 20 | 30 Mana, 10 Stamina | | | A taunt to the crowd: **Crowd's Roar** buff for 8 s, attacks and Specials **15% faster** (SF and RF), +15% movement. Hits nothing; a long, risky startup. |
 | **Reaping Hook** | Special | Melee | 14 / 4 / 18 | 25 Mana, 14 Stamina | 60% | Medium | Hooks with the halberd's beard at **110 px** and **yanks the target in** (−50). Hitstun 34: +13 on hit, links a Halberd Thrust. |
 | **Crimson Gash** | Special | Melee | 12 / 9 / 20 | 30 Mana, 16 Stamina | 3 × 40% | Medium | A lacerating sweep (reach 75, half width 26) that cuts **3 times** (every 4 frames). |
 | **Headsman's Cleave** | Special | Melee | 20 / 4 / 26 | 35 Mana, 20 Stamina | 140% | Heavy | Leaps **90 px** into an overhead cleave (reach 60), hitstop 14, push 40. |
 | **Axe Storm** | Super | Ranged | 14 / 2 / 30 | 1 bar | 5 × 45% | Super | A whirling axe that saws through (420 px/s, 54 frames: 378 px, radius 20), hitting up to 5 times (every 5 frames) and carrying the target (push 36, hitstop 0). |
-| **Impaler** | Super | Melee | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 4 / 32 | 1 bar | 60% + 50% + 70% | Super | Skewers at **100 px** (pulling in 20), lifts the target on the blade, then **hurls it 110 px** away. Each part a follow-up of the last. |
+| **Impaler** | Super | Melee | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 4 / 32 | 1 bar | 60% + 50% + 70% | Super | Skewers at **100 px** (pulling in 20), lifts the target on the blade, then **hurls it 110 px** away, **Bleeding**. Each part a follow-up of the last. |
 | **Execution** | Ultimate | Melee | 8 / 14 / 0 → 16 / 4 / 30 | 3 bars | 60% + 220% | Ultimate | An invulnerable **dash of up to 160 px** that stops on contact and seizes the target (pull −20, hitstun 60), then the **Death Blow** (reach 60, push 80) lands inside the hitstun. On contact: **Crowd's Favor**. Whiffed, the Death Blow plays anyway (not invulnerable): the punish window. |
 | **Pollice Verso** | Ultimate | Ranged | 14 / 2 / 34 | 3 bars | 6 × 45% | Ultimate | "Thumbs down": the halberd is hurled as a spinning **beam** (540 px/s, 50 frames: 450 px, radius 24) that skewers up to 6 times (every 5 frames), carrying the target. On contact: **Crowd's Favor**. |
 
@@ -390,7 +390,7 @@ New Skills in bold. Set 1 hunts: it drags targets into whip range and punishes w
 |---|---|---|---|---|
 | **Divine Intervention** | 10 / 8 / 28 | 20 | The heavens answer: a burst **all around** (radius 130, push 100), **heals 20** (scales), then the **Divine Grace** buff, hit or miss: 20 s, +1 poise, costs −50%, Stamina and Mana refilled. | Spirit 70 |
 | **Heaven's Verdict** | 14 / 6 / 30 | 6 × 10 | A column of judgment **130 px ahead** (radius 60) for 36 frames, 6 hits; **on contact**, the **Zealous Fervor** buff: 20 s, attacks and Specials 20% faster, +3 holy damage a hit. | Spirit 60 |
-| **Requiem of Light** | 16 / 30 / 30 | 5 × 9 | Light floods a **huge area** around the Cleric (radius 130), hitting every 6 frames and pulling in (−8). | Spirit 45 |
+| **Requiem of Light** | 16 / 30 / 30 | 5 × 9 | Light floods a **huge area** around the Cleric (radius 130), hitting every 6 frames, pulling in (−8) and setting targets **Burning**. | Spirit 45 |
 
 Buff auras of Aegis of Faith, Hymn, Divine Grace and Zealous Fervor use the default look for now (a holy aura needs an entry in `BUFF_TYPES` in `arena_view.gd`).
 
@@ -413,13 +413,13 @@ New Skills in bold (all **Proposed**). Damage at 0 stats; Magic and Holy Skills 
 
 | Skill | Type | SF / AF / RF | Cost | Damage | Poise | What it does |
 |---|---|---|---|---|---|---|
-| **Glyph Bolt** (Special) | Magic | 10 / 2 / 14 | 22 Mana, 10 Stamina | 2 × 6 | Light | A glyph flung forward (480 px/s, 400 px, radius 10) that strikes **twice** (6 frames apart). |
+| **Glyph Bolt** (Special) | Magic | 10 / 2 / 14 | 22 Mana, 10 Stamina | 2 × 6 | Light | A glyph flung forward (480 px/s, 400 px, radius 10) that strikes **twice** (6 frames apart) and sets the target **Burning**. |
 | **Sacred Rune** (Special) | Holy | 14 / 2 / 16 | 25 Mana, 10 Stamina | 10 | Medium | Writes a **rune trap** on a spot **110 px ahead** (radius 22) that waits **3 s** for the first fighter to step on it. Hitstun 30. Closer, longer-lived and cheaper than Arcane Rune. |
 | **Inscribed Ward** (Special) | Holy | 14 / 4 / 20 | 35 Mana, 12 Stamina | 8 | Medium | Script flares **all around** (radius 56, push 40), then the **Inscribed Ward** buff, hit or miss: 8 s, **+1 poise**. The closest fit to "Ward" (Barrier for allies would be a new mechanic). |
 | **Creeping Sigil** (Special) | Magic | 16 / 2 / 18 | 30 Mana, 12 Stamina | 2 × 12 | Medium | A **delayed spell**: a sigil that **crawls** forward (75 px/s, 4 s, 300 px, radius 18) and hits up to twice, 30 frames apart. Cast it and fight while it arrives. |
 | **Circle of Warding** (Special) | Holy | 12 / 4 / 20 | 35 Mana, 14 Stamina | 3 × 11 | Medium | A **ward written on the ground** around where the Scholar stands (radius 52, 100 frames) that hits anyone inside every 30 frames, up to 3 times. |
 | **Thousand Verses** (Super) | Magic | 14 / 2 / 30 | 1 bar | 6 × 8 | Super | A beam of scripture (360 px/s, 78 frames: 468 px, radius 20), 6 hits every 5 frames, carrying the target (push 30 per hit, no hitstop). |
-| **Binding Litany** (Super) | Holy | 8 / 24 / 0 → **Amen** 3 / 4 / 28 | 1 bar | 6 × 5 + 14 | Super | Steps in 20 px and lashes with scroll ribbons (reach 44, half width 26) every 4 frames, then **Amen** sends the target 100 px away. The melee Super (combos after the Sacred Glyph or a scroll heavy's hit). |
+| **Binding Litany** (Super) | Holy | 8 / 24 / 0 → **Amen** 3 / 4 / 28 | 1 bar | 6 × 5 + 14 | Super | Steps in 20 px and lashes with scroll ribbons (reach 44, half width 26) every 4 frames, then **Amen** sends the target 100 px away, **Rooted**. The melee Super (combos after the Sacred Glyph or a scroll heavy's hit). |
 | **Sigil of Judgment** (Super) | Holy | 20 / 6 / 28 | 1 bar | 3 × 17 | Super | A judgment sigil burns on a spot **170 px ahead** (radius 48, 30 frames), 3 hits 10 frames apart. Misses anything close. |
 | **Scripture** (Super) | Holy | 10 / 20 / 24 | 1 bar | 4 × 9 | Super | Pages of glowing script whirl **all around** (radius 84, every 6 frames), then the **Scripture** buff, hit or miss: 10 s, **costs −50%**, **+2 damage** on every weapon attack and Special hit. The closest fit to "a zone that powers Specials" (zones and team buffs are new mechanics). |
 | **The Forbidden Chapter** (Ultimate) | Holy | 16 / 8 / 30 | 3 bars | 5 × 9 | Ultimate | A forbidden seal opens on a spot **150 px ahead** (radius 72, 48 frames), hitting every 10 frames, hitstun 40. **On contact**: the **Enlightened** buff, 20 s: costs −50%, attacks and Specials 15% faster, +2 damage per hit, Mana refilled. |
@@ -446,7 +446,7 @@ New Skills in bold. The earth Skills it also learned are the Barbarian's (Streng
 
 | Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does | Requires |
 |---|---|---|---|---|---|---|---|---|
-| **Thorn Lash** | Magic | 12 / 3 / 16 | 25 | 10 | 7 | Light | A thorned vine lashes out (720 px/s, 168 px, radius 12) and **drags the target 30 px in**. Hitstun 22 | Str 5 / Int 5 |
+| **Thorn Lash** | Magic | 12 / 3 / 16 | 25 | 10 | 6 | Light | A thorned vine lashes out (720 px/s, 168 px, radius 12) and **drags the target 30 px in**. Hitstun 22 | Str 5 / Int 5 |
 | **Entangling Roots** | Magic | 16 / 4 / 20 | 35 | 12 | 8 | Medium | Roots race along the ground (300 px/s, 220 px, radius 20) and hold the target: **hitstun 36**, so a Thorn Lash links after it | Str 10 / Int 15 |
 | **Briar Ward** | Magic | 8 / 13 / 24 | 35 | 16 | 3 × 6 | Medium | A ring of thorns **all around** (radius 80) that hits every 6 frames while the Druid strides 40 px forward, push 10 | Str 20 / Int 25 |
 | **Feral Pounce** | Melee | 8 / 5 / 20 | 25 | 15 | 65% | Medium | Pounces **110 px**, stops on contact (reach 28), push 30. Hitstun 28: +4 on hit. 10 with the Elderthorn Spear | Str 15 / Int 10 |
@@ -462,7 +462,7 @@ New Skills in bold. The earth Skills it also learned are the Barbarian's (Streng
 
 | Ultimate | Type | SF / AF / RF | Damage | What it does | Requires |
 |---|---|---|---|---|---|
-| **Wrath of the Wild** | Magic | 16 / 36 / 30 | 6 × 9 | The forest erupts in a **huge area** around the Druid (radius 160), hitting every 6 frames and **dragging targets in** (−6). On contact: **Wild Heart**, 15 s, **+1 poise**, costs −50%, Stamina and Mana refilled | Str 50 / Int 50 |
+| **Wrath of the Wild** | Magic | 16 / 36 / 30 | 6 × 8 | The forest erupts in a **huge area** around the Druid (radius 160), hitting every 6 frames, **dragging targets in** (−6) and **Poisoning** them. On contact: **Wild Heart**, 15 s, **+1 poise**, costs −50%, Stamina and Mana refilled | Str 50 / Int 50 |
 | **Primal Hunt** | Melee | 6 / 18 / 14 | 85% | The Druid hunts like a beast: dashes in up to **200 px**, stops on contact, **pulls in** (−20), **hitstun 52** for a heavy follow-up (13 with the Elderthorn Spear). On contact: **Alpha's Fury**, 20 s, +25% movement, attacks and Specials 20% faster, +2 damage per hit | Str 40 / Int 30 |
 | **Rebirth of the Grove** | Magic | 12 / 6 / 26 | 22 | Learned, not equipped. A burst of new growth **all around** (radius 110, push 70) that **heals 40 Health** | Str 20 / Int 25 |
 
@@ -486,7 +486,7 @@ Set 1 is the knife-thrower and trickster (throws, a vanishing strike, a freezing
 
 | Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
 |---|---|---|---|---|---|---|---|
-| **Rime Knife** | Ranged | 10 / 2 / 14 | 25 | 10 | 70% of the weapon | Light | A thrown ice knife (780 px/s, 24 frames: 312 px). |
+| **Rime Knife** | Ranged | 10 / 2 / 14 | 25 | 10 | 62% of the weapon | Light | A thrown ice knife (780 px/s, 24 frames: 312 px). |
 | **Shadow Step** | Magic | 4 / 10 / 18 | 30 | 12 | 8 | Medium | Vanishes **150 px** forward **through fighters**, cutting on the way (reach 14, half width 22); **invulnerable for 6 frames** (SF + 2). Ends behind the target. Hitstun 24. |
 | **Hoarfrost Sigil** | Magic | 16 / 2 / 18 | 30 | 12 | 9 | Medium | A frost sigil on a spot **110 px ahead** (radius 20) for 1.5 s; it **freezes** whoever steps in (hitstun 34, no push). |
 | **Frost Crescent** | Magic | 14 / 2 / 18 | 28 | 12 | 2 × 7 | Medium | A crescent of ice off the blade (480 px/s, 40 frames: 320 px, radius 16) that hits **twice** (8 frames apart). |
@@ -502,5 +502,5 @@ Set 1 is the knife-thrower and trickster (throws, a vanishing strike, a freezing
 
 | Ultimate | Type | SF / AF / RF | Damage | What it does |
 |---|---|---|---|---|
-| **Absolute Zero** | Magic | 12 / 6 / 22 | 28 | Everything **around** the user freezes (radius 130, no push) with **hitstun 70**: from up close, time to walk in and land a full gatling. |
+| **Absolute Zero** | Magic | 12 / 6 / 22 | 24 | Everything **around** the user freezes (radius 130, no push, **Chilled**) with **hitstun 70**: from up close, time to walk in and land a full gatling. |
 | **Nightfall Execution** | Ranged | 6 / 14 / 14 | 250% of the weapon (Spellblade 30) | Dashes up to **220 px**, stops on contact, pulls in (−20), **hitstun 52** for a heavy follow-up; on contact, the **Wraith Veil** buff: 15 s, attacks and Specials 25% faster (SF and RF), +30% movement, costs −40%. |

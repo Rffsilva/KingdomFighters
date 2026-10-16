@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="status_chilled"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,7 +13,7 @@ startup = 12
 active = 6
 recovery = 22
 stamina_cost = 0
-damage = 28
+damage = 24
 hitstun = 70
 blockstun = 20
 poise = 4
@@ -27,3 +28,4 @@ invulnerable_from = 0
 invulnerable_frames = 18
 requires_intelligence = 35
 requires_precision = 35
+hit_status = ExtResource("status_chilled")
