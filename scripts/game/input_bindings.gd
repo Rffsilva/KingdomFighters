@@ -59,8 +59,7 @@ const DEFAULTS := {
 		"light_attack": ["k:%d" % KEY_J], "medium_attack": ["k:%d" % KEY_K],
 		"heavy_attack": ["k:%d" % KEY_L], "defense": ["k:%d" % KEY_I],
 		"dodge": ["k:%d" % KEY_SPACE],
-		# Same shape as the gamepad's RT + LT: heavy + defense.
-		"weapon_swap": ["k:%d" % KEY_L, "k:%d" % KEY_I],
+		"weapon_swap": ["k:%d" % KEY_TAB],
 		"special_x": ["k:%d" % KEY_1], "special_b": ["k:%d" % KEY_2], "special_y": ["k:%d" % KEY_3],
 		"super_1": ["k:%d" % KEY_Q], "super_2": ["k:%d" % KEY_E], "ultimate": ["k:%d" % KEY_R],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],

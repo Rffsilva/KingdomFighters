@@ -65,7 +65,7 @@ The combinations stay on the same buttons in every preset: **A + X** Super 1, **
 | Super 1 | Q |
 | Super 2 | E |
 | Ultimate | R |
-| Switch weapon set | L + I (like RT + LT: heavy + parry) |
+| Switch weapon set | Tab |
 | Menu | Esc |
 
 ## Touch
