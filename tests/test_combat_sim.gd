@@ -210,6 +210,7 @@ func _init() -> void:
 		test_spear_is_two_handed_with_long_reach,
 		test_spear_hits_at_max_reach_and_misses_past_it,
 		test_step_in_attack_closes_the_gap_only_as_far_as_needed,
+		test_every_weapon_attack_reaches_its_range,
 		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
 		test_off_hand_gives_medium_and_defense,
 		test_off_hand_medium_comes_out,
@@ -1703,7 +1704,8 @@ func test_projectile_heavy_cancels_into_skills_on_contact() -> void:
 	var staff: WeaponData = load("res://data/weapons/staff/staff.tres")
 	for weapon in [WAND, staff]:
 		for button in ["x", "s1"]:
-			var sim := _preset_sim(WIZARD, 120)
+			# Past the heavy's melee hitbox (2 body lengths), so the bolt lands.
+			var sim := _preset_sim(WIZARD, 250)
 			var player := sim.fighters[0]
 			player.stats.weapon = weapon
 			player.stats.off_hand = CATALYST if weapon == WAND else null
@@ -2619,6 +2621,26 @@ func test_step_in_attack_closes_the_gap_only_as_far_as_needed() -> void:
 			_check(moved > 0 and moved <= light.move_distance, "it stepped in (%d px)" % moved)
 		else:
 			_check(moved == 0, "already in range: no step (%d px)" % moved)
+
+
+## Every weapon's light, medium and heavy reach 1, 1.5 and 2 body lengths
+## (90, 135, 180 px) past the body: hitbox plus step-in, an area's radius past
+## the body, or the melee hitbox of an attack that fires a projectile.
+func test_every_weapon_attack_reaches_its_range() -> void:
+	var ranges := {"light_attack": 90, "medium_attack": 135, "heavy_attack": 180}
+	for dir in DirAccess.get_directories_at("res://data/weapons"):
+		var path := "res://data/weapons/%s/%s.tres" % [dir, dir]
+		if dir == "training_dummy" or not ResourceLoader.exists(path):
+			continue
+		var w: WeaponData = load(path)
+		for slot in ranges:
+			var a: ActionData = w.get(slot)
+			if a == null:
+				continue
+			var reach := a.area_radius - PLAYER.body_radius if a.area_radius > 0 else a.reach
+			if a.move_distance > 0 and a.move_start < a.startup:
+				reach += a.move_distance
+			_check(reach == ranges[slot], "%s %s reaches %d (got %d)" % [dir, slot, ranges[slot], reach])
 
 
 func test_spear_full_gatling_is_a_true_combo_from_max_light_range() -> void:

@@ -58,7 +58,7 @@ Trade-offs that keep weapons distinct:
 - **One-handed weapons' medium and parry are also their off-hand moves** when dual wielding (see [equipment-and-loot.md](../design/equipment-and-loot.md)), so they should make sense next to any main-hand weapon.
 
 ### Attack range (2026-10-17)
-Melee weapon attacks reach a set **range by button**, in **body lengths** (a fighter is about 90 px tall), measured from the front of the attacker's body: **light 1 (90 px), medium 1.5 (135 px), heavy 2 (180 px)**. The hitbox (`reach`) goes as far as the weapon art does; when the art is shorter than the range, the attack **steps in** the rest (`move_distance` over its SF, `stop_in_range`): the step stops as soon as the target is inside the hitbox, so up close it doesn't move at all. Attacks that fire a projectile and area attacks keep their own range. The reach numbers in the tables below are the hitbox only; this table has the steps:
+Melee weapon attacks reach a set **range by button**, in **body lengths** (a fighter is about 90 px tall), measured from the front of the attacker's body: **light 1 (90 px), medium 1.5 (135 px), heavy 2 (180 px)**. The hitbox (`reach`) goes as far as the weapon art does; when the art is shorter than the range, the attack **steps in** the rest (`move_distance` over its SF, `stop_in_range`): the step stops as soon as the target is inside the hitbox, so up close it doesn't move at all. **Every weapon attack follows it** (2026-10-17): an attack that fires a projectile gets a melee hitbox reaching the full range with no step (the shot shows the reach, and still flies farther), and an area attack's circle reaches the range past the body (`area_radius` 114, 159, 204). The test `test_every_weapon_attack_reaches_its_range` checks every weapon. The reach numbers in the tables below are older and show the hitbox only; this table has the steps:
 
 | Weapons | Attack | Hitbox reach | Step-in | Range |
 |---|---|---|---|---|
@@ -110,6 +110,16 @@ Melee weapon attacks reach a set **range by button**, in **body lengths** (a fig
 | War Hammer | Heavy | 62 | 118 | 180 |
 | Wasp Hand Crossbow | Light | 34 | 56 | 90 |
 | Windreaper | Light | 78 | 12 | 90 |
+| Bows (Hunting Bow, Galewing Recurve) | Light, Medium, Heavy | 90, 135, 180 (and the arrow) | — | 90, 135, 180 |
+| Catalyst | Light, Heavy | 90, 180 (and the bolt) | — | 90, 180 |
+| Catalyst | Medium | area radius 159 | — | 135 |
+| Codex of Ages | Medium | 135 (and the bolt) | — | 135 |
+| Codex of Ages, Dawnbreaker, Censer Flail, Sacred Mace | Heavy | area radius 204 | — | 180 |
+| Sunward Seal | Light, Heavy | 90, 180 (and the shot) | — | 90, 180 |
+| Sunward Seal | Medium | area radius 159 | — | 135 |
+| Wasp Hand Crossbow, Rimeblood Kris, Windreaper | Medium | 135 (and the shot) | — | 135 |
+| Bloodsand Axe, Colosseum Halberd, Dawnfist Wraps, Gloamfrost Spellblade, Litany Scroll, Sceptre of the Last Rite, Rimeblood Kris, Staff, Sunward Seal, Wand, Wasp Hand Crossbow | Heavy | 180 (and the shot) | — | 180 |
+| Windreaper | Heavy | 130 (and the wave) | 50 (its leap) | 180 |
 
 
 ### Magic, Holy and Ranged weapons
