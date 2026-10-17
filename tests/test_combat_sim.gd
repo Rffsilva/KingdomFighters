@@ -208,6 +208,7 @@ func _init() -> void:
 		test_ai_match_is_deterministic,
 		test_spear_is_two_handed_with_long_reach,
 		test_spear_hits_at_max_reach_and_misses_past_it,
+		test_step_in_attack_closes_the_gap_only_as_far_as_needed,
 		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
 		test_off_hand_gives_medium_and_defense,
 		test_off_hand_medium_comes_out,
@@ -812,7 +813,8 @@ func test_ai_closes_in_and_attacks_within_reach() -> void:
 			break
 	_check(attack_gap >= 0, "the AI attacked")
 	_check(brigand.action == light, "with the attack it picked")
-	_check(attack_gap <= light.reach, "from within reach (gap %d)" % attack_gap)
+	_check(attack_gap <= EnemyAi.reach_of(light, BRIGAND.body_radius),
+		"from within reach, step included (gap %d)" % attack_gap)
 
 
 func test_ai_fires_a_projectile_attack_from_range() -> void:
@@ -1029,8 +1031,11 @@ func test_ai_punishes_a_whiff() -> void:
 	var sim := _make_ai_sim(20, func(p: AiProfile): p.punish_percent = 100, true)
 	var player := sim.fighters[0]
 	var heavy := FISTS.heavy_attack
-	# Whiff the heavy facing away from the Brigand.
-	var events := _run(sim, heavy.total_frames(), {0: [_input("heavy", 4), null]})
+	# Whiff the heavy facing away from the Brigand (its step-in carries the
+	# player away), then give the punish time to land.
+	var punish := BRIGAND.weapon.medium_attack
+	var events := _run(sim, heavy.total_frames() + punish.startup + punish.active,
+		{0: [_input("heavy", 4), null]})
 	_check(_has_event(events, "hit"), "the AI punished the whiff")
 	_check(player.health() < PLAYER.max_health, "the player took damage")
 
@@ -2548,13 +2553,39 @@ func test_spear_is_two_handed_with_long_reach() -> void:
 func test_spear_hits_at_max_reach_and_misses_past_it() -> void:
 	for button in ["light", "medium", "heavy"]:
 		var a: ActionData = SPEAR.get(button + "_attack")
-		for gap in [a.reach, a.reach + 1]:
+		# The reach plus the step-in, if any.
+		var max_gap := EnemyAi.reach_of(a)
+		for gap in [max_gap, max_gap + 1]:
 			var sim := _spear_sim(gap)
 			var dummy := sim.fighters[1]
 			_run(sim, a.startup + a.active, {0: [_input(button), null]})
 			var hit := dummy.health() < dummy.stats.max_health
-			_check(hit == (gap == a.reach),
-				"%s at gap %d %s" % [a.id, gap, "should hit" if gap == a.reach else "should miss"])
+			_check(hit == (gap == max_gap),
+				"%s at gap %d %s" % [a.id, gap, "should hit" if gap == max_gap else "should miss"])
+
+
+## A step-in attack (stop_in_range) moves the attacker forward until the
+## target is inside its hitbox, so it reaches its full range, and doesn't move
+## at all when the target already is.
+func test_step_in_attack_closes_the_gap_only_as_far_as_needed() -> void:
+	var light := FISTS.light_attack
+	_check(light.stop_in_range and light.move_distance > 0, "the fists light steps in")
+	for gap in [light.reach + light.move_distance, light.reach / 2]:
+		var player: FighterStats = PLAYER.duplicate()
+		player.weapon = FISTS
+		var dummy: FighterStats = DUMMY.duplicate()
+		dummy.ai_attack_interval = 0
+		var sim := CombatSim.new(CONFIG)
+		sim.add_fighter(player, Vector2i(0, 0), 0)
+		sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + gap, 0), 4)
+		var start := sim.fighters[0].pos
+		_run(sim, light.startup + light.active, {0: [_input("light"), null]})
+		var moved := (sim.fighters[0].pos - start).x / CombatSim.UNITS_PER_PX
+		_check(sim.fighters[1].health() < dummy.max_health, "the light hits at gap %d" % gap)
+		if gap > light.reach:
+			_check(moved > 0 and moved <= light.move_distance, "it stepped in (%d px)" % moved)
+		else:
+			_check(moved == 0, "already in range: no step (%d px)" % moved)
 
 
 func test_spear_full_gatling_is_a_true_combo_from_max_light_range() -> void:
@@ -4154,7 +4185,8 @@ func test_dash_attack_starts_a_gatling() -> void:
 
 
 func test_ai_dashes_in_with_a_dash_attack() -> void:
-	var sim := _make_ai_sim(110, func(p: AiProfile):
+	# Past half a dash-in's reach (dodge + the medium and its step).
+	var sim := _make_ai_sim(160, func(p: AiProfile):
 		p.dash_in_percent = 100
 		p.combo_percent = 0
 		p.super_combo_percent = 0

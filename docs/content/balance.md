@@ -53,9 +53,64 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 
 Trade-offs that keep weapons distinct:
 - **Slower means stronger**: more damage, reach and push for more SF and RF. A weapon faster than the Fists should hit for less.
-- **Reach costs speed**: a long reach (a spear) pays in SF, RF or damage.
+- **Reach costs speed**: a long reach (a spear) pays in SF, RF or damage. Every melee attack now reaches the same range per button (see Attack range below); a long weapon gets there with its hitbox instead of a step-in, so it hits from range without moving.
 - **Heavier weapons** lean on push back (Club heavy +30), lighter ones on push in to keep combos going (Fists heavy −10).
 - **One-handed weapons' medium and parry are also their off-hand moves** when dual wielding (see [equipment-and-loot.md](../design/equipment-and-loot.md)), so they should make sense next to any main-hand weapon.
+
+### Attack range (2026-10-17)
+Melee weapon attacks reach a set **range by button**, in **body lengths** (a fighter is about 90 px tall), measured from the front of the attacker's body: **light 1 (90 px), medium 1.5 (135 px), heavy 2 (180 px)**. The hitbox (`reach`) goes as far as the weapon art does; when the art is shorter than the range, the attack **steps in** the rest (`move_distance` over its SF, `stop_in_range`): the step stops as soon as the target is inside the hitbox, so up close it doesn't move at all. Attacks that fire a projectile and area attacks keep their own range. The reach numbers in the tables below are the hitbox only; this table has the steps:
+
+| Weapons | Attack | Hitbox reach | Step-in | Range |
+|---|---|---|---|---|
+| Bloodsand Axe | Light | 59 | 31 | 90 |
+| Bloodsand Axe | Medium | 52 | 83 | 135 |
+| Censer Flail, Sacred Mace | Light | 73 | 17 | 90 |
+| Censer Flail, Sacred Mace | Medium | 56 | 79 | 135 |
+| Club, Thornroot Cudgel | Light | 61 | 29 | 90 |
+| Club, Thornroot Cudgel | Medium | 55 | 80 | 135 |
+| Club, Thornroot Cudgel | Heavy | 70 | 110 | 180 |
+| Codex of Ages | Light | 64 | 26 | 90 |
+| Colosseum Halberd | Light | 90 | — | 90 |
+| Colosseum Halberd | Medium | 97 | 38 | 135 |
+| Dawnbreaker | Light | 90 | — | 90 |
+| Dawnbreaker | Medium | 84 | 51 | 135 |
+| Dawnfist Wraps | Light | 36 | 54 | 90 |
+| Dawnfist Wraps | Medium | 46 | 89 | 135 |
+| Elderthorn Spear, Spear | Light | 90 | — | 90 |
+| Elderthorn Spear, Spear | Medium | 103 | 32 | 135 |
+| Elderthorn Spear, Spear | Heavy | 103 | 77 | 180 |
+| Fists | Light | 35 | 55 | 90 |
+| Fists | Medium | 50 | 85 | 135 |
+| Fists | Heavy | 65 | 115 | 180 |
+| Gloamfrost Spellblade | Light | 75 | 15 | 90 |
+| Gloamfrost Spellblade | Medium | 85 | 50 | 135 |
+| Greatmaul | Light | 90 | — | 90 |
+| Greatmaul | Medium | 80 | 55 | 135 |
+| Greatmaul | Heavy | 94 | 86 | 180 |
+| Litany Scroll | Light | 50 | 40 | 90 |
+| Litany Scroll | Medium | 64 | 71 | 135 |
+| Penitent's Lash | Light | 90 | — | 90 |
+| Penitent's Lash | Medium | 84 | 51 | 135 |
+| Penitent's Lash | Heavy | 112 | 68 | 180 |
+| Rimeblood Kris | Light | 44 | 46 | 90 |
+| Round Shield | Light | 32 | 58 | 90 |
+| Round Shield | Medium | 55 | 80 | 135 |
+| Round Shield | Heavy | 40 | 140 | 180 |
+| Sceptre of the Last Rite | Light | 90 | — | 90 |
+| Sceptre of the Last Rite | Medium | 99 | 36 | 135 |
+| Silverthorn Rapier | Light | 90 | — | 90 |
+| Silverthorn Rapier | Medium | 95 | 40 | 135 |
+| Silverthorn Rapier | Heavy | 113 | 67 | 180 |
+| Staff | Light | 90 | — | 90 |
+| Staff | Medium | 81 | 54 | 135 |
+| Wand | Light | 44 | 46 | 90 |
+| Wand | Medium | 64 | 71 | 135 |
+| War Hammer | Light | 74 | 16 | 90 |
+| War Hammer | Medium | 57 | 78 | 135 |
+| War Hammer | Heavy | 62 | 118 | 180 |
+| Wasp Hand Crossbow | Light | 34 | 56 | 90 |
+| Windreaper | Light | 78 | 12 | 90 |
+
 
 ### Magic, Holy and Ranged weapons
 
@@ -101,7 +156,7 @@ Trade-offs that keep weapons distinct:
 | **Medium** SF / AF / RF | 8 / 5 / 9 | 13 / 5 / 17 |
 | Stamina, damage | 15, 13 | 18, 15 |
 | Hitstun / blockstun | 26 / 6 | 28 / 8 |
-| Reach, push | 46 (steps in 16), 12 | wind wave 240 px, melee 56 (half width 26), 14 |
+| Reach, push | 46 (steps in 89), 12 | wind wave 240 px, melee 56 (half width 26), 14 |
 | **Heavy** SF / AF / RF | 13 / 4 / 20 | 20 / 5 / 26 |
 | Stamina, damage | 20, 20 | 24, 23 |
 | Hitstun / blockstun | 32 / 15 | 32 / 15 |

@@ -514,7 +514,17 @@ func _apply_action_motion(f: FighterState) -> void:
 	f.moved_on_tick = f.action_tick
 	var total := Facing.VECTORS[f.facing] * a.move_distance * UNITS_PER_PX / Facing.SCALE
 	for k in range(first, last + 1):
+		if a.stop_in_range and _anyone_in_hitbox(f):
+			return
 		f.pos += _spread(total, k, a.move_frames)
+
+
+## True when another fighter (not KO) is inside f's current hitbox.
+func _anyone_in_hitbox(f: FighterState) -> bool:
+	for t in fighters:
+		if t != f and t.status != FighterState.Status.KO and hitbox_contains(f, t):
+			return true
+	return false
 
 
 ## Moves a fighter that was pushed by a hit, one share per tick.

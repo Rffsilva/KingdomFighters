@@ -21,3 +21,7 @@ push_distance = 14
 push_frames = 8
 half_width = 22
 gatling_slot = 2
+move_distance = 80
+move_start = 0
+move_frames = 12
+stop_in_range = true

@@ -66,6 +66,7 @@ Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and 
 | `move_distance`, `move_start`, `move_frames` | The user travels this many px in its facing, starting on `move_start`, spread over `move_frames`. Negative moves backward. |
 | `pass_through` | Passes through fighters while moving (Lightning Dash). |
 | `stop_on_contact` | Movement stops once it connects (Rage Grab). |
+| `stop_in_range` | Movement stops once another fighter is inside the hitbox: a step-in that only closes the gap to the attack's range (weapon attacks whose art is shorter than their range, see [balance.md](balance.md#attack-range-2026-10-17)). The AI counts the step in the attack's reach. |
 
 ## ProjectileData (`scripts/sim/projectile_data.gd`)
 Hits with its action's damage, hitstun, poise, hitstop and push.
