@@ -360,14 +360,15 @@ func test_hex_knife_is_thrown() -> void:
 
 
 func test_blood_rite_bursts_at_range() -> void:
-	# Beyond the stab's reach (46 px), the burst at 70 px still catches the target.
+	# The stab or the burst catches the target.
 	var sim := _weapon_sim(KRIS, KRIS, _at_gap(56))
 	var events := _run(sim, 40, {0: [_input("heavy"), null]})
 	_check(_hits(events) == 1, "the burst hit at a 56 px gap")
 	_check(sim.fighters[1].health() == sim.fighters[1].max_health() - KRIS.attack_damage(KRIS.heavy_attack),
 		"for the heavy's damage")
-	var far := _weapon_sim(KRIS, KRIS, _at_gap(110))
-	_check(_hits(_run(far, 40, {0: [_input("heavy"), null]})) == 0, "nothing at a 110 px gap")
+	# Past the stab's reach (2 body lengths) and the burst.
+	var far := _weapon_sim(KRIS, KRIS, _at_gap(190))
+	_check(_hits(_run(far, 40, {0: [_input("heavy"), null]})) == 0, "nothing at a 190 px gap")
 
 
 func test_gloam_wave_flies_from_the_spellblade() -> void:
