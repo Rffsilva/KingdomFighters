@@ -16,7 +16,8 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 
 ## Movement in Actions
 - **Actions can move the character** along its facing: a distance in pixels, starting on a set frame of the action and spread over a set number of frames. Negative distances move backward. All three are variables per action.
-- Examples: the **dodge** dashes 93 px over its first 10 frames. The **Fists medium is a hook** that steps 20 px forward during its 8 SF.
+- Examples: the **dodge** dashes 93 px over its first 10 frames. The **Fists medium is a hook** that steps 85 px forward during its 8 SF.
+- **Attack range** (2026-10-17): melee weapon attacks reach **1 body length (light), 1.5 (medium) and 2 (heavy)** in front of the body: 90, 135 and 180 px. Where the weapon is shorter than that, the attack **steps in** during its SF, and the step stops as soon as the target is inside the hitbox (`stop_in_range`), so it closes the gap but never shoves a target that's already in reach. Numbers in [balance.md](../content/balance.md#attack-range-2026-10-17).
 
 ## Projectiles
 - An action can fire a **projectile** on its first AF. It flies along the shooter's facing at its own speed until it hits a fighter, its lifetime ends, or it leaves the arena.

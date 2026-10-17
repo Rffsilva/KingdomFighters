@@ -172,6 +172,10 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var pass_through := false
 ## The movement stops once the action makes contact (e.g. a dash-in grab).
 @export var stop_on_contact := false
+## The movement stops once another fighter is inside the hitbox: a step-in
+## that only closes the gap to the attack's full range (weapon attacks whose
+## weapon art is shorter than their range).
+@export var stop_in_range := false
 
 
 func has_melee_hitbox() -> bool:

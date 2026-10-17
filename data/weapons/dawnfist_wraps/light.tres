@@ -22,3 +22,7 @@ push_distance = 8
 push_frames = 6
 auto_face_range = 45
 gatling_slot = 1
+move_distance = 54
+move_start = 0
+move_frames = 4
+stop_in_range = true
