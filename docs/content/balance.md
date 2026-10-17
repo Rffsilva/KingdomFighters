@@ -9,7 +9,7 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 
 - **Everything except movement is an Action** with SF / AF / RF.
 - **Every weapon has 3 attacks** (light RB, medium LB, heavy RT) **and 1 defense** (LT: a parry; a shield's parry can be held into a block).
-- **Weapon attacks** sit in the gatling chain (light = 1, medium = 2, heavy = 3) with light, medium and heavy poise. Only lights have a proximity lock (`auto_face_range`).
+- **Weapon attacks** sit in the gatling chain (light = 1, medium = 2, heavy = 3) with light, medium and heavy poise. Only lights set a proximity lock range (`auto_face_range`); every other attack and Skill uses it.
 - **Specials** cost Mana and Stamina, have light, medium or heavy poise and no gatling slot. A heavy cancels into them on contact.
 - **Supers** cost 1 bar and no Stamina, have SUPER poise and are **invulnerable during SF** (`invulnerable_from` 0, `invulnerable_frames` = `startup`).
 - **Ultimates** cost 3 bars and no Stamina, have ULTIMATE poise, **cancel anything** and are **invulnerable during SF and AF** (`invulnerable_frames` = `startup + active`).

@@ -176,7 +176,8 @@ func _init() -> void:
 		test_ai_no_supers_without_gauge,
 		test_light_turns_to_a_close_opponent,
 		test_light_keeps_its_direction_without_a_close_opponent,
-		test_only_lights_auto_face,
+		test_every_attack_and_skill_auto_faces,
+		test_auto_face_picks_the_target_nearest_the_held_direction,
 		test_defeated_fighter_cannot_act_or_be_hit,
 		test_ai_closes_in_and_attacks_within_reach,
 		test_ai_fires_a_projectile_attack_from_range,
@@ -1028,7 +1029,8 @@ func test_ai_dodges_an_attack_it_can_react_to() -> void:
 
 
 func test_ai_punishes_a_whiff() -> void:
-	var sim := _make_ai_sim(20, func(p: AiProfile): p.punish_percent = 100, true)
+	# Just outside the proximity lock, so the heavy doesn't turn to the Brigand.
+	var sim := _make_ai_sim(FISTS.light_attack.auto_face_range + 1, func(p: AiProfile): p.punish_percent = 100, true)
 	var player := sim.fighters[0]
 	var heavy := FISTS.heavy_attack
 	# Whiff the heavy facing away from the Brigand (its step-in carries the
@@ -1444,7 +1446,7 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check(a.kind == ActionData.Kind.ATTACK, "%s is an attack" % a.display_name)
 			_check(a.gatling_slot == slots[k] and a.poise == poises[k], "%s gatling slot and poise" % a.display_name)
 			_check(a.dodge_cancel_on_hit, "%s dodge-cancels on hit" % a.display_name)
-			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights have a proximity lock" % a.display_name)
+			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights set their own proximity lock range" % a.display_name)
 		var defense_kind := ActionData.Kind.BLOCK if w.is_shield else ActionData.Kind.PARRY
 		_check(w.defense.kind == defense_kind, "%s: shields block, weapons parry" % w.display_name)
 		if w.is_shield:
@@ -2517,13 +2519,44 @@ func test_light_keeps_its_direction_without_a_close_opponent() -> void:
 	_check(player.facing == 6, "no one close: the light goes where the stick points (facing %d)" % player.facing)
 
 
-func test_only_lights_auto_face() -> void:
+func test_every_attack_and_skill_auto_faces() -> void:
 	var sim := _offset_sim(Vector2i(32, 32))
 	var player := sim.fighters[0]
-	_check(FISTS.medium_attack.auto_face_range == 0 and FISTS.heavy_attack.auto_face_range == 0,
-		"medium and heavy have no proximity lock")
+	_check(FISTS.heavy_attack.auto_face_range == 0, "the heavy has no lock range of its own")
+	_check(sim.auto_face_range_of(player, FISTS.heavy_attack) == FISTS.light_attack.auto_face_range,
+		"so it borrows the light's")
 	_run(sim, 1, {0: [_input("heavy", 6), null]})
-	_check(player.facing == 6, "the heavy goes where the stick points")
+	_check(player.facing == 1, "the heavy turns south-east to the dummy (facing %d)" % player.facing)
+	sim = _offset_sim(Vector2i(32, 32))
+	player = sim.fighters[0]
+	_run(sim, 1, {0: [_input("b", 6), null]})
+	_check(player.action == DASH and player.facing == 1,
+		"a Special turns to the dummy too (facing %d)" % player.facing)
+	sim = _offset_sim(Vector2i(32, 32))
+	player = sim.fighters[0]
+	_run(sim, 1, {0: [_input("dodge", 6), null]})
+	_check(player.facing == 6, "a dodge still goes where the stick points")
+
+
+func test_auto_face_picks_the_target_nearest_the_held_direction() -> void:
+	# Two dummies in range: one close to the east, one a bit farther south.
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(PLAYER, Vector2i(0, 0), 0)
+	for offset in [Vector2i(52, 0), Vector2i(0, 60)]:
+		var dummy: FighterStats = DUMMY.duplicate()
+		dummy.ai_attack_interval = 0
+		sim.add_fighter(dummy, offset, 4)
+	var player := sim.fighters[0]
+	var press := func(dir: int) -> void:
+		var inputs: Array[SimInput] = [_input("heavy", dir), SimInput.new(), SimInput.new()]
+		sim.step(inputs)
+	press.call(3)
+	_check(player.facing == 2, "holding south-west locks onto the southern dummy (facing %d)" % player.facing)
+	sim.fighters[0].clear_action()
+	sim.fighters[0].status = FighterState.Status.FREE
+	sim.fighters[0].facing = 4
+	press.call(Facing.NONE)
+	_check(player.facing == 0, "no direction held: the nearest one (facing %d)" % player.facing)
 
 
 # --- Spear ---

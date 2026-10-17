@@ -39,7 +39,7 @@ Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and 
 | `hitstop` | Frames both fighters freeze on contact (defender only if it flinches). Fists: 8 / 10 / 12. |
 | `area_radius` | When above 0, the hitbox is a circle of this radius around the user instead of a rectangle in front (an area attack). Targets are pushed away from the user. |
 | `reach`, `half_width` | Melee hitbox: `reach` px in front of the body edge, `half_width` px to each side. **Every weapon attack has one** (a reach or an `area_radius`), projectile or not; a test checks every attack in `data/weapons/`. An attack that fires a projectile keeps a short one (24 to 40): it can gatling, the projectile can't. 0 for parries. Optional for Specials, Supers and Ultimates that fire a projectile (0 = the projectile only). |
-| `auto_face_range` | Proximity lock: turn toward an opponent this close when starting. **Light attacks only** (Fists 45, Club 50). |
+| `auto_face_range` | Proximity lock: turn toward an opponent this close when starting (the one closest to the held direction). Set on **light attacks only** (Fists 45, Club 50); other attacks and Skills (0) use the current weapon's light value. |
 | `dodge_cancel_on_hit` | Can dodge-cancel on hit. Keep `true` (design rule). |
 | `rehit_interval` | During AF, hit the same target again every N frames (a barrage). 0 = once. |
 | `gatling_slot` | Place in the light → medium → heavy chain. Weapon attacks only; Specials, Supers and Ultimates are NONE. |
