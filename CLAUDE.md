@@ -54,7 +54,7 @@ To add game content, use the project's Claude skills in `.claude/skills/`: one p
 - **Engine: Godot 4 with GDScript.** Simulation runs at a **fixed 60 ticks per second**. The **combat sim is deterministic** and separate from rendering (rollback-ready).
 - **Data-driven**: weapons, Skills, enemies, etc. are data, not code. **Every tunable number is a variable**, never hard-coded.
 - **Art stays separate from gameplay code** (art styles may be switchable later).
-- **Three first-class input methods: gamepad, keyboard and touch.** Every action works on all three. Docs use Xbox notation. **8 directions**, no lock-on (only a short-range proximity lock on light attacks).
+- **Three first-class input methods: gamepad, keyboard and touch.** Every action works on all three. Docs use Xbox notation. **8 directions**, no lock-on (only a short-range proximity lock on attacks and Skills, at the light attack's range, toward the opponent nearest the held direction).
 - **PvP is planned.** Combat code must stay symmetric: any fighter can fight any fighter, and players count as Normal-rank enemies. No player-only shortcuts in the sim.
 
 ## Conventions

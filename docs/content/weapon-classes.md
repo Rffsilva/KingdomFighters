@@ -75,7 +75,7 @@ The user describes a weapon in plain words, e.g. "a bow with higher scaling with
 
 ### Move set rules
 - **Always 4 moves**: light, medium and heavy attacks plus a defense. Weapons **parry** (`kind` 1); shields **block** (`kind` 3, `is_shield = true`, with `block_stamina_drain_per_second`, `block_arc`, `guard_cancel_frames` and a `guard_counter`; see the Round Shield).
-- **Gatling slots** light 1, medium 2, heavy 3. **Poise** light 0, medium 1, heavy 2. **Only the light** gets a proximity lock (`auto_face_range`, 40 to 60). Every attack sets `dodge_cancel_on_hit`.
+- **Gatling slots** light 1, medium 2, heavy 3. **Poise** light 0, medium 1, heavy 2. **Only the light** sets a proximity lock range (`auto_face_range`, 40 to 60); the medium, heavy and Skills use the light's. Every attack sets `dodge_cancel_on_hit`.
 - **Damage percents** (`damage_percent`): light 60, medium 100, heavy 150; the defense 0.
 - **Which scaling each attack uses** (`scaling_type`): leave it empty to use the weapon's first type (Melee, Ranged, Magic, Holy order); set it when an attack is of another type (a Spear's thorn burst is Magic, a Halberd's throw is Ranged).
 - **Projectiles**: every attack has a melee hitbox, so a weapon attack that fires one keeps a short one (`reach` about 24 to 32) and can still gatling; the projectile has its own hitbox and doesn't start a gatling. One attack hits a target once (melee or projectile, whichever first).

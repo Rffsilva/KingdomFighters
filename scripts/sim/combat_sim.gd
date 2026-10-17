@@ -451,7 +451,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.mana_milli += f.paid_mana_milli
 	if dir != Facing.NONE:
 		f.facing = dir
-	_auto_face(f, a)
+	_auto_face(f, a, dir)
 	_enter_action(f, a)
 	if dash_attack:
 		# The medium's SF is skipped, with the movement of those frames.
@@ -465,24 +465,57 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	f.paid_mana_milli = mana
 
 
-## Proximity lock: turns toward the nearest opponent in `a`'s auto-face range.
-func _auto_face(f: FighterState, a: ActionData) -> void:
-	if a.auto_face_range <= 0:
+## Proximity lock: every attack and Skill turns toward an opponent in its
+## lock range (its own `auto_face_range`, else the current weapon's light
+## attack's). With a direction held (`dir`), the opponent closest to that
+## direction; with none, the nearest one.
+func _auto_face(f: FighterState, a: ActionData, dir: int) -> void:
+	var lock_range := auto_face_range_of(f, a)
+	if lock_range <= 0:
 		return
-	var closest: FighterState = null
-	var best := 0
+	var best: FighterState = null
+	var best_aim := 0
+	var best_gap := 0
 	for t in fighters:
 		if t == f or t.status == FighterState.Status.KO:
 			continue
 		var gap := gap_px(f, t)
-		if gap <= a.auto_face_range and (closest == null or gap < best):
-			closest = t
-			best = gap
-	if closest:
-		var d := closest.pos - f.pos
-		var dir := Facing.from_offset(d.x, d.y)
-		if dir != Facing.NONE:
-			f.facing = dir
+		if gap > lock_range:
+			continue
+		var aim := _aim_score(f, t, dir)
+		if best == null or aim > best_aim or (aim == best_aim and gap < best_gap):
+			best = t
+			best_aim = aim
+			best_gap = gap
+	if best:
+		var d := best.pos - f.pos
+		var face := Facing.from_offset(d.x, d.y)
+		if face != Facing.NONE:
+			f.facing = face
+
+
+## The proximity lock range of `a` for `f`, in pixels (0 = no lock). Attacks
+## and Skills without their own use the current weapon's light attack's.
+func auto_face_range_of(f: FighterState, a: ActionData) -> int:
+	if a.auto_face_range > 0:
+		return a.auto_face_range
+	if a.kind != ActionData.Kind.ATTACK:
+		return 0
+	var light := weapon_of(f).light_attack
+	return light.auto_face_range if light else 0
+
+
+## How close `t` lies to direction `dir` as seen from `f`: the cosine of the
+## angle between them, times 1000. All the same (0) with no direction held.
+func _aim_score(f: FighterState, t: FighterState, dir: int) -> int:
+	if dir == Facing.NONE:
+		return 0
+	var d := t.pos - f.pos
+	var length := isqrt(d.x * d.x + d.y * d.y)
+	if length == 0:
+		return Facing.SCALE
+	var v := Facing.VECTORS[dir]
+	return (v.x * d.x + v.y * d.y) / length
 
 
 ## Puts the fighter into `a`'s first frame, without paying anything.
