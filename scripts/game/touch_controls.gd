@@ -137,7 +137,10 @@ static func fit_screen(root: Window) -> void:
 	if is_portrait(Vector2(root.size)):
 		aspect = Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
 	if root.content_scale_aspect != aspect:
-		root.content_scale_aspect = aspect
+		# Deferred: set inside the window's own resize (size_changed), the
+		# change was dropped on the way back to portrait and the game stayed
+		# letterboxed small in the middle of the screen.
+		root.set_deferred("content_scale_aspect", aspect)
 
 
 ## Places the buttons and stick for the view's shape.
