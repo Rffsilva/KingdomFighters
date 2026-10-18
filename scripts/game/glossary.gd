@@ -24,7 +24,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	var r: StatRules = config.stat_rules if config.stat_rules else StatRules.new()
 	var parts := PackedStringArray()
 	parts.append(_basics(r, heading))
-	parts.append(_resources(config, heading))
+	parts.append(_resources(config, r, heading))
 	parts.append(_skills(config, heading))
 	parts.append(_stats(config, r, heading))
 	parts.append(_power(r, heading))
@@ -78,13 +78,14 @@ static func _basics(r: StatRules, h: Color) -> String:
 		r.stamina_per_level, r.carry_capacity_per_level]
 
 
-static func _resources(c: SimConfig, h: Color) -> String:
+static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 	return _section("Resources", h) + """[b]Health[/b]: at zero, you're down.
 [b]Stamina[/b]: spent by attacks, Specials, dodges, parries and blocks. An action only starts if you have its whole cost, and pays it all upfront. Stamina doesn't come back during an action that costs it, so spamming leaves you empty. Walking, Supers and Ultimates are free.
 [b]Mana[/b]: spent by Specials. Damage from your weapon attacks gives back Mana (%d%% of the damage dealt), and it also comes back slowly by itself. Damage from Specials gives none, so weapon attacks feed your Specials.
-[b]Super gauge[/b]: %d bars of %d points each, spent by Supers (1 bar) and Ultimates (3 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per point of damage you deal, %s per point you take. Supers and Ultimates fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
+[b]Super gauge[/b]: %d bars of %d points each, spent by Supers (1 bar) and Ultimates (3 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per point of damage you deal, %s per point you take. Low levels deal and take less damage, so they fill it faster: %s as fast at level 1, sliding down to normal at level %d. Supers and Ultimates fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
 		c.mana_gain_percent, c.super_bars, c.super_bar_size,
 		_milli(c.super_gain_milli_per_damage), _milli(c.super_taken_milli_per_damage),
+		"%s×" % _num(r.super_gain_percent_at_first_level / 100.0, 2), r.max_level,
 		c.super_bars]
 
 
