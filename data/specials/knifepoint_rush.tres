@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"knifepoint_rush"
+display_name = "Knifepoint Rush"
+description = "Darts forward blade first, slipping through the enemy and cutting as you pass."
+required_class = 4
+kind = 0
+startup = 8
+active = 10
+recovery = 20
+stamina_cost = 13
+damage_percent = 110
+hitstun = 24
+blockstun = 8
+poise = 0
+hitstop = 10
+reach = 30
+half_width = 20
+push_distance = 30
+push_frames = 6
+is_special = true
+mana_cost = 30
+move_distance = 120
+move_start = 6
+move_frames = 10
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_intelligence = 5
+requires_precision = 5

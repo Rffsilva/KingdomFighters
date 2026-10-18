@@ -37,6 +37,13 @@ Skills with **no requirements** (the [Neutral body Skills](#neutral-body-skills-
 
 **Rerolls** (built 2026-10-16): the table's counts, per kind, for the character's whole life (`StatRules.special_rerolls`, `super_rerolls`, `ultimate_rerolls`). A reroll replaces the offer with 3 Skills rolled the same way, leaving out the ones just shown (unless nothing else is left). **Proposed** (built): an offer is saved as soon as it is rolled, and a reroll as soon as it is spent, so leaving the level and coming back shows the same offer and doesn't give rerolls back.
 
+### Skill pools (decided 2026-10-18)
+The user asked for each archetype's pool to hold about **4 times the Skills a full run picks**, so every run is different and a Skill rarely repeats: **40 Specials, 24 Supers and 12 Ultimates** per archetype, **counting the 27 Neutral body Skills** (12 / 9 / 6) that every character can draw. On top of its preset's 19 Skills, each archetype got about 18 Specials, 10 Supers and 3 Ultimates of its own (309 in all), picked to fill the weak axes of its star chart. They are all in the Training Room catalog, the pool the level-up offers draw from.
+- **Early Skills**: at least **3 Specials per archetype need 10 points or fewer** in its stats, so the level 3 offer has real choices, and 2 or 3 Supers need 20 to 25 (level 5).
+- **Leaning to the high end** (the user): the Neutral Skills already cover the first levels, so the archetype Skills lean toward the top of the stat range (about 4 tier I, 4 tier II, 5 tier III and 4 tier IV Specials).
+- **Capstones** (the user): every archetype has a **capstone Special, Super and Ultimate at 90 points** in its stats (45 / 45 for a hybrid), for a character who puts 3 to 4 points a level into the archetype. They have "incredible power": budgets above their category's (Specials about 46 to 50 with up to 60 Mana, Supers about 45 to 48, Ultimates about 52 to 56).
+- Every pool Skill, with its numbers and star chart, is listed in [skill-pools.md](../content/skill-pools.md). The data comes from `tools/skill_pools/<archetype>.py` through `python3 tools/gen_skill_pools.py` (then `python3 tools/skill_chart.py`); `tests/test_skill_pools.gd` checks the counts, early Skills and capstones, and casts every pool Skill against a dummy.
+
 ## Mentoring
 - Each character can **be mentored once** (a variable). Mentoring makes a **specific Special, Super or Ultimate appear** in the student's next offer of that type.
 - Mentors can only pass on **Specials, Supers and Ultimates they unlocked themselves**.

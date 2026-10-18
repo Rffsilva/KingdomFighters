@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/day_of_judgment_burst.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"day_of_judgment"
+display_name = "Day of Judgment"
+description = "Capstone: heaven's light floods the arena around you, burning and pulling foes in, then bursts to bind them, blast them away and fill you with holy might."
+required_class = 3
+kind = 0
+startup = 16
+active = 24
+recovery = 0
+stamina_cost = 0
+damage = 10
+hitstun = 30
+blockstun = 10
+poise = 4
+hitstop = 10
+area_radius = 140
+rehit_interval = 6
+push_distance = -50
+push_frames = 6
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+hit_status = ExtResource("2_ref")
+invulnerable_from = 0
+invulnerable_frames = 40
+requires_strength = 45
+requires_spirit = 45
+next_action = ExtResource("3_ref")

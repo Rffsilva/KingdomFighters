@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/night_ambush_flurry.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"night_ambush"
+display_name = "Night Ambush"
+description = "Appears at the enemy's side from far away, cuts them four times and finishes with a heavy stab."
+required_class = 4
+kind = 0
+startup = 6
+active = 8
+recovery = 0
+stamina_cost = 0
+damage_percent = 40
+hitstun = 30
+blockstun = 10
+poise = 3
+hitstop = 10
+reach = 30
+half_width = 24
+push_distance = -4
+push_frames = 4
+super_cost = 1
+is_gauge_move = true
+move_distance = 300
+move_start = 4
+move_frames = 8
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 6
+requires_intelligence = 30
+requires_precision = 30
+next_action = ExtResource("2_ref")

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/morituri_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/morituri_salute.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="4_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"morituri"
+display_name = "Morituri"
+description = "Unleashes a slow storm of spinning blades that drifts across the arena, dragging and bleeding all it catches; on contact you fight on harder."
+required_class = 4
+kind = 0
+startup = 8
+active = 2
+recovery = 24
+stamina_cost = 0
+damage_percent = 30
+hitstun = 42
+blockstun = 14
+poise = 4
+hitstop = 0
+push_distance = -30
+push_frames = 8
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+projectile = ExtResource("2_ref")
+contact_buff = ExtResource("3_ref")
+hit_status = ExtResource("4_ref")
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_strength = 45
+requires_precision = 45

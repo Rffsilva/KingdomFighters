@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"shadow_hook"
+display_name = "Shadow Hook"
+description = "A long claw of shadow snatches the enemy, drags them to you and holds them Rooted."
+required_class = 2
+kind = 0
+startup = 14
+active = 4
+recovery = 22
+stamina_cost = 14
+damage = 10
+hitstun = 34
+blockstun = 11
+poise = 1
+hitstop = 10
+reach = 150
+half_width = 16
+push_distance = -80
+push_frames = 10
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("2_ref")
+requires_intelligence = 15
+requires_precision = 10

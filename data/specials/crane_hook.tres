@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crane_hook"
+display_name = "Crane's Hook"
+description = "Hooks the scythe's blade behind the enemy and yanks them right up to you."
+required_class = 4
+kind = 0
+startup = 12
+active = 4
+recovery = 20
+stamina_cost = 12
+damage_percent = 90
+hitstun = 24
+blockstun = 8
+poise = 1
+hitstop = 10
+reach = 110
+half_width = 16
+push_distance = -60
+push_frames = 10
+is_special = true
+mana_cost = 30
+requires_precision = 5
+requires_spirit = 5

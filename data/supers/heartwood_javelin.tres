@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/heartwood_javelin_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"heartwood_javelin"
+display_name = "Heartwood Javelin"
+description = "Hurls a spear of living heartwood that pierces across the whole arena, hitting again and again."
+required_class = 1
+kind = 0
+startup = 16
+active = 2
+recovery = 26
+stamina_cost = 0
+damage_percent = 70
+hitstun = 36
+blockstun = 12
+poise = 3
+hitstop = 0
+push_distance = 20
+push_frames = 6
+super_cost = 1
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 16
+requires_strength = 35
+requires_intelligence = 35

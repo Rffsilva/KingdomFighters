@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"berserkers_end_flurry_slam"
+display_name = "Berserker's End Slam"
+required_class = 1
+kind = 0
+startup = 10
+active = 6
+recovery = 30
+stamina_cost = 0
+damage_percent = 260
+hitstun = 60
+blockstun = 20
+poise = 4
+hitstop = 10
+area_radius = 120
+push_distance = 130
+push_frames = 16
+is_gauge_move = true
+cancels_anything = true

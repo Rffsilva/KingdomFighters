@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/lance_of_heaven_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"lance_of_heaven"
+display_name = "Lance of Heaven"
+description = "Hurls a colossal lance of light the length of the arena; it strikes four times and binds whoever it pierces."
+required_class = 3
+kind = 0
+startup = 12
+active = 2
+recovery = 26
+stamina_cost = 0
+damage = 10
+hitstun = 40
+blockstun = 13
+poise = 4
+hitstop = 0
+push_distance = 50
+push_frames = 10
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 14
+requires_spirit = 45

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"expulsion_clause"
+display_name = "Expulsion Clause"
+description = "Reads out an expulsion: a long, wide blow of sacred force that flings the foe across the arena."
+required_class = 3
+kind = 0
+startup = 10
+active = 4
+recovery = 26
+stamina_cost = 0
+damage = 50
+hitstun = 40
+blockstun = 13
+poise = 3
+hitstop = 10
+reach = 140
+half_width = 40
+push_distance = 130
+push_frames = 16
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_intelligence = 25
+requires_spirit = 35

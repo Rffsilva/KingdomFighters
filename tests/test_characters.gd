@@ -97,9 +97,9 @@ func _test_roll() -> void:
 			_check(SkillOffers.weight(skill, strong) > 0, "%s shares a stat" % skill.display_name)
 			_check(SkillOffers.missing_points(skill, strong) <= 9, "%s is at most 9 points away" % skill.display_name)
 		_check(distinct.size() == offer.size(), "no Skill twice in one offer")
-	# Str 10 meets Ground Slam and Stomp (Str 10); a Str 14 Skill is 4 short
-	# (10 - 8 = 2 tickets), a Str 15 one 5 short (no tickets), so with Str 10
-	# only Strength Skills up to 14 can be drawn, next to the body Skills.
+	# A Str 14 Skill is 4 short of Str 10 (10 - 8 = 2 tickets), a Str 15 one 5
+	# short (no tickets), so with Str 10 only Strength Skills up to 14 can be
+	# drawn, next to the body Skills.
 	var s := _stats(10, 0)
 	var with_needs: Array[ActionData] = []
 	for skill in CATALOG.specials:
@@ -107,7 +107,10 @@ func _test_roll() -> void:
 			with_needs.append(skill)
 	var offer := SkillOffers.roll(with_needs, s, known, 3, rng)
 	var names := offer.map(func(a): return a.display_name)
-	_check("Ground Slam" in names and "Stomp" in names, "Ground Slam and Stomp offered at Str 10 (%s)" % [names])
+	_check(offer.size() == 3, "3 Strength Specials offered at Str 10 (%s)" % [names])
+	for skill in offer:
+		_check(skill.requires_strength <= 14 and skill.requires_intelligence + skill.requires_precision
+			+ skill.requires_spirit == 0, "%s needs Str 14 at most, nothing else" % skill.display_name)
 	for skill in SkillOffers.candidates(with_needs, s, known):
 		_check(skill.requires_strength <= 14 and skill.requires_intelligence + skill.requires_precision
 			+ skill.requires_spirit + skill.requires_dexterity == 0,

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"final_harvest_whirl_cut"
+display_name = "Final Harvest Cut"
+required_class = 4
+kind = 0
+startup = 8
+active = 6
+recovery = 30
+stamina_cost = 0
+damage_percent = 250
+hitstun = 40
+blockstun = 13
+poise = 4
+hitstop = 10
+area_radius = 80
+push_distance = 100
+push_frames = 16
+is_gauge_move = true
+cancels_anything = true
+hit_status = ExtResource("2_ref")

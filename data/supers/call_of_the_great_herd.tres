@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/call_of_the_great_herd_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"call_of_the_great_herd"
+display_name = "Call of the Great Herd"
+description = "Calls a stampede of spirit beasts that thunders across the whole arena, trampling everyone and leaving them bleeding."
+required_class = 2
+kind = 0
+startup = 16
+active = 4
+recovery = 26
+stamina_cost = 0
+damage = 14
+hitstun = 44
+blockstun = 14
+poise = 4
+hitstop = 0
+push_distance = 50
+push_frames = 8
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 20
+requires_strength = 25
+requires_intelligence = 20

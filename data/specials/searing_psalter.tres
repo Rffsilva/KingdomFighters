@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/searing_psalter_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/psalters_grace.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="4_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"searing_psalter"
+display_name = "Searing Psalter"
+description = "Sings a psalm of holy fire that streams forward, hitting three times and burning; on contact it steadies you."
+required_class = 3
+kind = 0
+startup = 16
+active = 2
+recovery = 22
+stamina_cost = 14
+damage = 7
+hitstun = 28
+blockstun = 9
+poise = 1
+hitstop = 10
+push_distance = 20
+push_frames = 6
+is_special = true
+mana_cost = 35
+projectile = ExtResource("2_ref")
+contact_buff = ExtResource("3_ref")
+hit_status = ExtResource("4_ref")
+requires_intelligence = 10
+requires_spirit = 15

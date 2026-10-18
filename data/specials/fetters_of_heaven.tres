@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/fetters_of_heaven_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fetters_of_heaven"
+display_name = "Fetters of Heaven"
+description = "Casts a long chain of light that lashes twice, binds the foe and drags them to you."
+required_class = 3
+kind = 0
+startup = 18
+active = 2
+recovery = 24
+stamina_cost = 16
+damage = 12
+hitstun = 30
+blockstun = 10
+poise = 1
+hitstop = 10
+push_distance = -80
+push_frames = 10
+is_special = true
+mana_cost = 40
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_spirit = 45

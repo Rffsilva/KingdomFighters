@@ -200,6 +200,15 @@ def collect():
     for key, cat in CATALOG_KEYS.items():
         for a in catalog.get(key) or []:
             skills.setdefault(a["id"], {"action": a, "cat": cat, "archetypes": []})
+    # The archetypes' Skill pools (tools/gen_skill_pools.py): a pool Skill belongs to its archetype.
+    pools = json.load(open(os.path.join(ROOT, "data/skill_pools.json")))
+    for archetype, kinds in pools.items():
+        for paths in kinds.values():
+            for p in paths:
+                a = parse(p)
+                e = skills.get(a["id"])
+                if e and archetype.capitalize() not in e["archetypes"]:
+                    e["archetypes"].append(archetype.capitalize())
     for e in skills.values():
         e["scores"], e["raw"] = score(e["action"], e["cat"] == "learned_specials")
         e["budget"] = sum(e["scores"].values())

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"warding_word"
+display_name = "Warding Word"
+description = "Speaks a word of warding that bursts around you, untouchable as it starts, and shoves close foes away."
+required_class = 3
+kind = 0
+startup = 10
+active = 3
+recovery = 20
+stamina_cost = 12
+damage = 6
+hitstun = 22
+blockstun = 7
+poise = 0
+hitstop = 10
+area_radius = 50
+push_distance = 60
+push_frames = 10
+is_special = true
+mana_cost = 30
+invulnerable_from = 0
+invulnerable_frames = 14
+requires_intelligence = 5
+requires_spirit = 5

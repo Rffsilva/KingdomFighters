@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/frozen_coffin_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"frozen_coffin"
+display_name = "Frozen Coffin"
+description = "Seals the spot ahead in a circle of ice that strikes three times and locks the enemy in place (Rooted)."
+required_class = 2
+kind = 0
+startup = 18
+active = 2
+recovery = 26
+stamina_cost = 0
+damage = 8
+hitstun = 40
+blockstun = 13
+poise = 3
+hitstop = 10
+push_distance = 10
+push_frames = 4
+super_cost = 1
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 18
+requires_intelligence = 20
+requires_precision = 25

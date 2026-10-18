@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"thousand_shadows_flurry_strike"
+display_name = "Thousand Shadows Last Strike"
+required_class = 4
+kind = 0
+startup = 8
+active = 6
+recovery = 28
+stamina_cost = 0
+damage_percent = 200
+hitstun = 50
+blockstun = 16
+poise = 4
+hitstop = 10
+reach = 44
+half_width = 30
+push_distance = 80
+push_frames = 14
+is_gauge_move = true
+cancels_anything = true
+hit_status = ExtResource("2_ref")

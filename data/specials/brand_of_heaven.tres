@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/brand_of_heaven_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"brand_of_heaven"
+display_name = "Brand of Heaven"
+description = "Marks a spot far ahead; a column of holy fire erupts there twice and binds whoever stands in it."
+required_class = 3
+kind = 0
+startup = 20
+active = 2
+recovery = 24
+stamina_cost = 15
+damage = 14
+hitstun = 30
+blockstun = 10
+poise = 1
+hitstop = 10
+push_distance = 20
+push_frames = 6
+is_special = true
+mana_cost = 40
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_strength = 20
+requires_spirit = 25

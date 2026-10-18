@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sealing_word"
+display_name = "Sealing Word"
+description = "Presses a seal onto the foe in front, binding them in place for a long moment."
+required_class = 3
+kind = 0
+startup = 12
+active = 4
+recovery = 22
+stamina_cost = 13
+damage = 14
+hitstun = 28
+blockstun = 9
+poise = 1
+hitstop = 10
+reach = 50
+half_width = 24
+push_distance = 20
+push_frames = 6
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("2_ref")
+requires_intelligence = 10
+requires_spirit = 15

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/wasp_swarm_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wasp_swarm"
+display_name = "Wasp Swarm"
+description = "Releases a buzzing swarm that drifts forward, stinging several times and poisoning the enemy."
+required_class = 2
+kind = 0
+startup = 16
+active = 2
+recovery = 20
+stamina_cost = 14
+damage = 3
+hitstun = 20
+blockstun = 6
+poise = 1
+hitstop = 10
+push_distance = 4
+push_frames = 4
+is_special = true
+mana_cost = 35
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_strength = 10
+requires_intelligence = 15

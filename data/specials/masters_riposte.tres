@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"masters_riposte"
+display_name = "Master's Riposte"
+description = "A long invulnerable guard that answers with a devastating thrust, flinging the enemy away bleeding; punished if it whiffs."
+required_class = 4
+kind = 0
+startup = 4
+active = 4
+recovery = 32
+stamina_cost = 16
+damage_percent = 260
+hitstun = 40
+blockstun = 13
+poise = 1
+hitstop = 10
+reach = 56
+half_width = 16
+push_distance = 120
+push_frames = 14
+is_special = true
+mana_cost = 40
+hit_status = ExtResource("2_ref")
+invulnerable_from = 0
+invulnerable_frames = 18
+requires_precision = 65

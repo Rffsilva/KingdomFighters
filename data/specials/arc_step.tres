@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"arc_step"
+display_name = "Arc Step"
+description = "Turns into lightning and darts through the enemy, invulnerable, shocking them on the way."
+required_class = 2
+kind = 0
+startup = 8
+active = 10
+recovery = 22
+stamina_cost = 14
+damage = 22
+hitstun = 24
+blockstun = 8
+poise = 0
+hitstop = 10
+reach = 20
+half_width = 24
+push_distance = 20
+push_frames = 6
+is_special = true
+mana_cost = 35
+move_distance = 180
+move_start = 8
+move_frames = 10
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 24
+requires_intelligence = 20

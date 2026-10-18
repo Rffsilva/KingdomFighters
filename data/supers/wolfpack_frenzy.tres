@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wolfpack_frenzy"
+display_name = "Wolfpack Frenzy"
+description = "Leaps at the enemy and tears into them with a pack's fury of bites and claws, leaving them bleeding."
+required_class = 1
+kind = 0
+startup = 8
+active = 30
+recovery = 20
+stamina_cost = 0
+damage_percent = 30
+hitstun = 30
+blockstun = 10
+poise = 3
+hitstop = 10
+reach = 44
+half_width = 30
+rehit_interval = 5
+push_distance = -4
+push_frames = 3
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("2_ref")
+move_distance = 120
+move_start = 8
+move_frames = 12
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 8
+requires_strength = 15
+requires_intelligence = 10
