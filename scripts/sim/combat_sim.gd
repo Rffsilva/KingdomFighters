@@ -452,10 +452,10 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		# the medium again continues its chain.
 		if a.is_guard_counter:
 			f.chain_start = weapon_of(f).medium_attack
-	# The parry counter cuts the blockstun short, and with it the parry immunity:
-	# nothing about it is invulnerable.
+	# The parry counter cuts the blockstun short; the parry immunity then covers
+	# exactly its SF, like the guard counter's invulnerable frames.
 	if in_parry_counter(f):
-		f.parry_immunity_ticks = 0
+		f.parry_immunity_ticks = a.startup
 	# A Super, Ultimate or weapon swap replacing an action still in its SF gives back what
 	# that action cost: it never came out.
 	if ((a.super_cost > 0 or a.kind == ActionData.Kind.WEAPON_SWAP) and f.status == FighterState.Status.ACTION

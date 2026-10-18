@@ -50,7 +50,7 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 - **Parry**: SF, then a **fixed AF window that depends on the weapon**, then RF. During its AF, a parry counts as a block. Costs a fixed amount of Stamina.
   - Example: `2 / 10 / 4`, costing 10 Stamina.
 - **A successful parry makes the parrier immune for 10 frames after its blockstun** (a variable), so they can **counter out of the parry**: attacks landing in those frames pass through, and the counter can't be traded. There is **no immunity during the blockstun itself**, so attacks that are safe on parry stay safe. The immunity stays on if the parrier starts an attack, and shows as the same white tint as dodge i-frames.
-- **The parry counter** (decided 2026-10-18): for **5 frames after a parry** (counted after the hit freeze; `SimConfig.parry_counter_frames`), the medium attack cancels the parry's blockstun, like the shield's guard counter. It is the weapon's own medium, gatlings like it, and has **no invulnerability**: cutting the blockstun short also gives up the parry immunity. Waiting out the blockstun keeps the immunity, so the choice is a faster counter or a safe one.
+- **The parry counter** (decided 2026-10-18): for **5 frames after a parry** (counted after the hit freeze; `SimConfig.parry_counter_frames`), the medium attack cancels the parry's blockstun, like the shield's guard counter. It is the weapon's own medium, gatlings like it, and is **invulnerable through its SF** (the parry immunity is cut to its SF), like the guard counter. Any counter out of a parry or a block is invulnerable during its startup.
 - **Block (shields)**: shields **block instead of parrying** (no parry window). A block is **SF, then AF, then RF**:
   - **AF** is the block's **minimum** length. **Holding the button keeps the block up past it**; letting go starts the RF. Shields have a **heavier RF than a parry**, so dropping a block carelessly is punishable.
   - The block is **directional**: it only stops attacks from the front (the facing and one direction to each side, 3 of the 8 directions; a variable per shield). Hits from the sides or behind land.
@@ -59,10 +59,10 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
   - **Blocked hits**: no damage, the attack's blockstun, push only if the hit would have made the defender flinch, no parry immunity. The attacker made contact, so it can still gatling. Later hits during the blockstun are blocked too.
   - **After the blockstun**: still holding goes straight back to blocking; letting go goes into the RF.
   - **Getting out safely: the guard cancel window.** For **5 frames after a blocked hit** (counted after the hit freeze; a variable per shield), the blockstun can be canceled into:
-    - **the guard counter** (press the medium attack, LB): the shield's medium attack, with **no invulnerability** (decided 2026-10-18), or
+    - **the guard counter** (press the medium attack, LB): the shield's medium attack, **invulnerable through its SF** (10 frames for the Round Shield; data per shield), or
     - **a guard dash** (the dodge).
     Each shield is self-contained: its block carries its counter and its window. Outside the window, LB is the normal shield bash.
-  - **The guard counter is the medium attack out of the blockstun**: it gatlings like the medium (LB again → the heavy) and has no invulnerability, so the attacker can still beat it, or **parry the counter** and punish it: blocking doesn't make the defender untouchable.
+  - **The guard counter is the medium attack out of the blockstun**: it gatlings like the medium (LB again → the heavy) and its invulnerability only covers its SF, so the attacker can still **parry the counter** and punish it: blocking doesn't make the defender untouchable.
   - Example (Round Shield): `3 / 10+ / 16`, costing 8 Stamina + 12 per second held past the AF; guard cancel window 5 frames; Shield Counter `10 / 4 / 14`, reaching as far as the Shield Bash (135 px).
 - **Some shields allow attacking while blocking.** This is why the Ultimate is on RB + LB, which never overlaps with holding block (LT).
 - SF, AF and RF of parries and blocks depend on the weapon or shield, and are **not** affected by Dexterity.

@@ -18,7 +18,7 @@ extends Resource
 @export var parry_immunity_frames := 10
 ## The parry counter: for this many frames after a parry (after the hit
 ## freeze), the medium attack cancels the parry's blockstun. Like the guard
-## counter, it has no invulnerability.
+## counter, it is invulnerable through its SF.
 @export var parry_counter_frames := 5
 ## Once a root wears off, the fighter can't be rooted again for this many
 ## frames (so roots can't chain forever in PvP).

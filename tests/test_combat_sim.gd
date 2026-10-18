@@ -1222,8 +1222,14 @@ func test_parry_counter_in_the_window() -> void:
 		_check(player.status == FighterState.Status.BLOCKSTUN, "still in the parry's blockstun")
 		_run(sim, 1, {sim.tick: [_input("medium"), null]})
 		_check(player.action == FISTS.medium_attack, "medium %d frames after the freeze: the parry counter" % delay)
-		_check(not player.is_invulnerable() and player.parry_immunity_ticks == 0,
-			"no invulnerability: the counter gives up the parry immunity")
+		# One frame of the counter already ran.
+		var invulnerable_frames := 1
+		while player.action == FISTS.medium_attack and player.phase() == FighterState.Phase.STARTUP:
+			_check(player.is_invulnerable(), "invulnerable in its SF")
+			_run(sim, 1)
+			invulnerable_frames += 1
+		_check(invulnerable_frames == FISTS.medium_attack.startup, "through its whole SF (%d frames, got %d)" % [FISTS.medium_attack.startup, invulnerable_frames])
+		_check(not player.is_invulnerable(), "and no longer once it's active")
 
 
 func test_parry_counter_window_closes() -> void:
@@ -1503,8 +1509,8 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check(counter != null and counter.is_guard_counter and w.defense.guard_cancel_frames > 0,
 				"%s has a guard counter and a cancel window" % w.display_name)
 			if counter:
-				_check(counter.invulnerable_frames == 0,
-					"%s: the counter has no invulnerability" % w.display_name)
+				_check(counter.invulnerable_from == 0 and counter.invulnerable_frames == counter.startup,
+					"%s: the counter is invulnerable through its SF" % w.display_name)
 		_check(not (w.is_shield and w.two_handed), "%s: shields are one-handed" % w.display_name)
 		# A shield's bash combos inside every one-handed main hand's gatling.
 		if w.is_shield:
@@ -2994,9 +3000,16 @@ func test_guard_counter_in_the_window() -> void:
 	var counter := SHIELD.defense.guard_counter
 	var first := _press_after_block("medium", 0)
 	_check(first.fighters[0].action == counter, "medium on the first frame after the freeze: the counter")
-	_check(not first.fighters[0].is_invulnerable(), "not invulnerable in its SF")
+	_check(first.fighters[0].is_invulnerable(), "invulnerable")
 	var last := _press_after_block("medium", SHIELD.defense.guard_cancel_frames - 1)
 	_check(last.fighters[0].action == counter, "still in the window on its last frame")
+	var player := last.fighters[0]
+	var sim := last
+	# One frame of the counter already ran.
+	_run(sim, counter.invulnerable_frames - 2)
+	_check(player.is_invulnerable(), "invulnerable through its SF")
+	_run(sim, 1)
+	_check(not player.is_invulnerable(), "and no longer once it's active")
 
 
 func test_guard_counter_window_closes() -> void:
