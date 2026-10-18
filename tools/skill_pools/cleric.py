@@ -140,7 +140,7 @@ SKILLS = [
     dict(id="sacrament_of_flame", name="Sacrament of Flame", cat="super", type="holy", req=dict(spirit=70),
          desc="Holy fire erupts all around you three times, burning everyone near while it heals you.",
          f=(16, 24, 28), dmg=8, hs=28, area=110, rehit=8, push=(40, 8), heal=20, status="burning",
-         motion="pray", look="fire", shape="holy_light"),
+         motion="pray", look="fire", shape="flames"),
     # --- Capstone Super (Spi 95) ---
     dict(id="gates_of_dawn", name="Gates of Dawn", cat="super", type="holy", req=dict(spirit=90),
          desc="Throws open the gates of dawn: a vast beam of light sweeps the whole arena six times and binds whoever it touches.",
@@ -161,5 +161,5 @@ SKILLS = [
          desc="Capstone: ascends and crashes down far ahead in a burst of glory that roots all it strikes; if it lands you become radiant: steadier, faster and cheaper to cast.",
          f=(12, 6, 28), dmg=56, hs=40, area=80, move=(300, 4, 14), push=(90, 14), status="rooted",
          contact_buff=dict(id="apotheosis", name="Apotheosis", duration=600, poise=1, speed=115, cost=60),
-         motion="sky", look="holy", shape="nova"),
+         motion="slam", look="holy", shape="nova"),
 ]

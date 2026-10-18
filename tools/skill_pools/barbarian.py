@@ -68,7 +68,7 @@ SKILLS = [
     dict(id="rampage", name="Rampage", cat="special", type="melee", req=dict(str=45),
          desc="A flurry of wild swings while stomping forward, battering everything ahead and leaving it Staggered.",
          f=(12, 24, 22), dmg=45, hs=22, poise=2, reach=40, hw=34, rehit=6, move=(90, 12, 24),
-         push=(8, 4), status="staggered", motion="hammer_swing", look="blunt"),
+         push=(8, 4), status="staggered", motion="barrage", look="blunt"),
     # --- Specials, tier IV (Str 70) ---
     dict(id="worldbreaker", name="Worldbreaker", cat="special", type="melee", req=dict(str=70),
          desc="A massive overhead blow that splits the floor around you; everything near is staggered and flung away.",
@@ -145,7 +145,7 @@ SKILLS = [
                    push=(130, 16), motion="sky", shape="quake")),
     # --- Ultimates ---
     dict(id="avalanche_of_iron", name="Avalanche of Iron", cat="ultimate", type="melee", req=dict(str=45),
-         desc="Hurls the weapon down the whole arena as a roaring, spinning ram, then it Enrages you if it lands.",
+         desc="Hurls the weapon down the whole arena as a roaring, spinning ram, and if it lands you fight on in an Iron Wrath: steadier and harder hitting.",
          f=(14, 4, 26), dmg=90, hs=40, push=(16, 4), stop=0,
          proj=dict(speed=600, lifetime=60, radius=34, spawn=30, hits=4, interval=5),
          contact_buff=dict(id="iron_wrath", name="Iron Wrath", duration=900, poise=1, cost=50, bonus=2),

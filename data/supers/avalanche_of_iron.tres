@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"avalanche_of_iron"
 display_name = "Avalanche of Iron"
-description = "Hurls the weapon down the whole arena as a roaring, spinning ram, then it Enrages you if it lands."
+description = "Hurls the weapon down the whole arena as a roaring, spinning ram, and if it lands you fight on in an Iron Wrath: steadier and harder hitting."
 required_class = 1
 kind = 0
 startup = 14

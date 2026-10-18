@@ -20,7 +20,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Arcane Nova | Wizard | Magic | 6 | 2 | 0 | 7 | 4 | 4 | 7 | 1 | 3 | **34** |
 | Arcane Orb | Wizard | Magic | 10 | 2 | 7 | 2 | 4 | 0 | 1 | 4 | 0 | **30** |
 | Arcane Rune | Scholar, Wizard | Magic | 3 | 3 | 3 | 3 | 7 | 4 | 4 | 0 | 3 | **30** |
-| Arcane Tether | Wizard | Magic | 6 | 5 | 4 | 2 | 6 | 4 | 7 | 5 | 3 | **42** |
+| Arcane Tether | Wizard | Magic | 6 | 5 | 5 | 2 | 6 | 4 | 7 | 5 | 3 | **43** |
 | Arena Kick | Gladiator | Neutral | 2 | 6 | 1 | 4 | 4 | 2 | 7 | 0 | 3 | **29** |
 | Arrow Rain | Fencer | Ranged | 1 | 4 | 3 | 5 | 6 | 0 | 1 | 0 | 3 | **23** |
 | Ascending Dragon | Monk | Ranged | 9 | 4 | 1 | 4 | 4 | 0 | 7 | 0 | 6 | **35** |
@@ -218,7 +218,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Second Wind | prototype | Neutral | 1 | 6 | 0 | 6 | 2 | 2 | 4 | 6 | 0 | **27** |
 | Severing Moon | Monk | Ranged | 8 | 2 | 9 | 6 | 6 | 7 | 6 | 0 | 6 | **50** |
 | Shadewalk | Assassin | Neutral | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **14** |
-| Shadow Hook | Assassin | Magic | 2 | 5 | 3 | 3 | 6 | 4 | 7 | 0 | 3 | **33** |
+| Shadow Hook | Assassin | Magic | 2 | 5 | 4 | 3 | 6 | 4 | 7 | 0 | 3 | **34** |
 | Shadow Step | Assassin | Magic | 1 | 7 | 4 | 4 | 4 | 0 | 2 | 7 | 3 | **32** |
 | Shatter | Assassin | Magic | 5 | 3 | 0 | 7 | 6 | 4 | 7 | 0 | 6 | **38** |
 | Shatterpoint | Assassin | Magic | 4 | 3 | 0 | 8 | 5 | 8 | 6 | 2 | 3 | **39** |
@@ -324,14 +324,14 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Divine Shackles | Cleric | Holy | 5 | 4 | 8 | 3 | 5 | 7 | 8 | 2 | **42** |
 | Divine Verdict | Crusader | Melee | 6 | 5 | 2 | 8 | 6 | 2 | 8 | 2 | **39** |
 | Doomsday Clause | Scholar | Magic | 7 | 1 | 4 | 7 | 6 | 7 | 5 | 4 | **41** |
-| Dragon's Breath | Wizard | Magic | 9 | 4 | 3 | 7 | 7 | 2 | 8 | 2 | **42** |
+| Dragon's Breath | Wizard | Magic | 9 | 4 | 2 | 7 | 7 | 2 | 8 | 2 | **41** |
 | Duelist's Requiem | Fencer | Ranged | 10 | 5 | 6 | 7 | 8 | 0 | 8 | 1 | **45** |
 | Earth Shaker | Barbarian | Melee | 6 | 4 | 5 | 9 | 8 | 0 | 5 | 2 | **39** |
 | Earthsplitter | Barbarian, Crusader, Druid, Gladiator | Melee | 8 | 2 | 7 | 4 | 5 | 4 | 2 | 5 | **37** |
 | Elder Treant's Grasp | Druid | Magic | 9 | 4 | 5 | 7 | 7 | 6 | 8 | 2 | **48** |
 | Ember Rain | Crusader | Holy | 8 | 2 | 5 | 7 | 6 | 2 | 2 | 3 | **35** |
 | Event Horizon | Wizard | Magic | 8 | 1 | 6 | 7 | 6 | 4 | 5 | 4 | **41** |
-| Expulsion Clause | Scholar | Holy | 8 | 5 | 3 | 6 | 7 | 0 | 10 | 2 | **41** |
+| Expulsion Clause | Scholar | Holy | 8 | 5 | 4 | 6 | 7 | 0 | 10 | 2 | **42** |
 | Falling Heavens | Wizard | Magic | 10 | 2 | 6 | 8 | 7 | 2 | 7 | 3 | **45** |
 | Flagellant's Fury | Cleric | Holy | 10 | 5 | 2 | 4 | 6 | 2 | 8 | 1 | **38** |
 | Flash Annotation | Scholar | Magic | 6 | 8 | 0 | 7 | 5 | 4 | 6 | 5 | **41** |
@@ -519,7 +519,7 @@ Each archetype's average score on each axis, per category: the shape of its star
 
 | Archetype | Damage | Cast time | Range | Area | Hitstun | CC | Displacement | Utility |
 |---|---|---|---|---|---|---|---|---|
-| Assassin | 4.2 | 5.6 | 4.2 | 3.3 | 4.1 | 3.6 | 3.4 | 2.2 |
+| Assassin | 4.2 | 5.6 | 4.3 | 3.3 | 4.1 | 3.6 | 3.4 | 2.2 |
 | Scholar | 4.1 | 4.4 | 3.1 | 3.8 | 4.4 | 3.4 | 3.6 | 2.0 |
 | Wizard | 5.0 | 4.1 | 4.4 | 3.6 | 4.0 | 3.1 | 3.1 | 2.0 |
 | Fencer | 4.1 | 5.8 | 3.6 | 3.0 | 4.6 | 2.8 | 3.5 | 2.3 |
@@ -535,8 +535,8 @@ Each archetype's average score on each axis, per category: the shape of its star
 | Archetype | Damage | Cast time | Range | Area | Hitstun | CC | Displacement | Utility |
 |---|---|---|---|---|---|---|---|---|
 | Assassin | 5.8 | 4.2 | 4.4 | 5.0 | 4.9 | 4.1 | 4.2 | 3.1 |
-| Scholar | 6.7 | 4.6 | 3.6 | 5.6 | 5.1 | 4.6 | 4.8 | 3.8 |
-| Wizard | 6.9 | 3.4 | 4.3 | 5.7 | 5.4 | 3.5 | 4.8 | 3.4 |
+| Scholar | 6.7 | 4.6 | 3.7 | 5.6 | 5.1 | 4.6 | 4.8 | 3.8 |
+| Wizard | 6.9 | 3.4 | 4.2 | 5.7 | 5.4 | 3.5 | 4.8 | 3.4 |
 | Fencer | 6.8 | 4.7 | 5.4 | 4.4 | 5.6 | 3.8 | 4.5 | 3.2 |
 | Monk | 7.1 | 4.0 | 4.3 | 5.6 | 5.3 | 4.6 | 4.2 | 3.9 |
 | Barbarian | 6.9 | 4.2 | 3.5 | 5.9 | 6.3 | 4.1 | 4.8 | 3.2 |

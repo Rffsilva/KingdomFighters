@@ -16,7 +16,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Shadewalk | Neutral | Int 5 / Prec 5 | 6 / 4 / 12 | - | 25 | Melts into shadow for a moment, untouchable, then moves faster for a while. | 0 9 0 0 0 0 0 5 0 | **14** |
 | Frostbite Fan | Ranged | Int 10 / Prec 15 | 12 / 2 / 20 | 40% x 3 | 35 | Fans out a spray of frozen knives that cut three times and leave the target bleeding. | 6 6 5 4 3 4 4 0 0 | **32** |
 | Black Ice Glide | Magic | Int 15 / Prec 10 | 8 / 14 / 22 | 14 | 35 | Skates through enemies on a trail of black ice, chilling everyone you pass. | 3 6 5 4 4 8 3 3 0 | **36** |
-| Shadow Hook | Magic | Int 15 / Prec 10 | 14 / 4 / 22 | 10 | 35 | A long claw of shadow snatches the enemy, drags them to you and holds them Rooted. | 2 5 3 3 6 4 7 0 3 | **33** |
+| Shadow Hook | Magic | Int 15 / Prec 10 | 14 / 4 / 22 | 10 | 35 | A long claw of shadow snatches the enemy, drags them to you and holds them Rooted. | 2 5 4 3 6 4 7 0 3 | **34** |
 | Crimson Kris | Ranged | Int 10 / Prec 15 | 10 / 4 / 0 | 90% + 130 | 35 | Two ritual stabs in a row; the second opens a bleeding wound and pushes them off. | 8 6 1 3 5 4 5 0 0 | **32** |
 | Witchfire Knife | Magic | Int 25 / Prec 20 | 12 / 2 / 20 | 12 x 3 | 35 | Hurls a dagger wrapped in witchfire that strikes three times and sets the target Burning. | 8 6 6 2 4 2 4 0 3 | **35** |
 | Shatterpoint | Magic | Int 25 / Prec 20 | 16 / 4 / 26 | 16 | 40 | Detonates the frost in the air around you: a wide blast that chills and hurls foes away. | 4 3 0 8 5 8 6 2 3 | **39** |
@@ -96,7 +96,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Avalanche of Iron | Melee | Str 45 | 14 / 4 / 26 | 90% x 4 | Hurls the weapon down the whole arena as a roaring, spinning ram, then it Enrages you if it lands. | 8 4 10 5 7 0 2 10 | **46** |
+| Avalanche of Iron | Melee | Str 45 | 14 / 4 / 26 | 90% x 4 | Hurls the weapon down the whole arena as a roaring, spinning ram, and if it lands you fight on in an Iron Wrath: steadier and harder hitting. | 8 4 10 5 7 0 2 10 | **46** |
 | Mountain Toss | Neutral | Str 70 | 20 / 4 / 30 | 14 x 4 | Tears a mountain of rock from the ground and throws it far ahead; the crash sends everything flying. | 9 1 6 9 9 0 10 4 | **48** |
 | Berserker's End | Melee | Str 90 | 8 / 14 / 0 | 40% + 40 x 6 + 260 | The capstone Ultimate: lunges across the arena; whoever it reaches is dragged in for a storm of blows and a world-ending slam. | 10 4 7 9 10 0 10 4 | **54** |
 
@@ -300,7 +300,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 |---|---|---|---|---|---|---|---|---|
 | Hamstring Cut | Melee | Str 5 / Prec 5 | 10 / 4 / 16 | 70% | 30 | A quick low slash at the legs that leaves the target Staggered. | 2 7 1 3 4 7 2 2 0 | **28** |
 | Sand Toss | Neutral | Str 5 / Prec 5 | 8 / 2 / 16 | 4 | 30 | Kicks a spray of arena sand into the enemy's eyes, leaving them Dazed. | 1 8 2 3 3 4 2 2 0 | **25** |
-| Arena Kick | Neutral | Str 10 | 12 / 4 / 18 | 10 | 30 | A hard push kick to the chest that sends the enemy stumbling back, Winded. | 2 6 1 4 4 2 7 0 3 | **29** |
+| Arena Kick | Neutral | Str 10 | 12 / 4 / 18 | 10 | 30 | A hard spinning kick to the chest that sends the enemy stumbling back, Winded. | 2 6 1 4 4 2 7 0 3 | **29** |
 | Sidestep Slash | Melee | Prec 10 | 6 / 4 / 18 | 60% | 30 | Slips forward past an attack, invulnerable for a moment, and cuts on the way. | 2 8 3 3 3 0 2 4 0 | **25** |
 | Pit Javelin | Ranged | Str 10 / Prec 15 | 16 / 2 / 20 | 70% x 2 | 35 | Hurls the halberd like a javelin; it pierces twice on the way and makes the target bleed. | 6 5 8 2 4 4 3 0 3 | **35** |
 | Showboat | Neutral | Str 10 / Prec 10 | 12 / 4 / 14 | - | 30 | Plays to the crowd: extra poise and harder hits for a while. | 0 7 0 0 0 0 0 6 0 | **13** |
@@ -423,7 +423,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Doomsday Clause | Magic | Int 20 / Spirit 25 | 26 / 2 / 26 | 14 x 3 | Writes a clause on the spot ahead that detonates after a long count, binding everyone in its wide blast. | 7 1 4 7 6 7 5 4 | **41** |
 | Gilded Manuscript | Holy | Int 20 / Spirit 30 | 12 / 24 / 24 | 8 x 4 | Opens a gilded manuscript: columns of light sear everything around you while its pages heal you. | 8 5 0 8 5 2 3 6 | **37** |
 | Winter's Codex | Magic | Int 35 / Spirit 20 | 16 / 2 / 24 | 6 x 6 | Releases a slow sphere of winter that drifts forward, freezing whatever it passes through six times. | 7 4 6 5 4 8 2 3 | **39** |
-| Expulsion Clause | Holy | Int 25 / Spirit 35 | 10 / 4 / 26 | 50 | Reads out an expulsion: a long, wide blow of sacred force that flings the foe across the arena. | 8 5 3 6 7 0 10 2 | **41** |
+| Expulsion Clause | Holy | Int 25 / Spirit 35 | 10 / 4 / 26 | 50 | Reads out an expulsion: a long, wide blow of sacred force that flings the foe across the arena. | 8 5 4 6 7 0 10 2 | **42** |
 | Chained Codex | Holy | Int 30 / Spirit 40 | 14 / 2 / 24 | 20 | Throws the chained book out like a hook; it binds the foe it hits and drags them back to you. | 5 4 6 3 5 7 8 2 | **40** |
 | Omniscient Index | Magic | Int 45 / Spirit 45 | 10 / 30 / 26 | 9 x 5 | Opens every page at once: a vortex of runes around you pulls foes in, Chills them and cuts five times; on contact your Mana refills. | 8 5 0 10 6 8 5 5 | **47** |
 
@@ -454,7 +454,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Thunderbolt | Magic | Int 40 | 24 / 2 / 26 | 50 | 35 | A slow-called, heavy bolt from the sky that strikes far ahead and pins the target (Rooted). | 8 1 6 4 6 4 4 0 3 | **36** |
 | Quickcast | Magic | Int 40 | 10 / 4 / 12 | - | 35 | Speeds up your mind: faster casts, faster steps and cheaper costs for a while. | 0 8 0 0 0 0 0 7 0 | **15** |
 | Rime Shard | Magic | Int 45 | 14 / 2 / 22 | 12 x 3 | 35 | Shoots a jagged shard of ice that hits three times and freezes the target in place (Rooted). | 7 5 7 3 5 4 2 0 3 | **36** |
-| Arcane Tether | Magic | Int 60 | 14 / 4 / 22 | 26 | 40 | Lashes a long arcane tether that yanks the enemy up to you, holds them there (Rooted) and refills your Mana. | 6 5 4 2 6 4 7 5 3 | **42** |
+| Arcane Tether | Magic | Int 60 | 14 / 4 / 22 | 26 | 40 | Lashes a long arcane tether that yanks the enemy up to you, holds them there (Rooted) and refills your Mana. | 6 5 5 2 6 4 7 5 3 | **43** |
 | Comet | Magic | Int 60 | 26 / 2 / 28 | 22 x 3 | 40 | Hurls a blazing comet that crashes through the enemy three times, sets them Burning and blasts them away. | 10 1 7 5 6 2 6 0 6 | **43** |
 | Thunderstorm | Magic | Int 70 | 16 / 32 / 30 | 15 x 4 | 40 | Lightning rains all around you, shocking every foe near you over and over (Rooted). | 9 2 0 8 5 4 3 3 6 | **40** |
 | Frost Ray | Magic | Int 65 | 20 / 2 / 28 | 14 x 3 | 40 | Fires a freezing ray across the arena that hits three times and leaves the target Chilled. | 7 2 8 3 5 8 3 0 6 | **42** |
@@ -471,7 +471,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Polar Vortex | Magic | Int 45 | 12 / 30 / 30 | 7 x 5 | A freezing whirlwind spins around you, dragging foes into its eye, Chilled. | 7 3 0 9 4 8 6 2 | **39** |
 | Thunder Spear | Magic | Int 50 | 16 / 2 / 30 | 60 | Hurls a spear of lightning across the arena that blasts the enemy back and pins them (Rooted). | 9 2 8 3 6 4 7 3 | **42** |
 | Rift Strike | Magic | Int 55 | 6 / 10 / 0 | 10 + 30 | Blinks up to the enemy with a jolt, then erupts in a burst of arcane force that flings them away and pins them (Rooted). | 7 5 4 7 6 4 8 1 | **42** |
-| Dragon's Breath | Magic | Int 60 | 12 / 30 / 0 | 8 x 5 + 16 | Breathes a cone of fire that burns whoever is in front, then a final gout blasts them away. | 9 4 3 7 7 2 8 2 | **42** |
+| Dragon's Breath | Magic | Int 60 | 12 / 30 / 0 | 8 x 5 + 16 | Breathes a cone of fire that burns whoever is in front, then a final gout blasts them away. | 9 4 2 7 7 2 8 2 | **41** |
 | Event Horizon | Magic | Int 70 | 20 / 2 / 30 | 9 x 5 | Opens a collapsing magic circle far ahead that crushes five times, drawing in and pinning foes (Rooted). | 8 1 6 7 6 4 5 4 | **41** |
 | Falling Heavens | Magic | Int 90 | 18 / 2 / 30 | 12 x 6 | Tears open the sky over a wide spot far ahead: six blazing stars crash down, burning and blasting away all under them. | 10 2 6 8 7 2 7 3 | **45** |
 

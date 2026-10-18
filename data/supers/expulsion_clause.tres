@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/expulsion_clause_projectile.tres" id="2_ref"]
 
 [resource]
 script = ExtResource("1_script")
@@ -18,12 +19,11 @@ hitstun = 40
 blockstun = 13
 poise = 3
 hitstop = 10
-reach = 140
-half_width = 40
 push_distance = 130
 push_frames = 16
 super_cost = 1
 is_gauge_move = true
+projectile = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 10
 requires_intelligence = 25
