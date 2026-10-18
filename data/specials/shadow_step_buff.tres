@@ -7,5 +7,5 @@ script = ExtResource("1_script")
 id = &"shadow_step"
 display_name = "En Garde"
 duration = 570
-move_speed_percent = 115
+move_speed_percent = 110
 action_speed_percent = 120

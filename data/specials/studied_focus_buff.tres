@@ -8,4 +8,4 @@ id = &"studied_focus"
 display_name = "Studied Focus"
 duration = 360
 move_speed_percent = 110
-action_speed_percent = 115
+action_speed_percent = 110

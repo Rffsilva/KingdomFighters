@@ -8,4 +8,4 @@ id = &"the_long_night"
 display_name = "The Long Night"
 duration = 600
 move_speed_percent = 110
-action_speed_percent = 115
+action_speed_percent = 110

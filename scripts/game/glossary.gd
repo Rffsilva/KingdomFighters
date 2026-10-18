@@ -9,6 +9,8 @@ const FISTS_HEAVY: ActionData = preload("res://data/weapons/fists/heavy.tres")
 const FISTS_PARRY: ActionData = preload("res://data/weapons/fists/parry.tres")
 const DODGE: ActionData = preload("res://data/actions/dodge.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 
 ## Strength in the worked damage example, and the armor defense it hits.
 const EXAMPLE_STRENGTH := 40
@@ -31,6 +33,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_frame_data(config, heading))
 	parts.append(_defending(config, r, heading))
 	parts.append(_poise(config, heading))
+	parts.append(_buffs(heading))
 	return "\n\n".join(parts)
 
 
@@ -215,3 +218,19 @@ static func _poise(c: SimConfig, h: Color) -> String:
 [b]Proximity lock[/b]: there's no lock-on, but every attack and Skill turns you toward a close opponent: the one nearest the direction you hold, or the nearest one if you hold none. Parries, blocks and dodges go where the stick points.
 [b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] (Chilled, Staggered): you walk slower and your attacks and Specials take longer. [b]Root[/b] (Rooted, Bound): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. [b]Damage over time[/b] (Burning, Poisoned, Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
 		c.root_immunity_frames, c.status_rank_cut_percent]
+
+
+## Buffs: the 7 effects, each with its icon and its 3 tiers' values.
+static func _buffs(h: Color) -> String:
+	var t := BuffIcons.TIERS
+	var text := _section("Buffs", h) + """Some Skills give a [b]buff[/b]: a boost that lasts a few seconds. Every buff is made of up to 7 effects, each at tier 1, 2 or 3. While a buff lasts, each of its effects shows as an icon next to your Health and Mana, with 1 to 3 arrows up for its tier. An effect that works against you (a few buffs trade speed for poise) shows red arrows down instead. You hold one buff at a time: a new one replaces the old one.
+[table=4][cell][b]Effect[/b]   [/cell][cell][b]Tier 1[/b] %s   [/cell][cell][b]Tier 2[/b] %s   [/cell][cell][b]Tier 3[/b] %s[/cell]""" % [
+		BuffIcons.arrows_bbcode(STYLE, 1), BuffIcons.arrows_bbcode(STYLE, 2), BuffIcons.arrows_bbcode(STYLE, 3)]
+	var formats := ["+%d poise", "%d%% cheaper", "+%d%%", "+%d%%", "+%d damage", "%d%% of the bar", "%d%% of the bar"]
+	for effect in BuffTiers.Effect.values():
+		text += "[cell]%s %s   [/cell]" % [BuffIcons.bbcode(STYLE, effect), BuffIcons.NAMES[effect]]
+		for v in t.steps(effect):
+			text += "[cell]%s   [/cell]" % (formats[effect] % v)
+	text += "[/table]\n\n"
+	text += """[b]Poise[/b] raises how hard a hit must be to make you flinch, one poise level per point. [b]Cheaper costs[/b] cut your Stamina and Mana costs. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers, Ultimates or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]refills[/b] fill part of your Stamina or Mana bar once, when the buff starts."""
+	return text

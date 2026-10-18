@@ -7,5 +7,5 @@ script = ExtResource("1_script")
 id = &"lightning_lotus"
 display_name = "Lightning Lotus"
 duration = 480
-move_speed_percent = 115
-action_speed_percent = 115
+move_speed_percent = 110
+action_speed_percent = 110

@@ -971,10 +971,10 @@ func flinch_threshold(t: FighterState) -> int:
 func apply_buff(f: FighterState, b: BuffData) -> void:
 	f.buff = b
 	f.buff_ticks = b.duration
-	if b.refill_stamina:
-		f.stamina_milli = f.max_stamina() * 1000
-	if b.refill_mana:
-		f.mana_milli = f.max_mana() * 1000
+	if b.refill_stamina_percent > 0:
+		f.stamina_milli = mini(f.stamina_milli + f.max_stamina() * b.refill_stamina_percent * 10, f.max_stamina() * 1000)
+	if b.refill_mana_percent > 0:
+		f.mana_milli = mini(f.mana_milli + f.max_mana() * b.refill_mana_percent * 10, f.max_mana() * 1000)
 
 
 ## Damage (×1000) an attack deals to `t` after its armor's defense.

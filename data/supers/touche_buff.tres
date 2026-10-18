@@ -8,5 +8,5 @@ id = &"touche"
 display_name = "Touché"
 duration = 480
 move_speed_percent = 110
-action_speed_percent = 115
-refill_stamina = true
+action_speed_percent = 110
+refill_stamina_percent = 100

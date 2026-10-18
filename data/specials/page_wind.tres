@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"page_wind"
 display_name = "Page Wind"
 duration = 300
-move_speed_percent = 115
+move_speed_percent = 110

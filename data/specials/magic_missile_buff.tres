@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"magic_missile"
 display_name = "Mana Surge"
 duration = 180
-cost_percent = 60
+cost_percent = 65

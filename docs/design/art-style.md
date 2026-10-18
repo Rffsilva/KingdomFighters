@@ -131,6 +131,7 @@ How the 4 defenses ([defenses.md](soft-classes/defenses.md)) could show on the H
 - **Panels**: ink background, a thin gold rim, square-ish corners. Sparse, like Elden Ring's HUD.
 - **Text**: parchment (`bone`) on ink. Titles, names, KO and combo counts in **Cinzel** (a classical serif, [art/fonts/](../../art/fonts/), SIL Open Font License); body text in the engine's default sans for legibility.
 - **Bars**: framed in ink and gold, a lighter band on top like a wet paint stroke.
+- **Buff icons** (2026-10-18): one white silhouette per buff effect in `art/ui/buffs/` (shield, coin, boot, hourglass, lightning bolt, breath, droplet), tinted with the ArtStyle's `buff_icon_colors`, on a small ink square next to Health and Mana, with gold arrows up for the tier (`buff_up`) or red arrows down for a drawback (`buff_down`).
 - **Buttons**: stone with an ink rim; hover and focus light up gold. Touch buttons are ink discs with a parchment rim; Supers and the Ultimate get gold rims.
 - **Hand-drawn touches (Proposed)**: occult corner ornaments, a ritual circle behind the menu title, ink splashes behind KO.
 

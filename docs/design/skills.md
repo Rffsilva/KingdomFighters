@@ -44,6 +44,23 @@ The user asked for each archetype's pool to hold about **4 times the Skills a fu
 - **Capstones** (the user): every archetype has a **capstone Special, Super and Ultimate at 90 points** in its stats (45 / 45 for a hybrid), for a character who puts 3 to 4 points a level into the archetype. They have "incredible power": budgets above their category's (Specials about 46 to 50 with up to 60 Mana, Supers about 45 to 48, Ultimates about 52 to 56).
 - Every pool Skill, with its numbers and star chart, is listed in [skill-pools.md](../content/skill-pools.md). The data comes from `tools/skill_pools/<archetype>.py` through `python3 tools/gen_skill_pools.py` (then `python3 tools/skill_chart.py`); `tests/test_skill_pools.gd` checks the counts, early Skills and capstones, and casts every pool Skill against a dummy.
 
+### Buff tiers (decided 2026-10-18)
+The user asked to standardise buffs: every buff is made of up to **7 effects**, each at **tier 1, 2 or 3**. The steps live in `data/buff_tiers.tres` (`BuffTiers`), and `test_every_buff_is_on_a_tier` checks that every buff's numbers are one of them.
+
+| Effect | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|
+| Poise | +1 | +2 | +3 |
+| Cheaper costs (Stamina and Mana) | −20% | −35% | −50% |
+| Movement speed | +10% | +20% | +30% |
+| Attack speed (SF and RF of attacks and Specials) | +10% | +20% | +30% |
+| Bonus damage on hit | +2 | +3 | +4 |
+| Stamina refill (once, when it starts) | 33% | 66% | 100% |
+| Mana refill (once, when it starts) | 33% | 66% | 100% |
+
+- **Shown as icons**: while a buff lasts, each of its effects shows as an icon next to Health and Mana with 1 to 3 arrows up for its tier (the opponent's on the left of its bars). A drawback (the few buffs that slow you down, at −10% movement) shows red arrows down. The Glossary has the icons and this table.
+- **Snapped**: the existing buffs were moved to the nearest tier (ties to the lower one: 115% became 110%), the few above tier 3 came down to it (Enraged's costs × 25% became × 50%, Time Slip's 140% attack speed 130%), and every refill is tier 3 (the whole bar). Buff numbers quoted elsewhere in the docs from before this date are the old ones; the data is the reference.
+- A fighter holds one buff at a time; a new one replaces the old one.
+
 ## Mentoring
 - Each character can **be mentored once** (a variable). Mentoring makes a **specific Special, Super or Ultimate appear** in the student's next offer of that type.
 - Mentors can only pass on **Specials, Supers and Ultimates they unlocked themselves**.

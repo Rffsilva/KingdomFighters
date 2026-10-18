@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"deathfrost_requiem"
 display_name = "Deathfrost Requiem"
 duration = 480
-action_speed_percent = 115
+action_speed_percent = 110

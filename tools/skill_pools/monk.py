@@ -43,7 +43,7 @@ SKILLS = [
          mana=25, stam=10,
          desc="A calm breath that refills your Stamina and lightens your step for a few seconds.",
          f=(10, 4, 16), no_hitbox=True,
-         self_buff=dict(id="lotus_breath", name="Lotus Breath", duration=360, move=115, refill_stamina=True),
+         self_buff=dict(id="lotus_breath", name="Lotus Breath", duration=360, move=110, refill_stamina=True),
          motion="breathe", look="ki"),
     # --- Specials, tier III (total 45) ---
     dict(id="lotus_reaping", name="Lotus Reaping", cat="special", type="ranged", req=dict(prec=25, spirit=20),
@@ -134,7 +134,7 @@ SKILLS = [
     dict(id="lightning_lotus", name="Lightning Lotus", cat="super", type="holy", req=dict(prec=30, spirit=35),
          desc="Lightning blooms around you in a wide lotus, striking again and again; landing it quickens you.",
          f=(14, 32, 26), dmg=10, hs=28, area=100, rehit=8, push=(20, 6), status="staggered",
-         contact_buff=dict(id="lightning_lotus", name="Lightning Lotus", duration=480, speed=115, move=115),
+         contact_buff=dict(id="lightning_lotus", name="Lightning Lotus", duration=480, speed=110, move=110),
          motion="sky", look="lightning", shape="sky_lightning"),
     dict(id="moon_reapers_pursuit", name="Moon Reaper's Pursuit", cat="super", type="ranged",
          req=dict(prec=45, spirit=45),

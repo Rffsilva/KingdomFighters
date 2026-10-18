@@ -111,9 +111,10 @@ def write_buff(rel, b):
                        ("speed", "action_speed_percent"), ("bonus", "hit_bonus_damage")]:
         if key in b:
             w.fields.append((field, b[key]))
-    for key, field in [("refill_stamina", "refill_stamina"), ("refill_mana", "refill_mana")]:
+    for key, field in [("refill_stamina", "refill_stamina_percent"), ("refill_mana", "refill_mana_percent")]:
         if b.get(key):
-            w.fields.append((field, "true"))
+            # True refills the whole bar; a number is a BuffTiers refill step.
+            w.fields.append((field, 100 if b[key] is True else b[key]))
     write(rel, w.text())
 
 

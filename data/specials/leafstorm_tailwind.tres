@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"leafstorm_tailwind"
 display_name = "Tailwind"
 duration = 300
-move_speed_percent = 115
+move_speed_percent = 110

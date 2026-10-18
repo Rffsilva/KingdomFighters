@@ -91,7 +91,7 @@ Hits with its action's damage, hitstun, poise, hitstop and push.
 | `move_speed_percent` | Movement speed in percent (130 = 30% faster). |
 | `action_speed_percent` | Attacks and Specials play their SF and RF this much faster (AF unchanged). |
 | `hit_bonus_damage` | Extra damage on every hit of a weapon attack or Special (a small lightning strike). |
-| `refill_stamina`, `refill_mana` | Refill to full when applied. |
+| `refill_stamina_percent`, `refill_mana_percent` | Percent of the bar refilled when applied: a refill tier (33, 66 or 100) of `data/buff_tiers.tres`. |
 | `rooted` | As a status effect: can't walk. |
 | `dot_damage`, `dot_interval` | As a status effect: this much damage (after armor) every `dot_interval` frames, with no hitstun. 0 = none. |
 

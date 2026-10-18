@@ -7,5 +7,5 @@ script = ExtResource("1_script")
 id = &"oath_of_radiance"
 display_name = "Oath of Radiance"
 duration = 600
-action_speed_percent = 115
+action_speed_percent = 110
 hit_bonus_damage = 2

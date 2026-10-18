@@ -529,8 +529,8 @@ func test_nirvana_rush_dashes_in_and_buffs_on_contact() -> void:
 	_check(_hits(events) >= hits - 1, "rushes 150 px and lands its flurry (%d hits)" % _hits(events))
 	_check(_taken(sim) - _dot(events) == _hits(events) * WRAPS.attack_damage(a), "%d damage each" % WRAPS.attack_damage(a))
 	_check(player.buff == a.contact_buff, "Nirvana on contact")
-	_check(a.contact_buff.poise_bonus == 1 and a.contact_buff.cost_percent == 75 and a.contact_buff.duration > 0,
-		"+1 poise, costs × 75%")
+	_check(a.contact_buff.poise_bonus == 1 and a.contact_buff.cost_percent == 80 and a.contact_buff.duration > 0,
+		"+1 poise, costs × 80%")
 	var whiff := _sim(WRAPS, WRAPS, 600, a)
 	_use(whiff, a)
 	_check(whiff.fighters[0].buff == null, "no buff on a whiff")

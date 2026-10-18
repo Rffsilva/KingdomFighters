@@ -9,5 +9,5 @@ display_name = "Divine Grace"
 duration = 600
 poise_bonus = 1
 cost_percent = 50
-refill_stamina = true
-refill_mana = true
+refill_stamina_percent = 100
+refill_mana_percent = 100

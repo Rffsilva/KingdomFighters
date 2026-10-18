@@ -8,5 +8,5 @@ id = &"blood_frenzy"
 display_name = "Blood Frenzy"
 duration = 420
 move_speed_percent = 110
-action_speed_percent = 115
+action_speed_percent = 110
 hit_bonus_damage = 2

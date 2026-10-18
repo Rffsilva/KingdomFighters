@@ -160,6 +160,8 @@ func _init() -> void:
 		test_ultimate_whiff_does_not_enrage,
 		test_heavy_follows_up_after_the_grab,
 		test_enraged_cuts_costs_and_adds_poise,
+		test_every_buff_is_on_a_tier,
+		test_a_refill_tier_refills_its_share,
 		test_thunder_god_needs_three_bars_and_cancels_anything,
 		test_thunder_god_hits_all_around_the_user,
 		test_thunder_god_invulnerable_through_startup_and_active,
@@ -2202,6 +2204,42 @@ func test_heavy_follows_up_after_the_grab() -> void:
 	_check(most_hits >= 2, "grab, heavy: a 2-hit combo (got %d)" % most_hits)
 
 
+## Every buff's effects are BuffTiers steps (decided 2026-10-18), so each
+## shows as an icon with 1 to 3 arrows.
+func test_every_buff_is_on_a_tier() -> void:
+	var tiers: BuffTiers = preload("res://data/buff_tiers.tres")
+	var count := 0
+	for dir in ["res://data/specials/", "res://data/supers/"]:
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with(".tres"):
+				continue
+			var b = load(dir + file)
+			if not b is BuffData:
+				continue
+			count += 1
+			for e in BuffTiers.Effect.values():
+				_check(BuffTiers.amount(b, e) == 0 or tiers.tier(b, e) != 0,
+					"%s: %s %d is a tier" % [b.id, BuffTiers.Effect.keys()[e], BuffTiers.amount(b, e)])
+			_check(not tiers.tiers(b).is_empty(), "%s gives an effect" % b.id)
+	_check(count > 100, "found the buffs (%d)" % count)
+
+
+func test_a_refill_tier_refills_its_share() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var b := BuffData.new()
+	b.refill_stamina_percent = 33
+	b.refill_mana_percent = 66
+	player.stamina_milli = 0
+	player.mana_milli = 0
+	sim.apply_buff(player, b)
+	_check(player.stamina_milli == player.max_stamina() * 330, "33%% of the Stamina bar (%d)" % player.stamina_milli)
+	_check(player.mana_milli == player.max_mana() * 660, "66%% of the Mana bar (%d)" % player.mana_milli)
+	sim.apply_buff(player, b)
+	sim.apply_buff(player, b)
+	_check(player.mana_milli == player.max_mana() * 1000, "never past a full bar")
+
+
 func test_enraged_cuts_costs_and_adds_poise() -> void:
 	var sim := _make_sim(50)
 	var player := sim.fighters[0]
@@ -2209,9 +2247,9 @@ func test_enraged_cuts_costs_and_adds_poise() -> void:
 	dummy.stats.weapon = FISTS
 	sim.apply_buff(player, ENRAGED)
 	_check(sim.mana_cost_milli(player, FIREBALL) == FIREBALL.mana_cost * 1000 * ENRAGED.cost_percent / 100,
-		"Mana costs 75% less")
-	_check(sim.stamina_cost_milli(player, FISTS.light_attack) == FISTS.light_attack.stamina_cost * 1000 / 4,
-		"Stamina costs 75% less")
+		"Mana costs 50% less")
+	_check(sim.stamina_cost_milli(player, FISTS.light_attack) == FISTS.light_attack.stamina_cost * 1000 / 2,
+		"Stamina costs 50% less")
 	_run(sim, FISTS.light_attack.startup + 1, {0: [null, _input("light", 4)]})
 	_check(player.health() < PLAYER.max_health, "the light hit")
 	_check(player.status != FighterState.Status.HITSTUN, "but a light no longer makes the enraged player flinch")

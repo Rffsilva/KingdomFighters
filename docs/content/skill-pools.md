@@ -22,7 +22,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Shatterpoint | Magic | Int 25 / Prec 20 | 16 / 4 / 26 | 16 | 40 | Detonates the frost in the air around you: a wide blast that chills and hurls foes away. | 4 3 0 8 5 8 6 2 3 | **39** |
 | Phantom Backstab | Ranged | Int 20 / Prec 25 | 6 / 10 / 22 | 300% | 40 | Vanishes and reappears at the enemy's side, untouchable on the way, for one deep stab. | 8 7 5 3 6 0 6 3 0 | **38** |
 | Rimeshard Storm | Magic | Int 25 / Prec 20 | 18 / 2 / 24 | 7 x 5 | 35 | Looses a slow storm of ice shards that cuts five times and leaves the target bleeding. | 8 3 6 4 4 4 3 0 3 | **35** |
-| Nightblade Dance | Neutral | Int 20 / Prec 25 | 8 / 4 / 14 | - | 35 | Falls into a killing rhythm: faster attacks and cheaper costs for a while. | 0 8 0 0 0 0 0 6 0 | **14** |
+| Nightblade Dance | Neutral | Int 20 / Prec 25 | 8 / 4 / 14 | - | 35 | Falls into a killing rhythm: faster attacks and cheaper costs for a while. | 0 8 0 0 0 0 0 5 0 | **13** |
 | Rimeblade Flurry | Ranged | Int 30 / Prec 40 | 10 / 24 / 22 | 60% x 4 | 40 | Streaks through the enemy in a blur of frozen cuts, leaving them bleeding. | 8 6 3 5 5 4 1 4 6 | **42** |
 | Winter's Edge | Magic | Int 40 / Prec 30 | 20 / 2 / 26 | 8 x 3 | 40 | Sweeps the blade to send a huge crescent of frost across the arena, cutting three times and chilling. | 5 2 7 5 5 8 5 0 3 | **40** |
 | Eclipse Step | Magic | Int 35 / Prec 35 | 8 / 6 / 26 | 24 | 40 | Blinks straight through the enemy, untouchable, with a cut of darkness that flings them far. | 5 5 6 5 7 0 8 5 3 | **44** |
@@ -33,7 +33,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Whiteout Veil | Magic | Int 10 / Prec 15 | 10 / 24 / 24 | 4 x 3 | Wraps you in a whirling blizzard that chills everyone close; if it lands you move and strike faster. | 3 5 0 7 4 8 3 6 | **36** |
+| Whiteout Veil | Magic | Int 10 / Prec 15 | 10 / 24 / 24 | 4 x 3 | Wraps you in a whirling blizzard that chills everyone close; if it lands you move and strike faster. | 3 5 0 7 4 8 3 5 | **35** |
 | Nightshade Volley | Ranged | Int 10 / Prec 15 | 12 / 2 / 24 | 30% x 4 | Throws a long stream of venom-soaked knives that cut four times and leave the target Poisoned. | 7 5 7 3 4 6 3 2 | **37** |
 | Shadowrend | Ranged | Int 10 / Prec 10 | 6 / 16 / 22 | 35% x 4 | Tears across the arena as a shadow, slicing through everyone in the way. | 5 7 6 4 4 0 5 3 | **34** |
 | Rime Lance | Magic | Int 25 / Prec 20 | 16 / 2 / 28 | 10 x 3 | Fires a lance of ice down the arena that pierces three times and drives the enemy far back. | 6 3 8 4 6 0 8 3 | **38** |
@@ -50,7 +50,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 |---|---|---|---|---|---|---|---|
 | Moonlit Javelin | Magic | Int 25 / Prec 20 | 14 / 4 / 30 | 12 x 4 | Hurls a great javelin of moonlit ice across the whole arena; it pierces four times and blasts them away. | 8 3 10 5 9 0 9 3 | **47** |
 | Thousand Shadows | Ranged | Int 35 / Prec 35 | 6 / 10 / 0 | 30% + 30 x 6 + 200 | Blinks to the enemy from across the arena, cuts them from every side, then hurls them off with a last strike. | 10 5 7 5 9 4 7 3 | **50** |
-| The Long Night | Magic | Int 45 / Prec 45 | 20 / 4 / 30 | 8 x 6 | Drops a falling moon of ice on a wide circle ahead, striking six times and chilling; if it lands you move and strike faster. | 8 1 6 9 8 8 6 7 | **53** |
+| The Long Night | Magic | Int 45 / Prec 45 | 20 / 4 / 30 | 8 x 6 | Drops a falling moon of ice on a wide circle ahead, striking six times and chilling; if it lands you move and strike faster. | 8 1 6 9 8 8 6 6 | **52** |
 
 ## Barbarian
 
@@ -70,11 +70,11 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Meteor Hammer | Melee | Str 45 | 22 / 5 / 28 | 240% | 40 | Leaps high and crashes down far ahead, a wide impact that staggers everything under it. | 7 1 5 7 6 7 5 0 3 | **41** |
 | Boulder Volley | Neutral | Str 45 | 24 / 2 / 26 | 12 x 3 | 40 | Rips up a slab and heaves it: a big, slow rock that crushes through several hits. | 7 1 7 4 5 7 5 0 3 | **39** |
 | Hook and Haul | Melee | Str 45 | 14 / 4 / 20 | 80% | 40 | Swings a long hook of a blow that drags the enemy right up to you, bleeding. | 5 5 3 3 7 4 7 0 3 | **37** |
-| Unbreakable | Neutral | Str 45 | 6 / 10 / 16 | - | 35 | Plants your feet, invulnerable for a moment, then fights on with heavy poise and faster movement. | 0 8 0 0 0 0 0 7 0 | **15** |
+| Unbreakable | Neutral | Str 45 | 6 / 10 / 16 | - | 35 | Plants your feet, invulnerable for a moment, then fights on with heavy poise and faster movement. | 0 8 0 0 0 0 0 6 0 | **14** |
 | Rampage | Melee | Str 45 | 12 / 24 / 22 | 45% x 4 | 35 | A flurry of wild swings while stomping forward, battering everything ahead and leaving it Staggered. | 6 5 3 5 3 7 1 0 6 | **36** |
 | Worldbreaker | Melee | Str 70 | 28 / 6 / 30 | 320% | 40 | A massive overhead blow that splits the floor around you; everything near is staggered and flung away. | 8 0 0 8 7 7 8 0 6 | **44** |
 | Giant's Hurl | Melee | Str 70 | 22 / 2 / 26 | 70% x 3 | 40 | Throws the weapon like a battering ram across the arena; it punches through everything in its path. | 7 2 9 3 6 4 4 0 6 | **41** |
-| Blood Frenzy | Neutral | Str 70 | 16 / 4 / 14 | - | 40 | Works yourself into a frenzy: faster attacks, faster movement and harder hits for a while. | 0 6 0 0 0 0 0 6 0 | **12** |
+| Blood Frenzy | Neutral | Str 70 | 16 / 4 / 14 | - | 40 | Works yourself into a frenzy: faster attacks, faster movement and harder hits for a while. | 0 6 0 0 0 0 0 5 0 | **11** |
 | Godfall | Melee | Str 90 | 22 / 6 / 26 | 420% | 60 | Leaps across the arena and brings the weapon down like a falling god: a huge crater that scatters everything. | 9 2 6 10 8 0 9 0 6 | **50** |
 
 **Supers**
@@ -146,7 +146,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 |---|---|---|---|---|---|---|---|
 | Lance of Heaven | Holy | Spirit 45 | 12 / 2 / 26 | 10 x 4 | Hurls a colossal lance of light the length of the arena; it strikes four times and binds whoever it pierces. | 7 4 10 5 7 7 5 2 | **47** |
 | Halo of Judgment | Holy | Spirit 70 | 8 / 6 / 22 | 36 | A vast ring of light slams down around you in an instant, dragging everyone in and binding them. | 7 6 0 9 8 7 6 2 | **45** |
-| Apotheosis | Holy | Spirit 90 | 12 / 6 / 28 | 56 | Capstone: ascends and crashes down far ahead in a burst of glory that roots all it strikes; if it lands you become radiant: steadier, faster and cheaper to cast. | 9 4 6 7 7 4 8 9 | **54** |
+| Apotheosis | Holy | Spirit 90 | 12 / 6 / 28 | 56 | Capstone: ascends and crashes down far ahead in a burst of glory that roots all it strikes; if it lands you become radiant: steadier, faster and cheaper to cast. | 9 4 6 7 7 4 8 8 | **53** |
 
 ## Crusader
 
@@ -203,7 +203,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Skill | Type | Requires | SF / AF / RF | Damage | Mana | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|---|
 | Thornshot | Magic | Str 5 / Int 5 | 10 / 2 / 16 | 6 | 30 | Flicks a hardened thorn that flies far and fast, a quick poke from range that makes the enemy bleed. | 4 7 7 1 3 4 3 0 0 | **29** |
-| Snaring Tendril | Magic | Str 5 / Int 5 | 14 / 2 / 20 | 4 | 25 | Sends a thin root crawling along the floor that roots whoever it touches and quickens your step. | 1 5 5 2 3 4 1 2 0 | **23** |
+| Snaring Tendril | Magic | Str 5 / Int 5 | 14 / 2 / 20 | 4 | 25 | Sends a thin root crawling along the floor that roots whoever it touches and quickens your step. | 1 5 5 2 3 4 1 1 0 | **22** |
 | Oaken Swat | Melee | Str 5 / Int 5 | 10 / 4 / 18 | 110% | 35 | A wide, heavy backhand swing that knocks the enemy far away and steadies you for a few seconds if it lands. | 4 7 1 5 4 0 7 3 0 | **31** |
 | Venom Barb | Melee | Str 5 / Int 5 | 12 / 3 / 20 | 60% | 30 | A quick thrust with a poisoned tip that keeps hurting the enemy for a while. | 6 6 1 2 3 6 2 0 0 | **26** |
 | Sap Mend | Magic | Str 10 / Int 10 | 12 / 4 / 16 | - | 30 | Seals your wounds with healing sap and keeps you moving a little faster for a few seconds. | 0 7 0 0 0 0 0 6 0 | **13** |
@@ -212,7 +212,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Wasp Swarm | Magic | Str 10 / Int 15 | 16 / 2 / 20 | 3 x 3 | 35 | Releases a buzzing swarm that drifts forward, stinging several times and poisoning the enemy. | 6 5 5 3 3 6 1 0 3 | **32** |
 | Thornspire | Magic | Str 20 / Int 25 | 18 / 2 / 22 | 20 | 35 | A spire of thorns erupts under the enemy far ahead, rooting them in place. | 5 4 5 6 5 4 4 0 3 | **36** |
 | Ursine Maul | Melee | Str 25 / Int 20 | 10 / 4 / 0 | 90% + 120 | 40 | Two bear-like swipes that toughen you if they land; the second rakes deep and leaves the enemy bleeding. | 7 6 1 5 6 4 5 4 3 | **41** |
-| Leafstorm | Magic | Str 20 / Int 25 | 14 / 2 / 22 | 6 x 3 | 40 | Whips up a whirlwind of leaves that rolls forward, blowing the enemy away and leaving you a tailwind if it hits. | 4 5 6 5 5 0 7 3 3 | **38** |
+| Leafstorm | Magic | Str 20 / Int 25 | 14 / 2 / 22 | 6 x 3 | 40 | Whips up a whirlwind of leaves that rolls forward, blowing the enemy away and leaving you a tailwind if it hits. | 4 5 6 5 5 0 7 2 3 | **37** |
 | Verdant Bloom | Magic | Str 20 / Int 25 | 16 / 4 / 22 | 10 | 35 | Flowers burst open around you, healing you and rooting everyone close. | 2 4 0 7 5 4 4 6 3 | **35** |
 | Boar Rush | Melee | Str 25 / Int 20 | 10 / 10 / 26 | 140% | 40 | Charges in unstoppable for a moment and slams into the first enemy, sending them flying. | 5 5 4 4 5 0 8 3 6 | **40** |
 | Worldroot Eruption | Magic | Str 30 / Int 35 | 20 / 2 / 26 | 12 x 3 | 40 | Giant roots tear along the floor across the arena, rooting everything in their path; a hit anchors you with extra poise. | 7 2 7 5 7 4 2 4 6 | **44** |
@@ -251,17 +251,17 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Skill | Type | Requires | SF / AF / RF | Damage | Mana | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|---|
 | Molinello | Ranged | Prec 10 | 10 / 4 / 18 | 70% | 25 | A wide, low wheel of the blade around you that clips everyone close and shoves them back. | 2 7 0 6 3 0 4 1 0 | **23** |
-| Hamstring Thrust | Ranged | Prec 10 | 10 / 3 / 20 | 80% | 30 | Steps in with a low thrust at the legs that leaves the enemy Rooted for a moment while you press in faster. | 3 6 2 4 3 4 2 2 0 | **26** |
+| Hamstring Thrust | Ranged | Prec 10 | 10 / 3 / 20 | 80% | 30 | Steps in with a low thrust at the legs that leaves the enemy Rooted for a moment while you press in faster. | 3 6 2 4 3 4 2 1 0 | **25** |
 | Barbed Quarrel | Ranged | Prec 10 | 12 / 2 / 18 | 70% | 30 | Fires a barbed crossbow bolt that makes the target bleed. | 5 6 6 2 3 4 2 0 0 | **28** |
 | Stop Thrust | Ranged | Prec 5 | 5 / 3 / 14 | 80% | 30 | A near-instant thrust with medium poise that stops an enemy walking in; landing it quickens you for a moment. | 3 9 1 1 2 0 3 4 3 | **26** |
 | Crippling Quarrel | Ranged | Prec 20 | 14 / 2 / 20 | 50% x 2 | 35 | A heavy bolt that pierces twice and leaves the target Staggered. | 3 5 7 2 4 7 2 0 3 | **33** |
-| Balestra | Ranged | Prec 25 | 10 / 4 / 22 | 130% | 35 | A hop forward into a long lunge that stops on contact and drives the enemy far back; landing it quickens your footwork. | 4 6 4 2 5 0 8 3 3 | **35** |
+| Balestra | Ranged | Prec 25 | 10 / 4 / 22 | 130% | 35 | A hop forward into a long lunge that stops on contact and drives the enemy far back; landing it quickens your footwork. | 4 6 4 2 5 0 8 2 3 | **34** |
 | Prise de Fer | Ranged | Prec 25 | 8 / 3 / 0 | 50% + 110 | 35 | Binds the enemy's blade and draws them in, then runs them through, leaving them bleeding. | 7 7 1 3 5 4 5 1 0 | **33** |
 | Duelist's Focus | Neutral | Prec 20 | 8 / 2 / 12 | - | 30 | Steadies your breathing: cheaper costs and harder hits for a while. | 0 9 0 0 0 0 0 5 0 | **14** |
 | Rondo of Blades | Ranged | Prec 45 | 10 / 24 / 22 | 40% x 4 | 40 | Spins on the spot in a ring of cuts that hits everyone around you four times and makes them bleed. | 7 6 0 7 5 4 3 2 6 | **40** |
 | Tether Bolt | Ranged | Prec 45 | 16 / 2 / 22 | 90% | 40 | Fires a bolt on a line that drags the target right up to you and roots them there. | 3 4 7 3 7 4 9 0 3 | **40** |
 | Contretemps | Ranged | Prec 45 | 6 / 4 / 28 | 200% | 40 | A counter in time: invulnerable as it starts, then a heavy thrust that knocks the enemy back Staggered. | 6 5 1 2 6 7 6 3 3 | **39** |
-| Pinning Volley | Ranged | Prec 40 | 18 / 2 / 20 | 40% x 4 | 40 | Looses a volley that rains on a wide spot ahead, hitting four times and rooting whoever is under it; a hit makes your next moves cheaper. | 5 4 5 7 5 4 1 3 6 | **40** |
+| Pinning Volley | Ranged | Prec 40 | 18 / 2 / 20 | 40% x 4 | 40 | Looses a volley that rains on a wide spot ahead, hitting four times and rooting whoever is under it; a hit makes your next moves cheaper. | 5 4 5 7 5 4 1 4 6 | **41** |
 | Flashing Pass | Ranged | Prec 45 | 8 / 10 / 22 | 110% | 35 | Darts straight through the enemy, untouchable mid-dash, slicing them open as you pass (Bleeding). | 6 6 5 4 5 4 2 4 0 | **36** |
 | Impaling Shot | Ranged | Prec 70 | 20 / 2 / 24 | 45% x 4 | 40 | A huge arrow that flies the length of the arena, carrying and piercing the target four times (Staggered). | 6 3 9 4 6 7 2 0 6 | **43** |
 | Tempest of Steel | Ranged | Prec 70 | 12 / 30 / 24 | 40% x 5 | 40 | A long storm of cuts in a wide ring around you that hits five times and leaves everyone Staggered. | 6 5 0 8 5 7 4 2 6 | **43** |
@@ -274,7 +274,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
 | Steel Crescent | Ranged | Prec 20 | 10 / 2 / 26 | 45% x 3 | A cut so fast it sends a wide crescent of wind flying ahead, cutting three times and staggering. | 5 5 6 6 5 7 3 2 | **39** |
-| Touché | Ranged | Prec 25 | 6 / 4 / 22 | 220% | A lightning thrust from out of reach; if it touches, you fight on faster with your Stamina refilled. | 6 7 3 2 7 0 5 7 | **37** |
+| Touché | Ranged | Prec 25 | 6 / 4 / 22 | 220% | A lightning thrust from out of reach; if it touches, you fight on faster with your Stamina refilled. | 6 7 3 2 7 0 5 6 | **36** |
 | Barbed Downpour | Ranged | Prec 25 | 16 / 2 / 26 | 30% x 5 | A downpour of barbed arrows on a wide spot ahead: five hits, and everyone under it bleeds. | 7 3 5 7 5 4 1 3 | **35** |
 | Coup Droit | Ranged | Prec 40 | 10 / 12 / 0 | 60% + 220 | A straight lunge across the arena; whoever it reaches is run through and sent flying. | 7 5 7 3 7 0 10 2 | **41** |
 | Ballista Bolt | Ranged | Prec 45 | 14 / 2 / 28 | 40% x 5 | A massive bolt that carries the target across the arena, hitting five times, and roots them where it drops them. | 6 3 9 4 6 4 2 2 | **36** |
@@ -307,8 +307,8 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Ankle Hook | Melee | Str 10 / Prec 10 | 14 / 4 / 20 | 90% | 35 | Hooks the enemy's ankle with the halberd's beard and yanks them in, Rooted. | 3 5 2 3 5 4 5 2 3 | **32** |
 | Dust Devil | Neutral | Str 10 / Prec 10 | 12 / 10 / 20 | 6 x 2 | 35 | A whirling kick that kicks up the sand and knocks everyone around you away, Dazed. | 3 6 1 7 3 4 4 2 3 | **33** |
 | Butcher's Dance | Melee | Str 25 / Prec 20 | 12 / 24 / 22 | 40% x 4 | 35 | Dances through enemies in a line of slashes, leaving each one bleeding. | 7 5 4 5 3 4 3 2 3 | **36** |
-| Hatchet Fan | Ranged | Str 20 / Prec 25 | 16 / 2 / 22 | 45% x 3 | 40 | Throws a fan of hatchets that strikes three times and leaves the target Staggered. | 5 4 6 5 4 7 3 2 3 | **39** |
-| Retiarius Net | Ranged | Str 20 / Prec 25 | 14 / 2 / 18 | 30% | 40 | Casts a weighted net that tangles the enemy, drags them toward you and Roots them. | 1 6 6 5 6 4 5 2 3 | **38** |
+| Hatchet Fan | Ranged | Str 20 / Prec 25 | 16 / 2 / 22 | 45% x 3 | 40 | Throws a fan of hatchets that strikes three times and leaves the target Staggered. | 5 4 6 5 4 7 3 1 3 | **38** |
+| Retiarius Net | Ranged | Str 20 / Prec 25 | 14 / 2 / 18 | 30% | 40 | Casts a weighted net that tangles the enemy, drags them toward you and Roots them. | 1 6 6 5 6 4 5 1 3 | **37** |
 | Death Spiral | Melee | Str 25 / Prec 20 | 16 / 18 / 22 | 50% x 3 | 40 | Leaps forward spinning, cutting everything around the landing three times, Staggered. | 5 4 3 7 4 7 3 4 3 | **40** |
 | Blood and Sand | Neutral | Str 20 / Prec 25 | 10 / 4 / 12 | - | 35 | Catches your breath for the crowd: Stamina refilled, then faster and cheaper moves for a while. | 0 8 0 0 0 0 0 8 0 | **16** |
 | Decapitator | Melee | Str 35 / Prec 30 | 22 / 6 / 28 | 260% | 40 | A huge, slow horizontal halberd swing at neck height that flings and bleeds whoever it reaches. | 8 1 3 6 7 4 7 0 6 | **42** |
@@ -353,7 +353,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Harvest Moon | Ranged | Prec 10 / Spirit 10 | 16 / 6 / 24 | 110% | 35 | A full circle of the scythe along the floor that drags foes around you in and Staggers them. | 4 4 0 7 4 7 4 2 3 | **35** |
 | Scythe Vault | Ranged | Prec 15 / Spirit 10 | 12 / 10 / 22 | 130% | 35 | Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way. | 4 5 5 5 5 0 5 4 3 | **36** |
 | Storm Lotus | Holy | Prec 10 / Spirit 10 | 18 / 4 / 22 | 40 | 35 | Calls a bolt of lightning down on the spot ahead, Staggering whoever stands there. | 7 4 3 5 4 7 3 0 3 | **36** |
-| Lotus Breath | Neutral | Prec 10 / Spirit 10 | 10 / 4 / 16 | - | 25 | A calm breath that refills your Stamina and lightens your step for a few seconds. | 0 7 0 0 0 0 0 6 0 | **13** |
+| Lotus Breath | Neutral | Prec 10 / Spirit 10 | 10 / 4 / 16 | - | 25 | A calm breath that refills your Stamina and lightens your step for a few seconds. | 0 7 0 0 0 0 0 5 0 | **12** |
 | Lotus Reaping | Ranged | Prec 25 / Spirit 20 | 12 / 24 / 22 | 50% x 4 | 40 | Walks forward through foes spinning the scythe like a lotus wheel, cutting again and again and Staggering. | 6 5 3 5 3 7 1 2 6 | **38** |
 | Heaven's Tether | Holy | Prec 20 / Spirit 25 | 18 / 2 / 24 | 24 | 40 | Throws a lance of light far ahead; it binds the target and drags them back toward you. | 5 3 8 2 5 7 8 0 3 | **41** |
 | Sunrise Wheel | Holy | Prec 20 / Spirit 25 | 20 / 6 / 26 | 40 | 35 | A wheel of holy fire bursts around you, throwing everyone near away and setting them Burning. | 8 2 0 8 5 2 7 0 3 | **35** |
@@ -396,12 +396,12 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Warding Word | Holy | Int 5 / Spirit 5 | 10 / 3 / 20 | 6 | 30 | Speaks a word of warding that bursts around you, untouchable as it starts, and shoves close foes away. | 1 6 0 6 3 0 6 2 0 | **24** |
 | Chilling Footnote | Magic | Int 10 | 14 / 2 / 20 | 8 | 30 | Flicks a small frozen glyph that chills whoever it hits. | 2 5 5 2 3 8 2 0 0 | **27** |
 | Crawling Script | Holy | Spirit 10 | 16 / 2 / 20 | 8 | 30 | Writes a line of script that crawls along the floor and roots whoever it reaches. | 2 5 5 2 4 4 2 0 0 | **24** |
-| Studied Focus | Neutral | Int 5 / Spirit 5 | 8 / 4 / 12 | - | 25 | A moment of focus: faster attacks and movement for a while. | 0 9 0 0 0 0 0 5 0 | **14** |
+| Studied Focus | Neutral | Int 5 / Spirit 5 | 8 / 4 / 12 | - | 25 | A moment of focus: faster attacks and movement for a while. | 0 9 0 0 0 0 0 4 0 | **13** |
 | Beckoning Sigil | Magic | Int 15 / Spirit 10 | 18 / 2 / 20 | 14 | 35 | Draws a sigil on the spot ahead that drags whoever it catches toward you. | 3 4 4 5 5 0 7 0 3 | **31** |
 | Inkblot Retreat | Neutral | Int 10 / Spirit 10 | 8 / 4 / 20 | 10 | 30 | Splashes ink in the foe's face, gluing their feet (Rooted), then hops back out of reach, untouchable. | 2 7 0 4 4 4 5 4 0 | **30** |
 | Searing Psalter | Holy | Int 10 / Spirit 15 | 16 / 2 / 22 | 7 x 3 | 35 | Sings a psalm of holy fire that streams forward, hitting three times and burning; on contact it steadies you. | 6 4 5 2 5 2 3 3 3 | **33** |
 | Sealing Word | Holy | Int 10 / Spirit 15 | 12 / 4 / 22 | 14 | 35 | Presses a seal onto the foe in front, binding them in place for a long moment. | 3 5 1 4 5 7 3 0 3 | **31** |
-| Frostbitten Page | Magic | Int 25 / Spirit 20 | 16 / 2 / 22 | 8 x 3 | 40 | Tears out a frozen page that flies far and cuts three times, chilling its target; on contact you move faster. | 5 4 6 3 4 8 3 3 3 | **39** |
+| Frostbitten Page | Magic | Int 25 / Spirit 20 | 16 / 2 / 22 | 8 x 3 | 40 | Tears out a frozen page that flies far and cuts three times, chilling its target; on contact you move faster. | 5 4 6 3 4 8 3 2 3 | **38** |
 | Delayed Verdict | Holy | Int 20 / Spirit 25 | 30 / 2 / 24 | 40 | 35 | A long incantation, then a column of judgment falls on the spot ahead, burning and hurling back. | 8 1 3 6 7 2 6 0 3 | **36** |
 | Palimpsest | Holy | Int 20 / Spirit 25 | 16 / 4 / 24 | 16 | 35 | Rewrites your wounds: heals you, untouchable for a moment, while a burst of script shoves foes away. | 4 4 0 7 5 0 5 7 3 | **35** |
 | Burning Lattice | Holy | Int 20 / Spirit 25 | 14 / 24 / 22 | 8 x 4 | 35 | Lays a lattice of burning runes around you that sears four times and draws foes inward. | 8 5 0 7 4 2 4 0 6 | **36** |
@@ -419,7 +419,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Rimebound Thesis | Magic | Int 15 / Spirit 10 | 10 / 2 / 22 | 7 x 4 | Sends a wide wave of frost writing across the floor that hits four times and Chills. | 6 6 6 5 4 8 4 2 | **41** |
 | Scholar's Rebuke | Holy | Int 10 / Spirit 15 | 6 / 4 / 20 | 30 | A sudden flash of sacred light around you that binds everyone close and throws them back. | 6 7 0 7 5 7 7 1 | **40** |
 | Quill Barrage | Neutral | Int 10 / Spirit 10 | 8 / 2 / 20 | 6 x 5 | Flings a stream of sharpened quills that pin the foe in place (Rooted). | 6 7 7 3 4 4 3 1 | **35** |
-| Flash Annotation | Magic | Int 20 / Spirit 20 | 4 / 4 / 18 | 30 | Scribbles a burst of runes in an instant, rooting foes around you; on contact you move and act faster. | 6 8 0 7 5 4 6 5 | **41** |
+| Flash Annotation | Magic | Int 20 / Spirit 20 | 4 / 4 / 18 | 30 | Scribbles a burst of runes in an instant, rooting foes around you; on contact you move and act faster. | 6 8 0 7 5 4 6 4 | **40** |
 | Doomsday Clause | Magic | Int 20 / Spirit 25 | 26 / 2 / 26 | 14 x 3 | Writes a clause on the spot ahead that detonates after a long count, binding everyone in its wide blast. | 7 1 4 7 6 7 5 4 | **41** |
 | Gilded Manuscript | Holy | Int 20 / Spirit 30 | 12 / 24 / 24 | 8 x 4 | Opens a gilded manuscript: columns of light sear everything around you while its pages heal you. | 8 5 0 8 5 2 3 6 | **37** |
 | Winter's Codex | Magic | Int 35 / Spirit 20 | 16 / 2 / 24 | 6 x 6 | Releases a slow sphere of winter that drifts forward, freezing whatever it passes through six times. | 7 4 6 5 4 8 2 3 | **39** |
@@ -452,7 +452,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Inferno | Magic | Int 45 | 14 / 24 / 30 | 12 x 3 | 40 | Engulfs everything around you in roaring flames for a moment, burning and pushing them away. | 8 3 0 8 5 2 4 2 6 | **38** |
 | Hailstorm | Magic | Int 45 | 20 / 2 / 26 | 8 x 4 | 40 | Calls a storm of hail onto the spot far ahead, battering and Chilling all under it. | 6 2 6 7 3 8 2 0 3 | **37** |
 | Thunderbolt | Magic | Int 40 | 24 / 2 / 26 | 50 | 35 | A slow-called, heavy bolt from the sky that strikes far ahead and pins the target (Rooted). | 8 1 6 4 6 4 4 0 3 | **36** |
-| Quickcast | Magic | Int 40 | 10 / 4 / 12 | - | 35 | Speeds up your mind: faster casts, faster steps and cheaper costs for a while. | 0 8 0 0 0 0 0 7 0 | **15** |
+| Quickcast | Magic | Int 40 | 10 / 4 / 12 | - | 35 | Speeds up your mind: faster casts, faster steps and cheaper costs for a while. | 0 8 0 0 0 0 0 6 0 | **14** |
 | Rime Shard | Magic | Int 45 | 14 / 2 / 22 | 12 x 3 | 35 | Shoots a jagged shard of ice that hits three times and freezes the target in place (Rooted). | 7 5 7 3 5 4 2 0 3 | **36** |
 | Arcane Tether | Magic | Int 60 | 14 / 4 / 22 | 26 | 40 | Lashes a long arcane tether that yanks the enemy up to you, holds them there (Rooted) and refills your Mana. | 6 5 5 2 6 4 7 5 3 | **43** |
 | Comet | Magic | Int 60 | 26 / 2 / 28 | 22 x 3 | 40 | Hurls a blazing comet that crashes through the enemy three times, sets them Burning and blasts them away. | 10 1 7 5 6 2 6 0 6 | **43** |

@@ -162,7 +162,7 @@
   "hs": 5,
   "poise": 3,
   "rng": 4,
-  "util": 3
+  "util": 2
  },
  "res://data/specials/barbed_quarrel.tres": {
   "area": 2,
@@ -283,7 +283,7 @@
   "hs": 0,
   "poise": 0,
   "rng": 0,
-  "util": 6
+  "util": 5
  },
  "res://data/specials/bloodletter.tres": {
   "area": 4,
@@ -635,7 +635,7 @@
   "hs": 0,
   "poise": 0,
   "rng": 0,
-  "util": 7
+  "util": 6
  },
  "res://data/specials/crucible_smash.tres": {
   "area": 8,
@@ -1020,7 +1020,7 @@
   "hs": 4,
   "poise": 3,
   "rng": 6,
-  "util": 3
+  "util": 2
  },
  "res://data/specials/gale_of_pages.tres": {
   "area": 4,
@@ -1218,7 +1218,7 @@
   "hs": 3,
   "poise": 0,
   "rng": 2,
-  "util": 2
+  "util": 1
  },
  "res://data/specials/harvest_moon.tres": {
   "area": 7,
@@ -1240,7 +1240,7 @@
   "hs": 4,
   "poise": 3,
   "rng": 6,
-  "util": 2
+  "util": 1
  },
  "res://data/specials/headbutt.tres": {
   "area": 2,
@@ -1526,7 +1526,7 @@
   "hs": 5,
   "poise": 3,
   "rng": 6,
-  "util": 3
+  "util": 2
  },
  "res://data/specials/leap_slam.tres": {
   "area": 6,
@@ -1570,7 +1570,7 @@
   "hs": 0,
   "poise": 0,
   "rng": 0,
-  "util": 6
+  "util": 5
  },
  "res://data/specials/lotus_reaping.tres": {
   "area": 5,
@@ -1603,7 +1603,7 @@
   "hs": 4,
   "poise": 3,
   "rng": 3,
-  "util": 7
+  "util": 6
  },
  "res://data/specials/magic_missile.tres": {
   "area": 0,
@@ -1746,7 +1746,7 @@
   "hs": 0,
   "poise": 0,
   "rng": 0,
-  "util": 6
+  "util": 5
  },
  "res://data/specials/nightfrost_burst.tres": {
   "area": 6,
@@ -1867,7 +1867,7 @@
   "hs": 5,
   "poise": 6,
   "rng": 5,
-  "util": 3
+  "util": 4
  },
  "res://data/specials/pit_javelin.tres": {
   "area": 2,
@@ -1922,7 +1922,7 @@
   "hs": 0,
   "poise": 0,
   "rng": 0,
-  "util": 7
+  "util": 6
  },
  "res://data/specials/radiant_crown.tres": {
   "area": 8,
@@ -2032,7 +2032,7 @@
   "hs": 6,
   "poise": 3,
   "rng": 6,
-  "util": 2
+  "util": 1
  },
  "res://data/specials/retreating_shot.tres": {
   "area": 0,
@@ -2384,7 +2384,7 @@
   "hs": 3,
   "poise": 0,
   "rng": 5,
-  "util": 2
+  "util": 1
  },
  "res://data/specials/somersault_kick.tres": {
   "area": 3,
@@ -2505,7 +2505,7 @@
   "hs": 0,
   "poise": 0,
   "rng": 0,
-  "util": 5
+  "util": 4
  },
  "res://data/specials/sunrise_wheel.tres": {
   "area": 8,
@@ -2703,7 +2703,7 @@
   "hs": 0,
   "poise": 0,
   "rng": 0,
-  "util": 7
+  "util": 6
  },
  "res://data/specials/unbroken_vow.tres": {
   "area": 0,
@@ -2974,7 +2974,7 @@
   "dmg": 9,
   "hs": 7,
   "rng": 6,
-  "util": 9
+  "util": 8
  },
  "res://data/supers/arcane_barrage.tres": {
   "area": 1,
@@ -3074,7 +3074,7 @@
   "dmg": 10,
   "hs": 3,
   "rng": 7,
-  "util": 8
+  "util": 7
  },
  "res://data/supers/ballista_bolt.tres": {
   "area": 4,
@@ -3584,7 +3584,7 @@
   "dmg": 10,
   "hs": 10,
   "rng": 4,
-  "util": 10
+  "util": 9
  },
  "res://data/supers/expulsion_clause.tres": {
   "area": 6,
@@ -3664,7 +3664,7 @@
   "dmg": 6,
   "hs": 5,
   "rng": 0,
-  "util": 5
+  "util": 4
  },
  "res://data/supers/flawless_form.tres": {
   "area": 6,
@@ -3684,7 +3684,7 @@
   "dmg": 8,
   "hs": 7,
   "rng": 3,
-  "util": 10
+  "util": 9
  },
  "res://data/supers/frost_flurry.tres": {
   "area": 4,
@@ -4144,7 +4144,7 @@
   "dmg": 7,
   "hs": 9,
   "rng": 6,
-  "util": 9
+  "util": 8
  },
  "res://data/supers/nightshade_volley.tres": {
   "area": 3,
@@ -4824,7 +4824,7 @@
   "dmg": 8,
   "hs": 8,
   "rng": 6,
-  "util": 7
+  "util": 6
  },
  "res://data/supers/thousand_cuts.tres": {
   "area": 4,
@@ -4954,7 +4954,7 @@
   "dmg": 6,
   "hs": 7,
   "rng": 3,
-  "util": 7
+  "util": 6
  },
  "res://data/supers/triune_pillars.tres": {
   "area": 5,
@@ -5044,7 +5044,7 @@
   "dmg": 3,
   "hs": 4,
   "rng": 0,
-  "util": 6
+  "util": 5
  },
  "res://data/supers/wings_of_flame.tres": {
   "area": 5,
