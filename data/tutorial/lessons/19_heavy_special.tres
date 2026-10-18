@@ -7,11 +7,12 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "A heavy that connects can cancel into a Special. Land {heavy_attack}, then press {special_b} while it hits."
+intro = "A heavy that hits can be canceled into a Special, which comes out at once and keeps the combo going. It's how you end a combo with big damage."
+instruction = "Land a heavy with {heavy_attack}, then press {special_b} while it hits."
 goal = 1
 roles = Array[StringName]([&"special"])
 from_roles = Array[StringName]([&"heavy"])
-demo = PackedStringArray("10 heavy", "32 sp2")
+demo = Array[String](["10 heavy", "32 sp2"])
 
 [resource]
 script = ExtResource("1")

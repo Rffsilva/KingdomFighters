@@ -7,10 +7,11 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Some Skills put a status effect on whoever they hit. Throw a Rime Knife with {special_x}: a Chilled fighter moves and attacks slower."
+intro = "Some Skills put a status effect on whoever they hit. A Chilled fighter moves and attacks slower, so it's easier to hit and slower to answer."
+instruction = "Throw a Rime Knife at the dummy with {special_x} to chill it."
 goal = 6
 statuses = Array[StringName]([&"chilled"])
-demo = PackedStringArray("10 sp1")
+demo = Array[String](["10 sp1"])
 
 [resource]
 script = ExtResource("1")

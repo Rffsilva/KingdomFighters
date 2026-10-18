@@ -7,18 +7,19 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Specials cost Mana (the blue bar), and your weapon hits fill it. Hit the dummy until you have 32 Mana."
+intro = "Specials are your weapon's powerful moves. Each one costs Mana (the blue bar), and your weapon hits refill it: fight with attacks to earn Mana for Specials."
+instruction = "Hit the dummy with attacks until you have 32 Mana."
 goal = 10
 amount = 32
-demo = PackedStringArray("10 light", "30 light", "50 light", "70 light", "100 light", "130 light")
+demo = Array[String](["10 light", "30 light", "50 light", "70 light", "100 light", "130 light"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-instruction = "Spend it: press {special_x} for Ground Slam."
+instruction = "Now spend it: press {special_x} for Ground Slam."
 goal = 1
 roles = Array[StringName]([&"special"])
 start_mana_percent = 100
-demo = PackedStringArray("10 sp1")
+demo = Array[String](["10 sp1"])
 
 [resource]
 script = ExtResource("1")

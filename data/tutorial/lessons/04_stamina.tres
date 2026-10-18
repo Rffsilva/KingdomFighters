@@ -7,17 +7,19 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Every attack and dodge costs Stamina (the green bar). Attack until it runs low."
+intro = "Stamina is the green bar. Every attack and dodge spends some, and without enough you can't start a move at all. Keep an eye on it so you're never caught with nothing left."
+instruction = "Attack until your Stamina drops below a quarter."
 goal = 8
 amount = 25
-demo = PackedStringArray("10 dodge W", "30 dodge E", "50 dodge W", "70 dodge E", "90 dodge W", "110 dodge E")
+demo = Array[String](["10 dodge W", "30 dodge E", "50 dodge W", "70 dodge E", "90 dodge W", "110 dodge E"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-instruction = "Now stop and let it refill. Stamina doesn't come back while you act, and you can't start a move you can't pay for."
+intro = "Stamina only refills while you're not attacking or dodging. Stepping back to catch your breath is part of fighting."
+instruction = "Stop and wait until the green bar is full again."
 goal = 9
 start_stamina_percent = 10
-demo = PackedStringArray("0-60")
+demo = Array[String](["0-60"])
 
 [resource]
 script = ExtResource("1")

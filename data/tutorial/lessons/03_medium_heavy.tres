@@ -7,17 +7,19 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Press {medium_attack} for a medium attack: slower, but it reaches further and hits harder."
+intro = "You have 3 attacks. The medium is slower than the light, but it reaches further and hits harder."
+instruction = "Hit the dummy with the medium attack: {medium_attack}."
 goal = 1
 roles = Array[StringName]([&"medium"])
-demo = PackedStringArray("10 medium")
+demo = Array[String](["10 medium"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-instruction = "Now press {heavy_attack} for a heavy attack: the slowest and strongest."
+intro = "The heavy is the slowest and strongest attack. It's easy to see coming, so save it for when the opponent can't answer, like at the end of a combo."
+instruction = "Hit the dummy with the heavy attack: {heavy_attack}."
 goal = 1
 roles = Array[StringName]([&"heavy"])
-demo = PackedStringArray("10 heavy")
+demo = Array[String](["10 heavy"])
 
 [resource]
 script = ExtResource("1")

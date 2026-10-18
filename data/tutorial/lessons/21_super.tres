@@ -7,10 +7,11 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Supers spend 1 bar of the Super gauge, which fills as you deal and take damage. Press {super_1} for Earthsplitter."
+intro = "Supers are your strongest moves. Each one spends 1 bar of the Super gauge (next to your Mana), which fills as you deal and take damage. Save them for the moment that matters."
+instruction = "Press {super_1} for Earthsplitter and hit the dummy with it."
 goal = 1
 roles = Array[StringName]([&"super_1"])
-demo = PackedStringArray("10 super1")
+demo = Array[String](["10 super1"])
 
 [resource]
 script = ExtResource("1")

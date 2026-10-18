@@ -7,11 +7,12 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Any attack that hits can be canceled into a dash. Land {heavy_attack}, then press {dodge} while it hits to dash away before its recovery."
+intro = "An attack that hits can be cut short with a dodge: a dash cancel. Use it to get away safely after your hit, instead of standing open while the attack recovers."
+instruction = "Land a heavy with {heavy_attack}, then press {dodge} while it hits."
 goal = 5
 roles = Array[StringName]([&"dodge"])
 from_roles = Array[StringName]([&"light", &"medium", &"heavy"])
-demo = PackedStringArray("10 heavy", "26 dodge W")
+demo = Array[String](["10 heavy", "26 dodge W"])
 
 [resource]
 script = ExtResource("1")

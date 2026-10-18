@@ -7,17 +7,19 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "This dummy throws Fireballs. Parry one with {defense} as it reaches you."
+intro = "Projectiles fly across the arena and hit from afar. A parry stops them like any other attack."
+instruction = "This dummy throws Fireballs. Press {defense} as one reaches you to parry it."
 goal = 2
 projectile = true
-demo = PackedStringArray("134 parry")
+demo = Array[String](["134 parry"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-instruction = "Now dodge through one with {dodge}."
+intro = "A dodge lets a projectile pass right through you, and keeps you moving."
+instruction = "Dodge through a Fireball with {dodge}."
 goal = 4
 roles = Array[StringName]([&"dodge"])
-demo = PackedStringArray("134 dodge E")
+demo = Array[String](["134 dodge E"])
 
 [resource]
 script = ExtResource("1")

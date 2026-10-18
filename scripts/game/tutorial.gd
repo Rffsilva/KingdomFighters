@@ -6,6 +6,9 @@ extends Node2D
 ## the touch Show me button) plays the step's demo: the step starts over and
 ## the game presses the buttons, lighting them up, then hands control back.
 ## A player stuck on a step gets the demo once by itself.
+## Each step opens on a card that pauses the game: what the technique is,
+## what it's for and what to do. Enter, the gamepad's A or the card's Start
+## button (touch) starts the step; Show me plays its demo from the card.
 ## Esc, the gamepad's Menu button or the touch Menu button opens the tutorial
 ## menu (lessons, restart, skip, main menu). Finished lessons are saved.
 
@@ -24,6 +27,9 @@ const STEP_PAUSE := 60
 const LESSON_PAUSE := 120
 ## Ticks a demo goes on after its step is done (or its track ends).
 const DEMO_TAIL := 80
+## Ticks the card stays up before a confirm counts, so a button still being
+## mashed from the last step doesn't skip it.
+const CARD_MIN_TICKS := 20
 ## Ticks a demo's button stays lit after it's pressed.
 const PRESS_LIT := 20
 ## The buttons a demo can press, in the order they're listed while lit.
@@ -36,7 +42,8 @@ const BUTTON_LABELS := {
 	"super_1": "Super 1", "super_2": "Super 2", "ultimate": "Ultimate",
 }
 
-enum Phase { PLAY, DEMO, CHEER }
+## CARD: the game is paused on the step's card until the player confirms.
+enum Phase { CARD, PLAY, DEMO, CHEER }
 ## The device the prompts name buttons for: the last one used.
 enum Device { KEYBOARD, GAMEPAD, TOUCH }
 
@@ -60,6 +67,8 @@ var _demo_done_at := -1
 ## Button -> ticks it stays lit (demo).
 var _lit := {}
 var _cheer_lesson_done := false
+## A confirm (Enter, A, the card's Start button) seen since the last tick.
+var _confirm := false
 
 var _markers: Node2D
 var _header: Label
@@ -68,6 +77,13 @@ var _instruction: RichTextLabel
 var _progress: Label
 var _show_me: Label
 var _demo_bar: RichTextLabel
+var _panel: Control
+var _card: Control
+var _card_header: Label
+var _card_title: Label
+var _card_text: RichTextLabel
+var _card_start: Button
+var _card_show_me: Button
 
 
 func _ready() -> void:
@@ -111,13 +127,16 @@ func start_lesson(index: int) -> void:
 	start_step(0)
 
 
-## Starts step `index` of the lesson from its setup, with the player in
-## control.
-func start_step(index: int) -> void:
+## Starts step `index` of the lesson from its setup: on its card, the game
+## paused until the player confirms, or (`with_card` false) with the player
+## in control.
+func start_step(index: int, with_card := true) -> void:
 	step_index = index
 	_new_runner()
-	phase = Phase.PLAY
+	phase = Phase.CARD if with_card else Phase.PLAY
+	_phase_ticks = 0
 	_step_ticks = 0
+	_confirm = false
 	_auto_demo_played = false
 	view.banner = ""
 	_refresh_texts()
@@ -153,6 +172,16 @@ func play_demo() -> void:
 func _physics_process(_delta: float) -> void:
 	var state := bindings.poll()
 	match phase:
+		Phase.CARD:
+			# Paused: the sim doesn't step. This tick's poll swallows the
+			# confirm press, so a confirm on A doesn't also dodge.
+			_phase_ticks += 1
+			if state.reset.pressed and has_demo():
+				play_demo()
+				return
+			if _confirm and _phase_ticks > CARD_MIN_TICKS:
+				_begin_play()
+			_confirm = false
 		Phase.PLAY:
 			if state.reset.pressed and has_demo():
 				play_demo()
@@ -178,7 +207,7 @@ func _physics_process(_delta: float) -> void:
 			# Show me again skips the rest of the demo.
 			if _phase_ticks > end or state.reset.pressed:
 				var auto := _auto_demo_played
-				start_step(step_index)
+				start_step(step_index, false)
 				_auto_demo_played = auto
 				view.banner = "Your turn"
 				_phase_ticks = 0
@@ -193,6 +222,13 @@ func _physics_process(_delta: float) -> void:
 		view.banner = ""
 	_markers.queue_redraw()
 	_update_progress()
+
+
+## Leaves the card: the step starts.
+func _begin_play() -> void:
+	phase = Phase.PLAY
+	_step_ticks = 0
+	_refresh_texts()
 
 
 func _cheer() -> void:
@@ -237,6 +273,8 @@ func _light_up(input: SimInput) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if phase == Phase.CARD and _is_confirm(event):
+		_confirm = true
 	var before := device
 	if event is InputEventKey and event.pressed:
 		device = Device.KEYBOARD
@@ -248,6 +286,26 @@ func _input(event: InputEvent) -> void:
 		device = Device.TOUCH
 	if device != before:
 		_refresh_texts()
+
+
+## Enter on the keyboard, or A on any gamepad.
+static func _is_confirm(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return (event.pressed and not event.echo
+			and event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER])
+	if event is InputEventJoypadButton:
+		return event.pressed and event.button_index == JOY_BUTTON_A
+	return false
+
+
+## The confirm button on the device in use (the card's Start button on touch).
+func confirm_text() -> String:
+	match device:
+		Device.GAMEPAD:
+			return Gamepads.button_name(JOY_BUTTON_A)
+		Device.TOUCH:
+			return "Start"
+	return "Enter"
 
 
 # --- Button names ---
@@ -295,6 +353,7 @@ func _build_panel() -> void:
 	layer.add_child(root)
 
 	var box := PanelContainer.new()
+	_panel = box
 	box.position = Vector2(506, 8)
 	box.custom_minimum_size = Vector2(424, 0)
 	box.size = Vector2(424, 0)
@@ -354,6 +413,67 @@ func _build_panel() -> void:
 	_demo_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_demo_bar)
 
+	_build_card(root, panel_style)
+
+
+## The step's card, in the middle of the arena while the game is paused.
+func _build_card(root: Control, panel_style: StyleBoxFlat) -> void:
+	var card := PanelContainer.new()
+	_card = card
+	card.position = Vector2(300, 120)
+	card.custom_minimum_size = Vector2(680, 0)
+	card.size = Vector2(680, 0)
+	var style: StyleBoxFlat = panel_style.duplicate()
+	style.bg_color = Color(STYLE.ink, 0.95)
+	style.border_color = STYLE.grace
+	style.set_content_margin_all(22)
+	card.add_theme_stylebox_override("panel", style)
+	root.add_child(card)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	card.add_child(column)
+	_card_header = Label.new()
+	_card_header.add_theme_font_size_override("font_size", 15)
+	_card_header.add_theme_color_override("font_color", Color(STYLE.bone, 0.65))
+	column.add_child(_card_header)
+	_card_title = Label.new()
+	_card_title.theme_type_variation = &"TitleLabel"
+	_card_title.add_theme_font_size_override("font_size", 34)
+	column.add_child(_card_title)
+	_card_text = RichTextLabel.new()
+	_card_text.bbcode_enabled = true
+	_card_text.fit_content = true
+	_card_text.scroll_active = false
+	_card_text.custom_minimum_size = Vector2(636, 0)
+	_card_text.add_theme_font_size_override("normal_font_size", 20)
+	_card_text.add_theme_font_size_override("bold_font_size", 20)
+	_card_text.add_theme_constant_override("paragraph_separation", 10)
+	_card_text.add_theme_color_override("default_color", STYLE.bone)
+	_card_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_card_text)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 16)
+	column.add_child(buttons)
+	# Buttons for touch and the mouse; Enter and A go through _input. No
+	# focus, so the keys and the gamepad don't press them twice.
+	_card_show_me = _card_button(buttons, func():
+		if phase == Phase.CARD and has_demo():
+			play_demo())
+	_card_start = _card_button(buttons, func():
+		if phase == Phase.CARD:
+			_confirm = true)
+
+
+func _card_button(parent: Container, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(220, 54)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 20)
+	b.pressed.connect(on_press)
+	parent.add_child(b)
+	return b
+
 
 func _refresh_texts() -> void:
 	if _title == null:
@@ -367,6 +487,21 @@ func _refresh_texts() -> void:
 		_show_me.text = "Show me: %s" % button_text("reset")
 	else:
 		_show_me.text = ""
+	var steps := ""
+	if l.steps.size() > 1:
+		steps = "  ·  Step %d of %d" % [mini(step_index + 1, l.steps.size()), l.steps.size()]
+	_card_header.text = _header.text + steps
+	_card_title.text = l.title
+	var text := ""
+	if s.intro != "":
+		text = instruction_text(s.intro) + "\n"
+	text += "[color=#%s]%s[/color]" % [STYLE.grace_pale.to_html(false), instruction_text(s.instruction)]
+	_card_text.text = text
+	_card_show_me.visible = has_demo()
+	_card_show_me.text = "Show me  (%s)" % button_text("reset") if device != Device.TOUCH else "Show me"
+	_card_start.text = "Start  (%s)" % confirm_text() if device != Device.TOUCH else "Start"
+	_card.visible = phase == Phase.CARD
+	_panel.visible = phase != Phase.CARD
 	_update_progress()
 
 

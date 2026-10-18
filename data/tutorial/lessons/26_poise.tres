@@ -7,10 +7,11 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "This dummy is a Champion: light attacks don't make it flinch, and a combo keeps the poise of its first hit. Start with {medium_attack} (medium, medium) to combo it."
+intro = "Poise decides whether a hit makes the target flinch. Tough enemies shrug off weak hits: light attacks don't make this Champion flinch. A combo keeps the poise of its first hit, so start it with something stronger."
+instruction = "Combo the Champion starting with the medium: press {medium_attack} twice (medium, then heavy)."
 goal = 1
 min_combo = 2
-demo = PackedStringArray("10 medium", "20 medium")
+demo = Array[String](["10 medium", "20 medium"])
 
 [resource]
 script = ExtResource("1")

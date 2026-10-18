@@ -325,9 +325,9 @@ func _add_role(a: ActionData, roles: Array) -> void:
 ## NW, N, NE) held over the range; "block" holds the defense over the range;
 ## any other button (light, medium, heavy, parry, dodge, swap, sp1, sp2,
 ## sp3, super1, super2, ult) is pressed on the range's first tick.
-static func parse_track(lines: PackedStringArray) -> Dictionary:
+static func parse_track(lines: Array[String]) -> Dictionary:
 	var track := {}
-	for line in lines:
+	for line: String in lines:
 		var parts := line.strip_edges().split(" ", false)
 		if parts.is_empty():
 			continue
