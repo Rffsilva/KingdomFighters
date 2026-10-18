@@ -2705,10 +2705,17 @@ func test_every_weapon_attack_reaches_its_range() -> void:
 			var a: ActionData = w.get(slot)
 			if a == null:
 				continue
-			var reach := a.area_radius - PLAYER.body_radius if a.area_radius > 0 else a.reach
-			if a.move_distance > 0 and a.move_start < a.startup:
-				reach += a.move_distance
-			_check(reach == ranges[slot], "%s %s reaches %d (got %d)" % [dir, slot, ranges[slot], reach])
+			_check_attack_range(dir, slot, a, ranges[slot])
+		# A shield's guard counter is its medium attack, so it reaches as far.
+		if w.defense and w.defense.guard_counter:
+			_check_attack_range(dir, "guard_counter", w.defense.guard_counter, ranges["medium_attack"])
+
+
+func _check_attack_range(dir: String, slot: String, a: ActionData, attack_range: int) -> void:
+	var reach := a.area_radius - PLAYER.body_radius if a.area_radius > 0 else a.reach
+	if a.move_distance > 0 and a.move_start < a.startup:
+		reach += a.move_distance
+	_check(reach == attack_range, "%s %s reaches %d (got %d)" % [dir, slot, attack_range, reach])
 
 
 func test_spear_full_gatling_is_a_true_combo_from_max_light_range() -> void:
