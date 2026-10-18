@@ -7,7 +7,9 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/balance_sim.gd -- 100
 ## More options after the rounds, as key=value: `set=1` starts both sides on
 ## weapon set 2, `only=Monk` plays only that preset's matchups, `passive=0`
-## skips the blowouts, `gauge=0` turns Supers and Ultimates off. It ends with
+## skips the blowouts, `gauge=0` turns Supers and Ultimates off, `level=15`
+## plays the presets at that level (their stats scaled down to the points that
+## level has, same gear). It ends with
 ## each preset's duel win rate and the average damage a fighter deals and takes
 ## in a duel round (weapon attacks and Specials: the damage that fills the
 ## Super gauge), which sets the gauge coefficients (see sim_config.gd).
@@ -35,6 +37,8 @@ var _start_set := 0
 var _record := {}
 ## False with `gauge=0`: nobody casts Supers or Ultimates.
 var _use_gauge := true
+## The presets' level with `level=`, 0 to keep theirs.
+var _level := 0
 ## Duel totals for the summary: gauge-filling damage dealt by round winners and
 ## by losers (losers' includes timeouts' lower-Health side), and fighter rounds.
 var _dealt := [0, 0]
@@ -56,6 +60,7 @@ func _init() -> void:
 			"only": only = kv[1]
 			"passive": blowouts = kv[1] != "0"
 			"gauge": _use_gauge = kv[1] != "0"
+			"level": _level = int(kv[1])
 	var presets := CATALOG.presets
 	var rules := CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	for p in presets:
@@ -99,6 +104,11 @@ func _init() -> void:
 func _fighter(p: FighterStats) -> FighterStats:
 	var f: FighterStats = PLAYER.duplicate()
 	Versus.dress(f, p)
+	if _level > 0 and _level < f.level:
+		# Scale every stat down to the points the level has.
+		for stat in ["strength", "intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight"]:
+			f.set(stat, f.get(stat) * (_level - 1) / maxi(1, f.level - 1))
+		f.level = _level
 	f.refill_on_ko = false
 	return f
 

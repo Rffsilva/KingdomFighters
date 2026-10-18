@@ -143,6 +143,7 @@ func _init() -> void:
 		test_infinite_stamina_and_mana,
 		test_super_gauge_fills_from_attacks_and_specials,
 		test_average_round_builds_three_to_four_bars,
+		test_low_levels_build_super_gauge_faster,
 		test_super_needs_a_bar_and_costs_no_stamina,
 		test_super_fireball_is_a_multi_hit_beam,
 		test_supers_invulnerable_during_startup,
@@ -1887,9 +1888,12 @@ func _gauge_sim(distance: int, bars: int, dummy_rank := FighterStats.Rank.NORMAL
 
 
 ## Gauge (milli) for `damage` taken by a fighter of `health` max Health, at
-## `per_damage_milli` thousandths of a gauge point per point of `damage`.
-func _gauge_for(damage: int, per_damage_milli: int) -> int:
-	return damage * per_damage_milli
+## `per_damage_milli` thousandths of a gauge point per point of `damage`, for
+## a fighter at `level` (the test fighters are level 1).
+func _gauge_for(damage: int, per_damage_milli: int, level := 1) -> int:
+	var stats := FighterStats.new()
+	stats.level = level
+	return damage * per_damage_milli * _rules().super_gain_level_percent(stats) / 100
 
 
 ## The balance target (2026-10-18): the average duel round of the level 30
@@ -1900,8 +1904,8 @@ const AVERAGE_ROUND_DAMAGE := 775
 
 
 func test_average_round_builds_three_to_four_bars() -> void:
-	var dealt := _gauge_for(AVERAGE_ROUND_DAMAGE, CONFIG.super_gain_milli_per_damage)
-	var taken := _gauge_for(AVERAGE_ROUND_DAMAGE, CONFIG.super_taken_milli_per_damage)
+	var dealt := _gauge_for(AVERAGE_ROUND_DAMAGE, CONFIG.super_gain_milli_per_damage, 30)
+	var taken := _gauge_for(AVERAGE_ROUND_DAMAGE, CONFIG.super_taken_milli_per_damage, 30)
 	_check(dealt + taken >= 3 * BAR and dealt + taken <= 4 * BAR,
 		"an average round: 3 to 4 bars (got %d)" % (dealt + taken))
 	_check(CONFIG.super_gain_milli_per_damage == 2 * CONFIG.super_taken_milli_per_damage,
@@ -1910,8 +1914,30 @@ func test_average_round_builds_three_to_four_bars() -> void:
 	var a := _make_sim(300)
 	_run(a, 80, {0: [_input("x"), null]})
 	var hit := a.fighters[1].stats.max_health * 1000 - a.fighters[1].health_milli
-	_check(a.fighters[0].super_milli == hit * CONFIG.super_gain_milli_per_damage / 1000,
-		"counted per point of damage")
+	_check(a.fighters[0].super_milli == hit * CONFIG.super_gain_milli_per_damage / 1000
+		* _rules().super_gain_level_percent(a.fighters[0].stats) / 100, "counted per point of damage")
+
+
+## Low levels deal and take less damage, so their gauge gain gets a level
+## factor (2026-10-18): ×1.75 at level 1, sliding down to ×1.0 at level 30.
+func test_low_levels_build_super_gauge_faster() -> void:
+	var r := _rules()
+	var stats := FighterStats.new()
+	var percents := []
+	for level in [1, 15, 30, 40]:
+		stats.level = level
+		percents.append(r.super_gain_level_percent(stats))
+	_check(percents[0] == r.super_gain_percent_at_first_level, "level 1: the full factor (%d%%)" % percents[0])
+	_check(percents[0] > percents[1] and percents[1] > percents[2], "it slides down with level (%s)" % [percents])
+	_check(percents[2] == 100 and percents[3] == 100, "level 30 and past it: no bonus")
+	# In the sim: the same hit fills a level 1 fighter's gauge more.
+	var gains := []
+	for level in [1, 30]:
+		var sim := _make_sim()
+		sim.fighters[0].stats.level = level
+		_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
+		gains.append(sim.fighters[0].super_milli)
+	_check(gains[0] == gains[1] * percents[0] / 100, "a level 1 hit: %d, level 30: %d" % gains)
 
 
 func test_super_gauge_fills_from_attacks_and_specials() -> void:

@@ -25,6 +25,10 @@ extends Resource
 @export var carry_capacity_per_level := 1
 ## Carry capacity at level 1 with no Carry Weight.
 @export var base_carry_capacity := 20
+## Super gauge gain at level 1, in percent: it slides down evenly to 100% at
+## max_level, so low levels, which deal and take less damage, still build
+## some gauge (decided 2026-10-18).
+@export var super_gain_percent_at_first_level := 175
 
 @export_group("Skill unlocks")
 ## A new Special, Super or Ultimate is offered every this many levels (see
@@ -222,6 +226,15 @@ func dodge_extra_iframes(s: FighterStats) -> int:
 ## Extra Super gauge gain from Spirit, in percent.
 func super_gain_bonus_percent(s: FighterStats) -> int:
 	return eff(s.spirit) * super_gain_percent_per_point / 1000
+
+
+## Super gauge gain for the fighter's level, in percent: from
+## super_gain_percent_at_first_level at level 1 down to 100 at max_level.
+func super_gain_level_percent(s: FighterStats) -> int:
+	var span := max_level - 1
+	if span <= 0:
+		return 100
+	return 100 + (super_gain_percent_at_first_level - 100) * (span - levels_past_first(s)) / span
 
 
 ## Extra Super gauge capacity from Spirit, ×1000 gauge points.

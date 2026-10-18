@@ -158,6 +158,7 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 | `mana_per_point`, `mana_regen_milli_per_point` | 4, 200 | Intelligence: max Mana, and Mana per second in thousandths (+0.2). |
 | `stamina_cost_cut_per_point`, `stamina_cost_cut_cap` | 8, 500 | Precision: Stamina cost cut in tenths of a percent (−0.8% per point, cap −50%). Also cuts a held block's drain. |
 | `points_per_dodge_iframe`, `dodge_iframes_cap` | 6, 6 | Precision: +1 dodge i-frame per 6 effective points, up to 6, taken from the start of the dodge's RF. |
+| `super_gain_percent_at_first_level` | 175 | Super gauge gain at level 1, in percent; slides down evenly to 100% at `max_level`. |
 | `super_gain_percent_per_point`, `super_capacity_milli_per_point` | 3, 4000 | Spirit: Super gauge gain (+3%, on gauge from damage dealt and taken) and capacity (+4 gauge points) per effective point. |
 | `action_speed_per_point`, `move_speed_per_point` | 4, 4 | Dexterity: tenths of a percent faster (+0.4%). Action speed skips SF and RF frames of attacks and Specials only. |
 | `stamina_per_point`, `stamina_regen_milli_per_point` | 3, 300 | Endurance: max Stamina, and Stamina per second in thousandths (+0.3). |

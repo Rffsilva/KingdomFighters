@@ -785,11 +785,13 @@ func _advance_status(f: FighterState, index: int) -> void:
 
 
 ## Fills `f`'s Super gauge for `damage_milli` of damage: `per_damage_milli`
-## thousandths of a gauge point per point of damage, plus Spirit's bonus.
+## thousandths of a gauge point per point of damage, times the level factor,
+## plus Spirit's bonus.
 func _gain_super(f: FighterState, damage_milli: int, per_damage_milli: int) -> void:
 	if f.status == FighterState.Status.KO:
 		return
 	var gain := damage_milli * per_damage_milli / 1000
+	gain = gain * rules.super_gain_level_percent(f.stats) / 100
 	gain = gain * (100 + rules.super_gain_bonus_percent(f.stats)) / 100
 	f.super_milli = mini(super_max_milli(f), f.super_milli + gain)
 
