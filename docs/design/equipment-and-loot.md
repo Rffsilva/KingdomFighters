@@ -85,10 +85,10 @@ In the off hand next to a weapon it gives the **Shield Bash** (LB) and the **Shi
 | Move | Frame data | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
 | Shield Jab (RB, alone) | 6 / 3 / 10 | 12 | 5 | 14 / 6 | 32 | Push 10 |
-| Shield Bash (LB) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 55 (half width 34) | Steps in 30 px, push 24 |
+| Shield Bash (LB) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 55 (half width 34) | Steps in up to 80 px (reaches 135), push 24 |
 | Shield Slam (RT, alone) | 16 / 5 / 24 | 22 | 14 | 30 / 14 | 40 | Push 40 |
 | Shield Block (LT) | 3 / 10+ / 16 (AF held as long as LT is) | 8 + 12 per second held past the AF | | | | Directional block (3 front directions). No parry. |
-| Shield Counter (LB after a block) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 40 | The Shield Bash with **10 invulnerable frames**: only in the 5 frames after a blocked hit (a dodge works there too). Gatlings like the bash (LB again → heavy) and can be parried |
+| Shield Counter (LB after a block) | 10 / 4 / 14 | 16 | 9 | 24 / 10 | 55 (half width 34) | The Shield Bash with **10 invulnerable frames**: only in the 5 frames after a blocked hit (a dodge works there too). Gatlings like the bash (LB again → heavy) and can be parried |
 
 ### Staff (Magic, two-handed)
 Weak melee with reach, and a heavy that fires a magic bolt. The full gatling (jab → sweep → bolt) combos from the jab's max reach.
