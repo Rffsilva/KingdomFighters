@@ -1732,7 +1732,9 @@ func _state_text(f: FighterState) -> String:
 			return "HITSTUN  %d" % f.stun_ticks
 		FighterState.Status.BLOCKSTUN:
 			if f.guard_cancel_ticks > 0:
-				return "BLOCKSTUN  %d   COUNTER / DASH %d" % [f.stun_ticks, f.guard_cancel_ticks]
+				# After a parry only the counter cancels it; after a block, the dash too.
+				var cancels := "COUNTER / DASH" if f.block_resume else "COUNTER"
+				return "BLOCKSTUN  %d   %s %d" % [f.stun_ticks, cancels, f.guard_cancel_ticks]
 			return "BLOCKSTUN  %d" % f.stun_ticks
 		FighterState.Status.ACTION:
 			var a := f.action
