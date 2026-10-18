@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"iron_penance_bind"
+display_name = "Iron Penance Bind"
+required_class = 1
+kind = 0
+startup = 6
+active = 4
+recovery = 26
+stamina_cost = 0
+damage_percent = 120
+hitstun = 40
+blockstun = 13
+poise = 3
+hitstop = 10
+reach = 56
+half_width = 30
+push_distance = 30
+push_frames = 8
+is_gauge_move = true
+hit_status = ExtResource("2_ref")

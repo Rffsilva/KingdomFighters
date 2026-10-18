@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/flash_annotation_buff.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"flash_annotation"
+display_name = "Flash Annotation"
+description = "Scribbles a burst of runes in an instant, rooting foes around you; on contact you move and act faster."
+required_class = 2
+kind = 0
+startup = 4
+active = 4
+recovery = 18
+stamina_cost = 0
+damage = 30
+hitstun = 30
+blockstun = 10
+poise = 3
+hitstop = 10
+area_radius = 60
+push_distance = 60
+push_frames = 10
+super_cost = 1
+is_gauge_move = true
+contact_buff = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 4
+requires_intelligence = 20
+requires_spirit = 20

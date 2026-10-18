@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/tempest_of_leaves_projectile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tempest_of_leaves"
+display_name = "Tempest of Leaves"
+description = "Unleashes a roaring cyclone of leaves that crosses the arena, carrying the enemy all the way."
+required_class = 2
+kind = 0
+startup = 14
+active = 2
+recovery = 24
+stamina_cost = 0
+damage = 5
+hitstun = 30
+blockstun = 10
+poise = 3
+hitstop = 0
+push_distance = 40
+push_frames = 8
+super_cost = 1
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+invulnerable_from = 0
+invulnerable_frames = 14
+requires_strength = 20
+requires_intelligence = 20

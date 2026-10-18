@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"shadowrend"
+display_name = "Shadowrend"
+description = "Tears across the arena as a shadow, slicing through everyone in the way."
+required_class = 4
+kind = 0
+startup = 6
+active = 16
+recovery = 22
+stamina_cost = 0
+damage_percent = 35
+hitstun = 26
+blockstun = 8
+poise = 3
+hitstop = 10
+reach = 30
+half_width = 26
+rehit_interval = 4
+push_distance = 40
+push_frames = 6
+super_cost = 1
+is_gauge_move = true
+move_distance = 260
+move_start = 6
+move_frames = 16
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 6
+requires_intelligence = 10
+requires_precision = 10

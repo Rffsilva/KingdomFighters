@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ashen_retreat"
+display_name = "Ashen Retreat"
+description = "Bursts into a wide blaze that burns and hurls back whoever is close, then springs away untouchable."
+required_class = 3
+kind = 0
+startup = 8
+active = 4
+recovery = 20
+stamina_cost = 16
+damage = 20
+hitstun = 30
+blockstun = 10
+poise = 1
+hitstop = 10
+area_radius = 80
+push_distance = 70
+push_frames = 10
+is_special = true
+mana_cost = 40
+hit_status = ExtResource("2_ref")
+move_distance = -110
+move_start = 10
+move_frames = 10
+invulnerable_from = 0
+invulnerable_frames = 20
+requires_strength = 35
+requires_spirit = 30

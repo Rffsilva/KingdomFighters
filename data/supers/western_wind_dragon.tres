@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/western_wind_dragon_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"western_wind_dragon"
+display_name = "Dragon of the Western Wind"
+description = "Unleashes a wind dragon that roars down the whole arena, carrying and Staggering everything in its path."
+required_class = 4
+kind = 0
+startup = 16
+active = 4
+recovery = 28
+stamina_cost = 0
+damage_percent = 50
+hitstun = 30
+blockstun = 10
+poise = 4
+hitstop = 0
+push_distance = 40
+push_frames = 6
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 20
+requires_precision = 25
+requires_spirit = 20

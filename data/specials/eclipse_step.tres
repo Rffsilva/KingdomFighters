@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"eclipse_step"
+display_name = "Eclipse Step"
+description = "Blinks straight through the enemy, untouchable, with a cut of darkness that flings them far."
+required_class = 2
+kind = 0
+startup = 8
+active = 6
+recovery = 26
+stamina_cost = 17
+damage = 24
+hitstun = 36
+blockstun = 12
+poise = 1
+hitstop = 10
+reach = 30
+half_width = 30
+push_distance = 100
+push_frames = 14
+is_special = true
+mana_cost = 40
+move_distance = 240
+move_start = 4
+move_frames = 6
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 20
+requires_intelligence = 35
+requires_precision = 35

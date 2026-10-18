@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/the_long_night_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/the_long_night_buff.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="4_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"the_long_night"
+display_name = "The Long Night"
+description = "Drops a falling moon of ice on a wide circle ahead, striking six times and chilling; if it lands you move and strike faster."
+required_class = 2
+kind = 0
+startup = 20
+active = 4
+recovery = 30
+stamina_cost = 0
+damage = 8
+hitstun = 42
+blockstun = 14
+poise = 4
+hitstop = 0
+push_distance = 60
+push_frames = 10
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+projectile = ExtResource("2_ref")
+contact_buff = ExtResource("3_ref")
+hit_status = ExtResource("4_ref")
+invulnerable_from = 0
+invulnerable_frames = 24
+requires_intelligence = 45
+requires_precision = 45

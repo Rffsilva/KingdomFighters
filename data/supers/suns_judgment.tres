@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/suns_judgment_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"suns_judgment"
+display_name = "Sun's Judgment"
+description = "Calls the sun down far ahead: its fire binds everyone under it and drags them toward you."
+required_class = 3
+kind = 0
+startup = 20
+active = 4
+recovery = 30
+stamina_cost = 0
+damage = 14
+hitstun = 44
+blockstun = 14
+poise = 4
+hitstop = 10
+push_distance = -40
+push_frames = 10
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 24
+requires_strength = 25
+requires_spirit = 20

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"lotus_breath"
+display_name = "Lotus Breath"
+duration = 360
+move_speed_percent = 115
+refill_stamina = true

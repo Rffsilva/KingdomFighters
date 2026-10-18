@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"harvest_moon"
+display_name = "Harvest Moon"
+description = "A full circle of the scythe along the floor that drags foes around you in and Staggers them."
+required_class = 4
+kind = 0
+startup = 16
+active = 6
+recovery = 24
+stamina_cost = 14
+damage_percent = 110
+hitstun = 26
+blockstun = 8
+poise = 1
+hitstop = 10
+area_radius = 80
+push_distance = -30
+push_frames = 8
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("2_ref")
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_precision = 10
+requires_spirit = 10

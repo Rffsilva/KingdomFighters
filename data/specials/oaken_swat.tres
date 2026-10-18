@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/oaken_stance.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"oaken_swat"
+display_name = "Oaken Swat"
+description = "A wide, heavy backhand swing that knocks the enemy far away and steadies you for a few seconds if it lands."
+required_class = 1
+kind = 0
+startup = 10
+active = 4
+recovery = 18
+stamina_cost = 13
+damage_percent = 110
+hitstun = 24
+blockstun = 8
+poise = 0
+hitstop = 10
+reach = 44
+half_width = 30
+push_distance = 70
+push_frames = 10
+is_special = true
+mana_cost = 35
+contact_buff = ExtResource("2_ref")
+requires_strength = 5
+requires_intelligence = 5

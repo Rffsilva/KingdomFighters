@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"duelists_requiem_flurry_finale"
+display_name = "Duelist's Requiem Finale"
+required_class = 4
+kind = 0
+startup = 6
+active = 4
+recovery = 28
+stamina_cost = 0
+damage_percent = 200
+hitstun = 44
+blockstun = 14
+poise = 3
+hitstop = 10
+area_radius = 60
+push_distance = 90
+push_frames = 14
+is_gauge_move = true

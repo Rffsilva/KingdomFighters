@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/chilling_footnote_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"chilling_footnote"
+display_name = "Chilling Footnote"
+description = "Flicks a small frozen glyph that chills whoever it hits."
+required_class = 2
+kind = 0
+startup = 14
+active = 2
+recovery = 20
+stamina_cost = 12
+damage = 8
+hitstun = 20
+blockstun = 6
+poise = 0
+hitstop = 10
+push_distance = 10
+push_frames = 6
+is_special = true
+mana_cost = 30
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_intelligence = 10

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/feral_avatar.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"avatar_of_the_wild_maul_roar"
+display_name = "Avatar of the Wild Roar"
+required_class = 1
+kind = 0
+startup = 8
+active = 6
+recovery = 28
+stamina_cost = 0
+damage_percent = 120
+hitstun = 42
+blockstun = 14
+poise = 4
+hitstop = 10
+area_radius = 90
+push_distance = 90
+push_frames = 16
+is_gauge_move = true
+cancels_anything = true
+self_buff = ExtResource("2_ref")

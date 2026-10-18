@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/crimson_triad_second.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crimson_triad"
+display_name = "Crimson Triad"
+description = "Three axe cuts in a row; the last one sends the enemy flying and bleeding."
+required_class = 1
+kind = 0
+startup = 6
+active = 4
+recovery = 0
+stamina_cost = 0
+damage_percent = 60
+hitstun = 24
+blockstun = 8
+poise = 3
+hitstop = 10
+reach = 50
+half_width = 26
+push_distance = 6
+push_frames = 4
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 6
+requires_strength = 15
+requires_precision = 10
+next_action = ExtResource("2_ref")

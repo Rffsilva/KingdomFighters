@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/winded.tres" id="3_ref"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("2_ref")
+strength = 60
+precision = 60
+
+[resource]
+script = ExtResource("1_script")
+id = &"arena_kick"
+display_name = "Arena Kick"
+description = "A hard push kick to the chest that sends the enemy stumbling back, Winded."
+kind = 0
+startup = 12
+active = 4
+recovery = 18
+stamina_cost = 13
+damage = 10
+hitstun = 26
+blockstun = 8
+poise = 1
+hitstop = 10
+reach = 40
+half_width = 22
+push_distance = 70
+push_frames = 10
+is_special = true
+mana_cost = 30
+own_scaling = SubResource("Sub_1")
+hit_status = ExtResource("3_ref")
+requires_strength = 10

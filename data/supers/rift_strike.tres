@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/rift_strike_burst.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rift_strike"
+display_name = "Rift Strike"
+description = "Blinks up to the enemy with a jolt, then erupts in a burst of arcane force that flings them away and pins them (Rooted)."
+required_class = 2
+kind = 0
+startup = 6
+active = 10
+recovery = 0
+stamina_cost = 0
+damage = 10
+hitstun = 30
+blockstun = 10
+poise = 3
+hitstop = 10
+reach = 30
+half_width = 26
+push_distance = -10
+push_frames = 4
+super_cost = 1
+is_gauge_move = true
+move_distance = 160
+move_start = 6
+move_frames = 10
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 6
+requires_intelligence = 55
+next_action = ExtResource("2_ref")

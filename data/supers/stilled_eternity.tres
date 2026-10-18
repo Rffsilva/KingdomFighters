@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bound.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/stilled_eternity_release.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"stilled_eternity"
+display_name = "Stilled Eternity"
+description = "Stops time around you in an instant, binding and drawing in every foe, then lets it crash back in one blast that leaves you quickened."
+required_class = 2
+kind = 0
+startup = 6
+active = 6
+recovery = 0
+stamina_cost = 0
+damage = 20
+hitstun = 42
+blockstun = 14
+poise = 4
+hitstop = 10
+area_radius = 140
+push_distance = -40
+push_frames = 8
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+hit_status = ExtResource("2_ref")
+invulnerable_from = 0
+invulnerable_frames = 12
+requires_intelligence = 45
+requires_spirit = 45
+next_action = ExtResource("3_ref")

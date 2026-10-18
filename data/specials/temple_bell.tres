@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"temple_bell"
+display_name = "Temple Bell"
+description = "Strikes the air like a temple bell, untouchable as it rings: a ring of light knocks close foes away."
+required_class = 3
+kind = 0
+startup = 12
+active = 4
+recovery = 22
+stamina_cost = 12
+damage = 22
+hitstun = 22
+blockstun = 7
+poise = 0
+hitstop = 10
+area_radius = 56
+push_distance = 60
+push_frames = 10
+is_special = true
+mana_cost = 30
+invulnerable_from = 0
+invulnerable_frames = 12
+requires_precision = 5
+requires_spirit = 5

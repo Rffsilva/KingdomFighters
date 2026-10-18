@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/whirling_glaive_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/glaive_rhythm.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="4_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"whirling_glaive"
+display_name = "Whirling Glaive"
+description = "Throws the halberd spinning across the arena; it cuts four times and leaves deep wounds."
+required_class = 4
+kind = 0
+startup = 20
+active = 2
+recovery = 26
+stamina_cost = 17
+damage_percent = 40
+hitstun = 28
+blockstun = 9
+poise = 2
+hitstop = 10
+push_distance = 20
+push_frames = 6
+is_special = true
+mana_cost = 40
+projectile = ExtResource("2_ref")
+contact_buff = ExtResource("3_ref")
+hit_status = ExtResource("4_ref")
+requires_strength = 30
+requires_precision = 35

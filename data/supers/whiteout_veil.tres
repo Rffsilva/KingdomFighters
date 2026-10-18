@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/whiteout_veil_buff.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"whiteout_veil"
+display_name = "Whiteout Veil"
+description = "Wraps you in a whirling blizzard that chills everyone close; if it lands you move and strike faster."
+required_class = 2
+kind = 0
+startup = 10
+active = 24
+recovery = 24
+stamina_cost = 0
+damage = 4
+hitstun = 24
+blockstun = 8
+poise = 3
+hitstop = 10
+area_radius = 70
+rehit_interval = 8
+push_distance = 20
+push_frames = 6
+super_cost = 1
+is_gauge_move = true
+contact_buff = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_intelligence = 10
+requires_precision = 15

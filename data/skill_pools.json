@@ -1,9 +1,47 @@
 {
+ "assassin": {
+  "special": [
+   "res://data/specials/nightfrost_burst.tres",
+   "res://data/specials/knifepoint_rush.tres",
+   "res://data/specials/viper_knife.tres",
+   "res://data/specials/shadewalk.tres",
+   "res://data/specials/frostbite_fan.tres",
+   "res://data/specials/black_ice_glide.tres",
+   "res://data/specials/shadow_hook.tres",
+   "res://data/specials/crimson_kris.tres",
+   "res://data/specials/witchfire_knife.tres",
+   "res://data/specials/shatterpoint.tres",
+   "res://data/specials/phantom_backstab.tres",
+   "res://data/specials/rimeshard_storm.tres",
+   "res://data/specials/nightblade_dance.tres",
+   "res://data/specials/rimeblade_flurry.tres",
+   "res://data/specials/winters_edge.tres",
+   "res://data/specials/eclipse_step.tres",
+   "res://data/specials/hoarfrost_spire.tres",
+   "res://data/specials/glacial_assassination.tres"
+  ],
+  "super": [
+   "res://data/supers/whiteout_veil.tres",
+   "res://data/supers/nightshade_volley.tres",
+   "res://data/supers/shadowrend.tres",
+   "res://data/supers/rime_lance.tres",
+   "res://data/supers/frozen_coffin.tres",
+   "res://data/supers/death_lotus.tres",
+   "res://data/supers/night_ambush.tres",
+   "res://data/supers/rain_of_daggers.tres",
+   "res://data/supers/deathfrost_requiem.tres",
+   "res://data/supers/winters_verdict.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/moonlit_javelin.tres",
+   "res://data/supers/thousand_shadows.tres",
+   "res://data/supers/the_long_night.tres"
+  ]
+ },
  "barbarian": {
   "special": [
    "res://data/specials/rock_throw.tres",
    "res://data/specials/trample.tres",
-   "res://data/specials/bellow.tres",
    "res://data/specials/clothesline.tres",
    "res://data/specials/spinning_hurl.tres",
    "res://data/specials/fault_line.tres",
@@ -28,7 +66,6 @@
    "res://data/supers/skull_cracker.tres",
    "res://data/supers/war_drums.tres",
    "res://data/supers/colossus_swing.tres",
-   "res://data/supers/rending_fury.tres",
    "res://data/supers/boulder_rain.tres",
    "res://data/supers/earth_shaker.tres",
    "res://data/supers/titan_toss.tres",
@@ -38,6 +75,317 @@
    "res://data/supers/avalanche_of_iron.tres",
    "res://data/supers/mountain_toss.tres",
    "res://data/supers/berserkers_end.tres"
+  ]
+ },
+ "cleric": {
+  "special": [
+   "res://data/specials/scourging_lash.tres",
+   "res://data/specials/halo_toss.tres",
+   "res://data/specials/rebuking_palm.tres",
+   "res://data/specials/lance_of_dawn.tres",
+   "res://data/specials/radiant_volley.tres",
+   "res://data/specials/martyrs_vow.tres",
+   "res://data/specials/pilgrims_rush.tres",
+   "res://data/specials/votive_flames.tres",
+   "res://data/specials/dawnbreaker_beam.tres",
+   "res://data/specials/fetters_of_heaven.tres",
+   "res://data/specials/dawn_vigil.tres",
+   "res://data/specials/wrathful_sun.tres",
+   "res://data/specials/relic_hurl.tres",
+   "res://data/specials/heavenfall.tres",
+   "res://data/specials/wings_of_wrath.tres",
+   "res://data/specials/final_rites.tres",
+   "res://data/specials/radiant_crown.tres",
+   "res://data/specials/celestial_judgment.tres"
+  ],
+  "super": [
+   "res://data/supers/spear_of_the_sun.tres",
+   "res://data/supers/laying_of_hands.tres",
+   "res://data/supers/bell_of_judgment.tres",
+   "res://data/supers/thurible_storm.tres",
+   "res://data/supers/lightfall.tres",
+   "res://data/supers/seraphim_charge.tres",
+   "res://data/supers/oath_of_radiance.tres",
+   "res://data/supers/divine_shackles.tres",
+   "res://data/supers/sacrament_of_flame.tres",
+   "res://data/supers/gates_of_dawn.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/lance_of_heaven.tres",
+   "res://data/supers/halo_of_judgment.tres",
+   "res://data/supers/apotheosis.tres"
+  ]
+ },
+ "crusader": {
+  "special": [
+   "res://data/specials/ember_toss.tres",
+   "res://data/specials/flail_snap.tres",
+   "res://data/specials/searing_brand.tres",
+   "res://data/specials/kindle_blade.tres",
+   "res://data/specials/binding_chain.tres",
+   "res://data/specials/blessed_javelin.tres",
+   "res://data/specials/chastise.tres",
+   "res://data/specials/martyrs_resolve.tres",
+   "res://data/specials/brand_of_heaven.tres",
+   "res://data/specials/penance_hook.tres",
+   "res://data/specials/purging_rush.tres",
+   "res://data/specials/censer_comet.tres",
+   "res://data/specials/tolling_bell.tres",
+   "res://data/specials/heavenspear.tres",
+   "res://data/specials/crucible_smash.tres",
+   "res://data/specials/unbroken_vow.tres",
+   "res://data/specials/ashen_retreat.tres",
+   "res://data/specials/hallowed_inferno.tres"
+  ],
+  "super": [
+   "res://data/supers/chains_of_heaven.tres",
+   "res://data/supers/ember_rain.tres",
+   "res://data/supers/iron_penance.tres",
+   "res://data/supers/wings_of_flame.tres",
+   "res://data/supers/consuming_halo.tres",
+   "res://data/supers/phoenix_oath.tres",
+   "res://data/supers/descent_of_dawn.tres",
+   "res://data/supers/purifying_ray.tres",
+   "res://data/supers/inquisitors_grasp.tres",
+   "res://data/supers/seraphs_wrath.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/suns_judgment.tres",
+   "res://data/supers/final_inquisition.tres",
+   "res://data/supers/day_of_judgment.tres"
+  ]
+ },
+ "druid": {
+  "special": [
+   "res://data/specials/thornshot.tres",
+   "res://data/specials/snaring_tendril.tres",
+   "res://data/specials/oaken_swat.tres",
+   "res://data/specials/venom_barb.tres",
+   "res://data/specials/sap_mend.tres",
+   "res://data/specials/grasping_vine.tres",
+   "res://data/specials/stag_charge.tres",
+   "res://data/specials/wasp_swarm.tres",
+   "res://data/specials/thornspire.tres",
+   "res://data/specials/ursine_maul.tres",
+   "res://data/specials/leafstorm.tres",
+   "res://data/specials/verdant_bloom.tres",
+   "res://data/specials/boar_rush.tres",
+   "res://data/specials/worldroot_eruption.tres",
+   "res://data/specials/felled_oak.tres",
+   "res://data/specials/heart_of_the_wild.tres",
+   "res://data/specials/bramble_burst.tres",
+   "res://data/specials/primeval_thicket.tres"
+  ],
+  "super": [
+   "res://data/supers/vine_lasso.tres",
+   "res://data/supers/bramble_maelstrom.tres",
+   "res://data/supers/wolfpack_frenzy.tres",
+   "res://data/supers/tempest_of_leaves.tres",
+   "res://data/supers/sporeburst.tres",
+   "res://data/supers/rootbind_grasp.tres",
+   "res://data/supers/stag_kings_charge.tres",
+   "res://data/supers/moonwell_renewal.tres",
+   "res://data/supers/heartwood_javelin.tres",
+   "res://data/supers/elder_treants_grasp.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/call_of_the_great_herd.tres",
+   "res://data/supers/verdant_cataclysm.tres",
+   "res://data/supers/avatar_of_the_wild.tres"
+  ]
+ },
+ "fencer": {
+  "special": [
+   "res://data/specials/molinello.tres",
+   "res://data/specials/hamstring_thrust.tres",
+   "res://data/specials/barbed_quarrel.tres",
+   "res://data/specials/stop_thrust.tres",
+   "res://data/specials/crippling_quarrel.tres",
+   "res://data/specials/balestra.tres",
+   "res://data/specials/prise_de_fer.tres",
+   "res://data/specials/duelists_focus.tres",
+   "res://data/specials/rondo_of_blades.tres",
+   "res://data/specials/tether_bolt.tres",
+   "res://data/specials/contretemps.tres",
+   "res://data/specials/pinning_volley.tres",
+   "res://data/specials/flashing_pass.tres",
+   "res://data/specials/impaling_shot.tres",
+   "res://data/specials/tempest_of_steel.tres",
+   "res://data/specials/masters_riposte.tres",
+   "res://data/specials/circle_parry.tres",
+   "res://data/specials/coup_de_grace.tres"
+  ],
+  "super": [
+   "res://data/supers/steel_crescent.tres",
+   "res://data/supers/touche.tres",
+   "res://data/supers/barbed_downpour.tres",
+   "res://data/supers/coup_droit.tres",
+   "res://data/supers/ballista_bolt.tres",
+   "res://data/supers/ghost_of_the_piste.tres",
+   "res://data/supers/crimson_flourish.tres",
+   "res://data/supers/steel_mirror.tres",
+   "res://data/supers/rapier_cyclone.tres",
+   "res://data/supers/duelists_requiem.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/final_flourish.tres",
+   "res://data/supers/siege_volley.tres",
+   "res://data/supers/flawless_form.tres"
+  ]
+ },
+ "gladiator": {
+  "special": [
+   "res://data/specials/hamstring_cut.tres",
+   "res://data/specials/sand_toss.tres",
+   "res://data/specials/arena_kick.tres",
+   "res://data/specials/sidestep_slash.tres",
+   "res://data/specials/pit_javelin.tres",
+   "res://data/specials/showboat.tres",
+   "res://data/specials/ankle_hook.tres",
+   "res://data/specials/dust_devil.tres",
+   "res://data/specials/butchers_dance.tres",
+   "res://data/specials/hatchet_fan.tres",
+   "res://data/specials/retiarius_net.tres",
+   "res://data/specials/death_spiral.tres",
+   "res://data/specials/blood_and_sand.tres",
+   "res://data/specials/decapitator.tres",
+   "res://data/specials/whirling_glaive.tres",
+   "res://data/specials/champions_gambit.tres",
+   "res://data/specials/rending_crescent.tres",
+   "res://data/specials/spectacle_of_blades.tres"
+  ],
+  "super": [
+   "res://data/supers/retiarius_snare.tres",
+   "res://data/supers/crimson_triad.tres",
+   "res://data/supers/hatchet_hail.tres",
+   "res://data/supers/halberd_maelstrom.tres",
+   "res://data/supers/champions_charge.tres",
+   "res://data/supers/crescent_storm.tres",
+   "res://data/supers/roar_of_the_colosseum.tres",
+   "res://data/supers/bloodbath.tres",
+   "res://data/supers/gladiators_triumph.tres",
+   "res://data/supers/wall_of_hatchets.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/sentence_of_the_sands.tres",
+   "res://data/supers/blood_games.tres",
+   "res://data/supers/morituri.tres"
+  ]
+ },
+ "monk": {
+  "special": [
+   "res://data/specials/crane_hook.tres",
+   "res://data/specials/temple_bell.tres",
+   "res://data/specials/chain_sash.tres",
+   "res://data/specials/saffron_ember.tres",
+   "res://data/specials/harvest_moon.tres",
+   "res://data/specials/scythe_vault.tres",
+   "res://data/specials/storm_lotus.tres",
+   "res://data/specials/lotus_breath.tres",
+   "res://data/specials/lotus_reaping.tres",
+   "res://data/specials/heavens_tether.tres",
+   "res://data/specials/sunrise_wheel.tres",
+   "res://data/specials/twin_moon_reap.tres",
+   "res://data/specials/inner_sun.tres",
+   "res://data/specials/monastery_bell.tres",
+   "res://data/specials/skyreaver_leap.tres",
+   "res://data/specials/typhoon_reaper.tres",
+   "res://data/specials/halo_chakram.tres",
+   "res://data/specials/severing_moon.tres"
+  ],
+  "super": [
+   "res://data/supers/monsoon_scythe.tres",
+   "res://data/supers/heavens_gong.tres",
+   "res://data/supers/mirage_pilgrim.tres",
+   "res://data/supers/prayer_wheel.tres",
+   "res://data/supers/sky_splitting_crescent.tres",
+   "res://data/supers/chain_of_heaven.tres",
+   "res://data/supers/crescent_moon_execution.tres",
+   "res://data/supers/lightning_lotus.tres",
+   "res://data/supers/moon_reapers_pursuit.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/western_wind_dragon.tres",
+   "res://data/supers/nine_bells_of_heaven.tres",
+   "res://data/supers/final_harvest.tres"
+  ]
+ },
+ "scholar": {
+  "special": [
+   "res://data/specials/warding_word.tres",
+   "res://data/specials/chilling_footnote.tres",
+   "res://data/specials/crawling_script.tres",
+   "res://data/specials/studied_focus.tres",
+   "res://data/specials/beckoning_sigil.tres",
+   "res://data/specials/inkblot_retreat.tres",
+   "res://data/specials/searing_psalter.tres",
+   "res://data/specials/sealing_word.tres",
+   "res://data/specials/frostbitten_page.tres",
+   "res://data/specials/delayed_verdict.tres",
+   "res://data/specials/palimpsest.tres",
+   "res://data/specials/burning_lattice.tres",
+   "res://data/specials/gale_of_pages.tres",
+   "res://data/specials/lance_of_scripture.tres",
+   "res://data/specials/stillness_rune.tres",
+   "res://data/specials/wintry_margin.tres",
+   "res://data/specials/grand_treatise.tres",
+   "res://data/specials/magnum_opus.tres"
+  ],
+  "super": [
+   "res://data/supers/rimebound_thesis.tres",
+   "res://data/supers/scholars_rebuke.tres",
+   "res://data/supers/quill_barrage.tres",
+   "res://data/supers/flash_annotation.tres",
+   "res://data/supers/doomsday_clause.tres",
+   "res://data/supers/gilded_manuscript.tres",
+   "res://data/supers/winters_codex.tres",
+   "res://data/supers/expulsion_clause.tres",
+   "res://data/supers/chained_codex.tres",
+   "res://data/supers/omniscient_index.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/boundless_verse.tres",
+   "res://data/supers/seventh_seal.tres",
+   "res://data/supers/stilled_eternity.tres"
+  ]
+ },
+ "wizard": {
+  "special": [
+   "res://data/specials/force_wave.tres",
+   "res://data/specials/frost_snare.tres",
+   "res://data/specials/static_shock.tres",
+   "res://data/specials/mana_ward.tres",
+   "res://data/specials/frost_nova.tres",
+   "res://data/specials/gravity_orb.tres",
+   "res://data/specials/wall_of_fire.tres",
+   "res://data/specials/arc_step.tres",
+   "res://data/specials/inferno.tres",
+   "res://data/specials/hailstorm.tres",
+   "res://data/specials/thunderbolt.tres",
+   "res://data/specials/quickcast.tres",
+   "res://data/specials/rime_shard.tres",
+   "res://data/specials/arcane_tether.tres",
+   "res://data/specials/comet.tres",
+   "res://data/specials/thunderstorm.tres",
+   "res://data/specials/frost_ray.tres",
+   "res://data/specials/oblivion_ray.tres"
+  ],
+  "super": [
+   "res://data/supers/glacial_wave.tres",
+   "res://data/supers/concussion.tres",
+   "res://data/supers/thunder_cage.tres",
+   "res://data/supers/blazing_pyre.tres",
+   "res://data/supers/polar_vortex.tres",
+   "res://data/supers/thunder_spear.tres",
+   "res://data/supers/rift_strike.tres",
+   "res://data/supers/dragons_breath.tres",
+   "res://data/supers/event_horizon.tres",
+   "res://data/supers/falling_heavens.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/winters_lance.tres",
+   "res://data/supers/wrath_of_the_storm.tres",
+   "res://data/supers/sunlance.tres"
   ]
  }
 }

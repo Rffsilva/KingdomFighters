@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/moon_reapers_pursuit_reap.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"moon_reapers_pursuit"
+display_name = "Moon Reaper's Pursuit"
+description = "Rushes in and roots the first foe it reaches, reaps them in a storm of cuts, then hurls them away."
+required_class = 4
+kind = 0
+startup = 10
+active = 14
+recovery = 0
+stamina_cost = 0
+damage_percent = 40
+hitstun = 30
+blockstun = 10
+poise = 3
+hitstop = 10
+reach = 40
+half_width = 30
+push_distance = -10
+push_frames = 4
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("2_ref")
+move_distance = 260
+move_start = 4
+move_frames = 14
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_precision = 45
+requires_spirit = 45
+next_action = ExtResource("3_ref")

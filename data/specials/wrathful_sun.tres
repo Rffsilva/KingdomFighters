@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wrathful_sun"
+display_name = "Wrathful Sun"
+description = "Calls down the sun's wrath around you: a wide blast that burns and hurls everyone away."
+required_class = 3
+kind = 0
+startup = 22
+active = 6
+recovery = 28
+stamina_cost = 14
+damage = 20
+hitstun = 30
+blockstun = 10
+poise = 2
+hitstop = 10
+area_radius = 100
+push_distance = 80
+push_frames = 12
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("2_ref")
+requires_spirit = 45

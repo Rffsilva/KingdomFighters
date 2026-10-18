@@ -191,7 +191,7 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
             f.append((field, "true"))
     if gauge and first:
         inv = sf + (af if cat == "ultimate" else 0)
-        f += [("invulnerable_from", 0), ("invulnerable_frames", max(inv, s.get("inv", (0, 0))[1]))]
+        f += [("invulnerable_from", 0), ("invulnerable_frames", inv)]
     elif "inv" in s:
         f += [("invulnerable_from", s["inv"][0]), ("invulnerable_frames", s["inv"][1])]
     if first:
@@ -320,12 +320,41 @@ def write_doc():
         f.write("\n".join(out))
 
 
+def prune(old, new):
+    """Takes Skills dropped from a spec out of the catalog, rig and effects, and deletes their files."""
+    keep = {p for kinds in new.values() for ps in kinds.values() for p in ps}
+    gone = {p for kinds in old.values() for ps in kinds.values() for p in ps} - keep
+    if not gone:
+        return
+    text = open(CATALOG).read()
+    for p in gone:
+        m = re.search(r'\[ext_resource type="Resource" path="%s" id="([^"]+)"\]\n' % re.escape(p), text)
+        if m:
+            text = text[:m.start()] + text[m.end():]
+            text = text.replace(', ExtResource("%s")' % m.group(1), "")
+    open(CATALOG, "w").write(text)
+    for path in (EFFECTS, RIG):
+        text = open(path).read()
+        for p in gone:
+            sid = os.path.basename(p)[:-5]
+            text = re.sub(r'&"%s(_[a-z_]+)?": [^,\n]+(, |,\n|\n)' % re.escape(sid), "", text)
+        open(path, "w").write(text)
+    for p in gone:
+        sid = os.path.basename(p)[:-5]
+        d = os.path.dirname(os.path.join(ROOT, p[6:]))
+        for f in os.listdir(d):
+            if f == sid + ".tres" or (f.startswith(sid + "_") and f.endswith(".tres")):
+                os.remove(os.path.join(d, f))
+    print("Removed %d dropped Skills." % len(gone))
+
+
 def main(argv):
     names = argv or sorted(f[:-3] for f in os.listdir(POOLS) if f.endswith(".py") and not f.startswith("_"))
     looks = {k: {} for k in ["damage_types", "projectile_shapes", "area_shapes", "melee_shapes", "buff_types"]}
     motions = {}
     paths = {"special": [], "super": [], "ultimate": []}
     manifest = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
+    old_manifest = json.loads(json.dumps(manifest))
     for name in names:
         manifest[name] = {"special": [], "super": [], "ultimate": []}
         for spec in load_specs(name):
@@ -336,6 +365,7 @@ def main(argv):
             paths[cat].append(path)
             manifest[name][cat].append(path)
     update_catalog(paths)
+    prune(old_manifest, manifest)
     with open(MANIFEST, "w") as f:
         json.dump(dict(sorted(manifest.items())), f, indent=1)
         f.write("\n")

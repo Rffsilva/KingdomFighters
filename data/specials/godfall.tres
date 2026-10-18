@@ -26,4 +26,4 @@ mana_cost = 60
 move_distance = 280
 move_start = 2
 move_frames = 20
-requires_strength = 95
+requires_strength = 90

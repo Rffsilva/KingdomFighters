@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/sand_toss_projectile.tres" id="2_ref"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/dazed.tres" id="4_ref"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("3_ref")
+strength = 60
+precision = 60
+
+[resource]
+script = ExtResource("1_script")
+id = &"sand_toss"
+display_name = "Sand Toss"
+description = "Kicks a spray of arena sand into the enemy's eyes, leaving them Dazed."
+kind = 0
+startup = 8
+active = 2
+recovery = 16
+stamina_cost = 12
+damage = 4
+hitstun = 22
+blockstun = 7
+poise = 0
+hitstop = 10
+push_distance = 10
+push_frames = 4
+is_special = true
+mana_cost = 30
+projectile = ExtResource("2_ref")
+own_scaling = SubResource("Sub_1")
+hit_status = ExtResource("4_ref")
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_strength = 5
+requires_precision = 5

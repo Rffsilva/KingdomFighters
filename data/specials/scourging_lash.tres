@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"scourging_lash"
+display_name = "Scourging Lash"
+description = "A quick crack of a burning lash at mid range that sets the target alight."
+required_class = 3
+kind = 0
+startup = 10
+active = 4
+recovery = 18
+stamina_cost = 12
+damage = 12
+hitstun = 22
+blockstun = 7
+poise = 0
+hitstop = 10
+reach = 90
+half_width = 16
+push_distance = 20
+push_frames = 6
+is_special = true
+mana_cost = 30
+hit_status = ExtResource("2_ref")
+requires_spirit = 10

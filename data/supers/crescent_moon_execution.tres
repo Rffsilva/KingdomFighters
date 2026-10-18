@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crescent_moon_execution"
+display_name = "Crescent Moon Execution"
+description = "Leaps ahead and brings the scythe down in a wide crescent that Staggers and throws everyone back."
+required_class = 4
+kind = 0
+startup = 14
+active = 6
+recovery = 28
+stamina_cost = 0
+damage_percent = 260
+hitstun = 32
+blockstun = 10
+poise = 3
+hitstop = 10
+area_radius = 80
+push_distance = 50
+push_frames = 12
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("2_ref")
+move_distance = 200
+move_start = 2
+move_frames = 14
+invulnerable_from = 0
+invulnerable_frames = 14
+requires_precision = 30
+requires_spirit = 25

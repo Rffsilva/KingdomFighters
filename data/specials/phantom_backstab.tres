@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"phantom_backstab"
+display_name = "Phantom Backstab"
+description = "Vanishes and reappears at the enemy's side, untouchable on the way, for one deep stab."
+required_class = 4
+kind = 0
+startup = 6
+active = 10
+recovery = 22
+stamina_cost = 15
+damage_percent = 300
+hitstun = 34
+blockstun = 11
+poise = 0
+hitstop = 10
+reach = 40
+half_width = 20
+push_distance = 60
+push_frames = 10
+is_special = true
+mana_cost = 40
+move_distance = 200
+move_start = 2
+move_frames = 6
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 16
+requires_intelligence = 20
+requires_precision = 25
