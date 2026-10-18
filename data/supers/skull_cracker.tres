@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/dazed.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/supers/skull_cracker_second.tres" id="4_ref"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("2_ref")
+strength = 100
+
+[resource]
+script = ExtResource("1_script")
+id = &"skull_cracker"
+display_name = "Skull Cracker"
+description = "Grabs and headbutts the foe twice, then sends them reeling with a third (Dazed, then Staggered)."
+kind = 0
+startup = 6
+active = 4
+recovery = 0
+stamina_cost = 0
+damage = 10
+hitstun = 28
+blockstun = 9
+poise = 3
+hitstop = 10
+reach = 34
+half_width = 24
+push_distance = 4
+push_frames = 4
+super_cost = 1
+is_gauge_move = true
+own_scaling = SubResource("Sub_1")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 6
+requires_strength = 40
+next_action = ExtResource("4_ref")

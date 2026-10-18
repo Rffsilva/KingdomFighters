@@ -1,0 +1,260 @@
+extends SceneTree
+## Headless tests for the archetypes' Skill pools (decided 2026-10-18,
+## tools/gen_skill_pools.py, listed in data/skill_pools.json): each archetype
+## has about 4 times the Skills a full run picks, counting the Neutral body
+## Skills, at least 3 early Specials, and every pool Skill works: it's in the
+## Training Room catalog, needs its archetype's stats, connects with a dummy
+## (or buffs its user) and pays its cost. Run with:
+##   godot --headless --path . --script res://tests/test_skill_pools.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+var RULES := StatRules.new()
+const MANIFEST := "res://data/skill_pools.json"
+const KINDS := ["special", "super", "ultimate"]
+## A weapon of each Skill type, by ActionData.WeaponClass.
+const WEAPONS := {
+	1: preload("res://data/weapons/war_hammer/war_hammer.tres"),
+	2: preload("res://data/weapons/staff/staff.tres"),
+	3: preload("res://data/weapons/sacred_mace/sacred_mace.tres"),
+	4: preload("res://data/weapons/hunting_bow/hunting_bow.tres"),
+}
+## Each archetype's stats.
+const ARCHETYPE_STATS := {
+	"barbarian": ["strength"], "wizard": ["intelligence"], "fencer": ["precision"], "cleric": ["spirit"],
+	"gladiator": ["strength", "precision"], "crusader": ["strength", "spirit"],
+	"druid": ["strength", "intelligence"], "assassin": ["intelligence", "precision"],
+	"scholar": ["intelligence", "spirit"], "monk": ["precision", "spirit"],
+}
+## The total requirement of an early Special: offered from level 3.
+const EARLY_TOTAL := 10
+const BAR := 100 * 1000
+
+var _failures: Array[String] = []
+var _current := ""
+var _pools := {}
+
+
+func _init() -> void:
+	_pools = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	var tests: Array[Callable] = [
+		test_every_archetype_has_four_times_its_picks,
+		test_every_archetype_has_early_specials,
+		test_pool_skills_are_in_the_catalog,
+		test_pool_skills_need_their_archetypes_stats,
+		test_pool_skills_follow_their_category_rules,
+		test_pool_skills_connect_or_buff,
+		test_pool_specials_cost_mana_and_stamina,
+		test_pool_follow_ups_all_land,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	if _failures.is_empty():
+		print("All %d tests passed." % tests.size())
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		print("%d of %d checks failed." % [_failures.size(), tests.size()])
+		quit(1)
+
+
+# --- Helpers ---
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+func _skills(archetype: String, kind: String) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for path in _pools[archetype][kind]:
+		out.append(load(path))
+	return out
+
+
+func _all() -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for archetype in _pools:
+		for kind in KINDS:
+			out.append_array(_skills(archetype, kind))
+	return out
+
+
+func _archetype_of(skill: ActionData) -> String:
+	for archetype in _pools:
+		for kind in KINDS:
+			if skill.resource_path in _pools[archetype][kind]:
+				return archetype
+	return ""
+
+
+func _catalog(kind: String) -> Array[ActionData]:
+	return {"special": CATALOG.specials, "super": CATALOG.supers, "ultimate": CATALOG.ultimates}[kind]
+
+
+func _neutral_count(kind: String) -> int:
+	return _catalog(kind).filter(func(a): return a != null and not a.has_requirements()).size()
+
+
+func _input(button := "") -> SimInput:
+	var input := SimInput.new()
+	input.special_x = button == "x"
+	input.super_1 = button == "s1"
+	input.ultimate = button == "ult"
+	return input
+
+
+func _button(a: ActionData) -> String:
+	if a.is_special:
+		return "x"
+	return "s1" if a.super_cost == 1 else "ult"
+
+
+## A fighter that meets `skill`'s requirements, holding a weapon of its type,
+## with `skill` on X, Super 1 or the Ultimate; a dummy `gap` px away.
+func _sim(skill: ActionData, gap: int) -> CombatSim:
+	var player: FighterStats = PLAYER.duplicate()
+	player.weapon = WEAPONS.get(int(skill.required_class), WEAPONS[1])
+	player.off_hand = null
+	player.weapon_2 = null
+	player.off_hand_2 = null
+	player.strength = skill.requires_strength
+	player.intelligence = skill.requires_intelligence
+	player.precision = skill.requires_precision
+	player.spirit = skill.requires_spirit
+	var only: Array[ActionData] = [skill]
+	if skill.is_special:
+		player.specials = only
+	elif skill.super_cost == 1:
+		player.supers = only
+	else:
+		player.ultimate = skill
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + gap, 0), 4)
+	sim.fighters[0].super_milli = 3 * BAR
+	return sim
+
+
+func _hits_dummy(skill: ActionData, gap: int) -> bool:
+	var sim := _sim(skill, gap)
+	for i in 240:
+		var inputs: Array[SimInput] = [_input(_button(skill)) if i == 0 else SimInput.new(), SimInput.new()]
+		sim.step(inputs)
+		for e in sim.events:
+			if e.type == "hit" and e.target == 1:
+				return true
+	return false
+
+
+# --- Tests ---
+
+func test_every_archetype_has_four_times_its_picks() -> void:
+	var picks := {"special": RULES.max_level / RULES.special_every_levels,
+		"super": RULES.max_level / RULES.super_every_levels, "ultimate": RULES.max_level / RULES.ultimate_every_levels}
+	for archetype in ARCHETYPE_STATS:
+		if not _pools.has(archetype):
+			continue
+		var preset: FighterStats = load("res://data/presets/%s.tres" % archetype)
+		for kind in KINDS:
+			var own: Array[ActionData] = _skills(archetype, kind)
+			var learned: Array = {"special": preset.learned_specials, "super": preset.learned_supers,
+				"ultimate": preset.learned_ultimates}[kind]
+			for a in learned:
+				if a.has_requirements() and a not in own:
+					own.append(a)
+			var total := own.size() + _neutral_count(kind)
+			_check(total >= 4 * picks[kind] - 1, "%s: %d %ss in its pool for %d picks" % [archetype, total, kind, picks[kind]])
+
+
+func test_every_archetype_has_early_specials() -> void:
+	for archetype in _pools:
+		var early := _skills(archetype, "special").filter(func(a):
+			return a.requires_strength + a.requires_intelligence + a.requires_precision + a.requires_spirit <= EARLY_TOTAL)
+		_check(early.size() >= 3, "%s: %d early Specials" % [archetype, early.size()])
+
+
+func test_pool_skills_are_in_the_catalog() -> void:
+	for archetype in _pools:
+		for kind in KINDS:
+			for a in _skills(archetype, kind):
+				_check(a in _catalog(kind), "%s is in the catalog's %ss" % [a.id, kind])
+
+
+func test_pool_skills_need_their_archetypes_stats() -> void:
+	for a in _all():
+		var stats: Array = ARCHETYPE_STATS[_archetype_of(a)]
+		_check(a.has_requirements(), "%s has requirements" % a.id)
+		for stat in ["strength", "intelligence", "precision", "spirit"]:
+			if stat not in stats:
+				_check(a.get("requires_" + stat) == 0, "%s needs no %s" % [a.id, stat])
+
+
+func test_pool_skills_follow_their_category_rules() -> void:
+	for archetype in _pools:
+		for a in _skills(archetype, "special"):
+			_check(a.is_special and not a.is_gauge_move and a.poise <= ActionData.Poise.HEAVY, "%s is a Special" % a.id)
+			_check(a.mana_cost >= 20 and a.mana_cost <= 40, "%s costs 20 to 40 Mana (%d)" % [a.id, a.mana_cost])
+		for a in _skills(archetype, "super"):
+			_check(a.super_cost == 1 and a.is_gauge_move and a.poise == ActionData.Poise.SUPER, "%s is a Super" % a.id)
+			_check(a.invulnerable_from == 0 and a.invulnerable_frames >= a.startup, "%s is invulnerable in SF" % a.id)
+		for a in _skills(archetype, "ultimate"):
+			_check(a.super_cost == 3 and a.cancels_anything and a.poise == ActionData.Poise.ULTIMATE, "%s is an Ultimate" % a.id)
+			_check(a.invulnerable_frames >= a.startup + a.active, "%s is invulnerable in SF and AF" % a.id)
+
+
+func test_pool_skills_connect_or_buff() -> void:
+	for a in _all():
+		if a.no_hitbox:
+			var sim := _sim(a, 200)
+			for i in a.startup + 2:
+				sim.step([_input(_button(a)) if i == 0 else SimInput.new(), SimInput.new()])
+			var buff := sim.fighters[0].buff
+			_check(buff != null and buff == a.self_buff, "%s buffs its user" % a.id)
+			continue
+		var hit := false
+		for gap in [10, 40, 90, 160, 240, 320]:
+			if _hits_dummy(a, gap):
+				hit = true
+				break
+		_check(hit, "%s hits a dummy at some distance" % a.id)
+
+
+func test_pool_specials_cost_mana_and_stamina() -> void:
+	for archetype in _pools:
+		for a in _skills(archetype, "special"):
+			var sim := _sim(a, 200)
+			var player := sim.fighters[0]
+			var mana := player.mana_milli
+			var stamina := player.stamina_milli
+			sim.step([_input("x"), SimInput.new()])
+			_check(player.mana_milli <= mana - a.mana_cost * 1000 + 1000, "%s spends its Mana" % a.id)
+			_check(player.stamina_milli < stamina, "%s spends Stamina" % a.id)
+
+
+func test_pool_follow_ups_all_land() -> void:
+	for a in _all():
+		if a.next_action == null:
+			continue
+		var stages := 0
+		var s := a
+		while s != null:
+			stages += 1
+			s = s.next_action
+		var best := 0
+		for gap in [10, 40, 90, 160, 240, 320]:
+			var sim := _sim(a, gap)
+			var hit_by := {}
+			for i in 300:
+				sim.step([_input(_button(a)) if i == 0 else SimInput.new(), SimInput.new()])
+				for e in sim.events:
+					if e.type == "hit" and e.target == 1:
+						hit_by[sim.fighters[0].action.id if sim.fighters[0].action else &""] = true
+			best = maxi(best, hit_by.size())
+		_check(best >= stages, "every stage of %s lands (%d of %d)" % [a.id, best, stages])

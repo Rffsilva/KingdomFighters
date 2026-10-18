@@ -1,0 +1,41 @@
+{
+ "barbarian": {
+  "special": [
+   "res://data/specials/rock_throw.tres",
+   "res://data/specials/trample.tres",
+   "res://data/specials/bellow.tres",
+   "res://data/specials/clothesline.tres",
+   "res://data/specials/spinning_hurl.tres",
+   "res://data/specials/fault_line.tres",
+   "res://data/specials/grapple_toss.tres",
+   "res://data/specials/hammer_sweep.tres",
+   "res://data/specials/bloodletter.tres",
+   "res://data/specials/thick_hide.tres",
+   "res://data/specials/meteor_hammer.tres",
+   "res://data/specials/boulder_volley.tres",
+   "res://data/specials/hook_and_haul.tres",
+   "res://data/specials/unbreakable.tres",
+   "res://data/specials/rampage.tres",
+   "res://data/specials/worldbreaker.tres",
+   "res://data/specials/giant_hurl.tres",
+   "res://data/specials/blood_frenzy.tres"
+  ],
+  "super": [
+   "res://data/supers/stampede_charge.tres",
+   "res://data/supers/crushing_grip.tres",
+   "res://data/supers/landslide.tres",
+   "res://data/supers/skull_cracker.tres",
+   "res://data/supers/war_drums.tres",
+   "res://data/supers/colossus_swing.tres",
+   "res://data/supers/rending_fury.tres",
+   "res://data/supers/boulder_rain.tres",
+   "res://data/supers/earth_shaker.tres",
+   "res://data/supers/titan_toss.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/avalanche_of_iron.tres",
+   "res://data/supers/mountain_toss.tres",
+   "res://data/supers/berserkers_end.tres"
+  ]
+ }
+}

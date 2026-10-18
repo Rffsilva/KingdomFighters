@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/crushing_grip_squeeze.tres" id="3_ref"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("2_ref")
+strength = 100
+
+[resource]
+script = ExtResource("1_script")
+id = &"crushing_grip"
+display_name = "Crushing Grip"
+description = "Seizes the enemy, squeezes three times and hurls them down."
+kind = 0
+startup = 8
+active = 6
+recovery = 0
+stamina_cost = 0
+damage = 8
+hitstun = 30
+blockstun = 10
+poise = 3
+hitstop = 10
+reach = 36
+half_width = 26
+push_distance = -10
+push_frames = 4
+super_cost = 1
+is_gauge_move = true
+own_scaling = SubResource("Sub_1")
+move_distance = 40
+move_start = 0
+move_frames = 8
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 8
+requires_strength = 20
+next_action = ExtResource("3_ref")

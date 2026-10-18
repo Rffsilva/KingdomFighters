@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""Writes each archetype's Skill pool (decided 2026-10-18): the Specials, Supers and
+Ultimates listed in tools/skill_pools/<archetype>.py, as .tres data, and adds them to
+the training catalog (the pool the Characters screen's level-up offers draw from),
+their arm motions to art/human/rig.tres and their looks to art/style/effects.tres.
+
+    python3 tools/gen_skill_pools.py            # every archetype
+    python3 tools/gen_skill_pools.py barbarian  # one archetype
+
+Every number is in the spec files (**Proposed**). A spec is a dict of the
+ActionData fields under short keys (see `stage()` below); Specials get their Mana
+from their star chart budget (10 + 0.75 x budget, rounded to 5, 20 to 40) unless
+the spec sets `mana`. Supers and Ultimates get their gauge rules (super poise,
+invulnerable through SF, or SF and AF for Ultimates) from their category.
+Rerunning rewrites the files and entries it owns; it never touches other Skills.
+"""
+import importlib.util
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import skill_chart  # noqa: E402
+
+POOLS = os.path.join(ROOT, "tools/skill_pools")
+CATALOG = os.path.join(ROOT, "data/training_catalog.tres")
+RIG = os.path.join(ROOT, "art/human/rig.tres")
+EFFECTS = os.path.join(ROOT, "art/style/effects.tres")
+# Which archetype each pool Skill belongs to, by kind (read by tools/skill_chart.py and the tests).
+MANIFEST = os.path.join(ROOT, "data/skill_pools.json")
+
+TYPES = {"neutral": 0, "melee": 1, "magic": 2, "holy": 3, "ranged": 4}
+STATS = {"str": "strength", "int": "intelligence", "prec": "precision", "spirit": "spirit"}
+# An archetype's own stats, for a Neutral Skill's own scaling (pure 100, hybrid 60 / 60).
+ARCHETYPE_STATS = {
+    "barbarian": ["str"], "wizard": ["int"], "fencer": ["prec"], "cleric": ["spirit"],
+    "gladiator": ["str", "prec"], "crusader": ["str", "spirit"], "druid": ["str", "int"],
+    "assassin": ["int", "prec"], "scholar": ["int", "spirit"], "monk": ["prec", "spirit"],
+}
+FOLDER = {"special": "data/specials", "super": "data/supers", "ultimate": "data/supers"}
+CATALOG_KEY = {"special": "specials", "super": "supers", "ultimate": "ultimates"}
+
+
+def load_specs(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(POOLS, name + ".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.SKILLS
+
+
+class Writer:
+    """One .tres file: its external resources, sub-resources and fields."""
+
+    def __init__(self, script_class, script_path):
+        self.script_class = script_class
+        self.ext = [("Script", script_path, "1_script")]
+        self.subs = []
+        self.fields = []
+
+    def ref(self, path, kind="Resource"):
+        for k, p, i in self.ext:
+            if p == path:
+                return 'ExtResource("%s")' % i
+        i = "%d_ref" % (len(self.ext) + 1)
+        self.ext.append((kind, path, i))
+        return 'ExtResource("%s")' % i
+
+    def sub(self, script_path, fields):
+        sid = "Sub_%d" % (len(self.subs) + 1)
+        self.subs.append((self.ref(script_path, "Script"), sid, fields))
+        return 'SubResource("%s")' % sid
+
+    def text(self):
+        out = ['[gd_resource type="Resource" script_class="%s" format=3]' % self.script_class, ""]
+        for k, p, i in self.ext:
+            out.append('[ext_resource type="%s" path="%s" id="%s"]' % (k, p, i))
+        out.append("")
+        for script, sid, fields in self.subs:
+            out.append('[sub_resource type="Resource" id="%s"]' % sid)
+            out.append("script = " + script)
+            out += ["%s = %s" % kv for kv in fields]
+            out.append("")
+        out.append("[resource]")
+        out.append('script = ExtResource("1_script")')
+        out += ["%s = %s" % kv for kv in self.fields]
+        return "\n".join(out) + "\n"
+
+
+def res_path(rel):
+    return "res://" + rel
+
+
+def write(rel, text):
+    path = os.path.join(ROOT, rel)
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def quote(s):
+    return '"%s"' % s.replace('"', '\\"')
+
+
+def write_buff(rel, b):
+    w = Writer("BuffData", "res://scripts/sim/buff_data.gd")
+    w.fields += [("id", '&"%s"' % b["id"]), ("display_name", quote(b["name"])), ("duration", b.get("duration", 480))]
+    for key, field in [("poise", "poise_bonus"), ("cost", "cost_percent"), ("move", "move_speed_percent"),
+                       ("speed", "action_speed_percent"), ("bonus", "hit_bonus_damage")]:
+        if key in b:
+            w.fields.append((field, b[key]))
+    for key, field in [("refill_stamina", "refill_stamina"), ("refill_mana", "refill_mana")]:
+        if b.get(key):
+            w.fields.append((field, "true"))
+    write(rel, w.text())
+
+
+def write_projectile(rel, p):
+    w = Writer("ProjectileData", "res://scripts/sim/projectile_data.gd")
+    w.fields += [("speed", p.get("speed", 330)), ("lifetime", p.get("lifetime", 60)), ("radius", p.get("radius", 12)),
+                 ("spawn_distance", p.get("spawn", 28))]
+    if p.get("hits", 1) > 1:
+        w.fields += [("max_hits", p["hits"]), ("hit_interval", p.get("interval", 10))]
+    write(rel, w.text())
+
+
+def stage(arche, cat, s, sid, folder, first, looks, motions):
+    """Writes one stage (the Skill, or a follow-up) and returns its res:// path."""
+    rel = "%s/%s.tres" % (folder, sid)
+    w = Writer("ActionData", "res://scripts/sim/action_data.gd")
+    typ = TYPES[s.get("type", "neutral")]
+    gauge = cat != "special"
+    sf, af, rf = s["f"]
+    f = w.fields
+    f += [("id", '&"%s"' % sid), ("display_name", quote(s["name"]))]
+    if s.get("desc"):
+        f.append(("description", quote(s["desc"])))
+    if typ:
+        f.append(("required_class", typ))
+    f += [("kind", 0), ("startup", sf), ("active", af), ("recovery", rf)]
+    f.append(("stamina_cost", s.get("stam", 0) if not gauge else 0))
+    attack = typ in (1, 4)
+    if attack:
+        f.append(("damage_percent", s.get("dmg", 0)))
+    else:
+        f.append(("damage", s.get("dmg", 0)))
+    hs = s.get("hs", 0)
+    f += [("hitstun", hs), ("blockstun", s.get("bs", hs // 3))]
+    poise = {"special": s.get("poise", 0), "super": 3, "ultimate": 4}[cat]
+    f += [("poise", poise), ("hitstop", s.get("stop", 0 if s.get("no_hitbox") else 10))]
+    for key, field in [("reach", "reach"), ("hw", "half_width"), ("area", "area_radius"), ("rehit", "rehit_interval"),
+                       ("auto_face", "auto_face_range"), ("heal", "heal")]:
+        if s.get(key):
+            f.append((field, s[key]))
+    if "push" in s:
+        f += [("push_distance", s["push"][0]), ("push_frames", s["push"][1])]
+    if cat == "special" and first:
+        f += [("is_special", "true"), ("mana_cost", s.get("mana", 30))]
+    if gauge:
+        if first:
+            f.append(("super_cost", 1 if cat == "super" else 3))
+        f.append(("is_gauge_move", "true"))
+        if cat == "ultimate":
+            f.append(("cancels_anything", "true"))
+    if s.get("no_hitbox"):
+        f.append(("no_hitbox", "true"))
+    if "proj" in s:
+        prel = "%s/%s_projectile.tres" % (folder, sid)
+        write_projectile(prel, s["proj"])
+        f.append(("projectile", w.ref(res_path(prel))))
+    if typ == 0 and s.get("dmg", 0) > 0:
+        stats = ARCHETYPE_STATS[arche]
+        pts = 100 if len(stats) == 1 else 60
+        f.append(("own_scaling", w.sub("res://scripts/sim/stat_scaling.gd", [(STATS[x], pts) for x in stats])))
+    for key, field in [("self_buff", "self_buff"), ("contact_buff", "contact_buff")]:
+        if key in s:
+            b = s[key]
+            brel = "%s/%s.tres" % (folder, b["id"] if b["id"] != sid else sid + "_buff")
+            write_buff(brel, b)
+            f.append((field, w.ref(res_path(brel))))
+            looks["buff_types"][b["id"]] = s.get("look", "blunt")
+    if s.get("status"):
+        f.append(("hit_status", w.ref("res://data/statuses/%s.tres" % s["status"])))
+    if "move" in s:
+        d, start, frames = s["move"]
+        f += [("move_distance", d), ("move_start", start), ("move_frames", frames)]
+    for key, field in [("through", "pass_through"), ("stop_contact", "stop_on_contact"), ("stop_range", "stop_in_range")]:
+        if s.get(key):
+            f.append((field, "true"))
+    if gauge and first:
+        inv = sf + (af if cat == "ultimate" else 0)
+        f += [("invulnerable_from", 0), ("invulnerable_frames", max(inv, s.get("inv", (0, 0))[1]))]
+    elif "inv" in s:
+        f += [("invulnerable_from", s["inv"][0]), ("invulnerable_frames", s["inv"][1])]
+    if first:
+        for key, field in STATS.items():
+            if s.get("req", {}).get(key):
+                f.append(("requires_" + field, s["req"][key]))
+    nxt = s.get("next")
+    if nxt:
+        n = dict(nxt)
+        n.setdefault("type", s.get("type", "neutral"))
+        n.setdefault("look", s.get("look"))
+        npath = stage(arche, cat, n, sid + "_" + n.pop("suffix"), folder, False, looks, motions)
+        f.append(("next_action", w.ref(npath)))
+    write(rel, w.text())
+    # Looks and arm motion.
+    looks["damage_types"][sid] = s.get("look", "blunt")
+    shape = s.get("shape")
+    if shape:
+        if "proj" in s:
+            looks["projectile_shapes"][sid] = shape
+        elif s.get("area"):
+            looks["area_shapes"][sid] = shape
+        else:
+            looks["melee_shapes"][sid] = shape
+    motions[sid] = s.get("motion", "forward")
+    return res_path(rel)
+
+
+def finish_special_costs(spec, path):
+    """Mana from the budget (hitting Specials), Stamina 10 to 20 by budget."""
+    action = skill_chart.parse(path)
+    sc, _ = skill_chart.score(action, True)
+    budget = sum(sc.values())
+    text = open(os.path.join(ROOT, path[6:])).read()
+    if "mana" not in spec:
+        mana = min(40, max(20, int(round((10 + 0.75 * budget) / 5.0)) * 5))
+        text = re.sub(r"^mana_cost = \d+$", "mana_cost = %d" % mana, text, flags=re.M)
+    if "stam" not in spec:
+        stam = min(20, max(10, 6 + budget // 4))
+        text = re.sub(r"^stamina_cost = \d+$", "stamina_cost = %d" % stam, text, count=1, flags=re.M)
+    write(path[6:], text)
+    skill_chart._cache.clear()
+
+
+def update_dict_block(text, name, entries):
+    """Replaces or adds `&"key": value` entries in the `name = { ... }` block of a .tres."""
+    m = re.search(r"^%s = \{\n(.*?)\n\}" % name, text, flags=re.S | re.M)
+    body = m.group(1)
+    for key, value in entries.items():
+        body = re.sub(r'&"%s": [^,\n]+,? ?' % re.escape(key), "", body)
+    body = body.rstrip().rstrip(",")
+    body = "\n".join(l for l in body.split("\n") if l.strip())
+    add = ",\n".join('&"%s": %s' % (k, v) for k, v in entries.items())
+    if add:
+        body = (body + ",\n" if body.strip() else "") + add
+    return text[:m.start(1)] + body + text[m.end(1):]
+
+
+def update_catalog(paths_by_kind):
+    text = open(CATALOG).read()
+    for kind, paths in paths_by_kind.items():
+        key = CATALOG_KEY[kind]
+        m = re.search(r"^%s = Array\[ExtResource\(\"4_action\"\)\]\(\[(.*)\]\)$" % key, text, flags=re.M)
+        items = m.group(1)
+        for p in paths:
+            ext = re.search(r'\[ext_resource type="Resource" path="%s" id="([^"]+)"\]' % re.escape(p), text)
+            if ext:
+                rid = ext.group(1)
+            else:
+                rid = "pool_" + os.path.basename(p)[:-5]
+                line = '[ext_resource type="Resource" path="%s" id="%s"]' % (p, rid)
+                last = list(re.finditer(r"^\[ext_resource[^\n]*\]$", text, flags=re.M))[-1]
+                text = text[:last.end()] + "\n" + line + text[last.end():]
+            if 'ExtResource("%s")' % rid not in items:
+                items += ', ExtResource("%s")' % rid
+        m = re.search(r"^%s = Array\[ExtResource\(\"4_action\"\)\]\(\[(.*)\]\)$" % key, text, flags=re.M)
+        text = text[:m.start(1)] + items + text[m.end(1):]
+    open(CATALOG, "w").write(text)
+
+
+def main(argv):
+    names = argv or sorted(f[:-3] for f in os.listdir(POOLS) if f.endswith(".py") and not f.startswith("_"))
+    looks = {k: {} for k in ["damage_types", "projectile_shapes", "area_shapes", "melee_shapes", "buff_types"]}
+    motions = {}
+    paths = {"special": [], "super": [], "ultimate": []}
+    manifest = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
+    for name in names:
+        manifest[name] = {"special": [], "super": [], "ultimate": []}
+        for spec in load_specs(name):
+            cat = spec["cat"]
+            path = stage(name, cat, spec, spec["id"], FOLDER[cat], True, looks, motions)
+            if cat == "special" and not spec.get("no_hitbox"):
+                finish_special_costs(spec, path)
+            paths[cat].append(path)
+            manifest[name][cat].append(path)
+    update_catalog(paths)
+    with open(MANIFEST, "w") as f:
+        json.dump(dict(sorted(manifest.items())), f, indent=1)
+        f.write("\n")
+    text = open(EFFECTS).read()
+    for block, entries in looks.items():
+        text = update_dict_block(text, block, {k: '&"%s"' % v for k, v in entries.items()})
+    open(EFFECTS, "w").write(text)
+    text = open(RIG).read()
+    text = update_dict_block(text, "attack_motions", {k: '"%s"' % v for k, v in motions.items()})
+    open(RIG, "w").write(text)
+    print("Wrote %d Specials, %d Supers, %d Ultimates." % tuple(len(paths[k]) for k in ["special", "super", "ultimate"]))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

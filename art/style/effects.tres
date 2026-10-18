@@ -70,7 +70,45 @@ damage_types = {
 &"lightning_legs_finisher": &"blunt", &"iron_body": &"ki", &"pressure_points": &"blunt", &"pressure_points_finisher": &"ki",
 &"meteor_drop_kick": &"blunt", &"raging_demon": &"ki", &"raging_demon_flurry": &"ki", &"raging_demon_finisher": &"ki",
 &"inner_awakening": &"ki", &"one_inch_finale": &"ki", &"cyclone_ascension": &"blunt", &"cyclone_ascension_finisher": &"blunt",
-&"heaven_splitting_roar": &"blunt", &"phoenix_dive": &"ki", &"phoenix_dive_crash": &"ki"
+&"heaven_splitting_roar": &"blunt", &"phoenix_dive": &"ki", &"phoenix_dive_crash": &"ki",
+&"rock_throw": &"blunt",
+&"trample": &"blunt",
+&"bellow": &"blunt",
+&"clothesline": &"blunt",
+&"spinning_hurl": &"slash",
+&"fault_line": &"blunt",
+&"grapple_toss": &"blunt",
+&"hammer_sweep": &"blunt",
+&"bloodletter_second": &"slash",
+&"bloodletter": &"slash",
+&"thick_hide": &"blunt",
+&"meteor_hammer": &"blunt",
+&"boulder_volley": &"blunt",
+&"hook_and_haul": &"blunt",
+&"unbreakable": &"blunt",
+&"rampage": &"blunt",
+&"worldbreaker": &"blunt",
+&"giant_hurl": &"blunt",
+&"blood_frenzy": &"blunt",
+&"stampede_charge": &"blunt",
+&"crushing_grip_squeeze_slam": &"blunt",
+&"crushing_grip_squeeze": &"blunt",
+&"crushing_grip": &"blunt",
+&"landslide": &"blunt",
+&"skull_cracker_second_third": &"blunt",
+&"skull_cracker_second": &"blunt",
+&"skull_cracker": &"blunt",
+&"war_drums": &"blunt",
+&"colossus_swing": &"blunt",
+&"rending_fury": &"slash",
+&"boulder_rain": &"blunt",
+&"earth_shaker": &"blunt",
+&"titan_toss": &"blunt",
+&"avalanche_of_iron": &"blunt",
+&"mountain_toss": &"blunt",
+&"berserkers_end_flurry_slam": &"blunt",
+&"berserkers_end_flurry": &"blunt",
+&"berserkers_end": &"blunt"
 }
 projectile_shapes = {
 &"arcane_orb": &"orb", &"catalyst_light": &"orb", &"last_rite_sceptre_heavy": &"orb", &"staff_heavy": &"orb",
@@ -96,7 +134,16 @@ projectile_shapes = {
 &"arrow_storm": &"arrow_rain", &"arrow_eclipse": &"arrow_rain", &"meteor": &"meteor", &"sunfall": &"meteor",
 &"thunder_mantra": &"lightning", &"hallowed_embers": &"flames", &"strangling_briars": &"thorns",
 &"force_palm": &"palm", &"ki_wave": &"ki", &"thunder_clap": &"clap", &"lions_roar": &"roar",
-&"spirit_cannon": &"beam"
+&"spirit_cannon": &"beam",
+&"rock_throw": &"boulder",
+&"spinning_hurl": &"axe",
+&"fault_line": &"fissure",
+&"boulder_volley": &"boulder",
+&"giant_hurl": &"axe",
+&"landslide": &"fissure",
+&"boulder_rain": &"meteor",
+&"avalanche_of_iron": &"axe",
+&"mountain_toss": &"meteor"
 }
 area_shapes = {
 &"bear_form": &"shockwave", &"earthquake": &"quake", &"stomp": &"quake", &"leap_slam": &"quake",
@@ -113,14 +160,30 @@ area_shapes = {
 &"time_warp": &"clock",
 &"hurricane_kick": &"gale", &"leg_sweep": &"sweep", &"battle_cry": &"roar", &"second_wind": &"chi",
 &"spinning_bird_kick": &"gale", &"giant_swing_spin": &"gale", &"iron_body": &"chi", &"raging_demon_flurry": &"chi",
-&"inner_awakening": &"chi", &"cyclone_ascension": &"gale", &"heaven_splitting_roar": &"roar", &"phoenix_dive_crash": &"quake"
+&"inner_awakening": &"chi", &"cyclone_ascension": &"gale", &"heaven_splitting_roar": &"roar", &"phoenix_dive_crash": &"quake",
+&"bellow": &"roar",
+&"hammer_sweep": &"sweep",
+&"meteor_hammer": &"quake",
+&"worldbreaker": &"quake",
+&"war_drums": &"shockwave",
+&"colossus_swing": &"sweep",
+&"earth_shaker": &"quake",
+&"berserkers_end_flurry_slam": &"quake"
 }
 melee_shapes = {
 &"tiger_knuckle": &"fist", &"flying_knee": &"knee", &"headbutt": &"crash", &"axe_kick": &"kick",
 &"somersault_kick": &"kick", &"hundred_hand_slap": &"palm", &"hundred_hand_slap_finisher": &"palm", &"giant_swing": &"crash",
 &"lightning_legs": &"kick", &"lightning_legs_finisher": &"kick", &"pressure_points": &"fist", &"pressure_points_finisher": &"palm",
 &"meteor_drop_kick": &"kick", &"raging_demon": &"crash", &"raging_demon_finisher": &"fist", &"one_inch_finale": &"fist",
-&"cyclone_ascension_finisher": &"kick", &"phoenix_dive": &"kick"
+&"cyclone_ascension_finisher": &"kick", &"phoenix_dive": &"kick",
+&"grapple_toss": &"crash",
+&"crushing_grip_squeeze_slam": &"crash",
+&"crushing_grip_squeeze": &"crash",
+&"crushing_grip": &"crash",
+&"skull_cracker_second_third": &"crash",
+&"skull_cracker_second": &"crash",
+&"skull_cracker": &"crash",
+&"titan_toss": &"crash"
 }
 buff_types = {
 &"thunder_god": &"lightning", &"archmage": &"arcane", &"enraged": &"rage", &"war_cry": &"blunt",
@@ -130,7 +193,12 @@ buff_types = {
 &"wild_heart": &"nature", &"alpha_fury": &"nature", &"crowds_roar": &"slash", &"crowds_favor": &"rage",
 &"en_garde": &"pierce", &"deadeye": &"pierce", &"inscribed_ward": &"sacred", &"scripture": &"sacred",
 &"enlightened": &"sacred", &"time_warp": &"sacred", &"nirvana": &"lightning", &"wraith_veil": &"ice",
-&"battle_cry": &"rage", &"iron_body": &"blunt", &"awakened": &"ki"
+&"battle_cry": &"rage", &"iron_body": &"blunt", &"awakened": &"ki",
+&"thick_hide": &"blunt",
+&"unbreakable": &"blunt",
+&"blood_frenzy": &"blunt",
+&"war_drums": &"blunt",
+&"iron_wrath": &"blunt"
 }
 status_types = {
 &"chilled": &"ice", &"rooted": &"nature", &"burning": &"fire", &"poisoned": &"nature",
