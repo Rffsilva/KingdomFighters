@@ -28,6 +28,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Worldbreaker | Melee | Str 70 | 28 / 6 / 30 | 320% | 40 | A massive overhead blow that splits the floor around you; everything near is staggered and flung away. | 8 0 0 8 7 7 8 0 6 | **44** |
 | Giant's Hurl | Melee | Str 70 | 22 / 2 / 26 | 70% x 3 | 40 | Throws the weapon like a battering ram across the arena; it punches through everything in its path. | 7 2 9 3 6 4 4 0 6 | **41** |
 | Blood Frenzy | Neutral | Str 70 | 16 / 4 / 14 | - | 40 | Works yourself into a frenzy: faster attacks, faster movement and harder hits for a while. | 0 6 0 0 0 0 0 6 0 | **12** |
+| Godfall | Melee | Str 95 | 22 / 6 / 26 | 420% | 60 | Leaps across the arena and brings the weapon down like a falling god: a huge crater that scatters everything. | 9 2 6 10 8 0 9 0 6 | **50** |
 
 **Supers**
 
@@ -43,6 +44,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Boulder Rain | Neutral | Str 60 | 18 / 2 / 30 | 8 x 5 | Hurls a huge rock skyward; it bursts into a rain of stones on the spot ahead. | 7 2 5 7 6 7 3 3 | **40** |
 | Earth Shaker | Melee | Str 70 | 12 / 6 / 28 | 200% | Leaps far ahead and lands in a quake that pulls everyone around into the crater. | 6 4 5 9 8 0 5 2 | **39** |
 | Titan Toss | Neutral | Str 55 | 8 / 14 / 26 | 34 | Charges in, lifts the first foe overhead and slams them down for a long knockdown. | 7 5 5 4 9 0 6 1 | **37** |
+| Wrath of the Ancients | Neutral | Str 95 | 10 / 24 / 0 | 8 x 4 + 44 | The capstone Super: shakes the whole floor, dragging every foe near into the quake, then the ground erupts and hurls them away. | 10 4 0 10 9 0 10 2 | **45** |
 
 **Ultimates**
 
@@ -50,4 +52,4 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 |---|---|---|---|---|---|---|---|
 | Avalanche of Iron | Melee | Str 45 | 14 / 4 / 26 | 90% x 4 | Hurls the weapon down the whole arena as a roaring, spinning ram, then it Enrages you if it lands. | 8 4 10 5 7 0 2 10 | **46** |
 | Mountain Toss | Neutral | Str 70 | 20 / 4 / 30 | 14 x 4 | Tears a mountain of rock from the ground and throws it far ahead; the crash sends everything flying. | 9 1 6 9 9 0 10 4 | **48** |
-| Berserker's End | Melee | Str 90 | 8 / 14 / 0 | 40% + 40 x 6 + 220 | Lunges across the arena; whoever it reaches is dragged in for a storm of blows and a world-ending slam. | 10 4 7 7 9 0 9 4 | **50** |
+| Berserker's End | Melee | Str 100 | 8 / 14 / 0 | 40% + 40 x 6 + 260 | The capstone Ultimate: lunges across the arena; whoever it reaches is dragged in for a storm of blows and a world-ending slam. | 10 4 7 9 10 0 10 4 | **54** |

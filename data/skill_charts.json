@@ -483,6 +483,17 @@
   "rng": 8,
   "util": 0
  },
+ "res://data/specials/godfall.tres": {
+  "area": 10,
+  "cast": 2,
+  "cc": 0,
+  "disp": 9,
+  "dmg": 9,
+  "hs": 8,
+  "poise": 6,
+  "rng": 6,
+  "util": 0
+ },
  "res://data/specials/grapple_toss.tres": {
   "area": 4,
   "cast": 5,
@@ -1305,12 +1316,12 @@
   "util": 5
  },
  "res://data/supers/berserkers_end.tres": {
-  "area": 7,
+  "area": 9,
   "cast": 4,
   "cc": 0,
-  "disp": 9,
+  "disp": 10,
   "dmg": 10,
-  "hs": 9,
+  "hs": 10,
   "rng": 7,
   "util": 4
  },
@@ -2183,6 +2194,16 @@
   "hs": 5,
   "rng": 8,
   "util": 3
+ },
+ "res://data/supers/wrath_of_the_ancients.tres": {
+  "area": 10,
+  "cast": 4,
+  "cc": 0,
+  "disp": 10,
+  "dmg": 10,
+  "hs": 9,
+  "rng": 0,
+  "util": 2
  },
  "res://data/supers/wrath_of_the_wild.tres": {
   "area": 10,

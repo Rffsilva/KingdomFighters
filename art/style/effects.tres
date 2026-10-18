@@ -90,6 +90,7 @@ damage_types = {
 &"worldbreaker": &"blunt",
 &"giant_hurl": &"blunt",
 &"blood_frenzy": &"blunt",
+&"godfall": &"blunt",
 &"stampede_charge": &"blunt",
 &"crushing_grip_squeeze_slam": &"blunt",
 &"crushing_grip_squeeze": &"blunt",
@@ -104,6 +105,8 @@ damage_types = {
 &"boulder_rain": &"blunt",
 &"earth_shaker": &"blunt",
 &"titan_toss": &"blunt",
+&"wrath_of_the_ancients_eruption": &"blunt",
+&"wrath_of_the_ancients": &"blunt",
 &"avalanche_of_iron": &"blunt",
 &"mountain_toss": &"blunt",
 &"berserkers_end_flurry_slam": &"blunt",
@@ -165,9 +168,12 @@ area_shapes = {
 &"hammer_sweep": &"sweep",
 &"meteor_hammer": &"quake",
 &"worldbreaker": &"quake",
+&"godfall": &"quake",
 &"war_drums": &"shockwave",
 &"colossus_swing": &"sweep",
 &"earth_shaker": &"quake",
+&"wrath_of_the_ancients_eruption": &"quake",
+&"wrath_of_the_ancients": &"quake",
 &"berserkers_end_flurry_slam": &"quake"
 }
 melee_shapes = {

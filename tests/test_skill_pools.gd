@@ -30,6 +30,9 @@ const ARCHETYPE_STATS := {
 }
 ## The total requirement of an early Special: offered from level 3.
 const EARLY_TOTAL := 10
+## The total requirement of a capstone Skill (the user, 2026-10-18): for those
+## who put 3 to 4 points a level into the archetype's stats.
+const CAPSTONE_TOTAL := 90
 const BAR := 100 * 1000
 
 var _failures: Array[String] = []
@@ -42,6 +45,7 @@ func _init() -> void:
 	var tests: Array[Callable] = [
 		test_every_archetype_has_four_times_its_picks,
 		test_every_archetype_has_early_specials,
+		test_every_archetype_has_capstones,
 		test_pool_skills_are_in_the_catalog,
 		test_pool_skills_need_their_archetypes_stats,
 		test_pool_skills_follow_their_category_rules,
@@ -74,6 +78,10 @@ func _skills(archetype: String, kind: String) -> Array[ActionData]:
 	for path in _pools[archetype][kind]:
 		out.append(load(path))
 	return out
+
+
+func _total(a: ActionData) -> int:
+	return a.requires_strength + a.requires_intelligence + a.requires_precision + a.requires_spirit
 
 
 func _all() -> Array[ActionData]:
@@ -180,6 +188,13 @@ func test_every_archetype_has_early_specials() -> void:
 		_check(early.size() >= 3, "%s: %d early Specials" % [archetype, early.size()])
 
 
+func test_every_archetype_has_capstones() -> void:
+	for archetype in _pools:
+		for kind in KINDS:
+			var top := _skills(archetype, kind).filter(func(a): return _total(a) >= CAPSTONE_TOTAL)
+			_check(top.size() >= 1, "%s: a capstone %s (requirements %d or more)" % [archetype, kind, CAPSTONE_TOTAL])
+
+
 func test_pool_skills_are_in_the_catalog() -> void:
 	for archetype in _pools:
 		for kind in KINDS:
@@ -200,7 +215,8 @@ func test_pool_skills_follow_their_category_rules() -> void:
 	for archetype in _pools:
 		for a in _skills(archetype, "special"):
 			_check(a.is_special and not a.is_gauge_move and a.poise <= ActionData.Poise.HEAVY, "%s is a Special" % a.id)
-			_check(a.mana_cost >= 20 and a.mana_cost <= 40, "%s costs 20 to 40 Mana (%d)" % [a.id, a.mana_cost])
+			var top := 60 if _total(a) >= CAPSTONE_TOTAL else 40
+			_check(a.mana_cost >= 20 and a.mana_cost <= top, "%s costs 20 to %d Mana (%d)" % [a.id, top, a.mana_cost])
 		for a in _skills(archetype, "super"):
 			_check(a.super_cost == 1 and a.is_gauge_move and a.poise == ActionData.Poise.SUPER, "%s is a Super" % a.id)
 			_check(a.invulnerable_from == 0 and a.invulnerable_frames >= a.startup, "%s is invulnerable in SF" % a.id)

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"berserkers_end"
 display_name = "Berserker's End"
-description = "Lunges across the arena; whoever it reaches is dragged in for a storm of blows and a world-ending slam."
+description = "The capstone Ultimate: lunges across the arena; whoever it reaches is dragged in for a storm of blows and a world-ending slam."
 required_class = 1
 kind = 0
 startup = 8
@@ -32,5 +32,5 @@ move_frames = 14
 stop_on_contact = true
 invulnerable_from = 0
 invulnerable_frames = 22
-requires_strength = 90
+requires_strength = 100
 next_action = ExtResource("2_ref")

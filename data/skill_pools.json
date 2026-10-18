@@ -18,7 +18,8 @@
    "res://data/specials/rampage.tres",
    "res://data/specials/worldbreaker.tres",
    "res://data/specials/giant_hurl.tres",
-   "res://data/specials/blood_frenzy.tres"
+   "res://data/specials/blood_frenzy.tres",
+   "res://data/specials/godfall.tres"
   ],
   "super": [
    "res://data/supers/stampede_charge.tres",
@@ -30,7 +31,8 @@
    "res://data/supers/rending_fury.tres",
    "res://data/supers/boulder_rain.tres",
    "res://data/supers/earth_shaker.tres",
-   "res://data/supers/titan_toss.tres"
+   "res://data/supers/titan_toss.tres",
+   "res://data/supers/wrath_of_the_ancients.tres"
   ],
   "ultimate": [
    "res://data/supers/avalanche_of_iron.tres",

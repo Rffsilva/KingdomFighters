@@ -57,6 +57,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Frost Crescent | Assassin | Magic | 5 | 4 | 7 | 3 | 6 | 8 | 1 | 0 | 3 | **37** |
 | Giant's Hurl | Barbarian | Melee | 7 | 2 | 9 | 3 | 6 | 4 | 4 | 0 | 6 | **41** |
 | Glyph Bolt | Scholar | Magic | 7 | 6 | 8 | 1 | 4 | 2 | 1 | 0 | 0 | **29** |
+| Godfall | Barbarian | Melee | 9 | 2 | 6 | 10 | 8 | 0 | 9 | 0 | 6 | **50** |
 | Grapple Toss | Barbarian | Neutral | 5 | 5 | 1 | 4 | 7 | 0 | 8 | 0 | 3 | **33** |
 | Ground Slam | Barbarian, Crusader, Druid | Melee | 7 | 3 | 2 | 5 | 5 | 0 | 7 | 0 | 6 | **35** |
 | Hallowed Embers | Crusader | Holy | 7 | 5 | 2 | 5 | 3 | 2 | 0 | 0 | 0 | **24** |
@@ -190,6 +191,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | War Drums | Barbarian | Neutral | 5 | 5 | 0 | 8 | 5 | 4 | 3 | 7 | **37** |
 | Whirlwind | Barbarian, Gladiator | Melee | 6 | 8 | 3 | 5 | 5 | 7 | 1 | 3 | **38** |
 | Winter Moon | Assassin | Magic | 6 | 2 | 8 | 5 | 5 | 8 | 2 | 3 | **39** |
+| Wrath of the Ancients | Barbarian | Neutral | 10 | 4 | 0 | 10 | 9 | 0 | 10 | 2 | **45** |
 | Zealot's Fury | Crusader | Melee | 8 | 7 | 1 | 4 | 5 | 2 | 8 | 1 | **36** |
 
 ## Ultimates
@@ -200,7 +202,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Archmage | Wizard | Magic | 8 | 6 | 0 | 8 | 7 | 4 | 9 | 9 | **51** |
 | Arrow Eclipse | Fencer | Ranged | 9 | 3 | 4 | 8 | 4 | 7 | 1 | 3 | **39** |
 | Avalanche of Iron | Barbarian | Melee | 8 | 4 | 10 | 5 | 7 | 0 | 2 | 10 | **46** |
-| Berserker's End | Barbarian | Melee | 10 | 4 | 7 | 7 | 9 | 0 | 9 | 4 | **50** |
+| Berserker's End | Barbarian | Melee | 10 | 4 | 7 | 9 | 10 | 0 | 10 | 4 | **54** |
 | Cataclysm | Barbarian | Melee | 9 | 3 | 0 | 10 | 4 | 7 | 2 | 6 | **41** |
 | Crusade | Crusader | Melee | 5 | 9 | 5 | 4 | 9 | 2 | 3 | 10 | **47** |
 | Cyclone Ascension | prototype | Neutral | 8 | 6 | 1 | 6 | 7 | 2 | 10 | 5 | **45** |
@@ -246,7 +248,7 @@ Each archetype's average score on each axis, per category: the shape of its star
 | Wizard | 4.1 | 4.4 | 4.4 | 2.2 | 3.6 | 2.4 | 2.6 | 2.3 |
 | Fencer | 2.6 | 5.6 | 4.7 | 1.5 | 4.4 | 1.5 | 2.2 | 2.6 |
 | Monk | 4.0 | 4.7 | 3.3 | 2.8 | 4.5 | 2.2 | 2.5 | 2.9 |
-| Barbarian | 4.2 | 4.2 | 2.6 | 3.9 | 4.3 | 3.1 | 3.9 | 1.5 |
+| Barbarian | 4.4 | 4.1 | 2.7 | 4.1 | 4.4 | 3.0 | 4.1 | 1.5 |
 | Crusader | 4.3 | 3.9 | 1.5 | 4.2 | 4.2 | 1.5 | 2.9 | 2.2 |
 | Druid | 3.2 | 4.7 | 2.7 | 4.0 | 4.6 | 1.8 | 2.7 | 2.2 |
 | Gladiator | 3.7 | 4.8 | 3.0 | 3.1 | 4.8 | 1.6 | 3.4 | 2.6 |
@@ -261,7 +263,7 @@ Each archetype's average score on each axis, per category: the shape of its star
 | Wizard | 5.7 | 4.2 | 4.2 | 4.2 | 4.8 | 3.0 | 2.5 | 4.8 |
 | Fencer | 6.2 | 4.8 | 6.0 | 3.3 | 4.7 | 4.5 | 4.0 | 3.8 |
 | Monk | 7.7 | 4.0 | 3.8 | 4.7 | 6.0 | 3.5 | 3.7 | 3.8 |
-| Barbarian | 6.6 | 4.3 | 3.7 | 5.6 | 6.1 | 4.6 | 4.2 | 3.1 |
+| Barbarian | 6.8 | 4.3 | 3.5 | 5.9 | 6.2 | 4.3 | 4.5 | 3.1 |
 | Crusader | 7.0 | 4.3 | 3.2 | 5.5 | 5.0 | 2.7 | 5.2 | 3.3 |
 | Druid | 4.8 | 3.8 | 4.3 | 4.7 | 5.0 | 4.0 | 2.5 | 4.2 |
 | Gladiator | 7.0 | 5.2 | 4.2 | 4.2 | 4.8 | 4.5 | 4.2 | 4.0 |
@@ -276,7 +278,7 @@ Each archetype's average score on each axis, per category: the shape of its star
 | Wizard | 8.0 | 4.0 | 0.0 | 9.3 | 6.0 | 3.3 | 6.3 | 7.0 |
 | Fencer | 7.3 | 4.0 | 6.3 | 4.7 | 7.7 | 5.0 | 6.3 | 5.3 |
 | Monk | 7.3 | 5.3 | 1.7 | 7.3 | 5.7 | 3.7 | 6.0 | 6.7 |
-| Barbarian | 7.7 | 4.2 | 4.7 | 7.3 | 7.8 | 2.5 | 4.8 | 7.3 |
+| Barbarian | 7.7 | 4.2 | 4.7 | 7.7 | 8.0 | 2.5 | 5.0 | 7.3 |
 | Crusader | 8.0 | 6.0 | 2.7 | 6.3 | 6.7 | 2.0 | 1.7 | 7.0 |
 | Druid | 6.3 | 6.0 | 1.7 | 7.3 | 7.0 | 5.3 | 5.0 | 9.0 |
 | Gladiator | 6.3 | 3.3 | 4.0 | 6.0 | 7.7 | 5.0 | 5.0 | 9.7 |
