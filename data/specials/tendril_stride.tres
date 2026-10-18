@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"tendril_stride"
 display_name = "Tendril Stride"
 duration = 240
-move_speed_percent = 115
+move_speed_percent = 110

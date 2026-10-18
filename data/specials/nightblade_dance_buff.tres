@@ -8,4 +8,4 @@ id = &"nightblade_dance"
 display_name = "Nightblade Dance"
 duration = 420
 cost_percent = 80
-action_speed_percent = 115
+action_speed_percent = 110

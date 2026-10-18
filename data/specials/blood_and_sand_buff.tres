@@ -10,4 +10,4 @@ duration = 540
 cost_percent = 80
 move_speed_percent = 110
 action_speed_percent = 110
-refill_stamina = true
+refill_stamina_percent = 100

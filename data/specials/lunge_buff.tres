@@ -7,5 +7,5 @@ script = ExtResource("1_script")
 id = &"lunge"
 display_name = "Crowd's Roar"
 duration = 840
-action_speed_percent = 115
-move_speed_percent = 115
+action_speed_percent = 110
+move_speed_percent = 110

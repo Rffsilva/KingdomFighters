@@ -8,4 +8,4 @@ id = &"iron_body"
 display_name = "Iron Body"
 duration = 600
 poise_bonus = 2
-action_speed_percent = 115
+action_speed_percent = 110

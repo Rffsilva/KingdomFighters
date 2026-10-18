@@ -9,4 +9,4 @@ display_name = "Heart of the Wild"
 duration = 480
 poise_bonus = 1
 action_speed_percent = 110
-refill_mana = true
+refill_mana_percent = 100

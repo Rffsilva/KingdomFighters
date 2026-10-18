@@ -501,7 +501,7 @@ func test_hymn_of_the_faithful_blesses_the_user() -> void:
 	player.stamina_milli = 0
 	_use(sim, HYMN, HYMN.startup + 1)
 	var b := HYMN.self_buff
-	_check(player.buff == b and b.poise_bonus == 1 and b.cost_percent == 60, "+1 poise, costs x 60%")
+	_check(player.buff == b and b.poise_bonus == 1 and b.cost_percent == 65, "+1 poise, costs x 65%")
 	_check(player.stamina_milli == player.max_stamina() * 1000, "Stamina refilled")
 
 

@@ -30,5 +30,7 @@ extends Resource
 @export var dot_interval := 30
 
 @export_group("When applied")
-@export var refill_stamina := false
-@export var refill_mana := false
+## Percent of the Stamina and Mana bars refilled when the buff starts (a
+## BuffTiers refill step).
+@export var refill_stamina_percent := 0
+@export var refill_mana_percent := 0

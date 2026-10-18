@@ -59,6 +59,21 @@ extends Resource
 	&"rage": [Color("b8323a"), Color("f6a48a")],
 }
 
+@export_group("Buff icons")
+## Tint of each buff effect's icon (art/ui/buffs/), by BuffTiers effect.
+@export var buff_icon_colors := {
+	&"poise": Color("e8b84a"),
+	&"cost": Color("f6e3a8"),
+	&"move_speed": Color("ecdfc4"),
+	&"action_speed": Color("8fd3e8"),
+	&"hit_damage": Color("6fa8ff"),
+	&"stamina": Color("8fc25e"),
+	&"mana": Color("6f9ef0"),
+}
+## Arrows under a buff icon: up for a tier, down for a drawback.
+@export var buff_up := Color("e8b84a")
+@export var buff_down := Color("d0464e")
+
 @export_group("Effects")
 ## Warm white for flashes and the bright center of impacts (never pure white).
 @export var flash := Color("fff3dc")

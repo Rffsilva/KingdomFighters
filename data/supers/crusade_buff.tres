@@ -10,4 +10,4 @@ duration = 600
 poise_bonus = 1
 cost_percent = 50
 hit_bonus_damage = 3
-refill_stamina = true
+refill_stamina_percent = 100

@@ -9,5 +9,5 @@ display_name = "Deadeye"
 duration = 600
 cost_percent = 50
 move_speed_percent = 110
-action_speed_percent = 125
+action_speed_percent = 120
 hit_bonus_damage = 3

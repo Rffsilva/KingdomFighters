@@ -9,4 +9,4 @@ display_name = "Quickcast"
 duration = 480
 cost_percent = 80
 move_speed_percent = 110
-action_speed_percent = 115
+action_speed_percent = 110

@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"omniscient_index"
 display_name = "Omniscience"
 duration = 60
-refill_mana = true
+refill_mana_percent = 100

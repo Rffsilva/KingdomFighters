@@ -119,7 +119,7 @@ def buff_value(b):
               + abs(100 - b.get("action_speed_percent", 100)) / 10
               + (100 - b.get("cost_percent", 100)) / 10
               + b.get("hit_bonus_damage", 0) / 2)
-    return effect * min(seconds, 20) / 5 + 3 * (b.get("refill_stamina", False) + b.get("refill_mana", False))
+    return effect * min(seconds, 20) / 5 + 3 * (b.get("refill_stamina_percent", 0) + b.get("refill_mana_percent", 0)) / 100
 
 
 def cc_value(status):

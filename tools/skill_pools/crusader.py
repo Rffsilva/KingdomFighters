@@ -85,7 +85,7 @@ SKILLS = [
          mana=40, stam=12,
          desc="Swears an oath, untouchable as you speak it: heavy poise, cheaper costs and harder hits for a long while.",
          f=(16, 4, 16), no_hitbox=True, inv=(0, 20),
-         self_buff=dict(id="unbroken_vow", name="Unbroken Vow", duration=600, poise=2, cost=70, bonus=2),
+         self_buff=dict(id="unbroken_vow", name="Unbroken Vow", duration=600, poise=2, cost=65, bonus=2),
          motion="pray", look="holy"),
     dict(id="ashen_retreat", name="Ashen Retreat", cat="special", type="holy", req=dict(str=35, spirit=30),
          desc="Bursts into a wide blaze that burns and hurls back whoever is close, then springs away untouchable.",

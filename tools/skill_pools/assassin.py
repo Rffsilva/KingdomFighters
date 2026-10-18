@@ -25,7 +25,7 @@ SKILLS = [
     dict(id="shadewalk", name="Shadewalk", cat="special", type="neutral", req=dict(int=5, prec=5), mana=25, stam=10,
          desc="Melts into shadow for a moment, untouchable, then moves faster for a while.",
          f=(6, 4, 12), no_hitbox=True, inv=(0, 12),
-         self_buff=dict(id="shadewalk", name="Shadewalk", duration=360, move=125),
+         self_buff=dict(id="shadewalk", name="Shadewalk", duration=360, move=120),
          motion="breathe", look="arcane"),
     # --- Specials, tier II (20 to 25) ---
     dict(id="frostbite_fan", name="Frostbite Fan", cat="special", type="ranged", req=dict(int=10, prec=15),
@@ -69,7 +69,7 @@ SKILLS = [
          mana=35, stam=12,
          desc="Falls into a killing rhythm: faster attacks and cheaper costs for a while.",
          f=(8, 4, 14), no_hitbox=True,
-         self_buff=dict(id="nightblade_dance", name="Nightblade Dance", duration=420, speed=115, cost=80),
+         self_buff=dict(id="nightblade_dance", name="Nightblade Dance", duration=420, speed=110, cost=80),
          motion="breathe", look="arcane"),
     # --- Specials, tier IV (70) ---
     dict(id="rimeblade_flurry", name="Rimeblade Flurry", cat="special", type="ranged", req=dict(int=30, prec=40),
@@ -102,7 +102,7 @@ SKILLS = [
     dict(id="whiteout_veil", name="Whiteout Veil", cat="super", type="magic", req=dict(int=10, prec=15),
          desc="Wraps you in a whirling blizzard that chills everyone close; if it lands you move and strike faster.",
          f=(10, 24, 24), dmg=4, hs=24, area=70, rehit=8, push=(20, 6), status="chilled",
-         contact_buff=dict(id="whiteout_veil", name="Whiteout Veil", duration=480, move=115, speed=110),
+         contact_buff=dict(id="whiteout_veil", name="Whiteout Veil", duration=480, move=110, speed=110),
          motion="spin", look="ice", shape="frost"),
     dict(id="nightshade_volley", name="Nightshade Volley", cat="super", type="ranged", req=dict(int=10, prec=15),
          desc="Throws a long stream of venom-soaked knives that cut four times and leave the target Poisoned.",
@@ -143,7 +143,7 @@ SKILLS = [
     dict(id="deathfrost_requiem", name="Deathfrost Requiem", cat="super", type="magic", req=dict(int=35, prec=35),
          desc="A killing frost blooms around you, dragging foes in, chilled; if it lands you strike faster.",
          f=(14, 6, 30), dmg=20, hs=32, area=90, push=(-50, 10), status="chilled",
-         contact_buff=dict(id="deathfrost_requiem", name="Deathfrost Requiem", duration=480, speed=115),
+         contact_buff=dict(id="deathfrost_requiem", name="Deathfrost Requiem", duration=480, speed=110),
          motion="burst", look="ice", shape="vortex"),
     # --- Super, capstone (Int 50 / Prec 50) ---
     dict(id="winters_verdict", name="Winter's Verdict", cat="super", type="magic", req=dict(int=45, prec=45),
@@ -169,6 +169,6 @@ SKILLS = [
          desc="Drops a falling moon of ice on a wide circle ahead, striking six times and chilling; if it lands you move and strike faster.",
          f=(20, 4, 30), dmg=8, hs=42, push=(60, 10), stop=0, status="chilled",
          proj=dict(speed=0, lifetime=48, radius=130, spawn=260, hits=6, interval=8),
-         contact_buff=dict(id="the_long_night", name="The Long Night", duration=600, speed=115, move=110),
+         contact_buff=dict(id="the_long_night", name="The Long Night", duration=600, speed=110, move=110),
          motion="sky", look="ice", shape="meteor"),
 ]

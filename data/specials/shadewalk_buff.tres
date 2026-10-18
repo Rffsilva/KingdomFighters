@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"shadewalk"
 display_name = "Shadewalk"
 duration = 360
-move_speed_percent = 125
+move_speed_percent = 120

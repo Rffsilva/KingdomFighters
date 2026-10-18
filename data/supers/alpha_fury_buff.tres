@@ -7,6 +7,6 @@ script = ExtResource("1_script")
 id = &"alpha_fury"
 display_name = "Alpha's Fury"
 duration = 600
-move_speed_percent = 125
+move_speed_percent = 120
 action_speed_percent = 120
 hit_bonus_damage = 2

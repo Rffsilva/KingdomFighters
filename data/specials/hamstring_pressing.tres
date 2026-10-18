@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"hamstring_pressing"
 display_name = "Pressing"
 duration = 240
-move_speed_percent = 115
+move_speed_percent = 110

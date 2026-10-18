@@ -14,6 +14,7 @@ const COMBO_LINGER := 60
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 ## Each action's effect look: its damage type (colors) and the shape of its
 ## projectile, strike or area (see docs/design/art-style.md).
+const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## Frames an impact burst stays on screen.
 const IMPACT_LIFE := 12
@@ -1603,6 +1604,7 @@ func _draw_hud() -> void:
 	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.max_mana(), STYLE.mana)
 	_draw_super_gauge(Vector2(270, 72), player)
 	if player.buff:
+		BuffIcons.draw_row(self, STYLE, player.buff, Vector2(270, 16))
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
 			16, _buff_color(player.buff).lightened(0.3))
 	if not plain_hud:
@@ -1629,6 +1631,8 @@ func _draw_hud() -> void:
 		var dummy := sim.fighters[1]
 		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
 		_draw_barrier(Vector2(940, 20), dummy)
+		if dummy.buff:
+			BuffIcons.draw_row(self, STYLE, dummy.buff, Vector2(930, 20), true)
 		# Opponents with Supers show their gauge (and Enraged) too.
 		var y := 66
 		if dummy.stats.supers.size() > 0 or dummy.stats.ultimate:
@@ -1675,6 +1679,7 @@ func _draw_versus_hud() -> void:
 		_draw_super_gauge(Vector2(x, 114), f)
 		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH)
 		if f.buff:
+			BuffIcons.draw_row(self, STYLE, f.buff, Vector2(270 if side == 0 else 1010, 38), side == 1)
 			_text(Vector2(x, 156), "%s  %.1f s" % [f.buff.display_name.to_upper(), f.buff_ticks / 60.0],
 				16, _buff_color(f.buff).lightened(0.3))
 		# Round wins: one pip per win needed, filled once won, growing out

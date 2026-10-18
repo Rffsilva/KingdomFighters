@@ -8,5 +8,5 @@ id = &"hymn_of_the_faithful"
 display_name = "Hymn of the Faithful"
 duration = 420
 poise_bonus = 1
-cost_percent = 60
-refill_stamina = true
+cost_percent = 65
+refill_stamina_percent = 100

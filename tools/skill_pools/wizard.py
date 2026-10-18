@@ -66,7 +66,7 @@ SKILLS = [
     dict(id="quickcast", name="Quickcast", cat="special", type="magic", req=dict(int=40), mana=35, stam=10,
          desc="Speeds up your mind: faster casts, faster steps and cheaper costs for a while.",
          f=(10, 4, 12), no_hitbox=True,
-         self_buff=dict(id="quickcast", name="Quickcast", duration=480, speed=115, move=110, cost=80),
+         self_buff=dict(id="quickcast", name="Quickcast", duration=480, speed=110, move=110, cost=80),
          motion="time_warp", look="arcane"),
     dict(id="rime_shard", name="Rime Shard", cat="special", type="magic", req=dict(int=45),
          desc="Shoots a jagged shard of ice that hits three times and freezes the target in place (Rooted).",

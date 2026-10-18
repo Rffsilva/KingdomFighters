@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"hatchet_fan_cheer"
 display_name = "Crowd's Delight"
 duration = 240
-move_speed_percent = 115
+move_speed_percent = 110

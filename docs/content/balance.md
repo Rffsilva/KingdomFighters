@@ -443,7 +443,7 @@ _The tables below are from when each Skill was built; the star chart redo (2026-
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.
 
-**Enraged** (buff): 1200 frames, +1 poise, costs × 25%, refills Stamina and Mana.
+**Enraged** (buff): 1200 frames, +1 poise, costs × 50%, refills Stamina and Mana. Buff numbers in this file may predate the buff tiers (2026-10-18): every buff now sits on a tier of `data/buff_tiers.tres`, see [skills.md](../design/skills.md#buff-tiers-decided-2026-10-18).
 
 Fencer buffs: **En Garde** 480 frames, action speed 120%, movement 115%. **Deadeye** 1200 frames, costs × 50%, action speed 125%, movement 110%, +3 damage per hit.
 

@@ -8,4 +8,4 @@ id = &"dawn_vigil"
 display_name = "Dawn Vigil"
 duration = 360
 poise_bonus = 1
-cost_percent = 70
+cost_percent = 65

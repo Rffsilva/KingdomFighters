@@ -7,5 +7,5 @@ script = ExtResource("1_script")
 id = &"flash_annotation"
 display_name = "Annotated"
 duration = 300
-move_speed_percent = 115
-action_speed_percent = 115
+move_speed_percent = 110
+action_speed_percent = 110

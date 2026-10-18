@@ -7,5 +7,5 @@ script = ExtResource("1_script")
 id = &"time_slip"
 display_name = "Time Slip"
 duration = 540
-action_speed_percent = 140
-move_speed_percent = 125
+action_speed_percent = 130
+move_speed_percent = 120

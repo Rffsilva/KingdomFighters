@@ -63,7 +63,7 @@ SKILLS = [
     dict(id="unbreakable", name="Unbreakable", cat="special", type="neutral", req=dict(str=45), mana=35, stam=12,
          desc="Plants your feet, invulnerable for a moment, then fights on with heavy poise and faster movement.",
          f=(6, 10, 16), no_hitbox=True, inv=(0, 16),
-         self_buff=dict(id="unbreakable", name="Unbreakable", duration=300, poise=2, move=115),
+         self_buff=dict(id="unbreakable", name="Unbreakable", duration=300, poise=2, move=110),
          motion="breathe", look="blunt"),
     dict(id="rampage", name="Rampage", cat="special", type="melee", req=dict(str=45),
          desc="A flurry of wild swings while stomping forward, battering everything ahead and leaving it Staggered.",
@@ -82,7 +82,7 @@ SKILLS = [
     dict(id="blood_frenzy", name="Blood Frenzy", cat="special", type="neutral", req=dict(str=70), mana=40, stam=10,
          desc="Works yourself into a frenzy: faster attacks, faster movement and harder hits for a while.",
          f=(16, 4, 14), no_hitbox=True,
-         self_buff=dict(id="blood_frenzy", name="Blood Frenzy", duration=420, speed=115, move=110, bonus=2),
+         self_buff=dict(id="blood_frenzy", name="Blood Frenzy", duration=420, speed=110, move=110, bonus=2),
          motion="roar", look="blunt"),
     # --- Special, tier V (Str 95): the capstone for an all-in Barbarian ---
     dict(id="godfall", name="Godfall", cat="special", type="melee", req=dict(str=90), mana=60, stam=20,
