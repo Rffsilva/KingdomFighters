@@ -7,10 +7,11 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "The Ultimate spends all 3 bars, and it can cancel anything, even an attack that missed. Press {ultimate} for the Rage Grab."
+intro = "The Ultimate spends all 3 bars of the Super gauge. It can cancel anything, even an attack that missed, so it can save a mistake or finish a fight."
+instruction = "Press {ultimate} for the Rage Grab and catch the dummy."
 goal = 1
 roles = Array[StringName]([&"ultimate"])
-demo = PackedStringArray("10 ult")
+demo = Array[String](["10 ult"])
 
 [resource]
 script = ExtResource("1")

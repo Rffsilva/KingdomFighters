@@ -31,7 +31,12 @@ enum Goal {
 	MANA_AT_LEAST,
 }
 
-## Shown to the player. {action} placeholders (e.g. {light_attack}, {dodge},
+## What the technique is and what it's for: shown on the card that pauses the
+## game before the step starts, above the instruction. Empty: the card shows
+## the instruction alone. {action} placeholders work as in the instruction.
+@export_multiline var intro: String
+## What to do, shown on the card and then in the corner while the player
+## does it. {action} placeholders (e.g. {light_attack}, {dodge},
 ## {super_1}) become the button for the player's device.
 @export_multiline var instruction: String
 @export var goal: Goal = Goal.HIT
@@ -73,4 +78,6 @@ enum Goal {
 @export_group("Demo")
 ## The demo's input track, one entry per line: "TICK tokens" or
 ## "FROM-TO tokens" (see TutorialRunner.parse_track). Empty: no demo.
-@export var demo: PackedStringArray = []
+## An Array[String], not a PackedStringArray: the web export's conversion of
+## the lessons to binary dropped a PackedStringArray, so no demo played there.
+@export var demo: Array[String] = []

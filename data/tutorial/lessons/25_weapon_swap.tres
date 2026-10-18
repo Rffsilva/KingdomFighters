@@ -7,18 +7,20 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "You carry 2 weapon sets. Press {weapon_swap} to switch to the second one, the Greatmaul."
+intro = "You carry 2 weapon sets and can switch between them at any time, for example from a quick weapon to a slow, heavy one, to suit the fight."
+instruction = "Press {weapon_swap} to switch to your second set, the Greatmaul."
 goal = 5
 roles = Array[StringName]([&"weapon_swap"])
-demo = PackedStringArray("10 swap")
+demo = Array[String](["10 swap"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-instruction = "Each set has its own Specials, Supers and Ultimate. Hit the dummy with the Greatmaul's {special_x}, Skull Splitter."
+intro = "Each set has its own Specials, Supers and Ultimate, so swapping changes your Skills too."
+instruction = "Hit the dummy with the Greatmaul's Special, Skull Splitter: {special_x}."
 goal = 1
 roles = Array[StringName]([&"special"])
 weapon_set = 1
-demo = PackedStringArray("10 swap", "40 sp1")
+demo = Array[String](["10 swap", "40 sp1"])
 
 [resource]
 script = ExtResource("1")

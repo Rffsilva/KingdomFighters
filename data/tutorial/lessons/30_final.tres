@@ -7,7 +7,8 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Use everything you've learned: defeat the Brigand."
+intro = "Time to put it all together. The Brigand fights back: watch its swings, parry or dodge them, and punish with combos, Specials, Supers and your Ultimate."
+instruction = "Defeat the Brigand."
 goal = 7
 
 [resource]

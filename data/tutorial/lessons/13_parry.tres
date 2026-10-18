@@ -7,10 +7,11 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Press {defense} just before the dummy's strike lands to parry it: no damage. Parry 3 strikes."
+intro = "A parry stops an attack if you time it just before the hit lands. You take no damage, and the attacker is left right in front of you, open to a counterattack. Too early or too late, and you get hit."
+instruction = "Press {defense} just before the dummy's strike lands. Parry 3 strikes."
 goal = 2
 count = 3
-demo = PackedStringArray("114 parry", "264 parry", "414 parry")
+demo = Array[String](["114 parry", "264 parry", "414 parry"])
 
 [resource]
 script = ExtResource("1")

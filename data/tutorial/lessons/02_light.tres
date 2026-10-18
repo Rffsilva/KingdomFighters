@@ -7,11 +7,12 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Press {light_attack} to hit the dummy 3 times. Light attacks are fast, and they turn you toward a nearby enemy on their own."
+intro = "The light attack is your fastest attack. Use it to hit first, to interrupt the opponent and to start combos. When an enemy is close, attacks turn you toward it on their own, so you don't need to aim."
+instruction = "Hit the dummy 3 times with the light attack: {light_attack}."
 goal = 1
 count = 3
 roles = Array[StringName]([&"light"])
-demo = PackedStringArray("10 light", "40 light", "70 light")
+demo = Array[String](["10 light", "40 light", "70 light"])
 
 [resource]
 script = ExtResource("1")

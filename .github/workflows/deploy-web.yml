@@ -66,6 +66,7 @@ jobs:
           mkdir -p build/web
           ~/godot/godot --headless --path . --export-release "Web" build/web/index.html
           test -f build/web/index.wasm
+          ~/godot/godot --headless --path . --script res://tools/check_web_export.gd
 
       - uses: actions/upload-pages-artifact@v3
         with:

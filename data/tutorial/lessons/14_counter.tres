@@ -7,10 +7,11 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "After a parry you're immune for a moment, so the dummy can't trade hits. Parry with {defense}, then hit back right away with {light_attack}."
+intro = "After a successful parry you're immune for a moment (you flash white), so hit back right away: the opponent can't trade hits with you."
+instruction = "Parry a strike with {defense}, then hit back at once with {light_attack}."
 goal = 1
 after_parry = true
-demo = PackedStringArray("114 parry", "154 light")
+demo = Array[String](["114 parry", "154 light"])
 
 [resource]
 script = ExtResource("1")

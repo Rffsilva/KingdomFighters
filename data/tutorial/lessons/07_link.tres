@@ -7,12 +7,13 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Some attacks stun the target for so long that you can hit it again with another attack once yours ends. These are called links. With the Fists, a heavy links into a light: land {heavy_attack}, then press {light_attack} right as it ends."
+intro = "A link is a combo made by timing instead of a chain: some attacks stun the opponent long enough for your next attack to hit before they can move. With the Fists, a heavy that hits links into a light."
+instruction = "Land a heavy with {heavy_attack}, then press {light_attack} right as it ends."
 goal = 1
 roles = Array[StringName]([&"light"])
 from_roles = Array[StringName]([&"free"])
 min_combo = 2
-demo = PackedStringArray("10 heavy", "56 light")
+demo = Array[String](["10 heavy", "56 light"])
 
 [resource]
 script = ExtResource("1")

@@ -7,10 +7,11 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-instruction = "Walk onto the glowing marker with {move}. You move in 8 directions."
+intro = "Moving keeps you out of the opponent's reach and puts you where you want to be. You walk in 8 directions: up, down, left, right and the 4 diagonals."
+instruction = "Walk onto the glowing marker with {move}. A new one appears each time: reach all 3."
 goal = 0
 markers = Array[Vector2i]([Vector2i(30, -150), Vector2i(30, 150), Vector2i(-200, 150)])
-demo = PackedStringArray("0-84 NE", "85-205 S", "206-300 W")
+demo = Array[String](["0-84 NE", "85-205 S", "206-300 W"])
 
 [resource]
 script = ExtResource("1")
