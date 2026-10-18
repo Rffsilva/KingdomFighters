@@ -133,6 +133,7 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	# Right after a blocked hit, the medium attack is the block's guard counter.
 	if input.medium_attack and in_guard_cancel(f) and f.block_resume.guard_counter:
 		return f.block_resume.guard_counter
+	# Right after a parry, the medium itself is the parry counter (can_start).
 	if input.medium_attack and w.medium_attack:
 		return w.medium_attack
 	if input.light_attack and w.light_attack:
@@ -298,7 +299,10 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 		FighterState.Status.FREE:
 			return true
 		FighterState.Status.BLOCKSTUN:
-			# A blocked hit's blockstun cancels into the guard counter or a dodge.
+			# A blocked hit's blockstun cancels into the guard counter or a dodge,
+			# a parry's into the parry counter (the medium attack).
+			if in_parry_counter(f):
+				return a == weapon_of(f).medium_attack
 			return in_guard_cancel(f) and (a.is_guard_counter or a.kind == ActionData.Kind.DODGE)
 		FighterState.Status.ACTION:
 			# On hit, attacks can be canceled into a dodge.
@@ -318,6 +322,11 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 ## In the guard cancel window right after a blocked hit.
 func in_guard_cancel(f: FighterState) -> bool:
 	return f.status == FighterState.Status.BLOCKSTUN and f.block_resume != null and f.guard_cancel_ticks > 0
+
+
+## In the parry counter window right after a parry (SimConfig.parry_counter_frames).
+func in_parry_counter(f: FighterState) -> bool:
+	return f.status == FighterState.Status.BLOCKSTUN and f.block_resume == null and f.guard_cancel_ticks > 0
 
 
 ## Whether starting `a` now would be a dash attack: the medium attack, pressed
@@ -443,6 +452,10 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		# the medium again continues its chain.
 		if a.is_guard_counter:
 			f.chain_start = weapon_of(f).medium_attack
+	# The parry counter cuts the blockstun short, and with it the parry immunity:
+	# nothing about it is invulnerable.
+	if in_parry_counter(f):
+		f.parry_immunity_ticks = 0
 	# A Super, Ultimate or weapon swap replacing an action still in its SF gives back what
 	# that action cost: it never came out.
 	if ((a.super_cost > 0 or a.kind == ActionData.Kind.WEAPON_SWAP) and f.status == FighterState.Status.ACTION
@@ -689,6 +702,7 @@ func _resolve_hits() -> void:
 			t.status = FighterState.Status.BLOCKSTUN
 			t.stun_ticks = a.blockstun
 			t.parry_immunity_ticks = a.blockstun + config.parry_immunity_frames
+			t.guard_cancel_ticks = config.parry_counter_frames
 			events.append(_event(r))
 			continue
 		if r.melee:
@@ -1085,6 +1099,7 @@ func _advance_timers(f: FighterState) -> void:
 				if f.stun_ticks <= 0:
 					var resume := f.block_resume
 					f.status = FighterState.Status.FREE
+					f.guard_cancel_ticks = 0
 					f.combo_hits = 0
 					if resume:
 						_resume_block(f, resume)

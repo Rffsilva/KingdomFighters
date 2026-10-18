@@ -99,6 +99,9 @@ func _init() -> void:
 		test_parry_immunity_lets_you_counter,
 		test_parry_immunity_lasts_set_frames_after_blockstun,
 		test_no_parry_immunity_during_blockstun,
+		test_parry_counter_in_the_window,
+		test_parry_counter_window_closes,
+		test_parry_counter_is_the_medium_only,
 		test_repeated_light_climbs_the_gatling,
 		test_repeated_medium_gives_heavy,
 		test_repeated_light_on_whiff_stays_light,
@@ -1197,6 +1200,48 @@ func test_no_parry_immunity_during_blockstun() -> void:
 	_check(player.is_invulnerable(), "immune right after blockstun")
 
 
+## A parried Fists light (or heavy), past the hit freeze, then `delay` more frames.
+func _parried_after_freeze(delay := 0, heavy := false) -> CombatSim:
+	var sim := _parried_light_sim()
+	if heavy:
+		sim = _make_sim()
+		sim.fighters[1].stats.weapon = FISTS
+		var strike := FISTS.heavy_attack
+		var parry_tick := strike.startup - FISTS.defense.startup - 1
+		_run(sim, strike.startup + 1, {0: [null, _input("heavy", 4)], parry_tick: [_input("defense"), null]})
+	while sim.fighters[0].hitstop_ticks > 0:
+		_run(sim, 1)
+	_run(sim, delay)
+	return sim
+
+
+func test_parry_counter_in_the_window() -> void:
+	for delay in [0, CONFIG.parry_counter_frames - 1]:
+		var sim := _parried_after_freeze(delay)
+		var player := sim.fighters[0]
+		_check(player.status == FighterState.Status.BLOCKSTUN, "still in the parry's blockstun")
+		_run(sim, 1, {sim.tick: [_input("medium"), null]})
+		_check(player.action == FISTS.medium_attack, "medium %d frames after the freeze: the parry counter" % delay)
+		_check(not player.is_invulnerable() and player.parry_immunity_ticks == 0,
+			"no invulnerability: the counter gives up the parry immunity")
+
+
+func test_parry_counter_window_closes() -> void:
+	_check(FISTS.heavy_attack.blockstun > CONFIG.parry_counter_frames + 1, "test setup: long blockstun")
+	var sim := _parried_after_freeze(CONFIG.parry_counter_frames, true)
+	var player := sim.fighters[0]
+	_check(player.status == FighterState.Status.BLOCKSTUN and player.block_resume == null, "the heavy was parried")
+	_run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_check(player.status == FighterState.Status.BLOCKSTUN, "too late: still in blockstun, no counter")
+
+
+func test_parry_counter_is_the_medium_only() -> void:
+	for button in ["light", "heavy", "dodge"]:
+		var sim := _parried_after_freeze()
+		_run(sim, 1, {sim.tick: [_input(button), null]})
+		_check(sim.fighters[0].status == FighterState.Status.BLOCKSTUN, "%s doesn't cancel the parry's blockstun" % button)
+
+
 func test_other_attack_button_does_not_cancel() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
@@ -1458,8 +1503,8 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check(counter != null and counter.is_guard_counter and w.defense.guard_cancel_frames > 0,
 				"%s has a guard counter and a cancel window" % w.display_name)
 			if counter:
-				_check(counter.invulnerable_from == 0 and counter.invulnerable_frames > 0,
-					"%s: the counter is invulnerable" % w.display_name)
+				_check(counter.invulnerable_frames == 0,
+					"%s: the counter has no invulnerability" % w.display_name)
 		_check(not (w.is_shield and w.two_handed), "%s: shields are one-handed" % w.display_name)
 		# A shield's bash combos inside every one-handed main hand's gatling.
 		if w.is_shield:
@@ -2949,16 +2994,9 @@ func test_guard_counter_in_the_window() -> void:
 	var counter := SHIELD.defense.guard_counter
 	var first := _press_after_block("medium", 0)
 	_check(first.fighters[0].action == counter, "medium on the first frame after the freeze: the counter")
-	_check(first.fighters[0].is_invulnerable(), "invulnerable")
+	_check(not first.fighters[0].is_invulnerable(), "not invulnerable in its SF")
 	var last := _press_after_block("medium", SHIELD.defense.guard_cancel_frames - 1)
 	_check(last.fighters[0].action == counter, "still in the window on its last frame")
-	var player := last.fighters[0]
-	var sim := last
-	# One frame of the counter already ran.
-	_run(sim, counter.invulnerable_frames - 2)
-	_check(player.is_invulnerable(), "invulnerable for its invulnerable frames")
-	_run(sim, 1)
-	_check(not player.is_invulnerable(), "and no longer")
 
 
 func test_guard_counter_window_closes() -> void:

@@ -287,7 +287,7 @@ The Ritual Daggers are the fastest family (light SF and RF below the Fists'): th
 | Stamina to start, drain per second held | 8, 12 | 6–12, 8–20 |
 | Block arc | 1 (front 3 of 8 directions) | 1 |
 | Guard cancel window | 5 frames | 4–6 |
-| Guard counter | Shield Bash with 10 invulnerable frames | Invulnerable for its SF |
+| Guard counter | Shield Bash, no invulnerability | No invulnerability |
 | Bash (LB) | 10 / 4 / 14, 9 damage, hitstun 24, push 24 | Hitstun ≥ the main hand's heavy SF + 2 |
 
 - A shield's moves must combo **with any main-hand weapon**: main light hitstun ≥ bash SF + 2, bash hitstun ≥ main heavy SF + 2. Check against the Fists, the Club and the War Hammer.
