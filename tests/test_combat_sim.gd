@@ -142,7 +142,7 @@ func _init() -> void:
 		test_heavy_cancels_into_ground_slam_combo,
 		test_infinite_stamina_and_mana,
 		test_super_gauge_fills_from_attacks_and_specials,
-		test_eighty_percent_each_way_builds_three_bars,
+		test_average_round_builds_three_to_four_bars,
 		test_super_needs_a_bar_and_costs_no_stamina,
 		test_super_fireball_is_a_multi_hit_beam,
 		test_supers_invulnerable_during_startup,
@@ -1887,42 +1887,46 @@ func _gauge_sim(distance: int, bars: int, dummy_rank := FighterStats.Rank.NORMAL
 
 
 ## Gauge (milli) for `damage` taken by a fighter of `health` max Health, at
-## `per_percent_milli` thousandths of a gauge point per 1% of it.
-func _gauge_for(damage: int, health: int, per_percent_milli: int) -> int:
-	return damage * 1000 * 100 * per_percent_milli / (1000 * health)
+## `per_damage_milli` thousandths of a gauge point per point of `damage`.
+func _gauge_for(damage: int, per_damage_milli: int) -> int:
+	return damage * per_damage_milli
 
 
-## The balance target (2026-10-14): dealing 80% of a fighter's Health and
-## taking 80% of your own builds the 3 bars, more from dealing than taking.
-func test_eighty_percent_each_way_builds_three_bars() -> void:
-	var sim := _make_sim()
-	var f := sim.fighters[0]
-	var health := f.max_health()
-	var dealt := _gauge_for(health * 4 / 5, health, CONFIG.super_gain_milli_per_health_percent)
-	var taken := _gauge_for(health * 4 / 5, health, CONFIG.super_taken_milli_per_health_percent)
-	_check(dealt + taken == 3 * BAR, "80%% dealt and 80%% taken: 3 bars (got %d)" % (dealt + taken))
-	_check(dealt > taken, "dealing fills more than taking")
-	# The same holds in the sim, whatever the fighters' Health.
+## The balance target (2026-10-18): the average duel round of the level 30
+## presets without Supers and Ultimates (775 dealt and 775 taken per fighter,
+## measured with tools/balance_sim.gd gauge=0) builds 3 to 4 bars at 0 Spirit,
+## and dealing damage fills twice as fast as taking it.
+const AVERAGE_ROUND_DAMAGE := 775
+
+
+func test_average_round_builds_three_to_four_bars() -> void:
+	var dealt := _gauge_for(AVERAGE_ROUND_DAMAGE, CONFIG.super_gain_milli_per_damage)
+	var taken := _gauge_for(AVERAGE_ROUND_DAMAGE, CONFIG.super_taken_milli_per_damage)
+	_check(dealt + taken >= 3 * BAR and dealt + taken <= 4 * BAR,
+		"an average round: 3 to 4 bars (got %d)" % (dealt + taken))
+	_check(CONFIG.super_gain_milli_per_damage == 2 * CONFIG.super_taken_milli_per_damage,
+		"dealing fills twice as much as taking")
+	# In the sim: per point of damage, not in percent of the target's Health.
 	var a := _make_sim(300)
 	_run(a, 80, {0: [_input("x"), null]})
 	var hit := a.fighters[1].stats.max_health * 1000 - a.fighters[1].health_milli
-	_check(a.fighters[0].super_milli == hit * 100 * CONFIG.super_gain_milli_per_health_percent
-		/ (1000 * a.fighters[1].stats.max_health), "counted in percent of the target's max Health")
+	_check(a.fighters[0].super_milli == hit * CONFIG.super_gain_milli_per_damage / 1000,
+		"counted per point of damage")
 
 
 func test_super_gauge_fills_from_attacks_and_specials() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	_run(sim, FISTS.light_attack.startup + 1, {0: [_input("light"), null]})
-	_check(player.super_milli == _gauge_for(_dmg(FISTS.light_attack), DUMMY.max_health,
-		CONFIG.super_gain_milli_per_health_percent), "a light hit fills the gauge (%d)" % player.super_milli)
-	_check(sim.fighters[1].super_milli == _gauge_for(_dmg(FISTS.light_attack), DUMMY.max_health,
-		CONFIG.super_taken_milli_per_health_percent), "and the target's, for the damage taken")
+	_check(player.super_milli == _gauge_for(_dmg(FISTS.light_attack),
+		CONFIG.super_gain_milli_per_damage), "a light hit fills the gauge (%d)" % player.super_milli)
+	_check(sim.fighters[1].super_milli == _gauge_for(_dmg(FISTS.light_attack),
+		CONFIG.super_taken_milli_per_damage), "and the target's, for the damage taken")
 	_check(sim.fighters[1].super_milli < player.super_milli, "less than the attacker's")
 	var special := _make_sim(300)
 	_run(special, 80, {0: [_input("x"), null]})
-	_check(special.fighters[0].super_milli == _gauge_for(_dmg(FIREBALL), DUMMY.max_health,
-		CONFIG.super_gain_milli_per_health_percent), "special damage fills it too")
+	_check(special.fighters[0].super_milli == _gauge_for(_dmg(FIREBALL),
+		CONFIG.super_gain_milli_per_damage), "special damage fills it too")
 	var sup := _gauge_sim(200, 1)
 	_run(sup, 90, {0: [_input("s1"), null]})
 	_check(sup.fighters[1].health() < sup.fighters[1].stats.max_health, "the super hit")
@@ -3916,7 +3920,7 @@ func test_spirit_raises_the_super_gauge() -> void:
 	_check(sim.super_max_milli(sim.fighters[1]) == 300 * 1000, "no Spirit: 3 bars")
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	var base := _gauge_for(_dmg(light), sim.fighters[1].max_health(), CONFIG.super_gain_milli_per_health_percent)
+	var base := _gauge_for(_dmg(light), CONFIG.super_gain_milli_per_damage)
 	_check(f.super_milli == base * 172 / 100, "+72%% gauge gain (%d)" % f.super_milli)
 
 

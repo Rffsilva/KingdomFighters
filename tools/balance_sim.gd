@@ -7,7 +7,10 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/balance_sim.gd -- 100
 ## More options after the rounds, as key=value: `set=1` starts both sides on
 ## weapon set 2, `only=Monk` plays only that preset's matchups, `passive=0`
-## skips the blowouts. It ends with each preset's duel win rate.
+## skips the blowouts, `gauge=0` turns Supers and Ultimates off. It ends with
+## each preset's duel win rate and the average damage a fighter deals and takes
+## in a duel round (weapon attacks and Specials: the damage that fills the
+## Super gauge), which sets the gauge coefficients (see sim_config.gd).
 ## The AI never casts Specials, so this tool adds that on top of it: when the
 ## AI is free and pressing nothing, it casts a random affordable Special now
 ## and then (SPECIAL_PERCENT per tick), as a player would.
@@ -30,6 +33,13 @@ var _rng := RandomNumberGenerator.new()
 var _start_set := 0
 ## Duel wins and rounds per preset name, for the summary.
 var _record := {}
+## False with `gauge=0`: nobody casts Supers or Ultimates.
+var _use_gauge := true
+## Duel totals for the summary: gauge-filling damage dealt by round winners and
+## by losers (losers' includes timeouts' lower-Health side), and fighter rounds.
+var _dealt := [0, 0]
+var _duel_rounds := 0
+var _built_bars := 0.0
 
 
 func _init() -> void:
@@ -45,6 +55,7 @@ func _init() -> void:
 			"set": _start_set = clampi(int(kv[1]), 0, 1)
 			"only": only = kv[1]
 			"passive": blowouts = kv[1] != "0"
+			"gauge": _use_gauge = kv[1] != "0"
 	var presets := CATALOG.presets
 	var rules := CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	for p in presets:
@@ -72,6 +83,16 @@ func _init() -> void:
 	names.sort_custom(func(x, y): return _record[x][0] * _record[y][1] > _record[y][0] * _record[x][1])
 	for n in names:
 		print("  %-10s %3d%%  (%d of %d)" % [n, 100 * _record[n][0] / maxi(1, _record[n][1]), _record[n][0], _record[n][1]])
+	# Every point one fighter deals, the other takes: on average over all
+	# fighters, dealt and taken are the same number.
+	var per_round: float = (_dealt[0] + _dealt[1]) / float(maxi(1, 2 * _duel_rounds))
+	print("")
+	print("Duels (mirrors in): %d rounds. Gauge-filling damage per fighter per round: %.0f dealt, %.0f taken" % [
+		_duel_rounds, per_round, per_round])
+	print("  round winners deal %.0f and take %.0f" % [
+		_dealt[0] / float(maxi(1, _duel_rounds)), _dealt[1] / float(maxi(1, _duel_rounds))])
+	print("  gauge built per fighter per round: %.2f bars (with the presets' Spirit)" % [
+		_built_bars / maxi(1, 2 * _duel_rounds)])
 	quit(0)
 
 
@@ -88,6 +109,10 @@ func _think(sim: CombatSim, i: int) -> SimInput:
 	f.stats.ai = AI_PROFILE
 	var input := EnemyAi.think(sim, i)
 	f.stats.ai = null
+	if not _use_gauge:
+		input.super_1 = false
+		input.super_2 = false
+		input.ultimate = false
 	var busy := (input.light_attack or input.medium_attack or input.heavy_attack or input.defense
 		or input.dodge or input.super_1 or input.super_2 or input.ultimate)
 	if busy or f.status != FighterState.Status.FREE or _rng.randi_range(0, 99) >= SPECIAL_PERCENT:
@@ -123,6 +148,7 @@ func _matchup(a: FighterStats, b: FighterStats, rounds: int, passive := false) -
 	# Damage dealt by weapon attacks, Specials and Supers / Ultimates.
 	var by_source := [[0, 0, 0], [0, 0, 0]]
 	for r in rounds:
+		var round_dealt := [0, 0]
 		var sim := CombatSim.new(CONFIG, 1000 + r)
 		sim.add_fighter(_fighter(a), START_POS[0], START_FACING[0])
 		sim.add_fighter(_fighter(b), START_POS[1], START_FACING[1])
@@ -142,7 +168,10 @@ func _matchup(a: FighterStats, b: FighterStats, rounds: int, passive := false) -
 			for e in sim.events:
 				if e.type == "hit":
 					var f := sim.fighters[e.attacker]
-					by_source[e.attacker][_source(sim, f, e.action)] += e.damage
+					var src := _source(sim, f, e.action)
+					by_source[e.attacker][src] += e.damage
+					if src < 2:
+						round_dealt[e.attacker] += e.damage
 			for k in 2:
 				var g := sim.fighters[k].super_milli
 				if g > last[k]:
@@ -153,6 +182,13 @@ func _matchup(a: FighterStats, b: FighterStats, rounds: int, passive := false) -
 		lengths.append(ticks)
 		if ticks >= MAX_TICKS:
 			timeouts += 1
+		if not passive:
+			# The winner has more Health left (KO or timeout).
+			var w: int = 0 if sim.fighters[0].health_milli * sim.fighters[1].max_health() >= sim.fighters[1].health_milli * sim.fighters[0].max_health() else 1
+			_dealt[0] += round_dealt[w]
+			_dealt[1] += round_dealt[1 - w]
+			_duel_rounds += 1
+			_built_bars += (built[0] + built[1]) / float(CONFIG.super_bar_size * 1000)
 		for k in 2:
 			var f := sim.fighters[k]
 			bars[k] += built[k] / float(CONFIG.super_bar_size * 1000)

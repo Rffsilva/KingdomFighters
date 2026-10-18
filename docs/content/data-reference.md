@@ -135,8 +135,8 @@ Global combat numbers. The ones the balancing pass (2026-10-14) set:
 | `defense_scale` | 50 | Damage taken × `scale / (scale + total defense)`: 10 defense cuts about 17%, 30 about 38%. |
 | `mana_gain_percent` | 100 | Mana restored by weapon attack damage, in percent of the damage dealt. |
 | `super_bars`, `super_bar_size` | 3, 100 | The Super gauge: 3 bars of 100 points. |
-| `super_gain_milli_per_health_percent` | 2500 | Thousandths of a gauge point the attacker gains per 1% of the target's max Health dealt (weapon attacks and Specials). |
-| `super_taken_milli_per_health_percent` | 1250 | Thousandths of a gauge point the target gains per 1% of its own max Health taken. With 2500 and 1250, 80% dealt and 80% taken make 3 bars. |
+| `super_gain_milli_per_damage` | 300 | Thousandths of a gauge point the attacker gains per point of damage dealt (weapon attacks and Specials). |
+| `super_taken_milli_per_damage` | 150 | Thousandths of a gauge point the target gains per point of damage taken (half the dealt rate). With 300 and 150, the average level 30 duel round (775 dealt, 775 taken) makes about 3.5 bars. |
 | `root_immunity_frames` | 90 | After a root ends, roots can't land for this long. |
 | `status_rank_cut_percent` | 30 | Status effects last this much less per rank above Normal. |
 

@@ -711,8 +711,8 @@ func _resolve_hits() -> void:
 			f.mana_milli = mini(f.max_mana() * 1000,
 				f.mana_milli + damage_milli * config.mana_gain_percent / 100)
 		if not a.is_gauge_move:
-			_gain_super(f, damage_milli, t.max_health(), config.super_gain_milli_per_health_percent)
-			_gain_super(t, damage_milli, t.max_health(), config.super_taken_milli_per_health_percent)
+			_gain_super(f, damage_milli, config.super_gain_milli_per_damage)
+			_gain_super(t, damage_milli, config.super_taken_milli_per_damage)
 		t.parry_immunity_ticks = 0
 		var e := _event(r)
 		e["damage"] = (damage_milli + 500) / 1000
@@ -784,13 +784,12 @@ func _advance_status(f: FighterState, index: int) -> void:
 		f.status_effect = null
 
 
-## Fills `f`'s Super gauge for `damage_milli` of damage, counted in percent
-## of `health` (the max Health of the fighter that took it): `per_percent_milli`
-## thousandths of a gauge point per 1%, plus Spirit's bonus.
-func _gain_super(f: FighterState, damage_milli: int, health: int, per_percent_milli: int) -> void:
-	if health <= 0 or f.status == FighterState.Status.KO:
+## Fills `f`'s Super gauge for `damage_milli` of damage: `per_damage_milli`
+## thousandths of a gauge point per point of damage, plus Spirit's bonus.
+func _gain_super(f: FighterState, damage_milli: int, per_damage_milli: int) -> void:
+	if f.status == FighterState.Status.KO:
 		return
-	var gain := damage_milli * 100 * per_percent_milli / (1000 * health)
+	var gain := damage_milli * per_damage_milli / 1000
 	gain = gain * (100 + rules.super_gain_bonus_percent(f.stats)) / 100
 	f.super_milli = mini(super_max_milli(f), f.super_milli + gain)
 

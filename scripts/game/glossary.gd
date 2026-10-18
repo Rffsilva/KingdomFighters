@@ -82,9 +82,9 @@ static func _resources(c: SimConfig, h: Color) -> String:
 	return _section("Resources", h) + """[b]Health[/b]: at zero, you're down.
 [b]Stamina[/b]: spent by attacks, Specials, dodges, parries and blocks. An action only starts if you have its whole cost, and pays it all upfront. Stamina doesn't come back during an action that costs it, so spamming leaves you empty. Walking, Supers and Ultimates are free.
 [b]Mana[/b]: spent by Specials. Damage from your weapon attacks gives back Mana (%d%% of the damage dealt), and it also comes back slowly by itself. Damage from Specials gives none, so weapon attacks feed your Specials.
-[b]Super gauge[/b]: %d bars of %d points each, spent by Supers (1 bar) and Ultimates (3 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per 1%% of the target's max Health you take off, %s per 1%% of your own you lose. Supers and Ultimates fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
+[b]Super gauge[/b]: %d bars of %d points each, spent by Supers (1 bar) and Ultimates (3 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per point of damage you deal, %s per point you take. Supers and Ultimates fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
 		c.mana_gain_percent, c.super_bars, c.super_bar_size,
-		_milli(c.super_gain_milli_per_health_percent), _milli(c.super_taken_milli_per_health_percent),
+		_milli(c.super_gain_milli_per_damage), _milli(c.super_taken_milli_per_damage),
 		c.super_bars]
 
 
