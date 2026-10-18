@@ -20,14 +20,18 @@ The numbers in the Skill lists below are from when each Skill was built. The sta
 
 The cadence stayed the same when the max level went from 60 to 30 (2026-10-16), so the totals halved; still enough to fill both weapon sets (6 Specials, 4 Supers, 2 Ultimates). **Proposed**: keeping the cadence and the rerolls.
 
-### The offer roll (decided 2026-10-16, built on the Characters screen)
-The user's formula for which Skills appear in an offer (`scripts/game/skill_offers.gd`):
-1. List every Skill of the kind (Special, Super or Ultimate) the character can be offered, in the catalog's order, leaving out the ones already learned.
-2. Each Skill's **weight** is the character's points in the stats it requires, added up: Str 20 and Int 5 give a Str / Int Skill 25, a Str Skill 20 and a Spirit Skill 0 (out of the list).
-3. Going down the list, each Skill takes the next `weight` numbers: a first Skill of weight 20 holds 1 to 20, a second of weight 10 holds 21 to 30, and so on.
-4. Roll a number from 1 to the total; the Skill holding it is offered. Roll again without it until the offer has 3 (`StatRules.offer_choices`), so no Skill appears twice.
+### The offer raffle (decided 2026-10-16, reworked 2026-10-18, built on the Characters screen)
+The user's formula for which Skills appear in an offer (`scripts/game/skill_offers.gd`). Think of it as a **raffle**:
+1. List every Skill of the kind (Special, Super or Ultimate), in the catalog's order, leaving out the ones already learned.
+2. Each Skill gets **raffle tickets**: the character's points in the stats it requires, added up, **minus 2 for every point the character is short** of its requirements (`StatRules.offer_missing_point_penalty`). The missing points of a two-stat Skill add up (Str 18 / Int 15 against Str 20 / Int 20 is 2 + 5 = 7 short).
+3. A Skill **more than 9 points short** (`StatRules.offer_lookahead_points`: the next 3 levels, spending 3 points a level on its stats) or left with **0 tickets or fewer** can't be drawn.
+4. Going down the list, each Skill takes the next tickets: a first Skill of 20 tickets holds 1 to 20, a second of 10 holds 21 to 30, and so on. Draw a number from 1 to the total; the Skill holding it is offered. Draw again without it until the offer has 3 (`StatRules.offer_choices`), so no Skill appears twice.
 
-**Only Skills whose requirements the character meets are offered** (the user asked, 2026-10-16; replaces the Proposed fill-up with unmet Skills). An offer can hold fewer than 3 Skills, or none (the level then goes on without one), so early levels may pass with no Skill. Skills with **no requirements** (the [Neutral body Skills](#neutral-body-skills-2026-10-16)) are always in the list and always **weigh 1** (`StatRules.free_skill_weight`, the user asked, 2026-10-16), so every offer can be filled even with no points in a Skill stat; they stay rare next to Skills that share the character's stats.
+Examples with Int 21: an Int 10 Skill gets 21 tickets; an Int 30 Skill is 9 short, 21 − 18 = **3 tickets**; an Int 31 Skill is 10 short and can't be drawn. With Int 15, an Int 24 Skill (15 − 18) can't be drawn either, so the look-ahead mostly helps characters already invested in a stat.
+
+**Skills on the cusp** (the user asked, 2026-10-18): a Skill whose requirements aren't met yet can be offered and **learned**; it stays **locked** (not equipped, not pickable on a weapon set: `CharacterSheet.usable` with the character's stats) until the character meets them. Its offer card shows how many points it still needs. Replaces the 2026-10-16 rule that only Skills whose requirements are met are offered.
+
+Skills with **no requirements** (the [Neutral body Skills](#neutral-body-skills-2026-10-16)) are always in the list with **1 ticket** (`StatRules.free_skill_weight`, the user asked, 2026-10-16), so every offer can be filled even with no points in a Skill stat; they stay rare next to Skills that share the character's stats. An offer can still hold fewer than 3 Skills when fewer can be drawn.
 
 **Descriptions and star charts** (built 2026-10-16): every Skill has a `description` (`ActionData.description`, a sentence or two written from its data), and the Characters screen's offers show it with the Skill's **star chart** ([skill-design-guide.md](skill-design-guide.md)), drawn from `data/skill_charts.json`, which `tools/skill_chart.py` writes along with [skill-charts.md](../content/skill-charts.md).
 

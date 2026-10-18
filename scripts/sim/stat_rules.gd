@@ -38,6 +38,12 @@ extends Resource
 ## The offer weight of a Skill with no stat requirements (the Neutral body
 ## Skills, decided 2026-10-16): always this, whatever the character's stats.
 @export var free_skill_weight := 1
+## Offers look ahead (decided 2026-10-18): a Skill can be offered while the
+## character is at most this many stat points short of its requirements
+## (all its required stats added up: 3 levels of 3 points).
+@export var offer_lookahead_points := 9
+## Raffle tickets a Skill loses per stat point the character is short of.
+@export var offer_missing_point_penalty := 2
 ## Rerolls of an offer, for a character's whole life, per kind.
 @export var special_rerolls := 5
 @export var super_rerolls := 2

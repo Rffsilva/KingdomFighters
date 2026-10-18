@@ -344,19 +344,21 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	for skill in SkillOffers.candidates(_pool(kind), s, _draft.learned(kind), rules):
 		total += SkillOffers.weight(skill, s, rules)
 	if _offer.is_empty():
-		_text("No %s's requirements are met by your stats yet: put points in the stats Skills require (Strength, Intelligence, Precision, Spirit or Dexterity)." %
+		_text("No %s can be offered yet: put points in the stats Skills require (Strength, Intelligence, Precision, Spirit or Dexterity)." %
 			kind_name)
 		_button(_body, "Continue", _picked.bind(null)).grab_focus()
 		return
 	var left := _draft.rerolls_left(kind, rules)
-	_text("Choose a %s. Offers are rolled from the %ss whose requirements you meet, weighted by your points in the stats each one requires (%d in all)." % [
-		kind_name, kind_name, total])
+	_text("Choose a %s. Offers are drawn like a raffle: each %s gets a ticket per point you have in the stats it requires, minus %d per point you're short of them (up to %d short; %d tickets in all). One you can't use yet stays locked until you meet its requirements." % [
+		kind_name, kind_name, rules.offer_missing_point_penalty, rules.offer_lookahead_points, total])
 	var first: Button = null
 	for skill in _offer:
 		var needs := skill.requirements_text()
-		var b := _skill_card(skill, "%s %s · %s · weight %d" % [
+		var missing := SkillOffers.missing_points(skill, s)
+		var b := _skill_card(skill, "%s %s · %s%s · %d tickets" % [
 			ActionData.skill_class_name(skill.required_class), kind_name,
 			"requires " + needs if needs != "" else "no requirements, no weapon needed",
+			" (%d more, locked until then)" % missing if missing > 0 else "",
 			SkillOffers.weight(skill, s, rules)])
 		b.pressed.connect(_picked.bind(skill))
 		_body.add_child(b)
@@ -469,7 +471,8 @@ static func armor_choices(slot: int, s: FighterStats) -> Array:
 
 
 ## The Skills slot `index` (CharacterSheet.SET_KINDS) of weapon set `set`
-## can hold: learned ones of its kind the set's weapons can use, not already
+## can hold: learned ones of its kind the set's weapons can use, whose
+## requirements are met (others stay locked), not already
 ## in another slot of that set; null is empty.
 func skill_choices(set: int, index: int, p: FighterStats) -> Array:
 	var out: Array = [null]
@@ -477,7 +480,7 @@ func skill_choices(set: int, index: int, p: FighterStats) -> Array:
 	var taken := _draft.set_skills.slice(set * CharacterSheet.SET_SIZE, (set + 1) * CharacterSheet.SET_SIZE)
 	taken.remove_at(index)
 	for a in _draft.learned(CharacterSheet.SET_KINDS[index]):
-		if a not in taken and CharacterSheet.usable(a, hands):
+		if a not in taken and CharacterSheet.usable(a, hands, p):
 			out.append(a)
 	return out
 
@@ -570,9 +573,9 @@ func _show_skills(focus_slot := 0, focus_next := true) -> void:
 	for i in _draft.set_skills.size():
 		var a: ActionData = _draft.set_skills[i]
 		var set := i / CharacterSheet.SET_SIZE
-		if a and not CharacterSheet.usable(a, CharacterSheet.hands(p, set)):
+		if a and not CharacterSheet.usable(a, CharacterSheet.hands(p, set), p):
 			_draft.set_skills[i] = null
-	_text("Choose the Skills each weapon set equips, from the ones you learned that its weapons can use. A Skill can be in both sets. An empty set 2 slot uses set 1's Skill.")
+	_text("Choose the Skills each weapon set equips, from the ones you learned that its weapons can use and whose requirements you meet (others stay locked). A Skill can be in both sets. An empty set 2 slot uses set 1's Skill.")
 	var focus: Button = null
 	for set in 2:
 		if set == 1 and p.main_hand(1) == null and p.off_hand_of(1) == null:
@@ -787,7 +790,7 @@ func _show_side(s: FighterStats) -> void:
 			_small(_side_body, a.display_name, 16).add_theme_color_override("font_color",
 				STYLE.grace if met else STYLE.health)
 			_small(_side_body, "%s · %s%s" % [ActionData.skill_class_name(a.required_class),
-				"requires " + needs if needs != "" else "no requirements", "" if met else " (not met)"], 13)
+				"requires " + needs if needs != "" else "no requirements", "" if met else " (locked: not met)"], 13)
 			_small(_side_body, a.description, 13).add_theme_color_override("font_color", STYLE.staggered)
 	if not any:
 		_small(_side_body, "None yet. Specials come every %d levels, Supers every %d, Ultimates every %d." % [
