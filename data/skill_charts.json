@@ -95,7 +95,7 @@
   "dmg": 6,
   "hs": 6,
   "poise": 3,
-  "rng": 4,
+  "rng": 5,
   "util": 5
  },
  "res://data/specials/arena_kick.tres": {
@@ -2273,7 +2273,7 @@
   "dmg": 2,
   "hs": 6,
   "poise": 3,
-  "rng": 3,
+  "rng": 4,
   "util": 0
  },
  "res://data/specials/shadow_step.tres": {
@@ -3513,7 +3513,7 @@
   "disp": 8,
   "dmg": 9,
   "hs": 7,
-  "rng": 3,
+  "rng": 2,
   "util": 2
  },
  "res://data/supers/duelists_requiem.tres": {
@@ -3593,7 +3593,7 @@
   "disp": 10,
   "dmg": 8,
   "hs": 7,
-  "rng": 3,
+  "rng": 4,
   "util": 2
  },
  "res://data/supers/eye_of_the_storm.tres": {
