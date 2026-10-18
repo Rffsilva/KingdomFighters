@@ -1,25 +1,42 @@
 class_name SkillOffers
 extends RefCounted
-## Picks the Skills offered at a level-up (see docs/design/skills.md).
+## Picks the Skills offered at a level-up (see docs/design/skills.md): a
+## raffle (decided 2026-10-18).
 ##
-## Every Skill of the kind the character doesn't know yet gets a weight: the
-## character's points in the stats the Skill requires, added up (Str 20 and
-## Int 5 give a Str / Int Skill a weight of 25, a Str Skill 20, a Spirit
-## Skill 0). A Skill with no requirements (the Neutral body Skills) always
-## weighs StatRules.free_skill_weight (1). Only Skills whose requirements the
-## character meets are offered (decided 2026-10-16), so an offer can hold
-## fewer Skills, or none. `rules` default to StatRules' defaults.
+## Every Skill of the kind the character doesn't know yet gets raffle
+## tickets: the character's points in the stats the Skill requires, added up,
+## minus `offer_missing_point_penalty` (2) for every point the character is
+## short of its requirements (all its required stats added up). With Int 21,
+## an Int 10 Skill gets 21 tickets and an Int 30 Skill 21 - 9 × 2 = 3. A Skill
+## more than `offer_lookahead_points` (9) short, or with no tickets left, can't
+## be drawn. A Skill with no requirements (the Neutral body Skills) always gets
+## `free_skill_weight` (1). A Skill learned before its requirements are met is
+## locked until they are (CharacterSheet.usable).
 ## Going down the list, each Skill takes the next `weight` numbers (a first
 ## Skill of weight 20 takes 1 to 20, a second of weight 10 takes 21 to 30,
-## ...), a number from 1 to the total is rolled, and the Skill holding it is
-## offered. The roll repeats without that Skill until the offer is full.
+## ...), a number from 1 to the total is drawn, and the Skill holding it is
+## offered. The draw repeats without that Skill until the offer is full.
+## `rules` default to StatRules' defaults.
 
 
-## The character's points in the stats `skill` requires, added up; a Skill
-## that requires nothing weighs `rules.free_skill_weight`.
+## The stat points `s` is short of `skill`'s requirements, added up.
+static func missing_points(skill: ActionData, s: FighterStats) -> int:
+	return (maxi(0, skill.requires_strength - s.strength) + maxi(0, skill.requires_intelligence - s.intelligence)
+		+ maxi(0, skill.requires_precision - s.precision) + maxi(0, skill.requires_spirit - s.spirit)
+		+ maxi(0, skill.requires_dexterity - s.dexterity))
+
+
+## `skill`'s raffle tickets (0 when it can't be drawn): the character's points
+## in the stats it requires, minus the penalty per missing point; a Skill that
+## requires nothing gets `rules.free_skill_weight`.
 static func weight(skill: ActionData, s: FighterStats, rules: StatRules = null) -> int:
+	if rules == null:
+		rules = StatRules.new()
 	if not skill.has_requirements():
-		return rules.free_skill_weight if rules else StatRules.new().free_skill_weight
+		return rules.free_skill_weight
+	var missing := missing_points(skill, s)
+	if missing > rules.offer_lookahead_points:
+		return 0
 	var total := 0
 	if skill.requires_strength > 0:
 		total += s.strength
@@ -31,20 +48,18 @@ static func weight(skill: ActionData, s: FighterStats, rules: StatRules = null) 
 		total += s.spirit
 	if skill.requires_dexterity > 0:
 		total += s.dexterity
-	return total
+	return maxi(0, total - missing * rules.offer_missing_point_penalty)
 
 
-## The Skills that can be offered, in pool order: those whose requirements
-## the character meets, with a weight above 0. Known Skills are left out.
+## The Skills that can be drawn, in pool order: those with tickets. Known
+## Skills are left out.
 static func candidates(pool: Array[ActionData], s: FighterStats, known: Array[ActionData],
 		rules: StatRules = null) -> Array[ActionData]:
-	var met: Array[ActionData] = []
+	var out: Array[ActionData] = []
 	for skill in pool:
-		if skill == null or skill in known or weight(skill, s, rules) <= 0:
-			continue
-		if skill.requirements_met(s):
-			met.append(skill)
-	return met
+		if skill != null and skill not in known and weight(skill, s, rules) > 0:
+			out.append(skill)
+	return out
 
 
 ## Up to `count` different Skills from `pool` (see the top of this file).

@@ -140,7 +140,7 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 ## picked weapons and armor (those of the archetype preset closest to its
 ## combat stats, `presets`, until they're picked; picked weapons whose
 ## requirements aren't met are left out). Each weapon set equips its picked
-## Skills, those its weapons can use; until they're picked, the learned
+## Skills, those its weapons can use and whose requirements are met; until they're picked, the learned
 ## Skills its weapons can use (Neutral ones always) in the order they were
 ## learned, 3 Specials, 2 Supers and an Ultimate, set 2 taking the ones set 1
 ## left first.
@@ -166,35 +166,36 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 	var hands_2 := hands(s, 1)
 	var has_set_2: bool = s.weapon_2 != null or s.off_hand_2 != null
 	if skills_chosen:
-		s.specials = set_slots(0, Kind.SPECIAL, hands_1)
-		s.supers = set_slots(0, Kind.SUPER, hands_1)
-		s.ultimate = _first(set_slots(0, Kind.ULTIMATE, hands_1))
-		s.specials_2 = set_slots(1, Kind.SPECIAL, hands_2) if has_set_2 else ([] as Array[ActionData])
-		s.supers_2 = set_slots(1, Kind.SUPER, hands_2) if has_set_2 else ([] as Array[ActionData])
-		s.ultimate_2 = _first(set_slots(1, Kind.ULTIMATE, hands_2)) if has_set_2 else null
+		s.specials = set_slots(0, Kind.SPECIAL, hands_1, s)
+		s.supers = set_slots(0, Kind.SUPER, hands_1, s)
+		s.ultimate = _first(set_slots(0, Kind.ULTIMATE, hands_1, s))
+		s.specials_2 = set_slots(1, Kind.SPECIAL, hands_2, s) if has_set_2 else ([] as Array[ActionData])
+		s.supers_2 = set_slots(1, Kind.SUPER, hands_2, s) if has_set_2 else ([] as Array[ActionData])
+		s.ultimate_2 = _first(set_slots(1, Kind.ULTIMATE, hands_2, s)) if has_set_2 else null
 		return s
-	s.specials = _equip(specials, 3, hands_1, [])
-	s.supers = _equip(supers, 2, hands_1, [])
-	s.ultimate = _first(_equip(ultimates, 1, hands_1, []))
+	s.specials = _equip(specials, 3, hands_1, [], s)
+	s.supers = _equip(supers, 2, hands_1, [], s)
+	s.ultimate = _first(_equip(ultimates, 1, hands_1, [], s))
 	s.specials_2.clear()
 	s.supers_2.clear()
 	s.ultimate_2 = null
 	if has_set_2:
-		s.specials_2 = _equip(specials, 3, hands_2, s.specials)
-		s.supers_2 = _equip(supers, 2, hands_2, s.supers)
-		s.ultimate_2 = _first(_equip(ultimates, 1, hands_2, [s.ultimate]))
+		s.specials_2 = _equip(specials, 3, hands_2, s.specials, s)
+		s.supers_2 = _equip(supers, 2, hands_2, s.supers, s)
+		s.ultimate_2 = _first(_equip(ultimates, 1, hands_2, [s.ultimate], s))
 	return s
 
 
 ## The picked Skills of `kind` in weapon set `set` (0 or 1), in slot order,
-## those `hands` can't use (or no longer known) as null.
-func set_slots(set: int, kind: Kind, hands: Array) -> Array[ActionData]:
+## those `hands` can't use, locked for `s` (see usable) or no longer known as
+## null.
+func set_slots(set: int, kind: Kind, hands: Array, s: FighterStats = null) -> Array[ActionData]:
 	var out: Array[ActionData] = []
 	for i in SET_SIZE:
 		if SET_KINDS[i] != kind:
 			continue
 		var a := set_skills[set * SET_SIZE + i]
-		out.append(a if a and a in learned(kind) and usable(a, hands) else null)
+		out.append(a if a and a in learned(kind) and usable(a, hands, s) else null)
 	return out
 
 
@@ -234,15 +235,16 @@ static func _combat_shares(a: int, b: int, c: int, d: int) -> Array[int]:
 	return [a * 1000 / total, b * 1000 / total, c * 1000 / total, d * 1000 / total]
 
 
-## Up to `count` of `skills` that `hands` can use, those not in `taken`
+## Up to `count` of `skills` that `hands` can use (and `s` has unlocked), those not in `taken`
 ## first, then the taken ones; padded with nulls.
-static func _equip(skills: Array[ActionData], count: int, hands: Array, taken: Array) -> Array[ActionData]:
+static func _equip(skills: Array[ActionData], count: int, hands: Array, taken: Array,
+		s: FighterStats = null) -> Array[ActionData]:
 	var out: Array[ActionData] = []
 	for pass_taken in [false, true]:
 		for a in skills:
 			if out.size() >= count:
 				break
-			if (a in taken) == pass_taken and a not in out and usable(a, hands):
+			if (a in taken) == pass_taken and a not in out and usable(a, hands, s):
 				out.append(a)
 	out.resize(count)
 	return out
@@ -257,8 +259,11 @@ static func hands(p: FighterStats, set: int) -> Array:
 
 
 ## Whether `hands` (weapons, nulls allowed) can use Skill `a`: a Neutral one
-## always, a typed one with a weapon of its type.
-static func usable(a: ActionData, hands: Array) -> bool:
+## always, a typed one with a weapon of its type. With `s`, a Skill whose
+## requirements `s` doesn't meet is locked (learned early from an offer).
+static func usable(a: ActionData, hands: Array, s: FighterStats = null) -> bool:
+	if s and not a.requirements_met(s):
+		return false
 	if a.required_class == ActionData.WeaponClass.NONE:
 		return true
 	for w in hands:

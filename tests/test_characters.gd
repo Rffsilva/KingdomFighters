@@ -45,10 +45,24 @@ func _stats(strength: int, intelligence: int, spirit := 0, endurance := 0) -> Fi
 
 func _test_weight() -> void:
 	var s := _stats(20, 5)
-	# The character's points in the stats the Skill requires, added up.
+	# Met: the character's points in the stats the Skill requires, added up.
 	_check(SkillOffers.weight(_skill(10, 5), s) == 25, "Str / Int Skill weighs Str + Int")
-	_check(SkillOffers.weight(_skill(45, 0), s) == 20, "Str Skill weighs Str, whatever it requires")
-	_check(SkillOffers.weight(_skill(0, 0, 10), s) == 0, "Spirit Skill weighs 0 without Spirit")
+	_check(SkillOffers.weight(_skill(10, 0), s) == 20, "Str Skill weighs Str")
+	_check(SkillOffers.weight(_skill(0, 0, 10), s) == 0, "Spirit Skill: 10 short, out")
+	# The raffle (2026-10-18): minus 2 tickets per missing point, up to 9 short.
+	_check(SkillOffers.weight(_skill(0, 30), _stats(0, 21)) == 3, "Int 21 for an Int 30 Skill: 21 - 18 = 3")
+	_check(SkillOffers.weight(_skill(0, 31), _stats(0, 21)) == 0, "Int 21 for an Int 31 Skill: 10 short, out")
+	_check(SkillOffers.weight(_skill(0, 24), _stats(0, 15)) == 0, "Int 15 for an Int 24 Skill: 15 - 18, no tickets")
+	# Two stats: the missing points add up (2 + 5 = 7 short).
+	var two := _skill(20, 20)
+	_check(SkillOffers.missing_points(two, _stats(18, 15)) == 7, "Str 18 / Int 15: 7 short of Str 20 / Int 20")
+	_check(SkillOffers.weight(two, _stats(18, 15)) == 33 - 14, "Str 18 / Int 15: 33 - 14 tickets")
+	_check(SkillOffers.weight(two, _stats(15, 15)) == 0, "Str 15 / Int 15: 10 short, out")
+	# The window and the penalty are data.
+	var rules := StatRules.new()
+	rules.offer_lookahead_points = 12
+	rules.offer_missing_point_penalty = 1
+	_check(SkillOffers.weight(_skill(0, 31), _stats(0, 21), rules) == 11, "lookahead 12, penalty 1: 21 - 10")
 
 
 func _test_ranges() -> void:
@@ -81,11 +95,11 @@ func _test_roll() -> void:
 		for skill in offer:
 			distinct[skill] = true
 			_check(SkillOffers.weight(skill, strong) > 0, "%s shares a stat" % skill.display_name)
-			_check(skill.requirements_met(strong), "%s's requirements are met" % skill.display_name)
+			_check(SkillOffers.missing_points(skill, strong) <= 9, "%s is at most 9 points away" % skill.display_name)
 		_check(distinct.size() == offer.size(), "no Skill twice in one offer")
-	# Only Skills whose requirements are met are offered: Str 10 meets Ground
-	# Slam and Stomp (Str 10) only, next to the Neutral body Skills, which
-	# require nothing.
+	# Str 10 meets Ground Slam and Stomp (Str 10); a Str 14 Skill is 4 short
+	# (10 - 8 = 2 tickets), a Str 15 one 5 short (no tickets), so with Str 10
+	# only Strength Skills up to 14 can be drawn, next to the body Skills.
 	var s := _stats(10, 0)
 	var with_needs: Array[ActionData] = []
 	for skill in CATALOG.specials:
@@ -93,11 +107,11 @@ func _test_roll() -> void:
 			with_needs.append(skill)
 	var offer := SkillOffers.roll(with_needs, s, known, 3, rng)
 	var names := offer.map(func(a): return a.display_name)
-	_check(offer.size() == 2 and "Ground Slam" in names and "Stomp" in names,
-		"only Skills with their requirements met (%s)" % [names])
-	for n in 20:
-		for skill in SkillOffers.roll(CATALOG.specials, s, known, 3, rng):
-			_check(skill.requirements_met(s), "%s's requirements are met at Str 10" % skill.display_name)
+	_check("Ground Slam" in names and "Stomp" in names, "Ground Slam and Stomp offered at Str 10 (%s)" % [names])
+	for skill in SkillOffers.candidates(with_needs, s, known):
+		_check(skill.requires_strength <= 14 and skill.requires_intelligence + skill.requires_precision
+			+ skill.requires_spirit + skill.requires_dexterity == 0,
+			"%s can be drawn at Str 10 (needs %s)" % [skill.display_name, skill.requirements_text()])
 	# Known Skills aren't offered again.
 	var ground_slam: ActionData = offer[names.find("Ground Slam")]
 	known.append(ground_slam)
@@ -250,7 +264,7 @@ func _test_gear() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
 	c.level = 30
-	c.stats = [40, 40, 20, 0, 0, 0, 45]
+	c.stats = [40, 40, 20, 5, 0, 0, 45]
 	var club: WeaponData = load("res://data/weapons/club/club.tres")
 	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
 	var hammer: WeaponData = load("res://data/weapons/war_hammer/war_hammer.tres")
@@ -281,6 +295,15 @@ func _test_gear() -> void:
 	var weak := CharacterSheet.from_dict(c.to_dict())
 	weak.stats = [0, 40, 20, 0, 0, 0, 0]
 	_check(weak.to_preset(CATALOG.presets, PLAYER).weapon_2 == null, "War Hammer needs Strength")
+	# A Skill learned before its requirements are met stays locked until they are.
+	var early := CharacterSheet.from_dict(c.to_dict())
+	early.stats[3] = fireball.requires_spirit - 1
+	_check(not CharacterSheet.usable(fireball, [wand], early.fighter_stats()), "Fireball locked one point short")
+	_check(fireball not in early.to_preset(CATALOG.presets, PLAYER).specials, "a locked Skill isn't equipped")
+	early.skills_chosen = false
+	_check(fireball not in early.to_preset(CATALOG.presets, PLAYER).specials, "nor equipped automatically")
+	early.stats[3] = fireball.requires_spirit
+	_check(fireball in early.to_preset(CATALOG.presets, PLAYER).specials, "unlocked once its requirements are met")
 	# The code carries the armor and each set's Skills.
 	var back := CharacterSheet.from_code(c.to_code(), r)
 	_check(back.armor == c.armor and back.armor_chosen, "code: armor")
@@ -427,7 +450,8 @@ func _test_screen() -> void:
 			screen._after_stats()
 		elif screen._page == Screen.Page.OFFER:
 			for a in screen._offer:
-				_check(a.requirements_met(screen._draft.fighter_stats()), "offered %s is usable" % a.display_name)
+				_check(SkillOffers.weight(a, screen._draft.fighter_stats(), screen.rules) > 0,
+					"offered %s has raffle tickets" % a.display_name)
 			screen._picked(screen._offer[0] if not screen._offer.is_empty() else null)
 		else:
 			break

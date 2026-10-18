@@ -149,7 +149,9 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 | `stat_points_per_level` | 5 | Per level past 1. |
 | `health_per_level`, `mana_per_level`, `stamina_per_level`, `carry_capacity_per_level` | 16, 1, 1, 1 | Added per level past 1. |
 | `base_carry_capacity` | 20 | Carry capacity at level 1 with no Carry Weight. |
-| `free_skill_weight` | 1 | A level-up offer weight of a Skill with no requirements (the Neutral body Skills); see [skills.md](../design/skills.md#the-offer-roll-decided-2026-10-16-built-on-the-characters-screen). |
+| `free_skill_weight` | 1 | The raffle tickets of a Skill with no requirements (the Neutral body Skills); see [skills.md](../design/skills.md#the-offer-raffle-decided-2026-10-16-reworked-2026-10-18-built-on-the-characters-screen). |
+| `offer_lookahead_points` | 9 | A Skill can be offered while the character is at most this many stat points short of its requirements (all its stats added up). |
+| `offer_missing_point_penalty` | 2 | Raffle tickets a Skill loses per point the character is short of its requirements. |
 | `two_handed_scaling_percent` | 120 | Two-handed weapons get this percent of their scaling bonus (+20%). |
 | `dual_wield_bonus_percent` | 0 | Extra damage, in percent, when a Skill uses both hands (the parked dual wielding bonus). |
 | `melee_bonus_milli_per_point` | 125 | Strength: flat damage added to the base of melee hits (before the attack percent and scaling), in thousandths per effective point (+0.125). Only Melee weapons (their attacks and the Melee Skills they power); not other weapons, Neutral Skills, spells or projectiles. |
