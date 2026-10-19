@@ -540,7 +540,7 @@ func _draw_markers() -> void:
 	var m: Variant = runner.marker()
 	if m == null:
 		return
-	var center := view.to_screen(m * CombatSim.UNITS_PER_PX)
+	var center := view.position + view.to_screen(m * CombatSim.UNITS_PER_PX)
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 200.0)
 	var r := float(TutorialRunner.MARKER_PX)
 	_markers.draw_set_transform(center, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
