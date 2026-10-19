@@ -15,6 +15,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 ## Each action's effect look: its damage type (colors) and the shape of its
 ## projectile, strike or area (see docs/design/art-style.md).
 const BuffIcons := preload("res://scripts/game/buff_icons.gd")
+const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## Frames an impact burst stays on screen.
 const IMPACT_LIFE := 12
@@ -99,6 +100,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	position.y = TouchControls.top_margin(get_viewport_rect().size)
 	_update_floor()
 	queue_redraw()
 
@@ -219,6 +221,9 @@ func to_screen(p: Vector2i) -> Vector2:
 func _draw() -> void:
 	if sim == null:
 		return
+	if position.y > 0.0:
+		# The strip above the game (see TouchControls.top_margin).
+		draw_rect(Rect2(0, -position.y, get_viewport_rect().size.x, position.y), STYLE.ink)
 	_draw_embers(get_viewport_rect().size)
 	var order := range(sim.fighters.size())
 	order.sort_custom(func(a, b): return sim.fighters[a].pos.y < sim.fighters[b].pos.y)

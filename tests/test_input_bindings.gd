@@ -26,6 +26,7 @@ func _init() -> void:
 		test_dpad_moves,
 		test_touch_has_every_action,
 		test_touch_layouts_dont_overlap,
+		test_ios_portrait_keeps_the_game_out_of_the_blur,
 		test_controller_reads_only_its_device,
 		test_versus_sides,
 		test_versus_main_picks_for_ai,
@@ -193,6 +194,14 @@ func test_touch_layouts_dont_overlap() -> void:
 				var c: Array = buttons[j][layout[0]]
 				_check(a[0].distance_to(c[0]) >= a[1] + c[1], "%s %s and %s apart" % [layout[0],
 					buttons[i].action, buttons[j].action])
+
+
+func test_ios_portrait_keeps_the_game_out_of_the_blur() -> void:
+	var phone := Vector2(1280, 2783)
+	var margin := TouchControls.top_margin(phone, true)
+	_check(margin >= 140.0, "iOS portrait: the game sits below the strip Safari blurs")
+	_check(TouchControls.top_margin(phone, false) == 0.0, "elsewhere the game stays at the top")
+	_check(TouchControls.top_margin(Vector2(1280, 720), true) == 0.0, "iOS landscape: no margin")
 
 
 func test_every_action_has_defaults() -> void:

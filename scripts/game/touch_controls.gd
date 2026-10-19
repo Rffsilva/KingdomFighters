@@ -63,6 +63,10 @@ const PORT_BOX := Vector2(1280, 1000)
 const PORT_MIN_SCALE := 0.5
 const PORT_MAX_SCALE := 1.0
 const PORT_BOX_ANCHOR := 0.45
+## Portrait on an iPhone: Safari blurs the top of the page under the status
+## bar, so the game moves down by this share of the screen's width and the
+## blurred strip stays empty.
+const IOS_TOP_MARGIN := 0.12
 
 var bindings: InputBindings
 ## The match being played, to name the buttons after the player's loadout.
@@ -143,6 +147,14 @@ static func fit_screen(root: Window) -> void:
 		root.set_deferred("content_scale_aspect", aspect)
 
 
+## How far down the game sits: in portrait on iOS, below the strip Safari
+## blurs; elsewhere at the very top.
+static func top_margin(view_size: Vector2, ios := OS.has_feature("web_ios")) -> float:
+	if not ios or not is_portrait(view_size):
+		return 0.0
+	return roundf(view_size.x * IOS_TOP_MARGIN)
+
+
 ## Places the buttons and stick for the view's shape.
 func _layout() -> void:
 	var view := get_viewport_rect().size
@@ -150,7 +162,8 @@ func _layout() -> void:
 	_centers.clear()
 	_radii.clear()
 	if _portrait:
-		_panel = Rect2(0, VIEW.y, view.x, view.y - VIEW.y)
+		var top := top_margin(view)
+		_panel = Rect2(0, top + VIEW.y, view.x, view.y - top - VIEW.y)
 		var scale := clampf(minf(_panel.size.x / PORT_BOX.x, _panel.size.y / PORT_BOX.y),
 			PORT_MIN_SCALE, PORT_MAX_SCALE)
 		var box := PORT_BOX * scale
