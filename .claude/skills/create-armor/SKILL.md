@@ -1,6 +1,6 @@
 ---
 name: create-armor
-description: Create new armor for Kingdom Fighters, a single piece (helm, gloves, chest or pants, e.g. a boss helmet) or a whole set, from a plain description or an archetype (Barbarian Plate, Wizard Arcane, ...), with armor type, requirement, defense or Barrier, weight, rarity, placeholder art layered on the paper-doll sprite, Training Room Character tab entries, tests and docs. Use this whenever the user wants to add, design or make armor, a helmet, gloves, a chestpiece, pants, an armor set, or any wearable gear, even if they just describe a look or a material ("chainmail", "a knight's helm from the first boss", "a heavier Wizard robe with more Barrier").
+description: Create new armor for Kingdom Fighters, a single piece (helm, gloves, chest or pants, e.g. a boss helmet) or a whole set, from a plain description or an archetype (Barbarian Plate, Wizard Arcane, ...), with armor type, requirement, defense or Barrier, weight, rarity, low-poly art layered on the paper-doll sprite, Training Room Character tab entries, tests and docs. Use this whenever the user wants to add, design or make armor, a helmet, gloves, a chestpiece, pants, an armor set, or any wearable gear, even if they just describe a look or a material ("chainmail", "a knight's helm from the first boss", "a heavier Wizard robe with more Barrier").
 ---
 
 # New Armor
@@ -40,13 +40,13 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 - **Id = art folder**: `art/armor/<armor id>/`. Ids are unique across all armor (`chain_coif`, `bandit_king_crown`).
 
 ## Art
-Add drawing functions to `tools/gen_placeholder_art.py`, following `draw_cap`, `draw_jerkin`, `draw_gloves` and `draw_trousers`:
-- **Helm** → `head_<dir>.png` for S, SE, E, NE, N (68×56; wider or taller gear like horns or a tall hat uses a bigger canvas with the same bottom and center, see `draw_horned_helm`). An open helm leaves the face visible; a full helm covers it.
-- **Chest** → `body_<dir>.png` for the 5 directions (76×42; use `torso_shapes()` so it follows the wide body).
-- **Gloves** → one `arm.png` (18×23, shoulder at the top). Usually only the hand and forearm.
-- **Pants** → `legs_<dir>_<frame>.png` for the 5 directions × 5 frames (0 standing, 1 to 4 walking; 56×24). Reuse `legs_of()` and `foot_y()` so they move with the legs.
+Armor is low poly (see `docs/design/art-style.md#low-poly-2026-10-21`). Add a builder to `tools/lowpoly/armor.py` and an entry in its `SETS` (slot → art folder, builder), following the sets there:
+- **Helm** → a mesh around the skull (`helm_shell()`, `on_skull()`, `hz()` for heights on the head). If it covers the hair, add its folder to `HIDE_HAIR` and to `hair_hidden_by` in `art/human/rig.tres`.
+- **Chest** → a mesh around the torso (`torso()` with a pad, `torso_band()`, `pauldron()`, `cape()`, `skirt()`, `front()` for things on the chest).
+- **Gloves** → the arm hanging from the shoulder at the origin (`arm_sleeve()`, `forearm()`, `cuff()`, `fist()` with a grow).
+- **Pants** → `legs_piece(frame, per_leg, hips)`: `per_leg(side)` gives the thigh, shin and foot at rest (`thigh_tube()`, `shin_tube()`, `boot_mesh()`), posed for each walk frame.
 
-Armor is a transparent layer drawn over the base part. Leave the rest of the canvas empty so the base shows through, and don't extend outside the part. Give each material its own colors (define them at the top of the file next to `LEATHER`).
+Run `python3 tools/gen_lowpoly_art.py <set>` (only that set) and `godot --headless --path . --import`. The base body hides the armor where it is in front, so leave nothing to cut by hand. Look at it with `tools/art_shots.gd` (under `xvfb-run`, see its header) and check the other generated files didn't change (`git status art/`). Give each material its own color at the top of `armor.py`.
 
 ## Tests to add
 - The pieces' stats (like `test_leather_set_stats`): slot, rarity, defense, weight. For a set: its total defense.

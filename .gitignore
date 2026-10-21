@@ -13,3 +13,4 @@
 # Claude Code agent worktrees
 .claude/worktrees/
 __pycache__/
+__pycache__/
