@@ -39,7 +39,7 @@ damage_types = {
 &"twin_fangs_second": &"pierce", &"arrow_storm": &"pierce", &"gale_arrow": &"pierce", &"hunts_end": &"pierce",
 &"hunts_end_volley": &"pierce", &"hunts_end_finisher": &"pierce", &"deadeye": &"pierce", &"arrow_eclipse": &"pierce",
 &"penitent_lash_light": &"slash", &"penitent_lash_medium": &"slash", &"penitent_lash_heavy": &"holy", &"sunward_seal_light": &"holy",
-&"sunward_seal_medium": &"holy", &"sunward_seal_heavy": &"holy", &"last_rite_sceptre_light": &"blunt", &"last_rite_sceptre_medium": &"holy",
+&"sunward_seal_medium": &"holy", &"sunward_seal_heavy": &"holy", &"sunward_seal_counter": &"holy", &"last_rite_sceptre_light": &"blunt", &"last_rite_sceptre_medium": &"holy",
 &"last_rite_sceptre_heavy": &"holy", &"lumen_shard": &"holy", &"chains_of_penance": &"holy", &"mending_benediction": &"holy",
 &"aegis_of_faith": &"holy", &"consecrated_ground": &"holy", &"sacred_rebuke": &"holy", &"pillar_of_judgment": &"holy",
 &"miracle_of_mending": &"holy", &"flagellants_fury": &"holy", &"flagellants_fury_finisher": &"holy", &"ray_of_absolution": &"holy",
@@ -727,7 +727,7 @@ area_shapes = {
 &"blade_tempest": &"spin"
 }
 melee_shapes = {
-&"tiger_knuckle": &"fist", &"flying_knee": &"knee", &"headbutt": &"crash", &"axe_kick": &"kick",
+&"sunward_seal_counter": &"palm", &"tiger_knuckle": &"fist", &"flying_knee": &"knee", &"headbutt": &"crash", &"axe_kick": &"kick",
 &"somersault_kick": &"kick", &"hundred_hand_slap": &"palm", &"hundred_hand_slap_finisher": &"palm", &"giant_swing": &"crash",
 &"lightning_legs": &"kick", &"lightning_legs_finisher": &"kick", &"pressure_points": &"fist", &"pressure_points_finisher": &"palm",
 &"meteor_drop_kick": &"kick", &"raging_demon": &"crash", &"raging_demon_finisher": &"fist", &"one_inch_finale": &"fist",
@@ -818,4 +818,8 @@ status_types = {
 &"chilled": &"ice", &"rooted": &"nature", &"burning": &"fire", &"poisoned": &"nature",
 &"bleeding": &"rage", &"staggered": &"blunt", &"bound": &"holy",
 &"winded": &"blunt", &"dazed": &"holy"
+}
+defense_shapes = {
+&"kestrel_knives_parry": &"flash", &"ironleaf_shuriken_parry": &"flash", &"moonring_chakram_parry": &"flash",
+&"nightfang_kunai_parry": &"flash", &"catalyst_parry": &"bubble", &"sunward_seal_guard": &"holy"
 }

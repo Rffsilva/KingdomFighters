@@ -395,8 +395,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 	var top := feet - Vector2(0, _painter.head_top())
 	if f.is_parrying():
-		var mid := feet - Vector2(0, _painter.head_top() * 0.55)
-		draw_arc(mid, _painter.head_top() * 0.6, 0.0, TAU, 32, STYLE.parry, 4.0)
+		_draw_parry(f, feet)
 	_draw_block_arc(f, feet)
 
 	var bar := Rect2(top + Vector2(-28, -10), Vector2(56, 6))
@@ -409,18 +408,68 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		draw_rect(shield, STYLE.barrier)
 
 
+## While parrying: a ring around the fighter, shaped by the parry's look
+## (art/style/effects.tres): plain, the improved parry's yellow flash (a
+## crackling ring with sparks) or the magic parry's purple bubble.
+func _draw_parry(f: FighterState, feet: Vector2) -> void:
+	var mid := feet - Vector2(0, _painter.head_top() * 0.55)
+	var r := _painter.head_top() * 0.6
+	match LOOKS.defense_shape(f.action.id):
+		&"flash":
+			# Bright for its first frames, then a flickering ring with sparks.
+			var fresh := f.action_tick - f.action.startup < 3
+			draw_circle(mid, r, Color(STYLE.parry_flash, 0.35 if fresh else 0.12))
+			draw_arc(mid, r, 0.0, TAU, 32, STYLE.parry_flash, 5.0 if fresh else 3.0)
+			for k in 4:
+				var a := TAU * k / 4.0 + sim.tick * 0.3
+				var at := mid + Vector2(cos(a), sin(a)) * r
+				_draw_bolt(at, at + Vector2(cos(a), sin(a)) * 12.0, STYLE.parry_flash, 2.0, sim.tick + k)
+		&"bubble":
+			# A wobbling bubble with a highlight.
+			var wobble := sin(sim.tick * 0.35) * 2.0
+			draw_circle(mid, r + 4.0 + wobble, Color(STYLE.parry_magic, 0.22))
+			draw_arc(mid, r + 4.0 + wobble, 0.0, TAU, 32, STYLE.parry_magic, 3.0)
+			draw_arc(mid + Vector2(-r * 0.3, -r * 0.3), r * 0.45, PI * 1.05, PI * 1.45, 8,
+				Color(1, 1, 1, 0.6), 2.0)
+		_:
+			draw_arc(mid, r, 0.0, TAU, 32, STYLE.parry, 4.0)
+
+
 ## While blocking: an arc on the ground over the directions the block covers.
+## The holy block also raises a golden ward of light in front of the fighter.
 func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
 	var block := f.current_block()
 	if block == null:
 		return
+	var holy := LOOKS.defense_shape(block.id) == &"holy"
+	var color: Color = STYLE.damage_type_colors[&"holy"][0] if holy else STYLE.parry
 	var facing := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
 	var half := (block.block_arc + 0.5) * TAU / Facing.COUNT
 	var points := PackedVector2Array()
 	for k in 13:
 		var dir := facing.rotated(lerpf(-half, half, k / 12.0)) * 30.0
 		points.append(feet + Vector2(dir.x, dir.y * Y_SCALE))
-	draw_polyline(points, STYLE.parry, 4.0)
+	draw_polyline(points, color, 4.0)
+	if holy:
+		_draw_holy_ward(points, feet, facing)
+
+
+## The holy block's ward: pale columns of light rising from the block's arc
+## and a radiant sun sigil held up in front of the fighter, its rays turning.
+func _draw_holy_ward(arc: PackedVector2Array, feet: Vector2, facing: Vector2) -> void:
+	var colors: Array = STYLE.damage_type_colors[&"holy"]
+	var height := _painter.head_top()
+	for k in range(0, arc.size(), 2):
+		var shimmer := 0.3 + 0.25 * sin(sim.tick * 0.2 + k)
+		draw_line(arc[k], arc[k] - Vector2(0, height * 0.7), Color(colors[1], shimmer), 2.0)
+	var sun := feet + Vector2(facing.x, facing.y * Y_SCALE) * 26.0 - Vector2(0, height * 0.5)
+	draw_circle(sun, 24.0, Color(colors[0], 0.22))
+	draw_arc(sun, 16.0, 0.0, TAU, 24, colors[0], 3.0)
+	for k in 8:
+		var a := TAU * k / 8.0 + sim.tick * 0.05
+		var ray := Vector2(cos(a), sin(a))
+		draw_line(sun + ray * 19.0, sun + ray * (26.0 if k % 2 == 0 else 23.0), colors[0], 2.5)
+	draw_circle(sun, 7.0 + sin(sim.tick * 0.25), colors[1])
 
 
 ## An area attack around its user, shaped by its look (art/style/effects.tres):

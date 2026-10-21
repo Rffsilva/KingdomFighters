@@ -185,6 +185,7 @@ attack_motions = {
 &"sunward_seal_light": "seal_spark",
 &"sunward_seal_medium": "burst",
 &"sunward_seal_heavy": "seal_column",
+&"sunward_seal_counter": "palm_strike",
 &"last_rite_sceptre_light": "sceptre_knock",
 &"last_rite_sceptre_medium": "sceptre_flash",
 &"last_rite_sceptre_heavy": "sceptre_orb",

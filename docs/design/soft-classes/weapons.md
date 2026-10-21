@@ -69,7 +69,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 - **Replaced** (2026-10-14): both hands combine as a **stat-weighted average**, not a sum (see "Damage and scaling" above). Built.
 - **Later**: dual wielding may get its own advantage, e.g. **+20% damage** when a weapon is dual wielded (see [decisions.md](../../decisions.md#later)).
 
-Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks (RB, LB, RT) and 1 defense (LT: a parry, or a block for shields), and there are 2 weapon sets (see [equipment-and-loot.md](../equipment-and-loot.md)).
+Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks (RB, LB, RT) and 1 defense (LT: a parry, or a block for shields and Seals), and there are 2 weapon sets (see [equipment-and-loot.md](../equipment-and-loot.md)).
 
 ## Weapon families
 
@@ -168,7 +168,7 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 
 **Catalysts**
 - **Types**: Magic. **One-handed**. **Base damage**: 5.
-- **Move set**: **every attack is magic, slow to attack.** Built: light Focus Pulse (a short bolt), medium Arcane Burst (all around), heavy Mana Lance. **Proposed**: LT a parry.
+- **Move set**: **every attack is magic, slow to attack.** Built: light Focus Pulse (a short bolt), medium Arcane Burst (all around), heavy Mana Lance. LT the **magic parry** (decided 2026-10-21, see [combat.md](../combat.md#defense-parry-and-block-lt)).
 
 ### Precision (Ranger)
 **Crossbows**
@@ -179,12 +179,12 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 **Throwing Weapons** (replaced the Rapiers, decided 2026-10-21: the user, "since all the attacks of the fencer are now ranged", renamed the Fencer the Ranger and swapped its blade for throwing weapons)
 - **Types**: Ranged. **One-handed**. **Base damage**: 15.
 - **Family** (decided 2026-10-21, the user: "throwing knifes, chakrams, shurikens and kunais. Since gladiators already throw halberds and axes"): **throwing knives, chakrams, shurikens and kunai**; no throwing axes or javelins (the Gladiator's Axes and Halberds are thrown already).
-- **Move set** (**Proposed**): **quick throws, shorter-flying than bows and crossbows**, every throw one projectile (one hit) with a melee hitbox at the button's range and no step-in; LT a parry 3 / 9 / 7. Unlike other families, **each kind has its own move set** (Claude's call, 2026-10-21, so the four throw differently):
+- **Move set** (**Proposed**): **quick throws, shorter-flying than bows and crossbows**, every throw one projectile (one hit) with a melee hitbox at the button's range and no step-in; LT the **improved parry** 1 / 11 / 7 (decided 2026-10-21, see [combat.md](../combat.md#defense-parry-and-block-lt)). Unlike other families, **each kind has its own move set** (Claude's call, 2026-10-21, so the four throw differently):
   - **Throwing knives**: the all-rounder. Light a flicked knife, medium a wide fan of blades, heavy a spinning hurl that knocks back.
   - **Shurikens**: the fastest and lightest. Small, quick stars (light SF 5), a big shuriken for the heavy.
   - **Chakrams**: slow and wide. Rings with the widest projectiles (radius 14 / 22 / 30), 3 active frames, the most damage and knockback, short flights.
   - **Kunai**: a stab and a chain. The light is a melee stab that steps in, the medium a long fast throw, the heavy a chained kunai that **pulls the target in**.
-- **Built** (2026-10-21): **Kestrel Throwing Knives** (the Ranger preset; Flick Knife, Knife Fan, Spinning Hurl, Knife Parry in `data/weapons/kestrel_knives/`), **Ironleaf Shuriken** (Flick Star, Star Volley, Great Shuriken; weight 2), **Moonring Chakram** (Ring Toss, Wide Arc, Reaping Ring; weight 4), **Nightfang Kunai** (Kunai Stab, Kunai Throw, Chain Kunai; weight 3).
+- **Built** (2026-10-21): **Kestrel Throwing Knives** (the Ranger preset; Flick Knife, Knife Fan, Spinning Hurl, Improved Parry in `data/weapons/kestrel_knives/`), **Ironleaf Shuriken** (Flick Star, Star Volley, Great Shuriken; weight 2), **Moonring Chakram** (Ring Toss, Wide Arc, Reaping Ring; weight 4), **Nightfang Kunai** (Kunai Stab, Kunai Throw, Chain Kunai; weight 3).
 
 **Bows**
 - **Types**: Ranged. **Two-handed**. **Base damage**: 18.
@@ -199,8 +199,8 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 
 **Seals** (one-handed, the heavy Holy scaling one, decided 2026-10-15)
 - **Types**: Holy. **One-handed**. **Base damage**: 10; **the highest Holy scaling** of the Cleric's weapons.
-- **Move set** (**Proposed**): every attack is a spell, slow like the Catalyst: light a quick spark, medium a burst of light around the user, heavy a column of light at mid range; LT a parry.
-- Built: **Sunward Seal** (2026-10-15, Cleric preset; Holy: Spirit 120, weight 1): Sacred Spark, Radiant Burst, Column of Light (90 px ahead), Seal Parry.
+- **Move set** (**Proposed**): every attack is a spell, slow like the Catalyst: light a quick spark, medium a burst of light around the user, heavy a column of light at mid range; LT the **holy block** (decided 2026-10-21, see [combat.md](../combat.md#defense-parry-and-block-lt)).
+- Built: **Sunward Seal** (2026-10-15, Cleric preset; Holy: Spirit 120, weight 1): Sacred Spark, Radiant Burst, Column of Light (90 px ahead), Holy Block (and its Holy Counter).
 
 **Ceremonial Whips** (one-handed, the attack-oriented one, decided 2026-10-15)
 - **Types**: Holy. **One-handed**. **Base damage**: 10, with **the lowest Holy scaling** of the Cleric's weapons.

@@ -22,7 +22,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 ## Move set (shared by every Seal)
 
-- **Proposed**: every attack is a spell, slow like the Catalyst: light a quick spark, medium a burst of light around the user, heavy a column of light at mid range; LT a parry.
+- **Proposed**: every attack is a spell, slow like the Catalyst: light a quick spark, medium a burst of light around the user, heavy a column of light at mid range. **Decided** (2026-10-21): LT the **holy block**, the Round Shield's block numbers with a golden ward of light (`defense_shapes` `holy`), its guard counter the Holy Counter (built with the Sunward Seal: `guard.tres`, `counter.tres`).
 
 **Not built yet.** The first Seal builds the family's move set in `data/weapons/<its id>/` (see "The move set" in weapon-classes.md); every later Seal reuses those files. Start from the Catalyst (`data/weapons/catalyst/`, every attack magic); the column is a projectile with `speed = 0` placed by `spawn_distance`. Propose the frame data and wait for the OK before building.
 

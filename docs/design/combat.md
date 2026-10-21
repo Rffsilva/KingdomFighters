@@ -45,13 +45,16 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 - **Proposed** Fists values: light pushes back 8 px, the hook (medium) 12 px, and the heavy **pulls in** 10 px. This keeps light → light → light (light, hook, heavy) connecting, and leaves the target at point blank after the heavy for the heavy → light link.
 
 ## Defense: Parry and Block (LT)
-- **Parry is the defense of every weapon. Shields block instead.**
+- **Parry is the defense of every weapon. Shields and Seals block instead.**
 - Defending successfully negates the damage and puts the defender in **blockstun instead of hitstun**, as in fighting games.
 - **Parry**: SF, then a **fixed AF window that depends on the weapon**, then RF. During its AF, a parry counts as a block. Costs a fixed amount of Stamina.
   - Example: `2 / 10 / 4`, costing 10 Stamina.
 - **A successful parry makes the parrier immune for 10 frames after its blockstun** (a variable), so they can **counter out of the parry**: attacks landing in those frames pass through, and the counter can't be traded. There is **no immunity during the blockstun itself**, so attacks that are safe on parry stay safe. The immunity stays on if the parrier starts an attack, and shows as the same white tint as dodge i-frames.
 - **The parry counter** (decided 2026-10-18): for **5 frames after a parry** (counted after the hit freeze; `SimConfig.parry_counter_frames`), the medium attack cancels the parry's blockstun, like the shield's guard counter. It is the weapon's own medium, gatlings like it, and is **invulnerable through its SF** (the parry immunity is cut to its SF), like the guard counter. Any counter out of a parry or a block is invulnerable during its startup.
-- **Block (shields)**: shields **block instead of parrying** (no parry window). A block is **SF, then AF, then RF**:
+- **Improved parry (Throwing Weapons)** (decided 2026-10-21): **1 frame of SF**; the SF frames saved from the weapon's parry become extra AF, so the parry lasts as long. The Throwing Weapons' parry went from `3 / 9 / 7` to `1 / 11 / 7`. Drawn as a yellow flash.
+- **Magic parry (Catalysts)** (decided 2026-10-21): the parry's SF, but **only 2 frames of RF**; the RF frames saved become extra AF. The Catalyst Parry went from `3 / 9 / 6` to `3 / 13 / 2`. Drawn as a purple bubble.
+- Both are parries like any other: the parry immunity and the parry counter work the same.
+- **Block (shields and Seals)**: shields **block instead of parrying** (no parry window). A block is **SF, then AF, then RF**:
   - **AF** is the block's **minimum** length. **Holding the button keeps the block up past it**; letting go starts the RF. Shields have a **heavier RF than a parry**, so dropping a block carelessly is punishable.
   - The block is **directional**: it only stops attacks from the front (the facing and one direction to each side, 3 of the 8 directions; a variable per shield). Hits from the sides or behind land.
   - **The defender can turn while blocking, but not move.**
@@ -64,6 +67,7 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
     Each shield is self-contained: its block carries its counter and its window. Outside the window, LB is the normal shield bash.
   - **The guard counter is the medium attack out of the blockstun**: it gatlings like the medium (LB again → the heavy) and its invulnerability only covers its SF, so the attacker can still **parry the counter** and punish it: blocking doesn't make the defender untouchable.
   - Example (Round Shield): `3 / 10+ / 16`, costing 8 Stamina + 12 per second held past the AF; guard cancel window 5 frames; Shield Counter `10 / 4 / 14`, reaching as far as the Shield Bash (135 px).
+- **Holy block (Seals)** (decided 2026-10-21): a Seal blocks instead of parrying, with the Round Shield's block exactly (`3 / 10+ / 16`, 8 Stamina + 12 per second, arc 1, guard cancel 5 frames). Only the look differs: a golden ward of light rises from the block's arc. Its guard counter, the **Holy Counter**, is the Shield Counter's numbers as a holy palm strike (holy scaling).
 - **Some shields allow attacking while blocking.** This is why the Ultimate is on RB + LB, which never overlaps with holding block (LT).
 - SF, AF and RF of parries and blocks depend on the weapon or shield, and are **not** affected by Dexterity.
 - **Shield trade-off**: a shield gives the safer, sustained block but takes the off-hand slot.

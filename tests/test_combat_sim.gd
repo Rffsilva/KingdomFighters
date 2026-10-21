@@ -33,6 +33,18 @@ const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer
 const GREATMAUL: WeaponData = preload("res://data/weapons/greatmaul/greatmaul.tres")
 const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
 const CATALYST: WeaponData = preload("res://data/weapons/catalyst/catalyst.tres")
+const SEAL: WeaponData = preload("res://data/weapons/sunward_seal/sunward_seal.tres")
+## The Throwing Weapons, one per kind: each has the improved parry.
+const THROWING_WEAPONS: Array[WeaponData] = [
+	preload("res://data/weapons/kestrel_knives/kestrel_knives.tres"),
+	preload("res://data/weapons/ironleaf_shuriken/ironleaf_shuriken.tres"),
+	preload("res://data/weapons/moonring_chakram/moonring_chakram.tres"),
+	preload("res://data/weapons/nightfang_kunai/nightfang_kunai.tres"),
+]
+## The parry the improved and magic parries were made from (2026-10-21):
+## the Throwing Weapons' 3 / 9 / 7 and the Catalyst's 3 / 9 / 6.
+const THROWING_PARRY_BEFORE := [3, 9, 7]
+const CATALYST_PARRY_BEFORE := [3, 9, 6]
 const BLINK: ActionData = preload("res://data/specials/blink.tres")
 const WAR_CRY: ActionData = preload("res://data/specials/war_cry.tres")
 const BONE_CRUSHER: ActionData = preload("res://data/supers/bone_crusher.tres")
@@ -227,6 +239,13 @@ func _init() -> void:
 		test_block_stops_hits_from_the_front,
 		test_block_does_not_stop_hits_from_behind,
 		test_shield_block_does_not_parry,
+		test_improved_parry_frames,
+		test_improved_parry_catches_earlier,
+		test_magic_parry_frames,
+		test_magic_parry_recovers_fast,
+		test_parry_counter_out_of_improved_and_magic_parries,
+		test_holy_block_is_the_shield_block,
+		test_holy_counter_in_the_window,
 		test_can_turn_but_not_move_while_blocking,
 		test_block_resumes_after_blockstun_when_held,
 		test_letting_go_in_blockstun_goes_to_rf,
@@ -1504,8 +1523,10 @@ func test_training_catalog_follows_design_rules() -> void:
 			_check(a.gatling_slot == slots[k] and a.poise == poises[k], "%s gatling slot and poise" % a.display_name)
 			_check(a.dodge_cancel_on_hit, "%s dodge-cancels on hit" % a.display_name)
 			_check((a.auto_face_range > 0) == (k == 0), "%s: only lights set their own proximity lock range" % a.display_name)
-		var defense_kind := ActionData.Kind.BLOCK if w.is_shield else ActionData.Kind.PARRY
-		_check(w.defense.kind == defense_kind, "%s: shields block, weapons parry" % w.display_name)
+		# Seals share the Sunward Seal's holy block.
+		var blocks := w.is_shield or w.defense == SEAL.defense
+		var defense_kind := ActionData.Kind.BLOCK if blocks else ActionData.Kind.PARRY
+		_check(w.defense.kind == defense_kind, "%s: shields and Seals block, weapons parry" % w.display_name)
 		if w.is_shield:
 			var counter := w.defense.guard_counter
 			_check(counter != null and counter.is_guard_counter and w.defense.guard_cancel_frames > 0,
@@ -2970,6 +2991,107 @@ func test_shield_block_does_not_parry() -> void:
 	_check(_has_event(events, "hit") and not _has_event(events, "parry"), "no parry: hit from behind")
 
 
+## The ticks before the Fists light lands at which pressing `w`'s parry
+## parries it, nearest first.
+func _parry_leads(w: WeaponData) -> Array[int]:
+	var leads: Array[int] = []
+	var light := FISTS.light_attack
+	for lead in range(1, 30):
+		var sim := _hands_sim(w, null)
+		sim.fighters[1].stats.weapon = FISTS
+		# Pushed on tick 0, the light lands on tick light.startup.
+		var press_at := light.startup - lead
+		if press_at < 0:
+			# Press the parry first and the light later.
+			var schedule := {0: [_input("defense"), null], -press_at: [null, _input("light")]}
+			if _has_event(_run(sim, -press_at + light.startup + 1, schedule), "parry"):
+				leads.append(lead)
+		else:
+			var schedule := {0: [null, _input("light")]}
+			schedule[press_at] = [_input("defense"), null] if press_at > 0 else [_input("defense"), _input("light")]
+			if _has_event(_run(sim, light.startup + 1, schedule), "parry"):
+				leads.append(lead)
+	return leads
+
+
+func test_improved_parry_frames() -> void:
+	var before: int = THROWING_PARRY_BEFORE.reduce(func(x, y): return x + y)
+	for w in THROWING_WEAPONS:
+		var p := w.defense
+		_check(p.kind == ActionData.Kind.PARRY and p.startup == 1, "%s: improved parry, 1 SF" % w.id)
+		_check(p.recovery == THROWING_PARRY_BEFORE[2], "%s: same RF" % w.id)
+		_check(p.startup + p.active + p.recovery == before, "%s: the saved SF became AF (%d frames)" % [w.id, before])
+
+
+func test_improved_parry_catches_earlier() -> void:
+	# The window opens later after the press for a normal parry: the improved
+	# parry catches a hit pressed 1 frame before it lands, for the AF.
+	for w in [THROWING_WEAPONS[0], FISTS]:
+		var leads := _parry_leads(w)
+		_check(leads.size() == w.defense.active, "%s: catches for its %d AF (%s)" % [w.id, w.defense.active, leads])
+		_check(not leads.is_empty() and leads[0] == w.defense.startup,
+			"%s: its first catch is %d frames after the press (%s)" % [w.id, w.defense.startup, leads])
+
+
+func test_magic_parry_frames() -> void:
+	var p := CATALYST.defense
+	var before: int = CATALYST_PARRY_BEFORE.reduce(func(x, y): return x + y)
+	_check(p.kind == ActionData.Kind.PARRY and p.startup == CATALYST_PARRY_BEFORE[0], "magic parry: the same SF")
+	_check(p.recovery == 2, "only 2 RF")
+	_check(p.startup + p.active + p.recovery == before, "the saved RF became AF (%d frames)" % before)
+	_check(_parry_leads(CATALYST).size() == p.active, "catches for its whole AF")
+
+
+func test_magic_parry_recovers_fast() -> void:
+	var sim := _hands_sim(CATALYST, null)
+	var player := sim.fighters[0]
+	var p := CATALYST.defense
+	_run(sim, p.startup + p.active, {0: [_input("defense"), null]})
+	_check(player.phase() == FighterState.Phase.RECOVERY, "a whiffed magic parry: in RF after its AF")
+	_run(sim, p.recovery)
+	_check(player.status == FighterState.Status.FREE, "free %d frames later" % p.recovery)
+
+
+func test_parry_counter_out_of_improved_and_magic_parries() -> void:
+	for w in [THROWING_WEAPONS[0], CATALYST]:
+		var sim := _hands_sim(w, null)
+		sim.fighters[1].stats.weapon = FISTS
+		var player := sim.fighters[0]
+		var light := FISTS.light_attack
+		_run(sim, light.startup + 1, {0: [null, _input("light")], light.startup - w.defense.startup: [_input("defense"), null]})
+		_check(player.status == FighterState.Status.BLOCKSTUN, "%s: parried" % w.id)
+		while player.hitstop_ticks > 0:
+			_run(sim, 1)
+		_run(sim, 1, {sim.tick: [_input("medium"), null]})
+		_check(player.action == w.medium_attack and player.is_invulnerable(),
+			"%s: the medium is the parry counter, invulnerable at startup" % w.id)
+
+
+func test_holy_block_is_the_shield_block() -> void:
+	var g := SEAL.defense
+	var s := SHIELD.defense
+	_check(g.kind == ActionData.Kind.BLOCK, "the Seal blocks")
+	for key in ["startup", "active", "recovery", "stamina_cost", "block_stamina_drain_per_second", "block_arc",
+			"guard_cancel_frames"]:
+		_check(g.get(key) == s.get(key), "holy block: same %s as the shield's" % key)
+	var c := g.guard_counter
+	_check(c != null and c.is_guard_counter and c.invulnerable_frames == c.startup, "a guard counter, invulnerable in SF")
+	_check(SEAL.has_move(c), "the Seal gives its counter")
+	# It blocks a hit from the front, like the shield.
+	var sim := _hands_sim(WAR_HAMMER, SEAL)
+	var events := _run(sim, g.startup + g.active + 5 + FISTS.heavy_attack.startup + 1,
+		_block_schedule(g.startup + g.active + 5 + FISTS.heavy_attack.startup + 1, g.startup + g.active + 5, Facing.NONE, "heavy"))
+	_check(_has_event(events, "block") and not _has_event(events, "hit"), "the holy block stops a hit")
+
+
+func test_holy_counter_in_the_window() -> void:
+	var counter := SEAL.defense.guard_counter
+	var sim := _press_after_block("medium", 0, SEAL)
+	_check(sim.fighters[0].action == counter and sim.fighters[0].is_invulnerable(), "the Holy Counter, invulnerable")
+	var late := _press_after_block("medium", SEAL.defense.guard_cancel_frames, SEAL)
+	_check(late.fighters[0].action != counter, "not after the window")
+
+
 func test_can_turn_but_not_move_while_blocking() -> void:
 	var sim := _hands_sim(WAR_HAMMER, SHIELD, 200)
 	var player := sim.fighters[0]
@@ -3008,9 +3130,9 @@ func test_letting_go_in_blockstun_goes_to_rf() -> void:
 ## Blocks the dummy's heavy (a blockstun longer than the window) while
 ## holding; the player presses `button` `delay` frames after the hit freeze
 ## ends. Returns the sim after that press.
-func _press_after_block(button: String, delay: int) -> CombatSim:
-	var sim := _hands_sim(WAR_HAMMER, SHIELD)
-	var g := SHIELD.defense
+func _press_after_block(button: String, delay: int, off := SHIELD) -> CombatSim:
+	var sim := _hands_sim(WAR_HAMMER, off)
+	var g := off.defense
 	var heavy := FISTS.heavy_attack
 	var attack_at := g.startup + g.active + 5
 	var free_at := attack_at + heavy.startup + heavy.hitstop
