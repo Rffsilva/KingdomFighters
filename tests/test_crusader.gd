@@ -182,7 +182,7 @@ func _gatling_is_a_true_combo(main: WeaponData, off: WeaponData) -> void:
 	var medium := off.medium_attack if off else main.medium_attack
 	var heavy := main.heavy_attack
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
 	var schedule := {
 		0: [_input("light"), null],
 		light_hit + 1: [_input("light"), null],
@@ -552,3 +552,9 @@ func test_templar_set_stats() -> void:
 ## Display names of Skills, to compare loadouts.
 func _names(skills: Array) -> Array:
 	return skills.map(func(a): return a.display_name)
+
+
+## Frames from the end of a hit's freeze to a gatling's next attack hitting:
+## none when gatlings skip the SF (SimConfig.gatling_skips_startup).
+func _chain_sf(a: ActionData) -> int:
+	return 0 if CONFIG.gatling_skips_startup else a.startup

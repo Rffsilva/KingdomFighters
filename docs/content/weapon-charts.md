@@ -25,8 +25,8 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 |---|---|---|---|---|---|---|---|---|---|---|
 | Bloodsand Axe | 5 | 3 | 8 | 16 | 6 | 15 | 7 | 3 | **64** | — |
 | Catalyst | 8 | 3 | 8 | 14 | 4 | 14 | 8 | 3 | **62** | — |
-| Censer Flail, Sacred Mace | 5 | 3 | 8 | 16 | 6 | 16 | 6 | 3 | **62** | — |
-| Club, Thornroot Cudgel | 5 | 3 | 8 | 16 | 6 | 14 | 8 | 3 | **63** | — |
+| Censer Flail, Sacred Mace | 5 | 3 | 8 | 16 | 6 | 16 | 6 | 3 | **63** | — |
+| Club, Thornroot Cudgel | 5 | 3 | 8 | 16 | 6 | 14 | 7 | 3 | **63** | — |
 | Codex of Ages | 5 | 2 | 8 | 16 | 6 | 14 | 6 | 3 | **61** | — |
 | Colosseum Halberd | 5 | 2 | 10 | 14 | 6 | 14 | 8 | 3 | **62** | — |
 | Dawnbreaker | 5 | 5 | 9 | 14 | 8 | 13 | 9 | 3 | **67** | — |
@@ -39,31 +39,31 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Litany Scroll | 5 | 1 | 8 | 16 | 6 | 15 | 7 | 3 | **62** | — |
 | Penitent's Lash | 5 | 2 | 9 | 15 | 6 | 14 | 8 | 3 | **62** | — |
 | Rimeblood Kris | 5 | 0 | 6 | 18 | 4 | 18 | 4 | 2 | **58** | — |
-| Round Shield | 5 | 1 | 7 | 16 | 6 | 16 | 7 | 4 | **61** | — |
+| Round Shield | 5 | 1 | 7 | 16 | 6 | 16 | 7 | 4 | **62** | — |
 | Sceptre of the Last Rite | 5 | 3 | 8 | 16 | 6 | 14 | 6 | 3 | **62** | — |
-| Silverthorn Rapier | 5 | 2 | 7 | 18 | 4 | 17 | 4 | 2 | **59** | — |
+| Silverthorn Rapier | 5 | 2 | 7 | 18 | 4 | 17 | 4 | 2 | **60** | — |
 | Staff | 5 | 2 | 8 | 16 | 6 | 15 | 5 | 3 | **61** | — |
 | Sunward Seal | 9 | 3 | 8 | 14 | 4 | 14 | 8 | 3 | **64** | — |
-| Wand | 5 | 0 | 8 | 17 | 6 | 16 | 6 | 2 | **59** | — |
+| Wand | 5 | 0 | 8 | 17 | 6 | 16 | 6 | 2 | **60** | — |
 | War Hammer | 5 | 4 | 9 | 15 | 6 | 14 | 8 | 4 | **66** | — |
 | Wasp Hand Crossbow | 5 | 0 | 7 | 17 | 6 | 16 | 6 | 2 | **60** | — |
-| Windreaper | 5 | 4 | 9 | 15 | 6 | 14 | 6 | 3 | **64** | — |
+| Windreaper | 5 | 4 | 9 | 15 | 6 | 14 | 6 | 3 | **63** | — |
 
 ## Mediums
 
 | Weapon | Reach | Area | Hit | SF | AF | RF | Dmg | Disp | Budget | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Bloodsand Axe | 8 | 5 | 13 | 13 | 10 | 13 | 12 | 6 | **80** | — |
-| Catalyst | 8 | 18 | 13 | 11 | 6 | 12 | 10 | 4 | **82** | — |
+| Catalyst | 8 | 18 | 13 | 11 | 6 | 12 | 11 | 4 | **82** | — |
 | Censer Flail, Sacred Mace | 8 | 3 | 12 | 14 | 10 | 14 | 11 | 6 | **76** | — |
-| Club, Thornroot Cudgel | 8 | 4 | 13 | 12 | 10 | 13 | 13 | 6 | **78** | — |
-| Codex of Ages | 10 | 6 | 14 | 12 | 4 | 13 | 9 | 6 | **74** | — |
-| Colosseum Halberd | 8 | 7 | 14 | 11 | 10 | 12 | 13 | 6 | **81** | — |
+| Club, Thornroot Cudgel | 8 | 4 | 13 | 12 | 10 | 13 | 12 | 6 | **77** | — |
+| Codex of Ages | 10 | 6 | 14 | 12 | 4 | 13 | 10 | 6 | **74** | — |
+| Colosseum Halberd | 8 | 7 | 14 | 11 | 10 | 12 | 13 | 6 | **80** | — |
 | Dawnbreaker | 8 | 7 | 16 | 11 | 10 | 11 | 14 | 7 | **84** | — |
 | Dawnfist Wraps | 8 | 2 | 13 | 15 | 10 | 16 | 9 | 5 | **78** | — |
-| Elderthorn Spear, Spear | 8 | 4 | 13 | 12 | 8 | 12 | 11 | 6 | **74** | — |
+| Elderthorn Spear, Spear | 8 | 4 | 13 | 12 | 8 | 12 | 11 | 6 | **73** | — |
 | Fists | 8 | 3 | 8 | 15 | 12 | 16 | 9 | 5 | **75** | — |
-| Galewing Recurve, Hunting Bow | 20 | 5 | 12 | 11 | 4 | 13 | 10 | 5 | **79** | — |
+| Galewing Recurve, Hunting Bow | 20 | 5 | 12 | 11 | 4 | 13 | 10 | 5 | **80** | — |
 | Gloamfrost Spellblade | 8 | 2 | 13 | 13 | 8 | 13 | 10 | 5 | **72** | — |
 | Greatmaul | 8 | 7 | 17 | 10 | 10 | 10 | 16 | 8 | **85** | — |
 | Litany Scroll | 8 | 4 | 15 | 12 | 8 | 13 | 13 | 5 | **78** | — |
@@ -71,13 +71,13 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Rimeblood Kris | 20 | 5 | 11 | 15 | 4 | 15 | 8 | 4 | **82** | — |
 | Round Shield | 8 | 6 | 12 | 14 | 8 | 14 | 12 | 10 | **82** | — |
 | Sceptre of the Last Rite | 8 | 8 | 14 | 12 | 8 | 13 | 10 | 6 | **79** | — |
-| Silverthorn Rapier | 8 | 3 | 11 | 14 | 8 | 14 | 8 | 4 | **71** | — |
-| Staff | 8 | 6 | 15 | 13 | 10 | 13 | 9 | 6 | **79** | — |
+| Silverthorn Rapier | 8 | 3 | 11 | 14 | 8 | 14 | 9 | 4 | **72** | — |
+| Staff | 8 | 6 | 15 | 13 | 10 | 13 | 9 | 6 | **80** | — |
 | Sunward Seal | 8 | 18 | 13 | 11 | 6 | 12 | 11 | 4 | **82** | — |
-| Wand | 8 | 2 | 13 | 14 | 8 | 14 | 10 | 6 | **74** | — |
+| Wand | 8 | 2 | 13 | 14 | 8 | 14 | 11 | 6 | **75** | — |
 | War Hammer | 8 | 4 | 14 | 11 | 10 | 12 | 15 | 6 | **80** | — |
-| Wasp Hand Crossbow | 20 | 5 | 11 | 15 | 4 | 14 | 8 | 4 | **81** | — |
-| Windreaper | 11 | 8 | 14 | 12 | 8 | 12 | 11 | 6 | **82** | — |
+| Wasp Hand Crossbow | 20 | 5 | 11 | 15 | 4 | 14 | 8 | 4 | **82** | — |
+| Windreaper | 11 | 8 | 14 | 12 | 8 | 12 | 11 | 6 | **81** | — |
 
 ## Heavys
 
@@ -85,26 +85,26 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 |---|---|---|---|---|---|---|---|---|---|---|
 | Bloodsand Axe | 18 | 7 | 15 | 9 | 4 | 9 | 15 | 10 | **86** | — |
 | Catalyst | 17 | 7 | 15 | 6 | 4 | 7 | 16 | 10 | **82** | — |
-| Censer Flail, Sacred Mace | 10 | 20 | 16 | 8 | 8 | 8 | 14 | 8 | **91** | — |
+| Censer Flail, Sacred Mace | 10 | 20 | 16 | 8 | 8 | 8 | 14 | 8 | **92** | — |
 | Club, Thornroot Cudgel | 10 | 5 | 15 | 6 | 12 | 7 | 20 | 12 | **88** | — |
 | Codex of Ages | 10 | 20 | 16 | 8 | 8 | 8 | 12 | 8 | **90** | — |
 | Colosseum Halberd | 20 | 7 | 16 | 6 | 4 | 6 | 16 | 12 | **88** | — |
 | Dawnbreaker | 10 | 20 | 18 | 5 | 10 | 6 | 17 | 10 | **96** | — |
 | Dawnfist Wraps | 16 | 7 | 16 | 12 | 8 | 11 | 12 | 10 | **92** | — |
-| Elderthorn Spear, Spear | 10 | 4 | 15 | 6 | 12 | 6 | 18 | 10 | **82** | — |
-| Fists | 10 | 5 | 16 | 12 | 12 | 11 | 14 | 4 | **84** | — |
-| Galewing Recurve, Hunting Bow | 20 | 6 | 15 | 8 | 4 | 9 | 14 | 16 | **91** | — |
+| Elderthorn Spear, Spear | 10 | 4 | 15 | 6 | 12 | 6 | 18 | 10 | **81** | — |
+| Fists | 10 | 5 | 16 | 12 | 12 | 11 | 15 | 4 | **85** | — |
+| Galewing Recurve, Hunting Bow | 20 | 6 | 15 | 8 | 4 | 9 | 14 | 16 | **92** | — |
 | Gloamfrost Spellblade | 17 | 9 | 15 | 9 | 8 | 9 | 13 | 9 | **88** | — |
 | Greatmaul | 10 | 8 | 20 | 5 | 12 | 4 | 20 | 16 | **95** | — |
-| Litany Scroll | 14 | 7 | 15 | 8 | 4 | 7 | 17 | 12 | **84** | — |
+| Litany Scroll | 14 | 7 | 15 | 8 | 4 | 7 | 16 | 12 | **83** | — |
 | Penitent's Lash | 10 | 6 | 16 | 8 | 10 | 8 | 19 | 12 | **88** | — |
-| Rimeblood Kris | 10 | 7 | 14 | 11 | 6 | 12 | 15 | 7 | **82** | — |
-| Round Shield | 10 | 3 | 15 | 10 | 10 | 9 | 18 | 16 | **92** | — |
+| Rimeblood Kris | 10 | 7 | 14 | 11 | 6 | 12 | 14 | 7 | **82** | — |
+| Round Shield | 10 | 3 | 15 | 10 | 10 | 9 | 19 | 16 | **92** | — |
 | Sceptre of the Last Rite | 17 | 7 | 16 | 8 | 4 | 8 | 12 | 10 | **81** | — |
-| Silverthorn Rapier | 10 | 5 | 15 | 12 | 8 | 11 | 12 | 6 | **80** | — |
+| Silverthorn Rapier | 10 | 5 | 15 | 12 | 8 | 11 | 13 | 6 | **80** | — |
 | Staff | 16 | 7 | 15 | 8 | 8 | 8 | 12 | 8 | **82** | — |
 | Sunward Seal | 10 | 7 | 16 | 9 | 6 | 9 | 17 | 10 | **84** | — |
-| Wand | 20 | 6 | 15 | 9 | 4 | 9 | 13 | 9 | **85** | — |
+| Wand | 20 | 6 | 15 | 9 | 4 | 9 | 14 | 9 | **86** | — |
 | War Hammer | 10 | 5 | 16 | 8 | 12 | 6 | 20 | 14 | **92** | — |
-| Wasp Hand Crossbow | 20 | 6 | 15 | 10 | 4 | 10 | 13 | 14 | **93** | — |
-| Windreaper | 13 | 7 | 16 | 8 | 10 | 8 | 14 | 12 | **88** | — |
+| Wasp Hand Crossbow | 20 | 6 | 15 | 10 | 4 | 10 | 14 | 14 | **94** | — |
+| Windreaper | 13 | 7 | 16 | 8 | 10 | 8 | 13 | 12 | **88** | — |

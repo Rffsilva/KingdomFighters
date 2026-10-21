@@ -265,7 +265,7 @@ func _true_combo(main: WeaponData, off: WeaponData, label: String, gap := 2) -> 
 	var medium: ActionData = w.medium_attack
 	var heavy: ActionData = w.heavy_attack
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
 	var schedule := {
 		0: [_input("light"), null],
 		light_hit + 1: [_input("light"), null],
@@ -619,3 +619,9 @@ func test_dawn_vestments_stats() -> void:
 	var low := dummy.health_milli
 	_run(sim, 60)
 	_check(dummy.health_milli - low >= 5000, "about 6 Health a second comes back (%d)" % (dummy.health_milli - low))
+
+
+## Frames from the end of a hit's freeze to a gatling's next attack hitting:
+## none when gatlings skip the SF (SimConfig.gatling_skips_startup).
+func _chain_sf(a: ActionData) -> int:
+	return 0 if CONFIG.gatling_skips_startup else a.startup

@@ -195,7 +195,7 @@ func _gatling(main: WeaponData, off: WeaponData, total: int) -> Array:
 	var w := sim.weapon_of(sim.fighters[0])
 	var dummy := sim.fighters[1]
 	var light_hit := w.light_attack.startup
-	var medium_hit := light_hit + w.light_attack.hitstop + w.medium_attack.startup
+	var medium_hit := light_hit + w.light_attack.hitstop + _chain_sf(w.medium_attack)
 	var schedule := {
 		0: [_input("light"), null],
 		light_hit + 1: [_input("light"), null],
@@ -534,3 +534,9 @@ func test_arrow_eclipse_covers_a_wide_area() -> void:
 	var gap := 160 - PLAYER.body_radius - DUMMY.body_radius
 	_check(_hits(_use(ARROW_ECLIPSE, RECURVE, null, gap, 120)) == 6, "6 hits on the spot")
 	_check(_hits(_use(ARROW_ECLIPSE, RECURVE, null, gap + 100, 120)) == 6, "still 6 hits 100 px further")
+
+
+## Frames from the end of a hit's freeze to a gatling's next attack hitting:
+## none when gatlings skip the SF (SimConfig.gatling_skips_startup).
+func _chain_sf(a: ActionData) -> int:
+	return 0 if CONFIG.gatling_skips_startup else a.startup

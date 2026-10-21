@@ -205,8 +205,8 @@ func _check_true_combo(sim: CombatSim, label: String) -> void:
 	var medium := w.medium_attack
 	var heavy := w.heavy_attack
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
-	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
+	var heavy_hit := medium_hit + medium.hitstop + _chain_sf(heavy)
 	var schedule := {
 		0: [_input("light"), null],
 		light_hit + 1: [_input("light"), null],
@@ -609,3 +609,9 @@ func test_shadowweave_set_stats() -> void:
 	s.precision = COAT.requirement
 	_check(s.max_barrier() == COAT.barrier and s.glancing_percent() == COAT.glancing_percent,
 		"its Barrier and Glancing Blows once both are met")
+
+
+## Frames from the end of a hit's freeze to a gatling's next attack hitting:
+## none when gatlings skip the SF (SimConfig.gatling_skips_startup).
+func _chain_sf(a: ActionData) -> int:
+	return 0 if CONFIG.gatling_skips_startup else a.startup

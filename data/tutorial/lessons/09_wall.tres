@@ -12,14 +12,14 @@ instruction = "The dummy stands by a wall. Hit it 3 times in one combo while it'
 goal = 1
 min_combo = 3
 near_wall = true
-demo = Array[String](["10 light", "20 light", "36 light"])
+demo = Array[String](["10 light", "20 light", "28 light"])
 
 [resource]
 script = ExtResource("1")
 title = "Walls"
 chapter = "Combos"
 player = ExtResource("3")
-player_pos = Vector2i(395, 0)
+player_pos = Vector2i(430, 0)
 opponent = ExtResource("4")
-opponent_pos = Vector2i(470, 0)
+opponent_pos = Vector2i(505, 0)
 steps = Array[ExtResource("2")]([SubResource("step_1")])
