@@ -1292,6 +1292,38 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 			draw_circle(c, 18.0 + 14.0 * t, Color(colors[0], 0.25 * alpha))
 			_draw_star(c, 12.0 + 10.0 * t, 7, colors, alpha, tick)
 			draw_arc(c, 20.0 + 18.0 * t, 0.0, TAU, 24, Color(colors[1], 0.6 * alpha), 2.5)
+		&"sigil":
+			# A rune flaring where the hit lands: a turning square sigil in a
+			# ring that opens out, a flash at its heart.
+			var c := feet - Vector2(0, RIG.shoulder_height) + along * front
+			var r := 10.0 + 8.0 * t
+			draw_circle(c, r * 1.5, Color(colors[0], 0.22 * alpha))
+			draw_arc(c, r, 0.0, TAU, 20, Color(STYLE.ink, 0.6 * alpha), 4.0)
+			draw_arc(c, r, 0.0, TAU, 20, Color(colors[0], alpha), 2.0)
+			var square := PackedVector2Array()
+			for k in 5:
+				var ang := tick * 0.25 + TAU * k / 4.0
+				square.append(c + Vector2(cos(ang), sin(ang)) * r * 0.75)
+			draw_polyline(square, Color(colors[1], alpha), 2.0)
+			draw_line(square[0], square[2], Color(colors[1], 0.6 * alpha), 1.5)
+			draw_line(square[1], square[3], Color(colors[1], 0.6 * alpha), 1.5)
+			if since < 3:
+				_draw_star(c, 8.0 + 6.0 * t, 4, colors, alpha, tick)
+		&"verse":
+			# Lines of glowing script streaking out from the scroll across the
+			# hit's width, flaring where they land.
+			var from := feet - Vector2(0, RIG.shoulder_height) + along * float(f.stats.body_radius)
+			var spread := maxf(a.half_width, 10) * 0.8
+			for k in 5:
+				var lane := side * spread * (k - 2) / 2.0 * (0.4 + 0.6 * t)
+				var head := from + along * (front - float(f.stats.body_radius)) * (0.4 + 0.6 * t) + lane
+				var tail := head - along * (16.0 + 6.0 * (k % 2))
+				draw_line(tail, head, Color(STYLE.ink, 0.6 * alpha), 4.0)
+				draw_line(tail, head, Color(colors[0], alpha), 2.5)
+				draw_circle(head, 1.5, Color(colors[1], alpha))
+			if since < 3:
+				_draw_star(from + along * (front - float(f.stats.body_radius)), 10.0 + 6.0 * t, 6, colors,
+					alpha, tick)
 
 
 ## A cartoon fist pointing along `along`, `r` px across.

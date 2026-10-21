@@ -259,12 +259,12 @@ A **magic assassin** (decided 2026-10-15): magic and cunning to kill their targe
 **Tomes** (the Scholar's two-handed weapon, decided 2026-10-15)
 - **Types**: Magic and Holy. **Two-handed**. **Base damage**: 9.
 - **Move set** (**Proposed**): light a page flick (short melee), medium a short arcane bolt (Magic), heavy a sacred glyph that bursts around the user (Holy); LT a parry.
-- Built: **Codex of Ages** (2026-10-15, the Scholar preset's set 2; builds the Tomes' move set: Page Flick, Footnote Bolt, Sacred Glyph, Codex Parry).
+- Built: **Codex of Ages** (2026-10-15, the Scholar preset's set 2; builds the Tomes' move set: Glyph Flick (was Page Flick), Footnote Bolt, Sacred Glyph, Codex Parry).
 
 **Scrolls** (the Scholar's one-handed weapon, decided 2026-10-15)
 - **Types**: Magic and Holy. **One-handed**. **Base damage**: 7.5.
 - **Move set** (**Proposed**): light a scroll swat, medium a mid-range sacred burst, heavy a long, slow-starting beam (multi-hit projectile); LT a parry.
-- Built: **Litany Scroll** (2026-10-15, base damage 8, the Scholar preset's set 1, one in each hand; builds the Scrolls' move set: Scroll Swat, Verse Burst, Illuminated Ray, Scroll Parry).
+- Built: **Litany Scroll** (2026-10-15, base damage 8, the Scholar preset's set 1, one in each hand; builds the Scrolls' move set: Psalm Spark (was Scroll Swat), Verse Burst, Illuminated Ray, Scroll Parry).
 
 ### Precision / Spirit (Monk)
 **Spirit Fists** (decided 2026-10-15, replace Fist Weapons)

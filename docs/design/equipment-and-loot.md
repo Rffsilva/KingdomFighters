@@ -306,7 +306,7 @@ The Scholar's one-handed weapon, the first Scroll (2026-10-15): it builds the **
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
-| Scroll Swat (RB) | 6 / 3 / 11 | 12 | 5 (60%) | 16 / 6 | 40 (half width 14, proximity lock 50) | Push 8 |
+| Psalm Spark (RB) | 6 / 3 / 11 | 12 | 5 (60%) | 16 / 6 | 40 (half width 14, proximity lock 50) | Push 8 |
 | Verse Burst (LB) | 12 / 4 / 16 | 16 | 8 (100%) | 30 / 8 | 64 (half width 22) | Push 12; Holy scaling |
 | Illuminated Ray (RT) | 20 / 2 / 28 | 22 | 3 × 4 (50% each, 150% in all) | 30 / 14 | Projectile: 360 px/s, 40 frames (240 px), radius 16, 3 hits every 5 frames | Push 30 per hit over 5 frames and no hitstop, so it **carries** the target like Super Fireball. Melee 40 (half width 14), like every attack (2026-10-16): up close it counts as the ray's first hit and the ray deals the other 2 |
 | Scroll Parry (LT) | 2 / 10 / 6 | 10 | | | | |
@@ -318,7 +318,7 @@ The Scholar's two-handed weapon, the first Tome (2026-10-15): it builds the **To
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
-| Page Flick (RB) | 7 / 3 / 12 | 13 | 5 (60%) | 17 / 6 | 44 (half width 14, proximity lock 50) | Push 8 |
+| Glyph Flick (RB) | 7 / 3 / 12 | 13 | 5 (60%) | 17 / 6 | 44 (half width 14, proximity lock 50) | Push 8 |
 | Footnote Bolt (LB) | 12 / 2 / 16 | 16 | 9 (100%) | 28 / 8 | Projectile: 480 px/s, 22 frames (176 px), radius 12; melee 32 (half width 14) | Push 14; Magic. Up close the melee hit starts the gatling |
 | Sacred Glyph (RT) | 20 / 5 / 26 | 22 | 14 (150%) | 32 / 15 | **All around** (radius 60) | Push 30; Holy scaling |
 | Codex Parry (LT) | 3 / 9 / 7 | 10 | | | | |

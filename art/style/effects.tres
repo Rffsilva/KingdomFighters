@@ -45,7 +45,7 @@ damage_types = {
 &"miracle_of_mending": &"holy", &"flagellants_fury": &"holy", &"flagellants_fury_finisher": &"holy", &"ray_of_absolution": &"holy",
 &"sanctuary_of_light": &"holy", &"triune_pillars": &"holy", &"triune_pillars_second": &"holy", &"triune_pillars_third": &"holy",
 &"hymn_of_the_faithful": &"holy", &"seraphs_descent": &"holy", &"divine_intervention": &"holy", &"heavens_verdict": &"holy",
-&"requiem_of_light": &"holy", &"litany_scroll_medium": &"holy", &"litany_scroll_heavy": &"holy", &"codex_of_ages_medium": &"arcane",
+&"requiem_of_light": &"holy", &"litany_scroll_light": &"holy", &"litany_scroll_medium": &"holy", &"codex_of_ages_light": &"arcane", &"litany_scroll_heavy": &"holy", &"codex_of_ages_medium": &"arcane",
 &"codex_of_ages_heavy": &"holy", &"glyph_bolt": &"arcane", &"sacred_rune": &"holy", &"inscribed_ward": &"holy",
 &"creeping_sigil": &"arcane", &"circle_of_warding": &"holy", &"thousand_verses": &"arcane", &"binding_litany": &"holy",
 &"binding_litany_amen": &"holy", &"scripture": &"holy", &"sigil_of_judgment": &"holy", &"forbidden_chapter": &"holy",
@@ -743,7 +743,13 @@ melee_shapes = {
 &"rebuking_palm": &"palm",
 &"laying_of_hands_press": &"palm",
 &"laying_of_hands": &"palm",
-&"arena_kick": &"kick"
+&"arena_kick": &"kick",
+&"codex_of_ages_light": &"sigil",
+&"sealing_word": &"sigil",
+&"inkblot_retreat": &"sigil",
+&"litany_scroll_light": &"verse",
+&"litany_scroll_medium": &"verse",
+&"binding_litany_amen": &"verse"
 }
 buff_types = {
 &"thunder_god": &"lightning", &"archmage": &"arcane", &"enraged": &"rage", &"war_cry": &"blunt",

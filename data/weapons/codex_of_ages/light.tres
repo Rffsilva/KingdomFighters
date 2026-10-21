@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"codex_of_ages_light"
-display_name = "Page Flick"
+display_name = "Glyph Flick"
 kind = 0
 startup = 7
 active = 3

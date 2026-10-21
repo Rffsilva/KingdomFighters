@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"litany_scroll_light"
-display_name = "Scroll Swat"
+display_name = "Psalm Spark"
 kind = 0
 startup = 6
 active = 3
