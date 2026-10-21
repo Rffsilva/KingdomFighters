@@ -115,6 +115,19 @@ extends Resource
 ## Ticks per 45° turn in a spinning move's AF.
 @export var spin_ticks_per_step := 2
 
+@export_group("Dangling weapons")
+## Weapons with a chain or a lash that swings freely (flails, whips), by
+## weapon id: their weapon.png is only the handle, and the rest is a chain
+## of `links` points `link` px apart, swung by physics in the painter. Keys:
+## links, link, width, tip_width, color, color_dark, whip (a tapering lash
+## whose tip trails), tip_color (no head.png), head_turn (how much head.png
+## turns with the last link), gravity, damping, and how hard the chain is
+## pulled straight each tick at rest, in SF and in AF (pull_rest,
+## pull_startup, pull_active). A head.png is drawn centered on the last link.
+@export var dangling := {}
+## How far below the feet (px) a dangling chain may hang: the floor.
+@export var chain_floor := 2.0
+
 @export_group("Two-handed weapons")
 ## Two-handed weapons held in the off hand (bows): drawn centered on the
 ## hand, across the aim, while the main hand draws.

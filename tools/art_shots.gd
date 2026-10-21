@@ -32,6 +32,10 @@ var _vp := SubViewport.new()
 var _cells: Array[Dictionary] = []
 var _cell_size := Vector2(150, 170)
 var _zoom := 1.6
+## Shared by every cell (each cell's fighter keeps its own animation state).
+var _painter := CharacterPainter.new(RIG)
+## Ticks played before the press, so swinging chains settle.
+const WARMUP := 40
 
 
 func _initialize() -> void:
@@ -79,6 +83,11 @@ func _new_sim(stats: FighterStats, facing: int, gap := 60, opponent := "") -> Co
 
 
 func _press(sim: CombatSim, button: String, ticks: int) -> void:
+	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - 22)
+	for t in WARMUP:
+		var idle: Array[SimInput] = [SimInput.new()]
+		sim.step(idle)
+		_painter.simulate(sim.fighters[0], feet, Y_SCALE, 0, sim.tick)
 	for t in ticks + 1:
 		var input := SimInput.new()
 		if t == 0 and button != "":
@@ -87,9 +96,11 @@ func _press(sim: CombatSim, button: String, ticks: int) -> void:
 				or button == "dodge" else button + "_attack", true)
 		var inputs: Array[SimInput] = [input]
 		sim.step(inputs)
+		_painter.simulate(sim.fighters[0], feet, Y_SCALE, 0, sim.tick)
 
 
 func _sheet() -> void:
+	_cell_size = Vector2(120, 150)
 	var names: Array = PRESETS.duplicate()
 	names.append("brigand")
 	if args.has("only"):
@@ -104,12 +115,13 @@ func _sheet() -> void:
 			var sim := _new_sim(stats, SHEET_FACINGS[col])
 			if set2:
 				sim.fighters[0].weapon_set = 1
+			_press(sim, "", -1)
 			_cells.append({"sim": sim, "col": col, "row": row, "label": names[row] if col == 0 else ""})
-	_cell_size = Vector2(120, 150)
 	_show(SHEET_FACINGS.size(), names.size())
 
 
 func _moves() -> void:
+	_cell_size = Vector2(170, 190)
 	var preset: String = args.get("preset", "barbarian")
 	var moves: Array = args.get("moves", "light,medium,heavy").split(",")
 	var frames := int(args.get("frames", "6"))
@@ -129,7 +141,6 @@ func _moves() -> void:
 			_press(sim, moves[row], at)
 			_cells.append({"sim": sim, "col": col, "row": row,
 				"label": "%s %d" % [moves[row], at] if a else moves[row]})
-	_cell_size = Vector2(170, 190)
 	_show(frames, moves.size())
 
 
@@ -139,7 +150,7 @@ func _show(cols: int, rows: int) -> void:
 	var back := Node2D.new()
 	back.draw.connect(func(): back.draw_rect(Rect2(Vector2.ZERO, Vector2(size)), STYLE.stone))
 	_vp.add_child(back)
-	var painter := CharacterPainter.new(RIG)
+	var painter := _painter
 	for c in _cells:
 		var node := Node2D.new()
 		node.position = Vector2(c.col, c.row) * _cell_size * _zoom

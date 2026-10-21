@@ -361,28 +361,31 @@ def sunward_seal():
 
 
 def penitent_lash():
+    """The whip's gold-capped grip; the lash is a chain of points swung by
+    the painter (the rig's `dangling`)."""
     m = shaft(1, -14, 2.4, LEATHER)
-    m += shaft(2, -1, 3.2, GOLD, 8) + shaft(-13, -16, 3.0, GOLD, 8)
-    pts = [(0, 0, -16)]
-    for k in range(1, 14):
-        z = -16 - k * 6.4
-        pts.append((4.0 * math.sin(k * 0.7), 0, z))
-    m += tube(pts, [2.0 - 1.2 * k / 13 for k in range(14)], 5, LEATHER)
-    m += cone((pts[-1][0], 0, pts[-1][2] + 1), (pts[-1][0], 0, pts[-1][2] - 6), 2.0, 4, GOLD)
+    m += shaft(2, -1, 3.2, GOLD, 8) + shaft(-13, -16.5, 3.0, GOLD, 8)
     return m
 
 
 def censer_flail():
-    m = shaft(1, -14, 2.6, WOOD_DARK)
-    m += shaft(2, -1, 3.2, GOLD, 8) + shaft(-13, -16, 3.2, GOLD, 8)
-    m += chain(-16, -46)
-    c = (0, 0, -60)
-    m += cone((0, 0, -50), (0, 0, -46), 5, 8, GOLD)
-    m += sphere(c, (12, 11, 12), 8, 5, IRON)
-    m += column([(-49, 9, 9), (-51, 10, 10)], 8, GOLD)
+    """The flail's gilded handle; its chain swings in the painter and the
+    censer is head.png (censer_head)."""
+    m = shaft(1, -12, 2.6, WOOD_DARK)
+    m += shaft(2, -1, 3.2, GOLD, 8) + shaft(-11, -14, 3.2, GOLD, 8)
+    m += box((0, 0, -15.5), (2.0, 0.9, 3.4), IRON)
+    return m
+
+
+def censer_head():
+    """A pierced iron censer full of embers, centered on the chain's end."""
+    m = cone((0, 0, 11), (0, 0, 14), 2.4, 6, GOLD)
+    m += cone((0, 0, 9), (0, 0, 12.5), 5, 8, GOLD)
+    m += sphere((0, 0, 0), (12, 11, 12), 8, 5, IRON)
+    m += column([(8.6, 9, 9), (10.4, 10, 10)], 8, GOLD)
     for k in range(5):
         a = k * 1.3
-        m += sphere((math.cos(a) * 7, 9.6, -60 + math.sin(a) * 6), 1.5, 4, 2, EMBER, glow=True)
+        m += sphere((math.cos(a) * 7, 9.6, math.sin(a) * 6), 1.5, 4, 2, EMBER, glow=True)
     return m
 
 
@@ -517,8 +520,8 @@ WEAPONS = {
     "catalyst": (catalyst, (36, 46), False),
     "last_rite_sceptre": (last_rite_sceptre, (32, 107), False),
     "sunward_seal": (sunward_seal, (40, 53), False),
-    "penitent_lash": (penitent_lash, (30, 106), False),
-    "censer_flail": (censer_flail, (34, 76), False),
+    "penitent_lash": (penitent_lash, (12, 20), False),
+    "censer_flail": (censer_flail, (12, 20), False),
     "dawnfist_wraps": (dawnfist_wraps, (28, 30), False),
     "windreaper": (windreaper, (52, 112), False),
     "litany_scroll": (litany_scroll, (26, 57), False),
@@ -528,6 +531,10 @@ WEAPONS = {
     "wasp_crossbow": (wasp_crossbow, (50, 58), False),
     "round_shield": (round_shield, (66, 66), True),
 }
+
+
+# Heads of dangling weapons (head.png, centered on the chain's end).
+HEADS = {"censer_flail": (censer_head, (30, 32))}
 
 
 def _job(name):
@@ -540,6 +547,10 @@ def _job(name):
         m = m.rot("z", TURN).rot("x", -14)
     anchor = (w / 2, h / 2) if centered else (w / 2, 2)
     G.save(render(m, (w, h), anchor, flat=True), "weapons", name, "weapon.png")
+    if name in HEADS:
+        fn, (w, h) = HEADS[name]
+        G.save(render(fn().rot("z", TURN).rot("x", -14), (w, h), (w / 2, h / 2), flat=True), "weapons", name,
+               "head.png")
 
 
 def jobs(names):

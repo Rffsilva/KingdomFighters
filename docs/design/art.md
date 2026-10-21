@@ -35,6 +35,7 @@ Confirmed:
   - `art/human/base/`: the base human. `head_<dir>.png`, `body_<dir>.png`, `legs_<dir>_<frame>.png` (frame 0 standing, 1 to 4 the walk cycle) for the 5 drawn directions (S, SE, E, NE, N), and one `arm.png` (hanging down, shoulder at the top).
   - `art/armor/<armor id>/`: the same file names, only for the part the piece covers.
   - `art/weapons/<weapon id>/weapon.png`: grip at the top. Fists have none.
+  - `art/weapons/<weapon id>/head.png`: only for a dangling weapon with a separate head (a flail), drawn centered on the chain's last link. The chain itself is drawn from `SpriteRig.dangling`, see [art-style.md](art-style.md#built).
   - `art/human/rig.tres`: where the parts sit (hip, neck and shoulder heights, arm length) and which arm motion each attack uses.
 - `art/style/`: the `ArtStyle` resources (palette, damage type colors, title font). `art/fonts/`: fonts and their licenses.
 - Everything is drawn at 3x and shown at `art_scale` (1/3 in `rig.tres`). Since 2026-10-21 the fighters are low poly, about 4 heads tall (about 95 px tall on screen, 34 px across the shoulders). Their body in the sim stays `body_radius` 24 (2026-10-15), so the shadow and team ring (`shadow_scale`) show it.

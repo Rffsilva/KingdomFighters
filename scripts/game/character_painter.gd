@@ -60,10 +60,57 @@ func forget_fighters() -> void:
 ## sim's tick, which drives breathing and eases poses from tick to tick.
 func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		y_scale: float, walk_ticks: int, tick: int, tint: Color) -> void:
-	var facing := _draw_facing(f)
+	var posed := _posed(f, feet, y_scale, walk_ticks, tick)
+	var facing: int = posed.facing
 	var dir: String = DIRECTIONS[facing][0]
 	var mirror := -1.0 if DIRECTIONS[facing][1] else 1.0
 	var s := f.stats
+	feet = posed.feet
+	var squash: Vector2 = posed.squash
+	var body_shift: Vector2 = posed.body_shift
+	var head_shift: Vector2 = posed.head_shift
+	var arms: Array = posed.arms
+	var order: Array = posed.order
+	# Arms reaching away from the camera go behind the body.
+	for arm in order:
+		if arm.depth < 0.0:
+			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
+
+	var frame := 0
+	if walk_ticks > 0:
+		frame = 1 + (walk_ticks / rig.walk_frame_ticks) % rig.walk_frames
+	if _motion_of(f).get("stride", false) and f.phase() != FighterState.Phase.RECOVERY:
+		frame = 2
+	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop)
+	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
+	if not kick.is_empty() and kick.behind:
+		_draw_kick_leg(canvas, kick, tint)
+	_draw_part(canvas, "body_" + dir, s.chest, feet - Vector2(0, rig.hip_height * squash.y) + body_shift,
+		mirror, squash, tint, rig.body_drop)
+	var bald := s.helm != null and s.helm.art_folder() in rig.hair_hidden_by
+	_draw_part(canvas, "head_" + dir, s.helm, feet - Vector2(0, rig.neck_height * squash.y) + head_shift,
+		mirror, squash, tint, rig.head_drop, "head_bald_" + dir if bald else "")
+
+	if not kick.is_empty() and not kick.behind:
+		_draw_kick_leg(canvas, kick, tint)
+	for arm in order:
+		if arm.depth >= 0.0:
+			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
+	canvas.draw_set_transform(Vector2.ZERO)
+	_draw_trail(canvas, f, arms, feet, tick)
+
+
+## Runs the fighter's animation for this tick without drawing: the eased
+## poses, and the swinging chains and lashes of dangling weapons. Call it
+## each tick for a fighter that isn't drawn every tick (screenshots).
+func simulate(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tick: int) -> void:
+	_posed(f, feet, y_scale, walk_ticks, tick)
+
+
+## The fighter's pose this tick: facing, feet (lifted by a hop), squash,
+## body and head offsets, and both arms (in drawing order too).
+func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tick: int) -> Dictionary:
+	var facing := _draw_facing(f)
 	var anim := _animate(f, facing, walk_ticks, tick)
 	# A hop lifts the whole fighter (the shadow stays on the floor).
 	feet -= Vector2(0, anim.lift)
@@ -99,33 +146,91 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 			if held and held.is_shield and (f.status == FighterState.Status.BLOCKSTUN
 					or _swing_side(f, f.action) * _lead == arm.side):
 				arm.depth = maxf(arm.depth, 0.0)
-	# Arms reaching away from the camera go behind the body.
-	for arm in order:
-		if arm.depth < 0.0:
-			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
+	_update_chains(f, arms, feet, tick)
+	return {"facing": facing, "feet": feet, "squash": squash, "body_shift": body_shift,
+		"head_shift": head_shift, "arms": arms, "order": order}
 
-	var frame := 0
-	if walk_ticks > 0:
-		frame = 1 + (walk_ticks / rig.walk_frame_ticks) % rig.walk_frames
-	if _motion_of(f).get("stride", false) and f.phase() != FighterState.Phase.RECOVERY:
-		frame = 2
-	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop)
-	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
-	if not kick.is_empty() and kick.behind:
-		_draw_kick_leg(canvas, kick, tint)
-	_draw_part(canvas, "body_" + dir, s.chest, feet - Vector2(0, rig.hip_height * squash.y) + body_shift,
-		mirror, squash, tint, rig.body_drop)
-	var bald := s.helm != null and s.helm.art_folder() in rig.hair_hidden_by
-	_draw_part(canvas, "head_" + dir, s.helm, feet - Vector2(0, rig.neck_height * squash.y) + head_shift,
-		mirror, squash, tint, rig.head_drop, "head_bald_" + dir if bald else "")
 
-	if not kick.is_empty() and not kick.behind:
-		_draw_kick_leg(canvas, kick, tint)
-	for arm in order:
-		if arm.depth >= 0.0:
-			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
-	canvas.draw_set_transform(Vector2.ZERO)
-	_draw_trail(canvas, f, arms, feet, tick)
+## Dangling weapons (flails, whips): a chain of points from the end of the
+## handle, swung by verlet physics once per tick (render only, kept per
+## fighter), falling under gravity and pulled toward the straight weapon by
+## how hard it is being swung: barely at rest (it dangles), more in SF, hard
+## in AF (flung out to its full reach). A whip pulls harder near the handle
+## than at the tip, so the tip trails and cracks. Links rest on the floor
+## (a little below the feet) rather than sinking through it.
+func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> void:
+	var st: Dictionary = _anim_state[f.get_instance_id()]
+	var chains: Dictionary = st.get("chains", {})
+	var stepping: bool = st.get("chain_tick", -1) != tick
+	st.chain_tick = tick
+	var pull_key := "pull_rest"
+	if f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK:
+		match f.phase():
+			FighterState.Phase.STARTUP:
+				pull_key = "pull_startup"
+			FighterState.Phase.ACTIVE:
+				pull_key = "pull_active"
+	for arm in arms:
+		var weapon := _held_in(f, arm.side)
+		if weapon == null or not rig.dangling.has(weapon.id):
+			continue
+		var spec: Dictionary = rig.dangling[weapon.id]
+		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
+		var aim: Vector2 = arm.weapon
+		var fore := maxf(aim.length() / rig.arm_length, 0.25)
+		var dir := aim.normalized()
+		var grip: Vector2 = arm.shoulder + arm.reach * 0.85
+		var handle := (tex.get_height() * rig.art_scale if tex else 10.0) * fore
+		var start := grip + dir * handle
+		var links: int = spec.get("links", 6)
+		var link: float = spec.get("link", 5.0)
+		var targets: Array[Vector2] = []
+		for k in links + 1:
+			targets.append(start + dir * link * k * fore)
+		var key: int = arm.side
+		var nodes: Array = chains.get(key, [])
+		if nodes.size() != (links + 1) * 2:
+			nodes = []
+			for k in links + 1:
+				nodes.append(targets[k])
+				nodes.append(targets[k])
+		if stepping:
+			var pull: float = spec.get(pull_key, 0.05)
+			var whip: bool = spec.get("whip", false)
+			var gravity := Vector2(0, spec.get("gravity", 0.6))
+			var damping: float = spec.get("damping", 0.9)
+			# Flung out in AF, it may pass below the feet (ahead, toward the camera).
+			var floor_y := INF if pull_key == "pull_active" else feet.y + rig.chain_floor
+			for k in range(1, links + 1):
+				var p: Vector2 = nodes[k * 2]
+				var prev: Vector2 = nodes[k * 2 + 1]
+				var next := p + (p - prev) * damping + gravity
+				var weight := pull * (1.0 - 0.6 * float(k) / links) if whip else pull
+				next = next.lerp(targets[k], weight)
+				next.y = minf(next.y, floor_y)
+				nodes[k * 2 + 1] = p
+				nodes[k * 2] = next
+			nodes[0] = start
+			nodes[1] = start
+			# Keep the links their length (a few passes, from the handle out).
+			for _pass in 4:
+				for k in range(1, links + 1):
+					var a: Vector2 = nodes[(k - 1) * 2]
+					var b: Vector2 = nodes[k * 2]
+					var d := b - a
+					var length := d.length()
+					if length > link:
+						nodes[k * 2] = a + d / length * link
+						nodes[k * 2].y = minf(nodes[k * 2].y, floor_y)
+		else:
+			nodes[0] = start
+		chains[key] = nodes
+		var points := PackedVector2Array()
+		for k in links + 1:
+			points.append(nodes[k * 2])
+		arm["chain"] = points
+		arm["chain_spec"] = spec
+	st.chains = chains
 
 
 ## A smear behind the swinging weapon (or fist) through AF, fading after it:
@@ -165,6 +270,9 @@ func _draw_trail(canvas: CanvasItem, f: FighterState, arms: Array, feet: Vector2
 func _grip_and_tip(arm: Dictionary, weapon: WeaponData, feet: Vector2) -> Array:
 	var reach: Vector2 = arm.reach
 	var shoulder: Vector2 = arm.shoulder - feet
+	if arm.has("chain"):
+		var chain: PackedVector2Array = arm.chain
+		return [chain[chain.size() / 2] - feet, chain[chain.size() - 1] - feet]
 	if weapon and not weapon.is_shield:
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		if tex:
@@ -454,6 +562,8 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 			var aim_scale := Vector2(rig.art_scale, rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25))
 			canvas.draw_set_transform(origin + reach * 0.85, aim.angle() - PI / 2.0, aim_scale)
 			canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, 0), tint)
+		if arm.has("chain"):
+			_draw_chain(canvas, arm, weapon, tint)
 
 	var layers := ["%s/arm.png" % rig.base_folder]
 	if s.gloves:
@@ -476,6 +586,68 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		if tex:
 			canvas.draw_set_transform(origin + reach * 0.8, 0.0, Vector2(rig.art_scale, rig.art_scale))
 			canvas.draw_texture(tex, -tex.get_size() / 2.0, tint)
+
+
+## A dangling weapon's chain or lash, and its head (head.png, centered on
+## the last link) or tip: faceted in two tones, with a dark rim.
+func _draw_chain(canvas: CanvasItem, arm: Dictionary, weapon: WeaponData, tint: Color) -> void:
+	var points: PackedVector2Array = arm.chain
+	var spec: Dictionary = arm.chain_spec
+	var light: Color = spec.get("color", Color.GRAY) * tint
+	var dark: Color = spec.get("color_dark", Color.DIM_GRAY) * tint
+	var width: float = spec.get("width", 2.0)
+	var tip_width: float = spec.get("tip_width", width)
+	var n := points.size() - 1
+	canvas.draw_set_transform(Vector2.ZERO)
+	if spec.get("whip", false):
+		# A braided lash, tapering: one quad per link, lit and shaded by turns.
+		for k in n:
+			var w := lerpf(width, tip_width, float(k) / n)
+			canvas.draw_line(points[k], points[k + 1], rig.kick_outline, w + 1.6)
+		for k in n:
+			var a := points[k]
+			var b := points[k + 1]
+			if a.distance_squared_to(b) < 0.01:
+				continue
+			var side := (b - a).orthogonal().normalized()
+			var wa := lerpf(width, tip_width, float(k) / n) * 0.5
+			var wb := lerpf(width, tip_width, float(k + 1) / n) * 0.5
+			_draw_quad(canvas, a + side * wa, b + side * wb, b, a, light if k % 2 == 0 else dark)
+			_draw_quad(canvas, a, b, b - side * wb, a - side * wa, dark if k % 2 == 0 else light)
+	else:
+		# Chain links, seen face on and edge on by turns.
+		for k in n:
+			canvas.draw_line(points[k], points[k + 1], rig.kick_outline, width + 1.4)
+		for k in n:
+			var a := points[k]
+			var b := points[k + 1]
+			var along := b - a
+			if along.length_squared() < 0.01:
+				continue
+			var mid := a + along * 0.5
+			var side := along.orthogonal().normalized() * (width * (0.5 if k % 2 == 0 else 0.25))
+			_draw_quad(canvas, a, mid + side, b, mid - side, light if k % 2 == 0 else dark)
+	var last := points[n]
+	var angle := (points[n] - points[n - 1]).angle() - PI / 2.0
+	var head := _texture("%s/%s/head.png" % [rig.weapon_folder, weapon.id])
+	if head:
+		canvas.draw_set_transform(last, angle * float(spec.get("head_turn", 1.0)),
+			Vector2(rig.art_scale, rig.art_scale))
+		canvas.draw_texture(head, -head.get_size() / 2.0, tint)
+	elif spec.has("tip_color"):
+		var dir := (points[n] - points[n - 1]).normalized()
+		var side := dir.orthogonal() * 2.0
+		var c := (spec.tip_color as Color) * tint
+		canvas.draw_primitive(PackedVector2Array([last + side, last + dir * 5.0, last - side]),
+			PackedColorArray([c, c, c]), PackedVector2Array())
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## One flat quad as two triangles: never fails to triangulate, even when thin.
+func _draw_quad(canvas: CanvasItem, a: Vector2, b: Vector2, c: Vector2, d: Vector2, color: Color) -> void:
+	var colors := PackedColorArray([color, color, color])
+	canvas.draw_primitive(PackedVector2Array([a, b, c]), colors, PackedVector2Array())
+	canvas.draw_primitive(PackedVector2Array([a, c, d]), colors, PackedVector2Array())
 
 
 ## The facing the sprite is drawn with: the fighter's, except in a spinning
