@@ -1,0 +1,32 @@
+# Weapon attack design
+
+The philosophy behind every weapon attack (light, medium and heavy) in Kingdom Fighters, written by the user (2026-10-21): what the attacks are for, how they are balanced and what they try to achieve. The scores of the built weapons are in [weapon-charts.md](../content/weapon-charts.md); the Skills have their own [design guide](skill-design-guide.md).
+
+## What weapon attacks are for
+
+- Weapon attacks are the **bread and butter** of the combat: every character uses them against mobs and players alike, so every weapon has to deal with **1 on 1 fights and with groups of smaller enemies**.
+- The game should feel **a bit slower than a fighting game**: fighting game frame data is the reference for speed, adjusted as we go.
+- **No light, medium or heavy should be really slow**, since some mobs ask for a specific button.
+- **Every attack has a joint (melee) hitbox**; ranged attacks also have a disjointed one (the projectile). **No enemy can be hit twice by the same weapon attack.** That keeps gatlings smooth and lets every weapon's melee hitbox damage a group of mobs. (Already the rule since 2026-10-16, see [combat.md](combat.md).)
+- **Reach**: lights reach at least **1 body length** on average, mediums **1.5**, heavies **2** (built 2026-10-17: 90, 135 and 180 px).
+- **Light, medium and heavy go up in SF and/or RF**: the stronger the attack, the more committal.
+- The gatling could also **cancel the next attack's SF** (the document: "we can make gatling cancel the RF and SF"), so that every weapon can always chain light and medium. Today a gatling cancels the current attack's AF and RF, and each weapon's hitstun covers the next attack's SF (see [combat.md](combat.md#combos-gatlings)). **Open**: whether to also skip the SF.
+
+## The weapon attack star chart
+
+Every attack is charted on an octagon with 8 axes. The sum of its points is the attack's **budget**. **Every button has a bigger budget than the one before** (the document's example: light around 40, medium around 70, heavy around 100; example numbers). Within a weapon type the chart can lean toward some axes, but every weapon should still handle several kinds of situations.
+
+- **Displacement**: pulling enemies in or pushing them out: melee weapons keeping enemies close or grouping them, or pushing enemies away to stay safe.
+- **Reach**: how far the attack travels: 1, 1.5 and 2 body lengths for melee attacks, more for ranged, Magic and Holy attacks whose projectiles fly farther. It also counts how far the character moves during the attack.
+- **Area**: how much space the attack covers: a big weapon sweep or a blast is high, an arrow low.
+- **Hitstun**: how long the enemy is stunned after the hit.
+- **SF** (startup): fewer is better; the fewer, the more reactive the attack feels.
+- **AF** (active): more is better, up to a point; it makes the attack feel persistent and catches rolls and enemies walking in.
+- **RF** (recovery): fewer is better; it tells how long you stay vulnerable after the attack.
+- **Damage**: a percent of the weapon's base damage; usually lights deal the least, heavies the most.
+
+## Scoring (Proposed, 2026-10-21)
+
+`tools/weapon_chart.py` scores every built attack from its data, each axis **0 to 20** (so the document's budgets fit on 8 axes), and flags the rules above. The scales and budget targets are at the top of the script and in [weapon-charts.md](../content/weapon-charts.md). On this scale, where faster attacks score more on SF and RF, the built weapons sit around light **62**, medium **78** and heavy **88**: those are the targets, within 10%.
+
+The chart judges **variety and outliers**; the battle tests judge **power** (as for Skills): `tools/weapon_sim.gd` plays every move set against every other with weapon attacks only, at the same base damage, and times how fast each clears a pack of mobs (see [balance.md](../content/balance.md#weapon-attacks-battle-test)).

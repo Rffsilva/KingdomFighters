@@ -7,7 +7,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 
 - **Every weapon has a base damage**, and **every spell has its own base damage**.
 - **Attacks** (a weapon's light, medium and heavy, and Melee and Ranged Skills) take the **weapon's damage** as their base.
-  - **Each attack sets what percent of its weapon's damage it deals** (a variable on the attack). **Defaults: light 60%, medium 100%, heavy 150%.** An attack Skill sets its own percent too (e.g. Lunge 120%, **Proposed**).
+  - **Each attack sets what percent of its weapon's damage it deals** (a variable on the attack). **Defaults: light 60%, medium 100%, heavy 150%**, scaled by the attack's commitment since 2026-10-21: a slower attack deals a higher percent (see [weapon-attack-design.md](../weapon-attack-design.md)). An attack Skill sets its own percent too (e.g. Lunge 120%, **Proposed**).
 - **Spells** (Magic and Holy Skills) ignore the weapon's damage and use their **own base damage**. The weapon is the catalyst: only its scaling counts.
 - **Scaling is a percent increase** on that base: each weapon has **one scaling** (stat weights), whatever its types, and it turns into **Power**. A Strength scaling of 2 with 20 Strength gives **+40%** to every attack and Skill used with that weapon. Same for Intelligence, Precision and Spirit.
   - **Proposed**: diminishing returns still apply, so 20 Strength counts as 24 and gives +48%.

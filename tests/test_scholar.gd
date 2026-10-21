@@ -211,17 +211,17 @@ func test_litany_scroll_stats() -> void:
 	for sc in [SCROLL.scaling]:
 		_check(sc.intelligence == 60 and sc.spirit == 60 and sc.strength == 0 and sc.precision == 0,
 			"each type scales Int 60, Spirit 60")
-	_check(SCROLL.attack_damage(SCROLL.light_attack) == 5 and SCROLL.attack_damage(SCROLL.medium_attack) == 8
-		and SCROLL.attack_damage(SCROLL.heavy_attack) == 4, "light 5, medium 8, heavy 4 per ray hit")
+	_check(SCROLL.attack_damage(SCROLL.light_attack) == 6 and SCROLL.attack_damage(SCROLL.medium_attack) == 11
+		and SCROLL.attack_damage(SCROLL.heavy_attack) == 14, "light 6, medium 11, heavy 14")
 	var ray := SCROLL.heavy_attack.projectile
-	_check(ray.max_hits == 3 and ray.hit_interval > 0 and ray.speed * ray.lifetime / 60 == 240,
-		"the heavy is a 3-hit ray flying 240 px")
-	# Its melee hitbox counts as the ray's first hit up close: still 3 hits in all.
+	# One hit per target (the weapon attack design, 2026-10-21): the ray hits once.
+	_check(ray.max_hits == 1 and ray.speed * ray.lifetime / 60 == 240, "the heavy is a ray flying 240 px, hitting once")
 	_check(SCROLL.heavy_attack.has_melee_hitbox() and SCROLL.heavy_attack.reach > 0, "the ray has a melee hitbox")
 
 
 func test_litany_scroll_full_gatling_is_a_true_combo() -> void:
-	var total := 5 + 8 + 3 * 4
+	var total := SCROLL.attack_damage(SCROLL.light_attack) + SCROLL.attack_damage(SCROLL.medium_attack) \
+		+ SCROLL.attack_damage(SCROLL.heavy_attack)
 	_check_gatling(SCROLL, SCROLL, total, "two Scrolls")
 	_check_gatling(SCROLL, null, total, "one Scroll")
 
@@ -265,7 +265,8 @@ func test_codex_of_ages_stats() -> void:
 
 
 func test_codex_of_ages_full_gatling_is_a_true_combo() -> void:
-	_check_gatling(CODEX, null, 5 + 9 + 14, "Codex of Ages")
+	_check_gatling(CODEX, null, CODEX.attack_damage(CODEX.light_attack) + CODEX.attack_damage(CODEX.medium_attack)
+		+ CODEX.attack_damage(CODEX.heavy_attack), "Codex of Ages")
 
 
 # --- Specials ---

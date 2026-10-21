@@ -29,7 +29,7 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 - **Links** (a new attack after the previous one ends) are optional, and only where the frame data allows them.
 
 ## Weapon attacks
-- **Base damage and percents** (2026-10-14): a weapon has a base damage (`WeaponData.damage`) and each attack a percent of it (`damage_percent`). **Defaults for new attacks: light 60%, medium 100%, heavy 150%.** Today's weapons use their old medium damage as base, so the damage numbers below are unchanged. Caster weapons keep a **low** base damage (their spells carry their own, higher damage); Melee and Ranged weapons a **higher** one, since their Skills inherit it.
+- **Base damage and percents** (2026-10-14): a weapon has a base damage (`WeaponData.damage`) and each attack a percent of it (`damage_percent`). Defaults were light 60%, medium 100%, heavy 150%. **Since 2026-10-21 the percent follows the attack's commitment** (the [weapon attack design](../design/weapon-attack-design.md)): a slower attack hits harder. Starting point (**Proposed**): 60% × (frames / 22)^0.75 for a light, 100% × (frames / 32)^0.75 for a medium, 150% × (frames / 50)^0.75 for a heavy, where frames = SF + AF + RF; ×0.8 for an area attack (a circle around the user), ×0.85 for a projectile flying past 200 px; then tune the move set with `tools/weapon_sim.gd` toward a 50% duel win rate. The damage numbers in the table below are older. Caster weapons keep a **low** base damage (their spells carry their own, higher damage); Melee and Ranged weapons a **higher** one, since their Skills inherit it.
 - **Melee and Ranged Skills** set a percent of the held weapon's damage too (Lunge 100%, Dragon Punch 217%): check the result on the weapons that will use it (12 with Fists, 18 with the Greatmaul at 100%).
 
 
@@ -291,6 +291,12 @@ The Ritual Daggers are the fastest family (light SF and RF below the Fists'): th
 | Bash (LB) | 10 / 4 / 14, 9 damage, hitstun 24, push 24 | Hitstun ≥ the main hand's heavy SF + 2 |
 
 - A shield's moves must combo **with any main-hand weapon**: main light hitstun ≥ bash SF + 2, bash hitstun ≥ main heavy SF + 2. Check against the Fists, the Club and the War Hammer.
+
+### Weapon attacks battle test (2026-10-21)
+`tools/weapon_sim.gd` (`godot --headless --path . --script res://tools/weapon_sim.gd -- 10`, split with `part=1/4` to `part=4/4` and added up by `tools/weapon_sim_sum.py`) plays every move set against every other, AI vs AI, with **weapon attacks only**: the same base damage for every weapon (15, two-handed +20% as in the family table), no stats, no armor, no Skills. It also times how fast each move set KOs a **mob pack** (6 mobs of 60 Health standing around a point). The chart ([weapon-charts.md](weapon-charts.md), `tools/weapon_chart.py`) judges variety and the design rules; this test judges power.
+- Before the rework (6 rounds per matchup): duel win rates from **2%** (Greatmaul) to **86%** (Silverthorn Rapier): every weapon dealt about the same percent per button whatever its speed, so fast weapons (Fists, Rapier, Rimeblood Kris, Dawnfist Wraps) out-damaged slow ones (Greatmaul, War Hammer, Dawnbreaker, Penitent's Lash) two to one per frame.
+- After (8 rounds per matchup): **41%** (Catalyst) to **56%** (Gloamfrost Spellblade, Silverthorn Rapier). Mob pack: 6 s (Sacred Mace, Censer Flail, Dawnbreaker: area heavies) to 32 s (Spear): area weapons clear crowds, duelists don't, as intended.
+- Presets (`balance_sim.gd -- 20 passive=0`, with their Skills): set 1 from 8–80% to 6–78%, set 2 from 20–80% to 16–82%, mean rounds 38 s to 35 s, gauge 4.9 to 4.7 bars a round. The presets' gaps come from their Skills and armor, not their weapons: the Wizard and Assassin are still at the bottom of set 1, the Cleric of set 2.
 
 ## Specials
 

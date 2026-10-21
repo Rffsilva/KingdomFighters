@@ -236,9 +236,9 @@ func test_cleric_weapons_stats() -> void:
 		_check(w.scaling.spirit == entry[2], "%s Holy: Spirit %d" % [w.display_name, entry[2]])
 		_check(w.weight == entry[3] and w.two_handed == entry[4], "%s weight and hands" % w.display_name)
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
-		var percents := [60, 100, 150]
-		for k in 3:
-			_check(moves[k].damage_percent == percents[k], "%s: %d%%" % [moves[k].display_name, percents[k]])
+		for k in 2:
+			_check(moves[k].damage_percent < moves[k + 1].damage_percent,
+				"%s hits softer than %s" % [moves[k].display_name, moves[k + 1].display_name])
 		_check(w.defense.kind == ActionData.Kind.PARRY, "%s parries" % w.display_name)
 	_check(SEAL.scaling.spirit > SCEPTRE.scaling.spirit
 		and SCEPTRE.scaling.spirit > LASH.scaling.spirit,
@@ -247,7 +247,8 @@ func test_cleric_weapons_stats() -> void:
 	var sim := _sim(LASH, null, 20)
 	_run(sim, LASH.light_attack.startup + 1, {0: [_input("light"), null]})
 	var dummy := sim.fighters[1]
-	_check(dummy.health() == dummy.stats.max_health - 6, "the Lash light deals 6 at 0 stats")
+	_check(dummy.health() == dummy.stats.max_health - LASH.attack_damage(LASH.light_attack),
+		"the Lash light deals its percent at 0 stats")
 	sim = _sim(LASH, null, 20, null, {"spirit": 40})
 	_run(sim, LASH.light_attack.startup + 1, {0: [_input("light"), null]})
 	dummy = sim.fighters[1]
@@ -613,7 +614,8 @@ func test_dawn_vestments_stats() -> void:
 	dummy.health_milli = dummy.max_health() * 1000
 	var events := _run(sim, LASH.heavy_attack.startup + 1, {0: [_input("heavy"), null]})
 	var hits := _hits(events, [LASH.heavy_attack.id])
-	_check(hits.size() == 1 and hits[0].damage == 15, "no defense: the Overhead Lash deals its 15")
+	_check(hits.size() == 1 and hits[0].damage == LASH.attack_damage(LASH.heavy_attack),
+		"no defense: the Overhead Lash deals its percent")
 	var low := dummy.health_milli
 	_run(sim, 60)
 	_check(dummy.health_milli - low >= 5000, "about 6 Health a second comes back (%d)" % (dummy.health_milli - low))

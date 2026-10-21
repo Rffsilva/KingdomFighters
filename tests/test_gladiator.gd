@@ -222,8 +222,8 @@ func test_bloodsand_axe_stats() -> void:
 		"one-handed, base damage 18, weight 5")
 	for sc in [AXE.scaling]:
 		_check(sc.strength == 60 and sc.precision == 60, "scaling Str 60 / Prec 60")
-	_check(AXE.attack_damage(AXE.light_attack) == 11 and AXE.attack_damage(AXE.medium_attack) == 18
-		and AXE.attack_damage(AXE.heavy_attack) == 27, "60 / 100 / 150% of 18")
+	_check(AXE.attack_damage(AXE.light_attack) == 13 and AXE.attack_damage(AXE.medium_attack) == 22
+		and AXE.attack_damage(AXE.heavy_attack) == 27, "71 / 124 / 148% of 18")
 	_check(AXE.heavy_attack.projectile != null and AXE.heavy_attack.scaling_type == ActionData.WeaponClass.RANGED,
 		"the heavy is a Ranged throw")
 	_check(AXE.light_attack.auto_face_range > 0, "the light has the proximity lock")

@@ -217,6 +217,7 @@ func _init() -> void:
 		test_spear_hits_at_max_reach_and_misses_past_it,
 		test_step_in_attack_closes_the_gap_only_as_far_as_needed,
 		test_every_weapon_attack_reaches_its_range,
+		test_every_weapon_attack_follows_the_attack_design,
 		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
 		test_off_hand_gives_medium_and_defense,
 		test_off_hand_medium_comes_out,
@@ -2762,6 +2763,30 @@ func test_every_weapon_attack_reaches_its_range() -> void:
 			_check_attack_range(dir, "guard_counter", w.defense.guard_counter, ranges["medium_attack"])
 
 
+## The weapon attack design (docs/design/weapon-attack-design.md): one hit
+## per target, no attack really slow (SF caps, Proposed: tools/weapon_chart.py)
+## and each button more committal than the one before (SF and RF go up, at
+## least one of them strictly).
+func test_every_weapon_attack_follows_the_attack_design() -> void:
+	var max_startup := {"light_attack": 10, "medium_attack": 16, "heavy_attack": 24}
+	for dir in DirAccess.get_directories_at("res://data/weapons"):
+		var path := "res://data/weapons/%s/%s.tres" % [dir, dir]
+		if dir == "training_dummy" or not ResourceLoader.exists(path):
+			continue
+		var w: WeaponData = load(path)
+		var before: ActionData = null
+		for slot in max_startup:
+			var a: ActionData = w.get(slot)
+			_check(a.rehit_interval == 0 and (a.projectile == null or a.projectile.max_hits == 1),
+				"%s %s hits a target once" % [dir, slot])
+			_check(a.startup <= max_startup[slot], "%s %s: SF %d, at most %d" % [dir, slot, a.startup, max_startup[slot]])
+			if before:
+				_check(a.startup >= before.startup and a.recovery >= before.recovery
+					and a.startup + a.recovery > before.startup + before.recovery,
+					"%s %s is more committal than the button before" % [dir, slot])
+			before = a
+
+
 func _check_attack_range(dir: String, slot: String, a: ActionData, attack_range: int) -> void:
 	var reach := a.area_radius - PLAYER.body_radius if a.area_radius > 0 else a.reach
 	if a.move_distance > 0 and a.move_start < a.startup:
@@ -3547,7 +3572,8 @@ func test_bow_shoots_arrows_that_do_not_gatling() -> void:
 	_check(BOW.two_handed and BOW.types() == [ActionData.WeaponClass.RANGED], "two-handed Ranged weapon")
 	for a in [BOW.light_attack, BOW.medium_attack, BOW.heavy_attack]:
 		_check(a.projectile != null, "%s fires an arrow" % a.display_name)
-	var sim := _class_sim(BOW, null, 300)
+	# The light is a short snap shot (2026-10-21): about 240 px past the body.
+	var sim := _class_sim(BOW, null, 220)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	var light := BOW.light_attack
@@ -3563,7 +3589,7 @@ func test_bow_shoots_arrows_that_do_not_gatling() -> void:
 		if hit_at < 0 and dummy.health() < dummy.stats.max_health:
 			hit_at = sim.tick
 		longest_chain = maxi(longest_chain, player.chain_length)
-	_check(hit_at >= 0, "the arrow hits 300 px away")
+	_check(hit_at >= 0, "the arrow hits 220 px away")
 	_check(dummy.health() == dummy.stats.max_health - _dmg(light), "once")
 	_check(longest_chain == 1, "no gatling off an arrow")
 

@@ -288,8 +288,8 @@ func test_ritual_dagger_stats() -> void:
 		"base damage 10, weight 1, one-handed")
 	for sc in [KRIS.scaling]:
 		_check(sc.intelligence == 60 and sc.precision == 60 and sc.strength == 0, "Int 60, Prec 60")
-	_check(KRIS.attack_damage(KRIS.light_attack) == 6 and KRIS.attack_damage(KRIS.medium_attack) == 10
-		and KRIS.attack_damage(KRIS.heavy_attack) == 15, "light 6, medium 10, heavy 15")
+	_check(KRIS.attack_damage(KRIS.light_attack) == 4 and KRIS.attack_damage(KRIS.medium_attack) == 8
+		and KRIS.attack_damage(KRIS.heavy_attack) == 15, "light 4, medium 8, heavy 15")
 	_check(KRIS.medium_attack.projectile != null and KRIS.heavy_attack.projectile != null,
 		"the medium throws a knife, the heavy bursts")
 	_check(KRIS.medium_attack.scaling_type == ActionData.WeaponClass.MAGIC
@@ -318,7 +318,7 @@ func test_spellblade_stats() -> void:
 		_check(sc.intelligence == 60 and sc.precision == 60, "Int 60, Prec 60")
 	_check(SPELLBLADE.attack_damage(SPELLBLADE.light_attack) == 7
 		and SPELLBLADE.attack_damage(SPELLBLADE.medium_attack) == 12
-		and SPELLBLADE.attack_damage(SPELLBLADE.heavy_attack) == 18, "light 7, medium 12, heavy 18")
+		and SPELLBLADE.attack_damage(SPELLBLADE.heavy_attack) == 15, "light 7, medium 12, heavy 15")
 	_check(SPELLBLADE.heavy_attack.projectile != null
 		and SPELLBLADE.heavy_attack.scaling_type == ActionData.WeaponClass.MAGIC, "the heavy fires a Magic blade wave")
 
