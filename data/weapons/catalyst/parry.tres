@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_script")
 id = &"catalyst_parry"
-display_name = "Catalyst Parry"
+display_name = "Magic Parry"
 kind = 1
 startup = 3
-active = 9
-recovery = 6
+active = 13
+recovery = 2
 stamina_cost = 10
 damage_percent = 0

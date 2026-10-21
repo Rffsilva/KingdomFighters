@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_script")
 id = &"moonring_chakram_parry"
-display_name = "Chakram Parry"
+display_name = "Improved Parry"
 kind = 1
-startup = 3
-active = 9
+startup = 1
+active = 11
 recovery = 7
 stamina_cost = 8
 damage_percent = 0

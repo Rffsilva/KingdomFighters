@@ -161,7 +161,7 @@ A crystal focus, meant for the off hand next to a Wand. Finished on 2026-10-14 a
 | Focus Pulse (RB) | 9 / 2 / 14 | 12 | 5 | 16 / 6 | Projectile: 420 px/s, 20 frames (140 px), radius 10; melee 24 (half width 12) | Proximity lock 45, push 8. Up close the melee hit starts a gatling; the bolt doesn't |
 | Arcane Burst (LB) | 14 / 4 / 18 | 16 | 9 | 26 / 8 | **All around** (radius 52) | Push 16 |
 | Mana Lance (RT) | 22 / 2 / 28 | 20 | 15 | 30 / 14 | Projectile: 360 px/s, 50 frames (300 px), radius 14; melee 28 (half width 14) | Push 24 |
-| Parry (LT) | 3 / 9 / 6 | 10 | | | | |
+| Magic Parry (LT) | 3 / 13 / 2 | 10 | | | | Only 2 RF, the saved RF added to its AF (decided 2026-10-21); a purple bubble |
 
 **Wand and Catalyst** gatling: Wand Flick → Arcane Burst → Wand Blast (flick hitstun 15 covers the burst's SF 14; the burst's hitstun 26 covers the blast's SF 18 and flight). **Hammer and shield**: Hammer Knock → Shield Bash → Hammer Crush (18 covers 10; 24 covers 20).
 
@@ -236,10 +236,10 @@ The Ranger preset's main hand and the first Throwing Weapon (replaced the Silver
 | Flick Knife (RB) | 6 / 2 / 9 | 10 | 60% | 16 / 5 | Knife 720 px/s, 18 frames (216 px), radius 6; melee 90 (proximity lock 50) | Push 6 |
 | Knife Fan (LB) | 11 / 2 / 14 | 15 | 100% | 22 / 7 | Fan 540 px/s, 26 frames (234 px), **radius 28**; melee 135 | Push 14 |
 | Spinning Hurl (RT) | 16 / 2 / 22 | 20 | 145% | 30 / 12 | Knife 660 px/s, 30 frames (330 px), radius 10; melee 180 | Push 36 |
-| Knife Parry (LT) | 3 / 9 / 7 | 8 | | | | |
+| Improved Parry (LT) | 1 / 11 / 7 | 8 | | | | 1 SF, the saved SF added to its AF (decided 2026-10-21); a yellow flash |
 
 ### Ironleaf Shuriken, Moonring Chakram, Nightfang Kunai (Ranged, one-handed): the other Throwing Weapons (2026-10-21)
-The user narrowed the family to knives, chakrams, shurikens and kunai; each kind got its own move set (**Proposed**), so the four throw differently. Same rules as the knives: one projectile per throw, a melee hitbox at the button's range, parry 3 / 9 / 7.
+The user narrowed the family to knives, chakrams, shurikens and kunai; each kind got its own move set (**Proposed**), so the four throw differently. Same rules as the knives: one projectile per throw, a melee hitbox at the button's range, the improved parry 1 / 11 / 7.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
@@ -287,7 +287,8 @@ The first weapons of the Cleric's three families, so each builds its family's sh
 | Sacred Spark (RB) | 9 / 2 / 14 | 12 | 6 | 16 / 6 | Projectile: 420 px/s, 24 frames (168 px), radius 10; melee 24 (half width 12) | Proximity lock 45, push 8 |
 | Radiant Burst (LB) | 14 / 4 / 18 | 16 | 10 | 26 / 8 | **All around** (radius 64) | Push 16 |
 | Column of Light (RT) | 22 / 2 / 28 | 20 | 15 | 32 / 14 | A column **90 px ahead** (radius 26, speed 0); melee 28 (half width 14) | Push 24 |
-| Seal Parry (LT) | 3 / 9 / 6 | 10 | | | | |
+| Holy Block (LT) | 3 / 10+ / 16 | 8 + 12 per second held past the AF | | | | The Shield Block's numbers, a golden ward of light (decided 2026-10-21) |
+| Holy Counter (LB after a block) | 10 / 4 / 14 | 16 | 10 | 24 / 10 | 55 (half width 34) | The Shield Counter's numbers as a holy palm strike: 10 invulnerable frames, only in the 5 frames after a blocked hit |
 
 **Sceptre of the Last Rite** (Sceptre, two-handed).
 

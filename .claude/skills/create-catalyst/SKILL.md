@@ -23,9 +23,9 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 ## Move set (shared by every Catalyst)
 
 - **Decided**: every attack is magic, slow to attack. Built: light Focus Pulse (a short bolt), medium Arcane Burst (all around), heavy Mana Lance.
-- **Proposed**: LT a parry.
+- **Decided** (2026-10-21): LT the **magic parry**, 3 / 13 / 2 (the parry's SF, only 2 RF, the saved RF added to its AF; drawn as a purple bubble, `defense_shapes` `bubble`).
 
-**Built**: The Catalyst's moves (Focus Pulse, Arcane Burst, Mana Lance and their projectiles, Catalyst Parry) are the family's move set.
+**Built**: The Catalyst's moves (Focus Pulse, Arcane Burst, Mana Lance and their projectiles, Magic Parry) are the family's move set.
 A new Catalyst reuses them: point its four moves at `res://data/weapons/catalyst/` (copy `data/weapons/catalyst/catalyst.tres` and change only id, name, damage, weight, hands if needed and the scalings). No new actions, motions or AI work.
 
 ## Steps

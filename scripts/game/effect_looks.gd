@@ -22,6 +22,10 @@ const AREA_SHAPES := [&"shockwave", &"quake", &"spin", &"nova", &"vortex", &"fro
 ## Skills: a fist, an open palm, a kick's arc, a rising knee, a crashing
 ## head or shoulder).
 const MELEE_SHAPES := [&"fist", &"palm", &"kick", &"knee", &"crash"]
+## Shapes a parry or a block can be drawn as: plain (the ring, or the arc on
+## the ground), the improved parry's yellow flash, the magic parry's purple
+## bubble, the holy block's golden ward.
+const DEFENSE_SHAPES := [&"plain", &"flash", &"bubble", &"holy"]
 
 ## Damage type of each action, by action id: blunt, slash, pierce, arcane,
 ## holy, fire, nature, ice, sacred or lightning (keys of the ArtStyle's
@@ -34,6 +38,9 @@ const MELEE_SHAPES := [&"fist", &"palm", &"kick", &"knee", &"crash"]
 ## Shape of each melee hit's flash, by action id (see MELEE_SHAPES). Actions
 ## not listed show none (their swing smear is enough).
 @export var melee_shapes := {}
+## Shape of each parry and block, by action id (see DEFENSE_SHAPES). Actions
+## not listed are plain.
+@export var defense_shapes := {}
 ## Aura of each buff, by buff id: a damage type or a buff color of the
 ## ArtStyle. A buff not listed takes the damage type of the Skill of the same
 ## id, else Rage's.
@@ -58,6 +65,10 @@ func area_shape(action_id: StringName) -> StringName:
 ## Shape of a melee hit's flash, or &"" for none.
 func melee_shape(action_id: StringName) -> StringName:
 	return melee_shapes.get(action_id, &"")
+
+
+func defense_shape(action_id: StringName) -> StringName:
+	return defense_shapes.get(action_id, &"plain")
 
 
 func buff_type(buff_id: StringName) -> StringName:

@@ -36,6 +36,10 @@ extends Resource
 ## The ring under each fighter: the player's, then the opponents'.
 @export var team_colors: Array[Color] = [Color("e8b84a"), Color("b8323a")]
 @export var parry := Color("8fd3e8")
+## The improved parry's flash (Throwing Weapons) and the magic parry's bubble
+## (Catalysts). The holy block takes the holy damage type's colors.
+@export var parry_flash := Color("ffd84a")
+@export var parry_magic := Color("a66cff")
 @export var ko := Color("4a4450")
 
 @export_group("Damage types")

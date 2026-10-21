@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://data/weapons/sunward_seal/light.tres" id="2_light_attack"]
 [ext_resource type="Resource" path="res://data/weapons/sunward_seal/medium.tres" id="3_medium_attack"]
 [ext_resource type="Resource" path="res://data/weapons/sunward_seal/heavy.tres" id="4_heavy_attack"]
-[ext_resource type="Resource" path="res://data/weapons/sunward_seal/parry.tres" id="5_defense"]
+[ext_resource type="Resource" path="res://data/weapons/sunward_seal/guard.tres" id="5_defense"]
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
 
 [sub_resource type="Resource" id="StatScaling_1"]

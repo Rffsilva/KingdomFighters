@@ -7,6 +7,8 @@ extends RefCounted
 const FISTS_LIGHT: ActionData = preload("res://data/weapons/fists/light.tres")
 const FISTS_HEAVY: ActionData = preload("res://data/weapons/fists/heavy.tres")
 const FISTS_PARRY: ActionData = preload("res://data/weapons/fists/parry.tres")
+const IMPROVED_PARRY: ActionData = preload("res://data/weapons/kestrel_knives/parry.tres")
+const MAGIC_PARRY: ActionData = preload("res://data/weapons/catalyst/parry.tres")
 const DODGE: ActionData = preload("res://data/actions/dodge.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -207,10 +209,13 @@ Written [b]SF / AF / RF[/b]: the Fists light is %s, their heavy %s.
 
 static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
 	return _section("Parry, block and dodge", h) + """[b]Parry[/b] (every weapon but shields): a short window that stops a hit. Fists: %s. A successful parry makes you immune for %d frames after its blockstun, so you can counter-attack and nothing can trade with you. Or press the medium attack within %d frames of the parry for a [b]parry counter[/b]: it cuts the blockstun short and is invulnerable during its startup. A parry doesn't push the attacker away: they're left right in front of you.
-[b]Block[/b] (shields): hold to keep the shield up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the medium attack, invulnerable during its startup) or a dodge.
+[b]Improved parry[/b] (Throwing Weapons): a parry that catches from its very first frames (%s), shown as a yellow flash. Its startup is cut to %d frame and the frames saved are added to its active frames, so it lasts as long as a normal parry.
+[b]Magic parry[/b] (Catalysts): a parry with a short recovery (%s), shown as a purple bubble. It starts like a normal parry, and the recovery frames saved are added to its active frames.
+[b]Block[/b] (shields and Seals): hold to keep the shield up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the medium attack, invulnerable during its startup) or a dodge. A Seal's block is the [b]holy block[/b]: the same block, raised as a golden ward of light, and its guard counter is a holy palm strike.
 [b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). Precision adds invulnerable frames, taken from its recovery. Projectiles pass through a dodging fighter.
 [b]Dash attack[/b]: press the medium attack in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
-		_sf_af_rf(FISTS_PARRY), c.parry_immunity_frames, c.parry_counter_frames, _sf_af_rf(DODGE), c.dash_attack_window_frames]
+		_sf_af_rf(FISTS_PARRY), c.parry_immunity_frames, c.parry_counter_frames, _sf_af_rf(IMPROVED_PARRY),
+		IMPROVED_PARRY.startup, _sf_af_rf(MAGIC_PARRY), _sf_af_rf(DODGE), c.dash_attack_window_frames]
 
 
 static func _poise(c: SimConfig, h: Color) -> String:
