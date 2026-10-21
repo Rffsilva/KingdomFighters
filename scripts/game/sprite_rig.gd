@@ -112,6 +112,8 @@ extends Resource
 @export var kick_leg_color := Color("7a6450")
 @export var kick_foot_color := Color("3b2f28")
 @export var kick_outline := Color("1a1418")
+## How much the kicking leg's lit facets brighten and its shaded ones darken.
+@export var kick_facet_contrast := 0.18
 ## Ticks per 45° turn in a spinning move's AF.
 @export var spin_ticks_per_step := 2
 
