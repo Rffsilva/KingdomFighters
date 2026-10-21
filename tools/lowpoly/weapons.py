@@ -1,0 +1,546 @@
+"""Every weapon as a low-poly model.
+
+A held weapon hangs down its canvas from the grip at the top center (the
+hand closes over the top few pixels), so it is modeled along -z from the
+origin, its head spreading along x and its thickness along y. Bows and the
+shield are centered on the hand instead (see the rig's off_hand_held and
+CharacterPainter). Weapons are about the reach of their moves; with the
+longer arms of the low-poly fighters (2026-10-21) the long ones are drawn
+5 px shorter, so their tips land where they did before.
+"""
+import math
+
+from mesh import Mesh, box, column, cone, loft, render, ring, slab, sphere, tube
+
+WOOD = "#8a5a34"
+WOOD_DARK = "#5e3c22"
+WOOD_LIGHT = "#b07c4c"
+STRAP = "#3e2a1e"
+LEATHER = "#7a4a2c"
+STEEL = "#c4cad4"
+STEEL_MID = "#8d939e"
+STEEL_DARK = "#5a5f6a"
+IRON = "#7c808a"
+GOLD = "#d9a83e"
+GOLD_DARK = "#9c7330"
+BRONZE = "#c08a48"
+RED = "#a8242f"
+BONE = "#e3d6b8"
+IVORY = "#ece4d0"
+ARCANE = "#9b5cff"
+ARCANE_LIGHT = "#d8c4ff"
+FROST = "#8fe0ef"
+FROST_LIGHT = "#e8fbff"
+TEAL = "#2f6a74"
+BARK = "#6a4c36"
+BARK_DARK = "#4a3426"
+MOSS = "#5f8c3a"
+LEAF = "#7fb83a"
+EMBER = "#ff8a34"
+DAWN = "#ffd47a"
+PARCH = "#eedeb4"
+PARCH_DARK = "#c6ac7c"
+INK = "#4a3226"
+TOME = "#8a2c28"
+SAFFRON = "#e0802c"
+BLACK = "#2e282c"
+STRING = "#ece0c4"
+CRIMSON = "#a8242f"
+
+# How far each weapon is turned, so its sides catch the light.
+TURN = 24
+
+
+def shaft(z0, z1, r, color, n=6, r1=None):
+    return tube([(0, 0, z0), (0, 0, z1)], [r, r if r1 is None else r1], n, color)
+
+
+def bands(zs, r, color, h=1.6, n=6):
+    m = Mesh()
+    for z in zs:
+        m += shaft(z, z - h, r, color, n)
+    return m
+
+
+def blade(points, thick, color, inset=0.45, glow=False):
+    """A flat blade in the x-z plane (points are (x, z)), its edges ground
+    to a ridge."""
+    return slab(points, thick, color, axis="y", inset=inset, glow=glow)
+
+
+def spikes_on_ball(center, r, length, color, n=10, base=1.8):
+    m = Mesh()
+    golden = math.pi * (3 - math.sqrt(5))
+    for k in range(n):
+        y = 1 - 2 * (k + 0.5) / n
+        rr = math.sqrt(1 - y * y)
+        a = golden * k
+        d = (math.cos(a) * rr, math.sin(a) * rr * 0.6, y)
+        b = tuple(center[i] + d[i] * r * 0.9 for i in range(3))
+        t = tuple(center[i] + d[i] * (r + length) for i in range(3))
+        m += cone(b, t, base, 4, color)
+    return m
+
+
+def chain(z0, z1, link=3.2, color=IRON):
+    m = Mesh()
+    z = z0
+    k = 0
+    while z - link > z1:
+        l = box((0, 0, z - link / 2), (2.0 if k % 2 else 0.9, 0.9 if k % 2 else 2.0, link + 0.4), color)
+        m += l
+        z -= link * 0.85
+        k += 1
+    return m
+
+
+# --- Melee weapons ---
+
+def club():
+    m = shaft(1, -24, 2.8, WOOD, r1=3.4)
+    m += bands([-4], 3.4, STRAP, 6)
+    head = column([(-20, 4.0, 3.6), (-36, 8.5, 7.0), (-52, 11.0, 9.0), (-60, 10.0, 8.0), (-64, 4.0, 3.0)], 7, WOOD)
+    m += head.jitter(0.5, 3)
+    for x, z in ((-5, -48), (4, -40), (-1, -58), (7, -52), (2, -30)):
+        m += sphere((x, 6.8 + (x % 3) * 0.3, z), 1.4, 4, 2, STEEL)
+    return m
+
+
+def thornroot_cudgel():
+    m = shaft(1, -26, 2.8, BARK_DARK, r1=3.6)
+    head = column([(-20, 4.4, 3.8), (-34, 8.0, 7.0), (-50, 11.5, 9.5), (-60, 9.5, 8.0), (-64, 3.0, 3.0)], 7, BARK)
+    m += head.jitter(1.0, 21)
+    m += sphere((-3, 6.0, -48), (6.5, 4.0, 6.0), 6, 3, MOSS).jitter(0.6, 2)
+    m += sphere((5, 5.5, -54), (4.5, 3.4, 4.5), 5, 3, LEAF).jitter(0.5, 4)
+    for k in range(9):
+        a = k * 2.4
+        z = -30 - k * 3.4
+        r = 7 + k * 0.4
+        m += cone((math.cos(a) * r * 0.8, math.sin(a) * r * 0.6, z), (math.cos(a) * (r + 4), math.sin(a) * (r + 3), z - 1),
+                  1.2, 3, BONE)
+    m += tube([(0, 3.2, -2), (3, 2.5, -10), (-3, 2.8, -18), (2, 3.5, -24)], [0.8] * 4, 4, MOSS)
+    return m
+
+
+def spear(length=108):
+    m = shaft(1, -length + 24, 2.2, WOOD)
+    m += bands([-length + 30], 2.9, STRAP, 5)
+    m += blade([(0, -length + 26), (6.5, -length + 15), (0, -length), (-6.5, -length + 15)], 2.8, STEEL)
+    return m
+
+
+def elderthorn_spear():
+    L = 108
+    m = shaft(1, -L + 24, 2.3, BARK).jitter(0.3, 5)
+    m += tube([(0, 0, -4), (2.4, 0.8, -20), (-2.2, 1.0, -38), (2.4, 0.6, -56), (-2.0, 1.0, -72), (1.6, 0.8, -84)],
+              [0.8] * 6, 4, MOSS)
+    for z in (-24, -50, -78):
+        m += cone((2.2, 0.6, z), (6.0, 1.0, z - 3), 1.6, 3, LEAF)
+    m += blade([(0, -L + 26), (5.0, -L + 16), (1.5, -L + 9), (4.0, -L + 6), (0, -L), (-4.0, -L + 7), (-1.5, -L + 10),
+                (-5.0, -L + 16)], 3.0, BONE)
+    return m
+
+
+def war_hammer():
+    L = 78
+    m = shaft(1, -L + 18, 3.0, WOOD)
+    m += bands([-6, -9], 3.8, STRAP, 3)
+    m += tube([(-17, 0, -L + 11.5), (17, 0, -L + 11.5)], [11.5, 11.5], 8, STEEL_MID, phase=0.5)
+    m += tube([(-19.5, 0, -L + 11.5), (-17, 0, -L + 11.5)], [9.0, 11.5], 8, STEEL, phase=0.5)
+    m += tube([(17, 0, -L + 11.5), (19.5, 0, -L + 11.5)], [11.5, 9.0], 8, STEEL, phase=0.5)
+    m += box((0, 0, -L + 22.5), (11, 11, 4), STEEL_DARK)
+    return m
+
+
+def greatmaul():
+    L = 105
+    m = shaft(1, -L + 30, 3.6, WOOD_DARK)
+    m += bands([-8, -30], 4.4, STRAP, 8)
+    m += tube([(-23, 0, -L + 18), (23, 0, -L + 18)], [17.5, 17.5], 8, STEEL_DARK, phase=0.5)
+    m += tube([(-27, 0, -L + 18), (-23, 0, -L + 18)], [13.5, 17.5], 8, STEEL_MID, phase=0.5)
+    m += tube([(23, 0, -L + 18), (27, 0, -L + 18)], [17.5, 13.5], 8, STEEL_MID, phase=0.5)
+    m += tube([(-9, 0, -L + 18), (9, 0, -L + 18)], [18.6, 18.6], 8, STEEL_MID, phase=0.5)
+    m += box((0, 0, -L + 36), (14, 14, 4), STEEL_DARK)
+    return m
+
+
+def sacred_mace():
+    L = 76
+    m = shaft(1, -L + 24, 2.8, WOOD_DARK)
+    m += bands([-4], 3.4, STRAP, 8)
+    m += shaft(-L + 30, -L + 23, 6.0, GOLD, 8)
+    m += column([(-L + 1, 3, 3), (-L + 8, 11, 11), (-L + 22, 12, 12), (-L + 25, 6, 6)], 6, STEEL, phase=0.5)
+    for k in range(6):
+        a = math.radians(k * 60 + 30)
+        m += blade([(0, -L + 23), (5.5, -L + 20), (5.5, -L + 8), (0, -L + 2)], 1.6, STEEL_MID).rot("z", math.degrees(a))
+    m += box((0, 12.2, -L + 15), (2.2, 1.0, 11), GOLD) + box((0, 12.2, -L + 17), (7, 1.0, 2.4), GOLD)
+    return m
+
+
+def bloodsand_axe():
+    L = 62
+    m = shaft(1, -L, 2.4, WOOD)
+    m += bands([-3, -7], 3.0, STRAP, 3)
+    head_z = -L + 18
+    m += box((0, 0, head_z), (8, 6, 14), BRONZE)
+    m += blade([(3, head_z + 7), (15, head_z + 11), (18, head_z), (14, head_z - 12), (3, head_z - 6)], 3.0, STEEL)
+    m += blade([(16.4, head_z + 10.5), (18.6, head_z), (14.8, head_z - 12), (16.6, head_z - 11)], 3.1, RED, inset=0.2)
+    m += blade([(-3, head_z + 4), (-10, head_z), (-3, head_z - 4)], 2.6, STEEL_MID)
+    return m
+
+
+def colosseum_halberd():
+    L = 124
+    m = shaft(1, -L + 14, 2.4, WOOD)
+    m += bands([-8, -30], 3.0, STRAP, 3)
+    hz = -L + 36
+    m += box((0, 0, hz), (6, 5.5, 12), BRONZE)
+    m += blade([(2, hz + 8), (13, hz + 12), (17, hz), (13, hz - 12), (2, hz - 6)], 3.0, STEEL)
+    m += blade([(-2, hz + 3), (-10, hz - 3), (-2, hz - 4)], 2.4, STEEL_MID)
+    m += blade([(0, hz - 6), (4.5, hz - 14), (0, -L), (-4.5, hz - 14)], 2.6, STEEL)
+    m += cone((0, 0, hz + 7), (0, 0, hz + 2), 3.5, 5, RED).jitter(0.4, 3)
+    m += tube([(0, 0, hz + 8), (-2, 0, hz + 1), (-3, 0, hz - 6)], [2.6, 3.0, 0.5], 5, RED).jitter(0.4, 5)
+    return m
+
+
+def dawnbreaker():
+    L = 110
+    m = shaft(1, -L + 36, 3.0, WOOD_DARK)
+    m += bands([-6, -26, -46], 3.8, RED, 4)
+    m += shaft(-L + 44, -L + 36, 5.0, GOLD, 8)
+    c = (0, 0, -L + 19)
+    m += sphere(c, 15, 8, 5, GOLD)
+    m += spikes_on_ball(c, 15, 9, STEEL, n=14, base=2.8)
+    m += sphere((0, 13.5, -L + 19), (5, 2, 5), 6, 2, DAWN, glow=True)
+    return m
+
+
+def gloamfrost_spellblade():
+    L = 105
+    m = shaft(1, -24, 2.4, BLACK)
+    m += bands([-4, -10, -16], 2.9, STEEL_DARK, 1.4)
+    m += sphere((0, 0, 2), 2.6, 5, 3, CRIMSON)
+    m += box((0, 0, -26), (22, 4, 3), STEEL_DARK, top_scale=(0.8, 1.0))
+    m += sphere((0, 2.0, -26), (2.2, 1.2, 2.2), 4, 2, FROST, glow=True)
+    m += blade([(-4.2, -28), (4.2, -28), (3.6, -L + 12), (0, -L), (-3.6, -L + 12)], 3.0, FROST)
+    m += blade([(-1.2, -30), (1.2, -30), (1.0, -L + 10), (-1.0, -L + 10)], 3.4, FROST_LIGHT, inset=0.2, glow=True)
+    return m
+
+
+def rimeblood_kris():
+    m = shaft(1, -14, 2.2, BLACK)
+    m += sphere((0, 0, 1.5), 2.6, 5, 3, CRIMSON)
+    m += box((0, 0, -15), (11, 3, 2.4), STEEL_DARK)
+    pts = []
+    for k in range(9):
+        z = -16 - k * 3.6
+        w = 3.6 - k * 0.32
+        x = 1.6 * math.sin(k * 1.4)
+        pts.append((x + w, z))
+    pts.append((0, -50))
+    for k in range(8, -1, -1):
+        z = -16 - k * 3.6
+        w = 3.6 - k * 0.32
+        x = 1.6 * math.sin(k * 1.4)
+        pts.append((x - w, z))
+    m += slab(pts, 2.4, FROST, axis="y", inset=0.0)
+    return m
+
+
+def kestrel_knives():
+    m = column([(2.5, 2.6, 0.8), (-2.5, 2.6, 0.8)], 8, STEEL)  # the ring pommel (a flat ring)
+    m = tube([(0, 0, 0), (0, 0, -16)], [2.0, 2.0], 6, TEAL)
+    m += tube([(0, 0, 3.5), (2.5, 0, 1.5), (0, 0, -0.5), (-2.5, 0, 1.5), (0, 0, 3.5)], [0.9] * 5, 4, STEEL)
+    m += box((0, 0, -17), (7, 2.6, 2), STEEL_DARK)
+    m += blade([(-2.8, -18), (2.8, -18), (4.0, -32), (0, -52), (-4.0, -32)], 2.0, STEEL)
+    return m
+
+
+def nightfang_kunai():
+    m = tube([(0, 0, 0), (0, 0, -18)], [1.9, 1.9], 6, BLACK)
+    m += tube([(0, 0, 4.5), (3, 0, 2), (0, 0, -0.5), (-3, 0, 2), (0, 0, 4.5)], [1.0] * 5, 4, STEEL_DARK)
+    m += blade([(-2.0, -18), (2.0, -18), (6.5, -32), (0, -54), (-6.5, -32)], 2.6, STEEL_MID)
+    return m
+
+
+def ironleaf_shuriken():
+    pts = []
+    for k in range(8):
+        a = math.pi / 2 + math.pi * k / 4
+        r = 15 if k % 2 == 0 else 4.0
+        pts.append((r * math.cos(a), -16 + r * math.sin(a)))
+    m = slab(pts, 2.4, STEEL_DARK, axis="y", inset=0.5)
+    m += sphere((0, 0.8, -16), (2.6, 1.0, 2.6), 6, 2, TEAL)
+    return m
+
+
+def moonring_chakram():
+    m = Mesh()
+    c = -24
+    n = 16
+    outer, inner = 21, 15
+    pts_o = [(outer * math.cos(2 * math.pi * k / n), c + outer * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    pts_i = [(inner * math.cos(2 * math.pi * k / n), c + inner * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    for k in range(n):
+        q = [pts_o[k], pts_o[(k + 1) % n], pts_i[(k + 1) % n], pts_i[k]]
+        m += slab(q, 2.2, STEEL if k % 2 else STEEL_MID, axis="y", inset=0.0)
+    m += box((0, 0, c + 19.5), (8, 3.4, 5), LEATHER)
+    return m
+
+
+# --- Magic and holy weapons ---
+
+def staff():
+    L = 101
+    m = shaft(1, -L + 16, 2.5, WOOD)
+    m += bands([-L + 44, -L + 62], 3.2, WOOD_DARK, 2)
+    for side in (-1, 1):
+        m += tube([(0, 0, -L + 18), (side * 5, 0, -L + 14), (side * 6, 0, -L + 6), (side * 3, 0, -L + 1)],
+                  [1.6, 1.4, 1.2, 0.4], 4, WOOD)
+    m += sphere((0, 0, -L + 9), (5.5, 4.5, 9.5), 4, 3, ARCANE, glow=False)
+    m += sphere((-1.5, 2.0, -L + 11), (1.8, 1.0, 3.0), 4, 2, ARCANE_LIGHT, glow=True)
+    return m
+
+
+def wand():
+    L = 48
+    m = shaft(1, -10, 2.3, STRAP)
+    m += shaft(-9.5, -13, 3.4, GOLD, 8)
+    m += shaft(-13, -L + 10, 1.9, WOOD, r1=1.2)
+    m += sphere((0, 0, -L + 6), 5.0, 6, 4, ARCANE)
+    m += sphere((-1.5, 2.6, -L + 7.5), 1.4, 4, 2, ARCANE_LIGHT, glow=True)
+    return m
+
+
+def catalyst():
+    m = shaft(1, -8, 2.4, STRAP)
+    m += column([(-7, 4, 3), (-12, 10, 6), (-14, 11, 6.5)], 6, GOLD)
+    m += sphere((0, 0, -28), (12, 8, 15), 6, 4, ARCANE)
+    m += sphere((-3, 5.5, -24), (3, 2, 4.5), 4, 2, ARCANE_LIGHT, glow=True)
+    return m
+
+
+def last_rite_sceptre():
+    L = 105
+    m = shaft(1, -L + 22, 2.2, IVORY)
+    m += bands([-8, -38, -68], 3.0, GOLD, 2.4)
+    c = -L + 13
+    ring_m = Mesh()
+    n = 14
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        q = [(12 * math.cos(a0), c + 12 * math.sin(a0)), (12 * math.cos(a1), c + 12 * math.sin(a1)),
+             (9 * math.cos(a1), c + 9 * math.sin(a1)), (9 * math.cos(a0), c + 9 * math.sin(a0))]
+        ring_m += slab(q, 3.0, GOLD, axis="y", inset=0.0)
+    m += ring_m
+    m += _sun((0, 0, c), 7.5, DAWN, glow=True)
+    m += cone((0, 0, c + 12), (0, 0, c + 17), 2.4, 4, GOLD)
+    return m
+
+
+def _sun(center, r, color, rays=8, thick=2.0, glow=False):
+    pts = []
+    for k in range(rays * 2):
+        a = math.pi * k / rays
+        rr = r if k % 2 == 0 else r * 0.6
+        pts.append((rr * math.cos(a), rr * math.sin(a)))
+    return slab(pts, thick, color, axis="y", inset=0.3, glow=glow).move(*center)
+
+
+def sunward_seal():
+    m = shaft(1, -12, 2.2, IVORY)
+    m += shaft(-11, -14, 3.2, GOLD, 8)
+    c = -32
+    disc = [(17 * math.cos(2 * math.pi * k / 14), c + 19 * math.sin(2 * math.pi * k / 14)) for k in range(14)]
+    m += slab(disc, 4.0, GOLD, axis="y", inset=0.15)
+    face = [(13 * math.cos(2 * math.pi * k / 14), c + 15 * math.sin(2 * math.pi * k / 14)) for k in range(14)]
+    m += slab(face, 4.6, IVORY, axis="y", inset=0.0)
+    m += _sun((0, 1.0, c), 9.0, GOLD, thick=4.6)
+    m += sphere((0, 2.6, c), 2.6, 6, 2, DAWN, glow=True)
+    return m
+
+
+def penitent_lash():
+    m = shaft(1, -14, 2.4, LEATHER)
+    m += shaft(2, -1, 3.2, GOLD, 8) + shaft(-13, -16, 3.0, GOLD, 8)
+    pts = [(0, 0, -16)]
+    for k in range(1, 14):
+        z = -16 - k * 6.4
+        pts.append((4.0 * math.sin(k * 0.7), 0, z))
+    m += tube(pts, [2.0 - 1.2 * k / 13 for k in range(14)], 5, LEATHER)
+    m += cone((pts[-1][0], 0, pts[-1][2] + 1), (pts[-1][0], 0, pts[-1][2] - 6), 2.0, 4, GOLD)
+    return m
+
+
+def censer_flail():
+    m = shaft(1, -14, 2.6, WOOD_DARK)
+    m += shaft(2, -1, 3.2, GOLD, 8) + shaft(-13, -16, 3.2, GOLD, 8)
+    m += chain(-16, -46)
+    c = (0, 0, -60)
+    m += cone((0, 0, -50), (0, 0, -46), 5, 8, GOLD)
+    m += sphere(c, (12, 11, 12), 8, 5, IRON)
+    m += column([(-49, 9, 9), (-51, 10, 10)], 8, GOLD)
+    for k in range(5):
+        a = k * 1.3
+        m += sphere((math.cos(a) * 7, 9.6, -60 + math.sin(a) * 6), 1.5, 4, 2, EMBER, glow=True)
+    return m
+
+
+def dawnfist_wraps():
+    m = column([(1, 4.0, 3.6), (-9, 4.6, 4.2)], 6, IVORY)
+    for z in (-1, -4, -7):
+        m += column([(z, 4.2, 3.8), (z - 1.2, 4.7, 4.3)], 6, "#d6ccb6").rot("x", 10, about=(0, 0, z))
+    m += box((0, 0, -12), (12, 8, 4), GOLD)
+    m += sphere((0, 0, -19), 6.5, 6, 4, DAWN, glow=True)
+    return m
+
+
+def windreaper():
+    L = 110
+    m = shaft(1, -L + 8, 2.3, "#d8bf92")
+    m += bands([-4, -40, -80], 3.0, SAFFRON, 3)
+    m += box((0, 0, -L + 12), (6, 5, 9), GOLD)
+    pts = [(2, -L + 15), (14, -L + 22), (27, -L + 36), (33, -L + 52), (30, -L + 40), (20, -L + 24), (6, -L + 9)]
+    m += slab(pts, 2.4, STEEL, axis="y", inset=0.0)
+    m += sphere((-1, 0, -L + 3), 2.0, 5, 3, "#8fd8c8")
+    return m
+
+
+def litany_scroll():
+    m = shaft(1, -4, 2.0, WOOD)
+    m += tube([(-11, 0, -4), (11, 0, -4)], [2.4, 2.4], 6, WOOD)
+    m += slab([(-9, -4), (9, -4), (9, -48), (-9, -48)], 0.8, PARCH, axis="y", inset=0.0).move(0, 1.4, 0)
+    for k in range(6):
+        m += box((-1.5, 2.0, -12 - k * 5), (11 - (k % 2) * 4, 0.4, 1.1), INK)
+    m += tube([(-11, 0.8, -49), (11, 0.8, -49)], [2.4, 2.4], 6, WOOD)
+    m += box((10, 2.2, -52), (1.6, 0.8, 4), CRIMSON)
+    return m
+
+
+def codex_of_ages():
+    m = shaft(1, -3, 2.0, IRON)
+    m += chain(-3, -14)
+    c = -42
+    m += box((0, 0, c), (27, 7, 34), TOME)
+    m += box((0, 0.2, c), (25, 7.6, 32), PARCH)
+    m += box((0, 0, c), (27.4, 6.0, 34.4), TOME)
+    for x in (-12, 12):
+        for z in (c + 15.5, c - 15.5):
+            m += box((x, 0, z), (4, 8, 4), GOLD)
+    m += sphere((0, 3.6, c), (5, 1.0, 6), 4, 2, GOLD)
+    return m
+
+
+# --- Ranged ---
+
+def _bow(height, depth, color, recurve=0.0, grip=STRAP):
+    """A bow centered on the hand (the origin), stave across, belly toward +x."""
+    pts = []
+    n = 12
+    for k in range(n + 1):
+        t = k / n
+        z = (0.5 - t) * height
+        x = depth * math.sin(math.pi * t) - depth * 0.55
+        tip = abs(t - 0.5) * 2
+        if recurve and tip > 0.75:
+            x += recurve * (tip - 0.75) * 4
+        pts.append((x, 0, z))
+    m = tube(pts, [1.4] + [2.2] * (n - 1) + [1.4], 5, color)
+    m += tube([(pts[0][0] - 0.5, 0, pts[0][2]), (pts[-1][0] - 0.5, 0, pts[-1][2])], [0.5, 0.5], 4, STRING, )
+    m += shaft(5, -5, 2.8, grip, 6).move(depth * 0.45, 0, 0)
+    return m
+
+
+def hunting_bow():
+    return _bow(80, 20, WOOD)
+
+
+def galewing_recurve():
+    m = _bow(86, 18, "#d8bf92", recurve=6.0, grip=TEAL)
+    for z in (-6, -3):
+        m += cone((14, 0, z), (19, 0, z - 4), 1.6, 3, "#efe6d6")
+    return m
+
+
+def wasp_crossbow():
+    m = shaft(1, -40, 2.6, WOOD_DARK)
+    m += box((0, 0, -26), (5, 4, 22), WOOD_DARK)
+    pts = [(-21, 0, -40), (-12, 0, -46), (0, 0, -47), (12, 0, -46), (21, 0, -40)]
+    m += tube(pts, [1.2, 2.0, 2.4, 2.0, 1.2], 5, STEEL)
+    m += tube([(-21, 0.5, -40), (0, 0.5, -30), (21, 0.5, -40)], [0.4] * 3, 4, STRING)
+    m += box((0, 2.6, -36), (1.4, 1.4, 22), "#3e2a1e") + cone((0, 2.6, -47), (0, 2.6, -53), 1.6, 4, STEEL)
+    m += box((0, 2.6, -26), (3, 0.8, 3), RED)
+    return m
+
+
+def round_shield():
+    """A big round shield, centered on the hand: crimson and bone quarters,
+    an iron rim and a domed boss."""
+    m = Mesh()
+    n = 24
+    R = 30
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        color = CRIMSON if (k // 3) % 2 == 0 else BONE
+        m += slab([(0, 0), (R * math.cos(a0), R * math.sin(a0)), (R * math.cos(a1), R * math.sin(a1))], 3.0,
+                  color, axis="y", inset=0.0)
+        rim = [(R * math.cos(a0), R * math.sin(a0)), (31.5 * math.cos(a0), 31.5 * math.sin(a0)),
+               (31.5 * math.cos(a1), 31.5 * math.sin(a1)), (R * math.cos(a1), R * math.sin(a1))]
+        m += slab(rim, 4.0, IRON, axis="y", inset=0.0)
+        if k % 2 == 0:
+            m += box((28.5 * math.cos(a0), 2.2, 28.5 * math.sin(a0)), (1.4, 1.0, 1.4), STEEL)
+    m += sphere((0, 2.0, 0), (9, 5, 9), 8, 3, IRON)
+    return m
+
+
+# --- The weapons: id -> (builder, canvas (w, h) in screen px, centered) ---
+
+WEAPONS = {
+    "club": (club, (30, 66), False),
+    "thornroot_cudgel": (thornroot_cudgel, (32, 66), False),
+    "spear": (spear, (23, 110), False),
+    "elderthorn_spear": (elderthorn_spear, (24, 110), False),
+    "war_hammer": (war_hammer, (44, 80), False),
+    "greatmaul": (greatmaul, (62, 107), False),
+    "sacred_mace": (sacred_mace, (32, 78), False),
+    "bloodsand_axe": (bloodsand_axe, (42, 64), False),
+    "colosseum_halberd": (colosseum_halberd, (40, 126), False),
+    "dawnbreaker": (dawnbreaker, (64, 112), False),
+    "gloamfrost_spellblade": (gloamfrost_spellblade, (30, 107), False),
+    "rimeblood_kris": (rimeblood_kris, (20, 52), False),
+    "kestrel_knives": (kestrel_knives, (20, 55), False),
+    "nightfang_kunai": (nightfang_kunai, (22, 57), False),
+    "ironleaf_shuriken": (ironleaf_shuriken, (35, 35), False),
+    "moonring_chakram": (moonring_chakram, (46, 48), False),
+    "staff": (staff, (28, 103), False),
+    "wand": (wand, (18, 50), False),
+    "catalyst": (catalyst, (36, 46), False),
+    "last_rite_sceptre": (last_rite_sceptre, (32, 107), False),
+    "sunward_seal": (sunward_seal, (40, 53), False),
+    "penitent_lash": (penitent_lash, (30, 106), False),
+    "censer_flail": (censer_flail, (34, 76), False),
+    "dawnfist_wraps": (dawnfist_wraps, (28, 30), False),
+    "windreaper": (windreaper, (52, 112), False),
+    "litany_scroll": (litany_scroll, (26, 57), False),
+    "codex_of_ages": (codex_of_ages, (34, 64), False),
+    "hunting_bow": (hunting_bow, (36, 88), True),
+    "galewing_recurve": (galewing_recurve, (40, 94), True),
+    "wasp_crossbow": (wasp_crossbow, (50, 58), False),
+    "round_shield": (round_shield, (66, 66), True),
+}
+
+
+def _job(name):
+    import gen_lowpoly_art as G
+    fn, (w, h), centered = WEAPONS[name]
+    m = fn()
+    if name == "round_shield":
+        m = m.rot("z", 10)
+    elif not centered:
+        m = m.rot("z", TURN).rot("x", -14)
+    anchor = (w / 2, h / 2) if centered else (w / 2, 2)
+    G.save(render(m, (w, h), anchor, flat=True), "weapons", name, "weapon.png")
+
+
+def jobs(names):
+    return [(_job, (n,)) for n in names]

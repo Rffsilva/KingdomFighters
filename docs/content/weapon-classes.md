@@ -87,7 +87,7 @@ The user describes a weapon in plain words, e.g. "a bow with higher scaling with
 ## Files to touch
 For a weapon reusing its family's move set:
 1. `data/weapons/<id>/<id>.tres`: a `WeaponData` (copy the family's built weapon) with `id`, `display_name`, `damage`, `weight`, `two_handed`, `is_shield`, the scalings as sub-resources, and the four moves pointing at the family's files.
-2. **Art**: a `draw_<id>()` in `tools/gen_placeholder_art.py` (a recolor or variant of the family's draw function, so siblings look related but distinct) and its `save(..., "weapons", "<id>", "weapon.png")` line. Run `python3 tools/gen_placeholder_art.py` and `godot --headless --path . --import`, check that only the new files changed (`git status art/`), and look at the PNG.
+2. **Art**: a builder in `tools/lowpoly/weapons.py` (a low-poly model hanging down from the grip at the origin: `shaft()`, `bands()`, `blade()`, `box()`, `sphere()`, `tube()`, a variant of the family's builder so siblings look related but distinct) and its entry in `WEAPONS` (canvas size in screen px). Run `python3 tools/gen_lowpoly_art.py <id>` and `godot --headless --path . --import`, check that only the new files changed (`git status art/`), and look at it with `tools/art_shots.gd`.
 3. **Rig**: if the family is held in the off hand like a bow, add the id to `off_hand_held` in `art/human/rig.tres`.
 4. **Training Room**: add the weapon to `weapons` in `data/training_catalog.tres` (an `ext_resource` line and an array entry). `test_training_catalog_follows_design_rules` then checks its moves, gatlings, shield combos and art.
 5. **Tests** in `tests/test_combat_sim.gd` (register each in `_init()`):
