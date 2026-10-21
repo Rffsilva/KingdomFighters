@@ -25,6 +25,18 @@ extends Resource
 @export var shoulder_half_width := 9
 ## Shoulder to hand, when the arm is seen at full length.
 @export var arm_length := 22
+## How far each part's canvas reaches below its anchor (px): the legs' below
+## the feet, the body's below the hips (coat tails, capes, skirts), the
+## head's below the neck (hoods, mantles). 0 = anchored at the bottom.
+@export var legs_drop := 0.0
+@export var body_drop := 0.0
+@export var head_drop := 0.0
+## Top of the hair above the neck (px), for things drawn over the head;
+## 0 = the head canvas's top.
+@export var head_top_height := 0.0
+## Helms (art folders) that cover the hair: the base head under them is
+## head_bald_<dir>.png, so no hair pokes through.
+@export var hair_hidden_by: Array[StringName] = []
 
 ## The shadow and team ring under the feet, times the fighter's body radius
 ## in the sim: the sprite is drawn wider than the body it collides with.

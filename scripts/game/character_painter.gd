@@ -109,14 +109,15 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		frame = 1 + (walk_ticks / rig.walk_frame_ticks) % rig.walk_frames
 	if _motion_of(f).get("stride", false) and f.phase() != FighterState.Phase.RECOVERY:
 		frame = 2
-	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint)
+	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop)
 	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
 	if not kick.is_empty() and kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
 	_draw_part(canvas, "body_" + dir, s.chest, feet - Vector2(0, rig.hip_height * squash.y) + body_shift,
-		mirror, squash, tint)
+		mirror, squash, tint, rig.body_drop)
+	var bald := s.helm != null and s.helm.art_folder() in rig.hair_hidden_by
 	_draw_part(canvas, "head_" + dir, s.helm, feet - Vector2(0, rig.neck_height * squash.y) + head_shift,
-		mirror, squash, tint)
+		mirror, squash, tint, rig.head_drop, "head_bald_" + dir if bald else "")
 
 	if not kick.is_empty() and not kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
@@ -375,17 +376,20 @@ func _swing_side(f: FighterState, a: ActionData) -> int:
 
 ## Height of the top of the head above the feet, for things drawn above it.
 func head_top() -> float:
+	if rig.head_top_height > 0.0:
+		return rig.neck_height + rig.head_top_height
 	var head := _texture("%s/head_S.png" % rig.base_folder)
-	return rig.neck_height + (head.get_height() * rig.art_scale if head else 20.0)
+	return rig.neck_height + (head.get_height() * rig.art_scale - rig.head_drop if head else 20.0)
 
 
 # --- Parts ---
 
 ## Draws a base part and, on top of it, the armor piece covering it (if any).
-## Both are anchored at their bottom center.
+## Both are anchored at their bottom center, `drop` px above the canvas's
+## bottom. `base_file` replaces the base part's file (a bald head).
 func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vector2,
-		mirror: float, squash: Vector2, tint: Color) -> void:
-	var paths := ["%s/%s.png" % [rig.base_folder, file]]
+		mirror: float, squash: Vector2, tint: Color, drop := 0.0, base_file := "") -> void:
+	var paths := ["%s/%s.png" % [rig.base_folder, base_file if base_file != "" else file]]
 	if armor:
 		paths.append("%s/%s/%s.png" % [rig.armor_folder, armor.art_folder(), file])
 	for path in paths:
@@ -393,7 +397,7 @@ func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vect
 		if tex == null:
 			continue
 		canvas.draw_set_transform(bottom, 0.0, Vector2(rig.art_scale * mirror, rig.art_scale) * squash)
-		canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, -tex.get_height()), tint)
+		canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, drop / rig.art_scale - tex.get_height()), tint)
 
 
 # --- Arms ---

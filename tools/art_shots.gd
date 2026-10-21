@@ -1,0 +1,198 @@
+extends SceneTree
+## Renders screenshots of the art for reviews and PRs. Needs a display (run it
+## under xvfb-run on a headless machine):
+##   xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_shots.gd -- <mode> out=<file.png> ...
+##
+## Modes:
+##   sheet: every preset (and the Brigand) idle in the 5 drawn facings.
+##     Options: set=2 (each preset's second weapon set).
+##   moves: one fighter's moves as a strip of frames, a row per move.
+##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7
+##     frames=<n> per row, spread from the press to the end of the move.
+##   arena: the arena as the game draws it, `preset` against the dummy,
+##     `press` pressed and `ticks` ticks played after it (opponent=brigand
+##     for the AI, gap=<px> between them).
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
+const RIG: SpriteRig = preload("res://art/human/rig.tres")
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+const PRESETS := ["barbarian", "wizard", "ranger", "cleric", "gladiator", "crusader", "druid",
+	"assassin", "scholar", "monk"]
+## The 5 drawn facings: S, SE, E, NE, N.
+const SHEET_FACINGS := [2, 1, 0, 7, 6]
+const Y_SCALE := 0.8
+
+var args := {}
+## Everything is drawn in here, at the shot's own size.
+var _vp := SubViewport.new()
+var _cells: Array[Dictionary] = []
+var _cell_size := Vector2(150, 170)
+var _zoom := 1.6
+
+
+func _initialize() -> void:
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_vp.disable_3d = true
+	root.add_child(_vp)
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	var mode: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "sheet"
+	match mode:
+		"sheet":
+			_sheet()
+		"moves":
+			_moves()
+		"arena":
+			_arena()
+	_capture.call_deferred()
+
+
+func _player(preset: String) -> FighterStats:
+	var p: FighterStats = load("res://data/presets/%s.tres" % preset)
+	var s: FighterStats = PLAYER.duplicate()
+	for key in ["weapon", "off_hand", "weapon_2", "off_hand_2", "helm", "gloves", "chest", "pants",
+			"specials", "supers", "ultimate", "specials_2", "supers_2", "ultimate_2", "strength",
+			"intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight", "level"]:
+		s.set(key, p.get(key))
+	s.infinite_mana = true
+	s.infinite_stamina = true
+	s.infinite_super = true
+	return s
+
+
+func _new_sim(stats: FighterStats, facing: int, gap := 60, opponent := "") -> CombatSim:
+	var sim := CombatSim.new(CONFIG, 1)
+	sim.add_fighter(stats, Vector2i(-gap, 0), facing)
+	if opponent != "":
+		var o: FighterStats = (BRIGAND if opponent == "brigand" else DUMMY).duplicate()
+		if opponent != "brigand":
+			o.ai_attack_interval = 0
+		sim.add_fighter(o, Vector2i(gap, 0), 4)
+	for f in sim.fighters:
+		f.super_milli = sim.super_max_milli(f)
+	return sim
+
+
+func _press(sim: CombatSim, button: String, ticks: int) -> void:
+	for t in ticks + 1:
+		var input := SimInput.new()
+		if t == 0 and button != "":
+			input.set(button if button.ends_with("_attack") or button.begins_with("special")
+				or button.begins_with("super") or button == "ultimate" or button == "defense"
+				or button == "dodge" else button + "_attack", true)
+		var inputs: Array[SimInput] = [input]
+		sim.step(inputs)
+
+
+func _sheet() -> void:
+	var names: Array = PRESETS.duplicate()
+	names.append("brigand")
+	if args.has("only"):
+		names = args.only.split(",")
+	var set2: bool = args.get("set", "1") == "2"
+	for row in names.size():
+		for col in SHEET_FACINGS.size():
+			var stats: FighterStats = BRIGAND.duplicate() if names[row] == "brigand" else _player(names[row])
+			if args.has("bare"):
+				for slot in ["helm", "gloves", "chest", "pants"]:
+					stats.set(slot, null)
+			var sim := _new_sim(stats, SHEET_FACINGS[col])
+			if set2:
+				sim.fighters[0].weapon_set = 1
+			_cells.append({"sim": sim, "col": col, "row": row, "label": names[row] if col == 0 else ""})
+	_cell_size = Vector2(120, 150)
+	_show(SHEET_FACINGS.size(), names.size())
+
+
+func _moves() -> void:
+	var preset: String = args.get("preset", "barbarian")
+	var moves: Array = args.get("moves", "light,medium,heavy").split(",")
+	var frames := int(args.get("frames", "6"))
+	var facing := int(args.get("facing", "1"))
+	for row in moves.size():
+		var probe := _new_sim(_player(preset), facing, 60, args.get("opponent", ""))
+		if args.get("set", "1") == "2":
+			probe.fighters[0].weapon_set = 1
+		_press(probe, moves[row], 0)
+		var a := probe.fighters[0].action
+		var length := (a.startup + a.active + a.recovery) if a else 20
+		for col in frames:
+			var at := int(round(float(col) * (length - 1) / maxf(frames - 1, 1)))
+			var sim := _new_sim(_player(preset), facing, 60, args.get("opponent", ""))
+			if args.get("set", "1") == "2":
+				sim.fighters[0].weapon_set = 1
+			_press(sim, moves[row], at)
+			_cells.append({"sim": sim, "col": col, "row": row,
+				"label": "%s %d" % [moves[row], at] if a else moves[row]})
+	_cell_size = Vector2(170, 190)
+	_show(frames, moves.size())
+
+
+func _show(cols: int, rows: int) -> void:
+	var size := Vector2i(Vector2(cols, rows) * _cell_size * _zoom)
+	_vp.size = size
+	var back := Node2D.new()
+	back.draw.connect(func(): back.draw_rect(Rect2(Vector2.ZERO, Vector2(size)), STYLE.stone))
+	_vp.add_child(back)
+	var painter := CharacterPainter.new(RIG)
+	for c in _cells:
+		var node := Node2D.new()
+		node.position = Vector2(c.col, c.row) * _cell_size * _zoom
+		node.scale = Vector2(_zoom, _zoom)
+		node.draw.connect(_draw_cell.bind(node, c, painter))
+		_vp.add_child(node)
+
+
+func _draw_cell(node: Node2D, c: Dictionary, painter: CharacterPainter) -> void:
+	if (c.col + c.row) % 2 == 0:
+		node.draw_rect(Rect2(Vector2.ZERO, _cell_size), STYLE.stone_light)
+	var sim: CombatSim = c.sim
+	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - 22)
+	var f: FighterState = sim.fighters[0]
+	node.draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+	node.draw_circle(Vector2.ZERO, f.stats.body_radius * RIG.shadow_scale, Color(STYLE.ink, 0.5))
+	node.draw_set_transform(Vector2.ZERO)
+	painter.draw(node, f, feet, Y_SCALE, 0, sim.tick, Color.WHITE)
+	node.draw_set_transform(Vector2.ZERO)
+	if c.label != "":
+		node.draw_string(ThemeDB.fallback_font, Vector2(4, 12), c.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, STYLE.bone)
+
+
+func _arena() -> void:
+	_vp.size = Vector2i(1280, 720)
+	var stats := _player(args.get("preset", "barbarian"))
+	var sim := _new_sim(stats, 0, int(args.get("gap", "60")), args.get("opponent", "dummy"))
+	if args.get("set", "1") == "2":
+		sim.fighters[0].weapon_set = 1
+	var view := ArenaView.new()
+	view.sim = sim
+	view.show_hitboxes = args.get("hitboxes", "0") == "1"
+	_vp.add_child(view)
+	var press: String = args.get("press", "")
+	var ticks := int(args.get("ticks", "0"))
+	for t in ticks + 1:
+		var input := SimInput.new()
+		if t == 0 and press != "":
+			input.set(press if press.begins_with("special") or press.begins_with("super")
+				or press == "ultimate" else press + "_attack", true)
+		var inputs: Array[SimInput] = [input]
+		sim.step(inputs)
+		view.on_step(sim.events)
+
+
+func _capture() -> void:
+	for i in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var img := _vp.get_texture().get_image()
+	var crop: String = args.get("crop", "")
+	if crop != "":
+		var r := crop.split(",")
+		img = img.get_region(Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3])))
+	img.save_png(args.get("out", "user://shot.png"))
+	quit()
