@@ -58,6 +58,7 @@ func step(inputs: Array[SimInput]) -> void:
 		_handle_input(fighters[i], resolved[i])
 	for f in fighters:
 		_apply_action_motion(f)
+		_apply_skipped_step(f)
 		_apply_push(f)
 	_swap_weapons()
 	_apply_self_effects()
@@ -442,6 +443,8 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	var mana := mana_cost_milli(f, a)
 	var from_attack := f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK
 	var dash_attack := is_dash_attack(f, a)
+	# Only after a hit: off a block or a parry the next attack keeps its SF.
+	var skip_startup := config.gatling_skips_startup and is_gatling(f, a) and f.hit_landed
 	if is_gatling(f, a) or is_special_cancel(f, a) or (is_gauge_cancel(f, a) and from_attack and (f.contact or f.projectile_contact)):
 		f.chain_length += 1
 	else:
@@ -471,6 +474,13 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.action_tick = a.startup
 		f.moved_on_tick = a.startup - 1
 		events.append({"type": "dash_attack", "attacker": fighters.find(f)})
+	elif skip_startup:
+		# The SF is skipped; its step-in is applied during the AF instead
+		# (_apply_skipped_step), as fast as the target allows.
+		f.action_tick = a.startup
+		f.moved_on_tick = a.startup - 1
+		if a.move_distance != 0 and a.move_start < a.startup:
+			f.step_share = 0
 	f.stamina_milli -= stamina
 	f.mana_milli -= mana
 	f.super_milli -= super_cost_milli(a)
@@ -563,6 +573,27 @@ func _apply_action_motion(f: FighterState) -> void:
 		if a.stop_in_range and _anyone_in_hitbox(f):
 			return
 		f.pos += _spread(total, k, a.move_frames)
+
+
+## The SF step-in of a gatling that skipped its SF: every share of it at once,
+## and for a step that stops in range, only until the target is inside the
+## hitbox; what is left keeps closing in on later frames (the target may still
+## be sliding back from the previous hit) until the attack makes contact.
+func _apply_skipped_step(f: FighterState) -> void:
+	if f.step_share < 0 or f.status != FighterState.Status.ACTION or f.hitstop_ticks > 0:
+		return
+	var a := f.action
+	if f.contact:
+		f.step_share = -1
+		return
+	var shares := mini(a.move_frames, a.startup - a.move_start)
+	var total := Facing.VECTORS[f.facing] * a.move_distance * UNITS_PER_PX / Facing.SCALE
+	while f.step_share < shares:
+		if a.stop_in_range and _anyone_in_hitbox(f):
+			return
+		f.pos += _spread(total, f.step_share, a.move_frames)
+		f.step_share += 1
+	f.step_share = -1
 
 
 ## True when another fighter (not KO) is inside f's current hitbox.

@@ -625,8 +625,8 @@ func test_full_gatling_is_a_true_combo() -> void:
 	var heavy := FISTS.heavy_attack
 	# Each cancel is pressed during the hit freeze and starts when it ends.
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
-	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
+	var heavy_hit := medium_hit + medium.hitstop + _chain_sf(heavy)
 	var schedule := {
 		0: [_input("light"), null],
 		light_hit + 1: [_input("light"), null],
@@ -683,7 +683,8 @@ func test_cancel_pressed_on_last_freeze_frame() -> void:
 		0: [_input("light"), null],
 		last_frozen: [_input("light"), null],
 	})
-	_check(player.action == FISTS.medium_attack and player.action_tick == 1,
+	var first_tick := FISTS.medium_attack.startup if CONFIG.gatling_skips_startup else 1
+	_check(player.action == FISTS.medium_attack and player.action_tick == first_tick,
 		"light pressed again on the last freeze frame gatlings right after the freeze")
 
 
@@ -737,7 +738,7 @@ func test_gatling_keeps_first_hit_poise() -> void:
 	var medium := FISTS.medium_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	_check(dummy.status == FighterState.Status.FREE, "champion ignores the light")
-	_run(sim, light.hitstop + medium.startup, {sim.tick: [_input("light"), null]})
+	_run(sim, light.hitstop + _chain_sf(medium), {sim.tick: [_input("light"), null]})
 	_check(dummy.health() == dummy.stats.max_health - _dmg(light) - _dmg(medium), "medium hit")
 	_check(dummy.status == FighterState.Status.FREE, "chained medium counts as light: no flinch")
 
@@ -1117,7 +1118,7 @@ func test_parry_immunity_lets_you_counter() -> void:
 	# The dummy chains into a medium (allowed on block); the player counters
 	# with a light as soon as the blockstun ends.
 	var events: Array[Dictionary] = []
-	_run(sim, 1, {sim.tick: [null, _input("light", 4)]})
+	events.append_array(_run(sim, 1, {sim.tick: [null, _input("light", 4)]}))
 	while player.status == FighterState.Status.BLOCKSTUN or player.hitstop_ticks > 0:
 		events.append_array(_run(sim, 1))
 	events.append_array(_run(sim, 30, {sim.tick: [_input("light"), null]}))
@@ -1146,8 +1147,8 @@ func test_repeated_light_climbs_the_gatling() -> void:
 	var medium := FISTS.medium_attack
 	var heavy := FISTS.heavy_attack
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
-	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
+	var heavy_hit := medium_hit + medium.hitstop + _chain_sf(heavy)
 	var seen: Array[ActionData] = []
 	var schedule := {
 		0: [_input("light"), null],
@@ -1298,8 +1299,8 @@ func test_combo_counter_counts_hits_in_hitstun() -> void:
 	var medium := FISTS.medium_attack
 	var heavy := FISTS.heavy_attack
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
-	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
+	var heavy_hit := medium_hit + medium.hitstop + _chain_sf(heavy)
 	_run(sim, light_hit + 1, {0: [_input("light"), null]})
 	_check(dummy.combo_hits == 1, "first hit")
 	_run(sim, heavy_hit + 1 - sim.tick, {
@@ -1394,8 +1395,8 @@ func test_chain_and_link_combo_from_max_light_range() -> void:
 	var sim := _make_sim(PLAYER.body_radius + DUMMY.body_radius + light.reach)
 	var dummy := sim.fighters[1]
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
-	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
+	var heavy_hit := medium_hit + medium.hitstop + _chain_sf(heavy)
 	var heavy_end := heavy_hit - heavy.startup + heavy.total_frames() + heavy.hitstop
 	var schedule := {
 		0: [_input("light"), null],
@@ -2072,8 +2073,8 @@ func test_super_keeps_its_own_poise_in_a_chain() -> void:
 	var light := FISTS.light_attack
 	var medium := FISTS.medium_attack
 	var heavy := FISTS.heavy_attack
-	var medium_hit := light.startup + light.hitstop + medium.startup
-	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var medium_hit := light.startup + light.hitstop + _chain_sf(medium)
+	var heavy_hit := medium_hit + medium.hitstop + _chain_sf(heavy)
 	_run(sim, heavy_hit + 1, {
 		0: [_input("light"), null],
 		light.startup + 1: [_input("light"), null],
@@ -2802,8 +2803,8 @@ func test_spear_full_gatling_is_a_true_combo_from_max_light_range() -> void:
 	var dummy := sim.fighters[1]
 	# Each cancel is pressed during the hit freeze and starts when it ends.
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
-	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
+	var heavy_hit := medium_hit + medium.hitstop + _chain_sf(heavy)
 	var schedule := {
 		0: [_input("light"), null],
 		light_hit + 1: [_input("light"), null],
@@ -3084,8 +3085,8 @@ func test_sword_and_shield_gatling_is_a_true_combo() -> void:
 	var sim := _hands_sim(WAR_HAMMER, SHIELD, light.reach - 5)
 	var dummy := sim.fighters[1]
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
-	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
+	var heavy_hit := medium_hit + medium.hitstop + _chain_sf(heavy)
 	var schedule := {
 		0: [_input("light"), null],
 		light_hit + 1: [_input("light"), null],
@@ -3485,14 +3486,14 @@ func test_staff_full_gatling_ends_in_a_bolt() -> void:
 	var sim := _class_sim(STAFF, null, light.reach)
 	var dummy := sim.fighters[1]
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
 	var schedule := {
 		0: [_input("light"), null],
 		light_hit + 1: [_input("light"), null],
 		medium_hit + 1: [_input("light"), null],
 	}
 	var most := 0
-	for _i in medium_hit + medium.hitstop + heavy.startup + 20:
+	for _i in medium_hit + medium.hitstop + _chain_sf(heavy) + 20:
 		_run(sim, 1, schedule)
 		most = maxi(most, dummy.combo_hits)
 	_check(most == 3, "jab, sweep, bolt: a 3-hit combo (got %d)" % most)
@@ -3512,7 +3513,7 @@ func test_bow_point_blank_gatling_hits_with_the_melee_hitbox() -> void:
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + medium.startup
+	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
 	var schedule := {
 		0: [_input("light"), null],
 		light_hit + 1: [_input("light"), null],
@@ -3520,7 +3521,7 @@ func test_bow_point_blank_gatling_hits_with_the_melee_hitbox() -> void:
 	}
 	var most := 0
 	var longest_chain := 0
-	for _i in medium_hit + medium.hitstop + heavy.startup + 40:
+	for _i in medium_hit + medium.hitstop + _chain_sf(heavy) + 40:
 		_run(sim, 1, schedule)
 		most = maxi(most, dummy.combo_hits)
 		longest_chain = maxi(longest_chain, player.chain_length)
@@ -3787,7 +3788,7 @@ func test_preset_weapons_full_gatling_is_a_true_combo() -> void:
 		var medium: ActionData = w.medium_attack
 		var heavy: ActionData = w.heavy_attack
 		var light_hit := light.startup
-		var medium_hit := light_hit + light.hitstop + medium.startup
+		var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
 		var schedule := {
 			0: [_input("light"), null],
 			light_hit + 1: [_input("light"), null],
@@ -4533,3 +4534,9 @@ func test_inner_awakening_buffs_only_on_contact() -> void:
 		_run(sim, INNER_AWAKENING.total_frames(), {0: [_input("ult"), null]})
 		_check((player.buff == INNER_AWAKENING.contact_buff) == (gap == 10),
 			"gap %d: awakened %s" % [gap, gap == 10])
+
+
+## Frames from the end of a hit's freeze to a gatling's next attack hitting:
+## none when gatlings skip the SF (SimConfig.gatling_skips_startup).
+func _chain_sf(a: ActionData) -> int:
+	return 0 if CONFIG.gatling_skips_startup else a.startup

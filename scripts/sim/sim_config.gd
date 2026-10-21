@@ -13,6 +13,11 @@ extends Resource
 ## Dash attacks: the medium attack can be pressed in this many last frames of
 ## the dodge. It cancels the rest of the dodge and skips its own SF.
 @export var dash_attack_window_frames := 10
+## A gatling cancel after a hit skips the next attack's SF (the weapon attack
+## design, 2026-10-21): it starts on its first AF frame, and its SF step-in
+## happens at once (still stopping when the target is in range). Off a block or
+## a parry, the next attack keeps its SF.
+@export var gatling_skips_startup := true
 ## After a successful parry, the parrier is immune for its blockstun plus
 ## this many frames, so it can counter out of the parry.
 @export var parry_immunity_frames := 10

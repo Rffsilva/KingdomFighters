@@ -116,7 +116,9 @@ Like SF6, a button pressed while the character can't act yet is remembered and c
 - **A Super or the Ultimate replaces any action still in its SF**: this is the two-button input rule (see [controls.md](controls.md)). The replaced action's Stamina and Mana are given back, since it never came out.
 
 ## Combos: Gatlings
-Attacks chain into stronger ones by canceling during **any of their AF**, **only on contact** (hit or block, never on whiff):
+Attacks chain into stronger ones by canceling during **any of their AF**, **only on contact** (hit or block, never on whiff).
+
+**After a hit, the gatling also skips the next attack's SF** (built 2026-10-21, [weapon attack design](weapon-attack-design.md); `SimConfig.gatling_skips_startup`): the next attack starts on its first AF frame, so the chain combos whatever the weapon's frame data. Its SF step-in isn't lost: it closes the gap during the AF, as fast as needed, stopping once the target is in the hitbox. **Off a block or a parry the next attack keeps its SF**: a parried attack chained into an instant medium would hit the parrier in its blockstun, so parries stay safe, and blocked chains still leave gaps to guard cancel.
 
 | From | Can cancel into |
 |---|---|
