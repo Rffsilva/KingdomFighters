@@ -51,7 +51,7 @@ func _init() -> void:
 		test_fencer_wears_the_duelist_set,
 		test_rapier_stats_and_moves,
 		test_rapier_full_gatling_is_a_true_combo,
-		test_rapier_flurry_hits_three_times,
+		test_rapier_thrust_hits_once,
 		test_rapier_parry_beats_every_built_parry,
 		test_crossbow_stats_and_moves,
 		test_crossbow_full_gatling_is_a_true_combo,
@@ -297,9 +297,11 @@ func test_rapier_stats_and_moves() -> void:
 	var light := RAPIER.light_attack
 	_check(light.startup <= 4 and light.reach >= 40, "a fast, long thrust")
 	_check(RAPIER.medium_attack.move_distance > 0, "the medium lunges forward")
-	_check(RAPIER.heavy_attack.rehit_interval > 0, "the heavy is a flurry")
-	_check(RAPIER.attack_damage(light) == 9 and RAPIER.attack_damage(RAPIER.medium_attack) == 15,
-		"light 9, medium 15")
+	_check(RAPIER.heavy_attack.rehit_interval == 0 and RAPIER.heavy_attack.move_distance > 0,
+		"the heavy is one lunging thrust (one hit per attack)")
+	_check(RAPIER.attack_damage(light) < RAPIER.attack_damage(RAPIER.medium_attack)
+		and RAPIER.attack_damage(RAPIER.medium_attack) < RAPIER.attack_damage(RAPIER.heavy_attack),
+		"light < medium < heavy")
 	# Precision scales its damage.
 	var sim := _sim(RAPIER, null, 10)
 	var f := sim.fighters[0]
@@ -310,16 +312,16 @@ func test_rapier_stats_and_moves() -> void:
 
 func test_rapier_full_gatling_is_a_true_combo() -> void:
 	var total := RAPIER.attack_damage(RAPIER.light_attack) + RAPIER.attack_damage(RAPIER.medium_attack) \
-		+ 3 * RAPIER.attack_damage(RAPIER.heavy_attack)
+		+ RAPIER.attack_damage(RAPIER.heavy_attack)
 	var result := _gatling(RAPIER, null, total)
-	_check(result[0], "the dummy stays in hitstun until the flurry ends")
-	_check(result[1], "light, medium and the 3-hit flurry all land (%d)" % total)
+	_check(result[0], "the dummy stays in hitstun until the thrust lands")
+	_check(result[1], "light, medium and the thrust all land (%d)" % total)
 
 
-func test_rapier_flurry_hits_three_times() -> void:
+func test_rapier_thrust_hits_once() -> void:
 	var sim := _sim(RAPIER, null, 10)
 	var events := _run(sim, 60, {0: [_input("heavy"), null]})
-	_check(_hits(events) == 3, "three thrusts (got %d)" % _hits(events))
+	_check(_hits(events) == 1, "one thrust (got %d)" % _hits(events))
 
 
 func test_rapier_parry_beats_every_built_parry() -> void:
@@ -369,9 +371,8 @@ func test_rapier_and_crossbow_off_hand_combos() -> void:
 		_check(main.light_attack.hitstun >= off.medium_attack.startup + 2
 			and off.medium_attack.hitstun >= main.heavy_attack.startup + 2,
 			"%s + %s: hitstun covers the next SF" % [main.display_name, off.display_name])
-		var heavy_hits := 3 if main == RAPIER else 1
 		var total := main.attack_damage(main.light_attack) + off.attack_damage(off.medium_attack) \
-			+ heavy_hits * main.attack_damage(main.heavy_attack)
+			+ main.attack_damage(main.heavy_attack)
 		var result := _gatling(main, off, total)
 		_check(result[0] and result[1], "%s + %s: the full gatling is a true combo" % [main.display_name,
 			off.display_name])

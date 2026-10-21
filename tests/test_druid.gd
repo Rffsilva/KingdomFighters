@@ -222,8 +222,8 @@ func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
 		_check(w.light_attack == family.light_attack and w.medium_attack == family.medium_attack
 			and w.heavy_attack == family.heavy_attack and w.defense == family.defense,
 			"%s shares the %s's move set" % [w.display_name, family.display_name])
-	_check(CUDGEL.attack_damage(CUDGEL.light_attack) == 8, "a cudgel light deals 8 at 0 stats")
-	_check(ELDERTHORN.attack_damage(ELDERTHORN.heavy_attack) == 27, "a spear heavy deals 27 at 0 stats")
+	_check(CUDGEL.attack_damage(CUDGEL.light_attack) == 10, "a cudgel light deals 10 at 0 stats")
+	_check(ELDERTHORN.attack_damage(ELDERTHORN.heavy_attack) == 28, "a spear heavy deals 28 at 0 stats")
 
 
 ## Light, medium, heavy (RB pressed again continues the chain): the dummy

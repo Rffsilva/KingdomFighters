@@ -14,6 +14,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 - Run the tests: every `tests/test_*.gd`, e.g. `for t in tests/test_*.gd; do godot --headless --path . --script res://$t; done` (test_combat_sim, test_skill_pools, test_input_bindings, test_rollback, test_tutorial, test_glossary, test_effect_looks, test_characters, plus one per archetype preset: test_fencer, test_cleric, ...)
 - Regenerate the archetypes' Skill pools from `tools/skill_pools/<archetype>.py` (then rerun the chart script): `python3 tools/gen_skill_pools.py`. Every pool Skill is listed in [docs/content/skill-pools.md](docs/content/skill-pools.md).
 - Check fight length and Super gauge balance (AI vs AI Versus rounds with the presets): `godot --headless --path . --script res://tools/balance_sim.gd -- 40`. Targets and knobs: [docs/content/balance.md](docs/content/balance.md#fight-length-and-the-super-gauge).
+- Score every weapon attack on the weapon attack star chart and rewrite [docs/content/weapon-charts.md](docs/content/weapon-charts.md): `python3 tools/weapon_chart.py`. Battle test the weapon attacks alone (every move set against every other at the same base damage, plus a mob pack): `godot --headless --path . --script res://tools/weapon_sim.gd -- 10` (split it with `part=1/4` ... and add the parts up with `tools/weapon_sim_sum.py`).
 - Score every Skill on the star chart and rewrite [docs/content/skill-charts.md](docs/content/skill-charts.md): `python3 tools/skill_chart.py`.
 - After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
 - Export the web build: `godot --headless --path . --export-release "Web" build/web/index.html`. Pushes to `main` deploy it to GitHub Pages (see [docs/tech.md](docs/tech.md)).
@@ -36,6 +37,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/controls.md](docs/design/controls.md) | Button layout, two-button input rule |
 | [docs/design/skills.md](docs/design/skills.md) | Skills: Specials, Supers, Ultimates, roguelike offers, mentoring |
 | [docs/design/skill-design-guide.md](docs/design/skill-design-guide.md) | **Skill design guide**: the Skill star chart (8 axes, plus Poise for Specials), budgets, recording each Skill's chart values |
+| [docs/design/weapon-attack-design.md](docs/design/weapon-attack-design.md) | **Weapon attack design**: what light, medium and heavy are for, the weapon attack star chart (8 axes), budgets per button, one hit per target |
 | [docs/design/equipment-and-loot.md](docs/design/equipment-and-loot.md) | Weapons, armor, items, rarities, gems and crafting |
 | [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
 | [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (partly built)**: 4 combat stats + secondary stats, diminishing returns, defenses from armor types, weapon types (Melee, Ranged, Magic, Holy), one scaling per weapon feeding Power, weapon families, archetypes, Skill stat requirements |

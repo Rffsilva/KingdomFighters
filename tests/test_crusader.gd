@@ -277,7 +277,7 @@ func test_censer_flail_stats() -> void:
 		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
 	_check(FLAIL.light_attack == MACE.light_attack and FLAIL.medium_attack == MACE.medium_attack
 		and FLAIL.heavy_attack == MACE.heavy_attack and FLAIL.defense == MACE.defense, "the Flails' move set")
-	_check(FLAIL.attack_damage(FLAIL.light_attack) == 10, "light: 10 at 0 stats")
+	_check(FLAIL.attack_damage(FLAIL.light_attack) == 9, "light: 9 at 0 stats")
 	# Strength 60 against the Sacred Mace's 50.
 	var s: FighterStats = PLAYER.duplicate()
 	s.strength = 30
@@ -292,11 +292,11 @@ func test_dawnbreaker_stats() -> void:
 	for sc in [STAR.scaling]:
 		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
 	var moves := [STAR.light_attack, STAR.medium_attack, STAR.heavy_attack]
-	var percents := [60, 100, 150]
-	for k in 3:
-		_check(moves[k].damage_percent == percents[k], "%s: %d%%" % [moves[k].display_name, percents[k]])
-	_check(STAR.attack_damage(STAR.light_attack) == 11 and STAR.attack_damage(STAR.heavy_attack) == 27,
-		"light 11, heavy 27 at 0 stats")
+	for k in 2:
+		_check(moves[k].damage_percent < moves[k + 1].damage_percent,
+			"%s hits softer than %s" % [moves[k].display_name, moves[k + 1].display_name])
+	_check(STAR.attack_damage(STAR.light_attack) == 16 and STAR.attack_damage(STAR.heavy_attack) == 31,
+		"light 16, heavy 31 at 0 stats")
 	# Slower than the Flails, faster than the Greatmaul (Colossal).
 	_check(STAR.light_attack.startup > MACE.light_attack.startup and STAR.heavy_attack.startup < 30,
 		"between a Flail and a Colossal Weapon")

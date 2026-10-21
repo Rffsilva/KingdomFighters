@@ -238,12 +238,13 @@ func test_monk_weapon_stats() -> void:
 	_check(WRAPS.damage == 13 and WRAPS.weight == 2 and not WRAPS.two_handed, "Spirit Fists: 13, weight 2, one-handed")
 	_check(SCYTHE.damage == 15 and SCYTHE.weight == 8 and SCYTHE.two_handed, "Scythe: 15, weight 8, two-handed")
 	_check([WRAPS.attack_damage(WRAPS.light_attack), WRAPS.attack_damage(WRAPS.medium_attack),
-		WRAPS.attack_damage(WRAPS.heavy_attack)] == [8, 13, 20], "Dawnfist Wraps: 8 / 13 / 20")
+		WRAPS.attack_damage(WRAPS.heavy_attack)] == [6, 12, 16], "Dawnfist Wraps: 6 / 12 / 16")
 	_check([SCYTHE.attack_damage(SCYTHE.light_attack), SCYTHE.attack_damage(SCYTHE.medium_attack),
-		SCYTHE.attack_damage(SCYTHE.heavy_attack)] == [9, 15, 23], "Windreaper: 9 / 15 / 23")
+		SCYTHE.attack_damage(SCYTHE.heavy_attack)] == [10, 17, 20], "Windreaper: 10 / 17 / 20")
 	for w in [WRAPS, SCYTHE]:
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
-		_check(moves.map(func(a): return a.damage_percent) == [60, 100, 150], "%s: 60 / 100 / 150%%" % w.display_name)
+		_check(moves[0].damage_percent < moves[1].damage_percent and moves[1].damage_percent < moves[2].damage_percent,
+			"%s: light < medium < heavy" % w.display_name)
 	_check(WRAPS.heavy_attack.projectile != null and WRAPS.heavy_attack.reach > 0,
 		"Palm of Dawn: a wave of light with its melee hitbox")
 	_check(WRAPS.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY, "Palm of Dawn scales as Holy")
@@ -254,7 +255,7 @@ func test_monk_weapon_stats() -> void:
 	sim.fighters[0].stats.precision = 20
 	sim.fighters[0].stats.spirit = 20
 	_run(sim, 30, {0: [_input("light"), null]})
-	var expected := 8 * 1000 * (10000 + 24 * 60 + 24 * 60) / 10000
+	var expected := WRAPS.attack_damage(WRAPS.light_attack) * 1000 * (10000 + 24 * 60 + 24 * 60) / 10000
 	var taken := sim.fighters[1].stats.max_health * 1000 - sim.fighters[1].health_milli
 	_check(taken == expected, "Spirit Jab with Prec 20 / Spirit 20: +28.8%% (%d, got %d)" % [expected, taken])
 
@@ -308,7 +309,7 @@ func test_dawnfist_wraps_off_hand_combos() -> void:
 
 func test_monk_weapon_waves_fly_their_range() -> void:
 	# [weapon, button, a gap it reaches, a gap past its range]
-	for c in [[WRAPS, "heavy", 240, 380], [SCYTHE, "medium", 220, 360], [SCYTHE, "heavy", 260, 420]]:
+	for c in [[WRAPS, "heavy", 240, 380], [SCYTHE, "medium", 160, 300], [SCYTHE, "heavy", 260, 420]]:
 		var w: WeaponData = c[0]
 		var a: ActionData = w.heavy_attack if c[1] == "heavy" else w.medium_attack
 		var near := _sim(w, null, c[2])

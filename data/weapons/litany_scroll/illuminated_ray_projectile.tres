@@ -8,5 +8,5 @@ speed = 360
 lifetime = 40
 radius = 16
 spawn_distance = 36
-max_hits = 3
-hit_interval = 5
+max_hits = 1
+hit_interval = 0

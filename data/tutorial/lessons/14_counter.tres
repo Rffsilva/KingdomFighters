@@ -23,5 +23,5 @@ opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
 opponent_action = &"heavy_attack"
 opponent_interval = 150
-opponent_first = 90
+opponent_first = 96
 steps = Array[ExtResource("2")]([SubResource("step_1")])
