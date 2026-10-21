@@ -760,9 +760,9 @@ motions = {
 "sceptre_knock": {"wrist": 0.3, "windup": Vector3(-0.2, 0.2, 0.7), "strike": [Vector3(1, 0, -0.2)]},
 "sceptre_flash": {"windup": Vector3(-0.3, 0.2, 0.3), "strike": [Vector3(1, 0, 0.4)]},
 "sceptre_orb": {"windup": Vector3(0.2, 0.2, 1), "strike": [Vector3(1, 0, 0.5)]},
-"scroll_swat": {"wrist": 0.5, "windup": Vector3(-0.1, 0.8, 0.3), "strike": [Vector3(1, -0.1, 0.1)]},
+"scroll_swat": {"windup": Vector3(0.3, 0.3, 0.5), "strike": [Vector3(1, 0, 0.35)]},
 "verse_unfurl": {"both": true, "windup": Vector3(0.3, 0.3, 0.2), "strike": [Vector3(1, 0.3, 0.2)]},
-"page_flick": {"wrist": 0.4, "windup": Vector3(0.2, 0.6, 0.5), "strike": [Vector3(1, -0.2, 0)]},
+"page_flick": {"windup": Vector3(0.2, 0.3, 0.8), "strike": [Vector3(1, -0.1, 0.2)], "off": Vector3(0.8, 0.2, 0.2)},
 "tome_raise": {"both": true, "windup": Vector3(0.5, 0.1, -0.2), "strike": [Vector3(0.5, 0.1, 1)]},
 "time_warp": {"both": true, "spin": true, "windup": Vector3(-0.3, 0.6, 0.4), "strike": [Vector3(0.2, 1, 0.6)]},
 "kris_stab": {"windup": Vector3(0.1, 0.15, -0.3), "strike": [Vector3(1, -0.05, 0)]},
@@ -819,3 +819,7 @@ dangling = {
 }
 }
 off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve"])
+books = {
+&"codex_of_ages": {"anchor": Vector2(0.5, 0.85), "guard": Vector3(0.7, 0.3, 0.05)},
+&"litany_scroll": {"anchor": Vector2(0.5, 0.19), "guard": Vector3(0.75, 0.25, 0.2)}
+}

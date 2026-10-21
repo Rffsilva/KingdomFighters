@@ -4,7 +4,8 @@ A held weapon hangs down its canvas from the grip at the top center (the
 hand closes over the top few pixels), so it is modeled along -z from the
 origin, its head spreading along x and its thickness along y. Bows and the
 shield are centered on the hand instead (see the rig's off_hand_held and
-CharacterPainter). Weapons are about the reach of their moves; with the
+CharacterPainter), and so are tomes and scrolls, held upright like books
+(the rig's `books`). Weapons are about the reach of their moves; with the
 longer arms of the low-poly fighters (2026-10-21) the long ones are drawn
 5 px shorter, so their tips land where they did before.
 """
@@ -410,28 +411,40 @@ def windreaper():
 
 
 def litany_scroll():
-    m = shaft(1, -4, 2.0, WOOD)
-    m += tube([(-11, 0, -4), (11, 0, -4)], [2.4, 2.4], 6, WOOD)
-    m += slab([(-9, -4), (9, -4), (9, -48), (-9, -48)], 0.8, PARCH, axis="y", inset=0.0).move(0, 1.4, 0)
-    for k in range(6):
-        m += box((-1.5, 2.0, -12 - k * 5), (11 - (k % 2) * 4, 0.4, 1.1), INK)
-    m += tube([(-11, 0.8, -49), (11, 0.8, -49)], [2.4, 2.4], 6, WOOD)
-    m += box((10, 2.2, -52), (1.6, 0.8, 4), CRIMSON)
-    return m
+    """An unrolled scroll held up by its top rod, its verses glowing gold;
+    held like a book (the rig's `books`), centered, the rod 14 above center."""
+    m = tube([(-11, 0, 14), (11, 0, 14)], [2.2, 2.2], 6, WOOD)
+    m += sphere((-12, 0, 14), 2.6, 5, 3, GOLD) + sphere((12, 0, 14), 2.6, 5, 3, GOLD)
+    sheet = [(-9, 14), (9, 14), (9.5, 0), (9, -14), (-9, -14), (-9.5, 0)]
+    m += slab(sheet, 0.8, PARCH, axis="y", inset=0.0).move(0, 1.2, 0)
+    for k in range(4):
+        w = 12 - (k % 3) * 3
+        m += box((-1.5 + (k % 2), 1.9, 9 - k * 4.6), (w, 0.4, 1.2), DAWN if k % 2 == 0 else INK, glow=k % 2 == 0)
+    m += _sun((0, 2.0, -8.5), 3.0, GOLD, rays=6, thick=0.6, glow=True)
+    m += tube([(-11, 0.6, -15), (11, 0.6, -15)], [2.4, 2.4], 6, PARCH_DARK)
+    m += box((6, 2.0, -18.5), (1.6, 0.8, 4), CRIMSON)
+    return m.rot("x", 12)
 
 
 def codex_of_ages():
-    m = shaft(1, -3, 2.0, IRON)
-    m += chain(-3, -14)
-    c = -42
-    m += box((0, 0, c), (27, 7, 34), TOME)
-    m += box((0, 0.2, c), (25, 7.6, 32), PARCH)
-    m += box((0, 0, c), (27.4, 6.0, 34.4), TOME)
-    for x in (-12, 12):
-        for z in (c + 15.5, c - 15.5):
-            m += box((x, 0, z), (4, 8, 4), GOLD)
-    m += sphere((0, 3.6, c), (5, 1.0, 6), 4, 2, GOLD)
-    return m
+    """A great tome held open, pages toward the viewer, a rune glowing over
+    them; held like a book (the rig's `books`), centered on its spine."""
+    m = Mesh()
+    for side in (-1, 1):
+        page = [(0, -10), (15 * side, -11), (15 * side, 11), (0, 10)]
+        cover = [(0, -11.5), (16.5 * side, -12.5), (16.5 * side, 12.5), (0, 11.5)]
+        half = slab(cover, 1.6, TOME, axis="y", inset=0.0).move(0, -1.0, 0)
+        half += slab(page, 2.0, PARCH, axis="y", inset=0.0).move(0, 0.6, 0)
+        for k in range(5):
+            half += box((7.5 * side, 1.8, 6 - k * 3.2), (10 - (k % 2) * 3, 0.3, 0.9), INK)
+        for z in (-11, 11):
+            half += box((15.5 * side, -0.6, z), (3, 2.4, 3), GOLD)
+        m += half.rot("z", -20 * side)
+    m += tube([(0, -1.2, -12), (0, -1.2, 12)], [2.0, 2.0], 6, TOME)
+    m += _sun((0, 4.5, 2), 5.5, ARCANE, rays=4, thick=0.8, glow=True)
+    m += sphere((0, 5.0, 2), 1.8, 5, 2, ARCANE_LIGHT, glow=True)
+    m += box((3, 1.8, -14), (1.8, 0.8, 6), CRIMSON)
+    return m.rot("x", 22)
 
 
 # --- Ranged ---
@@ -524,14 +537,17 @@ WEAPONS = {
     "censer_flail": (censer_flail, (12, 20), False),
     "dawnfist_wraps": (dawnfist_wraps, (28, 30), False),
     "windreaper": (windreaper, (52, 112), False),
-    "litany_scroll": (litany_scroll, (26, 57), False),
-    "codex_of_ages": (codex_of_ages, (34, 64), False),
+    "litany_scroll": (litany_scroll, (34, 44), True),
+    "codex_of_ages": (codex_of_ages, (44, 40), True),
     "hunting_bow": (hunting_bow, (36, 88), True),
     "galewing_recurve": (galewing_recurve, (40, 94), True),
     "wasp_crossbow": (wasp_crossbow, (50, 58), False),
     "round_shield": (round_shield, (66, 66), True),
 }
 
+
+# Held like books (the rig's `books`): centered, upright, facing the viewer.
+BOOKS = ("litany_scroll", "codex_of_ages")
 
 # Heads of dangling weapons (head.png, centered on the chain's end).
 HEADS = {"censer_flail": (censer_head, (30, 32))}
@@ -543,6 +559,8 @@ def _job(name):
     m = fn()
     if name == "round_shield":
         m = m.rot("z", 10)
+    elif name in BOOKS:
+        m = m.rot("z", 8)
     elif not centered:
         m = m.rot("z", TURN).rot("x", -14)
     anchor = (w / 2, h / 2) if centered else (w / 2, 2)

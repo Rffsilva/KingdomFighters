@@ -244,7 +244,8 @@ func _draw_trail(canvas: CanvasItem, f: FighterState, arms: Array, feet: Vector2
 		var swinging := (f.status == FighterState.Status.ACTION and f.phase() != FighterState.Phase.RECOVERY
 				and f.action.kind == ActionData.Kind.ATTACK
 				and (f.action.has_melee_hitbox() or f.action.area_radius > 0))
-		if swinging:
+		var held := _held_in(f, _swing_side(f, f.action) * _lead) if swinging else null
+		if swinging and not (held and rig.books.has(held.id)):
 			var side := _swing_side(f, f.action) * _lead
 			var arm: Dictionary = arms[0] if arms[0].side == side else arms[1]
 			trail.append(_grip_and_tip(arm, _held_in(f, side), feet))
@@ -433,8 +434,9 @@ func _held_in(f: FighterState, side: int) -> WeaponData:
 	var main := f.main_hand()
 	if main and main.two_handed and _grips_with_both_hands(f):
 		return main if side == _lead else null
-	if main and main.two_handed and main.id in rig.off_hand_held:
-		# A bow is held in the off hand; the main hand draws the string.
+	if main and main.two_handed and (main.id in rig.off_hand_held or rig.books.has(main.id)):
+		# A bow or a tome is held in the off hand; the main hand draws the
+		# string or casts.
 		return main if side == LEFT else null
 	if side == RIGHT:
 		return main
@@ -447,7 +449,7 @@ func _held_in(f: FighterState, side: int) -> WeaponData:
 ## (not a bow), unless the current move uses both hands on its own.
 func _grips_with_both_hands(f: FighterState) -> bool:
 	var main := f.main_hand()
-	if main == null or not main.two_handed or main.id in rig.off_hand_held:
+	if main == null or not main.two_handed or main.id in rig.off_hand_held or rig.books.has(main.id):
 		return false
 	var motion := _motion_of(f)
 	return motion.is_empty() or not motion.get("both", false)
@@ -555,7 +557,14 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 	var origin: Vector2 = arm.shoulder
 
 	# A held weapon goes under the arm, so the mitten hand closes over its grip.
-	if weapon and not weapon.is_shield and not weapon.id in rig.off_hand_held:
+	if weapon and rig.books.has(weapon.id):
+		# A book: upright, held in the hand like a book, not swung.
+		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
+		if tex:
+			var anchor: Vector2 = rig.books[weapon.id].get("anchor", Vector2(0.5, 0.5))
+			canvas.draw_set_transform(origin + reach, 0.0, Vector2(rig.art_scale, rig.art_scale))
+			canvas.draw_texture(tex, -tex.get_size() * anchor, tint)
+	elif weapon and not weapon.is_shield and not weapon.id in rig.off_hand_held:
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		if tex:
 			var aim: Vector2 = arm.weapon
@@ -670,6 +679,9 @@ func _motion_of(f: FighterState) -> Dictionary:
 
 ## The arm's pose for the fighter's current state, as (forward, outward, up).
 func _pose(f: FighterState, side: int) -> Vector3:
+	# A hand holding a book keeps it up in front of the chest.
+	var held := _held_in(f, side)
+	var guard: Vector3 = rig.books[held.id].get("guard", GUARD) if held and rig.books.has(held.id) else GUARD
 	match f.status:
 		FighterState.Status.HITSTUN:
 			return REELING
@@ -678,7 +690,7 @@ func _pose(f: FighterState, side: int) -> Vector3:
 		FighterState.Status.KO:
 			return REST
 		FighterState.Status.FREE:
-			return GUARD
+			return guard
 	var a := f.action
 	var p := f.phase()
 	var t := _phase_progress(f)
@@ -691,14 +703,14 @@ func _pose(f: FighterState, side: int) -> Vector3:
 		ActionData.Kind.PARRY, ActionData.Kind.BLOCK:
 			# A shield in the off hand guards alone; the weapon arm stays ready.
 			if _swing_side(f, a) == LEFT and side == RIGHT:
-				return GUARD
+				return guard
 			match p:
 				FighterState.Phase.STARTUP:
-					return _blend(GUARD, BLOCK, wind)
+					return _blend(guard, BLOCK, wind)
 				FighterState.Phase.ACTIVE:
 					return BLOCK
 				_:
-					return _blend(BLOCK, GUARD, back)
+					return _blend(BLOCK, guard, back)
 	var motion := _motion_of(f)
 	# A barrage: the arms take turns punching, a few frames each.
 	if motion.get("barrage", false) and p == FighterState.Phase.ACTIVE:
@@ -708,25 +720,25 @@ func _pose(f: FighterState, side: int) -> Vector3:
 	# The arm that doesn't swing keeps its guard, or takes the motion's
 	# off-hand pose (a bow held out) through the move.
 	if not motion.get("both", false) and side != _swing_side(f, a):
-		var off: Vector3 = motion.get("off", GUARD)
+		var off: Vector3 = motion.get("off", guard)
 		match p:
 			FighterState.Phase.STARTUP:
-				return _blend(GUARD, off, wind)
+				return _blend(guard, off, wind)
 			FighterState.Phase.ACTIVE:
 				return off
 			_:
-				return _blend(off, GUARD, back)
+				return _blend(off, guard, back)
 	# The swing: guard to the wind-up in SF, through the strike's poses in
 	# AF (mostly done on its first frame, so hits read crisp), back in RF.
 	var path: Array = [motion.get("windup", WIND_BACK)]
 	path.append_array(motion.get("strike", [EXTENDED]))
 	match p:
 		FighterState.Phase.STARTUP:
-			return _blend(GUARD, path[0], wind)
+			return _blend(guard, path[0], wind)
 		FighterState.Phase.ACTIVE:
 			return _along(path, minf(1.0, 0.6 + t))
 		_:
-			return _blend((path[-1] as Vector3), GUARD, back)
+			return _blend((path[-1] as Vector3), guard, back)
 
 
 ## A point `u` (0 to 1) of the way along a path of poses.

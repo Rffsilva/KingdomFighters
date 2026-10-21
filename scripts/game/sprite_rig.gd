@@ -128,6 +128,13 @@ extends Resource
 ## How far below the feet (px) a dangling chain may hang: the floor.
 @export var chain_floor := 2.0
 
+@export_group("Books")
+## Weapons held like a book, not swung (tomes, scrolls), by weapon id: drawn
+## upright at the hand, with the point `anchor` (a fraction of weapon.png's
+## size) in the hand, and never smeared by the swing trail. A two-handed
+## book is held in the off hand, so the main hand is free to cast.
+@export var books := {}
+
 @export_group("Two-handed weapons")
 ## Two-handed weapons held in the off hand (bows): drawn centered on the
 ## hand, across the aim, while the main hand draws.
