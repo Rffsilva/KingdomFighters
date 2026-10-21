@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"knife_ring"
+display_name = "Knife Ring"
+description = "Spins on the spot letting knives fly all around you: everyone close is hit four times and bleeds."
+required_class = 4
+kind = 0
+startup = 10
+active = 24
+recovery = 22
+stamina_cost = 16
+damage_percent = 40
+hitstun = 28
+blockstun = 9
+poise = 2
+hitstop = 10
+area_radius = 60
+rehit_interval = 6
+push_distance = 20
+push_frames = 6
+is_special = true
+mana_cost = 40
+hit_status = ExtResource("2_ref")
+invulnerable_from = 4
+invulnerable_frames = 10
+requires_precision = 45

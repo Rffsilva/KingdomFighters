@@ -175,12 +175,12 @@ Built 2026-10-15. Every number is **Proposed**. An attack, Skill or projectile c
 | Status | Duration | Effect | Archetypes using it (2026-10-16) |
 |---|---|---|---|
 | Chilled (Slow) | 150 frames | Move 60%, attacks and Specials 80% | Wizard, Assassin, Scholar |
-| Staggered (Slow) | 120 frames | Move 50%, attacks and Specials 85% | Barbarian, Fencer, Gladiator, Monk |
-| Rooted | 75 frames | Can't walk | Wizard, Fencer, Cleric, Gladiator, Druid, Assassin, Scholar, Monk |
+| Staggered (Slow) | 120 frames | Move 50%, attacks and Specials 85% | Barbarian, Ranger, Gladiator, Monk |
+| Rooted | 75 frames | Can't walk | Wizard, Ranger, Cleric, Gladiator, Druid, Assassin, Scholar, Monk |
 | Bound (Root) | 150 frames | Can't walk | Cleric, Crusader, Scholar, Monk |
 | Burning | 120 frames | 2 damage every 20 frames (12) | Wizard, Cleric, Crusader, Assassin, Scholar, Monk |
 | Poisoned | 300 frames | 1 damage every 15 frames (20) | Druid, Assassin |
-| Bleeding | 180 frames | 2 damage every 30 frames (12) | Barbarian, Fencer, Gladiator, Crusader, Druid, Assassin |
+| Bleeding | 180 frames | 2 damage every 30 frames (12) | Barbarian, Ranger, Gladiator, Crusader, Druid, Assassin |
 | Winded (Slow) | 60 frames | Move 70% | Neutral body Skills |
 | Dazed (Slow) | 90 frames | Move 75%, attacks and Specials 85% | Neutral body Skills |
 

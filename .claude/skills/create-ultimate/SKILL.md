@@ -1,6 +1,6 @@
 ---
 name: create-ultimate
-description: Create a new Ultimate (the 3-bar Super gauge move on RB + LB) for Kingdom Fighters, with frame data, ultimate poise, invulnerability through SF and AF, cancel-anything, buffs, grabs, follow-ups, arm motions, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Fencer, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor. Use this whenever the user wants to add, design or prototype an Ultimate (e.g. "a Druid Ultimate where roots grab the enemy"), a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don't say "Ultimate" explicitly.
+description: Create a new Ultimate (the 3-bar Super gauge move on RB + LB) for Kingdom Fighters, with frame data, ultimate poise, invulnerability through SF and AF, cancel-anything, buffs, grabs, follow-ups, arm motions, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor. Use this whenever the user wants to add, design or prototype an Ultimate (e.g. "a Druid Ultimate where roots grab the enemy"), a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don't say "Ultimate" explicitly.
 ---
 
 # New Ultimate

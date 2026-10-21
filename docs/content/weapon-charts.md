@@ -36,12 +36,12 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Galewing Recurve, Hunting Bow | 14 | 3 | 9 | 14 | 4 | 14 | 6 | 2 | **68** | — |
 | Gloamfrost Spellblade | 5 | 4 | 8 | 16 | 6 | 15 | 6 | 3 | **64** | — |
 | Greatmaul | 5 | 6 | 10 | 14 | 8 | 13 | 10 | 3 | **68** | — |
+| Kestrel Throwing Knives | 12 | 2 | 8 | 16 | 4 | 16 | 6 | 2 | **67** | — |
 | Litany Scroll | 5 | 1 | 8 | 16 | 6 | 15 | 7 | 3 | **62** | — |
 | Penitent's Lash | 5 | 2 | 9 | 15 | 6 | 14 | 8 | 3 | **62** | — |
 | Rimeblood Kris | 5 | 0 | 6 | 18 | 4 | 18 | 4 | 2 | **58** | — |
 | Round Shield | 5 | 1 | 7 | 16 | 6 | 16 | 7 | 4 | **62** | — |
 | Sceptre of the Last Rite | 5 | 3 | 8 | 16 | 6 | 14 | 6 | 3 | **62** | — |
-| Silverthorn Rapier | 5 | 2 | 7 | 18 | 4 | 17 | 4 | 2 | **60** | — |
 | Staff | 5 | 2 | 8 | 16 | 6 | 15 | 5 | 3 | **61** | — |
 | Sunward Seal | 9 | 3 | 8 | 14 | 4 | 14 | 8 | 3 | **64** | — |
 | Wand | 5 | 0 | 8 | 17 | 6 | 16 | 6 | 2 | **60** | — |
@@ -66,12 +66,12 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Galewing Recurve, Hunting Bow | 20 | 5 | 12 | 11 | 4 | 13 | 10 | 5 | **80** | — |
 | Gloamfrost Spellblade | 8 | 2 | 13 | 13 | 8 | 13 | 10 | 5 | **72** | — |
 | Greatmaul | 8 | 7 | 17 | 10 | 10 | 10 | 16 | 8 | **85** | — |
+| Kestrel Throwing Knives | 13 | 6 | 11 | 13 | 4 | 14 | 10 | 6 | **76** | — |
 | Litany Scroll | 8 | 4 | 15 | 12 | 8 | 13 | 13 | 5 | **78** | — |
 | Penitent's Lash | 8 | 7 | 14 | 12 | 10 | 12 | 14 | 6 | **81** | — |
 | Rimeblood Kris | 20 | 5 | 11 | 15 | 4 | 15 | 8 | 4 | **82** | — |
 | Round Shield | 8 | 6 | 12 | 14 | 8 | 14 | 12 | 10 | **82** | — |
 | Sceptre of the Last Rite | 8 | 8 | 14 | 12 | 8 | 13 | 10 | 6 | **79** | — |
-| Silverthorn Rapier | 8 | 3 | 11 | 14 | 8 | 14 | 9 | 4 | **72** | — |
 | Staff | 8 | 6 | 15 | 13 | 10 | 13 | 9 | 6 | **80** | — |
 | Sunward Seal | 8 | 18 | 13 | 11 | 6 | 12 | 11 | 4 | **82** | — |
 | Wand | 8 | 2 | 13 | 14 | 8 | 14 | 11 | 6 | **75** | — |
@@ -96,12 +96,12 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Galewing Recurve, Hunting Bow | 20 | 6 | 15 | 8 | 4 | 9 | 14 | 16 | **92** | — |
 | Gloamfrost Spellblade | 17 | 9 | 15 | 9 | 8 | 9 | 13 | 9 | **88** | — |
 | Greatmaul | 10 | 8 | 20 | 5 | 12 | 4 | 20 | 16 | **95** | — |
+| Kestrel Throwing Knives | 18 | 6 | 15 | 10 | 4 | 10 | 14 | 14 | **92** | — |
 | Litany Scroll | 14 | 7 | 15 | 8 | 4 | 7 | 16 | 12 | **83** | — |
 | Penitent's Lash | 10 | 6 | 16 | 8 | 10 | 8 | 19 | 12 | **88** | — |
 | Rimeblood Kris | 10 | 7 | 14 | 11 | 6 | 12 | 14 | 7 | **82** | — |
 | Round Shield | 10 | 3 | 15 | 10 | 10 | 9 | 19 | 16 | **92** | — |
 | Sceptre of the Last Rite | 17 | 7 | 16 | 8 | 4 | 8 | 12 | 10 | **81** | — |
-| Silverthorn Rapier | 10 | 5 | 15 | 12 | 8 | 11 | 13 | 6 | **80** | — |
 | Staff | 16 | 7 | 15 | 8 | 8 | 8 | 12 | 8 | **82** | — |
 | Sunward Seal | 10 | 7 | 16 | 9 | 6 | 9 | 17 | 10 | **84** | — |
 | Wand | 20 | 6 | 15 | 9 | 4 | 9 | 14 | 9 | **86** | — |

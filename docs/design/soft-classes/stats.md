@@ -54,7 +54,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 - **Mana**: raises max Mana. **Proposed** (built): +4 max Mana per point (the Wizard preset: 400 Mana).
 - **Mana regeneration**: raises passive Mana regeneration (base 3 per second in the prototype). **Proposed** (built): +0.2 Mana per second per point (the Wizard preset: 16.6 per second).
 
-## Precision: the Fencer
+## Precision: the Ranger
 **Identity**: the active play style. Risky, relies on dodge immunity. Cheaper Stamina makes it feel more active than the others.
 - **Invulnerability frames**: adds dodge i-frames (AF) up to a cap; the dodge's total length stays fixed (see Dodge in [combat.md](../combat.md)). **Proposed** (built): +1 i-frame per 6 effective points, up to 6 (15 Precision: +3). The extra frames come from the start of the dodge's RF.
 - **Stamina cost reduction** (decided: Stamina only, not Mana): lowers the Stamina cost of every action (attacks, Specials, dodges, parries, blocks). **Proposed** (built): −0.8% per point, capped at −50%. It also lowers a held block's Stamina drain.

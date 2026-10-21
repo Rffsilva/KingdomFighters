@@ -194,45 +194,6 @@
    "res://data/supers/avatar_of_the_wild.tres"
   ]
  },
- "fencer": {
-  "special": [
-   "res://data/specials/molinello.tres",
-   "res://data/specials/hamstring_thrust.tres",
-   "res://data/specials/barbed_quarrel.tres",
-   "res://data/specials/stop_thrust.tres",
-   "res://data/specials/crippling_quarrel.tres",
-   "res://data/specials/balestra.tres",
-   "res://data/specials/prise_de_fer.tres",
-   "res://data/specials/duelists_focus.tres",
-   "res://data/specials/rondo_of_blades.tres",
-   "res://data/specials/tether_bolt.tres",
-   "res://data/specials/contretemps.tres",
-   "res://data/specials/pinning_volley.tres",
-   "res://data/specials/flashing_pass.tres",
-   "res://data/specials/impaling_shot.tres",
-   "res://data/specials/tempest_of_steel.tres",
-   "res://data/specials/masters_riposte.tres",
-   "res://data/specials/circle_parry.tres",
-   "res://data/specials/coup_de_grace.tres"
-  ],
-  "super": [
-   "res://data/supers/steel_crescent.tres",
-   "res://data/supers/touche.tres",
-   "res://data/supers/barbed_downpour.tres",
-   "res://data/supers/coup_droit.tres",
-   "res://data/supers/ballista_bolt.tres",
-   "res://data/supers/ghost_of_the_piste.tres",
-   "res://data/supers/crimson_flourish.tres",
-   "res://data/supers/steel_mirror.tres",
-   "res://data/supers/rapier_cyclone.tres",
-   "res://data/supers/duelists_requiem.tres"
-  ],
-  "ultimate": [
-   "res://data/supers/final_flourish.tres",
-   "res://data/supers/siege_volley.tres",
-   "res://data/supers/flawless_form.tres"
-  ]
- },
  "gladiator": {
   "special": [
    "res://data/specials/hamstring_cut.tres",
@@ -308,6 +269,45 @@
    "res://data/supers/western_wind_dragon.tres",
    "res://data/supers/nine_bells_of_heaven.tres",
    "res://data/supers/final_harvest.tres"
+  ]
+ },
+ "ranger": {
+  "special": [
+   "res://data/specials/caltrop_scatter.tres",
+   "res://data/specials/hamstring_shot.tres",
+   "res://data/specials/barbed_quarrel.tres",
+   "res://data/specials/quickdraw.tres",
+   "res://data/specials/crippling_quarrel.tres",
+   "res://data/specials/javelin_hurl.tres",
+   "res://data/specials/snare_line.tres",
+   "res://data/specials/hunters_focus.tres",
+   "res://data/specials/knife_ring.tres",
+   "res://data/specials/tether_bolt.tres",
+   "res://data/specials/point_blank_shot.tres",
+   "res://data/specials/pinning_volley.tres",
+   "res://data/specials/tumbling_throw.tres",
+   "res://data/specials/impaling_shot.tres",
+   "res://data/specials/storm_of_knives.tres",
+   "res://data/specials/hunters_reprisal.tres",
+   "res://data/specials/chakram_ring.tres",
+   "res://data/specials/killshot.tres"
+  ],
+  "super": [
+   "res://data/supers/chakram_throw.tres",
+   "res://data/supers/opening_shot.tres",
+   "res://data/supers/barbed_downpour.tres",
+   "res://data/supers/charging_shot.tres",
+   "res://data/supers/ballista_bolt.tres",
+   "res://data/supers/ghost_of_the_woods.tres",
+   "res://data/supers/fan_of_knives.tres",
+   "res://data/supers/ambush.tres",
+   "res://data/supers/whirling_chakrams.tres",
+   "res://data/supers/hunters_requiem.tres"
+  ],
+  "ultimate": [
+   "res://data/supers/blade_tempest.tres",
+   "res://data/supers/siege_volley.tres",
+   "res://data/supers/apex_predator.tres"
   ]
  },
  "scholar": {

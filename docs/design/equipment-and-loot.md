@@ -38,9 +38,9 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Colosseum Halberd (Halberds, two-handed) | Melee and Ranged | 21 | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 | 10 |
 | Dawnfist Wraps (Spirit Fists) | Ranged and Holy | 13 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 2 |
 | Windreaper (Scythe, two-handed) | Ranged and Holy | 15 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 8 |
-| Silverthorn Rapier (Fencer, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 3 |
-| Wasp Hand Crossbow (Fencer, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 4 |
-| Galewing Recurve (Fencer, 2H) _Proposed_ | Ranged | 18 | Ranged: Prec 100, Dex 30 | 3 |
+| Kestrel Throwing Knives (Ranger, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 3 |
+| Wasp Hand Crossbow (Ranger, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 4 |
+| Galewing Recurve (Ranger, 2H) _Proposed_ | Ranged | 18 | Ranged: Prec 100, Dex 30 | 3 |
 | Penitent's Lash (Ceremonial Whip) | Holy | 10 | Holy: Spirit 80 | 2 |
 | Sunward Seal (Seal) | Holy | 10 | Holy: Spirit 120 | 1 |
 | Sceptre of the Last Rite (Sceptre, two-handed) | Holy | 12 | Holy: Spirit 100 | 5 |
@@ -225,18 +225,18 @@ The Monk preset's set 2 and the first **Scythe**: the family's shared move set l
 
 Gatling: cut hitstun 18 covers the sweep's SF 13, the sweep's 28 covers the reap's SF 20.
 
-### Silverthorn Rapier (Ranged, one-handed): the Rapiers' move set
-The Fencer preset's main hand and the first Rapier: it builds the family's move set (`data/weapons/silverthorn_rapier/`, reused by every later Rapier). A needle blade under a swept silver hilt. Fast and long for its speed, with the **best parry in the game** (decided for Rapiers: fewer SF, more AF, fewer RF than any other parry). Its thrusts are **Ranged** attacks (Precision scaling, Ranged Skills), still melee hits. Frame data **Proposed** (2026-10-15).
+### Kestrel Throwing Knives (Ranged, one-handed): the Throwing Weapons' move set
+The Ranger preset's main hand and the first Throwing Weapon (replaced the Silverthorn Rapier, 2026-10-21): it builds the family's move set (`data/weapons/kestrel_knives/`, reused by every later throwing knife, axe, javelin or chakram). A belt of leaf-bladed knives with ring pommels. Every attack throws a blade (one projectile, one hit) and keeps a melee hitbox at the button's range (90 / 135 / 180, no step-in), like the bows. Quicker to throw and shorter-flying than a bow or a crossbow; the medium is a wide fan, the heavy knocks back. Frame data **Proposed** (2026-10-21).
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
-| Quick Thrust (RB) | 4 / 2 / 7 | 10 | 9 | 14 / 5 | 42 (half width 10, proximity lock 50) | Push 6 |
-| Advancing Thrust (LB) | 9 / 3 / 12 | 15 | 15 | 22 / 7 | 44 (half width 12) | Steps in 40 px, push 10 |
-| Thrust Flurry (RT) | 12 / 10 / 18 | 20 | 3 × 7 | 28 / 12 | 50 (half width 14) | **Hits every 4 frames** (3 hits, 45% each), push 4 per hit |
-| Rapier Parry (LT) | **1 / 12 / 3** | 8 | | | | The best parry (next best: Fists 2 / 10 / 4) |
+| Flick Knife (RB) | 6 / 2 / 9 | 10 | 60% | 16 / 5 | Knife 720 px/s, 18 frames (216 px), radius 6; melee 90 (proximity lock 50) | Push 6 |
+| Knife Fan (LB) | 11 / 2 / 14 | 15 | 100% | 22 / 7 | Fan 540 px/s, 26 frames (234 px), **radius 28**; melee 135 | Push 14 |
+| Spinning Hurl (RT) | 16 / 2 / 22 | 20 | 145% | 30 / 12 | Knife 660 px/s, 30 frames (330 px), radius 10; melee 180 | Push 36 |
+| Knife Parry (LT) | 3 / 9 / 7 | 8 | | | | |
 
 ### Wasp Hand Crossbow (Ranged, one-handed): the Crossbows' move set
-The Fencer preset's off hand and the first Crossbow: it builds the family's move set (`data/weapons/wasp_crossbow/`). A small hand crossbow, fast and linear, **no reload**: a stock swipe up close, then a bolt per shot (bolts don't pierce). Frame data **Proposed** (2026-10-15).
+The Ranger preset's off hand and the first Crossbow: it builds the family's move set (`data/weapons/wasp_crossbow/`). A small hand crossbow, fast and linear, **no reload**: a stock swipe up close, then a bolt per shot (bolts don't pierce). Frame data **Proposed** (2026-10-15).
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
@@ -245,10 +245,10 @@ The Fencer preset's off hand and the first Crossbow: it builds the family's move
 | Heavy Bolt (RT) | 16 / 2 / 22 | 20 | 23 | 30 / 14 | Bolt 1000 px/s, 32 frames (533 px), radius 8; melee 48 | Push 36 |
 | Crossbow Parry (LT) | 3 / 9 / 7 | 10 | | | | |
 
-**Rapier and crossbow** (the Fencer's set 1: Rapier main hand, Crossbow off hand): Quick Thrust → Snap Bolt → Thrust Flurry (thrust hitstun 14 covers the bolt's SF 8; the bolt's 22 covers the flurry's SF 12). The other way round (Crossbow main, Rapier off) also combos: Stock Swipe → Advancing Thrust → Heavy Bolt (14 covers 9; 22 covers 16). From the off hand the Snap Bolt combos with every one-handed main hand built so far (War Hammer: 22 vs 20 + 2).
+**Knives and crossbow** (the Ranger's set 1: Throwing Knives main hand, Crossbow off hand): Flick Knife → Snap Bolt → Spinning Hurl (the knife's hitstun 16 covers the bolt's SF 8; the bolt's 22 covers the hurl's SF 16). The other way round (Crossbow main, Knives off) also combos: Stock Swipe → Knife Fan → Heavy Bolt (14 covers 11; 22 covers 16). From the off hand the Snap Bolt combos with every one-handed main hand built so far (War Hammer: 22 vs 20 + 2).
 
 ### Galewing Recurve (Ranged, two-handed)
-The Fencer preset's second set: a pale ash recurve with a teal grip and white feather charms. **Reuses the Hunting Bow's moves** (the Bows' move set: Quick Shot, Aimed Shot, Power Shot, Bow Parry) at the table's base damage **18** (the Hunting Bow keeps its old 10 until the retune, so the Recurve hits 80% harder).
+The Ranger preset's second set: a pale ash recurve with a teal grip and white feather charms. **Reuses the Hunting Bow's moves** (the Bows' move set: Quick Shot, Aimed Shot, Power Shot, Bow Parry) at the table's base damage **18** (the Hunting Bow keeps its old 10 until the retune, so the Recurve hits 80% harder).
 
 ### Cleric weapons (Holy, built 2026-10-15 for the Cleric preset)
 The first weapons of the Cleric's three families, so each builds its family's shared move set (later Ceremonial Whips, Seals and Sceptres reuse these files). Base damages from the family table (Holy 10, two-handed 12); every attack uses the Holy scaling. Frame data, names and weights are **Proposed**.
@@ -425,7 +425,7 @@ The full set gives 10 defense (about 12.5% less damage, 70 / 80) and 16% Glancin
 
 The full set gives 12% Glancing Blows, +30 Health and +2 Health a second for 8 weight, and no defense. The look: a saffron headband with fluttering tails and a gold sun mark, white hand wraps with a loop of prayer beads, saffron robes over one shoulder with a big string of prayer beads, and baggy trousers with wrapped shins.
 
-- **Duelist set (Duelist, Normal rarity)**: the Fencer preset's armor. A wine-red plumed hat, black fencing gloves, a teal doublet with a ruff and a short cape, teal breeches in tall boots. **Duelist** armor (Precision, Glancing Blows) since 2026-10-16 (untyped with 10 defense before), the **light tier**: about 60% of a full heavy Duelist set's 40%. **Proposed** numbers:
+- **Duelist set (Duelist, Normal rarity)**: the Ranger preset's armor. A wine-red plumed hat, black fencing gloves, a teal doublet with a ruff and a short cape, teal breeches in tall boots. **Duelist** armor (Precision, Glancing Blows) since 2026-10-16 (untyped with 10 defense before), the **light tier**: about 60% of a full heavy Duelist set's 40%. **Proposed** numbers:
 
 | Piece | Slot | Requires | Glancing Blows | Weight |
 |---|---|---|---|---|

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/hunts_end_volley.tres" id="2_next_action"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hunts_end"
+display_name = "Hunt's End"
+description = "Dashes at the prey and, on contact, empties your knife belt into them point-blank, ending with a heavy throw that sends them flying and makes them bleed."
+required_class = 4
+kind = 0
+startup = 5
+active = 14
+recovery = 0
+stamina_cost = 0
+damage_percent = 39
+hitstun = 60
+blockstun = 20
+poise = 4
+hitstop = 16
+reach = 30
+half_width = 24
+push_distance = -10
+push_frames = 6
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+move_distance = 170
+move_start = 5
+move_frames = 14
+stop_on_contact = true
+invulnerable_from = 0
+invulnerable_frames = 19
+requires_precision = 65
+next_action = ExtResource("2_next_action")

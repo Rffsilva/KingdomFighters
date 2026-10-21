@@ -63,11 +63,11 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Skills**: bolts, orbs, novas, blinks, walls, slows. Higher tiers: huge Mana costs, spells that fill the screen.
 - **Examples**: *Arcane Orb* (I), *Blink* (II), *Arcane Nova* (III), Super *Arcane Barrage*, Ultimate *Singularity* (pulls everything in, then explodes).
 
-### The Fencer (Precision)
-- **Fantasy**: a duelist. Light armor, a rapier or bow, never where the hit lands.
+### The Ranger (Precision)
+- **Fantasy**: a hunter (the Fencer until 2026-10-21). Light armor, throwing knives, a crossbow or a bow, never where the hit lands: every attack is thrown or shot.
 - **Armor**: Glancing Blows (and dodge i-frames).
-- **Skills**: lunges, ripostes, quick shots, counters that trigger out of a dodge, cheap repeatable moves.
-- **Examples**: *Lunge* (I), *Riposte* (II, a counter stance), *Pinning Shot* (already in the game), Super *Thousand Cuts*, Ultimate *Perfect Duel* (a timed counter that triggers a cinematic flurry).
+- **Skills**: quick throws and shots, snares and caltrops, volleys, shots fired point-blank while rolling or dashing past, counters, cheap repeatable moves.
+- **Examples**: *Skirmish Throw* (I), *Counter Shot* (II, a counter), *Pinning Shot*, Super *Thousand Knives*, Ultimate *Hunt's End* (a dash-in that triggers a cinematic volley).
 
 ### The Cleric (Spirit)
 - **Fantasy**: a priest with a sceptre, a seal or a ceremonial whip. Holds the line with heals and smites, saves the team at the last second.
@@ -120,8 +120,8 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 | Rage Grab (Ultimate) | Neutral | Barbarian | Str 60 |
 | Arcane Orb | Magic | Wizard | Int 10 |
 | Arcane Nova | Magic | Wizard | Int 30 |
-| Lunge | Melee | Fencer | Prec 10 |
-| Pinning Shot, Retreating Shot | Ranged | Fencer | Prec 15 |
+| Lunge | Melee | Ranger | Prec 10 |
+| Pinning Shot, Retreating Shot | Ranged | Ranger | Prec 15 |
 | Heal | Holy | Cleric | Spirit 10 |
 | Holy Pillar | Holy | Cleric | Spirit 20 |
 | Cyclone Slash | Melee | Gladiator | Str 10 / Prec 10 |
@@ -138,6 +138,6 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 2. **Tiers**: are 5 tiers with totals 10 / 25 / 45 / 70 / 100 the right shape? Should Ultimates only exist at the top tiers?
 3. **Neutral Skills**: should some Skills have no requirement at all (a level 1 fighter at 0 in every stat has nothing otherwise)?
 4. **Fireball**: Crusader (Fire) as its damage type says, or reworked into a Wizard Arcane bolt?
-5. **Dexterity requirements**: can Skills require Dexterity (e.g. fast Fencer and Monk moves)? The field exists; only Time Slip uses it for now (Dex 20, **Proposed**).
+5. **Dexterity requirements**: can Skills require Dexterity (e.g. fast Ranger and Monk moves)? The field exists; only Time Slip uses it for now (Dex 20, **Proposed**).
 6. **Mentoring**: can a family member teach a Skill to one who doesn't meet its requirements yet?
 7. **Enforcing requirements**: should the sim refuse a Skill whose requirements aren't met, or only the menus and roguelike offers?

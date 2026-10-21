@@ -37,7 +37,7 @@ TYPES = {"neutral": 0, "melee": 1, "magic": 2, "holy": 3, "ranged": 4}
 STATS = {"str": "strength", "int": "intelligence", "prec": "precision", "spirit": "spirit"}
 # An archetype's own stats, for a Neutral Skill's own scaling (pure 100, hybrid 60 / 60).
 ARCHETYPE_STATS = {
-    "barbarian": ["str"], "wizard": ["int"], "fencer": ["prec"], "cleric": ["spirit"],
+    "barbarian": ["str"], "wizard": ["int"], "ranger": ["prec"], "cleric": ["spirit"],
     "gladiator": ["str", "prec"], "crusader": ["str", "spirit"], "druid": ["str", "int"],
     "assassin": ["int", "prec"], "scholar": ["int", "spirit"], "monk": ["prec", "spirit"],
 }

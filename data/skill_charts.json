@@ -153,17 +153,6 @@
   "rng": 1,
   "util": 0
  },
- "res://data/specials/balestra.tres": {
-  "area": 2,
-  "cast": 6,
-  "cc": 0,
-  "disp": 8,
-  "dmg": 4,
-  "hs": 5,
-  "poise": 3,
-  "rng": 4,
-  "util": 2
- },
  "res://data/specials/barbed_quarrel.tres": {
   "area": 2,
   "cast": 6,
@@ -395,6 +384,17 @@
   "rng": 4,
   "util": 2
  },
+ "res://data/specials/caltrop_scatter.tres": {
+  "area": 6,
+  "cast": 7,
+  "cc": 0,
+  "disp": 4,
+  "dmg": 2,
+  "hs": 3,
+  "poise": 0,
+  "rng": 0,
+  "util": 1
+ },
  "res://data/specials/celestial_judgment.tres": {
   "area": 8,
   "cast": 1,
@@ -450,6 +450,17 @@
   "rng": 7,
   "util": 0
  },
+ "res://data/specials/chakram_ring.tres": {
+  "area": 7,
+  "cast": 6,
+  "cc": 4,
+  "disp": 5,
+  "dmg": 7,
+  "hs": 6,
+  "poise": 3,
+  "rng": 0,
+  "util": 3
+ },
  "res://data/specials/champions_gambit.tres": {
   "area": 6,
   "cast": 5,
@@ -494,17 +505,6 @@
   "rng": 0,
   "util": 4
  },
- "res://data/specials/circle_parry.tres": {
-  "area": 7,
-  "cast": 6,
-  "cc": 4,
-  "disp": 5,
-  "dmg": 7,
-  "hs": 6,
-  "poise": 3,
-  "rng": 0,
-  "util": 3
- },
  "res://data/specials/clothesline.tres": {
   "area": 5,
   "cast": 5,
@@ -538,27 +538,16 @@
   "rng": 1,
   "util": 0
  },
- "res://data/specials/contretemps.tres": {
+ "res://data/specials/counter_shot.tres": {
   "area": 2,
-  "cast": 5,
-  "cc": 7,
-  "disp": 6,
+  "cast": 4,
+  "cc": 0,
+  "disp": 7,
   "dmg": 6,
   "hs": 6,
-  "poise": 3,
-  "rng": 1,
-  "util": 3
- },
- "res://data/specials/coup_de_grace.tres": {
-  "area": 4,
-  "cast": 6,
-  "cc": 0,
-  "disp": 9,
-  "dmg": 8,
-  "hs": 9,
-  "poise": 3,
-  "rng": 6,
-  "util": 2
+  "poise": 6,
+  "rng": 2,
+  "util": 1
  },
  "res://data/specials/crane_hook.tres": {
   "area": 3,
@@ -714,6 +703,17 @@
   "rng": 3,
   "util": 0
  },
+ "res://data/specials/disengage.tres": {
+  "area": 0,
+  "cast": 8,
+  "cc": 0,
+  "disp": 0,
+  "dmg": 0,
+  "hs": 0,
+  "poise": 0,
+  "rng": 0,
+  "util": 7
+ },
  "res://data/specials/dragon_punch.tres": {
   "area": 4,
   "cast": 3,
@@ -725,17 +725,6 @@
   "rng": 1,
   "util": 0
  },
- "res://data/specials/duelists_focus.tres": {
-  "area": 0,
-  "cast": 9,
-  "cc": 0,
-  "disp": 0,
-  "dmg": 0,
-  "hs": 0,
-  "poise": 0,
-  "rng": 0,
-  "util": 5
- },
  "res://data/specials/dust_devil.tres": {
   "area": 7,
   "cast": 6,
@@ -746,6 +735,17 @@
   "poise": 3,
   "rng": 1,
   "util": 2
+ },
+ "res://data/specials/eagle_eye.tres": {
+  "area": 0,
+  "cast": 7,
+  "cc": 0,
+  "disp": 0,
+  "dmg": 0,
+  "hs": 0,
+  "poise": 0,
+  "rng": 0,
+  "util": 7
  },
  "res://data/specials/earthquake.tres": {
   "area": 8,
@@ -780,17 +780,6 @@
   "rng": 6,
   "util": 0
  },
- "res://data/specials/en_garde.tres": {
-  "area": 0,
-  "cast": 7,
-  "cc": 0,
-  "disp": 0,
-  "dmg": 0,
-  "hs": 0,
-  "poise": 0,
-  "rng": 0,
-  "util": 7
- },
  "res://data/specials/entangling_roots.tres": {
   "area": 3,
   "cast": 5,
@@ -823,17 +812,6 @@
   "poise": 3,
   "rng": 6,
   "util": 0
- },
- "res://data/specials/feint_step.tres": {
-  "area": 0,
-  "cast": 8,
-  "cc": 0,
-  "disp": 0,
-  "dmg": 0,
-  "hs": 0,
-  "poise": 0,
-  "rng": 0,
-  "util": 7
  },
  "res://data/specials/felled_oak.tres": {
   "area": 5,
@@ -898,28 +876,6 @@
   "dmg": 5,
   "hs": 4,
   "poise": 0,
-  "rng": 3,
-  "util": 0
- },
- "res://data/specials/flashing_pass.tres": {
-  "area": 4,
-  "cast": 6,
-  "cc": 4,
-  "disp": 2,
-  "dmg": 6,
-  "hs": 5,
-  "poise": 0,
-  "rng": 5,
-  "util": 4
- },
- "res://data/specials/fleche.tres": {
-  "area": 2,
-  "cast": 7,
-  "cc": 7,
-  "disp": 4,
-  "dmg": 3,
-  "hs": 5,
-  "poise": 3,
   "rng": 3,
   "util": 0
  },
@@ -1209,15 +1165,15 @@
   "rng": 1,
   "util": 2
  },
- "res://data/specials/hamstring_thrust.tres": {
-  "area": 4,
+ "res://data/specials/hamstring_shot.tres": {
+  "area": 2,
   "cast": 6,
   "cc": 4,
   "disp": 2,
   "dmg": 3,
   "hs": 3,
   "poise": 0,
-  "rng": 2,
+  "rng": 5,
   "util": 1
  },
  "res://data/specials/harvest_moon.tres": {
@@ -1374,6 +1330,28 @@
   "rng": 3,
   "util": 0
  },
+ "res://data/specials/hunters_focus.tres": {
+  "area": 0,
+  "cast": 9,
+  "cc": 0,
+  "disp": 0,
+  "dmg": 0,
+  "hs": 0,
+  "poise": 0,
+  "rng": 0,
+  "util": 5
+ },
+ "res://data/specials/hunters_reprisal.tres": {
+  "area": 3,
+  "cast": 5,
+  "cc": 4,
+  "disp": 9,
+  "dmg": 8,
+  "hs": 7,
+  "poise": 3,
+  "rng": 1,
+  "util": 3
+ },
  "res://data/specials/hurled_hatchet.tres": {
   "area": 1,
   "cast": 7,
@@ -1462,6 +1440,17 @@
   "rng": 0,
   "util": 7
  },
+ "res://data/specials/javelin_hurl.tres": {
+  "area": 2,
+  "cast": 6,
+  "cc": 0,
+  "disp": 8,
+  "dmg": 4,
+  "hs": 5,
+  "poise": 3,
+  "rng": 6,
+  "util": 2
+ },
  "res://data/specials/ki_wave.tres": {
   "area": 2,
   "cast": 6,
@@ -1473,6 +1462,17 @@
   "rng": 6,
   "util": 0
  },
+ "res://data/specials/killshot.tres": {
+  "area": 2,
+  "cast": 6,
+  "cc": 0,
+  "disp": 9,
+  "dmg": 8,
+  "hs": 9,
+  "poise": 3,
+  "rng": 7,
+  "util": 2
+ },
  "res://data/specials/kindle_blade.tres": {
   "area": 0,
   "cast": 8,
@@ -1483,6 +1483,17 @@
   "poise": 0,
   "rng": 0,
   "util": 5
+ },
+ "res://data/specials/knife_ring.tres": {
+  "area": 7,
+  "cast": 6,
+  "cc": 4,
+  "disp": 3,
+  "dmg": 7,
+  "hs": 5,
+  "poise": 6,
+  "rng": 0,
+  "util": 2
  },
  "res://data/specials/knifepoint_rush.tres": {
   "area": 3,
@@ -1671,17 +1682,6 @@
   "rng": 0,
   "util": 7
  },
- "res://data/specials/masters_riposte.tres": {
-  "area": 3,
-  "cast": 5,
-  "cc": 4,
-  "disp": 9,
-  "dmg": 8,
-  "hs": 7,
-  "poise": 3,
-  "rng": 1,
-  "util": 3
- },
  "res://data/specials/mending_benediction.tres": {
   "area": 7,
   "cast": 2,
@@ -1714,17 +1714,6 @@
   "poise": 0,
   "rng": 0,
   "util": 8
- },
- "res://data/specials/molinello.tres": {
-  "area": 6,
-  "cast": 7,
-  "cc": 0,
-  "disp": 4,
-  "dmg": 2,
-  "hs": 3,
-  "poise": 0,
-  "rng": 0,
-  "util": 1
  },
  "res://data/specials/monastery_bell.tres": {
   "area": 9,
@@ -1791,17 +1780,6 @@
   "poise": 3,
   "rng": 0,
   "util": 7
- },
- "res://data/specials/passata_sotto.tres": {
-  "area": 4,
-  "cast": 7,
-  "cc": 0,
-  "disp": 1,
-  "dmg": 3,
-  "hs": 6,
-  "poise": 3,
-  "rng": 3,
-  "util": 3
  },
  "res://data/specials/penance_hook.tres": {
   "area": 2,
@@ -1880,6 +1858,17 @@
   "rng": 8,
   "util": 0
  },
+ "res://data/specials/point_blank_shot.tres": {
+  "area": 2,
+  "cast": 5,
+  "cc": 7,
+  "disp": 6,
+  "dmg": 6,
+  "hs": 6,
+  "poise": 3,
+  "rng": 1,
+  "util": 3
+ },
  "res://data/specials/primeval_thicket.tres": {
   "area": 9,
   "cast": 4,
@@ -1890,17 +1879,6 @@
   "poise": 6,
   "rng": 0,
   "util": 6
- },
- "res://data/specials/prise_de_fer.tres": {
-  "area": 3,
-  "cast": 7,
-  "cc": 4,
-  "disp": 5,
-  "dmg": 7,
-  "hs": 5,
-  "poise": 0,
-  "rng": 1,
-  "util": 1
  },
  "res://data/specials/purging_rush.tres": {
   "area": 5,
@@ -1923,6 +1901,17 @@
   "poise": 0,
   "rng": 0,
   "util": 6
+ },
+ "res://data/specials/quickdraw.tres": {
+  "area": 1,
+  "cast": 9,
+  "cc": 0,
+  "disp": 3,
+  "dmg": 3,
+  "hs": 2,
+  "poise": 3,
+  "rng": 3,
+  "util": 4
  },
  "res://data/specials/radiant_crown.tres": {
   "area": 8,
@@ -2089,17 +2078,6 @@
   "rng": 6,
   "util": 0
  },
- "res://data/specials/riposte.tres": {
-  "area": 2,
-  "cast": 4,
-  "cc": 0,
-  "disp": 7,
-  "dmg": 6,
-  "hs": 6,
-  "poise": 6,
-  "rng": 1,
-  "util": 1
- },
  "res://data/specials/rock_throw.tres": {
   "area": 1,
   "cast": 6,
@@ -2110,17 +2088,6 @@
   "poise": 0,
   "rng": 6,
   "util": 0
- },
- "res://data/specials/rondo_of_blades.tres": {
-  "area": 7,
-  "cast": 6,
-  "cc": 4,
-  "disp": 3,
-  "dmg": 7,
-  "hs": 5,
-  "poise": 6,
-  "rng": 0,
-  "util": 2
  },
  "res://data/specials/sacred_rebuke.tres": {
   "area": 7,
@@ -2342,6 +2309,17 @@
   "rng": 3,
   "util": 4
  },
+ "res://data/specials/skirmish_throw.tres": {
+  "area": 2,
+  "cast": 7,
+  "cc": 7,
+  "disp": 4,
+  "dmg": 3,
+  "hs": 5,
+  "poise": 3,
+  "rng": 4,
+  "util": 0
+ },
  "res://data/specials/skull_splitter.tres": {
   "area": 3,
   "cast": 2,
@@ -2374,6 +2352,17 @@
   "poise": 0,
   "rng": 8,
   "util": 4
+ },
+ "res://data/specials/snare_line.tres": {
+  "area": 2,
+  "cast": 7,
+  "cc": 4,
+  "disp": 5,
+  "dmg": 7,
+  "hs": 5,
+  "poise": 0,
+  "rng": 3,
+  "util": 1
  },
  "res://data/specials/snaring_tendril.tres": {
   "area": 2,
@@ -2474,17 +2463,6 @@
   "rng": 0,
   "util": 4
  },
- "res://data/specials/stop_thrust.tres": {
-  "area": 1,
-  "cast": 9,
-  "cc": 0,
-  "disp": 3,
-  "dmg": 3,
-  "hs": 2,
-  "poise": 3,
-  "rng": 1,
-  "util": 4
- },
  "res://data/specials/storm_lotus.tres": {
   "area": 5,
   "cast": 4,
@@ -2495,6 +2473,17 @@
   "poise": 3,
   "rng": 3,
   "util": 0
+ },
+ "res://data/specials/storm_of_knives.tres": {
+  "area": 8,
+  "cast": 5,
+  "cc": 7,
+  "disp": 4,
+  "dmg": 6,
+  "hs": 5,
+  "poise": 6,
+  "rng": 0,
+  "util": 2
  },
  "res://data/specials/studied_focus.tres": {
   "area": 0,
@@ -2517,17 +2506,6 @@
   "poise": 3,
   "rng": 0,
   "util": 0
- },
- "res://data/specials/tempest_of_steel.tres": {
-  "area": 8,
-  "cast": 5,
-  "cc": 7,
-  "disp": 4,
-  "dmg": 6,
-  "hs": 5,
-  "poise": 6,
-  "rng": 0,
-  "util": 2
  },
  "res://data/specials/temple_bell.tres": {
   "area": 6,
@@ -2672,6 +2650,17 @@
   "rng": 4,
   "util": 2
  },
+ "res://data/specials/tumbling_throw.tres": {
+  "area": 4,
+  "cast": 6,
+  "cc": 4,
+  "disp": 2,
+  "dmg": 6,
+  "hs": 5,
+  "poise": 0,
+  "rng": 5,
+  "util": 4
+ },
  "res://data/specials/twin_moon_reap.tres": {
   "area": 3,
   "cast": 5,
@@ -2726,6 +2715,17 @@
   "poise": 3,
   "rng": 1,
   "util": 4
+ },
+ "res://data/specials/vaulting_shot.tres": {
+  "area": 4,
+  "cast": 7,
+  "cc": 0,
+  "disp": 1,
+  "dmg": 3,
+  "hs": 6,
+  "poise": 3,
+  "rng": 3,
+  "util": 3
  },
  "res://data/specials/venom_barb.tres": {
   "area": 2,
@@ -2956,15 +2956,25 @@
   "rng": 0,
   "util": 8
  },
- "res://data/supers/afterimage.tres": {
-  "area": 5,
+ "res://data/supers/ambush.tres": {
+  "area": 3,
+  "cast": 2,
+  "cc": 4,
+  "disp": 8,
+  "dmg": 9,
+  "hs": 8,
+  "rng": 3,
+  "util": 4
+ },
+ "res://data/supers/apex_predator.tres": {
+  "area": 6,
   "cast": 8,
   "cc": 4,
-  "disp": 1,
-  "dmg": 6,
-  "hs": 4,
-  "rng": 4,
-  "util": 5
+  "disp": 3,
+  "dmg": 9,
+  "hs": 8,
+  "rng": 6,
+  "util": 10
  },
  "res://data/supers/apotheosis.tres": {
   "area": 7,
@@ -3156,6 +3166,16 @@
   "rng": 1,
   "util": 1
  },
+ "res://data/supers/blade_tempest.tres": {
+  "area": 8,
+  "cast": 7,
+  "cc": 4,
+  "disp": 6,
+  "dmg": 8,
+  "hs": 8,
+  "rng": 0,
+  "util": 4
+ },
  "res://data/supers/blazing_pyre.tres": {
   "area": 6,
   "cast": 2,
@@ -3286,6 +3306,16 @@
   "rng": 8,
   "util": 2
  },
+ "res://data/supers/chakram_throw.tres": {
+  "area": 6,
+  "cast": 5,
+  "cc": 7,
+  "disp": 3,
+  "dmg": 5,
+  "hs": 5,
+  "rng": 6,
+  "util": 2
+ },
  "res://data/supers/champions_charge.tres": {
   "area": 5,
   "cast": 5,
@@ -3295,6 +3325,16 @@
   "hs": 8,
   "rng": 6,
   "util": 1
+ },
+ "res://data/supers/charging_shot.tres": {
+  "area": 3,
+  "cast": 5,
+  "cc": 0,
+  "disp": 10,
+  "dmg": 7,
+  "hs": 7,
+  "rng": 7,
+  "util": 2
  },
  "res://data/supers/cleansing_fire.tres": {
   "area": 5,
@@ -3336,16 +3376,6 @@
   "rng": 0,
   "util": 2
  },
- "res://data/supers/coup_droit.tres": {
-  "area": 3,
-  "cast": 5,
-  "cc": 0,
-  "disp": 10,
-  "dmg": 7,
-  "hs": 7,
-  "rng": 7,
-  "util": 2
- },
  "res://data/supers/crescent_moon_execution.tres": {
   "area": 7,
   "cast": 3,
@@ -3365,16 +3395,6 @@
   "hs": 4,
   "rng": 9,
   "util": 2
- },
- "res://data/supers/crimson_flourish.tres": {
-  "area": 7,
-  "cast": 5,
-  "cc": 4,
-  "disp": 7,
-  "dmg": 8,
-  "hs": 7,
-  "rng": 1,
-  "util": 1
  },
  "res://data/supers/crimson_triad.tres": {
   "area": 4,
@@ -3516,16 +3536,6 @@
   "rng": 2,
   "util": 2
  },
- "res://data/supers/duelists_requiem.tres": {
-  "area": 7,
-  "cast": 5,
-  "cc": 0,
-  "disp": 8,
-  "dmg": 10,
-  "hs": 8,
-  "rng": 6,
-  "util": 1
- },
  "res://data/supers/earth_shaker.tres": {
   "area": 9,
   "cast": 4,
@@ -3616,15 +3626,15 @@
   "rng": 6,
   "util": 3
  },
- "res://data/supers/final_flourish.tres": {
-  "area": 8,
-  "cast": 7,
+ "res://data/supers/fan_of_knives.tres": {
+  "area": 7,
+  "cast": 5,
   "cc": 4,
-  "disp": 6,
+  "disp": 7,
   "dmg": 8,
-  "hs": 8,
-  "rng": 0,
-  "util": 4
+  "hs": 7,
+  "rng": 3,
+  "util": 1
  },
  "res://data/supers/final_harvest.tres": {
   "area": 7,
@@ -3665,16 +3675,6 @@
   "hs": 5,
   "rng": 0,
   "util": 4
- },
- "res://data/supers/flawless_form.tres": {
-  "area": 6,
-  "cast": 8,
-  "cc": 4,
-  "disp": 3,
-  "dmg": 9,
-  "hs": 8,
-  "rng": 6,
-  "util": 10
  },
  "res://data/supers/forbidden_chapter.tres": {
   "area": 7,
@@ -3736,7 +3736,7 @@
   "rng": 9,
   "util": 2
  },
- "res://data/supers/ghost_of_the_piste.tres": {
+ "res://data/supers/ghost_of_the_woods.tres": {
   "area": 4,
   "cast": 6,
   "cc": 4,
@@ -3895,6 +3895,26 @@
   "hs": 6,
   "rng": 1,
   "util": 1
+ },
+ "res://data/supers/hunters_requiem.tres": {
+  "area": 7,
+  "cast": 5,
+  "cc": 0,
+  "disp": 8,
+  "dmg": 10,
+  "hs": 8,
+  "rng": 6,
+  "util": 1
+ },
+ "res://data/supers/hunts_end.tres": {
+  "area": 4,
+  "cast": 6,
+  "cc": 4,
+  "disp": 9,
+  "dmg": 9,
+  "hs": 10,
+  "rng": 5,
+  "util": 3
  },
  "res://data/supers/hymn_of_the_faithful.tres": {
   "area": 0,
@@ -4216,15 +4236,15 @@
   "rng": 0,
   "util": 2
  },
- "res://data/supers/perfect_duel.tres": {
-  "area": 4,
-  "cast": 6,
-  "cc": 4,
-  "disp": 9,
-  "dmg": 9,
-  "hs": 10,
+ "res://data/supers/opening_shot.tres": {
+  "area": 2,
+  "cast": 7,
+  "cc": 0,
+  "disp": 5,
+  "dmg": 6,
+  "hs": 7,
   "rng": 5,
-  "util": 3
+  "util": 6
  },
  "res://data/supers/phoenix_dive.tres": {
   "area": 8,
@@ -4365,16 +4385,6 @@
   "hs": 5,
   "rng": 5,
   "util": 3
- },
- "res://data/supers/rapier_cyclone.tres": {
-  "area": 7,
-  "cast": 5,
-  "cc": 7,
-  "disp": 2,
-  "dmg": 6,
-  "hs": 4,
-  "rng": 5,
-  "util": 4
  },
  "res://data/supers/ray_of_absolution.tres": {
   "area": 4,
@@ -4716,26 +4726,6 @@
   "rng": 0,
   "util": 6
  },
- "res://data/supers/steel_crescent.tres": {
-  "area": 6,
-  "cast": 5,
-  "cc": 7,
-  "disp": 3,
-  "dmg": 5,
-  "hs": 5,
-  "rng": 6,
-  "util": 2
- },
- "res://data/supers/steel_mirror.tres": {
-  "area": 3,
-  "cast": 2,
-  "cc": 4,
-  "disp": 8,
-  "dmg": 9,
-  "hs": 8,
-  "rng": 3,
-  "util": 4
- },
  "res://data/supers/stilled_eternity.tres": {
   "area": 10,
   "cast": 5,
@@ -4745,6 +4735,16 @@
   "hs": 9,
   "rng": 0,
   "util": 4
+ },
+ "res://data/supers/strafing_run.tres": {
+  "area": 5,
+  "cast": 8,
+  "cc": 4,
+  "disp": 1,
+  "dmg": 6,
+  "hs": 4,
+  "rng": 4,
+  "util": 5
  },
  "res://data/supers/strangling_briars.tres": {
   "area": 6,
@@ -4826,7 +4826,7 @@
   "rng": 6,
   "util": 6
  },
- "res://data/supers/thousand_cuts.tres": {
+ "res://data/supers/thousand_knives.tres": {
   "area": 4,
   "cast": 2,
   "cc": 7,
@@ -4946,16 +4946,6 @@
   "rng": 0,
   "util": 10
  },
- "res://data/supers/touche.tres": {
-  "area": 2,
-  "cast": 7,
-  "cc": 0,
-  "disp": 5,
-  "dmg": 6,
-  "hs": 7,
-  "rng": 3,
-  "util": 6
- },
  "res://data/supers/triune_pillars.tres": {
   "area": 5,
   "cast": 2,
@@ -5024,6 +5014,16 @@
   "dmg": 9,
   "hs": 5,
   "rng": 9,
+  "util": 4
+ },
+ "res://data/supers/whirling_chakrams.tres": {
+  "area": 7,
+  "cast": 5,
+  "cc": 7,
+  "disp": 2,
+  "dmg": 6,
+  "hs": 4,
+  "rng": 5,
   "util": 4
  },
  "res://data/supers/whirlwind.tres": {

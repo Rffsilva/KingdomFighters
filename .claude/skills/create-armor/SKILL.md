@@ -25,7 +25,7 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 |---|---|---|---|---|
 | Barbarian | Plate | Strength | Armor (`defense`) | Yes (`ArmorType.PLATE`, Warlord set) |
 | Wizard | Arcane | Intelligence | Barrier (`barrier`) | Yes (`ArmorType.ARCANE`, Arcane set) |
-| Fencer | Duelist | Precision | Glancing Blows | Yes (`ArmorType.DUELIST`, Duelist set) |
+| Ranger | Duelist | Precision | Glancing Blows | Yes (`ArmorType.DUELIST`, Duelist set) |
 | Cleric | Vestments | Spirit | Health and regeneration | Yes (`ArmorType.VESTMENTS`, Dawn Vestments) |
 | Gladiator | Brigandine | Str / Prec | Armor + Glancing Blows | Yes (`ArmorType.BRIGANDINE`, Gladiator set) |
 | Crusader | Templar Mail | Str / Spirit | Armor + Health regeneration | Yes (`ArmorType.TEMPLAR_MAIL`, Templar set) |

@@ -23,7 +23,7 @@ const WEAPONS := {
 }
 ## Each archetype's stats.
 const ARCHETYPE_STATS := {
-	"barbarian": ["strength"], "wizard": ["intelligence"], "fencer": ["precision"], "cleric": ["spirit"],
+	"barbarian": ["strength"], "wizard": ["intelligence"], "ranger": ["precision"], "cleric": ["spirit"],
 	"gladiator": ["strength", "precision"], "crusader": ["strength", "spirit"],
 	"druid": ["strength", "intelligence"], "assassin": ["intelligence", "precision"],
 	"scholar": ["intelligence", "spirit"], "monk": ["precision", "spirit"],
