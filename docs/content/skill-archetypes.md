@@ -63,7 +63,7 @@ How each stat leans, and the archetype's own Skills:
 |---|---|---|
 | Barbarian | Ground slams, earthquakes, grabs and throws, war cries, hyperarmor charges, rage states | **Ground Slam**, **Shoulder Charge**, **Earthsplitter**, **Rage Grab** |
 | Wizard | Elemental spells (fire, ice, lightning, arcane): bolts, orbs, novas, blinks, walls, slows; huge Mana costs high up | **Arcane Orb**, **Blink**, **Arcane Nova**, **Arcane Barrage**, **Singularity** |
-| Ranger | Thrown knives, chakrams and javelins, quick shots, snares, volleys, shots fired point-blank while rolling or dashing past, counters, cheap repeatable moves | **Skirmish Throw**, **Pinning Shot**, Counter Shot, Thousand Knives, Hunt's End |
+| Ranger | Thrown knives, chakrams, shurikens and kunai, quick shots, snares, volleys, shots fired point-blank while rolling or dashing past, counters, cheap repeatable moves | **Skirmish Throw**, **Pinning Shot**, Counter Shot, Thousand Knives, Hunt's End |
 | Cleric | AoE heals, holy pillars, sanctified ground, clutch saves | **Heal**, **Holy Pillar**, Sanctuary, Judgment, Divine Intervention |
 | Gladiator | Spinning slashes, cleaves, bleeds, axe throws, executions | **Cyclone Slash**, **Whirlwind**, Axe Throw, Execution |
 | Crusader | Fire-charged swings, burning ground, holy fire shields, auras | **Fireball**, **Super Fireball**, Burning Charge, Pyre |

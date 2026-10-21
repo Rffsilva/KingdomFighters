@@ -1440,17 +1440,6 @@
   "rng": 0,
   "util": 7
  },
- "res://data/specials/javelin_hurl.tres": {
-  "area": 2,
-  "cast": 6,
-  "cc": 0,
-  "disp": 8,
-  "dmg": 4,
-  "hs": 5,
-  "poise": 3,
-  "rng": 6,
-  "util": 2
- },
  "res://data/specials/ki_wave.tres": {
   "area": 2,
   "cast": 6,
@@ -1549,6 +1538,17 @@
   "poise": 6,
   "rng": 3,
   "util": 0
+ },
+ "res://data/specials/leaping_kunai.tres": {
+  "area": 2,
+  "cast": 6,
+  "cc": 0,
+  "disp": 8,
+  "dmg": 4,
+  "hs": 5,
+  "poise": 3,
+  "rng": 6,
+  "util": 2
  },
  "res://data/specials/leg_sweep.tres": {
   "area": 6,

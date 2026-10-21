@@ -10,7 +10,7 @@ extends Resource
 ## comes down on, or rises from, a spot.
 const FLYING_SHAPES := [&"orb", &"fireball", &"beam", &"arrow", &"knife", &"axe", &"boulder", &"shard",
 	&"missile", &"spark", &"crescent", &"cloud", &"vine", &"chain", &"spear", &"glyph", &"tornado",
-	&"palm", &"ki", &"roar"]
+	&"palm", &"ki", &"roar", &"shuriken", &"chakram"]
 const GROUND_SHAPES := [&"roots", &"fissure", &"stampede", &"crawl_rune"]
 const STRIKE_SHAPES := [&"pillar", &"rune", &"arrow_rain", &"meteor", &"lightning", &"flames", &"thorns",
 	&"clap"]

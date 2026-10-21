@@ -36,8 +36,11 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Galewing Recurve, Hunting Bow | 14 | 3 | 9 | 14 | 4 | 14 | 6 | 2 | **68** | — |
 | Gloamfrost Spellblade | 5 | 4 | 8 | 16 | 6 | 15 | 6 | 3 | **64** | — |
 | Greatmaul | 5 | 6 | 10 | 14 | 8 | 13 | 10 | 3 | **68** | — |
+| Ironleaf Shuriken | 12 | 2 | 7 | 17 | 4 | 16 | 6 | 2 | **66** | — |
 | Kestrel Throwing Knives | 12 | 2 | 8 | 16 | 4 | 16 | 6 | 2 | **67** | — |
 | Litany Scroll | 5 | 1 | 8 | 16 | 6 | 15 | 7 | 3 | **62** | — |
+| Moonring Chakram | 9 | 4 | 9 | 15 | 6 | 15 | 6 | 2 | **67** | — |
+| Nightfang Kunai | 5 | 0 | 7 | 17 | 6 | 16 | 6 | 2 | **60** | — |
 | Penitent's Lash | 5 | 2 | 9 | 15 | 6 | 14 | 8 | 3 | **62** | — |
 | Rimeblood Kris | 5 | 0 | 6 | 18 | 4 | 18 | 4 | 2 | **58** | — |
 | Round Shield | 5 | 1 | 7 | 16 | 6 | 16 | 7 | 4 | **62** | — |
@@ -66,8 +69,11 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Galewing Recurve, Hunting Bow | 20 | 5 | 12 | 11 | 4 | 13 | 10 | 5 | **80** | — |
 | Gloamfrost Spellblade | 8 | 2 | 13 | 13 | 8 | 13 | 10 | 5 | **72** | — |
 | Greatmaul | 8 | 7 | 17 | 10 | 10 | 10 | 16 | 8 | **85** | — |
+| Ironleaf Shuriken | 16 | 5 | 11 | 14 | 4 | 14 | 9 | 4 | **77** | — |
 | Kestrel Throwing Knives | 13 | 6 | 11 | 13 | 4 | 14 | 10 | 6 | **76** | — |
 | Litany Scroll | 8 | 4 | 15 | 12 | 8 | 13 | 13 | 5 | **78** | — |
+| Moonring Chakram | 12 | 7 | 12 | 12 | 6 | 13 | 11 | 7 | **81** | — |
+| Nightfang Kunai | 18 | 4 | 11 | 14 | 4 | 14 | 10 | 4 | **79** | — |
 | Penitent's Lash | 8 | 7 | 14 | 12 | 10 | 12 | 14 | 6 | **81** | — |
 | Rimeblood Kris | 20 | 5 | 11 | 15 | 4 | 15 | 8 | 4 | **82** | — |
 | Round Shield | 8 | 6 | 12 | 14 | 8 | 14 | 12 | 10 | **82** | — |
@@ -96,8 +102,11 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Galewing Recurve, Hunting Bow | 20 | 6 | 15 | 8 | 4 | 9 | 14 | 16 | **92** | — |
 | Gloamfrost Spellblade | 17 | 9 | 15 | 9 | 8 | 9 | 13 | 9 | **88** | — |
 | Greatmaul | 10 | 8 | 20 | 5 | 12 | 4 | 20 | 16 | **95** | — |
+| Ironleaf Shuriken | 20 | 6 | 14 | 11 | 4 | 11 | 14 | 12 | **92** | — |
 | Kestrel Throwing Knives | 18 | 6 | 15 | 10 | 4 | 10 | 14 | 14 | **92** | — |
 | Litany Scroll | 14 | 7 | 15 | 8 | 4 | 7 | 16 | 12 | **83** | — |
+| Moonring Chakram | 14 | 9 | 16 | 8 | 6 | 9 | 16 | 18 | **96** | — |
+| Nightfang Kunai | 20 | 5 | 16 | 10 | 4 | 10 | 14 | 16 | **95** | — |
 | Penitent's Lash | 10 | 6 | 16 | 8 | 10 | 8 | 19 | 12 | **88** | — |
 | Rimeblood Kris | 10 | 7 | 14 | 11 | 6 | 12 | 14 | 7 | **82** | — |
 | Round Shield | 10 | 3 | 15 | 10 | 10 | 9 | 19 | 16 | **92** | — |

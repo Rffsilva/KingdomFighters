@@ -144,7 +144,6 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Inner Sun | Monk | Holy | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | **12** |
 | Inscribed Ward | Scholar | Holy | 2 | 3 | 0 | 6 | 5 | 4 | 7 | 6 | 3 | **36** |
 | Iron Skin | Barbarian | Neutral | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | **14** |
-| Javelin Hurl | Ranger | Ranged | 4 | 6 | 6 | 2 | 5 | 0 | 8 | 2 | 3 | **36** |
 | Ki Wave | prototype | Neutral | 2 | 6 | 6 | 2 | 3 | 2 | 3 | 0 | 0 | **24** |
 | Killshot | Ranger | Ranged | 8 | 6 | 7 | 2 | 9 | 0 | 9 | 2 | 3 | **46** |
 | Kindle the Blade | Crusader | Holy | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **13** |
@@ -154,6 +153,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Lance of Scripture | Scholar | Holy | 8 | 2 | 8 | 4 | 6 | 2 | 5 | 0 | 6 | **41** |
 | Leafstorm | Druid | Magic | 4 | 5 | 6 | 5 | 5 | 0 | 7 | 2 | 3 | **37** |
 | Leap Slam | Barbarian | Melee | 6 | 3 | 3 | 6 | 6 | 7 | 4 | 0 | 6 | **41** |
+| Leaping Kunai | Ranger | Ranged | 4 | 6 | 6 | 2 | 5 | 0 | 8 | 2 | 3 | **36** |
 | Leg Sweep | prototype | Neutral | 2 | 6 | 1 | 6 | 5 | 4 | 2 | 0 | 3 | **29** |
 | Lightning Dash | Monk | Neutral | 4 | 9 | 3 | 4 | 6 | 0 | 1 | 7 | 3 | **37** |
 | Lotus Breath | Monk | Neutral | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **12** |

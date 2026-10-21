@@ -1006,6 +1006,19 @@ func _draw_flying(shape: StringName, c: Vector2, along: Vector2, r: float, color
 			_inked(PackedVector2Array([head - a * r * 0.3 + o * r * 0.2, head + a * r * 0.4 + o * r * 0.9,
 				head + a * r * 0.7, head + a * r * 0.4 - o * r * 0.9, head - a * r * 0.3 - o * r * 0.2]),
 				STYLE.arrowhead, 1.5)
+		&"shuriken":
+			# A four-pointed steel star, spinning fast.
+			draw_line(c - along * r * 3.5, c, Color(colors[0], 0.4), r * 0.5)
+			draw_circle(c, r * 1.6, Color(colors[0], 0.22))
+			_draw_star(c, r * 1.3, 4, [colors[0], STYLE.arrowhead], 1.0, age * 9)
+		&"chakram":
+			# A spinning steel ring with a cutting edge, a glint running round it.
+			var spin := age * 0.45
+			draw_circle(c, r * 1.4, Color(colors[0], 0.2))
+			draw_arc(c, r, 0.0, TAU, 20, STYLE.ink, r * 0.5)
+			draw_arc(c, r, 0.0, TAU, 20, STYLE.arrowhead, r * 0.3)
+			draw_arc(c, r * 1.15, spin, spin + 1.4, 8, colors[1], 2.0)
+			draw_arc(c, r * 1.15, spin + PI, spin + PI + 1.4, 8, colors[1], 2.0)
 		&"boulder":
 			for k in 3:
 				# Dust kicked up behind it.

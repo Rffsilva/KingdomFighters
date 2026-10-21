@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"quickdraw"
 display_name = "Quickdraw"
-description = "A near-instant knife flick with medium poise that stops an enemy walking in; landing it quickens you for a moment."
+description = "A near-instant shuriken flick with medium poise that stops an enemy walking in; landing it quickens you for a moment."
 required_class = 4
 kind = 0
 startup = 5
