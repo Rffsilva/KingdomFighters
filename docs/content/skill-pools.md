@@ -244,54 +244,6 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Verdant Cataclysm | Magic | Str 35 / Int 35 | 18 / 4 / 28 | 16 x 4 | The ground far ahead splits into a forest of giant thorns that roots and shreds everything there. | 9 2 6 9 9 4 6 4 | **49** |
 | Avatar of the Wild | Melee | Str 45 / Int 45 | 8 / 14 / 0 | 40% + 30 x 4 + 120 | Leaps across the arena as a great beast, mauls whoever it reaches bloody, then roars them away and stays feral. | 8 5 7 8 8 4 8 7 | **55** |
 
-## Fencer
-
-**Specials**
-
-| Skill | Type | Requires | SF / AF / RF | Damage | Mana | What it does | Chart | Budget |
-|---|---|---|---|---|---|---|---|---|
-| Molinello | Ranged | Prec 10 | 10 / 4 / 18 | 70% | 25 | A wide, low wheel of the blade around you that clips everyone close and shoves them back. | 2 7 0 6 3 0 4 1 0 | **23** |
-| Hamstring Thrust | Ranged | Prec 10 | 10 / 3 / 20 | 80% | 30 | Steps in with a low thrust at the legs that leaves the enemy Rooted for a moment while you press in faster. | 3 6 2 4 3 4 2 1 0 | **25** |
-| Barbed Quarrel | Ranged | Prec 10 | 12 / 2 / 18 | 70% | 30 | Fires a barbed crossbow bolt that makes the target bleed. | 5 6 6 2 3 4 2 0 0 | **28** |
-| Stop Thrust | Ranged | Prec 5 | 5 / 3 / 14 | 80% | 30 | A near-instant thrust with medium poise that stops an enemy walking in; landing it quickens you for a moment. | 3 9 1 1 2 0 3 4 3 | **26** |
-| Crippling Quarrel | Ranged | Prec 20 | 14 / 2 / 20 | 50% x 2 | 35 | A heavy bolt that pierces twice and leaves the target Staggered. | 3 5 7 2 4 7 2 0 3 | **33** |
-| Balestra | Ranged | Prec 25 | 10 / 4 / 22 | 130% | 35 | A hop forward into a long lunge that stops on contact and drives the enemy far back; landing it quickens your footwork. | 4 6 4 2 5 0 8 2 3 | **34** |
-| Prise de Fer | Ranged | Prec 25 | 8 / 3 / 0 | 50% + 110 | 35 | Binds the enemy's blade and draws them in, then runs them through, leaving them bleeding. | 7 7 1 3 5 4 5 1 0 | **33** |
-| Duelist's Focus | Neutral | Prec 20 | 8 / 2 / 12 | - | 30 | Steadies your breathing: cheaper costs and harder hits for a while. | 0 9 0 0 0 0 0 5 0 | **14** |
-| Rondo of Blades | Ranged | Prec 45 | 10 / 24 / 22 | 40% x 4 | 40 | Spins on the spot in a ring of cuts that hits everyone around you four times and makes them bleed. | 7 6 0 7 5 4 3 2 6 | **40** |
-| Tether Bolt | Ranged | Prec 45 | 16 / 2 / 22 | 90% | 40 | Fires a bolt on a line that drags the target right up to you and roots them there. | 3 4 7 3 7 4 9 0 3 | **40** |
-| Contretemps | Ranged | Prec 45 | 6 / 4 / 28 | 200% | 40 | A counter in time: invulnerable as it starts, then a heavy thrust that knocks the enemy back Staggered. | 6 5 1 2 6 7 6 3 3 | **39** |
-| Pinning Volley | Ranged | Prec 40 | 18 / 2 / 20 | 40% x 4 | 40 | Looses a volley that rains on a wide spot ahead, hitting four times and rooting whoever is under it; a hit makes your next moves cheaper. | 5 4 5 7 5 4 1 4 6 | **41** |
-| Flashing Pass | Ranged | Prec 45 | 8 / 10 / 22 | 110% | 35 | Darts straight through the enemy, untouchable mid-dash, slicing them open as you pass (Bleeding). | 6 6 5 4 5 4 2 4 0 | **36** |
-| Impaling Shot | Ranged | Prec 70 | 20 / 2 / 24 | 45% x 4 | 40 | A huge arrow that flies the length of the arena, carrying and piercing the target four times (Staggered). | 6 3 9 4 6 7 2 0 6 | **43** |
-| Tempest of Steel | Ranged | Prec 70 | 12 / 30 / 24 | 40% x 5 | 40 | A long storm of cuts in a wide ring around you that hits five times and leaves everyone Staggered. | 6 5 0 8 5 7 4 2 6 | **43** |
-| Master's Riposte | Ranged | Prec 65 | 4 / 4 / 32 | 260% | 40 | A long invulnerable guard that answers with a devastating thrust, flinging the enemy away bleeding; punished if it whiffs. | 8 5 1 3 7 4 9 3 3 | **43** |
-| Circle Parry | Ranged | Prec 60 | 4 / 6 / 26 | 160% | 40 | Whirls the blade in a full circle, invulnerable as it starts, cutting everyone around you open and knocking them away. | 7 6 0 7 6 4 5 3 3 | **41** |
-| Coup de Grâce | Ranged | Prec 90 | 6 / 4 / 24 | 320% | 55 | A blinding, invulnerable lunge from across the arena that runs the enemy through for enormous damage and hurls them away. | 8 6 6 4 9 0 9 2 3 | **47** |
-
-**Supers**
-
-| Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
-|---|---|---|---|---|---|---|---|
-| Steel Crescent | Ranged | Prec 20 | 10 / 2 / 26 | 45% x 3 | A cut so fast it sends a wide crescent of wind flying ahead, cutting three times and staggering. | 5 5 6 6 5 7 3 2 | **39** |
-| Touché | Ranged | Prec 25 | 6 / 4 / 22 | 220% | A lightning thrust from out of reach; if it touches, you fight on faster with your Stamina refilled. | 6 7 3 2 7 0 5 6 | **36** |
-| Barbed Downpour | Ranged | Prec 25 | 16 / 2 / 26 | 30% x 5 | A downpour of barbed arrows on a wide spot ahead: five hits, and everyone under it bleeds. | 7 3 5 7 5 4 1 3 | **35** |
-| Coup Droit | Ranged | Prec 40 | 10 / 12 / 0 | 60% + 220 | A straight lunge across the arena; whoever it reaches is run through and sent flying. | 7 5 7 3 7 0 10 2 | **41** |
-| Ballista Bolt | Ranged | Prec 45 | 14 / 2 / 28 | 40% x 5 | A massive bolt that carries the target across the arena, hitting five times, and roots them where it drops them. | 6 3 9 4 6 4 2 2 | **36** |
-| Ghost of the Piste | Ranged | Prec 50 | 6 / 30 / 24 | 30% x 5 | Weaves straight through the enemy, untouchable the whole way, cutting as you pass and leaving them bleeding. | 7 6 6 4 4 4 2 3 | **36** |
-| Crimson Flourish | Ranged | Prec 55 | 8 / 18 / 0 | 35% x 3 + 150 | A flourish of quick cuts in front, closed by a wide sweeping slash that flings everyone near away, bleeding. | 8 5 1 7 7 4 7 1 | **40** |
-| Steel Mirror | Ranged | Prec 65 | 20 / 4 / 26 | 300% | Holds a perfect guard, untouchable, then steps in with a crushing thrust that knocks the enemy far back, bleeding. | 9 2 3 3 8 4 8 4 | **41** |
-| Rapier Cyclone | Ranged | Prec 70 | 10 / 36 / 26 | 30% x 6 | Advances through the enemy in a whirling cyclone of cuts that hits again and again and staggers. | 6 5 5 7 4 7 2 4 | **40** |
-| Duelist's Requiem | Ranged | Prec 90 | 6 / 10 / 0 | 60% + 40 x 6 + 200 | Lunges in untouchable, buries the enemy in a storm of thrusts, then ends it with a wide final cut that flings everyone near away. | 10 5 6 7 8 0 8 1 | **45** |
-
-**Ultimates**
-
-| Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
-|---|---|---|---|---|---|---|---|
-| Final Flourish | Ranged | Prec 45 | 4 / 24 / 24 | 45% x 6 | A blindingly fast whirl of the blade that cuts everyone around you six times and leaves them bleeding. | 8 7 0 8 8 4 6 4 | **45** |
-| Siege Volley | Ranged | Prec 70 | 16 / 2 / 28 | 50% x 6 | Unleashes a wall of bolts down the whole arena that carries everything in its path and leaves it Staggered. | 8 3 9 7 7 7 2 3 | **46** |
-| Flawless Form | Ranged | Prec 90 | 4 / 14 / 20 | 100% x 3 | An untouchable lunge straight through the enemy that leaves them bleeding; if it cuts, you fight on faster and cheaper with Stamina and Mana refilled. | 9 8 6 6 8 4 3 10 | **54** |
-
 ## Gladiator
 
 **Specials**
@@ -386,6 +338,54 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Dragon of the Western Wind | Ranged | Prec 25 / Spirit 20 | 16 / 4 / 28 | 50% x 8 | Unleashes a wind dragon that roars down the whole arena, carrying and Staggering everything in its path. | 9 3 9 7 5 7 5 4 | **49** |
 | Nine Bells of Heaven | Holy | Prec 35 / Spirit 35 | 20 / 4 / 24 | 7 x 9 | Nine bells of light toll on the ground far ahead, Binding and battering everyone in a huge circle. | 9 3 6 8 5 7 3 4 | **45** |
 | Final Harvest | Ranged | Prec 45 / Spirit 45 | 8 / 14 / 0 | 60% + 40 x 6 + 250 | Leaps across the arena onto a foe, reaps everyone around in a whirlwind, then ends it with a Staggering cut. | 10 4 7 7 7 7 8 4 | **54** |
+
+## Ranger
+
+**Specials**
+
+| Skill | Type | Requires | SF / AF / RF | Damage | Mana | What it does | Chart | Budget |
+|---|---|---|---|---|---|---|---|---|
+| Caltrop Scatter | Ranged | Prec 10 | 10 / 4 / 18 | 70% | 25 | Scatters a ring of caltrops around you that clips everyone close and drives them back. | 2 7 0 6 3 0 4 1 0 | **23** |
+| Hamstring Shot | Ranged | Prec 10 | 10 / 3 / 20 | 80% | 30 | A low knife thrown at the legs that leaves the enemy Rooted for a moment while you press in faster. | 3 6 5 2 3 4 2 1 0 | **26** |
+| Barbed Quarrel | Ranged | Prec 10 | 12 / 2 / 18 | 70% | 30 | Fires a barbed crossbow bolt that makes the target bleed. | 5 6 6 2 3 4 2 0 0 | **28** |
+| Quickdraw | Ranged | Prec 5 | 5 / 3 / 14 | 80% | 30 | A near-instant knife flick with medium poise that stops an enemy walking in; landing it quickens you for a moment. | 3 9 3 1 2 0 3 4 3 | **28** |
+| Crippling Quarrel | Ranged | Prec 20 | 14 / 2 / 20 | 50% x 2 | 35 | A heavy bolt that pierces twice and leaves the target Staggered. | 3 5 7 2 4 7 2 0 3 | **33** |
+| Javelin Hurl | Ranged | Prec 25 | 10 / 4 / 22 | 130% | 35 | A running hop into a javelin throw that drives the enemy far back; landing it quickens your footwork. | 4 6 6 2 5 0 8 2 3 | **36** |
+| Snare Line | Ranged | Prec 25 | 8 / 3 / 0 | 50% + 110 | 35 | Throws a weighted snare that wraps the enemy and yanks them in, then a knife thrown point-blank leaves them bleeding. | 7 7 3 2 5 4 5 1 0 | **34** |
+| Hunter's Focus | Neutral | Prec 20 | 8 / 2 / 12 | - | 30 | Steadies your breathing and your aim: cheaper costs and harder hits for a while. | 0 9 0 0 0 0 0 5 0 | **14** |
+| Knife Ring | Ranged | Prec 45 | 10 / 24 / 22 | 40% x 4 | 40 | Spins on the spot letting knives fly all around you: everyone close is hit four times and bleeds. | 7 6 0 7 5 4 3 2 6 | **40** |
+| Tether Bolt | Ranged | Prec 45 | 16 / 2 / 22 | 90% | 40 | Fires a bolt on a line that drags the target right up to you and roots them there. | 3 4 7 3 7 4 9 0 3 | **40** |
+| Point-Blank Shot | Ranged | Prec 45 | 6 / 4 / 28 | 200% | 40 | Ducks the attack, invulnerable as it starts, then a crossbow shot at point-blank range that knocks the enemy back Staggered. | 6 5 1 2 6 7 6 3 3 | **39** |
+| Pinning Volley | Ranged | Prec 40 | 18 / 2 / 20 | 40% x 4 | 40 | Looses a volley that rains on a wide spot ahead, hitting four times and rooting whoever is under it; a hit makes your next moves cheaper. | 5 4 5 7 5 4 1 4 6 | **41** |
+| Tumbling Throw | Ranged | Prec 45 | 8 / 10 / 22 | 110% | 35 | Rolls straight past the enemy, untouchable mid-roll, flinging a knife into them as you pass (Bleeding). | 6 6 5 4 5 4 2 4 0 | **36** |
+| Impaling Shot | Ranged | Prec 70 | 20 / 2 / 24 | 45% x 4 | 40 | A huge arrow that flies the length of the arena, carrying and piercing the target four times (Staggered). | 6 3 9 4 6 7 2 0 6 | **43** |
+| Storm of Knives | Ranged | Prec 70 | 12 / 30 / 24 | 40% x 5 | 40 | Whirls on the spot hurling knives in every direction: five hits in a wide ring, and everyone is left Staggered. | 6 5 0 8 5 7 4 2 6 | **43** |
+| Hunter's Reprisal | Ranged | Prec 65 | 4 / 4 / 32 | 260% | 40 | Ducks under the attack, untouchable for long, and answers with a bolt point-blank that flings the enemy away bleeding; punished if it whiffs. | 8 5 1 3 7 4 9 3 3 | **43** |
+| Chakram Ring | Ranged | Prec 60 | 4 / 6 / 26 | 160% | 40 | Whirls a pair of serrated chakrams in a full circle, invulnerable as it starts, cutting everyone around you open and knocking them away. | 7 6 0 7 6 4 5 3 3 | **41** |
+| Killshot | Ranged | Prec 90 | 6 / 4 / 24 | 320% | 55 | A perfectly aimed, invulnerable bolt that crosses the arena and runs the enemy through for enormous damage, hurling them away. | 8 6 7 2 9 0 9 2 3 | **46** |
+
+**Supers**
+
+| Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
+|---|---|---|---|---|---|---|---|
+| Chakram Throw | Ranged | Prec 20 | 10 / 2 / 26 | 45% x 3 | Hurls a wide, spinning chakram ahead that cuts three times on its way and staggers. | 5 5 6 6 5 7 3 2 | **39** |
+| Opening Shot | Ranged | Prec 25 | 6 / 4 / 22 | 220% | A lightning-fast bolt from out of reach; if it lands, you fight on faster with your Stamina refilled. | 6 7 5 2 7 0 5 6 | **38** |
+| Barbed Downpour | Ranged | Prec 25 | 16 / 2 / 26 | 30% x 5 | A downpour of barbed arrows on a wide spot ahead: five hits, and everyone under it bleeds. | 7 3 5 7 5 4 1 3 | **35** |
+| Charging Shot | Ranged | Prec 40 | 10 / 12 / 0 | 60% + 220 | Sprints across the arena; whoever it reaches takes a bolt point-blank and is sent flying. | 7 5 7 3 7 0 10 2 | **41** |
+| Ballista Bolt | Ranged | Prec 45 | 14 / 2 / 28 | 40% x 5 | A massive bolt that carries the target across the arena, hitting five times, and roots them where it drops them. | 6 3 9 4 6 4 2 2 | **36** |
+| Ghost of the Woods | Ranged | Prec 50 | 6 / 30 / 24 | 30% x 5 | Slips straight through the enemy like a shadow between the trees, untouchable the whole way, loosing knives as you pass and leaving them bleeding. | 7 6 6 4 4 4 2 3 | **36** |
+| Fan of Knives | Ranged | Prec 55 | 8 / 18 / 0 | 35% x 3 + 150 | Throws fan after fan of knives ahead, then closes with a wide spinning throw that flings everyone near away, bleeding. | 8 5 3 7 7 4 7 1 | **42** |
+| Ambush | Ranged | Prec 65 | 20 / 4 / 26 | 300% | Fades into cover, untouchable, then steps out with a crushing shot point-blank that knocks the enemy far back, bleeding. | 9 2 3 3 8 4 8 4 | **41** |
+| Whirling Chakrams | Ranged | Prec 70 | 10 / 36 / 26 | 30% x 6 | Advances through the enemy with two chakrams whirling around you on their cords, cutting again and again and staggering. | 6 5 5 7 4 7 2 4 | **40** |
+| Hunter's Requiem | Ranged | Prec 90 | 6 / 10 / 0 | 60% + 40 x 6 + 200 | Dashes in untouchable, buries the enemy in knives thrown point-blank, then ends it with a spinning throw of every blade you carry that flings everyone near away. | 10 5 6 7 8 0 8 1 | **45** |
+
+**Ultimates**
+
+| Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
+|---|---|---|---|---|---|---|---|
+| Blade Tempest | Ranged | Prec 45 | 4 / 24 / 24 | 45% x 6 | A blindingly fast whirl of thrown blades that cuts everyone around you six times and leaves them bleeding. | 8 7 0 8 8 4 6 4 | **45** |
+| Siege Volley | Ranged | Prec 70 | 16 / 2 / 28 | 50% x 6 | Unleashes a wall of bolts down the whole arena that carries everything in its path and leaves it Staggered. | 8 3 9 7 7 7 2 3 | **46** |
+| Apex Predator | Ranged | Prec 90 | 4 / 14 / 20 | 100% x 3 | Darts straight through the prey, untouchable, raking it with knives as you pass (Bleeding); if it lands, you hunt on faster and cheaper with Stamina and Mana refilled. | 9 8 6 6 8 4 3 10 | **54** |
 
 ## Scholar
 

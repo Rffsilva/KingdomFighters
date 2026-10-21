@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/counter_shot_bolt.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"counter_shot"
+display_name = "Counter Shot"
+description = "Twists aside, invulnerable as it starts, and fires a crossbow bolt point-blank that hits hard with knockback, but is punished if it whiffs."
+kind = 0
+startup = 4
+active = 3
+recovery = 34
+stamina_cost = 14
+damage_percent = 195
+hitstun = 34
+blockstun = 14
+poise = 2
+hitstop = 14
+required_class = 4
+is_special = true
+mana_cost = 35
+reach = 46
+half_width = 14
+push_distance = 80
+push_frames = 10
+invulnerable_from = 0
+invulnerable_frames = 5
+requires_precision = 25
+projectile = ExtResource("2_projectile")

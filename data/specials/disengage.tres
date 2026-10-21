@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/disengage_buff.tres" id="redo_disengage_buff"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"disengage"
+display_name = "Disengage"
+description = "Leaps back out of reach, invulnerable, then boosts your attack and movement speed for about ten seconds."
+kind = 0
+startup = 4
+active = 8
+recovery = 18
+stamina_cost = 8
+damage = 0
+is_special = true
+mana_cost = 15
+no_hitbox = true
+move_distance = -90
+move_start = 0
+move_frames = 10
+invulnerable_from = 0
+invulnerable_frames = 12
+requires_precision = 25
+self_buff = ExtResource("redo_disengage_buff")

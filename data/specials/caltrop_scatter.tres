@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"caltrop_scatter"
+display_name = "Caltrop Scatter"
+description = "Scatters a ring of caltrops around you that clips everyone close and drives them back."
+required_class = 4
+kind = 0
+startup = 10
+active = 4
+recovery = 18
+stamina_cost = 11
+damage_percent = 70
+hitstun = 22
+blockstun = 7
+poise = 0
+hitstop = 10
+area_radius = 50
+push_distance = 30
+push_frames = 8
+is_special = true
+mana_cost = 25
+invulnerable_from = 0
+invulnerable_frames = 6
+requires_precision = 10

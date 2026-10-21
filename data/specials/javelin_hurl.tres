@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/javelin_hurl_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/javelin_momentum.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"javelin_hurl"
+display_name = "Javelin Hurl"
+description = "A running hop into a javelin throw that drives the enemy far back; landing it quickens your footwork."
+required_class = 4
+kind = 0
+startup = 10
+active = 4
+recovery = 22
+stamina_cost = 15
+damage_percent = 130
+hitstun = 30
+blockstun = 10
+poise = 1
+hitstop = 10
+push_distance = 90
+push_frames = 12
+is_special = true
+mana_cost = 35
+projectile = ExtResource("2_ref")
+contact_buff = ExtResource("3_ref")
+move_distance = 60
+move_start = 0
+move_frames = 10
+requires_precision = 25

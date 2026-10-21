@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/kestrel_knives/flick_knife.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"kestrel_knives_light"
+display_name = "Flick Knife"
+kind = 0
+startup = 6
+active = 2
+recovery = 9
+stamina_cost = 10
+damage_percent = 60
+hitstun = 16
+blockstun = 5
+poise = 0
+hitstop = 6
+reach = 90
+half_width = 10
+push_distance = 6
+push_frames = 6
+gatling_slot = 1
+auto_face_range = 50
+projectile = ExtResource("2_projectile")

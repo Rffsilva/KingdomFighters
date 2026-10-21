@@ -105,7 +105,7 @@ Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear
 |---|---|---|---|---|
 | **Barbarian** (Str) | Wide, top-heavy, huge pauldrons and hammer | Fur, raw iron, bone, ochre | Floor cracks and dust rings | Elden Ring's Bloody Wolf, CotL's heavy brutes |
 | **Wizard** (Int) | Tall pointed hat or hood, long staff, thin | Deep violet robes, blue-white crystal | Glyph circle under each cast | Glintstone sorcerers |
-| **Fencer** (Prec) | Slim, cape, one long thin blade | Pale linen, polished steel, red sash | White speed lines on lunges | Elden Ring duelists |
+| **Ranger** (Prec) | Slim, hooded cape, a belt of throwing knives, a crossbow or a bow | Pale linen, polished steel, red sash | White streaks behind thrown blades and shots | Elden Ring scouts and hunters |
 | **Cleric** (Spirit) | Robed, round halo-like hood, sceptre, seal or ceremonial whip | White and gold, cream cloth | Pillars of light, halos | Golden Order clerics, CotL's shrine |
 | **Gladiator** (Str / Prec) | Bare arm, one big pauldron, axes | Bronze, red leather, scars | Crescent smears and ink splashes | Arena fighters |
 | **Crusader** (Str / Spirit) | Heavy plate, tabard, flail or morning star | Burnished steel, white tabard, flame red | Burning ground, ember trails | Fire monks, Templars |

@@ -77,7 +77,7 @@ Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks
 |---|---|---|
 | Strength | Barbarian | Colossal Weapons, Hammers, Shields |
 | Intelligence | Wizard | Staves, Wands, Catalysts |
-| Precision | Fencer | Crossbows, Rapiers, Bows |
+| Precision | Ranger | Crossbows, Throwing Weapons, Bows |
 | Spirit | Cleric | Sceptres, Seals, Ceremonial Whips |
 | Strength / Precision | Gladiator | Axes, Halberds |
 | Strength / Spirit | Crusader | Flails, Morning Stars |
@@ -170,21 +170,22 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 - **Types**: Magic. **One-handed**. **Base damage**: 5.
 - **Move set**: **every attack is magic, slow to attack.** Built: light Focus Pulse (a short bolt), medium Arcane Burst (all around), heavy Mana Lance. **Proposed**: LT a parry.
 
-### Precision (Fencer)
+### Precision (Ranger)
 **Crossbows**
 - **Types**: Ranged. **One-handed**. **Base damage**: 15.
 - **Move set**: **fast and linear, no reload. Light a fast short-range melee swipe, medium a fast shot, heavy a heavy shot**, each firing a single bolt. **Proposed**: LT a parry; bolts don't pierce.
-- **Built**: Wasp Hand Crossbow (2026-10-15, the Fencer preset; builds the move set: Stock Swipe, Snap Bolt, Heavy Bolt, Crossbow Parry in `data/weapons/wasp_crossbow/`).
+- **Built**: Wasp Hand Crossbow (2026-10-15, the Ranger preset; builds the move set: Stock Swipe, Snap Bolt, Heavy Bolt, Crossbow Parry in `data/weapons/wasp_crossbow/`).
 
-**Rapiers**
-- **Types**: Ranged (Precision's category). **One-handed**. **Base damage**: 15.
-- **Move set**: **fast, with an improved parry** (fewer startup, more active and fewer recovery frames than other parries); no riposte, no bonus out of a dodge. **Proposed**: light a quick thrust, medium a lunge (moves forward), heavy a flurry of thrusts (multi-hit).
-- **Built**: Silverthorn Rapier (2026-10-15, the Fencer preset; builds the move set: Quick Thrust, Advancing Thrust, Thrust Flurry, Rapier Parry 1 / 12 / 3 in `data/weapons/silverthorn_rapier/`).
+**Throwing Weapons** (replaced the Rapiers, decided 2026-10-21: the user, "since all the attacks of the fencer are now ranged", renamed the Fencer the Ranger and swapped its blade for throwing weapons)
+- **Types**: Ranged. **One-handed**. **Base damage**: 15.
+- **Family**: throwing knives, throwing axes, javelins and chakrams; every one shares the move set.
+- **Move set** (**Proposed**): **quick throws, shorter-flying than bows and crossbows**. Light a flicked knife, medium a wide fan of blades (a much bigger projectile), heavy a spinning hurl that knocks back. Every throw is one projectile (one hit) and keeps a melee hitbox at the button's range with no step-in; LT a parry.
+- **Built**: Kestrel Throwing Knives (2026-10-21, the Ranger preset; builds the move set: Flick Knife, Knife Fan, Spinning Hurl, Knife Parry 3 / 9 / 7 in `data/weapons/kestrel_knives/`).
 
 **Bows**
 - **Types**: Ranged. **Two-handed**. **Base damage**: 18.
 - **Move set** (**Proposed**): the built Hunting Bow's three shots (Quick, Aimed, Power), each with a short bash as its melee hitbox; LT a parry.
-- **Built**: Galewing Recurve (2026-10-15, the Fencer preset; base damage 18, the Hunting Bow's moves).
+- **Built**: Galewing Recurve (2026-10-15, the Ranger preset; base damage 18, the Hunting Bow's moves).
 
 ### Spirit (Cleric)
 **Sceptres** (two-handed, decided 2026-10-15)

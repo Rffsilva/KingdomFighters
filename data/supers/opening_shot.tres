@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/opening_shot_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/opening_shot_buff.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"opening_shot"
+display_name = "Opening Shot"
+description = "A lightning-fast bolt from out of reach; if it lands, you fight on faster with your Stamina refilled."
+required_class = 4
+kind = 0
+startup = 6
+active = 4
+recovery = 22
+stamina_cost = 0
+damage_percent = 220
+hitstun = 36
+blockstun = 12
+poise = 3
+hitstop = 10
+push_distance = 50
+push_frames = 10
+super_cost = 1
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+contact_buff = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 6
+requires_precision = 25

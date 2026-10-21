@@ -5,7 +5,7 @@ The rules the Skill skills share (`create-special`, `create-super`, `create-ulti
 An archetype is a **fantasy direction**, not a class the player picks: a fighter plays like an archetype because of their stats, and a Skill's stat requirements tie it to its archetype.
 
 ## 1. Pick the archetype
-- Use the one the user names. If they don't name one, infer it from the idea (roots and thorns: Druid; holy light: Cleric; a counter out of a dodge: Fencer) and say which in the proposal.
+- Use the one the user names. If they don't name one, infer it from the idea (roots and thorns: Druid; holy light: Cleric; a counter out of a dodge: Ranger) and say which in the proposal.
 - An idea that fits none (or two equally) is a question for the user: offer the two closest.
 
 ## 2. Pick the Skill's type
@@ -15,7 +15,7 @@ A Skill's type decides what it needs in hand and what it scales with. **Pick it 
 |---|---|---|---|
 | Barbarian | Strength | Colossal Weapons, Hammers, Shields | Melee, Neutral |
 | Wizard | Intelligence | Staves, Wands, Catalysts | Magic, Neutral |
-| Fencer | Precision | Crossbows, Rapiers, Bows | Ranged, Neutral |
+| Ranger | Precision | Crossbows, Throwing Weapons, Bows | Ranged, Neutral |
 | Cleric | Spirit | Sceptres, Seals, Ceremonial Whips | Holy, Neutral |
 | Gladiator | Strength / Precision | Axes, Halberds | Melee, Ranged, Neutral |
 | Crusader | Strength / Spirit | Flails, Morning Stars | Melee, Holy, Neutral |
@@ -63,7 +63,7 @@ How each stat leans, and the archetype's own Skills:
 |---|---|---|
 | Barbarian | Ground slams, earthquakes, grabs and throws, war cries, hyperarmor charges, rage states | **Ground Slam**, **Shoulder Charge**, **Earthsplitter**, **Rage Grab** |
 | Wizard | Elemental spells (fire, ice, lightning, arcane): bolts, orbs, novas, blinks, walls, slows; huge Mana costs high up | **Arcane Orb**, **Blink**, **Arcane Nova**, **Arcane Barrage**, **Singularity** |
-| Fencer | Lunges, ripostes, quick shots, counters out of a dodge, cheap repeatable moves | **Lunge**, **Pinning Shot**, Riposte, Thousand Cuts, Perfect Duel |
+| Ranger | Thrown knives, chakrams and javelins, quick shots, snares, volleys, shots fired point-blank while rolling or dashing past, counters, cheap repeatable moves | **Skirmish Throw**, **Pinning Shot**, Counter Shot, Thousand Knives, Hunt's End |
 | Cleric | AoE heals, holy pillars, sanctified ground, clutch saves | **Heal**, **Holy Pillar**, Sanctuary, Judgment, Divine Intervention |
 | Gladiator | Spinning slashes, cleaves, bleeds, axe throws, executions | **Cyclone Slash**, **Whirlwind**, Axe Throw, Execution |
 | Crusader | Fire-charged swings, burning ground, holy fire shields, auras | **Fireball**, **Super Fireball**, Burning Charge, Pyre |

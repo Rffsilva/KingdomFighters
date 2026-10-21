@@ -18,7 +18,7 @@ The user's diagram puts the 4 stats at the corners of a square: Strength top lef
 |---|---|---|---|---|
 | **Strength** | Barbarian | Druid | Gladiator | Crusader |
 | **Intelligence** | Druid | Wizard | Assassin | Scholar |
-| **Precision** | Gladiator | Assassin | Fencer | Monk |
+| **Precision** | Gladiator | Assassin | Ranger | Monk |
 | **Spirit** | Crusader | Scholar | Monk | Cleric |
 
 ## The 4 combat stats at a glance
@@ -27,7 +27,7 @@ The user's diagram puts the 4 stats at the corners of a square: Strength top lef
 |---|---|---|---|---|
 | **Strength** | The Barbarian | Flat melee damage bonus | **Armor** | Colossal Weapons, Hammers, Shields |
 | **Intelligence** | The Wizard | Mana, Mana regeneration | **Barrier** | Staves, Wands, Catalysts |
-| **Precision** | The Fencer | Invulnerability frames, Stamina cost reduction | **Glancing Blows** | Crossbows, Rapiers, Bows |
+| **Precision** | The Ranger | Invulnerability frames, Stamina cost reduction | **Glancing Blows** | Crossbows, Throwing Weapons, Bows |
 | **Spirit** | The Cleric | Super gauge generation and capacity (more than 3 bars) | **Health and Health regeneration** | Sceptres, Seals, Ceremonial Whips |
 
 ## The 6 hybrids
@@ -72,7 +72,7 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 - Weapon types: `WeaponData` has the type flags `melee`, `ranged`, `magic` and `holy`, one `scaling` (2026-10-16), a base `damage` and a `weight`. Attacks deal `ActionData.damage_percent` of the weapon's damage, spells their own `damage`; everything scales with Power (both hands' scalings, stat-weighted), two-handed weapons get +20% scaling (see [weapons.md](weapons.md#damage-and-scaling-decided-and-built-2026-10-14)). `weapon_class` is gone. Skills use `ActionData.required_class` (shown as Neutral, Melee, Magic, Holy, Ranged) and Neutral Skills use `own_scaling` (see [weapons.md](weapons.md)).
 - Armor types: `ArmorData` has `armor_type` (`NONE`, the 4 pure types and the 6 hybrids), `requirement` (in each of a hybrid's two stats), `defense`, `barrier`, `glancing_percent`, `health` and `health_regen_milli`. Plate (Strength) gives defense, Arcane (Intelligence) Barrier, Duelist (Precision) Glancing Blows and Staggered damage (2026-10-16), Vestments (Spirit) Health and Health regeneration (2026-10-16); hybrids give both (see [defenses.md](defenses.md)).
 - Skill stat requirements: `ActionData.requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity`. Shown in the Character tab, **not enforced** by the sim yet.
-- The ten archetype presets (Barbarian, Wizard, Fencer, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk) are level 30 fighters built on these rules (see [skills.md](../skills.md)).
+- The ten archetype presets (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk) are level 30 fighters built on these rules (see [skills.md](../skills.md)).
 
 **Not built yet**:
 - Damage types, the hybrid weapon families, and any carry capacity penalty (equip weight is counted and shown only).

@@ -200,10 +200,10 @@ func _test_to_preset() -> void:
 	_check(p.specials.size() == 3 and p.supers.size() == 2, "3 Special and 2 Super slots")
 	_check(p.specials[0] == thorn, "first learned usable Special in slot 1")
 	_check(pillar not in p.specials and pillar not in p.specials_2, "Holy Pillar left out: no Holy weapon")
-	# A Precision character dresses like the Fencer.
+	# A Precision character dresses like the Ranger.
 	var f := CharacterSheet.new()
 	f.stats = [0, 0, 30, 0, 0, 0, 0]
-	_check(f.closest_preset(CATALOG.presets) == by_name["Fencer"], "Precision is closest to the Fencer")
+	_check(f.closest_preset(CATALOG.presets) == by_name["Ranger"], "Precision is closest to the Ranger")
 	# Saved characters show up for the Training Room and Versus.
 	var roster := CharacterRoster.new(TEST_SAVE)
 	roster.slots[2] = c

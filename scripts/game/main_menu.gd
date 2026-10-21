@@ -30,7 +30,7 @@ Every attack, parry, dodge and spell is an action with startup, active and recov
 Specials cost Mana and Stamina. Supers spend one bar of the Super gauge, Ultimates spend all three. On a run, Skills are offered at random, weighted by your stats, so no two builds are alike.
 
 [b]A soft class system[/b]
-Seven stats and dozens of weapon families shape ten archetypes, from the Barbarian and the Wizard to the Fencer, the Cleric and the Monk. Nothing locks you in: mix weapons, armor and Skills as your stats allow.
+Seven stats and dozens of weapon families shape ten archetypes, from the Barbarian and the Wizard to the Ranger, the Cleric and the Monk. Nothing locks you in: mix weapons, armor and Skills as your stats allow.
 
 [b]Castle and missions[/b]
 From your castle you equip and prepare, then head out into dungeons and battles across a medieval kingdom touched by magic. There is no loot on the floor: the rewards wait in a chest at the end, one per player.

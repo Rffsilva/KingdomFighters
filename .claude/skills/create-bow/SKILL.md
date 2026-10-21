@@ -1,6 +1,6 @@
 ---
 name: create-bow
-description: Create a new Bow for Kingdom Fighters (Fencer, Precision; Ranged; two-handed) from a plain description, including its base damage, scaling, weight, the Bows' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a bow, a longbow, a shortbow, a recurve or any two-handed arrow shooter, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+description: Create a new Bow for Kingdom Fighters (Ranger, Precision; Ranged; two-handed) from a plain description, including its base damage, scaling, weight, the Bows' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a bow, a longbow, a shortbow, a recurve or any two-handed arrow shooter, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
 ---
 
 # Create a Bow
@@ -13,7 +13,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 | | |
 |---|---|
-| Archetype | Fencer (Precision) |
+| Archetype | Ranger (Precision) |
 | Types | Ranged |
 | Hands | Two-handed |
 | Base damage | 18 |

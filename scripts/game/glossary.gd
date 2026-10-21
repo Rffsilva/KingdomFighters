@@ -70,7 +70,7 @@ static func _sf_af_rf(a: ActionData) -> String:
 
 static func _basics(r: StatRules, h: Color) -> String:
 	return _section("The basics", h) + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level past the first gives %d stat points to spend, +%d Health, +%d Mana, +%d Stamina and +%d carry capacity.
-[b]Archetype[/b]: there are no classes to pick. Your stats and weapons make you a Barbarian, a Wizard, a Fencer, a Cleric or one of the six hybrids between them. Nothing locks you in.
+[b]Archetype[/b]: there are no classes to pick. Your stats and weapons make you a Barbarian, a Wizard, a Ranger, a Cleric or one of the six hybrids between them. Nothing locks you in.
 [b]Weapon set[/b]: you carry two. Each set has a weapon in each hand (or one two-handed weapon) and its own Skills. Pressing both triggers together (RT + LT on a gamepad) switches sets, which is an action like any other.
 [b]Light, medium and heavy attacks[/b]: every weapon has three attacks and a defense (a parry, or a block for shields). The light is fast, the heavy slow and strong. With a weapon in each hand, the medium comes from the off hand.
 [b]Contact[/b]: an attack that hits or is blocked. [b]Whiff[/b]: an attack that connects with nothing.""" % [

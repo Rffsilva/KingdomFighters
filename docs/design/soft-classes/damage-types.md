@@ -10,7 +10,7 @@ Part of the [Soft Class System](README.md). There are **10 damage types**.
 |---|---|---|
 | **Blunt** | Strength | The Barbarian |
 | **Arcane** | Intelligence | The Wizard |
-| **Pierce** | Precision | The Fencer |
+| **Pierce** | Precision | The Ranger |
 | **Holy** | Spirit | The Cleric |
 | **Slash** | Strength / Precision | The Gladiator |
 | **Fire** | Strength / Spirit | The Crusader |

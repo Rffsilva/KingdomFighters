@@ -11,7 +11,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 
 ## Commands
 - Run the game: `godot --path .`
-- Run the tests: every `tests/test_*.gd`, e.g. `for t in tests/test_*.gd; do godot --headless --path . --script res://$t; done` (test_combat_sim, test_skill_pools, test_input_bindings, test_rollback, test_tutorial, test_glossary, test_effect_looks, test_characters, plus one per archetype preset: test_fencer, test_cleric, ...)
+- Run the tests: every `tests/test_*.gd`, e.g. `for t in tests/test_*.gd; do godot --headless --path . --script res://$t; done` (test_combat_sim, test_skill_pools, test_input_bindings, test_rollback, test_tutorial, test_glossary, test_effect_looks, test_characters, plus one per archetype preset: test_ranger, test_cleric, ...)
 - Regenerate the archetypes' Skill pools from `tools/skill_pools/<archetype>.py` (then rerun the chart script): `python3 tools/gen_skill_pools.py`. Every pool Skill is listed in [docs/content/skill-pools.md](docs/content/skill-pools.md).
 - Check fight length and Super gauge balance (AI vs AI Versus rounds with the presets): `godot --headless --path . --script res://tools/balance_sim.gd -- 40`. Targets and knobs: [docs/content/balance.md](docs/content/balance.md#fight-length-and-the-super-gauge).
 - Score every weapon attack on the weapon attack star chart and rewrite [docs/content/weapon-charts.md](docs/content/weapon-charts.md): `python3 tools/weapon_chart.py`. Battle test the weapon attacks alone (every move set against every other at the same base damage, plus a mob pack): `godot --headless --path . --script res://tools/weapon_sim.gd -- 10` (split it with `part=1/4` ... and add the parts up with `tools/weapon_sim_sum.py`).

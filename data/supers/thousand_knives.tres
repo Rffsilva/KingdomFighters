@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/thousand_knives_finisher.tres" id="2_next_action"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"thousand_knives"
+display_name = "Thousand Knives"
+description = "Steps in hurling a rapid stream of knives point-blank that keeps the target close, ending in a heavy throw that knocks them away and leaves them staggered."
+required_class = 4
+kind = 0
+startup = 10
+active = 24
+recovery = 0
+stamina_cost = 0
+damage_percent = 39
+hitstun = 18
+blockstun = 10
+poise = 3
+hitstop = 3
+reach = 46
+half_width = 24
+push_distance = -2
+push_frames = 2
+rehit_interval = 4
+super_cost = 1
+is_gauge_move = true
+move_distance = 30
+move_start = 0
+move_frames = 10
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_precision = 45
+next_action = ExtResource("2_next_action")

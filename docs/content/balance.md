@@ -98,9 +98,6 @@ Melee weapon attacks reach a set **range by button**, in **body lengths** (a fig
 | Round Shield | Heavy | 40 | 140 | 180 |
 | Sceptre of the Last Rite | Light | 90 | — | 90 |
 | Sceptre of the Last Rite | Medium | 99 | 36 | 135 |
-| Silverthorn Rapier | Light | 90 | — | 90 |
-| Silverthorn Rapier | Medium | 95 | 40 | 135 |
-| Silverthorn Rapier | Heavy | 113 | 67 | 180 |
 | Staff | Light | 90 | — | 90 |
 | Staff | Medium | 81 | 54 | 135 |
 | Wand | Light | 44 | 46 | 90 |
@@ -111,6 +108,7 @@ Melee weapon attacks reach a set **range by button**, in **body lengths** (a fig
 | Wasp Hand Crossbow | Light | 34 | 56 | 90 |
 | Windreaper | Light | 78 | 12 | 90 |
 | Bows (Hunting Bow, Galewing Recurve) | Light, Medium, Heavy | 90, 135, 180 (and the arrow) | — | 90, 135, 180 |
+| Throwing Weapons (Kestrel Throwing Knives) | Light, Medium, Heavy | 90, 135, 180 (and the thrown blade) | — | 90, 135, 180 |
 | Catalyst | Light, Heavy | 90, 180 (and the bolt) | — | 90, 180 |
 | Catalyst | Medium | area radius 159 | — | 135 |
 | Codex of Ages | Medium | 135 (and the bolt) | — | 135 |
@@ -201,23 +199,23 @@ The Illuminated Ray has a melee hitbox like every attack (since 2026-10-16; it w
 - A **projectile heavy** in a gatling: the medium's hitstun must also cover the projectile's travel to the target (Staff Sweep hitstun 30 vs bolt SF 20 + about 6 frames of flight).
 - **Projectiles don't gatling**, but every weapon attack that fires one has a short melee hitbox (reach 24 to 40) that does. Each melee reach must still cover the previous attack's push, or the chain breaks up close (Bow: Quick Shot reach 24 + push 6, so Aimed Shot's reach is 32).
 
-### Fencer weapons (Rapier, Crossbow: Ranged, 1H, base damage 15)
+### Ranger weapons (Throwing Knives, Crossbow: Ranged, 1H, base damage 15)
 
-| | Silverthorn Rapier | Wasp Hand Crossbow |
+| | Kestrel Throwing Knives | Wasp Hand Crossbow |
 |---|---|---|
-| **Light** SF / AF / RF | 4 / 2 / 7 | 5 / 3 / 8 |
-| Stamina, damage | 10, 9 | 11, 9 |
-| Hitstun / blockstun | 14 / 5 | 14 / 5 |
-| Reach, push, lock | 42, 6, 50 | 34, 6, 45 |
-| **Medium** SF / AF / RF | 9 / 3 / 12 (steps in 40) | 8 / 2 / 12 (bolt 450 px) |
-| Stamina, damage | 15, 15 | 14, 15 |
+| **Light** SF / AF / RF | 6 / 2 / 9 (knife 216 px) | 5 / 3 / 8 |
+| Stamina, damage | 10, 60% | 11, 9 |
+| Hitstun / blockstun | 16 / 5 | 14 / 5 |
+| Reach, push, lock | 90, 6, 50 | 34, 6, 45 |
+| **Medium** SF / AF / RF | 11 / 2 / 14 (fan 234 px, radius 28) | 8 / 2 / 12 (bolt 450 px) |
+| Stamina, damage | 15, 100% | 14, 15 |
 | Hitstun / blockstun | 22 / 7 | 22 / 7 |
-| **Heavy** SF / AF / RF | 12 / 10 / 18 (3 hits) | 16 / 2 / 22 (bolt 533 px) |
-| Stamina, damage | 20, 3 × 7 | 20, 23 |
-| Hitstun / blockstun | 28 / 12 | 30 / 14 |
-| **Parry** SF / AF / RF | **1 / 12 / 3** (the best) | 3 / 9 / 7 |
+| **Heavy** SF / AF / RF | 16 / 2 / 22 (knife 330 px) | 16 / 2 / 22 (bolt 533 px) |
+| Stamina, damage | 20, 145% | 20, 23 |
+| Hitstun / blockstun | 30 / 12 | 30 / 14 |
+| **Parry** SF / AF / RF | 3 / 9 / 7 | 3 / 9 / 7 |
 
-The Rapier is the fastest weapon after the Fists' light and reaches farther; it pays with a light damage per hit (Ranged weapons hit for less in melee than Melee ones of the same speed would at 20 base). Its parry is better than every other (decided for the family).
+The Throwing Knives (2026-10-21, replaced the Silverthorn Rapier) throw quicker than any bow or crossbow shot but fly shorter; the medium's fan is the widest weapon projectile, the heavy knocks back. Star chart: light 67, medium 76, heavy 92 (targets 62 / 78 / 88). Battle test (8 rounds per matchup): the first pass at 50 / 90 / 135% won **27%** of its weapon-only duels, so each throw got +10 points of damage (60 / 100 / 145%): **46%** (the rest 42% Wasp Hand Crossbow to 58% War Hammer), mob pack 16.5 s.
 
 ### Cleric weapons (Holy, 2026-10-15, **Proposed**)
 
@@ -268,7 +266,7 @@ The Ritual Daggers are the fastest family (light SF and RF below the Fists'): th
 | Catalyst | Magic: Int 100, Prec 20 | 2 |
 | Sacred Mace | Melee and Holy: Str 50, Spirit 50 | 5 |
 | Hunting Bow | Ranged: Prec 100, Dex 30 | 3 |
-| Silverthorn Rapier, Wasp Hand Crossbow, Galewing Recurve | Ranged: Prec 100, Dex 30 | 3, 4, 3 |
+| Kestrel Throwing Knives, Wasp Hand Crossbow, Galewing Recurve | Ranged: Prec 100, Dex 30 | 3, 4, 3 |
 | Penitent's Lash, Sunward Seal, Sceptre of the Last Rite | Holy: Spirit 80, 120, 100 | 2, 1, 5 |
 | Litany Scroll, Codex of Ages | Magic and Holy: Int 60, Spirit 60 | 1, 2 |
 | Rimeblood Kris (Ritual Dagger) | Ranged and Magic: Int 60, Prec 60 | 1 |
@@ -452,7 +450,7 @@ Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changin
 
 **Enraged** (buff): 1200 frames, +1 poise, costs × 50%, refills Stamina and Mana. Buff numbers in this file may predate the buff tiers (2026-10-18): every buff now sits on a tier of `data/buff_tiers.tres`, see [skills.md](../design/skills.md#buff-tiers-decided-2026-10-18).
 
-Fencer buffs: **En Garde** 480 frames, action speed 120%, movement 115%. **Deadeye** 1200 frames, costs × 50%, action speed 125%, movement 110%, +3 damage per hit.
+Ranger buffs: **En Garde** 480 frames, action speed 120%, movement 115%. **Deadeye** 1200 frames, costs × 50%, action speed 125%, movement 110%, +3 damage per hit.
 
 Special and Super buffs: **War Cry** 480 frames, +1 poise, +10% movement. **Iron Skin** 360 frames, +2 poise. **Mana Surge** 360 frames, costs × 60%. **Time Slip** 480 frames, action speed 140%, movement 125%.
 
@@ -504,9 +502,9 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).
 - **Glancing Blows tiers** (**Proposed**, 2026-10-16): a full light Duelist set 24%, medium about 32%, heavy 40%. **Vestments tiers** (**Proposed**): a full light set +60 Health and +4 Health a second, scaling with weight like Plate (the Dawn Vestments, about 1.7×, give +100 and +6, a little less regeneration since the Cleric heals). Hybrids take half of each parent at their tier.
 - **Glancing Blows** rules (`StatRules`, reworked 2026-10-16): the share of a hit's Health damage goes to Staggered damage; every 60 ticks 10% of it (at least 10) is taken, Barrier first, then Health; dealing damage takes 100% of it (after the target's armor) off. Health regeneration and heals don't touch it.
-- **Balance check after the Glancing Blows armor** (2026-10-16, `balance_sim.gd -- 40`, duel win rates before → after): Assassin 65% → 66%, Fencer 61% → 60%, Monk 29% → 31%, **Gladiator 34% → 28%** (Brigandine halves its old Plate stand-in's 20 defense, and the AI doesn't press to win gray health back); everyone else within 2 points. Mean round lengths moved by 3 s or less.
+- **Balance check after the Glancing Blows armor** (2026-10-16, `balance_sim.gd -- 40`, duel win rates before → after): Assassin 65% → 66%, Ranger 61% → 60%, Monk 29% → 31%, **Gladiator 34% → 28%** (Brigandine halves its old Plate stand-in's 20 defense, and the AI doesn't press to win gray health back); everyone else within 2 points. Mean round lengths moved by 3 s or less.
 - **Balance check after the remaining sets** (2026-10-16, `balance_sim.gd -- 40 passive=0`, duel win rates before → after): **Crusader 57% → 76%**, **Cleric 49% → 64%** (Health regeneration outlasts chip damage; their rounds run 2 to 15 s longer), Scholar 47% → 37%, Druid 46% → 39%, Assassin 48% → 42%, Barbarian 59% → 54%, Gladiator 40% → 36%; the rest within 1 point. Not retuned yet: the user may rework Glancing Blows first.
-- **Balance check after Staggered damage** (2026-10-16, `balance_sim.gd -- 40 passive=0`, duel win rates before → after the Glancing Blows rework): Gladiator 36% → 32%, Fencer 62% → 59%, Scholar 37% → 40%, Crusader 76% → 78%; the rest within 1 point. Mean round lengths moved by 1.5 s or less (Assassin matchups up to 5 s shorter). Not retuned.
+- **Balance check after Staggered damage** (2026-10-16, `balance_sim.gd -- 40 passive=0`, duel win rates before → after the Glancing Blows rework): Gladiator 36% → 32%, Ranger 62% → 59%, Scholar 37% → 40%, Crusader 76% → 78%; the rest within 1 point. Mean round lengths moved by 1.5 s or less (Assassin matchups up to 5 s shorter). Not retuned.
 - **Barrier** rules (`StatRules`): refills after 240 ticks without damage, from empty to full in 120 ticks; the hit that breaks it passes 100% of the rest into Health.
 - Damage taken × `50 / (50 + total defense)` (`SimConfig.defense_scale`). The full leather set (10) cuts about 17%.
 - Slot weighting: **chest > pants > helm > gloves**.
@@ -659,11 +657,11 @@ Targets set by the user (2026-10-14): a round lasts **30 to 60 seconds** on aver
 - Cleric (2026-10-15, 10 rounds each, mean): Barbarian vs Cleric 33 s (the Barbarian wins 9 in 10), Wizard vs Cleric 60 s (the Cleric wins 8 in 10), Cleric mirror 58 s. Spirit 80 gives the Cleric a 6.2-bar gauge and 7 to 13 bars built a round; Supers and Ultimates deal about 37% of its damage (9% for the Barbarian).
 - Scholar results on 2026-10-15 (10 rounds each, mean): Barbarian vs Scholar 43 s (the Barbarian wins 7 in 10), Wizard vs Scholar 54 s (the Scholar wins 9 in 10), Scholar mirror 92 s (7 of 10 rounds time out: both sides out-heal and re-Barrier each other's chip damage, and the AI idles once beams push it past its 500 px aggro range). The Scholar builds 9 to 12 bars a round (Spirit 60) and kills a passive target in about 60 s (Barbarian 20 s, Wizard 35 to 43 s): it wins on gauge and attrition, not burst.
 - Options (after the rounds, as key=value): `set=1` starts both sides on weapon set 2, `only=Monk` plays only that preset's matchups, `passive=0` skips the blowouts, `gauge=0` turns Supers and Ultimates off, `level=15` plays the presets at that level (stats scaled down to that level's points, same gear). It ends with each preset's **duel win rate** (mirrors left out) and the gauge-filling damage (weapon attacks and Specials) a fighter deals and takes in an average duel round, winners' and losers' apart, with the gauge built. The AI plays its own Versus profile (`data/ai/versus.tres`), the one Versus uses; the tool's Specials skip a heal at full Health and wait until the target is on one of the 8 lines a projectile flies along.
-- Duel win rates after the 2026-10-15 balance pass (20 rounds per matchup): set 1 from 27% (Wizard) to 73% (Fencer); set 2 from 25% (Barbarian, Monk) to 73% (Druid), apart from the **Fencer's bow set at 92%** (before the pass: set 1 from 14% to 77%, set 2 from 8% to 98%). Mean rounds 31 to 55 s. Still open: the bow set beats this AI (which walks into arrows), and Cleric, Wizard and Scholar mirrors often time out (heals and Barrier outlast chip damage).
-- After the status effects (2026-10-15, 20 rounds per matchup, no number retuned): set 1 from 22% (Monk) to 71% (Assassin); set 2 from 25% (Barbarian, Monk) to 87% (Fencer). The chills lift the Assassin's set 1 (63% to 71%) and the burns the Crusader's (57% to 65%); everyone else moved 4 points or less. Mean rounds 29 to 52 s. The Cleric, Wizard and Scholar mirrors still time out.
+- Duel win rates after the 2026-10-15 balance pass (20 rounds per matchup): set 1 from 27% (Wizard) to 73% (Ranger); set 2 from 25% (Barbarian, Monk) to 73% (Druid), apart from the **Ranger's bow set at 92%** (before the pass: set 1 from 14% to 77%, set 2 from 8% to 98%). Mean rounds 31 to 55 s. Still open: the bow set beats this AI (which walks into arrows), and Cleric, Wizard and Scholar mirrors often time out (heals and Barrier outlast chip damage).
+- After the status effects (2026-10-15, 20 rounds per matchup, no number retuned): set 1 from 22% (Monk) to 71% (Assassin); set 2 from 25% (Barbarian, Monk) to 87% (Ranger). The chills lift the Assassin's set 1 (63% to 71%) and the burns the Crusader's (57% to 65%); everyone else moved 4 points or less. Mean rounds 29 to 52 s. The Cleric, Wizard and Scholar mirrors still time out.
 - After dash attacks (2026-10-15, 40 rounds per matchup, no number retuned): duel rounds average 40.2 s (42.2 s before); the slow matchups shortened most (Cleric vs Scholar 63 to 51 s, Gladiator vs Scholar 59 to 50 s, Cleric mirror 48 to 38 s, Scholar mirror 96 to 86 s). Gauge built per round moved by less than half a bar.
 - After the star chart Skill rebalance (2026-10-16, 10 rounds per matchup, `passive=0`): set 1 from 22% (Wizard) to 70% (Druid), Assassin 75% → 68%; set 2 from 24% (Scholar) to 83% (Druid), every preset within 3 points of before. The new CC and the small Skill buffs don't lift the Wizard, Gladiator and Monk: the Gladiator and Monk deal 50 to 70% of their damage with weapons, and the Wizard, which already deals about 60% with Specials, suffers from an AI that doesn't kite or zone.
-- After the star chart redo (2026-10-16, 10 rounds per matchup, `passive=0`): set 1 from 32% (Scholar) to 60% (Barbarian), set 2 from 28% (Assassin) to 80% (Fencer); before it, 22% to 75% and 25% to 82%. Mean rounds 38 s on both sets. Damage was tuned per archetype and weapon set (Skills only one archetype learns) toward 50%; the Fencer's bow set stays on top, as before, and 10 rounds per matchup move a rate by about 5 points from run to run.
+- After the star chart redo (2026-10-16, 10 rounds per matchup, `passive=0`): set 1 from 32% (Scholar) to 60% (Barbarian), set 2 from 28% (Assassin) to 80% (Ranger); before it, 22% to 75% and 25% to 82%. Mean rounds 38 s on both sets. Damage was tuned per archetype and weapon set (Skills only one archetype learns) toward 50%; the Ranger's bow set stays on top, as before, and 10 rounds per matchup move a rate by about 5 points from run to run.
 - The knobs: Health per level (`StatRules.health_per_level`) and base Health (`max_health` on the fighters and presets) for fight length; `SimConfig.defense_scale` and the armor pieces for defense; `super_gain_milli_per_damage` and `super_taken_milli_per_damage` for the gauge (`StatRules.super_gain_percent_at_first_level` for low levels): to recalibrate, run `gauge=0`, read the damage per fighter per round on the last lines (D), and set the taken rate to 350 000 / (3 × D) thousandths and the dealt rate to twice that.
 
 ## Gem slots by rarity

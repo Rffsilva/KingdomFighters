@@ -1,6 +1,6 @@
 ---
 name: create-super
-description: Create a new Super (a 1-bar Super gauge move on A + X or B + Y) for Kingdom Fighters, with frame data, super poise, invulnerability, projectiles, multi-hits, finishers, arm motions, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Fencer, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor. Use this whenever the user wants to add, design or prototype a Super (e.g. "a Druid Super where roots grab the enemy"), a super move, a 1-bar move, or a flashy fighting-game super (a beam, a rush, a flurry, a big uppercut), even if they don't say "Super" explicitly. For 3-bar moves use create-ultimate.
+description: Create a new Super (a 1-bar Super gauge move on A + X or B + Y) for Kingdom Fighters, with frame data, super poise, invulnerability, projectiles, multi-hits, finishers, arm motions, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor. Use this whenever the user wants to add, design or prototype a Super (e.g. "a Druid Super where roots grab the enemy"), a super move, a 1-bar move, or a flashy fighting-game super (a beam, a rush, a flurry, a big uppercut), even if they don't say "Super" explicitly. For 3-bar moves use create-ultimate.
 ---
 
 # New Super

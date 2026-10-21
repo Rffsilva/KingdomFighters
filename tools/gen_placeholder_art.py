@@ -915,7 +915,7 @@ def main():
     __import__("placeholder_art_crusader").main()
     __import__("placeholder_art_gladiator").main()
     __import__("placeholder_art_monk").main()
-    __import__("placeholder_art_fencer").main()
+    __import__("placeholder_art_ranger").main()
     __import__("placeholder_art_cleric").main()
     __import__("placeholder_art_scholar").main()
     __import__("placeholder_art_druid").main()

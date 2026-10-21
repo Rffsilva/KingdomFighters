@@ -1,6 +1,6 @@
 ---
 name: create-crossbow
-description: Create a new Crossbow for Kingdom Fighters (Fencer, Precision; Ranged; one-handed) from a plain description, including its base damage, scaling, weight, the Crossbows' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a crossbow, an arbalest, a hand crossbow or any one-handed bolt shooter, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+description: Create a new Crossbow for Kingdom Fighters (Ranger, Precision; Ranged; one-handed) from a plain description, including its base damage, scaling, weight, the Crossbows' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a crossbow, an arbalest, a hand crossbow or any one-handed bolt shooter, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
 ---
 
 # Create a Crossbow
@@ -13,7 +13,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 | | |
 |---|---|
-| Archetype | Fencer (Precision) |
+| Archetype | Ranger (Precision) |
 | Types | Ranged |
 | Hands | One-handed |
 | Base damage | 15 |

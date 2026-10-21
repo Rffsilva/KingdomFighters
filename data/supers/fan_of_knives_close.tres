@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fan_of_knives_close"
+display_name = "Fan of Knives Close"
+required_class = 4
+kind = 0
+startup = 6
+active = 4
+recovery = 26
+stamina_cost = 0
+damage_percent = 150
+hitstun = 36
+blockstun = 12
+poise = 3
+hitstop = 10
+area_radius = 70
+push_distance = 80
+push_frames = 12
+is_gauge_move = true
+hit_status = ExtResource("2_ref")

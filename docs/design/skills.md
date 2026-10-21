@@ -202,13 +202,13 @@ Each character equips one Ultimate; the Training Room's Character tab picks betw
 The Training Room's **Presets** tab (and Versus) offers **ten ready-made characters, one per archetype** (2026-10-15; the Barbarian and Wizard came first); the Training Room starts as the **Barbarian**. Rebuilt on 2026-10-14 on the new stats: each is a **level 30** fighter with **145 stat points**, its archetype's armor set and the Skills it would have learned on the way: **10 Specials, 6 Supers and 3 Ultimates** (one Special every 3 levels, a Super every 5, an Ultimate every 10). It equips 3 Specials, 2 Supers and 1 Ultimate per weapon set; the Presets tab lists the rest under "Also learned". The stat spreads, armor and new Skills are **Proposed** first passes. Data: `data/presets/`.
 
 ### All ten presets
-Each hybrid carries two of its one-handed weapon in set 1 and its two-handed weapon in set 2; pure archetypes carry two of their one-handed families and their two-handed one. Skills are listed as Specials; Supers; Ultimate. Armor for the Fencer, Cleric and Monk is untyped, and the other new sets use Plate or Arcane as stand-ins, until their own armor types (Duelist, Vestments, Brigandine, ...) are built. Each new archetype's weapons, Skills and armor are detailed in its own section below.
+Each hybrid carries two of its one-handed weapon in set 1 and its two-handed weapon in set 2; pure archetypes carry two of their one-handed families and their two-handed one. Skills are listed as Specials; Supers; Ultimate. Armor for the Ranger, Cleric and Monk is untyped, and the other new sets use Plate or Arcane as stand-ins, until their own armor types (Duelist, Vestments, Brigandine, ...) are built. Each new archetype's weapons, Skills and armor are detailed in its own section below.
 
 | Preset | Stats | Armor (chest) | Set 1 | Set 1 Skills | Set 2 | Set 2 Skills |
 |---|---|---|---|---|---|---|
 | **Barbarian** | Str 60, Prec 15, Dex 20, End 30, CW 20 | Fur Mantle | War Hammer + Round Shield | Boulder Toss, Shoulder Charge, Earthquake; Earthsplitter, Whirlwind; Rage Grab | Greatmaul | Skull Splitter, Leap Slam, War Cry; Bone Crusher, Mountain Breaker; Cataclysm |
 | **Wizard** | Int 65, Prec 20, Dex 30, End 30 | Arcane Robe | Wand + Catalyst | Magic Missile, Blink, Arcane Nova; Prismatic Ray, Mirror Step; Singularity | Staff | Arcane Lance, Arcane Rune, Repulse; Meteor, Arcane Storm; Archmage |
-| **Fencer** | Prec 65, Dex 40, End 30, CW 10 | Duelist's Doublet | Silverthorn Rapier + Wasp Hand Crossbow | Snap Shot, Flèche, Riposte; Thousand Cuts, Bolt Storm; Perfect Duel | Galewing Recurve | Pinning Shot, Arrow Rain, Retreating Shot; Arrow Storm, Gale Arrow; Arrow Eclipse |
+| **Ranger** | Prec 65, Dex 40, End 30, CW 10 | Duelist's Doublet | Kestrel Throwing Knives + Wasp Hand Crossbow | Snap Shot, Skirmish Throw, Counter Shot; Thousand Knives, Bolt Storm; Hunt's End | Galewing Recurve | Pinning Shot, Arrow Rain, Retreating Shot; Arrow Storm, Gale Arrow; Arrow Eclipse |
 | **Cleric** | Spirit 80, Dex 20, End 45 | Chasuble of the Dawn | Penitent's Lash + Sunward Seal | Chains of Penance, Holy Pillar, Benediction; Flagellant's Fury, Ray of Absolution; Heaven's Verdict | Sceptre of the Last Rite | Lumen Shard, Sacred Rebuke, Miracle of Mending; Sanctuary, Triune Pillars; Divine Intervention |
 | **Gladiator** | Str 55, Prec 45, Dex 25, End 15, CW 5 | Gladiator's Half-Plate | Bloodsand Axe + Bloodsand Axe | Hurled Hatchet, Cyclone Slash, Lunge; Whirlwind, Axe Storm; Execution | Colosseum Halberd | Reaping Hook, Crimson Gash, Crowd's Roar; Impaler, Earthsplitter; Pollice Verso |
 | **Crusader** | Str 50, Spirit 50, End 25, CW 20 | Templar Tabard | Censer Flail + Censer Flail | Burning Charge, Censer Storm, Holy Pillar; Zealot's Fury, Earthsplitter; Crusade | Dawnbreaker | Falling Star, Hallowed Embers, Heal; Cleansing Fire, Divine Verdict; Pyre |
@@ -317,40 +317,40 @@ New Skills in bold. Attack Skills (Ranged) deal a percent of the held weapon's d
 | **Nirvana Rush** | Ultimate, Ranged | 6 / 20 / 30 | 3 bars | 5 × 55% (5 × 7) | **Dashes up to 180 px**, stops on contact, into a flurry every 4 frames; on contact, **Nirvana** for 10 s: **+1 poise**, costs −25% | Prec 25 / Spirit 20 |
 
 
-### Fencer preset (Proposed, 2026-10-15)
-The third preset: a duelist who is **never where the hit lands**. Light armor, a rapier and a hand crossbow for the duel, a recurve for the hunt; cheap, fast, repeatable Skills, reversals and dashes through the opponent. Every Skill is **Ranged** (it needs the Rapier, Crossbow or Bow in hand) or **Neutral**. Lunge (Melee) doesn't work with these weapons, so the Fencer has its own Ranged Flèche. Everything here is **Proposed**.
+### Ranger preset (Proposed, 2026-10-15)
+The third preset: a hunter who is **never where the hit lands** (the Fencer until 2026-10-21, when its attacks had all become Ranged: renamed the Ranger, the rapier became throwing knives and every Skill was re-themed as a throw or a shot). Light armor, throwing knives and a hand crossbow for close quarters, a recurve for the hunt; cheap, fast, repeatable Skills, reversals and rolls and dashes past the prey with shots fired point-blank. Every Skill is **Ranged** (it needs the Throwing Knives, Crossbow or Bow in hand) or **Neutral**. Everything here is **Proposed**.
 
-| | Fencer |
+| | Ranger |
 |---|---|
 | **Stats** | Prec 65, Dex 40, End 30, Carry Weight 10 |
 | **Totals** | Health, Mana and Stamina like the Barbarian (same Endurance) |
 | **Armor** | Duelist set (Duelist): 24% Glancing Blows |
 | **Weight / capacity** | 18 / 61 |
-| **Set 1** | Silverthorn Rapier + Wasp Hand Crossbow (the duel) |
-| Specials | **Flèche**, **Riposte**, **Passata Sotto** |
-| Supers, Ultimate | **Thousand Cuts**, **Bolt Storm**; **Perfect Duel** |
+| **Set 1** | Kestrel Throwing Knives + Wasp Hand Crossbow (close quarters) |
+| Specials | **Skirmish Throw**, **Counter Shot**, **Vaulting Shot** |
+| Supers, Ultimate | **Thousand Knives**, **Bolt Storm**; **Hunt's End** |
 | **Set 2** | Galewing Recurve (the hunt) |
 | Specials | Retreating Shot, **Heartseeker**, **Arrow Rain** |
 | Supers, Ultimate | **Arrow Storm**, **Gale Arrow**; **Deadeye** |
-| **Also learned** | **Snap Shot**, Pinning Shot, **Feint Step**, **En Garde**; **Twin Fangs**, **Afterimage**; **Arrow Eclipse** |
+| **Also learned** | **Snap Shot**, Pinning Shot, **Disengage**, **Eagle Eye**; **Twin Fangs**, **Strafing Run**; **Arrow Eclipse** |
 
-Damage below is at 0 stats with the Fencer's weapons (15 for set 1, 18 for the bow); Ranged Skills deal a percent of the weapon in hand, and set 1's two Ranged weapons combine for its Skills.
+Damage below is at 0 stats with the Ranger's weapons (15 for set 1, 18 for the bow); Ranged Skills deal a percent of the weapon in hand, and set 1's two Ranged weapons combine for its Skills.
 
 | Special | Type | SF / AF / RF | Mana | Stamina | Damage | Poise | What it does |
 |---|---|---|---|---|---|---|---|
-| **Flèche** | Ranged | 7 / 3 / 16 | 15 | 10 | 60% (9) | Medium | A running thrust: **100 px**, stops on contact. Hitstun 26 = +8 on hit, **links a Quick Thrust**. Cheap and repeatable |
-| **Riposte** | Ranged | 4 / 3 / 30 | 25 | 14 | 100% (15) | Heavy | The counter: **invulnerable during its SF** (5 frames), a fast thrust (reach 46), push 60. RF 30: punished if it whiffs. The closest fit to a counter stance (a stance that waits for a hit would be a new mechanic) |
-| **Passata Sotto** | Ranged | 6 / 10 / 18 | 30 | 14 | 75% (11) | Medium | Ducks under and **through** the target (120 px, invulnerable frames 4 to 11) with a low cut on the way; ends behind it, hitstun 32 (+7) |
+| **Skirmish Throw** | Ranged | 7 / 3 / 16 | 15 | 10 | 60% (9) | Medium | Darts in **100 px** (stops on contact) and flicks a knife (700 px/s, 140 px) on the way. Hitstun 26 = +8 on hit, **links a Flick Knife**. Cheap and repeatable |
+| **Counter Shot** | Ranged | 4 / 3 / 30 | 25 | 14 | 100% (15) | Heavy | The counter: **invulnerable during its SF** (5 frames), a crossbow bolt fired point-blank (melee reach 46, the bolt flies 60 px more), push 60. RF 30: punished if it whiffs. The closest fit to a counter stance (a stance that waits for a hit would be a new mechanic) |
+| **Vaulting Shot** | Ranged | 6 / 10 / 18 | 30 | 14 | 75% (11) | Medium | Rolls low **through** the target (120 px, invulnerable frames 4 to 11) and shoots into it on the way; ends behind it, hitstun 32 (+7) |
 | **Snap Shot** | Ranged | 6 / 2 / 12 | 12 | 8 | 70% (11) | Light | A quick bolt (900 px/s, 450 px). The cheapest shot |
-| **Feint Step** | Neutral | 2 / 8 / 10 | 15 | 8 | | | Steps **90 px back**, **invulnerable** for its SF and AF. Hits nothing |
-| **En Garde** | Neutral | 14 / 4 / 14 | 35 | 10 | | | **En Garde** buff for 8 s: attacks and Specials **20% faster** (SF and RF), **+15% movement**. Hits nothing |
+| **Disengage** | Neutral | 2 / 8 / 10 | 15 | 8 | | | Leaps **90 px back**, **invulnerable** for its SF and AF, then the **Disengage** buff (faster attacks and movement). Hits nothing |
+| **Eagle Eye** | Neutral | 14 / 4 / 14 | 35 | 10 | | | **Eagle Eye** buff for 8 s: attacks and Specials **20% faster** (SF and RF), **+15% movement**. Hits nothing |
 | **Heartseeker** | Ranged | 20 / 2 / 24 | 40 | 15 | 2 × 60% (2 × 11) | Heavy | A piercing arrow (780 px/s, 585 px): hits **twice**, 4 frames apart. Push 30 |
 | **Arrow Rain** | Ranged | 18 / 2 / 20 | 30 | 12 | 3 × 30% (3 × 5) | Medium | Arrows fall on a spot **150 px ahead** (radius 34), 3 hits every 8 frames. Misses anything close |
 
 | Super | Type | SF / AF / RF | Damage | What it does |
 |---|---|---|---|---|
-| **Thousand Cuts** | Ranged | 8 / 24 / 0 → 3 / 4 / 30 | 6 × 20% + 100% (6 × 3 + 15) | Steps in 30 px and thrusts every 4 frames, then a finishing lunge that sends the target **100 px** away |
-| **Afterimage** | Ranged | 8 / 18 / 24 | up to 3 × 70% (3 × 11) | Dashes **140 px through** the target, cutting every 6 frames, and ends behind it |
+| **Thousand Knives** | Ranged | 8 / 24 / 0 → 3 / 4 / 30 | 6 × 20% + 100% (6 × 3 + 15) | Steps in 30 px and throws a knife point-blank every 4 frames, then a heavy last throw that sends the target **100 px** away |
+| **Strafing Run** | Ranged | 8 / 18 / 24 | up to 3 × 70% (3 × 11) | Sprints **140 px through** the target, flinging a knife every 6 frames, and ends behind it |
 | **Bolt Storm** | Ranged | 14 / 2 / 30 | 6 × 40% (6 × 6) | A **stream of bolts** (800 px/s, 533 px, radius 14) that hits up to 6 times (every 3 frames), push 40 |
 | **Twin Fangs** | Ranged | 10 / 2 / 4 → 4 / 2 / 26 | 2 × 120% (2 × 18) | Two arrows in a row (800 px/s, 533 px); the second pushes 40 |
 | **Arrow Storm** | Ranged | 16 / 2 / 28 | 5 × 30% (5 × 5) | A volley comes down on a spot **170 px ahead** (radius 56), hitting every 6 frames |
@@ -358,11 +358,11 @@ Damage below is at 0 stats with the Fencer's weapons (15 for set 1, 18 for the b
 
 | Ultimate | Type | SF / AF / RF | Damage | What it does |
 |---|---|---|---|---|
-| **Perfect Duel** | Ranged | 6 / 14 / 0 → 2 / 30 / 0 → 4 / 4 / 30 | 60% + 6 × 30% + 120% (9 + 30 + 18) | A **170 px dash-in** that stops on contact (hitstun 60), then a cinematic **flurry** (every 5 frames) and a **finishing thrust** (push 120). The closest fit to the planned timed counter (a counter that triggers on being hit is a new mechanic) |
+| **Hunt's End** | Ranged | 6 / 14 / 0 → 2 / 30 / 0 → 4 / 4 / 30 | 60% + 6 × 30% + 120% (9 + 30 + 18) | A **170 px dash-in** that stops on contact (hitstun 60), then a cinematic **volley** of knives thrown point-blank (every 5 frames) and a **finishing throw** (push 120). The closest fit to the planned timed counter (a counter that triggers on being hit is a new mechanic) |
 | **Deadeye** | Ranged | 12 / 4 / 24 | 90% (16) | One perfect arrow (1000 px/s, 667 px, hitstun 50, push 80), then the **Deadeye** buff, hit or miss: 20 s, costs −50%, attacks and Specials **25% faster**, +10% movement, **+3 damage** on every hit |
 | **Arrow Eclipse** | Ranged | 16 / 4 / 30 | 6 × 50% (6 × 9) | Arrows blot out the sky over a **huge area** 160 px ahead (radius 100), hitting every 6 frames |
 
-Arm motions: new `rapier_thrust`, `rapier_lunge`, `rapier_flurry`, `riposte`, `crossbow_swipe`, `crossbow_shot`, `crossbow_heavy`, `en_garde` and `bow_sky` in `art/human/rig.tres`. The Fencer's buffs show the default (Rage) aura until their colors are picked.
+Arm motions: `crossbow_swipe`, `crossbow_shot`, `crossbow_heavy` and `bow_sky`, and since the 2026-10-21 re-theme `knife_fan`, `knife_flurry`, `duck_shot` and `take_aim` (the rapier's thrusts were removed), in `art/human/rig.tres`. The Ranger's buffs show the default (Rage) aura until their colors are picked.
 
 Requirements of every Skill are in [balance.md](../content/balance.md).
 

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"kestrel_knives_parry"
+display_name = "Knife Parry"
+kind = 1
+startup = 3
+active = 9
+recovery = 7
+stamina_cost = 8
+damage_percent = 0

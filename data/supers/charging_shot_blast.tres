@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"charging_shot_blast"
+display_name = "Charging Shot Blast"
+required_class = 4
+kind = 0
+startup = 6
+active = 4
+recovery = 26
+stamina_cost = 0
+damage_percent = 220
+hitstun = 40
+blockstun = 13
+poise = 3
+hitstop = 10
+reach = 50
+half_width = 20
+push_distance = 130
+push_frames = 16
+is_gauge_move = true

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/fan_of_knives_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/fan_of_knives_close.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fan_of_knives"
+display_name = "Fan of Knives"
+description = "Throws fan after fan of knives ahead, then closes with a wide spinning throw that flings everyone near away, bleeding."
+required_class = 4
+kind = 0
+startup = 8
+active = 18
+recovery = 0
+stamina_cost = 0
+damage_percent = 35
+hitstun = 22
+blockstun = 7
+poise = 3
+hitstop = 10
+push_distance = -4
+push_frames = 3
+super_cost = 1
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+invulnerable_from = 0
+invulnerable_frames = 8
+requires_precision = 55
+next_action = ExtResource("3_ref")
