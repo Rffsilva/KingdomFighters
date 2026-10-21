@@ -7,7 +7,7 @@ extends SceneTree
 ##   sheet: every preset (and the Brigand) idle in the 5 drawn facings.
 ##     Options: set=2 (each preset's second weapon set).
 ##   moves: one fighter's moves as a strip of frames, a row per move.
-##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7
+##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id>
 ##     frames=<n> per row, spread from the press to the end of the move.
 ##   arena: the arena as the game draws it, `preset` against the dummy,
 ##     `press` pressed and `ticks` ticks played after it (opponent=brigand
@@ -63,6 +63,12 @@ func _player(preset: String) -> FighterStats:
 			"specials", "supers", "ultimate", "specials_2", "supers_2", "ultimate_2", "strength",
 			"intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight", "level"]:
 		s.set(key, p.get(key))
+	# special=<id>: puts that Special in the first slot (data/specials/<id>.tres).
+	var special: String = args.get("special", "")
+	if special != "":
+		var list: Array[ActionData] = s.specials.duplicate()
+		list[0] = load("res://data/specials/%s.tres" % special)
+		s.specials = list
 	s.infinite_mana = true
 	s.infinite_stamina = true
 	s.infinite_super = true

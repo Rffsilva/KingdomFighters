@@ -40,6 +40,8 @@ var trail_color := Color(0, 0, 0, 0)
 var _textures := {}
 ## Per fighter (instance id): {tick, poses, lean}, eased from tick to tick.
 var _anim_state := {}
+## Kicking leg colors per legs art folder (see _leg_colors).
+var _leg_color_cache := {}
 ## The hand holding the butt of a two-handed weapon in the fighter being
 ## drawn: the main hand, or the off hand when it is nearer the camera.
 var _lead := RIGHT
@@ -413,7 +415,37 @@ func _kick_leg(f: FighterState, facing_index: int, feet: Vector2, y_scale: float
 	var flat := Vector2(facing.x, facing.y * y_scale).normalized()
 	var hip := feet - Vector2(0, rig.hip_height)
 	var foot := hip + flat * cos(angle) * reach - Vector2(0, sin(angle) * reach)
-	return {"hip": hip, "foot": foot, "behind": facing.y < 0.0}
+	var colors := _leg_colors(f.stats.pants)
+	return {"hip": hip, "foot": foot, "behind": facing.y < 0.0, "leg": colors[0], "boot": colors[1]}
+
+
+## The kicking leg's colors, read off the legs art the fighter wears (the
+## armor's, else the base legs): the average of the thighs and of the boots,
+## so a kick matches the trousers. Falls back to the rig's colors.
+func _leg_colors(pants: ArmorData) -> Array:
+	var folder := "%s/%s" % [rig.armor_folder, pants.art_folder()] if pants else rig.base_folder
+	if _leg_color_cache.has(folder):
+		return _leg_color_cache[folder]
+	var colors := [rig.kick_leg_color, rig.kick_foot_color]
+	var tex := _texture("%s/legs_S_0.png" % folder)
+	var img := tex.get_image() if tex else null
+	if img:
+		if img.is_compressed():
+			img.decompress()
+		var bands := [[0.15, 0.45], [0.8, 0.95]]
+		for b in 2:
+			var sum := Color(0, 0, 0, 0)
+			var n := 0
+			for y in range(int(img.get_height() * bands[b][0]), int(img.get_height() * bands[b][1])):
+				for x in img.get_width():
+					var c := img.get_pixel(x, y)
+					if c.a > 0.9 and c.get_luminance() > 0.08:
+						sum += c
+						n += 1
+			if n > 0:
+				colors[b] = Color(sum.r / n, sum.g / n, sum.b / n)
+	_leg_color_cache[folder] = colors
+	return colors
 
 
 func _draw_kick_leg(canvas: CanvasItem, kick: Dictionary, tint: Color) -> void:
@@ -421,10 +453,38 @@ func _draw_kick_leg(canvas: CanvasItem, kick: Dictionary, tint: Color) -> void:
 	var foot: Vector2 = kick.foot
 	var knee := hip.lerp(foot, 0.5) - Vector2(0, 2)
 	canvas.draw_set_transform(Vector2.ZERO)
-	for pair in [[rig.kick_outline, rig.kick_width + 3.0], [rig.kick_leg_color * tint, rig.kick_width]]:
-		canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), pair[0], pair[1])
-	canvas.draw_circle(foot, rig.kick_width * 0.7 + 1.5, rig.kick_outline)
-	canvas.draw_circle(foot, rig.kick_width * 0.7, rig.kick_foot_color * tint)
+	canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), rig.kick_outline, rig.kick_width + 3.0)
+	# Low poly: thigh and shin as flat facets, lit on top and shaded below,
+	# and a six-sided boot.
+	var leg: Color = kick.leg * tint
+	var lit := leg.lightened(rig.kick_facet_contrast)
+	var shade := leg.darkened(rig.kick_facet_contrast)
+	for seg in [[hip, knee, 1.0, 0.85], [knee, foot, 0.85, 0.7]]:
+		var a: Vector2 = seg[0]
+		var b: Vector2 = seg[1]
+		if a.distance_squared_to(b) < 0.01:
+			continue
+		var side := (b - a).orthogonal().normalized()
+		if side.y > 0.0:
+			side = -side
+		var wa: float = rig.kick_width * 0.5 * seg[2]
+		var wb: float = rig.kick_width * 0.5 * seg[3]
+		_draw_quad(canvas, a + side * wa, b + side * wb, b, a, lit)
+		_draw_quad(canvas, a, b, b - side * wb, a - side * wa, shade)
+	var r := rig.kick_width * 0.7
+	var boot := PackedVector2Array()
+	var rim := PackedVector2Array()
+	for k in 6:
+		var ang := TAU * k / 6.0 + 0.3
+		boot.append(foot + Vector2(cos(ang), sin(ang)) * r)
+		rim.append(foot + Vector2(cos(ang), sin(ang)) * (r + 1.5))
+	canvas.draw_colored_polygon(rim, rig.kick_outline)
+	var shoe: Color = kick.boot * tint
+	for k in 6:
+		var mid := (boot[k] + boot[(k + 1) % 6]) * 0.5 - foot
+		var c := shoe.lightened(rig.kick_facet_contrast) if mid.y < 0.0 else shoe
+		canvas.draw_primitive(PackedVector2Array([foot, boot[k], boot[(k + 1) % 6]]),
+			PackedColorArray([c, c, c]), PackedVector2Array())
 
 
 ## The weapon or shield held on `side` in the current weapon set: the

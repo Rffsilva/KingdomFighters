@@ -818,6 +818,8 @@ dangling = {
 "width": 3.6
 }
 }
+kick_leg_color = Color(0.31, 0.27, 0.278, 1)
+kick_foot_color = Color(0.227, 0.173, 0.149, 1)
 off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve"])
 books = {
 &"codex_of_ages": {"anchor": Vector2(0.5, 0.85), "guard": Vector3(0.7, 0.3, 0.05)},
