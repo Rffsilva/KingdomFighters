@@ -1,7 +1,9 @@
-"""Placeholder art for the Ranger preset: the Kestrel Throwing Knives, the Wasp
-Hand Crossbow, the Galewing Recurve and the Duelist set (plumed hat, fencing
-gloves, doublet, breeches). Run through tools/gen_placeholder_art.py."""
+"""Placeholder art for the Ranger preset: the Kestrel Throwing Knives, the
+other Throwing Weapons (Ironleaf Shuriken, Moonring Chakram, Nightfang Kunai),
+the Wasp Hand Crossbow, the Galewing Recurve and the Duelist set (plumed hat,
+fencing gloves, doublet, breeches). Run through tools/gen_placeholder_art.py."""
 
+import math
 import sys
 from pathlib import Path
 
@@ -47,6 +49,50 @@ def draw_kestrel_knives():
     p.blob([("poly", [(c - 2.2, 18), (c + 2.2, 18), (c + 4, 32), (c, h - 0.5), (c - 4, 32)])],
            STEEL, STEEL_SHADE, off=(1.0, 0))
     p.line([(c, 20), (c, h - 6)], SHINE, 0.5)
+    return p.finish()
+
+
+def draw_ironleaf_shuriken():
+    """A four-pointed throwing star of dark iron, pinched at its top point,
+    a teal cord through the center hole."""
+    p = Pen((30, 30), WEAPON_SCALE)
+    c = 15
+    pts = []
+    for k in range(8):
+        a = math.pi / 4 * k - math.pi / 2
+        d = 14 if k % 2 == 0 else 4.5
+        pts.append((c + math.cos(a) * d, c + math.sin(a) * d))
+    p.blob([("poly", pts)], STEEL, STEEL_SHADE, off=(1.0, 1.0))
+    p.ellipse([c - 2.6, c - 2.6, c + 2.6, c + 2.6], TEAL, line=DETAIL)
+    p.line([(c - 0.5, 3), (c - 0.5, c - 4)], SHINE, 0.5)
+    return p.finish()
+
+
+def draw_moonring_chakram():
+    """A flat steel ring with a sharpened outer edge, held by a leather wrap
+    at its top."""
+    p = Pen((40, 42), WEAPON_SCALE)
+    c, cy = 20, 22
+    p.blob([("ellipse", [c - 18, cy - 18, c + 18, cy + 18])], STEEL, STEEL_SHADE, off=(1.2, 1.2))
+    p.blob([("ellipse", [c - 12, cy - 12, c + 12, cy + 12])], TEAL_SHADE, line=DETAIL)
+    p.arc([c - 16, cy - 16, c + 16, cy + 16], 200, 320, SHINE, 0.8)
+    p.rect([c - 5, 1, c + 5, 8], BLACK_LEATHER, radius=1.5, line=DETAIL)
+    return p.finish()
+
+
+def draw_nightfang_kunai():
+    """A kunai: a ring pommel, a black cord grip and a broad diamond blade."""
+    p = Pen((20, 50), WEAPON_SCALE)
+    w, h = 20, 50
+    c = w / 2
+    p.ellipse([c - 4, 0.5, c + 4, 8.5], STEEL_SHADE, line=DETAIL)
+    p.ellipse([c - 2, 2.5, c + 2, 6.5], BLACK_LEATHER_SHADE, line=0)
+    p.rect([c - 2, 8, c + 2, 21], BLACK_LEATHER, radius=1, line=DETAIL)
+    for y in (11, 14, 17):
+        p.line([(c - 1.8, y), (c + 1.8, y + 1.2)], WINE, 0.7)
+    p.blob([("poly", [(c - 2, 21), (c + 2, 21), (c + 5.5, 33), (c, h - 0.5), (c - 5.5, 33)])],
+           STEEL, STEEL_SHADE, off=(1.0, 0))
+    p.line([(c, 23), (c, h - 6)], SHINE, 0.5)
     return p.finish()
 
 
@@ -215,6 +261,9 @@ def main():
             save(draw_duelist_breeches(d, f), "armor", "duelist_breeches", f"legs_{d}_{f}.png")
     save(draw_duelist_fencing_gloves(), "armor", "duelist_fencing_gloves", "arm.png")
     save(draw_kestrel_knives(), "weapons", "kestrel_knives", "weapon.png")
+    save(draw_ironleaf_shuriken(), "weapons", "ironleaf_shuriken", "weapon.png")
+    save(draw_moonring_chakram(), "weapons", "moonring_chakram", "weapon.png")
+    save(draw_nightfang_kunai(), "weapons", "nightfang_kunai", "weapon.png")
     save(draw_wasp_crossbow(), "weapons", "wasp_crossbow", "weapon.png")
     save(draw_galewing_recurve(), "weapons", "galewing_recurve", "weapon.png")
 

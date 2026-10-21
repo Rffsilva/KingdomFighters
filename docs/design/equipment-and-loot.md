@@ -39,6 +39,9 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Dawnfist Wraps (Spirit Fists) | Ranged and Holy | 13 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 2 |
 | Windreaper (Scythe, two-handed) | Ranged and Holy | 15 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 8 |
 | Kestrel Throwing Knives (Ranger, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 3 |
+| Ironleaf Shuriken (Throwing Weapon, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 2 |
+| Moonring Chakram (Throwing Weapon, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 4 |
+| Nightfang Kunai (Throwing Weapon, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 3 |
 | Wasp Hand Crossbow (Ranger, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 4 |
 | Galewing Recurve (Ranger, 2H) _Proposed_ | Ranged | 18 | Ranged: Prec 100, Dex 30 | 3 |
 | Penitent's Lash (Ceremonial Whip) | Holy | 10 | Holy: Spirit 80 | 2 |
@@ -226,7 +229,7 @@ The Monk preset's set 2 and the first **Scythe**: the family's shared move set l
 Gatling: cut hitstun 18 covers the sweep's SF 13, the sweep's 28 covers the reap's SF 20.
 
 ### Kestrel Throwing Knives (Ranged, one-handed): the Throwing Weapons' move set
-The Ranger preset's main hand and the first Throwing Weapon (replaced the Silverthorn Rapier, 2026-10-21): it builds the family's move set (`data/weapons/kestrel_knives/`, reused by every later throwing knife, axe, javelin or chakram). A belt of leaf-bladed knives with ring pommels. Every attack throws a blade (one projectile, one hit) and keeps a melee hitbox at the button's range (90 / 135 / 180, no step-in), like the bows. Quicker to throw and shorter-flying than a bow or a crossbow; the medium is a wide fan, the heavy knocks back. Frame data **Proposed** (2026-10-21).
+The Ranger preset's main hand and the first Throwing Weapon (replaced the Silverthorn Rapier, 2026-10-21): it builds the throwing knives' move set (`data/weapons/kestrel_knives/`, reused by every later throwing knife; shurikens, chakrams and kunai have their own, below). A belt of leaf-bladed knives with ring pommels. Every attack throws a blade (one projectile, one hit) and keeps a melee hitbox at the button's range (90 / 135 / 180, no step-in), like the bows. Quicker to throw and shorter-flying than a bow or a crossbow; the medium is a wide fan, the heavy knocks back. Frame data **Proposed** (2026-10-21).
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
@@ -234,6 +237,21 @@ The Ranger preset's main hand and the first Throwing Weapon (replaced the Silver
 | Knife Fan (LB) | 11 / 2 / 14 | 15 | 100% | 22 / 7 | Fan 540 px/s, 26 frames (234 px), **radius 28**; melee 135 | Push 14 |
 | Spinning Hurl (RT) | 16 / 2 / 22 | 20 | 145% | 30 / 12 | Knife 660 px/s, 30 frames (330 px), radius 10; melee 180 | Push 36 |
 | Knife Parry (LT) | 3 / 9 / 7 | 8 | | | | |
+
+### Ironleaf Shuriken, Moonring Chakram, Nightfang Kunai (Ranged, one-handed): the other Throwing Weapons (2026-10-21)
+The user narrowed the family to knives, chakrams, shurikens and kunai; each kind got its own move set (**Proposed**), so the four throw differently. Same rules as the knives: one projectile per throw, a melee hitbox at the button's range, parry 3 / 9 / 7.
+
+| Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
+|---|---|---|---|---|---|---|
+| **Shuriken**: Flick Star (RB) | 5 / 2 / 8 | 9 | 55% | 14 / 5 | Star 840 px/s, 224 px, radius 5; melee 90 | The fastest throw. Push 4 |
+| Star Volley (LB) | 9 / 2 / 12 | 13 | 90% | 22 / 7 | 840 px/s, 280 px, radius 7; melee 135 | Push 10 |
+| Great Shuriken (RT) | 14 / 2 / 20 | 18 | 135% | 28 / 12 | 720 px/s, 360 px, radius 12; melee 180 | Push 30 |
+| **Chakram**: Ring Toss (RB) | 8 / 3 / 11 | 11 | 60% | 18 / 6 | Ring 480 px/s, 160 px, radius 14; melee 90 (half width 16) | Push 6 |
+| Wide Arc (LB) | 13 / 3 / 16 | 16 | 110% | 24 / 8 | 450 px/s, 225 px, radius 22; melee 135 (half width 22) | Push 18 |
+| Reaping Ring (RT) | 19 / 3 / 24 | 22 | 165% | 32 / 14 | 420 px/s, 252 px, **radius 30**; melee 180 (half width 24) | Push 44 |
+| **Kunai**: Kunai Stab (RB) | 5 / 3 / 8 | 10 | 60% | 14 / 5 | Melee 44, **steps in** 46 (stops in range) | No throw. Push 6 |
+| Kunai Throw (LB) | 10 / 2 / 13 | 14 | 95% | 22 / 7 | 900 px/s, 330 px, radius 6; melee 135 | Push 10 |
+| Chain Kunai (RT) | 16 / 2 / 22 | 20 | 135% | 32 / 12 | 800 px/s, 360 px, radius 8; melee 180 | **Pulls the target 40 px in** |
 
 ### Wasp Hand Crossbow (Ranged, one-handed): the Crossbows' move set
 The Ranger preset's off hand and the first Crossbow: it builds the family's move set (`data/weapons/wasp_crossbow/`). A small hand crossbow, fast and linear, **no reload**: a stock swipe up close, then a bolt per shot (bolts don't pierce). Frame data **Proposed** (2026-10-15).

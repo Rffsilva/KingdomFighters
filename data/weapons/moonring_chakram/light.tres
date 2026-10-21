@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/moonring_chakram/ring_toss.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"moonring_chakram_light"
+display_name = "Ring Toss"
+kind = 0
+startup = 8
+active = 3
+recovery = 11
+stamina_cost = 11
+damage_percent = 60
+hitstun = 18
+blockstun = 6
+poise = 0
+hitstop = 7
+reach = 90
+half_width = 16
+push_distance = 6
+push_frames = 6
+gatling_slot = 1
+auto_face_range = 50
+projectile = ExtResource("2_projectile")

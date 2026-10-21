@@ -11,6 +11,9 @@ const RANGER: FighterStats = preload("res://data/presets/ranger.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 
 const KNIVES: WeaponData = preload("res://data/weapons/kestrel_knives/kestrel_knives.tres")
+const SHURIKEN: WeaponData = preload("res://data/weapons/ironleaf_shuriken/ironleaf_shuriken.tres")
+const CHAKRAM: WeaponData = preload("res://data/weapons/moonring_chakram/moonring_chakram.tres")
+const KUNAI: WeaponData = preload("res://data/weapons/nightfang_kunai/nightfang_kunai.tres")
 const CROSSBOW: WeaponData = preload("res://data/weapons/wasp_crossbow/wasp_crossbow.tres")
 const RECURVE: WeaponData = preload("res://data/weapons/galewing_recurve/galewing_recurve.tres")
 const HUNTING_BOW: WeaponData = preload("res://data/weapons/hunting_bow/hunting_bow.tres")
@@ -46,6 +49,11 @@ func _init() -> void:
 		test_knives_full_gatling_is_a_true_combo,
 		test_each_throw_hits_once,
 		test_knives_hit_from_afar,
+		test_every_throwing_weapon_is_a_ranged_one_hander,
+		test_throwing_weapons_full_gatlings_are_true_combos,
+		test_throwing_weapons_hit_once_up_close_and_from_afar,
+		test_throwing_weapons_have_their_own_move_sets,
+		test_chain_kunai_pulls_the_target_in,
 		test_crossbow_stats_and_moves,
 		test_crossbow_full_gatling_is_a_true_combo,
 		test_crossbow_bolts_fly,
@@ -331,6 +339,59 @@ func test_knives_hit_from_afar() -> void:
 		var sim := _sim(KNIVES, null, 180)
 		var events := _run(sim, 60, {0: [_input(button), null]})
 		_check(_hits(events) == 1, "%s hits from 180 px" % button)
+
+
+const THROWERS: Array[WeaponData] = [KNIVES, SHURIKEN, CHAKRAM, KUNAI]
+
+
+func test_every_throwing_weapon_is_a_ranged_one_hander() -> void:
+	for w in THROWERS:
+		_check(w.types() == [ActionData.WeaponClass.RANGED] and not w.two_handed, "%s: Ranged, one-handed" % w.display_name)
+		_check(w.damage == 15 and w.scaling.precision == 100 and w.scaling.dexterity == 30,
+			"%s: 15 damage, Prec 100, Dex 30" % w.display_name)
+		_check(CATALOG.weapons.has(w), "%s is in the Training Room" % w.display_name)
+
+
+func test_throwing_weapons_full_gatlings_are_true_combos() -> void:
+	for w: WeaponData in [SHURIKEN, CHAKRAM, KUNAI]:
+		var total: int = w.attack_damage(w.light_attack) + w.attack_damage(w.medium_attack) + w.attack_damage(w.heavy_attack)
+		var result := _gatling(w, null, total)
+		_check(result[0] and result[1], "%s: light, medium and heavy all land in hitstun" % w.display_name)
+
+
+func test_throwing_weapons_hit_once_up_close_and_from_afar() -> void:
+	for w: WeaponData in [SHURIKEN, CHAKRAM, KUNAI]:
+		for button in ["light", "medium", "heavy"]:
+			var a: ActionData = w.get(button + "_attack")
+			var events := _run(_sim(w, null, 10), 60, {0: [_input(button), null]})
+			_check(_hits(events) == 1, "%s %s: one hit up close (got %d)" % [w.display_name, button, _hits(events)])
+			if a.projectile:
+				_check(a.projectile.max_hits == 1, "%s throws one blade" % a.display_name)
+				events = _run(_sim(w, null, 150), 60, {0: [_input(button), null]})
+				_check(_hits(events) == 1, "%s hits from 150 px" % a.display_name)
+
+
+## Every family member throws its own way.
+func test_throwing_weapons_have_their_own_move_sets() -> void:
+	for w in THROWERS:
+		_check(w.light_attack.startup >= SHURIKEN.light_attack.startup, "the Shuriken's light is the fastest")
+		_check(w.heavy_attack.projectile.radius <= CHAKRAM.heavy_attack.projectile.radius, "the Chakram's ring is the widest")
+	_check(CHAKRAM.heavy_attack.damage_percent > KNIVES.heavy_attack.damage_percent
+		and CHAKRAM.heavy_attack.startup > KNIVES.heavy_attack.startup, "the Chakram hits harder and slower")
+	var stab := KUNAI.light_attack
+	_check(stab.projectile == null and stab.stop_in_range and stab.reach + stab.move_distance == 90,
+		"the Kunai's light is a stab that steps in to 90 px")
+	var sim := _sim(KUNAI, null, 60)
+	_check(_hits(_run(sim, 30, {0: [_input("light"), null]})) == 1, "the stab reaches 60 px away")
+
+
+func test_chain_kunai_pulls_the_target_in() -> void:
+	var sim := _sim(KUNAI, null, 150)
+	var dummy := sim.fighters[1]
+	var start := dummy.pos.x
+	var events := _run(sim, 60, {0: [_input("heavy"), null]})
+	_check(_hits(events) == 1, "the chain kunai hits from 150 px")
+	_check(dummy.pos.x < start, "and pulls the target in")
 
 
 func test_crossbow_stats_and_moves() -> void:

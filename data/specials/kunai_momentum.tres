@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_script")
-id = &"javelin_momentum"
+id = &"kunai_momentum"
 display_name = "Momentum"
 duration = 300
 move_speed_percent = 110

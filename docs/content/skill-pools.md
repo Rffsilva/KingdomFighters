@@ -348,9 +348,9 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Caltrop Scatter | Ranged | Prec 10 | 10 / 4 / 18 | 70% | 25 | Scatters a ring of caltrops around you that clips everyone close and drives them back. | 2 7 0 6 3 0 4 1 0 | **23** |
 | Hamstring Shot | Ranged | Prec 10 | 10 / 3 / 20 | 80% | 30 | A low knife thrown at the legs that leaves the enemy Rooted for a moment while you press in faster. | 3 6 5 2 3 4 2 1 0 | **26** |
 | Barbed Quarrel | Ranged | Prec 10 | 12 / 2 / 18 | 70% | 30 | Fires a barbed crossbow bolt that makes the target bleed. | 5 6 6 2 3 4 2 0 0 | **28** |
-| Quickdraw | Ranged | Prec 5 | 5 / 3 / 14 | 80% | 30 | A near-instant knife flick with medium poise that stops an enemy walking in; landing it quickens you for a moment. | 3 9 3 1 2 0 3 4 3 | **28** |
+| Quickdraw | Ranged | Prec 5 | 5 / 3 / 14 | 80% | 30 | A near-instant shuriken flick with medium poise that stops an enemy walking in; landing it quickens you for a moment. | 3 9 3 1 2 0 3 4 3 | **28** |
 | Crippling Quarrel | Ranged | Prec 20 | 14 / 2 / 20 | 50% x 2 | 35 | A heavy bolt that pierces twice and leaves the target Staggered. | 3 5 7 2 4 7 2 0 3 | **33** |
-| Javelin Hurl | Ranged | Prec 25 | 10 / 4 / 22 | 130% | 35 | A running hop into a javelin throw that drives the enemy far back; landing it quickens your footwork. | 4 6 6 2 5 0 8 2 3 | **36** |
+| Leaping Kunai | Ranged | Prec 25 | 10 / 4 / 22 | 130% | 35 | A running hop into a hard-thrown weighted kunai that drives the enemy far back; landing it quickens your footwork. | 4 6 6 2 5 0 8 2 3 | **36** |
 | Snare Line | Ranged | Prec 25 | 8 / 3 / 0 | 50% + 110 | 35 | Throws a weighted snare that wraps the enemy and yanks them in, then a knife thrown point-blank leaves them bleeding. | 7 7 3 2 5 4 5 1 0 | **34** |
 | Hunter's Focus | Neutral | Prec 20 | 8 / 2 / 12 | - | 30 | Steadies your breathing and your aim: cheaper costs and harder hits for a while. | 0 9 0 0 0 0 0 5 0 | **14** |
 | Knife Ring | Ranged | Prec 45 | 10 / 24 / 22 | 40% x 4 | 40 | Spins on the spot letting knives fly all around you: everyone close is hit four times and bleeds. | 7 6 0 7 5 4 3 2 6 | **40** |

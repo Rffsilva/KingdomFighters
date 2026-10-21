@@ -3,7 +3,7 @@
 Fills its star chart's gaps (2026-10-18): Area, CC and Displacement on Specials
 (caltrops, knife rings, arrow volleys), Area and Utility on Supers, Area and Cast
 time on Ultimates. Re-themed 2026-10-21 from the Fencer's blade work to a ranger's:
-thrown knives, chakrams, javelins and snares, crossbow bolts and arrows, shots fired
+thrown knives, chakrams, shurikens, kunai and snares, crossbow bolts and arrows, shots fired
 point-blank as you roll, vault or dash past. The numbers are mostly the ones from before the
 re-theme where it fits (frames, damage, statuses); the lunges became shots and throws.
 Statuses: Staggered, Rooted and Bleeding. Every number is **Proposed**.
@@ -26,23 +26,23 @@ SKILLS = [
          f=(12, 2, 18), dmg=70, hs=20, poise=0, push=(10, 4), status="bleeding",
          proj=dict(speed=600, lifetime=30, radius=12, spawn=28), motion="crossbow_shot", look="pierce", shape="arrow"),
     dict(id="quickdraw", name="Quickdraw", cat="special", type="ranged", req=dict(prec=5),
-         desc="A near-instant knife flick with medium poise that stops an enemy walking in; landing it quickens you for a moment.",
+         desc="A near-instant shuriken flick with medium poise that stops an enemy walking in; landing it quickens you for a moment.",
          f=(5, 3, 14), dmg=80, hs=18, poise=1, push=(20, 6),
          proj=dict(speed=720, lifetime=10, radius=10, spawn=28),
          contact_buff=dict(id="quickdraw_tempo", name="Tempo", duration=300, speed=110, move=110),
-         motion="knife_throw", look="pierce", shape="knife"),
+         motion="knife_throw", look="pierce", shape="shuriken"),
     # --- Specials, tier II (Prec 20 to 25) ---
     dict(id="crippling_quarrel", name="Crippling Quarrel", cat="special", type="ranged", req=dict(prec=20),
          desc="A heavy bolt that pierces twice and leaves the target Staggered.",
          f=(14, 2, 20), dmg=50, hs=24, poise=1, push=(10, 4), status="staggered",
          proj=dict(speed=500, lifetime=40, radius=14, spawn=28, hits=2, interval=8), motion="crossbow_heavy",
          look="pierce", shape="arrow"),
-    dict(id="javelin_hurl", name="Javelin Hurl", cat="special", type="ranged", req=dict(prec=25),
-         desc="A running hop into a javelin throw that drives the enemy far back; landing it quickens your footwork.",
+    dict(id="leaping_kunai", name="Leaping Kunai", cat="special", type="ranged", req=dict(prec=25),
+         desc="A running hop into a hard-thrown weighted kunai that drives the enemy far back; landing it quickens your footwork.",
          f=(10, 4, 22), dmg=130, hs=30, poise=1, move=(60, 0, 10),
          proj=dict(speed=660, lifetime=26, radius=12, spawn=30),
-         push=(90, 12), contact_buff=dict(id="javelin_momentum", name="Momentum", duration=300, move=110),
-         motion="axe_throw", look="pierce", shape="spear"),
+         push=(90, 12), contact_buff=dict(id="kunai_momentum", name="Momentum", duration=300, move=110),
+         motion="axe_throw", look="pierce", shape="knife"),
     dict(id="snare_line", name="Snare Line", cat="special", type="ranged", req=dict(prec=25),
          desc="Throws a weighted snare that wraps the enemy and yanks them in, then a knife thrown point-blank leaves them bleeding.",
          f=(8, 3, 0), dmg=50, hs=20, poise=0, push=(-30, 6), inv=(0, 8),
@@ -106,7 +106,7 @@ SKILLS = [
          desc="Hurls a wide, spinning chakram ahead that cuts three times on its way and staggers.",
          f=(10, 2, 26), dmg=45, hs=30, push=(20, 6), inv=(0, 14), status="staggered",
          proj=dict(speed=420, lifetime=40, radius=40, spawn=30, hits=3, interval=8), motion="axe_throw",
-         look="slash", shape="crescent"),
+         look="slash", shape="chakram"),
     dict(id="opening_shot", name="Opening Shot", cat="super", type="ranged", req=dict(prec=25),
          desc="A lightning-fast bolt from out of reach; if it lands, you fight on faster with your Stamina refilled.",
          f=(6, 4, 22), dmg=220, hs=36, push=(50, 10),

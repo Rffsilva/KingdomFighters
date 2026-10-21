@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/specials/javelin_hurl_projectile.tres" id="2_ref"]
-[ext_resource type="Resource" path="res://data/specials/javelin_momentum.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/specials/leaping_kunai_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/kunai_momentum.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
-id = &"javelin_hurl"
-display_name = "Javelin Hurl"
-description = "A running hop into a javelin throw that drives the enemy far back; landing it quickens your footwork."
+id = &"leaping_kunai"
+display_name = "Leaping Kunai"
+description = "A running hop into a hard-thrown weighted kunai that drives the enemy far back; landing it quickens your footwork."
 required_class = 4
 kind = 0
 startup = 10
