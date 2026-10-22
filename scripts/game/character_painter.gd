@@ -74,9 +74,15 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var arms: Array = posed.arms
 	var order: Array = posed.order
 	# Arms reaching away from the camera go behind the body.
+	# A tome held in both hands is drawn between them, in front of the body
+	# unless both hands are behind it.
+	var tome := _two_hand_book(f)
+	var tome_behind: bool = tome != null and arms[0].depth < 0.0 and arms[1].depth < 0.0
 	for arm in order:
 		if arm.depth < 0.0:
-			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
+			_draw_arm(canvas, arm, s, null if tome else _held_in(f, arm.side), tint)
+	if tome_behind:
+		_draw_tome(canvas, tome, arms, tint)
 
 	var frame := 0
 	if walk_ticks > 0:
@@ -95,11 +101,33 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 
 	if not kick.is_empty() and not kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
+	if tome and not tome_behind:
+		_draw_tome(canvas, tome, arms, tint)
 	for arm in order:
 		if arm.depth >= 0.0:
-			_draw_arm(canvas, arm, s, _held_in(f, arm.side), tint)
+			_draw_arm(canvas, arm, s, null if tome else _held_in(f, arm.side), tint)
 	canvas.draw_set_transform(Vector2.ZERO)
 	_draw_trail(canvas, f, arms, feet, tick)
+
+
+## The two-handed book the fighter holds in both hands (the rig's books with
+## both_hands), or null.
+func _two_hand_book(f: FighterState) -> WeaponData:
+	var main := f.main_hand()
+	if main and main.two_handed and rig.books.has(main.id) and rig.books[main.id].get("both_hands", false):
+		return main
+	return null
+
+
+## A book held in both hands: upright, between the hands.
+func _draw_tome(canvas: CanvasItem, book: WeaponData, arms: Array, tint: Color) -> void:
+	var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, book.id])
+	if tex == null:
+		return
+	var hands: Vector2 = (arms[0].shoulder + arms[0].reach + arms[1].shoulder + arms[1].reach) * 0.5
+	var anchor: Vector2 = rig.books[book.id].get("anchor", Vector2(0.5, 0.5))
+	canvas.draw_set_transform(hands, 0.0, Vector2(rig.art_scale, rig.art_scale))
+	canvas.draw_texture(tex, -tex.get_size() * anchor, tint)
 
 
 ## Runs the fighter's animation for this tick without drawing: the eased
@@ -209,7 +237,10 @@ func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> v
 				var next := p + (p - prev) * damping + gravity
 				var weight := pull * (1.0 - 0.6 * float(k) / links) if whip else pull
 				next = next.lerp(targets[k], weight)
-				next.y = minf(next.y, floor_y)
+				if next.y >= floor_y:
+					# Resting on the floor: it slides less.
+					next.y = floor_y
+					next.x = lerpf(p.x, next.x, 1.0 - rig.chain_floor_friction)
 				nodes[k * 2 + 1] = p
 				nodes[k * 2] = next
 			nodes[0] = start
@@ -741,6 +772,8 @@ func _motion_of(f: FighterState) -> Dictionary:
 func _pose(f: FighterState, side: int) -> Vector3:
 	# A hand holding a book keeps it up in front of the chest.
 	var held := _held_in(f, side)
+	if _two_hand_book(f):
+		held = f.main_hand()
 	var guard: Vector3 = rig.books[held.id].get("guard", GUARD) if held and rig.books.has(held.id) else GUARD
 	match f.status:
 		FighterState.Status.HITSTUN:

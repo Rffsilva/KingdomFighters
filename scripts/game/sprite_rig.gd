@@ -129,6 +129,8 @@ extends Resource
 @export var dangling := {}
 ## How far below the feet (px) a dangling chain may hang: the floor.
 @export var chain_floor := 2.0
+## How much a link resting on the floor is held back from sliding (0 to 1).
+@export var chain_floor_friction := 0.6
 
 @export_group("Books")
 ## Weapons held like a book, not swung (tomes, scrolls), by weapon id: drawn

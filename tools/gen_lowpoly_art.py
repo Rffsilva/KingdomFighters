@@ -27,6 +27,15 @@ def standing():
 
 
 ANCHOR_Z = {"legs": 0, "body": H.HIP_Z, "head": H.NECK_Z}
+# How much wider and deeper than modeled each part is drawn (the user,
+# 2026-10-22: "make them 30% more bulkier"); heights are unchanged. The rig's
+# shoulder_half_width matches H.SHOULDER_X * BULK["body"].
+BULK = {"legs": 1.3, "body": 1.3, "head": 1.0, "arm": 1.3}
+
+
+def bulk(name, mesh):
+    k = BULK[name]
+    return mesh.scale(k, k, 1.0)
 SIZE = {"legs": H.LEGS, "body": H.BODY, "head": H.HEAD}
 
 
@@ -36,16 +45,16 @@ def render_part(part, mesh, d, holds=None):
     w, h, drop = SIZE[part]
     z = ANCHOR_Z[part]
     holds = holds if holds is not None else standing()
-    full = mesh.move(0, 0, -z)
+    full = bulk(part, mesh).move(0, 0, -z)
     for name, other in holds.items():
         if other is not None:
-            full = full + other.move(0, 0, -z).holdout()
+            full = full + bulk(name, other).move(0, 0, -z).holdout()
     return render(full, (w, h), (w / 2, h - drop), YAW[d])
 
 
 def render_arm(mesh):
     w, h, _ = H.ARM
-    return render(mesh, (w, h), (w / 2, 2), flat=True)
+    return render(bulk("arm", mesh), (w, h), (w / 2, 2), flat=True)
 
 
 def save(img, *parts):
