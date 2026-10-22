@@ -349,15 +349,22 @@ def _sun(center, r, color, rays=8, thick=2.0, glow=False):
 
 
 def sunward_seal():
-    m = shaft(1, -12, 2.2, IVORY)
-    m += shaft(-11, -14, 3.2, GOLD, 8)
-    c = -32
-    disc = [(17 * math.cos(2 * math.pi * k / 14), c + 19 * math.sin(2 * math.pi * k / 14)) for k in range(14)]
-    m += slab(disc, 4.0, GOLD, axis="y", inset=0.15)
-    face = [(13 * math.cos(2 * math.pi * k / 14), c + 15 * math.sin(2 * math.pi * k / 14)) for k in range(14)]
-    m += slab(face, 4.6, IVORY, axis="y", inset=0.0)
-    m += _sun((0, 1.0, c), 9.0, GOLD, thick=4.6)
-    m += sphere((0, 2.6, c), 2.6, 6, 2, DAWN, glow=True)
+    """A golden ankh held by its middle (the rig's `books`: upright, the
+    crossbar in the hand), a sun gem glowing where the arms cross; centered
+    on the crossbar."""
+    # The loop: a teardrop from the crossbar, narrow at its foot.
+    pts = []
+    for k in range(19):
+        a = 2 * math.pi * k / 18
+        pts.append((7.0 * math.sin(a) * (0.55 + 0.45 * (1 - math.cos(a)) / 2), 0, 2 + 9 * (1 - math.cos(a))))
+    m = tube(pts, [2.0] * len(pts), 6, GOLD)
+    m += tube([(-13, 0, 0), (13, 0, 0)], [2.6, 2.6], 6, GOLD)
+    m += cone((-13, 0, 0), (-16, 0, 0), 3.0, 6, GOLD_DARK) + cone((13, 0, 0), (16, 0, 0), 3.0, 6, GOLD_DARK)
+    m += tube([(0, 0, 1), (0, 0, -24)], [2.8, 3.6], 6, GOLD)
+    m += cone((0, 0, -24), (0, 0, -27), 4.2, 6, GOLD_DARK)
+    m += box((0, 0, -10), (5, 4.6, 1.4), GOLD_DARK) + box((0, 0, -17), (5.8, 5, 1.4), GOLD_DARK)
+    m += _sun((0, 2.6, 0), 6.0, DAWN, rays=8, thick=1.2, glow=True)
+    m += sphere((0, 3.6, 0), 2.2, 6, 2, IVORY, glow=True)
     return m
 
 
@@ -532,7 +539,7 @@ WEAPONS = {
     "wand": (wand, (18, 50), False),
     "catalyst": (catalyst, (36, 46), False),
     "last_rite_sceptre": (last_rite_sceptre, (32, 107), False),
-    "sunward_seal": (sunward_seal, (40, 53), False),
+    "sunward_seal": (sunward_seal, (44, 68), True),
     "penitent_lash": (penitent_lash, (12, 20), False),
     "censer_flail": (censer_flail, (12, 20), False),
     "dawnfist_wraps": (dawnfist_wraps, (28, 30), False),
@@ -547,7 +554,7 @@ WEAPONS = {
 
 
 # Held like books (the rig's `books`): centered, upright, facing the viewer.
-BOOKS = ("litany_scroll", "codex_of_ages")
+BOOKS = ("litany_scroll", "codex_of_ages", "sunward_seal")
 
 # Heads of dangling weapons (head.png, centered on the chain's end).
 HEADS = {"censer_flail": (censer_head, (30, 32))}

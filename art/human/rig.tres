@@ -826,5 +826,6 @@ kick_foot_color = Color(0.227, 0.173, 0.149, 1)
 off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve"])
 books = {
 &"codex_of_ages": {"anchor": Vector2(0.5, 0.85), "guard": Vector3(0.75, 0.3, 0.05), "both_hands": true},
-&"litany_scroll": {"anchor": Vector2(0.5, 0.19), "guard": Vector3(0.75, 0.25, 0.2)}
+&"litany_scroll": {"anchor": Vector2(0.5, 0.19), "guard": Vector3(0.75, 0.25, 0.2)},
+&"sunward_seal": {"anchor": Vector2(0.5, 0.57), "guard": Vector3(0.7, 0.3, 0.1)}
 }
