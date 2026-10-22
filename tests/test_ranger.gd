@@ -223,7 +223,8 @@ func test_ranger_preset_build() -> void:
 		_check(v % 5 == 0, "stats go in steps of 5")
 	_check(RANGER.precision > RANGER.dexterity and RANGER.dexterity > RANGER.endurance
 		and RANGER.endurance > 0, "Precision first, then Dexterity, then some Endurance")
-	_check(RANGER.weapon == KNIVES and RANGER.off_hand == CROSSBOW, "set 1: the Throwing Knives and the Crossbow")
+	_check(RANGER.weapon == CROSSBOW and RANGER.off_hand == KNIVES,
+		"set 1: the Crossbow, and the Throwing Knives (improved parry) in the left hand")
 	_check(RANGER.weapon_2 == RECURVE and RANGER.off_hand_2 == null, "set 2: the Galewing Recurve")
 	_check(RANGER.equip_weight() <= r.carry_capacity(RANGER), "carries its gear (%d / %d)"
 		% [RANGER.equip_weight(), r.carry_capacity(RANGER)])

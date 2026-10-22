@@ -28,10 +28,11 @@ const TABARD: ArmorData = preload("res://data/armor/templar/templar_tabard.tres"
 const GREAVES: ArmorData = preload("res://data/armor/templar/templar_greaves.tres")
 const RULES := preload("res://scripts/sim/stat_rules.gd")
 
-## The Skills the tests press, slot by slot: the Crusader's original loadout, so
-## each Skill keeps a button whatever the preset equips now (the preset's own
-## picks are checked by the sets test).
+## The weapons and Skills the tests press, slot by slot: the Crusader's original
+## loadout (the Flails on set 1), so each Skill keeps a button whatever the
+## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
+	"weapon": FLAIL, "off_hand": FLAIL, "weapon_2": STAR, "off_hand_2": null,
 	"specials": [preload("res://data/specials/burning_charge.tres"), preload("res://data/specials/censer_storm.tres"), preload("res://data/specials/hallowed_embers.tres")],
 	"supers": [preload("res://data/supers/zealots_fury.tres"), preload("res://data/supers/aegis_of_flame.tres")],
 	"ultimate": preload("res://data/supers/crusade.tres"),
@@ -208,8 +209,8 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 	_check(CRUSADER.stat_points_spent() == 145, "145 stat points (got %d)" % CRUSADER.stat_points_spent())
 	_check(CRUSADER.strength == 50 and CRUSADER.spirit == 50 and CRUSADER.intelligence == 0
 		and CRUSADER.precision == 0, "a Strength / Spirit build")
-	_check(CRUSADER.weapon == FLAIL and CRUSADER.off_hand == FLAIL and CRUSADER.weapon_2 == STAR
-		and CRUSADER.off_hand_2 == null, "two Censer Flails, then Dawnbreaker")
+	_check(CRUSADER.weapon == STAR and CRUSADER.off_hand == null and CRUSADER.weapon_2 == FLAIL
+		and CRUSADER.off_hand_2 == FLAIL, "Dawnbreaker, then two Censer Flails")
 	_check(CRUSADER.learned_specials.size() == 10 and CRUSADER.learned_supers.size() == 6
 		and CRUSADER.learned_ultimates.size() == 3, "10 Specials, 6 Supers and 3 Ultimates learned")
 	var learned := CRUSADER.learned_specials + CRUSADER.learned_supers + CRUSADER.learned_ultimates
@@ -245,14 +246,14 @@ func test_crusader_sets_use_their_skills() -> void:
 				_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY,
 					ActionData.WeaponClass.NONE], "%s is Melee, Holy or Neutral" % a.display_name)
 	_check(all.size() == 12, "12 different Skills")
-	f.weapon_set = 0
+	f.weapon_set = 1
 	_check(_names(f.specials()) == ["Burning Charge", "Censer Storm", "Holy Pillar"]
 		and _names(f.supers()) == ["Zealot's Fury", "Earthsplitter"] and f.ultimate() == CRUSADE,
-		"set 1: the charging zealot, Crusade")
-	f.weapon_set = 1
+		"set 2: the charging zealot, Crusade")
+	f.weapon_set = 0
 	_check(_names(f.specials()) == ["Falling Star", "Hallowed Embers", "Heal"]
 		and _names(f.supers()) == ["Cleansing Fire", "Divine Verdict"] and f.ultimate() == PYRE,
-		"set 2: the burning templar, Pyre")
+		"set 1: the burning templar, Pyre")
 
 
 func test_crusader_is_in_the_catalog() -> void:

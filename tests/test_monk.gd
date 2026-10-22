@@ -190,8 +190,8 @@ func test_monk_preset_is_a_level_30_monk() -> void:
 	_check(MONK.strength == 0 and MONK.intelligence == 0, "no Strength or Intelligence")
 	for stat in ["strength", "intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight"]:
 		_check(int(MONK.get(stat)) % 5 == 0, "%s in steps of 5" % stat)
-	_check(MONK.weapon == WRAPS and MONK.off_hand == WRAPS, "set 1: a Dawnfist Wraps in each hand")
-	_check(MONK.weapon_2 == SCYTHE and SCYTHE.two_handed and MONK.off_hand_2 == null, "set 2: the Windreaper")
+	_check(MONK.weapon == SCYTHE and SCYTHE.two_handed and MONK.off_hand == null, "set 1: the Windreaper")
+	_check(MONK.weapon_2 == WRAPS and MONK.off_hand_2 == WRAPS, "set 2: a Dawnfist Wraps in each hand")
 	_check(MONK.learned_specials.size() == 10 and MONK.learned_supers.size() == 6
 		and MONK.learned_ultimates.size() == 3, "10 Specials, 6 Supers and 3 Ultimates learned")
 	var learned := MONK.learned_specials + MONK.learned_supers + MONK.learned_ultimates
@@ -201,7 +201,7 @@ func test_monk_preset_is_a_level_30_monk() -> void:
 	for a in learned:
 		_check(a.requirements_met(MONK) and not a.requirements().is_empty(),
 			"the Monk meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
-	_check(MONK.specials[0] == LIGHTNING_DASH and MONK.ultimate == THUNDER_GOD,
+	_check(MONK.specials_2[0] == LIGHTNING_DASH and MONK.ultimate_2 == THUNDER_GOD,
 		"the Monk's built Skills: Lightning Dash and Thunder God")
 	_check(MONK.armor().size() == 4, "a full Pilgrim set")
 	_check(MONK.equip_weight() <= rules.carry_capacity(MONK), "carries its gear (%d / %d)"
@@ -213,6 +213,7 @@ func test_monk_sets_use_only_their_skills_types() -> void:
 	var sim := _sim(MONK.weapon, MONK.off_hand, 400)
 	var f := sim.fighters[0]
 	f.stats.weapon_2 = MONK.weapon_2
+	f.stats.off_hand_2 = MONK.off_hand_2
 	var all := {}
 	for set in 2:
 		f.weapon_set = set

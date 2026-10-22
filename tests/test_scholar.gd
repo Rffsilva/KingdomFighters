@@ -174,8 +174,8 @@ func test_scholar_preset() -> void:
 	_check(p.display_name == "Scholar" and p.level == 30, "a level 30 Scholar")
 	_check(p.stat_points_spent() == 145, "145 stat points (got %d)" % p.stat_points_spent())
 	_check(p.intelligence == 60 and p.spirit == 60 and p.endurance == 25, "Int 60, Spirit 60, Endurance 25")
-	_check(p.weapon == SCROLL and p.off_hand == SCROLL, "set 1: a Litany Scroll in each hand")
-	_check(p.weapon_2 == CODEX and CODEX.two_handed, "set 2: the two-handed Codex of Ages")
+	_check(p.weapon == CODEX and CODEX.two_handed and p.off_hand == null, "set 1: the two-handed Codex of Ages")
+	_check(p.weapon_2 == SCROLL and p.off_hand_2 == SCROLL, "set 2: a Litany Scroll in each hand")
 	var sim := _sim(null, null, Vector2i(400, 0))
 	var f := sim.fighters[0]
 	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",

@@ -31,10 +31,11 @@ const COAT: ArmorData = preload("res://data/armor/shadowweave/chest.tres")
 const LEGGINGS: ArmorData = preload("res://data/armor/shadowweave/pants.tres")
 const BAR := 100 * 1000
 
-## The Skills the tests press, slot by slot: the Assassin's original loadout, so
-## each Skill keeps a button whatever the preset equips now (the preset's own
-## picks are checked by the sets test).
+## The weapons and Skills the tests press, slot by slot: the Assassin's original
+## loadout (the Krises on set 1), so each Skill keeps a button whatever the
+## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
+	"weapon": KRIS, "off_hand": KRIS, "weapon_2": SPELLBLADE, "off_hand_2": null,
 	"specials": [preload("res://data/specials/rime_knife.tres"), preload("res://data/specials/shadow_step.tres"), preload("res://data/specials/hoarfrost_sigil.tres")],
 	"supers": [preload("res://data/supers/frost_flurry.tres"), preload("res://data/supers/hail_of_knives.tres")],
 	"ultimate": preload("res://data/supers/absolute_zero.tres"),
@@ -233,8 +234,8 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 		"Intelligence and Precision first, real Dexterity")
 	for stat in [p.strength, p.intelligence, p.precision, p.spirit, p.dexterity, p.endurance, p.carry_weight]:
 		_check(stat % 5 == 0, "stats in steps of 5")
-	_check(p.weapon == KRIS and p.off_hand == KRIS, "set 1: a Rimeblood Kris in each hand")
-	_check(p.weapon_2 == SPELLBLADE and p.off_hand_2 == null, "set 2: the Gloamfrost Spellblade")
+	_check(p.weapon == SPELLBLADE and p.off_hand == null, "set 1: the Gloamfrost Spellblade")
+	_check(p.weapon_2 == KRIS and p.off_hand_2 == KRIS, "set 2: a Rimeblood Kris in each hand")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
 		"10 Specials, 6 Supers, 3 Ultimates learned")
 	var learned := p.learned_specials + p.learned_supers + p.learned_ultimates
@@ -252,7 +253,7 @@ func test_assassin_skills_fit_their_weapon_sets() -> void:
 	var p := ASSASSIN
 	var learned := p.learned_specials + p.learned_supers + p.learned_ultimates
 	for set in 2:
-		var weapons: Array = [p.weapon, p.off_hand] if set == 0 else [p.weapon_2]
+		var weapons: Array = p.held_weapons(set, null)
 		var skills: Array = p.specials_of(set) + p.supers_of(set) + [p.ultimate_of(set)]
 		_check(skills.size() == 6 and not skills.has(null), "set %d has 3 Specials, 2 Supers and an Ultimate" % (set + 1))
 		for a in skills:

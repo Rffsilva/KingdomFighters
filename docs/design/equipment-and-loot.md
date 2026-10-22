@@ -263,7 +263,7 @@ The Ranger preset's off hand and the first Crossbow: it builds the family's move
 | Heavy Bolt (RT) | 16 / 2 / 22 | 20 | 23 | 30 / 14 | Bolt 1000 px/s, 32 frames (533 px), radius 8; melee 48 | Push 36 |
 | Crossbow Parry (LT) | 3 / 9 / 7 | 10 | | | | |
 
-**Knives and crossbow** (the Ranger's set 1: Throwing Knives main hand, Crossbow off hand): Flick Knife → Snap Bolt → Spinning Hurl (the knife's hitstun 16 covers the bolt's SF 8; the bolt's 22 covers the hurl's SF 16). The other way round (Crossbow main, Knives off) also combos: Stock Swipe → Knife Fan → Heavy Bolt (14 covers 11; 22 covers 16). From the off hand the Snap Bolt combos with every one-handed main hand built so far (War Hammer: 22 vs 20 + 2).
+**Knives and crossbow**: Throwing Knives main hand, Crossbow off hand: Flick Knife → Snap Bolt → Spinning Hurl (the knife's hitstun 16 covers the bolt's SF 8; the bolt's 22 covers the hurl's SF 16). The other way round (Crossbow main, Knives off: the Ranger's set 1 since 2026-10-22, so the improved parry is in the left hand) also combos: Stock Swipe → Knife Fan → Heavy Bolt (14 covers 11; 22 covers 16). From the off hand the Snap Bolt combos with every one-handed main hand built so far (War Hammer: 22 vs 20 + 2).
 
 ### Galewing Recurve (Ranged, two-handed)
 The Ranger preset's second set: a pale ash recurve with a teal grip and white feather charms. **Reuses the Hunting Bow's moves** (the Bows' move set: Quick Shot, Aimed Shot, Power Shot, Bow Parry) at the table's base damage **18** (the Hunting Bow keeps its old 10 until the retune, so the Recurve hits 80% harder).

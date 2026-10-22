@@ -3889,9 +3889,23 @@ func test_presets_can_use_all_their_skills() -> void:
 		for a in p.specials + p.specials_2 + p.supers + p.supers_2 + [p.ultimate, p.ultimate_2]:
 			all[a] = true
 		_check(all.size() == 12, "%s has 12 different Skills" % p.display_name)
-		_check(p.main_hand(0) and p.off_hand_of(0) and not p.main_hand(0).two_handed
-			and not p.off_hand_of(0).two_handed, "%s: set 1 is two one-handed weapons" % p.display_name)
-		_check(p.main_hand(1) and p.main_hand(1).two_handed, "%s: set 2 is a two-handed weapon" % p.display_name)
+		# Pure archetypes start dual wielding with the defensive weapon in the
+		# left (off) hand; hybrids start with their two-handed weapon.
+		var hybrid := p.display_name in HYBRID_PRESETS
+		var dual := 1 if hybrid else 0
+		_check(p.main_hand(dual) and p.off_hand_of(dual) and not p.main_hand(dual).two_handed
+			and not p.off_hand_of(dual).two_handed, "%s: set %d is two one-handed weapons" % [p.display_name, dual + 1])
+		_check(p.main_hand(1 - dual) and p.main_hand(1 - dual).two_handed,
+			"%s: set %d is a two-handed weapon" % [p.display_name, 2 - dual])
+		if not hybrid:
+			var guard := p.off_hand.defense
+			var main_guard := p.weapon.defense
+			_check(guard.kind == ActionData.Kind.BLOCK or guard.active > main_guard.active,
+				"%s: the defensive weapon is in the left hand" % p.display_name)
+
+
+## The hybrid archetypes' presets (two combat stats); the rest are pure.
+const HYBRID_PRESETS := ["Gladiator", "Crusader", "Druid", "Assassin", "Scholar", "Monk"]
 
 
 func test_barbarian_is_the_first_preset() -> void:

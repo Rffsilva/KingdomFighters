@@ -183,8 +183,8 @@ func test_gladiator_preset_is_a_level_30_build() -> void:
 	_check(p.display_name == "Gladiator" and p.level == 30, "a level 30 Gladiator")
 	_check(p.stat_points_spent() == 145, "145 stat points (%d)" % p.stat_points_spent())
 	_check(p.strength >= p.precision and p.strength - p.precision <= 10, "Strength and Precision roughly balanced")
-	_check(p.weapon == AXE and p.off_hand == AXE and p.weapon_2 == HALBERD and p.off_hand_2 == null,
-		"set 1 two Bloodsand Axes, set 2 the Colosseum Halberd")
+	_check(p.weapon == HALBERD and p.off_hand == null and p.weapon_2 == AXE and p.off_hand_2 == AXE,
+		"set 1 the Colosseum Halberd, set 2 two Bloodsand Axes")
 	_check(CATALOG.presets.has(p), "in the Presets tab")
 	_check(p.helm == ARMOR[0] and p.gloves == ARMOR[1] and p.chest == ARMOR[2] and p.pants == ARMOR[3],
 		"wears the arena set")
@@ -200,11 +200,11 @@ func test_gladiator_preset_is_a_level_30_build() -> void:
 
 func test_gladiator_sets_use_their_skills() -> void:
 	var p := GLADIATOR
-	_check(_names(p.specials) == ["Hurled Hatchet", "Cyclone Slash", "Lunge"] and p.supers == [WHIRLWIND, AXE_STORM]
-		and p.ultimate == EXECUTION, "set 1: the arena showman")
-	_check(p.specials_2 == [REAPING_HOOK, CRIMSON_GASH, CROWDS_ROAR]
-		and _names(p.supers_2) == ["Impaler", "Earthsplitter"] and p.ultimate_2 == POLLICE_VERSO,
-		"set 2: the halberdier executioner")
+	_check(p.specials == [REAPING_HOOK, CRIMSON_GASH, CROWDS_ROAR]
+		and _names(p.supers) == ["Impaler", "Earthsplitter"] and p.ultimate == POLLICE_VERSO,
+		"set 1: the halberdier executioner")
+	_check(_names(p.specials_2) == ["Hurled Hatchet", "Cyclone Slash", "Lunge"] and p.supers_2 == [WHIRLWIND, AXE_STORM]
+		and p.ultimate_2 == EXECUTION, "set 2: the arena showman")
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(p, Vector2i(0, 0), 0)
 	var f := sim.fighters[0]
