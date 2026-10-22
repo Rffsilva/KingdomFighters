@@ -22,7 +22,7 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 - **Every Special, Super and Ultimate has stat requirements** (`requires_*`, see [archetypes.md](../design/soft-classes/archetypes.md#requirement-tiers) for the tiers). Shown, not enforced by the sim yet.
 
 ## Combo rules to check
-- **Gatlings combo by themselves** since 2026-10-21: after a hit the next attack skips its SF (`SimConfig.gatling_skips_startup`), so hitstun only has to outlast the hit freeze. The old rule still matters for blocked chains, links and with the option off: `hitstun ≥ next attack's startup + 2` (light → medium, medium → heavy). Fists: light hitstun 10 vs medium SF 8. Club: medium hitstun 26 vs heavy SF 22. Spear: medium hitstun 26 vs heavy SF 23 (the tightest).
+- **Gatlings must combo.** After a weapon attack hits, the next attack in the chain must land before hitstun ends: `hitstun ≥ next attack's startup + 2` (light → medium, medium → heavy). Fists: light hitstun 10 vs medium SF 8. Club: medium hitstun 26 vs heavy SF 22. Spear: medium hitstun 26 vs heavy SF 23 (the tightest).
 - **Heavy → Special cancel.** A heavy's hitstun should be longer than the SF of most Specials (Fists heavy hitstun 32: covers Fireball 14, Dragon Punch 3).
 - **Supers after a heavy.** A melee Super should combo after a heavy hit: its SF stays under the heavy's hitstun.
 - **Frame advantage**: after a hit, the attacker recovers `active - 1 + recovery` frames after the first active frame, the target `hitstun` frames after it (hitstop freezes both, so it cancels out). Advantage on hit ≈ `hitstun - (active - 1 + recovery)`, on parry ≈ `blockstun - (active - 1 + recovery)` (the parrier is held in the attack's blockstun). A move at −N can be punished by any attack with SF < N that reaches.
@@ -296,7 +296,6 @@ The Ritual Daggers are the fastest family (light SF and RF below the Fists'): th
 - Before the rework (6 rounds per matchup): duel win rates from **2%** (Greatmaul) to **86%** (Silverthorn Rapier): every weapon dealt about the same percent per button whatever its speed, so fast weapons (Fists, Rapier, Rimeblood Kris, Dawnfist Wraps) out-damaged slow ones (Greatmaul, War Hammer, Dawnbreaker, Penitent's Lash) two to one per frame.
 - After (8 rounds per matchup): **41%** (Catalyst) to **56%** (Gloamfrost Spellblade, Silverthorn Rapier). Mob pack: 6 s (Sacred Mace, Censer Flail, Dawnbreaker: area heavies) to 32 s (Spear): area weapons clear crowds, duelists don't, as intended.
 - Presets (`balance_sim.gd -- 20 passive=0`, with their Skills): set 1 from 8–80% to 6–78%, set 2 from 20–80% to 16–82%, mean rounds 38 s to 35 s, gauge 4.9 to 4.7 bars a round. The presets' gaps come from their Skills and armor, not their weapons: the Wizard and Assassin are still at the bottom of set 1, the Cleric of set 2.
-- With gatlings skipping the SF after a hit (2026-10-21, same day): slow weapons gained most (their slow mediums and heavies now chain for free), so two small damage passes followed (×0.9 to ×1.15 per move set). Weapon-only duels **42%** (Wasp Hand Crossbow) to **61%** (Silverthorn Rapier), rounds 70 s to 63 s. Presets: set 1 3–78%, set 2 18–82%, mean rounds 32 s and 33 s, gauge 4.6 and 5.5 bars a round; the Wizard drops to 3% on set 1.
 
 ## Specials
 
