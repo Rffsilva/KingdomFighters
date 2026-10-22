@@ -28,9 +28,9 @@ def standing():
 
 ANCHOR_Z = {"legs": 0, "body": H.HIP_Z, "head": H.NECK_Z}
 # How much wider and deeper than modeled each part is drawn (the user,
-# 2026-10-22: "make them 30% more bulkier"); heights are unchanged. The rig's
+# 2026-10-22: "make them 30% more bulkier", then "50% up from the original"); heights are unchanged. The rig's
 # shoulder_half_width matches H.SHOULDER_X * BULK["body"].
-BULK = {"legs": 1.3, "body": 1.3, "head": 1.0, "arm": 1.3}
+BULK = {"legs": 1.5, "body": 1.5, "head": 1.0, "arm": 1.5}
 
 
 def bulk(name, mesh):
