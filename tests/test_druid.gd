@@ -30,10 +30,11 @@ const GLOVES: ArmorData = preload("res://data/armor/barkhide/rootbound_gloves.tr
 const HAUBERK: ArmorData = preload("res://data/armor/barkhide/barkhide_hauberk.tres")
 const LEGGINGS: ArmorData = preload("res://data/armor/barkhide/mossweave_leggings.tres")
 
-## The Skills the tests press, slot by slot: the Druid's original loadout, so
-## each Skill keeps a button whatever the preset equips now (the preset's own
-## picks are checked by the sets test).
+## The weapons and Skills the tests press, slot by slot: the Druid's original
+## loadout (the cudgels on set 1), so each Skill keeps a button whatever the
+## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
+	"weapon": CUDGEL, "off_hand": CUDGEL, "weapon_2": ELDERTHORN, "off_hand_2": null,
 	"specials": [preload("res://data/specials/thorn_lash.tres"), preload("res://data/specials/entangling_roots.tres"), preload("res://data/specials/briar_ward.tres")],
 	"supers": [preload("res://data/supers/bear_form.tres"), preload("res://data/supers/strangling_briars.tres")],
 	"ultimate": preload("res://data/supers/wrath_of_the_wild.tres"),
@@ -173,8 +174,8 @@ func test_druid_preset_is_a_level_30_strength_intelligence_build() -> void:
 	_check(DRUID.stat_points_spent() == 145, "145 stat points (got %d)" % DRUID.stat_points_spent())
 	_check(DRUID.strength == 50 and DRUID.intelligence == 50 and DRUID.endurance == 30 and DRUID.dexterity == 15,
 		"Strength and Intelligence 50, Endurance 30, Dexterity 15")
-	_check(DRUID.weapon == CUDGEL and DRUID.off_hand == CUDGEL, "set 1: two Thornroot Cudgels")
-	_check(DRUID.weapon_2 == ELDERTHORN and DRUID.off_hand_2 == null, "set 2: the Elderthorn Spear")
+	_check(DRUID.weapon == ELDERTHORN and DRUID.off_hand == null, "set 1: the Elderthorn Spear")
+	_check(DRUID.weapon_2 == CUDGEL and DRUID.off_hand_2 == CUDGEL, "set 2: two Thornroot Cudgels")
 	_check(DRUID.helm == CROWN and DRUID.gloves == GLOVES and DRUID.chest == HAUBERK and DRUID.pants == LEGGINGS,
 		"wears the Barkhide set")
 	var learned := DRUID.learned_specials + DRUID.learned_supers + DRUID.learned_ultimates
@@ -199,11 +200,11 @@ func test_druid_sets_use_their_own_skills() -> void:
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
 			_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC,
 				ActionData.WeaponClass.NONE], "%s is a Druid type (Melee, Magic or Neutral)" % a.display_name)
-	_check(_names(DRUID.specials) == ["Entangling Roots", "Blightspore", "Earthquake"]
-		and _names(DRUID.specials_2) == ["Feral Pounce", "Boulder Toss", "Briar Ward"],
+	_check(_names(DRUID.specials_2) == ["Entangling Roots", "Blightspore", "Earthquake"]
+		and _names(DRUID.specials) == ["Feral Pounce", "Boulder Toss", "Briar Ward"],
 		"roots, blight and quakes on the cudgels; pounces, boulders and briars on the spear")
-	_check(DRUID.supers == [STAMPEDE, BRIARS] and DRUID.supers_2 == [BEAR_FORM, IMPALER], "the Supers of each set")
-	_check(DRUID.ultimate == WRATH and DRUID.ultimate_2 == PRIMAL_HUNT, "the Ultimate of each set")
+	_check(DRUID.supers_2 == [STAMPEDE, BRIARS] and DRUID.supers == [BEAR_FORM, IMPALER], "the Supers of each set")
+	_check(DRUID.ultimate_2 == WRATH and DRUID.ultimate == PRIMAL_HUNT, "the Ultimate of each set")
 
 
 # --- Weapons ---
