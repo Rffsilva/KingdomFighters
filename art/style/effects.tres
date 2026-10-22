@@ -463,7 +463,7 @@ projectile_shapes = {
 &"force_palm": &"palm", &"ki_wave": &"ki", &"thunder_clap": &"clap", &"lions_roar": &"roar",
 &"spirit_cannon": &"beam",
 &"kestrel_knives_light": &"knife",
-&"kestrel_knives_medium": &"crescent",
+&"kestrel_knives_medium": &"twin_knife",
 &"kestrel_knives_heavy": &"knife",
 &"skirmish_throw": &"knife",
 &"counter_shot": &"arrow",

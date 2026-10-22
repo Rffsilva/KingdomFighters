@@ -308,7 +308,7 @@ func test_knives_stats_and_moves() -> void:
 			_check(a.startup > prev.startup and a.recovery > prev.recovery, "%s is more committal" % a.display_name)
 			_check(KNIVES.attack_damage(a) > KNIVES.attack_damage(prev), "%s hits harder" % a.display_name)
 	_check(KNIVES.medium_attack.projectile.radius > 2 * KNIVES.light_attack.projectile.radius,
-		"the fan is much wider than a single knife")
+		"the twin knives cover much more width than a single knife")
 	_check(KNIVES.heavy_attack.push_distance > 2 * KNIVES.medium_attack.push_distance, "the heavy knocks back")
 	# Precision scales its damage.
 	var sim := _sim(KNIVES, null, 10)

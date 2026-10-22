@@ -27,7 +27,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 | Kind | Built weapon (its files are the kind's move set) | Light / medium / heavy |
 |---|---|---|
-| Throwing knives | Kestrel Throwing Knives, `data/weapons/kestrel_knives/` | Flick Knife, Knife Fan (wide), Spinning Hurl (knocks back) |
+| Throwing knives | Kestrel Throwing Knives, `data/weapons/kestrel_knives/` | Flick Knife, Twin Knives (two side by side, wide), Spinning Hurl (knocks back) |
 | Shurikens | Ironleaf Shuriken, `data/weapons/ironleaf_shuriken/` | Flick Star (SF 5), Star Volley, Great Shuriken |
 | Chakrams | Moonring Chakram, `data/weapons/moonring_chakram/` | Ring Toss, Wide Arc, Reaping Ring (wide, slow, 3 AF) |
 | Kunai | Nightfang Kunai, `data/weapons/nightfang_kunai/` | Kunai Stab (melee, steps in), Kunai Throw, Chain Kunai (pulls in) |
@@ -37,7 +37,7 @@ A new Throwing Weapon picks its kind and reuses that kind's moves: point its fou
 ## Family notes
 
 - Its attacks are Ranged-typed: they unlock Ranged Skills, not Melee ones, and get no Strength flat bonus (that goes only to Melee weapons).
-- Projectile looks are per move (`projectile_shapes` in `art/style/effects.tres`): `knife` for knives and kunai, `crescent` for the knife fan, `shuriken` and `chakram` for those kinds.
+- Projectile looks are per move (`projectile_shapes` in `art/style/effects.tres`): `knife` for knives and kunai, `twin_knife` for the knives' medium, `shuriken` and `chakram` for those kinds.
 
 ## Steps
 

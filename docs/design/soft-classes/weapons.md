@@ -180,11 +180,11 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 - **Types**: Ranged. **One-handed**. **Base damage**: 15.
 - **Family** (decided 2026-10-21, the user: "throwing knifes, chakrams, shurikens and kunais. Since gladiators already throw halberds and axes"): **throwing knives, chakrams, shurikens and kunai**; no throwing axes or javelins (the Gladiator's Axes and Halberds are thrown already).
 - **Move set** (**Proposed**): **quick throws, shorter-flying than bows and crossbows**, every throw one projectile (one hit) with a melee hitbox at the button's range and no step-in; LT the **improved parry** 1 / 11 / 7 (decided 2026-10-21, see [combat.md](../combat.md#defense-parry-and-block-lt)). Unlike other families, **each kind has its own move set** (Claude's call, 2026-10-21, so the four throw differently):
-  - **Throwing knives**: the all-rounder. Light a flicked knife, medium a wide fan of blades, heavy a spinning hurl that knocks back.
+  - **Throwing knives**: the all-rounder. Light a flicked knife, medium two knives thrown side by side (one wide hit, changed from a fan of blades 2026-10-22), heavy a spinning hurl that knocks back.
   - **Shurikens**: the fastest and lightest. Small, quick stars (light SF 5), a big shuriken for the heavy.
   - **Chakrams**: slow and wide. Rings with the widest projectiles (radius 14 / 22 / 30), 3 active frames, the most damage and knockback, short flights.
   - **Kunai**: a stab and a chain. The light is a melee stab that steps in, the medium a long fast throw, the heavy a chained kunai that **pulls the target in**.
-- **Built** (2026-10-21): **Kestrel Throwing Knives** (the Ranger preset; Flick Knife, Knife Fan, Spinning Hurl, Improved Parry in `data/weapons/kestrel_knives/`), **Ironleaf Shuriken** (Flick Star, Star Volley, Great Shuriken; weight 2), **Moonring Chakram** (Ring Toss, Wide Arc, Reaping Ring; weight 4), **Nightfang Kunai** (Kunai Stab, Kunai Throw, Chain Kunai; weight 3).
+- **Built** (2026-10-21): **Kestrel Throwing Knives** (the Ranger preset; Flick Knife, Twin Knives, Spinning Hurl, Improved Parry in `data/weapons/kestrel_knives/`), **Ironleaf Shuriken** (Flick Star, Star Volley, Great Shuriken; weight 2), **Moonring Chakram** (Ring Toss, Wide Arc, Reaping Ring; weight 4), **Nightfang Kunai** (Kunai Stab, Kunai Throw, Chain Kunai; weight 3).
 
 **Bows**
 - **Types**: Ranged. **Two-handed**. **Base damage**: 18.
