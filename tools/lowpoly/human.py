@@ -27,10 +27,10 @@ FIST_Z = -20.5      # the fist's center, down the arm from the shoulder
 # Canvases, in screen pixels: (width, height, drop), where `drop` is how far
 # the canvas reaches below its anchor (legs: the floor, body: the hips,
 # head: the neck, arm: none, its shoulder is at the top).
-LEGS = (60, 44, 6)
-BODY = (100, 74, 26)
+LEGS = (70, 44, 6)
+BODY = (116, 84, 26)
 HEAD = (84, 72, 8)
-ARM = (26, 30, 0)
+ARM = (32, 30, 0)
 
 # Directions drawn; W, SW and NW mirror E, SE and NE.
 DIRS = ["S", "SE", "E", "NE", "N"]

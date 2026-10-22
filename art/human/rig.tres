@@ -11,7 +11,7 @@ weapon_folder = "res://art/weapons"
 hip_height = 26
 neck_height = 55
 shoulder_height = 50
-shoulder_half_width = 20
+shoulder_half_width = 23
 arm_length = 24
 legs_drop = 6.0
 body_drop = 26.0
@@ -820,7 +820,7 @@ dangling = {
 "width": 3.6
 }
 }
-kick_width = 14.0
+kick_width = 16.0
 kick_leg_color = Color(0.31, 0.27, 0.278, 1)
 kick_foot_color = Color(0.227, 0.173, 0.149, 1)
 off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve"])
