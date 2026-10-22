@@ -43,9 +43,6 @@ var action_tick := 0
 ## The action frame whose movement was last applied, so a frame frozen by
 ## hitstop doesn't move twice.
 var moved_on_tick := -1
-## A gatling that skipped its SF (SimConfig.gatling_skips_startup): the next
-## share of its SF step-in still to apply, or -1 for none.
-var step_share := -1
 ## Leftover of a faster action speed (percent points), for the next skipped frame.
 var speed_carry := 0
 ## Unique number of the current action, across all fighters. Lets the AI
@@ -279,7 +276,6 @@ func clear_action() -> void:
 	contact = false
 	projectile_contact = false
 	moved_on_tick = -1
-	step_share = -1
 	rehit_tick = -1
 	connected_with.clear()
 	evaded_by.clear()

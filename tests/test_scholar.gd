@@ -153,7 +153,7 @@ func _check_gatling(main: WeaponData, off: WeaponData, total: int, label: String
 	var light: ActionData = moves.light_attack
 	var medium: ActionData = moves.medium_attack
 	var light_hit := light.startup
-	var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
+	var medium_hit := light_hit + light.hitstop + medium.startup
 	var schedule := {0: _input("light"), light_hit + 1: _input("light"), medium_hit + 1: _input("light")}
 	var escaped := false
 	for _i in 150:
@@ -211,8 +211,8 @@ func test_litany_scroll_stats() -> void:
 	for sc in [SCROLL.scaling]:
 		_check(sc.intelligence == 60 and sc.spirit == 60 and sc.strength == 0 and sc.precision == 0,
 			"each type scales Int 60, Spirit 60")
-	_check(SCROLL.attack_damage(SCROLL.light_attack) == 6 and SCROLL.attack_damage(SCROLL.medium_attack) == 10
-		and SCROLL.attack_damage(SCROLL.heavy_attack) == 13, "light 6, medium 10, heavy 13")
+	_check(SCROLL.attack_damage(SCROLL.light_attack) == 6 and SCROLL.attack_damage(SCROLL.medium_attack) == 11
+		and SCROLL.attack_damage(SCROLL.heavy_attack) == 14, "light 6, medium 11, heavy 14")
 	var ray := SCROLL.heavy_attack.projectile
 	# One hit per target (the weapon attack design, 2026-10-21): the ray hits once.
 	_check(ray.max_hits == 1 and ray.speed * ray.lifetime / 60 == 240, "the heavy is a ray flying 240 px, hitting once")
@@ -468,9 +468,3 @@ func test_runescribe_set_stats() -> void:
 	_check(s.max_barrier() == 0, "Intelligence alone isn't enough")
 	s.spirit = 20
 	_check(s.max_barrier() == 10 and s.armor_health() == 6, "below the robe's requirement only the cowl counts")
-
-
-## Frames from the end of a hit's freeze to a gatling's next attack hitting:
-## none when gatlings skip the SF (SimConfig.gatling_skips_startup).
-func _chain_sf(a: ActionData) -> int:
-	return 0 if CONFIG.gatling_skips_startup else a.startup

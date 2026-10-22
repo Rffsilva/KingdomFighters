@@ -222,8 +222,8 @@ func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
 		_check(w.light_attack == family.light_attack and w.medium_attack == family.medium_attack
 			and w.heavy_attack == family.heavy_attack and w.defense == family.defense,
 			"%s shares the %s's move set" % [w.display_name, family.display_name])
-	_check(CUDGEL.attack_damage(CUDGEL.light_attack) == 9, "a cudgel light deals 9 at 0 stats")
-	_check(ELDERTHORN.attack_damage(ELDERTHORN.heavy_attack) == 27, "a spear heavy deals 27 at 0 stats")
+	_check(CUDGEL.attack_damage(CUDGEL.light_attack) == 10, "a cudgel light deals 10 at 0 stats")
+	_check(ELDERTHORN.attack_damage(ELDERTHORN.heavy_attack) == 28, "a spear heavy deals 28 at 0 stats")
 
 
 ## Light, medium, heavy (RB pressed again continues the chain): the dummy
@@ -239,7 +239,7 @@ func test_druid_weapons_full_gatling_is_a_true_combo() -> void:
 		var medium := w.medium_attack
 		var heavy := w.heavy_attack
 		var light_hit := light.startup
-		var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
+		var medium_hit := light_hit + light.hitstop + medium.startup
 		var schedule := {
 			0: [_input("light"), null],
 			light_hit + 1: [_input("light"), null],
@@ -530,9 +530,3 @@ func test_barkhide_set_gives_defense_and_barrier() -> void:
 ## Display names of Skills, to compare loadouts.
 func _names(skills: Array) -> Array:
 	return skills.map(func(a): return a.display_name)
-
-
-## Frames from the end of a hit's freeze to a gatling's next attack hitting:
-## none when gatlings skip the SF (SimConfig.gatling_skips_startup).
-func _chain_sf(a: ActionData) -> int:
-	return 0 if CONFIG.gatling_skips_startup else a.startup

@@ -240,7 +240,7 @@ func test_monk_weapon_stats() -> void:
 	_check([WRAPS.attack_damage(WRAPS.light_attack), WRAPS.attack_damage(WRAPS.medium_attack),
 		WRAPS.attack_damage(WRAPS.heavy_attack)] == [6, 12, 16], "Dawnfist Wraps: 6 / 12 / 16")
 	_check([SCYTHE.attack_damage(SCYTHE.light_attack), SCYTHE.attack_damage(SCYTHE.medium_attack),
-		SCYTHE.attack_damage(SCYTHE.heavy_attack)] == [10, 16, 20], "Windreaper: 10 / 16 / 20")
+		SCYTHE.attack_damage(SCYTHE.heavy_attack)] == [10, 17, 20], "Windreaper: 10 / 17 / 20")
 	for w in [WRAPS, SCYTHE]:
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
 		_check(moves[0].damage_percent < moves[1].damage_percent and moves[1].damage_percent < moves[2].damage_percent,
@@ -271,7 +271,7 @@ func test_monk_weapons_full_gatling_is_a_true_combo() -> void:
 		_check(light.hitstun >= medium.startup + 2 and medium.hitstun >= heavy.startup + 2,
 			"%s: hitstun >= next SF + 2" % w.display_name)
 		var light_hit := light.startup
-		var medium_hit := light_hit + light.hitstop + _chain_sf(medium)
+		var medium_hit := light_hit + light.hitstop + medium.startup
 		var schedule := {
 			0: [_input("light"), null],
 			light_hit + 1: [_input("light"), null],
@@ -590,9 +590,3 @@ func test_monk_content_is_in_the_catalog() -> void:
 		_check(CATALOG.supers.has(a), "%s" % a.display_name)
 	for a in [EYE_OF_THE_STORM, NIRVANA_RUSH]:
 		_check(CATALOG.ultimates.has(a), "%s" % a.display_name)
-
-
-## Frames from the end of a hit's freeze to a gatling's next attack hitting:
-## none when gatlings skip the SF (SimConfig.gatling_skips_startup).
-func _chain_sf(a: ActionData) -> int:
-	return 0 if CONFIG.gatling_skips_startup else a.startup

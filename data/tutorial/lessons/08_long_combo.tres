@@ -11,7 +11,7 @@ intro = "Chains and links join into longer combos: a chain that ends on the heav
 instruction = "Land 6 hits in one combo: press {light_attack} 3 times (light, medium, heavy), then {light_attack} 3 more times as the heavy ends."
 goal = 1
 min_combo = 6
-demo = Array[String](["10 light", "16 light", "26 light", "66 light", "76 light", "86 light"])
+demo = Array[String](["10 light", "16 light", "26 light", "86 light", "96 light", "112 light"])
 
 [resource]
 script = ExtResource("1")

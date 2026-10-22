@@ -10,7 +10,7 @@ The philosophy behind every weapon attack (light, medium and heavy) in Kingdom F
 - **Every attack has a joint (melee) hitbox**; ranged attacks also have a disjointed one (the projectile). **No enemy can be hit twice by the same weapon attack.** That keeps gatlings smooth and lets every weapon's melee hitbox damage a group of mobs. (Already the rule since 2026-10-16, see [combat.md](combat.md).)
 - **Reach**: lights reach at least **1 body length** on average, mediums **1.5**, heavies **2** (built 2026-10-17: 90, 135 and 180 px).
 - **Light, medium and heavy go up in SF and/or RF**: the stronger the attack, the more committal.
-- **A gatling cancels the RF and the SF** (the document: "we can make gatling cancel the RF and SF"; built 2026-10-21, the user picked it as its own change): after a hit, the next attack in the chain starts on its first AF frame, so every weapon can always chain light and medium whatever its frame data (see [combat.md](combat.md#combos-gatlings)).
+- **A gatling cancels the current attack's AF and RF, not the next attack's SF** (the document: "we can make gatling cancel the RF and SF"; skipping the SF was built on 2026-10-21 and taken out the same day, the user did not like it): the chained attack plays its whole SF, so each weapon's hitstun has to cover the next attack's SF (see [combat.md](combat.md#combos-gatlings)).
 
 ## The weapon attack star chart
 
