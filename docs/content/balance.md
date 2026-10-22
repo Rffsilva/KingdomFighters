@@ -208,7 +208,7 @@ The Illuminated Ray has a melee hitbox like every attack (since 2026-10-16; it w
 | Stamina, damage | 10, 60% | 11, 9 |
 | Hitstun / blockstun | 16 / 5 | 14 / 5 |
 | Reach, push, lock | 90, 6, 50 | 34, 6, 45 |
-| **Medium** SF / AF / RF | 11 / 2 / 14 (fan 234 px, radius 28) | 8 / 2 / 12 (bolt 450 px) |
+| **Medium** SF / AF / RF | 11 / 2 / 14 (two knives side by side, 234 px, radius 28) | 8 / 2 / 12 (bolt 450 px) |
 | Stamina, damage | 15, 100% | 14, 15 |
 | Hitstun / blockstun | 22 / 7 | 22 / 7 |
 | **Heavy** SF / AF / RF | 16 / 2 / 22 (knife 330 px) | 16 / 2 / 22 (bolt 533 px) |
@@ -216,7 +216,7 @@ The Illuminated Ray has a melee hitbox like every attack (since 2026-10-16; it w
 | Hitstun / blockstun | 30 / 12 | 30 / 14 |
 | **Parry** SF / AF / RF | 3 / 9 / 7 | 3 / 9 / 7 |
 
-The Throwing Knives (2026-10-21, replaced the Silverthorn Rapier) throw quicker than any bow or crossbow shot but fly shorter; the medium's fan is the widest weapon projectile, the heavy knocks back. Star chart: light 67, medium 76, heavy 92 (targets 62 / 78 / 88). Battle test (8 rounds per matchup): the first pass at 50 / 90 / 135% won **27%** of its weapon-only duels, so each throw got +10 points of damage (60 / 100 / 145%): **46%** (the rest 42% Wasp Hand Crossbow to 58% War Hammer), mob pack 16.5 s. The other Throwing Weapons (2026-10-21, own move sets; same test, 28 move sets): **Nightfang Kunai 55%**, **Ironleaf Shuriken 53%**, **Moonring Chakram 49%**, Kestrel Throwing Knives 45% (mob pack 23 s, 16 s, 15 s, 16.5 s); the rest 39% (Wasp Hand Crossbow, which lost a few points to the new weapons) to 57% (War Hammer). Star charts: Shuriken 66 / 77 / 92, Chakram 67 / 81 / 96, Kunai 60 / 79 / 95.
+The Throwing Knives (2026-10-21, replaced the Silverthorn Rapier) throw quicker than any bow or crossbow shot but fly shorter; the medium's pair of knives is the widest weapon projectile, the heavy knocks back. Star chart: light 67, medium 76, heavy 92 (targets 62 / 78 / 88). Battle test (8 rounds per matchup): the first pass at 50 / 90 / 135% won **27%** of its weapon-only duels, so each throw got +10 points of damage (60 / 100 / 145%): **46%** (the rest 42% Wasp Hand Crossbow to 58% War Hammer), mob pack 16.5 s. The other Throwing Weapons (2026-10-21, own move sets; same test, 28 move sets): **Nightfang Kunai 55%**, **Ironleaf Shuriken 53%**, **Moonring Chakram 49%**, Kestrel Throwing Knives 45% (mob pack 23 s, 16 s, 15 s, 16.5 s); the rest 39% (Wasp Hand Crossbow, which lost a few points to the new weapons) to 57% (War Hammer). Star charts: Shuriken 66 / 77 / 92, Chakram 67 / 81 / 96, Kunai 60 / 79 / 95.
 
 ### Cleric weapons (Holy, 2026-10-15, **Proposed**)
 

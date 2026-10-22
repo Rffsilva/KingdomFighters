@@ -8,6 +8,7 @@ extends SceneTree
 ##     Options: set=2 (each preset's second weapon set).
 ##   moves: one fighter's moves as a strip of frames, a row per move.
 ##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id>
+##     weapon=<id> (that weapon alone in the main hand, set 1)
 ##     frames=<n> per row, spread from the press to the end of the move.
 ##   arena: the arena as the game draws it, `preset` against the dummy,
 ##     `press` pressed and `ticks` ticks played after it (opponent=brigand
@@ -63,6 +64,11 @@ func _player(preset: String) -> FighterStats:
 			"specials", "supers", "ultimate", "specials_2", "supers_2", "ultimate_2", "strength",
 			"intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight", "level"]:
 		s.set(key, p.get(key))
+	# weapon=<id>: that weapon alone in the main hand (data/weapons/<id>/<id>.tres).
+	var weapon: String = args.get("weapon", "")
+	if weapon != "":
+		s.weapon = load("res://data/weapons/%s/%s.tres" % [weapon, weapon])
+		s.off_hand = null
 	# special=<id>: puts that Special in the first slot (data/specials/<id>.tres).
 	var special: String = args.get("special", "")
 	if special != "":

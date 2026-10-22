@@ -1050,6 +1050,13 @@ func _draw_flying(shape: StringName, c: Vector2, along: Vector2, r: float, color
 					_draw_knife(c + off, tip + off, hilt + off, side, r, colors, 0.6)
 			draw_line(c - along * r * 4.0, hilt, Color(colors[0], 0.45), 2.0)
 			_draw_knife(c, tip, hilt, side, r, colors, 1.0)
+		&"twin_knife":
+			# Two knives thrown side by side, spread across the projectile's width.
+			var kr := minf(r * 0.3, 8.0)
+			for k in 2:
+				var kc := c + side * (k * 2 - 1) * r * 0.6 - along * kr * k
+				draw_line(kc - along * kr * 4.0, kc - along * kr * 0.9, Color(colors[0], 0.45), 2.0)
+				_draw_knife(kc, kc + along * kr * 1.8, kc - along * kr * 0.9, side, kr, colors, 1.0)
 		&"axe":
 			# A hatchet spinning end over end.
 			var spin := age * 0.55
