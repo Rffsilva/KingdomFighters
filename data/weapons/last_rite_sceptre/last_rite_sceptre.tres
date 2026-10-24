@@ -14,7 +14,7 @@ spirit = 100
 [resource]
 script = ExtResource("1_script")
 id = &"last_rite_sceptre"
-damage = 12
+damage = 20
 weight = 5
 requirement = 15
 display_name = "Sceptre of the Last Rite"

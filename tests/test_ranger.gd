@@ -442,7 +442,7 @@ func test_knives_and_crossbow_off_hand_combos() -> void:
 
 func test_galewing_recurve_is_a_bow() -> void:
 	_check(RECURVE.types() == [ActionData.WeaponClass.RANGED] and RECURVE.two_handed, "two-handed, Ranged")
-	_check(RECURVE.damage == 18 and RECURVE.weight == 3, "base damage 18, weight 3")
+	_check(RECURVE.damage == 14 and RECURVE.weight == 3, "base damage 14, weight 3")
 	_check(RECURVE.scaling.precision == 100 and RECURVE.scaling.dexterity == 30, "Prec 100, Dex 30")
 	_check(RECURVE.light_attack == HUNTING_BOW.light_attack and RECURVE.medium_attack == HUNTING_BOW.medium_attack
 		and RECURVE.heavy_attack == HUNTING_BOW.heavy_attack and RECURVE.defense == HUNTING_BOW.defense,

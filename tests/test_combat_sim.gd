@@ -1970,10 +1970,10 @@ func _gauge_for(damage: int, per_damage_milli: int, level := 1) -> int:
 
 
 ## The balance target (2026-10-18): the average duel round of the level 30
-## presets without Supers and Ultimates (775 dealt and 775 taken per fighter,
+## presets without Supers and Ultimates (942 dealt and 942 taken per fighter,
 ## measured with tools/balance_sim.gd gauge=0) builds 3 to 4 bars at 0 Spirit,
 ## and dealing damage fills twice as fast as taking it.
-const AVERAGE_ROUND_DAMAGE := 775
+const AVERAGE_ROUND_DAMAGE := 942
 
 
 func test_average_round_builds_three_to_four_bars() -> void:
@@ -2809,7 +2809,12 @@ func test_every_weapon_attack_follows_the_attack_design() -> void:
 
 
 func _check_attack_range(dir: String, slot: String, a: ActionData, attack_range: int) -> void:
-	var reach := a.area_radius - PLAYER.body_radius if a.area_radius > 0 else a.reach
+	if a.area_radius > 0:
+		# An area hits all around, so it reaches 1 body length whatever the button.
+		_check(a.area_radius - PLAYER.body_radius == 90,
+			"%s %s area reaches 90 (got %d)" % [dir, slot, a.area_radius - PLAYER.body_radius])
+		return
+	var reach := a.reach
 	if a.move_distance > 0 and a.move_start < a.startup:
 		reach += a.move_distance
 	_check(reach == attack_range, "%s %s reaches %d (got %d)" % [dir, slot, attack_range, reach])

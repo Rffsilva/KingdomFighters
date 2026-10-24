@@ -2,7 +2,7 @@
 
 Part of the [Soft Class System](README.md). Numbers are examples unless stated otherwise; every one of them is a variable.
 
-**Balancing pass** (2026-10-14): the user found the stats did too little (the Wizard's Mana and Mana regeneration especially) and asked to crank every stat's effect way up. The numbers below are the new ones: about 4× for the resource stats (Intelligence, Endurance), 2 to 3× for Precision, Spirit and Dexterity, 1.5× for Strength's flat bonus (its weapon scaling already grows its damage). Carry Weight is unchanged, since carry capacity only gates equipment. Base Health is now 200, +16 per level (a level 30 fighter has 664).
+**Balancing pass** (2026-10-14): the user found the stats did too little (the Wizard's Mana and Mana regeneration especially) and asked to crank every stat's effect way up. The numbers below are the new ones: about 4× for the resource stats (Intelligence, Endurance), 2 to 3× for Precision, Spirit and Dexterity, 1.5× for Strength's flat bonus (its weapon scaling already grows its damage). Carry Weight is unchanged, since carry capacity only gates equipment. Base Health is now 200, +16 per level (a level 30 fighter has 664); +22 per level since 2026-10-24 (838 at level 30).
 
 **Built** (2026-10-14): all 7 stats, levels and diminishing returns are in the sim. Every number is a variable in `StatRules` (`scripts/sim/stat_rules.gd`); the ones below marked **Proposed** are Claude's first pass. Effects count effective points (after diminishing returns) in thousandths, so no floats are needed.
 
@@ -79,7 +79,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 - **Proposed** (built): +3 max Stamina and +0.3 Stamina per second per point (before diminishing returns).
 
 ## Levels and stat points
-- **Max level 30** (was 60 until 2026-10-16), each level gives **stat points (5 to start)** plus base Health, Mana, Stamina and carry capacity (see [progression.md](../progression.md)). **Proposed** (built): each level past 1 gives +16 Health, +1 Mana, +1 Stamina, +1 carry capacity and 5 stat points, so a level 30 fighter has 145 points.
+- **Max level 30** (was 60 until 2026-10-16), each level gives **stat points (5 to start)** plus base Health, Mana, Stamina and carry capacity (see [progression.md](../progression.md)). **Proposed** (built): each level past 1 gives +22 Health, +1 Mana, +1 Stamina, +1 carry capacity and 5 stat points, so a level 30 fighter has 145 points.
 - **Proposed** budget check: 5 points × 59 levels = 295 points. The first 20 points of any stat are worth the most, and points past 80 are worth half, so most builds spread across a combat stat or two and the secondary stats.
 - Base Health, Mana and Stamina from levels keep a fighter with 0 in a stat playable (a Strength build still has some Mana, a Wizard still has some Health).
 

@@ -11,5 +11,5 @@ rarity = 0
 armor_type = 2
 requirement = 25
 defense = 0
-barrier = 60
+barrier = 90
 weight = 3

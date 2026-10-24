@@ -15,7 +15,7 @@ spirit = 60
 [resource]
 script = ExtResource("1_script")
 id = &"codex_of_ages"
-damage = 9
+damage = 13
 weight = 2
 requirement = 15
 two_handed = true

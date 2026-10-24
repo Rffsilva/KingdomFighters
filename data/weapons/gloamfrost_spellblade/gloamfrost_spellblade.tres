@@ -15,7 +15,7 @@ precision = 60
 [resource]
 script = ExtResource("1_script")
 id = &"gloamfrost_spellblade"
-damage = 12
+damage = 10
 weight = 7
 requirement = 15
 display_name = "Gloamfrost Spellblade"

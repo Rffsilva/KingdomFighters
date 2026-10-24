@@ -22,4 +22,4 @@ push_distance = 10
 push_frames = 8
 gatling_slot = 2
 scaling_type = 3
-area_radius = 159
+area_radius = 114

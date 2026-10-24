@@ -285,12 +285,12 @@ func test_assassin_preset_is_in_the_catalog() -> void:
 
 func test_ritual_dagger_stats() -> void:
 	_check(KRIS.types() == [ActionData.WeaponClass.RANGED, ActionData.WeaponClass.MAGIC], "Ranged and Magic")
-	_check(KRIS.damage == 10 and KRIS.weight == 1 and not KRIS.two_handed and not KRIS.is_shield,
-		"base damage 10, weight 1, one-handed")
+	_check(KRIS.damage == 22 and KRIS.weight == 1 and not KRIS.two_handed and not KRIS.is_shield,
+		"base damage 22, weight 1, one-handed")
 	for sc in [KRIS.scaling]:
 		_check(sc.intelligence == 60 and sc.precision == 60 and sc.strength == 0, "Int 60, Prec 60")
-	_check(KRIS.attack_damage(KRIS.light_attack) == 4 and KRIS.attack_damage(KRIS.medium_attack) == 8
-		and KRIS.attack_damage(KRIS.heavy_attack) == 15, "light 4, medium 8, heavy 15")
+	_check(KRIS.attack_damage(KRIS.light_attack) == 9 and KRIS.attack_damage(KRIS.medium_attack) == 18
+		and KRIS.attack_damage(KRIS.heavy_attack) == 32, "light 9, medium 18, heavy 32")
 	_check(KRIS.medium_attack.projectile != null and KRIS.heavy_attack.projectile != null,
 		"the medium throws a knife, the heavy bursts")
 	_check(KRIS.medium_attack.scaling_type == ActionData.WeaponClass.MAGIC
@@ -313,13 +313,13 @@ func test_ritual_dagger_is_the_fastest_weapon() -> void:
 
 func test_spellblade_stats() -> void:
 	_check(SPELLBLADE.types() == [ActionData.WeaponClass.RANGED, ActionData.WeaponClass.MAGIC], "Ranged and Magic")
-	_check(SPELLBLADE.damage == 12 and SPELLBLADE.weight == 7 and SPELLBLADE.two_handed,
-		"base damage 12, weight 7, two-handed")
+	_check(SPELLBLADE.damage == 10 and SPELLBLADE.weight == 7 and SPELLBLADE.two_handed,
+		"base damage 10, weight 7, two-handed")
 	for sc in [SPELLBLADE.scaling]:
 		_check(sc.intelligence == 60 and sc.precision == 60, "Int 60, Prec 60")
-	_check(SPELLBLADE.attack_damage(SPELLBLADE.light_attack) == 7
-		and SPELLBLADE.attack_damage(SPELLBLADE.medium_attack) == 12
-		and SPELLBLADE.attack_damage(SPELLBLADE.heavy_attack) == 15, "light 7, medium 12, heavy 15")
+	_check(SPELLBLADE.attack_damage(SPELLBLADE.light_attack) == 6
+		and SPELLBLADE.attack_damage(SPELLBLADE.medium_attack) == 10
+		and SPELLBLADE.attack_damage(SPELLBLADE.heavy_attack) == 13, "light 6, medium 10, heavy 13")
 	_check(SPELLBLADE.heavy_attack.projectile != null
 		and SPELLBLADE.heavy_attack.scaling_type == ActionData.WeaponClass.MAGIC, "the heavy fires a Magic blade wave")
 

@@ -15,7 +15,7 @@ dexterity = 30
 [resource]
 script = ExtResource("1_script")
 id = &"galewing_recurve"
-damage = 18
+damage = 14
 weight = 3
 requirement = 15
 display_name = "Galewing Recurve"

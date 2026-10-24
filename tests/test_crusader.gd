@@ -219,8 +219,8 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 	_check(CRUSADER.armor() == [HELM, GAUNTLETS, TABARD, GREAVES], "wears the Templar set")
 	for piece in CRUSADER.armor():
 		_check(CRUSADER.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
-	_check(CRUSADER.total_defense() == 13 and CRUSADER.armor_health() == 75 and CRUSADER.max_barrier() == 0,
-		"13 defense and +75 Health, no Barrier")
+	_check(CRUSADER.total_defense() == 13 and CRUSADER.armor_health() == 38 and CRUSADER.max_barrier() == 0,
+		"13 defense and +38 Health, no Barrier")
 	_check(CRUSADER.equip_weight() <= r.carry_capacity(CRUSADER), "carries its gear (%d / %d)"
 		% [CRUSADER.equip_weight(), r.carry_capacity(CRUSADER)])
 
@@ -273,7 +273,7 @@ func test_crusader_is_in_the_catalog() -> void:
 
 func test_censer_flail_stats() -> void:
 	_check(FLAIL.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
-	_check(FLAIL.damage == 15 and FLAIL.weight == 5 and not FLAIL.two_handed, "15 damage, weight 5, one-handed")
+	_check(FLAIL.damage == 14 and FLAIL.weight == 5 and not FLAIL.two_handed, "14 damage, weight 5, one-handed")
 	for sc in [FLAIL.scaling]:
 		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
 	_check(FLAIL.light_attack == MACE.light_attack and FLAIL.medium_attack == MACE.medium_attack
@@ -289,14 +289,14 @@ func test_censer_flail_stats() -> void:
 
 func test_dawnbreaker_stats() -> void:
 	_check(STAR.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
-	_check(STAR.damage == 18 and STAR.weight == 10 and STAR.two_handed, "18 damage, weight 10, two-handed")
+	_check(STAR.damage == 10 and STAR.weight == 10 and STAR.two_handed, "10 damage, weight 10, two-handed")
 	for sc in [STAR.scaling]:
 		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
 	var moves := [STAR.light_attack, STAR.medium_attack, STAR.heavy_attack]
 	for k in 2:
 		_check(moves[k].damage_percent < moves[k + 1].damage_percent,
 			"%s hits softer than %s" % [moves[k].display_name, moves[k + 1].display_name])
-	_check(STAR.attack_damage(STAR.light_attack) == 16 and STAR.attack_damage(STAR.heavy_attack) == 31,
+	_check(STAR.attack_damage(STAR.light_attack) == 9 and STAR.attack_damage(STAR.heavy_attack) == 17,
 		"light 16, heavy 31 at 0 stats")
 	# Slower than the Flails, faster than the Greatmaul (Colossal).
 	_check(STAR.light_attack.startup > MACE.light_attack.startup and STAR.heavy_attack.startup < 30,
@@ -518,8 +518,8 @@ func test_templar_set_stats() -> void:
 		regen += piece.health_regen_milli
 		weight += piece.weight
 	# Half of a Plate and of a Vestments set at this weight.
-	_check(defense == 13 and health == 75 and regen == 5000 and weight == 32,
-		"13 defense, +75 Health, +5 a second for 32 weight (got %d, %d, %d, %d)" % [defense, health, regen, weight])
+	_check(defense == 13 and health == 38 and regen == 5000 and weight == 32,
+		"13 defense, +38 Health, +5 a second for 32 weight (got %d, %d, %d, %d)" % [defense, health, regen, weight])
 	_check(TABARD.requirement > GREAVES.requirement and GREAVES.requirement > HELM.requirement
 		and HELM.requirement > GAUNTLETS.requirement, "the requirement grows with the weight")
 	# A heavy from the Morning Star into the Templar set: × 70 / 83.

@@ -15,7 +15,7 @@ precision = 60
 [resource]
 script = ExtResource("1_script")
 id = &"bloodsand_axe"
-damage = 18
+damage = 13
 weight = 5
 requirement = 10
 display_name = "Bloodsand Axe"

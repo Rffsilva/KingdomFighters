@@ -210,7 +210,7 @@ func test_druid_sets_use_their_own_skills() -> void:
 # --- Weapons ---
 
 func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
-	for entry in [[CUDGEL, CLUB, 13, 5, false], [ELDERTHORN, SPEAR, 15, 6, true]]:
+	for entry in [[CUDGEL, CLUB, 15, 5, false], [ELDERTHORN, SPEAR, 15, 6, true]]:
 		var w: WeaponData = entry[0]
 		var family: WeaponData = entry[1]
 		_check(w.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC],
@@ -223,7 +223,7 @@ func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
 		_check(w.light_attack == family.light_attack and w.medium_attack == family.medium_attack
 			and w.heavy_attack == family.heavy_attack and w.defense == family.defense,
 			"%s shares the %s's move set" % [w.display_name, family.display_name])
-	_check(CUDGEL.attack_damage(CUDGEL.light_attack) == 10, "a cudgel light deals 10 at 0 stats")
+	_check(CUDGEL.attack_damage(CUDGEL.light_attack) == 12, "a cudgel light deals 12 at 0 stats")
 	_check(ELDERTHORN.attack_damage(ELDERTHORN.heavy_attack) == 28, "a spear heavy deals 28 at 0 stats")
 
 
