@@ -116,6 +116,9 @@ class Player:
 	var ended := ""
 	## The duel this player fights, and how duels ended for them: [winner, ...].
 	var duel: Duel
+	## What a player who isn't in the duel watches, and its wins when it ended.
+	var watcher: DuelWatcher
+	var watched_wins: Array[int] = []
 	var results: Array[int] = []
 	var started := 0
 
@@ -181,6 +184,7 @@ func _scenes() -> void:
 	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null, "the other player is still there after the chest")
 	_check(guest.link.remotes[0].sheet.name == "Una", "and the host's character was sent on")
 	_yard_duel(net, yard, guest)
+	_yard_watch(net, yard, guest)
 	yard.queue_free()
 	var lobby = load("res://scenes/online.tscn").instantiate()
 	root.add_child(lobby)
@@ -230,6 +234,57 @@ func _yard_duel(net: Net, yard, guest: Player) -> void:
 	_check(yard.duel == null and yard.view.sim == yard.sim and yard.view.versus_names.is_empty(), "giving up puts the courtyard back")
 	_check(guest.results == [1], "and the other player wins")
 	_check(yard.link != null and not yard.link._over, "the room stays open")
+
+
+## The online courtyard's side of watching: a seat in the stands shows the
+## duel of two others, standing up (or the duel ending) the courtyard again.
+func _yard_watch(net: Net, yard, guest: Player) -> void:
+	var other := _player(net, "Ivo")
+	_join(other)
+	_duelist(other)
+	guest.results.clear()
+	var duelists := [guest, other]
+	var tick := func(n: int):
+		for k in n:
+			net.tick += 1
+			yard._physics_process(1.0 / 60.0)
+			for p in duelists:
+				p.world.step(SimInput.new())
+				if p.duel == null:
+					continue
+				p.duel.step(NetInput.pack(_attacker(p.duel)), net.tick * 16)
+				for packet in p.duel.session.outgoing:
+					p.link.send_duel_packet(packet)
+				p.duel.session.outgoing.clear()
+				if p.duel.over() and not p.duel.reported:
+					p.duel.reported = true
+					p.link.report_duel(p.duel.winner_id())
+	var stands := LAYOUT.stands_spot()
+	yard.sim.fighters[0].pos = Vector2i(stands.get_center()) * CombatSim.UNITS_PER_PX
+	tick.call(5)
+	_check(yard.spot.get("id", &"") == &"stands", "the walkway in front of the stands is a spot")
+	yard._use_cooldown = 0
+	yard.use_spot(&"stands")
+	_check(yard.watching, "using it takes a seat")
+	guest.link.ready_at(0)
+	other.link.ready_at(1)
+	tick.call(5)
+	_check(yard.duel == null and yard.watcher != null, "two others dueling: the courtyard watches, it doesn't fight")
+	tick.call(150)
+	_check(yard.watcher.frame > 30 and yard.view.sim == yard.watcher.match_state.sim, "from the seat the duel is in the view")
+	_check(yard.view.versus_names.size() == 2, "with both fighters' bars")
+	yard._leave()
+	tick.call(2)
+	_check(not yard.watching and yard.view.sim == yard.sim, "standing up shows the courtyard again")
+	yard.use_spot(&"stands")
+	var ticks := 0
+	while guest.results.is_empty() and ticks < 9000:
+		tick.call(1)
+		ticks += 1
+	tick.call(5)
+	_check(guest.results == [guest.link.my_id] and yard.watcher == null and yard.view.sim == yard.sim,
+		"when the duel ends the seat shows the courtyard again")
+	yard._leave()
 
 
 func _finish() -> void:
@@ -292,16 +347,21 @@ func _duelist(p: Player) -> void:
 	p.link.duel_started.connect(func(match_seed: int, ids: Array):
 		p.started += 1
 		var side := ids.find(p.link.my_id)
-		if side < 0:
-			return
 		var presets: Array[FighterStats] = []
 		for id in ids:
 			var sheet: CharacterSheet = p.sheet if id == p.link.my_id else p.link.remotes[id].sheet
 			presets.append(sheet.to_preset(CATALOG.presets, BASE))
+		if side < 0:
+			p.watcher = DuelWatcher.new(match_seed, presets, LAYOUT.duel_marks, Courtyard.arena_config())
+			return
 		p.duel = Duel.new(match_seed, side, ids, presets, LAYOUT.duel_marks, Courtyard.arena_config()))
 	p.link.duel_packet.connect(func(packet: String): if p.duel: p.duel.receive(packet, 0))
+	p.link.duel_watch_packet.connect(func(side: int, packet: String): if p.watcher: p.watcher.receive(side, packet))
 	p.link.duel_ended.connect(func(winner: int, _ids: Array):
 		p.results.append(winner)
+		if p.watcher:
+			p.watched_wins = p.watcher.match_state.wins.duplicate()
+		p.watcher = null
 		p.duel = null)
 
 
@@ -311,6 +371,8 @@ func _run_duels(net: Net, players: Array, ticks: int, fight: Callable) -> void:
 		net.tick += 1
 		for p in players:
 			p.world.step(SimInput.new())
+			if p.watcher:
+				p.watcher.step()
 			if p.duel == null:
 				continue
 			var duel: Duel = p.duel
@@ -644,10 +706,12 @@ func test_a_duel_is_fought_through_the_host() -> void:
 	var host := _player(net, "Hana")
 	var a := _player(net, "Ann")
 	var b := _player(net, "Bo")
+	var c := _player(net, "Cy")
 	_host(host)
 	_join(a)
 	_join(b)
-	var players := [host, a, b]
+	_join(c)
+	var players := [host, a, b, c]
 	for p in players:
 		_duelist(p)
 	_run(net, players, 5, _idle)
@@ -660,6 +724,8 @@ func test_a_duel_is_fought_through_the_host() -> void:
 	_run_duels(net, players, 9000, _attacker)
 	_check(a.results == [1] and b.results == [1] and host.results == [1], "everybody hears that Ann won (%s %s %s)" % [a.results, b.results, host.results])
 	_check(not host.link.dueling() and a.duel == null and b.duel == null, "and the duel is over")
+	_check(host.watched_wins == [2, 0] and c.watched_wins == [2, 0],
+		"the host and a guest, in the stands, saw the same duel (wins %s %s)" % [host.watched_wins, c.watched_wins])
 	_check(a.link.my_mark() == -1, "the marks are free again")
 	# The host can duel too.
 	a.link.ready_at(0)

@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_layout()
 	_test_walking()
 	_test_dueling_ground()
+	_test_stands()
 	_test_equip_new()
 	_test_chest.call_deferred()
 	_test_scene.call_deferred()
@@ -75,8 +76,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"dungeon", &"chest", &"duel0", &"duel1"],
-		"the Arena, the Dungeon, the gear chest and the duel marks can be used")
+	_check(ids == [&"arena", &"dungeon", &"chest", &"stands", &"duel0", &"duel1"],
+		"the Arena, the Dungeon, the gear chest, the stands and the duel marks can be used")
 	_check(LAYOUT.chest in walls and LAYOUT.keep_wall in walls, "the chest and the keep are solid")
 
 
@@ -112,6 +113,26 @@ func _test_walking() -> void:
 	# The dummy stands still and stays in the pen when hit.
 	_check(sim.fighters[1].stats.ai_attack_interval == 0 and sim.fighters[1].stats.ai == null,
 		"the pen's dummy stands still")
+
+
+## The stands north of the dueling ground: solid, with a walkway in front of
+## them that can be reached from the courtyard and is clear of the fences.
+func _test_stands() -> void:
+	var r := PLAYER.body_radius
+	_check(LAYOUT.stands in LAYOUT.walls(), "the stands are solid")
+	_check(LAYOUT.stands.position.y == LAYOUT.keep_wall.end.y and LAYOUT.stands.end.y < LAYOUT.duel_ground.position.y,
+		"they stand against the keep's wall, north of the dueling ground")
+	var spot := LAYOUT.stands_spot()
+	_check(spot.end.y <= LAYOUT.duel_ground.position.y - LAYOUT.fence_thickness, "the walkway ends at the fence")
+	var middle := Vector2i(spot.get_center())
+	for w in LAYOUT.walls():
+		_check(not w.grow(r).has_point(middle), "the walkway is clear of the walls")
+	_check(Courtyard.spot_at(middle).get("id") == &"stands", "standing there is the stands' spot")
+	var sim := Courtyard.make_sim(CharacterSheet.new())
+	sim.fighters[0].pos = Vector2i(LAYOUT.duel_ground.end.x + 60, middle.y) * CombatSim.UNITS_PER_PX
+	_walk(sim, 4, 90)
+	_check(Courtyard.spot_at(sim.fighters[0].pos / CombatSim.UNITS_PER_PX).get("id") == &"stands",
+		"walking west from the gate's side reaches the walkway")
 
 
 ## The castle is wider than the screen, with the dueling ground to the left:

@@ -6,7 +6,7 @@ extends "res://scripts/game/courtyard.gd"
 ## the room goes on while the chest's menu is open. Esc leaves the room.
 ## On the dueling ground a player stands on a mark and presses Use to be
 ## ready; when both marks have a player they fight a real match (Duel) while
-## the others watch the two stand on their marks. Esc gives a duel up.
+## the others can watch from the stands (DuelWatcher). Esc gives a duel up.
 ## Needs `link` (a WorldLink that is open) before it is added to the tree.
 
 const ONLINE := "res://scenes/online.tscn"
@@ -18,6 +18,10 @@ var world: OnlineWorld
 var room_code := ""
 ## The duel this player is fighting, or null.
 var duel: Duel
+## The duel under way that this player isn't in, played from the duelists'
+## inputs, and whether they sit in the stands to watch it.
+var watcher: DuelWatcher
+var watching := false
 var _invite_button: Button
 var _copied_ticks := 0
 ## The chest was open when the duel began: it closes when the duel ends.
@@ -34,6 +38,7 @@ func _ready() -> void:
 	link.duel_started.connect(_on_duel_started)
 	link.duel_ended.connect(_on_duel_ended)
 	link.duel_packet.connect(func(packet: String): if duel: duel.receive(packet, Time.get_ticks_msec()))
+	link.duel_watch_packet.connect(func(side: int, packet: String): if watcher: watcher.receive(side, packet))
 	link.spawn = LAYOUT.spawn * CombatSim.UNITS_PER_PX
 	_build_invite_ui()
 
@@ -49,8 +54,9 @@ func start(at := &"") -> void:
 
 
 func step_world(mine: SimInput) -> void:
-	# The room goes on behind the chest's menu: the character just stands.
-	world.step(SimInput.new() if chest.visible else mine)
+	# The room goes on behind the chest's menu or the stands' seat: the
+	# character just stands.
+	world.step(SimInput.new() if chest.visible or watching else mine)
 
 
 func _physics_process(delta: float) -> void:
@@ -59,6 +65,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		super._physics_process(delta)
 		_leave_mark_if_walked_off()
+		_watch_tick()
 	if _invite_button:
 		_invite_button.position.y = 14 + TouchControls.top_margin(get_viewport_rect().size)
 		_copied_ticks = maxi(_copied_ticks - 1, 0)
@@ -71,6 +78,9 @@ func use_spot(id: StringName) -> void:
 	if id == &"duel0" or id == &"duel1":
 		_use_mark(CourtyardLayout.duel_mark_of(id))
 		return
+	if id == &"stands":
+		_sit(not watching)
+		return
 	if id == &"chest":
 		touch.release_all()
 		touch.visible = false
@@ -80,6 +90,8 @@ func use_spot(id: StringName) -> void:
 
 
 func _spot_text(id: StringName) -> String:
+	if id == &"stands":
+		return "Stand up" if watching else "Take a seat and watch the duels"
 	if id != &"duel0" and id != &"duel1":
 		return super._spot_text(id)
 	var mark := CourtyardLayout.duel_mark_of(id)
@@ -170,14 +182,27 @@ func _duel_fighter(id: int) -> FighterStats:
 	return sheet.to_preset(CATALOG.presets, BASE)
 
 
+## Takes a seat in the stands, or gets up.
+func _sit(down: bool) -> void:
+	watching = down
+	if down:
+		_say("You sit down. Use or Esc stands you up." if link.dueling() else "You sit down to watch. The next duel shows here.")
+	else:
+		_show_world()
+
+
 func _on_duel_started(match_seed: int, ids: Array) -> void:
 	var side := ids.find(link.my_id)
 	if side < 0:
 		_say("%s and %s are dueling." % [_name_of(ids[0]), _name_of(ids[1])])
+		if link.remotes.has(ids[0]) and link.remotes.has(ids[1]):
+			var presets: Array[FighterStats] = [_duel_fighter(ids[0]), _duel_fighter(ids[1])]
+			watcher = DuelWatcher.new(match_seed, presets, LAYOUT.duel_marks, arena_config())
 		return
 	if not link.remotes.has(ids[1 - side]):
 		link.report_duel(ids[1 - side])
 		return
+	watching = false
 	if chest.visible:
 		chest.visible = false
 		_chest_was_open = true
@@ -197,26 +222,61 @@ func _on_duel_started(match_seed: int, ids: Array) -> void:
 
 
 func _on_duel_ended(winner: int, ids: Array) -> void:
+	watcher = null
 	if duel:
 		duel = null
 		touch.fighter = 0
-		touch.sim = sim
-		view.sim = sim
-		var none: Array[String] = []
-		view.versus_names = none
-		view.round_wins = []
-		view.rounds_to_win = 0
-		view.round_number = 0
-		view.banner = ""
-		view.clear_popups()
+		_show_world()
 		bindings.poll()
 		if _chest_was_open:
 			_chest_was_open = false
 			_on_chest_closed()
+	elif watching:
+		_show_world()
 	if winner >= 0:
 		_say("%s won the duel against %s." % [_name_of(winner), _name_of(ids[1 - ids.find(winner)])])
 	else:
 		_say("The duel was called off.")
+
+
+## The view shows the courtyard again.
+func _show_world() -> void:
+	touch.sim = sim
+	view.sim = sim
+	var none: Array[String] = []
+	view.versus_names = none
+	view.round_wins = []
+	view.rounds_to_win = 0
+	view.round_number = 0
+	view.banner = ""
+	view.clear_popups()
+
+
+## A seated player sees the duel, from the duelists' inputs.
+func _watch_tick() -> void:
+	if not watching or watcher == null:
+		return
+	if watcher.step():
+		view.on_step(watcher.match_state.sim.events)
+	var m := watcher.match_state
+	if view.sim != m.sim:
+		view.clear_popups()
+	var names: Array[String] = []
+	for k in 2:
+		var who := _name_of(link.duelists[k]) if link.dueling() else "P%d" % (k + 1)
+		names.append("P%d  %s" % [k + 1, who])
+	view.versus_names = names
+	view.rounds_to_win = Duel.ROUNDS
+	view.show_hud = true
+	view.sim = m.sim
+	view.round_wins = m.wins
+	view.round_number = m.round_number
+	view.banner = m.banner()
+	view.center_on(_duel_middle())
+
+
+func _duel_middle() -> Vector2i:
+	return (LAYOUT.duel_marks[0] + LAYOUT.duel_marks[1]) / 2 * CombatSim.UNITS_PER_PX
 
 
 func _sync_duel_view() -> void:
@@ -241,8 +301,7 @@ func _duel_tick() -> void:
 	_sync_duel_view()
 	if advanced:
 		view.on_step(duel.match_state.sim.events)
-	var middle: Vector2i = (LAYOUT.duel_marks[0] + LAYOUT.duel_marks[1]) / 2 * CombatSim.UNITS_PER_PX
-	view.center_on(middle, CAMERA_FOLLOW)
+	view.center_on(_duel_middle(), CAMERA_FOLLOW)
 	if duel.over() and not duel.reported:
 		duel.reported = true
 		link.report_duel(duel.winner_id())
@@ -256,6 +315,9 @@ func _on_ended(reason: String) -> void:
 
 
 func _leave() -> void:
+	if watching:
+		_sit(false)
+		return
 	if duel:
 		# Esc gives the duel up, the room stays.
 		if not duel.reported:
@@ -279,12 +341,15 @@ func _draw_overlay() -> void:
 		_overlay.draw_string(_font, Vector2(500, 700), "Esc gives up the duel", HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
 			Color(STYLE.bone, 0.75))
 		return
+	if watching and watcher and view.sim == watcher.match_state.sim:
+		_overlay.draw_string(_font, Vector2(500, 700), "Use or Esc stands up", HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+			Color(STYLE.bone, 0.75))
+		return
 	super._draw_overlay()
 	if sim == null or world == null:
 		return
 	if link.dueling():
-		var middle: Vector2i = (LAYOUT.duel_marks[0] + LAYOUT.duel_marks[1]) / 2 * CombatSim.UNITS_PER_PX
-		_bubble(view.to_screen(middle) + Vector2(0, -150), "Duel: %s vs %s" % [
+		_bubble(view.to_screen(_duel_middle()) + Vector2(0, -150), "Duel: %s vs %s" % [
 			_name_of(link.duelists[0]), _name_of(link.duelists[1])], STYLE.grace)
 	_name_tag(sim.fighters[0], character.name, STYLE.grace)
 	for id in link.remotes:

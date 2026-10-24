@@ -24,7 +24,8 @@ extends RefCounted
 ## everybody (M|id0|id1). With a player on both it picks a seed and starts
 ## the duel (D|seed|id0|id1, seed unused by the ones watching). The two then
 ## play a real match (Duel, rollback netcode) whose packets the host passes
-## from one to the other (K|packet, on inp). The first of them to see it end
+## from one to the other (K|packet, on inp), and to everybody else, who
+## watch from the stands (V|side|packet, DuelWatcher). The first of them to see it end
 ## says who won (E|id), and the host tells everybody (E|winner|id0|id1; the
 ## winner is -1 when no one won). A duelist who leaves loses.
 
@@ -45,6 +46,8 @@ signal duel_started(match_seed: int, ids: Array)
 signal duel_ended(winner: int, ids: Array)
 ## The other duelist's packet (the rollback session's).
 signal duel_packet(packet: String)
+## A duelist's packet (side 0 or 1), for those watching the duel.
+signal duel_watch_packet(side: int, packet: String)
 
 const MAX_PLAYERS := 8
 ## Ticks between packets (20 a second).
@@ -123,7 +126,6 @@ var _my_pos := Vector2i.ZERO
 var _my_facing := 0
 var _host_silent := 0
 var _over := false
-var _duel_seed := 0
 
 
 ## `link` is open already: a host whose room is open, or a guest that is connected.
@@ -195,6 +197,7 @@ func send_duel_packet(packet: String) -> void:
 		return
 	if is_host:
 		_relay_duel(duelists[1 - duelists.find(0)], "K|" + packet)
+		_to_watchers(duelists.find(0), packet)
 	else:
 		transport.send("", "inp", "K|" + packet)
 
@@ -350,6 +353,7 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 	elif channel == "inp" and text.begins_with("K|"):
 		if duelists.size() == 2 and duelists.has(id):
 			_relay_duel(duelists[1 - duelists.find(id)], text)
+			_to_watchers(duelists.find(id), text.substr(2))
 	elif channel == "inp" and text.begins_with("P|"):
 		var parts := text.split("|")
 		if parts.size() >= 6:
@@ -362,6 +366,10 @@ func _guest_gets(channel: String, text: String) -> void:
 	if channel == "inp":
 		if text.begins_with("K|"):
 			duel_packet.emit(text.substr(2))
+		elif text.begins_with("V|"):
+			var v := text.split("|", true, 2)
+			if v.size() == 3:
+				duel_watch_packet.emit(int(v[1]), v[2])
 		elif text.begins_with("B|"):
 			for entry in text.substr(2).split(";"):
 				var f := entry.split(",")
@@ -379,7 +387,9 @@ func _guest_gets(channel: String, text: String) -> void:
 				marks = [-1, -1]
 				duelists = [int(parts[2]), int(parts[3])]
 				marks_changed.emit()
-				duel_started.emit(int(parts[1]), duelists)
+				# A seed of -1: the duel began before this player came in.
+				if int(parts[1]) >= 0:
+					duel_started.emit(int(parts[1]), duelists)
 		"E":
 			if parts.size() >= 4 and dueling():
 				duelists = []
@@ -458,7 +468,7 @@ func _hello(peer: String, code: String) -> void:
 		transport.send(peer, "ctl", "J|%d|%d|%d|%d|%s" % [other, o.pos.x, o.pos.y, o.facing, o.code])
 	transport.send(peer, "ctl", "M|%d|%d" % [marks[0], marks[1]])
 	if dueling():
-		transport.send(peer, "ctl", "D|%d|%d|%d" % [_duel_seed, duelists[0], duelists[1]])
+		transport.send(peer, "ctl", "D|-1|%d|%d" % [duelists[0], duelists[1]])
 	_to_all("J|%d|%d|%d|0|%s" % [id, spawn.x, spawn.y, code], id)
 	remotes[id] = Remote.new(id, sheet, code, spawn, 0)
 	joined.emit(id)
@@ -508,12 +518,12 @@ func _set_mark(id: int, mark: int) -> void:
 	if not changed:
 		return
 	if marks[0] >= 0 and marks[1] >= 0:
-		_duel_seed = randi()
+		var match_seed := randi()
 		duelists = [marks[0], marks[1]]
 		marks = [-1, -1]
-		_to_all("D|%d|%d|%d" % [_duel_seed, duelists[0], duelists[1]])
+		_to_all("D|%d|%d|%d" % [match_seed, duelists[0], duelists[1]])
 		marks_changed.emit()
-		duel_started.emit(_duel_seed, duelists)
+		duel_started.emit(match_seed, duelists)
 		return
 	_to_all("M|%d|%d" % [marks[0], marks[1]])
 	marks_changed.emit()
@@ -547,6 +557,15 @@ func _relay_duel(to: int, text: String) -> void:
 		var peer := _peer_of(to)
 		if peer != "":
 			transport.send(peer, "inp", text)
+
+
+## Host: a duelist's packet to everybody who isn't in the duel.
+func _to_watchers(side: int, packet: String) -> void:
+	for peer in _peers:
+		if not duelists.has(_peers[peer]):
+			transport.send(peer, "inp", "V|%d|%s" % [side, packet])
+	if not duelists.has(my_id):
+		duel_watch_packet.emit(side, packet)
 
 
 ## Host: to every guest (but `except`, a player id).
