@@ -18,7 +18,7 @@ Part of the [Soft Class System](README.md). **Defenses come from armor, not from
 - This makes **defense an active choice** (spend points on Carry Weight to be tankier) while keeping each defense's identity.
 - **Proposed**: a piece's stat requirement grows with its weight and material tier (e.g. light Arcane gloves need Int 10, a heavy Arcane robe Int 40). Meeting the requirement is a gate only: the stat doesn't make the defense stronger.
 - **Proposed**: a set mixes freely, so a fighter can wear a Barrier helm with Plate pants if they meet both requirements.
-- **Built**: a piece below its requirement gives nothing (no defense, no Barrier), but its weight still counts. The two built sets are **Warlord** (Plate, worn by the Barbarian preset) and **Arcane** (worn by the Wizard preset); see [equipment-and-loot.md](../equipment-and-loot.md).
+- ~~**Built**: a piece below its requirement gives nothing (no defense, no Barrier), but its weight still counts.~~ **Changed 2026-10-24** (the user: "Let have no requirements for the weapons and armors. The only requirement is the weight for armor."): every piece gives its defenses whatever the wearer's stats; the `requirement` data stays but isn't checked. The armor worn can't weigh more than the carry capacity (weapons don't count). The two built sets are **Warlord** (Plate, worn by the Barbarian preset) and **Arcane** (worn by the Wizard preset); see [equipment-and-loot.md](../equipment-and-loot.md).
 
 | Hybrid armor (**Proposed** name) | Archetype | Requires | Defenses | Look |
 |---|---|---|---|---|

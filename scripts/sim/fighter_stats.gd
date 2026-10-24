@@ -151,13 +151,10 @@ func armor() -> Array[ArmorData]:
 	return worn
 
 
-## The armor pieces that count: worn, with their type's requirement met.
+## The armor pieces that count: every piece worn (armor has had no stat
+## requirements since 2026-10-24, only weight).
 func active_armor() -> Array[ArmorData]:
-	var out: Array[ArmorData] = []
-	for piece in armor():
-		if meets_requirement(piece):
-			out.append(piece)
-	return out
+	return armor()
 
 
 ## A hybrid piece needs its requirement in both of its stats.

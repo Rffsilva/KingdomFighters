@@ -1,0 +1,400 @@
+extends Control
+## The courtyard's gear chest: a menu over the courtyard with two tabs.
+## Equipment: the 4 hands of both weapon sets and the 4 armor slots; picking
+## a slot lists every weapon or armor piece it can take, with no stat
+## requirements. Armor is only limited by weight: what's worn can't weigh
+## more than the character's carry capacity (weapons don't count). Skills:
+## each weapon set's 6 Skill slots (3 Specials, 2 Supers, an Ultimate);
+## picking a slot lists every learned Skill of its kind, those the set's
+## weapons can't use (or whose requirements aren't met yet) shown but
+## locked. Every change is saved at once.
+## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, B or Start
+## closes. Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
+
+signal closed
+
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const BASE: FighterStats = preload("res://data/fighters/player.tres")
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const Screen := preload("res://scripts/game/characters_screen.gd")
+const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
+
+enum Tab { EQUIPMENT, SKILLS }
+const TAB_NAMES := ["Equipment", "Skills"]
+## The Equipment tab's slots: the weapon hands (CharacterSheet.weapons),
+## then the armor slots (ArmorData.Slot).
+const EQUIPMENT_SLOTS := ["Set 1 main hand", "Set 1 off hand", "Set 2 main hand", "Set 2 off hand",
+	"Helm", "Gloves", "Chest", "Pants"]
+const HANDS := 4
+const PANEL_SIZE := Vector2(1200, 670)
+
+var roster: CharacterRoster
+var slot := 0
+## The character being equipped (the roster's own, saved after each change).
+var sheet: CharacterSheet
+var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+var tab := Tab.EQUIPMENT
+## The slot picked in the current tab: 0 to 7 in Equipment, 0 to 11 in
+## Skills (set 2 from CharacterSheet.SET_SIZE).
+var picked := 0
+var _title: Label
+var _tabs: Array[Button] = []
+var _slots: VBoxContainer
+var _list: VBoxContainer
+var _list_title: Label
+var _info: Label
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	theme = UiTheme.build(STYLE)
+	visible = false
+	var dim := ColorRect.new()
+	dim.color = Color(STYLE.void_color, 0.8)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var box := PanelContainer.new()
+	box.custom_minimum_size = PANEL_SIZE
+	center.add_child(box)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	box.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	margin.add_child(column)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
+	column.add_child(header)
+	_title = Label.new()
+	_title.theme_type_variation = &"TitleLabel"
+	_title.add_theme_font_size_override("font_size", 24)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_title)
+	for t in TAB_NAMES.size():
+		var b := _button(header, TAB_NAMES[t], func(): show_tab(t))
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(150, 40)
+		_tabs.append(b)
+	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), close).custom_minimum_size = \
+		Vector2(190, 40)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(row)
+	_slots = _scrolled(row, 480)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(right)
+	_list_title = Label.new()
+	_list_title.add_theme_color_override("font_color", STYLE.grace)
+	right.add_child(_list_title)
+	_list = _scrolled(right, 0)
+	_info = Label.new()
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.custom_minimum_size = Vector2(0, 46)
+	column.add_child(_info)
+
+
+func _scrolled(parent: Control, width: float) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	if width > 0:
+		scroll.custom_minimum_size = Vector2(width, 0)
+	else:
+		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 6)
+	scroll.add_child(body)
+	return body
+
+
+## Opens the chest on the character in `roster`'s slot `at`. Gear not picked
+## yet starts from what the character fights with now.
+func open(character_roster: CharacterRoster, at: int) -> void:
+	roster = character_roster
+	slot = at
+	sheet = roster.slots[at]
+	start_from_current(sheet)
+	visible = true
+	_title.text = "Gear chest: %s" % sheet.name
+	show_tab(Tab.EQUIPMENT)
+
+
+## Takes what `c` fights with now (the closest archetype's gear and the
+## automatic Skills, until they were picked) as its picks.
+static func start_from_current(c: CharacterSheet) -> void:
+	var p := c.to_preset(CATALOG.presets, BASE)
+	if not c.weapons_chosen:
+		for k in CharacterSheet.WEAPON_KEYS.size():
+			c.weapons[k] = p.get(CharacterSheet.WEAPON_KEYS[k])
+		c.weapons_chosen = true
+	if not c.armor_chosen:
+		for k in CharacterSheet.ARMOR_KEYS.size():
+			c.armor[k] = p.get(CharacterSheet.ARMOR_KEYS[k])
+		c.armor_chosen = true
+	if not c.skills_chosen:
+		c.pick_skills_from(p)
+		c.skills_chosen = true
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	closed.emit()
+
+
+func show_tab(t: Tab, focus_slot := 0) -> void:
+	tab = t
+	for k in _tabs.size():
+		_tabs[k].button_pressed = k == t
+	picked = focus_slot
+	_refresh(true)
+
+
+## Rebuilds both columns; `focus_slots` puts the focus on the picked slot,
+## else on the list.
+func _refresh(focus_slots: bool) -> void:
+	for body in [_slots, _list]:
+		for child in body.get_children():
+			body.remove_child(child)
+			child.queue_free()
+	var p := sheet.to_preset(CATALOG.presets, BASE)
+	var slot_buttons: Array[Button] = []
+	var first_choice: Button = null
+	if tab == Tab.EQUIPMENT:
+		for k in EQUIPMENT_SLOTS.size():
+			slot_buttons.append(_slot_button(k, "%s:  %s" % [EQUIPMENT_SLOTS[k], _equipped_name(k)]))
+		first_choice = _equipment_list(p)
+		_info.text = _equipment_info(p)
+	else:
+		for set in 2:
+			var head := Label.new()
+			head.text = VersusSelectScript.weapon_set_name(p, set)
+			head.add_theme_color_override("font_color", STYLE.grace)
+			_slots.add_child(head)
+			for i in CharacterSheet.SET_SIZE:
+				var k := set * CharacterSheet.SET_SIZE + i
+				var a: ActionData = sheet.set_skills[k]
+				slot_buttons.append(_slot_button(k, "%s:  %s" % [Screen.SKILL_SLOT_NAMES[i],
+					a.display_name if a else "Empty"]))
+		first_choice = _skill_list(p)
+		var a: ActionData = sheet.set_skills[picked]
+		_info.text = a.description if a else "An empty set 2 slot uses set 1's Skill."
+	if focus_slots or first_choice == null:
+		slot_buttons[mini(picked, slot_buttons.size() - 1)].grab_focus()
+	else:
+		first_choice.grab_focus()
+
+
+func _slot_button(k: int, text: String) -> Button:
+	var b := _button(_slots, text, func(): _pick_slot(k))
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 40)
+	if k == picked:
+		b.add_theme_color_override("font_color", STYLE.grace)
+	# Moving the focus onto a slot shows its choices.
+	b.focus_entered.connect(func():
+		if picked != k:
+			picked = k
+			_refresh(true))
+	return b
+
+
+func _pick_slot(k: int) -> void:
+	picked = k
+	_refresh(false)
+
+
+func _equipped_name(k: int) -> String:
+	if k < HANDS:
+		if k % 2 == 1 and _two_handed_main(k):
+			return "(two-handed main hand)"
+		var w: WeaponData = sheet.weapons[k]
+		return w.display_name if w else "Empty"
+	var piece: ArmorData = sheet.armor[k - HANDS]
+	return piece.display_name if piece else "None"
+
+
+func _two_handed_main(hand: int) -> bool:
+	var main: WeaponData = sheet.weapons[hand - hand % 2]
+	return main != null and main.two_handed
+
+
+## The weapons a hand can hold (any but a shield in a main hand, a
+## one-handed weapon or a shield in an off hand) or the armor pieces of a
+## slot, every one of them; null first (empty).
+static func choices(k: int) -> Array:
+	if k < HANDS:
+		return Screen.hand_choices(k)
+	return Screen.armor_choices(k - HANDS)
+
+
+## What `c`'s armor would weigh with `piece` in its slot.
+static func armor_weight_with(c: CharacterSheet, piece: ArmorData, armor_slot: int) -> int:
+	var current: ArmorData = c.armor[armor_slot]
+	return CharacterSheet.armor_weight(c.armor) - (current.weight if current else 0) + (piece.weight if piece else 0)
+
+
+## Whether `c` can put on `piece`: the armor can't weigh more than the
+## carry capacity (taking a piece off, or a lighter one, always works).
+func fits(piece: ArmorData, armor_slot: int) -> bool:
+	var weight := armor_weight_with(sheet, piece, armor_slot)
+	return weight <= rules.carry_capacity(sheet.fighter_stats()) or weight <= CharacterSheet.armor_weight(sheet.armor)
+
+
+func _equipment_list(p: FighterStats) -> Button:
+	var k := picked
+	_list_title.text = EQUIPMENT_SLOTS[k]
+	if k < HANDS and k % 2 == 1 and _two_handed_main(k):
+		_small("The main hand holds a two-handed weapon: this hand stays empty.")
+		return null
+	var first: Button = null
+	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
+	for item in choices(k):
+		var text: String
+		var ok := true
+		if k < HANDS:
+			text = _weapon_text(item)
+		else:
+			text = _armor_text(item)
+			ok = fits(item, k - HANDS)
+			if not ok:
+				text += "\nToo heavy: armor would weigh %d of %d" % [
+					armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
+		var b := _button(_list, text, func(): equip(k, item))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.disabled = not ok
+		if item == current:
+			b.add_theme_color_override("font_color", STYLE.grace)
+		if first == null or item == current:
+			first = b
+	return first
+
+
+static func _weapon_text(w: WeaponData) -> String:
+	if w == null:
+		return "Empty"
+	return "%s\n%s%s, weight %d" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else "",
+		w.weight]
+
+
+static func _armor_text(piece: ArmorData) -> String:
+	if piece == null:
+		return "None"
+	return Screen._armor_text(piece)
+
+
+## Puts `item` in equipment slot `k` (a hand or an armor slot) and saves.
+## Armor that would be too heavy isn't put on.
+func equip(k: int, item) -> bool:
+	if k < HANDS:
+		sheet.weapons[k] = item
+	else:
+		if not fits(item, k - HANDS):
+			return false
+		sheet.armor[k - HANDS] = item
+	roster.save()
+	if visible:
+		_refresh(false)
+	return true
+
+
+func _equipment_info(p: FighterStats) -> String:
+	return "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Glancing Blows %d%%   Health %d   Health regeneration %s/s" % [
+		CharacterSheet.armor_weight(sheet.armor), rules.carry_capacity(sheet.fighter_stats()), p.total_defense(), p.max_barrier(),
+		p.glancing_percent(), rules.max_health(p), Screen._milli_text(p.health_regen_milli())]
+
+
+## The learned Skills of the picked slot's kind; those the set can't use
+## are shown, locked, with why.
+func _skill_list(p: FighterStats) -> Button:
+	var set := picked / CharacterSheet.SET_SIZE
+	var i := picked % CharacterSheet.SET_SIZE
+	var kind: CharacterSheet.Kind = CharacterSheet.SET_KINDS[i]
+	_list_title.text = "Set %d %s: your %ss" % [set + 1, Screen.SKILL_SLOT_NAMES[i],
+		CharacterSheet.KIND_NAMES[kind]]
+	var current: ActionData = sheet.set_skills[picked]
+	var first := _button(_list, "Empty", func(): put_skill(picked, null))
+	first.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var learned: Array[ActionData] = sheet.learned(kind)
+	if learned.is_empty():
+		_small("No %ss learned yet: they come with levels on the Kingdom screen." % CharacterSheet.KIND_NAMES[kind])
+	var target := picked
+	for a in learned:
+		var why := locked_reason(a, set, p)
+		var b := _button(_list, "%s  (%s)%s\n%s" % [a.display_name, ActionData.skill_class_name(a.required_class),
+			"" if why == "" else "   " + why, a.description], func(): put_skill(target, a))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.disabled = why != ""
+		if a == current:
+			b.add_theme_color_override("font_color", STYLE.grace)
+			first = b
+	return first
+
+
+## Why Skill `a` can't go in weapon set `set`, or "": its requirements not
+## met yet, no weapon of its type in the set, or already in another slot.
+func locked_reason(a: ActionData, set: int, p: FighterStats) -> String:
+	if not a.requirements_met(p):
+		return "Locked: needs %s" % a.requirements_text()
+	if not CharacterSheet.usable(a, CharacterSheet.hands(p, set)):
+		return "Needs a %s weapon in this set" % ActionData.skill_class_name(a.required_class)
+	for k in CharacterSheet.SET_SIZE:
+		var index := set * CharacterSheet.SET_SIZE + k
+		if index != picked and sheet.set_skills[index] == a:
+			return "In %s" % Screen.SKILL_SLOT_NAMES[k]
+	return ""
+
+
+## Puts Skill `a` (or nothing) in Skill slot `k` and saves.
+func put_skill(k: int, a: ActionData) -> void:
+	sheet.set_skills[k] = a
+	roster.save()
+	if visible:
+		_refresh(false)
+
+
+func _small(text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_list.add_child(label)
+
+
+func _button(parent: Control, text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.pressed.connect(on_press)
+	parent.add_child(b)
+	return b
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	var back: bool = event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed
+		and event.button_index == JOY_BUTTON_START)
+	var left: bool = (event is InputEventJoypadButton and event.pressed
+		and event.button_index == JOY_BUTTON_LEFT_SHOULDER) or (event is InputEventKey and event.pressed
+		and not event.echo and event.physical_keycode == KEY_Q)
+	var right: bool = (event is InputEventJoypadButton and event.pressed
+		and event.button_index == JOY_BUTTON_RIGHT_SHOULDER) or (event is InputEventKey and event.pressed
+		and not event.echo and event.physical_keycode == KEY_E)
+	if back:
+		get_viewport().set_input_as_handled()
+		close()
+	elif left or right:
+		get_viewport().set_input_as_handled()
+		show_tab(Tab.SKILLS if tab == Tab.EQUIPMENT else Tab.EQUIPMENT)

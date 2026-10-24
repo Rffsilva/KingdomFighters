@@ -534,8 +534,8 @@ func test_templar_set_stats() -> void:
 	wearer.pants = GREAVES
 	var weak: FighterStats = wearer.duplicate()
 	weak.spirit = 0
-	_check(wearer.total_defense() == 13 and weak.total_defense() == 0 and weak.armor_health() == 0,
-		"it needs Spirit too")
+	_check(wearer.total_defense() == 13 and weak.total_defense() == 13 and weak.armor_health() == wearer.armor_health(),
+		"it works without Spirit too (no stat requirements)")
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = STAR
 	player.off_hand = null

@@ -459,12 +459,8 @@ func test_runescribe_set_stats() -> void:
 	# Half of a light Arcane set (140) and of light Vestments (+60, +4 a second).
 	_check(barrier == 70 and health == 30 and regen == 2000 and weight == 9,
 		"the set: 70 Barrier, +30 Health and +2 a second for 9 weight")
-	# Intelligence and Spirit 20 meet the cowl's requirement, not the robe's;
-	# Intelligence alone meets neither.
+	# No stat requirements (2026-10-24): the cowl and robe work at 0 in every stat.
 	var s: FighterStats = PLAYER.duplicate()
 	s.helm = ARMOR.helm
 	s.chest = ARMOR.chest
-	s.intelligence = 20
-	_check(s.max_barrier() == 0, "Intelligence alone isn't enough")
-	s.spirit = 20
-	_check(s.max_barrier() == 10 and s.armor_health() == 6, "below the robe's requirement only the cowl counts")
+	_check(s.max_barrier() == ARMOR.helm.barrier + ARMOR.chest.barrier, "both count whatever the stats")

@@ -228,8 +228,6 @@ func _test_weapons_and_code() -> void:
 	var two_handed: WeaponData = null
 	var one_handed: WeaponData = null
 	for w in CATALOG.weapons:
-		if w.requirement <= 0 or not w.requirements_met(c.fighter_stats()):
-			continue
 		if w.two_handed and two_handed == null:
 			two_handed = w
 		if not w.two_handed and not w.is_shield and one_handed == null:
@@ -295,10 +293,10 @@ func _test_gear() -> void:
 	_check(p.specials_2[0] == slam and (p.specials_2[1] == fireball) == CharacterSheet.usable(fireball, [hammer]),
 		"set 2: its picks, where its weapons can use them")
 	_check(p.supers == [null, null] and p.ultimate == null, "empty slots stay empty")
-	# Weapons whose requirements aren't met are left out.
+	# Weapons have no stat requirements.
 	var weak := CharacterSheet.from_dict(c.to_dict())
 	weak.stats = [0, 40, 20, 0, 0, 0, 0]
-	_check(weak.to_preset(CATALOG.presets, PLAYER).weapon_2 == null, "War Hammer needs Strength")
+	_check(weak.to_preset(CATALOG.presets, PLAYER).weapon_2 == hammer, "the War Hammer at Str 0")
 	# A Skill learned before its requirements are met stays locked until they are.
 	var early := CharacterSheet.from_dict(c.to_dict())
 	early.stats[3] = fireball.requires_spirit - 1
@@ -475,17 +473,14 @@ func _test_screen() -> void:
 			break
 	_check(screen._page == Screen.Page.WEAPONS, "level 30 ends on the weapons page")
 	var s: FighterStats = screen._draft.fighter_stats()
-	for hand in 4:
-		for w in Screen.hand_choices(hand, s):
-			_check(w == null or w.requirements_met(s), "only weapons with their requirements met")
-	_check(Screen.hand_choices(0, s).size() < Screen.hand_choices(0).size(), "some weapons are out of reach")
+	for w in CATALOG.weapons:
+		_check(w in Screen.hand_choices(0) or w in Screen.hand_choices(1), "%s can be picked" % w.display_name)
 	screen._cycle_weapon(0, 1)
 	var picked: WeaponData = screen._draft.weapons[0]
 	screen._show_armor()
 	_check(screen._page == Screen.Page.ARMOR, "then the armor page")
-	for slot in 4:
-		for piece in Screen.armor_choices(slot, s):
-			_check(piece == null or (piece.slot == slot and s.meets_requirement(piece)), "only armor with its requirements met")
+	for piece in CATALOG.armor:
+		_check(piece in Screen.armor_choices(piece.slot), "%s can be picked" % piece.display_name)
 	screen._cycle_armor(ArmorData.Slot.CHEST, 1)
 	var chest: ArmorData = screen._draft.armor[ArmorData.Slot.CHEST]
 	screen._show_skills()
@@ -616,20 +611,9 @@ func _test_kingdom(screen) -> void:
 	var opened := []
 	screen.open_scene = func(path): opened.append(path)
 	banner.pressed.emit()
-	_check(opened == [Screen.COURTYARD] and Screen.courtyard_slot == 0 and Screen.courtyard_spawn == &"",
+	_check(opened == [Screen.COURTYARD] and Screen.courtyard_slot == 0,
 		"the banner enters the courtyard with that character")
-	# The courtyard's chest opens the gear, and leaving it goes back there.
-	Screen.gear_from_courtyard = true
-	screen._open_gear(0)
-	_check(screen._page == Screen.Page.WEAPONS, "the chest opens the gear")
-	screen._leave_gear()
-	_check(opened.size() == 2 and opened[1] == Screen.COURTYARD and Screen.courtyard_spawn == &"chest"
-		and not Screen.gear_from_courtyard, "leaving the gear goes back to the courtyard, by the chest")
-	screen._open_gear(0)
-	screen._leave_gear()
-	_check(screen._page == Screen.Page.SLOTS and opened.size() == 2, "Edit gear on a slot goes back to the slots")
 	Screen.courtyard_slot = -1
-	Screen.courtyard_spawn = &""
 
 
 func _check(ok: bool, what: String) -> void:
