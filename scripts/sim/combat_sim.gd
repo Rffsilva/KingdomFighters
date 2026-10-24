@@ -962,8 +962,10 @@ func _spawn_projectiles() -> void:
 	for i in fighters.size():
 		var f := fighters[i]
 		if (f.status != FighterState.Status.ACTION or f.action.projectile == null
-				or f.hitstop_ticks > 0 or f.action_tick != f.action.startup):
+				or f.hitstop_ticks > 0 or f.action_tick != f.action.startup
+				or f.projectile_serial == f.action_serial):
 			continue
+		f.projectile_serial = f.action_serial
 		var data := f.action.projectile
 		var p := ProjectileState.new()
 		p.owner = i

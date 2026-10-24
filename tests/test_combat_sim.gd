@@ -2790,7 +2790,7 @@ func test_every_weapon_attack_reaches_its_range() -> void:
 ## A projectile attack's melee hitbox and projectile hit a target once between
 ## them: when the melee hit lands, the projectile still flies to the target (so
 ## a point-blank shot is seen for a few frames) but ends there, instead of flying on through it
-## and replaying the hit.
+## and replaying the hit. It is also fired only once.
 func test_projectile_ends_at_the_target_after_its_melee_hit() -> void:
 	for dir in DirAccess.get_directories_at("res://data/weapons"):
 		var path := "res://data/weapons/%s/%s.tres" % [dir, dir]
@@ -2809,16 +2809,20 @@ func test_projectile_ends_at_the_target_after_its_melee_hit() -> void:
 				var hits := 0
 				var seen_ticks := 0
 				var overshoot := 0
+				var fired := {}
 				for t in 90:
 					_run(sim, 1, {0: [_input(button), null]})
 					for e in sim.events:
 						if e.type == "hit" and e.target == 1:
 							hits += 1
 					for p in sim.projectiles:
+						fired[p.get_instance_id()] = true
 						seen_ticks += 1
 						overshoot = maxi(overshoot, p.pos.x - target.pos.x)
 				var step := sim._units_per_tick(a.projectile.speed)
 				_check(hits <= 1, "%s %s at %d: one hit (got %d)" % [dir, button, distance, hits])
+				# The hit freeze after a melee hit on the first active frame doesn't fire it again.
+				_check(fired.size() <= 1, "%s %s at %d: fired once (got %d)" % [dir, button, distance, fired.size()])
 				_check(seen_ticks > 0, "%s %s at %d: the projectile is seen" % [dir, button, distance])
 				_check(overshoot <= step, "%s %s at %d: the projectile doesn't fly on through the target (%d past)" % [dir, button, distance, overshoot])
 

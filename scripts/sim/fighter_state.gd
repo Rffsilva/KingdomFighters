@@ -33,6 +33,9 @@ var paid_stamina_milli := 0
 var paid_mana_milli := 0
 ## Action frame on which a re-hitting attack last reset its targets.
 var rehit_tick := -1
+## action_serial of the action whose projectile was last fired: an attack fires
+## it once, even when a hit freeze holds its first active frame for a while.
+var projectile_serial := 0
 ## Active buff and the frames it has left.
 var buff: BuffData
 var buff_ticks := 0
@@ -292,5 +295,5 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	] + "|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s" % projectile_contact + "|%s|%d|%d" % [
+	] + "|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
 		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks]
