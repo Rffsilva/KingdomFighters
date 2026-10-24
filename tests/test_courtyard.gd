@@ -305,6 +305,16 @@ func _test_scene() -> void:
 	yard.chest.close()
 	_check(not paused and yard.sim.fighters[0].stats.weapon == maul, "closing it, the character wields what was picked")
 	_check(yard.sim.fighters[0].pos == LAYOUT.spawn_chest * CombatSim.UNITS_PER_PX, "by the chest")
+	yard._back()
+	_check(yard.menu.is_open() and paused, "Esc opens the menu and the courtyard waits")
+	yard._back()
+	_check(yard.menu.is_open(), "Esc with the menu open doesn't open another")
+	yard.menu.close()
+	_check(not yard.menu.is_open() and not paused, "closing the menu resumes")
+	yard.use_spot(&"chest")
+	yard._back()
+	_check(not yard.menu.is_open(), "the chest closes itself on Esc, not the menu")
+	yard.chest.close()
 	yard.queue_free()
 	Screen.courtyard_slot = -1
 	Courtyard.roster_path = CharacterRoster.SAVE_PATH

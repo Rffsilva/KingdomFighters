@@ -3,7 +3,8 @@ extends "res://scripts/game/courtyard.gd"
 ## of the room in it (OnlineWorld). The character, the doors, the gear chest
 ## and the training pen work as alone; the others are seen walking about
 ## (and swinging in the pen, at a dummy of their own screen). Nothing pauses:
-## the room goes on while the chest's menu is open. Esc leaves the room.
+## the room goes on while the chest's menu is open. Esc opens the menu (the
+## room goes on behind it); its last button leaves the room.
 ## On the dueling ground a player stands on a mark and presses Use to be
 ## ready; when both marks have a player they fight a real match (Duel) while
 ## the others can watch from the stands (DuelWatcher). Esc gives a duel up.
@@ -30,6 +31,8 @@ var _chest_was_open := false
 
 func _ready() -> void:
 	place = "Online courtyard"
+	leave_text = "Leave server"
+	pause_in_menu = false
 	super._ready()
 	if sim == null:
 		return
@@ -56,7 +59,7 @@ func start(at := &"") -> void:
 func step_world(mine: SimInput) -> void:
 	# The room goes on behind the chest's menu or the stands' seat: the
 	# character just stands.
-	world.step(SimInput.new() if chest.visible or watching else mine)
+	world.step(SimInput.new() if chest.visible or watching or menu.is_open() else mine)
 
 
 func _physics_process(delta: float) -> void:
@@ -312,6 +315,14 @@ func _on_ended(reason: String) -> void:
 	get_tree().paused = false
 	OnlineMode.notice = reason
 	get_tree().change_scene_to_file(ONLINE)
+
+
+## Esc: stands up from the stands and gives a duel up, otherwise the menu.
+func _back() -> void:
+	if watching or duel:
+		_leave()
+	else:
+		super._back()
 
 
 func _leave() -> void:

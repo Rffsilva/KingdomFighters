@@ -9,8 +9,8 @@ extends Node2D
 ## players stand on its marks and fight, see online_courtyard.gd). The
 ## courtyard runs on the combat sim (its walls and fences are
 ## SimConfig.walls), so walking and the pen feel exactly like a fight.
-## Esc (or the gamepad's Start, or the touch Menu button) goes back to the
-## Kingdom screen.
+## Esc (or the gamepad's Start, or the touch Menu button) opens the menu
+## (courtyard_menu.gd): Resume, Controls and Back to Kingdom.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
@@ -24,6 +24,7 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
+const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
 ## How much of the way the camera goes to the character each tick.
 const CAMERA_FOLLOW := 0.15
 ## Ticks a message (e.g. "The Arena is coming soon") stays on screen.
@@ -49,6 +50,11 @@ var message_ticks := 0
 var place := "Castle courtyard"
 var roster: CharacterRoster
 var chest: GearChest
+var menu: CourtyardMenu
+## What the menu's leave button says.
+var leave_text := "Back to Kingdom"
+## Whether the game pauses while the menu is open (Online mode's room can't).
+var pause_in_menu := true
 var _use_cooldown := 0
 var _overlay := Node2D.new()
 var _font: Font
@@ -79,7 +85,7 @@ func _ready() -> void:
 	view.add_child(_overlay)
 	touch = TouchControls.new()
 	touch.bindings = bindings
-	touch.menu_pressed.connect(_leave)
+	touch.menu_pressed.connect(_back)
 	add_child(touch)
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -87,6 +93,10 @@ func _ready() -> void:
 	chest.process_mode = Node.PROCESS_MODE_ALWAYS
 	chest.closed.connect(_on_chest_closed)
 	layer.add_child(chest)
+	menu = CourtyardMenu.new(bindings, leave_text, pause_in_menu)
+	menu.closed.connect(_on_menu_closed)
+	menu.leave_pressed.connect(_leave)
+	add_child(menu)
 	start()
 
 
@@ -161,7 +171,7 @@ func _physics_process(_delta: float) -> void:
 	var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
 	if _use_cooldown > 0:
 		_use_cooldown -= 1
-	elif not spot.is_empty() and use and not chest.visible:
+	elif not spot.is_empty() and use and not chest.visible and not menu.is_open():
 		use_spot(spot.id)
 		if chest.visible:
 			return
@@ -222,7 +232,24 @@ func _input(event: InputEvent) -> void:
 			or (event is InputEventJoypadButton and event.pressed
 			and event.button_index == JOY_BUTTON_START)):
 		get_viewport().set_input_as_handled()
-		_leave()
+		_back()
+
+
+## Esc, Start or the touch Menu button: opens the menu (the gear chest closes
+## itself, and the menu its own).
+func _back() -> void:
+	if not chest.visible and not menu.is_open():
+		touch.release_all()
+		touch.visible = false
+		menu.open()
+
+
+## Back from the menu: the character takes the controls again.
+func _on_menu_closed() -> void:
+	# Buttons still held from the menu don't count as new presses.
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
 
 
 func _leave() -> void:
@@ -245,7 +272,7 @@ func _draw_overlay() -> void:
 		_overlay.draw_string(_font, Vector2(24, 64), "Level %d   %s" % [character.level, place],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
 		_overlay.draw_string(_font, Vector2(24, 700),
-			"Walk: %s / stick    Use: %s    Back: Esc / %s" % [
+			"Walk: %s / stick    Use: %s    Menu: Esc / %s" % [
 				_move_names(), _use_names(), Gamepads.button_name(JOY_BUTTON_START)],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(STYLE.bone, 0.75))
 	if not spot.is_empty():
