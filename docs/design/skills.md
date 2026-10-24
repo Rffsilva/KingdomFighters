@@ -287,7 +287,7 @@ A martial artist charged with lightning, throwing waves of light with the fists 
 | | Monk |
 |---|---|
 | **Stats** | Prec 55, Spirit 50, Dex 25, End 15 |
-| **Totals** | Health 664, Mana 129, Stamina 183, Super gauge 5.2 bars (Spirit) |
+| **Totals** | Health 838, Mana 129, Stamina 183, Super gauge 5.2 bars (Spirit) |
 | **Armor** | Pilgrim set (Pilgrim Wraps): 12% Glancing Blows, +30 Health, +2 Health a second |
 | **Weight / capacity** | 20 / 49 |
 | **Set 1** | Dawnfist Wraps + Dawnfist Wraps (Spirit Fists) |
@@ -407,7 +407,7 @@ The arena showman: a level 30 **Gladiator** (Strength / Precision) built for the
 | | Gladiator |
 |---|---|
 | **Stats** | Str 55, Prec 45, Dex 25, End 15, Carry Weight 5 |
-| **Totals** | Health 664, Mana 129, Stamina 183 |
+| **Totals** | Health 838, Mana 129, Stamina 183 |
 | **Armor** | Gladiator set (Brigandine): defense 10, 16% Glancing Blows |
 | **Weight / capacity** | 48 / 55 |
 | **Set 1** | Bloodsand Axe + Bloodsand Axe (dual wielded) |
@@ -442,7 +442,7 @@ The **Cleric** (Spirit) joins the Presets tab: a priest who holds the line with 
 | | Cleric |
 |---|---|
 | **Stats** | Spirit 80, Endurance 45, Dex 20 (145 points) |
-| **Totals** | Health 664, Mana 129, Stamina 276, Super gauge 6.2 bars |
+| **Totals** | Health 838, Mana 129, Stamina 276, Super gauge 6.2 bars |
 | **Armor** | Dawn Vestments (Vestments): +100 Health, +6 Health a second |
 | **Weight / capacity** | 27 / 49 |
 | **Set 1: the Inquisitor** | Penitent's Lash + Sunward Seal |
@@ -523,7 +523,7 @@ Added 2026-10-15: a wild caster of roots, thorns, blight and beasts. Set 1 (two 
 | | Druid |
 |---|---|
 | **Stats** | Str 50, Int 50, Dex 15, End 30 (145 points) |
-| **Totals** | Health 664, Mana 345 (+13.8/s), Stamina 231 |
+| **Totals** | Health 838, Mana 345 (+13.8/s), Stamina 231 |
 | **Armor** | Barkhide set (Barkhide): defense 15, Barrier 80 |
 | **Weight / capacity** | 39 / 49 |
 | **Set 1** | Thornroot Cudgel + Thornroot Cudgel |

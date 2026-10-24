@@ -147,7 +147,7 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 |---|---|---|
 | `thresholds`, `percents` | [20, 60, 80], [120, 100, 75, 50] | Diminishing returns: points up to each threshold are worth that percent. Effects use effective points in thousandths (`effective_milli`: 20 points give 24000). |
 | `stat_points_per_level` | 5 | Per level past 1. |
-| `health_per_level`, `mana_per_level`, `stamina_per_level`, `carry_capacity_per_level` | 16, 1, 1, 1 | Added per level past 1. |
+| `health_per_level`, `mana_per_level`, `stamina_per_level`, `carry_capacity_per_level` | 22, 1, 1, 1 | Added per level past 1. |
 | `base_carry_capacity` | 20 | Carry capacity at level 1 with no Carry Weight. |
 | `free_skill_weight` | 1 | The raffle tickets of a Skill with no requirements (the Neutral body Skills); see [skills.md](../design/skills.md#the-offer-raffle-decided-2026-10-16-reworked-2026-10-18-built-on-the-characters-screen). |
 | `offer_lookahead_points` | 9 | A Skill can be offered while the character is at most this many stat points short of its requirements (all its stats added up). |

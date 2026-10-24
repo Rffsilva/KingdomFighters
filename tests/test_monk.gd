@@ -236,12 +236,12 @@ func test_monk_weapon_stats() -> void:
 		_check(sc.precision == 60 and sc.spirit == 60 and sc.strength == 0 and sc.intelligence == 0
 			and sc.dexterity == 0, "%s: Prec 60 / Spirit 60" % w.display_name)
 		_check(w.defense.kind == ActionData.Kind.PARRY and not w.is_shield, "%s parries" % w.display_name)
-	_check(WRAPS.damage == 13 and WRAPS.weight == 2 and not WRAPS.two_handed, "Spirit Fists: 13, weight 2, one-handed")
-	_check(SCYTHE.damage == 15 and SCYTHE.weight == 8 and SCYTHE.two_handed, "Scythe: 15, weight 8, two-handed")
+	_check(WRAPS.damage == 19 and WRAPS.weight == 2 and not WRAPS.two_handed, "Spirit Fists: 19, weight 2, one-handed")
+	_check(SCYTHE.damage == 17 and SCYTHE.weight == 8 and SCYTHE.two_handed, "Scythe: 17, weight 8, two-handed")
 	_check([WRAPS.attack_damage(WRAPS.light_attack), WRAPS.attack_damage(WRAPS.medium_attack),
-		WRAPS.attack_damage(WRAPS.heavy_attack)] == [6, 12, 16], "Dawnfist Wraps: 6 / 12 / 16")
+		WRAPS.attack_damage(WRAPS.heavy_attack)] == [9, 17, 24], "Dawnfist Wraps: 9 / 17 / 24")
 	_check([SCYTHE.attack_damage(SCYTHE.light_attack), SCYTHE.attack_damage(SCYTHE.medium_attack),
-		SCYTHE.attack_damage(SCYTHE.heavy_attack)] == [10, 17, 20], "Windreaper: 10 / 17 / 20")
+		SCYTHE.attack_damage(SCYTHE.heavy_attack)] == [11, 19, 23], "Windreaper: 11 / 19 / 23")
 	for w in [WRAPS, SCYTHE]:
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
 		_check(moves[0].damage_percent < moves[1].damage_percent and moves[1].damage_percent < moves[2].damage_percent,

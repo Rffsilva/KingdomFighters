@@ -1970,10 +1970,10 @@ func _gauge_for(damage: int, per_damage_milli: int, level := 1) -> int:
 
 
 ## The balance target (2026-10-18): the average duel round of the level 30
-## presets without Supers and Ultimates (775 dealt and 775 taken per fighter,
+## presets without Supers and Ultimates (942 dealt and 942 taken per fighter,
 ## measured with tools/balance_sim.gd gauge=0) builds 3 to 4 bars at 0 Spirit,
 ## and dealing damage fills twice as fast as taking it.
-const AVERAGE_ROUND_DAMAGE := 775
+const AVERAGE_ROUND_DAMAGE := 942
 
 
 func test_average_round_builds_three_to_four_bars() -> void:
