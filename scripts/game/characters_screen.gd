@@ -1,7 +1,7 @@
 extends Control
 ## The Kingdom screen: 3 character slots (CharacterRoster). An empty slot has
 ## Create (a name, then the character creator's looks), a filled one
-## Appearance and Delete, and its banner opens Kingdom mode for that
+## Rename, Appearance and Delete (only the name and look can change), and its banner opens Kingdom mode for that
 ## character: their castle's courtyard (courtyard.gd), whose gear chest
 ## changes their gear. A new character starts at level 1 and doesn't level
 ## up here (2026-10-24): levels will be earned in the Arena and the Dungeon.
@@ -183,6 +183,7 @@ func _show_slots(focus_slot := -1) -> void:
 		if c == null:
 			main = _button(buttons, "Create", func(): _show_name(slot))
 		else:
+			_button(buttons, "Rename", func(): _show_name(slot))
 			_button(buttons, "Appearance", func(): _show_look(slot))
 			_button(buttons, "Delete", func(): _show_delete(slot))
 		if first == null:
@@ -200,19 +201,25 @@ func _enter_courtyard(slot: int) -> void:
 	open_scene.call(COURTYARD)
 
 
+## Names a new character (then the look), or renames one already made: a
+## character's name and look can always change, nothing else.
 func _show_name(slot: int, given := "") -> void:
 	_slot = slot
-	_start_page(Page.NAME, "New character")
-	_text("Name your character. They start at level 1 with no stat points, a blank shell. Next, pick how they look.")
+	var c: CharacterSheet = roster.slots[slot]
+	_start_page(Page.NAME, "Rename: %s" % c.name if c else "New character")
+	if c:
+		_text("Change %s's name. A character's name and look can always change; their level, stats, Skills and gear are earned in the Kingdom." % c.name)
+	else:
+		_text("Name your character. They start at level 1 with no stat points, a blank shell. Next, pick how they look.")
 	_name_edit = LineEdit.new()
-	_name_edit.text = given if given != "" else "Fighter %d" % (slot + 1)
+	_name_edit.text = given if given != "" else c.name if c else "Fighter %d" % (slot + 1)
 	_name_edit.max_length = 24
 	_name_edit.custom_minimum_size = Vector2(0, 48)
 	_name_edit.select_all_on_focus = true
-	_name_edit.text_submitted.connect(func(_t): _to_look())
+	_name_edit.text_submitted.connect(func(_t): _rename() if c else _to_look())
 	_name_edit.gui_input.connect(_on_name_input)
 	_body.add_child(_name_edit)
-	var next := _button(_body, "Next: appearance", _to_look)
+	var next := _button(_body, "Save name" if c else "Next: appearance", _rename if c else _to_look)
 	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
 	next.grab_focus()
 
@@ -231,6 +238,16 @@ func _on_name_input(event: InputEvent) -> void:
 	var typed: Variant = JavaScriptBridge.eval("window.prompt('Name your character', %s)" % JSON.stringify(_name_edit.text), true)
 	if typed is String:
 		_name_edit.text = typed.strip_edges().left(_name_edit.max_length)
+
+
+## Saves the renamed character (an empty name keeps the old one).
+func _rename() -> void:
+	var c: CharacterSheet = roster.slots[_slot]
+	var name := _name_edit.text.strip_edges()
+	if name != "":
+		c.name = name
+		roster.save()
+	_show_slots(_slot)
 
 
 func _to_look() -> void:

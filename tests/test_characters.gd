@@ -458,6 +458,18 @@ func _test_screen() -> void:
 	_check(made.level == 1 and screen._page == Screen.Page.SLOTS, "a new character stays at level 1, back on the slots")
 	var texts: Array = screen._body.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
 	_check(not "Level up" in texts and not "Edit gear" in texts, "no levelling up on the Kingdom screen")
+	_check("Rename" in texts and "Appearance" in texts, "the name and the look can change")
+	screen._show_name(0)
+	_check(screen._name_edit.text == "Bea", "renaming starts from the name")
+	screen._name_edit.text = "Beatrix"
+	screen._rename()
+	_check(screen.roster.slots[0].name == "Beatrix" and screen._page == Screen.Page.SLOTS, "renamed and saved")
+	screen._show_name(0)
+	screen._name_edit.text = "  "
+	screen._rename()
+	_check(screen.roster.slots[0].name == "Beatrix", "an empty name keeps the old one")
+	screen.roster.slots[0].name = "Bea"
+	screen.roster.save()
 	# The level-up pages are kept for the Arena and the Dungeon.
 	screen._start_level(0)
 	var guard := 0
