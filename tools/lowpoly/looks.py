@@ -1,0 +1,200 @@
+"""The looks a character can pick in the character creator: per sex
+(0 male, 1 female), 5 faces and 5 hair styles. A face is the skull with its
+features; skin colored parts are tinted in the game (human.SKIN_KEYS). The
+names shown in the game are in scripts/game/appearance.gd, in this order.
+"""
+import math
+
+import human as H
+from human import HAIR, HEAD_Z, HS, LIP, NECK_Z, SKIN, SKULL_TOP, hz, on_skull, skull, skull_radius
+from mesh import Mesh, box, cone, loft, sphere, tube
+
+LIP_F = "#b0585c"
+SCAR = "#e6b4a4"
+PAINT = "#3f6fae"
+
+
+def _surface(piece, angle, push):
+    a = math.radians(angle)
+    return piece.move(push * math.sin(a), push * math.cos(a), 0)
+
+
+def scar(side=-1):
+    """A pale scar down across one eye."""
+    ang = side * 26
+    c = on_skull(ang, hz(-0.8), 0.25)
+    m = box((0, 0, 0), (0.9, 0.6, 8.5), SCAR).rot("y", side * 24).rot("z", -ang)
+    return _surface(m.move(*c), ang, 0.35)
+
+
+def beard():
+    """A full beard along the jaw, a moustache, and the lips over it."""
+    rings = []
+    for dz, k in ((-2.5, 0.92), (-5.0, 1.0), (-8.0, 0.98), (-10.5, 0.85), (-12.5, 0.55)):
+        z = hz(dz)
+        rx, ry = skull_radius(max(z, hz(-10.4)), 0.9)
+        n = 10
+        rings.append([(rx * k * math.sin(2 * math.pi * j / n), ry * k * math.cos(2 * math.pi * j / n) + 1.4 * HS, z)
+                      for j in range(n)])
+    rings.append([(0, 3.0 * HS, hz(-14.0))])
+    m = loft(rings, HAIR).jitter(0.25, 5)
+    m += box(on_skull(0, hz(-5.0), 1.2), (5.0, 1.6, 1.4), HAIR)
+    m += box(on_skull(0, hz(-6.8), 1.9), (2.6, 0.6, 0.6), LIP)
+    return m
+
+
+def moustache():
+    """A long moustache drooping past the corners of the mouth."""
+    m = Mesh()
+    for side in (-1, 1):
+        base = on_skull(side * 4, hz(-4.8), 0.6)
+        tip = on_skull(side * 22, hz(-9.5), 0.8)
+        m += cone(base, tip, 1.5, 4, HAIR, squash=0.6)
+    m += box(on_skull(0, hz(-4.8), 0.6), (3.6, 1.2, 1.2), HAIR)
+    return m
+
+
+def freckles():
+    m = Mesh()
+    for side in (-1, 1):
+        for ang, dz in ((18, -3.6), (27, -4.4), (34, -3.4), (24, -5.4), (13, -4.8)):
+            a = side * ang
+            m += _surface(box(on_skull(a, hz(dz), 0.0), (0.7, 0.5, 0.7), H.FRECKLE).rot("z", -a, about=on_skull(a, hz(dz), 0.0)),
+                          a, 0.15)
+    return m
+
+
+def war_paint():
+    """Two blue stripes under each eye."""
+    m = Mesh()
+    for side in (-1, 1):
+        for k in range(2):
+            a = side * (22 + k * 8)
+            c = on_skull(a, hz(-4.6 - k * 0.4), 0.0)
+            m += _surface(box(c, (1.0, 0.5, 3.6), PAINT, glow=True).rot("z", -a, about=c), a, 0.2)
+    return m
+
+
+def face_mesh(sex, index):
+    if sex == 0:
+        return [
+            lambda: skull() + H.face(),
+            lambda: skull() + H.face(brow=(4.4, 1.4, 10)) + beard(),
+            lambda: skull() + H.face(brow=(4.6, 1.5, 18)) + scar(),
+            lambda: skull(jaw=1.08) + H.face(brow=(4.6, 1.6, 6)) + moustache(),
+            lambda: skull(jaw=0.94) + H.face(eye_size=1.15, round_eyes=True, brow=(3.6, 0.9, 4), mouth=(2.0, 0.5)),
+        ][index]()
+    fierce = dict(lashes=True, brow=(3.8, 0.8, 16), mouth=(2.2, 0.6), lip=LIP_F)
+    gentle = dict(eye_size=1.12, round_eyes=True, lashes=True, brow=(3.6, 0.7, -6), mouth=(2.0, 0.75), lip=LIP_F)
+    return [
+        lambda: skull(jaw=0.9) + H.face(**fierce),
+        lambda: skull(jaw=0.9) + H.face(**gentle),
+        lambda: skull(jaw=0.9) + H.face(**fierce) + scar(1),
+        lambda: skull(jaw=0.9) + H.face(**gentle) + freckles(),
+        lambda: skull(jaw=0.9) + H.face(**fierce) + war_paint(),
+    ][index]()
+
+
+# --- Hair ---
+
+def cap(front=6.0, side=None, back=-5.0, pad=2.0, n=14, straight_below=-1.0):
+    """A cap of hair whose lower edge is at `front` over the brow, `side` over
+    the ears and `back` at the nape (unscaled heights above the head's
+    middle). Below `straight_below` it hangs straight down instead of
+    following the jaw."""
+    side = (front + back) / 2 if side is None else side
+    # Rows at the skull's own ring heights (and the edge), so the cap follows
+    # its curve all round instead of cutting across it.
+    levels = [None] + [hz(dz) for dz in (-10.5, -7.5, -3.5, 0.0, 2.5, 4.5, 6.5, 8.5, 10.0)] + [H.SKULL[-1][0] + 0.6]
+    rows = []
+    for level in levels:
+        r = []
+        for j in range(n):
+            ang = 360.0 * j / n
+            off = abs(((ang + 180) % 360) - 180)
+            if off <= 60:
+                low = front + (side - front) * (off / 60) ** 2
+            elif off <= 110:
+                low = side
+            else:
+                low = side + (back - side) * (off - 110) / 70
+            z = hz(low) if level is None else max(hz(low), level)
+            rx, ry = skull_radius(max(z, hz(straight_below)), pad)
+            a = math.radians(ang)
+            r.append((rx * math.sin(a), ry * math.cos(a) - 0.3, z))
+        rows.append(r)
+    rows.append([(0, -0.5, SKULL_TOP + pad)])
+    return loft(rows, HAIR)
+
+
+def swoop(left=True):
+    """A side swept fringe over the forehead."""
+    s = -1 if left else 1
+    m = cone(on_skull(s * 30, hz(10.5), 1.4), on_skull(-s * 30, hz(4.5), 1.6), 3.2, 4, HAIR, squash=0.45)
+    m += cone(on_skull(s * 60, hz(9.5), 1.4), on_skull(s * 10, hz(5.0), 1.6), 2.6, 4, HAIR, squash=0.45)
+    return m
+
+
+def parted():
+    """Hair parted in the middle, falling to each side of the brow."""
+    m = Mesh()
+    for side in (-1, 1):
+        m += cone(on_skull(side * 6, hz(11.5), 1.4), on_skull(side * 55, hz(4.0), 1.8), 3.0, 4, HAIR, squash=0.45)
+    return m
+
+
+def crest():
+    """A mohawk: a ridge of spikes from the brow over the top to the nape."""
+    m = Mesh()
+    ry, rz = 9.2 * HS, 12.0 * HS
+    for k in range(9):
+        th = math.radians(55 + k * 17)
+        base = (0, ry * math.cos(th) * 0.95, HEAD_Z + rz * math.sin(th) * 0.95)
+        out = (0, math.cos(th), math.sin(th) * 1.2)
+        length = 8.0 - abs(k - 3) * 0.6
+        tip = (0, base[1] + out[1] * length - 1.5, base[2] + out[2] * length)
+        m += cone(base, tip, 3.0, 4, HAIR, phase=0.5, squash=0.5)
+    return m
+
+
+def braid(side):
+    m = Mesh()
+    start = on_skull(side * 100, hz(-2), 0.8)
+    end = (side * 10.5, 5.0, NECK_Z - 16)
+    for k in range(8):
+        t = k / 7
+        p = (start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t,
+             start[2] + (end[2] - start[2]) * t)
+        m += sphere(p, (2.3 - t * 0.5, 2.0 - t * 0.4, 2.0), 5, 3, HAIR)
+    m += sphere(end, (1.2, 1.2, 1.4), 4, 2, "#8c3a32")
+    return m
+
+
+def hair_mesh(sex, index):
+    """The hair style, or None (shaved)."""
+    if sex == 0:
+        return [
+            lambda: H.hair(),
+            lambda: (cap(front=8.5, back=-4.0, pad=0.9) + cone(on_skull(0, hz(9), 1.0), on_skull(15, hz(7.5), 2.0),
+                                                                2.6, 4, HAIR, squash=0.5)).jitter(0.35, 3),
+            lambda: (cap(front=8.0, side=-6.0, back=-14.0, pad=1.8, straight_below=-2.0) + parted()).jitter(0.3, 4),
+            lambda: crest().jitter(0.25, 6),
+            lambda: None,
+        ][index]()
+    return [
+        lambda: (cap(front=6.5, side=-12.0, back=-26.0, pad=2.0, straight_below=-1.0) + swoop()).jitter(0.3, 7),
+        lambda: ponytail(),
+        lambda: (cap(front=6.0, side=-8.5, back=-9.5, pad=2.2, straight_below=-1.0) + swoop(False)).jitter(0.25, 8),
+        lambda: (cap(front=7.0, back=-4.5, pad=1.6) + sphere((0, -7.5 * HS, SKULL_TOP - 2.5), (5.0, 5.0, 4.6), 7, 4,
+                                                              HAIR) + swoop()).jitter(0.25, 9),
+        lambda: (cap(front=7.0, back=-5.0, pad=1.6) + braid(-1) + braid(1) + swoop(False)).jitter(0.2, 10),
+    ][index]()
+
+
+def ponytail():
+    m = cap(front=7.0, back=-4.0, pad=1.6) + swoop()
+    tie = on_skull(180, hz(5), 1.4)
+    m += sphere(tie, (2.4, 2.0, 2.4), 5, 3, "#8c3a32")
+    m += tube([tie, (0, tie[1] - 4, tie[2] - 4), (0, tie[1] - 5, tie[2] - 13), (0, tie[1] - 3.5, tie[2] - 22)],
+              [3.4, 4.0, 3.4, 1.4], 6, HAIR)
+    return m.jitter(0.25, 11)

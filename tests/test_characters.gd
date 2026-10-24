@@ -23,6 +23,7 @@ func _init() -> void:
 	_test_gear()
 	_test_skill_info()
 	_test_armor_tiers()
+	_test_appearance()
 	_test_screen.call_deferred()
 
 
@@ -441,7 +442,16 @@ func _test_screen() -> void:
 	root.add_child(screen)
 	screen._show_name(0)
 	screen._name_edit.text = "Bea"
+	screen._to_look()
+	_check(screen._page == Screen.Page.LOOK, "naming leads to the appearance page")
+	screen._step_look("sex", 1, 2)
+	screen._step_look("hair", 1, 5)
+	screen._step_look("skin", -1, 10)
+	_check(screen.roster.slots[0] == null, "nothing is saved before Start")
 	screen._create()
+	var made: CharacterSheet = screen.roster.slots[0]
+	_check(made.name == "Bea" and made.appearance.sex == 1 and made.appearance.hair == 1
+		and made.appearance.skin == Appearance.DEFAULT_SKIN - 1, "the picked look is kept")
 	var guard := 0
 	while guard < 500:
 		guard += 1
@@ -515,6 +525,39 @@ func _test_screen() -> void:
 	screen.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	_finish()
+
+
+## The character creator's looks: saved and sent as text, out of range
+## values fall back, and every face and hair style has art.
+func _test_appearance() -> void:
+	const RIG: SpriteRig = preload("res://art/human/rig.tres")
+	_check(RIG.skin_tones.size() == 10, "10 skin colors")
+	_check(RIG.sex_folders.size() == Appearance.SEX_NAMES.size(), "an art folder per sex")
+	for sex in Appearance.SEX_NAMES.size():
+		_check(Appearance.FACE_NAMES[sex].size() == 5 and Appearance.HAIR_NAMES[sex].size() == 5,
+			"5 faces and 5 hair styles for %s" % Appearance.SEX_NAMES[sex])
+		for d in ["S", "SE", "E", "NE", "N"]:
+			_check(ResourceLoader.exists("%s/body_%s.png" % [RIG.sex_folders[sex], d]), "body art")
+			for i in 5:
+				_check(ResourceLoader.exists("%s/head_%d_%s_skin.png" % [RIG.sex_folders[sex], i, d]),
+					"%s has art" % Appearance.FACE_NAMES[sex][i])
+				var shaved: bool = Appearance.HAIR_NAMES[sex][i] == "Shaved"
+				_check(ResourceLoader.exists("%s/hair_%d_%s.png" % [RIG.sex_folders[sex], i, d]) != shaved,
+					"%s has art (none if shaved)" % Appearance.HAIR_NAMES[sex][i])
+	var c := CharacterSheet.new()
+	c.name = "Ada"
+	c.appearance.sex = 1
+	c.appearance.face = 3
+	c.appearance.hair = 4
+	c.appearance.skin = 9
+	var back := CharacterSheet.from_code(c.to_code(), StatRules.new())
+	_check(back.appearance.to_dict() == c.appearance.to_dict(), "the look travels as text")
+	_check(c.fighter_stats().appearance == c.appearance, "the fighter wears the look")
+	var bad := Appearance.from_dict({"sex": 7, "face": -1, "hair": "x", "skin": 99}, RIG.skin_tones.size())
+	_check(bad.sex == 0 and bad.face == 0 and bad.hair == 0 and bad.skin == Appearance.DEFAULT_SKIN,
+		"out of range looks fall back")
+	_check(CharacterSheet.from_dict({"name": "Old"}).appearance.to_dict() == Appearance.new().to_dict(),
+		"characters saved before looks get the default")
 
 
 ## The slot's banner opens Kingdom mode: Arena and Dungeon, coming soon.
