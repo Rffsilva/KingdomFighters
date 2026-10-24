@@ -32,6 +32,8 @@ const REELING := Vector3(-0.5, 0.4, -0.5)
 ## The main hand (right) and the off hand (left).
 const RIGHT := 1
 const LEFT := -1
+## The hair color tint of the fighter being drawn (brows and beards too).
+var _hair := Color.WHITE
 ## The look of a fighter with none (FighterStats.appearance unset).
 static var DEFAULT_LOOK := Appearance.new()
 
@@ -98,6 +100,7 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		_draw_kick_leg(canvas, kick, tint)
 	var look: Appearance = s.appearance as Appearance if s.appearance is Appearance else DEFAULT_LOOK
 	var skin := _skin_tint(look)
+	_hair = _tone_tint(rig.hair_tones, look.hair_color)
 	var folder: String = rig.sex_folders[look.sex]
 	_draw_part(canvas, "body_" + dir, s.chest, feet - Vector2(0, rig.hip_height * squash.y) + body_shift,
 		mirror, squash, tint, rig.body_drop, skin, folder)
@@ -615,8 +618,10 @@ func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearan
 	if hair != "":
 		_draw_file(canvas, hair + "_ink.png", bottom, scale, rig.hair_drop, tint)
 	_draw_file(canvas, head + "_skin.png", bottom, scale, rig.head_drop, tint * skin)
+	_draw_file(canvas, head + "_hair.png", bottom, scale, rig.head_drop, tint * _hair)
 	_draw_file(canvas, head + ".png", bottom, scale, rig.head_drop, tint)
 	if hair != "":
+		_draw_file(canvas, hair + "_hair.png", bottom, scale, rig.hair_drop, tint * _hair)
 		_draw_file(canvas, hair + ".png", bottom, scale, rig.hair_drop, tint)
 	if helm:
 		_draw_layers(canvas, "%s/%s/head_%s" % [rig.armor_folder, helm.art_folder(), dir], bottom, scale,
@@ -624,11 +629,13 @@ func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearan
 
 
 ## Draws the art at `stem` (a path without .png): its outline (<stem>_ink),
-## its skin tinted with `skin` (<stem>_skin), then the rest, those that exist.
+## its skin tinted with `skin` (<stem>_skin), its hair tinted with the hair
+## color (<stem>_hair), then the rest, those that exist.
 func _draw_layers(canvas: CanvasItem, stem: String, bottom: Vector2, scale: Vector2, drop: float,
 		tint: Color, skin: Color) -> void:
 	_draw_file(canvas, stem + "_ink.png", bottom, scale, drop, tint)
 	_draw_file(canvas, stem + "_skin.png", bottom, scale, drop, tint * skin)
+	_draw_file(canvas, stem + "_hair.png", bottom, scale, drop, tint * _hair)
 	_draw_file(canvas, stem + ".png", bottom, scale, drop, tint)
 
 
@@ -644,7 +651,13 @@ func _draw_file(canvas: CanvasItem, path: String, bottom: Vector2, scale: Vector
 ## The color a skin layer is multiplied by: the look's skin tone over the
 ## grey it's drawn in.
 func _skin_tint(look: Appearance) -> Color:
-	var tone: Color = rig.skin_tones[clampi(look.skin, 0, rig.skin_tones.size() - 1)]
+	return _tone_tint(rig.skin_tones, look.skin)
+
+
+## The color a tinted layer (skin, hair) is multiplied by: `tones[index]`
+## over the grey the layer is drawn in.
+func _tone_tint(tones: PackedColorArray, index: int) -> Color:
+	var tone: Color = tones[clampi(index, 0, tones.size() - 1)]
 	return Color(tone.r / rig.skin_key, tone.g / rig.skin_key, tone.b / rig.skin_key, 1.0)
 
 

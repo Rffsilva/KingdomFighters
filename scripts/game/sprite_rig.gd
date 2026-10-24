@@ -43,11 +43,14 @@ extends Resource
 ## none pokes through.
 @export var hair_hidden_by: Array[StringName] = []
 
-@export_group("Skin")
+@export_group("Skin and hair")
 ## The skin colors a character can pick (Appearance.skin), light to dark.
 ## A part's skin is drawn on its own layer (<file>_skin.png) in a grey and
 ## tinted with the color over skin_key, the grey's share of white.
 @export var skin_tones := PackedColorArray([Color("d9a77c")])
+## The hair colors (Appearance.hair_color), drawn the same way on
+## <file>_hair.png: hair, brows and beards.
+@export var hair_tones := PackedColorArray([Color("36323a")])
 @export var skin_key := 0.9216
 
 ## The shadow and team ring under the feet, times the fighter's body radius
