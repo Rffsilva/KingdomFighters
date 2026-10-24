@@ -5,7 +5,8 @@ each drawn direction, so fighters, armor and weapons all come out faceted.
     python3 tools/gen_lowpoly_art.py            # everything
     python3 tools/gen_lowpoly_art.py base warlord ...   # only these groups
 
-Groups: base (the base human), one per armor set (see lowpoly/armor.py) and
+Groups: base (the base human, and the faces and hair styles of the character
+creator, lowpoly/looks.py), one per armor set (see lowpoly/armor.py) and
 weapons (see lowpoly/weapons.py). The file names, canvas sizes and anchors
 are the contract with the game (art/human/rig.tres).
 """
@@ -16,7 +17,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lowpoly"))
 
 import human as H  # noqa: E402
-from mesh import YAW, render  # noqa: E402
+import looks  # noqa: E402
+from mesh import YAW, render, render_split  # noqa: E402
 
 ART = Path(__file__).resolve().parent.parent / "art"
 
@@ -26,41 +28,61 @@ def standing():
     return {"legs": H.base_legs(0), "body": H.base_body(), "head": H.base_head(bald=True)}
 
 
-ANCHOR_Z = {"legs": 0, "body": H.HIP_Z, "head": H.NECK_Z}
+ANCHOR_Z = {"legs": 0, "body": H.HIP_Z, "head": H.NECK_Z, "hair": H.NECK_Z}
+SEXES = ["male", "female"]
+FACES = 5
+HAIRS = 5
 # How much wider and deeper than modeled each part is drawn (the user,
 # 2026-10-22: "make them 30% more bulkier", then "50% up from the original"); heights are unchanged. The rig's
 # shoulder_half_width matches H.SHOULDER_X * BULK["body"].
-BULK = {"legs": 1.5, "body": 1.5, "head": 1.0, "arm": 1.5}
+BULK = {"legs": 1.5, "body": 1.5, "head": 1.0, "hair": 1.0, "arm": 1.5}
 
 
 def bulk(name, mesh):
     k = BULK[name]
     return mesh.scale(k, k, 1.0)
-SIZE = {"legs": H.LEGS, "body": H.BODY, "head": H.HEAD}
+SIZE = {"legs": H.LEGS, "body": H.BODY, "head": H.HEAD, "hair": H.HAIR_CANVAS}
 
 
-def render_part(part, mesh, d, holds=None):
-    """Renders `mesh` as the `part` canvas facing `d`, hidden where the
-    other base parts (standing, or `holds`) are in front of it."""
-    w, h, drop = SIZE[part]
+def _full(part, mesh, holds):
     z = ANCHOR_Z[part]
     holds = holds if holds is not None else standing()
     full = bulk(part, mesh).move(0, 0, -z)
     for name, other in holds.items():
         if other is not None:
-            full = full + bulk(name, other).move(0, 0, -z).holdout()
-    return render(full, (w, h), (w / 2, h - drop), YAW[d])
+            full = full + bulk("head" if name == "hair" else name, other).move(0, 0, -z).holdout()
+    return full
+
+
+def render_part(part, mesh, d, holds=None, force=False):
+    """Renders `mesh` as the `part` canvas facing `d`, hidden where the
+    other base parts (standing, or `holds`) are in front of it. Returns
+    {suffix: image}: skin goes on a layer of its own (mesh.render_split)."""
+    w, h, drop = SIZE[part]
+    return render_split(_full(part, mesh, holds), (w, h), (w / 2, h - drop), H.SKIN_KEYS, YAW[d], force=force)
 
 
 def render_arm(mesh):
     w, h, _ = H.ARM
-    return render(bulk("arm", mesh), (w, h), (w / 2, 2), flat=True)
+    return render_split(bulk("arm", mesh), (w, h), (w / 2, 2), H.SKIN_KEYS, flat=True)
 
 
-def save(img, *parts):
+def save(layers, *parts):
+    """Saves each layer of `layers` ({suffix: image}, or one image) as the
+    file `parts`, with the suffix before .png; an empty layer is left out
+    (and an old file of that name removed)."""
+    if not isinstance(layers, dict):
+        layers = {"": layers}
     path = ART.joinpath(*parts)
     path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(path)
+    for suffix in ("", "_skin", "_ink"):
+        out = path.with_name(path.stem + suffix + path.suffix)
+        img = layers.get(suffix)
+        if img is None or img.getbbox() is None:
+            if suffix and out.exists():
+                out.unlink()
+            continue
+        img.save(out)
 
 
 # --- Jobs: each is (group, function, args); run in parallel ---
@@ -71,17 +93,28 @@ def job_base_legs(d, frame):
     save(render_part("legs", H.base_legs(frame), d, s), "human", "base", "legs_%s_%d.png" % (d, frame))
 
 
-def job_base_body(d):
+def job_base_body(sex, d):
     s = standing()
     s["body"] = None
-    save(render_part("body", H.base_body(), d, s), "human", "base", "body_%s.png" % d)
+    save(render_part("body", H.base_body(sex), d, s), "human", SEXES[sex], "body_%s.png" % d)
 
 
-def job_base_head(d):
+def job_face(sex, face, d):
     s = standing()
     s["head"] = None
-    save(render_part("head", H.base_head(), d, s), "human", "base", "head_%s.png" % d)
-    save(render_part("head", H.base_head(bald=True), d, s), "human", "base", "head_bald_%s.png" % d)
+    s["body"] = H.base_body(sex)
+    save(render_part("head", looks.face_mesh(sex, face), d, s, force=True), "human", SEXES[sex],
+         "head_%d_%s.png" % (face, d))
+
+
+def job_hair(sex, style, d):
+    mesh = looks.hair_mesh(sex, style)
+    if mesh is None:
+        return
+    s = standing()
+    s["head"] = looks.face_mesh(sex, 0)
+    s["body"] = H.base_body(sex)
+    save(render_part("hair", mesh, d, s), "human", SEXES[sex], "hair_%d_%s.png" % (style, d))
 
 
 def job_base_arm():
@@ -91,8 +124,10 @@ def job_base_arm():
 def base_jobs():
     jobs = [(job_base_arm, ())]
     for d in H.DIRS:
-        jobs.append((job_base_body, (d,)))
-        jobs.append((job_base_head, (d,)))
+        for sex in range(len(SEXES)):
+            jobs.append((job_base_body, (sex, d)))
+            jobs += [(job_face, (sex, i, d)) for i in range(FACES)]
+            jobs += [(job_hair, (sex, i, d)) for i in range(HAIRS)]
         for f in range(H.WALK_FRAMES + 1):
             jobs.append((job_base_legs, (d, f)))
     return jobs

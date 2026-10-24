@@ -35,6 +35,10 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var endurance := 0
 @export var carry_weight := 0
 
+## How the fighter looks (an Appearance: sex, face, hair, skin), for the
+## painter only; null = the default look. The sim never reads it.
+@export var appearance: Resource
+
 @export_group("Loadout")
 ## Main hand. With both hands empty the fighter uses the default weapon
 ## (Fists). A one-handed weapon alone gives all 4 of its moves.

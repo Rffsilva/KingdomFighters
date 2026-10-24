@@ -32,6 +32,8 @@ const REELING := Vector3(-0.5, 0.4, -0.5)
 ## The main hand (right) and the off hand (left).
 const RIGHT := 1
 const LEFT := -1
+## The look of a fighter with none (FighterStats.appearance unset).
+static var DEFAULT_LOOK := Appearance.new()
 
 var rig: SpriteRig
 ## The swing smear's color for the next fighter drawn (the view sets it from
@@ -89,15 +91,18 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		frame = 1 + (walk_ticks / rig.walk_frame_ticks) % rig.walk_frames
 	if _motion_of(f).get("stride", false) and f.phase() != FighterState.Phase.RECOVERY:
 		frame = 2
-	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop)
+	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop,
+		_skin_tint(s.appearance as Appearance if s.appearance is Appearance else DEFAULT_LOOK))
 	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
 	if not kick.is_empty() and kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
+	var look: Appearance = s.appearance as Appearance if s.appearance is Appearance else DEFAULT_LOOK
+	var skin := _skin_tint(look)
+	var folder: String = rig.sex_folders[look.sex]
 	_draw_part(canvas, "body_" + dir, s.chest, feet - Vector2(0, rig.hip_height * squash.y) + body_shift,
-		mirror, squash, tint, rig.body_drop)
-	var bald := s.helm != null and s.helm.art_folder() in rig.hair_hidden_by
-	_draw_part(canvas, "head_" + dir, s.helm, feet - Vector2(0, rig.neck_height * squash.y) + head_shift,
-		mirror, squash, tint, rig.head_drop, "head_bald_" + dir if bald else "")
+		mirror, squash, tint, rig.body_drop, skin, folder)
+	_draw_head(canvas, dir, s.helm, look, folder, feet - Vector2(0, rig.neck_height * squash.y) + head_shift,
+		mirror, squash, tint, skin)
 
 	if not kick.is_empty() and not kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
@@ -579,7 +584,7 @@ func _swing_side(f: FighterState, a: ActionData) -> int:
 func head_top() -> float:
 	if rig.head_top_height > 0.0:
 		return rig.neck_height + rig.head_top_height
-	var head := _texture("%s/head_S.png" % rig.base_folder)
+	var head := _texture("%s/head_0_S.png" % rig.sex_folders[0])
 	return rig.neck_height + (head.get_height() * rig.art_scale - rig.head_drop if head else 20.0)
 
 
@@ -587,18 +592,60 @@ func head_top() -> float:
 
 ## Draws a base part and, on top of it, the armor piece covering it (if any).
 ## Both are anchored at their bottom center, `drop` px above the canvas's
-## bottom. `base_file` replaces the base part's file (a bald head).
+## bottom. The base part is in `folder` (the rig's base folder by default).
+## `skin` tints the skin layers.
 func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vector2,
-		mirror: float, squash: Vector2, tint: Color, drop := 0.0, base_file := "") -> void:
-	var paths := ["%s/%s.png" % [rig.base_folder, base_file if base_file != "" else file]]
+		mirror: float, squash: Vector2, tint: Color, drop: float, skin: Color, folder := "") -> void:
+	var scale := Vector2(rig.art_scale * mirror, rig.art_scale) * squash
+	_draw_layers(canvas, "%s/%s" % [folder if folder != "" else rig.base_folder, file], bottom, scale, drop, tint, skin)
 	if armor:
-		paths.append("%s/%s/%s.png" % [rig.armor_folder, armor.art_folder(), file])
-	for path in paths:
-		var tex := _texture(path)
-		if tex == null:
-			continue
-		canvas.draw_set_transform(bottom, 0.0, Vector2(rig.art_scale * mirror, rig.art_scale) * squash)
-		canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, drop / rig.art_scale - tex.get_height()), tint)
+		_draw_layers(canvas, "%s/%s/%s" % [rig.armor_folder, armor.art_folder(), file], bottom, scale, drop, tint, skin)
+
+
+## The head: the face, the hair (unless the helm covers it) and the helm.
+## The face's and the hair's outlines go under both, so none crosses the face.
+func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearance, folder: String,
+		bottom: Vector2, mirror: float, squash: Vector2, tint: Color, skin: Color) -> void:
+	var scale := Vector2(rig.art_scale * mirror, rig.art_scale) * squash
+	var head := "%s/head_%d_%s" % [folder, look.face, dir]
+	var hair := "%s/hair_%d_%s" % [folder, look.hair, dir]
+	if helm and helm.art_folder() in rig.hair_hidden_by:
+		hair = ""
+	_draw_file(canvas, head + "_ink.png", bottom, scale, rig.head_drop, tint)
+	if hair != "":
+		_draw_file(canvas, hair + "_ink.png", bottom, scale, rig.hair_drop, tint)
+	_draw_file(canvas, head + "_skin.png", bottom, scale, rig.head_drop, tint * skin)
+	_draw_file(canvas, head + ".png", bottom, scale, rig.head_drop, tint)
+	if hair != "":
+		_draw_file(canvas, hair + ".png", bottom, scale, rig.hair_drop, tint)
+	if helm:
+		_draw_layers(canvas, "%s/%s/head_%s" % [rig.armor_folder, helm.art_folder(), dir], bottom, scale,
+			rig.head_drop, tint, skin)
+
+
+## Draws the art at `stem` (a path without .png): its outline (<stem>_ink),
+## its skin tinted with `skin` (<stem>_skin), then the rest, those that exist.
+func _draw_layers(canvas: CanvasItem, stem: String, bottom: Vector2, scale: Vector2, drop: float,
+		tint: Color, skin: Color) -> void:
+	_draw_file(canvas, stem + "_ink.png", bottom, scale, drop, tint)
+	_draw_file(canvas, stem + "_skin.png", bottom, scale, drop, tint * skin)
+	_draw_file(canvas, stem + ".png", bottom, scale, drop, tint)
+
+
+func _draw_file(canvas: CanvasItem, path: String, bottom: Vector2, scale: Vector2, drop: float,
+		tint: Color) -> void:
+	var tex := _texture(path)
+	if tex == null:
+		return
+	canvas.draw_set_transform(bottom, 0.0, scale)
+	canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, drop / rig.art_scale - tex.get_height()), tint)
+
+
+## The color a skin layer is multiplied by: the look's skin tone over the
+## grey it's drawn in.
+func _skin_tint(look: Appearance) -> Color:
+	var tone: Color = rig.skin_tones[clampi(look.skin, 0, rig.skin_tones.size() - 1)]
+	return Color(tone.r / rig.skin_key, tone.g / rig.skin_key, tone.b / rig.skin_key, 1.0)
 
 
 # --- Arms ---
@@ -665,14 +712,16 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		if arm.has("chain"):
 			_draw_chain(canvas, arm, weapon, tint)
 
-	var layers := ["%s/arm.png" % rig.base_folder]
+	var stems := ["%s/arm" % rig.base_folder]
 	if s.gloves:
-		layers.append("%s/%s/arm.png" % [rig.armor_folder, s.gloves.art_folder()])
-	for path in layers:
-		var tex := _texture(path)
-		if tex:
-			canvas.draw_set_transform(origin, angle, scale)
-			canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, 0), tint)
+		stems.append("%s/%s/arm" % [rig.armor_folder, s.gloves.art_folder()])
+	var skin := _skin_tint(s.appearance as Appearance if s.appearance is Appearance else DEFAULT_LOOK)
+	for stem in stems:
+		for layer in [["_ink", tint], ["_skin", tint * skin], ["", tint]]:
+			var tex := _texture(stem + layer[0] + ".png")
+			if tex:
+				canvas.draw_set_transform(origin, angle, scale)
+				canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, 0), layer[1])
 
 	if weapon and weapon.id in rig.off_hand_held:
 		# A bow: centered on the hand, its stave across the aim, belly forward.

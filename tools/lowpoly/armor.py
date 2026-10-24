@@ -886,8 +886,8 @@ SETS = {
                 "gloves": ("prayer_bead_wraps", prayer_bead_wraps), "pants": ("pilgrim_trousers", pilgrim_trousers)},
 }
 
-# Helms that cover the hair (the rig's hair_hidden_by): the head under them
-# is drawn bald. Open ones (a crown, a headwrap) let the hair show.
+# Helms that cover the hair (the rig's hair_hidden_by): the hair isn't drawn
+# under them. Open ones (a crown, a headwrap) let it show.
 HIDE_HAIR = ["leather_cap", "brigand_chief_iron_helm", "horned_helm", "wizard_hat", "duelist_plumed_hat",
              "dawn_mitre", "crested_galea", "templar_great_helm", "shadowweave_cowl", "runescribe_cowl"]
 
@@ -896,9 +896,9 @@ HIDE_HAIR = ["leather_cap", "brigand_chief_iron_helm", "horned_helm", "wizard_ha
 
 def _job_head(folder, fn_name, d):
     import gen_lowpoly_art as G
+    # Over the bald head: the hair (whichever style) is drawn under the helm,
+    # and left out under the ones in HIDE_HAIR.
     s = G.standing()
-    if folder not in HIDE_HAIR:
-        s["head"] = H.base_head()
     G.save(G.render_part("head", _fn(fn_name)(), d, s), "armor", folder, "head_%s.png" % d)
 
 

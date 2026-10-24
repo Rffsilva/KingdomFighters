@@ -12,6 +12,8 @@ const STAT_KEYS := [&"strength", &"intelligence", &"precision", &"spirit", &"dex
 const KIND_NAMES := ["Special", "Super", "Ultimate"]
 
 var name := ""
+## How the character looks, picked in the character creator.
+var appearance := Appearance.new()
 var level := 1
 ## Points in each stat, in STAT_KEYS order.
 var stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
@@ -51,6 +53,8 @@ const SET_SIZE := 6
 ## Only resources from here are loaded from a saved or received character.
 const DATA_PREFIX := "res://data/"
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+## The skin colors a character can pick are the rig's skin_tones.
+const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
 
 func _init() -> void:
@@ -126,6 +130,7 @@ func knows(skill: ActionData) -> bool:
 func fighter_stats(base: FighterStats = null) -> FighterStats:
 	var s: FighterStats = base.duplicate() if base else FighterStats.new()
 	s.display_name = name
+	s.appearance = appearance
 	s.level = level
 	for k in STAT_KEYS.size():
 		s.set(STAT_KEYS[k], stats[k])
@@ -279,6 +284,7 @@ static func _first(list: Array[ActionData]) -> ActionData:
 func to_dict() -> Dictionary:
 	return {
 		"name": name,
+		"appearance": appearance.to_dict(),
 		"level": level,
 		"stats": stats.duplicate(),
 		"specials": _paths(specials),
@@ -299,6 +305,8 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> CharacterSheet:
 	var c := CharacterSheet.new()
 	c.name = str(d.get("name", ""))
+	var look = d.get("appearance", {})
+	c.appearance = Appearance.from_dict(look if look is Dictionary else {}, RIG.skin_tones.size())
 	c.level = int(d.get("level", 1))
 	var saved: Array = d.get("stats", [])
 	for k in mini(saved.size(), c.stats.size()):
@@ -330,7 +338,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 
 
 ## The character as one line of text, to send to the other player in
-## Online Versus: name, level, stats, learned Skills, weapons, armor and
+## Online Versus: name, look, level, stats, learned Skills, weapons, armor and
 ## each set's Skills (not the rerolls or pending offers).
 func to_code() -> String:
 	var d := to_dict()

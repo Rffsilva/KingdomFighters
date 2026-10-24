@@ -298,16 +298,12 @@ def _shade(mesh):
     return cols
 
 
-def render(mesh, size, anchor, yaw=0.0, outline=OUTLINE, ink=INK, flat=False):
-    """Renders `mesh` turned `yaw` degrees into an RGBA image of `size`
-    screen pixels (at RES file pixels each). `anchor` is where the origin
-    lands, in screen pixels from the canvas's top left. With `flat`, the view
-    looks straight on (no ground tilt): for arms and weapons, which the game
-    turns itself."""
+def _rasterize(mesh, size, anchor, yaw, flat):
+    """The z-buffer: the turned mesh, the (supersampled) canvas size and, per
+    pixel, the index of the triangle seen there (-1 for none)."""
     k = RES * SS
     w, h = round(size[0] * k), round(size[1] * k)
     m = mesh.rot("z", -yaw) if yaw else mesh
-    cols = _shade(m)
     t = m.tris
     tilt = 0.0 if flat else DEPTH
     sx = (t[:, :, 0] + anchor[0]) * k
@@ -336,21 +332,79 @@ def render(mesh, size, anchor, yaw=0.0, outline=OUTLINE, ink=INK, flat=False):
         win = inside & (z > sub)
         sub[win] = z[win]
         ids[y0:y1 + 1, x0:x1 + 1][win] = i
-    img = np.zeros((h, w, 4), np.uint8)
-    hit = ids >= 0
     hold = np.zeros(len(t) + 1, bool)
     hold[:-1] = m.hold
-    shown = hit & ~hold[ids]
-    img[shown] = cols[ids[shown]].astype(np.uint8)
-    out = Image.fromarray(img, "RGBA")
+    shown = (ids >= 0) & ~hold[ids]
+    return m, (w, h), ids, shown
+
+
+def _image(cols, ids, mask, w, h):
+    img = np.zeros((h, w, 4), np.uint8)
+    img[mask] = cols[ids[mask]].astype(np.uint8)
+    return Image.fromarray(img, "RGBA")
+
+
+def _ink(shown, outline, ink):
+    k = RES * SS
+    alpha = Image.fromarray((shown * 255).astype(np.uint8), "L")
+    grow = alpha.filter(ImageFilter.MaxFilter(_odd(outline * k * 2)))
+    back = Image.new("RGBA", alpha.size, ink)
+    back.putalpha(grow)
+    return back
+
+
+def _down(img, size):
+    return img.resize((round(size[0] * RES), round(size[1] * RES)), Image.LANCZOS)
+
+
+def render(mesh, size, anchor, yaw=0.0, outline=OUTLINE, ink=INK, flat=False):
+    """Renders `mesh` turned `yaw` degrees into an RGBA image of `size`
+    screen pixels (at RES file pixels each). `anchor` is where the origin
+    lands, in screen pixels from the canvas's top left. With `flat`, the view
+    looks straight on (no ground tilt): for arms and weapons, which the game
+    turns itself."""
+    m, (w, h), ids, shown = _rasterize(mesh, size, anchor, yaw, flat)
+    out = _image(_shade(m), ids, shown, w, h)
     if outline:
-        alpha = out.getchannel("A").point(lambda a: 255 if a > 40 else 0)
-        grow = alpha.filter(ImageFilter.MaxFilter(_odd(outline * k * 2)))
-        back = Image.new("RGBA", out.size, ink)
-        back.putalpha(grow)
+        back = _ink(shown, outline, ink)
         back.alpha_composite(out)
         out = back
-    return out.resize((round(size[0] * RES), round(size[1] * RES)), Image.LANCZOS)
+    return _down(out, size)
+
+
+def render_split(mesh, size, anchor, keys, yaw=0.0, outline=OUTLINE, ink=INK, flat=False, force=False):
+    """Like render, for a mesh with skin: the game tints skin with the
+    character's skin color, so it goes on a layer of its own. Returns
+    {suffix: image}: "" alone (as `render`) when nothing has a color of
+    `keys` (unless `force`), else "_ink" (the outline, drawn first), "_skin"
+    (the skin in the grey of its key, `keys` maps a color to it, drawn
+    tinted) and "" (everything else, drawn on top). The skin layer also
+    reaches a pixel into what borders it, so no ink shows through the seam."""
+    m, (w, h), ids, shown = _rasterize(mesh, size, anchor, yaw, flat)
+    key_of = {rgb(c)[:3]: rgb(v) for c, v in keys.items()}
+    is_skin = np.array([tuple(int(v) for v in c[:3]) in key_of for c in m.cols] + [False], bool)
+    is_skin[:-1] &= ~m.hold
+    if not is_skin[:-1].any() and not force:
+        return {"": render(mesh, size, anchor, yaw, outline, ink, flat)}
+    keyed = m.copy()
+    for i in np.nonzero(is_skin[:-1])[0]:
+        keyed.cols[i] = key_of[tuple(int(v) for v in m.cols[i][:3])]
+    skin_cols = _shade(keyed)
+    skin_px = shown & is_skin[ids]
+    k = RES * SS
+    near = np.asarray(Image.fromarray((skin_px * 255).astype(np.uint8), "L").filter(
+        ImageFilter.MaxFilter(_odd(k * 2)))) > 0
+    # Bordering pixels take the plain key grey: the layer on top hides them.
+    plain = np.array(rgb(next(iter(keys.values()))), float)
+    rim = shown & ~skin_px & near
+    skin_img = np.zeros((h, w, 4), np.uint8)
+    skin_img[skin_px] = skin_cols[ids[skin_px]].astype(np.uint8)
+    skin_img[rim] = plain.astype(np.uint8)
+    out = {"_skin": _down(Image.fromarray(skin_img, "RGBA"), size),
+           "": _down(_image(_shade(m), ids, shown & ~skin_px, w, h), size)}
+    if outline:
+        out["_ink"] = _down(_ink(shown, outline, ink), size)
+    return out
 
 
 def _odd(v):
