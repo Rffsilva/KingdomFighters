@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RaceLooks" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/race_looks.gd" id="1_looks"]
+[ext_resource type="Script" path="res://scripts/game/race_look.gd" id="2_look"]
+
+[sub_resource type="Resource" id="Resource_goblin"]
+script = ExtResource("2_look")
+race_id = &"goblin"
+folder = "res://art/human/goblin"
+skin_color = Color(0.43, 0.6, 0.27, 1)
+eye_color = Color(0.11, 0.09, 0.09, 1)
+hair_color = Color(0.2, 0.17, 0.15, 1)
+clothes_color = Color(0.45, 0.33, 0.22, 1)
+head_scale = 1.2
+
+[resource]
+script = ExtResource("1_looks")
+looks = Array[ExtResource("2_look")]([SubResource("Resource_goblin")])

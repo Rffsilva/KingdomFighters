@@ -5,6 +5,7 @@ extends SceneTree
 ##
 ## Modes:
 ##   sheet: every preset (and the Brigand) idle in the 5 drawn facings.
+##     Options: only=barbarian prace=goblin (the fighter's race) punit=grunt.
 ##     Options: set=2 (each preset's second weapon set).
 ##   moves: one fighter's moves as a strip of frames, a row per move.
 ##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id>
@@ -83,6 +84,9 @@ func _player(preset: String) -> FighterStats:
 	s.infinite_mana = true
 	s.infinite_stamina = true
 	s.infinite_super = true
+	# prace=goblin punit=grunt: the fighter is of that race and unit.
+	if args.has("prace") or args.has("punit"):
+		s = s.with_race(_race(args.get("prace", "human")), _unit(args.get("punit", "")))
 	return s
 
 
