@@ -1,7 +1,8 @@
 class_name Appearance
 extends Resource
 ## How a character looks, picked in the character creator: sex, face, hair
-## style, hair color and skin color. Art only: the sim never reads it (a fighter's
+## style and color, facial hair, eye color, skin color, markings and their
+## color, and the color of the plain clothes. Art only: the sim never reads it (a fighter's
 ## FighterStats.appearance carries it to the painter). The art for each face
 ## and hair style is made by tools/lowpoly/looks.py, in the order of the
 ## names below; skin colors are the rig's skin_tones.
@@ -9,9 +10,14 @@ extends Resource
 const SEX_NAMES := ["Male", "Female"]
 ## Faces and hair styles per sex, in art order (head_<face>, hair_<hair>).
 const FACE_NAMES := [
-	["Stern", "Bearded", "Scarred", "Moustache", "Young"],
-	["Fierce", "Gentle", "Scarred", "Freckled", "War paint"],
+	["Stern", "Heavy", "Sharp", "Young", "Weathered"],
+	["Fierce", "Gentle", "Sharp", "Soft", "Bold"],
 ]
+## Men's facial hair (beard_<n>; 0 = none).
+const FACIAL_HAIR_NAMES := ["None", "Stubble", "Full beard", "Moustache", "Goatee"]
+## Markings on the face (mark_<n>; 0 = none). War paint and tattoos take the
+## marking color.
+const MARKING_NAMES := ["None", "Scar", "Freckles", "War paint", "Tattoo"]
 const HAIR_NAMES := [
 	["Spiky", "Cropped", "Long", "Mohawk", "Shaved"],
 	["Long", "Ponytail", "Bob", "Bun", "Braids"],
@@ -19,6 +25,11 @@ const HAIR_NAMES := [
 ## The hair colors' names, in the order of the rig's hair_tones.
 const HAIR_COLOR_NAMES := ["Black", "Dark brown", "Brown", "Chestnut", "Auburn", "Copper", "Golden blonde",
 	"Ash blonde", "Grey", "White"]
+## The names of the rig's eye_tones, clothes_tones and marking_tones.
+const EYE_COLOR_NAMES := ["Dark brown", "Brown", "Hazel", "Amber", "Green", "Grey", "Blue", "Ice blue", "Violet",
+	"Red"]
+const CLOTHES_COLOR_NAMES := ["Linen", "White", "Grey", "Black", "Red", "Blue", "Green", "Brown", "Purple", "Ochre"]
+const MARKING_COLOR_NAMES := ["Blue", "Red", "Black", "White", "Green", "Gold", "Purple", "Ochre", "Teal", "Crimson"]
 ## The skin color a character starts with (the rig's skin_tones index).
 const DEFAULT_SKIN := 2
 
@@ -28,10 +39,18 @@ const DEFAULT_SKIN := 2
 @export_range(0, 9) var skin := DEFAULT_SKIN
 ## Hair, brows and beard (the rig's hair_tones index).
 @export_range(0, 9) var hair_color := 0
+## Men only (women always have none).
+@export_range(0, 4) var facial_hair := 0
+@export_range(0, 9) var eye_color := 0
+@export_range(0, 4) var markings := 0
+@export_range(0, 9) var marking_color := 0
+@export_range(0, 9) var clothes_color := 0
 
 
 func to_dict() -> Dictionary:
-	return {"sex": sex, "face": face, "hair": hair, "skin": skin, "hair_color": hair_color}
+	return {"sex": sex, "face": face, "hair": hair, "skin": skin, "hair_color": hair_color,
+		"facial_hair": facial_hair, "eye_color": eye_color, "markings": markings, "marking_color": marking_color,
+		"clothes_color": clothes_color}
 
 
 ## A look from to_dict's data; anything out of range falls back to the first
@@ -43,7 +62,30 @@ static func from_dict(d: Dictionary, skins: int) -> Appearance:
 	a.hair = _pick(d.get("hair", 0), HAIR_NAMES[a.sex].size(), 0)
 	a.skin = _pick(d.get("skin", DEFAULT_SKIN), skins, DEFAULT_SKIN)
 	a.hair_color = _pick(d.get("hair_color", 0), HAIR_COLOR_NAMES.size(), 0)
+	a.facial_hair = _pick(d.get("facial_hair", 0), FACIAL_HAIR_NAMES.size(), 0) if a.sex == 0 else 0
+	a.eye_color = _pick(d.get("eye_color", 0), EYE_COLOR_NAMES.size(), 0)
+	a.markings = _pick(d.get("markings", 0), MARKING_NAMES.size(), 0)
+	a.marking_color = _pick(d.get("marking_color", 0), MARKING_COLOR_NAMES.size(), 0)
+	a.clothes_color = _pick(d.get("clothes_color", 0), CLOTHES_COLOR_NAMES.size(), 0)
+	if not d.has("markings"):
+		a._from_old_faces()
 	return a
+
+
+## Looks saved before facial hair and markings were their own choices
+## (2026-10-24): the old faces that had a beard, a moustache, a scar,
+## freckles or war paint get them as choices, on the nearest face.
+func _from_old_faces() -> void:
+	# Old face -> [new face, facial hair, markings], per sex.
+	var old: Dictionary = [
+		{1: [0, 2, 0], 2: [2, 0, 1], 3: [1, 3, 0], 4: [3, 0, 0]},
+		{2: [0, 0, 1], 3: [1, 0, 2], 4: [0, 0, 3]},
+	][sex]
+	if old.has(face):
+		var to: Array = old[face]
+		face = to[0]
+		facial_hair = to[1]
+		markings = to[2]
 
 
 static func _pick(value: Variant, count: int, fallback: int) -> int:

@@ -51,6 +51,12 @@ extends Resource
 ## The hair colors (Appearance.hair_color), drawn the same way on
 ## <file>_hair.png: hair, brows and beards.
 @export var hair_tones := PackedColorArray([Color("36323a")])
+## Eye colors (<file>_eyes.png), the plain clothes' colors (<file>_cloth.png:
+## the shirt and sleeves under no armor) and painted markings' colors
+## (<file>_mark.png), by the Appearance property of the same name.
+@export var eye_tones := PackedColorArray([Color("1c1618")])
+@export var clothes_tones := PackedColorArray([Color("cbbd9c")])
+@export var marking_tones := PackedColorArray([Color("3f6fae")])
 @export var skin_key := 0.9216
 
 ## The shadow and team ring under the feet, times the fighter's body radius

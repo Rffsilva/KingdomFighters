@@ -444,7 +444,10 @@ func _test_screen() -> void:
 	screen._name_edit.text = "Bea"
 	screen._to_look()
 	_check(screen._page == Screen.Page.LOOK, "naming leads to the appearance page")
+	screen._step_look("facial_hair", 2, 5)
+	_check(screen._look.facial_hair == 2, "men pick facial hair")
 	screen._step_look("sex", 1, 2)
+	_check(screen._look.facial_hair == 0, "a woman starts with no facial hair")
 	screen._step_look("hair", 1, 5)
 	screen._step_look("skin", -1, 10)
 	screen._step_look("hair_color", -1, 10)
@@ -535,6 +538,30 @@ func _test_appearance() -> void:
 	const RIG: SpriteRig = preload("res://art/human/rig.tres")
 	_check(RIG.skin_tones.size() == 10, "10 skin colors")
 	_check(RIG.hair_tones.size() == 10 and Appearance.HAIR_COLOR_NAMES.size() == 10, "10 named hair colors")
+	_check(RIG.eye_tones.size() == 10 and Appearance.EYE_COLOR_NAMES.size() == 10, "10 named eye colors")
+	_check(RIG.clothes_tones.size() == 10 and Appearance.CLOTHES_COLOR_NAMES.size() == 10, "10 named clothes colors")
+	_check(RIG.marking_tones.size() == 10 and Appearance.MARKING_COLOR_NAMES.size() == 10,
+		"10 named marking colors")
+	# Facing away (NE, N), facial hair and markings are hidden: no art there.
+	for d in ["S", "SE", "E"]:
+		for i in range(1, Appearance.FACIAL_HAIR_NAMES.size()):
+			_check(ResourceLoader.exists("%s/beard_%d_%s_hair.png" % [RIG.sex_folders[0], i, d]),
+				"%s has art" % Appearance.FACIAL_HAIR_NAMES[i])
+		for sex in 2:
+			for i in range(1, Appearance.MARKING_NAMES.size()):
+				var found := false
+				for suffix in ["", "_skin", "_mark"]:
+					found = found or ResourceLoader.exists("%s/mark_%d_%s%s.png" % [RIG.sex_folders[sex], i, d, suffix])
+				_check(found, "%s has art" % Appearance.MARKING_NAMES[i])
+		_check(ResourceLoader.exists("%s/body_%s_cloth.png" % [RIG.sex_folders[0], d]), "the shirt takes a color")
+		_check(ResourceLoader.exists("%s/head_0_%s_eyes.png" % [RIG.sex_folders[1], d]), "the eyes take a color")
+	# Looks saved before facial hair and markings were choices keep them.
+	var old := Appearance.from_dict({"sex": 0, "face": 1, "hair": 0, "skin": 2}, RIG.skin_tones.size())
+	_check(old.face == 0 and old.facial_hair == 2, "the old Bearded face becomes a full beard")
+	old = Appearance.from_dict({"sex": 1, "face": 4, "hair": 0, "skin": 2}, RIG.skin_tones.size())
+	_check(old.face == 0 and old.markings == 3, "the old War paint face becomes a marking")
+	_check(Appearance.from_dict({"sex": 1, "facial_hair": 2, "markings": 0}, 10).facial_hair == 0,
+		"women have no facial hair")
 	_check(RIG.sex_folders.size() == Appearance.SEX_NAMES.size(), "an art folder per sex")
 	for sex in Appearance.SEX_NAMES.size():
 		_check(Appearance.FACE_NAMES[sex].size() == 5 and Appearance.HAIR_NAMES[sex].size() == 5,
@@ -554,6 +581,10 @@ func _test_appearance() -> void:
 	c.appearance.hair = 4
 	c.appearance.skin = 9
 	c.appearance.hair_color = 6
+	c.appearance.eye_color = 4
+	c.appearance.markings = 4
+	c.appearance.marking_color = 7
+	c.appearance.clothes_color = 3
 	var back := CharacterSheet.from_code(c.to_code(), StatRules.new())
 	_check(back.appearance.to_dict() == c.appearance.to_dict(), "the look travels as text")
 	_check(c.fighter_stats().appearance == c.appearance, "the fighter wears the look")
