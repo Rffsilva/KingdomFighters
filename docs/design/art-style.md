@@ -181,3 +181,7 @@ Built (2026-10-13):
 - **Low-poly effects (2026-10-21)**: every Skill effect, projectile, impact, aura, parry and status in the arena is cut into facets: discs are drawn as 5 to 9 sided polygons whose facets are lit from the top left and shaded toward the bottom right (`ArenaView._facet`, in place of round circles), and rings and swooshes have about ten straight sides (`_arc`); the numbers are the `FACET_*` constants in `arena_view.gd`. The kicking leg is drawn in flat lit and shaded facets with a six-sided boot, in the colors of the legs art the fighter wears (read off `legs_S_0.png`), so a kick matches the trousers. `tools/art_shots.gd` takes `special=<id>` to preview any Special.
 
 Not built yet: family color swaps, archetype gear for the other 8 archetypes, environment art, the other defenses on the HUD (only the Barrier is shown), ink splashes, blinking.
+
+## Races
+
+A race is drawn on the human body with its own colors and head (`RaceLook`, `art/style/races.tres`): the goblins are green with brown leather, yellow eyes, tusks and long pointed ears. See [races.md](races.md#the-goblin-look).

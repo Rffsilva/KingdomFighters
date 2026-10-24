@@ -2,7 +2,7 @@
 
 Races add variety to enemies, missions and dungeons (decided 2026-10-24, from the user's Races definition document). The **humans** are who the player is: the first race, **100% on every stat**, jacks of all trades and the frame of reference for every other race. For now races are **enemy only**: the player is a human. They can be unlocked later.
 
-Built so far (2026-10-24): the race data, the star chart and its budget tracker, the multipliers in the sim, the **Goblins**, the soldier unit types (**Grunt, Champion, Elite**) and a race and unit picker for the Training Room's dummy. Not built yet: Fighters and Bosses of a race (data hooks only), Civilians, race art (goblins are drawn as small humans), more races.
+Built so far (2026-10-24): the race data, the star chart and its budget tracker, the multipliers in the sim, the **Goblins**, the soldier unit types (**Grunt, Champion, Elite**) and a race and unit picker for the Training Room's dummy. Not built yet: Fighters and Bosses of a race (data hooks only), Civilians, more races.
 
 ## The race star chart
 
@@ -34,6 +34,14 @@ Each race has one **passive**, a unique ability that is flavor and sits **outsid
 ## Goblins
 
 Faster, smaller and frailer than humans, with more Mana: **Health 90%, Mana 130%, Endurance 100%, Spirit 80%, Damage 90%, Speed 120%, Size 80%, Carry Weight 100%** (**Proposed** numbers, net -20 points, in budget).
+
+### The goblin look
+
+Goblins are drawn on the humans' body, arms and legs (so every armor and weapon fits them) with **green skin**, **brown leather clothes**, and a head of their own: a flat, wide skull with a pointed chin, long pointed ears, a hooked nose, heavy brows, big yellow slit-pupil eyes, a wide mouth with two tusks and a tuft of coarse hair, drawn 20% bigger than a human's head. The head is a low-poly model (`tools/lowpoly/goblin.py`, rendered into `art/human/goblin/` by `python3 tools/gen_lowpoly_art.py goblin`); the colors and the head size are the goblin's `RaceLook` in `art/style/races.tres` (`RaceLooks`, read by `CharacterPainter`). A race with no look is drawn as a human. Helms and hats go over the goblin head, with the ears sticking out. Art only: the sim never reads it. **Proposed** (Claude's design).
+
+![A goblin bare-headed from three sides](../screenshots/races/goblin_head.png)
+
+![Goblins in the Barbarian, Ranger and Wizard armor](../screenshots/races/goblin_armored.png)
 
 ## Unit types
 
