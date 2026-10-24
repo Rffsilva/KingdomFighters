@@ -457,7 +457,7 @@ projectile_shapes = {
 &"holy_pillar": &"pillar", &"pillar_of_judgment": &"pillar", &"triune_pillars": &"pillar", &"triune_pillars_second": &"pillar",
 &"triune_pillars_third": &"pillar", &"heavens_verdict": &"pillar", &"sunward_seal_heavy": &"pillar", &"arcane_rune": &"rune",
 &"sacred_rune": &"rune", &"hoarfrost_sigil": &"rune", &"circle_of_warding": &"rune", &"consecrated_ground": &"rune",
-&"sigil_of_judgment": &"rune", &"forbidden_chapter": &"rune", &"rimeblood_kris_heavy": &"rune", &"arrow_rain": &"arrow_rain",
+&"sigil_of_judgment": &"rune", &"forbidden_chapter": &"rune", &"arrow_rain": &"arrow_rain",
 &"arrow_storm": &"arrow_rain", &"arrow_eclipse": &"arrow_rain", &"meteor": &"meteor", &"sunfall": &"meteor",
 &"thunder_mantra": &"lightning", &"hallowed_embers": &"flames", &"strangling_briars": &"thorns",
 &"force_palm": &"palm", &"ki_wave": &"ki", &"thunder_clap": &"clap", &"lions_roar": &"roar",
@@ -749,7 +749,8 @@ melee_shapes = {
 &"inkblot_retreat": &"sigil",
 &"litany_scroll_light": &"verse",
 &"litany_scroll_medium": &"verse",
-&"binding_litany_amen": &"verse"
+&"binding_litany_amen": &"verse",
+&"rimeblood_kris_heavy": &"frost_stab"
 }
 buff_types = {
 &"thunder_god": &"lightning", &"archmage": &"arcane", &"enraged": &"rage", &"war_cry": &"blunt",

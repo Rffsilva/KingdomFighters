@@ -60,7 +60,7 @@ func _init() -> void:
 		test_kris_off_hand_combos_with_other_one_handers,
 		test_spellblade_full_gatling_is_a_true_combo,
 		test_hex_knife_is_thrown,
-		test_blood_rite_bursts_at_range,
+		test_rime_lunge_closes_in,
 		test_gloam_wave_flies_from_the_spellblade,
 		test_rime_knife_flies_its_range,
 		test_shadow_step_passes_through_and_is_invulnerable,
@@ -291,10 +291,10 @@ func test_ritual_dagger_stats() -> void:
 		_check(sc.intelligence == 60 and sc.precision == 60 and sc.strength == 0, "Int 60, Prec 60")
 	_check(KRIS.attack_damage(KRIS.light_attack) == 9 and KRIS.attack_damage(KRIS.medium_attack) == 18
 		and KRIS.attack_damage(KRIS.heavy_attack) == 32, "light 9, medium 18, heavy 32")
-	_check(KRIS.medium_attack.projectile != null and KRIS.heavy_attack.projectile != null,
-		"the medium throws a knife, the heavy bursts")
+	_check(KRIS.medium_attack.projectile != null and KRIS.heavy_attack.projectile == null,
+		"the medium throws a knife, the heavy is a melee lunge")
 	_check(KRIS.medium_attack.scaling_type == ActionData.WeaponClass.MAGIC
-		and KRIS.heavy_attack.scaling_type == ActionData.WeaponClass.MAGIC, "the thrown knife and the rite are Magic")
+		and KRIS.heavy_attack.scaling_type == ActionData.WeaponClass.MAGIC, "the thrown knife and the lunge are Magic")
 	_check(KRIS.defense.kind == ActionData.Kind.PARRY, "LT parries")
 
 
@@ -360,16 +360,19 @@ func test_hex_knife_is_thrown() -> void:
 	_check(reach_px == 360, "it flies 360 px")
 
 
-func test_blood_rite_bursts_at_range() -> void:
-	# The stab or the burst catches the target.
-	var sim := _weapon_sim(KRIS, KRIS, _at_gap(56))
-	var events := _run(sim, 40, {0: [_input("heavy"), null]})
-	_check(_hits(events) == 1, "the burst hit at a 56 px gap")
-	_check(sim.fighters[1].health() == sim.fighters[1].max_health() - KRIS.attack_damage(KRIS.heavy_attack),
-		"for the heavy's damage")
-	# Past the stab's reach (2 body lengths) and the burst.
-	var far := _weapon_sim(KRIS, KRIS, _at_gap(190))
-	_check(_hits(_run(far, 40, {0: [_input("heavy"), null]})) == 0, "nothing at a 190 px gap")
+func test_rime_lunge_closes_in() -> void:
+	# A stab that steps in: it catches a target up close and one 180 px out.
+	var heavy := KRIS.heavy_attack
+	_check(heavy.reach + heavy.move_distance == 180, "the stab and the step-in reach 180")
+	for gap in [56, 120, 180]:
+		var sim := _weapon_sim(KRIS, KRIS, _at_gap(gap))
+		var events := _run(sim, 40, {0: [_input("heavy"), null]})
+		_check(_hits(events) == 1, "the lunge hit at a %d px gap" % gap)
+		_check(sim.fighters[1].health() == sim.fighters[1].max_health() - KRIS.attack_damage(heavy),
+			"for the heavy's damage at %d" % gap)
+	# It steps in (the fighter ends up near the target), and misses past its reach.
+	var far := _weapon_sim(KRIS, KRIS, _at_gap(200))
+	_check(_hits(_run(far, 40, {0: [_input("heavy"), null]})) == 0, "nothing at a 200 px gap")
 
 
 func test_gloam_wave_flies_from_the_spellblade() -> void:

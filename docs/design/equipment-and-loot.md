@@ -343,10 +343,10 @@ The Assassin's dagger (built 2026-10-15), the first **Ritual Dagger**: it builds
 |---|---|---|---|---|---|---|
 | Kris Stab (RB) | 3 / 2 / 5 | 10 | 6 (60%) | 12 / 4 | 30 (half width 10, proximity lock 45) | Push 6 |
 | Hex Knife (LB) | 8 / 2 / 11 | 14 | 10 (100%, Magic scaling) | 22 / 6 | Thrown knife: 720 px/s, 30 frames (360 px), radius 7; melee 36 (half width 12) | Push 10 |
-| Blood Rite (RT) | 14 / 3 / 18 | 18 | 15 (150%, Magic scaling) | 28 / 12 | Melee 46 (half width 14); past it, a burst **70 px ahead** (radius 22) | Push 18 |
+| Rime Lunge (RT) | 14 / 3 / 18 | 18 | 15 (150%, Magic scaling) | 28 / 12 | Melee 100 (half width 18) after an **80 px lunge** through SF (stops in range): 180 in all | Push 18 |
 | Kris Parry (LT) | 2 / 8 / 3 | 8 | | | | A short window, the fastest recovery |
 
-Gatling: stab hitstun 12 covers the Hex Knife's SF 8; the knife's hitstun 22 covers the Blood Rite's SF 14. **Off hand**: the Hex Knife and the Kris Parry. Kris + Kris, War Hammer + Kris and Wand + Kris all combo (main light hitstun ≥ 10, Hex Knife hitstun 22 ≥ main heavy SF + 2 for heavies up to SF 20); Kris + Round Shield too (stab hitstun 12 covers the bash's SF 10).
+Gatling: stab hitstun 12 covers the Hex Knife's SF 8; the knife's hitstun 22 covers the Rime Lunge's SF 14. **Off hand**: the Hex Knife and the Kris Parry. Kris + Kris, War Hammer + Kris and Wand + Kris all combo (main light hitstun ≥ 10, Hex Knife hitstun 22 ≥ main heavy SF + 2 for heavies up to SF 20); Kris + Round Shield too (stab hitstun 12 covers the bash's SF 10).
 
 ### Gloamfrost Spellblade (Spellblade: Ranged and Magic, two-handed)
 The Assassin's sword (built 2026-10-15), the first **Spellblade**: it builds the family's move set (`data/weapons/gloamfrost_spellblade/`). A long blade with a frost rune channel. Its slashes use Ranged scaling (its first type); the Gloam Wave is Magic. Numbers are **Proposed**.
