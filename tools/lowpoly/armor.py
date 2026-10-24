@@ -892,6 +892,44 @@ HIDE_HAIR = ["leather_cap", "brigand_chief_iron_helm", "horned_helm", "wizard_ha
              "dawn_mitre", "crested_galea", "templar_great_helm", "shadowweave_cowl", "runescribe_cowl"]
 
 
+# --- Dye ---
+
+# The colors of each set a character's armor dye recolors (the cloth, the
+# cape, the paint), the main one first. Each goes on <file>_dye.png in a
+# grey as light, next to the main one's DYE_KEY, as it is next to the main
+# color, so shades stay shades.
+DYES = {
+    "leather": [LEATHER, LEATHER_DARK, LEATHER_LIGHT],
+    "warlord": [CAPE_RED, CRIMSON],
+    "arcane": [VIOLET, VIOLET_DARK, VIOLET_LIGHT],
+    "duelist": [TEAL, TEAL_DARK],
+    "dawn_vestments": [STOLE],
+    "gladiator": [CREST],
+    "templar": [CROSS],
+    "barkhide": [MOSS, MOSS_DARK],
+    "shadowweave": [SHADOW, SHADOW_DARK, SHADOW_LIGHT],
+    "runescribe": [INKBLUE, INKBLUE_DARK],
+    "pilgrim": [SAFFRON, SAFFRON_DARK],
+}
+# The main dye color's grey (the game divides the dye by it, the rig's
+# dye_key): below white, so lighter shades have room.
+DYE_KEY = 170
+
+
+def _lum(color):
+    r, g, b = (int(color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    return 0.299 * r + 0.587 * g + 0.114 * b
+
+
+def dye_keys(folder):
+    for name, slots in SETS.items():
+        if any(f == folder for f, _ in slots.values()) and name in DYES:
+            colors = DYES[name]
+            main = _lum(colors[0])
+            return {c: "#%02x%02x%02x" % ((min(255, round(DYE_KEY * _lum(c) / main)),) * 3) for c in colors}
+    return None
+
+
 # --- Jobs ---
 
 def _job_head(folder, fn_name, d):
@@ -899,24 +937,41 @@ def _job_head(folder, fn_name, d):
     # Over the bald head: the hair (whichever style) is drawn under the helm,
     # and left out under the ones in HIDE_HAIR.
     s = G.standing()
-    G.save(G.render_part("head", _fn(fn_name)(), d, s), "armor", folder, "head_%s.png" % d)
+    layers = G.render_part("head", _fn(fn_name)(), d, s)
+    keys = dye_keys(folder)
+    if keys:
+        layers["_dye"] = G.render_dye("head", _fn(fn_name)(), d, keys, s)
+    G.save(layers, "armor", folder, "head_%s.png" % d)
 
 
 def _job_body(folder, fn_name, d):
     import gen_lowpoly_art as G
-    G.save(G.render_part("body", _fn(fn_name)(), d), "armor", folder, "body_%s.png" % d)
+    layers = G.render_part("body", _fn(fn_name)(), d)
+    keys = dye_keys(folder)
+    if keys:
+        layers["_dye"] = G.render_dye("body", _fn(fn_name)(), d, keys)
+    G.save(layers, "armor", folder, "body_%s.png" % d)
 
 
 def _job_legs(folder, fn_name, d, frame):
     import gen_lowpoly_art as G
     s = G.standing()
     s["legs"] = H.base_legs(frame)
-    G.save(G.render_part("legs", _fn(fn_name)(frame), d, s), "armor", folder, "legs_%s_%d.png" % (d, frame))
+    layers = G.render_part("legs", _fn(fn_name)(frame), d, s)
+    keys = dye_keys(folder)
+    if keys:
+        layers["_dye"] = G.render_dye("legs", _fn(fn_name)(frame), d, keys, s)
+    G.save(layers, "armor", folder, "legs_%s_%d.png" % (d, frame))
 
 
 def _job_arm(folder, fn_name):
     import gen_lowpoly_art as G
-    G.save(G.render_arm(_fn(fn_name)().move(0, 0, 0) + H.base_arm().holdout()), "armor", folder, "arm.png")
+    mesh = _fn(fn_name)() + H.base_arm().holdout()
+    layers = G.render_arm(mesh)
+    keys = dye_keys(folder)
+    if keys:
+        layers["_dye"] = G.render_arm_dye(mesh, keys)
+    G.save(layers, "armor", folder, "arm.png")
 
 
 def _fn(name):

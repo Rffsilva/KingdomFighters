@@ -542,6 +542,12 @@ func _test_appearance() -> void:
 	_check(RIG.clothes_tones.size() == 10 and Appearance.CLOTHES_COLOR_NAMES.size() == 10, "10 named clothes colors")
 	_check(RIG.marking_tones.size() == 10 and Appearance.MARKING_COLOR_NAMES.size() == 10,
 		"10 named marking colors")
+	_check(RIG.dye_tones.size() == 10 and Appearance.ARMOR_DYE_NAMES.size() == 11, "Original and 10 armor dyes")
+	for piece in CATALOG.armor:
+		var file: String = ["head_S", "arm", "body_S", "legs_S_0"][piece.slot]
+		if piece.art_folder() in ["arcane_robe", "warlord_cape", "templar_tabard", "leather_jerkin", "pilgrim_wraps"]:
+			_check(ResourceLoader.exists("res://art/armor/%s/%s_dye.png" % [piece.art_folder(), file]),
+				"%s can be dyed" % piece.display_name)
 	# Facing away (NE, N), facial hair and markings are hidden: no art there.
 	for d in ["S", "SE", "E"]:
 		for i in range(1, Appearance.FACIAL_HAIR_NAMES.size()):
@@ -585,12 +591,13 @@ func _test_appearance() -> void:
 	c.appearance.markings = 4
 	c.appearance.marking_color = 7
 	c.appearance.clothes_color = 3
+	c.appearance.armor_dye = 10
 	var back := CharacterSheet.from_code(c.to_code(), StatRules.new())
 	_check(back.appearance.to_dict() == c.appearance.to_dict(), "the look travels as text")
 	_check(c.fighter_stats().appearance == c.appearance, "the fighter wears the look")
-	var bad := Appearance.from_dict({"sex": 7, "face": -1, "hair": "x", "skin": 99, "hair_color": 10}, RIG.skin_tones.size())
+	var bad := Appearance.from_dict({"sex": 7, "face": -1, "hair": "x", "skin": 99, "hair_color": 10, "armor_dye": 11}, RIG.skin_tones.size())
 	_check(bad.sex == 0 and bad.face == 0 and bad.hair == 0 and bad.skin == Appearance.DEFAULT_SKIN
-		and bad.hair_color == 0,
+		and bad.hair_color == 0 and bad.armor_dye == 0,
 		"out of range looks fall back")
 	_check(CharacterSheet.from_dict({"name": "Old"}).appearance.to_dict() == Appearance.new().to_dict(),
 		"characters saved before looks get the default")

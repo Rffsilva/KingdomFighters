@@ -58,6 +58,11 @@ extends Resource
 @export var clothes_tones := PackedColorArray([Color("cbbd9c")])
 @export var marking_tones := PackedColorArray([Color("3f6fae")])
 @export var skin_key := 0.9216
+## Armor dyes (Appearance.armor_dye, 1 on; 0 is the armor's own colors):
+## each armor set's dyeable colors are drawn again on <file>_dye.png in a
+## grey, the main one at dye_key of white, and tinted with the dye over it.
+@export var dye_tones := PackedColorArray([Color("9c1e28")])
+@export var dye_key := 0.6667
 
 ## The shadow and team ring under the feet, times the fighter's body radius
 ## in the sim: the sprite is drawn wider than the body it collides with.

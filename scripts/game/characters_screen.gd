@@ -64,6 +64,8 @@ var _name_edit: LineEdit
 var _new_name := ""
 var _look: Appearance
 var _look_facing := 2
+## Whether the preview wears the character's armor (else plain clothes).
+var _look_armor := false
 var _painter := CharacterPainter.new(RIG)
 var _box: PanelContainer
 var _side: PanelContainer
@@ -283,6 +285,7 @@ func _show_look(slot: int, focus_part := "sex", focus_next := true) -> void:
 		["Markings", "markings", Appearance.MARKING_NAMES, null],
 		["Marking color", "marking_color", Appearance.MARKING_COLOR_NAMES, RIG.marking_tones],
 		["Clothes", "clothes_color", Appearance.CLOTHES_COLOR_NAMES, RIG.clothes_tones],
+		["Armor dye", "armor_dye", Appearance.ARMOR_DYE_NAMES, null],
 	])
 	var focus: Button = null
 	for entry in rows:
@@ -301,6 +304,11 @@ func _show_look(slot: int, focus_part := "sex", focus_next := true) -> void:
 			value.text = "■■■  " + value.text
 		if part == focus_part:
 			focus = buttons[1] if focus_next else buttons[0]
+	var shown := _picker_row(grid, "Preview", "In armor" if _look_armor else "In clothes", func(_step):
+		_look_armor = not _look_armor
+		_show_look(_slot, "preview"), false)
+	if focus_part == "preview":
+		focus = shown[1]
 	var turn := _picker_row(grid, "Turn", "", func(step):
 		_look_facing = posmod(_look_facing - step, 8)
 		preview.queue_redraw(), false)
@@ -329,15 +337,25 @@ func _step_look(part: String, step: int, count: int) -> void:
 		_look.face = 0
 		_look.hair = 0
 		_look.facial_hair = 0
+	# Show what the change colors.
+	if part == "armor_dye":
+		_look_armor = true
+	elif part == "clothes_color":
+		_look_armor = false
 	_show_look(_slot, part, step > 0)
 
 
-## The preview: the character in plain clothes, standing, facing
-## `_look_facing`, drawn into `doll` (scaled up by PREVIEW_ZOOM) in `box`.
+## The preview: the character standing, facing `_look_facing`, in plain
+## clothes or in the armor they wear (`_look_armor`), drawn into `doll`
+## (scaled up by PREVIEW_ZOOM) in `box`.
 func _draw_preview(doll: Node2D, box: Control) -> void:
 	var stats: FighterStats = BASE.duplicate()
+	if _look_armor:
+		var c: CharacterSheet = roster.slots[_slot] if roster.slots[_slot] else CharacterSheet.new()
+		stats = c.to_preset(CATALOG.presets, BASE)
 	stats.appearance = _look
-	for key in ["helm", "gloves", "chest", "pants", "weapon", "off_hand", "weapon_2", "off_hand_2"]:
+	for key in ["weapon", "off_hand", "weapon_2", "off_hand_2"] + ([] if _look_armor else ["helm", "gloves",
+			"chest", "pants"]):
 		stats.set(key, null)
 	var f := FighterState.new(stats, rules)
 	f.facing = _look_facing

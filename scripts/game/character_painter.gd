@@ -35,6 +35,8 @@ const LEFT := -1
 ## The tints of the fighter being drawn, by layer suffix (TINT_LAYERS):
 ## its skin, clothes, hair (brows and beards too), eyes and markings.
 var _tints := {}
+## The armor dye's tint of the fighter being drawn (alpha 0: none).
+var _dye := Color(0, 0, 0, 0)
 ## The tinted layers of a part (<file><suffix>.png), in drawing order, and
 ## the rig's tones and the Appearance property picking each one's color.
 const TINT_LAYERS := [
@@ -83,6 +85,7 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var s := f.stats
 	var look: Appearance = s.appearance as Appearance if s.appearance is Appearance else DEFAULT_LOOK
 	_tints = look_tints(look)
+	_dye = dye_tint(look)
 	feet = posed.feet
 	var squash: Vector2 = posed.squash
 	var body_shift: Vector2 = posed.body_shift
@@ -612,6 +615,8 @@ func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vect
 		stems.append("%s/%s/%s" % [rig.armor_folder, armor.art_folder(), file])
 	for stem in stems:
 		_draw_layers(canvas, stem, xf, drop, tint)
+	if armor:
+		_draw_dye(canvas, stems[-1], xf, drop, tint)
 
 
 ## The head: the face, its markings, facial hair, the hair (unless the helm
@@ -632,7 +637,9 @@ func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearan
 	for part in parts:
 		_draw_layers(canvas, part[0], xf, part[1], tint, false)
 	if helm:
-		_draw_layers(canvas, "%s/%s/head_%s" % [rig.armor_folder, helm.art_folder(), dir], xf, rig.head_drop, tint)
+		var stem := "%s/%s/head_%s" % [rig.armor_folder, helm.art_folder(), dir]
+		_draw_layers(canvas, stem, xf, rig.head_drop, tint)
+		_draw_dye(canvas, stem, xf, rig.head_drop, tint)
 
 
 ## Where a part's canvas goes: its bottom center at `bottom`, mirrored and
@@ -655,6 +662,13 @@ func _draw_layers(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float
 	_draw_file(canvas, stem + ".png", xf, drop, tint)
 
 
+## An armor piece's dyeable colors (<stem>_dye), over it, in the fighter's
+## armor dye (none for the armor's own colors).
+func _draw_dye(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float, tint: Color) -> void:
+	if _dye.a > 0.0:
+		_draw_file(canvas, stem + "_dye.png", xf, drop, tint * _dye)
+
+
 func _draw_file(canvas: CanvasItem, path: String, xf: Transform2D, drop: float, tint: Color) -> void:
 	var tex := _texture(path)
 	if tex == null:
@@ -673,6 +687,15 @@ func look_tints(look: Appearance) -> Dictionary:
 		var tone: Color = tones[clampi(int(look.get(layer[2])), 0, tones.size() - 1)]
 		out[layer[0]] = Color(tone.r / rig.skin_key, tone.g / rig.skin_key, tone.b / rig.skin_key, 1.0)
 	return out
+
+
+## The color a look's armor dye layers are multiplied by (the dye over the
+## grey they're drawn in), or a clear color for the armor's own colors.
+func dye_tint(look: Appearance) -> Color:
+	if look.armor_dye <= 0 or look.armor_dye > rig.dye_tones.size():
+		return Color(0, 0, 0, 0)
+	var tone: Color = rig.dye_tones[look.armor_dye - 1]
+	return Color(tone.r / rig.dye_key, tone.g / rig.dye_key, tone.b / rig.dye_key, 1.0)
 
 
 # --- Arms ---
@@ -744,6 +767,8 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		stems.append("%s/%s/arm" % [rig.armor_folder, s.gloves.art_folder()])
 	for stem in stems:
 		_draw_layers(canvas, stem, Transform2D(angle, scale, 0.0, origin), -1.0, tint)
+	if s.gloves:
+		_draw_dye(canvas, stems[-1], Transform2D(angle, scale, 0.0, origin), -1.0, tint)
 
 	if weapon and weapon.id in rig.off_hand_held:
 		# A bow: centered on the hand, its stave across the aim, belly forward.
