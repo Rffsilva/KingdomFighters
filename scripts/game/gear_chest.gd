@@ -230,12 +230,13 @@ func _two_handed_main(hand: int) -> bool:
 	return main != null and main.two_handed
 
 
-## The weapons a hand can hold (any but a shield in a main hand, a
-## one-handed weapon or a shield in an off hand) or the armor pieces of a
-## slot, every one of them; null first (empty).
+## Every weapon (for any hand: see equip) or the armor pieces of a slot;
+## null first (empty).
 static func choices(k: int) -> Array:
 	if k < HANDS:
-		return Screen.hand_choices(k)
+		var out: Array = [null]
+		out.append_array(CATALOG.weapons)
+		return out
 	return Screen.armor_choices(k - HANDS)
 
 
@@ -256,8 +257,7 @@ func _equipment_list(p: FighterStats) -> Button:
 	var k := picked
 	_list_title.text = EQUIPMENT_SLOTS[k]
 	if k < HANDS and k % 2 == 1 and _two_handed_main(k):
-		_small("The main hand holds a two-handed weapon: this hand stays empty.")
-		return null
+		_small("The main hand holds a two-handed weapon. A weapon picked here replaces it.")
 	var first: Button = null
 	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
 	for item in choices(k):
@@ -285,7 +285,8 @@ func _equipment_list(p: FighterStats) -> Button:
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
-	return "%s\n%s%s, weight %d" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else "",
+	return "%s\n%s%s, weight %d" % [w.display_name, w.types_text(),
+		", two-handed: takes both hands" if w.two_handed else ", shield: goes in the off hand" if w.is_shield else "",
 		w.weight]
 
 
@@ -297,9 +298,22 @@ static func _armor_text(piece: ArmorData) -> String:
 
 ## Puts `item` in equipment slot `k` (a hand or an armor slot) and saves.
 ## Armor that would be too heavy isn't put on.
+## Any weapon goes in any hand: a two-handed one takes the set's main hand
+## and empties its off hand, a shield goes in the off hand, and a one-handed
+## weapon picked for the off hand next to a two-handed one replaces it.
 func equip(k: int, item) -> bool:
 	if k < HANDS:
-		sheet.weapons[k] = item
+		var main := k - k % 2
+		var w: WeaponData = item
+		if w and w.two_handed:
+			sheet.weapons[main] = w
+			sheet.weapons[main + 1] = null
+		elif w and w.is_shield:
+			sheet.weapons[main + 1] = w
+		else:
+			sheet.weapons[k] = w
+			if w and k == main + 1 and _two_handed_main(k):
+				sheet.weapons[main] = null
 	else:
 		if not fits(item, k - HANDS):
 			return false
