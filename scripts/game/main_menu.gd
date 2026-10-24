@@ -1,6 +1,8 @@
 extends Control
-## The title screen the game opens on: Tutorial, Training Room, Versus,
-## Online Versus, Characters (characters_screen.gd), Settings and Info, with two tabs: What is Kingdom Fighters? (a
+## The title screen the game opens on: Battle, Kingdom (characters_screen.gd:
+## the character slots, then Kingdom mode for a character), Settings and Info.
+## Battle holds Tutorial, Training Room, Versus and Online Versus; coming back
+## from one of them reopens Battle. Info has two tabs: What is Kingdom Fighters? (a
 ## short pitch, then the longer description, from ABOUT_PITCH and ABOUT_TEXT)
 ## and the Glossary of the game's mechanics (Glossary).
 ## Settings rebinds the controls (ControlsPage). The controller that starts
@@ -17,7 +19,7 @@ const TUTORIAL := "res://scenes/tutorial.tscn"
 const TRAINING_ROOM := "res://scenes/training_room.tscn"
 const VERSUS := "res://scenes/versus.tscn"
 const ONLINE_VERSUS := "res://scenes/online_versus.tscn"
-const CHARACTERS := "res://scenes/characters.tscn"
+const KINGDOM := "res://scenes/characters.tscn"
 
 const ABOUT_PITCH := "Raise a family of fighters, send them out from your castle and watch each one grow from a blank shell into a legend. Punishing, deliberate combat with the frame data of a fighting game, roguelike Skill drafts, solo or with friends."
 const ABOUT_TEXT := """[b]A family, not a single hero[/b]
@@ -43,10 +45,15 @@ Go on missions alone or with friends, on one screen or online. Today you can lea
 
 ## An invite link (?room=CODE) opens Online Versus once, on the first menu.
 static var _invite_checked := false
+## Whether the menu opens on Battle: set when one of its entries is picked,
+## so leaving that mode comes back to Battle.
+static var _open_battle := false
 
 var bindings := InputBindings.new()
 
 var _main: Control
+var _battle: Control
+var _first_battle_button: Button
 var _settings: Control
 var _info: Control
 var _info_tabs: TabContainer
@@ -73,11 +80,16 @@ func _ready() -> void:
 	add_child(background)
 	_main = _build_main()
 	add_child(_main)
+	_battle = _build_battle()
+	add_child(_battle)
 	_settings = _build_settings()
 	add_child(_settings)
 	_info = _build_info()
 	add_child(_info)
-	_show_main()
+	if _open_battle:
+		_show_battle()
+	else:
+		_show_main()
 	if not _invite_checked:
 		_invite_checked = true
 		var code := PeerJsTransport.room_in_url()
@@ -88,6 +100,7 @@ func _ready() -> void:
 
 
 func _open_online() -> void:
+	_open_battle = true
 	Versus.main_controller = _last_controller
 	get_tree().change_scene_to_file(ONLINE_VERSUS)
 
@@ -109,39 +122,60 @@ func _input(event: InputEvent) -> void:
 		elif _is_tab_switch(event, JOY_BUTTON_RIGHT_SHOULDER, [KEY_RIGHT, KEY_D]):
 			_switch_info_tab(1)
 			get_viewport().set_input_as_handled()
+	if _battle.visible and event.is_action_pressed("ui_cancel"):
+		_show_main()
+		get_viewport().set_input_as_handled()
 	if _settings.visible and event.is_action_pressed("ui_cancel") and not _controls.is_capturing():
 		_show_main()
 		get_viewport().set_input_as_handled()
 
 
 func _build_main() -> Control:
+	var column := _menu_column(64)
+	var title := column.get_child(0) as Label
+	title.text = "Kingdom Fighters"
+	_first_button = _menu_button(column, "Battle", _show_battle)
+	_menu_button(column, "Kingdom", func():
+		_open_battle = false
+		get_tree().change_scene_to_file(KINGDOM))
+	_menu_button(column, "Settings", _show_settings)
+	_menu_button(column, "Info", _show_info)
+	return column.get_parent()
+
+
+## Battle: the fighting modes.
+func _build_battle() -> Control:
+	var column := _menu_column(48)
+	(column.get_child(0) as Label).text = "Battle"
+	_first_battle_button = _menu_button(column, "Tutorial", func(): _open_mode(TUTORIAL))
+	_menu_button(column, "Training Room", func(): _open_mode(TRAINING_ROOM))
+	_menu_button(column, "Versus", func():
+		Versus.main_controller = _last_controller
+		_open_mode(VERSUS))
+	_menu_button(column, "Online Versus", _open_online)
+	_menu_button(column, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_main)
+	return column.get_parent()
+
+
+## A centered column of menu buttons under a title label (its first child).
+func _menu_column(title_size: int) -> VBoxContainer:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 18)
 	center.add_child(column)
-
 	var title := Label.new()
-	title.text = "Kingdom Fighters"
 	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", 64)
+	title.add_theme_font_size_override("font_size", title_size)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	column.add_child(Control.new())
+	return column
 
-	_first_button = _menu_button(column, "Tutorial",
-		func(): get_tree().change_scene_to_file(TUTORIAL))
-	_menu_button(column, "Training Room",
-		func(): get_tree().change_scene_to_file(TRAINING_ROOM))
-	_menu_button(column, "Versus", func():
-		Versus.main_controller = _last_controller
-		get_tree().change_scene_to_file(VERSUS))
-	_menu_button(column, "Online Versus", _open_online)
-	_menu_button(column, "Characters",
-		func(): get_tree().change_scene_to_file(CHARACTERS))
-	_menu_button(column, "Settings", _show_settings)
-	_menu_button(column, "Info", _show_info)
-	return center
+
+func _open_mode(scene: String) -> void:
+	_open_battle = true
+	get_tree().change_scene_to_file(scene)
 
 
 func _menu_button(column: VBoxContainer, text: String, on_press: Callable) -> Button:
@@ -283,8 +317,15 @@ func _show_main() -> void:
 	_controls.cancel_capture()
 	_settings.visible = false
 	_info.visible = false
+	_battle.visible = false
 	_main.visible = true
 	_first_button.grab_focus()
+
+
+func _show_battle() -> void:
+	_main.visible = false
+	_battle.visible = true
+	_first_battle_button.grab_focus()
 
 
 func _show_settings() -> void:

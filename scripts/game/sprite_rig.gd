@@ -8,8 +8,11 @@ extends Resource
 @export var art_scale := 0.5
 
 @export_group("Folders")
-## Base body parts: head_<dir>.png, body_<dir>.png, legs_<dir>_<frame>.png, arm.png.
+## Base body parts both sexes share: legs_<dir>_<frame>.png, arm.png.
 @export_dir var base_folder := "res://art/human/base"
+## Per sex (Appearance.sex): body_<dir>.png, each face's head_<face>_<dir>.png
+## and each hair style's hair_<hair>_<dir>.png.
+@export var sex_folders: Array[String] = ["res://art/human/male", "res://art/human/female"]
 ## One folder per armor id, with the same file names for the part it covers.
 @export_dir var armor_folder := "res://art/armor"
 ## One folder per weapon id, with weapon.png (grip at the top).
@@ -34,9 +37,18 @@ extends Resource
 ## Top of the hair above the neck (px), for things drawn over the head;
 ## 0 = the head canvas's top.
 @export var head_top_height := 0.0
-## Helms (art folders) that cover the hair: the base head under them is
-## head_bald_<dir>.png, so no hair pokes through.
+## How far the hair's canvas reaches below the neck (long hair, braids).
+@export var hair_drop := 0.0
+## Helms (art folders) that cover the hair: no hair is drawn under them, so
+## none pokes through.
 @export var hair_hidden_by: Array[StringName] = []
+
+@export_group("Skin")
+## The skin colors a character can pick (Appearance.skin), light to dark.
+## A part's skin is drawn on its own layer (<file>_skin.png) in a grey and
+## tinted with the color over skin_key, the grey's share of white.
+@export var skin_tones := PackedColorArray([Color("d9a77c")])
+@export var skin_key := 0.9216
 
 ## The shadow and team ring under the feet, times the fighter's body radius
 ## in the sim: the sprite is drawn wider than the body it collides with.

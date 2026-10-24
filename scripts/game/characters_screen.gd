@@ -1,6 +1,8 @@
 extends Control
-## The Characters screen: 3 slots (CharacterRoster). An empty slot has Create,
-## a filled one Level up and Delete. A new character starts at level 1 and
+## The Kingdom screen: 3 character slots (CharacterRoster). An empty slot has
+## Create, a filled one Level up (or Edit gear at level 30) and Delete, and its
+## banner opens Kingdom mode for that character (Arena and Dungeon, both
+## coming soon). A new character starts at level 1 and
 ## grows one level at a time: each level spends its stat points, then makes
 ## the level's Skill offers (a Special every 3 levels, a Super every 5, an
 ## Ultimate every 10: SkillOffers rolls 3, the player picks 1, or spends one
@@ -21,15 +23,22 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
+const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
 
-enum Page { SLOTS, NAME, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
+enum Page { SLOTS, NAME, LOOK, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE, KINGDOM }
 
 ## The panel's size, and with the side panel of learned Skills.
 const BOX_SIZE := Vector2(860, 660)
 const BOX_SIZE_WITH_SIDE := Vector2(1240, 690)
 const SIDE_WIDTH := 330
+## The character creator's preview: how much bigger than in a fight, and the
+## view's vertical squash (as in the arena).
+const PREVIEW_ZOOM := 2.8
+const PREVIEW_Y_SCALE := 0.8
+## Kingdom mode's entries, none built yet.
+const KINGDOM_MODES: Array[String] = ["Arena", "Dungeon"]
 
 var roster := CharacterRoster.new()
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
@@ -50,6 +59,12 @@ var _added: Array[int] = []
 var _pending: Array[CharacterSheet.Kind] = []
 var _offer: Array[ActionData] = []
 var _name_edit: LineEdit
+## The character creator: the new character's name, the look being picked
+## (a copy, kept only on Start or Save) and the preview's facing.
+var _new_name := ""
+var _look: Appearance
+var _look_facing := 2
+var _painter := CharacterPainter.new(RIG)
 var _box: PanelContainer
 var _side: PanelContainer
 var _side_body: VBoxContainer
@@ -110,7 +125,13 @@ func _input(event: InputEvent) -> void:
 	match _page:
 		Page.SLOTS:
 			get_tree().change_scene_to_file(MAIN_MENU)
-		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS:
+		Page.LOOK:
+			# Back to the name when creating, else nothing changes.
+			if roster.slots[_slot] == null:
+				_show_name(_slot, _new_name)
+			else:
+				_show_slots(_slot)
+		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS, Page.KINGDOM:
 			# Gear changes are saved only by the Skills page's Save.
 			_show_slots(_slot)
 		_:
@@ -121,8 +142,8 @@ func _input(event: InputEvent) -> void:
 # --- Pages ---
 
 func _show_slots(focus_slot := -1) -> void:
-	_start_page(Page.SLOTS, "Characters")
-	_text("Up to %d characters. Each starts at level 1 and grows one level at a time, up to level %d." % [
+	_start_page(Page.SLOTS, "Kingdom")
+	_text("Up to %d characters. Each starts at level 1 and grows one level at a time, up to level %d. Pick a character's banner to enter the Kingdom with them." % [
 		CharacterRoster.SLOTS, rules.max_level])
 	var first: Button = null
 	var focus: Button = null
@@ -137,22 +158,31 @@ func _show_slots(focus_slot := -1) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		pad.add_child(row)
-		var info := Label.new()
-		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.text = "Slot %d: empty" % (i + 1) if c == null else _summary(c)
-		row.add_child(info)
-		var buttons := VBoxContainer.new()
-		row.add_child(buttons)
 		var slot := i
 		var main: Button
+		if c == null:
+			var info := Label.new()
+			info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			info.text = "Slot %d: empty" % (i + 1)
+			row.add_child(info)
+		else:
+			# The banner: picking it enters Kingdom mode with this character.
+			main = _button(row, _summary(c), func(): _show_kingdom(slot))
+			main.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			main.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			main.tooltip_text = "Enter the Kingdom with %s" % c.name
+		var buttons := VBoxContainer.new()
+		row.add_child(buttons)
 		if c == null:
 			main = _button(buttons, "Create", func(): _show_name(slot))
 		else:
 			if c.level >= rules.max_level:
-				main = _button(buttons, "Edit gear", func(): _open_gear(slot))
+				_button(buttons, "Edit gear", func(): _open_gear(slot))
 			else:
-				main = _button(buttons, "Level up", func(): _start_level(slot))
+				_button(buttons, "Level up", func(): _start_level(slot))
+			_button(buttons, "Appearance", func(): _show_look(slot))
 			_button(buttons, "Delete", func(): _show_delete(slot))
 		if first == null:
 			first = main
@@ -163,29 +193,154 @@ func _show_slots(focus_slot := -1) -> void:
 	(focus if focus else first if first else back).grab_focus()
 
 
-func _show_name(slot: int) -> void:
+## Kingdom mode for the character in `slot`: Arena and Dungeon, both coming
+## soon for now.
+func _show_kingdom(slot: int) -> void:
+	_slot = slot
+	var c: CharacterSheet = roster.slots[slot]
+	_start_page(Page.KINGDOM, "Kingdom: %s" % c.name)
+	_text("%s, level %d, stands ready at the castle gates." % [c.name, c.level])
+	# Made first so the buttons' lambdas capture it, moved under them below.
+	var note := _text("")
+	note.add_theme_color_override("font_color", STYLE.grace)
+	var first: Button = null
+	for mode in KINGDOM_MODES:
+		var b := _button(_body, "%s  (Coming soon)" % mode, func():
+			note.text = "%s is coming soon." % mode)
+		b.custom_minimum_size = Vector2(360, 56)
+		b.add_theme_font_size_override("font_size", 22)
+		b.add_theme_color_override("font_color", STYLE.staggered)
+		if first == null:
+			first = b
+	_body.move_child(note, -1)
+	_button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
+	first.grab_focus()
+
+
+func _show_name(slot: int, given := "") -> void:
 	_slot = slot
 	_start_page(Page.NAME, "New character")
-	_text("Name your character. They start at level 1 with no stat points, a blank shell.")
+	_text("Name your character. They start at level 1 with no stat points, a blank shell. Next, pick how they look.")
 	_name_edit = LineEdit.new()
-	_name_edit.text = "Fighter %d" % (slot + 1)
+	_name_edit.text = given if given != "" else "Fighter %d" % (slot + 1)
 	_name_edit.max_length = 24
 	_name_edit.custom_minimum_size = Vector2(0, 48)
 	_name_edit.select_all_on_focus = true
-	_name_edit.text_submitted.connect(func(_t): _create())
+	_name_edit.text_submitted.connect(func(_t): _to_look())
 	_body.add_child(_name_edit)
-	var start := _button(_body, "Start at level 1", _create)
+	var next := _button(_body, "Next: appearance", _to_look)
 	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
-	start.grab_focus()
+	next.grab_focus()
+
+
+func _to_look() -> void:
+	_new_name = _name_edit.text.strip_edges()
+	_look = null
+	_show_look(_slot)
+
+
+## The character creator's look: sex, face, hair style and skin color, with
+## a preview that turns. For a new character (an empty slot) it ends with
+## Start at level 1; for one already made, Save keeps the new look.
+func _show_look(slot: int, focus_row := 0, focus_next := true) -> void:
+	_slot = slot
+	var c: CharacterSheet = roster.slots[slot]
+	if _look == null or _page != Page.LOOK:
+		_look = Appearance.from_dict(c.appearance.to_dict() if c else {}, RIG.skin_tones.size())
+	_start_page(Page.LOOK, "Appearance: %s" % (c.name if c else _new_name))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	_body.add_child(row)
+	var box := Control.new()
+	box.custom_minimum_size = Vector2(240, 300)
+	row.add_child(box)
+	var preview := Node2D.new()
+	preview.scale = Vector2(PREVIEW_ZOOM, PREVIEW_ZOOM)
+	preview.draw.connect(_draw_preview.bind(preview, box))
+	box.add_child(preview)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 10)
+	grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(grid)
+	var rows: Array = [
+		["Sex", Appearance.SEX_NAMES[_look.sex], func(step): _step_look("sex", step, Appearance.SEX_NAMES.size())],
+		["Face", "%s  (%d / %d)" % [_look.face_name(), _look.face + 1, Appearance.FACE_NAMES[_look.sex].size()],
+			func(step): _step_look("face", step, Appearance.FACE_NAMES[_look.sex].size())],
+		["Hair", "%s  (%d / %d)" % [_look.hair_name(), _look.hair + 1, Appearance.HAIR_NAMES[_look.sex].size()],
+			func(step): _step_look("hair", step, Appearance.HAIR_NAMES[_look.sex].size())],
+		["Skin", "%d / %d" % [_look.skin + 1, RIG.skin_tones.size()],
+			func(step): _step_look("skin", step, RIG.skin_tones.size())],
+		["Turn", "", func(step):
+			_look_facing = posmod(_look_facing - step, 8)
+			preview.queue_redraw()],
+	]
+	var focus: Button = null
+	for i in rows.size():
+		var buttons := _picker_row(grid, rows[i][0], rows[i][1], rows[i][2], false)
+		var value: Label = grid.get_child(grid.get_child_count() - 2)
+		value.custom_minimum_size = Vector2(260, 0)
+		if rows[i][0] == "Skin":
+			# A swatch of the color next to its number.
+			value.add_theme_color_override("font_color", RIG.skin_tones[_look.skin])
+			value.text = "■■■  " + value.text
+		if i == focus_row:
+			focus = buttons[1] if focus_next else buttons[0]
+	var done: Button
+	if c == null:
+		done = _button(_body, "Start at level 1", _create)
+		_button(_body, "Back to the name  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B),
+			func(): _show_name(slot, _new_name))
+	else:
+		done = _button(_body, "Save", func():
+			c.appearance = _look
+			roster.save()
+			_show_slots(slot))
+		_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
+	(focus if focus else done).grab_focus()
+
+
+## Steps one part of the look (an Appearance property) to the next or
+## previous choice, wrapping around. A new sex starts on its first face and
+## hair style.
+func _step_look(part: String, step: int, count: int) -> void:
+	_look.set(part, posmod(int(_look.get(part)) + step, count))
+	if part == "sex":
+		_look.face = 0
+		_look.hair = 0
+	var row: int = ["sex", "face", "hair", "skin"].find(part)
+	_show_look(_slot, row, step > 0)
+
+
+## The preview: the character in plain clothes, standing, facing
+## `_look_facing`, drawn into `doll` (scaled up by PREVIEW_ZOOM) in `box`.
+func _draw_preview(doll: Node2D, box: Control) -> void:
+	var stats: FighterStats = BASE.duplicate()
+	stats.appearance = _look
+	for key in ["helm", "gloves", "chest", "pants", "weapon", "off_hand", "weapon_2", "off_hand_2"]:
+		stats.set(key, null)
+	var f := FighterState.new(stats, rules)
+	f.facing = _look_facing
+	var feet := Vector2(box.size.x / 2.0, box.size.y - 20) / PREVIEW_ZOOM
+	doll.draw_set_transform(feet, 0.0, Vector2(1.0, PREVIEW_Y_SCALE))
+	doll.draw_circle(Vector2.ZERO, stats.body_radius * RIG.shadow_scale, Color(STYLE.ink, 0.5))
+	_painter.forget_fighters()
+	_painter.draw(doll, f, feet, PREVIEW_Y_SCALE, 0, 0, Color.WHITE)
 
 
 func _create() -> void:
+	if _page == Page.NAME and is_instance_valid(_name_edit):
+		_new_name = _name_edit.text.strip_edges()
 	var c := CharacterSheet.new()
-	c.name = _name_edit.text.strip_edges()
+	c.name = _new_name
 	if c.name == "":
 		c.name = "Fighter %d" % (_slot + 1)
+	if _look:
+		c.appearance = _look
 	roster.slots[_slot] = c
 	roster.save()
+	_look = null
 	_start_level(_slot)
 
 

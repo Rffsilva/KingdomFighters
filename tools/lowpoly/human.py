@@ -30,6 +30,7 @@ FIST_Z = -20.5      # the fist's center, down the arm from the shoulder
 LEGS = (70, 44, 6)
 BODY = (116, 84, 26)
 HEAD = (84, 72, 8)
+HAIR_CANVAS = (100, 100, 34)
 ARM = (32, 30, 0)
 
 # Directions drawn; W, SW and NW mirror E, SE and NE.
@@ -48,6 +49,12 @@ LINEN_DARK = "#a3946f"
 HOSE = "#4f4547"
 BOOT = "#3a2c26"
 ROPE = "#a88554"
+FRECKLE = "#a87c5c"
+
+# Skin is drawn on a layer of its own in these greys and tinted in the game
+# with the character's skin color (the rig's skin_tones over skin_key: SKIN's
+# grey, 235, is 0.9216 of white).
+SKIN_KEYS = {SKIN: "#ebebeb", SKIN_DARK: "#c8c8c8", FRECKLE: "#b0b0b0"}
 
 
 # --- Legs ---
@@ -192,8 +199,21 @@ def torso(color, pad=0.0, top=None, bottom=None, n=8):
     return column([(z, rx + pad, ry + pad, cx, cy) for z, rx, ry, cx, cy in secs], n, color)
 
 
-def base_body():
-    m = torso(LINEN)
+# A woman's torso: the same shoulders (the armor and arms fit both), a
+# narrower waist, rounder hips and a chest.
+TORSO_FEMALE = [
+    (HIP_Z + 2, 11.8, 7.8, 0, 0),
+    (35, 10.4, 7.4, 0, 0.2),
+    (40, 12.6, 8.6, 0, 0.8),
+    (44, 13.8, 9.6, 0, 1.3),
+    (SHOULDER_Z, 15.0, 8.6, 0, 0.2),
+    (53.0, 11.0, 6.8, 0, 0),
+    (54.5, 4.4, 4.0, 0, 0),
+]
+
+
+def base_body(sex=0):
+    m = torso(LINEN) if sex == 0 else column([(z, rx, ry, cx, cy) for z, rx, ry, cx, cy in TORSO_FEMALE], 8, LINEN)
     # A rope belt, and the neck.
     m += column([(31.5, 11.7, 8.2, 0, 0.1), (34, 11.9, 8.4, 0, 0.2)], 8, ROPE)
     m += column([(53, 3.6, 3.4, 0, 0), (NECK_Z + 2, 3.4, 3.2, 0, 0)], 6, SKIN)
@@ -223,8 +243,10 @@ def hz(dz):
     return HEAD_Z + dz * HS
 
 
-def skull(color=SKIN, pad=0.0):
-    rings = [ring(cx, cy, z, rx + pad, ry + pad, 10) for z, rx, ry, cx, cy in SKULL]
+def skull(color=SKIN, pad=0.0, jaw=1.0):
+    """The skull; `jaw` narrows (below 1) or widens the jaw and chin."""
+    rings = [ring(cx, cy, z, (rx + pad) * (jaw if z < HEAD_Z - 3 * HS else 1.0),
+                  (ry + pad) * (jaw if z < HEAD_Z - 3 * HS else 1.0), 10) for z, rx, ry, cx, cy in SKULL]
     rings.append([(0, -0.3, SKULL_TOP + pad)])
     return loft(rings, color)
 
@@ -249,29 +271,40 @@ def on_skull(angle, z, out=0.0):
     return ((rx + out) * math.sin(a), (ry + out) * math.cos(a), z)
 
 
-def face():
-    """Eyes, brows, mouth and ears: thin pieces set into the skull's front."""
+def face(eye_size=1.0, round_eyes=False, lashes=False, brow=(4.2, 1.2, 14), mouth=(2.6, 0.55), lip=LIP):
+    """Eyes, brows, mouth and ears: thin pieces set into the skull's front.
+    The defaults are the stern male face; `brow` is (width, height, slant in
+    degrees), `mouth` (width, height)."""
     m = Mesh()
     for side in (-1, 1):
         ang = side * 26
-        # The eye: a slanted dark almond with a white edge and a glint.
+        # The eye: a slanted dark almond (or a rounder one) with a white edge
+        # and a glint.
         c = on_skull(ang, hz(-1.2), -0.35)
-        eye = Mesh.of([((-2.0, 0, 1.2), (2.1, 0, 1.5), (1.6, 0, -1.5)), ((-2.0, 0, 1.2), (1.6, 0, -1.5),
-                                                                              (-1.6, 0, -1.3))], EYE, glow=True)
+        if round_eyes:
+            eye = Mesh.of([((-1.8, 0, 1.4), (1.9, 0, 1.4), (1.9, 0, -1.4)), ((-1.8, 0, 1.4), (1.9, 0, -1.4),
+                                                                                  (-1.8, 0, -1.4))], EYE, glow=True)
+        else:
+            eye = Mesh.of([((-2.0, 0, 1.2), (2.1, 0, 1.5), (1.6, 0, -1.5)), ((-2.0, 0, 1.2), (1.6, 0, -1.5),
+                                                                                  (-1.6, 0, -1.3))], EYE, glow=True)
         white = Mesh.of([((2.1, -0.05, 1.5), (2.9, -0.05, 0.6), (1.6, -0.05, -1.5))], EYE_WHITE, glow=True)
         glint = Mesh.of([((0.3, 0.05, 1.0), (1.1, 0.05, 1.0), (0.6, 0.05, 0.1))], "#f4efe8", glow=True)
         piece = eye + white + glint
-        piece = piece.scale(side, 1, 1).rot("z", -ang).move(*c)
+        if lashes:
+            # A flick of lashes off the outer corner.
+            piece += Mesh.of([((1.6, 0.02, 1.6), (3.6, 0.02, 2.4), (2.4, 0.02, 0.8))], EYE, glow=True)
+        piece = piece.scale(eye_size, 1, eye_size).scale(side, 1, 1).rot("z", -ang).move(*c)
         # Pushed out so it sits on the surface.
         m += _on_surface(piece, ang, 0.55)
-        # A sharp, slanted brow.
-        b = on_skull(ang, hz(2.0), 0.1)
-        brow = box((0, 0, 0), (4.2, 1.2, 0.9), HAIR).rot("y", -side * 14).rot("z", -ang)
-        m += _on_surface(brow.move(*b), ang, 0.2)
+        # The brow.
+        b = on_skull(ang, hz(2.0 + (eye_size - 1) * 1.5), 0.1)
+        bw, bh, slant = brow
+        bm = box((0, 0, 0), (bw, bh, 0.9), HAIR).rot("y", -side * slant).rot("z", -ang)
+        m += _on_surface(bm.move(*b), ang, 0.2)
         # The ear.
         ex = side * 9.3 * HS
         m += box((ex, -0.8, hz(-1.8)), (1.6, 3.0, 4.2), SKIN, top_scale=(1.0, 0.7))
-    mouth = box((0, 0, 0), (2.6, 0.6, 0.55), LIP)
+    mouth = box((0, 0, 0), (mouth[0], 0.6, mouth[1]), lip)
     m += _on_surface(mouth.move(*on_skull(0, hz(-6.4), 0.05)), 0, 0.15)
     nose = Mesh.of([((0, 0, 0), (-0.9, -0.4, -2.2), (0.9, -0.4, -2.2)), ((0, 0, 0), (0, 0.9, -2.0),
                                                                            (-0.9, -0.4, -2.2)),
@@ -285,26 +318,29 @@ def _on_surface(piece, angle, push):
     return piece.move(push * math.sin(a), push * math.cos(a), 0)
 
 
-def hair(color=HAIR, seed=1):
-    """Spiky black hair (the reference): a cap over the skull, higher at the
-    front, big shards up and back, and a fringe of points over the forehead."""
-    m = Mesh()
-    n = 12
+def hair_cap(color=HAIR, front=6.0, back=-5.0, pad=2.0, n=12):
+    """A cap of hair over the skull: its lower edge at `front` (unscaled,
+    above the head's middle) over the brow, down to `back` at the nape."""
     rows = []
-    # The cap's lower edge: above the brow in front, down to the nape behind.
-    for k, t in enumerate((0.0, 0.2, 0.4, 0.6, 0.8, 1.0)):
+    for t in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0):
         r = []
         for j in range(n):
             ang = 360.0 * j / n
-            back = (1 - math.cos(math.radians(ang))) / 2
-            z_low = hz(6.0) + (hz(-5.0) - hz(6.0)) * back
+            behind = (1 - math.cos(math.radians(ang))) / 2
+            z_low = hz(front) + (hz(back) - hz(front)) * behind
             z = z_low + (SKULL[-1][0] + 0.6 - z_low) * t
-            rx, ry = skull_radius(z, 2.0)
+            rx, ry = skull_radius(z, pad)
             a = math.radians(ang)
             r.append((rx * math.sin(a), ry * math.cos(a) - 0.3, z))
         rows.append(r)
-    rows.append([(0, -0.5, SKULL_TOP + 2.0)])
-    m += loft(rows, color)
+    rows.append([(0, -0.5, SKULL_TOP + pad)])
+    return loft(rows, color)
+
+
+def hair(color=HAIR, seed=1):
+    """Spiky black hair (the reference): a cap over the skull, higher at the
+    front, big shards up and back, and a fringe of points over the forehead."""
+    m = hair_cap(color)
     # Shards: (angle around from the front, height, how much out vs up, length, base radius).
     spikes = [
         (0, 10.5, 0.45, 7.5, 3.6), (40, 10, 0.5, 8.5, 3.8), (-40, 10, 0.5, 8.5, 3.8),
@@ -335,6 +371,8 @@ def hair(color=HAIR, seed=1):
 
 
 def base_head(bald=False):
+    """The default head: the stern male face, with the spiky hair unless
+    `bald` (the looks a character can pick are in looks.py)."""
     m = skull() + face()
     if not bald:
         m += hair()
