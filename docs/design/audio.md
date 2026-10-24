@@ -1,0 +1,56 @@
+# Audio
+
+Sound effects and music in the style of the golden era of 8 and 16 bit side scrollers: the NES Castlevania games, Streets of Rage and Golden Axe. Everything is **made from code**: square (pulse), triangle, noise and saw voices, FM for the bass, and 8-bit samples. No recordings, no copied melodies; every tune is composed for this game. (Requested 2026-10-24, see [decisions.md](../decisions.md).)
+
+## How it works
+
+- **The sim stays silent.** `scripts/sim/` never plays anything; the view reads what the sim did and plays sounds, so rollback netcode, replays and replicas stay deterministic. `ArenaView.on_step` (called once after each step the game takes, by every mode) hands the step to a `SoundDirector`.
+- **`SoundDirector`** (`scripts/game/sound_director.gd`) turns a step into *cues*: a weapon attack or Skill makes its sound as it comes out (its first active frame, when the swing or projectile appears), parries, dodges and weapon swaps as they start, Supers and Ultimates add a flash as they start, and the sim's events (hit, block, parry, evade, KO, status, damage over time, stagger, heal) each make theirs. Each action is played once by its serial number and each tick once, so a rollback that replays frames makes no second sound. Fighters off screen are quieter (fading over 400 px), so a crowded Online courtyard stays calm.
+- **`SoundMap`** (`scripts/game/sound_map.gd`, data in `data/audio/sound_map.tres`) picks the sound from the action's data. **No Skill or weapon is listed by hand**: a new one has a sound the moment it exists, and a test fails if it doesn't.
+- **`SoundPlayer`** (autoload `GameSound`, `scripts/game/sound_player.gd`) plays them: a pool of 24 players on the SFX bus, one looping track at a time on the Music bus (crossfaded, so a track carries across scenes), menu sounds on every button, slider and tab, and the saved volumes.
+- **`SoundBank`** (`scripts/game/sound_bank.gd`) reads `audio/sfx.bank`, one file of 8-bit samples (no import step, about 1.2 MB). Music is `audio/music/*.ogg` (four tracks, about 0.9 MB in all).
+
+## Which sound an action makes
+
+| Action | Sound | Chosen by |
+|---|---|---|
+| Weapon swing, melee Skill | `swing_<kind>_<l\|m\|h>` | kind: the weapon's (`weapon_swings` in the map: Fists and Dawnfist Wraps punch, the Penitent Lash cracks), the hit's flash (fist, palm, kick, knee, crash), else the damage type (slash, blunt, pierce, or an element: arcane, holy, fire, nature, ice, sacred, lightning, ki); weight: the action's poise |
+| Projectile | `shot_<shape>` (arrow, thrown blades, axes, spinning discs, spears, chains, boulders, beams, tornadoes, crescents, ki, roars, missiles) or `cast_<type>` | the projectile shape (`EffectLooks`), else the damage type |
+| Strike from the sky or below | `strike_<shape>` (pillar, rune, arrow rain, meteor, lightning, flames, thorns, clap) | the projectile shape (speed 0) |
+| Ground shape | `ground_<shape>` (roots, fissure, stampede, crawl rune) | the projectile shape |
+| Area around the user | `area_<shape>` (19 shapes: quake, nova, spin, frost...) | the area shape |
+| Heal, buff, dash | `heal`, `buff_<power\|haste\|ward\|nature\|arcane>`, `dash`, `blink` | what the action does, then its damage type |
+| Super, Ultimate | `super_start` / `ultimate_start` on top, and `hit_super` on its hits | gauge cost |
+| Hit | `hit_<type>_<l\|m\|h>` | the damage type (every type of the art style has one) and the poise of the hit |
+| Parry that worked | `parry_ok_<plain\|flash\|bubble\|holy>` | the parry's look: the improved parry flashes, the magic parry is a bubble |
+| Block | `block_ok`, `block_holy` | the shield or the Seal |
+| Dodge, evade, weapon swap | `dodge`, `evade`, `swap` | |
+| KO, status effects, damage over time, stagger | `ko`, `status_<burn\|poison\|bleed\|slow\|root\|stun\|generic>`, `dot_tick`, `stagger` | |
+| Menus | `ui_move` (focus), `ui_select` (press), `ui_back`, `ui_tab`, `ui_error`, `ui_start` | every button, slider and tab bar gets them as it enters the tree |
+| Match | `jingle_fight` (round start), `jingle_round_win`, `jingle_victory`, `jingle_defeat`, `jingle_levelup` | Versus and Online Versus |
+
+Skills of one category sound alike but not the same: a Skill's sound is moved up or down by up to 3 semitones from its id (the same every time; weapon attacks keep theirs). `pitch_overrides`, `start_overrides`, `hit_overrides` and `status_sounds` in `data/audio/sound_map.tres` tune the exceptions. The full list with lengths is [sound-list.md](../content/sound-list.md).
+
+## Music
+
+| Track | Plays in | Style |
+|---|---|---|
+| `title` | Main menu, Kingdom's slots, Versus select, the Online lobbies | D minor, 96 bpm: a brass-like fanfare over a marching bass (Golden Axe's mood) |
+| `courtyard` | The castle courtyard, solo and online | G major, 80 bpm: lute arpeggios, a flute melody |
+| `battle` | Versus and Online Versus fights | E minor, 150 bpm: eighth-note bass, fast pulse runs, a B7 turn (Castlevania) |
+| `training` | The Training Room and the Tutorial | A minor, 120 bpm: four on the floor, offbeat stabs, an FM slap bass (Streets of Rage) |
+
+The music of a fight ducks under the round and match jingles. A track is a few lines of note patterns in `tools/audio/music_lib.py`.
+
+## Settings and the browser
+
+- **Settings** has a **Music** and a **Sound effects** slider (steps of 5%, saved to `user://audio.cfg`, so in the browser's storage on the web build) and a **Sound test** page: every track and every sound in a list, played when picked.
+- Browsers keep audio locked until the page gets a key, click, tap or gamepad press. Music asked for earlier waits for the first one (`SoundPlayer.unlocked`), and the web build asks the browser's audio context to resume then. Mobile counts a tap as that first press.
+- The export filter (`export_presets.cfg`) names `audio/*.bank`, since the bank is a plain file and not an imported resource; `tools/check_web_export.gd` (run by the deploy) checks it shipped.
+
+## Making and changing sounds
+
+- `python3 tools/gen_audio.py` renders the bank, the music and `docs/content/sound-list.md`. `--sfx` or `--music [track]` do half; `--preview DIR` also writes an audition sheet per group of sounds (`.wav`, one after the other) and a spectrogram `.png` of each, plus `index.txt`; `--list` prints the names.
+- A sound is a recipe in `tools/audio/sfx_lib.py` built from the voices in `tools/audio/synth.py`. Rendering is deterministic (noise is seeded by the sound's name).
+- A new **damage type**, **projectile or area shape** needs its sounds in the library: `tests/test_sound.gd` checks that every damage type of the art style, every shape the arena can draw, and every weapon attack and Skill in `data/` resolves to a sound in the bank.
+- A new **track**: add a function to `tools/audio/music_lib.py`, list it in `TRACKS` and in `SoundPlayer.TRACKS`, then ask for it with `SoundPlayer.music(&"name")` in the scene's `_ready`.

@@ -759,15 +759,19 @@ func _resolve_hits() -> void:
 			t.guard_cancel_ticks = block.guard_cancel_frames
 			if flinches:
 				_push(t, r.facing, a)
-			events.append(_event(r))
+			var blocked := _event(r)
+			blocked["defense"] = block.id if block else &""
+			events.append(blocked)
 			continue
 		if r.type == "parry":
+			var parried := _event(r)
+			parried["defense"] = t.action.id if t.action else &""
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
 			t.stun_ticks = a.blockstun
 			t.parry_immunity_ticks = a.blockstun + config.parry_immunity_frames
 			t.guard_cancel_ticks = config.parry_counter_frames
-			events.append(_event(r))
+			events.append(parried)
 			continue
 		if r.melee:
 			f.hit_landed = true
@@ -957,7 +961,8 @@ func _push(t: FighterState, facing: int, a: ActionData) -> void:
 
 ## The public part of a hit result, for the view.
 static func _event(r: Dictionary) -> Dictionary:
-	return {"type": r.type, "attacker": r.attacker, "target": r.target, "action": r.action.id}
+	return {"type": r.type, "attacker": r.attacker, "target": r.target, "action": r.action.id,
+		"poise": r.poise, "gauge": r.action.is_gauge_move}
 
 
 # --- Weapon sets ---

@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the web export kept the tutorial's demos: the export converts the
+## Checks the web export kept the sound bank and the tutorial's demos: the export converts the
 ## lessons to binary, and a conversion that drops a property (a
 ## PackedStringArray did) leaves Show me with nothing to play.
 ## Run after exporting:
@@ -21,6 +21,13 @@ func _initialize() -> void:
 		quit(1)
 		return
 	print("Web export keeps all %d tutorial demos." % after)
+	# The sound bank is a plain file: it only ships if the export filter names it.
+	var bank := SoundBank.load_file()
+	if bank.names().size() < 100:
+		push_error("The web export lost the sound bank (%d sounds)." % bank.names().size())
+		quit(1)
+		return
+	print("Web export keeps the sound bank (%d sounds)." % bank.names().size())
 	quit(0)
 
 

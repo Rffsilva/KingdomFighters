@@ -77,6 +77,7 @@ func _ready() -> void:
 	select.setup = setup
 	select.presets = presets
 	select.finished.connect(_start_fight)
+	SoundPlayer.music(&"title")
 	select.cancelled.connect(_to_main_menu)
 	add_child(select)
 	_build_menu()
@@ -123,6 +124,8 @@ func _start_fight() -> void:
 ## Starts a round, each side's Super gauge at `gauges` (milli).
 func _start_round(gauges: Array) -> void:
 	select.visible = false
+	SoundPlayer.music(&"battle")
+	SoundPlayer.sfx(&"jingle_fight")
 	# A new seed each match: the AI plays differently, but the match itself
 	# stays deterministic.
 	sim = CombatSim.new(CONFIG, randi())
@@ -199,8 +202,13 @@ func _check_ko() -> void:
 	wins[winner] += 1
 	if match_winner() != -1:
 		view.banner = "P%d wins  %d - %d" % [winner + 1, wins[0], wins[1]]
+		SoundPlayer.sfx(&"jingle_victory")
 	else:
 		view.banner = "P%d wins round %d" % [winner + 1, round_number]
+		SoundPlayer.sfx(&"jingle_round_win")
+	var player := SoundPlayer.instance()
+	if player:
+		player.duck_music(3.0)
 
 
 ## The side that has won the match, or -1 while it's on.

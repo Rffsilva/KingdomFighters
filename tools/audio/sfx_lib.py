@@ -1,0 +1,591 @@
+"""The sound effect library: every sound the game plays, as a recipe built
+from the 8-bit voices in synth.py. `build_all()` returns {name: int8 samples}.
+
+Sounds are chosen by category, not one per Skill: scripts/game/sound_map.gd
+turns an action's data (its damage type, projectile or area shape, weight)
+into one of these names, so a new weapon or Skill has a sound the moment it
+exists. The names are listed in docs/content/sound-list.md.
+
+Naming: swing_<kind>_<l|m|h> (a weapon swing starting), hit_<type>_<l|m|h>
+(an impact), cast_<type> / shot_<shape> (a projectile leaving), strike_<shape>
+(something coming down on a spot), ground_<shape>, area_<shape> (a burst
+around the user), buff_*, heal, dash, blink, leap, parry_ok_<look>, block_*,
+dodge, evade, status_*, ui_*, jingle_*.
+"""
+import zlib
+
+import numpy as np
+
+import synth as s
+from synth import note, semis, glide, steps, const, decay, adsr, mix, seq, pulse, triangle, noise, saw, white
+
+TYPES = ["blunt", "slash", "pierce", "arcane", "holy", "fire", "nature", "ice", "sacred", "lightning", "ki"]
+TIERS = ["l", "m", "h"]
+TIER_LEN = {"l": 0.10, "m": 0.15, "h": 0.24}
+TIER_GAIN = {"l": 0.75, "m": 0.88, "h": 1.0}
+TIER_PITCH = {"l": 1.18, "m": 1.0, "h": 0.8}
+
+PROJECTILE_SHAPES = ["arrow", "throw", "axe", "spin", "spear", "chain", "boulder", "beam", "tornado",
+                     "crescent", "ki", "roar", "missile"]
+STRIKE_SHAPES = ["pillar", "rune", "arrow_rain", "meteor", "lightning", "flames", "thorns", "clap"]
+GROUND_SHAPES = ["roots", "fissure", "stampede", "crawl_rune"]
+AREA_SHAPES = ["shockwave", "quake", "spin", "nova", "vortex", "frost", "flames", "thorns", "bloom",
+               "holy_light", "rune_ring", "sky_bolts", "meteor_shower", "sky_lightning", "clock", "roar",
+               "sweep", "chi", "gale"]
+SWING_KINDS = ["slash", "blunt", "pierce", "fist", "kick", "whip"]
+ELEMENT_SWINGS = ["arcane", "holy", "fire", "nature", "ice", "sacred", "lightning", "ki"]
+BUFFS = ["power", "haste", "ward", "nature", "arcane"]
+STATUSES = ["burn", "poison", "bleed", "slow", "root", "stun", "generic"]
+DEFENSE_LOOKS = ["plain", "flash", "bubble", "holy"]
+UI = ["move", "select", "back", "error", "start", "tab"]
+JINGLES = ["fight", "victory", "defeat", "round_win", "levelup"]
+
+
+# --- Building blocks ---------------------------------------------------
+
+def thump(f0, f1, dur, tau=None):
+    """A low triangle drop: the body of an impact."""
+    return triangle(glide(f0, f1, dur)) * decay(dur, tau or dur * 0.45)
+
+
+def burst(dur, rate0, rate1, tau=None, short=False, attack=0.001):
+    """Clocked noise sweeping from one rate to another."""
+    return noise(glide(rate0, rate1, dur), short) * decay(dur, tau or dur * 0.4, attack)
+
+
+def blip(f0, f1, dur, duty=0.5, tau=None):
+    return pulse(glide(f0, f1, dur), duty) * decay(dur, tau or dur * 0.5)
+
+
+def arp_up(notes, each, duty=0.5, tau=None, vib=0.0):
+    """Notes in a row, each decaying a bit (a chime or a sparkle)."""
+    out = []
+    for n_ in notes:
+        f = note(n_) if isinstance(n_, str) else n_
+        dur = each * 1.6
+        tone = pulse(s.vibrato(const(f, dur), 7, vib) if vib else const(f, dur), duty) * decay(dur, tau or each * 1.2)
+        out.append((tone, len(out) * each))
+    return mix(*out)
+
+
+def whoosh(dur, hi, lo, peak=0.35, rate_curve=1.0):
+    return noise(glide(hi, lo, dur, rate_curve)) * s.swell(dur, peak)
+
+
+# --- Type flavours: the tonal character of each damage type ------------
+
+def flavor(kind, dur, scale=1.0):
+    """A short layer that makes a hit or a cast sound like `kind`."""
+    d = dur
+    if kind == "blunt":
+        return mix(thump(note("A2") * scale, note("A1"), d), burst(d * 0.6, 3000, 800) * 0.4)
+    if kind == "slash":
+        return mix(burst(d, 12000, 6000, d * 0.3) * 0.6, blip(3200 * scale, 1300, d, 0.125, d * 0.4) * 0.6)
+    if kind == "pierce":
+        return mix(blip(2400 * scale, 700, d * 0.8, 0.25, d * 0.25), burst(d * 0.4, 9000, 4000) * 0.4)
+    if kind == "arcane":
+        notes = [note("E5") * scale, note("B5") * scale, note("G5") * scale, note("E6") * scale]
+        return mix(arp_up(notes, d / 5.0, 0.25, d * 0.4, vib=0.3), blip(note("E3"), note("E4"), d, 0.25) * 0.35)
+    if kind == "holy":
+        return mix(arp_up([note("C6") * scale, note("G6") * scale, note("E7") * scale], d / 4.0, 0.5, d * 0.6),
+                   thump(note("C3"), note("C2"), d * 0.7) * 0.5)
+    if kind == "fire":
+        crackle = burst(d * 1.2, 6000, 1800, d * 0.7) * s.random_gate(d * 1.2, 90, 0.6) * 0.7
+        return mix(crackle, s.lowpass(burst(d, 7000, 900, d * 0.5), 1400) * 1.4, thump(note("D2"), note("D1"), d * 0.8) * 0.6)
+    if kind == "nature":
+        return mix(triangle(glide(520 * scale, 190, d)) * decay(d, d * 0.35),
+                   s.bandpass(burst(d, 6000, 2000), 500, 2500) * 0.6)
+    if kind == "ice":
+        sparkle = [note(n_) * scale for n_ in ("E7", "C7", "G6", "E6", "C6")]
+        return mix(arp_up(sparkle, d / 6.0, 0.125, d * 0.4), s.highpass(burst(d * 0.7, 14000, 8000), 2500) * 0.5)
+    if kind == "sacred":
+        a = note("G5") * scale
+        return mix(arp_up([a, a * 1.5, a * 2], d / 4.0, 0.5, d * 0.7), arp_up([a * 1.007, a * 1.508, a * 2.01], d / 4.0, 0.25, d * 0.7) * 0.6,
+                   thump(note("G2"), note("G1"), d * 0.8) * 0.6)
+    if kind == "lightning":
+        zig = np.repeat(s._rng.uniform(300, 1800, int(d * 40) + 2), int(s.SR / 40))[:s.n_samples(d)]
+        return mix(burst(d, 14000, 5000, d * 0.35) * 0.8, pulse(zig, 0.125) * decay(d, d * 0.4) * 0.5, saw(const(note("A2"), d)) * decay(d, d * 0.3) * 0.4)
+    if kind == "ki":
+        chirp = pulse(glide(note("C4") * scale, note("C5") * scale, d * 0.6, 0.7), 0.5) * adsr(d, 0.01, 0.05, 0.6, 0.3)
+        return mix(chirp * 0.5, pulse(glide(note("G4") * scale, note("G5") * scale, d * 0.6, 0.7), 0.25) * adsr(d, 0.01, 0.05, 0.5, 0.3) * 0.35,
+                   thump(note("C3") * scale, note("C2"), d * 0.8) * 0.6, s.highpass(burst(d * 0.4, 12000, 6000, 0.05), 2000) * 0.4)
+    raise KeyError(kind)
+
+
+# --- Impacts -----------------------------------------------------------
+
+def hit(kind, tier):
+    d = TIER_LEN[tier] * 1.3
+    scale = TIER_PITCH[tier]
+    body = thump(note("G2") * scale, note("G1"), d * 0.8) * (0.6 + 0.2 * TIERS.index(tier))
+    crack = burst(d * 0.5, 9000, 3500, d * 0.12) * 0.7
+    out = mix(body, crack, flavor(kind, d, scale) * 0.8)
+    if tier == "h":
+        out = s.bitcrush(out, 6)
+    return s.finish(out, 0.8 + 0.1 * TIERS.index(tier))
+
+
+def hit_super():
+    """A layer on top of the impact of a Super or an Ultimate."""
+    d = 0.35
+    return s.finish(mix(thump(note("E2"), note("E1"), d) * 1.0, burst(d, 7000, 600, 0.12), blip(note("E5"), note("E3"), 0.25, 0.25, 0.1) * 0.5), 0.95)
+
+
+# --- Swings ------------------------------------------------------------
+
+def swing(kind, tier):
+    d = TIER_LEN[tier] * (1.2 if kind in ("kick", "blunt") else 1.0)
+    p = TIER_PITCH[tier]
+    if kind == "slash":
+        out = mix(whoosh(d, 11000 * p, 3500, 0.4), blip(note("E6") * p, note("E5"), d, 0.125, d * 0.3) * 0.35)
+    elif kind == "blunt":
+        out = mix(whoosh(d, 5000 * p, 700, 0.45), triangle(glide(220 * p, 70, d)) * s.swell(d, 0.4) * 0.5)
+    elif kind == "pierce":
+        out = mix(whoosh(d * 0.8, 9000 * p, 5000, 0.3), blip(note("C6") * p, note("C7") * p, d * 0.7, 0.25, d * 0.35) * 0.3)
+    elif kind == "fist":
+        out = mix(whoosh(d * 0.7, 7000 * p, 2500, 0.3), thump(note("E3") * p, note("E2"), d * 0.5) * 0.3)
+    elif kind == "kick":
+        out = mix(whoosh(d, 6000 * p, 1500, 0.4), triangle(glide(300 * p, 110, d)) * s.swell(d, 0.35) * 0.4)
+    elif kind == "whip":
+        out = mix(burst(0.03, 16000, 9000, 0.012) * 1.0, (pulse(glide(5000, 400, d * 0.6), 0.125) * decay(d * 0.6, d * 0.12)) * 0.5, (whoosh(d * 0.5, 9000, 4000, 0.9), 0.0, 0.5))
+        out = mix(out, (burst(0.025, 15000, 7000, 0.01), d * 0.55, 0.9))
+    else:
+        out = mix(whoosh(d, 9000 * p, 3000, 0.4), flavor(kind, d * 0.9, p) * 0.55)
+    return s.finish(out, 0.55 * TIER_GAIN[tier] + 0.25)
+
+
+# --- Projectile launches ----------------------------------------------
+
+def cast(kind):
+    """A projectile leaving: the type's flavour rising out of a puff of air."""
+    d = 0.3
+    rise = whoosh(d, 3000, 9000, 0.7, 0.8) * 0.35 if kind not in ("blunt",) else whoosh(d, 2500, 900, 0.5) * 0.5
+    return s.finish(mix(rise, (flavor(kind, d * 0.9, 1.05), 0.03, 0.9)), 0.8)
+
+
+def shot(shape):
+    if shape == "arrow":
+        d = 0.18
+        out = mix(burst(0.02, 8000, 5000, 0.01) * 1.0, (whoosh(d, 12000, 4000, 0.2) * 0.4, 0.015), blip(note("B3"), note("B2"), 0.12, 0.5, 0.05) * 0.5)
+    elif shape == "throw":
+        d = 0.16
+        out = mix(whoosh(d, 13000, 5000, 0.3) * 0.7, blip(note("A6"), note("A5"), d * 0.8, 0.125, d * 0.3) * 0.35)
+    elif shape == "axe":
+        d = 0.3
+        out = mix(whoosh(d, 6000, 2500, 0.5) * s.gate(d, 22, 0.7), triangle(glide(180, 120, d)) * 0.4 * s.swell(d, 0.4))
+    elif shape == "spin":
+        d = 0.3
+        out = mix(pulse(steps([note("B6"), note("E7"), note("B6"), note("E7"), note("B6"), note("E7")], d / 6), 0.125) * 0.3 * decay(d, d * 0.8),
+                  whoosh(d, 14000, 8000, 0.4) * 0.5)
+    elif shape == "spear":
+        d = 0.24
+        out = mix(whoosh(d, 10000, 3500, 0.25) * 0.8, blip(note("G5"), note("G4"), d, 0.25, d * 0.3) * 0.3, thump(note("D3"), note("D2"), 0.12) * 0.5)
+    elif shape == "chain":
+        d = 0.3
+        links = [(burst(0.025, 12000, 5000, 0.01) * 0.8, i * 0.045 + (0.01 if i % 2 else 0)) for i in range(6)]
+        out = mix(whoosh(d, 8000, 3000, 0.4) * 0.4, *links, blip(note("G2"), note("G3"), 0.2, 0.25, 0.1) * 0.3)
+    elif shape == "boulder":
+        d = 0.32
+        out = mix(thump(note("D2"), note("D1"), d) * 1.0, whoosh(d, 3000, 700, 0.5) * 0.7, burst(0.1, 2500, 800) * 0.6)
+    elif shape == "beam":
+        d = 0.42
+        out = mix(pulse(glide(note("A3"), note("A5"), d, 0.7), 0.5) * adsr(d, 0.02, 0.1, 0.6, 0.15) * 0.5,
+                  pulse(glide(note("A3") * 1.005, note("A5") * 1.005, d, 0.7), 0.25) * adsr(d, 0.02, 0.1, 0.5, 0.15) * 0.4,
+                  whoosh(d, 5000, 12000, 0.8) * 0.3)
+    elif shape == "tornado":
+        d = 0.45
+        sweep = s.vibrato(glide(note("F3"), note("F4"), d), 9, 3.0)
+        out = mix(pulse(sweep, 0.25) * adsr(d, 0.05, 0.1, 0.6, 0.1) * 0.4, whoosh(d, 5000, 2000, 0.5, 1.0) * s.gate(d, 28, 0.6) * 0.6)
+    elif shape == "crescent":
+        d = 0.3
+        out = mix(whoosh(d, 12000, 3500, 0.35) * 0.9, pulse(glide(note("E6"), note("E4"), d, 0.8), 0.125) * decay(d, d * 0.4) * 0.5)
+    elif shape == "ki":
+        d = 0.36
+        out = mix(pulse(glide(note("C3"), note("C5"), d * 0.7, 0.6), 0.5) * adsr(d, 0.01, 0.08, 0.7, 0.1) * 0.5,
+                  triangle(glide(note("C2"), note("C3"), d)) * 0.6 * decay(d, d * 0.5), whoosh(d * 0.6, 4000, 9000, 0.5) * 0.4)
+    elif shape == "roar":
+        d = 0.5
+        growl = pulse(s.vibrato(glide(note("D2"), note("A1"), d), 30, 3.0), 0.125) * adsr(d, 0.02, 0.1, 0.8, 0.2)
+        out = mix(growl * 0.7, noise(glide(1500, 600, d)) * adsr(d, 0.02, 0.1, 0.7, 0.2) * 0.4, s.bitcrush(growl, 4) * 0.2)
+    elif shape == "missile":
+        d = 0.3
+        out = mix(blip(note("E5"), note("E6"), 0.06, 0.25, 0.03) * 0.5, (whoosh(d, 4000, 9000, 0.6) * 0.5, 0.0),
+                  s.lowpass(burst(d, 6000, 1500, d * 0.6), 2000) * 0.6)
+    else:
+        raise KeyError(shape)
+    return s.finish(out, 0.8)
+
+
+def strike(shape):
+    if shape == "pillar":
+        d = 0.55
+        out = mix(pulse(glide(note("C4"), note("C6"), d * 0.4, 0.7), 0.5) * adsr(d * 0.5, 0.01, 0.05, 0.7, 0.2) * 0.4, (thump(note("C3"), note("C1"), 0.4) * 0.9, 0.18), (burst(0.3, 8000, 1500, 0.15) * 0.7, 0.18),
+                  (arp_up([note("C6"), note("G6"), note("C7")], 0.06, 0.5, 0.2) * 0.4, 0.2))
+    elif shape == "rune":
+        d = 0.5
+        out = mix(arp_up([note("A4"), note("C5"), note("E5"), note("A5"), note("E5"), note("C6")], 0.06, 0.25, 0.1, 0.2) * 0.6, thump(note("A2"), note("A1"), 0.3) * 0.4, (s.bitcrush(burst(0.2, 5000, 1500), 5) * 0.4, 0.2))
+    elif shape == "arrow_rain":
+        d = 0.6
+        pat = [(0.0, 8000), (0.07, 6500), (0.12, 7600), (0.2, 5200), (0.26, 8800), (0.33, 6000), (0.4, 7200), (0.47, 5800)]
+        out = mix(whoosh(0.35, 12000, 4000, 0.3) * 0.4, *[(burst(0.03, r, r * 0.4, 0.012) * 0.7, 0.2 + t_) for t_, r in pat])
+    elif shape == "meteor":
+        d = 0.8
+        out = mix(pulse(glide(note("A5"), note("A3"), 0.4, 0.6), 0.25) * decay(0.4, 0.3) * 0.4, whoosh(0.45, 3000, 11000, 0.95) * 0.5,
+                  (thump(note("E2"), note("E1"), 0.45) * 1.0, 0.4), (burst(0.4, 9000, 700, 0.2) * 0.9, 0.4))
+    elif shape == "lightning":
+        d = 0.5
+        zig = np.repeat(s._rng.uniform(200, 2400, 30), int(s.SR / 40))[:s.n_samples(0.4)]
+        out = mix(burst(0.06, 16000, 8000, 0.025) * 1.0, (burst(0.35, 14000, 3000, 0.12) * 0.9, 0.04), pulse(zig, 0.125) * decay(0.4, 0.2) * 0.5, (thump(note("D2"), note("D1"), 0.4) * 0.7, 0.05))
+    elif shape == "flames":
+        d = 0.55
+        out = mix(s.lowpass(burst(d, 8000, 700, d * 0.6), 1800) * 1.4, burst(d, 7000, 2000, d * 0.7) * s.random_gate(d, 80, 0.6) * 0.6, thump(note("D2"), note("D1"), 0.4) * 0.7)
+    elif shape == "thorns":
+        d = 0.45
+        out = mix(*[(blip(note("A5"), note("A4"), 0.07, 0.125, 0.025) * 0.5, i * 0.05) for i in range(5)], s.bandpass(burst(d, 6000, 2500), 400, 2400) * 0.5, (thump(note("G2"), note("G1"), 0.2) * 0.4, 0.05))
+    elif shape == "clap":
+        d = 0.4
+        out = mix(burst(0.06, 12000, 7000, 0.02) * 1.0, (burst(0.3, 6000, 900, 0.1) * 0.8, 0.02), thump(note("G2"), note("G1"), 0.3) * 0.8, (burst(0.04, 12000, 7000, 0.015) * 0.6, 0.07))
+    else:
+        raise KeyError(shape)
+    return s.finish(out, 0.9)
+
+
+def ground(shape):
+    if shape == "roots":
+        d = 0.5
+        out = mix(*[(triangle(glide(160 + 25 * i, 90, 0.12)) * decay(0.12, 0.05) * 0.7, i * 0.07) for i in range(5)], s.bandpass(burst(d, 5000, 1500), 300, 2200) * 0.5)
+    elif shape == "fissure":
+        d = 0.6
+        out = mix(s.bitcrush(thump(note("E2"), note("E1"), d) * 1.0, 5), s.lowpass(burst(d, 5000, 400, d * 0.6), 1200) * 1.2, (burst(0.1, 9000, 3000, 0.04) * 0.6, 0.0))
+    elif shape == "stampede":
+        d = 0.6
+        beats = [(thump(note("C2"), note("C1"), 0.14) * 1.0, k * 0.11) for k in range(5)]
+        out = mix(*beats, s.lowpass(burst(d, 4000, 600, d * 0.6), 1000) * 0.7)
+    elif shape == "crawl_rune":
+        d = 0.5
+        out = mix(pulse(glide(note("E3"), note("E4"), d), 0.25) * adsr(d, 0.02, 0.1, 0.5, 0.2) * 0.35 * s.gate(d, 24, 0.6), s.bitcrush(burst(d, 3500, 1200), 5) * 0.4)
+    else:
+        raise KeyError(shape)
+    return s.finish(out, 0.85)
+
+
+def area(shape):
+    if shape == "shockwave":
+        d = 0.45
+        out = mix(thump(note("E2"), note("E1"), d) * 1.0, burst(0.3, 9000, 800, 0.12) * 0.9, pulse(glide(note("E5"), note("E3"), 0.3), 0.25) * decay(0.3, 0.1) * 0.3)
+    elif shape == "quake":
+        d = 0.8
+        out = mix(s.bitcrush(triangle(s.vibrato(const(note("C1") * 1.5, d), 14, 4.0)) * adsr(d, 0.02, 0.1, 0.9, 0.3), 5) * 1.0,
+                  s.lowpass(burst(d, 5000, 300, d * 0.7), 900) * 1.2, burst(d, 4000, 1500) * s.random_gate(d, 40, 0.4) * 0.4)
+    elif shape == "spin":
+        d = 0.5
+        out = mix(whoosh(d, 9000, 3000, 0.5, 1.0) * s.gate(d, 16, 0.75), pulse(s.vibrato(glide(note("A4"), note("A5"), d), 16, 5.0), 0.125) * adsr(d, 0.03, 0.1, 0.5, 0.2) * 0.25)
+    elif shape == "nova":
+        d = 0.55
+        out = mix(pulse(glide(note("C4"), note("C6"), d * 0.5, 0.8), 0.5) * adsr(d * 0.55, 0.01, 0.05, 0.8, 0.2) * 0.4,
+                  (burst(0.4, 12000, 1500, 0.16) * 0.8, 0.22), (thump(note("C3"), note("C1"), 0.4) * 0.8, 0.2),
+                  arp_up([note("C6"), note("G6"), note("C7"), note("E7")], 0.05, 0.25, 0.15) * 0.35)
+    elif shape == "vortex":
+        d = 0.7
+        out = mix(pulse(s.vibrato(glide(note("D4"), note("D2"), d), 8, 4.0), 0.25) * adsr(d, 0.05, 0.1, 0.7, 0.2) * 0.4, whoosh(d, 8000, 1500, 0.4) * s.gate(d, 20, 0.7) * 0.7)
+    elif shape == "frost":
+        d = 0.6
+        out = mix(arp_up([note(n_) for n_ in ("E7", "B6", "G6", "E6", "B5", "G5", "E5")], 0.055, 0.125, 0.12) * 0.6, s.highpass(burst(d, 14000, 6000, 0.2), 2000) * 0.7, thump(note("E2"), note("E1"), 0.25) * 0.4)
+    elif shape == "flames":
+        d = 0.65
+        out = mix(s.lowpass(burst(d, 8000, 800, d * 0.6), 1800) * 1.3, burst(d, 7000, 2000, d * 0.7) * s.random_gate(d, 80, 0.55) * 0.6, thump(note("D2"), note("D1"), 0.45) * 0.8)
+    elif shape == "thorns":
+        d = 0.5
+        out = mix(*[(blip(note("D6") * (1 + 0.1 * (i % 3)), note("D5"), 0.06, 0.125, 0.02) * 0.45, i * 0.04) for i in range(8)], s.bandpass(burst(d, 6000, 2500), 400, 2400) * 0.5, thump(note("G2"), note("G1"), 0.25) * 0.5)
+    elif shape == "bloom":
+        d = 0.6
+        out = mix(arp_up([note(n_) for n_ in ("G4", "B4", "D5", "G5", "B5", "D6")], 0.07, 0.5, 0.2) * 0.6, triangle(glide(note("G2"), note("G3"), d)) * adsr(d, 0.05, 0.1, 0.5, 0.3) * 0.5)
+    elif shape == "holy_light":
+        d = 0.8
+        out = mix(arp_up([note(n_) for n_ in ("C5", "E5", "G5", "C6", "E6", "G6", "C7")], 0.07, 0.5, 0.3) * 0.7, arp_up([note(n_) * 1.006 for n_ in ("C5", "E5", "G5", "C6", "E6")], 0.07, 0.25, 0.3) * 0.4, thump(note("C3"), note("C2"), 0.5) * 0.5)
+    elif shape == "rune_ring":
+        d = 0.65
+        out = mix(arp_up([note(n_) for n_ in ("A4", "E5", "A5", "C6", "E6", "A5", "E5", "A4")], 0.06, 0.25, 0.15, 0.2) * 0.6, s.bitcrush(burst(d * 0.6, 6000, 2000), 5) * 0.35, thump(note("A2"), note("A1"), 0.4) * 0.6)
+    elif shape == "sky_bolts":
+        d = 0.7
+        out = mix(*[(lightning_crack(0.18) * 0.7, i * 0.14) for i in range(4)])
+    elif shape == "meteor_shower":
+        d = 1.0
+        out = mix(*[(mini_meteor(), i * 0.2) for i in range(5)])
+    elif shape == "sky_lightning":
+        d = 0.8
+        out = mix(lightning_crack(0.4), (lightning_crack(0.3) * 0.8, 0.2), (thump(note("D2"), note("D1"), 0.5) * 0.7, 0.03))
+    elif shape == "clock":
+        d = 0.8
+        ticks = [(blip(note("C7"), note("C6"), 0.03, 0.5, 0.015) * 0.7, 0.1 * i) for i in range(8)]
+        out = mix(*ticks, pulse(glide(note("C5"), note("C3"), d, 1.5), 0.25) * adsr(d, 0.05, 0.1, 0.5, 0.3) * 0.3, arp_up([note("C5"), note("G4"), note("E4"), note("C4")], 0.1, 0.5, 0.3) * 0.35)
+    elif shape == "roar":
+        d = 0.6
+        growl = pulse(s.vibrato(glide(note("G2"), note("D2"), d), 28, 3.0), 0.125) * adsr(d, 0.03, 0.1, 0.8, 0.25)
+        out = mix(growl * 0.7, noise(glide(1800, 500, d)) * adsr(d, 0.02, 0.1, 0.7, 0.25) * 0.45, thump(note("G2"), note("G1"), 0.3) * 0.5)
+    elif shape == "sweep":
+        d = 0.35
+        out = mix(whoosh(d, 10000, 2500, 0.5) * 0.9, thump(note("A2"), note("A1"), 0.2) * 0.4, blip(note("A5"), note("A4"), d, 0.125, d * 0.3) * 0.25)
+    elif shape == "chi":
+        d = 0.5
+        out = mix(pulse(glide(note("G3"), note("G5"), d * 0.5, 0.7), 0.5) * adsr(d * 0.5, 0.01, 0.05, 0.8, 0.15) * 0.4,
+                  (thump(note("G2"), note("G1"), 0.35) * 0.9, 0.2), (arp_up([note("G5"), note("D6"), note("G6")], 0.05, 0.5, 0.15) * 0.4, 0.22), burst(0.3, 9000, 1500, 0.1) * 0.5)
+    elif shape == "gale":
+        d = 0.65
+        out = mix(whoosh(d, 7000, 3500, 0.5, 1.0) * 0.9, noise(glide(2500, 1500, d)) * adsr(d, 0.1, 0.1, 0.5, 0.3) * 0.4, pulse(s.vibrato(glide(note("D4"), note("D5"), d), 5, 2.0), 0.25) * adsr(d, 0.1, 0.1, 0.5, 0.3) * 0.15)
+    else:
+        raise KeyError(shape)
+    return s.finish(out, 0.9)
+
+
+def lightning_crack(d):
+    zig = np.repeat(s._rng.uniform(300, 2600, int(d * 40) + 2), int(s.SR / 40))[:s.n_samples(d)]
+    return mix(burst(d * 0.2, 16000, 9000, 0.02) * 1.0, (burst(d, 14000, 3000, d * 0.35) * 0.85, 0.02), pulse(zig, 0.125) * decay(d, d * 0.4) * 0.5)
+
+
+def mini_meteor():
+    return mix(whoosh(0.22, 3000, 9000, 0.9) * 0.4, (thump(note("E2"), note("E1"), 0.22) * 0.9, 0.2), (burst(0.2, 9000, 900, 0.08) * 0.7, 0.2))
+
+
+# --- Buffs, healing, movement -----------------------------------------
+
+def buff(kind):
+    if kind == "power":
+        out = mix(arp_up([note(n_) for n_ in ("C4", "E4", "G4", "C5")], 0.06, 0.25, 0.1), triangle(glide(note("C2"), note("C3"), 0.3)) * adsr(0.3, 0.02, 0.1, 0.6, 0.15) * 0.8, thump(note("C3"), note("C2"), 0.2) * 0.4)
+    elif kind == "haste":
+        out = mix(arp_up([note(n_) for n_ in ("E4", "G4", "B4", "E5", "G5", "B5")], 0.04, 0.125, 0.08) * 0.7, whoosh(0.25, 4000, 11000, 0.8) * 0.4)
+    elif kind == "ward":
+        out = mix(arp_up([note(n_) for n_ in ("G4", "D5", "G5", "B5")], 0.07, 0.5, 0.2), triangle(const(note("G3"), 0.35)) * adsr(0.35, 0.03, 0.1, 0.6, 0.2) * 0.6)
+    elif kind == "nature":
+        out = mix(arp_up([note(n_) for n_ in ("D4", "F#4", "A4", "D5")], 0.07, 0.5, 0.18), s.bandpass(burst(0.3, 6000, 2000), 500, 2500) * 0.4, triangle(glide(note("D3"), note("D4"), 0.3)) * adsr(0.3, 0.03, 0.1, 0.6, 0.15) * 0.5)
+    elif kind == "arcane":
+        out = mix(arp_up([note(n_) for n_ in ("A4", "E5", "C#5", "A5", "E6")], 0.055, 0.25, 0.12, 0.4), pulse(glide(note("A2"), note("A4"), 0.3), 0.25) * adsr(0.3, 0.02, 0.1, 0.5, 0.15) * 0.3)
+    else:
+        raise KeyError(kind)
+    return s.finish(out, 0.8)
+
+
+def heal():
+    out = mix(arp_up([note(n_) for n_ in ("C5", "E5", "G5", "C6", "E6")], 0.075, 0.5, 0.25), arp_up([note(n_) for n_ in ("G4", "C5", "E5")], 0.1, 0.25, 0.3) * 0.35)
+    return s.finish(out, 0.8)
+
+
+def dash(kind):
+    if kind == "dash":
+        out = mix(whoosh(0.2, 11000, 2500, 0.25) * 0.9, triangle(glide(note("E3"), note("E2"), 0.18)) * decay(0.18, 0.08) * 0.5)
+    elif kind == "blink":
+        out = mix(pulse(glide(note("A4"), note("A6"), 0.08, 0.6), 0.25) * decay(0.08, 0.04) * 0.4, (pulse(glide(note("A6"), note("A4"), 0.1, 0.6), 0.25) * decay(0.1, 0.05) * 0.4, 0.1), s.highpass(burst(0.2, 12000, 6000, 0.06), 2000) * 0.4)
+    else:
+        out = mix(whoosh(0.3, 4000, 1500, 0.35) * 0.7, triangle(glide(note("A2"), note("A3"), 0.12)) * decay(0.12, 0.06) * 0.6, (thump(note("A2"), note("A1"), 0.16) * 0.8, 0.28))
+    return s.finish(out, 0.8)
+
+
+def power_up(big):
+    """The flash when a Super (or, bigger, the Ultimate) is called."""
+    d = 0.55 if big else 0.4
+    notes = ["A3", "E4", "A4", "C#5", "E5", "A5"] + (["C#6", "E6", "A6"] if big else [])
+    run = steps([note(n_) for n_ in notes], d / len(notes))
+    out = mix(pulse(run, 0.25) * adsr(d, 0.005, 0.05, 0.8, 0.12) * 0.5, pulse(run * 1.004, 0.5) * adsr(d, 0.005, 0.05, 0.7, 0.12) * 0.3,
+              whoosh(d, 3000, 12000, 0.9) * 0.4, (thump(note("A2"), note("A1"), 0.3) * 0.8, d * 0.55))
+    if big:
+        out = mix(out, (burst(0.4, 12000, 900, 0.18) * 0.7, d * 0.55), (arp_up([note("A6"), note("E7"), note("A7")], 0.07, 0.25, 0.2) * 0.35, d * 0.6))
+    return s.finish(out, 0.9)
+
+
+# --- Defense -----------------------------------------------------------
+
+def guard_raise():
+    return s.finish(mix(whoosh(0.08, 6000, 3000, 0.4) * 0.6, triangle(glide(note("D3"), note("D2"), 0.06)) * decay(0.06, 0.03) * 0.5), 0.45)
+
+
+def parry_ok(look):
+    """Metal on metal; the improved parry flashes high, the magic parry is a
+    bubble, the holy block a ward."""
+    clang = mix(burst(0.04, 14000, 8000, 0.012) * 1.0, pulse(steps([note("E6"), note("B6"), note("E7")], 0.03), 0.5) * decay(0.2, 0.08) * 0.6, pulse(const(note("E6") * 1.47, 0.2), 0.25) * decay(0.2, 0.07) * 0.4)
+    if look == "plain":
+        out = mix(clang, thump(note("A2"), note("A1"), 0.1) * 0.5)
+    elif look == "flash":
+        out = mix(clang, arp_up([note("E7"), note("B7"), note("E8")], 0.03, 0.125, 0.1) * 0.6, thump(note("A2"), note("A1"), 0.1) * 0.4)
+    elif look == "bubble":
+        out = mix(pulse(glide(note("C5"), note("C6"), 0.12, 0.6), 0.5) * decay(0.2, 0.07) * 0.5, pulse(glide(note("E5"), note("E6"), 0.14, 0.6), 0.25) * decay(0.22, 0.08) * 0.4,
+                  arp_up([note("A6"), note("E7")], 0.05, 0.5, 0.12) * 0.4, thump(note("A2"), note("A1"), 0.1) * 0.4)
+    else:
+        out = mix(clang * 0.6, arp_up([note("C6"), note("G6"), note("E7"), note("G7")], 0.045, 0.5, 0.15) * 0.7, thump(note("C3"), note("C2"), 0.15) * 0.6)
+    return s.finish(out, 0.9)
+
+
+def block_ok(holy=False):
+    out = mix(thump(note("D2"), note("D1"), 0.14) * 1.0, burst(0.07, 6000, 2000, 0.025) * 0.9, pulse(glide(note("A4"), note("A3"), 0.1), 0.25) * decay(0.1, 0.04) * 0.3)
+    if holy:
+        out = mix(out * 0.7, arp_up([note("G5"), note("D6"), note("G6")], 0.045, 0.5, 0.14) * 0.6)
+    return s.finish(out, 0.85)
+
+
+def dodge():
+    return s.finish(mix(whoosh(0.16, 9000, 2500, 0.3) * 0.8, triangle(glide(note("A3"), note("A2"), 0.12)) * decay(0.12, 0.05) * 0.3), 0.5)
+
+
+def evade():
+    return s.finish(mix(whoosh(0.09, 12000, 6000, 0.3) * 0.7, blip(note("B5"), note("E6"), 0.07, 0.125, 0.04) * 0.3), 0.45)
+
+
+def swap():
+    return s.finish(mix(blip(note("A4"), note("A5"), 0.05, 0.25, 0.03) * 0.6, (blip(note("E5"), note("E6"), 0.06, 0.25, 0.03) * 0.6, 0.05), burst(0.05, 10000, 5000, 0.02) * 0.4), 0.6)
+
+
+# --- Status, KO --------------------------------------------------------
+
+def status(kind):
+    if kind == "burn":
+        out = mix(burst(0.3, 7000, 1500, 0.15) * s.random_gate(0.3, 70, 0.6) * 0.8, blip(note("A3"), note("A4"), 0.2, 0.25, 0.1) * 0.35)
+    elif kind == "poison":
+        out = mix(pulse(s.vibrato(glide(note("D4"), note("D3"), 0.35), 14, 2.0), 0.25) * adsr(0.35, 0.02, 0.1, 0.5, 0.2) * 0.45, triangle(glide(note("D3"), note("D2"), 0.3)) * decay(0.3, 0.12) * 0.5)
+    elif kind == "bleed":
+        out = mix(blip(note("E5"), note("E4"), 0.12, 0.125, 0.05) * 0.5, (thump(note("A2"), note("A1"), 0.15) * 0.7, 0.07), s.lowpass(burst(0.2, 5000, 1000, 0.08), 1500) * 0.6)
+    elif kind == "slow":
+        out = mix(pulse(glide(note("E4"), note("E3"), 0.4, 0.8), 0.5) * adsr(0.4, 0.02, 0.1, 0.6, 0.2) * 0.4, triangle(glide(note("E3"), note("E2"), 0.4)) * 0.5 * decay(0.4, 0.2))
+    elif kind == "root":
+        out = mix(*[(triangle(glide(150 + 20 * i, 80, 0.1)) * decay(0.1, 0.04) * 0.7, i * 0.05) for i in range(4)], s.bandpass(burst(0.3, 5000, 1500), 300, 2000) * 0.4)
+    elif kind == "stun":
+        out = mix(*[(blip(note("B5"), note("B4"), 0.06, 0.25, 0.03) * 0.5, i * 0.07) for i in range(3)], thump(note("A2"), note("A1"), 0.15) * 0.5)
+    else:
+        out = mix(pulse(glide(note("C5"), note("C4"), 0.18), 0.25) * decay(0.18, 0.08) * 0.5, thump(note("C3"), note("C2"), 0.12) * 0.4)
+    return s.finish(out, 0.7)
+
+
+def dot_tick():
+    return s.finish(mix(blip(note("A4"), note("A3"), 0.05, 0.25, 0.025) * 0.6, burst(0.03, 7000, 3000, 0.01) * 0.4), 0.4)
+
+
+def stagger():
+    return s.finish(mix(blip(note("G5"), note("G4"), 0.1, 0.125, 0.04) * 0.6, thump(note("C3"), note("C2"), 0.1) * 0.5, burst(0.05, 9000, 4000, 0.02) * 0.4), 0.55)
+
+
+def ko():
+    out = mix(thump(note("E2"), note("E1"), 0.5) * 1.0, pulse(glide(note("E5"), note("E2"), 0.55, 0.8), 0.25) * decay(0.55, 0.25) * 0.5, burst(0.5, 8000, 500, 0.18) * 0.8,
+              (s.bitcrush(pulse(glide(note("B3"), note("B1"), 0.5), 0.5), 4) * decay(0.5, 0.3) * 0.4, 0.15))
+    return s.finish(out, 0.95)
+
+
+# --- UI ----------------------------------------------------------------
+
+def ui(kind):
+    if kind == "move":
+        out = blip(note("E5"), note("E5"), 0.035, 0.25, 0.02) * 0.7
+    elif kind == "select":
+        out = seq(pulse(const(note("E5"), 0.045), 0.25) * decay(0.045, 0.03) * 0.8, pulse(const(note("B5"), 0.09), 0.25) * decay(0.09, 0.05) * 0.8)
+    elif kind == "back":
+        out = seq(pulse(const(note("B4"), 0.045), 0.25) * decay(0.045, 0.03) * 0.8, pulse(const(note("E4"), 0.09), 0.25) * decay(0.09, 0.05) * 0.8)
+    elif kind == "error":
+        out = seq(pulse(const(note("D3"), 0.07), 0.5) * adsr(0.07, 0.003, 0.02, 0.8, 0.02) * 0.7, pulse(const(note("C#3"), 0.1), 0.5) * adsr(0.1, 0.003, 0.02, 0.8, 0.04) * 0.7)
+    elif kind == "start":
+        out = seq(*[pulse(const(note(n_), 0.06), 0.5) * adsr(0.06, 0.003, 0.02, 0.8, 0.02) * 0.7 for n_ in ("A4", "C#5", "E5")], pulse(const(note("A5"), 0.22), 0.5) * decay(0.22, 0.12) * 0.7)
+    elif kind == "tab":
+        out = blip(note("A5"), note("D6"), 0.05, 0.125, 0.03) * 0.6
+    else:
+        raise KeyError(kind)
+    return s.finish(out, 0.55)
+
+
+# --- Jingles -----------------------------------------------------------
+
+def _melody(notes, step, duty=0.25, tau=None, bass=None, gain=0.6):
+    """notes: list of (name, beats). Plays them as a lead (decaying), with an
+    optional triangle bass of (name, beats) alongside."""
+    out = []
+    t_ = 0.0
+    for name, beats in notes:
+        d = beats * step
+        if name not in ("-", "r"):
+            out.append((pulse(const(note(name), d * 1.05), duty) * decay(d * 1.05, tau or d * 0.9) * gain, t_))
+        t_ += d
+    if bass:
+        t_ = 0.0
+        for name, beats in bass:
+            d = beats * step
+            if name not in ("-", "r"):
+                out.append((triangle(const(note(name), d * 1.02)) * adsr(d * 1.02, 0.004, 0.02, 0.9, 0.03) * 0.8, t_))
+            t_ += d
+    return mix(*out)
+
+
+def jingle(kind):
+    if kind == "fight":
+        out = _melody([("E4", 1), ("E4", 1), ("B4", 2), ("A4", 1), ("B4", 1), ("E5", 4)], 0.08, 0.25, 0.2, bass=[("E2", 2), ("B2", 2), ("E2", 4)])
+        out = mix(out, (thump(note("E2"), note("E1"), 0.3) * 0.8, 0.0))
+    elif kind == "victory":
+        out = _melody([("C5", 1), ("E5", 1), ("G5", 1), ("C6", 3), ("G5", 1), ("C6", 1), ("E6", 6)], 0.11, 0.5, 0.35,
+                      bass=[("C3", 3), ("G3", 3), ("C3", 2), ("G2", 2), ("C3", 4)])
+        out = mix(out, _melody([("E5", 1), ("G5", 1), ("C6", 1), ("E6", 3), ("C6", 1), ("E6", 1), ("G6", 6)], 0.11, 0.25, 0.35, gain=0.35))
+    elif kind == "defeat":
+        out = _melody([("E4", 3), ("D#4", 3), ("D4", 3), ("C#4", 8)], 0.14, 0.5, 0.5, bass=[("A2", 3), ("G2", 3), ("F#2", 3), ("E2", 8)])
+        out = mix(out, thump(note("A1"), note("A1") * 0.7, 0.6) * 0.5)
+    elif kind == "round_win":
+        out = _melody([("G4", 1), ("B4", 1), ("D5", 1), ("G5", 4)], 0.09, 0.5, 0.25, bass=[("G2", 3), ("G2", 4)])
+    elif kind == "levelup":
+        out = _melody([("C5", 1), ("G4", 1), ("C5", 1), ("E5", 1), ("G5", 1), ("C6", 1), ("E6", 1), ("G6", 4)], 0.07, 0.25, 0.2, bass=[("C3", 4), ("G3", 4), ("C3", 4)])
+    else:
+        raise KeyError(kind)
+    return s.finish(out, 0.85)
+
+
+# --- The registry ------------------------------------------------------
+
+def recipes():
+    """name -> zero-argument function returning float samples."""
+    r = {}
+    for kind in SWING_KINDS:
+        for t in TIERS:
+            r["swing_%s_%s" % (kind, t)] = lambda k=kind, t=t: swing(k, t)
+    for kind in ELEMENT_SWINGS:
+        for t in TIERS:
+            r["swing_%s_%s" % (kind, t)] = lambda k=kind, t=t: swing(k, t)
+    for kind in TYPES:
+        for t in TIERS:
+            r["hit_%s_%s" % (kind, t)] = lambda k=kind, t=t: hit(k, t)
+        r["cast_%s" % kind] = lambda k=kind: cast(k)
+    r["hit_super"] = hit_super
+    r["super_start"] = lambda: power_up(False)
+    r["ultimate_start"] = lambda: power_up(True)
+    for shape in PROJECTILE_SHAPES:
+        r["shot_%s" % shape] = lambda sh=shape: shot(sh)
+    for shape in STRIKE_SHAPES:
+        r["strike_%s" % shape] = lambda sh=shape: strike(sh)
+    for shape in GROUND_SHAPES:
+        r["ground_%s" % shape] = lambda sh=shape: ground(sh)
+    for shape in AREA_SHAPES:
+        r["area_%s" % shape] = lambda sh=shape: area(sh)
+    for kind in BUFFS:
+        r["buff_%s" % kind] = lambda k=kind: buff(k)
+    r["heal"] = heal
+    for kind in ("dash", "blink", "leap"):
+        r[kind] = lambda k=kind: dash(k)
+    r["guard_raise"] = guard_raise
+    for look in DEFENSE_LOOKS:
+        r["parry_ok_%s" % look] = lambda lk=look: parry_ok(lk)
+    r["block_ok"] = lambda: block_ok(False)
+    r["block_holy"] = lambda: block_ok(True)
+    r["dodge"] = dodge
+    r["evade"] = evade
+    r["swap"] = swap
+    for kind in STATUSES:
+        r["status_%s" % kind] = lambda k=kind: status(k)
+    r["dot_tick"] = dot_tick
+    r["stagger"] = stagger
+    r["ko"] = ko
+    for kind in UI:
+        r["ui_%s" % kind] = lambda k=kind: ui(k)
+    for kind in JINGLES:
+        r["jingle_%s" % kind] = lambda k=kind: jingle(k)
+    return r
+
+
+def build(name, fn):
+    """Render one sound, with its noise seeded by its name so every run gives
+    the same bytes."""
+    s._rng = np.random.default_rng(zlib.crc32(name.encode()))
+    return s.to_int8(fn())
+
+
+def build_all():
+    return {name: build(name, fn) for name, fn in recipes().items()}

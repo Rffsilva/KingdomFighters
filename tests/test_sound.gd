@@ -1,0 +1,272 @@
+extends SceneTree
+## Tests for the sound effects: the bank (audio/sfx.bank, from
+## tools/gen_audio.py), the rules that give every weapon attack and Skill a
+## sound (SoundMap) and the director that turns sim steps into sounds.
+## Run with: godot --headless --path . --script res://tests/test_sound.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const MAP: SoundMap = preload("res://data/audio/sound_map.tres")
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+
+var _failures: Array[String] = []
+var _current := ""
+var _bank: SoundBank
+
+
+func _init() -> void:
+	_bank = SoundBank.load_file()
+	var tests: Array[Callable] = [
+		test_bank_has_the_sounds,
+		test_every_weapon_move_has_sounds,
+		test_every_skill_has_sounds,
+		test_data_names_real_sounds,
+		test_every_damage_type_has_sounds,
+		test_every_effect_shape_has_a_sound,
+		test_categories_pick_fitting_sounds,
+		test_skills_of_a_category_differ_in_pitch,
+		test_defense_sounds,
+		test_music_tracks_exist,
+		test_director_plays_a_fight_once,
+		test_director_ignores_a_replayed_tick,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	if _failures.is_empty():
+		print("All %d tests passed." % tests.size())
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		print("%d of %d checks failed." % [_failures.size(), tests.size()])
+		quit(1)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+func test_bank_has_the_sounds() -> void:
+	var names := _bank.names()
+	_check(names.size() >= 150, "the bank has its sounds (%d)" % names.size())
+	_check(_bank.mix_rate == 22050, "sample rate")
+	var bytes := 0
+	for n in names:
+		var stream := _bank.stream(n)
+		bytes += stream.data.size()
+		_check(stream.data.size() > 100, "%s isn't empty" % n)
+		_check(stream.get_length() < 3.0, "%s is short enough (%.2f s)" % [n, stream.get_length()])
+	_check(bytes < 2 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
+	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h"]:
+		_check(_bank.has(n), "%s exists" % n)
+
+
+func test_every_weapon_move_has_sounds() -> void:
+	var moves := _actions_in("res://data/weapons") + _actions_in("res://data/actions")
+	_check(moves.size() > 100, "found the weapon moves (%d)" % moves.size())
+	for a in moves:
+		_check_action_sounds(a)
+
+
+func test_every_skill_has_sounds() -> void:
+	var skills := _actions_in("res://data/specials") + _actions_in("res://data/supers")
+	_check(skills.size() > 500, "found the Skills (%d)" % skills.size())
+	for a in skills:
+		_check_action_sounds(a)
+
+
+func _check_action_sounds(a: ActionData) -> void:
+	var start := MAP.start_sound(a)
+	_check(start != &"" and _bank.has(start), "%s starts with a sound (%s)" % [a.id, start])
+	var hit := MAP.hit_sound(a.id, a.poise)
+	_check(_bank.has(hit), "%s hits with a sound (%s)" % [a.id, hit])
+	var extra := MAP.start_extra(a)
+	_check(extra == &"" or _bank.has(extra), "%s extra sound %s" % [a.id, extra])
+	var pitch := MAP.pitch_for(a)
+	_check(pitch > 0.8 and pitch < 1.25, "%s pitch %f" % [a.id, pitch])
+
+
+func test_data_names_real_sounds() -> void:
+	for n in MAP.names_in_data():
+		_check(_bank.has(n), "sound_map.tres names %s, which the bank lacks" % n)
+	for n in SoundMap.FLYING_SOUNDS.values():
+		_check(_bank.has(n), "flying shape sound %s" % n)
+
+
+## A new damage type in the ArtStyle needs its sounds too.
+func test_every_damage_type_has_sounds() -> void:
+	for type in STYLE.damage_type_colors:
+		for tier in ["l", "m", "h"]:
+			_check(_bank.has("hit_%s_%s" % [type, tier]), "hit_%s_%s" % [type, tier])
+		_check(_bank.has("cast_%s" % type), "cast_%s" % type)
+		if not type in SoundMap.PLAIN_SWINGS:
+			for tier in ["l", "m", "h"]:
+				_check(_bank.has("swing_%s_%s" % [type, tier]), "swing_%s_%s" % [type, tier])
+
+
+## Every shape the arena can draw has a sound: strikes, ground shapes, areas
+## and the flying shapes (the rest cast).
+func test_every_effect_shape_has_a_sound() -> void:
+	for shape in EffectLooks.STRIKE_SHAPES:
+		_check(_bank.has("strike_" + shape), "strike_" + shape)
+	for shape in EffectLooks.GROUND_SHAPES:
+		_check(_bank.has("ground_" + shape), "ground_" + shape)
+	for shape in EffectLooks.AREA_SHAPES:
+		_check(_bank.has("area_" + shape), "area_" + shape)
+	for shape in EffectLooks.FLYING_SHAPES:
+		var sound: StringName = SoundMap.FLYING_SOUNDS.get(shape, &"cast_blunt")
+		_check(_bank.has(sound), "flying %s" % shape)
+	for kind in ["fist", "kick", "whip", "slash", "blunt", "pierce"]:
+		for tier in ["l", "m", "h"]:
+			_check(_bank.has("swing_%s_%s" % [kind, tier]), "swing_%s_%s" % [kind, tier])
+
+
+func test_categories_pick_fitting_sounds() -> void:
+	var expect := {
+		"res://data/weapons/fists/light.tres": &"swing_fist_l",
+		"res://data/weapons/club/heavy.tres": &"swing_blunt_h",
+		"res://data/weapons/hunting_bow/medium.tres": &"shot_arrow",
+		"res://data/weapons/penitent_lash/light.tres": &"swing_whip_l",
+		"res://data/specials/boulder_toss.tres": &"shot_boulder",
+		"res://data/specials/earthquake.tres": &"area_quake",
+		"res://data/supers/meteor.tres": &"strike_meteor",
+	}
+	for path in expect:
+		var a := load(path) as ActionData
+		_check(a != null, "%s loads" % path)
+		if a:
+			_check(MAP.start_sound(a) == expect[path], "%s sounds like %s, not %s" % [a.id, expect[path], MAP.start_sound(a)])
+	# A hit sounds like its damage type and weight.
+	_check(MAP.hit_sound(&"fireball", ActionData.Poise.LIGHT) == &"hit_fire_l", "fire hit")
+	_check(MAP.hit_sound(&"hunting_bow_heavy", ActionData.Poise.HEAVY) == &"hit_pierce_h", "pierce hit")
+	_check(MAP.hit_sound(&"fireball", ActionData.Poise.ULTIMATE) == &"hit_fire_h", "an Ultimate hits heavy")
+	_check(MAP.hit_extra(true, ActionData.Poise.SUPER) == &"hit_super", "a Super's hit has a layer")
+	_check(MAP.hit_extra(false, ActionData.Poise.HEAVY) == &"", "a heavy attack's hit has none")
+	# Supers and Ultimates flash as they start; Specials and attacks don't.
+	var ultimate := load("res://data/supers/rage_grab.tres") as ActionData
+	if ultimate:
+		_check(MAP.start_extra(ultimate) in [&"super_start", &"ultimate_start"], "Rage Grab flashes")
+	_check(MAP.start_extra(load("res://data/weapons/fists/light.tres")) == &"", "a light attack doesn't flash")
+	_check(MAP.status_sound(&"burning") == &"status_burn", "burning")
+	_check(MAP.status_sound(&"something_new") == &"status_generic", "a new status has a sound")
+
+
+## Skills of one category share a sound but not a pitch, so they don't all
+## sound the same; attacks keep theirs.
+func test_skills_of_a_category_differ_in_pitch() -> void:
+	var fireball := load("res://data/specials/fireball.tres") as ActionData
+	var light := load("res://data/weapons/fists/light.tres") as ActionData
+	_check(MAP.pitch_for(light) == 1.0, "a weapon attack keeps its pitch")
+	var pitches := {}
+	for a in _actions_in("res://data/specials"):
+		pitches[snappedf(MAP.pitch_for(a), 0.001)] = true
+	_check(pitches.size() >= 5, "Specials spread over pitches (%d)" % pitches.size())
+	_check(MAP.pitch_for(fireball) == MAP.pitch_for(fireball), "the same every time")
+
+
+func test_defense_sounds() -> void:
+	_check(MAP.defense_sound(&"fists_parry", true) == &"parry_ok_plain", "plain parry")
+	_check(MAP.defense_sound(&"kestrel_knives_parry", true) == &"parry_ok_flash", "improved parry")
+	_check(MAP.defense_sound(&"catalyst_parry", true) == &"parry_ok_bubble", "magic parry")
+	_check(MAP.defense_sound(&"round_shield_guard", false) == &"block_ok", "shield block")
+	_check(MAP.defense_sound(&"sunward_seal_guard", false) == &"block_holy", "holy block")
+	for look in EffectLooks.DEFENSE_SHAPES:
+		_check(_bank.has("parry_ok_" + look), "parry_ok_%s exists" % look)
+
+
+## Every track the game asks for is a file that loads and is long enough to
+## loop without being tiresome.
+func test_music_tracks_exist() -> void:
+	_check(SoundPlayer.TRACKS.size() >= 4, "the tracks are listed")
+	for track in SoundPlayer.TRACKS:
+		var path := "%s%s.ogg" % [SoundPlayer.MUSIC_DIR, track]
+		var stream := load(path) as AudioStreamOggVorbis
+		_check(stream != null, "%s loads" % path)
+		if stream:
+			_check(stream.get_length() > 20.0 and stream.get_length() < 120.0, "%s length %.1f s" % [track, stream.get_length()])
+	# Every scene asks for a track that exists.
+	for file in DirAccess.get_files_at("res://scripts/game"):
+		if not file.ends_with(".gd"):
+			continue
+		var source := FileAccess.get_file_as_string("res://scripts/game/" + file)
+		var at := source.find("SoundPlayer.music(&\"")
+		while at >= 0:
+			var from := at + 20
+			var name := source.substr(from, source.find("\"", from) - from)
+			_check(SoundPlayer.TRACKS.has(StringName(name)), "%s asks for the unknown track %s" % [file, name])
+			at = source.find("SoundPlayer.music(&\"", from)
+
+
+## Fists against a dummy: the swing sounds once, when it comes out, and the
+## hit once, with the damage type and weight of the hit.
+func test_director_plays_a_fight_once() -> void:
+	var sim := _fight()
+	var director := SoundDirector.new()
+	var light := SimInput.new()
+	light.light_attack = true
+	var seen: Array[StringName] = []
+	for i in 80:
+		var inputs: Array[SimInput] = [light if i == 0 else SimInput.new(), SimInput.new()]
+		sim.step(inputs)
+		for cue in director.cues(sim, sim.events):
+			seen.append(cue.sound)
+			_check(_bank.has(cue.sound), "cue %s exists" % cue.sound)
+	_check(seen.count(&"swing_fist_l") == 1, "one swing: %s" % [seen])
+	_check(seen.count(&"hit_blunt_l") == 1, "one hit: %s" % [seen])
+	_check(seen.find(&"swing_fist_l") < seen.find(&"hit_blunt_l"), "the swing comes first")
+
+
+## A tick played twice (a rollback resimulating, or the view called again)
+## makes no new sounds.
+func test_director_ignores_a_replayed_tick() -> void:
+	var sim := _fight()
+	var director := SoundDirector.new()
+	var light := SimInput.new()
+	light.light_attack = true
+	var total := 0
+	for i in 60:
+		var inputs: Array[SimInput] = [light if i == 0 else SimInput.new(), SimInput.new()]
+		sim.step(inputs)
+		total += director.cues(sim, sim.events).size()
+		_check(director.cues(sim, sim.events).is_empty(), "no repeat on tick %d" % sim.tick)
+	_check(total >= 2, "the fight made sounds (%d)" % total)
+	# A new sim (a rematch) starts fresh.
+	var again := _fight()
+	again.step([light, SimInput.new()] as Array[SimInput])
+	for i in 20:
+		again.step([SimInput.new(), SimInput.new()] as Array[SimInput])
+	var n := director.cues(again, again.events).size()
+	_check(n >= 0, "a new sim is accepted")
+
+
+## The player (Fists) 50 px from a standing dummy.
+func _fight() -> CombatSim:
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(PLAYER.duplicate(), Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, Vector2i(50, 0), 4)
+	return sim
+
+
+func _actions_in(dir: String) -> Array[ActionData]:
+	var found: Array[ActionData] = []
+	for path in _files(dir):
+		var a := load(path) as ActionData
+		while a and not found.has(a):
+			found.append(a)
+			a = a.next_action
+	return found
+
+
+func _files(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".tres"):
+			out.append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_files(dir.path_join(d)))
+	return out

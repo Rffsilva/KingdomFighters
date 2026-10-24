@@ -1,0 +1,272 @@
+class_name SoundPlayer
+extends Node
+## Plays the game's sound effects and music, loaded as the GameSound
+## autoload. Everything is optional: with no bank, no music files or no audio
+## device the game just stays silent.
+## - Sound effects come from the SoundBank, through a pool of players on the
+##   SFX bus (a hit and a swing can overlap; the same sound twice in a few
+##   milliseconds plays once).
+## - Music is one looping track at a time on the Music bus, crossfaded when
+##   it changes; asking for the track already playing does nothing, so a
+##   track carries across scenes.
+## - Volumes (Music, SFX) are saved to user://audio.cfg.
+## - Browsers keep audio locked until the player touches the page: music
+##   asked for before the first key, click or tap waits for it.
+## - Every button and slider in the game gets menu sounds (a blip on focus,
+##   a chime on press), connected as it enters the tree.
+
+const SAVE_PATH := "user://audio.cfg"
+const POOL_SIZE := 24
+const MUSIC_DIR := "res://audio/music/"
+## The music tracks (files in audio/music/) and where each one plays.
+const TRACKS := {
+	&"title": "Title: the main menu, Kingdom and Versus select",
+	&"courtyard": "Courtyard: the castle, solo and online",
+	&"battle": "Battle: Versus and Online Versus fights",
+	&"training": "Training: the Training Room and the Tutorial",
+}
+const MUSIC_BUS := &"Music"
+const SFX_BUS := &"SFX"
+## Music's own level relative to its volume setting, so it sits under the
+## effects at equal settings.
+const MUSIC_TRIM_DB := -2.0
+const DEFAULT_MUSIC := 0.6
+const DEFAULT_SFX := 0.8
+## The same sound isn't started twice within this many milliseconds.
+const REPEAT_MSEC := 30
+## A button doesn't blip for a focus in the frames right after it appeared
+## (a menu opening on its first button).
+const NEW_NODE_FRAMES := 4
+
+var bank: SoundBank
+var music_volume := DEFAULT_MUSIC
+var sfx_volume := DEFAULT_SFX
+var current_music := &""
+## Whether the player has pressed anything yet (browsers allow sound then).
+var unlocked := false
+
+var _players: Array[AudioStreamPlayer] = []
+var _next_player := 0
+var _last_start := {}
+var _music: AudioStreamPlayer
+var _fading: AudioStreamPlayer
+var _wanted_music := &""
+var _tween: Tween
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	bank = SoundBank.load_file()
+	_make_bus(MUSIC_BUS)
+	_make_bus(SFX_BUS)
+	for i in POOL_SIZE:
+		var p := AudioStreamPlayer.new()
+		p.bus = SFX_BUS
+		add_child(p)
+		_players.append(p)
+	_music = _music_player()
+	_fading = _music_player()
+	_load_settings()
+	_apply_volumes()
+	get_tree().node_added.connect(_on_node_added)
+	if DisplayServer.get_name() == "headless":
+		# Tests and tools: nothing to hear, nothing to unlock.
+		unlocked = true
+
+
+## The GameSound node, or null when the game runs without it (a test).
+static func instance() -> SoundPlayer:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_node_or_null("GameSound") as SoundPlayer if tree else null
+
+
+static func sfx(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
+	var p := instance()
+	if p:
+		p.play(sound, volume, pitch)
+
+
+## Starts a music track (a file in audio/music/) unless it's already playing.
+static func music(track: StringName) -> void:
+	var p := instance()
+	if p:
+		p.play_music(track)
+
+
+func _input(event: InputEvent) -> void:
+	if unlocked:
+		return
+	var pressed: bool = (event is InputEventKey and event.pressed) \
+		or (event is InputEventMouseButton and event.pressed) \
+		or (event is InputEventScreenTouch and event.pressed) \
+		or (event is InputEventJoypadButton and event.pressed)
+	if pressed:
+		unlocked = true
+		if OS.has_feature("web"):
+			_resume_web_audio()
+		if _wanted_music != &"":
+			var track := _wanted_music
+			_wanted_music = &""
+			play_music(track)
+
+
+func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
+	if bank == null or not bank.has(sound) or volume <= 0.01:
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_start.get(sound, -1000) < REPEAT_MSEC:
+		return
+	_last_start[sound] = now
+	var p := _free_player()
+	p.stream = bank.stream(sound)
+	p.volume_db = linear_to_db(volume)
+	p.pitch_scale = pitch
+	p.play()
+
+
+func play_music(track: StringName, fade := 0.5) -> void:
+	if _music == null:
+		return
+	if track == current_music and (_music.playing or not unlocked):
+		return
+	if not unlocked:
+		_wanted_music = track
+		current_music = track
+		return
+	var path := MUSIC_DIR + String(track) + ".ogg"
+	var stream := load(path) as AudioStreamOggVorbis if ResourceLoader.exists(path) else null
+	current_music = track
+	if stream == null:
+		stop_music(fade)
+		return
+	stream.loop = true
+	# The track playing fades out under the new one.
+	if _tween:
+		_tween.kill()
+	var old := _music
+	_music = _fading
+	_fading = old
+	_music.stream = stream
+	_music.volume_db = -60.0
+	_music.play()
+	_tween = create_tween().set_parallel(true)
+	_tween.tween_property(_music, "volume_db", 0.0, fade)
+	if _fading.playing:
+		_tween.tween_property(_fading, "volume_db", -60.0, fade)
+		_tween.chain().tween_callback(_fading.stop)
+
+
+func stop_music(fade := 0.5) -> void:
+	if _music == null:
+		return
+	current_music = &""
+	_wanted_music = &""
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_parallel(true)
+	for p in [_music, _fading]:
+		if p.playing:
+			_tween.tween_property(p, "volume_db", -60.0, fade)
+	_tween.chain().tween_callback(func():
+		_music.stop()
+		_fading.stop())
+
+
+## Lowers the music for `seconds` (a jingle plays over it).
+func duck_music(seconds: float, to_db := -14.0) -> void:
+	if _music == null:
+		return
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(_music, "volume_db", to_db, 0.15)
+	_tween.tween_interval(seconds)
+	_tween.tween_property(_music, "volume_db", 0.0, 0.8)
+
+
+func set_music_volume(v: float) -> void:
+	music_volume = clampf(v, 0.0, 1.0)
+	_apply_volumes()
+	_save_settings()
+
+
+func set_sfx_volume(v: float) -> void:
+	sfx_volume = clampf(v, 0.0, 1.0)
+	_apply_volumes()
+	_save_settings()
+
+
+func _apply_volumes() -> void:
+	_set_bus(MUSIC_BUS, music_volume, MUSIC_TRIM_DB)
+	_set_bus(SFX_BUS, sfx_volume, 0.0)
+
+
+func _set_bus(bus: StringName, v: float, trim_db: float) -> void:
+	var idx := AudioServer.get_bus_index(bus)
+	if idx < 0:
+		return
+	AudioServer.set_bus_mute(idx, v <= 0.001)
+	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(v, 0.001)) + trim_db)
+
+
+func _make_bus(bus: StringName) -> void:
+	if AudioServer.get_bus_index(bus) >= 0:
+		return
+	AudioServer.add_bus()
+	var idx := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(idx, bus)
+	AudioServer.set_bus_send(idx, &"Master")
+
+
+func _music_player() -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = MUSIC_BUS
+	add_child(p)
+	return p
+
+
+func _free_player() -> AudioStreamPlayer:
+	for k in POOL_SIZE:
+		var p := _players[(_next_player + k) % POOL_SIZE]
+		if not p.playing:
+			_next_player = (_next_player + k + 1) % POOL_SIZE
+			return p
+	# All busy: take the one that has been playing the longest.
+	var p := _players[_next_player]
+	_next_player = (_next_player + 1) % POOL_SIZE
+	return p
+
+
+func _load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		music_volume = clampf(float(cfg.get_value("audio", "music", DEFAULT_MUSIC)), 0.0, 1.0)
+		sfx_volume = clampf(float(cfg.get_value("audio", "sfx", DEFAULT_SFX)), 0.0, 1.0)
+
+
+func _save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("audio", "music", music_volume)
+	cfg.set_value("audio", "sfx", sfx_volume)
+	cfg.save(SAVE_PATH)
+
+
+## Asks the browser's audio engine to run, once the player has pressed
+## something. Best effort: the engine also does it on its own.
+func _resume_web_audio() -> void:
+	JavaScriptBridge.eval("try { var c = (typeof GodotAudio !== 'undefined') && GodotAudio.ctx; if (c && c.state !== 'running') c.resume(); } catch (e) {}", true)
+
+
+# --- Menu sounds ---
+
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton:
+		var born := Engine.get_process_frames()
+		node.pressed.connect(func(): sfx(&"ui_select"))
+		node.focus_entered.connect(func():
+			if Engine.get_process_frames() - born > NEW_NODE_FRAMES:
+				sfx(&"ui_move"))
+	elif node is Slider:
+		node.value_changed.connect(func(_v): sfx(&"ui_move", 0.7))
+	elif node is TabBar:
+		node.tab_changed.connect(func(_i): sfx(&"ui_tab"))

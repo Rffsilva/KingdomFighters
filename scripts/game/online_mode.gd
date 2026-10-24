@@ -43,6 +43,7 @@ var _inside := false
 
 
 func _ready() -> void:
+	SoundPlayer.music(&"title")
 	TouchControls.fit_screen(get_tree().root)
 	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))
 	InputBindings.add_gamepad_ui_buttons()

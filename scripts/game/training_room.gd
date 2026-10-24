@@ -83,6 +83,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	SoundPlayer.music(&"training")
 	# The sim counts frames in physics ticks.
 	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
 	_fit_screen()

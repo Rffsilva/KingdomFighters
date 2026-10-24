@@ -62,6 +62,8 @@ var _info_tabs: TabContainer
 var _info_hint: Label
 var _info_back: Button
 var _controls: ControlsPage
+var _audio: AudioSettings
+var _sound_test: SoundTest
 var _first_button: Button
 var _back: Button
 ## The controller of the last press: whoever picks Versus becomes its main
@@ -70,6 +72,7 @@ var _last_controller := InputBindings.KEYBOARD_CONTROLLER
 
 
 func _ready() -> void:
+	SoundPlayer.music(&"title")
 	_fit_screen()
 	get_tree().root.size_changed.connect(_fit_screen)
 	InputBindings.add_gamepad_ui_buttons()
@@ -86,6 +89,10 @@ func _ready() -> void:
 	add_child(_battle)
 	_settings = _build_settings()
 	add_child(_settings)
+	_sound_test = SoundTest.new()
+	_sound_test.visible = false
+	_sound_test.closed.connect(_show_settings)
+	add_child(_sound_test)
 	_info = _build_info()
 	add_child(_info)
 	if _open_battle:
@@ -132,7 +139,8 @@ func _input(event: InputEvent) -> void:
 	if _battle.visible and event.is_action_pressed("ui_cancel"):
 		_show_main()
 		get_viewport().set_input_as_handled()
-	if _settings.visible and event.is_action_pressed("ui_cancel") and not _controls.is_capturing():
+	if _settings.visible and not _sound_test.visible and event.is_action_pressed("ui_cancel") \
+			and not _controls.is_capturing():
 		_show_main()
 		get_viewport().set_input_as_handled()
 
@@ -213,10 +221,13 @@ func _build_settings() -> Control:
 	margin.add_child(column)
 
 	var title := Label.new()
-	title.text = "Settings: Controls"
+	title.text = "Settings"
 	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override("font_size", 26)
 	column.add_child(title)
+	_audio = AudioSettings.new()
+	_audio.sound_test_requested.connect(_show_sound_test)
+	column.add_child(_audio)
 	_controls = ControlsPage.new(bindings)
 	_controls.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_controls)
@@ -343,7 +354,12 @@ func _show_settings() -> void:
 	_settings.visible = true
 	_controls.refresh()
 	_update_back()
-	_controls.first_button().grab_focus()
+	_audio.music_slider.grab_focus()
+
+
+func _show_sound_test() -> void:
+	_settings.visible = false
+	_sound_test.open()
 
 
 func _update_back() -> void:
