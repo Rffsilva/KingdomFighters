@@ -34,7 +34,7 @@ Confirmed:
 - Art lives in `art/`, apart from gameplay data, so the art style can be swapped:
   - `art/human/base/`: the base human. `head_<dir>.png`, `body_<dir>.png`, `legs_<dir>_<frame>.png` (frame 0 standing, 1 to 4 the walk cycle) for the 5 drawn directions (S, SE, E, NE, N), and one `arm.png` (hanging down, shoulder at the top).
   - `art/armor/<armor id>/`: the same file names, only for the part the piece covers.
-  - `art/weapons/<weapon id>/weapon.png`: grip at the top. Fists have none.
+  - `art/weapons/<weapon id>/weapon.png`: grip at the top. Fists have none, and neither do the Dawnfist Wraps: they are worn like gloves and drawn over the arm as `art/weapons/dawnfist_wraps/arm.png`.
   - `art/weapons/<weapon id>/head.png`: only for a dangling weapon with a separate head (a flail), drawn centered on the chain's last link. The chain itself is drawn from `SpriteRig.dangling`, see [art-style.md](art-style.md#built).
   - `art/human/rig.tres`: where the parts sit (hip, neck and shoulder heights, arm length) and which arm motion each attack uses.
 - `art/style/`: the `ArtStyle` resources (palette, damage type colors, title font). `art/fonts/`: fonts and their licenses.

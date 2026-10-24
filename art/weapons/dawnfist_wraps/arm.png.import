@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyxyppby5x622"
-path="res://.godot/imported/weapon.png-62294db7f804a821b505f662eda65a4c.ctex"
+uid="uid://bv6uvqoh42hsv"
+path="res://.godot/imported/arm.png-55b30554d7fd086583d8fca8ac66f1b5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/weapons/dawnfist_wraps/weapon.png"
-dest_files=["res://.godot/imported/weapon.png-62294db7f804a821b505f662eda65a4c.ctex"]
+source_file="res://art/weapons/dawnfist_wraps/arm.png"
+dest_files=["res://.godot/imported/arm.png-55b30554d7fd086583d8fca8ac66f1b5.ctex"]
 
 [params]
 

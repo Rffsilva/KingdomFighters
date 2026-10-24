@@ -1547,7 +1547,9 @@ func test_training_catalog_follows_design_rules() -> void:
 			"%s gatlings combo (hitstun >= next SF + 2)" % w.display_name)
 	for w in CATALOG.weapons:
 		_check(not w.types().is_empty(), "%s has a type (and its scaling)" % w.display_name)
-		_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.display_name)
+		# Held weapons have a weapon.png; wraps worn like gloves have an arm.png.
+		_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id)
+			or ResourceLoader.exists("res://art/weapons/%s/arm.png" % w.id), "%s has art" % w.display_name)
 	var ids := {}
 	for piece in CATALOG.armor:
 		_check(not ids.has(piece.id), "armor id %s is unique" % piece.id)
