@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fighter"
+display_name = "Fighter"
+category = 1
+description = "Same as a player: stats, Skills and the archetypes of its race, named, with its resource bars shown."
+health_percent = 100
+damage_percent = 100
+speed_percent = 100
+size_percent = 100
+rank = 0
+allow_medium = true
+allow_heavy = true
+can_block = true
+can_dodge = true
+uses_skills = true
+has_mana = true
+has_super_gauge = true

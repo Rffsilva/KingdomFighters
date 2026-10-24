@@ -23,6 +23,9 @@ var events: Array[Dictionary] = []
 var rng_state := 1
 ## Serial number given to the next action that starts, across all fighters.
 var next_action_serial := 1
+## Movesets held back for a unit type (see weapon_of): built from data alone,
+## so not part of the saved state.
+var _restricted_cache := {}
 
 
 func _init(sim_config: SimConfig, rng_seed := 1) -> void:
@@ -142,8 +145,9 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 			return supers[k]
 	if input.weapon_swap and config.weapon_swap:
 		return config.weapon_swap
-	if input.dodge and f.stats.dodge:
-		return f.stats.dodge
+	var dodge := f.stats.usable_dodge()
+	if input.dodge and dodge:
+		return dodge
 	var w := weapon_of(f)
 	if input.defense and w.defense:
 		return w.defense
@@ -171,6 +175,30 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 ## - a weapon in each hand: light and heavy from the main hand, medium and
 ##   defense from the off hand.
 func weapon_of(f: FighterState) -> WeaponData:
+	var moves := _moveset_of(f)
+	var unit := f.stats.unit
+	if unit == null or (unit.uses_all_attacks() and unit.can_block):
+		return moves
+	return _restricted(unit, moves)
+
+
+## `moves` without what `unit` can't do (e.g. a Grunt: the light attack only,
+## no defense). Built once per unit and moveset.
+func _restricted(unit: UnitData, moves: WeaponData) -> WeaponData:
+	var key := "%s|%d" % [unit.id, moves.get_instance_id()]
+	if not _restricted_cache.has(key):
+		var w: WeaponData = moves.duplicate()
+		if not unit.allow_medium:
+			w.medium_attack = null
+		if not unit.allow_heavy:
+			w.heavy_attack = null
+		if not unit.can_block:
+			w.defense = null
+		_restricted_cache[key] = w
+	return _restricted_cache[key]
+
+
+func _moveset_of(f: FighterState) -> WeaponData:
 	var main := f.main_hand()
 	var off := f.off_hand()
 	if main and main.two_handed:
@@ -260,6 +288,10 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 ## A `melee` hit adds Strength's flat bonus to the base of attacks made with
 ## a Melee weapon, and to nothing else.
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
+	return _hit_damage_base_milli(f, a, melee) * f.stats.damage_percent() / 100
+
+
+func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var flat_milli := rules.melee_bonus_milli(f.stats) if melee else 0
 	var own := weapon_with_move(f, a)
 	if own:
@@ -453,8 +485,11 @@ func super_cost_milli(a: ActionData) -> int:
 ## The Super gauge's capacity: 3 bars, plus what `f`'s Spirit adds (a gauge
 ## can hold partial bars, e.g. 3.5).
 func super_max_milli(f: FighterState = null) -> int:
+	if f and not f.stats.has_super_gauge():
+		return 0
 	var base := config.super_bars * config.super_bar_size * 1000
-	return base + (rules.super_capacity_bonus_milli(f.stats) if f else 0)
+	var capacity := base + (rules.super_capacity_bonus_milli(f.stats) if f else 0)
+	return capacity * f.stats.spirit_percent() / 100 if f else capacity
 
 
 func _apply_cost_buff(f: FighterState, cost: int) -> int:
@@ -535,11 +570,11 @@ func _auto_face(f: FighterState, a: ActionData, dir: int) -> void:
 ## and Skills without their own use the current weapon's light attack's.
 func auto_face_range_of(f: FighterState, a: ActionData) -> int:
 	if a.auto_face_range > 0:
-		return a.auto_face_range
+		return f.stats.scaled(a.auto_face_range)
 	if a.kind != ActionData.Kind.ATTACK:
 		return 0
 	var light := weapon_of(f).light_attack
-	return light.auto_face_range if light else 0
+	return f.stats.scaled(light.auto_face_range) if light else 0
 
 
 ## How close `t` lies to direction `dir` as seen from `f`: the cosine of the
@@ -582,7 +617,10 @@ func _apply_action_motion(f: FighterState) -> void:
 	if a.stop_on_contact and f.contact:
 		return
 	f.moved_on_tick = f.action_tick
-	var total := Facing.VECTORS[f.facing] * a.move_distance * UNITS_PER_PX / Facing.SCALE
+	var distance := a.move_distance
+	if a.kind == ActionData.Kind.DODGE:
+		distance = distance * f.stats.dodge_distance_percent() / 100
+	var total := Facing.VECTORS[f.facing] * distance * UNITS_PER_PX / Facing.SCALE
 	for k in range(first, last + 1):
 		if a.stop_in_range and _anyone_in_hitbox(f):
 			return
@@ -796,7 +834,7 @@ func _check_ko(t: FighterState, index: int) -> void:
 func apply_status(t: FighterState, s: BuffData) -> void:
 	if s.rooted and t.root_immunity_ticks > 0:
 		return
-	var ticks := s.duration * maxi(0, 100 - t.stats.rank * config.status_rank_cut_percent) / 100
+	var ticks := s.duration * maxi(0, 100 - t.stats.effective_rank() * config.status_rank_cut_percent) / 100
 	if ticks <= 0:
 		return
 	t.status_effect = s
@@ -833,6 +871,7 @@ func _gain_super(f: FighterState, damage_milli: int, per_damage_milli: int) -> v
 	var gain := damage_milli * per_damage_milli / 1000
 	gain = gain * rules.super_gain_level_percent(f.stats) / 100
 	gain = gain * (100 + rules.super_gain_bonus_percent(f.stats)) / 100
+	gain = gain * f.stats.spirit_percent() / 100
 	f.super_milli = mini(super_max_milli(f), f.super_milli + gain)
 
 
@@ -942,6 +981,7 @@ func _apply_self_effects() -> void:
 ## Movement speed in pixels per second, with Dexterity and any buff.
 func move_speed_of(f: FighterState) -> int:
 	var speed := f.stats.move_speed * (1000 + rules.move_speed_bonus(f.stats)) / 1000
+	speed = speed * f.stats.speed_percent() / 100
 	if f.status_effect:
 		speed = speed * f.status_effect.move_speed_percent / 100
 	return speed * f.buff.move_speed_percent / 100 if f.buff else speed
@@ -1030,7 +1070,7 @@ func _projectile_has_targets(p: ProjectileState) -> bool:
 
 func projectile_touches(p: ProjectileState, t: FighterState) -> bool:
 	var d := t.pos - p.pos
-	var reach := (p.action.projectile.radius + t.stats.body_radius) * UNITS_PER_PX
+	var reach := (p.action.projectile.radius + t.stats.radius()) * UNITS_PER_PX
 	return d.x * d.x + d.y * d.y <= reach * reach
 
 
@@ -1086,24 +1126,24 @@ func _push_facing(f: FighterState, t: FighterState) -> int:
 func hitbox_contains(f: FighterState, t: FighterState) -> bool:
 	var rel := t.pos - f.pos
 	if f.action.area_radius > 0:
-		var reach := (f.action.area_radius + t.stats.body_radius) * UNITS_PER_PX
+		var reach := (f.stats.scaled(f.action.area_radius) + t.stats.radius()) * UNITS_PER_PX
 		return rel.x * rel.x + rel.y * rel.y <= reach * reach
 	var dir := Facing.VECTORS[f.facing]
 	var forward := (rel.x * dir.x + rel.y * dir.y) / Facing.SCALE
 	var lateral := absi(rel.x * dir.y - rel.y * dir.x) / Facing.SCALE
-	var target_r := t.stats.body_radius * UNITS_PER_PX
-	var length := (f.stats.body_radius + f.action.reach) * UNITS_PER_PX
+	var target_r := t.stats.radius() * UNITS_PER_PX
+	var length := (f.stats.radius() + f.stats.scaled(f.action.reach)) * UNITS_PER_PX
 	return (forward >= -target_r
 		and forward <= length + target_r
-		and lateral <= f.action.half_width * UNITS_PER_PX + target_r)
+		and lateral <= f.stats.scaled(f.action.half_width) * UNITS_PER_PX + target_r)
 
 
 ## Corners of the current action's hitbox in sim units, for drawing.
 func hitbox_corners(f: FighterState) -> Array[Vector2i]:
 	var dir := Facing.VECTORS[f.facing]
 	var side := Vector2i(-dir.y, dir.x)
-	var length := (f.stats.body_radius + f.action.reach) * UNITS_PER_PX
-	var half := f.action.half_width * UNITS_PER_PX
+	var length := (f.stats.radius() + f.stats.scaled(f.action.reach)) * UNITS_PER_PX
+	var half := f.stats.scaled(f.action.half_width) * UNITS_PER_PX
 	var tip := f.pos + dir * length / Facing.SCALE
 	var offset := side * half / Facing.SCALE
 	return [f.pos - offset, tip - offset, tip + offset, f.pos + offset]
@@ -1200,7 +1240,7 @@ func _speed_up(f: FighterState) -> void:
 	if a.kind != ActionData.Kind.ATTACK or a.is_gauge_move:
 		return
 	# Tenths of a percent faster than normal.
-	var faster := rules.action_speed_bonus(f.stats)
+	var faster := rules.action_speed_bonus(f.stats) + (f.stats.speed_percent() - 100) * 10
 	if f.buff and f.buff.action_speed_percent > 100:
 		faster += (f.buff.action_speed_percent - 100) * 10
 	# A slow (a status effect) plays SF and RF frames again instead.
@@ -1259,7 +1299,7 @@ func _separate_fighters() -> void:
 			if (a.status == FighterState.Status.KO or b.status == FighterState.Status.KO
 					or _passing_through(a) or _passing_through(b)):
 				continue
-			var min_dist := (a.stats.body_radius + b.stats.body_radius) * UNITS_PER_PX
+			var min_dist := (a.stats.radius() + b.stats.radius()) * UNITS_PER_PX
 			var d := b.pos - a.pos
 			var dist_sq := d.x * d.x + d.y * d.y
 			if dist_sq >= min_dist * min_dist:
@@ -1283,7 +1323,7 @@ func _passing_through(f: FighterState) -> bool:
 
 
 func _clamp_to_arena(f: FighterState) -> void:
-	var r := f.stats.body_radius
+	var r := f.stats.radius()
 	var hw := (config.arena_half_width - r) * UNITS_PER_PX
 	var hh := (config.arena_half_height - r) * UNITS_PER_PX
 	f.pos = Vector2i(clampi(f.pos.x, -hw, hw), clampi(f.pos.y, -hh, hh))
@@ -1295,7 +1335,7 @@ func _clamp_to_arena(f: FighterState) -> void:
 ## shortest way out. The body counts as a square as wide as it, so it slides
 ## along the wall's sides.
 func _push_out_of_wall(f: FighterState, wall: Rect2i) -> void:
-	var r := f.stats.body_radius
+	var r := f.stats.radius()
 	var left := (wall.position.x - r) * UNITS_PER_PX
 	var right := (wall.end.x + r) * UNITS_PER_PX
 	var top := (wall.position.y - r) * UNITS_PER_PX
@@ -1350,7 +1390,7 @@ func nearest_opponent(i: int) -> int:
 ## when this is at most its reach.
 func gap_px(a: FighterState, b: FighterState) -> int:
 	var d := b.pos - a.pos
-	return isqrt(d.x * d.x + d.y * d.y) / UNITS_PER_PX - a.stats.body_radius - b.stats.body_radius
+	return isqrt(d.x * d.x + d.y * d.y) / UNITS_PER_PX - a.stats.radius() - b.stats.radius()
 
 
 ## A random number from 0 to 99.

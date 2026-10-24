@@ -1,0 +1,46 @@
+class_name UnitData
+extends Resource
+## A unit type inside a race (docs/design/races.md): Soldiers (Grunt,
+## Champion, Elite), Fighters (the same as players), later Bosses and
+## Civilians. The percents stack on the race's: an Elite human is 130% of a
+## human's size, an Elite goblin 130% of a goblin's. A fighter with no unit
+## is a Fighter: everything on, 100% on every number.
+
+enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
+
+@export var id: StringName
+@export var display_name: String
+@export var category: Category = Category.SOLDIER
+@export_multiline var description := ""
+
+@export_group("Percent of the race")
+@export var health_percent := 100
+@export var damage_percent := 100
+## Movement and action speed.
+@export var speed_percent := 100
+## Body size, and with it the reach of attacks.
+@export var size_percent := 100
+
+@export_group("Poise")
+## Which attack poise makes the unit flinch: Normal on a light, Champion on
+## a medium, Elite on a heavy, Boss on an Ultimate (FighterStats.Rank).
+@export_enum("Normal", "Champion", "Elite", "Boss") var rank := 0
+
+@export_group("What it can do")
+## The light attack is always allowed.
+@export var allow_medium := true
+@export var allow_heavy := true
+## Block and parry (the weapon's defense).
+@export var can_block := true
+@export var can_dodge := true
+## Specials, Supers and the Ultimate.
+@export var uses_skills := true
+## Soldiers have no Mana and no Super gauge ("Spirit").
+@export var has_mana := true
+@export var has_super_gauge := true
+
+
+## Whether the unit has every attack of a weapon (a gatling needs more than
+## the light).
+func uses_all_attacks() -> bool:
+	return allow_medium and allow_heavy
