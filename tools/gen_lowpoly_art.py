@@ -31,7 +31,7 @@ def standing():
 ANCHOR_Z = {"legs": 0, "body": H.HIP_Z, "head": H.NECK_Z, "hair": H.NECK_Z}
 SEXES = ["male", "female"]
 FACES = 5
-HAIRS = 5
+HAIRS = 10
 FACIAL_HAIR = 5
 MARKINGS = 5
 # How much wider and deeper than modeled each part is drawn (the user,
