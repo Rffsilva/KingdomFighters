@@ -32,6 +32,8 @@ ANCHOR_Z = {"legs": 0, "body": H.HIP_Z, "head": H.NECK_Z, "hair": H.NECK_Z}
 SEXES = ["male", "female"]
 FACES = 5
 HAIRS = 5
+FACIAL_HAIR = 5
+MARKINGS = 5
 # How much wider and deeper than modeled each part is drawn (the user,
 # 2026-10-22: "make them 30% more bulkier", then "50% up from the original"); heights are unchanged. The rig's
 # shoulder_half_width matches H.SHOULDER_X * BULK["body"].
@@ -54,12 +56,13 @@ def _full(part, mesh, holds):
     return full
 
 
-def render_part(part, mesh, d, holds=None, force=False):
+def render_part(part, mesh, d, holds=None, force=False, outline=True):
     """Renders `mesh` as the `part` canvas facing `d`, hidden where the
     other base parts (standing, or `holds`) are in front of it. Returns
     {suffix: image}: skin goes on a layer of its own (mesh.render_split)."""
     w, h, drop = SIZE[part]
-    return render_split(_full(part, mesh, holds), (w, h), (w / 2, h - drop), H.TINTS, YAW[d], force=force)
+    return render_split(_full(part, mesh, holds), (w, h), (w / 2, h - drop), H.TINTS, YAW[d], force=force,
+                        **({} if outline else {"outline": 0}))
 
 
 def render_arm(mesh):
@@ -75,7 +78,7 @@ def save(layers, *parts):
         layers = {"": layers}
     path = ART.joinpath(*parts)
     path.parent.mkdir(parents=True, exist_ok=True)
-    for suffix in ("", "_skin", "_hair", "_ink"):
+    for suffix in ("", "_ink") + tuple(t[0] for t in H.TINTS):
         out = path.with_name(path.stem + suffix + path.suffix)
         img = layers.get(suffix)
         if img is None or img.getbbox() is None:
@@ -110,6 +113,20 @@ def job_face(sex, face, d):
          "head_%d_%s.png" % (face, d))
 
 
+def job_overlay(kind, sex, index, d):
+    """Facial hair (men) or a marking, over the face (face 0's skull hides
+    what is behind the head)."""
+    mesh = looks.facial_hair_mesh(index) if kind == "beard" else looks.marking_mesh(index)
+    if mesh is None:
+        return
+    s = standing()
+    s["head"] = looks.face_mesh(sex, 0)
+    s["body"] = H.base_body(sex)
+    # Markings are painted on the skin: no outline of their own.
+    save(render_part("head", mesh, d, s, force=True, outline=kind == "beard"), "human", SEXES[sex],
+         "%s_%d_%s.png" % (kind, index, d))
+
+
 def job_hair(sex, style, d):
     mesh = looks.hair_mesh(sex, style)
     if mesh is None:
@@ -131,6 +148,8 @@ def base_jobs():
             jobs.append((job_base_body, (sex, d)))
             jobs += [(job_face, (sex, i, d)) for i in range(FACES)]
             jobs += [(job_hair, (sex, i, d)) for i in range(HAIRS)]
+            jobs += [(job_overlay, ("mark", sex, i, d)) for i in range(MARKINGS)]
+        jobs += [(job_overlay, ("beard", 0, i, d)) for i in range(FACIAL_HAIR)]
         for f in range(H.WALK_FRAMES + 1):
             jobs.append((job_base_legs, (d, f)))
     return jobs

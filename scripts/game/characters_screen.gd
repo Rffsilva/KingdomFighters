@@ -239,10 +239,12 @@ func _to_look() -> void:
 	_show_look(_slot)
 
 
-## The character creator's look: sex, face, hair style, hair color and skin color, with
+## The character creator's look: sex, face, hair style and color, facial
+## hair (men), eye and skin color, markings and their color and the clothes'
+## color, with
 ## a preview that turns. For a new character (an empty slot) it ends with
 ## Start at level 1; for one already made, Save keeps the new look.
-func _show_look(slot: int, focus_row := 0, focus_next := true) -> void:
+func _show_look(slot: int, focus_part := "sex", focus_next := true) -> void:
 	_slot = slot
 	var c: CharacterSheet = roster.slots[slot]
 	if _look == null or _page != Page.LOOK:
@@ -253,6 +255,7 @@ func _show_look(slot: int, focus_row := 0, focus_next := true) -> void:
 	_body.add_child(row)
 	var box := Control.new()
 	box.custom_minimum_size = Vector2(240, 300)
+	box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(box)
 	var preview := Node2D.new()
 	preview.scale = Vector2(PREVIEW_ZOOM, PREVIEW_ZOOM)
@@ -261,36 +264,48 @@ func _show_look(slot: int, focus_row := 0, focus_next := true) -> void:
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("v_separation", 4)
 	grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(grid)
+	# Each row: label, Appearance property, choice names, and the rig's
+	# tones for a color (shown as a swatch).
 	var rows: Array = [
-		["Sex", Appearance.SEX_NAMES[_look.sex], func(step): _step_look("sex", step, Appearance.SEX_NAMES.size())],
-		["Face", "%s  (%d / %d)" % [_look.face_name(), _look.face + 1, Appearance.FACE_NAMES[_look.sex].size()],
-			func(step): _step_look("face", step, Appearance.FACE_NAMES[_look.sex].size())],
-		["Hair", "%s  (%d / %d)" % [_look.hair_name(), _look.hair + 1, Appearance.HAIR_NAMES[_look.sex].size()],
-			func(step): _step_look("hair", step, Appearance.HAIR_NAMES[_look.sex].size())],
-		["Hair color", "%s  (%d / %d)" % [Appearance.HAIR_COLOR_NAMES[_look.hair_color], _look.hair_color + 1,
-			Appearance.HAIR_COLOR_NAMES.size()],
-			func(step): _step_look("hair_color", step, Appearance.HAIR_COLOR_NAMES.size())],
-		["Skin", "%d / %d" % [_look.skin + 1, RIG.skin_tones.size()],
-			func(step): _step_look("skin", step, RIG.skin_tones.size())],
-		["Turn", "", func(step):
-			_look_facing = posmod(_look_facing - step, 8)
-			preview.queue_redraw()],
+		["Sex", "sex", Appearance.SEX_NAMES, null],
+		["Face", "face", Appearance.FACE_NAMES[_look.sex], null],
+		["Hair", "hair", Appearance.HAIR_NAMES[_look.sex], null],
+		["Hair color", "hair_color", Appearance.HAIR_COLOR_NAMES, RIG.hair_tones],
 	]
+	if _look.sex == 0:
+		rows.append(["Facial hair", "facial_hair", Appearance.FACIAL_HAIR_NAMES, null])
+	rows.append_array([
+		["Eyes", "eye_color", Appearance.EYE_COLOR_NAMES, RIG.eye_tones],
+		["Skin", "skin", [], RIG.skin_tones],
+		["Markings", "markings", Appearance.MARKING_NAMES, null],
+		["Marking color", "marking_color", Appearance.MARKING_COLOR_NAMES, RIG.marking_tones],
+		["Clothes", "clothes_color", Appearance.CLOTHES_COLOR_NAMES, RIG.clothes_tones],
+	])
 	var focus: Button = null
-	for i in rows.size():
-		var buttons := _picker_row(grid, rows[i][0], rows[i][1], rows[i][2], false)
+	for entry in rows:
+		var part: String = entry[1]
+		var at := int(_look.get(part))
+		var names: Array = entry[2]
+		var tones = entry[3]
+		var count: int = names.size() if not names.is_empty() else tones.size()
+		var text := "%s  (%d / %d)" % [names[at], at + 1, count] if not names.is_empty() else "%d / %d" % [at + 1, count]
+		var buttons := _picker_row(grid, entry[0], text, func(step): _step_look(part, step, count), false)
 		var value: Label = grid.get_child(grid.get_child_count() - 2)
 		value.custom_minimum_size = Vector2(260, 0)
-		if rows[i][0] in ["Skin", "Hair color"]:
+		if tones != null:
 			# A swatch of the color next to its name or number.
-			var tone: Color = RIG.skin_tones[_look.skin] if rows[i][0] == "Skin" else RIG.hair_tones[_look.hair_color]
-			value.add_theme_color_override("font_color", tone.lerp(Color.WHITE, 0.15))
+			value.add_theme_color_override("font_color", (tones[at] as Color).lerp(Color.WHITE, 0.15))
 			value.text = "■■■  " + value.text
-		if i == focus_row:
+		if part == focus_part:
 			focus = buttons[1] if focus_next else buttons[0]
+	var turn := _picker_row(grid, "Turn", "", func(step):
+		_look_facing = posmod(_look_facing - step, 8)
+		preview.queue_redraw(), false)
+	if focus_part == "turn":
+		focus = turn[1]
 	var done: Button
 	if c == null:
 		done = _button(_body, "Start at level 1", _create)
@@ -313,8 +328,8 @@ func _step_look(part: String, step: int, count: int) -> void:
 	if part == "sex":
 		_look.face = 0
 		_look.hair = 0
-	var row: int = ["sex", "face", "hair", "hair_color", "skin"].find(part)
-	_show_look(_slot, row, step > 0)
+		_look.facial_hair = 0
+	_show_look(_slot, part, step > 0)
 
 
 ## The preview: the character in plain clothes, standing, facing

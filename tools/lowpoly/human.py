@@ -42,6 +42,7 @@ SKIN = "#d9a77c"
 SKIN_DARK = "#b98460"
 HAIR = "#36323a"
 EYE = "#1c1618"
+LASH = "#1a1517"
 EYE_WHITE = "#efe6da"
 LIP = "#a8665a"
 LINEN = "#cbbd9c"
@@ -56,10 +57,15 @@ FRECKLE = "#a87c5c"
 # grey, 235, is 0.9216 of white).
 SKIN_KEYS = {SKIN: "#ebebeb", SKIN_DARK: "#c8c8c8", FRECKLE: "#b0b0b0"}
 # Hair (and brows, beards) the same way, tinted with the hair color (the
-# rig's hair_tones over the same key).
+# rig's hair_tones over the same key); the plain shirt with the clothes
+# color, the eyes with the eye color and painted markings with theirs.
 HAIR_KEYS = {HAIR: "#ebebeb"}
-# The tinted layers, in drawing order (<file>_skin, <file>_hair).
-TINTS = [("_skin", SKIN_KEYS), ("_hair", HAIR_KEYS)]
+CLOTH_KEYS = {LINEN: "#ebebeb", LINEN_DARK: "#bdbdbd"}
+EYE_KEYS = {EYE: "#ebebeb"}
+MARK = "#3f6fae"
+MARK_KEYS = {MARK: "#ebebeb"}
+TINTS = [("_skin", SKIN_KEYS), ("_cloth", CLOTH_KEYS), ("_hair", HAIR_KEYS), ("_eyes", EYE_KEYS),
+         ("_mark", MARK_KEYS)]
 
 
 # --- Legs ---
@@ -297,7 +303,7 @@ def face(eye_size=1.0, round_eyes=False, lashes=False, brow=(4.2, 1.2, 14), mout
         piece = eye + white + glint
         if lashes:
             # A flick of lashes off the outer corner.
-            piece += Mesh.of([((1.6, 0.02, 1.6), (3.6, 0.02, 2.4), (2.4, 0.02, 0.8))], EYE, glow=True)
+            piece += Mesh.of([((1.6, 0.02, 1.6), (3.6, 0.02, 2.4), (2.4, 0.02, 0.8))], LASH, glow=True)
         piece = piece.scale(eye_size, 1, eye_size).scale(side, 1, 1).rot("z", -ang).move(*c)
         # Pushed out so it sits on the surface.
         m += _on_surface(piece, ang, 0.55)

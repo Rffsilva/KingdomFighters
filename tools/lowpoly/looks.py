@@ -1,17 +1,18 @@
 """The looks a character can pick in the character creator: per sex
-(0 male, 1 female), 5 faces and 5 hair styles. A face is the skull with its
-features; skin colored parts are tinted in the game (human.SKIN_KEYS). The
-names shown in the game are in scripts/game/appearance.gd, in this order.
+(0 male, 1 female), 5 faces and 5 hair styles; facial hair (men) and
+markings (both). A face is the skull with its features; skin, hair, eyes and
+painted markings are tinted in the game (human.TINTS). The names shown in
+the game are in scripts/game/appearance.gd, in this order.
 """
 import math
 
 import human as H
-from human import HAIR, HEAD_Z, HS, LIP, NECK_Z, SKIN, SKULL_TOP, hz, on_skull, skull, skull_radius
+from human import HAIR, HEAD_Z, HS, LIP, NECK_Z, SKULL_TOP, hz, on_skull, skull, skull_radius
 from mesh import Mesh, box, cone, loft, sphere, tube
 
 LIP_F = "#b0585c"
 SCAR = "#e6b4a4"
-PAINT = "#3f6fae"
+PAINT = H.MARK
 
 
 def _surface(piece, angle, push):
@@ -75,24 +76,72 @@ def war_paint():
     return m
 
 
+def stubble():
+    """Short stubble along the jaw and over the lip."""
+    m = Mesh()
+    for dz in (-5.2, -6.6, -8.0, -9.4, -10.6):
+        for ang in range(-84, 85, 14):
+            if dz > -6 and abs(ang) > 30 or (dz == -6.6 and abs(ang) < 14):
+                continue
+            c = on_skull(ang + (dz * 3) % 7, hz(dz), 0.25)
+            m += _surface(box(c, (0.9, 0.5, 0.9), HAIR).rot("z", -ang, about=c), ang, 0.1)
+    return m.jitter(0.12, 21)
+
+
+def goatee():
+    """A pointed chin beard and a short moustache."""
+    m = cone(on_skull(0, hz(-8.4), 0.9), (0, on_skull(0, hz(-12), 0.9)[1] + 0.6, hz(-15.0)), 2.6, 5, HAIR,
+             squash=0.7)
+    m += box(on_skull(0, hz(-9.5), 0.5), (4.0, 1.6, 3.2), HAIR)
+    m += box(on_skull(0, hz(-4.9), 0.6), (4.2, 1.1, 1.1), HAIR)
+    return m.jitter(0.15, 22)
+
+
+def tattoo():
+    """Tribal lines: chevrons down one cheek and a mark on the brow."""
+    m = Mesh()
+    for k in range(3):
+        a = -(30 + k * 2)
+        c = on_skull(a, hz(-3.2 - k * 2.0), 0.0)
+        for lean in (-35, 35):
+            m += _surface(box(c, (2.2, 0.5, 0.55), PAINT, glow=True).rot("y", lean, about=c).rot("z", -a, about=c), a,
+                          0.25)
+    c = on_skull(0, hz(5.2), 0.0)
+    m += _surface(box(c, (0.7, 0.5, 2.6), PAINT, glow=True), 0, 0.25)
+    m += _surface(box(on_skull(0, hz(4.0), 0.0), (2.8, 0.5, 0.6), PAINT, glow=True), 0, 0.25)
+    return m
+
+
 def face_mesh(sex, index):
+    """The face: the skull and its features, shapes only (facial hair and
+    markings are separate choices)."""
     if sex == 0:
         return [
             lambda: skull() + H.face(),
-            lambda: skull() + H.face(brow=(4.4, 1.4, 10)) + beard(),
-            lambda: skull() + H.face(brow=(4.6, 1.5, 18)) + scar(),
-            lambda: skull(jaw=1.08) + H.face(brow=(4.6, 1.6, 6)) + moustache(),
+            lambda: skull(jaw=1.08) + H.face(brow=(4.6, 1.6, 6)),
+            lambda: skull(jaw=0.95) + H.face(brow=(4.6, 1.5, 20)),
             lambda: skull(jaw=0.94) + H.face(eye_size=1.15, round_eyes=True, brow=(3.6, 0.9, 4), mouth=(2.0, 0.5)),
+            lambda: skull(jaw=1.02) + H.face(eye_size=0.85, brow=(4.8, 1.4, -4), mouth=(3.0, 0.5)),
         ][index]()
     fierce = dict(lashes=True, brow=(3.8, 0.8, 16), mouth=(2.2, 0.6), lip=LIP_F)
     gentle = dict(eye_size=1.12, round_eyes=True, lashes=True, brow=(3.6, 0.7, -6), mouth=(2.0, 0.75), lip=LIP_F)
     return [
         lambda: skull(jaw=0.9) + H.face(**fierce),
         lambda: skull(jaw=0.9) + H.face(**gentle),
-        lambda: skull(jaw=0.9) + H.face(**fierce) + scar(1),
-        lambda: skull(jaw=0.9) + H.face(**gentle) + freckles(),
-        lambda: skull(jaw=0.9) + H.face(**fierce) + war_paint(),
+        lambda: skull(jaw=0.86) + H.face(**dict(fierce, brow=(3.8, 0.8, 22), eye_size=0.95)),
+        lambda: skull(jaw=0.92) + H.face(**dict(gentle, eye_size=1.2, brow=(3.4, 0.6, -2))),
+        lambda: skull(jaw=0.95) + H.face(**dict(fierce, brow=(4.2, 1.1, 8), mouth=(2.4, 0.7))),
     ][index]()
+
+
+def facial_hair_mesh(index):
+    """Men's facial hair: None, Stubble, Full beard, Moustache, Goatee."""
+    return [lambda: None, stubble, beard, moustache, goatee][index]()
+
+
+def marking_mesh(index):
+    """Markings: None, Scar, Freckles, War paint, Tattoo."""
+    return [lambda: None, scar, freckles, war_paint, tattoo][index]()
 
 
 # --- Hair ---
