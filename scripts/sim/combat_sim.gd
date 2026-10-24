@@ -13,6 +13,9 @@ var config: SimConfig
 var rules: StatRules
 var fighters: Array[FighterState] = []
 var projectiles: Array[ProjectileState] = []
+## Ticks a projectile that has nobody left to hit stays where it is before it
+## disappears, so a point-blank shot is still seen.
+const PROJECTILE_LINGER_TICKS := 5
 var tick := 0
 ## What happened during the last step: hits, parries, evades, KOs.
 var events: Array[Dictionary] = []
@@ -977,14 +980,19 @@ func _spawn_projectiles() -> void:
 
 func _move_projectiles() -> void:
 	for p in projectiles:
+		# One with nobody left to hit rests where it is (see _expire_projectiles).
+		if not _projectile_has_targets(p):
+			continue
 		p.pos += Facing.VECTORS[p.facing] * _units_per_tick(p.action.projectile.speed) / Facing.SCALE
 		if p.cooldown > 0:
 			p.cooldown -= 1
 
 
 ## Removes projectiles that hit something, ran out of time, left the arena or
-## have nobody left to hit (their attack's melee hitbox hit every target, so
-## they would only fly on through, replaying the hit).
+## have nobody left to hit. When the attack's melee hitbox already hit every
+## target (up close), the projectile still flies to the nearest of them (or
+## stays where it started, if it began on top of it) and ends there, so it is
+## seen once instead of flying on through the target and replaying the hit.
 func _expire_projectiles() -> void:
 	var hw := config.arena_half_width * UNITS_PER_PX
 	var hh := config.arena_half_height * UNITS_PER_PX
@@ -992,17 +1000,28 @@ func _expire_projectiles() -> void:
 	for p in projectiles:
 		p.ticks_left -= 1
 		if (p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh
-				and _projectile_has_targets(p)):
+				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS)):
 			kept.append(p)
 	projectiles = kept
 
 
-## False once every fighter a projectile could hit was passed through because
-## its attack's melee hitbox already hit them.
+## Ticks since the projectile was fired (1 as it spawns, 2 once the tick ends).
+func _projectile_age(p: ProjectileState) -> int:
+	return p.action.projectile.lifetime - p.ticks_left + 1
+
+
+## True while a projectile has a fighter to hit, or one its attack's melee
+## hitbox already hit that it hasn't reached yet.
 func _projectile_has_targets(p: ProjectileState) -> bool:
+	var ahead := Facing.VECTORS[p.facing]
 	for j in fighters.size():
 		var t := fighters[j]
-		if j != p.owner and t.status != FighterState.Status.KO and not t.stats.replica and not p.ignored.has(j):
+		if j == p.owner or t.status == FighterState.Status.KO or t.stats.replica:
+			continue
+		if not p.ignored.has(j):
+			return true
+		var d := t.pos - p.pos
+		if d.x * ahead.x + d.y * ahead.y > 0 and not projectile_touches(p, t):
 			return true
 	return false
 
