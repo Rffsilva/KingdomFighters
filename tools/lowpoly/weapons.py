@@ -398,11 +398,24 @@ def censer_head():
 
 
 def dawnfist_wraps():
-    m = column([(1, 4.0, 3.6), (-9, 4.6, 4.2)], 6, IVORY)
-    for z in (-1, -4, -7):
-        m += column([(z, 4.2, 3.8), (z - 1.2, 4.7, 4.3)], 6, "#d6ccb6").rot("x", 10, about=(0, 0, z))
-    m += box((0, 0, -12), (12, 8, 4), GOLD)
-    m += sphere((0, 0, -19), 6.5, 6, 4, DAWN, glow=True)
+    """Cloth hand wraps worn over the fist: a wrist cuff, a wrapped fist block
+    with a knuckle plate, crossing bands, and a small golden button (a sun) on
+    the back of the hand. The hand closes over the top few pixels, so the
+    wraps start above the grip and swell to fist size."""
+    cloth, cloth_dark = IVORY, "#d6ccb6"
+    m = column([(4, 4.6, 4.4), (-4, 5.2, 4.9)], 7, cloth)
+    # The fist: a rounded block, a little wider than the hand.
+    m += sphere((0, 0, -8.5), (6.8, 6.0, 7.2), 8, 4, cloth)
+    # Crossing bands wound round the hand (slightly proud, alternate tones).
+    for k, z in enumerate((-3.5, -7, -10.5)):
+        m += column([(z + 1, 7.0, 6.2), (z - 1, 7.1, 6.3)], 8, cloth_dark if k % 2 == 0 else cloth) \
+            .rot("x", 12 if k % 2 == 0 else -12, about=(0, 0, z))
+    # Knuckle plate across the front of the fist.
+    m += box((0, 0, -14.5), (12.5, 8.6, 3.2), GOLD_DARK)
+    m += box((0, 0, -14.5), (11.0, 9.4, 1.4), GOLD)
+    # The golden button on the back of the hand, facing the viewer.
+    m += sphere((0, 5.6, -7.5), (3.4, 1.6, 3.4), 8, 3, GOLD_DARK)
+    m += sphere((0, 6.5, -7.5), (2.5, 1.3, 2.5), 8, 3, GOLD, glow=True)
     return m
 
 
