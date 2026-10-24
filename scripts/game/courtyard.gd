@@ -40,6 +40,8 @@ var spot := {}
 var in_pen := false
 var message := ""
 var message_ticks := 0
+## What the top left calls the place.
+var place := "Castle courtyard"
 var roster: CharacterRoster
 var chest: GearChest
 var _use_cooldown := 0
@@ -145,16 +147,22 @@ func _physics_process(_delta: float) -> void:
 	var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
 	if _use_cooldown > 0:
 		_use_cooldown -= 1
-	elif not spot.is_empty() and use:
+	elif not spot.is_empty() and use and not chest.visible:
 		use_spot(spot.id)
 		if chest.visible:
 			return
-	var inputs: Array[SimInput] = [filter_input(bindings.sim_input(state), in_pen)]
-	sim.step(inputs)
+	step_world(filter_input(bindings.sim_input(state), in_pen))
 	view.on_step(sim.events)
 	if message_ticks > 0:
 		message_ticks -= 1
 	_overlay.queue_redraw()
+
+
+## Steps the sim one tick with the character's input (Online mode steps the
+## other players along).
+func step_world(mine: SimInput) -> void:
+	var inputs: Array[SimInput] = [mine]
+	sim.step(inputs)
 
 
 ## Uses a spot: the Arena and the Dungeon are coming soon, the chest opens
@@ -215,7 +223,7 @@ func _draw_overlay() -> void:
 	if not in_pen:
 		_overlay.draw_string(_title_font, Vector2(24, 40), character.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 26,
 			STYLE.grace)
-		_overlay.draw_string(_font, Vector2(24, 64), "Level %d   Castle courtyard" % character.level,
+		_overlay.draw_string(_font, Vector2(24, 64), "Level %d   %s" % [character.level, place],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
 		_overlay.draw_string(_font, Vector2(24, 700),
 			"Walk: %s / stick    Use: %s    Back: Esc / %s" % [

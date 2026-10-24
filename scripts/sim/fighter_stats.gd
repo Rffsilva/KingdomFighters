@@ -91,6 +91,10 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## When above 0, the fighter is a training dummy that presses light attack
 ## toward the nearest fighter every this many ticks.
 @export var ai_attack_interval := 0
+## A copy of a fighter who plays on someone else's screen (Online mode): it
+## walks and acts from the inputs it is sent, but can't hit or be hit, and
+## nobody's attack locks onto it.
+@export var replica := false
 
 
 ## The main-hand and off-hand weapons of weapon set `set` (0 or 1).

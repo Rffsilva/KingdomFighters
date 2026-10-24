@@ -1,0 +1,501 @@
+extends SceneTree
+## Headless tests for Online mode: the replica rules in the sim, the room
+## (joining, leaving, full, quiet players), and three players walking about
+## through a slow, lossy link, each on a sim of their own. Run with:
+##   godot --headless --path . --script res://tests/test_online_world.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const BASE: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
+const Courtyard := preload("res://scripts/game/courtyard.gd")
+const GearChest := preload("res://scripts/game/gear_chest.gd")
+const Yard := preload("res://scripts/game/online_courtyard.gd")
+const Screen := preload("res://scripts/game/characters_screen.gd")
+const TEST_SAVE := "user://test_online_world.json"
+
+var _failures: Array[String] = []
+var _current := ""
+
+
+## A pretend internet: texts are delivered after `latency` ticks, and the
+## unordered channel loses `loss` percent of them.
+class Net:
+	extends RefCounted
+	var tick := 0
+	var latency := 0
+	var loss := 0
+	var rng := RandomNumberGenerator.new()
+	var rooms := {}
+	var in_flight: Array[Dictionary] = []
+
+	func _init() -> void:
+		rng.seed = 7
+
+	func post(to, from: String, channel: String, text: String) -> void:
+		if channel == "inp" and loss > 0 and rng.randi_range(0, 99) < loss:
+			return
+		in_flight.append({"at": tick + latency, "to": to, "from": from, "channel": channel, "text": text})
+
+
+class Loop:
+	extends HubTransport
+	var net: Net
+	var id: String
+	var upstream: Loop
+	var guests := {}
+	var open := false
+
+	func _init(network: Net, name: String) -> void:
+		net = network
+		id = name
+
+	func is_supported() -> bool:
+		return true
+
+	func host() -> void:
+		net.rooms["ROOM2"] = self
+		open = true
+		hosting.emit("ROOM2")
+
+	func join(code: String) -> void:
+		var room: Loop = net.rooms.get(code)
+		if room == null:
+			failed.emit("No server with that code.")
+			return
+		upstream = room
+		room.guests[id] = self
+		open = true
+		room.peer_joined.emit(id)
+		connected.emit()
+
+	func send(peer: String, channel: String, text: String) -> void:
+		var target: Loop = guests.get(peer) if upstream == null else upstream
+		if target and target.open:
+			net.post(target, id if upstream else "", channel, text)
+
+	func kick(peer: String) -> void:
+		var g: Loop = guests.get(peer)
+		if g:
+			guests.erase(peer)
+			net.post(g, "", "close", "")
+
+	func poll() -> void:
+		for m in net.in_flight.duplicate():
+			if m.to == self and m.at <= net.tick:
+				net.in_flight.erase(m)
+				if m.channel == "close":
+					open = false
+					closed.emit()
+				elif open:
+					message.emit(m.from if upstream == null else "", m.channel, m.text)
+
+	func close() -> void:
+		if not open:
+			return
+		open = false
+		if upstream:
+			upstream.guests.erase(id)
+			upstream.peer_left.emit(id)
+		else:
+			for g in guests.values():
+				net.post(g, "", "close", "")
+			guests.clear()
+
+
+## One player: a sheet, a sim of their own, the link and the world around it.
+class Player:
+	extends RefCounted
+	var name: String
+	var sheet: CharacterSheet
+	var transport: Loop
+	var link: WorldLink
+	var sim: CombatSim
+	var world: OnlineWorld
+	var ended := ""
+
+	func fighter() -> FighterState:
+		return sim.fighters[0]
+
+
+func _init() -> void:
+	var tests: Array[Callable] = [
+		test_a_replica_cant_hit_or_be_hit,
+		test_remove_fighter_fixes_indexes,
+		test_joining_a_room,
+		test_a_full_room_and_a_bad_hello,
+		test_leaving_and_closing,
+		test_quiet_players_are_dropped,
+		test_changing_character,
+		test_walkers_agree_on_a_good_link,
+		test_walkers_agree_on_a_bad_link,
+		test_lost_inputs_jump_instead_of_drifting,
+		test_swings_are_seen,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	_scenes.call_deferred()
+
+
+func _scenes() -> void:
+	_current = "scenes"
+	var roster := CharacterRoster.new(TEST_SAVE)
+	roster.slots[0] = _sheet("Una")
+	roster.save()
+	Courtyard.roster_path = TEST_SAVE
+	Screen.courtyard_slot = 0
+	var net := Net.new()
+	var host := _player(net, "Una")
+	host.transport.host()
+	var link := WorldLink.new(host.transport, true, roster.slots[0], _rules())
+	var yard = Yard.new()
+	yard.link = link
+	yard.room_code = "ROOM2"
+	root.add_child(yard)
+	_check(yard.world != null and yard.sim.fighters.size() == 2, "the online courtyard starts as the character and the dummy")
+	var guest := _player(net, "Gil")
+	_join(guest)
+	for k in 5:
+		net.tick += 1
+		yard._physics_process(1.0 / 60.0)
+		guest.world.step(SimInput.new())
+	_check(yard.sim.fighters.size() == 3, "a guest who joins shows up in the courtyard")
+	yard.use_spot(&"chest")
+	_check(yard.chest.visible and not paused, "the chest opens without pausing the room")
+	var before: int = guest.link.remotes[0].next_frame
+	for k in 30:
+		net.tick += 1
+		yard._physics_process(1.0 / 60.0)
+		guest.world.step(SimInput.new())
+	_check(guest.link.remotes[0].next_frame > before, "the room goes on behind the chest")
+	yard.chest.close()
+	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null, "the other player is still there after the chest")
+	_check(guest.link.remotes[0].sheet.name == "Una", "and the host's character was sent on")
+	yard.queue_free()
+	var lobby = load("res://scenes/online.tscn").instantiate()
+	root.add_child(lobby)
+	_check(lobby.slot == 0 and not lobby._host_button.disabled, "the lobby picks the first character")
+	lobby.queue_free()
+	Screen.courtyard_slot = -1
+	Courtyard.roster_path = CharacterRoster.SAVE_PATH
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	_finish()
+
+
+func _finish() -> void:
+	if _failures.is_empty():
+		print("All online world tests passed.")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		print("%d checks failed." % _failures.size())
+		quit(1)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+# --- Helpers ---
+
+func _sheet(name: String) -> CharacterSheet:
+	var c := CharacterSheet.new()
+	c.name = name
+	return c
+
+
+func _rules() -> StatRules:
+	return CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+
+
+func _player(net: Net, name: String) -> Player:
+	var p := Player.new()
+	p.name = name
+	p.sheet = _sheet(name)
+	p.transport = Loop.new(net, name)
+	p.sim = Courtyard.make_sim(p.sheet)
+	return p
+
+
+## Opens the room as this player.
+func _host(p: Player) -> void:
+	p.transport.hosting.connect(func(_code):
+		p.link = WorldLink.new(p.transport, true, p.sheet, _rules())
+		p.link.spawn = LAYOUT.spawn * CombatSim.UNITS_PER_PX
+		p.world = OnlineWorld.new(p.link, p.sim, CATALOG.presets, BASE))
+	p.transport.host()
+
+
+## Joins the host's room as this player; true once let in.
+func _join(p: Player) -> void:
+	p.transport.connected.connect(func():
+		p.link = WorldLink.new(p.transport, false, p.sheet, _rules())
+		p.link.ended.connect(func(reason): p.ended = reason)
+		p.world = OnlineWorld.new(p.link, p.sim, CATALOG.presets, BASE))
+	p.transport.join("ROOM2")
+
+
+## Every player takes `ticks` ticks, each with the input `inputs.call(player, tick)` gives.
+func _run(net: Net, players: Array, ticks: int, inputs: Callable) -> void:
+	for k in ticks:
+		net.tick += 1
+		for p in players:
+			var input: SimInput = inputs.call(p, net.tick)
+			var in_pen := LAYOUT.in_pen(p.fighter().pos / CombatSim.UNITS_PER_PX)
+			p.world.step(Courtyard.filter_input(input, in_pen))
+
+
+func _idle(_p, _t) -> SimInput:
+	return SimInput.new()
+
+
+## Distance in pixels between two fighters.
+func _px(a: FighterState, b: FighterState) -> int:
+	var d := a.pos - b.pos
+	return CombatSim.isqrt(d.x * d.x + d.y * d.y) / CombatSim.UNITS_PER_PX
+
+
+## Walking in changing directions, each player in their own pattern.
+func _wander(p: Player, t: int) -> SimInput:
+	var input := SimInput.new()
+	var phase := (t / 40 + p.name.hash() % 5) % 10
+	input.move_dir = phase if phase < 8 else Facing.NONE
+	return input
+
+
+# --- The sim ---
+
+func test_a_replica_cant_hit_or_be_hit() -> void:
+	var sim := CombatSim.new(CONFIG, 1)
+	var mine: FighterStats = BASE.duplicate()
+	var theirs: FighterStats = BASE.duplicate()
+	theirs.replica = true
+	var dummy: FighterStats = DUMMY.duplicate()
+	sim.add_fighter(mine, Vector2i(0, 0), 0)
+	sim.add_fighter(theirs, Vector2i(60, 0), 4)
+	sim.add_fighter(dummy, Vector2i(-500, 0), 0)
+	var hit := SimInput.new()
+	hit.light_attack = true
+	for k in 90:
+		var inputs: Array[SimInput] = [null, hit if k % 30 == 0 else null, null]
+		sim.step(inputs)
+	_check(sim.fighters[0].health_milli == sim.fighters[0].max_health() * 1000, "a replica's swings hurt nobody")
+	_check(sim.fighters[2].health_milli == sim.fighters[2].max_health() * 1000, "a replica's swings don't hurt the dummy")
+	for k in 90:
+		var inputs: Array[SimInput] = [hit if k % 30 == 0 else null, null, null]
+		sim.step(inputs)
+	_check(sim.fighters[1].health_milli == sim.fighters[1].max_health() * 1000, "a replica can't be hit")
+
+
+func test_remove_fighter_fixes_indexes() -> void:
+	var sim := CombatSim.new(CONFIG, 1)
+	for k in 4:
+		sim.add_fighter(BASE.duplicate(), Vector2i(k * 100, 0), 0)
+	var p := ProjectileState.new()
+	p.owner = 3
+	var gone := ProjectileState.new()
+	gone.owner = 1
+	sim.projectiles = [p, gone] as Array[ProjectileState]
+	sim.fighters[0].connected_with = [2] as Array[int]
+	sim.remove_fighter(1)
+	_check(sim.fighters.size() == 3 and sim.fighters[1].pos.x == 200 * CombatSim.UNITS_PER_PX, "the fighter is gone")
+	_check(sim.projectiles.size() == 1 and sim.projectiles[0].owner == 2, "its projectiles go, the others follow the shift")
+	_check(sim.fighters[0].connected_with.is_empty(), "stored fighter indexes are forgotten")
+
+
+# --- The room ---
+
+func test_joining_a_room() -> void:
+	var net := Net.new()
+	var host := _player(net, "Hana")
+	var guest := _player(net, "Gil")
+	_host(host)
+	_check(host.link.my_id == 0 and host.link.count() == 1, "the host is player 0, alone")
+	_join(guest)
+	_run(net, [host, guest], 5, _idle)
+	_check(guest.link.my_id == 1, "the guest is player 1")
+	_check(host.link.remotes.has(1) and host.link.remotes[1].sheet.name == "Gil", "the host sees the guest's character")
+	_check(guest.link.remotes.has(0) and guest.link.remotes[0].sheet.name == "Hana", "the guest sees the host's character")
+	_check(host.sim.fighters.size() == 3 and guest.sim.fighters.size() == 3, "each sim has its character, the dummy and the other")
+	_check(host.sim.fighters[2].stats.replica and guest.sim.fighters[2].stats.replica, "the others are replicas")
+	var third := _player(net, "Ivo")
+	_join(third)
+	_run(net, [host, guest, third], 5, _idle)
+	_check(third.link.my_id == 2 and third.link.remotes.size() == 2, "a third player sees both")
+	_check(guest.link.remotes.has(2) and guest.sim.fighters.size() == 4, "the guest hears of the newcomer through the host")
+	_check(host.link.count() == 3, "three players")
+
+
+func test_a_full_room_and_a_bad_hello() -> void:
+	var net := Net.new()
+	var host := _player(net, "Hana")
+	_host(host)
+	var players := [host]
+	for k in WorldLink.MAX_PLAYERS - 1:
+		var p := _player(net, "P%d" % k)
+		_join(p)
+		players.append(p)
+	_run(net, players, 5, _idle)
+	_check(host.link.count() == WorldLink.MAX_PLAYERS, "the room fills up")
+	var late := _player(net, "Late")
+	_join(late)
+	_run(net, players + [late], 5, _idle)
+	_check(late.ended == "The server is full." and host.link.count() == WorldLink.MAX_PLAYERS, "a full room says so and stays as it was")
+	# A guest that says nothing sensible is dropped.
+	var net2 := Net.new()
+	var host2 := _player(net2, "Hana")
+	_host(host2)
+	var rude := Loop.new(net2, "Rude")
+	var closed := [false]
+	rude.closed.connect(func(): closed[0] = true)
+	rude.join("ROOM2")
+	rude.send("", "ctl", "H|this is not a character")
+	_run(net2, [host2], 3, _idle)
+	rude.poll()
+	_check(closed[0] and host2.link.count() == 1, "a bad hello is dropped")
+
+
+func test_leaving_and_closing() -> void:
+	var net := Net.new()
+	var host := _player(net, "Hana")
+	var a := _player(net, "Ann")
+	var b := _player(net, "Bo")
+	_host(host)
+	_join(a)
+	_join(b)
+	_run(net, [host, a, b], 10, _idle)
+	var left := []
+	b.link.left.connect(func(id): left.append(id))
+	a.link.close()
+	_run(net, [host, b], 10, _idle)
+	_check(host.link.count() == 2 and b.link.count() == 2, "a guest leaving is gone for everyone")
+	_check(left == [1] and b.sim.fighters.size() == 3 and host.sim.fighters.size() == 3, "and their replica with them")
+	host.link.close()
+	_run(net, [b], 3, _idle)
+	_check(b.ended != "", "when the host closes the server, the guests are told")
+
+
+func test_quiet_players_are_dropped() -> void:
+	var net := Net.new()
+	var host := _player(net, "Hana")
+	var a := _player(net, "Ann")
+	_host(host)
+	_join(a)
+	_run(net, [host, a], 5, _idle)
+	# Ann's game freezes: the host goes on.
+	_run(net, [host], WorldLink.TIMEOUT_TICKS + 5, _idle)
+	_check(host.link.count() == 1, "a guest that sends nothing for ten seconds is dropped")
+	var net2 := Net.new()
+	var host2 := _player(net2, "Hana")
+	var b := _player(net2, "Bo")
+	_host(host2)
+	_join(b)
+	_run(net2, [host2, b], 5, _idle)
+	_run(net2, [b], WorldLink.TIMEOUT_TICKS + 5, _idle)
+	_check(b.ended == "Lost the connection to the server.", "a guest hears nothing from the host for ten seconds: lost")
+
+
+func test_changing_character() -> void:
+	var net := Net.new()
+	var host := _player(net, "Hana")
+	var a := _player(net, "Ann")
+	_host(host)
+	_join(a)
+	_run(net, [host, a], 5, _idle)
+	var maul: WeaponData = load("res://data/weapons/greatmaul/greatmaul.tres")
+	GearChest.start_from_current(a.sheet)
+	a.sheet.weapons[0] = maul
+	a.link.update_sheet(a.sheet)
+	_run(net, [host, a], 5, _idle)
+	var seen := host.world.fighter_of(1)
+	_check(seen != null and seen.stats.weapon == maul and seen.stats.replica, "others see the new gear")
+	_check(host.sim.fighters.size() == 3, "and still one replica of her")
+
+
+# --- Walking about ---
+
+func _walkers(latency: int, loss: int) -> void:
+	var net := Net.new()
+	net.latency = latency
+	net.loss = loss
+	var host := _player(net, "Hana")
+	var a := _player(net, "Ann")
+	var b := _player(net, "Bo")
+	_host(host)
+	_join(a)
+	_join(b)
+	var players := [host, a, b]
+	_run(net, players, 600, _wander)
+	var worst := 0
+	for o in players:
+		for t in players:
+			if o != t:
+				var seen: FighterState = o.world.fighter_of(t.link.my_id)
+				worst = maxi(worst, _px(seen, t.fighter()))
+	_check(worst < 90, "while walking, every replica stays within %d px (worst %d)" % [90, worst])
+	# Everybody stops: the replicas settle exactly where their players stand.
+	_run(net, players, 120, _idle)
+	worst = 0
+	for o in players:
+		for t in players:
+			if o != t:
+				worst = maxi(worst, _px(o.world.fighter_of(t.link.my_id), t.fighter()))
+	_check(worst <= 3, "standing still, every replica is where its player is (off by %d px)" % worst)
+
+
+func test_walkers_agree_on_a_good_link() -> void:
+	_walkers(2, 0)
+
+
+func test_walkers_agree_on_a_bad_link() -> void:
+	_walkers(5, 20)
+
+
+## A player whose packets stop for a while (a stall) is caught up with a jump,
+## not left far behind.
+func test_lost_inputs_jump_instead_of_drifting() -> void:
+	var net := Net.new()
+	net.latency = 2
+	var host := _player(net, "Hana")
+	var a := _player(net, "Ann")
+	_host(host)
+	_join(a)
+	var players := [host, a]
+	_run(net, players, 60, _wander)
+	net.loss = 100
+	_run(net, players, 90, _wander)
+	net.loss = 0
+	_run(net, players, 60, _wander)
+	_run(net, players, 120, _idle)
+	_check(_px(host.world.fighter_of(1), a.fighter()) <= 3, "after a long gap the replica is back with its player")
+
+
+## What a player swings in the pen is seen, harmlessly.
+func test_swings_are_seen() -> void:
+	var net := Net.new()
+	net.latency = 2
+	var host := _player(net, "Hana")
+	var a := _player(net, "Ann")
+	_host(host)
+	_join(a)
+	var players := [host, a]
+	_run(net, players, 10, _idle)
+	var inside := LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX - Vector2i(80, 0) * CombatSim.UNITS_PER_PX
+	a.fighter().pos = inside
+	_run(net, players, 30, _idle)
+	var swung := [false]
+	var swing := func(p, t) -> SimInput:
+		var input := SimInput.new()
+		if p == a and t % 30 == 0:
+			input.light_attack = true
+		if p == host and host.world.fighter_of(1).status == FighterState.Status.ACTION:
+			swung[0] = true
+		return input
+	_run(net, players, 120, swing)
+	_check(swung[0], "the swing shows on the other screen")
+	_check(host.sim.fighters[1].health_milli == host.sim.fighters[1].max_health() * 1000,
+		"the host's dummy didn't feel it")

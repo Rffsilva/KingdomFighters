@@ -36,6 +36,27 @@ func add_fighter(stats: FighterStats, pos_px: Vector2i, facing: int) -> int:
 	return fighters.size() - 1
 
 
+## Takes fighter `index` out (someone left Online mode). The fighters after it
+## shift down, so the indexes stored in the sim are fixed up: the leaver's
+## projectiles go, and what an action already hit is forgotten.
+func remove_fighter(index: int) -> void:
+	fighters.remove_at(index)
+	var kept: Array[ProjectileState] = []
+	for p in projectiles:
+		if p.owner == index:
+			continue
+		if p.owner > index:
+			p.owner -= 1
+		p.evaded_by.clear()
+		p.ignored.clear()
+		p.struck.clear()
+		kept.append(p)
+	projectiles = kept
+	for f in fighters:
+		f.connected_with.clear()
+		f.evaded_by.clear()
+
+
 ## Advances one tick. inputs[i] is the input of fighters[i]; missing entries
 ## mean no input. AI-controlled fighters ignore their entry.
 func step(inputs: Array[SimInput]) -> void:
@@ -490,7 +511,7 @@ func _auto_face(f: FighterState, a: ActionData, dir: int) -> void:
 	var best_aim := 0
 	var best_gap := 0
 	for t in fighters:
-		if t == f or t.status == FighterState.Status.KO:
+		if t == f or t.status == FighterState.Status.KO or t.stats.replica:
 			continue
 		var gap := gap_px(f, t)
 		if gap > lock_range:
@@ -568,7 +589,7 @@ func _apply_action_motion(f: FighterState) -> void:
 ## True when another fighter (not KO) is inside f's current hitbox.
 func _anyone_in_hitbox(f: FighterState) -> bool:
 	for t in fighters:
-		if t != f and t.status != FighterState.Status.KO and hitbox_contains(f, t):
+		if t != f and t.status != FighterState.Status.KO and not t.stats.replica and hitbox_contains(f, t):
 			return true
 	return false
 
@@ -594,7 +615,7 @@ func _resolve_hits() -> void:
 	var results: Array[Dictionary] = []
 	for i in fighters.size():
 		var f := fighters[i]
-		if (f.hitstop_ticks > 0 or not f.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE)
+		if (f.stats.replica or f.hitstop_ticks > 0 or not f.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE)
 				or not f.action.has_melee_hitbox()):
 			continue
 		# A barrage hits the same targets again every rehit_interval frames.
@@ -606,7 +627,7 @@ func _resolve_hits() -> void:
 			if j == i or f.connected_with.has(j):
 				continue
 			var t := fighters[j]
-			if t.status == FighterState.Status.KO or not hitbox_contains(f, t):
+			if t.stats.replica or t.status == FighterState.Status.KO or not hitbox_contains(f, t):
 				continue
 			if t.is_invulnerable():
 				if not f.evaded_by.has(j):
@@ -626,6 +647,8 @@ func _resolve_hits() -> void:
 		# the melee hit is passed through (ignored); a multi-hit projectile (a
 		# beam) counts the melee hit as its first one and deals the rest.
 		var shooter := fighters[p.owner]
+		if shooter.stats.replica:
+			continue
 		var same_action := (shooter.status == FighterState.Status.ACTION
 			and shooter.action_serial == p.action_serial)
 		for j in fighters.size():
@@ -637,7 +660,7 @@ func _resolve_hits() -> void:
 					p.cooldown = maxi(p.cooldown, p.action.projectile.hit_interval)
 				else:
 					p.ignored.append(j)
-			if (j == p.owner or p.cooldown > 0 or t.status == FighterState.Status.KO
+			if (j == p.owner or p.cooldown > 0 or t.status == FighterState.Status.KO or t.stats.replica
 					or p.ignored.has(j) or not projectile_touches(p, t)):
 				continue
 			if t.is_invulnerable():
