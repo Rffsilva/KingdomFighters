@@ -66,6 +66,14 @@ var rounds_to_win := 0
 var round_number := 0
 ## Big text across the middle of the arena (e.g. "P1 wins"), or "".
 var banner := ""
+## The castle courtyard: draws the ground in place of the arena's
+## flagstones (called with the floor's canvas), and its props, each
+## {"y": its front edge in sim units, "draw": Callable(canvas)}, drawn in
+## depth order with the fighters. Empty in the arena.
+var floor_drawer: Callable
+var props: Array[Dictionary] = []
+## Whether the player's HUD (bars, Skills bar, opponent) is drawn.
+var show_hud := true
 var _popups: Array[Dictionary] = []
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
 var _bolts: Array[Dictionary] = []
@@ -234,16 +242,26 @@ func _draw() -> void:
 		# The strip above the game (see TouchControls.top_margin).
 		draw_rect(Rect2(0, -position.y, get_viewport_rect().size.x, position.y), STYLE.ink)
 	_draw_embers(get_viewport_rect().size)
-	var order := range(sim.fighters.size())
-	order.sort_custom(func(a, b): return sim.fighters[a].pos.y < sim.fighters[b].pos.y)
-	for i in order:
-		_draw_fighter(i, sim.fighters[i])
+	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
+	var order := []
+	for i in sim.fighters.size():
+		order.append([sim.fighters[i].pos.y, i])
+	for k in props.size():
+		order.append([props[k].y, -1 - k])
+	order.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] > b[1]))
+	for entry in order:
+		if entry[1] >= 0:
+			_draw_fighter(entry[1], sim.fighters[entry[1]])
+		else:
+			props[-1 - entry[1]].draw.call(self)
 	_draw_projectiles()
 	_draw_sky_strikes()
 	_draw_impacts()
 	_draw_bolts()
 	_draw_popups()
-	if versus_names.is_empty():
+	if not show_hud:
+		pass
+	elif versus_names.is_empty():
 		_draw_hud()
 	else:
 		_draw_versus_hud()
@@ -262,6 +280,9 @@ func _draw_floor() -> void:
 		return
 	var view := get_viewport_rect().size
 	_floor.draw_rect(Rect2(Vector2.ZERO, view), STYLE.void_color)
+	if floor_drawer.is_valid():
+		floor_drawer.call(_floor)
+		return
 	var hw := sim.config.arena_half_width
 	var hh := sim.config.arena_half_height
 	var u := CombatSim.UNITS_PER_PX

@@ -54,3 +54,7 @@ extends Resource
 ## Arena size in pixels, centered on the origin.
 @export var arena_half_width := 560
 @export var arena_half_height := 400
+## Solid rectangles inside the arena, in pixels like the arena: fighters
+## can't walk, dash or be knocked through them (e.g. the castle courtyard's
+## walls and fences). Projectiles fly over them.
+@export var walls: Array[Rect2i] = []

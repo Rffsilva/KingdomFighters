@@ -1230,6 +1230,30 @@ func _clamp_to_arena(f: FighterState) -> void:
 	var hw := (config.arena_half_width - r) * UNITS_PER_PX
 	var hh := (config.arena_half_height - r) * UNITS_PER_PX
 	f.pos = Vector2i(clampi(f.pos.x, -hw, hw), clampi(f.pos.y, -hh, hh))
+	for wall in config.walls:
+		_push_out_of_wall(f, wall)
+
+
+## Moves a fighter whose body overlaps `wall` (in pixels) out of it, along the
+## shortest way out. The body counts as a square as wide as it, so it slides
+## along the wall's sides.
+func _push_out_of_wall(f: FighterState, wall: Rect2i) -> void:
+	var r := f.stats.body_radius
+	var left := (wall.position.x - r) * UNITS_PER_PX
+	var right := (wall.end.x + r) * UNITS_PER_PX
+	var top := (wall.position.y - r) * UNITS_PER_PX
+	var bottom := (wall.end.y + r) * UNITS_PER_PX
+	if f.pos.x <= left or f.pos.x >= right or f.pos.y <= top or f.pos.y >= bottom:
+		return
+	var out := mini(mini(f.pos.x - left, right - f.pos.x), mini(f.pos.y - top, bottom - f.pos.y))
+	if out == f.pos.x - left:
+		f.pos.x = left
+	elif out == right - f.pos.x:
+		f.pos.x = right
+	elif out == f.pos.y - top:
+		f.pos.y = top
+	else:
+		f.pos.y = bottom
 
 
 # --- Training dummy AI ---
