@@ -190,6 +190,8 @@ func use_spot(id: StringName) -> void:
 			_say("The Dungeon is coming soon.")
 		&"duel0", &"duel1":
 			_say("Duels are fought online: pick Online in the main menu.")
+		&"stands":
+			_say("The stands are for watching duels: pick Online in the main menu.")
 		&"chest":
 			# The courtyard (and the touch controls) wait while the chest is open.
 			get_tree().paused = true
@@ -266,6 +268,8 @@ func _spot_text(id: StringName) -> String:
 			return "Open the gear chest"
 		&"duel0", &"duel1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
+		&"stands":
+			return "Spectator stands"
 	return ""
 
 

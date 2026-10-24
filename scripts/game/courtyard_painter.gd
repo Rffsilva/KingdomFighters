@@ -21,6 +21,10 @@ const WELL_ROOF_HEIGHT := 78.0
 const CHEST_HEIGHT := 30.0
 const CHEST_LID := 10.0
 const SIGN_HEIGHT := 58.0
+## The stands' tiers: how many, and how tall the lowest one is and each next.
+const STAND_TIERS := 3
+const STAND_FIRST_HEIGHT := 18.0
+const STAND_TIER_RISE := 20.0
 ## Flagstones, in courtyard pixels.
 const STONE_SIZE := 40
 const OUTLINE := 2.0
@@ -172,6 +176,7 @@ func props() -> Array[Dictionary]:
 		var mark := Vector2(layout.duel_marks[k])
 		out.append({"y": int(mark.y - 40) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_duel_mark(canvas, mark, k)})
+	out.append({"y": layout.stands.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_stands})
 	out.append({"y": layout.east_wall().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_east_wall})
 	return out
 
@@ -249,6 +254,36 @@ func _draw_duel_mark(canvas: CanvasItem, mark: Vector2, index: int) -> void:
 	ring.append(ring[0])
 	canvas.draw_polyline(ring, style.grace if lit else style.grace_dark, 3.0)
 	_centered(canvas, at(mark) + Vector2(0, 5), "P%d" % (index + 1), 14, style.grace if lit else style.bone)
+
+
+## The spectator stands: wooden tiers rising toward the keep's wall, each
+## with a row of seat marks, a red cloth along the front and a pole with a
+## banner at each end. Lit gold while the character stands at them.
+func _draw_stands(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.stands)
+	var depth := r.size.y / STAND_TIERS
+	for tier in STAND_TIERS:
+		# The back tier (against the wall) first, so the lower ones stand in
+		# front of it.
+		var ground := Rect2(r.position.x, r.position.y + tier * depth, r.size.x, depth)
+		var height := STAND_FIRST_HEIGHT + (STAND_TIERS - 1 - tier) * STAND_TIER_RISE
+		_block(canvas, ground, height, style.wood_light, style.wood_dark)
+		var seats := roundi(r.size.x / 40.0)
+		for s in seats:
+			var x := r.position.x + (s + 0.5) * r.size.x / seats
+			var seat := at(Vector2(x, ground.position.y + depth * 0.5)) + Vector2(0, -height)
+			_poly(canvas, PackedVector2Array([seat + Vector2(-11, -3), seat + Vector2(11, -3), seat + Vector2(9, 5),
+				seat + Vector2(-9, 5)]), style.wood.lerp(style.grace, 0.35) if highlight == &"stands" else style.wood, 1.0)
+	var front_left := at(Vector2(r.position.x, r.end.y))
+	var front_right := at(Vector2(r.end.x, r.end.y))
+	var cloth := PackedVector2Array([front_left + Vector2(0, -STAND_FIRST_HEIGHT + 2), front_right + Vector2(0, -STAND_FIRST_HEIGHT + 2),
+		front_right + Vector2(0, -2), front_left + Vector2(0, -2)])
+	_poly(canvas, cloth, style.banner)
+	for x in [r.position.x + 12.0, r.end.x - 12.0]:
+		var foot := at(Vector2(x, r.end.y))
+		canvas.draw_line(foot, foot + Vector2(0, -96), style.ink, 6.0)
+		canvas.draw_line(foot, foot + Vector2(0, -96), style.wood_dark, 3.0)
+		_draw_banner(canvas, foot + Vector2(0, -96))
 
 
 ## The castle's east wall, a low run of stone along the edge of the ground.

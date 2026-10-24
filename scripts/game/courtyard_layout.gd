@@ -36,12 +36,19 @@ extends Resource
 ## The dueling ground to the left: a fenced sand ring where two players fight
 ## each other for real (Online mode). Its gate is a gap in the right side of
 ## the fence, from duel_gate_top to duel_gate_bottom (y).
-@export var duel_ground := Rect2i(-1180, -240, 540, 480)
+@export var duel_ground := Rect2i(-1180, -180, 540, 420)
 @export var duel_gate_top := -70
 @export var duel_gate_bottom := 70
 ## Where the two duelists stand (P1, P2), and how close counts as on a mark.
 @export var duel_marks: Array[Vector2i] = [Vector2i(-1040, 0), Vector2i(-780, 0)]
 @export var duel_mark_radius := 38
+
+## The spectator stands north of the dueling ground, against the keep's
+## wall (solid, tiers rising toward the wall), and how deep the walkway in
+## front of them is: a player standing there can take a seat and watch the
+## duel (Online mode).
+@export var stands := Rect2i(-1170, -330, 520, 90)
+@export var stands_walkway := 48
 
 ## The gear chest, and the well in the middle of the courtyard.
 @export var chest := Rect2i(-470, 240, 76, 40)
@@ -67,11 +74,17 @@ func spots() -> Array[Dictionary]:
 		{"id": &"dungeon", "name": "Dungeon", "area": door_spot(dungeon_door_x)},
 		{"id": &"chest", "name": "Gear chest", "area": chest.grow(reach / 2)},
 	]
+	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():
 		var r := duel_mark_radius
 		out.append({"id": StringName("duel%d" % k), "name": "Duel mark", "area": Rect2i(duel_marks[k] - Vector2i(r, r),
 			Vector2i(r, r) * 2)})
 	return out
+
+
+## The walkway in front of the stands, where a seat is taken.
+func stands_spot() -> Rect2i:
+	return Rect2i(stands.position.x, stands.end.y, stands.size.x, stands_walkway)
 
 
 ## The mark (0 or 1) whose spot id is `id` ("duel0", "duel1"), or -1.
@@ -114,7 +127,7 @@ func east_wall() -> Rect2i:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [keep_wall, chest, well, east_wall()]
+	var out: Array[Rect2i] = [keep_wall, stands, chest, well, east_wall()]
 	out.append_array(fence())
 	out.append_array(duel_fence())
 	return out
