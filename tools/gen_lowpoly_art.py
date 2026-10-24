@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lowpoly"))
 
 import human as H  # noqa: E402
 import looks  # noqa: E402
-from mesh import YAW, render, render_split  # noqa: E402
+from mesh import YAW, render, render_overlay, render_split  # noqa: E402
 
 ART = Path(__file__).resolve().parent.parent / "art"
 
@@ -65,6 +65,18 @@ def render_part(part, mesh, d, holds=None, force=False, outline=True):
                         **({} if outline else {"outline": 0}))
 
 
+def render_dye(part, mesh, d, keys, holds=None):
+    """The dyeable parts of an armor piece (armor.DYES), to draw tinted over
+    it: <file>_dye.png."""
+    w, h, drop = SIZE[part]
+    return render_overlay(_full(part, mesh, holds), (w, h), (w / 2, h - drop), keys, YAW[d])
+
+
+def render_arm_dye(mesh, keys):
+    w, h, _ = H.ARM
+    return render_overlay(bulk("arm", mesh), (w, h), (w / 2, 2), keys, flat=True)
+
+
 def render_arm(mesh):
     w, h, _ = H.ARM
     return render_split(bulk("arm", mesh), (w, h), (w / 2, 2), H.TINTS, flat=True)
@@ -78,7 +90,7 @@ def save(layers, *parts):
         layers = {"": layers}
     path = ART.joinpath(*parts)
     path.parent.mkdir(parents=True, exist_ok=True)
-    for suffix in ("", "_ink") + tuple(t[0] for t in H.TINTS):
+    for suffix in ("", "_ink", "_dye") + tuple(t[0] for t in H.TINTS):
         out = path.with_name(path.stem + suffix + path.suffix)
         img = layers.get(suffix)
         if img is None or img.getbbox() is None:

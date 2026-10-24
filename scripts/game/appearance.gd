@@ -2,7 +2,7 @@ class_name Appearance
 extends Resource
 ## How a character looks, picked in the character creator: sex, face, hair
 ## style and color, facial hair, eye color, skin color, markings and their
-## color, and the color of the plain clothes. Art only: the sim never reads it (a fighter's
+## color, the color of the plain clothes and the armor dye. Art only: the sim never reads it (a fighter's
 ## FighterStats.appearance carries it to the painter). The art for each face
 ## and hair style is made by tools/lowpoly/looks.py, in the order of the
 ## names below; skin colors are the rig's skin_tones.
@@ -30,6 +30,10 @@ const EYE_COLOR_NAMES := ["Dark brown", "Brown", "Hazel", "Amber", "Green", "Gre
 	"Red"]
 const CLOTHES_COLOR_NAMES := ["Linen", "White", "Grey", "Black", "Red", "Blue", "Green", "Brown", "Purple", "Ochre"]
 const MARKING_COLOR_NAMES := ["Blue", "Red", "Black", "White", "Green", "Gold", "Purple", "Ochre", "Teal", "Crimson"]
+## Armor dyes: Original keeps each armor's colors, the others are the
+## rig's dye_tones (armor_dye - 1).
+const ARMOR_DYE_NAMES := ["Original", "Crimson", "Royal blue", "Forest green", "Black", "Ivory", "Purple", "Gold",
+	"Teal", "Rust", "Rose"]
 ## The skin color a character starts with (the rig's skin_tones index).
 const DEFAULT_SKIN := 2
 
@@ -45,12 +49,13 @@ const DEFAULT_SKIN := 2
 @export_range(0, 4) var markings := 0
 @export_range(0, 9) var marking_color := 0
 @export_range(0, 9) var clothes_color := 0
+@export_range(0, 10) var armor_dye := 0
 
 
 func to_dict() -> Dictionary:
 	return {"sex": sex, "face": face, "hair": hair, "skin": skin, "hair_color": hair_color,
 		"facial_hair": facial_hair, "eye_color": eye_color, "markings": markings, "marking_color": marking_color,
-		"clothes_color": clothes_color}
+		"clothes_color": clothes_color, "armor_dye": armor_dye}
 
 
 ## A look from to_dict's data; anything out of range falls back to the first
@@ -67,6 +72,7 @@ static func from_dict(d: Dictionary, skins: int) -> Appearance:
 	a.markings = _pick(d.get("markings", 0), MARKING_NAMES.size(), 0)
 	a.marking_color = _pick(d.get("marking_color", 0), MARKING_COLOR_NAMES.size(), 0)
 	a.clothes_color = _pick(d.get("clothes_color", 0), CLOTHES_COLOR_NAMES.size(), 0)
+	a.armor_dye = _pick(d.get("armor_dye", 0), ARMOR_DYE_NAMES.size(), 0)
 	if not d.has("markings"):
 		a._from_old_faces()
 	return a

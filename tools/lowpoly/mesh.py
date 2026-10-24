@@ -413,6 +413,24 @@ def render_split(mesh, size, anchor, tints, yaw=0.0, outline=OUTLINE, ink=INK, f
     return out
 
 
+def render_overlay(mesh, size, anchor, keys, yaw=0.0, flat=False):
+    """Only the visible triangles whose color is one of `keys`, in the grey
+    of their key ({color: grey}), for the game to draw tinted over the
+    plain render (armor dye). None when none shows."""
+    m, (w, h), ids, shown = _rasterize(mesh, size, anchor, yaw, flat)
+    key_of = {rgb(c)[:3]: rgb(v) for c, v in keys.items()}
+    cols = [tuple(int(v) for v in c[:3]) for c in m.cols]
+    member = np.array([c in key_of for c in cols] + [False], bool)
+    member[:-1] &= ~m.hold
+    px = shown & member[ids]
+    if not px.any():
+        return None
+    keyed = m.copy()
+    for i in np.nonzero(member[:-1])[0]:
+        keyed.cols[i] = key_of[cols[i]]
+    return _down(_image(_shade(keyed), ids, px, w, h), size)
+
+
 def _odd(v):
     v = max(3, int(round(v)))
     return v if v % 2 else v + 1
