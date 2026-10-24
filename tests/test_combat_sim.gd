@@ -2809,7 +2809,12 @@ func test_every_weapon_attack_follows_the_attack_design() -> void:
 
 
 func _check_attack_range(dir: String, slot: String, a: ActionData, attack_range: int) -> void:
-	var reach := a.area_radius - PLAYER.body_radius if a.area_radius > 0 else a.reach
+	if a.area_radius > 0:
+		# An area hits all around, so it reaches 1 body length whatever the button.
+		_check(a.area_radius - PLAYER.body_radius == 90,
+			"%s %s area reaches 90 (got %d)" % [dir, slot, a.area_radius - PLAYER.body_radius])
+		return
+	var reach := a.reach
 	if a.move_distance > 0 and a.move_start < a.startup:
 		reach += a.move_distance
 	_check(reach == attack_range, "%s %s reaches %d (got %d)" % [dir, slot, attack_range, reach])

@@ -15,7 +15,7 @@ spirit = 60
 [resource]
 script = ExtResource("1_script")
 id = &"dawnbreaker"
-damage = 18
+damage = 10
 weight = 10
 requirement = 25
 display_name = "Dawnbreaker"

@@ -21,4 +21,4 @@ half_width = 0
 push_distance = 20
 push_frames = 10
 gatling_slot = 3
-area_radius = 204
+area_radius = 114

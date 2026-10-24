@@ -11,6 +11,6 @@ rarity = 0
 armor_type = 6
 requirement = 25
 defense = 3
-health = 20
+health = 10
 health_regen_milli = 1500
 weight = 9

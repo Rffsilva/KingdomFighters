@@ -19,7 +19,7 @@ extends Resource
 ## Stat points gained per level past level 1.
 @export var stat_points_per_level := 5
 ## What each level past level 1 adds on top of the fighter's base numbers.
-@export var health_per_level := 16
+@export var health_per_level := 22
 @export var mana_per_level := 1
 @export var stamina_per_level := 1
 @export var carry_capacity_per_level := 1
