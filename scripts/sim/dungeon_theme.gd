@@ -1,0 +1,68 @@
+class_name DungeonTheme
+extends Resource
+## A dungeon theme: its race, the shape of its maps and its four levels. All
+## sizes are in tiles unless stated (data/dungeons/themes/<theme>.tres).
+
+@export var id := &"crypt"
+@export var name := "Crypt"
+## The race of the enemies: units are `<race>_<rank>` (e.g. goblin_grunt).
+@export var race := &"goblin"
+## The bosses of the optional boss room: one is picked per dungeon.
+@export var bosses: Array[StringName] = []
+@export var levels: Array[DungeonLevel] = []
+
+## Pixels per tile in the sim.
+@export var tile_size := 64
+## The rooms hang on a lattice of cells, one room per cell; the lattice is
+## `cells` wide and tall and each cell is `cell_size` tiles. A room is at
+## least `room_margin` tiles from its cell's edge, so corridors of other
+## rooms never touch it.
+@export var cells := Vector2i(4, 3)
+@export var cell_size := Vector2i(22, 18)
+@export var room_margin := 3
+@export var room_size_min := Vector2i(9, 7)
+@export var room_size_max := Vector2i(16, 12)
+## The chest room and the boss room are bigger.
+@export var big_room_size_min := Vector2i(13, 10)
+@export var corridor_width := 3
+## Floor tiles in the main path from the start to the chest, at least.
+@export var min_path_rooms := 5
+## How many rooms a dungeon has, start and chest rooms included.
+@export var rooms_min := 8
+@export var rooms_max := 12
+## Chance (percent) of a corridor between two touching rooms that aren't
+## linked yet (a loop). The start, chest and boss rooms never take one.
+@export var loop_percent := 25
+## Walls are drawn this many tiles thick around the floor.
+@export var wall_thickness := 2
+
+## Kind of an ordinary room: kind -> weight (combat, ambush, trap, rest).
+@export var room_kind_weights := {&"combat": 55, &"ambush": 15, &"trap": 20, &"rest": 10}
+@export var max_rest_rooms := 1
+## Chance (percent) that a combat room locks its doors until it is cleared
+## (ambush, mini-boss, boss and the chest room always do).
+@export var combat_lock_percent := 50
+## Enemies in a room, before the party bonus: kind -> [min, max].
+@export var enemies_per_room := {&"combat": [3, 5], &"ambush": [4, 6], &"trap": [2, 3], &"mini_boss": [2, 3]}
+## Extra enemies per extra player, in percent of the room's enemies.
+@export var party_extra_percent := 35
+## Enemy level relative to the party's: rank -> offset (the fighter matches
+## the players' level).
+@export var rank_level_offset := {&"grunt": -2, &"champion": 0, &"elite": 2, &"fighter": 0, &"boss": 3}
+
+## Spike traps in a trap room: how many rows of them, the frames of a cycle
+## and how many of those they are up.
+@export var trap_rows := Vector2i(2, 3)
+@export var trap_period := 120
+@export var trap_up_frames := 40
+
+## The enemies' level is kept between 1 and this.
+@export var max_enemy_level := 30
+
+
+## The theme's level with this number, or null.
+func level_data(number: int) -> DungeonLevel:
+	for l in levels:
+		if l.level == number:
+			return l
+	return null
