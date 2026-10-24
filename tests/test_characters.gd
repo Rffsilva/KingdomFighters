@@ -455,6 +455,11 @@ func _test_screen() -> void:
 	_check(made.name == "Bea" and made.appearance.sex == 1 and made.appearance.hair == 1
 		and made.appearance.skin == Appearance.DEFAULT_SKIN - 1 and made.appearance.hair_color == 9,
 		"the picked look is kept")
+	_check(made.level == 1 and screen._page == Screen.Page.SLOTS, "a new character stays at level 1, back on the slots")
+	var texts: Array = screen._body.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
+	_check(not "Level up" in texts and not "Edit gear" in texts, "no levelling up on the Kingdom screen")
+	# The level-up pages are kept for the Arena and the Dungeon.
+	screen._start_level(0)
 	var guard := 0
 	while guard < 500:
 		guard += 1

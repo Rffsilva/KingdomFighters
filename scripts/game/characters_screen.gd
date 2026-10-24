@@ -1,19 +1,16 @@
 extends Control
 ## The Kingdom screen: 3 character slots (CharacterRoster). An empty slot has
-## Create, a filled one Level up (or Edit gear at level 30) and Delete, and its
-## banner opens Kingdom mode for that character: their castle's courtyard
-## (courtyard.gd), whose gear chest changes their gear at any level. A new character starts at level 1 and
-## grows one level at a time: each level spends its stat points, then makes
-## the level's Skill offers (a Special every 3 levels, a Super every 5, an
-## Ultimate every 10: SkillOffers rolls 3, the player picks 1, or spends one
-## of the character's rerolls for 3 others). A level is saved once it's done;
-## leaving halfway drops that level, but its rolled offers and the rerolls
-## spent are kept, so coming back shows the same offers. Only Skills whose
-## requirements the character meets are offered; each offer card shows what
-## the Skill does and its star chart, and a side panel lists the Skills
-## learned so far. At level 30 (and from Edit gear afterwards) the player
-## picks the weapons and armor whose requirements they meet, within carry
-## capacity, and which learned Skills each weapon set equips.
+## Create (a name, then the character creator's looks), a filled one
+## Appearance and Delete, and its banner opens Kingdom mode for that
+## character: their castle's courtyard (courtyard.gd), whose gear chest
+## changes their gear. A new character starts at level 1 and doesn't level
+## up here (2026-10-24): levels will be earned in the Arena and the Dungeon.
+## The level-up pages are kept for then: each level spends its stat points,
+## then makes the level's Skill offers (a Special every 3 levels, a Super
+## every 5, an Ultimate every 10: SkillOffers rolls 3, the player picks 1, or
+## spends one of the character's rerolls for 3 others), and at level 30 the
+## gear pages pick the weapons, armor (within carry capacity) and each
+## weapon set's Skills.
 ## Gamepad: D-pad or left stick to move, A to pick, B to go back. Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
@@ -151,7 +148,7 @@ func _input(event: InputEvent) -> void:
 
 func _show_slots(focus_slot := -1) -> void:
 	_start_page(Page.SLOTS, "Kingdom")
-	_text("Up to %d characters. Each starts at level 1 and grows one level at a time, up to level %d. Pick a character's banner to enter the Kingdom with them." % [
+	_text("Up to %d characters. Each starts at level 1; levels (up to %d) will be earned in the Arena and the Dungeon. Pick a character's banner to enter the Kingdom with them: their gear chest is in the courtyard." % [
 		CharacterRoster.SLOTS, rules.max_level])
 	var first: Button = null
 	var focus: Button = null
@@ -186,10 +183,6 @@ func _show_slots(focus_slot := -1) -> void:
 		if c == null:
 			main = _button(buttons, "Create", func(): _show_name(slot))
 		else:
-			if c.level >= rules.max_level:
-				_button(buttons, "Edit gear", func(): _open_gear(slot))
-			else:
-				_button(buttons, "Level up", func(): _start_level(slot))
 			_button(buttons, "Appearance", func(): _show_look(slot))
 			_button(buttons, "Delete", func(): _show_delete(slot))
 		if first == null:
@@ -383,7 +376,9 @@ func _create() -> void:
 	roster.slots[_slot] = c
 	roster.save()
 	_look = null
-	_start_level(_slot)
+	# A new character starts at level 1: levels are earned in the Kingdom
+	# (the Arena and the Dungeon), not here.
+	_show_slots(_slot)
 
 
 func _show_delete(slot: int) -> void:
