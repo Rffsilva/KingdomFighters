@@ -149,30 +149,36 @@ func levels_past_first(s: FighterStats) -> int:
 	return clampi(s.level, 1, max_level) - 1
 
 
-## Base Health, levels and armor (Vestments and its hybrids).
+## Base Health, levels and armor (Vestments and its hybrids), times the
+## race and unit's Health.
 func max_health(s: FighterStats) -> int:
-	return s.max_health + health_per_level * levels_past_first(s) + s.armor_health()
+	return (s.max_health + health_per_level * levels_past_first(s) + s.armor_health()) * s.health_percent() / 100
 
 
+## Soldiers have no Mana.
 func max_mana(s: FighterStats) -> int:
-	return s.max_mana + mana_per_level * levels_past_first(s) + eff(s.intelligence) * mana_per_point / 1000
+	if not s.has_mana():
+		return 0
+	return (s.max_mana + mana_per_level * levels_past_first(s) + eff(s.intelligence) * mana_per_point / 1000) * s.mana_percent() / 100
 
 
 func max_stamina(s: FighterStats) -> int:
-	return s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.endurance) * stamina_per_point / 1000
+	return (s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.endurance) * stamina_per_point / 1000) * s.endurance_percent() / 100
 
 
 func mana_regen_milli_per_second(s: FighterStats) -> int:
-	return s.mana_regen_per_second * 1000 + eff(s.intelligence) * mana_regen_milli_per_point / 1000
+	if not s.has_mana():
+		return 0
+	return (s.mana_regen_per_second * 1000 + eff(s.intelligence) * mana_regen_milli_per_point / 1000) * s.mana_percent() / 100
 
 
 func stamina_regen_milli_per_second(s: FighterStats) -> int:
-	return s.stamina_regen_per_second * 1000 + eff(s.endurance) * stamina_regen_milli_per_point / 1000
+	return (s.stamina_regen_per_second * 1000 + eff(s.endurance) * stamina_regen_milli_per_point / 1000) * s.endurance_percent() / 100
 
 
 func carry_capacity(s: FighterStats) -> int:
 	return (base_carry_capacity + carry_capacity_per_level * levels_past_first(s)
-		+ eff(s.carry_weight) * carry_capacity_per_point / 1000)
+		+ eff(s.carry_weight) * carry_capacity_per_point / 1000) * s.carry_weight_percent() / 100
 
 
 ## Two hands' values combined (decided 2026-10-14): a stat-weighted average,

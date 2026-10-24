@@ -1,0 +1,49 @@
+class_name RaceData
+extends Resource
+## A race (docs/design/races.md): multipliers on top of the humans, who are
+## 100% on every stat and the frame of reference. Each stat is a percent of
+## what a human of the same level, stats and gear has. Unit types
+## (UnitData) stack on top of it. Which races are in budget is checked by
+## RaceBudget (data/races/budget.tres), listed in docs/content/race-charts.md.
+
+## The 8 stats of the race star chart, in chart order. Each has a
+## `<key>_percent` variable below.
+const STATS: Array[StringName] = [&"health", &"mana", &"endurance", &"spirit", &"damage", &"speed",
+	&"size", &"carry_weight"]
+const STAT_NAMES: Array[String] = ["Health", "Mana", "Endurance", "Spirit", "Damage", "Speed", "Size",
+	"Carry Weight"]
+
+@export var id: StringName
+@export var display_name: String
+@export_multiline var description := ""
+
+@export_group("Star chart (percent of a human)")
+## The amount of Health.
+@export var health_percent := 100
+## The amount of Mana and its regeneration.
+@export var mana_percent := 100
+## The amount of Stamina and its regeneration.
+@export var endurance_percent := 100
+## The Super gauge's capacity and how fast it fills.
+@export var spirit_percent := 100
+## Everything the race deals: attacks, Skills and projectiles.
+@export var damage_percent := 100
+## A multiplier on movement speed and action speed (on top of Dexterity).
+@export var speed_percent := 100
+## Body size: the hitbox, the drawn body and the reach of attacks and Skills.
+@export var size_percent := 100
+## A multiplier on carry capacity: how heavy an armor the race can carry.
+@export var carry_weight_percent := 100
+
+@export_group("Passive")
+## The race's one unique ability. Flavor, outside the budget (decided
+## 2026-10-24); the numbers it uses are below.
+@export var passive_name := ""
+@export_multiline var passive_text := ""
+## The dodge's distance, in percent (goblins' dash is 20% faster: 120).
+@export var dodge_distance_percent := 100
+
+
+## The percent of stat `key` (one of STATS).
+func percent_of(key: StringName) -> int:
+	return int(get(String(key) + "_percent"))

@@ -16,6 +16,13 @@ const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const TrainingMenu := preload("res://scripts/game/training_menu.gd")
 
+## The races and unit types the dummy can be (docs/design/races.md). The
+## first unit is a plain Fighter: no unit type.
+const RACES: Array[RaceData] = [preload("res://data/races/human.tres"), preload("res://data/races/goblin.tres")]
+const UNITS: Array[UnitData] = [null, preload("res://data/units/grunt.tres"),
+	preload("res://data/units/champion.tres"), preload("res://data/units/elite.tres")]
+const UNIT_NAMES := ["Fighter", "Grunt", "Champion", "Elite"]
+
 ## Standing still, attacking on a fixed interval (defense practice), or the
 ## full AI (the Brigand).
 enum DummyType { STANDING, INTERVAL, FULL_AI }
@@ -32,6 +39,9 @@ var menu: TrainingMenu
 # Training options, set from the menu.
 var dummy_type := DummyType.STANDING
 var dummy_rank := FighterStats.Rank.NORMAL
+## Indexes into RACES and UNITS.
+var dummy_race := 0
+var dummy_unit := 0
 var infinite_stamina := false
 var infinite_mana := false
 ## The Super gauge: empty or full at the start of each round (both
@@ -98,7 +108,8 @@ func reset() -> void:
 	var player: FighterStats = PLAYER.duplicate()
 	apply_loadout(player)
 	sim.add_fighter(player, Vector2i(-120, 0), 0)
-	var opponent: FighterStats = (BRIGAND if dummy_type == DummyType.FULL_AI else DUMMY).duplicate()
+	var opponent: FighterStats = (BRIGAND if dummy_type == DummyType.FULL_AI else DUMMY).with_race(
+		RACES[dummy_race], UNITS[dummy_unit])
 	if dummy_type != DummyType.FULL_AI:
 		opponent.ai_attack_interval = INTERVAL_TICKS if dummy_type == DummyType.INTERVAL else 0
 	sim.add_fighter(opponent, Vector2i(80, 0), 4)

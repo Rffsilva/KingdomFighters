@@ -39,7 +39,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		if f.action.kind == ActionData.Kind.DODGE:
 			var m := w.medium_attack
 			if (f.ai_dash_attack and m and sim.in_dash_attack_window(f)
-					and gap <= reach_of(m, f.stats.body_radius) and _affordable(sim, f, m)):
+					and gap <= reach_of(m, f.stats.radius(), f.stats.size_percent()) and _affordable(sim, f, m)):
 				f.ai_dash_attack = false
 				f.ai_mode = Mode.ATTACK
 				_press(sim, input, m, f, toward)
@@ -88,7 +88,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			f.ai_defend_serial = t.action_serial
 			# A Super is invulnerable during SF: a reversal through the attack.
 			var close := _super(sim, f, false)
-			var reversal := close if close and gap <= reach_of(close, f.stats.body_radius) else _super(sim, f, true)
+			var reversal := close if close and gap <= reach_of(close, f.stats.radius(), f.stats.size_percent()) else _super(sim, f, true)
 			if reversal and sim.roll_percent() < p.super_reversal_percent:
 				f.ai_mode = Mode.SUPER
 				_press(sim, input, reversal, f, toward)
@@ -155,9 +155,9 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# reach, dodge, then dash attack.
 	if f.ai_intent == null:
 		f.ai_intent = _pick_attack(sim, w, p)
-		if (f.ai_intent and f.stats.dodge and w.medium_attack and gap > dash_in_reach(f, w) / 2
+		if (f.ai_intent and f.stats.usable_dodge() and w.medium_attack and gap > dash_in_reach(f, w) / 2
 				and sim.roll_percent() < p.dash_in_percent):
-			f.ai_intent = f.stats.dodge
+			f.ai_intent = f.stats.usable_dodge()
 	var a := f.ai_intent
 	if a == null:
 		f.ai_mode = Mode.IDLE
@@ -171,7 +171,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			f.ai_mode = Mode.DASH_IN
 			f.ai_dash_attack = true
 		return input
-	if gap > reach_of(a, f.stats.body_radius) - p.reach_margin:
+	if gap > reach_of(a, f.stats.radius(), f.stats.size_percent()) - p.reach_margin:
 		f.ai_mode = Mode.APPROACH
 		input.move_dir = toward
 		return input
@@ -192,14 +192,14 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 ## for one that fires a projectile (e.g. a Wand's heavy), how far the
 ## projectile flies, even when it also has a melee hitbox. A step-in attack
 ## (stop_in_range) adds its step.
-static func reach_of(a: ActionData, body_radius := 0) -> int:
+static func reach_of(a: ActionData, body_radius := 0, size_percent := 100) -> int:
 	if a.projectile:
 		var shot := a.projectile
 		return shot.spawn_distance + shot.radius + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
 	if a.reach > 0:
-		return a.reach + (maxi(a.move_distance, 0) if a.stop_in_range else 0)
+		return a.reach * size_percent / 100 + (maxi(a.move_distance, 0) if a.stop_in_range else 0)
 	if a.area_radius > 0:
-		return a.area_radius - body_radius
+		return a.area_radius * size_percent / 100 - body_radius
 	return 0
 
 
@@ -217,7 +217,7 @@ static func _combo_special(sim: CombatSim, f: FighterState, t: FighterState, gap
 		return null
 	var picks: Array[ActionData] = []
 	for a in f.specials():
-		if (a and (a.damage > 0 or a.damage_percent > 0) and gap <= reach_of(a, f.stats.body_radius)
+		if (a and (a.damage > 0 or a.damage_percent > 0) and gap <= reach_of(a, f.stats.radius(), f.stats.size_percent())
 				and sim.can_start(f, a)):
 			picks.append(a)
 	if picks.is_empty():
@@ -230,7 +230,7 @@ static func _combo_special(sim: CombatSim, f: FighterState, t: FighterState, gap
 static func _hardest_link(sim: CombatSim, f: FighterState, t: FighterState, w: WeaponData, gap: int) -> ActionData:
 	var best: ActionData = null
 	for a in [w.light_attack, w.medium_attack, w.heavy_attack]:
-		if (a and a.startup < t.stun_ticks and gap <= reach_of(a, f.stats.body_radius)
+		if (a and a.startup < t.stun_ticks and gap <= reach_of(a, f.stats.radius(), f.stats.size_percent())
 				and _affordable(sim, f, a) and (best == null or a.damage_percent > best.damage_percent)):
 			best = a
 	return best
@@ -238,7 +238,7 @@ static func _hardest_link(sim: CombatSim, f: FighterState, t: FighterState, w: W
 
 ## How far a dash-in reaches: the dodge's distance plus the medium's reach.
 static func dash_in_reach(f: FighterState, w: WeaponData) -> int:
-	return f.stats.dodge.move_distance + reach_of(w.medium_attack, f.stats.body_radius)
+	return f.stats.usable_dodge().move_distance + reach_of(w.medium_attack, f.stats.radius(), f.stats.size_percent())
 
 
 ## Sets the button that starts `a`, and the direction to do it in.
@@ -292,14 +292,14 @@ static func _defend(sim: CombatSim, f: FighterState, input: SimInput, w: WeaponD
 		f.ai_mode = Mode.DEFEND
 		_press(sim, input, w.defense, f, Facing.NONE)
 		return true
-	if roll < p.parry_percent + p.dodge_percent and f.stats.dodge and _affordable(sim, f, f.stats.dodge):
+	if roll < p.parry_percent + p.dodge_percent and f.stats.usable_dodge() and _affordable(sim, f, f.stats.usable_dodge()):
 		f.ai_mode = Mode.DEFEND
 		# Sidestep: perpendicular to the target, to a random side. Planning a
 		# dash attack out of it: diagonally forward, to stay in its reach.
 		f.ai_dash_attack = sim.roll_percent() < p.dash_attack_percent
 		var step := 1 if f.ai_dash_attack else 2
 		var side := step if sim.roll_percent() < 50 else Facing.COUNT - step
-		_press(sim, input, f.stats.dodge, f, (toward + side) % Facing.COUNT)
+		_press(sim, input, f.stats.usable_dodge(), f, (toward + side) % Facing.COUNT)
 		return true
 	return false
 
@@ -313,7 +313,7 @@ static func _line_up(f: FighterState, t: FighterState, a: ActionData) -> int:
 	var v: Vector2i = Facing.VECTORS[Facing.from_offset(d.x, d.y)]
 	var aside := absi(d.x * v.y - d.y * v.x) / Facing.SCALE
 	# Half the touch distance: a fast shot moves in steps and can skip an edge.
-	if aside <= (a.projectile.radius + t.stats.body_radius) * CombatSim.UNITS_PER_PX / 2:
+	if aside <= (a.projectile.radius + t.stats.radius()) * CombatSim.UNITS_PER_PX / 2:
 		return Facing.NONE
 	# Close the smaller gap: across to the nearest line (straight or diagonal).
 	var ax := absi(d.x)
@@ -337,7 +337,7 @@ static func _incoming_projectile(sim: CombatSim, i: int) -> ProjectileState:
 		var d := f.pos - shot.pos
 		var ahead := (d.x * v.x + d.y * v.y) / Facing.SCALE
 		var aside := absi(d.x * v.y - d.y * v.x) / Facing.SCALE
-		var reach := (shot.action.projectile.radius + f.stats.body_radius) * CombatSim.UNITS_PER_PX
+		var reach := (shot.action.projectile.radius + f.stats.radius()) * CombatSim.UNITS_PER_PX
 		var per_tick := maxi(1, shot.action.projectile.speed * CombatSim.UNITS_PER_PX / CombatSim.TICKS_PER_SECOND)
 		if ahead > -reach and aside <= reach and (ahead - reach) / per_tick <= warning:
 			return shot
@@ -385,6 +385,6 @@ static func _pick_attack(sim: CombatSim, w: WeaponData, p: AiProfile) -> ActionD
 static func _fastest_in_range(sim: CombatSim, f: FighterState, w: WeaponData, gap: int) -> ActionData:
 	var best: ActionData
 	for a in _attacks(w):
-		if reach_of(a, f.stats.body_radius) >= gap and _affordable(sim, f, a) and (best == null or a.startup < best.startup):
+		if reach_of(a, f.stats.radius(), f.stats.size_percent()) >= gap and _affordable(sim, f, a) and (best == null or a.startup < best.startup):
 			best = a
 	return best

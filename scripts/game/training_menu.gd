@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## The Training Room menu. Esc or the gamepad's Menu button opens and closes
 ## it; the game is paused while it's open. Four tabs:
-## - Training: dummy type and rank, Stamina, Mana and Super gauge,
+## - Training: dummy type, race, unit and rank, Stamina, Mana and Super gauge,
 ##   hitboxes, frame-by-frame, reset.
 ## - Presets: ready-made characters (the training catalog's presets). Loading
 ##   one puts its whole loadout on the player and resets.
@@ -193,7 +193,18 @@ func _build_training_tab() -> Control:
 		func(i):
 			room.dummy_type = i
 			room.reset())
-	_add_choice(grid, "Dummy rank", RANKS, room.dummy_rank,
+	var races: Array[String] = []
+	for race in TrainingRoom.RACES:
+		races.append(race.display_name)
+	_add_choice(grid, "Dummy race", races, room.dummy_race,
+		func(i):
+			room.dummy_race = i
+			room.reset())
+	_add_choice(grid, "Dummy unit", TrainingRoom.UNIT_NAMES, room.dummy_unit,
+		func(i):
+			room.dummy_unit = i
+			room.reset())
+	_add_choice(grid, "Dummy rank (no unit)", RANKS, room.dummy_rank,
 		func(i):
 			room.dummy_rank = i
 			room.apply_options())
