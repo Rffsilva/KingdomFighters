@@ -1,0 +1,160 @@
+extends SceneTree
+## Headless tests for Kingdom mode's castle courtyard: walls in the sim, the
+## layout, walking without the fight kit, the training pen and its dummy, the
+## doors and the gear chest. Run with:
+##   godot --headless --path . --script res://tests/test_courtyard.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
+const Courtyard := preload("res://scripts/game/courtyard.gd")
+const Screen := preload("res://scripts/game/characters_screen.gd")
+const TEST_SAVE := "user://test_courtyard.json"
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_test_walls()
+	_test_layout()
+	_test_walking()
+	_test_equip_new()
+	_test_scene.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _walk(sim: CombatSim, dir: int, ticks: int, extra := "") -> void:
+	for k in ticks:
+		var input := SimInput.new()
+		input.move_dir = dir
+		if extra == "light" and k == 0:
+			input.light_attack = true
+		var inputs: Array[SimInput] = [input]
+		sim.step(inputs)
+
+
+## A wall stops a fighter at its side, whatever moves them, and they slide
+## along it.
+func _test_walls() -> void:
+	var config: SimConfig = CONFIG.duplicate()
+	config.walls = [Rect2i(100, -50, 40, 100)] as Array[Rect2i]
+	var sim := CombatSim.new(config)
+	sim.add_fighter(PLAYER.duplicate(), Vector2i(0, 0), 0)
+	_walk(sim, 0, 120)
+	var r := PLAYER.body_radius
+	_check(sim.fighters[0].pos.x == (100 - r) * CombatSim.UNITS_PER_PX, "walking into a wall stops at its side")
+	_walk(sim, 1, 120)
+	_check(sim.fighters[0].pos.y > 50 * CombatSim.UNITS_PER_PX, "walking diagonally slides along the wall")
+	_check(sim.fighters[0].pos.x <= (100 - r) * CombatSim.UNITS_PER_PX or sim.fighters[0].pos.y
+		>= (50 + r) * CombatSim.UNITS_PER_PX, "never inside the wall")
+	# No walls in the arena: nothing changes there.
+	_check(CONFIG.walls.is_empty(), "the arena has no walls")
+
+
+## Where the character starts, the dummy and the spots are open ground; the
+## pen's gate is wide enough to walk through.
+func _test_layout() -> void:
+	var r := PLAYER.body_radius
+	var walls := LAYOUT.walls()
+	for p in [LAYOUT.spawn, LAYOUT.spawn_chest, LAYOUT.dummy_spot]:
+		for w in walls:
+			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
+	_check(LAYOUT.in_pen(LAYOUT.dummy_spot), "the dummy stands in the pen")
+	_check(not LAYOUT.in_pen(LAYOUT.spawn), "the character starts outside the pen")
+	_check(LAYOUT.pen_gate_bottom - LAYOUT.pen_gate_top > 2 * r + 20, "the pen's gate fits a fighter")
+	var ids := []
+	for s in LAYOUT.spots():
+		ids.append(s.id)
+		var area: Rect2i = s.area
+		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
+	_check(ids == [&"arena", &"dungeon", &"chest"], "the Arena, the Dungeon and the gear chest can be used")
+	_check(LAYOUT.chest in walls and LAYOUT.keep_wall in walls, "the chest and the keep are solid")
+
+
+## Out of the pen only walking works; through the gate the fight kit does,
+## and the fence keeps the character out elsewhere.
+func _test_walking() -> void:
+	var c := CharacterSheet.new()
+	c.name = "Tess"
+	var sim := Courtyard.make_sim(c)
+	var start := sim.fighters[0].pos
+	var light := SimInput.new()
+	light.light_attack = true
+	light.dodge = true
+	light.special_x = true
+	light.move_dir = 2
+	var out := Courtyard.filter_input(light, false)
+	_check(out.move_dir == 2 and not out.light_attack and not out.dodge and not out.special_x,
+		"out of the pen only walking reaches the sim")
+	_check(Courtyard.filter_input(light, true) == light, "inside the pen everything does")
+	var inputs: Array[SimInput] = [Courtyard.filter_input(light, false)]
+	sim.step(inputs)
+	_check(sim.fighters[0].status != FighterState.Status.ACTION and sim.fighters[0].pos != start,
+		"pressing attack out of the pen just walks")
+	# Below the pen, walking north runs into the fence.
+	sim.fighters[0].pos = Vector2i(300, 395) * CombatSim.UNITS_PER_PX
+	_walk(sim, 6, 120)
+	_check(not LAYOUT.in_pen(sim.fighters[0].pos / CombatSim.UNITS_PER_PX), "the fence keeps the character out")
+	# Through the gate: inside the pen.
+	sim.fighters[0].pos = Vector2i(LAYOUT.pen.position.x - 60, (LAYOUT.pen_gate_top + LAYOUT.pen_gate_bottom) / 2) \
+		* CombatSim.UNITS_PER_PX
+	_walk(sim, 0, 60)
+	_check(LAYOUT.in_pen(sim.fighters[0].pos / CombatSim.UNITS_PER_PX), "the gate lets the character in")
+	# The dummy stands still and stays in the pen when hit.
+	_check(sim.fighters[1].stats.ai_attack_interval == 0 and sim.fighters[1].stats.ai == null,
+		"the pen's dummy stands still")
+
+
+## A Skill learned after the sets' Skills were picked fills an empty slot.
+func _test_equip_new() -> void:
+	var c := CharacterSheet.new()
+	var a: ActionData = load("res://data/specials/fireball.tres")
+	c.equip_new(a, CharacterSheet.Kind.SPECIAL)
+	_check(not a in c.set_skills, "nothing changes before the Skills are picked")
+	c.skills_chosen = true
+	c.set_skills[0] = load("res://data/specials/dragon_punch.tres")
+	c.equip_new(a, CharacterSheet.Kind.SPECIAL)
+	_check(c.set_skills[1] == a, "the new Special takes the first empty Special slot")
+
+
+## The scene: the HUD shows only in the pen, the doors are coming soon.
+func _test_scene() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	var c := CharacterSheet.new()
+	c.name = "Ivo"
+	c.level = 4
+	roster.slots[1] = c
+	roster.save()
+	Courtyard.roster_path = TEST_SAVE
+	Screen.courtyard_slot = 1
+	var yard = load("res://scenes/courtyard.tscn").instantiate()
+	root.add_child(yard)
+	_check(yard.character != null and yard.character.name == "Ivo", "the courtyard has the slot's character")
+	_check(yard.sim.fighters.size() == 2, "the character and the dummy")
+	yard._physics_process(1.0 / 60.0)
+	_check(not yard.in_pen and not yard.view.show_hud, "no fight HUD out of the pen")
+	yard.sim.fighters[0].pos = LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX - Vector2i(80, 0) * CombatSim.UNITS_PER_PX
+	yard._physics_process(1.0 / 60.0)
+	_check(yard.in_pen and yard.view.show_hud, "the fight HUD in the pen")
+	yard.sim.fighters[0].pos = LAYOUT.door_spot(LAYOUT.arena_door_x).get_center() * CombatSim.UNITS_PER_PX
+	yard._physics_process(1.0 / 60.0)
+	_check(yard.spot.get("id") == &"arena", "standing at the Arena's door")
+	yard.use_spot(&"arena")
+	_check(yard.message == "The Arena is coming soon.", "the Arena is coming soon")
+	yard.use_spot(&"dungeon")
+	_check(yard.message == "The Dungeon is coming soon.", "the Dungeon is coming soon")
+	yard.queue_free()
+	Screen.courtyard_slot = -1
+	Courtyard.roster_path = CharacterRoster.SAVE_PATH
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	if _failures.is_empty():
+		print("test_courtyard: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: ", f)
+		quit(1)

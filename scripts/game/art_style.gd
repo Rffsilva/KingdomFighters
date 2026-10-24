@@ -100,6 +100,25 @@ extends Resource
 @export var tint_startup := Color("fff1d6")
 @export var tint_recovery := Color("dcd8e2")
 
+@export_group("Castle courtyard")
+## The keep's wall and the well: lit faces, faces in shade, the mortar.
+@export var keep_light := Color("4a4252")
+@export var keep_stone := Color("3a3341")
+@export var keep_dark := Color("2a2430")
+## Wood: the pen's fence, the doors and the gear chest.
+@export var wood_light := Color("8a6444")
+@export var wood := Color("6b4a32")
+@export var wood_dark := Color("47301f")
+## Iron: the chest's bands, the portcullis, torch brackets.
+@export var iron := Color("5a5c66")
+## The pen's packed earth, moss between the stones and the well's water.
+@export var dirt := Color("4b3c2d")
+@export var dirt_dark := Color("3d3125")
+@export var moss := Color("3d4a2e")
+@export var water := Color("1d3247")
+## The keep's banners.
+@export var banner := Color("8c2a2e")
+
 @export_group("Type")
 ## Titles, names, big numbers. Body text keeps the engine's default font.
 @export var title_font: Font

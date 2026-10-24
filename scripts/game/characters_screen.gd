@@ -1,8 +1,8 @@
 extends Control
 ## The Kingdom screen: 3 character slots (CharacterRoster). An empty slot has
 ## Create, a filled one Level up (or Edit gear at level 30) and Delete, and its
-## banner opens Kingdom mode for that character (Arena and Dungeon, both
-## coming soon). A new character starts at level 1 and
+## banner opens Kingdom mode for that character: their castle's courtyard
+## (courtyard.gd), whose gear chest opens their gear here at any level. A new character starts at level 1 and
 ## grows one level at a time: each level spends its stat points, then makes
 ## the level's Skill offers (a Special every 3 levels, a Super every 5, an
 ## Ultimate every 10: SkillOffers rolls 3, the player picks 1, or spends one
@@ -27,7 +27,7 @@ const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
 
-enum Page { SLOTS, NAME, LOOK, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE, KINGDOM }
+enum Page { SLOTS, NAME, LOOK, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
 
 ## The panel's size, and with the side panel of learned Skills.
 const BOX_SIZE := Vector2(860, 660)
@@ -37,8 +37,19 @@ const SIDE_WIDTH := 330
 ## view's vertical squash (as in the arena).
 const PREVIEW_ZOOM := 2.8
 const PREVIEW_Y_SCALE := 0.8
-## Kingdom mode's entries, none built yet.
-const KINGDOM_MODES: Array[String] = ["Arena", "Dungeon"]
+## Kingdom mode: the castle courtyard.
+const COURTYARD := "res://scenes/courtyard.tscn"
+
+## The courtyard's character (a slot), where they appear in it (&"" at the
+## spawn point, &"chest" by the gear chest), and whether this screen was
+## opened from the courtyard's chest: it then opens on that character's gear
+## and goes back to the courtyard after.
+static var courtyard_slot := -1
+static var courtyard_spawn := &""
+static var gear_from_courtyard := false
+
+## Changes scene (to the courtyard); tests swap it to stay on this screen.
+var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 
 var roster := CharacterRoster.new()
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
@@ -117,7 +128,11 @@ func _ready() -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 12)
 	scroll.add_child(_body)
-	_show_slots()
+	if gear_from_courtyard and courtyard_slot >= 0 and roster.slots[courtyard_slot] != null:
+		_open_gear(courtyard_slot)
+	else:
+		gear_from_courtyard = false
+		_show_slots(courtyard_slot)
 
 
 func _input(event: InputEvent) -> void:
@@ -133,9 +148,9 @@ func _input(event: InputEvent) -> void:
 				_show_name(_slot, _new_name)
 			else:
 				_show_slots(_slot)
-		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS, Page.KINGDOM:
+		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS:
 			# Gear changes are saved only by the Skills page's Save.
-			_show_slots(_slot)
+			_leave_gear()
 		_:
 			# Leaving a level halfway drops it: nothing is saved.
 			_show_slots()
@@ -170,7 +185,7 @@ func _show_slots(focus_slot := -1) -> void:
 			row.add_child(info)
 		else:
 			# The banner: picking it enters Kingdom mode with this character.
-			main = _button(row, _summary(c), func(): _show_kingdom(slot))
+			main = _button(row, _summary(c), func(): _enter_courtyard(slot))
 			main.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			main.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -195,28 +210,22 @@ func _show_slots(focus_slot := -1) -> void:
 	(focus if focus else first if first else back).grab_focus()
 
 
-## Kingdom mode for the character in `slot`: Arena and Dungeon, both coming
-## soon for now.
-func _show_kingdom(slot: int) -> void:
-	_slot = slot
-	var c: CharacterSheet = roster.slots[slot]
-	_start_page(Page.KINGDOM, "Kingdom: %s" % c.name)
-	_text("%s, level %d, stands ready at the castle gates." % [c.name, c.level])
-	# Made first so the buttons' lambdas capture it, moved under them below.
-	var note := _text("")
-	note.add_theme_color_override("font_color", STYLE.grace)
-	var first: Button = null
-	for mode in KINGDOM_MODES:
-		var b := _button(_body, "%s  (Coming soon)" % mode, func():
-			note.text = "%s is coming soon." % mode)
-		b.custom_minimum_size = Vector2(360, 56)
-		b.add_theme_font_size_override("font_size", 22)
-		b.add_theme_color_override("font_color", STYLE.staggered)
-		if first == null:
-			first = b
-	_body.move_child(note, -1)
-	_button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
-	first.grab_focus()
+## Kingdom mode with the character in `slot`: their castle's courtyard.
+func _enter_courtyard(slot: int) -> void:
+	courtyard_slot = slot
+	courtyard_spawn = &""
+	open_scene.call(COURTYARD)
+
+
+## Leaves the gear pages: back to the courtyard (by the chest) when they were
+## opened from it, else to the slots.
+func _leave_gear() -> void:
+	if gear_from_courtyard:
+		gear_from_courtyard = false
+		courtyard_spawn = &"chest"
+		open_scene.call(COURTYARD)
+	else:
+		_show_slots(_slot)
 
 
 func _show_name(slot: int, given := "") -> void:
@@ -615,6 +624,7 @@ func _picked(skill: ActionData) -> void:
 	var kind: CharacterSheet.Kind = _pending.pop_front()
 	if skill:
 		_draft.learned(kind).append(skill)
+		_draft.equip_new(skill, kind)
 	_next_offer()
 
 
@@ -873,8 +883,11 @@ static func _loadout_text(p: FighterStats) -> String:
 
 func _show_done() -> void:
 	_start_page(Page.DONE, "%s: level %d" % [_draft.name, _draft.level])
-	_text("%s reached level %d, their peak. Edit gear on their slot changes weapons, armor and Skills." % [
-		_draft.name, _draft.level])
+	if gear_from_courtyard:
+		_text("%s's gear is saved. The chest in the courtyard changes it again." % _draft.name)
+	else:
+		_text("%s reached level %d, their peak. Edit gear on their slot, or the chest in their courtyard, changes weapons, armor and Skills." % [
+			_draft.name, _draft.level])
 	_text(_summary(_draft))
 	var p := _draft.to_preset(CATALOG.presets, BASE)
 	_text(_loadout_text(p))
@@ -882,7 +895,7 @@ func _show_done() -> void:
 	for piece in p.armor():
 		worn.append(piece.display_name)
 	_text("Armor: " + (", ".join(worn) if not worn.is_empty() else "none"))
-	_button(_body, "Done", func(): _show_slots(_slot)).grab_focus()
+	_button(_body, "Done", _leave_gear).grab_focus()
 
 
 # --- Helpers ---

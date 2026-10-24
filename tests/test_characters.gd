@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless tests for the Characters (Kingdom) screen: Kingdom mode, Skill offers, level unlocks,
+## Headless tests for the Characters (Kingdom) screen: entering the courtyard, Skill offers, level unlocks,
 ## saving the slots, gear (weapon requirements, armor tiers, each set's
 ## Skills), Skill descriptions and charts, and a whole level 1 to 30 run. Run with:
 ##   godot --headless --path . --script res://tests/test_characters.gd
@@ -613,18 +613,23 @@ func _test_kingdom(screen) -> void:
 	_check(banner != null, "a filled slot has a banner button")
 	if banner == null:
 		return
+	var opened := []
+	screen.open_scene = func(path): opened.append(path)
 	banner.pressed.emit()
-	_check(screen._page == Screen.Page.KINGDOM, "the banner enters Kingdom mode")
-	var texts: Array = screen._body.get_children().filter(func(n): return n is Button).map(
-		func(b: Button): return b.text)
-	_check("Arena  (Coming soon)" in texts and "Dungeon  (Coming soon)" in texts,
-		"Kingdom mode has Arena and Dungeon, coming soon")
-	for b in screen._body.get_children():
-		if b is Button and b.text.begins_with("Arena"):
-			b.pressed.emit()
-	var notes: Array = screen._body.get_children().filter(func(n): return n is Label).map(
-		func(l: Label): return l.text)
-	_check("Arena is coming soon." in notes, "Arena says it's coming soon")
+	_check(opened == [Screen.COURTYARD] and Screen.courtyard_slot == 0 and Screen.courtyard_spawn == &"",
+		"the banner enters the courtyard with that character")
+	# The courtyard's chest opens the gear, and leaving it goes back there.
+	Screen.gear_from_courtyard = true
+	screen._open_gear(0)
+	_check(screen._page == Screen.Page.WEAPONS, "the chest opens the gear")
+	screen._leave_gear()
+	_check(opened.size() == 2 and opened[1] == Screen.COURTYARD and Screen.courtyard_spawn == &"chest"
+		and not Screen.gear_from_courtyard, "leaving the gear goes back to the courtyard, by the chest")
+	screen._open_gear(0)
+	screen._leave_gear()
+	_check(screen._page == Screen.Page.SLOTS and opened.size() == 2, "Edit gear on a slot goes back to the slots")
+	Screen.courtyard_slot = -1
+	Screen.courtyard_spawn = &""
 
 
 func _check(ok: bool, what: String) -> void:

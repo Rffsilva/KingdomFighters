@@ -214,6 +214,20 @@ func pick_skills_from(p: FighterStats) -> void:
 			set_skills[set * SET_SIZE + i] = list[i] if i < list.size() else null
 
 
+## A Skill just learned goes into the first empty slot of its kind (set 1,
+## then set 2) when the sets' Skills were picked (e.g. at the courtyard's
+## chest before level 30); else the automatic loadout equips it anyway.
+func equip_new(skill: ActionData, kind: Kind) -> void:
+	if not skills_chosen:
+		return
+	for set in 2:
+		for i in SET_SIZE:
+			var k := set * SET_SIZE + i
+			if SET_KINDS[i] == kind and set_skills[k] == null:
+				set_skills[k] = skill
+				return
+
+
 ## The preset whose share of Strength, Intelligence, Precision and Spirit
 ## overlaps this character's the most (the first one on a tie or with no
 ## combat stats).

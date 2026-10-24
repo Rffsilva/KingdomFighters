@@ -1,0 +1,387 @@
+extends RefCounted
+## Draws the castle courtyard (Kingdom mode) around the fighters: the ground
+## (flagstones, the pen's packed earth) on the view's floor, and the props
+## (the keep's wall with the Arena and Dungeon doors, the pen's fence, the
+## well and the gear chest), each drawn in depth order with the fighters.
+## Flat shaded, faceted shapes in the ArtStyle's colors, like the arena's
+## effects. Art only: where things stand is the CourtyardLayout.
+
+## How tall things stand, in screen pixels.
+const KEEP_HEIGHT := 104.0
+const TOWER_HEIGHT := 150.0
+const TOWER_WIDTH := 90
+const MERLON_WIDTH := 30.0
+const MERLON_HEIGHT := 20.0
+const DOOR_HEIGHT := 84.0
+const FENCE_HEIGHT := 40.0
+const RAIL_HEIGHTS := [16.0, 32.0]
+const POST_SIZE := 10
+const WELL_HEIGHT := 26.0
+const WELL_ROOF_HEIGHT := 78.0
+const CHEST_HEIGHT := 30.0
+const CHEST_LID := 10.0
+const SIGN_HEIGHT := 58.0
+## Flagstones, in courtyard pixels.
+const STONE_SIZE := 40
+const OUTLINE := 2.0
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+
+var layout: CourtyardLayout
+var style: ArtStyle
+## The ArenaView: its to_screen maps the courtyard onto the screen and its
+## sim's tick makes the torches flicker.
+var view: ArenaView
+## The spot to light up (the one the character stands at), or &"".
+var highlight := &""
+var _font: Font
+var _title_font: Font
+
+
+func _init(courtyard: CourtyardLayout, art: ArtStyle, arena_view: ArenaView) -> void:
+	layout = courtyard
+	style = art
+	view = arena_view
+	_font = ThemeDB.fallback_font
+	_title_font = style.title_font if style.title_font else _font
+
+
+## Courtyard pixels to screen.
+func at(p: Vector2) -> Vector2:
+	return view.to_screen(Vector2i(p * CombatSim.UNITS_PER_PX))
+
+
+func _poly(canvas: CanvasItem, pts: PackedVector2Array, fill: Color, outline := OUTLINE) -> void:
+	canvas.draw_colored_polygon(pts, fill)
+	if outline > 0.0:
+		var closed := pts.duplicate()
+		closed.append(pts[0])
+		canvas.draw_polyline(closed, style.ink, outline)
+
+
+## A box standing on `ground` (courtyard pixels), `height` screen pixels
+## tall: its top and its face toward the camera.
+func _block(canvas: CanvasItem, ground: Rect2, height: float, top: Color, front: Color) -> void:
+	var up := Vector2(0, -height)
+	var a := at(ground.position)
+	var b := at(Vector2(ground.end.x, ground.position.y))
+	var c := at(ground.end)
+	var d := at(Vector2(ground.position.x, ground.end.y))
+	_poly(canvas, PackedVector2Array([d, c, c + up, d + up]), front)
+	_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), top)
+
+
+# --- Ground ---
+
+## Flagstones over the courtyard, moss between some, the pen's packed earth
+## and the keep's shadow. Drawn once on the floor's canvas.
+func draw_ground(canvas: CanvasItem) -> void:
+	var hw := view.sim.config.arena_half_width
+	var hh := view.sim.config.arena_half_height
+	var stones := [style.stone_dark, style.stone, style.stone_light]
+	var outline := Color(style.ink, 0.45)
+	var step := STONE_SIZE
+	for y in range(-hh, hh, step):
+		var shift := step / 2 if ((y + hh) / step) % 2 == 1 else 0
+		for xs in range(-hw - shift, hw, step):
+			var x := maxi(xs, -hw)
+			var x1 := mini(xs + step, hw)
+			var y1 := mini(y + step, hh)
+			var tile := PackedVector2Array([at(Vector2(x, y)), at(Vector2(x1, y)), at(Vector2(x1, y1)),
+				at(Vector2(x, y1))])
+			var pick := absi(xs * 73856093 ^ y * 19349663) % 11
+			var tone: Color = style.moss.lerp(style.stone, 0.6) if pick == 10 else stones[mini(pick, 2)]
+			canvas.draw_colored_polygon(tile, tone)
+			tile.append(tile[0])
+			canvas.draw_polyline(tile, outline, 1.5)
+	# The pen: packed earth, scuffed.
+	var pen := Rect2(layout.pen.grow(layout.fence_thickness))
+	canvas.draw_colored_polygon(_ground_rect(pen), style.dirt)
+	for k in 40:
+		var p := pen.position + Vector2(fmod(k * 97.0, pen.size.x), fmod(k * 61.0 + 13.0, pen.size.y))
+		var r := 4.0 + fmod(k * 7.0, 9.0)
+		canvas.draw_colored_polygon(_facet(at(p), r, k), style.dirt_dark)
+	# The keep's shadow on the ground in front of it.
+	var foot := float(layout.keep_wall.end.y)
+	for k in 4:
+		var band := Rect2(-hw, foot, hw * 2, 14 + k * 10)
+		canvas.draw_colored_polygon(_ground_rect(band), Color(style.ink, 0.12))
+	# Mist at the courtyard's sides and front.
+	var edge := [at(Vector2(-hw, foot)), at(Vector2(-hw, hh)), at(Vector2(hw, hh)), at(Vector2(hw, foot))]
+	for k in 4:
+		canvas.draw_polyline(PackedVector2Array(edge), Color(style.void_color, 0.35), 40.0 - k * 9.0)
+
+
+func _ground_rect(r: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([at(r.position), at(Vector2(r.end.x, r.position.y)), at(r.end),
+		at(Vector2(r.position.x, r.end.y))])
+
+
+## A small faceted blob around `c`, squashed like the ground.
+func _facet(c: Vector2, r: float, seed: int) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var sides := 5 + seed % 3
+	for k in sides:
+		var a := TAU * k / sides + seed
+		pts.append(c + Vector2(cos(a), sin(a) * 0.8) * r * (0.8 + fmod(seed * 0.37 + k * 0.53, 0.4)))
+	return pts
+
+
+# --- Props ---
+
+## Everything standing in the courtyard, for ArenaView.props.
+func props() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	out.append({"y": layout.keep_wall.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_keep})
+	out.append({"y": layout.well.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_well})
+	out.append({"y": layout.chest.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_chest})
+	for piece in fence_pieces():
+		out.append({"y": int(piece[1].y) * CombatSim.UNITS_PER_PX,
+			"draw": func(canvas): _draw_fence_piece(canvas, piece[0], piece[1])})
+	var sign_at := Vector2(layout.pen.position.x - layout.fence_thickness - 30, layout.pen_gate_top - 6)
+	out.append({"y": int(sign_at.y) * CombatSim.UNITS_PER_PX,
+		"draw": func(canvas): _draw_sign(canvas, sign_at)})
+	return out
+
+
+## The fence as pieces, each from one post to the next ([from, to], in
+## courtyard pixels), so each sorts in depth on its own.
+func fence_pieces() -> Array:
+	var out := []
+	var t := layout.fence_thickness / 2.0
+	var r := Rect2(layout.pen).grow(t)
+	var top := r.position.y
+	var bottom := r.end.y
+	var left := r.position.x
+	var right := r.end.x
+	for row in [top, bottom]:
+		_fence_line(out, Vector2(left, row), Vector2(right, row))
+	_fence_line(out, Vector2(right, top), Vector2(right, bottom))
+	_fence_line(out, Vector2(left, top), Vector2(left, layout.pen_gate_top))
+	_fence_line(out, Vector2(left, layout.pen_gate_bottom), Vector2(left, bottom))
+	return out
+
+
+func _fence_line(out: Array, from: Vector2, to: Vector2) -> void:
+	var count := maxi(1, roundi(from.distance_to(to) / layout.fence_post_step))
+	for k in count:
+		out.append([from.lerp(to, float(k) / count), from.lerp(to, float(k + 1) / count)])
+
+
+func _draw_fence_piece(canvas: CanvasItem, from: Vector2, to: Vector2) -> void:
+	for h in RAIL_HEIGHTS:
+		var up := Vector2(0, -h)
+		canvas.draw_line(at(from) + up, at(to) + up, style.ink, 7.0)
+		canvas.draw_line(at(from) + up, at(to) + up, style.wood, 4.0)
+	# Posts at both ends; the farther one first.
+	var ends := [from, to]
+	ends.sort_custom(func(a, b): return a.y < b.y)
+	for p in ends:
+		var s := POST_SIZE / 2.0
+		_block(canvas, Rect2(p - Vector2(s, s), Vector2(POST_SIZE, POST_SIZE)), FENCE_HEIGHT, style.wood_light,
+			style.wood_dark)
+
+
+## The sign by the pen's gate.
+func _draw_sign(canvas: CanvasItem, foot: Vector2) -> void:
+	var base := at(foot)
+	_block(canvas, Rect2(foot - Vector2(3, 3), Vector2(6, 6)), SIGN_HEIGHT, style.wood_light, style.wood_dark)
+	var board := Rect2(base + Vector2(-56, -SIGN_HEIGHT - 4), Vector2(112, 26))
+	_poly(canvas, PackedVector2Array([board.position, Vector2(board.end.x, board.position.y), board.end,
+		Vector2(board.position.x, board.end.y)]), style.wood)
+	_centered(canvas, board.get_center() + Vector2(0, 5), "TRAINING", 12, style.bone)
+
+
+func _centered(canvas: CanvasItem, center: Vector2, text: String, size: int, color: Color) -> void:
+	var width := _title_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	canvas.draw_string(_title_font, center - Vector2(width / 2.0, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		size, color)
+
+
+## The keep's wall across the back, corner towers, banners, and the Arena's
+## and Dungeon's doors with torches.
+func _draw_keep(canvas: CanvasItem) -> void:
+	var wall := Rect2(layout.keep_wall)
+	_block(canvas, wall, KEEP_HEIGHT, style.keep_light, style.keep_stone)
+	var foot_y := at(Vector2(0, wall.end.y)).y
+	var left := at(Vector2(wall.position.x, wall.end.y)).x
+	var right := at(Vector2(wall.end.x, wall.end.y)).x
+	# Stone courses on the face.
+	for k in range(1, 6):
+		var y := foot_y - k * KEEP_HEIGHT / 6.0
+		canvas.draw_line(Vector2(left, y), Vector2(right, y), style.keep_dark, 1.5)
+		var x := left + (24.0 if k % 2 == 0 else 0.0)
+		while x < right:
+			canvas.draw_line(Vector2(x, y), Vector2(x, y + KEEP_HEIGHT / 6.0), style.keep_dark, 1.5)
+			x += 48.0
+	# Merlons along the top.
+	var top := foot_y - KEEP_HEIGHT
+	var x0 := left + TOWER_WIDTH
+	while x0 + MERLON_WIDTH < right - TOWER_WIDTH:
+		var m := Rect2(x0, top - MERLON_HEIGHT, MERLON_WIDTH, MERLON_HEIGHT)
+		_poly(canvas, _rect(m), style.keep_stone)
+		x0 += MERLON_WIDTH * 2.0
+	for x in [-280.0, 0.0, 280.0]:
+		if absf(x - layout.arena_door_x) > 80 and absf(x - layout.dungeon_door_x) > 80:
+			_draw_banner(canvas, Vector2(at(Vector2(x, wall.end.y)).x, top + 14))
+	_draw_banner(canvas, Vector2(at(Vector2(-150, wall.end.y)).x, top + 14))
+	_draw_banner(canvas, Vector2(at(Vector2(150, wall.end.y)).x, top + 14))
+	_draw_door(canvas, layout.arena_door_x, "ARENA", false)
+	_draw_door(canvas, layout.dungeon_door_x, "DUNGEON", true)
+	for side in [left, right - TOWER_WIDTH]:
+		var tower := Rect2(side, foot_y - TOWER_HEIGHT, TOWER_WIDTH, TOWER_HEIGHT)
+		_poly(canvas, _rect(tower), style.keep_dark)
+		for k in 3:
+			_poly(canvas, _rect(Rect2(side + k * 34.0, tower.position.y - MERLON_HEIGHT, 22, MERLON_HEIGHT)),
+				style.keep_dark)
+		_poly(canvas, _rect(Rect2(tower.get_center() - Vector2(6, 30), Vector2(12, 34))), style.void_color)
+
+
+func _rect(r: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+
+
+func _draw_banner(canvas: CanvasItem, top_mid: Vector2) -> void:
+	var w := 26.0
+	var h := 58.0
+	var cloth := PackedVector2Array([top_mid + Vector2(-w / 2, 0), top_mid + Vector2(w / 2, 0),
+		top_mid + Vector2(w / 2, h), top_mid + Vector2(0, h - 10), top_mid + Vector2(-w / 2, h)])
+	_poly(canvas, cloth, style.banner)
+	var c := top_mid + Vector2(0, h * 0.42)
+	_poly(canvas, PackedVector2Array([c + Vector2(0, -9), c + Vector2(7, 0), c + Vector2(0, 9),
+		c + Vector2(-7, 0)]), style.grace, 1.0)
+	canvas.draw_line(top_mid + Vector2(-w / 2 - 4, 0), top_mid + Vector2(w / 2 + 4, 0), style.iron, 3.0)
+
+
+## A door in the keep's wall: an arch with a plaque over it. The Arena's
+## stands open on a sunlit sand floor, the Dungeon's on stairs going down
+## under a raised portcullis.
+func _draw_door(canvas: CanvasItem, x: int, label: String, dungeon: bool) -> void:
+	var foot := at(Vector2(x, layout.keep_wall.end.y))
+	var half := layout.door_width / 2.0 - 8.0
+	var arch := PackedVector2Array([foot + Vector2(-half, 0)])
+	var spring := DOOR_HEIGHT - half
+	for k in 7:
+		var a := PI + PI * k / 6.0
+		arch.append(foot + Vector2(cos(a) * half, -spring + sin(a) * half))
+	arch.append(foot + Vector2(half, 0))
+	var lit := highlight == (&"dungeon" if dungeon else &"arena")
+	# The frame of dressed stone, then the opening.
+	var frame := PackedVector2Array()
+	for p in arch:
+		frame.append(foot + (p - foot) * Vector2(1.16, 1.1))
+	_poly(canvas, frame, style.keep_light)
+	_poly(canvas, arch, style.void_color)
+	if dungeon:
+		for k in 4:
+			var y := foot.y - 4.0 - k * 9.0
+			var w := half * (0.9 - k * 0.16)
+			canvas.draw_line(Vector2(foot.x - w, y), Vector2(foot.x + w, y), style.keep_stone, 4.0)
+		# The portcullis, raised into the arch.
+		var gate_bottom := foot.y - DOOR_HEIGHT * 0.62
+		for k in range(-3, 4):
+			var gx := foot.x + k * half / 3.5
+			canvas.draw_line(Vector2(gx, foot.y - DOOR_HEIGHT + 4), Vector2(gx, gate_bottom), style.iron, 3.0)
+			canvas.draw_line(Vector2(gx, gate_bottom), Vector2(gx, gate_bottom + 6), style.iron, 2.0)
+		for k in 3:
+			var gy := gate_bottom - 6.0 - k * 10.0
+			canvas.draw_line(Vector2(foot.x - half + 4, gy), Vector2(foot.x + half - 4, gy), style.iron, 2.0)
+	else:
+		var sand := PackedVector2Array([foot + Vector2(-half, 0), foot + Vector2(half, 0),
+			foot + Vector2(half * 0.6, -26), foot + Vector2(-half * 0.6, -26)])
+		_poly(canvas, sand, style.grace_dark, 0.0)
+		canvas.draw_colored_polygon(arch, Color(style.grace, 0.12))
+		# Both doors swung open against the wall.
+		for side in [-1.0, 1.0]:
+			var hinge := foot + Vector2(side * half, 0)
+			var leaf := PackedVector2Array([hinge, hinge + Vector2(side * 18, 4), hinge + Vector2(side * 18, -spring + 4),
+				hinge + Vector2(0, -spring)])
+			_poly(canvas, leaf, style.wood)
+	if lit:
+		var glow := frame.duplicate()
+		glow.append(frame[0])
+		canvas.draw_polyline(glow, style.grace, 3.0)
+	# The plaque.
+	var plaque := Rect2(foot + Vector2(-58, -DOOR_HEIGHT - 34), Vector2(116, 24))
+	_poly(canvas, _rect(plaque), style.keep_dark)
+	canvas.draw_rect(plaque.grow(-3), style.grace_dark, false, 1.5)
+	_centered(canvas, plaque.get_center() + Vector2(0, 6), label, 16, style.grace if lit else style.bone)
+	# Torches either side.
+	for side in [-1.0, 1.0]:
+		_draw_torch(canvas, foot + Vector2(side * (half + 26), -DOOR_HEIGHT * 0.55), int(side * 7 + x))
+
+
+func _draw_torch(canvas: CanvasItem, at_point: Vector2, seed: int) -> void:
+	canvas.draw_line(at_point + Vector2(0, 14), at_point, style.iron, 4.0)
+	var t: int = view.sim.tick if view.sim else 0
+	var flicker := sin(t * 0.3 + seed) * 2.0
+	var flame := PackedVector2Array([at_point + Vector2(-6, 0), at_point + Vector2(-3, -10 - flicker),
+		at_point + Vector2(0, -20 - flicker), at_point + Vector2(4, -9), at_point + Vector2(6, 0)])
+	canvas.draw_circle(at_point - Vector2(0, 8), 18.0, Color(style.grace, 0.12))
+	_poly(canvas, flame, style.grace, 1.0)
+	canvas.draw_colored_polygon(PackedVector2Array([at_point + Vector2(-3, 0), at_point + Vector2(0, -10 - flicker),
+		at_point + Vector2(3, 0)]), style.grace_pale)
+
+
+## The well: a ring of stones, dark water, two posts and a little roof.
+func _draw_well(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.well)
+	var c := at(r.get_center())
+	var rx := r.size.x / 2.0
+	var ry := r.size.y / 2.0 * ArenaView.Y_SCALE
+	var up := Vector2(0, -WELL_HEIGHT)
+	var body := PackedVector2Array()
+	for k in 13:
+		var a := PI * k / 12.0
+		body.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	for k in 13:
+		var a := PI - PI * k / 12.0
+		body.append(c + up + Vector2(cos(a) * rx, sin(a) * ry))
+	_poly(canvas, body, style.keep_stone)
+	for k in range(1, 12, 2):
+		var a := PI * k / 12.0
+		var p := c + Vector2(cos(a) * rx, sin(a) * ry)
+		canvas.draw_line(p, p + up, style.keep_dark, 1.5)
+	var rim := PackedVector2Array()
+	var water := PackedVector2Array()
+	for k in 16:
+		var a := TAU * k / 16.0
+		rim.append(c + up + Vector2(cos(a) * rx, sin(a) * ry))
+		water.append(c + up + Vector2(cos(a) * rx * 0.72, sin(a) * ry * 0.72))
+	_poly(canvas, rim, style.keep_light)
+	_poly(canvas, water, style.water, 1.0)
+	# Posts and roof.
+	for side in [-1.0, 1.0]:
+		var foot := c + up + Vector2(side * rx * 0.86, 0)
+		canvas.draw_line(foot, foot - Vector2(0, WELL_ROOF_HEIGHT - WELL_HEIGHT), style.ink, 7.0)
+		canvas.draw_line(foot, foot - Vector2(0, WELL_ROOF_HEIGHT - WELL_HEIGHT), style.wood, 4.0)
+	var peak := c - Vector2(0, WELL_ROOF_HEIGHT + 22)
+	var eave := c.y - WELL_ROOF_HEIGHT
+	_poly(canvas, PackedVector2Array([Vector2(c.x - rx - 10, eave + 6), peak, Vector2(c.x + rx + 10, eave + 6)]),
+		style.wood_dark)
+	canvas.draw_line(Vector2(c.x - rx * 0.86, eave + 16), Vector2(c.x + rx * 0.86, eave + 16), style.wood_light, 3.0)
+
+
+## The gear chest: wood, iron bands and a golden lock, glowing while the
+## character stands at it.
+func _draw_chest(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.chest)
+	_block(canvas, r, CHEST_HEIGHT, style.wood_light, style.wood)
+	var front_left := at(Vector2(r.position.x, r.end.y))
+	var front_right := at(r.end)
+	var w := front_right.x - front_left.x
+	# The lid's seam, iron bands and lock.
+	var seam := front_left.y - CHEST_HEIGHT + CHEST_LID
+	canvas.draw_line(Vector2(front_left.x, seam), Vector2(front_right.x, seam), style.ink, 2.0)
+	for k in [0.2, 0.8]:
+		var x: float = front_left.x + w * k
+		canvas.draw_line(Vector2(x, front_left.y), Vector2(x, front_left.y - CHEST_HEIGHT), style.iron, 5.0)
+		var back := at(Vector2(r.position.x + r.size.x * k, r.position.y)) - Vector2(0, CHEST_HEIGHT)
+		canvas.draw_line(Vector2(x, front_left.y - CHEST_HEIGHT), back, style.iron, 5.0)
+	var lock := Vector2(front_left.x + w / 2, seam + 2)
+	_poly(canvas, PackedVector2Array([lock + Vector2(-6, -4), lock + Vector2(6, -4), lock + Vector2(6, 8),
+		lock + Vector2(-6, 8)]), style.grace, 1.5)
+	if highlight == &"chest":
+		var outline := PackedVector2Array([front_left, front_right, front_right - Vector2(0, CHEST_HEIGHT),
+			at(r.end - Vector2(0, r.size.y)) - Vector2(0, CHEST_HEIGHT),
+			at(r.position) - Vector2(0, CHEST_HEIGHT), front_left - Vector2(0, CHEST_HEIGHT), front_left])
+		canvas.draw_polyline(outline, style.grace, 2.5)

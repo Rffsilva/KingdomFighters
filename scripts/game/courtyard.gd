@@ -1,0 +1,230 @@
+extends Node2D
+## Kingdom mode: the character walks around their castle's courtyard. Out
+## here only walking works (the fight kit is put away); standing at a door
+## or the gear chest and pressing Use picks it: the Arena and the Dungeon
+## (both coming soon) and the chest (Edit gear on the Kingdom screen). Inside
+## the training pen's fence the whole fight kit works, against a training
+## dummy. The courtyard runs on the combat sim (its walls and fence are
+## SimConfig.walls), so walking and the pen feel exactly like a fight.
+## Esc (or the gamepad's Start, or the touch Menu button) goes back to the
+## Kingdom screen.
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const BASE: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const KINGDOM := "res://scenes/characters.tscn"
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+const TouchControls := preload("res://scripts/game/touch_controls.gd")
+const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
+const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
+## Ticks a message (e.g. "The Arena is coming soon") stays on screen.
+const MESSAGE_TICKS := 150
+## Where the characters are saved (tests use their own file).
+static var roster_path := CharacterRoster.SAVE_PATH
+
+var sim: CombatSim
+var view: ArenaView
+var bindings := InputBindings.new()
+var touch: TouchControls
+var character: CharacterSheet
+var painter: CourtyardPainter
+## The spot the character stands at (see CourtyardLayout.spots), or {}.
+var spot := {}
+var in_pen := false
+var message := ""
+var message_ticks := 0
+var _overlay := Node2D.new()
+var _font: Font
+var _title_font: Font
+
+
+func _ready() -> void:
+	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
+	TouchControls.fit_screen(get_tree().root)
+	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))
+	InputBindings.add_gamepad_ui_buttons()
+	bindings.load_saved()
+	_font = ThemeDB.fallback_font
+	_title_font = STYLE.title_font if STYLE.title_font else _font
+	var roster := CharacterRoster.new(roster_path)
+	roster.load_saved()
+	var slot := CharactersScreen.courtyard_slot
+	character = roster.slots[slot] if slot >= 0 and slot < roster.slots.size() else null
+	if character == null:
+		get_tree().change_scene_to_file.call_deferred(KINGDOM)
+		return
+	view = ArenaView.new()
+	view.bindings = bindings
+	view.show_hitboxes = false
+	view.plain_hud = true
+	add_child(view)
+	_overlay.draw.connect(_draw_overlay)
+	view.add_child(_overlay)
+	touch = TouchControls.new()
+	touch.bindings = bindings
+	touch.menu_pressed.connect(_leave)
+	add_child(touch)
+	start(CharactersScreen.courtyard_spawn)
+	CharactersScreen.courtyard_spawn = &""
+
+
+## Builds the courtyard's sim: the character at the spawn point (or by the
+## chest, `at` = &"chest") and the training dummy in the pen.
+func start(at := &"") -> void:
+	sim = make_sim(character, at)
+	view.sim = sim
+	touch.sim = sim
+	painter = CourtyardPainter.new(LAYOUT, STYLE, view)
+	view.floor_drawer = painter.draw_ground
+	view.props = painter.props()
+	view.clear_popups()
+
+
+## The courtyard's sim for `c`: the arena's rules with the courtyard's walls.
+static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
+	var config: SimConfig = CONFIG.duplicate()
+	config.walls = LAYOUT.walls()
+	var sim := CombatSim.new(config, randi())
+	var player := c.to_preset(CATALOG.presets, BASE)
+	sim.add_fighter(player, LAYOUT.spawn_chest if at == &"chest" else LAYOUT.spawn, 2)
+	var dummy: FighterStats = DUMMY.duplicate()
+	# Standing still: the pen is for trying the character's own moves.
+	dummy.ai_attack_interval = 0
+	sim.add_fighter(dummy, LAYOUT.dummy_spot, 3)
+	return sim
+
+
+## Out of the pen only walking reaches the sim; inside it, everything.
+static func filter_input(input: SimInput, inside_pen: bool) -> SimInput:
+	if inside_pen:
+		return input
+	var walk := SimInput.new()
+	walk.move_dir = input.move_dir
+	return walk
+
+
+## The character's feet, in pixels.
+func feet() -> Vector2i:
+	return sim.fighters[0].pos / CombatSim.UNITS_PER_PX
+
+
+## The spot whose area holds `p`, or {}.
+static func spot_at(p: Vector2i) -> Dictionary:
+	for s in LAYOUT.spots():
+		if (s.area as Rect2i).has_point(p):
+			return s
+	return {}
+
+
+func _physics_process(_delta: float) -> void:
+	if sim == null:
+		return
+	var state := bindings.poll()
+	var was_in_pen := in_pen
+	in_pen = LAYOUT.in_pen(feet())
+	if in_pen and not was_in_pen:
+		_say("Your fight kit is ready inside the pen.")
+	view.show_hud = in_pen
+	spot = {} if in_pen else spot_at(feet())
+	painter.highlight = spot.get("id", &"")
+	var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
+	if not spot.is_empty() and use:
+		use_spot(spot.id)
+	var inputs: Array[SimInput] = [filter_input(bindings.sim_input(state), in_pen)]
+	sim.step(inputs)
+	view.on_step(sim.events)
+	if message_ticks > 0:
+		message_ticks -= 1
+	_overlay.queue_redraw()
+
+
+## Uses a spot: the Arena and the Dungeon are coming soon, the chest opens
+## the character's gear on the Kingdom screen.
+func use_spot(id: StringName) -> void:
+	match id:
+		&"arena":
+			_say("The Arena is coming soon.")
+		&"dungeon":
+			_say("The Dungeon is coming soon.")
+		&"chest":
+			CharactersScreen.gear_from_courtyard = true
+			get_tree().change_scene_to_file(KINGDOM)
+
+
+func _say(text: String) -> void:
+	message = text
+	message_ticks = MESSAGE_TICKS
+
+
+func _input(event: InputEvent) -> void:
+	if ((event is InputEventKey and event.pressed and not event.echo
+			and event.physical_keycode == KEY_ESCAPE)
+			or (event is InputEventJoypadButton and event.pressed
+			and event.button_index == JOY_BUTTON_START)):
+		get_viewport().set_input_as_handled()
+		_leave()
+
+
+func _leave() -> void:
+	get_tree().change_scene_to_file(KINGDOM)
+
+
+func _use_names() -> String:
+	return "%s / Enter / %s" % [bindings.describe(InputBindings.Device.KEYBOARD, "light_attack"),
+		Gamepads.button_name(JOY_BUTTON_A)]
+
+
+## The character's name and level, what the spot they stand at does, the
+## last message and, out of the pen, the controls.
+func _draw_overlay() -> void:
+	if sim == null:
+		return
+	if not in_pen:
+		_overlay.draw_string(_title_font, Vector2(24, 40), character.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 26,
+			STYLE.grace)
+		_overlay.draw_string(_font, Vector2(24, 64), "Level %d   Castle courtyard" % character.level,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
+		_overlay.draw_string(_font, Vector2(24, 700),
+			"Walk: %s / stick    Use: %s    Back: Esc / %s" % [
+				_move_names(), _use_names(), Gamepads.button_name(JOY_BUTTON_START)],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(STYLE.bone, 0.75))
+	if not spot.is_empty():
+		var text := "%s   (%s)" % [_spot_text(spot.id), _use_names()]
+		# Under the character's feet, so it never leaves the screen at the doors.
+		var under := view.to_screen(sim.fighters[0].pos) + Vector2(0, 48)
+		_bubble(Vector2(clampf(under.x, 260, 1020), minf(under.y, 660)), text, STYLE.bone)
+	if message_ticks > 0:
+		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
+		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)
+
+
+func _spot_text(id: StringName) -> String:
+	match id:
+		&"arena":
+			return "Enter the Arena"
+		&"dungeon":
+			return "Descend into the Dungeon"
+		&"chest":
+			return "Open the gear chest"
+	return ""
+
+
+func _move_names() -> String:
+	var keys := PackedStringArray()
+	for action in ["move_up", "move_left", "move_down", "move_right"]:
+		keys.append(bindings.describe(InputBindings.Device.KEYBOARD, action))
+	return "".join(keys)
+
+
+## A line of text on a dark plate, centered on `center`.
+func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
+	var size := 18
+	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var rect := Rect2(center - Vector2(width / 2.0 + 14, 22), Vector2(width + 28, 34))
+	_overlay.draw_rect(rect, Color(STYLE.ink, 0.85 * alpha))
+	_overlay.draw_rect(rect, Color(STYLE.grace_dark, alpha), false, 2.0)
+	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
+		color)
