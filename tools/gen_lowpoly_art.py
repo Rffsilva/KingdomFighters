@@ -194,9 +194,9 @@ def main(groups):
         pass
     try:
         import weapons
-        names = [g for g in groups if g in weapons.WEAPONS] if groups else list(weapons.WEAPONS)
+        names = [g for g in groups if g in weapons.WEAPONS or g in weapons.GLOVES] if groups else list(weapons.WEAPONS) + list(weapons.GLOVES)
         if groups and "weapons" in groups:
-            names = list(weapons.WEAPONS)
+            names = list(weapons.WEAPONS) + list(weapons.GLOVES)
         jobs += weapon_jobs(names)
     except ImportError:
         pass

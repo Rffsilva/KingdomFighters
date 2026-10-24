@@ -398,24 +398,29 @@ def censer_head():
 
 
 def dawnfist_wraps():
-    """Cloth hand wraps worn over the fist: a wrist cuff, a wrapped fist block
-    with a knuckle plate, crossing bands, and a small golden button (a sun) on
-    the back of the hand. The hand closes over the top few pixels, so the
-    wraps start above the grip and swell to fist size."""
+    """Hand wraps, worn like a glove (not held: `GLOVES`, drawn over the arm
+    as arm.png): cloth round the forearm and over the whole fist, crossing
+    bands, a gold knuckle plate and a small golden button on the back of the
+    hand (the face toward the viewer, +y)."""
+    import human as H
     cloth, cloth_dark = IVORY, "#d6ccb6"
-    m = column([(4, 4.6, 4.4), (-4, 5.2, 4.9)], 7, cloth)
-    # The fist: a rounded block, a little wider than the hand.
-    m += sphere((0, 0, -8.5), (6.8, 6.0, 7.2), 8, 4, cloth)
-    # Crossing bands wound round the hand (slightly proud, alternate tones).
-    for k, z in enumerate((-3.5, -7, -10.5)):
-        m += column([(z + 1, 7.0, 6.2), (z - 1, 7.1, 6.3)], 8, cloth_dark if k % 2 == 0 else cloth) \
-            .rot("x", 12 if k % 2 == 0 else -12, about=(0, 0, z))
-    # Knuckle plate across the front of the fist.
-    m += box((0, 0, -14.5), (12.5, 8.6, 3.2), GOLD_DARK)
-    m += box((0, 0, -14.5), (11.0, 9.4, 1.4), GOLD)
-    # The golden button on the back of the hand, facing the viewer.
-    m += sphere((0, 5.6, -7.5), (3.4, 1.6, 3.4), 8, 3, GOLD_DARK)
-    m += sphere((0, 6.5, -7.5), (2.5, 1.3, 2.5), 8, 3, GOLD, glow=True)
+    z = H.FIST_Z
+    m = tube([(0, 0, -9.0), (0, 0.2, -17.6)], [4.9, 4.7], 7, cloth)
+    # Bands wound round the forearm, alternate tones.
+    for k, zz in enumerate((-10.6, -12.8, -15.0)):
+        m += column([(zz + 0.9, 5.3, 5.0), (zz - 0.9, 5.4, 5.1)], 7, cloth_dark if k % 2 == 0 else cloth) \
+            .rot("x", 10 if k % 2 == 0 else -10, about=(0, 0, zz))
+    # The fist, wrapped whole (a little proud of the bare one).
+    m += H.fist(cloth, 1.2)
+    # Crossing bands over the back of the fist.
+    for k, dz in enumerate((-2.4, 0.4, 2.8)):
+        m += box((0, 3.2, z + dz), (8.6, 4.8, 1.3), cloth_dark if k % 2 == 0 else cloth, top_scale=(0.95, 0.9)) \
+            .rot("z", 8 if k % 2 == 0 else -8, about=(0, 0, z + dz))
+    # A gold plate across the knuckles, and the button on the back of the hand.
+    m += box((0, 4.9, z - 3.2), (8.4, 1.6, 2.0), GOLD_DARK)
+    m += box((0, 5.4, z - 3.2), (7.4, 1.2, 1.2), GOLD)
+    m += sphere((0, 5.4, z + 0.8), (3.0, 1.5, 3.0), 8, 3, GOLD_DARK)
+    m += sphere((0, 6.2, z + 0.8), (2.2, 1.2, 2.2), 8, 3, GOLD, glow=True)
     return m
 
 
@@ -555,7 +560,6 @@ WEAPONS = {
     "sunward_seal": (sunward_seal, (44, 68), True),
     "penitent_lash": (penitent_lash, (12, 20), False),
     "censer_flail": (censer_flail, (12, 20), False),
-    "dawnfist_wraps": (dawnfist_wraps, (28, 30), False),
     "windreaper": (windreaper, (52, 112), False),
     "litany_scroll": (litany_scroll, (34, 44), True),
     "codex_of_ages": (codex_of_ages, (44, 40), True),
@@ -568,6 +572,10 @@ WEAPONS = {
 
 # Held like books (the rig's `books`): centered, upright, facing the viewer.
 BOOKS = ("litany_scroll", "codex_of_ages", "sunward_seal")
+
+# Worn like gloves, not held: drawn over the arm (arm.png, like an armor
+# piece's gloves), with no weapon.png.
+GLOVES = {"dawnfist_wraps": dawnfist_wraps}
 
 # Heads of dangling weapons (head.png, centered on the chain's end).
 HEADS = {"censer_flail": (censer_head, (30, 32))}
@@ -591,5 +599,11 @@ def _job(name):
                "head.png")
 
 
+def _glove_job(name):
+    import gen_lowpoly_art as G
+    import human as H
+    G.save(G.render_arm(GLOVES[name]() + H.base_arm().holdout()), "weapons", name, "arm.png")
+
+
 def jobs(names):
-    return [(_job, (n,)) for n in names]
+    return [(_job, (n,)) for n in names if n in WEAPONS] + [(_glove_job, (n,)) for n in names if n in GLOVES]

@@ -769,6 +769,11 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		_draw_layers(canvas, stem, Transform2D(angle, scale, 0.0, origin), -1.0, tint)
 	if s.gloves:
 		_draw_dye(canvas, stems[-1], Transform2D(angle, scale, 0.0, origin), -1.0, tint)
+	# Wraps and other weapons worn like gloves are drawn over the hand (their
+	# arm.png), not held.
+	if weapon and not weapon.is_shield:
+		_draw_layers(canvas, "%s/%s/arm" % [rig.weapon_folder, weapon.id], Transform2D(angle, scale, 0.0, origin),
+				-1.0, tint)
 
 	if weapon and weapon.id in rig.off_hand_held:
 		# A bow: centered on the hand, its stave across the aim, belly forward.
