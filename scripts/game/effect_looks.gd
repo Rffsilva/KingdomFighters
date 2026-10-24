@@ -21,8 +21,9 @@ const AREA_SHAPES := [&"shockwave", &"quake", &"spin", &"nova", &"vortex", &"fro
 ## Shapes a melee hit can flash in front of its user through AF (body
 ## Skills: a fist, an open palm, a kick's arc, a rising knee, a crashing
 ## head or shoulder) and the spells of tomes and scrolls at close range (a
-## rune flaring, a burst of glowing verses).
-const MELEE_SHAPES := [&"fist", &"palm", &"kick", &"knee", &"crash", &"sigil", &"verse"]
+## rune flaring, a burst of glowing verses) and a kris's frosted lunge (a
+## wavy ribbon of frost along the thrust).
+const MELEE_SHAPES := [&"fist", &"palm", &"kick", &"knee", &"crash", &"sigil", &"verse", &"frost_stab"]
 ## Shapes a parry or a block can be drawn as: plain (the ring, or the arc on
 ## the ground), the improved parry's yellow flash, the magic parry's purple
 ## bubble, the holy block's golden ward.

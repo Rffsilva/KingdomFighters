@@ -110,6 +110,7 @@ Melee weapon attacks reach a set **range by button**, in **body lengths** (a fig
 | Bows (Hunting Bow, Galewing Recurve) | Light, Medium, Heavy | 90, 135, 180 (and the arrow) | — | 90, 135, 180 |
 | Throwing Weapons (Kestrel Throwing Knives, Ironleaf Shuriken, Moonring Chakram; Nightfang Kunai's medium and heavy) | Light, Medium, Heavy | 90, 135, 180 (and the thrown blade) | — | 90, 135, 180 |
 | Nightfang Kunai | Light | 44 | 46 | 90 |
+| Rimeblood Kris | Heavy (the Rime Lunge) | 100 | 80 (the lunge) | 180 |
 | Catalyst | Light, Heavy | 90, 180 (and the bolt) | — | 90, 180 |
 | Catalyst | Medium | area radius 114 | — | 90 all around |
 | Codex of Ages | Medium | 135 (and the bolt) | — | 135 |
@@ -117,7 +118,7 @@ Melee weapon attacks reach a set **range by button**, in **body lengths** (a fig
 | Sunward Seal | Light, Heavy | 90, 180 (and the shot) | — | 90, 180 |
 | Sunward Seal | Medium | area radius 114 | — | 90 all around |
 | Wasp Hand Crossbow, Rimeblood Kris, Windreaper | Medium | 135 (and the shot) | — | 135 |
-| Bloodsand Axe, Colosseum Halberd, Dawnfist Wraps, Gloamfrost Spellblade, Litany Scroll, Sceptre of the Last Rite, Rimeblood Kris, Staff, Sunward Seal, Wand, Wasp Hand Crossbow | Heavy | 180 (and the shot) | — | 180 |
+| Bloodsand Axe, Colosseum Halberd, Dawnfist Wraps, Gloamfrost Spellblade, Litany Scroll, Sceptre of the Last Rite, Staff, Sunward Seal, Wand, Wasp Hand Crossbow | Heavy | 180 (and the shot) | — | 180 |
 | Windreaper | Heavy | 130 (and the wave) | 50 (its leap) | 180 |
 
 

@@ -1392,6 +1392,29 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 			draw_line(square[1], square[3], Color(colors[1], 0.6 * alpha), 1.5)
 			if since < 3:
 				_draw_star(c, 8.0 + 6.0 * t, 4, colors, alpha, tick)
+		&"frost_stab":
+			# A kris lunge: a wavy ribbon of frost following the blade's
+			# thrust out to the hitbox's reach, ice shards leaning back from
+			# its tip, a flash where it lands.
+			var from := feet - Vector2(0, RIG.shoulder_height - 2.0) + along * float(f.stats.body_radius)
+			var length := (front - float(f.stats.body_radius)) * (0.5 + 0.5 * t)
+			var tip := from + along * length
+			var wave := PackedVector2Array()
+			for k in 13:
+				var u := k / 12.0
+				wave.append(from + along * length * u + side * sin(u * TAU * 1.5 + tick * 0.4) * 5.0 * (1.0 - u * 0.5))
+			draw_polyline(wave, Color(STYLE.ink, 0.6 * alpha), 5.0)
+			draw_polyline(wave, Color(colors[0], alpha), 3.0)
+			draw_polyline(wave, Color(colors[1], 0.9 * alpha), 1.2)
+			for k in 4:
+				var lane := side * (k - 1.5) * 7.0
+				var base := tip - along * (6.0 + 5.0 * k) + lane
+				var shard := PackedVector2Array([base + along * (14.0 - 2.0 * k), base + side * 2.5, base - side * 2.5])
+				draw_colored_polygon(shard, Color(colors[1], alpha))
+				draw_polyline(PackedVector2Array([shard[0], shard[1], shard[2], shard[0]]), Color(STYLE.ink, 0.7 * alpha), 1.2)
+			_facet(tip, 9.0 + 5.0 * t, Color(colors[0], 0.3 * alpha))
+			if since < 3:
+				_draw_star(tip, 10.0 + 6.0 * t, 6, colors, alpha, tick)
 		&"verse":
 			# Lines of glowing script streaking out from the scroll across the
 			# hit's width, flaring where they land.

@@ -108,7 +108,7 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Moonring Chakram | 14 | 9 | 16 | 8 | 6 | 9 | 16 | 18 | **96** | — |
 | Nightfang Kunai | 20 | 5 | 16 | 10 | 4 | 10 | 14 | 16 | **95** | — |
 | Penitent's Lash | 10 | 6 | 16 | 8 | 10 | 8 | 19 | 12 | **88** | — |
-| Rimeblood Kris | 10 | 7 | 14 | 11 | 6 | 12 | 15 | 7 | **82** | — |
+| Rimeblood Kris | 10 | 5 | 14 | 11 | 6 | 12 | 15 | 7 | **80** | — |
 | Round Shield | 10 | 3 | 15 | 10 | 10 | 9 | 18 | 16 | **92** | — |
 | Sceptre of the Last Rite | 17 | 7 | 16 | 8 | 4 | 8 | 12 | 10 | **81** | — |
 | Staff | 16 | 7 | 15 | 8 | 8 | 8 | 12 | 8 | **82** | — |
