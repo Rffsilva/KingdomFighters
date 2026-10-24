@@ -22,6 +22,7 @@ func _init() -> void:
 	_test_walls()
 	_test_sim_walls()
 	_test_party()
+	_test_races()
 	_test_samples()
 	if _failures.is_empty():
 		print("test_dungeons: all passed")
@@ -340,6 +341,20 @@ func _test_party() -> void:
 		_check(s.level <= THEME.max_enemy_level, "levels capped")
 	for s in low.spawns:
 		_check(s.level >= 1, "levels floored at 1")
+
+
+## The theme's race and the ranks its levels use exist in the Races data
+## (data/races/<race>.tres, data/units/<rank>.tres); bosses are not built yet.
+func _test_races() -> void:
+	_check(ResourceLoader.exists("res://data/races/%s.tres" % THEME.race), "the theme's race exists")
+	for lvl in THEME.levels:
+		var ranks: Array = lvl.rank_weights.keys()
+		ranks.append(lvl.end_rank)
+		if lvl.mini_boss_rank != &"":
+			ranks.append(lvl.mini_boss_rank)
+		for rank in ranks:
+			var unit: UnitData = load("res://data/units/%s.tres" % rank) if ResourceLoader.exists("res://data/units/%s.tres" % rank) else null
+			_check(unit != null and unit.id == rank, "level %d's rank %s is a unit type" % [lvl.level, rank])
 
 
 ## The sample dungeons in data/dungeons/samples are what the generator makes

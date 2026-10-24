@@ -5,7 +5,7 @@ Procedurally generated maps where the party fights from the **start room** to th
 Add maps and themes with the **create-dungeon** skill (`.claude/skills/create-dungeon/SKILL.md`).
 
 ## Levels (decided 2026-10-24)
-Each dungeon theme has 4 difficulty levels. The first theme is the **Crypt**, full of **goblins** (the Races work adds `goblin_grunt` and the other units; the generator only names them).
+Each dungeon theme has 4 difficulty levels. The first theme is the **Crypt**, full of **goblins** (see [races.md](races.md): the race is `data/races/goblin.tres`, a rank is a unit type in `data/units/`).
 
 | Level | Rooms hold | At the end | Extras |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Each dungeon theme has 4 difficulty levels. The first theme is the **Crypt**, fu
 | 3 | Grunts, Champions and Elites | A **Fighter** at the players' level | 1 mini-boss (an Elite), 1 gate |
 | 4 | As level 3 | A Fighter, and an **optional boss room** off the chest room: a random boss of the race | 2 mini-bosses, 2 gates |
 
-Unit ids are `<race>_<rank>` (`goblin_grunt`); the boss room's boss is drawn from the theme's `bosses` (**placeholders**: `goblin_warlord`, `goblin_hexmaster`, `goblin_bomb_king`; the Races thread decides the real ones). Enemy levels follow the party's level plus an offset per rank (**Proposed**: grunt -2, champion 0, elite +2, fighter 0, boss +3, kept between 1 and 30).
+A spawn's `rank` is a unit type id (`grunt`, `champion`, `elite`, `fighter`, `boss`) and its `unit` is `<race>_<rank>` (`goblin_grunt`). Bosses of a race aren't built yet, so the boss room's boss is drawn from the theme's `bosses` (**placeholders**: `goblin_warlord`, `goblin_hexmaster`, `goblin_bomb_king`; replace them when the goblin bosses exist). Enemy levels follow the party's level plus an offset per rank (**Proposed**: grunt -2, champion 0, elite +2, fighter 0, boss +3, kept between 1 and 30).
 
 ## The map
 - **Rooms on a lattice** (**Proposed** numbers): a 4 × 3 lattice of 22 × 18 tile cells, one room per cell (9 × 7 to 16 × 12 tiles), 8 to 12 rooms (a level 4's boss room is one more), 64 px tiles, so a map is 88 × 54 tiles. Corridors are 3 tiles wide and bend once, between touching cells. The tree grows from the start room in the left column; the chest room is the deepest leaf on a main path of at least 5 rooms; the rest are side rooms and dead ends. 25% of touching, unlinked rooms get a **loop** corridor (never the start, chest or boss room).
@@ -36,4 +36,4 @@ Unit ids are `<race>_<rank>` (`goblin_grunt`); the boss room's boss is drawn fro
 ![Crypt level 4, seed 7](../screenshots/dungeons/crypt_4_seed7.png)
 
 ## Not built yet
-Playing the dungeon, the other themes (caves, flooded ruins, frozen keep: each needs its race), the real units, the boss room's reward, the chests' loot, floor traps' damage, minimap drawing and a daily seed.
+Playing the dungeon, the other themes (caves, flooded ruins, frozen keep: each needs its race), the goblin bosses (placeholders now), the boss room's reward, the chests' loot, floor traps' damage, minimap drawing and a daily seed.
