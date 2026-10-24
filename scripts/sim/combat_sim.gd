@@ -982,16 +982,29 @@ func _move_projectiles() -> void:
 			p.cooldown -= 1
 
 
-## Removes projectiles that hit something, ran out of time or left the arena.
+## Removes projectiles that hit something, ran out of time, left the arena or
+## have nobody left to hit (their attack's melee hitbox hit every target, so
+## they would only fly on through, replaying the hit).
 func _expire_projectiles() -> void:
 	var hw := config.arena_half_width * UNITS_PER_PX
 	var hh := config.arena_half_height * UNITS_PER_PX
 	var kept: Array[ProjectileState] = []
 	for p in projectiles:
 		p.ticks_left -= 1
-		if p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh:
+		if (p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh
+				and _projectile_has_targets(p)):
 			kept.append(p)
 	projectiles = kept
+
+
+## False once every fighter a projectile could hit was passed through because
+## its attack's melee hitbox already hit them.
+func _projectile_has_targets(p: ProjectileState) -> bool:
+	for j in fighters.size():
+		var t := fighters[j]
+		if j != p.owner and t.status != FighterState.Status.KO and not t.stats.replica and not p.ignored.has(j):
+			return true
+	return false
 
 
 func projectile_touches(p: ProjectileState, t: FighterState) -> bool:
