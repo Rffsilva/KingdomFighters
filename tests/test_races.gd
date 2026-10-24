@@ -1,0 +1,484 @@
+extends SceneTree
+## Headless tests for races and unit types: the multipliers, the budget that
+## keeps races in check, what a Grunt, Champion or Elite can do. Run with:
+##   godot --headless --path . --script res://tests/test_races.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
+const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
+const SPEAR: WeaponData = preload("res://data/weapons/spear/spear.tres")
+const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
+const BARBARIAN: FighterStats = preload("res://data/presets/barbarian.tres")
+const HUMAN: RaceData = preload("res://data/races/human.tres")
+const GOBLIN: RaceData = preload("res://data/races/goblin.tres")
+const BUDGET: RaceBudget = preload("res://data/races/budget.tres")
+const FIGHTER: UnitData = preload("res://data/units/fighter.tres")
+const GRUNT: UnitData = preload("res://data/units/grunt.tres")
+const CHAMPION: UnitData = preload("res://data/units/champion.tres")
+const ELITE: UnitData = preload("res://data/units/elite.tres")
+
+var _failures: Array[String] = []
+var _rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+
+
+func _init() -> void:
+	_test_humans_are_the_frame_of_reference()
+	_test_every_race_is_in_budget()
+	_test_budget_rejects_unbalanced_races()
+	_test_goblin_chart()
+	_test_units_stack_inside_the_race()
+	_test_resources()
+	_test_damage()
+	_test_speed()
+	_test_dodge_passive()
+	_test_reach_follows_size()
+	_test_humans_keep_their_reach()
+	_test_grunt_limits()
+	_test_champion_limits()
+	_test_elite_limits()
+	_test_poise_by_unit()
+	_test_soldiers_have_no_mana_or_gauge()
+	_test_spirit_scales_the_gauge()
+	_test_ai_soldiers_stay_in_their_limits()
+	_test_determinism()
+	if _failures.is_empty():
+		print("test_races: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: ", f)
+		quit(1)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _input(button := "", dir := Facing.NONE) -> SimInput:
+	var input := SimInput.new()
+	input.move_dir = dir
+	match button:
+		"light": input.light_attack = true
+		"medium": input.medium_attack = true
+		"heavy": input.heavy_attack = true
+		"defense":
+			input.defense = true
+			input.defense_held = true
+		"dodge": input.dodge = true
+		"x": input.special_x = true
+		"s1": input.super_1 = true
+		"ult": input.ultimate = true
+	return input
+
+
+## A fighter with Fists of race `r` and unit `u`, at (0, 0) facing east, and a
+## no-AI dummy `gap` px (edge to edge) to the east.
+func _sim(r: RaceData, u: UnitData, gap := 20, dummy: FighterStats = null) -> CombatSim:
+	var sim := CombatSim.new(CONFIG)
+	var player: FighterStats = PLAYER.with_race(r, u)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	var target: FighterStats = dummy if dummy else DUMMY.duplicate()
+	target.ai_attack_interval = 0
+	sim.add_fighter(target, Vector2i(player.radius() + target.radius() + gap, 0), 4)
+	return sim
+
+
+func _run(sim: CombatSim, ticks: int, schedule := {}) -> void:
+	for _i in ticks:
+		var inputs: Array[SimInput] = []
+		var step: Array = schedule.get(sim.tick, [])
+		for k in step.size():
+			inputs.append(step[k])
+		sim.step(inputs)
+
+
+## The ids of the actions fighter `i` started during `ticks` ticks.
+func _actions_seen(sim: CombatSim, i: int, ticks: int, schedule := {}) -> Array[StringName]:
+	var seen: Array[StringName] = []
+	for _t in ticks:
+		_run(sim, 1, schedule)
+		var f := sim.fighters[i]
+		if f.status == FighterState.Status.ACTION and not seen.has(f.action.id):
+			seen.append(f.action.id)
+	return seen
+
+
+func _test_humans_are_the_frame_of_reference() -> void:
+	for key in RaceData.STATS:
+		_check(HUMAN.percent_of(key) == 100, "humans are 100%% in %s" % key)
+	_check(BUDGET.net(HUMAN) == 0, "humans' net is 0")
+	_check(BUDGET.problems(HUMAN).is_empty(), "humans are in budget: %s" % [BUDGET.problems(HUMAN)])
+	# No race, a human, and the Fighter unit all mean the same fighter.
+	var plain := FighterState.new(PLAYER, _rules)
+	for pair in [[HUMAN, null], [null, FIGHTER], [HUMAN, FIGHTER]]:
+		var f := FighterState.new(PLAYER.with_race(pair[0], pair[1]), _rules)
+		_check(f.max_health() == plain.max_health() and f.max_mana() == plain.max_mana()
+			and f.max_stamina() == plain.max_stamina() and f.stats.radius() == plain.stats.radius()
+			and f.stats.size_percent() == 100 and f.stats.damage_percent() == 100
+			and f.stats.speed_percent() == 100, "%s / %s is the plain fighter" % pair)
+
+
+func _test_every_race_is_in_budget() -> void:
+	var dir := DirAccess.open("res://data/races")
+	var count := 0
+	for file in dir.get_files():
+		if not file.ends_with(".tres") or file == "budget.tres":
+			continue
+		var race: RaceData = load("res://data/races/" + file)
+		count += 1
+		_check(BUDGET.problems(race).is_empty(), "%s is in budget: %s" % [file, BUDGET.problems(race)])
+	_check(count >= 2, "the races folder holds the humans and the goblins")
+	for u in [GRUNT, CHAMPION, ELITE, FIGHTER]:
+		# A unit with no Mana can't use Skills (they cost it).
+		_check(u.has_mana or not u.uses_skills, "%s: no Mana, no Skills" % u.id)
+
+
+func _test_budget_rejects_unbalanced_races() -> void:
+	var strong: RaceData = HUMAN.duplicate()
+	strong.id = &"strong"
+	strong.passive_name = "x"
+	strong.damage_percent = 120
+	_check(not BUDGET.problems(strong).is_empty(), "a benefit with no con is out of budget")
+	strong.health_percent = 99
+	_check(BUDGET.problems(strong).size() == 1, "one tiny con still leaves the net too high")
+	strong.health_percent = 70
+	strong.mana_percent = 70
+	strong.damage_percent = 130
+	_check(BUDGET.problems(strong).is_empty(), "benefits offset by cons are in budget: %s" % [BUDGET.problems(strong)])
+	strong.damage_percent = 10
+	_check(not BUDGET.problems(strong).is_empty(), "a stat under the floor is flagged")
+	var nameless: RaceData = GOBLIN.duplicate()
+	nameless.passive_name = ""
+	_check(not BUDGET.problems(nameless).is_empty(), "a race needs a passive")
+	var weak: RaceData = HUMAN.duplicate()
+	weak.id = &"weak"
+	weak.passive_name = "x"
+	weak.damage_percent = 60
+	_check(not BUDGET.problems(weak).is_empty(), "a race far under the humans is out of budget too")
+
+
+func _test_goblin_chart() -> void:
+	# The document's example: faster, smaller, less damage, less Spirit,
+	# more Mana, the same Carry Weight.
+	_check(GOBLIN.speed_percent > 100 and GOBLIN.size_percent < 100, "goblins are faster and smaller")
+	_check(GOBLIN.damage_percent < 100 and GOBLIN.spirit_percent < 100, "goblins deal less and have less Spirit")
+	_check(GOBLIN.mana_percent > 100 and GOBLIN.carry_weight_percent == 100, "goblins have more Mana, the same Carry Weight")
+	_check(GOBLIN.dodge_distance_percent == 120, "goblins' dash is 20% faster")
+
+
+func _test_units_stack_inside_the_race() -> void:
+	var elite_human := PLAYER.with_race(HUMAN, ELITE)
+	_check(elite_human.size_percent() == 130, "an Elite human is 1.3 times human size")
+	var elite_goblin := PLAYER.with_race(GOBLIN, ELITE)
+	_check(elite_goblin.size_percent() == GOBLIN.size_percent * ELITE.size_percent / 100,
+		"an Elite goblin is 1.3 times goblin size (%d)" % elite_goblin.size_percent())
+	_check(PLAYER.with_race(HUMAN, GRUNT).size_percent() == 85, "a Grunt is 15% smaller")
+	_check(PLAYER.with_race(HUMAN, CHAMPION).size_percent() == 115, "a Champion is 15% larger")
+	_check(PLAYER.with_race(HUMAN, ELITE).speed_percent() == 80, "an Elite is 20% slower")
+	_check(PLAYER.with_race(HUMAN, GRUNT).speed_percent() > PLAYER.with_race(HUMAN, CHAMPION).speed_percent()
+		and PLAYER.with_race(HUMAN, CHAMPION).speed_percent() > elite_human.speed_percent(), "Grunts are the fastest, Elites the slowest")
+	_check(PLAYER.with_race(GOBLIN, GRUNT).speed_percent() == GOBLIN.speed_percent * GRUNT.speed_percent / 100, "speed stacks")
+	_check(elite_human.radius() == PLAYER.body_radius * 130 / 100, "the body radius follows the size")
+
+
+func _test_resources() -> void:
+	var human := FighterState.new(PLAYER, _rules)
+	var goblin := FighterState.new(PLAYER.with_race(GOBLIN, null), _rules)
+	_check(goblin.max_health() == human.max_health() * GOBLIN.health_percent / 100, "goblin Health")
+	_check(goblin.max_mana() == human.max_mana() * GOBLIN.mana_percent / 100, "goblin Mana")
+	_check(_rules.mana_regen_milli_per_second(goblin.stats)
+		== _rules.mana_regen_milli_per_second(human.stats) * GOBLIN.mana_percent / 100, "goblin Mana regen")
+	_check(goblin.max_stamina() == human.max_stamina(), "goblins have a human's Endurance")
+	_check(_rules.carry_capacity(goblin.stats) == _rules.carry_capacity(human.stats), "goblins carry as much as humans")
+	var big := FighterState.new(PLAYER.with_race(HUMAN, ELITE), _rules)
+	_check(big.max_health() == human.max_health() * 3, "an Elite has a big Health pool")
+	var grunt := FighterState.new(PLAYER.with_race(HUMAN, GRUNT), _rules)
+	_check(grunt.max_health() == human.max_health() / 2, "a Grunt has half the Health")
+	# Endurance and Carry Weight scale too.
+	var hardy: RaceData = HUMAN.duplicate()
+	hardy.endurance_percent = 150
+	hardy.carry_weight_percent = 50
+	var f := FighterState.new(PLAYER.with_race(hardy, null), _rules)
+	_check(f.max_stamina() == human.max_stamina() * 150 / 100, "Endurance scales Stamina")
+	_check(_rules.stamina_regen_milli_per_second(f.stats)
+		== _rules.stamina_regen_milli_per_second(human.stats) * 150 / 100, "Endurance scales Stamina regen")
+	_check(_rules.carry_capacity(f.stats) == _rules.carry_capacity(human.stats) / 2, "Carry Weight scales capacity")
+
+
+func _test_damage() -> void:
+	var light := FISTS.light_attack
+	var human := CombatSim.new(CONFIG)
+	human.add_fighter(PLAYER, Vector2i.ZERO, 0)
+	var goblin := CombatSim.new(CONFIG)
+	goblin.add_fighter(PLAYER.with_race(GOBLIN, null), Vector2i.ZERO, 0)
+	var base := human.hit_damage_milli(human.fighters[0], light, true)
+	_check(base > 0, "the human's light deals damage")
+	_check(goblin.hit_damage_milli(goblin.fighters[0], light, true) == base * GOBLIN.damage_percent / 100,
+		"goblins deal %d%% damage" % GOBLIN.damage_percent)
+	# It shows in the hit that lands.
+	var human_sim := _sim(HUMAN, null)
+	var goblin_sim := _sim(GOBLIN, null)
+	_run(human_sim, 20, {0: [_input("light")]})
+	_run(goblin_sim, 20, {0: [_input("light")]})
+	var human_lost: int = human_sim.fighters[1].stats.max_health * 1000 - human_sim.fighters[1].health_milli
+	var goblin_lost: int = goblin_sim.fighters[1].stats.max_health * 1000 - goblin_sim.fighters[1].health_milli
+	_check(human_lost > 0 and goblin_lost > 0 and goblin_lost < human_lost, "the goblin's hit hurts less (%d < %d)" % [goblin_lost, human_lost])
+
+
+func _test_speed() -> void:
+	var human := CombatSim.new(CONFIG)
+	human.add_fighter(PLAYER, Vector2i.ZERO, 0)
+	var goblin := CombatSim.new(CONFIG)
+	goblin.add_fighter(PLAYER.with_race(GOBLIN, null), Vector2i.ZERO, 0)
+	_check(goblin.move_speed_of(goblin.fighters[0]) == human.move_speed_of(human.fighters[0]) * GOBLIN.speed_percent / 100,
+		"goblins walk %d%% as fast" % GOBLIN.speed_percent)
+	# Attacks play faster too: the heavy is over sooner.
+	var heavy := FISTS.heavy_attack
+	var human_len := _ticks_until_free(_sim(HUMAN, null), heavy)
+	var goblin_len := _ticks_until_free(_sim(GOBLIN, null), heavy)
+	var elite_len := _ticks_until_free(_sim(HUMAN, ELITE), heavy)
+	_check(goblin_len < human_len, "a goblin's heavy is over sooner (%d < %d)" % [goblin_len, human_len])
+	_check(elite_len > human_len, "an Elite's heavy takes longer (%d > %d)" % [elite_len, human_len])
+
+
+## Ticks from pressing the heavy until fighter 0 is free again.
+func _ticks_until_free(sim: CombatSim, _a: ActionData) -> int:
+	for _t in 200:
+		var inputs: Array[SimInput] = [_input("heavy") if sim.tick == 0 else null]
+		sim.step(inputs)
+		if sim.fighters[0].status == FighterState.Status.FREE:
+			return sim.tick
+	return -1
+
+
+func _test_dodge_passive() -> void:
+	var distances := {}
+	for race in [HUMAN, GOBLIN]:
+		var sim := CombatSim.new(CONFIG)
+		sim.add_fighter(PLAYER.with_race(race, null), Vector2i.ZERO, 0)
+		var inputs: Array[SimInput] = [_input("dodge", 0)]
+		sim.step(inputs)
+		_run(sim, PLAYER.dodge.total_frames() + 2)
+		distances[race.id] = sim.fighters[0].pos.x / CombatSim.UNITS_PER_PX
+	_check(distances[&"human"] == PLAYER.dodge.move_distance, "the human dodge travels %d (got %d)" % [PLAYER.dodge.move_distance, distances[&"human"]])
+	_check(distances[&"goblin"] == PLAYER.dodge.move_distance * 120 / 100, "the goblin dodge goes 20%% farther (got %d)" % distances[&"goblin"])
+
+
+func _reaches(f: FighterState, t: FighterState, a: ActionData, sim: CombatSim, gap: int) -> bool:
+	f.action = a
+	f.pos = Vector2i.ZERO
+	f.facing = 0
+	t.pos = Vector2i(f.stats.radius() + t.stats.radius() + gap, 0) * CombatSim.UNITS_PER_PX
+	return sim.hitbox_contains(f, t)
+
+
+## Attack reach follows the body size (decided 2026-10-24): 90 px past the
+## body for a human, 90 x size for the others.
+func _test_reach_follows_size() -> void:
+	for pair in [[GOBLIN, null], [HUMAN, GRUNT], [HUMAN, ELITE], [GOBLIN, ELITE]]:
+		var sim := CombatSim.new(CONFIG)
+		var stats: FighterStats = PLAYER.with_race(pair[0], pair[1])
+		sim.add_fighter(stats, Vector2i.ZERO, 0)
+		sim.add_fighter(DUMMY.duplicate(), Vector2i(300, 0), 4)
+		var reach := stats.scaled(FISTS.light_attack.reach)
+		_check(_reaches(sim.fighters[0], sim.fighters[1], FISTS.light_attack, sim, reach),
+			"%s %s hits at its reach %d" % [pair[0].id, pair[1].id if pair[1] else "-", reach])
+		_check(not _reaches(sim.fighters[0], sim.fighters[1], FISTS.light_attack, sim, reach + 2),
+			"%s %s misses 2 px past it" % [pair[0].id, pair[1].id if pair[1] else "-"])
+	var goblin := PLAYER.with_race(GOBLIN, null)
+	var human_reach := FISTS.light_attack.reach
+	_check(goblin.scaled(human_reach) < human_reach, "a goblin reaches less than a human")
+	_check(PLAYER.with_race(HUMAN, ELITE).scaled(human_reach) > human_reach, "an Elite reaches farther")
+	# Areas too: the circle past the body scales with the size.
+	var area := ActionData.new()
+	area.area_radius = 114
+	var sim := CombatSim.new(CONFIG)
+	var stats: FighterStats = PLAYER.with_race(HUMAN, ELITE)
+	sim.add_fighter(stats, Vector2i.ZERO, 0)
+	sim.add_fighter(DUMMY.duplicate(), Vector2i(300, 0), 4)
+	var far := stats.scaled(114) - stats.radius()
+	_check(_reaches(sim.fighters[0], sim.fighters[1], area, sim, far), "an Elite's area reaches %d px past the body" % far)
+	_check(not _reaches(sim.fighters[0], sim.fighters[1], area, sim, far + 2), "and no farther")
+	# The AI measures its reach the same way.
+	var bolt := ActionData.new()
+	bolt.reach = 90
+	_check(EnemyAi.reach_of(bolt, goblin.radius(), goblin.size_percent()) == goblin.scaled(90),
+		"the AI knows a goblin's reach")
+
+
+func _test_humans_keep_their_reach() -> void:
+	# The fixed rule (90 / 135 / 180 px) holds for humans; see test_combat_sim.
+	for race in [HUMAN, null]:
+		var stats: FighterStats = PLAYER.with_race(race, null)
+		for a in [SPEAR.light_attack, SPEAR.medium_attack, SPEAR.heavy_attack]:
+			_check(stats.scaled(a.reach) == a.reach, "a human's %s keeps its reach" % a.id)
+		_check(stats.radius() == PLAYER.body_radius, "a human keeps its body")
+
+
+func _test_grunt_limits() -> void:
+	var sim := _sim(HUMAN, GRUNT, 10)
+	var seen := _actions_seen(sim, 0, 40, {0: [_input("medium")], 12: [_input("heavy")], 24: [_input("defense")],
+		30: [_input("dodge", 0)], 36: [_input("x")]})
+	_check(seen.is_empty(), "a Grunt can't use the medium, heavy, defense, dodge or a Skill: %s" % [seen])
+	sim = _sim(HUMAN, GRUNT, 10)
+	seen = _actions_seen(sim, 0, 40, {0: [_input("light")]})
+	_check(seen == [FISTS.light_attack.id], "a Grunt can use the light: %s" % [seen])
+	var f := sim.fighters[0]
+	_check(sim.weapon_of(f).medium_attack == null and sim.weapon_of(f).heavy_attack == null and sim.weapon_of(f).defense == null,
+		"a Grunt's moveset has the light only")
+	_check(f.stats.usable_dodge() == null, "a Grunt has no dodge")
+	# A shield doesn't give it a block.
+	var shielded: FighterStats = PLAYER.with_race(HUMAN, GRUNT)
+	shielded.weapon = SPEAR
+	shielded.off_hand = SHIELD
+	var armed := CombatSim.new(CONFIG)
+	armed.add_fighter(shielded, Vector2i.ZERO, 0)
+	armed.add_fighter(DUMMY.duplicate(), Vector2i(300, 0), 4)
+	_check(armed.weapon_of(armed.fighters[0]).defense == null, "a Grunt with a shield can't block")
+	_check(armed.weapon_of(armed.fighters[0]).light_attack == SPEAR.light_attack, "but keeps its weapon's light")
+	# The real weapon is untouched.
+	_check(SHIELD.defense != null and SPEAR.medium_attack != null, "the weapon data keeps its moves")
+
+
+func _test_champion_limits() -> void:
+	var sim := _sim(HUMAN, CHAMPION, 10)
+	var seen := _actions_seen(sim, 0, 40, {0: [_input("defense")], 20: [_input("x")]})
+	_check(seen.is_empty(), "a Champion can't block or use a Skill: %s" % [seen])
+	for button in ["light", "medium", "heavy"]:
+		sim = _sim(HUMAN, CHAMPION, 10)
+		_check(not _actions_seen(sim, 0, 40, {0: [_input(button)]}).is_empty(), "a Champion can use the %s" % button)
+	sim = _sim(HUMAN, CHAMPION, 10)
+	_check(not _actions_seen(sim, 0, 20, {0: [_input("dodge", 0)]}).is_empty(), "a Champion can dodge")
+	# Gatling: light, light gives the medium.
+	sim = _sim(HUMAN, CHAMPION, 10)
+	_run(sim, 1, {0: [_input("light")]})
+	var light_hit := FISTS.light_attack.startup
+	_run(sim, light_hit + 1)
+	_check(sim.gatling_follow_up(sim.fighters[0], FISTS.light_attack) != null or sim.fighters[0].chain_length >= 1,
+		"a Champion can gatling")
+	var full := _gatling_length(HUMAN, CHAMPION)
+	_check(full == 3, "a Champion's light, light, light chains to the heavy (got %d)" % full)
+	_check(_gatling_length(HUMAN, GRUNT) == 1, "a Grunt can't chain")
+	_check(_gatling_length(HUMAN, ELITE) == 3, "an Elite chains too")
+
+
+## The longest gatling chain of a fighter that mashes light at point blank.
+func _gatling_length(r: RaceData, u: UnitData) -> int:
+	var sim := _sim(r, u, 0)
+	var best := 0
+	for t in 200:
+		var inputs: Array[SimInput] = [_input("light") if t % 4 == 0 else null]
+		sim.step(inputs)
+		best = maxi(best, sim.fighters[0].chain_length)
+		if sim.fighters[1].health() < 5:
+			sim.fighters[1].health_milli = sim.fighters[1].max_health() * 1000
+	return best
+
+
+func _test_elite_limits() -> void:
+	for button in ["light", "medium", "heavy", "defense"]:
+		var sim := _sim(HUMAN, ELITE, 10)
+		_check(not _actions_seen(sim, 0, 40, {0: [_input(button)]}).is_empty(), "an Elite can use the %s" % button)
+	var sim := _sim(HUMAN, ELITE, 10)
+	_check(_actions_seen(sim, 0, 40, {0: [_input("x")]}).is_empty(), "an Elite has no Skills")
+
+
+## Which attack poise makes a unit flinch: Grunt any, Champion medium+,
+## Elite heavy+.
+func _test_poise_by_unit() -> void:
+	for pair in [[GRUNT, "light", true], [GRUNT, "heavy", true], [CHAMPION, "light", false],
+			[CHAMPION, "medium", true], [ELITE, "medium", false], [ELITE, "heavy", true]]:
+		var attacker: FighterStats = PLAYER.duplicate()
+		attacker.weapon = SPEAR
+		var sim := CombatSim.new(CONFIG)
+		var target: FighterStats = DUMMY.with_race(HUMAN, pair[0])
+		target.ai_attack_interval = 0
+		sim.add_fighter(attacker, Vector2i.ZERO, 0)
+		sim.add_fighter(target, Vector2i(attacker.radius() + target.radius() + 20, 0), 4)
+		var flinched := false
+		for t in 60:
+			var inputs: Array[SimInput] = [_input(pair[1]) if t == 0 else null]
+			sim.step(inputs)
+			if sim.fighters[1].status == FighterState.Status.HITSTUN:
+				flinched = true
+		_check(flinched == pair[2], "a %s %s from a %s" % [pair[0].id, "flinches" if pair[2] else "holds", pair[1]])
+
+
+func _test_soldiers_have_no_mana_or_gauge() -> void:
+	for u in [GRUNT, CHAMPION, ELITE]:
+		var sim := CombatSim.new(CONFIG)
+		sim.add_fighter(PLAYER.with_race(HUMAN, u), Vector2i.ZERO, 0)
+		var f := sim.fighters[0]
+		_check(f.max_mana() == 0 and f.mana() == 0 and _rules.mana_regen_milli_per_second(f.stats) == 0,
+			"%s has no Mana" % u.id)
+		_check(sim.super_max_milli(f) == 0, "%s has no Super gauge" % u.id)
+		f.super_milli = 5000
+		_run(sim, 1)
+		sim._gain_super(f, 50000, 300)
+		_check(f.super_milli <= 5000, "%s gains no Super gauge" % u.id)
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(PLAYER, Vector2i.ZERO, 0)
+	_check(sim.super_max_milli(sim.fighters[0]) > 0 and sim.fighters[0].max_mana() > 0, "Fighters keep both")
+
+
+func _test_spirit_scales_the_gauge() -> void:
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(PLAYER, Vector2i.ZERO, 0)
+	sim.add_fighter(PLAYER.with_race(GOBLIN, null), Vector2i.ZERO, 0)
+	var human := sim.super_max_milli(sim.fighters[0])
+	_check(sim.super_max_milli(sim.fighters[1]) == human * GOBLIN.spirit_percent / 100, "goblins hold less Super gauge")
+	sim.fighters[0].super_milli = 0
+	sim.fighters[1].super_milli = 0
+	sim._gain_super(sim.fighters[0], 10000, 300)
+	sim._gain_super(sim.fighters[1], 10000, 300)
+	_check(sim.fighters[1].super_milli == sim.fighters[0].super_milli * GOBLIN.spirit_percent / 100, "and fill it slower")
+
+
+## Soldiers on the Brigand's AI fight with what they have: a Grunt only ever
+## uses the light, a Champion never blocks or uses a Skill.
+func _test_ai_soldiers_stay_in_their_limits() -> void:
+	for pair in [[GRUNT], [CHAMPION], [ELITE]]:
+		var sim := CombatSim.new(CONFIG, 7)
+		var brigand: FighterStats = BRIGAND.with_race(GOBLIN, pair[0])
+		var player: FighterStats = PLAYER.duplicate()
+		player.weapon = SPEAR
+		sim.add_fighter(player, Vector2i(-100, 0), 0)
+		sim.add_fighter(brigand, Vector2i(100, 0), 4)
+		var kinds := {}
+		var attacks := 0
+		var last_serial := 0
+		for t in 1800:
+			var inputs: Array[SimInput] = [_input("light") if t % 50 == 0 else null]
+			sim.step(inputs)
+			sim.fighters[0].health_milli = sim.fighters[0].max_health() * 1000
+			sim.fighters[1].health_milli = sim.fighters[1].max_health() * 1000
+			var f := sim.fighters[1]
+			if f.status == FighterState.Status.ACTION:
+				kinds[f.action.kind] = true
+				if f.action.kind == ActionData.Kind.ATTACK and f.action_serial != last_serial:
+					last_serial = f.action_serial
+					attacks += 1
+					var slot := sim.weapon_of(f)
+					if pair[0] == GRUNT:
+						_check(f.action == slot.light_attack, "the Grunt AI only uses lights (%s)" % f.action.id)
+		_check(attacks > 3, "the %s AI attacks (%d)" % [pair[0].id, attacks])
+		var defends: bool = kinds.has(ActionData.Kind.BLOCK) or kinds.has(ActionData.Kind.PARRY)
+		_check(not defends or pair[0] == ELITE, "the %s AI never blocks or parries" % pair[0].id)
+		_check(not kinds.has(ActionData.Kind.DODGE) or pair[0] != GRUNT, "the Grunt AI never dodges")
+		_check(sim.fighters[1].mana() == 0, "the %s AI has no Mana" % pair[0].id)
+
+
+func _test_determinism() -> void:
+	var snapshots: Array[String] = []
+	for _run_index in 2:
+		var sim := CombatSim.new(CONFIG, 3)
+		sim.add_fighter(PLAYER.with_race(HUMAN, null), Vector2i(-100, 0), 0)
+		sim.add_fighter(BRIGAND.with_race(GOBLIN, CHAMPION), Vector2i(100, 0), 4)
+		for t in 600:
+			var inputs: Array[SimInput] = [_input("light") if t % 37 == 0 else null]
+			sim.step(inputs)
+		snapshots.append(sim.snapshot())
+	_check(snapshots[0] == snapshots[1], "the same inputs give the same result with races")

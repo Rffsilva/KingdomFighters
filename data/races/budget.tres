@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RaceBudget" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_budget.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+health_weight = 10
+mana_weight = 5
+endurance_weight = 8
+spirit_weight = 5
+damage_weight = 15
+speed_weight = 12
+size_weight = 3
+carry_weight_weight = 4
+tolerance = 60
+min_percent = 50
+max_percent = 200
+min_cons = 1

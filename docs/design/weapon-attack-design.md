@@ -8,7 +8,7 @@ The philosophy behind every weapon attack (light, medium and heavy) in Kingdom F
 - The game should feel **a bit slower than a fighting game**: fighting game frame data is the reference for speed, adjusted as we go.
 - **No light, medium or heavy should be really slow**, since some mobs ask for a specific button.
 - **Every attack has a joint (melee) hitbox**; ranged attacks also have a disjointed one (the projectile). **No enemy can be hit twice by the same weapon attack.** That keeps gatlings smooth and lets every weapon's melee hitbox damage a group of mobs. (Already the rule since 2026-10-16, see [combat.md](combat.md).)
-- **Reach**: lights reach at least **1 body length** on average, mediums **1.5**, heavies **2** (built 2026-10-17: 90, 135 and 180 px).
+- **Reach**: lights reach at least **1 body length** on average, mediums **1.5**, heavies **2** (built 2026-10-17: 90, 135 and 180 px for a human; a race's size scales them, see [races.md](races.md)).
 - **Light, medium and heavy go up in SF and/or RF**: the stronger the attack, the more committal.
 - **A gatling cancels the current attack's AF and RF, not the next attack's SF** (the document: "we can make gatling cancel the RF and SF"; skipping the SF was built on 2026-10-21 and taken out the same day, the user did not like it): the chained attack plays its whole SF, so each weapon's hitstun has to cover the next attack's SF (see [combat.md](combat.md#combos-gatlings)).
 

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RaceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"goblin"
+display_name = "Goblin"
+description = "Small, quick and a little frail: they hit less hard and keep less Health and Spirit than a human, but run faster and hold more Mana."
+health_percent = 90
+mana_percent = 130
+endurance_percent = 100
+spirit_percent = 80
+damage_percent = 90
+speed_percent = 120
+size_percent = 80
+carry_weight_percent = 100
+passive_name = "Slippery"
+passive_text = "Their dash goes 20% faster."
+dodge_distance_percent = 120

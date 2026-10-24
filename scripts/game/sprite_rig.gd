@@ -179,3 +179,32 @@ extends Resource
 @export var two_hand_level := 0.6
 ## How far the off arm may stretch to reach the shaft (x arm length).
 @export var grip_stretch := 1.35
+
+
+## The lengths that grow with the body (px), scaled by `scaled`.
+const BODY_LENGTHS: Array[StringName] = [&"art_scale", &"hip_height", &"neck_height", &"shoulder_height",
+	&"shoulder_half_width", &"arm_length", &"legs_drop", &"body_drop", &"head_drop", &"head_top_height",
+	&"hair_drop", &"walk_bob", &"lean_startup", &"lean_active", &"lean_hit", &"lean_block", &"breathe_amount",
+	&"kick_length", &"kick_width", &"two_hand_grip", &"chain_floor"]
+
+
+## This rig for a body `percent` percent the usual size (races and units
+## change the size, docs/design/races.md): every length grows with it, the
+## art is drawn that much bigger. 100 is this rig itself.
+func scaled(percent: int) -> SpriteRig:
+	if percent == 100:
+		return self
+	var k := percent / 100.0
+	var copy: SpriteRig = duplicate()
+	for key in BODY_LENGTHS:
+		var v: Variant = get(key)
+		copy.set(key, roundi(v * k) if v is int else v * k)
+	# Chains hang from the hand: their links shrink and grow too.
+	copy.dangling = {}
+	for id in dangling:
+		var spec: Dictionary = dangling[id].duplicate()
+		for key in [&"link", &"width", &"tip_width"]:
+			if spec.has(key):
+				spec[key] = float(spec[key]) * k
+		copy.dangling[id] = spec
+	return copy

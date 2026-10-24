@@ -98,6 +98,8 @@ var _combos := {}
 var _font: Font
 var _title_font: Font
 var _painter := CharacterPainter.new(RIG)
+## Painters for bodies of other sizes (races and units), by size percent.
+var _painters := {}
 ## Per fighter: {"pos": last position, "ticks": ticks spent walking}.
 var _walking := {}
 ## The floor is drawn once into its own texture (the stones alone were more
@@ -192,6 +194,8 @@ func clear_popups() -> void:
 	_combos.clear()
 	_walking.clear()
 	_painter.forget_fighters()
+	for other in _painters.values():
+		other.forget_fighters()
 
 
 ## Called after every sim step with that step's events.
@@ -398,9 +402,24 @@ func _draw_embers(view: Vector2) -> void:
 		draw_circle(Vector2(x, y), 1.5 + fmod(seed, 2.0), Color(STYLE.grace_pale, alpha))
 
 
+## The painter for `f`'s body: the usual one, or one drawing a bigger or
+## smaller body (its race's and unit's size).
+func _painter_of(f: FighterState) -> CharacterPainter:
+	var percent := f.stats.size_percent()
+	if percent == 100:
+		return _painter
+	if not _painters.has(percent):
+		_painters[percent] = CharacterPainter.new(RIG.scaled(percent))
+	return _painters[percent]
+
+
+func _head_top(f: FighterState) -> float:
+	return _painter_of(f).head_top()
+
+
 func _draw_fighter(i: int, f: FighterState) -> void:
 	var feet := to_screen(f.pos)
-	var r := float(f.stats.body_radius)
+	var r := float(f.stats.radius())
 	# The fighter that got hit shakes during the hit freeze.
 	if f.hitstop_ticks > 0 and f.status != FighterState.Status.ACTION:
 		feet.x += 3.0 if f.hitstop_ticks % 2 == 0 else -3.0
@@ -416,7 +435,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 	var p := f.phase()
 	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.area_radius > 0:
-		var radius := float(f.action.area_radius)
+		var radius := float(f.stats.scaled(f.action.area_radius))
 		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 		if p == FighterState.Phase.ACTIVE:
 			draw_circle(Vector2.ZERO, radius, STYLE.hitbox_active)
@@ -438,7 +457,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	if f.status == FighterState.Status.ACTION and f.action.heal > 0 and p != FighterState.Phase.RECOVERY:
 		# A heal: a soft glow of its damage type gathering in SF, bright in AF.
 		var glow := 0.15 if p == FighterState.Phase.STARTUP else 0.4
-		draw_circle(feet - Vector2(0, _painter.head_top() * 0.5), _painter.head_top() * 0.65,
+		draw_circle(feet - Vector2(0, _head_top(f) * 0.5), _head_top(f) * 0.65,
 			Color(_effect_colors(f.action.id)[0], glow))
 	if f.buff:
 		_draw_aura_back(f, feet)
@@ -459,17 +478,17 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	var walk: Dictionary = _walking.get(i, {})
 	# Swing smears take the colors of the move's damage type.
 	if f.status == FighterState.Status.ACTION:
-		_painter.trail_color = Color(_effect_colors(f.action.id)[1], STYLE.trail_alpha)
+		_painter_of(f).trail_color = Color(_effect_colors(f.action.id)[1], STYLE.trail_alpha)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
-	_painter.draw(self, f, feet, Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+	_painter_of(f).draw(self, f, feet, Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
 	_draw_melee_strike(f, feet)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		_draw_status(f, feet)
 	if f.buff:
 		_draw_aura_front(f, feet)
 
-	var top := feet - Vector2(0, _painter.head_top())
+	var top := feet - Vector2(0, _head_top(f))
 	if f.is_parrying():
 		_draw_parry(f, feet)
 	_draw_block_arc(f, feet)
@@ -488,8 +507,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 ## (art/style/effects.tres): plain, the improved parry's yellow flash (a
 ## crackling ring with sparks) or the magic parry's purple bubble.
 func _draw_parry(f: FighterState, feet: Vector2) -> void:
-	var mid := feet - Vector2(0, _painter.head_top() * 0.55)
-	var r := _painter.head_top() * 0.6
+	var mid := feet - Vector2(0, _head_top(f) * 0.55)
+	var r := _head_top(f) * 0.6
 	match LOOKS.defense_shape(f.action.id):
 		&"flash":
 			# Bright for its first frames, then a flickering ring with sparks.
@@ -558,7 +577,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 	var a := f.action
 	var shape := LOOKS.area_shape(a.id)
 	var colors: Array = _effect_colors(a.id)
-	var full := float(a.area_radius)
+	var full := float(f.stats.scaled(a.area_radius))
 	if f.phase() == FighterState.Phase.STARTUP:
 		_draw_area_charge(shape, f, feet, full, colors)
 		return
@@ -611,7 +630,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 				draw_line(dir * radius * 0.35, dir * radius * 1.05, Color(colors[1], 0.8 * alpha), 2.5)
 			draw_set_transform(Vector2.ZERO)
 			_draw_ring(feet, radius, colors, alpha, 5.0)
-			_facet(feet - Vector2(0, _painter.head_top() * 0.5), 30.0 * (1.0 - t * 0.6),
+			_facet(feet - Vector2(0, _head_top(f) * 0.5), 30.0 * (1.0 - t * 0.6),
 				Color(STYLE.flash, alpha * 0.45))
 		&"vortex":
 			# A dark heart with arms spiraling in, pulling motes toward it.
@@ -807,7 +826,7 @@ func _draw_area_charge(shape: StringName, f: FighterState, feet: Vector2, full: 
 	match shape:
 		&"sky_lightning":
 			if f.action_tick % 4 < 2:
-				var head := feet - Vector2(0, _painter.head_top())
+				var head := feet - Vector2(0, _head_top(f))
 				_draw_bolt(feet - Vector2(0, 420), head, Color(colors[1], 0.45), 2.0, f.action_tick)
 		&"vortex":
 			for k in 8:
@@ -891,8 +910,8 @@ func _status_colors_by_id(id: StringName) -> Array:
 ## and roots (a ring at the feet) while it can't walk.
 func _draw_status(f: FighterState, feet: Vector2) -> void:
 	var colors := _status_colors(f.status_effect)
-	var h := _painter.head_top()
-	var r := float(f.stats.body_radius)
+	var h := _head_top(f)
+	var r := float(f.stats.radius())
 	for k in 5:
 		var phase := fmod(sim.tick * 0.02 + k * 0.2, 1.0)
 		var x := sin(k * 2.4 + sim.tick * 0.05) * r * 0.9
@@ -919,7 +938,7 @@ func _aura_colors(b: BuffData) -> Array:
 func _draw_aura_back(f: FighterState, feet: Vector2) -> void:
 	var colors := _aura_colors(f.buff)
 	var key := LOOKS.buff_type(f.buff.id)
-	var r := float(f.stats.body_radius) * 2.0
+	var r := float(f.stats.radius()) * 2.0
 	var breathe := 0.5 + 0.5 * sin(sim.tick * 0.12)
 	var spin := sim.tick * 0.03
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
@@ -948,8 +967,8 @@ func _draw_aura_back(f: FighterState, feet: Vector2) -> void:
 func _draw_aura_front(f: FighterState, feet: Vector2) -> void:
 	var colors := _aura_colors(f.buff)
 	var key := LOOKS.buff_type(f.buff.id)
-	var r := float(f.stats.body_radius) * 2.0
-	var height := _painter.head_top()
+	var r := float(f.stats.radius()) * 2.0
+	var height := _head_top(f)
 	for k in AURA_MOTES:
 		var life := fmod(sim.tick / 50.0 + float(k) / AURA_MOTES, 1.0)
 		var a := TAU * k / AURA_MOTES + sim.tick * 0.02
@@ -1322,13 +1341,13 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 	var colors: Array = _effect_colors(a.id)
 	var along := _screen_dir(f.facing)
 	var side := along.orthogonal()
-	var front := float(f.stats.body_radius) + maxf(a.reach, 12) * 0.8
+	var front := float(f.stats.radius()) + float(f.stats.scaled(int(maxf(a.reach, 12)))) * 0.8
 	var tick := f.action_tick
 	match shape:
 		&"fist":
 			# A fist punching out, speed lines behind it; repeats on a flurry.
 			var punch := 0.6 + 0.4 * (1.0 - fmod(t * maxf(a.active / 4.0, 1.0), 1.0)) if a.rehit_interval > 0 else t
-			var c := feet - Vector2(0, RIG.shoulder_height) + along * front * (0.7 + 0.3 * punch)
+			var c := feet - Vector2(0, _painter_of(f).rig.shoulder_height) + along * front * (0.7 + 0.3 * punch)
 			if a.rehit_interval > 0:
 				c += side * (6.0 if tick % 2 == 0 else -6.0)
 			for k in 3:
@@ -1338,7 +1357,7 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 			if since < 3:
 				_draw_star(c + along * 8.0, 12.0, 6, colors, alpha, tick)
 		&"palm":
-			var c := feet - Vector2(0, RIG.shoulder_height) + along * front
+			var c := feet - Vector2(0, _painter_of(f).rig.shoulder_height) + along * front
 			if a.rehit_interval > 0:
 				c += side * (8.0 if tick % 2 == 0 else -8.0) + Vector2(0, -6.0 if tick % 4 < 2 else 4.0)
 			_draw_hand(c, along, 12.0, colors, alpha)
@@ -1378,7 +1397,7 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 		&"sigil":
 			# A rune flaring where the hit lands: a turning square sigil in a
 			# ring that opens out, a flash at its heart.
-			var c := feet - Vector2(0, RIG.shoulder_height) + along * front
+			var c := feet - Vector2(0, _painter_of(f).rig.shoulder_height) + along * front
 			var r := 10.0 + 8.0 * t
 			_facet(c, r * 1.5, Color(colors[0], 0.22 * alpha))
 			_arc(c, r, 0.0, TAU, 20, Color(STYLE.ink, 0.6 * alpha), 4.0)
@@ -1396,8 +1415,8 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 			# A kris lunge: a wavy ribbon of frost following the blade's
 			# thrust out to the hitbox's reach, ice shards leaning back from
 			# its tip, a flash where it lands.
-			var from := feet - Vector2(0, RIG.shoulder_height - 2.0) + along * float(f.stats.body_radius)
-			var length := (front - float(f.stats.body_radius)) * (0.5 + 0.5 * t)
+			var from := feet - Vector2(0, _painter_of(f).rig.shoulder_height - 2.0) + along * float(f.stats.radius())
+			var length := (front - float(f.stats.radius())) * (0.5 + 0.5 * t)
 			var tip := from + along * length
 			var wave := PackedVector2Array()
 			for k in 13:
@@ -1418,17 +1437,17 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 		&"verse":
 			# Lines of glowing script streaking out from the scroll across the
 			# hit's width, flaring where they land.
-			var from := feet - Vector2(0, RIG.shoulder_height) + along * float(f.stats.body_radius)
-			var spread := maxf(a.half_width, 10) * 0.8
+			var from := feet - Vector2(0, _painter_of(f).rig.shoulder_height) + along * float(f.stats.radius())
+			var spread := maxf(f.stats.scaled(a.half_width), 10) * 0.8
 			for k in 5:
 				var lane := side * spread * (k - 2) / 2.0 * (0.4 + 0.6 * t)
-				var head := from + along * (front - float(f.stats.body_radius)) * (0.4 + 0.6 * t) + lane
+				var head := from + along * (front - float(f.stats.radius())) * (0.4 + 0.6 * t) + lane
 				var tail := head - along * (16.0 + 6.0 * (k % 2))
 				draw_line(tail, head, Color(STYLE.ink, 0.6 * alpha), 4.0)
 				draw_line(tail, head, Color(colors[0], alpha), 2.5)
 				_facet(head, 1.5, Color(colors[1], alpha))
 			if since < 3:
-				_draw_star(from + along * (front - float(f.stats.body_radius)), 10.0 + 6.0 * t, 6, colors,
+				_draw_star(from + along * (front - float(f.stats.radius())), 10.0 + 6.0 * t, 6, colors,
 					alpha, tick)
 
 
@@ -1834,19 +1853,19 @@ func _draw_hud() -> void:
 
 	if sim.fighters.size() > 1:
 		var dummy := sim.fighters[1]
-		_draw_bar(Vector2(940, 20), dummy.stats.display_name, dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
+		_draw_bar(Vector2(940, 20), dummy.stats.title(), dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
 		_draw_barrier(Vector2(940, 20), dummy)
 		if dummy.buff:
 			BuffIcons.draw_row(self, STYLE, dummy.buff, Vector2(930, 20), true)
 		# Opponents with Supers show their gauge (and Enraged) too.
 		var y := 66
-		if dummy.stats.supers.size() > 0 or dummy.stats.ultimate:
+		if dummy.stats.has_super_gauge() and (dummy.stats.supers.size() > 0 or dummy.stats.ultimate):
 			_draw_super_gauge(Vector2(940, 44), dummy)
 			if dummy.buff:
 				_text(Vector2(1130, 58), "%s %.1f s" % [dummy.buff.display_name.to_upper(), dummy.buff_ticks / 60.0],
 					14, _buff_color(dummy.buff).lightened(0.3))
 			y = 88
-		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.rank]
+		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.effective_rank()]
 		if plain_hud:
 			_text(Vector2(940, y), "Rank: %s" % rank_name.capitalize(), 16)
 		else:

@@ -127,6 +127,12 @@ A Neutral Skill's `own_scaling` is written the same way, as `own_scaling = SubRe
 
 `learned_specials`, `learned_supers`, `learned_ultimates`: every Skill the fighter learned on the way to its level (one Special every 3 levels, a Super every 5, an Ultimate every 10), equipped or not. Only shown (the Presets tab's "Also learned"); the Character tab can still equip any Skill.
 
+## RaceData, UnitData and RaceBudget (`scripts/sim/race_data.gd`, `unit_data.gd`, `race_budget.gd`)
+A fighter's `race` and `unit` (both optional: empty is a human Fighter) are set on its FighterStats. See [races.md](../design/races.md).
+- **RaceData** (`data/races/<id>.tres`): `id`, `display_name`, `description`, the 8 star chart percents `health_percent`, `mana_percent`, `endurance_percent`, `spirit_percent`, `damage_percent`, `speed_percent`, `size_percent`, `carry_weight_percent` (100 = a human), and the passive: `passive_name`, `passive_text`, `dodge_distance_percent`. A new race must pass the budget: run `python3 tools/race_chart.py --check` and `tests/test_races.gd`.
+- **UnitData** (`data/units/<id>.tres`): `category` (0 Soldier, 1 Fighter, 2 Boss, 3 Civilian), `health_percent`, `damage_percent`, `speed_percent`, `size_percent` (stacking on the race's), `rank` (poise: 0 Normal, 1 Champion, 2 Elite, 3 Boss) and what it can do: `allow_medium`, `allow_heavy`, `can_block`, `can_dodge`, `uses_skills`, `has_mana`, `has_super_gauge`.
+- **RaceBudget** (`data/races/budget.tres`): the points per percent of each stat (`<stat>_weight`), `tolerance`, `min_percent`, `max_percent`, `min_cons`.
+
 ## SimConfig (`scripts/sim/sim_config.gd`, `data/sim_config.tres`)
 Global combat numbers. The ones the balancing pass (2026-10-14) set:
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"grunt"
+display_name = "Grunt"
+category = 0
+description = "The weakest soldier: staggered by every attack, light attacks only, no Skills, can't block or dodge. Smaller and faster than the rest of its race."
+health_percent = 50
+damage_percent = 100
+speed_percent = 110
+size_percent = 85
+rank = 0
+allow_medium = false
+allow_heavy = false
+can_block = false
+can_dodge = false
+uses_skills = false
+has_mana = false
+has_super_gauge = false

@@ -12,7 +12,10 @@ extends SceneTree
 ##     frames=<n> per row, spread from the press to the end of the move.
 ##   arena: the arena as the game draws it, `preset` against the dummy,
 ##     `press` pressed and `ticks` ticks played after it (opponent=brigand
-##     for the AI, gap=<px> between them).
+##     for the AI, gap=<px> between them; race=goblin unit=grunt|champion|elite
+##     make the opponent a soldier of that race).
+##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
+##     in a row (to compare sizes).
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
@@ -54,6 +57,8 @@ func _initialize() -> void:
 			_moves()
 		"arena":
 			_arena()
+		"lineup":
+			_lineup()
 	_capture.call_deferred()
 
 
@@ -85,13 +90,22 @@ func _new_sim(stats: FighterStats, facing: int, gap := 60, opponent := "") -> Co
 	var sim := CombatSim.new(CONFIG, 1)
 	sim.add_fighter(stats, Vector2i(-gap, 0), facing)
 	if opponent != "":
-		var o: FighterStats = (BRIGAND if opponent == "brigand" else DUMMY).duplicate()
+		var o: FighterStats = (BRIGAND if opponent == "brigand" else DUMMY).with_race(
+			_race(args.get("race", "human")), _unit(args.get("unit", "")))
 		if opponent != "brigand":
 			o.ai_attack_interval = 0
 		sim.add_fighter(o, Vector2i(gap, 0), 4)
 	for f in sim.fighters:
 		f.super_milli = sim.super_max_milli(f)
 	return sim
+
+
+func _race(id: String) -> RaceData:
+	return load("res://data/races/%s.tres" % id)
+
+
+func _unit(id: String) -> UnitData:
+	return load("res://data/units/%s.tres" % id) if id != "" else null
 
 
 func _press(sim: CombatSim, button: String, ticks: int) -> void:
@@ -206,6 +220,25 @@ func _arena() -> void:
 		var inputs: Array[SimInput] = [input]
 		sim.step(inputs)
 		view.on_step(sim.events)
+
+
+func _lineup() -> void:
+	_vp.size = Vector2i(1280, 720)
+	var sim := CombatSim.new(CONFIG, 1)
+	sim.add_fighter(_player(args.get("preset", "barbarian")), Vector2i(-420, 0), 0)
+	var x := -280
+	for race in ["human", "goblin"]:
+		for unit in ["grunt", "champion", "elite"]:
+			var o: FighterStats = DUMMY.with_race(_race(race), _unit(unit))
+			o.ai_attack_interval = 0
+			sim.add_fighter(o, Vector2i(x, 0), 0)
+			x += 100
+		x += 40
+	var view := ArenaView.new()
+	view.sim = sim
+	_vp.add_child(view)
+	sim.step([SimInput.new()] as Array[SimInput])
+	view.on_step(sim.events)
 
 
 func _capture() -> void:

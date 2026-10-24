@@ -20,6 +20,13 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var body_radius := 24
 @export var rank: Rank = Rank.NORMAL
 
+@export_group("Race")
+## The race (multipliers on a human) and the unit type inside it. Empty:
+## a human Fighter. Units that can't do something (a Grunt can't block) are
+## held back by the sim, whatever the loadout.
+@export var race: RaceData
+@export var unit: UnitData
+
 @export_group("Stats")
 ## 1 to 30 (StatRules.max_level). Each level past 1 adds Health, Mana, Stamina and carry capacity
 ## (see StatRules) and stat points to spend.
@@ -97,6 +104,108 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var replica := false
 
 
+# --- Race and unit: multipliers on a human Fighter (percent) ---
+
+## A copy of these stats of race `r` and unit `u` (either may be null: a
+## human Fighter).
+func with_race(r: RaceData, u: UnitData) -> FighterStats:
+	var copy: FighterStats = duplicate()
+	copy.race = r
+	copy.unit = u
+	return copy
+
+
+func health_percent() -> int:
+	return _stacked(&"health_percent", &"health_percent")
+
+
+func mana_percent() -> int:
+	return _stacked(&"mana_percent", &"")
+
+
+func endurance_percent() -> int:
+	return _stacked(&"endurance_percent", &"")
+
+
+func spirit_percent() -> int:
+	return _stacked(&"spirit_percent", &"")
+
+
+func damage_percent() -> int:
+	return _stacked(&"damage_percent", &"damage_percent")
+
+
+func speed_percent() -> int:
+	return _stacked(&"speed_percent", &"speed_percent")
+
+
+func size_percent() -> int:
+	return _stacked(&"size_percent", &"size_percent")
+
+
+func carry_weight_percent() -> int:
+	return _stacked(&"carry_weight_percent", &"")
+
+
+## The race's percent times the unit's, each 100 when absent.
+func _stacked(race_key: StringName, unit_key: StringName) -> int:
+	var percent := int(race.get(race_key)) if race else 100
+	if unit and unit_key != &"":
+		percent = percent * int(unit.get(unit_key)) / 100
+	return percent
+
+
+## `px` (a reach, a half width) scaled by the body size.
+func scaled(px: int) -> int:
+	return px * size_percent() / 100
+
+
+## The body's radius in the sim, after the race and unit's size.
+func radius() -> int:
+	return maxi(1, scaled(body_radius))
+
+
+## The name to show: "Goblin Grunt" for a race and unit, else the fighter's own.
+func title() -> String:
+	var parts: Array[String] = []
+	if race and race.id != &"human":
+		parts.append(race.display_name)
+	if unit and unit.category == UnitData.Category.SOLDIER:
+		parts.append(unit.display_name)
+	return " ".join(parts) if not parts.is_empty() else display_name
+
+
+## The rank in play: the unit's, else the fighter's own.
+func effective_rank() -> int:
+	return unit.rank if unit else rank
+
+
+func can_block() -> bool:
+	return unit == null or unit.can_block
+
+
+func uses_skills() -> bool:
+	return unit == null or unit.uses_skills
+
+
+func has_mana() -> bool:
+	return unit == null or unit.has_mana
+
+
+func has_super_gauge() -> bool:
+	return unit == null or unit.has_super_gauge
+
+
+## The dodge, or null for a unit that can't dodge.
+func usable_dodge() -> ActionData:
+	return dodge if unit == null or unit.can_dodge else null
+
+
+## The dodge's distance, in percent (a race's passive can lengthen it).
+func dodge_distance_percent() -> int:
+	return race.dodge_distance_percent if race else 100
+
+
 ## The main-hand and off-hand weapons of weapon set `set` (0 or 1).
 func main_hand(set: int) -> WeaponData:
 	return weapon_2 if set == 1 else weapon
@@ -124,16 +233,22 @@ func held_weapons(set: int, default_weapon: WeaponData) -> Array[WeaponData]:
 
 ## The Specials (X, B, Y) of weapon set `set` (0 or 1).
 func specials_of(set: int) -> Array[ActionData]:
+	if not uses_skills():
+		return []
 	return specials if set == 0 else _with_fallback(specials_2, specials)
 
 
 ## Super 1 and Super 2 of weapon set `set`.
 func supers_of(set: int) -> Array[ActionData]:
+	if not uses_skills():
+		return []
 	return supers if set == 0 else _with_fallback(supers_2, supers)
 
 
 ## The Ultimate of weapon set `set`.
 func ultimate_of(set: int) -> ActionData:
+	if not uses_skills():
+		return null
 	return ultimate_2 if set == 1 and ultimate_2 else ultimate
 
 
@@ -227,7 +342,7 @@ func stat_points_spent() -> int:
 
 ## The lowest attack poise level this fighter flinches from.
 func flinch_threshold() -> int:
-	match rank:
+	match effective_rank():
 		Rank.CHAMPION:
 			return ActionData.Poise.MEDIUM
 		Rank.ELITE:
