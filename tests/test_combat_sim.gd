@@ -313,7 +313,7 @@ func _init() -> void:
 		test_precision_cuts_stamina_and_extends_dodge_iframes,
 		test_spirit_raises_the_super_gauge,
 		test_dexterity_speeds_up_moves_and_movement,
-		test_armor_requirements_gate_the_piece,
+		test_armor_works_without_requirements,
 		test_barrier_soaks_pokes_and_breaks,
 		test_barrier_refills_after_a_delay,
 		test_hybrid_armor_needs_both_stats,
@@ -4185,16 +4185,14 @@ func test_dexterity_speeds_up_moves_and_movement() -> void:
 	_check(slow.fighters[0].action == heavy and fast.fighters[0].action == null, "the heavy ends sooner")
 
 
-func test_armor_requirements_gate_the_piece() -> void:
+## Armor has no stat requirements (2026-10-24): any piece gives its
+## defenses at 0 in every stat.
+func test_armor_works_without_requirements() -> void:
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = FUR_MANTLE
-	_check(s.total_defense() == 0, "the Fur Mantle (Plate, Str %d) gives nothing at Str 0" % FUR_MANTLE.requirement)
-	s.strength = FUR_MANTLE.requirement
-	_check(s.total_defense() == FUR_MANTLE.defense, "and its defense once the requirement is met")
+	_check(s.total_defense() == FUR_MANTLE.defense, "the Fur Mantle gives its defense at Str 0")
 	s.chest = ARCANE_ROBE
-	_check(s.max_barrier() == 0, "the Arcane Robe needs Int %d" % ARCANE_ROBE.requirement)
-	s.intelligence = ARCANE_ROBE.requirement
-	_check(s.max_barrier() == ARCANE_ROBE.barrier and s.total_defense() == 0, "then it gives Barrier, no defense")
+	_check(s.max_barrier() == ARCANE_ROBE.barrier and s.total_defense() == 0, "the Arcane Robe its Barrier at Int 0")
 
 
 ## The dummy wearing the Arcane Robe (with the Intelligence for it), hit by
@@ -4241,12 +4239,10 @@ func test_barrier_refills_after_a_delay() -> void:
 func test_hybrid_armor_needs_both_stats() -> void:
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = SHADOWWEAVE_COAT
-	_check(SHADOWWEAVE_COAT.requirement_text() == "Int 30 / Prec 30", "Shadowweave needs Int and Prec")
-	s.intelligence = SHADOWWEAVE_COAT.requirement
-	_check(s.max_barrier() == 0 and s.glancing_percent() == 0, "one stat isn't enough")
-	s.precision = SHADOWWEAVE_COAT.requirement
+	# The requirement is still data, but not checked (2026-10-24).
+	_check(SHADOWWEAVE_COAT.requirement_text() == "Int 30 / Prec 30", "Shadowweave lists Int and Prec")
 	_check(s.max_barrier() == SHADOWWEAVE_COAT.barrier and s.glancing_percent() == SHADOWWEAVE_COAT.glancing_percent,
-		"with both it gives both defenses")
+		"it gives both defenses at 0 in every stat")
 
 
 ## The dummy wearing `chest` (with every stat at its requirement), no Health

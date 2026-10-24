@@ -2,7 +2,7 @@ extends Node2D
 ## Kingdom mode: the character walks around their castle's courtyard. Out
 ## here only walking works (the fight kit is put away); standing at a door
 ## or the gear chest and pressing Use picks it: the Arena and the Dungeon
-## (both coming soon) and the chest (Edit gear on the Kingdom screen). Inside
+## (both coming soon) and the gear chest (its menu, gear_chest.gd). Inside
 ## the training pen's fence the whole fight kit works, against a training
 ## dummy. The courtyard runs on the combat sim (its walls and fence are
 ## SimConfig.walls), so walking and the pen feel exactly like a fight.
@@ -20,8 +20,12 @@ const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
+const GearChest := preload("res://scripts/game/gear_chest.gd")
 ## Ticks a message (e.g. "The Arena is coming soon") stays on screen.
 const MESSAGE_TICKS := 150
+## Ticks after the chest closes before Use works again (the button that
+## closed it mustn't open it again).
+const USE_COOLDOWN_TICKS := 15
 ## Where the characters are saved (tests use their own file).
 static var roster_path := CharacterRoster.SAVE_PATH
 
@@ -36,6 +40,9 @@ var spot := {}
 var in_pen := false
 var message := ""
 var message_ticks := 0
+var roster: CharacterRoster
+var chest: GearChest
+var _use_cooldown := 0
 var _overlay := Node2D.new()
 var _font: Font
 var _title_font: Font
@@ -49,7 +56,7 @@ func _ready() -> void:
 	bindings.load_saved()
 	_font = ThemeDB.fallback_font
 	_title_font = STYLE.title_font if STYLE.title_font else _font
-	var roster := CharacterRoster.new(roster_path)
+	roster = CharacterRoster.new(roster_path)
 	roster.load_saved()
 	var slot := CharactersScreen.courtyard_slot
 	character = roster.slots[slot] if slot >= 0 and slot < roster.slots.size() else null
@@ -67,8 +74,13 @@ func _ready() -> void:
 	touch.bindings = bindings
 	touch.menu_pressed.connect(_leave)
 	add_child(touch)
-	start(CharactersScreen.courtyard_spawn)
-	CharactersScreen.courtyard_spawn = &""
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	chest = GearChest.new()
+	chest.process_mode = Node.PROCESS_MODE_ALWAYS
+	chest.closed.connect(_on_chest_closed)
+	layer.add_child(chest)
+	start()
 
 
 ## Builds the courtyard's sim: the character at the spawn point (or by the
@@ -131,8 +143,12 @@ func _physics_process(_delta: float) -> void:
 	spot = {} if in_pen else spot_at(feet())
 	painter.highlight = spot.get("id", &"")
 	var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
-	if not spot.is_empty() and use:
+	if _use_cooldown > 0:
+		_use_cooldown -= 1
+	elif not spot.is_empty() and use:
 		use_spot(spot.id)
+		if chest.visible:
+			return
 	var inputs: Array[SimInput] = [filter_input(bindings.sim_input(state), in_pen)]
 	sim.step(inputs)
 	view.on_step(sim.events)
@@ -142,7 +158,7 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Uses a spot: the Arena and the Dungeon are coming soon, the chest opens
-## the character's gear on the Kingdom screen.
+## its menu (the courtyard waits while it's open).
 func use_spot(id: StringName) -> void:
 	match id:
 		&"arena":
@@ -150,8 +166,22 @@ func use_spot(id: StringName) -> void:
 		&"dungeon":
 			_say("The Dungeon is coming soon.")
 		&"chest":
-			CharactersScreen.gear_from_courtyard = true
-			get_tree().change_scene_to_file(KINGDOM)
+			# The courtyard (and the touch controls) wait while the chest is open.
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			chest.open(roster, CharactersScreen.courtyard_slot)
+
+
+## Back from the chest: the character wears what was picked, by the chest.
+func _on_chest_closed() -> void:
+	get_tree().paused = false
+	# Buttons still held from the menu don't count as new presses.
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	character = chest.sheet
+	start(&"chest")
+	_use_cooldown = USE_COOLDOWN_TICKS
 
 
 func _say(text: String) -> void:

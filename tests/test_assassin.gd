@@ -605,8 +605,6 @@ func test_shadowweave_set_stats() -> void:
 		and COWL.requirement > WRAPS.requirement, "requirements grow with weight: chest > pants > helm > gloves")
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = COAT
-	s.intelligence = COAT.requirement
-	_check(s.max_barrier() == 0, "nothing below Prec %d" % COAT.requirement)
-	s.precision = COAT.requirement
+	# No stat requirements (2026-10-24): both defenses at 0 in every stat.
 	_check(s.max_barrier() == COAT.barrier and s.glancing_percent() == COAT.glancing_percent,
-		"its Barrier and Glancing Blows once both are met")
+		"its Barrier and Glancing Blows whatever the stats")

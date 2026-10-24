@@ -509,12 +509,12 @@ func test_barkhide_set_gives_defense_and_barrier() -> void:
 			and piece.rarity == ArmorData.Rarity.NORMAL, "%s stats" % piece.display_name)
 		_check(DRUID.meets_requirement(piece), "the Druid meets %s's requirement" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the catalog" % piece.display_name)
-	# Every piece gives both, and needs both Strength and Intelligence.
+	# Every piece gives both.
 	_check(DRUID.total_defense() == 15, "15 defense (got %d)" % DRUID.total_defense())
 	_check(DRUID.max_barrier() == 80, "80 Barrier (got %d)" % DRUID.max_barrier())
 	var half: FighterStats = DRUID.duplicate()
 	half.intelligence = 0
-	_check(half.total_defense() == 0 and half.max_barrier() == 0, "nothing with Strength alone")
+	_check(half.total_defense() == 15 and half.max_barrier() == 80, "the same with Strength alone (no stat requirements)")
 	# A strike lands softer on the Druid's bark: × 50 / (50 + 15).
 	var sim := _druid_sim(0, 10)
 	var player := sim.fighters[0]

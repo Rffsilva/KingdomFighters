@@ -143,8 +143,8 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 ## A ready-to-fight fighter for the Training Room and Versus: this
 ## character's level, stats and learned Skills on top of `base`, with its
 ## picked weapons and armor (those of the archetype preset closest to its
-## combat stats, `presets`, until they're picked; picked weapons whose
-## requirements aren't met are left out). Each weapon set equips its picked
+## combat stats, `presets`, until they're picked; no stat
+## requirements). Each weapon set equips its picked
 ## Skills, those its weapons can use and whose requirements are met; until they're picked, the learned
 ## Skills its weapons can use (Neutral ones always) in the order they were
 ## learned, 3 Specials, 2 Supers and an Ultimate, set 2 taking the ones set 1
@@ -158,10 +158,18 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 	if weapons_chosen:
 		for k in WEAPON_KEYS.size():
 			var w := weapons[k]
-			s.set(WEAPON_KEYS[k], w if w == null or w.requirements_met(s) else null)
+			s.set(WEAPON_KEYS[k], w)
 	if armor_chosen:
 		for k in ARMOR_KEYS.size():
 			s.set(ARMOR_KEYS[k], armor[k])
+	else:
+		# Borrowed armor sheds its heaviest pieces until it fits the carry
+		# capacity.
+		var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+		var worn: Array = ARMOR_KEYS.map(func(key): return s.get(key))
+		var fitted := fit_armor(worn, rules.carry_capacity(s))
+		for k in ARMOR_KEYS.size():
+			s.set(ARMOR_KEYS[k], fitted[k])
 	# An off hand next to a two-handed weapon is ignored.
 	if s.weapon and s.weapon.two_handed:
 		s.off_hand = null
@@ -212,6 +220,28 @@ func pick_skills_from(p: FighterStats) -> void:
 		var list: Array = lists[set]
 		for i in SET_SIZE:
 			set_skills[set * SET_SIZE + i] = list[i] if i < list.size() else null
+
+
+## The weight of armor pieces (nulls allowed): limited by the carry capacity.
+static func armor_weight(pieces: Array) -> int:
+	var total := 0
+	for piece in pieces:
+		if piece:
+			total += piece.weight
+	return total
+
+
+## `pieces` (by slot, nulls allowed) with the heaviest taken off until they
+## weigh no more than `capacity`.
+static func fit_armor(pieces: Array, capacity: int) -> Array:
+	var out := pieces.duplicate()
+	while armor_weight(out) > capacity:
+		var heaviest := -1
+		for k in out.size():
+			if out[k] and (heaviest == -1 or out[k].weight > out[heaviest].weight):
+				heaviest = k
+		out[heaviest] = null
+	return out
 
 
 ## A Skill just learned goes into the first empty slot of its kind (set 1,

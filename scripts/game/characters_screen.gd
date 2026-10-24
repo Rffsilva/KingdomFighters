@@ -2,7 +2,7 @@ extends Control
 ## The Kingdom screen: 3 character slots (CharacterRoster). An empty slot has
 ## Create, a filled one Level up (or Edit gear at level 30) and Delete, and its
 ## banner opens Kingdom mode for that character: their castle's courtyard
-## (courtyard.gd), whose gear chest opens their gear here at any level. A new character starts at level 1 and
+## (courtyard.gd), whose gear chest changes their gear at any level. A new character starts at level 1 and
 ## grows one level at a time: each level spends its stat points, then makes
 ## the level's Skill offers (a Special every 3 levels, a Super every 5, an
 ## Ultimate every 10: SkillOffers rolls 3, the player picks 1, or spends one
@@ -40,13 +40,8 @@ const PREVIEW_Y_SCALE := 0.8
 ## Kingdom mode: the castle courtyard.
 const COURTYARD := "res://scenes/courtyard.tscn"
 
-## The courtyard's character (a slot), where they appear in it (&"" at the
-## spawn point, &"chest" by the gear chest), and whether this screen was
-## opened from the courtyard's chest: it then opens on that character's gear
-## and goes back to the courtyard after.
+## The courtyard's character (a slot).
 static var courtyard_slot := -1
-static var courtyard_spawn := &""
-static var gear_from_courtyard := false
 
 ## Changes scene (to the courtyard); tests swap it to stay on this screen.
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
@@ -128,11 +123,7 @@ func _ready() -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 12)
 	scroll.add_child(_body)
-	if gear_from_courtyard and courtyard_slot >= 0 and roster.slots[courtyard_slot] != null:
-		_open_gear(courtyard_slot)
-	else:
-		gear_from_courtyard = false
-		_show_slots(courtyard_slot)
+	_show_slots(courtyard_slot)
 
 
 func _input(event: InputEvent) -> void:
@@ -150,7 +141,7 @@ func _input(event: InputEvent) -> void:
 				_show_slots(_slot)
 		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS:
 			# Gear changes are saved only by the Skills page's Save.
-			_leave_gear()
+			_show_slots(_slot)
 		_:
 			# Leaving a level halfway drops it: nothing is saved.
 			_show_slots()
@@ -213,19 +204,7 @@ func _show_slots(focus_slot := -1) -> void:
 ## Kingdom mode with the character in `slot`: their castle's courtyard.
 func _enter_courtyard(slot: int) -> void:
 	courtyard_slot = slot
-	courtyard_spawn = &""
 	open_scene.call(COURTYARD)
-
-
-## Leaves the gear pages: back to the courtyard (by the chest) when they were
-## opened from it, else to the slots.
-func _leave_gear() -> void:
-	if gear_from_courtyard:
-		gear_from_courtyard = false
-		courtyard_spawn = &"chest"
-		open_scene.call(COURTYARD)
-	else:
-		_show_slots(_slot)
 
 
 func _show_name(slot: int, given := "") -> void:
@@ -641,20 +620,18 @@ func _finish_level() -> void:
 ## Gear, at the end of creation (and from Edit gear on a level 30 slot):
 ## weapons, then armor, then each weapon set's Skills, saved together at the
 ## end. Each starts from the picked ones, or the closest archetype preset's
-## (those whose requirements the character meets).
+## (weapons and armor have no stat requirements).
 func _open_gear(slot: int) -> void:
 	_slot = slot
 	_draft = CharacterSheet.from_dict(_saved().to_dict())
-	var s := _draft.fighter_stats()
 	var gear := _draft.closest_preset(CATALOG.presets)
 	if not _draft.weapons_chosen:
 		for k in CharacterSheet.WEAPON_KEYS.size():
 			var w: WeaponData = gear.get(CharacterSheet.WEAPON_KEYS[k]) if gear else null
-			_draft.weapons[k] = w if w and w in hand_choices(k, s) else null
+			_draft.weapons[k] = w if w and w in hand_choices(k) else null
 	if not _draft.armor_chosen:
 		for k in CharacterSheet.ARMOR_KEYS.size():
-			var piece: ArmorData = gear.get(CharacterSheet.ARMOR_KEYS[k]) if gear else null
-			_draft.armor[k] = piece if piece and s.meets_requirement(piece) else null
+			_draft.armor[k] = gear.get(CharacterSheet.ARMOR_KEYS[k]) if gear else null
 	_auto_skills = not _draft.skills_chosen
 	_draft.weapons_chosen = true
 	_draft.armor_chosen = true
@@ -667,24 +644,22 @@ const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Special 3", "Super 1", "Su
 
 
 ## The weapons a hand can hold: any but a shield in a main hand, a
-## one-handed weapon or a shield in an off hand, whose requirements `s` meets
-## (any when null); null is empty.
-static func hand_choices(hand: int, s: FighterStats = null) -> Array:
+## one-handed weapon or a shield in an off hand (weapons have no stat
+## requirements since 2026-10-24); null is empty.
+static func hand_choices(hand: int) -> Array:
 	var out: Array = [null]
 	for w in CATALOG.weapons:
-		if s and not w.requirements_met(s):
-			continue
 		if (hand % 2 == 0 and not w.is_shield) or (hand % 2 == 1 and not w.two_handed):
 			out.append(w)
 	return out
 
 
-## The armor pieces for `slot` (ArmorData.Slot) whose requirements `s`
-## meets; null is none.
-static func armor_choices(slot: int, s: FighterStats) -> Array:
+## The armor pieces for `slot` (ArmorData.Slot), all of them (armor has no
+## stat requirements since 2026-10-24, only weight); null is none.
+static func armor_choices(slot: int) -> Array:
 	var out: Array = [null]
 	for piece in CATALOG.armor:
-		if piece.slot == slot and s.meets_requirement(piece):
+		if piece.slot == slot:
 			out.append(piece)
 	return out
 
@@ -707,7 +682,7 @@ func skill_choices(set: int, index: int, p: FighterStats) -> Array:
 func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 	_start_page(Page.WEAPONS, "%s: weapons" % _draft.name)
 	var s := _draft.fighter_stats()
-	_text("Choose the weapons of both weapon sets (RT + LT switches in a fight). Only weapons whose requirements you meet are listed. Next: armor, then each set's Skills.")
+	_text("Choose the weapons of both weapon sets (RT + LT switches in a fight). Every weapon can be picked. Next: armor, then each set's Skills.")
 	var grid := _picker_grid()
 	var focus: Button = null
 	for hand in HAND_NAMES.size():
@@ -719,7 +694,6 @@ func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 		if hand == focus_hand:
 			focus = buttons[1] if focus_next else buttons[0]
 	var p := _draft.to_preset(CATALOG.presets, BASE)
-	_text("Weapons weigh %d. Carry capacity %d." % [_weapons_weight(), rules.carry_capacity(s)])
 	var next := _button(_body, "Next: armor", _show_armor)
 	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
 	(focus if focus and not focus.disabled else next).grab_focus()
@@ -727,26 +701,16 @@ func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 
 
 func _cycle_weapon(hand: int, step: int) -> void:
-	var choices := hand_choices(hand, _draft.fighter_stats())
+	var choices := hand_choices(hand)
 	var i := maxi(choices.find(_draft.weapons[hand]), 0)
 	_draft.weapons[hand] = choices[posmod(i + step, choices.size())]
 	_show_weapons(hand, step > 0)
 
 
-func _weapons_weight() -> int:
-	var total := 0
-	for hand in _draft.weapons.size():
-		var w: WeaponData = _draft.weapons[hand]
-		var main: WeaponData = _draft.weapons[hand - hand % 2]
-		if w and not (hand % 2 == 1 and main and main.two_handed):
-			total += w.weight
-	return total
-
-
 func _show_armor(focus_slot := 0, focus_next := true) -> void:
 	_start_page(Page.ARMOR, "%s: armor" % _draft.name)
 	var s := _draft.fighter_stats()
-	_text("Choose each armor piece. Only pieces whose requirements you meet are listed. Light, Medium, Heavy and Fortified pieces give more of their type's defenses the heavier they are.")
+	_text("Choose each armor piece: any piece, as long as the armor doesn't weigh more than your carry capacity. Light, Medium, Heavy and Fortified pieces give more of their type's defenses the heavier they are.")
 	var grid := _picker_grid()
 	var focus: Button = null
 	for slot in SLOT_NAMES.size():
@@ -755,13 +719,13 @@ func _show_armor(focus_slot := 0, focus_next := true) -> void:
 		if slot == focus_slot:
 			focus = buttons[1] if focus_next else buttons[0]
 	var p := _draft.to_preset(CATALOG.presets, BASE)
-	var weight := p.equip_weight()
+	var weight := CharacterSheet.armor_weight(_draft.armor)
 	var capacity := rules.carry_capacity(s)
 	_text("Defense %d   Barrier %d   Glancing Blows %d%%   Health %d   Health regeneration %s/s" % [
 		p.total_defense(), p.max_barrier(), p.glancing_percent(), rules.max_health(p),
 		_milli_text(p.health_regen_milli())])
-	var weight_line := _text("Weight %d of %d (weapons %d, armor %d)%s" % [weight, capacity, _weapons_weight(),
-		weight - _weapons_weight(), "" if weight <= capacity else ": too heavy, put on lighter pieces"])
+	var weight_line := _text("Armor weight %d of %d%s" % [weight, capacity,
+		"" if weight <= capacity else ": too heavy, put on lighter pieces"])
 	if weight > capacity:
 		weight_line.add_theme_color_override("font_color", STYLE.health)
 	var next := _button(_body, "Next: Skills", _show_skills)
@@ -773,7 +737,7 @@ func _show_armor(focus_slot := 0, focus_next := true) -> void:
 
 
 func _cycle_armor(slot: int, step: int) -> void:
-	var choices := armor_choices(slot, _draft.fighter_stats())
+	var choices := armor_choices(slot)
 	var i := maxi(choices.find(_draft.armor[slot]), 0)
 	_draft.armor[slot] = choices[posmod(i + step, choices.size())]
 	_show_armor(slot, step > 0)
@@ -838,9 +802,8 @@ func _confirm_gear() -> void:
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
-	var needs := w.requirement_text()
-	return "%s  (%s%s%s)" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else "",
-		", needs " + needs if needs != "" else ""]
+	return "%s  (%s%s, weight %d)" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else "",
+		w.weight]
 
 
 static func _armor_text(piece: ArmorData) -> String:
@@ -883,11 +846,8 @@ static func _loadout_text(p: FighterStats) -> String:
 
 func _show_done() -> void:
 	_start_page(Page.DONE, "%s: level %d" % [_draft.name, _draft.level])
-	if gear_from_courtyard:
-		_text("%s's gear is saved. The chest in the courtyard changes it again." % _draft.name)
-	else:
-		_text("%s reached level %d, their peak. Edit gear on their slot, or the chest in their courtyard, changes weapons, armor and Skills." % [
-			_draft.name, _draft.level])
+	_text("%s reached level %d, their peak. Edit gear on their slot, or the chest in their courtyard, changes weapons, armor and Skills." % [
+		_draft.name, _draft.level])
 	_text(_summary(_draft))
 	var p := _draft.to_preset(CATALOG.presets, BASE)
 	_text(_loadout_text(p))
@@ -895,7 +855,7 @@ func _show_done() -> void:
 	for piece in p.armor():
 		worn.append(piece.display_name)
 	_text("Armor: " + (", ".join(worn) if not worn.is_empty() else "none"))
-	_button(_body, "Done", _leave_gear).grab_focus()
+	_button(_body, "Done", func(): _show_slots(_slot)).grab_focus()
 
 
 # --- Helpers ---

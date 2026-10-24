@@ -10,6 +10,8 @@ const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const TEST_SAVE := "user://test_courtyard.json"
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const GearChest := preload("res://scripts/game/gear_chest.gd")
 
 var _failures: Array[String] = []
 
@@ -19,6 +21,7 @@ func _init() -> void:
 	_test_layout()
 	_test_walking()
 	_test_equip_new()
+	_test_chest.call_deferred()
 	_test_scene.call_deferred()
 
 
@@ -121,6 +124,78 @@ func _test_equip_new() -> void:
 	_check(c.set_skills[1] == a, "the new Special takes the first empty Special slot")
 
 
+## The gear chest: every weapon and armor piece, no stat requirements,
+## armor limited by the carry capacity; Skills into each set's slots.
+func _test_chest() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	var c := CharacterSheet.new()
+	c.name = "Una"
+	var missile: ActionData = load("res://data/specials/magic_missile.tres")
+	var lunge: ActionData = load("res://data/specials/lunge.tres")
+	c.specials = [missile, lunge]
+	roster.slots[0] = c
+	roster.save()
+	var chest := GearChest.new()
+	root.add_child(chest)
+	chest.open(roster, 0)
+	_check(CharacterSheet.armor_weight(c.armor) <= chest.rules.carry_capacity(c.fighter_stats()),
+		"borrowed armor sheds pieces to fit the carry capacity")
+	_check(chest.visible and c.weapons_chosen and c.armor_chosen and c.skills_chosen,
+		"the chest starts from what the character fights with")
+	for w in CATALOG.weapons:
+		_check(w in GearChest.choices(0) or w in GearChest.choices(1), "%s is in the chest" % w.display_name)
+	for piece in CATALOG.armor:
+		_check(piece in GearChest.choices(GearChest.HANDS + piece.slot), "%s is in the chest" % piece.display_name)
+	# Any weapon, whatever the stats.
+	var maul: WeaponData = load("res://data/weapons/greatmaul/greatmaul.tres")
+	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
+	chest.equip(0, maul)
+	chest.equip(2, wand)
+	_check(c.to_preset(CATALOG.presets, PLAYER).weapon == maul, "a level 1 character wields the Greatmaul")
+	# Armor up to the carry capacity.
+	var capacity := chest.rules.carry_capacity(c.fighter_stats())
+	for k in 4:
+		chest.equip(GearChest.HANDS + k, null)
+	var heaviest: ArmorData = null
+	var light: ArmorData = null
+	for piece in CATALOG.armor:
+		if piece.slot == ArmorData.Slot.CHEST:
+			if heaviest == null or piece.weight > heaviest.weight:
+				heaviest = piece
+			if light == null or piece.weight < light.weight:
+				light = piece
+	_check(CharacterSheet.armor_weight(c.armor) == 0, "armor comes off")
+	_check(chest.equip(GearChest.HANDS + ArmorData.Slot.CHEST, light), "a light chest goes on")
+	var pieces := 0
+	for piece in CATALOG.armor:
+		if piece.weight > 0 and chest.equip(GearChest.HANDS + piece.slot, piece):
+			pieces += 1
+	_check(CharacterSheet.armor_weight(c.armor) <= capacity, "the armor never weighs more than the carry capacity")
+	_check(heaviest.weight > capacity or c.armor[ArmorData.Slot.CHEST] != null, "the heaviest chest is too heavy at level 1")
+	var p := c.to_preset(CATALOG.presets, PLAYER)
+	var worn := 0
+	for piece in c.armor:
+		if piece:
+			worn += piece.defense + piece.barrier + piece.health + piece.glancing_percent
+	_check(worn == 0 or p.total_defense() + p.max_barrier() + p.armor_health() + p.glancing_percent() > 0,
+		"armor works at 0 in every stat")
+	# Skills: the set with the Wand can use Magic Missile; the Greatmaul's can't.
+	chest.show_tab(GearChest.Tab.SKILLS)
+	chest.picked = 0
+	_check(chest.locked_reason(missile, 0, p) != "", "Magic Missile is locked in the Greatmaul's set")
+	_check(chest.locked_reason(missile, 1, p) == "" or not missile.requirements_met(p), "but not in the Wand's")
+	chest.put_skill(CharacterSheet.SET_SIZE, lunge)
+	var saved := CharacterRoster.new(TEST_SAVE)
+	saved.load_saved()
+	var back: CharacterSheet = saved.slots[0]
+	_check(back.set_skills[CharacterSheet.SET_SIZE] == lunge and back.weapons[0] == maul, "every change is saved")
+	var closed := []
+	chest.closed.connect(func(): closed.append(true))
+	chest.close()
+	_check(not chest.visible and closed.size() == 1, "closing the chest")
+	chest.queue_free()
+
+
 ## The scene: the HUD shows only in the pen, the doors are coming soon.
 func _test_scene() -> void:
 	var roster := CharacterRoster.new(TEST_SAVE)
@@ -147,6 +222,13 @@ func _test_scene() -> void:
 	_check(yard.message == "The Arena is coming soon.", "the Arena is coming soon")
 	yard.use_spot(&"dungeon")
 	_check(yard.message == "The Dungeon is coming soon.", "the Dungeon is coming soon")
+	yard.use_spot(&"chest")
+	_check(yard.chest.visible and paused and yard.chest.sheet == yard.character, "the chest opens its menu, the courtyard waits")
+	var maul: WeaponData = load("res://data/weapons/greatmaul/greatmaul.tres")
+	yard.chest.equip(0, maul)
+	yard.chest.close()
+	_check(not paused and yard.sim.fighters[0].stats.weapon == maul, "closing it, the character wields what was picked")
+	_check(yard.sim.fighters[0].pos == LAYOUT.spawn_chest * CombatSim.UNITS_PER_PX, "by the chest")
 	yard.queue_free()
 	Screen.courtyard_slot = -1
 	Courtyard.roster_path = CharacterRoster.SAVE_PATH
