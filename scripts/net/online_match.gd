@@ -33,24 +33,30 @@ var draw := false
 var _seed: int
 var _presets: Array[FighterStats] = []
 var _start_set: Array[int] = [0, 0]
+var _arena: SimConfig
+var _starts: Array
 
 
 ## `presets`: the FighterStats picked by each side (P1, P2); `start_sets`: the weapon set (0 or 1) each starts every round with.
-func _init(match_seed: int, presets: Array[FighterStats], rounds := 2, start_sets: Array[int] = [0, 0]) -> void:
+## `arena` and `starts` (pixels) set where it is fought: the default arena, or e.g. the castle's dueling ground.
+func _init(match_seed: int, presets: Array[FighterStats], rounds := 2, start_sets: Array[int] = [0, 0],
+		arena: SimConfig = CONFIG, starts: Array = START_POS) -> void:
 	_seed = match_seed
 	_presets = presets
 	_start_set = start_sets
+	_arena = arena
+	_starts = starts
 	rounds_to_win = rounds
 	_start_round([0, 0])
 
 
 func _start_round(gauges: Array) -> void:
-	sim = CombatSim.new(CONFIG, _seed + round_number * 7919)
+	sim = CombatSim.new(_arena, _seed + round_number * 7919)
 	for side in 2:
 		var stats: FighterStats = PLAYER.duplicate()
 		Versus.dress(stats, _presets[side])
 		stats.refill_on_ko = false
-		sim.add_fighter(stats, START_POS[side], START_FACING[side])
+		sim.add_fighter(stats, _starts[side], START_FACING[side])
 		sim.fighters[side].super_milli = mini(gauges[side], sim.super_max_milli())
 		sim.fighters[side].weapon_set = _start_set[side]
 	over_ticks = -1

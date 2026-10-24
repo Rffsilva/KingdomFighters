@@ -33,6 +33,8 @@ var style: ArtStyle
 var view: ArenaView
 ## The spot to light up (the one the character stands at), or &"".
 var highlight := &""
+## Whether a player stands ready on each duel mark (it stays lit).
+var marks_taken: Array[bool] = [false, false]
 var _font: Font
 var _title_font: Font
 
@@ -75,16 +77,18 @@ func _block(canvas: CanvasItem, ground: Rect2, height: float, top: Color, front:
 ## Flagstones over the courtyard, moss between some, the pen's packed earth
 ## and the keep's shadow. Drawn once on the floor's canvas.
 func draw_ground(canvas: CanvasItem) -> void:
-	var hw := view.sim.config.arena_half_width
-	var hh := view.sim.config.arena_half_height
+	var left := layout.bounds.position.x
+	var right := layout.bounds.end.x
+	var top := layout.bounds.position.y
+	var hh := layout.bounds.end.y
 	var stones := [style.stone_dark, style.stone, style.stone_light]
 	var outline := Color(style.ink, 0.45)
 	var step := STONE_SIZE
-	for y in range(-hh, hh, step):
-		var shift := step / 2 if ((y + hh) / step) % 2 == 1 else 0
-		for xs in range(-hw - shift, hw, step):
-			var x := maxi(xs, -hw)
-			var x1 := mini(xs + step, hw)
+	for y in range(top, hh, step):
+		var shift := step / 2 if ((y - top) / step) % 2 == 1 else 0
+		for xs in range(left - shift, right, step):
+			var x := maxi(xs, left)
+			var x1 := mini(xs + step, right)
 			var y1 := mini(y + step, hh)
 			var tile := PackedVector2Array([at(Vector2(x, y)), at(Vector2(x1, y)), at(Vector2(x1, y1)),
 				at(Vector2(x, y1))])
@@ -100,15 +104,36 @@ func draw_ground(canvas: CanvasItem) -> void:
 		var p := pen.position + Vector2(fmod(k * 97.0, pen.size.x), fmod(k * 61.0 + 13.0, pen.size.y))
 		var r := 4.0 + fmod(k * 7.0, 9.0)
 		canvas.draw_colored_polygon(_facet(at(p), r, k), style.dirt_dark)
+	_draw_duel_ground(canvas)
 	# The keep's shadow on the ground in front of it.
 	var foot := float(layout.keep_wall.end.y)
 	for k in 4:
-		var band := Rect2(-hw, foot, hw * 2, 14 + k * 10)
+		var band := Rect2(left, foot, right - left, 14 + k * 10)
 		canvas.draw_colored_polygon(_ground_rect(band), Color(style.ink, 0.12))
 	# Mist at the courtyard's sides and front.
-	var edge := [at(Vector2(-hw, foot)), at(Vector2(-hw, hh)), at(Vector2(hw, hh)), at(Vector2(hw, foot))]
+	var edge := [at(Vector2(left, foot)), at(Vector2(left, hh)), at(Vector2(right, hh)), at(Vector2(right, foot))]
 	for k in 4:
 		canvas.draw_polyline(PackedVector2Array(edge), Color(style.void_color, 0.35), 40.0 - k * 9.0)
+
+
+## The dueling ground: sand, raked in rings, with a circle of grace around
+## the middle (the marks are props, they light up).
+func _draw_duel_ground(canvas: CanvasItem) -> void:
+	var ground := Rect2(layout.duel_ground.grow(layout.fence_thickness))
+	canvas.draw_colored_polygon(_ground_rect(ground), style.grace_dark.lerp(style.dirt, 0.55))
+	var center := ground.get_center()
+	var gold := Color(style.grace, 0.22)
+	for k in 3:
+		var radius := 110.0 + k * 52.0
+		var ring := PackedVector2Array()
+		for a in 64:
+			var angle := TAU * a / 64.0
+			ring.append(at(center + Vector2(cos(angle), sin(angle)) * radius))
+		ring.append(ring[0])
+		canvas.draw_polyline(ring, gold if k == 1 else Color(style.dirt_dark, 0.5), 3.0 if k == 1 else 2.0)
+	for k in 36:
+		var p := ground.position + Vector2(fmod(k * 83.0, ground.size.x), fmod(k * 59.0 + 11.0, ground.size.y))
+		canvas.draw_colored_polygon(_facet(at(p), 4.0 + fmod(k * 5.0, 8.0), k), Color(style.dirt_dark, 0.7))
 
 
 func _ground_rect(r: Rect2) -> PackedVector2Array:
@@ -134,12 +159,20 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.keep_wall.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_keep})
 	out.append({"y": layout.well.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_well})
 	out.append({"y": layout.chest.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_chest})
-	for piece in fence_pieces():
+	for piece in fence_pieces() + duel_fence_pieces():
 		out.append({"y": int(piece[1].y) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_fence_piece(canvas, piece[0], piece[1])})
 	var sign_at := Vector2(layout.pen.position.x - layout.fence_thickness - 30, layout.pen_gate_top - 6)
 	out.append({"y": int(sign_at.y) * CombatSim.UNITS_PER_PX,
-		"draw": func(canvas): _draw_sign(canvas, sign_at)})
+		"draw": func(canvas): _draw_sign(canvas, sign_at, "TRAINING")})
+	var duel_sign := Vector2(layout.duel_ground.end.x + layout.fence_thickness + 34, layout.duel_gate_top - 6)
+	out.append({"y": int(duel_sign.y) * CombatSim.UNITS_PER_PX,
+		"draw": func(canvas): _draw_sign(canvas, duel_sign, "DUELS")})
+	for k in layout.duel_marks.size():
+		var mark := Vector2(layout.duel_marks[k])
+		out.append({"y": int(mark.y - 40) * CombatSim.UNITS_PER_PX,
+			"draw": func(canvas): _draw_duel_mark(canvas, mark, k)})
+	out.append({"y": layout.east_wall().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_east_wall})
 	return out
 
 
@@ -158,6 +191,18 @@ func fence_pieces() -> Array:
 	_fence_line(out, Vector2(right, top), Vector2(right, bottom))
 	_fence_line(out, Vector2(left, top), Vector2(left, layout.pen_gate_top))
 	_fence_line(out, Vector2(left, layout.pen_gate_bottom), Vector2(left, bottom))
+	return out
+
+
+## The dueling ground's fence, its gate on the right.
+func duel_fence_pieces() -> Array:
+	var out := []
+	var r := Rect2(layout.duel_ground).grow(layout.fence_thickness / 2.0)
+	for row in [r.position.y, r.end.y]:
+		_fence_line(out, Vector2(r.position.x, row), Vector2(r.end.x, row))
+	_fence_line(out, Vector2(r.position.x, r.position.y), Vector2(r.position.x, r.end.y))
+	_fence_line(out, Vector2(r.end.x, r.position.y), Vector2(r.end.x, layout.duel_gate_top))
+	_fence_line(out, Vector2(r.end.x, layout.duel_gate_bottom), Vector2(r.end.x, r.end.y))
 	return out
 
 
@@ -181,14 +226,35 @@ func _draw_fence_piece(canvas: CanvasItem, from: Vector2, to: Vector2) -> void:
 			style.wood_dark)
 
 
-## The sign by the pen's gate.
-func _draw_sign(canvas: CanvasItem, foot: Vector2) -> void:
+## A sign by a gate.
+func _draw_sign(canvas: CanvasItem, foot: Vector2, text: String) -> void:
 	var base := at(foot)
 	_block(canvas, Rect2(foot - Vector2(3, 3), Vector2(6, 6)), SIGN_HEIGHT, style.wood_light, style.wood_dark)
 	var board := Rect2(base + Vector2(-56, -SIGN_HEIGHT - 4), Vector2(112, 26))
 	_poly(canvas, PackedVector2Array([board.position, Vector2(board.end.x, board.position.y), board.end,
 		Vector2(board.position.x, board.end.y)]), style.wood)
-	_centered(canvas, board.get_center() + Vector2(0, 5), "TRAINING", 12, style.bone)
+	_centered(canvas, board.get_center() + Vector2(0, 5), text, 12, style.bone)
+
+
+## A duelist's mark: a ring in the sand that lights up while a player stands
+## on it ("duel0" or "duel1" is the highlight), with P1 or P2 in it.
+func _draw_duel_mark(canvas: CanvasItem, mark: Vector2, index: int) -> void:
+	var lit := highlight == StringName("duel%d" % index) or (index < marks_taken.size() and marks_taken[index])
+	var radius := float(layout.duel_mark_radius)
+	var ring := PackedVector2Array()
+	for a in 24:
+		var angle := TAU * a / 24.0
+		ring.append(at(mark + Vector2(cos(angle), sin(angle)) * radius))
+	canvas.draw_colored_polygon(ring, Color(style.grace if lit else style.dirt_dark, 0.35 if lit else 0.55))
+	ring.append(ring[0])
+	canvas.draw_polyline(ring, style.grace if lit else style.grace_dark, 3.0)
+	_centered(canvas, at(mark) + Vector2(0, 5), "P%d" % (index + 1), 14, style.grace if lit else style.bone)
+
+
+## The castle's east wall, a low run of stone along the edge of the ground.
+func _draw_east_wall(canvas: CanvasItem) -> void:
+	var wall := Rect2(layout.bounds.end.x, layout.bounds.position.y, 30, layout.bounds.size.y)
+	_block(canvas, wall, KEEP_HEIGHT * 0.7, style.keep_light, style.keep_stone)
 
 
 func _centered(canvas: CanvasItem, center: Vector2, text: String, size: int, color: Color) -> void:
@@ -220,7 +286,7 @@ func _draw_keep(canvas: CanvasItem) -> void:
 		var m := Rect2(x0, top - MERLON_HEIGHT, MERLON_WIDTH, MERLON_HEIGHT)
 		_poly(canvas, _rect(m), style.keep_stone)
 		x0 += MERLON_WIDTH * 2.0
-	for x in [-280.0, 0.0, 280.0]:
+	for x in [-1100.0, -900.0, -700.0, -500.0, -280.0, 0.0, 280.0]:
 		if absf(x - layout.arena_door_x) > 80 and absf(x - layout.dungeon_door_x) > 80:
 			_draw_banner(canvas, Vector2(at(Vector2(x, wall.end.y)).x, top + 14))
 	_draw_banner(canvas, Vector2(at(Vector2(-150, wall.end.y)).x, top + 14))

@@ -41,6 +41,15 @@ The landing menu's **Online** (next to Battle and Kingdom): Kingdom mode's castl
 2. The host's server opens: its **code** and a **Copy invite link** button stay on screen for everyone in the room, so anybody can invite. A joining player appears at the courtyard's spawn point.
 3. Esc, the gamepad's Start or the touch Menu button leaves. **The host's browser is the server**: when the host leaves (or its connection drops for 10 seconds) the room closes and the guests are told. A guest who leaves or goes quiet for 10 seconds is dropped; the others see them go.
 4. Changing gear at the chest sends the new character to everyone. The chest opens **without pausing**: the room goes on, the character just stands there.
+5. **The castle is wider than the screen** (2026-10-24): the camera follows the character sideways (`ArenaView.camera`, `center_on`; Kingdom mode scrolls too). Left of the keep's yard lies the **dueling ground**, a fenced sand yard with a gate and a **DUELS** sign, two **marks** (P1 left, P2 right) in it and a banner row along the wall. Both are in `data/kingdom/courtyard.tres` (`CourtyardLayout`: `bounds`, `duel_ground`, `duel_marks`, ...).
+
+## Duels (2026-10-24)
+Two players really fight each other on the dueling ground, with the whole fight kit.
+1. A player stands on a mark and presses Use to be **ready** (Use again, or walking off, steps back). A taken mark can't be taken; a mark of Kingdom mode only says duels are fought online.
+2. When both marks have a player the **host starts the duel**: a 2 round match like Versus (rounds, the Super gauge carried over), HUD with both fighters, the fighters' own characters (`CharacterSheet.to_code` is what the other side has, so both games are the same). The others in the room see "Duel: A vs B" over the ground and the two standing on their marks (spectators don't see the fight itself yet).
+3. The match is a `Duel` (`scripts/net/duel.gd`): `OnlineMatch` (given the castle's arena config, its walls and fences, and the marks as start positions) on `RollbackSession`, like Online Versus. **Its packets go through the host** (`K|packet`, a star, so two guests can duel each other), which costs one more hop than Online Versus' direct link.
+4. The first duelist to see the match end tells the host (`E|id`), who tells everybody. A duelist who **leaves loses**; **Esc gives the duel up** (the room stays); a duel whose packets stop for 5 seconds or whose games disagree is called off. Meanwhile the room goes on: the duelist's character just stands on its mark in everybody else's world.
+5. Messages (`WorldLink`, reliable channel unless noted): `Y|mark` (stand ready, `-1` steps back), `M|id0|id1` (who is on the marks), `D|seed|id0|id1` (duel start; also sent to a player who joins during one), `E|winner|id0|id1` (the end; winner -1 for none), and `K|packet` on the unordered channel.
 
 ## How it is built
 Not rollback: nobody simulates anyone else's character for real, and a player's own character is never rewound, so walking feels the same as alone.
@@ -54,6 +63,7 @@ Not rollback: nobody simulates anyone else's character for real, and a player's 
 - 8 players per server (`WorldLink.MAX_PLAYERS`); a ninth is told the server is full.
 - No host migration: the host leaving ends the room.
 - No chat or emotes yet.
+- Only the two duelists see the fight (others see the pair standing); a duel is 1 vs 1, 2 rounds; no ranking or rewards yet.
 
 ## Testing
-`tests/test_online_world.gd`: the replica rules, `remove_fighter`, joining, a full room, a bad hello, leaving and closing, quiet players, changing character, and three players walking about through a fake network with delay and 20% loss (replicas stay within 90 px while walking and exactly on their players when everyone stops), a long gap, a swing seen on another screen, and the lobby and courtyard scenes. The two-browser check was done with a local `peer` server and three headless Chromium tabs on a web export (join by link, names, walking, a guest leaving).
+`tests/test_online_world.gd`: the replica rules, `remove_fighter`, joining, a full room, a bad hello, leaving and closing, quiet players, changing character, and three players walking about through a fake network with delay and 20% loss (replicas stay within 90 px while walking and exactly on their players when everyone stops), a long gap, a swing seen on another screen, marks (ready, taken, step back, both marks start the duel, joining mid duel), whole duels fought between two guests and between the host and a guest on a link with delay and 10% loss (everybody hears the same winner), a duelist leaving, and the lobby and courtyard scenes (marks, the duel in the view, giving up). The two-browser check was done with a local `peer` server and three headless Chromium tabs on a web export (join by link, names, walking, a guest leaving).

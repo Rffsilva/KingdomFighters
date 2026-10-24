@@ -1,14 +1,18 @@
 class_name CourtyardLayout
 extends Resource
-## Where things stand in the castle courtyard (Kingdom mode), in the sim's
-## pixels: the origin is the middle of the courtyard, which is as big as the
-## arena (SimConfig.arena_half_width and arena_half_height), y grows toward
-## the camera. The walls, the pen's fence, the well and the chest are solid
-## (SimConfig.walls); the places the character can use are `spots`.
+## Where things stand in the castle courtyard (Kingdom and Online modes), in
+## the sim's pixels: the origin is the middle of the original courtyard, y
+## grows toward the camera. The castle is wider than the screen (the camera
+## scrolls over `bounds`): the dueling ground lies to the left. The walls, the
+## fences, the well and the chest are solid (SimConfig.walls); the places the
+## character can use are `spots`.
 
+## The ground of the castle. The sim's arena is as wide as its left and right
+## sides (see half_width); the east border is a solid wall past `bounds`.
+@export var bounds := Rect2i(-1260, -400, 1820, 800)
 ## The keep's wall along the back of the courtyard: its front face is where
 ## the Arena and Dungeon doors open.
-@export var keep_wall := Rect2i(-560, -400, 1120, 70)
+@export var keep_wall := Rect2i(-1260, -400, 1820, 70)
 ## The Arena's and the Dungeon's doors in the keep's wall: their middle (x)
 ## and width.
 @export var arena_door_x := -300
@@ -28,6 +32,16 @@ extends Resource
 @export var fence_post_step := 44
 ## Where the training dummy stands, inside the pen.
 @export var dummy_spot := Vector2i(380, 175)
+
+## The dueling ground to the left: a fenced sand ring where two players fight
+## each other for real (Online mode). Its gate is a gap in the right side of
+## the fence, from duel_gate_top to duel_gate_bottom (y).
+@export var duel_ground := Rect2i(-1180, -240, 540, 480)
+@export var duel_gate_top := -70
+@export var duel_gate_bottom := 70
+## Where the two duelists stand (P1, P2), and how close counts as on a mark.
+@export var duel_marks: Array[Vector2i] = [Vector2i(-1040, 0), Vector2i(-780, 0)]
+@export var duel_mark_radius := 38
 
 ## The gear chest, and the well in the middle of the courtyard.
 @export var chest := Rect2i(-470, 240, 76, 40)
@@ -53,7 +67,16 @@ func spots() -> Array[Dictionary]:
 		{"id": &"dungeon", "name": "Dungeon", "area": door_spot(dungeon_door_x)},
 		{"id": &"chest", "name": "Gear chest", "area": chest.grow(reach / 2)},
 	]
+	for k in duel_marks.size():
+		var r := duel_mark_radius
+		out.append({"id": StringName("duel%d" % k), "name": "Duel mark", "area": Rect2i(duel_marks[k] - Vector2i(r, r),
+			Vector2i(r, r) * 2)})
 	return out
+
+
+## The mark (0 or 1) whose spot id is `id` ("duel0", "duel1"), or -1.
+static func duel_mark_of(id: StringName) -> int:
+	return int(String(id).substr(4)) if String(id).begins_with("duel") else -1
 
 
 ## The fence around the pen, a gap left for the gate, as wall rectangles.
@@ -70,11 +93,45 @@ func fence() -> Array[Rect2i]:
 	return out
 
 
+## The fence around the dueling ground, a gap left for its gate (on the right).
+func duel_fence() -> Array[Rect2i]:
+	var t := fence_thickness
+	var outer := duel_ground.grow(t)
+	var out: Array[Rect2i] = [
+		Rect2i(outer.position.x, outer.position.y, outer.size.x, t),
+		Rect2i(outer.position.x, duel_ground.end.y, outer.size.x, t),
+		Rect2i(outer.position.x, duel_ground.position.y, t, duel_ground.size.y),
+		Rect2i(duel_ground.end.x, duel_ground.position.y, t, duel_gate_top - duel_ground.position.y),
+		Rect2i(duel_ground.end.x, duel_gate_bottom, t, duel_ground.end.y - duel_gate_bottom),
+	]
+	return out
+
+
+## The wall along the east edge, and everything beyond it.
+func east_wall() -> Rect2i:
+	return Rect2i(bounds.end.x, bounds.position.y, bounds.size.x, bounds.size.y)
+
+
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [keep_wall, chest, well]
+	var out: Array[Rect2i] = [keep_wall, chest, well, east_wall()]
 	out.append_array(fence())
+	out.append_array(duel_fence())
 	return out
+
+
+## The arena's half width and half height the sim needs to hold the castle.
+func half_width() -> int:
+	return maxi(-bounds.position.x, bounds.end.x)
+
+
+func half_height() -> int:
+	return maxi(-bounds.position.y, bounds.end.y)
+
+
+## Whether a point (pixels) is on the dueling ground, inside its fence.
+func in_duel_ground(p: Vector2i) -> bool:
+	return duel_ground.has_point(p)
 
 
 ## Whether a point (pixels) is inside the pen.

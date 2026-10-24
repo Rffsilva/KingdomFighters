@@ -4,7 +4,10 @@ extends Node2D
 ## or the gear chest and pressing Use picks it: the Arena and the Dungeon
 ## (both coming soon) and the gear chest (its menu, gear_chest.gd). Inside
 ## the training pen's fence the whole fight kit works, against a training
-## dummy. The courtyard runs on the combat sim (its walls and fence are
+## dummy. The castle is wider than the screen: the camera follows the
+## character, and the dueling ground lies to the left (Online mode: two
+## players stand on its marks and fight, see online_courtyard.gd). The
+## courtyard runs on the combat sim (its walls and fences are
 ## SimConfig.walls), so walking and the pen feel exactly like a fight.
 ## Esc (or the gamepad's Start, or the touch Menu button) goes back to the
 ## Kingdom screen.
@@ -21,6 +24,8 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
+## How much of the way the camera goes to the character each tick.
+const CAMERA_FOLLOW := 0.15
 ## Ticks a message (e.g. "The Arena is coming soon") stays on screen.
 const MESSAGE_TICKS := 150
 ## Ticks after the chest closes before Use works again (the button that
@@ -90,6 +95,8 @@ func _ready() -> void:
 func start(at := &"") -> void:
 	sim = make_sim(character, at)
 	view.sim = sim
+	view.bounds = LAYOUT.bounds
+	view.center_on(sim.fighters[0].pos)
 	touch.sim = sim
 	painter = CourtyardPainter.new(LAYOUT, STYLE, view)
 	view.floor_drawer = painter.draw_ground
@@ -97,11 +104,18 @@ func start(at := &"") -> void:
 	view.clear_popups()
 
 
-## The courtyard's sim for `c`: the arena's rules with the courtyard's walls.
-static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
+## The arena's rules with the courtyard's walls (duels are fought in it too).
+static func arena_config() -> SimConfig:
 	var config: SimConfig = CONFIG.duplicate()
 	config.walls = LAYOUT.walls()
-	var sim := CombatSim.new(config, randi())
+	config.arena_half_width = LAYOUT.half_width()
+	config.arena_half_height = LAYOUT.half_height()
+	return config
+
+
+## The courtyard's sim for `c`: the arena's rules with the courtyard's walls.
+static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
+	var sim := CombatSim.new(arena_config(), randi())
 	var player := c.to_preset(CATALOG.presets, BASE)
 	sim.add_fighter(player, LAYOUT.spawn_chest if at == &"chest" else LAYOUT.spawn, 2)
 	var dummy: FighterStats = DUMMY.duplicate()
@@ -153,6 +167,7 @@ func _physics_process(_delta: float) -> void:
 			return
 	step_world(filter_input(bindings.sim_input(state), in_pen))
 	view.on_step(sim.events)
+	view.center_on(sim.fighters[0].pos, CAMERA_FOLLOW)
 	if message_ticks > 0:
 		message_ticks -= 1
 	_overlay.queue_redraw()
@@ -173,6 +188,8 @@ func use_spot(id: StringName) -> void:
 			_say("The Arena is coming soon.")
 		&"dungeon":
 			_say("The Dungeon is coming soon.")
+		&"duel0", &"duel1":
+			_say("Duels are fought online: pick Online in the main menu.")
 		&"chest":
 			# The courtyard (and the touch controls) wait while the chest is open.
 			get_tree().paused = true
@@ -247,6 +264,8 @@ func _spot_text(id: StringName) -> String:
 			return "Descend into the Dungeon"
 		&"chest":
 			return "Open the gear chest"
+		&"duel0", &"duel1":
+			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 	return ""
 
 

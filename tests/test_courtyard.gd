@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_walls()
 	_test_layout()
 	_test_walking()
+	_test_dueling_ground()
 	_test_equip_new()
 	_test_chest.call_deferred()
 	_test_scene.call_deferred()
@@ -74,7 +75,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"dungeon", &"chest"], "the Arena, the Dungeon and the gear chest can be used")
+	_check(ids == [&"arena", &"dungeon", &"chest", &"duel0", &"duel1"],
+		"the Arena, the Dungeon, the gear chest and the duel marks can be used")
 	_check(LAYOUT.chest in walls and LAYOUT.keep_wall in walls, "the chest and the keep are solid")
 
 
@@ -110,6 +112,45 @@ func _test_walking() -> void:
 	# The dummy stands still and stays in the pen when hit.
 	_check(sim.fighters[1].stats.ai_attack_interval == 0 and sim.fighters[1].stats.ai == null,
 		"the pen's dummy stands still")
+
+
+## The castle is wider than the screen, with the dueling ground to the left:
+## a fenced ring with a gate, two marks inside it, the sim as wide as the castle.
+func _test_dueling_ground() -> void:
+	var r := PLAYER.body_radius
+	var walls := LAYOUT.walls()
+	_check(LAYOUT.bounds.size.x > 1280 and LAYOUT.bounds.position.x < -CONFIG.arena_half_width,
+		"the castle is wider than the screen and reaches left of the old courtyard")
+	_check(LAYOUT.half_width() >= -LAYOUT.bounds.position.x and LAYOUT.half_height() >= LAYOUT.bounds.end.y,
+		"the sim's arena holds the whole castle")
+	var sim := Courtyard.make_sim(CharacterSheet.new())
+	_check(sim.config.arena_half_width == LAYOUT.half_width(), "the courtyard's sim is as wide as the castle")
+	_check(LAYOUT.duel_ground.position.x >= LAYOUT.bounds.position.x
+		and LAYOUT.duel_ground.end.y <= LAYOUT.bounds.end.y
+		and LAYOUT.duel_ground.position.y > LAYOUT.keep_wall.end.y, "the dueling ground is inside the castle, below the keep")
+	_check(LAYOUT.duel_ground.end.x < LAYOUT.pen.position.x, "it lies to the left of the pen")
+	_check(LAYOUT.duel_gate_bottom - LAYOUT.duel_gate_top > 2 * r + 20, "its gate fits a fighter")
+	for k in LAYOUT.duel_marks.size():
+		var mark := LAYOUT.duel_marks[k]
+		_check(LAYOUT.in_duel_ground(mark), "mark %d is on the ground" % k)
+		for w in walls:
+			_check(not w.grow(r).has_point(mark), "mark %d is clear of the walls" % k)
+		_check(Courtyard.spot_at(mark).get("id") == StringName("duel%d" % k), "mark %d is a spot" % k)
+		_check(CourtyardLayout.duel_mark_of(StringName("duel%d" % k)) == k, "mark %d has its number" % k)
+	_check(LAYOUT.duel_marks[1].x - LAYOUT.duel_marks[0].x >= 2 * r + 100, "the marks are a fight apart")
+	_check(CourtyardLayout.duel_mark_of(&"chest") == -1, "the chest is no mark")
+	_check(not LAYOUT.in_duel_ground(LAYOUT.spawn) and not LAYOUT.in_pen(LAYOUT.duel_marks[0]), "the spawn is outside it")
+	# Through the gate, from the courtyard; the fence and the east wall hold.
+	var gate := Vector2i(LAYOUT.duel_ground.end.x + 60, (LAYOUT.duel_gate_top + LAYOUT.duel_gate_bottom) / 2)
+	sim.fighters[0].pos = gate * CombatSim.UNITS_PER_PX
+	_walk(sim, 4, 90)
+	_check(LAYOUT.in_duel_ground(sim.fighters[0].pos / CombatSim.UNITS_PER_PX), "the gate lets the character in")
+	sim.fighters[0].pos = Vector2i(LAYOUT.duel_ground.end.x + 60, LAYOUT.duel_ground.end.y - 60) * CombatSim.UNITS_PER_PX
+	_walk(sim, 4, 90)
+	_check(not LAYOUT.in_duel_ground(sim.fighters[0].pos / CombatSim.UNITS_PER_PX), "the fence keeps the character out elsewhere")
+	sim.fighters[0].pos = Vector2i(LAYOUT.bounds.end.x - 100, 100) * CombatSim.UNITS_PER_PX
+	_walk(sim, 0, 120)
+	_check(sim.fighters[0].pos.x < LAYOUT.bounds.end.x * CombatSim.UNITS_PER_PX, "the east wall stops the character")
 
 
 ## A Skill learned after the sets' Skills were picked fills an empty slot.
