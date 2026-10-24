@@ -57,6 +57,8 @@ How a unit is held back: `UnitData` flags (`allow_medium`, `allow_heavy`, `can_b
 
 ## In the game
 
+![The player (Barbarian), then a Human Grunt, Champion and Elite, then a Goblin Grunt, Champion and Elite](../screenshots/races/lineup.png)
+
 In the **Training Room** menu's Training tab, **Dummy race** (Human, Goblin) and **Dummy unit** (Fighter, Grunt, Champion, Elite) change the dummy, whatever its type (Standing, every 2 seconds, or the Brigand's full AI). The dummy is drawn at its size, its bar shows "Goblin Grunt" and its poise, and the Super gauge shows only on units that have one. **Dummy rank** still works for a dummy with no unit.
 
 In the sim a fighter's `FighterStats.race` and `unit` hold them (empty is a human Fighter); the totals come out of `FighterStats` (`size_percent()`, `damage_percent()`, `speed_percent()`...), `StatRules` (Health, Mana, Stamina, carry capacity) and `CombatSim` (damage, speed, Super gauge, reach and hitboxes).
