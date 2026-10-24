@@ -183,6 +183,19 @@ func _scenes() -> void:
 	yard.chest.close()
 	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null, "the other player is still there after the chest")
 	_check(guest.link.remotes[0].sheet.name == "Una", "and the host's character was sent on")
+	yard._back()
+	_check(yard.menu.is_open() and not paused, "Esc opens the menu without pausing the room")
+	before = guest.link.remotes[0].next_frame
+	for k in 30:
+		net.tick += 1
+		yard._physics_process(1.0 / 60.0)
+		guest.world.step(SimInput.new())
+	_check(guest.link.remotes[0].next_frame > before and yard.link != null and not yard.link._over,
+		"the room goes on behind the menu, Esc doesn't leave it")
+	yard._back()
+	_check(yard.menu.is_open(), "Esc with the menu open doesn't open it again")
+	yard.menu.close()
+	_check(not yard.menu.is_open(), "the menu closes")
 	_yard_duel(net, yard, guest)
 	_yard_watch(net, yard, guest)
 	yard.queue_free()
@@ -229,7 +242,7 @@ func _yard_duel(net: Net, yard, guest: Player) -> void:
 	_check(yard.view.sim == yard.duel.match_state.sim and yard.view.versus_names.size() == 2, "the view shows the duel")
 	tick.call(60, true)
 	_check(yard.duel.match_state.sim.tick > 30, "the duel advances")
-	yard._leave()
+	yard._back()
 	tick.call(10, true)
 	_check(yard.duel == null and yard.view.sim == yard.sim and yard.view.versus_names.is_empty(), "giving up puts the courtyard back")
 	_check(guest.results == [1], "and the other player wins")
@@ -273,7 +286,7 @@ func _yard_watch(net: Net, yard, guest: Player) -> void:
 	tick.call(150)
 	_check(yard.watcher.frame > 30 and yard.view.sim == yard.watcher.match_state.sim, "from the seat the duel is in the view")
 	_check(yard.view.versus_names.size() == 2, "with both fighters' bars")
-	yard._leave()
+	yard._back()
 	tick.call(2)
 	_check(not yard.watching and yard.view.sim == yard.sim, "standing up shows the courtyard again")
 	yard.use_spot(&"stands")
