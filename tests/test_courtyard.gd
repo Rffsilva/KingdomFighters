@@ -143,7 +143,8 @@ func _test_chest() -> void:
 	_check(chest.visible and c.weapons_chosen and c.armor_chosen and c.skills_chosen,
 		"the chest starts from what the character fights with")
 	for w in CATALOG.weapons:
-		_check(w in GearChest.choices(0) or w in GearChest.choices(1), "%s is in the chest" % w.display_name)
+		for hand in GearChest.HANDS:
+			_check(w in GearChest.choices(hand), "%s can be picked for every hand" % w.display_name)
 	for piece in CATALOG.armor:
 		_check(piece in GearChest.choices(GearChest.HANDS + piece.slot), "%s is in the chest" % piece.display_name)
 	# Any weapon, whatever the stats.
@@ -152,6 +153,19 @@ func _test_chest() -> void:
 	chest.equip(0, maul)
 	chest.equip(2, wand)
 	_check(c.to_preset(CATALOG.presets, PLAYER).weapon == maul, "a level 1 character wields the Greatmaul")
+	# Any weapon in any hand: a two-handed one takes both hands, a shield the
+	# off hand, a one-handed one in the off hand replaces a two-handed main.
+	var club: WeaponData = load("res://data/weapons/club/club.tres")
+	var shield: WeaponData = load("res://data/weapons/round_shield/round_shield.tres")
+	chest.equip(1, maul)
+	_check(c.weapons[0] == maul and c.weapons[1] == null, "a two-handed weapon picked for the off hand takes both hands")
+	chest.equip(1, club)
+	_check(c.weapons[0] == null and c.weapons[1] == club, "a one-handed off hand replaces the two-handed main")
+	chest.equip(0, shield)
+	_check(c.weapons[0] == null and c.weapons[1] == shield, "a shield goes in the off hand")
+	chest.equip(0, club)
+	_check(c.weapons[0] == club and c.weapons[1] == shield, "a one-handed main hand")
+	chest.equip(0, maul)
 	# Armor up to the carry capacity.
 	var capacity := chest.rules.carry_capacity(c.fighter_stats())
 	for k in 4:
