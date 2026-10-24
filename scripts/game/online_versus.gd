@@ -72,9 +72,12 @@ var _menu_title: Label
 var _rematch_button: Button
 var _resume_button: Button
 var _ended_label: Label
+## Whether the match's jingle has played.
+var _result_played := false
 
 
 func _ready() -> void:
+	SoundPlayer.music(&"title")
 	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
 	TouchControls.fit_screen(get_tree().root)
 	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))
@@ -267,6 +270,7 @@ func _show(next: Screen) -> void:
 	_menu.visible = false
 	view.visible = next == Screen.FIGHT
 	_backdrop.visible = next != Screen.FIGHT
+	SoundPlayer.music(&"battle" if next == Screen.FIGHT else &"title")
 	if next != Screen.FIGHT:
 		touch.visible = false
 	match next:
@@ -521,7 +525,9 @@ func _start_match(match_seed: int) -> void:
 	view.rounds_to_win = rounds_to_win
 	view.clear_popups()
 	_menu.visible = false
+	_result_played = false
 	_show(Screen.FIGHT)
+	SoundPlayer.sfx(&"jingle_fight")
 	touch.visible = touch.wants_visible()
 	_sync_view()
 
@@ -586,6 +592,9 @@ func _input(event: InputEvent) -> void:
 
 func _open_menu() -> void:
 	var over := match_state.finished
+	if over and not _result_played:
+		_result_played = true
+		_play_result()
 	_menu_title.text = match_state.banner() if over else "Paused (the match keeps going)"
 	_resume_button.visible = not over
 	_rematch_button.visible = over
@@ -595,6 +604,15 @@ func _open_menu() -> void:
 	touch.release_all()
 	touch.visible = false
 	(_rematch_button if over else _resume_button).grab_focus()
+
+
+## The match's jingle: the happy one if you won it, the sad one if not.
+func _play_result() -> void:
+	var winner := match_state.match_winner()
+	SoundPlayer.sfx(&"jingle_victory" if winner == _me() else &"jingle_defeat")
+	var player := SoundPlayer.instance()
+	if player:
+		player.duck_music(3.0)
 
 
 func _close_menu() -> void:

@@ -30,6 +30,8 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## Frames an impact burst stays on screen.
 const IMPACT_LIFE := 12
+## Pixels past the screen's edge over which a fight's sounds fade out.
+const HEARING_FADE := 400.0
 ## Motes rising through a buff's aura.
 const AURA_MOTES := 7
 ## Frames a lightning bolt on a hit stays on screen.
@@ -50,6 +52,8 @@ const SKILL_BAR_WIDTH := 6 * 80.0 + 5 * 6.0
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
 var sim: CombatSim
+## Whether the fight makes sounds (the tutorial's demos and previews may not).
+var play_sounds := true
 var show_hitboxes := true
 ## Shown in the header: the game only advances on "Step one frame".
 var frame_by_frame := false
@@ -82,6 +86,7 @@ var bounds := Rect2i()
 var camera := Vector2.ZERO
 ## Whether the player's HUD (bars, Skills bar, opponent) is drawn.
 var show_hud := true
+var _sound_director := SoundDirector.new()
 var _popups: Array[Dictionary] = []
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
 var _bolts: Array[Dictionary] = []
@@ -200,6 +205,7 @@ func clear_popups() -> void:
 
 ## Called after every sim step with that step's events.
 func on_step(events: Array[Dictionary]) -> void:
+	_play_sounds(events)
 	for p in _popups:
 		p.age += 1
 	_popups = _popups.filter(func(p): return p.age < POPUP_LIFE)
@@ -271,6 +277,23 @@ func on_step(events: Array[Dictionary]) -> void:
 					_status_colors_by_id(e.status)[1]))
 			"heal":
 				_popups.append(_popup("+%d" % e.amount, target.pos, STYLE.type_colors(&"holy")[1]))
+
+
+## The sounds of this step (what the sim did is only read, see SoundDirector).
+## Fighters off screen are quieter, so a crowded Online courtyard stays calm.
+func _play_sounds(events: Array[Dictionary]) -> void:
+	if not play_sounds or sim == null or not is_inside_tree():
+		return
+	for cue in _sound_director.cues(sim, events):
+		SoundPlayer.sfx(cue.sound, cue.volume * _hearing(cue.pos), cue.pitch)
+
+
+## 1 on screen, fading to 0 over HEARING_FADE pixels beyond its edge.
+func _hearing(pos: Vector2i) -> float:
+	var p := to_screen(pos)
+	var screen := get_viewport_rect().size
+	var beyond := maxf(maxf(-p.x, p.x - screen.x), maxf(-p.y, p.y - screen.y))
+	return clampf(1.0 - maxf(beyond, 0.0) / HEARING_FADE, 0.0, 1.0)
 
 
 func _popup(text: String, pos: Vector2i, color: Color) -> Dictionary:

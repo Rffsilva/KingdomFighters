@@ -79,6 +79,7 @@ var _auto_skills := false
 
 
 func _ready() -> void:
+	SoundPlayer.music(&"title")
 	TouchControls.fit_screen(get_tree().root)
 	InputBindings.add_gamepad_ui_buttons()
 	rng.randomize()

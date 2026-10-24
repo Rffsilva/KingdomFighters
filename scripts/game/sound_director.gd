@@ -1,0 +1,86 @@
+class_name SoundDirector
+extends RefCounted
+## Turns what the sim did into sounds, on the view's side: the sim only
+## reports events and its state, it never plays anything, so rollback and
+## replays stay deterministic. Called once after each step the game takes
+## (ArenaView.on_step). A sound is played once per action and per event: an
+## action that a rollback plays again keeps its serial number and stays quiet.
+
+const MAP: SoundMap = preload("res://data/audio/sound_map.tres")
+
+var map: SoundMap = MAP
+var _sim_id := 0
+var _tick := -1
+## Fighter index -> serial of the last action whose start sound played, and
+## of the last whose active-frames sound played.
+var _started := {}
+var _swung := {}
+
+
+## The sounds of the step the sim just took: dictionaries with `sound`,
+## `pitch`, `volume` and `pos` (where it happened, in sim units).
+func cues(sim: CombatSim, events: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if sim.get_instance_id() != _sim_id:
+		_sim_id = sim.get_instance_id()
+		_tick = -1
+		_started.clear()
+		_swung.clear()
+	if sim.tick <= _tick:
+		return out
+	_tick = sim.tick
+	for i in sim.fighters.size():
+		_action_cues(out, i, sim.fighters[i])
+	for e in events:
+		_event_cues(out, sim, e)
+	return out
+
+
+## An attack, Skill or move makes its sound as it comes out (its first
+## active frame, when the swing or the projectile appears); a parry, dodge or
+## weapon swap and the flash of a Super or Ultimate, as it starts.
+func _action_cues(out: Array[Dictionary], i: int, f: FighterState) -> void:
+	if f.status != FighterState.Status.ACTION or f.action == null:
+		return
+	var a := f.action
+	if _started.get(i, 0) < f.action_serial:
+		_started[i] = f.action_serial
+		if a.kind != ActionData.Kind.ATTACK:
+			_add(out, map.start_sound(a), f.pos, 0.6 if a.kind != ActionData.Kind.DODGE else 0.9)
+		_add(out, map.start_extra(a), f.pos)
+	if a.kind == ActionData.Kind.ATTACK and f.action_tick >= a.startup and _swung.get(i, 0) < f.action_serial:
+		_swung[i] = f.action_serial
+		_add(out, map.start_sound(a), f.pos, 1.0, map.pitch_for(a))
+
+
+func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
+	if not e.has("target"):
+		return
+	var target: FighterState = sim.fighters[e.target]
+	match e.type:
+		"hit":
+			_add(out, map.hit_sound(e.action, e.poise), target.pos)
+			_add(out, map.hit_extra(e.gauge, e.poise), target.pos)
+		"block":
+			_add(out, map.defense_sound(e.defense, false), target.pos)
+		"parry":
+			_add(out, map.defense_sound(e.defense, true), target.pos)
+		"evade":
+			_add(out, &"evade", target.pos, 0.8)
+		"ko":
+			_add(out, &"ko", target.pos)
+		"status":
+			_add(out, map.status_sound(e.status), target.pos, 0.8)
+		"dot":
+			_add(out, &"dot_tick", target.pos, 0.6)
+		"stagger":
+			_add(out, &"stagger", target.pos, 0.8)
+		"heal":
+			# A heal that is the whole action already sounded as it started.
+			if target.action == null or not target.action.no_hitbox:
+				_add(out, &"heal", target.pos, 0.8)
+
+
+func _add(out: Array[Dictionary], sound: StringName, pos: Vector2i, volume := 1.0, pitch := 1.0) -> void:
+	if sound != &"":
+		out.append({"sound": sound, "pos": pos, "volume": volume, "pitch": pitch})

@@ -62,6 +62,7 @@ var _title_font: Font
 
 
 func _ready() -> void:
+	SoundPlayer.music(&"courtyard")
 	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
 	TouchControls.fit_screen(get_tree().root)
 	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))

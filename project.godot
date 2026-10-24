@@ -31,3 +31,4 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 GamepadSupport="*res://scripts/game/gamepads.gd"
 ScrollSupport="*res://scripts/game/scroll_support.gd"
+GameSound="*res://scripts/game/sound_player.gd"

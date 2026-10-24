@@ -87,6 +87,7 @@ var _card_show_me: Button
 
 
 func _ready() -> void:
+	SoundPlayer.music(&"training")
 	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
 	_fit_screen()
 	get_tree().root.size_changed.connect(_fit_screen)
