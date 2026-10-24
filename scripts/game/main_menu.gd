@@ -20,6 +20,7 @@ const TRAINING_ROOM := "res://scenes/training_room.tscn"
 const VERSUS := "res://scenes/versus.tscn"
 const ONLINE_VERSUS := "res://scenes/online_versus.tscn"
 const KINGDOM := "res://scenes/characters.tscn"
+const ONLINE := "res://scenes/online.tscn"
 
 const ABOUT_PITCH := "Raise a family of fighters, send them out from your castle and watch each one grow from a blank shell into a legend. Punishing, deliberate combat with the frame data of a fighting game, roguelike Skill drafts, solo or with friends."
 const ABOUT_TEXT := """[b]A family, not a single hero[/b]
@@ -43,7 +44,8 @@ On Easy a death only costs time. On Medium you leave your gear behind and must w
 [b]Play together[/b]
 Go on missions alone or with friends, on one screen or online. Today you can learn the combat step by step in the Tutorial, try it in the Training Room, fight the AI or a friend in Versus, and challenge someone over the internet in Online Versus."""
 
-## An invite link (?room=CODE) opens Online Versus once, on the first menu.
+## An invite link opens Online Versus (?room=CODE) or Online mode (?world=CODE)
+## once, on the first menu.
 static var _invite_checked := false
 ## Whether the menu opens on Battle: set when one of its entries is picked,
 ## so leaving that mode comes back to Battle.
@@ -97,6 +99,11 @@ func _ready() -> void:
 			OnlineVersus.pending_code = code
 			Versus.main_controller = _last_controller
 			_open_online.call_deferred()
+		var world_code := PeerJsHubTransport.world_in_url()
+		if world_code != "":
+			OnlineMode.pending_code = world_code
+			_open_battle = false
+			get_tree().change_scene_to_file.call_deferred(ONLINE)
 
 
 func _open_online() -> void:
@@ -138,6 +145,9 @@ func _build_main() -> Control:
 	_menu_button(column, "Kingdom", func():
 		_open_battle = false
 		get_tree().change_scene_to_file(KINGDOM))
+	_menu_button(column, "Online", func():
+		_open_battle = false
+		get_tree().change_scene_to_file(ONLINE))
 	_menu_button(column, "Settings", _show_settings)
 	_menu_button(column, "Info", _show_info)
 	return column.get_parent()

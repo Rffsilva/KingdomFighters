@@ -1,0 +1,301 @@
+class_name OnlineMode
+extends Node
+## Online mode: the castle courtyard of Kingdom mode shared with friends. A
+## player picks one of their characters, then hosts a server (a room code and
+## an invite link, ?world=CODE) or joins one by its code or link; once in, the
+## courtyard (online_courtyard.gd) shows everybody in the room walking about.
+## The host's browser is the server: when the host leaves, the room closes.
+## Needs the web build (WebRTC through PeerJS, see docs/design/online.md).
+
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const Yard := preload("res://scripts/game/online_courtyard.gd")
+const TouchControls := preload("res://scripts/game/touch_controls.gd")
+const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
+const MAIN_MENU := "res://scenes/main_menu.tscn"
+
+## A room code to fill in as soon as the screen opens (from ?world= in the link).
+static var pending_code := ""
+## Why the last room ended, shown once on the next visit.
+static var notice := ""
+
+enum Screen { START, WAITING }
+
+var transport: HubTransport
+var link: WorldLink
+var screen := Screen.START
+var is_host := false
+## The slot of the character that goes in.
+var slot := -1
+
+var _roster: CharacterRoster
+var _layer: CanvasLayer
+var _panels := {}
+var _status: Label
+var _waiting_label: Label
+var _slot_buttons: Array[Button] = []
+## The slot each of _slot_buttons stands for.
+var _button_slots: Array[int] = []
+var _host_button: Button
+var _code_edit: LineEdit
+var _join_button: Button
+var _inside := false
+
+
+func _ready() -> void:
+	TouchControls.fit_screen(get_tree().root)
+	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))
+	InputBindings.add_gamepad_ui_buttons()
+	transport = PeerJsHubTransport.new()
+	transport.hosting.connect(_on_hosting)
+	transport.connected.connect(_on_connected)
+	transport.failed.connect(_fail)
+	_roster = CharacterRoster.new(Yard.roster_path)
+	_roster.load_saved()
+	for k in _roster.slots.size():
+		if _roster.slots[k] and slot < 0:
+			slot = k
+	_build_ui()
+	if pending_code != "":
+		_code_edit.text = pending_code
+		pending_code = ""
+	_show(Screen.START)
+
+
+func _exit_tree() -> void:
+	if transport and not _inside:
+		transport.close()
+
+
+func _build_ui() -> void:
+	_layer = CanvasLayer.new()
+	_layer.layer = 5
+	add_child(_layer)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.theme = UiTheme.build(STYLE)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_layer.add_child(root)
+	var backdrop := ColorRect.new()
+	backdrop.color = STYLE.void_color
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(backdrop)
+
+	_panels[Screen.START] = _panel(root, "Online")
+	var start: VBoxContainer = _panels[Screen.START].get_meta("column")
+	_status = _label(start, "Walk your castle's courtyard with friends. Pick a character, then host a server and share its invite link, or join a friend's.")
+	var any := false
+	for k in _roster.slots.size():
+		var c: CharacterSheet = _roster.slots[k]
+		if c == null:
+			continue
+		any = true
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(320, 44)
+		b.pressed.connect(func():
+			slot = k
+			_refresh())
+		start.add_child(b)
+		_slot_buttons.append(b)
+		_button_slots.append(k)
+	if not any:
+		_label(start, "You have no characters yet. Create one in Kingdom first.")
+	_host_button = _button(start, "Host a server", _host)
+	_code_edit = LineEdit.new()
+	_code_edit.placeholder_text = "Server code"
+	_code_edit.max_length = NetTransport.CODE_LENGTH
+	_code_edit.custom_minimum_size = Vector2(320, 44)
+	_code_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_code_edit.text_changed.connect(func(t: String):
+		var clean := NetTransport.clean_code(t)
+		if clean != t:
+			_code_edit.text = clean
+			_code_edit.caret_column = clean.length())
+	_code_edit.text_submitted.connect(func(_t): _join())
+	_code_edit.gui_input.connect(_on_code_input)
+	start.add_child(_code_edit)
+	_join_button = _button(start, "Join with code", _join)
+	_button(start, "Back", _leave)
+
+	_panels[Screen.WAITING] = _panel(root, "Online")
+	var waiting: VBoxContainer = _panels[Screen.WAITING].get_meta("column")
+	_waiting_label = _label(waiting, "")
+	_button(waiting, "Cancel", _cancel)
+
+
+func _panel(root: Control, title_text: String) -> Control:
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
+	var box := PanelContainer.new()
+	center.add_child(box)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	box.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	column.custom_minimum_size = Vector2(420, 0)
+	margin.add_child(column)
+	var title := Label.new()
+	title.text = title_text
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override("font_size", 32)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	center.set_meta("column", column)
+	return center
+
+
+func _label(column: VBoxContainer, text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(420, 0)
+	column.add_child(l)
+	return l
+
+
+func _button(column: VBoxContainer, text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(320, 48)
+	b.pressed.connect(on_press)
+	column.add_child(b)
+	return b
+
+
+func _show(next: Screen) -> void:
+	screen = next
+	for key in _panels:
+		_panels[key].visible = key == next
+	if next == Screen.START:
+		_refresh()
+		if notice != "":
+			_status.text = notice
+			notice = ""
+		elif not transport.is_supported():
+			_status.text = "Online play needs the browser version of the game for now. Open it on the game's web page."
+		for b in _panels[next].find_children("*", "Button", true, false):
+			if not b.disabled:
+				b.grab_focus()
+				break
+
+
+## The character buttons (the picked one marked) and whether hosting works.
+func _refresh() -> void:
+	for k in _slot_buttons.size():
+		var c: CharacterSheet = _roster.slots[_button_slots[k]]
+		_slot_buttons[k].text = "%s%s  (level %d)" % ["> " if _button_slots[k] == slot else "", c.name, c.level]
+	_host_button.disabled = slot < 0
+	_join_button.disabled = slot < 0
+
+
+# --- Joining and hosting ---
+
+func _host() -> void:
+	if slot < 0 or not transport.is_supported():
+		return
+	is_host = true
+	_waiting_label.text = "Opening your server..."
+	_show(Screen.WAITING)
+	transport.host()
+
+
+func _join() -> void:
+	var code := NetTransport.clean_code(_code_edit.text)
+	if code.length() != NetTransport.CODE_LENGTH:
+		_status.text = "Type the %d letters of the server code." % NetTransport.CODE_LENGTH
+		return
+	if slot < 0 or not transport.is_supported():
+		return
+	is_host = false
+	_waiting_label.text = "Joining the server %s..." % code
+	_show(Screen.WAITING)
+	transport.join(code)
+
+
+func _cancel() -> void:
+	_drop_link()
+	_show(Screen.START)
+
+
+func _drop_link() -> void:
+	if link:
+		link.close()
+		link = null
+	transport.close()
+
+
+func _leave() -> void:
+	_drop_link()
+	get_tree().change_scene_to_file(MAIN_MENU)
+
+
+func _fail(text: String) -> void:
+	_drop_link()
+	_show(Screen.START)
+	_status.text = text
+
+
+func _rules() -> StatRules:
+	return CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+
+
+func _on_hosting(code: String) -> void:
+	link = WorldLink.new(transport, true, _roster.slots[slot], _rules())
+	_enter(code)
+
+
+func _on_connected() -> void:
+	link = WorldLink.new(transport, false, _roster.slots[slot], _rules())
+	link.welcomed.connect(func(): _enter(NetTransport.clean_code(_code_edit.text)))
+	link.ended.connect(_fail)
+	_waiting_label.text = "Connected. Waiting for the server to let you in..."
+
+
+func _physics_process(_delta: float) -> void:
+	if _inside:
+		return
+	if link:
+		link.poll()
+	else:
+		transport.poll()
+
+
+## In: the courtyard takes over with the open link.
+func _enter(code: String) -> void:
+	_inside = true
+	_layer.visible = false
+	if link.ended.is_connected(_fail):
+		link.ended.disconnect(_fail)
+	CharactersScreen.courtyard_slot = slot
+	var yard := Yard.new()
+	yard.link = link
+	yard.room_code = code
+	add_child(yard)
+
+
+func _input(event: InputEvent) -> void:
+	if not _inside and event.is_action_pressed("ui_cancel"):
+		if screen == Screen.WAITING:
+			_cancel()
+		else:
+			_leave()
+		get_viewport().set_input_as_handled()
+
+
+## On a phone Godot's own text field doesn't reliably bring up the keyboard
+## in the browser, so a tap asks for the code with the browser's own prompt.
+func _on_code_input(event: InputEvent) -> void:
+	var tapped: bool = (event is InputEventScreenTouch and event.pressed) \
+			or (event is InputEventMouseButton and event.pressed and DisplayServer.is_touchscreen_available())
+	if not tapped or not transport.is_supported() or not DisplayServer.is_touchscreen_available():
+		return
+	_code_edit.accept_event()
+	var typed: Variant = JavaScriptBridge.eval("window.prompt('Server code', %s)" % JSON.stringify(_code_edit.text), true)
+	if typed is String:
+		_code_edit.text = NetTransport.clean_code(typed)
+		if _code_edit.text.length() == NetTransport.CODE_LENGTH:
+			_join()

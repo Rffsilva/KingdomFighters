@@ -31,3 +31,29 @@ The sim was already deterministic: integer math only, the only random numbers ar
 
 ## Testing
 `tests/test_rollback.gd` runs two sessions through a fake bad network (delay, jitter, reordering, 15% loss) and checks both end where a match with no netcode ends, that saving and loading the sim (even across a round change) resumes identically, and that a drifting peer is detected. The two-browser check is done by hand: export the web build, serve it with a local `peer` server (see the URL options above) and open two tabs.
+
+# Online mode
+
+The landing menu's **Online** (next to Battle and Kingdom): Kingdom mode's castle courtyard shared with friends. Up to **8 players** walk about the same courtyard, see each other's characters (look, gear, name over their head) and use the doors, the gear chest and the training pen as in Kingdom mode. Arena and Dungeon are still coming soon.
+
+## Flow
+1. **Online** opens a page: pick one of your characters (Kingdom's 3 slots; with none, it says to create one), then **Host a server** or type a server code and **Join with code**. An invite link (`...?world=CODE`) opens the game on this page with the code filled in; the player picks a character and joins. Web build only (desktop shows the same note as Online Versus).
+2. The host's server opens: its **code** and a **Copy invite link** button stay on screen for everyone in the room, so anybody can invite. A joining player appears at the courtyard's spawn point.
+3. Esc, the gamepad's Start or the touch Menu button leaves. **The host's browser is the server**: when the host leaves (or its connection drops for 10 seconds) the room closes and the guests are told. A guest who leaves or goes quiet for 10 seconds is dropped; the others see them go.
+4. Changing gear at the chest sends the new character to everyone. The chest opens **without pausing**: the room goes on, the character just stands there.
+
+## How it is built
+Not rollback: nobody simulates anyone else's character for real, and a player's own character is never rewound, so walking feels the same as alone.
+- **Transport**: `HubTransport` (host plus any number of guests, two channels like `NetTransport`) over PeerJS, `PeerJsHubTransport`. The host's peer id is `kfw-<code>` (so an Online Versus code never opens a world room). A star: every guest only connects to the host, who passes on what the others need. Same signaling and TURN tradeoffs as Online Versus, same `?kf_peer_*` URL options. The page says goodbye on `pagehide`, so a closed tab leaves at once.
+- **`WorldLink`** (`scripts/net/world_link.gd`) is the room's protocol, with no network or engine in it. A guest says hello with its character (`CharacterSheet.to_code`); the host answers with the guest's player id and who is there, tells the others, and relays. Lobby messages go on the reliable channel; every 3 ticks (20 a second) each player sends its last **9 inputs** (repeated, so a lost packet costs nothing) and **where it stood** after them, and the host sends each guest a bundle of everyone else's latest.
+- **`OnlineWorld`** (`scripts/net/online_world.gd`) puts the others into the courtyard's sim as **replicas** (`FighterStats.replica`), after the character (fighter 0) and the training dummy (fighter 1). A replica is given the inputs its player pressed (after a 4 tick buffer; a guess of "keep walking" if packets stop, stopping after 12 ticks) and is **eased onto the reported position**: half way when it is off by a little, a jump past 60 px. So walking, dodging and the whole fight kit show on everyone's screen and can't drift far.
+- **Replicas are harmless**: they hit nothing, can't be hit, and nobody's attack locks onto them (they still stand in each other's way). Each player's **pen and dummy are their own**: you see a friend swing in the pen, at a dummy of their own screen. Sparring against each other is Versus.
+- A player's own sim is replaced when the chest closes (`start`), so the replicas are put back where they were (`OnlineWorld.set_sim`). `CombatSim.remove_fighter` takes a leaver out and fixes the indexes the sim stores.
+
+## Limits (Proposed, not asked)
+- 8 players per server (`WorldLink.MAX_PLAYERS`); a ninth is told the server is full.
+- No host migration: the host leaving ends the room.
+- No chat or emotes yet.
+
+## Testing
+`tests/test_online_world.gd`: the replica rules, `remove_fighter`, joining, a full room, a bad hello, leaving and closing, quiet players, changing character, and three players walking about through a fake network with delay and 20% loss (replicas stay within 90 px while walking and exactly on their players when everyone stops), a long gap, a swing seen on another screen, and the lobby and courtyard scenes. The two-browser check was done with a local `peer` server and three headless Chromium tabs on a web export (join by link, names, walking, a guest leaving).
