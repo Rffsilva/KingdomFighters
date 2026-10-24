@@ -6,7 +6,7 @@ each drawn direction, so fighters, armor and weapons all come out faceted.
     python3 tools/gen_lowpoly_art.py base warlord ...   # only these groups
 
 Groups: base (the base human, and the faces and hair styles of the character
-creator, lowpoly/looks.py), one per armor set (see lowpoly/armor.py) and
+creator, lowpoly/looks.py), goblin (the goblin's head, lowpoly/goblin.py), one per armor set (see lowpoly/armor.py) and
 weapons (see lowpoly/weapons.py). The file names, canvas sizes and anchors
 are the contract with the game (art/human/rig.tres).
 """
@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lowpoly"))
 
 import human as H  # noqa: E402
+import goblin  # noqa: E402
 import looks  # noqa: E402
 from mesh import YAW, render, render_overlay, render_split  # noqa: E402
 
@@ -149,6 +150,17 @@ def job_hair(sex, style, d):
     save(render_part("hair", mesh, d, s, force=True), "human", SEXES[sex], "hair_%d_%s.png" % (style, d))
 
 
+def job_goblin(d):
+    """The goblin's head and its tuft of hair (art/human/goblin/): the body,
+    arms and legs are the human ones."""
+    s = standing()
+    s["head"] = None
+    s["body"] = H.base_body(0)
+    save(render_part("head", goblin.head_mesh(), d, s, force=True), "human", "goblin", "head_0_%s.png" % d)
+    s["head"] = goblin.head_mesh()
+    save(render_part("hair", goblin.hair_mesh(), d, s, force=True), "human", "goblin", "hair_0_%s.png" % d)
+
+
 def job_base_arm():
     save(render_arm(H.base_arm()), "human", "base", "arm.png")
 
@@ -165,6 +177,10 @@ def base_jobs():
         for f in range(H.WALK_FRAMES + 1):
             jobs.append((job_base_legs, (d, f)))
     return jobs
+
+
+def goblin_jobs():
+    return [(job_goblin, (d,)) for d in H.DIRS]
 
 
 def armor_jobs(sets):
@@ -186,6 +202,8 @@ def main(groups):
     jobs = []
     if not groups or "base" in groups:
         jobs += base_jobs()
+    if not groups or "goblin" in groups:
+        jobs += goblin_jobs()
     try:
         import armor
         sets = [g for g in groups if g in armor.SETS] if groups else list(armor.SETS)

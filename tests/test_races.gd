@@ -18,6 +18,7 @@ const FIGHTER: UnitData = preload("res://data/units/fighter.tres")
 const GRUNT: UnitData = preload("res://data/units/grunt.tres")
 const CHAMPION: UnitData = preload("res://data/units/champion.tres")
 const ELITE: UnitData = preload("res://data/units/elite.tres")
+const LOOKS: RaceLooks = preload("res://art/style/races.tres")
 
 var _failures: Array[String] = []
 var _rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
@@ -43,6 +44,7 @@ func _init() -> void:
 	_test_spirit_scales_the_gauge()
 	_test_ai_soldiers_stay_in_their_limits()
 	_test_determinism()
+	_test_race_looks()
 	if _failures.is_empty():
 		print("test_races: all passed")
 		quit(0)
@@ -482,3 +484,16 @@ func _test_determinism() -> void:
 			sim.step(inputs)
 		snapshots.append(sim.snapshot())
 	_check(snapshots[0] == snapshots[1], "the same inputs give the same result with races")
+
+
+## The goblins have a look of their own (green skin, their own head), the
+## humans use the character's.
+func _test_race_looks() -> void:
+	_check(LOOKS.look_of(HUMAN) == null and LOOKS.look_of(null) == null, "humans have no race look")
+	var look := LOOKS.look_of(GOBLIN)
+	_check(look != null and look.skin_color.a > 0.0 and look.head_scale > 1.0, "goblins have a look with green skin and a bigger head")
+	if look == null:
+		return
+	for dir in ["S", "SE", "E", "NE", "N"]:
+		for file in ["head_0_%s_ink.png", "head_0_%s_skin.png", "hair_0_%s_hair.png"]:
+			_check(FileAccess.file_exists("%s/%s" % [look.folder, file % dir]), "goblin art %s %s" % [look.folder, file % dir])

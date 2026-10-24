@@ -46,6 +46,8 @@ const TINT_LAYERS := [
 	["_eyes", &"eye_tones", &"eye_color"],
 	["_mark", &"marking_tones", &"marking_color"],
 ]
+## The races' looks (a goblin's green skin and head).
+const RACE_LOOKS: RaceLooks = preload("res://art/style/races.tres")
 ## The look of a fighter with none (FighterStats.appearance unset).
 static var DEFAULT_LOOK := Appearance.new()
 
@@ -84,7 +86,12 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var mirror := -1.0 if DIRECTIONS[facing][1] else 1.0
 	var s := f.stats
 	var look: Appearance = s.appearance as Appearance if s.appearance is Appearance else DEFAULT_LOOK
+	var race_look := RACE_LOOKS.look_of(s.race)
+	if race_look:
+		look = DEFAULT_LOOK
 	_tints = look_tints(look)
+	if race_look:
+		_race_tints(race_look)
 	_dye = dye_tint(look)
 	feet = posed.feet
 	var squash: Vector2 = posed.squash
@@ -115,8 +122,14 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var folder: String = rig.sex_folders[look.sex]
 	_draw_part(canvas, "body_" + dir, s.chest, feet - Vector2(0, rig.hip_height * squash.y) + body_shift,
 		mirror, squash, tint, rig.body_drop, folder)
-	_draw_head(canvas, dir, s.helm, look, folder, feet - Vector2(0, rig.neck_height * squash.y) + head_shift,
-		mirror, squash, tint)
+	var head_squash := squash
+	var head_folder := folder
+	if race_look:
+		head_squash = squash * race_look.head_scale
+		if race_look.folder != "":
+			head_folder = race_look.folder
+	_draw_head(canvas, dir, s.helm, look, head_folder, feet - Vector2(0, rig.neck_height * squash.y) + head_shift,
+		mirror, head_squash, tint)
 
 	if not kick.is_empty() and not kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
@@ -687,6 +700,15 @@ func look_tints(look: Appearance) -> Dictionary:
 		var tone: Color = tones[clampi(int(look.get(layer[2])), 0, tones.size() - 1)]
 		out[layer[0]] = Color(tone.r / rig.skin_key, tone.g / rig.skin_key, tone.b / rig.skin_key, 1.0)
 	return out
+
+
+## Puts a race's colors over the tints of the look being drawn.
+func _race_tints(race_look: RaceLook) -> void:
+	for pair in [["_skin", race_look.skin_color], ["_eyes", race_look.eye_color], ["_hair", race_look.hair_color],
+			["_cloth", race_look.clothes_color]]:
+		var c: Color = pair[1]
+		if c.a > 0.0:
+			_tints[pair[0]] = Color(c.r / rig.skin_key, c.g / rig.skin_key, c.b / rig.skin_key, 1.0)
 
 
 ## The color a look's armor dye layers are multiplied by (the dye over the
