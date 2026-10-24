@@ -239,7 +239,7 @@ func _to_look() -> void:
 	_show_look(_slot)
 
 
-## The character creator's look: sex, face, hair style and skin color, with
+## The character creator's look: sex, face, hair style, hair color and skin color, with
 ## a preview that turns. For a new character (an empty slot) it ends with
 ## Start at level 1; for one already made, Save keeps the new look.
 func _show_look(slot: int, focus_row := 0, focus_next := true) -> void:
@@ -270,6 +270,9 @@ func _show_look(slot: int, focus_row := 0, focus_next := true) -> void:
 			func(step): _step_look("face", step, Appearance.FACE_NAMES[_look.sex].size())],
 		["Hair", "%s  (%d / %d)" % [_look.hair_name(), _look.hair + 1, Appearance.HAIR_NAMES[_look.sex].size()],
 			func(step): _step_look("hair", step, Appearance.HAIR_NAMES[_look.sex].size())],
+		["Hair color", "%s  (%d / %d)" % [Appearance.HAIR_COLOR_NAMES[_look.hair_color], _look.hair_color + 1,
+			Appearance.HAIR_COLOR_NAMES.size()],
+			func(step): _step_look("hair_color", step, Appearance.HAIR_COLOR_NAMES.size())],
 		["Skin", "%d / %d" % [_look.skin + 1, RIG.skin_tones.size()],
 			func(step): _step_look("skin", step, RIG.skin_tones.size())],
 		["Turn", "", func(step):
@@ -281,9 +284,10 @@ func _show_look(slot: int, focus_row := 0, focus_next := true) -> void:
 		var buttons := _picker_row(grid, rows[i][0], rows[i][1], rows[i][2], false)
 		var value: Label = grid.get_child(grid.get_child_count() - 2)
 		value.custom_minimum_size = Vector2(260, 0)
-		if rows[i][0] == "Skin":
-			# A swatch of the color next to its number.
-			value.add_theme_color_override("font_color", RIG.skin_tones[_look.skin])
+		if rows[i][0] in ["Skin", "Hair color"]:
+			# A swatch of the color next to its name or number.
+			var tone: Color = RIG.skin_tones[_look.skin] if rows[i][0] == "Skin" else RIG.hair_tones[_look.hair_color]
+			value.add_theme_color_override("font_color", tone.lerp(Color.WHITE, 0.15))
 			value.text = "■■■  " + value.text
 		if i == focus_row:
 			focus = buttons[1] if focus_next else buttons[0]
@@ -309,7 +313,7 @@ func _step_look(part: String, step: int, count: int) -> void:
 	if part == "sex":
 		_look.face = 0
 		_look.hair = 0
-	var row: int = ["sex", "face", "hair", "skin"].find(part)
+	var row: int = ["sex", "face", "hair", "hair_color", "skin"].find(part)
 	_show_look(_slot, row, step > 0)
 
 

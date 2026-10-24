@@ -55,6 +55,11 @@ FRECKLE = "#a87c5c"
 # with the character's skin color (the rig's skin_tones over skin_key: SKIN's
 # grey, 235, is 0.9216 of white).
 SKIN_KEYS = {SKIN: "#ebebeb", SKIN_DARK: "#c8c8c8", FRECKLE: "#b0b0b0"}
+# Hair (and brows, beards) the same way, tinted with the hair color (the
+# rig's hair_tones over the same key).
+HAIR_KEYS = {HAIR: "#ebebeb"}
+# The tinted layers, in drawing order (<file>_skin, <file>_hair).
+TINTS = [("_skin", SKIN_KEYS), ("_hair", HAIR_KEYS)]
 
 
 # --- Legs ---

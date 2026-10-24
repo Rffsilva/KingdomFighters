@@ -372,36 +372,42 @@ def render(mesh, size, anchor, yaw=0.0, outline=OUTLINE, ink=INK, flat=False):
     return _down(out, size)
 
 
-def render_split(mesh, size, anchor, keys, yaw=0.0, outline=OUTLINE, ink=INK, flat=False, force=False):
-    """Like render, for a mesh with skin: the game tints skin with the
-    character's skin color, so it goes on a layer of its own. Returns
-    {suffix: image}: "" alone (as `render`) when nothing has a color of
-    `keys` (unless `force`), else "_ink" (the outline, drawn first), "_skin"
-    (the skin in the grey of its key, `keys` maps a color to it, drawn
-    tinted) and "" (everything else, drawn on top). The skin layer also
-    reaches a pixel into what borders it, so no ink shows through the seam."""
+def render_split(mesh, size, anchor, tints, yaw=0.0, outline=OUTLINE, ink=INK, flat=False, force=False):
+    """Like render, for a mesh with parts the game tints with the
+    character's colors (skin, hair), each on a layer of its own. `tints` is
+    [(suffix, {color: grey key})], in drawing order. Returns {suffix: image}:
+    "" alone (as `render`) when no triangle has a tinted color (unless
+    `force`), else "_ink" (the outline, drawn first), each tinted layer (its
+    parts in the grey of their key) and "" (everything else, drawn last).
+    A tinted layer also reaches a pixel into the layers drawn after it, so no
+    ink shows through the seams."""
     m, (w, h), ids, shown = _rasterize(mesh, size, anchor, yaw, flat)
-    key_of = {rgb(c)[:3]: rgb(v) for c, v in keys.items()}
-    is_skin = np.array([tuple(int(v) for v in c[:3]) in key_of for c in m.cols] + [False], bool)
-    is_skin[:-1] &= ~m.hold
-    if not is_skin[:-1].any() and not force:
+    cols = [tuple(int(v) for v in c[:3]) for c in m.cols]
+    groups = []
+    for suffix, keys in tints:
+        key_of = {rgb(c)[:3]: rgb(v) for c, v in keys.items()}
+        member = np.array([c in key_of for c in cols] + [False], bool)
+        member[:-1] &= ~m.hold
+        groups.append((suffix, keys, key_of, member))
+    if not any(g[3].any() for g in groups) and not force:
         return {"": render(mesh, size, anchor, yaw, outline, ink, flat)}
-    keyed = m.copy()
-    for i in np.nonzero(is_skin[:-1])[0]:
-        keyed.cols[i] = key_of[tuple(int(v) for v in m.cols[i][:3])]
-    skin_cols = _shade(keyed)
-    skin_px = shown & is_skin[ids]
     k = RES * SS
-    near = np.asarray(Image.fromarray((skin_px * 255).astype(np.uint8), "L").filter(
-        ImageFilter.MaxFilter(_odd(k * 2)))) > 0
-    # Bordering pixels take the plain key grey: the layer on top hides them.
-    plain = np.array(rgb(next(iter(keys.values()))), float)
-    rim = shown & ~skin_px & near
-    skin_img = np.zeros((h, w, 4), np.uint8)
-    skin_img[skin_px] = skin_cols[ids[skin_px]].astype(np.uint8)
-    skin_img[rim] = plain.astype(np.uint8)
-    out = {"_skin": _down(Image.fromarray(skin_img, "RGBA"), size),
-           "": _down(_image(_shade(m), ids, shown & ~skin_px, w, h), size)}
+    out = {}
+    later = shown.copy()  # pixels of this layer and the ones drawn after it
+    for suffix, keys, key_of, member in groups:
+        keyed = m.copy()
+        for i in np.nonzero(member[:-1])[0]:
+            keyed.cols[i] = key_of[cols[i]]
+        px = shown & member[ids]
+        later &= ~px
+        near = np.asarray(Image.fromarray((px * 255).astype(np.uint8), "L").filter(
+            ImageFilter.MaxFilter(_odd(k * 2)))) > 0
+        # Bordering pixels take the plain key grey: a layer on top hides them.
+        img = np.zeros((h, w, 4), np.uint8)
+        img[px] = _shade(keyed)[ids[px]].astype(np.uint8)
+        img[later & near] = np.array(rgb(next(iter(keys.values()))), np.uint8)
+        out[suffix] = _down(Image.fromarray(img, "RGBA"), size)
+    out[""] = _down(_image(_shade(m), ids, later, w, h), size)
     if outline:
         out["_ink"] = _down(_ink(shown, outline, ink), size)
     return out

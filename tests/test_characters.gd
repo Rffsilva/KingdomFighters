@@ -447,11 +447,13 @@ func _test_screen() -> void:
 	screen._step_look("sex", 1, 2)
 	screen._step_look("hair", 1, 5)
 	screen._step_look("skin", -1, 10)
+	screen._step_look("hair_color", -1, 10)
 	_check(screen.roster.slots[0] == null, "nothing is saved before Start")
 	screen._create()
 	var made: CharacterSheet = screen.roster.slots[0]
 	_check(made.name == "Bea" and made.appearance.sex == 1 and made.appearance.hair == 1
-		and made.appearance.skin == Appearance.DEFAULT_SKIN - 1, "the picked look is kept")
+		and made.appearance.skin == Appearance.DEFAULT_SKIN - 1 and made.appearance.hair_color == 9,
+		"the picked look is kept")
 	var guard := 0
 	while guard < 500:
 		guard += 1
@@ -532,6 +534,7 @@ func _test_screen() -> void:
 func _test_appearance() -> void:
 	const RIG: SpriteRig = preload("res://art/human/rig.tres")
 	_check(RIG.skin_tones.size() == 10, "10 skin colors")
+	_check(RIG.hair_tones.size() == 10 and Appearance.HAIR_COLOR_NAMES.size() == 10, "10 named hair colors")
 	_check(RIG.sex_folders.size() == Appearance.SEX_NAMES.size(), "an art folder per sex")
 	for sex in Appearance.SEX_NAMES.size():
 		_check(Appearance.FACE_NAMES[sex].size() == 5 and Appearance.HAIR_NAMES[sex].size() == 5,
@@ -542,7 +545,7 @@ func _test_appearance() -> void:
 				_check(ResourceLoader.exists("%s/head_%d_%s_skin.png" % [RIG.sex_folders[sex], i, d]),
 					"%s has art" % Appearance.FACE_NAMES[sex][i])
 				var shaved: bool = Appearance.HAIR_NAMES[sex][i] == "Shaved"
-				_check(ResourceLoader.exists("%s/hair_%d_%s.png" % [RIG.sex_folders[sex], i, d]) != shaved,
+				_check(ResourceLoader.exists("%s/hair_%d_%s_hair.png" % [RIG.sex_folders[sex], i, d]) != shaved,
 					"%s has art (none if shaved)" % Appearance.HAIR_NAMES[sex][i])
 	var c := CharacterSheet.new()
 	c.name = "Ada"
@@ -550,11 +553,13 @@ func _test_appearance() -> void:
 	c.appearance.face = 3
 	c.appearance.hair = 4
 	c.appearance.skin = 9
+	c.appearance.hair_color = 6
 	var back := CharacterSheet.from_code(c.to_code(), StatRules.new())
 	_check(back.appearance.to_dict() == c.appearance.to_dict(), "the look travels as text")
 	_check(c.fighter_stats().appearance == c.appearance, "the fighter wears the look")
-	var bad := Appearance.from_dict({"sex": 7, "face": -1, "hair": "x", "skin": 99}, RIG.skin_tones.size())
-	_check(bad.sex == 0 and bad.face == 0 and bad.hair == 0 and bad.skin == Appearance.DEFAULT_SKIN,
+	var bad := Appearance.from_dict({"sex": 7, "face": -1, "hair": "x", "skin": 99, "hair_color": 10}, RIG.skin_tones.size())
+	_check(bad.sex == 0 and bad.face == 0 and bad.hair == 0 and bad.skin == Appearance.DEFAULT_SKIN
+		and bad.hair_color == 0,
 		"out of range looks fall back")
 	_check(CharacterSheet.from_dict({"name": "Old"}).appearance.to_dict() == Appearance.new().to_dict(),
 		"characters saved before looks get the default")

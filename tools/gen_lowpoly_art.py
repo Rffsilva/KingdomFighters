@@ -59,12 +59,12 @@ def render_part(part, mesh, d, holds=None, force=False):
     other base parts (standing, or `holds`) are in front of it. Returns
     {suffix: image}: skin goes on a layer of its own (mesh.render_split)."""
     w, h, drop = SIZE[part]
-    return render_split(_full(part, mesh, holds), (w, h), (w / 2, h - drop), H.SKIN_KEYS, YAW[d], force=force)
+    return render_split(_full(part, mesh, holds), (w, h), (w / 2, h - drop), H.TINTS, YAW[d], force=force)
 
 
 def render_arm(mesh):
     w, h, _ = H.ARM
-    return render_split(bulk("arm", mesh), (w, h), (w / 2, 2), H.SKIN_KEYS, flat=True)
+    return render_split(bulk("arm", mesh), (w, h), (w / 2, 2), H.TINTS, flat=True)
 
 
 def save(layers, *parts):
@@ -75,12 +75,15 @@ def save(layers, *parts):
         layers = {"": layers}
     path = ART.joinpath(*parts)
     path.parent.mkdir(parents=True, exist_ok=True)
-    for suffix in ("", "_skin", "_ink"):
+    for suffix in ("", "_skin", "_hair", "_ink"):
         out = path.with_name(path.stem + suffix + path.suffix)
         img = layers.get(suffix)
         if img is None or img.getbbox() is None:
-            if suffix and out.exists():
+            if out.exists():
                 out.unlink()
+                imp = out.with_name(out.name + ".import")
+                if imp.exists():
+                    imp.unlink()
             continue
         img.save(out)
 
@@ -114,7 +117,7 @@ def job_hair(sex, style, d):
     s = standing()
     s["head"] = looks.face_mesh(sex, 0)
     s["body"] = H.base_body(sex)
-    save(render_part("hair", mesh, d, s), "human", SEXES[sex], "hair_%d_%s.png" % (style, d))
+    save(render_part("hair", mesh, d, s, force=True), "human", SEXES[sex], "hair_%d_%s.png" % (style, d))
 
 
 def job_base_arm():
