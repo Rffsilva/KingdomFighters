@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DungeonLevel" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/dungeon_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+level = 3
+name = "Crypt III: the Elite Vault"
+rank_weights = {&"grunt": 50, &"champion": 35, &"elite": 15}
+end_rank = &"fighter"
+end_escorts = 3
+mini_boss_rank = &"elite"
+mini_bosses = 1
+boss_room = false
+gates = 1

@@ -23,7 +23,7 @@ Combat is **Souls-like** with the **frame data of a fighting game**, seen from a
 3. **Return** to the castle with the loot.
 
 ## Missions and Dungeons
-- Dungeons come in **multiple levels** (tiers). Each level has its own **pool of enemies** and **pool of bosses**.
+- Dungeons come in **multiple levels** (tiers). Each level has its own **pool of enemies** and **pool of bosses**. The map generator and the Crypt's 4 levels are in [dungeons.md](dungeons.md).
 - **No interaction button.** The world reacts to movement and attacks instead: e.g. **floor triggers** open doors, and **levers are attacked** to move them.
 
 ## Death and Difficulty
