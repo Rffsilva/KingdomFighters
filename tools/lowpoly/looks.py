@@ -1,5 +1,5 @@
 """The looks a character can pick in the character creator: per sex
-(0 male, 1 female), 5 faces and 5 hair styles; facial hair (men) and
+(0 male, 1 female), 5 faces and 10 hair styles; facial hair (men) and
 markings (both). A face is the skull with its features; skin, hair, eyes and
 painted markings are tinted in the game (human.TINTS). The names shown in
 the game are in scripts/game/appearance.gd, in this order.
@@ -13,6 +13,7 @@ from mesh import Mesh, box, cone, loft, sphere, tube
 LIP_F = "#b0585c"
 SCAR = "#e6b4a4"
 PAINT = H.MARK
+TIE = "#8c3a32"
 
 
 def _surface(piece, angle, push):
@@ -215,8 +216,140 @@ def braid(side):
         p = (start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t,
              start[2] + (end[2] - start[2]) * t)
         m += sphere(p, (2.3 - t * 0.5, 2.0 - t * 0.4, 2.0), 5, 3, HAIR)
-    m += sphere(end, (1.2, 1.2, 1.4), 4, 2, "#8c3a32")
+    m += sphere(end, (1.2, 1.2, 1.4), 4, 2, TIE)
     return m
+
+
+def topknot():
+    """Shaved sides, hair only on the crown, gathered in a knot on top."""
+    m = cap(front=9.5, side=7.0, back=4.5, pad=0.9)
+    top = (0, -2.0 * HS, SKULL_TOP + 1.4)
+    m += sphere((top[0], top[1], top[2] + 2.6), (3.0, 3.0, 3.2), 6, 3, HAIR)
+    m += sphere(top, (2.0, 2.0, 1.2), 5, 2, TIE)
+    m += cone((top[0], top[1] - 0.5, top[2] + 5.0), (0, top[1] - 4.0, top[2] + 8.5), 1.8, 4, HAIR, squash=0.6)
+    return m.jitter(0.2, 12)
+
+
+def dreadlocks():
+    """Thick locks hanging from all round the hairline to the shoulders."""
+    m = cap(front=8.5, side=2.0, back=-3.0, pad=1.3)
+    for k in range(17):
+        ang = -180 + k * (360 / 17)
+        if abs(ang) < 45:
+            continue
+        top = on_skull(ang, hz(6.0 if abs(ang) < 100 else 3.0), 1.3)
+        drop = 19.0 + (k * 7 % 5) * 1.5
+        mid = on_skull(ang, hz(-4.0), 3.4)
+        end = on_skull(ang, hz(-4.0), 5.0)[:2] + (hz(-4.0 - drop),)
+        m += tube([top, mid, end], [2.2, 2.0, 1.4], 4, HAIR, phase=k * 0.3)
+    return m.jitter(0.25, 13)
+
+
+def wild_mane():
+    """A big untamed mane: shards of hair bristling out and down to the
+    shoulders."""
+    m = cap(front=7.5, side=-8.0, back=-16.0, pad=2.6, straight_below=-1.0)
+    for k in range(16):
+        ang = -170 + k * (340 / 15)
+        if abs(ang) < 40:
+            continue
+        base = on_skull(ang, hz(2.0 + (k % 3) * 3.0), 2.0)
+        a = math.radians(ang)
+        tip = (base[0] + math.sin(a) * 6.5, base[1] + math.cos(a) * 5.0 - 1.0, base[2] - 13.0 - (k % 4) * 2.0)
+        m += cone(base, tip, 3.6, 4, HAIR, phase=0.5, squash=0.6)
+    for ang in (-50, -20, 15, 45):
+        base = on_skull(ang, hz(11.5), 1.6)
+        a = math.radians(ang)
+        m += cone(base, (base[0] + math.sin(a) * 4, base[1] + 2.5, base[2] + 3.5), 3.2, 4, HAIR, phase=0.5)
+    return m.jitter(0.35, 14)
+
+
+def balding():
+    """A bald crown with a horseshoe of hair round the sides and back."""
+    m = Mesh()
+    for dz, r, push in ((3.0, 2.2, 0.9), (-1.0, 2.6, 1.2)):
+        pts = [on_skull(ang, hz(dz), push) for ang in range(70, 291, 20)]
+        m += tube(pts, [r * 0.6] + [r] * (len(pts) - 2) + [r * 0.6], 5, HAIR, squash=0.8)
+    return m.jitter(0.25, 15)
+
+
+def warrior_braid():
+    """Hair combed back from the brow into one long braid down the back."""
+    m = cap(front=8.5, side=2.0, back=-3.0, pad=1.1)
+    for ang in (-24, 0, 24):
+        m += cone(on_skull(ang, hz(9.5), 1.2), on_skull(ang * 1.5 + 180, hz(9.0), 2.2), 2.0, 4, HAIR, squash=0.5)
+    start = on_skull(180, hz(-1.0), 1.4)
+    end = (0, start[1] + 2.5, NECK_Z - 17)
+    for k in range(10):
+        t = k / 9
+        p = (0, start[1] + (end[1] - start[1]) * t - math.sin(t * math.pi) * 1.0,
+             start[2] + (end[2] - start[2]) * t)
+        m += sphere(p, (3.2 - t * 0.8, 2.6 - t * 0.5, 2.3), 5, 3, HAIR, phase=0.25 * (k % 2))
+    m += sphere(end, (1.8, 1.8, 1.6), 4, 2, TIE)
+    return m.jitter(0.2, 16)
+
+
+def pixie():
+    """A short tousled crop with a long side fringe."""
+    m = cap(front=7.5, side=-0.5, back=-5.5, pad=1.5) + swoop()
+    for ang, z in ((-70, 6.0), (70, 6.0), (110, 4.0), (-110, 4.0), (150, 3.0), (-150, 3.0), (180, 4.0)):
+        base = on_skull(ang, hz(z), 1.2)
+        a = math.radians(ang)
+        m += cone(base, (base[0] + math.sin(a) * 2.0, base[1] + math.cos(a) * 2.0 - 0.5, base[2] - 4.0),
+                  2.4, 4, HAIR, phase=0.5, squash=0.6)
+    return m.jitter(0.25, 17)
+
+
+def twin_buns():
+    """Hair parted in the middle and wound into a bun high on each side."""
+    m = cap(front=7.0, back=-4.5, pad=1.6) + parted()
+    for side in (-1, 1):
+        c = on_skull(side * 70, hz(10.0), 3.4)
+        m += sphere(c, (3.6, 3.6, 3.6), 7, 4, HAIR)
+        m += sphere(on_skull(side * 70, hz(8.5), 1.6), (1.8, 1.8, 1.0), 5, 2, TIE)
+    return m.jitter(0.25, 18)
+
+
+def curls():
+    """A big cloud of curls round the head and down to the shoulders."""
+    m = cap(front=7.0, side=-10.0, back=-17.0, pad=2.4, straight_below=-1.0)
+    k = 0
+    for z in (10.5, 6.5, 2.5, -2.0, -6.5, -11.0, -15.0):
+        for ang in range(-180, 180, 30):
+            ang += 15 * (k % 2)
+            if (z < 6 and abs(ang) < 70) or (z < -11 and abs(ang) < 100):
+                continue
+            k += 1
+            r = 2.7 + (k * 5 % 3) * 0.4
+            m += sphere(on_skull(ang, hz(max(z, -9.0)), 2.6 + max(0.0, -z) * 0.12)[:2] + (hz(z),), (r, r, r), 5, 3,
+                        HAIR, phase=k * 0.25)
+    return m.jitter(0.3, 19)
+
+
+def side_swept():
+    """One side shaved short, the rest swept over to the other and falling
+    past the jaw."""
+    m = cap(front=8.5, side=3.0, back=-4.0, pad=1.1)
+    for k in range(8):
+        start = -40 + k * 22
+        side = 70 + k * 10
+        pts = [on_skull(start, hz(11.5), 1.6), on_skull((start + side) / 2, hz(9.5), 2.4),
+               on_skull(side, hz(3.0), 2.8), on_skull(side, hz(-4.0), 3.2)[:2] + (hz(-6.0),),
+               on_skull(side + 5, hz(-4.0), 3.6)[:2] + (hz(-17.0 + k * 0.8),)]
+        m += tube(pts, [2.0, 2.6, 2.8, 2.6, 1.0], 4, HAIR, phase=k * 0.25, squash=0.6)
+    return m.jitter(0.25, 20)
+
+
+def crown_braid():
+    """A braid wound round the head like a crown."""
+    m = cap(front=7.0, back=-4.0, pad=1.4)
+    n = 16
+    for k in range(n):
+        ang = 360.0 * k / n
+        z = hz(8.0 - 2.5 * (1 - math.cos(math.radians(ang))) / 2)
+        r = 2.3 if k % 2 else 2.0
+        m += sphere(on_skull(ang, z, 1.9), (r, r, r * 0.9), 5, 3, HAIR, phase=0.25 * (k % 2))
+    return m.jitter(0.2, 21)
 
 
 def hair_mesh(sex, index):
@@ -229,6 +362,11 @@ def hair_mesh(sex, index):
             lambda: (cap(front=8.0, side=-6.0, back=-14.0, pad=1.8, straight_below=-2.0) + parted()).jitter(0.3, 4),
             lambda: crest().jitter(0.25, 6),
             lambda: None,
+            topknot,
+            dreadlocks,
+            wild_mane,
+            balding,
+            warrior_braid,
         ][index]()
     return [
         lambda: (cap(front=6.5, side=-12.0, back=-26.0, pad=2.0, straight_below=-1.0) + swoop()).jitter(0.3, 7),
@@ -237,13 +375,18 @@ def hair_mesh(sex, index):
         lambda: (cap(front=7.0, back=-4.5, pad=1.6) + sphere((0, -7.5 * HS, SKULL_TOP - 2.5), (5.0, 5.0, 4.6), 7, 4,
                                                               HAIR) + swoop()).jitter(0.25, 9),
         lambda: (cap(front=7.0, back=-5.0, pad=1.6) + braid(-1) + braid(1) + swoop(False)).jitter(0.2, 10),
+        pixie,
+        twin_buns,
+        curls,
+        side_swept,
+        crown_braid,
     ][index]()
 
 
 def ponytail():
     m = cap(front=7.0, back=-4.0, pad=1.6) + swoop()
     tie = on_skull(180, hz(5), 1.4)
-    m += sphere(tie, (2.4, 2.0, 2.4), 5, 3, "#8c3a32")
+    m += sphere(tie, (2.4, 2.0, 2.4), 5, 3, TIE)
     m += tube([tie, (0, tie[1] - 4, tie[2] - 4), (0, tie[1] - 5, tie[2] - 13), (0, tie[1] - 3.5, tie[2] - 22)],
               [3.4, 4.0, 3.4, 1.4], 6, HAIR)
     return m.jitter(0.25, 11)

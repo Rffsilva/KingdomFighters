@@ -582,16 +582,18 @@ func _test_appearance() -> void:
 		"women have no facial hair")
 	_check(RIG.sex_folders.size() == Appearance.SEX_NAMES.size(), "an art folder per sex")
 	for sex in Appearance.SEX_NAMES.size():
-		_check(Appearance.FACE_NAMES[sex].size() == 5 and Appearance.HAIR_NAMES[sex].size() == 5,
-			"5 faces and 5 hair styles for %s" % Appearance.SEX_NAMES[sex])
+		_check(Appearance.FACE_NAMES[sex].size() == 5 and Appearance.HAIR_NAMES[sex].size() == 10,
+			"5 faces and 10 hair styles for %s" % Appearance.SEX_NAMES[sex])
 		for d in ["S", "SE", "E", "NE", "N"]:
 			_check(ResourceLoader.exists("%s/body_%s.png" % [RIG.sex_folders[sex], d]), "body art")
 			for i in 5:
 				_check(ResourceLoader.exists("%s/head_%d_%s_skin.png" % [RIG.sex_folders[sex], i, d]),
 					"%s has art" % Appearance.FACE_NAMES[sex][i])
+			for i in Appearance.HAIR_NAMES[sex].size():
 				var shaved: bool = Appearance.HAIR_NAMES[sex][i] == "Shaved"
 				_check(ResourceLoader.exists("%s/hair_%d_%s_hair.png" % [RIG.sex_folders[sex], i, d]) != shaved,
 					"%s has art (none if shaved)" % Appearance.HAIR_NAMES[sex][i])
+	_check(Appearance.from_dict({"sex": 1, "hair": 9}, RIG.skin_tones.size()).hair == 9, "the new hair styles load")
 	var c := CharacterSheet.new()
 	c.name = "Ada"
 	c.appearance.sex = 1

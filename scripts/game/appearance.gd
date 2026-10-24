@@ -19,8 +19,8 @@ const FACIAL_HAIR_NAMES := ["None", "Stubble", "Full beard", "Moustache", "Goate
 ## marking color.
 const MARKING_NAMES := ["None", "Scar", "Freckles", "War paint", "Tattoo"]
 const HAIR_NAMES := [
-	["Spiky", "Cropped", "Long", "Mohawk", "Shaved"],
-	["Long", "Ponytail", "Bob", "Bun", "Braids"],
+	["Spiky", "Cropped", "Long", "Mohawk", "Shaved", "Topknot", "Dreadlocks", "Wild mane", "Balding", "Warrior braid"],
+	["Long", "Ponytail", "Bob", "Bun", "Braids", "Pixie", "Twin buns", "Curls", "Side swept", "Crown braid"],
 ]
 ## The hair colors' names, in the order of the rig's hair_tones.
 const HAIR_COLOR_NAMES := ["Black", "Dark brown", "Brown", "Chestnut", "Auburn", "Copper", "Golden blonde",
@@ -39,7 +39,7 @@ const DEFAULT_SKIN := 2
 
 @export_range(0, 1) var sex := 0
 @export_range(0, 4) var face := 0
-@export_range(0, 4) var hair := 0
+@export_range(0, 9) var hair := 0
 @export_range(0, 9) var skin := DEFAULT_SKIN
 ## Hair, brows and beard (the rig's hair_tones index).
 @export_range(0, 9) var hair_color := 0
