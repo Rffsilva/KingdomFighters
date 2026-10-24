@@ -89,6 +89,7 @@ func _fit_screen() -> void:
 ## Puts a preset's weapons, armor, stats and Skills on a fighter.
 static func dress(f: FighterStats, p: FighterStats) -> void:
 	f.display_name = p.display_name
+	f.appearance = p.appearance
 	f.weapon = p.weapon
 	f.off_hand = p.off_hand
 	f.weapon_2 = p.weapon_2

@@ -114,6 +114,10 @@ class Player:
 	var sim: CombatSim
 	var world: OnlineWorld
 	var ended := ""
+	## The duel this player fights, and how duels ended for them: [winner, ...].
+	var duel: Duel
+	var results: Array[int] = []
+	var started := 0
 
 	func fighter() -> FighterState:
 		return sim.fighters[0]
@@ -132,6 +136,9 @@ func _init() -> void:
 		test_walkers_agree_on_a_bad_link,
 		test_lost_inputs_jump_instead_of_drifting,
 		test_swings_are_seen,
+		test_marks_start_a_duel,
+		test_a_duel_is_fought_through_the_host,
+		test_a_duelist_who_leaves_loses,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -173,6 +180,7 @@ func _scenes() -> void:
 	yard.chest.close()
 	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null, "the other player is still there after the chest")
 	_check(guest.link.remotes[0].sheet.name == "Una", "and the host's character was sent on")
+	_yard_duel(net, yard, guest)
 	yard.queue_free()
 	var lobby = load("res://scenes/online.tscn").instantiate()
 	root.add_child(lobby)
@@ -182,6 +190,46 @@ func _scenes() -> void:
 	Courtyard.roster_path = CharacterRoster.SAVE_PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	_finish()
+
+
+## The online courtyard's side of a duel: standing on a mark, the fight in
+## the view, giving it up.
+func _yard_duel(net: Net, yard, guest: Player) -> void:
+	_duelist(guest)
+	var tick := func(n: int, with_duel := false):
+		for k in n:
+			net.tick += 1
+			yard._physics_process(1.0 / 60.0)
+			guest.world.step(SimInput.new())
+			if with_duel and guest.duel:
+				guest.duel.step(0, net.tick * 16)
+				for packet in guest.duel.session.outgoing:
+					guest.link.send_duel_packet(packet)
+				guest.duel.session.outgoing.clear()
+	yard.sim.fighters[0].pos = LAYOUT.duel_marks[0] * CombatSim.UNITS_PER_PX
+	tick.call(3)
+	_check(yard.spot.get("id", &"") == &"duel0", "the first duel mark is a spot")
+	yard._use_cooldown = 0
+	yard.use_spot(&"duel0")
+	tick.call(3)
+	_check(yard.link.my_mark() == 0 and yard.painter.marks_taken[0], "using the mark makes the player ready, and the mark stays lit")
+	yard.sim.fighters[0].pos += Vector2i(400, 0) * CombatSim.UNITS_PER_PX
+	tick.call(2)
+	_check(yard.link.my_mark() == -1, "walking off the mark takes it back")
+	yard.sim.fighters[0].pos = LAYOUT.duel_marks[0] * CombatSim.UNITS_PER_PX
+	tick.call(3)
+	yard.use_spot(&"duel0")
+	guest.link.ready_at(1)
+	tick.call(5)
+	_check(yard.duel != null and guest.duel != null, "both marks start the duel")
+	_check(yard.view.sim == yard.duel.match_state.sim and yard.view.versus_names.size() == 2, "the view shows the duel")
+	tick.call(60, true)
+	_check(yard.duel.match_state.sim.tick > 30, "the duel advances")
+	yard._leave()
+	tick.call(10, true)
+	_check(yard.duel == null and yard.view.sim == yard.sim and yard.view.versus_names.is_empty(), "giving up puts the courtyard back")
+	_check(guest.results == [1], "and the other player wins")
+	_check(yard.link != null and not yard.link._over, "the room stays open")
 
 
 func _finish() -> void:
@@ -237,6 +285,51 @@ func _join(p: Player) -> void:
 		p.link.ended.connect(func(reason): p.ended = reason)
 		p.world = OnlineWorld.new(p.link, p.sim, CATALOG.presets, BASE))
 	p.transport.join("ROOM2")
+
+
+## Wires a player to duels like the online courtyard does.
+func _duelist(p: Player) -> void:
+	p.link.duel_started.connect(func(match_seed: int, ids: Array):
+		p.started += 1
+		var side := ids.find(p.link.my_id)
+		if side < 0:
+			return
+		var presets: Array[FighterStats] = []
+		for id in ids:
+			var sheet: CharacterSheet = p.sheet if id == p.link.my_id else p.link.remotes[id].sheet
+			presets.append(sheet.to_preset(CATALOG.presets, BASE))
+		p.duel = Duel.new(match_seed, side, ids, presets, LAYOUT.duel_marks, Courtyard.arena_config()))
+	p.link.duel_packet.connect(func(packet: String): if p.duel: p.duel.receive(packet, 0))
+	p.link.duel_ended.connect(func(winner: int, _ids: Array):
+		p.results.append(winner)
+		p.duel = null)
+
+
+## Like _run, with the duels played: `fight.call(duel)` is a duelist's input.
+func _run_duels(net: Net, players: Array, ticks: int, fight: Callable) -> void:
+	for k in ticks:
+		net.tick += 1
+		for p in players:
+			p.world.step(SimInput.new())
+			if p.duel == null:
+				continue
+			var duel: Duel = p.duel
+			duel.step(NetInput.pack(fight.call(duel)), net.tick * 16)
+			for packet in duel.session.outgoing:
+				p.link.send_duel_packet(packet)
+			duel.session.outgoing.clear()
+			if duel.over() and not duel.reported:
+				duel.reported = true
+				p.link.report_duel(duel.winner_id())
+
+
+## Side 0 walks at the other and swings; side 1 stands.
+func _attacker(duel: Duel) -> SimInput:
+	var input := SimInput.new()
+	if duel.side == 0:
+		input.move_dir = 0
+		input.light_attack = duel.match_state.sim.tick % 20 == 0
+	return input
 
 
 ## Every player takes `ticks` ticks, each with the input `inputs.call(player, tick)` gives.
@@ -499,3 +592,112 @@ func test_swings_are_seen() -> void:
 	_check(swung[0], "the swing shows on the other screen")
 	_check(host.sim.fighters[1].health_milli == host.sim.fighters[1].max_health() * 1000,
 		"the host's dummy didn't feel it")
+
+
+# --- Duels ---
+
+func test_marks_start_a_duel() -> void:
+	var net := Net.new()
+	var host := _player(net, "Hana")
+	var a := _player(net, "Ann")
+	var b := _player(net, "Bo")
+	_host(host)
+	_join(a)
+	_join(b)
+	for p in [host, a, b]:
+		_duelist(p)
+	_run(net, [host, a, b], 5, _idle)
+	a.link.ready_at(0)
+	_run(net, [host, a, b], 5, _idle)
+	_check(host.link.marks == [1, -1] and b.link.marks == [1, -1] and a.link.my_mark() == 0, "everybody sees who stands on a mark")
+	b.link.ready_at(0)
+	_run(net, [host, a, b], 5, _idle)
+	_check(host.link.marks == [1, -1] and b.link.my_mark() == -1, "a taken mark stays taken")
+	a.link.ready_at(-1)
+	_run(net, [host, a, b], 5, _idle)
+	_check(host.link.marks == [-1, -1] and b.link.marks == [-1, -1], "stepping back frees it")
+	a.link.ready_at(1)
+	_run(net, [host, a, b], 3, _idle)
+	host.link.ready_at(0)
+	_check(host.started == 1 and host.link.duelists == [0, 1], "a player on each mark starts the duel, P1 on the left mark")
+	_run(net, [host, a, b], 5, _idle)
+	_check(a.started == 1 and b.started == 1 and b.link.duelists == [0, 1], "all three are told")
+	_check(host.duel != null and host.duel.side == 0 and a.duel != null and a.duel.side == 1 and b.duel == null,
+		"only the two play, one on each side")
+	_check(host.link.marks == [-1, -1] and host.link.dueling(), "the marks are free while the duel goes on")
+	b.link.ready_at(0)
+	_run(net, [host, a, b], 5, _idle)
+	_check(b.link.my_mark() == -1, "nobody can step up during a duel")
+	var late := _player(net, "Late")
+	_join(late)
+	_duelist(late)
+	_run(net, [host, a, b, late], 5, _idle)
+	_check(late.link.duelists == [0, 1], "someone who comes in during the duel is told of it")
+	var other := _player(net, "Solo")
+	_check(other.link.duelists.is_empty() if other.link else true, "no duel before a room")
+
+
+func test_a_duel_is_fought_through_the_host() -> void:
+	var net := Net.new()
+	net.latency = 2
+	net.loss = 10
+	var host := _player(net, "Hana")
+	var a := _player(net, "Ann")
+	var b := _player(net, "Bo")
+	_host(host)
+	_join(a)
+	_join(b)
+	var players := [host, a, b]
+	for p in players:
+		_duelist(p)
+	_run(net, players, 5, _idle)
+	# Ann takes the left mark and attacks; Bo (a guest too) stands on the right one.
+	a.link.ready_at(0)
+	_run(net, players, 5, _idle)
+	b.link.ready_at(1)
+	_run(net, players, 5, _idle)
+	_check(a.duel != null and b.duel != null and host.duel == null, "two guests duel, the host watches")
+	_run_duels(net, players, 9000, _attacker)
+	_check(a.results == [1] and b.results == [1] and host.results == [1], "everybody hears that Ann won (%s %s %s)" % [a.results, b.results, host.results])
+	_check(not host.link.dueling() and a.duel == null and b.duel == null, "and the duel is over")
+	_check(a.link.my_mark() == -1, "the marks are free again")
+	# The host can duel too.
+	a.link.ready_at(0)
+	host.link.ready_at(1)
+	_run(net, players, 10, _idle)
+	_check(host.duel != null and a.duel != null and host.duel.side == 1, "a second duel can follow, the host on the right")
+	_run_duels(net, players, 9000, _attacker)
+	_check(a.results == [1, 1] and host.results == [1, 1] and b.results == [1, 1], "and ends for all the same way")
+
+
+func test_a_duelist_who_leaves_loses() -> void:
+	var net := Net.new()
+	var host := _player(net, "Hana")
+	var a := _player(net, "Ann")
+	var b := _player(net, "Bo")
+	_host(host)
+	_join(a)
+	_join(b)
+	var players := [host, a, b]
+	for p in players:
+		_duelist(p)
+	_run(net, players, 5, _idle)
+	a.link.ready_at(0)
+	b.link.ready_at(1)
+	_run(net, players, 20, _idle)
+	_check(a.duel != null and b.duel != null, "the duel starts")
+	a.link.close()
+	_run(net, [host, b], 10, _idle)
+	_check(host.results == [2] and b.results == [2], "the one who stayed is the winner")
+	_check(not host.link.dueling(), "and the host is free for another duel")
+	# Someone who is only ready on a mark is let off it when they leave.
+	var c := _player(net, "Cy")
+	_join(c)
+	_duelist(c)
+	_run(net, [host, b, c], 5, _idle)
+	c.link.ready_at(0)
+	_run(net, [host, b, c], 5, _idle)
+	_check(host.link.marks[0] == c.link.my_id, "Cy stands ready")
+	c.link.close()
+	_run(net, [host, b], 5, _idle)
+	_check(host.link.marks == [-1, -1] and b.link.marks == [-1, -1], "and leaving frees the mark")

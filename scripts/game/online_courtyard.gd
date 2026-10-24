@@ -4,6 +4,9 @@ extends "res://scripts/game/courtyard.gd"
 ## and the training pen work as alone; the others are seen walking about
 ## (and swinging in the pen, at a dummy of their own screen). Nothing pauses:
 ## the room goes on while the chest's menu is open. Esc leaves the room.
+## On the dueling ground a player stands on a mark and presses Use to be
+## ready; when both marks have a player they fight a real match (Duel) while
+## the others watch the two stand on their marks. Esc gives a duel up.
 ## Needs `link` (a WorldLink that is open) before it is added to the tree.
 
 const ONLINE := "res://scenes/online.tscn"
@@ -13,8 +16,12 @@ var link: WorldLink
 var world: OnlineWorld
 ## The server's code, shown to everyone in it (set by the lobby).
 var room_code := ""
+## The duel this player is fighting, or null.
+var duel: Duel
 var _invite_button: Button
 var _copied_ticks := 0
+## The chest was open when the duel began: it closes when the duel ends.
+var _chest_was_open := false
 
 
 func _ready() -> void:
@@ -23,6 +30,10 @@ func _ready() -> void:
 	if sim == null:
 		return
 	link.ended.connect(_on_ended)
+	link.marks_changed.connect(_on_marks_changed)
+	link.duel_started.connect(_on_duel_started)
+	link.duel_ended.connect(_on_duel_ended)
+	link.duel_packet.connect(func(packet: String): if duel: duel.receive(packet, Time.get_ticks_msec()))
 	link.spawn = LAYOUT.spawn * CombatSim.UNITS_PER_PX
 	_build_invite_ui()
 
@@ -34,6 +45,7 @@ func start(at := &"") -> void:
 		world.roster_changed.connect(func(): view.clear_popups())
 	else:
 		world.set_sim(sim)
+	_on_marks_changed()
 
 
 func step_world(mine: SimInput) -> void:
@@ -42,21 +54,40 @@ func step_world(mine: SimInput) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	super._physics_process(delta)
+	if duel:
+		_duel_tick()
+	else:
+		super._physics_process(delta)
+		_leave_mark_if_walked_off()
 	if _invite_button:
 		_invite_button.position.y = 14 + TouchControls.top_margin(get_viewport_rect().size)
 		_copied_ticks = maxi(_copied_ticks - 1, 0)
 		_invite_button.text = "Invite link copied" if _copied_ticks > 0 else "Copy invite link"
 
 
-## The chest opens without pausing the room.
+## The chest opens without pausing the room; a duel mark makes the player
+## ready (or not).
 func use_spot(id: StringName) -> void:
+	if id == &"duel0" or id == &"duel1":
+		_use_mark(CourtyardLayout.duel_mark_of(id))
+		return
 	if id == &"chest":
 		touch.release_all()
 		touch.visible = false
 		chest.open(roster, CharactersScreen.courtyard_slot)
 		return
 	super.use_spot(id)
+
+
+func _spot_text(id: StringName) -> String:
+	if id != &"duel0" and id != &"duel1":
+		return super._spot_text(id)
+	var mark := CourtyardLayout.duel_mark_of(id)
+	if link.my_mark() == mark:
+		return "Waiting for an opponent on the other mark   (Use to step back)"
+	if link.marks[mark] >= 0:
+		return "%s waits here" % _name_of(link.marks[mark])
+	return "Stand ready for a duel"
 
 
 func _on_chest_closed() -> void:
@@ -87,6 +118,137 @@ func _copy_invite() -> void:
 	_copied_ticks = 120
 
 
+# --- Duels ---
+
+func _name_of(id: int) -> String:
+	if id == link.my_id:
+		return character.name
+	return link.remotes[id].sheet.name if link.remotes.has(id) else "Someone"
+
+
+func _use_mark(mark: int) -> void:
+	if link.dueling():
+		_say("A duel is under way.")
+	elif link.my_mark() == mark:
+		link.ready_at(-1)
+		_say("You stepped back.")
+	elif link.marks[mark] >= 0:
+		_say("That mark is taken.")
+	else:
+		link.ready_at(mark)
+		_say("Ready. The duel starts when someone stands on the other mark.")
+
+
+## Standing ready only lasts while the player stays on their mark.
+func _leave_mark_if_walked_off() -> void:
+	var mark := link.my_mark()
+	if mark >= 0 and spot.get("id", &"") != StringName("duel%d" % mark):
+		link.ready_at(-1)
+
+
+func _marks_lit() -> Array[bool]:
+	var lit: Array[bool] = [link.marks[0] >= 0, link.marks[1] >= 0]
+	return lit
+
+
+func _on_marks_changed() -> void:
+	if painter:
+		painter.marks_taken = _marks_lit()
+
+
+## The fighter a duelist fights with. This player's own is built from the
+## code the others got, so both games are the same.
+func _duel_fighter(id: int) -> FighterStats:
+	var sheet: CharacterSheet = character
+	if id != link.my_id:
+		sheet = link.remotes[id].sheet
+	else:
+		var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+		sheet = CharacterSheet.from_code(link.my_code, rules)
+		if sheet == null:
+			sheet = character
+	return sheet.to_preset(CATALOG.presets, BASE)
+
+
+func _on_duel_started(match_seed: int, ids: Array) -> void:
+	var side := ids.find(link.my_id)
+	if side < 0:
+		_say("%s and %s are dueling." % [_name_of(ids[0]), _name_of(ids[1])])
+		return
+	if not link.remotes.has(ids[1 - side]):
+		link.report_duel(ids[1 - side])
+		return
+	if chest.visible:
+		chest.visible = false
+		_chest_was_open = true
+	var presets: Array[FighterStats] = [_duel_fighter(ids[0]), _duel_fighter(ids[1])]
+	duel = Duel.new(match_seed, side, ids, presets, LAYOUT.duel_marks, arena_config())
+	# Buttons still held from the world don't count as presses.
+	bindings.poll()
+	touch.fighter = side
+	var names: Array[String] = []
+	for k in 2:
+		names.append("P%d  %s%s" % [k + 1, presets[k].display_name, "  (you)" if k == side else ""])
+	view.versus_names = names
+	view.rounds_to_win = Duel.ROUNDS
+	view.show_hud = true
+	view.clear_popups()
+	_sync_duel_view()
+
+
+func _on_duel_ended(winner: int, ids: Array) -> void:
+	if duel:
+		duel = null
+		touch.fighter = 0
+		touch.sim = sim
+		view.sim = sim
+		var none: Array[String] = []
+		view.versus_names = none
+		view.round_wins = []
+		view.rounds_to_win = 0
+		view.round_number = 0
+		view.banner = ""
+		view.clear_popups()
+		bindings.poll()
+		if _chest_was_open:
+			_chest_was_open = false
+			_on_chest_closed()
+	if winner >= 0:
+		_say("%s won the duel against %s." % [_name_of(winner), _name_of(ids[1 - ids.find(winner)])])
+	else:
+		_say("The duel was called off.")
+
+
+func _sync_duel_view() -> void:
+	var m := duel.match_state
+	view.sim = m.sim
+	touch.sim = m.sim
+	view.round_wins = m.wins
+	view.round_number = m.round_number
+	view.banner = m.banner()
+
+
+func _duel_tick() -> void:
+	# The room goes on behind the duel: the character just stands at its mark.
+	world.step(SimInput.new())
+	if duel == null:
+		return
+	var packed := NetInput.pack(bindings.sim_input(bindings.poll()))
+	var advanced := duel.step(packed, Time.get_ticks_msec())
+	for packet in duel.session.outgoing:
+		link.send_duel_packet(packet)
+	duel.session.outgoing.clear()
+	_sync_duel_view()
+	if advanced:
+		view.on_step(duel.match_state.sim.events)
+	var middle: Vector2i = (LAYOUT.duel_marks[0] + LAYOUT.duel_marks[1]) / 2 * CombatSim.UNITS_PER_PX
+	view.center_on(middle, CAMERA_FOLLOW)
+	if duel.over() and not duel.reported:
+		duel.reported = true
+		link.report_duel(duel.winner_id())
+	_overlay.queue_redraw()
+
+
 func _on_ended(reason: String) -> void:
 	get_tree().paused = false
 	OnlineMode.notice = reason
@@ -94,6 +256,12 @@ func _on_ended(reason: String) -> void:
 
 
 func _leave() -> void:
+	if duel:
+		# Esc gives the duel up, the room stays.
+		if not duel.reported:
+			duel.reported = true
+			link.report_duel(duel.opponent())
+		return
 	link.close()
 	OnlineMode.notice = ""
 	get_tree().change_scene_to_file(ONLINE)
@@ -107,9 +275,17 @@ func _exit_tree() -> void:
 ## The base overlay, then each player's name over their head and the
 ## server's code and players at the right.
 func _draw_overlay() -> void:
+	if duel:
+		_overlay.draw_string(_font, Vector2(500, 700), "Esc gives up the duel", HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+			Color(STYLE.bone, 0.75))
+		return
 	super._draw_overlay()
 	if sim == null or world == null:
 		return
+	if link.dueling():
+		var middle: Vector2i = (LAYOUT.duel_marks[0] + LAYOUT.duel_marks[1]) / 2 * CombatSim.UNITS_PER_PX
+		_bubble(view.to_screen(middle) + Vector2(0, -150), "Duel: %s vs %s" % [
+			_name_of(link.duelists[0]), _name_of(link.duelists[1])], STYLE.grace)
 	_name_tag(sim.fighters[0], character.name, STYLE.grace)
 	for id in link.remotes:
 		var f := world.fighter_of(id)

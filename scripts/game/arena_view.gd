@@ -17,6 +17,8 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 ## the polygons are turned so they don't sit square.
 const FACET_MIN_SIDES := 5
 const FACET_MAX_SIDES := 9
+## Mist around the ground, in screen pixels.
+const FLOOR_MARGIN := 40.0
 const FACET_RING_SIDES := 10.0
 const FACET_CONTRAST := 0.22
 const FACET_TURN := 0.3
@@ -72,6 +74,12 @@ var banner := ""
 ## depth order with the fighters. Empty in the arena.
 var floor_drawer: Callable
 var props: Array[Dictionary] = []
+## The courtyard's ground (sim pixels), when it is bigger than the arena: the
+## camera scrolls over it. Empty in the arena.
+var bounds := Rect2i()
+## How far the camera has scrolled, in screen pixels: everything in the world
+## is drawn that much to the left and up (see center_on).
+var camera := Vector2.ZERO
 ## Whether the player's HUD (bars, Skills bar, opponent) is drawn.
 var show_hud := true
 var _popups: Array[Dictionary] = []
@@ -119,7 +127,40 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	position.y = TouchControls.top_margin(get_viewport_rect().size)
 	_update_floor()
+	_floor_sprite.position = _floor_rect().position - camera
 	queue_redraw()
+
+
+## The ground in screen pixels with the camera at zero (a little mist around):
+## the arena, or the courtyard's bounds. The floor's texture covers this, or
+## the screen when that is bigger.
+func _floor_rect() -> Rect2:
+	var screen := get_viewport_rect().size
+	var rect := Rect2(Vector2.ZERO, screen)
+	if sim == null:
+		return rect
+	var u := float(CombatSim.UNITS_PER_PX)
+	var area := Rect2(Vector2(-sim.config.arena_half_width, -sim.config.arena_half_height),
+		Vector2(sim.config.arena_half_width, sim.config.arena_half_height) * 2.0)
+	if bounds.size != Vector2i.ZERO:
+		area = Rect2(bounds)
+	var world := Rect2(ARENA_CENTER + Vector2(area.position.x, area.position.y * Y_SCALE),
+		Vector2(area.size.x, area.size.y * Y_SCALE)).grow(FLOOR_MARGIN)
+	return rect.merge(world)
+
+
+## Scrolls the camera sideways so `pos` (sim units) is in the middle of the
+## screen, as far as the ground goes; a ground no wider than the screen stays
+## still. (The castle is one screen tall: it never scrolls up or down.)
+## `follow` is how much of the way to go (1 = all of it).
+func center_on(pos: Vector2i, follow := 1.0) -> void:
+	var screen := get_viewport_rect().size
+	var rect := _floor_rect()
+	var at_x := ARENA_CENTER.x + float(pos.x) / CombatSim.UNITS_PER_PX
+	var low := rect.position.x
+	var high := rect.end.x - screen.x
+	var target := Vector2(clampf(at_x - screen.x / 2.0, low, high) if high > low else 0.0, 0.0)
+	camera = camera.lerp(target, follow)
 
 
 ## Redraws the floor's texture when the screen or the arena changed. It is
@@ -127,15 +168,16 @@ func _process(_delta: float) -> void:
 func _update_floor() -> void:
 	var view := get_viewport_rect().size
 	var k := get_viewport().get_final_transform().get_scale().x
-	var key := [view, k, sim.config.arena_half_width, sim.config.arena_half_height] if sim else []
+	var key := [view, k, sim.config.arena_half_width, sim.config.arena_half_height, bounds] if sim else []
 	if key == _floor_key:
 		return
 	_floor_key = key
 	_floor_sprite.visible = sim != null
 	if sim == null or k <= 0.0:
 		return
-	_floor_viewport.size = Vector2i((view * k).ceil())
-	_floor_viewport.canvas_transform = Transform2D.IDENTITY.scaled(Vector2(k, k))
+	var rect := _floor_rect()
+	_floor_viewport.size = Vector2i((rect.size * k).ceil())
+	_floor_viewport.canvas_transform = Transform2D(Vector2(k, 0.0), Vector2(0.0, k), -rect.position * k)
 	_floor_sprite.scale = Vector2(1.0 / k, 1.0 / k)
 	_floor.queue_redraw()
 	_floor_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -232,7 +274,7 @@ func _popup(text: String, pos: Vector2i, color: Color) -> Dictionary:
 
 
 func to_screen(p: Vector2i) -> Vector2:
-	return ARENA_CENTER + Vector2(p.x, p.y * Y_SCALE) / CombatSim.UNITS_PER_PX
+	return ARENA_CENTER + Vector2(p.x, p.y * Y_SCALE) / CombatSim.UNITS_PER_PX - camera
 
 
 func _draw() -> void:
@@ -278,11 +320,15 @@ func _draw() -> void:
 func _draw_floor() -> void:
 	if sim == null:
 		return
-	var view := get_viewport_rect().size
-	_floor.draw_rect(Rect2(Vector2.ZERO, view), STYLE.void_color)
+	# The floor is drawn with the camera at zero and moved as a whole.
+	var scrolled := camera
+	camera = Vector2.ZERO
+	_floor.draw_rect(_floor_rect(), STYLE.void_color)
 	if floor_drawer.is_valid():
 		floor_drawer.call(_floor)
+		camera = scrolled
 		return
+	camera = scrolled
 	var hw := sim.config.arena_half_width
 	var hh := sim.config.arena_half_height
 	var u := CombatSim.UNITS_PER_PX

@@ -18,6 +18,15 @@ extends RefCounted
 ## where it stood (P|start|x|y|facing|i:i:i); the host sends each guest a
 ## bundle of everybody else's latest (B|entry;entry, entry =
 ## id,start,x,y,facing,i:i:i). Positions are in sim units.
+##
+## Duels (the dueling ground): a player standing on a mark says so (Y|mark,
+## Y|-1 takes it back); the host keeps who stands on each mark and tells
+## everybody (M|id0|id1). With a player on both it picks a seed and starts
+## the duel (D|seed|id0|id1, seed unused by the ones watching). The two then
+## play a real match (Duel, rollback netcode) whose packets the host passes
+## from one to the other (K|packet, on inp). The first of them to see it end
+## says who won (E|id), and the host tells everybody (E|winner|id0|id1; the
+## winner is -1 when no one won). A duelist who leaves loses.
 
 ## A player who joined (not this one): read `remotes[id]`.
 signal joined(id: int)
@@ -28,6 +37,14 @@ signal updated(id: int)
 signal welcomed
 ## The link is over: a message for the player.
 signal ended(reason: String)
+## Who stands on the dueling ground's marks changed (`marks`).
+signal marks_changed
+## A duel started: its seed and the players (ids of P1 and P2).
+signal duel_started(match_seed: int, ids: Array)
+## The duel is over: the winner's id (-1 for none) and the players.
+signal duel_ended(winner: int, ids: Array)
+## The other duelist's packet (the rollback session's).
+signal duel_packet(packet: String)
 
 const MAX_PLAYERS := 8
 ## Ticks between packets (20 a second).
@@ -90,6 +107,10 @@ var my_code := ""
 var remotes := {}
 ## Where a newcomer appears (sim units): set by the host.
 var spawn := Vector2i.ZERO
+## The player id standing on each of the dueling ground's marks, or -1.
+var marks: Array[int] = [-1, -1]
+## The ids of the two players in the duel under way (P1, P2), or empty.
+var duelists: Array[int] = []
 
 var _rules: StatRules
 ## Host: transport peer -> player id, and guests that haven't said hello (ticks waited).
@@ -102,6 +123,7 @@ var _my_pos := Vector2i.ZERO
 var _my_facing := 0
 var _host_silent := 0
 var _over := false
+var _duel_seed := 0
 
 
 ## `link` is open already: a host whose room is open, or a guest that is connected.
@@ -144,6 +166,47 @@ func update_sheet(character: CharacterSheet) -> void:
 		_to_all("U|0|" + my_code)
 	else:
 		transport.send("", "ctl", "U|" + my_code)
+
+
+## The mark this player stands ready on, or -1.
+func my_mark() -> int:
+	return marks.find(my_id) if my_id >= 0 else -1
+
+
+## Whether a duel is under way.
+func dueling() -> bool:
+	return not duelists.is_empty()
+
+
+## This player stands ready on `mark` (0 or 1), or takes it back with -1.
+## The host decides: a taken mark, or a duel under way, changes nothing.
+func ready_at(mark: int) -> void:
+	if _over:
+		return
+	if is_host:
+		_set_mark(0, mark)
+	elif my_id >= 0:
+		transport.send("", "ctl", "Y|%d" % mark)
+
+
+## A packet of this player's duel, for the other duelist.
+func send_duel_packet(packet: String) -> void:
+	if _over or duelists.size() != 2 or not duelists.has(my_id):
+		return
+	if is_host:
+		_relay_duel(duelists[1 - duelists.find(0)], "K|" + packet)
+	else:
+		transport.send("", "inp", "K|" + packet)
+
+
+## This player's duel is over: `winner` is a player id, or -1 for no one.
+func report_duel(winner: int) -> void:
+	if _over or not dueling():
+		return
+	if is_host:
+		_finish_duel(winner)
+	else:
+		transport.send("", "ctl", "E|%d" % winner)
 
 
 func close() -> void:
@@ -279,6 +342,14 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 	if channel == "ctl" and text.begins_with("U|"):
 		_change(id, text.substr(2))
 		_to_all("U|%d|%s" % [id, text.substr(2)], id)
+	elif channel == "ctl" and text.begins_with("Y|"):
+		_set_mark(id, int(text.substr(2)))
+	elif channel == "ctl" and text.begins_with("E|"):
+		if duelists.has(id):
+			_finish_duel(int(text.substr(2)))
+	elif channel == "inp" and text.begins_with("K|"):
+		if duelists.size() == 2 and duelists.has(id):
+			_relay_duel(duelists[1 - duelists.find(id)], text)
 	elif channel == "inp" and text.begins_with("P|"):
 		var parts := text.split("|")
 		if parts.size() >= 6:
@@ -289,7 +360,9 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 func _guest_gets(channel: String, text: String) -> void:
 	_host_silent = 0
 	if channel == "inp":
-		if text.begins_with("B|"):
+		if text.begins_with("K|"):
+			duel_packet.emit(text.substr(2))
+		elif text.begins_with("B|"):
 			for entry in text.substr(2).split(";"):
 				var f := entry.split(",")
 				if f.size() >= 6 and remotes.has(int(f[0])):
@@ -297,6 +370,20 @@ func _guest_gets(channel: String, text: String) -> void:
 		return
 	var parts := text.split("|", true, 5)
 	match parts[0]:
+		"M":
+			if parts.size() >= 3:
+				marks = [int(parts[1]), int(parts[2])]
+				marks_changed.emit()
+		"D":
+			if parts.size() >= 4:
+				marks = [-1, -1]
+				duelists = [int(parts[2]), int(parts[3])]
+				marks_changed.emit()
+				duel_started.emit(int(parts[1]), duelists)
+		"E":
+			if parts.size() >= 4 and dueling():
+				duelists = []
+				duel_ended.emit(int(parts[1]), [int(parts[2]), int(parts[3])])
 		"W":
 			my_id = int(parts[1])
 			welcomed.emit()
@@ -369,6 +456,9 @@ func _hello(peer: String, code: String) -> void:
 	for other in remotes:
 		var o: Remote = remotes[other]
 		transport.send(peer, "ctl", "J|%d|%d|%d|%d|%s" % [other, o.pos.x, o.pos.y, o.facing, o.code])
+	transport.send(peer, "ctl", "M|%d|%d" % [marks[0], marks[1]])
+	if dueling():
+		transport.send(peer, "ctl", "D|%d|%d|%d" % [_duel_seed, duelists[0], duelists[1]])
 	_to_all("J|%d|%d|%d|0|%s" % [id, spawn.x, spawn.y, code], id)
 	remotes[id] = Remote.new(id, sheet, code, spawn, 0)
 	joined.emit(id)
@@ -399,6 +489,64 @@ func _drop(peer: String) -> void:
 	transport.kick(peer)
 	_remove(id)
 	_to_all("L|%d" % id)
+	_forget_in_duels(id)
+
+
+## Host: player `id` stands ready on `mark` (-1 takes it back). Once both
+## marks are taken the duel starts.
+func _set_mark(id: int, mark: int) -> void:
+	if dueling():
+		return
+	var changed := false
+	for m in marks.size():
+		if marks[m] == id and m != mark:
+			marks[m] = -1
+			changed = true
+	if mark >= 0 and mark < marks.size() and marks[mark] == -1:
+		marks[mark] = id
+		changed = true
+	if not changed:
+		return
+	if marks[0] >= 0 and marks[1] >= 0:
+		_duel_seed = randi()
+		duelists = [marks[0], marks[1]]
+		marks = [-1, -1]
+		_to_all("D|%d|%d|%d" % [_duel_seed, duelists[0], duelists[1]])
+		marks_changed.emit()
+		duel_started.emit(_duel_seed, duelists)
+		return
+	_to_all("M|%d|%d" % [marks[0], marks[1]])
+	marks_changed.emit()
+
+
+## Host: the duel is over, `winner` is a duelist or -1.
+func _finish_duel(winner: int) -> void:
+	if not dueling():
+		return
+	var ids := duelists
+	duelists = []
+	if not ids.has(winner):
+		winner = -1
+	_to_all("E|%d|%d|%d" % [winner, ids[0], ids[1]])
+	duel_ended.emit(winner, ids)
+
+
+## Host: a player is gone; they leave their mark, or lose their duel.
+func _forget_in_duels(id: int) -> void:
+	if duelists.has(id):
+		_finish_duel(duelists[1 - duelists.find(id)])
+	elif marks.has(id):
+		_set_mark(id, -1)
+
+
+## Host: a duel packet to duelist `to` (host-side, `text` is "K|packet").
+func _relay_duel(to: int, text: String) -> void:
+	if to == 0:
+		duel_packet.emit(text.substr(2))
+	else:
+		var peer := _peer_of(to)
+		if peer != "":
+			transport.send(peer, "inp", text)
 
 
 ## Host: to every guest (but `except`, a player id).
