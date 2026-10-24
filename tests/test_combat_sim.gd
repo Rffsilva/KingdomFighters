@@ -229,6 +229,7 @@ func _init() -> void:
 		test_spear_hits_at_max_reach_and_misses_past_it,
 		test_step_in_attack_closes_the_gap_only_as_far_as_needed,
 		test_every_weapon_attack_reaches_its_range,
+		test_projectile_does_not_fly_on_after_its_melee_hit,
 		test_every_weapon_attack_follows_the_attack_design,
 		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
 		test_off_hand_gives_medium_and_defense,
@@ -2782,6 +2783,35 @@ func test_every_weapon_attack_reaches_its_range() -> void:
 		# A shield's guard counter is its medium attack, so it reaches as far.
 		if w.defense and w.defense.guard_counter:
 			_check_attack_range(dir, "guard_counter", w.defense.guard_counter, ranges["medium_attack"])
+
+
+## A projectile attack's melee hitbox and projectile hit a target once between
+## them: when the melee hit lands, the projectile has nobody left to hit and is
+## gone, instead of flying on through the target and replaying the hit.
+func test_projectile_does_not_fly_on_after_its_melee_hit() -> void:
+	for dir in DirAccess.get_directories_at("res://data/weapons"):
+		var path := "res://data/weapons/%s/%s.tres" % [dir, dir]
+		if dir == "training_dummy" or not ResourceLoader.exists(path):
+			continue
+		var w: WeaponData = load(path)
+		for button in ["light", "medium", "heavy"]:
+			var a: ActionData = w.get(button + "_attack")
+			if a == null or a.projectile == null or a.projectile.speed == 0:
+				continue
+			for distance in range(40, 300, 10):
+				var sim := _make_sim(distance)
+				sim.fighters[0].stats.weapon = w
+				sim.fighters[0].stats.off_hand = null
+				var hits := 0
+				var flew_on := false
+				for t in 90:
+					_run(sim, 1, {0: [_input(button), null]})
+					for e in sim.events:
+						if e.type == "hit" and e.target == 1:
+							hits += 1
+							flew_on = flew_on or not sim.projectiles.is_empty()
+				_check(hits <= 1, "%s %s at %d: one hit (got %d)" % [dir, button, distance, hits])
+				_check(not flew_on, "%s %s at %d: the projectile is gone after the hit" % [dir, button, distance])
 
 
 ## The weapon attack design (docs/design/weapon-attack-design.md): one hit
