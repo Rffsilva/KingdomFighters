@@ -2,7 +2,7 @@
 
 Built 2026-10-15 (the user asked for "a full fledged tutorial, not a text one: step by step explaining every mechanic of the combat"). The lesson list was approved by the user before it was built. The wording of the instructions, the fighters and positions in each lesson and the timings below are **Proposed**.
 
-The **Tutorial** is the first entry of the main menu. It teaches every combat mechanic in the game, one lesson at a time, in the arena:
+The **Tutorial** is the first entry of the main menu's **Battle** page. It teaches every combat mechanic in the game, one lesson at a time, in the arena:
 - **Each step opens on a card that pauses the game** (decided 2026-10-18): the lesson's title, what the technique is and what it's for, and what to do. Nothing moves until the player presses **Enter**, the gamepad's **A** or the card's **Start** button (touch); presses in its first third of a second don't count, so a button still mashed from the last step doesn't skip it. **Show me** also works from the card. After a demo the step starts at once ("Your turn"), with no card.
 - **Each step says what to do**, naming the buttons of the device the player is using (keyboard, gamepad with its preset or PlayStation names, or the touch buttons), from their own bindings.
 - **It moves on by itself** once the player does it: a "Nice!" between steps, "Lesson complete!" at the end of a lesson, then the next one.

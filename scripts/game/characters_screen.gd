@@ -1,6 +1,8 @@
 extends Control
-## The Characters screen: 3 slots (CharacterRoster). An empty slot has Create,
-## a filled one Level up and Delete. A new character starts at level 1 and
+## The Kingdom screen: 3 character slots (CharacterRoster). An empty slot has
+## Create, a filled one Level up (or Edit gear at level 30) and Delete, and its
+## banner opens Kingdom mode for that character (Arena and Dungeon, both
+## coming soon). A new character starts at level 1 and
 ## grows one level at a time: each level spends its stat points, then makes
 ## the level's Skill offers (a Special every 3 levels, a Super every 5, an
 ## Ultimate every 10: SkillOffers rolls 3, the player picks 1, or spends one
@@ -24,12 +26,14 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
 
-enum Page { SLOTS, NAME, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
+enum Page { SLOTS, NAME, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE, KINGDOM }
 
 ## The panel's size, and with the side panel of learned Skills.
 const BOX_SIZE := Vector2(860, 660)
 const BOX_SIZE_WITH_SIDE := Vector2(1240, 690)
 const SIDE_WIDTH := 330
+## Kingdom mode's entries, none built yet.
+const KINGDOM_MODES: Array[String] = ["Arena", "Dungeon"]
 
 var roster := CharacterRoster.new()
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
@@ -110,7 +114,7 @@ func _input(event: InputEvent) -> void:
 	match _page:
 		Page.SLOTS:
 			get_tree().change_scene_to_file(MAIN_MENU)
-		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS:
+		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS, Page.KINGDOM:
 			# Gear changes are saved only by the Skills page's Save.
 			_show_slots(_slot)
 		_:
@@ -121,8 +125,8 @@ func _input(event: InputEvent) -> void:
 # --- Pages ---
 
 func _show_slots(focus_slot := -1) -> void:
-	_start_page(Page.SLOTS, "Characters")
-	_text("Up to %d characters. Each starts at level 1 and grows one level at a time, up to level %d." % [
+	_start_page(Page.SLOTS, "Kingdom")
+	_text("Up to %d characters. Each starts at level 1 and grows one level at a time, up to level %d. Pick a character's banner to enter the Kingdom with them." % [
 		CharacterRoster.SLOTS, rules.max_level])
 	var first: Button = null
 	var focus: Button = null
@@ -137,22 +141,30 @@ func _show_slots(focus_slot := -1) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		pad.add_child(row)
-		var info := Label.new()
-		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.text = "Slot %d: empty" % (i + 1) if c == null else _summary(c)
-		row.add_child(info)
-		var buttons := VBoxContainer.new()
-		row.add_child(buttons)
 		var slot := i
 		var main: Button
+		if c == null:
+			var info := Label.new()
+			info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			info.text = "Slot %d: empty" % (i + 1)
+			row.add_child(info)
+		else:
+			# The banner: picking it enters Kingdom mode with this character.
+			main = _button(row, _summary(c), func(): _show_kingdom(slot))
+			main.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			main.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			main.tooltip_text = "Enter the Kingdom with %s" % c.name
+		var buttons := VBoxContainer.new()
+		row.add_child(buttons)
 		if c == null:
 			main = _button(buttons, "Create", func(): _show_name(slot))
 		else:
 			if c.level >= rules.max_level:
-				main = _button(buttons, "Edit gear", func(): _open_gear(slot))
+				_button(buttons, "Edit gear", func(): _open_gear(slot))
 			else:
-				main = _button(buttons, "Level up", func(): _start_level(slot))
+				_button(buttons, "Level up", func(): _start_level(slot))
 			_button(buttons, "Delete", func(): _show_delete(slot))
 		if first == null:
 			first = main
@@ -161,6 +173,30 @@ func _show_slots(focus_slot := -1) -> void:
 	var back := _button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B),
 		func(): get_tree().change_scene_to_file(MAIN_MENU))
 	(focus if focus else first if first else back).grab_focus()
+
+
+## Kingdom mode for the character in `slot`: Arena and Dungeon, both coming
+## soon for now.
+func _show_kingdom(slot: int) -> void:
+	_slot = slot
+	var c: CharacterSheet = roster.slots[slot]
+	_start_page(Page.KINGDOM, "Kingdom: %s" % c.name)
+	_text("%s, level %d, stands ready at the castle gates." % [c.name, c.level])
+	# Made first so the buttons' lambdas capture it, moved under them below.
+	var note := _text("")
+	note.add_theme_color_override("font_color", STYLE.grace)
+	var first: Button = null
+	for mode in KINGDOM_MODES:
+		var b := _button(_body, "%s  (Coming soon)" % mode, func():
+			note.text = "%s is coming soon." % mode)
+		b.custom_minimum_size = Vector2(360, 56)
+		b.add_theme_font_size_override("font_size", 22)
+		b.add_theme_color_override("font_color", STYLE.staggered)
+		if first == null:
+			first = b
+	_body.move_child(note, -1)
+	_button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
+	first.grab_focus()
 
 
 func _show_name(slot: int) -> void:
