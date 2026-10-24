@@ -229,10 +229,27 @@ func _show_name(slot: int, given := "") -> void:
 	_name_edit.custom_minimum_size = Vector2(0, 48)
 	_name_edit.select_all_on_focus = true
 	_name_edit.text_submitted.connect(func(_t): _to_look())
+	_name_edit.gui_input.connect(_on_name_input)
 	_body.add_child(_name_edit)
 	var next := _button(_body, "Next: appearance", _to_look)
 	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
 	next.grab_focus()
+
+
+## On a phone Godot's own text field doesn't bring up the keyboard in the
+## browser, so a tap asks for the name with the browser's own prompt (like
+## Online Versus's room code). Only a tap does: a real mouse click and the
+## keyboard type into the field as usual.
+func _on_name_input(event: InputEvent) -> void:
+	var tapped: bool = event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT \
+			and event.device == InputEvent.DEVICE_ID_EMULATION
+	if not tapped or not OS.has_feature("web"):
+		return
+	_name_edit.accept_event()
+	var typed: Variant = JavaScriptBridge.eval("window.prompt('Name your character', %s)" % JSON.stringify(_name_edit.text), true)
+	if typed is String:
+		_name_edit.text = typed.strip_edges().left(_name_edit.max_length)
 
 
 func _to_look() -> void:
