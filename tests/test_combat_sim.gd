@@ -229,7 +229,7 @@ func _init() -> void:
 		test_spear_hits_at_max_reach_and_misses_past_it,
 		test_step_in_attack_closes_the_gap_only_as_far_as_needed,
 		test_every_weapon_attack_reaches_its_range,
-		test_projectile_does_not_fly_on_after_its_melee_hit,
+		test_projectile_ends_at_the_target_after_its_melee_hit,
 		test_every_weapon_attack_follows_the_attack_design,
 		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
 		test_off_hand_gives_medium_and_defense,
@@ -2788,9 +2788,10 @@ func test_every_weapon_attack_reaches_its_range() -> void:
 
 
 ## A projectile attack's melee hitbox and projectile hit a target once between
-## them: when the melee hit lands, the projectile has nobody left to hit and is
-## gone, instead of flying on through the target and replaying the hit.
-func test_projectile_does_not_fly_on_after_its_melee_hit() -> void:
+## them: when the melee hit lands, the projectile still flies to the target (so
+## a point-blank shot is seen for a few frames) but ends there, instead of flying on through it
+## and replaying the hit.
+func test_projectile_ends_at_the_target_after_its_melee_hit() -> void:
 	for dir in DirAccess.get_directories_at("res://data/weapons"):
 		var path := "res://data/weapons/%s/%s.tres" % [dir, dir]
 		if dir == "training_dummy" or not ResourceLoader.exists(path):
@@ -2804,16 +2805,22 @@ func test_projectile_does_not_fly_on_after_its_melee_hit() -> void:
 				var sim := _make_sim(distance)
 				sim.fighters[0].stats.weapon = w
 				sim.fighters[0].stats.off_hand = null
+				var target := sim.fighters[1]
 				var hits := 0
-				var flew_on := false
+				var seen_ticks := 0
+				var overshoot := 0
 				for t in 90:
 					_run(sim, 1, {0: [_input(button), null]})
 					for e in sim.events:
 						if e.type == "hit" and e.target == 1:
 							hits += 1
-							flew_on = flew_on or not sim.projectiles.is_empty()
+					for p in sim.projectiles:
+						seen_ticks += 1
+						overshoot = maxi(overshoot, p.pos.x - target.pos.x)
+				var step := sim._units_per_tick(a.projectile.speed)
 				_check(hits <= 1, "%s %s at %d: one hit (got %d)" % [dir, button, distance, hits])
-				_check(not flew_on, "%s %s at %d: the projectile is gone after the hit" % [dir, button, distance])
+				_check(seen_ticks > 0, "%s %s at %d: the projectile is seen" % [dir, button, distance])
+				_check(overshoot <= step, "%s %s at %d: the projectile doesn't fly on through the target (%d past)" % [dir, button, distance, overshoot])
 
 
 ## The weapon attack design (docs/design/weapon-attack-design.md): one hit
