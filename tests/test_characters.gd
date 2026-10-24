@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless tests for the Characters screen: Skill offers, level unlocks,
+## Headless tests for the Characters (Kingdom) screen: Kingdom mode, Skill offers, level unlocks,
 ## saving the slots, gear (weapon requirements, armor tiers, each set's
 ## Skills), Skill descriptions and charts, and a whole level 1 to 30 run. Run with:
 ##   godot --headless --path . --script res://tests/test_characters.gd
@@ -503,6 +503,7 @@ func _test_screen() -> void:
 		_check(c.specials.size() >= 5 and c.supers.size() >= 3 and c.ultimates.size() >= 1,
 			"Specials, Supers and Ultimates learned (%d, %d, %d)" % [c.specials.size(), c.supers.size(),
 			c.ultimates.size()])
+	_test_kingdom(screen)
 	# Delete empties the slot.
 	screen._show_delete(0)
 	for child in screen._body.get_children():
@@ -514,6 +515,30 @@ func _test_screen() -> void:
 	screen.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	_finish()
+
+
+## The slot's banner opens Kingdom mode: Arena and Dungeon, coming soon.
+func _test_kingdom(screen) -> void:
+	screen._show_slots(0)
+	var banner: Button = null
+	for b in screen._body.find_children("*", "Button", true, false):
+		if b.text.begins_with("Bea, level 30"):
+			banner = b
+	_check(banner != null, "a filled slot has a banner button")
+	if banner == null:
+		return
+	banner.pressed.emit()
+	_check(screen._page == Screen.Page.KINGDOM, "the banner enters Kingdom mode")
+	var texts: Array = screen._body.get_children().filter(func(n): return n is Button).map(
+		func(b: Button): return b.text)
+	_check("Arena  (Coming soon)" in texts and "Dungeon  (Coming soon)" in texts,
+		"Kingdom mode has Arena and Dungeon, coming soon")
+	for b in screen._body.get_children():
+		if b is Button and b.text.begins_with("Arena"):
+			b.pressed.emit()
+	var notes: Array = screen._body.get_children().filter(func(n): return n is Label).map(
+		func(l: Label): return l.text)
+	_check("Arena is coming soon." in notes, "Arena says it's coming soon")
 
 
 func _check(ok: bool, what: String) -> void:
