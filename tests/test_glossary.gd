@@ -17,7 +17,7 @@ func _init() -> void:
 			"Precision", "Spirit", "Dexterity", "Endurance", "Carry Weight", "Power",
 			"How damage is calculated", "Armor", "Barrier", "Glancing Blows", "Health regeneration",
 			"Frame data", "Startup (SF)", "Active (AF)", "Recovery (RF)", "Frame advantage", "Link",
-			"Gatling", "Cancel", "Poise"]:
+			"Gatling", "Cancel", "Poise", "Add and Increase"]:
 		_check(text.contains(term), "mentions %s" % term)
 	# The numbers come from the data, not the text.
 	var r: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()

@@ -526,7 +526,7 @@ The user's itemization: gear grows on **three separate axes**, and items have **
 | +6 to +9 | Jewel of Chance | 75% | The item goes back to +6 | +7 to +9 add shine |
 | +10 to +12 | Jewel of Chaos, given to an NPC | 50%, raised by adding more jewels of any kind, at most 75% | The item is destroyed | A glow |
 
-From +10 the item's gems are locked: they can't be changed any more. Gold pays an NPC for **Prime, Enchant and Salvage**; later it will pay for crafting and upgrading gear, and a blacksmith will craft gear already seen. Gear comes only from each player's chest at the end of a dungeon (see [loot-drops.md](loot-drops.md)), into the **account-wide chest**; the **kingdom chest** is where items are shared.
+From +10 the item's gems are locked: they can't be changed any more (see [Gems and Crafting](#gems-and-crafting)). Gold pays an NPC for **Prime, Enchant and Salvage**; later it will pay for crafting and upgrading gear, and a blacksmith will craft gear already seen. Gear comes only from each player's chest at the end of a dungeon (see [loot-drops.md](loot-drops.md)), into the **account-wide chest**; the **kingdom chest** is where items are shared.
 
 ### Gear tiers: how they're built (2026-10-25, the Barbarian first)
 Every tiered item is data written by `tools/gen_gear_tiers.py`, which holds every number (**Proposed**): `WeaponData.tier` and `ArmorData.tier` (1 to 4; 0 = not tiered), the requirement, and for armor `ArmorData.scaling`. **Tier 2 is the gear from before the tiers** (each preset's weapons and armor set): it keeps its numbers, so the presets play as before, and the other tiers are worked out from it.
@@ -565,11 +565,49 @@ A hammer's hit at 100% (base and Strength's flat bonus, times Power) at each req
 | **Normal** | 0 |
 | **Uncommon** | 1 |
 | **Rare** | 3 |
-| **Legendary** | Premade items: **1 open slot** + up to 3 **unique enchants fixed to the item** (not gems) |
+| **Legendary** | Premade items with their own design and a **single gem slot** (decided 2026-10-25; before: 1 open slot + up to 3 unique enchants fixed to the item) |
 
 ## Gems and Crafting
-- **Enchants live in gems.** A gem goes into an open enchant slot on an item.
-- 3 crafting actions:
+Decided 2026-10-25 (the user, answering Claude's six questions). **Not built yet**: item instances carry only their rarity so far, and gems drop by size only. Every number below is a **Proposed** baseline that lives in data (a gem table), never in code.
+
+**Enchants live in gems.** A gem goes into an open gem slot on an item (Normal 0, Uncommon 1, Rare 3; a Legendary has a single slot and its own design, see [Loot Rarities](#loot-rarities)). Items have no stats, so gems are the only thing that makes two pieces of the same tier and rarity different.
+
+### Wording
+**Add** is a flat increase ("Add 20 Health"), **Increase** a percentage ("Increase attack speed by 10%"). Used in the gem names, the glossary and the code (`add_*`, `increase_*`). **Reduce** is a percentage cut (a cost).
+
+### Weapon gems
+A weapon gem works on **either attacks or Skills, never both**. A gem in a **two-handed** weapon is worth **1.2x** (the same bonus two-handed weapons get on scaling). Attack gems work on the attacks of the weapon they sit in; Skill gems work on the Skills of the weapon set they sit in, and two of them (one per hand) add up.
+
+| Gem | Works on | Effect | Small / medium / large |
+|---|---|---|---|
+| **Lifesteal** | Attacks | Heals you for a percent of the damage you deal | 2 / 4 / 8% |
+| **Poise** | Attacks | Add poise levels while you attack | 1 / 2 / 4 |
+| **Swiftness** | Attacks | Increase attack speed (startup and recovery, like Dexterity) | 3 / 6 / 12% |
+| **Concussion** | Attacks | Add hitstun frames to your hits | 1 / 2 / 4 |
+| **Thrift** | Attacks | Reduce the Stamina cost of attacks | 5 / 10 / 20% |
+| **Focus** | Skills | Reduce the Mana cost of Specials | 5 / 10 / 20% |
+| **Reserve** | Skills | Reduce the Super gauge cost of Supers and Ultimates | 3 / 6 / 12% |
+
+### Armor gems
+An armor gem sits in one of the 4 pieces. There is no two-handed bonus.
+
+| Gem | Effect | Small / medium / large |
+|---|---|---|
+| **Bulwark** | Increase the piece's defense (a multiplier on top of the piece's own value: Armor, Barrier, Glancing Blows, Health and regeneration alike) | 5 / 10 / 20% |
+| **Vitality** | Add Health | 10 / 20 / 40 |
+| **Wellspring** | Add Mana regeneration a second | 0.5 / 1 / 2 |
+| **Second Wind** | Add Stamina regeneration a second | 0.5 / 1 / 2 |
+| **Soul Vessel** | Add max Super gauge (the gauge Spirit raises) | 5 / 10 / 20% of a bar |
+| **Enduring** | Increase buff duration | 10 / 20 / 40% |
+
+Names, colors and the numbers are placeholders. Damage is not a gem: it comes from the tier, the stats and the gear level.
+
+### Rules
+- **Sizes**: small, medium, large. **Combining**: 3 small make 1 medium, 3 medium make 1 large, always. **Every gem takes one slot whatever its size**, so the goal is to evolve them slowly; the counterpart is that a gem is lost when its item is destroyed on the way to +10 and up (a failed Jewel of Chaos).
+- **No caps.** Gems stack without limit (the same gem in every slot is allowed), and nothing is capped across the kit. **Versus is a standardised mode** where gear doesn't matter much power-wise, so the balance question stays out of the sim.
+- **Any gem fits any slot of its kind** (weapon gems in weapons, armor gems in armor). Gems have **no level requirement and change none** of the gear's own requirements.
+- **Chest gems are rolled by size, then by kind** (the weapon and armor gems above, equal odds by default, in data).
+- 3 crafting actions, paid in gold at the NPC (the cost grows with the gem's size, the item's tier and, for Prime, the number of gems in it):
 
 | Action | What it does |
 |---|---|
@@ -577,6 +615,11 @@ A hammer's hit at 100% (base and Strength's flat bonus, times Power) at each req
 | **Prime** | Destroys **all the item's gems** and opens all its slots |
 | **Enchant** | Puts a gem into an **open slot** |
 
-- **Legendaries can only be Enchanted, and only once.** They can't be Salvaged or Primed, and their unique enchants can never be removed.
-- **Gem sizes**: small, medium, large. **Combining**: 3 small → 1 medium, 3 medium → 1 large.
-- **Gem sources**: gems drop **inside items** (already in slots) and **on their own** (in the end chest).
+- **From +10 the gems are locked**: Enchant and Prime refuse. **Salvage is still allowed**, with a **warning that you are destroying an item of great value** (it returns the gems, which are the only thing of the item left).
+- **Legendaries** have their own design and a single gem slot (this replaces the 2026-10-11 premade-enchants rule); the details wait for the Legendary design.
+- **Gem sources**: the **end chest** (a gem roll gives a size, then a kind), and **items** that drop with empty slots (see [loot-drops.md](loot-drops.md)).
+
+### Open
+- **Hitstun** is an Add of frames (more frame advantage), not an Increase of the percent: say so if the percent is wanted.
+- **"Spirit" in Soul Vessel and Reserve** is read as the Super gauge (what Spirit raises), not the Spirit stat.
+- Extra ideas, not added: Add Super gauge gained on hit, Increase status duration on hit, Increase projectile speed, Increase movement speed (armor).
