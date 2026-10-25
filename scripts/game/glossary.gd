@@ -75,7 +75,8 @@ static func _basics(r: StatRules, h: Color) -> String:
 [b]Archetype[/b]: a new character picks one of 10: a Barbarian, a Wizard, a Ranger, a Cleric or one of the six hybrids between them. It spends your first stat points and gives your starting gear. After that nothing locks you in: your stats and weapons decide what you become.
 [b]Weapon set[/b]: you carry two. Each set has a weapon in each hand (or one two-handed weapon) and its own Skills. Pressing both triggers together (RT + LT on a gamepad) switches sets, which is an action like any other.
 [b]Light, medium and heavy attacks[/b]: every weapon has three attacks and a defense (a parry, or a block for shields). The light is fast, the heavy slow and strong. With a weapon in each hand, the medium comes from the off hand.
-[b]Contact[/b]: an attack that hits or is blocked. [b]Whiff[/b]: an attack that connects with nothing.""" % [
+[b]Contact[/b]: an attack that hits or is blocked. [b]Whiff[/b]: an attack that connects with nothing.
+[b]Add and Increase[/b]: the game's wording for bonuses. [b]Add[/b] is a flat amount ("Add 20 Health"). [b]Increase[/b] is a percentage of what you already have ("Increase attack speed by 10%%"). [b]Reduce[/b] is a percentage cut to a cost.""" % [
 		r.max_level, r.stat_points_per_level, r.health_per_level, r.mana_per_level,
 		r.stamina_per_level, r.carry_capacity_per_level]
 
