@@ -45,9 +45,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon, the rest
 - [ ] **Tune the potion and coin numbers**: the chance by unit type, the Health and Mana split and amounts, the despawn time, the floor limit and the coin value, in `data/loot_config.tres`, `UnitData.potion_drop_percent` and the dungeon theme. Try them with the Training Room's **Dummy drops**. (added 2026-10-25, drops thread; design: [loot-drops.md](design/loot-drops.md))
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
-- [ ] **The kingdom chest** (where players move items to share them, between characters and friends). (added 2026-10-25)
-  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
-  **Ask:** the account chest is already shared by the 3 characters: is the kingdom chest the same chest opened to friends, or a separate one that holds a few pieces to hand over? Recommended: separate, a small shared box in the courtyard, friends take from it in the Online courtyard.
+- [ ] **The kingdom chest**: a relatively big chest in the courtyard where players throw most of the things they don't want, shared between characters and friends (decided 2026-10-25, Ricardo: "a relatively big chest that we throw most of the things we don't want"). Still to settle in the building thread: its size (recommended 200 pieces; the account chest holds 60) and whether friends can take from it in the Online courtyard (recommended yes). (added 2026-10-25; design: [loot-drops.md](design/loot-drops.md#storage))
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Chests in the Online courtyard** and in co-op. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The kingdom chest
 - [ ] **What gold buys** beyond Prime, Enchant and Salvage: crafting, upgrading gear, a blacksmith that crafts gear already seen. (added 2026-10-25)
