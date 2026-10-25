@@ -741,6 +741,34 @@ def gem_destroyed():
     return s.finish(mix(crack, (_clatter(0.45, 55, 1200, 4500, 0.18, 0.7), 0.05), (rumble, 0.06)), 0.9)
 
 
+# --- Dungeon gates and chests ------------------------------------------
+
+def lever_pull():
+    """A stiff lever thrown: a metal creak, then a heavy clunk."""
+    creak = pulse(glide(note("A3"), note("D4"), 0.18), 0.2) * adsr(0.18, 0.02, 0.1, 0.5, 0.06) * 0.35
+    clunk = mix(thump(note("D3"), note("D2"), 0.12) * 0.9, burst(0.03, 7000, 2500, 0.01) * 0.5)
+    return s.finish(mix(creak, (clunk, 0.17)), 0.8)
+
+
+def gate_open():
+    """A portcullis hauled up: a low grinding rumble with chain links
+    clattering, then a thud as it locks at the top."""
+    rumble = triangle(glide(note("A1"), note("E2"), 0.7)) * adsr(0.7, 0.05, 0.2, 0.7, 0.2) * 0.7
+    chains = _clatter(0.7, 38, 1500, 6000, 0.35, 0.5)
+    thud = mix(thump(note("E2"), note("E1"), 0.15) * 0.9, burst(0.03, 6000, 2000, 0.01) * 0.4)
+    return s.finish(mix(rumble, (chains, 0.02), (thud, 0.68)), 0.85)
+
+
+def chest_open():
+    """A chest broken open: a wooden crack, a rush of coins and a rising
+    chime."""
+    crack = mix(burst(0.08, 10000, 2500, 0.03) * 0.8, thump(note("F2"), note("F1"), 0.14) * 0.8)
+    coins = [(pulse(glide(f, f * 0.97, 0.09), 0.25) * decay(0.09, 0.03) * 0.5, 0.1 + 0.06 * k)
+             for k, f in enumerate((note("E7"), note("B6"), note("G#7"), note("B7")))]
+    chime = arp_up([note(n_) for n_ in ("C6", "E6", "G6", "C7")], 0.08, 0.3, 0.25)
+    return s.finish(mix(crack, *coins, (chime * 0.7, 0.32)), 0.85)
+
+
 # --- The registry ------------------------------------------------------
 
 def recipes():
@@ -788,6 +816,9 @@ def recipes():
     r["gold_pickup"] = gold_pickup
     r["gold_drop"] = gold_drop
     r["potion_pickup"] = potion_pickup
+    r["lever_pull"] = lever_pull
+    r["gate_open"] = gate_open
+    r["chest_open"] = chest_open
     for name, fn in (("enchant", gem_enchant), ("prime", gem_prime), ("salvage", gem_salvage), ("combine", gem_combine),
                      ("upgrade", gem_upgrade), ("upgrade_fail", gem_upgrade_fail), ("destroyed", gem_destroyed)):
         r["gem_%s" % name] = fn

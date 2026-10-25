@@ -3,6 +3,11 @@ extends SceneTree
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/dungeon_shots.gd -- <hall|gate|dungeon|locked> out.png [level=3] [seed=7] [theme=crypt|graveyard]
 ## hall: the character in the gate hall; gate: the Gatekeeper's menu open;
 ## dungeon: the start room of a run; locked: a room whose doors just shut;
+## gates: the character before the first gate; lever: beside the first lever
+## (add pull=1 to attack it); chest: the cleared chest room, the chest waiting;
+## chest_warn: its full-chest warning (full=1 fills the account chest);
+## chest_loot: the chest broken open; levelup: the level-up page the run's XP
+## opens (xp=1800);
 ## jeweler: the character at the Celestial Jeweler's counter; jeweler_menu: his
 ## menu open.
 
@@ -10,6 +15,7 @@ const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const Dungeon := preload("res://scripts/game/dungeon.gd")
 const SAVE := "user://shots_roster.json"
+const ACCOUNT := "user://shots_account.json"
 const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 
 var _mode := "hall"
@@ -30,17 +36,33 @@ func _initialize() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
 	c.level = int(_args.get("hero", "10"))
-	if _mode == "jeweler_menu":
-		c.start_as(load("res://data/archetypes/barbarian.tres"))
+	if _mode == "jeweler_menu" or _mode.begins_with("chest") or _mode == "levelup":
+		c.start_as(load("res://data/archetypes/%s.tres" % _args.get("archetype", "barbarian")))
+	if _mode == "levelup":
+		c.level = 1
+		c.gain_xp(int(_args.get("xp", "1800")), StatRules.new(), load("res://data/xp_config.tres"))
 	roster.slots[0] = c
 	roster.save()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ACCOUNT))
 	Screen.courtyard_slot = 0
 	Courtyard.roster_path = SAVE
 	Dungeon.roster_path = SAVE
+	Dungeon.account_path = ACCOUNT
+	if _mode == "chest_warn" and _args.get("full", "0") == "1":
+		var full := AccountChest.new()
+		var cfg: ChestConfig = load("res://data/loot/chest_config.tres")
+		var pool: GearPool = load("res://data/loot/gear_pool.tres")
+		while full.free_slots(cfg) > 2:
+			full.pieces.append(LootItem.new(pool.entries[0].weapons[0], 0, &"barbarian"))
+		AccountStore.save(full, ACCOUNT)
 	get_root().size = Vector2i(1280, 720)
 	if _mode == "jeweler" or _mode == "jeweler_menu":
 		Courtyard.arrive_at = &"jeweler"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
+	elif _mode == "levelup":
+		Screen.level_up_slot = 0
+		_scene = Screen.new()
+		_scene.roster = CharacterRoster.new(SAVE)
 	elif _mode == "hall" or _mode == "gate":
 		Courtyard.arrive_at = &"hall"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
@@ -73,6 +95,43 @@ func _process(_delta: float) -> bool:
 			if r.locked and r.kind != &"chest":
 				_scene.sim.fighters[0].pos = _scene.map.tile_to_px(r.rect.get_center()) * CombatSim.UNITS_PER_PX
 				break
+	if _mode == "gates" and _frames == 3:
+		for f in _scene.map.features:
+			if f.kind == &"gate":
+				var c: Dictionary = _scene.map.corridors[f.corridor]
+				var from: int = c.a if c.b == f.room else c.b
+				var here: Vector2i = _scene.map.tile_to_px(f.rect.position + f.rect.size / 2)
+				var there: Vector2i = _scene.map.tile_to_px(_scene.map.rooms[from].rect.get_center())
+				var away := Vector2i(signi(there.x - here.x), signi(there.y - here.y))
+				if absi(there.x - here.x) > absi(there.y - here.y):
+					away.y = 0
+				else:
+					away.x = 0
+				_scene.sim.fighters[0].pos = (here + away * 3 * _scene.map.tile_size) * CombatSim.UNITS_PER_PX
+				break
+	if _mode == "lever" and _frames == 3:
+		for f in _scene.map.features:
+			if f.kind == &"lever":
+				_scene.sim.fighters[0].pos = _scene.map.tile_to_px(f.tile + Vector2i(-2, 1)) * CombatSim.UNITS_PER_PX
+				if _args.get("pull", "0") == "1":
+					var index: int = _scene.map.features.find(f)
+					_scene.runner.switched[index] = true
+					_scene.runner.gates[f.gate] = true
+				break
+	if _mode.begins_with("chest") and _frames == 3:
+		var map: DungeonMap = _scene.map
+		_scene.sim.fighters[0].pos = map.tile_to_px(map.rooms[map.chest_room].rect.get_center()) * CombatSim.UNITS_PER_PX
+	if _mode.begins_with("chest") and _frames == 5:
+		for m in _scene.runner.rooms[_scene.map.chest_room].monsters:
+			_scene.sim.hazard_hit(m, 1000000)
+	if _mode.begins_with("chest") and _frames == 12:
+		var tile: Vector2i = _scene.runner.chest_feature(0).tile
+		_scene.sim.fighters[0].pos = _scene.map.tile_to_px(tile + Vector2i(-1, 0)) * CombatSim.UNITS_PER_PX
+	if (_mode == "chest_warn" or _mode == "chest_loot") and _frames == 30:
+		_scene.outcome_ticks = 1000
+		_scene._use_after_end()
+		if _mode == "chest_loot" and _scene.reveal.visible and _scene.chest_loot == null:
+			_scene._break_chest()
 	if _frames == 45:
 		var img := get_root().get_texture().get_image()
 		img.save_png(_out)

@@ -2,7 +2,7 @@
 
 How a character earns levels (1 to 30) in a dungeon. **Decided 2026-10-25** with the user; every number is a baseline in `data/xp_config.tres` (`XpConfig`), expected to be tuned. The rules are `scripts/sim/xp_rules.gd` (integer math, no engine); the sim only reports kills. Test: `tests/test_xp.gd`.
 
-The Gatekeeper's menu picks the two levels below and a solo run plays ([dungeons.md](dungeons.md#playing-a-dungeon-built-2026-10-25-solo)). Not built yet: awarding XP in a run (kills and the end chest), the "Level up" screen at the end of a run and the Glossary entry. What is built is the formula, the config, the map's monster level and `CharacterSheet.xp` / `gain_xp`.
+The Gatekeeper's menu picks the two levels below and a solo run plays ([dungeons.md](dungeons.md#playing-a-dungeon-built-2026-10-25-solo)). **Built 2026-10-25**: kills give XP as they happen (`DungeonRunner`), the end chest gives its XP, both are added to the character at the end (`CharacterSheet.gain_xp`), the "Level up" pages open after the run when levels were earned (see below) and the Glossary explains it (Dungeons, experience and chests). Not built: Arena XP, difficulty modes other than Easy, Online co-op.
 
 ## Two dials for a dungeon
 - **Dungeon level** (1 to 4 in the Crypt): the layout and **which ranks appear** (see [dungeons.md](dungeons.md)). It also sets the loot odds ([loot-drops.md](loot-drops.md)) and the chest's XP.
@@ -37,7 +37,7 @@ The XP of kills is **kept** on any death (Hardcore's permadeath ends the charact
 ## The curve
 XP from level L to L + 1 is **300 x L**: level 1 to 2 takes 300, 29 to 30 takes 8,700, **130,500** in all. XP past level 30 is dropped. With these baselines an on-level run is worth about one level (roughly 35 grunts, 6 champions, the end guard and the chest), so **30 to 40 runs from 1 to 30**, fewer at higher dungeon levels or monster levels above the player's.
 
-Gaining XP raises `CharacterSheet.level` as it fills, so a fight never opens a menu: the level-up pages (stat points, Skill offers) are shown after the run, in the Kingdom.
+Gaining XP raises `CharacterSheet.level` as it fills, so a fight never opens a menu: the level-up pages (stat points, Skill offers) are shown after the run (built 2026-10-25). The sheet keeps `picked_level`, the highest level whose stat points and Skill offers were handled; `levels_to_pick()` is the gap. The dungeon's end opens the pages on the first waiting level (`CharactersScreen.level_up_slot`), one level at a time as before (stat points, then the level's Special, Super or Ultimate offer), and returns to the gate hall when the last is picked; a slot with levels waiting also shows a **Level up (n)** button on the Kingdom screen, so stopping halfway loses nothing. Until picked, the character fights at the new level (more Health) with the old stats. A save from before this has all its levels picked.
 
 ## Not designed yet
-Arena XP, XP for Fighter-rank enemies' Skills, a rested or catch-up bonus, and what the "Level up" screen looks like at the end of a run.
+Arena XP, XP for Fighter-rank enemies' Skills, and a rested or catch-up bonus.
