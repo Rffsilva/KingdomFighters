@@ -140,7 +140,7 @@ func with_race(r: RaceData, u: UnitData) -> FighterStats:
 ## and, from the race's soldier weapons, the `variant`th one its unit type
 ## carries (a Grunt's cleaver, then its bow). Without a unit, or a race or unit
 ## with nothing set, that part stays as it is. The weapon fills both hands.
-func equipped_as_soldier(variant := 0) -> FighterStats:
+func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
 	var copy: FighterStats = duplicate()
 	if unit == null:
 		return copy

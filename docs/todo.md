@@ -105,7 +105,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The other themes
 - [x] **Enemy arrows and friendly fire** (built 2026-10-25): soldiers' arrows pass through the soldiers on their team. A projectile already skipped teammates through `CombatSim.hostile` (`FighterStats.team`, set by the dungeon runner); `test_dungeon_run` now checks it with a Grunt archer, a Grunt in front and a player behind. See [design/races.md](design/races.md#soldier-gear).
-- [ ] **Archers per pack**: keep Scrap Bow Grunts to about 1 in 3 or 4 of a pack so arrows stay readable (a rule for the spawner's rank and weapon weights). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
+- [ ] **Bring back archers**: Scrap Bow and Bone Bow Grunts are off in dungeons since 2026-10-25 (Ricardo: "archers ended up being a problem"; what went wrong not recorded yet). To return: set `spawns_in_dungeons = true` on both bows (`data/weapons/scrap_bow`, `bone_bow`), then fix the problem first, and keep archers to about 1 in 3 or 4 of a pack (a rule for the spawner's rank and weapon weights). Status: **ask** (what was the problem?). (added 2026-10-25; design: [design/races.md](design/races.md#soldier-gear))
   **Status:** blocked · **Size:** S · **Waiting for:** Playing a dungeon, the rest
 - [ ] **Soldier weapons for the other races** and a second goblin look (soldier gear exists for the goblins only; human soldiers keep the dummy's invisible weapon). (added 2026-10-25, soldier gear thread)
   **Status:** blocked · **Size:** M · **Waiting for:** More races

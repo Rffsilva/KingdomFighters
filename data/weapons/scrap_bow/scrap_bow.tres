@@ -27,3 +27,4 @@ medium_attack = ExtResource("3_medium_attack")
 heavy_attack = ExtResource("4_heavy_attack")
 defense = ExtResource("5_defense")
 soldier_unit = &"grunt"
+spawns_in_dungeons = false
