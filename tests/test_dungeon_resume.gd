@@ -81,27 +81,26 @@ func _saves_list() -> void:
 	var b := saves.new_id()
 	_check(a != b, "every kept game has its own id")
 	saves.put(_entry(a))
-	saves.put(_entry(b))
-	_check(saves.saves.size() == 2, "two kept games")
+	_check(saves.saves.size() == 1, "a kept game")
+	_check(DungeonSaves.MAX == 1, "a Kingdom has one live dungeon")
 	_check(saves.get_save(a).setup.level == 2 and saves.get_save(a).names == ["Una", "Bran"], "a kept game keeps its setup and names")
 	var again := _entry(a, 1200)
+	again.cleared = true
+	again.members = [{"account": 3, "slot": 0, "seat": 1, "name": "Bran", "opened": true}]
 	saves.put(again)
-	_check(saves.saves.size() == 2 and saves.get_save(a).frame == 1200, "the same id replaces the earlier save")
-	_check(saves.listing().size() == 2 and not saves.listing()[0].has("text"), "the list has no game text")
-	_check(saves.listing([a]).size() == 1 and saves.listing([a])[0].id == b, "the list leaves out the ones a party is down in")
+	_check(saves.saves.size() == 1 and saves.get_save(a).frame == 1200, "the same id replaces the earlier save")
+	_check(saves.get_save(a).cleared and saves.get_save(a).members[0].opened and saves.get_save(a).members[0].account == 3,
+		"it remembers that it is won and who has had their chest")
+	_check(saves.listing().size() == 1 and not saves.listing()[0].has("text") and saves.listing()[0].cleared, "the list has no game text")
+	_check(saves.listing([a]).is_empty(), "the list leaves out the one a party is down in")
 	var reloaded := DungeonSaves.new(store, "KING/1", 1000)
-	_check(reloaded.saves.size() == 2 and reloaded.new_id() > b, "the saves are kept on disk, and ids go on")
+	_check(reloaded.saves.size() == 1 and reloaded.new_id() > b and reloaded.saves[0].members.size() == 1, "the save is kept on disk, and ids go on")
 	_check(DungeonSaves.new(store, "OTHER", 1000).saves.is_empty(), "each Kingdom has its own")
-	saves.now_override = 1000 + DungeonSaves.KEEP_SECONDS + 1
+	saves.now_override = 1000 + 30 * 24 * 3600
 	saves.expire()
-	_check(saves.saves.is_empty(), "a day later they are gone")
-	saves.now_override = 5000
-	for k in DungeonSaves.MAX + 2:
-		saves.put(_entry(100 + k))
-		saves.now_override += 1
-	_check(saves.saves.size() == DungeonSaves.MAX and saves.get_save(100).is_empty(), "the oldest goes past the most a Kingdom keeps")
-	saves.remove(104)
-	_check(saves.get_save(104).is_empty(), "a save can be dropped")
+	_check(saves.saves.size() == 1, "the live dungeon does not expire")
+	saves.remove(a)
+	_check(saves.get_save(a).is_empty(), "a save can be dropped")
 
 
 func _client_run(referee: DungeonReferee, members: Array[Dictionary]) -> DungeonRun:
@@ -118,6 +117,7 @@ func _initialize() -> void:
 	DungeonReferee.trusting = true
 	_trusting()
 	DungeonReferee.trusting = true
+	_all_opened()
 	if _failures.is_empty():
 		print("test_dungeon_resume: all passed")
 	else:
@@ -212,12 +212,54 @@ func _trusting() -> void:
 	_check(_xp_of(ann.token) == una_paid, "kills made again are not paid again")
 	room.transport.deliver("1", "ctl", "R|REPORT|500|0|0")
 	_check(_xp_of(ann.token) != una_paid, "the ones beyond are")
-	# Cleared: nothing to continue.
-	room.transport.deliver("1", "ctl", "R|REPORT|500|0|1")
+	# Cleared: Ann leaves without breaking her chest, so it is opened for her; Bob
+	# left before the clear and his chest waits: the dungeon stays live.
+	var bob_chest: int = _ask({"op": "vault_get", "token": w.bob.token}).chest.pieces.size()
+	var ann_chest: int = _ask({"op": "vault_get", "token": ann.token}).chest.pieces.size()
+	room.transport.deliver("1", "ctl", "R|REPORT|500|0|1|1")
 	room.transport.deliver("1", "ctl", "O")
 	for t in 5:
 		gateway.tick()
-	_check(room.saves.saves.is_empty() and room.link.saved_runs.is_empty(), "a cleared dungeon is not kept")
+	_check(room.saves.saves.size() == 1 and room.saves.saves[0].cleared, "a won dungeon with unopened chests stays live")
+	_check(room.saves.saves[0].members.size() == 2, "it knows its two members")
+	_check(_ask({"op": "vault_get", "token": ann.token}).chest.pieces.size() > ann_chest, "Ann's chest was opened as she left")
+	_check(_ask({"op": "vault_get", "token": w.bob.token}).chest.pieces.size() == bob_chest, "Bob's chest waits")
+	_check(room.link.saved_runs.size() == 1 and room.link.saved_runs[room.saves.saves[0].id].cleared, "the Gatekeeper shows it as won")
+	# Only one dungeon at a time.
+	room.link.remotes[room.link.player_of("1")].pos = hall * CombatSim.UNITS_PER_PX
+	room.transport.deliver("1", "ctl", "S|0|1|1|0|0")
+	_check(room.referees.is_empty(), "a new dungeon can't start while one is live")
+	_check(not gateway.texts_to(1, "F|").is_empty() and (gateway.texts_to(1, "F|").back() as String).contains("live"), "...the Gatekeeper says why")
+	# Closing: Bob's waiting chest is paid, the slot is free.
+	room.transport.deliver("1", "ctl", "X")
+	_check(room.saves.saves.is_empty() and room.link.saved_runs.is_empty(), "closing drops the live dungeon")
+	_check(_ask({"op": "vault_get", "token": w.bob.token}).chest.pieces.size() > bob_chest, "...and pays Bob's chest into his Armory")
+	room.transport.deliver("1", "ctl", "S|0|1|1|0|0")
+	_check(room.referees.size() == 1, "a new dungeon can start now")
+	gateway.close()
+	_clean()
+
+
+## The live dungeon ends by itself when its last member opens their chest.
+func _all_opened() -> void:
+	var w := _world()
+	var gateway: Sniff = w.gateway
+	var room: Gateway.Room = w.room
+	room.transport.deliver("1", "ctl", "S|0|1|1|0|0")
+	var referee: DungeonReferee = room.referees[0]
+	var party := DungeonGame.new(_client_run(referee, [{"name": "a", "level": 1, "archetype": &"barbarian"}]),
+			[DungeonGame.player_stats(BASE)] as Array[FighterStats], true)
+	for t in 400:
+		party.step([SimInput.new(), SimInput.new(), SimInput.new(), SimInput.new()] as Array[SimInput])
+	room.transport.deliver("1", "ctl", "R|CKPT|%d|0,0,0,0|%s" % [party.sim.tick, party.checkpoint(party.save())])
+	room.transport.deliver("1", "ctl", "R|REPORT|0|10|1|0")
+	room.transport.deliver("2", "ctl", "R|REPORT|0|10|1|0")
+	_check(room.saves.saves.size() == 1 and room.saves.saves[0].cleared, "the clear is kept with the game")
+	room.transport.deliver("1", "ctl", "R|CHEST|0|100")
+	_check(room.saves.saves.size() == 1 and room.saves.saves[0].members[0].opened and not room.saves.saves[0].members[1].opened,
+		"one chest opened, one waiting")
+	room.transport.deliver("2", "ctl", "R|CHEST|0|100")
+	_check(room.saves.saves.is_empty(), "the dungeon ends when every member has opened their chest")
 	gateway.close()
 	_clean()
 

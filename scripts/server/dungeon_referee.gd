@@ -91,6 +91,15 @@ var _credit: Array[int] = [0, 0, 0, 0]
 var _next_check := 0
 ## What was kept last: a DungeonSaves entry (empty until something is).
 var _kept := {}
+## The Kingdom's one live dungeon (2026-10-25): everyone who ever sat in it
+## ({account, slot, seat, name, opened}), whether it is won (its chests wait for
+## the members who haven't opened theirs) and whether the boss room was cleared.
+## They are kept with the game, so the dungeon outlives the party.
+var members: Array[Dictionary] = []
+var cleared := false
+var boss_cleared := false
+## The dungeon ended (lost, or every chest opened): nothing is kept any more.
+var over := false
 
 
 ## `setup`: the room's descent setup; `party_ids`: the player ids in party
@@ -104,15 +113,15 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 	if not kept.is_empty():
 		_resume(setup, kept)
 		return
-	var members: Array[Dictionary] = []
+	var party: Array[Dictionary] = []
 	var presets: Array[FighterStats] = []
 	for i in ids.size():
 		var sheet := _vault_sheet(players[i])
 		if sheet == null:
 			return
-		members.append({"name": sheet.name, "level": sheet.level, "archetype": sheet.archetype})
+		party.append({"name": sheet.name, "level": sheet.level, "archetype": sheet.archetype})
 		presets.append(DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE)))
-	run = DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, members, setup.monster_level)
+	run = DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, party, setup.monster_level)
 	run.mode = setup.mode
 	run.seats = DungeonRun.MAX_PARTY
 	run.made_for = int(setup.get("made_for", ids.size()))
@@ -124,7 +133,8 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 		cheating.append(false)
 	for i in ids.size():
 		_spans.append(_new_span(i, ids[i], players[i], 0))
-		_names[i] = members[i].name
+		_names[i] = party[i].name
+		_note_member(i, players[i], party[i].name)
 	_next_check = CHECKPOINT_FRAMES
 	valid = true
 
@@ -150,6 +160,10 @@ func _resume(setup: Dictionary, kept: Dictionary) -> void:
 		_credit[k] = int(kept.credit[k])
 	save_id = int(kept.id)
 	_kept = kept
+	for m in kept.get("members", []):
+		members.append(m.duplicate())
+	cleared = bool(kept.get("cleared", false))
+	boss_cleared = bool(kept.get("boss", false))
 	_next_check = frame + CHECKPOINT_FRAMES
 	valid = true
 
@@ -216,8 +230,14 @@ func join(seat: int, id: int, who: Dictionary, at: int, code: String) -> void:
 	_names[seat] = sheet.name
 	span.cheating = cheat
 	cheating[seat] = cheat
+	var member := _note_member(seat, who, sheet.name)
+	span.chest_done = member.opened
+	if cleared:
+		span["cleared"] = true
+		span["boss"] = boss_cleared
 	if trusting:
 		_spans.append(span)
+		_persist()
 		return
 	# The input a newcomer's first frames carry is nothing.
 	for k in OnlineDescent.INPUT_DELAY:
@@ -225,6 +245,30 @@ func join(seat: int, id: int, who: Dictionary, at: int, code: String) -> void:
 	span.known = at
 	_advance(span)
 	_spans.append(span)
+
+
+## Writes down that the character of `who` sat in `seat` (once: a member who
+## comes back is the same member), and returns the member.
+func _note_member(seat: int, who: Dictionary, name: String) -> Dictionary:
+	for m in members:
+		if m.account == int(who.get("account", 0)) and m.slot == int(who.get("slot", -1)):
+			m.seat = seat
+			m.name = name
+			return m
+	var m := {"account": int(who.get("account", 0)), "slot": int(who.get("slot", -1)), "seat": seat, "name": name,
+		"opened": false}
+	members.append(m)
+	return m
+
+
+## Whether the dungeon is over: won, with every member's chest opened.
+func chests_all_opened() -> bool:
+	if not cleared:
+		return false
+	for m in members:
+		if not m.opened:
+			return false
+	return true
 
 
 ## The join of `id` was called off.
@@ -394,6 +438,10 @@ func report(from: int, kill_xp: int, gold: int, cleared: bool, boss := false) ->
 	if not trusting or not valid or span.is_empty() or span.cheating:
 		return
 	span["boss"] = boss
+	if cleared and not self.cleared:
+		self.cleared = true
+		boss_cleared = boss
+		_persist()
 	var who: Dictionary = span.who
 	var xp := maxi(kill_xp, 0) - int(span.paid_xp)
 	if xp > 0:
@@ -440,29 +488,69 @@ func _open_forgotten_chest(span: Dictionary) -> void:
 ## to the character in the account), the gear in the Armory. The answer goes to
 ## player `to` (-1: nobody, they are gone).
 func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
-	var side: int = span.seat
 	span.chest_done = true
 	var runner_mode: int = run.mode if trusting else game.runner.mode
-	var who: Dictionary = span.who
-	var got := [{}, xp]
-	state.grant(who.account, func(v):
-		if got[1] < 0:
-			got[1] = XpRules.chest_xp(DungeonRewards.XP_CONFIG, run.monster_level, run.level,
-					DungeonRewards.level_of(v, who.slot), run.mode)
-		var levels := DungeonRewards.grant(v, who.slot, got[1], 0)
-		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, who.slot, side, run.level, runner_mode, run.seed_value, boss)})
-	xp = got[1]
+	var got := grant_chest(state, span.who, span.seat, {"level": run.level, "monster_level": run.monster_level,
+		"mode": runner_mode, "seed": run.seed_value}, boss, xp)
+	xp = got.xp
 	span.paid_xp += xp if not trusting else 0
+	_member_opened(span.who)
 	if to < 0:
 		return
-	var opened: Dictionary = got[0].opened
+	var opened: Dictionary = got.opened
 	var sold := []
 	if not opened.is_empty():
 		for k in opened.loot.gear.size():
 			if opened.loot.gear[k] in opened.result.sold:
 				sold.append(k)
-	_send.call(to, "CHEST|" + JSON.stringify({"xp": xp, "levels": maxi(int(got[0].levels), 0), "sold": sold,
+	_send.call(to, "CHEST|" + JSON.stringify({"xp": xp, "levels": maxi(int(got.levels), 0), "sold": sold,
 		"gold": int(opened.result.gold) if not opened.is_empty() else 0, "boss": boss}))
+
+
+## Pays the end chest in seat `seat` into the vault of `who` ({account, slot}):
+## the chest's XP (`xp`, -1: what it is worth to the character in the account)
+## and its loot. `setup`: {level, monster_level, mode, seed}. Returns {xp,
+## levels, opened}. The account need not be online.
+static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, setup: Dictionary, boss: bool,
+		xp := -1) -> Dictionary:
+	var got := [{}, xp]
+	server_state.grant(who.account, func(v):
+		if got[1] < 0:
+			got[1] = XpRules.chest_xp(DungeonRewards.XP_CONFIG, setup.monster_level, setup.level,
+					DungeonRewards.level_of(v, who.slot), setup.mode)
+		var levels := DungeonRewards.grant(v, who.slot, got[1], 0)
+		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, who.slot, seat, setup.level, setup.mode,
+				setup.seed, boss)})
+	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {})}
+
+
+## Writes down that the member of `who` has had their chest, and ends the dungeon
+## when it was the last one.
+func _member_opened(who: Dictionary) -> void:
+	for m in members:
+		if m.account == int(who.get("account", 0)) and m.slot == int(who.get("slot", -1)):
+			m.opened = true
+	if chests_all_opened():
+		_forget()
+	else:
+		_persist()
+
+
+## Keeps the live dungeon's record (members, won) with the game, when there is one.
+func _persist() -> void:
+	if saves == null or not trusting or not valid or over:
+		return
+	if _kept.is_empty():
+		if not cleared:
+			return
+		# Won before a checkpoint reached the server: still kept, with no game to enter.
+		if save_id == 0:
+			save_id = saves.new_id()
+		_kept = {"id": save_id, "setup": _setup, "names": _names, "frame": 0, "text": "", "credit": _credits()}
+	_kept.members = members
+	_kept.cleared = cleared
+	_kept.boss = boss_cleared
+	saves.put(_kept)
 
 
 ## A trusting referee: the game of player `from` at frame `at`, as text, and the
@@ -470,10 +558,12 @@ func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 ## "-" instead of a text: the dungeon is cleared or lost, nothing to continue.
 func keep(from: int, at: int, seat_xp: Array, text: String) -> void:
 	var span := _span_of(from)
-	if saves == null or not trusting or not valid or span.is_empty() or span.cheating:
+	if saves == null or not trusting or not valid or span.is_empty() or span.cheating or over:
 		return
 	if text == "-":
-		_forget()
+		# Lost (a game that cleared the dungeon sends its game like any other).
+		if not cleared:
+			_forget()
 		return
 	if text.length() > MAX_KEPT_TEXT or at < MIN_SAVE_FRAMES:
 		return
@@ -482,6 +572,9 @@ func keep(from: int, at: int, seat_xp: Array, text: String) -> void:
 	for k in _kept_xp.size():
 		_kept_xp[k] = int(seat_xp[k]) if k < seat_xp.size() else 0
 	_kept = {"id": save_id, "setup": _setup, "names": _names, "frame": at, "text": text, "credit": _credits()}
+	_kept.members = members
+	_kept.cleared = cleared
+	_kept.boss = boss_cleared
 	saves.put(_kept)
 
 
@@ -496,6 +589,7 @@ func _credits() -> Array:
 
 
 func _forget() -> void:
+	over = true
 	if save_id > 0:
 		saves.remove(save_id)
 		_kept = {}
@@ -522,20 +616,36 @@ func retire() -> void:
 	if saves == null or not valid:
 		return
 	if trusting:
-		var cleared := false
+		# A player who went after the clear has had their chest opened (and the
+		# dungeon ends with the last one); the rest of it waits for the others.
 		for span in _spans:
-			cleared = cleared or span.get("cleared", false)
 			_open_forgotten_chest(span)
-		if cleared:
-			_forget()
-		elif not _kept.is_empty():
+		if not over and not _kept.is_empty():
 			_kept.credit = _credits()
-			saves.put(_kept)
+		_persist()
 		return
 	if game.runner.finished or game.runner.failed:
 		_forget()
 		return
 	_checkpoint()
+
+
+## Closes the Kingdom's live dungeon `entry` (a DungeonSaves entry) at the
+## Gatekeeper: when it was won, every member who hasn't opened their chest gets it
+## opened for them into their Armory (online or not), then it is dropped. Returns
+## how many chests were paid. Nobody may be down there (the Gateway checks).
+static func close_live(server_state: ServerState, kept_games: DungeonSaves, entry: Dictionary) -> int:
+	var paid := 0
+	if entry.get("cleared", false):
+		var setup: Dictionary = entry.setup
+		var rolled := {"level": int(setup.level), "monster_level": int(setup.monster_level), "mode": int(setup.mode),
+			"seed": int(setup.seed)}
+		for m in entry.get("members", []):
+			if not m.opened and int(m.account) > 0:
+				grant_chest(server_state, m, int(m.seat), rolled, bool(entry.get("boss", false)))
+				paid += 1
+	kept_games.remove(int(entry.id))
+	return paid
 
 
 ## Whether this referee follows a kept game (the Gatekeeper doesn't offer it

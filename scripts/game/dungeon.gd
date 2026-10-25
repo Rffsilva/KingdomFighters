@@ -89,6 +89,9 @@ var levels_gained := 0
 var chest_loot: ChestLoot
 var chest_result := {}
 var _leaving := false
+## Ticks since the dungeon was won; its game is kept for the members who haven't opened their chest.
+var _won_ticks := 0
+const WON_CHECKPOINT_TICKS := 150
 var minimap: DungeonMinimap
 var _overlay := Node2D.new()
 var _font: Font
@@ -253,7 +256,9 @@ func _online_tick(state: Dictionary) -> bool:
 		view.on_step(sim.events)
 		if sim.tick % REPORT_TICKS == 0:
 			_report_to_server()
-		if server_pays and sim.tick % CHECKPOINT_TICKS == 0:
+		if runner.finished:
+			_won_ticks += 1
+		if server_pays and (sim.tick % CHECKPOINT_TICKS == 0 or _won_ticks == WON_CHECKPOINT_TICKS):
 			_keep_for_continuing(online)
 	# What a rollback's replay made that the first play of its frame didn't.
 	if not online.session.late_events.is_empty():

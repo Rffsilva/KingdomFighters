@@ -13,6 +13,8 @@ signal descend(run: DungeonRun)
 signal join(run: int)
 ## The player picked a kept dungeon to continue (a save id of the server).
 signal resume(save: int)
+## The player closes the Kingdom's live dungeon.
+signal close_live
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const PANEL_SIZE := Vector2(1100, 660)
@@ -48,6 +50,7 @@ var _ranks: HBoxContainer
 var _party_box: VBoxContainer
 var _note: Label
 var _join_box: VBoxContainer
+var _close_armed := false
 var _start: Button
 var _theme_buttons: Array[Button] = []
 var _level_buttons: Array[Button] = []
@@ -223,6 +226,7 @@ static func _race_name(t: DungeonTheme) -> String:
 ## what to tell the player if not.
 func open(members: Array[Dictionary], can_go := true, reason := "", joinable_runs: Array = []) -> void:
 	party = members
+	_close_armed = false
 	joinable = joinable_runs
 	if not level_changed:
 		monster_level = DungeonRun.average_level(members)
@@ -269,6 +273,22 @@ func pick_monster_level(number: int) -> void:
 	level_changed = number > 0
 	monster_level = clampi(number, 1, DungeonRun.max_level()) if number > 0 else DungeonRun.average_level(party)
 	_refresh(false)
+
+
+## Asks twice before closing the live dungeon (unopened chests are paid out).
+func _on_close_pressed(button: Button) -> void:
+	if not _close_armed:
+		_close_armed = true
+		button.text = "Sure? Press again"
+		return
+	_close_armed = false
+	pick_close()
+
+
+## Closes the live dungeon: a won one pays the chests nobody opened.
+func pick_close() -> void:
+	visible = false
+	close_live.emit()
 
 
 ## Joins the party that is down a dungeon already.
@@ -429,14 +449,25 @@ func _refresh(focus := true) -> void:
 		_join_box.remove_child(child)
 		child.queue_free()
 	for entry in joinable:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_join_box.add_child(row)
 		var b := Button.new()
 		b.text = entry.text
 		b.custom_minimum_size = Vector2(0, 44)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if entry.has("resume"):
 			b.pressed.connect(func(): pick_resume(entry.resume))
 		else:
 			b.pressed.connect(func(): pick_join(entry.run))
-		_join_box.add_child(b)
+		row.add_child(b)
+		if entry.has("resume"):
+			# A kept dungeon can be closed; one with a party in it can't.
+			var c := Button.new()
+			c.text = "Close it"
+			c.custom_minimum_size = Vector2(150, 44)
+			c.pressed.connect(func(): _on_close_pressed(c))
+			row.add_child(c)
 	_start.disabled = not can_start or not party_fits()
 	if focus:
 		_start.grab_focus()

@@ -274,6 +274,7 @@ func _open_room(code := "") -> Room:
 			room.saves = DungeonSaves.new(state.store, room.code)
 			room.link.kept_game = func(id: int) -> Dictionary: return _kept_game(room, id)
 			room.link.descent_resumed.connect(func(run: int, kept: Dictionary): _room_resumed(room, run, kept))
+			room.link.live_close_asked.connect(func(id: int): _room_close_live(room, id))
 			_refresh_saved(room)
 		room.link.server_asked.connect(func(id: int, text: String): _room_asked(room, id, text))
 		room.link.descent_started.connect(func(setup: Dictionary, ids: Array): _room_descent(room, setup, ids))
@@ -346,6 +347,33 @@ func _room_resumed(room: Room, run: int, kept: Dictionary) -> void:
 		return
 	room.referees.append(referee)
 	room.referee_of_run[run] = referee
+
+
+## A player asks the Gatekeeper to close the Kingdom's live dungeon: not while
+## anybody is down there; a member of the dungeon may (anybody, if it has no
+## record of its members). A dungeon that was won pays the chests nobody opened
+## into their players' Armories first.
+func _room_close_live(room: Room, id: int) -> void:
+	if room.saves == null or room.saves.saves.is_empty():
+		room.link.notice(id, "There is no dungeon to close.")
+		return
+	if not room.referees.is_empty() or not room.link.runs.is_empty():
+		room.link.notice(id, "Somebody is down there: close it when everyone is up.")
+		return
+	var entry: Dictionary = room.saves.saves[0]
+	var peer := room.link.peer_of(id)
+	var account := int(_account_of.get(int(peer), 0)) if peer != "" else 0
+	var members: Array = entry.get("members", [])
+	if not members.is_empty() and not members.any(func(m): return int(m.account) == account):
+		room.link.notice(id, "Only the adventurers of that dungeon can close it.")
+		return
+	var paid := DungeonReferee.close_live(state, room.saves, entry)
+	_refresh_saved(room)
+	if paid > 0:
+		room.link.notice(id, "The dungeon is closed. %d unopened chest%s went to %s Armory." % [paid,
+			"" if paid == 1 else "s", "its owner's" if paid == 1 else "their owners'"])
+	else:
+		room.link.notice(id, "The dungeon is closed.")
 
 
 ## Tells the room which kept dungeons the Gatekeeper offers: the ones no
