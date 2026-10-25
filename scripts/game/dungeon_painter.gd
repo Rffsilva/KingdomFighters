@@ -21,9 +21,7 @@ const ArenaView := preload("res://scripts/game/arena_view.gd")
 ## What each theme looks like (art/style/dungeon_looks.tres); a theme with
 ## none is drawn in the ArtStyle's keep stones.
 const LOOKS: DungeonLooks = preload("res://art/style/dungeon_looks.tres")
-## A grave on the floor: the mound's and the headstone's size, in dungeon pixels.
-const GRAVE_MOUND := Vector2(22.0, 9.0)
-const GRAVE_STONE := Vector2(9.0, 12.0)
+const Dressing := preload("res://scripts/game/dungeon_dressing.gd")
 
 var map: DungeonMap
 var style: ArtStyle
@@ -33,6 +31,8 @@ var sim: CombatSim
 ## The run's rules, for the gates and switches (set after it is built).
 var runner: DungeonRunner
 var look: DungeonLook
+## The theme's set dressing (null when its look has none).
+var dressing: Dressing
 var _walls: Array[Rect2i] = []
 
 
@@ -44,6 +44,8 @@ func _init(dungeon: DungeonMap, art: ArtStyle, arena_view: ArenaView, game_sim: 
 	view = arena_view
 	sim = game_sim
 	_walls = map.wall_rects()
+	if look and not look.props.is_empty():
+		dressing = Dressing.new(map, look, style, view, _walls, WALL_HEIGHT)
 
 
 ## Dungeon pixels to screen.
@@ -111,34 +113,19 @@ func draw_floor(canvas: CanvasItem) -> void:
 			var rect := Rect2(top, Vector2(size, size * ArenaView.Y_SCALE))
 			canvas.draw_rect(rect, base)
 			canvas.draw_rect(rect, outline, false, 1.5)
-			if look and look.decor == &"graves" and kind >= 0 and map.rooms[kind].kind != &"start":
-				_draw_grave(canvas, t, top, size)
+	if dressing:
+		var screen := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0)).grow(MARGIN)
+		dressing.draw_rugs(canvas, screen)
+		for y in range(seen.position.y, seen.end.y):
+			for x in range(seen.position.x, seen.end.x):
+				var t := Vector2i(x, y)
+				if map.is_floor(t):
+					dressing.draw_floor_tile(canvas, t, at(Vector2(map.origin_px() + t * map.tile_size)), size, sim.tick)
+		dressing.draw_lights(canvas, sim.tick, screen)
 	_draw_stairs(canvas)
 	_draw_spikes(canvas)
 	_draw_plates(canvas)
 	_draw_doors(canvas)
-
-
-## A grave on a tile (one in `decor_every`, by the tile's hash): a mound of
-## earth and a headstone at its head, lying on the floor (not in the way: the
-## sim has no body for it).
-func _draw_grave(canvas: CanvasItem, t: Vector2i, top: Vector2, size: float) -> void:
-	var h := absi(x_hash(t))
-	if h % look.decor_every != 0:
-		return
-	var at_tile := top + Vector2(size * (0.3 + 0.4 * float(h / 7 % 3) / 2.0), size * ArenaView.Y_SCALE * 0.6)
-	canvas.draw_set_transform(at_tile, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-	canvas.draw_circle(Vector2.ZERO, GRAVE_MOUND.x * 0.5, look.grave_mound)
-	canvas.draw_set_transform(Vector2.ZERO)
-	var base := at_tile + Vector2(0, -GRAVE_MOUND.y * 0.6)
-	var stone := PackedVector2Array([base + Vector2(-GRAVE_STONE.x * 0.5, 0), base + Vector2(GRAVE_STONE.x * 0.5, 0),
-		base + Vector2(GRAVE_STONE.x * 0.5, -GRAVE_STONE.y * 0.7), base + Vector2(0, -GRAVE_STONE.y),
-		base + Vector2(-GRAVE_STONE.x * 0.5, -GRAVE_STONE.y * 0.7)])
-	_poly(canvas, stone, look.grave_stone)
-
-
-static func x_hash(t: Vector2i) -> int:
-	return (t.x * 2654435761) ^ (t.y * 40503) ^ (t.x * t.y * 97)
 
 
 ## The way back up, in the start room.
@@ -217,8 +204,12 @@ func _draw_doors(canvas: CanvasItem) -> void:
 ## The walls and the chests, for ArenaView.props.
 func props() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for w in _walls:
-		out.append({"y": w.end.y * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_wall(canvas, w)})
+	for wi in _walls.size():
+		var w := _walls[wi]
+		out.append({"y": w.end.y * CombatSim.UNITS_PER_PX, "draw": func(canvas):
+			_draw_wall(canvas, w)
+			if dressing:
+				dressing.draw_wall(canvas, wi, sim.tick)})
 	for i in map.features.size():
 		var f: Dictionary = map.features[i]
 		var foot := map.tile_to_px(f.tile) if f.has("tile") else Vector2i.ZERO
