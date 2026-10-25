@@ -185,7 +185,13 @@ func _build_main() -> Control:
 		get_tree().change_scene_to_file(ONLINE), &"online")
 	_menu_button(column, "Settings", _show_settings, &"settings")
 	_menu_button(column, "Info", _show_info, &"info")
-	return column.get_parent()
+	# The footer: which release this is.
+	var page := column.get_parent() as Control
+	var footer := BuildInfo.add_label(page)
+	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	footer.offset_top = -36
+	footer.offset_bottom = -12
+	return page
 
 
 ## Battle: the fighting modes.
