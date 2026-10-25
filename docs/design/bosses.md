@@ -1,0 +1,39 @@
+# Bosses
+
+The monster at the end of a dungeon. Built 2026-10-25 for the Crypt: three goblin bosses, one of them drawn for the boss room off the chest room of a level 4 Crypt. Numbers are **Proposed** (Claude's picks, to tweak); the generator that writes the data is `tools/gen_goblin_bosses.py`.
+
+## The design rule
+
+Ricardo (2026-10-25): *"I like the bosses being more telegraphed and slow but heavy hitting as a concept in general."* So every boss, whatever it is:
+
+- **Slow**: long startups and long recoveries (a boss's moves start at 20 SF for its weapon's light and 40+ SF for its Skills, and never recover in under 26 RF, except the first links of a chained move) and a low Speed, so a fight is a dance of reading a wind-up, stepping out and punishing the recovery.
+- **Telegraphed**: every move shows where it will land during its startup (`ActionData.telegraphed`, drawn by the view only): a filling red ring for an area, a lane for a melee, a charge or a projectile, a bomb's landing ring; a gold ring means a move that hurts nobody (a roar, a call for help). The sim doesn't know about it.
+- **Heavy hitting**: its weapon's heavy is worth 150% or more, its Skills are the biggest single hits a soldier has, and it only flinches from Ultimates (rank Boss).
+
+## How a boss is built
+
+A boss is a **unit** (`UnitData`, category Boss, `data/units/<id>.tres`) with a **kit** in the same file: `weapon`, `specials` (its three moves, `FighterStats.equipped_as_soldier` puts them on), `ai` (an `AiProfile`, with `special_weight` so it opens with its own moves), `phases`, an optional `ward_unit` and `hover_px`. It is drawn as a goblin in its own armor (`data/armor/bosses/`, 12 pieces) at a bigger size, with the Brigand's gear left at home. Nothing in the sim is a special case for a boss by id; a Graveyard boss will be more data.
+
+- **Phases** (`BossPhase`: a `health_percent` and an `ActionData`): when its Health first falls to a threshold, the boss queues the action; when it is next free, it does it (`BossRules`). The notches on the boss bar show them.
+- **Summons** (`ActionData.summon_unit`, `summon_count`): a move that calls soldiers sends a `summon` event; the host (`DungeonRunner`, the Training Room) spawns them around the room on the boss's side, awake, at the level of the boss less its offset, at most 8 alive at once (`MAX_REINFORCEMENTS`). The boss room stays locked until the boss and all its soldiers are dead.
+- **Ward** (`ward_unit`, `ward_gain_per_second`, `ward_max`): the boss's Barrier refills while soldiers of that unit live, so the Hexmaster's acolytes must die first.
+- **Bombs** (`ProjectileData.burst_radius`): a bomb does nothing on the way; when its fuse (lifetime) ends it bursts and hits everyone hostile in the ring once (a block or parry still counts). Speed 0 plants it where the boss stands.
+- **Drops**: the boss room's boss drops a burst of coins and potions (`DungeonTheme.boss_coins`, `boss_potions`).
+
+## The three of the Crypt
+
+| Boss | Size | Health | Speed | Weapon | Moves | Phases |
+|---|---|---|---|---|---|---|
+| **Gruk Crown-of-Nails**, the Warlord (`goblin_warlord`) | 200% | 1000% | 70% | Warlord Cleaver (light 24 SF, medium 36, heavy Crown Smash 52, 48 RF) | **Skull Crusher** (60 SF, a big ring around him), **Warlord's Charge** (50 SF, a long lane), **War Drum** (80 SF, calls 3 grunts, Rallied buff) | 66% and 33% War Drum, 15% **Bloodied Roar** |
+| **Zhog the Hexmaster** (`goblin_hexmaster`) | 110% | 600% | 90% | Hexmaster Staff, hovers 36 px | **Hex Bolt** (50 SF, poisons), **Curse Circle** (64 SF, a ring that chills), **Call Acolytes** (72 SF, calls 2 hex acolytes) | 100% and 55% Call Acolytes, 25% **Frenzied Hex**; Ward from the acolytes (30 a second, up to 400) |
+| **Boom the Bomb King** (`goblin_bomb_king`) | 170% | 900% | 60% | Bomb King Maul | **Bomb Lob** (44 SF, one bomb with a ring, burns), **Bomb Line** (three planted bombs in a row that go off one after another), **Chain Blast** (80 SF, a huge ring, 90 damage) | 60% **Light the Fuse** (buff), 25% Chain Blast |
+
+The **hex acolyte** (`hex_acolyte`) is a Soldier with 40% Health, a Curse Bolt (40 SF, chills) and its own AI, only ever summoned.
+
+## Trying them
+
+Training Room, Esc menu, Dummy tab: pick the Goblin race, the unit **Boss: Warlord / Hexmaster / Bomb King**, and the **Full AI** dummy. The dungeon: a level 4 Crypt with a boss room; the boss is one of the three (the Graveyard still draws a stand-in, see the to-do list).
+
+## Not built yet
+
+The Graveyard's bosses, the boss room's reward (the end chest and a boss-only drop), bombs that can be hit back, Online co-op for boss fights. See [../todo.md](../todo.md).

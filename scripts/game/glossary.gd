@@ -305,6 +305,16 @@ static func _races(h: Color) -> String:
 	for unit in _units_in_order():
 		text += "\n[b]%s[/b]: %s" % [unit.display_name, unit.description]
 	text += "\n\n[b]Bones[/b]: a defeated Skeleton falls in a pile of bones. Any hit on the pile breaks it for good; left alone, it rises again."
+	text += _bosses()
+	return text
+
+
+## The dungeon bosses: how they fight, and the bosses themselves from data/units.
+static func _bosses() -> String:
+	var text := "\n\n[b]Bosses[/b]: the monster at the end of a dungeon. A boss is slow and hits very hard: every move it opens with has a long startup and a long recovery, so you can see it coming and punish it. It only flinches from Ultimates. [b]Telegraph[/b]: before a boss swings, the floor shows where it will land, a red lane or ring that fills as the move winds up; a gold ring means the move hurts nobody but does something else (a roar, a call for help). [b]Phases[/b]: the notches on a boss's Health bar are health points where it does something new, such as calling its soldiers or roaring itself into a rage; it finishes what it is doing first. [b]Ward[/b]: a Barrier over the boss's Health bar, fed by its living soldiers: kill them to let it run dry. [b]Bombs[/b]: a thrown or planted bomb lands where the ring shows and bursts when its fuse runs out, hurting everyone in the ring, so step out of it."
+	for id in BOSS_ORDER:
+		var unit: UnitData = load(UNITS_DIR + "%s.tres" % id)
+		text += "\n[b]%s[/b]: %s" % [unit.display_name, unit.description]
 	return text
 
 
@@ -321,6 +331,9 @@ static func _races_in_order() -> Array[RaceData]:
 		if StringName(id) not in RACE_ORDER and load(RACES_DIR + "%s.tres" % id) is RaceData:
 			out.append(load(RACES_DIR + "%s.tres" % id))
 	return out
+
+
+const BOSS_ORDER: Array[StringName] = [&"goblin_warlord", &"goblin_hexmaster", &"goblin_bomb_king"]
 
 
 static func _units_in_order() -> Array[UnitData]:

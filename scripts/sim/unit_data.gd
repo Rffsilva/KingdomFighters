@@ -29,6 +29,26 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 @export var chest: ArmorData
 @export var pants: ArmorData
 
+@export_group("Kit (Bosses and special soldiers)")
+## The weapon the unit carries in both hands, over the race's soldier weapons.
+@export var weapon: WeaponData
+## The unit's own Skills, on X, B and Y: moves it picks by itself (the AI's
+## `special_weight`). They cost no Mana.
+@export var specials: Array[ActionData] = []
+## How the unit fights. Empty: the fighter's own.
+@export var ai: AiProfile
+## Bosses: the steps of the fight, in order of falling Health (BossRules).
+@export var phases: Array[BossPhase] = []
+## Bosses: a Barrier fed by living soldiers of unit type `ward_unit` of its team
+## (every one adds `ward_gain_per_second` Barrier a second, up to `ward_max`), so
+## the soldiers come first. Empty `ward_unit`: no ward.
+@export var ward_unit: StringName
+@export var ward_gain_per_second := 0
+@export var ward_max := 0
+## The drawing floats this many pixels over its shadow (the hitbox stays on the
+## ground). View only.
+@export var hover_px := 0
+
 @export_group("Poise")
 ## Which attack poise makes the unit flinch: Normal on a light, Champion on
 ## a medium, Elite on a heavy, Boss on an Ultimate (FighterStats.Rank).

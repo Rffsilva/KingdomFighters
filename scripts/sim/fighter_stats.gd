@@ -121,14 +121,14 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 
 # --- Race and unit: multipliers on a human Fighter (percent) ---
 
-## A copy of these stats of race `r` and unit `u` (either may be null: a
-## human Fighter).
 ## Ticks a defeated fighter of this race lies as a pile of bones before it
 ## gets up (0: it stays down), see RaceData.revive_ticks.
 func revive_ticks() -> int:
 	return race.revive_ticks if race else 0
 
 
+## A copy of these stats of race `r` and unit `u` (either may be null: a
+## human Fighter).
 func with_race(r: RaceData, u: UnitData) -> FighterStats:
 	var copy: FighterStats = duplicate()
 	copy.race = r
@@ -139,7 +139,8 @@ func with_race(r: RaceData, u: UnitData) -> FighterStats:
 ## A copy wearing a soldier's gear (decided 2026-10-25): the unit type's armor
 ## and, from the race's soldier weapons, the `variant`th one its unit type
 ## carries (a Grunt's cleaver, then its bow). Without a unit, or a race or unit
-## with nothing set, that part stays as it is. The weapon fills both hands.
+## with nothing set, that part stays as it is. The weapon fills both hands. A
+## unit with a weapon, Skills or an AI of its own (a Boss) brings those.
 func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
 	var copy: FighterStats = duplicate()
 	if unit == null:
@@ -147,11 +148,23 @@ func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
 	for slot in ["helm", "gloves", "chest", "pants"]:
 		if unit.get(slot):
 			copy.set(slot, unit.get(slot))
-	if race:
+	if unit.weapon:
+		copy.weapon = unit.weapon
+		copy.off_hand = null
+	elif race:
 		var options := race.soldier_weapons_for(unit.id)
 		if not options.is_empty():
 			copy.weapon = options[variant % options.size()]
 			copy.off_hand = null
+	if not unit.specials.is_empty():
+		copy.specials = unit.specials.duplicate()
+		copy.specials_2 = []
+		copy.supers = []
+		copy.supers_2 = []
+		copy.ultimate = null
+		copy.ultimate_2 = null
+	if unit.ai:
+		copy.ai = unit.ai
 	return copy
 
 
@@ -207,6 +220,8 @@ func radius() -> int:
 
 ## The name to show: "Goblin Grunt" for a race and unit, else the fighter's own.
 func title() -> String:
+	if unit and unit.category == UnitData.Category.BOSS:
+		return unit.display_name
 	var parts: Array[String] = []
 	if race and race.id != &"human":
 		parts.append(race.display_name)

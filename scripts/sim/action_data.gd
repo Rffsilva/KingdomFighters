@@ -129,6 +129,17 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## finishing blow).
 @export var next_action: ActionData
 
+@export_group("Boss")
+## The zone the action will hit is drawn on the floor while it winds up (SF),
+## filling as the hit gets close, so a slow, heavy move can be read and
+## avoided. Bosses' moves have it; it is only the view's.
+@export var telegraphed := false
+## Soldiers called in on the first active frame: how many, of which unit type
+## (data/units/), around the room. The sim reports a `summon` event; the host
+## (the dungeon's runner) brings them in. 0 = none.
+@export var summon_unit: StringName
+@export var summon_count := 0
+
 @export_group("Block")
 ## Blocks (kind BLOCK, shields): the AF is the minimum block; holding the
 ## button keeps it up past the AF, then the RF follows the release.

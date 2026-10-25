@@ -155,10 +155,10 @@ func levels_past_first(s: FighterStats) -> int:
 	return clampi(s.level, 1, max_level) - 1
 
 
-## A soldier's damage for its level, in percent (100 at level 1; 100 for
-## anyone who isn't a soldier: their stats scale them).
+## A soldier's or a boss's damage for its level, in percent (100 at level 1;
+## 100 for anyone else: their stats scale them).
 func soldier_level_damage_percent(s: FighterStats) -> int:
-	if s.unit == null or s.unit.category != UnitData.Category.SOLDIER:
+	if s.unit == null or (s.unit.category != UnitData.Category.SOLDIER and s.unit.category != UnitData.Category.BOSS):
 		return 100
 	return 100 + soldier_damage_per_level_percent * levels_past_first(s)
 

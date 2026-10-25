@@ -1456,6 +1456,13 @@ SETS.update(tier_armor.SETS)
 DYES.update(tier_armor.DYES)
 HIDE_HAIR += tier_armor.HIDE_HAIR
 
+# The goblin bosses' sets (boss_armor.py).
+import boss_armor  # noqa: E402
+
+SETS.update(boss_armor.SETS)
+DYES.update(boss_armor.DYES)
+HIDE_HAIR += boss_armor.HIDE_HAIR
+
 
 def _lum(color):
     r, g, b = (int(color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
@@ -1516,7 +1523,9 @@ def _job_arm(folder, fn_name):
 
 
 def _fn(name):
-    return globals()[name] if name in globals() else getattr(tier_armor, name)
+    if name in globals():
+        return globals()[name]
+    return getattr(tier_armor, name) if hasattr(tier_armor, name) else getattr(boss_armor, name)
 
 
 def jobs(sets):

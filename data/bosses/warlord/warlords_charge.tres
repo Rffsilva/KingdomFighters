@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"warlords_charge"
+display_name = "Warlord's Charge"
+description = "Lowers a shoulder and runs a long lane through whatever is in the way, then stands winded."
+kind = 0
+startup = 50
+active = 14
+recovery = 72
+damage = 56
+hitstun = 40
+blockstun = 16
+poise = 2
+hitstop = 16
+reach = 40
+half_width = 52
+push_distance = 80
+push_frames = 10
+is_special = true
+mana_cost = 0
+move_distance = 360
+move_start = 50
+move_frames = 14
+telegraphed = true

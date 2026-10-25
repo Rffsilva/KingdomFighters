@@ -32,6 +32,9 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## Frames an impact burst stays on screen.
 const IMPACT_LIFE := 12
+const BURST_LIFE := 22
+## A boss's Health bar, at the top of the screen.
+const BOSS_BAR := Vector2(560, 20)
 ## Pixels past the screen's edge over which a fight's sounds fade out.
 const HEARING_FADE := 400.0
 ## Motes rising through a buff's aura.
@@ -116,6 +119,8 @@ var _bolts: Array[Dictionary] = []
 var _sky_strikes: Array[Dictionary] = []
 ## Impact bursts where hits land, shaped by damage type: {pos, type, facing, age}.
 var _impacts: Array[Dictionary] = []
+## Bombs that burst: {pos, radius, age, colors}.
+var _bursts: Array[Dictionary] = []
 ## Per fighter: the serial of the last action whose sky strike was added.
 var _sky_strike_serials := {}
 ## Combo counter per defender index: {"hits": int, "age": int}. age counts
@@ -248,10 +253,13 @@ func on_step(events: Array[Dictionary]) -> void:
 	for im in _impacts:
 		im.age += 1
 	_impacts = _impacts.filter(func(im): return im.age < IMPACT_LIFE)
+	for bu in _bursts:
+		bu.age += 1
+	_bursts = _bursts.filter(func(bu): return bu.age < BURST_LIFE)
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
 		var proj := f.action.projectile if f.status == FighterState.Status.ACTION else null
-		if (proj and proj.speed == 0 and f.action_tick > f.action.startup
+		if (proj and proj.speed == 0 and proj.burst_radius == 0 and f.action_tick > f.action.startup
 				and _sky_strike_serials.get(i, -1) != f.action_serial):
 			_sky_strike_serials[i] = f.action_serial
 			var spot := f.pos + Facing.VECTORS[f.facing] * proj.spawn_distance * CombatSim.UNITS_PER_PX / Facing.SCALE
@@ -273,6 +281,11 @@ func on_step(events: Array[Dictionary]) -> void:
 			if _combos[i].age >= COMBO_LINGER:
 				_combos.erase(i)
 	for e in events:
+		if e.type == "burst":
+			_bursts.append({"pos": e.pos, "radius": float(e.radius), "age": 0, "colors": _effect_colors(e.action)})
+		elif e.type == "summon":
+			var caller: FighterState = sim.fighters[e.fighter]
+			_popups.append(_popup(caller.action.display_name.to_upper(), caller.pos, STYLE.grace))
 		# Some events have no target (a dash attack starting).
 		if not e.has("target"):
 			continue
@@ -361,16 +374,19 @@ func _draw() -> void:
 	for entry in order:
 		if entry[1] >= 0:
 			_draw_fighter(entry[1], sim.fighters[entry[1]])
-			if overhead_bars and entry[1] > 0:
+			if overhead_bars and entry[1] > 0 and not BossRules.is_boss(sim.fighters[entry[1]]):
 				_draw_overhead_bar(sim.fighters[entry[1]])
 		else:
 			props[-1 - entry[1]].draw.call(self)
 	_draw_pickups()
 	_draw_projectiles()
+	_draw_bursts()
 	_draw_sky_strikes()
 	_draw_impacts()
 	_draw_bolts()
 	_draw_popups()
+	if show_hud:
+		_draw_boss_bars()
 	if not show_hud:
 		pass
 	elif versus_names.is_empty():
@@ -500,6 +516,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 	var p := f.phase()
+	_draw_telegraph(f, feet)
 	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.area_radius > 0:
 		var radius := float(f.stats.scaled(f.action.area_radius))
 		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
@@ -549,7 +566,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		_painter_of(f).trail_color = Color(_effect_colors(f.action.id)[1], STYLE.trail_alpha)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
-	_painter_of(f).draw(self, f, feet, Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+	_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
 	if f.is_bones():
 		_draw_rise_timer(f, feet)
 		return
@@ -559,7 +576,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	if f.buff:
 		_draw_aura_front(f, feet)
 
-	var top := feet - Vector2(0, _head_top(f))
+	var top := feet - Vector2(0, _head_top(f) + _hover_of(f))
 	if f.is_parrying():
 		_draw_parry(f, feet)
 	_draw_block_arc(f, feet)
@@ -572,6 +589,158 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		var shield := Rect2(bar.position - Vector2(0, 4), Vector2(bar.size.x * f.barrier() / f.max_barrier(), 3))
 		draw_rect(shield.grow(0.5), STYLE.ink)
 		draw_rect(shield, STYLE.barrier)
+
+
+## How far above its shadow a fighter is drawn (a floating boss, UnitData.hover_px),
+## bobbing a little.
+func _hover_of(f: FighterState) -> float:
+	if f.stats.unit == null or f.stats.unit.hover_px <= 0 or f.status == FighterState.Status.KO:
+		return 0.0
+	return f.stats.unit.hover_px + 4.0 * sin(sim.tick * 0.07)
+
+
+## A boss move winds up: the zone it will hit is drawn on the floor, and a
+## fill grows in it until the hit lands (ActionData.telegraphed), so a slow
+## heavy blow can be read and avoided. A move that hits nothing (a summon, a
+## roar) is a gold ring around the boss that swells.
+func _draw_telegraph(f: FighterState, feet: Vector2) -> void:
+	if f.status != FighterState.Status.ACTION or not f.action.telegraphed or f.phase() != FighterState.Phase.STARTUP:
+		return
+	var a := f.action
+	var progress := clampf(float(f.action_tick + 1) / maxi(a.startup, 1), 0.0, 1.0)
+	var zone := Color(STYLE.telegraph, 0.12 + 0.1 * progress)
+	var fill := Color(STYLE.telegraph, 0.18 + 0.4 * progress)
+	var edge := Color(STYLE.telegraph, 0.6 + 0.4 * progress)
+	if a.area_radius > 0:
+		var radius := float(f.stats.scaled(a.area_radius))
+		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+		_facet(Vector2.ZERO, radius, zone)
+		_facet(Vector2.ZERO, radius * progress, fill)
+		_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(STYLE.ink, 0.7), 5.0)
+		_arc(Vector2.ZERO, radius, 0.0, TAU, 48, edge, 3.0)
+		draw_set_transform(Vector2.ZERO)
+	elif a.has_melee_hitbox():
+		var lane := a.move_distance if a.move_start >= a.startup else 0
+		_draw_lane(f, f.stats.scaled(a.reach) + lane, f.stats.scaled(a.half_width), progress, zone, fill, edge)
+	elif a.projectile and a.projectile.burst_radius > 0:
+		var data := a.projectile
+		var distance := data.spawn_distance + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
+		var landing := f.pos + Facing.VECTORS[f.facing] * distance * CombatSim.UNITS_PER_PX / Facing.SCALE
+		_draw_blast_ring(to_screen(landing), float(data.burst_radius), progress)
+	elif a.projectile:
+		var data := a.projectile
+		var length := data.spawn_distance + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND
+		_draw_lane(f, length - f.stats.radius(), data.radius, progress, zone, fill, edge)
+	else:
+		var radius := float(f.stats.scaled(70)) * (0.5 + progress)
+		_draw_ring(feet, radius, [STYLE.grace, STYLE.grace_pale], 0.3 + 0.5 * progress, 3.0)
+
+
+## A rectangle on the floor in front of `f`: `length` past its body, `half`
+## to each side. The fill grows from the body to the tip as `progress` goes to 1.
+func _draw_lane(f: FighterState, length: int, half: int, progress: float, zone: Color, fill: Color,
+		edge: Color) -> void:
+	var dir := Facing.VECTORS[f.facing]
+	var side := Vector2i(-dir.y, dir.x)
+	var start := f.pos + dir * f.stats.radius() * CombatSim.UNITS_PER_PX / Facing.SCALE
+	var tip := start + dir * length * CombatSim.UNITS_PER_PX / Facing.SCALE
+	var reach := start + Vector2i(Vector2(tip - start) * progress)
+	var offset := side * half * CombatSim.UNITS_PER_PX / Facing.SCALE
+	var outline := PackedVector2Array([to_screen(start - offset), to_screen(tip - offset),
+		to_screen(tip + offset), to_screen(start + offset)])
+	draw_colored_polygon(outline, zone)
+	draw_colored_polygon(PackedVector2Array([to_screen(start - offset), to_screen(reach - offset),
+		to_screen(reach + offset), to_screen(start + offset)]), fill)
+	outline.append(outline[0])
+	draw_polyline(outline, Color(STYLE.ink, 0.7), 5.0)
+	draw_polyline(outline, edge, 3.0)
+
+
+## Where a bomb will burst: a ring on the floor with a fill that grows as the
+## fuse burns down.
+func _draw_blast_ring(ground: Vector2, radius: float, progress: float) -> void:
+	draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+	_facet(Vector2.ZERO, radius, Color(STYLE.telegraph, 0.12 + 0.08 * progress))
+	_facet(Vector2.ZERO, radius * progress, Color(STYLE.telegraph, 0.2 + 0.4 * progress))
+	_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(STYLE.ink, 0.7), 5.0)
+	_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(STYLE.telegraph, 0.6 + 0.4 * progress), 3.0)
+	draw_set_transform(Vector2.ZERO)
+
+
+## A bomb (ProjectileData.burst_radius): a dark ball with a spitting fuse,
+## lobbed in an arc if it flies, and the ring where it will burst.
+func _draw_bomb(p: ProjectileState, age: int) -> void:
+	var data := p.action.projectile
+	var progress := clampf(float(age) / maxi(data.lifetime - 1, 1), 0.0, 1.0)
+	var ahead := Facing.VECTORS[p.facing] * data.speed * maxi(p.ticks_left - 1, 0) / CombatSim.TICKS_PER_SECOND \
+		* CombatSim.UNITS_PER_PX / Facing.SCALE
+	_draw_blast_ring(to_screen(p.pos + ahead), float(data.burst_radius), progress)
+	var ground := to_screen(p.pos)
+	var lift := 0.0
+	if data.speed > 0:
+		lift = sin(PI * progress) * 46.0
+	var c := ground - Vector2(0, data.radius + lift)
+	draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+	_facet(Vector2.ZERO, float(data.radius), Color(STYLE.ink, 0.35))
+	draw_set_transform(Vector2.ZERO)
+	_facet(c, float(data.radius) + 2.0, Color(STYLE.ink, 1.0))
+	_facet(c, float(data.radius), STYLE.iron.darkened(0.45))
+	_facet(c + Vector2(-4, -4), float(data.radius) * 0.3, Color(STYLE.bone, 0.5))
+	var spark := c - Vector2(0, data.radius + 4)
+	draw_line(c - Vector2(0, data.radius * 0.8), spark, Color(STYLE.bone.darkened(0.3), 0.9), 2.0)
+	var colors: Array = _effect_colors(p.action.id)
+	var flicker := 0.7 + 0.3 * sin(age * 1.7)
+	_facet(spark, (3.0 + 2.0 * progress) * flicker, Color(colors[1], 1.0))
+	_facet(spark, (6.0 + 3.0 * progress) * flicker, Color(colors[0], 0.5))
+
+
+## The burst of a bomb: a flash and a ring of fire spreading to its radius.
+func _draw_bursts() -> void:
+	for bu in _bursts:
+		var t := float(bu.age) / BURST_LIFE
+		var alpha := 1.0 - t
+		var ground := to_screen(bu.pos)
+		var radius: float = bu.radius * (0.35 + 0.65 * minf(t * 2.0, 1.0))
+		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+		_facet(Vector2.ZERO, radius, Color(bu.colors[0], 0.35 * alpha))
+		_facet(Vector2.ZERO, radius * 0.6, Color(bu.colors[1], 0.5 * alpha))
+		_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(STYLE.ink, 0.6 * alpha), 6.0)
+		_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(bu.colors[1], alpha), 3.0)
+		draw_set_transform(Vector2.ZERO)
+		for k in 6:
+			var ang := TAU * k / 6.0 + _hash(bu.age, k)
+			_draw_flame(_ground(ground, Vector2(cos(ang), sin(ang)) * radius * 0.7), 26.0 * (1.0 - t * 0.6),
+				bu.colors, alpha, k)
+
+
+## The Health bar of every boss that is awake, at the top of the screen: its
+## name, Health, the ward Barrier its acolytes feed it, and a notch where its
+## next phases start.
+func _draw_boss_bars() -> void:
+	var row := 0
+	for f in sim.fighters:
+		if not BossRules.is_boss(f) or f.dormant or f.status == FighterState.Status.KO:
+			continue
+		var unit := f.stats.unit
+		var pos := Vector2(640.0 - BOSS_BAR.x / 2.0, 44.0 + 62.0 * row)
+		row += 1
+		var name := unit.display_name
+		var width := _title_font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		_title(Vector2(640.0 - width / 2.0, pos.y - 8.0), name, 24, STYLE.grace)
+		_draw_frame(Rect2(pos, BOSS_BAR))
+		var share := float(f.health_milli) / maxf(f.max_health() * 1000.0, 1.0)
+		draw_rect(Rect2(pos, Vector2(BOSS_BAR.x * share, BOSS_BAR.y)), STYLE.health)
+		draw_rect(Rect2(pos, Vector2(BOSS_BAR.x * share, 5)), STYLE.health.lightened(0.25))
+		for k in range(f.boss_phase, unit.phases.size()):
+			var x := pos.x + BOSS_BAR.x * unit.phases[k].health_percent / 100.0
+			if unit.phases[k].health_percent < 100:
+				draw_line(Vector2(x, pos.y - 2), Vector2(x, pos.y + BOSS_BAR.y + 2), Color(STYLE.bone, 0.8), 2.0)
+		if unit.ward_max > 0 and f.barrier() > 0:
+			var ward := BOSS_BAR.x * minf(float(f.barrier()) / unit.ward_max, 1.0)
+			draw_rect(Rect2(pos + Vector2(0, BOSS_BAR.y - 6), Vector2(ward, 8)), STYLE.barrier)
+			_text(pos + Vector2(BOSS_BAR.x - 150, BOSS_BAR.y + 18), "Ward %d" % f.barrier(), 14,
+				STYLE.barrier.lightened(0.5))
+		_text(pos + Vector2(6, 15), "%d / %d" % [f.health(), f.max_health()], 14)
 
 
 ## Over a pile of bones: a ring filling as the time until it gets up runs out.
@@ -1206,6 +1375,9 @@ func _draw_projectiles() -> void:
 		var shape := LOOKS.projectile_shape(p.action.id, data.speed)
 		var colors: Array = _effect_colors(p.action.id)
 		var age := data.lifetime - p.ticks_left
+		if data.burst_radius > 0:
+			_draw_bomb(p, age)
+			continue
 		if data.speed == 0:
 			_draw_strike(shape, ground, r, colors, age, data.lifetime)
 			continue

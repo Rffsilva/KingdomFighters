@@ -154,7 +154,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# close in until a dodge toward the target ends with it in the medium's
 	# reach, dodge, then dash attack.
 	if f.ai_intent == null:
-		f.ai_intent = _pick_attack(sim, w, p)
+		f.ai_intent = _pick_attack(sim, f, w, p)
 		if (f.ai_intent and f.stats.usable_dodge() and w.medium_attack and gap > dash_in_reach(f, w) / 2
 				and sim.roll_percent() < p.dash_in_percent):
 			f.ai_intent = f.stats.usable_dodge()
@@ -361,7 +361,9 @@ static func _attacks(w: WeaponData) -> Array[ActionData]:
 
 
 
-static func _pick_attack(sim: CombatSim, w: WeaponData, p: AiProfile) -> ActionData:
+## The next attack: one of the weapon's, or, when the profile gives its Specials a
+## weight (a Boss's moves), one of those that can start now and hit something.
+static func _pick_attack(sim: CombatSim, f: FighterState, w: WeaponData, p: AiProfile) -> ActionData:
 	var options: Array[ActionData] = []
 	var weights: Array[int] = []
 	for pair in [[w.light_attack, p.light_weight], [w.medium_attack, p.medium_weight],
@@ -369,6 +371,11 @@ static func _pick_attack(sim: CombatSim, w: WeaponData, p: AiProfile) -> ActionD
 		if pair[0] and pair[1] > 0:
 			options.append(pair[0])
 			weights.append(pair[1])
+	if p.special_weight > 0:
+		for a in f.specials():
+			if a and not a.no_hitbox and sim.can_start(f, a):
+				options.append(a)
+				weights.append(p.special_weight)
 	var total := 0
 	for wt in weights:
 		total += wt
