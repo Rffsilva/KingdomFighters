@@ -535,6 +535,230 @@ def round_shield():
 
 
 
+# --- The Barbarian's gear tiers: Tribesman (stone and hide), Warlord (the
+# War Hammer, Greatmaul and Round Shield above), Bloodbear (claw-banded iron),
+# Jotun King (frost-giant bone and glowing runes) ---
+
+STONE = "#8c8a86"
+STONE_DARK = "#64625e"
+HIDE = "#9a7650"
+HIDE_DARK = "#6c4f33"
+SINEW = "#d8c49a"
+CLAW = "#ece2cc"
+BEAR = "#5a3a26"
+BEAR_RED = "#9a1c26"
+JOTUN_BONE = "#e6e0d0"
+JOTUN_BONE_DARK = "#b4ac98"
+JOTUN_IRON = "#3c4250"
+RIME = "#8fe0f2"
+RIME_LIGHT = "#e4fbff"
+
+
+def _lashed_stone(z, w, h, d, seed):
+    """A rough stone head lashed across a haft at height z."""
+    m = sphere((0, 0, z), (w / 2, d / 2, h / 2), 7, 3, STONE).jitter(min(w, h) * 0.12, seed)
+    m += sphere((w * 0.18, d * 0.12, z - h * 0.1), (w * 0.26, d * 0.42, h * 0.38), 5, 2, STONE_DARK).jitter(0.8, seed + 1)
+    for x in (-3.2, 3.2):
+        m += box((x, 0, z), (1.6, d * 1.02, h * 1.02), SINEW)
+    return m
+
+
+def stonehead_hammer():
+    L = 74
+    m = shaft(1, -L + 14, 2.8, WOOD).jitter(0.3, 3)
+    m += bands([-5, -8], 3.5, STRAP, 2)
+    m += _lashed_stone(-L + 9.5, 30, 15, 13, 41)
+    m += tube([(0, 2.8, -L + 16), (1.5, 3.4, -L + 22), (1.0, 3.8, -L + 26)], [0.4] * 3, 3, STRAP)
+    m += cone((1.0, 3.8, -L + 25), (1.2, 4.2, -L + 30), 1.1, 3, BONE)
+    return m
+
+
+def stonehead_maul():
+    L = 102
+    m = shaft(1, -L + 22, 3.4, WOOD_DARK).jitter(0.3, 5)
+    m += bands([-7, -11, -32], 4.0, STRAP, 3)
+    m += _lashed_stone(-L + 14, 44, 24, 21, 43)
+    for z in (-L + 26, -L + 30):
+        m += cone((2.0, 3.4, z), (3.4, 4.4, z + 5), 1.2, 3, BONE)
+    return m
+
+
+def hide_shield():
+    """A round wooden frame with hide stretched over it, lashed to the rim,
+    bone pegs and an ochre-red stripe."""
+    m = Mesh()
+    n = 16
+    R = 27
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        m += slab([(0, 0), (R * math.cos(a0), R * math.sin(a0)), (R * math.cos(a1), R * math.sin(a1))], 2.4,
+                  HIDE if k % 2 else "#a67f56", axis="y", inset=0.0)
+        rim = [(R * math.cos(a0), R * math.sin(a0)), (29.0 * math.cos(a0), 29.0 * math.sin(a0)),
+               (29.0 * math.cos(a1), 29.0 * math.sin(a1)), (R * math.cos(a1), R * math.sin(a1))]
+        m += slab(rim, 3.6, WOOD_DARK, axis="y", inset=0.0)
+        if k % 2 == 0:
+            m += box((27.6 * math.cos(a0), 1.8, 27.6 * math.sin(a0)), (1.0, 1.4, 1.8), SINEW)
+    m += slab([(-24, -3), (24, -3), (24, 3), (-24, 3)], 2.6, "#b0342a", axis="y", inset=0.0)
+    m += box((0, 1.0, 0), (3.4, 2.6, 46), WOOD_DARK)
+    for x in (-14, 14):
+        m += cone((x, 1.6, 9), (x, 4.4, 9), 1.2, 3, BONE)
+    m += sphere((0, 2.0, 0), (6, 4, 6), 6, 3, HIDE_DARK)
+    return m
+
+
+def _claw_band(x, z, r, length, n=6, base=1.6):
+    """Bear claws bound in a ring around a hammer head (at x, its middle at
+    height z), curving out."""
+    m = Mesh()
+    for k in range(n):
+        a = 2 * math.pi * k / n + 0.4
+        b = (x, r * math.sin(a), z + r * math.cos(a))
+        t = (x + 1.5, (r + length) * math.sin(a + 0.25), z + (r + length) * math.cos(a + 0.25))
+        m += cone(b, t, base, 3, CLAW)
+    return m
+
+
+def clawband_hammer():
+    L = 80
+    m = shaft(1, -L + 18, 3.0, WOOD_DARK)
+    m += bands([-6, -9], 3.8, BEAR_RED, 3)
+    m += tube([(-18, 0, -L + 11.5), (18, 0, -L + 11.5)], [11.5, 11.5], 8, STEEL_DARK, phase=0.5)
+    m += tube([(-21, 0, -L + 11.5), (-18, 0, -L + 11.5)], [8.5, 11.5], 8, STEEL_MID, phase=0.5)
+    m += tube([(18, 0, -L + 11.5), (21, 0, -L + 11.5)], [11.5, 8.5], 8, STEEL_MID, phase=0.5)
+    for x in (-11, 11):
+        m += tube([(x - 1.6, 0, -L + 11.5), (x + 1.6, 0, -L + 11.5)], [12.6, 12.6], 8, BEAR, phase=0.5)
+        m += _claw_band(x, -L + 11.5, 12.0, 6.0, 5, 1.5)
+    m += box((0, 0, -L + 23), (11, 11, 4), STEEL_DARK)
+    m += sphere((0, 0, -L + 26), (6, 5, 4), 5, 2, BEAR).jitter(0.4, 3)
+    return m
+
+
+def clawband_maul():
+    L = 106
+    m = shaft(1, -L + 30, 3.6, WOOD_DARK)
+    m += bands([-8, -12, -30], 4.4, BEAR_RED, 6)
+    m += tube([(-24, 0, -L + 18), (24, 0, -L + 18)], [17.5, 17.5], 8, STEEL_DARK, phase=0.5)
+    m += tube([(-28, 0, -L + 18), (-24, 0, -L + 18)], [13.5, 17.5], 8, STEEL_MID, phase=0.5)
+    m += tube([(24, 0, -L + 18), (28, 0, -L + 18)], [17.5, 13.5], 8, STEEL_MID, phase=0.5)
+    for x in (-14, 0, 14):
+        m += tube([(x - 2, 0, -L + 18), (x + 2, 0, -L + 18)], [18.8, 18.8], 8, BEAR, phase=0.5)
+    for x in (-14, 14):
+        m += _claw_band(x, -L + 18, 18.4, 8.0, 6, 2.0)
+    m += box((0, 0, -L + 37), (14, 14, 4), STEEL_DARK)
+    m += sphere((0, 0, -L + 40), (8, 7, 5), 5, 2, BEAR).jitter(0.5, 4)
+    return m
+
+
+def bloodbear_shield():
+    """A dark iron shield with a bear pelt rim and three blood-red claw
+    slashes across its face."""
+    m = Mesh()
+    n = 24
+    R = 30
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        m += slab([(0, 0), (R * math.cos(a0), R * math.sin(a0)), (R * math.cos(a1), R * math.sin(a1))], 3.0,
+                  STEEL_DARK if k % 2 else "#4a4d55", axis="y", inset=0.0)
+    m += _fur_rim(R, 33.0, n)
+    for k in (-1, 0, 1):
+        m += slab([(-15 + k * 8, 17), (-11 + k * 8, 19), (13 + k * 8, -17), (9 + k * 8, -19)], 3.4, BEAR_RED, axis="y",
+                  inset=0.0)
+    m += sphere((0, 2.2, 0), (8, 5, 8), 8, 3, STEEL_MID)
+    for k in range(5):
+        a = 2 * math.pi * k / 5
+        m += cone((5 * math.cos(a), 3.2, 5 * math.sin(a)), (8 * math.cos(a), 6.0, 8 * math.sin(a)), 1.0, 3, CLAW)
+    return m
+
+
+def _fur_rim(r0, r1, n):
+    m = Mesh()
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        rr = (r0 + r1) / 2
+        m += sphere((rr * math.cos(a), 0.6, rr * math.sin(a)), (2.8, 2.4, 2.8), 5, 2, BEAR if k % 2 else "#7e5638")
+    return m.jitter(0.4, 7)
+
+
+def _runes(z0, z1, x, y, color=RIME):
+    """A column of glowing rune marks on a face at (x, y)."""
+    m = Mesh()
+    z = z0
+    k = 0
+    while z > z1:
+        if k % 2:
+            m += box((x, y, z), (3.2, 0.6, 0.8), color, glow=True)
+        else:
+            m += box((x, y, z), (0.8, 0.6, 3.0), color, glow=True)
+            m += box((x + 1.0, y, z + 1.0), (1.8, 0.6, 0.7), color, glow=True)
+        z -= 4.2
+        k += 1
+    return m
+
+
+def jotun_rune_hammer():
+    """A frost-giant's bone hammer: an iron-bound bone head carved with
+    glowing runes, rime crystals on its faces."""
+    L = 82
+    m = shaft(1, -L + 18, 3.0, JOTUN_IRON)
+    m += bands([-5, -9, -13], 3.8, JOTUN_BONE_DARK, 2)
+    m += tube([(-19, 0, -L + 11.5), (19, 0, -L + 11.5)], [12.0, 12.0], 8, JOTUN_BONE, phase=0.5)
+    m += tube([(-22, 0, -L + 11.5), (-19, 0, -L + 11.5)], [9.0, 12.0], 8, JOTUN_BONE_DARK, phase=0.5)
+    m += tube([(19, 0, -L + 11.5), (22, 0, -L + 11.5)], [12.0, 9.0], 8, JOTUN_BONE_DARK, phase=0.5)
+    for x in (-12, 12):
+        m += tube([(x - 1.4, 0, -L + 11.5), (x + 1.4, 0, -L + 11.5)], [13.0, 13.0], 8, JOTUN_IRON, phase=0.5)
+    m += _runes(-L + 18, -L + 6, -4, 12.4) + _runes(-L + 18, -L + 6, 4, 12.4)
+    for x in (-22.5, 22.5):
+        m += cone((x, 0, -L + 11.5), (x * 1.25, 0, -L + 11.5), 4.0, 5, RIME_LIGHT, )
+    m += box((0, 0, -L + 23), (11, 11, 4), JOTUN_IRON)
+    m += cone((0, 0, -L + 25), (0, 0, -L + 34), 3.6, 4, RIME)
+    return m
+
+
+def jotun_rune_maul():
+    """A huge bone maul bound in dark iron, runes glowing down its head and
+    rime crystals bursting from both faces."""
+    L = 110
+    m = shaft(1, -L + 30, 3.8, JOTUN_IRON)
+    m += bands([-8, -12, -16, -34], 4.6, JOTUN_BONE_DARK, 3)
+    m += tube([(-25, 0, -L + 18), (25, 0, -L + 18)], [18.5, 18.5], 8, JOTUN_BONE, phase=0.5)
+    m += tube([(-29, 0, -L + 18), (-25, 0, -L + 18)], [14.0, 18.5], 8, JOTUN_BONE_DARK, phase=0.5)
+    m += tube([(25, 0, -L + 18), (29, 0, -L + 18)], [18.5, 14.0], 8, JOTUN_BONE_DARK, phase=0.5)
+    for x in (-15, 15):
+        m += tube([(x - 2, 0, -L + 18), (x + 2, 0, -L + 18)], [19.6, 19.6], 8, JOTUN_IRON, phase=0.5)
+    m += _runes(-L + 30, -L + 8, -5, 19.0) + _runes(-L + 30, -L + 8, 5, 19.0)
+    for x in (-29.5, 29.5):
+        for dz, dy in ((0, 0), (6, 3), (-6, -3)):
+            m += cone((x, dy, -L + 18 + dz), (x * 1.22, dy * 1.6, -L + 18 + dz * 1.4), 3.2, 4, RIME_LIGHT)
+    m += box((0, 0, -L + 37), (15, 15, 4), JOTUN_IRON)
+    return m
+
+
+def jotun_bulwark():
+    """A tall bone-and-iron shield: a giant's skull as its boss, rime in the
+    eyes and runes around the rim."""
+    m = Mesh()
+    n = 10
+    R = 32
+    pts = [(R * 0.86 * math.cos(2 * math.pi * k / n), R * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    for k in range(n):
+        a, b = pts[k], pts[(k + 1) % n]
+        m += slab([(0, 0), a, b], 3.4, JOTUN_IRON if k % 2 else "#46506a", axis="y", inset=0.0)
+        out_a = (a[0] * 1.08, a[1] * 1.08)
+        out_b = (b[0] * 1.08, b[1] * 1.08)
+        m += slab([a, out_a, out_b, b], 4.4, JOTUN_BONE, axis="y", inset=0.0)
+        mid = ((a[0] + b[0]) * 0.47, (a[1] + b[1]) * 0.47)
+        m += box((mid[0], 2.2, mid[1]), (2.0, 0.6, 2.0), RIME, glow=True)
+    m += sphere((0, 2.6, 2), (10, 6, 11), 8, 3, JOTUN_BONE)
+    m += box((0, 6.0, 5), (14, 2.0, 2.6), JOTUN_BONE_DARK)
+    for side in (-1, 1):
+        m += sphere((side * 3.6, 7.0, 2.0), (2.2, 1.0, 1.8), 5, 2, "#10141c")
+        m += sphere((side * 3.6, 7.6, 2.0), (1.0, 0.6, 0.8), 4, 2, RIME, glow=True)
+        m += tube([(side * 8, 4.0, 8), (side * 15, 5.0, 14), (side * 17, 5.4, 22)], [3.0, 2.2, 0.0], 5, JOTUN_BONE_DARK)
+    for k in range(-2, 3):
+        m += cone((k * 2.4, 6.4, -5.5), (k * 2.4, 6.6, -8.5), 0.9, 3, JOTUN_BONE)
+    return m
+
+
 # --- Soldier weapons (docs/design/races.md): crude, chunky and easy to tell
 # from the heroes' ---
 
@@ -629,7 +853,19 @@ WEAPONS = {
     "warcleaver": (warcleaver, (50, 106), False),
     "scrap_bow": (scrap_bow, (36, 84), True),
     "round_shield": (round_shield, (66, 66), True),
+    "stonehead_hammer": (stonehead_hammer, (40, 76), False),
+    "stonehead_maul": (stonehead_maul, (56, 104), False),
+    "hide_shield": (hide_shield, (62, 62), True),
+    "clawband_hammer": (clawband_hammer, (50, 86), False),
+    "clawband_maul": (clawband_maul, (66, 114), False),
+    "bloodbear_shield": (bloodbear_shield, (72, 72), True),
+    "jotun_rune_hammer": (jotun_rune_hammer, (56, 86), False),
+    "jotun_rune_maul": (jotun_rune_maul, (78, 112), False),
+    "jotun_bulwark": (jotun_bulwark, (68, 76), True),
 }
+
+# Shields, strapped to the forearm: tilted a little, centered.
+SHIELDS = ("round_shield", "hide_shield", "bloodbear_shield", "jotun_bulwark")
 
 
 # Held like books (the rig's `books`): centered, upright, facing the viewer.
@@ -647,7 +883,7 @@ def _job(name):
     import gen_lowpoly_art as G
     fn, (w, h), centered = WEAPONS[name]
     m = fn()
-    if name == "round_shield":
+    if name in SHIELDS:
         m = m.rot("z", 10)
     elif name in BOOKS:
         m = m.rot("z", 8)

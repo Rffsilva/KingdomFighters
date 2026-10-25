@@ -291,14 +291,14 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 			stats.append("%s %d" % [TrainingRoom.STAT_NAMES[k], v])
 	var lines := PackedStringArray(["Level %d: %s" % [p.level, ", ".join(stats) if not stats.is_empty() else "no stats"]])
 	var totals := "Health %d, Mana %d, Stamina %d" % [rules.max_health(p), rules.max_mana(p), rules.max_stamina(p)]
-	if p.max_barrier() > 0:
-		totals += ", Barrier %d" % p.max_barrier()
-	if p.total_defense() > 0:
-		totals += ", Defense %d" % p.total_defense()
-	if p.glancing_percent() > 0:
-		totals += ", Glancing Blows %d%%" % p.glancing_percent()
-	if p.health_regen_milli() > p.health_regen_per_second * 1000:
-		totals += ", Health regen %.1f/s" % (p.health_regen_milli() / 1000.0)
+	if p.max_barrier(rules) > 0:
+		totals += ", Barrier %d" % p.max_barrier(rules)
+	if p.total_defense(rules) > 0:
+		totals += ", Defense %d" % p.total_defense(rules)
+	if p.glancing_percent(rules) > 0:
+		totals += ", Glancing Blows %d%%" % p.glancing_percent(rules)
+	if p.health_regen_milli(rules) > p.health_regen_per_second * 1000:
+		totals += ", Health regen %.1f/s" % (p.health_regen_milli(rules) / 1000.0)
 	lines.append("%s.  Weight %d / %d" % [totals, p.equip_weight(), rules.carry_capacity(p)])
 	var worn := PackedStringArray()
 	for piece in p.armor():

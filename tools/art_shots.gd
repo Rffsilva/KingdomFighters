@@ -18,6 +18,8 @@ extends SceneTree
 ##     the nth weapon of its unit type).
 ##   drops: a mini-boss dummy dies (10 coins and 2 potions), `ticks` ticks (default 60)
 ##     later; `preset` is the player.
+##   tiers: a preset in each of its gear tiers 1 to 4 (a row each; only=<preset>,
+##     default barbarian): the 5 facings with weapon set 1, then set 2.
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
 ##     in a row in their soldier gear (to compare sizes).
 
@@ -28,6 +30,7 @@ const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const ArenaView := preload("res://scripts/game/arena_view.gd")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const PRESETS := ["barbarian", "wizard", "ranger", "cleric", "gladiator", "crusader", "druid",
 	"assassin", "scholar", "monk"]
 ## The 5 drawn facings: S, SE, E, NE, N.
@@ -65,6 +68,8 @@ func _initialize() -> void:
 			_lineup()
 		"drops":
 			_drops()
+		"tiers":
+			_tiers()
 	_capture.call_deferred()
 
 
@@ -157,6 +162,37 @@ func _sheet() -> void:
 			_press(sim, "", -1)
 			_cells.append({"sim": sim, "col": col, "row": row, "label": names[row] if col == 0 else ""})
 	_show(SHEET_FACINGS.size(), names.size())
+
+
+func _tiers() -> void:
+	_cell_size = Vector2(120, 150)
+	var preset: String = args.get("only", "barbarian")
+	for row in 4:
+		for col in SHEET_FACINGS.size() + 1:
+			var stats := _in_tier(_player(preset), row + 1)
+			var sim := _new_sim(stats, SHEET_FACINGS[col] if col < SHEET_FACINGS.size() else 1)
+			if col == SHEET_FACINGS.size():
+				sim.fighters[0].weapon_set = 1
+			_press(sim, "", -1)
+			_cells.append({"sim": sim, "col": col, "row": row, "label": "Tier %d" % (row + 1) if col == 0 else ""})
+	_show(SHEET_FACINGS.size() + 1, 4)
+
+
+## `s` with each weapon and armor piece swapped for the catalog's of tier
+## `tier` in its line: a weapon with the same moves, a piece of the same armor
+## type and slot.
+func _in_tier(s: FighterStats, tier: int) -> FighterStats:
+	for key in ["weapon", "off_hand", "weapon_2", "off_hand_2"]:
+		var w: WeaponData = s.get(key)
+		for other in CATALOG.weapons:
+			if w and other.tier == tier and other.light_attack == w.light_attack:
+				s.set(key, other)
+	for key in ["helm", "gloves", "chest", "pants"]:
+		var piece: ArmorData = s.get(key)
+		for other in CATALOG.armor:
+			if piece and other.tier == tier and other.armor_type == piece.armor_type and other.slot == piece.slot:
+				s.set(key, other)
+	return s
 
 
 func _moves() -> void:

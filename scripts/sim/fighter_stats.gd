@@ -311,43 +311,46 @@ func meets_requirement(piece: ArmorData) -> bool:
 	return true
 
 
-func total_defense() -> int:
+## Defense from the armor worn (Plate and its hybrids). This and the other
+## armor totals below grow with the wearer's stats (ArmorData.scaling),
+## counted by `rules` (the default StatRules without one).
+func total_defense(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
-		total += piece.defense
+		total += piece.scaled(piece.defense, self, rules)
 	return total
 
 
 ## Max Barrier from the armor worn (Arcane and its hybrids).
-func max_barrier() -> int:
+func max_barrier(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
-		total += piece.barrier
+		total += piece.scaled(piece.barrier, self, rules)
 	return total
 
 
 ## Glancing Blows percent from the armor worn (Duelist and its hybrids).
-func glancing_percent() -> int:
+func glancing_percent(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
-		total += piece.glancing_percent
+		total += piece.scaled(piece.glancing_percent, self, rules)
 	return total
 
 
 ## Max Health the armor worn adds (Vestments and its hybrids).
-func armor_health() -> int:
+func armor_health(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
-		total += piece.health
+		total += piece.scaled(piece.health, self, rules)
 	return total
 
 
 ## Health regeneration, in thousandths of Health per second: the fighter's
 ## own plus what the armor worn adds.
-func health_regen_milli() -> int:
+func health_regen_milli(rules: StatRules = null) -> int:
 	var total := health_regen_per_second * 1000
 	for piece in active_armor():
-		total += piece.health_regen_milli
+		total += piece.scaled(piece.health_regen_milli, self, rules)
 	return total
 
 
