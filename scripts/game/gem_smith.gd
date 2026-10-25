@@ -643,8 +643,6 @@ func _gems_list() -> Button:
 			first = t
 	if grid == null:
 		_small(_list, "The pouch has no gems. They come from the chests at the end of dungeons.")
-	_small(_detail, "Jewels in the pouch (for gear levels, at the Celestial Jeweler):")
-	_jewel_tiles(_detail)
 	return first
 
 

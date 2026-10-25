@@ -91,7 +91,7 @@ func _upgrade_list() -> Button:
 
 
 func _upgrade_detail() -> void:
-	_small(_detail, "Jewels in the pouch:")
+	_small(_detail, "Jewels in the Armory:")
 	_jewel_tiles(_detail)
 	if selected == null or selected not in all_pieces():
 		selected = null
@@ -113,7 +113,7 @@ func _upgrade_detail() -> void:
 	_detail.add_child(cost)
 	cost.add_child(next_jewel)
 	var cost_label := Label.new()
-	cost_label.text = "+%d takes 1 %s (%d in the pouch)" % [piece.gear_level + 1, JEWEL_NAMES[kind], account.jewels[kind]]
+	cost_label.text = "+%d takes 1 %s (%d in the Armory)" % [piece.gear_level + 1, JEWEL_NAMES[kind], account.jewels[kind]]
 	cost_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cost.add_child(cost_label)
 	var gauge := OddsGauge.new()
@@ -200,7 +200,7 @@ func _upgrade_why(r: GearUpgrade.Result) -> String:
 		GearUpgrade.Result.MAXED:
 			return "It is at the top gear level."
 		GearUpgrade.Result.NO_JEWEL:
-			return "No such jewel in the pouch."
+			return "No such jewel in the Armory."
 		GearUpgrade.Result.NO_EXTRA:
 			return "Not enough jewels for the extras."
 	return ""

@@ -83,6 +83,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Chests in the Online courtyard** and in co-op, **and friends taking from the kingdom chest there**: the kingdom chest is part of the player's own account (`user://account.json`), so online it only says to pick Kingdom; letting friends take from it needs the account's chests to live on the server (they do since 2026-10-25, as storage kept per account), and a Kingdom's own shared chest as a document of its own on the server, which is not built. (added 2026-10-25; the kingdom chest thread)
   **Status:** blocked · **Size:** M · **Waiting for:** Phases 3 to 6
+- [ ] **Release the server for the Armory and the bigger courtyard**: the vault migration (`AccountVault.tuck_spares`), the spot id `armory` and the new layout are server-side; web and server must go out together. Done only when Ricardo says "release the server". (added 2026-10-25, Armory thread)
+  **Status:** on request · **Size:** S · **Waiting for:** the user saying so
+- [ ] **Real-browser check of the bigger Online courtyard**: walk, duel and take the gate hall in two tabs against the server, looking for snap-backs now that the castle is 3140 x 1240 and the camera scrolls vertically (the headless tests pass). (added 2026-10-25, Armory thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Equal plain pieces in the Armory**: a plain (no gems, Normal) piece the character already wears can't also be taken from the Armory (they are the same shared resource); gems or a level make a piece its own copy. A small piece-identity change would fix it. (added 2026-10-25, Armory thread; design: [loot-drops.md](design/loot-drops.md#built-the-kingdom-chest))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **What gold buys** beyond Prime, Enchant and Salvage: crafting, upgrading gear, a blacksmith that crafts gear already seen. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** "a deep system, not designed" ([design/loot-drops.md](design/loot-drops.md)): does the blacksmith craft any gear seen (all tiers, which rarity)? What does it cost? Recommended: tier 1 and 2 only, Normal rarity, priced from the Prime and Enchant prices.
