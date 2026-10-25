@@ -219,8 +219,8 @@ func gate_rect(index: int) -> Rect2i:
 	return map.rect_to_px(map.features[index].rect)
 
 
-## A plate under a living player, or a lever a living player's attack reaches,
-## opens its gate for good.
+## A plate under a living player, or a lever a living player's attack or
+## projectile reaches, opens its gate for good.
 func _use_switches() -> void:
 	for i in switched:
 		var f: Dictionary = map.features[i]
@@ -238,11 +238,20 @@ func _use_switches() -> void:
 				var reach := theme.lever_reach_px
 				used = (fighter.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE)
 					and Vector2i(fighter.pos / CombatSim.UNITS_PER_PX).distance_squared_to(at) <= reach * reach)
+				used = used or _projectile_reaches(p, at, reach)
 			if used:
 				switched[i] = true
 				gates[f.gate] = true
 				events.append({"type": "gate_opened", "gate": f.gate, "switch": i, "kind": f.kind})
 				break
+
+
+## Whether a projectile fired by fighter `owner` is within `reach` pixels of `at`.
+func _projectile_reaches(owner: int, at: Vector2i, reach: int) -> bool:
+	for shot in sim.projectiles:
+		if shot.owner == owner and Vector2i(shot.pos / CombatSim.UNITS_PER_PX).distance_squared_to(at) <= reach * reach:
+			return true
+	return false
 
 
 ## Every monster that fell since the last tick gives its XP, shared by the

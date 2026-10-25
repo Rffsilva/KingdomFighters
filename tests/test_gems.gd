@@ -465,7 +465,7 @@ func _test_saving() -> void:
 		and again.pieces[0].item == HAMMER and again.pieces[0].rarity == 2, "chest pieces saved with gems")
 
 
-## The Gemsmith's menu: a test chest, taking a piece, setting gems, Prime and
+## The Gemsmith's menu: taking a piece, setting gems, Prime and
 ## Salvage with their warnings, combining, storing.
 ## What the gems on worn gear add up to, by where they work.
 const TrainingMenuScript := preload("res://scripts/game/training_menu.gd")
@@ -506,10 +506,10 @@ func _test_gemsmith_menu() -> void:
 	smith.open(roster, 0)
 	_check(smith.visible and smith.shop != null, "the Gemsmith opens")
 	smith.account.gold = 5000
-	# A test chest fills the account until a piece with slots turns up.
+	# Rolled chests fill the account until a piece with slots turns up.
 	var tries := 0
 	while smith.account.pieces.filter(func(p): return p.rarity > 0).is_empty() and tries < 60:
-		smith.open_test_chest()
+		_fill_chest(smith, 1)
 		tries += 1
 	var piece: LootItem = smith.account.pieces.filter(func(p): return p.rarity > 0)[0]
 	_check(smith.pieces().has(piece), "a piece with slots is listed")
@@ -599,3 +599,14 @@ func _test_gemsmith_menu() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ROSTER))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ACCOUNT))
 	_finish()
+
+
+var _fill_seed := 0
+
+
+## Rolls end chests into the Gemsmith's account chest.
+func _fill_chest(smith: GemSmith, count: int) -> void:
+	for i in count:
+		_fill_seed += 1
+		var loot := ChestRoller.roll(CHEST_CONFIG, POOL, 1, ChestConfig.Difficulty.EASY, smith.sheet.archetype, _fill_seed, 0)
+		smith.account.receive(loot, CHEST_CONFIG)

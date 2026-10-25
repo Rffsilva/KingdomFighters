@@ -85,7 +85,7 @@ func next_step_text(piece) -> String:
 func _upgrade_list() -> Button:
 	var list := all_pieces()
 	if list.is_empty():
-		_small(_list, "No gear yet. The Gemsmith opens a test chest, or keep the dungeon's chests.")
+		_small(_list, "No gear yet. Keep the dungeon's chests.")
 	return _piece_grid(_list, list, func(piece): return "%s\n%s\n%s" % [piece_title(piece), next_step_text(piece), _where(piece)],
 		func(piece): _select(piece))
 

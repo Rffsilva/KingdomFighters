@@ -26,6 +26,7 @@ const RANK_ONE := {&"grunt": "a Grunt", &"champion": "a Champion", &"elite": "an
 var theme_index := 0
 var level := 1
 var monster_level := 1
+var mode := ChestConfig.Difficulty.EASY
 var level_changed := false
 var party: Array[Dictionary] = []
 var can_start := true
@@ -41,6 +42,7 @@ var _note: Label
 var _start: Button
 var _theme_buttons: Array[Button] = []
 var _level_buttons: Array[Button] = []
+var _mode_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -89,6 +91,16 @@ func _ready() -> void:
 	_level_box = VBoxContainer.new()
 	_level_box.add_theme_constant_override("separation", 6)
 	left.add_child(_level_box)
+	left.add_child(_heading("Difficulty"))
+	var modes := HBoxContainer.new()
+	modes.add_theme_constant_override("separation", 6)
+	left.add_child(modes)
+	for m in DungeonRun.MODE_NAMES.size():
+		var open: bool = m in DungeonRun.OPEN_MODES
+		var b := _choice(modes, DungeonRun.MODE_NAMES[m] if open else "%s (soon)" % DungeonRun.MODE_NAMES[m],
+			func(): pick_mode(m))
+		b.disabled = not open
+		_mode_buttons.append(b)
 	left.add_child(_heading("Monster level"))
 	var stepper := HBoxContainer.new()
 	stepper.add_theme_constant_override("separation", 6)
@@ -207,6 +219,13 @@ func pick_theme(index: int) -> void:
 	_refresh(false)
 
 
+## Picks the difficulty; one that is not open yet is refused.
+func pick_mode(m: int) -> void:
+	if m in DungeonRun.OPEN_MODES:
+		mode = m
+		_refresh(false)
+
+
 func pick_level(number: int) -> void:
 	level = number
 	_refresh(false)
@@ -236,6 +255,7 @@ func _on_start() -> void:
 	for m in party:
 		members.append(m)
 	var run := DungeonRun.new(theme_picked(), level, DungeonRun.random_seed(), members, monster_level)
+	run.mode = mode
 	visible = false
 	descend.emit(run)
 
@@ -311,6 +331,8 @@ func _refresh(focus := true) -> void:
 	_title.text = "The Gatekeeper"
 	for t in _theme_buttons.size():
 		_theme_buttons[t].button_pressed = t == theme_index
+	for m in _mode_buttons.size():
+		_mode_buttons[m].button_pressed = m == mode
 	for l in _level_buttons.size():
 		var lvl := dungeon.level_data(l + 1)
 		_level_buttons[l].text = "Level %d   %s" % [l + 1, lvl.name if lvl else ""]

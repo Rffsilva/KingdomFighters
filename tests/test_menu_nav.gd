@@ -220,7 +220,9 @@ func _test_screens() -> void:
 	root.add_child(smith)
 	smith.open(roster, 0)
 	for i in 6:
-		smith.open_test_chest()
+		var loot := ChestRoller.roll(preload("res://data/loot/chest_config.tres"), preload("res://data/loot/gear_pool.tres"),
+			1, ChestConfig.Difficulty.EASY, smith.sheet.archetype, i + 1, 0)
+		smith.account.receive(loot, preload("res://data/loot/chest_config.tres"))
 	for tab in [GemSmith.Tab.GEAR, GemSmith.Tab.GEMS, GemSmith.Tab.CHEST]:
 		smith.show_tab(tab)
 		await process_frame
