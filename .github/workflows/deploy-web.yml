@@ -1,16 +1,22 @@
 # Builds the web version of the game and tests it on every push to main, but
-# publishes it to GitHub Pages only from the `live` branch (the
-# deploy-new-development skill moves it up to main) or by hand, so a row of
-# merges doesn't queue a row of deploys. A red test, no deploy. The tests run in
-# 4 parallel shards beside the export; `live` skips them, since the same commit
-# already passed them on main.
+# publishes it to GitHub Pages only when `release-web.yml` dispatches it for the
+# commit `live` was moved to (the deploy-new-development skill moves it up to
+# main) or by hand, so a row of merges doesn't queue a row of deploys. A red
+# test, no deploy. The tests run in 4 parallel shards beside the export; a
+# dispatch for a `sha` skips them, since that commit already passed on main.
+# The deploy always runs from main: the github-pages environment only accepts
+# deployments from main, so a run from `live` itself was refused.
 name: Deploy web build
 
 on:
   push:
-    branches: [main, live]
+    branches: [main]
   workflow_dispatch:
     inputs:
+      sha:
+        description: Commit to build and publish (default, the head of main)
+        type: string
+        default: ''
       skip_tests:
         description: Publish without running the tests (a red test is known and a release can't wait)
         type: boolean
@@ -34,7 +40,7 @@ env:
 jobs:
   test:
     # The same commit already passed on main, so a deploy of live skips them.
-    if: github.ref != 'refs/heads/live' && !inputs.skip_tests
+    if: github.event_name == 'push' || (!inputs.skip_tests && !inputs.sha)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -62,6 +68,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.sha || github.sha }}
 
       - uses: ./.github/actions/setup-godot
 
@@ -81,11 +89,11 @@ jobs:
 
   deploy:
     needs: [test, build]
-    # Tests skipped (live) or green; the build green; only live or a manual run publishes.
+    # Tests skipped or green; the build green; only a dispatch (from live or by hand) publishes.
     if: >-
       ${{ !cancelled() && needs.build.result == 'success'
       && (needs.test.result == 'success' || needs.test.result == 'skipped')
-      && (github.ref == 'refs/heads/live' || github.event_name == 'workflow_dispatch') }}
+      && github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
