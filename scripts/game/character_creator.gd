@@ -104,6 +104,9 @@ var _back_button: Button
 var _next_button: Button
 var _name_edit: LineEdit
 var _detail: Label
+var _hint: Label
+## Whether the last input came from a gamepad (else keyboard or pointer).
+var _pad_input := false
 var _drag := 0.0
 ## The tiles of the step shown: each {part, buttons, header, title, names}.
 var _rows: Array[Dictionary] = []
@@ -173,6 +176,8 @@ func _build() -> void:
 	_stage = VBoxContainer.new()
 	_stage.add_theme_constant_override("separation", 8)
 	_main.add_child(_stage)
+	# The Turn buttons are a zone beside the options, so left and right cross to them.
+	MenuNav.mark_zone(_stage)
 	_preview = Panel.new()
 	_preview.clip_contents = true
 	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -209,14 +214,20 @@ func _build() -> void:
 	_back_button.custom_minimum_size = Vector2(220, 48)
 	_back_button.pressed.connect(back)
 	footer.add_child(_back_button)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer.add_child(gap)
+	_hint = Label.new()
+	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.add_theme_font_size_override("font_size", 15)
+	footer.add_child(_hint)
 	_next_button = Button.new()
 	_next_button.custom_minimum_size = Vector2(220, 48)
 	_next_button.pressed.connect(next)
 	footer.add_child(_next_button)
 	get_viewport().size_changed.connect(_fit_layout)
+	_pad_input = not Input.get_connected_joypads().is_empty()
+	_update_hint()
 	_fit_layout()
 
 
@@ -229,7 +240,7 @@ func _turn_row() -> Control:
 	left.text = "<"
 	left.custom_minimum_size = Vector2(64, 48)
 	left.tooltip_text = "Turn left"
-	left.focus_mode = Control.FOCUS_NONE
+	left.focus_mode = Control.FOCUS_ALL
 	left.pressed.connect(func(): turn(-1))
 	row.add_child(left)
 	var label := Label.new()
@@ -244,7 +255,7 @@ func _turn_row() -> Control:
 	right.text = ">"
 	right.custom_minimum_size = Vector2(64, 48)
 	right.tooltip_text = "Turn right"
-	right.focus_mode = Control.FOCUS_NONE
+	right.focus_mode = Control.FOCUS_ALL
 	right.pressed.connect(func(): turn(1))
 	row.add_child(right)
 	return row
@@ -271,6 +282,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		back()
 		return
+	var from_pad: bool = event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5)
+	if from_pad != _pad_input and (from_pad or event is InputEventKey or event is InputEventMouseButton):
+		_pad_input = from_pad
+		_update_hint()
 	var typing := get_viewport().gui_get_focus_owner() is LineEdit
 	if event is InputEventJoypadButton and event.pressed:
 		if event.button_index == JOY_BUTTON_LEFT_SHOULDER:
@@ -286,6 +301,16 @@ func _input(event: InputEvent) -> void:
 			turn(-1)
 		elif not typing and event.physical_keycode == KEY_E:
 			turn(1)
+
+
+## The controls line at the bottom, for the gamepad or the keyboard in use.
+func _update_hint() -> void:
+	if _pad_input:
+		_hint.text = "D-pad / stick: move   %s: pick   %s: back   %s / %s: turn the model" % [
+			Gamepads.button_name(JOY_BUTTON_A), Gamepads.button_name(JOY_BUTTON_B),
+			Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER), Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)]
+	else:
+		_hint.text = "Arrows / WASD: move   Enter: pick   Esc: back   Q / E: turn the model   PgUp / PgDn: step"
 
 
 # --- Steps ---
@@ -728,6 +753,7 @@ class Swatch extends Button:
 		focus.set_border_width_all(3)
 		focus.set_corner_radius_all(3)
 		add_theme_stylebox_override("focus", focus)
+		_init_focus_redraw()
 
 	func _draw() -> void:
 		var kingdom: ArtStyle = load("res://art/style/kingdom.tres")
@@ -738,6 +764,12 @@ class Swatch extends Button:
 		draw_rect(inner, kingdom.ink, false, 2.0)
 		if chosen:
 			draw_rect(Rect2(Vector2.ZERO, size).grow(-1), kingdom.grace, false, 3.0)
+		if has_focus():
+			FocusRing.draw_on(self, Rect2(Vector2.ZERO, size))
+
+	func _init_focus_redraw() -> void:
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
 
 
 ## A head to pick: a tile that draws the character's head with one choice.
@@ -768,7 +800,11 @@ class HeadTile extends Button:
 		rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rim.draw.connect(func():
 			rim.draw_rect(Rect2(Vector2.ZERO, rim.size).grow(-1), kingdom.grace if chosen else kingdom.stone_light,
-				false, 3.0 if chosen else 2.0))
+				false, 3.0 if chosen else 2.0)
+			if has_focus():
+				FocusRing.draw_on(rim, Rect2(Vector2.ZERO, rim.size)))
+		focus_entered.connect(rim.queue_redraw)
+		focus_exited.connect(rim.queue_redraw)
 		add_child(rim)
 
 	func redraw() -> void:

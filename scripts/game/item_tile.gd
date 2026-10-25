@@ -23,6 +23,17 @@ func _init(side := 72) -> void:
 	icon_view = ItemIcon.new()
 	icon_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(icon_view)
+	# The icon fills the tile and would cover the focus border, so the ring is
+	# drawn by a layer above it.
+	var ring := Control.new()
+	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.draw.connect(func():
+		if has_focus():
+			FocusRing.draw_on(ring, Rect2(Vector2.ZERO, ring.size)))
+	focus_entered.connect(ring.queue_redraw)
+	focus_exited.connect(ring.queue_redraw)
+	add_child(ring)
 	mouse_entered.connect(grab_focus)
 
 
