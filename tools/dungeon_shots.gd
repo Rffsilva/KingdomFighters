@@ -8,7 +8,7 @@ extends SceneTree
 ## chest_warn: its full-chest warning (full=1 fills the account chest);
 ## arena: the Arena's menu; arena_fight: a duel (rival=<level> preset=<n>); chest_loot: the chest broken open; levelup: the level-up page the run's XP
 ## opens (xp=1800);
-## kingdom_chest: the character at the kingdom chest; armory: the character by the Armory; armory_menu: its menu with some pieces;
+## kingdom_bank: the character at the Kingdom Bank; armory: the character by the Armory; armory_menu: its menu with some pieces;
 ## jeweler: the character at the Celestial Jeweler's counter; jeweler_menu: his
 ## menu open; trainer: the character at the Trainer's rack; trainer_menu: his
 ## page (levelup: the level page after Level up; reset: Reset points).
@@ -58,8 +58,8 @@ func _initialize() -> void:
 			full.pieces.append(LootItem.new(pool.entries[0].weapons[0], 0, &"barbarian"))
 		AccountStore.save(full, ACCOUNT)
 	get_root().size = Vector2i(1280, 720)
-	if _mode == "kingdom_chest" or _mode == "armory" or _mode == "armory_menu":
-		Courtyard.arrive_at = &"kingdom_chest" if _mode == "kingdom_chest" else &"armory"
+	if _mode == "kingdom_bank" or _mode == "armory" or _mode == "armory_menu":
+		Courtyard.arrive_at = &"kingdom_bank" if _mode == "kingdom_bank" else &"armory"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
 	elif _mode == "jeweler" or _mode == "jeweler_menu":
 		Courtyard.arrive_at = &"jeweler"
@@ -87,7 +87,7 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
-	if _mode == "kingdom_chest" and _frames == 3:
+	if _mode == "kingdom_bank" and _frames == 3:
 		# Step aside so the chest shows.
 		_scene.sim.fighters[0].pos = Vector2i(20, 620) * CombatSim.UNITS_PER_PX
 	if _mode == "armory" and _frames == 3:

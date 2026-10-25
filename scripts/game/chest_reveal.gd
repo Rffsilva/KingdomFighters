@@ -88,7 +88,7 @@ func ask(account: AccountChest) -> void:
 	_title.text = "Your chest"
 	visible = true
 	var free := account.free_slots(CHEST_CONFIG)
-	_text("Your Armory has %d free place%s left. A piece that does not fit when you break the chest is sold for gold on the spot. Make room first by moving pieces to the kingdom chest to keep everything." % [
+	_text("Your Armory has %d free place%s left. A piece that does not fit when you break the chest is sold for gold on the spot. Make room first by moving pieces to the Kingdom Bank to keep everything." % [
 		free, "" if free == 1 else "s"], STYLE.grace_pale)
 	var go := _button("Break the chest", func(): broken.emit())
 	_button("Not yet", func(): close())

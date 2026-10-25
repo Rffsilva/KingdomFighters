@@ -125,6 +125,17 @@ func refresh() -> void:
 		_pull()
 
 
+## Asks the server something on the account's behalf (the Kingdom Bank): the
+## sign-in token goes along. `done` gets the answer, or {"ok": false, "error":
+## "unreachable"} when there is no sign-in.
+func request(op: Dictionary, done: Callable) -> void:
+	if not signed_in or _client == null:
+		done.call({"ok": false, "error": "unreachable"})
+		return
+	op["token"] = token
+	_client.request(op, done)
+
+
 func _pull() -> void:
 	_poll = 0.0
 	_busy = true

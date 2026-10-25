@@ -17,6 +17,8 @@ signal membership_ended(kingdom: String, account_id: int)
 ## An account was disabled.
 signal account_disabled(account_id: int)
 
+const BANK_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+
 var rules: ServerRules
 var accounts: AccountBook
 var kingdoms: KingdomBook
@@ -27,6 +29,8 @@ var is_online: Callable = func(_account: int, _kingdom: String) -> bool: return 
 var mailer: Mailer = Mailer.new()
 ## Vaults read so far, by account id.
 var _vaults := {}
+## Kingdom banks read so far, by Kingdom code.
+var _banks := {}
 ## Wrong passwords so far, by email: {count, until}.
 var _failures := {}
 ## Wrong passwords so far, by network address: {count, until}.
@@ -84,6 +88,63 @@ func grant(account_id: int, change: Callable) -> Variant:
 	current.rev = int(current.rev) + 1
 	store.write("vault_%d" % account_id, current)
 	return answer
+
+
+## A Kingdom's bank (docs/design/loot-drops.md, the Kingdom Bank): {"pieces":
+## [...]}, the same piece dictionaries as the account chest's, read once and
+## kept. Every member of the Kingdom can put in and take out, and the server
+## is the only one who moves a piece, so two members can't take the same one.
+func bank(code: String) -> Dictionary:
+	if not _banks.has(code):
+		var saved := store.read("bank_%s" % code)
+		_banks[code] = saved if saved.get("pieces") is Array else {"pieces": []}
+	return _banks[code]
+
+
+## A member puts a piece of their Armory (the vault's chest) in the bank
+## (`putting`), or takes one out into their Armory. `piece` is what the client
+## believes is there; it moves only if an equal piece is, so a client that is
+## behind is refused ("not_found") and syncs its vault first. Answers {"ok":
+## true, "pieces": the bank} or an error: forbidden (not a member), invalid,
+## not_found, bank_full or armory_full.
+func bank_move(code: String, account_id: int, putting: bool, piece: Variant) -> Dictionary:
+	if kingdoms.role_of(code, account_id) == "":
+		return fail("forbidden")
+	var wanted := _clean_piece(piece)
+	if wanted.is_empty():
+		return fail("invalid")
+	var held: Array = bank(code).pieces
+	var armory: Array = _vault(account_id).chest.get("pieces", [])
+	var from: Array = armory if putting else held
+	var to: Array = held if putting else armory
+	var at := _find_piece(from, wanted)
+	if at < 0:
+		return fail("not_found")
+	if to.size() >= (BANK_CONFIG.kingdom_capacity if putting else BANK_CONFIG.armory_capacity):
+		return fail("bank_full" if putting else "armory_full")
+	grant(account_id, func(vault: Dictionary):
+		vault.chest["pieces"] = armory
+		to.append(from[at])
+		from.remove_at(at))
+	store.write("bank_%s" % code, bank(code))
+	return {"ok": true, "pieces": held}
+
+
+## A piece as the vault keeps it (what loads into a LootItem), or {}.
+static func _clean_piece(piece: Variant) -> Dictionary:
+	if not piece is Dictionary:
+		return {}
+	var loaded: Array[LootItem] = []
+	AccountStore._pieces_from_array([piece], loaded)
+	return AccountStore._pieces_to_array(loaded)[0] if not loaded.is_empty() else {}
+
+
+static func _find_piece(list: Array, wanted: Dictionary) -> int:
+	var key := JSON.stringify(wanted, "", true)
+	for k in list.size():
+		if list[k] is Dictionary and JSON.stringify(list[k], "", true) == key:
+			return k
+	return -1
 
 
 func _save() -> void:
@@ -359,6 +420,12 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			current.rev = int(current.rev) + 1
 			store.write("vault_%d" % id, current)
 			return {"ok": true, "rev": current.rev}
+		"bank_get":
+			if kingdoms.role_of(code, id) == "":
+				return fail("forbidden")
+			return {"ok": true, "pieces": bank(code).pieces}
+		"bank_put", "bank_take":
+			return bank_move(code, id, name == "bank_put", op.get("piece"))
 		"send_confirmation":
 			if not mailer.enabled():
 				return fail("no_mail")

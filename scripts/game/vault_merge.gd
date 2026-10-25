@@ -130,7 +130,7 @@ static func describe(entry: Dictionary) -> String:
 static func describe_chest(d: Dictionary) -> String:
 	var chest := AccountChest.new()
 	AccountStore.from_dict(d, chest)
-	return "%d pieces, %d kingdom chest pieces, %d gold" % [chest.pieces.size(), chest.kingdom.size(), chest.gold]
+	return "%d pieces, %d Kingdom Bank pieces, %d gold" % [chest.pieces.size(), chest.kingdom.size(), chest.gold]
 
 
 ## "Saved 2026-10-25 14:02 UTC", or that the time is not known.

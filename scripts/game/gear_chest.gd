@@ -19,8 +19,8 @@ extends Control
 ## closes. Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
 signal closed
-## The Kingdom chest button was pressed: the courtyard swaps this menu for the
-## kingdom chest's (it moves pieces between the Armory and the kingdom chest)
+## The Kingdom Bank button was pressed: the courtyard swaps this menu for the
+## Kingdom Bank's (it moves pieces between the Armory and the Kingdom Bank)
 ## and brings this one back when that closes.
 signal kingdom_requested
 
@@ -110,7 +110,7 @@ func _ready() -> void:
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(150, 40)
 		_tabs.append(b)
-	_button(header, "Kingdom chest", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(150, 40)
+	_button(header, "Kingdom Bank", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(150, 40)
 	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), close).custom_minimum_size = \
 		Vector2(190, 40)
 	var row := HBoxContainer.new()

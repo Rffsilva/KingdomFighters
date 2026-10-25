@@ -91,14 +91,15 @@ extends Resource
 ## server walls don't list him).
 @export var helper := Rect2i(-330, -300, 60, 24)
 
-## The kingdom chest, east of the Celestial Jeweler's counter: a big chest
-## shared by all the account's characters (kingdom_chest.gd).
-@export var kingdom_chest := Rect2i(120, 468, 76, 40)
+## The Kingdom Bank (2026-10-25, it was the kingdom chest), east of the
+## Celestial Jeweler's counter: a stone strongroom, the Kingdom's storage as
+## the Armory is the account's (kingdom_bank.gd). Solid.
+@export var kingdom_bank := Rect2i(100, 430, 170, 80)
 
 ## The Armory (2026-10-25, the gear chest before it): a timber pavilion with
 ## a weapon rack, an armor stand and the account's chest, west of the
 ## Gemsmith's counter. It is solid. Its menu is the Equipment and Skills
-## screen (gear_chest.gd); the kingdom chest is a different chest.
+## screen (gear_chest.gd); it is the account's, the Kingdom Bank is the Kingdom's.
 @export var armory := Rect2i(-660, 430, 150, 90)
 
 ## The well in the middle of the courtyard.
@@ -110,7 +111,7 @@ extends Resource
 @export var spawn_armory := Vector2i(-585, 400)
 @export var spawn_gemsmith := Vector2i(-254, 488)
 @export var spawn_jeweler := Vector2i(-24, 488)
-@export var spawn_kingdom_chest := Vector2i(158, 536)
+@export var spawn_kingdom_bank := Vector2i(185, 538)
 @export var spawn_trainer := Vector2i(-812, 530)
 @export var spawn_helper := Vector2i(-300, -250)
 
@@ -132,7 +133,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"armory", "name": "Armory", "area": armory.grow(reach / 2)},
 		{"id": &"gemsmith", "name": "Gemsmith", "area": gemsmith.grow(reach / 2)},
 		{"id": &"jeweler", "name": "Celestial Jeweler", "area": jeweler.grow(reach / 2)},
-		{"id": &"kingdom_chest", "name": "Kingdom chest", "area": kingdom_chest.grow(reach / 2)},
+		{"id": &"kingdom_bank", "name": "Kingdom Bank", "area": kingdom_bank.grow(reach / 2)},
 		{"id": &"trainer", "name": "Trainer", "area": trainer.grow(reach / 2)},
 		{"id": &"helper", "name": "Helper", "area": helper.grow(reach / 2)},
 	]
@@ -204,7 +205,7 @@ func east_wall() -> Rect2i:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [keep_wall, stands, armory, gemsmith, jeweler, kingdom_chest, trainer, well, east_wall(), castle_wall, hall_north(),
+	var out: Array[Rect2i] = [keep_wall, stands, armory, gemsmith, jeweler, kingdom_bank, trainer, well, east_wall(), castle_wall, hall_north(),
 		hall_south(), gatekeeper]
 	out.append_array(fence())
 	out.append_array(duel_fence())
