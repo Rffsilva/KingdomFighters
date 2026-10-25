@@ -445,7 +445,7 @@ func _on_chest_kingdom_requested() -> void:
 	_chest_to_kingdom = true
 	chest.visible = false
 	kingdom_chest.open(roster, CharactersScreen.courtyard_slot)
-	kingdom_chest.show_tab(KingdomChest.Side.CHARACTER)
+	kingdom_chest.show_tab(int(KingdomChest.Side.CHARACTER))
 
 
 ## Back from the chest: the character wears what was picked, by the chest.
