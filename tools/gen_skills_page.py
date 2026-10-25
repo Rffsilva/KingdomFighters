@@ -23,7 +23,7 @@ GROUPS = [
     ("Armor and dungeons", "Wearable gear and procedurally generated maps.",
      ["create-armor", "create-dungeon"]),
     ("Project workflow", "Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.",
-     ["add-anything", "todo-on-close", "todo-ready", "next-steps"]),
+     ["add-anything", "todo-on-close", "todo-ready", "next-steps", "deploy-new-development"]),
 ]
 WEAPON_RE = re.compile(r"^Create a new (?P<weapon>[^()]+?) for Kingdom Fighters \((?P<arch>[^,;]+), (?P<stats>[^;]+); (?P<types>[^;]+); (?P<hands>[^)]+)\)")
 WHEN_RE = re.compile(r"(?:(?<=[.)])\s+|^)(Use (?:this|it|whenever|when)\b.*)$", re.S)
