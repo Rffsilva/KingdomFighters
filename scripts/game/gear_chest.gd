@@ -368,14 +368,13 @@ static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Arr
 
 
 ## The Armory's pieces as wearable copies, remembering which piece each is. A
-## plain piece the character already has is left out (it is the same shared
-## resource).
+## plain piece the character already wears stays: it is a second copy.
 func _armory_copies() -> Array:
 	_armory_items.clear()
 	var out := []
 	for piece in account.pieces:
 		var item := piece.to_instance()
-		if item in sheet.owned or _armory_items.has(item):
+		if _armory_items.has(item):
 			continue
 		_armory_items[item] = piece
 		out.append(item)
@@ -523,7 +522,7 @@ func equip(k: int, item) -> bool:
 		return false
 	if k >= HANDS and not fits(item, k - HANDS):
 		return false
-	if item != null and item not in sheet.owned and not _armory_items.has(item):
+	if item != null:
 		_armory_copies()
 	var from_armory: LootItem = _armory_items.get(item) if item != null else null
 	var weapons := sheet.weapons.duplicate()
@@ -546,10 +545,10 @@ func equip(k: int, item) -> bool:
 		sheet.armor[k - HANDS] = item
 	# What the character no longer wears goes back to the Armory, which must
 	# have the room (the piece just taken out of it left one).
+	var spares := AccountChest.spares(sheet)
 	var left: Array[LootItem] = []
-	for owned in sheet.owned:
-		if not AccountChest.is_worn_by(sheet, owned):
-			left.append(LootItem.from_instance(owned, sheet.archetype))
+	for owned in spares:
+		left.append(LootItem.from_instance(owned, sheet.archetype))
 	var room := account.free_slots(CHEST_CONFIG) + (1 if from_armory != null else 0)
 	if left.size() > room:
 		sheet.weapons = weapons
@@ -560,9 +559,8 @@ func equip(k: int, item) -> bool:
 		return false
 	if from_armory != null:
 		account.pieces.erase(from_armory)
-	for owned in sheet.owned.duplicate():
-		if not AccountChest.is_worn_by(sheet, owned):
-			sheet.owned.erase(owned)
+	for owned in spares:
+		sheet.owned.erase(owned)
 	account.pieces.append_array(left)
 	_save()
 	if visible:

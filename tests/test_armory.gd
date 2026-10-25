@@ -19,6 +19,7 @@ var _failures: Array[String] = []
 
 func _init() -> void:
 	await _test_equip_from_armory()
+	await _test_equal_plain_pieces()
 	_test_full_armory_refuses()
 	_test_shared_between_characters()
 	_test_vault_migration()
@@ -86,6 +87,33 @@ func _test_equip_from_armory() -> void:
 			"the piece it replaced went back in")
 		_check(AccountStore.load_saved(TEST_ACCOUNT).pieces.size() == 1, "and the Armory is saved")
 		_check(c.owned.size() == 6, "the character owns only what it wears")
+	menu.queue_free()
+
+
+## A plain piece the character wears and an equal one in the Armory are two
+## copies: both can be worn, and taking one off sends one copy back.
+func _test_equal_plain_pieces() -> void:
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	var c := _fighter("Twin")
+	c.stats[0] = 100
+	c.stats[6] = 100
+	roster.slots[0] = c
+	var menu = await _menu(roster)
+	menu.account.pieces.clear()
+	var ring: int = GearChest.HANDS + int(ArmorData.Slot.HELM)
+	var helm := _armor(ArmorData.Slot.HELM, 1)
+	c.owned.erase(c.armor[ArmorData.Slot.HELM])
+	c.armor[ArmorData.Slot.HELM] = helm
+	c.owned.append(helm)
+	menu.account.pieces.append(LootItem.new(helm, 0, &"barbarian"))
+	var listed: Array = GearChest.choices(ring, c, menu._armory_copies())
+	_check(helm in listed and menu._armory_items.has(helm), "the Armory's equal plain piece is listed")
+	_check(AccountChest.spares(c).is_empty(), "a worn piece is not a spare")
+	_check(menu.equip(ring, helm), "taking the Armory's copy works")
+	_check(menu.account.pieces.size() == 1 and c.owned.count(helm) == 1, "re-picking the worn piece loses no copy")
+	c.owned.append(helm)
+	_check(AccountChest.spares(c).size() == 1, "a second equal copy owned is a spare (as the Armory's copy taken for another slot)")
+	_check(AccountChest.worn_count(c, helm) == 1, "one slot wears it")
 	menu.queue_free()
 
 

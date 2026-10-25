@@ -67,15 +67,35 @@ static func is_worn_by(sheet: CharacterSheet, item) -> bool:
 	return (item is WeaponData and item in sheet.weapons) or (item is ArmorData and item in sheet.armor)
 
 
+## How many slots of `sheet` wear `item`.
+static func worn_count(sheet: CharacterSheet, item) -> int:
+	if item is WeaponData:
+		return sheet.weapons.count(item)
+	return sheet.armor.count(item) if item is ArmorData else 0
+
+
+## What `sheet` owns beyond what it wears: each worn slot accounts for one
+## copy, so two equal plain pieces are two (one worn, one spare).
+static func spares(sheet: CharacterSheet) -> Array:
+	var out := []
+	var left := {}
+	for item in sheet.owned:
+		if not left.has(item):
+			left[item] = worn_count(sheet, item)
+		if left[item] > 0:
+			left[item] -= 1
+		else:
+			out.append(item)
+	return out
+
+
 ## Moves what `sheet` owns but doesn't wear into the Armory. Saves from before
 ## the Armory (2026-10-25) kept a chest per character, which the Armory
 ## replaced: every piece is kept, even past the capacity (the Armory then
 ## takes nothing new until it is under it). Returns how many moved.
 func tuck_spares(sheet: CharacterSheet) -> int:
 	var moved := 0
-	for item in sheet.owned.duplicate():
-		if is_worn_by(sheet, item):
-			continue
+	for item in spares(sheet):
 		pieces.append(LootItem.from_instance(item, sheet.archetype))
 		sheet.owned.erase(item)
 		moved += 1

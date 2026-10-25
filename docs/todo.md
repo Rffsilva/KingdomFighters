@@ -90,8 +90,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** on request · **Size:** S · **Waiting for:** the user saying so
 - [ ] **Real-browser check of the bigger Online courtyard**: walk, duel and take the gate hall in two tabs against the server, looking for snap-backs now that the castle is 3140 x 1240 and the camera scrolls vertically (the headless tests pass). (added 2026-10-25, Armory thread)
   **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **Equal plain pieces in the Armory**: a plain (no gems, Normal) piece the character already wears can't also be taken from the Armory (they are the same shared resource); gems or a level make a piece its own copy. A small piece-identity change would fix it. (added 2026-10-25, Armory thread; design: [loot-drops.md](design/loot-drops.md#built-the-kingdom-chest))
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Equal plain pieces in the Armory** (built 2026-10-25): a plain piece the character wears and an equal one in the Armory are now two copies (`AccountChest.spares` counts worn slots against owned copies, `replace_item` changes one copy).
 - [ ] **What gold buys** beyond Prime, Enchant and Salvage: crafting, upgrading gear, a blacksmith that crafts gear already seen. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** "a deep system, not designed" ([design/loot-drops.md](design/loot-drops.md)): does the blacksmith craft any gear seen (all tiers, which rarity)? What does it cost? Recommended: tier 1 and 2 only, Normal rarity, priced from the Prime and Enchant prices.
