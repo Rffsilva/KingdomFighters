@@ -588,12 +588,15 @@ func _test_scene() -> void:
 	scene.outcome_ticks = DungeonScene.END_DELAY_TICKS + 1
 	scene.sim.fighters[0].pos = map.tile_to_px(scene.runner.chest_feature(0).tile) * U
 	var xp_before: int = scene.xp_banked
+	var owned_before: int = scene.character.owned.size()
 	_check(not scene._use_after_end(), "Use by the chest does not leave")
 	_check(scene.runner.chest_opened[0] and scene.chest_loot != null, "...the chest is open")
 	_check(scene.reveal.visible, "...and the loot is shown")
 	var account := AccountStore.load_saved(TEST_ACCOUNT)
-	_check(account.pieces.size() + scene.chest_result.sold.size() == scene.chest_loot.gear.size(),
-		"the gear went to the account chest (or was sold)")
+	_check(scene.character.owned.size() - owned_before + account.pieces.size() + scene.chest_result.sold.size() == scene.chest_loot.gear.size(),
+		"the gear went to the character's own chest (or spilled to the account chest, or was sold)")
+	_check(scene.character.owned.size() - owned_before == scene.chest_loot.gear.size() - scene.chest_result.sold.size() - account.pieces.size(),
+		"...the character's chest first")
 	_check(account.gold >= 37 + scene.chest_loot.gold, "...with the gold")
 	_check(scene.xp_banked > xp_before, "...and the chest's XP went to the character")
 	var pieces := account.pieces.size()
