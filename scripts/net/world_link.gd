@@ -363,7 +363,7 @@ func send_descent_state(to: int, text: String) -> void:
 		if is_host:
 			_pass_state(to, k, pieces.size(), pieces[k])
 		else:
-			transport.send("", "ctl", "T|%d|%d|%d|%s" % [to, k, pieces.size(), pieces[k]])
+			transport.send("", "ctl", "t|%d|%d|%d|%s" % [to, k, pieces.size(), pieces[k]])
 
 
 ## Guest: writes to the game server itself (the referee of the descent, the
@@ -602,7 +602,7 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 				"mode": int(f[4]), "daily": f[5] == "1"})
 	elif channel == "ctl" and text.begins_with("I|"):
 		_join_run(id, int(text.substr(2)))
-	elif channel == "ctl" and text.begins_with("T|"):
+	elif channel == "ctl" and text.begins_with("t|"):
 		var t := text.split("|", true, 4)
 		if t.size() == 5:
 			_pass_state(int(t[1]), int(t[2]), int(t[3]), t[4])
@@ -689,12 +689,12 @@ func _guest_gets(channel: String, text: String) -> void:
 			if a.size() >= 6:
 				delving[int(a[3])] = true
 				descent_joined.emit(int(a[1]), int(a[2]), int(a[3]), int(a[4]), int(a[5]))
-		"C":
+		"c":
 			var c := text.split("|")
 			if c.size() >= 4:
 				delving.erase(int(c[3]))
 				descent_join_cancelled.emit(int(c[1]), int(c[2]), int(c[3]))
-		"T":
+		"t":
 			var t := text.split("|", true, 3)
 			if t.size() == 4:
 				descent_state.emit(int(t[1]), int(t[2]), t[3])
@@ -1039,7 +1039,7 @@ func _leave_descent(id: int) -> void:
 		var joining: Dictionary = _runs[run].joining
 		if not joining.is_empty() and joining.id == id:
 			_runs[run].joining = {}
-			_to_all("C|%d|%d|%d" % [run, joining.seat, id])
+			_to_all("c|%d|%d|%d" % [run, joining.seat, id])
 			descent_join_cancelled.emit(run, joining.seat, id)
 		if seats.all(func(x): return x < 0):
 			_runs.erase(run)
@@ -1133,7 +1133,7 @@ func _cancel_join(run: int) -> void:
 	_run_of.erase(joining.id)
 	_frames.erase(joining.id)
 	delving.erase(joining.id)
-	_to_all("C|%d|%d|%d" % [run, joining.seat, joining.id])
+	_to_all("c|%d|%d|%d" % [run, joining.seat, joining.id])
 	descent_join_cancelled.emit(run, joining.seat, joining.id)
 	_announce_run(run)
 
@@ -1145,7 +1145,7 @@ func _pass_state(to: int, index: int, count: int, text: String) -> void:
 		return
 	var peer := _peer_of(to)
 	if peer != "":
-		transport.send(peer, "ctl", "T|%d|%d|%s" % [index, count, text])
+		transport.send(peer, "ctl", "t|%d|%d|%s" % [index, count, text])
 
 
 ## Host: tells everybody about run `run` as it stands now.
