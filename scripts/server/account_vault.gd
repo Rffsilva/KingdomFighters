@@ -11,6 +11,7 @@ extends RefCounted
 ## dungeons run on it.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const XP: XpConfig = preload("res://data/xp_config.tres")
 ## The most a roster plus a chest may weigh, as JSON text.
 const MAX_BYTES := 600000
 
@@ -54,3 +55,88 @@ static func clean_chest(d: Dictionary) -> Dictionary:
 ## Whether the two documents are small enough to keep.
 static func fits(roster: Dictionary, chest: Dictionary) -> bool:
 	return JSON.stringify(roster).length() + JSON.stringify(chest).length() <= MAX_BYTES
+
+
+## All the XP a character has earned: the levels before this one, and what it
+## holds toward the next.
+static func total_xp(level: int, xp: int) -> int:
+	var top: int = rules().max_level
+	var total := xp
+	for l in range(1, clampi(level, 1, top)):
+		total += XpRules.xp_to_next(XP, l, top)
+	return total
+
+
+## The allowance as it stands at `now`: a vault's first one starts full, and
+## it refills with time up to its cap (a start above the cap is only spent).
+static func refilled(allow: Dictionary, server_rules: ServerRules, now: int) -> Dictionary:
+	if allow.is_empty():
+		return {"xp": server_rules.allow_xp_start, "gold": server_rules.allow_gold_start, "at": now}
+	var minutes := maxi(now - int(allow.get("at", now)), 0) / 60
+	var xp := int(allow.get("xp", 0))
+	var gold := int(allow.get("gold", 0))
+	if xp < server_rules.allow_xp_cap:
+		xp = mini(server_rules.allow_xp_cap, xp + minutes * server_rules.allow_xp_per_minute)
+	if gold < server_rules.allow_gold_cap:
+		gold = mini(server_rules.allow_gold_cap, gold + minutes * server_rules.allow_gold_per_minute)
+	return {"xp": xp, "gold": gold, "at": int(allow.get("at", now)) + minutes * 60}
+
+
+## What the server keeps of a cleaned roster: a character may hold only the XP
+## it had in the held vault plus what the allowance pays for (spent from
+## `allow`, which this changes). A character past it is cut back to the XP the
+## allowance reaches, its stat points to the levels handled, so a device can't
+## make itself a level 30 in one save. The XP the server itself granted is in
+## the held vault already; a character of another archetype in the slot starts
+## from nothing. Skills and gear are not checked here.
+static func limit_roster(held: Dictionary, roster: Dictionary, allow: Dictionary) -> Dictionary:
+	var held_slots: Array = held.get("slots", [])
+	var top: int = rules().max_level
+	var out := []
+	for k in roster.slots.size():
+		var entry: Variant = roster.slots[k]
+		if not entry is Dictionary:
+			out.append(entry)
+			continue
+		var sheet := CharacterSheet.from_dict(entry)
+		var base_level := 1
+		var base_xp := 0
+		if k < held_slots.size() and held_slots[k] is Dictionary:
+			var before := CharacterSheet.from_dict(held_slots[k])
+			if before.archetype == sheet.archetype:
+				base_level = before.level
+				base_xp = before.xp
+		var gained := total_xp(sheet.level, sheet.xp) - total_xp(base_level, base_xp)
+		if gained <= 0:
+			out.append(entry)
+		elif gained <= allow.xp:
+			allow.xp -= gained
+			out.append(entry)
+		else:
+			var reached := XpRules.add_xp(XP, base_level, base_xp, allow.xp, top)
+			allow.xp = 0
+			sheet.level = reached[0]
+			sheet.xp = reached[1]
+			sheet.picked_level = mini(sheet.picked(), sheet.level)
+			var spare := sheet.spent_points() - CharacterSheet.points_at(sheet.picked(), rules())
+			var s := sheet.stats.size() - 1
+			while spare > 0 and s >= 0:
+				var cut := mini(sheet.stats[s], spare)
+				sheet.stats[s] -= cut
+				spare -= cut
+				s -= 1
+			out.append(sheet.to_dict())
+	return {"slots": out}
+
+
+## The chest's gold may rise only by what the allowance pays for.
+static func limit_chest(held: Dictionary, chest: Dictionary, allow: Dictionary) -> Dictionary:
+	var rise := int(chest.get("gold", 0)) - int(held.get("gold", 0))
+	if rise <= 0:
+		return chest
+	if rise <= allow.gold:
+		allow.gold -= rise
+		return chest
+	chest["gold"] = int(held.get("gold", 0)) + allow.gold
+	allow.gold = 0
+	return chest
