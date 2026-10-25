@@ -141,7 +141,7 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int) -> voi
 	_text("Gold: " + gold, STYLE.grace)
 	var words := "Experience: +%d" % xp
 	if levels > 0:
-		words += "   Level up! %d new level%s to pick." % [levels, "" if levels == 1 else "s"]
+		words += "   Level up! %d new level%s: visit the Trainer." % [levels, "" if levels == 1 else "s"]
 	_text(words, STYLE.grace_pale)
 	var done := _button("Continue", func(): close())
 	(first if first else done).grab_focus()

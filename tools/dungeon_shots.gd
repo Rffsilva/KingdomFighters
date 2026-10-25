@@ -10,7 +10,8 @@ extends SceneTree
 ## opens (xp=1800);
 ## kingdom_chest: the character at the kingdom chest;
 ## jeweler: the character at the Celestial Jeweler's counter; jeweler_menu: his
-## menu open.
+## menu open; trainer: the character at the Trainer's rack; trainer_menu: his
+## page (levelup: the level page after Level up; reset: Reset points).
 
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -37,9 +38,9 @@ func _initialize() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
 	c.level = int(_args.get("hero", "10"))
-	if _mode == "jeweler_menu" or _mode.begins_with("chest") or _mode.begins_with("arena") or _mode == "levelup":
+	if _mode == "jeweler_menu" or _mode.begins_with("chest") or _mode.begins_with("arena") or _mode in ["levelup", "trainer_menu", "reset"]:
 		c.start_as(load("res://data/archetypes/%s.tres" % _args.get("archetype", "barbarian")))
-	if _mode == "levelup":
+	if _mode in ["levelup", "trainer_menu", "reset"]:
 		c.level = 1
 		c.gain_xp(int(_args.get("xp", "1800")), StatRules.new(), load("res://data/xp_config.tres"))
 	roster.slots[0] = c
@@ -66,8 +67,11 @@ func _initialize() -> void:
 	elif _mode == "arena" or _mode == "arena_fight":
 		load("res://scripts/game/arena.gd").roster_path = SAVE
 		_scene = load("res://scenes/arena.tscn").instantiate()
-	elif _mode == "levelup":
-		Screen.level_up_slot = 0
+	elif _mode == "trainer":
+		Courtyard.arrive_at = &"trainer"
+		_scene = load("res://scenes/courtyard.tscn").instantiate()
+	elif _mode in ["levelup", "trainer_menu", "reset"]:
+		Screen.trainer_slot = 0
 		_scene = Screen.new()
 		_scene.roster = CharacterRoster.new(SAVE)
 	elif _mode == "hall" or _mode == "gate":
@@ -86,6 +90,10 @@ func _process(_delta: float) -> bool:
 	if _mode == "kingdom_chest" and _frames == 3:
 		# Step aside so the chest shows.
 		_scene.sim.fighters[0].pos = Vector2i(-20, 340) * CombatSim.UNITS_PER_PX
+	if _mode == "levelup" and _frames == 3:
+		_scene._start_level(0)
+	if _mode == "reset" and _frames == 3:
+		_scene._start_respend(0)
 	if _mode == "gate" and _frames == 5:
 		_scene.use_spot(&"gatekeeper")
 	if _mode == "jeweler_menu" and _frames == 5:
