@@ -31,6 +31,10 @@ var theme: DungeonTheme
 var sim: CombatSim
 ## The players' fighters in the sim.
 var players: Array[int] = []
+## Whether each player's seat has someone in it. A seat with nobody (an online
+## descent has four seats, whoever isn't there yet or has left) is left out of
+## everything: the XP split, the rooms' locks, the switches, the spikes.
+var seated: Array[bool] = []
 ## Per room: {entered, locked, cleared, monsters (fighter indexes), doors (pixel rects)}.
 var rooms: Array[Dictionary] = []
 ## What happened this tick, for the view: {type: room_locked | room_cleared |
@@ -59,6 +63,9 @@ var _counted := {}
 var _spikes: Array[Dictionary] = []
 ## The soldiers bosses called, and how many calls so far (where they land).
 var _reinforcements: Array[int] = []
+## Reinforcement fighter -> the spawn dictionary its stats were made from (so a
+## newcomer to an online descent can rebuild them).
+var _made := {}
 var _called := 0
 ## Player fighter -> the tick spikes last hurt it.
 var _spiked_at := {}
@@ -90,6 +97,7 @@ func _init(dungeon: DungeonMap, dungeon_theme: DungeonTheme, game_sim: CombatSim
 			switched[i] = false
 	for i in players.size():
 		sim.fighters[players[i]].stats.team = PLAYER_TEAM
+		seated.append(true)
 		kill_xp.append(0)
 		chest_xp.append(0)
 		chest_opened.append(false)
@@ -108,7 +116,8 @@ func save() -> Dictionary:
 	return {"rooms": room_states, "finished": finished, "failed": failed, "gates": gates.duplicate(),
 		"switched": switched.duplicate(), "kill_xp": kill_xp.duplicate(), "kills": kills,
 		"spawn_of": _spawn_of.duplicate(), "counted": _counted.duplicate(),
-		"reinforcements": _reinforcements.duplicate(), "called": _called, "spiked_at": _spiked_at.duplicate()}
+		"reinforcements": _reinforcements.duplicate(), "made": _made.duplicate(), "called": _called,
+		"spiked_at": _spiked_at.duplicate(), "seated": seated.duplicate()}
 
 
 func load(state: Dictionary) -> void:
@@ -127,6 +136,8 @@ func load(state: Dictionary) -> void:
 	_spawn_of = state.spawn_of.duplicate()
 	_counted = state.counted.duplicate()
 	_reinforcements.assign(state.reinforcements)
+	_made = state.made.duplicate()
+	seated.assign(state.seated)
 	_called = state.called
 	_spiked_at = state.spiked_at.duplicate()
 	events.clear()
@@ -137,7 +148,7 @@ func checksum() -> int:
 	var parts: Array[String] = []
 	for r in rooms:
 		parts.append("%s%s%s%s" % [r.entered, r.locked, r.cleared, r.monsters])
-	return ("%s|%s|%s|%s|%s|%d|%d|%s" % [parts, finished, failed, gates, switched, kills, _called, kill_xp]).hash()
+	return ("%s|%s|%s|%s|%s|%d|%d|%s" % [parts, finished, failed, gates, switched, kills, _called, kill_xp]).hash() ^ ("%s" % [seated]).hash()
 
 
 ## The monsters of spawn `index` come into the room, asleep until it is entered.
@@ -183,6 +194,23 @@ func _tile_of(f: FighterState) -> Vector2i:
 	return (f.pos / CombatSim.UNITS_PER_PX - map.origin_px()) / map.tile_size
 
 
+## The fighters of the seats someone sits in.
+func seated_players() -> Array[int]:
+	var out: Array[int] = []
+	for i in players.size():
+		if seated[i]:
+			out.append(players[i])
+	return out
+
+
+## Someone sits in seat `slot` (their kills so far start from nothing), or the
+## seat is empty.
+func set_seated(slot: int, sits: bool) -> void:
+	seated[slot] = sits
+	if sits:
+		kill_xp[slot] = 0
+
+
 func _alive(index: int) -> bool:
 	var f := sim.fighters[index]
 	return f.status != FighterState.Status.KO or f.is_bones()
@@ -199,14 +227,14 @@ func _living_monsters(room: int) -> int:
 ## Whether a living player is inside the room (not in the doorway).
 func _player_inside(room: int) -> bool:
 	var inner: Rect2i = map.rooms[room].rect.grow(-1)
-	for p in players:
+	for p in seated_players():
 		if _alive(p) and inner.has_point(_tile_of(sim.fighters[p])):
 			return true
 	return false
 
 
 func _player_at_door(room: int) -> bool:
-	for p in players:
+	for p in seated_players():
 		if not _alive(p):
 			continue
 		var at: Vector2i = sim.fighters[p].pos / CombatSim.UNITS_PER_PX
@@ -220,7 +248,7 @@ func step() -> void:
 	events.clear()
 	_call_reinforcements()
 	failed = true
-	for p in players:
+	for p in seated_players():
 		if _alive(p):
 			failed = false
 	for i in map.rooms.size():
@@ -271,7 +299,7 @@ func _use_switches() -> void:
 		if gates[f.gate]:
 			continue
 		var at := map.tile_to_px(f.tile)
-		for p in players:
+		for p in seated_players():
 			if not _alive(p):
 				continue
 			var fighter := sim.fighters[p]
@@ -308,9 +336,11 @@ func _count_kills() -> void:
 		kills += 1
 		var s: Dictionary = _spawn_of[fighter]
 		var pool := XpRules.kill_pool(XP_CONFIG, s.rank, s.level, s.has("drop"))
+		var here := seated.count(true)
 		for i in players.size():
-			kill_xp[i] += XpRules.kill_xp(XP_CONFIG, pool, s.level, sim.fighters[players[i]].stats.level,
-				players.size(), mode)
+			if seated[i]:
+				kill_xp[i] += XpRules.kill_xp(XP_CONFIG, pool, s.level, sim.fighters[players[i]].stats.level,
+					here, mode)
 		events.append({"type": "kill", "fighter": fighter, "rank": s.rank, "level": s.level})
 
 
@@ -379,12 +409,14 @@ func _call_reinforcements() -> void:
 			if _living_reinforcements(room) >= MAX_REINFORCEMENTS:
 				break
 			var spot: Vector2i = spots[(_called * 3 + k * 3) % spots.size()]
-			var stats := monster_stats(theme, {"rank": unit_id, "unit": unit_id, "tile": spot,
-				"level": clampi(level, 1, theme.max_enemy_level)})
+			var recipe := {"rank": unit_id, "unit": unit_id, "tile": spot,
+				"level": clampi(level, 1, theme.max_enemy_level)}
+			var stats := monster_stats(theme, recipe)
 			var toward := boss.pos / CombatSim.UNITS_PER_PX - map.tile_to_px(spot)
 			var fighter := sim.add_fighter(stats, map.tile_to_px(spot), Facing.from_offset(toward.x, toward.y))
 			rooms[room].monsters.append(fighter)
 			_reinforcements.append(fighter)
+			_made[fighter] = recipe
 			events.append({"type": "reinforcement", "room": room, "fighter": fighter})
 		_called += 1
 
@@ -423,7 +455,7 @@ static func spikes_up(spike: Dictionary, tick: int) -> bool:
 ## A player standing on spikes that are up loses a share of its Health, and
 ## isn't hurt again for a moment.
 func _hurt_by_spikes() -> void:
-	for p in players:
+	for p in seated_players():
 		if not _alive(p):
 			continue
 		var f := sim.fighters[p]

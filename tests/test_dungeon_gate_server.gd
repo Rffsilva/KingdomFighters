@@ -83,10 +83,11 @@ func _initialize() -> void:
 		for a in [ann, bob]:
 			var sheet := CharacterSheet.from_code(_state.character_of(a.account.id, 0).to_code(), _rules())
 			members.append({"name": sheet.name, "level": sheet.level, "archetype": sheet.archetype})
-			presets.append(sheet.to_preset(CATALOG.presets, BASE))
+			presets.append(DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE)))
 		var run := DungeonRun.new(DungeonRun.THEMES[0], 1, referee.run.seed_value, members, referee.run.monster_level)
 		run.mode = referee.run.mode
-		sessions.append(PartySession.new(DungeonGame.new(run, presets), s, 2, 3, 10, 3))
+		run.seats = DungeonRun.MAX_PARTY
+		sessions.append(PartySession.new(DungeonGame.new(run, presets, true), s, 4, 3, 10, 3, [true, true, false, false]))
 	for t in 200:
 		for s in 2:
 			var input := SimInput.new()

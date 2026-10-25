@@ -219,6 +219,13 @@ func _online_tick(state: Dictionary) -> bool:
 	if outcome == "lost":
 		return true
 	online.link.idle_tick()
+	if not online.ready:
+		# A newcomer waits for the party's game to reach them.
+		if online.called_off:
+			OnlineMode.notice = "That party's game could not be joined. Try again from the Gatekeeper."
+			_go_up_online()
+		_overlay.queue_redraw()
+		return false
 	# The party goes on behind a menu: the character just stands.
 	var typed := 0 if reveal.visible or menu.is_open() else NetInput.pack(bindings.sim_input(state))
 	var advanced := online.step(typed)
@@ -239,7 +246,7 @@ func _online_tick(state: Dictionary) -> bool:
 func _followed() -> int:
 	if sim.fighters[me].status != FighterState.Status.KO:
 		return me
-	for p in runner.players:
+	for p in runner.seated_players():
 		if sim.fighters[p].status != FighterState.Status.KO:
 			return p
 	return me
@@ -452,6 +459,9 @@ func _player_tile() -> Vector2i:
 func _draw_overlay() -> void:
 	if sim == null:
 		return
+	if run.online and not run.online.ready:
+		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
+		return
 	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE)
 	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Level %d" % [run.theme.name, run.level],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
@@ -491,13 +501,11 @@ func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
 
 ## The party's names over their heads (this player's own is the HUD's).
 func _draw_party_names() -> void:
-	for k in run.party.size():
-		if k == me:
+	for k in runner.players.size():
+		if k == me or not runner.seated[k]:
 			continue
 		var f := sim.fighters[k]
-		var text: String = run.party[k].name
-		if run.online.left.has(run.online.ids[k]):
-			text += " (left)"
+		var text: String = run.online.seat_names[k]
 		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		var at := view.to_screen(f.pos) - Vector2(width / 2.0, 112.0)
 		_overlay.draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(STYLE.ink, 0.9))

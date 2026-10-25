@@ -12,18 +12,36 @@ extends RefCounted
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 
+const BASE: FighterStats = preload("res://data/fighters/player.tres")
+## Where an empty seat's fighter waits (pixels before the map's corner): out of
+## the way of everything.
+const AWAY_PX := 600
+## Where a newcomer appears, when nobody stands: beside the fighter of the
+## seat before.
+const BESIDE_PX := 8
+
 var run: DungeonRun
 var map: DungeonMap
 var sim: CombatSim
 var runner: DungeonRunner
+## Whether the game has a seat for every player an online descent can take
+## (DungeonRun.MAX_PARTY), those that nobody sits in yet being empty.
+var seat_mode := false
+var _empty: Array[FighterStats] = []
+## Tick -> {seat: FighterStats} of the players who sit down at that tick, and
+## tick -> [seat] of the ones who get up. Not part of the saved state: a game
+## that goes back plays them again.
+var _sits := {}
+var _gets_up := {}
 
 
 ## `presets`: each player's fighter, in party order (they stand at the map's
 ## start tiles in that order). A fallen character stays down: the run is
 ## over for it, unless a teammate breaks its tombstone (a party of two or
 ## more; alone, a fall ends the run).
-func _init(dungeon_run: DungeonRun, presets: Array[FighterStats]) -> void:
+func _init(dungeon_run: DungeonRun, presets: Array[FighterStats], every_seat := false) -> void:
 	run = dungeon_run
+	seat_mode = every_seat
 	map = run.make_map()
 	var config: SimConfig = CONFIG.duplicate()
 	config.walls = map.wall_rects()
@@ -31,16 +49,25 @@ func _init(dungeon_run: DungeonRun, presets: Array[FighterStats]) -> void:
 	config.arena_half_height = map.half_size_px().y
 	sim = CombatSim.new(config, run.seed_value)
 	var players: Array[int] = []
-	for i in presets.size():
-		presets[i].refill_on_ko = false
-		presets[i].tombstone = presets.size() > 1
-		players.append(sim.add_fighter(presets[i], map.tile_to_px(map.start_tiles[i % map.start_tiles.size()]), 2))
+	var seats := DungeonRun.MAX_PARTY if seat_mode else presets.size()
+	for i in seats:
+		_empty.append(_empty_seat())
+		if i < presets.size():
+			presets[i].refill_on_ko = false
+			if not seat_mode:
+				presets[i].tombstone = presets.size() > 1
+			players.append(sim.add_fighter(presets[i], map.tile_to_px(map.start_tiles[i % map.start_tiles.size()]), 2))
+		else:
+			players.append(sim.add_fighter(_empty[i], _away(), 2))
 	runner = DungeonRunner.new(map, run.theme, sim, players)
 	runner.mode = run.mode
+	for i in range(presets.size(), seats):
+		runner.seated[i] = false
 
 
 ## One tick: `inputs[i]` is player i's.
 func step(inputs: Array[SimInput]) -> void:
+	_seat_changes()
 	runner.step()
 	sim.step(inputs)
 
@@ -62,6 +89,147 @@ func save() -> Dictionary:
 func load(state: Dictionary) -> void:
 	sim.load_state(state.sim)
 	runner.load(state.runner)
+
+
+# --- Players who sit down and get up ---
+
+## Fighter stats for a character that joins: on the players' team, and a fall
+## is the end of its run.
+static func player_stats(preset: FighterStats) -> FighterStats:
+	var stats := preset.duplicate()
+	stats.refill_on_ko = false
+	stats.replica = false
+	stats.tombstone = true
+	stats.team = DungeonRunner.PLAYER_TEAM
+	return stats
+
+
+## Stats for a seat nobody sits in: harmless, out of the way, on the players' team.
+func _empty_seat() -> FighterStats:
+	var stats := BASE.duplicate()
+	stats.replica = true
+	stats.refill_on_ko = false
+	return stats
+
+
+func _away() -> Vector2i:
+	return map.origin_px() - Vector2i(AWAY_PX, AWAY_PX)
+
+
+## The player `stats` sits in `seat` from tick `tick` on.
+func sit_at(tick: int, seat: int, stats: FighterStats) -> void:
+	if not _sits.has(tick):
+		_sits[tick] = {}
+	_sits[tick][seat] = stats
+
+
+## Takes back `seat`'s arrival at `tick` (it didn't happen after all).
+func cancel_sit(tick: int, seat: int) -> void:
+	if _sits.has(tick):
+		_sits[tick].erase(seat)
+
+
+## The player in `seat` is gone from tick `tick` on.
+func get_up_at(tick: int, seat: int) -> void:
+	if not seat_mode:
+		return
+	if not _gets_up.has(tick):
+		_gets_up[tick] = []
+	if not seat in _gets_up[tick]:
+		_gets_up[tick].append(seat)
+
+
+## Applies what is due at this tick: the ones leaving first, then the ones
+## arriving, each in seat order, so every game does the same.
+func _seat_changes() -> void:
+	var tick := sim.tick
+	if _gets_up.has(tick):
+		var seats: Array = _gets_up[tick]
+		seats.sort()
+		for seat in seats:
+			_vacate(seat)
+	if _sits.has(tick):
+		var seats: Array = _sits[tick].keys()
+		seats.sort()
+		for seat in seats:
+			_sit(seat, _sits[tick][seat])
+
+
+func _vacate(seat: int) -> void:
+	var fighter := sim.fighters[runner.players[seat]]
+	var blank := FighterState.new(_empty[seat], sim.rules)
+	blank.pos = _away() * CombatSim.UNITS_PER_PX
+	blank.facing = 2
+	StateUtil.write(fighter, StateUtil.read(blank))
+	runner.set_seated(seat, false)
+
+
+func _sit(seat: int, stats: FighterStats) -> void:
+	var fighter := sim.fighters[runner.players[seat]]
+	var fresh := FighterState.new(stats, sim.rules)
+	fresh.pos = _arrival(seat) * CombatSim.UNITS_PER_PX
+	fresh.facing = 2
+	StateUtil.write(fighter, StateUtil.read(fresh))
+	runner.set_seated(seat, true)
+
+
+## Where a newcomer in `seat` appears: beside the first fighter still standing,
+## else on the seat's start tile.
+func _arrival(seat: int) -> Vector2i:
+	for p in runner.seated_players():
+		if p != runner.players[seat] and sim.fighters[p].status != FighterState.Status.KO:
+			return sim.fighters[p].pos / CombatSim.UNITS_PER_PX + Vector2i(BESIDE_PX * (seat + 1), 0)
+	return map.tile_to_px(map.start_tiles[seat % map.start_tiles.size()])
+
+
+# --- Handing the game to a newcomer ---
+
+## The saved state `saved` (what `save()` made) as text for a player who joins.
+func pack(saved: Dictionary) -> String:
+	return StateCodec.pack({"sim": saved.sim, "runner": saved.runner})
+
+
+## Puts the game of `text` (from `pack`) into this one, which was built from the
+## same run: the fighters a dungeon adds as it goes (ambushes, a boss's
+## soldiers) are made again from the runner's recipes. `seat_stats` has the
+## stats of the players in their seats (seat -> FighterStats). Returns false
+## when the text doesn't fit this dungeon.
+func unpack(text: String, seat_stats: Dictionary) -> bool:
+	var blob := StateCodec.unpack(text)
+	if blob.is_empty() or not blob.has("sim") or not blob.has("runner"):
+		return false
+	var saved: Dictionary = blob.sim
+	runner.load(StateCodec.fill(blob.runner, sim.rules, null))
+	var total: int = saved.fighters.size()
+	for i in range(sim.fighters.size(), total):
+		var recipe: Dictionary = runner._spawn_of.get(i, runner._made.get(i, {}))
+		if recipe.is_empty():
+			return false
+		sim.add_fighter(DungeonRunner.monster_stats(run.theme, recipe), Vector2i.ZERO, 0)
+	if sim.fighters.size() != total:
+		return false
+	sim.tick = saved.tick
+	sim.rng_state = saved.rng_state
+	sim.next_action_serial = saved.next_action_serial
+	for i in total:
+		var own: FighterStats = sim.fighters[i].stats
+		if i < runner.players.size():
+			own = seat_stats.get(i, _empty[i]) if runner.seated[i] else _empty[i]
+		StateCodec.write(sim.fighters[i], StateCodec.fill(saved.fighters[i], sim.rules, own))
+	sim.projectiles.clear()
+	for entry in saved.projectiles:
+		var p := ProjectileState.new()
+		StateCodec.write(p, StateCodec.fill(entry, sim.rules, null))
+		sim.projectiles.append(p)
+	sim.pickups.clear()
+	for entry in saved.pickups:
+		var p := PickupState.new()
+		StateCodec.write(p, StateCodec.fill(entry, sim.rules, null))
+		sim.pickups.append(p)
+	sim.gold = saved.gold
+	sim.doors.assign(saved.get("doors", []))
+	sim.events.clear()
+	return true
 
 
 ## A number that is the same everywhere when the game's state is.

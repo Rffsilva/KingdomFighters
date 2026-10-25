@@ -33,7 +33,7 @@ const MAX_PLAYERS := 4
 
 ## The dungeon for these inputs, or null if the theme can't make one.
 static func generate(theme: DungeonTheme, level_number: int, seed_value: int, party_size := 1,
-		monster_level := 1) -> DungeonMap:
+		monster_level := 1, seats := 0) -> DungeonMap:
 	var lvl := theme.level_data(level_number)
 	if lvl == null:
 		push_error("theme %s has no level %d" % [theme.id, level_number])
@@ -45,6 +45,7 @@ static func generate(theme: DungeonTheme, level_number: int, seed_value: int, pa
 			continue
 		var map := _build(theme, lvl, layout, seed_value, attempt)
 		map.party_size = party_size
+		map.seats = clampi(seats, 0, MAX_PLAYERS)
 		map.monster_level = monster_level
 		_populate(map, theme, lvl, layout, DungeonRng.new(seed_value * 64 + attempt + 1000003))
 		return map
@@ -500,8 +501,9 @@ static func _populate_chest_room(map: DungeonMap, theme: DungeonTheme, lvl: Dung
 	var far: Vector2i = layout.cells[layout.parent[room]] - layout.cells[room]
 	far = -far
 	var mid := rect.get_center()
-	for slot in map.party_size:
-		var offset := slot * 2 - (map.party_size - 1)
+	var slots := maxi(map.party_size, map.seats)
+	for slot in slots:
+		var offset := slot * 2 - (slots - 1)
 		var tile := Vector2i()
 		if far.x != 0:
 			tile = Vector2i(rect.end.x - 2 if far.x > 0 else rect.position.x + 1, mid.y + offset)

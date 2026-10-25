@@ -366,7 +366,13 @@ func _open_gate() -> void:
 	touch.release_all()
 	touch.visible = false
 	var reason := descent_blocked()
-	gate.open(staging_party(), reason == "", reason)
+	gate.open(staging_party(), reason == "", reason, joinable_runs())
+
+
+## Parties down a dungeon with a seat free, for the Gatekeeper's menu: {run,
+## text}. Only the Online courtyard has any.
+func joinable_runs() -> Array:
+	return []
 
 
 ## Back from the Gatekeeper's menu.

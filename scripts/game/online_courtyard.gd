@@ -64,6 +64,7 @@ func _ready() -> void:
 	link.hall = LAYOUT.hall
 	link.descent_started.connect(_on_descent_started)
 	link.descent_refused.connect(_say)
+	gate.join.connect(_on_join)
 	_build_invite_ui()
 	if resumed:
 		link.update_sheet(character)
@@ -139,6 +140,24 @@ func staging_party() -> Array[Dictionary]:
 			out.append({"name": link.remotes[id].sheet.name, "level": link.remotes[id].sheet.level,
 				"archetype": link.remotes[id].sheet.archetype})
 	return out
+
+
+## Parties down a dungeon with a free seat (the Gatekeeper's Join buttons).
+func joinable_runs() -> Array:
+	var out: Array = []
+	for run in link.joinable_runs():
+		var info: Dictionary = link.runs[run]
+		var theme: DungeonTheme = DungeonRun.THEMES[info.theme] if info.theme < DungeonRun.THEMES.size() else null
+		out.append({"run": run, "text": "Join the party below: %s, level %d   (%s)" % [
+			theme.name if theme else "a dungeon", info.level, ", ".join(PackedStringArray(info.names))]})
+	return out
+
+
+## The Gatekeeper sends this player down to a party that is already there.
+func _on_join(run: int) -> void:
+	_on_gate_closed()
+	_say("The Gatekeeper opens the gate...")
+	link.request_join(run)
 
 
 ## The party in the hall goes down together once someone asks the Gatekeeper:

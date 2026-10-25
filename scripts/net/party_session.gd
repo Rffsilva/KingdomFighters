@@ -37,6 +37,8 @@ const MAX_SENT := 40
 const FINISH_WAIT_TICKS := 120
 ## Stands for "every frame is known" for a player who has finished.
 const FOREVER := 1 << 30
+## `_from` of a seat nobody has sat in.
+const NEVER := 1 << 30
 
 var local_side: int
 var side_count: int
@@ -54,6 +56,9 @@ var rollbacks := 0
 var frames_resimulated := 0
 ## Per side: ticks since a packet came (this side's own stays 0).
 var silent_ticks: Array[int] = []
+## The game as it stood at the frame a newcomer joins, owed to that newcomer by
+## this player: {side, frame, state}. The owner sends each and empties it.
+var snapshots: Array[Dictionary] = []
 ## Events (sounds, messages) a rollback's replay made that the first play of
 ## that frame did not: the owner reads and empties it every tick. Needs a game
 ## with `step_events() -> Array[Dictionary]`.
@@ -77,6 +82,11 @@ var _acked: Array[int] = []
 var _final: Array[int] = []
 var _final_waited: Array[int] = []
 var _last_input: Array[int] = []
+## Per side: the first frame it presses anything (a player who joins later).
+var _from: Array[int] = []
+## Players on their way in: {side, frame, started, provides}. The game waits at
+## their frame until they have sent something (`started`).
+var _joins: Array[Dictionary] = []
 ## Frame -> checksum of the state before that frame, every CHECK_INTERVAL.
 var _checks: Dictionary = {}
 ## Per side: frame -> that side's checksum.
@@ -85,7 +95,10 @@ var _remote_checks: Array[Dictionary] = []
 var _pending_presses := 0
 
 
-func _init(game_to_drive, side: int, sides: int, delay := 2, predict := 8, save_interval := 1) -> void:
+## `present`: which sides have a player (all, when empty); the others are seats
+## nobody sits in, whose input is nothing until someone joins.
+func _init(game_to_drive, side: int, sides: int, delay := 2, predict := 8, save_interval := 1,
+		present: Array = []) -> void:
 	game = game_to_drive
 	local_side = side
 	side_count = sides
@@ -99,8 +112,12 @@ func _init(game_to_drive, side: int, sides: int, delay := 2, predict := 8, save_
 		_final.append(-1)
 		_final_waited.append(0)
 		_last_input.append(0)
+		_from.append(0)
 		_remote_checks.append({})
 		silent_ticks.append(0)
+		if not present.is_empty() and not present[s]:
+			_final[s] = 0
+			_from[s] = NEVER
 	for f in input_delay:
 		_local[f] = 0
 
@@ -131,6 +148,7 @@ func update(local: int) -> bool:
 	else:
 		_apply_rollback()
 	_exchange_checks()
+	_offer_snapshots()
 	_prune()
 	_send()
 	return advanced
@@ -152,6 +170,9 @@ func min_confirmed() -> int:
 
 
 func _can_advance() -> bool:
+	for j in _joins:
+		if not j.started and frame >= j.frame:
+			return false
 	return frame < min_confirmed() + max_predict
 
 
@@ -160,14 +181,98 @@ func finish(side: int, last: int) -> void:
 	if side == local_side or side < 0 or side >= side_count or _final[side] >= 0:
 		return
 	_final[side] = last
+	if game.has_method("get_up_at"):
+		game.get_up_at(last, side)
 	# What the game played on a guess past `last` was wrong.
 	if _used.has(last) or last < frame:
 		_mark_wrong(last)
 
 
+## Player `side` sits down from frame `at` on (the host's pick, the same for
+## everybody). The game waits at that frame until the newcomer has sent
+## something; `provides` is true for the one player whose game is handed to
+## them (see `snapshots`).
+func join(side: int, at: int, provides: bool) -> void:
+	if side == local_side or side < 0 or side >= side_count:
+		return
+	_final[side] = -1
+	_final_waited[side] = 0
+	_from[side] = at
+	_remote[side].clear()
+	for k in input_delay:
+		_remote[side][at + k] = 0
+	_known[side] = at
+	_last_input[side] = 0
+	while _remote[side].has(_known[side]):
+		_known[side] += 1
+	_acked[side] = at
+	silent_ticks[side] = 0
+	_joins = _joins.filter(func(j): return j.side != side)
+	_joins.append({"side": side, "frame": at, "started": false, "provides": provides, "sent": false})
+	if at < frame:
+		_mark_wrong(at)
+
+
+## The newcomer didn't come after all.
+func cancel_join(side: int) -> void:
+	for j in _joins:
+		if j.side == side and not j.started:
+			if game.has_method("cancel_sit"):
+				game.cancel_sit(j.frame, side)
+			_final[side] = 0
+			_from[side] = NEVER
+			_remote[side].clear()
+			_known[side] = 0
+	_joins = _joins.filter(func(j): return j.side != side or j.started)
+
+
+## This player is the newcomer: the game was handed over (it stands before
+## frame `at`) and `present` says who else is playing.
+func begin_joined(at: int, present: Array) -> void:
+	frame = at
+	for s in side_count:
+		if s == local_side:
+			_from[s] = at
+			_final[s] = -1
+		elif present[s]:
+			_from[s] = 0
+			_final[s] = -1
+			_known[s] = at
+			_acked[s] = at
+		else:
+			_from[s] = NEVER
+			_final[s] = 0
+			_known[s] = 0
+	for k in input_delay:
+		_local[at + k] = 0
+	_states[at] = game.save()
+
+
+## Whether `side` has a player right now.
+func is_seated(side: int) -> bool:
+	return _from[side] != NEVER and (_final[side] < 0 or frame < _final[side])
+
+
 ## Whether player `side` has finished (left).
 func has_finished(side: int) -> bool:
 	return _final[side] >= 0
+
+
+## Hands the game to the players who joined: when this session is the one
+## whose job it is, and the game stands at their frame with every input before it
+## known, it saves the game for them.
+func _offer_snapshots() -> void:
+	if pending_rollback >= 0:
+		return
+	for j in _joins:
+		if not j.provides or j.sent or min_confirmed() < j.frame:
+			continue
+		if frame == j.frame:
+			j.sent = true
+			snapshots.append({"side": j.side, "frame": j.frame, "state": game.save()})
+		elif frame > j.frame and _states.has(j.frame):
+			j.sent = true
+			snapshots.append({"side": j.side, "frame": j.frame, "state": _states[j.frame]})
 
 
 func _mark_wrong(f: int) -> void:
@@ -235,6 +340,8 @@ func _note_events(f: int, replay: bool) -> void:
 ## What side `s` presses at frame `f`: the real input, nothing once they have
 ## finished, else a guess from their last one.
 func _input_of(s: int, f: int) -> int:
+	if f < _from[s]:
+		return 0
 	if _remote[s].has(f):
 		return _remote[s][f]
 	if _final[s] >= 0 and f >= _final[s]:
@@ -252,6 +359,9 @@ func receive(packet: String) -> void:
 	if s < 0 or s >= side_count or s == local_side:
 		return
 	silent_ticks[s] = 0
+	for j in _joins:
+		if j.side == s:
+			j.started = true
 	var start := int(parts[1])
 	var counts := parts[5].split(",")
 	if counts.size() == side_count:

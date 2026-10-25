@@ -9,6 +9,8 @@ extends Control
 
 signal closed
 signal descend(run: DungeonRun)
+## The player picked a party already down a dungeon (a run number of the room).
+signal join(run: int)
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const PANEL_SIZE := Vector2(1100, 600)
@@ -32,6 +34,8 @@ var level_changed := false
 var daily := false
 var party: Array[Dictionary] = []
 var can_start := true
+## Parties down a dungeon with a seat free: {run, text}. Online only.
+var joinable: Array = []
 var why_not := ""
 var _title: Label
 var _theme_box: VBoxContainer
@@ -41,6 +45,7 @@ var _detail: Label
 var _ranks: HBoxContainer
 var _party_box: VBoxContainer
 var _note: Label
+var _join_box: VBoxContainer
 var _start: Button
 var _theme_buttons: Array[Button] = []
 var _level_buttons: Array[Button] = []
@@ -148,6 +153,9 @@ func _ready() -> void:
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.modulate = Color(STYLE.health.lightened(0.3))
 	column.add_child(_note)
+	_join_box = VBoxContainer.new()
+	_join_box.add_theme_constant_override("separation", 6)
+	column.add_child(_join_box)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
@@ -200,8 +208,9 @@ static func _race_name(t: DungeonTheme) -> String:
 ## Opens the menu for `members` (everyone in the staging area; the first is
 ## this player). `can_go` and `reason`: whether the descent can start now, and
 ## what to tell the player if not.
-func open(members: Array[Dictionary], can_go := true, reason := "") -> void:
+func open(members: Array[Dictionary], can_go := true, reason := "", joinable_runs: Array = []) -> void:
 	party = members
+	joinable = joinable_runs
 	if not level_changed:
 		monster_level = DungeonRun.average_level(members)
 	can_start = can_go
@@ -247,6 +256,12 @@ func pick_monster_level(number: int) -> void:
 	level_changed = number > 0
 	monster_level = clampi(number, 1, DungeonRun.max_level()) if number > 0 else DungeonRun.average_level(party)
 	_refresh(false)
+
+
+## Joins the party that is down a dungeon already.
+func pick_join(run: int) -> void:
+	visible = false
+	join.emit(run)
 
 
 func theme_picked() -> DungeonTheme:
@@ -380,6 +395,15 @@ func _refresh(focus := true) -> void:
 	elif party.size() > 1:
 		note = "The whole staging area goes down together."
 	_note.text = note
+	for child in _join_box.get_children():
+		_join_box.remove_child(child)
+		child.queue_free()
+	for entry in joinable:
+		var b := Button.new()
+		b.text = entry.text
+		b.custom_minimum_size = Vector2(0, 44)
+		b.pressed.connect(func(): pick_join(entry.run))
+		_join_box.add_child(b)
 	_start.disabled = not can_start or not party_fits()
 	if focus:
 		_start.grab_focus()

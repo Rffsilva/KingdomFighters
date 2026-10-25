@@ -13,8 +13,11 @@ extends RefCounted
 ## nothing.
 ##
 ## The party is the room's `G` message: `ids` in party order, each with the
-## account and slot it plays (`players` entries {account, slot}). Texts to a
-## player come out through `send(player id, text)`: "CHEST|json" answers a
+## account and slot it plays (`players` entries {account, slot}). The game has
+## four seats; a player can sit down later (`join`, at the frame the host
+## picked) or get up (`left`). Each stay in a seat is a span: it holds the
+## player's inputs and is paid for what the seat earned while it lasted. Texts
+## to a player come out through `send(player id, text)`: "CHEST|json" answers a
 ## chest request (WorldLink.tell puts the "R|" before it).
 
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
@@ -31,28 +34,27 @@ const STALL_FRAMES := 600
 var state: ServerState
 var run: DungeonRun
 var game: DungeonGame
+## The players who went down together, in seat order.
 var ids: Array[int] = []
 ## False when the copy couldn't be built (a player without a character in
 ## their account): nobody is paid.
 var valid := false
 ## Frame the copy plays next.
 var frame := 0
-## Sides whose game disagreed with the copy.
+## Per seat: whether the game of the player in it disagreed with the copy.
 var cheating: Array[bool] = []
 
-var _players: Array[Dictionary] = []
-var _send: Callable
+## Every stay in a seat: {seat, id, who ({account, slot}), from, final (-1
+## while it lasts), known (frames of its inputs in a row), claims, paid_xp,
+## chest_done, cheating, paid_out}.
+var _spans: Array[Dictionary] = []
+## Per seat: frame -> the input of whoever sat there (the stays don't overlap).
 var _remote: Array[Dictionary] = []
-var _known: Array[int] = []
-var _final: Array[int] = []
-var _gone: Array[bool] = []
+var _send: Callable
 var _stalled := 0
 var _checks := {}
-var _claims: Array[Dictionary] = []
-var _paid_xp: Array[int] = []
 var _gold_paid := false
 var _over_paid := false
-var _chest_done: Array[bool] = []
 
 
 ## `setup`: the room's descent setup; `party_ids`: the player ids in party
@@ -60,68 +62,125 @@ var _chest_done: Array[bool] = []
 func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, players: Array[Dictionary], send: Callable) -> void:
 	state = server_state
 	ids.assign(party_ids)
-	_players = players
 	_send = send
-	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	var members: Array[Dictionary] = []
 	var presets: Array[FighterStats] = []
 	for i in ids.size():
-		var sheet: CharacterSheet = null
-		if int(players[i].get("account", 0)) > 0:
-			sheet = state.character_of(players[i].account, int(players[i].get("slot", -1)))
-		if sheet == null:
-			return
-		# As every player's own game builds it: from the character's text.
-		sheet = CharacterSheet.from_code(sheet.to_code(), rules)
+		var sheet := _vault_sheet(players[i])
 		if sheet == null:
 			return
 		members.append({"name": sheet.name, "level": sheet.level, "archetype": sheet.archetype})
-		presets.append(sheet.to_preset(CATALOG.presets, BASE))
+		presets.append(DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE)))
 	run = DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, members, setup.monster_level)
 	run.mode = setup.mode
-	game = DungeonGame.new(run, presets)
-	for i in ids.size():
+	run.seats = DungeonRun.MAX_PARTY
+	game = DungeonGame.new(run, presets, true)
+	for s in DungeonRun.MAX_PARTY:
 		_remote.append({})
-		_known.append(0)
-		_final.append(-1)
-		_gone.append(false)
 		cheating.append(false)
-		_claims.append({})
-		_paid_xp.append(0)
-		_chest_done.append(false)
+	for i in ids.size():
+		_spans.append(_new_span(i, ids[i], players[i], 0))
 	valid = true
+
+
+## The character a player plays, from their account, as every player's own game
+## builds it (from the character's text), or null.
+func _vault_sheet(who: Dictionary) -> CharacterSheet:
+	if int(who.get("account", 0)) <= 0:
+		return null
+	var sheet: CharacterSheet = state.character_of(who.account, int(who.get("slot", -1)))
+	if sheet == null:
+		return null
+	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	return CharacterSheet.from_code(sheet.to_code(), rules)
+
+
+func _new_span(seat: int, id: int, who: Dictionary, from: int) -> Dictionary:
+	return {"seat": seat, "id": id, "who": who, "from": from, "final": -1, "known": from, "claims": {},
+		"paid_xp": 0, "chest_done": false, "cheating": false, "paid_out": false}
+
+
+## The stay of player `id` that has not ended, or {}.
+func _span_of(id: int) -> Dictionary:
+	for span in _spans:
+		if span.id == id and span.final < 0:
+			return span
+	return {}
+
+
+## Player `id` sits in `seat` from frame `at` on (what the room announced);
+## `code` is their character as the room has it, used when their account has
+## none to play (their game is followed but they are paid nothing).
+func join(seat: int, id: int, who: Dictionary, at: int, code: String) -> void:
+	if not valid or seat < 0 or seat >= DungeonRun.MAX_PARTY:
+		return
+	var sheet := _vault_sheet(who)
+	var cheat := false
+	if sheet == null:
+		var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+		sheet = CharacterSheet.from_code(code, rules)
+		cheat = true
+		if sheet == null:
+			valid = false
+			return
+	game.sit_at(at, seat, DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE)))
+	var span := _new_span(seat, id, who, at)
+	span.cheating = cheat
+	cheating[seat] = cheat
+	# The input a newcomer's first frames carry is nothing.
+	for k in OnlineDescent.INPUT_DELAY:
+		_remote[seat][at + k] = 0
+	span.known = at
+	_advance(span)
+	_spans.append(span)
+
+
+## The join of `id` was called off.
+func cancel_join(id: int) -> void:
+	var span := _span_of(id)
+	if span.is_empty() or frame > span.from:
+		return
+	game.cancel_sit(span.from, span.seat)
+	for k in OnlineDescent.INPUT_DELAY:
+		_remote[span.seat].erase(span.from + k)
+	_spans.erase(span)
+
+
+func _advance(span: Dictionary) -> void:
+	while _remote[span.seat].has(span.known):
+		span.known += 1
 
 
 ## A packet of player `from`'s (what PartySession sends): its inputs and the
 ## checksum it claims. The sender is the room's `from`, never the packet's own side.
 func receive(from: int, packet: String) -> void:
-	var side := ids.find(from)
-	if not valid or side < 0 or _gone[side]:
+	var span := _span_of(from)
+	if not valid or span.is_empty():
 		return
 	var parts := packet.split(";")
 	if parts.size() < 7:
 		return
 	var start := int(parts[1])
 	if int(parts[3]) >= 0:
-		_claims[side][int(parts[3])] = int(parts[4])
+		span.claims[int(parts[3])] = int(parts[4])
 	if parts[6] != "":
 		var values := parts[6].split(",")
+		var store: Dictionary = _remote[span.seat]
 		for k in values.size():
 			var f := start + k
-			if f >= _known[side] and not _remote[side].has(f):
-				_remote[side][f] = int(values[k])
-	while _remote[side].has(_known[side]):
-		_known[side] += 1
+			if f >= span.known and not store.has(f):
+				store[f] = int(values[k])
+	_advance(span)
 
 
 ## Player `from` is out of the dungeon after frame `last` (the host's count).
 func left(from: int, last: int) -> void:
-	var side := ids.find(from)
-	if not valid or side < 0 or _gone[side]:
+	var span := _span_of(from)
+	if not valid or span.is_empty():
 		return
-	_final[side] = last
-	_gone[side] = true
-	_pay_when_reached(side)
+	span.final = last
+	game.get_up_at(last, span.seat)
+	_pay_when_reached()
 
 
 ## Whether everyone has left and the copy has played up to where they did:
@@ -129,8 +188,8 @@ func left(from: int, last: int) -> void:
 func done() -> bool:
 	if not valid:
 		return true
-	for s in ids.size():
-		if not _gone[s] or frame < _final[s]:
+	for span in _spans:
+		if span.final < 0 or frame < span.final:
 			return false
 	return true
 
@@ -145,14 +204,14 @@ func tick() -> void:
 			break
 		_stalled = 0
 		_play()
-	_pay_when_reached(-1)
+	_pay_when_reached()
 
 
 func _can_play() -> bool:
-	for s in ids.size():
-		if _final[s] >= 0 and frame >= _final[s]:
+	for span in _spans:
+		if frame < span.from or (span.final >= 0 and frame >= span.final):
 			continue
-		if _known[s] <= frame and _stalled < STALL_FRAMES:
+		if span.known <= frame and _stalled < STALL_FRAMES:
 			return false
 	return true
 
@@ -161,84 +220,82 @@ func _play() -> void:
 	if frame % CHECK_INTERVAL == 0:
 		_checks[frame] = game.checksum()
 	var inputs: Array[SimInput] = []
-	for s in ids.size():
-		var v := 0
-		if _remote[s].has(frame):
-			v = _remote[s][frame]
-		inputs.append(NetInput.unpack(v))
+	for s in DungeonRun.MAX_PARTY:
+		inputs.append(NetInput.unpack(_remote[s].get(frame, 0)))
 		_remote[s].erase(frame - 1)
 	game.step(inputs)
 	frame += 1
-	for s in ids.size():
-		for f in _claims[s].keys():
+	for span in _spans:
+		for f in span.claims.keys():
 			if f < frame - CHECK_INTERVAL * 4:
-				_claims[s].erase(f)
+				span.claims.erase(f)
 	_judge_claims()
 
 
 ## Compares the claims of checksums the copy has reached.
 func _judge_claims() -> void:
-	for s in ids.size():
-		for f in _claims[s].keys():
+	for span in _spans:
+		for f in span.claims.keys():
 			if _checks.has(f):
-				if _claims[s][f] != _checks[f]:
-					cheating[s] = true
-				_claims[s].erase(f)
+				if span.claims[f] != _checks[f]:
+					span.cheating = true
+					cheating[span.seat] = true
+				span.claims.erase(f)
 
 
 ## Pays what has become true: the kills' XP when a player has gone or the
 ## dungeon is over, the gold when it is cleared.
-func _pay_when_reached(side: int) -> void:
+func _pay_when_reached() -> void:
 	var runner := game.runner
-	if side >= 0 and frame >= _final[side]:
-		_pay_xp(side)
-	for s in ids.size():
-		if _gone[s] and frame >= _final[s]:
-			_pay_xp(s)
+	for span in _spans:
+		if span.final >= 0 and frame >= span.final and not span.paid_out:
+			span.paid_out = true
+			_pay_xp(span)
 	if (runner.finished or runner.failed) and not _over_paid:
 		_over_paid = true
-		for s in ids.size():
-			if not _gone[s]:
-				_pay_xp(s)
+		for span in _spans:
+			if span.final < 0:
+				_pay_xp(span)
 		if runner.finished and not _gold_paid:
 			_gold_paid = true
-			for s in ids.size():
-				if not _gone[s]:
-					_pay_gold(s, game.sim.gold)
+			for span in _spans:
+				if span.final < 0:
+					_pay_gold(span, game.sim.gold)
 
 
-func _pay_xp(side: int) -> void:
-	if cheating[side]:
+func _pay_xp(span: Dictionary) -> void:
+	if span.cheating:
 		return
-	var xp: int = game.runner.xp_of(side) - _paid_xp[side]
+	var xp: int = game.runner.xp_of(span.seat) - span.paid_xp
 	if xp <= 0:
 		return
-	_paid_xp[side] += xp
-	var who: Dictionary = _players[side]
+	span.paid_xp += xp
+	var who: Dictionary = span.who
 	state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, xp, 0))
 
 
-func _pay_gold(side: int, gold: int) -> void:
-	if cheating[side] or gold <= 0:
+func _pay_gold(span: Dictionary, gold: int) -> void:
+	if span.cheating or gold <= 0:
 		return
-	var who: Dictionary = _players[side]
+	var who: Dictionary = span.who
 	state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, 0, gold))
 
 
 ## Player `from` asks to break their end chest.
 func chest(from: int) -> void:
-	var side := ids.find(from)
-	if not valid or side < 0:
+	var span := _span_of(from)
+	if not valid or span.is_empty():
 		return
+	var side: int = span.seat
 	var runner := game.runner
-	if cheating[side] or _chest_done[side] or not runner.finished or not runner.open_chest(side):
+	if span.cheating or span.chest_done or not runner.finished or not runner.open_chest(side):
 		_send.call(from, "CHEST|{}")
 		return
-	_chest_done[side] = true
-	var who: Dictionary = _players[side]
+	span.chest_done = true
+	var who: Dictionary = span.who
 	var boss: bool = runner.boss_room_cleared()
 	var xp: int = runner.chest_xp[side]
-	_paid_xp[side] += xp
+	span.paid_xp += xp
 	var got := [{}]
 	state.grant(who.account, func(v):
 		var levels := DungeonRewards.grant(v, who.slot, xp, 0)
