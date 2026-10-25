@@ -1,17 +1,17 @@
 extends SceneTree
 ## Generates one dungeon and writes it for the preview script. Run with:
-##   godot --headless --path . --script res://tools/gen_dungeon.gd -- theme=crypt level=2 seed=17 party=2 plevel=10 json=/tmp/d.json [save=res://data/dungeons/samples/x.tres]
+##   godot --headless --path . --script res://tools/gen_dungeon.gd -- theme=crypt level=2 seed=17 party=2 mlevel=10 json=/tmp/d.json [save=res://data/dungeons/samples/x.tres]
 ## `tools/dungeon_preview.py` wraps this and draws the PNG.
 
 
 func _init() -> void:
-	var args := {"theme": "crypt", "level": "1", "seed": "1", "party": "1", "plevel": "1", "json": "", "save": ""}
+	var args := {"theme": "crypt", "level": "1", "seed": "1", "party": "1", "mlevel": "1", "json": "", "save": ""}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		if kv.size() == 2:
 			args[kv[0]] = kv[1]
 	var theme: DungeonTheme = load("res://data/dungeons/themes/%s.tres" % args.theme)
-	var map := DungeonGenerator.generate(theme, int(args.level), int(args.seed), int(args.party), int(args.plevel))
+	var map := DungeonGenerator.generate(theme, int(args.level), int(args.seed), int(args.party), int(args.mlevel))
 	if map == null:
 		quit(1)
 		return

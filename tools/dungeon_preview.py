@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate a dungeon and draw its preview PNG.
 
-    python3 tools/dungeon_preview.py crypt 2 17 --party 2 --plevel 10
+    python3 tools/dungeon_preview.py crypt 2 17 --party 2 --mlevel 10
     python3 tools/dungeon_preview.py crypt 4 5 --out docs/screenshots/dungeons/crypt_4_seed5.png --save
 
 Runs tools/gen_dungeon.gd with Godot (the GODOT environment variable, ~/godot/godot
@@ -46,7 +46,7 @@ def generate(args) -> dict:
         out = os.path.join(tmp, "d.json")
         cmd = [godot(), "--headless", "--path", ".", "--script", "res://tools/gen_dungeon.gd", "--",
                f"theme={args.theme}", f"level={args.level}", f"seed={args.seed}", f"party={args.party}",
-               f"plevel={args.plevel}", f"json={out}"]
+               f"mlevel={args.mlevel}", f"json={out}"]
         if args.save:
             cmd.append(f"save=res://data/dungeons/samples/{args.theme}_{args.level}_seed{args.seed}.tres")
         print(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip().splitlines()[-1])
@@ -124,7 +124,7 @@ def draw(m: dict, path: str) -> None:
         x += 16 + 8 * len(name) + 14
     ly += 20
     d.text((8, ly), "%s level %d, seed %d, party %d (level %d); white border = doors lock until cleared; gold ring = drops gold; id = room number"
-           % (m["theme"], m["level"], m["seed"], m["party_size"], m["party_level"]), fill=(220, 220, 220))
+           % (m["theme"], m["level"], m["seed"], m["party_size"], m["monster_level"]), fill=(220, 220, 220))
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     img.save(path)
     print("wrote", path)
@@ -136,7 +136,7 @@ def main() -> None:
     p.add_argument("level", type=int)
     p.add_argument("seed", type=int)
     p.add_argument("--party", type=int, default=1)
-    p.add_argument("--plevel", type=int, default=1)
+    p.add_argument("--mlevel", type=int, default=1)
     p.add_argument("--out")
     p.add_argument("--save", action="store_true", help="also save the map as data/dungeons/samples/*.tres")
     a = p.parse_args()

@@ -5,14 +5,14 @@ description: Generate, preview, tune or extend procedurally generated Kingdom Fi
 
 # Create a Dungeon
 
-Dungeons are built by `scripts/sim/dungeon_generator.gd` from a **theme**, a **level** (1 to 4), a **seed**, the **party's size** and the **party's level**: the same five inputs always give the same map (online co-op sends only those). Read [docs/design/dungeons.md](../../../docs/design/dungeons.md) first: it has the level rules (decided with the user), the map format and what isn't built yet. The map's fields are documented in `scripts/sim/dungeon_map.gd`. Follow [docs/content/workflow.md](../../../docs/content/workflow.md) for tests, docs and the PR.
+Dungeons are built by `scripts/sim/dungeon_generator.gd` from a **theme**, a **level** (1 to 4), a **seed**, the **party's size** and the **monster level**: the same five inputs always give the same map (online co-op sends only those). Read [docs/design/dungeons.md](../../../docs/design/dungeons.md) first: it has the level rules (decided with the user), the map format and what isn't built yet. The map's fields are documented in `scripts/sim/dungeon_map.gd`. Follow [docs/content/workflow.md](../../../docs/content/workflow.md) for tests, docs and the PR.
 
 Playing dungeons (the courtyard's Dungeon door, spawning units, locking doors, chests) is a separate follow-up. This skill makes the maps.
 
 ## Generate and look at a map
 ```
-python3 tools/dungeon_preview.py crypt 3 12 --party 2 --plevel 10      # writes docs/screenshots/dungeons/crypt_3_seed12.png
-python3 tools/dungeon_preview.py crypt 4 7 --party 2 --plevel 10 --save # also data/dungeons/samples/crypt_4_seed7.tres
+python3 tools/dungeon_preview.py crypt 3 12 --party 2 --mlevel 10      # writes docs/screenshots/dungeons/crypt_3_seed12.png
+python3 tools/dungeon_preview.py crypt 4 7 --party 2 --mlevel 10 --save # also data/dungeons/samples/crypt_4_seed7.tres
 ```
 It needs Godot 4 (`GODOT` env var, `~/godot/godot` or `godot` on the PATH; cloud sessions download it as `.github/workflows/deploy-web.yml` does, then `godot --headless --path . --import` once). **Open the PNG and look at it**: rooms by kind, a white border on rooms whose doors lock, enemies by rank (white grunt, yellow champion, orange elite, magenta fighter, red boss), red spikes, blue lever, cyan plate, brown gate, gold chests, green start.
 
