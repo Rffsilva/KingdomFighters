@@ -36,3 +36,15 @@ static func of(item, slot: int, tip := "", side := 72) -> ItemTile:
 		t.icon_view.set_empty(slot)
 	t.tooltip_text = tip
 	return t
+
+
+## A tile showing Skill `a` (null: an empty Skill slot), with `tip` as its
+## tooltip.
+static func of_skill(a: ActionData, tip := "", side := 72) -> ItemTile:
+	var t := ItemTile.new(side)
+	if a:
+		t.icon_view.set_skill(a)
+	else:
+		t.icon_view.set_empty_skill()
+	t.tooltip_text = tip
+	return t

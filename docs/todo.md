@@ -112,8 +112,9 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 ## Item icons (see [design/item-icons.md](design/item-icons.md))
 - [x] **Item icons, stage 1** (built 2026-10-25): the icon system, every weapon and armor piece, the gear chest's Equipment tab, icons in the Training Room's Character tab.
-- [ ] **Item icons, stage 2: Skills**: an icon for every Special, Super and Ultimate (from the Skill's effect look and damage type), in the gear chest's Skills tab, the level-up offers, the Characters screen, the Training Room and the fight HUD's Skill bar. (added 2026-10-25, item icons thread; design: [item-icons.md](design/item-icons.md#stages-one-pr-each))
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [x] **Item icons, stage 2: Skills** (built 2026-10-25): 69 glyphs recolored by damage type, in the gear chest's Skills tab, the level-up offers and learned-Skills panel and the fight HUD's Skill bar.
+- [ ] **Skill icons in the pickers that stay text**: the Training Room's Character tab drop-downs (488 Skills: needs the recolored texture made lazily, not at menu build), the Characters screen's gear pickers and Skill pickers, and the Tutorial's cards. (added 2026-10-25, item icons thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Item icons, stage 3: gems, jewels, potions, gold, buffs and statuses**: icons for the 17 gems (by kind and size), jewels, potions and gold, and the Gemsmith's lists as tiles. (added 2026-10-25, item icons thread)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Item icons, stage 4: archetypes and the rest**: the creator's archetype page and the Kingdom slots, the main menu, the Gatekeeper, the Glossary, the Characters screen's gear and level-up pages. (added 2026-10-25, item icons thread)

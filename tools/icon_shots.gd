@@ -1,11 +1,15 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|sheet|training> out.png [archetype=barbarian] [stats=30]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|training|hud|offer> out.png [archetype=barbarian] [stats=30]
 ## training: the Training Room's menu on the Character tab;
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
-## chest_armor: the same on its Chest slot; sheet: every weapon and armor
-## icon in its frame, as a contact sheet.
+## chest_armor: the same on its Chest slot; chest_skills: the Skills tab with
+## every Skill of the archetype's preset learned; sheet: every weapon and
+## armor icon in its frame, as a contact sheet; skills: every Skill's icon
+## (add kind=supers or ultimates for the others; default specials); hud: the
+## Training Room's fight view with its Skill bar; offer: the level-up page
+## that offers a Special.
 
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const SAVE := "user://shots_roster.json"
@@ -18,6 +22,7 @@ var _args := {}
 var _chest: Control
 var _roster: CharacterRoster
 var _room: Node
+var _screen: Control
 var _frames := 0
 
 
@@ -29,10 +34,16 @@ func _initialize() -> void:
 		var kv := a.split("=", true, 1)
 		_args[kv[0]] = kv[1]
 	get_root().size = Vector2i(1280, 720)
-	if _mode == "sheet":
+	if _mode == "sheet" or _mode == "skills":
 		_sheet()
 		return
-	if _mode == "training":
+	if _mode == "offer":
+		var screen: Control = load("res://scripts/game/characters_screen.gd").new()
+		screen.roster = CharacterRoster.new(SAVE)
+		get_root().add_child(screen)
+		_screen = screen
+		return
+	if _mode == "training" or _mode == "hud":
 		_room = load("res://scenes/training_room.tscn").instantiate()
 		get_root().add_child(_room)
 		return
@@ -43,6 +54,20 @@ func _initialize() -> void:
 	for a in ARCHETYPES.archetypes:
 		if a.id == id:
 			c.start_as(a)
+	var preset: FighterStats = load("res://data/presets/%s.tres" % id)
+	for a in [preset.specials, preset.specials_2]:
+		for skill in a:
+			if skill and skill not in c.learned(CharacterSheet.Kind.SPECIAL):
+				c.learned(CharacterSheet.Kind.SPECIAL).append(skill)
+	for a in [preset.supers, preset.supers_2]:
+		for skill in a:
+			if skill and skill not in c.learned(CharacterSheet.Kind.SUPER):
+				c.learned(CharacterSheet.Kind.SUPER).append(skill)
+	for skill in [preset.ultimate, preset.ultimate_2]:
+		if skill and skill not in c.learned(CharacterSheet.Kind.ULTIMATE):
+			c.learned(CharacterSheet.Kind.ULTIMATE).append(skill)
+	c.pick_skills_from(preset)
+	c.skills_chosen = true
 	var entry := GEAR_POOL.entry_of(id)
 	var n := 0
 	for item in entry.weapons + entry.armor:
@@ -72,6 +97,12 @@ func _sheet() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_root().add_child(bg)
 	get_root().add_child(grid)
+	if _mode == "skills":
+		var list: Array = {"supers": catalog.supers, "ultimates": catalog.ultimates}.get(_args.get("kind", ""), catalog.specials)
+		grid.columns = 18
+		for a in list:
+			grid.add_child(ItemTile.of_skill(a, "", 64))
+		return
 	for item in catalog.weapons + catalog.armor:
 		var tile := ItemTile.of(item, 0, "", 64)
 		grid.add_child(tile)
@@ -79,14 +110,27 @@ func _sheet() -> void:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
-	if _frames == 5 and _room:
+	if _frames == 4 and _screen:
+		var hero := CharacterSheet.new()
+		hero.name = "Rex"
+		hero.level = 8
+		hero.stats = [20, 15, 0, 0, 0, 0, 0]
+		_screen.roster.slots[1] = hero
+		_screen.roster.save()
+		_screen._start_level(1)
+		while _screen._points_left() > 0:
+			_screen._change(0, 1, true)
+		_screen._after_stats()
+	if _frames == 5 and _room and _mode == "training":
 		_room.menu.open()
 		_room.menu._tabs.current_tab = _room.menu._tabs.get_tab_idx_from_control(_room.menu._tabs.get_node("Character"))
 	if _frames == 3 and _chest:
 		_chest.open(_roster, 0)
+		if _mode == "chest_skills":
+			_chest.show_tab(GearChest.Tab.SKILLS, 1)
 		if _mode == "chest_armor":
 			_chest.show_tab(GearChest.Tab.EQUIPMENT, GearChest.HANDS + ArmorData.Slot.CHEST)
-	if _frames == 30:
+	if _frames == (60 if _mode == "hud" else 30):
 		get_root().get_texture().get_image().save_png(_out)
 		quit(0)
 	return false
