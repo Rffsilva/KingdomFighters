@@ -148,9 +148,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which of these first? Recommended: family color swaps, since they make a family read as a family in Versus.
-- [ ] **Weapon tier art: Barbarian polish and feedback**: the Barbarian's tier weapons were already distinct; revisit them, and any archetype's weapons Ricardo wants changed, after he reviews the sheets (all other archetypes built 2026-10-25). (added 2026-10-25, weapon tier art thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-tiers-how-theyre-built-2026-10-25-every-archetype))
-  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** are the new weapon looks right, and should the Barbarian's also change? Recommended: keep the Barbarian's, adjust whatever he flags.
 - [ ] **Defenses on the fighter**: the Barrier's translucent shell that cracks as it takes damage, and gray sparks where an armored fighter is hit (the HUD part and the Staggered tick numbers are built). (added 2026-10-25, defenses on the HUD thread; design: [art-style.md](design/art-style.md#defenses))
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** are the two in-world cues wanted, or is the HUD enough? Recommended: yes, the Barrier shell first, since a Wizard's shield is invisible in the world today.
