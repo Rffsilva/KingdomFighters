@@ -7,6 +7,8 @@ description: Generate, preview, tune or extend procedurally generated Kingdom Fi
 
 Dungeons are built by `scripts/sim/dungeon_generator.gd` from a **theme**, a **level** (1 to 4), a **seed**, the **party's size** and the **monster level**: the same five inputs always give the same map (online co-op sends only those). Read [docs/design/dungeons.md](../../../docs/design/dungeons.md) first: it has the level rules (decided with the user), the map format and what isn't built yet. The map's fields are documented in `scripts/sim/dungeon_map.gd`. Follow [docs/content/workflow.md](../../../docs/content/workflow.md) for tests, docs and the PR.
 
+**Before you call it done, run the `add-anything` skill** ([checklist](../add-anything/SKILL.md)): the icon, sound, text and other systems a new dungeon theme or room kind must be hooked into.
+
 Playing a dungeon (the gate hall and the Gatekeeper, `DungeonRunner`, `dungeon.gd`) is built for a solo player, see "Playing a dungeon" in the design doc; gates, chests and co-op are follow-ups. This skill makes the maps. After a change to the generator, run `tests/test_dungeon_run.gd` too, and look at a run with `tools/dungeon_shots.gd`.
 
 ## Generate and look at a map
