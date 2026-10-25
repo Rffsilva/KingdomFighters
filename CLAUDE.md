@@ -29,6 +29,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 - Rewrite the gem table (`data/gems/gem_table.tres`: every gem's values and the gold prices): `python3 tools/gen_gems.py`.
 - Score every Skill on the star chart and rewrite [docs/content/skill-charts.md](docs/content/skill-charts.md): `python3 tools/skill_chart.py`.
 - Render the sound bank, the music and the sound list (then commit `audio/`): `python3 tools/gen_audio.py` (`--sfx`, `--music [track]`, `--preview DIR` for audition sheets and spectrograms). Needs numpy, Pillow and ffmpeg with libvorbis.
+- Server load check and export: `godot --headless --path . res://tools/server_bench.tscn -- ticks=900 swarm=1`; export `godot --headless --path . --export-release "Linux Server" build/server/kf-server.x86_64` (the Linux x86_64 template); run `./build/server/kf-server.x86_64 --headless -- mode=echo port=8080` (or `mode=bench`); `tools/ws_ping.gd` measures round trips to it. See [docs/design/server.md](docs/design/server.md).
 - After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
 - Export the web build: `godot --headless --path . --export-release "Web" build/web/index.html`. Pushes to `main` deploy it to GitHub Pages (see [docs/tech.md](docs/tech.md)).
 
@@ -39,6 +40,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 - `data/`: tunable numbers as `.tres` resources. `data/weapons/<weapon>/` holds a weapon (`WeaponData`) and its moves (`ActionData`). `data/armor/<set>/` holds armor pieces (`ArmorData`). `data/specials/` holds Specials (`ActionData` with `is_special`) and their projectiles (`ProjectileData`). `data/supers/` holds Supers, the Ultimate and their buff (`BuffData`). Fighters, AI profiles (`data/ai/`), the dodge and `sim_config.tres` (which sets the default weapon, Fists) live alongside. `data/tutorial/` holds the tutorial's lessons (`LessonData`), in order in `course.tres`, and its fighters.
 - `audio/`: `sfx.bank` (every sound effect, 8-bit samples, read by `SoundBank`) and `music/*.ogg`, both rendered by `tools/gen_audio.py` from the recipes in `tools/audio/` (`synth.py` voices, `sfx_lib.py` sounds, `music_lib.py` tracks). `scripts/game/sound_*.gd` and the `GameSound` autoload play them (`SoundMap` data in `data/audio/sound_map.tres`). Sound is view-side: the sim only reports events.
 - `art/`: sprite art, apart from gameplay data (base human parts, armor and weapon layers, `art/human/rig.tres`). Fighter and armor art comes from low-poly models (`tools/gen_lowpoly_art.py`, models in `tools/lowpoly/`), weapons included. `tools/art_shots.gd` renders screenshots of the art. The palette, damage type colors and title font are an `ArtStyle` resource (`art/style/kingdom.tres`): draw code takes its colors from it, never hard-coded. Each action's effect look (damage type, projectile, strike or area shape) is an `EffectLooks` resource (`art/style/effects.tres`, see [docs/design/art-style.md](docs/design/art-style.md#skill-effects)).
+- `scripts/server/`: the dedicated server (headless Linux export, preset "Linux Server"): `WsServer`, the entry `server_main.gd`. Phase 0 of [docs/design/server.md](docs/design/server.md); the game doesn't use it yet.
 - `tests/`: headless tests for the sim and the controls. Add a test for every new combat rule.
 
 ## Design Docs
@@ -61,6 +63,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/races.md](docs/design/races.md) | **Races and unit types**: the 8-stat race star chart, the flexible budget, passives, Grunts, Champions, Elites, Fighters, Bosses |
 | [docs/design/tutorial.md](docs/design/tutorial.md) | The Tutorial: lessons, goals, Show me demos |
 | [docs/design/online.md](docs/design/online.md) | Online Versus: rooms, WebRTC and PeerJS, rollback netcode, desync check |
+| [docs/design/server.md](docs/design/server.md) | **Server-hosted Kingdoms** (decided 2026-10-25, phase 0 built): dedicated headless Godot server running the same sim, accounts (Discord, invite only), Kingdoms with admins and players, phases, load results |
 | [docs/design/audio.md](docs/design/audio.md) | **Audio**: 8-bit sound effects and music, which sound each action makes, the tracks, Settings, the tools |
 | [docs/design/art.md](docs/design/art.md) | Camera, art style, sprite structure |
 | [docs/design/item-icons.md](docs/design/item-icons.md) | **Item icons**: one icon per item rendered from the models, framed in-game (rarity, tier, +level, gems), menus as tiles; the 4 stages |
