@@ -18,6 +18,7 @@ func _init() -> void:
 	_test_roll()
 	_test_unlocks()
 	_test_roster()
+	_test_free_skills()
 	_test_to_preset()
 	_test_weapons_and_code()
 	_test_gear()
@@ -169,8 +170,50 @@ func _test_roster() -> void:
 	_check(loaded.slots[0] == null and loaded.slots[2] == null, "empty slots stay empty")
 	_check(back != null and back.name == "Ada" and back.level == 7, "name and level saved")
 	_check(back != null and back.stats == c.stats, "stats saved")
-	_check(back != null and back.specials == c.specials, "Specials saved")
+	_check(back != null and back.specials.slice(0, 2) == c.specials, "Specials saved, in order")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+
+
+## Every character knows the Skills that require nothing (2026-10-25): new
+## ones from level 1, saved ones when they are loaded, once each.
+func _test_free_skills() -> void:
+	var new_c := CharacterSheet.new()
+	new_c.start_as(load("res://data/archetypes/barbarian.tres"))
+	_check(new_c.specials.size() == 12 and new_c.supers.size() == 9 and new_c.ultimates.size() == 6,
+		"a new character knows the 12 Specials, 9 Supers and 6 Ultimates with no requirements")
+	for kind in 3:
+		for a in new_c.learned(kind):
+			_check(not a.has_requirements(), "%s requires nothing" % a.display_name)
+	_check(new_c.grant_free_skills() == 0, "granting again adds nothing")
+	# A saved character from before keeps what it has, with the free Skills after.
+	var pick: ActionData = null
+	for a in CATALOG.specials:
+		if a.has_requirements():
+			pick = a
+			break
+	var old := CharacterSheet.new()
+	old.level = 5
+	old.specials = [pick, CATALOG.specials.filter(func(a): return not a.has_requirements())[0]]
+	var back := CharacterSheet.from_dict(old.to_dict())
+	_check(back.specials[0] == pick, "a Skill it had stays first")
+	_check(back.specials.size() == 12 + 1 and back.supers.size() == 9 and back.ultimates.size() == 6,
+		"a saved character gets the rest, none twice (%d Specials)" % back.specials.size())
+	_check(CharacterSheet.from_dict(back.to_dict()).to_dict() == back.to_dict(), "loading is stable")
+	# A pending offer drops a Skill it now knows.
+	old.offer_level = 5
+	var other: ActionData = CATALOG.specials.filter(func(a): return a.has_requirements() and a != pick)[0]
+	var pair: Array[ActionData] = [other, back.specials[1]]
+	old.offers = {CharacterSheet.Kind.SPECIAL: pair}
+	var offered := CharacterSheet.from_dict(old.to_dict()).offer_for(5, CharacterSheet.Kind.SPECIAL)
+	_check(offered.size() == 1 and offered[0] == other, "an offered Skill the character was granted is dropped")
+	# The automatic loadout puts Skills with requirements before the free ones.
+	var wielded: WeaponData = null
+	for w in CATALOG.weapons:
+		if w.has_type(pick.required_class):
+			wielded = w
+			break
+	var equipped := CharacterSheet._equip(back.specials, 3, [wielded], [], null)
+	_check(equipped[0] == pick, "a Skill with requirements is equipped before the free ones")
 
 
 func _test_to_preset() -> void:
@@ -237,6 +280,7 @@ func _test_weapons_and_code() -> void:
 	# two-handed weapon is dropped.
 	c.weapons = [one_handed, one_handed, two_handed, one_handed]
 	c.weapons_chosen = true
+	c.grant_free_skills()
 	var p := c.to_preset(CATALOG.presets, PLAYER)
 	_check(p.weapon == one_handed and p.off_hand == one_handed, "picked set 1 weapons")
 	_check(p.weapon_2 == two_handed and p.off_hand_2 == null, "two-handed set 2 drops its off hand")
@@ -256,7 +300,8 @@ func _test_weapons_and_code() -> void:
 	var cheat := CharacterSheet.from_code(JSON.stringify({"name": "X", "level": 99, "stats": [500, 500, 0, 0, 0, 0, 0],
 		"specials": ["res://scripts/game/main_menu.gd", "user://evil.tres"]}), r)
 	_check(cheat.level == 30 and cheat.spent_points() <= 180, "level and stats clamped")
-	_check(cheat.specials.is_empty(), "only game data is loaded")
+	_check(cheat.specials.size() == 12 and cheat.specials.all(func(a): return not a.has_requirements()),
+		"only game data is loaded (just the granted Skills)")
 	_test_online(c)
 
 
@@ -472,7 +517,7 @@ func _test_rerolls(screen) -> void:
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()
 	var back: CharacterSheet = saved.slots[1]
-	_check(back.level == 9 and back.specials.size() == 1, "level 9 saved with its Special")
+	_check(back.level == 9 and back.specials.size() == 12 + 1, "level 9 saved with its Special")
 	_check(back.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == 0 and back.offers.is_empty(),
 		"rerolls spent and no offer left after the level")
 	screen.roster.slots[1] = null
