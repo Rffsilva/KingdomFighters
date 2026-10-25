@@ -8,7 +8,6 @@ extends CanvasLayer
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const Tutorial := preload("res://scripts/game/tutorial.gd")
-const MAIN_MENU := "res://scenes/main_menu.tscn"
 
 var tutorial: Tutorial
 
@@ -18,6 +17,7 @@ var _show_me: Button
 var _lessons: VBoxContainer
 var _levels: HBoxContainer
 var _reset: Button
+var _back: Button
 ## The level whose lessons are listed.
 var _level := 0
 var _reset_armed := false
@@ -43,6 +43,7 @@ func open() -> void:
 	_resume.text = "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
 	_show_me.disabled = not tutorial.has_demo()
 	_level = tutorial.lesson().level
+	_back.text = "Back to the courtyard" if tutorial.level_only >= 0 else "Main menu"
 	_reset_armed = false
 	_reset.text = "Reset progress"
 	_fill_levels()
@@ -136,9 +137,8 @@ func _build() -> void:
 		tutorial.reset_progress()
 		_fill_levels()
 		_fill_lessons())
-	_button(actions, "Main menu", func():
-		get_tree().paused = false
-		get_tree().change_scene_to_file(MAIN_MENU))
+	_back = _button(actions, "Main menu", func():
+		tutorial.leave())
 
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -177,6 +177,8 @@ func _fill_levels() -> void:
 		_levels.remove_child(child)
 		child.queue_free()
 	for level in TutorialCourse.LEVEL_NAMES.size():
+		if tutorial.level_only >= 0 and level != tutorial.level_only:
+			continue
 		var p := tutorial.level_progress(level)
 		var b := Button.new()
 		b.text = "%s  %d/%d" % [TutorialCourse.LEVEL_NAMES[level], p.x, p.y]

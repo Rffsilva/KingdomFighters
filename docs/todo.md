@@ -157,6 +157,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 ## Tutorial (see [design/tutorial.md](design/tutorial.md#three-levels-built-2026-10-25))
 - [x] **Split the tutorial into Beginner, Intermediate and Advanced** (built 2026-10-25): level picker with progress in the menu, a closing card per level, Continue, Reset progress, gamepad focus on the cards.
+- [x] **The Helper in the courtyard** (built 2026-10-25): an NPC who starts each tutorial level on its own.
 - [ ] **Tutorial lessons for the newer systems**: Kingdom, the courtyard and the gear chest, the Trainer and level-up, the Gemsmith, the Dungeon (gates, levers, the end chest) and Online. They are not combat, so they need new kinds of goals (walk to a spot, open a menu) beyond the combat steps. (added 2026-10-25, tutorial levels thread; design: [tutorial.md](design/tutorial.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** should the tutorial also teach the Kingdom (a fourth "Kingdom" level played in the courtyard)? Recommended: yes, as a short fourth level in the courtyard, after Advanced.

@@ -86,6 +86,11 @@ extends Resource
 ## (trainer in characters_screen.gd).
 @export var trainer := Rect2i(-610, 240, 96, 36)
 
+## The Helper, a figure standing in the open ground south of the keep, who
+## teaches the tutorial a level at a time (helper.gd). Not solid (Online's
+## server walls don't list him).
+@export var helper := Rect2i(-200, -150, 60, 24)
+
 ## The kingdom chest, east of the Celestial Jeweler's counter: a big chest
 ## shared by all the account's characters (kingdom_chest.gd).
 @export var kingdom_chest := Rect2i(54, 240, 76, 40)
@@ -102,6 +107,7 @@ extends Resource
 @export var spawn_jeweler := Vector2i(16, 262)
 @export var spawn_kingdom_chest := Vector2i(92, 304)
 @export var spawn_trainer := Vector2i(-562, 306)
+@export var spawn_helper := Vector2i(-170, -104)
 
 
 ## The doors' ground in front of the keep's wall, where the character uses
@@ -123,6 +129,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"jeweler", "name": "Celestial Jeweler", "area": jeweler.grow(reach / 2)},
 		{"id": &"kingdom_chest", "name": "Kingdom chest", "area": kingdom_chest.grow(reach / 2)},
 		{"id": &"trainer", "name": "Trainer", "area": trainer.grow(reach / 2)},
+		{"id": &"helper", "name": "Helper", "area": helper.grow(reach / 2)},
 	]
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():

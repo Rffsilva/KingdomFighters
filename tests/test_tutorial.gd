@@ -21,6 +21,10 @@ func _init() -> void:
 		_trace(args[1], int(args[2]))
 		quit(0)
 		return
+	_run.call_deferred()
+
+
+func _run() -> void:
 	var tests: Array[Callable] = [
 		test_every_step_has_a_working_demo,
 		test_idle_player_completes_nothing,
@@ -30,10 +34,11 @@ func _init() -> void:
 		test_a_whiffed_attack_is_not_a_dash_cancel,
 		test_progress_is_saved_by_lesson_name,
 		test_levels_split_the_course,
+		test_one_level_alone,
 	]
 	for t in tests:
 		_current = t.get_method()
-		t.call()
+		await t.call()
 	if _failures.is_empty():
 		print("All %d tests passed." % tests.size())
 		quit(0)
@@ -173,6 +178,27 @@ func test_levels_split_the_course() -> void:
 	_check(TutorialCourse.LEVEL_BLURBS.size() == TutorialCourse.LEVEL_NAMES.size(), "a blurb per level")
 	_check(TutorialCourse.LEVEL_NEXT.size() == TutorialCourse.LEVEL_NAMES.size(), "a next line per level")
 	_check(COURSE.lessons[-1].resource_path.ends_with("30_final.tres"), "the final test is last")
+
+
+## The Helper teaches one level on its own: the tutorial starts on that
+## level's first unfinished lesson and can't leave it.
+func test_one_level_alone() -> void:
+	await process_frame
+	var Tutorial := load("res://scripts/game/tutorial.gd")
+	Tutorial.only_level = 1
+	var t = load("res://scenes/tutorial.tscn").instantiate()
+	root.add_child(t)
+	_check(Tutorial.only_level == -1, "only_level is used once")
+	_check(t.level_only == 1, "the level is kept")
+	_check(t.lesson().level == 1, "starts inside Intermediate")
+	t.start_lesson(0)
+	_check(t.lesson().level == 1, "can't go before the level")
+	t.start_lesson(COURSE.lessons.size() - 1)
+	_check(t.lesson().level == 1, "can't go past the level")
+	root.remove_child(t)
+	t.free()
+	var p: Vector2i = Tutorial.saved_level_progress(0)
+	_check(p.y == COURSE.indices_of(0).size() and p.x <= p.y, "saved progress per level")
 
 
 ## Prints the fighters every tick while step `index` of the lesson in `file`
