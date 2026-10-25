@@ -39,8 +39,8 @@ const END_DELAY_TICKS := 90
 ## Ticks a second Use leaves without opening the chest.
 const LEAVE_ARMED_TICKS := 240
 ## Where the characters are saved (tests use their own file).
-static var roster_path := CharacterRoster.SAVE_PATH
-static var account_path := AccountStore.SAVE_PATH
+static var roster_path := ""
+static var account_path := ""
 
 ## Changes scene; tests swap it to stay on the dungeon.
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)

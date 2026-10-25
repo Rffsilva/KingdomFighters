@@ -19,6 +19,9 @@ var server_url := ""
 ## Where the sign-in is kept (tests use their own file).
 var session_path := AccountSession.PATH
 var token := ""
+## Where the account's characters are kept in step with the server; set by
+## the Online screen. While signed in, the game saves to the account's.
+var vault: VaultSync
 var account := {}
 var page := Page.BUSY
 ## The Kingdom whose page is open: {code, name, role, owner, members}.
@@ -186,6 +189,8 @@ func _busy(text: String) -> void:
 
 func _login_failed(answer: Dictionary) -> void:
 	token = ""
+	if vault:
+		vault.end()
 	AccountSession.save_token(server_url, "", session_path)
 	notice = AccountSession.error_text(str(answer.get("error", "")))
 	_show_sign_in()
@@ -220,6 +225,8 @@ func _signed_in(answer: Dictionary) -> void:
 	token = str(answer.token)
 	account = answer.account
 	AccountSession.save_token(server_url, token, session_path)
+	if vault:
+		vault.begin(server_url, token, int(account.id))
 
 
 ## Looks the access link up, so the pages can say whether it is good.
@@ -446,6 +453,8 @@ func _sign_out(ask_server := true) -> void:
 	token = ""
 	account = {}
 	AccountSession.save_token(server_url, "", session_path)
+	if vault:
+		vault.end()
 	if ask_server:
 		_show_sign_in()
 
@@ -473,6 +482,8 @@ func _list_page(kingdoms: Array) -> void:
 	_fields.clear()
 	_clear("Your Kingdoms")
 	_label("Signed in as %s." % account.get("name", "?"))
+	if vault and vault.status != "":
+		_label(vault.status)
 	if kingdoms.is_empty():
 		_label("You are in no Kingdom yet. Create one, or open an invite link from a friend.")
 	for k in kingdoms:
@@ -542,6 +553,8 @@ func _change_password() -> void:
 		if a.get("ok", false):
 			token = str(a.token)
 			AccountSession.save_token(server_url, token, session_path)
+			if vault:
+				vault.token = token
 			notice = "Your password is changed. You are signed out on your other devices."
 			_show_list()
 		else:

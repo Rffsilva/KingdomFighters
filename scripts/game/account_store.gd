@@ -8,7 +8,8 @@ const SAVE_PATH := "user://account.json"
 
 
 ## The saved account chest (an empty one without a save).
-static func load_saved(path := SAVE_PATH) -> AccountChest:
+static func load_saved(save_path := "") -> AccountChest:
+	var path := SavePaths.account_or(save_path)
 	var chest := AccountChest.new()
 	if not FileAccess.file_exists(path):
 		return chest
@@ -18,8 +19,8 @@ static func load_saved(path := SAVE_PATH) -> AccountChest:
 	return chest
 
 
-static func save(chest: AccountChest, path := SAVE_PATH) -> void:
-	var file := FileAccess.open(path, FileAccess.WRITE)
+static func save(chest: AccountChest, save_path := "") -> void:
+	var file := FileAccess.open(SavePaths.account_or(save_path), FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(to_dict(chest), "\t"))
 

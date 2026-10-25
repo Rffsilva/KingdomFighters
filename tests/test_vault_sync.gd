@@ -1,0 +1,132 @@
+extends SceneTree
+## Headless test for the client's side of the account vault (VaultSync,
+## SavePaths): signing in switches the game's saves to the account's mirror,
+## which is filled from the server; a changed file is sent; a second device
+## gets the characters from the server; a device that is behind takes the
+## newer copy; without the server the game carries on from the mirror. Run with:
+##   godot --headless --path . --script res://tests/test_vault_sync.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const BASE_RULES: ServerRules = preload("res://data/server_rules.tres")
+const DIR := "user://test_vault_sync"
+
+var _gateway: Gateway
+var _state: ServerState
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _ask(op: Dictionary) -> Dictionary:
+	var got := [{}]
+	_state.handle(op, func(a: Dictionary): got[0] = a)
+	return got[0]
+
+
+func _run() -> void:
+	_clean(DIR)
+	var rules: ServerRules = BASE_RULES.duplicate()
+	rules.password_rounds = 20
+	_state = ServerState.new(SaveStore.new(DIR), rules)
+	var stat_rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	_gateway = Gateway.new(stat_rules, Vector2i(5000, 6000), _state)
+	_gateway.listen(0, "127.0.0.1")
+	var url := "ws://127.0.0.1:%d" % _gateway.ws.port()
+	process_frame.connect(func():
+		_gateway.poll()
+		_gateway.tick())
+	var ann := _ask({"op": "register", "email": "a@x.com", "name": "Ann", "password": "longpassword", "invite": _state.ensure_bootstrap()})
+	var id: int = ann.account.id
+	_clean("user://vault_%d" % id)
+
+	var sync := VaultSync.new()
+	root.add_child(sync)
+	_check(SavePaths.characters() == SavePaths.DEVICE_CHARACTERS, "before a sign-in the saves are the device's")
+	sync.begin(url, ann.token, id)
+	_check(SavePaths.characters() == "user://vault_%d/characters.json" % id, "signing in switches to the account's saves")
+	_check(await _until(func(): return sync.status.begins_with("Your characters are kept")), "the vault is read")
+
+	# A character made on this device is sent.
+	var una := CharacterSheet.new()
+	una.name = "Una"
+	var roster := CharacterRoster.new()
+	_check(roster.path == SavePaths.characters(), "a roster opens the account's saves")
+	roster.slots[0] = una
+	roster.save()
+	var chest := AccountChest.new()
+	chest.gold = 123
+	AccountStore.save(chest)
+	_check(await _until(func(): return int(_ask({"op": "vault_get", "token": ann.token}).rev) >= 1), "a changed file is sent")
+	var held := _ask({"op": "vault_get", "token": ann.token})
+	_check(held.roster.slots[0].name == "Una" and held.chest.gold == 123, "the server holds the character and the chest")
+
+	# Another device: nothing local, the server's copy comes.
+	sync.end()
+	_check(SavePaths.characters() == SavePaths.DEVICE_CHARACTERS, "signing out goes back to the device's saves")
+	_clean("user://vault_%d" % id)
+	sync.begin(url, ann.token, id)
+	_check(await _until(func(): return FileAccess.file_exists(SavePaths.characters())), "a new device gets the characters")
+	var other := CharacterRoster.new()
+	other.load_saved()
+	_check(other.slots[0] != null and other.slots[0].name == "Una", "the character is there")
+	_check(AccountStore.load_saved().gold == 123, "and the chest")
+
+	# Behind: another device saved first.
+	var rev_now := int(_ask({"op": "vault_get", "token": ann.token}).rev)
+	var newer := _ask({"op": "vault_get", "token": ann.token})
+	newer.roster.slots[1] = CharacterSheet.new().to_dict()
+	newer.roster.slots[1].name = "Newer"
+	_check(_ask({"op": "vault_put", "token": ann.token, "rev": rev_now, "roster": newer.roster, "chest": newer.chest}).ok, "the server moves on without this device")
+	var mine := CharacterRoster.new()
+	mine.load_saved()
+	mine.slots[2] = CharacterSheet.new()
+	mine.slots[2].name = "Mine"
+	mine.save()
+	_check(await _until(func(): return sync.status.begins_with("Another device saved first")), "a device that is behind is told")
+	var after := CharacterRoster.new()
+	after.load_saved()
+	_check(after.slots[1] != null and after.slots[1].name == "Newer" and after.slots[2] == null, "and takes the newer copy")
+	sync.end()
+
+	# No server: the mirror carries on.
+	var offline := VaultSync.new()
+	root.add_child(offline)
+	offline.begin("ws://127.0.0.1:1", ann.token, id)
+	_check(await _until(func(): return offline.status.begins_with("The server can't be reached")), "an unreachable server is reported")
+	var local := CharacterRoster.new()
+	local.load_saved()
+	_check(local.slots[0] != null and local.slots[0].name == "Una", "the game carries on from the mirror")
+	offline.end()
+	SavePaths.use_device()
+	_clean("user://vault_%d" % id)
+	if _failures.is_empty():
+		print("test_vault_sync: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: " + f)
+		quit(1)
+
+
+func _clean(dir: String) -> void:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return
+	for f in d.get_files():
+		d.remove(f)
+
+
+func _until(cond: Callable) -> bool:
+	var started := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < 15000:
+		if cond.call():
+			return true
+		await process_frame
+	return cond.call()

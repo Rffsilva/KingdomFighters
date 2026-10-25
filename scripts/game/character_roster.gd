@@ -12,8 +12,9 @@ var slots: Array = []
 var path := SAVE_PATH
 
 
-func _init(save_path := SAVE_PATH) -> void:
-	path = save_path
+## `save_path` "" is the characters in use (SavePaths).
+func _init(save_path := "") -> void:
+	path = SavePaths.characters_or(save_path)
 	slots.resize(SLOTS)
 
 
@@ -41,7 +42,7 @@ func save() -> void:
 
 ## The saved characters as fighters for the Training Room and Versus (see
 ## CharacterSheet.to_preset), slot order, empty slots skipped.
-static func playable(presets: Array[FighterStats], base: FighterStats = null, save_path := SAVE_PATH) -> Array[FighterStats]:
+static func playable(presets: Array[FighterStats], base: FighterStats = null, save_path := "") -> Array[FighterStats]:
 	var roster := CharacterRoster.new(save_path)
 	roster.load_saved()
 	var out: Array[FighterStats] = []

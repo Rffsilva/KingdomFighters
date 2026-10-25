@@ -58,7 +58,7 @@ var message := ""
 var sort_by := Sort.DEFAULT
 var filter_by := Filter.ALL
 ## Where the account is saved (tests use their own file).
-var account_path := AccountStore.SAVE_PATH
+var account_path := ""
 var _title: Label
 var _tabs: Array[Button] = []
 var _list: VBoxContainer

@@ -101,6 +101,7 @@ func _ready() -> void:
 		_show_battle()
 	else:
 		_show_main()
+	_resume_vault()
 	if not _invite_checked:
 		_invite_checked = true
 		var code := PeerJsTransport.room_in_url()
@@ -122,6 +123,16 @@ func _ready() -> void:
 			OnlineMode.pending_code = world_code
 			_open_battle = false
 			get_tree().change_scene_to_file.call_deferred(ONLINE)
+
+
+## A player who signed in to the game server earlier is back on their
+## account's characters and chest.
+func _resume_vault() -> void:
+	var url := ServerEndpoint.url()
+	var vault := VaultSync.service()
+	if url == "" or vault == null or vault.signed_in or DisplayServer.get_name() == "headless":
+		return
+	vault.resume(url, AccountSession.saved_token(url))
 
 
 func _open_online() -> void:
