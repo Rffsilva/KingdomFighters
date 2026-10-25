@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AiProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/ai_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+aggro_range = 500
+spacing = 70
+spacing_tolerance = 15
+reach_margin = 8
+light_weight = 50
+medium_weight = 30
+heavy_weight = 20
+attack_cooldown_min = 110
+attack_cooldown_max = 200
+combo_percent = 20
+max_attackers = 2
+dash_in_percent = 0
+dash_attack_percent = 50
+reaction_frames = 12
+parry_percent = 30
+dodge_percent = 15
+punish_percent = 60
+super_combo_percent = 60
+super_reversal_percent = 25
+super_ranged_percent = 30
+super_ranged_min_gap = 120
+ultimate_percent = 50
+ultimate_max_gap = 170
+followup_percent = 80
+retreat_stamina = 25
+engage_stamina = 60

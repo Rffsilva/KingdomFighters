@@ -7,20 +7,23 @@
 [ext_resource type="Resource" path="res://data/armor/soldier/grunt_chest.tres" id="4_chest"]
 [ext_resource type="Resource" path="res://data/armor/soldier/grunt_pants.tres" id="5_pants"]
 
+[ext_resource type="Resource" path="res://data/ai/soldier_grunt.tres" id="9_ai"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"grunt"
 display_name = "Grunt"
 category = 0
-description = "The weakest soldier: staggered by every attack, light attacks only, no Skills, can't block or dodge. Smaller and faster than the rest of its race."
+description = "The weakest soldier: staggered by every attack, light attacks only, no Skills, can't block or dodge. Smaller than the rest of its race."
 health_percent = 50
 damage_percent = 100
-speed_percent = 110
+speed_percent = 80
 size_percent = 85
 helm = ExtResource("2_helm")
 gloves = ExtResource("3_gloves")
 chest = ExtResource("4_chest")
 pants = ExtResource("5_pants")
+ai = ExtResource("9_ai")
 rank = 0
 allow_medium = false
 allow_heavy = false
