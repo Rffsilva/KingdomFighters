@@ -45,6 +45,17 @@ static func random_seed() -> int:
 	return randi() % 999999 + 1
 
 
+## The seed everyone gets on day `day` (days since 1970, UTC): 1 to 999999,
+## the same for every player that day, so friends can compare the same dungeon.
+static func daily_seed(day: int) -> int:
+	return (day * 7919 + 104729) * 2654435 % 999983 + 1
+
+
+## Today's daily seed.
+static func todays_seed() -> int:
+	return daily_seed(int(Time.get_unix_time_from_system()) / 86400)
+
+
 ## The party's average level: what the Gatekeeper suggests for the monsters.
 func party_level() -> int:
 	return average_level(party)

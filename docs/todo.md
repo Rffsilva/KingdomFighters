@@ -42,18 +42,17 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Co-op descents**: Online mode's gate hall shows who is gathered, but the Gatekeeper can't start the run: the dungeon needs a shared deterministic sim for the whole party. (added 2026-10-25, dungeon door thread)
   **Status:** ready · **Size:** L · **Waiting for:** nothing
   **Ask (later):** rollback like Online Versus, or host authority? Recommended: rollback, the sim is built for it.
-- [ ] **Dungeon door follow-ups**: a dungeon track of music, a "leave the staging area" count shown over the hall, and gold paid per player in a party (a solo clear banks the whole pool into the account today; needs co-op descents). Built 2026-10-25: the minimap (`DungeonMinimap`, fog of the tiles the player has been near, the chest and gates once seen) and the Gatekeeper's lines (`DungeonTheme.gatekeeper_lines`, one per level). (added 2026-10-25, dungeon door thread)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Dungeon door follow-ups**: gold paid per player in a party (a solo clear banks the whole pool into the account today; needs co-op descents). Built 2026-10-25: the minimap, the Gatekeeper's lines, a dungeon track of music for the Crypt and the Graveyard (`crypt`, `graveyard`), and the "In the staging area: N of 4" count over the hall. (added 2026-10-25, dungeon door thread)
+  **Status:** blocked · **Size:** S · **Waiting for:** Co-op descents
 - [ ] **The other themes** (caves, flooded ruins, frozen keep): each needs its own race. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** More races
 - [x] **The goblin bosses** (built 2026-10-25: Warlord, Hexmaster and Bomb King, see [design/bosses.md](design/bosses.md)).
 - [x] **The Graveyard's bosses** (built 2026-10-25: the Bone King, the Lich and the Grave Knight, see [design/bosses.md](design/bosses.md)).
 - [ ] **The boss room's reward** (the end chest, a boss-only drop such as a Legendary). (added 2026-10-25)
-  **Status:** blocked · **Size:** M · **Waiting for:** The end chest in a playable dungeon
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer (the end chest is playable now; which boss-only drop it should be is undecided, recommended: an extra Rare piece in the boss room's chest)
 - [ ] **Boss follow-ups**: a bomb that can be hit back, bosses in Online co-op descents, a boss-dressing mode in `tools/art_shots.gd`, and tuning the six bosses after play. (added 2026-10-25, goblin bosses thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
-- [ ] **Floor traps' damage**, a **daily seed** (the minimap was built 2026-10-25). (added 2026-10-25)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [x] **Floor traps' damage and a daily seed** (built 2026-10-25): spikes already hurt 12% of Health (`trap_damage_percent`, built with the dungeon door, so nothing to add); the Gatekeeper has a **Today's seed** toggle (`DungeonRun.daily_seed`, the same dungeon for everyone that UTC day).
 
 ## Loot and chests (see [design/loot-drops.md](design/loot-drops.md))
 - [x] **Remove the Gemsmith's test chest** (built 2026-10-25): the Chest tab only takes and stores pieces now; the tests roll chests with `ChestRoller` into the account chest.

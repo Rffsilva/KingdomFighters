@@ -95,7 +95,7 @@ func _ready() -> void:
 	if run == null or character == null:
 		_go_up.call_deferred()
 		return
-	SoundPlayer.music(&"battle")
+	SoundPlayer.music(run.theme.id if run.theme.id in SoundPlayer.TRACKS else &"battle")
 	view = ArenaView.new()
 	view.bindings = bindings
 	view.show_hitboxes = false

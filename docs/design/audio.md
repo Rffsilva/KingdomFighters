@@ -8,7 +8,7 @@ Sound effects and music in the style of the golden era of 8 and 16 bit side scro
 - **`SoundDirector`** (`scripts/game/sound_director.gd`) turns a step into *cues*: a weapon attack or Skill makes its sound as it comes out (its first active frame, when the swing or projectile appears), parries, dodges and weapon swaps as they start, Supers and Ultimates add a flash as they start, and the sim's events (hit, block, parry, evade, KO, status, damage over time, stagger, heal) each make theirs. Each action is played once by its serial number and each tick once, so a rollback that replays frames makes no second sound. Fighters off screen are quieter (fading over 400 px), so a crowded Online courtyard stays calm.
 - **`SoundMap`** (`scripts/game/sound_map.gd`, data in `data/audio/sound_map.tres`) picks the sound from the action's data. **No Skill or weapon is listed by hand**: a new one has a sound the moment it exists, and a test fails if it doesn't.
 - **`SoundPlayer`** (autoload `GameSound`, `scripts/game/sound_player.gd`) plays them: a pool of 24 players on the SFX bus, one looping track at a time on the Music bus (crossfaded, so a track carries across scenes), menu sounds on every button, slider and tab, and the saved volumes.
-- **`SoundBank`** (`scripts/game/sound_bank.gd`) reads `audio/sfx.bank`, one file of 8-bit samples (no import step, about 1.2 MB). Music is `audio/music/*.ogg` (four tracks, about 0.9 MB in all).
+- **`SoundBank`** (`scripts/game/sound_bank.gd`) reads `audio/sfx.bank`, one file of 8-bit samples (no import step, about 1.2 MB). Music is `audio/music/*.ogg` (six tracks, about 1.4 MB in all).
 
 ## Which sound an action makes
 
@@ -45,6 +45,8 @@ Skills of one category sound alike but not the same: a Skill's sound is moved up
 | `courtyard` | The castle courtyard, solo and online | G major, 80 bpm: lute arpeggios, a flute melody |
 | `battle` | Versus and Online Versus fights | E minor, 150 bpm: eighth-note bass, fast pulse runs, a B7 turn (Castlevania) |
 | `training` | The Training Room and the Tutorial | A minor, 120 bpm: four on the floor, offbeat stabs, an FM slap bass (Streets of Rage) |
+| `crypt` | A dungeon run in the Crypt (built 2026-10-25) | D minor, 84 bpm: a slow crawl, tolling bass, a sparse echoing pulse melody, a low pad |
+| `graveyard` | A dungeon run in the Graveyard (built 2026-10-25) | E minor, 72 bpm: thin and eerie, a high flute-like melody, bell plucks, sparse toms |
 
 The music of a fight ducks under the round and match jingles. A track is a few lines of note patterns in `tools/audio/music_lib.py`.
 
