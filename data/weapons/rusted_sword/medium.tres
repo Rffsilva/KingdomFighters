@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rusted_sword_medium"
+display_name = "Rusted Cut"
+kind = 0
+startup = 13
+active = 5
+recovery = 17
+stamina_cost = 18
+damage_percent = 135
+hitstun = 26
+blockstun = 8
+poise = 1
+hitstop = 10
+reach = 55
+push_distance = 14
+push_frames = 8
+half_width = 22
+gatling_slot = 2
+move_distance = 80
+move_start = 0
+move_frames = 12
+stop_in_range = true

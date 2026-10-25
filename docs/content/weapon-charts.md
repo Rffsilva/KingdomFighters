@@ -24,6 +24,8 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Weapon | Reach | Area | Hit | SF | AF | RF | Dmg | Disp | Budget | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Bloodsand Axe | 5 | 3 | 8 | 16 | 6 | 15 | 7 | 3 | **64** | — |
+| Bone Bow | 14 | 3 | 9 | 14 | 4 | 13 | 5 | 2 | **64** | — |
+| Bone Halberd | 5 | 4 | 9 | 15 | 6 | 14 | 8 | 4 | **66** | — |
 | Catalyst | 8 | 3 | 8 | 14 | 4 | 14 | 8 | 3 | **62** | — |
 | Censer Flail, Sacred Mace | 5 | 3 | 8 | 16 | 6 | 16 | 6 | 3 | **62** | — |
 | Club, Thornroot Cudgel | 5 | 3 | 8 | 16 | 6 | 14 | 8 | 3 | **63** | — |
@@ -36,6 +38,7 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Galewing Recurve, Hunting Bow | 14 | 3 | 9 | 14 | 4 | 14 | 6 | 2 | **68** | — |
 | Gloamfrost Spellblade | 5 | 4 | 8 | 16 | 6 | 15 | 6 | 3 | **64** | — |
 | Goblin Cleaver | 5 | 3 | 8 | 15 | 6 | 14 | 8 | 3 | **63** | — |
+| Grave Blade | 5 | 3 | 8 | 15 | 6 | 14 | 8 | 3 | **63** | — |
 | Greatmaul | 5 | 6 | 10 | 14 | 8 | 13 | 10 | 3 | **68** | — |
 | Ironleaf Shuriken | 12 | 2 | 7 | 17 | 4 | 16 | 6 | 2 | **66** | — |
 | Kestrel Throwing Knives | 12 | 2 | 8 | 16 | 4 | 16 | 6 | 2 | **67** | — |
@@ -46,6 +49,7 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Penitent's Lash | 5 | 2 | 9 | 15 | 6 | 14 | 8 | 3 | **62** | — |
 | Rimeblood Kris | 5 | 0 | 6 | 18 | 4 | 18 | 4 | 2 | **58** | — |
 | Round Shield | 5 | 1 | 7 | 16 | 6 | 16 | 7 | 4 | **61** | — |
+| Rusted Sword | 5 | 3 | 8 | 15 | 6 | 14 | 8 | 3 | **63** | — |
 | Sceptre of the Last Rite | 5 | 3 | 8 | 16 | 6 | 14 | 6 | 3 | **62** | — |
 | Scrap Bow | 14 | 3 | 9 | 14 | 4 | 13 | 5 | 2 | **64** | — |
 | Staff | 5 | 2 | 8 | 16 | 6 | 15 | 5 | 3 | **61** | — |
@@ -61,6 +65,8 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Weapon | Reach | Area | Hit | SF | AF | RF | Dmg | Disp | Budget | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Bloodsand Axe | 8 | 5 | 13 | 13 | 10 | 13 | 12 | 6 | **80** | — |
+| Bone Bow | 20 | 5 | 12 | 11 | 4 | 11 | 9 | 5 | **77** | — |
+| Bone Halberd | 8 | 4 | 14 | 11 | 10 | 12 | 15 | 6 | **80** | — |
 | Catalyst | 5 | 16 | 13 | 11 | 6 | 12 | 10 | 4 | **77** | — |
 | Censer Flail, Sacred Mace | 8 | 3 | 12 | 14 | 10 | 14 | 11 | 6 | **76** | — |
 | Club, Thornroot Cudgel | 8 | 4 | 13 | 12 | 10 | 13 | 13 | 6 | **78** | — |
@@ -73,6 +79,7 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Galewing Recurve, Hunting Bow | 20 | 5 | 12 | 11 | 4 | 13 | 10 | 5 | **79** | — |
 | Gloamfrost Spellblade | 8 | 2 | 13 | 13 | 8 | 13 | 10 | 5 | **72** | — |
 | Goblin Cleaver | 8 | 4 | 13 | 12 | 10 | 12 | 14 | 6 | **78** | — |
+| Grave Blade | 8 | 4 | 13 | 12 | 10 | 12 | 14 | 6 | **78** | — |
 | Greatmaul | 8 | 7 | 17 | 10 | 10 | 10 | 16 | 8 | **85** | — |
 | Ironleaf Shuriken | 16 | 5 | 11 | 14 | 4 | 14 | 9 | 4 | **77** | — |
 | Kestrel Throwing Knives | 13 | 6 | 11 | 13 | 4 | 14 | 10 | 6 | **76** | — |
@@ -83,6 +90,7 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Penitent's Lash | 8 | 7 | 14 | 12 | 10 | 12 | 14 | 6 | **81** | — |
 | Rimeblood Kris | 20 | 5 | 11 | 15 | 4 | 15 | 8 | 4 | **82** | — |
 | Round Shield | 8 | 6 | 12 | 14 | 8 | 14 | 12 | 10 | **82** | — |
+| Rusted Sword | 8 | 4 | 13 | 12 | 10 | 12 | 14 | 6 | **78** | — |
 | Sceptre of the Last Rite | 8 | 8 | 14 | 12 | 8 | 13 | 10 | 6 | **79** | — |
 | Scrap Bow | 20 | 5 | 12 | 11 | 4 | 11 | 9 | 5 | **77** | — |
 | Staff | 8 | 6 | 15 | 13 | 10 | 13 | 9 | 6 | **79** | — |
@@ -98,6 +106,8 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Weapon | Reach | Area | Hit | SF | AF | RF | Dmg | Disp | Budget | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Bloodsand Axe | 18 | 7 | 15 | 9 | 4 | 9 | 15 | 10 | **86** | — |
+| Bone Bow | 20 | 6 | 15 | 8 | 4 | 8 | 13 | 16 | **90** | — |
+| Bone Halberd | 10 | 5 | 16 | 8 | 12 | 6 | 20 | 14 | **92** | — |
 | Catalyst | 17 | 7 | 15 | 6 | 4 | 7 | 16 | 10 | **82** | — |
 | Censer Flail, Sacred Mace | 5 | 16 | 16 | 8 | 8 | 8 | 14 | 8 | **82** | — |
 | Club, Thornroot Cudgel | 10 | 5 | 15 | 6 | 12 | 7 | 20 | 12 | **88** | — |
@@ -110,6 +120,7 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Galewing Recurve, Hunting Bow | 20 | 6 | 15 | 8 | 4 | 9 | 14 | 16 | **91** | — |
 | Gloamfrost Spellblade | 17 | 9 | 15 | 9 | 8 | 9 | 13 | 9 | **88** | — |
 | Goblin Cleaver | 10 | 5 | 15 | 6 | 12 | 7 | 20 | 12 | **88** | — |
+| Grave Blade | 10 | 5 | 15 | 6 | 12 | 7 | 20 | 12 | **88** | — |
 | Greatmaul | 10 | 8 | 20 | 5 | 12 | 4 | 20 | 16 | **95** | — |
 | Ironleaf Shuriken | 20 | 6 | 14 | 11 | 4 | 11 | 14 | 12 | **92** | — |
 | Kestrel Throwing Knives | 18 | 6 | 15 | 10 | 4 | 10 | 14 | 14 | **92** | — |
@@ -120,6 +131,7 @@ Rules checked (flags): budget within 10% of the target; one hit per target; a me
 | Penitent's Lash | 10 | 6 | 16 | 8 | 10 | 8 | 19 | 12 | **88** | — |
 | Rimeblood Kris | 10 | 5 | 14 | 11 | 6 | 12 | 15 | 7 | **80** | — |
 | Round Shield | 10 | 3 | 15 | 10 | 10 | 9 | 18 | 16 | **92** | — |
+| Rusted Sword | 10 | 5 | 15 | 6 | 12 | 7 | 20 | 12 | **88** | — |
 | Sceptre of the Last Rite | 17 | 7 | 16 | 8 | 4 | 8 | 12 | 10 | **81** | — |
 | Scrap Bow | 20 | 6 | 15 | 8 | 4 | 8 | 13 | 16 | **90** | — |
 | Staff | 16 | 7 | 15 | 8 | 8 | 8 | 12 | 8 | **82** | — |

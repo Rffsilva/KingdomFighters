@@ -18,7 +18,8 @@ const TrainingMenu := preload("res://scripts/game/training_menu.gd")
 
 ## The races and unit types the dummy can be (docs/design/races.md). The
 ## first unit is a plain Fighter: no unit type.
-const RACES: Array[RaceData] = [preload("res://data/races/human.tres"), preload("res://data/races/goblin.tres")]
+const RACES: Array[RaceData] = [preload("res://data/races/human.tres"), preload("res://data/races/goblin.tres"),
+	preload("res://data/races/skeleton.tres")]
 const UNITS: Array[UnitData] = [null, preload("res://data/units/grunt.tres"),
 	preload("res://data/units/champion.tres"), preload("res://data/units/elite.tres")]
 enum DropMode { OFF, BY_UNIT, MINI_BOSS }
@@ -34,7 +35,11 @@ const SOLDIER_WEAPONS: Array[WeaponData] = [
 	preload("res://data/weapons/goblin_cleaver/goblin_cleaver.tres"),
 	preload("res://data/weapons/scrap_bow/scrap_bow.tres"),
 	preload("res://data/weapons/notched_cleaver/notched_cleaver.tres"),
-	preload("res://data/weapons/warcleaver/warcleaver.tres")]
+	preload("res://data/weapons/warcleaver/warcleaver.tres"),
+	preload("res://data/weapons/rusted_sword/rusted_sword.tres"),
+	preload("res://data/weapons/bone_bow/bone_bow.tres"),
+	preload("res://data/weapons/grave_blade/grave_blade.tres"),
+	preload("res://data/weapons/bone_halberd/bone_halberd.tres")]
 
 ## Standing still, attacking on a fixed interval (defense practice), or the
 ## full AI (the Brigand).

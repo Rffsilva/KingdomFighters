@@ -67,6 +67,18 @@ attack_motions = {
 &"scrap_bow_light": "bow_shot",
 &"scrap_bow_medium": "bow_shot",
 &"scrap_bow_heavy": "bow_power",
+&"rusted_sword_light": "slash_flat",
+&"rusted_sword_medium": "slash_down",
+&"rusted_sword_heavy": "chop",
+&"grave_blade_light": "slash_flat",
+&"grave_blade_medium": "slash_down",
+&"grave_blade_heavy": "chop",
+&"bone_halberd_light": "hammer_knock",
+&"bone_halberd_medium": "hammer_swing",
+&"bone_halberd_heavy": "hammer_crush",
+&"bone_bow_light": "bow_shot",
+&"bone_bow_medium": "bow_shot",
+&"bone_bow_heavy": "bow_power",
 &"dummy_strike": "chop",
 &"fireball": "beam",
 &"lightning_dash": "dash",
@@ -846,7 +858,7 @@ dangling = {
 kick_width = 16.0
 kick_leg_color = Color(0.31, 0.27, 0.278, 1)
 kick_foot_color = Color(0.227, 0.173, 0.149, 1)
-off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve", &"scrap_bow"])
+off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve", &"scrap_bow", &"bone_bow"])
 books = {
 &"codex_of_ages": {"anchor": Vector2(0.5, 0.85), "guard": Vector3(0.75, 0.3, 0.05), "both_hands": true, "turns": true},
 &"litany_scroll": {"anchor": Vector2(0.5, 0.19), "guard": Vector3(0.75, 0.25, 0.2)},

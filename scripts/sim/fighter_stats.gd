@@ -123,6 +123,12 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 
 ## A copy of these stats of race `r` and unit `u` (either may be null: a
 ## human Fighter).
+## Ticks a defeated fighter of this race lies as a pile of bones before it
+## gets up (0: it stays down), see RaceData.revive_ticks.
+func revive_ticks() -> int:
+	return race.revive_ticks if race else 0
+
+
 func with_race(r: RaceData, u: UnitData) -> FighterStats:
 	var copy: FighterStats = duplicate()
 	copy.race = r

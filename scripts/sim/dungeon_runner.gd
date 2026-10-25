@@ -95,7 +95,8 @@ func _tile_of(f: FighterState) -> Vector2i:
 
 
 func _alive(index: int) -> bool:
-	return sim.fighters[index].status != FighterState.Status.KO
+	var f := sim.fighters[index]
+	return f.status != FighterState.Status.KO or f.is_bones()
 
 
 func _living_monsters(room: int) -> int:

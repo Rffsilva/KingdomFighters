@@ -32,6 +32,7 @@ Rules checked (flags):
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Human | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | +0 | 0 | **+0** | — | — |
 | Goblin | 90% | 130% | 100% | 80% | 90% | 120% | 80% | 100% | +390 | -410 | **-20** | Slippery: Their dash goes 20% faster. | — |
+| Skeleton | 70% | 60% | 140% | 60% | 115% | 100% | 100% | 130% | +665 | -700 | **-35** | Rattling Bones: When defeated, falls in a pile of bones and gets up again after 5 seconds with half its Health, unless the bones are hit first. | — |
 
 ### Star charts
 
@@ -63,6 +64,19 @@ Size          ████████············   80%  -60
 Carry Weight  ██████████··········  100%  +0
 ```
 
+**Skeleton**
+
+```
+Health        ███████·············   70%  -300
+Mana          ██████··············   60%  -200
+Endurance     ██████████████······  140%  +320
+Spirit        ██████··············   60%  -200
+Damage        ████████████········  115%  +225
+Speed         ██████████··········  100%  +0
+Size          ██████████··········  100%  +0
+Carry Weight  █████████████·······  130%  +120
+```
+
 ## Unit types
 
 Unit types change a few numbers and what a unit can do. Their percents **stack** on the race's: an Elite human is 130% of a human's size, an Elite goblin 130% of a goblin's (**Proposed** numbers, a first pass).
@@ -88,3 +102,7 @@ The percents a unit of each race ends up with (race × unit).
 | Goblin | Grunt | 45% | 90% | 132% | 68% |
 | Goblin | Champion | 135% | 90% | 120% | 92% |
 | Goblin | Elite | 270% | 90% | 96% | 104% |
+| Skeleton | Fighter | 70% | 115% | 100% | 100% |
+| Skeleton | Grunt | 35% | 115% | 110% | 85% |
+| Skeleton | Champion | 105% | 115% | 100% | 115% |
+| Skeleton | Elite | 210% | 115% | 80% | 130% |

@@ -8,6 +8,12 @@ extends Resource
 ## Folder with the race's head_0_<dir> and hair_0_<dir> (art/human/goblin,
 ## made by tools/lowpoly/goblin.py). Empty: the human's head.
 @export_dir var folder := ""
+## The folder also holds the race's own body_<dir>, arm and legs_<dir>_<frame>
+## (art/human/skeleton, tools/lowpoly/skeleton.py), drawn in place of the
+## humans'. The same sizes and places, so every armor and weapon still fits.
+@export var own_body := false
+## A pile of bones (<folder>/pile.png) is drawn when a fighter of the race is
+## defeated and can rise again (RaceData.revive_ticks).
 ## The skin, eyes, hair and plain clothes' colors, in place of the ones
 ## a character picks. Alpha 0 leaves that one alone.
 @export var skin_color := Color(0, 0, 0, 0)

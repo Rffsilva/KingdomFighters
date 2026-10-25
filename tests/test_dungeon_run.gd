@@ -25,6 +25,7 @@ func _init() -> void:
 	_test_dormant()
 	_test_hazard()
 	_test_runner()
+	_test_skeleton_room()
 	_test_spikes()
 	_test_run()
 	_test_gate_menu.call_deferred()
@@ -207,6 +208,35 @@ func _test_runner() -> void:
 		sim.hazard_hit(p, 1000000)
 	runner.step()
 	_check(runner.failed, "everyone down fails the run")
+
+
+## A skeleton's bones still count as a living monster: a locked room stays
+## shut until they are broken.
+func _test_skeleton_room() -> void:
+	var made := _runner(4)
+	var map: DungeonMap = made[0]
+	var sim: CombatSim = made[1]
+	var runner: DungeonRunner = made[2]
+	var skeleton: RaceData = load("res://data/races/skeleton.tres")
+	for r in map.rooms:
+		if not r.locked or r.kind == &"chest":
+			continue
+		_put(sim, map, r.rect.get_center())
+		runner.step()
+		var state: Dictionary = runner.rooms[r.id]
+		if state.monsters.is_empty():
+			continue
+		for m in state.monsters:
+			sim.fighters[m].stats = sim.fighters[m].stats.with_race(skeleton, sim.fighters[m].stats.unit)
+			sim.hazard_hit(m, 1000000)
+		runner.step()
+		_check(state.locked and not state.cleared, "bones keep room %d shut" % r.id)
+		for m in state.monsters:
+			sim._break_bones(sim.fighters[m], m, 0)
+		runner.step()
+		_check(state.cleared and not state.locked, "room %d opens once the bones are broken" % r.id)
+		return
+	_check(false, "a locked room with monsters to test")
 
 
 func _test_spikes() -> void:

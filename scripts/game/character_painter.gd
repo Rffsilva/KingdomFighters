@@ -46,12 +46,21 @@ const TINT_LAYERS := [
 	["_eyes", &"eye_tones", &"eye_color"],
 	["_mark", &"marking_tones", &"marking_color"],
 ]
-## The races' looks (a goblin's green skin and head).
+## The races' looks (a goblin's green skin and head, a skeleton's bones).
 const RACE_LOOKS: RaceLooks = preload("res://art/style/races.tres")
 ## The look of a fighter with none (FighterStats.appearance unset).
 static var DEFAULT_LOOK := Appearance.new()
 
 var rig: SpriteRig
+## The pile of bones: how far its canvas reaches below its middle (screen
+## pixels, tools/gen_lowpoly_art.py PILE), and how it trembles before rising.
+const BONES_DROP := 11.0
+const BONES_STIR_TICKS := 60
+const BONES_SHAKE_PX := 1.6
+const BONES_SHAKE_SPEED := 1.9
+## The folder of the body the fighter being drawn has when its race has one of
+## its own (skeletons); empty for the humans' (RaceLook.own_body).
+var _body_folder := ""
 ## The swing smear's color for the next fighter drawn (the view sets it from
 ## the move's damage type); the rig's trail color when left unset.
 var trail_color := Color(0, 0, 0, 0)
@@ -116,6 +125,9 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	if race_look:
 		_race_tints(race_look)
 	_dye = dye_tint(look)
+	if f.is_bones() and race_look:
+		_draw_bones(canvas, f, feet, posed.squash, tint, race_look)
+		return
 	# Gear at its glow level: the glows of every piece first, behind the whole
 	# figure, so they ring it like an aura.
 	if _glows(f):
@@ -125,6 +137,18 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	_draw_figure(canvas, f, posed, look, race_look, tint, tint.a)
 	canvas.draw_set_transform(Vector2.ZERO)
 	_draw_trail(canvas, f, posed.arms, posed.feet, tick)
+
+
+## The pile of bones a defeated fighter of a race that comes back leaves
+## (the look's folder, pile): it trembles for its last BONES_STIR_TICKS
+## before the bones pull together and it gets up.
+func _draw_bones(canvas: CanvasItem, f: FighterState, feet: Vector2, squash: Vector2, tint: Color,
+		race_look: RaceLook) -> void:
+	var shake := Vector2.ZERO
+	if f.bones_ticks < BONES_STIR_TICKS:
+		shake.x = sin(f.bones_ticks * BONES_SHAKE_SPEED) * BONES_SHAKE_PX
+	_draw_layers(canvas, race_look.folder + "/pile", _part_transform(feet + shake, 1.0, squash), BONES_DROP, tint)
+	canvas.draw_set_transform(Vector2.ZERO)
 
 
 ## Whether any piece the fighter wears or holds is at its glow level.
@@ -169,13 +193,15 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 		frame = 1 + (walk_ticks / rig.walk_frame_ticks) % rig.walk_frames
 	if _motion_of(f).get("stride", false) and f.phase() != FighterState.Phase.RECOVERY:
 		frame = 2
-	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop)
+	var own := race_look.folder if race_look and race_look.own_body else ""
+	_body_folder = own
+	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop, own)
 	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
 	if not kick.is_empty() and kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
 	var folder: String = rig.sex_folders[look.sex]
 	_draw_part(canvas, "body_" + dir, s.chest, feet - Vector2(0, rig.hip_height * squash.y) + body_shift,
-		mirror, squash, tint, rig.body_drop, folder)
+		mirror, squash, tint, rig.body_drop, own if own != "" else folder)
 	var head_squash := squash
 	var head_folder := folder
 	if race_look:
@@ -548,7 +574,7 @@ func _kick_leg(f: FighterState, facing_index: int, feet: Vector2, y_scale: float
 ## armor's, else the base legs): the average of the thighs and of the boots,
 ## so a kick matches the trousers. Falls back to the rig's colors.
 func _leg_colors(pants: ArmorData) -> Array:
-	var folder := "%s/%s" % [rig.armor_folder, pants.art_folder()] if pants else rig.base_folder
+	var folder := "%s/%s" % [rig.armor_folder, pants.art_folder()] if pants else _base_folder()
 	if _leg_color_cache.has(folder):
 		return _leg_color_cache[folder]
 	var colors := [rig.kick_leg_color, rig.kick_foot_color]
@@ -901,6 +927,11 @@ func look_tints(look: Appearance) -> Dictionary:
 	return out
 
 
+## The folder of the bare body's arms and legs: the race's own, else the humans'.
+func _base_folder() -> String:
+	return _body_folder if _body_folder != "" else rig.base_folder
+
+
 ## Puts a race's colors over the tints of the look being drawn.
 func _race_tints(race_look: RaceLook) -> void:
 	for pair in [["_skin", race_look.skin_color], ["_eyes", race_look.eye_color], ["_hair", race_look.hair_color],
@@ -981,7 +1012,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 			_draw_chain(canvas, arm, weapon, tint)
 
 	var arm_xf := Transform2D(angle, scale, 0.0, origin)
-	_draw_layers(canvas, "%s/arm" % rig.base_folder, arm_xf, -1.0, tint)
+	_draw_layers(canvas, "%s/arm" % _base_folder(), arm_xf, -1.0, tint)
 	if s.gloves:
 		_draw_piece(canvas, "%s/%s/arm" % [rig.armor_folder, s.gloves.art_folder()], arm_xf, -1.0, tint,
 			s.gloves.gear_level)

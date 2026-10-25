@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="RaceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_data.gd" id="1_script"]
+
+[ext_resource type="Resource" path="res://data/weapons/rusted_sword/rusted_sword.tres" id="2_rusted_sword"]
+[ext_resource type="Resource" path="res://data/weapons/bone_bow/bone_bow.tres" id="3_bone_bow"]
+[ext_resource type="Resource" path="res://data/weapons/grave_blade/grave_blade.tres" id="4_grave_blade"]
+[ext_resource type="Resource" path="res://data/weapons/bone_halberd/bone_halberd.tres" id="5_bone_halberd"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="6_weapon_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"skeleton"
+display_name = "Skeleton"
+description = "Bone and old grudges: brittle, with little Mana or Spirit, but they never tire, hit hard and carry a lot. Defeated, they fall in a pile of bones and get up again in 5 seconds, unless the bones are hit."
+health_percent = 70
+mana_percent = 60
+endurance_percent = 140
+spirit_percent = 60
+damage_percent = 115
+speed_percent = 100
+size_percent = 100
+carry_weight_percent = 130
+passive_name = "Rattling Bones"
+passive_text = "When defeated, falls in a pile of bones and gets up again after 5 seconds with half its Health, unless the bones are hit first."
+dodge_distance_percent = 100
+revive_ticks = 300
+revive_health_percent = 50
+soldier_weapons = Array[ExtResource("6_weapon_script")]([ExtResource("2_rusted_sword"), ExtResource("3_bone_bow"), ExtResource("4_grave_blade"), ExtResource("5_bone_halberd")])

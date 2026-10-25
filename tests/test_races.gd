@@ -13,6 +13,7 @@ const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield
 const BARBARIAN: FighterStats = preload("res://data/presets/barbarian.tres")
 const HUMAN: RaceData = preload("res://data/races/human.tres")
 const GOBLIN: RaceData = preload("res://data/races/goblin.tres")
+const SKELETON: RaceData = preload("res://data/races/skeleton.tres")
 const BUDGET: RaceBudget = preload("res://data/races/budget.tres")
 const FIGHTER: UnitData = preload("res://data/units/fighter.tres")
 const GRUNT: UnitData = preload("res://data/units/grunt.tres")
@@ -30,6 +31,7 @@ func _init() -> void:
 	_test_every_race_is_in_budget()
 	_test_budget_rejects_unbalanced_races()
 	_test_goblin_chart()
+	_test_skeleton_chart()
 	_test_units_stack_inside_the_race()
 	_test_resources()
 	_test_damage()
@@ -50,6 +52,12 @@ func _init() -> void:
 	_test_grunt_archers()
 	_test_soldier_weapons_follow_the_weapon_rules()
 	_test_soldier_damage_scales_linearly_with_level()
+	_test_skeleton_gear()
+	_test_bones_rise_after_5_seconds()
+	_test_a_hit_breaks_the_bones()
+	_test_only_some_races_leave_bones()
+	_test_projectiles_break_bones()
+	_test_training_dummy_skeleton()
 	if _failures.is_empty():
 		print("test_races: all passed")
 		quit(0)
@@ -174,6 +182,17 @@ func _test_goblin_chart() -> void:
 	_check(GOBLIN.damage_percent < 100 and GOBLIN.spirit_percent < 100, "goblins deal less and have less Spirit")
 	_check(GOBLIN.mana_percent > 100 and GOBLIN.carry_weight_percent == 100, "goblins have more Mana, the same Carry Weight")
 	_check(GOBLIN.dodge_distance_percent == 120, "goblins' dash is 20% faster")
+
+
+func _test_skeleton_chart() -> void:
+	# Brittle and short of Mana and Spirit, but tireless, hard hitting and strong.
+	_check(SKELETON.health_percent < 100 and SKELETON.mana_percent < 100 and SKELETON.spirit_percent < 100,
+		"skeletons have less Health, Mana and Spirit")
+	_check(SKELETON.endurance_percent > 100 and SKELETON.damage_percent > 100 and SKELETON.carry_weight_percent > 100,
+		"skeletons have more Endurance, Damage and Carry Weight")
+	_check(SKELETON.speed_percent == 100 and SKELETON.size_percent == 100, "and a human's speed and size")
+	_check(SKELETON.revive_ticks == 5 * 60, "the bones come back after 5 seconds")
+	_check(HUMAN.revive_ticks == 0 and GOBLIN.revive_ticks == 0, "other races stay down")
 
 
 func _test_units_stack_inside_the_race() -> void:
@@ -637,3 +656,145 @@ func _test_soldier_damage_scales_linearly_with_level() -> void:
 	var high: FighterStats = low.duplicate()
 	high.level = 11
 	_check(_rules.max_health(high) > _rules.max_health(low), "a higher level soldier has more Health")
+
+
+## Skeletons' own soldier weapons, the art of their look and the pile.
+func _test_skeleton_gear() -> void:
+	for u in [GRUNT, CHAMPION, ELITE]:
+		var weapons := SKELETON.soldier_weapons_for(u.id)
+		_check(not weapons.is_empty(), "skeleton %ss have a weapon" % u.id)
+		for w in weapons:
+			_check(w.soldier_unit == u.id and not CATALOG.weapons.has(w), "%s is the %s's, and soldiers only" % [w.id, u.id])
+			_check(w.light_attack != null and w.medium_attack != null and w.heavy_attack != null and w.defense != null,
+				"%s has all 4 moves" % w.id)
+			_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.id)
+			_check(w.has_type(ActionData.WeaponClass.RANGED) == (w.id == &"bone_bow"), "only the bone bow is Ranged")
+			_check(w.two_handed == (w.id in [&"bone_bow", &"bone_halberd"]), "%s hands" % w.id)
+	var grunt_weapons := SKELETON.soldier_weapons_for(GRUNT.id)
+	_check(grunt_weapons.size() == 2 and grunt_weapons[0].melee and grunt_weapons[1].ranged, "Grunts have a sword and a bow")
+	var look := LOOKS.look_of(SKELETON)
+	_check(look != null and look.own_body and look.folder == "res://art/human/skeleton", "skeletons have a look with a body of their own")
+	if look == null:
+		return
+	var files := ["pile_ink.png", "pile_skin.png", "arm_ink.png", "arm_skin.png"]
+	for dir in ["S", "SE", "E", "NE", "N"]:
+		files += ["head_0_%s_ink.png" % dir, "head_0_%s_skin.png" % dir, "body_%s_ink.png" % dir, "body_%s_skin.png" % dir]
+		for frame in 5:
+			files.append("legs_%s_%d_ink.png" % [dir, frame])
+	for file in files:
+		_check(FileAccess.file_exists("%s/%s" % [look.folder, file]), "skeleton art %s" % file)
+
+
+## A skeleton sim: the player at (0, 0) facing east and a skeleton `gap` px to
+## the east that never acts, left as a pile of bones when it is defeated.
+func _bones_sim(gap := 20, refill := false) -> CombatSim:
+	var skeleton: FighterStats = DUMMY.with_race(SKELETON, GRUNT)
+	skeleton.ai_attack_interval = 0
+	skeleton.refill_on_ko = refill
+	skeleton.drop_coins = 3
+	skeleton.coin_value = 5
+	return _sim(HUMAN, null, gap, skeleton)
+
+
+func _defeat(sim: CombatSim, i: int) -> void:
+	sim.fighters[i].health_milli = 0
+	sim._check_ko(sim.fighters[i], i)
+
+
+func _event_count(sim: CombatSim, type: String) -> int:
+	return sim.events.filter(func(e): return e.type == type).size()
+
+
+## A defeated skeleton lies as a pile of bones for 5 seconds, then gets up with
+## half its Health; its loot waits for the bones to be broken.
+func _test_bones_rise_after_5_seconds() -> void:
+	var sim := _bones_sim()
+	var f := sim.fighters[1]
+	_defeat(sim, 1)
+	_check(f.status == FighterState.Status.KO and f.is_bones() and f.bones_ticks == 300, "defeated: a pile of bones, 300 ticks")
+	_check(sim.pickups.is_empty(), "no loot while the bones may rise")
+	var risen := -1
+	for t in 400:
+		_run(sim, 1)
+		if risen < 0 and f.status != FighterState.Status.KO:
+			risen = t
+		_check(f.status == FighterState.Status.KO or t >= 299, "still bones at tick %d" % t)
+	_check(risen >= 298 and risen <= 300, "it gets up after 300 ticks (tick %d)" % risen)
+	_check(not f.is_bones() and f.status == FighterState.Status.FREE, "and is on its feet")
+	_check(f.health_milli == f.max_health() * 500, "with half its Health (%d of %d)" % [f.health(), f.max_health()])
+	_check(sim.pickups.is_empty(), "the loot is still not dropped")
+	# It can be defeated again: another pile.
+	_defeat(sim, 1)
+	_check(f.is_bones() and f.bones_ticks == 300, "a second defeat is another pile")
+	# While a pile it can't be hit by the usual rules or walk about.
+	var pos := f.pos
+	_run(sim, 30)
+	_check(f.pos == pos, "bones stay put")
+
+
+## Any hit on the bones breaks them for good and drops the loot.
+func _test_a_hit_breaks_the_bones() -> void:
+	var sim := _bones_sim()
+	var f := sim.fighters[1]
+	_defeat(sim, 1)
+	var broke := 0
+	var seen_drops := 0
+	for t in 80:
+		_run(sim, 1, {0: [_input("light", 0)]} if sim.tick == 0 else {})
+		broke += _event_count(sim, "bones_broken")
+		seen_drops += _event_count(sim, "drop")
+	_check(broke == 1, "one hit breaks the bones once (%d)" % broke)
+	_check(not f.is_bones() and f.status == FighterState.Status.KO, "defeated for good")
+	_check(seen_drops == 1 and not sim.pickups.is_empty(), "and drops its loot")
+	_run(sim, 400)
+	_check(f.status == FighterState.Status.KO, "it never gets up")
+	# Bones that nothing reaches still rise.
+	var far := _bones_sim(300)
+	_defeat(far, 1)
+	_run(far, 80, {0: [_input("light", 0)]})
+	_check(far.fighters[1].is_bones(), "a swing that falls short leaves the bones")
+	# The same team does not break its own bones.
+	var allies := _bones_sim()
+	allies.fighters[0].stats = allies.fighters[0].stats.duplicate()
+	allies.fighters[0].stats.team = 2
+	allies.fighters[1].stats.team = 2
+	_defeat(allies, 1)
+	_run(allies, 80, {0: [_input("light", 0)]})
+	_check(allies.fighters[1].is_bones(), "allies leave the bones alone")
+
+
+func _test_only_some_races_leave_bones() -> void:
+	# Only a race with revive_ticks leaves bones.
+	for race in [HUMAN, GOBLIN]:
+		var sim := _sim(HUMAN, null, 20, DUMMY.with_race(race, GRUNT))
+		sim.fighters[1].stats.refill_on_ko = false
+		_defeat(sim, 1)
+		_check(sim.fighters[1].status == FighterState.Status.KO and not sim.fighters[1].is_bones(),
+			"a %s stays down" % race.id)
+
+
+## An arrow breaks the bones as well.
+func _test_projectiles_break_bones() -> void:
+	var sim := _bones_sim(200)
+	var archer: FighterStats = sim.fighters[0].stats.duplicate()
+	archer.weapon = SKELETON.soldier_weapons_for(GRUNT.id)[1]
+	archer.off_hand = null
+	sim.fighters[0].stats = archer
+	_defeat(sim, 1)
+	var broke := 0
+	for t in 200:
+		_run(sim, 1, {0: [_input("light", 0)]} if sim.tick == 0 else {})
+		broke += _event_count(sim, "bones_broken")
+	_check(broke == 1 and not sim.fighters[1].is_bones(), "an arrow breaks the bones (%d)" % broke)
+
+
+## In the Training Room the dummy refills when defeated: a skeleton leaves its
+## bones first, and a refilled one stands up whole when they are broken.
+func _test_training_dummy_skeleton() -> void:
+	var sim := _bones_sim(20, true)
+	var f := sim.fighters[1]
+	_defeat(sim, 1)
+	_check(f.is_bones() and f.status == FighterState.Status.KO, "the Training Room skeleton leaves bones too")
+	_run(sim, 60, {0: [_input("light", 0)]} if sim.tick == 0 else {})
+	_check(not f.is_bones() and f.status == FighterState.Status.FREE and f.health_milli == f.max_health() * 1000,
+		"broken bones refill the dummy as always")

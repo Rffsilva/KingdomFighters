@@ -6,7 +6,7 @@ each drawn direction, so fighters, armor and weapons all come out faceted.
     python3 tools/gen_lowpoly_art.py base warlord ...   # only these groups
 
 Groups: base (the base human, and the faces and hair styles of the character
-creator, lowpoly/looks.py), hair (only the hair styles), goblin (the goblin's head, lowpoly/goblin.py), one per armor set (see lowpoly/armor.py) and
+creator, lowpoly/looks.py), hair (only the hair styles), goblin (the goblin's head, lowpoly/goblin.py), skeleton (the skeleton's bones and its pile, lowpoly/skeleton.py), one per armor set (see lowpoly/armor.py) and
 weapons (see lowpoly/weapons.py). The file names, canvas sizes and anchors
 are the contract with the game (art/human/rig.tres).
 """
@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lowpoly"))
 
 import human as H  # noqa: E402
 import goblin  # noqa: E402
+import skeleton  # noqa: E402
 import looks  # noqa: E402
 from mesh import YAW, render, render_overlay, render_split  # noqa: E402
 
@@ -187,6 +188,52 @@ def goblin_jobs():
     return [(job_goblin, (d,)) for d in H.DIRS]
 
 
+# The size of the pile of bones a skeleton leaves, and where its middle lands.
+PILE = (48, 30, 11)
+
+
+def job_skeleton_head(d):
+    """The skeleton's skull (art/human/skeleton/): bone is the humans' skin
+    color and rags their cloth color, tinted in the game."""
+    s = standing()
+    s["head"] = None
+    s["body"] = H.base_body(0)
+    save(render_part("head", skeleton.head_mesh(), d, s, force=True), "human", "skeleton", "head_0_%s.png" % d)
+
+
+def job_skeleton_body(d):
+    s = standing()
+    s["body"] = None
+    save(render_part("body", skeleton.base_body(), d, s, force=True), "human", "skeleton", "body_%s.png" % d)
+
+
+def job_skeleton_arm():
+    w, h, _ = H.ARM
+    save(render_split(bulk("arm", skeleton.base_arm()), (w, h), (w / 2, 2), H.TINTS, flat=True, force=True),
+         "human", "skeleton", "arm.png")
+
+
+def job_skeleton_legs(d, frame):
+    s = standing()
+    s["legs"] = None
+    save(render_part("legs", skeleton.base_legs(frame), d, s, force=True), "human", "skeleton",
+         "legs_%s_%d.png" % (d, frame))
+
+
+def job_skeleton_pile():
+    w, h, drop = PILE
+    save(render_split(skeleton.pile_mesh(), (w, h), (w / 2, h - drop), H.TINTS, YAW["SE"], force=True),
+         "human", "skeleton", "pile.png")
+
+
+def skeleton_jobs():
+    jobs = [(job_skeleton_arm, ()), (job_skeleton_pile, ())]
+    for d in H.DIRS:
+        jobs += [(job_skeleton_head, (d,)), (job_skeleton_body, (d,))]
+        jobs += [(job_skeleton_legs, (d, f)) for f in range(H.WALK_FRAMES + 1)]
+    return jobs
+
+
 def armor_jobs(sets):
     import armor
     return armor.jobs(sets)
@@ -210,6 +257,8 @@ def main(groups):
         jobs += hair_jobs()
     if not groups or "goblin" in groups:
         jobs += goblin_jobs()
+    if not groups or "skeleton" in groups:
+        jobs += skeleton_jobs()
     try:
         import armor
         sets = [g for g in groups if g in armor.SETS] if groups else list(armor.SETS)
