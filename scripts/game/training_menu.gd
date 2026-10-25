@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## The Training Room menu. Esc or the gamepad's Menu button opens and closes
-## it; the game is paused while it's open. Four tabs:
+## it; the game is paused while it's open. Five tabs:
 ## - Training: dummy type, race, unit and rank, Stamina, Mana and Super gauge,
 ##   hitboxes, frame-by-frame, reset.
 ## - Presets: ready-made characters (the training catalog's presets). Loading
@@ -8,7 +8,8 @@ extends CanvasLayer
 ## - Character: the player's stats, weapons (main and off hand), armor, Specials, Supers and
 ##   Ultimate of each weapon set, from the training catalog (data/training_catalog.tres).
 ##   Weapons and Skills show their class. A change resets.
-## - Controls: rebind every action for keyboard and gamepad (ControlsPage).
+## - Info: the weapon sets and defenses of the player (CharacterInfo).
+## - Settings: volume and rebinding every action (SettingsPage).
 ## "Main menu" leaves the Training Room.
 ## On a gamepad: D-pad or left stick to move, A to pick, B to close, LB / RB
 ## to switch tabs.
@@ -24,7 +25,6 @@ const ICON_SIDE := 32
 const GEMS_WIDTH := 520
 const TrainingRoom := preload("res://scripts/game/training_room.gd")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const ControlsPage := preload("res://scripts/game/controls_page.gd")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
 
 var room: TrainingRoom
@@ -32,7 +32,8 @@ var room: TrainingRoom
 var _panel: Control
 var _tabs: TabContainer
 var _hint: Label
-var _controls: ControlsPage
+var _controls: SettingsPage
+var _info: Label
 var _resume: Button
 ## The Character tab's Power line, refreshed after every change.
 var _power: Label
@@ -57,6 +58,7 @@ func open() -> void:
 	room.touch.release_all()
 	room.touch.visible = false
 	_controls.refresh()
+	_info.text = CharacterInfo.text(room.sim, room.sim.fighters[0])
 	_resume.text = "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
 	_hint.text = "Gamepad: %s / %s switch tabs, %s closes." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
 		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER), Gamepads.button_name(JOY_BUTTON_B)]
@@ -167,7 +169,8 @@ func _build() -> void:
 	_tabs.add_child(_build_training_tab())
 	_tabs.add_child(_build_presets_tab())
 	_tabs.add_child(_build_character_tab())
-	_controls = ControlsPage.new(room.bindings)
+	_tabs.add_child(_build_info_tab())
+	_controls = SettingsPage.new(room.bindings)
 	_tabs.add_child(_controls)
 
 	var buttons := HBoxContainer.new()
@@ -185,6 +188,15 @@ func _build() -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file(MAIN_MENU))
 	buttons.add_child(leave)
+
+
+func _build_info_tab() -> Control:
+	var page := VBoxContainer.new()
+	page.name = "Info"
+	_info = Label.new()
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(_info)
+	return page
 
 
 func _build_training_tab() -> Control:
