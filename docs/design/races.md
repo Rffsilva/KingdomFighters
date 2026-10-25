@@ -98,4 +98,4 @@ In the sim a fighter's `FighterStats.race` and `unit` hold them (empty is a huma
 
 ## Voices
 
-Each race has a cry for heavy hits and a death cry (`pain_<race>`, `death_<race>`, see [audio.md](audio.md)): humans grunt low and breathy, goblins screech high with a fast wobble; a bigger body (Champion, Elite) plays its voice lower. A new race needs its voice in `tools/audio/sfx_lib.py` and in `voiced_races` (`data/audio/sound_map.tres`); `tests/test_sound.gd` fails until it has one.
+Each race has a cry for Super and Ultimate hits and a death cry (`pain_<race>`, `death_<race>`, see [audio.md](audio.md)): humans grunt low and breathy, goblins screech high with a fast wobble; a bigger body (Champion, Elite) plays its voice lower. A new race needs its voice in `tools/audio/sfx_lib.py` and in `voiced_races` (`data/audio/sound_map.tres`); `tests/test_sound.gd` fails until it has one.
