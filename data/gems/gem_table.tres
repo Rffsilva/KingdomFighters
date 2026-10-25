@@ -1,0 +1,195 @@
+[gd_resource type="Resource" script_class="GemTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/gem_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/sim/gem_data.gd" id="2_gem"]
+
+[sub_resource type="Resource" id="Resource_lifesteal"]
+script = ExtResource("2_gem")
+id = &"lifesteal"
+display_name = "Lifesteal"
+face = 0
+scope = 0
+effect = 0
+values = Array[int]([2, 4, 8])
+description = "Heal {v}% of the damage your attacks deal"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_poise"]
+script = ExtResource("2_gem")
+id = &"poise"
+display_name = "Poise"
+face = 0
+scope = 0
+effect = 1
+values = Array[int]([1, 2, 4])
+description = "Add {v} poise level(s) to your attacks"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_swiftness"]
+script = ExtResource("2_gem")
+id = &"swiftness"
+display_name = "Swiftness"
+face = 0
+scope = 0
+effect = 2
+values = Array[int]([3, 6, 12])
+description = "Increase the attack speed of your attacks by {v}%"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_concussion"]
+script = ExtResource("2_gem")
+id = &"concussion"
+display_name = "Concussion"
+face = 0
+scope = 0
+effect = 3
+values = Array[int]([1, 2, 4])
+description = "Add {v} frame(s) of hitstun to your attacks"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_thrift"]
+script = ExtResource("2_gem")
+id = &"thrift"
+display_name = "Thrift"
+face = 0
+scope = 0
+effect = 4
+values = Array[int]([5, 10, 20])
+description = "Reduce the Stamina cost of your attacks by {v}%"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_surge"]
+script = ExtResource("2_gem")
+id = &"surge"
+display_name = "Surge"
+face = 0
+scope = 0
+effect = 5
+values = Array[int]([2, 4, 8])
+description = "Add {v}% of a Super bar every time your attacks hit"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_fleetshot"]
+script = ExtResource("2_gem")
+id = &"fleetshot"
+display_name = "Fleetshot"
+face = 0
+scope = 0
+effect = 6
+values = Array[int]([10, 20, 40])
+description = "Increase the speed of your attacks' projectiles by {v}%"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_focus"]
+script = ExtResource("2_gem")
+id = &"focus"
+display_name = "Focus"
+face = 0
+scope = 1
+effect = 7
+values = Array[int]([5, 10, 20])
+description = "Reduce the Mana cost of your Specials by {v}%"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_reserve"]
+script = ExtResource("2_gem")
+id = &"reserve"
+display_name = "Reserve"
+face = 0
+scope = 1
+effect = 8
+values = Array[int]([3, 6, 12])
+description = "Reduce the Super gauge cost of your Supers and Ultimates by {v}%"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_lingering"]
+script = ExtResource("2_gem")
+id = &"lingering"
+display_name = "Lingering"
+face = 0
+scope = 1
+effect = 9
+values = Array[int]([10, 20, 40])
+description = "Increase how long the status effects of your Skills last by {v}%"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_bulwark"]
+script = ExtResource("2_gem")
+id = &"bulwark"
+display_name = "Bulwark"
+face = 1
+scope = 2
+effect = 10
+values = Array[int]([5, 10, 20])
+description = "Increase this piece's defense, Barrier, Glancing Blows, Health and regeneration by {v}%"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_vitality"]
+script = ExtResource("2_gem")
+id = &"vitality"
+display_name = "Vitality"
+face = 1
+scope = 2
+effect = 11
+values = Array[int]([10, 20, 40])
+description = "Add {v} max Health"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_wellspring"]
+script = ExtResource("2_gem")
+id = &"wellspring"
+display_name = "Wellspring"
+face = 1
+scope = 2
+effect = 12
+values = Array[int]([500, 1000, 2000])
+description = "Add {v} Mana regeneration a second"
+display_divisor = 1000
+
+[sub_resource type="Resource" id="Resource_second_wind"]
+script = ExtResource("2_gem")
+id = &"second_wind"
+display_name = "Second Wind"
+face = 1
+scope = 2
+effect = 13
+values = Array[int]([500, 1000, 2000])
+description = "Add {v} Stamina regeneration a second"
+display_divisor = 1000
+
+[sub_resource type="Resource" id="Resource_soul_vessel"]
+script = ExtResource("2_gem")
+id = &"soul_vessel"
+display_name = "Soul Vessel"
+face = 1
+scope = 2
+effect = 14
+values = Array[int]([5, 10, 20])
+description = "Add {v}% of a bar to your max Super gauge"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_enduring"]
+script = ExtResource("2_gem")
+id = &"enduring"
+display_name = "Enduring"
+face = 1
+scope = 2
+effect = 15
+values = Array[int]([10, 20, 40])
+description = "Increase how long your buffs last by {v}%"
+display_divisor = 1
+
+[sub_resource type="Resource" id="Resource_fleetfoot"]
+script = ExtResource("2_gem")
+id = &"fleetfoot"
+display_name = "Fleetfoot"
+face = 1
+scope = 2
+effect = 16
+values = Array[int]([3, 6, 12])
+description = "Increase your movement speed by {v}%"
+display_divisor = 1
+
+[resource]
+script = ExtResource("1_table")
+gems = Array[ExtResource("2_gem")]([SubResource("Resource_lifesteal"), SubResource("Resource_poise"), SubResource("Resource_swiftness"), SubResource("Resource_concussion"), SubResource("Resource_thrift"), SubResource("Resource_surge"), SubResource("Resource_fleetshot"), SubResource("Resource_focus"), SubResource("Resource_reserve"), SubResource("Resource_lingering"), SubResource("Resource_bulwark"), SubResource("Resource_vitality"), SubResource("Resource_wellspring"), SubResource("Resource_second_wind"), SubResource("Resource_soul_vessel"), SubResource("Resource_enduring"), SubResource("Resource_fleetfoot")])

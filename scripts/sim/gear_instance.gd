@@ -1,0 +1,72 @@
+class_name GearInstance
+extends RefCounted
+## A piece of gear with a rarity, gems or a gear level is its own copy of the
+## shared data piece (`source_path` names the data file it came from); a plain
+## piece stays the shared resource. Saved as the data path alone, or a
+## dictionary {path, rarity, gems, level}.
+
+
+static func is_instance(item) -> bool:
+	return item != null and item.source_path != ""
+
+
+static func source_of(item) -> String:
+	return item.source_path if is_instance(item) else item.resource_path
+
+
+## The shared data piece `item` is (or is a copy of): its source file's.
+static func base_of(item: Resource) -> Resource:
+	if not is_instance(item):
+		return item
+	return load(item.source_path)
+
+
+## A copy of `item` with `rarity`, `gems` and gear `level`; the shared
+## resource itself when it has none of them.
+static func make(item: Resource, rarity: int, gems: Array[int] = [], level := 0) -> Resource:
+	if rarity == 0 and gems.is_empty() and level == 0:
+		return item
+	var piece: Resource = item.duplicate()
+	piece.source_path = source_of(item)
+	piece.rarity = rarity
+	piece.gems = gems.duplicate()
+	piece.gear_level = level
+	return piece
+
+
+## `item` as its own copy (the same piece, so gems can go in).
+static func ensure(item: Resource) -> Resource:
+	if is_instance(item):
+		return item
+	return make(item, item.rarity, [], 0) if item.rarity > 0 else item
+
+
+static func to_entry(item: Resource):
+	if not is_instance(item):
+		return item.resource_path
+	return {"path": item.source_path, "rarity": int(item.rarity), "gems": item.gems.duplicate(),
+		"level": item.gear_level}
+
+
+## The piece saved as `entry`, its data loaded by `loader` (a Callable from a
+## path to a Resource or null).
+static func from_entry(entry, loader: Callable) -> Resource:
+	if entry is Dictionary:
+		var base: Resource = loader.call(str(entry.get("path", "")))
+		if base == null:
+			return null
+		var rarity := clampi(int(entry.get("rarity", 0)), 0, 2)
+		return make(base, rarity, valid_gems(base, rarity, entry.get("gems", [])), clampi(int(entry.get("level", 0)), 0, 12))
+	return loader.call(str(entry))
+
+
+## The codes in `saved` that fit a piece of `base`'s face, as many as its
+## `rarity` has slots.
+static func valid_gems(base: Resource, rarity: int, saved: Array) -> Array[int]:
+	var out: Array[int] = []
+	for code in saved:
+		var c := int(code)
+		if c >= 0 and c < GearGems.TABLE.code_count() and out.size() < GearGems.TABLE.slots(rarity) \
+				and GearGems.TABLE.gem_of(c).face == GearGems.face_of(base):
+			out.append(c)
+	return out

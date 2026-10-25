@@ -35,8 +35,20 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
 	var gems := ChestConfig.as_weights(config.gem_weights)
+	var table: GemTable = config.gem_table
+	if table:
+		loot.gems.resize(table.code_count())
+		loot.gems.fill(0)
 	for i in config.gem_rolls:
-		loot.gems[rng.pick_weighted(gems)] += 1
+		var size: int = rng.pick_weighted(gems)
+		if table == null:
+			continue
+		# The face first (weapon or armor), then one of its kinds.
+		var face := GemData.Face.WEAPON if rng.chance(table.weapon_gem_percent) else GemData.Face.ARMOR
+		var kinds := table.kinds_of_face(face)
+		if kinds.is_empty():
+			continue
+		loot.gems[table.code(kinds[rng.range_int(0, kinds.size() - 1)], size)] += 1
 	loot.gold = config.gold_for(level, difficulty)
 	return loot
 

@@ -13,6 +13,9 @@ var pos := Vector2i.ZERO
 var facing := 0
 ## Poise it hits with, fixed when fired (a gatling keeps its first hit's poise).
 var poise := 0
+## Percent of the projectile's speed (Increase projectile speed gems), fixed
+## when fired.
+var speed_percent := 100
 ## Damage per hit (×1000, before armor) with the shooter's weapons and stats,
 ## fixed when fired.
 var damage_milli := 0

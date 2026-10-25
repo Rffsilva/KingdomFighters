@@ -20,6 +20,7 @@ const WELL_HEIGHT := 26.0
 const WELL_ROOF_HEIGHT := 78.0
 const CHEST_HEIGHT := 30.0
 const CHEST_LID := 10.0
+const GEMSMITH_SCALE := 1.35
 const SIGN_HEIGHT := 58.0
 ## The stands' tiers: how many, and how tall the lowest one is and each next.
 const STAND_TIERS := 3
@@ -163,6 +164,9 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.keep_wall.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_keep})
 	out.append({"y": layout.well.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_well})
 	out.append({"y": layout.chest.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_chest})
+	# The Gemsmith stands behind the counter, so is drawn first.
+	out.append({"y": (layout.gemsmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith})
+	out.append({"y": layout.gemsmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith_counter})
 	for piece in fence_pieces() + duel_fence_pieces():
 		out.append({"y": int(piece[1].y) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_fence_piece(canvas, piece[0], piece[1])})
@@ -486,3 +490,57 @@ func _draw_chest(canvas: CanvasItem) -> void:
 			at(r.end - Vector2(0, r.size.y)) - Vector2(0, CHEST_HEIGHT),
 			at(r.position) - Vector2(0, CHEST_HEIGHT), front_left - Vector2(0, CHEST_HEIGHT), front_left])
 		canvas.draw_polyline(outline, style.grace, 2.5)
+
+
+## The Gemsmith: a hooded figure in a deep violet robe holding up a glowing
+## gem, behind the counter.
+func _draw_gemsmith(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.gemsmith)
+	# Drawn a third bigger than a plain figure, so he shows over the counter.
+	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0, Vector2(GEMSMITH_SCALE, GEMSMITH_SCALE))
+	var feet := Vector2.ZERO
+	var robe := style.parry_magic.darkened(0.55)
+	var lit := highlight == &"gemsmith"
+	_poly(canvas, PackedVector2Array([feet + Vector2(-26, 0), feet + Vector2(-16, -62), feet + Vector2(16, -62),
+		feet + Vector2(26, 0)]), robe)
+	canvas.draw_line(feet + Vector2(0, -2), feet + Vector2(0, -60), robe.darkened(0.35), 2.0)
+	# The hood, a dark face in it and two glinting eyes.
+	var head := feet + Vector2(0, -78)
+	_poly(canvas, PackedVector2Array([head + Vector2(-17, 12), head + Vector2(-12, -10), head + Vector2(0, -22),
+		head + Vector2(12, -10), head + Vector2(17, 12)]), robe.lightened(0.1))
+	canvas.draw_colored_polygon(PackedVector2Array([head + Vector2(-9, 8), head + Vector2(-8, -6), head + Vector2(8, -6),
+		head + Vector2(9, 8)]), style.ink)
+	canvas.draw_circle(head + Vector2(-4, 0), 1.8, style.grace_pale)
+	canvas.draw_circle(head + Vector2(4, 0), 1.8, style.grace_pale)
+	# A gem held up in the right hand, faceted and glowing.
+	var hand := feet + Vector2(30, -52)
+	canvas.draw_line(feet + Vector2(16, -56), hand, robe.lightened(0.1), 5.0)
+	var gem := hand + Vector2(0, -16)
+	var glow := Color(style.mana, 0.35 if lit else 0.18)
+	canvas.draw_circle(gem, 17.0 if lit else 13.0, glow)
+	_poly(canvas, PackedVector2Array([gem + Vector2(0, -10), gem + Vector2(8, 0), gem + Vector2(0, 10),
+		gem + Vector2(-8, 0)]), style.mana.lightened(0.2), 1.5)
+	canvas.draw_line(gem + Vector2(0, -10), gem + Vector2(0, 10), style.parry, 1.0)
+	canvas.draw_line(gem + Vector2(-8, 0), gem + Vector2(8, 0), style.parry, 1.0)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The Gemsmith's counter: wood, with a few gems on show and a lit rim while
+## the character stands at it.
+func _draw_gemsmith_counter(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.gemsmith)
+	_block(canvas, r, 34.0, style.wood_light, style.wood)
+	var front_left := at(Vector2(r.position.x, r.end.y))
+	var front_right := at(r.end)
+	var top_y := front_left.y - 34.0
+	var gems := [style.health, style.stamina, style.mana, style.grace, style.parry_magic]
+	for k in gems.size():
+		var x: float = lerpf(front_left.x + 14.0, front_right.x - 14.0, k / float(gems.size() - 1))
+		var g := Vector2(x, top_y - 6.0)
+		_poly(canvas, PackedVector2Array([g + Vector2(0, -6), g + Vector2(5, 0), g + Vector2(0, 5), g + Vector2(-5, 0)]),
+			gems[k], 1.2)
+	if highlight == &"gemsmith":
+		var back_left := at(r.position) - Vector2(0, 34.0)
+		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 34.0)
+		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, 34.0), back_left, back_right,
+			front_right - Vector2(0, 34.0), front_right]), style.grace, 2.5)

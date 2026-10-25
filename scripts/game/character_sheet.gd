@@ -352,7 +352,9 @@ static func _first(list: Array[ActionData]) -> ActionData:
 	return list[0] if not list.is_empty() else null
 
 
-func to_dict() -> Dictionary:
+## `inline_worn`: gear with gems is written whole instead of pointing into
+## `owned` (a character sent as text has no owned list).
+func to_dict(inline_worn := false) -> Dictionary:
 	return {
 		"name": name,
 		"appearance": appearance.to_dict(),
@@ -364,14 +366,14 @@ func to_dict() -> Dictionary:
 		"rerolls_used": rerolls_used.duplicate(),
 		"offer_level": offer_level,
 		"offers": _offer_paths(),
-		"weapons": weapons.map(func(w: WeaponData): return w.resource_path if w else ""),
+		"weapons": weapons.map(func(w: WeaponData): return _worn_entry(w, inline_worn)),
 		"weapons_chosen": weapons_chosen,
-		"armor": armor.map(func(a: ArmorData): return a.resource_path if a else ""),
+		"armor": armor.map(func(a: ArmorData): return _worn_entry(a, inline_worn)),
 		"armor_chosen": armor_chosen,
 		"set_skills": set_skills.map(func(a: ActionData): return a.resource_path if a else ""),
 		"skills_chosen": skills_chosen,
 		"archetype": String(archetype),
-		"owned": owned.map(func(item: Resource): return item.resource_path),
+		"owned": owned.map(func(item: Resource): return GearInstance.to_entry(item)),
 	}
 
 
@@ -394,13 +396,17 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	var saved_offers: Dictionary = d.get("offers", {})
 	for key in saved_offers:
 		c.offers[int(key)] = _skills(saved_offers[key])
+	for entry in d.get("owned", []):
+		var item := GearInstance.from_entry(entry, _load)
+		if (item is WeaponData or item is ArmorData) and (GearInstance.is_instance(item) or item not in c.owned):
+			c.owned.append(item)
 	var saved_weapons: Array = d.get("weapons", [])
 	for k in mini(saved_weapons.size(), c.weapons.size()):
-		c.weapons[k] = _load(str(saved_weapons[k])) as WeaponData
+		c.weapons[k] = c._worn(saved_weapons[k]) as WeaponData
 	c.weapons_chosen = bool(d.get("weapons_chosen", false))
 	var saved_armor: Array = d.get("armor", [])
 	for k in mini(saved_armor.size(), c.armor.size()):
-		var piece := _load(str(saved_armor[k])) as ArmorData
+		var piece := c._worn(saved_armor[k]) as ArmorData
 		c.armor[k] = piece if piece and piece.slot == k else null
 	c.armor_chosen = bool(d.get("armor_chosen", false))
 	var saved_skills: Array = d.get("set_skills", [])
@@ -408,10 +414,6 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 		c.set_skills[k] = _load(str(saved_skills[k])) as ActionData
 	c.skills_chosen = bool(d.get("skills_chosen", false))
 	c.archetype = StringName(str(d.get("archetype", "")))
-	for path in d.get("owned", []):
-		var item := _load(str(path))
-		if (item is WeaponData or item is ArmorData) and item not in c.owned:
-			c.owned.append(item)
 	return c
 
 
@@ -419,7 +421,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 ## Online Versus: name, look, level, stats, learned Skills, weapons, armor and
 ## each set's Skills (not the rerolls or pending offers).
 func to_code() -> String:
-	var d := to_dict()
+	var d := to_dict(true)
 	d.erase("rerolls_used")
 	d.erase("offer_level")
 	d.erase("offers")
@@ -442,6 +444,40 @@ static func from_code(code: String, rules: StatRules) -> CharacterSheet:
 		c.stats[k] = clampi(c.stats[k], 0, budget)
 		budget -= c.stats[k]
 	return c
+
+
+## How a worn piece is saved: "" for none, its data path, or for a piece with
+## gems "@" and its place in `owned` (written whole when `inline` or not owned).
+func _worn_entry(item: Resource, inline: bool):
+	if item == null:
+		return ""
+	if GearInstance.is_instance(item) and not inline and item in owned:
+		return "@%d" % owned.find(item)
+	return GearInstance.to_entry(item)
+
+
+## A worn piece from how _worn_entry saved it.
+func _worn(entry) -> Resource:
+	if entry is String and entry.begins_with("@"):
+		var at := int(entry.substr(1))
+		return owned[at] if at >= 0 and at < owned.size() else null
+	if entry is String and entry == "":
+		return null
+	return GearInstance.from_entry(entry, _load)
+
+
+## `new` takes the place of `old` everywhere the character keeps it: owned
+## and worn (when a piece turns into its own copy, see GearInstance).
+func replace_item(old: Resource, new: Resource) -> void:
+	for k in owned.size():
+		if owned[k] == old:
+			owned[k] = new
+	for k in weapons.size():
+		if weapons[k] == old:
+			weapons[k] = new
+	for k in armor.size():
+		if armor[k] == old:
+			armor[k] = new
 
 
 func _offer_paths() -> Dictionary:

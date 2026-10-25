@@ -36,6 +36,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_defending(config, r, heading))
 	parts.append(_poise(config, heading))
 	parts.append(_buffs(heading))
+	parts.append(_gems(heading))
 	return "\n\n".join(parts)
 
 
@@ -241,4 +242,23 @@ static func _buffs(h: Color) -> String:
 			text += "[cell]%s   [/cell]" % (formats[effect] % v)
 	text += "[/table]\n\n"
 	text += """[b]Poise[/b] raises how hard a hit must be to make you flinch, one poise level per point. [b]Cheaper costs[/b] cut your Stamina and Mana costs. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers, Ultimates or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]refills[/b] fill part of your Stamina or Mana bar once, when the buff starts."""
+	return text
+
+
+## Gems: the slots, the weapon gems and the armor gems, with their values.
+static func _gems(h: Color) -> String:
+	var t: GemTable = GearGems.TABLE
+	var text := _section("Gems", h) + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear 0, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. From +%d a piece's gems are locked.
+[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills (the weapon set they sit in), and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in.
+[table=4][cell][b]Gem[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
+		t.slots(1), t.slots(2), 3, t.lock_level, t.two_handed_percent]
+	for g in t.gems:
+		var scope := "Attacks" if g.scope == GemData.Scope.ATTACKS else ("Skills" if g.scope == GemData.Scope.SKILLS else "Armor")
+		var values := PackedStringArray()
+		for k in GemTable.SIZES:
+			values.append(g.value_text(k))
+		text += "[cell]%s   [/cell][cell]%s   [/cell][cell]%s   [/cell][cell]%s[/cell]" % [g.display_name, scope,
+			g.description.replace("{v}", "X"), " / ".join(values)]
+	text += "[/table]\n\n"
+	text += """[b]Add[/b] is a flat amount and [b]Increase[/b] a percentage, so Add Health is a number of Health and Increase attack speed a percent."""
 	return text

@@ -7,8 +7,20 @@ extends RefCounted
 
 var pieces: Array[LootItem] = []
 var jewels: Array[int] = [0, 0, 0]
-var gems: Array[int] = [0, 0, 0]
+## Gems by code (GemTable: kind * 3 + size), sized when the first arrive.
+var gems: Array[int] = []
 var gold := 0
+
+
+## How many gems of `code` the pouch holds.
+func gem_count(code: int) -> int:
+	return gems[code] if code >= 0 and code < gems.size() else 0
+
+
+func add_gem(code: int, count := 1) -> void:
+	if gems.size() <= code:
+		gems.resize(code + 1)
+	gems[code] += count
 
 
 func free_slots(config: ChestConfig) -> int:
@@ -35,7 +47,9 @@ func receive(loot: ChestLoot, config: ChestConfig) -> Dictionary:
 			gained += config.sale_value(piece.tier(), piece.rarity)
 	for i in jewels.size():
 		jewels[i] += loot.jewels[i]
-	for i in gems.size():
+	if gems.size() < loot.gems.size():
+		gems.resize(loot.gems.size())
+	for i in loot.gems.size():
 		gems[i] += loot.gems[i]
 	gold += gained
 	return {"stored": stored, "sold": sold, "gold": gained}

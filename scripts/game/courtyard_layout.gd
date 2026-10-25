@@ -50,6 +50,10 @@ extends Resource
 @export var stands := Rect2i(-1170, -330, 520, 90)
 @export var stands_walkway := 48
 
+## The Gemsmith's counter (the NPC stands behind it, to the north), east of
+## the gear chest: Enchant, Prime, Salvage and combining gems (gem_smith.gd).
+@export var gemsmith := Rect2i(-340, 240, 96, 36)
+
 ## The gear chest, and the well in the middle of the courtyard.
 @export var chest := Rect2i(-470, 240, 76, 40)
 @export var well := Rect2i(-150, 30, 90, 56)
@@ -58,6 +62,7 @@ extends Resource
 ## from the chest.
 @export var spawn := Vector2i(0, -200)
 @export var spawn_chest := Vector2i(-432, 210)
+@export var spawn_gemsmith := Vector2i(-214, 262)
 
 
 ## The doors' ground in front of the keep's wall, where the character uses
@@ -73,6 +78,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"arena", "name": "Arena", "area": door_spot(arena_door_x)},
 		{"id": &"dungeon", "name": "Dungeon", "area": door_spot(dungeon_door_x)},
 		{"id": &"chest", "name": "Gear chest", "area": chest.grow(reach / 2)},
+		{"id": &"gemsmith", "name": "Gemsmith", "area": gemsmith.grow(reach / 2)},
 	]
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():
@@ -127,7 +133,7 @@ func east_wall() -> Rect2i:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [keep_wall, stands, chest, well, east_wall()]
+	var out: Array[Rect2i] = [keep_wall, stands, chest, gemsmith, well, east_wall()]
 	out.append_array(fence())
 	out.append_array(duel_fence())
 	return out
