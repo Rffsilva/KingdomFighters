@@ -72,7 +72,7 @@ func _start_rooms(port: int, data_dir: String, accounts: bool) -> void:
 			print("password reset mail is off (BREVO_API_KEY and MAIL_FROM not set): players use their recovery key")
 		var bootstrap := state.ensure_bootstrap()
 		if bootstrap != "":
-			print("No accounts yet. Bootstrap access link (one use): %s?access=%s" % [PAGE, bootstrap])
+			print("No accounts yet. Bootstrap access link (one use): %s" % bootstrap_link(bootstrap))
 		print("saving accounts and Kingdoms in %s" % data_dir)
 	_gateway = Gateway.new(rules, LAYOUT.spawn * CombatSim.UNITS_PER_PX, state)
 	_gateway.room_opened.connect(func(code: String): print("room %s opened" % code))
@@ -83,6 +83,14 @@ func _start_rooms(port: int, data_dir: String, accounts: bool) -> void:
 		get_tree().quit(1)
 		return
 	print("room server listening on port %d" % _gateway.ws.port())
+
+
+## The link that makes the first account: the game's page, told where this
+## server is (Fly sets FLY_APP_NAME) until the game knows its address itself.
+func bootstrap_link(token: String) -> String:
+	var app := OS.get_environment("FLY_APP_NAME")
+	var server := "?kf_server=wss://%s.fly.dev&" % app if app != "" else "?"
+	return "%s%saccess=%s" % [PAGE, server, token]
 
 
 func _process(_delta: float) -> void:
