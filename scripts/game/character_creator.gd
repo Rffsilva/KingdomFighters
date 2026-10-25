@@ -35,6 +35,11 @@ const ARCHETYPE_COLUMNS := 5
 ## The head tiles' and color swatches' sides.
 const HEAD_TILE := 68
 const SWATCH := 44
+## Tiles per row: heads and swatches, wide and narrow (portrait) windows.
+const HEAD_COLUMNS := 5
+const HEAD_COLUMNS_PORTRAIT := 4
+const SWATCH_COLUMNS := 10
+const SWATCH_COLUMNS_PORTRAIT := 5
 ## The preview, in the view's pixels: its size in landscape and in portrait,
 ## and the vertical squash of the arena's camera.
 const PREVIEW_SIZE := Vector2(400, 420)
@@ -224,6 +229,7 @@ func _turn_row() -> Control:
 	left.text = "<"
 	left.custom_minimum_size = Vector2(64, 48)
 	left.tooltip_text = "Turn left"
+	left.focus_mode = Control.FOCUS_NONE
 	left.pressed.connect(func(): turn(-1))
 	row.add_child(left)
 	var label := Label.new()
@@ -238,6 +244,7 @@ func _turn_row() -> Control:
 	right.text = ">"
 	right.custom_minimum_size = Vector2(64, 48)
 	right.tooltip_text = "Turn right"
+	right.focus_mode = Control.FOCUS_NONE
 	right.pressed.connect(func(): turn(1))
 	row.add_child(right)
 	return row
@@ -252,6 +259,9 @@ func _fit_layout() -> void:
 	_stage.size_flags_stretch_ratio = PORTRAIT_STAGE_SHARE if portrait else 1.0
 	_stage.size_flags_horizontal = Control.SIZE_FILL if portrait else Control.SIZE_SHRINK_BEGIN
 	_preview.custom_minimum_size = Vector2(0, PREVIEW_SIZE_PORTRAIT.y - 56) if portrait else PREVIEW_SIZE
+	for grid in _options.find_children("*", "GridContainer", false, false):
+		if grid.has_meta("columns"):
+			grid.columns = grid.get_meta("columns")[1 if portrait else 0]
 
 
 func _input(event: InputEvent) -> void:
@@ -530,10 +540,7 @@ func _label(text: String) -> Label:
 ## A row of head tiles (a shape: the tile shows the head with that choice).
 func _head_row(title: String, part: String, names: Array) -> void:
 	var header := _row_header()
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 6)
-	flow.add_theme_constant_override("v_separation", 6)
-	_options.add_child(flow)
+	var flow := _tile_grid(HEAD_COLUMNS, HEAD_COLUMNS_PORTRAIT)
 	var buttons: Array = []
 	for i in names.size():
 		var tile := HeadTile.new(self, part, i, HEAD_TILE)
@@ -549,10 +556,7 @@ func _head_row(title: String, part: String, names: Array) -> void:
 ## A row of color swatches. `none_first`: the first is "no color" (the armor's own).
 func _swatch_row(title: String, part: String, names: Array, tones: PackedColorArray, none_first := false) -> void:
 	var header := _row_header()
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 6)
-	flow.add_theme_constant_override("v_separation", 6)
-	_options.add_child(flow)
+	var flow := _tile_grid(SWATCH_COLUMNS, SWATCH_COLUMNS_PORTRAIT)
 	var buttons: Array = []
 	var count := tones.size() + (1 if none_first else 0)
 	for i in count:
@@ -569,6 +573,18 @@ func _swatch_row(title: String, part: String, names: Array, tones: PackedColorAr
 		buttons.append(swatch)
 	var shown_names := names if not names.is_empty() else range(count).map(func(i): return "%d / %d" % [i + 1, count])
 	_rows.append({"part": part, "buttons": buttons, "header": header, "title": title, "names": shown_names})
+
+
+## A grid of tiles with a fixed number of columns (the same in every row of
+## the step, so the pad's columns line up): `landscape` or `portrait` wide.
+func _tile_grid(landscape: int, portrait: int) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = portrait if TouchControls.is_portrait(get_viewport_rect().size) else landscape
+	grid.set_meta("columns", [landscape, portrait])
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	_options.add_child(grid)
+	return grid
 
 
 func _row_header() -> Label:
