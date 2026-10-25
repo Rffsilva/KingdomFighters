@@ -32,6 +32,8 @@ const SFX_BUS := &"SFX"
 const MUSIC_TRIM_DB := -2.0
 const DEFAULT_MUSIC := 0.6
 const DEFAULT_SFX := 0.8
+## Most semitones a run of coin pickups climbs.
+const COIN_STREAK_MAX := 12
 ## The same sound isn't started twice within this many milliseconds.
 const REPEAT_MSEC := 30
 ## A button doesn't blip for a focus in the frames right after it appeared
@@ -84,6 +86,12 @@ static func sfx(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
 	var p := instance()
 	if p:
 		p.play(sound, volume, pitch)
+
+
+## The coin sound of picking gold up. In a run of coins taken one after the
+## other, `streak` (0 for the first) lifts each a semitone, up to an octave.
+static func coin(streak := 0) -> void:
+	sfx(&"gold_pickup", 0.8, pow(2.0, mini(streak, COIN_STREAK_MAX) / 12.0))
 
 
 ## Starts a music track (a file in audio/music/) unless it's already playing.
