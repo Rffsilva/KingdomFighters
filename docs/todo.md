@@ -156,6 +156,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 ## Menus and controls (see [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25))
 - [x] **Menu grid on the last screens** (checked 2026-10-25): the account pages and the Online start page were walked with `tools/menu_audit.gd accounts` / `online` (single columns, a Disable / Make owner pair on one row: all grids). The Versus select and the Tutorial's cards steer themselves (their own focus code), so they are left as they are.
+- [ ] **Menu hints footer**: one footer bar on every menu showing the real buttons for the active input (gamepad, keyboard or touch), such as Back / Select / Switch tab; today each screen words its own hint ("Back (Esc / B)"). (added 2026-10-25, UI thread)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Menu titles and back behaviour**: the same title style on every screen, and Esc, B and Back doing the same thing everywhere (the Tutorial, Arena and Online Versus pause menus also lack the Character and Settings pages the other Start menus got). (added 2026-10-25, UI thread)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Layout pass at phone and desktop sizes**: screenshot every screen at landscape and portrait phone sizes and on desktop for clipping, off-centre panels and cramped spacing (the Gatekeeper was fixed 2026-10-25; others unchecked). (added 2026-10-25, UI thread)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 
 ## Tutorial (see [design/tutorial.md](design/tutorial.md#three-levels-built-2026-10-25))
 - [x] **Split the tutorial into Beginner, Intermediate and Advanced** (built 2026-10-25): level picker with progress in the menu, a closing card per level, Continue, Reset progress, gamepad focus on the cards.
