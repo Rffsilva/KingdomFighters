@@ -1,12 +1,14 @@
-# Builds the game server (the headless Linux export) and deploys it to Fly.io
-# when something it runs changes on main. Needs the repository secret
+# Builds the game server (the headless Linux export) and tests it on every
+# change to main, but deploys it to Fly.io only from the `live` branch (push
+# main's commit there when the server should update) or by hand, so merges
+# don't restart the server and drop the players online. Needs the repository secret
 # FLY_API_TOKEN (fly tokens create deploy -a kingdom-fighters-server); without
 # it the server is still built and tested, and the deploy step is skipped.
 name: Deploy game server
 
 on:
   push:
-    branches: [main]
+    branches: [main, live]
     paths:
       - "scripts/**"
       - "data/**"
@@ -21,9 +23,10 @@ on:
 permissions:
   contents: read
 
-# One deploy at a time; a newer push replaces a queued one.
+# One run per branch at a time; a newer push replaces a queued one, and a build
+# of main never cancels a deploy of live.
 concurrency:
-  group: deploy-server
+  group: deploy-server-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -34,6 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      DEPLOY: ${{ github.ref == 'refs/heads/live' || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -86,12 +90,12 @@ jobs:
           kill %1
 
       - uses: superfly/flyctl-actions/setup-flyctl@master
-        if: env.FLY_API_TOKEN != ''
+        if: env.FLY_API_TOKEN != '' && env.DEPLOY == 'true'
 
       - name: Deploy to Fly.io
-        if: env.FLY_API_TOKEN != ''
+        if: env.FLY_API_TOKEN != '' && env.DEPLOY == 'true'
         run: flyctl deploy --remote-only --ha=false
 
       - name: Note the missing token
-        if: env.FLY_API_TOKEN == ''
-        run: echo 'FLY_API_TOKEN is not set, so the server was built and tested but not deployed.'
+        if: env.FLY_API_TOKEN == '' || env.DEPLOY != 'true'
+        run: echo 'Built and tested, not deployed (the server deploys from the live branch or by hand, and needs FLY_API_TOKEN).'
