@@ -72,6 +72,7 @@ const SET_SIZE := 6
 ## Only resources from here are loaded from a saved or received character.
 const DATA_PREFIX := "res://data/"
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 ## The skin colors a character can pick are the rig's skin_tones.
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
@@ -90,6 +91,21 @@ func start_as(a: ArchetypeData) -> void:
 	weapons_chosen = true
 	armor_chosen = true
 	owned = a.starting_gear()
+	grant_free_skills()
+
+
+## Learns every Skill that requires no stats (the Neutral body Skills) that the
+## character doesn't know yet, after the ones it has: every character has
+## them from level 1 (2026-10-25). Returns how many were added.
+func grant_free_skills() -> int:
+	var added := 0
+	for kind in 3:
+		var known := learned(kind)
+		for skill in [CATALOG.specials, CATALOG.supers, CATALOG.ultimates][kind]:
+			if skill and not skill.has_requirements() and skill not in known:
+				known.append(skill)
+				added += 1
+	return added
 
 
 ## Whether the gear chest lists only what the character owns (made with an
@@ -327,12 +343,16 @@ static func _combat_shares(a: int, b: int, c: int, d: int) -> Array[int]:
 static func _equip(skills: Array[ActionData], count: int, hands: Array, taken: Array,
 		s: FighterStats = null) -> Array[ActionData]:
 	var out: Array[ActionData] = []
-	for pass_taken in [false, true]:
-		for a in skills:
-			if out.size() >= count:
-				break
-			if (a in taken) == pass_taken and a not in out and usable(a, hands, s):
-				out.append(a)
+	# Skills with requirements first: the Neutral ones every character is
+	# granted fill what is left.
+	for free in [false, true]:
+		for pass_taken in [false, true]:
+			for a in skills:
+				if out.size() >= count:
+					break
+				if a.has_requirements() != free and (a in taken) == pass_taken and a not in out \
+						and usable(a, hands, s):
+					out.append(a)
 	out.resize(count)
 	return out
 
@@ -438,8 +458,13 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 		c.rerolls_used[k] = int(used[k])
 	c.offer_level = int(d.get("offer_level", 0))
 	var saved_offers: Dictionary = d.get("offers", {})
+	c.grant_free_skills()
 	for key in saved_offers:
-		c.offers[int(key)] = _skills(saved_offers[key])
+		# A Skill granted since the offer was rolled can't be picked twice.
+		var offered := _skills(saved_offers[key]).filter(func(a: ActionData): return not c.knows(a))
+		var kept: Array[ActionData] = []
+		kept.assign(offered)
+		c.offers[int(key)] = kept
 	for entry in d.get("owned", []):
 		var item := GearInstance.from_entry(entry, _load)
 		if item is WeaponData or item is ArmorData:
