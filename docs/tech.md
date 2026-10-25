@@ -28,7 +28,7 @@ Target: **Mac and Windows first**. Long term, also **PlayStation, Xbox, Switch, 
 
 ## Web Build and Deployment
 - **During development, the game is deployed to GitHub Pages** as a web build, so it can be played in a browser.
-- `.github/workflows/deploy-web.yml` runs on every push to `main` (or by hand from the Actions tab). It installs Godot, runs the sim tests, exports the `Web` preset (`export_presets.cfg`) and publishes it. If a test fails, nothing is deployed.
+- `.github/workflows/deploy-web.yml` runs on every push to `main` and `live` (or by hand from the Actions tab). It installs Godot, runs the sim tests and exports the `Web` preset (`export_presets.cfg`); it publishes it only from `live` (moved up to `main` by the `deploy-new-development` skill) or by hand. If a test fails, nothing is deployed.
 - The web build is **single-threaded** (no thread support), so it doesn't need special server headers that GitHub Pages can't send. It uses the GL Compatibility renderer (WebGL 2).
 - Gamepads work through the browser's Gamepad API. Most browsers only report a gamepad after one of its buttons is pressed while the page is open.
 - `scripts/game/gamepads.gd` (the `GamepadSupport` autoload) fills the gaps:

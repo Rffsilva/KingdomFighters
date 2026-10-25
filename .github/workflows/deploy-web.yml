@@ -1,10 +1,12 @@
-# Builds the web version of the game and publishes it to GitHub Pages
-# on every push to main. Runs the sim tests first: a red test, no deploy.
+# Builds the web version of the game and tests it on every push to main, but
+# publishes it to GitHub Pages only from the `live` branch (the
+# deploy-new-development skill moves it up to main) or by hand, so a row of
+# merges doesn't queue a row of deploys. A red test, no deploy.
 name: Deploy web build
 
 on:
   push:
-    branches: [main]
+    branches: [main, live]
   workflow_dispatch:
 
 permissions:
@@ -12,10 +14,12 @@ permissions:
   pages: write
   id-token: write
 
-# One deploy at a time; a newer push replaces a queued one.
+# One run per branch at a time. A run in progress is never cancelled (a build
+# takes about 10 minutes); a newer push replaces only the run still waiting, and
+# a build of main never holds up a deploy of live.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   GODOT_VERSION: 4.7.1
@@ -24,11 +28,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Cache Godot
         id: cache-godot
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/godot
@@ -68,12 +72,13 @@ jobs:
           test -f build/web/index.wasm
           ~/godot/godot --headless --path . --script res://tools/check_web_export.gd
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: build/web
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/live' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
