@@ -83,6 +83,9 @@ signal descent_relayed(from: int, packet: String)
 signal server_asked(id: int, text: String)
 ## Guest: the server wrote to this player ("R|..." texts; the text after "R|").
 signal server_said(text: String)
+## Host: a guest says its character was put at a spot of the courtyard
+## (`Courtyard.start_point`'s names); the server's courtyard decides.
+signal teleport_asked(id: int, spot: String)
 ## A player left the dungeon: their inputs end at frame `last`.
 signal descent_left(id: int, last: int)
 
@@ -104,6 +107,8 @@ const MAX_GAP := 30
 ## A replica further than this (in sim units, 60 pixels) from where it should
 ## be jumps there; closer, it moves half of the way.
 const SNAP_UNITS := 6000
+## Frames of this player's own positions kept for the server's corrections.
+const POS_LOG := 120
 
 
 ## Another player, as this side knows them.
@@ -129,6 +134,8 @@ class Remote:
 	var silent := 0
 	## Their last packet as the host passes it on: "id,start,x,y,facing,i:i:i".
 	var entry := ""
+	## Host with a courtyard sim: their reported position is off the sim's.
+	var diverged := false
 
 	func _init(player_id: int, character: CharacterSheet, character_code: String, at: Vector2i, face: int) -> void:
 		id = player_id
@@ -157,6 +164,9 @@ var duelists: Array[int] = []
 var hall := Rect2i()
 ## The players who are down a dungeon now, by player id.
 var delving := {}
+## Host: the room's positions come from a sim (ServerCourtyard), which sets
+## `Remote.pos` itself; what a player reports is only compared with it.
+var simulated := false
 
 var _rules: StatRules
 ## Host: transport peer -> player id, and guests that haven't said hello (ticks waited).
@@ -173,6 +183,10 @@ var _over := false
 ## frames of input each has sent (where it ends if they leave).
 var _parties := {}
 var _frames := {}
+## Guest: where this player's character stood after each of its latest
+## frames, and the position the server asked it to go to (`C`).
+var _pos_log := {}
+var _own_fix: Variant = null
 
 
 ## `link` is open already: a host whose room is open, or a guest that is connected.
@@ -285,6 +299,14 @@ func ask_server(text: String) -> void:
 		transport.send("", "ctl", "R|" + text)
 
 
+## Guest: this player's character was put at the spot `name` (a door, the
+## courtyard starting again after a menu): the server's courtyard follows if
+## the player stood where that is allowed.
+func ask_teleport(name: String) -> void:
+	if not _over and not is_host and my_id >= 0:
+		transport.send("", "ctl", "T|" + name)
+
+
 ## Host: writes to player `id` as the server (`server_said` there).
 func tell(id: int, text: String) -> void:
 	var peer := _peer_of(id)
@@ -345,6 +367,8 @@ func tick(input: int, pos: Vector2i, facing: int) -> void:
 	if _history.size() > WINDOW:
 		_history.pop_front()
 	_frame += 1
+	_pos_log[_frame - 1] = pos
+	_pos_log.erase(_frame - 1 - POS_LOG)
 	if _frame % SEND_EVERY == 0 and (is_host or my_id >= 0):
 		_send_state()
 	_watch()
@@ -408,6 +432,22 @@ func _watch() -> void:
 		_host_silent += 1
 		if _host_silent > TIMEOUT_TICKS:
 			_end("Lost the connection to the server.")
+
+
+## Host with a courtyard sim: player `id` stood at `pos` after its input
+## `frame`, not where it said. Tells that player.
+func correct(id: int, pos: Vector2i, facing: int, frame: int) -> void:
+	var peer := _peer_of(id)
+	if peer != "":
+		transport.send(peer, "ctl", "C|%d|%d|%d|%d" % [frame, pos.x, pos.y, facing])
+
+
+## Guest: the server's correction of this player's position, once, as
+## {pos: Vector2i, facing: int, was: Variant (where this player stood then, or null)}.
+func take_own_correction() -> Variant:
+	var fix: Variant = _own_fix
+	_own_fix = null
+	return fix
 
 
 # --- What the replicas play ---
@@ -484,6 +524,8 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 		_leave_descent(id)
 	elif channel == "ctl" and text.begins_with("R|"):
 		server_asked.emit(id, text.substr(2))
+	elif channel == "ctl" and text.begins_with("T|"):
+		teleport_asked.emit(id, text.substr(2))
 	elif channel == "inp" and text.begins_with("Q|"):
 		_relay_descent(id, text)
 	elif channel == "ctl" and text.begins_with("E|"):
@@ -498,6 +540,8 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 		if parts.size() >= 6:
 			r.entry = "%d,%s,%s,%s,%s,%s" % [id, parts[1], parts[2], parts[3], parts[4], parts[5]]
 			_ingest(r, int(parts[1]), parts[5], Vector2i(int(parts[2]), int(parts[3])), int(parts[4]))
+			if simulated and r.diverged:
+				r.entry = "%d,%s,%d,%d,%d,%s" % [id, parts[1], r.pos.x, r.pos.y, r.facing, parts[5]]
 
 
 func _guest_gets(channel: String, text: String) -> void:
@@ -521,6 +565,10 @@ func _guest_gets(channel: String, text: String) -> void:
 	match parts[0]:
 		"R":
 			server_said.emit(text.substr(2))
+		"C":
+			if parts.size() >= 5:
+				_own_fix = {"pos": Vector2i(int(parts[2]), int(parts[3])), "facing": int(parts[4]),
+					"was": _pos_log.get(int(parts[1]))}
 		"M":
 			if parts.size() >= 3:
 				marks = [int(parts[1]), int(parts[2])]
@@ -570,8 +618,9 @@ func _guest_gets(channel: String, text: String) -> void:
 func _ingest(r: Remote, start: int, values: String, pos: Vector2i, facing: int) -> void:
 	var inputs := values.split(":")
 	var end := start + inputs.size()
-	r.pos = pos
-	r.facing = facing
+	if not simulated:
+		r.pos = pos
+		r.facing = facing
 	if r.next_frame < 0:
 		r.next_frame = start
 		r.applied = start - 1
