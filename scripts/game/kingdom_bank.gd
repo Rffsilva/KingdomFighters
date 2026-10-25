@@ -97,8 +97,7 @@ func _fill_tab() -> Button:
 		+ (" Press a piece to move it to the Armory:" if _loaded else " Loading..."))
 	var first := _piece_grid(_list, bank_pieces(), func(piece): return "Take to the Armory  %s\n%s" % [
 		piece_title(piece), slot_text(piece)], func(piece): to_account(piece))
-	_small(_detail, "Armory: %d of %d pieces. Press a piece to put it in the Kingdom Bank:" % [
-		account.pieces.size(), CHEST_CONFIG.armory_capacity])
+	_small(_detail, "Armory: %d pieces. Press a piece to put it in the Kingdom Bank:" % account.pieces.size())
 	var side := _piece_grid(_detail, account.pieces, func(piece): return "Put in the Kingdom Bank  %s\n%s" % [
 		piece_title(piece), slot_text(piece)], func(piece): from_account(piece))
 	return first if first else side

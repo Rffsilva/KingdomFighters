@@ -5,7 +5,8 @@ extends SceneTree
 ## before it), and the menu. Run with:
 ##   godot --headless --path . --script res://tests/test_kingdom_bank.gd
 
-const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+# The checked-in config has no Armory limit; these tests check the limit mechanism.
+var CONFIG: ChestConfig = _limited()
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const KingdomBank := preload("res://scripts/game/kingdom_bank.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
@@ -237,3 +238,9 @@ func _test_remote() -> void:
 	menu.queue_free()
 	DirAccess.remove_absolute(TEST_ACCOUNT)
 	DirAccess.remove_absolute(TEST_ROSTER)
+
+
+static func _limited() -> ChestConfig:
+	var c: ChestConfig = (load("res://data/loot/chest_config.tres") as ChestConfig).duplicate()
+	c.armory_capacity = 150
+	return c

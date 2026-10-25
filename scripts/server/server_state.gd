@@ -120,7 +120,7 @@ func bank_move(code: String, account_id: int, putting: bool, piece: Variant) -> 
 	var at := _find_piece(from, wanted)
 	if at < 0:
 		return fail("not_found")
-	if to.size() >= (BANK_CONFIG.kingdom_capacity if putting else BANK_CONFIG.armory_capacity):
+	if (to.size() >= BANK_CONFIG.kingdom_capacity) if putting else not BANK_CONFIG.armory_has_room(to.size()):
 		return fail("bank_full" if putting else "armory_full")
 	grant(account_id, func(vault: Dictionary):
 		vault.chest["pieces"] = armory

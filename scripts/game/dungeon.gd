@@ -40,8 +40,6 @@ const CAMERA_FOLLOW := 0.15
 const MESSAGE_TICKS := 150
 ## Ticks after the end before Use leaves (the fight's last button mustn't).
 const END_DELAY_TICKS := 90
-## Ticks a second Use leaves without opening the chest.
-const LEAVE_ARMED_TICKS := 240
 ## Where the characters are saved (tests use their own file).
 static var roster_path := ""
 static var account_path := ""
@@ -90,7 +88,7 @@ const CHECKPOINT_TICKS := 900
 var levels_gained := 0
 var chest_loot: ChestLoot
 var chest_result := {}
-var _leave_armed := 0
+var _leaving := false
 var minimap: DungeonMinimap
 var _overlay := Node2D.new()
 var _font: Font
@@ -205,7 +203,6 @@ func _physics_process(_delta: float) -> void:
 		return
 	if outcome != "":
 		outcome_ticks += 1
-		_leave_armed = maxi(_leave_armed - 1, 0)
 		var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
 		if use and outcome_ticks > END_DELAY_TICKS and _use_after_end():
 			return
@@ -309,19 +306,13 @@ func _finish(result: String) -> void:
 
 
 ## What Use does once the dungeon is over: break your chest when you stand
-## by it, else leave (asking twice while the chest is unopened). Returns
-## whether it left.
+## by it, else leave (leaving opens an unopened chest first, see `_go_up`).
+## Returns whether it left.
 func _use_after_end() -> bool:
-	if outcome == "cleared" and not runner.chest_opened[me]:
-		if runner.at_chest(me):
-			_try_chest()
-			return false
-		if _leave_armed == 0:
-			_leave_armed = LEAVE_ARMED_TICKS
-			_say("Your chest is by the far wall. Use again to leave without it.")
-			return false
-	_go_up()
-	return true
+	if outcome == "cleared" and not runner.chest_opened[me] and runner.at_chest(me):
+		_try_chest()
+		return false
+	return _go_up()
 
 
 ## Breaks the chest: first the warning if the Armory is nearly full.
@@ -337,12 +328,12 @@ func _try_chest() -> void:
 ## sold), its XP to the character.
 func _break_chest() -> void:
 	if server_pays:
-		if not _chest_asked and runner.at_chest(me) and runner.open_chest(me):
+		if not _chest_asked and runner.open_chest(me, _leaving):
 			# The server trusts this game: it is told the boss room and the chest's XP.
 			_chest_asked = true
 			run.online.link.ask_server("CHEST|%d|%d" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me]])
 		return
-	if not runner.open_chest(me):
+	if not runner.open_chest(me, _leaving):
 		return
 	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
 		run.seed_value, me, runner.boss_room_cleared())
@@ -397,7 +388,8 @@ func _keep_for_continuing(online: OnlineDescent) -> void:
 func _report_to_server() -> void:
 	if not server_pays:
 		return
-	var text := "REPORT|%d|%d|%d" % [runner.kill_xp[me], sim.gold if runner.finished else 0, 1 if runner.finished else 0]
+	var text := "REPORT|%d|%d|%d|%d" % [runner.kill_xp[me], sim.gold if runner.finished else 0,
+			1 if runner.finished else 0, 1 if runner.boss_room_cleared() else 0]
 	if text != _last_report:
 		_last_report = text
 		run.online.link.ask_server(text)
@@ -425,15 +417,34 @@ func _bank_xp() -> int:
 
 
 ## Back up to the gate hall (levels the XP earned are picked at the Trainer).
-func _go_up() -> void:
+func _go_up() -> bool:
 	get_tree().paused = false
+	if _claim_chest_on_leaving():
+		return false
 	if runner != null:
 		_bank_xp()
 	if run != null and run.online != null:
 		_go_up_online()
-		return
+		return true
 	CourtyardScene.arrive_at = &"hall"
 	open_scene.call(COURTYARD)
+	return true
+
+
+## Leaving a cleared dungeon never loses the chest: it is broken open from
+## wherever the player stands (its loot shows, then Use leaves). Returns whether
+## it was opened (or is being, the server answers) so the player stays to see it.
+func _claim_chest_on_leaving() -> bool:
+	if outcome != "cleared" or runner == null or runner.chest_opened[me] or _chest_asked:
+		return false
+	_leaving = true
+	_say("Your chest is opened before you go.")
+	touch.release_all()
+	_break_chest()
+	if reveal.visible or _chest_asked:
+		return true
+	_leaving = false
+	return false
 
 
 ## Leaves the party's game and puts the Online courtyard back, in the same

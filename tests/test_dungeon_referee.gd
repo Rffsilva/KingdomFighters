@@ -189,8 +189,17 @@ func _initialize() -> void:
 	_check(_told.back()[1] != "CHEST|{}" and _told.back()[1].begins_with("CHEST|"), "after a clear the chest opens: %s" % [_told.back()])
 	trust.chest(IDS[0], false, 100)
 	_check(_told.back()[1] == "CHEST|{}", "the chest opens once")
-	trust.left(IDS[0], 500)
+	# A player who clears the dungeon and goes without opening their chest still gets it.
+	var bob_before := _ask({"op": "vault_get", "token": bob.token})
+	var bob_sheet := CharacterSheet.from_dict(bob_before.roster.slots[0])
+	trust.report(IDS[1], 0, 0, true, true)
 	trust.left(IDS[1], 500)
+	var bob_after := _ask({"op": "vault_get", "token": bob.token})
+	var bob_sheet2 := CharacterSheet.from_dict(bob_after.roster.slots[0])
+	_check(bob_after.chest.pieces.size() > bob_before.chest.pieces.size() or int(bob_after.chest.gold) > int(bob_before.chest.gold) + 70,
+		"leaving a cleared dungeon opens the chest left shut")
+	_check(bob_sheet2.xp > bob_sheet.xp or bob_sheet2.level > bob_sheet.level, "and pays its XP")
+	trust.left(IDS[0], 500)
 	_check(trust.done(), "a trusting referee is done when everyone has gone")
 
 	for f in DirAccess.get_files_at(DIR):

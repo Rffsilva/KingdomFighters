@@ -6,7 +6,8 @@ extends SceneTree
 ## without losing a piece. Run with:
 ##   godot --headless --path . --script res://tests/test_armory.gd
 
-const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+# The checked-in config has no Armory limit; these tests check the limit mechanism (the game reads this same resource).
+var CONFIG: ChestConfig = load("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
@@ -18,6 +19,7 @@ var _failures: Array[String] = []
 
 
 func _init() -> void:
+	CONFIG.armory_capacity = 150
 	await _test_equip_from_armory()
 	await _test_equal_plain_pieces()
 	_test_full_armory_refuses()
@@ -233,3 +235,4 @@ func _test_jewels() -> void:
 	var keys := smith._detail.find_children("*", "ItemTile", true, false).filter(func(t): return str(t.get_meta("key", "")).begins_with("jewel"))
 	_check(keys.is_empty(), "the Gemsmith doesn't list jewels")
 	smith.queue_free()
+

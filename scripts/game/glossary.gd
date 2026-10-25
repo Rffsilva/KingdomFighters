@@ -357,15 +357,15 @@ Dungeons have no doors: every room is open, so the party can walk anywhere and f
 [b]Experience[/b]: every kill gives XP, the monster's rank times its level (%s per level; a mini-boss is worth %d%%), shared evenly by the whole party. It changes by %d%% for each level the monster is above you (or below), never under %d%% or over %d%%. You keep the XP of kills even if you fall. Going from level L to L + 1 takes %d x L XP, up to level %d.
 [b]Level up[/b]: when XP raises your level, visit the [b]Trainer[/b] at his rack in your castle's courtyard (west of the Armory): spend the level's stat points and pick its Skill (a Special every %d levels, a Super every %d, an Ultimate every %d).
 [b]Reset points[/b]: the Trainer also takes back every stat point you have spent so you can spend them all again however you like. It is free for now, and the Skills you have learned are never taken back (one whose stats you no longer meet stays locked until you meet them).
-[b]The end chest[/b]: once the monsters of the last room are dead, each player breaks their own chest (stand by it and press Use). It holds gear, jewels, a gem and gold, goes to your [b]Armory[/b] (a piece that doesn't fit is sold for gold) and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
+[b]The end chest[/b]: once the monsters of the last room are dead, each player breaks their own chest (stand by it and press Use). It holds gear, jewels, a gem and gold, goes to your [b]Armory[/b], which has no limit and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
 [b]Gold[/b] from mini-bosses is kept only if the dungeon is cleared.
 [b]The Arena[/b]: the courtyard's Arena door is closed for now ("coming soon").
-[b]The Armory[/b] is your account's one normal chest, in your castle's courtyard: the gear from the end chests lands in it, every character shares it (%d pieces), and you can wear anything in it from its Equipment tab (what it replaces goes back in; the Skills tab is there too). Your jewels are in it too (the Celestial Jeweler uses them). Stat requirements still lock a piece until you meet them.
+[b]The Armory[/b] is your account's one normal chest, in your castle's courtyard: the gear from the end chests lands in it, every character shares it (no limit on pieces), and you can wear anything in it from its Equipment tab (what it replaces goes back in; the Skills tab is there too). Your jewels are in it too (the Celestial Jeweler uses them). Stat requirements still lock a piece until you meet them.
 [b]The Kingdom Bank[/b] is a stone strongroom in your castle's courtyard, east of the Celestial Jeweler's counter, for what you don't want (%d pieces, gear only, no gold). In a Kingdom on the game server it belongs to the Kingdom: every member puts pieces in and takes them out of the same bank, and the server moves each piece, so two members can't take the same one. In your own castle it is yours, shared by your characters. Pieces move between it and your [b]Armory[/b], one press each; a full chest keeps the piece where it was, and nothing is sold. The Armory is the account's, the Kingdom Bank is the Kingdom's.""" % [
 		", ".join(ranks), x.mini_boss_percent, x.difference_percent_per_level, x.difference_min_percent,
 		x.difference_max_percent, x.xp_to_next_per_level, r.max_level,
 		r.special_every_levels, r.super_every_levels, r.ultimate_every_levels, x.chest_xp_per_level,
-		CHEST_CONFIG.armory_capacity, CHEST_CONFIG.kingdom_capacity]
+		CHEST_CONFIG.kingdom_capacity]
 
 
 static func _gear_levels(h: Color) -> String:

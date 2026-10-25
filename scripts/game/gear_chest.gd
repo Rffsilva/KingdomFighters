@@ -429,8 +429,7 @@ func _equipment_list(p: FighterStats) -> Button:
 	var k := picked
 	_list_title.text = EQUIPMENT_SLOTS[k]
 	if sheet.owns_gear():
-		_small("The Armory holds %d of %d pieces, shared by all your characters. Pick one to wear it: what it replaces goes back in." % [
-			account.pieces.size(), CHEST_CONFIG.armory_capacity])
+		_small("The Armory holds %d pieces, shared by all your characters. Pick one to wear it: what it replaces goes back in." % account.pieces.size())
 	if k < HANDS and k % 2 == 1 and _two_handed_main(k):
 		_small("The main hand holds a two-handed weapon. A weapon picked here replaces it.")
 	_jewel_row()

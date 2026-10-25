@@ -34,7 +34,10 @@ func add_gem(code: int, count := 1) -> void:
 	gems[code] += count
 
 
+## Places left in the Armory (a very big number when it has no limit).
 func free_slots(config: ChestConfig) -> int:
+	if config.armory_capacity <= 0:
+		return 1 << 30
 	return maxi(config.armory_capacity - pieces.size(), 0)
 
 
@@ -116,7 +119,7 @@ func receive(loot: ChestLoot, config: ChestConfig) -> Dictionary:
 	var sold: Array[LootItem] = []
 	var gained := loot.gold
 	for piece in loot.gear:
-		if pieces.size() < config.armory_capacity:
+		if config.armory_has_room(pieces.size()):
 			pieces.append(piece)
 			stored.append(piece)
 		else:

@@ -66,14 +66,20 @@ const GEM_SIZES := 3
 @export_group("Armory")
 ## Pieces the Armory holds (2026-10-25: the account's one normal chest, shared
 ## by its characters, where the end chests' gear lands and anything in it can
-## be worn); jewels and gems stack in a pouch and take no room.
-@export var armory_capacity := 150
+## be worn); jewels and gems stack in a pouch and take no room. 0 means no
+## limit (Ricardo, 2026-10-25: "remove the limits of the armory").
+@export var armory_capacity := 0
 ## A piece that doesn't fit is sold for this much times its tier times its
 ## rarity's multiplier (Normal, Uncommon, Rare).
 @export var overflow_gold_base := 25
 @export var overflow_rarity_multiplier: Array[int] = [1, 2, 4]
 ## The reveal warns when fewer pieces than this fit.
 @export var warn_free_slots := 3
+
+## Whether the Armory has room for one more piece when it holds `count`.
+func armory_has_room(count: int) -> bool:
+	return armory_capacity <= 0 or count < armory_capacity
+
 
 @export_group("Kingdom Bank")
 ## Pieces the Kingdom Bank holds: a big dump box shared by the account's
