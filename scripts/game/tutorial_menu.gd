@@ -1,8 +1,9 @@
 extends CanvasLayer
 ## The tutorial's menu. Esc or the gamepad's Menu button opens and closes it;
 ## the game is paused while it's open. Resume, Show me (the step's demo),
-## Restart the step, the previous and next lesson, every lesson by chapter
-## (finished ones ticked) and back to the main menu.
+## Restart the step, the previous and next lesson, Continue (the first lesson
+## not finished), the three levels with their progress, each level's lessons
+## by chapter (finished ones ticked), Reset progress and the main menu.
 ## On a gamepad: D-pad or left stick to move, A to pick, B to close.
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -15,6 +16,11 @@ var _panel: Control
 var _resume: Button
 var _show_me: Button
 var _lessons: VBoxContainer
+var _levels: HBoxContainer
+var _reset: Button
+## The level whose lessons are listed.
+var _level := 0
+var _reset_armed := false
 
 
 func _ready() -> void:
@@ -36,6 +42,10 @@ func open() -> void:
 	tutorial.touch.visible = false
 	_resume.text = "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
 	_show_me.disabled = not tutorial.has_demo()
+	_level = tutorial.lesson().level
+	_reset_armed = false
+	_reset.text = "Reset progress"
+	_fill_levels()
 	_fill_lessons()
 	_resume.grab_focus()
 
@@ -47,6 +57,7 @@ func close() -> void:
 	# presses in the game.
 	tutorial.bindings.poll()
 	tutorial.touch.visible = tutorial.touch.wants_visible()
+	tutorial.refocus()
 
 
 func _input(event: InputEvent) -> void:
@@ -105,12 +116,26 @@ func _build() -> void:
 	_button(actions, "Restart this step", func():
 		close()
 		tutorial.start_step(tutorial.step_index))
+	_button(actions, "Continue", func():
+		close()
+		tutorial.start_lesson(tutorial.first_unfinished()))
 	_button(actions, "Previous lesson", func():
 		close()
 		tutorial.start_lesson(tutorial.lesson_index - 1))
 	_button(actions, "Next lesson", func():
 		close()
 		tutorial.start_lesson(tutorial.lesson_index + 1))
+	_reset = _button(actions, "Reset progress", func():
+		# Asks twice: the first press arms it.
+		if not _reset_armed:
+			_reset_armed = true
+			_reset.text = "Press again to forget all"
+			return
+		_reset_armed = false
+		_reset.text = "Reset progress"
+		tutorial.reset_progress()
+		_fill_levels()
+		_fill_lessons())
 	_button(actions, "Main menu", func():
 		get_tree().paused = false
 		get_tree().change_scene_to_file(MAIN_MENU))
@@ -119,10 +144,13 @@ func _build() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right)
 	var heading := Label.new()
-	heading.text = "Lessons"
+	heading.text = "Levels"
 	heading.theme_type_variation = &"TitleLabel"
 	heading.add_theme_font_size_override("font_size", 24)
 	right.add_child(heading)
+	_levels = HBoxContainer.new()
+	_levels.add_theme_constant_override("separation", 6)
+	right.add_child(_levels)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -143,13 +171,35 @@ func _button(parent: Container, text: String, on_press: Callable) -> Button:
 	return b
 
 
-## Every lesson by chapter: a tick on finished ones, the current one marked.
+## The three levels as buttons with their progress; the picked one is marked.
+func _fill_levels() -> void:
+	for child in _levels.get_children():
+		_levels.remove_child(child)
+		child.queue_free()
+	for level in TutorialCourse.LEVEL_NAMES.size():
+		var p := tutorial.level_progress(level)
+		var b := Button.new()
+		b.text = "%s  %d/%d" % [TutorialCourse.LEVEL_NAMES[level], p.x, p.y]
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 15)
+		if level == _level:
+			b.add_theme_color_override("font_color", STYLE.grace_pale)
+		var picked := level
+		b.pressed.connect(func():
+			_level = picked
+			_fill_levels()
+			_fill_lessons())
+		_levels.add_child(b)
+
+
+## The picked level's lessons by chapter: a tick on finished ones, the
+## current one marked.
 func _fill_lessons() -> void:
 	for child in _lessons.get_children():
 		child.queue_free()
 	var chapter := ""
 	var lessons := Tutorial.COURSE.lessons
-	for k in lessons.size():
+	for k in Tutorial.COURSE.indices_of(_level):
 		var l: LessonData = lessons[k]
 		if l.chapter != chapter:
 			chapter = l.chapter
@@ -159,7 +209,7 @@ func _fill_lessons() -> void:
 			label.add_theme_font_size_override("font_size", 16)
 			_lessons.add_child(label)
 		var b := Button.new()
-		b.text = "%s %d. %s" % ["✓" if tutorial.is_completed(k) else "   ", k + 1, l.title]
+		b.text = "%s %d. %s" % ["✓" if tutorial.is_completed(k) else "   ", Tutorial.COURSE.indices_of(_level).find(k) + 1, l.title]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_font_size_override("font_size", 16)
 		if k == tutorial.lesson_index:

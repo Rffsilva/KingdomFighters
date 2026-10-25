@@ -17,6 +17,7 @@ demo = Array[String](["10 medium", "20 medium"])
 script = ExtResource("1")
 title = "Poise"
 chapter = "Poise and status effects"
+level = 2
 player = ExtResource("3")
 player_pos = Vector2i(-80, 0)
 opponent = ExtResource("4")

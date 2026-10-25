@@ -24,7 +24,8 @@ demo = Array[String](["10 sp1"])
 [resource]
 script = ExtResource("1")
 title = "Specials and Mana"
-chapter = "Skills"
+chapter = "Specials"
+level = 1
 player = ExtResource("3")
 player_pos = Vector2i(-80, 0)
 infinite_mana = false

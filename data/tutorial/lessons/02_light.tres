@@ -18,6 +18,7 @@ demo = Array[String](["10 light", "40 light", "70 light"])
 script = ExtResource("1")
 title = "Light attack"
 chapter = "Basics"
+level = 0
 player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 opponent = ExtResource("4")

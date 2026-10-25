@@ -17,6 +17,7 @@ demo = Array[String](["114 parry", "154 light"])
 script = ExtResource("1")
 title = "Counter a parry"
 chapter = "Defense"
+level = 1
 player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 opponent = ExtResource("4")

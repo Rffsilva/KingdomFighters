@@ -18,6 +18,7 @@ demo = Array[String](["10 heavy", "26 dodge W"])
 script = ExtResource("1")
 title = "Dash cancel"
 chapter = "Defense"
+level = 1
 player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 opponent = ExtResource("4")

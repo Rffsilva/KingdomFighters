@@ -17,7 +17,8 @@ demo = Array[String](["10 heavy", "32 sp2"])
 [resource]
 script = ExtResource("1")
 title = "Heavy into Special"
-chapter = "Skills"
+chapter = "Specials"
+level = 1
 player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 opponent = ExtResource("4")

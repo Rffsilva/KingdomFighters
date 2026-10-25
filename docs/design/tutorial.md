@@ -11,7 +11,19 @@ The **Tutorial** is the first entry of the main menu's **Battle** page. It teach
 - **The menu** (Esc / Menu): Resume, Show me, Restart this step, Previous and Next lesson, every lesson by chapter (finished ones ticked) and Main menu. Finished lessons are saved; the tutorial opens on the first unfinished one.
 - **The HUD is plain**: bars, the Super gauge, the Skill bar, the opponent's Health and rank. No frame data, AI state or hitboxes (the Training Room has those).
 
+## Three levels (built 2026-10-25)
+The 30 lessons are split into **Beginner** (9), **Intermediate** (11) and **Advanced** (10), in that order (`LessonData.level`, order in `course.tres`; **Proposed** split, the user asked for "beginner, intermediate and advanced"):
+- **Beginner**: Move, Light attack, Medium and heavy, Stamina, Gatling combo, Medium gatling, Dodge, Parry, Shield block.
+- **Intermediate**: Heavy into light, The long combo, Walls, Dash attack, Dash cancel, Counter a parry, Guard counter, Guard dash, Specials and Mana, Heavy into Special, Projectiles.
+- **Advanced**: Supers, Super reversal, Dodge into Super, Ultimate, Weapon swap, Poise, Slow, Root, Damage over time, Final test.
+- The corner panel and the cards say the level and the lesson's place in it ("Beginner · Lesson 3 of 9 · Basics"). The tutorial still opens on the first unfinished lesson.
+- **After a level's last lesson a closing card** (the game paused, like a step's card) says what the level taught and where to go next (the Training Room, the Presets tab, Kingdom, Versus), with **Continue** (the next level, or the main menu after Advanced) and **Replay level**.
+- **The menu** has the three levels as buttons with their progress ("Beginner 4/9"); the picked level's lessons are listed below by chapter. **Continue** jumps to the first unfinished lesson, **Previous / Next lesson** skip around, **Reset progress** forgets every finished lesson (asks twice).
+- **Controller**: the cards' buttons take the focus (Start, or Continue on a level's card, is focused), so the D-pad or stick walks between them and Show me / Replay level, and A presses the focused one; Enter and A on Start still go through the card's own confirm.
+
 ## Lessons
+
+The table is in the order the lessons were written; the course plays them in the three levels above.
 
 | # | Lesson | The player does | Fighter |
 |---|---|---|---|

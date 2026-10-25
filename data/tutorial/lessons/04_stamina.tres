@@ -25,6 +25,7 @@ demo = Array[String](["0-60"])
 script = ExtResource("1")
 title = "Stamina"
 chapter = "Basics"
+level = 0
 player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 infinite_stamina = false

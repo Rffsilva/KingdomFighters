@@ -5,9 +5,12 @@ extends Resource
 ## (data/tutorial/lessons/); TutorialRunner plays them.
 
 enum SuperGauge { EMPTY, FULL, INFINITE }
+enum Level { BEGINNER, INTERMEDIATE, ADVANCED }
 
 @export var title: String
 @export var chapter: String
+## Which third of the tutorial the lesson belongs to.
+@export var level: Level = Level.BEGINNER
 
 @export_group("Player")
 @export var player: FighterStats

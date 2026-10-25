@@ -35,6 +35,7 @@ demo = Array[String](["10 sp3"])
 script = ExtResource("1")
 title = "Damage over time"
 chapter = "Poise and status effects"
+level = 2
 player = ExtResource("3")
 specials = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7")])
 player_pos = Vector2i(-90, 0)

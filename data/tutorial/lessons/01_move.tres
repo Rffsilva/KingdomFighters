@@ -17,6 +17,7 @@ demo = Array[String](["0-84 NE", "85-205 S", "206-300 W"])
 script = ExtResource("1")
 title = "Move"
 chapter = "Basics"
+level = 0
 player = ExtResource("3")
 player_pos = Vector2i(-120, 0)
 opponent = ExtResource("4")
