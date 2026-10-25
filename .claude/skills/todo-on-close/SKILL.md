@@ -5,7 +5,7 @@ description: Run this before a Kingdom Fighters thread closes (before resolving 
 
 # To do on close
 
-The project keeps one **central to-do list**, [docs/todo.md](../../../docs/todo.md): everything designed or wanted but not built, and **what each entry is waiting for**. Ricardo reads it, and the coordinator turns it into new threads (the `todo-ready` skill). It is only worth anything if every thread leaves it truer than it found it. Run these steps **before you resolve the thread**, as part of the thread's last PR (or a small docs PR of its own if it has none).
+The project keeps one **central to-do list**, [docs/todo.md](../../../docs/todo.md): everything designed or wanted but not built, and **what each entry is waiting for**. Ricardo reads it, and the coordinator turns it into new threads (the `todo-ready` skill). It is only worth anything if every thread leaves it truer than it found it. Run these steps (1 to 5 for the to-do list, 6 for the skills list) **before you resolve the thread**, as part of the thread's last PR (or a small docs PR of its own if it has none).
 
 Read the top of `docs/todo.md` first: the entry format and the four statuses (`ready`, `blocked`, `ask`, `on request`) are defined there.
 
@@ -40,3 +40,9 @@ This is the part that makes the list useful, so do it even when your thread adde
 - Commit the list with the thread's work (or a docs-only commit), open the PR and merge it as the project instructions say.
 - In the thread's last reply add **one line** for Ricardo: what you added to the to-do list, and what is **newly ready** because of this thread ("To do list: 3 added, 1 ticked; now ready: Gem art"). If nothing became ready, say nothing about it.
 - If this thread changed a design doc's summary, also update CLAUDE.md as it says.
+
+## 6. Keep the skills list page current
+Ricardo keeps a page that lists every custom skill in `.claude/skills/` (name, what it does, when it is used): the Artifact https://claude.ai/artifact/NYpJB31iYHtriiyNtQkWVU, generated from the SKILL.md files by `tools/gen_skills_page.py` into `docs/content/skills-list.html`. If this thread **created, renamed, deleted or edited** any `.claude/skills/*/SKILL.md` (a changed name or description matters most, but run it for any edit):
+- Run `python3 tools/gen_skills_page.py` and commit the regenerated `docs/content/skills-list.html` with the PR. A new skill that is not a weapon family needs a line in `GROUPS` in the script first (the script puts it under "Other" and says so if you forget).
+- After the PR is merged, republish the same Artifact: `Artifact` with `action: "read"` on the URL above (a publish to an artifact you haven't read is refused), then publish `docs/content/skills-list.html` with that `url` (no `icon`, same file). Never create a second artifact for it.
+- Skip this step if no skill file changed.
