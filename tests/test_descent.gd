@@ -25,6 +25,7 @@ func _init() -> void:
 		test_a_player_who_leaves_ends_the_same_everywhere,
 		test_a_diverging_peer_is_detected,
 		test_the_party_waits_for_a_late_player,
+		test_a_rollback_hands_on_the_events_it_replays,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -363,3 +364,27 @@ func _play_one(p: Party, now: int) -> void:
 				if t != s:
 					(p.links[[s, t]] as Link).push(packet, now)
 		session.outgoing.clear()
+
+
+func test_a_rollback_hands_on_the_events_it_replays() -> void:
+	var p := _party(func(_s): return _game(), 2, 8, 1, 4, 3, 10)
+	var late := 0
+	for now in PLAY_TICKS + 300:
+		_play_one(p, now)
+		for s in p.sessions:
+			late += s.late_events.size()
+			s.late_events.clear()
+	var rolled := 0
+	for s in p.sessions:
+		rolled += s.rollbacks
+	_check(rolled > 0, "the players rolled back")
+	_check(late > 0, "a rollback's replay made events the first play did not (%d)" % late)
+	# With no rollback nothing is late.
+	var calm := _party(func(_s): return _game(), 2, 8, 1, 0, 0, 0)
+	var calm_late := 0
+	for now in PLAY_TICKS:
+		_play_one(calm, now)
+		for s in calm.sessions:
+			calm_late += s.late_events.size()
+			s.late_events.clear()
+	_check(calm_late == 0, "with no rollback nothing is late (%d)" % calm_late)
