@@ -63,11 +63,11 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/art-style.md](docs/design/art-style.md) | **Art style guide** (Elden Ring x Cult of the Lamb): palette, damage type colors, archetype looks, UI |
 | [docs/tech.md](docs/tech.md) | Engine and technical foundations |
 | [docs/decisions.md](docs/decisions.md) | Open questions, ideas for later, dated decisions log |
-| [docs/todo.md](docs/todo.md) | **To do list**: things not built yet that can be done later, by system (gems, loot, ...) |
+| [docs/todo.md](docs/todo.md) | **To do list**: things not built yet, by system (gems, loot, ...), each with a status (ready, blocked, ask, on request) and what it is waiting for |
 | [docs/content/](docs/content/) | Making content: data reference, balance guidelines, workflow |
 
 ## Claude Skills for Content
-To add game content, use the project's Claude skills in `.claude/skills/`: one per weapon family (**create-bow**, **create-axe**, **create-staff**, ... 24 in all, sharing [docs/content/weapon-classes.md](docs/content/weapon-classes.md)), **create-skill** (charts any new Skill on the star chart of the [Skill design guide](docs/design/skill-design-guide.md), records it in [docs/content/skill-charts.md](docs/content/skill-charts.md), then builds it with) **create-special**, **create-super** and **create-ultimate** (built from an archetype, sharing [docs/content/skill-archetypes.md](docs/content/skill-archetypes.md)) **create-armor** and **create-dungeon** (generates and previews dungeon maps, see [docs/design/dungeons.md](docs/design/dungeons.md)). They share [docs/content/workflow.md](docs/content/workflow.md): propose the numbers first (and wait for the user's OK when they design new frame data), then build the data, art, Training Room loadout entry, tests and docs, open a PR and merge it once checks pass (the user asked for continuous development; merging deploys).
+To add game content, use the project's Claude skills in `.claude/skills/`: one per weapon family (**create-bow**, **create-axe**, **create-staff**, ... 24 in all, sharing [docs/content/weapon-classes.md](docs/content/weapon-classes.md)), **create-skill** (charts any new Skill on the star chart of the [Skill design guide](docs/design/skill-design-guide.md), records it in [docs/content/skill-charts.md](docs/content/skill-charts.md), then builds it with) **create-special**, **create-super** and **create-ultimate** (built from an archetype, sharing [docs/content/skill-archetypes.md](docs/content/skill-archetypes.md)) **create-armor**, **create-dungeon**, **todo-on-close** and **todo-ready** (the to-do list, see below) (generates and previews dungeon maps, see [docs/design/dungeons.md](docs/design/dungeons.md)). They share [docs/content/workflow.md](docs/content/workflow.md): propose the numbers first (and wait for the user's OK when they design new frame data), then build the data, art, Training Room loadout entry, tests and docs, open a PR and merge it once checks pass (the user asked for continuous development; merging deploys).
 
 ## Core Rules (always apply)
 - **Everything except movement is an Action** with startup, active and recovery frames. Any new mechanic must follow this.
@@ -86,6 +86,6 @@ To add game content, use the project's Claude skills in `.claude/skills/`: one p
 
 ## Keeping the Docs Up to Date
 - When the user decides something, update the relevant design doc **and** add a dated entry to the Decisions Log in [docs/decisions.md](docs/decisions.md).
-- **Anything designed but left unbuilt goes in [docs/todo.md](docs/todo.md)** (under its system, dated, linked to its design); tick or delete the line when it is built.
+- **Anything designed but left unbuilt goes in [docs/todo.md](docs/todo.md)** (under its system, dated, linked to its design, with its status and what it is waiting for); tick or delete the line when it is built. **Every thread runs the `todo-on-close` skill before it closes** (`.claude/skills/todo-on-close/`): it updates the list and re-checks which entries are ready now. The coordinator uses `todo-ready` to tell the user what is ready, start it and ask about the rest.
 - New open questions go in [docs/decisions.md](docs/decisions.md). Parked ideas go under "Later" there.
 - If a change affects the summary or the Core Rules above, update this file too.

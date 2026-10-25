@@ -1,47 +1,106 @@
 # To do
 
-Everything that is designed or wanted but **not built yet**, in one place, so it can be tracked and picked up later. Started 2026-10-25 (the user: "add all your not build yet to a To do list ... I want to start tracking things that can be done later"). The design docs say how each thing should work; this list says what is still missing.
+Everything that is designed or wanted but **not built yet**, in one place, so it can be tracked and picked up later. Started 2026-10-25 (the user: "add all your not build yet to a To do list ... I want to start tracking things that can be done later"). The design docs say how each thing should work; this list says what is still missing, **and what each entry is waiting for**.
 
-**How to keep it**: when a thread leaves something unbuilt, add a line under the system it belongs to, with the date and a link to its design. When it is built, tick it and say where (or delete it). Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here. Balance passes are done only when the user asks.
+**Who keeps it**: every thread that closes runs the **todo-on-close** skill (`.claude/skills/todo-on-close/`): it adds what it left unbuilt, ticks what it built, and re-checks every entry's *Waiting for*. The coordinator runs **todo-ready** (`.claude/skills/todo-ready/`) whenever the user asks what can be done: it lists what is ready, starts it, and asks the user about entries that need a decision.
+
+## How an entry reads
+
+```
+- [ ] **Title**: what is missing, in a sentence or two. (added 2026-10-25, gems thread; design: [link](design/x.md))
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+  **Ask:** only on `ask` entries: the question for the user, with the recommended answer.
+```
+
+| Status | Meaning | Waiting for |
+|---|---|---|
+| `ready` | Nothing is missing: it can be built now. | `nothing` |
+| `blocked` | It needs another entry (or an unbuilt system) first. | That entry's **exact title**, so it can be found. |
+| `ask` | The design lacks a decision only the user can make. | `the user's answer` (the question is in **Ask**). |
+| `on request` | Done only when the user asks (balance passes, tuning). | `the user asking` (and play time, if said). |
+
+**Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
 ## Dungeons and missions (see [design/dungeons.md](design/dungeons.md))
-- [ ] **Playing a dungeon**: the Arena and the Dungeon doors in the courtyard say "coming soon". Levels are meant to be earned there (the level-up pages are kept for it, see [design/progression.md](design/progression.md)).
-- [ ] **The other themes** (caves, flooded ruins, frozen keep): each needs its own race.
-- [ ] **The goblin bosses** (placeholders now) and the **boss room's reward**.
-- [ ] **Picking up and showing coins**, **floor traps' damage**, **minimap drawing**, a **daily seed**.
-- [ ] **Co-op** dungeons, which need a shared deterministic sim (the Online courtyard's replicas only cover the courtyard, see [design/online.md](design/online.md)).
+- [ ] **Playing a dungeon**: the Arena and the Dungeon doors in the courtyard say "coming soon". The map generator is built; missing are spawning the units, locking doors, the party's start and the end. Levels are meant to be earned there (the level-up pages are kept for it, see [design/progression.md](design/progression.md)). (added 2026-10-25)
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [ ] **The other themes** (caves, flooded ruins, frozen keep): each needs its own race. (added 2026-10-25)
+  **Status:** blocked · **Size:** L · **Waiting for:** More races
+- [ ] **The goblin bosses** (the warlord, the hexmaster and the bomb king are placeholders) and the **boss room's reward**. (added 2026-10-25)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** each boss is "built on its own" ([design/races.md](design/races.md)): what does each of the three do (size, attacks, a signature mechanic)? Recommended: start with one, the Warlord, and design it with the user.
+- [ ] **Picking up and showing coins in a dungeon**, **floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
+  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon
+- [ ] **Co-op dungeons**: need a shared deterministic sim (the Online courtyard's replicas only cover the courtyard, see [design/online.md](design/online.md)). (added 2026-10-25)
+  **Status:** blocked · **Size:** L · **Waiting for:** Playing a dungeon
+  **Ask (later):** rollback like Online Versus, or host authority? Recommended: rollback, the sim is built for it.
 
 ## Loot and chests (see [design/loot-drops.md](design/loot-drops.md))
-- [ ] **The end chest in a playable dungeon**: spawning it, the boss room flag, the chest-breaking reveal and the full-chest warning. The Gemsmith's free **test chest** stands in for it and should be removed then.
-- [ ] **The kingdom chest** (shared between characters and friends).
-- [ ] **Chests in the Online courtyard** and in co-op.
-- [ ] **What gold buys** beyond Prime, Enchant and Salvage: crafting, upgrading gear, a blacksmith that crafts gear already seen.
-- [ ] **Unique items** from Champions and Elites (see "Later" in [decisions.md](decisions.md)).
+- [ ] **The end chest in a playable dungeon**: spawning it, the boss room flag, the chest-breaking reveal and the full-chest warning. The Gemsmith's free **test chest** stands in for it and should be removed then. (added 2026-10-25)
+  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon
+- [ ] **The kingdom chest** (where players move items to share them, between characters and friends). (added 2026-10-25)
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** the account chest is already shared by the 3 characters: is the kingdom chest the same chest opened to friends, or a separate one that holds a few pieces to hand over? Recommended: separate, a small shared box in the courtyard, friends take from it in the Online courtyard.
+- [ ] **Chests in the Online courtyard** and in co-op. (added 2026-10-25)
+  **Status:** blocked · **Size:** M · **Waiting for:** The kingdom chest
+- [ ] **What gold buys** beyond Prime, Enchant and Salvage: crafting, upgrading gear, a blacksmith that crafts gear already seen. (added 2026-10-25)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** "a deep system, not designed" ([design/loot-drops.md](design/loot-drops.md)): does the blacksmith craft any gear seen (all tiers, which rarity)? What does it cost? Recommended: tier 1 and 2 only, Normal rarity, priced from the Prime and Enchant prices.
+- [ ] **Unique items** from Champions and Elites (see "Later" in [decisions.md](decisions.md)). (added 2026-10-25)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** what is a unique item: a named piece with a fixed gem set, or a special effect? Recommended: wait until dungeons are played; Legendaries may cover it.
 
 ## Itemization (see [design/equipment-and-loot.md](design/equipment-and-loot.md))
-- [ ] **Gear levels and jewels**: +1 to +12 (Jewel of Power, Chance, and Chaos at an NPC), the +10 lock on gems, the color, shine and glow looks, the Jewels' use at an NPC (they are only counted in the pouch today). Until then a piece is always +0, so the "item of great value" warning on Salvage can't show.
-- [ ] **Gear tiers for the other 9 archetypes**: only the Barbarian has its 4 named tiers with art; the rest use stand-ins (the preset's weapons and the Light armor of their type), and their chests draw anyone's gear.
-- [ ] **Legendaries**: their own design and a single gem slot.
-- [ ] **Enforcing gear and Skill requirements in the sim**: today the gear chest and the level-up offers check them, the sim lets any fighter use anything (open question in [decisions.md](decisions.md)).
+- [ ] **Gear levels and jewels**: +1 to +12 (Jewel of Power, Chance, and Chaos at an NPC), the +10 lock on gems, the color, shine and glow looks, the Jewels' use at an NPC (they are only counted in the pouch today). Until then a piece is always +0, so the "item of great value" warning on Salvage can't show. (added 2026-10-25, gems thread)
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [ ] **Legendaries**: their own design and a single gem slot. (added 2026-10-25)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** "their own design" is not written yet: how does a Legendary differ (a fixed effect, a named set, a drop only from bosses)? Recommended: a boss-only drop with one fixed effect that no gem gives.
+- [ ] **Enforcing gear and Skill requirements in the sim**: today the gear chest and the level-up offers check them, the sim lets any fighter use anything (open question in [decisions.md](decisions.md)). (added 2026-10-25)
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** should Versus and the Training Room refuse a loadout that breaks a requirement? Recommended: no, keep them free for testing; check only when a character is built in Kingdom mode.
 
 ## Gems and the Gemsmith (built 2026-10-25, see [design/equipment-and-loot.md](design/equipment-and-loot.md#gems-and-crafting))
-- [ ] **The gem numbers and gold prices**: every value and price is a first baseline in `data/gems/gem_table.tres` (`tools/gen_gems.py`). Needs play time, then a tweak pass.
-- [ ] **Gem art**: no icon or color per gem yet (the menus use text; the counter shows five colored stones). A color per gem, an icon in the menus, a mark on gear that holds gems.
-- [ ] **Gem sound effects** for Enchant, Prime, Salvage and combining.
-- [ ] **What the gems add, shown**: a total per effect in the Training Room's Character tab and the gear chest's info line.
-- [ ] **The Gemsmith in Online mode**: today the NPC sends you to your own castle (the account is local).
-- [ ] **Gemsmith polish**: Store a worn piece (today: take it off first), sorting and filtering long lists.
-- [ ] **More gems** (ideas not taken): Add Super gauge gained when hit, thorns, Add Barrier, Increase Barrier refill, a gem per damage type.
+- [ ] **The gem numbers and gold prices**: every value and price is a first baseline in `data/gems/gem_table.tres` (`tools/gen_gems.py`). Needs play time, then a tweak pass. (added 2026-10-25)
+  **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
+- [ ] **Gem art**: no icon or color per gem yet (the menus use text; the counter shows five colored stones). A color per gem, an icon in the menus, a mark on gear that holds gems. (added 2026-10-25)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Gem sound effects** for Enchant, Prime, Salvage and combining. (added 2026-10-25)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **What the gems add, shown**: a total per effect in the Training Room's Character tab and the gear chest's info line. (added 2026-10-25)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **The Gemsmith in Online mode**: today the NPC sends you to your own castle (the account is local). (added 2026-10-25)
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** in the Online courtyard, should the Gemsmith work on your own account's gear (it stays on your machine; the others only see the result) or stay a Kingdom-only NPC? Recommended: work on your own account, nothing is shared.
+- [ ] **Gemsmith polish**: Store a worn piece (today: take it off first), sorting and filtering long lists. (added 2026-10-25)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **More gems** (ideas not taken): Add Super gauge gained when hit, thorns, Add Barrier, Increase Barrier refill, a gem per damage type. (added 2026-10-25)
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** which of these, if any, do you want? Recommended: Add Barrier and Increase Barrier refill, so Arcane armor gets gems like the other types.
 
 ## Races and enemies (see [design/races.md](design/races.md))
-- [ ] **Fighters and Bosses** of a race (data hooks only), **Civilians** (blacksmiths, farmers, medics), **more races**, soldier weapons for the humans, playable races later.
-- [ ] **Stun**, the last crowd control status (see the status effects in [design/combat.md](design/combat.md)).
+- [ ] **Fighters and Bosses** of a race (data hooks only). (added 2026-10-25)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** what separates a Fighter (normal gear and Skills, the unit type between a Elite and a player?) from a Boss in numbers and rules? Recommended: a Fighter is built from a character sheet at a level; a Boss is its own definition.
+- [ ] **More races**: which one is next, its look and its stat chart (the budget tool checks it). (added 2026-10-25)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** which race comes next (skeletons? orcs?) and what is its passive? Recommended: skeletons, whose passive (bones that come back after 5 seconds) is already sketched in the races doc.
+- [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
+  **Status:** blocked · **Size:** M · **Waiting for:** The other themes
+- [ ] **Stun**, the last crowd control status (see the status effects in [design/combat.md](design/combat.md)). (added 2026-10-25)
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** how long does a stun last, can it be broken by damage, and which Skills apply it? Recommended: a hard stop for a short fixed time (1 second at most), the poise bar breaking applies it, no Skill gives it at first.
 
 ## Soft classes (see [design/soft-classes/README.md](design/soft-classes/README.md))
-- [ ] **Damage types** as mechanics, the **hybrid weapon families**, and a **carry capacity penalty** (equip weight is only counted and shown).
+- [ ] **Damage types** as mechanics (resistances and weaknesses, open question in [design/soft-classes/damage-types.md](design/soft-classes/damage-types.md)), the **hybrid weapon families**, and a **carry capacity penalty** (equip weight is only counted and shown). (added 2026-10-25)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** do enemies resist or fear damage types, or are they only the look of a Skill? Does being near the carry limit slow the dodge (souls-like equip load)? Recommended: types stay a look for now; add the equip load slowdown as a number that starts at 0.
 
 ## Art (see [design/art-style.md](design/art-style.md))
-- [ ] Family color swaps, archetype gear for the other 8 archetypes, environment art, the other defenses on the HUD (only the Barrier is shown), ink splashes, blinking.
+- [ ] Family color swaps, archetype gear for the other 8 archetypes, environment art, the other defenses on the HUD (only the Barrier is shown), ink splashes, blinking. (added 2026-10-25)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** which of these first? Recommended: the other defenses on the HUD, since players need to read them in a fight.
 
 ## Balance (only when the user asks)
-- [ ] A balance pass after the gear tiers, the requirements ladder, the archetype starts and the gems (none was done; the diminishing-returns thresholds are unchanged). See [content/balance.md](content/balance.md).
+- [ ] A balance pass after the gear tiers, the requirements ladder, the archetype starts and the gems (none was done; the diminishing-returns thresholds are unchanged). See [content/balance.md](content/balance.md). (added 2026-10-25)
+  **Status:** on request · **Size:** M · **Waiting for:** the user asking
