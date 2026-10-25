@@ -519,8 +519,8 @@ A piece's share of the set: helm 20%, gloves 10%, chest 40%, pants 30%. Hybrids 
 ## Items
 - **No consumable slots and no item buttons** (the D-pad only moves).
 - **Unique items drop from Champion and Elite monsters** (later development; see Later in [decisions.md](../decisions.md)).
-- **Potions drop from monsters**: each monster has a **chance to drop a potion**, picked up by **walking over it**. Saved for later development (open questions under Later in [decisions.md](../decisions.md)).
-- **Loot**: everything else comes from the player's chest at the end of a mission, and it is managed at the castle. Potions are the only thing that drops during a mission.
+- **Potions drop from monsters**: each monster has a **chance to drop a potion**, picked up by **walking over it**. Baseline numbers in [loot-drops.md](loot-drops.md#potions-first-to-build).
+- **Loot**: everything else comes from the player's chest at the end of a mission (what it holds: [loot-drops.md](loot-drops.md)), and it is managed at the castle. Potions are the only thing that drops during a mission.
 
 ## Loot Rarities
 

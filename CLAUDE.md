@@ -47,6 +47,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/progression.md](docs/design/progression.md) | Stats, leveling, family |
 | [docs/design/soft-classes/](docs/design/soft-classes/README.md) | **Soft class system (partly built)**: 4 combat stats + secondary stats, diminishing returns, defenses from armor types, weapon types (Melee, Ranged, Magic, Holy), one scaling per weapon feeding Power, weapon families, archetypes, Skill stat requirements |
 | [docs/design/dungeons.md](docs/design/dungeons.md) | **Dungeons**: the map generator (seeded, 4 levels per theme, rooms, gates, chests), data format, previews |
+| [docs/design/loot-drops.md](docs/design/loot-drops.md) | **Loot drops** (baselines, tweakable): end chest rolls, tier and rarity odds, gold, potions, difficulty bonuses |
 | [docs/design/races.md](docs/design/races.md) | **Races and unit types**: the 8-stat race star chart, the flexible budget, passives, Grunts, Champions, Elites, Fighters, Bosses |
 | [docs/design/tutorial.md](docs/design/tutorial.md) | The Tutorial: lessons, goals, Show me demos |
 | [docs/design/online.md](docs/design/online.md) | Online Versus: rooms, WebRTC and PeerJS, rollback netcode, desync check |
