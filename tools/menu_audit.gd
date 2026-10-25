@@ -211,6 +211,33 @@ func run() -> void:
 				await process_frame
 				tr.menu._focus_tab()
 				await dump("training tab %d" % t, get_root().gui_get_focus_owner())
+		"accounts":
+			var KS = load("res://scripts/game/kingdoms_screen.gd")
+			var screen = KS.new("ws://127.0.0.1:1")
+			root.add_child(screen)
+			await process_frame
+			screen.account = {"name": "Ann", "owner": true}
+			for page in ["sign-in", "register", "forgot", "reset", "recover", "key", "list", "access", "password"]:
+				match page:
+					"sign-in": screen._show_sign_in()
+					"register": screen._show_register()
+					"forgot": screen._show_forgot()
+					"reset": screen._show_reset()
+					"recover": screen._show_recover()
+					"key": screen._show_key("ABCD-EFGH-JKLM-NPQR")
+					"list": screen._list_page([{"name": "Home", "owner": true, "role": "admin", "members": 3, "code": "ABCDE"}])
+					"access": screen._access_page([{"token": "abcdefghij"}], [{"id": 1, "name": "Ann", "email": "a@x.com", "owner": true, "disabled": false}, {"id": 2, "name": "Bo", "email": "b@x.com", "owner": false, "disabled": false}, {"id": 3, "name": "Cy", "email": "c@x.com", "owner": false, "disabled": true}])
+					"password": screen._show_password()
+				await process_frame
+				await process_frame
+				await dump("accounts " + page, get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else screen)
+		"versus":
+			var VS = load("res://scenes/versus.tscn")
+			var versus: Node = VS.instantiate()
+			root.add_child(versus)
+			await process_frame
+			await process_frame
+			await dump("versus select", get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else versus)
 		"online":
 			var on: Node = load("res://scenes/online.tscn").instantiate()
 			root.add_child(on)
