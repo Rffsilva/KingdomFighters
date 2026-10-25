@@ -325,6 +325,10 @@ func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> v
 		if weapon == null or not rig.dangling.has(weapon.family_id()):
 			continue
 		var spec: Dictionary = rig.dangling[weapon.family_id()]
+		var variants: Dictionary = spec.get("variants", {})
+		if variants.has(weapon.id):
+			spec = spec.duplicate()
+			spec.merge(variants[weapon.id], true)
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		var aim: Vector2 = arm.weapon
 		var fore := maxf(aim.length() / rig.arm_length, 0.25)
