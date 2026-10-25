@@ -37,6 +37,10 @@ extends Resource
 ## Wrong passwords for one email before it is locked, and for how long.
 @export var login_tries := 5
 @export var login_lock_seconds := 600
+## Wrong passwords from one network address (any emails) before the address is
+## locked, and for how long.
+@export var address_tries := 20
+@export var address_lock_seconds := 600
 ## A reset code mailed to a player works this many minutes; another can be
 ## asked for after this many seconds.
 @export var reset_minutes := 30

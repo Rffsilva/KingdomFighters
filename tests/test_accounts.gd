@@ -292,8 +292,19 @@ func _test_state() -> void:
 	_check(_ask(s, {"op": "hand_over", "token": cat_in.token, "account": cat.account.id}).error == "forbidden", "nobody hands it to themselves")
 	_check(_ask(s, {"op": "hand_over", "token": cat_in.token, "account": 99999}).error == "forbidden", "or to nobody")
 	_check(_ask(s, {"op": "hand_over", "token": cat_in.token, "account": _ask(s, {"op": "resume", "token": t}).account.id}).ok, "Cat hands it back to Ann")
+	_test_address_lock(s)
 	_test_passwords_in_state(s, bob)
 	_test_recovery(s, bob)
+
+
+## Wrong passwords from one address lock the address, whatever the emails.
+func _test_address_lock(s: ServerState) -> void:
+	for i in RULES.address_tries:
+		_ask(s, {"op": "login", "email": "nobody%d@x.com" % i, "password": "guess", "_from": "9.9.9.9"})
+	_check(_ask(s, {"op": "login", "email": "ann@x.com", "password": "longpassword", "_from": "9.9.9.9"}).error == "locked",
+		"too many wrong passwords from one address lock it")
+	_check(_ask(s, {"op": "login", "email": "ann@x.com", "password": "longpassword", "_from": "1.1.1.1"}).ok, "other addresses are fine")
+	_now += RULES.login_lock_seconds + 1
 
 
 func _test_passwords_in_state(s: ServerState, bob: Dictionary) -> void:

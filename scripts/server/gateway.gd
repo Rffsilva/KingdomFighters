@@ -200,6 +200,8 @@ func _request(id: int, json: String) -> void:
 	if str(op.get("op", "")) == "enter":
 		_enter_kingdom(id, op)
 		return
+	# Whatever the client wrote, `_from` is where the connection really is.
+	op["_from"] = ws.address_of(id)
 	state.handle(op, func(answer: Dictionary): ws.send(id, "S|" + JSON.stringify(answer)))
 
 

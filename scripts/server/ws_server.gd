@@ -41,6 +41,12 @@ func send(id: int, text: String) -> void:
 		_clients[id].peer.send_text(text)
 
 
+## The address client `id` connected from ("" when unknown); behind a proxy it
+## is the proxy's.
+func address_of(id: int) -> String:
+	return _clients[id].peer.get_connected_host() if _clients.has(id) else ""
+
+
 func kick(id: int) -> void:
 	if _clients.has(id):
 		_clients[id].peer.close(1000, "kicked")
