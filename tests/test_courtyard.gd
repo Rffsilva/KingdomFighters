@@ -306,8 +306,7 @@ func _test_scene() -> void:
 	yard.sim.fighters[0].pos = LAYOUT.door_spot(LAYOUT.arena_door_x).get_center() * CombatSim.UNITS_PER_PX
 	yard._physics_process(1.0 / 60.0)
 	_check(yard.spot.get("id") == &"arena", "standing at the Arena's door")
-	yard.use_spot(&"arena")
-	_check(yard.message == "The Arena is coming soon.", "the Arena is coming soon")
+	_check(yard.arena_blocked() == "", "the Arena's door opens in Kingdom mode")
 	yard.use_spot(&"dungeon")
 	_check(LAYOUT.in_hall(yard.feet()) and yard.feet() == LAYOUT.hall_arrival, "the Dungeon door's stairs lead down to the gate hall")
 	yard._physics_process(1.0 / 60.0)

@@ -119,6 +119,11 @@ func descent_blocked() -> String:
 	return "Going down together is coming next. For now the hall shows who is gathered; descend from Kingdom mode."
 
 
+## The Arena is a Kingdom mode place for now: its duel is a solo sim.
+func arena_blocked() -> String:
+	return "The Arena is for Kingdom mode for now: leave the server to duel there."
+
+
 func _spot_text(id: StringName) -> String:
 	if id == &"stands":
 		return "Stand up" if watching else "Take a seat and watch the duels"
