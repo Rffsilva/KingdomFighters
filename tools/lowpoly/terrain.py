@@ -1,0 +1,122 @@
+"""Terrain art as low-poly models (docs/design/art-style.md#the-world): the
+floor tiles, the wall faces and caps, and the chest that the dungeons and the
+courtyard draw, so the world is faceted and flat shaded like the fighters.
+
+The floor, wall and cap textures are grey reliefs modeled flat in the x (right)
+and z (up) plane, with the third axis (y, toward the camera) as relief height,
+rendered looking straight on; the game tints them with each theme's stone
+colors. tools/gen_terrain_art.py renders them to art/terrain/.
+"""
+import math
+
+from mesh import Mesh, box
+
+STONE = "#ffffff"
+
+
+def _hash(*v):
+    h = 2166136261
+    for x in v:
+        h = ((h ^ int(x)) * 16777619) & 0xFFFFFFFF
+    return h
+
+
+def _rand(seed, *v):
+    return (_hash(seed, *v) % 10007) / 10007.0
+
+
+def relief(x0, z0, x1, z1, nx, nz, heights, color, seed=0):
+    """A grid of nx by nz quads over [x0, x1] x [z0, z1], each split into two
+    triangles. `heights(i, j)` is the y (toward the camera) of vertex (i, j)."""
+    v = [[(x0 + (x1 - x0) * i / nx, heights(i, j), z0 + (z1 - z0) * j / nz) for i in range(nx + 1)]
+         for j in range(nz + 1)]
+    tris = []
+    for j in range(nz):
+        for i in range(nx):
+            a, b, c, d = v[j][i], v[j][i + 1], v[j + 1][i + 1], v[j + 1][i]
+            # Flip the diagonal on alternate cells so the facets don't all lean one way.
+            if (i + j + seed) % 2:
+                tris += [(a, b, c), (a, c, d)]
+            else:
+                tris += [(a, b, d), (b, c, d)]
+    return Mesh.of(tris, color)
+
+
+def stone_slab(x0, z0, x1, z1, rise, bevel, seed, color=STONE, grid=3, rough=1.4):
+    """A paving stone: a raised, rough top ringed by a sloped edge."""
+    def top(i, j):
+        return rise + (_rand(seed, i, j) - 0.5) * 2 * rough
+    m = relief(x0 + bevel, z0 + bevel, x1 - bevel, z1 - bevel, grid, grid, top, color, seed)
+    lo, hi = 0.0, rise * 0.55
+    m += relief(x0, z0, x1, z0 + bevel, 1, 1, lambda i, j: lo if j == 0 else hi, color, seed)
+    m += relief(x0, z1 - bevel, x1, z1, 1, 1, lambda i, j: hi if j == 0 else lo, color, seed + 1)
+    m += relief(x0, z0 + bevel, x0 + bevel, z1 - bevel, 1, 1, lambda i, j: lo if i == 0 else hi, color, seed + 2)
+    m += relief(x1 - bevel, z0 + bevel, x1, z1 - bevel, 1, 1, lambda i, j: hi if i == 0 else lo, color, seed + 3)
+    return m
+
+
+def floor_tile(seed, size=64.0):
+    """One paving stone on a dark mortar bed, looked at from above."""
+    bed = relief(0, 0, size, size, 1, 1, lambda i, j: -2.0, "#5a5a5e")
+    return bed + stone_slab(2.0, 2.0, size - 2.0, size - 2.0, 2.0, 4.0, seed, rough=0.9)
+
+
+def cap_tile(seed, size=64.0):
+    """The top of a wall: bigger facets, no mortar bed (the wall is one slab)."""
+    return stone_slab(0.0, 0.0, size, size, 2.5, 3.0, seed + 40, grid=4, rough=1.1)
+
+
+def wall_face(seed, w=64.0, h=22.0):
+    """Two courses of cut stone, the upper course shifted half a block, tiling
+    sideways and up (a block that crosses the edge is cut in two)."""
+    m = relief(0, 0, w, h, 1, 1, lambda i, j: -2.0, "#4e4e52")
+    rows = 2
+    bh = h / rows
+    block = w / 2
+    for r in range(rows):
+        shift = (block / 2) * (r % 2)
+        for k in range(-1, 3):
+            x0, x1 = k * block + shift, (k + 1) * block + shift
+            if x1 <= 0 or x0 >= w:
+                continue
+            x0, x1 = max(0.0, x0), min(w, x1)
+            s = _hash(seed, r, k % 2) % 97
+            m += stone_slab(x0 + 1.0, r * bh + 1.0, x1 - 1.0, (r + 1) * bh - 1.0, 2.0, 2.0, s, grid=2, rough=0.7)
+    return m
+
+
+def chest(open_=False):
+    """A wooden chest with iron bands and a gold clasp, footprint centered on
+    the origin (44 wide, 28 deep, 26 tall with the lid)."""
+    wood, dark, band, gold = "#c8a070", "#8a6440", "#8a8e98", "#e8b84a"
+    w, d, h = 44.0, 28.0, 17.0
+    body = box((0, 0, h / 2), (w, d, h), wood)
+    for x in (-w * 0.33, w * 0.33):
+        body += box((x, 0, h / 2), (5.0, d + 1.2, h + 0.6), band)
+    body += box((0, 0, 1.0), (w + 1.2, d + 1.2, 2.0), dark)
+    if open_:
+        # The dark inside with a glint of gold, the lid propped behind.
+        inside = box((0, 0, h + 0.4), (w - 6.0, d - 6.0, 0.8), "#1c1418")
+        glint = Mesh.of([((-8, -2, h + 1.0), (-2, 2, h + 1.2), (0, -3, h + 1.0)),
+                         ((2, 0, h + 1.0), (10, 2, h + 1.2), (7, -4, h + 1.0))], gold, glow=True)
+        lid = box((0, -d / 2 - 1.5, h + 7.0), (w, 3.0, 14.0), dark)
+        for x in (-w * 0.33, w * 0.33):
+            lid += box((x, -d / 2 - 1.5, h + 7.0), (5.4, 3.6, 14.4), band)
+        return body + inside + glint + lid
+    # A half cylinder lid along x.
+    lid_r = d / 2
+    steps = 6
+    pts = [(lid_r * math.cos(math.pi * s / steps), h + lid_r * 0.62 * math.sin(math.pi * s / steps))
+           for s in range(steps + 1)]
+    tris = []
+    for (y0, z0), (y1, z1) in zip(pts, pts[1:]):
+        a0, a1, b0, b1 = (-w / 2, y0, z0), (w / 2, y0, z0), (-w / 2, y1, z1), (w / 2, y1, z1)
+        tris += [(a0, a1, b1), (a0, b1, b0)]
+    lid = Mesh.of(tris, wood)
+    for sign in (-1, 1):
+        c = (sign * w / 2, 0, h)
+        cap = [(c, (sign * w / 2, p[0], p[1]), (sign * w / 2, q[0], q[1])) for p, q in zip(pts, pts[1:])]
+        lid += Mesh.of(cap, dark)
+    for x in (-w * 0.33, w * 0.33):
+        lid += box((x, 0, h + lid_r * 0.31), (5.4, d * 0.97, lid_r * 0.62 + 0.4), band)
+    return body + lid + box((0, d / 2 + 0.6, h - 1.5), (7.0, 2.0, 9.0), gold)

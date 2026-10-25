@@ -8,8 +8,6 @@ extends RefCounted
 ## How tall a wall stands, in screen pixels. Low on purpose: a fighter walking
 ## along a wall must never be covered by it.
 const WALL_HEIGHT := 22.0
-const CHEST_HEIGHT := 26.0
-const CHEST_LID := 9.0
 const SPIKE_HEIGHT := 22.0
 ## How much of a room kind's color tints its floor.
 const TINT := 0.16
@@ -100,7 +98,6 @@ func draw_floor(canvas: CanvasItem) -> void:
 	var stones := [style.stone_dark, style.stone, style.stone_light]
 	if look and look.floor_colors.size() == 3:
 		stones = look.floor_colors
-	var outline := Color(style.ink, 0.45)
 	var seen := visible_tiles()
 	var size := float(map.tile_size)
 	for y in range(seen.position.y, seen.end.y):
@@ -111,9 +108,7 @@ func draw_floor(canvas: CanvasItem) -> void:
 			var base := _tile_color(t, stones)
 			var top := at(Vector2(map.origin_px() + t * map.tile_size))
 			var rect := Rect2(top, Vector2(size, size * ArenaView.Y_SCALE))
-			canvas.draw_rect(rect, base)
-			if not low_detail:
-				canvas.draw_rect(rect, outline, false, 1.5)
+			TerrainArt.draw_floor(canvas, rect, t.x * 7 + t.y * 3 + (t.x * t.y) % 5, base)
 	if dressing:
 		var screen := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0)).grow(MARGIN)
 		dressing.draw_rugs(canvas, screen)
@@ -199,23 +194,18 @@ func _draw_wall(canvas: CanvasItem, w: Rect2i) -> void:
 	var c := at(Vector2(w.end))
 	if not _on_screen(a - Vector2(0, WALL_HEIGHT), c):
 		return
-	var up := Vector2(0, -WALL_HEIGHT)
-	var b := Vector2(c.x, a.y)
-	var d := Vector2(a.x, c.y)
 	var face: Color = look.wall_face if look else style.keep_dark
 	var cap: Color = look.wall_top if look else style.keep_stone
-	_poly(canvas, PackedVector2Array([d, c, c + up, d + up]), face)
-	_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), cap)
+	var face_rect := Rect2(a.x, c.y - WALL_HEIGHT, c.x - a.x, WALL_HEIGHT)
+	var top_rect := Rect2(a.x, a.y - WALL_HEIGHT, c.x - a.x, c.y - a.y)
+	TerrainArt.draw_face(canvas, face_rect, w.position.x / map.tile_size + w.position.y / map.tile_size, face)
+	var size := float(map.tile_size)
+	TerrainArt.draw_caps(canvas, top_rect, cap, Vector2(size, size * ArenaView.Y_SCALE),
+		w.position.x / map.tile_size * 7 + w.position.y / map.tile_size * 3)
+	canvas.draw_rect(face_rect, Color(style.ink, 0.8), false, 2.0)
+	canvas.draw_rect(top_rect, Color(style.ink, 0.8), false, 2.0)
 	if look and look.wall_style == &"fence":
 		_draw_bars(canvas, a, c)
-		return
-	# Brick lines on the face.
-	var line := Color(style.ink, 0.55)
-	var x := a.x + 40.0
-	while x < c.x:
-		canvas.draw_line(Vector2(x, c.y), Vector2(x, c.y - WALL_HEIGHT), line, 1.5)
-		x += 40.0
-	canvas.draw_line(Vector2(a.x, c.y - WALL_HEIGHT * 0.5), Vector2(c.x, c.y - WALL_HEIGHT * 0.5), line, 1.5)
 
 
 ## A wall as an iron fence: bars along its face with pointed tips.
@@ -233,23 +223,12 @@ func _draw_bars(canvas: CanvasItem, a: Vector2, c: Vector2) -> void:
 			look.wall_line, 2.0)
 
 
-func _poly(canvas: CanvasItem, pts: PackedVector2Array, fill: Color) -> void:
-	canvas.draw_colored_polygon(pts, fill)
-	var closed := pts.duplicate()
-	closed.append(pts[0])
-	canvas.draw_polyline(closed, style.ink, 2.0)
-
-
-## A chest; its owner's slot picks the color of its clasp, and a chest that
-## was opened stands with its lid up.
+## A chest, a low-poly sprite; a chest that was opened stands with its lid up.
 func _draw_chest(canvas: CanvasItem, foot: Vector2i, slot := 0) -> void:
 	var a := at(Vector2(foot) + Vector2(-22, -14))
 	var c := at(Vector2(foot) + Vector2(22, 14))
 	if not _on_screen(a, c):
 		return
-	var up := Vector2(0, -CHEST_HEIGHT)
-	var b := Vector2(c.x, a.y)
-	var d := Vector2(a.x, c.y)
 	var opened: bool = runner != null and slot < runner.chest_opened.size() and runner.chest_opened[slot]
 	var ready: bool = runner != null and runner.chests_ready() and not opened
 	if ready:
@@ -258,15 +237,4 @@ func _draw_chest(canvas: CanvasItem, foot: Vector2i, slot := 0) -> void:
 		canvas.draw_set_transform((a + c) / 2.0 + Vector2(0, 8), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, 44.0 + 4.0 * pulse, 0.0, TAU, 32, Color(style.grace, 0.35 + 0.35 * pulse), 3.0)
 		canvas.draw_set_transform(Vector2.ZERO)
-	_poly(canvas, PackedVector2Array([d, c, c + up, d + up]), style.wood)
-	if opened:
-		# Open: the dark inside with a glint of gold, the lid propped behind.
-		_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), Color(style.ink, 0.95))
-		canvas.draw_circle((a + c) / 2.0 + up, 6.0, style.grace)
-		var lid_up := Vector2(0, -CHEST_LID * 2.4)
-		_poly(canvas, PackedVector2Array([a + up, b + up, b + up + lid_up, a + up + lid_up]), style.wood_dark)
-		return
-	_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), style.wood_light)
-	var lid := Vector2(0, -CHEST_LID)
-	_poly(canvas, PackedVector2Array([d + up, c + up, c + up + lid, d + up + lid]), style.wood_dark)
-	canvas.draw_rect(Rect2(Vector2((a.x + c.x) / 2.0 - 4.0, c.y - CHEST_HEIGHT - 2.0), Vector2(8, 10)), style.grace)
+	TerrainArt.draw_chest(canvas, (a + c) / 2.0, opened)

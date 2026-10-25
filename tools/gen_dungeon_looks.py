@@ -53,9 +53,10 @@ LOOKS = {
             P("puddle", "floor", 14, ["corridor"], "#4a6a8a99", "#8fb0c855"),
             P("bones", "floor", 18, ["corridor"], "#d8cfb0", "#ecdfc4"),
         ]),
-    # The Graveyard: a mossy yard behind an iron fence, graves and lanterns.
+    # The Graveyard: a mossy yard behind an iron fence, graves and lanterns. Its floor is a lighter,
+    # quieter green than the monsters' dark armor, so they read against it, and its weeds and flowers are sparse.
     "graveyard": dict(
-        void="#0d1217", floors=["#262f23", "#2e382a", "#363f2e"], face="#1a211c", top="#303f2b", line="#5c6170",
+        void="#0d1217", floors=["#343c2f", "#3b4434", "#444d3a"], face="#1a211c", top="#303f2b", line="#5c6170",
         style="fence",
         props=[
             P("lantern", "wall", 5, [], "#2a2e28", "#b8e070", "#b8e0700b", 120),
@@ -67,13 +68,13 @@ LOOKS = {
             P("blood", "floor", 8, ["ambush"], "#5a1a20cc", "#7a2228"),
             P("candles", "floor", 4, ["rest"], "#d8cfa0", "#ffd45a"),
             P("flowers", "floor", 4, ["rest"], "#e8e4f0", "#b9a6f2"),
-            P("weeds", "floor", 5, ["start"], "#3f6a34", "#587a3c"),
+            P("weeds", "floor", 7, ["start"], "#3f6a34", "#587a3c"),
             P("flowers", "floor", 9, ["start"], "#e8e4f0", "#b9a6f2"),
             P("grave", "floor", 7, [], "#33261c", "#9aa0a6"),
             P("coffin", "floor", 40, ["chest", "boss", "mini_boss"], "#4a3626", "#9aa0a6"),
-            P("flowers", "floor", 13, [], "#e8e4f0", "#b9a6f2"),
-            P("mushrooms", "floor", 12, [], "#b8323a", "#d8cfb0"),
-            P("weeds", "floor", 4, [], "#3f6a34", "#587a3c"),
+            P("flowers", "floor", 18, [], "#e8e4f0", "#b9a6f2"),
+            P("mushrooms", "floor", 16, [], "#b8323a", "#d8cfb0"),
+            P("weeds", "floor", 7, [], "#3f6a34", "#587a3c"),
             P("bones", "floor", 16, [], "#d8cfb0", "#ecdfc4"),
             P("puddle", "floor", 20, [], "#3a5a6a99", "#8fb0c855"),
             P("mist", "floor", 8, ["combat", "ambush", "trap", "rest", "mini_boss", "chest", "boss", "corridor"],
