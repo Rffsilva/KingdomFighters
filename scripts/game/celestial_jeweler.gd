@@ -104,10 +104,26 @@ func _upgrade_detail() -> void:
 	if kind < 0:
 		_small(_detail, "It is at the top gear level.")
 		return
-	_small(_detail, "+%d takes 1 %s (%d in the pouch). Chance: %d%%. On a failure %s." % [piece.gear_level + 1,
-		JEWEL_NAMES[kind], account.jewels[kind], forge.chance(piece, extras), failure_text(piece)])
+	var odds := forge.chance(piece, extras)
+	var next_jewel := ItemIcon.new()
+	next_jewel.custom_minimum_size = Vector2(44, 44)
+	next_jewel.set_jewel(kind)
+	var cost := HBoxContainer.new()
+	cost.add_theme_constant_override("separation", 8)
+	_detail.add_child(cost)
+	cost.add_child(next_jewel)
+	var cost_label := Label.new()
+	cost_label.text = "+%d takes 1 %s (%d in the pouch)" % [piece.gear_level + 1, JEWEL_NAMES[kind], account.jewels[kind]]
+	cost_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cost.add_child(cost_label)
+	var gauge := OddsGauge.new()
+	var to := JEWELS.failed_level(piece.gear_level)
+	gauge.set_odds(odds, OddsGauge.Fail.DESTROYED if to < 0 else OddsGauge.Fail.STAYS if to == piece.gear_level else OddsGauge.Fail.DROPS, to)
+	_detail.add_child(gauge)
+	if odds < 100:
+		_small(_detail, "On a failure %s." % failure_text(piece))
 	if JEWELS.takes_extras(piece.gear_level):
-		_small(_detail, "Add more jewels of any kind to raise the chance, up to %d%%:" % JEWELS.max_success_percent)
+		_small(_detail, "Add jewels to raise the chance, up to %d%%:" % JEWELS.max_success_percent)
 		for k in JEWEL_NAMES.size():
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
@@ -115,10 +131,12 @@ func _upgrade_detail() -> void:
 			var jewel := ItemIcon.new()
 			jewel.custom_minimum_size = Vector2(44, 44)
 			jewel.set_jewel(k)
+			jewel.set_count(extras[k])
 			row.add_child(jewel)
 			var label := Label.new()
-			label.text = "%s (+%d%% each): %d added" % [JEWEL_NAMES[k], JEWELS.extra_jewel_percent[k], extras[k]]
+			label.text = "+%d%% each" % JEWELS.extra_jewel_percent[k]
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			row.add_child(label)
 			var less := _button(row, "  -  ", func(): add_extra(k, -1))
 			less.disabled = extras[k] == 0
@@ -128,7 +146,6 @@ func _upgrade_detail() -> void:
 			more.disabled = forge.can_upgrade(piece, with_more) != GearUpgrade.Result.OK \
 				or forge.chance(piece, extras) >= JEWELS.max_success_percent
 	var r := forge.can_upgrade(piece, extras)
-	var odds := forge.chance(piece, extras)
 	var text := "Upgrade to +%d   %d%%" % [piece.gear_level + 1, odds]
 	var warning := "Really? On a failure %s. Press again to try." % failure_text(piece)
 	if JEWELS.failed_level(piece.gear_level) < 0:

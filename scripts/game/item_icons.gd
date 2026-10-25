@@ -74,6 +74,16 @@ static func menu_texture(key: StringName) -> Texture2D:
 	return _load(MENU_DIR + "%s.png" % key)
 
 
+## The emblem of a dungeon theme (its id) and of a monster rank (grunt,
+## champion, elite, fighter, boss), in art/icons/menu/.
+static func dungeon_texture(theme: StringName) -> Texture2D:
+	return _load(MENU_DIR + "dungeon_%s.png" % theme)
+
+
+static func rank_texture(rank: StringName) -> Texture2D:
+	return _load(MENU_DIR + "rank_%s.png" % rank)
+
+
 static func gold_texture() -> Texture2D:
 	return _load(LOOT_DIR + "gold_coin.png")
 

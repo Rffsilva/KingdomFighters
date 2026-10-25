@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer> out.png [archetype=barbarian] [stats=30]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|drops|pickers|card> out.png [archetype=barbarian] [stats=30]
 ## training: the Training Room's menu on the Character tab;
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -15,7 +15,10 @@ extends SceneTree
 ## status: the Training Room's fight view with the player burning; menu: the
 ## main menu; archetype: the creator's archetype page; slots: the Kingdom
 ## slots with two characters; gate: the Gatekeeper with a party; glossary: the
-## status effects paragraph; dropdown: the Training Room's Special choice open.
+## status effects paragraph; dropdown: the Training Room's Special choice open;
+## drops: potions and coins on the floor; pickers: the Characters screen's
+## weapon (page=weapons), armor or Skill pickers; card: a tutorial card
+## (lesson=<number, 1 based>).
 
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
@@ -61,6 +64,22 @@ func _initialize() -> void:
 		text.text = load("res://scripts/game/glossary.gd")._poise(load("res://data/sim_config.tres"), Color("d9b04c"))
 		get_root().add_child(text)
 		return
+	if _mode == "card":
+		var tutorial: Node2D = load("res://scenes/tutorial.tscn").instantiate()
+		get_root().add_child(tutorial)
+		_room = tutorial
+		return
+	if _mode == "pickers":
+		var screen: Control = load("res://scripts/game/characters_screen.gd").new()
+		var roster := CharacterRoster.new(SAVE)
+		var hero := CharacterSheet.new()
+		hero.name = "Brann"
+		hero.start_as(ARCHETYPES.archetypes[0])
+		roster.slots[0] = hero
+		screen.roster = roster
+		get_root().add_child(screen)
+		_screen = screen
+		return
 	if _mode == "gate":
 		var gate: Control = load("res://scripts/game/dungeon_gate.gd").new()
 		get_root().add_child(gate)
@@ -87,7 +106,7 @@ func _initialize() -> void:
 		get_root().add_child(screen)
 		_screen = screen
 		return
-	if _mode == "training" or _mode == "hud" or _mode == "status" or _mode == "dropdown":
+	if _mode == "training" or _mode == "hud" or _mode == "status" or _mode == "dropdown" or _mode == "drops":
 		_room = load("res://scenes/training_room.tscn").instantiate()
 		get_root().add_child(_room)
 		return
@@ -218,7 +237,31 @@ func _process(_delta: float) -> bool:
 		if tab == GemSmith.Tab.GEAR:
 			_smith._select(_smith.pieces()[0])
 		if _mode == "smith_upgrade":
-			_smith._select(_smith.all_pieces()[1])
+			_smith._select(_smith.all_pieces()[int(_args.get("piece", "1"))])
+	if _frames == 4 and _screen and _mode == "pickers":
+		_screen._draft = _screen.roster.slots[0]
+		match _args.get("page", "weapons"):
+			"armor":
+				_screen._show_armor()
+			"skills":
+				_screen._auto_skills = true
+				_screen._show_skills()
+			_:
+				_screen._show_weapons()
+	if _frames == 4 and _room and _mode == "card":
+		_room.start_lesson(int(_args.get("lesson", "18")) - 1)
+		var step := int(_args.get("step", "1")) - 1
+		if step > 0:
+			_room.start_step(step)
+	if _frames == 6 and _room and _mode == "drops":
+		_room.dummy_drops = _room.DropMode.values()[1]
+		_room.reset()
+	if _frames == 8 and _room and _mode == "drops":
+		var sim: CombatSim = _room.sim
+		var origin := Vector2i(-60, 40)
+		for k in 7:
+			var kind: PickupState.Kind = [PickupState.Kind.GOLD, PickupState.Kind.HEALTH_POTION, PickupState.Kind.MANA_POTION][k % 3]
+			sim._add_pickup(kind, origin * CombatSim.UNITS_PER_PX, 5, 150, 1, 0)
 	if _frames == 8 and _room and _mode == "status":
 		var p: FighterState = _room.sim.fighters[0]
 		p.status_effect = load("res://data/statuses/burning.tres")

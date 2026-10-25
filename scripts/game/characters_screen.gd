@@ -720,6 +720,10 @@ func _open_gear(slot: int) -> void:
 	_show_weapons()
 
 
+## Where the empty armor silhouettes start in ItemIcons.slot_texture (after
+## the 4 hands), and the size of a picker row's icon.
+const PICKER_ARMOR_SLOT := 4
+const PICKER_ICON := 48
 const HAND_NAMES := ["Set 1 main hand", "Set 1 off hand", "Set 2 main hand", "Set 2 off hand"]
 const SLOT_NAMES := ["Helm", "Gloves", "Chest", "Pants"]
 const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Special 3", "Super 1", "Super 2", "Ultimate"]
@@ -772,7 +776,8 @@ func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 		var blocked := hand % 2 == 1 and main != null and main.two_handed
 		var w: WeaponData = _draft.weapons[hand]
 		var buttons := _picker_row(grid, HAND_NAMES[hand],
-			"(two-handed main hand)" if blocked else _weapon_text(w), func(step): _cycle_weapon(hand, step), blocked)
+			"(two-handed main hand)" if blocked else _weapon_text(w), func(step): _cycle_weapon(hand, step), blocked,
+			_item_icon(w, hand))
 		if hand == focus_hand:
 			focus = buttons[1] if focus_next else buttons[0]
 	var p := _draft.to_preset(CATALOG.presets, BASE)
@@ -797,7 +802,7 @@ func _show_armor(focus_slot := 0, focus_next := true) -> void:
 	var focus: Button = null
 	for slot in SLOT_NAMES.size():
 		var buttons := _picker_row(grid, SLOT_NAMES[slot], _armor_text(_draft.armor[slot]),
-			func(step): _cycle_armor(slot, step), false)
+			func(step): _cycle_armor(slot, step), false, _item_icon(_draft.armor[slot], PICKER_ARMOR_SLOT + slot))
 		if slot == focus_slot:
 			focus = buttons[1] if focus_next else buttons[0]
 	var p := _draft.to_preset(CATALOG.presets, BASE)
@@ -854,7 +859,7 @@ func _show_skills(focus_slot := 0, focus_next := true) -> void:
 			var value := "Empty" if a == null else "%s  (%s)" % [a.display_name,
 				ActionData.skill_class_name(a.required_class)]
 			var buttons := _picker_row(grid, SKILL_SLOT_NAMES[i], value, func(step): _cycle_skill(set, i, step),
-				skill_choices(set, i, p).size() <= 1 and a == null)
+				skill_choices(set, i, p).size() <= 1 and a == null, _skill_icon(a))
 			if index == focus_slot:
 				focus = buttons[1] if focus_next else buttons[0]
 	var save := _button(_body, "Save", _confirm_gear)
@@ -987,10 +992,33 @@ func _picker_grid() -> GridContainer:
 	return grid
 
 
+## The icon of a picked weapon or armor piece (`slot` is the empty silhouette:
+## a hand 0 to 3, or PICKER_ARMOR_SLOT plus the armor slot).
+func _item_icon(item, slot: int) -> ItemIcon:
+	var icon := ItemIcon.new()
+	icon.custom_minimum_size = Vector2(PICKER_ICON, PICKER_ICON)
+	if item == null:
+		icon.set_empty(slot)
+	else:
+		icon.set_item(item)
+	return icon
+
+
+## The icon of a picked Skill (or an empty Skill slot).
+func _skill_icon(a: ActionData) -> ItemIcon:
+	var icon := ItemIcon.new()
+	icon.custom_minimum_size = Vector2(PICKER_ICON, PICKER_ICON)
+	if a == null:
+		icon.set_empty_skill()
+	else:
+		icon.set_skill(a)
+	return icon
+
+
 ## A picker row: a label, < value >. `on_step` takes -1 or 1. Returns the
 ## < and > buttons.
 func _picker_row(grid: GridContainer, label_text: String, value_text: String, on_step: Callable,
-		disabled: bool) -> Array[Button]:
+		disabled: bool, icon: ItemIcon = null) -> Array[Button]:
 	var label := Label.new()
 	label.text = label_text
 	label.custom_minimum_size = Vector2(170, 0)
@@ -999,9 +1027,17 @@ func _picker_row(grid: GridContainer, label_text: String, value_text: String, on
 	prev.custom_minimum_size = Vector2(56, 44)
 	var value := Label.new()
 	value.text = value_text
-	value.custom_minimum_size = Vector2(420, 0)
+	value.custom_minimum_size = Vector2(420 if icon == null else 420 - PICKER_ICON - 8, 0)
 	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	grid.add_child(value)
+	value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if icon == null:
+		grid.add_child(value)
+	else:
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", 8)
+		cell.add_child(icon)
+		cell.add_child(value)
+		grid.add_child(cell)
 	var next := _button(grid, ">", func(): on_step.call(1))
 	next.custom_minimum_size = Vector2(56, 44)
 	prev.disabled = disabled

@@ -15,6 +15,8 @@ const PANEL_SIZE := Vector2(1100, 600)
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 const RANK_NAMES := {&"grunt": "Grunts", &"champion": "Champions", &"elite": "Elites", &"fighter": "Fighters",
 	&"boss": "Bosses"}
+const ICON_SIZE := 32
+const RANK_ICON := 44
 const RANK_ONE := {&"grunt": "a Grunt", &"champion": "a Champion", &"elite": "an Elite", &"fighter": "a Fighter",
 	&"boss": "a Boss"}
 
@@ -33,6 +35,7 @@ var _theme_box: VBoxContainer
 var _level_box: VBoxContainer
 var _monster_label: Label
 var _detail: Label
+var _ranks: HBoxContainer
 var _party_box: VBoxContainer
 var _note: Label
 var _start: Button
@@ -115,9 +118,12 @@ func _ready() -> void:
 	right.add_theme_constant_override("separation", 6)
 	row.add_child(right)
 	right.add_child(_heading("What waits below"))
+	_ranks = HBoxContainer.new()
+	_ranks.add_theme_constant_override("separation", 14)
+	right.add_child(_ranks)
 	_detail = Label.new()
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail.custom_minimum_size = Vector2(0, 150)
+	_detail.custom_minimum_size = Vector2(0, 90)
 	right.add_child(_detail)
 	right.add_child(_heading("In the staging area"))
 	_party_box = VBoxContainer.new()
@@ -142,6 +148,9 @@ func _ready() -> void:
 	for t in DungeonRun.THEMES.size():
 		var b := _choice(_theme_box, "%s   (%s)" % [DungeonRun.THEMES[t].name, _race_name(DungeonRun.THEMES[t])],
 			func(): pick_theme(t))
+		b.icon = ItemIcons.dungeon_texture(DungeonRun.THEMES[t].id)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", ICON_SIZE)
 		_theme_buttons.append(b)
 	for l in 4:
 		_level_buttons.append(_choice(_level_box, "", func(): pick_level(l + 1)))
@@ -266,6 +275,37 @@ static func describe(theme: DungeonTheme, number: int) -> String:
 	return "\n".join(lines)
 
 
+## The monsters of a level (its rooms' ranks, the end, the mini-bosses) as
+## an icon each with its name under it.
+func _fill_ranks(lvl: DungeonLevel) -> void:
+	for child in _ranks.get_children():
+		_ranks.remove_child(child)
+		child.queue_free()
+	if lvl == null:
+		return
+	var shown: Array[StringName] = []
+	for rank in lvl.rank_weights:
+		shown.append(rank)
+	if lvl.end_rank != &"" and lvl.end_rank not in shown:
+		shown.append(lvl.end_rank)
+	if lvl.mini_bosses > 0 and lvl.mini_boss_rank not in shown:
+		shown.append(lvl.mini_boss_rank)
+	for rank in shown:
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 2)
+		_ranks.add_child(cell)
+		var icon := ItemIcon.new()
+		icon.custom_minimum_size = Vector2(RANK_ICON, RANK_ICON)
+		icon.set_texture(ItemIcons.rank_texture(rank))
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		cell.add_child(icon)
+		var label := Label.new()
+		label.text = String(rank).capitalize()
+		label.add_theme_font_size_override("font_size", 12)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(label)
+
+
 func _refresh(focus := true) -> void:
 	var dungeon := theme_picked()
 	_title.text = "The Gatekeeper"
@@ -276,6 +316,7 @@ func _refresh(focus := true) -> void:
 		_level_buttons[l].text = "Level %d   %s" % [l + 1, lvl.name if lvl else ""]
 		_level_buttons[l].button_pressed = l + 1 == level
 	_detail.text = describe(dungeon, level)
+	_fill_ranks(dungeon.level_data(level))
 	_monster_label.text = "Level %d%s" % [monster_level,
 		"" if level_changed else "  (the party's)"]
 	for child in _party_box.get_children():

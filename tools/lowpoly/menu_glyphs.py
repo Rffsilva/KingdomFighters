@@ -100,4 +100,57 @@ def m_back():
     return poly([(-17, 0), (-3, 13), (-3, 5), (17, 5), (17, -5), (-3, -5), (-3, -13)], GOLD, 4.2, 0.25)
 
 
+# --- The Gatekeeper's dungeon and monster ranks (stage 5) ---
+
+IRON = "#6d6a78"
+DARK = "#2a2530"
+
+
+def _helm(color):
+    dome = disc(15, color, at=(0, 3), n=12)
+    jaw = poly([(-15, 3), (15, 3), (12, -15), (-12, -15)], color, 5.0, 0.15)
+    visor = poly([(-10, 0), (10, 0), (10, -5), (-10, -5)], DARK, 6.0, 0.1)
+    return dome + jaw + visor
+
+
+def m_rank_grunt():
+    return _helm(IRON)
+
+
+def m_rank_champion():
+    plume = poly([(0, 17), (-3, 24), (7, 24), (12, 14), (4, 12)], GOLD, 4.0, 0.2)
+    return _helm(STONE) + plume + rod((-14, 3), (14, 3), 2.0, GOLD, 6.4)
+
+
+def m_rank_elite():
+    horn_l = spike((-12, 12), (-22, 24), 6.0, BONE, 4.0)
+    horn_r = spike((12, 12), (22, 24), 6.0, BONE, 4.0)
+    crest = poly([(-2, 18), (2, 18), (3, 26), (-3, 26)], GOLD, 4.0, 0.2)
+    return _helm(GOLD) + horn_l + horn_r + crest
+
+
+def m_rank_fighter():
+    shield = poly([(-14, 14), (14, 14), (14, -2), (0, -18), (-14, -2)], STONE, 4.5, 0.2)
+    cross = rod((0, 11), (0, -9), 2.6, GOLD, 6.4) + rod((-8, 3), (8, 3), 2.6, GOLD, 6.4)
+    sword = poly([(14, -14), (18, -14), (18, 14), (16, 20), (14, 14)], BONE, 3.0, 0.2)
+    return shield + cross + sword
+
+
+def m_rank_boss():
+    skull = disc(12, BONE, at=(0, 0), n=12) + poly([(-7, -6), (7, -6), (6, -15), (-6, -15)], BONE, 6.0, 0.15)
+    eyes = disc(3.4, DARK, at=(-5, 0), n=6).move(0, 7, 0) + disc(3.4, DARK, at=(5, 0), n=6).move(0, 7, 0)
+    nose = poly([(-1.6, -5), (1.6, -5), (0, -1)], DARK, 7.0, 0.1)
+    crown = poly([(-11, 12), (-11, 21), (-5.5, 16), (0, 24), (5.5, 16), (11, 21), (11, 12)], GOLD, 5.0, 0.2)
+    return skull + eyes + nose + crown
+
+
+def m_dungeon_crypt():
+    arch = [(-16, -17), (-16, 4)] + [polar(0, 4, 16, 180 - 15 * k) for k in range(1, 12)] + [(16, 4), (16, -17)]
+    inner = [(-9, -17), (-9, 4)] + [polar(0, 4, 9, 180 - 15 * k) for k in range(1, 12)] + [(9, 4), (9, -17)]
+    steps = poly([(-7, -17), (7, -17), (7, -13), (-7, -13)], BONE, 7.0, 0.1) \
+        + poly([(-5, -13), (5, -13), (5, -9), (-5, -9)], BONE, 7.0, 0.1) \
+        + poly([(-3, -9), (3, -9), (3, -5), (-3, -5)], BONE, 7.0, 0.1)
+    return poly(arch, STONE, 5.0, 0.15) + poly(inner, DARK, 6.0, 0.1) + steps
+
+
 MENU_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("m_")}

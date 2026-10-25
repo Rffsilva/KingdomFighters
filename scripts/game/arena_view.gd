@@ -56,6 +56,9 @@ const SLOT_GAP := 6.0
 const SLOT_ICON := 44.0
 ## The side of the status effect and gold icons next to the bars.
 const HUD_ICON := 26.0
+## The icons of potions and coins on the floor, in pixels.
+const PICKUP_POTION_ICON := 34.0
+const PICKUP_COIN_ICON := 26.0
 const SKILL_BAR_WIDTH := 6 * 80.0 + 5 * 6.0
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
@@ -1173,17 +1176,9 @@ func _draw_pickups() -> void:
 		_facet(Vector2.ZERO, 7.0, Color(STYLE.ink, 0.4))
 		draw_set_transform(Vector2.ZERO)
 		var c := spot - Vector2(0.0, 10.0 + air + bob)
-		if p.kind == PickupState.Kind.GOLD:
-			_facet(c, 7.0, STYLE.ink)
-			_facet(c, 5.5, STYLE.grace)
-			_facet(c + Vector2(-1.0, -1.0), 2.5, STYLE.grace_pale)
-		else:
-			var liquid: Color = STYLE.health if p.kind == PickupState.Kind.HEALTH_POTION else STYLE.mana
-			_facet(c + Vector2(0.0, 2.0), 8.5, STYLE.ink)
-			_facet(c + Vector2(0.0, 2.0), 7.0, liquid)
-			_facet(c + Vector2(-2.0, 0.0), 2.5, liquid.lightened(0.5))
-			draw_rect(Rect2(c + Vector2(-2.5, -9.0), Vector2(5.0, 5.0)), STYLE.ink)
-			draw_rect(Rect2(c + Vector2(-1.5, -8.0), Vector2(3.0, 3.0)), STYLE.bone)
+		var icon := ItemIcons.gold_texture() if p.kind == PickupState.Kind.GOLD else ItemIcons.potion_texture(p.kind)
+		var side := PICKUP_COIN_ICON if p.kind == PickupState.Kind.GOLD else PICKUP_POTION_ICON
+		draw_texture_rect(icon, Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), false)
 
 
 func _draw_projectiles() -> void:
