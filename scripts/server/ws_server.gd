@@ -14,6 +14,10 @@ signal client_closed(id: int)
 ## A text from client `id`.
 signal message(id: int, text: String)
 
+## Seconds between the pings that keep an idle connection open behind the
+## proxy (the browser answers them by itself).
+const PING_SECONDS := 20.0
+
 var _tcp := TCPServer.new()
 var _clients := {}
 var _next_id := 1
@@ -46,6 +50,7 @@ func poll() -> void:
 	while _tcp.is_connection_available():
 		var peer := WebSocketPeer.new()
 		peer.accept_stream(_tcp.take_connection())
+		peer.heartbeat_interval = PING_SECONDS
 		_clients[_next_id] = {"peer": peer, "open": false}
 		_next_id += 1
 	for id in _clients.keys():

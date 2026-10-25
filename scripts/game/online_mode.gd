@@ -26,6 +26,11 @@ static var pending_access := ""
 static var pending_join := ""
 ## Why the last room ended, shown once on the next visit.
 static var notice := ""
+## Set when a Kingdom's room was lost to the connection (a server restart, a
+## dropped network): {slot, kingdom, tries}. The next visit goes straight back
+## in, trying again for a while.
+static var rejoin := {}
+const REJOIN_TRIES := 8
 
 enum Screen { START, WAITING, KINGDOMS }
 
@@ -57,6 +62,8 @@ var _kingdoms: KingdomsScreen
 ## The Kingdom picked on the account pages: {code, name, role, owner, members}.
 var _kingdom := {}
 var _enter_button: Button
+## Going back into a Kingdom after the connection dropped (see `rejoin`).
+var _rejoining := false
 
 
 func _ready() -> void:
@@ -78,6 +85,9 @@ func _ready() -> void:
 			slot = k
 	_build_ui()
 	if _accounts:
+		if not rejoin.is_empty() and _start_rejoin():
+			return
+		rejoin = {}
 		_kingdoms.start(pending_access, pending_join)
 		pending_access = ""
 		pending_join = ""
@@ -280,6 +290,9 @@ func _enter_kingdom() -> void:
 
 func _cancel() -> void:
 	_drop_link()
+	if _rejoining:
+		_give_up_rejoin("")
+		return
 	_show(Screen.KINGDOMS if _accounts else Screen.START)
 
 
@@ -297,6 +310,9 @@ func _leave() -> void:
 
 func _fail(text: String) -> void:
 	_drop_link()
+	if _rejoining:
+		_retry_rejoin(text)
+		return
 	if _accounts:
 		_kingdoms.notice = text
 		_kingdoms.reopen()
@@ -304,6 +320,42 @@ func _fail(text: String) -> void:
 		return
 	_show(Screen.START)
 	_status.text = text
+
+
+## Back into the Kingdom the connection was lost in, with the saved sign-in.
+## False when there is nothing to go back with.
+func _start_rejoin() -> bool:
+	_kingdoms.token = AccountSession.saved_token(server_url)
+	slot = int(rejoin.slot)
+	_kingdom = rejoin.kingdom
+	if _kingdoms.token == "" or slot < 0 or slot >= _roster.slots.size() or _roster.slots[slot] == null:
+		return false
+	_rejoining = true
+	_enter_kingdom()
+	return true
+
+
+## The server could not be reached yet (it may be restarting): wait and try
+## again; any other answer, or too many tries, ends it.
+func _retry_rejoin(text: String) -> void:
+	var tries := int(rejoin.get("tries", 0)) + 1
+	if (text != WsHubTransport.UNREACHABLE and text != WorldLink.LOST) or tries > REJOIN_TRIES:
+		_give_up_rejoin(text)
+		return
+	rejoin.tries = tries
+	_waiting_label.text = "Lost the connection to the server. Trying again (%d of %d)..." % [tries, REJOIN_TRIES]
+	_show(Screen.WAITING)
+	get_tree().create_timer(minf(3.0 * tries, 15.0)).timeout.connect(func():
+		if _rejoining and not _inside:
+			_enter_kingdom())
+
+
+func _give_up_rejoin(text: String) -> void:
+	_rejoining = false
+	rejoin = {}
+	_kingdoms.notice = text
+	_kingdoms.start()
+	_show(Screen.KINGDOMS)
 
 
 func _rules() -> StatRules:
@@ -342,6 +394,8 @@ func _physics_process(_delta: float) -> void:
 ## In: the courtyard takes over with the open link.
 func _enter(code: String) -> void:
 	_inside = true
+	_rejoining = false
+	rejoin = {}
 	_layer.visible = false
 	if link.ended.is_connected(_fail):
 		link.ended.disconnect(_fail)
@@ -351,6 +405,8 @@ func _enter(code: String) -> void:
 	yard.room_code = code
 	if _accounts:
 		yard.account_room = true
+		yard.kingdom = _kingdom
+		yard.slot = slot
 		if str(_kingdom.role) == "admin":
 			var kingdom_code := str(_kingdom.code)
 			yard.invite_maker = func(done: Callable):
