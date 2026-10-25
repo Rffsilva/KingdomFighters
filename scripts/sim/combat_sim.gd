@@ -99,8 +99,8 @@ func step(inputs: Array[SimInput]) -> void:
 	_move_projectiles()
 	_resolve_hits()
 	_expire_projectiles()
-	for f in fighters:
-		_advance_timers(f)
+	for i in fighters.size():
+		_advance_timers(fighters[i], i)
 	_separate_fighters()
 	for f in fighters:
 		_clamp_to_arena(f)
@@ -1334,7 +1334,7 @@ func hitbox_corners(f: FighterState) -> Array[Vector2i]:
 
 # --- Timers, regen, collisions ---
 
-func _advance_timers(f: FighterState) -> void:
+func _advance_timers(f: FighterState, index: int) -> void:
 	if f.status == FighterState.Status.KO:
 		f.hitstop_ticks = maxi(0, f.hitstop_ticks - 1)
 		return
@@ -1351,8 +1351,8 @@ func _advance_timers(f: FighterState) -> void:
 			f.buff_ticks -= 1
 			if f.buff_ticks == 0:
 				f.buff = null
-		_advance_status(f, fighters.find(f))
-		_advance_stagger(f, fighters.find(f))
+		_advance_status(f, index)
+		_advance_stagger(f, index)
 		if f.status == FighterState.Status.KO:
 			return
 		match f.status:
@@ -1479,6 +1479,10 @@ func _resume_block(f: FighterState, block: ActionData) -> void:
 
 
 func _separate_fighters() -> void:
+	# A fighter's radius doesn't change in a tick: read each once.
+	var radii: Array[int] = []
+	for f in fighters:
+		radii.append(f.stats.radius())
 	for i in fighters.size():
 		for j in range(i + 1, fighters.size()):
 			var a := fighters[i]
@@ -1486,7 +1490,7 @@ func _separate_fighters() -> void:
 			if (a.status == FighterState.Status.KO or b.status == FighterState.Status.KO
 					or _passing_through(a) or _passing_through(b)):
 				continue
-			var min_dist := (a.stats.radius() + b.stats.radius()) * UNITS_PER_PX
+			var min_dist := (radii[i] + radii[j]) * UNITS_PER_PX
 			var d := b.pos - a.pos
 			var dist_sq := d.x * d.x + d.y * d.y
 			if dist_sq >= min_dist * min_dist:
@@ -1514,17 +1518,25 @@ func _clamp_to_arena(f: FighterState) -> void:
 	var hw := (config.arena_half_width - r) * UNITS_PER_PX
 	var hh := (config.arena_half_height - r) * UNITS_PER_PX
 	f.pos = Vector2i(clampi(f.pos.x, -hw, hw), clampi(f.pos.y, -hh, hh))
+	# Most walls are far away: skip them without a call (the same test as
+	# _push_out_of_wall's first).
+	var x := f.pos.x
+	var y := f.pos.y
 	for wall in config.walls:
-		_push_out_of_wall(f, wall)
+		if (x <= (wall.position.x - r) * UNITS_PER_PX or x >= (wall.end.x + r) * UNITS_PER_PX
+				or y <= (wall.position.y - r) * UNITS_PER_PX or y >= (wall.end.y + r) * UNITS_PER_PX):
+			continue
+		_push_out_of_wall(f, wall, r)
+		x = f.pos.x
+		y = f.pos.y
 	for door in doors:
-		_push_out_of_wall(f, door)
+		_push_out_of_wall(f, door, r)
 
 
 ## Moves a fighter whose body overlaps `wall` (in pixels) out of it, along the
 ## shortest way out. The body counts as a square as wide as it, so it slides
 ## along the wall's sides.
-func _push_out_of_wall(f: FighterState, wall: Rect2i) -> void:
-	var r := f.stats.radius()
+func _push_out_of_wall(f: FighterState, wall: Rect2i, r: int) -> void:
 	var left := (wall.position.x - r) * UNITS_PER_PX
 	var right := (wall.end.x + r) * UNITS_PER_PX
 	var top := (wall.position.y - r) * UNITS_PER_PX

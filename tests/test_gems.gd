@@ -440,7 +440,7 @@ func _test_gemsmith_menu() -> void:
 	smith.show_tab(GemSmith.Tab.CHEST)
 	smith.show_tab(GemSmith.Tab.GEMS)
 	smith.show_tab(GemSmith.Tab.GEAR)
-	_check(smith._list.get_child_count() > 0, "the Gear tab lists pieces")
+	_check(smith.list_tiles().size() > 0, "the Gear tab lists pieces")
 	# Enchant a piece of the account chest, then take it to the character.
 	var face: int = GemWorkshop.face_of(piece)
 	var code: int = TABLE.code(TABLE.kinds_of_face(face)[0], 1)

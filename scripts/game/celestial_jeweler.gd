@@ -6,12 +6,10 @@ extends "res://scripts/game/gem_smith.gd"
 ## character's and the account chest's); picking one shows the jewel its next
 ## gear level takes, the chance and what a failure does; from +10 more jewels
 ## of any kind can be added to raise the chance, and a try that can fail asks
-## for a second press. Every change is saved at once.
+## for a second press. Pieces and jewels are icon tiles (see the Gemsmith).
+## Every change is saved at once.
 ## Gamepad: D-pad or left stick, A to pick, B or Start closes. Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
-
-const JEWELS: JewelTable = preload("res://data/loot/jewel_table.tres")
-const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
 
 var forge: GearUpgrade
 ## The extra jewels (by kind) added to the picked piece's next try, and the
@@ -41,8 +39,7 @@ func _select(piece) -> void:
 
 
 func _title_text() -> String:
-	return "Celestial Jeweler: %s     Power %d   Chance %d   Chaos %d" % [sheet.name, account.jewels[0],
-		account.jewels[1], account.jewels[2]]
+	return "Celestial Jeweler: %s" % sheet.name
 
 
 func _fill_tab() -> Button:
@@ -60,7 +57,8 @@ func _hint() -> String:
 
 ## Every piece: the character's, then the account chest's.
 func all_pieces() -> Array:
-	var out: Array = sheet.owned.duplicate()
+	var out: Array = []
+	out.append_array(sheet.owned)
 	out.append_array(account.pieces)
 	return out
 
@@ -85,30 +83,22 @@ func next_step_text(piece) -> String:
 
 
 func _upgrade_list() -> Button:
-	var first: Button = null
 	var list := all_pieces()
 	if list.is_empty():
 		_small(_list, "No gear yet. The Gemsmith opens a test chest, or keep the dungeon's chests.")
-	for piece in list:
-		var where := "in the account chest" if place_of(piece) == Place.ACCOUNT else "owned by %s" % sheet.name
-		var b := _button(_list, "%s\n%s    (%s)" % [piece_title(piece), next_step_text(piece), where], func(): _select(piece))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if piece == selected:
-			b.add_theme_color_override("font_color", STYLE.grace)
-			first = b
-		if first == null:
-			first = b
-	return first
+	return _piece_grid(_list, list, func(piece): return "%s\n%s\n%s" % [piece_title(piece), next_step_text(piece), _where(piece)],
+		func(piece): _select(piece))
 
 
 func _upgrade_detail() -> void:
+	_small(_detail, "Jewels in the pouch:")
+	_jewel_tiles(_detail)
 	if selected == null or selected not in all_pieces():
 		selected = null
 		_small(_detail, "Pick a piece on the left.")
 		return
 	var piece = selected
-	_small(_detail, "%s\nAt +%d it is worth %d%% of what it gives at +0." % [piece_title(piece), piece.gear_level,
+	_piece_header(piece, "At +%d it is worth %d%% of what it gives at +0." % [piece.gear_level,
 		JEWELS.level_percent(piece.gear_level)])
 	var kind := forge.next_jewel(piece)
 	if kind < 0:
@@ -122,6 +112,10 @@ func _upgrade_detail() -> void:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
 			_detail.add_child(row)
+			var jewel := ItemIcon.new()
+			jewel.custom_minimum_size = Vector2(44, 44)
+			jewel.set_jewel(k)
+			row.add_child(jewel)
 			var label := Label.new()
 			label.text = "%s (+%d%% each): %d added" % [JEWEL_NAMES[k], JEWELS.extra_jewel_percent[k], extras[k]]
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
