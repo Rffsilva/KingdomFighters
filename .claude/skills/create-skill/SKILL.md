@@ -9,6 +9,8 @@ Every Skill is designed with the **Skill star chart** from [docs/design/skill-de
 
 Read first: the design guide, [docs/content/skill-charts.md](../../../docs/content/skill-charts.md) (every charted Skill), [docs/content/skill-archetypes.md](../../../docs/content/skill-archetypes.md), and the category skill's `SKILL.md`.
 
+**Before you call it done, run the `add-anything` skill** ([checklist](../add-anything/SKILL.md)): the glyph, sound, pool, offers, HUD and text a new Skill must be hooked into.
+
 ## 1. Category and archetype
 - The category is the one the user names. If they don't, infer it (a Mana move: Special; a flashy 1-bar move: Super; a game-changing 3-bar move: Ultimate) and say which.
 - Pick the archetype, type and tier as [skill-archetypes.md](../../../docs/content/skill-archetypes.md) says.

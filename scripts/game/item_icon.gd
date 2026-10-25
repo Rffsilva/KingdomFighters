@@ -111,6 +111,13 @@ func set_status(id: StringName) -> void:
 	_changed()
 
 
+## Shows archetype `a`: its signature weapon.
+func set_archetype(a: ArchetypeData) -> void:
+	_reset()
+	_art.texture = ItemIcons.archetype_texture(a)
+	_changed()
+
+
 ## Shows how many there are (see `count`).
 func set_count(n: int) -> void:
 	count = n

@@ -41,6 +41,18 @@ static func text(config: SimConfig, heading: Color) -> String:
 	return "\n\n".join(parts)
 
 
+## Puts each "{s:<status id>}" token's icon in the text: the status glyph
+## tinted with its look's glow (EffectLooks.status_types).
+static func _status_icons(text: String) -> String:
+	var re := RegEx.create_from_string("\\{s:(\\w+)\\}")
+	for m in re.search_all(text):
+		var id := StringName(m.get_string(1))
+		var glow: Color = STYLE.aura_colors(SkillIcons.LOOKS.status_type(id))[1]
+		text = text.replace(m.get_string(), "[img=18 color=#%s]%sstatus/%s.png[/img] " % [glow.lightened(0.2).to_html(false),
+			SkillIcons.GLYPH_DIR.trim_suffix("skills/"), id])
+	return text
+
+
 static func _section(title: String, heading: Color) -> String:
 	return "[font_size=21][color=#%s][b]%s[/b][/color][/font_size]\n" % [heading.to_html(false), title]
 
@@ -223,11 +235,11 @@ static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
 
 
 static func _poise(c: SimConfig, h: Color) -> String:
-	return _section("Poise, push and status effects", h) + """[b]Poise[/b]: how hard an attack staggers. From weakest to strongest: light, medium, heavy, super, ultimate. Players flinch from everything; tougher enemies ignore weaker hits: a Champion flinches from medium and up, an Elite from heavy and up, a Boss only from Ultimates.
+	return _status_icons(_section("Poise, push and status effects", h) + """[b]Poise[/b]: how hard an attack staggers. From weakest to strongest: light, medium, heavy, super, ultimate. Players flinch from everything; tougher enemies ignore weaker hits: a Champion flinches from medium and up, an Elite from heavy and up, a Boss only from Ultimates.
 [b]Push[/b]: each attack pushes the target back (or pulls it in) on hit and block, never on a parry. You don't get pushed off a target pinned against a wall, so walls are where big combos happen.
 [b]Proximity lock[/b]: there's no lock-on, but every attack and Skill turns you toward a close opponent: the one nearest the direction you hold, or the nearest one if you hold none. Parries, blocks and dodges go where the stick points.
-[b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] (Chilled, Staggered): you walk slower and your attacks and Specials take longer. [b]Root[/b] (Rooted, Bound): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. [b]Damage over time[/b] (Burning, Poisoned, Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
-		c.root_immunity_frames, c.status_rank_cut_percent]
+[b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] ({s:chilled}Chilled, {s:staggered}Staggered): you walk slower and your attacks and Specials take longer. [b]Root[/b] ({s:rooted}Rooted, {s:bound}Bound): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. [b]Damage over time[/b] ({s:burning}Burning, {s:poisoned}Poisoned, {s:bleeding}Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
+		c.root_immunity_frames, c.status_rank_cut_percent])
 
 
 ## Buffs: the 7 effects, each with its icon and its 3 tiers' values.
@@ -250,7 +262,7 @@ static func _buffs(h: Color) -> String:
 static func _gems(h: Color) -> String:
 	var t: GemTable = GearGems.TABLE
 	var text := _section("Gems", h) + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear 0, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. From +%d a piece's gems are locked.
-[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills (the weapon set they sit in), and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in.
+[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills (the weapon set they sit in), and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Glancing Blows, Health and Health regeneration), the others do what their name says.
 [table=4][cell][b]Gem[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
 		t.slots(1), t.slots(2), 3, t.lock_level, t.two_handed_percent]
 	for g in t.gems:

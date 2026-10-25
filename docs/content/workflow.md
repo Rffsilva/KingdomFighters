@@ -2,6 +2,8 @@
 
 The steps every content skill follows (the weapon class skills `create-bow`, `create-axe`, ..., plus `create-special`, `create-super`, `create-ultimate` and `create-armor` in `.claude/skills/`). Weapon class skills also follow [weapon-classes.md](weapon-classes.md); Skill skills follow [skill-archetypes.md](skill-archetypes.md), and start with `create-skill`, which charts the Skill on the star chart of the [Skill design guide](../design/skill-design-guide.md) and records its values in [skill-charts.md](skill-charts.md). Each skill adds its own type-specific steps on top. An archetype's pool Skills (see [skill-pools.md](skill-pools.md)) are specs in `tools/skill_pools/<archetype>.py`: change them there and run `python3 tools/gen_skill_pools.py`, then `python3 tools/skill_chart.py`. Field details are in [data-reference.md](data-reference.md), numbers in [balance.md](balance.md).
 
+**The checklist of everything a new thing must be hooked into** (its icon, sound, look, text and Glossary entry, the other systems that share space with it, Online and save compatibility, tests, docs, the to-do list) is the `add-anything` skill (`.claude/skills/add-anything/SKILL.md`). Read it with step 1 to plan, and go through it again before step 10; its "By kind" section lists what is extra for each kind of content.
+
 ## 1. Understand the request
 - Read the design doc for the content type and [balance.md](balance.md).
 - The user usually gives a short description ("a spear with a long-reach thrust"). Fill in everything else yourself, starting from the closest existing content. Ask only about gaps that would change the design (e.g. one- or two-handed, which poise a Special has), not about numbers you can propose.

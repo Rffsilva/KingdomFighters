@@ -472,7 +472,7 @@ func _add_resource_choice(grid: GridContainer, label: String, options: Array, no
 	var icons: Array = []
 	for o in options:
 		names.append(none_label if o == null else _item_name(o))
-		icons.append(ItemIcons.texture(o))
+		icons.append(SkillIcons.colored(STYLE, o, ICON_SIDE) if o is ActionData else ItemIcons.texture(o))
 	_add_choice(grid, label, names, maxi(options.find(current), 0),
 		func(i):
 			assign.call(options[i])

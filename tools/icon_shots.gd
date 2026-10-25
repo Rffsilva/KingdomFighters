@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|status|training|hud|offer> out.png [archetype=barbarian] [stats=30]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer> out.png [archetype=barbarian] [stats=30]
 ## training: the Training Room's menu on the Character tab;
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -12,7 +12,10 @@ extends SceneTree
 ## that offers a Special; loot: every gem, jewel, potion, the gold coin and status
 ## effect in its frame; smith_gear, smith_upgrade, smith_gems, smith_chest: the
 ## Gemsmith's tabs for a character with gear, gems and jewels in the pouch;
-## status: the Training Room's fight view with the player burning.
+## status: the Training Room's fight view with the player burning; menu: the
+## main menu; archetype: the creator's archetype page; slots: the Kingdom
+## slots with two characters; gate: the Gatekeeper with a party; glossary: the
+## status effects paragraph; dropdown: the Training Room's Special choice open.
 
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
@@ -41,6 +44,40 @@ func _initialize() -> void:
 		var kv := a.split("=", true, 1)
 		_args[kv[0]] = kv[1]
 	get_root().size = Vector2i(1280, 720)
+	if _mode == "menu":
+		get_root().add_child(load("res://scenes/main_menu.tscn").instantiate())
+		return
+	if _mode == "glossary":
+		var bg := ColorRect.new()
+		bg.color = Color("120f16")
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		get_root().add_child(bg)
+		var text := RichTextLabel.new()
+		text.bbcode_enabled = true
+		text.set_anchors_preset(Control.PRESET_FULL_RECT)
+		text.offset_left = 80
+		text.offset_right = -80
+		text.offset_top = 40
+		text.text = load("res://scripts/game/glossary.gd")._poise(load("res://data/sim_config.tres"), Color("d9b04c"))
+		get_root().add_child(text)
+		return
+	if _mode == "gate":
+		var gate: Control = load("res://scripts/game/dungeon_gate.gd").new()
+		get_root().add_child(gate)
+		_screen = gate
+		return
+	if _mode == "archetype" or _mode == "slots":
+		var screen: Control = load("res://scripts/game/characters_screen.gd").new()
+		var roster := CharacterRoster.new(SAVE)
+		for k in 2:
+			var hero := CharacterSheet.new()
+			hero.name = ["Brann", "Isolde"][k]
+			hero.start_as(ARCHETYPES.archetypes[[0, 8][k]])
+			roster.slots[k] = hero
+		screen.roster = roster
+		get_root().add_child(screen)
+		_screen = screen
+		return
 	if _mode == "sheet" or _mode == "skills" or _mode == "loot":
 		_sheet()
 		return
@@ -50,7 +87,7 @@ func _initialize() -> void:
 		get_root().add_child(screen)
 		_screen = screen
 		return
-	if _mode == "training" or _mode == "hud" or _mode == "status":
+	if _mode == "training" or _mode == "hud" or _mode == "status" or _mode == "dropdown":
 		_room = load("res://scenes/training_room.tscn").instantiate()
 		get_root().add_child(_room)
 		return
@@ -141,7 +178,16 @@ func _sheet() -> void:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
-	if _frames == 4 and _screen:
+	if _frames == 4 and _screen and _mode == "gate":
+		var party: Array[Dictionary] = [{"name": "Brann", "level": 8, "archetype": &"barbarian"},
+			{"name": "Isolde", "level": 6, "archetype": &"wizard"}, {"name": "Tomas", "level": 7, "archetype": &"ranger"}]
+		_screen.open(party)
+		return false
+	if _frames == 4 and _screen and _mode == "archetype":
+		_screen._new_name = "Rex"
+		_screen._show_archetype(2)
+		return false
+	if _frames == 4 and _screen and _mode == "offer":
 		var hero := CharacterSheet.new()
 		hero.name = "Rex"
 		hero.level = 8
@@ -178,6 +224,15 @@ func _process(_delta: float) -> bool:
 		p.status_effect = load("res://data/statuses/burning.tres")
 		p.status_ticks = 150
 		_room.sim.gold = 245
+	if _frames == 8 and _room and _mode == "dropdown":
+		_room.menu.open()
+		_room.menu._tabs.current_tab = _room.menu._tabs.get_tab_idx_from_control(_room.menu._tabs.get_node("Character"))
+	if _frames == 14 and _room and _mode == "dropdown":
+		for n in _room.menu.find_children("*", "OptionButton", true, false):
+			var ob: OptionButton = n
+			if ob.item_count > 100:
+				ob.show_popup()
+				break
 	if _frames == 5 and _room and _mode == "training":
 		_room.menu.open()
 		_room.menu._tabs.current_tab = _room.menu._tabs.get_tab_idx_from_control(_room.menu._tabs.get_node("Character"))
@@ -187,7 +242,7 @@ func _process(_delta: float) -> bool:
 			_chest.show_tab(GearChest.Tab.SKILLS, 1)
 		if _mode == "chest_armor":
 			_chest.show_tab(GearChest.Tab.EQUIPMENT, GearChest.HANDS + ArmorData.Slot.CHEST)
-	if _frames == (60 if _mode == "hud" or _mode == "status" else 30):
+	if _frames == (60 if _mode == "hud" or _mode == "status" else 36 if _mode == "dropdown" else 30):
 		get_root().get_texture().get_image().save_png(_out)
 		quit(0)
 	return false

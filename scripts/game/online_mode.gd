@@ -4,8 +4,10 @@ extends Node
 ## player picks one of their characters, then hosts a server (a room code and
 ## an invite link, ?world=CODE) or joins one by its code or link; once in, the
 ## courtyard (online_courtyard.gd) shows everybody in the room walking about.
-## The host's browser is the server: when the host leaves, the room closes.
-## Needs the web build (WebRTC through PeerJS, see docs/design/online.md).
+## With the game server's address (ServerEndpoint) the server hosts every room
+## and nobody's browser is the host; without it the host's browser is the
+## server and the room closes when the host leaves (WebRTC through PeerJS, web
+## build only, see docs/design/online.md and docs/design/server.md).
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -47,7 +49,7 @@ func _ready() -> void:
 	TouchControls.fit_screen(get_tree().root)
 	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))
 	InputBindings.add_gamepad_ui_buttons()
-	transport = PeerJsHubTransport.new()
+	transport = ServerEndpoint.make_transport()
 	transport.hosting.connect(_on_hosting)
 	transport.connected.connect(_on_connected)
 	transport.failed.connect(_fail)
@@ -251,9 +253,17 @@ func _on_hosting(code: String) -> void:
 
 func _on_connected() -> void:
 	link = WorldLink.new(transport, false, _roster.slots[slot], _rules())
-	link.welcomed.connect(func(): _enter(NetTransport.clean_code(_code_edit.text)))
+	link.welcomed.connect(func(): _enter(_room_code()))
 	link.ended.connect(_fail)
 	_waiting_label.text = "Connected. Waiting for the server to let you in..."
+
+
+## The code of the room this player is in: the one the game server made for a
+## new room, else the one typed.
+func _room_code() -> String:
+	if transport is WsHubTransport and transport.room_code != "":
+		return transport.room_code
+	return NetTransport.clean_code(_code_edit.text)
 
 
 func _physics_process(_delta: float) -> void:
@@ -292,7 +302,7 @@ func _input(event: InputEvent) -> void:
 func _on_code_input(event: InputEvent) -> void:
 	var tapped: bool = (event is InputEventScreenTouch and event.pressed) \
 			or (event is InputEventMouseButton and event.pressed and DisplayServer.is_touchscreen_available())
-	if not tapped or not transport.is_supported() or not DisplayServer.is_touchscreen_available():
+	if not tapped or not OS.has_feature("web") or not DisplayServer.is_touchscreen_available():
 		return
 	_code_edit.accept_event()
 	var typed: Variant = JavaScriptBridge.eval("window.prompt('Server code', %s)" % JSON.stringify(_code_edit.text), true)

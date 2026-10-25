@@ -2,6 +2,8 @@
 
 The rules every weapon class skill follows (`create-bow`, `create-axe`, ... in `.claude/skills/`, one per weapon family). Each class skill gives its family's facts (archetype, types, hands, base damage, scaling, weight, move set and the files it already has); this file says how to turn a request into a weapon. The general content steps are in [workflow.md](workflow.md); the design is in [weapons.md](../design/soft-classes/weapons.md) (source of truth: if it and a skill disagree, the doc wins and the skill should be fixed).
 
+Before calling a weapon done, go through the `add-anything` skill (`.claude/skills/add-anything/SKILL.md`): its icon, sound, tiers, loot pool, presets and the other places a weapon must appear.
+
 ## What a weapon is
 A weapon is **only** four things plus its weight (decided 2026-10-15). **No unique effects**: no boosts to spells or Skills, no extra Super gauge or Mana, no special rules. If the user asks for one, say it breaks that rule and ask whether to make an exception (a design decision, logged in [decisions.md](../decisions.md)).
 

@@ -13,7 +13,8 @@ Groups: weapons (art/icons/weapons/<weapon id>.png), armor
 skills (art/icons/skills/<shape>.png: the glyph of each effect shape in
 tools/lowpoly/skill_glyphs.py, in greys the game recolors by damage type),
 gems (art/icons/gems/<gem id>_<size 0 to 2>.png: a cut stone in its kind's
-color with its symbol, tools/lowpoly/loot_glyphs.py), loot (art/icons/loot/:
+color with its symbol, tools/lowpoly/loot_glyphs.py), menu (art/icons/menu/<entry>.png: the
+main menu's emblems, tools/lowpoly/menu_glyphs.py), loot (art/icons/loot/:
 jewels, potions and the gold coin), status (art/icons/status/<status id>.png:
 greys recolored by the status's damage type) and slots (art/icons/slots/<slot>.png: white silhouettes the game draws,
 dimmed, in an empty equipment slot).
@@ -28,6 +29,7 @@ from PIL import Image  # noqa: E402
 
 import armor  # noqa: E402
 import loot_glyphs  # noqa: E402
+import menu_glyphs  # noqa: E402
 import skill_glyphs  # noqa: E402
 import mesh as M  # noqa: E402
 import weapons as W  # noqa: E402
@@ -160,6 +162,10 @@ def loot_keys():
     return (["jewel_" + k for k in loot_glyphs.JEWELS] + ["potion_" + k for k in loot_glyphs.POTIONS] + ["gold_coin"])
 
 
+def _menu_job(key):
+    save(fit(tight(menu_glyphs.MENU_GLYPHS[key](), flat=True)), "menu", key + ".png")
+
+
 def _status_job(key):
     save(fit(tight(loot_glyphs.STATUS_GLYPHS[key](), flat=True)), "status", key + ".png")
 
@@ -191,7 +197,7 @@ def pieces():
 
 def jobs(groups):
     every = not groups
-    ids = [g for g in groups if g not in ("weapons", "armor", "slots", "skills", "gems", "loot", "status")]
+    ids = [g for g in groups if g not in ("weapons", "armor", "slots", "skills", "gems", "loot", "status", "menu")]
     out = []
     for name in list(W.WEAPONS) + list(W.GLOVES):
         if every or "weapons" in groups or name in ids:
@@ -208,6 +214,9 @@ def jobs(groups):
     for key in loot_keys():
         if every or "loot" in groups or key in ids:
             out.append((_loot_job, (key,)))
+    for key in menu_glyphs.MENU_GLYPHS:
+        if every or "menu" in groups or key in ids:
+            out.append((_menu_job, (key,)))
     for key in loot_glyphs.STATUS_GLYPHS:
         if every or "status" in groups or key in ids:
             out.append((_status_job, (key,)))

@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 33 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 34 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a></nav>
   </header>
   <div class="filter">
@@ -246,9 +246,14 @@
   </ul>
 </section>
 <section id="project-workflow">
-  <h2>Project workflow <span class="count">3</span></h2>
-  <p class="blurb">Run by the coordinator or by every thread, not tied to one piece of content.</p>
+  <h2>Project workflow <span class="count">4</span></h2>
+  <p class="blurb">Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.</p>
   <ul class="list">
+<li class="skill" data-hay="add-anything the checklist for adding anything new to kingdom fighters (a weapon, armor, skill, archetype, gem, status, buff, race, npc, menu, dungeon theme, drop, sound, setting, tutorial lesson...): its icon, sound, look, text, glossary entry, the other systems that share space with it, online and save compatibility, tests, docs and the to-do list. you build or change something the player can see, hold, fight or choose, alongside the matching create-* skill (or alone when none fits), and before you call the work done, even if the user only asked for &quot;a new x&quot;.">
+  <div class="head"><code>add-anything</code></div>
+  <p class="what">The checklist for adding anything new to Kingdom Fighters (a weapon, armor, Skill, archetype, gem, status, buff, race, NPC, menu, dungeon theme, drop, sound, setting, tutorial lesson...): its icon, sound, look, text, Glossary entry, the other systems that share space with it, Online and save compatibility, tests, docs and the to-do list.</p>
+  <p class="when"><b>Use when</b> You build or change something the player can see, hold, fight or choose, alongside the matching create-* skill (or alone when none fits), and before you call the work done, even if the user only asked for &quot;a new X&quot;.</p>
+</li>
 <li class="skill" data-hay="todo-on-close run this before a kingdom fighters thread closes (before resolving it, or in the last reply of finished work). it writes everything the thread left unbuilt to the central to-do list (docs/todo.md) with what each entry is waiting for, ticks what the thread built, and re-checks the whole list for entries that are ready now. you finish, hand off, drop or resolve a thread, or notice you are leaving something for later, even if the user didn&#x27;t mention the to-do list.">
   <div class="head"><code>todo-on-close</code></div>
   <p class="what">Run this before a Kingdom Fighters thread closes (before resolving it, or in the last reply of finished work). It writes everything the thread left unbuilt to the central to-do list (docs/todo.md) with what each entry is waiting for, ticks what the thread built, and re-checks the whole list for entries that are ready now.</p>

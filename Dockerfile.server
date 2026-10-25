@@ -1,0 +1,9 @@
+# The game server: the headless Linux export of this project
+# (godot --export-release "Linux Server" build/server/kf-server.x86_64).
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /srv
+COPY build/server/kf-server.x86_64 /srv/kf-server.x86_64
+EXPOSE 8080
+CMD ["/srv/kf-server.x86_64", "--headless", "--", "port=8080"]
