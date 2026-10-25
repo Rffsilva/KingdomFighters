@@ -38,7 +38,21 @@ func describe(size: int) -> String:
 
 
 func value_text(size: int) -> String:
-	var v: int = values[size]
+	return format_value(values[size])
+
+
+## `description` with a total of the effect (several gems added up) in place
+## of one gem's value.
+func describe_total(total: int) -> String:
+	return description.replace("{v}", format_value(total))
+
+
+## "Lifesteal +12%": the gem's name and a total, short for a summary line.
+func short_total(total: int) -> String:
+	return "%s +%s%s" % [display_name, format_value(total), "%" if description.contains("{v}%") else ""]
+
+
+func format_value(v: int) -> String:
 	if display_divisor <= 1:
 		return str(v)
 	return "%s" % (float(v) / display_divisor)

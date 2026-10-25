@@ -15,7 +15,7 @@ extends SceneTree
 ## status: the Training Room's fight view with the player burning; menu: the
 ## main menu; archetype: the creator's archetype page; slots: the Kingdom
 ## slots with two characters; gate: the Gatekeeper with a party; glossary: the
-## status effects paragraph; dropdown: the Training Room's Special choice open;
+## status effects paragraph (part=races: the races and unit types); dropdown: the Training Room's Special choice open;
 ## drops: potions and coins on the floor; pickers: the Characters screen's
 ## weapon (page=weapons), armor or Skill pickers; card: a tutorial card
 ## (lesson=<number, 1 based>).
@@ -61,7 +61,9 @@ func _initialize() -> void:
 		text.offset_left = 80
 		text.offset_right = -80
 		text.offset_top = 40
-		text.text = load("res://scripts/game/glossary.gd")._poise(load("res://data/sim_config.tres"), Color("d9b04c"))
+		var glossary := load("res://scripts/game/glossary.gd")
+		text.text = glossary._races(Color("d9b04c")) if _args.get("part", "") == "races" \
+			else glossary._poise(load("res://data/sim_config.tres"), Color("d9b04c"))
 		get_root().add_child(text)
 		return
 	if _mode == "card":
@@ -139,6 +141,13 @@ func _initialize() -> void:
 			copy = GearInstance.make(item, 2 if n % 2 == 0 else 1, [], 3 + n % 9)
 		c.owned.append(copy)
 		n += 1
+	if _args.get("gems", "") == "1":
+		# Worn gear with gems, for the chest's Gems line.
+		var weapon_gems: Array[int] = [GEMS.code(0, 1), GEMS.code(0, 2)]
+		c.weapons[0] = GearInstance.make(c.weapons[0], 2, weapon_gems, 0)
+		var armor_kinds := GEMS.kinds_of_face(GemData.Face.ARMOR)
+		var armor_gems: Array[int] = [GEMS.code(armor_kinds[0], 1)]
+		c.armor[ArmorData.Slot.CHEST] = GearInstance.make(c.armor[ArmorData.Slot.CHEST], 1, armor_gems, 0)
 	var level := int(_args.get("stats", "30"))
 	for k in c.stats.size():
 		c.stats[k] = level
