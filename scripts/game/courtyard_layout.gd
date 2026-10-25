@@ -75,14 +75,14 @@ extends Resource
 @export var stands_walkway := 48
 
 ## The Gemsmith's counter (the NPC stands behind it, to the north), east of
-## the gear chest: Enchant, Prime, Salvage and combining gems (gem_smith.gd).
+## the Armory: Enchant, Prime, Salvage and combining gems (gem_smith.gd).
 @export var gemsmith := Rect2i(-340, 240, 96, 36)
 ## The Celestial Jeweler's counter (he stands behind it, to the north), east
 ## of the Gemsmith's: gear levels with jewels (celestial_jeweler.gd).
 @export var jeweler := Rect2i(-110, 240, 96, 36)
 
 ## The Trainer's practice rack (he stands behind it, to the north), west of
-## the gear chest: where levels are picked and stat points reset
+## the Armory: where levels are picked and stat points reset
 ## (trainer in characters_screen.gd).
 @export var trainer := Rect2i(-610, 240, 96, 36)
 
@@ -95,14 +95,19 @@ extends Resource
 ## shared by all the account's characters (kingdom_chest.gd).
 @export var kingdom_chest := Rect2i(54, 240, 76, 40)
 
-## The gear chest, and the well in the middle of the courtyard.
-@export var chest := Rect2i(-470, 240, 76, 40)
+## The Armory (2026-10-25, the gear chest before it): a timber pavilion with
+## a weapon rack, an armor stand and the account's chest, west of the
+## Gemsmith's counter. It is solid. Its menu is the Equipment and Skills
+## screen (gear_chest.gd); the kingdom chest is a different chest.
+@export var armory := Rect2i(-500, 196, 124, 84)
+
+## The well in the middle of the courtyard.
 @export var well := Rect2i(-150, 30, 90, 56)
 
 ## Where the character appears: coming from the Kingdom screen, and back
-## from the chest.
+## from the Armory.
 @export var spawn := Vector2i(0, -200)
-@export var spawn_chest := Vector2i(-432, 210)
+@export var spawn_armory := Vector2i(-438, 166)
 @export var spawn_gemsmith := Vector2i(-214, 262)
 @export var spawn_jeweler := Vector2i(16, 262)
 @export var spawn_kingdom_chest := Vector2i(92, 304)
@@ -124,7 +129,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"dungeon", "name": "Dungeon", "area": door_spot(dungeon_door_x)},
 		{"id": &"hall_stairs", "name": "Stairs up", "area": hall_stairs},
 		{"id": &"gatekeeper", "name": "Gatekeeper", "area": gatekeeper.grow(reach / 2)},
-		{"id": &"chest", "name": "Gear chest", "area": chest.grow(reach / 2)},
+		{"id": &"armory", "name": "Armory", "area": armory.grow(reach / 2)},
 		{"id": &"gemsmith", "name": "Gemsmith", "area": gemsmith.grow(reach / 2)},
 		{"id": &"jeweler", "name": "Celestial Jeweler", "area": jeweler.grow(reach / 2)},
 		{"id": &"kingdom_chest", "name": "Kingdom chest", "area": kingdom_chest.grow(reach / 2)},
@@ -199,7 +204,7 @@ func east_wall() -> Rect2i:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [keep_wall, stands, chest, gemsmith, jeweler, kingdom_chest, trainer, well, east_wall(), castle_wall, hall_north(),
+	var out: Array[Rect2i] = [keep_wall, stands, armory, gemsmith, jeweler, kingdom_chest, trainer, well, east_wall(), castle_wall, hall_north(),
 		hall_south(), gatekeeper]
 	out.append_array(fence())
 	out.append_array(duel_fence())
