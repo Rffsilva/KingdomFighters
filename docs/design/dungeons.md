@@ -52,7 +52,7 @@ A descent is a `DungeonRun` (theme, level, monster level, seed, party) that the 
 - **Sleeping monsters** (`FighterState.dormant`): the idle ones stand still until a player walks into their room, so nothing chases through walls (there is no pathfinding). An **ambush** room's and the boss room's spawns arrive on entry.
 - **Locked rooms** shut their doors (`CombatSim.doors`, solid like walls, in the saved state) once a player is inside and none stands in a doorway (56 px), and open when the room's monsters are dead.
 - **Spikes** rise on their cycle and hurt whoever stands on them for **12% of their Health** (`trap_damage_percent`), at most once every 45 ticks (`trap_hit_gap_ticks`), a "hazard" event (`CombatSim.hazard_hit`).
-- **The end**: the chest room's monsters dead clears the dungeon; every player down fails it. The party's **gold is kept if the dungeon is cleared** and lost if the character falls (**Proposed**; it is paid into the account's gold, the Gemsmith's), and Use goes back up to the gate hall. Esc opens the menu (Resume, Controls, Leave the dungeon).
+- **The end**: the chest room's monsters dead clears the dungeon; every player down fails it. The party's **gold is kept if the dungeon is cleared** and lost if the character falls (confirmed 2026-10-25; it is paid into the account's gold, the Gemsmith's), and Use goes back up to the gate hall. Esc opens the menu (Resume, Controls, Leave the dungeon).
 
 ![A locked room](../screenshots/dungeons/run_locked_room.png)
 
