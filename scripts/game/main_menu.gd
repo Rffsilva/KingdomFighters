@@ -15,6 +15,8 @@ const Versus := preload("res://scripts/game/versus.gd")
 const OnlineVersus := preload("res://scripts/game/online_versus.gd")
 const Glossary := preload("res://scripts/game/glossary.gd")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+## The side of a menu entry's emblem, in px.
+const ICON_SIZE := 36
 const TUTORIAL := "res://scenes/tutorial.tscn"
 const TRAINING_ROOM := "res://scenes/training_room.tscn"
 const VERSUS := "res://scenes/versus.tscn"
@@ -149,15 +151,15 @@ func _build_main() -> Control:
 	var column := _menu_column(64)
 	var title := column.get_child(0) as Label
 	title.text = "Kingdom Fighters"
-	_first_button = _menu_button(column, "Battle", _show_battle)
+	_first_button = _menu_button(column, "Battle", _show_battle, &"battle")
 	_menu_button(column, "Kingdom", func():
 		_open_battle = false
-		get_tree().change_scene_to_file(KINGDOM))
+		get_tree().change_scene_to_file(KINGDOM), &"kingdom")
 	_menu_button(column, "Online", func():
 		_open_battle = false
-		get_tree().change_scene_to_file(ONLINE))
-	_menu_button(column, "Settings", _show_settings)
-	_menu_button(column, "Info", _show_info)
+		get_tree().change_scene_to_file(ONLINE), &"online")
+	_menu_button(column, "Settings", _show_settings, &"settings")
+	_menu_button(column, "Info", _show_info, &"info")
 	return column.get_parent()
 
 
@@ -165,13 +167,13 @@ func _build_main() -> Control:
 func _build_battle() -> Control:
 	var column := _menu_column(48)
 	(column.get_child(0) as Label).text = "Battle"
-	_first_battle_button = _menu_button(column, "Tutorial", func(): _open_mode(TUTORIAL))
-	_menu_button(column, "Training Room", func(): _open_mode(TRAINING_ROOM))
+	_first_battle_button = _menu_button(column, "Tutorial", func(): _open_mode(TUTORIAL), &"tutorial")
+	_menu_button(column, "Training Room", func(): _open_mode(TRAINING_ROOM), &"training")
 	_menu_button(column, "Versus", func():
 		Versus.main_controller = _last_controller
-		_open_mode(VERSUS))
-	_menu_button(column, "Online Versus", _open_online)
-	_menu_button(column, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_main)
+		_open_mode(VERSUS), &"versus")
+	_menu_button(column, "Online Versus", _open_online, &"online_versus")
+	_menu_button(column, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_main, &"back")
 	return column.get_parent()
 
 
@@ -196,11 +198,17 @@ func _open_mode(scene: String) -> void:
 	get_tree().change_scene_to_file(scene)
 
 
-func _menu_button(column: VBoxContainer, text: String, on_press: Callable) -> Button:
+## `icon` is the entry's emblem (art/icons/menu/, see ItemIcons.menu_texture).
+func _menu_button(column: VBoxContainer, text: String, on_press: Callable, icon := &"") -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(360, 56)
 	b.add_theme_font_size_override("font_size", 22)
+	if icon != &"":
+		b.icon = ItemIcons.menu_texture(icon)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", ICON_SIZE)
+		b.add_theme_constant_override("h_separation", 14)
 	b.pressed.connect(on_press)
 	column.add_child(b)
 	return b

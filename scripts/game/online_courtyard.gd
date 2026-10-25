@@ -104,7 +104,8 @@ func staging_party() -> Array[Dictionary]:
 	for id in link.remotes:
 		var f := world.fighter_of(id)
 		if f and LAYOUT.in_hall(f.pos / CombatSim.UNITS_PER_PX):
-			out.append({"name": link.remotes[id].sheet.name, "level": link.remotes[id].sheet.level})
+			out.append({"name": link.remotes[id].sheet.name, "level": link.remotes[id].sheet.level,
+				"archetype": link.remotes[id].sheet.archetype})
 	return out
 
 
