@@ -88,6 +88,14 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## Set for computer-controlled fighters. The AI ignores the fighter's input.
 @export var ai: AiProfile
 
+@export_group("Drops")
+## What a fighter drops when it dies, besides the potion its unit type may
+## drop (UnitData.potion_drop_percent): a mini-boss's burst of gold coins (how
+## many, and what each is worth) and potions that always drop.
+@export var drop_coins := 0
+@export var coin_value := 0
+@export var drop_potions := 0
+
 @export_group("Prototype")
 ## Refill health when it reaches 0, instead of dying.
 @export var refill_on_ko := true

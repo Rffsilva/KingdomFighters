@@ -15,6 +15,8 @@ extends SceneTree
 ##     `press` pressed and `ticks` ticks played after it (opponent=brigand
 ##     for the AI, gap=<px> between them; race=goblin unit=grunt|champion|elite
 ##     make the opponent a soldier of that race).
+##   drops: a mini-boss dummy dies (10 coins and 2 potions), `ticks` ticks (default 60)
+##     later; `preset` is the player.
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
 ##     in a row (to compare sizes).
 
@@ -60,6 +62,8 @@ func _initialize() -> void:
 			_arena()
 		"lineup":
 			_lineup()
+		"drops":
+			_drops()
 	_capture.call_deferred()
 
 
@@ -223,6 +227,27 @@ func _arena() -> void:
 				or press == "ultimate" else press + "_attack", true)
 		var inputs: Array[SimInput] = [input]
 		sim.step(inputs)
+		view.on_step(sim.events)
+
+
+func _drops() -> void:
+	_vp.size = Vector2i(1280, 720)
+	var sim := CombatSim.new(CONFIG, 1)
+	sim.add_fighter(_player(args.get("preset", "barbarian")), Vector2i(-200, 0), 0)
+	var boss: FighterStats = DUMMY.with_race(_race(args.get("race", "goblin")), _unit(args.get("unit", "elite")))
+	boss.ai_attack_interval = 0
+	boss.refill_on_ko = false
+	boss.drop_coins = 10
+	boss.coin_value = 8
+	boss.drop_potions = 2
+	sim.add_fighter(boss, Vector2i(120, 0), 4)
+	var view := ArenaView.new()
+	view.sim = sim
+	_vp.add_child(view)
+	sim.fighters[1].health_milli = 0
+	sim._check_ko(sim.fighters[1], 1)
+	for t in int(args.get("ticks", "60")):
+		sim.step([SimInput.new()] as Array[SimInput])
 		view.on_step(sim.events)
 
 

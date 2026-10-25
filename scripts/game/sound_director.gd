@@ -6,6 +6,8 @@ extends RefCounted
 ## (ArenaView.on_step). A sound is played once per action and per event: an
 ## action that a rollback plays again keeps its serial number and stays quiet.
 
+## Gold coins taken within this many ticks of each other lift the pitch.
+const COIN_STREAK_TICKS := 20
 const MAP: SoundMap = preload("res://data/audio/sound_map.tres")
 
 var map: SoundMap = MAP
@@ -15,6 +17,8 @@ var _tick := -1
 ## of the last whose active-frames sound played.
 var _started := {}
 var _swung := {}
+var _coin_tick := -1000
+var _coin_streak := 0
 
 
 ## The sounds of the step the sim just took: dictionaries with `sound`,
@@ -54,6 +58,10 @@ func _action_cues(out: Array[Dictionary], i: int, f: FighterState) -> void:
 
 
 func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
+	if e.type == "drop":
+		if e.kind == &"gold":
+			_add(out, &"gold_drop", e.pos, 0.9)
+		return
 	if not e.has("target"):
 		return
 	var target: FighterState = sim.fighters[e.target]
@@ -77,6 +85,13 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 			_add(out, &"dot_tick", target.pos, 0.6)
 		"stagger":
 			_add(out, &"stagger", target.pos, 0.8)
+		"pickup":
+			if e.kind == &"gold":
+				_coin_streak = _coin_streak + 1 if sim.tick - _coin_tick <= COIN_STREAK_TICKS else 0
+				_coin_tick = sim.tick
+				_add(out, &"gold_pickup", target.pos, 0.8, pow(2.0, mini(_coin_streak, SoundPlayer.COIN_STREAK_MAX) / 12.0))
+			else:
+				_add(out, &"potion_pickup", target.pos, 0.8)
 		"heal":
 			# A heal that is the whole action already sounded as it started.
 			if target.action == null or not target.action.no_hitbox:

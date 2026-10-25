@@ -26,6 +26,10 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 ## a medium, Elite on a heavy, Boss on an Ultimate (FighterStats.Rank).
 @export_enum("Normal", "Champion", "Elite", "Boss") var rank := 0
 
+@export_group("Drops")
+## Chance, in percent, that a unit of this type drops a potion when it dies.
+@export var potion_drop_percent := 0
+
 @export_group("What it can do")
 ## The light attack is always allowed.
 @export var allow_medium := true

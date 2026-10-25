@@ -20,3 +20,4 @@ can_dodge = false
 uses_skills = false
 has_mana = false
 has_super_gauge = false
+potion_drop_percent = 5

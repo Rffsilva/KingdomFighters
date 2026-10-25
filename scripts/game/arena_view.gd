@@ -9,6 +9,8 @@ const ARENA_CENTER := Vector2(640, 390)
 const GRID_STEP := 80
 const POPUP_LIFE := 45
 ## Frames the combo counter stays on screen after the combo ends.
+## How high, in pixels, a new pickup is tossed.
+const PICKUP_TOSS_HEIGHT := 46.0
 const COMBO_LINGER := 60
 ## The palette, damage type colors and title font (see docs/design/art-style.md).
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -277,6 +279,11 @@ func on_step(events: Array[Dictionary]) -> void:
 					_status_colors_by_id(e.status)[1]))
 			"heal":
 				_popups.append(_popup("+%d" % e.amount, target.pos, STYLE.type_colors(&"holy")[1]))
+			"pickup":
+				# Coins only sound and count in the gold total, see _draw_hud.
+				if e.kind != &"gold":
+					_popups.append(_popup("+%d" % e.amount, target.pos,
+						(STYLE.health if e.kind == &"health" else STYLE.mana).lightened(0.35)))
 
 
 ## The sounds of this step (what the sim did is only read, see SoundDirector).
@@ -323,6 +330,7 @@ func _draw() -> void:
 			_draw_fighter(entry[1], sim.fighters[entry[1]])
 		else:
 			props[-1 - entry[1]].draw.call(self)
+	_draw_pickups()
 	_draw_projectiles()
 	_draw_sky_strikes()
 	_draw_impacts()
@@ -1115,6 +1123,37 @@ func _draw_combos() -> void:
 ## Projectiles, each drawn as its look's shape (art/style/effects.tres) in its
 ## damage type's colors: flying ones at about chest height with a shadow on
 ## the ground, ground ones along the floor, strikes (speed 0) on their spot.
+## Potions and gold coins on the floor. A new one is thrown from where the
+## fighter died to where it lands; a potion about to disappear blinks.
+func _draw_pickups() -> void:
+	var loot := sim.config.loot
+	for p in sim.pickups:
+		if p.life > 0 and p.life - p.age < loot.potion_blink_ticks and (p.age / 6) % 2 == 0:
+			continue
+		var spot := to_screen(p.pos)
+		var air := 0.0
+		if p.age < p.ready:
+			var t := float(p.age) / p.ready
+			spot = to_screen(p.origin).lerp(spot, t)
+			air = 4.0 * t * (1.0 - t) * PICKUP_TOSS_HEIGHT
+		var bob := 0.0 if p.age < p.ready else sin(p.age * 0.12 + p.pos.x) * 1.5
+		draw_set_transform(spot, 0.0, Vector2(1.0, Y_SCALE))
+		_facet(Vector2.ZERO, 7.0, Color(STYLE.ink, 0.4))
+		draw_set_transform(Vector2.ZERO)
+		var c := spot - Vector2(0.0, 10.0 + air + bob)
+		if p.kind == PickupState.Kind.GOLD:
+			_facet(c, 7.0, STYLE.ink)
+			_facet(c, 5.5, STYLE.grace)
+			_facet(c + Vector2(-1.0, -1.0), 2.5, STYLE.grace_pale)
+		else:
+			var liquid: Color = STYLE.health if p.kind == PickupState.Kind.HEALTH_POTION else STYLE.mana
+			_facet(c + Vector2(0.0, 2.0), 8.5, STYLE.ink)
+			_facet(c + Vector2(0.0, 2.0), 7.0, liquid)
+			_facet(c + Vector2(-2.0, 0.0), 2.5, liquid.lightened(0.5))
+			draw_rect(Rect2(c + Vector2(-2.5, -9.0), Vector2(5.0, 5.0)), STYLE.ink)
+			draw_rect(Rect2(c + Vector2(-1.5, -8.0), Vector2(3.0, 3.0)), STYLE.bone)
+
+
 func _draw_projectiles() -> void:
 	for p in sim.projectiles:
 		var data := p.action.projectile
@@ -1862,6 +1901,8 @@ func _draw_hud() -> void:
 			var name := ActionData.weapon_class_name(c)
 			if not classes.has(name):
 				classes.append(name)
+	if sim.gold > 0:
+		_text(Vector2(20, 214), "Gold  %d" % sim.gold, 18, STYLE.grace)
 	_text(Vector2(20, 190), "Weapon set %d: %s (%s)   (switch: %s)" % [player.weapon_set + 1,
 		sim.weapon_of(player).display_name, " + ".join(classes), _button_names("weapon_swap")], 15,
 		Color(STYLE.bone, 0.7))
