@@ -323,14 +323,14 @@ func _use_after_end() -> bool:
 ## Breaks the chest: first the warning if the account chest is nearly full.
 func _try_chest() -> void:
 	touch.release_all()
-	if account.is_nearly_full(CHEST_CONFIG):
-		reveal.ask(account)
+	if account.is_nearly_full(CHEST_CONFIG, character):
+		reveal.ask(account, character)
 	else:
 		_break_chest()
 
 
-## The chest opens: its loot goes to the account chest (the pieces that don't
-## fit are sold), its XP to the character.
+## The chest opens: its gear goes to the character's own chest, then the account
+## chest (the pieces that fit nowhere are sold), its XP to the character.
 func _break_chest() -> void:
 	if server_pays:
 		if not _chest_asked and runner.at_chest(me):
@@ -341,8 +341,9 @@ func _break_chest() -> void:
 		return
 	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
 		run.seed_value, me, runner.boss_room_cleared())
-	chest_result = account.receive(chest_loot, CHEST_CONFIG)
+	chest_result = account.receive(chest_loot, CHEST_CONFIG, character)
 	AccountStore.save(account, account_path)
+	roster.save()
 	SoundPlayer.sfx(&"chest_open")
 	var levels := _bank_xp()
 	reveal.show_loot(chest_loot, chest_result, runner.chest_xp[me], levels)
@@ -367,7 +368,11 @@ func _on_server_said(text: String) -> void:
 	for k in answer.sold:
 		if int(k) < chest_loot.gear.size():
 			sold.append(chest_loot.gear[int(k)])
-	chest_result = {"stored": [], "sold": sold, "gold": int(answer.gold)}
+	var spilled: Array[LootItem] = []
+	for k in answer.get("spilled", []):
+		if int(k) < chest_loot.gear.size():
+			spilled.append(chest_loot.gear[int(k)])
+	chest_result = {"stored": [], "sold": sold, "spilled": spilled, "gold": int(answer.gold)}
 	SoundPlayer.sfx(&"chest_open")
 	xp_banked = maxi(xp_banked, runner.xp_of(me))
 	levels_gained += int(answer.levels)

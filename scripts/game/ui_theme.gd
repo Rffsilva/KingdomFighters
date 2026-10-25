@@ -23,8 +23,9 @@ static func build(style: ArtStyle) -> Theme:
 	var normal := _padded(_box(style.stone, style.ink, 2, 6))
 	var hover := _padded(_box(style.stone_light, style.grace_dark, 2, 6))
 	var pressed := _padded(_box(style.grace_dark, style.grace, 2, 6))
-	var focus := _padded(_box(Color.TRANSPARENT, style.grace, 2, 6))
-	focus.draw_center = false
+	# Focus must show on a plain and on a toggled (gold) button: a light wash
+	# and a thick pale border.
+	var focus := _padded(_box(Color(style.grace_pale, 0.18), style.grace_pale, 3, 6))
 	for type in ["Button", "OptionButton", "CheckBox", "CheckButton"]:
 		t.set_stylebox("normal", type, normal)
 		t.set_stylebox("hover", type, hover)
