@@ -25,7 +25,8 @@ demo = Array[String](["10 swap", "40 sp1"])
 [resource]
 script = ExtResource("1")
 title = "Weapon swap"
-chapter = "Skills"
+chapter = "Supers, Ultimates and sets"
+level = 2
 player = ExtResource("3")
 player_pos = Vector2i(-200, 0)
 opponent = ExtResource("4")

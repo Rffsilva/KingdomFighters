@@ -15,6 +15,7 @@ goal = 7
 script = ExtResource("1")
 title = "Final test"
 chapter = "Final test"
+level = 2
 player = ExtResource("3")
 player_pos = Vector2i(-160, 0)
 infinite_stamina = false

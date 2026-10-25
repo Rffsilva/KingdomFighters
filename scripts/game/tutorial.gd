@@ -46,7 +46,8 @@ const BUTTON_LABELS := {
 }
 
 ## CARD: the game is paused on the step's card until the player confirms.
-enum Phase { CARD, PLAY, DEMO, CHEER }
+## LEVEL_END: the same card after a level's last lesson: Continue or Replay.
+enum Phase { CARD, PLAY, DEMO, CHEER, LEVEL_END }
 ## The device the prompts name buttons for: the last one used.
 enum Device { KEYBOARD, GAMEPAD, TOUCH }
 
@@ -116,7 +117,7 @@ func _ready() -> void:
 	menu.tutorial = self
 	add_child(menu)
 	_load_progress()
-	start_lesson(_first_unfinished())
+	start_lesson(first_unfinished())
 
 
 func _fit_screen() -> void:
@@ -187,6 +188,14 @@ func _physics_process(_delta: float) -> void:
 			if _confirm and _phase_ticks > CARD_MIN_TICKS:
 				_begin_play()
 			_confirm = false
+		Phase.LEVEL_END:
+			_phase_ticks += 1
+			if state.reset.pressed:
+				start_lesson(COURSE.first_of(lesson().level))
+				return
+			if _confirm and _phase_ticks > CARD_MIN_TICKS:
+				_continue_after_level()
+			_confirm = false
 		Phase.PLAY:
 			if state.reset.pressed and has_demo():
 				play_demo()
@@ -243,7 +252,10 @@ func _cheer() -> void:
 	if _cheer_lesson_done:
 		completed[_lesson_key(lesson())] = true
 		_save_progress()
-		view.banner = "Tutorial complete!" if lesson_index + 1 >= COURSE.lessons.size() else "Lesson complete!"
+		if lesson_index == COURSE.last_of(lesson().level):
+			view.banner = "%s complete!" % TutorialCourse.LEVEL_NAMES[lesson().level]
+		else:
+			view.banner = "Lesson complete!"
 	else:
 		view.banner = "Nice!"
 	_refresh_texts()
@@ -252,7 +264,20 @@ func _cheer() -> void:
 func _after_cheer() -> void:
 	if not _cheer_lesson_done:
 		start_step(step_index + 1)
-	elif lesson_index + 1 < COURSE.lessons.size():
+	elif lesson_index == COURSE.last_of(lesson().level):
+		phase = Phase.LEVEL_END
+		_phase_ticks = 0
+		_confirm = false
+		view.banner = ""
+		_refresh_texts()
+	else:
+		start_lesson(lesson_index + 1)
+
+
+## Leaves the level's closing card: the next level's first lesson, or the
+## main menu after the last one.
+func _continue_after_level() -> void:
+	if lesson_index + 1 < COURSE.lessons.size():
 		start_lesson(lesson_index + 1)
 	else:
 		get_tree().change_scene_to_file(MAIN_MENU)
@@ -278,7 +303,8 @@ func _light_up(input: SimInput) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if phase == Phase.CARD and _is_confirm(event):
+	if (phase == Phase.CARD or phase == Phase.LEVEL_END) and _is_confirm(event) \
+			and not (_card_show_me.has_focus() and _card_show_me.visible):
 		_confirm = true
 	var before := device
 	if event is InputEventKey and event.pressed:
@@ -463,13 +489,15 @@ func _build_card(root: Control, panel_style: StyleBoxFlat) -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
 	column.add_child(buttons)
-	# Buttons for touch and the mouse; Enter and A go through _input. No
-	# focus, so the keys and the gamepad don't press them twice.
+	# Buttons for touch, the mouse and the gamepad's D-pad (focused only while
+	# the card is up, see _focus_card); Enter and A also go through _input.
 	_card_show_me = _card_button(buttons, func():
-		if phase == Phase.CARD and has_demo():
+		if phase == Phase.LEVEL_END:
+			start_lesson(COURSE.first_of(lesson().level))
+		elif phase == Phase.CARD and has_demo():
 			play_demo())
 	_card_start = _card_button(buttons, func():
-		if phase == Phase.CARD:
+		if phase == Phase.CARD or phase == Phase.LEVEL_END:
 			_confirm = true)
 
 
@@ -487,7 +515,9 @@ func _refresh_texts() -> void:
 	if _title == null:
 		return
 	var l := lesson()
-	_header.text = "Lesson %d of %d  ·  %s" % [lesson_index + 1, COURSE.lessons.size(), l.chapter]
+	var in_level := COURSE.indices_of(l.level)
+	_header.text = "%s  ·  Lesson %d of %d  ·  %s" % [TutorialCourse.LEVEL_NAMES[l.level],
+			in_level.find(lesson_index) + 1, in_level.size(), l.chapter]
 	_title.text = l.title
 	var s: LessonStep = l.steps[mini(step_index, l.steps.size() - 1)]
 	_instruction.text = instruction_text(s.instruction)
@@ -509,9 +539,45 @@ func _refresh_texts() -> void:
 	_card_show_me.visible = has_demo()
 	_card_show_me.text = "Show me  (%s)" % button_text("reset") if device != Device.TOUCH else "Show me"
 	_card_start.text = "Start  (%s)" % confirm_text() if device != Device.TOUCH else "Start"
-	_card.visible = phase == Phase.CARD
-	_panel.visible = phase != Phase.CARD
+	if phase == Phase.LEVEL_END:
+		_fill_level_end(l)
+	var on_card := phase == Phase.CARD or phase == Phase.LEVEL_END
+	_card.visible = on_card
+	_panel.visible = not on_card
+	_focus_card(on_card)
 	_update_progress()
+
+
+## Puts the focus back on a card's buttons (after the menu closed).
+func refocus() -> void:
+	_focus_card(phase == Phase.CARD or phase == Phase.LEVEL_END)
+
+
+## The card after a level: what it taught, what comes next, Continue or Replay.
+func _fill_level_end(l: LessonData) -> void:
+	var name: String = TutorialCourse.LEVEL_NAMES[l.level]
+	var last := l.level == TutorialCourse.LEVEL_NAMES.size() - 1
+	_card_header.text = "%s level" % name
+	_card_title.text = "%s complete!" % name
+	_card_icons.visible = false
+	_card_text.text = "%s\n[color=#%s]%s[/color]" % [TutorialCourse.LEVEL_BLURBS[l.level],
+			STYLE.grace_pale.to_html(false), TutorialCourse.LEVEL_NEXT[l.level]]
+	_card_show_me.visible = true
+	_card_show_me.text = "Replay level  (%s)" % button_text("reset") if device != Device.TOUCH else "Replay level"
+	var go := "Main menu" if last else "Continue"
+	_card_start.text = "%s  (%s)" % [go, confirm_text()] if device != Device.TOUCH else go
+
+
+## On a card the Start button has the focus, so the D-pad and the stick walk
+## between it and Show me (MenuNavigation) and A presses the focused one.
+func _focus_card(on_card: bool) -> void:
+	for b in [_card_show_me, _card_start]:
+		b.focus_mode = Control.FOCUS_ALL if on_card else Control.FOCUS_NONE
+	if on_card and not _card_start.has_focus() and not _card_show_me.has_focus():
+		_card_start.grab_focus()
+	elif not on_card:
+		_card_start.release_focus()
+		_card_show_me.release_focus()
 
 
 ## The icons of what the step is about, in a row under the title: the
@@ -614,7 +680,23 @@ func is_completed(index: int) -> bool:
 	return completed.has(_lesson_key(COURSE.lessons[index]))
 
 
-func _first_unfinished() -> int:
+## (finished, total) lessons of a level.
+func level_progress(level: int) -> Vector2i:
+	var found := COURSE.indices_of(level)
+	var done := 0
+	for k in found:
+		if is_completed(k):
+			done += 1
+	return Vector2i(done, found.size())
+
+
+## Forgets every finished lesson.
+func reset_progress() -> void:
+	completed.clear()
+	_save_progress()
+
+
+func first_unfinished() -> int:
 	for k in COURSE.lessons.size():
 		if not is_completed(k):
 			return k

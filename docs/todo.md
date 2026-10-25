@@ -153,6 +153,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Menus and controls (see [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25))
 - [x] **Menu grid on the last screens** (checked 2026-10-25): the account pages and the Online start page were walked with `tools/menu_audit.gd accounts` / `online` (single columns, a Disable / Make owner pair on one row: all grids). The Versus select and the Tutorial's cards steer themselves (their own focus code), so they are left as they are.
 
+## Tutorial (see [design/tutorial.md](design/tutorial.md#three-levels-built-2026-10-25))
+- [x] **Split the tutorial into Beginner, Intermediate and Advanced** (built 2026-10-25): level picker with progress in the menu, a closing card per level, Continue, Reset progress, gamepad focus on the cards.
+- [ ] **Tutorial lessons for the newer systems**: Kingdom, the courtyard and the gear chest, the Trainer and level-up, the Gemsmith, the Dungeon (gates, levers, the end chest) and Online. They are not combat, so they need new kinds of goals (walk to a spot, open a menu) beyond the combat steps. (added 2026-10-25, tutorial levels thread; design: [tutorial.md](design/tutorial.md))
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** should the tutorial also teach the Kingdom (a fourth "Kingdom" level played in the courtyard)? Recommended: yes, as a short fourth level in the courtyard, after Advanced.
+
 ## Art (see [design/art-style.md](design/art-style.md))
 - [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer

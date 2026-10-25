@@ -17,7 +17,8 @@ demo = Array[String](["10 dodge E", "16 super1"])
 [resource]
 script = ExtResource("1")
 title = "Dodge into Super"
-chapter = "Skills"
+chapter = "Supers, Ultimates and sets"
+level = 2
 player = ExtResource("3")
 player_pos = Vector2i(-200, 0)
 super_gauge = 2

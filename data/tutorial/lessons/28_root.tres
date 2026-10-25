@@ -26,6 +26,7 @@ demo = Array[String](["140 dodge W"])
 script = ExtResource("1")
 title = "Root"
 chapter = "Poise and status effects"
+level = 2
 player = ExtResource("3")
 player_pos = Vector2i(-120, 0)
 opponent = ExtResource("4")

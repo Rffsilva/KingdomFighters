@@ -29,6 +29,7 @@ func _init() -> void:
 		test_demo_tracks_parse,
 		test_a_whiffed_attack_is_not_a_dash_cancel,
 		test_progress_is_saved_by_lesson_name,
+		test_levels_split_the_course,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -152,6 +153,26 @@ func test_progress_is_saved_by_lesson_name() -> void:
 	for l in COURSE.lessons:
 		keys[Tutorial._lesson_key(l)] = true
 	_check(keys.size() == COURSE.lessons.size(), "every lesson has its own key")
+
+
+## The course is Beginner, then Intermediate, then Advanced: the levels
+## don't interleave, each has lessons, and the final test closes the last.
+func test_levels_split_the_course() -> void:
+	var seen := 0
+	var previous := 0
+	for l in COURSE.lessons:
+		_check(l.level >= previous, "%s is out of level order" % l.title)
+		previous = l.level
+	for level in TutorialCourse.LEVEL_NAMES.size():
+		var found := COURSE.indices_of(level)
+		_check(not found.is_empty(), "level %d has lessons" % level)
+		seen += found.size()
+		_check(COURSE.first_of(level) == found[0] and COURSE.last_of(level) == found[-1], "level %d bounds" % level)
+		_check(found[-1] - found[0] + 1 == found.size(), "level %d is contiguous" % level)
+	_check(seen == COURSE.lessons.size(), "every lesson is in a level")
+	_check(TutorialCourse.LEVEL_BLURBS.size() == TutorialCourse.LEVEL_NAMES.size(), "a blurb per level")
+	_check(TutorialCourse.LEVEL_NEXT.size() == TutorialCourse.LEVEL_NAMES.size(), "a next line per level")
+	_check(COURSE.lessons[-1].resource_path.ends_with("30_final.tres"), "the final test is last")
 
 
 ## Prints the fighters every tick while step `index` of the lesson in `file`

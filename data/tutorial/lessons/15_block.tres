@@ -17,6 +17,7 @@ demo = Array[String](["100-140 block", "141-180 E", "181-480 block"])
 script = ExtResource("1")
 title = "Shield block"
 chapter = "Defense"
+level = 0
 player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 opponent = ExtResource("4")
