@@ -11,6 +11,8 @@ signal closed
 signal descend(run: DungeonRun)
 ## The player picked a party already down a dungeon (a run number of the room).
 signal join(run: int)
+## The player picked a kept dungeon to continue (a save id of the server).
+signal resume(save: int)
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const PANEL_SIZE := Vector2(1100, 660)
@@ -275,6 +277,12 @@ func pick_join(run: int) -> void:
 	join.emit(run)
 
 
+## Continues the kept dungeon `save`.
+func pick_resume(save: int) -> void:
+	visible = false
+	resume.emit(save)
+
+
 func theme_picked() -> DungeonTheme:
 	return DungeonRun.THEMES[theme_index]
 
@@ -411,7 +419,10 @@ func _refresh(focus := true) -> void:
 		var b := Button.new()
 		b.text = entry.text
 		b.custom_minimum_size = Vector2(0, 44)
-		b.pressed.connect(func(): pick_join(entry.run))
+		if entry.has("resume"):
+			b.pressed.connect(func(): pick_resume(entry.resume))
+		else:
+			b.pressed.connect(func(): pick_join(entry.run))
 		_join_box.add_child(b)
 	_start.disabled = not can_start or not party_fits()
 	if focus:

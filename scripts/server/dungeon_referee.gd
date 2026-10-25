@@ -19,6 +19,17 @@ extends RefCounted
 ## player's inputs and is paid for what the seat earned while it lasted. Texts
 ## to a player come out through `send(player id, text)`: "CHEST|json" answers a
 ## chest request (WorldLink.tell puts the "R|" before it).
+##
+## Continue dungeons: with a `DungeonSaves` the referee keeps the descent's game
+## for the party to come back to. A trusting referee has no copy, so a seated
+## player's game sends one (`keep`: the game as text at a frame, and the XP its
+## kills had made then) every few seconds; a copying referee makes its own every
+## CHECKPOINT_FRAMES, when a room is cleared and when everyone has gone. A
+## dungeon that is cleared or lost is not kept. `DungeonReferee.resumed` follows
+## a kept game: its seats start empty and the players who press Continue sit
+## down at its frame like any newcomer (`join`). Kills made after the checkpoint
+## were paid already: `_credit` stops them being paid again when they are
+## made again.
 
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
@@ -35,6 +46,12 @@ const STALL_FRAMES := 600
 ## (`report`, `chest`), so a descent costs the server almost nothing. False:
 ## the server plays the copy described above and judges the checksums.
 static var trusting := true
+## Frames between a copying referee's checkpoints (10 seconds, Proposed), and the
+## least a descent must have played to be worth continuing (5 seconds).
+const CHECKPOINT_FRAMES := 600
+const MIN_SAVE_FRAMES := 300
+## The most a player's checkpoint text may be (characters).
+const MAX_KEPT_TEXT := 3000000
 
 var state: ServerState
 var run: DungeonRun
@@ -60,14 +77,33 @@ var _stalled := 0
 var _checks := {}
 var _gold_paid := false
 var _over_paid := false
+## The kept games of the Kingdom (null: none are kept), this descent's id there
+## (0 until it is first kept), what its checkpoints repeat (the setup, who sat
+## in each seat), the XP each seat had made at the checkpoint, the XP paid
+## beyond it per seat (`_credit`), and the frame a copying referee's next
+## checkpoint is due.
+var saves: DungeonSaves
+var save_id := 0
+var _setup := {}
+var _names: Array[String] = ["", "", "", ""]
+var _kept_xp: Array[int] = [0, 0, 0, 0]
+var _credit: Array[int] = [0, 0, 0, 0]
+var _next_check := 0
+## What was kept last: a DungeonSaves entry (empty until something is).
+var _kept := {}
 
 
 ## `setup`: the room's descent setup; `party_ids`: the player ids in party
 ## order; `players`: {account, slot} for each; `send`: (player id, text).
-func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, players: Array[Dictionary], send: Callable) -> void:
+func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, players: Array[Dictionary], send: Callable,
+		kept_games: DungeonSaves = null, kept := {}) -> void:
 	state = server_state
 	ids.assign(party_ids)
 	_send = send
+	saves = kept_games
+	if not kept.is_empty():
+		_resume(setup, kept)
+		return
 	var members: Array[Dictionary] = []
 	var presets: Array[FighterStats] = []
 	for i in ids.size():
@@ -79,6 +115,8 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 	run = DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, members, setup.monster_level)
 	run.mode = setup.mode
 	run.seats = DungeonRun.MAX_PARTY
+	run.made_for = int(setup.get("made_for", ids.size()))
+	_setup = _setup_of(setup, run)
 	if not trusting:
 		game = DungeonGame.new(run, presets, true)
 	for s in DungeonRun.MAX_PARTY:
@@ -86,7 +124,45 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 		cheating.append(false)
 	for i in ids.size():
 		_spans.append(_new_span(i, ids[i], players[i], 0))
+		_names[i] = members[i].name
+	_next_check = CHECKPOINT_FRAMES
 	valid = true
+
+
+## The dungeon of a kept game (`kept`, a DungeonSaves entry) with nobody in it.
+func _resume(setup: Dictionary, kept: Dictionary) -> void:
+	run = DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, [] as Array[Dictionary], setup.monster_level)
+	run.mode = setup.mode
+	run.seats = DungeonRun.MAX_PARTY
+	run.made_for = int(setup.get("made_for", 1))
+	_setup = _setup_of(setup, run)
+	if not trusting:
+		game = DungeonGame.new(run, [] as Array[FighterStats], true)
+		if not game.unpack(kept.text, {}):
+			return
+		frame = game.sim.tick
+	for s in DungeonRun.MAX_PARTY:
+		_remote.append({})
+		cheating.append(false)
+	for k in mini(kept.names.size(), _names.size()):
+		_names[k] = kept.names[k]
+	for k in mini(kept.get("credit", []).size(), _credit.size()):
+		_credit[k] = int(kept.credit[k])
+	save_id = int(kept.id)
+	_kept = kept
+	_next_check = frame + CHECKPOINT_FRAMES
+	valid = true
+
+
+func _setup_of(setup: Dictionary, dungeon: DungeonRun) -> Dictionary:
+	return {"seed": dungeon.seed_value, "theme": setup.theme, "level": dungeon.level,
+		"monster_level": dungeon.monster_level, "mode": dungeon.mode, "made_for": dungeon.made_for}
+
+
+## A referee for the kept game `kept` of `kept_games`: the party's seats are empty
+## until players join (`join`, at frame `kept.frame`).
+static func resumed(server_state: ServerState, kept: Dictionary, send: Callable, kept_games: DungeonSaves) -> DungeonReferee:
+	return DungeonReferee.new(server_state, kept.setup, [], [] as Array[Dictionary], send, kept_games, kept)
 
 
 ## The character a player plays, from their account, as every player's own game
@@ -132,6 +208,12 @@ func join(seat: int, id: int, who: Dictionary, at: int, code: String) -> void:
 	if not trusting:
 		game.sit_at(at, seat, DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE)))
 	var span := _new_span(seat, id, who, at)
+	# A character coming back to its seat of a kept game is not paid again for
+	# the kills it made after the checkpoint.
+	if _names[seat] == sheet.name:
+		span.paid_xp = _credit[seat]
+	_credit[seat] = 0
+	_names[seat] = sheet.name
 	span.cheating = cheat
 	cheating[seat] = cheat
 	if trusting:
@@ -211,13 +293,18 @@ func done() -> bool:
 func tick() -> void:
 	if trusting or not valid:
 		return
-	for k in MAX_CATCH_UP:
+	# With everyone gone the copy stands where they left it: playing on would
+	# play the empty seats' frames and call the dungeon lost.
+	for k in (0 if done() else MAX_CATCH_UP):
 		if not _can_play():
 			_stalled += 1
 			break
 		_stalled = 0
 		_play()
 	_pay_when_reached()
+	if saves != null and frame >= _next_check:
+		_next_check = frame + CHECKPOINT_FRAMES
+		_checkpoint()
 
 
 func _can_play() -> bool:
@@ -238,6 +325,9 @@ func _play() -> void:
 		_remote[s].erase(frame - 1)
 	game.step(inputs)
 	frame += 1
+	for e in game.runner.events:
+		if e.type == "room_cleared":
+			_next_check = mini(_next_check, frame)
 	for span in _spans:
 		for f in span.claims.keys():
 			if f < frame - CHECK_INTERVAL * 4:
@@ -277,7 +367,8 @@ func _pay_when_reached() -> void:
 
 
 func _pay_xp(span: Dictionary) -> void:
-	if span.cheating:
+	# The seat is not sat in until the frame it starts at has been played.
+	if span.cheating or frame <= span.from:
 		return
 	var xp: int = game.runner.xp_of(span.seat) - span.paid_xp
 	if xp <= 0:
@@ -347,3 +438,81 @@ func chest(from: int, claimed_boss := false, claimed_xp := 0) -> void:
 				sold.append(k)
 	_send.call(from, "CHEST|" + JSON.stringify({"xp": xp, "levels": maxi(int(got[0].levels), 0), "sold": sold,
 		"gold": int(opened.result.gold) if not opened.is_empty() else 0, "boss": boss}))
+
+
+## A trusting referee: the game of player `from` at frame `at`, as text, and the
+## XP of each seat's kills in it (`seat_xp`). Kept for the party to continue.
+## "-" instead of a text: the dungeon is cleared or lost, nothing to continue.
+func keep(from: int, at: int, seat_xp: Array, text: String) -> void:
+	var span := _span_of(from)
+	if saves == null or not trusting or not valid or span.is_empty() or span.cheating:
+		return
+	if text == "-":
+		_forget()
+		return
+	if text.length() > MAX_KEPT_TEXT or at < MIN_SAVE_FRAMES:
+		return
+	if save_id == 0:
+		save_id = saves.new_id()
+	for k in _kept_xp.size():
+		_kept_xp[k] = int(seat_xp[k]) if k < seat_xp.size() else 0
+	_kept = {"id": save_id, "setup": _setup, "names": _names, "frame": at, "text": text, "credit": _credits()}
+	saves.put(_kept)
+
+
+## The XP paid beyond what the kept game holds, per seat: the kills made after
+## the checkpoint (what a seat's span has been paid, less the kills the
+## checkpoint holds).
+func _credits() -> Array:
+	var out := _credit.duplicate()
+	for span in _spans:
+		out[span.seat] = maxi(int(span.paid_xp) - _kept_xp[span.seat], 0)
+	return out
+
+
+func _forget() -> void:
+	if save_id > 0:
+		saves.remove(save_id)
+		_kept = {}
+
+
+## Keeps the game as a copying referee has it: the XP of its kills is paid
+## first. Not when the dungeon is over, or hardly begun.
+func _checkpoint() -> void:
+	if saves == null or not valid or game == null or game.runner.finished or game.runner.failed or frame < MIN_SAVE_FRAMES:
+		return
+	for span in _spans:
+		if span.final < 0:
+			_pay_xp(span)
+	if save_id == 0:
+		save_id = saves.new_id()
+	saves.put({"id": save_id, "setup": _setup, "names": _names, "frame": frame,
+		"text": game.checkpoint(game.save()), "credit": [0, 0, 0, 0]})
+
+
+## The descent is over for the server's referee (everyone left, or the room
+## closed): a dungeon that was cleared or lost is not kept; one that is, is, as
+## it stands, for the party to continue.
+func retire() -> void:
+	if saves == null or not valid:
+		return
+	if trusting:
+		var cleared := false
+		for span in _spans:
+			cleared = cleared or span.get("cleared", false)
+		if cleared:
+			_forget()
+		elif not _kept.is_empty():
+			_kept.credit = _credits()
+			saves.put(_kept)
+		return
+	if game.runner.finished or game.runner.failed:
+		_forget()
+		return
+	_checkpoint()
+
+
+## Whether this referee follows a kept game (the Gatekeeper doesn't offer it
+## while the party is down there).
+func keeps(id: int) -> bool:
+	return save_id > 0 and save_id == id

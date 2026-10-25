@@ -61,6 +61,7 @@ func _ready() -> void:
 	link.descent_started.connect(_on_descent_started)
 	link.descent_refused.connect(_say)
 	gate.join.connect(_on_join)
+	gate.resume.connect(_on_resume)
 	if resumed:
 		link.update_sheet(character)
 		if character.levels_to_pick() > 0:
@@ -141,6 +142,11 @@ func joinable_runs() -> Array:
 		var theme: DungeonTheme = DungeonRun.THEMES[info.theme] if info.theme < DungeonRun.THEMES.size() else null
 		out.append({"run": run, "text": "Join the party below: %s, level %d   (%s)" % [
 			theme.name if theme else "a dungeon", info.level, ", ".join(PackedStringArray(info.names))]})
+	for save in link.continuable():
+		var info: Dictionary = link.saved_runs[save]
+		var theme: DungeonTheme = DungeonRun.THEMES[info.theme] if info.theme < DungeonRun.THEMES.size() else null
+		out.append({"resume": save, "text": "Continue the dungeon you left: %s, level %d   (%s)" % [
+			theme.name if theme else "a dungeon", info.level, ", ".join(PackedStringArray(info.names))]})
 	return out
 
 
@@ -149,6 +155,13 @@ func _on_join(run: int) -> void:
 	_on_gate_closed()
 	_say("The Gatekeeper opens the gate...")
 	link.request_join(run)
+
+
+## The Gatekeeper sends this player down the dungeon the party left unfinished.
+func _on_resume(save: int) -> void:
+	_on_gate_closed()
+	_say("The Gatekeeper opens the gate...")
+	link.request_resume(save)
 
 
 ## The party in the hall goes down together once someone asks the Gatekeeper:

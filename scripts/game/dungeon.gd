@@ -82,8 +82,11 @@ var xp_banked := 0
 var server_pays := false
 var _chest_asked := false
 var _last_report := ""
+var _kept_over := false
 ## Ticks between reports of the party game's kills to the server.
 const REPORT_TICKS := 300
+## Ticks between the games the party keeps for continuing (15 seconds, Proposed).
+const CHECKPOINT_TICKS := 900
 var levels_gained := 0
 var chest_loot: ChestLoot
 var chest_result := {}
@@ -253,6 +256,8 @@ func _online_tick(state: Dictionary) -> bool:
 		view.on_step(sim.events)
 		if sim.tick % REPORT_TICKS == 0:
 			_report_to_server()
+		if server_pays and sim.tick % CHECKPOINT_TICKS == 0:
+			_keep_for_continuing(online)
 	# What a rollback's replay made that the first play of its frame didn't.
 	if not online.session.late_events.is_empty():
 		view.play_late(online.session.late_events)
@@ -375,6 +380,16 @@ func _on_server_said(text: String) -> void:
 	if int(answer.levels) > 0:
 		SoundPlayer.sfx(&"jingle_levelup")
 	reveal.show_loot(chest_loot, chest_result, int(answer.xp), int(answer.levels))
+
+
+## Hands the server the game to keep, so a party that is cut off can continue
+## it (one player sends it: the seated one in the lowest seat).
+func _keep_for_continuing(online: OnlineDescent) -> void:
+	var text := online.checkpoint_text()
+	if text == "" or (text == "-" and _kept_over):
+		return
+	_kept_over = text == "-"
+	online.link.ask_server("CKPT|" + text)
 
 
 ## Tells the server what this game made: the XP of its kills, the gold and

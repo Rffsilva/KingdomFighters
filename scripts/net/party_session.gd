@@ -248,6 +248,19 @@ func begin_joined(at: int, present: Array) -> void:
 	_states[at] = game.save()
 
 
+## The newest saved state every input before it is known for: {frame, state}
+## (a game that can be kept and come back to), or {} when there is none.
+func settled_state() -> Dictionary:
+	var up_to := mini(min_confirmed(), frame)
+	var best := -1
+	for f in _states.keys():
+		if f <= up_to and f > best:
+			best = f
+	if best < 0:
+		return {}
+	return {"frame": best, "state": _states[best]}
+
+
 ## Whether `side` has a player right now.
 func is_seated(side: int) -> bool:
 	return _from[side] != NEVER and (_final[side] < 0 or frame < _final[side])
@@ -402,8 +415,10 @@ func _send() -> void:
 	for s in side_count:
 		if s != local_side and _final[s] < 0:
 			low_ack = mini(low_ack, _acked[s])
+	# Alone in the game nobody acknowledges anything, but the server's referee
+	# still follows the inputs: the newest ones go out every tick.
 	if low_ack == FOREVER:
-		return
+		low_ack = maxi(last + 1 - MAX_SENT, 0)
 	var first := maxi(low_ack, last + 1 - MAX_SENT)
 	var values: Array[String] = []
 	for f in range(first, last + 1):
@@ -441,6 +456,8 @@ func _prune() -> void:
 	for s in side_count:
 		if s != local_side and _final[s] < 0:
 			sent_to = mini(sent_to, _acked[s])
+	if sent_to == FOREVER:
+		sent_to = maxi(frame + input_delay - MAX_SENT, 0)
 	for f in _local.keys():
 		if f < mini(sent_to, base) - 1:
 			_local.erase(f)
