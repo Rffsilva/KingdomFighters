@@ -49,6 +49,7 @@ func _init() -> void:
 	_test_soldier_gear()
 	_test_grunt_archers()
 	_test_soldier_weapons_follow_the_weapon_rules()
+	_test_soldier_damage_scales_linearly_with_level()
 	if _failures.is_empty():
 		print("test_races: all passed")
 		quit(0)
@@ -604,3 +605,35 @@ func _test_soldier_weapons_follow_the_weapon_rules() -> void:
 		_check(not w.types().is_empty() and w.scaling != null, "%s has a type and a scaling" % w.id)
 		_check(w.has_type(ActionData.WeaponClass.RANGED) == (w.id == &"scrap_bow"), "only the scrap bow is Ranged")
 		_check(w.two_handed == (w.id in [&"scrap_bow", &"warcleaver"]), "%s hands" % w.id)
+
+
+## A soldier's damage grows on a straight line with its level (+5% of the base
+## per level past 1, decided 2026-10-25); everyone else scales with stats.
+func _test_soldier_damage_scales_linearly_with_level() -> void:
+	var light := FISTS.light_attack
+	var per_level := _rules.soldier_damage_per_level_percent
+	_check(per_level == 5, "soldiers gain 5% damage per level")
+	var damage := func(r: RaceData, u: UnitData, level: int) -> int:
+		var stats: FighterStats = PLAYER.with_race(r, u)
+		stats.level = level
+		var sim := CombatSim.new(CONFIG)
+		sim.add_fighter(stats, Vector2i.ZERO, 0)
+		return sim.hit_damage_milli(sim.fighters[0], light, true)
+	for u in [GRUNT, CHAMPION, ELITE]:
+		var first: int = damage.call(HUMAN, u, 1)
+		_check(first > 0, "a level 1 %s deals damage" % u.id)
+		_check(damage.call(HUMAN, u, 11) == first * (100 + 10 * per_level) / 100,
+			"a level 11 %s deals +%d%%" % [u.id, 10 * per_level])
+		_check(damage.call(HUMAN, u, 30) == first * (100 + 29 * per_level) / 100, "a level 30 %s deals 245%%" % u.id)
+		# A straight line: equal steps.
+		var step: int = damage.call(HUMAN, u, 2) - first
+		_check(damage.call(HUMAN, u, 3) - damage.call(HUMAN, u, 2) == step and step > 0, "%s: equal damage steps" % u.id)
+	_check(damage.call(GOBLIN, GRUNT, 11) == damage.call(GOBLIN, GRUNT, 1) * 150 / 100, "goblin soldiers scale too")
+	# Fighters (and unit-less fighters) don't get it: their stats scale them.
+	_check(damage.call(HUMAN, FIGHTER, 30) == damage.call(HUMAN, FIGHTER, 1), "a Fighter gets no soldier bonus")
+	_check(damage.call(HUMAN, null, 30) == damage.call(HUMAN, null, 1), "a fighter with no unit gets no soldier bonus")
+	# Health already grows by level for everyone.
+	var low: FighterStats = DUMMY.with_race(GOBLIN, GRUNT)
+	var high: FighterStats = low.duplicate()
+	high.level = 11
+	_check(_rules.max_health(high) > _rules.max_health(low), "a higher level soldier has more Health")

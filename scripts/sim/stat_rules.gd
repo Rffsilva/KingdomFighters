@@ -23,6 +23,11 @@ extends Resource
 @export var mana_per_level := 1
 @export var stamina_per_level := 1
 @export var carry_capacity_per_level := 1
+## Soldiers have no stats to spend, so their level scales their damage on a
+## straight line instead (decided 2026-10-25): each level past 1 adds this
+## percent of the base damage, so level 30 deals 245%. Health already grows
+## linearly (health_per_level).
+@export var soldier_damage_per_level_percent := 5
 ## Carry capacity at level 1 with no Carry Weight.
 @export var base_carry_capacity := 20
 ## Super gauge gain at level 1, in percent: it slides down evenly to 100% at
@@ -147,6 +152,14 @@ func eff(points: int) -> int:
 ## Levels past level 1 that count, up to max_level.
 func levels_past_first(s: FighterStats) -> int:
 	return clampi(s.level, 1, max_level) - 1
+
+
+## A soldier's damage for its level, in percent (100 at level 1; 100 for
+## anyone who isn't a soldier: their stats scale them).
+func soldier_level_damage_percent(s: FighterStats) -> int:
+	if s.unit == null or s.unit.category != UnitData.Category.SOLDIER:
+		return 100
+	return 100 + soldier_damage_per_level_percent * levels_past_first(s)
 
 
 ## Base Health, levels and armor (Vestments and its hybrids), times the

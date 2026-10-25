@@ -208,6 +208,11 @@ func _build_training_tab() -> Control:
 		func(i):
 			room.dummy_drops = i
 			room.reset())
+	var dummy_levels: Array = LEVEL_VALUES.map(func(v): return str(v))
+	_add_choice(grid, "Dummy level", dummy_levels, maxi(LEVEL_VALUES.find(room.dummy_level), 0),
+		func(i):
+			room.dummy_level = LEVEL_VALUES[i]
+			room.reset())
 	var weapons: Array[String] = ["Unit's own"]
 	for w in TrainingRoom.SOLDIER_WEAPONS:
 		weapons.append(w.display_name)
