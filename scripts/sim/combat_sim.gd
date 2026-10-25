@@ -33,6 +33,11 @@ var next_action_serial := 1
 ## Movesets held back for a unit type (see weapon_of): built from data alone,
 ## so not part of the saved state.
 var _restricted_cache := {}
+## A resting monster's full values (Health, Stamina, Mana, Barrier ×1000) by its
+## stats, found once: stats never change during a sim.
+var _full_cache := {}
+## The empty input a sleeping monster gets (never changed).
+var _idle := SimInput.new()
 
 
 func _init(sim_config: SimConfig, rng_seed := 1) -> void:
@@ -83,7 +88,7 @@ func step(inputs: Array[SimInput]) -> void:
 	for i in fighters.size():
 		var input: SimInput
 		if fighters[i].stats.ai:
-			input = SimInput.new() if fighters[i].dormant else EnemyAi.think(self, i)
+			input = _idle if fighters[i].dormant else EnemyAi.think(self, i)
 		elif fighters[i].stats.ai_attack_interval > 0:
 			input = _ai_input(i)
 		elif i < inputs.size() and inputs[i] != null:
@@ -92,7 +97,12 @@ func step(inputs: Array[SimInput]) -> void:
 			input = SimInput.new()
 		resolved.append(input)
 	for i in fighters.size():
-		_handle_input(fighters[i], resolved[i])
+		var f := fighters[i]
+		if f.dormant and f.status == FighterState.Status.FREE and f.hitstop_ticks == 0 and f.buffered == null:
+			# A sleeping monster with nothing to do: an empty input changes only this.
+			f.defense_held = false
+			continue
+		_handle_input(f, resolved[i])
 	for f in fighters:
 		_apply_action_motion(f)
 		_apply_push(f)
@@ -1486,7 +1496,25 @@ func hitbox_corners(f: FighterState) -> Array[Vector2i]:
 
 # --- Timers, regen, collisions ---
 
+## Whether a sleeping monster has nothing to count down or refill, so
+## _advance_timers would change nothing.
+func _is_resting(f: FighterState) -> bool:
+	if (not f.dormant or f.status != FighterState.Status.FREE or f.hitstop_ticks != 0
+			or f.parry_immunity_ticks != 0 or f.buff_ticks != 0 or f.root_immunity_ticks != 0
+			or f.status_ticks > 0 or f.stagger_milli > 0 or f.buffer_ticks != 0
+			or f.barrier_delay_ticks != 0 or f.stats.infinite_super):
+		return false
+	var key := f.stats.get_instance_id()
+	if not _full_cache.has(key):
+		_full_cache[key] = [f.max_health() * 1000, f.max_stamina() * 1000, f.max_mana() * 1000, f.max_barrier() * 1000]
+	var full: Array = _full_cache[key]
+	return (f.health_milli >= full[0] and f.stamina_milli == full[1] and f.mana_milli == full[2]
+			and f.barrier_milli >= full[3])
+
+
 func _advance_timers(f: FighterState, index: int) -> void:
+	if _is_resting(f):
+		return
 	if f.status == FighterState.Status.KO:
 		f.hitstop_ticks = maxi(0, f.hitstop_ticks - 1)
 		if f.bones_ticks > 0:
@@ -1637,20 +1665,31 @@ func _resume_block(f: FighterState, block: ActionData) -> void:
 
 
 func _separate_fighters() -> void:
-	# A fighter's radius doesn't change in a tick: read each once.
+	# A fighter's radius doesn't change in a tick, and neither does who is
+	# out of the pushing (defeated, or passing through): read each once.
+	var count := fighters.size()
 	var radii: Array[int] = []
+	var out: Array[bool] = []
 	for f in fighters:
-		radii.append(f.stats.radius())
-	for i in fighters.size():
-		for j in range(i + 1, fighters.size()):
-			var a := fighters[i]
-			var b := fighters[j]
-			if (a.status == FighterState.Status.KO or b.status == FighterState.Status.KO
-					or _passing_through(a) or _passing_through(b)):
+		radii.append(f.stats.radius() * UNITS_PER_PX)
+		out.append(f.status == FighterState.Status.KO or _passing_through(f))
+	for i in count:
+		if out[i]:
+			continue
+		var a := fighters[i]
+		var ax := a.pos.x
+		var ay := a.pos.y
+		var ra := radii[i]
+		for j in range(i + 1, count):
+			if out[j]:
 				continue
-			var min_dist := (radii[i] + radii[j]) * UNITS_PER_PX
-			var d := b.pos - a.pos
-			var dist_sq := d.x * d.x + d.y * d.y
+			var b := fighters[j]
+			var min_dist := ra + radii[j]
+			var dx := b.pos.x - ax
+			var dy := b.pos.y - ay
+			if dx >= min_dist or dx <= -min_dist or dy >= min_dist or dy <= -min_dist:
+				continue
+			var dist_sq := dx * dx + dy * dy
 			if dist_sq >= min_dist * min_dist:
 				continue
 			var dist := isqrt(dist_sq)
@@ -1658,9 +1697,11 @@ func _separate_fighters() -> void:
 			if dist == 0:
 				push = Vector2i(min_dist, 0)
 			else:
-				push = d * (min_dist - dist) / dist
+				push = Vector2i(dx, dy) * (min_dist - dist) / dist
 			a.pos -= push / 2
 			b.pos += push - push / 2
+			ax = a.pos.x
+			ay = a.pos.y
 
 
 ## In the movement frames of an action that passes through other fighters.
