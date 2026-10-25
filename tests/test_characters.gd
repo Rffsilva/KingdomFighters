@@ -437,7 +437,8 @@ func _test_rerolls(screen) -> void:
 	var r: StatRules = screen.rules
 	var c := CharacterSheet.new()
 	c.name = "Rex"
-	c.level = 8
+	c.level = 9
+	c.picked_level = 8
 	c.stats = [20, 15, 0, 0, 0, 0, 0]
 	screen.roster.slots[1] = c
 	screen.roster.save()
@@ -643,7 +644,9 @@ func _test_screen() -> void:
 	_check(screen.roster.slots[0].name == "Beatrix", "an empty name keeps the old one")
 	screen.roster.slots[0].name = "Bea"
 	screen.roster.save()
-	# The level-up pages are kept for the Arena and the Dungeon.
+	# The level-up pages pick the levels the dungeon's XP earns (here, all 29 at once).
+	screen.roster.slots[0].picked_level = 1
+	screen.roster.slots[0].level = screen.rules.max_level
 	screen._start_level(0)
 	var guard := 0
 	while guard < 500:

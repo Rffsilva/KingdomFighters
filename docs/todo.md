@@ -32,8 +32,15 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 ## Dungeons and missions (see [design/dungeons.md](design/dungeons.md))
 - [x] **Playing a dungeon, solo** (built 2026-10-25): the Dungeon door, the gate hall, the Gatekeeper (dungeon level, monster level, the staging area), a run with sleeping monsters, locked rooms, ambushes, spikes, mini-boss drops, and the end. See [design/dungeons.md](design/dungeons.md#playing-a-dungeon-built-2026-10-25-solo).
-- [ ] **Playing a dungeon, the rest**: gates, levers and plates (the map's gates are open for now), opening the end chests (rewards), awarding XP for kills and the chest ([design/experience.md](design/experience.md)), the "Level up" screen after a run, the Arena door. Levels are meant to be earned in the dungeon (the level-up pages are kept for it, see [design/progression.md](design/progression.md)). (added 2026-10-25, dungeon door thread)
-  **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [x] **Playing a dungeon, the rest** (built 2026-10-25): gates, levers and floor plates (a plate on stepping, a lever when attacked; a gate opens for good), kills' XP, the end chest (Use by it: loot to the account chest, its XP to the character, the nearly-full warning, the reveal) and the Level up pages after a run (`CharacterSheet.picked_level`, a Level up button on the Kingdom slots). Not the Arena door: see **The Arena** below. See [design/dungeons.md](design/dungeons.md#playing-a-dungeon-built-2026-10-25-solo).
+- [ ] **The Arena**: the courtyard's Arena door still says "coming soon" and nothing designs the Arena (rules, rewards, opponents; experience.md lists Arena XP as undesigned). (added 2026-10-25, playing a dungeon thread)
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** what is the Arena? Recommended: a duel pit against AI rivals: pick an archetype and level (default yours), a best-of-3 in the Versus arena, a win gives Fighter-rank XP (60 x level, with the level difference), no loot. Alternatives: survival waves in a one-room pit, or leave it for later.
+- [ ] **Difficulty modes in a dungeon**: a run is Easy (x100% XP, gold and rarity) for now. Medium (x150%, loses items on death) and Hardcore (x200%, permadeath) are designed in [design/experience.md](design/experience.md) and [design/loot-drops.md](design/loot-drops.md) but nothing picks a mode. (added 2026-10-25, playing a dungeon thread)
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** where is the mode picked? Recommended: per run at the Gatekeeper's menu (`DungeonRunner.mode` and `ChestRoller`'s difficulty already take it), with Hardcore's permadeath deleting the character from its slot.
+- [ ] **Projectiles pull levers** and a small chime when a gate opens out of sight (a lever is pulled by melee and Specials only; the message is the only hint of a far gate). (added 2026-10-25, playing a dungeon thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Co-op descents**: Online mode's gate hall shows who is gathered, but the Gatekeeper can't start the run: the dungeon needs a shared deterministic sim for the whole party. (added 2026-10-25, dungeon door thread)
   **Status:** ready · **Size:** L · **Waiting for:** nothing
   **Ask (later):** rollback like Online Versus, or host authority? Recommended: rollback, the sim is built for it.
@@ -50,13 +57,13 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Boss follow-ups**: a bomb that can be hit back, bosses in Online co-op descents, a boss-dressing mode in `tools/art_shots.gd`, and tuning the three bosses after play. (added 2026-10-25, goblin bosses thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
 - [ ] **Floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
-  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon, the rest
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 
 ## Loot and chests (see [design/loot-drops.md](design/loot-drops.md))
-- [ ] **The end chest in a playable dungeon**: spawning it, the boss room flag, the chest-breaking reveal and the full-chest warning. The Gemsmith's free **test chest** stands in for it and should be removed then. (added 2026-10-25)
-  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon, the rest
+- [ ] **Remove the Gemsmith's test chest**: the end chest is playable now (its boss room flag, reveal and nearly-full warning are built, 2026-10-25), so the Gemsmith's free **test chest** (Chest tab, `open_test_chest`) can go, with the tests that use it and the menu's "until the dungeons can be played" wording. (added 2026-10-25)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Potions and coins in a playable dungeon**: the sim drops and picks them up (built 2026-10-25), a solo run fills a mini-boss's `drop_coins`, `coin_value` and `drop_potions` from its map spawn's `drop` (built 2026-10-25, `DungeonRunner.monster_stats`), but the party's floor gold (`CombatSim.gold`) isn't yet paid per player when they break their chest (a solo clear banks the whole pool into the account). Also potions in co-op and the Online courtyard. (added 2026-10-25, drops thread; design: [loot-drops.md](design/loot-drops.md))
-  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon, the rest
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Tune the potion and coin numbers**: the chance by unit type, the Health and Mana split and amounts, the despawn time, the floor limit and the coin value, in `data/loot_config.tres`, `UnitData.potion_drop_percent` and the dungeon theme. Try them with the Training Room's **Dummy drops**. (added 2026-10-25, drops thread; design: [loot-drops.md](design/loot-drops.md))
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 - [ ] **The kingdom chest**: a relatively big chest in the courtyard where players throw most of the things they don't want, shared between characters and friends (decided 2026-10-25, Ricardo: "a relatively big chest that we throw most of the things we don't want"). Still to settle in the building thread: its size (recommended 200 pieces; the account chest holds 60) and whether friends can take from it in the Online courtyard (recommended yes). (added 2026-10-25; design: [loot-drops.md](design/loot-drops.md#storage))
@@ -111,7 +118,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** blocked · **Size:** M · **Waiting for:** The other themes
 - [x] **Enemy arrows and friendly fire** (built 2026-10-25): soldiers' arrows pass through the soldiers on their team. A projectile already skipped teammates through `CombatSim.hostile` (`FighterStats.team`, set by the dungeon runner); `test_dungeon_run` now checks it with a Grunt archer, a Grunt in front and a player behind. See [design/races.md](design/races.md#soldier-gear).
 - [ ] **Bring back archers**: Scrap Bow and Bone Bow Grunts are off in dungeons since 2026-10-25 (Ricardo: "archers ended up being a problem"; what went wrong: with many archers, arrows kept coming at him all the time and he was stun locked). Ideas when they return: let enemy arrows hurt their own team (today they pass through teammates, decided 2026-10-25), fewer archers per pack, a shared cooldown between archers, or hitstun immunity after a projectile hit. To return: set `spawns_in_dungeons = true` on both bows (`data/weapons/scrap_bow`, `bone_bow`), then fix the problem first, and keep archers to about 1 in 3 or 4 of a pack (a rule for the spawner's rank and weapon weights). Status: **ask**. **Ask**: how should arrows be fixed? Recommend: let arrows hurt enemy soldiers (undoing the pass-through rule) plus about 1 archer in 4 per pack. (added 2026-10-25; design: [design/races.md](design/races.md#soldier-gear))
-  **Status:** blocked · **Size:** S · **Waiting for:** Playing a dungeon, the rest
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
 - [ ] **Soldier weapons for the other races** and a second goblin look (soldier gear exists for the goblins only; human soldiers keep the dummy's invisible weapon). (added 2026-10-25, soldier gear thread)
   **Status:** blocked · **Size:** M · **Waiting for:** More races
 - [ ] **Stun**, the last crowd control status (see the status effects in [design/combat.md](design/combat.md)). (added 2026-10-25)
@@ -146,6 +153,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which of these first? Recommended: family color swaps, since they make a family read as a family in Versus.
+- [ ] **Weapon tier art overhaul, stages 2 and 3**: every tier of an archetype's weapons gets its own silhouette and theme, matching its armor tier (Ranger, Gladiator and Wizard built 2026-10-25; to do: Cleric, Monk, Scholar, then Crusader, Druid, Assassin, and a polish pass on the Barbarian's). Models in `tools/lowpoly/tier_weapons.py`, then `gen_lowpoly_art.py` and `gen_item_icons.py` for the ids; compare with `python3 tools/weapon_tier_sheet.py out_dir <archetype>`. (added 2026-10-25, weapon tier art thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-tiers-how-theyre-built-2026-10-25-every-archetype))
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Defenses on the fighter**: the Barrier's translucent shell that cracks as it takes damage, and gray sparks where an armored fighter is hit (the HUD part and the Staggered tick numbers are built). (added 2026-10-25, defenses on the HUD thread; design: [art-style.md](design/art-style.md#defenses))
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** are the two in-world cues wanted, or is the HUD enough? Recommended: yes, the Barrier shell first, since a Wizard's shield is invisible in the world today.

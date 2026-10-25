@@ -17,6 +17,11 @@ var appearance := Appearance.new()
 var level := 1
 ## Experience held toward the next level (docs/design/experience.md).
 var xp := 0
+## The highest level whose stat points and Skill offers were handled on the
+## level-up pages. XP raises `level` as it fills, so a level earned in a
+## dungeon waits (`levels_to_pick`) until the player has picked its points
+## and Skills. -1: all of them (the level itself) until XP is gained.
+var picked_level := -1
 ## Points in each stat, in STAT_KEYS order.
 var stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 ## Learned Skills, in the order they were picked.
@@ -354,11 +359,22 @@ static func _first(list: Array[ActionData]) -> ActionData:
 	return list[0] if not list.is_empty() else null
 
 
+## How many earned levels still wait for their stat points and Skill offers.
+func levels_to_pick() -> int:
+	return maxi(level - picked(), 0)
+
+
+## The highest level whose stat points and offers were handled.
+func picked() -> int:
+	return level if picked_level < 0 else picked_level
+
+
 ## Adds experience: levels rise as it fills (the level-up pages are shown for
 ## them later), and it is dropped at the highest level. Returns the levels
 ## gained.
 func gain_xp(amount: int, rules: StatRules, config: XpConfig) -> int:
 	var before := level
+	picked_level = picked()
 	var result := XpRules.add_xp(config, level, xp, amount, rules.max_level)
 	level = result[0]
 	xp = result[1]
@@ -373,6 +389,7 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"appearance": appearance.to_dict(),
 		"level": level,
 		"xp": xp,
+		"picked_level": picked(),
 		"stats": stats.duplicate(),
 		"specials": _paths(specials),
 		"supers": _paths(supers),
@@ -398,6 +415,10 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	c.appearance = Appearance.from_dict(look if look is Dictionary else {}, RIG.skin_tones.size())
 	c.level = int(d.get("level", 1))
 	c.xp = maxi(int(d.get("xp", 0)), 0)
+	# A save from before levels were earned has all its levels picked.
+	c.picked_level = clampi(int(d.get("picked_level", c.level)), 1, maxi(c.level, 1))
+	if c.picked_level == c.level:
+		c.picked_level = -1
 	var saved: Array = d.get("stats", [])
 	for k in mini(saved.size(), c.stats.size()):
 		c.stats[k] = int(saved[k])
@@ -438,6 +459,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 func to_code() -> String:
 	var d := to_dict(true)
 	d.erase("xp")
+	d.erase("picked_level")
 	d.erase("rerolls_used")
 	d.erase("offer_level")
 	d.erase("offers")

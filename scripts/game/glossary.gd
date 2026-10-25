@@ -13,6 +13,8 @@ const DODGE: ActionData = preload("res://data/actions/dodge.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const BuffIcons := preload("res://scripts/game/buff_icons.gd")
+const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const RACES_DIR := "res://data/races/"
 const UNITS_DIR := "res://data/units/"
 ## The races in the order the Glossary lists them (the others follow by id).
@@ -44,6 +46,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_buffs(heading))
 	parts.append(_gems(heading))
 	parts.append(_gear_levels(heading))
+	parts.append(_dungeons(r, heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
 
@@ -341,6 +344,22 @@ static func _units_in_order() -> Array[UnitData]:
 	for id in UNIT_ORDER:
 		out.append(load(UNITS_DIR + "%s.tres" % id))
 	return out
+
+
+static func _dungeons(r: StatRules, h: Color) -> String:
+	var x := XP_CONFIG
+	var ranks := PackedStringArray()
+	for rank in [&"grunt", &"champion", &"elite", &"fighter", &"boss"]:
+		ranks.append("%s %d" % [String(rank).capitalize(), x.rank_xp_per_level[rank]])
+	return _section("Dungeons, experience and chests", h) + """The courtyard's Dungeon door leads to the gate hall, where the [b]Gatekeeper[/b] picks a dungeon, its [b]level[/b] (the layout and which monsters appear) and the [b]monster level[/b] (how strong they are; the party's average unless you change it).
+[b]Locked rooms[/b] shut their doors until their monsters are dead. [b]Gates[/b] close a corridor on the way to the chest: attack a [b]lever[/b] or step on a [b]floor plate[/b] somewhere before it to open it for good.
+[b]Experience[/b]: every kill gives XP, the monster's rank times its level (%s per level; a mini-boss is worth %d%%), shared evenly by the whole party. It changes by %d%% for each level the monster is above you (or below), never under %d%% or over %d%%. You keep the XP of kills even if you fall. Going from level L to L + 1 takes %d x L XP, up to level %d.
+[b]Level up[/b]: when XP raises your level, the Level up pages come after the run: spend the level's stat points and pick its Skill (a Special every %d levels, a Super every %d, an Ultimate every %d).
+[b]The end chest[/b]: once the monsters of the last room are dead, each player breaks their own chest (stand by it and press Use). It holds gear, jewels, a gem and gold, goes to the account chest (a piece that doesn't fit is sold for gold) and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
+[b]Gold[/b] from mini-bosses is kept only if the dungeon is cleared.""" % [
+		", ".join(ranks), x.mini_boss_percent, x.difference_percent_per_level, x.difference_min_percent,
+		x.difference_max_percent, x.xp_to_next_per_level, r.max_level,
+		r.special_every_levels, r.super_every_levels, r.ultimate_every_levels, x.chest_xp_per_level]
 
 
 static func _gear_levels(h: Color) -> String:

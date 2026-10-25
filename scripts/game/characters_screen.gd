@@ -4,8 +4,10 @@ extends Control
 ## Rename, Appearance and Delete (only the name and look can change), and its banner opens Kingdom mode for that
 ## character: their castle's courtyard (courtyard.gd), whose gear chest
 ## changes their gear. A new character starts at level 1 and doesn't level
-## up here (2026-10-24): levels will be earned in the Arena and the Dungeon.
-## The level-up pages are kept for then: each level spends its stat points,
+## up here (2026-10-24): levels are earned in the Dungeon (and later the
+## Arena), which raises `level`, and the pages below pick each earned level
+## (`levels_to_pick`): the dungeon's end opens them (`level_up_slot`), and a
+## slot with levels waiting has a Level up button. Each level spends its stat points,
 ## then makes the level's Skill offers (a Special every 3 levels, a Super
 ## every 5, an Ultimate every 10: SkillOffers rolls 3, the player picks 1, or
 ## spends one of the character's rerolls for 3 others), and at level 30 the
@@ -35,6 +37,9 @@ const COURTYARD := "res://scenes/courtyard.tscn"
 
 ## The courtyard's character (a slot).
 static var courtyard_slot := -1
+## The slot whose earned levels the screen opens on, set by the dungeon's
+## end (-1: the Kingdom's slots as usual).
+static var level_up_slot := -1
 
 ## Changes scene (to the courtyard); tests swap it to stay on this screen.
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
@@ -44,6 +49,8 @@ var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new
 var rng := RandomNumberGenerator.new()
 
 var _page := Page.SLOTS
+## Opened by the dungeon's end: once the levels are picked, back to the courtyard.
+var _from_dungeon := false
 var _body: VBoxContainer
 var _title: Label
 ## The slot being created, levelled up or deleted.
@@ -111,7 +118,14 @@ func _ready() -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 12)
 	scroll.add_child(_body)
-	_show_slots(courtyard_slot)
+	var pick := level_up_slot
+	level_up_slot = -1
+	if pick >= 0 and pick < roster.slots.size() and roster.slots[pick] != null and roster.slots[pick].levels_to_pick() > 0:
+		courtyard_slot = pick
+		_from_dungeon = true
+		_start_level(pick)
+	else:
+		_show_slots(courtyard_slot)
 
 
 func _input(event: InputEvent) -> void:
@@ -133,7 +147,7 @@ func _input(event: InputEvent) -> void:
 
 func _show_slots(focus_slot := -1) -> void:
 	_start_page(Page.SLOTS, "Kingdom")
-	_text("Up to %d characters. Each starts at level 1; levels (up to %d) will be earned in the Arena and the Dungeon. Pick a character's banner to enter the Kingdom with them: their gear chest is in the courtyard." % [
+	_text("Up to %d characters. Each starts at level 1; levels (up to %d) are earned in the Dungeon (the Arena later). Pick a character's banner to enter the Kingdom with them: their gear chest is in the courtyard." % [
 		CharacterRoster.SLOTS, rules.max_level])
 	var first: Button = null
 	var focus: Button = null
@@ -178,6 +192,8 @@ func _show_slots(focus_slot := -1) -> void:
 		if c == null:
 			main = _button(buttons, "Create", func(): _show_creator(slot))
 		else:
+			if c.levels_to_pick() > 0:
+				_button(buttons, "Level up (%d)" % c.levels_to_pick(), func(): _start_level(slot))
 			_button(buttons, "Rename", func(): _show_name(slot))
 			_button(buttons, "Appearance", func(): _show_creator(slot))
 			_button(buttons, "Delete", func(): _show_delete(slot))
@@ -290,11 +306,11 @@ func _show_delete(slot: int) -> void:
 func _start_level(slot: int) -> void:
 	_slot = slot
 	var c: CharacterSheet = roster.slots[slot]
-	if c.level >= rules.max_level:
+	if c.levels_to_pick() <= 0:
 		_show_slots(slot)
 		return
 	_draft = CharacterSheet.from_dict(c.to_dict())
-	_draft.level = c.level + 1
+	_draft.level = c.picked() + 1
 	_added.clear()
 	_added.resize(_draft.stats.size())
 	_added.fill(0)
@@ -499,12 +515,28 @@ func _picked(skill: ActionData) -> void:
 
 func _finish_level() -> void:
 	_draft.clear_offers()
+	# The draft stood at the level being picked; the character is as high as
+	# the XP took them.
+	var earned := _saved().level
+	_draft.picked_level = _draft.level
+	_draft.level = maxi(earned, _draft.level)
 	roster.slots[_slot] = _draft
 	roster.save()
-	if _draft.level >= rules.max_level:
+	if _draft.picked_level >= rules.max_level:
 		_open_gear(_slot)
-	else:
+	elif _draft.levels_to_pick() > 0:
 		_start_level(_slot)
+	else:
+		_show_leveled()
+
+
+## The levels are all picked: back to the Kingdom's slots (or, when the
+## dungeon sent the player here, to the courtyard's gate hall).
+func _show_leveled() -> void:
+	if _from_dungeon:
+		open_scene.call(COURTYARD)
+	else:
+		_show_slots(_slot)
 
 
 ## Gear, at the end of creation (and from Edit gear on a level 30 slot):
@@ -936,7 +968,8 @@ func _button(parent: Control, text: String, on_press: Callable) -> Button:
 func _summary(c: CharacterSheet) -> String:
 	var lines := PackedStringArray()
 	var archetype := ARCHETYPES.find(c.archetype)
-	lines.append("%s, level %d%s" % [c.name, c.level, " %s" % archetype.display_name if archetype else ""])
+	lines.append("%s, level %d%s%s" % [c.name, c.level, " %s" % archetype.display_name if archetype else "",
+		"   (%d level%s to pick)" % [c.levels_to_pick(), "" if c.levels_to_pick() == 1 else "s"] if c.levels_to_pick() > 0 else ""])
 	var stats := PackedStringArray()
 	for k in c.stats.size():
 		if c.stats[k] > 0:
