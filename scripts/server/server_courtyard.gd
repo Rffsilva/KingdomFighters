@@ -31,7 +31,7 @@ const GRACE_TICKS := 60
 ## Ticks after leaving a dungeon in which the player may arrive at the hall.
 const HALL_WINDOW := 1800
 ## The spots a character may be put at, by the name the client says.
-const SPOTS: Array[StringName] = [&"armory", &"gemsmith", &"jeweler", &"kingdom_chest", &"trainer", &"hall", &"door"]
+const SPOTS: Array[StringName] = [&"armory", &"gemsmith", &"jeweler", &"kingdom_bank", &"trainer", &"hall", &"door"]
 
 var sim: CombatSim
 var link: WorldLink

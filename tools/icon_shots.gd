@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_chest|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<gear level>, smith_upgrade]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<gear level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab;
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -177,10 +177,10 @@ func _initialize() -> void:
 	roster.slots[0] = c
 	roster.save()
 	_roster = roster
-	if _mode.begins_with("smith") or _mode == "kingdom_chest":
+	if _mode.begins_with("smith") or _mode == "kingdom_bank":
 		DirAccess.remove_absolute(ACCOUNT)
 		_smith = (load("res://scripts/game/celestial_jeweler.gd") if _mode == "smith_upgrade" else
-			load("res://scripts/game/kingdom_chest.gd") if _mode == "kingdom_chest" else GemSmith).new()
+			load("res://scripts/game/kingdom_bank.gd") if _mode == "kingdom_bank" else GemSmith).new()
 		_smith.account_path = ACCOUNT
 		get_root().add_child(_smith)
 		return
@@ -319,7 +319,7 @@ func _process(_delta: float) -> bool:
 			if acc.pieces.size() % 3 == 0:
 				lo.gems.append(GEMS.code(GEMS.kinds_of_face(GemWorkshop.face_of(piece))[0], 1))
 			acc.pieces.append(lo)
-		if _mode == "kingdom_chest":
+		if _mode == "kingdom_bank":
 			# A well-stocked dump box: the Armory's pieces and a pile of the pool's gear.
 			var pool: Array = GEAR_POOL.entry_of(&"barbarian").weapons + GEAR_POOL.entry_of(&"barbarian").armor
 			for k in 41:
@@ -328,7 +328,7 @@ func _process(_delta: float) -> bool:
 				acc.kingdom.append(lo)
 		var tab: int = {"smith_gear": GemSmith.Tab.GEAR, "smith_upgrade": 0, "smith_gems": GemSmith.Tab.GEMS,
 			"smith_chest": GemSmith.Tab.GEAR,
-			"kingdom_chest": int(_args.get("tab", "0"))}[_mode]
+			"kingdom_bank": int(_args.get("tab", "0"))}[_mode]
 		_smith.show_tab(tab)
 		if tab == GemSmith.Tab.GEAR:
 			_smith._select(_smith.pieces()[0])

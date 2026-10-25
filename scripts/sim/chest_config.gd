@@ -75,8 +75,8 @@ const GEM_SIZES := 3
 ## The reveal warns when fewer pieces than this fit.
 @export var warn_free_slots := 3
 
-@export_group("Kingdom chest")
-## Pieces the kingdom chest holds: a big dump box shared by the account's
+@export_group("Kingdom Bank")
+## Pieces the Kingdom Bank holds: a big dump box shared by the account's
 ## characters, beside the Armory. Nothing is sold when it is full: a
 ## piece just stays where it was.
 @export var kingdom_capacity := 200

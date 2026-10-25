@@ -3,7 +3,7 @@ extends RefCounted
 ## The account's storage (docs/design/loot-drops.md, Storage): the Armory, the
 ## one normal chest the 3 characters share (`pieces`: the end chests' gear
 ## lands here and anything in it can be worn from the courtyard's Armory), the
-## kingdom chest beside it, a pouch of jewels and gems with no limit, and the
+## Kingdom Bank beside it, a pouch of jewels and gems with no limit, and the
 ## wallet. A character's own `owned` list holds only what it wears; the
 ## Armory holds the rest (tuck_spares moves a save's old spares in). The
 ## Armory holds a fixed number of pieces; an end chest's gear that doesn't fit
@@ -11,7 +11,7 @@ extends RefCounted
 
 ## The Armory's pieces.
 var pieces: Array[LootItem] = []
-## The kingdom chest: a big dump box beside the Armory, where the
+## The Kingdom Bank: a big dump box beside the Armory, where the
 ## characters put the pieces they don't want (ChestConfig.kingdom_capacity).
 var kingdom: Array[LootItem] = []
 var jewels: Array[int] = [0, 0, 0]
@@ -42,8 +42,8 @@ func kingdom_free_slots(config: ChestConfig) -> int:
 	return maxi(config.kingdom_capacity - kingdom.size(), 0)
 
 
-## Moves `piece` from the Armory to the kingdom chest. False when it isn't in
-## the Armory or the kingdom chest is full.
+## Moves `piece` from the Armory to the Kingdom Bank. False when it isn't in
+## the Armory or the Kingdom Bank is full.
 func move_to_kingdom(piece: LootItem, config: ChestConfig) -> bool:
 	if piece not in pieces or kingdom_free_slots(config) == 0:
 		return false
@@ -52,8 +52,8 @@ func move_to_kingdom(piece: LootItem, config: ChestConfig) -> bool:
 	return true
 
 
-## Moves `piece` from the kingdom chest to the Armory. False when it isn't in
-## the kingdom chest or the Armory is full.
+## Moves `piece` from the Kingdom Bank to the Armory. False when it isn't in
+## the Kingdom Bank or the Armory is full.
 func move_to_account(piece: LootItem, config: ChestConfig) -> bool:
 	if piece not in kingdom or free_slots(config) == 0:
 		return false

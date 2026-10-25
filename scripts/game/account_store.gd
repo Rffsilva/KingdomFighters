@@ -52,7 +52,7 @@ static func _pieces_to_array(list: Array[LootItem]) -> Array:
 
 static func from_dict(d: Dictionary, chest: AccountChest) -> void:
 	_pieces_from_array(d.get("pieces", []), chest.pieces)
-	# Saves from before the kingdom chest have no "kingdom" key: it starts empty.
+	# Saves from before the Kingdom Bank have no "kingdom" key: it starts empty.
 	_pieces_from_array(d.get("kingdom", []), chest.kingdom)
 	var jewels: Array = d.get("jewels", [])
 	for i in mini(jewels.size(), chest.jewels.size()):

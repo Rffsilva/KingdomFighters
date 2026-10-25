@@ -30,7 +30,7 @@ const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
 const Jeweler := preload("res://scripts/game/celestial_jeweler.gd")
-const KingdomChest := preload("res://scripts/game/kingdom_chest.gd")
+const KingdomBank := preload("res://scripts/game/kingdom_bank.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
 const ARENA := "res://scenes/arena.tscn"
@@ -71,8 +71,8 @@ var chest: GearChest
 var smith: GemSmith
 var jeweler: Jeweler
 var helper: Helper
-var kingdom_chest: KingdomChest
-## The kingdom chest was opened from the gear chest's button: closing it
+var kingdom_bank: KingdomBank
+## The Kingdom Bank was opened from the gear chest's button: closing it
 ## brings the Armory back.
 var _chest_to_kingdom := false
 var gate: DungeonGate
@@ -139,11 +139,11 @@ func _ready() -> void:
 	jeweler.account_path = account_path
 	jeweler.closed.connect(_on_jeweler_closed)
 	layer.add_child(jeweler)
-	kingdom_chest = KingdomChest.new()
-	kingdom_chest.process_mode = Node.PROCESS_MODE_ALWAYS
-	kingdom_chest.account_path = account_path
-	kingdom_chest.closed.connect(_on_kingdom_chest_closed)
-	layer.add_child(kingdom_chest)
+	kingdom_bank = KingdomBank.new()
+	kingdom_bank.process_mode = Node.PROCESS_MODE_ALWAYS
+	kingdom_bank.account_path = account_path
+	kingdom_bank.closed.connect(_on_kingdom_bank_closed)
+	layer.add_child(kingdom_bank)
 	helper = Helper.new()
 	helper.closed.connect(_on_helper_closed)
 	layer.add_child(helper)
@@ -198,8 +198,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_gemsmith
 		&"jeweler":
 			return LAYOUT.spawn_jeweler
-		&"kingdom_chest":
-			return LAYOUT.spawn_kingdom_chest
+		&"kingdom_bank":
+			return LAYOUT.spawn_kingdom_bank
 		&"trainer":
 			return LAYOUT.spawn_trainer
 		&"helper":
@@ -264,7 +264,7 @@ func _physics_process(_delta: float) -> void:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
 		use_spot(spot.id)
-		if chest.visible or smith.visible or jeweler.visible or kingdom_chest.visible or gate.visible:
+		if chest.visible or smith.visible or jeweler.visible or kingdom_bank.visible or gate.visible:
 			return
 	step_world(filter_input(bindings.sim_input(state), in_pen))
 	view.on_step(sim.events)
@@ -283,7 +283,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return chest.visible or smith.visible or jeweler.visible or kingdom_chest.visible or gate.visible or menu.is_open()
+	return chest.visible or smith.visible or jeweler.visible or kingdom_bank.visible or gate.visible or menu.is_open()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -362,11 +362,11 @@ func use_spot(id: StringName) -> void:
 			get_tree().paused = false
 			CharactersScreen.trainer_slot = CharactersScreen.courtyard_slot
 			get_tree().change_scene_to_file(CHARACTERS)
-		&"kingdom_chest":
+		&"kingdom_bank":
 			get_tree().paused = true
 			touch.release_all()
 			touch.visible = false
-			kingdom_chest.open(roster, CharactersScreen.courtyard_slot)
+			_open_bank()
 		&"helper":
 			get_tree().paused = true
 			touch.release_all()
@@ -432,9 +432,9 @@ func _on_jeweler_closed() -> void:
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
-## Back from the kingdom chest: the character wears what is left of its gear
+## Back from the Kingdom Bank: the character wears what is left of its gear
 ## (a worn piece can be put away there).
-func _on_kingdom_chest_closed() -> void:
+func _on_kingdom_bank_closed() -> void:
 	if _chest_to_kingdom:
 		_chest_to_kingdom = false
 		chest.open(roster, CharactersScreen.courtyard_slot)
@@ -442,17 +442,27 @@ func _on_kingdom_chest_closed() -> void:
 	get_tree().paused = false
 	bindings.poll()
 	touch.visible = touch.wants_visible()
-	character = kingdom_chest.sheet
-	start(&"kingdom_chest")
+	character = kingdom_bank.sheet
+	start(&"kingdom_bank")
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
-## The Armory's Kingdom chest button: its menu steps aside for the kingdom
+func _open_bank() -> void:
+	kingdom_bank.remote_kingdom = _bank_kingdom()
+	kingdom_bank.open(roster, CharactersScreen.courtyard_slot)
+
+
+## The Kingdom whose bank the server keeps, or "" for the castle's own.
+func _bank_kingdom() -> String:
+	return ""
+
+
+## The Armory's Kingdom Bank button: its menu steps aside for the kingdom
 ## chest's (pieces move between it and the Armory, a full chest refuses).
 func _on_chest_kingdom_requested() -> void:
 	_chest_to_kingdom = true
 	chest.visible = false
-	kingdom_chest.open(roster, CharactersScreen.courtyard_slot)
+	_open_bank()
 
 
 ## Back from the chest: the character wears what was picked, by the chest.
@@ -554,8 +564,8 @@ func _spot_text(id: StringName) -> String:
 			return "Visit the Gemsmith"
 		&"jeweler":
 			return "Visit the Celestial Jeweler"
-		&"kingdom_chest":
-			return "Open the kingdom chest"
+		&"kingdom_bank":
+			return "Open the Kingdom Bank"
 		&"trainer":
 			return "Speak to the Trainer"
 		&"helper":

@@ -148,7 +148,7 @@ func _test_vault_migration() -> void:
 	var chest := AccountChest.new()
 	AccountStore.from_dict(vault.chest, chest)
 	_check(chest.pieces.size() == 3 and chest.kingdom.size() == 1 and chest.gold == 77,
-		"the character's 2 spares joined the chest's piece; the kingdom chest and the gold are untouched")
+		"the character's 2 spares joined the chest's piece; the Kingdom Bank and the gold are untouched")
 	var back := CharacterSheet.from_dict(vault.roster.slots[0])
 	_check(back.owned.size() == 6 and back.weapons[0] != null, "the character keeps what it wears")
 	AccountVault.tuck_spares(vault)

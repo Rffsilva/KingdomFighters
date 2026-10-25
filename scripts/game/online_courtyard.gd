@@ -205,8 +205,13 @@ func _on_jeweler_closed() -> void:
 	link.update_sheet(character)
 
 
-func _on_kingdom_chest_closed() -> void:
-	super._on_kingdom_chest_closed()
+## In a Kingdom on the game server the bank is the Kingdom's, kept there.
+func _bank_kingdom() -> String:
+	return str(kingdom.get("code", "")) if account_room else ""
+
+
+func _on_kingdom_bank_closed() -> void:
+	super._on_kingdom_bank_closed()
 	link.update_sheet(character)
 
 
@@ -220,8 +225,8 @@ func _shop_of(id: StringName) -> Control:
 			return smith
 		&"jeweler":
 			return jeweler
-		&"kingdom_chest":
-			return kingdom_chest
+		&"kingdom_bank":
+			return kingdom_bank
 	return null
 
 
@@ -314,7 +319,7 @@ func _on_duel_started(match_seed: int, ids: Array) -> void:
 		link.report_duel(ids[1 - side])
 		return
 	watching = false
-	for shop in [chest, smith, jeweler, kingdom_chest]:
+	for shop in [chest, smith, jeweler, kingdom_bank]:
 		if shop.visible:
 			shop.visible = false
 			_shop_closed_by_duel = shop

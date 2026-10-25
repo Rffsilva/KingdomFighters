@@ -1,16 +1,16 @@
 extends SceneTree
-## Headless tests for the kingdom chest, the big shared dump box in the
+## Headless tests for the Kingdom Bank, the big shared dump box in the
 ## courtyard (docs/design/loot-drops.md, Storage): its size, moving pieces
 ## between it, the account chest and a character, saving (and saves from
 ## before it), and the menu. Run with:
-##   godot --headless --path . --script res://tests/test_kingdom_chest.gd
+##   godot --headless --path . --script res://tests/test_kingdom_bank.gd
 
 const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
-const KingdomChest := preload("res://scripts/game/kingdom_chest.gd")
+const KingdomBank := preload("res://scripts/game/kingdom_bank.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
-const TEST_ROSTER := "user://test_kingdom_chest_roster.json"
-const TEST_ACCOUNT := "user://test_kingdom_chest_account.json"
+const TEST_ROSTER := "user://test_kingdom_bank_roster.json"
+const TEST_ACCOUNT := "user://test_kingdom_bank_account.json"
 
 var _failures: Array[String] = []
 
@@ -22,8 +22,9 @@ func _init() -> void:
 	_test_old_save()
 	_test_loot_to_armory()
 	await _test_menu()
+	await _test_remote()
 	if _failures.is_empty():
-		print("test_kingdom_chest: all passed")
+		print("test_kingdom_bank: all passed")
 		quit(0)
 	else:
 		for f in _failures:
@@ -43,7 +44,7 @@ func _piece(k := 0) -> LootItem:
 
 func _test_size() -> void:
 	_check(CONFIG.kingdom_capacity == 200 and CONFIG.kingdom_capacity > CONFIG.armory_capacity,
-		"the kingdom chest is a big one: 200 pieces")
+		"the Kingdom Bank is a big one: 200 pieces")
 	var chest := AccountChest.new()
 	_check(chest.kingdom_free_slots(CONFIG) == 200, "it starts empty")
 
@@ -53,15 +54,15 @@ func _test_moves_between_chests() -> void:
 	var a := _piece(0)
 	var b := _piece(1)
 	chest.pieces.append(a)
-	_check(chest.move_to_kingdom(a, CONFIG) and a in chest.kingdom and chest.pieces.is_empty(), "a piece goes to the kingdom chest")
+	_check(chest.move_to_kingdom(a, CONFIG) and a in chest.kingdom and chest.pieces.is_empty(), "a piece goes to the Kingdom Bank")
 	_check(not chest.move_to_kingdom(a, CONFIG), "a piece that isn't in the account chest doesn't move")
 	_check(chest.move_to_account(a, CONFIG) and a in chest.pieces and chest.kingdom.is_empty(), "and back")
-	# A full kingdom chest keeps the piece where it was; nothing is sold.
+	# A full Kingdom Bank keeps the piece where it was; nothing is sold.
 	for k in CONFIG.kingdom_capacity:
 		chest.kingdom.append(_piece(k))
 	chest.pieces.append(b)
 	var gold := chest.gold
-	_check(not chest.move_to_kingdom(b, CONFIG) and b in chest.pieces and chest.gold == gold, "a full kingdom chest refuses and sells nothing")
+	_check(not chest.move_to_kingdom(b, CONFIG) and b in chest.pieces and chest.gold == gold, "a full Kingdom Bank refuses and sells nothing")
 	_check(chest.kingdom_free_slots(CONFIG) == 0, "it is full at its size")
 	# A full account chest refuses a piece coming back.
 	var back: LootItem = chest.kingdom[0]
@@ -69,12 +70,12 @@ func _test_moves_between_chests() -> void:
 	for k in CONFIG.armory_capacity:
 		chest.pieces.append(_piece(k))
 	_check(not chest.move_to_account(back, CONFIG) and back in chest.kingdom, "a full account chest refuses and the piece stays")
-	# The dungeon's loot still goes to the account chest, whatever the kingdom chest holds.
+	# The dungeon's loot still goes to the account chest, whatever the Kingdom Bank holds.
 	var loot := ChestRoller.roll(CONFIG, POOL, 1, ChestConfig.Difficulty.EASY, &"barbarian", 3, 0)
 	chest.pieces.clear()
 	chest.receive(loot, CONFIG)
 	_check(chest.pieces.size() == loot.gear.size() and chest.kingdom.size() == CONFIG.kingdom_capacity,
-		"loot lands in the account chest and leaves the kingdom chest alone")
+		"loot lands in the account chest and leaves the Kingdom Bank alone")
 
 
 ## The end chest's gear goes straight to the Armory and is sold when it is full;
@@ -132,7 +133,7 @@ func _test_old_save() -> void:
 	file.store_string(JSON.stringify({"pieces": [], "jewels": [1, 2, 3], "gems": [], "gold": 50}))
 	file.close()
 	var chest := AccountStore.load_saved(TEST_ACCOUNT)
-	_check(chest.kingdom.is_empty() and chest.gold == 50 and chest.jewels == [1, 2, 3], "a save from before the kingdom chest loads, empty")
+	_check(chest.kingdom.is_empty() and chest.gold == 50 and chest.jewels == [1, 2, 3], "a save from before the Kingdom Bank loads, empty")
 
 
 func _test_menu() -> void:
@@ -142,21 +143,21 @@ func _test_menu() -> void:
 	c.name = "Ivo"
 	c.start_as(preload("res://data/archetypes/barbarian.tres"))
 	roster.slots[0] = c
-	var menu: KingdomChest = KingdomChest.new()
+	var menu: KingdomBank = KingdomBank.new()
 	menu.account_path = TEST_ACCOUNT
 	root.add_child(menu)
 	await process_frame
 	menu.open(roster, 0)
-	_check(menu.visible and menu._title.text.begins_with("Kingdom chest"), "the kingdom chest opens, 200 pieces")
+	_check(menu.visible and menu._title.text.begins_with("Kingdom Bank"), "the Kingdom Bank opens, 200 pieces")
 	var a := _piece(0)
 	menu.account.pieces.append(a)
 	menu.show_tab(0)
-	_check(menu.list_tiles().is_empty(), "nothing in the kingdom chest yet")
+	_check(menu.list_tiles().is_empty(), "nothing in the Kingdom Bank yet")
 	_check(menu.from_account(a) and a in menu.account.kingdom, "an Armory piece goes in")
 	_check(menu.list_tiles().size() == 1, "and shows on the left")
 	_check(AccountStore.load_saved(TEST_ACCOUNT).kingdom.size() == 1, "at once saved")
 	_check(menu.to_account(a) and a in menu.account.pieces and menu.account.kingdom.is_empty(), "and comes back")
-	# The Armory's Kingdom chest button asks for this menu.
+	# The Armory's Kingdom Bank button asks for this menu.
 	var gear := GearChest.new()
 	gear.account_path = TEST_ACCOUNT
 	root.add_child(gear)
@@ -166,12 +167,12 @@ func _test_menu() -> void:
 	gear.kingdom_requested.connect(func(): asked[0] = true)
 	var button: Button
 	for b in MenuNav.focusables(gear):
-		if b is Button and b.text == "Kingdom chest":
+		if b is Button and b.text == "Kingdom Bank":
 			button = b
-	_check(button != null, "the Armory has a Kingdom chest button, reachable by the menu grid")
+	_check(button != null, "the Armory has a Kingdom Bank button, reachable by the menu grid")
 	if button:
 		button.pressed.emit()
-	_check(asked[0], "pressing it asks to open the kingdom chest")
+	_check(asked[0], "pressing it asks to open the Kingdom Bank")
 	gear.queue_free()
 	# Full chest.
 	for k in CONFIG.kingdom_capacity:
@@ -182,6 +183,57 @@ func _test_menu() -> void:
 	_check(not menu.from_account(extra) and extra in menu.account.pieces, "a full chest refuses a piece")
 	menu.close()
 	_check(not menu.visible, "it closes")
+	menu.queue_free()
+	DirAccess.remove_absolute(TEST_ACCOUNT)
+	DirAccess.remove_absolute(TEST_ROSTER)
+
+
+## A Kingdom on the game server: the bank is the server's (here a fake one),
+## a move asks it first and the menu follows its answer.
+func _test_remote() -> void:
+	DirAccess.remove_absolute(TEST_ACCOUNT)
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	var c := CharacterSheet.new()
+	c.name = "Ivo"
+	c.start_as(preload("res://data/archetypes/barbarian.tres"))
+	roster.slots[0] = c
+	var held: Array = []
+	var asked: Array = []
+	var menu: KingdomBank = KingdomBank.new()
+	menu.account_path = TEST_ACCOUNT
+	menu.remote_kingdom = "ABCDE"
+	menu.bank_request = func(op: Dictionary, done: Callable):
+		asked.append(op)
+		var piece: Dictionary = op.get("piece", {})
+		match op.op:
+			"bank_put":
+				held.append(piece)
+			"bank_take":
+				held.erase(piece)
+		done.call({"ok": true, "pieces": held})
+	root.add_child(menu)
+	await process_frame
+	var a := _piece(0)
+	held.append(AccountStore._pieces_to_array([_piece(1)])[0])
+	menu.account_path = TEST_ACCOUNT
+	menu.open(roster, 0)
+	_check(asked[0].op == "bank_get" and asked[0].kingdom == "ABCDE", "the menu asks the server for the Kingdom's bank")
+	_check(menu.bank_pieces().size() == 1 and menu.bank_pieces() != menu.account.kingdom, "and shows the server's pieces, not the local ones")
+	menu.account.pieces.append(a)
+	_check(menu.from_account(a) and held.size() == 2 and a not in menu.account.pieces and menu.bank_pieces().size() == 2,
+		"a piece put in is asked of the server and leaves the Armory")
+	_check(menu.account.kingdom.is_empty(), "the local bank is not used")
+	var taken: LootItem = menu.bank_pieces()[0]
+	_check(menu.to_account(taken) and held.size() == 1 and taken in menu.account.pieces, "a piece taken comes to the Armory")
+	_check(asked.back().op == "bank_take", "by asking the server")
+	menu.shared.clear()
+	_check(not menu.to_account(_piece(2)), "a piece that isn't in the server's bank isn't asked for")
+	menu.bank_request = func(_op: Dictionary, done: Callable): done.call({"ok": false, "error": "bank_full"})
+	var extra := _piece(3)
+	menu.account.pieces.append(extra)
+	_check(menu.from_account(extra) and extra in menu.account.pieces and menu.message == "The Kingdom Bank is full.",
+		"the server's refusal keeps the piece where it was, and says why")
+	menu.close()
 	menu.queue_free()
 	DirAccess.remove_absolute(TEST_ACCOUNT)
 	DirAccess.remove_absolute(TEST_ROSTER)

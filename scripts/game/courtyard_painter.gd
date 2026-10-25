@@ -18,9 +18,8 @@ const RAIL_HEIGHTS := [16.0, 32.0]
 const POST_SIZE := 10
 const WELL_HEIGHT := 26.0
 const WELL_ROOF_HEIGHT := 78.0
-const CHEST_HEIGHT := 30.0
-const CHEST_LID := 10.0
-const KINGDOM_CHEST_HEIGHT := 44.0
+const BANK_HEIGHT := 78.0
+const BANK_GABLE := 22.0
 const ARMORY_PLINTH := 12.0
 const ARMORY_HEIGHT := 120.0
 const ARMORY_CHEST := 22.0
@@ -226,7 +225,7 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.keep_wall.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_keep})
 	out.append({"y": layout.well.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_well})
 	out.append({"y": layout.armory.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_armory})
-	out.append({"y": layout.kingdom_chest.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_kingdom_chest})
+	out.append({"y": layout.kingdom_bank.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_kingdom_bank})
 	# The Gemsmith stands behind the counter, so is drawn first.
 	out.append({"y": (layout.gemsmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith})
 	out.append({"y": layout.gemsmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith_counter})
@@ -627,37 +626,59 @@ func _draw_armory(canvas: CanvasItem) -> void:
 		canvas.draw_polyline(outline, style.grace, 2.5)
 
 
-## The kingdom chest: a taller chest of dark wood with pale bands, three of
-## them, and a silver lock, glowing while the character stands at it.
-func _draw_kingdom_chest(canvas: CanvasItem) -> void:
-	_draw_chest_box(canvas, layout.kingdom_chest, &"kingdom_chest", KINGDOM_CHEST_HEIGHT, style.wood.lightened(0.05),
-		style.wood_dark, style.bone.darkened(0.2), style.bone, [0.15, 0.5, 0.85])
-
-
-## A chest of `height` on `r`: the lid's seam, bands at `band_at` (a fraction
-## of the width) and the lock.
-func _draw_chest_box(canvas: CanvasItem, rect: Rect2i, id: StringName, height: float, top: Color, side: Color,
-		band: Color, lock_color: Color, band_at := [0.2, 0.8]) -> void:
-	var r := Rect2(rect)
-	_block(canvas, r, height, top, side)
-	var front_left := at(Vector2(r.position.x, r.end.y))
-	var front_right := at(r.end)
-	var w := front_right.x - front_left.x
-	# The lid's seam, bands and lock.
-	var seam := front_left.y - height + CHEST_LID
-	canvas.draw_line(Vector2(front_left.x, seam), Vector2(front_right.x, seam), style.ink, 2.0)
-	for k in band_at:
-		var x: float = front_left.x + w * k
-		canvas.draw_line(Vector2(x, front_left.y), Vector2(x, front_left.y - height), band, 5.0)
-		var back := at(Vector2(r.position.x + r.size.x * k, r.position.y)) - Vector2(0, height)
-		canvas.draw_line(Vector2(x, front_left.y - height), back, band, 5.0)
-	var lock := Vector2(front_left.x + w / 2, seam + 2)
-	_poly(canvas, PackedVector2Array([lock + Vector2(-6, -4), lock + Vector2(6, -4), lock + Vector2(6, 8),
-		lock + Vector2(-6, 8)]), lock_color, 1.5)
-	if highlight == id:
-		var outline := PackedVector2Array([front_left, front_right, front_right - Vector2(0, height),
-			at(r.end - Vector2(0, r.size.y)) - Vector2(0, height),
-			at(r.position) - Vector2(0, height), front_left - Vector2(0, height), front_left])
+## The Kingdom Bank (2026-10-25, new art: it was a chest): a stone strongroom
+## with a gabled slate roof, a teller's window behind an iron grille on the
+## left, a round iron vault door on the right and a gold coin on a hanging
+## sign. Nothing like the Armory's timber pavilion: this one is the Kingdom's,
+## the Armory is the account's. The whole building glows while the character
+## stands at it.
+func _draw_kingdom_bank(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.kingdom_bank)
+	_block(canvas, r, BANK_HEIGHT, style.keep_light, style.keep_stone)
+	var fl := at(Vector2(r.position.x, r.end.y))
+	var fr := at(r.end)
+	var w := fr.x - fl.x
+	var up := Vector2(0, -BANK_HEIGHT)
+	# Stone courses on the front.
+	for k in range(1, 6):
+		var y := fl.y - BANK_HEIGHT * k / 6.0
+		canvas.draw_line(Vector2(fl.x, y), Vector2(fr.x, y), Color(style.ink, 0.28), 1.5)
+	# A gable of slate over the front, and a cornice under it.
+	var peak := Vector2((fl.x + fr.x) / 2.0, fl.y - BANK_HEIGHT - BANK_GABLE)
+	_poly(canvas, PackedVector2Array([fl + up - Vector2(6, 0), fr + up + Vector2(6, 0), peak]), style.keep_stone.darkened(0.45))
+	_poly(canvas, PackedVector2Array([fl + up - Vector2(6, 0), fr + up + Vector2(6, 0), fr + up + Vector2(6, 8),
+		fl + up + Vector2(-6, 8)]), style.keep_stone.darkened(0.25))
+	# Two pale columns at the corners.
+	for x in [fl.x + 6.0, fr.x - 6.0]:
+		canvas.draw_line(Vector2(x, fl.y), Vector2(x, fl.y + up.y), style.ink, 11.0)
+		canvas.draw_line(Vector2(x, fl.y), Vector2(x, fl.y + up.y), style.bone.darkened(0.1), 8.0)
+	# The teller's window: an arch of dark with an iron grille, a ledge below.
+	var win := Rect2(Vector2(fl.x + w * 0.14, fl.y - 56.0), Vector2(w * 0.3, 38.0))
+	_poly(canvas, _rect(win), style.ink.lightened(0.05), 2.0)
+	var x := win.position.x + 5.0
+	while x < win.end.x:
+		canvas.draw_line(Vector2(x, win.position.y), Vector2(x, win.end.y), style.iron, 2.5)
+		x += 8.0
+	canvas.draw_line(Vector2(win.position.x, win.position.y + 14.0), Vector2(win.end.x, win.position.y + 14.0), style.iron, 2.5)
+	_poly(canvas, _rect(Rect2(win.position + Vector2(-4, win.size.y), Vector2(win.size.x + 8, 6))), style.wood_light, 1.5)
+	# The vault door: a round iron door with a gold ring, three spokes and a hub.
+	var door := Vector2(fl.x + w * 0.74, fl.y - 36.0)
+	canvas.draw_circle(door, 25.0, style.ink)
+	canvas.draw_circle(door, 22.0, style.iron.lightened(0.15))
+	canvas.draw_arc(door, 17.0, 0.0, TAU, 24, style.grace, 3.0)
+	for k in 3:
+		var dir := Vector2.from_angle(k * TAU / 3.0 - PI / 2.0)
+		canvas.draw_line(door, door + dir * 15.0, style.iron.darkened(0.35), 3.0)
+	canvas.draw_circle(door, 6.0, style.grace)
+	canvas.draw_arc(door, 6.0, 0.0, TAU, 12, style.ink, 1.5)
+	# The sign: a gold coin on a hanging board.
+	var sign_c := Vector2((fl.x + fr.x) / 2.0, fl.y - BANK_HEIGHT - 8.0)
+	_poly(canvas, _rect(Rect2(sign_c + Vector2(-17, -6), Vector2(34, 22))), style.wood_dark, 1.5)
+	canvas.draw_circle(sign_c + Vector2(0, 5), 8.0, style.grace)
+	canvas.draw_arc(sign_c + Vector2(0, 5), 8.0, 0.0, TAU, 14, style.ink, 1.5)
+	canvas.draw_line(sign_c + Vector2(0, 0), sign_c + Vector2(0, 10), style.ink, 1.5)
+	if highlight == &"kingdom_bank":
+		var outline := PackedVector2Array([fl, fr, fr + up, peak, fl + up, fl])
 		canvas.draw_polyline(outline, style.grace, 2.5)
 
 
