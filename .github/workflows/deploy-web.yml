@@ -12,10 +12,12 @@ permissions:
   pages: write
   id-token: write
 
-# One deploy at a time; a newer push replaces a queued one.
+# One run at a time. A run in progress is never cancelled (a build takes about
+# 10 minutes); a newer push replaces only the run still waiting, so the latest
+# main always ends up deployed.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   GODOT_VERSION: 4.7.1
@@ -24,11 +26,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Cache Godot
         id: cache-godot
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/godot
@@ -68,7 +70,7 @@ jobs:
           test -f build/web/index.wasm
           ~/godot/godot --headless --path . --script res://tools/check_web_export.gd
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: build/web
 
