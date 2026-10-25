@@ -102,9 +102,9 @@ func defense_sound(defense_id: StringName, parry: bool) -> StringName:
 
 
 ## The cry of a fighter of race `race_id` (&"" = human) hurt by a hit of
-## `poise`: only heavy hits and up make one.
+## `poise`: only Super and Ultimate hits make one.
 func pain_sound(race_id: StringName, poise: int) -> StringName:
-	if poise < ActionData.Poise.HEAVY:
+	if poise < ActionData.Poise.SUPER:
 		return &""
 	return StringName("pain_" + _voice_of(race_id))
 
