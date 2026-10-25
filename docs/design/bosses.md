@@ -1,6 +1,6 @@
 # Bosses
 
-The monster at the end of a dungeon. Built 2026-10-25 for both dungeons: the Crypt's three goblin bosses and the Graveyard's three skeleton bosses, one of them drawn for the boss room off the chest room of a level 4 dungeon. Numbers are **Proposed** (Claude's picks, to tweak); the generators that write the data are `tools/gen_goblin_bosses.py` and `tools/gen_skeleton_bosses.py`.
+The monster at the end of a dungeon. Built 2026-10-25 for both dungeons: the Crypt's three goblin bosses and the Graveyard's three skeleton bosses, one of them drawn (per seed) as the final encounter of every level 4 dungeon, guarding the chests in the chest room. Numbers are **Proposed** (Claude's picks, to tweak); the generators that write the data are `tools/gen_goblin_bosses.py` and `tools/gen_skeleton_bosses.py`.
 
 ## The design rule
 

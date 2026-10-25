@@ -326,7 +326,7 @@ static func describe(theme: DungeonTheme, number: int) -> String:
 	if lvl.gates > 0:
 		lines.append("%d gate%s to open." % [lvl.gates, "s" if lvl.gates > 1 else ""])
 	if lvl.boss_room:
-		lines.append("An optional boss room beyond the chest room.")
+		lines.append("A boss guards the chests at the end.")
 	lines.append("Locked rooms shut behind you until their enemies fall; spikes hurt.")
 	return "\n".join(lines)
 
