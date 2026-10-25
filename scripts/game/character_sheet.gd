@@ -17,6 +17,10 @@ var appearance := Appearance.new()
 var level := 1
 ## Experience held toward the next level (docs/design/experience.md).
 var xp := 0
+## When this character was last changed on a device or an account (seconds since
+## 1970), written by CharacterRoster.save; 0 for a save from before. It lets the
+## sign-in to the game server tell which copy of a character is the newer one.
+var saved_at := 0
 ## The highest level whose stat points and Skill offers were handled on the
 ## level-up pages. XP raises `level` as it fills, so a level earned in a
 ## dungeon waits (`levels_to_pick`) until the player has picked its points
@@ -384,7 +388,7 @@ func gain_xp(amount: int, rules: StatRules, config: XpConfig) -> int:
 ## `inline_worn`: gear with gems is written whole instead of pointing into
 ## `owned` (a character sent as text has no owned list).
 func to_dict(inline_worn := false) -> Dictionary:
-	return {
+	var out := {
 		"name": name,
 		"appearance": appearance.to_dict(),
 		"level": level,
@@ -406,6 +410,9 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"archetype": String(archetype),
 		"owned": owned.map(func(item: Resource): return GearInstance.to_entry(item)),
 	}
+	if saved_at > 0:
+		out["saved_at"] = saved_at
+	return out
 
 
 static func from_dict(d: Dictionary) -> CharacterSheet:
@@ -415,6 +422,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	c.appearance = Appearance.from_dict(look if look is Dictionary else {}, RIG.skin_tones.size())
 	c.level = int(d.get("level", 1))
 	c.xp = maxi(int(d.get("xp", 0)), 0)
+	c.saved_at = maxi(int(d.get("saved_at", 0)), 0)
 	# A save from before levels were earned has all its levels picked.
 	c.picked_level = clampi(int(d.get("picked_level", c.level)), 1, maxi(c.level, 1))
 	if c.picked_level == c.level:
@@ -464,6 +472,7 @@ func to_code() -> String:
 	d.erase("offer_level")
 	d.erase("offers")
 	d.erase("owned")
+	d.erase("saved_at")
 	return JSON.stringify(d)
 
 
