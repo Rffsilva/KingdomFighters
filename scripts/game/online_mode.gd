@@ -30,6 +30,9 @@ static var notice := ""
 ## dropped network): {slot, kingdom, tries}. The next visit goes straight back
 ## in, trying again for a while.
 static var rejoin := {}
+## Set by a dungeon the party leaves: {link, code, account, kingdom, slot}.
+## The next visit puts the courtyard of the same room back at once.
+static var resume := {}
 const REJOIN_TRIES := 8
 
 enum Screen { START, WAITING, KINGDOMS }
@@ -69,6 +72,8 @@ var _enter_button: Button
 var _no_characters: Label
 ## Going back into a Kingdom after the connection dropped (see `rejoin`).
 var _rejoining := false
+## The room came back from a dungeon (see `resume`).
+var _resumed := false
 
 
 func _ready() -> void:
@@ -80,16 +85,20 @@ func _ready() -> void:
 		server_url = ServerEndpoint.url()
 		vault = VaultSync.service()
 	_accounts = server_url != ""
-	transport = ServerEndpoint.make_transport(server_url)
-	transport.hosting.connect(_on_hosting)
-	transport.connected.connect(_on_connected)
-	transport.failed.connect(_fail)
+	if resume.is_empty():
+		transport = ServerEndpoint.make_transport(server_url)
+		transport.hosting.connect(_on_hosting)
+		transport.connected.connect(_on_connected)
+		transport.failed.connect(_fail)
 	_roster = CharacterRoster.new(Yard.roster_path)
 	_roster.load_saved()
 	for k in _roster.slots.size():
 		if _roster.slots[k] and slot < 0:
 			slot = k
 	_build_ui()
+	if not resume.is_empty():
+		_resume_room()
+		return
 	if _accounts:
 		if not rejoin.is_empty() and _start_rejoin():
 			return
@@ -411,6 +420,21 @@ func _physics_process(_delta: float) -> void:
 		transport.poll()
 
 
+## Back from a dungeon: the same room, with its open link.
+func _resume_room() -> void:
+	var back := resume
+	resume = {}
+	link = back.link
+	transport = link.transport
+	slot = int(back.slot)
+	_accounts = bool(back.account)
+	if _accounts:
+		_kingdom = back.kingdom
+		_kingdoms.token = AccountSession.saved_token(server_url)
+	_resumed = true
+	_enter(str(back.code))
+
+
 ## In: the courtyard takes over with the open link.
 func _enter(code: String) -> void:
 	_inside = true
@@ -421,6 +445,7 @@ func _enter(code: String) -> void:
 		link.ended.disconnect(_fail)
 	CharactersScreen.courtyard_slot = slot
 	var yard := Yard.new()
+	yard.resumed = _resumed
 	yard.link = link
 	yard.room_code = code
 	if _accounts:

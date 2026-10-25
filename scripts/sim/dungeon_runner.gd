@@ -96,6 +96,50 @@ func _init(dungeon: DungeonMap, dungeon_theme: DungeonTheme, game_sim: CombatSim
 	_sync_doors()
 
 
+## Everything the runner keeps that the sim doesn't, for rollback netcode
+## (DungeonGame saves it with the sim's state). The chests (`chest_opened`,
+## `chest_xp`) are left out: opening one is a menu of its own player and never
+## changes the sim, so a rollback must not undo it.
+func save() -> Dictionary:
+	var room_states: Array[Dictionary] = []
+	for r in rooms:
+		room_states.append({"entered": r.entered, "locked": r.locked, "cleared": r.cleared,
+			"monsters": r.monsters.duplicate()})
+	return {"rooms": room_states, "finished": finished, "failed": failed, "gates": gates.duplicate(),
+		"switched": switched.duplicate(), "kill_xp": kill_xp.duplicate(), "kills": kills,
+		"spawn_of": _spawn_of.duplicate(), "counted": _counted.duplicate(),
+		"reinforcements": _reinforcements.duplicate(), "called": _called, "spiked_at": _spiked_at.duplicate()}
+
+
+func load(state: Dictionary) -> void:
+	for i in rooms.size():
+		var saved: Dictionary = state.rooms[i]
+		rooms[i].entered = saved.entered
+		rooms[i].locked = saved.locked
+		rooms[i].cleared = saved.cleared
+		rooms[i].monsters.assign(saved.monsters)
+	finished = state.finished
+	failed = state.failed
+	gates = state.gates.duplicate()
+	switched = state.switched.duplicate()
+	kill_xp.assign(state.kill_xp)
+	kills = state.kills
+	_spawn_of = state.spawn_of.duplicate()
+	_counted = state.counted.duplicate()
+	_reinforcements.assign(state.reinforcements)
+	_called = state.called
+	_spiked_at = state.spiked_at.duplicate()
+	events.clear()
+
+
+## A number that is the same everywhere when the runner's state is.
+func checksum() -> int:
+	var parts: Array[String] = []
+	for r in rooms:
+		parts.append("%s%s%s%s" % [r.entered, r.locked, r.cleared, r.monsters])
+	return ("%s|%s|%s|%s|%s|%d|%d|%s" % [parts, finished, failed, gates, switched, kills, _called, kill_xp]).hash()
+
+
 ## The monsters of spawn `index` come into the room, asleep until it is entered.
 func _spawn(index: int) -> void:
 	var s: Dictionary = map.spawns[index]

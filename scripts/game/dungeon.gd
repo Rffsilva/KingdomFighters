@@ -9,10 +9,13 @@ extends Node2D
 ## breaks it: its gear, jewels, gems and gold go to the account chest and it
 ## gives XP of its own (ChestReveal). Esc opens the menu (Resume, Controls,
 ## Leave the dungeon); after a clear or a defeat, Use goes back up to the gate
-## hall, or to the Level up pages when the XP earned levels. Solo for now:
-## the camera follows the character and scrolls both ways
-## (ArenaView.scroll_vertical).
-## Not built yet: Online co-op and the minimap.
+## hall, or to the Level up pages when the XP earned levels. The camera follows
+## the character and scrolls both ways (ArenaView.scroll_vertical).
+## Online co-op (the run has an `online` OnlineDescent): the party plays one
+## game on rollback netcode, this player's fighter is `me`, the camera follows
+## a teammate once this one is down, and going up puts the Online courtyard
+## back with the same room (OnlineMode.resume). Chests, gold and XP are each
+## player's own.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
@@ -21,6 +24,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 ## A gate farther than this from the player opened out of sight (pixels).
 const GATE_NEAR_PX := 700
 const COURTYARD := "res://scenes/courtyard.tscn"
+const ONLINE := "res://scenes/online.tscn"
 const CHARACTERS := "res://scenes/characters.tscn"
 const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
@@ -46,6 +50,8 @@ static var account_path := ""
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 
 var run: DungeonRun
+## This player's fighter (their place in the party).
+var me := 0
 var map: DungeonMap
 var sim: CombatSim
 var runner: DungeonRunner
@@ -110,7 +116,8 @@ func _ready() -> void:
 	touch.bindings = bindings
 	touch.menu_pressed.connect(_back)
 	add_child(touch)
-	menu = CourtyardMenu.new(bindings, "Leave the dungeon", true)
+	# The party plays on behind the menu: an online descent never pauses.
+	menu = CourtyardMenu.new(bindings, "Leave the dungeon", run.online == null)
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_go_up)
 	add_child(menu)
@@ -128,27 +135,36 @@ func _ready() -> void:
 
 ## The sim, the runner and the view for the run.
 func build() -> void:
-	map = run.make_map()
-	var config: SimConfig = CONFIG.duplicate()
-	config.walls = map.wall_rects()
-	config.arena_half_width = map.half_size_px().x
-	config.arena_half_height = map.half_size_px().y
-	sim = CombatSim.new(config, run.seed_value)
-	var player := character.to_preset(CATALOG.presets, BASE)
-	# A fallen character stays down: the run is over.
-	player.refill_on_ko = false
-	var index := sim.add_fighter(player, map.tile_to_px(map.start_tiles[0]), 2)
-	var players: Array[int] = [index]
-	runner = DungeonRunner.new(map, run.theme, sim, players)
+	if run.online:
+		me = run.online.side
+		map = run.online.game.map
+		sim = run.online.game.sim
+		runner = run.online.game.runner
+		view.hud_fighter = me
+		touch.fighter = me
+		run.online.link.ended.connect(_on_link_ended)
+	else:
+		map = run.make_map()
+		var config: SimConfig = CONFIG.duplicate()
+		config.walls = map.wall_rects()
+		config.arena_half_width = map.half_size_px().x
+		config.arena_half_height = map.half_size_px().y
+		sim = CombatSim.new(config, run.seed_value)
+		var player := character.to_preset(CATALOG.presets, BASE)
+		# A fallen character stays down: the run is over.
+		player.refill_on_ko = false
+		var index := sim.add_fighter(player, map.tile_to_px(map.start_tiles[0]), 2)
+		var players: Array[int] = [index]
+		runner = DungeonRunner.new(map, run.theme, sim, players)
+		runner.mode = run.mode
 	minimap = DungeonMinimap.new(map)
-	runner.mode = run.mode
 	view.sim = sim
 	view.bounds = Rect2i(map.origin_px(), map.size * map.tile_size)
 	painter = DungeonPainter.new(map, STYLE, view, sim, run.theme.id)
 	painter.runner = runner
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
-	view.center_on(sim.fighters[0].pos)
+	view.center_on(sim.fighters[me].pos)
 	touch.sim = sim
 	view.clear_popups()
 	_say("%s, level %d. Reach the chest room." % [run.theme.name, run.level])
@@ -158,7 +174,7 @@ func _physics_process(_delta: float) -> void:
 	if sim == null:
 		return
 	var state := bindings.poll()
-	if reveal.visible:
+	if reveal.visible and run.online == null:
 		return
 	if outcome != "":
 		outcome_ticks += 1
@@ -166,12 +182,16 @@ func _physics_process(_delta: float) -> void:
 		var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
 		if use and outcome_ticks > END_DELAY_TICKS and _use_after_end():
 			return
-	runner.step()
-	sim.step([bindings.sim_input(state)] as Array[SimInput])
+	if run.online:
+		if not _online_tick(state):
+			return
+	else:
+		runner.step()
+		sim.step([bindings.sim_input(state)] as Array[SimInput])
+		view.on_step(sim.events)
 	minimap.explore(_player_tile())
 	_read_events()
-	view.on_step(sim.events)
-	view.center_on(sim.fighters[0].pos, CAMERA_FOLLOW)
+	view.center_on(sim.fighters[_followed()].pos, CAMERA_FOLLOW)
 	if message_ticks > 0:
 		message_ticks -= 1
 	if outcome == "":
@@ -180,6 +200,42 @@ func _physics_process(_delta: float) -> void:
 		elif runner.failed:
 			_finish("fell")
 	_overlay.queue_redraw()
+
+
+## The online tick: the room's link stays alive, the session plays the party's
+## game. Returns whether the game advanced (a waiting game shows the same
+## picture). A game that went out of step ends the run.
+func _online_tick(state: Dictionary) -> bool:
+	var online := run.online
+	online.link.poll()
+	if outcome == "lost":
+		return true
+	online.link.idle_tick()
+	# The party goes on behind a menu: the character just stands.
+	var typed := 0 if reveal.visible or menu.is_open() else NetInput.pack(bindings.sim_input(state))
+	var advanced := online.step(typed)
+	if online.desynced() and outcome == "":
+		_finish("lost")
+	if advanced:
+		view.on_step(sim.events)
+	return true
+
+
+## The fighter the camera follows: this player's, or a teammate who still
+## stands once this one is down.
+func _followed() -> int:
+	if sim.fighters[me].status != FighterState.Status.KO:
+		return me
+	for p in runner.players:
+		if sim.fighters[p].status != FighterState.Status.KO:
+			return p
+	return me
+
+
+func _on_link_ended(reason: String) -> void:
+	OnlineMode.notice = reason
+	get_tree().paused = false
+	open_scene.call(ONLINE)
 
 
 func _read_events() -> void:
@@ -205,14 +261,17 @@ func _read_events() -> void:
 ## (so it is off screen).
 func _gate_is_far(gate: int) -> bool:
 	var at := runner.gate_rect(gate).get_center()
-	var me := Vector2i(sim.fighters[0].pos / CombatSim.UNITS_PER_PX)
-	return me.distance_squared_to(at) > GATE_NEAR_PX * GATE_NEAR_PX
+	var here := Vector2i(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
+	return here.distance_squared_to(at) > GATE_NEAR_PX * GATE_NEAR_PX
 
 
 func _finish(result: String) -> void:
 	outcome = result
 	outcome_ticks = 0
-	if result == "cleared":
+	if result == "lost":
+		view.banner = "The party's games went out of step"
+		_say("The party's games went out of step. Leave the dungeon and try again.")
+	elif result == "cleared":
 		banked = sim.gold
 		if banked > 0:
 			account.gold += banked
@@ -228,8 +287,8 @@ func _finish(result: String) -> void:
 ## by it, else leave (asking twice while the chest is unopened). Returns
 ## whether it left.
 func _use_after_end() -> bool:
-	if outcome == "cleared" and not runner.chest_opened[0]:
-		if runner.at_chest(0):
+	if outcome == "cleared" and not runner.chest_opened[me]:
+		if runner.at_chest(me):
 			_try_chest()
 			return false
 		if _leave_armed == 0:
@@ -252,21 +311,21 @@ func _try_chest() -> void:
 ## The chest opens: its loot goes to the account chest (the pieces that don't
 ## fit are sold), its XP to the character.
 func _break_chest() -> void:
-	if not runner.open_chest(0):
+	if not runner.open_chest(me):
 		return
 	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
-		run.seed_value, 0, runner.boss_room_cleared())
+		run.seed_value, me, runner.boss_room_cleared())
 	chest_result = account.receive(chest_loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	SoundPlayer.sfx(&"chest_open")
 	var levels := _bank_xp()
-	reveal.show_loot(chest_loot, chest_result, runner.chest_xp[0], levels)
+	reveal.show_loot(chest_loot, chest_result, runner.chest_xp[me], levels)
 
 
 ## Adds the XP earned since the last time to the character (kills first, the
 ## chest's later) and saves. Returns the levels it gave.
 func _bank_xp() -> int:
-	var fresh := runner.xp_of(0) - xp_banked
+	var fresh := runner.xp_of(me) - xp_banked
 	if fresh <= 0:
 		return 0
 	xp_banked += fresh
@@ -285,12 +344,28 @@ func _go_up() -> void:
 	get_tree().paused = false
 	if runner != null:
 		_bank_xp()
+	if run != null and run.online != null:
+		_go_up_online()
+		return
 	CourtyardScene.arrive_at = &"hall"
 	if character != null and character.levels_to_pick() > 0:
 		CharactersScreen.level_up_slot = CharactersScreen.courtyard_slot
 		open_scene.call(CHARACTERS)
 		return
 	open_scene.call(COURTYARD)
+
+
+## Leaves the party's game and puts the Online courtyard back, in the same
+## room, at the gate hall. The new levels wait to be picked in Kingdom mode.
+func _go_up_online() -> void:
+	var online := run.online
+	online.link.leave_descent()
+	online.link.release_listeners()
+	var back: Dictionary = online.resume.duplicate()
+	back.link = online.link
+	OnlineMode.resume = back
+	CourtyardScene.arrive_at = &"hall"
+	open_scene.call(ONLINE)
 
 
 func _say(text: String) -> void:
@@ -323,7 +398,7 @@ func _on_menu_closed() -> void:
 
 ## The tile the player stands on.
 func _player_tile() -> Vector2i:
-	var px := Vector2i(sim.fighters[0].pos / CombatSim.UNITS_PER_PX) - map.origin_px()
+	var px := Vector2i(sim.fighters[me].pos / CombatSim.UNITS_PER_PX) - map.origin_px()
 	return Vector2i(px.x / map.tile_size, px.y / map.tile_size)
 
 
@@ -335,7 +410,11 @@ func _draw_overlay() -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.75))
-	if outcome != "":
+	if run.online:
+		_draw_party_names()
+	if outcome == "lost":
+		_bubble(Vector2(640, 380), "Use: back up to the gate hall", STYLE.bone)
+	elif outcome != "":
 		var text := "Gold kept: %d" % banked if outcome == "cleared" else "Gold lost: %d" % sim.gold
 		_bubble(Vector2(640, 380), text, STYLE.grace)
 		var xp := "Experience: +%d" % xp_banked
@@ -346,8 +425,8 @@ func _draw_overlay() -> void:
 			var prompt := "Use: back up to the gate hall"
 			if character.levels_to_pick() > 0:
 				prompt = "Use: back up, and pick your new level"
-			if outcome == "cleared" and not runner.chest_opened[0]:
-				prompt = "Use by your chest to break it open" if runner.at_chest(0) else "Your chest is by the far wall"
+			if outcome == "cleared" and not runner.chest_opened[me]:
+				prompt = "Use by your chest to break it open" if runner.at_chest(me) else "Your chest is by the far wall"
 			_bubble(Vector2(640, 470), prompt, STYLE.bone)
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
@@ -361,3 +440,18 @@ func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
 	_overlay.draw_rect(rect, Color(STYLE.ink, 0.85 * alpha))
 	_overlay.draw_rect(rect, Color(STYLE.grace_dark, alpha), false, 2.0)
 	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## The party's names over their heads (this player's own is the HUD's).
+func _draw_party_names() -> void:
+	for k in run.party.size():
+		if k == me:
+			continue
+		var f := sim.fighters[k]
+		var text: String = run.party[k].name
+		if run.online.left.has(run.online.ids[k]):
+			text += " (left)"
+		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		var at := view.to_screen(f.pos) - Vector2(width / 2.0, 112.0)
+		_overlay.draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(STYLE.ink, 0.9))
+		_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
