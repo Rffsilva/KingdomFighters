@@ -128,6 +128,10 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** are the two in-world cues wanted, or is the HUD enough? Recommended: yes, the Barrier shell first, since a Wizard's shield is invisible in the world today.
 
+- [ ] **Hair and wide armor**: hair is kept out of the bare torso plus 2.5 px (`looks.clear_torso`), but it is drawn over the armor, so on the back facings long hair lies on top of capes and pauldrons instead of passing under them, and a Mohawk or topknot shows through a circlet's ring. (added 2026-10-25, hair clipping thread; design: [art-style.md](design/art-style.md#hair-and-the-body))
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** is hair lying over a cape or pauldron from behind acceptable, or should cape-wearing sets hide the lower hair? Recommended: acceptable, it reads as hair resting on the cloth.
+
 ## Balance (only when the user asks)
 - [ ] A check of the **soldiers**: the soldier armor's defense (Grunt 5, Champion 11, Elite 18), the +5% damage per level line, level 30 soldiers against a level 30 preset, and a pack of Scrap Bow archers (none was done). See [design/races.md](design/races.md#soldier-gear). (added 2026-10-25, soldier gear thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user asking

@@ -29,6 +29,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 - Rewrite the gem table (`data/gems/gem_table.tres`: every gem's values and the gold prices): `python3 tools/gen_gems.py`.
 - Score every Skill on the star chart and rewrite [docs/content/skill-charts.md](docs/content/skill-charts.md): `python3 tools/skill_chart.py`.
 - Render the sound bank, the music and the sound list (then commit `audio/`): `python3 tools/gen_audio.py` (`--sfx`, `--music [track]`, `--preview DIR` for audition sheets and spectrograms). Needs numpy, Pillow and ffmpeg with libvorbis.
+- Check the hair styles stay out of the body, and screenshot them (every style, 5 facings): `python3 tools/hair_audit.py --check`, `python3 tools/gen_lowpoly_art.py hair` (only the hair art), `xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_shots.gd -- hair sex=0 out=hair.png`.
 - After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
 - Export the web build: `godot --headless --path . --export-release "Web" build/web/index.html`. Pushes to `main` deploy it to GitHub Pages (see [docs/tech.md](docs/tech.md)).
 

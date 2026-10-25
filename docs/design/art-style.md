@@ -186,3 +186,10 @@ Not built yet: family color swaps, environment art, the defenses' cues on the fi
 ## Races
 
 A race is drawn on the human body with its own colors and head (`RaceLook`, `art/style/races.tres`): the goblins are green with brown leather, yellow eyes, tusks and long pointed ears. See [races.md](races.md#the-goblin-look).
+
+## Hair and the body
+_(2026-10-25, Ricardo: some hair styles clip with the head or the body)_ Hair is its own canvas, drawn after the body and armor, with the bare body as a holdout. Rules for every style in `tools/lowpoly/looks.py`:
+- A cap of hair keeps at least **1.7 px** over the skull on the crown (`CROWN_PAD`), or the faceted skull shows through it.
+- Hair at the front and sides ends **above the shoulders** (about 54 px high); only back hair, braids and tails hang lower, and those follow the torso's surface (`surface_y`) with the armor's 2.5 px (`ARMOR_PAD`) between.
+- `clear_torso` runs on every style (`hair_mesh`): a vertex inside the torso grown by `ARMOR_PAD` is pushed back onto the back (when behind the torso's middle) or lifted to where the torso ends.
+- `python3 tools/hair_audit.py [--check]` lists, per style, how many vertices needed it. `tools/art_shots.gd hair` renders every style in 5 facings (`sex=0|1 only=<preset> helm=none zoom=3 hairs=0:1,1:4`). Before and after: [docs/screenshots/hair/before_after.png](../screenshots/hair/before_after.png).
