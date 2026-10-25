@@ -95,6 +95,47 @@ func _run() -> void:
 	_check(after.slots[1] != null and after.slots[1].name == "Newer" and after.slots[2] == null, "and takes the newer copy")
 	sync.end()
 
+	# A device's own characters come along into an empty account, once.
+	var bob := _ask({"op": "register", "email": "b@x.com", "name": "Bob", "password": "longpassword",
+			"invite": _ask({"op": "make_access", "token": ann.token}).token})
+	var bob_id: int = bob.account.id
+	_clean("user://vault_%d" % bob_id)
+	# The device's own files belong to whoever runs this: put them back after.
+	var kept := {}
+	for path in [SavePaths.DEVICE_CHARACTERS, SavePaths.DEVICE_ACCOUNT]:
+		kept[path] = FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else null
+	var device := CharacterRoster.new(SavePaths.DEVICE_CHARACTERS)
+	device.slots[1] = CharacterSheet.new()
+	device.slots[1].name = "Device"
+	device.save()
+	var device_chest := AccountChest.new()
+	device_chest.gold = 77
+	AccountStore.save(device_chest, SavePaths.DEVICE_ACCOUNT)
+	var bob_sync := VaultSync.new()
+	root.add_child(bob_sync)
+	bob_sync.begin(url, bob.token, bob_id)
+	_check(await _until(func(): return int(_ask({"op": "vault_get", "token": bob.token}).rev) >= 1), "an empty account takes the device's characters")
+	var bob_held := _ask({"op": "vault_get", "token": bob.token})
+	_check(bob_held.roster.slots[1].name == "Device" and bob_held.chest.gold == 77, "with the chest")
+	bob_sync.end()
+	# A second device, with characters of its own, takes the account's instead.
+	_clean("user://vault_%d" % bob_id)
+	device.slots[1].name = "Other device"
+	device.save()
+	bob_sync.begin(url, bob.token, bob_id)
+	_check(await _until(func(): return FileAccess.file_exists(SavePaths.characters())), "a second device reads the account")
+	var seen := CharacterRoster.new()
+	seen.load_saved()
+	_check(seen.slots[1] != null and seen.slots[1].name == "Device", "and keeps the account's characters, not its own")
+	bob_sync.end()
+	for path in kept:
+		if kept[path] == null:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		else:
+			var file := FileAccess.open(path, FileAccess.WRITE)
+			file.store_string(kept[path])
+	_clean("user://vault_%d" % bob_id)
+
 	# No server: the mirror carries on.
 	var offline := VaultSync.new()
 	root.add_child(offline)

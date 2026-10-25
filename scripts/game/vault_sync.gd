@@ -112,6 +112,8 @@ func _on_pull(a: Dictionary) -> void:
 		_failed(a)
 		return
 	var rev := int(a.rev)
+	if rev == 0 and int(_synced.rev) == 0:
+		_adopt_device_saves()
 	var changed: bool = _hash(SavePaths.characters()) != _synced.roster or _hash(SavePaths.account()) != _synced.chest
 	_ready_to_send = true
 	if rev > int(_synced.rev):
@@ -121,6 +123,15 @@ func _on_pull(a: Dictionary) -> void:
 		_send(rev)
 	else:
 		_set_status("Your characters are kept on your account.")
+
+
+## A new account has no characters yet. The ones this device already has come
+## with the player into it (the first device to sign in to an empty account
+## brings its characters and chest; the files on the device stay as they are).
+func _adopt_device_saves() -> void:
+	for pair in [[SavePaths.DEVICE_CHARACTERS, SavePaths.characters()], [SavePaths.DEVICE_ACCOUNT, SavePaths.account()]]:
+		if FileAccess.file_exists(pair[0]) and not FileAccess.file_exists(pair[1]):
+			_write(pair[1], _read(pair[0]))
 
 
 ## Sends the files as they are, on top of revision `base` (the one the mirror
