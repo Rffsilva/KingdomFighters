@@ -13,7 +13,7 @@ signal closed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
-enum Page { BUSY, SIGN_IN, REGISTER, FORGOT, RESET, RECOVER, KEY, LIST, KINGDOM, ACCESS }
+enum Page { BUSY, SIGN_IN, REGISTER, FORGOT, RESET, RECOVER, KEY, LIST, KINGDOM, ACCESS, PASSWORD }
 
 var server_url := ""
 ## Where the sign-in is kept (tests use their own file).
@@ -46,6 +46,8 @@ var _name_edit: LineEdit
 ## The Kingdom invite code just made, and the access link just made.
 var _invite_code := ""
 var _access_link := ""
+## The account the owner asked to hand the server to, until they confirm.
+var _handing_to := -1
 
 
 func _init(url := "") -> void:
@@ -93,7 +95,7 @@ func go_back() -> void:
 	match page:
 		Page.KINGDOM:
 			_show_list()
-		Page.ACCESS:
+		Page.ACCESS, Page.PASSWORD:
 			_show_list()
 		Page.REGISTER, Page.FORGOT:
 			_show_sign_in()
@@ -489,6 +491,7 @@ func _list_page(kingdoms: Array) -> void:
 	_button("Join a Kingdom", _join_typed)
 	if account.get("owner", false):
 		_button("Access to the test (owner)", _show_access)
+	_button("Change my password", _show_password)
 	_button("Sign out", _sign_out)
 	_button("Back", func(): closed.emit())
 	_focus_first()
@@ -511,6 +514,39 @@ func _create() -> void:
 	_request({"op": "create_kingdom", "name": text}, func(a: Dictionary):
 		notice = ("%s is yours." % text) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
 		_show_list())
+
+
+# --- Change the password ---
+
+func _show_password() -> void:
+	page = Page.PASSWORD
+	_fields.clear()
+	_clear("Change my password")
+	_field("old", "Current password", true)
+	_field("password", "New password (8 or more characters)", true)
+	_field("again", "The new password again", true)
+	_button("Change the password", _change_password)
+	_button("Back", _show_list)
+	_focus_first()
+
+
+func _change_password() -> void:
+	if _fields.password.text != _fields.again.text:
+		notice = "The two new passwords are not the same."
+		_show_password()
+		return
+	var old: String = _fields.old.text
+	var new: String = _fields.password.text
+	_busy("Changing the password...")
+	_request({"op": "change_password", "old": old, "new": new}, func(a: Dictionary):
+		if a.get("ok", false):
+			token = str(a.token)
+			AccountSession.save_token(server_url, token, session_path)
+			notice = "Your password is changed. You are signed out on your other devices."
+			_show_list()
+		else:
+			notice = AccountSession.error_text(str(a.get("error", "")))
+			_show_password())
 
 
 # --- Access to the test (the server owner) ---
@@ -556,9 +592,15 @@ func _access_page(links: Array, accounts: Array) -> void:
 		text.text = "%s  %s%s" % [entry.name, entry.email, "  (disabled)" if entry.disabled else ""]
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text)
-		if not entry.owner and not entry.disabled:
+		if entry.disabled:
+			var back := _button("Enable", func(): _enable(entry), row)
+			back.custom_minimum_size = Vector2(100, 36)
+		elif not entry.owner:
 			var off := _button("Disable", func(): _disable(entry), row)
 			off.custom_minimum_size = Vector2(100, 36)
+			var sure: bool = _handing_to == int(entry.id)
+			var give := _button("Press again to hand over" if sure else "Make owner", func(): _hand_over(entry), row)
+			give.custom_minimum_size = Vector2(sure and 240 or 130, 36)
 	_button("Back", _show_list)
 	_focus_first()
 
@@ -581,6 +623,30 @@ func _disable(entry: Dictionary) -> void:
 	_request({"op": "disable", "account": int(entry.id)}, func(a: Dictionary):
 		notice = ("%s is disabled." % entry.name) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
 		_show_access())
+
+
+func _enable(entry: Dictionary) -> void:
+	_request({"op": "enable", "account": int(entry.id)}, func(a: Dictionary):
+		notice = ("%s is enabled again." % entry.name) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+		_show_access())
+
+
+## The first press asks to be sure; the second gives the server away.
+func _hand_over(entry: Dictionary) -> void:
+	if _handing_to != int(entry.id):
+		_handing_to = int(entry.id)
+		notice = "Press again to make %s the owner of the server. You stop being the owner." % entry.name
+		_show_access()
+		return
+	_handing_to = -1
+	_request({"op": "hand_over", "account": int(entry.id)}, func(a: Dictionary):
+		if a.get("ok", false):
+			account["owner"] = false
+			notice = "%s is the owner now." % entry.name
+			_show_list()
+		else:
+			notice = AccountSession.error_text(str(a.get("error", "")))
+			_show_access())
 
 
 # --- A Kingdom ---

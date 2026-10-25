@@ -358,4 +358,22 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			account_disabled.emit(target_id)
 			_save()
 			return {"ok": true}
+		"enable":
+			if not account.owner:
+				return fail("forbidden")
+			var back_id := int(op.get("account", 0))
+			if not accounts.accounts.has(back_id):
+				return fail("forbidden")
+			accounts.enable(back_id)
+			_save()
+			return {"ok": true}
+		"hand_over":
+			if not account.owner:
+				return fail("forbidden")
+			var next_id := int(op.get("account", 0))
+			if next_id == id or not accounts.accounts.has(next_id):
+				return fail("forbidden")
+			accounts.hand_over(id, next_id)
+			_save()
+			return {"ok": true}
 	return fail("unknown_op")

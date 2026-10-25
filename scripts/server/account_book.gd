@@ -92,6 +92,20 @@ func close_session(token: String) -> void:
 	sessions.erase(token)
 
 
+func enable(account_id: int) -> void:
+	if accounts.has(account_id):
+		accounts[account_id].disabled = false
+
+
+## The server's ownership goes from one account to another (the old owner
+## becomes an ordinary account).
+func hand_over(from_id: int, to_id: int) -> void:
+	if accounts.has(from_id) and accounts.has(to_id):
+		accounts[from_id].owner = false
+		accounts[to_id].owner = true
+		accounts[to_id].disabled = false
+
+
 func disable(account_id: int) -> void:
 	if not accounts.has(account_id):
 		return
