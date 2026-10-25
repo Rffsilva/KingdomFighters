@@ -37,6 +37,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_poise(config, heading))
 	parts.append(_buffs(heading))
 	parts.append(_gems(heading))
+	parts.append(_gear_levels(heading))
 	return "\n\n".join(parts)
 
 
@@ -262,3 +263,21 @@ static func _gems(h: Color) -> String:
 	text += "[/table]\n\n"
 	text += """[b]Add[/b] is a flat amount and [b]Increase[/b] a percentage, so Add Health is a number of Health and Increase attack speed a percent."""
 	return text
+
+
+## Gear levels: what a level is worth and the jewels' ladder, from the jewel table.
+static func _gear_levels(h: Color) -> String:
+	var t: JewelTable = GearLevels.TABLE
+	var chaos_from := t.extra_jewels_from_level
+	return _section("Gear levels and jewels", h) + """A piece of gear goes from +0 to +%d. Each [b]gear level[/b] Increases everything the piece gives by %d%%: a weapon's damage and the heals of its Skills, an armor piece's defense, Barrier, Glancing Blows, Health and regeneration (+%d is %d%%). The Gemsmith raises it with [b]jewels[/b] from the chests, one per level:
+[b]Jewel of Power[/b]: +1 to +%d, always works.
+[b]Jewel of Chance[/b]: +%d to +%d, works %d%% of the time; a failure sends the piece back to +%d (a +%d piece stays +%d).
+[b]Jewel of Chaos[/b]: +%d to +%d, works %d%% of the time; a failure [b]destroys the piece and its gems[/b]. Add more jewels of any kind to raise the chance (Power +%d%%, Chance +%d%%, Chaos +%d%% each), up to %d%%.
+The jewel is spent whether it works or not. From +%d the piece's colors are at their most intense, from +%d a shine crosses it and from +%d it glows; its gems are locked from +%d.""" % [
+		t.max_level, t.percent_per_level, t.max_level, t.level_percent(t.max_level),
+		t.intensity_until_level,
+		t.intensity_until_level + 1, chaos_from - 1, t.success_percent[t.intensity_until_level], t.fail_to[t.intensity_until_level],
+		t.intensity_until_level, t.intensity_until_level,
+		chaos_from, t.max_level, t.success_percent[chaos_from - 1],
+		t.extra_jewel_percent[0], t.extra_jewel_percent[1], t.extra_jewel_percent[2], t.max_success_percent,
+		t.intensity_until_level, t.shine_from_level, t.glow_from_level, GearGems.TABLE.lock_level]
