@@ -79,7 +79,7 @@ func _test_baseline_numbers() -> void:
 	_check(_same(CONFIG.tier_row(1), [75, 25, 0, 0]), "level 1 tier odds")
 	_check(_same(CONFIG.tier_row(4), [0, 15, 50, 35]), "level 4 tier odds")
 	_check(_same(CONFIG.tier_row(9), CONFIG.tier_row(4)), "a deeper level uses the last row")
-	_check(CONFIG.account_capacity == 60, "the account chest holds 60 pieces")
+	_check(CONFIG.armory_capacity == 150, "the Armory holds 150 pieces")
 	for e in POOL.entries:
 		for w in e.weapons:
 			_check(w.tier >= 1 and w.tier <= 4, "%s has a tier" % w.id)
@@ -284,7 +284,7 @@ func _test_account_chest_stores_and_stacks() -> void:
 
 func _test_overflow_becomes_gold() -> void:
 	var chest := AccountChest.new()
-	for i in 59:
+	for i in CONFIG.armory_capacity - 1:
 		chest.pieces.append(LootItem.new(POOL.entries[0].weapons[0], 0, &"barbarian"))
 	var loot := ChestLoot.new()
 	var tier4: WeaponData = POOL.entries[0].weapons.filter(func(w): return w.tier == 4)[0]
@@ -292,7 +292,7 @@ func _test_overflow_becomes_gold() -> void:
 	loot.gear.append(LootItem.new(tier4, 2, &"barbarian"))
 	loot.gold = 100
 	var result := chest.receive(loot, CONFIG)
-	_check(chest.pieces.size() == 60 and result["stored"].size() == 1 and result["sold"].size() == 1, "one fits, one is sold")
+	_check(chest.pieces.size() == CONFIG.armory_capacity and result["stored"].size() == 1 and result["sold"].size() == 1, "one fits, one is sold")
 	_check(result["gold"] == 100 + 25 * 4 * 4, "a tier 4 Rare is sold for 400")
 	_check(CONFIG.sale_value(1, 0) == 25 and CONFIG.sale_value(2, 1) == 100 and CONFIG.sale_value(3, 2) == 300, "25 x tier x rarity")
 	var again := chest.receive(loot, CONFIG)
@@ -303,6 +303,6 @@ func _test_overflow_becomes_gold() -> void:
 func _test_nearly_full_warning() -> void:
 	var chest := AccountChest.new()
 	_check(not chest.is_nearly_full(CONFIG), "an empty chest doesn't warn")
-	for i in 58:
+	for i in CONFIG.armory_capacity - 2:
 		chest.pieces.append(LootItem.new(POOL.entries[0].weapons[0], 0, &"barbarian"))
 	_check(chest.free_slots(CONFIG) == 2 and chest.is_nearly_full(CONFIG), "fewer than 3 free warns")

@@ -3,7 +3,7 @@ extends "res://scripts/game/gem_smith.gd"
 ## east of the Gemsmith: he raises gear levels with jewels from the account's
 ## pouch (docs/design/equipment-and-loot.md, Gear tiers, rarity and gear
 ## level). One page, built on the Gemsmith's menu: every piece (the
-## character's and the account chest's); picking one shows the jewel its next
+## character's worn pieces and the Armory's); picking one shows the jewel its next
 ## gear level takes, the chance and what a failure does; from +10 more jewels
 ## of any kind can be added to raise the chance, and a try that can fail asks
 ## for a second press. Pieces and jewels are icon tiles (see the Gemsmith).
@@ -55,7 +55,7 @@ func _hint() -> String:
 		JEWELS.fail_to[JEWELS.intensity_until_level], JEWELS.max_level]
 
 
-## Every piece: the character's, then the account chest's.
+## Every piece: the character's worn ones, then the Armory's.
 func all_pieces() -> Array:
 	var out: Array = []
 	out.append_array(sheet.owned)

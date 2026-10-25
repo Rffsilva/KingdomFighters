@@ -1,14 +1,13 @@
 extends Control
 ## The Gemsmith, the NPC at the castle courtyard's counter: a menu over the
-## courtyard with three tabs, paid in the account's gold (docs/design/
+## courtyard with two tabs, paid in the account's gold (docs/design/
 ## equipment-and-loot.md, Gems and Crafting).
-## Gear: the pieces with gem slots (the character's and the account chest's);
+## Gear: the pieces with gem slots (the character's worn ones and the Armory's);
 ## picking one lists the gems in the pouch to Enchant it with, and Prime
 ## (destroy all its gems, open its slots) and Salvage (break the piece, keep
 ## its gems). From +10 the gems are locked: Salvage still works, with a
 ## warning. Gems: the pouch; 3 gems of one kind and size combine into 1 of the
-## next size. Chest: take a piece from the account chest to the character, store
-## one back.
+## next size.
 ## Every change is saved at once. Pieces, gems and jewels are icon tiles (ItemTile,
 ## docs/design/item-icons.md): the focused one's name and numbers show under
 ## the lists, a gem's count is on its tile. Gear levels are the Celestial
@@ -37,7 +36,7 @@ const FILTER_NAMES := ["All", "Weapons", "Armor", "Worn"]
 const BAR_FROM := 12
 const GEM_COLUMNS := 6
 
-enum Tab { GEAR, GEMS, CHEST }
+enum Tab { GEAR, GEMS }
 enum Place { CHARACTER, ACCOUNT }
 ## How the long piece lists are ordered and which pieces they show.
 enum Sort { DEFAULT, TIER, RARITY, GEAR_LEVEL, NAME }
@@ -50,7 +49,7 @@ var sheet: CharacterSheet
 var account := AccountChest.new()
 var shop: GemWorkshop
 var tab := Tab.GEAR
-## The piece picked on the Gear tab (a LootItem in the account chest, or the
+## The piece picked on the Gear tab (a LootItem in the Armory, or the
 ## character's own copy), and the action waiting for a second press.
 var selected = null
 var pending := ""
@@ -146,6 +145,8 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	slot = at
 	sheet = roster.slots[at]
 	account = AccountStore.load_saved(account_path)
+	if account.tuck_spares(sheet) > 0:
+		_save()
 	_make_shops()
 	selected = null
 	pending = ""
@@ -156,7 +157,7 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 
 ## The menu's tabs, in order (Tab).
 func tab_names() -> Array:
-	return ["Gear", "Gems", "Chest"]
+	return ["Gear", "Gems"]
 
 
 ## The rules the menu works with, on the account just loaded.
@@ -247,7 +248,7 @@ func _fill_tab() -> Button:
 			return first
 		Tab.GEMS:
 			return _gems_list()
-	return _chest_list()
+	return null
 
 
 func _hint() -> String:
@@ -256,12 +257,12 @@ func _hint() -> String:
 			return "Pick a piece with gem slots. Normal gear has none; Uncommon has 1 and Rare has 3."
 		Tab.GEMS:
 			return "3 gems of one kind and size make 1 of the next size. A gem takes one slot whatever its size."
-	return "Gear comes from the chests at the end of dungeons. Open them by the chest in the dungeon's last room."
+	return ""
 
 
 # --- Gear ---
 
-## Every piece with gem slots: the character's, then the account chest's.
+## Every piece with gem slots: the character's worn ones, then the Armory's.
 func pieces() -> Array:
 	var out: Array = []
 	for item in sheet.owned:
@@ -310,7 +311,7 @@ func _gear_list() -> Button:
 
 
 func _where(piece) -> String:
-	return "In the account chest." if place_of(piece) == Place.ACCOUNT else "Owned by %s." % sheet.name
+	return "In the Armory." if place_of(piece) == Place.ACCOUNT else "Owned by %s." % sheet.name
 
 
 ## A grid of `list`'s pieces as tiles under `parent`: `text` makes each one's
@@ -658,57 +659,6 @@ func combine(code: int) -> GemWorkshop.Result:
 	if visible:
 		_refresh(false)
 	return r
-
-
-# --- Chest ---
-
-func _chest_list() -> Button:
-	_small(_list, "The account chest holds %d of %d pieces. Press a piece to take it:" % [account.pieces.size(),
-		CHEST_CONFIG.account_capacity])
-	var taking := func(piece): return "Take  %s\n%s" % [piece_title(piece), slot_text(piece)]
-	var first := _piece_grid(_list, account.pieces, taking, func(piece): take(piece))
-	_small(_detail, "%s's gear. Press a piece to store it:" % sheet.name)
-	if sheet.owned.is_empty():
-		_small(_detail, "Nothing owned yet.")
-	var storing := func(item): return "Store  %s%s\n%s" % [piece_title(item), "   (worn)" if is_worn(item) else "", slot_text(item)]
-	var owned := _piece_grid(_detail, sheet.owned, storing, func(item): store(item))
-	return first if first else owned
-
-
-## Moves a piece from the account chest to the character.
-func take(piece: LootItem) -> void:
-	if piece not in account.pieces:
-		return
-	var item := piece.to_instance()
-	account.pieces.erase(piece)
-	if item in sheet.owned:
-		# A plain piece the character already has: the spare is sold.
-		var gold := CHEST_CONFIG.sale_value(piece.tier(), piece.rarity)
-		account.gold += gold
-		message = "%s already has %s: the spare was sold for %d gold." % [sheet.name, piece_name(piece), gold]
-	else:
-		sheet.owned.append(item)
-		message = "%s took %s." % [sheet.name, piece_name(piece)]
-	_save()
-	if visible:
-		_refresh(false)
-
-
-## Moves a piece the character owns to the account chest; a worn piece is
-## taken off first.
-func store(item) -> void:
-	if item not in sheet.owned or account.free_slots(CHEST_CONFIG) == 0:
-		message = "The chest is full." if account.free_slots(CHEST_CONFIG) == 0 else "%s doesn't own that." % sheet.name
-		if visible:
-			_refresh(false)
-		return
-	_unequip(item)
-	sheet.owned.erase(item)
-	account.pieces.append(LootItem.from_instance(item, sheet.archetype))
-	message = "%s was put in the account chest." % piece_name(item)
-	_save()
-	if visible:
-		_refresh(false)
 
 
 # --- Widgets ---

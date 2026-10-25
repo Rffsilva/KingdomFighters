@@ -6,7 +6,7 @@ extends Node2D
 ## dungeon is cleared (the chest room's monsters dead). Gates open with a
 ## lever (attacked) or a floor plate. Kills give XP (shared by the party, and
 ## kept whatever happens); once the dungeon is cleared, Use by your chest
-## breaks it: its gear, jewels, gems and gold go to the account chest and it
+## breaks it: its gear, jewels, gems and gold go to the Armory and it
 ## gives XP of its own (ChestReveal). Esc opens the menu (Resume, Character, Settings,
 ## Leave the dungeon); after a clear or a defeat, Use goes back up to the gate
 ## hall, or to the Level up pages when the XP earned levels. The camera follows
@@ -320,17 +320,17 @@ func _use_after_end() -> bool:
 	return true
 
 
-## Breaks the chest: first the warning if the account chest is nearly full.
+## Breaks the chest: first the warning if the Armory is nearly full.
 func _try_chest() -> void:
 	touch.release_all()
-	if account.is_nearly_full(CHEST_CONFIG, character):
-		reveal.ask(account, character)
+	if account.is_nearly_full(CHEST_CONFIG):
+		reveal.ask(account)
 	else:
 		_break_chest()
 
 
-## The chest opens: its gear goes to the character's own chest, then the account
-## chest (the pieces that fit nowhere are sold), its XP to the character.
+## The chest opens: its gear goes to the Armory (the pieces that don't fit are
+## sold), its XP to the character.
 func _break_chest() -> void:
 	if server_pays:
 		if not _chest_asked and runner.at_chest(me):
@@ -341,7 +341,7 @@ func _break_chest() -> void:
 		return
 	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
 		run.seed_value, me, runner.boss_room_cleared())
-	chest_result = account.receive(chest_loot, CHEST_CONFIG, character)
+	chest_result = account.receive(chest_loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	roster.save()
 	SoundPlayer.sfx(&"chest_open")
@@ -368,11 +368,7 @@ func _on_server_said(text: String) -> void:
 	for k in answer.sold:
 		if int(k) < chest_loot.gear.size():
 			sold.append(chest_loot.gear[int(k)])
-	var spilled: Array[LootItem] = []
-	for k in answer.get("spilled", []):
-		if int(k) < chest_loot.gear.size():
-			spilled.append(chest_loot.gear[int(k)])
-	chest_result = {"stored": [], "sold": sold, "spilled": spilled, "gold": int(answer.gold)}
+	chest_result = {"stored": [], "sold": sold, "gold": int(answer.gold)}
 	SoundPlayer.sfx(&"chest_open")
 	xp_banked = maxi(xp_banked, runner.xp_of(me))
 	levels_gained += int(answer.levels)

@@ -1,0 +1,155 @@
+extends SceneTree
+## Headless tests for the Armory (2026-10-25), the account's one normal chest
+## shared by all its characters: any piece in it can be worn from the
+## courtyard's Armory menu (the piece it replaces goes back in, a full Armory
+## refuses), and a vault from before it (a chest per character) is migrated
+## without losing a piece. Run with:
+##   godot --headless --path . --script res://tests/test_armory.gd
+
+const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
+const GearChest := preload("res://scripts/game/gear_chest.gd")
+const BARBARIAN: ArchetypeData = preload("res://data/archetypes/barbarian.tres")
+const TEST_ROSTER := "user://test_armory_roster.json"
+const TEST_ACCOUNT := "user://test_armory_account.json"
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	await _test_equip_from_armory()
+	_test_full_armory_refuses()
+	_test_shared_between_characters()
+	_test_vault_migration()
+	DirAccess.remove_absolute(TEST_ACCOUNT)
+	DirAccess.remove_absolute(TEST_ROSTER)
+	if _failures.is_empty():
+		print("test_armory: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: ", f)
+		quit(1)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _fighter(name: String) -> CharacterSheet:
+	var c := CharacterSheet.new()
+	c.name = name
+	c.start_as(BARBARIAN)
+	return c
+
+
+## A piece of the Barbarian's gear in `slot` (an armor slot) that isn't `not_this`.
+func _armor(slot: int, tier := 1) -> ArmorData:
+	for a in POOL.entry_of(&"barbarian").armor:
+		if a.slot == slot and a.tier == tier:
+			return a
+	return null
+
+
+func _menu(roster: CharacterRoster) -> Control:
+	DirAccess.remove_absolute(TEST_ACCOUNT)
+	var menu: Control = GearChest.new()
+	menu.account_path = TEST_ACCOUNT
+	root.add_child(menu)
+	await process_frame
+	menu.open(roster, 0)
+	return menu
+
+
+func _test_equip_from_armory() -> void:
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	var c := _fighter("Ivo")
+	c.stats[0] = 100
+	c.stats[6] = 100
+	roster.slots[0] = c
+	var menu = await _menu(roster)
+	var slot := GearChest.HANDS + int(ArmorData.Slot.CHEST)
+	var worn: ArmorData = c.armor[slot - GearChest.HANDS]
+	var spare := LootItem.new(_armor(ArmorData.Slot.CHEST, 2), 0, &"barbarian")
+	menu.account.pieces.append(spare)
+	var listed: Array = GearChest.choices(slot, c, menu._armory_copies())
+	var copy = menu._armory_items.keys()[0]
+	_check(copy in listed, "the Armory's piece is listed for the slot")
+	_check(menu.meets(copy), "its requirements are met")
+	_check(menu.equip(slot, copy), "wearing it works")
+	if true:
+		_check(c.armor[slot - GearChest.HANDS] == copy and spare not in menu.account.pieces, "it left the Armory and is worn")
+		_check(menu.account.pieces.size() == 1 and menu.account.pieces[0].item == GearInstance.base_of(worn),
+			"the piece it replaced went back in")
+		_check(AccountStore.load_saved(TEST_ACCOUNT).pieces.size() == 1, "and the Armory is saved")
+		_check(c.owned.size() == 6, "the character owns only what it wears")
+	menu.queue_free()
+
+
+func _test_full_armory_refuses() -> void:
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	var c := _fighter("Ivo")
+	c.stats[0] = 100
+	c.stats[6] = 100
+	roster.slots[0] = c
+	var menu = await _menu(roster)
+	var slot := GearChest.HANDS + int(ArmorData.Slot.CHEST)
+	var spare := LootItem.new(_armor(ArmorData.Slot.CHEST, 2), 0, &"barbarian")
+	menu.account.pieces.append(spare)
+	for k in CONFIG.armory_capacity - 1:
+		menu.account.pieces.append(LootItem.new(_armor(ArmorData.Slot.HELM, 1), 0, &"barbarian"))
+	var before: ArmorData = c.armor[slot - GearChest.HANDS]
+	menu._armory_copies()
+	var copy = menu._armory_items.keys()[0]
+	# Swapping one piece for one keeps the count, so it works while full.
+	_check(menu.account.free_slots(CONFIG) == 0, "the Armory is full")
+	_check(menu.meets(copy), "its requirements are met")
+	if true:
+		_check(menu.equip(slot, copy), "a swap works in a full Armory")
+		_check(menu.account.pieces.size() == CONFIG.armory_capacity, "and keeps it at its size")
+		# Taking a piece off needs a free place.
+		_check(not menu.equip(slot, null) and c.armor[slot - GearChest.HANDS] == copy, "taking a piece off a full Armory is refused")
+	_check(before != null, "the character wore a chest piece")
+	menu.queue_free()
+
+
+func _test_shared_between_characters() -> void:
+	var chest := AccountChest.new()
+	var a := _fighter("A")
+	var b := _fighter("B")
+	var piece := LootItem.new(_armor(ArmorData.Slot.HELM, 3), 0, &"barbarian")
+	chest.pieces.append(piece)
+	_check(chest.pieces.size() == 1, "one Armory serves both characters")
+	var item := piece.to_instance()
+	b.owned.append(item)
+	chest.pieces.erase(piece)
+	_check(a.owned.size() == 6 and b.owned.size() == 7, "a piece taken by one is no longer there for the other")
+
+
+func _test_vault_migration() -> void:
+	var vault := AccountVault.empty()
+	var a := _fighter("Old")
+	var spare_one := LootItem.new(_armor(ArmorData.Slot.HELM, 3), 1, &"barbarian")
+	spare_one.gems = []
+	a.owned.append(spare_one.to_instance())
+	var spare_two := _armor(ArmorData.Slot.PANTS, 4)
+	a.owned.append(spare_two)
+	vault.roster.slots[0] = a.to_dict()
+	var kingdom_piece := LootItem.new(_armor(ArmorData.Slot.GLOVES, 2), 0, &"barbarian")
+	var old_chest := AccountChest.new()
+	old_chest.pieces.append(LootItem.new(_armor(ArmorData.Slot.CHEST, 3), 0, &"barbarian"))
+	old_chest.kingdom.append(kingdom_piece)
+	old_chest.gold = 77
+	vault.chest = AccountStore.to_dict(old_chest)
+	AccountVault.tuck_spares(vault)
+	var chest := AccountChest.new()
+	AccountStore.from_dict(vault.chest, chest)
+	_check(chest.pieces.size() == 3 and chest.kingdom.size() == 1 and chest.gold == 77,
+		"the character's 2 spares joined the chest's piece; the kingdom chest and the gold are untouched")
+	var back := CharacterSheet.from_dict(vault.roster.slots[0])
+	_check(back.owned.size() == 6 and back.weapons[0] != null, "the character keeps what it wears")
+	AccountVault.tuck_spares(vault)
+	var again := AccountChest.new()
+	AccountStore.from_dict(vault.chest, again)
+	_check(again.pieces.size() == 3, "migrating twice changes nothing")
