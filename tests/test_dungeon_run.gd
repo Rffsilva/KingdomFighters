@@ -35,6 +35,7 @@ func _init() -> void:
 	_test_gates()
 	_test_xp()
 	_test_chests()
+	_test_minimap()
 	_test_run()
 	_test_gate_menu.call_deferred()
 
@@ -506,6 +507,7 @@ func _test_gate_menu() -> void:
 	gate.open(party)
 	_check(gate.visible and gate.monster_level == 8 and gate.level == 1, "the menu opens on level 1, monsters at the party's average")
 	gate.pick_level(3)
+	_check(gate._detail.text.begins_with("\""), "the Gatekeeper has a line for the level")
 	gate.pick_monster_level(12)
 	_check(gate.level == 3 and gate.monster_level == 12, "the dungeon level and the monsters' level are set apart")
 	gate.pick_monster_level(0)
@@ -619,3 +621,21 @@ func _test_scene() -> void:
 		for f in _failures:
 			printerr("FAIL: " + f)
 		quit(1)
+
+
+## The minimap shows only the tiles the player has been near.
+func _test_minimap() -> void:
+	var made := _runner(2, 3)
+	var map: DungeonMap = made[0]
+	var mini := DungeonMinimap.new(map)
+	_check(mini.seen_count() == 0, "the minimap starts blank")
+	var start: Vector2i = map.start_tiles[0]
+	mini.explore(start)
+	_check(mini.is_seen(start) and mini.seen_count() > 20, "the start is seen")
+	_check(not mini.is_seen(map.tile_to_px(Vector2i.ZERO) * 0 + Vector2i(map.size.x - 1, map.size.y - 1)),
+		"a far corner is not")
+	var before := mini.seen_count()
+	mini.explore(start)
+	_check(mini.seen_count() == before, "seeing a tile twice counts once")
+	mini.explore(Vector2i(-50, -50))
+	_check(mini.seen_count() == before, "outside the grid is ignored")

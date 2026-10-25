@@ -78,3 +78,5 @@ Tools: `tools/dungeon_shots.gd` takes these screenshots under `xvfb-run` (its he
 
 ## Not built yet
 Online co-op descents (the room can't follow a party into a shared sim yet: the gate hall shows who is gathered and the Gatekeeper says so), the minimap, the other themes (caves, flooded ruins, frozen keep: each needs its race), the goblin and skeleton bosses (placeholders now; the boss room's boss stands in as an Elite), the boss room's reward beyond its extra rolls, what gold buys, difficulty modes (a run is Easy), a projectile pulling a lever, and a daily seed. See [../todo.md](../todo.md).
+
+**Minimap and Gatekeeper lines (built 2026-10-25)**: the run's top right corner draws a minimap (`scripts/game/dungeon_minimap.gd`): the floor tiles within 6 tiles of where the player has walked, the player's dot, and the gates and the end chest once seen. The Gatekeeper says a line about the chosen level (`DungeonTheme.gatekeeper_lines`, data in the theme's `.tres`). Test: `tests/test_dungeon_run.gd`.

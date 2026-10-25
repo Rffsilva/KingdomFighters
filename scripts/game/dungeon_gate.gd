@@ -337,7 +337,8 @@ func _refresh(focus := true) -> void:
 		var lvl := dungeon.level_data(l + 1)
 		_level_buttons[l].text = "Level %d   %s" % [l + 1, lvl.name if lvl else ""]
 		_level_buttons[l].button_pressed = l + 1 == level
-	_detail.text = describe(dungeon, level)
+	var said := dungeon.gatekeeper_line(level)
+	_detail.text = ("\"%s\"\n" % said if said != "" else "") + describe(dungeon, level)
 	_fill_ranks(dungeon.level_data(level))
 	_monster_label.text = "Level %d%s" % [monster_level,
 		"" if level_changed else "  (the party's)"]
