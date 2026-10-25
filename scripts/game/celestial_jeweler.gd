@@ -8,7 +8,7 @@ extends "res://scripts/game/gem_smith.gd"
 ## of any kind can be added to raise the chance, and a try that can fail asks
 ## for a second press. Pieces and jewels are icon tiles (see the Gemsmith).
 ## Every change is saved at once.
-## Gamepad: D-pad or left stick, A to pick, B or Start closes. Keyboard:
+## Gamepad: D-pad or left stick, A to pick, Start closes, B steps back. Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
 var forge: GearUpgrade

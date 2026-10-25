@@ -6,7 +6,8 @@ extends SceneTree
 ## without losing a piece. Run with:
 ##   godot --headless --path . --script res://tests/test_armory.gd
 
-const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+# The checked-in config has no Armory limit; these tests check the limit mechanism (the game reads this same resource).
+var CONFIG: ChestConfig = load("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
@@ -18,12 +19,14 @@ var _failures: Array[String] = []
 
 
 func _init() -> void:
+	CONFIG.armory_capacity = 150
 	await _test_equip_from_armory()
 	await _test_equal_plain_pieces()
 	_test_full_armory_refuses()
 	_test_shared_between_characters()
 	_test_vault_migration()
 	await _test_jewels()
+	await _test_back_button()
 	DirAccess.remove_absolute(TEST_ACCOUNT)
 	DirAccess.remove_absolute(TEST_ROSTER)
 	if _failures.is_empty():
@@ -187,6 +190,30 @@ func _test_vault_migration() -> void:
 
 ## Jewels are the Armory's items (shown there, used at the Celestial Jeweler);
 ## the Gemsmith doesn't list them.
+## B steps back from the list to the slots and never closes the Armory; Start does.
+func _test_back_button() -> void:
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	roster.slots[0] = _fighter("Bea")
+	var menu = await _menu(roster)
+	menu.show_tab(GearChest.Tab.SKILLS)
+	await process_frame
+	var tile: Control = menu._list.find_children("*", "Button", true, false)[0]
+	tile.grab_focus()
+	var b := InputEventAction.new()
+	b.action = "ui_cancel"
+	b.pressed = true
+	menu._input(b)
+	_check(menu.visible, "B in the list keeps the Armory open")
+	_check(menu._slot_buttons[0].has_focus(), "B in the list goes back to the slots")
+	menu._input(b)
+	_check(menu.visible, "B on the slots keeps the Armory open")
+	var start := InputEventJoypadButton.new()
+	start.button_index = JOY_BUTTON_START
+	start.pressed = true
+	menu._input(start)
+	_check(not menu.visible, "Start closes the Armory")
+
+
 func _test_jewels() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	roster.slots[0] = _fighter("Ivo")
@@ -208,3 +235,4 @@ func _test_jewels() -> void:
 	var keys := smith._detail.find_children("*", "ItemTile", true, false).filter(func(t): return str(t.get_meta("key", "")).begins_with("jewel"))
 	_check(keys.is_empty(), "the Gemsmith doesn't list jewels")
 	smith.queue_free()
+

@@ -13,7 +13,7 @@ extends "res://scripts/game/gem_smith.gd"
 ## moves the piece (ServerState.bank_move), so two members can't take the same
 ## one; in your own castle (Kingdom mode, or an Online room without accounts)
 ## it is the local one, shared by your 3 characters (AccountChest.kingdom).
-## Gamepad: D-pad or left stick, A to move a piece, B or Start closes.
+## Gamepad: D-pad or left stick, A to move a piece, Start closes, B steps back.
 ## Keyboard: arrows or WASD, Enter, Esc. Touch: tap.
 
 ## The code of the Kingdom whose bank the server keeps, or "" for the local one.
@@ -97,8 +97,7 @@ func _fill_tab() -> Button:
 		+ (" Press a piece to move it to the Armory:" if _loaded else " Loading..."))
 	var first := _piece_grid(_list, bank_pieces(), func(piece): return "Take to the Armory  %s\n%s" % [
 		piece_title(piece), slot_text(piece)], func(piece): to_account(piece))
-	_small(_detail, "Armory: %d of %d pieces. Press a piece to put it in the Kingdom Bank:" % [
-		account.pieces.size(), CHEST_CONFIG.armory_capacity])
+	_small(_detail, "Armory: %d pieces. Press a piece to put it in the Kingdom Bank:" % account.pieces.size())
 	var side := _piece_grid(_detail, account.pieces, func(piece): return "Put in the Kingdom Bank  %s\n%s" % [
 		piece_title(piece), slot_text(piece)], func(piece): from_account(piece))
 	return first if first else side

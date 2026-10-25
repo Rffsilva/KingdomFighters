@@ -3,7 +3,8 @@ extends SceneTree
 ## (docs/design/loot-drops.md). Run with:
 ##   godot --headless --path . --script res://tests/test_chest.gd
 
-const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+# The checked-in config has no Armory limit; these tests check the limit mechanism.
+var CONFIG: ChestConfig = _limited()
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const EASY := ChestConfig.Difficulty.EASY
 const MEDIUM := ChestConfig.Difficulty.MEDIUM
@@ -79,7 +80,13 @@ func _test_baseline_numbers() -> void:
 	_check(_same(CONFIG.tier_row(1), [75, 25, 0, 0]), "level 1 tier odds")
 	_check(_same(CONFIG.tier_row(4), [0, 15, 50, 35]), "level 4 tier odds")
 	_check(_same(CONFIG.tier_row(9), CONFIG.tier_row(4)), "a deeper level uses the last row")
-	_check(CONFIG.armory_capacity == 150, "the Armory holds 150 pieces")
+	var unlimited: ChestConfig = load("res://data/loot/chest_config.tres")
+	_check(unlimited.armory_capacity == 0, "the Armory has no limit")
+	var endless := AccountChest.new()
+	for i in 400:
+		endless.pieces.append(LootItem.new())
+	_check(endless.free_slots(unlimited) > 0 and not endless.is_nearly_full(unlimited) and unlimited.armory_has_room(endless.pieces.size()),
+		"an unlimited Armory always has room")
 	for e in POOL.entries:
 		for w in e.weapons:
 			_check(w.tier >= 1 and w.tier <= 4, "%s has a tier" % w.id)
@@ -306,3 +313,9 @@ func _test_nearly_full_warning() -> void:
 	for i in CONFIG.armory_capacity - 2:
 		chest.pieces.append(LootItem.new(POOL.entries[0].weapons[0], 0, &"barbarian"))
 	_check(chest.free_slots(CONFIG) == 2 and chest.is_nearly_full(CONFIG), "fewer than 3 free warns")
+
+
+static func _limited() -> ChestConfig:
+	var c: ChestConfig = (load("res://data/loot/chest_config.tres") as ChestConfig).duplicate()
+	c.armory_capacity = 150
+	return c

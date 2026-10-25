@@ -8,7 +8,8 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_kingdom_bank_server.gd
 
 const BASE_RULES: ServerRules = preload("res://data/server_rules.tres")
-const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+# The checked-in config has no Armory limit; these tests check the limit mechanism (the game reads this same resource).
+var CONFIG: ChestConfig = load("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const DIR := "user://test_kingdom_bank_server"
 
@@ -45,6 +46,7 @@ func _give(token: String, pieces: Array) -> void:
 
 
 func _initialize() -> void:
+	CONFIG.armory_capacity = 150
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	for old in DirAccess.get_files_at(DIR):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/" + old))
@@ -117,3 +119,4 @@ func _initialize() -> void:
 		for f in _failures:
 			printerr("FAIL: ", f)
 		quit(1)
+

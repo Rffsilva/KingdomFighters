@@ -1413,15 +1413,25 @@ func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
 		draw_line(mid + off, mid + off + back * length, Color(colors[0], 0.45), 6.0)
 		draw_line(mid + off, mid + off + back * length * 0.7, colors[1], 2.0)
 
-## Shown on the attacker's side: combos on the opponent appear on the left,
-## under the player's bars, and combos on the player on the right.
+## Shown on the attacker's side: a combo on the opponent appears on the left,
+## under the player's bars, and a combo on the player (the HUD fighter) on the
+## right. With many opponents (dungeons), only the longest combo on them shows,
+## so the counters never stack on one spot.
 func _draw_combos() -> void:
+	var on_others := -1
 	for i in _combos:
-		var c: Dictionary = _combos[i]
-		var pos := Vector2(20, 230) if i != 0 else Vector2(940, 230)
-		var color := STYLE.grace
-		color.a = 1.0 - float(c.age) / COMBO_LINGER
-		_title(pos, "%d HITS" % c.hits, 40, color)
+		if i == hud_fighter:
+			_draw_combo(Vector2(940, 230), _combos[i])
+		elif on_others < 0 or _combos[i].hits > _combos[on_others].hits:
+			on_others = i
+	if on_others >= 0:
+		_draw_combo(Vector2(20, 230), _combos[on_others])
+
+
+func _draw_combo(pos: Vector2, c: Dictionary) -> void:
+	var color := STYLE.grace
+	color.a = 1.0 - float(c.age) / COMBO_LINGER
+	_title(pos, "%d HITS" % c.hits, 40, color)
 
 
 ## Projectiles, each drawn as its look's shape (art/style/effects.tres) in its
