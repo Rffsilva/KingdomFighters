@@ -81,6 +81,8 @@ var stat_rules: StatRules
 var state: ServerState
 ## Where a newcomer appears in the courtyard (sim units).
 var spawn := Vector2i.ZERO
+## The gate hall in pixels: where the party for a descent stands.
+var hall := Rect2i()
 
 ## Client id -> the room it is in, or null before its first message.
 var _clients := {}
@@ -97,9 +99,10 @@ var _dungeons := {}
 var _runs: Array[DungeonRoom] = []
 
 
-func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null) -> void:
+func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null, hall_rect := Rect2i()) -> void:
 	stat_rules = rules
 	spawn = spawn_point
+	hall = hall_rect
 	state = accounts
 	if state:
 		state.is_online = _is_online
@@ -344,6 +347,7 @@ func _open_room(code := "") -> Room:
 	room.transport.gateway = self
 	room.link = WorldLink.new(room.transport, true, null, stat_rules)
 	room.link.spawn = spawn
+	room.link.hall = hall
 	rooms[room.code] = room
 	room_opened.emit(room.code)
 	return room

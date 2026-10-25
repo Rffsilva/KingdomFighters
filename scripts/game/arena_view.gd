@@ -108,6 +108,8 @@ var show_opponent := true
 var live_floor: Callable
 ## Whether a small Health bar shows over every wounded fighter but the first.
 var overhead_bars := false
+## The fighter the HUD shows (a dungeon party's player; the others get overhead bars).
+var hud_fighter := 0
 ## Whether the camera scrolls up and down too (the dungeon), not only sideways.
 var scroll_vertical := false
 var _sound_director := SoundDirector.new()
@@ -374,7 +376,7 @@ func _draw() -> void:
 	for entry in order:
 		if entry[1] >= 0:
 			_draw_fighter(entry[1], sim.fighters[entry[1]])
-			if overhead_bars and entry[1] > 0 and not BossRules.is_boss(sim.fighters[entry[1]]):
+			if overhead_bars and entry[1] != hud_fighter and not BossRules.is_boss(sim.fighters[entry[1]]):
 				_draw_overhead_bar(sim.fighters[entry[1]])
 		else:
 			props[-1 - entry[1]].draw.call(self)
@@ -2138,7 +2140,7 @@ func _draw_overhead_bar(f: FighterState) -> void:
 
 
 func _draw_hud() -> void:
-	var player := sim.fighters[0]
+	var player := sim.fighters[hud_fighter]
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.max_health(), STYLE.health, player.stagger())
 	_draw_barrier(Vector2(20, 20), player)
 	_draw_health_cues(Vector2(20, 20), player)
