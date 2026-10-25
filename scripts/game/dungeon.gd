@@ -162,6 +162,7 @@ func build() -> void:
 		config.arena_half_width = map.half_size_px().x
 		config.arena_half_height = map.half_size_px().y
 		sim = CombatSim.new(config, run.seed_value)
+		sim.cache_stats = true
 		var player := character.to_preset(CATALOG.presets, BASE)
 		# A fallen character stays down: the run is over.
 		player.refill_on_ko = false
@@ -172,7 +173,7 @@ func build() -> void:
 	minimap = DungeonMinimap.new(map)
 	view.sim = sim
 	view.bounds = Rect2i(map.origin_px(), map.size * map.tile_size)
-	painter = DungeonPainter.new(map, STYLE, view, sim, run.theme.id)
+	painter = DungeonPainter.new(map, STYLE, view, sim, run.theme.id, run.online != null)
 	painter.runner = runner
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
