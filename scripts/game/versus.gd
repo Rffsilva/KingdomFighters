@@ -266,6 +266,7 @@ func _build_menu() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
+	MenuHints.attach(root, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	var box := PanelContainer.new()
 	center.add_child(box)
 	var margin := MarginContainer.new()

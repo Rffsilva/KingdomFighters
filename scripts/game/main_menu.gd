@@ -59,6 +59,7 @@ var _main: Control
 var _battle: Control
 var _first_battle_button: Button
 var _settings: Control
+var _hints: MenuHints
 var _info: Control
 var _info_tabs: TabContainer
 var _info_hint: Label
@@ -97,6 +98,8 @@ func _ready() -> void:
 	add_child(_sound_test)
 	_info = _build_info()
 	add_child(_info)
+	_hints = MenuHints.new()
+	add_child(_hints)
 	if _open_battle:
 		_show_battle()
 	else:
@@ -362,6 +365,7 @@ func _show_info() -> void:
 		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)]
 	_info_back.text = "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
 	_info_back.grab_focus()
+	_hints.set_items([MenuHints.tabs(), MenuHints.SELECT, MenuHints.BACK])
 
 
 func _show_main() -> void:
@@ -370,6 +374,7 @@ func _show_main() -> void:
 	_info.visible = false
 	_battle.visible = false
 	_main.visible = true
+	_hints.set_items([MenuHints.MOVE, MenuHints.SELECT])
 	_first_button.grab_focus()
 
 
@@ -378,6 +383,7 @@ func _show_battle() -> void:
 	_settings.visible = false
 	_info.visible = false
 	_battle.visible = true
+	_hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_first_battle_button.grab_focus()
 
 
@@ -386,6 +392,7 @@ func _show_settings() -> void:
 	_settings.visible = true
 	_controls.refresh()
 	_update_back()
+	_hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_audio.music_slider.grab_focus()
 
 
