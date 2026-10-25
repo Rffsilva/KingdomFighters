@@ -6,7 +6,7 @@ extends SceneTree
 ## gates: the character before the first gate; lever: beside the first lever
 ## (add pull=1 to attack it); chest: the cleared chest room, the chest waiting;
 ## chest_warn: its full-chest warning (full=1 fills the account chest);
-## chest_loot: the chest broken open; levelup: the level-up page the run's XP
+## arena: the Arena's menu; arena_fight: a duel (rival=<level> preset=<n>); chest_loot: the chest broken open; levelup: the level-up page the run's XP
 ## opens (xp=1800);
 ## jeweler: the character at the Celestial Jeweler's counter; jeweler_menu: his
 ## menu open.
@@ -36,7 +36,7 @@ func _initialize() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
 	c.level = int(_args.get("hero", "10"))
-	if _mode == "jeweler_menu" or _mode.begins_with("chest") or _mode == "levelup":
+	if _mode == "jeweler_menu" or _mode.begins_with("chest") or _mode.begins_with("arena") or _mode == "levelup":
 		c.start_as(load("res://data/archetypes/%s.tres" % _args.get("archetype", "barbarian")))
 	if _mode == "levelup":
 		c.level = 1
@@ -59,6 +59,9 @@ func _initialize() -> void:
 	if _mode == "jeweler" or _mode == "jeweler_menu":
 		Courtyard.arrive_at = &"jeweler"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
+	elif _mode == "arena" or _mode == "arena_fight":
+		load("res://scripts/game/arena.gd").roster_path = SAVE
+		_scene = load("res://scenes/arena.tscn").instantiate()
 	elif _mode == "levelup":
 		Screen.level_up_slot = 0
 		_scene = Screen.new()
@@ -132,6 +135,10 @@ func _process(_delta: float) -> bool:
 		_scene._use_after_end()
 		if _mode == "chest_loot" and _scene.reveal.visible and _scene.chest_loot == null:
 			_scene._break_chest()
+	if _mode == "arena_fight" and _frames == 3:
+		_scene.pick_level(int(_args.get("rival", "8")))
+		_scene.pick_rival(int(_args.get("preset", "3")))
+		_scene.start_duel()
 	if _frames == 45:
 		var img := get_root().get_texture().get_image()
 		img.save_png(_out)

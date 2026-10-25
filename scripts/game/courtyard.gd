@@ -1,7 +1,7 @@
 extends Node2D
 ## Kingdom mode: the character walks around their castle's courtyard. Out
 ## here only walking works (the fight kit is put away); standing at a door
-## or the gear chest and pressing Use picks it: the Arena (coming soon), the
+## or the gear chest and pressing Use picks it: the Arena (a duel pit), the
 ## Dungeon door (stairs down to the gate hall, east of the castle: the staging
 ## area, where the Gatekeeper's lectern opens the descent, dungeon_gate.gd),
 ## the gear chest (its menu, gear_chest.gd), the Gemsmith's counter
@@ -31,11 +31,12 @@ const GemSmith := preload("res://scripts/game/gem_smith.gd")
 const Jeweler := preload("res://scripts/game/celestial_jeweler.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
+const ARENA := "res://scenes/arena.tscn"
 const HALL_PLACE := "Gate hall"
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
 ## How much of the way the camera goes to the character each tick.
 const CAMERA_FOLLOW := 0.15
-## Ticks a message (e.g. "The Arena is coming soon") stays on screen.
+## Ticks a message (e.g. "Use the door") stays on screen.
 const MESSAGE_TICKS := 150
 ## Ticks after the chest closes before Use works again (the button that
 ## closed it mustn't open it again).
@@ -251,6 +252,11 @@ func staging_party() -> Array[Dictionary]:
 	return out
 
 
+## Why the Arena can't be entered now, or "". Alone, never.
+func arena_blocked() -> String:
+	return ""
+
+
 ## Why the descent can't start now, or "". Alone, never.
 func descent_blocked() -> String:
 	return ""
@@ -263,13 +269,18 @@ func teleport(p: Vector2i) -> void:
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
-## Uses a spot: the Arena is coming soon, the Dungeon door and the hall's
+## Uses a spot: the Arena door opens the Arena, the Dungeon door and the hall's
 ## stairs lead between the courtyard and the gate hall, the Gatekeeper and
 ## the chest open their menus (the courtyard waits while one is open).
 func use_spot(id: StringName) -> void:
 	match id:
 		&"arena":
-			_say("The Arena is coming soon.")
+			var why := arena_blocked()
+			if why != "":
+				_say(why)
+			else:
+				get_tree().paused = false
+				get_tree().change_scene_to_file(ARENA)
 		&"dungeon":
 			teleport(LAYOUT.hall_arrival)
 		&"hall_stairs":
