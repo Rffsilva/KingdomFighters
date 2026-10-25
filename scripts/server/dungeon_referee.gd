@@ -30,6 +30,11 @@ const MAX_CATCH_UP := 4
 ## Frames a player's input may be missing (their packets lost) before the
 ## copy plays it as nothing, so one dead connection can't stall the payout.
 const STALL_FRAMES := 600
+## Whether the players' own games are trusted (Ricardo, 2026-10-25: no anti-cheat
+## for now). The server then plays no copy: it pays what the players report
+## (`report`, `chest`), so a descent costs the server almost nothing. False:
+## the server plays the copy described above and judges the checksums.
+static var trusting := true
 
 var state: ServerState
 var run: DungeonRun
@@ -74,7 +79,8 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 	run = DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, members, setup.monster_level)
 	run.mode = setup.mode
 	run.seats = DungeonRun.MAX_PARTY
-	game = DungeonGame.new(run, presets, true)
+	if not trusting:
+		game = DungeonGame.new(run, presets, true)
 	for s in DungeonRun.MAX_PARTY:
 		_remote.append({})
 		cheating.append(false)
@@ -123,10 +129,14 @@ func join(seat: int, id: int, who: Dictionary, at: int, code: String) -> void:
 		if sheet == null:
 			valid = false
 			return
-	game.sit_at(at, seat, DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE)))
+	if not trusting:
+		game.sit_at(at, seat, DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE)))
 	var span := _new_span(seat, id, who, at)
 	span.cheating = cheat
 	cheating[seat] = cheat
+	if trusting:
+		_spans.append(span)
+		return
 	# The input a newcomer's first frames carry is nothing.
 	for k in OnlineDescent.INPUT_DELAY:
 		_remote[seat][at + k] = 0
@@ -140,9 +150,10 @@ func cancel_join(id: int) -> void:
 	var span := _span_of(id)
 	if span.is_empty() or frame > span.from:
 		return
-	game.cancel_sit(span.from, span.seat)
-	for k in OnlineDescent.INPUT_DELAY:
-		_remote[span.seat].erase(span.from + k)
+	if not trusting:
+		game.cancel_sit(span.from, span.seat)
+		for k in OnlineDescent.INPUT_DELAY:
+			_remote[span.seat].erase(span.from + k)
 	_spans.erase(span)
 
 
@@ -155,7 +166,7 @@ func _advance(span: Dictionary) -> void:
 ## checksum it claims. The sender is the room's `from`, never the packet's own side.
 func receive(from: int, packet: String) -> void:
 	var span := _span_of(from)
-	if not valid or span.is_empty():
+	if trusting or not valid or span.is_empty():
 		return
 	var parts := packet.split(";")
 	if parts.size() < 7:
@@ -179,6 +190,8 @@ func left(from: int, last: int) -> void:
 	if not valid or span.is_empty():
 		return
 	span.final = last
+	if trusting:
+		return
 	game.get_up_at(last, span.seat)
 	_pay_when_reached()
 
@@ -189,14 +202,14 @@ func done() -> bool:
 	if not valid:
 		return true
 	for span in _spans:
-		if span.final < 0 or frame < span.final:
+		if span.final < 0 or (not trusting and frame < span.final):
 			return false
 	return true
 
 
 ## Plays the frames every player's input is known for.
 func tick() -> void:
-	if not valid:
+	if trusting or not valid:
 		return
 	for k in MAX_CATCH_UP:
 		if not _can_play():
@@ -281,25 +294,51 @@ func _pay_gold(span: Dictionary, gold: int) -> void:
 	state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, 0, gold))
 
 
+## A trusting referee: player `from` says what their game made so far: the XP
+## of their kills (all of it, the referee pays the part not paid yet), the
+## dungeon's gold and whether it is cleared. The gold is paid once, on a clear.
+func report(from: int, kill_xp: int, gold: int, cleared: bool) -> void:
+	var span := _span_of(from)
+	if not trusting or not valid or span.is_empty() or span.cheating:
+		return
+	var who: Dictionary = span.who
+	var xp := maxi(kill_xp, 0) - int(span.paid_xp)
+	if xp > 0:
+		span.paid_xp += xp
+		state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, xp, 0))
+	span["cleared"] = cleared
+	if cleared and gold > 0 and not span.get("gold_paid", false):
+		span["gold_paid"] = true
+		state.grant(who.account, func(v): DungeonRewards.grant(v, who.slot, 0, gold))
+
+
 ## Player `from` asks to break their end chest.
-func chest(from: int) -> void:
+func chest(from: int, claimed_boss := false, claimed_xp := 0) -> void:
 	var span := _span_of(from)
 	if not valid or span.is_empty():
 		return
 	var side: int = span.seat
-	var runner := game.runner
-	if span.cheating or span.chest_done or not runner.finished or not runner.open_chest(side):
-		_send.call(from, "CHEST|{}")
-		return
+	var boss := claimed_boss
+	var xp := maxi(claimed_xp, 0)
+	if trusting:
+		if span.cheating or span.chest_done or not span.get("cleared", false):
+			_send.call(from, "CHEST|{}")
+			return
+	else:
+		var runner := game.runner
+		if span.cheating or span.chest_done or not runner.finished or not runner.open_chest(side):
+			_send.call(from, "CHEST|{}")
+			return
+		boss = runner.boss_room_cleared()
+		xp = runner.chest_xp[side]
 	span.chest_done = true
+	var runner_mode: int = run.mode if trusting else game.runner.mode
+	span.paid_xp += xp if not trusting else 0
 	var who: Dictionary = span.who
-	var boss: bool = runner.boss_room_cleared()
-	var xp: int = runner.chest_xp[side]
-	span.paid_xp += xp
 	var got := [{}]
 	state.grant(who.account, func(v):
 		var levels := DungeonRewards.grant(v, who.slot, xp, 0)
-		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, who.slot, side, run.level, runner.mode, run.seed_value, boss)})
+		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, who.slot, side, run.level, runner_mode, run.seed_value, boss)})
 	var opened: Dictionary = got[0].opened
 	var sold := []
 	if not opened.is_empty():

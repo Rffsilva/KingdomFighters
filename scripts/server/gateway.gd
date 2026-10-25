@@ -280,7 +280,12 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 				room.slots[id] = int(parts[1])
 		"CHEST":
 			if room.referee_of.has(id):
-				room.referee_of[id].chest(id)
+				# "CHEST|boss|xp": the player's game says whether the boss room is cleared and the chest's XP.
+				room.referee_of[id].chest(id, parts.size() > 1 and parts[1] == "1", int(parts[2]) if parts.size() > 2 else 0)
+		"REPORT":
+			# "REPORT|kill xp|gold|cleared": what the player's game made so far.
+			if room.referee_of.has(id) and parts.size() > 3:
+				room.referee_of[id].report(id, int(parts[1]), int(parts[2]), parts[3] == "1")
 
 
 ## A descent started in the room: the server's referee follows it, with the
