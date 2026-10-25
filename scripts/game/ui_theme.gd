@@ -5,15 +5,23 @@ extends RefCounted
 ## See docs/design/art-style.md.
 
 
+## The text size of every menu label and button without a size of its own, and
+## the room above and below a button's text (a button is about 38 px tall, enough
+## for a fingertip).
+const TEXT_SIZE := 18
+const BUTTON_PAD := 8
+
+
 static func build(style: ArtStyle) -> Theme:
 	var t := Theme.new()
+	t.default_font_size = TEXT_SIZE
 	t.set_stylebox("panel", "PanelContainer", _box(style.ink, style.grace_dark, 2, 14))
 	t.set_stylebox("panel", "TabContainer", _box(Color(style.void_color, 0.9), style.grace_dark, 1, 10))
 
-	var normal := _box(style.stone, style.ink, 2, 6)
-	var hover := _box(style.stone_light, style.grace_dark, 2, 6)
-	var pressed := _box(style.grace_dark, style.grace, 2, 6)
-	var focus := _box(Color.TRANSPARENT, style.grace, 2, 6)
+	var normal := _padded(_box(style.stone, style.ink, 2, 6))
+	var hover := _padded(_box(style.stone_light, style.grace_dark, 2, 6))
+	var pressed := _padded(_box(style.grace_dark, style.grace, 2, 6))
+	var focus := _padded(_box(Color.TRANSPARENT, style.grace, 2, 6))
 	focus.draw_center = false
 	for type in ["Button", "OptionButton", "CheckBox", "CheckButton"]:
 		t.set_stylebox("normal", type, normal)
@@ -23,7 +31,7 @@ static func build(style: ArtStyle) -> Theme:
 		t.set_stylebox("pressed", type, down)
 		t.set_stylebox("hover_pressed", type, down)
 		t.set_stylebox("focus", type, focus)
-		t.set_stylebox("disabled", type, _box(style.stone_dark, style.ink, 2, 6))
+		t.set_stylebox("disabled", type, _padded(_box(style.stone_dark, style.ink, 2, 6)))
 		t.set_color("font_color", type, style.bone)
 		t.set_color("font_hover_color", type, style.grace_pale)
 		t.set_color("font_pressed_color", type, style.grace_pale)
@@ -48,6 +56,12 @@ static func build(style: ArtStyle) -> Theme:
 		t.set_font("font", "TitleLabel", style.title_font)
 		t.set_color("font_color", "TitleLabel", style.grace)
 	return t
+
+
+static func _padded(b: StyleBoxFlat) -> StyleBoxFlat:
+	b.content_margin_top = BUTTON_PAD
+	b.content_margin_bottom = BUTTON_PAD
+	return b
 
 
 static func _box(fill: Color, border: Color, width: int, margin: int) -> StyleBoxFlat:
