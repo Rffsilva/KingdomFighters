@@ -14,11 +14,11 @@ permissions:
   pages: write
   id-token: write
 
-# One run per branch at a time. A run in progress is never cancelled (a build
-# takes about 10 minutes); a newer push replaces only the run still waiting, and
-# a build of main never holds up a deploy of live.
+# A run in progress is never cancelled (a build takes about 10 minutes); a newer
+# run replaces only the run still waiting. Builds of main have their own group,
+# so a merge never replaces a waiting deploy (live, or a manual run).
 concurrency:
-  group: pages-${{ github.ref }}
+  group: pages-${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && 'main' || 'deploy' }}
   cancel-in-progress: false
 
 env:
