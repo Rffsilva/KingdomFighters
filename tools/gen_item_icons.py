@@ -11,8 +11,11 @@ around it (scripts/game/item_icon.gd), so the icon itself is only the item.
 Groups: weapons (art/icons/weapons/<weapon id>.png), armor
 (art/icons/armor/<art folder>.png, one per piece in tools/lowpoly/armor.py),
 skills (art/icons/skills/<shape>.png: the glyph of each effect shape in
-tools/lowpoly/skill_glyphs.py, in greys the game recolors by damage type)
-and slots (art/icons/slots/<slot>.png: white silhouettes the game draws,
+tools/lowpoly/skill_glyphs.py, in greys the game recolors by damage type),
+gems (art/icons/gems/<gem id>_<size 0 to 2>.png: a cut stone in its kind's
+color with its symbol, tools/lowpoly/loot_glyphs.py), loot (art/icons/loot/:
+jewels, potions and the gold coin), status (art/icons/status/<status id>.png:
+greys recolored by the status's damage type) and slots (art/icons/slots/<slot>.png: white silhouettes the game draws,
 dimmed, in an empty equipment slot).
 """
 import sys
@@ -24,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lowpoly"))
 from PIL import Image  # noqa: E402
 
 import armor  # noqa: E402
+import loot_glyphs  # noqa: E402
 import skill_glyphs  # noqa: E402
 import mesh as M  # noqa: E402
 import weapons as W  # noqa: E402
@@ -123,6 +127,43 @@ def _glyph_job(key):
     save(fit(tight(skill_glyphs.GLYPHS[key](), flat=True)), "skills", key + ".png")
 
 
+# --- Gems, loot and statuses ---
+
+# The gem kinds of the weapon face, the rest are armor gems (GemData.Face).
+WEAPON_GEMS = ("lifesteal", "poise", "swiftness", "concussion", "thrift", "surge", "fleetshot", "focus", "reserve",
+               "lingering")
+
+
+def _gem_job(kind):
+    """The three sizes share one scale: the large stone fills the icon."""
+    weapon = kind in WEAPON_GEMS
+    big = tight(loot_glyphs.gem(kind, weapon, 2), flat=True)
+    k = (SIZE - 2 * PAD) / max(big.getbbox()[2] - big.getbbox()[0], big.getbbox()[3] - big.getbbox()[1])
+    for size in range(3):
+        img = tight(loot_glyphs.gem(kind, weapon, size), flat=True)
+        img = img.crop(img.getbbox())
+        img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
+        out = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+        out.alpha_composite(img, ((SIZE - img.width) // 2, (SIZE - img.height) // 2))
+        save(out, "gems", "%s_%d.png" % (kind, size))
+
+
+def _loot_job(key):
+    kind, name = key.split("_", 1)
+    model = {"jewel": lambda: loot_glyphs.jewel(loot_glyphs.JEWELS[name]),
+             "potion": lambda: loot_glyphs.potion(loot_glyphs.POTIONS[name]),
+             "gold": loot_glyphs.coin}[kind]()
+    save(fit(tight(model, flat=True)), "loot", key + ".png")
+
+
+def loot_keys():
+    return (["jewel_" + k for k in loot_glyphs.JEWELS] + ["potion_" + k for k in loot_glyphs.POTIONS] + ["gold_coin"])
+
+
+def _status_job(key):
+    save(fit(tight(loot_glyphs.STATUS_GLYPHS[key](), flat=True)), "status", key + ".png")
+
+
 # --- Slots ---
 
 # The silhouette of each equipment slot, from the icon of a typical item.
@@ -150,7 +191,7 @@ def pieces():
 
 def jobs(groups):
     every = not groups
-    ids = [g for g in groups if g not in ("weapons", "armor", "slots", "skills")]
+    ids = [g for g in groups if g not in ("weapons", "armor", "slots", "skills", "gems", "loot", "status")]
     out = []
     for name in list(W.WEAPONS) + list(W.GLOVES):
         if every or "weapons" in groups or name in ids:
@@ -161,6 +202,15 @@ def jobs(groups):
     for key in skill_glyphs.GLYPHS:
         if every or "skills" in groups or key in ids:
             out.append((_glyph_job, (key,)))
+    for kind in loot_glyphs.GEM_COLORS:
+        if every or "gems" in groups or kind in ids:
+            out.append((_gem_job, (kind,)))
+    for key in loot_keys():
+        if every or "loot" in groups or key in ids:
+            out.append((_loot_job, (key,)))
+    for key in loot_glyphs.STATUS_GLYPHS:
+        if every or "status" in groups or key in ids:
+            out.append((_status_job, (key,)))
     return out
 
 

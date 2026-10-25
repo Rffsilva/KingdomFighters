@@ -24,6 +24,9 @@ var gems := 0
 var locked := false
 var too_heavy := false
 var equipped := false
+## How many of it (gems, jewels in the pouch), shown "x3" at the bottom right;
+## -1 shows nothing and 0 dims the icon.
+var count := -1
 ## The slot being edited: a gold wash behind the icon.
 var selected := false
 ## A Skill's frame: its rim and back colors (a Skill has no rarity), and the
@@ -57,16 +60,60 @@ func art() -> TextureRect:
 	return _art
 
 
-## Shows `item` (a WeaponData or ArmorData): its icon, rarity, tier, +level
-## and gems.
+## Shows `item` (a WeaponData or ArmorData, or a LootItem of the account
+## chest): its icon, rarity, tier, +level and gems.
 func set_item(item) -> void:
 	_reset()
-	_art.texture = ItemIcons.texture(item)
+	var piece = item.item if item is LootItem else item
+	_art.texture = ItemIcons.texture(piece)
 	rarity = item.rarity
-	tier = item.tier
+	tier = piece.tier
 	gear_level = item.gear_level
 	sockets = GearGems.slots_of(item)
 	gems = item.gems.size()
+	_changed()
+
+
+## Shows a gem of `code` (a GemTable code): its stone, with a pip for each of
+## its size (small 1, medium 2, large 3).
+func set_gem(table: GemTable, code: int) -> void:
+	_reset()
+	_art.texture = ItemIcons.gem_texture(table, code)
+	tier = table.size_of(code) + 1
+	_changed()
+
+
+## Shows a jewel (a ChestLoot.Jewel).
+func set_jewel(kind: int) -> void:
+	_reset()
+	_art.texture = ItemIcons.jewel_texture(kind)
+	_changed()
+
+
+## Shows any texture in the frame (a potion, the gold coin).
+func set_texture(texture: Texture2D) -> void:
+	_reset()
+	_art.texture = texture
+	_changed()
+
+
+## Shows status effect `id` (Burning, Chilled, ...): its glyph in its look's
+## colors.
+func set_status(id: StringName) -> void:
+	_reset()
+	var colors := STYLE.aura_colors(SkillIcons.LOOKS.status_type(id))
+	var glow: Color = colors[0]
+	_art.texture = SkillIcons.status_texture(id)
+	_art.material = SkillIcons.status_material(STYLE, id)
+	back_override = glow.darkened(0.78)
+	shelf_override = glow.darkened(0.68)
+	rim_override = Color(STYLE.stone_light, 1.0).lightened(0.35)
+	_changed()
+
+
+## Shows how many there are (see `count`).
+func set_count(n: int) -> void:
+	count = n
 	_changed()
 
 
@@ -120,6 +167,7 @@ func _reset() -> void:
 	gear_level = 0
 	sockets = 0
 	gems = 0
+	count = -1
 	weapon_type = 0
 	rim_override = Color(0, 0, 0, 0)
 	back_override = Color(0, 0, 0, 0)
@@ -129,7 +177,7 @@ func _reset() -> void:
 
 
 func _changed() -> void:
-	_art.modulate = Color(STYLE.grace_dark, 0.55) if ghost else Color(0.5, 0.48, 0.56) if locked else Color.WHITE
+	_art.modulate = Color(STYLE.grace_dark, 0.55) if ghost else Color(0.5, 0.48, 0.56) if locked or count == 0 else Color.WHITE
 	_fit_art()
 	queue_redraw()
 	_overlay.queue_redraw()
@@ -173,6 +221,8 @@ func _draw_overlay() -> void:
 	_draw_sockets(box, s)
 	if gear_level > 0:
 		_draw_text("+%d" % gear_level, box.end - Vector2(s * 0.06, s * 0.08), s * 0.24, STYLE.grace_pale, true)
+	if count > 0:
+		_draw_text("x%d" % count, box.end - Vector2(s * 0.06, s * 0.08), s * 0.24, STYLE.grace_pale, true)
 	if weapon_type > 0:
 		IconFrame.draw_weapon_type(_overlay, box, weapon_type)
 	if locked and not ghost:

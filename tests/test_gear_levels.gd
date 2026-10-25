@@ -208,7 +208,7 @@ func _test_jeweler() -> void:
 	smith.open(roster, 0)
 	smith.account.jewels = [5, 2, 4]
 	_check(smith.visible and smith.forge != null and smith._title.text.begins_with("Celestial Jeweler"), "the Jeweler opens")
-	_check(smith._list.get_child_count() == c.owned.size(), "the Jeweler lists every owned piece")
+	_check(smith.list_tiles().size() == c.owned.size(), "the Jeweler lists every owned piece")
 	var worn: WeaponData = c.weapons[0]
 	_check(not GearInstance.is_instance(worn), "the starting weapon is the shared data piece")
 	smith._select(worn)

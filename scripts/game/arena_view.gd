@@ -54,6 +54,8 @@ const SLOT_SIZE := Vector2(80, 56)
 const SLOT_GAP := 6.0
 ## The side of a Skill's icon in its slot.
 const SLOT_ICON := 44.0
+## The side of the status effect and gold icons next to the bars.
+const HUD_ICON := 26.0
 const SKILL_BAR_WIDTH := 6 * 80.0 + 5 * 6.0
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
@@ -1956,7 +1958,11 @@ func _draw_hud() -> void:
 			if not classes.has(name):
 				classes.append(name)
 	if sim.gold > 0:
-		_text(Vector2(20, 214), "Gold  %d" % sim.gold, 18, STYLE.grace)
+		var coin := ItemIcons.gold_texture()
+		if coin:
+			draw_texture_rect(coin, Rect2(Vector2(18, 197), Vector2(HUD_ICON, HUD_ICON)), false)
+		_text(Vector2(50, 214), "%d" % sim.gold, 18, STYLE.grace)
+	_draw_status_chip(Vector2(270, 98), player)
 	_text(Vector2(20, 190), "Weapon set %d: %s (%s)   (switch: %s)" % [player.weapon_set + 1,
 		sim.weapon_of(player).display_name, " + ".join(classes), _button_names("weapon_swap")], 15,
 		Color(STYLE.bone, 0.7))
@@ -1976,6 +1982,7 @@ func _draw_hud() -> void:
 		_draw_health_cues(Vector2(940, 20), dummy)
 		if dummy.buff:
 			BuffIcons.draw_row(self, STYLE, dummy.buff, Vector2(930, 20), true)
+		_draw_status_chip(Vector2(1010, 150 if not plain_hud else 90), dummy)
 		# Opponents with Supers show their gauge (and Enraged) too.
 		var y := 66
 		if dummy.stats.has_super_gauge() and (dummy.stats.supers.size() > 0 or dummy.stats.ultimate):
@@ -2026,6 +2033,7 @@ func _draw_versus_hud() -> void:
 			BuffIcons.draw_row(self, STYLE, f.buff, Vector2(270 if side == 0 else 1010, 38), side == 1)
 			_text(Vector2(x, 156), "%s  %.1f s" % [f.buff.display_name.to_upper(), f.buff_ticks / 60.0],
 				16, _buff_color(f.buff).lightened(0.3))
+		_draw_status_chip(Vector2(x, 168), f)
 		# Round wins: one pip per win needed, filled once won, growing out
 		# from the middle.
 		if side < round_wins.size():
@@ -2057,6 +2065,21 @@ func _controls_text() -> String:
 		parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
 	parts.append("Menu: Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 	return "   ".join(parts)
+
+
+## A status effect (Burning, Chilled, ...) on `f`: its icon in its colors and
+## its name with the seconds left, at `at` (the icon's top left).
+func _draw_status_chip(at: Vector2, f: FighterState) -> void:
+	if f.status_effect == null or f.status == FighterState.Status.KO:
+		return
+	var colors := _status_colors(f.status_effect)
+	var box := Rect2(at, Vector2(HUD_ICON, HUD_ICON))
+	draw_rect(box.grow(2), Color(STYLE.ink, 0.8))
+	var art := SkillIcons.status_colored(STYLE, f.status_effect.id)
+	if art:
+		draw_texture_rect(art, box, false)
+	_text(at + Vector2(HUD_ICON + 8, 19), "%s  %.1f s" % [f.status_effect.display_name.to_upper(), f.status_ticks / 60.0],
+		16, Color(colors[1]).lightened(0.3))
 
 
 func _status_text(f: FighterState) -> String:

@@ -115,12 +115,13 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Item icons, stage 2: Skills** (built 2026-10-25): 69 glyphs recolored by damage type, in the gear chest's Skills tab, the level-up offers and learned-Skills panel and the fight HUD's Skill bar.
 - [ ] **Skill icons in the pickers that stay text**: the Training Room's Character tab drop-downs (488 Skills: needs the recolored texture made lazily, not at menu build), the Characters screen's gear pickers and Skill pickers, and the Tutorial's cards. (added 2026-10-25, item icons thread)
   **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **Item icons, stage 3: gems, jewels, potions, gold, buffs and statuses**: icons for the 17 gems (by kind and size), jewels, potions and gold, and the Gemsmith's lists as tiles. (added 2026-10-25, item icons thread)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Redo the Celestial Jeweler's menu with icons**: today it is mostly text. Ricardo (2026-10-25): "too much text, not enough icons". Show pieces as icon tiles with their +level, the jewels as icons with counts, the chance and the failure outcome as icons or a gauge, and the extra jewels as +/- tiles, keeping the text short. Do it after the icon upgrade. (added 2026-10-25, gear levels thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-levels-how-theyre-built-2026-10-25), [item-icons.md](design/item-icons.md))
-  **Status:** blocked · **Size:** M · **Waiting for:** Item icons, stage 3: gems, jewels, potions, gold, buffs and statuses
+- [x] **Item icons, stage 3: gems, jewels, potions, gold and statuses** (built 2026-10-25): 51 gem icons, the jewels, potions, gold coin and 9 status glyphs, the Gemsmith as tiles, the gold coin and a status chip on the fight HUD.
+- [ ] **Icons for the floor drops and the Glossary's statuses**: the potions and coins lying on the floor are still drawn as plain shapes (the flask and coin icons could be drawn there too), and the Glossary lists the statuses as text (stage 4). (added 2026-10-25, item icons thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Celestial Jeweler: gauge for the odds and shorter text**: the pieces and jewels are icon tiles now (item icons stage 3); Ricardo (2026-10-25: "too much text, not enough icons") also wanted the chance and the failure outcome as icons or a gauge and the extra jewels as +/- tiles, with short text. (added 2026-10-25, gear levels thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-levels-how-theyre-built-2026-10-25), [item-icons.md](design/item-icons.md))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Item icons, stage 4: archetypes and the rest**: the creator's archetype page and the Kingdom slots, the main menu, the Gatekeeper, the Glossary, the Characters screen's gear and level-up pages. (added 2026-10-25, item icons thread)
-  **Status:** blocked · **Size:** M · **Waiting for:** Item icons, stage 3: gems, jewels, potions, gold, buffs and statuses
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 
 ## Art (see [design/art-style.md](design/art-style.md))
 - [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
