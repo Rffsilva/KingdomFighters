@@ -166,6 +166,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Layout pass at phone and desktop sizes**: screenshot every screen at landscape and portrait phone sizes and on desktop for clipping, off-centre panels and cramped spacing (done 2026-10-25 on desktop for the Gatekeeper, the Characters slots, the Training menu, the HUD and the main menu; still unchecked: portrait phone size, the creator, Online pages, the shops). (added 2026-10-25, UI thread)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Check the release line on screen**: the release line (`BuildInfo`, built 2026-10-25) is in the Start menus and the main menu footer, tested headless only; look at it in a screenshot at phone and desktop sizes once a stamped release is live, and decide whether the Info page should show it too. (added 2026-10-25, release time thread)
+  **Status:** blocked · **Size:** S · **Waiting for:** the next release (`live` moved to a main that has `tools/stamp_build.sh`)
 
 ## Tutorial (see [design/tutorial.md](design/tutorial.md#three-levels-built-2026-10-25))
 - [x] **Split the tutorial into Beginner, Intermediate and Advanced** (built 2026-10-25): level picker with progress in the menu, a closing card per level, Continue, Reset progress, gamepad focus on the cards.
