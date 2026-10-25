@@ -37,6 +37,8 @@ static var rejoin := {}
 static var resume := {}
 const REJOIN_TRIES := 8
 
+## The width of a panel's column.
+const PANEL_WIDTH := 520
 enum Screen { START, WAITING, KINGDOMS }
 
 ## The game server's address; the page's or the command line's unless set
@@ -141,12 +143,15 @@ func _build_ui() -> void:
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(backdrop)
 
+	MenuHints.attach(root, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_panels[Screen.START] = _panel(root, "Online")
 	var start: VBoxContainer = _panels[Screen.START].get_meta("column")
 	_status = _label(start, "Pick the character that goes in." if _accounts else "Walk your castle's courtyard with friends. Pick a character, then host a server and share its invite link, or join a friend's.")
 	for k in CharacterRoster.SLOTS:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(320, 44)
+		b.custom_minimum_size = Vector2(320, 48)
+		# The picked character stays lit (the theme's gold pressed look).
+		b.toggle_mode = true
 		b.pressed.connect(func():
 			slot = k
 			_refresh())
@@ -166,10 +171,14 @@ func _build_ui() -> void:
 		root.add_child(_kingdoms)
 		return
 	_host_button = _button(start, "Host a server", _host)
+	var code_caption := Label.new()
+	code_caption.text = "Server code of a friend's room"
+	code_caption.add_theme_font_size_override("font_size", 15)
+	code_caption.modulate = Color(STYLE.bone, 0.7)
+	start.add_child(code_caption)
 	_code_edit = LineEdit.new()
-	_code_edit.placeholder_text = "Server code"
 	_code_edit.max_length = NetTransport.CODE_LENGTH
-	_code_edit.custom_minimum_size = Vector2(320, 44)
+	_code_edit.custom_minimum_size = Vector2(320, 48)
 	_code_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_code_edit.text_changed.connect(func(t: String):
 		var clean := NetTransport.clean_code(t)
@@ -203,7 +212,7 @@ func _panel(root: Control, title_text: String) -> Control:
 	box.add_child(margin)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
-	column.custom_minimum_size = Vector2(420, 0)
+	column.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
 	margin.add_child(column)
 	var title := Label.new()
 	title.text = title_text
@@ -220,7 +229,7 @@ func _label(column: VBoxContainer, text: String) -> Label:
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(420, 0)
+	l.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
 	column.add_child(l)
 	return l
 
@@ -264,7 +273,8 @@ func _refresh() -> void:
 		if c == null:
 			continue
 		any = true
-		_slot_buttons[k].text = "%s%s  (level %d)" % ["> " if _button_slots[k] == slot else "", c.name, c.level]
+		_slot_buttons[k].text = "%s  (level %d)" % [c.name, c.level]
+		_slot_buttons[k].set_pressed_no_signal(_button_slots[k] == slot)
 	_no_characters.visible = not any
 	_create_button.visible = _free_slot() >= 0
 	if _accounts:
