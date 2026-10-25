@@ -92,6 +92,8 @@ var banner := ""
 ## depth order with the fighters. Empty in the arena.
 var floor_drawer: Callable
 var props: Array[Dictionary] = []
+## How far past the screen's edge a fighter must stand to be left undrawn (pixels).
+const OFF_SCREEN_PX := 520.0
 ## The courtyard's ground (sim pixels), when it is bigger than the arena: the
 ## camera scrolls over it. Empty in the arena.
 var bounds := Rect2i()
@@ -360,6 +362,14 @@ func _popup(text: String, pos: Vector2i, color: Color) -> Dictionary:
 	return {"text": text, "pos": pos, "color": color, "age": 0}
 
 
+## Whether a fighter stands so far past the screen that nothing of it (its
+## body, telegraph or effects) shows: a dungeon holds dozens, most far away.
+func _far_off_screen(f: FighterState) -> bool:
+	var at := to_screen(f.pos)
+	var size := get_viewport_rect().size
+	return at.x < -OFF_SCREEN_PX or at.x > size.x + OFF_SCREEN_PX or at.y < -OFF_SCREEN_PX or at.y > size.y + OFF_SCREEN_PX
+
+
 func to_screen(p: Vector2i) -> Vector2:
 	return ARENA_CENTER + Vector2(p.x, p.y * Y_SCALE) / CombatSim.UNITS_PER_PX - camera
 
@@ -383,6 +393,8 @@ func _draw() -> void:
 	order.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] > b[1]))
 	for entry in order:
 		if entry[1] >= 0:
+			if scroll_vertical and _far_off_screen(sim.fighters[entry[1]]):
+				continue
 			_draw_fighter(entry[1], sim.fighters[entry[1]])
 			if overhead_bars and entry[1] != hud_fighter and not BossRules.is_boss(sim.fighters[entry[1]]):
 				_draw_overhead_bar(sim.fighters[entry[1]])

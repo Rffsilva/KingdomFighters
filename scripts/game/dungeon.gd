@@ -36,6 +36,9 @@ const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
 const DungeonPainter := preload("res://scripts/game/dungeon_painter.gd")
 const CourtyardScene := preload("res://scripts/game/courtyard.gd")
+## Ticks one frame may play to catch up.
+const MAX_CATCH_UP_TICKS := 2
+const DEFAULT_CATCH_UP_TICKS := 8
 const CAMERA_FOLLOW := 0.15
 const MESSAGE_TICKS := 150
 ## Ticks after the end before Use leaves (the fight's last button mustn't).
@@ -93,6 +96,10 @@ var _title_font: Font
 
 func _ready() -> void:
 	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
+	# A slow frame plays at most this many ticks to catch up. The engine's 8
+	# makes a slow machine spend even longer on the next frame (a spiral that
+	# starves input); fewer drop the lost time instead.
+	Engine.max_physics_steps_per_frame = MAX_CATCH_UP_TICKS
 	TouchControls.fit_screen(get_tree().root)
 	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))
 	InputBindings.add_gamepad_ui_buttons()
@@ -181,6 +188,10 @@ func build() -> void:
 	touch.sim = sim
 	view.clear_popups()
 	_say("%s, level %d. Reach the chest room." % [run.theme.name, run.level])
+
+
+func _exit_tree() -> void:
+	Engine.max_physics_steps_per_frame = DEFAULT_CATCH_UP_TICKS
 
 
 func _physics_process(_delta: float) -> void:
