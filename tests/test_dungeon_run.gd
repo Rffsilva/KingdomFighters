@@ -35,6 +35,7 @@ func _init() -> void:
 	_test_gates()
 	_test_xp()
 	_test_chests()
+	_test_boss_end()
 	_test_minimap()
 	_test_run()
 	_test_gate_menu.call_deferred()
@@ -362,7 +363,7 @@ func _test_xp() -> void:
 	var spawn: Dictionary = runner._spawn_of[guard]
 	var config := preload("res://data/xp_config.tres")
 	var level: int = sim.fighters[0].stats.level
-	var want := XpRules.kill_xp(config, XpRules.kill_pool(config, spawn.rank, spawn.level, false), spawn.level, level, 1, 0)
+	var want := XpRules.kill_xp(config, XpRules.kill_pool(config, spawn.rank, spawn.level, spawn.has("drop")), spawn.level, level, 1, 0)
 	sim.hazard_hit(guard, 1000000)
 	runner.step()
 	_check(runner.kills == 1 and runner.kill_xp[0] == want and want > 0,
@@ -548,7 +549,7 @@ func _test_gate_menu() -> void:
 	_check(closed.size() == 1 and not gate.visible, "Step back closes it")
 	for n in 4:
 		_check(DungeonGate.describe(THEME, n + 1) != "", "level %d is described" % (n + 1))
-	_check(DungeonGate.describe(THEME, 4).contains("boss room"), "level 4 mentions the boss room")
+	_check(DungeonGate.describe(THEME, 4).contains("boss"), "level 4 mentions the boss")
 	gate.queue_free()
 	_test_scene()
 
@@ -650,3 +651,24 @@ func _test_minimap() -> void:
 	_check(mini.seen_count() == before, "seeing a tile twice counts once")
 	mini.explore(Vector2i(-50, -50))
 	_check(mini.seen_count() == before, "outside the grid is ignored")
+
+
+## A level 4 dungeon ends with its boss: asleep until the party walks into the
+## chest room, and the chests stay shut until it is dead.
+func _test_boss_end() -> void:
+	var made := _runner(4)
+	var map: DungeonMap = made[0]
+	var sim: CombatSim = made[1]
+	var runner: DungeonRunner = made[2]
+	var room: int = map.chest_room
+	_check(map.boss_room == room and runner.rooms[room].monsters.is_empty(), "the boss isn't there before the party enters")
+	var chest := runner.chest_feature(0)
+	_put(sim, map, map.rooms[room].rect.get_center())
+	runner.step()
+	var bosses: Array = runner.rooms[room].monsters.filter(func(m): return runner._spawn_of[m].rank == &"boss")
+	_check(bosses.size() == 1 and runner.rooms[room].monsters.size() == 1, "the boss alone arrives when the party enters")
+	_put(sim, map, chest.tile)
+	_check(not runner.boss_room_cleared() and not runner.chests_ready() and not runner.open_chest(0), "the chest is shut while the boss lives")
+	sim.hazard_hit(bosses[0], 100000000)
+	runner.step()
+	_check(runner.boss_room_cleared() and runner.finished and runner.open_chest(0), "the boss's death opens the chests")

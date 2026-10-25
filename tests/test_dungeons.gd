@@ -89,21 +89,19 @@ func _test_levels() -> void:
 							"level 2: grunts and champions (an elite only at the end or as a mini-boss)")
 					_check(m.boss_room == -1, "level 2 has no boss room")
 				3, 4:
-					_check(guard.rank == &"fighter", "level %d ends with a fighter" % level)
-					_check(guard.level == m.monster_level, "the fighter is the monster level")
+					if level == 3:
+						_check(guard.rank == &"fighter", "level 3 ends with a fighter")
+						_check(guard.level == m.monster_level, "the fighter is the monster level")
 					_check(not ranks.has(&"boss") or level == 4, "only level 4 has a boss")
 					if level == 3:
 						_check(m.boss_room == -1, "level 3 has no boss room")
 			if level == 4:
-				_check(m.boss_room >= 0 and m.rooms[m.boss_room].kind == &"boss", "level 4 has a boss room")
+				_check(m.boss_room == m.chest_room, "level 4's boss guards the chest room")
 				var bosses := m.spawns.filter(func(s): return s.room == m.boss_room)
 				_check(bosses.size() == 1 and bosses[0].unit in THEME.bosses and bosses[0].trigger == &"enter",
 					"the boss room holds one boss of the race")
-				var c := m.corridors.filter(func(c): return c.optional)
-				_check(c.size() == 1 and (c[0].a == m.chest_room or c[0].b == m.chest_room),
-					"the boss room opens off the chest room, and is optional")
-				_check(m.main_path.back() == m.chest_room and not m.main_path.has(m.boss_room),
-					"the way to the chest doesn't go through the boss room")
+				_check(m.main_path.back() == m.boss_room and not m.corridors.any(func(c): return c.optional),
+					"the way to the chest goes through the boss, no side door")
 	# Ranks appear across seeds (the pools aren't dead).
 	var seen := {}
 	for m in _maps(3, 80):
@@ -357,7 +355,7 @@ func _test_gold() -> void:
 				"only the mini-bosses and the boss drop gold")
 			for d in drops:
 				var from_boss: bool = d.rank == &"boss"
-				_check(from_boss if m.rooms[d.room].kind == &"boss" else (m.rooms[d.room].kind == &"mini_boss"
+				_check(from_boss if d.room == m.boss_room else (m.rooms[d.room].kind == &"mini_boss"
 					and d.rank == THEME.level_data(level).mini_boss_rank),
 					"the gold comes from the mini-boss or the boss itself")
 				var coins: Vector2i = THEME.boss_coins if from_boss else THEME.mini_boss_coins

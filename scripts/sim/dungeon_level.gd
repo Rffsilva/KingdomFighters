@@ -15,8 +15,8 @@ extends Resource
 ## only, so the end is the first stronger enemy).
 @export var mini_boss_rank := &""
 @export var mini_bosses := 0
-## An optional door in the chest room leads to a boss room with a random boss
-## of the theme's race.
+## The end guard is a boss (a random one of the theme's, per seed) who wakes
+## when the party enters the chest room, and the chests open once it is dead.
 @export var boss_room := false
 ## Gates on the main path that a lever or a floor plate opens.
 @export var gates := 0

@@ -21,7 +21,7 @@ Each player's chest rolls on the tables below, by the dungeon level (Easy counts
 | Jewel | 2 | Levels 1 and 2: Power 75%, Chance 25%. Level 3: Power 65%, Chance 25%, Chaos 10%. Level 4: Power 55%, Chance 25%, Chaos 20% |
 | Gem | 1 | Small 70%, medium 25%, large 5%, then a kind: a weapon gem 50% (one of 10), else an armor gem (one of 7), equal odds inside the face |
 | Gold | 1 lump | 100 gold x dungeon level, spilling out as coins when the chest breaks |
-| Boss room bonus | level 4 | If the optional boss room was cleared: +2 gear rolls (at least Uncommon) and +1 jewel roll in every chest |
+| Boss room bonus | level 4 | If the level's boss was killed (always, on level 4: the boss guards the chests): +2 gear rolls (at least Uncommon) and +1 jewel roll in every chest |
 
 Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an archetype's 6 starting points), then a rarity, **independent of the tier** (a tier 1 Rare is a good find: 3 gem slots on gear you can wear now). Rarity only sets gem slots (Normal 0, Uncommon 1, Rare 3); legendary is left for later. Items drop with **empty** gem slots (decided 2026-10-25 with the gems: they are set at the Gemsmith). The table is set per dungeon level in data, so Medium, Hardcore, the boss room and every theme use the same one.
 

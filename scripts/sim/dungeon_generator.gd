@@ -11,8 +11,8 @@ extends RefCounted
 ##
 ## 1. Layout: rooms grow as a tree over a lattice of cells (random growth from
 ##    the start in the left column); the chest room is the deepest leaf on a
-##    long enough path; a boss room (if the level has one) hangs off the chest
-##    room; a few loops are added. Ordinary rooms get a kind, the mini-boss
+##    long enough path (on a boss level its guard is the boss); a few loops are
+##    added. Ordinary rooms get a kind, the mini-boss
 ##    rooms are the deepest side rooms, gates sit on the main path and their
 ##    levers or plates in rooms reachable before them. A layout that can't be
 ##    built is redrawn from the next try.
@@ -87,10 +87,9 @@ static func _layout(theme: DungeonTheme, lvl: DungeonLevel, rng: DungeonRng) -> 
 		depth.append(depth[parent[i]] + 1)
 		has_child.append(false)
 		has_child[parent[i]] = true
-	# The chest room: the deepest leaf with a long enough path (and, for a
-	# boss room, a free cell beside it that isn't behind the chests).
+	# The chest room: the deepest leaf with a long enough path (on a boss
+	# level it is also the boss's room: the boss guards the chests).
 	var chest := -1
-	var boss_cell := Vector2i(-1, -1)
 	var max_depth := 0
 	for d in depth:
 		max_depth = maxi(max_depth, d)
@@ -101,29 +100,11 @@ static func _layout(theme: DungeonTheme, lvl: DungeonLevel, rng: DungeonRng) -> 
 			if depth[i] == d_target and not has_child[i]:
 				cands.append(i)
 		for i in rng.shuffled(cands):
-			if not lvl.boss_room:
-				chest = i
-				break
-			var far := cells[parent[i]] - cells[i]
-			var spots: Array[Vector2i] = []
-			for d in DIRS:
-				var c := cells[i] + d
-				if d != -far and _in_lattice(theme, c) and not index.has(c):
-					spots.append(c)
-			if not spots.is_empty():
-				chest = i
-				boss_cell = rng.pick(spots)
-				break
+			chest = i
+			break
 		d_target -= 1
 	if chest < 0:
 		return {}
-	var boss := -1
-	if lvl.boss_room:
-		boss = cells.size()
-		index[boss_cell] = boss
-		cells.append(boss_cell)
-		parent.append(chest)
-		depth.append(depth[chest] + 1)
 	var n := cells.size()
 	# Corridors: one per tree edge (edge i - 1 joins room i to its parent),
 	# then loops between touching rooms that aren't linked yet.
@@ -132,7 +113,7 @@ static func _layout(theme: DungeonTheme, lvl: DungeonLevel, rng: DungeonRng) -> 
 		edges.append(Vector2i(parent[i], i))
 	for i in n:
 		for j in range(i + 1, n):
-			if i == 0 or j == 0 or i == chest or j == chest or i == boss or j == boss:
+			if i == 0 or j == 0 or i == chest or j == chest:
 				continue
 			var delta := cells[i] - cells[j]
 			if absi(delta.x) + absi(delta.y) != 1 or parent[j] == i or parent[i] == j:
@@ -153,8 +134,6 @@ static func _layout(theme: DungeonTheme, lvl: DungeonLevel, rng: DungeonRng) -> 
 			kinds.append(START_KIND)
 		elif i == chest:
 			kinds.append(CHEST_KIND)
-		elif i == boss:
-			kinds.append(BOSS_KIND)
 		else:
 			var kind: StringName = rng.pick_weighted(theme.room_kind_weights)
 			if kind == &"rest":
@@ -170,7 +149,7 @@ static func _layout(theme: DungeonTheme, lvl: DungeonLevel, rng: DungeonRng) -> 
 	var minis: Array[int] = []
 	var side_keys: Array[int] = []
 	for i in range(1, n):
-		if not on_main.has(i) and i != boss:
+		if not on_main.has(i):
 			side_keys.append(depth[i] * 1000 + i)
 	side_keys.sort()
 	side_keys.reverse()
@@ -209,7 +188,7 @@ static func _layout(theme: DungeonTheme, lvl: DungeonLevel, rng: DungeonRng) -> 
 		var side: Array[int] = []
 		var other: Array[int] = []
 		for r in range(1, n):
-			if region.has(r) and r != chest and r != boss and not used_switch_rooms.has(r):
+			if region.has(r) and r != chest and not used_switch_rooms.has(r):
 				if on_main.has(r):
 					other.append(r)
 				else:
@@ -229,7 +208,7 @@ static func _layout(theme: DungeonTheme, lvl: DungeonLevel, rng: DungeonRng) -> 
 		corridors.append(_corridor(theme, rects, cells, e.x, e.y, rng))
 	return {
 		"cells": cells, "parent": parent, "depth": depth, "edges": edges, "main": main, "kinds": kinds,
-		"chest": chest, "boss": boss, "rects": rects, "corridors": corridors, "gates": gates,
+		"chest": chest, "rects": rects, "corridors": corridors, "gates": gates,
 	}
 
 
@@ -325,7 +304,6 @@ static func _build(theme: DungeonTheme, lvl: DungeonLevel, layout: Dictionary, s
 	for e in edges.size():
 		var c: Dictionary = layout.corridors[e]
 		c["loop"] = e >= n - 1
-		c["optional"] = layout.boss >= 0 and edges[e].y == layout.boss
 		for r in c.rects:
 			_fill(map, r)
 		map.corridors.append(c)
@@ -345,7 +323,7 @@ static func _build(theme: DungeonTheme, lvl: DungeonLevel, layout: Dictionary, s
 		})
 	map.start_room = 0
 	map.chest_room = layout.chest
-	map.boss_room = layout.boss
+	map.boss_room = layout.chest if lvl.boss_room else -1
 	for r in layout.main:
 		map.main_path.append(r)
 	return map
@@ -480,20 +458,9 @@ static func _populate(map: DungeonMap, theme: DungeonTheme, lvl: DungeonLevel, l
 					_spawn(map, theme, i, t, rng.pick_weighted(lvl.rank_weights), &"idle")
 			&"chest":
 				_populate_chest_room(map, theme, lvl, layout, i, taken, rng)
-			&"boss":
-				var mid: Vector2i = room.rect.get_center()
-				var boss: StringName = rng.pick(theme.bosses)
-				_spawn(map, theme, i, mid, &"boss", &"enter", boss)
-				var boss_rng := DungeonRng.new(map.seed_value * 64 + map.attempt + 3000017 + i)
-				var boss_spawn: Dictionary = map.spawns.back()
-				boss_spawn["drop"] = {
-					"kind": &"gold", "coins": boss_rng.range_int(theme.boss_coins.x, theme.boss_coins.y),
-					"value": theme.coin_value_base + theme.coin_value_per_level * boss_spawn.level,
-					"potions": theme.boss_potions,
-				}
 
 
-## The end guard in the middle, its escorts around, and the chests along the
+## The end guard (on a boss level, the boss) in the middle, its escorts around, and the chests along the
 ## wall opposite the entrance, one per player (slot = player).
 static func _populate_chest_room(map: DungeonMap, theme: DungeonTheme, lvl: DungeonLevel, layout: Dictionary,
 		room: int, taken: Array[Vector2i], rng: DungeonRng) -> void:
@@ -511,8 +478,21 @@ static func _populate_chest_room(map: DungeonMap, theme: DungeonTheme, lvl: Dung
 			tile = Vector2i(mid.x + offset, rect.end.y - 2 if far.y > 0 else rect.position.y + 1)
 		map.features.append({"kind": &"chest", "room": room, "tile": tile, "slot": slot})
 		taken.append(tile)
-	_spawn(map, theme, room, mid, lvl.end_rank, &"idle")
 	taken.append(mid)
+	if lvl.boss_room:
+		# The final encounter: a boss of the theme (one per seed, the same on
+		# every machine) that arrives when the party walks in, with no escorts.
+		var boss_id: StringName = rng.pick(theme.bosses)
+		_spawn(map, theme, room, mid, &"boss", &"enter", boss_id)
+		var boss_rng := DungeonRng.new(map.seed_value * 64 + map.attempt + 3000017 + room)
+		var boss_spawn: Dictionary = map.spawns.back()
+		boss_spawn["drop"] = {
+			"kind": &"gold", "coins": boss_rng.range_int(theme.boss_coins.x, theme.boss_coins.y),
+			"value": theme.coin_value_base + theme.coin_value_per_level * boss_spawn.level,
+			"potions": theme.boss_potions,
+		}
+		return
+	_spawn(map, theme, room, mid, lvl.end_rank, &"idle")
 	var escorts := _party_count(theme, map, lvl.end_escorts)
 	for t in _scatter(map, room, escorts, taken, rng):
 		_spawn(map, theme, room, t, rng.pick_weighted(lvl.rank_weights), &"idle")

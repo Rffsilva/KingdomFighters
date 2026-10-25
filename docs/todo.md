@@ -68,8 +68,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** blocked · **Size:** L · **Waiting for:** More races
 - [x] **The goblin bosses** (built 2026-10-25: Warlord, Hexmaster and Bomb King, see [design/bosses.md](design/bosses.md)).
 - [x] **The Graveyard's bosses** (built 2026-10-25: the Bone King, the Lich and the Grave Knight, see [design/bosses.md](design/bosses.md)).
-- [ ] **The boss room's reward** (the end chest, a boss-only drop such as a Legendary). (added 2026-10-25)
-  **Status:** on request · **Size:** M · **Waiting for:** the user asking (decided 2026-10-25: no per-boss loot for now; the end chest is playable, the boss room adds a jewel roll; recommended when it returns: an extra Rare piece in the boss room's chest)
+- [ ] **The final boss's reward** (the boss now guards every level 4 chest room, 2026-10-25; the end chest already gets the jewel bonus; still open: a boss-only drop such as a Legendary). (added 2026-10-25)
+  **Status:** on request · **Size:** M · **Waiting for:** the user asking (decided 2026-10-25: no per-boss loot for now; the end chest is playable, the boss adds a jewel roll; recommended when it returns: an extra Rare piece in the boss room's chest)
 - [ ] **Boss follow-ups**: a bomb that can be hit back, a boss-dressing mode in `tools/art_shots.gd`, and tuning the six bosses after play. (added 2026-10-25, goblin bosses thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
 - [x] **Floor traps' damage and a daily seed** (built 2026-10-25): spikes already hurt 12% of Health (`trap_damage_percent`, built with the dungeon door, so nothing to add); the Gatekeeper has a **Today's seed** toggle (`DungeonRun.daily_seed`, the same dungeon for everyone that UTC day).

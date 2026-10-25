@@ -10,7 +10,7 @@ extends Resource
 ## - rooms: {id, kind, rect, cell, depth, main (on the way to the chest),
 ##   locked (its doors shut until its enemies die), links (room ids)}.
 ##   Kinds: start, combat, ambush, trap, rest, mini_boss, chest (the end
-##   guard's room, holding the chests), boss (optional, beyond the chest room).
+##   guard's room, holding the chests), (on a boss level the chest room is also the boss room).
 ## - corridors: {a, b, rects, door_a, door_b, loop, optional}: a door is the
 ##   first corridor tile row outside the room (a rect across the corridor).
 ## - spawns: {room, tile, unit, rank, level, trigger, drop?}. Trigger: idle
@@ -45,7 +45,7 @@ extends Resource
 @export var start_tiles: Array[Vector2i] = []
 @export var start_room := 0
 @export var chest_room := 0
-## -1 when the level has no boss room.
+## The room of the final boss (the chest room), -1 when the level has no boss.
 @export var boss_room := -1
 ## Room ids from the start room to the chest room.
 @export var main_path: Array[int] = []
