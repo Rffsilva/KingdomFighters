@@ -53,7 +53,7 @@ The music of a fight ducks under the round and match jingles. A track is a few l
 ## Settings and the browser
 
 - **Settings** has a **Music** and a **Sound effects** slider (steps of 5%, saved to `user://audio.cfg`, so in the browser's storage on the web build) and a **Sound test** page: every track and every sound in a list, played when picked.
-- Browsers keep audio locked until the page gets a key, click, tap or gamepad press. Music asked for earlier waits for the first one (`SoundPlayer.unlocked`), and the web build asks the browser's audio context to resume then. Mobile counts a tap as that first press.
+- Browsers keep audio locked until the page gets a key, click, tap or gamepad press. In the web build, music asked for earlier waits for the first one (`SoundPlayer.unlocked`). On desktop nothing is locked: the title music starts with the menu (it waited for a press until 2026-10-25). Mobile counts a tap as that first press.
 - The **Music** and **SFX** buses are declared in `default_bus_layout.tres`. A bus added at run time (`AudioServer.add_bus`) works on desktop but plays silently in the web build, which was why the first release had no sound in the browser; keep new buses in the layout.
 - The export filter (`export_presets.cfg`) names `audio/*.bank`, since the bank is a plain file and not an imported resource; `tools/check_web_export.gd` (run by the deploy) checks it shipped.
 

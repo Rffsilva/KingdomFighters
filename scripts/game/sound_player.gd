@@ -46,7 +46,8 @@ var bank: SoundBank
 var music_volume := DEFAULT_MUSIC
 var sfx_volume := DEFAULT_SFX
 var current_music := &""
-## Whether the player has pressed anything yet (browsers allow sound then).
+## Whether sound may start: always on desktop, in a browser once the player
+## has pressed anything.
 var unlocked := false
 
 var _players: Array[AudioStreamPlayer] = []
@@ -73,9 +74,15 @@ func _ready() -> void:
 	_load_settings()
 	_apply_volumes()
 	get_tree().node_added.connect(_on_node_added)
-	if DisplayServer.get_name() == "headless":
-		# Tests and tools: nothing to hear, nothing to unlock.
+	if _needs_no_unlock():
 		unlocked = true
+
+
+## Only a browser keeps sound locked until the player touches the page. On
+## desktop (and in tests and tools, which have nothing to hear) the music
+## starts with the menu, before any press.
+static func _needs_no_unlock() -> bool:
+	return not OS.has_feature("web")
 
 
 ## The GameSound node, or null when the game runs without it (a test).
