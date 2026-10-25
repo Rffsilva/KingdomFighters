@@ -2,7 +2,7 @@ extends SceneTree
 ## Headless tests for gear levels +1 to +12 and the jewels (docs/design/
 ## equipment-and-loot.md, Gear tiers, rarity and gear level): the table, the
 ## upgrade's odds, costs, failures and extra jewels, the +5% a level on
-## weapons, Skills, heals and armor, saving, and the Gemsmith's Upgrade tab.
+## weapons, Skills, heals and armor, saving, and the Celestial Jeweler.
 ## Run with:
 ##   godot --headless --path . --script res://tests/test_gear_levels.gd
 
@@ -21,7 +21,7 @@ const POWER := ChestLoot.Jewel.POWER
 const CHANCE := ChestLoot.Jewel.CHANCE
 const CHAOS := ChestLoot.Jewel.CHAOS
 const R := GearUpgrade.Result
-const GemSmith := preload("res://scripts/game/gem_smith.gd")
+const Jeweler := preload("res://scripts/game/celestial_jeweler.gd")
 const TEST_ROSTER := "user://test_gear_levels_roster.json"
 const TEST_ACCOUNT := "user://test_gear_levels_account.json"
 
@@ -36,7 +36,7 @@ func _init() -> void:
 	_test_weapon_damage()
 	_test_armor_values()
 	_test_saving()
-	_test_gemsmith_upgrade.call_deferred()
+	_test_jeweler.call_deferred()
 
 
 func _finish() -> void:
@@ -194,21 +194,21 @@ func _test_saving() -> void:
 	_check(loaded.gear_level == JEWELS.max_level, "a saved level is clamped to the top")
 
 
-## The Upgrade tab: Power on the character's own shared piece, a Chance
+## The Celestial Jeweler: Power on the character's own shared piece, a Chance
 ## failure, extra jewels and a Chaos failure that destroys the piece.
-func _test_gemsmith_upgrade() -> void:
+func _test_jeweler() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
 	c.start_as(preload("res://data/archetypes/barbarian.tres"))
 	roster.slots[0] = c
-	var smith: GemSmith = GemSmith.new()
+	var smith: Jeweler = Jeweler.new()
 	smith.account_path = TEST_ACCOUNT
 	root.add_child(smith)
 	smith.open(roster, 0)
 	smith.account.jewels = [5, 2, 4]
-	smith.show_tab(GemSmith.Tab.UPGRADE)
-	_check(smith._list.get_child_count() == c.owned.size(), "the Upgrade tab lists every owned piece")
+	_check(smith.visible and smith.forge != null and smith._title.text.begins_with("Celestial Jeweler"), "the Jeweler opens")
+	_check(smith._list.get_child_count() == c.owned.size(), "the Jeweler lists every owned piece")
 	var worn: WeaponData = c.weapons[0]
 	_check(not GearInstance.is_instance(worn), "the starting weapon is the shared data piece")
 	smith._select(worn)

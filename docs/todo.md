@@ -59,7 +59,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** what is a unique item: a named piece with a fixed gem set, or a special effect? Recommended: wait until dungeons are played; Legendaries may cover it.
 
 ## Itemization (see [design/equipment-and-loot.md](design/equipment-and-loot.md))
-- [x] **Gear levels and jewels** (built 2026-10-25, gear levels thread): +1 to +12 with Jewels of Power, Chance and Chaos at the Gemsmith's Upgrade tab, the +5% a level, the +10 lock, the color, shine and glow looks. See [equipment-and-loot.md](design/equipment-and-loot.md#gear-levels-how-theyre-built-2026-10-25).
+- [x] **Gear levels and jewels** (built 2026-10-25, gear levels thread): +1 to +12 with Jewels of Power, Chance and Chaos at the Celestial Jeweler (his own NPC since 2026-10-25), the +5% a level, the +10 lock, the color, shine and glow looks. See [equipment-and-loot.md](design/equipment-and-loot.md#gear-levels-how-theyre-built-2026-10-25).
 - [ ] **Legendaries**: their own design and a single gem slot. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** "their own design" is not written yet: how does a Legendary differ (a fixed effect, a named set, a drop only from bosses)? Recommended: a boss-only drop with one fixed effect that no gem gives.
