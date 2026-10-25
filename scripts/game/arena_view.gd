@@ -108,6 +108,9 @@ var show_opponent := true
 var live_floor: Callable
 ## Whether a small Health bar shows over every wounded fighter but the first.
 var overhead_bars := false
+## The stack of thin bars over a played fighter's head: Health, then Stamina and
+## Mana while they are spent, then the Super gauge once it holds a bar.
+var halo_bars := true
 ## The fighter the HUD shows (a dungeon party's player; the others get overhead bars).
 var hud_fighter := 0
 ## Whether the camera scrolls up and down too (the dungeon), not only sideways.
@@ -383,6 +386,8 @@ func _draw() -> void:
 			_draw_fighter(entry[1], sim.fighters[entry[1]])
 			if overhead_bars and entry[1] != hud_fighter and not BossRules.is_boss(sim.fighters[entry[1]]):
 				_draw_overhead_bar(sim.fighters[entry[1]])
+			elif halo_bars and show_hud and (entry[1] == hud_fighter or entry[1] < versus_names.size()):
+				_draw_halo(sim.fighters[entry[1]])
 		else:
 			props[-1 - entry[1]].draw.call(self)
 	_draw_pickups()
@@ -2173,6 +2178,41 @@ func _draw_popups() -> void:
 		_title(pos, p.text, 20, c)
 
 
+## The halo over a played fighter's head: Health always, Stamina and Mana only
+## while below full (so the stack stays small at rest), and the Super gauge with
+## a tick per bar once it holds some. Each row is a thin ink-framed bar.
+func _draw_halo(f: FighterState) -> void:
+	if f.status == FighterState.Status.KO:
+		return
+	var rows: Array[Array] = [[f.health() / maxf(f.max_health(), 1.0), STYLE.health, 5.0]]
+	if f.stamina() < f.max_stamina():
+		rows.append([f.stamina() / maxf(f.max_stamina(), 1.0), STYLE.stamina, 3.0])
+	if f.max_mana() > 0 and f.mana() < f.max_mana():
+		rows.append([f.mana() / maxf(f.max_mana(), 1.0), STYLE.mana, 3.0])
+	var super_max := sim.super_max_milli(f)
+	if f.stats.has_super_gauge() and super_max > 0 and f.super_milli > 0:
+		rows.append([f.super_milli / float(super_max), STYLE.grace, 3.0])
+	var width := 48.0
+	var total := 0.0
+	for r in rows:
+		total += r[2] + 1.0
+	var at := to_screen(f.pos) - Vector2(width / 2.0, 84.0 * f.stats.size_percent() / 100.0 + total)
+	draw_rect(Rect2(at - Vector2(2, 2), Vector2(width + 4, total + 3)), Color(STYLE.ink, 0.85))
+	var y := 0.0
+	for r in rows:
+		draw_rect(Rect2(at + Vector2(0, y), Vector2(width * clampf(r[0], 0.0, 1.0), r[2])), r[1])
+		y += r[2] + 1.0
+	if rows.size() > 1 and f.stats.has_super_gauge() and super_max > 0 and f.super_milli > 0:
+		# A tick per full Super bar on the gauge row.
+		var per_bar := sim.config.super_bar_size * 1000
+		var gy := at.y + y - 4.0
+		var k := per_bar
+		while k < super_max:
+			var x := at.x + width * k / super_max
+			draw_line(Vector2(x, gy), Vector2(x, gy + 3.0), STYLE.ink, 1.0)
+			k += per_bar
+
+
 ## A thin Health bar over a wounded fighter's head.
 func _draw_overhead_bar(f: FighterState) -> void:
 	if f.status == FighterState.Status.KO or f.health() >= f.max_health():
@@ -2190,28 +2230,18 @@ func _draw_hud() -> void:
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.max_stamina(), STYLE.stamina)
 	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.max_mana(), STYLE.mana)
 	_draw_super_gauge(Vector2(270, 72), player)
-	var chips_height := _draw_defenses(Vector2(20, 94), player)
 	if player.buff:
 		BuffIcons.draw_row(self, STYLE, player.buff, Vector2(270, 16))
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
 			16, _buff_color(player.buff).lightened(0.3))
 	if not plain_hud:
-		_text(Vector2(20, 128 if chips_height > 0.0 else 118), _status_text(player), 18)
-	var classes := PackedStringArray()
-	for w in sim.held_weapons(player):
-		for c in w.types():
-			var name := ActionData.weapon_class_name(c)
-			if not classes.has(name):
-				classes.append(name)
+		_text(Vector2(20, 118), _status_text(player), 18)
 	if sim.gold > 0:
 		var coin := ItemIcons.gold_texture()
 		if coin:
 			draw_texture_rect(coin, Rect2(Vector2(18, 197), Vector2(HUD_ICON, HUD_ICON)), false)
 		_text(Vector2(50, 214), "%d" % sim.gold, 18, STYLE.grace)
 	_draw_status_chip(Vector2(270, 98), player)
-	_text(Vector2(20, 190), "Weapon set %d: %s (%s)   (switch: %s)" % [player.weapon_set + 1,
-		sim.weapon_of(player).display_name, " + ".join(classes), _button_names("weapon_swap")], 15,
-		Color(STYLE.bone, 0.7))
 	_draw_skill_bar(player, 640.0 - SKILL_BAR_WIDTH / 2.0)
 	if player.buffered and not plain_hud:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
@@ -2237,7 +2267,6 @@ func _draw_hud() -> void:
 				_text(Vector2(1130, 58), "%s %.1f s" % [dummy.buff.display_name.to_upper(), dummy.buff_ticks / 60.0],
 					14, _buff_color(dummy.buff).lightened(0.3))
 			y = 88
-		y += int(_draw_defenses(Vector2(940, y - 22), dummy))
 		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.effective_rank()]
 		if plain_hud:
 			_text(Vector2(940, y), "Rank: %s" % rank_name.capitalize(), 16)
@@ -2440,28 +2469,6 @@ func _draw_health_cues(pos: Vector2, f: FighterState) -> void:
 	if DefenseReadout.is_regenerating(sim, f):
 		var pulse := 0.5 + 0.5 * sin(sim.tick * TAU / REGEN_PULSE_TICKS)
 		draw_rect(Rect2(pos, Vector2(240.0 * f.health() / f.max_health(), 18)), Color(STYLE.grace, 0.08 + 0.17 * pulse))
-
-
-## The chip row of DefenseReadout under a fighter's bars, at `pos`: a small ink
-## box with a colored swatch and the number per defense. Returns the height it
-## took (0 without defenses), so what comes under it can move down.
-func _draw_defenses(pos: Vector2, f: FighterState) -> float:
-	var chips := DefenseReadout.chips(sim, f)
-	if chips.is_empty():
-		return 0.0
-	var colors := {DefenseReadout.Kind.ARMOR: STYLE.iron.lightened(0.35),
-		DefenseReadout.Kind.GLANCING: STYLE.staggered, DefenseReadout.Kind.REGEN: STYLE.grace}
-	var x := 0.0
-	for chip in chips:
-		var color: Color = colors[chip.kind]
-		var width := _font.get_string_size(chip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 18.0
-		var box := Rect2(pos + Vector2(x, 0), Vector2(width, 16))
-		draw_rect(box, Color(STYLE.ink, 0.85))
-		draw_rect(box, Color(color, 0.6), false, 1.0)
-		draw_rect(Rect2(box.position + Vector2(4, 5), Vector2(6, 6)), color)
-		_text(box.position + Vector2(13, 12), chip.text, 12, color.lightened(0.3))
-		x += width + 6.0
-	return 22.0
 
 
 ## An ink box with a thin gold rim, behind bars and gauges.

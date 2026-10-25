@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## The courtyard's menu, opened by Esc, the gamepad's Start or the touch Menu
-## button (Kingdom mode and Online mode). Resume, Controls (rebind every
-## action) and a button that leaves the courtyard. Kingdom mode pauses while
+## button (Kingdom mode, Online mode and the dungeon). Resume, Character (the
+## weapon sets and defenses the HUD no longer shows), Settings (volume and
+## every control) and a button that leaves the courtyard. Kingdom mode pauses while
 ## it's open; Online mode's room can't pause, so its owner keeps the
 ## character standing (`is_open`). Esc, Start or B closes it.
 
@@ -9,18 +10,22 @@ signal closed
 signal leave_pressed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const ControlsPage := preload("res://scripts/game/controls_page.gd")
 
 var bindings: InputBindings
 ## Whether the game pauses while the menu is open.
 var pauses := true
 var leave_text := "Back to Kingdom"
+## Returns the Character page's text when the menu opens (empty hides the button).
+var info_provider := Callable()
 
 var _panel: Control
 var _main: Control
-var _controls: ControlsPage
+var _controls: SettingsPage
 var _controls_box: Control
+var _info_box: Control
+var _info_label: Label
 var _resume: Button
+var _info_button: Button
 var _title: Label
 
 
@@ -42,10 +47,12 @@ func is_open() -> bool:
 
 
 func open() -> void:
+	_info_button.visible = info_provider.is_valid()
 	_panel.visible = true
 	if pauses:
 		get_tree().paused = true
 	_show_controls(false)
+	_show_info(false)
 
 
 func close() -> void:
@@ -106,7 +113,8 @@ func _build() -> void:
 	_main.add_theme_constant_override("separation", 12)
 	column.add_child(_main)
 	_resume = _button(_main, "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close)
-	_button(_main, "Controls", func(): _show_controls(true))
+	_info_button = _button(_main, "Character", func(): _show_info(true))
+	_button(_main, "Settings", func(): _show_controls(true))
 	_button(_main, leave_text, func():
 		close()
 		leave_pressed.emit())
@@ -115,10 +123,20 @@ func _build() -> void:
 	_controls_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_controls_box.add_theme_constant_override("separation", 12)
 	column.add_child(_controls_box)
-	_controls = ControlsPage.new(bindings)
+	_controls = SettingsPage.new(bindings)
 	_controls.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_controls_box.add_child(_controls)
 	_button(_controls_box, "Back", func(): _show_controls(false))
+
+	_info_box = VBoxContainer.new()
+	_info_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_info_box.add_theme_constant_override("separation", 12)
+	column.add_child(_info_box)
+	_info_label = Label.new()
+	_info_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info_box.add_child(_info_label)
+	_button(_info_box, "Back", func(): _show_info(false))
 
 
 func _button(parent: Control, text: String, on_press: Callable) -> Button:
@@ -130,14 +148,28 @@ func _button(parent: Control, text: String, on_press: Callable) -> Button:
 	return b
 
 
-## Shows the controls page (a bigger panel) or the three buttons.
+## Shows the settings page (a bigger panel) or the main buttons.
 func _show_controls(show: bool) -> void:
 	_main.visible = not show
+	_info_box.visible = false
 	_controls_box.visible = show
-	_title.text = "Controls" if show else "Menu"
+	_title.text = "Settings" if show else "Menu"
 	if show:
 		_controls.refresh()
 		var first: Control = _controls_box.get_child(_controls_box.get_child_count() - 1)
 		first.grab_focus()
+	else:
+		_resume.grab_focus()
+
+
+## Shows the Character page: the weapon sets and defenses of the fighter.
+func _show_info(show: bool) -> void:
+	_main.visible = not show
+	_controls_box.visible = false
+	_info_box.visible = show
+	_title.text = "Character" if show else "Menu"
+	if show:
+		_info_label.text = info_provider.call() if info_provider.is_valid() else ""
+		_info_box.get_child(_info_box.get_child_count() - 1).grab_focus()
 	else:
 		_resume.grab_focus()

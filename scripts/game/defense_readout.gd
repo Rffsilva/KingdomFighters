@@ -1,7 +1,8 @@
 class_name DefenseReadout
 extends RefCounted
-## The defenses on the fight HUD besides the Barrier (decided 2026-10-25): a
-## chip row under a fighter's bars with Armor (and how much of a hit it cuts),
+## The defenses besides the Barrier (decided 2026-10-25), now read on the Start
+## menu's Character page (CharacterInfo, 2026-10-25) and no longer a chip row on the
+## HUD: Armor (and how much of a hit it cuts),
 ## Glancing Blows (the share of Health damage put off as Staggered damage) and
 ## Health regeneration (per second), plus the two cues on the Health bar itself:
 ## an iron rim for Armor and a gold pulse while Health regenerates. Only the

@@ -50,6 +50,12 @@ var _menu: CanvasLayer
 var _menu_title: Label
 var _resume: Button
 var _rematch: Button
+var _menu_main: VBoxContainer
+var _menu_info: VBoxContainer
+var _menu_info_label: Label
+var _menu_settings: VBoxContainer
+var _settings: SettingsPage
+var _saved_bindings: InputBindings
 
 
 func _ready() -> void:
@@ -61,6 +67,7 @@ func _ready() -> void:
 	InputBindings.add_gamepad_ui_buttons()
 	var saved := InputBindings.new()
 	saved.load_saved()
+	_saved_bindings = saved
 	presets.assign(CATALOG.presets)
 	presets.append_array(CharacterRoster.playable(CATALOG.presets, PLAYER))
 	setup = VersusSetup.new(main_controller, presets.size(), saved.gamepad_preset)
@@ -227,6 +234,12 @@ func _input(event: InputEvent) -> void:
 	toggle = toggle or (event is InputEventJoypadButton and event.pressed
 			and event.button_index == JOY_BUTTON_START)
 	var back: bool = _menu.visible and event.is_action_pressed("ui_cancel")
+	if (toggle or back) and _menu.visible and not _menu_main.visible:
+		# Inside Character or Settings, Back returns to the menu first.
+		if not _settings.is_capturing():
+			_show_menu_page(null)
+			get_viewport().set_input_as_handled()
+		return
 	if toggle or back:
 		if _menu.visible:
 			if match_winner() == -1:
@@ -267,18 +280,43 @@ func _build_menu() -> void:
 	_menu_title.add_theme_font_size_override("font_size", 32)
 	_menu_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_menu_title)
-	_resume = _menu_button(column, "Resume", _close_menu)
-	_rematch = _menu_button(column, "Rematch", func():
+	_menu_main = VBoxContainer.new()
+	_menu_main.add_theme_constant_override("separation", 12)
+	column.add_child(_menu_main)
+	_resume = _menu_button(_menu_main, "Resume", _close_menu)
+	_rematch = _menu_button(_menu_main, "Rematch", func():
 		_close_menu()
 		_start_fight())
-	_menu_button(column, "Character select", func():
+	_menu_button(_menu_main, "Character", func():
+		_menu_info_label.text = _character_text()
+		_show_menu_page(_menu_info))
+	_menu_button(_menu_main, "Settings", func():
+		_settings.refresh()
+		_show_menu_page(_menu_settings))
+	_menu_button(_menu_main, "Character select", func():
 		_close_menu()
 		_fighting = false
 		view.sim = null
 		touch.visible = false
 		setup.unlock_all()
 		select.show_characters())
-	_menu_button(column, "Main menu", _to_main_menu)
+	_menu_button(_menu_main, "Main menu", _to_main_menu)
+	_menu_info = VBoxContainer.new()
+	_menu_info.add_theme_constant_override("separation", 12)
+	column.add_child(_menu_info)
+	_menu_info_label = Label.new()
+	_menu_info_label.custom_minimum_size = Vector2(640, 0)
+	_menu_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_menu_info.add_child(_menu_info_label)
+	_menu_button(_menu_info, "Back", func(): _show_menu_page(null))
+	_menu_settings = VBoxContainer.new()
+	_menu_settings.add_theme_constant_override("separation", 12)
+	column.add_child(_menu_settings)
+	_settings = SettingsPage.new(_saved_bindings)
+	_settings.custom_minimum_size = Vector2(700, 460)
+	_menu_settings.add_child(_settings)
+	_menu_button(_menu_settings, "Back", func(): _show_menu_page(null))
+	_show_menu_page(null)
 	_menu.visible = false
 
 
@@ -291,10 +329,34 @@ func _menu_button(column: VBoxContainer, text: String, on_press: Callable) -> Bu
 	return b
 
 
+## Shows one of the menu's pages (Character or Settings), or the main buttons
+## with null.
+func _show_menu_page(page: Control) -> void:
+	_menu_main.visible = page == null
+	_menu_info.visible = page == _menu_info
+	_menu_settings.visible = page == _menu_settings
+	if page == null:
+		(_rematch if match_winner() != -1 else _resume).grab_focus()
+	else:
+		page.get_child(page.get_child_count() - 1).grab_focus()
+
+
+## Both fighters' weapon sets and defenses, for the Character page.
+func _character_text() -> String:
+	if sim == null:
+		return ""
+	var parts := PackedStringArray()
+	for side in sim.fighters.size():
+		parts.append("%s\n%s" % [view.versus_names[side] if side < view.versus_names.size() else "Fighter %d" % (side + 1),
+			CharacterInfo.text(sim, sim.fighters[side])])
+	return "\n\n".join(parts)
+
+
 ## Pauses. Once the match is won it's the end-of-match menu: no Resume.
 func _open_menu() -> void:
 	var over := match_winner() != -1
 	_menu_title.text = view.banner if over else "Paused"
+	_show_menu_page(null)
 	_resume.visible = not over
 	_menu.visible = true
 	get_tree().paused = true

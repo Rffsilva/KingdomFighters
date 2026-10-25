@@ -7,7 +7,7 @@ extends Node2D
 ## lever (attacked) or a floor plate. Kills give XP (shared by the party, and
 ## kept whatever happens); once the dungeon is cleared, Use by your chest
 ## breaks it: its gear, jewels, gems and gold go to the account chest and it
-## gives XP of its own (ChestReveal). Esc opens the menu (Resume, Controls,
+## gives XP of its own (ChestReveal). Esc opens the menu (Resume, Character, Settings,
 ## Leave the dungeon); after a clear or a defeat, Use goes back up to the gate
 ## hall, or to the Level up pages when the XP earned levels. The camera follows
 ## the character and scrolls both ways (ArenaView.scroll_vertical).
@@ -123,6 +123,7 @@ func _ready() -> void:
 	add_child(touch)
 	# The party plays on behind the menu: an online descent never pauses.
 	menu = CourtyardMenu.new(bindings, "Leave the dungeon", run.online == null)
+	menu.info_provider = func(): return CharacterInfo.text(sim, sim.fighters[me])
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_go_up)
 	add_child(menu)

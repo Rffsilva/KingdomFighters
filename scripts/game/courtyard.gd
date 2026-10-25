@@ -13,7 +13,7 @@ extends Node2D
 ## courtyard runs on the combat sim (its walls and fences are
 ## SimConfig.walls), so walking and the pen feel exactly like a fight.
 ## Esc (or the gamepad's Start, or the touch Menu button) opens the menu
-## (courtyard_menu.gd): Resume, Controls and Back to Kingdom.
+## (courtyard_menu.gd): Resume, Character, Settings and Back to Kingdom.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
@@ -142,6 +142,7 @@ func _ready() -> void:
 	gate.descend.connect(_on_descend)
 	layer.add_child(gate)
 	menu = CourtyardMenu.new(bindings, leave_text, pause_in_menu)
+	menu.info_provider = func(): return CharacterInfo.text(sim, sim.fighters[0])
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_leave)
 	add_child(menu)
