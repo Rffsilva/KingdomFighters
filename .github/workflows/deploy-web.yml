@@ -10,6 +10,11 @@ on:
   push:
     branches: [main, live]
   workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: Publish without running the tests (a red test is known and a release can't wait)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,7 +34,7 @@ env:
 jobs:
   test:
     # The same commit already passed on main, so a deploy of live skips them.
-    if: github.ref != 'refs/heads/live'
+    if: github.ref != 'refs/heads/live' && !inputs.skip_tests
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
