@@ -398,7 +398,9 @@ func _on_hosting(code: String) -> void:
 
 func _on_connected() -> void:
 	link = WorldLink.new(transport, false, _roster.slots[slot], _rules())
-	link.welcomed.connect(func(): _enter(_room_code()))
+	link.welcomed.connect(func():
+		link.ask_server("SLOT|%d" % slot)
+		_enter(_room_code()))
 	link.ended.connect(_fail)
 	_waiting_label.text = "Connected. Waiting for the server to let you in..."
 

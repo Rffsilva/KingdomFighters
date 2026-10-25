@@ -62,6 +62,11 @@ class Room:
 	var empty_ticks := 0
 	## A Kingdom's room (its code is the Kingdom's), else an anonymous one.
 	var kingdom := false
+	## Player id -> the character slot of their account they play.
+	var slots := {}
+	## The descents under way, each followed by a referee; player id -> its referee.
+	var referees: Array[DungeonReferee] = []
+	var referee_of := {}
 
 
 var ws := WsServer.new()
@@ -110,6 +115,10 @@ func tick() -> void:
 	for code in rooms.keys():
 		var room: Room = rooms[code]
 		room.link.tick_room()
+		for referee in room.referees.duplicate():
+			referee.tick()
+			if referee.done():
+				room.referees.erase(referee)
 		if room.link.count() == 0:
 			room.empty_ticks += 1
 			if room.empty_ticks > EMPTY_ROOM_TICKS:
@@ -238,9 +247,55 @@ func _open_room(code := "") -> Room:
 	room.link = WorldLink.new(room.transport, true, null, stat_rules)
 	room.link.spawn = spawn
 	room.link.hall = hall
+	if room.kingdom:
+		room.link.server_asked.connect(func(id: int, text: String): _room_asked(room, id, text))
+		room.link.descent_started.connect(func(setup: Dictionary, ids: Array): _room_descent(room, setup, ids))
+		room.link.descent_relayed.connect(func(from: int, packet: String): _room_relayed(room, from, packet))
+		room.link.descent_left.connect(func(id: int, last: int): _room_left(room, id, last))
 	rooms[room.code] = room
 	room_opened.emit(room.code)
 	return room
+
+
+## A player wrote to the server itself: the character slot of their account
+## they play ("SLOT|n"), or a request to their descent's referee ("CHEST").
+func _room_asked(room: Room, id: int, text: String) -> void:
+	var parts := text.split("|")
+	match parts[0]:
+		"SLOT":
+			if parts.size() > 1:
+				room.slots[id] = int(parts[1])
+		"CHEST":
+			if room.referee_of.has(id):
+				room.referee_of[id].chest(id)
+
+
+## A descent started in the room: the server's referee follows it, with the
+## characters in the players' accounts.
+func _room_descent(room: Room, setup: Dictionary, ids: Array) -> void:
+	var players: Array[Dictionary] = []
+	for id in ids:
+		players.append({"account": int(_account_of.get(int(room.link.peer_of(id)), 0)) if room.link.peer_of(id) != "" else 0,
+			"slot": int(room.slots.get(id, -1))})
+	var referee := DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text))
+	if not referee.valid:
+		return
+	room.referees.append(referee)
+	for id in ids:
+		room.referee_of[id] = referee
+
+
+func _room_relayed(room: Room, from: int, packet: String) -> void:
+	if room.referee_of.has(from):
+		room.referee_of[from].receive(from, packet)
+
+
+func _room_left(room: Room, id: int, last: int) -> void:
+	var referee: DungeonReferee = room.referee_of.get(id)
+	if referee == null:
+		return
+	referee.left(id, last)
+	room.referee_of.erase(id)
 
 
 func _enter(id: int, room: Room) -> void:

@@ -75,6 +75,11 @@ var banked := 0
 ## The XP already added to the character, the levels it gave, and what the
 ## chest gave (for the end screen).
 var xp_banked := 0
+## Online through the game server: it follows the party's game and pays the
+## kills' XP, the gold and the chest into the account itself (DungeonReferee),
+## so this scene saves nothing and asks the server to open the chest.
+var server_pays := false
+var _chest_asked := false
 var levels_gained := 0
 var chest_loot: ChestLoot
 var chest_result := {}
@@ -143,6 +148,9 @@ func build() -> void:
 		view.hud_fighter = me
 		touch.fighter = me
 		run.online.link.ended.connect(_on_link_ended)
+		server_pays = run.online.link.transport is WsHubTransport
+		if server_pays:
+			run.online.link.server_said.connect(_on_server_said)
 	else:
 		map = run.make_map()
 		var config: SimConfig = CONFIG.duplicate()
@@ -273,7 +281,7 @@ func _finish(result: String) -> void:
 		_say("The party's games went out of step. Leave the dungeon and try again.")
 	elif result == "cleared":
 		banked = sim.gold
-		if banked > 0:
+		if banked > 0 and not server_pays:
 			account.gold += banked
 			AccountStore.save(account, account_path)
 		view.banner = "Dungeon cleared"
@@ -311,6 +319,11 @@ func _try_chest() -> void:
 ## The chest opens: its loot goes to the account chest (the pieces that don't
 ## fit are sold), its XP to the character.
 func _break_chest() -> void:
+	if server_pays:
+		if not _chest_asked and runner.at_chest(me):
+			_chest_asked = true
+			run.online.link.ask_server("CHEST")
+		return
 	if not runner.open_chest(me):
 		return
 	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
@@ -322,9 +335,41 @@ func _break_chest() -> void:
 	reveal.show_loot(chest_loot, chest_result, runner.chest_xp[me], levels)
 
 
+## The server answered a chest request: what the chest held (the loot is
+## rolled again here from the same seed; the server says what was sold).
+func _on_server_said(text: String) -> void:
+	if not text.begins_with("CHEST|"):
+		return
+	_chest_asked = false
+	var answer: Variant = JSON.parse_string(text.substr(6))
+	if not answer is Dictionary or answer.is_empty():
+		_say("The chest won't open. Stand by it and use it again.")
+		return
+	if not runner.open_chest(me):
+		runner.chest_opened[me] = true
+		runner.chest_xp[me] = int(answer.xp)
+	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
+		run.seed_value, me, bool(answer.boss))
+	var sold: Array[LootItem] = []
+	for k in answer.sold:
+		if int(k) < chest_loot.gear.size():
+			sold.append(chest_loot.gear[int(k)])
+	chest_result = {"stored": [], "sold": sold, "gold": int(answer.gold)}
+	SoundPlayer.sfx(&"chest_open")
+	xp_banked = maxi(xp_banked, runner.xp_of(me))
+	levels_gained += int(answer.levels)
+	if int(answer.levels) > 0:
+		SoundPlayer.sfx(&"jingle_levelup")
+	reveal.show_loot(chest_loot, chest_result, int(answer.xp), int(answer.levels))
+
+
 ## Adds the XP earned since the last time to the character (kills first, the
 ## chest's later) and saves. Returns the levels it gave.
 func _bank_xp() -> int:
+	if server_pays:
+		# The server pays it from its own copy of the game.
+		xp_banked = maxi(xp_banked, runner.xp_of(me))
+		return 0
 	var fresh := runner.xp_of(me) - xp_banked
 	if fresh <= 0:
 		return 0
@@ -354,6 +399,8 @@ func _go_up() -> void:
 ## room, at the gate hall. The new levels wait to be picked in Kingdom mode.
 func _go_up_online() -> void:
 	var online := run.online
+	if server_pays and VaultSync.service() != null:
+		VaultSync.service().refresh()
 	online.link.leave_descent()
 	online.link.release_listeners()
 	var back: Dictionary = online.resume.duplicate()
