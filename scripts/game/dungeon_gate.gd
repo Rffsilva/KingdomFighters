@@ -326,15 +326,26 @@ static func describe(theme: DungeonTheme, number: int) -> String:
 	for rank in lvl.rank_weights:
 		ranks.append(RANK_NAMES.get(rank, String(rank).capitalize()))
 	lines.append("Rooms: %s." % " and ".join(ranks))
-	lines.append("At the end: %s." % RANK_ONE.get(lvl.end_rank, String(lvl.end_rank)) + (
-		", at your level" if lvl.end_rank == &"fighter" else ""))
+	if lvl.boss_room:
+		lines.append("At the end: a BOSS guards the chests, one of %s (a different one each seed)." % ", ".join(boss_names(theme)))
+	else:
+		lines.append("At the end: %s." % RANK_ONE.get(lvl.end_rank, String(lvl.end_rank)) + (
+			", at your level" if lvl.end_rank == &"fighter" else ""))
 	if lvl.mini_bosses > 0:
 		lines.append("%d mini-boss%s (%s), each dropping gold and potions." % [lvl.mini_bosses,
 			"es" if lvl.mini_bosses > 1 else "", String(lvl.mini_boss_rank).capitalize()])
-	if lvl.boss_room:
-		lines.append("A boss guards the chests at the end.")
 	lines.append("Spikes hurt.")
 	return "\n".join(lines)
+
+
+## The display names of a theme's possible bosses, from their unit data.
+static func boss_names(theme: DungeonTheme) -> Array[String]:
+	var names: Array[String] = []
+	for id in theme.bosses:
+		var path := "res://data/units/%s.tres" % id
+		var unit: UnitData = load(path) if ResourceLoader.exists(path) else null
+		names.append(unit.display_name if unit != null and unit.display_name != "" else String(id).capitalize())
+	return names
 
 
 ## The monsters of a level (its rooms' ranks, the end, the mini-bosses) as
@@ -348,7 +359,9 @@ func _fill_ranks(lvl: DungeonLevel) -> void:
 	var shown: Array[StringName] = []
 	for rank in lvl.rank_weights:
 		shown.append(rank)
-	if lvl.end_rank != &"" and lvl.end_rank not in shown:
+	if lvl.boss_room:
+		shown.append(&"boss")
+	elif lvl.end_rank != &"" and lvl.end_rank not in shown:
 		shown.append(lvl.end_rank)
 	if lvl.mini_bosses > 0 and lvl.mini_boss_rank not in shown:
 		shown.append(lvl.mini_boss_rank)
