@@ -177,7 +177,7 @@ func _build_ui() -> void:
 			_code_edit.text = clean
 			_code_edit.caret_column = clean.length())
 	_code_edit.text_submitted.connect(func(_t): _join())
-	_code_edit.gui_input.connect(_on_code_input)
+	TextPrompt.attach(_code_edit, "Server code")
 	start.add_child(_code_edit)
 	_join_button = _button(start, "Join with code", _join)
 	_button(start, "Back", _leave)
@@ -522,18 +522,3 @@ func _input(event: InputEvent) -> void:
 		else:
 			_leave()
 		get_viewport().set_input_as_handled()
-
-
-## On a phone Godot's own text field doesn't reliably bring up the keyboard
-## in the browser, so a tap asks for the code with the browser's own prompt.
-func _on_code_input(event: InputEvent) -> void:
-	var tapped: bool = (event is InputEventScreenTouch and event.pressed) \
-			or (event is InputEventMouseButton and event.pressed and DisplayServer.is_touchscreen_available())
-	if not tapped or not OS.has_feature("web") or not DisplayServer.is_touchscreen_available():
-		return
-	_code_edit.accept_event()
-	var typed: Variant = JavaScriptBridge.eval("window.prompt('Server code', %s)" % JSON.stringify(_code_edit.text), true)
-	if typed is String:
-		_code_edit.text = NetTransport.clean_code(typed)
-		if _code_edit.text.length() == NetTransport.CODE_LENGTH:
-			_join()
