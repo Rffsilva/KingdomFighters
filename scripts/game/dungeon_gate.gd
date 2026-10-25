@@ -12,6 +12,7 @@ signal descend(run: DungeonRun)
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const PANEL_SIZE := Vector2(1100, 600)
+const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 const RANK_NAMES := {&"grunt": "Grunts", &"champion": "Champions", &"elite": "Elites", &"fighter": "Fighters",
 	&"boss": "Bosses"}
 const RANK_ONE := {&"grunt": "a Grunt", &"champion": "a Champion", &"elite": "an Elite", &"fighter": "a Fighter",
@@ -281,9 +282,20 @@ func _refresh(focus := true) -> void:
 		_party_box.remove_child(child)
 		child.queue_free()
 	for k in party.size():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		_party_box.add_child(row)
+		var archetype := ARCHETYPES.find(party[k].get("archetype", &""))
+		if archetype:
+			var badge := ItemIcon.new()
+			badge.custom_minimum_size = Vector2(40, 40)
+			badge.set_archetype(archetype)
+			row.add_child(badge)
 		var l := Label.new()
 		l.text = "%d.  %s   (level %d)" % [k + 1, party[k].name, party[k].level]
-		_party_box.add_child(l)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
 	var note := ""
 	if not can_start:
 		note = why_not

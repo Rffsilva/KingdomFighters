@@ -141,12 +141,14 @@ static func material(style: ArtStyle, type: StringName) -> ShaderMaterial:
 ## `a`'s icon as one finished texture, recolored on the CPU (cached by glyph
 ## and damage type), for places that draw with draw_texture_rect and so can't
 ## use the material: the fight HUD's Skill bar.
-static func colored(style: ArtStyle, a: ActionData) -> Texture2D:
+## With `side` > 0 the icon is shrunk to that many px first, which keeps a menu
+## that lists hundreds of Skills quick (each glyph and type pair is made once).
+static func colored(style: ArtStyle, a: ActionData, side := 0) -> Texture2D:
 	var source := texture(a)
 	if source == null:
 		return null
 	var type := damage_type(a)
-	return _recolor(style, source, type, "%s/%s" % [glyph_key(a), type])
+	return _recolor(style, source, type, "%s/%s/%d" % [glyph_key(a), type, side], side)
 
 
 ## The glyph of status effect `id` (art/icons/status/), greys like a Skill's.
@@ -164,7 +166,7 @@ static func status_colored(style: ArtStyle, id: StringName) -> Texture2D:
 	if source == null:
 		return null
 	var type := LOOKS.status_type(id)
-	return _recolor(style, source, type, "status/%s/%s" % [id, type])
+	return _recolor(style, source, type, "status/%s/%s/0" % [id, type])
 
 
 ## The material that colors status effect `id`'s glyph, for an ItemIcon.
@@ -172,15 +174,17 @@ static func status_material(style: ArtStyle, id: StringName) -> ShaderMaterial:
 	return material(style, LOOKS.status_type(id))
 
 
-static func _recolor(style: ArtStyle, source: Texture2D, type: StringName, key: String) -> Texture2D:
+static func _recolor(style: ArtStyle, source: Texture2D, type: StringName, key: String, side := 0) -> Texture2D:
 	if _colored.has(key):
 		return _colored[key]
 	var c := style.aura_colors(type)
 	var dark := Color(c[0]).darkened(0.8)
-	var img := source.get_image()
+	var img: Image = source.get_image().duplicate()
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
+	if side > 0:
+		img.resize(side, side, Image.INTERPOLATE_LANCZOS)
 	var ramp: Array[Color] = []
 	for v in 256:
 		var l := clampf(v / 255.0 / 0.7, 0.0, 1.0)

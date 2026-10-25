@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_slot_silhouettes()
 	_test_icon_follows_the_art_folder()
 	_test_gems_loot_and_statuses()
+	_test_archetypes_menu_and_small_skills()
 	if _failures.is_empty():
 		print("test_item_icons: all passed")
 		quit(0)
@@ -105,3 +106,21 @@ func _test_gems_loot_and_statuses() -> void:
 	icon.set_count(0)
 	_check(icon.count == 0, "a count of 0 is kept (the icon dims)")
 	icon.free()
+
+
+## Every archetype has an icon (its starting main-hand weapon), the main menu's
+## emblems exist, and a Skill's icon can be made small for a long list.
+func _test_archetypes_menu_and_small_skills() -> void:
+	var list: ArchetypeList = load("res://data/archetypes/all.tres")
+	_check(list.archetypes.size() >= 10, "found the archetypes")
+	for a in list.archetypes:
+		_check(ItemIcons.archetype_texture(a) != null, "%s has an icon" % a.display_name)
+	for key in [&"battle", &"kingdom", &"online", &"settings", &"info", &"tutorial", &"training", &"versus",
+			&"online_versus", &"back"]:
+		_check(ItemIcons.menu_texture(key) != null, "the %s menu emblem exists" % key)
+	var style: ArtStyle = load("res://art/style/kingdom.tres")
+	var fireball: ActionData = load("res://data/specials/fireball.tres")
+	var small := SkillIcons.colored(style, fireball, 32)
+	_check(small != null and small.get_width() == 32, "a Skill's icon can be made 32 px")
+	_check(SkillIcons.colored(style, fireball, 32) == small, "and is cached")
+	_check(SkillIcons.colored(style, fireball).get_width() > 32, "next to its full size one")

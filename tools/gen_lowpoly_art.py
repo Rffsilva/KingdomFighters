@@ -6,7 +6,7 @@ each drawn direction, so fighters, armor and weapons all come out faceted.
     python3 tools/gen_lowpoly_art.py base warlord ...   # only these groups
 
 Groups: base (the base human, and the faces and hair styles of the character
-creator, lowpoly/looks.py), goblin (the goblin's head, lowpoly/goblin.py), one per armor set (see lowpoly/armor.py) and
+creator, lowpoly/looks.py), hair (only the hair styles), goblin (the goblin's head, lowpoly/goblin.py), one per armor set (see lowpoly/armor.py) and
 weapons (see lowpoly/weapons.py). The file names, canvas sizes and anchors
 are the contract with the game (art/human/rig.tres).
 """
@@ -38,7 +38,7 @@ MARKINGS = 5
 # How much wider and deeper than modeled each part is drawn (the user,
 # 2026-10-22: "make them 30% more bulkier", then "50% up from the original"); heights are unchanged. The rig's
 # shoulder_half_width matches H.SHOULDER_X * BULK["body"].
-BULK = {"legs": 1.5, "body": 1.5, "head": 1.0, "hair": 1.0, "arm": 1.5}
+BULK = {"legs": 1.5, "body": H.BODY_BULK, "head": 1.0, "hair": 1.0, "arm": 1.5}
 
 
 def bulk(name, mesh):
@@ -179,6 +179,10 @@ def base_jobs():
     return jobs
 
 
+def hair_jobs():
+    return [(job_hair, (sex, i, d)) for d in H.DIRS for sex in range(len(SEXES)) for i in range(HAIRS)]
+
+
 def goblin_jobs():
     return [(job_goblin, (d,)) for d in H.DIRS]
 
@@ -202,6 +206,8 @@ def main(groups):
     jobs = []
     if not groups or "base" in groups:
         jobs += base_jobs()
+    if groups and "hair" in groups and "base" not in groups:
+        jobs += hair_jobs()
     if not groups or "goblin" in groups:
         jobs += goblin_jobs()
     try:

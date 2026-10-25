@@ -89,14 +89,11 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Fighters and Bosses** of a race (data hooks only). (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** what separates a Fighter (normal gear and Skills, the unit type between a Elite and a player?) from a Boss in numbers and rules? Recommended: a Fighter is built from a character sheet at a level; a Boss is its own definition.
-- [ ] **More races**: which one is next, its look and its stat chart (the budget tool checks it). (added 2026-10-25)
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** which race comes next (skeletons? orcs?) and what is its passive? Recommended: skeletons, whose passive (bones that come back after 5 seconds) is already sketched in the races doc.
+- [ ] **More races**: the next race is the **Skeletons** (Ricardo, 2026-10-25), passive: bones that come back after 5 seconds unless the bones are destroyed (sketched in [design/races.md](design/races.md)). To do: its look, its stat chart (the budget tool checks it), the passive in the sim, its soldier gear. (added 2026-10-25)
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The other themes
-- [ ] **Enemy arrows and friendly fire**: the sim has no teams, so a soldier's arrow may hit another soldier in its way (not checked). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
-  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** should arrows from soldiers pass through other soldiers (no friendly fire) or stop at the first body? Recommended: pass through, so archers behind melee soldiers stay a threat but a pack doesn't shoot itself.
+- [x] **Enemy arrows and friendly fire** (built 2026-10-25): soldiers' arrows pass through the soldiers on their team. A projectile already skipped teammates through `CombatSim.hostile` (`FighterStats.team`, set by the dungeon runner); `test_dungeon_run` now checks it with a Grunt archer, a Grunt in front and a player behind. See [design/races.md](design/races.md#soldier-gear).
 - [ ] **Archers per pack**: keep Scrap Bow Grunts to about 1 in 3 or 4 of a pack so arrows stay readable (a rule for the spawner's rank and weapon weights). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
   **Status:** blocked · **Size:** S · **Waiting for:** Playing a dungeon, the rest
 - [ ] **Soldier weapons for the other races** and a second goblin look (soldier gear exists for the goblins only; human soldiers keep the dummy's invisible weapon). (added 2026-10-25, soldier gear thread)
@@ -113,15 +110,17 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Item icons (see [design/item-icons.md](design/item-icons.md))
 - [x] **Item icons, stage 1** (built 2026-10-25): the icon system, every weapon and armor piece, the gear chest's Equipment tab, icons in the Training Room's Character tab.
 - [x] **Item icons, stage 2: Skills** (built 2026-10-25): 69 glyphs recolored by damage type, in the gear chest's Skills tab, the level-up offers and learned-Skills panel and the fight HUD's Skill bar.
-- [ ] **Skill icons in the pickers that stay text**: the Training Room's Character tab drop-downs (488 Skills: needs the recolored texture made lazily, not at menu build), the Characters screen's gear pickers and Skill pickers, and the Tutorial's cards. (added 2026-10-25, item icons thread)
+- [x] **Skill icons in the Training Room's drop-downs** (built 2026-10-25, item icons stage 4).
+- [ ] **Icons in the Tutorial's cards and the Characters screen's dormant gear pickers**: the Tutorial's cards name the player's buttons and the Skills in words; the Characters screen's weapon, armor and Skill pickers (the level 30 flow, kept for when levels are earned) are still < value > text rows. (added 2026-10-25, item icons thread)
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [x] **Item icons, stage 3: gems, jewels, potions, gold and statuses** (built 2026-10-25): 51 gem icons, the jewels, potions, gold coin and 9 status glyphs, the Gemsmith as tiles, the gold coin and a status chip on the fight HUD.
-- [ ] **Icons for the floor drops and the Glossary's statuses**: the potions and coins lying on the floor are still drawn as plain shapes (the flask and coin icons could be drawn there too), and the Glossary lists the statuses as text (stage 4). (added 2026-10-25, item icons thread)
+- [ ] **Icons for the floor drops**: the potions and coins lying on the floor are still drawn as plain shapes (the flask and coin icons could be drawn there too). (added 2026-10-25, item icons thread)
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Celestial Jeweler: gauge for the odds and shorter text**: the pieces and jewels are icon tiles now (item icons stage 3); Ricardo (2026-10-25: "too much text, not enough icons") also wanted the chance and the failure outcome as icons or a gauge and the extra jewels as +/- tiles, with short text. (added 2026-10-25, gear levels thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-levels-how-theyre-built-2026-10-25), [item-icons.md](design/item-icons.md))
   **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **Item icons, stage 4: archetypes and the rest**: the creator's archetype page and the Kingdom slots, the main menu, the Gatekeeper, the Glossary, the Characters screen's gear and level-up pages. (added 2026-10-25, item icons thread)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [x] **Item icons, stage 4: archetypes and the rest** (built 2026-10-25): archetype tiles on the creator's page, badges on the Kingdom slots and in the Gatekeeper's party, the main menu emblems, the Glossary's status icons.
+- [ ] **Gatekeeper: icons for the dungeon and its monsters**: the dungeon list and "What waits below" are text (there is one theme, the Crypt of the Goblins): a theme emblem, and the monster ranks (Grunt, Champion, Elite, Fighter, Boss) as small icons. (added 2026-10-25, item icons thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 ## Art (see [design/art-style.md](design/art-style.md))
 - [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
@@ -130,6 +129,10 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Defenses on the fighter**: the Barrier's translucent shell that cracks as it takes damage, and gray sparks where an armored fighter is hit (the HUD part and the Staggered tick numbers are built). (added 2026-10-25, defenses on the HUD thread; design: [art-style.md](design/art-style.md#defenses))
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** are the two in-world cues wanted, or is the HUD enough? Recommended: yes, the Barrier shell first, since a Wizard's shield is invisible in the world today.
+
+- [ ] **Hair and wide armor**: hair is kept out of the bare torso plus 2.5 px (`looks.clear_torso`), but it is drawn over the armor, so on the back facings long hair lies on top of capes and pauldrons instead of passing under them, and a Mohawk or topknot shows through a circlet's ring. (added 2026-10-25, hair clipping thread; design: [art-style.md](design/art-style.md#hair-and-the-body))
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** is hair lying over a cape or pauldron from behind acceptable, or should cape-wearing sets hide the lower hair? Recommended: acceptable, it reads as hair resting on the cloth.
 
 ## Balance (only when the user asks)
 - [ ] A check of the **soldiers**: the soldier armor's defense (Grunt 5, Champion 11, Elite 18), the +5% damage per level line, level 30 soldiers against a level 30 preset, and a pack of Scrap Bow archers (none was done). See [design/races.md](design/races.md#soldier-gear). (added 2026-10-25, soldier gear thread)

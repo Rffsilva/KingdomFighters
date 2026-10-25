@@ -8,6 +8,8 @@ const THEME: DungeonTheme = preload("res://data/dungeons/themes/crypt.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const GOBLIN: RaceData = preload("res://data/races/goblin.tres")
+const GRUNT: UnitData = preload("res://data/units/grunt.tres")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const Dungeon := preload("res://scripts/game/dungeon.gd")
 const Courtyard := preload("res://scripts/game/courtyard.gd")
@@ -21,6 +23,7 @@ var _failures: Array[String] = []
 
 func _init() -> void:
 	_test_teams()
+	_test_arrows_pass_allies()
 	_test_doors()
 	_test_dormant()
 	_test_hazard()
@@ -74,6 +77,34 @@ func _test_teams() -> void:
 	enemy.team = 2
 	var third := sim.add_fighter(enemy, Vector2i(0, 200), 0)
 	_check(CombatSim.hostile(sim.fighters[0], sim.fighters[third]), "teams 1 and 2 are enemies")
+
+
+## A soldier's arrow flies through the soldiers on its team and hits the enemy
+## behind them; with no teams (team 0) the same arrow stops at the first body.
+func _test_arrows_pass_allies() -> void:
+	for team in [2, 0]:
+		var sim := _sim_with()
+		var archer: FighterStats = BRIGAND.with_race(GOBLIN, GRUNT).equipped_as_soldier(1)
+		var ally: FighterStats = BRIGAND.with_race(GOBLIN, GRUNT).equipped_as_soldier(0)
+		var target: FighterStats = PLAYER.duplicate()
+		archer.team = team
+		ally.team = team
+		target.team = 1 if team != 0 else 0
+		sim.add_fighter(archer, Vector2i(0, 0), 0)
+		sim.add_fighter(ally, Vector2i(160, 0), 4)
+		sim.add_fighter(target, Vector2i(420, 0), 4)
+		var shoot := SimInput.new()
+		shoot.light_attack = true
+		for k in 150:
+			var inputs: Array[SimInput] = [shoot if k == 0 else SimInput.new(), SimInput.new(), SimInput.new()]
+			sim.step(inputs)
+		var ally_hurt: bool = sim.fighters[1].health_milli < sim.fighters[1].max_health() * 1000
+		var target_hurt: bool = sim.fighters[2].health_milli < sim.fighters[2].max_health() * 1000
+		if team == 0:
+			_check(ally_hurt and not target_hurt, "with no teams the arrow stops at the first body")
+		else:
+			_check(not ally_hurt, "an arrow flies through the soldier in front of the archer")
+			_check(target_hurt, "...and hits the enemy behind it")
 
 
 ## A shut door is solid like a wall, saved and loaded with the sim, and the

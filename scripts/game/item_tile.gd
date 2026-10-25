@@ -50,6 +50,14 @@ static func of_skill(a: ActionData, tip := "", side := 72) -> ItemTile:
 	return t
 
 
+## A tile showing archetype `a`.
+static func of_archetype(a: ArchetypeData, tip := "", side := 72) -> ItemTile:
+	var t := ItemTile.new(side)
+	t.icon_view.set_archetype(a)
+	t.tooltip_text = tip
+	return t
+
+
 ## A tile showing gem `code` of `table`, `n` of them when given (>= 0).
 static func of_gem(table: GemTable, code: int, n := -1, tip := "", side := 72) -> ItemTile:
 	var t := ItemTile.new(side)
