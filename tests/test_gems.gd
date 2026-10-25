@@ -32,6 +32,7 @@ func _init() -> void:
 	_test_attack_gem_costs_and_speed()
 	_test_skill_gems()
 	_test_armor_gems()
+	_test_bulwark()
 	_test_lifesteal()
 	_test_hit_gems()
 	_test_projectile_speed()
@@ -205,6 +206,53 @@ func _test_skill_gems() -> void:
 		"a weapon set's Skills take only its own gems")
 
 
+## Bulwark Increases every value the piece gives (Armor, Barrier, Glancing
+## Blows, Health and Health regeneration), scaling and gear level included.
+func _test_bulwark() -> void:
+	var raw := ArmorData.new()
+	raw.id = &"test_bulwark_chest"
+	raw.slot = ArmorData.Slot.CHEST
+	raw.armor_type = ArmorData.ArmorType.PLATE
+	raw.scaling = 25
+	raw.defense = 20
+	raw.barrier = 40
+	raw.glancing_percent = 4
+	raw.health = 50
+	raw.health_regen_milli = 800
+	var wearer: FighterStats = PLAYER.duplicate()
+	wearer.strength = 60
+	wearer.chest = raw
+	var plain_total := [wearer.total_defense(), wearer.max_barrier(), wearer.glancing_percent(), wearer.armor_health(),
+		wearer.health_regen_milli()]
+	for size in 3:
+		var pct: int = TABLE.gem_of(_code(&"bulwark", size)).values[size]
+		var gemmed: ArmorData = _gemmed(raw, [[&"bulwark", size]])
+		var w: FighterStats = wearer.duplicate()
+		w.chest = gemmed
+		var got := [w.total_defense(), w.max_barrier(), w.glancing_percent(), w.armor_health(), w.health_regen_milli()]
+		for i in 5:
+			var base_value: int = plain_total[i] - (wearer.health_regen_per_second * 1000 if i == 4 else 0)
+			var wanted := base_value * (100 + pct) / 100.0
+			_check(absf(got[i] - (wanted + (wearer.health_regen_per_second * 1000 if i == 4 else 0))) <= 1.5 and got[i] >= plain_total[i],
+				"Bulwark size %d Increases value %d by %d%% (%d from %d)" % [size, i, pct, got[i], plain_total[i]])
+	var large: ArmorData = _gemmed(raw, [[&"bulwark", 2]])
+	var w2: FighterStats = wearer.duplicate()
+	w2.chest = large
+	_check(w2.glancing_percent() > wearer.glancing_percent(), "a large Bulwark Increases Glancing Blows even on a small value")
+	# The pieces are added up before rounding down, so small gems still count.
+	var small: ArmorData = _gemmed(raw, [[&"bulwark", 0], [&"bulwark", 0], [&"bulwark", 0]])
+	var w3: FighterStats = wearer.duplicate()
+	w3.chest = small
+	w3.helm = _gemmed(raw, [[&"bulwark", 0]])
+	_check(w3.total_defense() > wearer.total_defense(), "stacked small Bulwarks Increase the total")
+	# The gear level multiplies on top of the Bulwark.
+	var leveled: ArmorData = _gemmed(raw, [[&"bulwark", 2]])
+	leveled.gear_level = 5
+	var w4: FighterStats = wearer.duplicate()
+	w4.chest = leveled
+	_check(w4.max_barrier() > w2.max_barrier(), "the gear level stacks on top of a Bulwark")
+
+
 func _test_armor_gems() -> void:
 	var plain: ArmorData = CHESTPLATE
 	var worn: ArmorData = _gemmed(CHESTPLATE, [[&"bulwark", 2], [&"vitality", 1], [&"soul_vessel", 2], [&"fleetfoot", 2]])
@@ -212,7 +260,7 @@ func _test_armor_gems() -> void:
 	var sim := _sim(HAMMER, null, [worn])
 	var f := sim.fighters[0]
 	var b := base.fighters[0]
-	_check(f.stats.total_defense(sim.rules) == plain.defense * 120 / 100, "a large Bulwark: +20% of the piece's defense")
+	_check(f.stats.total_defense(sim.rules) == (plain.defense * 120 + 50) / 100, "a large Bulwark: +20% of the piece's defense")
 	_check(f.max_health() == b.max_health() + 20 + (plain.health * 20 / 100), "Vitality adds Health (and Bulwark grows the piece's own)")
 	_check(sim.super_max_milli(f) == base.super_max_milli(b) + 20 * CONFIG.super_bar_size * 10, "Soul Vessel adds Super gauge")
 	_check(sim.move_speed_of(f) == sim.move_speed_of(b) * 112 / 100, "Fleetfoot (12%) speeds walking")
