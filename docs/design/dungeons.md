@@ -22,6 +22,7 @@ A spawn's `rank` is a unit type id (`grunt`, `champion`, `elite`, `fighter`, `bo
 - **Room kinds**: `start` (4 start tiles, no enemies), `combat`, `ambush` (the enemies appear when a player steps in), `trap` (rows of timed spikes and a few enemies), `rest` (a spring, no enemies, at most 1), `mini_boss` (the deepest side rooms), `chest` (the end guard in the middle with escorts, and the chests along the wall opposite the entrance) and `boss`. Room locks: ambush, mini-boss, chest and boss rooms lock their doors until their enemies die; combat rooms 50% of the time. There is **no treasure room** (no loot during a mission); the chests are the only reward.
 - **Gates and switches**: a gate closes a main-path corridor; a **lever** (attacked) or **floor plate** (stepped on) in a room reachable before the gate opens it, in a side room when there is one. A gate can't be bypassed by a loop. No keys.
 - **Enemies**: 3 to 5 per combat room, 4 to 6 per ambush, 2 to 3 per trap room, a mini-boss with 2 to 3 escorts; ranks drawn by the level's weights. Each extra player adds **35%** more enemies per room.
+- **Gold from mini-bosses** (decided 2026-10-25): a mini-boss drops a **burst of gold coins** when it dies, like Sonic's rings, and the party takes them by **walking over them** (no button). The gold is **shared by the whole party**: it is a way to get some extra loot for doing the optional rooms. In the map, the mini-boss's spawn has `drop {kind: gold, coins, value}`. **Proposed** numbers: 8 to 12 coins, each worth 5 plus 1 per level of the mini-boss; it doesn't scale with the party (one shared pool), and level 1 has no mini-boss, so no gold. What gold buys isn't designed yet. This is the one exception to "no items on the floor" in the overview.
 - **Chests**: `party_size` chests (1 to 4), slot = player (the player's color). What drops is not designed yet.
 - **Minimap**: not data; the rooms, their links and the floor grid are enough to draw one.
 
@@ -29,11 +30,11 @@ A spawn's `rank` is a unit type id (`grunt`, `champion`, `elite`, `fighter`, `bo
 `DungeonGenerator.generate(theme, level, seed, party_size, party_level)` gives the same `DungeonMap` on every machine: integer math and `DungeonRng` (xorshift32), never the engine's generator, floats or time. Online co-op sends those five numbers. The layout depends only on theme, level and seed (a party of 1 and a party of 4 walk the same rooms); enemies and chests also depend on the party. If a layout can't be built (no deep enough leaf, no free cell for the boss room, no gate that a loop doesn't bypass), the next try is drawn (`attempt` in the map; no theme needs more than a dozen).
 
 ## Data
-- `data/dungeons/themes/<theme>.tres` (`DungeonTheme`: race, bosses, sizes, room weights, enemy counts, trap numbers) and `data/dungeons/themes/<theme>/level_<n>.tres` (`DungeonLevel`: rank weights, end rank and escorts, mini-bosses, boss room, gates).
+- `data/dungeons/themes/<theme>.tres` (`DungeonTheme`: race, bosses, sizes, room weights, enemy counts, trap numbers) and `data/dungeons/themes/<theme>/level_<n>.tres` (`DungeonLevel`: rank weights, end rank and escorts, mini-bosses, boss room, gates); the coin numbers are on the theme (`mini_boss_coins`, `coin_value_*`).
 - A generated map is a `DungeonMap` resource (`scripts/sim/dungeon_map.gd` documents every field); `data/dungeons/samples/` holds the crypt's four levels (seed 7, party 2 at level 10) as examples, and `test_dungeons.gd` checks they still match the generator.
 - Previews (PNG, rooms by kind, white border = locked, enemies by rank): `python3 tools/dungeon_preview.py crypt 4 7 --party 2 --plevel 10` writes `docs/screenshots/dungeons/crypt_4_seed7.png`; `--save` also writes the `.tres`.
 
 ![Crypt level 4, seed 7](../screenshots/dungeons/crypt_4_seed7.png)
 
 ## Not built yet
-Playing the dungeon, the other themes (caves, flooded ruins, frozen keep: each needs its race), the goblin bosses (placeholders now), the boss room's reward, the chests' loot, floor traps' damage, minimap drawing and a daily seed.
+Playing the dungeon, the other themes (caves, flooded ruins, frozen keep: each needs its race), the goblin bosses (placeholders now), the boss room's reward, the chests' loot, what gold buys, picking up and showing coins, floor traps' damage, minimap drawing and a daily seed.

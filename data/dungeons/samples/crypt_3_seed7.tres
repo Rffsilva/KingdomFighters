@@ -234,6 +234,11 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"goblin_champion"
 }, {
+"drop": {
+"coins": 11,
+"kind": &"gold",
+"value": 17
+},
 "level": 12,
 "rank": &"elite",
 "room": 3,

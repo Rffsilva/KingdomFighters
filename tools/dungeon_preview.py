@@ -101,6 +101,8 @@ def draw(m: dict, path: str) -> None:
         cx = s["tile"][0] * TILE + TILE // 2
         cy = s["tile"][1] * TILE + TILE // 2
         r = SIZE[s["rank"]]
+        if "drop" in s:
+            d.ellipse([cx - r - 4, cy - r - 4, cx + r + 4, cy + r + 4], outline=(255, 215, 0), width=2)
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=RANK[s["rank"]], outline=(0, 0, 0))
     # Legend.
     ly = h * TILE + 8
@@ -121,7 +123,7 @@ def draw(m: dict, path: str) -> None:
         d.text((x + 16, ly), name, fill=(220, 220, 220))
         x += 16 + 8 * len(name) + 14
     ly += 20
-    d.text((8, ly), "%s level %d, seed %d, party %d (level %d); white border = doors lock until cleared; id = room number"
+    d.text((8, ly), "%s level %d, seed %d, party %d (level %d); white border = doors lock until cleared; gold ring = drops gold; id = room number"
            % (m["theme"], m["level"], m["seed"], m["party_size"], m["party_level"]), fill=(220, 220, 220))
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     img.save(path)

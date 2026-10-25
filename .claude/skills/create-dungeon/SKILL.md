@@ -30,6 +30,7 @@ Try several seeds and party sizes (1 and 4) before showing the user one. Tell th
 - Every floor tile is connected; rooms don't touch; spawns and features are on the floor of their room; no enemy shares a tile; the start room has no enemies.
 - One chest per player in the chest room, slot = player; the boss room is optional and off the chest room.
 - Gates can't be bypassed, and each one's switch is reachable before it.
+- Mini-bosses (and only they) carry a gold `drop`, the same whatever the party; gold is shared and picked up by walking over the coins.
 - Walls cover every tile that touches the floor, never the floor, and a fighter can't walk out of the map.
 
 ## After changing the generator

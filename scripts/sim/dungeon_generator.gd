@@ -466,6 +466,13 @@ static func _populate(map: DungeonMap, theme: DungeonTheme, lvl: DungeonLevel, l
 			&"mini_boss":
 				var mid: Vector2i = room.rect.get_center()
 				_spawn(map, theme, i, mid, lvl.mini_boss_rank, &"idle")
+				# Its own stream per room: the gold doesn't change with the party.
+				var gold_rng := DungeonRng.new(map.seed_value * 64 + map.attempt + 2000003 + i)
+				var boss_spawn: Dictionary = map.spawns.back()
+				boss_spawn["drop"] = {
+					"kind": &"gold", "coins": gold_rng.range_int(theme.mini_boss_coins.x, theme.mini_boss_coins.y),
+					"value": theme.coin_value_base + theme.coin_value_per_level * boss_spawn.level,
+				}
 				taken.append(mid)
 				for t in _scatter(map, i, _room_count(theme, map, &"mini_boss", rng), taken, rng):
 					_spawn(map, theme, i, t, rng.pick_weighted(lvl.rank_weights), &"idle")
