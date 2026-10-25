@@ -55,6 +55,8 @@ var dummy_rank := FighterStats.Rank.NORMAL
 ## Indexes into RACES and UNITS.
 var dummy_race := 0
 var dummy_unit := 0
+## The dummy's level (soldiers' damage and everyone's Health grow with it).
+var dummy_level := 1
 ## What the dummy drops when it dies (DROP_NAMES): nothing, what its unit type
 ## drops, or a mini-boss's burst of coins and potions.
 var dummy_drops := DropMode.OFF
@@ -133,6 +135,7 @@ func reset() -> void:
 	sim.add_fighter(player, Vector2i(-120, 0), 0)
 	var opponent: FighterStats = (BRIGAND if dummy_type == DummyType.FULL_AI else DUMMY).with_race(
 		RACES[dummy_race], UNITS[dummy_unit]).equipped_as_soldier()
+	opponent.level = dummy_level
 	if dummy_weapon > 0:
 		opponent.weapon = SOLDIER_WEAPONS[dummy_weapon - 1]
 		opponent.off_hand = null

@@ -63,6 +63,10 @@ How a unit is held back: `UnitData` flags (`allow_medium`, `allow_heavy`, `can_b
 
 **Civilians** (blacksmiths, farmers, medics) come later. **Bosses** are a class of their own with their own sizes, abilities and definition (for example the goblin god as a huge goblin with floor-wide area attacks and rocks to hide behind); each is built on its own.
 
+### Soldier levels
+
+Soldiers have no stat points and no Skills, so their level scales them **on a straight line** (decided 2026-10-25, the user: "for the soldiers, probably is better that we have linear scaling with the level of them", then "Lets start with the 5%, we can change it later"): **Health** grows by `health_per_level` (22) per level past 1, as for everyone, and **damage** by **+5% of the base per level past 1** (`StatRules.soldier_damage_per_level_percent`), so a level 11 soldier deals 150% and a level 30 one 245%. Armor stays flat. Only soldiers get the damage line (`StatRules.soldier_level_damage_percent`): Fighters and unit-less fighters scale with their stats and the diminishing-returns curve. The Training Room's **Dummy level** picks the dummy's level (1 to 30). **Proposed** (the 5% is a starting point to tweak; Health's line is untouched).
+
 ### Soldier gear
 
 Soldiers have **weapons and armor of their own** (decided 2026-10-25, the user: "have a set of dedicated weapons and armors for the soldiers so they are easy to identify. Fighters will use our weapons and armor"), so a mob reads at a glance. There is no new weapon type: a soldier weapon is an ordinary `WeaponData` (3 attacks and a defense, a Melee or Ranged type, a base damage), so the sim, the AI and the weapon rules treat it like anyone's. What makes it soldier gear is a tag: `WeaponData.soldier_unit` names the unit type that carries it (`&"grunt"`, `&"champion"`, `&"elite"`; empty for a normal weapon) and `ArmorData.soldier_gear` marks armor. Soldier gear stays **out of the training catalog**, so the gear chest, Presets and level-up pools never offer it (a test checks it); drop the tag and list it in the catalog to let players have it later. **Fighters** wear and carry normal gear.

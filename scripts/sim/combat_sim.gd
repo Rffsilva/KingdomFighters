@@ -293,7 +293,8 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 ## A `melee` hit adds Strength's flat bonus to the base of attacks made with
 ## a Melee weapon, and to nothing else.
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
-	return _hit_damage_base_milli(f, a, melee) * f.stats.damage_percent() / 100
+	return (_hit_damage_base_milli(f, a, melee) * f.stats.damage_percent() / 100
+		* rules.soldier_level_damage_percent(f.stats) / 100)
 
 
 func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
