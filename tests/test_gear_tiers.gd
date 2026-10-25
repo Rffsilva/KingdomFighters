@@ -306,9 +306,10 @@ func _test_gear_chest_checks_requirements() -> void:
 	roster.slots[0] = c
 	roster.save()
 	var chest := GearChest.new()
+	chest.account_path = "user://test_gear_tiers_account.json"
 	root.add_child(chest)
 	chest.open(roster, 0)
-	_check(warlord in GearChest.choices(0, c), "the War Hammer is listed")
+	_check(warlord in GearChest.choices(0, c, chest._armory_copies()), "the War Hammer is listed (it waits in the Armory)")
 	_check(not chest.meets(warlord) and not chest.equip(0, warlord), "but can't be wielded at Str 6")
 	_check(not chest.equip(GearChest.HANDS + ArmorData.Slot.CHEST, mantle), "nor the Fur Mantle worn")
 	_check(chest.equip(0, _weapon("war_hammer", 1)), "the Stonehead Hammer can")

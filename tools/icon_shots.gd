@@ -278,14 +278,14 @@ func _process(_delta: float) -> bool:
 				lo.gems.append(GEMS.code(GEMS.kinds_of_face(GemWorkshop.face_of(piece))[0], 1))
 			acc.pieces.append(lo)
 		if _mode == "kingdom_chest":
-			# A well-stocked dump box: the account chest's pieces and a pile of the pool's gear.
+			# A well-stocked dump box: the Armory's pieces and a pile of the pool's gear.
 			var pool: Array = GEAR_POOL.entry_of(&"barbarian").weapons + GEAR_POOL.entry_of(&"barbarian").armor
 			for k in 41:
 				var lo := LootItem.new(pool[k % pool.size()], k % 3, &"barbarian")
 				lo.gear_level = k % 5 * 2
 				acc.kingdom.append(lo)
 		var tab: int = {"smith_gear": GemSmith.Tab.GEAR, "smith_upgrade": 0, "smith_gems": GemSmith.Tab.GEMS,
-			"smith_chest": GemSmith.Tab.CHEST,
+			"smith_chest": GemSmith.Tab.GEAR,
 			"kingdom_chest": int(_args.get("tab", "0"))}[_mode]
 		_smith.show_tab(tab)
 		if tab == GemSmith.Tab.GEAR:

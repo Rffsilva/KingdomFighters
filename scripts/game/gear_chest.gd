@@ -1,9 +1,12 @@
 extends Control
-## The courtyard's gear chest: a menu over the courtyard with two tabs.
+## The courtyard's Armory (2026-10-25; the gear chest before it): a menu over
+## the courtyard with two tabs. The Armory is the account's one normal chest,
+## shared by all its characters: what the end chests drop lands in it, and
+## anything in it can be worn from here, the piece it replaces going back in.
 ## Equipment: the 4 hands of both weapon sets and the 4 armor slots; picking
-## a slot lists the weapons or armor pieces the character owns that it can
+## a slot lists what the character wears and the Armory's pieces that it can
 ## take (a character made with an archetype starts with only its starting
-## gear: the chest is empty; one made before archetypes gets everything),
+## gear: the Armory is empty; one made before archetypes gets everything),
 ## those whose stat requirements aren't met shown but locked (decided
 ## 2026-10-25 with the gear tiers; a character made before archetypes has
 ## none). Armor is also limited by weight: what's worn can't weigh
@@ -17,14 +20,15 @@ extends Control
 
 signal closed
 ## The Kingdom chest button was pressed: the courtyard swaps this menu for the
-## kingdom chest's (its Character tab moves pieces both ways) and brings this
-## one back when that closes.
+## kingdom chest's (it moves pieces between the Armory and the kingdom chest)
+## and brings this one back when that closes.
 signal kingdom_requested
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 
@@ -48,6 +52,13 @@ var roster: CharacterRoster
 var slot := 0
 ## The character being equipped (the roster's own, saved after each change).
 var sheet: CharacterSheet
+## The account's Armory (`account.pieces`), loaded when the menu opens and saved
+## with the character after every change; tests use their own file.
+var account := AccountChest.new()
+var account_path := ""
+## The Armory pieces the Equipment tab lists as wearable copies (a LootItem
+## by its item), rebuilt with each list.
+var _armory_items := {}
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 var tab := Tab.EQUIPMENT
 ## The slot picked in the current tab: 0 to 7 in Equipment, 0 to 11 in
@@ -152,8 +163,12 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	slot = at
 	sheet = roster.slots[at]
 	start_from_current(sheet)
+	account = AccountStore.load_saved(account_path)
+	# A save from before the Armory kept spare pieces on the character.
+	if account.tuck_spares(sheet) > 0:
+		_save()
 	visible = true
-	_title.text = "Gear chest: %s" % sheet.name
+	_title.text = "Armory: %s" % sheet.name
 	show_tab(Tab.EQUIPMENT)
 
 
@@ -172,6 +187,11 @@ static func start_from_current(c: CharacterSheet) -> void:
 	if not c.skills_chosen:
 		c.pick_skills_from(p)
 		c.skills_chosen = true
+
+
+func _save() -> void:
+	AccountStore.save(account, account_path)
+	roster.save()
 
 
 func close() -> void:
@@ -326,9 +346,10 @@ func _two_handed_main(hand: int) -> bool:
 
 
 ## The weapons (for any hand: see equip) or the armor pieces of a slot that
-## `c` owns (every one in the catalog without `c`, or for a character made
-## before archetypes); null first (empty).
-static func choices(k: int, c: CharacterSheet = null) -> Array:
+## `c` wears or the Armory holds (`armory`: wearable copies; every piece in the
+## catalog without `c`, or for a character made before archetypes); null first
+## (empty).
+static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Array:
 	var all: Array = [null]
 	if k < HANDS:
 		all.append_array(CATALOG.weapons)
@@ -337,9 +358,26 @@ static func choices(k: int, c: CharacterSheet = null) -> Array:
 	if c == null or not c.owns_gear():
 		return all
 	var out: Array = [null]
-	for item in c.owned:
+	for item in c.owned + armory:
+		if item in out:
+			continue
 		if (k < HANDS and item is WeaponData) or (k >= HANDS and item is ArmorData and item.slot == k - HANDS):
 			out.append(item)
+	return out
+
+
+## The Armory's pieces as wearable copies, remembering which piece each is. A
+## plain piece the character already has is left out (it is the same shared
+## resource).
+func _armory_copies() -> Array:
+	_armory_items.clear()
+	var out := []
+	for piece in account.pieces:
+		var item := piece.to_instance()
+		if item in sheet.owned or _armory_items.has(item):
+			continue
+		_armory_items[item] = piece
+		out.append(item)
 	return out
 
 
@@ -376,13 +414,14 @@ func _equipment_list(p: FighterStats) -> Button:
 	var k := picked
 	_list_title.text = EQUIPMENT_SLOTS[k]
 	if sheet.owns_gear():
-		_small("Only gear you own is listed. More will come from the chests at the end of dungeons.")
+		_small("The Armory holds %d of %d pieces, shared by all your characters. Pick one to wear it: what it replaces goes back in." % [
+			account.pieces.size(), CHEST_CONFIG.armory_capacity])
 	if k < HANDS and k % 2 == 1 and _two_handed_main(k):
 		_small("The main hand holds a two-handed weapon. A weapon picked here replaces it.")
 	var grid := _choice_grid()
 	var first: Button = null
 	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
-	for item in choices(k, sheet):
+	for item in choices(k, sheet, _armory_copies()):
 		var heavy := k >= HANDS and item != null and not fits(item, k - HANDS)
 		var locked := not meets(item)
 		var detail := _choice_text(k, item, heavy, locked)
@@ -465,6 +504,15 @@ static func gem_suffix(item) -> String:
 func equip(k: int, item) -> bool:
 	if not meets(item):
 		return false
+	if k >= HANDS and not fits(item, k - HANDS):
+		return false
+	if item != null and item not in sheet.owned and not _armory_items.has(item):
+		_armory_copies()
+	var from_armory: LootItem = _armory_items.get(item) if item != null else null
+	var weapons := sheet.weapons.duplicate()
+	var armor := sheet.armor.duplicate()
+	if from_armory != null:
+		sheet.owned.append(item)
 	if k < HANDS:
 		var main := k - k % 2
 		var w: WeaponData = item
@@ -478,13 +526,37 @@ func equip(k: int, item) -> bool:
 			if w and k == main + 1 and _two_handed_main(k):
 				sheet.weapons[main] = null
 	else:
-		if not fits(item, k - HANDS):
-			return false
 		sheet.armor[k - HANDS] = item
-	roster.save()
+	# What the character no longer wears goes back to the Armory, which must
+	# have the room (the piece just taken out of it left one).
+	var left: Array[LootItem] = []
+	for owned in sheet.owned:
+		if not AccountChest.is_worn_by(sheet, owned):
+			left.append(LootItem.from_instance(owned, sheet.archetype))
+	var room := account.free_slots(CHEST_CONFIG) + (1 if from_armory != null else 0)
+	if left.size() > room:
+		sheet.weapons = weapons
+		sheet.armor = armor
+		if from_armory != null:
+			sheet.owned.erase(item)
+		_say("The Armory is full: make room first.")
+		return false
+	if from_armory != null:
+		account.pieces.erase(from_armory)
+	for owned in sheet.owned.duplicate():
+		if not AccountChest.is_worn_by(sheet, owned):
+			sheet.owned.erase(owned)
+	account.pieces.append_array(left)
+	_save()
 	if visible:
 		_refresh(false)
 	return true
+
+
+## Tells the player why a pick was refused.
+func _say(text: String) -> void:
+	_info.text = text
+	SoundPlayer.sfx(&"ui_error")
 
 
 func _equipment_info(p: FighterStats) -> String:

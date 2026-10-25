@@ -52,6 +52,28 @@ static func clean_chest(d: Dictionary) -> Dictionary:
 	return AccountStore.to_dict(chest)
 
 
+## The Armory migration (2026-10-25): a vault from before it kept a chest per
+## character beside the account chest. Moves every piece a character owns but
+## doesn't wear into the chest (the Armory), which keeps them all even past
+## its capacity. Changes `vault` in place; nothing to do for a vault already
+## migrated.
+static func tuck_spares(vault: Dictionary) -> void:
+	var slots: Array = vault.roster.get("slots", [])
+	var chest := AccountChest.new()
+	AccountStore.from_dict(vault.chest, chest)
+	var moved := 0
+	for k in slots.size():
+		if not slots[k] is Dictionary:
+			continue
+		var sheet := CharacterSheet.from_dict(slots[k])
+		var n := chest.tuck_spares(sheet)
+		if n > 0:
+			slots[k] = sheet.to_dict()
+			moved += n
+	if moved > 0:
+		vault.chest = AccountStore.to_dict(chest)
+
+
 ## Whether the two documents are small enough to keep.
 static func fits(roster: Dictionary, chest: Dictionary) -> bool:
 	return JSON.stringify(roster).length() + JSON.stringify(chest).length() <= MAX_BYTES

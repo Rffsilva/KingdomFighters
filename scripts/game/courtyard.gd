@@ -119,6 +119,7 @@ func _ready() -> void:
 	add_child(layer)
 	chest = GearChest.new()
 	chest.process_mode = Node.PROCESS_MODE_ALWAYS
+	chest.account_path = account_path
 	chest.closed.connect(_on_chest_closed)
 	chest.kingdom_requested.connect(_on_chest_kingdom_requested)
 	layer.add_child(chest)
@@ -439,13 +440,12 @@ func _on_kingdom_chest_closed() -> void:
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
-## The gear chest's Kingdom chest button: its menu steps aside for the kingdom
-## chest's, on the Character tab (pieces move both ways, a full chest refuses).
+## The Armory's Kingdom chest button: its menu steps aside for the kingdom
+## chest's (pieces move between it and the Armory, a full chest refuses).
 func _on_chest_kingdom_requested() -> void:
 	_chest_to_kingdom = true
 	chest.visible = false
 	kingdom_chest.open(roster, CharactersScreen.courtyard_slot)
-	kingdom_chest.show_tab(int(KingdomChest.Side.CHARACTER))
 
 
 ## Back from the chest: the character wears what was picked, by the chest.
@@ -542,7 +542,7 @@ func _spot_text(id: StringName) -> String:
 		&"gatekeeper":
 			return "Speak to the Gatekeeper"
 		&"chest":
-			return "Open the gear chest"
+			return "Open the Armory"
 		&"gemsmith":
 			return "Visit the Gemsmith"
 		&"jeweler":

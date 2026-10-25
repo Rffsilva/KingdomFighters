@@ -1,8 +1,8 @@
 extends Control
-## A player's end chest in a dungeon: first the warning when the account chest
+## A player's end chest in a dungeon: first the warning when the Armory
 ## is nearly full (`ask`), then what the chest held (`show_loot`): gear,
 ## jewels and gems as tiles with the name of the focused one, the gold, the
-## pieces that were sold because the account chest was full, and the XP the
+## pieces that were sold because the Armory was full, and the XP the
 ## chest gave. Shown over the dungeon, which waits behind it.
 ## Gamepad: D-pad or stick, A to press. Keyboard: arrows or WASD, Enter.
 ## Touch: tap.
@@ -81,16 +81,14 @@ func _button(text: String, on_press: Callable) -> Button:
 	return b
 
 
-## The warning before the chest is broken: the account chest has few free
+## The warning before the chest is broken: the Armory has few free
 ## places, and a piece that doesn't fit is sold for gold.
-func ask(account: AccountChest, sheet: CharacterSheet = null) -> void:
+func ask(account: AccountChest) -> void:
 	_clear()
 	_title.text = "Your chest"
 	visible = true
 	var free := account.free_slots(CHEST_CONFIG)
-	if sheet != null:
-		free += account.character_free_slots(sheet, CHEST_CONFIG)
-	_text("Your gear chest and the account chest have %d free place%s left. A piece that does not fit when you break the chest is sold for gold on the spot. Make room first by moving pieces to the kingdom chest to keep everything." % [
+	_text("Your Armory has %d free place%s left. A piece that does not fit when you break the chest is sold for gold on the spot. Make room first by moving pieces to the kingdom chest to keep everything." % [
 		free, "" if free == 1 else "s"], STYLE.grace_pale)
 	var go := _button("Break the chest", func(): broken.emit())
 	_button("Not yet", func(): close())
@@ -117,9 +115,8 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int) -> voi
 		var plus := "" if piece.gear_level == 0 else ", +%d" % piece.gear_level
 		var t := ItemTile.of(piece, 0, "", PIECE_TILE)
 		_note(t, "%s  (tier %d, %s%s)%s" % [piece.display_name(), piece.tier(), RARITY_NAMES[clampi(piece.rarity, 0, 2)], plus,
-			"\nSold for %d gold: your gear chest and the account chest were full." % CHEST_CONFIG.sale_value(piece.tier(), piece.rarity) if sold
-			else "\nIn the account chest (your gear chest is full)." if piece in result.get("spilled", [])
-			else "\nIn your gear chest."])
+			"\nSold for %d gold: the Armory was full." % CHEST_CONFIG.sale_value(piece.tier(), piece.rarity) if sold
+			else "\nIn the Armory."])
 		if sold:
 			t.modulate = Color(1, 1, 1, 0.45)
 		grid.add_child(t)

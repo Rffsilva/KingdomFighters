@@ -3,7 +3,7 @@ extends Resource
 ## What the end chest holds (docs/design/loot-drops.md, decided 2026-10-25):
 ## how many gear, jewel and gem rolls, the tier, rarity, jewel and gem odds by
 ## dungeon level, what Medium and Hardcore add, the boss room bonus and the
-## account chest. Baselines, expected to be tuned: every number is here.
+## Armory. Baselines, expected to be tuned: every number is here.
 ## The odds are weights per row (rows are dungeon levels 1 to 4, the last row
 ## serves any deeper level), so each row can add up to anything.
 
@@ -63,12 +63,11 @@ const GEM_SIZES := 3
 @export var boss_jewel_rolls := 1
 @export var boss_min_rarity := 1
 
-@export_group("Account chest")
-## Pieces it holds; jewels and gems stack in a pouch and take no room.
-@export var account_capacity := 60
-## Pieces a character's own chest (its gear chest) holds before an end chest's
-## gear goes on to the account chest.
-@export var character_capacity := 60
+@export_group("Armory")
+## Pieces the Armory holds (2026-10-25: the account's one normal chest, shared
+## by its characters, where the end chests' gear lands and anything in it can
+## be worn); jewels and gems stack in a pouch and take no room.
+@export var armory_capacity := 150
 ## A piece that doesn't fit is sold for this much times its tier times its
 ## rarity's multiplier (Normal, Uncommon, Rare).
 @export var overflow_gold_base := 25
@@ -78,7 +77,7 @@ const GEM_SIZES := 3
 
 @export_group("Kingdom chest")
 ## Pieces the kingdom chest holds: a big dump box shared by the account's
-## characters, beside the account chest. Nothing is sold when it is full: a
+## characters, beside the Armory. Nothing is sold when it is full: a
 ## piece just stays where it was.
 @export var kingdom_capacity := 200
 
@@ -119,6 +118,6 @@ func gold_for(level: int, difficulty: int) -> int:
 	return gold_per_level * level * gold_percent[difficulty] / 100
 
 
-## What a piece that doesn't fit the account chest sells for.
+## What a piece that doesn't fit the Armory sells for.
 func sale_value(tier: int, rarity: int) -> int:
 	return overflow_gold_base * maxi(tier, 1) * overflow_rarity_multiplier[rarity]

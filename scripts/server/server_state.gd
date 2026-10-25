@@ -61,6 +61,7 @@ func _vault(account_id: int) -> Dictionary:
 	if not _vaults.has(account_id):
 		var saved := store.read("vault_%d" % account_id)
 		_vaults[account_id] = saved if saved.has("rev") else AccountVault.empty()
+		AccountVault.tuck_spares(_vaults[account_id])
 	return _vaults[account_id]
 
 
@@ -353,6 +354,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			var allow := AccountVault.refilled(current.get("allow", {}), rules, kingdoms.clock.call())
 			current.roster = AccountVault.limit_roster(current.roster, AccountVault.clean_roster(roster_in), allow)
 			current.chest = AccountVault.limit_chest(current.chest, AccountVault.clean_chest(chest_in), allow)
+			AccountVault.tuck_spares(current)
 			current.allow = allow
 			current.rev = int(current.rev) + 1
 			store.write("vault_%d" % id, current)

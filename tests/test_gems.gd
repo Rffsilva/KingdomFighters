@@ -513,18 +513,18 @@ func _test_gemsmith_menu() -> void:
 		tries += 1
 	var piece: LootItem = smith.account.pieces.filter(func(p): return p.rarity > 0)[0]
 	_check(smith.pieces().has(piece), "a piece with slots is listed")
-	smith.show_tab(GemSmith.Tab.CHEST)
 	smith.show_tab(GemSmith.Tab.GEMS)
 	smith.show_tab(GemSmith.Tab.GEAR)
 	_check(smith.list_tiles().size() > 0, "the Gear tab lists pieces")
-	# Enchant a piece of the account chest, then take it to the character.
+	# Enchant a piece of the Armory, then give it to the character (the Armory
+	# menu does that when it is worn).
 	var face: int = GemWorkshop.face_of(piece)
 	var code: int = TABLE.code(TABLE.kinds_of_face(face)[0], 1)
 	smith.account.add_gem(code, 4)
-	_check(smith.enchant(piece, code) == GemWorkshop.Result.OK and piece.gems == [code], "Enchant in the account chest")
-	smith.take(piece)
-	_check(piece not in smith.account.pieces and smith.sheet.owned.size() > 6 - 1, "Taking moves it to the character")
-	var mine: Resource = smith.sheet.owned[smith.sheet.owned.size() - 1]
+	_check(smith.enchant(piece, code) == GemWorkshop.Result.OK and piece.gems == [code], "Enchant in the Armory")
+	var mine: Resource = piece.to_instance()
+	smith.account.pieces.erase(piece)
+	smith.sheet.owned.append(mine)
 	_check(GearInstance.is_instance(mine) and mine.gems == [code], "the character's piece keeps its gem")
 	# Set another gem, then Prime and Salvage (the second press confirms).
 	smith.account.add_gem(code, 1)
@@ -553,13 +553,6 @@ func _test_gemsmith_menu() -> void:
 	smith.account.add_gem(code - TABLE.size_of(code), 3)
 	var small := code - TABLE.size_of(code)
 	_check(smith.combine(small) == GemWorkshop.Result.OK, "3 small gems combine")
-	var owned_before := smith.sheet.owned.size()
-	var kept: Resource = smith.sheet.owned[0]
-	var chest_before := smith.account.pieces.size()
-	_check(smith.is_worn(kept), "the character's first piece is worn")
-	smith.store(kept)
-	_check(smith.sheet.owned.size() == owned_before - 1 and not smith.is_worn(kept), "a worn piece is taken off and goes back to the chest")
-	_check(smith.account.pieces.size() == chest_before + 1, "and it is in the account chest")
 	# Sorting and filtering the long lists keep the same pieces.
 	var all: Array = smith.sheet.owned + smith.account.pieces
 	smith.sort_by = GemSmith.Sort.TIER

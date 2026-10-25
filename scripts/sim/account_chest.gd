@@ -1,13 +1,17 @@
 class_name AccountChest
 extends RefCounted
-## The account-wide chest (docs/design/loot-drops.md, Storage): the 3
-## characters share it. It holds a fixed number of pieces; jewels and gems
-## stack in a pouch with no limit; gold is the account's wallet. An end
-## chest's gear goes to the character's own chest first (receive); a piece that
-## fits nowhere is sold for gold on the spot.
+## The account's storage (docs/design/loot-drops.md, Storage): the Armory, the
+## one normal chest the 3 characters share (`pieces`: the end chests' gear
+## lands here and anything in it can be worn from the courtyard's Armory), the
+## kingdom chest beside it, a pouch of jewels and gems with no limit, and the
+## wallet. A character's own `owned` list holds only what it wears; the
+## Armory holds the rest (tuck_spares moves a save's old spares in). The
+## Armory holds a fixed number of pieces; an end chest's gear that doesn't fit
+## is sold for gold on the spot (the chest can't wait).
 
+## The Armory's pieces.
 var pieces: Array[LootItem] = []
-## The kingdom chest: a big dump box beside the account chest, where the
+## The kingdom chest: a big dump box beside the Armory, where the
 ## characters put the pieces they don't want (ChestConfig.kingdom_capacity).
 var kingdom: Array[LootItem] = []
 var jewels: Array[int] = [0, 0, 0]
@@ -31,15 +35,15 @@ func add_gem(code: int, count := 1) -> void:
 
 
 func free_slots(config: ChestConfig) -> int:
-	return maxi(config.account_capacity - pieces.size(), 0)
+	return maxi(config.armory_capacity - pieces.size(), 0)
 
 
 func kingdom_free_slots(config: ChestConfig) -> int:
 	return maxi(config.kingdom_capacity - kingdom.size(), 0)
 
 
-## Moves `piece` from the account chest to the kingdom chest. False when it
-## isn't in the account chest or the kingdom chest is full.
+## Moves `piece` from the Armory to the kingdom chest. False when it isn't in
+## the Armory or the kingdom chest is full.
 func move_to_kingdom(piece: LootItem, config: ChestConfig) -> bool:
 	if piece not in pieces or kingdom_free_slots(config) == 0:
 		return false
@@ -48,8 +52,8 @@ func move_to_kingdom(piece: LootItem, config: ChestConfig) -> bool:
 	return true
 
 
-## Moves `piece` from the kingdom chest to the account chest. False when it
-## isn't in the kingdom chest or the account chest is full.
+## Moves `piece` from the kingdom chest to the Armory. False when it isn't in
+## the kingdom chest or the Armory is full.
 func move_to_account(piece: LootItem, config: ChestConfig) -> bool:
 	if piece not in kingdom or free_slots(config) == 0:
 		return false
@@ -58,40 +62,43 @@ func move_to_account(piece: LootItem, config: ChestConfig) -> bool:
 	return true
 
 
-## Room left in `sheet`'s own chest (its gear chest).
-func character_free_slots(sheet: CharacterSheet, config: ChestConfig) -> int:
-	return maxi(config.character_capacity - sheet.owned.size(), 0)
+## Whether `item` is worn by `sheet` (a hand or an armor slot).
+static func is_worn_by(sheet: CharacterSheet, item) -> bool:
+	return (item is WeaponData and item in sheet.weapons) or (item is ArmorData and item in sheet.armor)
 
 
-## True when the reveal should warn before the chest is broken: with a
-## `sheet`, when the character's chest and the account chest together have
+## Moves what `sheet` owns but doesn't wear into the Armory. Saves from before
+## the Armory (2026-10-25) kept a chest per character, which the Armory
+## replaced: every piece is kept, even past the capacity (the Armory then
+## takes nothing new until it is under it). Returns how many moved.
+func tuck_spares(sheet: CharacterSheet) -> int:
+	var moved := 0
+	for item in sheet.owned.duplicate():
+		if is_worn_by(sheet, item):
+			continue
+		pieces.append(LootItem.from_instance(item, sheet.archetype))
+		sheet.owned.erase(item)
+		moved += 1
+	return moved
+
+
+## True when the reveal should warn before the chest is broken: the Armory has
 ## few places left.
-func is_nearly_full(config: ChestConfig, sheet: CharacterSheet = null) -> bool:
-	var free := free_slots(config)
-	if sheet != null:
-		free += character_free_slots(sheet, config)
-	return free < config.warn_free_slots
+func is_nearly_full(config: ChestConfig) -> bool:
+	return free_slots(config) < config.warn_free_slots
 
 
 ## Takes everything `loot` holds. Returns {stored: pieces kept, sold: pieces
-## that didn't fit, gold: the gold gained (the lump and the sales), spilled:
-## the stored pieces that went to the account chest}. With a `sheet` the gear
-## goes to that character's own chest (its owned gear) first, then to the
-## account chest when that one is full, and is sold when both are.
-func receive(loot: ChestLoot, config: ChestConfig, sheet: CharacterSheet = null) -> Dictionary:
+## that didn't fit, gold: the gold gained (the lump and the sales)}. The gear
+## goes to the Armory and is sold when it is full.
+func receive(loot: ChestLoot, config: ChestConfig) -> Dictionary:
 	var stored: Array[LootItem] = []
 	var sold: Array[LootItem] = []
-	var spilled: Array[LootItem] = []
 	var gained := loot.gold
 	for piece in loot.gear:
-		if sheet != null and sheet.owned.size() < config.character_capacity:
-			sheet.owned.append(piece.to_instance())
-			stored.append(piece)
-		elif pieces.size() < config.account_capacity:
+		if pieces.size() < config.armory_capacity:
 			pieces.append(piece)
 			stored.append(piece)
-			if sheet != null:
-				spilled.append(piece)
 		else:
 			sold.append(piece)
 			gained += config.sale_value(piece.tier(), piece.rarity)
@@ -102,4 +109,4 @@ func receive(loot: ChestLoot, config: ChestConfig, sheet: CharacterSheet = null)
 	for i in loot.gems.size():
 		gems[i] += loot.gems[i]
 	gold += gained
-	return {"stored": stored, "sold": sold, "gold": gained, "spilled": spilled}
+	return {"stored": stored, "sold": sold, "gold": gained}
