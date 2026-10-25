@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/grave_knight/shield_bash.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"shield_wall"
+display_name = "Shield Wall"
+description = "Raises the tower shield and walks forward: hits from the front bounce off. Go around, or wait for the bash."
+kind = 0
+startup = 40
+active = 70
+recovery = 1
+damage = 22
+hitstun = 14
+blockstun = 10
+poise = 0
+hitstop = 8
+reach = 56
+half_width = 48
+push_distance = 40
+push_frames = 8
+is_special = true
+mana_cost = 0
+move_distance = 160
+move_start = 40
+move_frames = 70
+guard_cut_percent = 100
+max_boss_phase = 0
+telegraphed = true
+next_action = ExtResource("2_r")

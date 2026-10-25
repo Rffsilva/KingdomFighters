@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/lich_crown.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/lich_wraps.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/lich_robe.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/lich_skirt.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/lich/lich_staff.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/lich/soul_orb.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/lich/grave_circle.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/lich/raise_thralls.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/bosses/lich/ai.tres" id="11_r"]
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/lich/phase_1.tres" id="13_r"]
+[ext_resource type="Resource" path="res://data/bosses/lich/phase_2.tres" id="14_r"]
+[ext_resource type="Resource" path="res://data/bosses/lich/phase_3.tres" id="15_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"skeleton_lich"
+display_name = "The Lich"
+category = 2
+description = "A skeletal sorcerer who floats above the floor. Slow orbs, a ring of grasping hands, and thralls that feed him a Barrier: break the thralls first."
+health_percent = 800
+damage_percent = 100
+speed_percent = 85
+size_percent = 115
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+hover_px = 40
+revives = 0
+ward_gain_per_second = 24
+ward_max = 450
+ward_unit = &"lich_thrall"
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r")])
+ai = ExtResource("11_r")
+phases = Array[ExtResource("12_r")]([ExtResource("13_r"), ExtResource("14_r"), ExtResource("15_r")])

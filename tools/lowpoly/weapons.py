@@ -955,6 +955,11 @@ import boss_weapons  # noqa: E402
 
 WEAPONS.update(boss_weapons.WEAPONS)
 
+# The Graveyard (skeleton) bosses' weapons (grave_boss_weapons.py).
+import grave_boss_weapons  # noqa: E402
+
+WEAPONS.update(grave_boss_weapons.WEAPONS)
+
 
 def _job(name):
     import gen_lowpoly_art as G

@@ -139,6 +139,15 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## (the dungeon's runner) brings them in. 0 = none.
 @export var summon_unit: StringName
 @export var summon_count := 0
+## Usable only from this boss phase (FighterState.boss_phase: the phases the
+## boss has started) on, and only up to that phase (-1: no limit). A boss
+## loses a move or gains a new one as its fight goes on.
+@export var min_boss_phase := 0
+@export var max_boss_phase := -1
+## A guard: in its active frames, a hit from the front (inside `block_arc`)
+## does `100 - guard_cut_percent` of its damage and doesn't make the fighter
+## flinch or interrupt this action (a Boss's shield wall). 0 = no guard.
+@export_range(0, 100) var guard_cut_percent := 0
 
 @export_group("Block")
 ## Blocks (kind BLOCK, shields): the AF is the minimum block; holding the

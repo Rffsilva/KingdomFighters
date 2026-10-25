@@ -1,6 +1,6 @@
 # Bosses
 
-The monster at the end of a dungeon. Built 2026-10-25 for the Crypt: three goblin bosses, one of them drawn for the boss room off the chest room of a level 4 Crypt. Numbers are **Proposed** (Claude's picks, to tweak); the generator that writes the data is `tools/gen_goblin_bosses.py`.
+The monster at the end of a dungeon. Built 2026-10-25 for both dungeons: the Crypt's three goblin bosses and the Graveyard's three skeleton bosses, one of them drawn for the boss room off the chest room of a level 4 dungeon. Numbers are **Proposed** (Claude's picks, to tweak); the generators that write the data are `tools/gen_goblin_bosses.py` and `tools/gen_skeleton_bosses.py`.
 
 ## The design rule
 
@@ -18,6 +18,9 @@ A boss is a **unit** (`UnitData`, category Boss, `data/units/<id>.tres`) with a 
 - **Summons** (`ActionData.summon_unit`, `summon_count`): a move that calls soldiers sends a `summon` event; the host (`DungeonRunner`, the Training Room) spawns them around the room on the boss's side, awake, at the level of the boss less its offset, at most 8 alive at once (`MAX_REINFORCEMENTS`). The boss room stays locked until the boss and all its soldiers are dead.
 - **Ward** (`ward_unit`, `ward_gain_per_second`, `ward_max`): the boss's Barrier refills while soldiers of that unit live, so the Hexmaster's acolytes must die first.
 - **Bombs** (`ProjectileData.burst_radius`): a bomb does nothing on the way; when its fuse (lifetime) ends it bursts and hits everyone hostile in the ring once (a block or parry still counts). Speed 0 plants it where the boss stands.
+- **Rising bones** (`UnitData.revives`, `bones_hits`, `rise_action`): a boss of the skeletons falls into a pile like any skeleton, but its pile takes `bones_hits` hits to break (the hits show as `bones_hit` events), it comes back only `revives` times (-1: as often as the race does, 0: never, so a boss without bones is simply defeated), and its `rise_action` is queued when it gets up.
+- **Guard** (`ActionData.guard_cut_percent`): during the active frames of a guarding move, a hit from the front (inside the move's `block_arc`) takes that percent off its damage, never interrupts the move and never makes the fighter flinch; it is seen and heard as a block. The view draws a bright arc on the floor in front of it.
+- **Phase-gated moves** (`ActionData.min_boss_phase`, `max_boss_phase`): a move the boss can use only from, or only until, a phase (the Grave Knight loses his Shield Wall and gains the Dread Rend when his shield flies off).
 - **Drops**: the boss room's boss drops a burst of coins and potions (`DungeonTheme.boss_coins`, `boss_potions`).
 
 ## The three of the Crypt
@@ -30,10 +33,20 @@ A boss is a **unit** (`UnitData`, category Boss, `data/units/<id>.tres`) with a 
 
 The **hex acolyte** (`hex_acolyte`) is a Soldier with 40% Health, a Curse Bolt (40 SF, chills) and its own AI, only ever summoned.
 
+## The three of the Graveyard
+
+| Boss | Size | Health | Speed | Weapon | Moves | Phases |
+|---|---|---|---|---|---|---|
+| **The Bone King** (`skeleton_bone_king`) | 190% | 700% | 65% | Bone King's Halberd (light 28 SF, medium 40, heavy Executioner's Drop 56 SF, 52 RF) | **Grave Slam** (64 SF, a big ring), **Bone Toss** (48 SF, a heavy thrown bone, bleeds), **Bone Roar** (80 SF, calls 3 skeleton grunts) | 66% and 33% Bone Roar; **rises twice** from a pile that takes 4 hits to break, with half his Health, **Rise Again** (calls 4 grunts, faster) |
+| **The Lich** (`skeleton_lich`) | 115% | 800% | 85% | Lich's Staff, hovers 40 px | **Soul Orb** (52 SF, a slow orb that bursts in a ring where it stops, chills), **Grave Circle** (66 SF, a ring of hands that roots), **Raise Thralls** (72 SF, calls 3 Soul Thralls) | 100% and 60% Raise Thralls, 25% **Soul Storm** (4 more thralls, casts faster); Ward from the thralls (24 a second, up to 450) |
+| **The Grave Knight** (`skeleton_grave_knight`) | 150% | 1000% | 75% | Grave Knight's Greatsword | **Shield Wall** (40 SF, then walks 160 px with the shield up, a full guard of the front, then the **Shield Bash**, 74 damage, dazes), **Grave Charge** (56 SF, a long lane), **Dread Rend** (62 SF, a long thrust, only after the shield is gone) | 50% **Shield Toss** (flings the shield, 64 damage, and fights faster); no more Shield Wall |
+
+The **Soul Thrall** (`lich_thrall`) is a Soldier with 45% Health that floats, throws a small slow chilling bolt and leaves no bones. (The pitch's phylactery became the Soul Storm: a second wave of thralls feeds the Barrier the same way.)
+
 ## Trying them
 
-Training Room, Esc menu, Dummy tab: pick the Goblin race, the unit **Boss: Warlord / Hexmaster / Bomb King**, and the **Full AI** dummy. The dungeon: a level 4 Crypt with a boss room; the boss is one of the three (the Graveyard still draws a stand-in, see the to-do list).
+Training Room, Esc menu, Dummy tab: pick the Goblin race and the unit **Boss: Warlord / Hexmaster / Bomb King**, or the Skeleton race and **Boss: Bone King / Lich / Grave Knight**, and the **Full AI** dummy. The dungeon: a level 4 Crypt or Graveyard with a boss room; the boss is one of its three.
 
 ## Not built yet
 
-The Graveyard's bosses, the boss room's reward (the end chest and a boss-only drop), bombs that can be hit back, Online co-op for boss fights. See [../todo.md](../todo.md).
+The boss room's reward (the end chest and a boss-only drop), bombs that can be hit back, Online co-op for boss fights. See [../todo.md](../todo.md).

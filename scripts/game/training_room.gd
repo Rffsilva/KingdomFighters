@@ -23,7 +23,9 @@ const RACES: Array[RaceData] = [preload("res://data/races/human.tres"), preload(
 const UNITS: Array[UnitData] = [null, preload("res://data/units/grunt.tres"),
 	preload("res://data/units/champion.tres"), preload("res://data/units/elite.tres"),
 	preload("res://data/units/goblin_warlord.tres"), preload("res://data/units/goblin_hexmaster.tres"),
-	preload("res://data/units/goblin_bomb_king.tres"), preload("res://data/units/hex_acolyte.tres")]
+	preload("res://data/units/goblin_bomb_king.tres"), preload("res://data/units/hex_acolyte.tres"),
+	preload("res://data/units/skeleton_bone_king.tres"), preload("res://data/units/skeleton_lich.tres"),
+	preload("res://data/units/skeleton_grave_knight.tres"), preload("res://data/units/lich_thrall.tres")]
 enum DropMode { OFF, BY_UNIT, MINI_BOSS }
 const DROP_NAMES := ["Off", "By unit", "Mini-boss"]
 ## A mini-boss dummy's drops: coins, each coin's worth, and potions.
@@ -31,7 +33,7 @@ const MINI_BOSS_COINS := 10
 const MINI_BOSS_COIN_VALUE := 8
 const MINI_BOSS_POTIONS := 2
 const UNIT_NAMES := ["Fighter", "Grunt", "Champion", "Elite", "Boss: Warlord", "Boss: Hexmaster",
-	"Boss: Bomb King", "Hex Acolyte"]
+	"Boss: Bomb King", "Hex Acolyte", "Boss: Bone King", "Boss: Lich", "Boss: Grave Knight", "Soul Thrall"]
 ## A boss dummy and the soldiers it calls are on one team (the player is on
 ## nobody's), so they never hurt each other.
 const BOSS_TEAM := 2

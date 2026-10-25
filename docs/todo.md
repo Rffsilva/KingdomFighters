@@ -50,12 +50,10 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **The other themes** (caves, flooded ruins, frozen keep): each needs its own race. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** More races
 - [x] **The goblin bosses** (built 2026-10-25: Warlord, Hexmaster and Bomb King, see [design/bosses.md](design/bosses.md)).
-- [ ] **The Graveyard's bosses** (the bone king, lich and grave knight are placeholder ids drawn as a stand-in). (added 2026-10-25, goblin bosses thread)
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** what does each of the three do (size, attacks, a signature mechanic)? The boss kit (phases, summons, ward, bombs, telegraphs) is built and slow, telegraphed and heavy hitting is the rule. Recommended: the Bone King first (a huge skeleton that rises again when broken, a Rattling Bones phase of his own), designed with the user like the goblins.
+- [x] **The Graveyard's bosses** (built 2026-10-25: the Bone King, the Lich and the Grave Knight, see [design/bosses.md](design/bosses.md)).
 - [ ] **The boss room's reward** (the end chest, a boss-only drop such as a Legendary). (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The end chest in a playable dungeon
-- [ ] **Boss follow-ups**: a bomb that can be hit back, bosses in Online co-op descents, a boss-dressing mode in `tools/art_shots.gd`, and tuning the three bosses after play. (added 2026-10-25, goblin bosses thread)
+- [ ] **Boss follow-ups**: a bomb that can be hit back, bosses in Online co-op descents, a boss-dressing mode in `tools/art_shots.gd`, and tuning the six bosses after play. (added 2026-10-25, goblin bosses thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
 - [ ] **Floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
   **Status:** ready · **Size:** M · **Waiting for:** nothing

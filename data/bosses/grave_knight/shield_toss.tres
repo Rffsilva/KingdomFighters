@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/grave_knight/shield_toss_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/bosses/grave_knight/unburdened_buff.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"shield_toss"
+display_name = "Shield Toss"
+description = "Flings the shield away: it flies down the line, and he fights faster without it."
+kind = 0
+startup = 50
+active = 4
+recovery = 44
+damage = 64
+hitstun = 36
+blockstun = 16
+poise = 2
+hitstop = 14
+is_special = true
+mana_cost = 0
+telegraphed = true
+projectile = ExtResource("2_r")
+self_buff = ExtResource("3_r")

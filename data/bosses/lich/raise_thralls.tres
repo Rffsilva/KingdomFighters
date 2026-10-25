@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"raise_thralls"
+display_name = "Raise Thralls"
+description = "Calls three Soul Thralls. While they live, they feed him a Barrier."
+kind = 0
+startup = 72
+active = 6
+recovery = 44
+no_hitbox = true
+is_special = true
+mana_cost = 0
+summon_unit = &"lich_thrall"
+summon_count = 3
+telegraphed = true

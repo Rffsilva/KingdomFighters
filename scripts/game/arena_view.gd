@@ -517,6 +517,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 	var p := f.phase()
 	_draw_telegraph(f, feet)
+	_draw_guard(f)
 	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.area_radius > 0:
 		var radius := float(f.stats.scaled(f.action.area_radius))
 		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
@@ -634,6 +635,22 @@ func _draw_telegraph(f: FighterState, feet: Vector2) -> void:
 	else:
 		var radius := float(f.stats.scaled(70)) * (0.5 + progress)
 		_draw_ring(feet, radius, [STYLE.grace, STYLE.grace_pale], 0.3 + 0.5 * progress, 3.0)
+
+
+## A guarding move (ActionData.guard_cut_percent) holds a bright arc on the
+## floor in front of the fighter, as wide as the guard: hits from there bounce.
+func _draw_guard(f: FighterState) -> void:
+	if f.status != FighterState.Status.ACTION or f.action.guard_cut_percent <= 0 \
+			or f.phase() != FighterState.Phase.ACTIVE:
+		return
+	var half := (f.action.block_arc + 0.5) * PI / 4.0
+	var base := Vector2(Facing.VECTORS[f.facing]).angle()
+	var r := float(f.stats.radius() + 24) * CombatSim.UNITS_PER_PX
+	var points := PackedVector2Array()
+	for k in 13:
+		points.append(to_screen(f.pos + Vector2i(Vector2.from_angle(base - half + 2.0 * half * k / 12.0) * r)))
+	draw_polyline(points, Color(STYLE.ink, 0.75), 10.0)
+	draw_polyline(points, Color(STYLE.bone, 0.95), 6.0)
 
 
 ## A rectangle on the floor in front of `f`: `length` past its body, `half`

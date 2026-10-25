@@ -165,6 +165,7 @@ def unit(id, title, desc, category, **kw):
     ai_path = kw.pop("ai", None)
     phases = kw.pop("phases", [])
     ward = kw.pop("ward_unit", None)
+    rise = kw.pop("rise_action", None)
     for k, v in kw.items():
         r.set(k, v)
     if ward:
@@ -174,6 +175,8 @@ def unit(id, title, desc, category, **kw):
             r.ref(slot, gear[slot])
     if weapon_path:
         r.ref("weapon", weapon_path)
+    if rise:
+        r.ref("rise_action", rise)
     r.refs("specials", "res://scripts/sim/action_data.gd", specials)
     if ai_path:
         r.ref("ai", ai_path)

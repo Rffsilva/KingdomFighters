@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/grave_knight_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/grave_knight_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/grave_knight_plate.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/grave_knight_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/grave_knight/grave_knight_greatsword.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/grave_knight/shield_wall.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/grave_knight/grave_charge.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/grave_knight/dread_rend.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/bosses/grave_knight/ai.tres" id="11_r"]
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/grave_knight/phase_1.tres" id="13_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"skeleton_grave_knight"
+display_name = "The Grave Knight"
+category = 2
+description = "A tall armored skeleton with a tower shield and a notched greatsword. He walks behind his shield, which turns every blow from the front, then bashes. At half Health the shield flies off."
+health_percent = 1000
+damage_percent = 100
+speed_percent = 75
+size_percent = 150
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+revives = 0
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r")])
+ai = ExtResource("11_r")
+phases = Array[ExtResource("12_r")]([ExtResource("13_r")])
