@@ -38,6 +38,11 @@ var _floor_index: Array[int] = []
 var _by_wall: Dictionary = {}
 var _room_of := PackedInt32Array()
 var _skip: Dictionary = {}
+## Each tile's floor decal (an index into _floor, -1 for none) and its hash, found on first draw.
+const UNSET := -2
+var _decal := PackedInt32Array()
+var _decal_h := PackedInt32Array()
+var _ring_unit := PackedVector2Array()
 
 
 func _init(dungeon: DungeonMap, dungeon_look: DungeonLook, art: ArtStyle, arena_view: ArenaView,
@@ -180,19 +185,36 @@ func draw_rugs(canvas: CanvasItem, screen: Rect2) -> void:
 ## A floor tile's decal, if it has one: the first prop in the look's list whose
 ## room and density rule the tile meets.
 func draw_floor_tile(canvas: CanvasItem, t: Vector2i, top: Vector2, size: float, tick: int) -> void:
-	if _skip.has(t):
+	if _decal.is_empty():
+		_decal.resize(map.size.x * map.size.y)
+		_decal.fill(UNSET)
+		_decal_h.resize(map.size.x * map.size.y)
+	var i := t.y * map.size.x + t.x
+	if _decal[i] == UNSET:
+		_decal[i] = _decal_of(t, i)
+	var k := _decal[i]
+	if k < 0:
 		return
+	var p := _floor[k]
+	var h := _decal_h[i]
+	var half := Vector2(size, size * ArenaView.Y_SCALE) * 0.5
+	var c := top + half + Vector2((float(h % 100) / 100.0 - 0.5) * size * 0.4,
+		(float(h / 100 % 100) / 100.0 - 0.5) * half.y * 0.8)
+	_floor_piece(canvas, p, c, size, h, tick)
+
+
+## Which floor prop tile `t` (index `i`) gets, or -1: found once, the map doesn't change.
+func _decal_of(t: Vector2i, i: int) -> int:
+	if _skip.has(t):
+		return -1
 	var kind := room_kind(t)
 	for k in _floor.size():
 		var p := _floor[k]
 		if not _allowed(p, kind) or _h(t.x, t.y, _floor_index[k]) % p.every != 0:
 			continue
-		var h := _h(t.x, t.y, _floor_index[k] + 300)
-		var half := Vector2(size, size * ArenaView.Y_SCALE) * 0.5
-		var c := top + half + Vector2((float(h % 100) / 100.0 - 0.5) * size * 0.4,
-			(float(h / 100 % 100) / 100.0 - 0.5) * half.y * 0.8)
-		_floor_piece(canvas, p, c, size, h, tick)
-		return
+		_decal_h[i] = _h(t.x, t.y, _floor_index[k] + 300)
+		return k
+	return -1
 
 
 func _floor_piece(canvas: CanvasItem, p: DungeonProp, c: Vector2, size: float, h: int, tick: int) -> void:
@@ -423,8 +445,12 @@ func draw_lights(canvas: CanvasItem, tick: int, screen: Rect2) -> void:
 
 
 func _ring_even(c: Vector2, rx: float, ry: float) -> PackedVector2Array:
+	if _ring_unit.is_empty():
+		for k in 14:
+			var a := TAU * float(k) / 14.0
+			_ring_unit.append(Vector2(cos(a), sin(a)))
 	var pts := PackedVector2Array()
+	pts.resize(14)
 	for k in 14:
-		var a := TAU * float(k) / 14.0
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+		pts[k] = c + Vector2(_ring_unit[k].x * rx, _ring_unit[k].y * ry)
 	return pts

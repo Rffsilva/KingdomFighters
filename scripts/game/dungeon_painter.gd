@@ -34,6 +34,7 @@ var look: DungeonLook
 ## The theme's set dressing (null when its look has none).
 var dressing: Dressing
 var _walls: Array[Rect2i] = []
+var _tile_colors := PackedColorArray()
 
 
 func _init(dungeon: DungeonMap, art: ArtStyle, arena_view: ArenaView, game_sim: CombatSim,
@@ -105,10 +106,7 @@ func draw_floor(canvas: CanvasItem) -> void:
 			var t := Vector2i(x, y)
 			if not map.is_floor(t):
 				continue
-			var kind := map.room_at(t)
-			var base: Color = stones[absi(x * 73856093 ^ y * 19349663) % 3]
-			if kind >= 0:
-				base = base.lerp(tint_of(map.rooms[kind].kind), TINT)
+			var base := _tile_color(t, stones)
 			var top := at(Vector2(map.origin_px() + t * map.tile_size))
 			var rect := Rect2(top, Vector2(size, size * ArenaView.Y_SCALE))
 			canvas.draw_rect(rect, base)
@@ -126,6 +124,21 @@ func draw_floor(canvas: CanvasItem) -> void:
 	_draw_spikes(canvas)
 	_draw_plates(canvas)
 	_draw_doors(canvas)
+
+
+## A floor tile's color (its stone, tinted by its room): found once.
+func _tile_color(t: Vector2i, stones: Array) -> Color:
+	if _tile_colors.is_empty():
+		_tile_colors.resize(map.size.x * map.size.y)
+		_tile_colors.fill(Color(0, 0, 0, 0))
+	var i := t.y * map.size.x + t.x
+	if _tile_colors[i].a == 0.0:
+		var kind := map.room_at(t)
+		var base: Color = stones[absi(t.x * 73856093 ^ t.y * 19349663) % 3]
+		if kind >= 0:
+			base = base.lerp(tint_of(map.rooms[kind].kind), TINT)
+		_tile_colors[i] = base
+	return _tile_colors[i]
 
 
 ## The way back up, in the start room.
