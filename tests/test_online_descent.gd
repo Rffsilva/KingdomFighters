@@ -129,6 +129,7 @@ func _init() -> void:
 		test_a_dedicated_host_starts_descents,
 		test_the_party_plays_one_game_through_the_room,
 		test_a_player_who_leaves_or_drops_is_dropped_from_the_game,
+		test_a_silent_player_is_dropped_sooner_in_a_descent,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -463,6 +464,19 @@ func test_a_player_who_leaves_or_drops_is_dropped_from_the_game() -> void:
 	_tick(net, [party[0]], 5)
 	_check(host.descent.session.has_finished(1) and not host.link.is_delving(party[1].link.my_id), "a dropped player is let go of too")
 	_check(host.descent.session.frame > before + 100, "and the last one keeps playing")
+
+
+func test_a_silent_player_is_dropped_sooner_in_a_descent() -> void:
+	var room := _room(3)
+	var net: Net = room.net
+	var party := _go_down(room, 0)
+	var host: Player = party[0]
+	_play(net, party, 60)
+	_check(WorldLink.DESCENT_TIMEOUT_TICKS < WorldLink.TIMEOUT_TICKS, "a descent waits less than the courtyard")
+	# The third player's game freezes: the other two play on.
+	_play(net, [party[0], party[1]], WorldLink.DESCENT_TIMEOUT_TICKS + 30)
+	_check(not host.link.is_delving(party[2].link.my_id), "a player silent for four seconds is let go of")
+	_check(host.descent.session.has_finished(2), "and the party stops waiting for them")
 
 
 # --- The scenes ---

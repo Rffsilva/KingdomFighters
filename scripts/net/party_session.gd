@@ -54,6 +54,10 @@ var rollbacks := 0
 var frames_resimulated := 0
 ## Per side: ticks since a packet came (this side's own stays 0).
 var silent_ticks: Array[int] = []
+## Events (sounds, messages) a rollback's replay made that the first play of
+## that frame did not: the owner reads and empties it every tick. Needs a game
+## with `step_events() -> Array[Dictionary]`.
+var late_events: Array[Dictionary] = []
 
 ## Frame -> input the local side presses at that frame (already delayed).
 var _local: Dictionary = {}
@@ -63,6 +67,8 @@ var _remote: Array[Dictionary] = []
 var _used: Dictionary = {}
 ## Frame -> game state saved before that frame was played.
 var _states: Dictionary = {}
+## Frame -> the events (as text) its last play made.
+var _played_events: Dictionary = {}
 ## Per side: frames known in a row from frame 0.
 var _known: Array[int] = []
 ## Per side: how many of the local side's frames that side says it has.
@@ -204,6 +210,26 @@ func _play(f: int, replay: bool) -> void:
 		inputs.append(NetInput.unpack(v))
 	_used[f] = used
 	game.step(inputs)
+	if game.has_method("step_events"):
+		_note_events(f, replay)
+
+
+## Keeps what frame `f` just made. A play of a frame that was played before
+## (a rollback's replay) hands on the events the earlier play didn't make; the
+## view already heard the others. A `replay` of the frames before the wrong
+## one changes nothing.
+func _note_events(f: int, replay: bool) -> void:
+	if replay and _played_events.has(f):
+		return
+	var texts: Array[String] = []
+	var made: Array[Dictionary] = game.step_events()
+	for e in made:
+		texts.append(str(e))
+	if _played_events.has(f):
+		for i in made.size():
+			if not texts[i] in _played_events[f]:
+				late_events.append(made[i])
+	_played_events[f] = texts
 
 
 ## What side `s` presses at frame `f`: the real input, nothing once they have
@@ -296,6 +322,7 @@ func _prune() -> void:
 	for f in _used.keys():
 		if f < base:
 			_used.erase(f)
+			_played_events.erase(f)
 	for s in side_count:
 		for f in _remote[s].keys():
 			if f < base:
