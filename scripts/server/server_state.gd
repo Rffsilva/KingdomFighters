@@ -147,6 +147,22 @@ static func _find_piece(list: Array, wanted: Dictionary) -> int:
 	return -1
 
 
+## A deleted Kingdom's bank goes to its owner's Armory, even past the
+## Armory's limit (nothing is lost; the Armory then takes nothing new until it
+## is under it), and the bank is emptied.
+func _return_bank(code: String, owner_id: int) -> void:
+	var held: Array = bank(code).pieces
+	if not held.is_empty():
+		var pieces := held.duplicate()
+		grant(owner_id, func(vault: Dictionary):
+			var armory: Array = vault.chest.get("pieces", [])
+			armory.append_array(pieces)
+			vault.chest["pieces"] = armory)
+		held.clear()
+	store.write("bank_%s" % code, bank(code))
+	_banks.erase(code)
+
+
 func _save() -> void:
 	store.write("accounts", accounts.to_dict())
 	store.write("kingdoms", kingdoms.to_dict())
@@ -478,6 +494,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 		"delete_kingdom":
 			var deleted := kingdoms.delete(code, id)
 			if deleted.ok:
+				_return_bank(code, id)
 				membership_ended.emit(code, 0)
 				_save()
 			return deleted

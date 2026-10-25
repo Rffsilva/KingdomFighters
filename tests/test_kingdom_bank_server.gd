@@ -103,6 +103,13 @@ func _initialize() -> void:
 	var again := ServerState.new(SaveStore.new(DIR), rules)
 	_check(again.bank(code).pieces.size() == CONFIG.kingdom_capacity, "the bank is kept")
 
+	# Deleting the Kingdom hands its pieces to the owner's Armory, past the limit if need be.
+	var before: int = _vault(ann.token).chest.pieces.size()
+	var in_bank: int = _state.bank(code).pieces.size()
+	_check(_ask({"op": "delete_kingdom", "token": bob.token, "kingdom": code}).get("error") == "forbidden", "only the owner deletes the Kingdom")
+	_check(_ask({"op": "delete_kingdom", "token": ann.token, "kingdom": code}).get("ok", false), "the owner deletes the Kingdom")
+	_check(_vault(ann.token).chest.pieces.size() == before + in_bank, "its bank's %d pieces went to the owner's Armory" % in_bank)
+	_check(_state.bank(code).pieces.is_empty(), "and the bank is empty")
 	if _failures.is_empty():
 		print("test_kingdom_bank_server: all passed")
 		quit(0)
