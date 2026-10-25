@@ -8,6 +8,10 @@ primary_region = "ams"
 [build]
   dockerfile = "Dockerfile.server"
 
+# Time the server gets to close its connections after SIGINT, then Fly kills it.
+kill_signal = "SIGINT"
+kill_timeout = "10s"
+
 [http_service]
   # Fly terminates TLS, so clients open wss:// and the server speaks ws://.
   internal_port = 8080
@@ -21,7 +25,9 @@ primary_region = "ams"
   [checks.alive]
     type = "tcp"
     port = 8080
-    grace_period = "10s"
+    # A boot takes up to 20 s on a cold start; the proxy gave up on the port
+    # at 10 s ([PC01]) when Fly restarted the machine.
+    grace_period = "40s"
     interval = "15s"
     timeout = "3s"
 
