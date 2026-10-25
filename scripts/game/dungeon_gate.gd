@@ -13,7 +13,7 @@ signal descend(run: DungeonRun)
 signal join(run: int)
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const PANEL_SIZE := Vector2(1100, 600)
+const PANEL_SIZE := Vector2(1100, 680)
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 const RANK_NAMES := {&"grunt": "Grunts", &"champion": "Champions", &"elite": "Elites", &"fighter": "Fighters",
 	&"boss": "Bosses"}
@@ -83,10 +83,20 @@ func _ready() -> void:
 	speech.text = "\"The dungeon waits below. Who goes down, and how deep?\""
 	speech.modulate = Color(STYLE.bone, 0.85)
 	column.add_child(speech)
+	# Everything between the speech and the buttons scrolls, so Descend and Step
+	# back stay on screen (the page is taller than 720 px with a full party).
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 10)
+	scroll.add_child(body)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 20)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(row)
+	body.add_child(row)
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(380, 0)
 	left.add_theme_constant_override("separation", 6)
@@ -152,10 +162,10 @@ func _ready() -> void:
 	_note = Label.new()
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.modulate = Color(STYLE.health.lightened(0.3))
-	column.add_child(_note)
+	body.add_child(_note)
 	_join_box = VBoxContainer.new()
 	_join_box.add_theme_constant_override("separation", 6)
-	column.add_child(_join_box)
+	body.add_child(_join_box)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
