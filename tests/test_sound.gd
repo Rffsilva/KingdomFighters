@@ -29,6 +29,7 @@ func _init() -> void:
 		test_defense_sounds,
 		test_music_tracks_exist,
 		test_buses_come_from_the_layout,
+		test_music_starts_without_a_press_off_the_web,
 		test_races_have_voices,
 		test_director_plays_a_fight_once,
 		test_director_ignores_a_replayed_tick,
@@ -200,6 +201,11 @@ func test_music_tracks_exist() -> void:
 			var name := source.substr(from, source.find("\"", from) - from)
 			_check(SoundPlayer.TRACKS.has(StringName(name)), "%s asks for the unknown track %s" % [file, name])
 			at = source.find("SoundPlayer.music(&\"", from)
+
+
+## On desktop the title music starts by itself; only a browser waits for a press.
+func test_music_starts_without_a_press_off_the_web() -> void:
+	_check(SoundPlayer._needs_no_unlock() == not OS.has_feature("web"), "only the web build locks sound")
 
 
 ## The Music and SFX buses are in the project's bus layout. The web build
