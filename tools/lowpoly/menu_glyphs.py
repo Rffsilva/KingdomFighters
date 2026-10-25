@@ -153,4 +153,14 @@ def m_dungeon_crypt():
     return poly(arch, STONE, 5.0, 0.15) + poly(inner, DARK, 6.0, 0.1) + steps
 
 
+def m_dungeon_graveyard():
+    stone = [(-11, -16), (-11, 6)] + [polar(0, 6, 11, 180 - 15 * k) for k in range(1, 12)] + [(11, 6), (11, -16)]
+    cross = rod((0, 11), (0, -3), 2.6, BONE, 6.4) + rod((-6, 6), (6, 6), 2.6, BONE, 6.4)
+    mound = poly([(-19, -17), (-13, -12), (13, -12), (19, -17)], DARK, 4.0, 0.2)
+    m = poly(stone, STONE, 5.0, 0.15) + cross + mound
+    for x in (-17, 17):  # two fence pickets
+        m += poly([(x - 1.8, -17), (x + 1.8, -17), (x + 1.8, -5), (x, -1), (x - 1.8, -5)], BONE, 8.0, 0.1)
+    return m
+
+
 MENU_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("m_")}

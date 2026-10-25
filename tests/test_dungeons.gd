@@ -1,30 +1,33 @@
 extends SceneTree
-## Headless tests for the dungeon generator: the crypt's four levels as
+## Headless tests for the dungeon generator: the crypt's and the graveyard's four levels as
 ## designed, determinism from the seed, connected rooms, solvable gates, one
 ## chest per player, walls the sim keeps fighters inside. Run with:
 ##   godot --headless --path . --script res://tests/test_dungeons.gd
 
-const THEME: DungeonTheme = preload("res://data/dungeons/themes/crypt.tres")
+const THEMES: Array[DungeonTheme] = [preload("res://data/dungeons/themes/crypt.tres"),
+		preload("res://data/dungeons/themes/graveyard.tres")]
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const SEEDS := 40
-const SAMPLES := ["crypt_1_seed7", "crypt_2_seed7", "crypt_3_seed7", "crypt_4_seed7"]
 
+var THEME: DungeonTheme  # the theme under test
 var _failures: Array[String] = []
 
 
 func _init() -> void:
 	_test_rng()
-	_test_levels()
-	_test_determinism()
-	_test_structure()
-	_test_gates()
-	_test_walls()
-	_test_sim_walls()
-	_test_party()
-	_test_gold()
-	_test_races()
-	_test_samples()
+	for theme in THEMES:
+		THEME = theme
+		_test_levels()
+		_test_determinism()
+		_test_structure()
+		_test_gates()
+		_test_walls()
+		_test_sim_walls()
+		_test_party()
+		_test_gold()
+		_test_races()
+		_test_samples()
 	if _failures.is_empty():
 		print("test_dungeons: all passed")
 		quit(0)
@@ -68,7 +71,7 @@ func _test_levels() -> void:
 			var ranks := {}
 			for s in m.spawns:
 				ranks[s.rank] = true
-				_check(s.unit.begins_with("goblin_"), "enemies are of the theme's race")
+				_check(s.unit.begins_with("%s_" % THEME.race), "enemies are of the theme's race")
 			var guard: Dictionary = _guard(m)
 			match level:
 				1:
@@ -382,7 +385,8 @@ func _test_races() -> void:
 ## The sample dungeons in data/dungeons/samples are what the generator makes
 ## now (rerun tools/dungeon_preview.py ... --save after changing it).
 func _test_samples() -> void:
-	for name in SAMPLES:
+	for lvl in range(1, 5):
+		var name := "%s_%d_seed7" % [THEME.id, lvl]
 		var saved: DungeonMap = load("res://data/dungeons/samples/%s.tres" % name)
 		_check(saved != null, "sample %s loads" % name)
 		if saved == null:

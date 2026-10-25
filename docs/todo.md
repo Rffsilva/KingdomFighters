@@ -41,7 +41,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **The other themes** (caves, flooded ruins, frozen keep): each needs its own race. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** More races
-- [ ] **The goblin bosses** (the warlord, the hexmaster and the bomb king are placeholders) and the **boss room's reward**. (added 2026-10-25)
+- [ ] **The goblin and skeleton bosses** (the goblins' warlord, hexmaster and bomb king, the Graveyard's bone king, lich and grave knight are all placeholder ids) and the **boss room's reward**. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** each boss is "built on its own" ([design/races.md](design/races.md)): what does each of the three do (size, attacks, a signature mechanic)? Recommended: start with one, the Warlord, and design it with the user.
 - [ ] **Floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
@@ -98,11 +98,9 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **More races**: one for each remaining theme (caves, flooded ruins, frozen keep), each with its look, stat chart (the budget tool checks it), passive, voice and soldier weapons. (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which race for which theme? Recommended: Trolls for the caves (big, slow, regenerate), Drowned for the flooded ruins (fast in water, bleed less), Frost Giants for the frozen keep (huge, slow, Slow on hit), one per thread.
-- [ ] **A skeleton theme**: the Crypt's monsters are goblins ([design/dungeons.md](design/dungeons.md)); skeletons fit a crypt, but which theme they patrol is the user's call. (added 2026-10-25, Skeleton thread)
-  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** should the Crypt's race become the skeletons (the goblins moving to the caves)? Recommended: yes, a Crypt of skeletons, since bones that rise again make locked rooms a fight to finish.
+- [x] **The Graveyard** (built 2026-10-25): a dungeon theme patrolled by the skeletons, with its own look. See [design/dungeons.md](design/dungeons.md#the-graveyard-built-2026-10-25).
 - [x] **Glossary: races, unit types and passives** (built 2026-10-25): a Races and unit types section read from `data/races/` and `data/units/`.
-- [ ] **Skeleton numbers**: the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
+- [ ] **Skeleton and Graveyard numbers**: the Graveyard reuses the Crypt's level rules and room weights (fewer rest rooms) untouched; and the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The other themes
