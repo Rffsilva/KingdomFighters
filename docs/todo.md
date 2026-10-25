@@ -2,7 +2,7 @@
 
 Everything that is designed or wanted but **not built yet**, in one place, so it can be tracked and picked up later. Started 2026-10-25 (the user: "add all your not build yet to a To do list ... I want to start tracking things that can be done later"). The design docs say how each thing should work; this list says what is still missing, **and what each entry is waiting for**.
 
-**Who keeps it**: every thread that closes runs the **todo-on-close** skill (`.claude/skills/todo-on-close/`): it adds what it left unbuilt, ticks what it built, and re-checks every entry's *Waiting for*. The coordinator runs **todo-ready** (`.claude/skills/todo-ready/`) whenever the user asks what can be done: it lists what is ready, starts it, and asks the user about entries that need a decision.
+**Who keeps it**: every thread that closes runs the **todo-on-close** skill (`.claude/skills/todo-on-close/`): it adds what it left unbuilt, ticks what it built, and re-checks every entry's *Waiting for*. The coordinator runs **todo-ready** (`.claude/skills/todo-ready/`) whenever the user asks what can be done: it lists what is ready, starts it, and asks the user about entries that need a decision. For ideas beyond the list, it runs **next-steps** (`.claude/skills/next-steps/`), which surveys the whole project and suggests what to work on next.
 
 ## How an entry reads
 

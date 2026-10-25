@@ -5,7 +5,7 @@ description: For the Kingdom Fighters coordinator. Reads the central to-do list 
 
 # To do: what is ready, start it, ask about the rest
 
-[docs/todo.md](../../../docs/todo.md) is the project's central list of what is designed or wanted but not built. Every entry has a **Status** (`ready`, `blocked`, `ask`, `on request`), a **Size** (S, M, L) and what it is **Waiting for**; the format is defined at the top of the file. Threads keep it current with the `todo-on-close` skill. Your job, at any point Ricardo asks, is to turn it into a short decision for him and then into threads.
+[docs/todo.md](../../../docs/todo.md) is the project's central list of what is designed or wanted but not built. Every entry has a **Status** (`ready`, `blocked`, `ask`, `on request`), a **Size** (S, M, L) and what it is **Waiting for**; the format is defined at the top of the file. Threads keep it current with the `todo-on-close` skill. Your job, at any point Ricardo asks, is to turn it into a short decision for him and then into threads. If he asks for ideas beyond the list (what the game needs, what to work on next), use the `next-steps` skill instead.
 
 If the repo isn't checked out, read the file from `main` with the GitHub tools (`get_file_contents`, repo `rffsilva/kingdomfighters`, path `docs/todo.md`).
 
