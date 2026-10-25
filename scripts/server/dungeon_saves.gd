@@ -7,13 +7,17 @@ extends RefCounted
 ## one. One document per Kingdom in the server's save store; each save is
 ## {id, setup ({seed, theme, level, monster_level, mode, made_for}), names (who
 ## sat in each seat), credit (the XP paid per seat beyond what the game holds), frame, text (the game, see DungeonGame.checkpoint) and
-## saved_at (unix seconds)}. A save is dropped when its dungeon is won or lost,
-## when it is a day old, and the oldest goes when a Kingdom has more than MAX.
+## saved_at (unix seconds), cleared (the dungeon is won: its chests are
+## waiting) and members (everyone who ever sat in it: {account, slot, name,
+## opened}, whether their end chest is paid)). A Kingdom has ONE live dungeon
+## (2026-10-25, Ricardo): the save is dropped when the dungeon is lost, when
+## every member has opened their chest, or when someone closes it at the
+## Gatekeeper (`DungeonReferee.close_live`). It never expires on its own.
 
-## Seconds a save is kept (Proposed, 2026-10-25).
-const KEEP_SECONDS := 24 * 3600
-## Saves a Kingdom keeps at most (Proposed).
-const MAX := 3
+## Seconds a save is kept, 0 for ever (the live dungeon waits for its chests).
+const KEEP_SECONDS := 0
+## Saves a Kingdom keeps at most: the one live dungeon.
+const MAX := 1
 
 var store: SaveStore
 var name: String
@@ -43,7 +47,11 @@ func _clean(save: Dictionary) -> Dictionary:
 		"mode": int(setup.get("mode", 0)), "made_for": int(setup.get("made_for", 1))},
 		"names": Array(save.get("names", [])).map(func(n): return str(n)), "frame": int(save.get("frame", 0)),
 		"text": str(save.text), "saved_at": int(save.get("saved_at", 0)),
-		"credit": Array(save.get("credit", [0, 0, 0, 0])).map(func(n): return int(n))}
+		"credit": Array(save.get("credit", [0, 0, 0, 0])).map(func(n): return int(n)),
+		"cleared": bool(save.get("cleared", false)), "boss": bool(save.get("boss", false)),
+		"members": Array(save.get("members", [])).filter(func(m): return m is Dictionary).map(func(m): return {
+			"account": int(m.get("account", 0)), "slot": int(m.get("slot", -1)), "seat": int(m.get("seat", 0)),
+			"name": str(m.get("name", "")), "opened": bool(m.get("opened", false))})}
 
 
 func now() -> int:
@@ -93,7 +101,8 @@ func remove(id: int) -> void:
 ## any went.
 func _expire() -> bool:
 	var before := saves.size()
-	saves = saves.filter(func(s): return now() - int(s.saved_at) <= KEEP_SECONDS)
+	if KEEP_SECONDS > 0:
+		saves = saves.filter(func(s): return now() - int(s.saved_at) <= KEEP_SECONDS)
 	saves.sort_custom(func(a, b): return a.saved_at < b.saved_at)
 	while saves.size() > MAX:
 		saves.remove_at(0)
@@ -114,7 +123,8 @@ func listing(live: Array = []) -> Array[Dictionary]:
 		if save.id in live:
 			continue
 		out.append({"id": save.id, "theme": save.setup.theme, "level": save.setup.level,
-			"monster_level": save.setup.monster_level, "mode": save.setup.mode, "names": save.names})
+			"monster_level": save.setup.monster_level, "mode": save.setup.mode, "names": save.names,
+			"cleared": save.cleared})
 	return out
 
 

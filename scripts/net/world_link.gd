@@ -121,6 +121,9 @@ signal runs_changed
 ## Host (the game server): the first player to continue the kept game `kept`
 ## (a DungeonSaves entry) opens it as run `run`; the server's referee follows it.
 signal descent_resumed(run: int, kept: Dictionary)
+## Host (the game server): player `id` asks to close the Kingdom's live dungeon
+## at the Gatekeeper (`request_close`).
+signal live_close_asked(id: int)
 
 const MAX_PLAYERS := 8
 ## Ticks between packets (20 a second).
@@ -373,6 +376,32 @@ func request_resume(id: int) -> void:
 		_resume_saved(0, id)
 	elif my_id >= 0:
 		transport.send("", "ctl", "j|%d" % id)
+
+
+## This player asks to close the live dungeon (its unopened chests are paid to
+## their players' Armories); the answer comes as a refusal-style notice.
+func request_close() -> void:
+	if _over:
+		return
+	if is_host:
+		live_close_asked.emit(0)
+	elif my_id >= 0:
+		transport.send("", "ctl", "X")
+
+
+## Host: tells player `id` something about their request (shown like a refusal).
+func notice(id: int, text: String) -> void:
+	if id == 0:
+		descent_refused.emit(text)
+		return
+	var peer := _peer_of(id)
+	if peer != "":
+		transport.send(peer, "ctl", "F|" + text)
+
+
+## Whether a dungeon is live in this room: a party down there, or a kept one.
+func live_dungeon() -> bool:
+	return not runs.is_empty() or not saved_runs.is_empty()
 
 
 ## Host: the dungeons that can be continued now (DungeonSaves.listing: {id,
@@ -656,6 +685,8 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 				"mode": int(f[4]), "daily": f[5] == "1"})
 	elif channel == "ctl" and text.begins_with("I|"):
 		_join_run(id, int(text.substr(2)))
+	elif channel == "ctl" and text == "X":
+		live_close_asked.emit(id)
 	elif channel == "ctl" and text.begins_with("j|"):
 		_resume_saved(id, int(text.substr(2)))
 	elif channel == "ctl" and text.begins_with("t|"):
@@ -1045,6 +1076,8 @@ func _refusal(requester: int, setup: Dictionary) -> String:
 		return "You are down a dungeon already."
 	if not _stands_in_hall(requester):
 		return "Stand in the gate hall to go down."
+	if dedicated and (not _runs.is_empty() or not _saved_text_entries().is_empty()):
+		return "A dungeon is live already. Enter it, or close it at the Gatekeeper, to start another."
 	if setup.theme < 0 or setup.theme >= DungeonRun.THEMES.size() or setup.level < 1 or setup.level > 4:
 		return "The Gatekeeper doesn't know that dungeon."
 	if setup.monster_level < 1 or setup.monster_level > DungeonRun.max_level() or not setup.mode in DungeonRun.OPEN_MODES:
@@ -1200,6 +1233,8 @@ func _resume_saved(id: int, sid: int) -> void:
 	var refusal := ""
 	if kept.is_empty():
 		refusal = "That dungeon can't be continued any more."
+	elif str(kept.get("text", "")) == "":
+		refusal = "That dungeon has no game left to enter (it was won). Close it to get the chests."
 	elif delving.has(id):
 		refusal = "You are down a dungeon already."
 	elif not _stands_in_hall(id):
@@ -1229,6 +1264,11 @@ func _resume_saved(id: int, sid: int) -> void:
 
 
 func _saved_text() -> String:
+	return "z|" + ";".join(PackedStringArray(_saved_text_entries()))
+
+
+## The kept dungeons nobody is down in, as the z message lists them.
+func _saved_text_entries() -> Array[String]:
 	var taken := []
 	for run in _runs:
 		if _runs[run].has("sid"):
@@ -1238,8 +1278,9 @@ func _saved_text() -> String:
 		if save.id in taken:
 			continue
 		var names := "+".join(PackedStringArray(save.names.map(func(n): return str(n).replace(",", " ").replace(";", " ").replace("|", " ").replace("+", " "))))
-		entries.append("%d,%d,%d,%d,%d,%s" % [save.id, save.theme, save.level, save.monster_level, save.mode, names])
-	return "z|" + ";".join(PackedStringArray(entries))
+		entries.append("%d,%d,%d,%d,%d,%s,%d" % [save.id, save.theme, save.level, save.monster_level, save.mode, names,
+			1 if save.get("cleared", false) else 0])
+	return entries
 
 
 ## Every player: the kept dungeons (z).
@@ -1249,7 +1290,7 @@ func _note_saved(text: String) -> void:
 		var f := entry.split(",")
 		if f.size() >= 6:
 			saved_runs[int(f[0])] = {"theme": int(f[1]), "level": int(f[2]), "monster_level": int(f[3]),
-				"mode": int(f[4]), "names": Array(f[5].split("+", false))}
+				"mode": int(f[4]), "names": Array(f[5].split("+", false)), "cleared": f.size() > 6 and f[6] == "1"}
 	runs_changed.emit()
 
 
