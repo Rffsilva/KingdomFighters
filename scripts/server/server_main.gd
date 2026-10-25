@@ -1,17 +1,27 @@
 extends Node
 ## Entry point of the dedicated server (the "Linux Server" export preset swaps
 ## it in as the main scene, see project.godot). Arguments after `--`:
-##   mode=rooms  (default) the Online mode rooms (Gateway): clients create or
-##               join a room by its code and the server plays the host
+##   mode=rooms  (default) the Kingdoms' rooms (Gateway): players sign in, list
+##               their Kingdoms and enter one; the server plays the host
 ##   mode=echo   a WebSocket server that sends every text back, to check
 ##               hosting, TLS and latency
 ##   mode=bench  the sim load check (tools/server_bench.gd; more key=value
 ##               arguments go to it)
 ##   port=8080   where to listen
+##   data=/data  where accounts and Kingdoms are saved (default: /data when
+##               it exists, else user://server-data)
+##   accounts=0  anonymous rooms by code, no accounts (tests, local play)
+##   dev_login=1 sign in with a code "dev:<id>:<name>" instead of Discord
+##               (local play only, never on the hosted server)
+## Discord sign-in needs DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET in the
+## environment; KF_REDIRECT_URI is the game's page (default: the GitHub Pages
+## one). With no account yet the server prints a one-time bootstrap invite.
 ## Run: ./kf-server.x86_64 --headless -- port=8080
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
+const RULES: ServerRules = preload("res://data/server_rules.tres")
+const DEFAULT_REDIRECT := "https://rffsilva.github.io/KingdomFighters/"
 
 var _server := WsServer.new()
 var _gateway: Gateway
@@ -20,26 +30,24 @@ var _gateway: Gateway
 func _ready() -> void:
 	var mode := "rooms"
 	var port := 8080
+	var data_dir := "/data" if DirAccess.dir_exists_absolute("/data") else "user://server-data"
+	var accounts := true
+	var dev_login := false
 	for arg in OS.get_cmdline_user_args():
 		var kv: PackedStringArray = arg.split("=")
-		if kv[0] == "mode" and kv.size() > 1:
-			mode = kv[1]
-		elif kv[0] == "port" and kv.size() > 1:
-			port = int(kv[1])
+		if kv.size() < 2:
+			continue
+		match kv[0]:
+			"mode": mode = kv[1]
+			"port": port = int(kv[1])
+			"data": data_dir = kv[1]
+			"accounts": accounts = kv[1] != "0"
+			"dev_login": dev_login = kv[1] == "1"
 	if mode == "bench":
 		add_child(preload("res://tools/server_bench.gd").new())
 		return
 	if mode == "rooms":
-		var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
-		_gateway = Gateway.new(rules, LAYOUT.spawn * CombatSim.UNITS_PER_PX)
-		_gateway.room_opened.connect(func(code: String): print("room %s opened" % code))
-		_gateway.room_closed.connect(func(code: String): print("room %s closed" % code))
-		var gateway_error := _gateway.listen(port)
-		if gateway_error != OK:
-			printerr("cannot listen on port %d: %s" % [port, error_string(gateway_error)])
-			get_tree().quit(1)
-			return
-		print("room server listening on port %d" % _gateway.ws.port())
+		_start_rooms(port, data_dir, accounts, dev_login)
 		return
 	var err := _server.listen(port)
 	if err != OK:
@@ -50,6 +58,32 @@ func _ready() -> void:
 	_server.client_connected.connect(func(id: int): print("client %d connected" % id))
 	_server.client_closed.connect(func(id: int): print("client %d left" % id))
 	print("echo server listening on port %d" % _server.port())
+
+
+func _start_rooms(port: int, data_dir: String, accounts: bool, dev_login: bool) -> void:
+	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	var state: ServerState = null
+	if accounts:
+		var who: Identity = DevIdentity.new()
+		if not dev_login:
+			who = DiscordIdentity.new(self, OS.get_environment("DISCORD_CLIENT_ID"), OS.get_environment("DISCORD_CLIENT_SECRET"))
+			if OS.get_environment("DISCORD_CLIENT_ID") == "":
+				push_warning("DISCORD_CLIENT_ID is not set: nobody can sign in")
+		state = ServerState.new(SaveStore.new(data_dir), who, RULES)
+		state.redirect_uri = OS.get_environment("KF_REDIRECT_URI") if OS.get_environment("KF_REDIRECT_URI") != "" else DEFAULT_REDIRECT
+		var bootstrap := state.ensure_bootstrap()
+		if bootstrap != "":
+			print("No accounts yet. Bootstrap invite (one use): %s" % bootstrap)
+		print("saving accounts and Kingdoms in %s" % data_dir)
+	_gateway = Gateway.new(rules, LAYOUT.spawn * CombatSim.UNITS_PER_PX, state)
+	_gateway.room_opened.connect(func(code: String): print("room %s opened" % code))
+	_gateway.room_closed.connect(func(code: String): print("room %s closed" % code))
+	var gateway_error := _gateway.listen(port)
+	if gateway_error != OK:
+		printerr("cannot listen on port %d: %s" % [port, error_string(gateway_error)])
+		get_tree().quit(1)
+		return
+	print("room server listening on port %d" % _gateway.ws.port())
 
 
 func _process(_delta: float) -> void:
