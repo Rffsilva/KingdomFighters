@@ -40,6 +40,14 @@ extends RefCounted
 ## inputs end at (O|id|frame). N|id,id,... tells a newcomer who is down there.
 ## A refused start is F|reason.
 ##
+## Continue dungeons (the game server): a party that went down and was lost (a
+## dropped connection, a release of the server) left its dungeon kept on the
+## server. `set_saved` tells everybody which can be continued (z|id,theme,level,
+## monster_level,mode,name+name;...), a player in the hall asks for one (j|id),
+## and the host opens it as a run with four empty seats: the first player is
+## seated at the frame it was kept at and handed the game as text by the host
+## itself (`kept_game`), the next ones join that run like any other.
+##
 ## Joining a descent in progress: the host keeps every run under way
 ## (`_runs`, four seats each) and tells everybody which have a free seat
 ## (Z|run|theme|level|monster_level|mode|free|name,name, Z|run|- when it is
@@ -110,6 +118,9 @@ signal descent_join_cancelled(run: int, seat: int, id: int)
 signal descent_state(index: int, count: int, text: String)
 ## The runs with a free seat changed (`runs`).
 signal runs_changed
+## Host (the game server): the first player to continue the kept game `kept`
+## (a DungeonSaves entry) opens it as run `run`; the server's referee follows it.
+signal descent_resumed(run: int, kept: Dictionary)
 
 const MAX_PLAYERS := 8
 ## Ticks between packets (20 a second).
@@ -208,6 +219,11 @@ var simulated := false
 ## The runs under way, by run id, as every player knows them: {theme, level,
 ## monster_level, mode, free (seats a newcomer could take now), names}.
 var runs := {}
+## The dungeons that can be continued, by save id, as every player knows them:
+## {theme, level, monster_level, mode, names}.
+var saved_runs := {}
+## Host: gives the kept game `id` (a DungeonSaves entry with its text), or {}.
+var kept_game := Callable()
 
 var _rules: StatRules
 ## Host: transport peer -> player id, and guests that haven't said hello (ticks waited).
@@ -228,6 +244,8 @@ var _runs := {}
 var _run_of := {}
 var _next_run := 1
 var _frames := {}
+## Host: the kept games on offer (what `set_saved` was given).
+var _saved_list: Array[Dictionary] = []
 ## Guest: where this player's character stood after each of its latest
 ## frames, and the position the server asked it to go to (`C`).
 var _pos_log := {}
@@ -345,6 +363,34 @@ func request_join(run: int) -> void:
 		_join_run(0, run)
 	elif my_id >= 0:
 		transport.send("", "ctl", "I|%d" % run)
+
+
+## This player asks to continue the kept dungeon `id` (one of `saved_runs`).
+func request_resume(id: int) -> void:
+	if _over:
+		return
+	if is_host:
+		_resume_saved(0, id)
+	elif my_id >= 0:
+		transport.send("", "ctl", "j|%d" % id)
+
+
+## Host: the dungeons that can be continued now (DungeonSaves.listing: {id,
+## theme, level, monster_level, mode, names}); tells everybody.
+func set_saved(list: Array[Dictionary]) -> void:
+	_saved_list = list
+	var text := _saved_text()
+	_to_all(text)
+	_note_saved(text)
+
+
+## The kept dungeons nobody has continued yet, by save id.
+func continuable() -> Array[int]:
+	var out: Array[int] = []
+	for id in saved_runs:
+		out.append(id)
+	out.sort()
+	return out
 
 
 ## The runs a player standing in the hall could join now, oldest first.
@@ -610,6 +656,8 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 				"mode": int(f[4]), "daily": f[5] == "1"})
 	elif channel == "ctl" and text.begins_with("I|"):
 		_join_run(id, int(text.substr(2)))
+	elif channel == "ctl" and text.begins_with("j|"):
+		_resume_saved(id, int(text.substr(2)))
 	elif channel == "ctl" and text.begins_with("t|"):
 		var t := text.split("|", true, 4)
 		if t.size() == 5:
@@ -710,6 +758,8 @@ func _guest_gets(channel: String, text: String) -> void:
 				descent_state.emit(int(t[1]), int(t[2]), t[3])
 		"Z":
 			_note_run(text)
+		"z":
+			_note_saved(text)
 		"F":
 			descent_refused.emit(parts[1] if parts.size() > 1 else "")
 		"O":
@@ -801,6 +851,8 @@ func _hello(peer: String, code: String) -> void:
 		transport.send(peer, "ctl", "N|" + ",".join(PackedStringArray(delving.keys().map(str))))
 	for run in _runs:
 		transport.send(peer, "ctl", _run_text(run))
+	if not _saved_list.is_empty():
+		transport.send(peer, "ctl", _saved_text())
 	_to_all("J|%d|%d|%d|0|%s" % [id, spawn.x, spawn.y, code], id)
 	remotes[id] = Remote.new(id, sheet, code, spawn, 0)
 	joined.emit(id)
@@ -1106,6 +1158,10 @@ func _join_run(id: int, run: int) -> void:
 			if provider < 0:
 				provider = seats[k]
 	var frame := (furthest + JOIN_LEAD_FRAMES + JOIN_ROUND - 1) / JOIN_ROUND * JOIN_ROUND
+	# A kept game nobody is in yet: its own frame, and the host hands it over.
+	var kept_start: bool = provider < 0 and info.has("sid")
+	if kept_start:
+		frame = int(info.frame)
 	seats[seat] = id
 	info.names[seat] = name
 	info.joining = {"id": id, "seat": seat, "frame": frame, "ticks": 0}
@@ -1127,7 +1183,74 @@ func _join_run(id: int, run: int) -> void:
 		mine.provider = provider
 		descent_started.emit(mine, seats.duplicate())
 	descent_joined.emit(run, seat, id, frame, provider)
+	if kept_start:
+		send_descent_state(id, str(info.text))
+		info.erase("text")
 	_announce_run(run)
+
+
+## Host: player `id` asks to continue the kept dungeon `sid`. When someone has
+## already, that run is joined instead.
+func _resume_saved(id: int, sid: int) -> void:
+	for run in _runs:
+		if _runs[run].get("sid", 0) == sid:
+			_join_run(id, run)
+			return
+	var kept: Dictionary = kept_game.call(sid) if kept_game.is_valid() else {}
+	var refusal := ""
+	if kept.is_empty():
+		refusal = "That dungeon can't be continued any more."
+	elif delving.has(id):
+		refusal = "You are down a dungeon already."
+	elif not _stands_in_hall(id):
+		refusal = "Stand in the gate hall to continue."
+	if refusal != "":
+		if id == 0:
+			descent_refused.emit(refusal)
+		else:
+			var peer := _peer_of(id)
+			if peer != "":
+				transport.send(peer, "ctl", "F|" + refusal)
+		return
+	var run := _next_run
+	_next_run += 1
+	var setup: Dictionary = kept.setup.duplicate()
+	setup.daily = false
+	setup.run = run
+	var names: Array[String] = ["", "", "", ""]
+	for k in mini(kept.names.size(), names.size()):
+		names[k] = str(kept.names[k])
+	_runs[run] = {"setup": setup, "seats": [-1, -1, -1, -1], "names": names, "joining": {}, "sid": sid,
+		"frame": int(kept.frame), "text": str(kept.text)}
+	descent_resumed.emit(run, kept)
+	_join_run(id, run)
+	_to_all(_saved_text())
+	_note_saved(_saved_text())
+
+
+func _saved_text() -> String:
+	var taken := []
+	for run in _runs:
+		if _runs[run].has("sid"):
+			taken.append(_runs[run].sid)
+	var entries: Array[String] = []
+	for save in _saved_list:
+		if save.id in taken:
+			continue
+		var names := "+".join(PackedStringArray(save.names.map(func(n): return str(n).replace(",", " ").replace(";", " ").replace("|", " ").replace("+", " "))))
+		entries.append("%d,%d,%d,%d,%d,%s" % [save.id, save.theme, save.level, save.monster_level, save.mode, names])
+	return "z|" + ";".join(PackedStringArray(entries))
+
+
+## Every player: the kept dungeons (z).
+func _note_saved(text: String) -> void:
+	saved_runs.clear()
+	for entry in text.substr(2).split(";", false):
+		var f := entry.split(",")
+		if f.size() >= 6:
+			saved_runs[int(f[0])] = {"theme": int(f[1]), "level": int(f[2]), "monster_level": int(f[3]),
+				"mode": int(f[4]), "names": Array(f[5].split("+", false))}
+	runs_changed.emit()
 
 
 ## Host: the newcomer of run `run` didn't make it.
@@ -1145,6 +1268,15 @@ func _cancel_join(run: int) -> void:
 	delving.erase(joining.id)
 	_to_all("c|%d|%d|%d" % [run, joining.seat, joining.id])
 	descent_join_cancelled.emit(run, joining.seat, joining.id)
+	if info.has("sid") and seats.all(func(x): return x < 0):
+		# Nobody came to the kept dungeon: it is on offer again.
+		_runs.erase(run)
+		runs.erase(run)
+		_to_all("Z|%d|-" % run)
+		runs_changed.emit()
+		_to_all(_saved_text())
+		_note_saved(_saved_text())
+		return
 	_announce_run(run)
 
 

@@ -23,6 +23,8 @@ const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const MAX_ROOMS := 100
 ## Ticks an empty room is kept before it closes (30 seconds).
 const EMPTY_ROOM_TICKS := 1800
+## Ticks between the Gatekeeper's lists of kept dungeons being cleaned of old ones.
+const SAVED_REFRESH_TICKS := 600
 ## Ticks a connection may stay without asking for a room (10 seconds).
 const GREETING_TICKS := 600
 ## Ticks a refused connection is kept open, so its answer gets through.
@@ -73,6 +75,8 @@ class Room:
 	var courtyard: ServerCourtyard
 	## Run number (the room's) -> its referee.
 	var referee_of_run := {}
+	## The Kingdom's kept dungeons (null in an anonymous room).
+	var saves: DungeonSaves
 
 
 var ws := WsServer.new()
@@ -93,6 +97,7 @@ var _requests := {}
 var _account_of := {}
 ## Refused client id -> ticks left before it is dropped.
 var _refused := {}
+var _ticks := 0
 
 
 func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null, hall_rect := Rect2i()) -> void:
@@ -118,6 +123,7 @@ func poll() -> void:
 
 
 func tick() -> void:
+	_ticks += 1
 	for code in rooms.keys():
 		var room: Room = rooms[code]
 		room.courtyard.step()
@@ -126,9 +132,14 @@ func tick() -> void:
 			referee.tick()
 			if referee.done():
 				room.referees.erase(referee)
+				referee.retire()
+				_refresh_saved(room)
 				for run in room.referee_of_run.keys():
 					if room.referee_of_run[run] == referee:
 						room.referee_of_run.erase(run)
+		if room.saves != null and (_ticks + room.code.hash()) % SAVED_REFRESH_TICKS == 0:
+			room.saves.expire()
+			_refresh_saved(room)
 		if room.link.count() == 0:
 			room.empty_ticks += 1
 			if room.empty_ticks > EMPTY_ROOM_TICKS:
@@ -259,6 +270,11 @@ func _open_room(code := "") -> Room:
 	room.link.hall = hall
 	room.courtyard = ServerCourtyard.new(room.link, CATALOG.presets, BASE)
 	if room.kingdom:
+		if state:
+			room.saves = DungeonSaves.new(state.store, room.code)
+			room.link.kept_game = func(id: int) -> Dictionary: return _kept_game(room, id)
+			room.link.descent_resumed.connect(func(run: int, kept: Dictionary): _room_resumed(room, run, kept))
+			_refresh_saved(room)
 		room.link.server_asked.connect(func(id: int, text: String): _room_asked(room, id, text))
 		room.link.descent_started.connect(func(setup: Dictionary, ids: Array): _room_descent(room, setup, ids))
 		room.link.descent_relayed.connect(func(from: int, packet: String): _room_relayed(room, from, packet))
@@ -282,6 +298,14 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 			if room.referee_of.has(id):
 				# "CHEST|boss|xp": the player's game says whether the boss room is cleared and the chest's XP.
 				room.referee_of[id].chest(id, parts.size() > 1 and parts[1] == "1", int(parts[2]) if parts.size() > 2 else 0)
+		"CKPT":
+			# "CKPT|frame|xp0,xp1,xp2,xp3|text": the game of a seated player, to keep;
+			# "CKPT|-": the dungeon is cleared or lost.
+			if room.referee_of.has(id) and parts.size() > 1:
+				if parts[1] == "-":
+					room.referee_of[id].keep(id, 0, [], "-")
+				elif parts.size() > 3:
+					room.referee_of[id].keep(id, int(parts[1]), Array(parts[2].split(",")).map(func(n): return int(n)), parts[3])
 		"REPORT":
 			# "REPORT|kill xp|gold|cleared": what the player's game made so far.
 			if room.referee_of.has(id) and parts.size() > 3:
@@ -295,7 +319,7 @@ func _room_descent(room: Room, setup: Dictionary, ids: Array) -> void:
 	for id in ids:
 		players.append({"account": int(_account_of.get(int(room.link.peer_of(id)), 0)) if room.link.peer_of(id) != "" else 0,
 			"slot": int(room.slots.get(id, -1))})
-	var referee := DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text))
+	var referee := DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text), room.saves)
 	if not referee.valid:
 		return
 	room.referees.append(referee)
@@ -303,6 +327,37 @@ func _room_descent(room: Room, setup: Dictionary, ids: Array) -> void:
 	for id in ids:
 		if id >= 0:
 			room.referee_of[id] = referee
+
+
+## The kept dungeon `id` as the room's host hands it out: not while a referee
+## still follows its party.
+func _kept_game(room: Room, id: int) -> Dictionary:
+	for referee in room.referees:
+		if referee.keeps(id):
+			return {}
+	return room.saves.get_save(id)
+
+
+## The first player to continue a kept dungeon opened it as run `run`: a
+## referee follows it from its frame, the players seat themselves as they join.
+func _room_resumed(room: Room, run: int, kept: Dictionary) -> void:
+	var referee := DungeonReferee.resumed(state, kept, func(id: int, text: String): room.link.tell(id, text), room.saves)
+	if not referee.valid:
+		return
+	room.referees.append(referee)
+	room.referee_of_run[run] = referee
+
+
+## Tells the room which kept dungeons the Gatekeeper offers: the ones no
+## referee follows now.
+func _refresh_saved(room: Room) -> void:
+	if room.saves == null:
+		return
+	var live := []
+	for referee in room.referees:
+		if referee.save_id > 0:
+			live.append(referee.save_id)
+	room.link.set_saved(room.saves.listing(live))
 
 
 ## A player takes a seat in a descent under way.
@@ -352,6 +407,8 @@ func _refuse(id: int, why: String) -> void:
 
 
 func _close_room(room: Room) -> void:
+	for referee in room.referees:
+		referee.retire()
 	for id in _clients.keys():
 		if _clients[id] == room:
 			_clients[id] = null

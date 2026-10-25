@@ -33,6 +33,9 @@ var _empty: Array[FighterStats] = []
 ## that goes back plays them again.
 var _sits := {}
 var _gets_up := {}
+## Where a newcomer appears when nobody stands: the party's last place in a
+## saved dungeon (see `checkpoint`), else the seat's start tile.
+var rally := Vector2i(-1, -1)
 
 
 ## `presets`: each player's fighter, in party order (they stand at the map's
@@ -180,6 +183,8 @@ func _arrival(seat: int) -> Vector2i:
 	for p in runner.seated_players():
 		if p != runner.players[seat] and sim.fighters[p].status != FighterState.Status.KO:
 			return sim.fighters[p].pos / CombatSim.UNITS_PER_PX + Vector2i(BESIDE_PX * (seat + 1), 0)
+	if rally.x >= 0:
+		return rally
 	return map.tile_to_px(map.start_tiles[seat % map.start_tiles.size()])
 
 
@@ -188,6 +193,22 @@ func _arrival(seat: int) -> Vector2i:
 ## The saved state `saved` (what `save()` made) as text for a player who joins.
 func pack(saved: Dictionary) -> String:
 	return StateCodec.pack({"sim": saved.sim, "runner": saved.runner})
+
+
+## The game as it stands, as text to keep (a saved dungeon the party can
+## continue): like `pack`, marked as a checkpoint, with the spot the party
+## stood at so the ones who come back start there.
+func checkpoint(saved: Dictionary) -> String:
+	return StateCodec.pack({"sim": saved.sim, "runner": saved.runner, "checkpoint": true, "rally": party_spot()})
+
+
+## Where the first fighter in a seat who still stands is now (pixels), or
+## (-1, -1).
+func party_spot() -> Vector2i:
+	for p in runner.seated_players():
+		if sim.fighters[p].status != FighterState.Status.KO:
+			return sim.fighters[p].pos / CombatSim.UNITS_PER_PX
+	return Vector2i(-1, -1)
 
 
 ## Puts the game of `text` (from `pack`) into this one, which was built from the
@@ -230,6 +251,12 @@ func unpack(text: String, seat_stats: Dictionary) -> bool:
 	sim.gold = saved.gold
 	sim.doors.assign(saved.get("doors", []))
 	sim.events.clear()
+	if blob.get("checkpoint", false):
+		# A kept game: whoever sat in it is gone, the ones who come back sit down again.
+		for seat in runner.players.size():
+			if runner.seated[seat]:
+				_vacate(seat)
+		rally = blob.get("rally", Vector2i(-1, -1))
 	return true
 
 

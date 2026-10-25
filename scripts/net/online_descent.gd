@@ -203,6 +203,29 @@ func _on_state(index: int, count: int, text: String) -> void:
 	_early_lefts.clear()
 
 
+## The game to keep for the party to continue (the server's "CKPT" text:
+## "frame|xp of each seat's kills|game"), or "" when it is not this player's
+## to send (the seated player in the lowest seat sends) or nothing is settled,
+## and "-" once the dungeon is cleared or lost.
+func checkpoint_text() -> String:
+	if not ready or called_off:
+		return ""
+	if game.runner.finished or game.runner.failed:
+		return "-"
+	for k in seat_ids.size():
+		if seat_ids[k] >= 0:
+			if k != side:
+				return ""
+			break
+	var settled := session.settled_state()
+	if settled.is_empty():
+		return ""
+	var xp: Array[String] = []
+	for k in seat_ids.size():
+		xp.append(str(int(settled.state.runner.kill_xp[k])))
+	return "%d|%s|%s" % [settled.frame, ",".join(PackedStringArray(xp)), game.checkpoint(settled.state)]
+
+
 ## The party's players still down there, this one included.
 func present() -> Array[int]:
 	var out: Array[int] = []
