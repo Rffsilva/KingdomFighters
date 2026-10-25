@@ -117,6 +117,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Item icons, stage 3: gems, jewels, potions, gold, buffs and statuses**: icons for the 17 gems (by kind and size), jewels, potions and gold, and the Gemsmith's lists as tiles. (added 2026-10-25, item icons thread)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Redo the Celestial Jeweler's menu with icons**: today it is mostly text. Ricardo (2026-10-25): "too much text, not enough icons". Show pieces as icon tiles with their +level, the jewels as icons with counts, the chance and the failure outcome as icons or a gauge, and the extra jewels as +/- tiles, keeping the text short. Do it after the icon upgrade. (added 2026-10-25, gear levels thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-levels-how-theyre-built-2026-10-25), [item-icons.md](design/item-icons.md))
+  **Status:** blocked · **Size:** M · **Waiting for:** Item icons, stage 3: gems, jewels, potions, gold, buffs and statuses
 - [ ] **Item icons, stage 4: archetypes and the rest**: the creator's archetype page and the Kingdom slots, the main menu, the Gatekeeper, the Glossary, the Characters screen's gear and level-up pages. (added 2026-10-25, item icons thread)
   **Status:** blocked · **Size:** M · **Waiting for:** Item icons, stage 3: gems, jewels, potions, gold, buffs and statuses
 
