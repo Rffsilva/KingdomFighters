@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/dazed.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"shield_bash"
+display_name = "Shield Bash"
+description = "Slams the shield into whoever is in front of him: slow, and it staggers."
+kind = 0
+startup = 34
+active = 6
+recovery = 58
+damage = 74
+hitstun = 42
+blockstun = 16
+poise = 3
+hitstop = 16
+reach = 62
+half_width = 56
+push_distance = 70
+push_frames = 10
+is_special = true
+mana_cost = 0
+telegraphed = true
+hit_status = ExtResource("2_r")

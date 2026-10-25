@@ -49,6 +49,10 @@ var bones_ticks := 0
 ## actions they ordered that it hasn't started yet (BossRules).
 var boss_phase := 0
 var boss_queue: Array[ActionData] = []
+## Times a unit that comes back from its bones (UnitData.revives) has fallen
+## into a pile, and the hits that pile still takes to break (UnitData.bones_hits).
+var bones_falls := 0
+var bones_hits_left := 0
 
 ## A sleeping computer-controlled fighter does nothing until it is woken (a
 ## dungeon's monsters wait for a player to enter their room).
@@ -197,6 +201,13 @@ func is_in(kind: ActionData.Kind, p: Phase) -> bool:
 	return status == Status.ACTION and action.kind == kind and phase() == p
 
 
+## Whether the fighter's unit still comes back from a pile of bones (a boss
+## does so a set number of times, see UnitData.revives).
+func can_revive() -> bool:
+	var unit := stats.unit
+	return unit == null or unit.revives < 0 or bones_falls < unit.revives
+
+
 ## True when the fighter lies as a pile of bones that a hit would break.
 func is_bones() -> bool:
 	return status == Status.KO and bones_ticks > 0
@@ -288,6 +299,17 @@ func blocks_from(dir_to_it: int) -> bool:
 	return mini(steps, Facing.COUNT - steps) <= block.block_arc
 
 
+## Guarding (ActionData.guard_cut_percent) a hit that comes from `dir_to_it`:
+## in the action's active frames, inside its block arc around the facing.
+func guards_from(dir_to_it: int) -> bool:
+	if status != Status.ACTION or action.guard_cut_percent <= 0 or phase() != Phase.ACTIVE:
+		return false
+	if dir_to_it == Facing.NONE:
+		return true
+	var steps := absi(dir_to_it - facing) % Facing.COUNT
+	return mini(steps, Facing.COUNT - steps) <= action.block_arc
+
+
 func clear_action() -> void:
 	holding_block = false
 	block_resume = null
@@ -315,4 +337,4 @@ func snapshot() -> String:
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
 	] + "|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
-		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d" % bones_ticks + "|%d|%d" % [boss_phase, boss_queue.size()]
+		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d" % bones_ticks + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left]

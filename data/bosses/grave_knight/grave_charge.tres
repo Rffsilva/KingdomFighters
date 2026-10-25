@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"grave_charge"
+display_name = "Grave Charge"
+description = "Lowers the sword and charges in a straight line: whatever stands in the lane is run over."
+kind = 0
+startup = 56
+active = 14
+recovery = 72
+damage = 62
+hitstun = 40
+blockstun = 16
+poise = 2
+hitstop = 16
+reach = 40
+half_width = 50
+push_distance = 80
+push_frames = 10
+is_special = true
+mana_cost = 0
+move_distance = 380
+move_start = 56
+move_frames = 14
+telegraphed = true

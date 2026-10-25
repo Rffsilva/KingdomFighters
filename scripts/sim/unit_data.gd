@@ -48,6 +48,13 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 ## The drawing floats this many pixels over its shadow (the hitbox stays on the
 ## ground). View only.
 @export var hover_px := 0
+## How many times it comes back from a pile of bones when its race does
+## (RaceData.revive_ticks): -1 as often as the race does (soldiers), 0 never,
+## N that many times. The hits that break the pile: `bones_hits`. A move it
+## starts when it gets up: `rise_action`.
+@export var revives := -1
+@export var bones_hits := 1
+@export var rise_action: ActionData
 
 @export_group("Poise")
 ## Which attack poise makes the unit flinch: Normal on a light, Champion on

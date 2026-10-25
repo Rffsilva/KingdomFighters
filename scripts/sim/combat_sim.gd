@@ -377,6 +377,8 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 		return false
 	if not has_class_for(f, a):
 		return false
+	if f.boss_phase < a.min_boss_phase or (a.max_boss_phase >= 0 and f.boss_phase > a.max_boss_phase):
+		return false
 	match f.status:
 		FighterState.Status.FREE:
 			return true
@@ -825,6 +827,19 @@ func _resolve_hits() -> void:
 		elif (r.type != "parry" and f.status == FighterState.Status.ACTION
 				and f.action_serial == r.serial):
 			f.projectile_contact = true
+		if r.type == "guard":
+			# A guarding action (a boss's shield wall) takes a cut of the damage,
+			# keeps going, never flinches. Seen and heard as a block.
+			var cut: int = t.action.guard_cut_percent
+			var through := after_defense_milli(r.damage_milli, t) * (100 - cut) / 100
+			if through > 0:
+				_take_damage(t, through, true)
+			var guarded := _event(r)
+			guarded["type"] = "block"
+			guarded["defense"] = t.action.id
+			events.append(guarded)
+			_check_ko(t, r.target)
+			continue
 		if flinches:
 			t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
 		if r.type == "block":
@@ -950,7 +965,7 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if t.health_milli > 0 or t.status == FighterState.Status.KO:
 		return
 	events.append({"type": "ko", "target": index})
-	if t.stats.revive_ticks() > 0:
+	if t.stats.revive_ticks() > 0 and t.can_revive():
 		# A race that comes back (skeletons): a pile of bones that gets up
 		# after revive_ticks unless it is hit. Its loot waits for the bones.
 		t.clear_action()
@@ -961,6 +976,8 @@ func _check_ko(t: FighterState, index: int) -> void:
 		t.status_effect = null
 		t.status_ticks = 0
 		t.bones_ticks = t.stats.revive_ticks()
+		t.bones_falls += 1
+		t.bones_hits_left = t.stats.unit.bones_hits if t.stats.unit else 1
 		events.append({"type": "bones", "target": index})
 		return
 	_drop_loot(t)
@@ -968,6 +985,7 @@ func _check_ko(t: FighterState, index: int) -> void:
 		t.health_milli = t.max_health() * 1000
 		t.barrier_milli = t.max_barrier() * 1000
 		t.stagger_milli = 0
+		t.bones_falls = 0
 	else:
 		t.clear_action()
 		t.buffered = null
@@ -984,10 +1002,17 @@ func _check_ko(t: FighterState, index: int) -> void:
 func _break_bones(t: FighterState, index: int, attacker: int) -> void:
 	if not t.is_bones():
 		return
+	# A big pile (a boss's) takes several hits.
+	t.bones_hits_left -= 1
+	if t.bones_hits_left > 0:
+		events.append({"type": "bones_hit", "attacker": attacker, "target": index, "pos": t.pos,
+			"left": t.bones_hits_left})
+		return
 	t.bones_ticks = 0
 	events.append({"type": "bones_broken", "attacker": attacker, "target": index, "pos": t.pos})
 	_drop_loot(t)
 	if t.stats.refill_on_ko:
+		t.bones_falls = 0
 		_stand_up(t, t.max_health() * 1000)
 
 
@@ -996,6 +1021,8 @@ func _break_bones(t: FighterState, index: int, attacker: int) -> void:
 func _rise(t: FighterState, index: int) -> void:
 	t.bones_ticks = 0
 	_stand_up(t, t.max_health() * 10 * t.stats.race.revive_health_percent)
+	if t.stats.unit and t.stats.unit.rise_action:
+		t.boss_queue.append(t.stats.unit.rise_action)
 	events.append({"type": "rise", "target": index})
 
 
@@ -1223,6 +1250,8 @@ func _defense_type(t: FighterState, from_pos: Vector2i) -> String:
 	var d := from_pos - t.pos
 	if t.blocks_from(Facing.from_offset(d.x, d.y)):
 		return "block"
+	if t.guards_from(Facing.from_offset(d.x, d.y)):
+		return "guard"
 	return "hit"
 
 

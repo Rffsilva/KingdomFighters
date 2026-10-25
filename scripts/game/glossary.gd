@@ -314,7 +314,7 @@ static func _races(h: Color) -> String:
 
 ## The dungeon bosses: how they fight, and the bosses themselves from data/units.
 static func _bosses() -> String:
-	var text := "\n\n[b]Bosses[/b]: the monster at the end of a dungeon. A boss is slow and hits very hard: every move it opens with has a long startup and a long recovery, so you can see it coming and punish it. It only flinches from Ultimates. [b]Telegraph[/b]: before a boss swings, the floor shows where it will land, a red lane or ring that fills as the move winds up; a gold ring means the move hurts nobody but does something else (a roar, a call for help). [b]Phases[/b]: the notches on a boss's Health bar are health points where it does something new, such as calling its soldiers or roaring itself into a rage; it finishes what it is doing first. [b]Ward[/b]: a Barrier over the boss's Health bar, fed by its living soldiers: kill them to let it run dry. [b]Bombs[/b]: a thrown or planted bomb lands where the ring shows and bursts when its fuse runs out, hurting everyone in the ring, so step out of it."
+	var text := "\n\n[b]Bosses[/b]: the monster at the end of a dungeon. A boss is slow and hits very hard: every move it opens with has a long startup and a long recovery, so you can see it coming and punish it. It only flinches from Ultimates. [b]Telegraph[/b]: before a boss swings, the floor shows where it will land, a red lane or ring that fills as the move winds up; a gold ring means the move hurts nobody but does something else (a roar, a call for help). [b]Phases[/b]: the notches on a boss's Health bar are health points where it does something new, such as calling its soldiers or roaring itself into a rage; it finishes what it is doing first. [b]Ward[/b]: a Barrier over the boss's Health bar, fed by its living soldiers: kill them to let it run dry. [b]Bombs[/b]: a thrown or planted bomb lands where the ring shows and bursts when its fuse runs out, hurting everyone in the ring, so step out of it. [b]Guard[/b]: some moves hold a shield up (the Grave Knight's Shield Wall): hits from the front bounce off and do nothing, so walk around it. [b]Rising bones[/b]: a boss that falls into a pile of bones (the Bone King) takes several hits to break and, if you are too slow, gets up with half his Health and calls the dead, a few times."
 	for id in BOSS_ORDER:
 		var unit: UnitData = load(UNITS_DIR + "%s.tres" % id)
 		text += "\n[b]%s[/b]: %s" % [unit.display_name, unit.description]
@@ -336,7 +336,8 @@ static func _races_in_order() -> Array[RaceData]:
 	return out
 
 
-const BOSS_ORDER: Array[StringName] = [&"goblin_warlord", &"goblin_hexmaster", &"goblin_bomb_king"]
+const BOSS_ORDER: Array[StringName] = [&"goblin_warlord", &"goblin_hexmaster", &"goblin_bomb_king",
+	&"skeleton_bone_king", &"skeleton_lich", &"skeleton_grave_knight"]
 
 
 static func _units_in_order() -> Array[UnitData]:

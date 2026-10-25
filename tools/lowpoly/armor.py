@@ -1463,6 +1463,12 @@ SETS.update(boss_armor.SETS)
 DYES.update(boss_armor.DYES)
 HIDE_HAIR += boss_armor.HIDE_HAIR
 
+# The Graveyard (skeleton) bosses' sets (grave_boss_armor.py).
+import grave_boss_armor  # noqa: E402
+
+SETS.update(grave_boss_armor.SETS)
+DYES.update(grave_boss_armor.DYES)
+
 
 def _lum(color):
     r, g, b = (int(color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
@@ -1525,7 +1531,10 @@ def _job_arm(folder, fn_name):
 def _fn(name):
     if name in globals():
         return globals()[name]
-    return getattr(tier_armor, name) if hasattr(tier_armor, name) else getattr(boss_armor, name)
+    for module in (tier_armor, boss_armor):
+        if hasattr(module, name):
+            return getattr(module, name)
+    return getattr(grave_boss_armor, name)
 
 
 def jobs(sets):
