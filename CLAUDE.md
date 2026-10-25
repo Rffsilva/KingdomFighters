@@ -36,7 +36,7 @@ An **action RPG** with a **roguelike** layer. The player names a **family of fig
 - Server load check and export: `godot --headless --path . res://tools/server_bench.tscn -- ticks=900 swarm=1`; export `godot --headless --path . --export-release "Linux Server" build/server/kf-server.x86_64` (the Linux x86_64 template); run `./build/server/kf-server.x86_64 --headless -- port=8080` (rooms; or `mode=echo`, `mode=bench`); `tools/ws_ping.gd` measures round trips to the echo server and `tools/room_probe.gd` checks the rooms end to end. See [docs/design/server.md](docs/design/server.md).
 - Deploy the game server (Fly.io, through `.github/workflows/deploy-server.yml`, needs the `FLY_API_TOKEN` repository secret; merges to `main` only build and test it, it deploys when `main`'s commit is pushed to the **`live` branch** or the workflow is run by hand; the `deploy-new-development` skill does it when Ricardo asks): see [docs/design/server.md](docs/design/server.md#hosting-on-flyio-2026-10-25).
 - After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
-- Export the web build: `godot --headless --path . --export-release "Web" build/web/index.html`. Pushes to `main` deploy it to GitHub Pages (see [docs/tech.md](docs/tech.md)).
+- Export the web build: `godot --headless --path . --export-release "Web" build/web/index.html`. Pushes to `main` build and test it; it deploys to GitHub Pages from the **`live` branch** (with the server) (see [docs/tech.md](docs/tech.md)).
 
 ## Code Layout
 - `scripts/sim/`: the deterministic combat simulation, including the enemy AI (`enemy_ai.gd`). Plain `RefCounted` classes, **integer math only**, no nodes, no rendering, no `Input`. Never use floats or engine time in here.
