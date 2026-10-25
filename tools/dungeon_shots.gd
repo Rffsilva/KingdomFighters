@@ -2,7 +2,7 @@ extends SceneTree
 ## Screenshots of the gate hall and a dungeon run. Needs a display:
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/dungeon_shots.gd -- <hall|gate|dungeon|locked> out.png [level=3] [seed=7] [theme=crypt|graveyard]
 ## hall: the character in the gate hall; gate: the Gatekeeper's menu open;
-## dungeon: the start room of a run; locked: a room whose doors just shut;
+## dungeon: the start room of a run (room=<kind> nth=<n> for another room); locked: a room whose doors just shut;
 ## gates: the character before the first gate; lever: beside the first lever
 ## (add pull=1 to attack it); chest: the cleared chest room, the chest waiting;
 ## chest_warn: its full-chest warning (full=1 fills the account chest);
@@ -99,6 +99,16 @@ func _process(_delta: float) -> bool:
 		jeweler._select(piece)
 		jeweler.add_extra(0, 2)
 		jeweler.add_extra(1, 1)
+	if _mode == "dungeon" and _frames == 3 and _args.has("room"):
+		# room=<kind> (start, combat, rest, trap, ambush, mini_boss, chest, boss): stand in the first room of that kind
+		# (nth=<n> for a later one), monsters asleep.
+		var nth := int(_args.get("nth", "0"))
+		for r in _scene.map.rooms:
+			if str(r.kind) == _args.room:
+				if nth == 0:
+					_scene.sim.fighters[0].pos = _scene.map.tile_to_px(r.rect.get_center()) * CombatSim.UNITS_PER_PX
+					break
+				nth -= 1
 	if _mode == "locked" and _frames == 3:
 		# Walk to the first locked room's doorway.
 		for r in _scene.map.rooms:
