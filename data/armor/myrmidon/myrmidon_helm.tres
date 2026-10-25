@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"myrmidon_helm"
+display_name = "Myrmidon Helm"
+slot = 0
+rarity = 0
+armor_type = 5
+requirement = 30
+tier = 3
+defense = 2
+glancing_percent = 4
+weight = 7
+scaling = 25

@@ -879,6 +879,15 @@ GLOVES = {"dawnfist_wraps": dawnfist_wraps}
 HEADS = {"censer_flail": (censer_head, (30, 32))}
 
 
+# The other archetypes' gear tier weapons (tier_weapons.py).
+import tier_weapons  # noqa: E402
+
+WEAPONS.update(tier_weapons.WEAPONS)
+BOOKS += tier_weapons.BOOKS
+GLOVES.update(tier_weapons.GLOVES)
+HEADS.update(tier_weapons.HEADS)
+
+
 def _job(name):
     import gen_lowpoly_art as G
     fn, (w, h), centered = WEAPONS[name]

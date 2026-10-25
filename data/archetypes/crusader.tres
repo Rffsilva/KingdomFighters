@@ -3,11 +3,11 @@
 [ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
-[ext_resource type="Resource" path="res://data/weapons/dawnbreaker/dawnbreaker.tres" id="2_dawnbreaker"]
-[ext_resource type="Resource" path="res://data/armor/tiers/templar_mail/light_helm.tres" id="3_light_helm"]
-[ext_resource type="Resource" path="res://data/armor/tiers/templar_mail/light_gloves.tres" id="4_light_gloves"]
-[ext_resource type="Resource" path="res://data/armor/tiers/templar_mail/light_chest.tres" id="5_light_chest"]
-[ext_resource type="Resource" path="res://data/armor/tiers/templar_mail/light_pants.tres" id="6_light_pants"]
+[ext_resource type="Resource" path="res://data/weapons/dawnbreaker/squire_morning_star.tres" id="2_dawnbreaker"]
+[ext_resource type="Resource" path="res://data/armor/squire/squire_helm.tres" id="3_light_helm"]
+[ext_resource type="Resource" path="res://data/armor/squire/squire_gloves.tres" id="4_light_gloves"]
+[ext_resource type="Resource" path="res://data/armor/squire/squire_chest.tres" id="5_light_chest"]
+[ext_resource type="Resource" path="res://data/armor/squire/squire_pants.tres" id="6_light_pants"]
 
 [resource]
 script = ExtResource("1_script")

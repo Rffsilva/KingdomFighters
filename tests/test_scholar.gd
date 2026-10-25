@@ -198,8 +198,9 @@ func test_scholar_preset() -> void:
 		_check(p.meets_requirement(piece), "the Scholar meets %s's requirement" % piece.display_name)
 	_check(p.helm == ARMOR.helm and p.gloves == ARMOR.gloves and p.chest == ARMOR.chest and p.pants == ARMOR.pants,
 		"wears the Runescribe set")
-	_check(p.max_barrier() == 70 and p.armor_health() == 30 and p.total_defense() == 0,
-		"70 Barrier and +30 Health, no defense")
+	# The set's 70 and +30, grown by the preset's stats (ArmorData.scaling).
+	_check(p.max_barrier() > 70 and p.armor_health() > 30 and p.total_defense() == 0,
+		"over 70 Barrier and +30 Health, no defense")
 
 
 # --- Litany Scroll (Scrolls) ---
@@ -232,7 +233,7 @@ func test_litany_scroll_off_hand_combos() -> void:
 	for main in CATALOG.weapons:
 		# The Ritual Dagger's light is too quick (hitstun 12) to lead into any
 		# off-hand medium slower than SF 10.
-		if main.two_handed or main.is_shield or main.id == &"rimeblood_kris":
+		if main.two_handed or main.is_shield or main.family_id() == &"rimeblood_kris":
 			continue
 		_check(main.light_attack.hitstun >= SCROLL.medium_attack.startup + 2
 			and SCROLL.medium_attack.hitstun >= main.heavy_attack.startup + 2,
@@ -447,7 +448,8 @@ func test_runescribe_set_stats() -> void:
 	for key in expected:
 		var piece: ArmorData = ARMOR[key]
 		var e: Array = expected[key]
-		_check(piece.slot == e[0] and piece.requirement == e[1] and piece.barrier == e[2] and piece.health == e[3]
+		# Every piece needs its tier's 15 / 15 since the gear tiers (e[1] was before).
+		_check(piece.slot == e[0] and piece.requirement == 15 and piece.tier == 2 and piece.barrier == e[2] and piece.health == e[3]
 			and piece.health_regen_milli == e[4] and piece.weight == e[5]
 			and piece.defense == 0 and piece.rarity == ArmorData.Rarity.NORMAL
 			and piece.armor_type == ArmorData.ArmorType.RUNECLOTH, "%s stats" % piece.display_name)

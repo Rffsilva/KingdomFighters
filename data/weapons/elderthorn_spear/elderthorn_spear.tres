@@ -18,6 +18,7 @@ id = &"elderthorn_spear"
 damage = 15
 weight = 6
 requirement = 15
+tier = 2
 display_name = "Elderthorn Spear"
 scaling = SubResource("StatScaling_melee")
 melee = true

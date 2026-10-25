@@ -219,10 +219,11 @@ func _test_own_archetype_piece_is_guaranteed() -> void:
 
 
 func _test_unknown_archetype_falls_back_to_anyone() -> void:
-	var loot := _roll(2, EASY, 5, 0, false, &"wizard")
+	var loot := _roll(2, EASY, 5, 0, false, &"nobody")
 	_check(loot.gear.size() == 3, "an archetype with no gear still gets 3 pieces")
+	var have := POOL.entries.map(func(e): return e.archetype)
 	for g in loot.gear:
-		_check(g.archetype == &"barbarian", "from the archetypes that have gear")
+		_check(g.archetype in have, "from the archetypes that have gear")
 
 
 func _test_jewel_odds_by_level() -> void:

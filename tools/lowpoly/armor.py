@@ -1153,22 +1153,31 @@ def tribesman_leggings(frame):
 
 
 def bloodbear_hood():
-    """A bear's head worn as a hood: the snout over the brow, ears, teeth,
-    the pelt down the back of the neck."""
-    m = helm_shell(2.6, hz(-1.5), BEAR)
-    rx, ry = H.skull_radius(hz(0.0), 2.6)
-    # The snout and its teeth, over the brow.
-    snout = column([(hz(4.5), 5.4, 4.6, 0, ry + 1.0), (hz(3.0), 4.6, 4.2, 0, ry + 4.4),
-                    (hz(1.6), 3.4, 3.0, 0, ry + 6.8)], 7, BEAR_LIGHT)
-    m += snout
-    m += sphere((0, ry + 7.4, hz(2.4)), (1.8, 1.2, 1.4), 4, 2, "#1a1414")
+    """A bear's head worn as a hood: the bear's broad skull sits wide over
+    the wearer's crown, its muzzle jutting over the brow with fangs down both
+    sides, amber eyes, round ears set wide, the pelt down the neck."""
+    m = helm_shell(3.0, hz(2.5), BEAR).scale(1.2, 1.05, 1.0, about=(0, 0, HEAD_Z))
+    rx, ry = H.skull_radius(hz(2.5), 3.0)
+    rx *= 1.2
+    m += fur_ring(hz(2.6), rx + 0.4, ry + 0.8, BEAR, BEAR_LIGHT, n=12, size=3.0, seed=19)
+    # The bear's own head, wide and low over the crown.
+    top = SKULL_TOP + 2.0
+    m += sphere((0, 1.0, top - 2.0), (rx + 1.0, ry - 1.0, 5.4), 10, 3, BEAR)
+    m += column([(top - 4.5, rx + 1.6, ry + 0.6, 0, 0.6), (top - 2.2, rx + 0.6, ry, 0, 0.4)], 10, BEAR_DARK)
+    # The muzzle, over the brow, and its nose.
+    muzzle = (0, ry + 2.0, top - 4.0)
+    m += tube([(0, ry - 3.0, top - 2.6), muzzle, (0, ry + 7.5, top - 6.6)], [5.6, 5.0, 3.4], 8, BEAR_LIGHT,
+              squash=0.75)
+    m += sphere((0, ry + 8.0, top - 6.4), (2.4, 1.6, 1.6), 5, 2, "#1a1414")
     for side in (-1, 1):
-        m += cone((side * 2.6, ry + 5.4, hz(1.4)), (side * 2.4, ry + 5.6, hz(-0.8)), 0.7, 3, CLAW)
-        m += sphere(on_skull(side * 22, hz(5.4), 3.2), (1.1, 0.8, 0.9), 4, 2, "#e8b24a")
-        ear = on_skull(side * 55, hz(9.5), 1.4)
-        m += sphere(ear, (2.6, 1.6, 2.4), 5, 2, BEAR_DARK)
-    m += fur_ring(hz(-1.2), rx + 0.6, ry + 0.6, BEAR, BEAR_LIGHT, n=10, size=2.6, seed=19)
-    m += tube([on_skull(180, hz(0), 1.0), (0, -ry - 3.0, hz(-8)), (0, -ry - 4.0, hz(-14))], [6.5, 6.0, 4.0], 6, BEAR)
+        # Fangs down both sides of the muzzle, the outer ones longest.
+        m += cone((side * 4.4, ry + 5.0, top - 6.6), (side * 4.8, ry + 6.4, top - 13.6), 1.5, 4, CLAW)
+        m += cone((side * 2.0, ry + 6.8, top - 7.4), (side * 2.0, ry + 7.6, top - 11.0), 0.9, 3, CLAW)
+        m += sphere((side * 5.8, ry - 0.2, top - 1.8), (1.4, 1.0, 1.1), 4, 2, "#e8b24a")
+        ear = (side * (rx + 0.4), -1.0, top + 1.6)
+        m += sphere(ear, (4.2, 2.0, 3.8), 6, 2, BEAR_DARK)
+        m += sphere((ear[0] * 0.97, 0.6, ear[2]), (2.4, 0.9, 2.2), 4, 2, BEAR_LIGHT)
+    m += box((0, -ry - 0.5, hz(-4.0)), (rx * 1.5, 3.4, 13.0), BEAR, top_scale=(1.1, 1.0)).jitter(0.4, 23)
     return m
 
 
@@ -1382,6 +1391,13 @@ DYES = {
 # dye_key): below white, so lighter shades have room.
 DYE_KEY = 170
 
+# The other archetypes' gear tier sets (tier_armor.py).
+import tier_armor  # noqa: E402
+
+SETS.update(tier_armor.SETS)
+DYES.update(tier_armor.DYES)
+HIDE_HAIR += tier_armor.HIDE_HAIR
+
 
 def _lum(color):
     r, g, b = (int(color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
@@ -1442,7 +1458,7 @@ def _job_arm(folder, fn_name):
 
 
 def _fn(name):
-    return globals()[name]
+    return globals()[name] if name in globals() else getattr(tier_armor, name)
 
 
 def jobs(sets):

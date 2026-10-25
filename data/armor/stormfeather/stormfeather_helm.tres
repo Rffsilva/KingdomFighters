@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"stormfeather_helm"
+display_name = "Stormfeather Crest"
+slot = 0
+rarity = 0
+armor_type = 3
+requirement = 90
+tier = 4
+glancing_percent = 7
+weight = 2
+scaling = 25

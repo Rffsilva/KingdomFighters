@@ -274,8 +274,9 @@ func test_ranger_wears_the_duelist_set() -> void:
 		_check(CATALOG.armor.has(piece), "%s is in the Training Room" % piece.display_name)
 	_check(slots == [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS],
 		"one piece per slot")
-	_check(RANGER.glancing_percent() == 24 and RANGER.total_defense() == 0 and weight == 8,
-		"light tier: 24% Glancing Blows for weight 8")
+	# The set's 24%, grown by the Ranger's Precision (ArmorData.scaling).
+	_check(RANGER.glancing_percent() >= 24 and RANGER.total_defense() == 0 and weight == 8,
+		"light tier: 24% Glancing Blows or more for weight 8")
 	# Damage taken with the set on: all of it, 24% of it as Staggered damage.
 	var sim := _sim(KNIVES, null, 10)
 	var dummy := sim.fighters[1]
@@ -285,7 +286,7 @@ func test_ranger_wears_the_duelist_set() -> void:
 	var a := KNIVES.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	var dealt := KNIVES.attack_damage(a) * 1000
-	_check(dummy.stagger_milli == dealt * 24 / 100, "24% of it is staggered")
+	_check(dummy.stagger_milli == dealt * dummy.stats.glancing_percent() / 100, "its Glancing Blows' share is staggered")
 	_check(dummy.max_health() * 1000 - dummy.health_milli == dealt - dummy.stagger_milli,
 		"the rest is taken now, nothing cut")
 

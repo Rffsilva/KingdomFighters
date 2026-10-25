@@ -3,11 +3,11 @@
 [ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
-[ext_resource type="Resource" path="res://data/weapons/windreaper/windreaper.tres" id="2_windreaper"]
-[ext_resource type="Resource" path="res://data/armor/tiers/pilgrim_wraps/light_helm.tres" id="3_light_helm"]
-[ext_resource type="Resource" path="res://data/armor/tiers/pilgrim_wraps/light_gloves.tres" id="4_light_gloves"]
-[ext_resource type="Resource" path="res://data/armor/tiers/pilgrim_wraps/light_chest.tres" id="5_light_chest"]
-[ext_resource type="Resource" path="res://data/armor/tiers/pilgrim_wraps/light_pants.tres" id="6_light_pants"]
+[ext_resource type="Resource" path="res://data/weapons/windreaper/novice_scythe.tres" id="2_windreaper"]
+[ext_resource type="Resource" path="res://data/armor/novice/novice_helm.tres" id="3_light_helm"]
+[ext_resource type="Resource" path="res://data/armor/novice/novice_gloves.tres" id="4_light_gloves"]
+[ext_resource type="Resource" path="res://data/armor/novice/novice_chest.tres" id="5_light_chest"]
+[ext_resource type="Resource" path="res://data/armor/novice/novice_pants.tres" id="6_light_pants"]
 
 [resource]
 script = ExtResource("1_script")

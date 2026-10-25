@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hierophant_gloves"
+display_name = "Hierophant's Bracers"
+slot = 1
+rarity = 0
+armor_type = 4
+requirement = 60
+tier = 3
+health = 12
+health_regen_milli = 744
+weight = 2
+scaling = 25

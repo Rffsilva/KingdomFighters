@@ -28,6 +28,9 @@ extends Resource
 ## about 10% stronger than the tier below once its requirement is met
 ## (tools/gen_gear_tiers.py). 0 = not a tiered weapon.
 @export var tier := 0
+## The weapon family a tiered weapon belongs to: its tier 2 weapon's id (the
+## look's hold, the weapon's moves). Empty = its own id.
+@export var family: StringName = &""
 ## Soldier gear (decided 2026-10-25): the unit type (&"grunt", &"champion",
 ## &"elite") whose soldiers carry this weapon, so they are easy to tell apart.
 ## Empty = a normal weapon. Soldier weapons stay out of the training catalog,
@@ -130,15 +133,25 @@ func has_move(a: ActionData) -> bool:
 	return a != null and a in [light_attack, medium_attack, heavy_attack, defense, counter]
 
 
-## The stats the requirement is needed in: those its scaling uses.
+## The stats the requirement is needed in: the main ones of its scaling
+## (those with the highest weight, both of a hybrid's; a Wand's small
+## Precision share needs none).
 func required_stats() -> Array[StringName]:
 	var out: Array[StringName] = []
 	if requirement <= 0 or scaling == null:
 		return out
+	var top := 0
 	for key in [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity"]:
-		if int(scaling.get(key)) != 0:
+		top = maxi(top, int(scaling.get(key)))
+	for key in [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity"]:
+		if top > 0 and int(scaling.get(key)) == top:
 			out.append(key)
 	return out
+
+
+## The weapon family it belongs to (its own id when it has none).
+func family_id() -> StringName:
+	return family if family != &"" else id
 
 
 func requirements_met(s: FighterStats) -> bool:
