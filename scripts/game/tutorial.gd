@@ -18,6 +18,9 @@ const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const TutorialMenu := preload("res://scripts/game/tutorial_menu.gd")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
+## The icons on a step's card: their size and the gap between them, in pixels.
+const CARD_ICON := 56
+const CARD_ICON_GAP := 10
 const SAVE_PATH := "user://tutorial.cfg"
 
 ## Ticks on a step before its demo plays by itself (once per step).
@@ -81,6 +84,7 @@ var _panel: Control
 var _card: Control
 var _card_header: Label
 var _card_title: Label
+var _card_icons: HBoxContainer
 var _card_text: RichTextLabel
 var _card_start: Button
 var _card_show_me: Button
@@ -441,6 +445,9 @@ func _build_card(root: Control, panel_style: StyleBoxFlat) -> void:
 	_card_title.theme_type_variation = &"TitleLabel"
 	_card_title.add_theme_font_size_override("font_size", 34)
 	column.add_child(_card_title)
+	_card_icons = HBoxContainer.new()
+	_card_icons.add_theme_constant_override("separation", CARD_ICON_GAP)
+	column.add_child(_card_icons)
 	_card_text = RichTextLabel.new()
 	_card_text.bbcode_enabled = true
 	_card_text.fit_content = true
@@ -498,12 +505,49 @@ func _refresh_texts() -> void:
 		text = instruction_text(s.intro) + "\n"
 	text += "[color=#%s]%s[/color]" % [STYLE.grace_pale.to_html(false), instruction_text(s.instruction)]
 	_card_text.text = text
+	_fill_card_icons(l, s)
 	_card_show_me.visible = has_demo()
 	_card_show_me.text = "Show me  (%s)" % button_text("reset") if device != Device.TOUCH else "Show me"
 	_card_start.text = "Start  (%s)" % confirm_text() if device != Device.TOUCH else "Start"
 	_card.visible = phase == Phase.CARD
 	_panel.visible = phase != Phase.CARD
 	_update_progress()
+
+
+## The icons of what the step is about, in a row under the title: the
+## weapons in hand (the weapon set the step uses), the Specials, Supers or
+## Ultimate its roles use, and the status effects it asks for.
+func _fill_card_icons(l: LessonData, s: LessonStep) -> void:
+	for child in _card_icons.get_children():
+		_card_icons.remove_child(child)
+		child.queue_free()
+	var p := l.player
+	if p != null:
+		var set := maxi(s.weapon_set, 0)
+		for w in [p.main_hand(set), p.off_hand_of(set)]:
+			if w != null and ItemIcons.has_icon(w):
+				_add_card_icon().set_item(w)
+		var skills: Array[ActionData] = []
+		if &"special" in s.roles:
+			skills.append_array(l.specials if not l.specials.is_empty() else (p.specials_2 if set == 1 else p.specials))
+		if &"super" in s.roles or &"super_1" in s.roles or &"super_2" in s.roles:
+			skills.append_array(p.supers_2 if set == 1 else p.supers)
+		if &"ultimate" in s.roles:
+			skills.append(p.ultimate_2 if set == 1 else p.ultimate)
+		for a in skills:
+			if a != null:
+				_add_card_icon().set_skill(a)
+	if s.goal == LessonStep.Goal.STATUS:
+		for id in s.statuses:
+			_add_card_icon().set_status(id)
+	_card_icons.visible = _card_icons.get_child_count() > 0
+
+
+func _add_card_icon() -> ItemIcon:
+	var icon := ItemIcon.new()
+	icon.custom_minimum_size = Vector2(CARD_ICON, CARD_ICON)
+	_card_icons.add_child(icon)
+	return icon
 
 
 func _update_progress() -> void:

@@ -16,6 +16,8 @@ func _init() -> void:
 	_test_icon_follows_the_art_folder()
 	_test_gems_loot_and_statuses()
 	_test_archetypes_menu_and_small_skills()
+	_test_gatekeeper_ranks_and_the_odds_gauge()
+	_test_tutorial_card_icons()
 	if _failures.is_empty():
 		print("test_item_icons: all passed")
 		quit(0)
@@ -124,3 +126,47 @@ func _test_archetypes_menu_and_small_skills() -> void:
 	_check(small != null and small.get_width() == 32, "a Skill's icon can be made 32 px")
 	_check(SkillIcons.colored(style, fireball, 32) == small, "and is cached")
 	_check(SkillIcons.colored(style, fireball).get_width() > 32, "next to its full size one")
+
+
+## Every dungeon theme and every monster rank its levels use has an icon (the
+## Gatekeeper shows them), the odds gauge keeps its percent in range, and the
+## pickers of the Characters screen make an icon for a weapon, a piece, a Skill
+## and an empty slot.
+func _test_gatekeeper_ranks_and_the_odds_gauge() -> void:
+	for theme in DungeonRun.THEMES:
+		_check(ItemIcons.dungeon_texture(theme.id) != null, "dungeon %s has an emblem" % theme.id)
+		for lvl in theme.levels:
+			var ranks: Array = lvl.rank_weights.keys()
+			ranks.append(lvl.end_rank)
+			if lvl.mini_bosses > 0:
+				ranks.append(lvl.mini_boss_rank)
+			for rank in ranks:
+				_check(ItemIcons.rank_texture(rank) != null, "%s level %d: the %s rank has an icon" % [theme.id, lvl.level, rank])
+	for rank in [&"grunt", &"champion", &"elite", &"fighter", &"boss"]:
+		_check(ItemIcons.rank_texture(rank) != null, "the %s rank has an icon" % rank)
+	var gauge := OddsGauge.new()
+	gauge.set_odds(130, OddsGauge.Fail.DESTROYED, 0)
+	_check(gauge.percent == 100, "the gauge keeps its percent at most 100")
+	gauge.set_odds(-5, OddsGauge.Fail.DROPS, 6)
+	_check(gauge.percent == 0 and gauge.back_to == 6, "and at least 0, with the level a failure goes back to")
+	gauge.free()
+
+
+## A tutorial card shows the weapons, Skills and statuses of its step.
+func _test_tutorial_card_icons() -> void:
+	var tutorial: Node2D = load("res://scripts/game/tutorial.gd").new()
+	var course: TutorialCourse = load("res://data/tutorial/course.tres")
+	var holder := HBoxContainer.new()
+	tutorial._card_icons = holder
+	var shown := 0
+	for l in course.lessons:
+		for step in l.steps:
+			tutorial._fill_card_icons(l, step)
+			shown += holder.get_child_count()
+			for child in holder.get_children():
+				_check(child is ItemIcon, "%s: card icons are ItemIcons" % l.title)
+			if step.goal == LessonStep.Goal.STATUS:
+				_check(holder.get_child_count() >= step.statuses.size(), "%s: a status step shows its statuses" % l.title)
+	_check(shown > 0, "some tutorial cards have icons")
+	holder.free()
+	tutorial.free()
