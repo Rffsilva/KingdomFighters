@@ -21,6 +21,7 @@
 ## Leveling
 - **Max level is 30** (decided 2026-10-16, was 60; `StatRules.max_level`). A higher `level` counts as 30.
 - Each level gives **6 stat points** (decided 2026-10-25, was 5), **level 1 included**: a new character's archetype spends level 1's, so a level 30 character has **180**. Each level past 1 also gives base **Health, Mana, Stamina and carry capacity**. **Proposed** (built): per level past 1, +22 Health (raised from 2 in the 2026-10-14 balancing pass, then from 16 on 2026-10-24), +1 Mana, +1 Stamina, +1 carry capacity and 6 stat points (see [stats.md](soft-classes/stats.md#levels-and-stat-points)).
+- Levels are earned from **experience** in the dungeon (decided 2026-10-25, see [experience.md](experience.md)): 300 x L XP to go from level L to L + 1.
 - Specials, Supers and Ultimates unlock on a level schedule (see [skills.md](skills.md)); the cadence is in `StatRules` (`special_every_levels`, `super_every_levels`, `ultimate_every_levels`).
 
 ## Characters screen (built 2026-10-16)

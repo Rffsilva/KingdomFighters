@@ -15,6 +15,8 @@ var name := ""
 ## How the character looks, picked in the character creator.
 var appearance := Appearance.new()
 var level := 1
+## Experience held toward the next level (docs/design/experience.md).
+var xp := 0
 ## Points in each stat, in STAT_KEYS order.
 var stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 ## Learned Skills, in the order they were picked.
@@ -352,6 +354,17 @@ static func _first(list: Array[ActionData]) -> ActionData:
 	return list[0] if not list.is_empty() else null
 
 
+## Adds experience: levels rise as it fills (the level-up pages are shown for
+## them later), and it is dropped at the highest level. Returns the levels
+## gained.
+func gain_xp(amount: int, rules: StatRules, config: XpConfig) -> int:
+	var before := level
+	var result := XpRules.add_xp(config, level, xp, amount, rules.max_level)
+	level = result[0]
+	xp = result[1]
+	return level - before
+
+
 ## `inline_worn`: gear with gems is written whole instead of pointing into
 ## `owned` (a character sent as text has no owned list).
 func to_dict(inline_worn := false) -> Dictionary:
@@ -359,6 +372,7 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"name": name,
 		"appearance": appearance.to_dict(),
 		"level": level,
+		"xp": xp,
 		"stats": stats.duplicate(),
 		"specials": _paths(specials),
 		"supers": _paths(supers),
@@ -383,6 +397,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	var look = d.get("appearance", {})
 	c.appearance = Appearance.from_dict(look if look is Dictionary else {}, RIG.skin_tones.size())
 	c.level = int(d.get("level", 1))
+	c.xp = maxi(int(d.get("xp", 0)), 0)
 	var saved: Array = d.get("stats", [])
 	for k in mini(saved.size(), c.stats.size()):
 		c.stats[k] = int(saved[k])
@@ -422,6 +437,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 ## each set's Skills (not the rerolls or pending offers).
 func to_code() -> String:
 	var d := to_dict(true)
+	d.erase("xp")
 	d.erase("rerolls_used")
 	d.erase("offer_level")
 	d.erase("offers")

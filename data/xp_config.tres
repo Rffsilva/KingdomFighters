@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="XpConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/xp_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+rank_xp_per_level = {
+&"boss": 250,
+&"champion": 15,
+&"elite": 40,
+&"fighter": 60,
+&"grunt": 5
+}
+mini_boss_percent = 300
+difference_percent_per_level = 10
+difference_min_percent = 25
+difference_max_percent = 150
+mode_percent = Array[int]([100, 150, 200])
+chest_xp_per_level = 125
+xp_to_next_per_level = 300

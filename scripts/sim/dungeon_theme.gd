@@ -46,8 +46,8 @@ extends Resource
 @export var enemies_per_room := {&"combat": [3, 5], &"ambush": [4, 6], &"trap": [2, 3], &"mini_boss": [2, 3]}
 ## Extra enemies per extra player, in percent of the room's enemies.
 @export var party_extra_percent := 35
-## Enemy level relative to the party's: rank -> offset (the fighter matches
-## the players' level).
+## Enemy level relative to the dungeon's monster level: rank -> offset (the fighter matches
+## the monster level).
 @export var rank_level_offset := {&"grunt": -2, &"champion": 0, &"elite": 2, &"fighter": 0, &"boss": 3}
 
 ## A mini-boss drops a burst of gold coins when it dies: how many (min, max),
