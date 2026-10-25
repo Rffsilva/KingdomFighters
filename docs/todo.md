@@ -43,8 +43,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **A gold price for Reset points**: reset is free for now (_Proposed_); a cost in gold (e.g. per level picked) can be added, with the number in data (a `StatRules` or `data/loot_config.tres` knob) and the gold taken from the account chest like the Gemsmith's prices. (added 2026-10-25, Trainer thread; design: [progression.md](design/progression.md#the-trainer-built-2026-10-25))
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** Should resetting stat points cost gold? Recommended: keep it free while the game is in testing, and add a small price later if respeccing feels too cheap.
-- [ ] **The Trainer in the Online courtyard**: he works only in Kingdom mode (the Online courtyard points to Kingdom, like the Gemsmith). (added 2026-10-25, Trainer thread)
-  **Status:** blocked · **Size:** S · **Waiting for:** Gemsmith and Jeweler in the Online courtyard (the characters' menus there)
+- [x] **The Trainer in the Online courtyard** (built 2026-10-25, play-readiness audit): in a Kingdom's room the Trainer takes the player to the Characters screen's Trainer page and the lobby puts them back in the room (`OnlineMode.rejoin`, `CharactersScreen.trainer_back`); the PeerJS rooms still point to Kingdom.
 
 ## Dungeons and missions (see [design/dungeons.md](design/dungeons.md))
 - [x] **Playing a dungeon, solo** (built 2026-10-25): the Dungeon door, the gate hall, the Gatekeeper (dungeon level, monster level, the staging area), a run with sleeping monsters, locked rooms, ambushes, spikes, mini-boss drops, and the end. See [design/dungeons.md](design/dungeons.md#playing-a-dungeon-built-2026-10-25-solo).
@@ -106,9 +105,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Gem art** (built 2026-10-25, item icons stage 3): a stone and symbol per gem kind in 3 sizes, icons in every Gemsmith menu, sockets on the gear's tiles.
 - [x] **Gem sound effects** (built 2026-10-25): `gem_enchant`, `gem_prime`, `gem_salvage` and `gem_combine`, played by the Gemsmith.
 - [x] **What the gems add, shown** (built 2026-10-25): the gear chest's info line and the Training Room's Character tab (and a preset's summary) list a total per effect, for the armor and for each weapon set (`GearGems.worn_summary`).
-- [ ] **The Gemsmith in Online mode**: today the NPC sends you to your own castle (the account is local). (added 2026-10-25)
-  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
-  **Ask:** in the Online courtyard, should the Gemsmith work on your own account's gear (it stays on your machine; the others only see the result) or stay a Kingdom-only NPC? Recommended: work on your own account, nothing is shared.
+- [x] **The Gemsmith in Online mode** (built 2026-10-25, play-readiness audit, the recommended answer): the Gemsmith, the Celestial Jeweler and the kingdom chest open over the Online courtyard without pausing the room, on the player's own account (the vault when signed in); the others see the result.
 - [x] **Gemsmith polish** (built 2026-10-25): a worn piece can be stored (it is taken off first), and long piece lists get Sort (default, tier, rarity, gear level, name) and Show (all, weapons, armor, worn) buttons.
 - [ ] **More gems** (ideas not taken): Add Super gauge gained when hit, thorns, Add Barrier, Increase Barrier refill, a gem per damage type. (added 2026-10-25; changed 2026-10-25: Bulwark now Increases a piece's Barrier too, so Arcane armor already has a gem that works on it; what is left is a flat Add Barrier and the refill)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer

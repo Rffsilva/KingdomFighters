@@ -42,8 +42,9 @@ var resumed := false
 var _handing_off := false
 ## Changes scene; tests swap it to stay on the courtyard.
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
-## The chest was open when the duel began: it closes when the duel ends.
-var _chest_was_open := false
+## The shop menu (chest, Gemsmith, ...) that was open when the duel began: it
+## closes when the duel ends.
+var _shop_closed_by_duel: Control
 
 
 func _ready() -> void:
@@ -89,7 +90,7 @@ func start(at := &"") -> void:
 func step_world(mine: SimInput) -> void:
 	# The room goes on behind the chest's menu or the stands' seat: the
 	# character just stands.
-	world.step(SimInput.new() if chest.visible or gate.visible or watching or menu.is_open() else mine)
+	world.step(SimInput.new() if _menu_up() or watching else mine)
 
 
 func _physics_process(delta: float) -> void:
@@ -114,25 +115,17 @@ func use_spot(id: StringName) -> void:
 	if id == &"stands":
 		_sit(not watching)
 		return
-	if id == &"gemsmith":
-		_say("The Gemsmith works in your own castle: pick Kingdom in the main menu.")
-		return
-	if id == &"jeweler":
-		_say("The Celestial Jeweler works in your own castle: pick Kingdom in the main menu.")
-		return
 	if id == &"trainer":
-		_say("The Trainer works in your own castle: pick Kingdom in the main menu.")
+		_visit_trainer()
 		return
 	if id == &"helper":
 		_say("The Helper teaches in your own castle: pick Kingdom in the main menu.")
 		return
-	if id == &"kingdom_chest":
-		_say("The kingdom chest is in your own castle: pick Kingdom in the main menu.")
-		return
-	if id == &"chest":
+	var shop := _shop_of(id)
+	if shop:
 		touch.release_all()
 		touch.visible = false
-		chest.open(roster, CharactersScreen.courtyard_slot)
+		shop.open(roster, CharactersScreen.courtyard_slot)
 		return
 	super.use_spot(id)
 
@@ -190,6 +183,52 @@ func _spot_text(id: StringName) -> String:
 func _on_chest_closed() -> void:
 	super._on_chest_closed()
 	link.update_sheet(character)
+
+
+func _on_smith_closed() -> void:
+	super._on_smith_closed()
+	link.update_sheet(character)
+
+
+func _on_jeweler_closed() -> void:
+	super._on_jeweler_closed()
+	link.update_sheet(character)
+
+
+func _on_kingdom_chest_closed() -> void:
+	super._on_kingdom_chest_closed()
+	link.update_sheet(character)
+
+
+## The shop menu a spot opens, or null: they open over the room without
+## pausing it, like the gear chest.
+func _shop_of(id: StringName) -> Control:
+	match id:
+		&"chest":
+			return chest
+		&"gemsmith":
+			return smith
+		&"jeweler":
+			return jeweler
+		&"kingdom_chest":
+			return kingdom_chest
+	return null
+
+
+## The Trainer's pages are on the Characters screen: a Kingdom's player
+## leaves the room for them and the lobby takes them back in (the same way
+## it does after a lost connection). Rooms without an account have no vault
+## to pick levels from.
+func _visit_trainer() -> void:
+	if not account_room or kingdom.is_empty():
+		_say("The Trainer works in your own castle: pick Kingdom in the main menu.")
+		return
+	OnlineMode.rejoin = {"slot": slot, "kingdom": kingdom, "tries": 0}
+	CharactersScreen.trainer_slot = slot
+	CharactersScreen.courtyard_slot = slot
+	CharactersScreen.trainer_back = ONLINE
+	link.close()
+	open_scene.call(CHARACTERS)
 
 
 func _build_invite_ui() -> void:
@@ -295,9 +334,10 @@ func _on_duel_started(match_seed: int, ids: Array) -> void:
 		link.report_duel(ids[1 - side])
 		return
 	watching = false
-	if chest.visible:
-		chest.visible = false
-		_chest_was_open = true
+	for shop in [chest, smith, jeweler, kingdom_chest]:
+		if shop.visible:
+			shop.visible = false
+			_shop_closed_by_duel = shop
 	var presets: Array[FighterStats] = [_duel_fighter(ids[0]), _duel_fighter(ids[1])]
 	duel = Duel.new(match_seed, side, ids, presets, LAYOUT.duel_marks, arena_config())
 	# Buttons still held from the world don't count as presses.
@@ -320,9 +360,10 @@ func _on_duel_ended(winner: int, ids: Array) -> void:
 		touch.fighter = 0
 		_show_world()
 		bindings.poll()
-		if _chest_was_open:
-			_chest_was_open = false
-			_on_chest_closed()
+		if _shop_closed_by_duel:
+			var shop := _shop_closed_by_duel
+			_shop_closed_by_duel = null
+			shop.closed.emit()
 	elif watching:
 		_show_world()
 	if winner >= 0:
