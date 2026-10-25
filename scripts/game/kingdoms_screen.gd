@@ -13,6 +13,10 @@ signal closed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
+## The width of a page's column, and what the panel leaves free of the screen's height.
+const PAGE_WIDTH := 560
+const SCREEN_MARGIN := 110
+
 enum Page { BUSY, SIGN_IN, REGISTER, FORGOT, RESET, RECOVER, KEY, LIST, KINGDOM, ACCESS, PASSWORD }
 
 var server_url := ""
@@ -31,6 +35,7 @@ var notice := ""
 var client: AccountClient
 
 var _column: VBoxContainer
+var _scroll: ScrollContainer
 ## The access link's token that opened the page, if it is still good.
 var _access := ""
 ## A Kingdom code to join as soon as the player is signed in.
@@ -64,16 +69,29 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
+	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	var box := PanelContainer.new()
 	center.add_child(box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 24)
 	box.add_child(margin)
+	# The page scrolls when it is taller than the screen (a phone held sideways).
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	margin.add_child(_scroll)
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 10)
-	_column.custom_minimum_size = Vector2(460, 0)
-	margin.add_child(_column)
+	_column.custom_minimum_size = Vector2(PAGE_WIDTH, 0)
+	_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_column)
+	_column.minimum_size_changed.connect(_fit_scroll)
+	resized.connect(_fit_scroll)
+
+
+## The scroll is as tall as the page, up to what the screen leaves.
+func _fit_scroll() -> void:
+	_scroll.custom_minimum_size.y = minf(_column.get_combined_minimum_size().y, maxf(size.y - SCREEN_MARGIN, 200.0))
 
 
 func _physics_process(_delta: float) -> void:
@@ -148,7 +166,7 @@ func _clear(title_text: String) -> void:
 	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.custom_minimum_size = Vector2(460, 0)
+	title.custom_minimum_size = Vector2(PAGE_WIDTH, 0)
 	_column.add_child(title)
 	if notice != "":
 		_label(notice)
@@ -160,7 +178,7 @@ func _label(text: String) -> Label:
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(460, 0)
+	l.custom_minimum_size = Vector2(PAGE_WIDTH, 0)
 	_column.add_child(l)
 	return l
 
@@ -251,18 +269,66 @@ func _load_access(then: Callable) -> void:
 
 
 ## A text field on the page, remembered by `key`.
-func _field(key: String, placeholder: String, secret := false, text := "") -> LineEdit:
+## A text field under a small caption (`placeholder` is both: the caption, and
+## the typing dialog's title). `parent` is the column, or a row's cell.
+func _field(key: String, placeholder: String, secret := false, text := "", parent: Control = null) -> LineEdit:
+	var holder: Control = parent if parent else _column
+	if parent == null:
+		holder.add_child(_caption(placeholder))
 	var e := LineEdit.new()
-	e.placeholder_text = placeholder
 	e.secret = secret
 	e.text = text
 	e.max_length = 120
-	e.custom_minimum_size = Vector2(320, 44)
-	e.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	e.custom_minimum_size = Vector2(0, 44)
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	TextPrompt.attach(e, placeholder)
-	_column.add_child(e)
+	holder.add_child(e)
 	_fields[key] = e
 	return e
+
+
+## The small muted label over a field.
+func _caption(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 15)
+	l.modulate = Color(STYLE.bone, 0.7)
+	return l
+
+
+## A heading that opens a group of a page.
+func _heading(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.theme_type_variation = &"TitleLabel"
+	l.add_theme_font_size_override("font_size", 20)
+	l.modulate = Color(STYLE.grace_dark.lightened(0.3))
+	_column.add_child(l)
+	return l
+
+
+## A field with its button beside it, under a caption: type, then press.
+func _field_row(key: String, caption: String, button_text: String, on_press: Callable) -> void:
+	_column.add_child(_caption(caption))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_column.add_child(row)
+	_field(key, caption, false, "", row).text_submitted.connect(func(_t): on_press.call())
+	var b := _button(button_text, on_press, row)
+	b.custom_minimum_size = Vector2(220, 44)
+
+
+## Buttons side by side, two to a row.
+func _button_row(labels: Array, handlers: Array) -> void:
+	var row: HBoxContainer
+	for i in labels.size():
+		if i % 2 == 0:
+			row = HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			_column.add_child(row)
+		var b := _button(labels[i], handlers[i], row)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 44)
 
 
 func _value(key: String) -> String:
@@ -479,27 +545,27 @@ func _list_page(kingdoms: Array) -> void:
 		_label(vault.status)
 	if kingdoms.is_empty():
 		_label("You are in no Kingdom yet. Create one, or open an invite link from a friend.")
+	if not kingdoms.is_empty():
+		_heading("Enter a Kingdom")
 	for k in kingdoms:
 		var entry: Dictionary = k
 		_button("%s  (%s, %d members)" % [entry.name, "owner" if entry.owner else str(entry.role), int(entry.members)],
 				func(): _show_kingdom(entry))
-	_name_edit = LineEdit.new()
-	_name_edit.placeholder_text = "New Kingdom's name"
-	_name_edit.max_length = 24
-	_name_edit.custom_minimum_size = Vector2(320, 44)
-	_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_edit.text_submitted.connect(func(_t): _create())
-	TextPrompt.attach(_name_edit, _name_edit.placeholder_text)
-	_column.add_child(_name_edit)
-	_button("Create a Kingdom", _create)
-	_field("code", "Invite code of a Kingdom").text_submitted.connect(func(_t): _join_typed())
-	_button("Join a Kingdom", _join_typed)
+	_heading("Make or join one")
+	_field_row("name", "New Kingdom's name", "Create a Kingdom", _create)
+	_fields.name.max_length = 24
+	_name_edit = _fields.name
+	_field_row("code", "Invite code of a Kingdom", "Join a Kingdom", _join_typed)
+	_heading("Your account")
+	var labels := ["Change my password", "Sign out"]
+	var handlers := [_show_password, _sign_out]
 	if account.get("owner", false):
-		_button("Access to the test (owner)", _show_access)
+		labels.insert(0, "Access to the test")
+		handlers.insert(0, _show_access)
 	if account.get("mail", false) and not account.get("confirmed", true):
-		_button("Confirm my email", _send_confirmation)
-	_button("Change my password", _show_password)
-	_button("Sign out", _sign_out)
+		labels.insert(0, "Confirm my email")
+		handlers.insert(0, _send_confirmation)
+	_button_row(labels, handlers)
 	_button("Back", func(): closed.emit())
 	_focus_first()
 
@@ -588,6 +654,7 @@ func _access_page(links: Array, accounts: Array) -> void:
 	_clear("Access to the test")
 	_label("Only people you give an access link can make an account. Each link works once, for two weeks.")
 	_button("Make an access link", _make_access)
+	_heading("Links not used yet")
 	if _access_link != "":
 		_label("Copied to your clipboard:\n%s" % _access_link)
 	for l in links:
@@ -600,7 +667,7 @@ func _access_page(links: Array, accounts: Array) -> void:
 		row.add_child(text)
 		var take := _button("Take back", func(): _revoke_access(open), row)
 		take.custom_minimum_size = Vector2(120, 36)
-	_label("%d accounts." % accounts.size())
+	_heading("Accounts (%d)" % accounts.size())
 	for a in accounts:
 		var entry: Dictionary = a
 		var row := HBoxContainer.new()
@@ -697,7 +764,7 @@ func _kingdom_page() -> void:
 	var online := 0
 	for m in _members:
 		online += 1 if m.online else 0
-	_label("%d members, %d online." % [_members.size(), online])
+	_heading("Members (%d, %d online)" % [_members.size(), online])
 	for m in _members:
 		var member: Dictionary = m
 		var row := HBoxContainer.new()
@@ -717,10 +784,12 @@ func _kingdom_page() -> void:
 				kick.custom_minimum_size = Vector2(70, 36)
 	_button("Enter the Kingdom", func(): enter_requested.emit(kingdom))
 	if _is_admin():
+		_heading("Invite someone")
 		_button("Make an invite code", _make_invite)
 		if _invite_code != "":
 			_label("%s\nOne person can use it, within a week. The code is copied; they type it under Join a Kingdom, or open the link." % KingdomBook.show_code(_invite_code))
 			_button("Copy the link instead", func(): DisplayServer.clipboard_set(AccountSession.link("join", _invite_code)))
+	_heading("Leave or close")
 	if kingdom.owner:
 		_button("Delete the Kingdom (press twice)" if not _confirm_delete else "Press again to delete it for good", _delete)
 	else:
