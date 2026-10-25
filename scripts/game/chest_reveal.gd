@@ -1,0 +1,166 @@
+extends Control
+## A player's end chest in a dungeon: first the warning when the account chest
+## is nearly full (`ask`), then what the chest held (`show_loot`): gear,
+## jewels and gems as tiles with the name of the focused one, the gold, the
+## pieces that were sold because the account chest was full, and the XP the
+## chest gave. Shown over the dungeon, which waits behind it.
+## Gamepad: D-pad or stick, A to press. Keyboard: arrows or WASD, Enter.
+## Touch: tap.
+
+signal broken
+signal closed
+
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const PANEL_SIZE := Vector2(980, 400)
+const RARITY_NAMES := ["Normal", "Uncommon", "Rare"]
+const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
+const PIECE_TILE := 84
+const GEM_TILE := 72
+const PIECE_COLUMNS := 8
+
+var _column: VBoxContainer
+var _title: Label
+var _focus: Label
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	theme = UiTheme.build(STYLE)
+	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var dim := ColorRect.new()
+	dim.color = Color(STYLE.void_color, 0.8)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var box := PanelContainer.new()
+	box.custom_minimum_size = PANEL_SIZE
+	center.add_child(box)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 18)
+	box.add_child(margin)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 10)
+	margin.add_child(outer)
+	_title = Label.new()
+	_title.theme_type_variation = &"TitleLabel"
+	_title.add_theme_font_size_override("font_size", 26)
+	outer.add_child(_title)
+	_column = VBoxContainer.new()
+	_column.add_theme_constant_override("separation", 10)
+	_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(_column)
+
+
+func _clear() -> void:
+	for child in _column.get_children():
+		_column.remove_child(child)
+		child.queue_free()
+
+
+func _text(s: String, color := Color.WHITE) -> Label:
+	var label := Label.new()
+	label.text = s
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.modulate = color
+	_column.add_child(label)
+	return label
+
+
+func _button(text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 48)
+	b.pressed.connect(on_press)
+	_column.add_child(b)
+	return b
+
+
+## The warning before the chest is broken: the account chest has few free
+## places, and a piece that doesn't fit is sold for gold.
+func ask(account: AccountChest) -> void:
+	_clear()
+	_title.text = "Your chest"
+	visible = true
+	var free := account.free_slots(CHEST_CONFIG)
+	_text("The account chest has %d free place%s of %d. A piece that does not fit when you break the chest is sold for gold on the spot. Make room first at the courtyard's Gemsmith (Chest tab) to keep everything." % [
+		free, "" if free == 1 else "s", CHEST_CONFIG.account_capacity], STYLE.grace_pale)
+	var go := _button("Break the chest", func(): broken.emit())
+	_button("Not yet", func(): close())
+	go.grab_focus()
+
+
+## What the chest held. `result` is AccountChest.receive's answer; `xp` the
+## chest's XP for this player and `levels` the levels it gave.
+func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int) -> void:
+	_clear()
+	_title.text = "The chest held"
+	visible = true
+	_focus = Label.new()
+	_focus.custom_minimum_size = Vector2(0, 44)
+	_focus.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var first: Button = null
+	var grid := GridContainer.new()
+	grid.columns = PIECE_COLUMNS
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	_column.add_child(grid)
+	for piece in loot.gear:
+		var sold: bool = piece in result.sold
+		var plus := "" if piece.gear_level == 0 else ", +%d" % piece.gear_level
+		var t := ItemTile.of(piece, 0, "", PIECE_TILE)
+		_note(t, "%s  (tier %d, %s%s)%s" % [piece.display_name(), piece.tier(), RARITY_NAMES[clampi(piece.rarity, 0, 2)], plus,
+			"\nSold for %d gold: the account chest was full." % CHEST_CONFIG.sale_value(piece.tier(), piece.rarity) if sold
+			else "\nIn the account chest."])
+		if sold:
+			t.modulate = Color(1, 1, 1, 0.45)
+		grid.add_child(t)
+		first = first if first else t
+	for k in loot.jewels.size():
+		if loot.jewels[k] > 0:
+			var t := ItemTile.of_jewel(k, loot.jewels[k], "", GEM_TILE)
+			_note(t, "%s x%d" % [JEWEL_NAMES[k], loot.jewels[k]])
+			grid.add_child(t)
+			first = first if first else t
+	for code in loot.gems.size():
+		if loot.gems[code] > 0:
+			var t := ItemTile.of_gem(GEMS, code, loot.gems[code], "", GEM_TILE)
+			_note(t, "%s x%d\n%s" % [GEMS.name_of(code), loot.gems[code], GEMS.text_of(code)])
+			grid.add_child(t)
+			first = first if first else t
+	_column.add_child(_focus)
+	var gold := "%d gold" % result.gold
+	if not result.sold.is_empty():
+		gold += " (%d from %d sold piece%s)" % [result.gold - loot.gold, result.sold.size(),
+			"" if result.sold.size() == 1 else "s"]
+	_text("Gold: " + gold, STYLE.grace)
+	var words := "Experience: +%d" % xp
+	if levels > 0:
+		words += "   Level up! %d new level%s to pick." % [levels, "" if levels == 1 else "s"]
+	_text(words, STYLE.grace_pale)
+	var done := _button("Continue", func(): close())
+	(first if first else done).grab_focus()
+	if first:
+		_focus.text = first.get_meta("note", "")
+
+
+func _note(tile: ItemTile, text: String) -> void:
+	tile.set_meta("note", text)
+	tile.tooltip_text = text.get_slice("\n", 0)
+	tile.focus_entered.connect(func(): _focus.text = text)
+
+
+func close() -> void:
+	visible = false
+	closed.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()

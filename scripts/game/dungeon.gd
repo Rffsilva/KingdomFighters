@@ -3,18 +3,27 @@ extends Node2D
 ## played in the combat sim by a DungeonRunner. The whole fight kit works.
 ## Locked rooms shut their doors until their monsters are dead, spikes hurt,
 ## and the gold the mini-bosses drop is shared by the party and kept if the
-## dungeon is cleared (the chest room's monsters dead). Esc opens the menu
-## (Resume, Controls, Leave the dungeon); after a clear or a defeat, Use goes
-## back up to the gate hall. Solo for now: the camera follows the character
-## and scrolls both ways (ArenaView.scroll_vertical).
-## Not built yet: gates, levers and plates, opening the chests, rewards
-## beyond gold, Online co-op and the minimap.
+## dungeon is cleared (the chest room's monsters dead). Gates open with a
+## lever (attacked) or a floor plate. Kills give XP (shared by the party, and
+## kept whatever happens); once the dungeon is cleared, Use by your chest
+## breaks it: its gear, jewels, gems and gold go to the account chest and it
+## gives XP of its own (ChestReveal). Esc opens the menu (Resume, Controls,
+## Leave the dungeon); after a clear or a defeat, Use goes back up to the gate
+## hall, or to the Level up pages when the XP earned levels. Solo for now:
+## the camera follows the character and scrolls both ways
+## (ArenaView.scroll_vertical).
+## Not built yet: Online co-op and the minimap.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const COURTYARD := "res://scenes/courtyard.tscn"
+const CHARACTERS := "res://scenes/characters.tscn"
+const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
+const ChestReveal := preload("res://scripts/game/chest_reveal.gd")
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
@@ -25,14 +34,23 @@ const CAMERA_FOLLOW := 0.15
 const MESSAGE_TICKS := 150
 ## Ticks after the end before Use leaves (the fight's last button mustn't).
 const END_DELAY_TICKS := 90
+## Ticks a second Use leaves without opening the chest.
+const LEAVE_ARMED_TICKS := 240
 ## Where the characters are saved (tests use their own file).
 static var roster_path := CharacterRoster.SAVE_PATH
 static var account_path := AccountStore.SAVE_PATH
+
+## Changes scene; tests swap it to stay on the dungeon.
+var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 
 var run: DungeonRun
 var map: DungeonMap
 var sim: CombatSim
 var runner: DungeonRunner
+var roster: CharacterRoster
+var reveal: ChestReveal
+## The account's chest and gold, saved when something is put in it.
+var account: AccountChest
 var view: ArenaView
 var painter: DungeonPainter
 var bindings := InputBindings.new()
@@ -46,6 +64,13 @@ var outcome := ""
 var outcome_ticks := 0
 ## The gold the clear put in the account.
 var banked := 0
+## The XP already added to the character, the levels it gave, and what the
+## chest gave (for the end screen).
+var xp_banked := 0
+var levels_gained := 0
+var chest_loot: ChestLoot
+var chest_result := {}
+var _leave_armed := 0
 var _overlay := Node2D.new()
 var _font: Font
 var _title_font: Font
@@ -60,7 +85,7 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	_title_font = STYLE.title_font if STYLE.title_font else _font
 	run = DungeonRun.current
-	var roster := CharacterRoster.new(roster_path)
+	roster = CharacterRoster.new(roster_path)
 	roster.load_saved()
 	var slot := CharactersScreen.courtyard_slot
 	character = roster.slots[slot] if slot >= 0 and slot < roster.slots.size() else null
@@ -86,6 +111,15 @@ func _ready() -> void:
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_go_up)
 	add_child(menu)
+	reveal = ChestReveal.new()
+	reveal.broken.connect(_break_chest)
+	reveal.closed.connect(_on_menu_closed)
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	layer.add_child(reveal)
+	account = AccountStore.load_saved(account_path)
 	build()
 
 
@@ -103,9 +137,11 @@ func build() -> void:
 	var index := sim.add_fighter(player, map.tile_to_px(map.start_tiles[0]), 2)
 	var players: Array[int] = [index]
 	runner = DungeonRunner.new(map, run.theme, sim, players)
+	runner.mode = ChestConfig.Difficulty.EASY
 	view.sim = sim
 	view.bounds = Rect2i(map.origin_px(), map.size * map.tile_size)
 	painter = DungeonPainter.new(map, STYLE, view, sim, run.theme.id)
+	painter.runner = runner
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
 	view.center_on(sim.fighters[0].pos)
@@ -118,11 +154,13 @@ func _physics_process(_delta: float) -> void:
 	if sim == null:
 		return
 	var state := bindings.poll()
+	if reveal.visible:
+		return
 	if outcome != "":
 		outcome_ticks += 1
+		_leave_armed = maxi(_leave_armed - 1, 0)
 		var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
-		if use and outcome_ticks > END_DELAY_TICKS:
-			_go_up()
+		if use and outcome_ticks > END_DELAY_TICKS and _use_after_end():
 			return
 	runner.step()
 	sim.step([bindings.sim_input(state)] as Array[SimInput])
@@ -148,6 +186,11 @@ func _read_events() -> void:
 				_say("The doors open.")
 			&"ambush":
 				_say("An ambush!")
+			&"gate_opened":
+				_say("A lever clunks. A gate opens." if e.kind == &"lever" else "A plate clicks. A gate opens.")
+				if e.kind == &"lever":
+					SoundPlayer.sfx(&"lever_pull")
+				SoundPlayer.sfx(&"gate_open")
 
 
 func _finish(result: String) -> void:
@@ -156,19 +199,82 @@ func _finish(result: String) -> void:
 	if result == "cleared":
 		banked = sim.gold
 		if banked > 0:
-			var account := AccountStore.load_saved(account_path)
 			account.gold += banked
 			AccountStore.save(account, account_path)
 		view.banner = "Dungeon cleared"
+		_say("Cleared! Your chest waits by the far wall of the room.")
 	else:
 		view.banner = "You fell"
+	_bank_xp()
 
 
-## Back up to the gate hall.
+## What Use does once the dungeon is over: break your chest when you stand
+## by it, else leave (asking twice while the chest is unopened). Returns
+## whether it left.
+func _use_after_end() -> bool:
+	if outcome == "cleared" and not runner.chest_opened[0]:
+		if runner.at_chest(0):
+			_try_chest()
+			return false
+		if _leave_armed == 0:
+			_leave_armed = LEAVE_ARMED_TICKS
+			_say("Your chest is by the far wall. Use again to leave without it.")
+			return false
+	_go_up()
+	return true
+
+
+## Breaks the chest: first the warning if the account chest is nearly full.
+func _try_chest() -> void:
+	touch.release_all()
+	if account.is_nearly_full(CHEST_CONFIG):
+		reveal.ask(account)
+	else:
+		_break_chest()
+
+
+## The chest opens: its loot goes to the account chest (the pieces that don't
+## fit are sold), its XP to the character.
+func _break_chest() -> void:
+	if not runner.open_chest(0):
+		return
+	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
+		run.seed_value, 0, runner.boss_room_cleared())
+	chest_result = account.receive(chest_loot, CHEST_CONFIG)
+	AccountStore.save(account, account_path)
+	SoundPlayer.sfx(&"chest_open")
+	var levels := _bank_xp()
+	reveal.show_loot(chest_loot, chest_result, runner.chest_xp[0], levels)
+
+
+## Adds the XP earned since the last time to the character (kills first, the
+## chest's later) and saves. Returns the levels it gave.
+func _bank_xp() -> int:
+	var fresh := runner.xp_of(0) - xp_banked
+	if fresh <= 0:
+		return 0
+	xp_banked += fresh
+	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	var levels := character.gain_xp(fresh, rules, XP_CONFIG)
+	levels_gained += levels
+	if levels > 0:
+		SoundPlayer.sfx(&"jingle_levelup")
+	roster.save()
+	return levels
+
+
+## Back up to the gate hall, by the Level up pages when the XP earned levels
+## to pick (they return to the hall once done).
 func _go_up() -> void:
 	get_tree().paused = false
+	if runner != null:
+		_bank_xp()
 	CourtyardScene.arrive_at = &"hall"
-	get_tree().change_scene_to_file(COURTYARD)
+	if character != null and character.levels_to_pick() > 0:
+		CharactersScreen.level_up_slot = CharactersScreen.courtyard_slot
+		open_scene.call(CHARACTERS)
+		return
+	open_scene.call(COURTYARD)
 
 
 func _say(text: String) -> void:
@@ -177,6 +283,8 @@ func _say(text: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if reveal != null and reveal.visible:
+		return
 	if ((event is InputEventKey and event.pressed and not event.echo
 			and event.physical_keycode == KEY_ESCAPE)
 			or (event is InputEventJoypadButton and event.pressed
@@ -206,9 +314,18 @@ func _draw_overlay() -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.75))
 	if outcome != "":
 		var text := "Gold kept: %d" % banked if outcome == "cleared" else "Gold lost: %d" % sim.gold
-		_bubble(Vector2(640, 420), text, STYLE.grace)
+		_bubble(Vector2(640, 380), text, STYLE.grace)
+		var xp := "Experience: +%d" % xp_banked
+		if levels_gained > 0:
+			xp += "   Level up! %d to pick" % character.levels_to_pick()
+		_bubble(Vector2(640, 424), xp, STYLE.grace_pale)
 		if outcome_ticks > END_DELAY_TICKS:
-			_bubble(Vector2(640, 470), "Use: back up to the gate hall", STYLE.bone)
+			var prompt := "Use: back up to the gate hall"
+			if character.levels_to_pick() > 0:
+				prompt = "Use: back up, and pick your new level"
+			if outcome == "cleared" and not runner.chest_opened[0]:
+				prompt = "Use by your chest to break it open" if runner.at_chest(0) else "Your chest is by the far wall"
+			_bubble(Vector2(640, 470), prompt, STYLE.bone)
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
 		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)

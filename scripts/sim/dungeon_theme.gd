@@ -76,6 +76,11 @@ extends Resource
 @export var trap_damage_percent := 12
 @export var trap_hit_gap_ticks := 45
 
+## How close (pixels) a player's attack must be to a lever to pull it, and
+## how close a player must stand to open their chest.
+@export var lever_reach_px := 110
+@export var chest_reach_px := 90
+
 ## The enemies' level is kept between 1 and this.
 @export var max_enemy_level := 30
 
