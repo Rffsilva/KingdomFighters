@@ -27,6 +27,9 @@ signal status_changed
 
 const CHECK_SECONDS := 2.0
 const RETRY_SECONDS := 15.0
+## How often the server is asked whether it changed the vault on its own
+## (a dungeon run paid into it).
+const POLL_SECONDS := 10.0
 const SYNC_FILE := "vault.json"
 const STATE_PATH := "user://vault_state.cfg"
 
@@ -41,6 +44,7 @@ var _synced := {"rev": 0, "roster": "", "chest": ""}
 var _ready_to_send := false
 var _busy := false
 var _wait := 0.0
+var _poll := 0.0
 ## The merge waiting for the player's choices (VaultMerge.plan), or empty.
 var pending := {}
 var _dialog: Node
@@ -104,13 +108,25 @@ func _process(delta: float) -> void:
 	if _wait > 0.0 or _busy or not pending.is_empty():
 		return
 	_wait = CHECK_SECONDS
+	_poll += CHECK_SECONDS
 	if not _ready_to_send:
 		_pull()
 	elif _hash(SavePaths.characters()) != _synced.roster or _hash(SavePaths.account()) != _synced.chest:
 		_send()
+	elif _poll >= POLL_SECONDS:
+		_pull()
+
+
+## Asks the server now whether it holds a newer copy (the player came back
+## from a dungeon run, which the server paid).
+func refresh() -> void:
+	if signed_in and _client != null and not _busy and pending.is_empty():
+		_wait = CHECK_SECONDS
+		_pull()
 
 
 func _pull() -> void:
+	_poll = 0.0
 	_busy = true
 	_client.request({"op": "vault_get", "token": token}, _on_pull)
 

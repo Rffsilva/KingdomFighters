@@ -30,8 +30,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
 - [ ] **Account pages' leftovers**: email confirmation by a link (the change password page, the owner's Enable and hand over, and the per-address sign-in lock are built 2026-10-25). (added 2026-10-25)
   **Status:** blocked · **Size:** S · **Waiting for:** Going live (a mailer, Brevo, to send the link)
-- [ ] **Phases 3 to 6**: the authoritative courtyard sim, dungeon runs on the server (dormant enemies, XP and the end chest's rolls decided there, and then the server, not the device, says which levels and loot a character has), backups and regions. (Characters and the chest held by the server are built, 2026-10-25: storage, not yet authority.) (added 2026-10-25)
-  **Status:** blocked · **Size:** L · **Waiting for:** Going live
+- [ ] **Phase 3 and the vault check**: the authoritative courtyard sim (replicas become real fighters), and the server checking what a client puts in `vault_put` so levels, XP and loot can only come from the server's grants. (Dungeon runs on the server are built, 2026-10-25: a referee follows the party and pays XP, gold and the chest; backups and regions are not needed for now, Ricardo.) (added 2026-10-25)
+  **Status:** ready · **Size:** L · **Waiting for:** nothing (the referee needs a server release first)
 
 ## Progression and the Trainer (see [design/progression.md](design/progression.md#the-trainer-built-2026-10-25))
 - [x] **The Trainer** (built 2026-10-25): an NPC at his own rack in the courtyard where levels are picked (stat points, Skill offers) and **Reset points** respends every stat point for free; Skills are never reset. See [design/progression.md](design/progression.md#the-trainer-built-2026-10-25).

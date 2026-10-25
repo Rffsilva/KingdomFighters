@@ -70,7 +70,7 @@ jobs:
 
       - name: Test the server code
         run: |
-          for t in tests/test_game_server.gd tests/test_ws_echo.gd tests/test_online_world.gd tests/test_rollback.gd tests/test_accounts.gd tests/test_kingdom_server.gd tests/test_kingdoms_screen.gd tests/test_online_kingdoms.gd tests/test_vault.gd tests/test_vault_sync.gd tests/test_vault_merge.gd tests/test_dungeon_session.gd tests/test_dungeon_room.gd tests/test_dungeon_gate_server.gd; do
+          for t in tests/test_game_server.gd tests/test_ws_echo.gd tests/test_online_world.gd tests/test_rollback.gd tests/test_accounts.gd tests/test_kingdom_server.gd tests/test_kingdoms_screen.gd tests/test_online_kingdoms.gd tests/test_vault.gd tests/test_vault_sync.gd tests/test_vault_merge.gd tests/test_dungeon_referee.gd tests/test_dungeon_gate_server.gd; do
             echo "== $t"
             ~/godot/godot --headless --path . --script "res://$t"
           done

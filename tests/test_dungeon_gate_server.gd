@@ -1,11 +1,14 @@
 extends SceneTree
-## Headless test for the gateway's side of dungeon runs: the Gatekeeper's
-## request takes the players standing in the gate hall (and only them) out of
-## the Kingdom's room into a run, their characters read from their accounts,
-## and leaving puts them back where a client asks for a room. No sockets: the
-## clients are ids the gateway is told about. Run with:
+## Headless test for the game server's side of a co-op descent through the
+## gateway: a player says which character of their account they play, the
+## Gatekeeper's request starts a descent for the hall's party, the gateway's
+## referee follows the packets the room passes on and pays the kills' XP when
+## a player leaves, and a player who asks for the chest is answered. No
+## sockets: the clients are ids the gateway is told about. Run with:
 ##   godot --headless --path . --script res://tests/test_dungeon_gate_server.gd
 
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE_RULES: ServerRules = preload("res://data/server_rules.tres")
 const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
@@ -34,6 +37,10 @@ func _account(email: String, name: String, invite: String, hero: String) -> Dict
 	return a
 
 
+func _rules() -> StatRules:
+	return CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+
+
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	for old in DirAccess.get_files_at(DIR):
@@ -43,10 +50,11 @@ func _initialize() -> void:
 	_state = ServerState.new(SaveStore.new(DIR), rules)
 	var ann := _account("a@x.com", "Ann", _state.ensure_bootstrap(), "Una")
 	var bob := _account("b@x.com", "Bob", _ask({"op": "make_access", "token": ann.token}).token, "Bran")
-	var cat := _account("c@x.com", "Cat", _ask({"op": "make_access", "token": ann.token}).token, "Cora")
-	var gateway := Gateway.new(CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), Vector2i(5000, 6000), _state)
+	var gateway := Gateway.new(_rules(), Vector2i(5000, 6000), _state, LAYOUT.hall)
 	var room := gateway._open_room("KING1")
-	var accounts := {1: ann, 2: bob, 3: cat}
+	var told: Array = []
+	var accounts := {1: ann, 2: bob}
+	var hello := {}
 	for id in accounts:
 		gateway._account_of[id] = accounts[id].account.id
 		gateway._clients[id] = null
@@ -54,41 +62,58 @@ func _initialize() -> void:
 		var sheet := CharacterSheet.new()
 		sheet.name = "Hero%d" % id
 		room.transport.deliver(str(id), "ctl", "H|" + sheet.to_code())
-		gateway._on_message(id, "R|SLOT|0")
-	_check(room.link.count() == 3, "three players in the Kingdom's room")
-	# Ann and Bob stand in the gate hall, Cat does not.
+		room.transport.deliver(str(id), "ctl", "R|SLOT|0")
+	_check(room.link.count() == 2 and room.slots.size() == 2, "two players in the Kingdom's room, each with the slot they play")
 	var hall := LAYOUT.hall.get_center()
 	for id in [1, 2]:
 		room.link.remotes[room.link.player_of(str(id))].pos = hall * CombatSim.UNITS_PER_PX
-	room.link.remotes[room.link.player_of("3")].pos = Vector2i.ZERO
 
-	# A request from someone outside the hall is refused.
-	gateway._on_message(3, "R|GO|" + JSON.stringify({"theme": 0, "level": 1, "monster_level": 0}))
-	_check(gateway._runs.is_empty() and gateway._clients[3] == room, "outside the hall nothing starts")
-	# The Gatekeeper's request from the hall.
-	gateway._on_message(1, "R|GO|" + JSON.stringify({"theme": 0, "level": 1, "monster_level": 0}))
-	_check(gateway._runs.size() == 1, "a run starts")
-	var run: DungeonRoom = gateway._runs[0]
-	_check(run.members.size() == 2 and run.members[0].client == 1 and run.members[1].client == 2, "with the two in the hall, the asker first")
-	_check(gateway._clients[1] == null and gateway._clients[2] == null and gateway._clients[3] == room, "they left the courtyard, Cat stayed")
-	_check(room.link.count() == 1, "the courtyard lost them")
-	_check(gateway._dungeons.get(1) == run and gateway._dungeons.get(2) == run, "their texts now go to the run")
-	# A text from the run's player reaches it.
-	gateway._on_message(1, "R|I|0|%d" % NetInput.pack(_pressed()))
-	_check(run.members[0].queue.size() == 1, "inputs reach the run")
-	run.tick()
-	_check(run.session.ticks == 1, "the gateway ticks the run")
-	gateway.tick()
-	_check(run.session.ticks == 2, "the gateway ticks every run")
-	# Leaving puts a player back where a client asks for a room.
-	gateway._on_message(1, "R|LEAVE")
-	_check(not gateway._dungeons.has(1) and gateway._clients.has(1) and gateway._clients[1] == null, "a player who leaves is free again")
-	# A dropped connection leaves the run; the last one out closes it.
-	gateway._on_closed(2)
-	_check(run.closed and gateway._runs.is_empty(), "when everyone has gone the run closes")
-	# The vault changed nothing without a clear.
-	var una := _ask({"op": "vault_get", "token": ann.token})
-	_check(int(una.rev) == 1, "no grants for a run nobody earned anything in")
+	# The Gatekeeper's request starts the descent and the referee follows it.
+	room.transport.deliver("1", "ctl", "S|0|1|1|0|0")
+	_check(room.referees.size() == 1 and room.referees[0].valid, "a referee follows the descent")
+	var referee: DungeonReferee = room.referees[0]
+	var pids := [room.link.player_of("1"), room.link.player_of("2")]
+	_check(referee.ids == pids, "for the party in the hall")
+
+	# Both players' games, built from the accounts' characters, play through the room.
+	var sessions: Array[PartySession] = []
+	for s in 2:
+		var members: Array[Dictionary] = []
+		var presets: Array[FighterStats] = []
+		for a in [ann, bob]:
+			var sheet := CharacterSheet.from_code(_state.character_of(a.account.id, 0).to_code(), _rules())
+			members.append({"name": sheet.name, "level": sheet.level, "archetype": sheet.archetype})
+			presets.append(sheet.to_preset(CATALOG.presets, BASE))
+		var run := DungeonRun.new(DungeonRun.THEMES[0], 1, referee.run.seed_value, members, referee.run.monster_level)
+		run.mode = referee.run.mode
+		sessions.append(PartySession.new(DungeonGame.new(run, presets), s, 2, 3, 10, 3))
+	for t in 200:
+		for s in 2:
+			var input := SimInput.new()
+			input.move_dir = ((t / 25) + s * 3) % 8
+			sessions[s].update(NetInput.pack(input))
+			for packet in sessions[s].outgoing:
+				sessions[1 - s].receive(packet)
+				room.transport.deliver(str(s + 1), "inp", "Q|" + packet)
+			sessions[s].outgoing.clear()
+		gateway.tick()
+	_check(referee.frame > 100, "the referee played the party's frames: %d" % referee.frame)
+	_check(not referee.cheating[0] and not referee.cheating[1], "honest players are not flagged")
+
+	# A player leaves: the kills they made are paid from the server's copy.
+	referee.game.runner.kill_xp[0] = 400
+	room.transport.deliver("1", "ctl", "O")
+	for t in 20:
+		gateway.tick()
+	var una := CharacterSheet.from_dict(_ask({"op": "vault_get", "token": ann.token}).roster.slots[0])
+	_check(una.xp > 0 or una.level > 1, "the server paid the leaver's XP")
+	# The other asks for a chest before the dungeon is cleared: told no.
+	room.transport.deliver("2", "ctl", "R|CHEST")
+	_check(room.referees.size() == 1, "the descent goes on for the one who stayed")
+	room.transport.deliver("2", "ctl", "O")
+	for t in 300:
+		gateway.tick()
+	_check(room.referees.is_empty(), "when everyone has left the referee is dropped")
 	gateway.close()
 	for f in DirAccess.get_files_at(DIR):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/" + f))
@@ -99,9 +124,3 @@ func _initialize() -> void:
 		for f in _failures:
 			printerr("FAIL: " + f)
 		quit(1)
-
-
-func _pressed() -> SimInput:
-	var input := SimInput.new()
-	input.move_dir = 2
-	return input

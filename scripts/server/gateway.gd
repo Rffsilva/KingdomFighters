@@ -15,13 +15,6 @@ extends RefCounted
 ## a kick or a deleted Kingdom drops the player from the room. Without one
 ## (tests, local play) anyone may create or join a room by its code.
 ##
-## Dungeon runs (docs/design/server.md): a client in a Kingdom's room says which
-## of its account's characters it plays ("R|SLOT|n") and the Gatekeeper's
-## choice ("R|GO|json", the dungeon, its level and the monsters'); the server
-## takes everyone standing in the gate hall into a `DungeonRoom` (their
-## characters read from their accounts' vaults), which talks to them with "R|"
-## texts until they go back to the courtyard.
-##
 ## Call `poll()` every frame and `tick()` once per physics tick (60 a second).
 
 ## Rooms the server holds at once.
@@ -34,9 +27,6 @@ const GREETING_TICKS := 600
 const REFUSAL_TICKS := 6
 ## Requests one connection may make before it enters a room.
 const MAX_REQUESTS := 20
-## Dungeon runs the server plays at once.
-const MAX_DUNGEONS := 20
-const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 
 signal room_opened(code: String)
 signal room_closed(code: String)
@@ -72,6 +62,11 @@ class Room:
 	var empty_ticks := 0
 	## A Kingdom's room (its code is the Kingdom's), else an anonymous one.
 	var kingdom := false
+	## Player id -> the character slot of their account they play.
+	var slots := {}
+	## The descents under way, each followed by a referee; player id -> its referee.
+	var referees: Array[DungeonReferee] = []
+	var referee_of := {}
 
 
 var ws := WsServer.new()
@@ -92,11 +87,6 @@ var _requests := {}
 var _account_of := {}
 ## Refused client id -> ticks left before it is dropped.
 var _refused := {}
-## Client id -> the character slot it says it plays.
-var _slot_of := {}
-## Client id -> the dungeon run it is in; and the runs.
-var _dungeons := {}
-var _runs: Array[DungeonRoom] = []
 
 
 func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null, hall_rect := Rect2i()) -> void:
@@ -122,11 +112,13 @@ func poll() -> void:
 
 
 func tick() -> void:
-	for run in _runs.duplicate():
-		run.tick()
 	for code in rooms.keys():
 		var room: Room = rooms[code]
 		room.link.tick_room()
+		for referee in room.referees.duplicate():
+			referee.tick()
+			if referee.done():
+				room.referees.erase(referee)
 		if room.link.count() == 0:
 			room.empty_ticks += 1
 			if room.empty_ticks > EMPTY_ROOM_TICKS:
@@ -153,8 +145,6 @@ func players() -> int:
 
 
 func close() -> void:
-	for run in _runs.duplicate():
-		run.close()
 	for room in rooms.values().duplicate():
 		_close_room(room)
 	ws.close()
@@ -171,11 +161,6 @@ func _on_closed(id: int) -> void:
 	_refused.erase(id)
 	_requests.erase(id)
 	_account_of.erase(id)
-	_slot_of.erase(id)
-	if _dungeons.has(id):
-		var run: DungeonRoom = _dungeons[id]
-		_dungeons.erase(id)
-		run.disconnected(id)
 	var room: Room = _clients.get(id)
 	_clients.erase(id)
 	if room != null and rooms.has(room.code):
@@ -186,9 +171,6 @@ func _on_message(id: int, text: String) -> void:
 	if not _clients.has(id):
 		return
 	var room: Room = _clients[id]
-	if text.begins_with("R|"):
-		_run_text(id, text.substr(2))
-		return
 	if room != null:
 		if text.length() > 1:
 			room.transport.deliver(str(id), "ctl" if text[0] == "c" else "inp", text.substr(1))
@@ -214,89 +196,6 @@ func _on_message(id: int, text: String) -> void:
 				_enter(id, rooms[code])
 			else:
 				_refuse(id, "No server with that code.")
-
-
-## An "R|" text: during a run it is the run's, else the courtyard's lobby
-## talk about dungeons.
-func _run_text(id: int, text: String) -> void:
-	if _dungeons.has(id):
-		_dungeons[id].handle(id, text)
-		return
-	var parts := text.split("|", true, 1)
-	match parts[0]:
-		"SLOT":
-			if parts.size() > 1 and _account_of.has(id):
-				_slot_of[id] = int(parts[1])
-		"GO":
-			_descend(id, parts[1] if parts.size() > 1 else "")
-
-
-## The Gatekeeper's request: a run for everyone in the gate hall whose
-## character the vault holds.
-func _descend(id: int, json: String) -> void:
-	var room: Room = _clients.get(id)
-	var parsed := JSON.new()
-	if state == null or room == null or not room.kingdom or parsed.parse(json) != OK or not parsed.data is Dictionary:
-		return
-	var ask: Dictionary = parsed.data
-	var theme_index := int(ask.get("theme", 0))
-	if _runs.size() >= MAX_DUNGEONS:
-		ws.send(id, "R|NO|The game server is running as many dungeons as it can. Try again soon.")
-		return
-	if theme_index < 0 or theme_index >= DungeonRun.THEMES.size():
-		return
-	var party: Array[Dictionary] = []
-	var at_hall := _in_hall(room, id)
-	if not at_hall or not _slot_of.has(id):
-		ws.send(id, "R|NO|Stand in the gate hall to go down.")
-		return
-	var ids := [id]
-	for other in _clients.keys():
-		if other != id and _clients[other] == room and _in_hall(room, other):
-			ids.append(other)
-	var members: Array[Dictionary] = []
-	for cid in ids:
-		if party.size() >= DungeonRun.MAX_PARTY:
-			break
-		var account: int = _account_of.get(cid, 0)
-		var sheet := state.character_of(account, int(_slot_of.get(cid, -1))) if account > 0 else null
-		if sheet == null:
-			if cid == id:
-				ws.send(id, "R|NO|That character is not on your account.")
-				return
-			continue
-		party.append({"client": cid, "account": account, "slot": _slot_of[cid], "sheet": sheet})
-		members.append({"name": sheet.name, "level": sheet.level})
-	var top := DungeonRun.max_level()
-	var monsters := clampi(int(ask.get("monster_level", 0)), 0, top)
-	var run := DungeonRun.new(DungeonRun.THEMES[theme_index], clampi(int(ask.get("level", 1)), 1, DungeonRun.THEMES[theme_index].levels.size()),
-			DungeonRun.random_seed(), members, monsters)
-	for cid in ids:
-		if _clients.get(cid) == room and cid in party.map(func(p): return p.client):
-			room.transport.peer_left.emit(str(cid))
-			_clients[cid] = null
-	var dungeon := DungeonRoom.new(state, run, party, func(client: int, text: String): ws.send(client, text))
-	_runs.append(dungeon)
-	for p in party:
-		_dungeons[p.client] = dungeon
-	dungeon.released.connect(_back_to_greeting)
-	dungeon.finished.connect(func(): _runs.erase(dungeon))
-
-
-## True when client `id` stands in the gate hall of `room`.
-func _in_hall(room: Room, id: int) -> bool:
-	var player := room.link.player_of(str(id))
-	var remote: WorldLink.Remote = room.link.remotes.get(player)
-	return remote != null and LAYOUT.in_hall(remote.pos / CombatSim.UNITS_PER_PX)
-
-
-## A player is out of the run: back to where a client asks for a room.
-func _back_to_greeting(id: int) -> void:
-	_dungeons.erase(id)
-	if _clients.has(id):
-		_clients[id] = null
-		_waiting[id] = 0
-		_requests[id] = 0
 
 
 ## An account request before the room: "enter" is the gateway's, the rest is
@@ -348,9 +247,55 @@ func _open_room(code := "") -> Room:
 	room.link = WorldLink.new(room.transport, true, null, stat_rules)
 	room.link.spawn = spawn
 	room.link.hall = hall
+	if room.kingdom:
+		room.link.server_asked.connect(func(id: int, text: String): _room_asked(room, id, text))
+		room.link.descent_started.connect(func(setup: Dictionary, ids: Array): _room_descent(room, setup, ids))
+		room.link.descent_relayed.connect(func(from: int, packet: String): _room_relayed(room, from, packet))
+		room.link.descent_left.connect(func(id: int, last: int): _room_left(room, id, last))
 	rooms[room.code] = room
 	room_opened.emit(room.code)
 	return room
+
+
+## A player wrote to the server itself: the character slot of their account
+## they play ("SLOT|n"), or a request to their descent's referee ("CHEST").
+func _room_asked(room: Room, id: int, text: String) -> void:
+	var parts := text.split("|")
+	match parts[0]:
+		"SLOT":
+			if parts.size() > 1:
+				room.slots[id] = int(parts[1])
+		"CHEST":
+			if room.referee_of.has(id):
+				room.referee_of[id].chest(id)
+
+
+## A descent started in the room: the server's referee follows it, with the
+## characters in the players' accounts.
+func _room_descent(room: Room, setup: Dictionary, ids: Array) -> void:
+	var players: Array[Dictionary] = []
+	for id in ids:
+		players.append({"account": int(_account_of.get(int(room.link.peer_of(id)), 0)) if room.link.peer_of(id) != "" else 0,
+			"slot": int(room.slots.get(id, -1))})
+	var referee := DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text))
+	if not referee.valid:
+		return
+	room.referees.append(referee)
+	for id in ids:
+		room.referee_of[id] = referee
+
+
+func _room_relayed(room: Room, from: int, packet: String) -> void:
+	if room.referee_of.has(from):
+		room.referee_of[from].receive(from, packet)
+
+
+func _room_left(room: Room, id: int, last: int) -> void:
+	var referee: DungeonReferee = room.referee_of.get(id)
+	if referee == null:
+		return
+	referee.left(id, last)
+	room.referee_of.erase(id)
 
 
 func _enter(id: int, room: Room) -> void:

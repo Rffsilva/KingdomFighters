@@ -75,6 +75,14 @@ signal descent_started(setup: Dictionary, ids: Array)
 signal descent_refused(reason: String)
 ## Another player's packet of the descent this player is in.
 signal descent_packet(packet: String)
+## Host (the game server): a packet of a descent passed through, from player
+## `from`; the server's referee follows the party's game from these.
+signal descent_relayed(from: int, packet: String)
+## Host: a guest wrote to the server itself ("R|..." texts, what the room's
+## referee takes; the text after "R|").
+signal server_asked(id: int, text: String)
+## Guest: the server wrote to this player ("R|..." texts; the text after "R|").
+signal server_said(text: String)
 ## A player left the dungeon: their inputs end at frame `last`.
 signal descent_left(id: int, last: int)
 
@@ -270,6 +278,20 @@ func request_descent(theme: int, level: int, monster_level: int, mode: int, dail
 		transport.send("", "ctl", "S|%d|%d|%d|%d|%d" % [theme, level, monster_level, mode, 1 if daily else 0])
 
 
+## Guest: writes to the game server itself (the referee of the descent, the
+## character slot played): the host reads it as `server_asked`.
+func ask_server(text: String) -> void:
+	if not _over and not is_host and my_id >= 0:
+		transport.send("", "ctl", "R|" + text)
+
+
+## Host: writes to player `id` as the server (`server_said` there).
+func tell(id: int, text: String) -> void:
+	var peer := _peer_of(id)
+	if peer != "":
+		transport.send(peer, "ctl", "R|" + text)
+
+
 ## A packet of this player's descent, for the others of the party.
 func send_descent_packet(packet: String) -> void:
 	if _over or not delving.has(my_id):
@@ -460,6 +482,8 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 				"mode": int(f[4]), "daily": f[5] == "1"})
 	elif channel == "ctl" and text == "O":
 		_leave_descent(id)
+	elif channel == "ctl" and text.begins_with("R|"):
+		server_asked.emit(id, text.substr(2))
 	elif channel == "inp" and text.begins_with("Q|"):
 		_relay_descent(id, text)
 	elif channel == "ctl" and text.begins_with("E|"):
@@ -495,6 +519,8 @@ func _guest_gets(channel: String, text: String) -> void:
 		return
 	var parts := text.split("|", true, 5)
 	match parts[0]:
+		"R":
+			server_said.emit(text.substr(2))
 		"M":
 			if parts.size() >= 3:
 				marks = [int(parts[1]), int(parts[2])]
@@ -616,6 +642,11 @@ func _on_peer_joined(peer: String) -> void:
 func _on_peer_left(peer: String) -> void:
 	_waiting.erase(peer)
 	_drop(peer)
+
+
+## Host: the transport peer of player `id`, or "".
+func peer_of(id: int) -> String:
+	return _peer_of(id)
 
 
 ## Host: the player id of a transport peer, or -1.
@@ -792,6 +823,7 @@ func _relay_descent(from: int, text: String) -> void:
 	if parts.size() >= 7:
 		_frames[from] = maxi(_frames.get(from, 0),
 			int(parts[1]) + (0 if parts[6] == "" else parts[6].count(",") + 1))
+	descent_relayed.emit(from, text.substr(2))
 	for id in _parties[from]:
 		if id == from or not delving.has(id):
 			continue
