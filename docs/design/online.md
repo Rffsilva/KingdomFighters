@@ -60,6 +60,9 @@ Not rollback: nobody simulates anyone else's character for real, and a player's 
 - **Replicas are harmless**: they hit nothing, can't be hit, and nobody's attack locks onto them (they still stand in each other's way). Each player's **pen and dummy are their own**: you see a friend swing in the pen, at a dummy of their own screen. Sparring against each other is Versus.
 - A player's own sim is replaced when the chest closes (`start`), so the replicas are put back where they were (`OnlineWorld.set_sim`). `CombatSim.remove_fighter` takes a leaver out and fixes the indexes the sim stores.
 
+## On the game server (2026-10-25)
+When the page has the game server's address (`?kf_server=`), Online mode uses it instead of a browser host: the server plays the host of every room, so a room survives anyone leaving and there are no NAT problems. The protocol on top is the same. See [server.md](server.md#phase-1-the-server-hosts-online-rooms-built-2026-10-25).
+
 ## Limits (Proposed, not asked)
 - 8 players per server (`WorldLink.MAX_PLAYERS`); a ninth is told the server is full.
 - No host migration: the host leaving ends the room.

@@ -1,11 +1,11 @@
 # Server-hosted Kingdoms
 
-Online Kingdoms move from "the host's browser is the server" (see [online.md](online.md#online-mode)) to **servers that run on their own**, with accounts and saves in a database. This page holds what the user decided (2026-10-25), the architecture and the plan. Status: **phase 0 built** (the measurements and the server skeleton); nothing else yet.
+Online Kingdoms move from "the host's browser is the server" (see [online.md](online.md#online-mode)) to **servers that run on their own**, with accounts and saves in a database. This page holds what the user decided (2026-10-25), the architecture and the plan. Status: **phase 0 and phase 1 built** (the measurements and the server skeleton; the server hosts Online rooms). No hosted server yet, so the game still uses the browser-hosted rooms until an address is set.
 
 ## What the user decided (2026-10-25)
 - **Kingdoms live on a server that any player can connect to.** A player can **create a Kingdom** and **invite people** to it. The Online page lists **your servers**: join one or create a new one. After joining, you **pick the character** that joins.
 - **Roles**: every member is a **Kingdom admin** or a **player**. Admins invite players and kick them out; players can't. (_Proposed_: whoever creates a Kingdom is its first admin, an admin can make others admins, and a Kingdom always has at least one admin.)
-- **Accounts**: **Discord** login for now, **by invitation only** (no open sign-up yet).
+- **Accounts**: **Discord** login for now, **by invitation only** (no open sign-up yet). Friends are invited through the user's Discord, and for now that is the only way to have an account (2026-10-25).
 - **Start fresh**: local characters and chest are not imported.
 - **Hosting**: free if possible, up to about **$10 a month** for now; **EU** first, more regions later.
 - **Authority**: server-authoritative, as proposed below.
@@ -20,7 +20,7 @@ Online Kingdoms move from "the host's browser is the server" (see [online.md](on
 
 ## Phase plan
 0. **Spike** (built, below).
-1. Dedicated host for the courtyard: a `WsHubTransport` and the server playing `WorldLink`'s host role; Kingdom rooms with codes; no browser host.
+1. **Dedicated host for the courtyard** (built, below): `WsHubTransport`, `Gateway`, and `WorldLink` in dedicated mode; rooms with codes; no browser host.
 2. Accounts and saves: Discord login (invite list), Kingdoms with members and roles (admin invites and kicks), characters and the account chest in the database, the server stops accepting a client-declared character.
 3. Authoritative courtyard sim (clients send inputs, replicas become real fighters).
 4. Dungeon runs on the server (seed, instance, chest rolls, rewards, replays).
@@ -46,13 +46,21 @@ A 60 Hz tick has 16.7 ms. Reading:
 - **The sim has no teams**: `nearest_opponent` picks the nearest non-KO fighter, so enemies target each other as well as players. A dungeon needs a team or faction (enemies never attack enemies) before it can be played.
 - A WebSocket server in the Linux export works (`WsServer`, `tests/test_ws_echo.gd`; `tools/ws_ping.gd` measures round trips to a running server: about 7 ms median on loopback, which is mostly the 60 fps polling of both ends).
 
-## Built so far
+## Phase 1: the server hosts Online rooms (built 2026-10-25)
+- **One WebSocket per player** to the server. The first text asks for a room: `G|CREATE` (the server makes a 5-letter code) or `G|JOIN|CODE`; the answer is `G|OK|CODE` or `G|ERR|why` (a refused connection is kept open a few ticks so the answer arrives). From then on a text is `c` (reliable channel) or `i` (unordered channel) followed by the same message `WorldLink` always used, so **the courtyard, the marks, the duels and the stands work unchanged**. A WebSocket is one ordered stream, so both channels share it.
+- **`WorldLink` in dedicated mode** (`character` null): the server is the host with **no player 0**: it passes on everybody's state, decides marks and duels, drops quiet players, and calls `tick_room()` every tick. Every player, the creator too, is a guest with an id from 1.
+- **`Gateway`** (`scripts/server/gateway.gd`) holds the rooms (up to `MAX_ROOMS`, 100) and ticks them at 60 Hz from `server_main.gd` (`mode=rooms`, the default); a room that stays empty for 30 seconds closes; a connection that asks for nothing for 10 seconds is dropped.
+- **Client**: `WsHubTransport` (`scripts/net/ws_hub_transport.gd`) is a `HubTransport`, so `WorldLink` and the courtyard don't change. `ServerEndpoint` decides which transport Online mode uses: the server's when its address is known (`?kf_server=wss://host` on the page, `--server=ws://host:port` in a desktop build, or `ServerEndpoint.DEFAULT_URL` once there is a hosted server), else the browsers hosting each other over PeerJS as before. The invite link keeps `?kf_server=`.
+- **What it changes**: no NAT or TURN problems, a room survives any player leaving (no "the host left"), and desktop builds can play Online too. **What it doesn't yet**: the client still sends its own character (`H|code`, `U|code`) and its own position: accounts, saved characters and the authoritative sim are phases 2 and 3. There are no Kingdoms (members, admins) yet either: a room is a code that anyone with it can join.
+- Tests: `tests/test_game_server.gd` (real WebSockets on loopback: create, join, unknown code, seeing each other, walking passed on, a duel, leaving, an empty room closing). `tools/room_probe.gd` checks a running server end to end (`-- url=ws://127.0.0.1:8080`); it passed against the exported Linux server.
+
+## Built so far (phase 0)
 - `scripts/server/ws_server.gd` (`WsServer`): a WebSocket server over `TCPServer` and `WebSocketPeer.accept_stream`, ids per client, text messages.
 - `scripts/server/server_main.gd`, `scenes/server_main.tscn`: the server's entry (the main scene of the "dedicated_server" feature in `project.godot`): `mode=echo` (default) or `mode=bench`, `port=`.
 - Export preset **Linux Server** (`export_presets.cfg`, output `build/server/kf-server.x86_64`, about 109 MB for now: the data and audio come along; slimming it is for later).
 - `tools/server_bench.gd` / `tools/server_bench.tscn`, `tools/ws_ping.gd`, `tests/test_ws_echo.gd`.
 
-Run: `godot --headless --path . --export-release "Linux Server" build/server/kf-server.x86_64` (needs the Linux x86_64 export template), then `./build/server/kf-server.x86_64 --headless -- mode=echo port=8080`. The release template ignores `--script` and scene paths, so the benchmark runs as `-- mode=bench ticks=1800 swarm=1` (also `level=`, `party=`, `rooms=`, `walls=`, `enemies=`). In the editor binary: `godot --headless --path . res://tools/server_bench.tscn -- ticks=900`.
+Run: `godot --headless --path . --export-release "Linux Server" build/server/kf-server.x86_64` (needs the Linux x86_64 export template), then `./build/server/kf-server.x86_64 --headless -- port=8080` (`mode=rooms` is the default; `mode=echo` is the echo server). The release template ignores `--script` and scene paths, so the benchmark runs as `-- mode=bench ticks=1800 swarm=1` (also `level=`, `party=`, `rooms=`, `walls=`, `enemies=`). In the editor binary: `godot --headless --path . res://tools/server_bench.tscn -- ticks=900`.
 
 ## Open
 - Which host: Fly.io (shared CPU, EU region) fits the budget; check its current pricing and free allowance before committing. The sim wants a dedicated core for dungeon rooms.
