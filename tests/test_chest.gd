@@ -1,0 +1,307 @@
+extends SceneTree
+## Headless tests for the end chest's rolls and the account chest
+## (docs/design/loot-drops.md). Run with:
+##   godot --headless --path . --script res://tests/test_chest.gd
+
+const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
+const EASY := ChestConfig.Difficulty.EASY
+const MEDIUM := ChestConfig.Difficulty.MEDIUM
+const HARDCORE := ChestConfig.Difficulty.HARDCORE
+const SAMPLES := 2000
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_test_baseline_numbers()
+	_test_roll_counts_by_difficulty()
+	_test_gold_lump()
+	_test_rolls_are_deterministic()
+	_test_slot_and_seed_change_the_roll()
+	_test_tier_follows_the_dungeon_level()
+	_test_tier_odds_match_the_table()
+	_test_rarity_odds_and_hardcore_shift()
+	_test_weapon_and_armor_split()
+	_test_every_armor_slot_drops()
+	_test_own_archetype_piece_is_guaranteed()
+	_test_unknown_archetype_falls_back_to_anyone()
+	_test_jewel_odds_by_level()
+	_test_boss_room_bonus()
+	_test_missing_tier_falls_back_to_the_nearest()
+	_test_empty_pool_drops_no_gear()
+	_test_account_chest_stores_and_stacks()
+	_test_overflow_becomes_gold()
+	_test_nearly_full_warning()
+	if _failures.is_empty():
+		print("test_chest: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: ", f)
+		quit(1)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _roll(level: int, difficulty := EASY, seed_value := 1, slot := 0, boss := false, archetype := &"barbarian") -> ChestLoot:
+	return ChestRoller.roll(CONFIG, POOL, level, difficulty, archetype, seed_value, slot, boss)
+
+
+func _same(a: Array, b: Array) -> bool:
+	return a.size() == b.size() and str(a) == str(b)
+
+
+func _sum(a: Array) -> int:
+	var total := 0
+	for v in a:
+		total += v
+	return total
+
+
+## A pool with two archetypes sharing the barbarian's gear, to tell whose a piece is.
+func _two_archetype_pool() -> GearPool:
+	var pool := GearPool.new()
+	for id in [&"barbarian", &"wizard"]:
+		var e := GearPoolEntry.new()
+		e.archetype = id
+		e.weapons = POOL.entries[0].weapons
+		e.armor = POOL.entries[0].armor
+		pool.entries.append(e)
+	return pool
+
+
+func _test_baseline_numbers() -> void:
+	_check(CONFIG.gear_rolls == 3 and CONFIG.jewel_rolls == 2 and CONFIG.gem_rolls == 1, "3 gear, 2 jewel, 1 gem")
+	_check(_same(CONFIG.tier_row(1), [75, 25, 0, 0]), "level 1 tier odds")
+	_check(_same(CONFIG.tier_row(4), [0, 15, 50, 35]), "level 4 tier odds")
+	_check(_same(CONFIG.tier_row(9), CONFIG.tier_row(4)), "a deeper level uses the last row")
+	_check(CONFIG.account_capacity == 60, "the account chest holds 60 pieces")
+	for e in POOL.entries:
+		for w in e.weapons:
+			_check(w.tier >= 1 and w.tier <= 4, "%s has a tier" % w.id)
+		for a in e.armor:
+			_check(a.tier >= 1 and a.tier <= 4, "%s has a tier" % a.id)
+
+
+func _test_roll_counts_by_difficulty() -> void:
+	var easy := _roll(1, EASY)
+	var medium := _roll(1, MEDIUM)
+	var hard := _roll(1, HARDCORE)
+	_check(easy.gear.size() == 3 and _sum(easy.jewels) == 2 and _sum(easy.gems) == 1, "Easy: 3 gear, 2 jewels, 1 gem")
+	_check(medium.gear.size() == 4 and _sum(medium.jewels) == 3, "Medium: +1 gear, +1 jewel")
+	_check(hard.gear.size() == 5 and _sum(hard.jewels) == 4, "Hardcore: +2 gear, +2 jewels")
+	for level in [1, 2, 3, 4]:
+		_check(_roll(level).gear.size() == 3, "level %d still rolls 3 gear" % level)
+
+
+func _test_gold_lump() -> void:
+	_check(_roll(1).gold == 100, "level 1 lump is 100")
+	_check(_roll(3).gold == 300, "level 3 lump is 300")
+	_check(_roll(2, MEDIUM).gold == 300, "Medium gold x1.5")
+	_check(_roll(4, HARDCORE).gold == 800, "Hardcore gold x2")
+
+
+func _test_rolls_are_deterministic() -> void:
+	for seed_value in 20:
+		var a := _roll(3, MEDIUM, seed_value, 1)
+		var b := _roll(3, MEDIUM, seed_value, 1)
+		var same := _same(a.jewels, b.jewels) and _same(a.gems, b.gems) and a.gold == b.gold and a.gear.size() == b.gear.size()
+		for i in a.gear.size():
+			same = same and a.gear[i].item == b.gear[i].item and a.gear[i].rarity == b.gear[i].rarity
+		_check(same, "seed %d rolls the same twice" % seed_value)
+
+
+func _test_slot_and_seed_change_the_roll() -> void:
+	var different_slots := 0
+	var different_seeds := 0
+	for seed_value in 50:
+		var a := _roll(4, EASY, seed_value, 0)
+		var b := _roll(4, EASY, seed_value, 1)
+		var c := _roll(4, EASY, seed_value + 1, 0)
+		different_slots += 0 if _signature(a) == _signature(b) else 1
+		different_seeds += 0 if _signature(a) == _signature(c) else 1
+	_check(different_slots > 40, "players in one dungeon roll different chests (%d of 50)" % different_slots)
+	_check(different_seeds > 40, "another seed rolls another chest (%d of 50)" % different_seeds)
+
+
+func _signature(loot: ChestLoot) -> String:
+	var parts: Array[String] = []
+	for g in loot.gear:
+		parts.append("%s:%d" % [g.item.id, g.rarity])
+	return ",".join(parts) + str(loot.jewels) + str(loot.gems)
+
+
+func _test_tier_follows_the_dungeon_level() -> void:
+	for seed_value in 300:
+		for g in _roll(1, EASY, seed_value).gear:
+			_check(g.tier() <= 2, "level 1 never drops tier 3 or 4 (%s)" % g.item.id)
+		for g in _roll(2, EASY, seed_value).gear:
+			_check(g.tier() <= 3, "level 2 never drops tier 4")
+		for g in _roll(4, EASY, seed_value).gear:
+			_check(g.tier() >= 2, "level 4 never drops tier 1")
+
+
+func _tier_share(level: int, tier: int) -> int:
+	var hits := 0
+	var total := 0
+	for seed_value in SAMPLES:
+		for g in _roll(level, EASY, seed_value).gear:
+			total += 1
+			hits += 1 if g.tier() == tier else 0
+	return hits * 100 / total
+
+
+func _test_tier_odds_match_the_table() -> void:
+	for pair in [[1, 1, 75], [2, 2, 45], [3, 3, 45], [4, 4, 35]]:
+		var share := _tier_share(pair[0], pair[1])
+		_check(absi(share - pair[2]) <= 4, "level %d tier %d near %d%% (got %d)" % [pair[0], pair[1], pair[2], share])
+
+
+func _rarity_share(level: int, difficulty: int, rarity: int) -> int:
+	var hits := 0
+	var total := 0
+	for seed_value in SAMPLES:
+		for g in _roll(level, difficulty, seed_value).gear:
+			total += 1
+			hits += 1 if g.rarity == rarity else 0
+	return hits * 100 / total
+
+
+func _test_rarity_odds_and_hardcore_shift() -> void:
+	var rare := _rarity_share(4, EASY, 2)
+	_check(absi(rare - 23) <= 4, "level 4 Rare near 23%% (got %d)" % rare)
+	_check(_same(CONFIG.rarity_row(4, HARDCORE), [25, 42, 33]), "Hardcore moves 10 weight from Normal to Rare")
+	_check(_same(CONFIG.rarity_row(4, MEDIUM), CONFIG.rarity_row(4, EASY)), "Medium doesn't move rarity")
+	var hard := _rarity_share(1, HARDCORE, 2)
+	var easy := _rarity_share(1, EASY, 2)
+	_check(hard > easy + 5, "Hardcore finds more Rares (%d vs %d)" % [hard, easy])
+
+
+func _test_weapon_and_armor_split() -> void:
+	var weapons := 0
+	var total := 0
+	for seed_value in SAMPLES:
+		for g in _roll(3, EASY, seed_value).gear:
+			total += 1
+			weapons += 1 if g.item is WeaponData else 0
+	var share := weapons * 100 / total
+	_check(absi(share - 40) <= 4, "weapons near 40%% (got %d)" % share)
+
+
+func _test_every_armor_slot_drops() -> void:
+	var seen := {}
+	for seed_value in 200:
+		for g in _roll(3, EASY, seed_value).gear:
+			if g.item is ArmorData:
+				seen[g.item.slot] = true
+	_check(seen.size() == 4, "helm, gloves, chest and pants all drop")
+
+
+func _test_own_archetype_piece_is_guaranteed() -> void:
+	var pool := _two_archetype_pool()
+	var own_shares := 0
+	var total := 0
+	for seed_value in SAMPLES:
+		var loot := ChestRoller.roll(CONFIG, pool, 2, EASY, &"wizard", seed_value, 0)
+		var own := 0
+		for g in loot.gear:
+			total += 1
+			own += 1 if g.archetype == &"wizard" else 0
+		own_shares += own
+		_check(own >= 1, "seed %d: at least one own piece" % seed_value)
+	# 60% own + 40% of the 2 archetypes' draw = 80% before the guarantee.
+	var share := own_shares * 100 / total
+	_check(share >= 78 and share <= 88, "own archetype share (got %d)" % share)
+
+
+func _test_unknown_archetype_falls_back_to_anyone() -> void:
+	var loot := _roll(2, EASY, 5, 0, false, &"wizard")
+	_check(loot.gear.size() == 3, "an archetype with no gear still gets 3 pieces")
+	for g in loot.gear:
+		_check(g.archetype == &"barbarian", "from the archetypes that have gear")
+
+
+func _test_jewel_odds_by_level() -> void:
+	for seed_value in 200:
+		_check(_roll(1, EASY, seed_value).jewels[ChestLoot.Jewel.CHAOS] == 0, "no Chaos at level 1")
+		_check(_roll(2, EASY, seed_value).jewels[ChestLoot.Jewel.CHAOS] == 0, "no Chaos at level 2")
+	var chaos3 := 0
+	var chaos4 := 0
+	for seed_value in SAMPLES:
+		chaos3 += _roll(3, EASY, seed_value).jewels[ChestLoot.Jewel.CHAOS]
+		chaos4 += _roll(4, EASY, seed_value).jewels[ChestLoot.Jewel.CHAOS]
+	# Two jewel rolls a chest: 10% and 20% of 2 are 0.2 and 0.4 a chest.
+	_check(absi(chaos3 * 100 / SAMPLES - 20) <= 5, "level 3 Chaos about 0.2 a chest (got %d)" % (chaos3 * 100 / SAMPLES))
+	_check(absi(chaos4 * 100 / SAMPLES - 40) <= 6, "level 4 Chaos about 0.4 a chest (got %d)" % (chaos4 * 100 / SAMPLES))
+
+
+func _test_boss_room_bonus() -> void:
+	for seed_value in 100:
+		var plain := _roll(4, EASY, seed_value)
+		var boss := _roll(4, EASY, seed_value, 0, true)
+		_check(boss.gear.size() == plain.gear.size() + 2, "the boss room adds 2 gear rolls")
+		_check(_sum(boss.jewels) == _sum(plain.jewels) + 1, "and 1 jewel roll")
+		for i in range(plain.gear.size(), boss.gear.size()):
+			_check(boss.gear[i].rarity >= 1, "the bonus gear is at least Uncommon")
+
+
+func _test_missing_tier_falls_back_to_the_nearest() -> void:
+	var e := GearPoolEntry.new()
+	e.archetype = &"barbarian"
+	for w in POOL.entries[0].weapons:
+		if w.tier in [1, 2]:
+			e.weapons.append(w)
+	for a in POOL.entries[0].armor:
+		if a.tier in [1, 2]:
+			e.armor.append(a)
+	var pool := GearPool.new()
+	pool.entries.append(e)
+	for seed_value in 100:
+		for g in ChestRoller.roll(CONFIG, pool, 4, EASY, &"barbarian", seed_value, 0).gear:
+			_check(g.tier() == 2, "a level 4 chest with only tiers 1 and 2 gives the nearest, tier 2")
+
+
+func _test_empty_pool_drops_no_gear() -> void:
+	var loot := ChestRoller.roll(CONFIG, GearPool.new(), 3, EASY, &"barbarian", 1, 0)
+	_check(loot.gear.is_empty() and _sum(loot.jewels) == 2 and loot.gold == 300, "no pool, no gear; the rest still drops")
+
+
+func _test_account_chest_stores_and_stacks() -> void:
+	var chest := AccountChest.new()
+	var loot := _roll(3)
+	var result := chest.receive(loot, CONFIG)
+	_check(chest.pieces.size() == 3 and result["stored"].size() == 3 and result["sold"].is_empty(), "3 pieces stored")
+	_check(_same(chest.jewels, loot.jewels) and _same(chest.gems, loot.gems), "jewels and gems go in the pouch")
+	_check(chest.gold == 300 and result["gold"] == 300, "the lump is the wallet's")
+	chest.receive(loot, CONFIG)
+	_check(chest.jewels[0] == loot.jewels[0] * 2 and chest.gold == 600, "jewels and gold stack")
+
+
+func _test_overflow_becomes_gold() -> void:
+	var chest := AccountChest.new()
+	for i in 59:
+		chest.pieces.append(LootItem.new(POOL.entries[0].weapons[0], 0, &"barbarian"))
+	var loot := ChestLoot.new()
+	var tier4: WeaponData = POOL.entries[0].weapons.filter(func(w): return w.tier == 4)[0]
+	loot.gear.append(LootItem.new(tier4, 0, &"barbarian"))
+	loot.gear.append(LootItem.new(tier4, 2, &"barbarian"))
+	loot.gold = 100
+	var result := chest.receive(loot, CONFIG)
+	_check(chest.pieces.size() == 60 and result["stored"].size() == 1 and result["sold"].size() == 1, "one fits, one is sold")
+	_check(result["gold"] == 100 + 25 * 4 * 4, "a tier 4 Rare is sold for 400")
+	_check(CONFIG.sale_value(1, 0) == 25 and CONFIG.sale_value(2, 1) == 100 and CONFIG.sale_value(3, 2) == 300, "25 x tier x rarity")
+	var again := chest.receive(loot, CONFIG)
+	_check(again["stored"].is_empty() and again["sold"].size() == 2, "a full chest sells everything")
+	_check(_same(chest.jewels, [0, 0, 0]), "jewels never overflow")
+
+
+func _test_nearly_full_warning() -> void:
+	var chest := AccountChest.new()
+	_check(not chest.is_nearly_full(CONFIG), "an empty chest doesn't warn")
+	for i in 58:
+		chest.pieces.append(LootItem.new(POOL.entries[0].weapons[0], 0, &"barbarian"))
+	_check(chest.free_slots(CONFIG) == 2 and chest.is_nearly_full(CONFIG), "fewer than 3 free warns")

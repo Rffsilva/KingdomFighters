@@ -1,0 +1,113 @@
+class_name ChestConfig
+extends Resource
+## What the end chest holds (docs/design/loot-drops.md, decided 2026-10-25):
+## how many gear, jewel and gem rolls, the tier, rarity, jewel and gem odds by
+## dungeon level, what Medium and Hardcore add, the boss room bonus and the
+## account chest. Baselines, expected to be tuned: every number is here.
+## The odds are weights per row (rows are dungeon levels 1 to 4, the last row
+## serves any deeper level), so each row can add up to anything.
+
+enum Difficulty { EASY, MEDIUM, HARDCORE }
+
+const TIERS := 4
+const RARITIES := 3
+const JEWELS := 3
+const GEM_SIZES := 3
+
+@export_group("Rolls")
+## Gear, jewel and gem rolls of every chest on Easy.
+@export var gear_rolls := 3
+@export var jewel_rolls := 2
+@export var gem_rolls := 1
+
+@export_group("Gear")
+## A gear roll is a weapon this percent of the time, else an armor piece
+## (its slot drawn evenly).
+@export var weapon_percent := 40
+## A gear roll comes from the player's own archetype this percent of the time,
+## else from any archetype in the pool.
+@export var own_archetype_percent := 60
+## At least this many pieces of a chest are the player's own archetype's.
+@export var guaranteed_own_pieces := 1
+## Tier 1 to 4 weights, TIERS per dungeon level.
+@export var tier_weights: Array[int] = [75, 25, 0, 0, 35, 45, 20, 0, 10, 30, 45, 15, 0, 15, 50, 35]
+## Normal, Uncommon and Rare weights, RARITIES per dungeon level (independent
+## of the tier).
+@export var rarity_weights: Array[int] = [80, 18, 2, 65, 28, 7, 50, 36, 14, 35, 42, 23]
+
+@export_group("Jewels and gems")
+## Power, Chance and Chaos weights, JEWELS per dungeon level.
+@export var jewel_weights: Array[int] = [75, 25, 0, 75, 25, 0, 65, 25, 10, 55, 25, 20]
+## Small, medium and large gem weights.
+@export var gem_weights: Array[int] = [70, 25, 5]
+
+@export_group("Gold")
+## The gold lump: this much times the dungeon level, times the difficulty's
+## percent.
+@export var gold_per_level := 100
+
+@export_group("Difficulty")
+## By Difficulty (Easy, Medium, Hardcore).
+@export var extra_gear_rolls: Array[int] = [0, 1, 2]
+@export var extra_jewel_rolls: Array[int] = [0, 1, 2]
+@export var gold_percent: Array[int] = [100, 150, 200]
+## Rarity weight moved from Normal to Rare.
+@export var rarity_shift_to_rare: Array[int] = [0, 0, 10]
+
+@export_group("Boss room")
+## Cleared in a level 4 dungeon: extra rolls in every chest, the extra gear at
+## least this rarity (0 Normal, 1 Uncommon, 2 Rare).
+@export var boss_gear_rolls := 2
+@export var boss_jewel_rolls := 1
+@export var boss_min_rarity := 1
+
+@export_group("Account chest")
+## Pieces it holds; jewels and gems stack in a pouch and take no room.
+@export var account_capacity := 60
+## A piece that doesn't fit is sold for this much times its tier times its
+## rarity's multiplier (Normal, Uncommon, Rare).
+@export var overflow_gold_base := 25
+@export var overflow_rarity_multiplier: Array[int] = [1, 2, 4]
+## The reveal warns when fewer pieces than this fit.
+@export var warn_free_slots := 3
+
+
+## The weights of `level`'s row in `table` (rows of `width`).
+static func row(table: Array[int], width: int, level: int) -> Array[int]:
+	var rows := table.size() / width
+	var start := clampi(level - 1, 0, rows - 1) * width
+	return table.slice(start, start + width)
+
+
+## The row as a {index: weight} dictionary for DungeonRng.pick_weighted.
+static func as_weights(row_values: Array[int]) -> Dictionary:
+	var out := {}
+	for i in row_values.size():
+		out[i] = row_values[i]
+	return out
+
+
+func tier_row(level: int) -> Array[int]:
+	return row(tier_weights, TIERS, level)
+
+
+## `level`'s rarity weights with `difficulty`'s shift to Rare applied.
+func rarity_row(level: int, difficulty: int) -> Array[int]:
+	var w := row(rarity_weights, RARITIES, level)
+	var shift := mini(rarity_shift_to_rare[difficulty], w[0])
+	w[0] -= shift
+	w[2] += shift
+	return w
+
+
+func jewel_row(level: int) -> Array[int]:
+	return row(jewel_weights, JEWELS, level)
+
+
+func gold_for(level: int, difficulty: int) -> int:
+	return gold_per_level * level * gold_percent[difficulty] / 100
+
+
+## What a piece that doesn't fit the account chest sells for.
+func sale_value(tier: int, rarity: int) -> int:
+	return overflow_gold_base * maxi(tier, 1) * overflow_rarity_multiplier[rarity]

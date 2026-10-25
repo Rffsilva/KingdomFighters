@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ChestConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/chest_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+gear_rolls = 3
+jewel_rolls = 2
+gem_rolls = 1
+weapon_percent = 40
+own_archetype_percent = 60
+guaranteed_own_pieces = 1
+tier_weights = Array[int]([75, 25, 0, 0, 35, 45, 20, 0, 10, 30, 45, 15, 0, 15, 50, 35])
+rarity_weights = Array[int]([80, 18, 2, 65, 28, 7, 50, 36, 14, 35, 42, 23])
+jewel_weights = Array[int]([75, 25, 0, 75, 25, 0, 65, 25, 10, 55, 25, 20])
+gem_weights = Array[int]([70, 25, 5])
+gold_per_level = 100
+extra_gear_rolls = Array[int]([0, 1, 2])
+extra_jewel_rolls = Array[int]([0, 1, 2])
+gold_percent = Array[int]([100, 150, 200])
+rarity_shift_to_rare = Array[int]([0, 0, 10])
+boss_gear_rolls = 2
+boss_jewel_rolls = 1
+boss_min_rarity = 1
+account_capacity = 60
+overflow_gold_base = 25
+overflow_rarity_multiplier = Array[int]([1, 2, 4])
+warn_free_slots = 3
