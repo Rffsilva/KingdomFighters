@@ -14,11 +14,12 @@ extends SceneTree
 ##   arena: the arena as the game draws it, `preset` against the dummy,
 ##     `press` pressed and `ticks` ticks played after it (opponent=brigand
 ##     for the AI, gap=<px> between them; race=goblin unit=grunt|champion|elite
-##     make the opponent a soldier of that race).
+##     make the opponent a soldier of that race, in its gear; variant=<n> for
+##     the nth weapon of its unit type).
 ##   drops: a mini-boss dummy dies (10 coins and 2 potions), `ticks` ticks (default 60)
 ##     later; `preset` is the player.
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
-##     in a row (to compare sizes).
+##     in a row in their soldier gear (to compare sizes).
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
@@ -91,6 +92,9 @@ func _player(preset: String) -> FighterStats:
 	# prace=goblin punit=grunt: the fighter is of that race and unit.
 	if args.has("prace") or args.has("punit"):
 		s = s.with_race(_race(args.get("prace", "human")), _unit(args.get("punit", "")))
+		# pgear=<n>: wearing the unit's soldier gear, the race's nth weapon of the unit type.
+		if args.has("pgear"):
+			s = s.equipped_as_soldier(int(args.pgear))
 	return s
 
 
@@ -99,7 +103,8 @@ func _new_sim(stats: FighterStats, facing: int, gap := 60, opponent := "") -> Co
 	sim.add_fighter(stats, Vector2i(-gap, 0), facing)
 	if opponent != "":
 		var o: FighterStats = (BRIGAND if opponent == "brigand" else DUMMY).with_race(
-			_race(args.get("race", "human")), _unit(args.get("unit", "")))
+			_race(args.get("race", "human")), _unit(args.get("unit", ""))).equipped_as_soldier(
+			int(args.get("variant", "0")))
 		if opponent != "brigand":
 			o.ai_attack_interval = 0
 		sim.add_fighter(o, Vector2i(gap, 0), 4)
@@ -258,7 +263,7 @@ func _lineup() -> void:
 	var x := -280
 	for race in ["human", "goblin"]:
 		for unit in ["grunt", "champion", "elite"]:
-			var o: FighterStats = DUMMY.with_race(_race(race), _unit(unit))
+			var o: FighterStats = DUMMY.with_race(_race(race), _unit(unit)).equipped_as_soldier()
 			o.ai_attack_interval = 0
 			sim.add_fighter(o, Vector2i(x, 0), 0)
 			x += 100

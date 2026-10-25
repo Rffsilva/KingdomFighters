@@ -28,6 +28,13 @@ const MINI_BOSS_COINS := 10
 const MINI_BOSS_COIN_VALUE := 8
 const MINI_BOSS_POTIONS := 2
 const UNIT_NAMES := ["Fighter", "Grunt", "Champion", "Elite"]
+## Soldiers wear their unit's armor and carry their race's weapon (the first
+## one of their unit type); the menu can hand the dummy any soldier weapon.
+const SOLDIER_WEAPONS: Array[WeaponData] = [
+	preload("res://data/weapons/goblin_cleaver/goblin_cleaver.tres"),
+	preload("res://data/weapons/scrap_bow/scrap_bow.tres"),
+	preload("res://data/weapons/notched_cleaver/notched_cleaver.tres"),
+	preload("res://data/weapons/warcleaver/warcleaver.tres")]
 
 ## Standing still, attacking on a fixed interval (defense practice), or the
 ## full AI (the Brigand).
@@ -51,6 +58,8 @@ var dummy_unit := 0
 ## What the dummy drops when it dies (DROP_NAMES): nothing, what its unit type
 ## drops, or a mini-boss's burst of coins and potions.
 var dummy_drops := DropMode.OFF
+## 0 = the unit's own weapon, then an index into SOLDIER_WEAPONS plus 1.
+var dummy_weapon := 0
 var infinite_stamina := false
 var infinite_mana := false
 ## The Super gauge: empty or full at the start of each round (both
@@ -123,7 +132,10 @@ func reset() -> void:
 	apply_loadout(player)
 	sim.add_fighter(player, Vector2i(-120, 0), 0)
 	var opponent: FighterStats = (BRIGAND if dummy_type == DummyType.FULL_AI else DUMMY).with_race(
-		RACES[dummy_race], UNITS[dummy_unit])
+		RACES[dummy_race], UNITS[dummy_unit]).equipped_as_soldier()
+	if dummy_weapon > 0:
+		opponent.weapon = SOLDIER_WEAPONS[dummy_weapon - 1]
+		opponent.off_hand = null
 	if dummy_type != DummyType.FULL_AI:
 		opponent.ai_attack_interval = INTERVAL_TICKS if dummy_type == DummyType.INTERVAL else 0
 	if dummy_drops == DropMode.MINI_BOSS:
