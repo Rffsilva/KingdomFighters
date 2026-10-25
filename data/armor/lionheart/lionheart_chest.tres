@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"lionheart_chest"
+display_name = "Lionheart Cuirass"
+slot = 2
+rarity = 0
+armor_type = 6
+requirement = 30
+tier = 3
+defense = 6
+health = 18
+health_regen_milli = 2480
+weight = 13
+scaling = 25

@@ -146,7 +146,7 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 ## both_hands), or null.
 func _two_hand_book(f: FighterState) -> WeaponData:
 	var main := f.main_hand()
-	if main and main.two_handed and rig.books.has(main.id) and rig.books[main.id].get("both_hands", false):
+	if main and main.two_handed and rig.books.has(main.family_id()) and rig.books[main.family_id()].get("both_hands", false):
 		return main
 	return null
 
@@ -157,7 +157,7 @@ func _draw_tome(canvas: CanvasItem, book: WeaponData, arms: Array, tint: Color) 
 	if tex == null:
 		return
 	var hands: Vector2 = (arms[0].shoulder + arms[0].reach + arms[1].shoulder + arms[1].reach) * 0.5
-	var anchor: Vector2 = rig.books[book.id].get("anchor", Vector2(0.5, 0.5))
+	var anchor: Vector2 = rig.books[book.family_id()].get("anchor", Vector2(0.5, 0.5))
 	canvas.draw_set_transform(hands, 0.0, Vector2(rig.art_scale, rig.art_scale))
 	canvas.draw_texture(tex, -tex.get_size() * anchor, tint)
 
@@ -234,9 +234,9 @@ func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> v
 				pull_key = "pull_active"
 	for arm in arms:
 		var weapon := _held_in(f, arm.side)
-		if weapon == null or not rig.dangling.has(weapon.id):
+		if weapon == null or not rig.dangling.has(weapon.family_id()):
 			continue
-		var spec: Dictionary = rig.dangling[weapon.id]
+		var spec: Dictionary = rig.dangling[weapon.family_id()]
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		var aim: Vector2 = arm.weapon
 		var fore := maxf(aim.length() / rig.arm_length, 0.25)
@@ -310,7 +310,7 @@ func _draw_trail(canvas: CanvasItem, f: FighterState, arms: Array, feet: Vector2
 				and f.action.kind == ActionData.Kind.ATTACK
 				and (f.action.has_melee_hitbox() or f.action.area_radius > 0))
 		var held := _held_in(f, _swing_side(f, f.action) * _lead) if swinging else null
-		if swinging and not (held and rig.books.has(held.id)):
+		if swinging and not (held and rig.books.has(held.family_id())):
 			var side := _swing_side(f, f.action) * _lead
 			var arm: Dictionary = arms[0] if arms[0].side == side else arms[1]
 			trail.append(_grip_and_tip(arm, _held_in(f, side), feet))
@@ -557,7 +557,7 @@ func _held_in(f: FighterState, side: int) -> WeaponData:
 	var main := f.main_hand()
 	if main and main.two_handed and _grips_with_both_hands(f):
 		return main if side == _lead else null
-	if main and main.two_handed and (main.id in rig.off_hand_held or rig.books.has(main.id)):
+	if main and main.two_handed and (main.family_id() in rig.off_hand_held or rig.books.has(main.family_id())):
 		# A bow or a tome is held in the off hand; the main hand draws the
 		# string or casts.
 		return main if side == LEFT else null
@@ -572,7 +572,7 @@ func _held_in(f: FighterState, side: int) -> WeaponData:
 ## (not a bow), unless the current move uses both hands on its own.
 func _grips_with_both_hands(f: FighterState) -> bool:
 	var main := f.main_hand()
-	if main == null or not main.two_handed or main.id in rig.off_hand_held or rig.books.has(main.id):
+	if main == null or not main.two_handed or main.family_id() in rig.off_hand_held or rig.books.has(main.family_id()):
 		return false
 	var motion := _motion_of(f)
 	return motion.is_empty() or not motion.get("both", false)
@@ -767,14 +767,14 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 	var origin: Vector2 = arm.shoulder
 
 	# A held weapon goes under the arm, so the mitten hand closes over its grip.
-	if weapon and rig.books.has(weapon.id):
+	if weapon and rig.books.has(weapon.family_id()):
 		# A book: upright, held in the hand like a book, not swung.
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		if tex:
-			var anchor: Vector2 = rig.books[weapon.id].get("anchor", Vector2(0.5, 0.5))
+			var anchor: Vector2 = rig.books[weapon.family_id()].get("anchor", Vector2(0.5, 0.5))
 			canvas.draw_set_transform(origin + reach, 0.0, Vector2(rig.art_scale, rig.art_scale))
 			canvas.draw_texture(tex, -tex.get_size() * anchor, tint)
-	elif weapon and not weapon.is_shield and not weapon.id in rig.off_hand_held:
+	elif weapon and not weapon.is_shield and not weapon.family_id() in rig.off_hand_held:
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		if tex:
 			var aim: Vector2 = arm.weapon
@@ -797,7 +797,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		_draw_layers(canvas, "%s/%s/arm" % [rig.weapon_folder, weapon.id], Transform2D(angle, scale, 0.0, origin),
 				-1.0, tint)
 
-	if weapon and weapon.id in rig.off_hand_held:
+	if weapon and weapon.family_id() in rig.off_hand_held:
 		# A bow: centered on the hand, its stave across the aim, belly forward.
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		if tex:
@@ -897,7 +897,7 @@ func _pose(f: FighterState, side: int) -> Vector3:
 	var held := _held_in(f, side)
 	if _two_hand_book(f):
 		held = f.main_hand()
-	var guard: Vector3 = rig.books[held.id].get("guard", GUARD) if held and rig.books.has(held.id) else GUARD
+	var guard: Vector3 = rig.books[held.family_id()].get("guard", GUARD) if held and rig.books.has(held.family_id()) else GUARD
 	match f.status:
 		FighterState.Status.HITSTUN:
 			return REELING

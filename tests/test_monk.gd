@@ -559,16 +559,17 @@ func test_pilgrim_set_stats() -> void:
 			"%s: Glancing Blows, Health, regeneration and weight" % p.display_name)
 	# Half of a light Duelist set (24%) and of light Vestments (+60 Health,
 	# +4 Health a second).
-	_check(MONK.glancing_percent() == 12 and MONK.armor_health() == 30 and MONK.total_defense() == 0,
-		"12% Glancing Blows and +30 Health in all")
-	_check(MONK.health_regen_milli() == MONK.health_regen_per_second * 1000 + 2000, "+2 Health a second")
+	# Grown by the Monk's stats (ArmorData.scaling).
+	_check(MONK.glancing_percent() >= 12 and MONK.armor_health() > 30 and MONK.total_defense() == 0,
+		"12% Glancing Blows and over +30 Health in all")
+	_check(MONK.health_regen_milli() > MONK.health_regen_per_second * 1000 + 2000, "over +2 Health a second")
 	# Worn by the dummy: a Spirit Jab deals all its 8, 12% of it staggered.
 	var sim := _sim(WRAPS, null, 5)
 	var dummy := sim.fighters[1]
 	for field in ["helm", "gloves", "chest", "pants", "precision", "spirit"]:
 		dummy.stats.set(field, MONK.get(field))
 	dummy.health_milli = dummy.max_health() * 1000
-	_check(dummy.max_health() == dummy.rules.max_health(DUMMY) + 30, "+30 max Health on the dummy")
+	_check(dummy.max_health() == dummy.rules.max_health(DUMMY) + MONK.armor_health(), "the Health on the dummy")
 	var events := _run(sim, 30, {0: [_input("light"), null]})
 	var dealt := 0
 	for e in events:

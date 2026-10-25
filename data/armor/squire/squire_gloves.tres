@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"squire_gloves"
+display_name = "Squire's Gloves"
+slot = 1
+rarity = 0
+armor_type = 6
+requirement = 3
+tier = 1
+defense = 1
+health = 3
+health_regen_milli = 400
+weight = 2
+scaling = 25

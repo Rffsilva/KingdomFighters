@@ -9,15 +9,16 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-strength = 14
+strength = 37
 
 [resource]
 script = ExtResource("1_script")
 id = &"hide_shield"
-damage = 11
+damage = 10
 weight = 5
 requirement = 6
 tier = 1
+family = &"round_shield"
 display_name = "Hide Shield"
 scaling = SubResource("StatScaling_1")
 melee = true

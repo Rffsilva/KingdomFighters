@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ascended_pants"
+display_name = "Ascended Trousers"
+slot = 3
+rarity = 0
+armor_type = 10
+requirement = 45
+tier = 4
+glancing_percent = 6
+health = 14
+health_regen_milli = 912
+weight = 4
+scaling = 25

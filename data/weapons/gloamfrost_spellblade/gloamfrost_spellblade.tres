@@ -18,6 +18,7 @@ id = &"gloamfrost_spellblade"
 damage = 10
 weight = 7
 requirement = 15
+tier = 2
 display_name = "Gloamfrost Spellblade"
 two_handed = true
 scaling = SubResource("StatScaling_1")

@@ -199,8 +199,9 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 	_check(p.armor() == VESTMENTS, "wears the Dawn Vestments")
 	var rules := CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(p.equip_weight() <= rules.carry_capacity(p), "carries its gear")
-	_check(p.armor_health() == 100 and p.total_defense() == 0 and p.max_barrier() == 0,
-		"+100 Health from the Vestments, no defense or Barrier")
+	# The set's +100, grown by the preset's Spirit (ArmorData.scaling).
+	_check(p.armor_health() > 100 and p.total_defense() == 0 and p.max_barrier() == 0,
+		"over +100 Health from the Vestments, no defense or Barrier")
 
 
 func test_cleric_sets_use_their_skills() -> void:
@@ -593,7 +594,8 @@ func test_dawn_vestments_stats() -> void:
 		var piece := VESTMENTS[k]
 		var e: Array = expected[k]
 		_check(piece.display_name == e[0] and piece.slot == e[1], "%s in its slot" % e[0])
-		_check(piece.requirement == e[2] and piece.health == e[3] and piece.health_regen_milli == e[4]
+		# Every piece needs its tier's 30 Spirit since the gear tiers (e[2] was before).
+		_check(piece.requirement == 30 and piece.tier == 2 and piece.health == e[3] and piece.health_regen_milli == e[4]
 			and piece.weight == e[5] and piece.defense == 0, "%s: Spirit, Health, regeneration, weight" % e[0])
 		_check(piece.armor_type == ArmorData.ArmorType.VESTMENTS and piece.rarity == ArmorData.Rarity.NORMAL,
 			"%s: Vestments, Normal" % e[0])
@@ -611,8 +613,8 @@ func test_dawn_vestments_stats() -> void:
 	dummy.stats.chest = VESTMENTS[2]
 	dummy.stats.pants = VESTMENTS[3]
 	dummy.stats.spirit = 35
-	_check(dummy.max_health() == dummy.rules.max_health(dummy.stats) and dummy.stats.armor_health() == 100,
-		"+100 max Health")
+	_check(dummy.max_health() == dummy.rules.max_health(dummy.stats) and dummy.stats.armor_health() > 100,
+		"over +100 max Health (grown by its Spirit)")
 	dummy.health_milli = dummy.max_health() * 1000
 	var events := _run(sim, LASH.heavy_attack.startup + 1, {0: [_input("heavy"), null]})
 	var hits := _hits(events, [LASH.heavy_attack.id])

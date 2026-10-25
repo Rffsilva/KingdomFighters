@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"thornwarden_gloves"
+display_name = "Thornwarden Gloves"
+slot = 1
+rarity = 0
+armor_type = 7
+requirement = 30
+tier = 3
+defense = 2
+barrier = 10
+weight = 3
+scaling = 25

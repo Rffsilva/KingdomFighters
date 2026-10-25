@@ -363,7 +363,7 @@ Gatling: slash hitstun 17 covers the thrust's SF 11; the thrust's hitstun 26 cov
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
-- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Precision and gives **Glancing Blows** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (built 2026-10-16, the Dawn Vestments). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Every preset wears its own archetype's armor type (2026-10-16). Since 2026-10-24 armor and weapons had **no stat requirements** (to test before the gear update, the user, 2026-10-25: they came back with the gear tiers, checked in the gear chest, see [Gear tiers](#gear-tiers-how-theyre-built-2026-10-25-the-barbarian-first)): any piece works for anyone in the sim, and the armor worn can't weigh more than the carry capacity (weapons don't count). Requirements were raised by 20% on 2026-10-25 with the 6 stat points a level; the tables below show the new numbers. Untyped pieces (the leather set, the Iron Helm) have no requirement.
+- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Precision and gives **Glancing Blows** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (built 2026-10-16, the Dawn Vestments). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Every preset wears its own archetype's armor type (2026-10-16). Since 2026-10-24 armor and weapons had **no stat requirements** (to test before the gear update, the user, 2026-10-25: they came back with the gear tiers, checked in the gear chest, see [Gear tiers](#gear-tiers-how-theyre-built-2026-10-25-every-archetype)): any piece works for anyone in the sim, and the armor worn can't weigh more than the carry capacity (weapons don't count). Requirements were raised by 20% on 2026-10-25 with the 6 stat points a level; the tables below show the new numbers. Untyped pieces (the leather set, the Iron Helm) have no requirement.
 - **Proposed** stats (a first pass, to be changed):
   - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `50 / (50 + total defense)`, so it never reaches zero (50 is a variable, `SimConfig.defense_scale`; it was 100 before the 2026-10-14 balancing pass).
   - **Weight**: counts toward equip weight.
@@ -513,7 +513,7 @@ Requirements (decided 2026-10-25, the user: tier 1 needs an archetype's 6 starti
 
 A piece's share of the set: helm 20%, gloves 10%, chest 40%, pants 30%. Hybrids give half of each parent's defenses (Shadowweave 70%, as in [defenses.md](soft-classes/defenses.md)) and need the requirement in both stats. At level 30 with no Carry Weight, carry capacity is 49: a Fortified set (40) plus weapons needs some Carry Weight.
 
-## Gear tiers, rarity and gear level (decided 2026-10-25; the Barbarian's tiers built)
+## Gear tiers, rarity and gear level (decided 2026-10-25; every archetype's tiers built)
 The user's itemization: gear grows on **three separate axes**, and items have **no rolled stats**.
 
 - **Tiers 1 to 4**: every archetype gets 4 named tiers of its weapons and armor, each with its own look, more elaborate as they climb (MU Online's sets as the reference). A tier sets the **requirements**: tier 1 needs an archetype's **6 starting points** (6 in a pure archetype's stat, 3 and 3 for a hybrid); then **30, 60 and 90** (half in each stat for a hybrid; decided 2026-10-25), the ladder of the [armor tiers](#armor-tiers). A higher tier has a **lower base value and a higher scaling**, about **10% stronger than the tier below once its requirement is met**. **Proposed** ladder for weapons: base damage 100 / 85 / 71 / 61% and scaling weight 50 / 150 / 250 / 350% of the family's. Armor tiers also **weigh more**, their base values grow and their scaling stays flat (armor gets a scaling too). Names and looks per archetype: the [itemization proposal](https://claude.ai/artifact/S1h1JvwN9Go7XGtZ3C8sRg) (_Proposed_, tiers numbered from 0 there).
@@ -528,24 +528,109 @@ The user's itemization: gear grows on **three separate axes**, and items have **
 
 From +10 the item's gems are locked: they can't be changed any more (see [Gems and Crafting](#gems-and-crafting)). Gold pays an NPC for **Prime, Enchant and Salvage**; later it will pay for crafting and upgrading gear, and a blacksmith will craft gear already seen. Gear comes only from each player's chest at the end of a dungeon (see [loot-drops.md](loot-drops.md)), into the **account-wide chest**; the **kingdom chest** is where items are shared.
 
-### Gear tiers: how they're built (2026-10-25, the Barbarian first)
-Every tiered item is data written by `tools/gen_gear_tiers.py`, which holds every number (**Proposed**): `WeaponData.tier` and `ArmorData.tier` (1 to 4; 0 = not tiered), the requirement, and for armor `ArmorData.scaling`. **Tier 2 is the gear from before the tiers** (each preset's weapons and armor set): it keeps its numbers, so the presets play as before, and the other tiers are worked out from it.
+### Gear tiers: how they're built (2026-10-25, every archetype)
+Every tiered item is data written by `tools/gen_gear_tiers.py`, which holds every number (**Proposed**): `WeaponData.tier` and `ArmorData.tier` (1 to 4; 0 = not tiered), `WeaponData.family` (its tier 2 weapon's id), the requirement, and for armor `ArmorData.scaling`. **Tier 2 is the gear from before the tiers** (each preset's weapons and armor set): it keeps its numbers, so the presets play as before, and the other tiers are worked out from it.
 
-- **Weapons**: a tiered weapon shares its family's moves (and animations, sounds and charts); only its base damage, scaling and requirement change. Base damage is 100 / 85 / 71 / 61% of tier 1's, rounded, and the scaling weight is **solved** so the light, medium and heavy attacks together are **10% stronger than the tier below at its requirement**, counting diminishing returns, the two-handed +20% and Strength's flat melee bonus (which makes a lower base cost less, so the solved weights are lower than the first ladder's 50 / 150 / 250 / 350%).
-- **Armor**: a full set's values are 100 / 125 / 155 / 190% of tier 1's and its weight 100 / 130 / 165 / 200%, split helm 20%, gloves 10%, chest 40%, pants 30%. **Every tier grows +0.25% per effective point in its type's stat** (`ArmorData.scaling = 25`, about +21% at 90; a hybrid averages its two stats), on every value it gives (defense, Barrier, Glancing Blows, Health, regeneration). Pieces without tiers (the generic Light to Fortified pieces, soldier gear) stay flat.
-- **Requirements are checked again** (the user, 2026-10-25: the "no requirements" rule was only for testing): the courtyard's **gear chest** lists owned gear whose requirements aren't met, locked ("Locked: needs Str 30"). Characters made before archetypes, the Training Room and Versus presets aren't checked. Each item shows its tier and requirement.
-- A new character starts with its archetype's **tier 1** gear (the Barbarian since this build; the other archetypes keep their stand-ins, the preset's set 1 weapons and the Light armor of their type, until their tiers are built).
+- **Weapons**: a tiered weapon shares its family's moves (and animations, sounds, charts and how it is held); only its base damage, scaling and requirement change. Each tier's scaling weight starts at 40 / 100 / 150 / 200% of tier 2's, its base damage is **solved** for the step and rounded, then the weight is solved again on that base, so the light, medium and heavy attacks together are **10% stronger than the tier below at its requirement**, counting diminishing returns, the two-handed +20% and Strength's flat melee bonus. Every stat of a scaling grows alike (a Wand's small Precision share too); the requirement is only in the main stats (the top weight: both of a hybrid's).
+- **Spell weapons keep their base** (**Proposed**, 2026-10-25): a Magic or Holy weapon's spells deal their own damage, grown only by the scaling, so a lower base would leave them more than 10% stronger per tier. Its base stays the same on every tier and the scaling alone makes the 10% step, for its attacks and its spells alike.
+- **Armor**: a full set's values are 100 / 125 / 155 / 190% of tier 1's (tier 1's being 100 / 125 of tier 2's) and its weight 100 / 130 / 165 / 200%, split helm 20%, gloves 10%, chest 40%, pants 30%. **Tier 1 weighs at most 20**, what a level 1 character carries; when that caps it, tier 2 follows (the Templar Mail now weighs 26, was 32; the Brigandine 26, was 28). Tier 2 keeps its pieces' values. **Every tier grows +0.25% per effective point in its type's stat** (`ArmorData.scaling = 25`, about +21% at 90; a hybrid averages its two stats), on every value it gives (defense, Barrier, Glancing Blows, Health, regeneration). Pieces without tiers (the generic Light to Fortified pieces, soldier gear) stay flat.
+- **Requirements are checked again** (the user, 2026-10-25: the "no requirements" rule was only for testing): the courtyard's **gear chest** lists owned gear whose requirements aren't met, locked ("Locked: needs Str 30"). Characters made before archetypes, the Training Room and Versus presets aren't checked. Each item shows its tier and requirement. A hybrid's tier needs half in each stat (3 / 15 / 30 / 45).
+- A new character starts with its archetype's **tier 1** gear (the tier 1 versions of its preset's set 1 weapons, and its tier 1 set).
+- **Looks**: the Barbarian's sets and weapons are in `tools/lowpoly/armor.py` and `weapons.py`, every other archetype's in `tools/lowpoly/tier_armor.py` and `tier_weapons.py` (built on the tier 2 shapes with their own colors and add-ons: tier 1 plain and worn, tier 3 grand, tier 4 glowing). `tools/art_shots.gd -- tiers only=<archetype>` draws a preset in each tier.
 
-**The Barbarian** (pure Strength): looks by `tools/lowpoly/armor.py` and `weapons.py`; `tools/art_shots.gd -- tiers only=barbarian` draws a preset in each tier.
+Weapons show base damage / the top scaling weight; armor shows a full set's values before the scaling.
 
-| Tier (needs Str) | Set | Look | One-handed hammer (base / scaling) | Two-handed maul | Shield | Armor: defense / weight |
-|---|---|---|---|---|---|---|
-| 1 (6) | **Tribesman** | Hide hood with a bone charm and feathers, laced hide vest with bone charms, sinew-bound wraps, hide leggings; ochre-red paint | Stonehead Hammer 13 / 22 | Stonehead Maul 13 / 31 | Hide Shield 11 / 14 | 24 / 20 |
-| 2 (30) | **Warlord** (the old set) | Horned helm, fur mantle and red cape over dark steel | War Hammer 11 / 100 | Greatmaul 11 / 100 | Round Shield 9 / 100 | 30 / 26 (was 40) |
-| 3 (60) | **Bloodbear** | A bear's head as a hood, the whole pelt as a cloak with its paws over the chest, claw necklace, clawed bracers and knees, blood-red sash | Clawband Hammer 9 / 159 | Clawband Maul 9 / 151 | Bloodbear Shield 8 / 145 | 37 / 33 |
-| 4 (90) | **Jotun King** | A frost giant's skull as a horned crown, bone plate over dark iron, rime glowing in the sockets and knuckles, deep blue cape | Jotun Rune Hammer 8 / 202 | Jotun Rune Maul 8 / 191 | Jotun Bulwark 6 / 205 | 46 / 40 |
+**Barbarian** (Str)
 
-A hammer's hit at 100% (base and Strength's flat bonus, times Power) at each requirement: tier 1 / 2 / 3 / 4 deal 18.6 / 20.5 / 20.4 / 20.8 at Str 30, 24.0 / 31.2 / 34.3 / 36.9 at 60 and 27.9 / 39.6 / 45.6 / 50.2 at 90. A higher tier already matches the one below at the lower requirement (the flat bonus doesn't drop with the base), which the requirements keep out of reach. The weapons weigh what tier 2 weighs. The Warlord set now weighs 26 (was 40), so a full set of each tier fits the carry capacity at the level its requirement is met. The Barbarian preset keeps the Warlord tier: its defense goes from 30 to 34 at Str 78 with the armor scaling (no other balance change; no balance pass, not asked).
+| Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
+|---|---|---|---|---|
+| 1 (6) | **Tribesman** | Hide hood with a bone charm and feathers, laced hide vest, sinew-bound wraps; ochre-red paint | Stonehead Hammer 12 / 40, Stonehead Maul 12 / 45, Hide Shield 10 / 37 | 24 defense, weight 20 |
+| 2 (30) | **Warlord** | Horned helm, fur mantle and red cape over dark steel | War Hammer 11 / 100, Greatmaul 11 / 100, Round Shield 9 / 100 | 30 defense, weight 26 |
+| 3 (60) | **Bloodbear** | A wide bear's head as a hood with fangs down the snout, the pelt as a cloak, claws, blood-red sash | Clawband Hammer 10 / 143, Clawband Maul 9 / 151, Bloodbear Shield 8 / 145 | 37 defense, weight 33 |
+| 4 (90) | **Jotun King** | A frost giant's skull as a horned crown, bone plate over dark iron, glowing rime, deep blue cape | Jotun Rune Hammer 8 / 197, Jotun Rune Maul 7 / 208, Jotun Bulwark 6 / 205 | 46 defense, weight 40 |
+
+**Wizard** (Int)
+
+| Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
+|---|---|---|---|---|
+| 1 (6) | **Apprentice** | Grey patched wool, a slumped hat, birch wand and staff, a cracked crystal | Birch Wand 23 / 64, Cracked Crystal 23 / 64, Birch Staff 17 / 69 | 270 Barrier, weight 9 |
+| 2 (30) | **Arcane** | Violet robe and pointed hat | Wand 23 / 100, Catalyst 23 / 100, Staff 17 / 100 | 338 Barrier, weight 12 |
+| 3 (60) | **Archmage** | Midnight blue, gold stars up the hat, rune bands floating round the robe, caged crystals | Archmage's Wand 23 / 126, Caged Crystal 23 / 126, Archmage's Staff 17 / 123 | 418 Barrier, weight 15 |
+| 4 (90) | **Starweaver** | A night sky of constellations, crystal shards orbiting the shoulders, a staff with a tiny sun | Starweaver Wand 23 / 151, Starheart Catalyst 23 / 151, Sunspire Staff 17 / 145 | 513 Barrier, weight 18 |
+
+**Cleric** (Spirit)
+
+| Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
+|---|---|---|---|---|
+| 1 (6) | **Acolyte** | Plain linen hood and robe, rope belt, a wooden ankh | Rope Scourge 10 / 46, Wooden Ankh 10 / 82, Acolyte's Staff 20 / 69 | 80 Health, +4.8 regen/s, weight 15 |
+| 2 (30) | **Dawn Vestments** | The Dawn vestments: ivory, a crimson stole, the mitre | Penitent's Lash 10 / 80, Sunward Seal 10 / 120, Sceptre of the Last Rite 20 / 100 | 100 Health, +6 regen/s, weight 19 |
+| 3 (60) | **Hierophant** | A striped nemes, a broad gold and lapis collar, a kilt, a solar disc sceptre | Hierophant's Scourge 10 / 104, Hierophant's Seal 10 / 148, Solar Disc Sceptre 20 / 123 | 124 Health, +7.44 regen/s, weight 25 |
+| 4 (90) | **Sun Pontiff** | A tall gold mitre with a burning halo, sun rays on the cloth, a blazing ankh | Pontiff's Sunlash 10 / 126, Blazing Ankh 10 / 175, Sun Pontiff's Sceptre 20 / 145 | 152 Health, +9.12 regen/s, weight 30 |
+
+**Ranger** (Prec)
+
+| Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
+|---|---|---|---|---|
+| 1 (6) | **Poacher** | A drab hood and cape, patched leather, a rabbit pelt at the belt | Poacher's Knives 16 / 42, Poacher's Crossbow 16 / 48, Poacher's Shortbow 15 / 41 | 19% Glancing, weight 6 |
+| 2 (30) | **Duelist** | The Duelist's plumed hat and doublet | Kestrel Throwing Knives 15 / 100, Wasp Hand Crossbow 15 / 100, Galewing Recurve 14 / 100 | 24% Glancing, weight 8 |
+| 3 (60) | **Falconer** | A falconer's hood with a beak and cream feathers, a feathered mantle, one great gauntlet, a bone recurve | Falconer's Knives 14 / 152, Falconer's Crossbow 14 / 148, Bone Recurve 13 / 136 | 29% Glancing, weight 10 |
+| 4 (90) | **Stormfeather** | An eagle's head helm, a feather cloak, gold and storm blue, lightning on the string | Stormfeather Knives 13 / 194, Stormfeather Arbalest 13 / 200, Stormfeather Longbow 11 / 207 | 36% Glancing, weight 12 |
+
+**Crusader** (Str / Spirit)
+
+| Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
+|---|---|---|---|---|
+| 1 (3) | **Squire** | A kettle hat over a padded coif, a quilted gambeson, mail chausses | Squire's Flail 14 / 29, Squire's Morning Star 10 / 34 | 10 defense, 30 Health, +4 regen/s, weight 20 |
+| 2 (15) | **Templar** | Templar great helm, tabard with the red cross | Censer Flail 14 / 60, Dawnbreaker 10 / 60 | 13 defense, 38 Health, +5 regen/s, weight 26 |
+| 3 (30) | **Lionheart** | Gilded plate and a lion's mane round the helm, crimson tabard | Lionheart Censer 14 / 81, Lionheart Morning Star 10 / 78 | 16 defense, 46 Health, +6.2 regen/s, weight 33 |
+| 4 (45) | **Seraph** | White and gold plate, wings on the helm, a burning halo, feathered pauldrons, a falling-star morning star | Seraph's Censer 14 / 99, Falling Star 10 / 94 | 19 defense, 57 Health, +7.6 regen/s, weight 40 |
+
+**Gladiator** (Str / Prec)
+
+| Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
+|---|---|---|---|---|
+| 1 (3) | **Pit Fighter** | Rags, a leather cap, one bronze shoulder guard, chipped hatchets | Chipped Hatchet 13 / 29, Pit Fighter's Halberd 21 / 18 | 8 defense, 13% Glancing, weight 20 |
+| 2 (15) | **Gladiator** | The crested galea and bronze half-plate | Bloodsand Axe 13 / 60, Colosseum Halberd 20 / 60 | 10 defense, 16% Glancing, weight 26 |
+| 3 (30) | **Myrmidon** | Blackened bronze, a front-to-back horsehair crest, serrated blades | Myrmidon Axe 12 / 89, Myrmidon Halberd 19 / 88 | 12 defense, 20% Glancing, weight 33 |
+| 4 (45) | **Imperator** | A gold galea with a laurel wreath, a lion on the breastplate, a purple cape, the eagle standard | Imperator's Axe 11 / 122, Eagle Standard 17 / 121 | 15 defense, 25% Glancing, weight 40 |
+
+**Monk** (Prec / Spirit)
+
+| Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
+|---|---|---|---|---|
+| 1 (3) | **Novice** | Grey wraps and a headband | Novice's Wraps 19 / 29, Novice's Scythe 17 / 34 | 10% Glancing, 24 Health, +1.6 regen/s, weight 6 |
+| 2 (15) | **Pilgrim** | The Pilgrim's saffron robe and headwrap | Dawnfist Wraps 19 / 60, Windreaper 17 / 60 | 12% Glancing, 30 Health, +2 regen/s, weight 8 |
+| 3 (30) | **Iron Lotus** | A lotus-pink robe, a lotus on the brow, iron forearms | Iron Lotus Fists 19 / 81, Lotus Blade 17 / 78 | 16% Glancing, 37 Health, +2.48 regen/s, weight 10 |
+| 4 (45) | **Ascended** | White and gold, a halo, prayer beads floating round the shoulders, a mandala of light, wraps of light | Wraps of Light 19 / 99, Ascended Reaper 17 / 94 | 19% Glancing, 46 Health, +3.04 regen/s, weight 12 |
+
+**Scholar** (Int / Spirit)
+
+| Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
+|---|---|---|---|---|
+| 1 (3) | **Scribe** | A soft cap with a quill, an ink-stained smock, a plain ledger | Scribe's Scroll 11 / 29, Scribe's Ledger 13 / 34 | 56 Barrier, 24 Health, +1.6 regen/s, weight 7 |
+| 2 (15) | **Runescribe** | The Runescribe's ink-blue cowl and robe | Litany Scroll 11 / 60, Codex of Ages 13 / 60 | 70 Barrier, 30 Health, +2 regen/s, weight 9 |
+| 3 (30) | **Loremaster** | Burgundy, spectacles, wax seals, a chained book at the hip | Loremaster's Scroll 11 / 81, Chained Codex 13 / 78 | 87 Barrier, 37 Health, +2.48 regen/s, weight 12 |
+| 4 (45) | **Archivist** | Deep teal, glowing script, pages orbiting the robe, a lectern tome | Scroll of Ages 11 / 99, Lectern Tome 13 / 94 | 106 Barrier, 46 Health, +3.04 regen/s, weight 14 |
+
+**Druid** (Str / Int)
+
+| Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
+|---|---|---|---|---|
+| 1 (3) | **Grove Tender** | A grass circlet, a woven grass tunic, a crooked branch | Crooked Branch 15 / 29, Sharpened Branch 15 / 34 | 12 defense, 64 Barrier, weight 18 |
+| 2 (15) | **Barkhide** | Antler crown and barkhide | Thornroot Cudgel 15 / 60, Elderthorn Spear 15 / 60 | 15 defense, 80 Barrier, weight 23 |
+| 3 (30) | **Thornwarden** | A wolf's head hood, thorny bark, a wolf pelt cloak | Thornwarden Cudgel 15 / 81, Thornwarden Spear 15 / 78 | 19 defense, 99 Barrier, weight 30 |
+| 4 (45) | **Worldroot** | Blossoming antlers, sap glowing between the bark plates | Worldroot Club 15 / 99, World-Tree Spear 15 / 94 | 23 defense, 122 Barrier, weight 36 |
+
+**Assassin** (Int / Prec)
+
+| Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
+|---|---|---|---|---|
+| 1 (3) | **Cutpurse** | A dark hood with a scarf over the face, dark leather, a rusty dagger | Rusty Dagger 22 / 29, Cutpurse's Blade 10 / 34 | 80 Barrier, 14% Glancing, weight 6 |
+| 2 (15) | **Shadowweave** | The Shadowweave cowl and coat | Rimeblood Kris 22 / 60, Gloamfrost Spellblade 10 / 60 | 100 Barrier, 17% Glancing, weight 8 |
+| 3 (30) | **Frostfang** | A bone mask with frost runes, a blood-red sash, frost fangs at the shoulders | Frostfang Kris 22 / 81, Frostfang Spellblade 10 / 78 | 124 Barrier, 22% Glancing, weight 10 |
+| 4 (45) | **Gloam Wraith** | An ice-crystal mask glowing in a black hood, a smoke-ragged cloak, black ice blades | Wraith Kris 22 / 99, Black Ice Spellblade 10 / 94 | 152 Barrier, 27% Glancing, weight 12 |
+
+The Barbarian's hammer hits harder than the first ladder at tier 1 (base 12, scaling 40; was 13 / 22) since every archetype's weapons now use the same solve. The presets keep tier 2; the armor scaling raises their values a little (the Barbarian's defense from 30 to 34 at Str 78, the Wizard's Barrier and the Cleric's Health about 20%) and the Templar and Brigandine sets weigh less (no other balance change; no balance pass, not asked).
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

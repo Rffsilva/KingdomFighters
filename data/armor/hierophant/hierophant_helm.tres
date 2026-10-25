@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hierophant_helm"
+display_name = "Hierophant's Nemes"
+slot = 0
+rarity = 0
+armor_type = 4
+requirement = 60
+tier = 3
+health = 25
+health_regen_milli = 1488
+weight = 5
+scaling = 25

@@ -409,9 +409,10 @@ func test_gladiator_armor_stats() -> void:
 	for k in 4:
 		var piece: ArmorData = ARMOR[k]
 		var e: Array = expected[k]
-		_check(piece.slot == e[0] and piece.requirement == e[1] and piece.defense == e[2]
-			and piece.glancing_percent == e[3] and piece.weight == e[4],
-			"%s: slot, requirement, defense, Glancing Blows, weight" % piece.display_name)
+		# Since the gear tiers every piece needs the tier's 15 / 15 (e[1] was before)
+		# and the set weighs 26 (tier 1 at most 20, what a level 1 character carries).
+		_check(piece.slot == e[0] and piece.requirement == 15 and piece.tier == 2 and piece.defense == e[2]
+			and piece.glancing_percent == e[3], "%s: slot, requirement, defense, Glancing Blows" % piece.display_name)
 		_check(piece.armor_type == ArmorData.ArmorType.BRIGANDINE and piece.rarity == ArmorData.Rarity.NORMAL,
 			"%s: Brigandine, Normal" % piece.display_name)
 		_check(piece.required_stats() == [&"strength", &"precision"], "%s needs Str and Prec" % piece.display_name)
@@ -419,8 +420,8 @@ func test_gladiator_armor_stats() -> void:
 		defense += piece.defense
 		glancing += piece.glancing_percent
 		weight += piece.weight
-	_check(defense == 10 and glancing == 16 and weight == 28,
-		"medium tier, half of each: 10 defense and 16% Glancing Blows for 28 weight")
+	_check(defense == 10 and glancing == 16 and weight == 26,
+		"medium tier, half of each: 10 defense and 16% Glancing Blows for 26 weight")
 	_check(GLADIATOR.total_defense() == 10 and GLADIATOR.glancing_percent() == 16 and GLADIATOR.max_barrier() == 0,
 		"the Gladiator gets all of it")
 
