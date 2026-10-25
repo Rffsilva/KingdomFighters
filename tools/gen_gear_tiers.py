@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the gear tiers (decided 2026-10-25, docs/design/equipment-and-loot.md,
 Gear tiers): each archetype's 4 named tiers of its weapons and armor, and adds
-them to the training catalog.
+them to the training catalog and the chest's gear pool (data/loot/gear_pool.tres).
 
     python3 tools/gen_gear_tiers.py
 
@@ -30,6 +30,7 @@ from gen_armor_tiers import SLOT_FILES, split
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG = os.path.join(ROOT, "data/training_catalog.tres")
+POOL = os.path.join(ROOT, "data/loot/gear_pool.tres")
 STAT_RULES = os.path.join(ROOT, "scripts/sim/stat_rules.gd")
 
 # Points needed in the archetype's stat (decided 2026-10-25); a hybrid needs
@@ -222,17 +223,49 @@ def add_to_catalog(items):
     open(CATALOG, "w").write(text)
 
 
+# --- The chest's gear pool ---
+
+def write_pool(by_archetype):
+    """Writes data/loot/gear_pool.tres: per archetype, every tier of its weapons
+    and armor, which the end chest rolls draw from (scripts/sim/gear_pool.gd)."""
+    lines = ['[gd_resource type="Resource" script_class="GearPool" format=3]', "",
+             '[ext_resource type="Script" path="res://scripts/sim/gear_pool.gd" id="1_pool"]',
+             '[ext_resource type="Script" path="res://scripts/sim/gear_pool_entry.gd" id="2_entry"]',
+             '[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="3_weapon"]',
+             '[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="4_armor"]']
+    for items in by_archetype.values():
+        for path, _, _, pid, _ in items:
+            lines.append('[ext_resource type="Resource" path="res://%s" id="p_%s"]' % (path, pid))
+    lines.append("")
+    for name, items in by_archetype.items():
+        lines += ['[sub_resource type="Resource" id="Resource_%s"]' % name, 'script = ExtResource("2_entry")',
+                  'archetype = &"%s"' % name]
+        for kind, script in (("weapons", "3_weapon"), ("armor", "4_armor")):
+            refs = ", ".join('ExtResource("p_%s")' % pid for _, _, _, pid, k in items if k == kind)
+            lines.append('%s = Array[ExtResource("%s")]([%s])' % (kind, script, refs))
+        lines.append("")
+    refs = ", ".join('SubResource("Resource_%s")' % name for name in by_archetype)
+    lines += ["[resource]", 'script = ExtResource("1_pool")',
+              'entries = Array[ExtResource("2_entry")]([%s])' % refs]
+    os.makedirs(os.path.dirname(POOL), exist_ok=True)
+    open(POOL, "w").write("\n".join(lines) + "\n")
+
+
 def main():
     items = []
+    by_archetype = {}
     for name, spec in ARCHETYPES.items():
         requirement = [r // len(spec["stats"]) for r in REQUIREMENT]
-        items += [i + ("weapons",) for i in weapons(spec, requirement)]
-        items += [i + ("armor",) for i in armor(spec, requirement)]
+        mine = [i + ("weapons",) for i in weapons(spec, requirement)]
+        mine += [i + ("armor",) for i in armor(spec, requirement)]
+        by_archetype[name] = mine
+        items += mine
     for path, text, _, _, _ in items:
         full = os.path.join(ROOT, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
         open(full, "w").write(text)
     add_to_catalog(items)
+    write_pool(by_archetype)
     print("Wrote %d tiered weapons and armor pieces for %s" % (len(items), ", ".join(ARCHETYPES)))
 
 

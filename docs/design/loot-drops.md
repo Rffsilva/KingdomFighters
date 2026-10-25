@@ -1,6 +1,6 @@
 # Loot Drops
 
-What drops in a dungeon, where and how often. **Baselines decided 2026-10-25**: the structure is decided, every number below is a starting point that will be tweaked, so each one lives in data (the dungeon theme or a loot table resource), never in code. **Built (2026-10-25): potions and the gold coin burst** (see [Built](#built)). The chest is next, after gear tiers and jewels exist.
+What drops in a dungeon, where and how often. **Baselines decided 2026-10-25**: the structure is decided, every number below is a starting point that will be tweaked, so each one lives in data (the dungeon theme or a loot table resource), never in code. **Built (2026-10-25): potions and the gold coin burst** (see [Built](#built)). **The chest's rolls and the account chest are built too** (2026-10-25, no reveal or screen yet).
 
 The gear itself (tiers, rarity, +levels, jewels of power, chance and chaos) comes from the itemization design: items have **no stats, only gem slots**, and always drop at **+0**. See [equipment-and-loot.md](equipment-and-loot.md).
 
@@ -67,8 +67,11 @@ Potions and the coin burst (2026-10-25). The sim keeps `CombatSim.pickups` (`Pic
 
 The view draws them (`ArenaView._draw_pickups`: tossed from the dead fighter's spot, potions blink before they go), shows the party's gold under the weapon line of the HUD, and floats a `+N` for a potion. Sounds: `gold_drop` for the burst, `gold_pickup` (rising pitch in a run, as `SoundPlayer.coin`) and the new `potion_pickup`. The Training Room's menu has **Dummy drops**: Off (the default, so training is unchanged), By unit, or Mini-boss (10 coins worth 8 and 2 potions). Test: `tests/test_loot.gd`.
 
+## Built: the chest's rolls
+`ChestRoller.roll(config, pool, level, difficulty, archetype, seed, slot, boss_room_cleared)` (`scripts/sim/chest_roller.gd`) gives a `ChestLoot` (gear as `LootItem`: the item, its rarity and whose archetype's gear it is; jewels by kind, gems by size, the gold lump). It is integer math from `DungeonRng` seeded by the dungeon seed and the player's slot, so each chest rolls alone and every machine agrees. **Every number is in `data/loot/chest_config.tres`** (`ChestConfig`: rolls, odds per dungeon level as weights, Medium and Hardcore, the boss room, the account chest and overflow gold). The gear it draws from is `data/loot/gear_pool.tres` (`GearPool`: per archetype, every tier of its weapons and armor), written by `tools/gen_gear_tiers.py` along with the tiers themselves, so a new archetype's tiers join the pool when it is added there. Only the Barbarian has tiers so far: until an archetype has its own gear, its chest draws anyone's (the guaranteed own piece can't happen), and if an archetype lacks the rolled tier the nearest one it has drops (the lower on a tie). `AccountChest` (`account_chest.gd`) takes a `ChestLoot`: pieces up to the capacity, the rest sold for `ChestConfig.sale_value`, jewels and gems stacked, gold added to the wallet; `is_nearly_full` is the reveal's warning. Test: `tests/test_chest.gd`.
+
 ## Questions decided 2026-10-25
 Ricardo took Claude's recommendations on all nine open points: per-player rolls, 3 gear rolls at every level, the dungeon level as the only dial, 60% own archetype with one guaranteed own piece, the weapon and armor split, tier and rarity independent, duplicates allowed, the higher Chaos odds at level 4 with the boss room's jewel roll, and the pouch and 60-piece chest with gold overflow. All numbers stay tweakable data.
 
 ## Not built yet
-The chest (needs gear tiers, +levels and jewels), the chest-breaking reveal, the account and kingdom chests, what gold buys, the gold wallet, dropping in a playable dungeon, and in the Online courtyard.
+Saving the account chest and wallet with the account, the kingdom chest, the chest-breaking reveal and its warning, spawning the chests in a playable dungeon (and the boss room flag), and in the Online courtyard. Item instances carry only their rarity so far: gem slots, +levels and the gems themselves come with the gems and gear level work. What gold buys, other archetypes' tiers.
