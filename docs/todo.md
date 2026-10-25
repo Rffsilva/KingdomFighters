@@ -89,14 +89,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Fighters and Bosses** of a race (data hooks only). (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** what separates a Fighter (normal gear and Skills, the unit type between a Elite and a player?) from a Boss in numbers and rules? Recommended: a Fighter is built from a character sheet at a level; a Boss is its own definition.
-- [ ] **More races**: which one is next, its look and its stat chart (the budget tool checks it). (added 2026-10-25)
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** which race comes next (skeletons? orcs?) and what is its passive? Recommended: skeletons, whose passive (bones that come back after 5 seconds) is already sketched in the races doc.
+- [ ] **More races**: the next race is the **Skeletons** (Ricardo, 2026-10-25), passive: bones that come back after 5 seconds unless the bones are destroyed (sketched in [design/races.md](design/races.md)). To do: its look, its stat chart (the budget tool checks it), the passive in the sim, its soldier gear. (added 2026-10-25)
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The other themes
-- [ ] **Enemy arrows and friendly fire**: the sim has no teams, so a soldier's arrow may hit another soldier in its way (not checked). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
-  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** should arrows from soldiers pass through other soldiers (no friendly fire) or stop at the first body? Recommended: pass through, so archers behind melee soldiers stay a threat but a pack doesn't shoot itself.
+- [ ] **Enemy arrows and friendly fire**: soldiers' arrows pass through other soldiers (decided 2026-10-25, Ricardo), so archers behind melee soldiers stay a threat and a pack never shoots itself. To do: make a projectile skip its own team's fighters (`FighterStats.team`), with a test. (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Archers per pack**: keep Scrap Bow Grunts to about 1 in 3 or 4 of a pack so arrows stay readable (a rule for the spawner's rank and weapon weights). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
   **Status:** blocked · **Size:** S · **Waiting for:** Playing a dungeon, the rest
 - [ ] **Soldier weapons for the other races** and a second goblin look (soldier gear exists for the goblins only; human soldiers keep the dummy's invisible weapon). (added 2026-10-25, soldier gear thread)
