@@ -18,7 +18,8 @@ func _init() -> void:
 			"How damage is calculated", "Armor", "Barrier", "Glancing Blows", "Health regeneration",
 			"Frame data", "Startup (SF)", "Active (AF)", "Recovery (RF)", "Frame advantage", "Link",
 			"Gatling", "Cancel", "Poise", "Add and Increase", "Gemsmith", "Lifesteal", "Fleetfoot",
-			"Gear levels and jewels", "Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Celestial Jeweler"]:
+			"Gear levels and jewels", "Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Celestial Jeweler", "Races and unit types", "Goblin", "Skeleton",
+			"Slippery", "Rattling Bones", "Grunt", "Champion", "Elite", "pile of bones"]:
 		_check(text.contains(term), "mentions %s" % term)
 	# The numbers come from the data, not the text.
 	var r: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()

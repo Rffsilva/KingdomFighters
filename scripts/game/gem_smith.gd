@@ -31,10 +31,17 @@ const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
 const PIECE_TILE := 84
 const GEM_TILE := 72
 const PIECE_COLUMNS := 6
+const SORT_NAMES := ["Default", "Tier", "Rarity", "Gear level", "Name"]
+const FILTER_NAMES := ["All", "Weapons", "Armor", "Worn"]
+## A list longer than this gets the sort and filter buttons.
+const BAR_FROM := 12
 const GEM_COLUMNS := 6
 
 enum Tab { GEAR, GEMS, CHEST }
 enum Place { CHARACTER, ACCOUNT }
+## How the long piece lists are ordered and which pieces they show.
+enum Sort { DEFAULT, TIER, RARITY, GEAR_LEVEL, NAME }
+enum Filter { ALL, WEAPONS, ARMOR, WORN }
 
 var roster: CharacterRoster
 var slot := 0
@@ -48,6 +55,8 @@ var tab := Tab.GEAR
 var selected = null
 var pending := ""
 var message := ""
+var sort_by := Sort.DEFAULT
+var filter_by := Filter.ALL
 ## Where the account is saved (tests use their own file).
 var account_path := AccountStore.SAVE_PATH
 var _title: Label
@@ -308,6 +317,9 @@ func _where(piece) -> String:
 ## focus text, `press` is what a press does. Returns the picked piece's tile, else
 ## the first.
 func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) -> Button:
+	if list.size() > BAR_FROM or filter_by != Filter.ALL:
+		_sort_bar(parent)
+		list = ordered(list)
 	var first: Button = null
 	var grid := _grid(parent, PIECE_COLUMNS)
 	for piece in list:
@@ -320,6 +332,76 @@ func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) 
 		if first == null:
 			first = t
 	return first
+
+
+## `list` with the filter applied and sorted (the biggest first, or by name);
+## pieces that tie keep their order.
+func ordered(list: Array) -> Array:
+	var kept: Array = []
+	for piece in list:
+		if _passes_filter(piece):
+			kept.append(piece)
+	if sort_by == Sort.DEFAULT:
+		return kept
+	var keyed: Array = []
+	for k in kept.size():
+		keyed.append([_sort_key(kept[k]), k])
+	var by_name := sort_by == Sort.NAME
+	keyed.sort_custom(func(a, b):
+		if a[0] != b[0]:
+			return a[0] < b[0] if by_name else a[0] > b[0]
+		return a[1] < b[1])
+	var out: Array = []
+	for pair in keyed:
+		out.append(kept[pair[1]])
+	return out
+
+
+func _sort_key(piece):
+	match sort_by:
+		Sort.TIER:
+			return piece_tier(piece)
+		Sort.RARITY:
+			return piece.rarity
+		Sort.GEAR_LEVEL:
+			return piece.gear_level
+	return piece_name(piece)
+
+
+func _passes_filter(piece) -> bool:
+	var item = piece.item if piece is LootItem else piece
+	match filter_by:
+		Filter.WEAPONS:
+			return item is WeaponData
+		Filter.ARMOR:
+			return item is ArmorData
+		Filter.WORN:
+			return place_of(piece) == Place.CHARACTER and is_worn(piece)
+	return true
+
+
+## The two buttons over a long list: each press goes to the next way of
+## ordering or the next kind of piece shown.
+func _sort_bar(parent: Control) -> void:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 8)
+	parent.add_child(bar)
+	var order := _button(bar, "Sort: %s" % SORT_NAMES[sort_by], func(): _cycle_bar(&"sort"))
+	order.set_meta("bar", &"sort")
+	var show := _button(bar, "Show: %s" % FILTER_NAMES[filter_by], func(): _cycle_bar(&"filter"))
+	show.set_meta("bar", &"filter")
+
+
+func _cycle_bar(which: StringName) -> void:
+	if which == &"sort":
+		sort_by = ((sort_by + 1) % SORT_NAMES.size()) as Sort
+	else:
+		filter_by = ((filter_by + 1) % FILTER_NAMES.size()) as Filter
+	_refresh(false)
+	for button in _list.find_children("*", "Button", true, false):
+		if button.get_meta("bar", &"") == which:
+			button.grab_focus()
+			break
 
 
 func _select(piece) -> void:
@@ -444,6 +526,7 @@ func enchant(piece, code: int) -> GemWorkshop.Result:
 	var r := shop.enchant(piece, code)
 	if r == GemWorkshop.Result.OK:
 		message = "%s set in %s." % [GEMS.name_of(code), piece_name(piece)]
+		SoundPlayer.sfx(&"gem_enchant")
 		selected = piece
 		_save()
 	else:
@@ -462,6 +545,7 @@ func prime(piece) -> GemWorkshop.Result:
 	var r := shop.prime(piece)
 	if r == GemWorkshop.Result.OK:
 		message = "%s primed: %d gem(s) destroyed, its slots are open." % [piece_name(piece), held]
+		SoundPlayer.sfx(&"gem_prime")
 		_save()
 	else:
 		message = _why(r)
@@ -482,6 +566,7 @@ func salvage(piece) -> GemWorkshop.Result:
 			sheet.owned.erase(piece)
 		selected = null
 		message = "%s was broken. Its gems are in the pouch." % name
+		SoundPlayer.sfx(&"gem_salvage")
 		_save()
 	else:
 		message = _why(r)
@@ -566,6 +651,7 @@ func combine(code: int) -> GemWorkshop.Result:
 	var r := shop.combine(code)
 	if r == GemWorkshop.Result.OK:
 		message = "3 %s combined into a %s." % [GEMS.name_of(code), GEMS.name_of(code + 1)]
+		SoundPlayer.sfx(&"gem_combine")
 		_save()
 	else:
 		message = _why(r)
@@ -627,13 +713,15 @@ func take(piece: LootItem) -> void:
 		_refresh(false)
 
 
-## Moves a piece the character owns (and doesn't wear) to the account chest.
+## Moves a piece the character owns to the account chest; a worn piece is
+## taken off first.
 func store(item) -> void:
-	if item not in sheet.owned or is_worn(item) or account.free_slots(CHEST_CONFIG) == 0:
-		message = "The chest is full." if account.free_slots(CHEST_CONFIG) == 0 else "Take it off first."
+	if item not in sheet.owned or account.free_slots(CHEST_CONFIG) == 0:
+		message = "The chest is full." if account.free_slots(CHEST_CONFIG) == 0 else "%s doesn't own that." % sheet.name
 		if visible:
 			_refresh(false)
 		return
+	_unequip(item)
 	sheet.owned.erase(item)
 	account.pieces.append(LootItem.from_instance(item, sheet.archetype))
 	message = "%s was put in the account chest." % piece_name(item)

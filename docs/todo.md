@@ -21,6 +21,15 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
+## Server-hosted Kingdoms (see [design/server.md](design/server.md))
+- [x] **Phases 0, 1 and 2a** (built 2026-10-25): the load check, the Online rooms on the server, accounts by Discord invite link, Kingdoms with admins and players (server side).
+- [ ] **Phase 2b, the Online page**: sign in with Discord (`?code=` / `?invite=`), your Kingdoms, create one, members with invite / kick / promote, pick the character and enter the Kingdom's room. (added 2026-10-25, server thread)
+  **Status:** ready · **Size:** L · **Waiting for:** nothing (going live needs the user's Discord application and the Fly secrets)
+- [ ] **Going live**: create the Fly volume, set the `FLY_API_TOKEN` repository secret, the Discord application and `fly secrets`, run the "Deploy game server" workflow, set `ServerEndpoint.DEFAULT_URL`. (added 2026-10-25)
+  **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly and Discord setup
+- [ ] **Phases 3 to 6**: the authoritative courtyard sim, characters and the chest held by the server, dungeon runs on the server (dormant enemies), backups and regions. (added 2026-10-25)
+  **Status:** blocked · **Size:** L · **Waiting for:** Phase 2b, the Online page
+
 ## Dungeons and missions (see [design/dungeons.md](design/dungeons.md))
 - [x] **Playing a dungeon, solo** (built 2026-10-25): the Dungeon door, the gate hall, the Gatekeeper (dungeon level, monster level, the staging area), a run with sleeping monsters, locked rooms, ambushes, spikes, mini-boss drops, and the end. See [design/dungeons.md](design/dungeons.md#playing-a-dungeon-built-2026-10-25-solo).
 - [ ] **Playing a dungeon, the rest**: gates, levers and plates (the map's gates are open for now), opening the end chests (rewards), awarding XP for kills and the chest ([design/experience.md](design/experience.md)), the "Level up" screen after a run, the Arena door. Levels are meant to be earned in the dungeon (the level-up pages are kept for it, see [design/progression.md](design/progression.md)). (added 2026-10-25, dungeon door thread)
@@ -70,17 +79,13 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Gems and the Gemsmith (built 2026-10-25, see [design/equipment-and-loot.md](design/equipment-and-loot.md#gems-and-crafting))
 - [ ] **The gem numbers and gold prices**: every value and price is a first baseline in `data/gems/gem_table.tres` (`tools/gen_gems.py`). Needs play time, then a tweak pass. (added 2026-10-25)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
-- [ ] **Gem art**: no icon or color per gem yet (the menus use text; the counter shows five colored stones). A color per gem, an icon in the menus, a mark on gear that holds gems. (added 2026-10-25)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Gem sound effects** for Enchant, Prime, Salvage and combining. (added 2026-10-25)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **What the gems add, shown**: a total per effect in the Training Room's Character tab and the gear chest's info line. (added 2026-10-25)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Gem art** (built 2026-10-25, item icons stage 3): a stone and symbol per gem kind in 3 sizes, icons in every Gemsmith menu, sockets on the gear's tiles.
+- [x] **Gem sound effects** (built 2026-10-25): `gem_enchant`, `gem_prime`, `gem_salvage` and `gem_combine`, played by the Gemsmith.
+- [x] **What the gems add, shown** (built 2026-10-25): the gear chest's info line and the Training Room's Character tab (and a preset's summary) list a total per effect, for the armor and for each weapon set (`GearGems.worn_summary`).
 - [ ] **The Gemsmith in Online mode**: today the NPC sends you to your own castle (the account is local). (added 2026-10-25)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** in the Online courtyard, should the Gemsmith work on your own account's gear (it stays on your machine; the others only see the result) or stay a Kingdom-only NPC? Recommended: work on your own account, nothing is shared.
-- [ ] **Gemsmith polish**: Store a worn piece (today: take it off first), sorting and filtering long lists. (added 2026-10-25)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Gemsmith polish** (built 2026-10-25): a worn piece can be stored (it is taken off first), and long piece lists get Sort (default, tier, rarity, gear level, name) and Show (all, weapons, armor, worn) buttons.
 - [ ] **More gems** (ideas not taken): Add Super gauge gained when hit, thorns, Add Barrier, Increase Barrier refill, a gem per damage type. (added 2026-10-25; changed 2026-10-25: Bulwark now Increases a piece's Barrier too, so Arcane armor already has a gem that works on it; what is left is a flat Add Barrier and the refill)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** which of these, if any, do you want? Recommended: Increase Barrier refill only (Bulwark already Increases the Barrier itself, so Add Barrier would mostly repeat it).
@@ -94,8 +99,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which race for which theme? Recommended: Trolls for the caves (big, slow, regenerate), Drowned for the flooded ruins (fast in water, bleed less), Frost Giants for the frozen keep (huge, slow, Slow on hit), one per thread.
 - [x] **The Graveyard** (built 2026-10-25): a dungeon theme patrolled by the skeletons, with its own look. See [design/dungeons.md](design/dungeons.md#the-graveyard-built-2026-10-25).
-- [ ] **Glossary: races, unit types and passives**: the Glossary says nothing of races yet (Goblins' Slippery, Skeletons' Rattling Bones, Grunt / Champion / Elite, the pile of bones and how to stop it). (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Glossary: races, unit types and passives** (built 2026-10-25): a Races and unit types section read from `data/races/` and `data/units/`.
 - [ ] **Skeleton and Graveyard numbers**: the Graveyard reuses the Crypt's level rules and room weights (fewer rest rooms) untouched; and the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
