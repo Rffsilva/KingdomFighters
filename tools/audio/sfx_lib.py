@@ -681,6 +681,41 @@ def potion_pickup():
     return s.finish(out, 0.6)
 
 
+# --- The Gemsmith -------------------------------------------------------
+
+def gem_enchant():
+    """A gem set in its socket: a hard click, then a bright rising chime."""
+    click = mix(burst(0.02, 9000, 4000, 0.008) * 0.5, thump(note("E3"), note("E2"), 0.06) * 0.6)
+    chime = arp_up([note(n_) for n_ in ("E5", "B5", "E6", "G#6")], 0.07, 0.25, 0.2)
+    return s.finish(mix(click, (chime * 0.7, 0.04)), 0.75)
+
+
+def gem_prime():
+    """Primed: a hammer blow on the piece, a metal ring and a low glow as its
+    gems let go."""
+    hammer = mix(burst(0.04, 9000, 2500, 0.012) * 0.7, thump(note("A2"), note("A1"), 0.14) * 0.8)
+    ring = pulse(glide(note("A5"), note("A5") * 0.99, 0.35), 0.25) * decay(0.35, 0.16) * 0.4
+    glow = triangle(glide(note("A3"), note("E4"), 0.3)) * adsr(0.3, 0.05, 0.1, 0.6, 0.15) * 0.5
+    return s.finish(mix(hammer, (ring, 0.02), (glow, 0.08)), 0.8)
+
+
+def gem_salvage():
+    """The piece broken for its gems: a crack, a crumble of falling bits and
+    a few gem pings among them."""
+    crack = mix(burst(0.1, 12000, 2000, 0.04) * 0.9, thump(note("G2"), note("G1"), 0.16) * 0.8)
+    pings = [(pulse(glide(f, f * 0.98, 0.08), 0.25) * decay(0.08, 0.03) * 0.5, 0.12 + 0.07 * k)
+             for k, f in enumerate((note("B6"), note("G#6"), note("E7")))]
+    return s.finish(mix(crack, (_clatter(0.3, 45, 1500, 5000, 0.12, 0.7), 0.05), *pings), 0.85)
+
+
+def gem_combine():
+    """Three gems fused into a bigger one: three rising pings, then a full
+    chord."""
+    three = arp_up([note(n_) for n_ in ("C6", "E6", "G6")], 0.07, 0.25, 0.1)
+    chord = mix(*[pulse(const(note(n_), 0.35), 0.25) * decay(0.35, 0.16) * 0.3 for n_ in ("C6", "E6", "G6", "C7")])
+    return s.finish(mix(three * 0.7, (chord, 0.22), (thump(note("C3"), note("C2"), 0.12) * 0.5, 0.22)), 0.8)
+
+
 # --- The registry ------------------------------------------------------
 
 def recipes():
@@ -728,6 +763,8 @@ def recipes():
     r["gold_pickup"] = gold_pickup
     r["gold_drop"] = gold_drop
     r["potion_pickup"] = potion_pickup
+    for name, fn in (("enchant", gem_enchant), ("prime", gem_prime), ("salvage", gem_salvage), ("combine", gem_combine)):
+        r["gem_%s" % name] = fn
     r["dot_tick"] = dot_tick
     r["stagger"] = stagger
     r["ko"] = ko

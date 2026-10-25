@@ -5,7 +5,7 @@ Procedurally generated maps where the party fights from the **start room** to th
 Add maps and themes with the **create-dungeon** skill (`.claude/skills/create-dungeon/SKILL.md`).
 
 ## Levels (decided 2026-10-24)
-Each dungeon theme has 4 difficulty levels. The first theme is the **Crypt**, full of **goblins** (see [races.md](races.md): the race is `data/races/goblin.tres`, a rank is a unit type in `data/units/`).
+Each dungeon theme has 4 difficulty levels. The first theme is the **Crypt**, full of **goblins** (see [races.md](races.md): the race is `data/races/goblin.tres`, a rank is a unit type in `data/units/`); the second is the **Graveyard**, full of **skeletons** (see [The Graveyard](#the-graveyard-built-2026-10-25)).
 
 | Level | Rooms hold | At the end | Extras |
 |---|---|---|---|
@@ -26,12 +26,20 @@ A spawn's `rank` is a unit type id (`grunt`, `champion`, `elite`, `fighter`, `bo
 - **Chests**: `party_size` chests (1 to 4), slot = player (the player's color). What drops is in [loot-drops.md](loot-drops.md) (baselines, 2026-10-25).
 - **Minimap**: not data; the rooms, their links and the floor grid are enough to draw one.
 
+## The Graveyard (built 2026-10-25)
+Ricardo: "create a new dungeon called the graveyard. this will have the skeleton enemies in it." A second theme next to the Crypt (which stays goblin): `data/dungeons/themes/graveyard.tres` with the same four levels as the Crypt (grunts and a Champion; then Elites, a Fighter, a boss room on level 4), its monsters the **Skeletons** (`skeleton_grunt`, `skeleton_champion`, ...), who get up again from a pile of bones unless a hit breaks it (see [races.md](races.md#skeletons)). A pile counts as a living monster, so a locked room stays locked until every pile is broken or the bones are finished off, and the chest room's clear waits for them too.
+
+**Proposed** (Claude's picks, to tweak): the level rules are the Crypt's, untouched; the room kinds lean to fights (combat 50, ambush 25, trap 15, rest 10, against the Crypt's more even mix); the boss room draws from three **placeholder** bosses (`skeleton_bone_king`, `skeleton_lich`, `skeleton_grave_knight`) until the skeleton bosses exist. A theme can carry a look: `art/style/dungeon_looks.tres` (`DungeonLook`, found by `DungeonLooks.look_of(theme id)`) gives its floor and wall colors and its decoration, drawn by `DungeonPainter`: the Graveyard has mossy floor tiles, iron fence walls instead of brick and small graves scattered over the floor of every room but the start room. A theme with no look keeps the Crypt's stone and brick. The Gatekeeper lists it with a gravestone emblem (`art/icons/menu/dungeon_graveyard.png`).
+
+![Graveyard level 3, a locked room](../screenshots/dungeons/graveyard_locked_room.png)
+![Graveyard level 4, seed 7](../screenshots/dungeons/graveyard_4_seed7.png)
+
 ## Seeds and determinism
 `DungeonGenerator.generate(theme, level, seed, party_size, monster_level)` gives the same `DungeonMap` on every machine: integer math and `DungeonRng` (xorshift32), never the engine's generator, floats or time. Online co-op sends those five numbers. The layout depends only on theme, level and seed (a party of 1 and a party of 4 walk the same rooms); enemies and chests also depend on the party. If a layout can't be built (no deep enough leaf, no free cell for the boss room, no gate that a loop doesn't bypass), the next try is drawn (`attempt` in the map; no theme needs more than a dozen).
 
 ## Data
 - `data/dungeons/themes/<theme>.tres` (`DungeonTheme`: race, bosses, sizes, room weights, enemy counts, trap numbers) and `data/dungeons/themes/<theme>/level_<n>.tres` (`DungeonLevel`: rank weights, end rank and escorts, mini-bosses, boss room, gates); the coin numbers are on the theme (`mini_boss_coins`, `coin_value_*`).
-- A generated map is a `DungeonMap` resource (`scripts/sim/dungeon_map.gd` documents every field); `data/dungeons/samples/` holds the crypt's four levels (seed 7, party 2 at level 10) as examples, and `test_dungeons.gd` checks they still match the generator.
+- A generated map is a `DungeonMap` resource (`scripts/sim/dungeon_map.gd` documents every field); `data/dungeons/samples/` holds the Crypt's and the Graveyard's four levels (seed 7, party 2 at level 10) as examples, and `test_dungeons.gd` checks they still match the generator.
 - Previews (PNG, rooms by kind, white border = locked, enemies by rank): `python3 tools/dungeon_preview.py crypt 4 7 --party 2 --mlevel 10` writes `docs/screenshots/dungeons/crypt_4_seed7.png`; `--save` also writes the `.tres`.
 
 ![Crypt level 4, seed 7](../screenshots/dungeons/crypt_4_seed7.png)
@@ -39,7 +47,7 @@ A spawn's `rank` is a unit type id (`grunt`, `champion`, `elite`, `fighter`, `bo
 ## Playing a dungeon (built 2026-10-25, solo)
 The courtyard's **Dungeon door** leads down a stair to the **gate hall**, the staging area, a walled hall east of the castle (the same world, so Online mode shows everyone standing in it). In it, the **Gatekeeper** stands behind his lectern in front of the great gate; using the lectern opens his menu (`dungeon_gate.gd`):
 
-- **Dungeon** (the Crypt, for now) and **Level** (1 to 4, the layout and which ranks appear).
+- **Dungeon** (the Crypt or the Graveyard) and **Level** (1 to 4, the layout and which ranks appear).
 - **Monster level** (the level of the monsters), apart from the dungeon level: suggested as the party's average (`XpRules.suggested_monster_level`), changeable with - and +, and "Party's level" brings the suggestion back (decided 2026-10-25, see [experience.md](experience.md)).
 - **In the staging area**: everyone standing in the hall goes down together (4 at most); **Descend** starts the run with a fresh seed.
 
@@ -48,7 +56,7 @@ The courtyard's **Dungeon door** leads down a stair to the **gate hall**, the st
 
 A descent is a `DungeonRun` (theme, level, monster level, seed, party) that the dungeon scene plays (`dungeon.gd`, drawn by `dungeon_painter.gd`): the map's walls are `SimConfig.walls` and the camera scrolls both ways (`ArenaView.scroll_vertical`; the floor is drawn live, only what is on screen, `ArenaView.live_floor`). The whole fight kit works. `DungeonRunner` (`scripts/sim/`, integer math) runs the rules each tick:
 
-- **Teams**: players are team 1, monsters team 2 (`FighterStats.team`, `CombatSim.hostile`; team 0 is everyone against everyone, as in Versus). Monsters are goblin soldiers of the map's units and levels with their gear (`monster_stats`), and a mini-boss drops its map `drop` (coins, value, potions).
+- **Teams**: players are team 1, monsters team 2 (`FighterStats.team`, `CombatSim.hostile`; team 0 is everyone against everyone, as in Versus). Monsters are soldiers of the theme's race (goblins, skeletons) of the map's units and levels with their gear (`monster_stats`), and a mini-boss drops its map `drop` (coins, value, potions).
 - **Sleeping monsters** (`FighterState.dormant`): the idle ones stand still until a player walks into their room, so nothing chases through walls (there is no pathfinding). An **ambush** room's and the boss room's spawns arrive on entry.
 - **Locked rooms** shut their doors (`CombatSim.doors`, solid like walls, in the saved state) once a player is inside and none stands in a doorway (56 px), and open when the room's monsters are dead.
 - **Spikes** rise on their cycle and hurt whoever stands on them for **12% of their Health** (`trap_damage_percent`), at most once every 45 ticks (`trap_hit_gap_ticks`), a "hazard" event (`CombatSim.hazard_hit`).
@@ -59,4 +67,4 @@ A descent is a `DungeonRun` (theme, level, monster level, seed, party) that the 
 Tools: `tools/dungeon_shots.gd` takes these screenshots under `xvfb-run` (its header has the command). Test: `tests/test_dungeon_run.gd`.
 
 ## Not built yet
-Online co-op descents (the room can't follow a party into a shared sim yet: the gate hall shows who is gathered and the Gatekeeper says so), gates, levers and plates (the gates in a map are open for now), opening the chests and the XP and loot of a clear ([experience.md](experience.md), [loot-drops.md](loot-drops.md)), XP for kills, the minimap, the other themes (caves, flooded ruins, frozen keep: each needs its race), the goblin bosses (placeholders now; the boss room's boss stands in as an Elite), the boss room's reward, what gold buys, and a daily seed.
+Online co-op descents (the room can't follow a party into a shared sim yet: the gate hall shows who is gathered and the Gatekeeper says so), gates, levers and plates (the gates in a map are open for now), opening the chests and the XP and loot of a clear ([experience.md](experience.md), [loot-drops.md](loot-drops.md)), XP for kills, the minimap, the other themes (caves, flooded ruins, frozen keep: each needs its race), the goblin and skeleton bosses (placeholders now; the boss room's boss stands in as an Elite), the boss room's reward, what gold buys, and a daily seed.

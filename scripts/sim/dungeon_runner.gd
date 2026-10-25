@@ -79,7 +79,7 @@ static func monster_stats(dungeon_theme: DungeonTheme, spawn: Dictionary) -> Fig
 	var rank: StringName = BOSS_STAND_IN if spawn.rank == &"boss" else spawn.rank
 	var race: RaceData = load(RACES_DIR % dungeon_theme.race)
 	var unit: UnitData = load(UNITS_DIR % rank)
-	var stats := BASE.with_race(race, unit).equipped_as_soldier(spawn.tile.x + spawn.tile.y)
+	var stats := BASE.with_race(race, unit).equipped_as_soldier(spawn.tile.x + spawn.tile.y, true)
 	stats.level = spawn.level
 	stats.team = MONSTER_TEAM
 	stats.refill_on_ko = false

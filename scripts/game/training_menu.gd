@@ -20,6 +20,8 @@ const STAT_VALUES := [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 
 const LEVEL_VALUES := [1, 5, 10, 15, 20, 25, 30]
 ## The side of the icons in the Character tab's choices, in px.
 const ICON_SIDE := 32
+## The width of the Character tab's gems label, in pixels.
+const GEMS_WIDTH := 520
 const TrainingRoom := preload("res://scripts/game/training_room.gd")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const ControlsPage := preload("res://scripts/game/controls_page.gd")
@@ -34,6 +36,7 @@ var _controls: ControlsPage
 var _resume: Button
 ## The Character tab's Power line, refreshed after every change.
 var _power: Label
+var _gems: Label
 
 
 func _ready() -> void:
@@ -316,6 +319,9 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 		lines.append("    Specials: %s" % _names(p.specials_of(set)))
 		lines.append("    Supers: %s.  Ultimate: %s" % [_names(p.supers_of(set)),
 			p.ultimate_of(set).display_name if p.ultimate_of(set) else "None"])
+	var gems := GearGems.worn_summary(p)
+	if not gems.is_empty():
+		lines.append("Gems: %s" % "   ".join(gems))
 	var spare := PackedStringArray()
 	var equipped: Array = []
 	for set in 2:
@@ -346,11 +352,18 @@ static func power_text(p: FighterStats) -> String:
 	return "Set 1 %s, set 2 %s" % [_percent(_set_power(p, 0, rules)), _percent(_set_power(p, 1, rules))]
 
 
+## The gems on the worn gear, by where they work ("None" without any).
+static func gems_text(p: FighterStats) -> String:
+	var lines := GearGems.worn_summary(p)
+	return "\n".join(lines) if not lines.is_empty() else "None"
+
+
 func _refresh_power() -> void:
 	if _power:
 		var p: FighterStats = TrainingRoom.PLAYER.duplicate()
 		room.apply_loadout(p)
 		_power.text = power_text(p)
+		_gems.text = gems_text(p)
 
 
 static func _names(actions: Array[ActionData]) -> String:
@@ -391,6 +404,11 @@ func _build_character_tab() -> Control:
 	grid.add_child(_label("Power"))
 	_power = _label("")
 	grid.add_child(_power)
+	grid.add_child(_label("Gems"))
+	_gems = _label("")
+	_gems.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_gems.custom_minimum_size = Vector2(GEMS_WIDTH, 0)
+	grid.add_child(_gems)
 	_refresh_power()
 
 	# Level and stats (see StatRules for what each one does).

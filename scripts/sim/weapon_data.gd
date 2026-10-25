@@ -36,6 +36,9 @@ extends Resource
 ## Empty = a normal weapon. Soldier weapons stay out of the training catalog,
 ## so the gear chest, Presets and level-up pools never offer them.
 @export var soldier_unit: StringName = &""
+## Archers are off for now (2026-10-25): false keeps a soldier weapon out of
+## the dungeons' spawns (the Training Room dummy can still carry it).
+@export var spawns_in_dungeons := true
 ## Gear instance (decided 2026-10-25, see GearInstance): rarity sets the gem
 ## slots (0 Normal, 1 Uncommon, 2 Rare), `gems` holds gem codes (GemTable) and
 ## `gear_level` is the +level. A piece with any is its own copy of the shared

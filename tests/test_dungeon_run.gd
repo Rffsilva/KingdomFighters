@@ -24,6 +24,7 @@ var _failures: Array[String] = []
 func _init() -> void:
 	_test_teams()
 	_test_arrows_pass_allies()
+	_test_no_dungeon_archers()
 	_test_doors()
 	_test_dormant()
 	_test_hazard()
@@ -106,6 +107,19 @@ func _test_arrows_pass_allies() -> void:
 		else:
 			_check(not ally_hurt, "an arrow flies through the soldier in front of the archer")
 			_check(target_hurt, "...and hits the enemy behind it")
+
+
+## Archers are off for now (2026-10-25): no dungeon monster of either race
+## carries a bow, whichever variant the spawn's tile picks.
+func _test_no_dungeon_archers() -> void:
+	for race_path in ["res://data/races/goblin.tres", "res://data/races/skeleton.tres"]:
+		var race: RaceData = load(race_path)
+		for unit_id in [&"grunt", &"champion", &"elite"]:
+			var unit: UnitData = load("res://data/units/%s.tres" % unit_id)
+			for variant in 6:
+				var stats: FighterStats = BRIGAND.with_race(race, unit).equipped_as_soldier(variant, true)
+				_check(stats.weapon != null and not stats.weapon.ranged,
+					"a dungeon %s %s carries no bow (variant %d)" % [race.id, unit_id, variant])
 
 
 ## A shut door is solid like a wall, saved and loaded with the sim, and the

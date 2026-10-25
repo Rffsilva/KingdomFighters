@@ -40,6 +40,7 @@ func _init() -> void:
 	_test_workshop()
 	_test_chest_gems()
 	_test_saving()
+	_test_gem_summary()
 	_test_gemsmith_menu.call_deferred()
 
 
@@ -466,6 +467,33 @@ func _test_saving() -> void:
 
 ## The Gemsmith's menu: a test chest, taking a piece, setting gems, Prime and
 ## Salvage with their warnings, combining, storing.
+## What the gems on worn gear add up to, by where they work.
+const TrainingMenuScript := preload("res://scripts/game/training_menu.gd")
+
+
+func _test_gem_summary() -> void:
+	var lifesteal := -1
+	for k in TABLE.code_count():
+		if TABLE.effect_of(k) == GemData.Effect.LIFESTEAL and TABLE.size_of(k) == 0:
+			lifesteal = k
+	var weapon: WeaponData = load("res://data/weapons/club/club.tres")
+	var two: Array[int] = [lifesteal, lifesteal]
+	var single: Array[int] = [lifesteal]
+	var a := GearInstance.make(weapon, 2, two, 0)
+	var b := GearInstance.make(weapon, 2, single, 0)
+	var one := GearGems.summary([a])
+	var both := GearGems.summary([a, b])
+	_check(one.size() == 1 and both.size() == 1, "gems of one effect make one line")
+	_check(one[0] != both[0], "and the line shows the total (%s, then %s)" % [one[0], both[0]])
+	_check(GearGems.summary([weapon]).is_empty() and GearGems.summary([null]).is_empty(), "a piece without gems adds no line")
+	var p: FighterStats = load("res://data/fighters/player.tres").duplicate()
+	_check(GearGems.worn_summary(p).is_empty(), "a fighter without gems shows none")
+	p.weapon = a
+	var lines := GearGems.worn_summary(p)
+	_check(lines.size() == 1 and lines[0].begins_with("Set 1: "), "a weapon's gems show under its set: %s" % ", ".join(lines))
+	_check(TrainingMenuScript.gems_text(p) != "None" and TrainingMenuScript.gems_text(load("res://data/fighters/player.tres")) == "None", "the Character tab's Gems line")
+
+
 func _test_gemsmith_menu() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := CharacterSheet.new()
@@ -526,8 +554,40 @@ func _test_gemsmith_menu() -> void:
 	var small := code - TABLE.size_of(code)
 	_check(smith.combine(small) == GemWorkshop.Result.OK, "3 small gems combine")
 	var owned_before := smith.sheet.owned.size()
-	smith.store(smith.sheet.owned[0])
-	_check(smith.sheet.owned.size() == owned_before - 1 or smith.is_worn(smith.sheet.owned[0]), "a piece goes back to the chest")
+	var kept: Resource = smith.sheet.owned[0]
+	var chest_before := smith.account.pieces.size()
+	_check(smith.is_worn(kept), "the character's first piece is worn")
+	smith.store(kept)
+	_check(smith.sheet.owned.size() == owned_before - 1 and not smith.is_worn(kept), "a worn piece is taken off and goes back to the chest")
+	_check(smith.account.pieces.size() == chest_before + 1, "and it is in the account chest")
+	# Sorting and filtering the long lists keep the same pieces.
+	var all: Array = smith.sheet.owned + smith.account.pieces
+	smith.sort_by = GemSmith.Sort.TIER
+	var by_tier: Array = smith.ordered(all)
+	_check(by_tier.size() == all.size(), "sorting keeps every piece")
+	var tiers: Array = by_tier.map(func(p): return smith.piece_tier(p))
+	var sorted_down := true
+	for k in range(1, tiers.size()):
+		sorted_down = sorted_down and tiers[k - 1] >= tiers[k]
+	_check(sorted_down, "Tier puts the highest first")
+	smith.sort_by = GemSmith.Sort.NAME
+	var names: Array = smith.ordered(all).map(func(p): return smith.piece_name(p))
+	var sorted_up := true
+	for k in range(1, names.size()):
+		sorted_up = sorted_up and names[k - 1] <= names[k]
+	_check(sorted_up, "Name goes A to Z")
+	smith.sort_by = GemSmith.Sort.DEFAULT
+	smith.filter_by = GemSmith.Filter.WEAPONS
+	var weapons: Array = smith.ordered(all)
+	_check(not weapons.is_empty() and weapons.all(func(p): return (p.item if p is LootItem else p) is WeaponData), "Weapons shows only weapons")
+	smith.filter_by = GemSmith.Filter.ARMOR
+	_check(smith.ordered(all).all(func(p): return (p.item if p is LootItem else p) is ArmorData), "Armor shows only armor")
+	smith.filter_by = GemSmith.Filter.WORN
+	_check(smith.ordered(all).all(func(p): return smith.place_of(p) == GemSmith.Place.CHARACTER and smith.is_worn(p)), "Worn shows what is worn")
+	smith.filter_by = GemSmith.Filter.ALL
+	smith._cycle_bar(&"sort")
+	_check(smith.sort_by == GemSmith.Sort.TIER, "the sort button goes to the next order")
+	smith.sort_by = GemSmith.Sort.DEFAULT
 	# Everything was saved.
 	var saved := AccountStore.load_saved(TEST_ACCOUNT)
 	_check(saved.gold == smith.account.gold, "the account is saved")

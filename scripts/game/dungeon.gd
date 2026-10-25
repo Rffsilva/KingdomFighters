@@ -105,7 +105,7 @@ func build() -> void:
 	runner = DungeonRunner.new(map, run.theme, sim, players)
 	view.sim = sim
 	view.bounds = Rect2i(map.origin_px(), map.size * map.tile_size)
-	painter = DungeonPainter.new(map, STYLE, view, sim)
+	painter = DungeonPainter.new(map, STYLE, view, sim, run.theme.id)
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
 	view.center_on(sim.fighters[0].pos)

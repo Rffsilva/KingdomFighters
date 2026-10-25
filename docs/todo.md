@@ -41,7 +41,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **The other themes** (caves, flooded ruins, frozen keep): each needs its own race. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** More races
-- [ ] **The goblin bosses** (the warlord, the hexmaster and the bomb king are placeholders) and the **boss room's reward**. (added 2026-10-25)
+- [ ] **The goblin and skeleton bosses** (the goblins' warlord, hexmaster and bomb king, the Graveyard's bone king, lich and grave knight are all placeholder ids) and the **boss room's reward**. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** each boss is "built on its own" ([design/races.md](design/races.md)): what does each of the three do (size, attacks, a signature mechanic)? Recommended: start with one, the Warlord, and design it with the user.
 - [ ] **Floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
@@ -79,17 +79,13 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Gems and the Gemsmith (built 2026-10-25, see [design/equipment-and-loot.md](design/equipment-and-loot.md#gems-and-crafting))
 - [ ] **The gem numbers and gold prices**: every value and price is a first baseline in `data/gems/gem_table.tres` (`tools/gen_gems.py`). Needs play time, then a tweak pass. (added 2026-10-25)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
-- [ ] **Gem art**: no icon or color per gem yet (the menus use text; the counter shows five colored stones). A color per gem, an icon in the menus, a mark on gear that holds gems. (added 2026-10-25)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Gem sound effects** for Enchant, Prime, Salvage and combining. (added 2026-10-25)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **What the gems add, shown**: a total per effect in the Training Room's Character tab and the gear chest's info line. (added 2026-10-25)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Gem art** (built 2026-10-25, item icons stage 3): a stone and symbol per gem kind in 3 sizes, icons in every Gemsmith menu, sockets on the gear's tiles.
+- [x] **Gem sound effects** (built 2026-10-25): `gem_enchant`, `gem_prime`, `gem_salvage` and `gem_combine`, played by the Gemsmith.
+- [x] **What the gems add, shown** (built 2026-10-25): the gear chest's info line and the Training Room's Character tab (and a preset's summary) list a total per effect, for the armor and for each weapon set (`GearGems.worn_summary`).
 - [ ] **The Gemsmith in Online mode**: today the NPC sends you to your own castle (the account is local). (added 2026-10-25)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** in the Online courtyard, should the Gemsmith work on your own account's gear (it stays on your machine; the others only see the result) or stay a Kingdom-only NPC? Recommended: work on your own account, nothing is shared.
-- [ ] **Gemsmith polish**: Store a worn piece (today: take it off first), sorting and filtering long lists. (added 2026-10-25)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Gemsmith polish** (built 2026-10-25): a worn piece can be stored (it is taken off first), and long piece lists get Sort (default, tier, rarity, gear level, name) and Show (all, weapons, armor, worn) buttons.
 - [ ] **More gems** (ideas not taken): Add Super gauge gained when hit, thorns, Add Barrier, Increase Barrier refill, a gem per damage type. (added 2026-10-25; changed 2026-10-25: Bulwark now Increases a piece's Barrier too, so Arcane armor already has a gem that works on it; what is left is a flat Add Barrier and the refill)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** which of these, if any, do you want? Recommended: Increase Barrier refill only (Bulwark already Increases the Barrier itself, so Add Barrier would mostly repeat it).
@@ -102,17 +98,14 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **More races**: one for each remaining theme (caves, flooded ruins, frozen keep), each with its look, stat chart (the budget tool checks it), passive, voice and soldier weapons. (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which race for which theme? Recommended: Trolls for the caves (big, slow, regenerate), Drowned for the flooded ruins (fast in water, bleed less), Frost Giants for the frozen keep (huge, slow, Slow on hit), one per thread.
-- [ ] **A skeleton theme**: the Crypt's monsters are goblins ([design/dungeons.md](design/dungeons.md)); skeletons fit a crypt, but which theme they patrol is the user's call. (added 2026-10-25, Skeleton thread)
-  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** should the Crypt's race become the skeletons (the goblins moving to the caves)? Recommended: yes, a Crypt of skeletons, since bones that rise again make locked rooms a fight to finish.
-- [ ] **Glossary: races, unit types and passives**: the Glossary says nothing of races yet (Goblins' Slippery, Skeletons' Rattling Bones, Grunt / Champion / Elite, the pile of bones and how to stop it). (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **Skeleton numbers**: the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
+- [x] **The Graveyard** (built 2026-10-25): a dungeon theme patrolled by the skeletons, with its own look. See [design/dungeons.md](design/dungeons.md#the-graveyard-built-2026-10-25).
+- [x] **Glossary: races, unit types and passives** (built 2026-10-25): a Races and unit types section read from `data/races/` and `data/units/`.
+- [ ] **Skeleton and Graveyard numbers**: the Graveyard reuses the Crypt's level rules and room weights (fewer rest rooms) untouched; and the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The other themes
 - [x] **Enemy arrows and friendly fire** (built 2026-10-25): soldiers' arrows pass through the soldiers on their team. A projectile already skipped teammates through `CombatSim.hostile` (`FighterStats.team`, set by the dungeon runner); `test_dungeon_run` now checks it with a Grunt archer, a Grunt in front and a player behind. See [design/races.md](design/races.md#soldier-gear).
-- [ ] **Archers per pack**: keep Scrap Bow Grunts to about 1 in 3 or 4 of a pack so arrows stay readable (a rule for the spawner's rank and weapon weights). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
+- [ ] **Bring back archers**: Scrap Bow and Bone Bow Grunts are off in dungeons since 2026-10-25 (Ricardo: "archers ended up being a problem"; what went wrong not recorded yet). To return: set `spawns_in_dungeons = true` on both bows (`data/weapons/scrap_bow`, `bone_bow`), then fix the problem first, and keep archers to about 1 in 3 or 4 of a pack (a rule for the spawner's rank and weapon weights). Status: **ask** (what was the problem?). (added 2026-10-25; design: [design/races.md](design/races.md#soldier-gear))
   **Status:** blocked · **Size:** S · **Waiting for:** Playing a dungeon, the rest
 - [ ] **Soldier weapons for the other races** and a second goblin look (soldier gear exists for the goblins only; human soldiers keep the dummy's invisible weapon). (added 2026-10-25, soldier gear thread)
   **Status:** blocked · **Size:** M · **Waiting for:** More races
@@ -135,6 +128,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Celestial Jeweler: gauge for the odds and shorter text** (built 2026-10-25, item icons leftovers): an odds gauge (`OddsGauge`) with the failure's outcome as a mark, jewel icons with counts and -/+ buttons, one short line each.
 - [x] **Item icons, stage 4: archetypes and the rest** (built 2026-10-25): archetype tiles on the creator's page, badges on the Kingdom slots and in the Gatekeeper's party, the main menu emblems, the Glossary's status icons.
 - [x] **Gatekeeper: icons for the dungeon and its monsters** (built 2026-10-25, item icons leftovers): a theme emblem and an icon per monster rank (`art/icons/menu/`, `ItemIcons.dungeon_texture` / `rank_texture`).
+- [ ] **Celestial Jeweler sounds**: the Gemsmith's actions have sounds now, but a gear level upgrade is silent: a try that works, one that fails (stays or goes back) and a piece destroyed by Chaos could each have one (`gem_upgrade`, `gem_upgrade_fail`, `gem_destroyed` in `tools/audio/sfx_lib.py`, played by `celestial_jeweler.gd`). (added 2026-10-25, item icons thread; design: [design/audio.md](design/audio.md))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Celestial Jeweler: a tighter panel from +10**: with the odds gauge, the failure line and the three extra-jewel rows, the right column scrolls at +10 and above, so the -/+ rows and the Upgrade button are below the fold. A smaller piece header or the extras in one row would fit. (added 2026-10-25, item icons thread; design: [design/item-icons.md](design/item-icons.md))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **An icon for every new dungeon theme and monster rank**: the Gatekeeper shows an emblem per theme (`art/icons/menu/dungeon_<theme id>.png`) and an icon per rank (`rank_<rank>.png`); `tests/test_item_icons.gd` fails for a theme or rank without one, so each new theme (caves, flooded ruins, frozen keep) needs its emblem in `tools/lowpoly/menu_glyphs.py`. (added 2026-10-25, item icons thread; the themes are in the Dungeons section)
+  **Status:** blocked · **Size:** S · **Waiting for:** The other themes
 
 ## Art (see [design/art-style.md](design/art-style.md))
 - [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
