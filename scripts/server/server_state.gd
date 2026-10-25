@@ -27,6 +27,8 @@ var is_online: Callable = func(_account: int, _kingdom: String) -> bool: return 
 var mailer: Mailer = Mailer.new()
 ## Wrong passwords so far, by email: {count, until}.
 var _failures := {}
+## Wrong passwords so far, by network address: {count, until}.
+var _address_failures := {}
 ## Reset codes sent, by email: {code: a Passwords record, until, sent}.
 var _resets := {}
 
@@ -141,28 +143,35 @@ static func clean_secret(text: String) -> String:
 	return text.to_upper().replace("-", "").replace(" ", "")
 
 
-## A wrong key or code counts like a wrong password.
-func _locked(email: String) -> bool:
-	return _failures.get(email, {"until": 0}).until > kingdoms.clock.call()
+## A wrong key or code counts like a wrong password. An email, and the network
+## address the request came from (`_from`, set by the gateway), lock separately.
+func _locked(email: String, from := "") -> bool:
+	var now: int = kingdoms.clock.call()
+	return _failures.get(email, {"until": 0}).until > now or (from != "" and _address_failures.get(from, {"until": 0}).until > now)
 
 
-func _wrong(email: String) -> void:
-	var tries: Dictionary = _failures.get(email, {"count": 0, "until": 0})
+func _wrong(email: String, from := "") -> void:
+	_failures[email] = _count_wrong(_failures.get(email, {"count": 0, "until": 0}), rules.login_tries)
+	if from != "":
+		_address_failures[from] = _count_wrong(_address_failures.get(from, {"count": 0, "until": 0}), rules.address_tries)
+
+
+func _count_wrong(tries: Dictionary, limit: int) -> Dictionary:
 	tries.count += 1
-	if tries.count >= rules.login_tries:
-		tries = {"count": 0, "until": kingdoms.clock.call() + rules.login_lock_seconds}
-	_failures[email] = tries
+	if tries.count >= limit:
+		return {"count": 0, "until": kingdoms.clock.call() + rules.login_lock_seconds}
+	return tries
 
 
 ## A new password with the account's recovery key; the key is spent and a new
 ## one comes back.
 func _recover(op: Dictionary) -> Dictionary:
 	var email := AccountBook.clean_email(_text(op, "email"))
-	if _locked(email):
+	if _locked(email, _text(op, "_from")):
 		return fail("locked")
 	var account := accounts.find_email(email)
 	if account.is_empty() or not Passwords.check(clean_secret(_text(op, "key")), account.recovery):
-		_wrong(email)
+		_wrong(email, _text(op, "_from"))
 		return fail("bad_recovery")
 	return _new_password(account, _text(op, "password"))
 
@@ -205,13 +214,13 @@ func _forgot(op: Dictionary, reply: Callable) -> void:
 ## A new password with the code from the mail.
 func _reset(op: Dictionary) -> Dictionary:
 	var email := AccountBook.clean_email(_text(op, "email"))
-	if _locked(email):
+	if _locked(email, _text(op, "_from")):
 		return fail("locked")
 	var account := accounts.find_email(email)
 	var pending: Dictionary = _resets.get(email, {})
 	if account.is_empty() or pending.is_empty() or pending.until < kingdoms.clock.call() \
 			or not Passwords.check(clean_secret(_text(op, "code")), pending.code):
-		_wrong(email)
+		_wrong(email, _text(op, "_from"))
 		return fail("bad_recovery")
 	return _new_password(account, _text(op, "password"))
 
@@ -225,15 +234,12 @@ func _login(op: Dictionary) -> Dictionary:
 			return fail("bad_token")
 		return {"ok": true, "account": _view(resumed), "token": _text(op, "token")}
 	var email := AccountBook.clean_email(_text(op, "email"))
-	var tries: Dictionary = _failures.get(email, {"count": 0, "until": 0})
-	if tries.until > kingdoms.clock.call():
+	var from := _text(op, "_from")
+	if _locked(email, from):
 		return fail("locked")
 	var account := accounts.find_email(email)
 	if account.is_empty() or not Passwords.check(_text(op, "password"), account.password):
-		tries.count += 1
-		if tries.count >= rules.login_tries:
-			tries = {"count": 0, "until": kingdoms.clock.call() + rules.login_lock_seconds}
-		_failures[email] = tries
+		_wrong(email, from)
 		return fail("bad_login")
 	if account.disabled:
 		return fail("disabled")

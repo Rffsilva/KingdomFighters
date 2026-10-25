@@ -25,8 +25,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Phases 0, 1 and 2** (built 2026-10-25): the load check, the Online rooms on the server, email and password accounts made with access invites, Kingdoms with admins, players and their own invite codes, recovery by key or mailed code, the Online page.
 - [ ] **Going live**: the server is deployed and the game uses it by default (2026-10-25); left for Ricardo: open the bootstrap access link in the Fly logs to make the owner account (and save the recovery key), then make access links for friends; optionally a Brevo account for the mailed reset code (`fly secrets set BREVO_API_KEY=... MAIL_FROM=...`). (added 2026-10-25)
   **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
-- [ ] **Account pages' leftovers**: per-address sign-in limits, email confirmation (the change password page, and the owner's Enable and Make owner, are built 2026-10-25). (added 2026-10-25)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Account pages' leftovers**: email confirmation by a link (the change password page, the owner's Enable and hand over, and the per-address sign-in lock are built 2026-10-25). (added 2026-10-25)
+  **Status:** blocked · **Size:** S · **Waiting for:** Going live (a mailer, Brevo, to send the link)
 - [ ] **Phases 3 to 6**: the authoritative courtyard sim, characters and the chest held by the server, dungeon runs on the server (dormant enemies), backups and regions. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** Going live
 
@@ -49,7 +49,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **The goblin bosses** (built 2026-10-25: Warlord, Hexmaster and Bomb King, see [design/bosses.md](design/bosses.md)).
 - [x] **The Graveyard's bosses** (built 2026-10-25: the Bone King, the Lich and the Grave Knight, see [design/bosses.md](design/bosses.md)).
 - [ ] **The boss room's reward** (the end chest, a boss-only drop such as a Legendary). (added 2026-10-25)
-  **Status:** ask · **Size:** M · **Waiting for:** the user's answer (the end chest is playable now; which boss-only drop it should be is undecided, recommended: an extra Rare piece in the boss room's chest)
+  **Status:** on request · **Size:** M · **Waiting for:** the user asking (decided 2026-10-25: no per-boss loot for now; the end chest is playable, the boss room adds a jewel roll; recommended when it returns: an extra Rare piece in the boss room's chest)
 - [ ] **Boss follow-ups**: a bomb that can be hit back, bosses in Online co-op descents, a boss-dressing mode in `tools/art_shots.gd`, and tuning the six bosses after play. (added 2026-10-25, goblin bosses thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
 - [x] **Floor traps' damage and a daily seed** (built 2026-10-25): spikes already hurt 12% of Health (`trap_damage_percent`, built with the dungeon door, so nothing to add); the Gatekeeper has a **Today's seed** toggle (`DungeonRun.daily_seed`, the same dungeon for everyone that UTC day).
