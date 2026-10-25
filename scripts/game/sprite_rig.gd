@@ -162,7 +162,10 @@ extends Resource
 ## Weapons held like a book, not swung (tomes, scrolls), by weapon id: drawn
 ## upright at the hand, with the point `anchor` (a fraction of weapon.png's
 ## size) in the hand, and never smeared by the swing trail. A two-handed
-## book is held in the off hand, so the main hand is free to cast.
+## book is held in the off hand, so the main hand is free to cast. With
+## "both_hands" it is held between both hands; with "turns" it turns with
+## the fighter (weapon_<dir>.png for each art direction, its open face
+## toward the fighter's front).
 @export var books := {}
 
 @export_group("Two-handed weapons")

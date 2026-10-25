@@ -68,6 +68,34 @@ def feathers(base, direction, n, color, length=6.0, spread=14.0, r=1.4, tip=None
     return m.jitter(0.15, seed)
 
 
+def wing(base, side, color, covert, size=1.0, n=5, seed=0, sweep=15.0):
+    """A feathered wing on the `side` (-1 left, 1 right) from `base`: a fan
+    of broad flight feathers rising up and out, the outer ones longest (the
+    wing's tip at the top outside), and a fan of coverts over their roots,
+    swept `sweep` degrees back."""
+    def blade(length, w):
+        return [(0, -w / 2), (length * 0.75, -w / 2), (length * 0.93, -w * 0.32), (length, 0),
+                (length * 0.93, w * 0.32), (length * 0.75, w / 2), (0, w / 2)]
+
+    def turn(m, deg):
+        # Points the blade (built along +x) `deg` above the horizontal, outward.
+        return m.rot("y", -deg if side > 0 else deg - 180)
+
+    m = Mesh()
+    lengths = [11.0, 13.5, 16.0, 17.5, 15.5, 12.0]
+    for k in range(n):
+        deg = 80 - k * 40 / (n - 1)
+        length = size * lengths[k]
+        f = slab(blade(length, size * 4.6), 0.9, color if k % 2 == 0 else covert, axis="y", inset=0.0)
+        m += turn(f, deg).move(side * k * 1.1 * size, -0.35 * k, -k * 0.7 * size)
+    arc = [(0.0, 0.0)] + [(size * 8.5 * math.cos(math.radians(d)), size * 8.5 * math.sin(math.radians(d)))
+                          for d in (100, 80, 60, 40, 22)]
+    if side < 0:
+        arc = [(-u, v) for u, v in arc]
+    m += slab(arc, 1.2, covert, axis="y", inset=0.0).move(0, 1.0, 0)
+    return m.rot("z", -side * sweep).jitter(0.1, seed).move(*base)
+
+
 def halo(z, r, color, cy=-6.0, n=14, thick=0.9):
     """A glowing ring behind and above the head."""
     m = Mesh()
@@ -83,6 +111,62 @@ def page(center, w, h, color, tilt=0.0, turn=0.0):
     """A loose page floating at `center`."""
     p = slab([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], 0.5, color, axis="y", inset=0.0)
     return p.rot("x", tilt).rot("z", turn).move(*center)
+
+
+def sheet(rows, color, seed=0, jitter=0.2):
+    """A cloth surface through a grid of points (rows of equal length)."""
+    tris = []
+    for r0, r1 in zip(rows, rows[1:]):
+        for j in range(len(r0) - 1):
+            a, b, c, d = r0[j], r0[j + 1], r1[j + 1], r1[j]
+            tris += [(a, b, c), (a, c, d)]
+    return Mesh.of(tris, color).jitter(jitter, seed)
+
+
+def loop(r, color, n=16, thick=0.8, glow=False):
+    """A thin ring of radius r flat round the z axis at the origin (turn it
+    and move it into place)."""
+    m = Mesh()
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        m += tube([(r * math.cos(a0), r * math.sin(a0), 0), (r * math.cos(a1), r * math.sin(a1), 0)],
+                  [thick, thick], 4, color)
+    if glow:
+        m.glow[:] = True
+    return m
+
+
+def crescent(r, color, thick=1.7, n=8, span=250, glow=True):
+    """A crescent moon in the x-z plane, its horns up, centered on the
+    origin."""
+    pts, radii = [], []
+    for k in range(n + 1):
+        t = k / n
+        a = math.radians(-90 - span / 2 + span * t)
+        pts.append((r * math.cos(a), 0.0, r * math.sin(a)))
+        radii.append(max(0.25, thick * math.sin(math.pi * t)))
+    m = tube(pts, radii, 5, color, squash=0.6)
+    if glow:
+        m.glow[:] = True
+    return m
+
+
+def torso_at(z, pad=0.0):
+    """The torso's (rx, ry, cy) at height z."""
+    for a, b in zip(H.TORSO, H.TORSO[1:]):
+        if a[0] <= z <= b[0]:
+            t = (z - a[0]) / (b[0] - a[0])
+            return a[1] + (b[1] - a[1]) * t + pad, a[2] + (b[2] - a[2]) * t + pad, a[4] + (b[4] - a[4]) * t
+    s = H.TORSO[0] if z < H.TORSO[0][0] else H.TORSO[-1]
+    return s[1] + pad, s[2] + pad, s[4]
+
+
+def on_torso(angle, z, pad=0.0):
+    """A point on the torso's surface `angle` degrees round from the front
+    (toward +x), at height z."""
+    rx, ry, cy = torso_at(z, pad)
+    a = math.radians(angle)
+    return (rx * math.sin(a), cy + ry * math.cos(a), z)
 
 
 # --- Wizard: Apprentice (grey patched wool, a floppy hat), Archmage (midnight
@@ -103,6 +187,11 @@ NIGHT_DARK = "#181a3c"
 NIGHT_LIGHT = "#3c4488"
 STAR = "#fff2c0"
 SHARD = "#b8e8ff"
+COSMOS = "#3a2a7a"
+COSMOS_DARK = "#241a50"
+COSMOS_LIGHT = "#5a48aa"
+STARCLOTH = "#e4e8f4"
+MOON = "#fff4c8"
 
 
 def _floppy_hat(color, band, extra=None):
@@ -175,55 +264,105 @@ def archmage_pants(frame):
 
 
 def starweaver_helm():
-    rx, ry = H.skull_radius(hz(0), 3.2)
-    rings = [ring(0, -1.0, NECK_Z - 2, 13.5, 9.5, 10), ring(0, -1.4, hz(-6), rx + 0.6, ry + 0.4, 10),
-             ring(0, -1.0, hz(2), rx + 0.4, ry + 0.2, 10), ring(0, -1.2, hz(9), rx - 1.2, ry - 1.4, 10),
-             ring(0, -2.4, hz(15), 4.2, 4.2, 10), [(0, -6.0, hz(19))]]
-    m = _cut_front(loft(rings, NIGHT, cap_bottom=False), hz(-6.5), hz(5.5), 54)
-    m += column([(NECK_Z - 2.2, 13.6, 9.6, 0, -1.0), (NECK_Z - 0.6, 13.0, 9.2, 0, -1.0)], 10, NIGHT_LIGHT)
-    # A crescent and star diadem, and stars sewn into the hood.
-    m += tube([on_skull(-28, hz(7.5), 3.4), on_skull(0, hz(9.5), 3.6), on_skull(28, hz(7.5), 3.4)], [0.9] * 3, 4,
-              GOLD)
-    m += sphere(on_skull(0, hz(10.5), 4.6), (1.6, 1.0, 1.6), 4, 2, STAR, glow=True)
-    m += dots([on_skull(a, z, 3.6) for a, z in ((70, hz(4)), (110, hz(9)), (-80, hz(6)), (-130, hz(11)),
-                                                   (160, hz(3)), (-170, hz(8)))], 0.8, STAR)
+    """A tall straight hat of deep cosmic violet with a wide gold-rimmed brim,
+    a gold armillary ring round the cone and a crescent moon at its tip."""
+    rx, ry = H.skull_radius(hz(2.0), 2.4)
+    m = column([(hz(0.4), rx + 10.5, ry + 10.5, 0, -0.4), (hz(1.4), rx + 7.5, ry + 7.5, 0, -0.4),
+                (hz(2.6), rx, ry, 0, -0.4)], 12, COSMOS)
+    m += ring_band(hz(-0.1), hz(0.6), rx + 10.6, ry + 10.6, GOLD, n=12, cy=-0.4)
+    m += helm_shell(2.4, hz(2.0), COSMOS)
+    m += ring_band(hz(2.6), hz(5.2), rx - 0.2, ry - 0.2, STARCLOTH, n=12, cy=-0.4)
+    m += sphere((0, ry - 0.2, hz(3.9)), (1.6, 1.0, 1.6), 4, 2, STAR, glow=True)
+    path = [(0, -0.6, hz(4)), (0, -1.0, hz(12)), (0, -1.8, hz(19)), (0, -2.6, hz(26))]
+    m += tube(path, [rx - 0.5, 6.4, 3.4, 0.0], 10, COSMOS)
+    # The armillary ring, tilted round the cone, with three stars on it.
+    ring_m = loop(9.0, GOLD, n=16, thick=0.7)
+    ring_m += dots([(9.0 * math.cos(a), 9.0 * math.sin(a), 0) for a in (0.3, 2.4, 4.4)], 1.1, STAR)
+    m += ring_m.rot("x", 18).rot("y", -14).move(0, -1.2, hz(11))
+    m += crescent(4.6, MOON, thick=1.8).rot("z", 20).move(0, -2.8, hz(29.5))
+    m += dots(around(hz(1.5), rx + 8.6, ry + 8.6, 9, phase=0.35, cy=-0.4), 0.7, STAR)
     return m
 
 
+def _open_coat(color, pad, bottom, r_bottom, half_angle):
+    """A long coat over the torso, open down the front (half_angle each side)."""
+    m = torso(color, pad=pad, n=16)
+    m += skirt(HIP_Z + 4, bottom, (12.8 + pad - 1.2, 9.0 + pad - 1.2), r_bottom, color, n=16)
+    return _cut_front(m, bottom - 1, SHOULDER_Z - 4, half_angle)
+
+
 def starweaver_chest():
-    m = swap(arcane_robe(), {VIOLET: NIGHT, VIOLET_DARK: NIGHT_DARK, VIOLET_LIGHT: NIGHT_LIGHT,
-                             CRYSTAL: (STAR, True)})
-    # Constellations over the robe: stars joined by faint lines.
-    for pts in (((-6, 46), (-3, 41), (-7, 36), (-2, 32)), ((5, 22), (8, 18), (4, 15), (9, 13))):
-        ps = [front(z, 1.8, x) if z > HIP_Z else (x, 13.4, z) for x, z in pts]
-        m += dots(ps, 0.8, STAR)
-        for a, b in zip(ps, ps[1:]):
-            m += tube([a, b], [0.25, 0.25], 3, NIGHT_LIGHT)
-    # Crystal shards orbiting the shoulders.
+    # A night-sky cape down to the heels, strewn with stars.
+    m = cape(COSMOS, bottom=6.0, spread=1.25, rows=7, back=1.2, seed=12)
+    rnd = np.random.default_rng(5)
+    stars = []
+    for _ in range(16):
+        t, u = rnd.uniform(0.1, 0.95), rnd.uniform(0.1, 0.9)
+        z = SHOULDER_Z + 1.5 + (6.0 - SHOULDER_Z - 1.5) * t
+        a = math.radians(95 + 170 * u)
+        rx, ry = 13.5 + 5.5 * t * 1.25 + 0.7, 8.8 + 4.0 * t * 1.2 + 1.2 + 0.7
+        stars.append((rx * math.sin(a), ry * math.cos(a) - 0.5, z))
+    m += dots(stars, 0.7, STAR)
+    m += torso(STARCLOTH, pad=1.1)
+    m += skirt(HIP_Z + 4, 11.0, (12.7, 8.9), (15.4, 11.4), STARCLOTH)
+    m += _open_coat(COSMOS, 1.9, 9.0, (17.6, 13.6), 26)
+    # Gold trim down both edges of the opening, and a silver sash.
     for side in (-1, 1):
-        for k in range(3):
-            a = math.radians(40 + k * 50)
-            c = (side * (SHOULDER_X + 3 + 4 * math.sin(a)), 4 * math.cos(a) - 2, SHOULDER_Z + 6 + k * 2.5)
-            m += lit(cone((c[0], c[1], c[2] - 2.4), (c[0], c[1], c[2] + 2.4), 1.3, 4, SHARD).rot("y", side * 20,
-                                                                                             about=c))
-        m += pauldron(side, NIGHT_LIGHT, 0.75, GOLD, layers=1)
+        edge = [on_torso(side * 27, z, 2.0) for z in (SHOULDER_Z - 4, 44, 38, HIP_Z + 4)]
+        edge += [(side * 7.6, 13.4, 18.0), (side * 9.0, 15.6, 9.5)]
+        m += tube(edge, [0.8] * len(edge), 4, GOLD)
+    m += torso_band(HIP_Z + 2.5, HIP_Z + 4.5, 2.2, COSMOS_DARK)
+    m += box(front(HIP_Z + 3.5, 2.6), (3.0, 1.0, 3.0), GOLD)
+    # A glowing star clasp and stars down the silver robe.
+    m += sun(front(47, 2.2), 2.6, STAR, rays=4).move(0, 0.4, 0)
+    m.glow[-1:] = True
+    m += dots([front(41, 1.6), front(36, 1.4), (0, 12.0, 20.0), (0, 13.4, 14.0)], 0.7, STAR)
+    # Constellations on the coat's sides and back.
+    for pts in (((40, 46), (52, 41), (46, 35), (60, 31)), ((-130, 44), (-150, 38), (-170, 42), (-160, 33)),
+                ((150, 24), (165, 18), (140, 15))):
+        ps = [on_torso(a, z, 2.4) if z > HIP_Z + 4 else
+              (14.6 * math.sin(math.radians(a)), 11.0 * math.cos(math.radians(a)), z) for a, z in pts]
+        m += dots(ps, 0.75, STAR)
+        for p, q in zip(ps, ps[1:]):
+            m += tube([p, q], [0.25, 0.25], 3, COSMOS_LIGHT)
+    # Crescent moons over the shoulders.
+    for side in (-1, 1):
+        m += pauldron(side, COSMOS_LIGHT, 0.85, COSMOS, layers=2)
+        m += crescent(5.6, GOLD, thick=1.6, glow=False).rot("z", 90).move(side * (SHOULDER_X + 1.5), 0.4,
+                                                                            SHOULDER_Z + 1.5)
+    m += dots(around(9.6, 17.2, 13.2, 14, phase=0.2), 0.7, STAR)
     return m
 
 
 def starweaver_gloves():
-    m = swap(spellweave_gloves(), {VIOLET: NIGHT, VIOLET_LIGHT: NIGHT_LIGHT, CRYSTAL: (STAR, True)})
-    m += dots([(1.5, 5.4, -4.0), (-1.0, 5.8, -8.0), (0.5, 5.2, -12.5)], 0.6, STAR)
+    m = arm_sleeve(COSMOS, (6.2, 5.6))
+    # A bell sleeve flaring from the elbow, lined in silver, with a gold rim.
+    m += tube([(0, 0, -7.5), (0, 0.4, -13.5)], [5.6, 8.6], 8, COSMOS, cap_bottom=False, cap_top=False)
+    m += tube([(0, 0, -8.0), (0, 0.4, -13.3)], [5.0, 8.0], 8, STARCLOTH, cap_bottom=False, cap_top=False)
+    m += column([(-14.3, 8.9, 8.9, 0, 0.4), (-13.3, 8.8, 8.8, 0, 0.4)], 8, GOLD)
+    m += forearm(STARCLOTH, (4.6, 4.2))
+    m += fist(STARCLOTH, 0.4)
+    m += sphere((0, 4.6, -19.5), (1.3, 0.9, 1.3), 4, 2, STAR, glow=True)
     return m
 
 
 def starweaver_pants(frame):
-    m = swap(arcane_leggings(frame), {VIOLET: NIGHT, VIOLET_DARK: NIGHT_DARK})
-    return m
+    def per_leg(side):
+        thigh = thigh_tube(side, 6.8, 5.8, COSMOS_DARK)
+        shin = shin_tube(side, 5.4, 4.6, COSMOS_DARK)
+        foot = boot_mesh(COSMOS, (7.6, 12.0, 5.2), toe=GOLD)
+        return thigh, shin, foot
+    hips = H.pelvis(COSMOS, 1.4)
+    # The silver underrobe, down to the ankles under the open coat.
+    hips += skirt(HIP_Z + 4, 7.0, (12.6, 8.8), (15.8, 12.2), STARCLOTH, n=12)
+    hips += skirt(8.2, 6.8, (15.6, 12.0), (16.0, 12.4), GOLD, n=12)
+    return legs_piece(frame, per_leg, hips)
 
 
-# --- Cleric: Acolyte (plain linen and rope), Hierophant (a striped nemes, a
-# broad gold collar, a kilt), Sun Pontiff (a tall gold mitre, a halo, sun rays
-# on the cloth) ---
+# --- Cleric: Acolyte (undyed wool, a soft hood and capelet, a wooden sun),
+# Dawn (tier 2, armor.py: a crimson saturno and shoulder cape), Hierophant (a
+# tall mitre, a lapis cope with gold orphreys), Sun Pontiff (a sunburst crown
+# before a blazing sun disc, a collar of gold rays) ---
 
 ACOLYTE = "#d4c8aa"
 ACOLYTE_DARK = "#b0a284"
@@ -238,117 +377,208 @@ PONTIFF_RED = "#b0202e"
 SUNFIRE = "#ffe08a"
 
 
+def hood(color, peak=(0, -5.0, 13.0), pad=3.0, open_angle=56, seed=0):
+    """A soft hood over the head, open in front, its peak `peak` (x, y, hz)
+    slumping back."""
+    rx, ry = H.skull_radius(hz(0), pad)
+    rings = [ring(0, -0.8, NECK_Z - 2, 13.0, 9.6, 10), ring(0, -1.2, hz(-6), rx + 0.8, ry + 0.4, 10),
+             ring(0, -0.8, hz(3), rx + 0.4, ry + 0.2, 10), ring(0, -1.6, hz(10), rx - 1.6, ry - 1.4, 10),
+             [(peak[0], peak[1], hz(peak[2]))]]
+    return _cut_front(loft(rings, color, cap_bottom=False), hz(-6.5), hz(5.5), open_angle).jitter(0.2, seed)
+
+
+def cloak(angles, rows, color, seed=0):
+    """A cloak hung round the body: `rows` of (z, rx, ry), from the top down,
+    across `angles` (degrees from the front, through the back)."""
+    grid = []
+    for z, rx, ry in rows:
+        grid.append([(rx * math.sin(math.radians(a)), ry * math.cos(math.radians(a)), z) for a in angles])
+    return sheet(grid, color, seed=seed)
+
+
 def acolyte_helm():
-    return swap(runescribe_cowl(), {INKBLUE: ACOLYTE, PARCH: ACOLYTE_ROPE, GOLD: None})
+    m = hood(ACOLYTE, peak=(0, -7.5, 15.5), seed=2)
+    m += column([(NECK_Z - 2.2, 13.1, 9.7, 0, -0.8), (NECK_Z - 0.8, 12.6, 9.3, 0, -0.8)], 10, ACOLYTE_DARK)
+    return m
 
 
 def acolyte_chest():
-    m = swap(dawn_chasuble(), {IVORY: ACOLYTE, IVORY_DARK: ACOLYTE_DARK, STOLE: ACOLYTE_DARK, GOLD: ACOLYTE_ROPE,
-                               DAWN: WOOD_SUN})
+    m = torso(ACOLYTE, pad=1.1)
+    m += skirt(HIP_Z + 4, 15.0, (12.6, 8.8), (14.2, 10.4), ACOLYTE, points=1)
+    # A short capelet round the shoulders.
+    m += column([(SHOULDER_Z + 3.4, 12.0, 8.2, 0, 0), (SHOULDER_Z + 0.5, 17.0, 10.6, 0, 0.3),
+                 (44.0, 18.0, 11.6, 0, 0.4)], 10, ACOLYTE_DARK, cap_bottom=False).jitter(0.3, 4)
+    # A rope belt, its knotted end hanging, and a wooden sun on a cord.
+    m += torso_band(HIP_Z + 3.0, HIP_Z + 4.6, 2.1, ACOLYTE_ROPE)
+    m += tube([(5.0, 10.4, HIP_Z + 3.6), (6.0, 11.0, HIP_Z - 3), (6.4, 11.4, HIP_Z - 9)], [0.8, 0.7, 0.7], 4,
+              ACOLYTE_ROPE)
+    m += sphere((6.4, 11.4, HIP_Z - 9.5), 1.2, 5, 2, ACOLYTE_ROPE)
+    m += tube([(-5.5, 10.0, 51.0), (0, 13.0, 43.5), (5.5, 10.0, 51.0)], [0.35] * 3, 3, ACOLYTE_ROPE)
+    m += sun((0, 13.4, 41.5), 2.6, WOOD_SUN, rays=6)
     return m
 
 
 def acolyte_gloves():
-    return swap(votive_gloves(), {IVORY: ACOLYTE, GOLD: ACOLYTE_ROPE})
+    m = arm_sleeve(ACOLYTE, (6.0, 5.4))
+    m += forearm(ACOLYTE, (4.8, 4.4))
+    for k in range(3):
+        z = -12.0 - k * 1.8
+        m += column([(z - 0.6, 4.6, 4.4), (z, 4.8, 4.6)], 6, LINEN).rot("x", 10, about=(0, 0, z))
+    m += fist(SKIN, 0.0)
+    return m
 
 
 def acolyte_pants(frame):
-    return swap(hallowed_cassock(frame), {IVORY: ACOLYTE, IVORY_DARK: ACOLYTE_DARK, STOLE: ACOLYTE_ROPE,
-                                          "#d8cba8": ACOLYTE_ROPE})
+    def per_leg(side):
+        thigh = thigh_tube(side, 7.0, 6.0, ACOLYTE_DARK)
+        shin = shin_tube(side, 5.6, 4.6, ACOLYTE_DARK)
+        x = side * HIP_X
+        for k in range(4):
+            z = KNEE_Z - 1.5 - k * 2.4
+            shin += column([(z - 0.7, 5.0, 4.8, x, 0.2), (z, 5.2, 5.0, x, 0.2)], 6, LINEN).rot(
+                "x", 12, about=(x, 0.2, z))
+        foot = boot_mesh(ACOLYTE_ROPE, (7.4, 10.5, 3.6))
+        return thigh, shin, foot
+    return legs_piece(frame, per_leg, H.pelvis(ACOLYTE_DARK, 1.2))
 
 
 def hierophant_helm():
-    """A striped nemes headdress, its lappets down over the shoulders, and a
-    gold sun disc on the brow."""
-    m = helm_shell(2.2, hz(-1.0), NEMES)
-    rx, ry = H.skull_radius(hz(0), 2.4)
-    for k in range(4):
-        z = hz(9 - k * 3)
-        r = H.skull_radius(z, 2.5)
-        m += ring_band(z - 0.6, z + 0.6, r[0], r[1], LAPIS, n=10, cy=-0.4)
-    m += ring_band(hz(-1.0), hz(1.2), rx + 0.4, ry + 0.4, PONTIFF_GOLD, n=10, cy=-0.4)
+    """A tall mitre, peaked front and back, gold-banded, a sun on its front
+    and lapis lappets hanging behind."""
+    m = helm_shell(1.8, hz(1.0), NEMES)
+    rx, ry = H.skull_radius(hz(2), 1.9)
+    rings = [ring(0, -0.4, hz(1.0), rx, ry * 0.9, 8), ring(0, -0.4, hz(10), rx * 0.98, ry * 0.75, 8),
+             ring(0, -0.4, hz(19), rx * 0.6, ry * 0.4, 8), [(0, -0.4, hz(26))]]
+    m += loft(rings, NEMES)
+    m += ring_band(hz(1.0), hz(3.6), rx + 0.3, ry * 0.9 + 0.3, GOLD, n=8, cy=-0.4)
+    for y in (1, -1):
+        m += tube([(0, y * ry * 0.82, hz(3.6)), (0, y * ry * 0.7, hz(12)), (0, y * (ry * 0.42 + 0.4), hz(21)),
+                   (0, y * 0.4, hz(25.5))], [1.0, 1.0, 0.8, 0.5], 4, GOLD)
+    m += sun((0, ry * 0.86 + 0.5, hz(10.5)), 3.2, DAWN, rays=8)
+    m += sphere((0, ry * 0.86 + 1.0, hz(10.5)), 1.1, 5, 2, LAPIS)
+    m += dots([(x, ry * 0.9 + 0.5, hz(2.3)) for x in (-7.0, -3.5, 3.5, 7.0)], 0.7, LAPIS, glow=False)
     for side in (-1, 1):
-        x = side * (rx + 1.0)
-        for k in range(5):
-            m += box((x, 1.0, hz(-2.5) - k * 3.0), (3.2, 6.8, 3.0), NEMES if k % 2 else LAPIS,
-                     top_scale=(1.0, 1.0)).rot("z", side * -6, about=(x, 0, hz(-2)))
-    m += box((0, -ry, hz(-6)), (rx * 1.4, 2.4, 10), NEMES)
-    m += sun((0, ry + 1.4, hz(3.0)), 2.6, PONTIFF_GOLD, rays=8)
-    m += sphere((0, ry + 2.2, hz(3.0)), 1.2, 4, 2, PONTIFF_RED)
+        m += box((side * 3.6, -ry - 0.8, hz(-6)), (2.8, 0.8, 12), LAPIS)
+        m += box((side * 3.6, -ry - 0.9, hz(-11.5)), (3.0, 0.9, 1.4), GOLD)
     return m
 
 
 def hierophant_chest():
+    """A white alb under a lapis cope, the cope's front edges in gold
+    embroidery, a gold morse clasping it and a shield hanging on the back."""
     m = torso(NEMES, pad=1.1)
-    # The broad collar: rows of gold and lapis.
-    for k, c in enumerate((PONTIFF_GOLD, LAPIS, PONTIFF_GOLD)):
-        z = SHOULDER_Z + 1.5 - k * 2.4
-        m += column([(z - 1.6, 13.0 - k * 0.9, 9.2 - k * 0.5, 0, 0.6), (z + 0.8, 11.0 - k * 0.6, 8.0 - k * 0.4, 0, 0.4)],
-                    12, c)
-    m += torso_band(HIP_Z + 2.5, HIP_Z + 5.0, 1.9, PONTIFF_GOLD)
-    m += box(front(HIP_Z + 1.0, 2.2), (4.0, 1.2, 9.0), LAPIS)
-    m += sun(front(40, 1.8), 3.0, PONTIFF_GOLD, rays=8)
+    m += skirt(HIP_Z + 4, 10.0, (12.6, 8.8), (15.0, 11.2), NEMES)
+    angles = [40 + k * 280 / 14 for k in range(15)]
+    rows = [(SHOULDER_Z + 3.6, 12.6, 8.6), (SHOULDER_Z + 0.5, 18.0, 11.0), (44, 18.8, 11.8), (34, 19.6, 12.8),
+            (22, 20.6, 14.0), (9, 21.8, 15.4)]
+    m += cloak(angles, rows, LAPIS, seed=8)
     for side in (-1, 1):
-        m += pauldron(side, PONTIFF_GOLD, 0.7, LAPIS, layers=1)
+        a = math.radians(side * 40)
+        edge = [(rx * math.sin(a), ry * math.cos(a) + 0.4, z) for z, rx, ry in rows]
+        m += tube(edge, [1.5] * len(edge), 4, GOLD, squash=0.45)
+    hem = [(21.9 * math.sin(math.radians(a)), 15.5 * math.cos(math.radians(a)), 9.2) for a in angles]
+    m += tube(hem, [0.7] * len(hem), 4, GOLD)
+    m += box((0, 10.6, 47.5), (11.0, 1.4, 4.4), GOLD)
+    m += sphere((0, 11.5, 47.5), (1.6, 0.8, 1.6), 5, 2, LAPIS)
+    # The hood's shield on the back.
+    shield = [(-6, 4), (6, 4), (6, -3), (0, -8), (-6, -3)]
+    m += slab(shield, 1.0, GOLD, axis="y").move(0, -13.2, 42)
+    m += slab([(p[0] * 0.75, p[1] * 0.75) for p in shield], 1.0, LAPIS_DARK, axis="y").move(0, -13.6, 42.3)
+    m += sun((0, -14.2, 42.0), 2.4, DAWN, rays=8)
     return m
 
 
 def hierophant_gloves():
-    m = arm_sleeve(NEMES, (6.0, 5.4))
-    m += forearm(SKIN, (4.8, 4.4))
-    for k, c in enumerate((PONTIFF_GOLD, LAPIS, PONTIFF_GOLD)):
-        m += cuff(-10.0 - k * 2.0, 5.0, c, 2.0, 0.2)
-    m += fist(SKIN, 0.0)
+    m = arm_sleeve(NEMES, (6.2, 5.6))
+    m += forearm(NEMES, (5.0, 4.6))
+    m += cuff(-11.0, 5.2, GOLD, 2.0, 0.8)
+    m += cuff(-13.0, 5.0, LAPIS, 2.0, 0.4)
+    m += fist(NEMES, 0.4)
+    m += box((-2.2, 4.4, FIST_Z - 1.5), (1.4, 0.8, 1.2), LAPIS)
     return m
 
 
 def hierophant_pants(frame):
     def per_leg(side):
-        thigh = thigh_tube(side, 6.4, 5.2, SKIN)
-        shin = shin_tube(side, 5.0, 4.1, SKIN)
-        shin += shin_tube(side, 5.2, 5.0, PONTIFF_GOLD, z0=ANKLE_Z + 3, z1=ANKLE_Z + 1.4)
-        foot = boot_mesh("#c8a070", (7.8, 10.6, 3.8))
+        thigh = thigh_tube(side, 6.6, 5.4, NEMES)
+        shin = shin_tube(side, 5.0, 4.2, NEMES)
+        foot = boot_mesh(GOLD, (7.6, 10.5, 4.4))
         return thigh, shin, foot
     hips = H.pelvis(NEMES, 1.2)
-    hips += skirt(HIP_Z + 4, KNEE_Z + 2, (12.6, 8.8), (15.4, 11.4), NEMES, n=10)
-    hips += box((0, 10.6, HIP_Z - 4), (6.0, 1.2, 14.0), LAPIS, top_scale=(0.8, 1.0))
-    hips += ring_band(HIP_Z + 3, HIP_Z + 5, 12.8, 9.0, PONTIFF_GOLD)
+    hips += skirt(HIP_Z + 4, 5.5, (12.6, 8.8), (15.4, 12.0), NEMES, n=12)
+    hips += skirt(8.6, 5.5, (15.0, 11.6), (15.6, 12.2), GOLD, n=12)
     return legs_piece(frame, per_leg, hips)
 
 
 def sun_pontiff_helm():
-    m = swap(dawn_mitre(), {IVORY: PONTIFF_GOLD, GOLD: PONTIFF, DAWN: (SUNFIRE, True), STOLE: PONTIFF_RED})
-    m += halo(hz(9), 15.0, SUNFIRE, cy=-9.0, n=16, thick=1.0)
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        m += lit(cone((15.5 * math.cos(a), -9.0, hz(9) + 15.5 * math.sin(a)),
-                      (19.5 * math.cos(a), -9.0, hz(9) + 19.5 * math.sin(a)), 1.1, 3, SUNFIRE))
+    """A white veil under a crown of tall gold rays, and a blazing sun disc
+    behind the head."""
+    m = helm_shell(1.8, hz(1.5), PONTIFF)
+    rows = []
+    for z, grow in ((hz(1.5), 0.0), (hz(-4.0), 0.8), (hz(-9.0), 1.8), (NECK_Z - 3.0, 3.0)):
+        r0, r1 = H.skull_radius(max(z, hz(-6.0)), 2.0)
+        rows.append([((r0 + grow) * math.sin(math.radians(a)), (r1 + grow) * math.cos(math.radians(a)) - 0.6, z)
+                     for a in range(70, 291, 20)])
+    m += sheet(rows, PONTIFF, seed=3)
+    crx, cry = H.skull_radius(hz(3.0), 2.4)
+    m += ring_band(hz(1.8), hz(4.4), crx, cry, PONTIFF_GOLD, n=12, cy=-0.4)
+    for k, a in enumerate(range(-120, 121, 30)):
+        base = on_skull(a, hz(4.0), 2.2)
+        length = 10.0 if k % 2 == 0 else 6.5
+        out = 0.35
+        tip = (base[0] * (1 + out * 0.3), base[1] * (1 + out * 0.3) - 0.5, base[2] + length)
+        m += cone(base, tip, 1.7, 4, PONTIFF_GOLD, squash=0.5)
+    m += sphere(on_skull(0, hz(3.1), 2.8), (1.6, 1.0, 1.6), 5, 2, PONTIFF_RED)
+    disc = sun((0, 0, 0), 21.0, SUNFIRE, rays=16, thick=0.8) + sun((0, 0.6, 0), 14.0, PONTIFF_GOLD, rays=8, thick=0.8)
+    m += lit(disc).move(0, -12.0, hz(8.0))
     return m
 
 
 def sun_pontiff_chest():
-    m = swap(dawn_chasuble(), {IVORY: PONTIFF, IVORY_DARK: PONTIFF_GOLD, STOLE: PONTIFF_RED, GOLD: PONTIFF_GOLD,
-                               DAWN: (SUNFIRE, True)})
-    # Sun rays woven down the cloth from the chest's sun.
-    c = front(46, 2.0)
-    for k in range(7):
-        a = math.radians(-150 + k * 20)
-        end = (c[0] + 12 * math.cos(a), c[1] - 0.4, c[2] + 12 * math.sin(a))
-        m += tube([c, end], [0.8, 0.2], 3, PONTIFF_GOLD)
-    m += lit(sun(c, 4.0, SUNFIRE, rays=12))
+    m = torso(PONTIFF, pad=1.1)
+    m += skirt(HIP_Z + 4, 10.0, (12.6, 8.8), (15.0, 11.2), PONTIFF)
+    # A gold breastplate with a glowing sun, over the crimson stole.
+    for side in (-1, 1):
+        m += tube([front(53, 1.3, side * 4), front(44, 2.4, side * 4.6), front(HIP_Z + 4, 1.8, side * 4.8),
+                   (side * 4.8, 11.0, 13)], [1.5] * 4, 4, PONTIFF_RED)
+        m += box((side * 4.8, 11.2, 12.0), (3.6, 1.0, 2.6), PONTIFF_GOLD)
+    m += torso(PONTIFF_GOLD, pad=1.9, top=46, bottom=34)
+    m += lit(sun(front(41, 2.8), 3.6, SUNFIRE, rays=8))
+    m += torso_band(HIP_Z + 2.5, HIP_Z + 5.0, 2.1, PONTIFF_RED)
+    # A collar of gold rays fanning over the shoulders.
+    for k in range(14):
+        a = math.radians(360 * k / 14)
+        r0x, r0y = 9.0, 6.6
+        long_ray = k % 2 == 0
+        r1 = 21.0 if long_ray else 17.0
+        base = (r0x * math.sin(a), r0y * math.cos(a), SHOULDER_Z + 3.0)
+        tip = (r1 * math.sin(a), r1 * 0.72 * math.cos(a), SHOULDER_Z - (2.5 if long_ray else 0.5))
+        m += cone(base, tip, 2.6, 4, PONTIFF_GOLD if long_ray else SUNFIRE, squash=0.3)
     return m
 
 
 def sun_pontiff_gloves():
-    m = swap(votive_gloves(), {IVORY: PONTIFF, GOLD: PONTIFF_GOLD})
-    m += sphere((0, 5.6, -10.0), (1.6, 1.0, 1.6), 4, 2, SUNFIRE, glow=True)
+    m = arm_sleeve(PONTIFF, (6.2, 5.6))
+    m += column([(-8.5, 5.4, 5.4), (-15.5, 5.0, 5.0)], 6, PONTIFF_GOLD)
+    m += cuff(-15.5, 5.0, PONTIFF_GOLD, 1.4, 0.8)
+    m += fist(PONTIFF, 0.4)
+    m += lit(sun((0, 4.8, FIST_Z), 2.0, SUNFIRE, rays=6, thick=0.5))
     return m
 
 
 def sun_pontiff_pants(frame):
-    m = swap(hallowed_cassock(frame), {IVORY: PONTIFF, IVORY_DARK: PONTIFF_GOLD, STOLE: PONTIFF_RED,
-                                       "#d8cba8": PONTIFF_GOLD})
-    return m
+    def per_leg(side):
+        thigh = thigh_tube(side, 6.6, 5.4, PONTIFF)
+        shin = shin_tube(side, 5.0, 4.2, PONTIFF)
+        foot = boot_mesh(PONTIFF_GOLD, (7.6, 10.5, 4.4))
+        return thigh, shin, foot
+    hips = H.pelvis(PONTIFF, 1.2)
+    hips += skirt(HIP_Z + 4, 6.0, (12.6, 8.8), (15.4, 12.0), PONTIFF, n=14)
+    for k in range(14):
+        a = math.radians(360 * k / 14 + 12)
+        p = (15.6 * math.sin(a), 12.2 * math.cos(a), 9.0)
+        hips += cone(p, (p[0] * 1.02, p[1] * 1.02, 4.8), 1.6, 3, PONTIFF_GOLD, squash=0.4)
+    return legs_piece(frame, per_leg, hips)
 
 
 # --- Ranger: Poacher (drab hood and patched leather), Falconer (a hooded
@@ -587,11 +817,9 @@ def lionheart_pants(frame):
 def seraph_helm():
     m = swap(templar_great_helm(), {STEEL: SERAPH, STEEL_LIGHT: GILT})
     rx, ry = H.skull_radius(hz(4), 2.6)
+    # A wing on each side of the helm.
     for side in (-1, 1):
-        base = (side * (rx + 1.4), -1.0, hz(4))
-        m += feathers(base, (side * 0.6, 1), 6, SERAPH, length=16, spread=60, r=2.6, tip=SERAPH_MID, seed=6 + side)
-        m += feathers((base[0], base[1] - 1, base[2] - 3), (side * 0.9, 0.4), 5, SERAPH_MID, length=12, spread=50,
-                      r=2.2, tip=SERAPH, seed=9 + side)
+        m += wing((side * (rx + 0.8), -1.0, hz(3)), side, SERAPH, SERAPH_MID, size=1.25, seed=6 + side, sweep=22)
     m += halo(SKULL_TOP + 6.0, 9.0, HALO_FIRE, cy=-3.0, n=14, thick=1.0).rot("x", 70, about=(0, -3, SKULL_TOP + 6))
     return m
 
@@ -732,218 +960,447 @@ def imperator_pants(frame):
                                            LEATHER: IMP_GOLD_DARK})
 
 
-# --- Monk: Novice (grey wraps, a headband), Iron Lotus (iron forearms, a
-# lotus-pink robe, a lotus on the brow), Ascended (white and gold, prayer
-# beads floating round the shoulders, a mandala of light behind them) ---
+# --- Monk: Novice (a sleeveless hemp gi, bare arms, a rope belt, a
+# headband), Pilgrim (tier 2, armor.py: a straw kasa, the saffron robe, a
+# mala), Iron Lotus (lacquered iron lamellar, lotus-petal shoulders, a lotus
+# crown), Ascended (white and gold silk, a floating ribbon and a wheel of
+# light behind the back, a third eye) ---
 
 NOVICE = "#8c8478"
 NOVICE_DARK = "#6a6458"
+HEMP = "#b0a68e"
 LOTUS = "#d06a88"
 LOTUS_DARK = "#9a4462"
 LOTUS_LIGHT = "#f0a8bc"
+LACQUER = "#2e2a30"
+LACQUER_MID = "#4a4450"
 ASCEND = "#f4f0e6"
 ASCEND_GOLD = "#ecc35a"
+SILK = "#f2d88c"
 LIGHT = "#fff0b0"
 
 
 def novice_helm():
-    return swap(pilgrim_headwrap(), {SAFFRON: NOVICE, SAFFRON_DARK: NOVICE_DARK, DAWN: None})
+    rx, ry = H.skull_radius(hz(4), 1.4)
+    m = column([(hz(3.0), rx + 0.3, ry + 0.3, 0, -0.3), (hz(5.0), rx, ry, 0, -0.3)], 10, NOVICE)
+    knot = on_skull(-100, hz(4), 1.6)
+    m += box(knot, (2.4, 3.0, 2.6), NOVICE_DARK)
+    for k in (0, 1):
+        m += tube([knot, (knot[0] - 1.5, knot[1] - 1 - k * 2, knot[2] - 4), (knot[0] - 2.0, knot[1] - 2 - k * 3,
+                                                                               knot[2] - 9 + k)],
+                  [1.2, 1.0, 0.5], 4, NOVICE, squash=0.4)
+    return m
 
 
 def novice_chest():
-    return swap(pilgrim_wraps(), {SAFFRON: NOVICE, SAFFRON_DARK: NOVICE_DARK, WRAP: "#d8d0c0"})
+    """A sleeveless hemp gi, its collar crossed, a rope belt."""
+    m = torso(HEMP, pad=1.0)
+    m += column([(SHOULDER_Z + 1, 14.6, 8.4, 0, 0.2), (SHOULDER_Z - 4, 15.8, 9.4, 0, 0.4)], 8, SKIN)
+    m += skirt(HIP_Z + 4, 18.0, (12.4, 8.6), (13.6, 9.8), HEMP, points=1)
+    for side in (-1, 1):
+        m += tube([(side * 7.5, 6.0, 53.5), front(46, 1.6, side * 3), front(38, 1.8, -side * 5),
+                   front(HIP_Z + 5, 1.8, -side * 8)], [1.0] * 4, 4, NOVICE_DARK, squash=0.5)
+    m += torso_band(HIP_Z + 3.0, HIP_Z + 4.6, 2.0, ROPE_TAN)
+    m += box(front(HIP_Z + 3.8, 2.6, 3), (2.4, 1.4, 2.0), ROPE_TAN)
+    for k in (0, 1):
+        m += tube([front(HIP_Z + 3, 2.6, 3 + k), (4 + k * 1.6, 11.2, HIP_Z - 3), (4.4 + k * 2, 11.6, HIP_Z - 8)],
+                  [0.7, 0.6, 0.5], 4, ROPE_TAN)
+    m += box(front(41, 1.6, 6), (3.6, 0.8, 3.0), NOVICE).rot("y", 10, about=front(41, 1.6, 6))
+    return m
 
 
 def novice_gloves():
-    return swap(prayer_bead_wraps(), {WRAP: "#d8d0c0"})
+    """Bare arms, the forearms and fists bound in cloth."""
+    m = tube([(0, 0, 1.6), (0, 0, -10.5)], [5.6, 4.8], 6, SKIN)
+    m += forearm(WRAP, (4.6, 4.2), z=(-10.0, -17.0))
+    for k in range(4):
+        z = -10.5 - k * 1.8
+        m += column([(z - 0.6, 4.7, 4.5), (z, 4.9, 4.7)], 6, "#d6ccb6").rot("x", 14, about=(0, 0, z))
+    m += fist(WRAP, 0.3)
+    return m
 
 
 def novice_pants(frame):
-    return swap(pilgrim_trousers(frame), {SAFFRON: NOVICE, WRAP: "#d8d0c0"})
+    def per_leg(side):
+        thigh = thigh_tube(side, 8.4, 7.4, NOVICE)
+        shin = shin_tube(side, 7.4, 5.0, NOVICE, z1=ANKLE_Z + 6)
+        x = side * HIP_X
+        for k in range(4):
+            z = ANKLE_Z + 7.5 - k * 1.8
+            shin += column([(z - 0.6, 4.6, 4.4, x, 0.2), (z, 4.8, 4.6, x, 0.2)], 6, WRAP).rot(
+                "x", 12, about=(x, 0.2, z))
+        foot = boot_mesh(STRAW, (7.4, 10.5, 3.0))
+        return thigh, shin, foot
+    return legs_piece(frame, per_leg, H.pelvis(NOVICE, 1.4))
+
+
+def _petal(length, width, color, tip=None):
+    """A lotus petal: a pointed oval slab along +z."""
+    pts = [(0, 0), (width * 0.5, length * 0.3), (width * 0.42, length * 0.7), (0, length),
+           (-width * 0.42, length * 0.7), (-width * 0.5, length * 0.3)]
+    m = slab(pts, 0.9, color, axis="y")
+    if tip:
+        m += slab([(0, length * 0.62), (width * 0.24, length * 0.8), (0, length * 1.01), (-width * 0.24, length * 0.8)],
+                  1.0, tip, axis="y").move(0, 0.3, 0)
+    return m
 
 
 def iron_lotus_helm():
-    m = swap(pilgrim_headwrap(), {SAFFRON: LOTUS, SAFFRON_DARK: LOTUS_DARK, DAWN: IRON})
-    # A lotus flower on the brow.
-    c = on_skull(0, hz(6.0), 2.4)
-    for k in range(6):
-        a = math.radians(-75 + k * 30)
-        m += cone(c, (c[0] + 4.0 * math.sin(a), c[1] + 1.0, c[2] + 4.0 * math.cos(a)), 1.4, 3,
-                  LOTUS_LIGHT if k % 2 else LOTUS, squash=0.4)
-    m += sphere((c[0], c[1] + 0.8, c[2] + 0.4), 1.0, 4, 2, ASCEND_GOLD)
+    """An iron crown on a shaven head, a lotus opening on the brow."""
+    rx, ry = H.skull_radius(hz(3.5), 2.0)
+    m = ring_band(hz(2.2), hz(5.0), rx, ry, LACQUER, n=12, cy=-0.4)
+    m += ring_band(hz(2.0), hz(2.6), rx + 0.3, ry + 0.3, LOTUS, n=12, cy=-0.4)
+    for k, (a, l) in enumerate(((0, 17.0), (-24, 14.0), (24, 14.0), (-48, 10.0), (48, 10.0))):
+        base = on_skull(a, hz(2.6), 3.0)
+        p = _petal(l, 6.4 if k == 0 else 5.4, LOTUS if k % 2 == 0 else LOTUS_DARK, LOTUS_LIGHT)
+        p = p.rot("x", -22).rot("y", a * 0.6).rot("z", -a)
+        m += p.move(*base)
+    m += sphere(on_skull(0, hz(4.0), 3.2), (1.2, 0.9, 1.2), 5, 2, LIGHT, glow=True)
     return m
 
 
 def iron_lotus_chest():
-    m = swap(pilgrim_wraps(), {SAFFRON: LOTUS, SAFFRON_DARK: LOTUS_DARK, BEAD: IRON})
-    m += pauldron(-1, IRON, 0.9, STEEL_DARK, layers=2)
-    c = front(42, 1.4, -3)
-    for k in range(6):
-        a = math.radians(k * 60)
-        m += cone(c, (c[0] + 3.2 * math.cos(a), c[1] + 0.4, c[2] + 3.2 * math.sin(a)), 1.2, 3, LOTUS_LIGHT,
-                  squash=0.3)
+    """Lacquered iron lamellar laced in pink, lotus-petal shoulders, a high
+    collar and a sash with long tails."""
+    m = torso(LACQUER, pad=1.2)
+    for k, z in enumerate((HIP_Z + 5.5, 34.5, 38.5, 42.5, 46.5)):
+        m += torso_band(z, z + 2.8, 1.9, LACQUER_MID if k % 2 else LACQUER)
+        m += torso_band(z + 2.8, z + 3.4, 2.0, LOTUS)
+    m += skirt(HIP_Z + 4, 15.0, (13.0, 9.2), (15.0, 11.0), LACQUER, points=1)
+    m += skirt(17.2, 15.0, (14.6, 10.6), (15.1, 11.1), LOTUS, n=10)
+    m += column([(SHOULDER_Z + 1.5, 10.6, 7.6, 0, 0), (SHOULDER_Z + 5.8, 9.4, 7.0, 0, 0)], 10, LACQUER_MID)
+    m += torso_band(HIP_Z + 1.5, HIP_Z + 5.0, 2.6, LOTUS_DARK)
+    for side in (-1, 1):
+        m += tube([front(HIP_Z + 3, 3.0, side * 5), (side * 5.5, 11.6, HIP_Z - 6), (side * 6.2, 12.4, HIP_Z - 14)],
+                  [1.6, 1.4, 1.2], 4, LOTUS_DARK, squash=0.4)
+        # Three petals fanning over each shoulder.
+        for k, a in enumerate((-35, 0, 35)):
+            p = _petal(13.0 - abs(a) / 12, 8.0, LOTUS if k == 1 else LOTUS_DARK, LOTUS_LIGHT)
+            p = p.rot("y", side * 115).rot("z", -side * a)
+            m += p.move(side * (SHOULDER_X - 2.0), a * 0.1, SHOULDER_Z + 4.0)
     return m
 
 
 def iron_lotus_gloves():
-    m = arm_sleeve(SKIN, (5.6, 4.7))
-    for k in range(4):
-        z = -9.0 - k * 2.4
-        m += column([(z - 2.0, 5.2 + k * 0.1, 5.0 + k * 0.1), (z, 5.6 + k * 0.1, 5.4 + k * 0.1)], 6,
-                    IRON if k % 2 else STEEL_DARK)
-    m += fist(LOTUS_DARK, 0.4)
+    m = arm_sleeve(LACQUER_MID, (6.0, 5.4))
+    m += column([(-8.5, 5.6, 5.6), (-15.5, 5.2, 5.2)], 8, LACQUER)
+    for z in (-10.0, -12.5, -15.0):
+        m += column([(z - 0.5, 5.5, 5.5), (z, 5.6, 5.6)], 8, LOTUS)
+    m += fist(LACQUER_MID, 0.4)
+    m += dots([(x, 4.6, FIST_Z + 1.2) for x in (-2.4, 0, 2.4)], 0.8, STEEL_LIGHT, glow=False)
     return m
 
 
 def iron_lotus_pants(frame):
-    return swap(pilgrim_trousers(frame), {SAFFRON: LOTUS, WRAP: IRON, "#c9a77e": STEEL_DARK})
+    def per_leg(side):
+        thigh = thigh_tube(side, 8.8, 7.8, LACQUER_MID)
+        shin = shin_tube(side, 7.6, 5.4, LACQUER_MID, z1=ANKLE_Z + 5)
+        x = side * HIP_X
+        shin += box((x, 4.8, (KNEE_Z + ANKLE_Z) / 2 + 1), (5.4, 1.6, 9.0), LACQUER)
+        shin += box((x, 5.6, KNEE_Z), (4.2, 1.4, 2.4), LOTUS)
+        foot = boot_mesh(LACQUER, (7.8, 10.8, 5.0))
+        return thigh, shin, foot
+    return legs_piece(frame, per_leg, H.pelvis(LACQUER_MID, 1.4))
 
 
 def ascended_helm():
-    rx, ry = H.skull_radius(hz(4), 1.4)
-    m = column([(hz(3.0), rx + 0.4, ry + 0.4, 0, -0.3), (hz(4.6), rx + 0.2, ry + 0.2, 0, -0.3)], 10, ASCEND_GOLD)
-    m += sphere(on_skull(0, hz(3.8), 1.8), (1.4, 1.0, 1.6), 4, 2, LIGHT, glow=True)
-    m += halo(hz(4), 13.0, LIGHT, cy=-10.0, n=16, thick=0.7)
+    """A thin gold diadem with a glowing third eye, a ring of light above."""
+    rx, ry = H.skull_radius(hz(3.0), 1.6)
+    m = ring_band(hz(2.4), hz(3.6), rx, ry, ASCEND_GOLD, n=12, cy=-0.4)
+    eye = on_skull(0, hz(3.0), 2.2)
+    m += slab([(-2.6, 0), (0, 1.8), (2.6, 0), (0, -1.8)], 0.8, ASCEND_GOLD, axis="y").move(*eye)
+    m += sphere((eye[0], eye[1] + 0.6, eye[2]), (1.2, 0.7, 1.4), 5, 2, LIGHT, glow=True)
+    m += loop(9.5, LIGHT, n=16, thick=0.7, glow=True).rot("x", 12).move(0, -2.0, SKULL_TOP + 6.0)
     return m
 
 
 def ascended_chest():
-    m = swap(pilgrim_wraps(), {SAFFRON: ASCEND, SAFFRON_DARK: ASCEND_GOLD, WRAP: ASCEND, BEAD: ASCEND_GOLD})
-    # Prayer beads floating round the shoulders, and a mandala behind them.
-    m += dots(around(SHOULDER_Z + 7.0, 19.0, 12.0, 12, phase=0.26), 1.4, LIGHT)
-    c = (0, -12.0, SHOULDER_Z - 2.0)
-    m += halo(c[2], 13.0, ASCEND_GOLD, cy=c[1], n=16, thick=0.8)
-    m += halo(c[2], 8.0, LIGHT, cy=c[1], n=12, thick=0.6)
+    """A white silk wrap robe trimmed in gold, a silk ribbon floating in an
+    arch behind the shoulders, and a wheel of light behind the back."""
+    m = torso(ASCEND, pad=1.0)
+    m += skirt(HIP_Z + 4, 17.0, (12.6, 8.8), (14.0, 10.2), ASCEND, points=1)
+    for side in (-1, 1):
+        m += tube([(side * 7.5, 6.0, 53.5), front(46, 1.6, side * 3), front(38, 1.7, -side * 5),
+                   front(HIP_Z + 5, 1.7, -side * 8)], [0.9] * 4, 4, ASCEND_GOLD, squash=0.5)
+    m += torso_band(HIP_Z + 2.0, HIP_Z + 5.0, 2.2, ASCEND_GOLD)
+    # The floating ribbon, from hip to hip in an arch behind the shoulders.
+    path = [(-12, 7, 13), (-19, 2, 23), (-17, -2, 35), (-23, -6, 48), (-16, -11, 60), (-6, -13, 64), (6, -13, 64),
+            (16, -11, 60), (23, -6, 48), (17, -2, 35), (19, 2, 23), (12, 7, 13)]
+    m += tube(path, [1.8] * len(path), 4, SILK, squash=0.3)
+    # The wheel of light: a rim, eight spokes and a hub, upright behind the back.
+    wheel = loop(12.0, LIGHT, n=16, thick=0.8) + loop(8.0, ASCEND_GOLD, n=12, thick=0.5)
     for k in range(8):
-        a = 2 * math.pi * k / 8
-        m += lit(cone((8 * math.cos(a), c[1], c[2] + 8 * math.sin(a)),
-                      (13 * math.cos(a), c[1], c[2] + 13 * math.sin(a)), 1.4, 3, LIGHT))
+        a = math.pi * k / 4
+        wheel += tube([(0, 0, 0), (12.0 * math.cos(a), 12.0 * math.sin(a), 0)], [0.5, 0.5], 3, ASCEND_GOLD)
+    wheel += sphere((0, 0, 0), 2.0, 6, 3, LIGHT)
+    m += lit(wheel.rot("x", 90)).move(0, -14.5, 42)
+    m += dots(around(36, 19, 15, 10, phase=0.3), 1.0, LIGHT)
     return m
 
 
 def ascended_gloves():
-    m = swap(prayer_bead_wraps(), {WRAP: ASCEND, "#d6ccb6": (LIGHT, True), BEAD: ASCEND_GOLD})
+    m = arm_sleeve(ASCEND, (5.8, 5.0), z=(1.8, -7.0))
+    m += tube([(0, 0, -6.5), (0, 0, -10.5)], [5.0, 4.6], 6, SKIN)
+    m += forearm(ASCEND, (4.8, 4.3), z=(-10.0, -17.0))
+    for z in (-11.0, -13.5, -16.0):
+        m += column([(z - 0.6, 5.0, 4.8), (z, 5.1, 4.9)], 6, ASCEND_GOLD)
+    m += fist(ASCEND, 0.3)
+    m += sphere((0, 4.4, FIST_Z + 1.0), (2.6, 0.6, 1.0), 5, 2, LIGHT, glow=True)
     return m
 
 
 def ascended_pants(frame):
-    return swap(pilgrim_trousers(frame), {SAFFRON: ASCEND, WRAP: ASCEND_GOLD, "#c9a77e": ASCEND_GOLD})
+    def per_leg(side):
+        thigh = thigh_tube(side, 8.4, 7.4, ASCEND)
+        shin = shin_tube(side, 7.4, 5.2, ASCEND, z1=ANKLE_Z + 3.5)
+        x = side * HIP_X
+        shin += column([(ANKLE_Z + 3.0, 5.2, 5.0, x, 0.2), (ANKLE_Z + 4.0, 5.4, 5.2, x, 0.2)], 6, ASCEND_GOLD)
+        foot = boot_mesh(SKIN, (6.8, 9.6, 3.2))
+        return thigh, shin, foot
+    return legs_piece(frame, per_leg, H.pelvis(ASCEND, 1.4))
 
 
-# --- Scholar: Scribe (an ink-stained smock, a soft cap, a quill), Loremaster
-# (burgundy, wax seals, spectacles, a chained book), Archivist of Ages (deep
-# teal, glowing script, pages orbiting the robe) ---
+# --- Scholar: Scribe (an eyeshade and spectacles, an ink-stained leather
+# apron, a scroll case on the back), Runescribe (tier 2, armor.py: an academic
+# cap and gown), Loremaster (a burgundy chaperon, a fur-trimmed houppelande,
+# a chain of office), Archivist of Ages (a deep teal cowl under rings of
+# glowing glyphs, open books on the shoulders, pages orbiting) ---
 
 SCRIBE = "#8a6e4e"
 SCRIBE_DARK = "#64503a"
-SMOCK = "#c8b894"
+SMOCK = "#e0d6c0"
+APRON = "#7a5838"
+VISOR = "#3e7a4a"
+VISOR_LIGHT = "#6aa874"
 INK_STAIN = "#2a2a3a"
 QUILL = "#f0ece0"
 BURGUNDY = "#6a2438"
 BURGUNDY_DARK = "#481828"
+ERMINE = "#e8e0cc"
 SEAL = "#b8202a"
 ARCHIVE = "#1e4a50"
 ARCHIVE_DARK = "#123236"
 SCRIPT = "#9ef0e0"
 
 
+def spectacles(color=GOLD):
+    """Round wire spectacles over the eyes."""
+    m = Mesh()
+    for side in (-1, 1):
+        ang = side * 25
+        c = on_skull(ang, hz(-1.0), 1.0)
+        lens = loop(2.4, color, n=10, thick=0.32).rot("x", 90).rot("z", -ang)
+        m += lens.move(*c)
+        m += tube([on_skull(side * 40, hz(-0.6), 1.0), on_skull(side * 80, hz(-0.2), 1.2)], [0.3, 0.3], 3, color)
+    m += tube([on_skull(-12, hz(-0.4), 1.4), on_skull(0, hz(-0.2), 1.8), on_skull(12, hz(-0.4), 1.4)], [0.3] * 3, 3,
+              color)
+    return m
+
+
 def scribe_helm():
-    rx, ry = H.skull_radius(hz(6), 2.0)
-    m = column([(hz(5.0), rx + 0.8, ry + 0.8, 0, -0.4), (hz(8.0), rx + 3.0, ry + 2.4, 1.0, -1.0),
-                (hz(11.5), rx - 1.0, ry - 1.4, 1.5, -1.4)], 10, SCRIBE)
-    m += helm_shell(2.0, hz(5.0), SCRIBE)
-    m += ring_band(hz(4.8), hz(6.2), rx + 1.0, ry + 1.0, SCRIBE_DARK, n=10, cy=-0.4)
-    side = on_skull(80, hz(3), 2.4)
-    m += tube([side, (side[0] + 1.4, side[1] - 4.0, side[2] + 9.0)], [0.6, 1.4], 4, QUILL)
+    """A green eyeshade, round spectacles and a quill over the ear."""
+    rx, ry = H.skull_radius(hz(3.6), 1.4)
+    m = column([(hz(2.6), rx + 0.2, ry + 0.2, 0, -0.3), (hz(4.6), rx, ry, 0, -0.3)], 12, VISOR, cap_top=False,
+               cap_bottom=False)
+    brim = slab([(-8.5, -1.0), (8.5, -1.0), (7.0, 6.5), (-7.0, 6.5)], 0.8, VISOR_LIGHT, axis="z")
+    m += brim.rot("x", -16).move(0, ry - 0.6, hz(4.2))
+    m += spectacles()
+    ear = on_skull(85, hz(0.5), 1.6)
+    m += tube([(ear[0], ear[1] + 4.0, ear[2] - 2.0), (ear[0] + 0.4, ear[1] - 2.0, ear[2] + 3.0),
+               (ear[0] + 0.8, ear[1] - 5.0, ear[2] + 8.0)], [0.4, 1.2, 0.2], 4, QUILL)
     return m
 
 
 def scribe_chest():
-    m = torso(SMOCK, pad=1.2)
-    m += skirt(HIP_Z + 4, 16.0, (12.8, 9.0), (14.4, 10.6), SMOCK)
-    m += torso_band(HIP_Z + 2.5, HIP_Z + 4.5, 1.8, SCRIBE_DARK)
-    for x, z, s in ((-4, 42, 2.0), (3, 36, 1.4), (6, 22, 1.8), (-7, 19, 1.2)):
-        p = front(z, 1.5, x) if z > HIP_Z else (x, 11.8, z)
-        m += sphere(p, (s, 0.6, s * 0.8), 4, 2, INK_STAIN)
-    m += tube([(7, 9.6, HIP_Z + 6), (9, 9.0, HIP_Z - 4)], [1.4, 0.4], 4, QUILL)
+    """A linen shirt under an ink-stained leather apron with a pocket of
+    quills, a satchel strap and a scroll case across the back."""
+    m = torso(SMOCK, pad=1.0)
+    m += skirt(HIP_Z + 4, 19.0, (12.4, 8.6), (13.2, 9.4), SMOCK)
+
+    def apron_y(z):
+        return front(z, 2.0)[1] if z >= HIP_Z + 2 else 10.0 + (HIP_Z + 2 - z) * 0.12
+
+    rows = [[(x * (0.85 if z > 42 else 1.0), apron_y(z) + (0.0 if abs(x) < 8 else -1.2), z) for x in (-9, -4.5, 0, 4.5, 9)]
+            for z in (46, 40, 34, HIP_Z + 2, 20, 13)]
+    m += sheet(rows, APRON, seed=5, jitter=0.1)
+    for side in (-1, 1):
+        m += tube([(side * 7.6, apron_y(46), 46), (side * 5.0, 5.0, 54.0)], [0.5, 0.5], 3, SCRIBE_DARK)
+    m += box((4.0, apron_y(30) + 0.7, 30.0), (6.0, 0.8, 5.0), SCRIBE_DARK)
+    for k, x in enumerate((2.6, 4.4, 5.8)):
+        m += tube([(x, apron_y(30) + 1.0, 31.0), (x - 0.6 + k * 0.4, apron_y(30) + 1.6, 38.5 - k)], [0.3, 1.0], 4,
+                  QUILL)
+    for x, z, sz in ((-4, 40, 1.8), (-6, 22, 1.4), (5, 17, 2.0)):
+        m += sphere((x, apron_y(z) + 0.6, z), (sz, 0.4, sz * 0.8), 5, 2, INK_STAIN)
+    # The satchel strap, and the scroll case across the back.
+    m += tube([(-12, 3, SHOULDER_Z + 1), front(44, 2.4, -4), front(36, 2.4, 6), (13, 2, HIP_Z + 2)], [0.8] * 4, 4,
+              SCRIBE_DARK, squash=0.5)
+    case = [(-11.0, -11.0, 53.0), (9.0, -12.0, 30.0)]
+    m += tube(case, [2.6, 2.6], 8, SCRIBE)
+    for p in case:
+        m += sphere(p, (2.9, 2.9, 2.9), 6, 2, BRONZE)
     return m
 
 
 def scribe_gloves():
-    m = arm_sleeve(SMOCK, (6.0, 5.4))
-    m += forearm(SCRIBE, (4.8, 4.4))
-    m += cuff(-12.5, 4.9, SCRIBE_DARK, 1.6, 0.1)
+    m = arm_sleeve(SMOCK, (6.0, 5.4), z=(1.8, -8.5))
+    m += column([(-9.5, 5.6, 5.6), (-7.0, 6.0, 6.0)], 6, SMOCK)
+    m += column([(-3.0, 6.0, 6.0), (-1.8, 6.1, 6.1)], 6, CRIMSON)
+    m += tube([(0, 0, -9.0), (0, 0.2, -17.5)], [4.4, 3.9], 6, SKIN)
     m += fist(SKIN, 0.0)
-    m += sphere((1.0, 4.0, FIST_Z - 2.0), (1.4, 0.6, 1.2), 4, 2, INK_STAIN)
+    m += sphere((1.0, 4.0, FIST_Z - 2.0), (1.6, 0.6, 1.3), 4, 2, INK_STAIN)
     return m
 
 
 def scribe_pants(frame):
-    return swap(runescribe_breeches(frame), {INKBLUE: SCRIBE, PARCH: SMOCK})
+    def per_leg(side):
+        thigh = thigh_tube(side, 7.2, 6.2, SCRIBE)
+        shin = shin_tube(side, 5.6, 4.6, SMOCK)
+        shin += shin_tube(side, 6.0, 5.6, SCRIBE, z0=KNEE_Z + 2.0, z1=KNEE_Z - 1.5)
+        foot = boot_mesh(SCRIBE_DARK, (7.6, 10.8, 4.6)) + box((0, 4.6, 0.6), (2.6, 1.0, 1.6), BRONZE)
+        return thigh, shin, foot
+    return legs_piece(frame, per_leg, H.pelvis(SCRIBE, 1.2))
 
 
 def loremaster_helm():
-    m = swap(runescribe_cowl(), {INKBLUE: BURGUNDY, PARCH: PARCH_DARK, GOLD: GOLD})
-    # Round spectacles at the eyes.
-    for side in (-1, 1):
-        c = on_skull(side * 18, hz(1.5), 1.6)
-        pts = [(c[0] + 1.9 * math.cos(2 * math.pi * k / 8), c[1], c[2] + 1.9 * math.sin(2 * math.pi * k / 8))
-               for k in range(9)]
-        m += tube(pts, [0.35] * 9, 3, GOLD)
-    m += tube([on_skull(-8, hz(1.5), 2.0), on_skull(8, hz(1.5), 2.0)], [0.3, 0.3], 3, GOLD)
+    """A burgundy chaperon: a padded roll round the head, a puffed crown and a
+    long tail of cloth down to the shoulder; round spectacles."""
+    rx, ry = H.skull_radius(hz(4.0), 3.2)
+    m = helm_shell(2.4, hz(2.5), BURGUNDY_DARK, n=12)
+    m += sphere((1.0, -1.0, hz(9.0)), (rx - 1.0, ry - 1.0, 7.0), 8, 3, BURGUNDY).jitter(0.4, 3)
+    m += loop((rx + ry) / 2 + 0.6, BURGUNDY, n=14, thick=3.0).move(0, -0.4, hz(3.6))
+    m += tube([(-6, -2, hz(10)), (-13, -4, hz(6)), (-15.5, -3, hz(-3)), (-15, -1, NECK_Z - 1), (-14, 1, NECK_Z - 6)],
+              [3.0, 2.8, 2.4, 2.0, 1.4], 6, BURGUNDY, squash=0.55)
+    m += spectacles()
     return m
 
 
 def loremaster_chest():
-    m = swap(runescribe_robe(), {INKBLUE: BURGUNDY, INKBLUE_DARK: BURGUNDY_DARK})
-    for p in (front(47, 2.0, -6), front(40, 2.0, 6), (-4, 12.6, 16)):
-        m += sphere(p, (1.8, 0.8, 1.8), 6, 2, SEAL)
-        m += box((p[0], p[1] - 0.2, p[2] - 2.6), (1.2, 0.4, 3.0), PARCH)
-    # A chained book at the hip.
-    book = (11.0, 4.0, HIP_Z - 4.0)
-    m += box(book, (2.6, 6.0, 7.6), "#6a2c22") + box((book[0] + 0.3, book[1], book[2]), (2.4, 5.4, 7.0), PARCH)
-    m += tube([(11.6, 6.0, HIP_Z + 3.0), (12.2, 6.4, HIP_Z), (11.6, 5.0, book[2] + 3.8)], [0.5] * 3, 3, IRON)
+    """A long burgundy houppelande with a standing fur collar and fur hem, a
+    gold chain of office and a book hung from the girdle."""
+    m = torso(BURGUNDY, pad=1.4, n=12)
+    m += skirt(HIP_Z + 4, 9.0, (12.8, 9.0), (17.6, 13.6), BURGUNDY, n=16).jitter(0.4, 6)
+    m += skirt(10.6, 9.0, (17.4, 13.4), (18.0, 14.0), ERMINE, n=16)
+    m += column([(SHOULDER_Z + 0.5, 12.6, 8.6, 0, 0), (SHOULDER_Z + 5.0, 10.4, 7.6, 0, -0.4)], 12, ERMINE)
+    # The chain of office over the shoulders, a medallion with a red seal.
+    chain = []
+    for k in range(17):
+        a = math.radians(-120 + k * 15)
+        chain.append((13.0 * math.sin(a), 10.0 * math.cos(a) + 0.8, 50.5 - 7.0 * max(0.0, math.cos(a)) ** 2))
+    m += dots(chain, 0.9, GOLD, glow=False)
+    m += sphere((0, 12.4, 41.0), (3.0, 1.0, 3.0), 8, 2, GOLD)
+    m += sphere((0, 13.2, 41.0), (1.5, 0.6, 1.5), 6, 2, SEAL)
+    m += torso_band(HIP_Z + 3.0, HIP_Z + 4.8, 2.2, SCRIBE_DARK)
+    m += box(front(HIP_Z + 3.9, 2.8), (2.6, 1.0, 2.2), GOLD)
+    book = (-10.0, 8.6, HIP_Z - 5.0)
+    m += box(book, (6.0, 2.6, 7.6), "#5a2a22") + box((book[0], book[1] + 0.3, book[2]), (5.4, 2.4, 7.0), PARCH)
+    m += box((book[0], book[1] + 1.4, book[2]), (1.4, 0.4, 7.8), GOLD)
+    m += tube([(-8.6, 9.6, HIP_Z + 3.0), (-9.4, 9.6, HIP_Z), (-10.0, 9.4, book[2] + 3.8)], [0.5] * 3, 3, GOLD)
+    for p in (front(46, 2.2, -6), (5, 14.4, 17)):
+        m += sphere(p, (1.6, 0.7, 1.6), 6, 2, SEAL)
+        m += box((p[0], p[1] - 0.2, p[2] - 2.4), (1.0, 0.4, 2.8), PARCH)
     return m
 
 
 def loremaster_gloves():
-    return swap(inkbound_gloves(), {INKBLUE: BURGUNDY, PARCH: GOLD})
+    m = tube([(0, 0, 1.8), (0, 0, -8.0), (0, 1.0, -15.0)], [6.2, 7.4, 9.0], 8, BURGUNDY, cap_bottom=False)
+    m += column([(-15.6, 9.4, 9.4, 0, 1.0), (-13.8, 9.2, 9.2, 0, 1.0)], 8, ERMINE)
+    m += forearm(BURGUNDY_DARK, (4.6, 4.2))
+    m += fist(SKIN, 0.0)
+    m += box((-2.2, 3.6, FIST_Z - 1.5), (1.4, 0.8, 1.2), GOLD)
+    return m
 
 
 def loremaster_pants(frame):
-    return swap(runescribe_breeches(frame), {INKBLUE: BURGUNDY, PARCH: PARCH_DARK})
+    def per_leg(side):
+        thigh = thigh_tube(side, 6.8, 5.8, BURGUNDY_DARK)
+        shin = shin_tube(side, 5.2, 4.4, BURGUNDY_DARK)
+        foot = boot_mesh(BURGUNDY_DARK, (7.0, 11.0, 4.4)) + cone((0, 6.0, -1.8), (0, 12.5, -0.6), 1.9, 5,
+                                                                 BURGUNDY_DARK)
+        return thigh, shin, foot
+    hips = H.pelvis(BURGUNDY, 1.4)
+    hips += skirt(HIP_Z + 4, 6.5, (12.8, 9.0), (17.0, 13.0), BURGUNDY, n=14)
+    hips += skirt(8.4, 6.5, (16.8, 12.8), (17.3, 13.3), ERMINE, n=14)
+    return legs_piece(frame, per_leg, hips)
+
+
+def _open_book(cover, page_color=PARCH, w=6.0, h=8.0):
+    """An open book, its spine on the origin along z, the pages facing +y."""
+    m = Mesh()
+    for side in (-1, 1):
+        half = slab([(0, -h / 2 - 0.4), (side * (w + 0.5), -h / 2 - 0.4), (side * (w + 0.5), h / 2 + 0.4),
+                     (0, h / 2 + 0.4)], 0.9, cover, axis="y").move(0, -0.5, 0)
+        half += slab([(0, -h / 2), (side * w, -h / 2), (side * w, h / 2), (0, h / 2)], 1.1, page_color,
+                      axis="y").move(0, 0.4, 0)
+        m += half.rot("z", -side * 22)
+    return m
 
 
 def archivist_helm():
-    m = swap(runescribe_cowl(), {INKBLUE: ARCHIVE, PARCH: GOLD, GOLD: (SCRIPT, True)})
-    for k, p in enumerate(around(hz(1.0), 15.0, 11.0, 10, phase=0.3, cy=-1.0)):
-        if abs(p[0]) > 5 or p[1] < 0:
-            m += box(p, (1.4, 1.4, 0.8 + (k % 2)), SCRIPT, glow=True)
+    """A deep teal cowl, glowing script round its opening, two rings of
+    glyphs turning above the head."""
+    m = hood(ARCHIVE, peak=(0, -4.0, 18.0), pad=3.2, open_angle=54, seed=7)
+    m += column([(NECK_Z - 2.2, 13.1, 9.7, 0, -0.8), (NECK_Z - 0.6, 12.6, 9.3, 0, -0.8)], 10, ARCHIVE_DARK)
+    for z in (hz(-5.0), hz(-1.0), hz(3.0)):
+        for side in (-1, 1):
+            p = on_skull(side * 52, z, 3.6)
+            m += box(p, (1.2, 1.2, 1.2), SCRIPT, glow=True)
+    for k, (r, tilt, z) in enumerate(((13.0, 14, SKULL_TOP + 5.5), (10.0, -18, SKULL_TOP + 9.5))):
+        rng = loop(r, SCRIPT, n=18, thick=0.45, glow=True)
+        for j in range(6):
+            a = 2 * math.pi * j / 6 + k * 0.5
+            rng += box((r * math.cos(a), r * math.sin(a), 0), (1.4, 1.4, 1.4), SCRIPT, glow=True)
+        m += rng.rot("x", tilt).move(0, -2.0, z)
     return m
 
 
 def archivist_chest():
-    m = swap(runescribe_robe(), {INKBLUE: ARCHIVE, INKBLUE_DARK: ARCHIVE_DARK, GOLD: (SCRIPT, True)})
-    # Lines of glowing script down the front.
-    for k in range(4):
-        m += box(front(46 - k * 3.4, 1.8, 4), (5 - k % 2 * 2, 0.4, 0.8), SCRIPT, glow=True)
+    m = torso(ARCHIVE, pad=1.3)
+    m += skirt(HIP_Z + 4, 9.0, (12.8, 9.0), (16.4, 12.4), ARCHIVE, n=12)
+    for z in range(HIP_Z + 6, 48, 3):
+        w = 3.0 + (z % 2) * 2.0
+        m += box(front(z, 2.2, -1.0 + (z % 3)), (w, 0.5, 0.8), SCRIPT, glow=True)
+    for z in (22, 18, 14):
+        m += box(((z % 3) - 1.0, 13.0 + (HIP_Z - z) * 0.1, z), (3.6, 0.5, 0.8), SCRIPT, glow=True)
+    m += torso_band(HIP_Z + 2.5, HIP_Z + 4.8, 2.2, GOLD)
+    # Open books on the shoulders.
+    for side in (-1, 1):
+        m += pauldron(side, ARCHIVE_DARK, 0.75, ARCHIVE, layers=1)
+        bk = _open_book(ARCHIVE_DARK, w=5.5, h=7.5).rot("x", -60).rot("z", -side * 70)
+        m += bk.move(side * (SHOULDER_X + 1.0), 0.0, SHOULDER_Z + 4.5)
+        m += box((side * (SHOULDER_X + 1.0), 1.0, SHOULDER_Z + 5.5), (1.6, 1.6, 1.0), SCRIPT, glow=True)
     # Pages orbiting the robe.
     for k, (a, z) in enumerate(((40, 44), (110, 34), (200, 40), (260, 30), (320, 24), (150, 22))):
         r = math.radians(a)
-        m += page((19 * math.sin(r), 14 * math.cos(r), z), 4.6, 6.0, PARCH, tilt=12 * (k % 3 - 1),
-                  turn=-a + 90)
+        m += page((20 * math.sin(r), 15 * math.cos(r), z), 4.6, 6.0, PARCH, tilt=12 * (k % 3 - 1), turn=-a + 90)
+    # A book chained at the hip.
+    book = (11.0, 5.0, HIP_Z - 4.0)
+    m += box(book, (2.6, 6.0, 7.6), ARCHIVE_DARK) + box((book[0] + 0.3, book[1], book[2]), (2.4, 5.4, 7.0), PARCH)
+    m += tube([(11.6, 6.0, HIP_Z + 3.0), (12.2, 6.4, HIP_Z), (11.6, 5.0, book[2] + 3.8)], [0.5] * 3, 3, IRON)
     return m
 
 
 def archivist_gloves():
-    m = swap(inkbound_gloves(), {INKBLUE: ARCHIVE, PARCH: GOLD})
-    m += box((0, 5.2, -9.0), (2.6, 0.5, 0.8), SCRIPT, glow=True) + box((0, 5.2, -11.0), (1.8, 0.5, 0.8), SCRIPT,
-                                                                         glow=True)
+    m = arm_sleeve(ARCHIVE, (6.2, 5.6))
+    m += forearm(ARCHIVE_DARK, (5.0, 4.5))
+    for z in (-10.5, -13.0):
+        m += column([(z - 0.5, 5.1, 4.6), (z, 5.2, 4.7)], 6, SCRIPT)
+    m.glow[-12:] = True
+    m += cuff(-15.6, 5.0, PARCH, 1.6, 0.8)
+    m += fist(ARCHIVE_DARK, 0.4)
+    m += box((0, 4.5, FIST_Z + 0.5), (1.8, 0.5, 1.8), SCRIPT, glow=True)
     return m
 
 
 def archivist_pants(frame):
-    return swap(runescribe_breeches(frame), {INKBLUE: ARCHIVE, PARCH: GOLD})
+    def per_leg(side):
+        thigh = thigh_tube(side, 6.8, 5.8, ARCHIVE_DARK)
+        shin = shin_tube(side, 5.4, 4.6, ARCHIVE_DARK)
+        foot = boot_mesh(ARCHIVE_DARK, (7.8, 11.0, 5.0))
+        return thigh, shin, foot
+    hips = H.pelvis(ARCHIVE, 1.2)
+    hips += skirt(HIP_Z + 4, 6.0, (12.8, 9.0), (16.0, 12.2), ARCHIVE, n=12)
+    hips += dots(around(7.2, 16.2, 12.4, 14), 0.6, SCRIPT)
+    return legs_piece(frame, per_leg, hips)
 
 
 # --- Druid: Grove Tender (woven grass, a grass circlet), Thornwarden (thorny
@@ -1200,13 +1657,13 @@ SETS = {name: {slot: ("%s_%s" % (name, slot), globals()["%s_%s" % (name, slot)])
                for slot in ("helm", "chest", "gloves", "pants")} for name in TIER_SETS}
 
 # Helms that leave the hair showing (circlets, headbands); the rest cover it.
-_OPEN = ["novice", "iron_lotus", "ascended", "grove_tender", "worldroot"]
+_OPEN = ["novice", "ascended", "scribe", "grove_tender", "worldroot"]
 HIDE_HAIR = ["%s_helm" % name for name in TIER_SETS if name not in _OPEN]
 
 DYES = {
     "apprentice": [APP_GREY, APP_GREY_DARK, APP_GREY_LIGHT],
     "archmage": [MIDNIGHT, MIDNIGHT_DARK, MIDNIGHT_LIGHT],
-    "starweaver": [NIGHT, NIGHT_DARK, NIGHT_LIGHT],
+    "starweaver": [COSMOS, COSMOS_DARK, COSMOS_LIGHT],
     "acolyte": [ACOLYTE_DARK],
     "hierophant": [LAPIS],
     "sun_pontiff": [PONTIFF_RED],
@@ -1222,7 +1679,7 @@ DYES = {
     "novice": [NOVICE, NOVICE_DARK],
     "iron_lotus": [LOTUS, LOTUS_DARK],
     "ascended": [ASCEND_GOLD],
-    "scribe": [SMOCK],
+    "scribe": [APRON],
     "loremaster": [BURGUNDY, BURGUNDY_DARK],
     "archivist": [ARCHIVE, ARCHIVE_DARK],
     "grove_tender": [GRASS, GRASS_DARK, GRASS_LIGHT],

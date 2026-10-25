@@ -615,6 +615,8 @@ WEAPONS = {
 BOOKS = ("wooden_ankh", "hierophant_seal", "blazing_ankh", "scribe_scroll", "loremaster_scroll", "scroll_of_ages",
          "scribe_ledger", "chained_codex", "lectern_tome")
 
+TURNING_BOOKS = ("scribe_ledger", "chained_codex", "lectern_tome")
+
 GLOVES = {"novice_wraps": novice_wraps, "iron_lotus_fists": iron_lotus_fists, "wraps_of_light": wraps_of_light}
 
 HEADS = {"squire_flail": (squire_flail_head, (26, 28)), "lionheart_censer": (lionheart_censer_head, (32, 32)),

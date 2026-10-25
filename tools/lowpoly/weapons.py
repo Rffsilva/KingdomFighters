@@ -870,6 +870,9 @@ SHIELDS = ("round_shield", "hide_shield", "bloodbear_shield", "jotun_bulwark")
 
 # Held like books (the rig's `books`): centered, upright, facing the viewer.
 BOOKS = ("litany_scroll", "codex_of_ages", "sunward_seal")
+# Books that turn with the fighter (the rig's books with "turns"): also
+# rendered from each direction (weapon_<dir>.png), the open face forward.
+TURNING_BOOKS = ("codex_of_ages",)
 
 # Worn like gloves, not held: drawn over the arm (arm.png, like an armor
 # piece's gloves), with no weapon.png.
@@ -884,6 +887,7 @@ import tier_weapons  # noqa: E402
 
 WEAPONS.update(tier_weapons.WEAPONS)
 BOOKS += tier_weapons.BOOKS
+TURNING_BOOKS += tier_weapons.TURNING_BOOKS
 GLOVES.update(tier_weapons.GLOVES)
 HEADS.update(tier_weapons.HEADS)
 
@@ -900,6 +904,12 @@ def _job(name):
         m = m.rot("z", TURN).rot("x", -14)
     anchor = (w / 2, h / 2) if centered else (w / 2, 2)
     G.save(render(m, (w, h), anchor, flat=True), "weapons", name, "weapon.png")
+    if name in TURNING_BOOKS:
+        import human as H
+        from mesh import YAW
+        book = fn()
+        for d in H.DIRS:
+            G.save(render(book, (w, h), anchor, yaw=YAW[d], flat=True), "weapons", name, "weapon_%s.png" % d)
     if name in HEADS:
         fn, (w, h) = HEADS[name]
         G.save(render(fn().rot("z", TURN).rot("x", -14), (w, h), (w / 2, h / 2), flat=True), "weapons", name,
