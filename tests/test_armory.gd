@@ -9,6 +9,7 @@ extends SceneTree
 const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
+const GemSmith := preload("res://scripts/game/gem_smith.gd")
 const BARBARIAN: ArchetypeData = preload("res://data/archetypes/barbarian.tres")
 const TEST_ROSTER := "user://test_armory_roster.json"
 const TEST_ACCOUNT := "user://test_armory_account.json"
@@ -21,6 +22,7 @@ func _init() -> void:
 	_test_full_armory_refuses()
 	_test_shared_between_characters()
 	_test_vault_migration()
+	await _test_jewels()
 	DirAccess.remove_absolute(TEST_ACCOUNT)
 	DirAccess.remove_absolute(TEST_ROSTER)
 	if _failures.is_empty():
@@ -153,3 +155,28 @@ func _test_vault_migration() -> void:
 	var again := AccountChest.new()
 	AccountStore.from_dict(vault.chest, again)
 	_check(again.pieces.size() == 3, "migrating twice changes nothing")
+
+
+## Jewels are the Armory's items (shown there, used at the Celestial Jeweler);
+## the Gemsmith doesn't list them.
+func _test_jewels() -> void:
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	roster.slots[0] = _fighter("Ivo")
+	var menu = await _menu(roster)
+	menu.account.jewels.assign([3, 2, 1])
+	menu._refresh(false)
+	var found := 0
+	for t in menu._list.find_children("*", "ItemTile", true, false):
+		if str(t.tooltip_text).begins_with("Jewel of"):
+			found += 1
+	_check(found == 3, "the Armory shows the 3 jewels")
+	menu.queue_free()
+	var smith := GemSmith.new()
+	smith.account_path = TEST_ACCOUNT
+	root.add_child(smith)
+	smith.open(roster, 0)
+	smith.account.jewels.assign([3, 2, 1])
+	smith.show_tab(GemSmith.Tab.GEMS)
+	var keys := smith._detail.find_children("*", "ItemTile", true, false).filter(func(t): return str(t.get_meta("key", "")).begins_with("jewel"))
+	_check(keys.is_empty(), "the Gemsmith doesn't list jewels")
+	smith.queue_free()

@@ -39,6 +39,7 @@ const TAB_NAMES := ["Equipment", "Skills"]
 const EQUIPMENT_SLOTS := ["Set 1 main hand", "Set 1 off hand", "Set 2 main hand", "Set 2 off hand",
 	"Helm", "Gloves", "Chest", "Pants"]
 const HANDS := 4
+const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
 const PANEL_SIZE := Vector2(1200, 670)
 ## Equipment tab: the side of a tile, the tiles in a row of choices.
 const SLOT_TILE := 80
@@ -418,6 +419,7 @@ func _equipment_list(p: FighterStats) -> Button:
 			account.pieces.size(), CHEST_CONFIG.armory_capacity])
 	if k < HANDS and k % 2 == 1 and _two_handed_main(k):
 		_small("The main hand holds a two-handed weapon. A weapon picked here replaces it.")
+	_jewel_row()
 	var grid := _choice_grid()
 	var first: Button = null
 	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
@@ -434,6 +436,21 @@ func _equipment_list(p: FighterStats) -> Button:
 			first = tile
 	_show_detail(_choice_text(k, current, false, false))
 	return first
+
+
+## The jewels the Armory holds, as tiles with their counts: normal items of
+## the Armory (2026-10-25), used at the Celestial Jeweler, not here.
+func _jewel_row() -> void:
+	_small("Jewels in the Armory (the Celestial Jeweler uses them for gear levels):")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_list.add_child(row)
+	for kind in account.jewels.size():
+		var text: String = "%s  x%d" % [JEWEL_NAMES[kind], account.jewels[kind]]
+		var tile := ItemTile.of_jewel(kind, account.jewels[kind], "", CHOICE_TILE)
+		tile.tooltip_text = text
+		tile.focus_entered.connect(func(): _show_detail(text))
+		row.add_child(tile)
 
 
 ## Shows `text` (the item's name, then its numbers) under the choices.
