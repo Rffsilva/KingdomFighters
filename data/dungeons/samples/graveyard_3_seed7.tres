@@ -185,47 +185,33 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_grunt"
 }, {
-"level": 8,
-"rank": &"grunt",
-"room": 1,
-"tile": Vector2i(33, 5),
-"trigger": &"idle",
-"unit": &"skeleton_grunt"
-}, {
-"level": 10,
-"rank": &"champion",
-"room": 2,
-"tile": Vector2i(11, 29),
-"trigger": &"idle",
-"unit": &"skeleton_champion"
-}, {
-"level": 8,
-"rank": &"grunt",
-"room": 2,
-"tile": Vector2i(8, 26),
-"trigger": &"idle",
-"unit": &"skeleton_grunt"
-}, {
-"level": 8,
-"rank": &"grunt",
-"room": 2,
-"tile": Vector2i(10, 24),
-"trigger": &"idle",
-"unit": &"skeleton_grunt"
-}, {
-"level": 8,
-"rank": &"grunt",
+"level": 12,
+"rank": &"elite",
 "room": 2,
 "tile": Vector2i(9, 31),
 "trigger": &"idle",
-"unit": &"skeleton_grunt"
+"unit": &"skeleton_elite"
 }, {
 "level": 10,
 "rank": &"champion",
 "room": 2,
-"tile": Vector2i(15, 28),
+"tile": Vector2i(11, 31),
 "trigger": &"idle",
 "unit": &"skeleton_champion"
+}, {
+"level": 8,
+"rank": &"grunt",
+"room": 2,
+"tile": Vector2i(4, 27),
+"trigger": &"idle",
+"unit": &"skeleton_grunt"
+}, {
+"level": 8,
+"rank": &"grunt",
+"room": 2,
+"tile": Vector2i(12, 28),
+"trigger": &"idle",
+"unit": &"skeleton_grunt"
 }, {
 "drop": {
 "coins": 11,
@@ -240,40 +226,19 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_elite"
 }, {
-"level": 10,
-"rank": &"champion",
+"level": 8,
+"rank": &"grunt",
 "room": 3,
-"tile": Vector2i(35, 28),
+"tile": Vector2i(30, 25),
 "trigger": &"idle",
-"unit": &"skeleton_champion"
+"unit": &"skeleton_grunt"
 }, {
 "level": 8,
 "rank": &"grunt",
 "room": 3,
-"tile": Vector2i(37, 28),
+"tile": Vector2i(36, 28),
 "trigger": &"idle",
 "unit": &"skeleton_grunt"
-}, {
-"level": 12,
-"rank": &"elite",
-"room": 4,
-"tile": Vector2i(57, 10),
-"trigger": &"ambush",
-"unit": &"skeleton_elite"
-}, {
-"level": 8,
-"rank": &"grunt",
-"room": 4,
-"tile": Vector2i(54, 9),
-"trigger": &"ambush",
-"unit": &"skeleton_grunt"
-}, {
-"level": 10,
-"rank": &"champion",
-"room": 4,
-"tile": Vector2i(55, 6),
-"trigger": &"ambush",
-"unit": &"skeleton_champion"
 }, {
 "level": 10,
 "rank": &"champion",
@@ -282,61 +247,61 @@ spawns = Array[Dictionary]([{
 "trigger": &"ambush",
 "unit": &"skeleton_champion"
 }, {
-"level": 8,
-"rank": &"grunt",
+"level": 12,
+"rank": &"elite",
 "room": 4,
-"tile": Vector2i(53, 7),
+"tile": Vector2i(58, 9),
 "trigger": &"ambush",
-"unit": &"skeleton_grunt"
-}, {
-"level": 10,
-"rank": &"champion",
-"room": 4,
-"tile": Vector2i(57, 8),
-"trigger": &"ambush",
-"unit": &"skeleton_champion"
+"unit": &"skeleton_elite"
 }, {
 "level": 12,
 "rank": &"elite",
-"room": 5,
-"tile": Vector2i(76, 11),
-"trigger": &"idle",
+"room": 4,
+"tile": Vector2i(56, 8),
+"trigger": &"ambush",
 "unit": &"skeleton_elite"
 }, {
 "level": 8,
 "rank": &"grunt",
+"room": 4,
+"tile": Vector2i(54, 10),
+"trigger": &"ambush",
+"unit": &"skeleton_grunt"
+}, {
+"level": 8,
+"rank": &"grunt",
 "room": 5,
-"tile": Vector2i(80, 10),
+"tile": Vector2i(76, 11),
 "trigger": &"idle",
 "unit": &"skeleton_grunt"
 }, {
 "level": 8,
 "rank": &"grunt",
 "room": 5,
-"tile": Vector2i(74, 4),
+"tile": Vector2i(75, 4),
 "trigger": &"idle",
 "unit": &"skeleton_grunt"
 }, {
 "level": 10,
 "rank": &"champion",
 "room": 5,
-"tile": Vector2i(78, 8),
+"tile": Vector2i(77, 8),
 "trigger": &"idle",
 "unit": &"skeleton_champion"
 }, {
 "level": 10,
 "rank": &"champion",
 "room": 5,
-"tile": Vector2i(82, 10),
+"tile": Vector2i(74, 7),
 "trigger": &"idle",
 "unit": &"skeleton_champion"
 }, {
-"level": 10,
-"rank": &"champion",
+"level": 8,
+"rank": &"grunt",
 "room": 6,
 "tile": Vector2i(73, 22),
 "trigger": &"idle",
-"unit": &"skeleton_champion"
+"unit": &"skeleton_grunt"
 }, {
 "level": 8,
 "rank": &"grunt",
@@ -352,6 +317,20 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_fighter"
 }, {
+"level": 12,
+"rank": &"elite",
+"room": 7,
+"tile": Vector2i(75, 45),
+"trigger": &"idle",
+"unit": &"skeleton_elite"
+}, {
+"level": 8,
+"rank": &"grunt",
+"room": 7,
+"tile": Vector2i(82, 43),
+"trigger": &"idle",
+"unit": &"skeleton_grunt"
+}, {
 "level": 8,
 "rank": &"grunt",
 "room": 7,
@@ -359,26 +338,12 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_grunt"
 }, {
-"level": 8,
-"rank": &"grunt",
+"level": 10,
+"rank": &"champion",
 "room": 7,
-"tile": Vector2i(73, 42),
+"tile": Vector2i(77, 42),
 "trigger": &"idle",
-"unit": &"skeleton_grunt"
-}, {
-"level": 8,
-"rank": &"grunt",
-"room": 7,
-"tile": Vector2i(79, 41),
-"trigger": &"idle",
-"unit": &"skeleton_grunt"
-}, {
-"level": 8,
-"rank": &"grunt",
-"room": 7,
-"tile": Vector2i(82, 41),
-"trigger": &"idle",
-"unit": &"skeleton_grunt"
+"unit": &"skeleton_champion"
 }])
 features = Array[Dictionary]([{
 "corridor": 3,

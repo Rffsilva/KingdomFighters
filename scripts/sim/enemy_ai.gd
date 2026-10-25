@@ -134,6 +134,12 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			input.move_dir = toward
 		return input
 
+	# Every attack slot taken by teammates: wait outside the fight, circling.
+	if _slots_full(sim, f, t, p):
+		f.ai_mode = Mode.SPACING
+		_wait_for_slot(i, f, input, gap, toward, away, p)
+		return input
+
 	# Ready for the next attack: maybe the Ultimate up close, or a projectile
 	# Super from range.
 	if f.ai_intent == null:
@@ -185,6 +191,35 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		f.ai_mode = Mode.ATTACK
 		_start_attack(sim, f, input, a, toward)
 	return input
+
+
+## Whether `p.max_attackers` teammates of `f` are already attacking `t`: in an
+## attack, within `p.slot_radius` of it. Read from the sim's state, so no extra
+## state to roll back. A teammate that pressed an attack earlier this tick is
+## still free (its mode says ATTACK), and counts too.
+static func _slots_full(sim: CombatSim, f: FighterState, t: FighterState, p: AiProfile) -> bool:
+	if p.max_attackers <= 0 or f.stats.team == 0:
+		return false
+	var busy := 0
+	for o in sim.fighters:
+		if (o == f or o == t or o.stats.team != f.stats.team
+				or not (_is_attacking(o) or (o.status == FighterState.Status.FREE and o.ai_mode == Mode.ATTACK))
+				or sim.gap_px(o, t) > p.slot_radius):
+			continue
+		busy += 1
+	return busy >= p.max_attackers
+
+
+## Without a slot: hold `wait_spacing` from the target, circling it; the side
+## follows the fighter index, so a pack spreads around it.
+static func _wait_for_slot(i: int, f: FighterState, input: SimInput, gap: int, toward: int,
+		away: int, p: AiProfile) -> void:
+	if gap < p.wait_spacing - p.spacing_tolerance:
+		input.move_dir = away
+	elif gap > p.wait_spacing + p.spacing_tolerance:
+		input.move_dir = toward
+	else:
+		input.move_dir = (toward + (2 if i % 2 == 0 else Facing.COUNT - 2)) % Facing.COUNT
 
 
 ## How far an attack reaches, in px from the user's body: its hitbox; for an

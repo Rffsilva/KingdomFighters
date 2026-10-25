@@ -27,6 +27,13 @@ extends Resource
 @export var attack_cooldown_max := 90
 ## Chance to gatling into the next attack when one makes contact.
 @export var combo_percent := 50
+## At most this many teammates attack the same target at once (0: no limit).
+## The others wait at `wait_spacing` and circle until one of the attacks ends.
+@export var max_attackers := 0
+## A teammate counts as attacking this target when it is closer than this (px gap).
+@export var slot_radius := 260
+## Gap a fighter without a free attack slot keeps from the target.
+@export var wait_spacing := 150
 
 ## Chance, when picking its next attack, to dash in instead: dodge toward
 ## the target from just inside the dodge's distance plus the medium's reach,

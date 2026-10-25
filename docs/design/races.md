@@ -72,9 +72,11 @@ Each race can have 4 categories of units (`UnitData`, `data/units/`). A unit's m
 
 | Unit | Size | Speed | Health | Poise breaks on | Attacks | Defense |
 |---|---|---|---|---|---|---|
-| **Grunt** | 85% | 110% (fastest) | 50% | any attack (staggered by all) | lights only, no gatling | can't block, can't dodge |
-| **Champion** | 115% | 100% | 150% | mediums and up | light, medium, heavy, with gatlings | dodges, can't block |
-| **Elite** | 130% | 80% (slowest) | 300% (a big Health pool) | heavies and up | all attacks | blocks and dodges |
+| **Grunt** | 85% | 80% (still the quickest of the three, so it stays the one that closes in) | 50% | any attack (staggered by all) | lights only, no gatling | can't block, can't dodge |
+| **Champion** | 115% | 75% | 150% | mediums and up | light, medium, heavy, with gatlings | dodges, can't block |
+| **Elite** | 130% | 70% (slowest) | 300% (a big Health pool) | heavies and up | all attacks | blocks and dodges |
+
+**Easier soldier packs** (Ricardo: "Mobs are way too hard, they attack too often ... way too fast to move", 2026-10-25, numbers **Proposed**): unit speeds 110 / 100 / 80 became 80 / 75 / 70 (movement and action speed, so the telegraphs are longer too: a goblin Grunt runs at about 115 px/s, a bit under the player's 150). Soldiers have their own AI profiles (`data/ai/soldier_grunt.tres`, `soldier_champion.tres`, `soldier_elite.tres`): the wait between attacks grew from 40 to 90 ticks to 110-200 (Grunt), 90-160 (Champion) and 60-110 (Elite), gatlings from 50% to 20 / 30 / 40%, reaction frames 8 to 12 / 10 / 8, dash-ins 25% to 0 / 10 / 25%, and `max_attackers = 2`: at most two soldiers of a pack attack the same target at once (counted from the sim's state, nothing to roll back), the others hold 150 px away and circle until a slot is free. Rooms hold fewer soldiers (combat 3-5 to 2-4, ambush 4-6 to 3-5). The Brigand profile, Fighters and bosses are unchanged.
 
 The Grunt, Champion and size numbers come from the document; the Health numbers, the Elite's poise and the Elite's defenses are **Proposed** (the document doesn't say). Damage is 100% for all three (the knob is there, `UnitData.damage_percent`). The poise levels reuse the fighter rank (`FighterStats.Rank`: Normal, Champion, Elite), so statuses also wear off faster on tougher units.
 

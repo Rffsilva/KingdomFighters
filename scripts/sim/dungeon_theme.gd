@@ -45,7 +45,7 @@ extends Resource
 ## (ambush, mini-boss, boss and the chest room always do).
 @export var combat_lock_percent := 50
 ## Enemies in a room, before the party bonus: kind -> [min, max].
-@export var enemies_per_room := {&"combat": [3, 5], &"ambush": [4, 6], &"trap": [2, 3], &"mini_boss": [2, 3]}
+@export var enemies_per_room := {&"combat": [2, 4], &"ambush": [3, 5], &"trap": [2, 3], &"mini_boss": [2, 3]}
 ## Extra enemies per extra player, in percent of the room's enemies.
 @export var party_extra_percent := 35
 ## Enemy level relative to the dungeon's monster level: rank -> offset (the fighter matches

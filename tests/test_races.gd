@@ -58,6 +58,7 @@ func _init() -> void:
 	_test_only_some_races_leave_bones()
 	_test_projectiles_break_bones()
 	_test_training_dummy_skeleton()
+	_test_a_pack_attacks_two_at_a_time()
 	if _failures.is_empty():
 		print("test_races: all passed")
 		quit(0)
@@ -203,7 +204,7 @@ func _test_units_stack_inside_the_race() -> void:
 		"an Elite goblin is 1.3 times goblin size (%d)" % elite_goblin.size_percent())
 	_check(PLAYER.with_race(HUMAN, GRUNT).size_percent() == 85, "a Grunt is 15% smaller")
 	_check(PLAYER.with_race(HUMAN, CHAMPION).size_percent() == 115, "a Champion is 15% larger")
-	_check(PLAYER.with_race(HUMAN, ELITE).speed_percent() == 80, "an Elite is 20% slower")
+	_check(PLAYER.with_race(HUMAN, ELITE).speed_percent() == 70, "an Elite is 30% slower")
 	_check(PLAYER.with_race(HUMAN, GRUNT).speed_percent() > PLAYER.with_race(HUMAN, CHAMPION).speed_percent()
 		and PLAYER.with_race(HUMAN, CHAMPION).speed_percent() > elite_human.speed_percent(), "Grunts are the fastest, Elites the slowest")
 	_check(PLAYER.with_race(GOBLIN, GRUNT).speed_percent() == GOBLIN.speed_percent * GRUNT.speed_percent / 100, "speed stacks")
@@ -798,3 +799,32 @@ func _test_training_dummy_skeleton() -> void:
 	_run(sim, 60, {0: [_input("light", 0)]} if sim.tick == 0 else {})
 	_check(not f.is_bones() and f.status == FighterState.Status.FREE and f.health_milli == f.max_health() * 1000,
 		"broken bones refill the dummy as always")
+
+
+## Five Grunts of one team against one player: never more than the profile's
+## two attack at once, and two do at some point.
+func _test_a_pack_attacks_two_at_a_time() -> void:
+	var sim := CombatSim.new(CONFIG)
+	var target_stats: FighterStats = PLAYER.duplicate()
+	target_stats.team = 1
+	var target := sim.add_fighter(target_stats, Vector2i.ZERO, 0)
+	var pack: Array[int] = []
+	for k in 5:
+		var stats := BRIGAND.with_race(GOBLIN, GRUNT).equipped_as_soldier(k, true)
+		stats.team = 2
+		pack.append(sim.add_fighter(stats, Vector2i(120 + 15 * k, -60 + 30 * k), 4))
+	var most := 0
+	for tick in 900:
+		sim.fighters[target].health_milli = sim.fighters[target].max_health() * 1000
+		var inputs: Array[SimInput] = []
+		for i in sim.fighters.size():
+			inputs.append(SimInput.new())
+		sim.step(inputs)
+		var busy := 0
+		for i in pack:
+			var f := sim.fighters[i]
+			if f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK:
+				busy += 1
+		most = maxi(most, busy)
+	_check(most <= 2, "no more than 2 of a pack attack one target at once (%d)" % most)
+	_check(most == 2, "two of a pack do attack together (%d)" % most)

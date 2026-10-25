@@ -187,13 +187,6 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"goblin_champion"
 }, {
-"level": 8,
-"rank": &"grunt",
-"room": 1,
-"tile": Vector2i(28, 10),
-"trigger": &"idle",
-"unit": &"goblin_grunt"
-}, {
 "drop": {
 "coins": 11,
 "kind": &"gold",
@@ -207,33 +200,19 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"goblin_elite"
 }, {
+"level": 10,
+"rank": &"champion",
+"room": 2,
+"tile": Vector2i(13, 23),
+"trigger": &"idle",
+"unit": &"goblin_champion"
+}, {
 "level": 12,
 "rank": &"elite",
 "room": 2,
-"tile": Vector2i(5, 30),
+"tile": Vector2i(6, 28),
 "trigger": &"idle",
 "unit": &"goblin_elite"
-}, {
-"level": 10,
-"rank": &"champion",
-"room": 2,
-"tile": Vector2i(7, 26),
-"trigger": &"idle",
-"unit": &"goblin_champion"
-}, {
-"level": 8,
-"rank": &"grunt",
-"room": 2,
-"tile": Vector2i(10, 30),
-"trigger": &"idle",
-"unit": &"goblin_grunt"
-}, {
-"level": 10,
-"rank": &"champion",
-"room": 2,
-"tile": Vector2i(13, 29),
-"trigger": &"idle",
-"unit": &"goblin_champion"
 }, {
 "drop": {
 "coins": 11,
@@ -248,108 +227,87 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"goblin_elite"
 }, {
-"level": 8,
-"rank": &"grunt",
-"room": 3,
-"tile": Vector2i(35, 28),
-"trigger": &"idle",
-"unit": &"goblin_grunt"
-}, {
-"level": 8,
-"rank": &"grunt",
-"room": 3,
-"tile": Vector2i(32, 24),
-"trigger": &"idle",
-"unit": &"goblin_grunt"
-}, {
 "level": 12,
 "rank": &"elite",
 "room": 3,
-"tile": Vector2i(32, 26),
+"tile": Vector2i(31, 24),
 "trigger": &"idle",
 "unit": &"goblin_elite"
 }, {
 "level": 8,
 "rank": &"grunt",
 "room": 3,
-"tile": Vector2i(38, 28),
+"tile": Vector2i(37, 26),
 "trigger": &"idle",
 "unit": &"goblin_grunt"
-}, {
-"level": 12,
-"rank": &"elite",
-"room": 4,
-"tile": Vector2i(56, 5),
-"trigger": &"idle",
-"unit": &"goblin_elite"
-}, {
-"level": 12,
-"rank": &"elite",
-"room": 4,
-"tile": Vector2i(53, 6),
-"trigger": &"idle",
-"unit": &"goblin_elite"
 }, {
 "level": 8,
 "rank": &"grunt",
 "room": 4,
-"tile": Vector2i(55, 12),
+"tile": Vector2i(55, 13),
 "trigger": &"idle",
 "unit": &"goblin_grunt"
 }, {
 "level": 10,
 "rank": &"champion",
+"room": 4,
+"tile": Vector2i(52, 7),
+"trigger": &"idle",
+"unit": &"goblin_champion"
+}, {
+"level": 8,
+"rank": &"grunt",
 "room": 4,
 "tile": Vector2i(55, 9),
 "trigger": &"idle",
+"unit": &"goblin_grunt"
+}, {
+"level": 12,
+"rank": &"elite",
+"room": 4,
+"tile": Vector2i(59, 4),
+"trigger": &"idle",
+"unit": &"goblin_elite"
+}, {
+"level": 8,
+"rank": &"grunt",
+"room": 5,
+"tile": Vector2i(75, 5),
+"trigger": &"idle",
+"unit": &"goblin_grunt"
+}, {
+"level": 10,
+"rank": &"champion",
+"room": 5,
+"tile": Vector2i(78, 4),
+"trigger": &"idle",
 "unit": &"goblin_champion"
 }, {
 "level": 10,
 "rank": &"champion",
-"room": 4,
-"tile": Vector2i(56, 7),
+"room": 6,
+"tile": Vector2i(77, 30),
 "trigger": &"idle",
 "unit": &"goblin_champion"
 }, {
-"level": 12,
-"rank": &"elite",
-"room": 5,
-"tile": Vector2i(79, 5),
-"trigger": &"idle",
-"unit": &"goblin_elite"
-}, {
-"level": 12,
-"rank": &"elite",
-"room": 5,
-"tile": Vector2i(77, 4),
-"trigger": &"idle",
-"unit": &"goblin_elite"
-}, {
-"level": 8,
-"rank": &"grunt",
-"room": 6,
-"tile": Vector2i(79, 29),
-"trigger": &"idle",
-"unit": &"goblin_grunt"
-}, {
-"level": 12,
-"rank": &"elite",
-"room": 6,
-"tile": Vector2i(78, 31),
-"trigger": &"idle",
-"unit": &"goblin_elite"
-}, {
-"level": 8,
-"rank": &"grunt",
+"level": 10,
+"rank": &"champion",
 "room": 6,
 "tile": Vector2i(79, 25),
 "trigger": &"idle",
-"unit": &"goblin_grunt"
+"unit": &"goblin_champion"
+}, {
+"level": 10,
+"rank": &"champion",
+"room": 6,
+"tile": Vector2i(79, 27),
+"trigger": &"idle",
+"unit": &"goblin_champion"
 }, {
 "level": 8,
 "rank": &"grunt",
 "room": 6,
-"tile": Vector2i(74, 29),
+"tile": Vector2i(77, 28),
 "trigger": &"idle",
 "unit": &"goblin_grunt"
 }, {
@@ -363,30 +321,30 @@ spawns = Array[Dictionary]([{
 "level": 8,
 "rank": &"grunt",
 "room": 7,
-"tile": Vector2i(80, 45),
+"tile": Vector2i(82, 47),
 "trigger": &"idle",
 "unit": &"goblin_grunt"
 }, {
 "level": 8,
 "rank": &"grunt",
 "room": 7,
-"tile": Vector2i(76, 40),
+"tile": Vector2i(80, 47),
 "trigger": &"idle",
 "unit": &"goblin_grunt"
 }, {
 "level": 10,
 "rank": &"champion",
 "room": 7,
-"tile": Vector2i(73, 40),
+"tile": Vector2i(80, 44),
 "trigger": &"idle",
 "unit": &"goblin_champion"
 }, {
-"level": 10,
-"rank": &"champion",
+"level": 8,
+"rank": &"grunt",
 "room": 7,
-"tile": Vector2i(81, 42),
+"tile": Vector2i(73, 42),
 "trigger": &"idle",
-"unit": &"goblin_champion"
+"unit": &"goblin_grunt"
 }, {
 "drop": {
 "coins": 26,
@@ -399,7 +357,7 @@ spawns = Array[Dictionary]([{
 "room": 8,
 "tile": Vector2i(55, 44),
 "trigger": &"enter",
-"unit": &"goblin_hexmaster"
+"unit": &"goblin_warlord"
 }])
 features = Array[Dictionary]([{
 "corridor": 5,
