@@ -112,6 +112,34 @@ def flavor(kind, dur, scale=1.0):
     raise KeyError(kind)
 
 
+# --- Magic weight -------------------------------------------------------
+
+MAGIC = ["arcane", "holy", "fire", "nature", "ice", "sacred", "lightning"]
+# The note each school's spells are built on (their low body).
+MAGIC_ROOT = {"arcane": "E2", "holy": "C2", "fire": "D2", "nature": "G2", "ice": "A2", "sacred": "G2", "lightning": "A2"}
+
+
+def _rms(x):
+    x = np.asarray(x, dtype=float)
+    return float(np.sqrt((x ** 2).mean())) if len(x) else 0.0
+
+
+def weighty(kind, out, dur, amount=1.0, peak=0.8):
+    """Gives a magic sound body and power without making it louder: a
+    detuned low voice, a sub drop and a rumble under the bright layers, then
+    the whole is brought back to the loudness the thin sound had."""
+    root = note(MAGIC_ROOT[kind])
+    d = dur
+    low = mix(pulse(glide(root * 2, root * 1.4, d), 0.25) * adsr(d, 0.01, 0.1, 0.7, 0.3) * 0.5,
+              saw(glide(root * 2.02, root * 1.42, d)) * adsr(d, 0.01, 0.1, 0.6, 0.3) * 0.3,
+              triangle(glide(root, root * 0.5, d * 1.1)) * decay(d * 1.1, d * 0.7) * 0.9,
+              s.lowpass(burst(d * 0.8, 5000, 300, d * 0.4), 700) * 0.7)
+    heavy = s.finish(mix(out, low * amount * 1.6), peak)
+    ref = s.finish(out, peak)
+    heavy = heavy * (_rms(ref) / max(_rms(heavy), 1e-9))
+    return np.clip(heavy, -0.95, 0.95)
+
+
 # --- Impacts -----------------------------------------------------------
 
 def hit(kind, tier):
@@ -120,6 +148,8 @@ def hit(kind, tier):
     body = thump(note("G2") * scale, note("G1"), d * 0.8) * (0.6 + 0.2 * TIERS.index(tier))
     crack = burst(d * 0.5, 9000, 3500, d * 0.12) * 0.7
     out = mix(body, crack, flavor(kind, d, scale) * 0.8)
+    if kind in MAGIC:
+        return weighty(kind, out, d, 0.8 + 0.2 * TIERS.index(tier), 0.8 + 0.1 * TIERS.index(tier))
     if tier == "h":
         out = s.bitcrush(out, 6)
     return s.finish(out, 0.8 + 0.1 * TIERS.index(tier))
@@ -160,7 +190,10 @@ def cast(kind):
     """A projectile leaving: the type's flavour rising out of a puff of air."""
     d = 0.3
     rise = whoosh(d, 3000, 9000, 0.7, 0.8) * 0.35 if kind not in ("blunt",) else whoosh(d, 2500, 900, 0.5) * 0.5
-    return s.finish(mix(rise, (flavor(kind, d * 0.9, 1.05), 0.03, 0.9)), 0.8)
+    out = mix(rise, (flavor(kind, d * 0.9, 1.05), 0.03, 0.9))
+    if kind in MAGIC:
+        return weighty(kind, out, d * 1.3)
+    return s.finish(out, 0.8)
 
 
 def shot(shape):
@@ -216,6 +249,10 @@ def shot(shape):
     return s.finish(out, 0.8)
 
 
+# The magic school a spell strike is built on (the others are blows, not spells).
+STRIKE_SCHOOL = {"pillar": "holy", "rune": "arcane", "meteor": "fire", "lightning": "lightning", "flames": "fire", "thorns": "nature"}
+
+
 def strike(shape):
     if shape == "pillar":
         d = 0.55
@@ -247,6 +284,9 @@ def strike(shape):
         out = mix(burst(0.06, 12000, 7000, 0.02) * 1.0, (burst(0.3, 6000, 900, 0.1) * 0.8, 0.02), thump(note("G2"), note("G1"), 0.3) * 0.8, (burst(0.04, 12000, 7000, 0.015) * 0.6, 0.07))
     else:
         raise KeyError(shape)
+    school = STRIKE_SCHOOL.get(shape)
+    if school:
+        return weighty(school, out, d, 1.0, 0.9)
     return s.finish(out, 0.9)
 
 

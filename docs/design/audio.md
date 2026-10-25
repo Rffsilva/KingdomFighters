@@ -25,6 +25,7 @@ Sound effects and music in the style of the golden era of 8 and 16 bit side scro
 | Parry that worked | `parry_ok_<plain\|flash\|bubble\|holy>` | the parry's look: the improved parry flashes, the magic parry is a bubble |
 | Block | `block_ok`, `block_holy` | the shield or the Seal |
 | Dodge, evade, weapon swap | `dodge`, `evade`, `swap` | |
+| Magic weight | every `cast_<school>`, `hit_<school>_<tier>` and spell strike (pillar, rune, meteor, lightning, flames, thorns) | built with a low layer (`weighty()` in `tools/audio/sfx_lib.py`): a detuned low voice, a sub drop and a rumble under the bright notes, brought back to the old loudness so magic is heavier, not louder |
 | Race voice | `pain_<race>` on a Super or Ultimate hit and `death_<race>` on a KO (it starts 0.14 s into the sound so the blow doesn't cover it), on top of the impact and `ko` | the target's race (`voiced_races` in the map; human grunt, goblin screech); a bigger body plays it lower (`SoundMap.voice_pitch`). Weapon attacks make no cry. A new race needs its voice in `tools/audio/sfx_lib.py`: `test_sound.gd` fails until it has one |
 | KO, status effects, damage over time, stagger | `ko`, `status_<burn\|poison\|bleed\|slow\|root\|stun\|generic>`, `dot_tick`, `stagger` | |
 | Menus | `ui_move` (focus), `ui_select` (press), `ui_back`, `ui_tab`, `ui_error`, `ui_start` | every button, slider and tab bar gets them as it enters the tree |
