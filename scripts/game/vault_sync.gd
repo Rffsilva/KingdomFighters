@@ -155,6 +155,10 @@ func _failed(a: Dictionary) -> void:
 		_client = null
 		_set_status("Your sign-in ended. Sign in again to keep your characters on your account.")
 		return
+	if error == "unknown_op":
+		_wait = RETRY_SECONDS * 4
+		_set_status("The server is an older version and can't keep your characters yet. They are saved on this device.")
+		return
 	_wait = RETRY_SECONDS
 	_set_status("The server can't be reached. Your characters are saved on this device and will follow.")
 
