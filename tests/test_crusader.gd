@@ -219,8 +219,9 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 	_check(CRUSADER.armor() == [HELM, GAUNTLETS, TABARD, GREAVES], "wears the Templar set")
 	for piece in CRUSADER.armor():
 		_check(CRUSADER.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
-	_check(CRUSADER.total_defense() == 13 and CRUSADER.armor_health() == 38 and CRUSADER.max_barrier() == 0,
-		"13 defense and +38 Health, no Barrier")
+	# The set's 13 and 38, grown by the preset's stats (ArmorData.scaling).
+	_check(CRUSADER.total_defense() >= 13 and CRUSADER.armor_health() > 38 and CRUSADER.max_barrier() == 0,
+		"13 defense and over +38 Health, no Barrier")
 	_check(CRUSADER.equip_weight() <= r.carry_capacity(CRUSADER), "carries its gear (%d / %d)"
 		% [CRUSADER.equip_weight(), r.carry_capacity(CRUSADER)])
 
@@ -518,10 +519,11 @@ func test_templar_set_stats() -> void:
 		regen += piece.health_regen_milli
 		weight += piece.weight
 	# Half of a Plate and of a Vestments set at this weight.
-	_check(defense == 13 and health == 38 and regen == 5000 and weight == 32,
-		"13 defense, +38 Health, +5 a second for 32 weight (got %d, %d, %d, %d)" % [defense, health, regen, weight])
-	_check(TABARD.requirement > GREAVES.requirement and GREAVES.requirement > HELM.requirement
-		and HELM.requirement > GAUNTLETS.requirement, "the requirement grows with the weight")
+	# 26 weight since the gear tiers (tier 1 at most 20, what a level 1 character carries).
+	_check(defense == 13 and health == 38 and regen == 5000 and weight == 26,
+		"13 defense, +38 Health, +5 a second for 26 weight (got %d, %d, %d, %d)" % [defense, health, regen, weight])
+	for piece in pieces:
+		_check(piece.tier == 2 and piece.requirement == 15, "%s is tier 2: Str 15 / Spirit 15" % piece.display_name)
 	# A heavy from the Morning Star into the Templar set: × 70 / 83.
 	var wearer: FighterStats = DUMMY.duplicate()
 	wearer.ai_attack_interval = 0
@@ -534,8 +536,9 @@ func test_templar_set_stats() -> void:
 	wearer.pants = GREAVES
 	var weak: FighterStats = wearer.duplicate()
 	weak.spirit = 0
-	_check(wearer.total_defense() == 13 and weak.total_defense() == 13 and weak.armor_health() == wearer.armor_health(),
-		"it works without Spirit too (no stat requirements)")
+	_check(wearer.total_defense() == 13 and weak.total_defense() == 13 and weak.armor_health() >= 38
+		and weak.armor_health() <= wearer.armor_health(),
+		"it works without Spirit too (no stat requirements), its values grow a little less")
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = STAR
 	player.off_hand = null

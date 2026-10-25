@@ -244,8 +244,9 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 	_check(p.armor() == [COWL, WRAPS, COAT, LEGGINGS], "wears the Shadowweave set")
 	for piece in p.armor():
 		_check(p.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
-	_check(p.max_barrier() == 100 and p.glancing_percent() == 17 and p.total_defense() == 0,
-		"100 Barrier and 17% Glancing Blows, no defense")
+	# The set's 100 Barrier and 17%, grown by the preset's stats (ArmorData.scaling).
+	_check(p.max_barrier() > 100 and p.glancing_percent() >= 17 and p.total_defense() == 0,
+		"over 100 Barrier and 17% Glancing Blows, no defense")
 	_check(p.equip_weight() <= _rules().carry_capacity(p), "carries its gear")
 
 
@@ -301,7 +302,7 @@ func test_ritual_dagger_stats() -> void:
 func test_ritual_dagger_is_the_fastest_weapon() -> void:
 	var light := KRIS.light_attack
 	for w in CATALOG.weapons + [FISTS]:
-		if w == KRIS:
+		if w.family_id() == KRIS.id:
 			continue
 		_check(light.startup < w.light_attack.startup and light.recovery < w.light_attack.recovery,
 			"the Kris Stab beats %s's light (SF %d, RF %d)" % [w.display_name, w.light_attack.startup,
@@ -604,8 +605,8 @@ func test_shadowweave_set_stats() -> void:
 	# never count what the Barrier soaks.
 	_check(barrier == 100 and glancing == 17 and weight == 8,
 		"100 Barrier and 17%% Glancing Blows for 8 weight (got %d, %d, %d)" % [barrier, glancing, weight])
-	_check(COAT.requirement > LEGGINGS.requirement and LEGGINGS.requirement > COWL.requirement
-		and COWL.requirement > WRAPS.requirement, "requirements grow with weight: chest > pants > helm > gloves")
+	for piece in pieces:
+		_check(piece.tier == 2 and piece.requirement == 15, "%s is tier 2: Int 15 / Prec 15" % piece.display_name)
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = COAT
 	# No stat requirements (2026-10-24): both defenses at 0 in every stat.

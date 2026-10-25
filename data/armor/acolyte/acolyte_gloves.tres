@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"acolyte_gloves"
+display_name = "Acolyte's Gloves"
+slot = 1
+rarity = 0
+armor_type = 4
+requirement = 6
+tier = 1
+health = 8
+health_regen_milli = 480
+weight = 2
+scaling = 25

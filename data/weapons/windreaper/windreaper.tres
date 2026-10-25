@@ -19,6 +19,7 @@ display_name = "Windreaper"
 damage = 17
 weight = 8
 requirement = 15
+tier = 2
 two_handed = true
 scaling = SubResource("StatScaling_1")
 ranged = true

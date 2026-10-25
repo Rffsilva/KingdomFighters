@@ -4256,7 +4256,8 @@ func test_barrier_soaks_pokes_and_breaks() -> void:
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	_check(dummy.health() == dummy.max_health(), "a poke only hits the Barrier")
 	var dealt := sim.damage_after_defense_milli(_dmg(light), dummy)
-	_check(dummy.barrier_milli == ARCANE_ROBE.barrier * 1000 - dealt, "the Barrier took it")
+	_check(dummy.barrier_milli == dummy.max_barrier() * 1000 - dealt and dummy.max_barrier() >= ARCANE_ROBE.barrier,
+		"the Barrier took it")
 	_check(dummy.barrier_delay_ticks > 0, "and its refill is delayed")
 	var big := _barrier_sim()
 	var d2 := big.fighters[1]
@@ -4283,7 +4284,8 @@ func test_hybrid_armor_needs_both_stats() -> void:
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = SHADOWWEAVE_COAT
 	# The requirement is still data, but not checked (2026-10-24).
-	_check(SHADOWWEAVE_COAT.requirement_text() == "Int 36 / Prec 36", "Shadowweave lists Int and Prec")
+	_check(SHADOWWEAVE_COAT.requirement_text() == "Int %d / Prec %d" % [SHADOWWEAVE_COAT.requirement,
+		SHADOWWEAVE_COAT.requirement], "Shadowweave lists Int and Prec")
 	_check(s.max_barrier() == SHADOWWEAVE_COAT.barrier and s.glancing_percent() == SHADOWWEAVE_COAT.glancing_percent,
 		"it gives both defenses at 0 in every stat")
 
@@ -4417,11 +4419,14 @@ func test_armor_health_and_regeneration() -> void:
 	var sim := _armored_sim(PILGRIM_WRAPS)
 	var dummy := sim.fighters[1]
 	var base := _rules().max_health(DUMMY)
-	_check(dummy.max_health() == base + PILGRIM_WRAPS.health, "+%d max Health" % PILGRIM_WRAPS.health)
-	_check(dummy.stats.health_regen_milli() == PILGRIM_WRAPS.health_regen_milli, "and its regeneration")
+	# At its requirement, the piece's values have grown a little (ArmorData.scaling).
+	var health := PILGRIM_WRAPS.scaled(PILGRIM_WRAPS.health, dummy.stats)
+	var regen := PILGRIM_WRAPS.scaled(PILGRIM_WRAPS.health_regen_milli, dummy.stats)
+	_check(dummy.max_health() == base + health and health >= PILGRIM_WRAPS.health, "+%d max Health" % health)
+	_check(dummy.stats.health_regen_milli() == regen, "and its regeneration")
 	dummy.health_milli = dummy.max_health() * 1000 - 20000
 	_run(sim, CombatSim.TICKS_PER_SECOND)
-	var healed := PILGRIM_WRAPS.health_regen_milli / CombatSim.TICKS_PER_SECOND * CombatSim.TICKS_PER_SECOND
+	var healed := regen / CombatSim.TICKS_PER_SECOND * CombatSim.TICKS_PER_SECOND
 	_check(dummy.health_milli == dummy.max_health() * 1000 - 20000 + healed, "Health comes back every tick")
 	dummy.stats.chest = null
 	_check(dummy.stats.health_regen_milli() == 0, "nothing without it")

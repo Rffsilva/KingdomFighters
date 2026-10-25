@@ -3,11 +3,11 @@
 [ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
-[ext_resource type="Resource" path="res://data/weapons/gloamfrost_spellblade/gloamfrost_spellblade.tres" id="2_gloamfrost_spellblade"]
-[ext_resource type="Resource" path="res://data/armor/tiers/shadowweave/light_helm.tres" id="3_light_helm"]
-[ext_resource type="Resource" path="res://data/armor/tiers/shadowweave/light_gloves.tres" id="4_light_gloves"]
-[ext_resource type="Resource" path="res://data/armor/tiers/shadowweave/light_chest.tres" id="5_light_chest"]
-[ext_resource type="Resource" path="res://data/armor/tiers/shadowweave/light_pants.tres" id="6_light_pants"]
+[ext_resource type="Resource" path="res://data/weapons/gloamfrost_spellblade/cutpurse_blade.tres" id="2_gloamfrost_spellblade"]
+[ext_resource type="Resource" path="res://data/armor/cutpurse/cutpurse_helm.tres" id="3_light_helm"]
+[ext_resource type="Resource" path="res://data/armor/cutpurse/cutpurse_gloves.tres" id="4_light_gloves"]
+[ext_resource type="Resource" path="res://data/armor/cutpurse/cutpurse_chest.tres" id="5_light_chest"]
+[ext_resource type="Resource" path="res://data/armor/cutpurse/cutpurse_pants.tres" id="6_light_pants"]
 
 [resource]
 script = ExtResource("1_script")

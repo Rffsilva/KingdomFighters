@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
-[ext_resource type="Resource" path="res://data/weapons/penitent_lash/penitent_lash.tres" id="2_penitent_lash"]
-[ext_resource type="Resource" path="res://data/weapons/sunward_seal/sunward_seal.tres" id="3_sunward_seal"]
-[ext_resource type="Resource" path="res://data/armor/tiers/vestments/light_helm.tres" id="4_light_helm"]
-[ext_resource type="Resource" path="res://data/armor/tiers/vestments/light_gloves.tres" id="5_light_gloves"]
-[ext_resource type="Resource" path="res://data/armor/tiers/vestments/light_chest.tres" id="6_light_chest"]
-[ext_resource type="Resource" path="res://data/armor/tiers/vestments/light_pants.tres" id="7_light_pants"]
+[ext_resource type="Resource" path="res://data/weapons/penitent_lash/rope_scourge.tres" id="2_penitent_lash"]
+[ext_resource type="Resource" path="res://data/weapons/sunward_seal/wooden_ankh.tres" id="3_sunward_seal"]
+[ext_resource type="Resource" path="res://data/armor/acolyte/acolyte_helm.tres" id="4_light_helm"]
+[ext_resource type="Resource" path="res://data/armor/acolyte/acolyte_gloves.tres" id="5_light_gloves"]
+[ext_resource type="Resource" path="res://data/armor/acolyte/acolyte_chest.tres" id="6_light_chest"]
+[ext_resource type="Resource" path="res://data/armor/acolyte/acolyte_pants.tres" id="7_light_pants"]
 
 [resource]
 script = ExtResource("1_script")

@@ -18,6 +18,7 @@ damage = 9
 weight = 14
 requirement = 60
 tier = 3
+family = &"greatmaul"
 display_name = "Clawband Maul"
 two_handed = true
 scaling = SubResource("StatScaling_1")

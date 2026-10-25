@@ -3,11 +3,11 @@
 [ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
-[ext_resource type="Resource" path="res://data/weapons/colosseum_halberd/colosseum_halberd.tres" id="2_colosseum_halberd"]
-[ext_resource type="Resource" path="res://data/armor/tiers/brigandine/light_helm.tres" id="3_light_helm"]
-[ext_resource type="Resource" path="res://data/armor/tiers/brigandine/light_gloves.tres" id="4_light_gloves"]
-[ext_resource type="Resource" path="res://data/armor/tiers/brigandine/light_chest.tres" id="5_light_chest"]
-[ext_resource type="Resource" path="res://data/armor/tiers/brigandine/light_pants.tres" id="6_light_pants"]
+[ext_resource type="Resource" path="res://data/weapons/colosseum_halberd/pit_halberd.tres" id="2_colosseum_halberd"]
+[ext_resource type="Resource" path="res://data/armor/pit_fighter/pit_fighter_helm.tres" id="3_light_helm"]
+[ext_resource type="Resource" path="res://data/armor/pit_fighter/pit_fighter_gloves.tres" id="4_light_gloves"]
+[ext_resource type="Resource" path="res://data/armor/pit_fighter/pit_fighter_chest.tres" id="5_light_chest"]
+[ext_resource type="Resource" path="res://data/armor/pit_fighter/pit_fighter_pants.tres" id="6_light_pants"]
 
 [resource]
 script = ExtResource("1_script")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"lionheart_gloves"
+display_name = "Lionheart Gauntlets"
+slot = 1
+rarity = 0
+armor_type = 6
+requirement = 30
+tier = 3
+defense = 2
+health = 5
+health_regen_milli = 620
+weight = 3
+scaling = 25

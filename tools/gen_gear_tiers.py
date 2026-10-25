@@ -10,13 +10,18 @@ armor sets): it keeps its numbers, and the other tiers are worked out from it.
 
 Weapons: a tiered weapon shares its family's moves (the tier 2 file's), only
 its base damage, scaling and requirement change. A higher tier has a lower
-base damage (100 / 85 / 71 / 61%, rounded) and a higher scaling weight, solved
-so that it is **10% stronger than the tier below at its requirement**, counting
+base damage and a higher scaling weight (40 / 100 / 150 / 200% of tier 2's to
+start from, the base solved and rounded, then the weight solved again), so
+that it is **10% stronger than the tier below at its requirement**, counting
 the stat rules (diminishing returns, the two-handed bonus and Strength's flat
 melee bonus, read from scripts/sim/stat_rules.gd).
 
-Armor: a full set's values are 100 / 125 / 155 / 190% of tier 1's, its weight
-100 / 130 / 165 / 200%, split over the slots like the generic armor tiers
+Spell weapons (Magic or Holy) keep their base damage on every tier and only
+the scaling grows, since their spells don't use the weapon's base.
+
+Armor: a full set's values are 100 / 125 / 155 / 190% of tier 1's (tier 1's
+being 100 / 125 of tier 2's), its weight 100 / 130 / 165 / 200% (tier 1 at
+most what a level 1 character carries), split over the slots like the generic armor tiers
 (gen_armor_tiers.py), and every tier grows +0.25% per effective point in its
 type's stat (ArmorData.scaling).
 
@@ -36,8 +41,9 @@ STAT_RULES = os.path.join(ROOT, "scripts/sim/stat_rules.gd")
 # Points needed in the archetype's stat (decided 2026-10-25); a hybrid needs
 # half in each of its two stats.
 REQUIREMENT = [6, 30, 60, 90]
-# Weapons: base damage per tier in percent of tier 1's (tier 2 is the anchor).
-WEAPON_BASE = [100, 85, 71, 61]
+# Weapons: each tier's scaling weight to start from, in percent of tier 2's
+# (the base damage is then solved for the step, see weapon_ladder).
+WEAPON_SCALING = [40, 100, 150, 200]
 # How much stronger each tier is than the one below, at its requirement, in percent.
 WEAPON_STEP = 110
 # Armor: a full set's values and weight per tier, in percent of tier 1's.
@@ -48,10 +54,16 @@ ARMOR_SCALING = 25
 ARMOR_STATS = ["defense", "barrier", "glancing_percent", "health", "health_regen_milli"]
 
 # Each archetype: its stats (one, or two for a hybrid), its weapon families
-# (the tier 2 weapon, then (id, name) for tiers 1, 3 and 4) and its armor:
-# the armor type, a full tier 1 set's values and weight, and the 4 sets, each
-# a folder name and (id, name) per slot (helm, gloves, chest, pants). Tier 2's
-# set already exists (its ids and names are kept).
+# (the tier 2 weapon, then (id, name) for tiers 1, 3 and 4), its armor type and
+# its 4 sets, each a folder name and (id, name) per slot (helm, gloves, chest,
+# pants). Tier 2's set already exists (None: its pieces are kept, only their
+# values are spread over the slots and their requirement set), and the other
+# tiers' values and weight are worked out from its totals.
+def _set_names(folder, prefix, helm, gloves, chest, pants):
+    return (folder, [("%s_%s" % (folder, k), "%s %s" % (prefix, n)) for k, n in
+                     (("helm", helm), ("gloves", gloves), ("chest", chest), ("pants", pants))])
+
+
 ARCHETYPES = {
     "barbarian": {
         "stats": ["strength"],
@@ -64,17 +76,165 @@ ARCHETYPES = {
                               ("jotun_bulwark", "Jotun Bulwark")]),
         ],
         "armor_type": 1,
-        "tier_1_set": {"defense": 24},
-        "tier_1_weight": 20,
         "sets": [
             ("tribesman", [("tribesman_hood", "Tribesman Hood"), ("tribesman_wraps", "Tribesman Wraps"),
                            ("tribesman_vest", "Tribesman Hide Vest"), ("tribesman_leggings", "Tribesman Leggings")]),
-            ("warlord", [("horned_helm", "Horned Helm"), ("iron_bracers", "Iron Bracers"),
-                         ("fur_mantle", "Fur Mantle"), ("iron_greaves", "Iron Greaves")]),
+            ("warlord", None),
             ("bloodbear", [("bloodbear_hood", "Bloodbear Hood"), ("bloodbear_claws", "Bloodbear Claws"),
                            ("bloodbear_pelt", "Bloodbear Pelt"), ("bloodbear_greaves", "Bloodbear Greaves")]),
             ("jotun_king", [("jotun_skull_crown", "Jotun Skull Crown"), ("jotun_gauntlets", "Jotun Gauntlets"),
                             ("jotun_bone_plate", "Jotun Bone Plate"), ("jotun_greaves", "Jotun Greaves")]),
+        ],
+    },
+    "wizard": {
+        "stats": ["intelligence"],
+        "weapons": [
+            ("wand", [("birch_wand", "Birch Wand"), ("archmage_wand", "Archmage's Wand"),
+                      ("starweaver_wand", "Starweaver Wand")]),
+            ("catalyst", [("cracked_crystal", "Cracked Crystal"), ("caged_crystal", "Caged Crystal"),
+                          ("starheart_catalyst", "Starheart Catalyst")]),
+            ("staff", [("birch_staff", "Birch Staff"), ("archmage_staff", "Archmage's Staff"),
+                       ("sunspire_staff", "Sunspire Staff")]),
+        ],
+        "armor_type": 2,
+        "sets": [
+            _set_names("apprentice", "Apprentice's", "Hat", "Mitts", "Robe", "Trousers"),
+            ("arcane", None),
+            _set_names("archmage", "Archmage's", "Starred Hat", "Gloves", "Robe", "Leggings"),
+            _set_names("starweaver", "Starweaver", "Cowl", "Gloves", "Robe", "Leggings"),
+        ],
+    },
+    "cleric": {
+        "stats": ["spirit"],
+        "weapons": [
+            ("penitent_lash", [("rope_scourge", "Rope Scourge"), ("hierophant_scourge", "Hierophant's Scourge"),
+                               ("pontiff_sunlash", "Pontiff's Sunlash")]),
+            ("sunward_seal", [("wooden_ankh", "Wooden Ankh"), ("hierophant_seal", "Hierophant's Seal"),
+                              ("blazing_ankh", "Blazing Ankh")]),
+            ("last_rite_sceptre", [("acolyte_staff", "Acolyte's Staff"), ("solar_disc_sceptre", "Solar Disc Sceptre"),
+                                   ("sun_pontiff_sceptre", "Sun Pontiff's Sceptre")]),
+        ],
+        "armor_type": 4,
+        "sets": [
+            _set_names("acolyte", "Acolyte's", "Hood", "Gloves", "Linen Robe", "Leggings"),
+            ("dawn_vestments", None),
+            _set_names("hierophant", "Hierophant's", "Nemes", "Bracers", "Robe", "Kilt"),
+            _set_names("sun_pontiff", "Sun Pontiff's", "Mitre", "Gloves", "Vestment", "Cassock"),
+        ],
+    },
+    "ranger": {
+        "stats": ["precision"],
+        "weapons": [
+            ("kestrel_knives", [("poacher_knives", "Poacher's Knives"), ("falconer_knives", "Falconer's Knives"),
+                                ("stormfeather_knives", "Stormfeather Knives")]),
+            ("wasp_crossbow", [("poacher_crossbow", "Poacher's Crossbow"), ("falconer_crossbow", "Falconer's Crossbow"),
+                               ("stormfeather_arbalest", "Stormfeather Arbalest")]),
+            ("galewing_recurve", [("poacher_shortbow", "Poacher's Shortbow"), ("bone_recurve", "Bone Recurve"),
+                                  ("stormfeather_longbow", "Stormfeather Longbow")]),
+        ],
+        "armor_type": 3,
+        "sets": [
+            _set_names("poacher", "Poacher's", "Hood", "Gloves", "Jerkin", "Breeches"),
+            ("duelist", None),
+            _set_names("falconer", "Falconer's", "Hood", "Gauntlets", "Mantle", "Breeches"),
+            _set_names("stormfeather", "Stormfeather", "Crest", "Gloves", "Cloak", "Leggings"),
+        ],
+    },
+    "crusader": {
+        "stats": ["strength", "spirit"],
+        "weapons": [
+            ("censer_flail", [("squire_flail", "Squire's Flail"), ("lionheart_censer", "Lionheart Censer"),
+                              ("seraph_censer", "Seraph's Censer")]),
+            ("dawnbreaker", [("squire_morning_star", "Squire's Morning Star"),
+                             ("lionheart_morning_star", "Lionheart Morning Star"), ("falling_star", "Falling Star")]),
+        ],
+        "armor_type": 6,
+        "sets": [
+            _set_names("squire", "Squire's", "Kettle Hat", "Gloves", "Gambeson", "Chausses"),
+            ("templar", None),
+            _set_names("lionheart", "Lionheart", "Helm", "Gauntlets", "Cuirass", "Greaves"),
+            _set_names("seraph", "Seraph's", "Winged Helm", "Gauntlets", "Plate", "Greaves"),
+        ],
+    },
+    "gladiator": {
+        "stats": ["strength", "precision"],
+        "weapons": [
+            ("bloodsand_axe", [("chipped_hatchet", "Chipped Hatchet"), ("myrmidon_axe", "Myrmidon Axe"),
+                               ("imperator_axe", "Imperator's Axe")]),
+            ("colosseum_halberd", [("pit_halberd", "Pit Fighter's Halberd"), ("myrmidon_halberd", "Myrmidon Halberd"),
+                                   ("eagle_standard", "Eagle Standard")]),
+        ],
+        "armor_type": 5,
+        "sets": [
+            _set_names("pit_fighter", "Pit Fighter's", "Cap", "Wraps", "Harness", "Greaves"),
+            ("gladiator", None),
+            _set_names("myrmidon", "Myrmidon", "Helm", "Manica", "Cuirass", "Greaves"),
+            _set_names("imperator", "Imperator's", "Galea", "Manica", "Lion Plate", "Greaves"),
+        ],
+    },
+    "monk": {
+        "stats": ["precision", "spirit"],
+        "weapons": [
+            ("dawnfist_wraps", [("novice_wraps", "Novice's Wraps"), ("iron_lotus_fists", "Iron Lotus Fists"),
+                                ("wraps_of_light", "Wraps of Light")]),
+            ("windreaper", [("novice_scythe", "Novice's Scythe"), ("lotus_blade", "Lotus Blade"),
+                            ("ascended_reaper", "Ascended Reaper")]),
+        ],
+        "armor_type": 10,
+        "sets": [
+            _set_names("novice", "Novice's", "Headband", "Hand Wraps", "Robe", "Trousers"),
+            ("pilgrim", None),
+            _set_names("iron_lotus", "Iron Lotus", "Headwrap", "Forearms", "Robe", "Trousers"),
+            _set_names("ascended", "Ascended", "Circlet", "Wraps", "Robe", "Trousers"),
+        ],
+    },
+    "scholar": {
+        "stats": ["intelligence", "spirit"],
+        "weapons": [
+            ("litany_scroll", [("scribe_scroll", "Scribe's Scroll"), ("loremaster_scroll", "Loremaster's Scroll"),
+                               ("scroll_of_ages", "Scroll of Ages")]),
+            ("codex_of_ages", [("scribe_ledger", "Scribe's Ledger"), ("chained_codex", "Chained Codex"),
+                               ("lectern_tome", "Lectern Tome")]),
+        ],
+        "armor_type": 9,
+        "sets": [
+            _set_names("scribe", "Scribe's", "Cap", "Gloves", "Smock", "Breeches"),
+            ("runescribe", None),
+            _set_names("loremaster", "Loremaster's", "Cowl", "Gloves", "Robe", "Breeches"),
+            _set_names("archivist", "Archivist's", "Hood", "Gloves", "Robe", "Breeches"),
+        ],
+    },
+    "druid": {
+        "stats": ["strength", "intelligence"],
+        "weapons": [
+            ("thornroot_cudgel", [("crooked_branch", "Crooked Branch"), ("thornwarden_cudgel", "Thornwarden Cudgel"),
+                                  ("worldroot_club", "Worldroot Club")]),
+            ("elderthorn_spear", [("sharpened_branch", "Sharpened Branch"), ("thornwarden_spear", "Thornwarden Spear"),
+                                  ("world_tree_spear", "World-Tree Spear")]),
+        ],
+        "armor_type": 7,
+        "sets": [
+            _set_names("grove_tender", "Grove Tender's", "Circlet", "Gloves", "Tunic", "Leggings"),
+            ("barkhide", None),
+            _set_names("thornwarden", "Thornwarden", "Wolf Hood", "Gloves", "Hauberk", "Leggings"),
+            _set_names("worldroot", "Worldroot", "Antlers", "Gloves", "Hauberk", "Leggings"),
+        ],
+    },
+    "assassin": {
+        "stats": ["intelligence", "precision"],
+        "weapons": [
+            ("rimeblood_kris", [("rusty_dagger", "Rusty Dagger"), ("frostfang_kris", "Frostfang Kris"),
+                                ("wraith_kris", "Wraith Kris")]),
+            ("gloamfrost_spellblade", [("cutpurse_blade", "Cutpurse's Blade"),
+                                       ("frostfang_spellblade", "Frostfang Spellblade"),
+                                       ("black_ice_spellblade", "Black Ice Spellblade")]),
+        ],
+        "armor_type": 8,
+        "sets": [
+            _set_names("cutpurse", "Cutpurse's", "Hood", "Gloves", "Jerkin", "Leggings"),
+            ("shadowweave", None),
+            _set_names("frostfang", "Frostfang", "Mask", "Wraps", "Coat", "Leggings"),
+            _set_names("gloam_wraith", "Gloam Wraith", "Mask", "Wraps", "Shroud", "Leggings"),
         ],
     },
 }
@@ -94,6 +254,8 @@ THRESHOLDS = _rule("thresholds", RULES_TEXT)
 PERCENTS = _rule("percents", RULES_TEXT)
 TWO_HANDED = _rule("two_handed_scaling_percent", RULES_TEXT)
 MELEE_FLAT = _rule("melee_bonus_milli_per_point", RULES_TEXT)
+# The most a tier 1 set weighs: what a level 1 character can carry.
+TIER_1_MAX_WEIGHT = _rule("base_carry_capacity", RULES_TEXT)
 
 
 def effective_milli(points):
@@ -109,13 +271,15 @@ def effective_milli(points):
     return total
 
 
-def hit(damage, weight, points, two_handed, melee, percents, stats=1):
+def hit(damage, weight, points, two_handed, flat_bonus, percents, stats=1):
     """The light, medium and heavy attacks' damage (x1000) added up, by a
-    wielder with `points` in each of the weapon's `stats`
-    (CombatSim._hit_damage_base_milli for its own moves, the attack's base
-    rounded to whole points as in WeaponData.attack_damage)."""
+    wielder with `points` in each of the weapon's `stats` main stats (those
+    of the top `weight`; CombatSim._hit_damage_base_milli for its own moves,
+    the attack's base rounded to whole points as in WeaponData.attack_damage).
+    `flat_bonus`: Strength's flat melee bonus counts (a Melee weapon of a
+    Strength archetype)."""
     eff = effective_milli(points)
-    flat = eff * MELEE_FLAT // 1000 if melee else 0
+    flat = eff * MELEE_FLAT // 1000 if flat_bonus else 0
     bonus = eff * weight // 1000 * stats
     if two_handed:
         bonus = bonus * TWO_HANDED // 100
@@ -129,19 +293,30 @@ def _field(text, name, default=None):
     return m.group(1) if m else default
 
 
-def weapon_ladder(damage, weight, two_handed, melee, percents, stats, requirement):
-    """Base damage and scaling weight per tier, tier 2 being (damage, weight);
-    `percents` are its attacks' damage percents."""
-    bases = [round(damage * b / WEAPON_BASE[1]) for b in WEAPON_BASE]
-    bases[1] = damage
-    weights = [None, weight, None, None]
-    target = hit(damage, weight, requirement[1], two_handed, melee, percents, stats) * 100 / WEAPON_STEP
-    weights[0] = min(range(weight + 1), key=lambda w: abs(hit(bases[0], w, requirement[1], two_handed, melee, percents, stats)
-                                                          - target))
-    for t in (2, 3):
-        target = hit(bases[t - 1], weights[t - 1], requirement[t], two_handed, melee, percents, stats) * WEAPON_STEP / 100
-        weights[t] = min(range(weight, weight * 10), key=lambda w: abs(
-            hit(bases[t], w, requirement[t], two_handed, melee, percents, stats) - target))
+def weapon_ladder(damage, weight, two_handed, flat_bonus, percents, stats, requirement, spell):
+    """Base damage and top scaling weight per tier, tier 2 being (damage,
+    weight); `percents` are its attacks' damage percents. Each tier's weight
+    starts at WEAPON_SCALING of tier 2's, its base damage is solved for the
+    10% step and rounded, then the weight is solved again on that base. A
+    spell weapon (Magic or Holy) keeps its base damage on every tier: its
+    spells deal their own damage, grown only by the scaling, so the scaling
+    alone makes the 10% step for its attacks and spells alike."""
+    bases = [damage] * 4
+    weights = [weight] * 4
+
+    def at(base, w, points):
+        return hit(base, w, points, two_handed, flat_bonus, percents, stats)
+    for t in (0, 2, 3):
+        if t == 0:
+            target = at(damage, weight, requirement[1]) * 100 / WEAPON_STEP
+            points = requirement[1]
+        else:
+            target = at(bases[t - 1], weights[t - 1], requirement[t]) * WEAPON_STEP / 100
+            points = requirement[t]
+        if not spell:
+            guess = round(weight * WEAPON_SCALING[t] / 100)
+            bases[t] = min(range(1, damage * 3), key=lambda b: abs(at(b, guess, points) - target))
+        weights[t] = min(range(weight * 10), key=lambda w: abs(at(bases[t], w, points) - target))
     return bases, weights
 
 
@@ -153,54 +328,101 @@ def _set(text, name, value, after):
     return re.sub(r"^(%s = .*)$" % after, r"\g<1>\n%s = %s" % (name, value), text, count=1, flags=re.M)
 
 
+SCALING_STATS = r"^(strength|intelligence|precision|spirit|dexterity|endurance) = (\d+)$"
+
+
 def weapons(spec, requirement):
     out = []
     for family, others in spec["weapons"]:
         path = "data/weapons/%s/%s.tres" % (family, family)
         text = open(os.path.join(ROOT, path)).read()
         damage = int(_field(text, "damage"))
-        weight = int(re.search(r"^(?:strength|intelligence|precision|spirit|dexterity) = (\d+)$", text, re.M).group(1))
+        scaling = {k: int(v) for k, v in re.findall(SCALING_STATS, text, re.M)}
+        weight = max(scaling.values())
+        main = [k for k, v in scaling.items() if v == weight]
         two_handed = _field(text, "two_handed") == "true"
-        melee = _field(text, "melee") == "true"
+        flat_bonus = _field(text, "melee") == "true" and "strength" in main
+        spell = _field(text, "magic") == "true" or _field(text, "holy") == "true"
         percents = []
         for move in ("light_attack", "medium_attack", "heavy_attack"):
             ref = re.search(r'^%s = ExtResource\("([^"]+)"\)' % move, text, re.M).group(1)
             move_path = re.search(r'path="res://([^"]+)" id="%s"' % re.escape(ref), text).group(1)
             percents.append(int(_field(open(os.path.join(ROOT, move_path)).read(), "damage_percent", "100")))
-        bases, weights = weapon_ladder(damage, weight, two_handed, melee, percents, len(spec["stats"]), requirement)
+        bases, weights = weapon_ladder(damage, weight, two_handed, flat_bonus, percents, len(main), requirement,
+                                       spell)
         names = [others[0], (family, _field(text, "display_name").strip('"')), others[1], others[2]]
         for t, (wid, name) in enumerate(names):
             w = _set(text, "requirement", requirement[t], "weight")
             w = _set(w, "tier", t + 1, "requirement")
             if t != 1:
                 w = _set(w, "id", '&"%s"' % wid, "script")
+                w = _set(w, "family", '&"%s"' % family, "tier")
                 w = _set(w, "display_name", '"%s"' % name, "requirement")
                 w = _set(w, "damage", bases[t], "id")
-                w = re.sub(r"^(strength|intelligence|precision|spirit|dexterity) = \d+$",
-                           lambda m: "%s = %d" % (m.group(1), weights[t]), w, flags=re.M)
+                # Every stat of the scaling grows alike (a Wand's Precision share too).
+                w = re.sub(SCALING_STATS, lambda m: "%s = %d" % (m.group(1), round(int(m.group(2)) * weights[t] / weight)),
+                           w, flags=re.M)
             out.append(("data/weapons/%s/%s.tres" % (family, wid), w, t + 1, wid))
     return out
 
 
 # --- Armor ---
 
+def _tier_2_pieces(folder):
+    """The existing tier 2 set: (path, text) per slot."""
+    pieces = [None] * 4
+    base = os.path.join(ROOT, "data/armor", folder)
+    for f in sorted(os.listdir(base)):
+        if f.endswith(".tres"):
+            text = open(os.path.join(base, f)).read()
+            pieces[int(_field(text, "slot"))] = ("data/armor/%s/%s" % (folder, f), text)
+    return pieces
+
+
 def armor(spec, requirement):
+    """Every tier's set. Tier 2's pieces are kept (ids, names, values and
+    art); tier 1's totals are 100 / 125 of them, the other tiers' grow from
+    tier 1's. Tier 1's weight is at most the carry capacity a level 1
+    character has, and tier 2's follows it then (spread over the slots
+    again)."""
+    tier_2 = [p for p in spec["sets"] if p[1] is None][0][0]
+    old = _tier_2_pieces(tier_2)
+    totals = {k: sum(int(_field(text, k, "0")) for _, text in old) for k in ARMOR_STATS}
+    totals = {k: v for k, v in totals.items() if v}
+    weight_2 = sum(int(_field(text, "weight", "0")) for _, text in old)
+    first = {k: round(v * ARMOR_VALUES[0] / ARMOR_VALUES[1]) for k, v in totals.items()}
+    first_weight = min(round(weight_2 * ARMOR_WEIGHT[0] / ARMOR_WEIGHT[1]), TIER_1_MAX_WEIGHT)
     out = []
     for t, (folder, pieces) in enumerate(spec["sets"]):
-        values = {k: split(round(v * ARMOR_VALUES[t] / ARMOR_VALUES[0])) for k, v in spec["tier_1_set"].items()}
-        weights = split(round(spec["tier_1_weight"] * ARMOR_WEIGHT[t] / ARMOR_WEIGHT[0]))
-        for slot, (pid, name) in enumerate(pieces):
-            lines = ['[gd_resource type="Resource" script_class="ArmorData" format=3]', "",
-                     '[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]', "",
-                     "[resource]", 'script = ExtResource("1_script")', 'id = &"%s"' % pid,
-                     'display_name = "%s"' % name, "slot = %d" % slot, "rarity = 0",
-                     "armor_type = %d" % spec["armor_type"], "requirement = %d" % requirement[t],
-                     "tier = %d" % (t + 1)]
+        if t == 1:
+            values = None
+            weight = weight_2 if first_weight < TIER_1_MAX_WEIGHT else round(first_weight * ARMOR_WEIGHT[1] / 100)
+        else:
+            values = {k: split(round(v * ARMOR_VALUES[t] / ARMOR_VALUES[0])) for k, v in first.items()}
+            weight = round(first_weight * ARMOR_WEIGHT[t] / ARMOR_WEIGHT[0])
+        weights = split(weight)
+        for slot in range(4):
+            if pieces is None:
+                path, text = old[slot]
+                kept = "requirement|tier|scaling" + ("" if weight == weight_2 else "|weight")
+                lines = [l for l in text.rstrip("\n").split("\n") if not re.match(r"^(%s) = " % kept, l)]
+                pid = _field(text, "id").split('"')[1]
+            else:
+                pid, name = pieces[slot]
+                path = "data/armor/%s/%s.tres" % (folder, pid)
+                lines = ['[gd_resource type="Resource" script_class="ArmorData" format=3]', "",
+                         '[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]', "",
+                         "[resource]", 'script = ExtResource("1_script")', 'id = &"%s"' % pid,
+                         'display_name = "%s"' % name, "slot = %d" % slot, "rarity = 0",
+                         "armor_type = %d" % spec["armor_type"]]
+            lines += ["requirement = %d" % requirement[t], "tier = %d" % (t + 1)]
             for k in ARMOR_STATS:
-                if k in values:
+                if values and k in values:
                     lines.append("%s = %d" % (k, values[k][slot]))
-            lines += ["weight = %d" % weights[slot], "scaling = %d" % ARMOR_SCALING]
-            out.append(("data/armor/%s/%s.tres" % (folder, pid), "\n".join(lines) + "\n", t + 1, pid))
+            if values or weight != weight_2:
+                lines.append("weight = %d" % weights[slot])
+            lines.append("scaling = %d" % ARMOR_SCALING)
+            out.append((path, "\n".join(lines) + "\n", t + 1, pid))
     return out
 
 

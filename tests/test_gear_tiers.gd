@@ -1,25 +1,26 @@
 extends SceneTree
 ## Headless tests for the gear tiers (docs/design/equipment-and-loot.md, Gear
-## tiers): the Barbarian's 4 tiers of weapons and armor, the 10% weapon
+## tiers): every archetype's 4 tiers of weapons and armor, the 10% weapon
 ## ladder, armor scaling and the requirements in the gear chest. Run with:
 ##   godot --headless --path . --script res://tests/test_gear_tiers.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 const BARBARIAN: ArchetypeData = preload("res://data/archetypes/barbarian.tres")
 const PRESET: FighterStats = preload("res://data/presets/barbarian.tres")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const TEST_SAVE := "user://test_gear_tiers.json"
-## Each family's tier 2 weapon (the one from before the tiers) and the
-## weapons of tiers 1, 3 and 4.
-const FAMILIES := {
-	"war_hammer": ["stonehead_hammer", "clawband_hammer", "jotun_rune_hammer"],
-	"greatmaul": ["stonehead_maul", "clawband_maul", "jotun_rune_maul"],
-	"round_shield": ["hide_shield", "bloodbear_shield", "jotun_bulwark"],
-}
+## The Barbarian's sets, tier 1 to 4.
 const SETS := ["tribesman", "warlord", "bloodbear", "jotun_king"]
 const REQUIREMENTS := [6, 30, 60, 90]
+## The archetypes' armor types (each has a set per tier).
+const TIERED_TYPES := [ArmorData.ArmorType.PLATE, ArmorData.ArmorType.ARCANE, ArmorData.ArmorType.DUELIST,
+	ArmorData.ArmorType.VESTMENTS, ArmorData.ArmorType.BRIGANDINE, ArmorData.ArmorType.TEMPLAR_MAIL,
+	ArmorData.ArmorType.BARKHIDE, ArmorData.ArmorType.SHADOWWEAVE, ArmorData.ArmorType.RUNECLOTH,
+	ArmorData.ArmorType.PILGRIM_WRAPS]
+const ARMOR_STATS := ["defense", "barrier", "glancing_percent", "health", "health_regen_milli"]
 
 var _failures: Array[String] = []
 
@@ -28,9 +29,10 @@ func _init() -> void:
 	_test_weapon_tiers()
 	_test_weapon_ladder()
 	_test_armor_tiers()
+	_test_barbarian_sets()
 	_test_armor_scaling()
 	_test_untiered_armor_stays_flat()
-	_test_barbarian_starts_in_tier_1()
+	_test_archetypes_start_in_tier_1()
 	_finish.call_deferred()
 
 
@@ -52,46 +54,81 @@ func _check(ok: bool, what: String) -> void:
 		_failures.append(what)
 
 
-func _weapon(family: String, tier: int) -> WeaponData:
-	var id: String = family if tier == 2 else FAMILIES[family][[0, 0, 1, 2][tier - 1]]
-	return load("res://data/weapons/%s/%s.tres" % [family, id])
-
-
-func _plate_set(tier: int) -> Array[ArmorData]:
-	var out: Array[ArmorData] = []
-	for piece in CATALOG.armor:
-		if piece.tier == tier and piece.armor_type == ArmorData.ArmorType.PLATE:
-			out.append(piece)
+## The tier 2 weapons of the archetypes' families (the presets' weapons).
+func _families() -> Array[WeaponData]:
+	var out: Array[WeaponData] = []
+	for w in CATALOG.weapons:
+		if w.tier == 2:
+			out.append(w)
 	return out
 
 
-## The weapon tiers: same moves as their family, tiers 1 to 4, requirements
-## 6 / 30 / 60 / 90 in Strength, lower base damage and higher scaling as
-## they climb, all in the catalog.
+## Family `two`'s weapon of tier `tier`.
+func _tier_of(two: WeaponData, tier: int) -> WeaponData:
+	if tier == 2:
+		return two
+	for w in CATALOG.weapons:
+		if w.tier == tier and w.family == two.id:
+			return w
+	return null
+
+
+func _weapon(family: String, tier: int) -> WeaponData:
+	return _tier_of(load("res://data/weapons/%s/%s.tres" % [family, family]), tier)
+
+
+## A tier's requirement: half in each stat for a hybrid.
+func _requirement(tier: int, stats: int) -> int:
+	return REQUIREMENTS[tier - 1] / stats
+
+
+func _top_weight(w: WeaponData) -> int:
+	var top := 0
+	for key in [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity"]:
+		top = maxi(top, int(w.scaling.get(key)))
+	return top
+
+
+## The 3 weapon tiers next to each family's tier 2 weapon: the same moves
+## and kind, requirements 6 / 30 / 60 / 90 in its main stats (half in each
+## for a hybrid), lower or equal base damage and higher scaling as they
+## climb (a spell weapon keeps its base), all in the catalog and drawn.
 func _test_weapon_tiers() -> void:
-	for family in FAMILIES:
-		var two := _weapon(family, 2)
+	var families := _families()
+	_check(families.size() == 24, "24 weapon families have tiers (%d)" % families.size())
+	for two in families:
+		var stats := two.required_stats()
 		for t in range(1, 5):
-			var w := _weapon(family, t)
-			_check(w.tier == t and w.requirement == REQUIREMENTS[t - 1], "%s is tier %d, needs %d" % [w.id, t, REQUIREMENTS[t - 1]])
-			_check(w.required_stats() == [&"strength"], "%s needs Strength" % w.id)
+			var w := _tier_of(two, t)
+			if w == null:
+				_check(false, "%s has a tier %d" % [two.id, t])
+				continue
+			_check(w.requirement == _requirement(t, stats.size()), "%s needs %d" % [w.id, _requirement(t, stats.size())])
+			_check(w.required_stats() == stats, "%s needs its family's stats" % w.id)
+			_check(w.family_id() == two.id, "%s is of the %s family" % [w.id, two.id])
 			_check(w.light_attack == two.light_attack and w.medium_attack == two.medium_attack
 				and w.heavy_attack == two.heavy_attack and w.defense == two.defense, "%s has its family's moves" % w.id)
-			_check(w.two_handed == two.two_handed and w.is_shield == two.is_shield and w.melee == two.melee,
+			_check(w.two_handed == two.two_handed and w.is_shield == two.is_shield and w.melee == two.melee
+				and w.magic == two.magic and w.holy == two.holy and w.ranged == two.ranged,
 				"%s is the same kind of weapon" % w.id)
-			_check(CATALOG.weapons.has(w), "%s is in the catalog" % w.id)
-			_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.id)
+			_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id)
+				or ResourceLoader.exists("res://art/weapons/%s/arm.png" % w.id), "%s has art" % w.id)
 			if t > 1:
-				var below := _weapon(family, t - 1)
-				_check(w.damage < below.damage and w.scaling.strength > below.scaling.strength,
-					"%s: lower base, higher scaling than %s" % [w.id, below.id])
+				var below := _tier_of(two, t - 1)
+				if below == null:
+					continue
+				var spell := two.magic or two.holy
+				_check(w.damage == below.damage if spell else w.damage <= below.damage,
+					"%s: %s base than %s" % [w.id, "the same" if spell else "a lower", below.id])
+				_check(_top_weight(w) > _top_weight(below), "%s: higher scaling than %s" % [w.id, below.id])
 
 
 ## The light, medium and heavy attacks' damage with `w` in hand at `points`
-## Strength, added up.
+## in each of its main stats, added up.
 func _attacks_damage(w: WeaponData, points: int) -> int:
 	var s: FighterStats = PLAYER.duplicate()
-	s.strength = points
+	for key in w.required_stats():
+		s.set(key, points)
 	s.weapon = null if w.is_shield else w
 	s.off_hand = w if w.is_shield else null
 	var sim := CombatSim.new(CONFIG, 1)
@@ -107,37 +144,74 @@ func _attacks_damage(w: WeaponData, points: int) -> int:
 ## requirement is met (each attack's base is rounded to whole points, so
 ## the 3 are added up).
 func _test_weapon_ladder() -> void:
-	for family in FAMILIES:
+	for two in _families():
 		for t in range(2, 5):
-			var w := _weapon(family, t)
-			var below := _weapon(family, t - 1)
-			var at: int = REQUIREMENTS[t - 1]
+			var w := _tier_of(two, t)
+			var below := _tier_of(two, t - 1)
+			if w == null or below == null:
+				continue
+			var at: int = w.requirement
 			var gain := _attacks_damage(w, at) * 1000 / _attacks_damage(below, at)
-			_check(gain >= 1080 and gain <= 1120, "%s is about 10%% over %s at %d Strength (%.1f%%)" % [
+			_check(gain >= 1080 and gain <= 1120, "%s is about 10%% over %s at %d (%.1f%%)" % [
 				w.id, below.id, at, gain / 10.0 - 100])
 
 
-## Each set: 4 pieces of Plate, its tier's requirement, a flat +0.25% a point
-## scaling; values 100 / 125 / 155 / 190% and weight 100 / 130 / 165 / 200% of
-## tier 1's; the Warlord set keeps its defense.
+## A tier's full set of an armor type.
+func _set_of(type: int, tier: int) -> Array[ArmorData]:
+	var out: Array[ArmorData] = []
+	for piece in CATALOG.armor:
+		if piece.tier == tier and piece.armor_type == type:
+			out.append(piece)
+	return out
+
+
+func _total(pieces: Array[ArmorData], key: String) -> int:
+	var t := 0
+	for piece in pieces:
+		t += int(piece.get(key))
+	return t
+
+
+## Each archetype's armor type has a full set per tier: 4 pieces, its tier's
+## requirement, +0.25% a point; every value and the weight grow tier on
+## tier, and tier 1 can be carried at level 1.
 func _test_armor_tiers() -> void:
+	var capacity := StatRules.new().base_carry_capacity
+	for type in TIERED_TYPES:
+		var sets: Array = []
+		for t in range(1, 5):
+			var pieces := _set_of(type, t)
+			sets.append(pieces)
+			_check(pieces.size() == 4, "type %d tier %d is a full set (%d pieces)" % [type, t, pieces.size()])
+			var slots := {}
+			for piece in pieces:
+				slots[piece.slot] = true
+				var stats: int = maxi(piece.required_stats().size(), 1)
+				_check(piece.requirement == _requirement(t, stats) and piece.scaling == 25,
+					"%s needs %d and scales" % [piece.id, _requirement(t, stats)])
+				_check(DirAccess.get_files_at("res://art/armor/%s" % piece.art_folder()).size() > 0,
+					"%s has art" % piece.id)
+			_check(slots.size() == 4, "type %d tier %d covers every slot" % [type, t])
+		_check(_total(sets[0], "weight") <= capacity, "type %d's tier 1 set can be carried at level 1" % type)
+		for t in range(1, 4):
+			_check(_total(sets[t], "weight") > _total(sets[t - 1], "weight"), "type %d tier %d weighs more" % [type, t + 1])
+			for key in ARMOR_STATS:
+				if _total(sets[0], key) > 0:
+					_check(_total(sets[t], key) > _total(sets[t - 1], key), "type %d tier %d has more %s" % [
+						type, t + 1, key])
+
+
+## The Barbarian's sets: Plate, values 100 / 125 / 155 / 190% and weight
+## 100 / 130 / 165 / 200% of tier 1's; the Warlord set keeps its defense.
+func _test_barbarian_sets() -> void:
 	var defense := []
 	var weight := []
 	for t in range(1, 5):
-		var pieces := _plate_set(t)
-		_check(pieces.size() == 4, "tier %d is a full set (%d pieces)" % [t, pieces.size()])
-		var d := 0
-		var w := 0
+		var pieces := _set_of(ArmorData.ArmorType.PLATE, t)
 		for piece in pieces:
-			d += piece.defense
-			w += piece.weight
-			_check(piece.requirement == REQUIREMENTS[t - 1] and piece.scaling == 25,
-				"%s needs %d and scales" % [piece.id, REQUIREMENTS[t - 1]])
 			_check(piece.resource_path.contains("/%s/" % SETS[t - 1]), "%s is in the %s set" % [piece.id, SETS[t - 1]])
-			_check(ResourceLoader.exists("res://art/armor/%s/arm.png" % piece.art_folder())
-				or DirAccess.get_files_at("res://art/armor/%s" % piece.art_folder()).size() > 0, "%s has art" % piece.id)
-		defense.append(d)
-		weight.append(w)
+		defense.append(_total(pieces, "defense"))
+		weight.append(_total(pieces, "weight"))
 	_check(defense == [24, 30, 37, 46], "set defense 24 / 30 / 37 / 46 (%s)" % [defense])
 	_check(weight == [20, 26, 33, 40], "set weight 20 / 26 / 33 / 40 (%s)" % [weight])
 
@@ -145,7 +219,7 @@ func _test_armor_tiers() -> void:
 ## Armor values grow with the stat: +0.25% per effective point.
 func _test_armor_scaling() -> void:
 	var s: FighterStats = PLAYER.duplicate()
-	var pieces := _plate_set(2)
+	var pieces := _set_of(ArmorData.ArmorType.PLATE, 2)
 	for piece in pieces:
 		s.set(CharacterSheet.ARMOR_KEYS[piece.slot], piece)
 	s.strength = 0
@@ -176,20 +250,29 @@ func _test_untiered_armor_stays_flat() -> void:
 		"a generic piece's defense stays flat")
 
 
-## A new Barbarian starts in Tribesman gear (tier 1), meets its requirements
-## and can carry it; the preset fights in the Warlord tier.
-func _test_barbarian_starts_in_tier_1() -> void:
-	var c := CharacterSheet.new()
-	c.start_as(BARBARIAN)
-	var s := c.fighter_stats()
-	for item in c.owned:
-		_check(item.tier == 1, "%s is tier 1" % item.display_name)
-		if item is WeaponData:
-			_check(item.requirements_met(s), "%s can be wielded at Str 6" % item.display_name)
-		else:
-			_check(s.meets_requirement(item), "%s can be worn at Str 6" % item.display_name)
-	_check(c.owned.size() == 6, "a weapon, a shield and 4 armor pieces")
-	_check(PRESET.weapon.tier == 2 and PRESET.chest.tier == 2, "the preset fights in the Warlord tier")
+## A new character of any archetype starts in its tier 1 gear, meets its
+## requirements and can carry it; the presets fight in tier 2.
+func _test_archetypes_start_in_tier_1() -> void:
+	var rules := StatRules.new()
+	for arch in ARCHETYPES.archetypes:
+		var c := CharacterSheet.new()
+		c.start_as(arch)
+		var s := c.fighter_stats()
+		var weight := 0
+		for item in c.owned:
+			_check(item.tier == 1, "%s: %s is tier 1" % [arch.id, item.display_name])
+			if item is WeaponData:
+				_check(item.requirements_met(s), "%s: %s can be wielded" % [arch.id, item.display_name])
+			else:
+				_check(s.meets_requirement(item), "%s: %s can be worn" % [arch.id, item.display_name])
+				weight += item.weight
+		_check(weight <= rules.carry_capacity(s), "%s can carry its armor (%d)" % [arch.id, weight])
+		var preset: FighterStats = load("res://data/presets/%s.tres" % arch.id)
+		_check(preset.weapon.tier == 2 and preset.chest.tier == 2, "the %s preset fights in tier 2" % arch.id)
+	var barbarian := CharacterSheet.new()
+	barbarian.start_as(BARBARIAN)
+	_check(barbarian.owned.size() == 6, "a Barbarian starts with a weapon, a shield and 4 armor pieces")
+	_check(PRESET.weapon.tier == 2, "the Barbarian preset fights in the Warlord tier")
 
 
 ## The gear chest lists owned gear whose requirements aren't met, locked.

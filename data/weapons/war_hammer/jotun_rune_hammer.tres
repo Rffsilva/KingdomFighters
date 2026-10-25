@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-strength = 202
+strength = 197
 
 [resource]
 script = ExtResource("1_script")
@@ -18,6 +18,7 @@ damage = 8
 weight = 6
 requirement = 90
 tier = 4
+family = &"war_hammer"
 display_name = "Jotun Rune Hammer"
 scaling = SubResource("StatScaling_1")
 melee = true
