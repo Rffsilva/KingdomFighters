@@ -38,6 +38,8 @@ const HEARING_FADE := 400.0
 const AURA_MOTES := 7
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
+## Ticks of one gold pulse on a regenerating Health bar.
+const REGEN_PULSE_TICKS := 90
 ## Frames a strike from the sky (Holy Pillar) stays on screen.
 const SKY_STRIKE_LIFE := 16
 ## Embers of grace drifting up over the arena.
@@ -1921,15 +1923,17 @@ func _draw_hud() -> void:
 	var player := sim.fighters[0]
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.max_health(), STYLE.health, player.stagger())
 	_draw_barrier(Vector2(20, 20), player)
+	_draw_health_cues(Vector2(20, 20), player)
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.max_stamina(), STYLE.stamina)
 	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.max_mana(), STYLE.mana)
 	_draw_super_gauge(Vector2(270, 72), player)
+	var chips_height := _draw_defenses(Vector2(20, 94), player)
 	if player.buff:
 		BuffIcons.draw_row(self, STYLE, player.buff, Vector2(270, 16))
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
 			16, _buff_color(player.buff).lightened(0.3))
 	if not plain_hud:
-		_text(Vector2(20, 118), _status_text(player), 18)
+		_text(Vector2(20, 128 if chips_height > 0.0 else 118), _status_text(player), 18)
 	var classes := PackedStringArray()
 	for w in sim.held_weapons(player):
 		for c in w.types():
@@ -1954,6 +1958,7 @@ func _draw_hud() -> void:
 		var dummy := sim.fighters[1]
 		_draw_bar(Vector2(940, 20), dummy.stats.title(), dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
 		_draw_barrier(Vector2(940, 20), dummy)
+		_draw_health_cues(Vector2(940, 20), dummy)
 		if dummy.buff:
 			BuffIcons.draw_row(self, STYLE, dummy.buff, Vector2(930, 20), true)
 		# Opponents with Supers show their gauge (and Enraged) too.
@@ -1964,6 +1969,7 @@ func _draw_hud() -> void:
 				_text(Vector2(1130, 58), "%s %.1f s" % [dummy.buff.display_name.to_upper(), dummy.buff_ticks / 60.0],
 					14, _buff_color(dummy.buff).lightened(0.3))
 			y = 88
+		y += int(_draw_defenses(Vector2(940, y - 22), dummy))
 		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.effective_rank()]
 		if plain_hud:
 			_text(Vector2(940, y), "Rank: %s" % rank_name.capitalize(), 16)
@@ -2140,6 +2146,38 @@ func _draw_barrier(pos: Vector2, f: FighterState) -> void:
 	var width := 240.0 * f.barrier() / f.max_barrier()
 	draw_rect(Rect2(pos - Vector2(0, 2), Vector2(width, 7)), STYLE.barrier)
 	_text(pos + Vector2(170, 14), "Barrier %d" % f.barrier(), 13, STYLE.barrier.lightened(0.5))
+
+
+## The Health bar's cues for the defenses of DefenseReadout: an iron rim
+## around it with Armor, and a soft gold pulse over it while Health regenerates.
+func _draw_health_cues(pos: Vector2, f: FighterState) -> void:
+	if f.stats.total_defense(sim.rules) > 0:
+		draw_rect(Rect2(pos, Vector2(240, 18)).grow(1.0), STYLE.iron, false, 2.0)
+	if DefenseReadout.is_regenerating(sim, f):
+		var pulse := 0.5 + 0.5 * sin(sim.tick * TAU / REGEN_PULSE_TICKS)
+		draw_rect(Rect2(pos, Vector2(240.0 * f.health() / f.max_health(), 18)), Color(STYLE.grace, 0.08 + 0.17 * pulse))
+
+
+## The chip row of DefenseReadout under a fighter's bars, at `pos`: a small ink
+## box with a colored swatch and the number per defense. Returns the height it
+## took (0 without defenses), so what comes under it can move down.
+func _draw_defenses(pos: Vector2, f: FighterState) -> float:
+	var chips := DefenseReadout.chips(sim, f)
+	if chips.is_empty():
+		return 0.0
+	var colors := {DefenseReadout.Kind.ARMOR: STYLE.iron.lightened(0.35),
+		DefenseReadout.Kind.GLANCING: STYLE.staggered, DefenseReadout.Kind.REGEN: STYLE.grace}
+	var x := 0.0
+	for chip in chips:
+		var color: Color = colors[chip.kind]
+		var width := _font.get_string_size(chip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 18.0
+		var box := Rect2(pos + Vector2(x, 0), Vector2(width, 16))
+		draw_rect(box, Color(STYLE.ink, 0.85))
+		draw_rect(box, Color(color, 0.6), false, 1.0)
+		draw_rect(Rect2(box.position + Vector2(4, 5), Vector2(6, 6)), color)
+		_text(box.position + Vector2(13, 12), chip.text, 12, color.lightened(0.3))
+		x += width + 6.0
+	return 22.0
 
 
 ## An ink box with a thin gold rim, behind bars and gauges.

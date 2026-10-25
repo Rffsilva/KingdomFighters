@@ -121,12 +121,12 @@ Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear
 | **Scholar** (Int / Spirit) | Hunched under tomes, scrolls hanging | Parchment, rose ink, brass | Runes written in the air | Raya Lucaria scholars |
 | **Monk** (Prec / Spirit) | Barefoot, wrapped hands, chain sash | Saffron, blue cloth, bare skin | Lightning crackle and afterimages | Shaolin monks, CotL's dash afterimages |
 
-## Defenses (Proposed)
-How the 4 defenses ([defenses.md](soft-classes/defenses.md)) could show on the HUD and on the fighter:
-- **Armor**: a thin iron rim on the Health bar; hits on an armored fighter spark gray.
+## Defenses
+How the 4 defenses ([defenses.md](soft-classes/defenses.md)) show on the HUD and on the fighter. **HUD built 2026-10-25** (`DefenseReadout`, `ArenaView._draw_defenses`, `tests/test_defense_readout.gd`): a row of chips under each fighter's bars, one per defense it has (a colored swatch and the number: **Armor 30  -38%**, **Glancing 16%**, **Regen +6.8/s**), plus the cues on the Health bar below. The base 1 Health a second everyone has isn't shown, only what the armor adds. The row shows for the player and the opponent in the Training Room and Versus, not in the Tutorial, the courtyard and dungeons (`plain_hud`). The fighter-side cues are still proposals.
+- **Armor**: a thin iron rim on the Health bar (built; `ArtStyle.iron`) and a chip with the armor and the share of a hit it takes off; hits on an armored fighter spark gray (not built).
 - **Barrier**: a translucent violet-blue shell around the fighter, cracking as it takes damage; its own bar above Health. Built (2026-10-14): a violet band over the top of the Health bars (`ArtStyle.barrier`); the shell isn't drawn yet.
-- **Glancing Blows**: Staggered damage still to come shows as a pale segment at the end of current Health (`ArtStyle.staggered`) with a "Staggered N" label; each tick pops a pale number.
-- **Health regeneration**: a soft gold pulse on the Health bar while it regenerates.
+- **Glancing Blows**: Staggered damage still to come shows as a pale segment at the end of current Health (`ArtStyle.staggered`) with a "Staggered N" label (built), and a chip with the Glancing Blows percent (built); each tick pops a pale number (built).
+- **Health regeneration**: a soft gold pulse on the Health bar while it regenerates through armor (built, `REGEN_PULSE_TICKS`), and a chip with the Health a second.
 
 ## Environment
 - **The castle** (hub): a ruined family castle being rebuilt; warm firelight inside, mist outside. It grows as the family does (Cult of the Lamb's cult base).
@@ -180,7 +180,7 @@ Built (2026-10-13):
 - **Tomes and scrolls held like books (2026-10-21, the user asked: "don't hold them like weapons. But like books please. Their attacks should be more magic inspired")**: the Codex of Ages is an open tome and the Litany Scroll an unrolled scroll, both drawn upright at the hand facing the viewer, never swung and never smeared by the swing trail (`SpriteRig.books`: the point of the art held in the hand, and a guard pose that keeps it up in front of the chest). The two-handed tome is held in the off hand so the main hand casts. Their close-range hits are spells now: the tome's light (now **Glyph Flick**) flares a turning violet rune where it lands (`sigil`), the scroll's light (now **Psalm Spark**) and medium shoot lines of glowing golden script (`verse`); the tome Skills Sealing Word and Inkblot Retreat flare a rune and the Binding Litany's Amen shoots verses (`EffectLooks.melee_shapes`). Hitboxes and frame data unchanged. Since 2026-10-22 (the user: "Scholar should hold the tome with both hands") the Codex of Ages is held in both hands, drawn between them (`both_hands` in `SpriteRig.books`), and its light and medium move both arms together (`tome_flick`, `tome_cast`). The **Sunward Seal** is a golden **Ankh** (the user, 2026-10-22: "It looks like it is on a stick. Please make him hold it in the middle [...] Lets give an egyptian Ankh"), held the same way, upright with its crossbar in the hand and a sun gem where the arms cross.
 - **Low-poly effects (2026-10-21)**: every Skill effect, projectile, impact, aura, parry and status in the arena is cut into facets: discs are drawn as 5 to 9 sided polygons whose facets are lit from the top left and shaded toward the bottom right (`ArenaView._facet`, in place of round circles), and rings and swooshes have about ten straight sides (`_arc`); the numbers are the `FACET_*` constants in `arena_view.gd`. The kicking leg is drawn in flat lit and shaded facets with a six-sided boot, in the colors of the legs art the fighter wears (read off `legs_S_0.png`), so a kick matches the trousers. `tools/art_shots.gd` takes `special=<id>` to preview any Special.
 
-Not built yet: family color swaps, archetype gear for the other 8 archetypes, environment art, the other defenses on the HUD (only the Barrier is shown), ink splashes, blinking.
+Not built yet: family color swaps, environment art, the defenses' cues on the fighter (the Barrier shell, armor sparks), ink splashes, blinking.
 
 ## Races
 
