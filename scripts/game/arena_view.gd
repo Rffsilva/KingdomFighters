@@ -88,6 +88,16 @@ var bounds := Rect2i()
 var camera := Vector2.ZERO
 ## Whether the player's HUD (bars, Skills bar, opponent) is drawn.
 var show_hud := true
+## Whether the HUD shows the second fighter's bar (the dungeon has many).
+var show_opponent := true
+## The dungeon's ground, drawn live every frame in place of the floor texture
+## (a dungeon is too big for one): Callable(canvas), culled to the screen by
+## the caller.
+var live_floor: Callable
+## Whether a small Health bar shows over every wounded fighter but the first.
+var overhead_bars := false
+## Whether the camera scrolls up and down too (the dungeon), not only sideways.
+var scroll_vertical := false
 var _sound_director := SoundDirector.new()
 var _popups: Array[Dictionary] = []
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
@@ -160,7 +170,8 @@ func _floor_rect() -> Rect2:
 
 ## Scrolls the camera sideways so `pos` (sim units) is in the middle of the
 ## screen, as far as the ground goes; a ground no wider than the screen stays
-## still. (The castle is one screen tall: it never scrolls up or down.)
+## still. (The castle is one screen tall: it never scrolls up or down, unless
+## `scroll_vertical` is on, as in the dungeon.)
 ## `follow` is how much of the way to go (1 = all of it).
 func center_on(pos: Vector2i, follow := 1.0) -> void:
 	var screen := get_viewport_rect().size
@@ -169,6 +180,11 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 	var low := rect.position.x
 	var high := rect.end.x - screen.x
 	var target := Vector2(clampf(at_x - screen.x / 2.0, low, high) if high > low else 0.0, 0.0)
+	if scroll_vertical:
+		var at_y := ARENA_CENTER.y + float(pos.y) * Y_SCALE / CombatSim.UNITS_PER_PX
+		var top := rect.position.y
+		var bottom := rect.end.y - screen.y
+		target.y = clampf(at_y - screen.y / 2.0, top, bottom) if bottom > top else 0.0
 	camera = camera.lerp(target, follow)
 
 
@@ -177,6 +193,9 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 func _update_floor() -> void:
 	var view := get_viewport_rect().size
 	var k := get_viewport().get_final_transform().get_scale().x
+	if live_floor.is_valid():
+		_floor_sprite.visible = false
+		return
 	var key := [view, k, sim.config.arena_half_width, sim.config.arena_half_height, bounds] if sim else []
 	if key == _floor_key:
 		return
@@ -257,6 +276,8 @@ func on_step(events: Array[Dictionary]) -> void:
 					"facing": attacker.facing, "age": 0, "big": e.damage >= 18})
 				if e.get("lightning", false):
 					_bolts.append({"pos": target.pos, "age": 0})
+			"hazard":
+				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.health))
 			"parry":
 				_popups.append(_popup("PARRY", target.pos, STYLE.parry))
 			"block":
@@ -317,7 +338,10 @@ func _draw() -> void:
 	if position.y > 0.0:
 		# The strip above the game (see TouchControls.top_margin).
 		draw_rect(Rect2(0, -position.y, get_viewport_rect().size.x, position.y), STYLE.ink)
-	_draw_embers(get_viewport_rect().size)
+	if live_floor.is_valid():
+		live_floor.call(self)
+	else:
+		_draw_embers(get_viewport_rect().size)
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
 	var order := []
 	for i in sim.fighters.size():
@@ -328,6 +352,8 @@ func _draw() -> void:
 	for entry in order:
 		if entry[1] >= 0:
 			_draw_fighter(entry[1], sim.fighters[entry[1]])
+			if overhead_bars and entry[1] > 0:
+				_draw_overhead_bar(sim.fighters[entry[1]])
 		else:
 			props[-1 - entry[1]].draw.call(self)
 	_draw_pickups()
@@ -1882,6 +1908,15 @@ func _draw_popups() -> void:
 		_title(pos, p.text, 20, c)
 
 
+## A thin Health bar over a wounded fighter's head.
+func _draw_overhead_bar(f: FighterState) -> void:
+	if f.status == FighterState.Status.KO or f.health() >= f.max_health():
+		return
+	var at := to_screen(f.pos) - Vector2(24, 84.0 * f.stats.size_percent() / 100.0)
+	draw_rect(Rect2(at - Vector2(2, 2), Vector2(52, 8)), Color(STYLE.ink, 0.85))
+	draw_rect(Rect2(at, Vector2(48.0 * f.health() / maxf(f.max_health(), 1.0), 4)), STYLE.health)
+
+
 func _draw_hud() -> void:
 	var player := sim.fighters[0]
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.max_health(), STYLE.health, player.stagger())
@@ -1915,7 +1950,7 @@ func _draw_hud() -> void:
 		_text(Vector2(20, 142), "Gatling x%d   (%s poise)" % [player.chain_length, poise_name.capitalize()],
 			18, STYLE.grace_pale)
 
-	if sim.fighters.size() > 1:
+	if sim.fighters.size() > 1 and show_opponent:
 		var dummy := sim.fighters[1]
 		_draw_bar(Vector2(940, 20), dummy.stats.title(), dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
 		_draw_barrier(Vector2(940, 20), dummy)

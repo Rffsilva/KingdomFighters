@@ -57,12 +57,18 @@ extends Resource
 @export var mini_boss_coins := Vector2i(8, 12)
 @export var coin_value_base := 5
 @export var coin_value_per_level := 1
+## Potions a mini-boss always drops as well (docs/design/loot-drops.md).
+@export var mini_boss_potions := 2
 
 ## Spike traps in a trap room: how many rows of them, the frames of a cycle
 ## and how many of those they are up.
 @export var trap_rows := Vector2i(2, 3)
 @export var trap_period := 120
 @export var trap_up_frames := 40
+## What spikes that are up take off a fighter standing on them, in percent of
+## its Health, and the frames before the same fighter can be hurt again.
+@export var trap_damage_percent := 12
+@export var trap_hit_gap_ticks := 45
 
 ## The enemies' level is kept between 1 and this.
 @export var max_enemy_level := 30

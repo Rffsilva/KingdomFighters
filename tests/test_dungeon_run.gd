@@ -1,0 +1,349 @@
+extends SceneTree
+## Headless tests for running a dungeon: teams, shut doors, sleeping monsters,
+## the room runner (waking, locking, clearing, spikes, the end), the
+## Gatekeeper's menu and the dungeon scene. Run with:
+##   godot --headless --path . --script res://tests/test_dungeon_run.gd
+
+const THEME: DungeonTheme = preload("res://data/dungeons/themes/crypt.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const Screen := preload("res://scripts/game/characters_screen.gd")
+const Dungeon := preload("res://scripts/game/dungeon.gd")
+const Courtyard := preload("res://scripts/game/courtyard.gd")
+const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
+const TEST_SAVE := "user://test_dungeon_run.json"
+const TEST_ACCOUNT := "user://test_dungeon_run_account.json"
+const U := CombatSim.UNITS_PER_PX
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_test_teams()
+	_test_doors()
+	_test_dormant()
+	_test_hazard()
+	_test_runner()
+	_test_spikes()
+	_test_run()
+	_test_gate_menu.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _step(sim: CombatSim, ticks: int, input := SimInput.new()) -> void:
+	for k in ticks:
+		var inputs: Array[SimInput] = [input]
+		for i in range(1, sim.fighters.size()):
+			inputs.append(SimInput.new())
+		sim.step(inputs)
+
+
+func _sim_with(walls: Array[Rect2i] = []) -> CombatSim:
+	var config: SimConfig = CONFIG.duplicate()
+	config.walls = walls
+	return CombatSim.new(config, 3)
+
+
+## Fighters of one team don't hurt each other; team 0 is everyone against
+## everyone.
+func _test_teams() -> void:
+	var sim := _sim_with()
+	var a_stats: FighterStats = PLAYER.duplicate()
+	a_stats.team = 1
+	var b_stats: FighterStats = PLAYER.duplicate()
+	b_stats.team = 1
+	sim.add_fighter(a_stats, Vector2i(-40, 0), 0)
+	sim.add_fighter(b_stats, Vector2i(40, 0), 4)
+	_check(not CombatSim.hostile(sim.fighters[0], sim.fighters[1]), "teammates aren't enemies")
+	var light := SimInput.new()
+	light.light_attack = true
+	_step(sim, 60, light)
+	_check(sim.fighters[1].health_milli == sim.fighters[1].max_health() * 1000, "a teammate's light attack hurts nobody")
+	var other := _sim_with()
+	other.add_fighter(PLAYER.duplicate(), Vector2i(-40, 0), 0)
+	other.add_fighter(PLAYER.duplicate(), Vector2i(40, 0), 4)
+	_check(CombatSim.hostile(other.fighters[0], other.fighters[1]), "team 0 is everyone against everyone")
+	_step(other, 60, light)
+	_check(other.fighters[1].health_milli < other.fighters[1].max_health() * 1000, "...and the attack lands")
+	var enemy: FighterStats = PLAYER.duplicate()
+	enemy.team = 2
+	var third := sim.add_fighter(enemy, Vector2i(0, 200), 0)
+	_check(CombatSim.hostile(sim.fighters[0], sim.fighters[third]), "teams 1 and 2 are enemies")
+
+
+## A shut door is solid like a wall, saved and loaded with the sim, and the
+## fighter walks through when it opens.
+func _test_doors() -> void:
+	var sim := _sim_with()
+	sim.add_fighter(PLAYER.duplicate(), Vector2i(0, 0), 0)
+	sim.doors.append(Rect2i(100, -100, 20, 200))
+	var walk := SimInput.new()
+	walk.move_dir = 0
+	_step(sim, 200, walk)
+	var r := PLAYER.body_radius
+	_check(sim.fighters[0].pos.x == (100 - r) * U, "a shut door stops the fighter")
+	var saved := sim.save_state()
+	_check(sim.snapshot().contains("D100,-100,20,200"), "the snapshot holds the shut door")
+	sim.doors.clear()
+	_step(sim, 200, walk)
+	_check(sim.fighters[0].pos.x > 120 * U, "an open door lets the fighter through")
+	sim.load_state(saved)
+	_check(sim.doors.size() == 1, "loading a state brings the shut door back")
+
+
+## A dormant fighter does nothing until woken.
+func _test_dormant() -> void:
+	var sim := _sim_with()
+	sim.add_fighter(PLAYER.duplicate(), Vector2i(-80, 0), 0)
+	var stats: FighterStats = BRIGAND.duplicate()
+	stats.team = 2
+	var m := sim.add_fighter(stats, Vector2i(80, 0), 4)
+	sim.fighters[m].dormant = true
+	var start := sim.fighters[m].pos
+	_step(sim, 120)
+	_check(sim.fighters[m].pos == start, "a sleeping monster stays put")
+	sim.fighters[m].dormant = false
+	_step(sim, 240)
+	_check(sim.fighters[m].pos != start or sim.fighters[0].health_milli < sim.fighters[0].max_health() * 1000,
+		"a woken monster goes for the player")
+
+
+func _test_hazard() -> void:
+	var sim := _sim_with()
+	sim.add_fighter(PLAYER.duplicate(), Vector2i.ZERO, 0)
+	var before := sim.fighters[0].health_milli
+	sim.hazard_hit(0, 20)
+	_check(sim.fighters[0].health_milli == before - 20000, "a hazard takes its damage")
+	_check(sim.events.any(func(e): return e.type == "hazard" and e.damage == 20), "...and reports it")
+
+
+func _runner(level: int, seed_value := 7, hero_level := 10) -> Array:
+	var map := DungeonGenerator.generate(THEME, level, seed_value, 1, hero_level)
+	var config: SimConfig = CONFIG.duplicate()
+	config.walls = map.wall_rects()
+	config.arena_half_width = map.half_size_px().x
+	config.arena_half_height = map.half_size_px().y
+	var sim := CombatSim.new(config, 5)
+	var stats: FighterStats = PLAYER.duplicate()
+	stats.refill_on_ko = false
+	var p := sim.add_fighter(stats, map.tile_to_px(map.start_tiles[0]), 0)
+	var players: Array[int] = [p]
+	var runner := DungeonRunner.new(map, THEME, sim, players)
+	return [map, sim, runner]
+
+
+func _put(sim: CombatSim, map: DungeonMap, tile: Vector2i) -> void:
+	sim.fighters[0].pos = map.tile_to_px(tile) * U
+
+
+## Monsters sleep until a player walks into their room; a locked room shuts
+## its doors behind the player until the monsters are dead; ambushes arrive on
+## entry; the end of the chest room's guard ends the dungeon.
+func _test_runner() -> void:
+	var made := _runner(4)
+	var map: DungeonMap = made[0]
+	var sim: CombatSim = made[1]
+	var runner: DungeonRunner = made[2]
+	_check(sim.fighters[0].stats.team == DungeonRunner.PLAYER_TEAM, "the player is on team 1")
+	var idle := 0
+	for s in map.spawns:
+		if s.trigger == &"idle":
+			idle += 1
+	_check(sim.fighters.size() == 1 + idle, "only the idle monsters are there at the start")
+	var asleep := true
+	for i in range(1, sim.fighters.size()):
+		asleep = asleep and sim.fighters[i].dormant and sim.fighters[i].stats.team == DungeonRunner.MONSTER_TEAM
+	_check(asleep, "they sleep, on team 2")
+	# Every locked room: enter, doors shut, kill, doors open.
+	var locked_seen := 0
+	for r in map.rooms:
+		if not r.locked or r.kind == &"chest":
+			continue
+		locked_seen += 1
+		_put(sim, map, r.rect.get_center())
+		runner.step()
+		var state: Dictionary = runner.rooms[r.id]
+		_check(state.entered, "room %d is entered" % r.id)
+		for m in state.monsters:
+			_check(not sim.fighters[m].dormant, "room %d's monsters woke" % r.id)
+		if not state.monsters.is_empty():
+			_check(state.locked and not sim.doors.is_empty(), "room %d (%s) shuts its doors" % [r.id, r.kind])
+			for m in state.monsters:
+				sim.hazard_hit(m, 1000000)
+			runner.step()
+			_check(state.cleared and not state.locked, "room %d opens when its monsters are dead" % r.id)
+			_check(runner.events.any(func(e): return e.type == &"room_cleared" and e.room == r.id), "...and says so")
+	_check(locked_seen > 0, "the level has locked rooms")
+	_check(sim.doors.is_empty(), "no door is left shut")
+	# An ambush room.
+	var ambush := -1
+	for r in map.rooms:
+		if r.kind == &"ambush":
+			ambush = r.id
+	if ambush >= 0:
+		var fresh := _runner(4)
+		var fmap: DungeonMap = fresh[0]
+		var fsim: CombatSim = fresh[1]
+		var frunner: DungeonRunner = fresh[2]
+		var before: int = fsim.fighters.size()
+		_put(fsim, fmap, fmap.rooms[ambush].rect.get_center())
+		frunner.step()
+		_check(fsim.fighters.size() > before and frunner.events.any(func(e): return e.type == &"ambush"),
+			"an ambush brings its monsters in on entry")
+	# The end.
+	_check(not runner.finished, "not finished while the chest room's guard stands")
+	_put(sim, map, map.rooms[map.chest_room].rect.get_center())
+	runner.step()
+	for m in runner.rooms[map.chest_room].monsters:
+		sim.hazard_hit(m, 1000000)
+	runner.step()
+	_check(runner.finished, "clearing the chest room ends the dungeon")
+	for p in runner.players:
+		sim.hazard_hit(p, 1000000)
+	runner.step()
+	_check(runner.failed, "everyone down fails the run")
+
+
+func _test_spikes() -> void:
+	var spike := {"period": 100, "up": 30, "phase": 10}
+	_check(DungeonRunner.spikes_up(spike, 90) and not DungeonRunner.spikes_up(spike, 50), "the spikes cycle")
+	var made := _runner(2)
+	var map: DungeonMap = made[0]
+	var sim: CombatSim = made[1]
+	var runner: DungeonRunner = made[2]
+	var tile := Vector2i(-1, -1)
+	var feature := {}
+	for f in map.features:
+		if f.kind == &"spikes":
+			tile = f.tile
+			feature = f
+			break
+	if tile.x < 0:
+		return
+	_put(sim, map, tile)
+	var before := sim.fighters[0].health_milli
+	var hurt := false
+	for k in feature.period * 2:
+		runner.step()
+		sim.step([SimInput.new()] as Array[SimInput])
+		sim.fighters[0].pos = map.tile_to_px(tile) * U
+		if sim.fighters[0].health_milli < before:
+			hurt = true
+			break
+	_check(hurt, "standing on spikes that come up hurts")
+
+
+## The run: the monsters' level is the party's average unless changed, the map
+## follows the seed.
+func _test_run() -> void:
+	var party: Array[Dictionary] = [{"name": "A", "level": 5}, {"name": "B", "level": 10}]
+	var run := DungeonRun.new(THEME, 2, 9, party)
+	_check(run.party_level() == 7 and run.monster_level == 7, "the monsters' level is the party's average")
+	var set := DungeonRun.new(THEME, 2, 9, party, 20)
+	_check(set.monster_level == 20 and set.make_map().party_level == 20, "...unless the players set it")
+	_check(set.make_map().party_size == 2, "the map is for the whole party")
+	_check(DungeonRun.average_level([] as Array[Dictionary]) == 1, "an empty party averages level 1")
+	var a := run.make_map().to_dict()
+	var b := DungeonRun.new(THEME, 2, 9, party).make_map().to_dict()
+	_check(a == b, "the same run makes the same map")
+
+
+func _test_gate_menu() -> void:
+	var gate: DungeonGate = DungeonGate.new()
+	root.add_child(gate)
+	var party: Array[Dictionary] = [{"name": "Ana", "level": 6}, {"name": "Bo", "level": 9}]
+	gate.open(party)
+	_check(gate.visible and gate.monster_level == 7 and gate.level == 1, "the menu opens on level 1, monsters at the party's average")
+	gate.pick_level(3)
+	gate.pick_monster_level(12)
+	_check(gate.level == 3 and gate.monster_level == 12, "the dungeon level and the monsters' level are set apart")
+	gate.pick_monster_level(0)
+	_check(gate.monster_level == 7, "the party's level brings the suggestion back")
+	gate.pick_monster_level(99)
+	_check(gate.monster_level == DungeonRun.max_level(), "the monsters' level stops at the top")
+	var got: Array = []
+	gate.descend.connect(func(r): got.append(r))
+	gate._on_start()
+	_check(got.size() == 1 and got[0].level == 3 and got[0].monster_level == DungeonRun.max_level()
+		and got[0].party.size() == 2, "Descend hands the run over")
+	_check(not gate.visible, "...and closes the menu")
+	gate.open(party, false, "Not now.")
+	_check(gate._start.disabled and gate._note.text == "Not now.", "a blocked descent says why")
+	var crowd: Array[Dictionary] = []
+	for k in DungeonRun.MAX_PARTY + 1:
+		crowd.append({"name": "P%d" % k, "level": 3})
+	gate.open(crowd)
+	_check(gate._start.disabled, "a crowd is too big for a dungeon")
+	got.clear()
+	gate._on_start()
+	_check(got.is_empty(), "...and can't start")
+	var closed := []
+	gate.closed.connect(func(): closed.append(1))
+	gate.close()
+	_check(closed.size() == 1 and not gate.visible, "Step back closes it")
+	for n in 4:
+		_check(DungeonGate.describe(THEME, n + 1) != "", "level %d is described" % (n + 1))
+	_check(DungeonGate.describe(THEME, 4).contains("boss room"), "level 4 mentions the boss room")
+	gate.queue_free()
+	_test_scene()
+
+
+func _test_scene() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	var c := CharacterSheet.new()
+	c.name = "Ivo"
+	c.level = 6
+	roster.slots[0] = c
+	roster.save()
+	Dungeon.roster_path = TEST_SAVE
+	Dungeon.account_path = TEST_ACCOUNT
+	Screen.courtyard_slot = 0
+	var party: Array[Dictionary] = [{"name": "Ivo", "level": 6}]
+	DungeonRun.current = DungeonRun.new(THEME, 2, 7, party)
+	var scene = load("res://scenes/dungeon.tscn").instantiate()
+	root.add_child(scene)
+	_check(scene.sim != null and scene.sim.fighters[0].stats.refill_on_ko == false, "the dungeon scene builds the run")
+	_check(scene.view.live_floor.is_valid() and scene.view.scroll_vertical, "its floor is live and its camera scrolls both ways")
+	for k in 120:
+		scene._physics_process(1.0 / 60.0)
+	_check(scene.outcome == "", "nothing ends in two seconds")
+	# Clear the chest room: the gold is kept.
+	var map: DungeonMap = scene.map
+	scene.sim.gold = 37
+	scene.sim.fighters[0].pos = map.tile_to_px(map.rooms[map.chest_room].rect.get_center()) * U
+	scene._physics_process(1.0 / 60.0)
+	for m in scene.runner.rooms[map.chest_room].monsters:
+		scene.sim.hazard_hit(m, 1000000)
+	scene._physics_process(1.0 / 60.0)
+	_check(scene.outcome == "cleared" and scene.banked == 37, "clearing the dungeon keeps the gold")
+	_check(AccountStore.load_saved(TEST_ACCOUNT).gold == 37, "...in the account")
+	scene.queue_free()
+	# A fallen character loses the gold.
+	DungeonRun.current = DungeonRun.new(THEME, 1, 3, party)
+	var lost = load("res://scenes/dungeon.tscn").instantiate()
+	root.add_child(lost)
+	lost.sim.gold = 12
+	lost.sim.hazard_hit(0, 1000000)
+	lost._physics_process(1.0 / 60.0)
+	lost._physics_process(1.0 / 60.0)
+	_check(lost.outcome == "fell" and lost.banked == 0, "falling loses the gold")
+	_check(AccountStore.load_saved(TEST_ACCOUNT).gold == 37, "...the account keeps what it had")
+	lost.queue_free()
+	DungeonRun.current = null
+	Screen.courtyard_slot = -1
+	Dungeon.roster_path = CharacterRoster.SAVE_PATH
+	Dungeon.account_path = AccountStore.SAVE_PATH
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ACCOUNT))
+	if _failures.is_empty():
+		print("test_dungeon_run: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: " + f)
+		quit(1)

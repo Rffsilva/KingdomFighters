@@ -1,0 +1,297 @@
+extends Control
+## The Gatekeeper's menu in the castle's gate hall: pick the dungeon and its
+## level, see who is in the staging area, and descend. Shown over the
+## courtyard (Kingdom mode pauses behind it, Online mode's room goes on).
+## `open()` takes the party (everyone standing in the hall) and whether the
+## descent can start now, and why not. Emits `descend` with the DungeonRun.
+## Gamepad: D-pad or left stick, A to pick, B or Start closes. Keyboard:
+## arrows or WASD, Enter, Esc. Touch: tap.
+
+signal closed
+signal descend(run: DungeonRun)
+
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const PANEL_SIZE := Vector2(1100, 600)
+const RANK_NAMES := {&"grunt": "Grunts", &"champion": "Champions", &"elite": "Elites", &"fighter": "Fighters",
+	&"boss": "Bosses"}
+const RANK_ONE := {&"grunt": "a Grunt", &"champion": "a Champion", &"elite": "an Elite", &"fighter": "a Fighter",
+	&"boss": "a Boss"}
+
+## The dungeon and level picked (the layout and which monsters appear), the
+## monsters' level (suggested: the party's average; the players can change
+## it) and the party shown.
+var theme_index := 0
+var level := 1
+var monster_level := 1
+var level_changed := false
+var party: Array[Dictionary] = []
+var can_start := true
+var why_not := ""
+var _title: Label
+var _theme_box: VBoxContainer
+var _level_box: VBoxContainer
+var _monster_label: Label
+var _detail: Label
+var _party_box: VBoxContainer
+var _note: Label
+var _start: Button
+var _theme_buttons: Array[Button] = []
+var _level_buttons: Array[Button] = []
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	theme = UiTheme.build(STYLE)
+	visible = false
+	var dim := ColorRect.new()
+	dim.color = Color(STYLE.void_color, 0.8)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var box := PanelContainer.new()
+	box.custom_minimum_size = PANEL_SIZE
+	center.add_child(box)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 18)
+	box.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	margin.add_child(column)
+	_title = Label.new()
+	_title.theme_type_variation = &"TitleLabel"
+	_title.add_theme_font_size_override("font_size", 26)
+	_title.text = "The Gatekeeper"
+	column.add_child(_title)
+	var speech := Label.new()
+	speech.text = "\"The dungeon waits below. Who goes down, and how deep?\""
+	speech.modulate = Color(STYLE.bone, 0.85)
+	column.add_child(speech)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(row)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(380, 0)
+	left.add_theme_constant_override("separation", 6)
+	row.add_child(left)
+	left.add_child(_heading("Dungeon"))
+	_theme_box = VBoxContainer.new()
+	_theme_box.add_theme_constant_override("separation", 6)
+	left.add_child(_theme_box)
+	left.add_child(_heading("Level"))
+	_level_box = VBoxContainer.new()
+	_level_box.add_theme_constant_override("separation", 6)
+	left.add_child(_level_box)
+	left.add_child(_heading("Monster level"))
+	var stepper := HBoxContainer.new()
+	stepper.add_theme_constant_override("separation", 6)
+	left.add_child(stepper)
+	var less := Button.new()
+	less.text = "-"
+	less.custom_minimum_size = Vector2(48, 44)
+	less.pressed.connect(func(): pick_monster_level(monster_level - 1))
+	stepper.add_child(less)
+	_monster_label = Label.new()
+	_monster_label.custom_minimum_size = Vector2(190, 0)
+	_monster_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_monster_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	stepper.add_child(_monster_label)
+	var more := Button.new()
+	more.text = "+"
+	more.custom_minimum_size = Vector2(48, 44)
+	more.pressed.connect(func(): pick_monster_level(monster_level + 1))
+	stepper.add_child(more)
+	var suggested := Button.new()
+	suggested.text = "Party's level"
+	suggested.custom_minimum_size = Vector2(0, 44)
+	suggested.pressed.connect(func(): pick_monster_level(0))
+	stepper.add_child(suggested)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
+	row.add_child(right)
+	right.add_child(_heading("What waits below"))
+	_detail = Label.new()
+	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail.custom_minimum_size = Vector2(0, 150)
+	right.add_child(_detail)
+	right.add_child(_heading("In the staging area"))
+	_party_box = VBoxContainer.new()
+	right.add_child(_party_box)
+	_note = Label.new()
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.modulate = Color(STYLE.health.lightened(0.3))
+	column.add_child(_note)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	column.add_child(buttons)
+	_start = Button.new()
+	_start.text = "Descend"
+	_start.custom_minimum_size = Vector2(240, 48)
+	_start.pressed.connect(_on_start)
+	buttons.add_child(_start)
+	var back := Button.new()
+	back.text = "Step back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
+	back.custom_minimum_size = Vector2(260, 48)
+	back.pressed.connect(close)
+	buttons.add_child(back)
+	for t in DungeonRun.THEMES.size():
+		var b := _choice(_theme_box, "%s   (%s)" % [DungeonRun.THEMES[t].name, _race_name(DungeonRun.THEMES[t])],
+			func(): pick_theme(t))
+		_theme_buttons.append(b)
+	for l in 4:
+		_level_buttons.append(_choice(_level_box, "", func(): pick_level(l + 1)))
+
+
+func _heading(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.theme_type_variation = &"TitleLabel"
+	l.add_theme_font_size_override("font_size", 18)
+	l.modulate = STYLE.grace
+	return l
+
+
+func _choice(parent: Control, text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(0, 44)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.pressed.connect(on_press)
+	parent.add_child(b)
+	return b
+
+
+static func _race_name(t: DungeonTheme) -> String:
+	var race: RaceData = load("res://data/races/%s.tres" % t.race)
+	return race.display_name + "s" if race else String(t.race).capitalize()
+
+
+## Opens the menu for `members` (everyone in the staging area; the first is
+## this player). `can_go` and `reason`: whether the descent can start now, and
+## what to tell the player if not.
+func open(members: Array[Dictionary], can_go := true, reason := "") -> void:
+	party = members
+	if not level_changed:
+		monster_level = DungeonRun.average_level(members)
+	can_start = can_go
+	why_not = reason
+	visible = true
+	_refresh()
+	_start.grab_focus()
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	closed.emit()
+
+
+func pick_theme(index: int) -> void:
+	theme_index = index
+	_refresh(false)
+
+
+func pick_level(number: int) -> void:
+	level = number
+	_refresh(false)
+
+
+## Sets the monsters' level; 0 goes back to the suggestion (the party's
+## average).
+func pick_monster_level(number: int) -> void:
+	level_changed = number > 0
+	monster_level = clampi(number, 1, DungeonRun.max_level()) if number > 0 else DungeonRun.average_level(party)
+	_refresh(false)
+
+
+func theme_picked() -> DungeonTheme:
+	return DungeonRun.THEMES[theme_index]
+
+
+## Whether the party fits a dungeon (4 at most).
+func party_fits() -> bool:
+	return party.size() <= DungeonRun.MAX_PARTY
+
+
+func _on_start() -> void:
+	if not can_start or not party_fits():
+		return
+	var members: Array[Dictionary] = []
+	for m in party:
+		members.append(m)
+	var run := DungeonRun.new(theme_picked(), level, DungeonRun.random_seed(), members, monster_level)
+	visible = false
+	descend.emit(run)
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	var back: bool = (event is InputEventKey and event.pressed and not event.echo
+			and event.physical_keycode == KEY_ESCAPE)
+	back = back or (event is InputEventJoypadButton and event.pressed
+			and event.button_index in [JOY_BUTTON_START, JOY_BUTTON_B])
+	if back:
+		get_viewport().set_input_as_handled()
+		close()
+
+
+## What a level holds, in words, from its data.
+static func describe(theme: DungeonTheme, number: int) -> String:
+	var lvl := theme.level_data(number)
+	if lvl == null:
+		return ""
+	var lines: Array[String] = []
+	var ranks: Array[String] = []
+	for rank in lvl.rank_weights:
+		ranks.append(RANK_NAMES.get(rank, String(rank).capitalize()))
+	lines.append("Rooms: %s." % " and ".join(ranks))
+	lines.append("At the end: %s." % RANK_ONE.get(lvl.end_rank, String(lvl.end_rank)) + (
+		", at your level" if lvl.end_rank == &"fighter" else ""))
+	if lvl.mini_bosses > 0:
+		lines.append("%d mini-boss%s (%s), each dropping gold and potions." % [lvl.mini_bosses,
+			"es" if lvl.mini_bosses > 1 else "", String(lvl.mini_boss_rank).capitalize()])
+	if lvl.gates > 0:
+		lines.append("%d gate%s to open." % [lvl.gates, "s" if lvl.gates > 1 else ""])
+	if lvl.boss_room:
+		lines.append("An optional boss room beyond the chest room.")
+	lines.append("Locked rooms shut behind you until their enemies fall; spikes hurt.")
+	return "\n".join(lines)
+
+
+func _refresh(focus := true) -> void:
+	var dungeon := theme_picked()
+	_title.text = "The Gatekeeper"
+	for t in _theme_buttons.size():
+		_theme_buttons[t].button_pressed = t == theme_index
+	for l in _level_buttons.size():
+		var lvl := dungeon.level_data(l + 1)
+		_level_buttons[l].text = "Level %d   %s" % [l + 1, lvl.name if lvl else ""]
+		_level_buttons[l].button_pressed = l + 1 == level
+	_detail.text = describe(dungeon, level)
+	_monster_label.text = "Level %d%s" % [monster_level,
+		"" if level_changed else "  (the party's)"]
+	for child in _party_box.get_children():
+		_party_box.remove_child(child)
+		child.queue_free()
+	for k in party.size():
+		var l := Label.new()
+		l.text = "%d.  %s   (level %d)" % [k + 1, party[k].name, party[k].level]
+		_party_box.add_child(l)
+	var note := ""
+	if not can_start:
+		note = why_not
+	elif not party_fits():
+		note = "A dungeon takes %d adventurers at most: %d are standing here." % [DungeonRun.MAX_PARTY, party.size()]
+	elif party.size() > 1:
+		note = "The whole staging area goes down together."
+	_note.text = note
+	_start.disabled = not can_start or not party_fits()
+	if focus:
+		_start.grab_focus()

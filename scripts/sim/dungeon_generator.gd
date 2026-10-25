@@ -472,6 +472,7 @@ static func _populate(map: DungeonMap, theme: DungeonTheme, lvl: DungeonLevel, l
 				boss_spawn["drop"] = {
 					"kind": &"gold", "coins": gold_rng.range_int(theme.mini_boss_coins.x, theme.mini_boss_coins.y),
 					"value": theme.coin_value_base + theme.coin_value_per_level * boss_spawn.level,
+					"potions": theme.mini_boss_potions,
 				}
 				taken.append(mid)
 				for t in _scatter(map, i, _room_count(theme, map, &"mini_boss", rng), taken, rng):

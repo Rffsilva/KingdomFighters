@@ -15,8 +15,8 @@ extends Resource
 ##   first corridor tile row outside the room (a rect across the corridor).
 ## - spawns: {room, tile, unit, rank, level, trigger, drop?}. Trigger: idle
 ##   (there from the start), ambush (appears when a player steps in), enter (a
-##   boss room's boss). A mini-boss has a drop {kind: gold, coins, value}: a
-##   burst of coins when it dies, taken by walking over them, the gold shared
+##   boss room's boss). A mini-boss has a drop {kind: gold, coins, value,
+##   potions}: a burst of coins and some potions when it dies, taken by walking over them, the gold shared
 ##   by the whole party.
 ## - features: {kind, room, tile, ...}: spikes (period, up, phase in frames),
 ##   lever and plate (gate = the feature index of the gate they open), gate
@@ -158,7 +158,7 @@ func to_dict() -> Dictionary:
 						a.append(item)
 				o[str(k)] = a
 			elif v is Dictionary:
-				o[str(k)] = {"kind": str(v.kind), "coins": v.coins, "value": v.value}
+				o[str(k)] = {"kind": str(v.kind), "coins": v.coins, "value": v.value, "potions": v.potions}
 			else:
 				o[str(k)] = str(v) if v is StringName else v
 		return o
