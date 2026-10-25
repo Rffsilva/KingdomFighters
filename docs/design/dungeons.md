@@ -11,10 +11,10 @@ Each dungeon theme has 4 difficulty levels. The first theme is the **Crypt**, fu
 |---|---|---|---|
 | 1 | Grunts only | A **Champion** | no mini-boss, no gates |
 | 2 | Grunts and Champions | An **Elite** | 1 mini-boss (a Champion), 1 gate |
-| 3 | Grunts, Champions and Elites | A **Fighter** at the players' level | 1 mini-boss (an Elite), 1 gate |
+| 3 | Grunts, Champions and Elites | A **Fighter** at the monster level | 1 mini-boss (an Elite), 1 gate |
 | 4 | As level 3 | A Fighter, and an **optional boss room** off the chest room: a random boss of the race | 2 mini-bosses, 2 gates |
 
-A spawn's `rank` is a unit type id (`grunt`, `champion`, `elite`, `fighter`, `boss`) and its `unit` is `<race>_<rank>` (`goblin_grunt`). Bosses of a race aren't built yet, so the boss room's boss is drawn from the theme's `bosses` (**placeholders**: `goblin_warlord`, `goblin_hexmaster`, `goblin_bomb_king`; replace them when the goblin bosses exist). Enemy levels follow the party's level plus an offset per rank (**to be revisited**: the user decided on 2026-10-25 that the dungeon level picked at the start scales the mobs' level, the loot and the experience gained, see the decisions log) (**Proposed**: grunt -2, champion 0, elite +2, fighter 0, boss +3, kept between 1 and 30).
+A spawn's `rank` is a unit type id (`grunt`, `champion`, `elite`, `fighter`, `boss`) and its `unit` is `<race>_<rank>` (`goblin_grunt`). Bosses of a race aren't built yet, so the boss room's boss is drawn from the theme's `bosses` (**placeholders**: `goblin_warlord`, `goblin_hexmaster`, `goblin_bomb_king`; replace them when the goblin bosses exist). Enemy levels are the **monster level** (chosen apart from the dungeon level, see [experience.md](experience.md)) plus an offset per rank, and it **defaults to the average of the players' levels**, which they can change (decided 2026-10-25) (**Proposed**: grunt -2, champion 0, elite +2, fighter 0, boss +3, kept between 1 and 30).
 
 ## The map
 - **Rooms on a lattice** (**Proposed** numbers): a 4 × 3 lattice of 22 × 18 tile cells, one room per cell (9 × 7 to 16 × 12 tiles), 8 to 12 rooms (a level 4's boss room is one more), 64 px tiles, so a map is 88 × 54 tiles. Corridors are 3 tiles wide and bend once, between touching cells. The tree grows from the start room in the left column; the chest room is the deepest leaf on a main path of at least 5 rooms; the rest are side rooms and dead ends. 25% of touching, unlinked rooms get a **loop** corridor (never the start, chest or boss room).
@@ -27,14 +27,14 @@ A spawn's `rank` is a unit type id (`grunt`, `champion`, `elite`, `fighter`, `bo
 - **Minimap**: not data; the rooms, their links and the floor grid are enough to draw one.
 
 ## Seeds and determinism
-`DungeonGenerator.generate(theme, level, seed, party_size, party_level)` gives the same `DungeonMap` on every machine: integer math and `DungeonRng` (xorshift32), never the engine's generator, floats or time. Online co-op sends those five numbers. The layout depends only on theme, level and seed (a party of 1 and a party of 4 walk the same rooms); enemies and chests also depend on the party. If a layout can't be built (no deep enough leaf, no free cell for the boss room, no gate that a loop doesn't bypass), the next try is drawn (`attempt` in the map; no theme needs more than a dozen).
+`DungeonGenerator.generate(theme, level, seed, party_size, monster_level)` gives the same `DungeonMap` on every machine: integer math and `DungeonRng` (xorshift32), never the engine's generator, floats or time. Online co-op sends those five numbers. The layout depends only on theme, level and seed (a party of 1 and a party of 4 walk the same rooms); enemies and chests also depend on the party. If a layout can't be built (no deep enough leaf, no free cell for the boss room, no gate that a loop doesn't bypass), the next try is drawn (`attempt` in the map; no theme needs more than a dozen).
 
 ## Data
 - `data/dungeons/themes/<theme>.tres` (`DungeonTheme`: race, bosses, sizes, room weights, enemy counts, trap numbers) and `data/dungeons/themes/<theme>/level_<n>.tres` (`DungeonLevel`: rank weights, end rank and escorts, mini-bosses, boss room, gates); the coin numbers are on the theme (`mini_boss_coins`, `coin_value_*`).
 - A generated map is a `DungeonMap` resource (`scripts/sim/dungeon_map.gd` documents every field); `data/dungeons/samples/` holds the crypt's four levels (seed 7, party 2 at level 10) as examples, and `test_dungeons.gd` checks they still match the generator.
-- Previews (PNG, rooms by kind, white border = locked, enemies by rank): `python3 tools/dungeon_preview.py crypt 4 7 --party 2 --plevel 10` writes `docs/screenshots/dungeons/crypt_4_seed7.png`; `--save` also writes the `.tres`.
+- Previews (PNG, rooms by kind, white border = locked, enemies by rank): `python3 tools/dungeon_preview.py crypt 4 7 --party 2 --mlevel 10` writes `docs/screenshots/dungeons/crypt_4_seed7.png`; `--save` also writes the `.tres`.
 
 ![Crypt level 4, seed 7](../screenshots/dungeons/crypt_4_seed7.png)
 
 ## Not built yet
-Playing the dungeon, the other themes (caves, flooded ruins, frozen keep: each needs its race), the goblin bosses (placeholders now), the boss room's reward, the chests' loot, what gold buys, picking up and showing coins, floor traps' damage, minimap drawing and a daily seed.
+Playing the dungeon, the dungeon level and monster level pickers ([experience.md](experience.md)), the other themes (caves, flooded ruins, frozen keep: each needs its race), the goblin bosses (placeholders now), the boss room's reward, the chests' loot, what gold buys, picking up and showing coins, floor traps' damage, minimap drawing and a daily seed.

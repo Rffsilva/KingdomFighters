@@ -87,7 +87,7 @@ func _test_levels() -> void:
 					_check(m.boss_room == -1, "level 2 has no boss room")
 				3, 4:
 					_check(guard.rank == &"fighter", "level %d ends with a fighter" % level)
-					_check(guard.level == m.party_level, "the fighter is the players' level")
+					_check(guard.level == m.monster_level, "the fighter is the monster level")
 					_check(not ranks.has(&"boss") or level == 4, "only level 4 has a boss")
 					if level == 3:
 						_check(m.boss_room == -1, "level 3 has no boss room")
@@ -387,5 +387,5 @@ func _test_samples() -> void:
 		_check(saved != null, "sample %s loads" % name)
 		if saved == null:
 			continue
-		var fresh := DungeonGenerator.generate(THEME, saved.level, saved.seed_value, saved.party_size, saved.party_level)
+		var fresh := DungeonGenerator.generate(THEME, saved.level, saved.seed_value, saved.party_size, saved.monster_level)
 		_check(var_to_str(fresh.to_dict()) == var_to_str(saved.to_dict()), "sample %s still matches the generator" % name)

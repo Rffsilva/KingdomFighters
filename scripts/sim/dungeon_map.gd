@@ -2,7 +2,7 @@ class_name DungeonMap
 extends Resource
 ## A generated dungeon (DungeonGenerator.generate): a tile grid of rooms joined
 ## by corridors, with the enemies, hazards, gates and chests in them. The same
-## theme, level, seed, party size and party level always give the same map, so
+## theme, level, seed, party size and monster level always give the same map, so
 ## online co-op sends only those. Tile (0, 0) is the grid's top-left; the sim
 ## world is centered on the origin (tile_to_px).
 ##
@@ -26,7 +26,7 @@ extends Resource
 @export var level := 1
 @export var seed_value := 0
 @export var party_size := 1
-@export var party_level := 1
+@export var monster_level := 1
 ## Which try of the seed made the layout (a layout that fails is redrawn).
 @export var attempt := 0
 @export var tile_size := 64
@@ -164,7 +164,7 @@ func to_dict() -> Dictionary:
 		return o
 	var out := {
 		"theme": str(theme), "level": level, "seed": seed_value, "party_size": party_size,
-		"party_level": party_level, "attempt": attempt, "tile_size": tile_size,
+		"monster_level": monster_level, "attempt": attempt, "tile_size": tile_size,
 		"size": [size.x, size.y], "floor": rows, "start_room": start_room, "chest_room": chest_room,
 		"boss_room": boss_room, "main_path": main_path,
 		"start_tiles": start_tiles.map(func(t): return [t.x, t.y]),
