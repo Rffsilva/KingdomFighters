@@ -99,7 +99,8 @@ func _account(op: Dictionary) -> Dictionary:
 
 
 func _view(account: Dictionary) -> Dictionary:
-	return {"id": account.id, "name": account.name, "owner": account.owner}
+	return {"id": account.id, "name": account.name, "owner": account.owner,
+			"confirmed": bool(account.get("confirmed", false)), "mail": mailer.enabled()}
 
 
 func handle(op: Dictionary, reply: Callable) -> void:
@@ -115,6 +116,8 @@ func handle(op: Dictionary, reply: Callable) -> void:
 			_forgot(op, reply)
 		"reset":
 			reply.call(_reset(op))
+		"confirm":
+			reply.call(_confirm(op))
 		"invite_info":
 			var info := kingdoms.invite_info(str(op.get("invite", "")))
 			info["ok"] = true
@@ -153,8 +156,45 @@ func _register(op: Dictionary) -> Dictionary:
 			Passwords.make(clean_secret(key), rules.password_rounds))
 	kingdoms.redeem(invite, account.id)
 	var token := accounts.open_session(account.id, rules.session_days)
+	_send_confirmation(account)
 	_save()
 	return {"ok": true, "token": token, "account": _view(account), "recovery_key": key}
+
+
+## Mails the link that confirms the account's email (8 letters and digits,
+## valid `confirm_hours`, one mail every `reset_resend_seconds`). False when
+## nothing was sent: no mail set up, already confirmed, or sent a moment ago.
+func _send_confirmation(account: Dictionary) -> bool:
+	if not mailer.enabled() or account.get("confirmed", false):
+		return false
+	var now: int = kingdoms.clock.call()
+	var earlier: Dictionary = account.get("confirm", {})
+	if not earlier.is_empty() and int(earlier.sent) + rules.reset_resend_seconds > now:
+		return false
+	var code := new_recovery_key().replace("-", "").substr(0, 8)
+	account.confirm = {"code": Passwords.make(code, rules.password_rounds), "until": now + rules.confirm_hours * 3600, "sent": now}
+	mailer.send(account.email, "Confirm your Kingdom Fighters email", "Hello %s,\n\nOpen this link to confirm your email:\n%s?confirm=%d-%s\nIt works for %d hours. If you did not make an account, ignore this mail.\n" % [
+			account.name, rules.web_url, account.id, code, rules.confirm_hours], func(_ok: bool): pass)
+	return true
+
+
+## Confirms an email with the id and code of the mailed link ("<id>-<code>").
+func _confirm(op: Dictionary) -> Dictionary:
+	var parts := _text(op, "link").split("-")
+	var account: Dictionary = accounts.accounts.get(int(parts[0]), {}) if parts.size() == 2 else {}
+	var from := _text(op, "_from")
+	var key := str(account.get("email", ""))
+	if _locked(key, from):
+		return fail("locked")
+	var pending: Dictionary = account.get("confirm", {})
+	if account.is_empty() or pending.is_empty() or int(pending.until) < kingdoms.clock.call() \
+			or not Passwords.check(clean_secret(parts[1]), pending.code):
+		_wrong(key, from)
+		return fail("bad_confirmation")
+	account.confirmed = true
+	account.confirm = {}
+	_save()
+	return {"ok": true}
 
 
 ## A recovery key: 16 letters and digits in groups of four (no look-alikes).
@@ -317,6 +357,12 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			current.rev = int(current.rev) + 1
 			store.write("vault_%d" % id, current)
 			return {"ok": true, "rev": current.rev}
+		"send_confirmation":
+			if not mailer.enabled():
+				return fail("no_mail")
+			if _send_confirmation(account):
+				_save()
+			return {"ok": true}
 		"logout":
 			accounts.close_session(str(op.token))
 			_save()

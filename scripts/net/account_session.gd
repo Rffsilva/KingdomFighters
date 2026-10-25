@@ -7,7 +7,7 @@ extends RefCounted
 
 const PATH := "user://session.cfg"
 ## Query keys the game reads and then removes from the page's address.
-const PAGE_KEYS: Array[String] = ["access", "join"]
+const PAGE_KEYS: Array[String] = ["access", "join", "confirm"]
 
 
 ## The saved sign-in for this server, or "".
@@ -71,6 +71,7 @@ static func error_text(code: String) -> String:
 		"invalid_vault": return "The server could not read your characters."
 		"weak_password": return "The password needs at least 8 characters."
 		"bad_recovery": return "That recovery key or code is wrong or has expired."
+		"bad_confirmation": return "That confirmation link is wrong or has expired. Ask for a new mail on your Kingdoms page."
 		"no_mail": return "This server can't send mail. Use your recovery key."
 		"disabled": return "This account has been disabled."
 		"forbidden": return "You are not allowed to do that."

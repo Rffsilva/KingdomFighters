@@ -111,9 +111,11 @@ func _ready() -> void:
 			_open_online.call_deferred()
 		var access := AccountSession.page_param("access")
 		var join := AccountSession.page_param("join")
-		if (access != "" or join != "") and ServerEndpoint.url() != "":
+		var confirm := AccountSession.page_param("confirm")
+		if (access != "" or join != "" or confirm != "") and ServerEndpoint.url() != "":
 			OnlineMode.pending_access = access
 			OnlineMode.pending_join = join
+			OnlineMode.pending_confirm = confirm
 			AccountSession.clean_page_address()
 			_open_battle = false
 			get_tree().change_scene_to_file.call_deferred(ONLINE)

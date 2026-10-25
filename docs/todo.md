@@ -28,8 +28,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] **Going live**: the server is deployed and the game uses it by default (2026-10-25); left for Ricardo: open the bootstrap access link in the Fly logs to make the owner account (and save the recovery key), then make access links for friends; optionally a Brevo account for the mailed reset code (`fly secrets set BREVO_API_KEY=... MAIL_FROM=...`). (added 2026-10-25)
   **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
-- [ ] **Account pages' leftovers**: email confirmation by a link (the change password page, the owner's Enable and hand over, and the per-address sign-in lock are built 2026-10-25). (added 2026-10-25)
-  **Status:** blocked · **Size:** S · **Waiting for:** Going live (a mailer, Brevo, to send the link)
+- [x] **Account pages' leftovers**: email confirmation by a link built 2026-10-25 (needs the Fly secrets, which exist). The change password page, the owner's Enable and hand over and the per-address sign-in lock are built too.
 - [ ] **Phase 3 and the vault check**: the authoritative courtyard sim (replicas become real fighters), the server's vault check is built as an allowance (2026-10-25): what is left is closing the slow grind (solo dungeons on the server) and checking Skills, gear and chest pieces. (Dungeon runs on the server are built, 2026-10-25: a referee follows the party and pays XP, gold and the chest; backups and regions are not needed for now, Ricardo.) (added 2026-10-25)
   **Status:** ready · **Size:** L · **Waiting for:** nothing (the referee needs a server release first)
 

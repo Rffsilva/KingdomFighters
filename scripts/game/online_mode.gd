@@ -24,6 +24,8 @@ static var pending_code := ""
 ## screen opens (from ?access= and ?join=).
 static var pending_access := ""
 static var pending_join := ""
+## The link of an email confirmation (?confirm=).
+static var pending_confirm := ""
 ## Why the last room ended, shown once on the next visit.
 static var notice := ""
 ## Set when a Kingdom's room was lost to the connection (a server restart, a
@@ -107,9 +109,10 @@ func _ready() -> void:
 		if not rejoin.is_empty() and _start_rejoin():
 			return
 		rejoin = {}
-		_kingdoms.start(pending_access, pending_join)
+		_kingdoms.start(pending_access, pending_join, pending_confirm)
 		pending_access = ""
 		pending_join = ""
+		pending_confirm = ""
 		_show(Screen.KINGDOMS)
 		return
 	if pending_code != "":

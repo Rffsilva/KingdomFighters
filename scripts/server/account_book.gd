@@ -40,7 +40,7 @@ func find_email(email: String) -> Dictionary:
 func create(email: String, name: String, password: Dictionary, recovery := {}) -> Dictionary:
 	email = clean_email(email)
 	var account := {"id": next_id, "email": email, "password": password, "recovery": recovery, "name": name,
-			"owner": accounts.is_empty(), "disabled": false, "created": clock.call()}
+			"owner": accounts.is_empty(), "disabled": false, "created": clock.call(), "confirmed": false, "confirm": {}}
 	accounts[next_id] = account
 	_by_email[email] = next_id
 	next_id += 1
@@ -126,7 +126,8 @@ func load_dict(data: Dictionary) -> void:
 	for a in data.get("accounts", []):
 		var id := int(a.id)
 		accounts[id] = {"id": id, "email": str(a.email), "password": a.get("password", {}), "recovery": a.get("recovery", {}), "name": str(a.name),
-				"owner": bool(a.owner), "disabled": bool(a.disabled), "created": int(a.created)}
+				"owner": bool(a.owner), "disabled": bool(a.disabled), "created": int(a.created),
+				"confirmed": bool(a.get("confirmed", false)), "confirm": a.get("confirm", {})}
 		_by_email[str(a.email)] = id
 	var saved: Dictionary = data.get("sessions", {})
 	for token in saved:
