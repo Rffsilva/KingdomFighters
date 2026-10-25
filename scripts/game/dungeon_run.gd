@@ -29,6 +29,8 @@ var seed_value := 1
 var mode := ChestConfig.Difficulty.EASY
 ## Who goes: {name, level}, the first being this player.
 var party: Array[Dictionary] = []
+## A co-op descent of the Online room: its game and session (null alone).
+var online: OnlineDescent
 
 
 func _init(dungeon: DungeonTheme, dungeon_level: int, dungeon_seed: int, members: Array[Dictionary],

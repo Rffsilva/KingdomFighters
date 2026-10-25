@@ -1795,11 +1795,14 @@ func save_state() -> Dictionary:
 		"doors": door_states}
 
 
-## Goes back to a state from save_state() of this sim (same fighters).
+## Goes back to a state from save_state() of this sim (same fighters, plus
+## any that joined since: a dungeon's ambush, which go away again).
 func load_state(state: Dictionary) -> void:
 	tick = state.tick
 	rng_state = state.rng_state
 	next_action_serial = state.next_action_serial
+	if fighters.size() > state.fighters.size():
+		fighters.resize(state.fighters.size())
 	for i in fighters.size():
 		StateUtil.write(fighters[i], state.fighters[i])
 	projectiles.clear()

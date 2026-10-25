@@ -29,6 +29,17 @@ extends RefCounted
 ## says who won (E|id), and the host tells everybody (E|winner|id0|id1; the
 ## winner is -1 when no one won). A duelist who leaves loses.
 ##
+## Descents (the gate hall): a player at the Gatekeeper asks the host to go
+## down (S|theme|level|monster_level|mode|daily). The host takes everyone
+## standing in the hall (`hall`), picks the seed and tells everybody
+## (G|seed|theme|level|monster_level|mode|id,id,...); the ones named play the
+## dungeon together (PartySession, rollback netcode, DungeonGame) whose
+## packets the host passes on to the others of the party (Q|packet, on inp;
+## it only reads how many frames each sent). A player who leaves the dungeon
+## (O, or a dropped connection) is announced to everybody with the frame their
+## inputs end at (O|id|frame). N|id,id,... tells a newcomer who is down there.
+## A refused start is F|reason.
+##
 ## A dedicated host (the game server) is a room with no player of its own:
 ## `character` is null, there is no player 0, it passes on everybody's state
 ## and decides marks and duels, and calls `tick_room()` every tick. Guests
@@ -57,6 +68,15 @@ signal duel_ended(winner: int, ids: Array)
 signal duel_packet(packet: String)
 ## A duelist's packet (side 0 or 1), for those watching the duel.
 signal duel_watch_packet(side: int, packet: String)
+## A descent started: its setup ({seed, theme, level, monster_level, mode, daily})
+## and the players who go (ids, in party order). Everybody gets it.
+signal descent_started(setup: Dictionary, ids: Array)
+## The host refused this player's start.
+signal descent_refused(reason: String)
+## Another player's packet of the descent this player is in.
+signal descent_packet(packet: String)
+## A player left the dungeon: their inputs end at frame `last`.
+signal descent_left(id: int, last: int)
 
 const MAX_PLAYERS := 8
 ## Ticks between packets (20 a second).
@@ -125,6 +145,10 @@ var spawn := Vector2i.ZERO
 var marks: Array[int] = [-1, -1]
 ## The ids of the two players in the duel under way (P1, P2), or empty.
 var duelists: Array[int] = []
+## The gate hall (pixels): the host takes whoever stands in it down.
+var hall := Rect2i()
+## The players who are down a dungeon now, by player id.
+var delving := {}
 
 var _rules: StatRules
 ## Host: transport peer -> player id, and guests that haven't said hello (ticks waited).
@@ -137,6 +161,10 @@ var _my_pos := Vector2i.ZERO
 var _my_facing := 0
 var _host_silent := 0
 var _over := false
+## Host: player id -> the ids of the party they went down with, and the
+## frames of input each has sent (where it ends if they leave).
+var _parties := {}
+var _frames := {}
 
 
 ## `link` is open already: a host whose room is open, or a guest that is connected.
@@ -224,6 +252,45 @@ func report_duel(winner: int) -> void:
 		transport.send("", "ctl", "E|%d" % winner)
 
 
+## Whether player `id` is down a dungeon.
+func is_delving(id: int) -> bool:
+	return delving.has(id)
+
+
+## This player asks to go down with whoever stands in the hall: the dungeon
+## `theme` (an index of DungeonRun.THEMES) at `level`, the monsters at
+## `monster_level`, difficulty `mode`, today's seed or a fresh one.
+func request_descent(theme: int, level: int, monster_level: int, mode: int, daily: bool) -> void:
+	if _over:
+		return
+	var setup := {"theme": theme, "level": level, "monster_level": monster_level, "mode": mode, "daily": daily}
+	if is_host:
+		_start_descent(0, setup)
+	elif my_id >= 0:
+		transport.send("", "ctl", "S|%d|%d|%d|%d|%d" % [theme, level, monster_level, mode, 1 if daily else 0])
+
+
+## A packet of this player's descent, for the others of the party.
+func send_descent_packet(packet: String) -> void:
+	if _over or not delving.has(my_id):
+		return
+	if is_host:
+		_relay_descent(my_id, "Q|" + packet)
+	else:
+		transport.send("", "inp", "Q|" + packet)
+
+
+## This player leaves the dungeon (done, or giving up): the party plays on.
+func leave_descent() -> void:
+	if _over or not delving.has(my_id):
+		return
+	if is_host:
+		_leave_descent(my_id)
+	else:
+		delving.erase(my_id)
+		transport.send("", "ctl", "O")
+
+
 func close() -> void:
 	_over = true
 	if is_host:
@@ -259,6 +326,20 @@ func tick(input: int, pos: Vector2i, facing: int) -> void:
 	if _frame % SEND_EVERY == 0 and (is_host or my_id >= 0):
 		_send_state()
 	_watch()
+
+
+## A tick with nothing pressed, standing where the player last was: the
+## dungeon scene keeps the room's link alive with it.
+func idle_tick() -> void:
+	tick(0, _my_pos, _my_facing)
+
+
+## Lets go of everybody listening to this link (a scene that is going away);
+## the next scene connects its own.
+func release_listeners() -> void:
+	for sig in get_signal_list():
+		for c in get_signal_connection_list(sig.name):
+			c.signal.disconnect(c.callable)
 
 
 ## "start,x,y,facing,i:i:i": this player's last inputs and where it stands.
@@ -372,6 +453,15 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 		_to_all("U|%d|%s" % [id, text.substr(2)], id)
 	elif channel == "ctl" and text.begins_with("Y|"):
 		_set_mark(id, int(text.substr(2)))
+	elif channel == "ctl" and text.begins_with("S|"):
+		var f := text.split("|")
+		if f.size() >= 6:
+			_start_descent(id, {"theme": int(f[1]), "level": int(f[2]), "monster_level": int(f[3]),
+				"mode": int(f[4]), "daily": f[5] == "1"})
+	elif channel == "ctl" and text == "O":
+		_leave_descent(id)
+	elif channel == "inp" and text.begins_with("Q|"):
+		_relay_descent(id, text)
 	elif channel == "ctl" and text.begins_with("E|"):
 		if duelists.has(id):
 			_finish_duel(int(text.substr(2)))
@@ -391,6 +481,8 @@ func _guest_gets(channel: String, text: String) -> void:
 	if channel == "inp":
 		if text.begins_with("K|"):
 			duel_packet.emit(text.substr(2))
+		elif text.begins_with("Q|"):
+			descent_packet.emit(text.substr(2))
 		elif text.begins_with("V|"):
 			var v := text.split("|", true, 2)
 			if v.size() == 3:
@@ -419,6 +511,21 @@ func _guest_gets(channel: String, text: String) -> void:
 			if parts.size() >= 4 and dueling():
 				duelists = []
 				duel_ended.emit(int(parts[1]), [int(parts[2]), int(parts[3])])
+		"G":
+			var g := text.split("|")
+			if g.size() >= 7:
+				_note_descent({"seed": int(g[1]), "theme": int(g[2]), "level": int(g[3]),
+					"monster_level": int(g[4]), "mode": int(g[5]), "daily": false}, _ids_of(g[6]))
+		"F":
+			descent_refused.emit(parts[1] if parts.size() > 1 else "")
+		"O":
+			if parts.size() >= 3:
+				_note_left(int(parts[1]), int(parts[2]))
+		"N":
+			delving.clear()
+			if parts.size() > 1:
+				for id in _ids_of(parts[1]):
+					delving[id] = true
 		"W":
 			my_id = int(parts[1])
 			welcomed.emit()
@@ -495,6 +602,8 @@ func _hello(peer: String, code: String) -> void:
 	transport.send(peer, "ctl", "M|%d|%d" % [marks[0], marks[1]])
 	if dueling():
 		transport.send(peer, "ctl", "D|-1|%d|%d" % [duelists[0], duelists[1]])
+	if not delving.is_empty():
+		transport.send(peer, "ctl", "N|" + ",".join(PackedStringArray(delving.keys().map(str))))
 	_to_all("J|%d|%d|%d|0|%s" % [id, spawn.x, spawn.y, code], id)
 	remotes[id] = Remote.new(id, sheet, code, spawn, 0)
 	joined.emit(id)
@@ -526,6 +635,7 @@ func _drop(peer: String) -> void:
 	_remove(id)
 	_to_all("L|%d" % id)
 	_forget_in_duels(id)
+	_leave_descent(id)
 
 
 ## Host: player `id` stands ready on `mark` (-1 takes it back). Once both
@@ -592,6 +702,116 @@ func _to_watchers(side: int, packet: String) -> void:
 			transport.send(peer, "inp", "V|%d|%s" % [side, packet])
 	if not duelists.has(my_id):
 		duel_watch_packet.emit(side, packet)
+
+
+# --- Descents ---
+
+func _ids_of(text: String) -> Array[int]:
+	var out: Array[int] = []
+	for part in text.split(",", false):
+		out.append(int(part))
+	return out
+
+
+## Host: where player `id` stands (pixels), or none known.
+func _stands_in_hall(id: int) -> bool:
+	var at := _my_pos
+	if id != 0:
+		if not remotes.has(id):
+			return false
+		at = remotes[id].pos
+	return hall.has_point(at / CombatSim.UNITS_PER_PX)
+
+
+## Host: `requester` asks to go down. The party is everyone in the hall who
+## isn't down a dungeon already.
+func _start_descent(requester: int, setup: Dictionary) -> void:
+	var refusal := _refusal(requester, setup)
+	var ids: Array[int] = []
+	if refusal == "":
+		var everyone: Array[int] = []
+		if not dedicated:
+			everyone.append(0)
+		var others: Array = remotes.keys()
+		others.sort()
+		for id in others:
+			everyone.append(id)
+		for id in everyone:
+			if not delving.has(id) and _stands_in_hall(id):
+				ids.append(id)
+		if ids.size() > DungeonRun.MAX_PARTY:
+			refusal = "A dungeon takes %d adventurers at most: %d are standing in the hall." % [
+				DungeonRun.MAX_PARTY, ids.size()]
+	if refusal != "":
+		if requester == 0:
+			descent_refused.emit(refusal)
+		else:
+			var peer := _peer_of(requester)
+			if peer != "":
+				transport.send(peer, "ctl", "F|" + refusal)
+		return
+	setup.seed = DungeonRun.todays_seed() if setup.daily else DungeonRun.random_seed()
+	for id in ids:
+		_parties[id] = ids
+		_frames[id] = 0
+	_to_all("G|%d|%d|%d|%d|%d|%s" % [setup.seed, setup.theme, setup.level, setup.monster_level, setup.mode,
+		",".join(PackedStringArray(ids.map(str)))])
+	_note_descent(setup, ids)
+
+
+## Why the descent can't start, or "".
+func _refusal(requester: int, setup: Dictionary) -> String:
+	if delving.has(requester):
+		return "You are down a dungeon already."
+	if not _stands_in_hall(requester):
+		return "Stand in the gate hall to go down."
+	if setup.theme < 0 or setup.theme >= DungeonRun.THEMES.size() or setup.level < 1 or setup.level > 4:
+		return "The Gatekeeper doesn't know that dungeon."
+	if setup.monster_level < 1 or setup.monster_level > DungeonRun.max_level() or not setup.mode in DungeonRun.OPEN_MODES:
+		return "The Gatekeeper doesn't know that difficulty."
+	return ""
+
+
+func _note_descent(setup: Dictionary, ids: Array) -> void:
+	for id in ids:
+		delving[id] = true
+	descent_started.emit(setup, ids)
+
+
+## Host: a passing packet of a descent goes to the rest of the sender's party
+## (those still down there), and counts the frames the sender has sent.
+func _relay_descent(from: int, text: String) -> void:
+	if not _parties.has(from) or not delving.has(from):
+		return
+	var parts := text.split(";")
+	if parts.size() >= 7:
+		_frames[from] = maxi(_frames.get(from, 0),
+			int(parts[1]) + (0 if parts[6] == "" else parts[6].count(",") + 1))
+	for id in _parties[from]:
+		if id == from or not delving.has(id):
+			continue
+		if id == 0:
+			descent_packet.emit(text.substr(2))
+		else:
+			var peer := _peer_of(id)
+			if peer != "":
+				transport.send(peer, "inp", text)
+
+
+## Host: player `id` is out of the dungeon (left, or gone).
+func _leave_descent(id: int) -> void:
+	if not delving.has(id):
+		return
+	var last: int = _frames.get(id, 0)
+	_parties.erase(id)
+	_frames.erase(id)
+	_to_all("O|%d|%d" % [id, last])
+	_note_left(id, last)
+
+
+func _note_left(id: int, last: int) -> void:
+	delving.erase(id)
+	descent_left.emit(id, last)
 
 
 ## Host: to every guest (but `except`, a player id).

@@ -2,7 +2,7 @@
 
 How a character earns levels (1 to 30) in a dungeon. **Decided 2026-10-25** with the user; every number is a baseline in `data/xp_config.tres` (`XpConfig`), expected to be tuned. The rules are `scripts/sim/xp_rules.gd` (integer math, no engine); the sim only reports kills. Test: `tests/test_xp.gd`.
 
-The Gatekeeper's menu picks the two levels below and a solo run plays ([dungeons.md](dungeons.md#playing-a-dungeon-built-2026-10-25-solo)). **Built 2026-10-25**: kills give XP as they happen (`DungeonRunner`), the end chest gives its XP, both are added to the character at the end (`CharacterSheet.gain_xp`), the "Level up" pages open after the run when levels were earned (see below) and the Glossary explains it (Dungeons, experience and chests). Arena XP is built too (below). Not built: difficulty modes other than Easy, Online co-op.
+The Gatekeeper's menu picks the two levels below and a solo run plays ([dungeons.md](dungeons.md#playing-a-dungeon-built-2026-10-25-solo)). **Built 2026-10-25**: kills give XP as they happen (`DungeonRunner`), the end chest gives its XP, both are added to the character at the end (`CharacterSheet.gain_xp`), the "Level up" pages open after the run when levels were earned (see below) and the Glossary explains it (Dungeons, experience and chests). Arena XP is built too (below). Co-op descents in Online mode play it too (everyone's game counts the same kills, so the split is the same; each player's chest is their own). Not built: difficulty modes other than Easy.
 
 ## Two dials for a dungeon
 - **Dungeon level** (1 to 4 in the Crypt): the layout and **which ranks appear** (see [dungeons.md](dungeons.md)). It also sets the loot odds ([loot-drops.md](loot-drops.md)) and the chest's XP.

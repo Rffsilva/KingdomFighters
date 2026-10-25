@@ -8,6 +8,9 @@ extends "res://scripts/game/courtyard.gd"
 ## On the dueling ground a player stands on a mark and presses Use to be
 ## ready; when both marks have a player they fight a real match (Duel) while
 ## the others can watch from the stands (DuelWatcher). Esc gives a duel up.
+## At the Gatekeeper a player asks the host to go down: everyone standing in
+## the gate hall goes into the dungeon together (OnlineDescent, played in the
+## dungeon scene, which hands the room back when the party is done).
 ## Needs `link` (a WorldLink that is open) before it is added to the tree.
 
 const ONLINE := "res://scenes/online.tscn"
@@ -33,6 +36,12 @@ var kingdom := {}
 var slot := -1
 var invite_maker := Callable()
 var _copied_ticks := 0
+## The room comes back from a dungeon (OnlineMode.resume).
+var resumed := false
+## The room's link goes on to the dungeon scene: don't close it.
+var _handing_off := false
+## Changes scene; tests swap it to stay on the courtyard.
+var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 ## The chest was open when the duel began: it closes when the duel ends.
 var _chest_was_open := false
 
@@ -51,7 +60,14 @@ func _ready() -> void:
 	link.duel_packet.connect(func(packet: String): if duel: duel.receive(packet, Time.get_ticks_msec()))
 	link.duel_watch_packet.connect(func(side: int, packet: String): if watcher: watcher.receive(side, packet))
 	link.spawn = LAYOUT.spawn * CombatSim.UNITS_PER_PX
+	link.hall = LAYOUT.hall
+	link.descent_started.connect(_on_descent_started)
+	link.descent_refused.connect(_say)
 	_build_invite_ui()
+	if resumed:
+		link.update_sheet(character)
+		if character.levels_to_pick() > 0:
+			_say("Level up! The Trainer in your own castle (Kingdom mode) picks your new level.")
 
 
 func start(at := &"") -> void:
@@ -117,16 +133,31 @@ func staging_party() -> Array[Dictionary]:
 	var out := super.staging_party()
 	for id in link.remotes:
 		var f := world.fighter_of(id)
-		if f and LAYOUT.in_hall(f.pos / CombatSim.UNITS_PER_PX):
+		if f and not link.is_delving(id) and LAYOUT.in_hall(f.pos / CombatSim.UNITS_PER_PX):
 			out.append({"name": link.remotes[id].sheet.name, "level": link.remotes[id].sheet.level,
 				"archetype": link.remotes[id].sheet.archetype})
 	return out
 
 
-## A descent takes the whole party into a dungeon of its own, which the room
-## can't follow yet: Online mode only shows who is in the hall.
-func descent_blocked() -> String:
-	return "Going down together is coming next. For now the hall shows who is gathered; descend from Kingdom mode."
+## The party in the hall goes down together once someone asks the Gatekeeper:
+## the host takes whoever stands in the hall and starts the dungeon for them.
+func _on_descend(run: DungeonRun) -> void:
+	_on_gate_closed()
+	_say("The Gatekeeper opens the gate...")
+	link.request_descent(DungeonRun.THEMES.find(run.theme), run.level, run.monster_level, run.mode, gate.daily)
+
+
+## The host started a descent: the ones in the party go down (the dungeon
+## scene takes the room's link over), the rest see who left.
+func _on_descent_started(setup: Dictionary, ids: Array) -> void:
+	if not ids.has(link.my_id) or duel:
+		return
+	var back := {"code": room_code, "account": account_room, "kingdom": kingdom,
+		"slot": CharactersScreen.courtyard_slot}
+	DungeonRun.current = OnlineDescent.new(link, setup, ids, back).run
+	_handing_off = true
+	get_tree().paused = false
+	open_scene.call(DUNGEON)
 
 
 ## The Arena is a Kingdom mode place for now: its duel is a solo sim.
@@ -393,7 +424,7 @@ func _leave() -> void:
 
 
 func _exit_tree() -> void:
-	if link:
+	if link and not _handing_off:
 		link.close()
 
 
@@ -418,7 +449,8 @@ func _draw_overlay() -> void:
 	for id in link.remotes:
 		var f := world.fighter_of(id)
 		if f:
-			_name_tag(f, link.remotes[id].sheet.name, STYLE.bone)
+			_name_tag(f, link.remotes[id].sheet.name + (" (down the dungeon)" if link.is_delving(id) else ""),
+				STYLE.bone)
 	var y := 150.0
 	_overlay.draw_string(_title_font, Vector2(1010, y), "Server %s" % room_code, HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
 		STYLE.grace)
@@ -435,7 +467,7 @@ func _player_names() -> Array[String]:
 	var out: Array[String] = ["%s (you)  Lv %d" % [character.name, character.level]]
 	for id in link.remotes:
 		var s: CharacterSheet = link.remotes[id].sheet
-		out.append("%s  Lv %d" % [s.name, s.level])
+		out.append("%s  Lv %d%s" % [s.name, s.level, "  (down)" if link.is_delving(id) else ""])
 	return out
 
 

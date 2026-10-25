@@ -49,4 +49,4 @@ Training Room, Esc menu, Dummy tab: pick the Goblin race and the unit **Boss: Wa
 
 ## Not built yet
 
-The boss room's reward (the end chest and a boss-only drop), bombs that can be hit back, Online co-op for boss fights. See [../todo.md](../todo.md).
+The boss room's reward (the end chest and a boss-only drop), bombs that can be hit back, (Online co-op for boss fights works since the co-op descents: bosses are in the shared game.) See [../todo.md](../todo.md).
