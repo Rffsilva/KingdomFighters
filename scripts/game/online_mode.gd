@@ -24,6 +24,8 @@ static var pending_code := ""
 ## screen opens (from ?access= and ?join=).
 static var pending_access := ""
 static var pending_join := ""
+## The link of an email confirmation (?confirm=).
+static var pending_confirm := ""
 ## Why the last room ended, shown once on the next visit.
 static var notice := ""
 ## Set when a Kingdom's room was lost to the connection (a server restart, a
@@ -70,6 +72,10 @@ var _kingdom := {}
 var _enter_button: Button
 ## Shown when the roster is empty.
 var _no_characters: Label
+## Opens the character creator while a slot is free.
+var _create_button: Button
+var _creator: CharacterCreator
+var _root: Control
 ## Going back into a Kingdom after the connection dropped (see `rejoin`).
 var _rejoining := false
 ## The room came back from a dungeon (see `resume`).
@@ -103,9 +109,10 @@ func _ready() -> void:
 		if not rejoin.is_empty() and _start_rejoin():
 			return
 		rejoin = {}
-		_kingdoms.start(pending_access, pending_join)
+		_kingdoms.start(pending_access, pending_join, pending_confirm)
 		pending_access = ""
 		pending_join = ""
+		pending_confirm = ""
 		_show(Screen.KINGDOMS)
 		return
 	if pending_code != "":
@@ -128,6 +135,7 @@ func _build_ui() -> void:
 	root.theme = UiTheme.build(STYLE)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(root)
+	_root = root
 	var backdrop := ColorRect.new()
 	backdrop.color = STYLE.void_color
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -145,7 +153,8 @@ func _build_ui() -> void:
 		start.add_child(b)
 		_slot_buttons.append(b)
 		_button_slots.append(k)
-	_no_characters = _label(start, "You have no characters yet. Create one in Kingdom first.")
+	_no_characters = _label(start, "You have no characters yet. Make one now.")
+	_create_button = _button(start, "Create a character", _open_creator)
 	if _accounts:
 		_enter_button = _button(start, "Enter the Kingdom", _enter_kingdom)
 		_button(start, "Back", func(): _show(Screen.KINGDOMS))
@@ -257,11 +266,51 @@ func _refresh() -> void:
 		any = true
 		_slot_buttons[k].text = "%s%s  (level %d)" % ["> " if _button_slots[k] == slot else "", c.name, c.level]
 	_no_characters.visible = not any
+	_create_button.visible = _free_slot() >= 0
 	if _accounts:
 		_enter_button.disabled = slot < 0
 		return
 	_host_button.disabled = slot < 0
 	_join_button.disabled = slot < 0
+
+
+## The first empty character slot, or -1.
+func _free_slot() -> int:
+	for k in _roster.slots.size():
+		if _roster.slots[k] == null:
+			return k
+	return -1
+
+
+## The character creator for a new character, in the first free slot.
+func _open_creator() -> void:
+	var free := _free_slot()
+	if free < 0 or _creator:
+		return
+	for key in _panels:
+		_panels[key].visible = false
+	_creator = CharacterCreator.new()
+	_root.add_child(_creator)
+	_creator.begin(null, "Fighter %d" % (free + 1), _rules())
+	_creator.cancelled.connect(_close_creator)
+	_creator.finished.connect(func(archetype: ArchetypeData, look: Appearance, given: String):
+		var c := CharacterSheet.new()
+		if archetype:
+			c.start_as(archetype)
+		c.name = given if given != "" else "Fighter %d" % (free + 1)
+		c.appearance = look
+		_roster.slots[free] = c
+		_roster.save()
+		slot = free
+		_close_creator())
+
+
+func _close_creator() -> void:
+	if _creator:
+		_root.remove_child(_creator)
+		_creator.queue_free()
+		_creator = null
+	_show(Screen.START)
 
 
 # --- Joining and hosting ---
@@ -463,7 +512,7 @@ func _enter(code: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _inside and event.is_action_pressed("ui_cancel"):
+	if not _inside and not _creator and event.is_action_pressed("ui_cancel"):
 		if screen == Screen.WAITING:
 			_cancel()
 		elif screen == Screen.START and _accounts:

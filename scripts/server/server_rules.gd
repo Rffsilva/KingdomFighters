@@ -45,3 +45,17 @@ extends Resource
 ## asked for after this many seconds.
 @export var reset_minutes := 30
 @export var reset_resend_seconds := 120
+## The address of the game's web page: the confirmation mail's link goes there.
+@export var web_url := "https://rffsilva.github.io/KingdomFighters/"
+## Hours a confirmation code works.
+@export var confirm_hours := 72
+## The vault check (AccountVault.limit): the XP and gold a device's save may add
+## beyond what the server granted. Each account holds an allowance that starts
+## at `start` (room for characters and gold made offline before the account),
+## refills `per_minute` up to `cap`, and a save spends it. Proposed numbers.
+@export var allow_xp_start := 200000
+@export var allow_xp_cap := 30000
+@export var allow_xp_per_minute := 200
+@export var allow_gold_start := 100000
+@export var allow_gold_cap := 20000
+@export var allow_gold_per_minute := 100

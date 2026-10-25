@@ -357,6 +357,34 @@ func _test_recovery(s: ServerState, bob: Dictionary) -> void:
 	var late: String = mail.sent[1].body.get_slice("code is ", 1).get_slice("\n", 0)
 	_now += RULES.reset_minutes * 60 + 1
 	_check(_ask(s, {"op": "reset", "email": "dan@x.com", "code": late, "password": "too late now"}).error == "bad_recovery", "a code expires")
+	_test_confirmation(s, mail)
+
+
+## Email confirmation by a mailed link.
+func _test_confirmation(s: ServerState, mail: FakeMailer) -> void:
+	var boot := _access(s, _ask(s, {"op": "login", "email": "ann@x.com", "password": "longpassword"}).token)
+	var before := mail.sent.size()
+	var eve := _register(s, "eve@x.com", "Eve", boot)
+	_check(mail.sent.size() == before + 1 and mail.sent[before].to == "eve@x.com", "a new account is mailed a confirmation link")
+	_check(eve.account.confirmed == false and eve.account.mail == true, "and starts unconfirmed, with mail available")
+	var body: String = mail.sent[before].body
+	var link := body.get_slice("?confirm=", 1).get_slice("\n", 0)
+	_check(link.begins_with("%d-" % eve.account.id) and link.length() == str(eve.account.id).length() + 9, "the link carries the account and an 8 letter code")
+	_check(_ask(s, {"op": "confirm", "link": "%d-ZZZZZZZZ" % eve.account.id}).error == "bad_confirmation", "a wrong code fails")
+	_check(_ask(s, {"op": "confirm", "link": "nonsense"}).error == "bad_confirmation", "so does nonsense")
+	_check(_ask(s, {"op": "confirm", "link": link.to_lower()}).ok, "the link confirms the email")
+	_check(_ask(s, {"op": "login", "email": "eve@x.com", "password": "longpassword"}).account.confirmed, "and the account says so")
+	_check(_ask(s, {"op": "confirm", "link": link}).error == "bad_confirmation", "a link works once")
+	_check(_ask(s, {"op": "send_confirmation", "token": eve.token}).ok and mail.sent.size() == before + 1, "a confirmed account is not mailed again")
+	# A second account asks for the mail again, and the link expires.
+	var fay := _register(s, "fay@x.com", "Fay", _access(s, _ask(s, {"op": "login", "email": "ann@x.com", "password": "longpassword"}).token))
+	var count := mail.sent.size()
+	_check(_ask(s, {"op": "send_confirmation", "token": fay.token}).ok and mail.sent.size() == count, "asking at once sends no second mail")
+	_now += 130
+	_check(_ask(s, {"op": "send_confirmation", "token": fay.token}).ok and mail.sent.size() == count + 1, "after a while it does")
+	var late: String = mail.sent[count].body.get_slice("?confirm=", 1).get_slice("\n", 0)
+	_now += RULES.confirm_hours * 3600 + 1
+	_check(_ask(s, {"op": "confirm", "link": late}).error == "bad_confirmation", "a link expires")
 
 
 func _test_saving() -> void:

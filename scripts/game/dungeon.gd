@@ -198,7 +198,7 @@ func _physics_process(_delta: float) -> void:
 		sim.step([bindings.sim_input(state)] as Array[SimInput])
 		view.on_step(sim.events)
 	minimap.explore(_player_tile())
-	_read_events()
+	_read_events(runner.events)
 	view.center_on(sim.fighters[_followed()].pos, CAMERA_FOLLOW)
 	if message_ticks > 0:
 		message_ticks -= 1
@@ -226,6 +226,11 @@ func _online_tick(state: Dictionary) -> bool:
 		_finish("lost")
 	if advanced:
 		view.on_step(sim.events)
+	# What a rollback's replay made that the first play of its frame didn't.
+	if not online.session.late_events.is_empty():
+		view.play_late(online.session.late_events)
+		_read_events(online.session.late_events)
+		online.session.late_events.clear()
 	return true
 
 
@@ -246,8 +251,8 @@ func _on_link_ended(reason: String) -> void:
 	open_scene.call(ONLINE)
 
 
-func _read_events() -> void:
-	for e in runner.events:
+func _read_events(events: Array[Dictionary]) -> void:
+	for e in events:
 		match e.type:
 			&"room_locked":
 				_say("The doors shut behind you.")
