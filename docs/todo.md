@@ -25,7 +25,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Phases 0, 1 and 2** (built 2026-10-25): the load check, the Online rooms on the server, email and password accounts made with access invites, Kingdoms with admins, players and their own invite codes, recovery by key or mailed code, the Online page.
 - [ ] **Going live**: the server is deployed and the game uses it by default (2026-10-25); left for Ricardo: open the bootstrap access link in the Fly logs to make the owner account (and save the recovery key), then make access links for friends; optionally a Brevo account for the mailed reset code (`fly secrets set BREVO_API_KEY=... MAIL_FROM=...`). (added 2026-10-25)
   **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
-- [ ] **Account pages' leftovers**: change password from a page, the owner enabling an account or handing over ownership, per-address sign-in limits, email confirmation. (added 2026-10-25)
+- [ ] **Account pages' leftovers**: per-address sign-in limits, email confirmation (the change password page, and the owner's Enable and Make owner, are built 2026-10-25). (added 2026-10-25)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Phases 3 to 6**: the authoritative courtyard sim, characters and the chest held by the server, dungeon runs on the server (dormant enemies), backups and regions. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** Going live
