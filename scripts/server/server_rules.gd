@@ -45,3 +45,7 @@ extends Resource
 ## asked for after this many seconds.
 @export var reset_minutes := 30
 @export var reset_resend_seconds := 120
+## The address of the game's web page: the confirmation mail's link goes there.
+@export var web_url := "https://rffsilva.github.io/KingdomFighters/"
+## Hours a confirmation code works.
+@export var confirm_hours := 72

@@ -82,7 +82,13 @@ func _physics_process(_delta: float) -> void:
 
 ## Starts the pages. `access` and `join` come from the page's address: an
 ## access link's token (to make an account) and a Kingdom's invite code.
-func start(access := "", join := "") -> void:
+func start(access := "", join := "", confirm := "") -> void:
+	if confirm != "":
+		_busy("Confirming your email...")
+		_request({"op": "confirm", "link": confirm}, func(a: Dictionary):
+			notice = "Your email is confirmed." if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+			start(access, join))
+		return
 	_access = access
 	_join = join
 	token = AccountSession.saved_token(server_url, session_path)
@@ -502,10 +508,20 @@ func _list_page(kingdoms: Array) -> void:
 	_button("Join a Kingdom", _join_typed)
 	if account.get("owner", false):
 		_button("Access to the test (owner)", _show_access)
+	if account.get("mail", false) and not account.get("confirmed", true):
+		_button("Confirm my email", _send_confirmation)
 	_button("Change my password", _show_password)
 	_button("Sign out", _sign_out)
 	_button("Back", func(): closed.emit())
 	_focus_first()
+
+
+## Mails the link that confirms the account's email.
+func _send_confirmation() -> void:
+	_busy("Sending the mail...")
+	_request({"op": "send_confirmation"}, func(a: Dictionary):
+		notice = "Check your email for the confirmation link." if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+		_show_list())
 
 
 func _join_typed() -> void:
