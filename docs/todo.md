@@ -93,9 +93,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** L · **Waiting for:** nothing
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The other themes
-- [ ] **Enemy arrows and friendly fire**: the sim has no teams, so a soldier's arrow may hit another soldier in its way (not checked). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
-  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** should arrows from soldiers pass through other soldiers (no friendly fire) or stop at the first body? Recommended: pass through, so archers behind melee soldiers stay a threat but a pack doesn't shoot itself.
+- [ ] **Enemy arrows and friendly fire**: soldiers' arrows pass through other soldiers (decided 2026-10-25, Ricardo), so archers behind melee soldiers stay a threat and a pack never shoots itself. To do: make a projectile skip its own team's fighters (`FighterStats.team`), with a test. (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Archers per pack**: keep Scrap Bow Grunts to about 1 in 3 or 4 of a pack so arrows stay readable (a rule for the spawner's rank and weapon weights). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
   **Status:** blocked · **Size:** S · **Waiting for:** Playing a dungeon, the rest
 - [ ] **Soldier weapons for the other races** and a second goblin look (soldier gear exists for the goblins only; human soldiers keep the dummy's invisible weapon). (added 2026-10-25, soldier gear thread)
