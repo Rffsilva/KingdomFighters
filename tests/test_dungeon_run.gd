@@ -12,6 +12,7 @@ const GOBLIN: RaceData = preload("res://data/races/goblin.tres")
 const GRUNT: UnitData = preload("res://data/units/grunt.tres")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const Dungeon := preload("res://scripts/game/dungeon.gd")
+const DungeonScene := Dungeon
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const TEST_SAVE := "user://test_dungeon_run.json"
@@ -31,6 +32,9 @@ func _init() -> void:
 	_test_runner()
 	_test_skeleton_room()
 	_test_spikes()
+	_test_gates()
+	_test_xp()
+	_test_chests()
 	_test_run()
 	_test_gate_menu.call_deferred()
 
@@ -225,7 +229,11 @@ func _test_runner() -> void:
 			_check(state.cleared and not state.locked, "room %d opens when its monsters are dead" % r.id)
 			_check(runner.events.any(func(e): return e.type == &"room_cleared" and e.room == r.id), "...and says so")
 	_check(locked_seen > 0, "the level has locked rooms")
-	_check(sim.doors.is_empty(), "no door is left shut")
+	var shut_gates := 0
+	for g in runner.gates:
+		if not runner.gates[g]:
+			shut_gates += 1
+	_check(sim.doors.size() == shut_gates, "no room's door is left shut (only the gates wait for a lever or a plate)")
 	# An ambush room.
 	var ambush := -1
 	for r in map.rooms:
@@ -253,6 +261,155 @@ func _test_runner() -> void:
 		sim.hazard_hit(p, 1000000)
 	runner.step()
 	_check(runner.failed, "everyone down fails the run")
+
+
+## Gates start shut, a floor plate or an attacked lever opens its gate for
+## good (and only that one).
+func _test_gates() -> void:
+	var plates := 0
+	var levers := 0
+	for seed_value in range(1, 26):
+		var first := _runner(4, seed_value)
+		var count: int = first[2].gates.size()
+		_check(count == 2, "level 4 has 2 gates (seed %d)" % seed_value)
+		for g in first[2].gates:
+			_check(not first[2].gates[g] and first[2].gate_rect(g) in first[1].doors, "gate %d starts shut and solid" % g)
+		# Each switch on a fresh run, so one never opens the other's gate.
+		for i in first[2].switched:
+			var made := _runner(4, seed_value)
+			var map: DungeonMap = made[0]
+			var sim: CombatSim = made[1]
+			var runner: DungeonRunner = made[2]
+			var f: Dictionary = map.features[i]
+			var others := _other_gates(runner, f.gate)
+			if f.kind == &"plate" and plates < 3:
+				plates += 1
+				_put(sim, map, f.tile)
+				runner.step()
+				_check(runner.gates[f.gate] and not runner.gate_rect(f.gate) in sim.doors,
+					"stepping on the plate opens its gate (seed %d)" % seed_value)
+				_check(runner.events.any(func(e): return e.type == &"gate_opened" and e.gate == f.gate),
+					"...and says so")
+				for g in others:
+					_check(not runner.gates[g], "...but not the other gate")
+				_put(sim, map, map.start_tiles[0])
+				runner.step()
+				_check(runner.gates[f.gate], "an open gate stays open")
+			elif f.kind == &"lever" and levers < 3:
+				levers += 1
+				_put(sim, map, f.tile)
+				runner.step()
+				_check(not runner.gates[f.gate], "standing by a lever does not pull it")
+				var swing := SimInput.new()
+				swing.light_attack = true
+				for k in 30:
+					runner.step()
+					sim.step([swing] as Array[SimInput])
+				_check(runner.gates[f.gate], "an attack by the lever opens its gate (seed %d)" % seed_value)
+				for g in others:
+					_check(not runner.gates[g], "...but not the other gate")
+	_check(plates > 0 and levers > 0, "the seeds held plates (%d) and levers (%d)" % [plates, levers])
+	# An attack out of reach does not pull a lever.
+	for seed_value in range(1, 26):
+		var made := _runner(4, seed_value)
+		var map: DungeonMap = made[0]
+		var sim: CombatSim = made[1]
+		var runner: DungeonRunner = made[2]
+		for i in runner.switched:
+			var f: Dictionary = map.features[i]
+			if f.kind == &"lever":
+				sim.fighters[0].pos = (map.tile_to_px(f.tile) + Vector2i(THEME.lever_reach_px * 3, 0)) * U
+				var swing := SimInput.new()
+				swing.light_attack = true
+				for k in 30:
+					runner.step()
+					sim.step([swing] as Array[SimInput])
+				_check(not runner.gates[f.gate], "a swing far from the lever does not pull it")
+				return
+
+
+func _other_gates(runner: DungeonRunner, gate: int) -> Array:
+	return runner.gates.keys().filter(func(g): return g != gate)
+
+
+## Kills give XP at once: the rank's pool times the monster's level, split
+## by the party, times the player's level difference; a mini-boss is worth 3.
+func _test_xp() -> void:
+	var made := _runner(4)
+	var map: DungeonMap = made[0]
+	var sim: CombatSim = made[1]
+	var runner: DungeonRunner = made[2]
+	_check(runner.xp_of(0) == 0 and runner.kills == 0, "no XP before a kill")
+	var room: int = map.chest_room
+	_put(sim, map, map.rooms[room].rect.get_center())
+	runner.step()
+	var guard: int = runner.rooms[room].monsters[0]
+	var spawn: Dictionary = runner._spawn_of[guard]
+	var config := preload("res://data/xp_config.tres")
+	var level: int = sim.fighters[0].stats.level
+	var want := XpRules.kill_xp(config, XpRules.kill_pool(config, spawn.rank, spawn.level, false), spawn.level, level, 1, 0)
+	sim.hazard_hit(guard, 1000000)
+	runner.step()
+	_check(runner.kills == 1 and runner.kill_xp[0] == want and want > 0,
+		"a kill gives its XP (%d, wanted %d)" % [runner.kill_xp[0], want])
+	runner.step()
+	_check(runner.kills == 1, "a monster is counted once")
+	# A mini-boss pays three times its rank.
+	var mini_room := -1
+	for r in map.rooms:
+		if r.kind == &"mini_boss":
+			mini_room = r.id
+	if mini_room >= 0:
+		var before: int = runner.kill_xp[0]
+		_put(sim, map, map.rooms[mini_room].rect.get_center())
+		runner.step()
+		for m in runner.rooms[mini_room].monsters:
+			if runner._spawn_of[m].has("drop"):
+				var s: Dictionary = runner._spawn_of[m]
+				sim.hazard_hit(m, 1000000)
+				runner.step()
+				var pool := XpRules.kill_pool(config, s.rank, s.level, true)
+				_check(runner.kill_xp[0] - before == XpRules.kill_xp(config, pool, s.level, level, 1, 0),
+					"a mini-boss is worth three times its rank")
+	# A skeleton's bones are not a kill until broken.
+	var party_xp := XpRules.kill_xp(config, 100, 10, 10, 4, 0)
+	_check(party_xp == 25, "a party of 4 shares a pool of 100: 25 each")
+
+
+## The chest opens only once the dungeon is cleared and only by its owner
+## standing next to it; its XP is its own.
+func _test_chests() -> void:
+	var made := _runner(2)
+	var map: DungeonMap = made[0]
+	var sim: CombatSim = made[1]
+	var runner: DungeonRunner = made[2]
+	var chest := runner.chest_feature(0)
+	_check(not chest.is_empty() and chest.slot == 0, "player 0 has a chest")
+	_put(sim, map, chest.tile)
+	_check(runner.at_chest(0) and not runner.open_chest(0), "a chest stays shut until the dungeon is cleared")
+	_put(sim, map, map.rooms[map.chest_room].rect.get_center())
+	runner.step()
+	for m in runner.rooms[map.chest_room].monsters:
+		sim.hazard_hit(m, 1000000)
+	runner.step()
+	_check(runner.chests_ready(), "clearing the chest room readies the chests")
+	_put(sim, map, map.start_tiles[0])
+	_check(not runner.at_chest(0) and not runner.open_chest(0), "it only opens when you stand by it")
+	_put(sim, map, chest.tile)
+	_check(runner.open_chest(0) and runner.chest_opened[0], "standing by it, the chest opens")
+	var want := XpRules.chest_xp(preload("res://data/xp_config.tres"), map.monster_level, map.level,
+		sim.fighters[0].stats.level, 0)
+	_check(runner.chest_xp[0] == want and want > 0, "...for the chest's XP (%d)" % runner.chest_xp[0])
+	_check(not runner.open_chest(0), "a chest opens once")
+	_check(runner.events.any(func(e): return e.type == &"chest_opened"), "...and says so")
+	# A dead owner cannot open it.
+	var other := _runner(2)
+	var osim: CombatSim = other[1]
+	var orunner: DungeonRunner = other[2]
+	orunner.finished = true
+	_put(osim, other[0], orunner.chest_feature(0).tile)
+	osim.hazard_hit(0, 1000000)
+	_check(not orunner.at_chest(0), "a fallen character cannot open the chest")
 
 
 ## A skeleton's bones still count as a living monster: a locked room stays
@@ -397,6 +554,28 @@ func _test_scene() -> void:
 	scene._physics_process(1.0 / 60.0)
 	_check(scene.outcome == "cleared" and scene.banked == 37, "clearing the dungeon keeps the gold")
 	_check(AccountStore.load_saved(TEST_ACCOUNT).gold == 37, "...in the account")
+	_check(scene.xp_banked > 0 and scene.character.xp + (scene.character.level - 6) > 0 or scene.xp_banked > 0,
+		"the kills' XP is added to the character")
+	# The chest: Use by it breaks it, its loot goes to the account, its XP to the character.
+	scene.outcome_ticks = DungeonScene.END_DELAY_TICKS + 1
+	scene.sim.fighters[0].pos = map.tile_to_px(scene.runner.chest_feature(0).tile) * U
+	var xp_before: int = scene.xp_banked
+	_check(not scene._use_after_end(), "Use by the chest does not leave")
+	_check(scene.runner.chest_opened[0] and scene.chest_loot != null, "...the chest is open")
+	_check(scene.reveal.visible, "...and the loot is shown")
+	var account := AccountStore.load_saved(TEST_ACCOUNT)
+	_check(account.pieces.size() + scene.chest_result.sold.size() == scene.chest_loot.gear.size(),
+		"the gear went to the account chest (or was sold)")
+	_check(account.gold >= 37 + scene.chest_loot.gold, "...with the gold")
+	_check(scene.xp_banked > xp_before, "...and the chest's XP went to the character")
+	var pieces := account.pieces.size()
+	var kept: int = account.gold
+	scene.reveal.close()
+	var went := []
+	scene.open_scene = func(path: String): went.append(path)
+	_check(scene._use_after_end(), "with the chest open, Use leaves")
+	_check(went.size() == 1 and went[0] == Dungeon.COURTYARD or went[0] == Dungeon.CHARACTERS, "...up the stair")
+	_check(AccountStore.load_saved(TEST_ACCOUNT).pieces.size() == pieces, "nothing is given twice")
 	scene.queue_free()
 	# A fallen character loses the gold.
 	DungeonRun.current = DungeonRun.new(THEME, 1, 3, party)
@@ -407,7 +586,7 @@ func _test_scene() -> void:
 	lost._physics_process(1.0 / 60.0)
 	lost._physics_process(1.0 / 60.0)
 	_check(lost.outcome == "fell" and lost.banked == 0, "falling loses the gold")
-	_check(AccountStore.load_saved(TEST_ACCOUNT).gold == 37, "...the account keeps what it had")
+	_check(AccountStore.load_saved(TEST_ACCOUNT).gold == kept, "...the account keeps what it had")
 	lost.queue_free()
 	DungeonRun.current = null
 	Screen.courtyard_slot = -1

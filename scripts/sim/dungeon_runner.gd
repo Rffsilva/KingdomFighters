@@ -6,7 +6,10 @@ extends RefCounted
 ## doors behind the players until its monsters are dead. Call `step()` once a
 ## tick before CombatSim.step. Integer math only, like the sim.
 ##
-## Not built yet: gates (levers, floor plates) and the chests.
+## Gates stay shut until a lever (attacked) or a floor plate (stepped on) in
+## a room before them opens them for good. Kills are turned into XP as they
+## happen (docs/design/experience.md) and each player's chest opens once the
+## chest room is cleared.
 
 const PLAYER_TEAM := 1
 const MONSTER_TEAM := 2
@@ -18,6 +21,7 @@ const RACES_DIR := "res://data/races/%s.tres"
 const BOSS_STAND_IN := &"elite"
 ## A shut door waits while a player stands this close (pixels) to it.
 const DOOR_CLEAR_PX := 56
+const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 
 var map: DungeonMap
 var theme: DungeonTheme
@@ -33,6 +37,22 @@ var events: Array[Dictionary] = []
 var finished := false
 ## Every player is down.
 var failed := false
+## Gate feature index -> whether it has been opened, and lever or plate
+## feature index -> whether it was used.
+var gates := {}
+var switched := {}
+## The XP each player (same order as `players`) has earned so far: their share
+## of the kills, and the chest's once opened. The mode picks the XpConfig's
+## percent (0 Easy, 1 Medium, 2 Hardcore).
+var kill_xp: Array[int] = []
+var chest_xp: Array[int] = []
+var mode := 0
+## Per player: whether their chest was opened.
+var chest_opened: Array[bool] = []
+## The kills so far, for tests and the end screen.
+var kills := 0
+var _spawn_of := {}
+var _counted := {}
 var _spikes: Array[Dictionary] = []
 ## Player fighter -> the tick spikes last hurt it.
 var _spiked_at := {}
@@ -54,11 +74,20 @@ func _init(dungeon: DungeonMap, dungeon_theme: DungeonTheme, game_sim: CombatSim
 	for i in map.spawns.size():
 		if map.spawns[i].trigger == &"idle":
 			_spawn(i)
-	for f in map.features:
+	for i in map.features.size():
+		var f: Dictionary = map.features[i]
 		if f.kind == &"spikes":
 			_spikes.append(f)
+		elif f.kind == &"gate":
+			gates[i] = false
+		elif f.kind == &"lever" or f.kind == &"plate":
+			switched[i] = false
 	for i in players.size():
 		sim.fighters[players[i]].stats.team = PLAYER_TEAM
+		kill_xp.append(0)
+		chest_xp.append(0)
+		chest_opened.append(false)
+	_sync_doors()
 
 
 ## The monsters of spawn `index` come into the room, asleep until it is entered.
@@ -70,6 +99,7 @@ func _spawn(index: int) -> void:
 	var fighter := sim.add_fighter(stats, map.tile_to_px(s.tile), Facing.from_offset(toward.x, toward.y))
 	sim.fighters[fighter].dormant = true
 	rooms[s.room].monsters.append(fighter)
+	_spawn_of[fighter] = s
 
 
 ## The stats of a dungeon monster: a soldier of the theme's race in its unit
@@ -142,17 +172,123 @@ func step() -> void:
 			var alive := _living_monsters(i)
 			if map.rooms[i].locked and not state.locked and alive > 0 and not _player_at_door(i):
 				state.locked = true
-				sim.doors.append_array(state.doors)
 				events.append({"type": "room_locked", "room": i})
 			if alive == 0:
 				state.cleared = true
 				if state.locked:
 					state.locked = false
-					for d in state.doors:
-						sim.doors.erase(d)
 					events.append({"type": "room_cleared", "room": i})
 	finished = rooms[map.chest_room].cleared
+	_count_kills()
+	_use_switches()
+	_sync_doors()
 	_hurt_by_spikes()
+
+
+## The sim's shut doors: the locked rooms' and the gates not opened yet.
+func _sync_doors() -> void:
+	var shut: Array[Rect2i] = []
+	for state in rooms:
+		if state.locked:
+			shut.append_array(state.doors)
+	for g in gates:
+		if not gates[g]:
+			shut.append(gate_rect(g))
+	if shut != sim.doors:
+		sim.doors.assign(shut)
+
+
+## The pixel rectangle of gate feature `index`.
+func gate_rect(index: int) -> Rect2i:
+	return map.rect_to_px(map.features[index].rect)
+
+
+## A plate under a living player, or a lever a living player's attack reaches,
+## opens its gate for good.
+func _use_switches() -> void:
+	for i in switched:
+		var f: Dictionary = map.features[i]
+		if gates[f.gate]:
+			continue
+		var at := map.tile_to_px(f.tile)
+		for p in players:
+			if not _alive(p):
+				continue
+			var fighter := sim.fighters[p]
+			var used := false
+			if f.kind == &"plate":
+				used = _tile_of(fighter) == f.tile
+			else:
+				var reach := theme.lever_reach_px
+				used = (fighter.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE)
+					and Vector2i(fighter.pos / CombatSim.UNITS_PER_PX).distance_squared_to(at) <= reach * reach)
+			if used:
+				switched[i] = true
+				gates[f.gate] = true
+				events.append({"type": "gate_opened", "gate": f.gate, "switch": i, "kind": f.kind})
+				break
+
+
+## Every monster that fell since the last tick gives its XP, shared by the
+## party (XpRules).
+func _count_kills() -> void:
+	for fighter in _spawn_of:
+		if _counted.has(fighter) or _alive(fighter):
+			continue
+		_counted[fighter] = true
+		kills += 1
+		var s: Dictionary = _spawn_of[fighter]
+		var pool := XpRules.kill_pool(XP_CONFIG, s.rank, s.level, s.has("drop"))
+		for i in players.size():
+			kill_xp[i] += XpRules.kill_xp(XP_CONFIG, pool, s.level, sim.fighters[players[i]].stats.level,
+				players.size(), mode)
+		events.append({"type": "kill", "fighter": fighter, "rank": s.rank, "level": s.level})
+
+
+## Whether the chests can be opened (the chest room is cleared).
+func chests_ready() -> bool:
+	return finished
+
+
+## The tile and pixel spot of player `slot`'s chest, or none.
+func chest_feature(slot: int) -> Dictionary:
+	for f in map.features:
+		if f.kind == &"chest" and f.slot == slot:
+			return f
+	return {}
+
+
+## Whether player `slot` stands by their own chest.
+func at_chest(slot: int) -> bool:
+	var f := chest_feature(slot)
+	if f.is_empty() or not _alive(players[slot]):
+		return false
+	var reach := theme.chest_reach_px
+	var here := Vector2i(sim.fighters[players[slot]].pos / CombatSim.UNITS_PER_PX)
+	return here.distance_squared_to(map.tile_to_px(f.tile)) <= reach * reach
+
+
+## Opens player `slot`'s chest if the dungeon is cleared and they stand by
+## it: their chest XP is theirs alone (not shared, and a level difference
+## using the monster level). Returns whether it opened.
+func open_chest(slot: int) -> bool:
+	if not chests_ready() or chest_opened[slot] or not at_chest(slot):
+		return false
+	chest_opened[slot] = true
+	chest_xp[slot] = XpRules.chest_xp(XP_CONFIG, map.monster_level, map.level,
+		sim.fighters[players[slot]].stats.level, mode)
+	events.append({"type": "chest_opened", "slot": slot})
+	return true
+
+
+## The boss room was entered and its boss is dead.
+func boss_room_cleared() -> bool:
+	return map.boss_room >= 0 and rooms[map.boss_room].cleared
+
+
+## What a player earned: the kills' share and the chest's.
+func xp_of(slot: int) -> int:
+	return kill_xp[slot] + chest_xp[slot]
 
 
 ## Whether the spikes at `tile` are up on tick `tick`.

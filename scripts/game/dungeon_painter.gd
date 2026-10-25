@@ -12,6 +12,7 @@ const CHEST_HEIGHT := 26.0
 const CHEST_LID := 9.0
 const DOOR_HEIGHT := 18.0
 const SPIKE_HEIGHT := 22.0
+const LEVER_HEIGHT := 48.0
 ## How much of a room kind's color tints its floor.
 const TINT := 0.16
 ## Extra screen pixels drawn past the edge, so nothing pops in.
@@ -29,6 +30,8 @@ var style: ArtStyle
 var view: ArenaView
 ## The sim, for the spikes' timing and the shut doors.
 var sim: CombatSim
+## The run's rules, for the gates and switches (set after it is built).
+var runner: DungeonRunner
 var look: DungeonLook
 var _walls: Array[Rect2i] = []
 
@@ -112,6 +115,7 @@ func draw_floor(canvas: CanvasItem) -> void:
 				_draw_grave(canvas, t, top, size)
 	_draw_stairs(canvas)
 	_draw_spikes(canvas)
+	_draw_plates(canvas)
 	_draw_doors(canvas)
 
 
@@ -166,7 +170,30 @@ func _draw_spikes(canvas: CanvasItem) -> void:
 				style.iron.lightened(0.25) if up else style.iron.darkened(0.3))
 
 
-## Shut doors: iron bars across the doorway.
+## Floor plates: a stone slab set in the floor, sunk once stepped on.
+func _draw_plates(canvas: CanvasItem) -> void:
+	for i in map.features.size():
+		var f: Dictionary = map.features[i]
+		if f.kind != &"plate":
+			continue
+		var top := at(Vector2(map.origin_px() + f.tile * map.tile_size))
+		if top.x < -MARGIN or top.x > 1280.0 + MARGIN or top.y < -MARGIN or top.y > 720.0 + MARGIN:
+			continue
+		var size := float(map.tile_size)
+		var rect := Rect2(top, Vector2(size, size * ArenaView.Y_SCALE)).grow(-8.0)
+		var used: bool = runner != null and runner.switched.get(i, false)
+		canvas.draw_rect(rect, Color(style.ink, 0.8))
+		canvas.draw_rect(rect.grow(-3.0), style.grace if used else style.grace_dark)
+		canvas.draw_rect(rect.grow(-3.0), Color(style.ink, 0.5), false, 2.0)
+
+
+## Whether `rect` (a shut door) is a gate that hasn't been opened.
+func _is_gate(rect: Rect2i) -> bool:
+	return runner != null and runner.gates.keys().any(func(g): return not runner.gates[g] and runner.gate_rect(g) == rect)
+
+
+## Shut doors: iron bars across the doorway. A gate's bars are gold-trimmed
+## and thick: it opens with a lever or a plate, not by clearing a room.
 func _draw_doors(canvas: CanvasItem) -> void:
 	for d in sim.doors:
 		var a := at(Vector2(d.position))
@@ -179,11 +206,12 @@ func _draw_doors(canvas: CanvasItem) -> void:
 			var along := float(k) / count
 			if vertical:
 				canvas.draw_line(rect.position + Vector2(0, rect.size.y * along),
-					rect.position + Vector2(rect.size.x, rect.size.y * along), style.iron, 3.0)
+					rect.position + Vector2(rect.size.x, rect.size.y * along), style.iron, 6.0 if _is_gate(d) else 3.0)
 			else:
 				canvas.draw_line(rect.position + Vector2(rect.size.x * along, -DOOR_HEIGHT * 0.5),
-					rect.position + Vector2(rect.size.x * along, rect.size.y), style.iron, 3.0)
-		canvas.draw_rect(rect, style.health.darkened(0.2), false, 2.0)
+					rect.position + Vector2(rect.size.x * along, rect.size.y), style.iron, 6.0 if _is_gate(d) else 3.0)
+		var gate := _is_gate(d)
+		canvas.draw_rect(rect, style.grace_dark if gate else style.health.darkened(0.2), false, 4.0 if gate else 2.0)
 
 
 ## The walls and the chests, for ArenaView.props.
@@ -191,11 +219,15 @@ func props() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for w in _walls:
 		out.append({"y": w.end.y * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_wall(canvas, w)})
-	for f in map.features:
-		if f.kind == &"chest":
-			var tile: Vector2i = f.tile
-			var foot := map.tile_to_px(tile)
-			out.append({"y": (foot.y + 14) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_chest(canvas, foot)})
+	for i in map.features.size():
+		var f: Dictionary = map.features[i]
+		var foot := map.tile_to_px(f.tile) if f.has("tile") else Vector2i.ZERO
+		match f.kind:
+			&"chest":
+				var slot: int = f.slot
+				out.append({"y": (foot.y + 14) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_chest(canvas, foot, slot)})
+			&"lever":
+				out.append({"y": (foot.y + 10) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_lever(canvas, foot, i)})
 	return out
 
 
@@ -249,7 +281,27 @@ func _poly(canvas: CanvasItem, pts: PackedVector2Array, fill: Color) -> void:
 	canvas.draw_polyline(closed, style.ink, 2.0)
 
 
-func _draw_chest(canvas: CanvasItem, foot: Vector2i) -> void:
+## A lever: a stone post with a handle that swings over once it is pulled.
+func _draw_lever(canvas: CanvasItem, foot: Vector2i, index: int) -> void:
+	var a := at(Vector2(foot) + Vector2(-24, -12))
+	var c := at(Vector2(foot) + Vector2(24, 12))
+	if not _on_screen(a, c):
+		return
+	var base := Rect2(Vector2(a.x, c.y - 18.0), Vector2(c.x - a.x, 18.0))
+	canvas.draw_rect(base, style.stone_light)
+	canvas.draw_rect(base, style.ink, false, 2.0)
+	var pivot := Vector2((a.x + c.x) / 2.0, c.y - 18.0)
+	var pulled: bool = runner != null and runner.switched.get(index, false)
+	var tip := pivot + Vector2(24.0 if pulled else -24.0, -LEVER_HEIGHT * 0.8)
+	canvas.draw_line(pivot, tip, style.ink, 9.0)
+	canvas.draw_line(pivot, tip, style.iron.lightened(0.2), 5.0)
+	canvas.draw_circle(tip, 8.0, style.grace if pulled else style.health)
+	canvas.draw_circle(tip, 8.0, style.ink, false, 2.0)
+
+
+## A chest; its owner's slot picks the color of its clasp, and a chest that
+## was opened stands with its lid up.
+func _draw_chest(canvas: CanvasItem, foot: Vector2i, slot := 0) -> void:
 	var a := at(Vector2(foot) + Vector2(-22, -14))
 	var c := at(Vector2(foot) + Vector2(22, 14))
 	if not _on_screen(a, c):
@@ -257,7 +309,22 @@ func _draw_chest(canvas: CanvasItem, foot: Vector2i) -> void:
 	var up := Vector2(0, -CHEST_HEIGHT)
 	var b := Vector2(c.x, a.y)
 	var d := Vector2(a.x, c.y)
+	var opened: bool = runner != null and slot < runner.chest_opened.size() and runner.chest_opened[slot]
+	var ready: bool = runner != null and runner.chests_ready() and not opened
+	if ready:
+		# The chest waits: a ring of light on the floor that breathes.
+		var pulse := 0.5 + 0.5 * sin(sim.tick * 0.12)
+		canvas.draw_set_transform((a + c) / 2.0 + Vector2(0, 8), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		canvas.draw_arc(Vector2.ZERO, 44.0 + 4.0 * pulse, 0.0, TAU, 32, Color(style.grace, 0.35 + 0.35 * pulse), 3.0)
+		canvas.draw_set_transform(Vector2.ZERO)
 	_poly(canvas, PackedVector2Array([d, c, c + up, d + up]), style.wood)
+	if opened:
+		# Open: the dark inside with a glint of gold, the lid propped behind.
+		_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), Color(style.ink, 0.95))
+		canvas.draw_circle((a + c) / 2.0 + up, 6.0, style.grace)
+		var lid_up := Vector2(0, -CHEST_LID * 2.4)
+		_poly(canvas, PackedVector2Array([a + up, b + up, b + up + lid_up, a + up + lid_up]), style.wood_dark)
+		return
 	_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), style.wood_light)
 	var lid := Vector2(0, -CHEST_LID)
 	_poly(canvas, PackedVector2Array([d + up, c + up, c + up + lid, d + up + lid]), style.wood_dark)

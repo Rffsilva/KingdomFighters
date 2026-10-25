@@ -148,7 +148,7 @@ func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
 		if unit.get(slot):
 			copy.set(slot, unit.get(slot))
 	if race:
-		var options := race.soldier_weapons_for(unit.id)
+		var options := race.soldier_weapons_for(unit.id, dungeon_only)
 		if not options.is_empty():
 			copy.weapon = options[variant % options.size()]
 			copy.off_hand = null
