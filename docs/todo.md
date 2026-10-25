@@ -22,13 +22,13 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))
-- [x] **Phases 0, 1 and 2a** (built 2026-10-25): the load check, the Online rooms on the server, accounts by Discord invite link, Kingdoms with admins and players (server side).
-- [ ] **Phase 2b, the Online page**: sign in with Discord (`?code=` / `?invite=`), your Kingdoms, create one, members with invite / kick / promote, pick the character and enter the Kingdom's room. (added 2026-10-25, server thread)
-  **Status:** ready · **Size:** L · **Waiting for:** nothing (going live needs the user's Discord application and the Fly secrets)
-- [ ] **Going live**: create the Fly volume, set the `FLY_API_TOKEN` repository secret, the Discord application and `fly secrets`, run the "Deploy game server" workflow, set `ServerEndpoint.DEFAULT_URL`. (added 2026-10-25)
-  **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly and Discord setup
+- [x] **Phases 0, 1 and 2** (built 2026-10-25): the load check, the Online rooms on the server, email and password accounts made with access invites, Kingdoms with admins, players and their own invite codes, recovery by key or mailed code, the Online page.
+- [ ] **Going live**: create the Fly volume, set the `FLY_API_TOKEN` repository secret, run the "Deploy game server" workflow, read the bootstrap access link in `fly logs`, set `ServerEndpoint.DEFAULT_URL`; optionally a Brevo account for the mailed reset code (`fly secrets set BREVO_API_KEY=... MAIL_FROM=...`). (added 2026-10-25)
+  **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
+- [ ] **Account pages' leftovers**: change password from a page, the owner enabling an account or handing over ownership, per-address sign-in limits, email confirmation. (added 2026-10-25)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Phases 3 to 6**: the authoritative courtyard sim, characters and the chest held by the server, dungeon runs on the server (dormant enemies), backups and regions. (added 2026-10-25)
-  **Status:** blocked · **Size:** L · **Waiting for:** Phase 2b, the Online page
+  **Status:** blocked · **Size:** L · **Waiting for:** Going live
 
 ## Dungeons and missions (see [design/dungeons.md](design/dungeons.md))
 - [x] **Playing a dungeon, solo** (built 2026-10-25): the Dungeon door, the gate hall, the Gatekeeper (dungeon level, monster level, the staging area), a run with sleeping monsters, locked rooms, ambushes, spikes, mini-boss drops, and the end. See [design/dungeons.md](design/dungeons.md#playing-a-dungeon-built-2026-10-25-solo).

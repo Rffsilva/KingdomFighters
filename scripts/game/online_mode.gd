@@ -7,7 +7,9 @@ extends Node
 ## With the game server's address (ServerEndpoint) the server hosts every room
 ## and nobody's browser is the host; without it the host's browser is the
 ## server and the room closes when the host leaves (WebRTC through PeerJS, web
-## build only, see docs/design/online.md and docs/design/server.md).
+## build only, see docs/design/online.md and docs/design/server.md). When the
+## server is known the rooms are Kingdoms: the account pages (KingdomsScreen)
+## come first, then the character is picked and the Kingdom's room entered.
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -18,11 +20,18 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 
 ## A room code to fill in as soon as the screen opens (from ?world= in the link).
 static var pending_code := ""
+## An access link's token and a Kingdom's invite code to use as soon as the
+## screen opens (from ?access= and ?join=).
+static var pending_access := ""
+static var pending_join := ""
 ## Why the last room ended, shown once on the next visit.
 static var notice := ""
 
-enum Screen { START, WAITING }
+enum Screen { START, WAITING, KINGDOMS }
 
+## The game server's address; the page's or the command line's unless set
+## before the node enters the tree (tests).
+var server_url := ""
 var transport: HubTransport
 var link: WorldLink
 var screen := Screen.START
@@ -42,6 +51,12 @@ var _host_button: Button
 var _code_edit: LineEdit
 var _join_button: Button
 var _inside := false
+## The game server is known: rooms are Kingdoms, entered through accounts.
+var _accounts := false
+var _kingdoms: KingdomsScreen
+## The Kingdom picked on the account pages: {code, name, role, owner, members}.
+var _kingdom := {}
+var _enter_button: Button
 
 
 func _ready() -> void:
@@ -49,7 +64,10 @@ func _ready() -> void:
 	TouchControls.fit_screen(get_tree().root)
 	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))
 	InputBindings.add_gamepad_ui_buttons()
-	transport = ServerEndpoint.make_transport()
+	if server_url == "":
+		server_url = ServerEndpoint.url()
+	_accounts = server_url != ""
+	transport = ServerEndpoint.make_transport(server_url)
 	transport.hosting.connect(_on_hosting)
 	transport.connected.connect(_on_connected)
 	transport.failed.connect(_fail)
@@ -59,6 +77,12 @@ func _ready() -> void:
 		if _roster.slots[k] and slot < 0:
 			slot = k
 	_build_ui()
+	if _accounts:
+		_kingdoms.start(pending_access, pending_join)
+		pending_access = ""
+		pending_join = ""
+		_show(Screen.KINGDOMS)
+		return
 	if pending_code != "":
 		_code_edit.text = pending_code
 		pending_code = ""
@@ -86,7 +110,7 @@ func _build_ui() -> void:
 
 	_panels[Screen.START] = _panel(root, "Online")
 	var start: VBoxContainer = _panels[Screen.START].get_meta("column")
-	_status = _label(start, "Walk your castle's courtyard with friends. Pick a character, then host a server and share its invite link, or join a friend's.")
+	_status = _label(start, "Pick the character that goes in." if _accounts else "Walk your castle's courtyard with friends. Pick a character, then host a server and share its invite link, or join a friend's.")
 	var any := false
 	for k in _roster.slots.size():
 		var c: CharacterSheet = _roster.slots[k]
@@ -103,6 +127,15 @@ func _build_ui() -> void:
 		_button_slots.append(k)
 	if not any:
 		_label(start, "You have no characters yet. Create one in Kingdom first.")
+	if _accounts:
+		_enter_button = _button(start, "Enter the Kingdom", _enter_kingdom)
+		_button(start, "Back", func(): _show(Screen.KINGDOMS))
+		_build_waiting(root)
+		_kingdoms = KingdomsScreen.new(server_url)
+		_kingdoms.enter_requested.connect(_pick_character)
+		_kingdoms.closed.connect(_leave)
+		root.add_child(_kingdoms)
+		return
 	_host_button = _button(start, "Host a server", _host)
 	_code_edit = LineEdit.new()
 	_code_edit.placeholder_text = "Server code"
@@ -119,7 +152,10 @@ func _build_ui() -> void:
 	start.add_child(_code_edit)
 	_join_button = _button(start, "Join with code", _join)
 	_button(start, "Back", _leave)
+	_build_waiting(root)
 
+
+func _build_waiting(root: Control) -> void:
 	_panels[Screen.WAITING] = _panel(root, "Online")
 	var waiting: VBoxContainer = _panels[Screen.WAITING].get_meta("column")
 	_waiting_label = _label(waiting, "")
@@ -173,6 +209,10 @@ func _show(next: Screen) -> void:
 	screen = next
 	for key in _panels:
 		_panels[key].visible = key == next
+	if _kingdoms:
+		_kingdoms.visible = next == Screen.KINGDOMS
+	if next == Screen.KINGDOMS:
+		return
 	if next == Screen.START:
 		_refresh()
 		if notice != "":
@@ -191,6 +231,9 @@ func _refresh() -> void:
 	for k in _slot_buttons.size():
 		var c: CharacterSheet = _roster.slots[_button_slots[k]]
 		_slot_buttons[k].text = "%s%s  (level %d)" % ["> " if _button_slots[k] == slot else "", c.name, c.level]
+	if _accounts:
+		_enter_button.disabled = slot < 0
+		return
 	_host_button.disabled = slot < 0
 	_join_button.disabled = slot < 0
 
@@ -219,9 +262,25 @@ func _join() -> void:
 	transport.join(code)
 
 
+## The Kingdom picked: now the character.
+func _pick_character(kingdom: Dictionary) -> void:
+	_kingdom = kingdom
+	_status.text = "Pick the character that enters %s." % kingdom.name
+	_show(Screen.START)
+
+
+func _enter_kingdom() -> void:
+	if slot < 0:
+		return
+	is_host = false
+	_waiting_label.text = "Entering %s..." % _kingdom.name
+	_show(Screen.WAITING)
+	(transport as WsHubTransport).enter(str(_kingdom.code), _kingdoms.token)
+
+
 func _cancel() -> void:
 	_drop_link()
-	_show(Screen.START)
+	_show(Screen.KINGDOMS if _accounts else Screen.START)
 
 
 func _drop_link() -> void:
@@ -238,6 +297,11 @@ func _leave() -> void:
 
 func _fail(text: String) -> void:
 	_drop_link()
+	if _accounts:
+		_kingdoms.notice = text
+		_kingdoms.reopen()
+		_show(Screen.KINGDOMS)
+		return
 	_show(Screen.START)
 	_status.text = text
 
@@ -285,6 +349,13 @@ func _enter(code: String) -> void:
 	var yard := Yard.new()
 	yard.link = link
 	yard.room_code = code
+	if _accounts:
+		yard.account_room = true
+		if str(_kingdom.role) == "admin":
+			var kingdom_code := str(_kingdom.code)
+			yard.invite_maker = func(done: Callable):
+				_kingdoms.make_invite(kingdom_code, func(a: Dictionary):
+					done.call(AccountSession.link("join", str(a.token)) if a.get("ok", false) else ""))
 	add_child(yard)
 
 
@@ -292,6 +363,10 @@ func _input(event: InputEvent) -> void:
 	if not _inside and event.is_action_pressed("ui_cancel"):
 		if screen == Screen.WAITING:
 			_cancel()
+		elif screen == Screen.START and _accounts:
+			_show(Screen.KINGDOMS)
+		elif screen == Screen.KINGDOMS:
+			_kingdoms.go_back()
 		else:
 			_leave()
 		get_viewport().set_input_as_handled()

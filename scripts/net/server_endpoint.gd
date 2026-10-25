@@ -21,8 +21,9 @@ static func url() -> String:
 
 
 ## The transport Online mode uses: the game server's when it has an address.
-static func make_transport() -> HubTransport:
-	var address := url()
+static func make_transport(address := "") -> HubTransport:
+	if address == "":
+		address = url()
 	if address != "":
 		return WsHubTransport.new(address)
 	return PeerJsHubTransport.new()

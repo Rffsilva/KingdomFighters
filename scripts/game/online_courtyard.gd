@@ -24,6 +24,10 @@ var duel: Duel
 var watcher: DuelWatcher
 var watching := false
 var _invite_button: Button
+## In a Kingdom's room: the invite button makes a single-use link through
+## `invite_maker(done)` (admins), else it is not shown.
+var account_room := false
+var invite_maker := Callable()
 var _copied_ticks := 0
 ## The chest was open when the duel began: it closes when the duel ends.
 var _chest_was_open := false
@@ -149,9 +153,16 @@ func _build_invite_ui() -> void:
 	_invite_button.focus_mode = Control.FOCUS_NONE
 	_invite_button.pressed.connect(_copy_invite)
 	root.add_child(_invite_button)
+	_invite_button.visible = not account_room or invite_maker.is_valid()
 
 
 func _copy_invite() -> void:
+	if account_room:
+		invite_maker.call(func(text: String):
+			if text != "":
+				DisplayServer.clipboard_set(text)
+				_copied_ticks = 120)
+		return
 	DisplayServer.clipboard_set(link.transport.invite_link(room_code))
 	_copied_ticks = 120
 

@@ -1,12 +1,13 @@
 class_name AccountBook
 extends RefCounted
 ## The game server's accounts and their sign-ins (docs/design/server.md). An
-## account belongs to one Discord user. A sign-in is a random token the
-## player's device keeps; it names the account and expires if unused.
-## Plain data with no network, saved as a dictionary.
+## account has an email address (its login, kept in lower case), a password
+## kept as a salted hash (`Passwords`) and a name other players see. A sign-in
+## is a random token the player's device keeps; it names the account and
+## expires if unused. Plain data with no network, saved as a dictionary.
 
 var accounts := {}
-var _by_discord := {}
+var _by_email := {}
 var sessions := {}
 var next_id := 1
 ## Seconds since 1970; replaced in tests.
@@ -17,19 +18,46 @@ func is_empty() -> bool:
 	return accounts.is_empty()
 
 
-func find_discord(discord_id: String) -> Dictionary:
-	var id: int = _by_discord.get(discord_id, 0)
+static func clean_email(text: String) -> String:
+	return text.strip_edges().to_lower()
+
+
+## Whether `text` (already cleaned) looks like an email address.
+static func is_email(text: String, max_length: int) -> bool:
+	if text.length() > max_length or text.contains(" "):
+		return false
+	var at := text.find("@")
+	return at > 0 and at == text.rfind("@") and text.find(".", at) > at + 1 and not text.ends_with(".")
+
+
+func find_email(email: String) -> Dictionary:
+	var id: int = _by_email.get(clean_email(email), 0)
 	return accounts.get(id, {})
 
 
-## A new account; the first one is the server's owner.
-func create(discord_id: String, name: String) -> Dictionary:
-	var account := {"id": next_id, "discord": discord_id, "name": name, "owner": accounts.is_empty(),
-			"disabled": false, "created": clock.call()}
+## A new account; the first one is the server's owner. `password` is a
+## `Passwords` record.
+func create(email: String, name: String, password: Dictionary, recovery := {}) -> Dictionary:
+	email = clean_email(email)
+	var account := {"id": next_id, "email": email, "password": password, "recovery": recovery, "name": name,
+			"owner": accounts.is_empty(), "disabled": false, "created": clock.call()}
 	accounts[next_id] = account
-	_by_discord[discord_id] = next_id
+	_by_email[email] = next_id
 	next_id += 1
 	return account
+
+
+## A new password (a `Passwords` record) and optionally a new recovery key
+## record; every sign-in of the account ends.
+func set_password(account_id: int, password: Dictionary, recovery := {}) -> void:
+	if not accounts.has(account_id):
+		return
+	accounts[account_id].password = password
+	if not recovery.is_empty():
+		accounts[account_id].recovery = recovery
+	for token in sessions.keys():
+		if sessions[token].account == account_id:
+			sessions.erase(token)
 
 
 func update_name(account_id: int, name: String) -> void:
@@ -79,13 +107,13 @@ func to_dict() -> Dictionary:
 
 func load_dict(data: Dictionary) -> void:
 	accounts.clear()
-	_by_discord.clear()
+	_by_email.clear()
 	sessions.clear()
 	for a in data.get("accounts", []):
 		var id := int(a.id)
-		accounts[id] = {"id": id, "discord": str(a.discord), "name": str(a.name), "owner": bool(a.owner),
-				"disabled": bool(a.disabled), "created": int(a.created)}
-		_by_discord[str(a.discord)] = id
+		accounts[id] = {"id": id, "email": str(a.email), "password": a.get("password", {}), "recovery": a.get("recovery", {}), "name": str(a.name),
+				"owner": bool(a.owner), "disabled": bool(a.disabled), "created": int(a.created)}
+		_by_email[str(a.email)] = id
 	var saved: Dictionary = data.get("sessions", {})
 	for token in saved:
 		sessions[token] = {"account": int(saved[token].account), "expires": int(saved[token].expires)}

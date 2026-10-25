@@ -1,14 +1,14 @@
 extends SceneTree
 ## Headless test for the game server with accounts, over real WebSockets on
-## the loopback: the first player signs in with the bootstrap invite, makes a
-## Kingdom and an invite link, a friend signs in through the link, both enter
+## the loopback: the first player registers with the bootstrap invite, makes a
+## Kingdom and an invite link, a friend registers through the link, both enter
 ## the Kingdom's room and see each other, a stranger is refused, a kicked
 ## player is dropped from the room and can't come back, and anonymous rooms
 ## are closed. Run with:
 ##   godot --headless --path . --script res://tests/test_kingdom_server.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
-const RULES: ServerRules = preload("res://data/server_rules.tres")
+const BASE_RULES: ServerRules = preload("res://data/server_rules.tres")
 const DIR := "user://test_kingdom_server"
 const TIMEOUT_MSEC := 20000
 
@@ -40,6 +40,7 @@ var _anon_error := ""
 var _home := ""
 var _other := ""
 var _invite := ""
+var RULES_FAST: ServerRules
 var _alice_saw_bob_leave := false
 
 
@@ -47,7 +48,9 @@ func _initialize() -> void:
 	_clean(DIR)
 	_started = Time.get_ticks_msec()
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
-	_state = ServerState.new(SaveStore.new(DIR), DevIdentity.new(), RULES)
+	RULES_FAST = BASE_RULES.duplicate()
+	RULES_FAST.password_rounds = 20
+	_state = ServerState.new(SaveStore.new(DIR), RULES_FAST)
 	_gateway = Gateway.new(rules, Vector2i(5000, 6000), _state)
 	if _gateway.listen(0, "127.0.0.1") != OK:
 		_fail("the gateway could not listen")
@@ -58,6 +61,10 @@ func _initialize() -> void:
 	_alice.name = "Alice"
 	_bob.name = "Bob"
 	_cat.name = "Cat"
+
+
+func _reg(email: String, name: String, invite: String) -> Dictionary:
+	return {"op": "register", "email": email, "name": name, "password": "longpassword", "invite": invite}
 
 
 func _clean(dir: String) -> void:
@@ -124,12 +131,12 @@ func _advance() -> bool:
 				_check(_anon_error == "Sign in to enter a Kingdom.", "anonymous rooms are closed: %s" % _anon_error)
 				_next()
 		1:
-			var a := _ask({"op": "login", "code": "dev:1:Alice", "invite": "not-an-invite"})
+			var a := _ask(_reg("alice@x.com", "Alice", "not-an-invite"))
 			if not a.is_empty():
 				_check(a.get("error") == "not_invited", "a stranger with a bad link can't sign in")
 				_next()
 		2:
-			var a := _ask({"op": "login", "code": "dev:1:Alice", "invite": _state.ensure_bootstrap()})
+			var a := _ask(_reg("alice@x.com", "Alice", _state.ensure_bootstrap()))
 			if not a.is_empty():
 				_check(a.get("ok", false) and a.account.owner, "the first player signs in with the bootstrap link")
 				_alice.token = a.token
@@ -147,11 +154,12 @@ func _advance() -> bool:
 				_invite = a.token
 				_next()
 		5:
-			var a := _ask({"op": "login", "code": "dev:2:Bob", "invite": _invite})
+			var a := _ask(_reg("bob@x.com", "Bob", _state.kingdoms.make_invite("", _alice.account_id).token))
 			if not a.is_empty():
-				_check(a.get("ok", false) and a.joined == _home, "Bob signs in through the link and joins the Kingdom")
+				_check(a.get("ok", false), "Bob makes his account with an access invite")
 				_bob.token = a.token
 				_bob.account_id = a.account.id
+				_check(_state.kingdoms.redeem(_invite, _bob.account_id).kingdom == _home, "and joins the Kingdom with its code")
 				_next()
 		6:
 			var a := _ask({"op": "create_kingdom", "token": _alice.token, "name": "Other"})
@@ -164,7 +172,7 @@ func _advance() -> bool:
 				_invite = a.token
 				_next()
 		8:
-			var a := _ask({"op": "login", "code": "dev:3:Cat", "invite": _invite})
+			var a := _ask(_reg("cat@x.com", "Cat", _state.kingdoms.make_invite("", _alice.account_id).token))
 			if not a.is_empty():
 				_cat.token = a.token
 				_enter(_alice, _home)
