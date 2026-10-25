@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of the gate hall and a dungeon run. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/dungeon_shots.gd -- <hall|gate|dungeon|locked> out.png [level=3] [seed=7]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/dungeon_shots.gd -- <hall|gate|dungeon|locked> out.png [level=3] [seed=7] [theme=crypt|graveyard]
 ## hall: the character in the gate hall; gate: the Gatekeeper's menu open;
 ## dungeon: the start room of a run; locked: a room whose doors just shut;
 ## jeweler: the character at the Celestial Jeweler's counter; jeweler_menu: his
@@ -45,7 +45,7 @@ func _initialize() -> void:
 		Courtyard.arrive_at = &"hall"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
 	else:
-		var theme: DungeonTheme = load("res://data/dungeons/themes/crypt.tres")
+		var theme: DungeonTheme = load("res://data/dungeons/themes/%s.tres" % _args.get("theme", "crypt"))
 		var party: Array[Dictionary] = [{"name": "Ivo", "level": c.level}]
 		DungeonRun.current = DungeonRun.new(theme, int(_args.get("level", "3")), int(_args.get("seed", "7")), party)
 		_scene = load("res://scenes/dungeon.tscn").instantiate()

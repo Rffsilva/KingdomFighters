@@ -17,17 +17,26 @@ const TINT := 0.16
 ## Extra screen pixels drawn past the edge, so nothing pops in.
 const MARGIN := 80.0
 const ArenaView := preload("res://scripts/game/arena_view.gd")
+## What each theme looks like (art/style/dungeon_looks.tres); a theme with
+## none is drawn in the ArtStyle's keep stones.
+const LOOKS: DungeonLooks = preload("res://art/style/dungeon_looks.tres")
+## A grave on the floor: the mound's and the headstone's size, in dungeon pixels.
+const GRAVE_MOUND := Vector2(22.0, 9.0)
+const GRAVE_STONE := Vector2(9.0, 12.0)
 
 var map: DungeonMap
 var style: ArtStyle
 var view: ArenaView
 ## The sim, for the spikes' timing and the shut doors.
 var sim: CombatSim
+var look: DungeonLook
 var _walls: Array[Rect2i] = []
 
 
-func _init(dungeon: DungeonMap, art: ArtStyle, arena_view: ArenaView, game_sim: CombatSim) -> void:
+func _init(dungeon: DungeonMap, art: ArtStyle, arena_view: ArenaView, game_sim: CombatSim,
+		theme_id := &"") -> void:
 	map = dungeon
+	look = LOOKS.look_of(theme_id)
 	style = art
 	view = arena_view
 	sim = game_sim
@@ -78,8 +87,11 @@ func _to_dungeon(p: Vector2) -> Vector2:
 
 ## Drawn on the view's canvas before the fighters.
 func draw_floor(canvas: CanvasItem) -> void:
-	canvas.draw_rect(Rect2(-MARGIN, -MARGIN - 200.0, 1280.0 + 2.0 * MARGIN, 1200.0), style.void_color)
+	var void_color: Color = look.void_color if look else style.void_color
+	canvas.draw_rect(Rect2(-MARGIN, -MARGIN - 200.0, 1280.0 + 2.0 * MARGIN, 1200.0), void_color)
 	var stones := [style.stone_dark, style.stone, style.stone_light]
+	if look and look.floor_colors.size() == 3:
+		stones = look.floor_colors
 	var outline := Color(style.ink, 0.45)
 	var seen := visible_tiles()
 	var size := float(map.tile_size)
@@ -96,9 +108,33 @@ func draw_floor(canvas: CanvasItem) -> void:
 			var rect := Rect2(top, Vector2(size, size * ArenaView.Y_SCALE))
 			canvas.draw_rect(rect, base)
 			canvas.draw_rect(rect, outline, false, 1.5)
+			if look and look.decor == &"graves" and kind >= 0 and map.rooms[kind].kind != &"start":
+				_draw_grave(canvas, t, top, size)
 	_draw_stairs(canvas)
 	_draw_spikes(canvas)
 	_draw_doors(canvas)
+
+
+## A grave on a tile (one in `decor_every`, by the tile's hash): a mound of
+## earth and a headstone at its head, lying on the floor (not in the way: the
+## sim has no body for it).
+func _draw_grave(canvas: CanvasItem, t: Vector2i, top: Vector2, size: float) -> void:
+	var h := absi(x_hash(t))
+	if h % look.decor_every != 0:
+		return
+	var at_tile := top + Vector2(size * (0.3 + 0.4 * float(h / 7 % 3) / 2.0), size * ArenaView.Y_SCALE * 0.6)
+	canvas.draw_set_transform(at_tile, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	canvas.draw_circle(Vector2.ZERO, GRAVE_MOUND.x * 0.5, look.grave_mound)
+	canvas.draw_set_transform(Vector2.ZERO)
+	var base := at_tile + Vector2(0, -GRAVE_MOUND.y * 0.6)
+	var stone := PackedVector2Array([base + Vector2(-GRAVE_STONE.x * 0.5, 0), base + Vector2(GRAVE_STONE.x * 0.5, 0),
+		base + Vector2(GRAVE_STONE.x * 0.5, -GRAVE_STONE.y * 0.7), base + Vector2(0, -GRAVE_STONE.y),
+		base + Vector2(-GRAVE_STONE.x * 0.5, -GRAVE_STONE.y * 0.7)])
+	_poly(canvas, stone, look.grave_stone)
+
+
+static func x_hash(t: Vector2i) -> int:
+	return (t.x * 2654435761) ^ (t.y * 40503) ^ (t.x * t.y * 97)
 
 
 ## The way back up, in the start room.
@@ -175,8 +211,13 @@ func _draw_wall(canvas: CanvasItem, w: Rect2i) -> void:
 	var up := Vector2(0, -WALL_HEIGHT)
 	var b := Vector2(c.x, a.y)
 	var d := Vector2(a.x, c.y)
-	_poly(canvas, PackedVector2Array([d, c, c + up, d + up]), style.keep_dark)
-	_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), style.keep_stone)
+	var face: Color = look.wall_face if look else style.keep_dark
+	var cap: Color = look.wall_top if look else style.keep_stone
+	_poly(canvas, PackedVector2Array([d, c, c + up, d + up]), face)
+	_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), cap)
+	if look and look.wall_style == &"fence":
+		_draw_bars(canvas, a, c)
+		return
 	# Brick lines on the face.
 	var line := Color(style.ink, 0.55)
 	var x := a.x + 40.0
@@ -184,6 +225,21 @@ func _draw_wall(canvas: CanvasItem, w: Rect2i) -> void:
 		canvas.draw_line(Vector2(x, c.y), Vector2(x, c.y - WALL_HEIGHT), line, 1.5)
 		x += 40.0
 	canvas.draw_line(Vector2(a.x, c.y - WALL_HEIGHT * 0.5), Vector2(c.x, c.y - WALL_HEIGHT * 0.5), line, 1.5)
+
+
+## A wall as an iron fence: bars along its face with pointed tips.
+func _draw_bars(canvas: CanvasItem, a: Vector2, c: Vector2) -> void:
+	var tall := c.y - a.y > c.x - a.x
+	var x := a.x + 8.0
+	while x < c.x:
+		var base := Vector2(x, c.y)
+		canvas.draw_line(base, base - Vector2(0, WALL_HEIGHT + 4.0), look.wall_line, 2.0)
+		canvas.draw_colored_polygon(PackedVector2Array([base - Vector2(3, WALL_HEIGHT + 4.0),
+			base - Vector2(-3, WALL_HEIGHT + 4.0), base - Vector2(0, WALL_HEIGHT + 10.0)]), look.wall_line)
+		x += 11.0 if not tall else 1000.0
+	if tall:
+		canvas.draw_line(Vector2(a.x + (c.x - a.x) * 0.5, c.y), Vector2(a.x + (c.x - a.x) * 0.5, a.y - WALL_HEIGHT),
+			look.wall_line, 2.0)
 
 
 func _poly(canvas: CanvasItem, pts: PackedVector2Array, fill: Color) -> void:
