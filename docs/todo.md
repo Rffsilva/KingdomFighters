@@ -30,7 +30,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
 - [ ] **Account pages' leftovers**: email confirmation by a link (the change password page, the owner's Enable and hand over, and the per-address sign-in lock are built 2026-10-25). (added 2026-10-25)
   **Status:** blocked · **Size:** S · **Waiting for:** Going live (a mailer, Brevo, to send the link)
-- [ ] **Phase 3 and the vault check**: the authoritative courtyard sim (replicas become real fighters), and the server checking what a client puts in `vault_put` so levels, XP and loot can only come from the server's grants. (Dungeon runs on the server are built, 2026-10-25: a referee follows the party and pays XP, gold and the chest; backups and regions are not needed for now, Ricardo.) (added 2026-10-25)
+- [ ] **Phase 3 and the vault check**: the authoritative courtyard sim (replicas become real fighters), the server's vault check is built as an allowance (2026-10-25): what is left is closing the slow grind (solo dungeons on the server) and checking Skills, gear and chest pieces. (Dungeon runs on the server are built, 2026-10-25: a referee follows the party and pays XP, gold and the chest; backups and regions are not needed for now, Ricardo.) (added 2026-10-25)
   **Status:** ready · **Size:** L · **Waiting for:** nothing (the referee needs a server release first)
 
 ## Progression and the Trainer (see [design/progression.md](design/progression.md#the-trainer-built-2026-10-25))

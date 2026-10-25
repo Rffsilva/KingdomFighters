@@ -67,6 +67,8 @@ func _initialize() -> void:
 	var back := _ask(again, {"op": "vault_get", "token": login.token})
 	_check(back.rev == 2 and back.chest.gold == 250, "the vault survives a restart")
 
+	_test_allowance(rules)
+
 	if _failures.is_empty():
 		print("test_vault: all passed")
 		quit(0)
@@ -74,6 +76,81 @@ func _initialize() -> void:
 		for f in _failures:
 			printerr("FAIL: " + f)
 		quit(1)
+
+
+var _now := 1000000
+
+
+## The vault check: what a save may add beyond what the server granted.
+func _test_allowance(base: ServerRules) -> void:
+	var rules: ServerRules = base.duplicate()
+	rules.allow_xp_start = 1000
+	rules.allow_xp_cap = 2000
+	rules.allow_xp_per_minute = 10
+	rules.allow_gold_start = 500
+	rules.allow_gold_cap = 800
+	rules.allow_gold_per_minute = 5
+	var dir := DIR + "_allow"
+	var d := DirAccess.open(dir)
+	if d != null:
+		for f in d.get_files():
+			d.remove(f)
+	var s := ServerState.new(SaveStore.new(dir), rules)
+	s.kingdoms.clock = func() -> int: return _now
+	var cat := _register(s, "cat@x.com", "Cat", s.ensure_bootstrap())
+	var token: String = cat.token
+	var rev := [0]
+	var top: int = AccountVault.rules().max_level
+	var rules_of := AccountVault.rules()
+	var barb := CharacterSheet.new()
+	barb.name = "Barb"
+	barb.archetype = &"barbarian"
+	barb.stats[0] = 6
+	var put := func(sheet: CharacterSheet, gold := 0) -> Dictionary:
+		var answer := _ask(s, {"op": "vault_put", "token": token, "rev": rev[0], "roster": {"slots": [sheet.to_dict(), null, null]}, "chest": {"gold": gold}})
+		if answer.ok:
+			rev[0] = int(answer.rev)
+		return _ask(s, {"op": "vault_get", "token": token})
+	var held: Dictionary = put.call(barb)
+	_check(held.roster.slots[0].level == 1, "a new level 1 character costs nothing")
+	# A level 5 character: 300 + 600 + 900 + 1200 = 3000 XP.
+	var claimed := CharacterSheet.from_dict(barb.to_dict())
+	claimed.level = 5
+	claimed.stats[0] = 30
+	var cut: Dictionary = put.call(claimed)
+	var kept := CharacterSheet.from_dict(cut.roster.slots[0])
+	_check(AccountVault.total_xp(kept.level, kept.xp) == 1000 and kept.level == 3, "a level past the allowance is cut back to what it pays for (level 3 and 100 XP)")
+	_check(kept.spent_points() <= CharacterSheet.points_at(kept.picked(), rules_of), "and its stat points to the levels handled")
+	var again: Dictionary = put.call(claimed)
+	_check(CharacterSheet.from_dict(again.roster.slots[0]).level == 3, "the allowance is spent: the same claim gets nothing more")
+	_now += 60 * 30
+	var later: Dictionary = put.call(claimed)
+	_check(AccountVault.total_xp(CharacterSheet.from_dict(later.roster.slots[0]).level, CharacterSheet.from_dict(later.roster.slots[0]).xp) == 1000 + 300,
+			"it refills with time (10 XP a minute)")
+	_now += 60 * 100000
+	var full: Dictionary = put.call(claimed)
+	_check(CharacterSheet.from_dict(full.roster.slots[0]).level == 5, "and a long wait pays for the level")
+	# Gold.
+	var rich: Dictionary = put.call(claimed, 100000)
+	_check(int(rich.chest.gold) == 800, "gold is cut to the held gold plus the allowance (the cap, 800)")
+	var spent: Dictionary = put.call(claimed, 100)
+	_check(int(spent.chest.gold) == 100, "spending gold is always fine")
+	# A server grant is not charged to the allowance.
+	s.grant(cat.account.id, func(vault: Dictionary):
+		var sheet := CharacterSheet.from_dict(vault.roster.slots[0])
+		sheet.level = 8
+		vault.roster.slots[0] = sheet.to_dict())
+	var after := _ask(s, {"op": "vault_get", "token": token})
+	rev[0] = int(after.rev)
+	var granted: Dictionary = put.call(CharacterSheet.from_dict(after.roster.slots[0]))
+	_check(CharacterSheet.from_dict(granted.roster.slots[0]).level == 8, "what the server granted is kept when the device saves it back")
+	# Another archetype in the slot starts from nothing.
+	var wiz := CharacterSheet.new()
+	wiz.name = "Wiz"
+	wiz.archetype = &"wizard"
+	wiz.level = top
+	var swapped: Dictionary = put.call(wiz)
+	_check(CharacterSheet.from_dict(swapped.roster.slots[0]).level < top, "a different character in a slot is charged in full")
 
 
 func _check(ok: bool, what: String) -> void:
