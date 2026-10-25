@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|training|hud|offer> out.png [archetype=barbarian] [stats=30]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|status|training|hud|offer> out.png [archetype=barbarian] [stats=30]
 ## training: the Training Room's menu on the Character tab;
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -9,9 +9,15 @@ extends SceneTree
 ## armor icon in its frame, as a contact sheet; skills: every Skill's icon
 ## (add kind=supers or ultimates for the others; default specials); hud: the
 ## Training Room's fight view with its Skill bar; offer: the level-up page
-## that offers a Special.
+## that offers a Special; loot: every gem, jewel, potion, the gold coin and status
+## effect in its frame; smith_gear, smith_upgrade, smith_gems, smith_chest: the
+## Gemsmith's tabs for a character with gear, gems and jewels in the pouch;
+## status: the Training Room's fight view with the player burning.
 
 const GearChest := preload("res://scripts/game/gear_chest.gd")
+const GemSmith := preload("res://scripts/game/gem_smith.gd")
+const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
+const ACCOUNT := "user://shots_account.json"
 const SAVE := "user://shots_roster.json"
 const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
@@ -20,6 +26,7 @@ var _mode := "chest"
 var _out := "shot.png"
 var _args := {}
 var _chest: Control
+var _smith: Control
 var _roster: CharacterRoster
 var _room: Node
 var _screen: Control
@@ -34,7 +41,7 @@ func _initialize() -> void:
 		var kv := a.split("=", true, 1)
 		_args[kv[0]] = kv[1]
 	get_root().size = Vector2i(1280, 720)
-	if _mode == "sheet" or _mode == "skills":
+	if _mode == "sheet" or _mode == "skills" or _mode == "loot":
 		_sheet()
 		return
 	if _mode == "offer":
@@ -43,7 +50,7 @@ func _initialize() -> void:
 		get_root().add_child(screen)
 		_screen = screen
 		return
-	if _mode == "training" or _mode == "hud":
+	if _mode == "training" or _mode == "hud" or _mode == "status":
 		_room = load("res://scenes/training_room.tscn").instantiate()
 		get_root().add_child(_room)
 		return
@@ -81,9 +88,15 @@ func _initialize() -> void:
 		c.stats[k] = level
 	roster.slots[0] = c
 	roster.save()
+	_roster = roster
+	if _mode.begins_with("smith"):
+		DirAccess.remove_absolute(ACCOUNT)
+		_smith = GemSmith.new()
+		_smith.account_path = ACCOUNT
+		get_root().add_child(_smith)
+		return
 	_chest = GearChest.new()
 	get_root().add_child(_chest)
-	_roster = roster
 
 
 func _sheet() -> void:
@@ -97,6 +110,24 @@ func _sheet() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_root().add_child(bg)
 	get_root().add_child(grid)
+	if _mode == "loot":
+		grid.columns = 17
+		for code in GEMS.code_count():
+			grid.add_child(ItemTile.of_gem(GEMS, code, -1, "", 64))
+		for k in ChestLoot.Jewel.size():
+			grid.add_child(ItemTile.of_jewel(k, 3, "", 64))
+		for kind in [PickupState.Kind.HEALTH_POTION, PickupState.Kind.MANA_POTION]:
+			var t := ItemTile.new(64)
+			t.icon_view.set_texture(ItemIcons.potion_texture(kind))
+			grid.add_child(t)
+		var coin := ItemTile.new(64)
+		coin.icon_view.set_texture(ItemIcons.gold_texture())
+		grid.add_child(coin)
+		for status in DirAccess.get_files_at("res://data/statuses"):
+			var t := ItemTile.new(64)
+			t.icon_view.set_status(StringName(status.get_basename()))
+			grid.add_child(t)
+		return
 	if _mode == "skills":
 		var list: Array = {"supers": catalog.supers, "ultimates": catalog.ultimates}.get(_args.get("kind", ""), catalog.specials)
 		grid.columns = 18
@@ -121,6 +152,30 @@ func _process(_delta: float) -> bool:
 		while _screen._points_left() > 0:
 			_screen._change(0, 1, true)
 		_screen._after_stats()
+	if _frames == 3 and _smith:
+		_smith.open(_roster, 0)
+		var acc: AccountChest = _smith.account
+		acc.gold = 1840
+		acc.jewels = [14, 3, 1]
+		for code in GEMS.code_count():
+			if code % 4 != 3:
+				acc.add_gem(code, 1 + code % 5)
+		for piece in GEAR_POOL.entry_of(&"barbarian").weapons.slice(0, 6) + GEAR_POOL.entry_of(&"barbarian").armor.slice(0, 5):
+			var lo := LootItem.new(piece, 1 + acc.pieces.size() % 2, &"barbarian")
+			lo.gear_level = acc.pieces.size() % 4 * 3
+			if acc.pieces.size() % 3 == 0:
+				lo.gems.append(GEMS.code(GEMS.kinds_of_face(GemWorkshop.face_of(piece))[0], 1))
+			acc.pieces.append(lo)
+		var tab: int = {"smith_gear": GemSmith.Tab.GEAR, "smith_upgrade": GemSmith.Tab.UPGRADE, "smith_gems": GemSmith.Tab.GEMS,
+			"smith_chest": GemSmith.Tab.CHEST}[_mode]
+		_smith.show_tab(tab)
+		if tab == GemSmith.Tab.GEAR or tab == GemSmith.Tab.UPGRADE:
+			_smith._select(_smith.pieces()[0] if tab == GemSmith.Tab.GEAR else _smith.all_pieces()[1])
+	if _frames == 8 and _room and _mode == "status":
+		var p: FighterState = _room.sim.fighters[0]
+		p.status_effect = load("res://data/statuses/burning.tres")
+		p.status_ticks = 150
+		_room.sim.gold = 245
 	if _frames == 5 and _room and _mode == "training":
 		_room.menu.open()
 		_room.menu._tabs.current_tab = _room.menu._tabs.get_tab_idx_from_control(_room.menu._tabs.get_node("Character"))
@@ -130,7 +185,7 @@ func _process(_delta: float) -> bool:
 			_chest.show_tab(GearChest.Tab.SKILLS, 1)
 		if _mode == "chest_armor":
 			_chest.show_tab(GearChest.Tab.EQUIPMENT, GearChest.HANDS + ArmorData.Slot.CHEST)
-	if _frames == (60 if _mode == "hud" else 30):
+	if _frames == (60 if _mode == "hud" or _mode == "status" else 30):
 		get_root().get_texture().get_image().save_png(_out)
 		quit(0)
 	return false

@@ -6,11 +6,15 @@ extends RefCounted
 ## <weapon id>.png and art/icons/armor/<art folder>.png. A new item gets its
 ## icon by being listed in that tool, and the game finds it by its id: nothing
 ## here names an item. The frame, rarity, tier and +level are drawn around it
-## by ItemIcon.
+## by ItemIcon. Gems have one icon per kind and size (art/icons/gems/<gem id>_
+## <size>.png), the jewels, potions and the gold coin one each (art/icons/
+## loot/), found by the names of their enums.
 
 const WEAPON_DIR := "res://art/icons/weapons/"
 const ARMOR_DIR := "res://art/icons/armor/"
 const SLOT_DIR := "res://art/icons/slots/"
+const GEM_DIR := "res://art/icons/gems/"
+const LOOT_DIR := "res://art/icons/loot/"
 ## The silhouettes of art/icons/slots/ (the equipment slots, hands first).
 const HAND_SLOTS: Array[StringName] = [&"main_hand", &"off_hand"]
 const ARMOR_SLOTS: Array[StringName] = [&"helm", &"gloves", &"chest", &"pants"]
@@ -38,6 +42,25 @@ static func has_icon(item) -> bool:
 static func slot_texture(k: int) -> Texture2D:
 	var name: StringName = HAND_SLOTS[k % 2] if k < 4 else ARMOR_SLOTS[k - 4]
 	return _load(SLOT_DIR + "%s.png" % name)
+
+
+## The icon of gem `code` (a GemTable code): its kind's stone at its size.
+static func gem_texture(table: GemTable, code: int) -> Texture2D:
+	return _load(GEM_DIR + "%s_%d.png" % [table.gem_of(code).id, table.size_of(code)])
+
+
+## The icon of jewel `kind` (a ChestLoot.Jewel).
+static func jewel_texture(kind: int) -> Texture2D:
+	return _load(LOOT_DIR + "jewel_%s.png" % ChestLoot.Jewel.keys()[kind].to_lower())
+
+
+## The icon of the potion `kind` (PickupState.Kind.HEALTH_POTION or MANA_POTION).
+static func potion_texture(kind: int) -> Texture2D:
+	return _load(LOOT_DIR + "potion_%s.png" % ("health" if kind == PickupState.Kind.HEALTH_POTION else "mana"))
+
+
+static func gold_texture() -> Texture2D:
+	return _load(LOOT_DIR + "gold_coin.png")
 
 
 static func _load(path: String) -> Texture2D:

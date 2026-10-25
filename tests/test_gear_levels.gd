@@ -208,7 +208,7 @@ func _test_gemsmith_upgrade() -> void:
 	smith.open(roster, 0)
 	smith.account.jewels = [5, 2, 4]
 	smith.show_tab(GemSmith.Tab.UPGRADE)
-	_check(smith._list.get_child_count() == c.owned.size(), "the Upgrade tab lists every owned piece")
+	_check(smith.list_tiles().size() == c.owned.size(), "the Upgrade tab lists every owned piece")
 	var worn: WeaponData = c.weapons[0]
 	_check(not GearInstance.is_instance(worn), "the starting weapon is the shared data piece")
 	smith._select(worn)

@@ -9,7 +9,9 @@ extends Control
 ## warning. Gems: the pouch; 3 gems of one kind and size combine into 1 of the
 ## next size. Chest: take a piece from the account chest to the character, store
 ## one back, and open a test chest (free, until dungeons can be played).
-## Every change is saved at once.
+## Every change is saved at once. Pieces, gems and jewels are icon tiles (ItemTile,
+## docs/design/item-icons.md): the focused one's name and numbers show under
+## the lists, a gem's count is on its tile.
 ## Upgrade: every piece (the character's and the account chest's); picking one
 ## shows the jewel its next gear level takes, the chance and what a failure
 ## does; from +10 more jewels of any kind can be added to raise the chance.
@@ -28,6 +30,11 @@ const JEWELS: JewelTable = preload("res://data/loot/jewel_table.tres")
 const TAB_NAMES := ["Gear", "Upgrade", "Gems", "Chest"]
 const RARITY_NAMES := ["Normal", "Uncommon", "Rare"]
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
+## The side of a piece's tile, of a gem's or jewel's, and the tiles in a row.
+const PIECE_TILE := 84
+const GEM_TILE := 72
+const PIECE_COLUMNS := 6
+const GEM_COLUMNS := 6
 
 enum Tab { GEAR, UPGRADE, GEMS, CHEST }
 enum Place { CHARACTER, ACCOUNT }
@@ -56,6 +63,8 @@ var _tabs: Array[Button] = []
 var _list: VBoxContainer
 var _detail: VBoxContainer
 var _info: Label
+## The name and numbers of the focused tile.
+var _focus: Label
 
 
 func _ready() -> void:
@@ -100,6 +109,11 @@ func _ready() -> void:
 	column.add_child(row)
 	_list = _scrolled(row, 600)
 	_detail = _scrolled(row, 0)
+	_focus = Label.new()
+	_focus.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_focus.custom_minimum_size = Vector2(0, 62)
+	_focus.add_theme_color_override("font_color", STYLE.grace_pale)
+	column.add_child(_focus)
 	_info = Label.new()
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(0, 46)
@@ -164,6 +178,8 @@ func _save() -> void:
 
 ## Rebuilds both columns for the tab.
 func _refresh(focus := true) -> void:
+	var kept := _focused_key()
+	_focus.text = ""
 	for body in [_list, _detail]:
 		for child in body.get_children():
 			body.remove_child(child)
@@ -182,8 +198,41 @@ func _refresh(focus := true) -> void:
 		Tab.CHEST:
 			first = _chest_list()
 	_info.text = message if message != "" else _hint()
-	if focus and first:
+	var again := _tile_with_key(kept) if kept != "" else null
+	if again:
+		again.grab_focus()
+	elif focus and first:
 		first.grab_focus()
+
+
+## The key of the tile that has focus ("" if none).
+func _focused_key() -> String:
+	if not is_inside_tree():
+		return ""
+	var owner := get_viewport().gui_get_focus_owner()
+	return String(owner.get_meta("key", "")) if owner and is_ancestor_of(owner) else ""
+
+
+func _tile_with_key(key: String) -> ItemTile:
+	for body in [_list, _detail]:
+		for t in _tiles_in(body):
+			if t.get_meta("key", "") == key:
+				return t
+	return null
+
+
+func _tiles_in(node: Node) -> Array[ItemTile]:
+	var out: Array[ItemTile] = []
+	for child in node.get_children():
+		if child is ItemTile:
+			out.append(child)
+		out.append_array(_tiles_in(child))
+	return out
+
+
+## Every tile in the left list (the pieces, gems or jewels of the tab).
+func list_tiles() -> Array[ItemTile]:
+	return _tiles_in(_list)
 
 
 func _hint() -> String:
@@ -243,20 +292,32 @@ func slot_text(piece) -> String:
 
 
 func _gear_list() -> Button:
-	var first: Button = null
 	var list := pieces()
 	if list.is_empty():
 		_small(_list, "No gear with gem slots yet. Open a test chest in the Chest tab, or keep the dungeon's chests.")
+	return _piece_grid(_list, list, func(piece): return "%s\n%s\n%s" % [piece_title(piece), slot_text(piece), _where(piece)],
+		func(piece): _select(piece))
+
+
+func _where(piece) -> String:
+	return "In the account chest." if place_of(piece) == Place.ACCOUNT else "Owned by %s." % sheet.name
+
+
+## A grid of `list`'s pieces as tiles under `parent`: `text` makes each one's
+## focus text, `press` is what a press does. Returns the picked piece's tile, else
+## the first.
+func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) -> Button:
+	var first: Button = null
+	var grid := _grid(parent, PIECE_COLUMNS)
 	for piece in list:
-		var where := "in the account chest" if place_of(piece) == Place.ACCOUNT else "owned by %s" % sheet.name
-		var b := _button(_list, "%s\n%s    (%s)" % [piece_title(piece), slot_text(piece), where], func(): _select(piece))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var t := _tile(grid, ItemTile.of(piece, 0, "", PIECE_TILE), text.call(piece), func(): press.call(piece))
+		t.set_meta("key", "piece:%d" % piece.get_instance_id())
+		t.icon_view.selected = piece == selected
+		t.icon_view.set_flags(false, false, is_worn(piece) if place_of(piece) == Place.CHARACTER else false)
 		if piece == selected:
-			b.add_theme_color_override("font_color", STYLE.grace)
-			first = b
+			first = t
 		if first == null:
-			first = b
+			first = t
 	return first
 
 
@@ -273,29 +334,9 @@ func _gear_detail() -> void:
 		_small(_detail, "Pick a piece on the left.")
 		return
 	var piece = selected
-	_small(_detail, "%s\n%s" % [piece_title(piece), slot_text(piece)])
+	_piece_header(piece, slot_text(piece))
 	if GemWorkshop.locked(piece):
 		_small(_detail, "Its gems are locked: it is +%d. It can still be Salvaged." % piece.gear_level)
-	# Enchant: the gems in the pouch that fit (none to list when it has no open slot).
-	var any := false
-	var no_room := GemWorkshop.locked(piece) or shop.open_slots(piece) == 0
-	if no_room and not GemWorkshop.locked(piece):
-		_small(_detail, "No open slot: Prime it to set other gems.")
-	for code in GEMS.code_count():
-		if no_room or account.gem_count(code) == 0 or GEMS.gem_of(code).face != GemWorkshop.face_of(piece):
-			continue
-		any = true
-		var r := shop.can_enchant(piece, code)
-		var text := "Enchant: %s  x%d   %d gold\n%s" % [GEMS.name_of(code), account.gem_count(code),
-			shop.enchant_price(piece, code), GEMS.gem_of(code).describe(GEMS.size_of(code))]
-		var b := _button(_detail, text, func(): _enchant(piece, code))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.disabled = r != GemWorkshop.Result.OK
-		if r != GemWorkshop.Result.OK:
-			b.text += "\n" + _why(r)
-	if not any and not no_room:
-		_small(_detail, "No %s gems in the pouch." % ("weapon" if GemWorkshop.face_of(piece) == GemData.Face.WEAPON else "armor"))
 	_confirm_button("prime", "Prime: destroy its %d gem(s), open the slots   %d gold" % [piece.gems.size(), shop.prime_price(piece)],
 		"Really Prime? The gems in it are destroyed.", shop.can_prime(piece))
 	var salvage_warning := "Really Salvage? The piece is destroyed and its gems come back."
@@ -304,6 +345,55 @@ func _gear_detail() -> void:
 			piece.gear_level
 	_confirm_button("salvage", "Salvage: break it, keep its gems   %d gold" % shop.salvage_price(piece), salvage_warning,
 		shop.can_salvage(piece))
+	# Enchant: the gems in the pouch that fit (none to list when it has no open slot).
+	var any := false
+	var no_room := GemWorkshop.locked(piece) or shop.open_slots(piece) == 0
+	if no_room and not GemWorkshop.locked(piece):
+		_small(_detail, "No open slot: Prime it to set other gems.")
+	var grid: GridContainer = null
+	for code in GEMS.code_count():
+		if no_room or account.gem_count(code) == 0 or GEMS.gem_of(code).face != GemWorkshop.face_of(piece):
+			continue
+		if grid == null:
+			_small(_detail, "Enchant with a gem from the pouch:")
+			grid = _grid(_detail, GEM_COLUMNS)
+		any = true
+		var r := shop.can_enchant(piece, code)
+		var text := "Enchant: %s  x%d   %d gold\n%s" % [GEMS.name_of(code), account.gem_count(code),
+			shop.enchant_price(piece, code), GEMS.gem_of(code).describe(GEMS.size_of(code))]
+		if r != GemWorkshop.Result.OK:
+			text += "\n" + _why(r)
+		var t := _tile(grid, ItemTile.of_gem(GEMS, code, account.gem_count(code), "", GEM_TILE), text,
+			func(): _enchant(piece, code))
+		t.set_meta("key", "gem:%d" % code)
+		t.modulate = Color(1, 1, 1, 1.0 if r == GemWorkshop.Result.OK else 0.5)
+	if not any and not no_room:
+		_small(_detail, "No %s gems in the pouch." % ("weapon" if GemWorkshop.face_of(piece) == GemData.Face.WEAPON else "armor"))
+
+
+## The picked piece at the top of the detail: its icon, title and what is in
+## its slots (each gem a small tile) and `extra`.
+func _piece_header(piece, extra: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_detail.add_child(row)
+	var icon := ItemIcon.new()
+	icon.custom_minimum_size = Vector2(96, 96)
+	icon.set_item(piece)
+	row.add_child(icon)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(text)
+	_small(text, piece_title(piece))
+	if not piece.gems.is_empty():
+		var gems := HBoxContainer.new()
+		gems.add_theme_constant_override("separation", 4)
+		text.add_child(gems)
+		for code in piece.gems:
+			var t := ItemTile.of_gem(GEMS, code, -1, "", 48)
+			t.focus_entered.connect(func(): _focus.text = "%s\n%s" % [GEMS.name_of(code), GEMS.gem_of(code).describe(GEMS.size_of(code))])
+			gems.add_child(t)
+	_small(text, extra)
 
 
 ## A button that needs a second press: the first shows `warning`.
@@ -428,7 +518,8 @@ func is_worn(item) -> bool:
 
 ## Every piece: the character's, then the account chest's.
 func all_pieces() -> Array:
-	var out: Array = sheet.owned.duplicate()
+	var out: Array = []
+	out.append_array(sheet.owned)
 	out.append_array(account.pieces)
 	return out
 
@@ -453,32 +544,40 @@ func next_step_text(piece) -> String:
 
 
 func _upgrade_list() -> Button:
-	var first: Button = null
 	var list := all_pieces()
 	if list.is_empty():
 		_small(_list, "No gear yet. Open a test chest in the Chest tab, or keep the dungeon's chests.")
-	for piece in list:
-		var where := "in the account chest" if place_of(piece) == Place.ACCOUNT else "owned by %s" % sheet.name
-		var b := _button(_list, "%s\n%s    (%s)" % [piece_title(piece), next_step_text(piece), where], func(): _select(piece))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if piece == selected:
-			b.add_theme_color_override("font_color", STYLE.grace)
-			first = b
-		if first == null:
-			first = b
-	return first
+	return _piece_grid(_list, list, func(piece): return "%s\n%s\n%s" % [piece_title(piece), next_step_text(piece), _where(piece)],
+		func(piece): _select(piece))
+
+
+## The three jewels with how many the pouch holds, as tiles.
+func _jewel_tiles(parent: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	for k in JEWEL_NAMES.size():
+		var t := _tile(row, ItemTile.of_jewel(k, account.jewels[k], "", GEM_TILE), "%s  x%d\n%s" % [JEWEL_NAMES[k], account.jewels[k],
+			_jewel_use(k)], Callable())
+		t.set_meta("key", "jewel:%d" % k)
+
+
+## What a jewel of `kind` is used for, from the table.
+func _jewel_use(kind: int) -> String:
+	var from := JEWELS.jewel_by_level.find(kind)
+	var to := JEWELS.jewel_by_level.rfind(kind)
+	return "Raises a piece from +%d up to +%d." % [from, to + 1]
 
 
 func _upgrade_detail() -> void:
-	_small(_detail, "Jewels in the pouch: Power %d   Chance %d   Chaos %d" % [account.jewels[0], account.jewels[1],
-		account.jewels[2]])
+	_small(_detail, "Jewels in the pouch:")
+	_jewel_tiles(_detail)
 	if selected == null or selected not in all_pieces():
 		selected = null
 		_small(_detail, "Pick a piece on the left.")
 		return
 	var piece = selected
-	_small(_detail, "%s\nAt +%d it is worth %d%% of what it gives at +0." % [piece_title(piece), piece.gear_level,
+	_piece_header(piece, "At +%d it is worth %d%% of what it gives at +0." % [piece.gear_level,
 		JEWELS.level_percent(piece.gear_level)])
 	var kind := forge.next_jewel(piece)
 	if kind < 0:
@@ -492,6 +591,10 @@ func _upgrade_detail() -> void:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
 			_detail.add_child(row)
+			var jewel := ItemIcon.new()
+			jewel.custom_minimum_size = Vector2(44, 44)
+			jewel.set_jewel(k)
+			row.add_child(jewel)
 			_small(row, "%s (+%d%% each): %d added" % [JEWEL_NAMES[k], JEWELS.extra_jewel_percent[k], extras[k]])
 			var less := _button(row, "  -  ", func(): add_extra(k, -1))
 			less.disabled = extras[k] == 0
@@ -610,29 +713,29 @@ func _own_level_copy(piece):
 
 func _gems_list() -> Button:
 	var first: Button = null
-	var held := false
+	var grid: GridContainer = null
 	for code in GEMS.code_count():
 		var n := account.gem_count(code)
 		if n == 0:
 			continue
-		held = true
+		if grid == null:
+			grid = _grid(_list, GEM_COLUMNS)
 		var size := GEMS.size_of(code)
 		var r := shop.can_combine(code)
 		var text := "%s  x%d\n%s" % [GEMS.name_of(code), n, GEMS.gem_of(code).describe(size)]
 		if size < GemTable.SIZES - 1:
-			text += "\n" + ("Combine 3 into a %s%s" % [GemTable.SIZE_NAMES[size + 1].to_lower(),
+			text += "\n" + ("Press to combine 3 into a %s%s" % [GemTable.SIZE_NAMES[size + 1].to_lower(),
 				"" if GEMS.combine_price(size + 1) == 0 else "   %d gold" % GEMS.combine_price(size + 1)]
 				if r == GemWorkshop.Result.OK else "Needs 3 to combine")
-		var b := _button(_list, text, func(): combine(code))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.disabled = r != GemWorkshop.Result.OK
-		if first == null or (first.disabled and not b.disabled):
-			first = b
-	if not held:
+		var t := _tile(grid, ItemTile.of_gem(GEMS, code, n, "", GEM_TILE), text, func(): combine(code))
+		t.set_meta("key", "gem:%d" % code)
+		t.modulate = Color(1, 1, 1, 1.0 if r == GemWorkshop.Result.OK else 0.7)
+		if first == null or (first.modulate.a < 1.0 and t.modulate.a >= 1.0):
+			first = t
+	if grid == null:
 		_small(_list, "The pouch has no gems. They come from the chests at the end of dungeons.")
-	_small(_detail, "Jewels in the pouch (for gear levels, in the Upgrade tab):\nPower %d   Chance %d   Chaos %d" % [
-		account.jewels[0], account.jewels[1], account.jewels[2]])
+	_small(_detail, "Jewels in the pouch (for gear levels, in the Upgrade tab):")
+	_jewel_tiles(_detail)
 	return first
 
 
@@ -653,20 +756,15 @@ func combine(code: int) -> GemWorkshop.Result:
 func _chest_list() -> Button:
 	var first := _button(_list, "Open a test chest   (free, until the dungeons can be played)", func(): open_test_chest())
 	first.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_small(_list, "The account chest holds %d of %d pieces." % [account.pieces.size(), CHEST_CONFIG.account_capacity])
-	for piece in account.pieces:
-		var b := _button(_list, "Take  %s\n%s" % [piece_title(piece), slot_text(piece)], func(): take(piece))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_small(_detail, "%s's gear" % sheet.name)
-	for item in sheet.owned:
-		var worn := is_worn(item)
-		var b := _button(_detail, "Store  %s%s" % [piece_title(item), "   (worn)" if worn else ""], func(): store(item))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.disabled = worn
+	_small(_list, "The account chest holds %d of %d pieces. Press a piece to take it:" % [account.pieces.size(),
+		CHEST_CONFIG.account_capacity])
+	var taking := func(piece): return "Take  %s\n%s" % [piece_title(piece), slot_text(piece)]
+	_piece_grid(_list, account.pieces, taking, func(piece): take(piece))
+	_small(_detail, "%s's gear. Press a piece to store it:" % sheet.name)
 	if sheet.owned.is_empty():
 		_small(_detail, "Nothing owned yet.")
+	var storing := func(item): return "Store  %s%s\n%s" % [piece_title(item), "   (worn)" if is_worn(item) else "", slot_text(item)]
+	_piece_grid(_detail, sheet.owned, storing, func(item): store(item))
 	return first
 
 
@@ -722,6 +820,26 @@ func store(item) -> void:
 
 
 # --- Widgets ---
+
+func _grid(parent: Control, columns: int) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	parent.add_child(grid)
+	return grid
+
+
+## Adds `tile` to `grid`: the focus text shows `text`, the tooltip is its first
+## line, and a press does `on_press` (nothing when it isn't valid).
+func _tile(grid: Control, tile: ItemTile, text: String, on_press: Callable) -> ItemTile:
+	grid.add_child(tile)
+	tile.tooltip_text = text.get_slice("\n", 0)
+	tile.focus_entered.connect(func(): _focus.text = text)
+	if on_press.is_valid():
+		tile.pressed.connect(on_press)
+	return tile
+
 
 func _small(parent: Control, text: String) -> void:
 	var label := Label.new()

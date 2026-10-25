@@ -11,6 +11,7 @@ extends RefCounted
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const GLYPH_DIR := "res://art/icons/skills/"
+const STATUS_DIR := "res://art/icons/status/"
 const SHADER: Shader = preload("res://art/ui/skill_icon.gdshader")
 const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 
@@ -145,7 +146,33 @@ static func colored(style: ArtStyle, a: ActionData) -> Texture2D:
 	if source == null:
 		return null
 	var type := damage_type(a)
-	var key := "%s/%s" % [glyph_key(a), type]
+	return _recolor(style, source, type, "%s/%s" % [glyph_key(a), type])
+
+
+## The glyph of status effect `id` (art/icons/status/), greys like a Skill's.
+static func status_texture(id: StringName) -> Texture2D:
+	var path := STATUS_DIR + "%s.png" % id
+	if not _cache.has(path):
+		_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[path]
+
+
+## Status effect `id`'s icon as a finished texture in its look's colors
+## (EffectLooks.status_types), for draw_texture_rect.
+static func status_colored(style: ArtStyle, id: StringName) -> Texture2D:
+	var source := status_texture(id)
+	if source == null:
+		return null
+	var type := LOOKS.status_type(id)
+	return _recolor(style, source, type, "status/%s/%s" % [id, type])
+
+
+## The material that colors status effect `id`'s glyph, for an ItemIcon.
+static func status_material(style: ArtStyle, id: StringName) -> ShaderMaterial:
+	return material(style, LOOKS.status_type(id))
+
+
+static func _recolor(style: ArtStyle, source: Texture2D, type: StringName, key: String) -> Texture2D:
 	if _colored.has(key):
 		return _colored[key]
 	var c := style.aura_colors(type)
