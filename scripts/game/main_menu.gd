@@ -375,6 +375,8 @@ func _show_main() -> void:
 
 func _show_battle() -> void:
 	_main.visible = false
+	_settings.visible = false
+	_info.visible = false
 	_battle.visible = true
 	_first_battle_button.grab_focus()
 
