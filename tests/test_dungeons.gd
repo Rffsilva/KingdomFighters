@@ -22,6 +22,7 @@ func _init() -> void:
 	_test_walls()
 	_test_sim_walls()
 	_test_party()
+	_test_gold()
 	_test_races()
 	_test_samples()
 	if _failures.is_empty():
@@ -341,6 +342,27 @@ func _test_party() -> void:
 		_check(s.level <= THEME.max_enemy_level, "levels capped")
 	for s in low.spawns:
 		_check(s.level >= 1, "levels floored at 1")
+
+
+## Mini-bosses drop gold coins (and nothing else does).
+func _test_gold() -> void:
+	for level in range(1, 5):
+		for m in _maps(level):
+			var minis := _mini_rooms(m)
+			var drops := m.spawns.filter(func(s): return s.has("drop"))
+			_check(drops.size() == minis.size(), "only the mini-bosses drop gold")
+			for d in drops:
+				_check(m.rooms[d.room].kind == &"mini_boss" and d.rank == THEME.level_data(level).mini_boss_rank,
+					"the gold comes from the mini-boss itself")
+				_check(d.drop.kind == &"gold" and d.drop.coins >= THEME.mini_boss_coins.x
+					and d.drop.coins <= THEME.mini_boss_coins.y, "a drop has a few coins")
+				_check(d.drop.value == THEME.coin_value_base + THEME.coin_value_per_level * d.level,
+					"a coin is worth more from a higher level mini-boss")
+			_check((m.mini_boss_gold() > 0) == not minis.is_empty(), "levels with mini-bosses have gold, level 1 has none")
+	# The party doesn't change the gold: it is one shared pool.
+	var solo := DungeonGenerator.generate(THEME, 4, 5, 1, 10)
+	var four := DungeonGenerator.generate(THEME, 4, 5, 4, 10)
+	_check(solo.mini_boss_gold() == four.mini_boss_gold(), "gold doesn't scale with the party")
 
 
 ## The theme's race and the ranks its levels use exist in the Races data

@@ -50,6 +50,14 @@ extends Resource
 ## the players' level).
 @export var rank_level_offset := {&"grunt": -2, &"champion": 0, &"elite": 2, &"fighter": 0, &"boss": 3}
 
+## A mini-boss drops a burst of gold coins when it dies: how many (min, max),
+## and what each is worth: `coin_value_base` plus `coin_value_per_level` per
+## level of the mini-boss. Walk over a coin to take it; the gold goes to the
+## whole party.
+@export var mini_boss_coins := Vector2i(8, 12)
+@export var coin_value_base := 5
+@export var coin_value_per_level := 1
+
 ## Spike traps in a trap room: how many rows of them, the frames of a cycle
 ## and how many of those they are up.
 @export var trap_rows := Vector2i(2, 3)

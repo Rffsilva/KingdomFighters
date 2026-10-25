@@ -13,9 +13,11 @@ extends Resource
 ##   guard's room, holding the chests), boss (optional, beyond the chest room).
 ## - corridors: {a, b, rects, door_a, door_b, loop, optional}: a door is the
 ##   first corridor tile row outside the room (a rect across the corridor).
-## - spawns: {room, tile, unit, rank, level, trigger}. Trigger: idle (there
-##   from the start), ambush (appears when a player steps in), enter (a boss
-##   room's boss).
+## - spawns: {room, tile, unit, rank, level, trigger, drop?}. Trigger: idle
+##   (there from the start), ambush (appears when a player steps in), enter (a
+##   boss room's boss). A mini-boss has a drop {kind: gold, coins, value}: a
+##   burst of coins when it dies, taken by walking over them, the gold shared
+##   by the whole party.
 ## - features: {kind, room, tile, ...}: spikes (period, up, phase in frames),
 ##   lever and plate (gate = the feature index of the gate they open), gate
 ##   (rect, corridor), spring, chest (slot = the player it belongs to).
@@ -44,6 +46,15 @@ extends Resource
 @export var boss_room := -1
 ## Room ids from the start room to the chest room.
 @export var main_path: Array[int] = []
+
+
+## The gold the dungeon's mini-bosses drop in all.
+func mini_boss_gold() -> int:
+	var total := 0
+	for s in spawns:
+		if s.has("drop") and s.drop.kind == &"gold":
+			total += s.drop.coins * s.drop.value
+	return total
 
 
 func is_floor(t: Vector2i) -> bool:
@@ -146,6 +157,8 @@ func to_dict() -> Dictionary:
 					else:
 						a.append(item)
 				o[str(k)] = a
+			elif v is Dictionary:
+				o[str(k)] = {"kind": str(v.kind), "coins": v.coins, "value": v.value}
 			else:
 				o[str(k)] = str(v) if v is StringName else v
 		return o

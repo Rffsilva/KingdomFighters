@@ -18,7 +18,7 @@ Combat is **Souls-like** with the **frame data of a fighting game**, seen from a
 ## Game Loop
 1. **Castle**: customize the character, review loot, equip and prepare.
 2. **Mission**: a dungeon, or a battle somewhere in the kingdom.
-   - **No loot during a mission**, to keep combat crisp. There are **no items on the floor**.
+   - **No loot during a mission**, to keep combat crisp. There are **no items on the floor**, with one exception: **gold coins** that mini-bosses drop (walk over them to take them, shared by the party, see [dungeons.md](dungeons.md)).
    - Loot is in **chests at the end of the dungeon: one per player**, each in that **player's color** (or other indicator). A player **breaks their own chest by dealing damage to it**. Breaking it is how that player says **"I'm out"**: they leave, and the others can keep fighting. It should feel epic.
 3. **Return** to the castle with the loot.
 
