@@ -149,6 +149,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which of these first? Recommended: family color swaps, since they make a family read as a family in Versus.
+- [ ] **Weapon tier art overhaul, stages 2 and 3**: every tier of an archetype's weapons gets its own silhouette and theme, matching its armor tier (Ranger, Gladiator and Wizard built 2026-10-25; to do: Cleric, Monk, Scholar, then Crusader, Druid, Assassin, and a polish pass on the Barbarian's). Models in `tools/lowpoly/tier_weapons.py`, then `gen_lowpoly_art.py` and `gen_item_icons.py` for the ids; compare with `python3 tools/weapon_tier_sheet.py out_dir <archetype>`. (added 2026-10-25, weapon tier art thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-tiers-how-theyre-built-2026-10-25-every-archetype))
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Defenses on the fighter**: the Barrier's translucent shell that cracks as it takes damage, and gray sparks where an armored fighter is hit (the HUD part and the Staggered tick numbers are built). (added 2026-10-25, defenses on the HUD thread; design: [art-style.md](design/art-style.md#defenses))
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** are the two in-world cues wanted, or is the HUD enough? Recommended: yes, the Barrier shell first, since a Wizard's shield is invisible in the world today.
