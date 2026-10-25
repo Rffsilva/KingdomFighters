@@ -28,6 +28,11 @@ extends RefCounted
 ## watch from the stands (V|side|packet, DuelWatcher). The first of them to see it end
 ## says who won (E|id), and the host tells everybody (E|winner|id0|id1; the
 ## winner is -1 when no one won). A duelist who leaves loses.
+##
+## A dedicated host (the game server) is a room with no player of its own:
+## `character` is null, there is no player 0, it passes on everybody's state
+## and decides marks and duels, and calls `tick_room()` every tick. Guests
+## can't tell the difference but for the missing player 0.
 
 ## A player who joined (not this one): read `remotes[id]`.
 signal joined(id: int)
@@ -103,6 +108,8 @@ class Remote:
 
 var transport: HubTransport
 var is_host: bool
+## A host with no player of its own: the game server's room.
+var dedicated := false
 var my_id := -1
 var my_sheet: CharacterSheet
 var my_code := ""
@@ -132,12 +139,13 @@ var _over := false
 func _init(link: HubTransport, host: bool, character: CharacterSheet, stat_rules: StatRules) -> void:
 	transport = link
 	is_host = host
+	dedicated = host and character == null
 	my_sheet = character
-	my_code = character.to_code()
+	my_code = character.to_code() if character else ""
 	_rules = stat_rules
 	transport.message.connect(_on_message)
 	if is_host:
-		my_id = 0
+		my_id = -1 if dedicated else 0
 		transport.peer_joined.connect(_on_peer_joined)
 		transport.peer_left.connect(_on_peer_left)
 	else:
@@ -151,7 +159,7 @@ func poll() -> void:
 
 ## Players in the room, this one included.
 func count() -> int:
-	return remotes.size() + 1
+	return remotes.size() + (0 if dedicated else 1)
 
 
 ## Where this player stands (read by the host for newcomers).
@@ -222,6 +230,16 @@ func close() -> void:
 
 # --- Every tick ---
 
+## A dedicated host's tick: passes on everybody's state and times players out.
+func tick_room() -> void:
+	if _over:
+		return
+	_frame += 1
+	if _frame % SEND_EVERY == 0:
+		_send_state()
+	_watch()
+
+
 ## Once per physics tick, after the sim stepped: `input` is what this
 ## player's character was given (NetInput.pack), `pos` and `facing` where it
 ## stands now.
@@ -255,13 +273,16 @@ func _send_state() -> void:
 	if not is_host:
 		transport.send("", "inp", "P|" + _state_fields().replace(",", "|"))
 		return
-	var mine := "0," + _state_fields()
+	var mine := "" if dedicated else "0," + _state_fields()
 	for peer in _peers:
-		var entries: Array[String] = [mine]
+		var entries: Array[String] = []
+		if mine != "":
+			entries.append(mine)
 		for id in remotes:
 			if id != _peers[peer] and remotes[id].entry != "":
 				entries.append(remotes[id].entry)
-		transport.send(peer, "inp", "B|" + ";".join(entries))
+		if not entries.is_empty():
+			transport.send(peer, "inp", "B|" + ";".join(entries))
 
 
 func _watch() -> void:
@@ -462,7 +483,8 @@ func _hello(peer: String, code: String) -> void:
 	_next_id += 1
 	_peers[peer] = id
 	transport.send(peer, "ctl", "W|%d" % id)
-	transport.send(peer, "ctl", "J|0|%d|%d|%d|%s" % [_my_pos.x, _my_pos.y, _my_facing, my_code])
+	if not dedicated:
+		transport.send(peer, "ctl", "J|0|%d|%d|%d|%s" % [_my_pos.x, _my_pos.y, _my_facing, my_code])
 	for other in remotes:
 		var o: Remote = remotes[other]
 		transport.send(peer, "ctl", "J|%d|%d|%d|%d|%s" % [other, o.pos.x, o.pos.y, o.facing, o.code])
