@@ -16,6 +16,10 @@ extends Control
 ## closes. Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
 signal closed
+## The Kingdom chest button was pressed: the courtyard swaps this menu for the
+## kingdom chest's (its Character tab moves pieces both ways) and brings this
+## one back when that closes.
+signal kingdom_requested
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
@@ -94,6 +98,7 @@ func _ready() -> void:
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(150, 40)
 		_tabs.append(b)
+	_button(header, "Kingdom chest", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(150, 40)
 	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), close).custom_minimum_size = \
 		Vector2(190, 40)
 	var row := HBoxContainer.new()

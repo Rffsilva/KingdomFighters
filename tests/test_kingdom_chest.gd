@@ -8,6 +8,7 @@ extends SceneTree
 const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const KingdomChest := preload("res://scripts/game/kingdom_chest.gd")
+const GearChest := preload("res://scripts/game/gear_chest.gd")
 const TEST_ROSTER := "user://test_kingdom_chest_roster.json"
 const TEST_ACCOUNT := "user://test_kingdom_chest_account.json"
 
@@ -19,6 +20,7 @@ func _init() -> void:
 	_test_moves_between_chests()
 	_test_saving()
 	_test_old_save()
+	_test_loot_to_character()
 	await _test_menu()
 	if _failures.is_empty():
 		print("test_kingdom_chest: all passed")
@@ -75,6 +77,31 @@ func _test_moves_between_chests() -> void:
 		"loot lands in the account chest and leaves the kingdom chest alone")
 
 
+## The end chest's gear goes to the character's own chest first, spills to the
+## account chest when that is full, and is sold when both are.
+func _test_loot_to_character() -> void:
+	var c := CharacterSheet.new()
+	c.start_as(preload("res://data/archetypes/barbarian.tres"))
+	var chest := AccountChest.new()
+	var loot := ChestRoller.roll(CONFIG, POOL, 1, ChestConfig.Difficulty.EASY, &"barbarian", 3, 0)
+	var owned := c.owned.size()
+	var result := chest.receive(loot, CONFIG, c)
+	_check(c.owned.size() == owned + loot.gear.size() and chest.pieces.is_empty() and result["spilled"].is_empty(),
+		"the gear goes to the character's own chest, not the account chest")
+	_check(result["stored"].size() == loot.gear.size() and result["sold"].is_empty(), "all of it is stored")
+	while c.owned.size() < CONFIG.character_capacity:
+		c.owned.append(_piece().to_instance())
+	result = chest.receive(loot, CONFIG, c)
+	_check(chest.pieces.size() == loot.gear.size() and result["spilled"].size() == loot.gear.size(),
+		"a full character chest spills to the account chest")
+	while chest.pieces.size() < CONFIG.account_capacity:
+		chest.pieces.append(_piece())
+	result = chest.receive(loot, CONFIG, c)
+	_check(result["sold"].size() == loot.gear.size() and result["gold"] > loot.gold, "when both are full the pieces are sold")
+	_check(chest.is_nearly_full(CONFIG, c) and not AccountChest.new().is_nearly_full(CONFIG, CharacterSheet.new()),
+		"the warning counts both chests")
+
+
 func _test_saving() -> void:
 	var chest := AccountChest.new()
 	var p := _piece(2)
@@ -121,6 +148,21 @@ func _test_menu() -> void:
 	_check(AccountStore.load_saved(TEST_ACCOUNT).kingdom.size() == 1, "at once saved")
 	_check(menu.to_account(a) and a in menu.account.pieces and menu.account.kingdom.is_empty(), "and comes back")
 	# Character tab: a worn piece is taken off on its way in.
+	var gear := GearChest.new()
+	root.add_child(gear)
+	await process_frame
+	gear.open(roster, 0)
+	var asked := [false]
+	gear.kingdom_requested.connect(func(): asked[0] = true)
+	var button: Button
+	for b in MenuNav.focusables(gear):
+		if b is Button and b.text == "Kingdom chest":
+			button = b
+	_check(button != null, "the gear chest has a Kingdom chest button, reachable by the menu grid")
+	if button:
+		button.pressed.emit()
+	_check(asked[0], "pressing it asks to open the kingdom chest")
+	gear.queue_free()
 	menu.show_tab(1)
 	var worn = c.weapons[0]
 	_check(worn != null and worn in c.owned, "the character wears a weapon")

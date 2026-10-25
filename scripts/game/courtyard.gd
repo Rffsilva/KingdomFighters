@@ -70,6 +70,9 @@ var smith: GemSmith
 var jeweler: Jeweler
 var helper: Helper
 var kingdom_chest: KingdomChest
+## The kingdom chest was opened from the gear chest's button: closing it
+## brings the gear chest back.
+var _chest_to_kingdom := false
 var gate: DungeonGate
 var menu: CourtyardMenu
 ## What the top left calls the courtyard (the gate hall has its own name).
@@ -117,6 +120,7 @@ func _ready() -> void:
 	chest = GearChest.new()
 	chest.process_mode = Node.PROCESS_MODE_ALWAYS
 	chest.closed.connect(_on_chest_closed)
+	chest.kingdom_requested.connect(_on_chest_kingdom_requested)
 	layer.add_child(chest)
 	smith = GemSmith.new()
 	smith.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -423,12 +427,25 @@ func _on_jeweler_closed() -> void:
 ## Back from the kingdom chest: the character wears what is left of its gear
 ## (a worn piece can be put away there).
 func _on_kingdom_chest_closed() -> void:
+	if _chest_to_kingdom:
+		_chest_to_kingdom = false
+		chest.open(roster, CharactersScreen.courtyard_slot)
+		return
 	get_tree().paused = false
 	bindings.poll()
 	touch.visible = touch.wants_visible()
 	character = kingdom_chest.sheet
 	start(&"kingdom_chest")
 	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## The gear chest's Kingdom chest button: its menu steps aside for the kingdom
+## chest's, on the Character tab (pieces move both ways, a full chest refuses).
+func _on_chest_kingdom_requested() -> void:
+	_chest_to_kingdom = true
+	chest.visible = false
+	kingdom_chest.open(roster, CharactersScreen.courtyard_slot)
+	kingdom_chest.show_tab(int(KingdomChest.Side.CHARACTER))
 
 
 ## Back from the chest: the character wears what was picked, by the chest.

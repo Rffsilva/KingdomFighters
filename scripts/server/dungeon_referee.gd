@@ -302,9 +302,12 @@ func chest(from: int) -> void:
 		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, who.slot, side, run.level, runner.mode, run.seed_value, boss)})
 	var opened: Dictionary = got[0].opened
 	var sold := []
+	var spilled := []
 	if not opened.is_empty():
 		for k in opened.loot.gear.size():
 			if opened.loot.gear[k] in opened.result.sold:
 				sold.append(k)
-	_send.call(from, "CHEST|" + JSON.stringify({"xp": xp, "levels": maxi(int(got[0].levels), 0), "sold": sold,
+			elif opened.loot.gear[k] in opened.result.spilled:
+				spilled.append(k)
+	_send.call(from, "CHEST|" + JSON.stringify({"xp": xp, "levels": maxi(int(got[0].levels), 0), "sold": sold, "spilled": spilled,
 		"gold": int(opened.result.gold) if not opened.is_empty() else 0, "boss": boss}))
