@@ -13,7 +13,7 @@ signal descend(run: DungeonRun)
 signal join(run: int)
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const PANEL_SIZE := Vector2(1100, 680)
+const PANEL_SIZE := Vector2(1100, 660)
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 const RANK_NAMES := {&"grunt": "Grunts", &"champion": "Champions", &"elite": "Elites", &"fighter": "Fighters",
 	&"boss": "Bosses"}
@@ -64,6 +64,7 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
+	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	var box := PanelContainer.new()
 	box.custom_minimum_size = PANEL_SIZE
 	center.add_child(box)

@@ -156,7 +156,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 ## Menus and controls (see [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25))
 - [x] **Menu grid on the last screens** (checked 2026-10-25): the account pages and the Online start page were walked with `tools/menu_audit.gd accounts` / `online` (single columns, a Disable / Make owner pair on one row: all grids). The Versus select and the Tutorial's cards steer themselves (their own focus code), so they are left as they are.
-- [ ] **Menu hints footer**: one footer bar on every menu showing the real buttons for the active input (gamepad, keyboard or touch), such as Back / Select / Switch tab; today each screen words its own hint ("Back (Esc / B)"). (added 2026-10-25, UI thread)
+- [ ] **Menu hints footer, the rest of the screens**: the footer (`MenuHints`, built 2026-10-25) is on the main menu pages, the Start menus (courtyard, dungeon, Training Room, Versus) and the Gatekeeper; still to add: Characters and the creator, the shops (gear chest, Gemsmith, Jeweler, kingdom chest), the level-up pages, the Tutorial menu, Online and the touch layout. (added 2026-10-25, UI thread)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Menu titles and back behaviour**: the same title style on every screen, and Esc, B and Back doing the same thing everywhere (the Tutorial, Arena and Online Versus pause menus also lack the Character and Settings pages the other Start menus got). (added 2026-10-25, UI thread)
   **Status:** ready · **Size:** M · **Waiting for:** nothing

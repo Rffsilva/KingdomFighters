@@ -102,6 +102,7 @@ func _build() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
+	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_title = Label.new()
 	_title.text = "Menu"
 	_title.theme_type_variation = &"TitleLabel"
@@ -173,3 +174,4 @@ func _show_info(show: bool) -> void:
 		_info_box.get_child(_info_box.get_child_count() - 1).grab_focus()
 	else:
 		_resume.grab_focus()
+
