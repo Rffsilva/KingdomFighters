@@ -32,6 +32,12 @@ const EQUIPMENT_SLOTS := ["Set 1 main hand", "Set 1 off hand", "Set 2 main hand"
 	"Helm", "Gloves", "Chest", "Pants"]
 const HANDS := 4
 const PANEL_SIZE := Vector2(1200, 670)
+## Equipment tab: the side of a tile, the tiles in a row of choices.
+const SLOT_TILE := 80
+const CHOICE_TILE := 72
+const CHOICE_COLUMNS := 8
+## The small names under the slot tiles.
+const SLOT_CAPTIONS := ["Main hand", "Off hand", "Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
 
 var roster: CharacterRoster
 var slot := 0
@@ -48,6 +54,9 @@ var _slots: VBoxContainer
 var _list: VBoxContainer
 var _list_title: Label
 var _info: Label
+## The name and numbers of the focused item (the Equipment tab).
+var _detail_name: Label
+var _detail: Label
 
 
 func _ready() -> void:
@@ -98,6 +107,14 @@ func _ready() -> void:
 	_list_title.add_theme_color_override("font_color", STYLE.grace)
 	right.add_child(_list_title)
 	_list = _scrolled(right, 0)
+	_detail_name = Label.new()
+	_detail_name.theme_type_variation = &"TitleLabel"
+	_detail_name.add_theme_font_size_override("font_size", 22)
+	right.add_child(_detail_name)
+	_detail = Label.new()
+	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail.custom_minimum_size = Vector2(0, 70)
+	right.add_child(_detail)
 	_info = Label.new()
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(0, 46)
@@ -175,9 +192,10 @@ func _refresh(focus_slots: bool) -> void:
 	var p := sheet.to_preset(CATALOG.presets, BASE)
 	var slot_buttons: Array[Button] = []
 	var first_choice: Button = null
+	_detail_name.visible = tab == Tab.EQUIPMENT
+	_detail.visible = tab == Tab.EQUIPMENT
 	if tab == Tab.EQUIPMENT:
-		for k in EQUIPMENT_SLOTS.size():
-			slot_buttons.append(_slot_button(k, "%s:  %s" % [EQUIPMENT_SLOTS[k], _equipped_name(k)]))
+		slot_buttons = _equipment_slots()
 		first_choice = _equipment_list(p)
 		_info.text = _equipment_info(p)
 	else:
@@ -198,6 +216,67 @@ func _refresh(focus_slots: bool) -> void:
 		slot_buttons[mini(picked, slot_buttons.size() - 1)].grab_focus()
 	else:
 		first_choice.grab_focus()
+
+
+## The Equipment tab's slots as tiles showing what is worn: the 2 weapon sets'
+## hands, then the 4 armor slots. Returns them in slot order.
+func _equipment_slots() -> Array[Button]:
+	var tiles: Array[Button] = []
+	for set in 2:
+		_caption(_slots, "Weapon set %d" % (set + 1))
+		var row := _tile_row()
+		for hand in 2:
+			tiles.append(_slot_tile(row, set * 2 + hand))
+	_caption(_slots, "Armor")
+	var armor_row := _tile_row()
+	for k in range(HANDS, EQUIPMENT_SLOTS.size()):
+		tiles.append(_slot_tile(armor_row, k))
+	return tiles
+
+
+func _tile_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_slots.add_child(row)
+	return row
+
+
+func _caption(parent: Control, text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", STYLE.grace)
+	parent.add_child(label)
+	return label
+
+
+## One slot: its tile (the worn item's icon, or the slot's silhouette) and
+## its name under it.
+func _slot_tile(parent: Control, k: int) -> ItemTile:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	parent.add_child(column)
+	var item = _equipped_item(k)
+	var tile := ItemTile.of(item, k, _equipped_name(k), SLOT_TILE)
+	column.add_child(tile)
+	tile.icon_view.selected = k == picked
+	var caption := Label.new()
+	caption.text = SLOT_CAPTIONS[k]
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.add_theme_font_size_override("font_size", 13)
+	column.add_child(caption)
+	tile.pressed.connect(func(): _pick_slot(k))
+	# Moving the focus onto a slot shows its choices.
+	tile.focus_entered.connect(func():
+		if picked != k:
+			picked = k
+			_refresh(true))
+	return tile
+
+
+func _equipped_item(k: int):
+	if k < HANDS:
+		return null if k % 2 == 1 and _two_handed_main(k) else sheet.weapons[k]
+	return sheet.armor[k - HANDS]
 
 
 func _slot_button(k: int, text: String) -> Button:
@@ -288,31 +367,47 @@ func _equipment_list(p: FighterStats) -> Button:
 		_small("Only gear you own is listed. More will come from the chests at the end of dungeons.")
 	if k < HANDS and k % 2 == 1 and _two_handed_main(k):
 		_small("The main hand holds a two-handed weapon. A weapon picked here replaces it.")
+	var grid := GridContainer.new()
+	grid.columns = CHOICE_COLUMNS
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	_list.add_child(grid)
 	var first: Button = null
 	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
 	for item in choices(k, sheet):
-		var text: String
-		var ok := true
-		if k < HANDS:
-			text = _weapon_text(item)
-		else:
-			text = _armor_text(item)
-			ok = fits(item, k - HANDS)
-			if not ok:
-				text += "\nToo heavy: armor would weigh %d of %d" % [
-					armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
-		if not meets(item):
-			ok = false
-			text += "\nLocked: needs %s" % _requirement_text(item)
-		var b := _button(_list, text, func(): equip(k, item))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.disabled = not ok
-		if item == current:
-			b.add_theme_color_override("font_color", STYLE.grace)
+		var heavy := k >= HANDS and item != null and not fits(item, k - HANDS)
+		var locked := not meets(item)
+		var detail := _choice_text(k, item, heavy, locked)
+		var tile := ItemTile.of(item, k, item.display_name if item else "Empty", CHOICE_TILE)
+		tile.icon_view.set_flags(locked, heavy, item != null and item == current)
+		tile.pressed.connect(func(): equip(k, item))
+		tile.focus_entered.connect(func(): _show_detail(detail))
+		grid.add_child(tile)
 		if first == null or item == current:
-			first = b
+			first = tile
+	_show_detail(_choice_text(k, current, false, false))
 	return first
+
+
+## Shows `text` (the item's name, then its numbers) under the choices.
+func _show_detail(text: String) -> void:
+	var lines := text.split("\n", true, 1)
+	_detail_name.text = lines[0]
+	_detail.text = lines[1] if lines.size() > 1 else ""
+
+
+## What the detail line says of `item` for slot `k`: its name and numbers,
+## and why it can't be put on.
+func _choice_text(k: int, item, heavy: bool, locked: bool) -> String:
+	if item == null:
+		return "Empty: nothing in %s." % EQUIPMENT_SLOTS[k].to_lower()
+	var text: String = _weapon_text(item) if k < HANDS else _armor_text(item)
+	if heavy:
+		text += "\nToo heavy: armor would weigh %d of %d" % [
+			armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
+	if locked:
+		text += "\nLocked: needs %s" % _requirement_text(item)
+	return text
 
 
 static func _weapon_text(w: WeaponData) -> String:

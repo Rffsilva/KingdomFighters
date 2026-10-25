@@ -18,6 +18,8 @@ const RANKS := ["Normal", "Champion", "Elite", "Boss"]
 ## The values the Character tab offers for each stat.
 const STAT_VALUES := [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
 const LEVEL_VALUES := [1, 5, 10, 15, 20, 25, 30]
+## The side of the icons in the Character tab's choices, in px.
+const ICON_SIDE := 32
 const TrainingRoom := preload("res://scripts/game/training_room.gd")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const ControlsPage := preload("res://scripts/game/controls_page.gd")
@@ -467,12 +469,14 @@ func _build_character_tab() -> Control:
 func _add_resource_choice(grid: GridContainer, label: String, options: Array, none_label: String,
 		current: Resource, assign: Callable) -> void:
 	var names: Array = []
+	var icons: Array = []
 	for o in options:
 		names.append(none_label if o == null else _item_name(o))
+		icons.append(ItemIcons.texture(o))
 	_add_choice(grid, label, names, maxi(options.find(current), 0),
 		func(i):
 			assign.call(options[i])
-			room.reset())
+			room.reset(), icons)
 
 
 ## An item's name with its types and needs: "Staff (Magic, 9 dmg)", "Arcane Orb
@@ -489,12 +493,17 @@ static func _item_name(o: Resource) -> String:
 	return o.display_name
 
 
+## `icons` (optional) holds a texture or null for each option.
 func _add_choice(grid: GridContainer, label: String, options: Array, selected: int,
-		on_change: Callable) -> OptionButton:
+		on_change: Callable, icons: Array = []) -> OptionButton:
 	grid.add_child(_label(label))
 	var choice := OptionButton.new()
-	for o in options:
-		choice.add_item(o)
+	choice.add_theme_constant_override("icon_max_width", ICON_SIDE)
+	for k in options.size():
+		if k < icons.size() and icons[k]:
+			choice.add_icon_item(icons[k], options[k])
+		else:
+			choice.add_item(options[k])
 	choice.selected = selected
 	choice.custom_minimum_size = Vector2(260, 40)
 	# Opens when the finger lifts, so a drag that starts on it scrolls the tab.

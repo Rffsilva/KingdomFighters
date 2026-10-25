@@ -78,6 +78,19 @@ extends Resource
 @export var buff_up := Color("e8b84a")
 @export var buff_down := Color("d0464e")
 
+@export_group("Item icons")
+## The frame of an item icon by rarity (Normal, Uncommon, Rare, Legendary).
+@export var rarity_colors: Array[Color] = [Color("6e6a78"), Color("5fa0d8"), Color("e8b84a"), Color("d0464e")]
+## The tier pips under an icon, a gem in its socket, and the padlock of
+## gear that is locked.
+@export var tier_pip := Color("f6e3a8")
+## Behind an icon: lighter than the ink, so dark gear still reads. The
+## lighter lower half is the shelf the item sits on.
+@export var icon_back := Color("373040")
+@export var icon_shelf := Color("463e52")
+@export var gem_filled := Color("8fd3e8")
+@export var lock_color := Color("c9c2d0")
+
 @export_group("Effects")
 ## Warm white for flashes and the bright center of impacts (never pure white).
 @export var flash := Color("fff3dc")
@@ -122,6 +135,11 @@ extends Resource
 @export_group("Type")
 ## Titles, names, big numbers. Body text keeps the engine's default font.
 @export var title_font: Font
+
+
+## The frame color of rarity `rarity` (0 Normal, 1 Uncommon, 2 Rare, 3 Legendary).
+func rarity_color(rarity: int) -> Color:
+	return rarity_colors[clampi(rarity, 0, rarity_colors.size() - 1)]
 
 
 ## [glow, core] of a buff's aura: a buff color (Rage) or a damage type's.

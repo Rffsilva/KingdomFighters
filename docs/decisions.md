@@ -25,6 +25,7 @@
 
 ## Decisions Log
 Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The design docs always reflect the latest decision.
+- 2026-10-25: **Item icons** (Ricardo: "I want menus to have a lot more icons instead of text, please create icons for each item in the game"): menus show icons first, with the name and numbers on focus or hover. Icons are rendered from the items' low-poly models (`tools/gen_item_icons.py`, `art/icons/`) and found by item id, so new items get one by being listed in the tool; the game draws the frame (rarity rim, tier diamonds, +level, gem sockets, padlock for locked gear). Built in stages, one PR each: 1 weapons, armor and the gear chest (built), 2 Skills, 3 gems, jewels, potions, gold, buffs and statuses with the Gemsmith, 4 archetypes, the main menu and the rest. _Proposed_: the frame colors (Normal grey, Uncommon blue, Rare gold, Legendary red), tier shown as diamonds, the tilt of each item. See [design/item-icons.md](design/item-icons.md).
 
 - 2026-10-11: 2D top-down, Zelda-inspired presentation. _(Replaced by the isometric view.)_
 - 2026-10-11: Souls-like combat with fighting-game-style frame data.
