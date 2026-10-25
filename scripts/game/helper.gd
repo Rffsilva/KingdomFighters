@@ -86,7 +86,7 @@ func _build() -> void:
 	var title := Label.new()
 	title.text = "The Helper"
 	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", 34)
+	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	column.add_child(title)
 	var line := Label.new()
 	line.text = "Fighting is learned a step at a time. Pick a level: I will show you each technique, one lesson after another."

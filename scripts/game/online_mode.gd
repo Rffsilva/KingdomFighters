@@ -208,7 +208,7 @@ func _panel(root: Control, title_text: String) -> Control:
 	var title := Label.new()
 	title.text = title_text
 	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	center.set_meta("column", column)

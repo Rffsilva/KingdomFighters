@@ -68,6 +68,7 @@ var _set_button: Button
 var _opponent_label: Label
 var _net_label: Label
 var _menu: Control
+var _settings: SettingsOverlay
 var _menu_title: Label
 var _rematch_button: Button
 var _resume_button: Button
@@ -209,11 +210,14 @@ func _build_ui() -> void:
 	_ended_label = _label(ended, "")
 	_button(ended, "Back to menu", _leave)
 
+	_settings = SettingsOverlay.new()
+	add_child(_settings)
 	_menu = _panel("Paused")
 	_menu_title = _menu.get_meta("title")
 	var menu_column: VBoxContainer = _menu.get_meta("column")
 	_resume_button = _button(menu_column, "Resume", _close_menu)
 	_rematch_button = _button(menu_column, "Rematch", _ask_rematch)
+	_button(menu_column, "Settings", _settings.open)
 	_button(menu_column, "Leave match", _leave)
 	_menu.visible = false
 
@@ -236,7 +240,7 @@ func _panel(title_text: String) -> Control:
 	var title := Label.new()
 	title.text = title_text
 	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	center.set_meta("column", column)
@@ -554,6 +558,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _settings.is_open():
+		return
 	if screen != Screen.FIGHT:
 		if event.is_action_pressed("ui_cancel") and screen in [Screen.START, Screen.HOSTING, Screen.JOINING]:
 			if screen == Screen.START:

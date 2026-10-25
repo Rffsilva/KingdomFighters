@@ -145,7 +145,7 @@ func _clear(title_text: String) -> void:
 	var title := Label.new()
 	title.text = title_text
 	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.custom_minimum_size = Vector2(460, 0)

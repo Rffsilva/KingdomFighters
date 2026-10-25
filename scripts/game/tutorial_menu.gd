@@ -27,8 +27,13 @@ func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	InputBindings.add_gamepad_ui_buttons()
+	_settings = SettingsOverlay.new()
+	add_child(_settings)
 	_build()
 	_panel.visible = false
+
+
+var _settings: SettingsOverlay
 
 
 func is_open() -> bool:
@@ -62,6 +67,8 @@ func close() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _settings.is_open():
+		return
 	var toggle: bool = (event is InputEventKey and event.pressed and not event.echo
 			and event.physical_keycode == KEY_ESCAPE)
 	toggle = toggle or (event is InputEventJoypadButton and event.pressed
@@ -109,7 +116,7 @@ func _build() -> void:
 	var title := Label.new()
 	title.text = "Tutorial"
 	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", 34)
+	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	actions.add_child(title)
 	_resume = _button(actions, "Resume", close)
 	_show_me = _button(actions, "Show me", func():
@@ -138,6 +145,7 @@ func _build() -> void:
 		tutorial.reset_progress()
 		_fill_levels()
 		_fill_lessons())
+	_button(actions, "Settings", _settings.open)
 	_back = _button(actions, "Main menu", func():
 		tutorial.leave())
 
