@@ -110,8 +110,6 @@ func _input(event: InputEvent) -> void:
 		or (event is InputEventJoypadButton and event.pressed)
 	if pressed:
 		unlocked = true
-		if OS.has_feature("web"):
-			_resume_web_audio()
 		if _wanted_music != &"":
 			var track := _wanted_music
 			_wanted_music = &""
@@ -217,6 +215,9 @@ func _set_bus(bus: StringName, v: float, trim_db: float) -> void:
 	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(v, 0.001)) + trim_db)
 
 
+## The Music and SFX buses come from default_bus_layout.tres. A bus added here
+## at run time works on desktop, but the web build plays it silently, so this
+## is only a fallback for a project without the layout.
 func _make_bus(bus: StringName) -> void:
 	if AudioServer.get_bus_index(bus) >= 0:
 		return
@@ -257,12 +258,6 @@ func _save_settings() -> void:
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.save(SAVE_PATH)
-
-
-## Asks the browser's audio engine to run, once the player has pressed
-## something. Best effort: the engine also does it on its own.
-func _resume_web_audio() -> void:
-	JavaScriptBridge.eval("try { var c = (typeof GodotAudio !== 'undefined') && GodotAudio.ctx; if (c && c.state !== 'running') c.resume(); } catch (e) {}", true)
 
 
 # --- Menu sounds ---
