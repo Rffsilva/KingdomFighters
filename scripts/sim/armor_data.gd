@@ -45,6 +45,11 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"preci
 ## pieces) so soldiers are easy to tell apart. Kept out of the training
 ## catalog, so the gear chest, Presets and level-up pools never offer it.
 @export var soldier_gear := false
+## Gear instance (see GearInstance and WeaponData): the gem codes in its
+## slots (`rarity` sets how many), the +level and the data file it is a copy of.
+@export var gems: Array[int] = []
+@export var gear_level := 0
+@export var source_path := ""
 
 @export_group("Stats")
 ## Adds to the wearer's total defense, which reduces the damage they take
@@ -73,15 +78,17 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"preci
 ## `value` (one of the piece's stats) grown by its scaling for wearer `s`,
 ## counted by `rules` (the default StatRules without one).
 func scaled(value: int, s: FighterStats, rules: StatRules = null) -> int:
+	var grown := value
 	var stats := required_stats()
-	if scaling == 0 or value == 0 or stats.is_empty():
-		return value
-	var r := rules if rules else StatRules.new()
-	var milli := 0
-	for stat in stats:
-		milli += r.effective_milli(int(s.get(stat)))
-	milli /= stats.size()
-	return value * (10000 + milli * scaling / 1000) / 10000
+	if scaling != 0 and value != 0 and not stats.is_empty():
+		var r := rules if rules else StatRules.new()
+		var milli := 0
+		for stat in stats:
+			milli += r.effective_milli(int(s.get(stat)))
+		milli /= stats.size()
+		grown = value * (10000 + milli * scaling / 1000) / 10000
+	# Increase defense gems: a multiplier on top of the piece's own values.
+	return grown * (100 + GearGems.sum(self, GemData.Effect.INCREASE_DEFENSE)) / 100
 
 
 ## The stats the armor type requires (none for untyped pieces).

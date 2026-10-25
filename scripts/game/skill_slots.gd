@@ -30,7 +30,7 @@ static func _slot(sim: CombatSim, f: FighterState, action: String, skill: Action
 		return slot
 	var mana_cost := sim.mana_cost_milli(f, skill)
 	var stamina_cost := sim.stamina_cost_milli(f, skill)
-	var gauge_cost := sim.super_cost_milli(skill)
+	var gauge_cost := sim.super_cost_milli(skill, f)
 	var short: Array[String] = []
 	if f.mana_milli < mana_cost:
 		short.append("mana")

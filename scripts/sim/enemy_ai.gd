@@ -280,7 +280,7 @@ static func _super(sim: CombatSim, f: FighterState, ranged: bool) -> ActionData:
 
 ## Enough bars for Super or Ultimate `a`, and a weapon of its class in hand.
 static func _can_use_gauge_move(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
-	return f.super_milli >= sim.super_cost_milli(a) and sim.has_class_for(f, a)
+	return f.super_milli >= sim.super_cost_milli(a, f) and sim.has_class_for(f, a)
 
 
 ## Rolls the profile's parry and dodge chances against an attack coming at

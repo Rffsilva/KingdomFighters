@@ -10,6 +10,7 @@ const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const TEST_SAVE := "user://test_courtyard.json"
+const TEST_ACCOUNT := "user://test_courtyard_account.json"
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 
@@ -65,7 +66,7 @@ func _test_walls() -> void:
 func _test_layout() -> void:
 	var r := PLAYER.body_radius
 	var walls := LAYOUT.walls()
-	for p in [LAYOUT.spawn, LAYOUT.spawn_chest, LAYOUT.dummy_spot]:
+	for p in [LAYOUT.spawn, LAYOUT.spawn_chest, LAYOUT.spawn_gemsmith, LAYOUT.dummy_spot]:
 		for w in walls:
 			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
 	_check(LAYOUT.in_pen(LAYOUT.dummy_spot), "the dummy stands in the pen")
@@ -76,8 +77,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"dungeon", &"chest", &"stands", &"duel0", &"duel1"],
-		"the Arena, the Dungeon, the gear chest, the stands and the duel marks can be used")
+	_check(ids == [&"arena", &"dungeon", &"chest", &"gemsmith", &"stands", &"duel0", &"duel1"],
+		"the Arena, the Dungeon, the gear chest, the Gemsmith, the stands and the duel marks can be used")
 	_check(LAYOUT.chest in walls and LAYOUT.keep_wall in walls, "the chest and the keep are solid")
 
 
@@ -281,6 +282,7 @@ func _test_scene() -> void:
 	roster.slots[1] = c
 	roster.save()
 	Courtyard.roster_path = TEST_SAVE
+	Courtyard.account_path = TEST_ACCOUNT
 	Screen.courtyard_slot = 1
 	var yard = load("res://scenes/courtyard.tscn").instantiate()
 	root.add_child(yard)
@@ -315,10 +317,19 @@ func _test_scene() -> void:
 	yard._back()
 	_check(not yard.menu.is_open(), "the chest closes itself on Esc, not the menu")
 	yard.chest.close()
+	yard.use_spot(&"gemsmith")
+	_check(yard.smith.visible and paused and yard.smith.sheet == yard.character, "the Gemsmith opens its menu, the courtyard waits")
+	yard._back()
+	_check(not yard.menu.is_open(), "Esc doesn't open the menu over the Gemsmith")
+	yard.smith.close()
+	_check(not paused and yard.sim.fighters[0].pos == LAYOUT.spawn_gemsmith * CombatSim.UNITS_PER_PX, "back from the Gemsmith, by the counter")
+	_check(Courtyard.spot_at(LAYOUT.spawn_gemsmith).get("id") == &"gemsmith", "the counter's spawn point is at the counter")
 	yard.queue_free()
 	Screen.courtyard_slot = -1
 	Courtyard.roster_path = CharacterRoster.SAVE_PATH
+	Courtyard.account_path = AccountStore.SAVE_PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ACCOUNT))
 	if _failures.is_empty():
 		print("test_courtyard: all passed")
 		quit(0)

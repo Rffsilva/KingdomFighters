@@ -342,7 +342,7 @@ func armor_health(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
 		total += piece.scaled(piece.health, self, rules)
-	return total
+	return total + armor_gem(GemData.Effect.ADD_HEALTH)
 
 
 ## Health regeneration, in thousandths of Health per second: the fighter's
@@ -352,6 +352,38 @@ func health_regen_milli(rules: StatRules = null) -> int:
 	for piece in active_armor():
 		total += piece.scaled(piece.health_regen_milli, self, rules)
 	return total
+
+
+# --- Gems (docs/design/equipment-and-loot.md, Gems and Crafting) ---
+
+## What the armor worn adds up to for armor gem `effect`.
+func armor_gem(effect: int) -> int:
+	var total := 0
+	for piece in armor():
+		total += GearGems.sum(piece, effect)
+	return total
+
+
+## What weapon gem `effect` adds up to in `w` (an attacking weapon's gems).
+func weapon_gem(w: WeaponData, effect: int) -> int:
+	return GearGems.sum(w, effect)
+
+
+## What weapon gem `effect` adds up to over the weapons of weapon set `set`
+## (the Skills of a set take the gems of both its hands).
+func set_gem(set: int, effect: int) -> int:
+	var total := 0
+	for w in held_weapons(set, null):
+		total += GearGems.sum(w, effect)
+	return total
+
+
+## Whether any weapon carries a gem (a quick way out for the sim).
+func has_weapon_gems() -> bool:
+	for w in [weapon, off_hand, weapon_2, off_hand_2]:
+		if w and not w.gems.is_empty():
+			return true
+	return false
 
 
 ## The weight of everything equipped: armor and the weapons of both sets.

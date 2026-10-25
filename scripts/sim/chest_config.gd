@@ -38,6 +38,8 @@ const GEM_SIZES := 3
 @export_group("Jewels and gems")
 ## Power, Chance and Chaos weights, JEWELS per dungeon level.
 @export var jewel_weights: Array[int] = [75, 25, 0, 75, 25, 0, 65, 25, 10, 55, 25, 20]
+## The gem kinds a chest's gems are drawn from.
+@export var gem_table: GemTable
 ## Small, medium and large gem weights.
 @export var gem_weights: Array[int] = [70, 25, 5]
 

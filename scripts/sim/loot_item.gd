@@ -2,11 +2,15 @@ class_name LootItem
 extends RefCounted
 ## A piece of gear the chest dropped: the item (WeaponData or ArmorData), the
 ## rarity it rolled (0 Normal, 1 Uncommon, 2 Rare: gem slots only) and whose
-## archetype's gear it is. Items drop at +0 with no stats.
+## archetype's gear it is. Items drop at +0 with no stats and empty gem slots;
+## the gems and the gear level come later (the Gemsmith).
 
 var item: Resource
 var rarity := 0
 var archetype: StringName = &""
+## Gem codes (GemTable) in its slots, and the gear level (+0 to +12).
+var gems: Array[int] = []
+var gear_level := 0
 
 
 func _init(item_: Resource = null, rarity_ := 0, archetype_: StringName = &"") -> void:
@@ -17,3 +21,20 @@ func _init(item_: Resource = null, rarity_ := 0, archetype_: StringName = &"") -
 
 func tier() -> int:
 	return item.tier if item else 0
+
+
+func display_name() -> String:
+	return item.display_name if item else ""
+
+
+## The piece as a character owns it (see GearInstance).
+func to_instance() -> Resource:
+	return GearInstance.make(GearInstance.base_of(item), rarity, gems, gear_level)
+
+
+## A chest piece for `owned`, a character's piece.
+static func from_instance(owned: Resource, archetype_: StringName = &"") -> LootItem:
+	var piece := LootItem.new(GearInstance.base_of(owned), int(owned.rarity), archetype_)
+	piece.gems = owned.gems.duplicate()
+	piece.gear_level = owned.gear_level
+	return piece

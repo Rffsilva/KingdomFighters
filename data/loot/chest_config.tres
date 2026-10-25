@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ChestConfig" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/chest_config.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/gems/gem_table.tres" id="2_gems"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,6 +14,7 @@ guaranteed_own_pieces = 1
 tier_weights = Array[int]([75, 25, 0, 0, 35, 45, 20, 0, 10, 30, 45, 15, 0, 15, 50, 35])
 rarity_weights = Array[int]([80, 18, 2, 65, 28, 7, 50, 36, 14, 35, 42, 23])
 jewel_weights = Array[int]([75, 25, 0, 75, 25, 0, 65, 25, 10, 55, 25, 20])
+gem_table = ExtResource("2_gems")
 gem_weights = Array[int]([70, 25, 5])
 gold_per_level = 100
 extra_gear_rolls = Array[int]([0, 1, 2])

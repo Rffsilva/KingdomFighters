@@ -33,6 +33,14 @@ extends Resource
 ## Empty = a normal weapon. Soldier weapons stay out of the training catalog,
 ## so the gear chest, Presets and level-up pools never offer them.
 @export var soldier_unit: StringName = &""
+## Gear instance (decided 2026-10-25, see GearInstance): rarity sets the gem
+## slots (0 Normal, 1 Uncommon, 2 Rare), `gems` holds gem codes (GemTable) and
+## `gear_level` is the +level. A piece with any is its own copy of the shared
+## data at `source_path`.
+@export var rarity := 0
+@export var gems: Array[int] = []
+@export var gear_level := 0
+@export var source_path := ""
 
 ## The weapon's one stat scaling (decided 2026-10-16): it converts the
 ## wielder's stats into Power, which scales all its attacks and Skills (see

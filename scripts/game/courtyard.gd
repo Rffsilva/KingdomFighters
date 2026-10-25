@@ -2,7 +2,8 @@ extends Node2D
 ## Kingdom mode: the character walks around their castle's courtyard. Out
 ## here only walking works (the fight kit is put away); standing at a door
 ## or the gear chest and pressing Use picks it: the Arena and the Dungeon
-## (both coming soon) and the gear chest (its menu, gear_chest.gd). Inside
+## (both coming soon), the gear chest (its menu, gear_chest.gd) and the
+## Gemsmith's counter (gem_smith.gd). Inside
 ## the training pen's fence the whole fight kit works, against a training
 ## dummy. The castle is wider than the screen: the camera follows the
 ## character, and the dueling ground lies to the left (Online mode: two
@@ -24,6 +25,7 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
+const GemSmith := preload("res://scripts/game/gem_smith.gd")
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
 ## How much of the way the camera goes to the character each tick.
 const CAMERA_FOLLOW := 0.15
@@ -34,6 +36,7 @@ const MESSAGE_TICKS := 150
 const USE_COOLDOWN_TICKS := 15
 ## Where the characters are saved (tests use their own file).
 static var roster_path := CharacterRoster.SAVE_PATH
+static var account_path := AccountStore.SAVE_PATH
 
 var sim: CombatSim
 var view: ArenaView
@@ -50,6 +53,7 @@ var message_ticks := 0
 var place := "Castle courtyard"
 var roster: CharacterRoster
 var chest: GearChest
+var smith: GemSmith
 var menu: CourtyardMenu
 ## What the menu's leave button says.
 var leave_text := "Back to Kingdom"
@@ -94,6 +98,11 @@ func _ready() -> void:
 	chest.process_mode = Node.PROCESS_MODE_ALWAYS
 	chest.closed.connect(_on_chest_closed)
 	layer.add_child(chest)
+	smith = GemSmith.new()
+	smith.process_mode = Node.PROCESS_MODE_ALWAYS
+	smith.account_path = account_path
+	smith.closed.connect(_on_smith_closed)
+	layer.add_child(smith)
 	menu = CourtyardMenu.new(bindings, leave_text, pause_in_menu)
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_leave)
@@ -128,7 +137,13 @@ static func arena_config() -> SimConfig:
 static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
 	var sim := CombatSim.new(arena_config(), randi())
 	var player := c.to_preset(CATALOG.presets, BASE)
-	sim.add_fighter(player, LAYOUT.spawn_chest if at == &"chest" else LAYOUT.spawn, 2)
+	var start := LAYOUT.spawn
+	match at:
+		&"chest":
+			start = LAYOUT.spawn_chest
+		&"gemsmith":
+			start = LAYOUT.spawn_gemsmith
+	sim.add_fighter(player, start, 2)
 	var dummy: FighterStats = DUMMY.duplicate()
 	# Standing still: the pen is for trying the character's own moves.
 	dummy.ai_attack_interval = 0
@@ -172,9 +187,9 @@ func _physics_process(_delta: float) -> void:
 	var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
 	if _use_cooldown > 0:
 		_use_cooldown -= 1
-	elif not spot.is_empty() and use and not chest.visible and not menu.is_open():
+	elif not spot.is_empty() and use and not chest.visible and not smith.visible and not menu.is_open():
 		use_spot(spot.id)
-		if chest.visible:
+		if chest.visible or smith.visible:
 			return
 	step_world(filter_input(bindings.sim_input(state), in_pen))
 	view.on_step(sim.events)
@@ -209,6 +224,21 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			chest.open(roster, CharactersScreen.courtyard_slot)
+		&"gemsmith":
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			smith.open(roster, CharactersScreen.courtyard_slot)
+
+
+## Back from the Gemsmith: the character wears what is left of its gear.
+func _on_smith_closed() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	character = smith.sheet
+	start(&"gemsmith")
+	_use_cooldown = USE_COOLDOWN_TICKS
 
 
 ## Back from the chest: the character wears what was picked, by the chest.
@@ -239,7 +269,7 @@ func _input(event: InputEvent) -> void:
 ## Esc, Start or the touch Menu button: opens the menu (the gear chest closes
 ## itself, and the menu its own).
 func _back() -> void:
-	if not chest.visible and not menu.is_open():
+	if not chest.visible and not smith.visible and not menu.is_open():
 		touch.release_all()
 		touch.visible = false
 		menu.open()
@@ -294,6 +324,8 @@ func _spot_text(id: StringName) -> String:
 			return "Descend into the Dungeon"
 		&"chest":
 			return "Open the gear chest"
+		&"gemsmith":
+			return "Visit the Gemsmith"
 		&"duel0", &"duel1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":

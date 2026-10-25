@@ -224,9 +224,9 @@ func _equipped_name(k: int) -> String:
 		if k % 2 == 1 and _two_handed_main(k):
 			return "(two-handed main hand)"
 		var w: WeaponData = sheet.weapons[k]
-		return w.display_name if w else "Empty"
+		return w.display_name + gem_suffix(w) if w else "Empty"
 	var piece: ArmorData = sheet.armor[k - HANDS]
-	return piece.display_name if piece else "None"
+	return piece.display_name + gem_suffix(piece) if piece else "None"
 
 
 func _two_handed_main(hand: int) -> bool:
@@ -318,7 +318,7 @@ func _equipment_list(p: FighterStats) -> Button:
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
-	return "%s\n%s%s%s, weight %d" % [w.display_name, Screen._tier_text(w.tier, w.requirement_text()), w.types_text(),
+	return "%s%s\n%s%s%s, weight %d" % [w.display_name, gem_suffix(w), Screen._tier_text(w.tier, w.requirement_text()), w.types_text(),
 		", two-handed: takes both hands" if w.two_handed else ", shield: goes in the off hand" if w.is_shield else "",
 		w.weight]
 
@@ -326,7 +326,21 @@ static func _weapon_text(w: WeaponData) -> String:
 static func _armor_text(piece: ArmorData) -> String:
 	if piece == null:
 		return "None"
-	return Screen._armor_text(piece)
+	return Screen._armor_text(piece) + gem_suffix(piece)
+
+
+## " [Rare: Small Lifesteal | empty | empty]" for a piece with gem slots.
+static func gem_suffix(item) -> String:
+	var slots := GearGems.slots_of(item)
+	if slots == 0:
+		return ""
+	var parts := PackedStringArray()
+	for code in item.gems:
+		parts.append(GearGems.TABLE.name_of(code))
+	for k in GearGems.open_slots(item):
+		parts.append("empty")
+	return "  [%s%s: %s]" % [["Normal", "Uncommon", "Rare"][clampi(item.rarity, 0, 2)],
+		"" if item.gear_level == 0 else ", +%d" % item.gear_level, " | ".join(parts)]
 
 
 ## Puts `item` in equipment slot `k` (a hand or an armor slot) and saves.

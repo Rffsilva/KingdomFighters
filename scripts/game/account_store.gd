@@ -1,0 +1,54 @@
+class_name AccountStore
+extends RefCounted
+## The account's chest, gem pouch and gold wallet, saved next to the
+## characters (every character shares it, see docs/design/loot-drops.md). On
+## the web build user:// lives in the browser's storage.
+
+const SAVE_PATH := "user://account.json"
+
+
+## The saved account chest (an empty one without a save).
+static func load_saved(path := SAVE_PATH) -> AccountChest:
+	var chest := AccountChest.new()
+	if not FileAccess.file_exists(path):
+		return chest
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if data is Dictionary:
+		from_dict(data, chest)
+	return chest
+
+
+static func save(chest: AccountChest, path := SAVE_PATH) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(to_dict(chest), "\t"))
+
+
+static func to_dict(chest: AccountChest) -> Dictionary:
+	var pieces := []
+	for p in chest.pieces:
+		pieces.append({"path": GearInstance.source_of(p.item), "rarity": p.rarity, "archetype": String(p.archetype),
+			"gems": p.gems.duplicate(), "level": p.gear_level})
+	return {"pieces": pieces, "jewels": chest.jewels.duplicate(), "gems": chest.gems.duplicate(), "gold": chest.gold}
+
+
+static func from_dict(d: Dictionary, chest: AccountChest) -> void:
+	for e in d.get("pieces", []):
+		if not e is Dictionary:
+			continue
+		var item := CharacterSheet._load(str(e.get("path", "")))
+		if not (item is WeaponData or item is ArmorData):
+			continue
+		var rarity := clampi(int(e.get("rarity", 0)), 0, 2)
+		var loot := LootItem.new(GearInstance.base_of(item), rarity, StringName(str(e.get("archetype", ""))))
+		loot.gems = GearInstance.valid_gems(item, rarity, e.get("gems", []))
+		loot.gear_level = clampi(int(e.get("level", 0)), 0, 12)
+		chest.pieces.append(loot)
+	var jewels: Array = d.get("jewels", [])
+	for i in mini(jewels.size(), chest.jewels.size()):
+		chest.jewels[i] = maxi(int(jewels[i]), 0)
+	var gems: Array = d.get("gems", [])
+	chest.gems.clear()
+	for v in gems:
+		chest.gems.append(maxi(int(v), 0))
+	chest.gold = maxi(int(d.get("gold", 0)), 0)

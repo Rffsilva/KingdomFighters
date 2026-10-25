@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the web export kept the sound bank and the tutorial's demos: the export converts the
+## Checks the web export kept the sound bank, the gem table and the tutorial's demos: the export converts the
 ## lessons to binary, and a conversion that drops a property (a
 ## PackedStringArray did) leaves Show me with nothing to play.
 ## Run after exporting:
@@ -28,6 +28,18 @@ func _initialize() -> void:
 		quit(1)
 		return
 	print("Web export keeps the sound bank (%d sounds)." % bank.names().size())
+	# The gem table: every kind with its three values and its effect.
+	var gems: GemTable = ResourceLoader.load("res://data/gems/gem_table.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+	var ok: bool = gems != null and gems.gems.size() == 17
+	if ok:
+		for g in gems.gems:
+			ok = ok and g.values.size() == 3 and g.values[2] > 0 and g.description != ""
+		ok = ok and gems.slots_by_rarity == [0, 1, 3] and gems.enchant_cost.size() == 3
+	if not ok:
+		push_error("The web export lost part of the gem table.")
+		quit(1)
+		return
+	print("Web export keeps the gem table (%d gems)." % gems.gems.size())
 	quit(0)
 
 

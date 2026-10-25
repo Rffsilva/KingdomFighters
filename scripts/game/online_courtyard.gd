@@ -84,6 +84,9 @@ func use_spot(id: StringName) -> void:
 	if id == &"stands":
 		_sit(not watching)
 		return
+	if id == &"gemsmith":
+		_say("The Gemsmith works in your own castle: pick Kingdom in the main menu.")
+		return
 	if id == &"chest":
 		touch.release_all()
 		touch.visible = false
