@@ -42,6 +42,8 @@ func _rules() -> StatRules:
 
 
 func _initialize() -> void:
+	# This test covers the referee that plays a copy (the server trusts the players by default).
+	DungeonReferee.trusting = false
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	for old in DirAccess.get_files_at(DIR):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/" + old))
