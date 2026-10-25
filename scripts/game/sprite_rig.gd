@@ -68,6 +68,34 @@ extends Resource
 ## in the sim: the sprite is drawn wider than the body it collides with.
 @export var shadow_scale := 1.1
 
+@export_group("Gear levels")
+## How a piece's gear level shows (JewelTable sets from which levels): each
+## level up to the intensity cap adds this much saturation, contrast and
+## brightness to the piece's colors (1 = its own).
+@export var level_saturation := 0.12
+@export var level_contrast := 0.03
+@export var level_brightness := 0.0
+## The glint sweeping across a piece from its shine level: its color, its
+## alpha at the top level before the glow, its width (a share of the piece's),
+## its slant (how far its top leads its bottom, a share of the piece's height),
+## how often it comes (ticks) and the share of that time it takes to cross.
+@export var shine_color := Color(1.0, 0.97, 0.85)
+@export var shine_alpha := 0.55
+@export var shine_width := 0.22
+@export var shine_slant := 0.4
+@export var shine_period_ticks := 150
+@export var shine_sweep_part := 0.35
+## The glow ringing a piece from its glow level: a color per level (the last
+## serves any higher one), its rings (how far each reaches past the piece, in
+## art px, and its share of the alpha), and the alpha, which breathes between
+## min and max.
+@export var glow_colors := PackedColorArray([Color("ffc94a"), Color("6fe3ff"), Color("ff5ad9")])
+@export var glow_rings := PackedInt32Array([3, 6, 10, 15])
+@export var glow_ring_alpha := PackedFloat32Array([0.5, 0.35, 0.22, 0.12])
+@export var glow_alpha_min := 0.45
+@export var glow_alpha_max := 0.8
+@export var glow_period_ticks := 120
+
 @export_group("Animation")
 ## Walk frames: legs_<dir>_1 to legs_<dir>_<walk_frames>. legs_<dir>_0 is standing.
 @export var walk_frames := 4
@@ -162,7 +190,10 @@ extends Resource
 ## Weapons held like a book, not swung (tomes, scrolls), by weapon id: drawn
 ## upright at the hand, with the point `anchor` (a fraction of weapon.png's
 ## size) in the hand, and never smeared by the swing trail. A two-handed
-## book is held in the off hand, so the main hand is free to cast.
+## book is held in the off hand, so the main hand is free to cast. With
+## "both_hands" it is held between both hands; with "turns" it turns with
+## the fighter (weapon_<dir>.png for each art direction, its open face
+## toward the fighter's front).
 @export var books := {}
 
 @export_group("Two-handed weapons")

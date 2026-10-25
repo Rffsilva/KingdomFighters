@@ -2,7 +2,7 @@ class_name DungeonMap
 extends Resource
 ## A generated dungeon (DungeonGenerator.generate): a tile grid of rooms joined
 ## by corridors, with the enemies, hazards, gates and chests in them. The same
-## theme, level, seed, party size and party level always give the same map, so
+## theme, level, seed, party size and monster level always give the same map, so
 ## online co-op sends only those. Tile (0, 0) is the grid's top-left; the sim
 ## world is centered on the origin (tile_to_px).
 ##
@@ -15,8 +15,8 @@ extends Resource
 ##   first corridor tile row outside the room (a rect across the corridor).
 ## - spawns: {room, tile, unit, rank, level, trigger, drop?}. Trigger: idle
 ##   (there from the start), ambush (appears when a player steps in), enter (a
-##   boss room's boss). A mini-boss has a drop {kind: gold, coins, value}: a
-##   burst of coins when it dies, taken by walking over them, the gold shared
+##   boss room's boss). A mini-boss has a drop {kind: gold, coins, value,
+##   potions}: a burst of coins and some potions when it dies, taken by walking over them, the gold shared
 ##   by the whole party.
 ## - features: {kind, room, tile, ...}: spikes (period, up, phase in frames),
 ##   lever and plate (gate = the feature index of the gate they open), gate
@@ -26,7 +26,7 @@ extends Resource
 @export var level := 1
 @export var seed_value := 0
 @export var party_size := 1
-@export var party_level := 1
+@export var monster_level := 1
 ## Which try of the seed made the layout (a layout that fails is redrawn).
 @export var attempt := 0
 @export var tile_size := 64
@@ -158,13 +158,13 @@ func to_dict() -> Dictionary:
 						a.append(item)
 				o[str(k)] = a
 			elif v is Dictionary:
-				o[str(k)] = {"kind": str(v.kind), "coins": v.coins, "value": v.value}
+				o[str(k)] = {"kind": str(v.kind), "coins": v.coins, "value": v.value, "potions": v.potions}
 			else:
 				o[str(k)] = str(v) if v is StringName else v
 		return o
 	var out := {
 		"theme": str(theme), "level": level, "seed": seed_value, "party_size": party_size,
-		"party_level": party_level, "attempt": attempt, "tile_size": tile_size,
+		"monster_level": monster_level, "attempt": attempt, "tile_size": tile_size,
 		"size": [size.x, size.y], "floor": rows, "start_room": start_room, "chest_room": chest_room,
 		"boss_room": boss_room, "main_path": main_path,
 		"start_tiles": start_tiles.map(func(t): return [t.x, t.y]),

@@ -1,0 +1,169 @@
+class_name SkillIcons
+extends RefCounted
+## Where the icons of Skills are (Specials, Supers and Ultimates; docs/design/
+## item-icons.md). A Skill has no art of its own: it is drawn as the shape of
+## its effect (art/icons/skills/<shape>.png, greys made by tools/gen_item_icons.py)
+## recolored with its damage type's colors, the way the arena draws it, so every
+## Skill, old or new, has an icon from its effect look alone. A Skill with no
+## shape (a heal, a dash, a buff, a weapon strike) takes the glyph of what it
+## is: Heal, Dash, its buff's main effect, or the kind of motion it plays.
+
+const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
+const RIG: SpriteRig = preload("res://art/human/rig.tres")
+const GLYPH_DIR := "res://art/icons/skills/"
+const SHADER: Shader = preload("res://art/ui/skill_icon.gdshader")
+const BuffIcons := preload("res://scripts/game/buff_icons.gd")
+
+enum Kind { SPECIAL, SUPER, ULTIMATE }
+
+## Skills with no shape take a glyph from the motion they play: the first
+## entry whose word is in the motion's name. Others take their weapon type's.
+const MOTION_GLYPHS := [["kick", &"kick"], ["knee", &"knee"], ["somersault", &"kick"], ["headbutt", &"crash"],
+	["charge", &"dash"], ["dash", &"dash"], ["throw", &"throw"], ["knife", &"throw"], ["bow", &"volley"],
+	["shot", &"volley"], ["aim", &"volley"], ["barrage", &"volley"], ["sweep", &"sweep"], ["spin", &"spin"],
+	["thrust", &"thrust"], ["lunge", &"thrust"], ["stab", &"thrust"], ["jab", &"thrust"], ["smite", &"smash"],
+	["smash", &"smash"], ["slam", &"smash"], ["crush", &"smash"], ["knock", &"smash"], ["bash", &"smash"],
+	["club", &"smash"], ["mace", &"smash"], ["hammer", &"smash"], ["maul", &"smash"], ["star_", &"smash"],
+	["punch", &"fist"], ["haymaker", &"fist"], ["uppercut", &"fist"], ["straight", &"fist"], ["palm", &"palm"],
+	["slap", &"fist"], ["grab", &"fist"], ["clap", &"clap"], ["slash", &"slash"], ["cut", &"slash"],
+	["chop", &"slash"], ["hack", &"slash"], ["cleave", &"slash"], ["reap", &"slash"], ["whip", &"slash"],
+	["hook", &"slash"], ["brand", &"slash"], ["kris", &"thrust"]]
+const CLASS_GLYPHS: Array[StringName] = [&"fist", &"slash", &"magic", &"holy", &"volley"]
+
+static var _cache := {}
+static var _materials := {}
+static var _colored := {}
+
+
+## The key of `a`'s glyph: a file of art/icons/skills/, or &"buff" for a
+## Skill that only gives a buff (drawn with the buff's own icon).
+static func glyph_key(a: ActionData) -> StringName:
+	if a.heal > 0 and a.no_hitbox:
+		return &"heal"
+	if a.pass_through:
+		return &"dash"
+	var stage := a
+	for n in 6:
+		if stage == null:
+			break
+		if stage.projectile:
+			return LOOKS.projectile_shape(stage.id, stage.projectile.speed)
+		if stage.area_radius > 0:
+			return LOOKS.area_shape(stage.id)
+		if LOOKS.melee_shape(stage.id) != &"":
+			return LOOKS.melee_shape(stage.id)
+		stage = stage.next_action
+	if a.self_buff and a.no_hitbox:
+		return &"buff"
+	var motion: String = RIG.attack_motions.get(a.id, "")
+	for pair in MOTION_GLYPHS:
+		if motion.contains(pair[0]):
+			return pair[1]
+	return CLASS_GLYPHS[a.required_class]
+
+
+## The texture drawn for `a`: its glyph, or its buff's main effect icon.
+static func texture(a: ActionData) -> Texture2D:
+	var key := glyph_key(a)
+	if key == &"buff":
+		return BuffIcons.ICONS[main_buff_effect(a.self_buff)]
+	var path := GLYPH_DIR + "%s.png" % key
+	if not _cache.has(path):
+		_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[path]
+
+
+## Whether `a` is drawn with a buff icon (white silhouettes tinted, not a glyph).
+static func is_buff_icon(a: ActionData) -> bool:
+	return glyph_key(a) == &"buff"
+
+
+## The BuffTiers effect `b` is about most (the biggest tier, boosts first).
+static func main_buff_effect(b: BuffData) -> int:
+	var tiers := BuffIcons.TIERS.tiers(b)
+	var best := 0
+	var best_tier := -99
+	for effect in tiers:
+		if absi(tiers[effect]) > best_tier:
+			best = effect
+			best_tier = absi(tiers[effect])
+	return best
+
+
+## The damage type of `a`: its own entry in the effect looks, else its next
+## stage's, else Blunt's.
+static func damage_type(a: ActionData) -> StringName:
+	var stage := a
+	for n in 6:
+		if stage == null:
+			break
+		if LOOKS.damage_types.has(stage.id):
+			return LOOKS.damage_types[stage.id]
+		stage = stage.next_action
+	if a.self_buff and LOOKS.buff_types.has(a.self_buff.id):
+		return LOOKS.buff_types[a.self_buff.id]
+	return &"blunt"
+
+
+## [glow, core] of `a`'s damage type from `style`.
+static func colors(style: ArtStyle, a: ActionData) -> Array:
+	return style.aura_colors(damage_type(a))
+
+
+## Special, Super (1 bar) or Ultimate (3 bars).
+static func kind(a: ActionData) -> Kind:
+	if a.super_cost >= 2 or a.cancels_anything:
+		return Kind.ULTIMATE
+	return Kind.SUPER if a.super_cost >= 1 else Kind.SPECIAL
+
+
+## The gauge bars a Skill costs, shown as pips: 0 for a Special, 1 for a Super, 3
+## for an Ultimate.
+static func bars(a: ActionData) -> int:
+	return [0, 1, 3][kind(a)]
+
+
+## A material recoloring a glyph with `style`'s colors for damage type
+## `type` (one per type, shared by every icon of it).
+static func material(style: ArtStyle, type: StringName) -> ShaderMaterial:
+	if not _materials.has(type):
+		var c := style.aura_colors(type)
+		var m := ShaderMaterial.new()
+		m.shader = SHADER
+		m.set_shader_parameter("dark", Color(c[0]).darkened(0.8))
+		m.set_shader_parameter("glow", c[0])
+		m.set_shader_parameter("core", c[1])
+		_materials[type] = m
+	return _materials[type]
+
+
+## `a`'s icon as one finished texture, recolored on the CPU (cached by glyph
+## and damage type), for places that draw with draw_texture_rect and so can't
+## use the material: the fight HUD's Skill bar.
+static func colored(style: ArtStyle, a: ActionData) -> Texture2D:
+	var source := texture(a)
+	if source == null:
+		return null
+	var type := damage_type(a)
+	var key := "%s/%s" % [glyph_key(a), type]
+	if _colored.has(key):
+		return _colored[key]
+	var c := style.aura_colors(type)
+	var dark := Color(c[0]).darkened(0.8)
+	var img := source.get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var ramp: Array[Color] = []
+	for v in 256:
+		var l := clampf(v / 255.0 / 0.7, 0.0, 1.0)
+		ramp.append(dark.lerp(c[0], l / 0.5) if l < 0.5 else Color(c[0]).lerp(c[1], (l - 0.5) / 0.5))
+	for y in img.get_height():
+		for x in img.get_width():
+			var p := img.get_pixel(x, y)
+			if p.a > 0.0:
+				var shade := ramp[int((p.r * 0.299 + p.g * 0.587 + p.b * 0.114) * 255.0)]
+				img.set_pixel(x, y, Color(shade, p.a))
+	var out := ImageTexture.create_from_image(img)
+	_colored[key] = out
+	return out

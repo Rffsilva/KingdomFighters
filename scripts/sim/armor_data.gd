@@ -87,8 +87,9 @@ func scaled(value: int, s: FighterStats, rules: StatRules = null) -> int:
 			milli += r.effective_milli(int(s.get(stat)))
 		milli /= stats.size()
 		grown = value * (10000 + milli * scaling / 1000) / 10000
-	# Increase defense gems: a multiplier on top of the piece's own values.
-	return grown * (100 + GearGems.sum(self, GemData.Effect.INCREASE_DEFENSE)) / 100
+	# Increase defense gems: a multiplier on top of the piece's own values;
+	# then the gear level, on top of everything.
+	return grown * (100 + GearGems.sum(self, GemData.Effect.INCREASE_DEFENSE)) / 100 * GearLevels.percent(self) / 100
 
 
 ## The stats the armor type requires (none for untyped pieces).

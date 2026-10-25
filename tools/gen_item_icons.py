@@ -1,0 +1,187 @@
+"""Generates the item icons (docs/design/art-style.md, Item icons): each
+weapon and armor piece is rendered again from its low-poly model
+(tools/lowpoly/), alone, tilted like an item on a shelf, and fitted in a
+square. The game draws the frame, the rarity, the tier mark and the +level
+around it (scripts/game/item_icon.gd), so the icon itself is only the item.
+
+    python3 tools/gen_item_icons.py              # every icon
+    python3 tools/gen_item_icons.py weapons armor ...   # only these groups
+    python3 tools/gen_item_icons.py club fur_mantle ... # only these ids
+
+Groups: weapons (art/icons/weapons/<weapon id>.png), armor
+(art/icons/armor/<art folder>.png, one per piece in tools/lowpoly/armor.py),
+skills (art/icons/skills/<shape>.png: the glyph of each effect shape in
+tools/lowpoly/skill_glyphs.py, in greys the game recolors by damage type)
+and slots (art/icons/slots/<slot>.png: white silhouettes the game draws,
+dimmed, in an empty equipment slot).
+"""
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lowpoly"))
+
+from PIL import Image  # noqa: E402
+
+import armor  # noqa: E402
+import skill_glyphs  # noqa: E402
+import mesh as M  # noqa: E402
+import weapons as W  # noqa: E402
+
+ICONS = Path(__file__).resolve().parent.parent / "art" / "icons"
+# The icon files' side and the margin left around the item, in px.
+SIZE = 96
+PAD = 7
+# How a weapon is turned: its head to the upper right.
+WEAPON_TURN = -135
+# How an armor piece is turned to show its front and side (degrees of yaw).
+ARMOR_YAW = 28
+# Whips: a handle and a curled lash (flails, W.HEADS, hang a chain and a head).
+WHIPS = ("penitent_lash", "hierophant_scourge", "pontiff_sunlash", "rope_scourge")
+# How a glove (an arm piece) is laid: tipped over, hand to the lower right.
+GLOVE_TURN = -40
+GLOVE_YAW = 30
+
+
+def tight(mesh, yaw=0.0, flat=False, margin=2.0):
+    """`mesh` rendered on a canvas that fits it exactly."""
+    m = mesh.rot("z", -yaw) if yaw else mesh
+    t = m.tris.reshape(-1, 3)
+    tilt = 0.0 if flat else M.DEPTH
+    sx, sy = t[:, 0], t[:, 1] * tilt - t[:, 2]
+    size = (sx.max() - sx.min() + 2 * margin, sy.max() - sy.min() + 2 * margin)
+    return M.render(mesh, size, (-sx.min() + margin, -sy.min() + margin), yaw=yaw, flat=flat)
+
+
+def fit(img, size=SIZE, pad=PAD):
+    """`img` cropped to its pixels and scaled to fit the square icon."""
+    img = img.crop(img.getbbox())
+    k = (size - 2 * pad) / max(img.size)
+    img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    out.alpha_composite(img, ((size - img.width) // 2, (size - img.height) // 2))
+    return out
+
+
+def save(img, *parts):
+    path = ICONS.joinpath(*parts)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+
+
+def glove_icon(m):
+    return fit(tight(m.rot("y", GLOVE_TURN), yaw=GLOVE_YAW))
+
+
+# --- Weapons ---
+
+def hung(name, handle):
+    """A flail or a whip hangs from its handle: a few chain links and its head
+    (W.HEADS), or a curled lash."""
+    low = handle.tris[:, :, 2].min()
+    if name in W.HEADS:
+        pts = [(0, 0, low), (3, 0, low - 7), (9, 0, low - 14), (13, 0, low - 22)]
+        return handle + M.tube(pts, [1.2] * 4, 5, W.IRON) + W.HEADS[name][0]().move(13, 0, low - 31)
+    pts = [(0, 0, low), (4, 0, low - 8), (2, 0, low - 17), (-5, 0, low - 24), (-9, 0, low - 31), (-4, 0, low - 36)]
+    return handle + M.tube(pts, [1.5, 1.4, 1.2, 1.0, 0.8, 0.5], 5, W.LEATHER)
+
+
+def weapon_icon(name):
+    if name in W.GLOVES:
+        return glove_icon(W.GLOVES[name]())
+    m = W.WEAPONS[name][0]()
+    if name in W.SHIELDS:
+        return fit(tight(m.rot("z", 10), flat=True))
+    if name in W.BOOKS:
+        return fit(tight(m.rot("z", 8), flat=True))
+    if name in W.HEADS or name in WHIPS:
+        m = hung(name, m)
+    return fit(tight(m.rot("y", WEAPON_TURN), flat=True))
+
+
+def _weapon_job(name):
+    save(weapon_icon(name), "weapons", name + ".png")
+
+
+# --- Armor ---
+
+def armor_icon(slot, fn):
+    if slot == "pants":
+        return fit(tight(fn(0), yaw=ARMOR_YAW))
+    if slot == "gloves":
+        return glove_icon(fn())
+    return fit(tight(fn(), yaw=ARMOR_YAW))
+
+
+def _armor_job(folder, slot, name):
+    save(armor_icon(slot, armor._fn(name)), "armor", folder + ".png")
+
+
+# --- Skills ---
+
+def _glyph_job(key):
+    save(fit(tight(skill_glyphs.GLYPHS[key](), flat=True)), "skills", key + ".png")
+
+
+# --- Slots ---
+
+# The silhouette of each equipment slot, from the icon of a typical item.
+SLOT_MODELS = {"main_hand": ("weapons", "club"), "off_hand": ("weapons", "round_shield"),
+               "helm": ("armor", "leather_cap"), "gloves": ("armor", "leather_gloves"),
+               "chest": ("armor", "leather_jerkin"), "pants": ("armor", "leather_trousers")}
+
+
+def _slot_job(slot):
+    kind, name = SLOT_MODELS[slot]
+    img = Image.open(ICONS / kind / (name + ".png")).convert("RGBA")
+    white = Image.new("RGBA", img.size, (255, 255, 255, 255))
+    white.putalpha(img.getchannel("A"))
+    save(white, "slots", slot + ".png")
+
+
+def pieces():
+    """Every armor piece: {art folder: (slot, model function name)}."""
+    out = {}
+    for slots in armor.SETS.values():
+        for slot, (folder, fn) in slots.items():
+            out[folder] = (slot, fn.__name__)
+    return out
+
+
+def jobs(groups):
+    every = not groups
+    ids = [g for g in groups if g not in ("weapons", "armor", "slots", "skills")]
+    out = []
+    for name in list(W.WEAPONS) + list(W.GLOVES):
+        if every or "weapons" in groups or name in ids:
+            out.append((_weapon_job, (name,)))
+    for folder, (slot, name) in pieces().items():
+        if every or "armor" in groups or folder in ids:
+            out.append((_armor_job, (folder, slot, name)))
+    for key in skill_glyphs.GLYPHS:
+        if every or "skills" in groups or key in ids:
+            out.append((_glyph_job, (key,)))
+    return out
+
+
+def slot_jobs(groups):
+    """After the icons they are made from."""
+    return [(_slot_job, (slot,)) for slot in SLOT_MODELS if not groups or "slots" in groups]
+
+
+def _run(job):
+    fn, args = job
+    fn(*args)
+
+
+def main(groups):
+    todo = jobs(groups)
+    with Pool() as pool:
+        pool.map(_run, todo, chunksize=1)
+    for job in slot_jobs(groups):
+        _run(job)
+    print("rendered %d icons" % (len(todo) + len(slot_jobs(groups))))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -63,6 +63,23 @@ var _leg_color_cache := {}
 ## The hand holding the butt of a two-handed weapon in the fighter being
 ## drawn: the main hand, or the off hand when it is nearer the camera.
 var _lead := RIGHT
+## The facing art direction and mirror of the fighter being drawn (books
+## that turn with the fighter pick their art by it).
+var _dir := "S"
+var _mirror := 1.0
+## The gear level of the piece being drawn (0 for the body), the tick it is
+## drawn on, and the art made for gear levels: the piece's art with more
+## intense colors ("path@steps"), its silhouettes ("path#grow") and the part
+## of each art file that isn't clear (the shine sweeps across it).
+var _level := 0
+var _tick := 0
+var _leveled := {}
+var _silhouettes := {}
+var _used_rects := {}
+## True while only the glows are drawn (behind the figure), and their alpha.
+var _glow_pass := false
+var _glow_alpha := 1.0
+const LEVELS: JewelTable = preload("res://data/loot/jewel_table.tres")
 
 
 func _init(sprite_rig: SpriteRig) -> void:
@@ -81,9 +98,15 @@ func forget_fighters() -> void:
 func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		y_scale: float, walk_ticks: int, tick: int, tint: Color) -> void:
 	var posed := _posed(f, feet, y_scale, walk_ticks, tick)
+	posed.walk_ticks = walk_ticks
+	posed.y_scale = y_scale
 	var facing: int = posed.facing
 	var dir: String = DIRECTIONS[facing][0]
 	var mirror := -1.0 if DIRECTIONS[facing][1] else 1.0
+	_dir = dir
+	_mirror = mirror
+	_tick = tick
+	_level = 0
 	var s := f.stats
 	var look: Appearance = s.appearance as Appearance if s.appearance is Appearance else DEFAULT_LOOK
 	var race_look := RACE_LOOKS.look_of(s.race)
@@ -93,7 +116,38 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	if race_look:
 		_race_tints(race_look)
 	_dye = dye_tint(look)
-	feet = posed.feet
+	# Gear at its glow level: the glows of every piece first, behind the whole
+	# figure, so they ring it like an aura.
+	if _glows(f):
+		_glow_pass = true
+		_draw_figure(canvas, f, posed, look, race_look, Color(tint, 0.0), tint.a)
+		_glow_pass = false
+	_draw_figure(canvas, f, posed, look, race_look, tint, tint.a)
+	canvas.draw_set_transform(Vector2.ZERO)
+	_draw_trail(canvas, f, posed.arms, posed.feet, tick)
+
+
+## Whether any piece the fighter wears or holds is at its glow level.
+func _glows(f: FighterState) -> bool:
+	var s := f.stats
+	for piece in [s.helm, s.gloves, s.chest, s.pants, _held_in(f, LEFT), _held_in(f, RIGHT)]:
+		if piece and piece.gear_level >= LEVELS.glow_from_level:
+			return true
+	return false
+
+
+## The posed fighter's parts, from the back to the front. On the glow pass
+## (`tint` clear) only the gear's glows show, at `alpha`.
+func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: Appearance, race_look: RaceLook,
+		tint: Color, alpha: float) -> void:
+	_glow_alpha = alpha
+	var facing: int = posed.facing
+	var dir: String = DIRECTIONS[facing][0]
+	var mirror := -1.0 if DIRECTIONS[facing][1] else 1.0
+	var s := f.stats
+	var feet: Vector2 = posed.feet
+	var walk_ticks: int = posed.walk_ticks
+	var y_scale: float = posed.y_scale
 	var squash: Vector2 = posed.squash
 	var body_shift: Vector2 = posed.body_shift
 	var head_shift: Vector2 = posed.head_shift
@@ -138,8 +192,6 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	for arm in order:
 		if arm.depth >= 0.0:
 			_draw_arm(canvas, arm, s, null if tome else _held_in(f, arm.side), tint)
-	canvas.draw_set_transform(Vector2.ZERO)
-	_draw_trail(canvas, f, arms, feet, tick)
 
 
 ## The two-handed book the fighter holds in both hands (the rig's books with
@@ -153,13 +205,23 @@ func _two_hand_book(f: FighterState) -> WeaponData:
 
 ## A book held in both hands: upright, between the hands.
 func _draw_tome(canvas: CanvasItem, book: WeaponData, arms: Array, tint: Color) -> void:
-	var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, book.id])
+	var hands: Vector2 = (arms[0].shoulder + arms[0].reach + arms[1].shoulder + arms[1].reach) * 0.5
+	_draw_book(canvas, book, hands, tint)
+
+
+## A book (the rig's books) upright at `at`. One that turns with the fighter
+## has art for each facing (weapon_<dir>.png), mirrored like the body.
+func _draw_book(canvas: CanvasItem, book: WeaponData, at: Vector2, tint: Color) -> void:
+	var entry: Dictionary = rig.books[book.family_id()]
+	var turns: bool = entry.get("turns", false)
+	var path := "%s/%s/weapon%s.png" % [rig.weapon_folder, book.id, "_" + _dir if turns else ""]
+	var tex := _texture(path)
 	if tex == null:
 		return
-	var hands: Vector2 = (arms[0].shoulder + arms[0].reach + arms[1].shoulder + arms[1].reach) * 0.5
-	var anchor: Vector2 = rig.books[book.family_id()].get("anchor", Vector2(0.5, 0.5))
-	canvas.draw_set_transform(hands, 0.0, Vector2(rig.art_scale, rig.art_scale))
-	canvas.draw_texture(tex, -tex.get_size() * anchor, tint)
+	var anchor: Vector2 = entry.get("anchor", Vector2(0.5, 0.5))
+	var flip := _mirror if turns else 1.0
+	canvas.draw_set_transform(at, 0.0, Vector2(rig.art_scale * flip, rig.art_scale))
+	_draw_gear(canvas, path, -tex.get_size() * anchor, book.gear_level, tint)
 
 
 ## Runs the fighter's animation for this tick without drawing: the eased
@@ -626,10 +688,9 @@ func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vect
 	var stems := ["%s/%s" % [folder if folder != "" else rig.base_folder, file]]
 	if armor:
 		stems.append("%s/%s/%s" % [rig.armor_folder, armor.art_folder(), file])
-	for stem in stems:
-		_draw_layers(canvas, stem, xf, drop, tint)
+	_draw_layers(canvas, stems[0], xf, drop, tint)
 	if armor:
-		_draw_dye(canvas, stems[-1], xf, drop, tint)
+		_draw_piece(canvas, stems[-1], xf, drop, tint, armor.gear_level)
 
 
 ## The head: the face, its markings, facial hair, the hair (unless the helm
@@ -650,9 +711,8 @@ func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearan
 	for part in parts:
 		_draw_layers(canvas, part[0], xf, part[1], tint, false)
 	if helm:
-		var stem := "%s/%s/head_%s" % [rig.armor_folder, helm.art_folder(), dir]
-		_draw_layers(canvas, stem, xf, rig.head_drop, tint)
-		_draw_dye(canvas, stem, xf, rig.head_drop, tint)
+		_draw_piece(canvas, "%s/%s/head_%s" % [rig.armor_folder, helm.art_folder(), dir], xf, rig.head_drop, tint,
+			helm.gear_level)
 
 
 ## Where a part's canvas goes: its bottom center at `bottom`, mirrored and
@@ -683,12 +743,151 @@ func _draw_dye(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float, t
 
 
 func _draw_file(canvas: CanvasItem, path: String, xf: Transform2D, drop: float, tint: Color) -> void:
-	var tex := _texture(path)
+	if _glow_pass:
+		return
+	var tex := _gear_texture(path, _level)
 	if tex == null:
 		return
 	canvas.draw_set_transform_matrix(xf)
 	var y := 0.0 if drop < 0.0 else drop / rig.art_scale - tex.get_height()
 	canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, y), tint)
+
+
+## A piece of gear drawn as layers at `stem` (armor, gloves, wraps), at gear
+## `level` (docs/design/equipment-and-loot.md, Gear tiers, rarity and gear
+## level): its layers and dye in more intense colors and its shine over them;
+## its glow on the glow pass.
+func _draw_piece(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float, tint: Color, level: int,
+		dye := true) -> void:
+	var tex := _texture(stem + ".png")
+	var at := Vector2.ZERO
+	if tex:
+		at = Vector2(-tex.get_width() / 2.0, 0.0 if drop < 0.0 else drop / rig.art_scale - tex.get_height())
+	if _glow_pass:
+		if tex:
+			canvas.draw_set_transform_matrix(xf)
+			_draw_glow(canvas, stem + ".png", at, level)
+		return
+	_level = level
+	_draw_layers(canvas, stem, xf, drop, tint)
+	if dye:
+		_draw_dye(canvas, stem, xf, drop, tint)
+	_level = 0
+	if tex:
+		canvas.draw_set_transform_matrix(xf)
+		_draw_shine(canvas, stem + ".png", at, level, tint)
+
+
+## A held piece of gear's art at `path` (weapons, shields, books), drawn at
+## `at` in the canvas's current transform, at gear `level` (see _draw_piece).
+func _draw_gear(canvas: CanvasItem, path: String, at: Vector2, level: int, tint: Color) -> void:
+	if _glow_pass:
+		_draw_glow(canvas, path, at, level)
+		return
+	canvas.draw_texture(_gear_texture(path, level), at, tint)
+	_draw_shine(canvas, path, at, level, tint)
+
+
+## The art at `path` with its colors grown more intense for gear `level`
+## (up to the jewel table's intensity level); the art itself at +0.
+func _gear_texture(path: String, level: int) -> Texture2D:
+	var steps := mini(level, LEVELS.intensity_until_level)
+	if steps <= 0:
+		return _texture(path)
+	var key := "%s@%d" % [path, steps]
+	if not _leveled.has(key):
+		var img := _image_of(path)
+		if img == null:
+			_leveled[key] = _texture(path)
+		else:
+			img.adjust_bcs(1.0 + rig.level_brightness * steps, 1.0 + rig.level_contrast * steps,
+				1.0 + rig.level_saturation * steps)
+			_leveled[key] = ImageTexture.create_from_image(img)
+	return _leveled[key]
+
+
+## A glint sweeping across the piece from the shine level, brighter each
+## level after; then a rest until the next.
+func _draw_shine(canvas: CanvasItem, path: String, at: Vector2, level: int, tint: Color) -> void:
+	if level < LEVELS.shine_from_level:
+		return
+	var silhouette := _silhouette(path, 0)
+	if silhouette == null:
+		return
+	var used: Rect2i = _used_rects[path]
+	var span := maxi(LEVELS.glow_from_level - LEVELS.shine_from_level, 1)
+	var strength := minf(float(level - LEVELS.shine_from_level + 1) / span, 1.0)
+	var sweep := float(_tick % rig.shine_period_ticks) / (rig.shine_period_ticks * rig.shine_sweep_part)
+	if sweep > 1.0 or used.size.x <= 0:
+		return
+	# Three slanted strips, the middle one brightest, crossing the piece left
+	# to right: the piece's silhouette drawn through each one.
+	var size := Vector2(silhouette.get_size())
+	var strip := maxf(used.size.x * rig.shine_width / 3.0, 1.0)
+	var slant := used.size.y * rig.shine_slant
+	var left := used.position.x - strip * 3.0 - slant + sweep * (used.size.x + strip * 3.0 + slant)
+	for k in 3:
+		var x0 := left + strip * k
+		var corners := [Vector2(x0 + slant, used.position.y), Vector2(x0 + strip + slant, used.position.y),
+			Vector2(x0 + strip, used.end.y), Vector2(x0, used.end.y)]
+		var points := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for c in corners:
+			var p := Vector2(clampf(c.x, 0.0, size.x), c.y)
+			points.append(at + p)
+			uvs.append(p / size)
+		var a := rig.shine_alpha * strength * (1.0 if k == 1 else 0.5) * tint.a
+		canvas.draw_colored_polygon(points, Color(rig.shine_color, a), uvs, silhouette)
+
+
+## A ring of light round the piece from the glow level, in its level's color
+## (on the glow pass, behind the figure): its shape grown wider and fainter,
+## breathing.
+func _draw_glow(canvas: CanvasItem, path: String, at: Vector2, level: int) -> void:
+	if level < LEVELS.glow_from_level or rig.glow_colors.is_empty():
+		return
+	var color := rig.glow_colors[mini(level - LEVELS.glow_from_level, rig.glow_colors.size() - 1)]
+	var breath := 0.5 + 0.5 * sin(float(_tick) * TAU / rig.glow_period_ticks)
+	var alpha := lerpf(rig.glow_alpha_min, rig.glow_alpha_max, breath) * _glow_alpha
+	for k in rig.glow_rings.size():
+		var ring := _silhouette(path, rig.glow_rings[k])
+		if ring:
+			canvas.draw_texture(ring, at, Color(color, alpha * rig.glow_ring_alpha[mini(k, rig.glow_ring_alpha.size() - 1)]))
+
+
+## The shape of the art at `path` in white, grown by `grow` art px all round.
+func _silhouette(path: String, grow: int) -> Texture2D:
+	var key := "%s#%d" % [path, grow]
+	if not _silhouettes.has(key):
+		_silhouettes[key] = null
+		var img := _image_of(path)
+		if img:
+			var size := img.get_size()
+			var white := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+			white.fill(Color.WHITE)
+			var out := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+			var offsets: Array[Vector2i] = [Vector2i.ZERO]
+			for ring in [grow, grow / 2]:
+				if ring > 0:
+					for k in 12:
+						offsets.append(Vector2i(Vector2.from_angle(k * TAU / 12) * ring))
+			for o in offsets:
+				out.blit_rect_mask(white, img, Rect2i(Vector2i.ZERO, size), o)
+			_silhouettes[key] = ImageTexture.create_from_image(out)
+			_used_rects[path] = img.get_used_rect()
+	return _silhouettes[key]
+
+
+## An RGBA copy of the art at `path`, or null.
+func _image_of(path: String) -> Image:
+	var tex := _texture(path)
+	var img := tex.get_image() if tex else null
+	if img == null or img.is_empty():
+		return null
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	return img
 
 
 ## The colors a look's tinted layers are multiplied by, by layer suffix:
@@ -769,46 +968,42 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 	# A held weapon goes under the arm, so the mitten hand closes over its grip.
 	if weapon and rig.books.has(weapon.family_id()):
 		# A book: upright, held in the hand like a book, not swung.
-		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
-		if tex:
-			var anchor: Vector2 = rig.books[weapon.family_id()].get("anchor", Vector2(0.5, 0.5))
-			canvas.draw_set_transform(origin + reach, 0.0, Vector2(rig.art_scale, rig.art_scale))
-			canvas.draw_texture(tex, -tex.get_size() * anchor, tint)
+		_draw_book(canvas, weapon, origin + reach, tint)
 	elif weapon and not weapon.is_shield and not weapon.family_id() in rig.off_hand_held:
-		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
+		var path := "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
+		var tex := _texture(path)
 		if tex:
 			var aim: Vector2 = arm.weapon
 			var aim_scale := Vector2(rig.art_scale, rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25))
 			canvas.draw_set_transform(origin + reach * 0.85, aim.angle() - PI / 2.0, aim_scale)
-			canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, 0), tint)
+			_draw_gear(canvas, path, Vector2(-tex.get_width() / 2.0, 0), weapon.gear_level, tint)
 		if arm.has("chain"):
 			_draw_chain(canvas, arm, weapon, tint)
 
-	var stems := ["%s/arm" % rig.base_folder]
+	var arm_xf := Transform2D(angle, scale, 0.0, origin)
+	_draw_layers(canvas, "%s/arm" % rig.base_folder, arm_xf, -1.0, tint)
 	if s.gloves:
-		stems.append("%s/%s/arm" % [rig.armor_folder, s.gloves.art_folder()])
-	for stem in stems:
-		_draw_layers(canvas, stem, Transform2D(angle, scale, 0.0, origin), -1.0, tint)
-	if s.gloves:
-		_draw_dye(canvas, stems[-1], Transform2D(angle, scale, 0.0, origin), -1.0, tint)
+		_draw_piece(canvas, "%s/%s/arm" % [rig.armor_folder, s.gloves.art_folder()], arm_xf, -1.0, tint,
+			s.gloves.gear_level)
 	# Wraps and other weapons worn like gloves are drawn over the hand (their
 	# arm.png), not held.
 	if weapon and not weapon.is_shield:
-		_draw_layers(canvas, "%s/%s/arm" % [rig.weapon_folder, weapon.id], Transform2D(angle, scale, 0.0, origin),
-				-1.0, tint)
+		_draw_piece(canvas, "%s/%s/arm" % [rig.weapon_folder, weapon.id], arm_xf, -1.0, tint, weapon.gear_level, false)
 
 	if weapon and weapon.family_id() in rig.off_hand_held:
 		# A bow: centered on the hand, its stave across the aim, belly forward.
-		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
+		var path := "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
+		var tex := _texture(path)
 		if tex:
 			canvas.draw_set_transform(origin + reach, reach.angle(), Vector2(rig.art_scale, rig.art_scale))
-			canvas.draw_texture(tex, -tex.get_size() / 2.0, tint)
+			_draw_gear(canvas, path, -tex.get_size() / 2.0, weapon.gear_level, tint)
 	elif weapon and weapon.is_shield:
 		# A shield is strapped to the forearm: drawn upright, centered on the hand.
-		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
+		var path := "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
+		var tex := _texture(path)
 		if tex:
 			canvas.draw_set_transform(origin + reach * 0.8, 0.0, Vector2(rig.art_scale, rig.art_scale))
-			canvas.draw_texture(tex, -tex.get_size() / 2.0, tint)
+			_draw_gear(canvas, path, -tex.get_size() / 2.0, weapon.gear_level, tint)
 
 
 ## A dangling weapon's chain or lash, and its head (head.png, centered on

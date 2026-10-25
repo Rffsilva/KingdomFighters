@@ -9,7 +9,8 @@ extends Control
 ## warning. Gems: the pouch; 3 gems of one kind and size combine into 1 of the
 ## next size. Chest: take a piece from the account chest to the character, store
 ## one back, and open a test chest (free, until dungeons can be played).
-## Every change is saved at once.
+## Every change is saved at once. Gear levels are the Celestial Jeweler's
+## (celestial_jeweler.gd, which builds on this menu).
 ## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, B or Start
 ## closes. Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
@@ -21,7 +22,6 @@ const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const PANEL_SIZE := Vector2(1200, 670)
-const TAB_NAMES := ["Gear", "Gems", "Chest"]
 const RARITY_NAMES := ["Normal", "Uncommon", "Rare"]
 
 enum Tab { GEAR, GEMS, CHEST }
@@ -77,10 +77,12 @@ func _ready() -> void:
 	_title.add_theme_font_size_override("font_size", 24)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
-	for t in TAB_NAMES.size():
-		var b := _button(header, TAB_NAMES[t], func(): show_tab(t))
+	var names := tab_names()
+	for t in names.size():
+		var b := _button(header, names[t], func(): show_tab(t))
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(130, 40)
+		b.visible = names.size() > 1
 		_tabs.append(b)
 	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), close).custom_minimum_size = \
 		Vector2(190, 40)
@@ -119,12 +121,22 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	slot = at
 	sheet = roster.slots[at]
 	account = AccountStore.load_saved(account_path)
-	shop = GemWorkshop.new(GEMS, account)
+	_make_shops()
 	selected = null
 	pending = ""
 	message = ""
 	visible = true
-	show_tab(Tab.GEAR)
+	show_tab(0)
+
+
+## The menu's tabs, in order (Tab).
+func tab_names() -> Array:
+	return ["Gear", "Gems", "Chest"]
+
+
+## The rules the menu works with, on the account just loaded.
+func _make_shops() -> void:
+	shop = GemWorkshop.new(GEMS, account)
 
 
 func close() -> void:
@@ -155,19 +167,27 @@ func _refresh(focus := true) -> void:
 		for child in body.get_children():
 			body.remove_child(child)
 			child.queue_free()
-	_title.text = "Gemsmith: %s     Gold: %d" % [sheet.name, account.gold]
-	var first: Button = null
-	match tab:
-		Tab.GEAR:
-			first = _gear_list()
-			_gear_detail()
-		Tab.GEMS:
-			first = _gems_list()
-		Tab.CHEST:
-			first = _chest_list()
+	_title.text = _title_text()
+	var first := _fill_tab()
 	_info.text = message if message != "" else _hint()
 	if focus and first:
 		first.grab_focus()
+
+
+func _title_text() -> String:
+	return "Gemsmith: %s     Gold: %d" % [sheet.name, account.gold]
+
+
+## Fills both columns for the tab; returns the button to focus.
+func _fill_tab() -> Button:
+	match tab:
+		Tab.GEAR:
+			var first := _gear_list()
+			_gear_detail()
+			return first
+		Tab.GEMS:
+			return _gems_list()
+	return _chest_list()
 
 
 func _hint() -> String:
@@ -427,7 +447,7 @@ func _gems_list() -> Button:
 			first = b
 	if not held:
 		_small(_list, "The pouch has no gems. They come from the chests at the end of dungeons.")
-	_small(_detail, "Jewels in the pouch (for gear levels, coming soon):\nPower %d   Chance %d   Chaos %d" % [
+	_small(_detail, "Jewels in the pouch (for gear levels, at the Celestial Jeweler):\nPower %d   Chance %d   Chaos %d" % [
 		account.jewels[0], account.jewels[1], account.jewels[2]])
 	return first
 
@@ -550,4 +570,4 @@ func _input(event: InputEvent) -> void:
 		close()
 	elif left or right:
 		get_viewport().set_input_as_handled()
-		show_tab(wrapi(tab + (1 if right else -1), 0, TAB_NAMES.size()))
+		show_tab(wrapi(tab + (1 if right else -1), 0, tab_names().size()))

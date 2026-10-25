@@ -33,7 +33,7 @@ const MAX_PLAYERS := 4
 
 ## The dungeon for these inputs, or null if the theme can't make one.
 static func generate(theme: DungeonTheme, level_number: int, seed_value: int, party_size := 1,
-		party_level := 1) -> DungeonMap:
+		monster_level := 1) -> DungeonMap:
 	var lvl := theme.level_data(level_number)
 	if lvl == null:
 		push_error("theme %s has no level %d" % [theme.id, level_number])
@@ -45,7 +45,7 @@ static func generate(theme: DungeonTheme, level_number: int, seed_value: int, pa
 			continue
 		var map := _build(theme, lvl, layout, seed_value, attempt)
 		map.party_size = party_size
-		map.party_level = party_level
+		map.monster_level = monster_level
 		_populate(map, theme, lvl, layout, DungeonRng.new(seed_value * 64 + attempt + 1000003))
 		return map
 	push_error("no dungeon for theme %s level %d seed %d" % [theme.id, level_number, seed_value])
@@ -363,7 +363,7 @@ static func _unit(theme: DungeonTheme, rank: StringName) -> StringName:
 
 
 static func _enemy_level(theme: DungeonTheme, map: DungeonMap, rank: StringName) -> int:
-	return clampi(map.party_level + int(theme.rank_level_offset.get(rank, 0)), 1, theme.max_enemy_level)
+	return clampi(map.monster_level + int(theme.rank_level_offset.get(rank, 0)), 1, theme.max_enemy_level)
 
 
 static func _spawn(map: DungeonMap, theme: DungeonTheme, room: int, tile: Vector2i, rank: StringName,
@@ -472,6 +472,7 @@ static func _populate(map: DungeonMap, theme: DungeonTheme, lvl: DungeonLevel, l
 				boss_spawn["drop"] = {
 					"kind": &"gold", "coins": gold_rng.range_int(theme.mini_boss_coins.x, theme.mini_boss_coins.y),
 					"value": theme.coin_value_base + theme.coin_value_per_level * boss_spawn.level,
+					"potions": theme.mini_boss_potions,
 				}
 				taken.append(mid)
 				for t in _scatter(map, i, _room_count(theme, map, &"mini_boss", rng), taken, rng):

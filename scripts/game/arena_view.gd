@@ -38,6 +38,8 @@ const HEARING_FADE := 400.0
 const AURA_MOTES := 7
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
+## Ticks of one gold pulse on a regenerating Health bar.
+const REGEN_PULSE_TICKS := 90
 ## Frames a strike from the sky (Holy Pillar) stays on screen.
 const SKY_STRIKE_LIFE := 16
 ## Embers of grace drifting up over the arena.
@@ -50,6 +52,8 @@ const STONES_PER_CELL := 2
 ## has its own at its edge.
 const SLOT_SIZE := Vector2(80, 56)
 const SLOT_GAP := 6.0
+## The side of a Skill's icon in its slot.
+const SLOT_ICON := 44.0
 const SKILL_BAR_WIDTH := 6 * 80.0 + 5 * 6.0
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
@@ -88,6 +92,16 @@ var bounds := Rect2i()
 var camera := Vector2.ZERO
 ## Whether the player's HUD (bars, Skills bar, opponent) is drawn.
 var show_hud := true
+## Whether the HUD shows the second fighter's bar (the dungeon has many).
+var show_opponent := true
+## The dungeon's ground, drawn live every frame in place of the floor texture
+## (a dungeon is too big for one): Callable(canvas), culled to the screen by
+## the caller.
+var live_floor: Callable
+## Whether a small Health bar shows over every wounded fighter but the first.
+var overhead_bars := false
+## Whether the camera scrolls up and down too (the dungeon), not only sideways.
+var scroll_vertical := false
 var _sound_director := SoundDirector.new()
 var _popups: Array[Dictionary] = []
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
@@ -160,7 +174,8 @@ func _floor_rect() -> Rect2:
 
 ## Scrolls the camera sideways so `pos` (sim units) is in the middle of the
 ## screen, as far as the ground goes; a ground no wider than the screen stays
-## still. (The castle is one screen tall: it never scrolls up or down.)
+## still. (The castle is one screen tall: it never scrolls up or down, unless
+## `scroll_vertical` is on, as in the dungeon.)
 ## `follow` is how much of the way to go (1 = all of it).
 func center_on(pos: Vector2i, follow := 1.0) -> void:
 	var screen := get_viewport_rect().size
@@ -169,6 +184,11 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 	var low := rect.position.x
 	var high := rect.end.x - screen.x
 	var target := Vector2(clampf(at_x - screen.x / 2.0, low, high) if high > low else 0.0, 0.0)
+	if scroll_vertical:
+		var at_y := ARENA_CENTER.y + float(pos.y) * Y_SCALE / CombatSim.UNITS_PER_PX
+		var top := rect.position.y
+		var bottom := rect.end.y - screen.y
+		target.y = clampf(at_y - screen.y / 2.0, top, bottom) if bottom > top else 0.0
 	camera = camera.lerp(target, follow)
 
 
@@ -177,6 +197,9 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 func _update_floor() -> void:
 	var view := get_viewport_rect().size
 	var k := get_viewport().get_final_transform().get_scale().x
+	if live_floor.is_valid():
+		_floor_sprite.visible = false
+		return
 	var key := [view, k, sim.config.arena_half_width, sim.config.arena_half_height, bounds] if sim else []
 	if key == _floor_key:
 		return
@@ -257,6 +280,8 @@ func on_step(events: Array[Dictionary]) -> void:
 					"facing": attacker.facing, "age": 0, "big": e.damage >= 18})
 				if e.get("lightning", false):
 					_bolts.append({"pos": target.pos, "age": 0})
+			"hazard":
+				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.health))
 			"parry":
 				_popups.append(_popup("PARRY", target.pos, STYLE.parry))
 			"block":
@@ -317,7 +342,10 @@ func _draw() -> void:
 	if position.y > 0.0:
 		# The strip above the game (see TouchControls.top_margin).
 		draw_rect(Rect2(0, -position.y, get_viewport_rect().size.x, position.y), STYLE.ink)
-	_draw_embers(get_viewport_rect().size)
+	if live_floor.is_valid():
+		live_floor.call(self)
+	else:
+		_draw_embers(get_viewport_rect().size)
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
 	var order := []
 	for i in sim.fighters.size():
@@ -328,6 +356,8 @@ func _draw() -> void:
 	for entry in order:
 		if entry[1] >= 0:
 			_draw_fighter(entry[1], sim.fighters[entry[1]])
+			if overhead_bars and entry[1] > 0:
+				_draw_overhead_bar(sim.fighters[entry[1]])
 		else:
 			props[-1 - entry[1]].draw.call(self)
 	_draw_pickups()
@@ -1816,13 +1846,26 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
 	# What fills the strip along the bottom: the share of the cost held.
 	var strip := Rect2(rect.position + Vector2(0, rect.size.y - 5), Vector2(rect.size.x * slot.fill, 5))
 	draw_rect(strip, lit if ready else Color(STYLE.bone, 0.35))
-	var mid := rect.position.x + rect.size.x / 2.0
-	_text_centered(Vector2(mid, rect.position.y + 14), _slot_button(slot.action), 11, Color(STYLE.bone, 0.85 if ready else 0.4), rect.size.x - 4)
-	_text_centered(Vector2(mid, rect.position.y + 32), skill.display_name, 13, color, rect.size.x - 4)
+	# The Skill's icon on the left; its button and cost on the right.
+	var icon_box := Rect2(rect.position + Vector2(3, 3), Vector2.ONE * SLOT_ICON)
+	var colors := SkillIcons.colors(STYLE, skill)
+	var glow: Color = colors[0]
+	IconFrame.draw_tile(self, icon_box, glow.darkened(0.78), glow.darkened(0.68), lit if ready else Color(STYLE.bone, 0.3))
+	var art := SkillIcons.colored(STYLE, skill)
+	if art:
+		draw_texture_rect(art, icon_box.grow(-SLOT_ICON * 0.1), false, Color.WHITE if ready else Color(1, 1, 1, 0.45))
+	IconFrame.draw_pips(self, icon_box, SkillIcons.bars(skill))
+	var text_x := rect.position.x + SLOT_ICON + 6.0 + (rect.size.x - SLOT_ICON - 6.0) / 2.0
+	var text_width := rect.size.x - SLOT_ICON - 8.0
+	# The keyboard key and the pad button on two lines, then the cost.
+	var names := _slot_button(slot.action).split(" / ")
+	var button_color := Color(STYLE.bone, 0.85 if ready else 0.4)
+	for k in mini(names.size(), 2):
+		_text_centered(Vector2(text_x, rect.position.y + 15 + k * 12), names[k], 10, button_color, text_width)
 	var cost_color := color
 	if state == SkillSlots.State.SHORT:
 		cost_color = STYLE.health.lightened(0.35)
-	_text_centered(Vector2(mid, rect.position.y + 47), slot.cost, 11, cost_color, rect.size.x - 4)
+	_text_centered(Vector2(text_x, rect.position.y + 43), slot.cost, 10, cost_color, text_width)
 	if state == SkillSlots.State.LOCKED:
 		draw_line(rect.position + Vector2(6, rect.size.y - 8), rect.position + Vector2(rect.size.x - 6, 8), Color(STYLE.health, 0.7), 2.0)
 
@@ -1882,19 +1925,30 @@ func _draw_popups() -> void:
 		_title(pos, p.text, 20, c)
 
 
+## A thin Health bar over a wounded fighter's head.
+func _draw_overhead_bar(f: FighterState) -> void:
+	if f.status == FighterState.Status.KO or f.health() >= f.max_health():
+		return
+	var at := to_screen(f.pos) - Vector2(24, 84.0 * f.stats.size_percent() / 100.0)
+	draw_rect(Rect2(at - Vector2(2, 2), Vector2(52, 8)), Color(STYLE.ink, 0.85))
+	draw_rect(Rect2(at, Vector2(48.0 * f.health() / maxf(f.max_health(), 1.0), 4)), STYLE.health)
+
+
 func _draw_hud() -> void:
 	var player := sim.fighters[0]
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.max_health(), STYLE.health, player.stagger())
 	_draw_barrier(Vector2(20, 20), player)
+	_draw_health_cues(Vector2(20, 20), player)
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.max_stamina(), STYLE.stamina)
 	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.max_mana(), STYLE.mana)
 	_draw_super_gauge(Vector2(270, 72), player)
+	var chips_height := _draw_defenses(Vector2(20, 94), player)
 	if player.buff:
 		BuffIcons.draw_row(self, STYLE, player.buff, Vector2(270, 16))
 		_text(Vector2(270, 58), "%s  %.1f s" % [player.buff.display_name.to_upper(), player.buff_ticks / 60.0],
 			16, _buff_color(player.buff).lightened(0.3))
 	if not plain_hud:
-		_text(Vector2(20, 118), _status_text(player), 18)
+		_text(Vector2(20, 128 if chips_height > 0.0 else 118), _status_text(player), 18)
 	var classes := PackedStringArray()
 	for w in sim.held_weapons(player):
 		for c in w.types():
@@ -1915,10 +1969,11 @@ func _draw_hud() -> void:
 		_text(Vector2(20, 142), "Gatling x%d   (%s poise)" % [player.chain_length, poise_name.capitalize()],
 			18, STYLE.grace_pale)
 
-	if sim.fighters.size() > 1:
+	if sim.fighters.size() > 1 and show_opponent:
 		var dummy := sim.fighters[1]
 		_draw_bar(Vector2(940, 20), dummy.stats.title(), dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
 		_draw_barrier(Vector2(940, 20), dummy)
+		_draw_health_cues(Vector2(940, 20), dummy)
 		if dummy.buff:
 			BuffIcons.draw_row(self, STYLE, dummy.buff, Vector2(930, 20), true)
 		# Opponents with Supers show their gauge (and Enraged) too.
@@ -1929,6 +1984,7 @@ func _draw_hud() -> void:
 				_text(Vector2(1130, 58), "%s %.1f s" % [dummy.buff.display_name.to_upper(), dummy.buff_ticks / 60.0],
 					14, _buff_color(dummy.buff).lightened(0.3))
 			y = 88
+		y += int(_draw_defenses(Vector2(940, y - 22), dummy))
 		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.effective_rank()]
 		if plain_hud:
 			_text(Vector2(940, y), "Rank: %s" % rank_name.capitalize(), 16)
@@ -2105,6 +2161,38 @@ func _draw_barrier(pos: Vector2, f: FighterState) -> void:
 	var width := 240.0 * f.barrier() / f.max_barrier()
 	draw_rect(Rect2(pos - Vector2(0, 2), Vector2(width, 7)), STYLE.barrier)
 	_text(pos + Vector2(170, 14), "Barrier %d" % f.barrier(), 13, STYLE.barrier.lightened(0.5))
+
+
+## The Health bar's cues for the defenses of DefenseReadout: an iron rim
+## around it with Armor, and a soft gold pulse over it while Health regenerates.
+func _draw_health_cues(pos: Vector2, f: FighterState) -> void:
+	if f.stats.total_defense(sim.rules) > 0:
+		draw_rect(Rect2(pos, Vector2(240, 18)).grow(1.0), STYLE.iron, false, 2.0)
+	if DefenseReadout.is_regenerating(sim, f):
+		var pulse := 0.5 + 0.5 * sin(sim.tick * TAU / REGEN_PULSE_TICKS)
+		draw_rect(Rect2(pos, Vector2(240.0 * f.health() / f.max_health(), 18)), Color(STYLE.grace, 0.08 + 0.17 * pulse))
+
+
+## The chip row of DefenseReadout under a fighter's bars, at `pos`: a small ink
+## box with a colored swatch and the number per defense. Returns the height it
+## took (0 without defenses), so what comes under it can move down.
+func _draw_defenses(pos: Vector2, f: FighterState) -> float:
+	var chips := DefenseReadout.chips(sim, f)
+	if chips.is_empty():
+		return 0.0
+	var colors := {DefenseReadout.Kind.ARMOR: STYLE.iron.lightened(0.35),
+		DefenseReadout.Kind.GLANCING: STYLE.staggered, DefenseReadout.Kind.REGEN: STYLE.grace}
+	var x := 0.0
+	for chip in chips:
+		var color: Color = colors[chip.kind]
+		var width := _font.get_string_size(chip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 18.0
+		var box := Rect2(pos + Vector2(x, 0), Vector2(width, 16))
+		draw_rect(box, Color(STYLE.ink, 0.85))
+		draw_rect(box, Color(color, 0.6), false, 1.0)
+		draw_rect(Rect2(box.position + Vector2(4, 5), Vector2(6, 6)), color)
+		_text(box.position + Vector2(13, 12), chip.text, 12, color.lightened(0.3))
+		x += width + 6.0
+	return 22.0
 
 
 ## An ink box with a thin gold rim, behind bars and gauges.

@@ -1,9 +1,11 @@
 extends Node2D
 ## Kingdom mode: the character walks around their castle's courtyard. Out
 ## here only walking works (the fight kit is put away); standing at a door
-## or the gear chest and pressing Use picks it: the Arena and the Dungeon
-## (both coming soon), the gear chest (its menu, gear_chest.gd) and the
-## Gemsmith's counter (gem_smith.gd). Inside
+## or the gear chest and pressing Use picks it: the Arena (coming soon), the
+## Dungeon door (stairs down to the gate hall, east of the castle: the staging
+## area, where the Gatekeeper's lectern opens the descent, dungeon_gate.gd),
+## the gear chest (its menu, gear_chest.gd), the Gemsmith's counter
+## (gem_smith.gd) and the Celestial Jeweler's (celestial_jeweler.gd). Inside
 ## the training pen's fence the whole fight kit works, against a training
 ## dummy. The castle is wider than the screen: the camera follows the
 ## character, and the dueling ground lies to the left (Online mode: two
@@ -26,6 +28,10 @@ const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
+const Jeweler := preload("res://scripts/game/celestial_jeweler.gd")
+const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
+const DUNGEON := "res://scenes/dungeon.tscn"
+const HALL_PLACE := "Gate hall"
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
 ## How much of the way the camera goes to the character each tick.
 const CAMERA_FOLLOW := 0.15
@@ -37,6 +43,9 @@ const USE_COOLDOWN_TICKS := 15
 ## Where the characters are saved (tests use their own file).
 static var roster_path := CharacterRoster.SAVE_PATH
 static var account_path := AccountStore.SAVE_PATH
+## Where the character appears when the courtyard opens (&"" = the spawn
+## point, &"hall" = the gate hall, back from a dungeon). Used once.
+static var arrive_at := &""
 
 var sim: CombatSim
 var view: ArenaView
@@ -54,7 +63,11 @@ var place := "Castle courtyard"
 var roster: CharacterRoster
 var chest: GearChest
 var smith: GemSmith
+var jeweler: Jeweler
+var gate: DungeonGate
 var menu: CourtyardMenu
+## What the top left calls the courtyard (the gate hall has its own name).
+var home_place := ""
 ## What the menu's leave button says.
 var leave_text := "Back to Kingdom"
 ## Whether the game pauses while the menu is open (Online mode's room can't).
@@ -74,6 +87,7 @@ func _ready() -> void:
 	bindings.load_saved()
 	_font = ThemeDB.fallback_font
 	_title_font = STYLE.title_font if STYLE.title_font else _font
+	home_place = place
 	roster = CharacterRoster.new(roster_path)
 	roster.load_saved()
 	var slot := CharactersScreen.courtyard_slot
@@ -103,11 +117,23 @@ func _ready() -> void:
 	smith.account_path = account_path
 	smith.closed.connect(_on_smith_closed)
 	layer.add_child(smith)
+	jeweler = Jeweler.new()
+	jeweler.process_mode = Node.PROCESS_MODE_ALWAYS
+	jeweler.account_path = account_path
+	jeweler.closed.connect(_on_jeweler_closed)
+	layer.add_child(jeweler)
+	gate = DungeonGate.new()
+	gate.process_mode = Node.PROCESS_MODE_ALWAYS
+	gate.closed.connect(_on_gate_closed)
+	gate.descend.connect(_on_descend)
+	layer.add_child(gate)
 	menu = CourtyardMenu.new(bindings, leave_text, pause_in_menu)
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_leave)
 	add_child(menu)
-	start()
+	var at := arrive_at
+	arrive_at = &""
+	start(at)
 
 
 ## Builds the courtyard's sim: the character at the spawn point (or by the
@@ -143,6 +169,12 @@ static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
 			start = LAYOUT.spawn_chest
 		&"gemsmith":
 			start = LAYOUT.spawn_gemsmith
+		&"jeweler":
+			start = LAYOUT.spawn_jeweler
+		&"hall":
+			start = LAYOUT.hall_arrival
+		&"door":
+			start = LAYOUT.spawn_door
 	sim.add_fighter(player, start, 2)
 	var dummy: FighterStats = DUMMY.duplicate()
 	# Standing still: the pen is for trying the character's own moves.
@@ -182,14 +214,15 @@ func _physics_process(_delta: float) -> void:
 	if in_pen and not was_in_pen:
 		_say("Your fight kit is ready inside the pen.")
 	view.show_hud = in_pen
+	place = HALL_PLACE if LAYOUT.in_hall(feet()) else home_place
 	spot = {} if in_pen else spot_at(feet())
 	painter.highlight = spot.get("id", &"")
 	var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
 	if _use_cooldown > 0:
 		_use_cooldown -= 1
-	elif not spot.is_empty() and use and not chest.visible and not smith.visible and not menu.is_open():
+	elif not spot.is_empty() and use and not _menu_up():
 		use_spot(spot.id)
-		if chest.visible or smith.visible:
+		if chest.visible or smith.visible or jeweler.visible or gate.visible:
 			return
 	step_world(filter_input(bindings.sim_input(state), in_pen))
 	view.on_step(sim.events)
@@ -206,14 +239,43 @@ func step_world(mine: SimInput) -> void:
 	sim.step(inputs)
 
 
-## Uses a spot: the Arena and the Dungeon are coming soon, the chest opens
-## its menu (the courtyard waits while it's open).
+## Whether a menu or shop is open over the courtyard.
+func _menu_up() -> bool:
+	return chest.visible or smith.visible or jeweler.visible or gate.visible or menu.is_open()
+
+
+## The adventurers standing in the staging area, this one first: {name,
+## level}. Online mode adds the other players in the hall.
+func staging_party() -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{"name": character.name, "level": character.level}]
+	return out
+
+
+## Why the descent can't start now, or "". Alone, never.
+func descent_blocked() -> String:
+	return ""
+
+
+## Walks the character to `p` (pixels) at once: the Dungeon door's stairs.
+func teleport(p: Vector2i) -> void:
+	sim.fighters[0].pos = p * CombatSim.UNITS_PER_PX
+	view.center_on(sim.fighters[0].pos)
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## Uses a spot: the Arena is coming soon, the Dungeon door and the hall's
+## stairs lead between the courtyard and the gate hall, the Gatekeeper and
+## the chest open their menus (the courtyard waits while one is open).
 func use_spot(id: StringName) -> void:
 	match id:
 		&"arena":
 			_say("The Arena is coming soon.")
 		&"dungeon":
-			_say("The Dungeon is coming soon.")
+			teleport(LAYOUT.hall_arrival)
+		&"hall_stairs":
+			teleport(LAYOUT.spawn_door)
+		&"gatekeeper":
+			_open_gate()
 		&"duel0", &"duel1":
 			_say("Duels are fought online: pick Online in the main menu.")
 		&"stands":
@@ -229,6 +291,34 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			smith.open(roster, CharactersScreen.courtyard_slot)
+		&"jeweler":
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			jeweler.open(roster, CharactersScreen.courtyard_slot)
+
+
+func _open_gate() -> void:
+	get_tree().paused = pause_in_menu
+	touch.release_all()
+	touch.visible = false
+	var reason := descent_blocked()
+	gate.open(staging_party(), reason == "", reason)
+
+
+## Back from the Gatekeeper's menu.
+func _on_gate_closed() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## The party goes down: the dungeon scene plays the run.
+func _on_descend(run: DungeonRun) -> void:
+	get_tree().paused = false
+	DungeonRun.current = run
+	get_tree().change_scene_to_file(DUNGEON)
 
 
 ## Back from the Gemsmith: the character wears what is left of its gear.
@@ -238,6 +328,17 @@ func _on_smith_closed() -> void:
 	touch.visible = touch.wants_visible()
 	character = smith.sheet
 	start(&"gemsmith")
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## Back from the Celestial Jeweler: the character wears what is left of its
+## gear (a piece can be destroyed there).
+func _on_jeweler_closed() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	character = jeweler.sheet
+	start(&"jeweler")
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
@@ -269,7 +370,7 @@ func _input(event: InputEvent) -> void:
 ## Esc, Start or the touch Menu button: opens the menu (the gear chest closes
 ## itself, and the menu its own).
 func _back() -> void:
-	if not chest.visible and not smith.visible and not menu.is_open():
+	if not _menu_up():
 		touch.release_all()
 		touch.visible = false
 		menu.open()
@@ -321,11 +422,17 @@ func _spot_text(id: StringName) -> String:
 		&"arena":
 			return "Enter the Arena"
 		&"dungeon":
-			return "Descend into the Dungeon"
+			return "Go down to the gate hall"
+		&"hall_stairs":
+			return "Climb back up to the courtyard"
+		&"gatekeeper":
+			return "Speak to the Gatekeeper"
 		&"chest":
 			return "Open the gear chest"
 		&"gemsmith":
 			return "Visit the Gemsmith"
+		&"jeweler":
+			return "Visit the Celestial Jeweler"
 		&"duel0", &"duel1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":

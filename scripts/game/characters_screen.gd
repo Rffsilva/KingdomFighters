@@ -635,6 +635,11 @@ func _skill_card(skill: ActionData, info: String) -> Button:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 12)
 	pad.add_child(row)
+	var icon := ItemIcon.new()
+	icon.custom_minimum_size = Vector2(120, 120)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.set_skill(skill)
+	row.add_child(icon)
 	var words := VBoxContainer.new()
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1028,11 +1033,23 @@ func _show_side(s: FighterStats) -> void:
 		for a in skills:
 			var met := a.requirements_met(s)
 			var needs := a.requirements_text()
-			_small(_side_body, a.display_name, 16).add_theme_color_override("font_color",
+			var entry := HBoxContainer.new()
+			entry.add_theme_constant_override("separation", 8)
+			_side_body.add_child(entry)
+			var icon := ItemIcon.new()
+			icon.custom_minimum_size = Vector2(52, 52)
+			icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			icon.set_skill(a)
+			icon.set_flags(not met, false, false)
+			entry.add_child(icon)
+			var words := VBoxContainer.new()
+			words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			entry.add_child(words)
+			_small(words, a.display_name, 16).add_theme_color_override("font_color",
 				STYLE.grace if met else STYLE.health)
-			_small(_side_body, "%s · %s%s" % [ActionData.skill_class_name(a.required_class),
+			_small(words, "%s · %s%s" % [ActionData.skill_class_name(a.required_class),
 				"requires " + needs if needs != "" else "no requirements", "" if met else " (locked: not met)"], 13)
-			_small(_side_body, a.description, 13).add_theme_color_override("font_color", STYLE.staggered)
+			_small(words, a.description, 13).add_theme_color_override("font_color", STYLE.staggered)
 	if not any:
 		_small(_side_body, "None yet. Specials come every %d levels, Supers every %d, Ultimates every %d." % [
 			rules.special_every_levels, rules.super_every_levels, rules.ultimate_every_levels], 14)

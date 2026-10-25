@@ -17,6 +17,9 @@ var projectiles: Array[ProjectileState] = []
 var pickups: Array[PickupState] = []
 ## The gold the party has taken so far: one pool for everybody.
 var gold := 0
+## Doors that are shut right now, solid like config.walls (a dungeon room
+## whose enemies are still alive). Set by the dungeon's runner, in pixels.
+var doors: Array[Rect2i] = []
 ## Ticks a projectile that has nobody left to hit stays where it is before it
 ## disappears, so a point-blank shot is still seen.
 const PROJECTILE_LINGER_TICKS := 5
@@ -77,7 +80,7 @@ func step(inputs: Array[SimInput]) -> void:
 	for i in fighters.size():
 		var input: SimInput
 		if fighters[i].stats.ai:
-			input = EnemyAi.think(self, i)
+			input = SimInput.new() if fighters[i].dormant else EnemyAi.think(self, i)
 		elif fighters[i].stats.ai_attack_interval > 0:
 			input = _ai_input(i)
 		elif i < inputs.size() and inputs[i] != null:
@@ -291,7 +294,9 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 ## - spells (Magic and Holy Skills): the Skill's own damage × (1 + Power);
 ## - Neutral Skills: their own damage × (1 + their own scaling).
 ## A `melee` hit adds Strength's flat bonus to the base of attacks made with
-## a Melee weapon, and to nothing else.
+## a Melee weapon, and to nothing else. The gear level of the weapons behind
+## the hit multiplies their base (gear_level_percent; per hand for Melee and
+## Ranged Skills).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	return (_hit_damage_base_milli(f, a, melee) * f.stats.damage_percent() / 100
 		* rules.soldier_level_damage_percent(f.stats) / 100)
@@ -301,7 +306,7 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var flat_milli := rules.melee_bonus_milli(f.stats) if melee else 0
 	var own := weapon_with_move(f, a)
 	if own:
-		return _attack_base_milli(own, a, flat_milli) * (10000 + power(f)) / 10000
+		return _attack_base_milli(own, a, flat_milli) * GearLevels.percent(own) / 100 * (10000 + power(f)) / 10000
 	var c := a.required_class
 	if c == ActionData.WeaponClass.MELEE or c == ActionData.WeaponClass.RANGED:
 		var held := weapons_of_type(f, c)
@@ -310,7 +315,7 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 		var bases: Array[int] = []
 		var points: Array[int] = []
 		for w in held:
-			bases.append(_attack_base_milli(w, a, flat_milli))
+			bases.append(_attack_base_milli(w, a, flat_milli) * GearLevels.percent(w) / 100)
 			points.append(w.scaling_points(f.stats))
 		var base := rules.combine_hands(bases, points)
 		return _dual_wield(base * (10000 + power(f)) / 10000, held_weapons(f).size())
@@ -319,7 +324,19 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var bonus := scaling_bonus(f, a)
 	if c == ActionData.WeaponClass.NONE:
 		return a.damage * 1000 * (10000 + bonus) / 10000
-	return _dual_wield(scaled_milli(a.damage, bonus), held_weapons(f).size())
+	return _dual_wield(scaled_milli(a.damage, bonus) * gear_level_percent(f, a) / 100, held_weapons(f).size())
+
+
+## What the gear level of the weapons behind `a` adds (JewelTable), as a
+## percent: its own weapon's for a weapon's move, the held weapons of its type
+## (on average) for a typed Skill, none (100) for a Neutral Skill.
+func gear_level_percent(f: FighterState, a: ActionData) -> int:
+	var own := weapon_with_move(f, a)
+	if own:
+		return GearLevels.percent(own)
+	if a.required_class == ActionData.WeaponClass.NONE:
+		return 100
+	return GearLevels.average_percent(weapons_of_type(f, a.required_class))
 
 
 ## Attack `a`'s base damage (×1000) with weapon `w`, before scaling: its
@@ -585,7 +602,7 @@ func _auto_face(f: FighterState, a: ActionData, dir: int) -> void:
 	var best_aim := 0
 	var best_gap := 0
 	for t in fighters:
-		if t == f or t.status == FighterState.Status.KO or t.stats.replica:
+		if t == f or t.status == FighterState.Status.KO or t.stats.replica or not hostile(f, t):
 			continue
 		var gap := gap_px(f, t)
 		if gap > lock_range:
@@ -666,7 +683,8 @@ func _apply_action_motion(f: FighterState) -> void:
 ## True when another fighter (not KO) is inside f's current hitbox.
 func _anyone_in_hitbox(f: FighterState) -> bool:
 	for t in fighters:
-		if t != f and t.status != FighterState.Status.KO and not t.stats.replica and hitbox_contains(f, t):
+		if (t != f and t.status != FighterState.Status.KO and not t.stats.replica and hostile(f, t)
+				and hitbox_contains(f, t)):
 			return true
 	return false
 
@@ -704,7 +722,8 @@ func _resolve_hits() -> void:
 			if j == i or f.connected_with.has(j):
 				continue
 			var t := fighters[j]
-			if t.stats.replica or t.status == FighterState.Status.KO or not hitbox_contains(f, t):
+			if (t.stats.replica or t.status == FighterState.Status.KO or not hostile(f, t)
+					or not hitbox_contains(f, t)):
 				continue
 			if t.is_invulnerable():
 				if not f.evaded_by.has(j):
@@ -738,7 +757,7 @@ func _resolve_hits() -> void:
 				else:
 					p.ignored.append(j)
 			if (j == p.owner or p.cooldown > 0 or t.status == FighterState.Status.KO or t.stats.replica
-					or p.ignored.has(j) or not projectile_touches(p, t)):
+					or not hostile(shooter, t) or p.ignored.has(j) or not projectile_touches(p, t)):
 				continue
 			if t.is_invulnerable():
 				if not p.evaded_by.has(j):
@@ -856,6 +875,17 @@ func _resolve_hits() -> void:
 		if a.hit_status and t.health_milli > 0:
 			apply_status(t, a.hit_status, skill_gem(f, a, GemData.Effect.INCREASE_STATUS_DURATION))
 		_check_ko(t, r.target)
+
+
+## A hazard (a dungeon's spikes) hurts fighter `index` for `damage` Health,
+## whatever armor it wears. Nothing happens to one that can't be hit now.
+func hazard_hit(index: int, damage: int) -> void:
+	var t := fighters[index]
+	if t.status == FighterState.Status.KO or t.is_invulnerable():
+		return
+	_take_damage(t, damage * 1000)
+	events.append({"type": "hazard", "target": index, "damage": damage})
+	_check_ko(t, index)
 
 
 ## A fighter brought to 0 Health is KO (or refilled, in the Training Room).
@@ -1124,7 +1154,7 @@ func _apply_self_effects() -> void:
 		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)
 		if f.action.heal > 0:
-			var healed := heal(f, scaled_milli(f.action.heal, scaling_bonus(f, f.action)))
+			var healed := heal(f, scaled_milli(f.action.heal, scaling_bonus(f, f.action)) * gear_level_percent(f, f.action) / 100)
 			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
 
 
@@ -1210,7 +1240,8 @@ func _projectile_has_targets(p: ProjectileState) -> bool:
 	var ahead := Facing.VECTORS[p.facing]
 	for j in fighters.size():
 		var t := fighters[j]
-		if j == p.owner or t.status == FighterState.Status.KO or t.stats.replica:
+		if (j == p.owner or t.status == FighterState.Status.KO or t.stats.replica
+				or not hostile(fighters[p.owner], t)):
 			continue
 		if not p.ignored.has(j):
 			return true
@@ -1498,6 +1529,8 @@ func _clamp_to_arena(f: FighterState) -> void:
 		_push_out_of_wall(f, wall, r)
 		x = f.pos.x
 		y = f.pos.y
+	for door in doors:
+		_push_out_of_wall(f, door, r)
 
 
 ## Moves a fighter whose body overlaps `wall` (in pixels) out of it, along the
@@ -1544,7 +1577,7 @@ func nearest_opponent(i: int) -> int:
 	var nearest := -1
 	var best := 0
 	for j in fighters.size():
-		if j == i or fighters[j].status == FighterState.Status.KO:
+		if j == i or fighters[j].status == FighterState.Status.KO or not hostile(fighters[i], fighters[j]):
 			continue
 		var d := fighters[j].pos - fighters[i].pos
 		var dist_sq := d.x * d.x + d.y * d.y
@@ -1552,6 +1585,12 @@ func nearest_opponent(i: int) -> int:
 			nearest = j
 			best = dist_sq
 	return nearest
+
+
+## Whether `a` and `b` are enemies: they are unless both are on the same team
+## (FighterStats.team 1 or more). Team 0 is everyone against everyone.
+static func hostile(a: FighterState, b: FighterState) -> bool:
+	return a.stats.team == 0 or a.stats.team != b.stats.team
 
 
 ## Distance between two fighters' body edges, in pixels. An attack reaches
@@ -1594,6 +1633,8 @@ func snapshot() -> String:
 		parts.append(f.snapshot())
 	for p in projectiles:
 		parts.append(p.snapshot())
+	for d in doors:
+		parts.append("D%d,%d,%d,%d" % [d.position.x, d.position.y, d.size.x, d.size.y])
 	if gold > 0 or not pickups.is_empty():
 		parts.append("G%d" % gold)
 		for p in pickups:
@@ -1613,8 +1654,10 @@ func save_state() -> Dictionary:
 	var pickup_states: Array[Dictionary] = []
 	for p in pickups:
 		pickup_states.append(StateUtil.read(p))
+	var door_states: Array[Rect2i] = doors.duplicate()
 	return {"tick": tick, "rng_state": rng_state, "next_action_serial": next_action_serial,
-		"fighters": fighter_states, "projectiles": projectile_states, "pickups": pickup_states, "gold": gold}
+		"fighters": fighter_states, "projectiles": projectile_states, "pickups": pickup_states, "gold": gold,
+		"doors": door_states}
 
 
 ## Goes back to a state from save_state() of this sim (same fighters).
@@ -1635,4 +1678,5 @@ func load_state(state: Dictionary) -> void:
 		StateUtil.write(p, saved)
 		pickups.append(p)
 	gold = state.gold
+	doors.assign(state.get("doors", []))
 	events.clear()

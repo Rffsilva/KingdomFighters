@@ -20,6 +20,9 @@ extends SceneTree
 ##     later; `preset` is the player.
 ##   tiers: a preset in each of its gear tiers 1 to 4 (a row each; only=<preset>,
 ##     default barbarian): the 5 facings with weapon set 1, then set 2.
+##   levels: a preset (only=<preset>, tier=1..4, default 4) with all its gear
+##     at gear levels +0, +3, +5, +7, +9, +10, +11 and +12 (a row each), in 4
+##     facings; tick=<n> picks the shine's and glow's moment.
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
 ##     in a row in their soldier gear (to compare sizes).
 
@@ -70,6 +73,8 @@ func _initialize() -> void:
 			_drops()
 		"tiers":
 			_tiers()
+		"levels":
+			_levels()
 	_capture.call_deferred()
 
 
@@ -178,6 +183,25 @@ func _tiers() -> void:
 	_show(SHEET_FACINGS.size() + 1, 4)
 
 
+func _levels() -> void:
+	_cell_size = Vector2(120, 150)
+	var preset: String = args.get("only", "barbarian")
+	var levels := [0, 3, 5, 7, 9, 10, 11, 12]
+	var facings := [2, 1, 0, 7]
+	for row in levels.size():
+		for col in facings.size():
+			var stats := _in_tier(_player(preset), int(args.get("tier", "4")))
+			for key in ["weapon", "off_hand", "weapon_2", "off_hand_2", "helm", "gloves", "chest", "pants"]:
+				var piece: Resource = stats.get(key)
+				if piece:
+					stats.set(key, GearInstance.make(piece, 0, [], levels[row]))
+			var sim := _new_sim(stats, facings[col])
+			_press(sim, "", -1)
+			_cells.append({"sim": sim, "col": col, "row": row, "label": "+%d" % levels[row] if col == 0 else "",
+				"tick": int(args.get("tick", "22"))})
+	_show(facings.size(), levels.size())
+
+
 ## `s` with each weapon and armor piece swapped for the catalog's of tier
 ## `tier` in its line: a weapon with the same moves, a piece of the same armor
 ## type and slot.
@@ -243,7 +267,7 @@ func _draw_cell(node: Node2D, c: Dictionary, painter: CharacterPainter) -> void:
 	node.draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	node.draw_circle(Vector2.ZERO, f.stats.body_radius * RIG.shadow_scale, Color(STYLE.ink, 0.5))
 	node.draw_set_transform(Vector2.ZERO)
-	painter.draw(node, f, feet, Y_SCALE, 0, sim.tick, Color.WHITE)
+	painter.draw(node, f, feet, Y_SCALE, 0, c.get("tick", sim.tick), Color.WHITE)
 	node.draw_set_transform(Vector2.ZERO)
 	if c.label != "":
 		node.draw_string(ThemeDB.fallback_font, Vector2(4, 12), c.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, STYLE.bone)

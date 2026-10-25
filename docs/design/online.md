@@ -34,7 +34,7 @@ The sim was already deterministic: integer math only, the only random numbers ar
 
 # Online mode
 
-The landing menu's **Online** (next to Battle and Kingdom): Kingdom mode's castle courtyard shared with friends. Up to **8 players** walk about the same courtyard, see each other's characters (look, gear, name over their head) and use the doors, the gear chest and the training pen as in Kingdom mode. Arena and Dungeon are still coming soon.
+The landing menu's **Online** (next to Battle and Kingdom): Kingdom mode's castle courtyard shared with friends. Up to **8 players** walk about the same courtyard, see each other's characters (look, gear, name over their head) and use the doors, the gear chest and the training pen as in Kingdom mode. The Arena is still coming soon; the Dungeon door's gate hall is shared (who stands in it shows in the Gatekeeper's menu), but descending is solo for now.
 
 ## Flow
 1. **Online** opens a page: pick one of your characters (Kingdom's 3 slots; with none, it says to create one), then **Host a server** or type a server code and **Join with code**. An invite link (`...?world=CODE`) opens the game on this page with the code filled in; the player picks a character and joins. Web build only (desktop shows the same note as Online Versus).

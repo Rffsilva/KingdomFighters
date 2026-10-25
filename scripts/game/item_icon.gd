@@ -1,0 +1,238 @@
+class_name ItemIcon
+extends Control
+## An icon in its frame, drawn square at whatever size the node has: a tile
+## with a rim in the color of its rarity, the art (a child TextureRect: an
+## item's icon from ItemIcons, a Skill's glyph from SkillIcons), and over it
+## the gear tier (or a Skill's gauge bars) as pips along the bottom, the +level
+## at the bottom right, the gem sockets down the right edge (filled or empty)
+## and a Skill's weapon type at the top left. Gear that is locked (its
+## requirements aren't met) is dimmed under a padlock; armor that is too heavy
+## to wear has a weight on it; what is worn has a gold check. Display only: it
+## never takes the mouse (ItemTile does).
+
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+## The art's margin inside the tile, as a share of its side.
+const ART_MARGIN := 0.1
+
+## An empty slot: its silhouette drawn dim instead of an item.
+var ghost := false
+var rarity := 0
+var tier := 0
+var gear_level := 0
+var sockets := 0
+var gems := 0
+var locked := false
+var too_heavy := false
+var equipped := false
+## The slot being edited: a gold wash behind the icon.
+var selected := false
+## A Skill's frame: its rim and back colors (a Skill has no rarity), and the
+## weapon type shown at the top left (ActionData.WeaponClass, 0 = none).
+var rim_override := Color(0, 0, 0, 0)
+var back_override := Color(0, 0, 0, 0)
+var shelf_override := Color(0, 0, 0, 0)
+var weapon_type := 0
+var _art: TextureRect
+var _overlay: Control
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = Vector2(48, 48)
+	_art = TextureRect.new()
+	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	add_child(_art)
+	_overlay = Control.new()
+	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_overlay.draw.connect(_draw_overlay)
+	add_child(_overlay)
+	resized.connect(_fit_art)
+
+
+## The art of the icon now showing.
+func art() -> TextureRect:
+	return _art
+
+
+## Shows `item` (a WeaponData or ArmorData): its icon, rarity, tier, +level
+## and gems.
+func set_item(item) -> void:
+	_reset()
+	_art.texture = ItemIcons.texture(item)
+	rarity = item.rarity
+	tier = item.tier
+	gear_level = item.gear_level
+	sockets = GearGems.slots_of(item)
+	gems = item.gems.size()
+	_changed()
+
+
+## Shows an empty equipment slot `k` (see ItemIcons.slot_texture).
+func set_empty(k: int) -> void:
+	_reset()
+	_art.texture = ItemIcons.slot_texture(k)
+	ghost = true
+	_changed()
+
+
+## Shows Skill `a`: its glyph in its damage type's colors, a rim by kind
+## (Special stone, Super gold, Ultimate red), 1 or 3 gauge bars for a Super or
+## an Ultimate and its weapon type.
+func set_skill(a: ActionData) -> void:
+	_reset()
+	var colors := SkillIcons.colors(STYLE, a)
+	var glow: Color = colors[0]
+	_art.texture = SkillIcons.texture(a)
+	if SkillIcons.is_buff_icon(a):
+		_art.self_modulate = colors[1]
+	else:
+		_art.material = SkillIcons.material(STYLE, SkillIcons.damage_type(a))
+	back_override = glow.darkened(0.78)
+	shelf_override = glow.darkened(0.68)
+	var kind := SkillIcons.kind(a)
+	rim_override = [Color(STYLE.stone_light, 1.0).lightened(0.35), STYLE.grace, STYLE.rarity_color(3)][kind]
+	tier = SkillIcons.bars(a)
+	weapon_type = a.required_class
+	_changed()
+
+
+## Shows an empty Skill slot.
+func set_empty_skill() -> void:
+	_reset()
+	ghost = true
+	_changed()
+
+
+func set_flags(is_locked: bool, is_too_heavy: bool, is_equipped: bool) -> void:
+	locked = is_locked
+	too_heavy = is_too_heavy
+	equipped = is_equipped
+	_changed()
+
+
+func _reset() -> void:
+	ghost = false
+	rarity = 0
+	tier = 0
+	gear_level = 0
+	sockets = 0
+	gems = 0
+	weapon_type = 0
+	rim_override = Color(0, 0, 0, 0)
+	back_override = Color(0, 0, 0, 0)
+	shelf_override = Color(0, 0, 0, 0)
+	_art.material = null
+	_art.self_modulate = Color.WHITE
+
+
+func _changed() -> void:
+	_art.modulate = Color(STYLE.grace_dark, 0.55) if ghost else Color(0.5, 0.48, 0.56) if locked else Color.WHITE
+	_fit_art()
+	queue_redraw()
+	_overlay.queue_redraw()
+
+
+## Keeps the art square inside the tile.
+func _fit_art() -> void:
+	var s := minf(size.x, size.y)
+	var m := s * ART_MARGIN
+	_art.position = (size - Vector2(s, s)) / 2.0 + Vector2(m, m)
+	_art.size = Vector2(s, s) - Vector2(m, m) * 2.0
+	queue_redraw()
+	_overlay.queue_redraw()
+
+
+func _box() -> Rect2:
+	var s := minf(size.x, size.y)
+	return Rect2((size - Vector2(s, s)) / 2.0, Vector2(s, s))
+
+
+func _draw() -> void:
+	var box := _box()
+	var s := box.size.x
+	if s <= 0.0:
+		return
+	var back := back_override if back_override.a > 0 else STYLE.icon_back
+	var shelf := shelf_override if shelf_override.a > 0 else STYLE.icon_shelf
+	var rim := rim_override if rim_override.a > 0 else STYLE.rarity_color(rarity)
+	if ghost:
+		rim = Color(STYLE.stone_light, 0.9)
+	IconFrame.draw_tile(self, box, back, shelf, rim, selected, rarity > 0 and not ghost)
+
+
+## Everything drawn over the art.
+func _draw_overlay() -> void:
+	var box := _box()
+	var s := box.size.x
+	if s <= 0.0:
+		return
+	IconFrame.draw_pips(_overlay, box, tier)
+	_draw_sockets(box, s)
+	if gear_level > 0:
+		_draw_text("+%d" % gear_level, box.end - Vector2(s * 0.06, s * 0.08), s * 0.24, STYLE.grace_pale, true)
+	if weapon_type > 0:
+		IconFrame.draw_weapon_type(_overlay, box, weapon_type)
+	if locked and not ghost:
+		_draw_lock(box, s)
+	if too_heavy and not ghost:
+		_draw_weight(box, s)
+	if equipped:
+		_draw_check(box, s)
+
+
+## One small diamond per tier along the bottom left.
+## Gem sockets down the right edge: a gem is a filled disc, an empty socket
+## a ring.
+func _draw_sockets(box: Rect2, s: float) -> void:
+	var r := s * 0.06
+	for k in sockets:
+		var c := box.position + Vector2(s - s * 0.1, s * 0.14 + k * r * 2.9)
+		if k < gems:
+			_overlay.draw_circle(c, r + 1.0, STYLE.ink)
+			_overlay.draw_circle(c, r, STYLE.gem_filled)
+		else:
+			_overlay.draw_arc(c, r, 0.0, TAU, 12, Color(STYLE.bone, 0.8), 1.5)
+
+
+func _draw_text(text: String, at: Vector2, font_size: float, color: Color, right_aligned := false) -> void:
+	var font := ThemeDB.fallback_font
+	var px := int(font_size)
+	var pos := at
+	if right_aligned:
+		pos.x -= font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	_overlay.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 4, STYLE.ink)
+	_overlay.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
+
+
+## A Skill's weapon type at the top left, small on an ink disc: a blade
+## (Melee), a star (Magic), a cross (Holy) or an arrow (Ranged).
+## A padlock in the middle of the icon.
+func _draw_lock(box: Rect2, s: float) -> void:
+	var c := box.get_center() + Vector2(0, s * 0.08)
+	var body := Rect2(c + Vector2(-s * 0.1, -s * 0.02), Vector2(s * 0.2, s * 0.16))
+	_overlay.draw_arc(c + Vector2(0, -s * 0.02), s * 0.065, PI, TAU, 10, STYLE.ink, maxf(4.0, s * 0.08))
+	_overlay.draw_arc(c + Vector2(0, -s * 0.02), s * 0.065, PI, TAU, 10, STYLE.lock_color, maxf(2.0, s * 0.04))
+	_overlay.draw_rect(body.grow(1.5), STYLE.ink)
+	_overlay.draw_rect(body, STYLE.lock_color)
+	_overlay.draw_circle(body.get_center(), s * 0.025, STYLE.ink)
+
+
+## A small iron weight on the top left: the armor is too heavy to wear.
+func _draw_weight(box: Rect2, s: float) -> void:
+	var top := box.position + Vector2(s * 0.1, s * 0.1)
+	var shape := PackedVector2Array([top + Vector2(s * 0.06, 0), top + Vector2(s * 0.16, 0),
+		top + Vector2(s * 0.22, s * 0.16), top + Vector2(0, s * 0.16)])
+	_overlay.draw_colored_polygon(shape, STYLE.health)
+	shape.append(shape[0])
+	_overlay.draw_polyline(shape, STYLE.ink, 1.5)
+
+
+## A gold tick on the top left of what is worn now.
+func _draw_check(box: Rect2, s: float) -> void:
+	var o := box.position + Vector2(s * 0.08, s * 0.08)
+	var tick := PackedVector2Array([o + Vector2(0, s * 0.1), o + Vector2(s * 0.08, s * 0.18), o + Vector2(s * 0.24, 0)])
+	_overlay.draw_polyline(tick, STYLE.ink, maxf(4.0, s * 0.09))
+	_overlay.draw_polyline(tick, STYLE.grace, maxf(2.0, s * 0.05))

@@ -7,9 +7,10 @@ extends Resource
 ## fences, the well and the chest are solid (SimConfig.walls); the places the
 ## character can use are `spots`.
 
-## The ground of the castle. The sim's arena is as wide as its left and right
-## sides (see half_width); the east border is a solid wall past `bounds`.
-@export var bounds := Rect2i(-1260, -400, 1820, 800)
+## The ground of the castle, the gate hall at its east end included. The sim's
+## arena is as wide as its left and right sides (see half_width); the east
+## border is a solid wall past `bounds`.
+@export var bounds := Rect2i(-1260, -400, 2500, 800)
 ## The keep's wall along the back of the courtyard: its front face is where
 ## the Arena and Dungeon doors open.
 @export var keep_wall := Rect2i(-1260, -400, 1820, 70)
@@ -20,6 +21,29 @@ extends Resource
 @export var door_width := 120
 ## How far in front of a door, chest or gate the character can use it.
 @export var reach := 70
+
+## The castle's east wall, 120 thick: the courtyard ends here, and the gate
+## hall lies beyond it. Nobody walks through it; the Dungeon door's stairs
+## lead down to the hall (see `hall`).
+@export var castle_wall := Rect2i(560, -400, 120, 800)
+## The dungeon's gate hall, east of the castle: the staging area where the
+## party gathers before it descends. Its walls are the slabs north and south
+## of it (see hall_north, hall_south) and the castle's wall to the west.
+@export var hall := Rect2i(680, -250, 560, 440)
+## Where the character appears coming down the Dungeon door's stairs, and the
+## stairs back up (a spot) on the hall's west side.
+@export var hall_arrival := Vector2i(820, -30)
+@export var hall_stairs := Rect2i(690, -90, 80, 120)
+## The Gatekeeper's lectern (the NPC stands behind it, to the north), in
+## front of the great gate in the hall's north wall: where the party picks
+## its dungeon and level and goes down (dungeon_gate.gd).
+@export var gatekeeper := Rect2i(920, -110, 80, 30)
+## The great gate's middle (x) in the hall's north wall, and its width.
+@export var great_gate_x := 960
+@export var great_gate_width := 200
+## Where the character appears coming back up the stairs: in front of the
+## Dungeon door.
+@export var spawn_door := Vector2i(300, -240)
 
 ## The training pen: the ground inside its fence, where the fight kit works.
 ## Its gate is a gap in the left side of the fence, from gate_top to
@@ -53,6 +77,9 @@ extends Resource
 ## The Gemsmith's counter (the NPC stands behind it, to the north), east of
 ## the gear chest: Enchant, Prime, Salvage and combining gems (gem_smith.gd).
 @export var gemsmith := Rect2i(-340, 240, 96, 36)
+## The Celestial Jeweler's counter (he stands behind it, to the north), east
+## of the Gemsmith's: gear levels with jewels (celestial_jeweler.gd).
+@export var jeweler := Rect2i(-110, 240, 96, 36)
 
 ## The gear chest, and the well in the middle of the courtyard.
 @export var chest := Rect2i(-470, 240, 76, 40)
@@ -63,6 +90,7 @@ extends Resource
 @export var spawn := Vector2i(0, -200)
 @export var spawn_chest := Vector2i(-432, 210)
 @export var spawn_gemsmith := Vector2i(-214, 262)
+@export var spawn_jeweler := Vector2i(16, 262)
 
 
 ## The doors' ground in front of the keep's wall, where the character uses
@@ -77,8 +105,11 @@ func spots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = [
 		{"id": &"arena", "name": "Arena", "area": door_spot(arena_door_x)},
 		{"id": &"dungeon", "name": "Dungeon", "area": door_spot(dungeon_door_x)},
+		{"id": &"hall_stairs", "name": "Stairs up", "area": hall_stairs},
+		{"id": &"gatekeeper", "name": "Gatekeeper", "area": gatekeeper.grow(reach / 2)},
 		{"id": &"chest", "name": "Gear chest", "area": chest.grow(reach / 2)},
 		{"id": &"gemsmith", "name": "Gemsmith", "area": gemsmith.grow(reach / 2)},
+		{"id": &"jeweler", "name": "Celestial Jeweler", "area": jeweler.grow(reach / 2)},
 	]
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():
@@ -126,6 +157,21 @@ func duel_fence() -> Array[Rect2i]:
 	return out
 
 
+## The slabs of wall north and south of the gate hall (the castle's top and
+## bottom rows beyond the castle wall).
+func hall_north() -> Rect2i:
+	return Rect2i(hall.position.x, bounds.position.y, hall.size.x, hall.position.y - bounds.position.y)
+
+
+func hall_south() -> Rect2i:
+	return Rect2i(hall.position.x, hall.end.y, hall.size.x, bounds.end.y - hall.end.y)
+
+
+## Whether a point (pixels) is in the gate hall: the staging area.
+func in_hall(p: Vector2i) -> bool:
+	return hall.has_point(p)
+
+
 ## The wall along the east edge, and everything beyond it.
 func east_wall() -> Rect2i:
 	return Rect2i(bounds.end.x, bounds.position.y, bounds.size.x, bounds.size.y)
@@ -133,7 +179,8 @@ func east_wall() -> Rect2i:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [keep_wall, stands, chest, gemsmith, well, east_wall()]
+	var out: Array[Rect2i] = [keep_wall, stands, chest, gemsmith, jeweler, well, east_wall(), castle_wall, hall_north(),
+		hall_south(), gatekeeper]
 	out.append_array(fence())
 	out.append_array(duel_fence())
 	return out

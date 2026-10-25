@@ -96,6 +96,13 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var coin_value := 0
 @export var drop_potions := 0
 
+@export_group("Team")
+## Fighters of the same team (1 or more) never hit each other and the AI never
+## targets them: the players of a dungeon party are one team, its monsters
+## another. Team 0 (the default) is on nobody's side: Versus, the arena and
+## the Training Room are everyone against everyone. See CombatSim.hostile.
+@export var team := 0
+
 @export_group("Prototype")
 ## Refill health when it reaches 0, instead of dying.
 @export var refill_on_ko := true

@@ -513,7 +513,7 @@ Requirements (decided 2026-10-25, the user: tier 1 needs an archetype's 6 starti
 
 A piece's share of the set: helm 20%, gloves 10%, chest 40%, pants 30%. Hybrids give half of each parent's defenses (Shadowweave 70%, as in [defenses.md](soft-classes/defenses.md)) and need the requirement in both stats. At level 30 with no Carry Weight, carry capacity is 49: a Fortified set (40) plus weapons needs some Carry Weight.
 
-## Gear tiers, rarity and gear level (decided 2026-10-25; every archetype's tiers built)
+## Gear tiers, rarity and gear level (decided 2026-10-25; every archetype's tiers built; gear levels built)
 The user's itemization: gear grows on **three separate axes**, and items have **no rolled stats**.
 
 - **Tiers 1 to 4**: every archetype gets 4 named tiers of its weapons and armor, each with its own look, more elaborate as they climb (MU Online's sets as the reference). A tier sets the **requirements**: tier 1 needs an archetype's **6 starting points** (6 in a pure archetype's stat, 3 and 3 for a hybrid); then **30, 60 and 90** (half in each stat for a hybrid; decided 2026-10-25), the ladder of the [armor tiers](#armor-tiers). A higher tier has a **lower base value and a higher scaling**, about **10% stronger than the tier below once its requirement is met**. **Proposed** ladder for weapons: base damage 100 / 85 / 71 / 61% and scaling weight 50 / 150 / 250 / 350% of the family's. Armor tiers also **weigh more**, their base values grow and their scaling stays flat (armor gets a scaling too). Names and looks per archetype: the [itemization proposal](https://claude.ai/artifact/S1h1JvwN9Go7XGtZ3C8sRg) (_Proposed_, tiers numbered from 0 there).
@@ -527,6 +527,16 @@ The user's itemization: gear grows on **three separate axes**, and items have **
 | +10 to +12 | Jewel of Chaos, given to an NPC | 50%, raised by adding more jewels of any kind, at most 75% | The item is destroyed | A glow |
 
 From +10 the item's gems are locked: they can't be changed any more (see [Gems and Crafting](#gems-and-crafting)). Gold pays an NPC for **Prime, Enchant and Salvage**; later it will pay for crafting and upgrading gear, and a blacksmith will craft gear already seen. Gear comes only from each player's chest at the end of a dungeon (see [loot-drops.md](loot-drops.md)), into the **account-wide chest**; the **kingdom chest** is where items are shared.
+
+### Gear levels: how they're built (2026-10-25)
+Every number is in `data/loot/jewel_table.tres` (`JewelTable`): the 5% a level, the jewel, chance and failure of each step, the extra jewels and the levels the looks start at. The user confirmed (2026-10-25) that gems are not multiplied and the extra jewels' percents; the rest marked **Proposed** is Claude's reading:
+
+- **What the level multiplies**: a weapon's attacks and the Skills it carries. A weapon's own moves take that weapon's level; a Melee or Ranged Skill takes each hand's level on that hand's base (before the two hands are combined); a spell (Magic or Holy) and its heals take the average level of the held weapons of its type; a Neutral Skill takes none. An armor piece's defense, Barrier, Glancing Blows, Health and regeneration take its level, on top of its scaling and its Increase defense gems (**Proposed** where it splits Skills and spells). **Gems are not multiplied** (confirmed by the user: they are what the piece holds, not what it gives), and neither is weight.
+- **Where**: the **Celestial Jeweler** (decided by the user, 2026-10-25: a new NPC who does the upgrades), at his own counter in the castle courtyard, east of the Gemsmith's (`CourtyardLayout.jeweler`): a tall figure in a star-strewn midnight robe with a white beard and a gold halo, a jewel floating over his hands that turns gold, cyan and violet, and the three jewels on show on his pale stone counter. His menu (`celestial_jeweler.gd`, built on the Gemsmith's) does every level, Jewels of Chaos included: it lists every piece (any rarity), shows the jewel the next level takes, the chance and what a failure does, and asks for a second press when a try can fail; a Chaos try warns that the piece can be destroyed. A character's plain shared piece becomes its own copy first (`GearInstance.own`), so its level isn't everyone's. In Online mode he sends you to your own castle, like the Gemsmith.
+- **Failures**: a failed Chance try leaves the piece at +6, or where it was if lower (a failed +6 stays +5). A failed Chaos try destroys the piece and its gems; a worn piece is taken off. **The jewel is spent whether it works or not**, extras included.
+- **Extra jewels** (from the step to +10; confirmed by the user): each adds Power **+2%**, Chance **+5%**, Chaos **+10%**, up to 75%; extras are ignored and not taken on the steps below +10.
+- **Looks** (the numbers in `art/human/rig.tres`, `SpriteRig`'s Gear levels group): each level to +5 adds saturation and contrast to the piece's art; from +7 a slanted glint sweeps across it every 2.5 seconds, brighter at +8 and +9; from +10 a soft breathing aura rings the glowing pieces behind the whole figure: gold at +10, cyan at +11, magenta at +12. The art is made at run time from each piece's own art (`CharacterPainter._gear_texture`, `_silhouette`). `tools/art_shots.gd -- levels only=<preset> tier=<1-4>` draws a preset at +0 to +12.
+- Rules in `GearUpgrade`, the multiplier in `GearLevels`, tests in `tests/test_gear_levels.gd`; the Glossary has a "Gear levels and jewels" section.
 
 ### Gear tiers: how they're built (2026-10-25, every archetype)
 Every tiered item is data written by `tools/gen_gear_tiers.py`, which holds every number (**Proposed**): `WeaponData.tier` and `ArmorData.tier` (1 to 4; 0 = not tiered), `WeaponData.family` (its tier 2 weapon's id), the requirement, and for armor `ArmorData.scaling`. **Tier 2 is the gear from before the tiers** (each preset's weapons and armor set): it keeps its numbers, so the presets play as before, and the other tiers are worked out from it.
@@ -556,16 +566,16 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 | 1 (6) | **Apprentice** | Grey patched wool, a slumped hat, birch wand and staff, a cracked crystal | Birch Wand 23 / 64, Cracked Crystal 23 / 64, Birch Staff 17 / 69 | 270 Barrier, weight 9 |
 | 2 (30) | **Arcane** | Violet robe and pointed hat | Wand 23 / 100, Catalyst 23 / 100, Staff 17 / 100 | 338 Barrier, weight 12 |
 | 3 (60) | **Archmage** | Midnight blue, gold stars up the hat, rune bands floating round the robe, caged crystals | Archmage's Wand 23 / 126, Caged Crystal 23 / 126, Archmage's Staff 17 / 123 | 418 Barrier, weight 15 |
-| 4 (90) | **Starweaver** | A night sky of constellations, crystal shards orbiting the shoulders, a staff with a tiny sun | Starweaver Wand 23 / 151, Starheart Catalyst 23 / 151, Sunspire Staff 17 / 145 | 513 Barrier, weight 18 |
+| 4 (90) | **Starweaver** | A tall cosmic-violet hat with a gold-rimmed brim, a gold armillary ring and a crescent moon at its tip, a star-strewn night-sky cape, an open coat over a silver robe, crescent pauldrons, bell sleeves; a staff with a tiny sun | Starweaver Wand 23 / 151, Starheart Catalyst 23 / 151, Sunspire Staff 17 / 145 | 513 Barrier, weight 18 |
 
 **Cleric** (Spirit)
 
 | Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
 |---|---|---|---|---|
-| 1 (6) | **Acolyte** | Plain linen hood and robe, rope belt, a wooden ankh | Rope Scourge 10 / 46, Wooden Ankh 10 / 82, Acolyte's Staff 20 / 69 | 80 Health, +4.8 regen/s, weight 15 |
-| 2 (30) | **Dawn Vestments** | The Dawn vestments: ivory, a crimson stole, the mitre | Penitent's Lash 10 / 80, Sunward Seal 10 / 120, Sceptre of the Last Rite 20 / 100 | 100 Health, +6 regen/s, weight 19 |
-| 3 (60) | **Hierophant** | A striped nemes, a broad gold and lapis collar, a kilt, a solar disc sceptre | Hierophant's Scourge 10 / 104, Hierophant's Seal 10 / 148, Solar Disc Sceptre 20 / 123 | 124 Health, +7.44 regen/s, weight 25 |
-| 4 (90) | **Sun Pontiff** | A tall gold mitre with a burning halo, sun rays on the cloth, a blazing ankh | Pontiff's Sunlash 10 / 126, Blazing Ankh 10 / 175, Sun Pontiff's Sceptre 20 / 145 | 152 Health, +9.12 regen/s, weight 30 |
+| 1 (6) | **Acolyte** | An undyed wool hood and capelet, a knee-length tunic, a rope belt and a wooden sun on a cord, wrapped shins; a wooden ankh | Rope Scourge 10 / 46, Wooden Ankh 10 / 82, Acolyte's Staff 20 / 69 | 80 Health, +4.8 regen/s, weight 15 |
+| 2 (30) | **Dawn Vestments** | The Dawn vestments: a crimson saturno (a round priest's hat), an ivory cassock under a crimson shoulder cape, a gold sun on a chain | Penitent's Lash 10 / 80, Sunward Seal 10 / 120, Sceptre of the Last Rite 20 / 100 | 100 Health, +6 regen/s, weight 19 |
+| 3 (60) | **Hierophant** | A tall gold-banded mitre with lapis lappets, a white alb under a lapis cope with gold orphreys and a shield on the back; a solar disc sceptre | Hierophant's Scourge 10 / 104, Hierophant's Seal 10 / 148, Solar Disc Sceptre 20 / 123 | 124 Health, +7.44 regen/s, weight 25 |
+| 4 (90) | **Sun Pontiff** | A white veil under a crown of gold rays before a blazing sun disc, a collar of gold rays over the shoulders, a gold breastplate and crimson stole; a blazing ankh | Pontiff's Sunlash 10 / 126, Blazing Ankh 10 / 175, Sun Pontiff's Sceptre 20 / 145 | 152 Health, +9.12 regen/s, weight 30 |
 
 **Ranger** (Prec)
 
@@ -583,7 +593,7 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 | 1 (3) | **Squire** | A kettle hat over a padded coif, a quilted gambeson, mail chausses | Squire's Flail 14 / 29, Squire's Morning Star 10 / 34 | 10 defense, 30 Health, +4 regen/s, weight 20 |
 | 2 (15) | **Templar** | Templar great helm, tabard with the red cross | Censer Flail 14 / 60, Dawnbreaker 10 / 60 | 13 defense, 38 Health, +5 regen/s, weight 26 |
 | 3 (30) | **Lionheart** | Gilded plate and a lion's mane round the helm, crimson tabard | Lionheart Censer 14 / 81, Lionheart Morning Star 10 / 78 | 16 defense, 46 Health, +6.2 regen/s, weight 33 |
-| 4 (45) | **Seraph** | White and gold plate, wings on the helm, a burning halo, feathered pauldrons, a falling-star morning star | Seraph's Censer 14 / 99, Falling Star 10 / 94 | 19 defense, 57 Health, +7.6 regen/s, weight 40 |
+| 4 (45) | **Seraph** | White and gold plate, a feathered wing on each side of the helm, a burning halo, feathered pauldrons, a falling-star morning star | Seraph's Censer 14 / 99, Falling Star 10 / 94 | 19 defense, 57 Health, +7.6 regen/s, weight 40 |
 
 **Gladiator** (Str / Prec)
 
@@ -598,19 +608,19 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 
 | Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
 |---|---|---|---|---|
-| 1 (3) | **Novice** | Grey wraps and a headband | Novice's Wraps 19 / 29, Novice's Scythe 17 / 34 | 10% Glancing, 24 Health, +1.6 regen/s, weight 6 |
-| 2 (15) | **Pilgrim** | The Pilgrim's saffron robe and headwrap | Dawnfist Wraps 19 / 60, Windreaper 17 / 60 | 12% Glancing, 30 Health, +2 regen/s, weight 8 |
-| 3 (30) | **Iron Lotus** | A lotus-pink robe, a lotus on the brow, iron forearms | Iron Lotus Fists 19 / 81, Lotus Blade 17 / 78 | 16% Glancing, 37 Health, +2.48 regen/s, weight 10 |
-| 4 (45) | **Ascended** | White and gold, a halo, prayer beads floating round the shoulders, a mandala of light, wraps of light | Wraps of Light 19 / 99, Ascended Reaper 17 / 94 | 19% Glancing, 46 Health, +3.04 regen/s, weight 12 |
+| 1 (3) | **Novice** | A sleeveless hemp gi with bare arms, a rope belt, a cloth headband, wrapped shins and straw sandals | Novice's Wraps 19 / 29, Novice's Scythe 17 / 34 | 10% Glancing, 24 Health, +1.6 regen/s, weight 6 |
+| 2 (15) | **Pilgrim** | A wide straw kasa hat, the saffron robe draped over a maroon under-robe, a mala of big wooden beads | Dawnfist Wraps 19 / 60, Windreaper 17 / 60 | 12% Glancing, 30 Health, +2 regen/s, weight 8 |
+| 3 (30) | **Iron Lotus** | Lacquered iron lamellar laced in lotus pink, lotus-petal shoulders, a sash with long tails, an iron lotus crown on a shaven head, iron bracers | Iron Lotus Fists 19 / 81, Lotus Blade 17 / 78 | 16% Glancing, 37 Health, +2.48 regen/s, weight 10 |
+| 4 (45) | **Ascended** | White silk trimmed in gold, a third eye on a gold diadem, a ring of light above the head, a silk ribbon floating behind the shoulders, a wheel of light behind the back, beads of light; wraps of light | Wraps of Light 19 / 99, Ascended Reaper 17 / 94 | 19% Glancing, 46 Health, +3.04 regen/s, weight 12 |
 
 **Scholar** (Int / Spirit)
 
 | Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
 |---|---|---|---|---|
-| 1 (3) | **Scribe** | A soft cap with a quill, an ink-stained smock, a plain ledger | Scribe's Scroll 11 / 29, Scribe's Ledger 13 / 34 | 56 Barrier, 24 Health, +1.6 regen/s, weight 7 |
-| 2 (15) | **Runescribe** | The Runescribe's ink-blue cowl and robe | Litany Scroll 11 / 60, Codex of Ages 13 / 60 | 70 Barrier, 30 Health, +2 regen/s, weight 9 |
-| 3 (30) | **Loremaster** | Burgundy, spectacles, wax seals, a chained book at the hip | Loremaster's Scroll 11 / 81, Chained Codex 13 / 78 | 87 Barrier, 37 Health, +2.48 regen/s, weight 12 |
-| 4 (45) | **Archivist** | Deep teal, glowing script, pages orbiting the robe, a lectern tome | Scroll of Ages 11 / 99, Lectern Tome 13 / 94 | 106 Barrier, 46 Health, +3.04 regen/s, weight 14 |
+| 1 (3) | **Scribe** | A green eyeshade and round spectacles, a quill over the ear, an ink-stained leather apron with a pocket of quills, a scroll case on the back; a plain ledger | Scribe's Scroll 11 / 29, Scribe's Ledger 13 / 34 | 56 Barrier, 24 Health, +1.6 regen/s, weight 7 |
+| 2 (15) | **Runescribe** | An academic cap with a gold tassel, an ink-blue gown open over a wine waistcoat, the academic hood down the back, bell sleeves | Litany Scroll 11 / 60, Codex of Ages 13 / 60 | 70 Barrier, 30 Health, +2 regen/s, weight 9 |
+| 3 (30) | **Loremaster** | A burgundy chaperon, spectacles, a long houppelande with a fur collar and hem, a gold chain of office, wax seals, a book on the girdle | Loremaster's Scroll 11 / 81, Chained Codex 13 / 78 | 87 Barrier, 37 Health, +2.48 regen/s, weight 12 |
+| 4 (45) | **Archivist** | A deep teal cowl under two turning rings of glowing glyphs, glowing script down the robe, open books on the shoulders, pages orbiting, a chained book; a lectern tome | Scroll of Ages 11 / 99, Lectern Tome 13 / 94 | 106 Barrier, 46 Health, +3.04 regen/s, weight 14 |
 
 **Druid** (Str / Int)
 
@@ -712,5 +722,5 @@ Surge, Fleetshot, Lingering and Fleetfoot are Claude's ideas, taken by the user.
 - **Data**: `GemData` (a kind: face, scope, effect, three values) and `GemTable` (`scripts/sim/`) in `data/gems/gem_table.tres`, written by `python3 tools/gen_gems.py`. A gem is an int code, `kind * 3 + size`. The table also holds the slot counts by rarity, the lock level, the two-handed percent, the gold prices and the chest's weapon-gem percent.
 - **Gear copies**: a piece with a rarity above Normal or with gems is its own copy of the shared data (`GearInstance`, with `rarity`, `gems`, `gear_level` and `source_path` on `WeaponData` and `ArmorData`); a plain piece stays the shared resource. Saved as the data path, or `{path, rarity, gems, level}`; a worn piece with gems is saved as `@index` into the character's `owned` list (written whole in a character sent as text, so Online Versus peers agree). Loaded gems are checked (face, slot count).
 - **Sim**: `GearGems` totals a piece's gems; `FighterStats.armor_gem / weapon_gem / set_gem` and `CombatSim.attack_gem / skill_gem` read them where the effect applies (costs, speed, poise, hitstun, lifesteal, Super gain, projectile and status duration, regeneration, defense, Health, gauge capacity, buff duration, walking speed). All integer math; `ProjectileState.speed_percent` is fixed when fired.
-- **The Gemsmith** (`gem_smith.gd`): an NPC behind a counter east of the gear chest in the castle courtyard (Kingdom mode; in Online mode the NPC sends you to your own castle). Gear tab (Enchant, Prime, Salvage), Gems tab (combining, jewel counts) and Chest tab (take a piece from the account chest, store one back, open a **free test chest** that rolls a real end chest at dungeon level 1 on Easy, until dungeons can be played). The account (gold, gem pouch, chest pieces) is saved in `user://account.json` (`AccountStore`); `GemWorkshop` holds the rules, `tests/test_gems.gd` the tests.
-- **Not built**: gear levels and jewels (so the +10 lock cannot happen yet), the end chest in a playable dungeon, the kingdom chest, Legendaries.
+- **The Gemsmith** (`gem_smith.gd`): an NPC behind a counter east of the gear chest in the castle courtyard (Kingdom mode; in Online mode the NPC sends you to your own castle). Gear tab (Enchant, Prime, Salvage), Gems tab (combining, jewel counts; gear levels are the Celestial Jeweler's, see [Gear levels: how they're built](#gear-levels-how-theyre-built-2026-10-25)) and Chest tab (take a piece from the account chest, store one back, open a **free test chest** that rolls a real end chest at dungeon level 1 on Easy, until dungeons can be played). The account (gold, gem pouch, chest pieces) is saved in `user://account.json` (`AccountStore`); `GemWorkshop` holds the rules, `tests/test_gems.gd` the tests.
+- **Not built**: the end chest in a playable dungeon, the kingdom chest, Legendaries. (Gear levels and jewels are built since 2026-10-25, so the +10 lock now happens.)
