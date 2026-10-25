@@ -561,6 +561,31 @@ def voice(race, kind):
     return s.finish(out, 0.8)
 
 
+# --- Gold ---------------------------------------------------------------
+
+def gold_pickup():
+    """The coin blip: two quick rising notes (a classic 8-bit coin)."""
+    out = seq(pulse(const(note("B5"), 0.06), 0.5) * adsr(0.06, 0.002, 0.01, 0.9, 0.01),
+              pulse(const(note("E6"), 0.22), 0.5) * decay(0.22, 0.09))
+    return s.finish(out * 0.8, 0.6)
+
+
+def gold_drop():
+    """A burst of coins spilling out and bouncing on stone: a metallic
+    clatter of fast high pings, spaced closer as they settle."""
+    pings = []
+    t_ = 0.0
+    gap = 0.075
+    freqs = [note("E7"), note("B6"), note("G#7"), note("E7"), note("B7"), note("G#6"), note("E7"), note("B6")]
+    for i, f in enumerate(freqs):
+        pings.append((pulse(glide(f, f * 0.97, 0.09), 0.25) * decay(0.09, 0.03) * (0.9 - 0.07 * i), t_))
+        pings.append((burst(0.02, 14000, 9000, 0.006) * 0.35, t_))
+        t_ += gap
+        gap *= 0.82
+    out = mix(thump(note("A2"), note("A1"), 0.1) * 0.5, *pings)
+    return s.finish(out, 0.7)
+
+
 # --- The registry ------------------------------------------------------
 
 def recipes():
@@ -605,6 +630,8 @@ def recipes():
     for race in RACES:
         for kind in ("pain", "death"):
             r["%s_%s" % (kind, race)] = lambda rc=race, k=kind: voice(rc, k)
+    r["gold_pickup"] = gold_pickup
+    r["gold_drop"] = gold_drop
     r["dot_tick"] = dot_tick
     r["stagger"] = stagger
     r["ko"] = ko

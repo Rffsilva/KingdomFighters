@@ -61,7 +61,7 @@ func test_bank_has_the_sounds() -> void:
 		_check(stream.data.size() > 100, "%s isn't empty" % n)
 		_check(stream.get_length() < 3.0, "%s is short enough (%.2f s)" % [n, stream.get_length()])
 	_check(bytes < 2 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
-	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h"]:
+	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup"]:
 		_check(_bank.has(n), "%s exists" % n)
 
 
