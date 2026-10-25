@@ -10,14 +10,14 @@ extends Resource
 ## The ground of the castle, the gate hall at its east end included. The sim's
 ## arena is as wide as its left and right sides (see half_width); the east
 ## border is a solid wall past `bounds`.
-@export var bounds := Rect2i(-1260, -400, 2500, 800)
+@export var bounds := Rect2i(-1560, -520, 3140, 1240)
 ## The keep's wall along the back of the courtyard: its front face is where
 ## the Arena and Dungeon doors open.
-@export var keep_wall := Rect2i(-1260, -400, 1820, 70)
+@export var keep_wall := Rect2i(-1560, -520, 2380, 70)
 ## The Arena's and the Dungeon's doors in the keep's wall: their middle (x)
 ## and width.
-@export var arena_door_x := -300
-@export var dungeon_door_x := 300
+@export var arena_door_x := -380
+@export var dungeon_door_x := 380
 @export var door_width := 120
 ## How far in front of a door, chest or gate the character can use it.
 @export var reach := 70
@@ -25,89 +25,94 @@ extends Resource
 ## The castle's east wall, 120 thick: the courtyard ends here, and the gate
 ## hall lies beyond it. Nobody walks through it; the Dungeon door's stairs
 ## lead down to the hall (see `hall`).
-@export var castle_wall := Rect2i(560, -400, 120, 800)
+@export var castle_wall := Rect2i(820, -520, 120, 1240)
 ## The dungeon's gate hall, east of the castle: the staging area where the
 ## party gathers before it descends. Its walls are the slabs north and south
 ## of it (see hall_north, hall_south) and the castle's wall to the west.
-@export var hall := Rect2i(680, -250, 560, 440)
+@export var hall := Rect2i(940, -330, 640, 560)
 ## Where the character appears coming down the Dungeon door's stairs, and the
 ## stairs back up (a spot) on the hall's west side.
-@export var hall_arrival := Vector2i(820, -30)
-@export var hall_stairs := Rect2i(690, -90, 80, 120)
+@export var hall_arrival := Vector2i(1090, -50)
+@export var hall_stairs := Rect2i(950, -130, 80, 160)
 ## The Gatekeeper's lectern (the NPC stands behind it, to the north), in
 ## front of the great gate in the hall's north wall: where the party picks
 ## its dungeon and level and goes down (dungeon_gate.gd).
-@export var gatekeeper := Rect2i(920, -110, 80, 30)
+@export var gatekeeper := Rect2i(1210, -150, 80, 30)
 ## The great gate's middle (x) in the hall's north wall, and its width.
-@export var great_gate_x := 960
+@export var great_gate_x := 1250
 @export var great_gate_width := 200
 ## Where the character appears coming back up the stairs: in front of the
 ## Dungeon door.
-@export var spawn_door := Vector2i(300, -240)
+@export var spawn_door := Vector2i(380, -340)
 
 ## The training pen: the ground inside its fence, where the fight kit works.
 ## Its gate is a gap in the left side of the fence, from gate_top to
 ## gate_bottom (y).
-@export var pen := Rect2i(150, 0, 370, 350)
-@export var pen_gate_top := 120
-@export var pen_gate_bottom := 230
+@export var pen := Rect2i(300, 20, 460, 420)
+@export var pen_gate_top := 160
+@export var pen_gate_bottom := 290
 @export var fence_thickness := 10
 ## Fence posts along the fence, this far apart.
 @export var fence_post_step := 44
 ## Where the training dummy stands, inside the pen.
-@export var dummy_spot := Vector2i(380, 175)
+@export var dummy_spot := Vector2i(540, 230)
 
 ## The dueling ground to the left: a fenced sand ring where two players fight
 ## each other for real (Online mode). Its gate is a gap in the right side of
 ## the fence, from duel_gate_top to duel_gate_bottom (y).
-@export var duel_ground := Rect2i(-1180, -180, 540, 420)
-@export var duel_gate_top := -70
-@export var duel_gate_bottom := 70
+@export var duel_ground := Rect2i(-1480, -240, 640, 560)
+@export var duel_gate_top := -40
+@export var duel_gate_bottom := 120
 ## Where the two duelists stand (P1, P2), and how close counts as on a mark.
-@export var duel_marks: Array[Vector2i] = [Vector2i(-1040, 0), Vector2i(-780, 0)]
+@export var duel_marks: Array[Vector2i] = [Vector2i(-1300, 40), Vector2i(-1020, 40)]
 @export var duel_mark_radius := 38
 
 ## The spectator stands north of the dueling ground, against the keep's
 ## wall (solid, tiers rising toward the wall), and how deep the walkway in
 ## front of them is: a player standing there can take a seat and watch the
 ## duel (Online mode).
-@export var stands := Rect2i(-1170, -330, 520, 90)
+@export var stands := Rect2i(-1470, -450, 620, 120)
 @export var stands_walkway := 48
 
 ## The Gemsmith's counter (the NPC stands behind it, to the north), east of
-## the gear chest: Enchant, Prime, Salvage and combining gems (gem_smith.gd).
-@export var gemsmith := Rect2i(-340, 240, 96, 36)
+## the Armory: Enchant, Prime, Salvage and combining gems (gem_smith.gd).
+@export var gemsmith := Rect2i(-380, 470, 96, 36)
 ## The Celestial Jeweler's counter (he stands behind it, to the north), east
 ## of the Gemsmith's: gear levels with jewels (celestial_jeweler.gd).
-@export var jeweler := Rect2i(-110, 240, 96, 36)
+@export var jeweler := Rect2i(-150, 470, 96, 36)
 
 ## The Trainer's practice rack (he stands behind it, to the north), west of
-## the gear chest: where levels are picked and stat points reset
+## the Armory: where levels are picked and stat points reset
 ## (trainer in characters_screen.gd).
-@export var trainer := Rect2i(-610, 240, 96, 36)
+@export var trainer := Rect2i(-860, 470, 96, 36)
 
 ## The Helper, a figure standing in the open ground south of the keep, who
 ## teaches the tutorial a level at a time (helper.gd). Not solid (Online's
 ## server walls don't list him).
-@export var helper := Rect2i(-200, -150, 60, 24)
+@export var helper := Rect2i(-330, -300, 60, 24)
 
 ## The kingdom chest, east of the Celestial Jeweler's counter: a big chest
 ## shared by all the account's characters (kingdom_chest.gd).
-@export var kingdom_chest := Rect2i(54, 240, 76, 40)
+@export var kingdom_chest := Rect2i(120, 468, 76, 40)
 
-## The gear chest, and the well in the middle of the courtyard.
-@export var chest := Rect2i(-470, 240, 76, 40)
-@export var well := Rect2i(-150, 30, 90, 56)
+## The Armory (2026-10-25, the gear chest before it): a timber pavilion with
+## a weapon rack, an armor stand and the account's chest, west of the
+## Gemsmith's counter. It is solid. Its menu is the Equipment and Skills
+## screen (gear_chest.gd); the kingdom chest is a different chest.
+@export var armory := Rect2i(-660, 430, 150, 90)
+
+## The well in the middle of the courtyard.
+@export var well := Rect2i(-60, 60, 110, 70)
 
 ## Where the character appears: coming from the Kingdom screen, and back
-## from the chest.
-@export var spawn := Vector2i(0, -200)
-@export var spawn_chest := Vector2i(-432, 210)
-@export var spawn_gemsmith := Vector2i(-214, 262)
-@export var spawn_jeweler := Vector2i(16, 262)
-@export var spawn_kingdom_chest := Vector2i(92, 304)
-@export var spawn_trainer := Vector2i(-562, 306)
-@export var spawn_helper := Vector2i(-170, -104)
+## from the Armory.
+@export var spawn := Vector2i(0, -330)
+@export var spawn_armory := Vector2i(-585, 400)
+@export var spawn_gemsmith := Vector2i(-254, 488)
+@export var spawn_jeweler := Vector2i(-24, 488)
+@export var spawn_kingdom_chest := Vector2i(158, 536)
+@export var spawn_trainer := Vector2i(-812, 530)
+@export var spawn_helper := Vector2i(-300, -250)
 
 
 ## The doors' ground in front of the keep's wall, where the character uses
@@ -124,7 +129,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"dungeon", "name": "Dungeon", "area": door_spot(dungeon_door_x)},
 		{"id": &"hall_stairs", "name": "Stairs up", "area": hall_stairs},
 		{"id": &"gatekeeper", "name": "Gatekeeper", "area": gatekeeper.grow(reach / 2)},
-		{"id": &"chest", "name": "Gear chest", "area": chest.grow(reach / 2)},
+		{"id": &"armory", "name": "Armory", "area": armory.grow(reach / 2)},
 		{"id": &"gemsmith", "name": "Gemsmith", "area": gemsmith.grow(reach / 2)},
 		{"id": &"jeweler", "name": "Celestial Jeweler", "area": jeweler.grow(reach / 2)},
 		{"id": &"kingdom_chest", "name": "Kingdom chest", "area": kingdom_chest.grow(reach / 2)},
@@ -199,7 +204,7 @@ func east_wall() -> Rect2i:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [keep_wall, stands, chest, gemsmith, jeweler, kingdom_chest, trainer, well, east_wall(), castle_wall, hall_north(),
+	var out: Array[Rect2i] = [keep_wall, stands, armory, gemsmith, jeweler, kingdom_chest, trainer, well, east_wall(), castle_wall, hall_north(),
 		hall_south(), gatekeeper]
 	out.append_array(fence())
 	out.append_array(duel_fence())

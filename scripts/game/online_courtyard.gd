@@ -1,6 +1,6 @@
 extends "res://scripts/game/courtyard.gd"
 ## Online mode's courtyard: Kingdom mode's courtyard with the other players
-## of the room in it (OnlineWorld). The character, the doors, the gear chest
+## of the room in it (OnlineWorld). The character, the doors, the Armory
 ## and the training pen work as alone; the others are seen walking about
 ## (and swinging in the pen, at a dummy of their own screen). Nothing pauses:
 ## the room goes on while the chest's menu is open. Esc opens the menu (the
@@ -211,10 +211,10 @@ func _on_kingdom_chest_closed() -> void:
 
 
 ## The shop menu a spot opens, or null: they open over the room without
-## pausing it, like the gear chest.
+## pausing it, like the Armory.
 func _shop_of(id: StringName) -> Control:
 	match id:
-		&"chest":
+		&"armory":
 			return chest
 		&"gemsmith":
 			return smith

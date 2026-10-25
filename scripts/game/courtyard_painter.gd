@@ -2,7 +2,7 @@ extends RefCounted
 ## Draws the castle courtyard (Kingdom mode) around the fighters: the ground
 ## (flagstones, the pen's packed earth) on the view's floor, and the props
 ## (the keep's wall with the Arena and Dungeon doors, the pen's fence, the
-## well and the gear chest), each drawn in depth order with the fighters.
+## well and the Armory), each drawn in depth order with the fighters.
 ## Flat shaded, faceted shapes in the ArtStyle's colors, like the arena's
 ## effects. Art only: where things stand is the CourtyardLayout.
 
@@ -21,6 +21,9 @@ const WELL_ROOF_HEIGHT := 78.0
 const CHEST_HEIGHT := 30.0
 const CHEST_LID := 10.0
 const KINGDOM_CHEST_HEIGHT := 44.0
+const ARMORY_PLINTH := 12.0
+const ARMORY_HEIGHT := 120.0
+const ARMORY_CHEST := 22.0
 const GEMSMITH_SCALE := 1.35
 const JEWELER_SCALE := 1.35
 ## How far the Celestial Jeweler's jewel floats up and down, and how fast.
@@ -222,7 +225,7 @@ func props() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	out.append({"y": layout.keep_wall.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_keep})
 	out.append({"y": layout.well.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_well})
-	out.append({"y": layout.chest.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_chest})
+	out.append({"y": layout.armory.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_armory})
 	out.append({"y": layout.kingdom_chest.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_kingdom_chest})
 	# The Gemsmith stands behind the counter, so is drawn first.
 	out.append({"y": (layout.gemsmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith})
@@ -537,10 +540,91 @@ func _draw_well(canvas: CanvasItem) -> void:
 	canvas.draw_line(Vector2(c.x - rx * 0.86, eave + 16), Vector2(c.x + rx * 0.86, eave + 16), style.wood_light, 3.0)
 
 
-## The gear chest: wood, iron bands and a golden lock, glowing while the
-## character stands at it.
-func _draw_chest(canvas: CanvasItem) -> void:
-	_draw_chest_box(canvas, layout.chest, &"chest", CHEST_HEIGHT, style.wood_light, style.wood, style.iron, style.grace)
+## The Armory: a timber pavilion on a stone plinth, open to the front. A
+## weapon rack of swords and a spear leans on the back wall to the left, an
+## armor stand (helm and breastplate on a post) stands to the right, the
+## account's chest sits between them, and a crossed-swords plaque is on the
+## roof's fascia. The roof is drawn last, over the rest; the
+## whole building glows while the character stands at it.
+func _draw_armory(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.armory)
+	_block(canvas, r, ARMORY_PLINTH, style.keep_light, style.keep_stone)
+	var fl := at(Vector2(r.position.x, r.end.y)) - Vector2(0, ARMORY_PLINTH)
+	var fr := at(r.end) - Vector2(0, ARMORY_PLINTH)
+	var bl := at(r.position) - Vector2(0, ARMORY_PLINTH)
+	var br := at(Vector2(r.end.x, r.position.y)) - Vector2(0, ARMORY_PLINTH)
+	var up := Vector2(0, -ARMORY_HEIGHT)
+	# The back wall (dark planks) and the side walls' shadows.
+	_poly(canvas, PackedVector2Array([bl, br, br + up, bl + up]), style.wood_dark)
+	for k in range(1, 6):
+		var x := lerpf(bl.x, br.x, k / 6.0)
+		canvas.draw_line(Vector2(x, bl.y), Vector2(x, bl.y - ARMORY_HEIGHT), Color(style.ink, 0.45), 1.5)
+	var width := br.x - bl.x
+	# The weapon rack on the left: a rail with swords and a spear leaning on it.
+	var rack_x := bl.x + width * 0.08
+	var rack_y := bl.y - 4.0
+	canvas.draw_line(Vector2(rack_x, rack_y), Vector2(rack_x + width * 0.3, rack_y), style.wood_light, 5.0)
+	canvas.draw_line(Vector2(rack_x, rack_y - 18.0), Vector2(rack_x + width * 0.3, rack_y - 18.0), style.wood_light, 4.0)
+	for k in 4:
+		var x := rack_x + 8.0 + k * (width * 0.3 - 12.0) / 3.0
+		if k == 3:
+			canvas.draw_line(Vector2(x, rack_y + 2.0), Vector2(x + 4.0, rack_y - 52.0), style.wood, 3.0)
+			_poly(canvas, PackedVector2Array([Vector2(x + 4.0, rack_y - 52.0), Vector2(x + 1.0, rack_y - 62.0),
+				Vector2(x + 7.0, rack_y - 62.0)]), style.bone, 1.0)
+		else:
+			canvas.draw_line(Vector2(x, rack_y), Vector2(x + 2.0, rack_y - 52.0), style.bone, 3.0)
+			canvas.draw_line(Vector2(x - 5.0, rack_y - 12.0), Vector2(x + 7.0, rack_y - 12.0), style.iron, 3.0)
+			canvas.draw_line(Vector2(x, rack_y - 12.0), Vector2(x, rack_y + 3.0), style.wood, 4.0)
+	# The armor stand on the right: a post, a breastplate, a helm and a shield.
+	var stand := Vector2(br.x - width * 0.2, bl.y - 2.0)
+	canvas.draw_line(stand, stand - Vector2(0, 48.0), style.wood, 5.0)
+	canvas.draw_line(stand + Vector2(-16, -2), stand + Vector2(16, -2), style.wood, 5.0)
+	_poly(canvas, PackedVector2Array([stand + Vector2(-17, -46), stand + Vector2(17, -46), stand + Vector2(13, -16),
+		stand + Vector2(-13, -16)]), style.iron.lightened(0.25))
+	canvas.draw_line(stand + Vector2(0, -46), stand + Vector2(0, -18), style.iron.darkened(0.3), 2.0)
+	_poly(canvas, PackedVector2Array([stand + Vector2(-9, -48), stand + Vector2(-8, -58), stand + Vector2(0, -64),
+		stand + Vector2(8, -58), stand + Vector2(9, -48)]), style.iron.lightened(0.35))
+	canvas.draw_line(stand + Vector2(-6, -54), stand + Vector2(6, -54), style.ink, 2.0)
+	canvas.draw_circle(stand + Vector2(34, -22), 13.0, style.wood)
+	canvas.draw_arc(stand + Vector2(34, -22), 13.0, 0.0, TAU, 20, style.iron, 2.5)
+	canvas.draw_circle(stand + Vector2(34, -22), 3.5, style.grace)
+	# The account's chest in the middle, on the plinth.
+	var chest_w := width * 0.26
+	var chest_c := Vector2((fl.x + fr.x) / 2.0, fl.y - 8.0)
+	var chest_box := PackedVector2Array([chest_c + Vector2(-chest_w / 2, 0), chest_c + Vector2(chest_w / 2, 0),
+		chest_c + Vector2(chest_w / 2, -ARMORY_CHEST), chest_c + Vector2(-chest_w / 2, -ARMORY_CHEST)])
+	_poly(canvas, chest_box, style.wood)
+	var lid := PackedVector2Array([chest_c + Vector2(-chest_w / 2 - 2, -ARMORY_CHEST), chest_c + Vector2(chest_w / 2 + 2, -ARMORY_CHEST),
+		chest_c + Vector2(chest_w / 2 - 3, -ARMORY_CHEST - 9), chest_c + Vector2(-chest_w / 2 + 3, -ARMORY_CHEST - 9)])
+	_poly(canvas, lid, style.wood_light)
+	for side in [-0.3, 0.3]:
+		var bx: float = chest_c.x + chest_w * side
+		canvas.draw_line(Vector2(bx, chest_c.y), Vector2(bx, chest_c.y - ARMORY_CHEST - 9.0), style.iron, 4.0)
+	_poly(canvas, PackedVector2Array([chest_c + Vector2(-5, -ARMORY_CHEST - 3), chest_c + Vector2(5, -ARMORY_CHEST - 3),
+		chest_c + Vector2(5, -ARMORY_CHEST + 7), chest_c + Vector2(-5, -ARMORY_CHEST + 7)]), style.grace, 1.5)
+	# The front posts and the roof: a slab of shingles over the whole
+	# footprint (its far edge reads as the ridge), a fascia along the front
+	# and a plaque.
+	for corner in [fl, fr]:
+		canvas.draw_line(corner, corner + up, style.ink, 8.0)
+		canvas.draw_line(corner, corner + up, style.wood, 5.0)
+	var over := Vector2(14, 0)
+	var roof := PackedVector2Array([fl + up - over, fr + up + over, br + up + over - Vector2(0, 14), bl + up - over - Vector2(0, 14)])
+	_poly(canvas, roof, style.wood_dark)
+	for k in range(1, 4):
+		var t := k / 4.0
+		canvas.draw_line(roof[3].lerp(roof[0], t), roof[2].lerp(roof[1], t), Color(style.ink, 0.45), 1.5)
+	_poly(canvas, PackedVector2Array([fl + up - over, fr + up + over, fr + up + over + Vector2(0, 10), fl + up - over + Vector2(0, 10)]),
+		style.wood)
+	# A red plaque with crossed swords on the fascia.
+	var mid := (fl.x + fr.x) / 2.0
+	var plaque := Rect2(Vector2(mid - 16, fl.y - ARMORY_HEIGHT - 1), Vector2(32, 18))
+	_poly(canvas, _rect(plaque), style.health.darkened(0.25), 1.5)
+	canvas.draw_line(plaque.position + Vector2(6, 14), plaque.position + Vector2(26, 4), style.bone, 2.5)
+	canvas.draw_line(plaque.position + Vector2(26, 14), plaque.position + Vector2(6, 4), style.bone, 2.5)
+	if highlight == &"armory":
+		var outline := PackedVector2Array([fl, fr, fr + up, br + up, bl + up, fl + up, fl])
+		canvas.draw_polyline(outline, style.grace, 2.5)
 
 
 ## The kingdom chest: a taller chest of dark wood with pale bands, three of

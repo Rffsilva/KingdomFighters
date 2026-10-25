@@ -53,7 +53,8 @@ class Client:
 
 func _initialize() -> void:
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
-	var spawn: Vector2i = LAYOUT.spawn * CombatSim.UNITS_PER_PX
+	# Starts close enough to the east wall that player 1 walks into it, as before the castle grew.
+	var spawn: Vector2i = Vector2i(LAYOUT.castle_wall.position.x - 600, LAYOUT.spawn.y) * CombatSim.UNITS_PER_PX
 	var gateway := Gateway.new(rules, spawn, null, LAYOUT.hall)
 	var room := gateway._open_room()
 	var sheets := {}

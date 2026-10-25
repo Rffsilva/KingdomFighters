@@ -1,10 +1,10 @@
 extends Node2D
 ## Kingdom mode: the character walks around their castle's courtyard. Out
 ## here only walking works (the fight kit is put away); standing at a door
-## or the gear chest and pressing Use picks it: the Arena (a duel pit), the
+## or the Armory and pressing Use picks it: the Arena (a duel pit), the
 ## Dungeon door (stairs down to the gate hall, east of the castle: the staging
 ## area, where the Gatekeeper's lectern opens the descent, dungeon_gate.gd),
-## the gear chest (its menu, gear_chest.gd), the Gemsmith's counter
+## the Armory (its menu, gear_chest.gd), the Gemsmith's counter
 ## (gem_smith.gd) and the Celestial Jeweler's (celestial_jeweler.gd). Inside
 ## the training pen's fence the whole fight kit works, against a training
 ## dummy. The castle is wider than the screen: the camera follows the
@@ -71,7 +71,7 @@ var jeweler: Jeweler
 var helper: Helper
 var kingdom_chest: KingdomChest
 ## The kingdom chest was opened from the gear chest's button: closing it
-## brings the gear chest back.
+## brings the Armory back.
 var _chest_to_kingdom := false
 var gate: DungeonGate
 var menu: CourtyardMenu
@@ -108,6 +108,8 @@ func _ready() -> void:
 	view.bindings = bindings
 	view.show_hitboxes = false
 	view.plain_hud = true
+	# The castle is taller than the screen now: the camera follows up and down too.
+	view.scroll_vertical = true
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
 	view.add_child(_overlay)
@@ -157,7 +159,7 @@ func _ready() -> void:
 
 
 ## Builds the courtyard's sim: the character at the spawn point (or by the
-## chest, `at` = &"chest") and the training dummy in the pen.
+## chest, `at` = &"armory") and the training dummy in the pen.
 func start(at := &"") -> void:
 	sim = make_sim(character, at)
 	view.sim = sim
@@ -186,8 +188,8 @@ static func arena_config() -> SimConfig:
 ## spawn point. The game server knows the same names (ServerCourtyard).
 static func start_point(at := &"") -> Vector2i:
 	match at:
-		&"chest":
-			return LAYOUT.spawn_chest
+		&"armory":
+			return LAYOUT.spawn_armory
 		&"gemsmith":
 			return LAYOUT.spawn_gemsmith
 		&"jeweler":
@@ -334,7 +336,7 @@ func use_spot(id: StringName) -> void:
 			_say("Duels are fought online: pick Online in the main menu.")
 		&"stands":
 			_say("The stands are for watching duels: pick Online in the main menu.")
-		&"chest":
+		&"armory":
 			# The courtyard (and the touch controls) wait while the chest is open.
 			get_tree().paused = true
 			touch.release_all()
@@ -455,7 +457,7 @@ func _on_chest_closed() -> void:
 	bindings.poll()
 	touch.visible = touch.wants_visible()
 	character = chest.sheet
-	start(&"chest")
+	start(&"armory")
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
@@ -473,7 +475,7 @@ func _input(event: InputEvent) -> void:
 		_back()
 
 
-## Esc, Start or the touch Menu button: opens the menu (the gear chest closes
+## Esc, Start or the touch Menu button: opens the menu (the Armory closes
 ## itself, and the menu its own).
 func _back() -> void:
 	if not _menu_up():
@@ -541,7 +543,7 @@ func _spot_text(id: StringName) -> String:
 			return "Climb back up to the courtyard"
 		&"gatekeeper":
 			return "Speak to the Gatekeeper"
-		&"chest":
+		&"armory":
 			return "Open the Armory"
 		&"gemsmith":
 			return "Visit the Gemsmith"

@@ -172,8 +172,8 @@ func _scenes() -> void:
 		yard._physics_process(1.0 / 60.0)
 		guest.world.step(SimInput.new())
 	_check(yard.sim.fighters.size() == 3, "a guest who joins shows up in the courtyard")
-	yard.use_spot(&"chest")
-	_check(yard.chest.visible and not paused, "the chest opens without pausing the room")
+	yard.use_spot(&"armory")
+	_check(yard.chest.visible and not paused, "the Armory opens without pausing the room")
 	var before: int = guest.link.remotes[0].next_frame
 	for k in 30:
 		net.tick += 1
