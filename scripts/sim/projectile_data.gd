@@ -15,3 +15,8 @@ extends Resource
 @export var max_hits := 1
 ## Frames between two hits of a multi-hit projectile.
 @export var hit_interval := 0
+## A bomb: above 0 the projectile hits nobody on the way and bursts when its
+## lifetime ends (the fuse), hitting everyone hostile within this many pixels
+## of where it lies, once. It flies at its speed until then (0: planted where
+## it spawns).
+@export var burst_radius := 0

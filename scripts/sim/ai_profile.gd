@@ -19,6 +19,9 @@ extends Resource
 @export var light_weight := 50
 @export var medium_weight := 30
 @export var heavy_weight := 20
+## How often each of its Specials is picked (a Boss's own moves), next to the
+## weapon's attacks above. 0: it never opens with a Special.
+@export var special_weight := 0
 ## Ticks to wait after an attack before picking the next one.
 @export var attack_cooldown_min := 40
 @export var attack_cooldown_max := 90

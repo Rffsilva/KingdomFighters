@@ -48,7 +48,7 @@ extends Resource
 @export var main_path: Array[int] = []
 
 
-## The gold the dungeon's mini-bosses drop in all.
+## The gold the dungeon's mini-bosses and its boss drop in all.
 func mini_boss_gold() -> int:
 	var total := 0
 	for s in spawns:

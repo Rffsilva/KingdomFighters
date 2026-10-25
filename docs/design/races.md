@@ -82,7 +82,7 @@ How a unit is held back: `UnitData` flags (`allow_medium`, `allow_heavy`, `can_b
 
 **Fighters** are the same as players: they have stats, Skills and the archetypes of their race, are named and show their resources. The unit exists (`data/units/fighter.tres`, everything on at 100%); building them (picking an archetype of the race, naming them, drawing their bars over their head) is next.
 
-**Civilians** (blacksmiths, farmers, medics) come later. **Bosses** are a class of their own with their own sizes, abilities and definition (for example the goblin god as a huge goblin with floor-wide area attacks and rocks to hide behind); each is built on its own.
+**Civilians** (blacksmiths, farmers, medics) come later. **Bosses** are a class of their own with their own sizes, abilities and definition; each is built on its own. The Crypt's three goblin bosses are built (2026-10-25), see [bosses.md](bosses.md); the goblin god, a huge goblin with floor-wide area attacks and rocks to hide behind, is an idea for later.
 
 ### Soldier levels
 

@@ -48,9 +48,14 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **The other themes** (caves, flooded ruins, frozen keep): each needs its own race. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** More races
-- [ ] **The goblin and skeleton bosses** (the goblins' warlord, hexmaster and bomb king, the Graveyard's bone king, lich and grave knight are all placeholder ids) and the **boss room's reward**. (added 2026-10-25)
+- [x] **The goblin bosses** (built 2026-10-25: Warlord, Hexmaster and Bomb King, see [design/bosses.md](design/bosses.md)).
+- [ ] **The Graveyard's bosses** (the bone king, lich and grave knight are placeholder ids drawn as a stand-in). (added 2026-10-25, goblin bosses thread)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** each boss is "built on its own" ([design/races.md](design/races.md)): what does each of the three do (size, attacks, a signature mechanic)? Recommended: start with one, the Warlord, and design it with the user.
+  **Ask:** what does each of the three do (size, attacks, a signature mechanic)? The boss kit (phases, summons, ward, bombs, telegraphs) is built and slow, telegraphed and heavy hitting is the rule. Recommended: the Bone King first (a huge skeleton that rises again when broken, a Rattling Bones phase of his own), designed with the user like the goblins.
+- [ ] **The boss room's reward** (the end chest, a boss-only drop such as a Legendary). (added 2026-10-25)
+  **Status:** blocked · **Size:** M · **Waiting for:** The end chest in a playable dungeon
+- [ ] **Boss follow-ups**: a bomb that can be hit back, bosses in Online co-op descents, a boss-dressing mode in `tools/art_shots.gd`, and tuning the three bosses after play. (added 2026-10-25, goblin bosses thread)
+  **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
 - [ ] **Floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 
@@ -98,9 +103,9 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** which of these, if any, do you want? Recommended: Increase Barrier refill only (Bulwark already Increases the Barrier itself, so Add Barrier would mostly repeat it).
 
 ## Races and enemies (see [design/races.md](design/races.md))
-- [ ] **Fighters and Bosses** of a race (data hooks only). (added 2026-10-25)
+- [ ] **Fighters** of a race (data hook only; the Bosses are built, see design/bosses.md). (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** what separates a Fighter (normal gear and Skills, the unit type between a Elite and a player?) from a Boss in numbers and rules? Recommended: a Fighter is built from a character sheet at a level; a Boss is its own definition.
+  **Ask:** what is a Fighter (normal gear and Skills, the unit type between an Elite and a player?) in numbers and rules? Recommended: a Fighter is built from a character sheet at a level.
 - [x] **The Skeletons** (built 2026-10-25): stat chart, bone body, the Rattling Bones passive (a pile of bones that gets up after 5 seconds unless a hit breaks it), soldier weapons, voice. See [design/races.md](design/races.md#skeletons).
 - [ ] **More races**: one for each remaining theme (caves, flooded ruins, frozen keep), each with its look, stat chart (the budget tool checks it), passive, voice and soldier weapons. (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
@@ -112,9 +117,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The other themes
 - [x] **Enemy arrows and friendly fire** (built 2026-10-25): soldiers' arrows pass through the soldiers on their team. A projectile already skipped teammates through `CombatSim.hostile` (`FighterStats.team`, set by the dungeon runner); `test_dungeon_run` now checks it with a Grunt archer, a Grunt in front and a player behind. See [design/races.md](design/races.md#soldier-gear).
-- [ ] **Bring back archers**: Scrap Bow and Bone Bow Grunts are off in dungeons since 2026-10-25 (Ricardo: "archers ended up being a problem"; what went wrong not recorded yet). To return: set `spawns_in_dungeons = true` on both bows (`data/weapons/scrap_bow`, `bone_bow`), then fix the problem first, and keep archers to about 1 in 3 or 4 of a pack (a rule for the spawner's rank and weapon weights). Status: **ask** (what was the problem?). (added 2026-10-25; design: [design/races.md](design/races.md#soldier-gear))
+- [ ] **Bring back archers**: Scrap Bow and Bone Bow Grunts are off in dungeons since 2026-10-25 (Ricardo: "archers ended up being a problem"; what went wrong: with many archers, arrows kept coming at him all the time and he was stun locked). Ideas when they return: let enemy arrows hurt their own team (today they pass through teammates, decided 2026-10-25), fewer archers per pack, a shared cooldown between archers, or hitstun immunity after a projectile hit. To return: set `spawns_in_dungeons = true` on both bows (`data/weapons/scrap_bow`, `bone_bow`), then fix the problem first, and keep archers to about 1 in 3 or 4 of a pack (a rule for the spawner's rank and weapon weights). Status: **ask**. **Ask**: how should arrows be fixed? Recommend: let arrows hurt enemy soldiers (undoing the pass-through rule) plus about 1 archer in 4 per pack. (added 2026-10-25; design: [design/races.md](design/races.md#soldier-gear))
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** what went wrong with archers in dungeons? Recommended: tell us, then fix it before returning them at about 1 in 3 or 4 of a pack.
 - [ ] **Soldier weapons for the other races** and a second goblin look (soldier gear exists for the goblins only; human soldiers keep the dummy's invisible weapon). (added 2026-10-25, soldier gear thread)
   **Status:** blocked · **Size:** M · **Waiting for:** More races
 - [ ] **Stun**, the last crowd control status (see the status effects in [design/combat.md](design/combat.md)). (added 2026-10-25)
@@ -136,10 +140,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Celestial Jeweler: gauge for the odds and shorter text** (built 2026-10-25, item icons leftovers): an odds gauge (`OddsGauge`) with the failure's outcome as a mark, jewel icons with counts and -/+ buttons, one short line each.
 - [x] **Item icons, stage 4: archetypes and the rest** (built 2026-10-25): archetype tiles on the creator's page, badges on the Kingdom slots and in the Gatekeeper's party, the main menu emblems, the Glossary's status icons.
 - [x] **Gatekeeper: icons for the dungeon and its monsters** (built 2026-10-25, item icons leftovers): a theme emblem and an icon per monster rank (`art/icons/menu/`, `ItemIcons.dungeon_texture` / `rank_texture`).
-- [ ] **Celestial Jeweler sounds**: the Gemsmith's actions have sounds now, but a gear level upgrade is silent: a try that works, one that fails (stays or goes back) and a piece destroyed by Chaos could each have one (`gem_upgrade`, `gem_upgrade_fail`, `gem_destroyed` in `tools/audio/sfx_lib.py`, played by `celestial_jeweler.gd`). (added 2026-10-25, item icons thread; design: [design/audio.md](design/audio.md))
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **Celestial Jeweler: a tighter panel from +10**: with the odds gauge, the failure line and the three extra-jewel rows, the right column scrolls at +10 and above, so the -/+ rows and the Upgrade button are below the fold. A smaller piece header or the extras in one row would fit. (added 2026-10-25, item icons thread; design: [design/item-icons.md](design/item-icons.md))
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Celestial Jeweler sounds** (built 2026-10-25): `gem_upgrade`, `gem_upgrade_fail` and `gem_destroyed`, played by the Celestial Jeweler.
+- [x] **Celestial Jeweler: a tighter panel from +10** (built 2026-10-25): the extra jewels are one row of three (icon, -, +) and the piece header is smaller, so the Upgrade button shows at +10 to +12.
 - [ ] **An icon for every new dungeon theme and monster rank**: the Gatekeeper shows an emblem per theme (`art/icons/menu/dungeon_<theme id>.png`) and an icon per rank (`rank_<rank>.png`); `tests/test_item_icons.gd` fails for a theme or rank without one, so each new theme (caves, flooded ruins, frozen keep) needs its emblem in `tools/lowpoly/menu_glyphs.py`. (added 2026-10-25, item icons thread; the themes are in the Dungeons section)
   **Status:** blocked · **Size:** S · **Waiting for:** The other themes
 

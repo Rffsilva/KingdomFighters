@@ -45,6 +45,11 @@ var buff_ticks := 0
 ## bones (alive, or defeated for good). A hit on the pile breaks it.
 var bones_ticks := 0
 
+## A boss's fight: the phases (UnitData.phases) it has started, and the
+## actions they ordered that it hasn't started yet (BossRules).
+var boss_phase := 0
+var boss_queue: Array[ActionData] = []
+
 ## A sleeping computer-controlled fighter does nothing until it is woken (a
 ## dungeon's monsters wait for a player to enter their room).
 var dormant := false
@@ -310,4 +315,4 @@ func snapshot() -> String:
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
 	] + "|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
-		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d" % bones_ticks
+		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d" % bones_ticks + "|%d|%d" % [boss_phase, boss_queue.size()]

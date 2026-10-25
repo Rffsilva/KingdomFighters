@@ -716,6 +716,31 @@ def gem_combine():
     return s.finish(mix(three * 0.7, (chord, 0.22), (thump(note("C3"), note("C2"), 0.12) * 0.5, 0.22)), 0.8)
 
 
+def gem_upgrade():
+    """A gear level gained: a hammer tap on the anvil, then a bright rising
+    run ending in a held, shimmering chord."""
+    tap = mix(burst(0.03, 8000, 3000, 0.01) * 0.5, thump(note("D3"), note("D2"), 0.08) * 0.6)
+    run = arp_up([note(n_) for n_ in ("D5", "A5", "D6", "F#6", "A6")], 0.06, 0.25, 0.14)
+    chord = mix(*[pulse(const(note(n_), 0.4), 0.25) * decay(0.4, 0.18) * 0.28 for n_ in ("D6", "F#6", "A6")])
+    return s.finish(mix(tap, (run * 0.7, 0.04), (chord, 0.3)), 0.8)
+
+
+def gem_upgrade_fail():
+    """A try that fails: a dull tap, then a short falling pair of notes."""
+    tap = mix(burst(0.03, 5000, 1500, 0.01) * 0.5, thump(note("D3"), note("D2"), 0.08) * 0.6)
+    fall = triangle(glide(note("A4"), note("D4"), 0.22, 0.8)) * adsr(0.22, 0.02, 0.08, 0.6, 0.1) * 0.6
+    low = pulse(glide(note("F3"), note("D3"), 0.25), 0.5) * decay(0.25, 0.12) * 0.35
+    return s.finish(mix(tap, (fall, 0.06), (low, 0.1)), 0.75)
+
+
+def gem_destroyed():
+    """A piece destroyed by a Jewel of Chaos: a heavy crack, a long crumble
+    and a low dying tone."""
+    crack = mix(burst(0.12, 12000, 1500, 0.05) * 0.9, thump(note("E2"), note("E1"), 0.22) * 0.9)
+    rumble = triangle(glide(note("A2"), note("A1"), 0.5)) * decay(0.5, 0.22) * 0.6
+    return s.finish(mix(crack, (_clatter(0.45, 55, 1200, 4500, 0.18, 0.7), 0.05), (rumble, 0.06)), 0.9)
+
+
 # --- Dungeon gates and chests ------------------------------------------
 
 def lever_pull():
@@ -794,7 +819,8 @@ def recipes():
     r["lever_pull"] = lever_pull
     r["gate_open"] = gate_open
     r["chest_open"] = chest_open
-    for name, fn in (("enchant", gem_enchant), ("prime", gem_prime), ("salvage", gem_salvage), ("combine", gem_combine)):
+    for name, fn in (("enchant", gem_enchant), ("prime", gem_prime), ("salvage", gem_salvage), ("combine", gem_combine),
+                     ("upgrade", gem_upgrade), ("upgrade_fail", gem_upgrade_fail), ("destroyed", gem_destroyed)):
         r["gem_%s" % name] = fn
     r["dot_tick"] = dot_tick
     r["stagger"] = stagger

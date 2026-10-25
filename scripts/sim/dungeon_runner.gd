@@ -17,8 +17,11 @@ const MONSTER_TEAM := 2
 const BASE: FighterStats = preload("res://data/fighters/brigand.tres")
 const UNITS_DIR := "res://data/units/%s.tres"
 const RACES_DIR := "res://data/races/%s.tres"
-## The boss room's bosses aren't built yet: they are Elites of the race.
+## A boss whose unit type isn't built yet (the Graveyard's placeholders) is an
+## Elite of the race.
 const BOSS_STAND_IN := &"elite"
+## Soldiers a boss calls: never more than this many alive at once per boss.
+const MAX_REINFORCEMENTS := 8
 ## A shut door waits while a player stands this close (pixels) to it.
 const DOOR_CLEAR_PX := 56
 const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
@@ -54,6 +57,9 @@ var kills := 0
 var _spawn_of := {}
 var _counted := {}
 var _spikes: Array[Dictionary] = []
+## The soldiers bosses called, and how many calls so far (where they land).
+var _reinforcements: Array[int] = []
+var _called := 0
 ## Player fighter -> the tick spikes last hurt it.
 var _spiked_at := {}
 
@@ -106,17 +112,26 @@ func _spawn(index: int) -> void:
 ## type's gear (or a Fighter, with the Brigand's kit), at the spawn's level,
 ## with its drops.
 static func monster_stats(dungeon_theme: DungeonTheme, spawn: Dictionary) -> FighterStats:
-	var rank: StringName = BOSS_STAND_IN if spawn.rank == &"boss" else spawn.rank
-	var race: RaceData = load(RACES_DIR % dungeon_theme.race)
-	var unit: UnitData = load(UNITS_DIR % rank)
-	var stats := BASE.with_race(race, unit).equipped_as_soldier(spawn.tile.x + spawn.tile.y, true)
-	stats.level = spawn.level
-	stats.team = MONSTER_TEAM
-	stats.refill_on_ko = false
+	var unit_id: StringName = spawn.rank
+	if spawn.rank == &"boss":
+		unit_id = spawn.unit if ResourceLoader.exists(UNITS_DIR % spawn.unit) else BOSS_STAND_IN
+	var stats := soldier_stats(load(RACES_DIR % dungeon_theme.race), unit_id, spawn.level,
+		spawn.tile.x + spawn.tile.y, true)
 	if spawn.has("drop") and spawn.drop.kind == &"gold":
 		stats.drop_coins = spawn.drop.coins
 		stats.coin_value = spawn.drop.value
 		stats.drop_potions = spawn.drop.potions
+	return stats
+
+
+## A soldier (or boss) of unit type `unit_id` (data/units/) of `race`, in its
+## gear, at `level`, on the monsters' team.
+static func soldier_stats(race: RaceData, unit_id: StringName, level: int, variant := 0, dungeon_only := false) -> FighterStats:
+	var unit: UnitData = load(UNITS_DIR % unit_id)
+	var stats := BASE.with_race(race, unit).equipped_as_soldier(variant, dungeon_only)
+	stats.level = level
+	stats.team = MONSTER_TEAM
+	stats.refill_on_ko = false
 	return stats
 
 
@@ -159,6 +174,7 @@ func _player_at_door(room: int) -> bool:
 
 func step() -> void:
 	events.clear()
+	_call_reinforcements()
 	failed = true
 	for p in players:
 		if _alive(p):
@@ -289,6 +305,61 @@ func boss_room_cleared() -> bool:
 ## What a player earned: the kills' share and the chest's.
 func xp_of(slot: int) -> int:
 	return kill_xp[slot] + chest_xp[slot]
+
+
+## The soldiers a boss called on the last tick (a `summon` event of the sim)
+## run in from the edges of its room, awake, one more of the room's monsters
+## each. Their level follows the boss's, with their own rank's offset.
+func _call_reinforcements() -> void:
+	for e in sim.events:
+		if e.type != "summon":
+			continue
+		var room := _room_of(e.fighter)
+		if room < 0:
+			continue
+		var boss := sim.fighters[e.fighter]
+		var offsets := theme.rank_level_offset
+		var unit_id: StringName = e.unit
+		var level := boss.stats.level - int(offsets.get(&"boss", 0)) + int(offsets.get(unit_id, offsets.get(&"grunt", 0)))
+		var spots := _reinforcement_spots(room)
+		for k in e.count:
+			if _living_reinforcements(room) >= MAX_REINFORCEMENTS:
+				break
+			var spot: Vector2i = spots[(_called * 3 + k * 3) % spots.size()]
+			var stats := monster_stats(theme, {"rank": unit_id, "unit": unit_id, "tile": spot,
+				"level": clampi(level, 1, theme.max_enemy_level)})
+			var toward := boss.pos / CombatSim.UNITS_PER_PX - map.tile_to_px(spot)
+			var fighter := sim.add_fighter(stats, map.tile_to_px(spot), Facing.from_offset(toward.x, toward.y))
+			rooms[room].monsters.append(fighter)
+			_reinforcements.append(fighter)
+			events.append({"type": "reinforcement", "room": room, "fighter": fighter})
+		_called += 1
+
+
+## Which room's monster fighter `index` is, or -1.
+func _room_of(index: int) -> int:
+	for r in rooms.size():
+		if rooms[r].monsters.has(index):
+			return r
+	return -1
+
+
+func _living_reinforcements(room: int) -> int:
+	var n := 0
+	for m in _reinforcements:
+		if rooms[room].monsters.has(m) and _alive(m):
+			n += 1
+	return n
+
+
+## Eight spots inside a room, along its walls (corners and middles).
+func _reinforcement_spots(room: int) -> Array[Vector2i]:
+	var inner: Rect2i = map.rooms[room].rect.grow(-2)
+	var mid := inner.get_center()
+	var last := inner.end - Vector2i.ONE
+	return [inner.position, Vector2i(mid.x, inner.position.y), Vector2i(last.x, inner.position.y),
+		Vector2i(last.x, mid.y), last, Vector2i(mid.x, last.y), Vector2i(inner.position.x, last.y),
+		Vector2i(inner.position.x, mid.y)]
 
 
 ## Whether the spikes at `tile` are up on tick `tick`.

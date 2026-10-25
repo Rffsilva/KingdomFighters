@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"warlord_light"
+display_name = "Cleaver Chop"
+kind = 0
+startup = 24
+active = 4
+recovery = 28
+stamina_cost = 0
+damage_percent = 100
+hitstun = 28
+blockstun = 14
+poise = 1
+hitstop = 14
+reach = 66
+half_width = 34
+push_distance = 30
+push_frames = 8
+telegraphed = true
+move_distance = 24
+move_start = 0
+move_frames = 12
+stop_in_range = true
