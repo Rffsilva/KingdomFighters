@@ -189,6 +189,7 @@ func _build() -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file(MAIN_MENU))
 	buttons.add_child(leave)
+	BuildInfo.add_label(column)
 
 
 func _build_info_tab() -> Control:

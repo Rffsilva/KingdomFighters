@@ -302,6 +302,7 @@ func _build_menu() -> void:
 		setup.unlock_all()
 		select.show_characters())
 	_menu_button(_menu_main, "Main menu", _to_main_menu)
+	BuildInfo.add_label(_menu_main)
 	_menu_info = VBoxContainer.new()
 	_menu_info.add_theme_constant_override("separation", 12)
 	column.add_child(_menu_info)
