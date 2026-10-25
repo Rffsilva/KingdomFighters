@@ -22,24 +22,27 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
 ## Dungeons and missions (see [design/dungeons.md](design/dungeons.md))
-- [ ] **Playing a dungeon**: the Arena and the Dungeon doors in the courtyard say "coming soon". The map generator is built; missing are spawning the units, locking doors, the party's start and the end. Levels are meant to be earned there (the level-up pages are kept for it, see [design/progression.md](design/progression.md)). (added 2026-10-25)
+- [x] **Playing a dungeon, solo** (built 2026-10-25): the Dungeon door, the gate hall, the Gatekeeper (dungeon level, monster level, the staging area), a run with sleeping monsters, locked rooms, ambushes, spikes, mini-boss drops, and the end. See [design/dungeons.md](design/dungeons.md#playing-a-dungeon-built-2026-10-25-solo).
+- [ ] **Playing a dungeon, the rest**: gates, levers and plates (the map's gates are open for now), opening the end chests (rewards), awarding XP for kills and the chest ([design/experience.md](design/experience.md)), the "Level up" screen after a run, the Arena door. Levels are meant to be earned in the dungeon (the level-up pages are kept for it, see [design/progression.md](design/progression.md)). (added 2026-10-25, dungeon door thread)
   **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [ ] **Co-op descents**: Online mode's gate hall shows who is gathered, but the Gatekeeper can't start the run: the dungeon needs a shared deterministic sim for the whole party. (added 2026-10-25, dungeon door thread)
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
+  **Ask (later):** rollback like Online Versus, or host authority? Recommended: rollback, the sim is built for it.
+- [ ] **Dungeon door follow-ups**: a minimap, a dungeon track of music, the Gatekeeper's lines, a "leave the staging area" count shown over the hall, and gold paid per player in a party (a solo clear banks the whole pool into the account today). (added 2026-10-25, dungeon door thread)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **The other themes** (caves, flooded ruins, frozen keep): each needs its own race. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** More races
 - [ ] **The goblin bosses** (the warlord, the hexmaster and the bomb king are placeholders) and the **boss room's reward**. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** each boss is "built on its own" ([design/races.md](design/races.md)): what does each of the three do (size, attacks, a signature mechanic)? Recommended: start with one, the Warlord, and design it with the user.
 - [ ] **Floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
-  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon
-- [ ] **Co-op dungeons**: need a shared deterministic sim (the Online courtyard's replicas only cover the courtyard, see [design/online.md](design/online.md)). (added 2026-10-25)
-  **Status:** blocked · **Size:** L · **Waiting for:** Playing a dungeon
-  **Ask (later):** rollback like Online Versus, or host authority? Recommended: rollback, the sim is built for it.
+  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon, the rest
 
 ## Loot and chests (see [design/loot-drops.md](design/loot-drops.md))
 - [ ] **The end chest in a playable dungeon**: spawning it, the boss room flag, the chest-breaking reveal and the full-chest warning. The Gemsmith's free **test chest** stands in for it and should be removed then. (added 2026-10-25)
-  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon
-- [ ] **Potions and coins in a playable dungeon**: the sim drops and picks them up (built 2026-10-25), but nothing fills a mini-boss's `drop_coins`, `coin_value` and `drop_potions` from its map spawn's `drop`, and the party's floor gold (`CombatSim.gold`) isn't yet paid into each player's wallet when they break their chest (every player gets the whole pool). Also potions in co-op and the Online courtyard. (added 2026-10-25, drops thread; design: [loot-drops.md](design/loot-drops.md))
-  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon
+  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon, the rest
+- [ ] **Potions and coins in a playable dungeon**: the sim drops and picks them up (built 2026-10-25), a solo run fills a mini-boss's `drop_coins`, `coin_value` and `drop_potions` from its map spawn's `drop` (built 2026-10-25, `DungeonRunner.monster_stats`), but the party's floor gold (`CombatSim.gold`) isn't yet paid per player when they break their chest (a solo clear banks the whole pool into the account). Also potions in co-op and the Online courtyard. (added 2026-10-25, drops thread; design: [loot-drops.md](design/loot-drops.md))
+  **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon, the rest
 - [ ] **Tune the potion and coin numbers**: the chance by unit type, the Health and Mana split and amounts, the despawn time, the floor limit and the coin value, in `data/loot_config.tres`, `UnitData.potion_drop_percent` and the dungeon theme. Try them with the Training Room's **Dummy drops**. (added 2026-10-25, drops thread; design: [loot-drops.md](design/loot-drops.md))
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 - [ ] **The kingdom chest** (where players move items to share them, between characters and friends). (added 2026-10-25)
@@ -100,7 +103,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** should arrows from soldiers pass through other soldiers (no friendly fire) or stop at the first body? Recommended: pass through, so archers behind melee soldiers stay a threat but a pack doesn't shoot itself.
 - [ ] **Archers per pack**: keep Scrap Bow Grunts to about 1 in 3 or 4 of a pack so arrows stay readable (a rule for the spawner's rank and weapon weights). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
-  **Status:** blocked · **Size:** S · **Waiting for:** Playing a dungeon
+  **Status:** blocked · **Size:** S · **Waiting for:** Playing a dungeon, the rest
 - [ ] **Soldier weapons for the other races** and a second goblin look (soldier gear exists for the goblins only; human soldiers keep the dummy's invisible weapon). (added 2026-10-25, soldier gear thread)
   **Status:** blocked · **Size:** M · **Waiting for:** More races
 - [ ] **Stun**, the last crowd control status (see the status effects in [design/combat.md](design/combat.md)). (added 2026-10-25)

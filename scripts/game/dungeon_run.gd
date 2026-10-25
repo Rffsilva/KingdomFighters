@@ -37,17 +37,16 @@ static func random_seed() -> int:
 	return randi() % 999999 + 1
 
 
-## The party's average level (rounded down): what the Gatekeeper suggests for
-## the monsters.
+## The party's average level: what the Gatekeeper suggests for the monsters.
 func party_level() -> int:
 	return average_level(party)
 
 
 static func average_level(members: Array[Dictionary]) -> int:
-	var total := 0
+	var levels := []
 	for m in members:
-		total += m.level
-	return clampi(total / maxi(1, members.size()), 1, max_level())
+		levels.append(m.level)
+	return XpRules.suggested_monster_level(levels, max_level())
 
 
 ## The dungeon's map for this run.

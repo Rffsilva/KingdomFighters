@@ -243,9 +243,9 @@ func _test_spikes() -> void:
 func _test_run() -> void:
 	var party: Array[Dictionary] = [{"name": "A", "level": 5}, {"name": "B", "level": 10}]
 	var run := DungeonRun.new(THEME, 2, 9, party)
-	_check(run.party_level() == 7 and run.monster_level == 7, "the monsters' level is the party's average")
+	_check(run.party_level() == 8 and run.monster_level == 8, "the monsters' level is the party's average (halves up)")
 	var set := DungeonRun.new(THEME, 2, 9, party, 20)
-	_check(set.monster_level == 20 and set.make_map().party_level == 20, "...unless the players set it")
+	_check(set.monster_level == 20 and set.make_map().monster_level == 20, "...unless the players set it")
 	_check(set.make_map().party_size == 2, "the map is for the whole party")
 	_check(DungeonRun.average_level([] as Array[Dictionary]) == 1, "an empty party averages level 1")
 	var a := run.make_map().to_dict()
@@ -258,12 +258,12 @@ func _test_gate_menu() -> void:
 	root.add_child(gate)
 	var party: Array[Dictionary] = [{"name": "Ana", "level": 6}, {"name": "Bo", "level": 9}]
 	gate.open(party)
-	_check(gate.visible and gate.monster_level == 7 and gate.level == 1, "the menu opens on level 1, monsters at the party's average")
+	_check(gate.visible and gate.monster_level == 8 and gate.level == 1, "the menu opens on level 1, monsters at the party's average")
 	gate.pick_level(3)
 	gate.pick_monster_level(12)
 	_check(gate.level == 3 and gate.monster_level == 12, "the dungeon level and the monsters' level are set apart")
 	gate.pick_monster_level(0)
-	_check(gate.monster_level == 7, "the party's level brings the suggestion back")
+	_check(gate.monster_level == 8, "the party's level brings the suggestion back")
 	gate.pick_monster_level(99)
 	_check(gate.monster_level == DungeonRun.max_level(), "the monsters' level stops at the top")
 	var got: Array = []
