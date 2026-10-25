@@ -52,15 +52,14 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **What gold buys** beyond Prime, Enchant and Salvage: crafting, upgrading gear, a blacksmith that crafts gear already seen. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** "a deep system, not designed" ([design/loot-drops.md](design/loot-drops.md)): does the blacksmith craft any gear seen (all tiers, which rarity)? What does it cost? Recommended: tier 1 and 2 only, Normal rarity, priced from the Prime and Enchant prices.
-- [ ] **Tune the chest numbers**: the tier, rarity and jewel odds per dungeon level, the Chaos jewel pace (about 5 runs a jewel at level 3, 2.5 at level 4, and a +12 try needs 3), the 60-piece account chest and the overflow prices, all in `data/loot/chest_config.tres`. Needs play time. (added 2026-10-25, gear drops thread; design: [loot-drops.md](design/loot-drops.md))
+- [ ] **Tune the chest numbers**: the tier, rarity and jewel odds per dungeon level, the Chaos jewel pace (about 5 runs a jewel at level 3, 2.5 at level 4, and a +12 try needs 3), the 60-piece account chest and the overflow prices, all in `data/loot/chest_config.tres`; and the gear level steps (extra jewels Power +2%, Chance +5%, Chaos +10%, the 75% cap) in `data/loot/jewel_table.tres`. Needs play time. (added 2026-10-25, gear drops thread; design: [loot-drops.md](design/loot-drops.md))
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 - [ ] **Unique items** from Champions and Elites (see "Later" in [decisions.md](decisions.md)). (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** what is a unique item: a named piece with a fixed gem set, or a special effect? Recommended: wait until dungeons are played; Legendaries may cover it.
 
 ## Itemization (see [design/equipment-and-loot.md](design/equipment-and-loot.md))
-- [ ] **Gear levels and jewels**: +1 to +12 (Jewel of Power, Chance, and Chaos at an NPC), the +10 lock on gems, the color, shine and glow looks, the Jewels' use at an NPC (they are only counted in the pouch today). Until then a piece is always +0, so the "item of great value" warning on Salvage can't show. (added 2026-10-25, gems thread)
-  **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [x] **Gear levels and jewels** (built 2026-10-25, gear levels thread): +1 to +12 with Jewels of Power, Chance and Chaos at the Gemsmith's Upgrade tab, the +5% a level, the +10 lock, the color, shine and glow looks. See [equipment-and-loot.md](design/equipment-and-loot.md#gear-levels-how-theyre-built-2026-10-25).
 - [ ] **Legendaries**: their own design and a single gem slot. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** "their own design" is not written yet: how does a Legendary differ (a fixed effect, a named set, a drop only from bosses)? Recommended: a boss-only drop with one fixed effect that no gem gives.

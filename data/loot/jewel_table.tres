@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="JewelTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/jewel_table.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+percent_per_level = 5
+max_level = 12
+jewel_by_level = Array[int]([0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2])
+success_percent = Array[int]([100, 100, 100, 100, 100, 75, 75, 75, 75, 50, 50, 50])
+fail_to = Array[int]([0, 0, 0, 0, 0, 6, 6, 6, 6, -1, -1, -1])
+extra_jewels_from_level = 10
+extra_jewel_percent = Array[int]([2, 5, 10])
+max_success_percent = 75
+intensity_until_level = 5
+shine_from_level = 7
+glow_from_level = 10
