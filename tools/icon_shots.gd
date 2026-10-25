@@ -100,6 +100,11 @@ func _initialize() -> void:
 		get_root().add_child(screen)
 		_screen = screen
 		return
+	if _mode.begins_with("online_"):
+		var online := KingdomsScreen.new("")
+		get_root().add_child(online)
+		_screen = online
+		return
 	if _mode == "gate":
 		var gate: Control = load("res://scripts/game/dungeon_gate.gd").new()
 		get_root().add_child(gate)
@@ -223,8 +228,45 @@ func _sheet() -> void:
 		grid.add_child(tile)
 
 
+## The Online account pages with made-up answers, for screenshots.
+func _online_page() -> void:
+	var online: KingdomsScreen = _screen
+	online.account = {"id": 1, "name": "Brann", "owner": true, "mail": true, "confirmed": false}
+	var members := [{"id": 1, "name": "Brann", "role": "admin", "owner": true, "online": true},
+		{"id": 2, "name": "Isolde", "role": "admin", "owner": false, "online": true},
+		{"id": 3, "name": "Tomas the Long-Named", "role": "player", "owner": false, "online": false}]
+	match _mode:
+		"online_sign_in":
+			online._sign_in_page()
+		"online_register":
+			online._access = "x"
+			online._show_register()
+		"online_forgot":
+			online._show_forgot()
+		"online_password":
+			online._show_password()
+		"online_list":
+			online.notice = "Your password is changed."
+			online._list_page([{"name": "Friends of the Keep", "owner": true, "role": "admin", "members": 4},
+				{"name": "Goblin Hunters", "owner": false, "role": "player", "members": 12}])
+		"online_kingdom":
+			online.kingdom = {"code": "ABC", "name": "Friends of the Keep", "owner": true, "role": "admin"}
+			online._members = members
+			online._invite_code = "ABCD1234EFGH"
+			online._kingdom_page()
+		"online_access":
+			online._access_page([{"token": "abcdef123456"}, {"token": "fedcba654321"}],
+				[{"id": 1, "name": "Brann", "email": "brann@example.com", "owner": true, "disabled": false},
+				{"id": 2, "name": "Isolde", "email": "isolde.longer-address@example.com", "owner": false, "disabled": false},
+				{"id": 3, "name": "Tomas", "email": "tomas@example.com", "owner": false, "disabled": true}])
+
+
 func _process(_delta: float) -> bool:
 	_frames += 1
+	if _frames == 4 and _screen and _mode.begins_with("online_"):
+		_screen.size = get_root().get_visible_rect().size
+		_online_page()
+		return false
 	if _frames == 4 and _screen and _mode == "gate":
 		var party: Array[Dictionary] = [{"name": "Brann", "level": 8, "archetype": &"barbarian"},
 			{"name": "Isolde", "level": 6, "archetype": &"wizard"}, {"name": "Tomas", "level": 7, "archetype": &"ranger"}]

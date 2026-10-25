@@ -45,6 +45,14 @@ static func build(style: ArtStyle, pad := BUTTON_PAD) -> Theme:
 		t.set_color("font_focus_color", type, style.grace_pale)
 		t.set_color("font_hover_pressed_color", type, style.grace_pale)
 
+	# A text field is a sunk box that lights up gold while typing.
+	t.set_stylebox("normal", "LineEdit", _box(style.stone_dark, style.grace_dark, 2, 10))
+	t.set_stylebox("focus", "LineEdit", _box(style.stone_dark, style.grace, 2, 10))
+	t.set_stylebox("read_only", "LineEdit", _box(style.stone_dark, style.ink, 2, 10))
+	t.set_color("font_color", "LineEdit", style.bone)
+	t.set_color("font_placeholder_color", "LineEdit", Color(style.bone, 0.45))
+	t.set_color("caret_color", "LineEdit", style.grace_pale)
+
 	t.set_stylebox("tab_selected", "TabContainer", _tab(style.grace_dark, style.grace))
 	t.set_stylebox("tab_hovered", "TabContainer", _tab(style.stone_light, style.grace_dark))
 	t.set_stylebox("tab_unselected", "TabContainer", _tab(style.stone_dark, style.ink))
