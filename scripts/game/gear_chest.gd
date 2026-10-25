@@ -15,8 +15,8 @@ extends Control
 ## picking a slot lists every learned Skill of its kind, those the set's
 ## weapons can't use (or whose requirements aren't met yet) shown but
 ## locked. Every change is saved at once.
-## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, B or Start
-## closes. Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
+## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, Start
+## closes (B steps back). Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
 signal closed
 ## The Kingdom Bank button was pressed: the courtyard swaps this menu for the
@@ -46,6 +46,7 @@ const SLOT_TILE := 80
 const CHOICE_TILE := 72
 const CHOICE_COLUMNS := 8
 const SKILL_TILE := 68
+const StarChart := preload("res://scripts/game/star_chart.gd")
 ## The small names under the slot tiles.
 const SLOT_CAPTIONS := ["Main hand", "Off hand", "Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
 
@@ -70,10 +71,13 @@ var _tabs: Array[Button] = []
 var _slots: VBoxContainer
 var _list: VBoxContainer
 var _list_title: Label
+var _slot_buttons: Array[Button] = []
 var _info: Label
 ## The name and numbers of the focused item (the Equipment tab).
 var _detail_name: Label
 var _detail: Label
+## The focused Skill's star chart (hidden for gear).
+var _chart: Control
 
 
 func _ready() -> void:
@@ -111,7 +115,7 @@ func _ready() -> void:
 		b.custom_minimum_size = Vector2(150, 40)
 		_tabs.append(b)
 	_button(header, "Kingdom Bank", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(150, 40)
-	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), close).custom_minimum_size = \
+	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close).custom_minimum_size = \
 		Vector2(190, 40)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -125,15 +129,25 @@ func _ready() -> void:
 	_list_title.add_theme_color_override("font_color", STYLE.grace)
 	right.add_child(_list_title)
 	_list = _scrolled(right, 0)
+	var detail_row := HBoxContainer.new()
+	detail_row.add_theme_constant_override("separation", 12)
+	right.add_child(detail_row)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_row.add_child(words)
 	_detail_name = Label.new()
 	_detail_name.theme_type_variation = &"TitleLabel"
 	_detail_name.add_theme_font_size_override("font_size", 22)
 	_detail_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right.add_child(_detail_name)
+	words.add_child(_detail_name)
 	_detail = Label.new()
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.custom_minimum_size = Vector2(0, 70)
-	right.add_child(_detail)
+	words.add_child(_detail)
+	_chart = StarChart.new()
+	_chart.custom_minimum_size = Vector2(220, 150)
+	_chart.visible = false
+	detail_row.add_child(_chart)
 	_info = Label.new()
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(0, 46)
@@ -228,6 +242,7 @@ func _refresh(focus_slots: bool) -> void:
 		slot_buttons = _skill_slots(p)
 		first_choice = _skill_list(p)
 		_info.text = "Each weapon set equips 3 Specials, 2 Supers and an Ultimate. A Skill can be in both sets; an empty set 2 slot uses set 1's Skill."
+	_slot_buttons = slot_buttons
 	if focus_slots or first_choice == null:
 		slot_buttons[mini(picked, slot_buttons.size() - 1)].grab_focus()
 	else:
@@ -453,7 +468,9 @@ func _jewel_row() -> void:
 
 
 ## Shows `text` (the item's name, then its numbers) under the choices.
-func _show_detail(text: String) -> void:
+func _show_detail(text: String, skill: ActionData = null) -> void:
+	_chart.scores = StarChart.scores_for(skill)
+	_chart.visible = skill != null and not _chart.scores.is_empty()
 	var lines := text.split("\n", true, 1)
 	_detail_name.text = lines[0]
 	_detail.text = lines[1] if lines.size() > 1 else ""
@@ -593,15 +610,25 @@ func _skill_list(p: FighterStats) -> Button:
 	var learned: Array[ActionData] = sheet.learned(kind)
 	if learned.is_empty():
 		_small("No %ss learned yet: they come with levels on the Kingdom screen." % CharacterSheet.KIND_NAMES[kind])
-	var grid := _choice_grid()
 	var target := picked
-	var first := _skill_tile(grid, null, "", current == null, func(): put_skill(target, null))
+	var first := _skill_tile(_choice_grid(), null, "", current == null, func(): put_skill(target, null))
+	# One captioned group per weapon type, so a long list reads in parts.
+	var groups := {}
 	for a in learned:
-		var why := locked_reason(a, set, p)
-		var tile := _skill_tile(grid, a, why, a == current, func(): put_skill(target, a))
-		if a == current:
-			first = tile
-	_show_detail(_skill_text(current, ""))
+		if not groups.has(a.required_class):
+			groups[a.required_class] = []
+		groups[a.required_class].append(a)
+	var classes := groups.keys()
+	classes.sort()
+	for c in classes:
+		_caption(_list, "%s (%d)" % [ActionData.skill_class_name(c), groups[c].size()])
+		var grid := _choice_grid()
+		for a in groups[c]:
+			var why := locked_reason(a, set, p)
+			var tile := _skill_tile(grid, a, why, a == current, func(): put_skill(target, a))
+			if a == current:
+				first = tile
+	_show_detail(_skill_text(current, ""), current)
 	return first
 
 
@@ -611,7 +638,7 @@ func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on
 	tile.icon_view.set_flags(why != "", false, worn and a != null)
 	tile.pressed.connect(on_press)
 	var text := _skill_text(a, why)
-	tile.focus_entered.connect(func(): _show_detail(text))
+	tile.focus_entered.connect(func(): _show_detail(text, a))
 	grid.add_child(tile)
 	return tile
 
@@ -665,11 +692,22 @@ func _button(parent: Control, text: String, on_press: Callable) -> Button:
 	return b
 
 
+## B goes from the list of choices back to the slots; on the slots it does
+## nothing (only Start, Esc and the Close button leave the Armory).
+func _step_back() -> void:
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus and _list.is_ancestor_of(focus) and not _slot_buttons.is_empty():
+		_slot_buttons[mini(picked, _slot_buttons.size() - 1)].grab_focus()
+
+
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	var back: bool = event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed
+	# Only Esc, Start and the Close button leave; B steps back a level, never out.
+	var back: bool = (event is InputEventKey and event.pressed and not event.echo
+		and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed
 		and event.button_index == JOY_BUTTON_START)
+	var step_back: bool = not back and event.is_action_pressed("ui_cancel")
 	var left: bool = (event is InputEventJoypadButton and event.pressed
 		and event.button_index == JOY_BUTTON_LEFT_SHOULDER) or (event is InputEventKey and event.pressed
 		and not event.echo and event.physical_keycode == KEY_Q)
@@ -679,6 +717,9 @@ func _input(event: InputEvent) -> void:
 	if back:
 		get_viewport().set_input_as_handled()
 		close()
+	elif step_back:
+		get_viewport().set_input_as_handled()
+		_step_back()
 	elif left or right:
 		get_viewport().set_input_as_handled()
 		show_tab(Tab.SKILLS if tab == Tab.EQUIPMENT else Tab.EQUIPMENT)

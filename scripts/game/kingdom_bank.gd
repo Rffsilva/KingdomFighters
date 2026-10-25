@@ -13,7 +13,7 @@ extends "res://scripts/game/gem_smith.gd"
 ## moves the piece (ServerState.bank_move), so two members can't take the same
 ## one; in your own castle (Kingdom mode, or an Online room without accounts)
 ## it is the local one, shared by your 3 characters (AccountChest.kingdom).
-## Gamepad: D-pad or left stick, A to move a piece, B or Start closes.
+## Gamepad: D-pad or left stick, A to move a piece, Start closes, B steps back.
 ## Keyboard: arrows or WASD, Enter, Esc. Touch: tap.
 
 ## The code of the Kingdom whose bank the server keeps, or "" for the local one.
