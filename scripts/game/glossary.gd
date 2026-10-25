@@ -358,10 +358,12 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 [b]Level up[/b]: when XP raises your level, the Level up pages come after the run: spend the level's stat points and pick its Skill (a Special every %d levels, a Super every %d, an Ultimate every %d).
 [b]The end chest[/b]: once the monsters of the last room are dead, each player breaks their own chest (stand by it and press Use). It holds gear, jewels, a gem and gold, goes to the account chest (a piece that doesn't fit is sold for gold) and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
 [b]Gold[/b] from mini-bosses is kept only if the dungeon is cleared.
-[b]The Arena[/b]: the courtyard's Arena door is closed for now ("coming soon").""" % [
+[b]The Arena[/b]: the courtyard's Arena door is closed for now ("coming soon").
+[b]The kingdom chest[/b] stands in your castle's courtyard, east of the Celestial Jeweler's counter: a big chest (%d pieces; the account chest holds %d) for what you don't want. Every character shares it. Pieces move between it and the account chest or the character's gear, one press each; a full chest keeps the piece where it was, and nothing is sold.""" % [
 		", ".join(ranks), x.mini_boss_percent, x.difference_percent_per_level, x.difference_min_percent,
 		x.difference_max_percent, x.xp_to_next_per_level, r.max_level,
-		r.special_every_levels, r.super_every_levels, r.ultimate_every_levels, x.chest_xp_per_level]
+		r.special_every_levels, r.super_every_levels, r.ultimate_every_levels, x.chest_xp_per_level,
+		CHEST_CONFIG.kingdom_capacity, CHEST_CONFIG.account_capacity]
 
 
 static func _gear_levels(h: Color) -> String:

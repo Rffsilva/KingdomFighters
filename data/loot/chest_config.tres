@@ -28,3 +28,4 @@ account_capacity = 60
 overflow_gold_base = 25
 overflow_rarity_multiplier = Array[int]([1, 2, 4])
 warn_free_slots = 3
+kingdom_capacity = 200

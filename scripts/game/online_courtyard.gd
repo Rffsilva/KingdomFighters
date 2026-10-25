@@ -98,6 +98,9 @@ func use_spot(id: StringName) -> void:
 	if id == &"jeweler":
 		_say("The Celestial Jeweler works in your own castle: pick Kingdom in the main menu.")
 		return
+	if id == &"kingdom_chest":
+		_say("The kingdom chest is in your own castle: pick Kingdom in the main menu.")
+		return
 	if id == &"chest":
 		touch.release_all()
 		touch.visible = false

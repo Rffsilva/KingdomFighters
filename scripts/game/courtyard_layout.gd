@@ -81,6 +81,10 @@ extends Resource
 ## of the Gemsmith's: gear levels with jewels (celestial_jeweler.gd).
 @export var jeweler := Rect2i(-110, 240, 96, 36)
 
+## The kingdom chest, east of the Celestial Jeweler's counter: a big chest
+## shared by all the account's characters (kingdom_chest.gd).
+@export var kingdom_chest := Rect2i(54, 240, 76, 40)
+
 ## The gear chest, and the well in the middle of the courtyard.
 @export var chest := Rect2i(-470, 240, 76, 40)
 @export var well := Rect2i(-150, 30, 90, 56)
@@ -91,6 +95,7 @@ extends Resource
 @export var spawn_chest := Vector2i(-432, 210)
 @export var spawn_gemsmith := Vector2i(-214, 262)
 @export var spawn_jeweler := Vector2i(16, 262)
+@export var spawn_kingdom_chest := Vector2i(92, 304)
 
 
 ## The doors' ground in front of the keep's wall, where the character uses
@@ -110,6 +115,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"chest", "name": "Gear chest", "area": chest.grow(reach / 2)},
 		{"id": &"gemsmith", "name": "Gemsmith", "area": gemsmith.grow(reach / 2)},
 		{"id": &"jeweler", "name": "Celestial Jeweler", "area": jeweler.grow(reach / 2)},
+		{"id": &"kingdom_chest", "name": "Kingdom chest", "area": kingdom_chest.grow(reach / 2)},
 	]
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():
@@ -179,7 +185,7 @@ func east_wall() -> Rect2i:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [keep_wall, stands, chest, gemsmith, jeweler, well, east_wall(), castle_wall, hall_north(),
+	var out: Array[Rect2i] = [keep_wall, stands, chest, gemsmith, jeweler, kingdom_chest, well, east_wall(), castle_wall, hall_north(),
 		hall_south(), gatekeeper]
 	out.append_array(fence())
 	out.append_array(duel_fence())

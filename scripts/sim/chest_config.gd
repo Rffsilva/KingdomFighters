@@ -73,6 +73,12 @@ const GEM_SIZES := 3
 ## The reveal warns when fewer pieces than this fit.
 @export var warn_free_slots := 3
 
+@export_group("Kingdom chest")
+## Pieces the kingdom chest holds: a big dump box shared by the account's
+## characters, beside the account chest. Nothing is sold when it is full: a
+## piece just stays where it was.
+@export var kingdom_capacity := 200
+
 
 ## The weights of `level`'s row in `table` (rows of `width`).
 static func row(table: Array[int], width: int, level: int) -> Array[int]:
