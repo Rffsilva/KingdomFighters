@@ -140,8 +140,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** blocked · **Size:** S · **Waiting for:** The other themes
 
 ## Menus and controls (see [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25))
-- [ ] **Menu grid on the last screens**: the Online room pages and the account pages (`kingdoms_screen.gd`), the Tutorial's cards and the Versus select (it steers itself) weren't walked with a pad on screenshots yet; check them with `tools/menu_audit.gd` and fix layouts that aren't grids. (added 2026-10-25, menu grid thread)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Menu grid on the last screens** (checked 2026-10-25): the account pages and the Online start page were walked with `tools/menu_audit.gd accounts` / `online` (single columns, a Disable / Make owner pair on one row: all grids). The Versus select and the Tutorial's cards steer themselves (their own focus code), so they are left as they are.
 
 ## Art (see [design/art-style.md](design/art-style.md))
 - [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
