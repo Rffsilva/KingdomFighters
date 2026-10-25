@@ -64,6 +64,27 @@ func _vault(account_id: int) -> Dictionary:
 	return _vaults[account_id]
 
 
+## The character in `slot` of the account's vault, or null: what a dungeon
+## run is built from, never what a client says it has.
+func character_of(account_id: int, slot: int) -> CharacterSheet:
+	var slots: Array = _vault(account_id).roster.get("slots", [])
+	if slot < 0 or slot >= slots.size() or not slots[slot] is Dictionary:
+		return null
+	return CharacterSheet.from_dict(slots[slot])
+
+
+## Changes the account's vault on the server's own say (a dungeon's rewards):
+## `change` gets the vault's documents and returns what it likes; the new
+## revision is saved, and a device that is behind takes it.
+func grant(account_id: int, change: Callable) -> Variant:
+	var current := _vault(account_id)
+	store.write("vault_%d_before" % account_id, {"rev": current.rev, "roster": current.roster, "chest": current.chest})
+	var answer: Variant = change.call(current)
+	current.rev = int(current.rev) + 1
+	store.write("vault_%d" % account_id, current)
+	return answer
+
+
 func _save() -> void:
 	store.write("accounts", accounts.to_dict())
 	store.write("kingdoms", kingdoms.to_dict())
