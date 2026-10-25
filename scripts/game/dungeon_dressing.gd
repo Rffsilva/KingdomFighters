@@ -18,7 +18,7 @@ const ROOM_KINDS: Array[StringName] = [&"rug"]
 const ROOMS: Array[StringName] = [&"start", &"combat", &"ambush", &"trap", &"rest", &"mini_boss", &"chest",
 		&"boss", &"corridor"]
 ## Features a rug must not hide.
-const KEEP_CLEAR: Array[StringName] = [&"spikes", &"lever", &"plate", &"spring", &"gate"]
+const KEEP_CLEAR: Array[StringName] = [&"spikes", &"spring"]
 const GLOW_RINGS := 3
 const MIST_DRIFT := 0.006
 

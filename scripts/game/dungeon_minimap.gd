@@ -1,7 +1,7 @@
 class_name DungeonMinimap
 extends RefCounted
 ## The dungeon's minimap: every floor tile the player has been near, a dot for
-## the player, the gates and the end chest once seen. Engine-facing only (it
+## the player and the end chest once seen. Engine-facing only (it
 ## reads the sim and draws); the map itself is DungeonMap.
 
 ## Tiles around the player that count as seen.
@@ -53,8 +53,8 @@ func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle) ->
 			if is_seen(t) and map.is_floor(t):
 				canvas.draw_rect(Rect2(at + Vector2(t) * k, Vector2(k, k)), Color(style.bone, 0.8))
 	for f in map.features:
-		if (f.kind == &"chest" or f.kind == &"gate") and is_seen(_feature_tile(f)):
-			var c := style.grace if f.kind == &"chest" else style.health
+		if f.kind == &"chest" and is_seen(_feature_tile(f)):
+			var c := style.grace
 			canvas.draw_rect(Rect2(at + Vector2(_feature_tile(f)) * k - Vector2(1, 1), Vector2(k + 2, k + 2)), c)
 	canvas.draw_circle(at + (Vector2(player) + Vector2(0.5, 0.5)) * k, maxf(k, 2.5), style.grace_pale)
 

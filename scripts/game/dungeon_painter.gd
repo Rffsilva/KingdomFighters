@@ -1,6 +1,6 @@
 extends RefCounted
 ## Draws a dungeon (DungeonMap) around the fighters: the floor tiles, tinted
-## by the kind of room, the spikes and the shut doors, live every frame and
+## by the kind of room and the spikes, live every frame and
 ## only on screen (a dungeon is far too big for one texture), and the low
 ## walls and chests as props drawn in depth order with the fighters. Flat
 ## shaded, in the ArtStyle's colors. Art only: what is solid is the map.
@@ -10,9 +10,7 @@ extends RefCounted
 const WALL_HEIGHT := 22.0
 const CHEST_HEIGHT := 26.0
 const CHEST_LID := 9.0
-const DOOR_HEIGHT := 18.0
 const SPIKE_HEIGHT := 22.0
-const LEVER_HEIGHT := 48.0
 ## How much of a room kind's color tints its floor.
 const TINT := 0.16
 ## Extra screen pixels drawn past the edge, so nothing pops in.
@@ -26,9 +24,9 @@ const Dressing := preload("res://scripts/game/dungeon_dressing.gd")
 var map: DungeonMap
 var style: ArtStyle
 var view: ArenaView
-## The sim, for the spikes' timing and the shut doors.
+## The sim, for the spikes' timing.
 var sim: CombatSim
-## The run's rules, for the gates and switches (set after it is built).
+## The run's rules, for the chests (set after it is built).
 var runner: DungeonRunner
 var look: DungeonLook
 ## The theme's set dressing (null when its look has none).
@@ -127,8 +125,6 @@ func draw_floor(canvas: CanvasItem) -> void:
 		dressing.draw_lights(canvas, sim.tick, screen)
 	_draw_stairs(canvas)
 	_draw_spikes(canvas)
-	_draw_plates(canvas)
-	_draw_doors(canvas)
 
 
 ## A floor tile's color (its stone, tinted by its room): found once.
@@ -175,50 +171,6 @@ func _draw_spikes(canvas: CanvasItem) -> void:
 				style.iron.lightened(0.25) if up else style.iron.darkened(0.3))
 
 
-## Floor plates: a stone slab set in the floor, sunk once stepped on.
-func _draw_plates(canvas: CanvasItem) -> void:
-	for i in map.features.size():
-		var f: Dictionary = map.features[i]
-		if f.kind != &"plate":
-			continue
-		var top := at(Vector2(map.origin_px() + f.tile * map.tile_size))
-		if top.x < -MARGIN or top.x > 1280.0 + MARGIN or top.y < -MARGIN or top.y > 720.0 + MARGIN:
-			continue
-		var size := float(map.tile_size)
-		var rect := Rect2(top, Vector2(size, size * ArenaView.Y_SCALE)).grow(-8.0)
-		var used: bool = runner != null and runner.switched.get(i, false)
-		canvas.draw_rect(rect, Color(style.ink, 0.8))
-		canvas.draw_rect(rect.grow(-3.0), style.grace if used else style.grace_dark)
-		canvas.draw_rect(rect.grow(-3.0), Color(style.ink, 0.5), false, 2.0)
-
-
-## Whether `rect` (a shut door) is a gate that hasn't been opened.
-func _is_gate(rect: Rect2i) -> bool:
-	return runner != null and runner.gates.keys().any(func(g): return not runner.gates[g] and runner.gate_rect(g) == rect)
-
-
-## Shut doors: iron bars across the doorway. A gate's bars are gold-trimmed
-## and thick: it opens with a lever or a plate, not by clearing a room.
-func _draw_doors(canvas: CanvasItem) -> void:
-	for d in sim.doors:
-		var a := at(Vector2(d.position))
-		var b := at(Vector2(d.end))
-		var rect := Rect2(a, b - a)
-		canvas.draw_rect(rect, Color(style.ink, 0.8))
-		var vertical := rect.size.y > rect.size.x
-		var count := int(maxf(rect.size.x, rect.size.y) / 14.0)
-		for k in range(1, count):
-			var along := float(k) / count
-			if vertical:
-				canvas.draw_line(rect.position + Vector2(0, rect.size.y * along),
-					rect.position + Vector2(rect.size.x, rect.size.y * along), style.iron, 6.0 if _is_gate(d) else 3.0)
-			else:
-				canvas.draw_line(rect.position + Vector2(rect.size.x * along, -DOOR_HEIGHT * 0.5),
-					rect.position + Vector2(rect.size.x * along, rect.size.y), style.iron, 6.0 if _is_gate(d) else 3.0)
-		var gate := _is_gate(d)
-		canvas.draw_rect(rect, style.grace_dark if gate else style.health.darkened(0.2), false, 4.0 if gate else 2.0)
-
-
 ## The walls and the chests, for ArenaView.props.
 func props() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -235,8 +187,6 @@ func props() -> Array[Dictionary]:
 			&"chest":
 				var slot: int = f.slot
 				out.append({"y": (foot.y + 14) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_chest(canvas, foot, slot)})
-			&"lever":
-				out.append({"y": (foot.y + 10) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_lever(canvas, foot, i)})
 	return out
 
 
@@ -288,24 +238,6 @@ func _poly(canvas: CanvasItem, pts: PackedVector2Array, fill: Color) -> void:
 	var closed := pts.duplicate()
 	closed.append(pts[0])
 	canvas.draw_polyline(closed, style.ink, 2.0)
-
-
-## A lever: a stone post with a handle that swings over once it is pulled.
-func _draw_lever(canvas: CanvasItem, foot: Vector2i, index: int) -> void:
-	var a := at(Vector2(foot) + Vector2(-24, -12))
-	var c := at(Vector2(foot) + Vector2(24, 12))
-	if not _on_screen(a, c):
-		return
-	var base := Rect2(Vector2(a.x, c.y - 18.0), Vector2(c.x - a.x, 18.0))
-	canvas.draw_rect(base, style.stone_light)
-	canvas.draw_rect(base, style.ink, false, 2.0)
-	var pivot := Vector2((a.x + c.x) / 2.0, c.y - 18.0)
-	var pulled: bool = runner != null and runner.switched.get(index, false)
-	var tip := pivot + Vector2(24.0 if pulled else -24.0, -LEVER_HEIGHT * 0.8)
-	canvas.draw_line(pivot, tip, style.ink, 9.0)
-	canvas.draw_line(pivot, tip, style.iron.lightened(0.2), 5.0)
-	canvas.draw_circle(tip, 8.0, style.grace if pulled else style.health)
-	canvas.draw_circle(tip, 8.0, style.ink, false, 2.0)
 
 
 ## A chest; its owner's slot picks the color of its clasp, and a chest that

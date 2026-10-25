@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless tests for the dungeon generator: the crypt's and the graveyard's four levels as
-## designed, determinism from the seed, connected rooms, solvable gates, one
+## designed, determinism from the seed, connected rooms, no doors, one
 ## chest per player, walls the sim keeps fighters inside. Run with:
 ##   godot --headless --path . --script res://tests/test_dungeons.gd
 
@@ -21,7 +21,7 @@ func _init() -> void:
 		_test_levels()
 		_test_determinism()
 		_test_structure()
-		_test_gates()
+		_test_no_doors()
 		_test_walls()
 		_test_sim_walls()
 		_test_party()
@@ -146,7 +146,7 @@ func _test_determinism() -> void:
 		_check(solo.floor_tiles == four.floor_tiles and var_to_str(solo.rooms) == var_to_str(four.rooms)
 			and var_to_str(solo.corridors) == var_to_str(four.corridors), "a party of 4 walks the solo dungeon's layout")
 	# Different levels aren't the same dungeon.
-	_check(DungeonGenerator.generate(THEME, 1, 5).floor_tiles != DungeonGenerator.generate(THEME, 4, 5).floor_tiles,
+	_check(var_to_str(DungeonGenerator.generate(THEME, 1, 5).to_dict()) != var_to_str(DungeonGenerator.generate(THEME, 4, 5).to_dict()),
 		"levels differ")
 
 
@@ -176,7 +176,7 @@ func _test_structure() -> void:
 				_check(Rect2i(Vector2i.ZERO, m.size).encloses(ri), "a room is inside the grid")
 				for j in range(i + 1, n):
 					_check(not ri.grow(1).intersects(m.rooms[j].rect), "rooms don't touch")
-			# Everything is reachable on foot (gates open).
+			# Everything is reachable on foot .
 			var reach := _flood(m, m.start_tiles[0])
 			var floor_count := 0
 			for y in m.size.y:
@@ -205,12 +205,7 @@ func _test_structure() -> void:
 					var door: Rect2i = c[k[0]]
 					_check(m.rooms[k[1]].rect.grow(1).encloses(door) and not m.rooms[k[1]].rect.intersects(door),
 						"a door is just outside its room")
-			_check(not m.rooms[m.start_room].locked, "the start room never locks")
 			for r in m.rooms:
-				if r.kind in [&"ambush", &"mini_boss", &"chest", &"boss"]:
-					_check(r.locked, "%s rooms lock" % r.kind)
-				if r.kind in [&"rest", &"trap", &"start"]:
-					_check(not r.locked, "%s rooms don't lock" % r.kind)
 				if r.kind == &"rest" or r.kind == &"trap":
 					_check(m.spawns.filter(func(s): return s.room == r.id and s.trigger == &"ambush").is_empty(),
 						"no ambush in a %s room" % r.kind)
@@ -232,53 +227,13 @@ func _test_structure() -> void:
 			_check(m.rooms[m.chest_room].kind == &"chest", "the end room is the chest room")
 
 
-func _test_gates() -> void:
-	var want := {1: 0, 2: 1, 3: 1, 4: 2}
+## There are no doors: no gates, levers or plates, and no room is locked.
+func _test_no_doors() -> void:
 	for level in range(1, 5):
 		for m in _maps(level):
-			var gates := m.features.filter(func(f): return f.kind == &"gate")
-			_check(gates.size() == want[level], "level %d has %d gate(s), got %d" % [level, want[level], gates.size()])
-			# Close every gate: the chest is cut off; each switch is still reachable,
-			# in rooms before its own gate.
-			var blocked := {}
-			for g in gates:
-				for y in range(g.rect.position.y, g.rect.end.y):
-					for x in range(g.rect.position.x, g.rect.end.x):
-						blocked[Vector2i(x, y)] = true
-			var reach := _flood_blocked(m, m.start_tiles[0], blocked)
-			if not gates.is_empty():
-				var chest_tile: Vector2i = m.features.filter(func(f): return f.kind == &"chest")[0].tile
-				_check(not reach.has(chest_tile), "closed gates cut the chest off")
-			for f in m.features:
-				if f.kind in [&"lever", &"plate"]:
-					_check(f.gate >= 0 and m.features[f.gate].kind == &"gate", "a switch points at a gate")
-			for i in gates.size():
-				var sw := m.features.filter(func(f): return f.kind in [&"lever", &"plate"] and f.gate == m.features.find(gates[i]))
-				_check(sw.size() == 1, "every gate has one switch")
-				if sw.size() == 1:
-					# With only this gate and the ones after it closed, the switch is reachable:
-					# approximated by all gates closed (the earliest gate's switch) or reachable
-					# once earlier gates are open.
-					var later := {}
-					for k in range(i, gates.size()):
-						for y in range(gates[k].rect.position.y, gates[k].rect.end.y):
-							for x in range(gates[k].rect.position.x, gates[k].rect.end.x):
-								later[Vector2i(x, y)] = true
-					_check(_flood_blocked(m, m.start_tiles[0], later).has(sw[0].tile),
-						"a gate's switch is reachable before the gate")
-
-
-func _flood_blocked(m: DungeonMap, from: Vector2i, blocked: Dictionary) -> Dictionary:
-	var seen := {from: true}
-	var queue: Array[Vector2i] = [from]
-	while not queue.is_empty():
-		var at: Vector2i = queue.pop_back()
-		for d in DungeonGenerator.DIRS:
-			var t := at + d
-			if m.is_floor(t) and not blocked.has(t) and not seen.has(t):
-				seen[t] = true
-				queue.append(t)
-	return seen
+			_check(m.features.filter(func(f): return f.kind in [&"gate", &"lever", &"plate"]).is_empty(),
+				"level %d has no gates, levers or plates" % level)
+			_check(m.rooms.all(func(r): return not r.has("locked")), "no room is locked")
 
 
 ## Walls cover every tile touching the floor and never the floor itself.

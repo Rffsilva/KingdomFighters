@@ -323,11 +323,9 @@ static func describe(theme: DungeonTheme, number: int) -> String:
 	if lvl.mini_bosses > 0:
 		lines.append("%d mini-boss%s (%s), each dropping gold and potions." % [lvl.mini_bosses,
 			"es" if lvl.mini_bosses > 1 else "", String(lvl.mini_boss_rank).capitalize()])
-	if lvl.gates > 0:
-		lines.append("%d gate%s to open." % [lvl.gates, "s" if lvl.gates > 1 else ""])
 	if lvl.boss_room:
 		lines.append("A boss guards the chests at the end.")
-	lines.append("Locked rooms shut behind you until their enemies fall; spikes hurt.")
+	lines.append("Spikes hurt.")
 	return "\n".join(lines)
 
 
