@@ -242,6 +242,18 @@ func _test_jeweler() -> void:
 		if child is Button and child.text.contains("destroyed"):
 			warned = true
 	_check(warned, "a Chaos try warns that the piece can be destroyed")
+	# From +10 the panel (gauge, failure line, extras row) keeps the Upgrade button on screen.
+	smith.pending = ""
+	smith._refresh(false)
+	await process_frame
+	await process_frame
+	var scroll: ScrollContainer = smith._detail.get_parent()
+	var button: Button
+	for child in smith._detail.get_children():
+		if child is Button and child.text.begins_with("Upgrade"):
+			button = child
+	_check(button != null and button.position.y + button.size.y <= scroll.size.y,
+		"the Upgrade button of the +10 try is inside the detail panel without scrolling")
 	_check(smith.upgrade(mine, 99) == R.DESTROYED, "a failed Chaos try")
 	_check(mine not in c.owned and c.weapons[0] == null and smith.account.jewels == [3, 0, 3],
 		"destroys the piece, takes it off and spends the jewels")

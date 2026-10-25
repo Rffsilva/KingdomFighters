@@ -455,12 +455,12 @@ func _gear_detail() -> void:
 
 ## The picked piece at the top of the detail: its icon, title and what is in
 ## its slots (each gem a small tile) and `extra`.
-func _piece_header(piece, extra: String) -> void:
+func _piece_header(piece, extra: String, icon_size := 96) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_detail.add_child(row)
 	var icon := ItemIcon.new()
-	icon.custom_minimum_size = Vector2(96, 96)
+	icon.custom_minimum_size = Vector2(icon_size, icon_size)
 	icon.set_item(piece)
 	row.add_child(icon)
 	var text := VBoxContainer.new()
@@ -472,7 +472,7 @@ func _piece_header(piece, extra: String) -> void:
 		gems.add_theme_constant_override("separation", 4)
 		text.add_child(gems)
 		for code in piece.gems:
-			var t := ItemTile.of_gem(GEMS, code, -1, "", 48)
+			var t := ItemTile.of_gem(GEMS, code, -1, "", 48 if icon_size > 64 else 36)
 			t.focus_entered.connect(func(): _focus.text = "%s\n%s" % [GEMS.name_of(code), GEMS.gem_of(code).describe(GEMS.size_of(code))])
 			gems.add_child(t)
 	_small(text, extra)
