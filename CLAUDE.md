@@ -61,6 +61,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/art-style.md](docs/design/art-style.md) | **Art style guide** (Elden Ring x Cult of the Lamb): palette, damage type colors, archetype looks, UI |
 | [docs/tech.md](docs/tech.md) | Engine and technical foundations |
 | [docs/decisions.md](docs/decisions.md) | Open questions, ideas for later, dated decisions log |
+| [docs/todo.md](docs/todo.md) | **To do list**: things not built yet that can be done later, by system (gems, loot, ...) |
 | [docs/content/](docs/content/) | Making content: data reference, balance guidelines, workflow |
 
 ## Claude Skills for Content
