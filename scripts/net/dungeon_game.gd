@@ -228,7 +228,6 @@ func unpack(text: String, seat_stats: Dictionary) -> bool:
 		StateCodec.write(p, StateCodec.fill(entry, sim.rules, null))
 		sim.pickups.append(p)
 	sim.gold = saved.gold
-	sim.doors.assign(saved.get("doors", []))
 	sim.events.clear()
 	return true
 

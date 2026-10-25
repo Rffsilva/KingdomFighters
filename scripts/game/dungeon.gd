@@ -1,10 +1,9 @@
 extends Node2D
 ## A dungeon run (Kingdom mode): the map the Gatekeeper's DungeonRun made,
 ## played in the combat sim by a DungeonRunner. The whole fight kit works.
-## Locked rooms shut their doors until their monsters are dead, spikes hurt,
+## There are no doors: every room is open. Spikes hurt,
 ## and the gold the mini-bosses drop is shared by the party and kept if the
-## dungeon is cleared (the chest room's monsters dead). Gates open with a
-## lever (attacked) or a floor plate. Kills give XP (shared by the party, and
+## dungeon is cleared (the chest room's monsters dead). Kills give XP (shared by the party, and
 ## kept whatever happens); once the dungeon is cleared, Use by your chest
 ## breaks it: its gear, jewels, gems and gold go to the Armory and it
 ## gives XP of its own (ChestReveal). Esc opens the menu (Resume, Character, Settings,
@@ -21,8 +20,6 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-## A gate farther than this from the player opened out of sight (pixels).
-const GATE_NEAR_PX := 700
 const COURTYARD := "res://scenes/courtyard.tscn"
 const ONLINE := "res://scenes/online.tscn"
 const CHARACTERS := "res://scenes/characters.tscn"
@@ -84,6 +81,9 @@ var xp_banked := 0
 ## so this scene saves nothing and asks the server to open the chest.
 var server_pays := false
 var _chest_asked := false
+var _last_report := ""
+## Ticks between reports of the party game's kills to the server.
+const REPORT_TICKS := 300
 var levels_gained := 0
 var chest_loot: ChestLoot
 var chest_result := {}
@@ -251,6 +251,8 @@ func _online_tick(state: Dictionary) -> bool:
 		_finish("lost")
 	if advanced:
 		view.on_step(sim.events)
+		if sim.tick % REPORT_TICKS == 0:
+			_report_to_server()
 	# What a rollback's replay made that the first play of its frame didn't.
 	if not online.session.late_events.is_empty():
 		view.play_late(online.session.late_events)
@@ -279,28 +281,8 @@ func _on_link_ended(reason: String) -> void:
 func _read_events(events: Array[Dictionary]) -> void:
 	for e in events:
 		match e.type:
-			&"room_locked":
-				_say("The doors shut behind you.")
-			&"room_cleared":
-				_say("The doors open.")
 			&"ambush":
 				_say("An ambush!")
-			&"gate_opened":
-				_say("A lever clunks. A gate opens." if e.kind == &"lever" else "A plate clicks. A gate opens.")
-				if e.kind == &"lever":
-					SoundPlayer.sfx(&"lever_pull")
-				SoundPlayer.sfx(&"gate_open")
-				if _gate_is_far(e.gate):
-					SoundPlayer.sfx(&"gate_chime")
-					_say("A gate opened somewhere out of sight.")
-
-
-## Whether gate feature `gate` is farther from the player than GATE_NEAR_PX
-## (so it is off screen).
-func _gate_is_far(gate: int) -> bool:
-	var at := runner.gate_rect(gate).get_center()
-	var here := Vector2i(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
-	return here.distance_squared_to(at) > GATE_NEAR_PX * GATE_NEAR_PX
 
 
 func _finish(result: String) -> void:
@@ -350,9 +332,10 @@ func _try_chest() -> void:
 ## sold), its XP to the character.
 func _break_chest() -> void:
 	if server_pays:
-		if not _chest_asked and runner.at_chest(me):
+		if not _chest_asked and runner.at_chest(me) and runner.open_chest(me):
+			# The server trusts this game: it is told the boss room and the chest's XP.
 			_chest_asked = true
-			run.online.link.ask_server("CHEST")
+			run.online.link.ask_server("CHEST|%d|%d" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me]])
 		return
 	if not runner.open_chest(me):
 		return
@@ -394,12 +377,24 @@ func _on_server_said(text: String) -> void:
 	reveal.show_loot(chest_loot, chest_result, int(answer.xp), int(answer.levels))
 
 
+## Tells the server what this game made: the XP of its kills, the gold and
+## whether the dungeon is cleared (it pays the difference to what it was told before).
+func _report_to_server() -> void:
+	if not server_pays:
+		return
+	var text := "REPORT|%d|%d|%d" % [runner.kill_xp[me], sim.gold if runner.finished else 0, 1 if runner.finished else 0]
+	if text != _last_report:
+		_last_report = text
+		run.online.link.ask_server(text)
+
+
 ## Adds the XP earned since the last time to the character (kills first, the
 ## chest's later) and saves. Returns the levels it gave.
 func _bank_xp() -> int:
 	if server_pays:
-		# The server pays it from its own copy of the game.
+		# The server pays what this game reports (kills here, the chest's on its request).
 		xp_banked = maxi(xp_banked, runner.xp_of(me))
+		_report_to_server()
 		return 0
 	var fresh := runner.xp_of(me) - xp_banked
 	if fresh <= 0:

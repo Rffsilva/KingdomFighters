@@ -17,9 +17,6 @@ var projectiles: Array[ProjectileState] = []
 var pickups: Array[PickupState] = []
 ## The gold the party has taken so far: one pool for everybody.
 var gold := 0
-## Doors that are shut right now, solid like config.walls (a dungeon room
-## whose enemies are still alive). Set by the dungeon's runner, in pixels.
-var doors: Array[Rect2i] = []
 ## Ticks a projectile that has nobody left to hit stays where it is before it
 ## disappears, so a point-blank shot is still seen.
 const PROJECTILE_LINGER_TICKS := 5
@@ -1746,8 +1743,6 @@ func _clamp_to_arena(f: FighterState) -> void:
 		_push_out_of_wall(f, wall, r)
 		x = f.pos.x
 		y = f.pos.y
-	for door in doors:
-		_push_out_of_wall(f, door, r)
 
 
 ## Moves a fighter whose body overlaps `wall` (in pixels) out of it, along the
@@ -1876,8 +1871,6 @@ func snapshot() -> String:
 		parts.append(f.snapshot())
 	for p in projectiles:
 		parts.append(p.snapshot())
-	for d in doors:
-		parts.append("D%d,%d,%d,%d" % [d.position.x, d.position.y, d.size.x, d.size.y])
 	if gold > 0 or not pickups.is_empty():
 		parts.append("G%d" % gold)
 		for p in pickups:
@@ -1897,10 +1890,8 @@ func save_state() -> Dictionary:
 	var pickup_states: Array[Dictionary] = []
 	for p in pickups:
 		pickup_states.append(StateUtil.read(p))
-	var door_states: Array[Rect2i] = doors.duplicate()
 	return {"tick": tick, "rng_state": rng_state, "next_action_serial": next_action_serial,
-		"fighters": fighter_states, "projectiles": projectile_states, "pickups": pickup_states, "gold": gold,
-		"doors": door_states}
+		"fighters": fighter_states, "projectiles": projectile_states, "pickups": pickup_states, "gold": gold}
 
 
 ## Goes back to a state from save_state() of this sim (same fighters, plus
@@ -1924,5 +1915,4 @@ func load_state(state: Dictionary) -> void:
 		StateUtil.write(p, saved)
 		pickups.append(p)
 	gold = state.gold
-	doors.assign(state.get("doors", []))
 	events.clear()

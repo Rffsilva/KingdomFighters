@@ -4,7 +4,7 @@ extends RefCounted
 ## level. Integer math and DungeonRng only, so every machine builds the same
 ## dungeon from the same inputs (online co-op sends the inputs, not the map).
 ##
-## Two random streams: the layout (rooms, corridors, kinds, gates) depends
+## Two random streams: the layout (rooms, corridors, kinds) depends
 ## only on theme, level and seed, so a party of 1 and a party of 4 walk the
 ## same dungeon; the population (enemies, hazards, chests) also depends on the
 ## party.
@@ -13,10 +13,9 @@ extends RefCounted
 ##    the start in the left column); the chest room is the deepest leaf on a
 ##    long enough path (on a boss level its guard is the boss); a few loops are
 ##    added. Ordinary rooms get a kind, the mini-boss
-##    rooms are the deepest side rooms, gates sit on the main path and their
-##    levers or plates in rooms reachable before them. A layout that can't be
+##    rooms are the deepest side rooms. A layout that can't be
 ##    built is redrawn from the next try.
-## 2. Population: enemies, spikes, springs, switches, gates and one chest per
+## 2. Population: enemies, spikes, springs and one chest per
 ##    player in the chest room.
 
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
@@ -163,42 +162,6 @@ static func _layout(theme: DungeonTheme, lvl: DungeonLevel, rng: DungeonRng) -> 
 			break
 		kinds[r] = MINI_BOSS_KIND
 		minis.append(r)
-	# Gates on the main path, each opened by a switch before it.
-	var gates: Array[Dictionary] = []
-	var gate_cands: Array[int] = []
-	for k in range(1, main.size() - 1):
-		gate_cands.append(main[k + 1] - 1)  # edge of the tree edge into main[k + 1]
-	gate_cands.append(chest - 1)
-	var chosen: Array[int] = []
-	for e in rng.shuffled(gate_cands):
-		if chosen.size() >= lvl.gates or chosen.has(e):
-			continue
-		var closed := chosen.duplicate()
-		closed.append(e)
-		if _reach(n, edges, closed, 0).has(chest):
-			continue  # a loop goes around it
-		chosen.append(e)
-	if chosen.size() < lvl.gates:
-		return {}
-	chosen.sort_custom(func(a, b): return depth[edges[a].y] < depth[edges[b].y])
-	var used_switch_rooms: Array[int] = []
-	for g in chosen.size():
-		var closed := chosen.slice(g)
-		var region := _reach(n, edges, closed, 0)
-		var side: Array[int] = []
-		var other: Array[int] = []
-		for r in range(1, n):
-			if region.has(r) and r != chest and not used_switch_rooms.has(r):
-				if on_main.has(r):
-					other.append(r)
-				else:
-					side.append(r)
-		var pool := side if not side.is_empty() else other
-		if pool.is_empty():
-			return {}
-		var room: int = rng.pick(pool)
-		used_switch_rooms.append(room)
-		gates.append({"edge": chosen[g], "switch_room": room, "switch": &"lever" if rng.chance(50) else &"plate"})
 	# Rooms and corridors.
 	var rects: Array[Rect2i] = []
 	for i in n:
@@ -208,7 +171,7 @@ static func _layout(theme: DungeonTheme, lvl: DungeonLevel, rng: DungeonRng) -> 
 		corridors.append(_corridor(theme, rects, cells, e.x, e.y, rng))
 	return {
 		"cells": cells, "parent": parent, "depth": depth, "edges": edges, "main": main, "kinds": kinds,
-		"chest": chest, "rects": rects, "corridors": corridors, "gates": gates,
+		"chest": chest, "rects": rects, "corridors": corridors,
 	}
 
 
@@ -319,7 +282,7 @@ static func _build(theme: DungeonTheme, lvl: DungeonLevel, layout: Dictionary, s
 				links.append(e.x)
 		map.rooms.append({
 			"id": i, "kind": kinds[i], "rect": rects[i], "cell": cells[i], "depth": layout.depth[i],
-			"main": on_main.has(i), "locked": false, "links": links,
+			"main": on_main.has(i), "links": links,
 		})
 	map.start_room = 0
 	map.chest_room = layout.chest
@@ -404,30 +367,11 @@ static func _populate(map: DungeonMap, theme: DungeonTheme, lvl: DungeonLevel, l
 	var taken_by_room: Array = []
 	for i in n:
 		taken_by_room.append([] as Array[Vector2i])
-	# Locks.
-	for i in n:
-		var kind: StringName = map.rooms[i].kind
-		var locked := kind in [&"ambush", MINI_BOSS_KIND, CHEST_KIND, BOSS_KIND]
-		if kind == &"combat":
-			locked = rng.chance(theme.combat_lock_percent)
-		map.rooms[i].locked = locked
 	# The players' start: the middle of the start room.
 	var sc: Vector2i = map.rooms[0].rect.get_center()
 	for t in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
 		map.start_tiles.append(sc + t)
 	taken_by_room[0].append_array(map.start_tiles)
-	# Gates and their switches (the gate feature comes first so a switch can
-	# point at it).
-	for g in layout.gates:
-		var corridor: Dictionary = map.corridors[g.edge]
-		var into: int = layout.edges[g.edge].y
-		var door: Rect2i = corridor.door_b if corridor.b == into else corridor.door_a
-		var gate_index := map.features.size()
-		map.features.append({"kind": &"gate", "room": into, "corridor": g.edge, "rect": door})
-		var room: int = g.switch_room
-		var tile := _scatter(map, room, 1, taken_by_room[room], rng)
-		if not tile.is_empty():
-			map.features.append({"kind": g.switch, "room": room, "tile": tile[0], "gate": gate_index})
 	for i in n:
 		var room: Dictionary = map.rooms[i]
 		var taken: Array[Vector2i] = taken_by_room[i]

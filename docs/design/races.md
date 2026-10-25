@@ -50,7 +50,7 @@ The second enemy race after the goblins (chosen by the user 2026-10-25). Brittle
 **Passive: Rattling Bones** (outside the budget). A defeated skeleton **falls in a pile of bones** (`FighterState.bones_ticks`, `RaceData.revive_ticks` = 300, 5 seconds) and **gets up after 5 seconds** with half its Health (`revive_health_percent` 50, a full Barrier and Stamina), **unless the bones are hit first**:
 
 - Any hit on the pile **breaks the bones for good**: a melee hitbox, an area attack or a projectile that reaches it, from an enemy (a fighter of the pile's own team leaves it alone). There is no defense roll and no damage: the bones just break (`bones_broken`) and the loot drops then, not on the first defeat. A pile has no hitstop, combo or Super gauge for the attacker.
-- A pile can't act, can't be pushed and lets fighters walk over it. It is a living monster for a dungeon's rooms (`DungeonRunner`): a locked room stays shut until its bones are broken or risen and beaten again.
+- A pile can't act, can't be pushed and lets fighters walk over it. It is a living monster for a dungeon's rooms (`DungeonRunner`): a room is not cleared until its bones are broken or risen and beaten again.
 - The Training Room's dummy refills when defeated as always, but a skeleton leaves its bones first, and a refilled one stands up whole when they are broken.
 - The view draws a pile of bones (`pile`, a skull and crossbones) with a ring over it that fills as the 5 seconds run out, and the pile trembles in its last second. Sounds: the death clatter, `bones_rise` and `bones_broken` (see [audio.md](audio.md)).
 

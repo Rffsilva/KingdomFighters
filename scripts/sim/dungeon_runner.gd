@@ -2,13 +2,11 @@ class_name DungeonRunner
 extends RefCounted
 ## Plays a DungeonMap in a CombatSim: puts the monsters in their rooms, wakes
 ## a room's monsters when a player walks in, brings an ambush's or a boss's
-## monsters in when a player steps into their room, and shuts a locked room's
-## doors behind the players until its monsters are dead. Call `step()` once a
-## tick before CombatSim.step. Integer math only, like the sim.
+## monsters in when a player steps into their room. There are no doors: every
+## room stays open. Call `step()` once a tick before CombatSim.step. Integer
+## math only, like the sim.
 ##
-## Gates stay shut until a lever (attacked) or a floor plate (stepped on) in
-## a room before them opens them for good. Kills are turned into XP as they
-## happen (docs/design/experience.md) and each player's chest opens once the
+## Kills are turned into XP as they happen (docs/design/experience.md) and each player's chest opens once the
 ## chest room is cleared.
 
 const PLAYER_TEAM := 1
@@ -22,8 +20,6 @@ const RACES_DIR := "res://data/races/%s.tres"
 const BOSS_STAND_IN := &"elite"
 ## Soldiers a boss calls: never more than this many alive at once per boss.
 const MAX_REINFORCEMENTS := 8
-## A shut door waits while a player stands this close (pixels) to it.
-const DOOR_CLEAR_PX := 56
 const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 
 var map: DungeonMap
@@ -33,21 +29,17 @@ var sim: CombatSim
 var players: Array[int] = []
 ## Whether each player's seat has someone in it. A seat with nobody (an online
 ## descent has four seats, whoever isn't there yet or has left) is left out of
-## everything: the XP split, the rooms' locks, the switches, the spikes.
+## everything: the XP split, the spikes.
 var seated: Array[bool] = []
-## Per room: {entered, locked, cleared, monsters (fighter indexes), doors (pixel rects)}.
+## Per room: {entered, cleared, monsters (fighter indexes)}.
 var rooms: Array[Dictionary] = []
-## What happened this tick, for the view: {type: room_locked | room_cleared |
-## ambush, room}.
+## What happened this tick, for the view: {type: ambush | reinforcement |
+## kill | chest_opened, ...}.
 var events: Array[Dictionary] = []
 ## The chest room's monsters are dead: the dungeon is won.
 var finished := false
 ## Every player is down.
 var failed := false
-## Gate feature index -> whether it has been opened, and lever or plate
-## feature index -> whether it was used.
-var gates := {}
-var switched := {}
 ## The XP each player (same order as `players`) has earned so far: their share
 ## of the kills, and the chest's once opened. The mode picks the XpConfig's
 ## percent (0 Easy, 1 Medium, 2 Hardcore).
@@ -77,13 +69,7 @@ func _init(dungeon: DungeonMap, dungeon_theme: DungeonTheme, game_sim: CombatSim
 	sim = game_sim
 	players = player_fighters
 	for r in map.rooms:
-		var doors: Array[Rect2i] = []
-		for c in map.corridors:
-			if c.a == r.id:
-				doors.append(map.rect_to_px(c.door_a))
-			elif c.b == r.id:
-				doors.append(map.rect_to_px(c.door_b))
-		rooms.append({"entered": false, "locked": false, "cleared": false, "monsters": [] as Array[int], "doors": doors})
+		rooms.append({"entered": false, "cleared": false, "monsters": [] as Array[int]})
 	for i in map.spawns.size():
 		if map.spawns[i].trigger == &"idle":
 			_spawn(i)
@@ -91,17 +77,12 @@ func _init(dungeon: DungeonMap, dungeon_theme: DungeonTheme, game_sim: CombatSim
 		var f: Dictionary = map.features[i]
 		if f.kind == &"spikes":
 			_spikes.append(f)
-		elif f.kind == &"gate":
-			gates[i] = false
-		elif f.kind == &"lever" or f.kind == &"plate":
-			switched[i] = false
 	for i in players.size():
 		sim.fighters[players[i]].stats.team = PLAYER_TEAM
 		seated.append(true)
 		kill_xp.append(0)
 		chest_xp.append(0)
 		chest_opened.append(false)
-	_sync_doors()
 
 
 ## Everything the runner keeps that the sim doesn't, for rollback netcode
@@ -111,10 +92,10 @@ func _init(dungeon: DungeonMap, dungeon_theme: DungeonTheme, game_sim: CombatSim
 func save() -> Dictionary:
 	var room_states: Array[Dictionary] = []
 	for r in rooms:
-		room_states.append({"entered": r.entered, "locked": r.locked, "cleared": r.cleared,
+		room_states.append({"entered": r.entered, "cleared": r.cleared,
 			"monsters": r.monsters.duplicate()})
-	return {"rooms": room_states, "finished": finished, "failed": failed, "gates": gates.duplicate(),
-		"switched": switched.duplicate(), "kill_xp": kill_xp.duplicate(), "kills": kills,
+	return {"rooms": room_states, "finished": finished, "failed": failed,
+		"kill_xp": kill_xp.duplicate(), "kills": kills,
 		"spawn_of": _spawn_of.duplicate(), "counted": _counted.duplicate(),
 		"reinforcements": _reinforcements.duplicate(), "made": _made.duplicate(), "called": _called,
 		"spiked_at": _spiked_at.duplicate(), "seated": seated.duplicate()}
@@ -124,13 +105,10 @@ func load(state: Dictionary) -> void:
 	for i in rooms.size():
 		var saved: Dictionary = state.rooms[i]
 		rooms[i].entered = saved.entered
-		rooms[i].locked = saved.locked
 		rooms[i].cleared = saved.cleared
 		rooms[i].monsters.assign(saved.monsters)
 	finished = state.finished
 	failed = state.failed
-	gates = state.gates.duplicate()
-	switched = state.switched.duplicate()
 	kill_xp.assign(state.kill_xp)
 	kills = state.kills
 	_spawn_of = state.spawn_of.duplicate()
@@ -147,8 +125,8 @@ func load(state: Dictionary) -> void:
 func checksum() -> int:
 	var parts: Array[String] = []
 	for r in rooms:
-		parts.append("%s%s%s%s" % [r.entered, r.locked, r.cleared, r.monsters])
-	return ("%s|%s|%s|%s|%s|%d|%d|%s" % [parts, finished, failed, gates, switched, kills, _called, kill_xp]).hash() ^ ("%s" % [seated]).hash()
+		parts.append("%s%s%s" % [r.entered, r.cleared, r.monsters])
+	return ("%s|%s|%s|%d|%d|%s" % [parts, finished, failed, kills, _called, kill_xp]).hash() ^ ("%s" % [seated]).hash()
 
 
 ## The monsters of spawn `index` come into the room, asleep until it is entered.
@@ -233,17 +211,6 @@ func _player_inside(room: int) -> bool:
 	return false
 
 
-func _player_at_door(room: int) -> bool:
-	for p in seated_players():
-		if not _alive(p):
-			continue
-		var at: Vector2i = sim.fighters[p].pos / CombatSim.UNITS_PER_PX
-		for d in rooms[room].doors:
-			if d.grow(DOOR_CLEAR_PX).has_point(at):
-				return true
-	return false
-
-
 func step() -> void:
 	events.clear()
 	_call_reinforcements()
@@ -257,73 +224,11 @@ func step() -> void:
 			state.entered = true
 			_wake(i)
 		if state.entered and not state.cleared:
-			var alive := _living_monsters(i)
-			if map.rooms[i].locked and not state.locked and alive > 0 and not _player_at_door(i):
-				state.locked = true
-				events.append({"type": "room_locked", "room": i})
-			if alive == 0:
+			if _living_monsters(i) == 0:
 				state.cleared = true
-				if state.locked:
-					state.locked = false
-					events.append({"type": "room_cleared", "room": i})
 	finished = rooms[map.chest_room].cleared
 	_count_kills()
-	_use_switches()
-	_sync_doors()
 	_hurt_by_spikes()
-
-
-## The sim's shut doors: the locked rooms' and the gates not opened yet.
-func _sync_doors() -> void:
-	var shut: Array[Rect2i] = []
-	for state in rooms:
-		if state.locked:
-			shut.append_array(state.doors)
-	for g in gates:
-		if not gates[g]:
-			shut.append(gate_rect(g))
-	if shut != sim.doors:
-		sim.doors.assign(shut)
-
-
-## The pixel rectangle of gate feature `index`.
-func gate_rect(index: int) -> Rect2i:
-	return map.rect_to_px(map.features[index].rect)
-
-
-## A plate under a living player, or a lever a living player's attack or
-## projectile reaches, opens its gate for good.
-func _use_switches() -> void:
-	for i in switched:
-		var f: Dictionary = map.features[i]
-		if gates[f.gate]:
-			continue
-		var at := map.tile_to_px(f.tile)
-		for p in seated_players():
-			if not _alive(p):
-				continue
-			var fighter := sim.fighters[p]
-			var used := false
-			if f.kind == &"plate":
-				used = _tile_of(fighter) == f.tile
-			else:
-				var reach := theme.lever_reach_px
-				used = (fighter.is_in(ActionData.Kind.ATTACK, FighterState.Phase.ACTIVE)
-					and Vector2i(fighter.pos / CombatSim.UNITS_PER_PX).distance_squared_to(at) <= reach * reach)
-				used = used or _projectile_reaches(p, at, reach)
-			if used:
-				switched[i] = true
-				gates[f.gate] = true
-				events.append({"type": "gate_opened", "gate": f.gate, "switch": i, "kind": f.kind})
-				break
-
-
-## Whether a projectile fired by fighter `owner` is within `reach` pixels of `at`.
-func _projectile_reaches(owner: int, at: Vector2i, reach: int) -> bool:
-	for shot in sim.projectiles:
-		if shot.owner == owner and Vector2i(shot.pos / CombatSim.UNITS_PER_PX).distance_squared_to(at) <= reach * reach:
-			return true
-	return false
 
 
 ## Every monster that fell since the last tick gives its XP, shared by the

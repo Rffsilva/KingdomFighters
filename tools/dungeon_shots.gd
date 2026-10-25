@@ -1,10 +1,9 @@
 extends SceneTree
 ## Screenshots of the gate hall and a dungeon run. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/dungeon_shots.gd -- <hall|gate|dungeon|locked> out.png [level=3] [seed=7] [theme=crypt|graveyard]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/dungeon_shots.gd -- <hall|gate|dungeon> out.png [level=3] [seed=7] [theme=crypt|graveyard]
 ## hall: the character in the gate hall; gate: the Gatekeeper's menu open;
-## dungeon: the start room of a run (room=<kind> nth=<n> for another room); locked: a room whose doors just shut;
-## gates: the character before the first gate; lever: beside the first lever
-## (add pull=1 to attack it); chest: the cleared chest room, the chest waiting;
+## dungeon: the start room of a run (room=<kind> nth=<n> for another room)
+## chest: the cleared chest room, the chest waiting;
 ## chest_warn: its full-chest warning (full=1 fills the account chest);
 ## arena: the Arena's menu; arena_fight: a duel (rival=<level> preset=<n>); chest_loot: the chest broken open; levelup: the level-up page the run's XP
 ## opens (xp=1800);
@@ -121,35 +120,6 @@ func _process(_delta: float) -> bool:
 					_scene.sim.fighters[0].pos = _scene.map.tile_to_px(r.rect.get_center()) * CombatSim.UNITS_PER_PX
 					break
 				nth -= 1
-	if _mode == "locked" and _frames == 3:
-		# Walk to the first locked room's doorway.
-		for r in _scene.map.rooms:
-			if r.locked and r.kind != &"chest":
-				_scene.sim.fighters[0].pos = _scene.map.tile_to_px(r.rect.get_center()) * CombatSim.UNITS_PER_PX
-				break
-	if _mode == "gates" and _frames == 3:
-		for f in _scene.map.features:
-			if f.kind == &"gate":
-				var c: Dictionary = _scene.map.corridors[f.corridor]
-				var from: int = c.a if c.b == f.room else c.b
-				var here: Vector2i = _scene.map.tile_to_px(f.rect.position + f.rect.size / 2)
-				var there: Vector2i = _scene.map.tile_to_px(_scene.map.rooms[from].rect.get_center())
-				var away := Vector2i(signi(there.x - here.x), signi(there.y - here.y))
-				if absi(there.x - here.x) > absi(there.y - here.y):
-					away.y = 0
-				else:
-					away.x = 0
-				_scene.sim.fighters[0].pos = (here + away * 3 * _scene.map.tile_size) * CombatSim.UNITS_PER_PX
-				break
-	if _mode == "lever" and _frames == 3:
-		for f in _scene.map.features:
-			if f.kind == &"lever":
-				_scene.sim.fighters[0].pos = _scene.map.tile_to_px(f.tile + Vector2i(-2, 1)) * CombatSim.UNITS_PER_PX
-				if _args.get("pull", "0") == "1":
-					var index: int = _scene.map.features.find(f)
-					_scene.runner.switched[index] = true
-					_scene.runner.gates[f.gate] = true
-				break
 	if _mode.begins_with("chest") and _frames == 3:
 		var map: DungeonMap = _scene.map
 		_scene.sim.fighters[0].pos = map.tile_to_px(map.rooms[map.chest_room].rect.get_center()) * CombatSim.UNITS_PER_PX

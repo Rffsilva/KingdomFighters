@@ -41,9 +41,6 @@ extends Resource
 ## Kind of an ordinary room: kind -> weight (combat, ambush, trap, rest).
 @export var room_kind_weights := {&"combat": 55, &"ambush": 15, &"trap": 20, &"rest": 10}
 @export var max_rest_rooms := 1
-## Chance (percent) that a combat room locks its doors until it is cleared
-## (ambush, mini-boss, boss and the chest room always do).
-@export var combat_lock_percent := 50
 ## Enemies in a room, before the party bonus: kind -> [min, max].
 @export var enemies_per_room := {&"combat": [2, 4], &"ambush": [3, 5], &"trap": [2, 3], &"mini_boss": [2, 3]}
 ## Extra enemies per extra player, in percent of the room's enemies.
@@ -78,9 +75,7 @@ extends Resource
 @export var trap_damage_percent := 12
 @export var trap_hit_gap_ticks := 45
 
-## How close (pixels) a player's attack must be to a lever to pull it, and
-## how close a player must stand to open their chest.
-@export var lever_reach_px := 110
+## How close a player must stand to open their chest.
 @export var chest_reach_px := 90
 
 ## The enemies' level is kept between 1 and this.

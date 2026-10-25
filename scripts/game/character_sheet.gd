@@ -467,7 +467,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 		c.offers[int(key)] = kept
 	for entry in d.get("owned", []):
 		var item := GearInstance.from_entry(entry, _load)
-		if (item is WeaponData or item is ArmorData) and (GearInstance.is_instance(item) or item not in c.owned):
+		if item is WeaponData or item is ArmorData:
 			c.owned.append(item)
 	var saved_weapons: Array = d.get("weapons", [])
 	for k in mini(saved_weapons.size(), c.weapons.size()):
@@ -538,18 +538,25 @@ func _worn(entry) -> Resource:
 	return GearInstance.from_entry(entry, _load)
 
 
-## `new` takes the place of `old` everywhere the character keeps it: owned
-## and worn (when a piece turns into its own copy, see GearInstance).
+## `new` takes the place of one copy of `old`: in owned and, when every copy
+## owned is worn, in the slot that wears it (when a piece turns into its own
+## copy, see GearInstance). Two equal plain pieces are two copies.
 func replace_item(old: Resource, new: Resource) -> void:
-	for k in owned.size():
-		if owned[k] == old:
-			owned[k] = new
+	var at := owned.find(old)
+	if at < 0:
+		return
+	var worn_slots := AccountChest.worn_count(self, old)
+	owned[at] = new
+	if worn_slots < owned.count(old) + 1:
+		return
 	for k in weapons.size():
 		if weapons[k] == old:
 			weapons[k] = new
+			return
 	for k in armor.size():
 		if armor[k] == old:
 			armor[k] = new
+			return
 
 
 func _offer_paths() -> Dictionary:

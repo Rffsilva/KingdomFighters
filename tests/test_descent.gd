@@ -239,7 +239,7 @@ func test_loading_drops_the_fighters_that_joined_later() -> void:
 
 
 func test_the_runner_state_survives_a_rollback() -> void:
-	# Rooms entered, doors locked and kills counted after the save are undone.
+	# Rooms entered and kills counted after the save are undone.
 	var g := _game()
 	var saved := g.save()
 	var fresh := g.checksum()
