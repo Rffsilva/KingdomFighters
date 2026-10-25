@@ -10,6 +10,8 @@ extends RefCounted
 ## for a fingertip).
 const TEXT_SIZE := 18
 const BUTTON_PAD := 8
+## The size of a screen's title (the Settings, Info, Kingdom, Tutorial, ... pages).
+const TITLE_SIZE := 26
 
 
 static func build(style: ArtStyle) -> Theme:
