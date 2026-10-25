@@ -8,6 +8,8 @@ extends SceneTree
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const TIMEOUT_MSEC := 20000
+## The courtyard's own spawn, open ground the server's sim leaves alone.
+const SPAWN: Vector2i = Vector2i(0, -330) * CombatSim.UNITS_PER_PX
 
 class Player:
 	extends RefCounted
@@ -35,7 +37,7 @@ var _b_saw_leave := false
 func _initialize() -> void:
 	_started = Time.get_ticks_msec()
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
-	_gateway = Gateway.new(rules, Vector2i(5000, 6000))
+	_gateway = Gateway.new(rules, SPAWN)
 	if _gateway.listen(0, "127.0.0.1") != OK:
 		_fail("the gateway could not listen")
 		quit(1)
@@ -98,7 +100,7 @@ func _advance() -> bool:
 				_check(_a.link.count() == 2 and _b.link.count() == 2, "both count two players")
 				_check(_gateway.players() == 2 and _gateway.rooms.size() == 1, "the server holds one room of two")
 				_check(_a.link.remotes[_b.link.my_id].sheet.name == "Bob", "Alice sees Bob's character")
-				_check(_b.link.remotes[_a.link.my_id].pos == Vector2i(5000, 6000), "a newcomer appears at the spawn")
+				_check(_b.link.remotes[_a.link.my_id].pos == SPAWN, "a newcomer appears at the spawn")
 				_next()
 		3:
 			_walk(_a, 0)
@@ -106,7 +108,7 @@ func _advance() -> bool:
 			if _wait_ticks > 5:
 				var seen: WorldLink.Remote = _b.link.remotes[_a.link.my_id]
 				if seen.pos.x >= 8000:
-					_check(seen.pos.y == 6000, "Alice's position is passed on")
+					_check(seen.pos.y == SPAWN.y, "Alice's position is passed on")
 					_next()
 		4:
 			_a.link.ready_at(0)
@@ -144,7 +146,7 @@ func _next() -> void:
 ## Alice walks right, Bob stands: their packets are sent every few ticks.
 func _walk(p: Player, which: int) -> void:
 	p.frame += 1
-	p.link.tick(0, Vector2i(5000 + (p.frame * 100 if which == 0 else 0), 6000), 0)
+	p.link.tick(0, Vector2i(SPAWN.x + (p.frame * 100 if which == 0 else 0), SPAWN.y), 0)
 
 
 func _finish() -> bool:
