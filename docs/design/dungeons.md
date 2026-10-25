@@ -23,7 +23,7 @@ A spawn's `rank` is a unit type id (`grunt`, `champion`, `elite`, `fighter`, `bo
 - **Gates and switches**: a gate closes a main-path corridor; a **lever** (attacked) or **floor plate** (stepped on) in a room reachable before the gate opens it, in a side room when there is one. A gate can't be bypassed by a loop. No keys.
 - **Enemies**: 3 to 5 per combat room, 4 to 6 per ambush, 2 to 3 per trap room, a mini-boss with 2 to 3 escorts; ranks drawn by the level's weights. Each extra player adds **35%** more enemies per room.
 - **Gold from mini-bosses** (decided 2026-10-25): a mini-boss drops a **burst of gold coins** when it dies, like Sonic's rings, and the party takes them by **walking over them** (no button). The gold is **shared by the whole party**: it is a way to get some extra loot for doing the optional rooms. In the map, the mini-boss's spawn has `drop {kind: gold, coins, value}`. **Proposed** numbers: 8 to 12 coins, each worth 5 plus 1 per level of the mini-boss; it doesn't scale with the party (one shared pool), and level 1 has no mini-boss, so no gold. What gold buys isn't designed yet. This is the one exception to "no items on the floor" in the overview.
-- **Chests**: `party_size` chests (1 to 4), slot = player (the player's color). What drops is not designed yet.
+- **Chests**: `party_size` chests (1 to 4), slot = player (the player's color). What drops is in [loot-drops.md](loot-drops.md) (baselines, 2026-10-25).
 - **Minimap**: not data; the rooms, their links and the floor grid are enough to draw one.
 
 ## Seeds and determinism
