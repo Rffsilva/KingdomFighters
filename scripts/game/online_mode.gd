@@ -59,9 +59,14 @@ var _inside := false
 ## The game server is known: rooms are Kingdoms, entered through accounts.
 var _accounts := false
 var _kingdoms: KingdomsScreen
+## Keeps the account's characters in step with the server (the autoload;
+## tests give their own, or none).
+var vault: VaultSync
 ## The Kingdom picked on the account pages: {code, name, role, owner, members}.
 var _kingdom := {}
 var _enter_button: Button
+## Shown when the roster is empty.
+var _no_characters: Label
 ## Going back into a Kingdom after the connection dropped (see `rejoin`).
 var _rejoining := false
 
@@ -73,6 +78,7 @@ func _ready() -> void:
 	InputBindings.add_gamepad_ui_buttons()
 	if server_url == "":
 		server_url = ServerEndpoint.url()
+		vault = VaultSync.service()
 	_accounts = server_url != ""
 	transport = ServerEndpoint.make_transport(server_url)
 	transport.hosting.connect(_on_hosting)
@@ -121,12 +127,7 @@ func _build_ui() -> void:
 	_panels[Screen.START] = _panel(root, "Online")
 	var start: VBoxContainer = _panels[Screen.START].get_meta("column")
 	_status = _label(start, "Pick the character that goes in." if _accounts else "Walk your castle's courtyard with friends. Pick a character, then host a server and share its invite link, or join a friend's.")
-	var any := false
-	for k in _roster.slots.size():
-		var c: CharacterSheet = _roster.slots[k]
-		if c == null:
-			continue
-		any = true
+	for k in CharacterRoster.SLOTS:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(320, 44)
 		b.pressed.connect(func():
@@ -135,13 +136,13 @@ func _build_ui() -> void:
 		start.add_child(b)
 		_slot_buttons.append(b)
 		_button_slots.append(k)
-	if not any:
-		_label(start, "You have no characters yet. Create one in Kingdom first.")
+	_no_characters = _label(start, "You have no characters yet. Create one in Kingdom first.")
 	if _accounts:
 		_enter_button = _button(start, "Enter the Kingdom", _enter_kingdom)
 		_button(start, "Back", func(): _show(Screen.KINGDOMS))
 		_build_waiting(root)
 		_kingdoms = KingdomsScreen.new(server_url)
+		_kingdoms.vault = vault
 		_kingdoms.enter_requested.connect(_pick_character)
 		_kingdoms.closed.connect(_leave)
 		root.add_child(_kingdoms)
@@ -238,9 +239,15 @@ func _show(next: Screen) -> void:
 
 ## The character buttons (the picked one marked) and whether hosting works.
 func _refresh() -> void:
+	var any := false
 	for k in _slot_buttons.size():
 		var c: CharacterSheet = _roster.slots[_button_slots[k]]
+		_slot_buttons[k].visible = c != null
+		if c == null:
+			continue
+		any = true
 		_slot_buttons[k].text = "%s%s  (level %d)" % ["> " if _button_slots[k] == slot else "", c.name, c.level]
+	_no_characters.visible = not any
 	if _accounts:
 		_enter_button.disabled = slot < 0
 		return
@@ -272,9 +279,22 @@ func _join() -> void:
 	transport.join(code)
 
 
+## The characters in use: the account's while signed in, which the vault
+## fills in after the sign-in, so they are read again when they arrive.
+func _reload_roster() -> void:
+	_roster = CharacterRoster.new(Yard.roster_path)
+	_roster.load_saved()
+	if slot < 0 or slot >= _roster.slots.size() or _roster.slots[slot] == null:
+		slot = -1
+		for k in _roster.slots.size():
+			if _roster.slots[k] and slot < 0:
+				slot = k
+
+
 ## The Kingdom picked: now the character.
 func _pick_character(kingdom: Dictionary) -> void:
 	_kingdom = kingdom
+	_reload_roster()
 	_status.text = "Pick the character that enters %s." % kingdom.name
 	_show(Screen.START)
 

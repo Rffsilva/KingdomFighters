@@ -43,8 +43,9 @@ const MESSAGE_TICKS := 150
 ## closed it mustn't open it again).
 const USE_COOLDOWN_TICKS := 15
 ## Where the characters are saved (tests use their own file).
-static var roster_path := CharacterRoster.SAVE_PATH
-static var account_path := AccountStore.SAVE_PATH
+## "" is the saves in use (SavePaths); tests point these at files of their own.
+static var roster_path := ""
+static var account_path := ""
 ## Where the character appears when the courtyard opens (&"" = the spawn
 ## point, &"hall" = the gate hall, back from a dungeon). Used once.
 static var arrive_at := &""

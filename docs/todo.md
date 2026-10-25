@@ -27,9 +27,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
 - [ ] **Account pages' leftovers**: email confirmation by a link (the change password page, the owner's Enable and hand over, and the per-address sign-in lock are built 2026-10-25). (added 2026-10-25)
   **Status:** blocked · **Size:** S · **Waiting for:** Going live (a mailer, Brevo, to send the link)
-- [ ] **The account vault, client half**: `SavePaths` (the active save set), a sync node that mirrors the vault under `user://vault_<id>/`, pushes changes and takes the server's copy when stale, sign-in switching the Kingdom, dungeon and Online screens to it. The server half is built (`vault_get` / `vault_put`, 2026-10-25). See [design/server.md](design/server.md#the-accounts-vault-phase-4-server-half-built-2026-10-25). (added 2026-10-25)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Phases 3 to 6**: the authoritative courtyard sim, characters and the chest held by the server, dungeon runs on the server (dormant enemies), backups and regions. (added 2026-10-25)
+- [ ] **Phases 3 to 6**: the authoritative courtyard sim, dungeon runs on the server (dormant enemies, XP and the end chest's rolls decided there, and then the server, not the device, says which levels and loot a character has), backups and regions. (Characters and the chest held by the server are built, 2026-10-25: storage, not yet authority.) (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** Going live
 
 ## Dungeons and missions (see [design/dungeons.md](design/dungeons.md))
@@ -64,7 +62,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 - [x] **The kingdom chest** (built 2026-10-25: 200 pieces, east of the Celestial Jeweler's counter; friends taking from it online moved to the entry below): a relatively big chest in the courtyard where players throw most of the things they don't want, shared between characters and friends (decided 2026-10-25, Ricardo: "a relatively big chest that we throw most of the things we don't want"). Still to settle in the building thread: its size (recommended 200 pieces; the account chest holds 60) and whether friends can take from it in the Online courtyard (recommended yes). (added 2026-10-25; design: [loot-drops.md](design/loot-drops.md#storage))
   **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Chests in the Online courtyard** and in co-op, **and friends taking from the kingdom chest there**: the kingdom chest is part of the player's own account (`user://account.json`), so online it only says to pick Kingdom; letting friends take from it needs the account's chests to live on the server. (added 2026-10-25; the kingdom chest thread)
+- [ ] **Chests in the Online courtyard** and in co-op, **and friends taking from the kingdom chest there**: the kingdom chest is part of the player's own account (`user://account.json`), so online it only says to pick Kingdom; letting friends take from it needs the account's chests to live on the server (they do since 2026-10-25, as storage kept per account), and a Kingdom's own shared chest as a document of its own on the server, which is not built. (added 2026-10-25; the kingdom chest thread)
   **Status:** blocked · **Size:** M · **Waiting for:** Phases 3 to 6
 - [ ] **What gold buys** beyond Prime, Enchant and Salvage: crafting, upgrading gear, a blacksmith that crafts gear already seen. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer

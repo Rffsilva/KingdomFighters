@@ -27,7 +27,7 @@ const START_FACING := [0, 4]
 const END_DELAY := 120
 ## Ticks after the end before Use leaves.
 const LEAVE_DELAY := 60
-static var roster_path := CharacterRoster.SAVE_PATH
+static var roster_path := ""
 
 var roster: CharacterRoster
 var character: CharacterSheet
