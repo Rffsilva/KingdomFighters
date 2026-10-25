@@ -286,6 +286,9 @@ func on_step(events: Array[Dictionary]) -> void:
 		_walking[i] = w
 	for i in sim.fighters.size():
 		var hits := sim.fighters[i].combo_hits
+		# A defeated fighter keeps its last count; that isn't a combo going on.
+		if sim.fighters[i].status == FighterState.Status.KO:
+			hits = 0
 		if hits >= 2:
 			_combos[i] = {"hits": hits, "age": 0}
 		elif _combos.has(i):
@@ -1415,14 +1418,16 @@ func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
 
 ## Shown on the attacker's side: a combo on the opponent appears on the left,
 ## under the player's bars, and a combo on the player (the HUD fighter) on the
-## right. With many opponents (dungeons), only the longest combo on them shows,
+## right. With many opponents (dungeons), only the freshest (then longest) combo
+## on them shows,
 ## so the counters never stack on one spot.
 func _draw_combos() -> void:
 	var on_others := -1
 	for i in _combos:
 		if i == hud_fighter:
 			_draw_combo(Vector2(940, 230), _combos[i])
-		elif on_others < 0 or _combos[i].hits > _combos[on_others].hits:
+		elif on_others < 0 or _combos[i].age < _combos[on_others].age \
+				or (_combos[i].age == _combos[on_others].age and _combos[i].hits > _combos[on_others].hits):
 			on_others = i
 	if on_others >= 0:
 		_draw_combo(Vector2(20, 230), _combos[on_others])
