@@ -12,8 +12,8 @@ extends Control
 ## docs/design/item-icons.md): the focused one's name and numbers show under
 ## the lists, a gem's count is on its tile. Gear levels are the Celestial
 ## Jeweler's (celestial_jeweler.gd, which builds on this menu).
-## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, B or Start
-## closes. Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
+## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, Start
+## closes (B steps back). Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
 signal closed
 
@@ -103,7 +103,7 @@ func _ready() -> void:
 		b.custom_minimum_size = Vector2(130, 40)
 		b.visible = names.size() > 1
 		_tabs.append(b)
-	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), close).custom_minimum_size = \
+	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close).custom_minimum_size = \
 		Vector2(190, 40)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -696,11 +696,20 @@ func _button(parent: Control, text: String, on_press: Callable) -> Button:
 	return b
 
 
+## B steps back a level; this menu has one level, so it stays put (only Start,
+## Esc and the Close button leave).
+func _step_back() -> void:
+	pass
+
+
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	var back: bool = event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed
+	# Only Esc, Start and the Close button leave; B steps back a level, never out.
+	var back: bool = (event is InputEventKey and event.pressed and not event.echo
+		and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed
 		and event.button_index == JOY_BUTTON_START)
+	var step_back: bool = not back and event.is_action_pressed("ui_cancel")
 	var left: bool = (event is InputEventJoypadButton and event.pressed
 		and event.button_index == JOY_BUTTON_LEFT_SHOULDER) or (event is InputEventKey and event.pressed
 		and not event.echo and event.physical_keycode == KEY_Q)
@@ -710,6 +719,9 @@ func _input(event: InputEvent) -> void:
 	if back:
 		get_viewport().set_input_as_handled()
 		close()
+	elif step_back:
+		get_viewport().set_input_as_handled()
+		_step_back()
 	elif left or right:
 		get_viewport().set_input_as_handled()
 		show_tab(wrapi(tab + (1 if right else -1), 0, tab_names().size()))
