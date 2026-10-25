@@ -166,7 +166,7 @@ func soldier_level_damage_percent(s: FighterStats) -> int:
 ## Base Health, levels and armor (Vestments and its hybrids), times the
 ## race and unit's Health.
 func max_health(s: FighterStats) -> int:
-	return (s.max_health + health_per_level * levels_past_first(s) + s.armor_health()) * s.health_percent() / 100
+	return (s.max_health + health_per_level * levels_past_first(s) + s.armor_health(self)) * s.health_percent() / 100
 
 
 ## Soldiers have no Mana.

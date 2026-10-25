@@ -4,7 +4,9 @@ extends Control
 ## a slot lists the weapons or armor pieces the character owns that it can
 ## take (a character made with an archetype starts with only its starting
 ## gear: the chest is empty; one made before archetypes gets everything),
-## with no stat requirements. Armor is only limited by weight: what's worn can't weigh
+## those whose stat requirements aren't met shown but locked (decided
+## 2026-10-25 with the gear tiers; a character made before archetypes has
+## none). Armor is also limited by weight: what's worn can't weigh
 ## more than the character's carry capacity (weapons don't count). Skills:
 ## each weapon set's 6 Skill slots (3 Specials, 2 Supers, an Ultimate);
 ## picking a slot lists every learned Skill of its kind, those the set's
@@ -263,6 +265,22 @@ func fits(piece: ArmorData, armor_slot: int) -> bool:
 	return weight <= rules.carry_capacity(sheet.fighter_stats()) or weight <= CharacterSheet.armor_weight(sheet.armor)
 
 
+## Whether `sheet`'s stats meet `item`'s requirements (always for a
+## character made before archetypes, which has no gear requirements, and
+## for nothing).
+func meets(item) -> bool:
+	if item == null or not sheet.owns_gear():
+		return true
+	var p := sheet.fighter_stats()
+	if item is WeaponData:
+		return item.requirements_met(p)
+	return p.meets_requirement(item)
+
+
+static func _requirement_text(item) -> String:
+	return item.requirement_text() if item is WeaponData else (item as ArmorData).requirement_text()
+
+
 func _equipment_list(p: FighterStats) -> Button:
 	var k := picked
 	_list_title.text = EQUIPMENT_SLOTS[k]
@@ -283,6 +301,9 @@ func _equipment_list(p: FighterStats) -> Button:
 			if not ok:
 				text += "\nToo heavy: armor would weigh %d of %d" % [
 					armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
+		if not meets(item):
+			ok = false
+			text += "\nLocked: needs %s" % _requirement_text(item)
 		var b := _button(_list, text, func(): equip(k, item))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -297,7 +318,7 @@ func _equipment_list(p: FighterStats) -> Button:
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
-	return "%s\n%s%s, weight %d" % [w.display_name, w.types_text(),
+	return "%s\n%s%s%s, weight %d" % [w.display_name, Screen._tier_text(w.tier, w.requirement_text()), w.types_text(),
 		", two-handed: takes both hands" if w.two_handed else ", shield: goes in the off hand" if w.is_shield else "",
 		w.weight]
 
@@ -309,11 +330,14 @@ static func _armor_text(piece: ArmorData) -> String:
 
 
 ## Puts `item` in equipment slot `k` (a hand or an armor slot) and saves.
-## Armor that would be too heavy isn't put on.
+## Gear whose requirements aren't met, and armor that would be too heavy,
+## isn't put on.
 ## Any weapon goes in any hand: a two-handed one takes the set's main hand
 ## and empties its off hand, a shield goes in the off hand, and a one-handed
 ## weapon picked for the off hand next to a two-handed one replaces it.
 func equip(k: int, item) -> bool:
+	if not meets(item):
+		return false
 	if k < HANDS:
 		var main := k - k % 2
 		var w: WeaponData = item
@@ -338,8 +362,8 @@ func equip(k: int, item) -> bool:
 
 func _equipment_info(p: FighterStats) -> String:
 	return "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Glancing Blows %d%%   Health %d   Health regeneration %s/s" % [
-		CharacterSheet.armor_weight(sheet.armor), rules.carry_capacity(sheet.fighter_stats()), p.total_defense(), p.max_barrier(),
-		p.glancing_percent(), rules.max_health(p), Screen._milli_text(p.health_regen_milli())]
+		CharacterSheet.armor_weight(sheet.armor), rules.carry_capacity(sheet.fighter_stats()), p.total_defense(rules), p.max_barrier(rules),
+		p.glancing_percent(rules), rules.max_health(p), Screen._milli_text(p.health_regen_milli(rules))]
 
 
 ## The learned Skills of the picked slot's kind; those the set can't use

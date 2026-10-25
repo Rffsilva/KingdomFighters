@@ -1000,7 +1000,7 @@ func _take_damage(t: FighterState, damage_milli: int, staggerable := false, dela
 	if absorbed > 0 and rest > 0:
 		rest = rest * rules.barrier_overflow_percent / 100
 	t.barrier_milli -= absorbed
-	var glancing := t.stats.glancing_percent() if staggerable else 0
+	var glancing := t.stats.glancing_percent(rules) if staggerable else 0
 	if glancing > 0 and rest > 0:
 		var staggered := rest * glancing / 100
 		if t.stagger_milli <= 0:
@@ -1207,7 +1207,7 @@ func damage_after_defense_milli(damage: int, t: FighterState) -> int:
 
 ## Damage (already ×1000) after `t`'s armor's defense.
 func after_defense_milli(damage_milli: int, t: FighterState) -> int:
-	return damage_milli * config.defense_scale / (config.defense_scale + t.stats.total_defense())
+	return damage_milli * config.defense_scale / (config.defense_scale + t.stats.total_defense(rules))
 
 
 ## The poise the fighter's current attack hits with: a gatling chain keeps the
@@ -1315,7 +1315,7 @@ func _advance_timers(f: FighterState) -> void:
 	if regen_stamina:
 		f.stamina_milli = mini(f.max_stamina() * 1000,
 			f.stamina_milli + rules.stamina_regen_milli_per_second(f.stats) / TICKS_PER_SECOND)
-	heal(f, f.stats.health_regen_milli() / TICKS_PER_SECOND)
+	heal(f, f.stats.health_regen_milli(rules) / TICKS_PER_SECOND)
 	f.mana_milli = mini(f.max_mana() * 1000,
 		f.mana_milli + rules.mana_regen_milli_per_second(f.stats) / TICKS_PER_SECOND)
 	_regen_barrier(f)

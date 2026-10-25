@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
-[ext_resource type="Resource" path="res://data/weapons/war_hammer/war_hammer.tres" id="2_war_hammer"]
-[ext_resource type="Resource" path="res://data/weapons/round_shield/round_shield.tres" id="3_round_shield"]
-[ext_resource type="Resource" path="res://data/armor/tiers/plate/light_helm.tres" id="4_light_helm"]
-[ext_resource type="Resource" path="res://data/armor/tiers/plate/light_gloves.tres" id="5_light_gloves"]
-[ext_resource type="Resource" path="res://data/armor/tiers/plate/light_chest.tres" id="6_light_chest"]
-[ext_resource type="Resource" path="res://data/armor/tiers/plate/light_pants.tres" id="7_light_pants"]
+[ext_resource type="Resource" path="res://data/weapons/war_hammer/stonehead_hammer.tres" id="2_stonehead_hammer"]
+[ext_resource type="Resource" path="res://data/weapons/round_shield/hide_shield.tres" id="3_hide_shield"]
+[ext_resource type="Resource" path="res://data/armor/tribesman/tribesman_hood.tres" id="4_tribesman_hood"]
+[ext_resource type="Resource" path="res://data/armor/tribesman/tribesman_wraps.tres" id="5_tribesman_wraps"]
+[ext_resource type="Resource" path="res://data/armor/tribesman/tribesman_vest.tres" id="6_tribesman_vest"]
+[ext_resource type="Resource" path="res://data/armor/tribesman/tribesman_leggings.tres" id="7_tribesman_leggings"]
 
 [resource]
 script = ExtResource("1_script")
@@ -16,5 +16,5 @@ id = &"barbarian"
 display_name = "Barbarian"
 description = "Strength. Heavy plate and big weapons: takes a beating and hits back harder."
 starting_stats = Array[int]([6, 0, 0, 0, 0, 0, 0])
-weapons = Array[ExtResource("1_weapon")]([ExtResource("2_war_hammer"), ExtResource("3_round_shield"), null, null])
-armor = Array[ExtResource("1_armor")]([ExtResource("4_light_helm"), ExtResource("5_light_gloves"), ExtResource("6_light_chest"), ExtResource("7_light_pants")])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_stonehead_hammer"), ExtResource("3_hide_shield"), null, null])
+armor = Array[ExtResource("1_armor")]([ExtResource("4_tribesman_hood"), ExtResource("5_tribesman_wraps"), ExtResource("6_tribesman_vest"), ExtResource("7_tribesman_leggings")])

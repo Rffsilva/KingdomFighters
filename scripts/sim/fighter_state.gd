@@ -162,7 +162,7 @@ func max_mana() -> int:
 
 
 func max_barrier() -> int:
-	return stats.max_barrier()
+	return stats.max_barrier(rules)
 
 
 func barrier() -> int:

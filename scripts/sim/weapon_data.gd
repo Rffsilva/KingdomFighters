@@ -22,6 +22,12 @@ extends Resource
 ## 2026-10-14, built 2026-10-16 on the Characters screen; the sim doesn't
 ## check it). 0 = none.
 @export var requirement := 0
+## The gear tier (decided 2026-10-25): 1 to 4, each archetype's named
+## weapons with their own looks, sharing their family's moves. A higher tier
+## needs more of the stat and has a lower base damage and a higher scaling,
+## about 10% stronger than the tier below once its requirement is met
+## (tools/gen_gear_tiers.py). 0 = not a tiered weapon.
+@export var tier := 0
 ## Soldier gear (decided 2026-10-25): the unit type (&"grunt", &"champion",
 ## &"elite") whose soldiers carry this weapon, so they are easy to tell apart.
 ## Empty = a normal weapon. Soldier weapons stay out of the training catalog,

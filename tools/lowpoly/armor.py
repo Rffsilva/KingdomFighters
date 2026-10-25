@@ -1052,6 +1052,261 @@ def elite_greaves(frame):
     return legs_piece(frame, per_leg, hips)
 
 
+# --- The Barbarian's gear tiers (docs/design/equipment-and-loot.md, Gear
+# tiers): Tribesman (1), Warlord (2, above), Bloodbear (3), Jotun King (4),
+# each more elaborate ---
+
+HIDE = "#9a7650"
+HIDE_DARK = "#6c4f33"
+HIDE_LIGHT = "#c09a6c"
+SINEW = "#d8c49a"
+TRIBE_PAINT = "#b0342a"     # the ochre-red stripes (the dye)
+BEAR = "#5a3a26"
+BEAR_DARK = "#3c2618"
+BEAR_LIGHT = "#7e5638"
+CLAW = "#ece2cc"
+BEAR_RED = "#9a1c26"        # the blood-red sash and paint (the dye)
+JOTUN_BONE = "#e6e0d0"
+JOTUN_BONE_DARK = "#b4ac98"
+JOTUN_IRON = "#3c4250"
+JOTUN_IRON_MID = "#56607a"
+RIME = "#8fe0f2"
+RIME_LIGHT = "#e4fbff"
+JOTUN_CAPE = "#2c4c86"      # the deep blue cape (the dye)
+
+
+def bone_charms(z, rx, ry, n, color=BONE, seed=11):
+    """A cord of bone charms and teeth hanging around a ring."""
+    m = Mesh()
+    for k in range(n):
+        a = math.radians(-60 + 120 * k / max(n - 1, 1))
+        x, y = rx * math.sin(a), ry * math.cos(a)
+        m += cone((x, y, z), (x * 1.04, y * 1.05 + 0.3, z - 2.6 - 0.8 * (k % 2)), 0.9, 3, color)
+    m += tube([(rx * math.sin(math.radians(a)), ry * math.cos(math.radians(a)), z + 0.4)
+               for a in range(-70, 71, 20)], [0.4] * 8, 3, STRAP)
+    return m.jitter(0.15, seed)
+
+
+def claws(at, out, n, color=CLAW, spread=1.8, length=3.4, r=0.8):
+    """`n` curved claws in a row at `at`, pointing along `out` (a unit-ish vector)."""
+    m = Mesh()
+    for k in range(n):
+        dx = (k - (n - 1) / 2) * spread
+        b = (at[0] + dx, at[1], at[2])
+        t = (b[0] + out[0] * length, b[1] + out[1] * length, b[2] + out[2] * length)
+        m += cone(b, t, r, 3, color)
+    return m
+
+
+def tribesman_hood():
+    """A hide hood with a fur rim, a bone charm on the brow and two feathers."""
+    m = helm_shell(1.8, hz(0.5), HIDE)
+    rx, ry = H.skull_radius(hz(1.0), 2.0)
+    m += fur_ring(hz(1.0), rx + 0.2, ry + 0.2, HIDE_DARK, HIDE_LIGHT, n=9, size=2.2, seed=13)
+    m += tube([on_skull(-40, hz(5), 2.0), on_skull(0, hz(6), 2.1), on_skull(40, hz(5), 2.0)], [0.6] * 3, 3,
+              TRIBE_PAINT)
+    m += cone(on_skull(0, hz(4.5), 2.4), on_skull(0, hz(1.0), 3.4), 1.3, 3, BONE)
+    for side in (-1, 1):
+        base = on_skull(side * 120, hz(4), 2.0)
+        m += tube([base, (base[0] + side * 2, base[1] - 3, base[2] + 6), (base[0] + side * 3, base[1] - 6, base[2] + 9)],
+                  [1.2, 1.4, 0.0], 3, FEATHER if side < 0 else TRIBE_PAINT)
+    return m
+
+
+def tribesman_vest():
+    """A hide vest laced at the front, a fur pad on one shoulder, a sinew
+    cord of bone charms and an ochre-red stripe."""
+    m = torso(HIDE, pad=0.9)
+    m += torso_band(HIP_Z + 2.0, HIP_Z + 4.6, 1.5, STRAP)
+    m += box(front(HIP_Z + 3.3, 1.8), (3.0, 1.0, 3.0), BONE)
+    for k in range(4):
+        m += box(front(37 + k * 3.4, 1.1), (3.2, 0.6, 0.7), SINEW)
+    m += torso_band(43.0, 44.6, 1.3, TRIBE_PAINT)
+    m += pauldron(1, HIDE_LIGHT, 0.8, HIDE, layers=1)
+    m += fur_ring(SHOULDER_Z + 1.0, 4.5, 4.0, HIDE_DARK, HIDE_LIGHT, n=4, size=3.0, seed=17).move(-SHOULDER_X + 2, 0, 0)
+    m += bone_charms(51.0, 9.0, 6.8, 5)
+    return m
+
+
+def tribesman_wraps():
+    """Hide wraps on the forearm, bound with sinew."""
+    m = forearm(HIDE, (5.0, 4.6))
+    for z in (-11.0, -14.0, -16.6):
+        m += cuff(z, 4.9, SINEW, 0.9, 0.2)
+    m += cuff(-9.6, 5.0, HIDE_DARK, 1.6, 0.5)
+    m += fist(HIDE_LIGHT, 0.4)
+    return m
+
+
+def tribesman_leggings(frame):
+    """Hide leggings, fur-wrapped boots and a hide flap at the front."""
+    def per_leg(side):
+        thigh = thigh_tube(side, 6.7, 5.3, HIDE)
+        shin = shin_tube(side, 5.1, 4.2, HIDE)
+        shin += shin_tube(side, 5.8, 5.4, HIDE_LIGHT, z0=ANKLE_Z + 7.0, z1=ANKLE_Z + 3.0).jitter(0.4, 3 + side)
+        foot = boot_mesh(HIDE_DARK, (8.4, 11.2, 6.0))
+        return thigh, shin, foot
+    hips = H.pelvis(HIDE, 1.0) + ring_band(HIP_Z + 2, HIP_Z + 4.5, 12.2, 8.4, STRAP)
+    hips += box((0, 8.0, HIP_Z - 4.0), (8.0, 1.4, 10.0), HIDE_DARK, top_scale=(1.1, 1.0))
+    hips += box((0, 8.6, HIP_Z - 1.0), (6.0, 1.0, 1.2), TRIBE_PAINT)
+    return legs_piece(frame, per_leg, hips)
+
+
+def bloodbear_hood():
+    """A bear's head worn as a hood: the snout over the brow, ears, teeth,
+    the pelt down the back of the neck."""
+    m = helm_shell(2.6, hz(-1.5), BEAR)
+    rx, ry = H.skull_radius(hz(0.0), 2.6)
+    # The snout and its teeth, over the brow.
+    snout = column([(hz(4.5), 5.4, 4.6, 0, ry + 1.0), (hz(3.0), 4.6, 4.2, 0, ry + 4.4),
+                    (hz(1.6), 3.4, 3.0, 0, ry + 6.8)], 7, BEAR_LIGHT)
+    m += snout
+    m += sphere((0, ry + 7.4, hz(2.4)), (1.8, 1.2, 1.4), 4, 2, "#1a1414")
+    for side in (-1, 1):
+        m += cone((side * 2.6, ry + 5.4, hz(1.4)), (side * 2.4, ry + 5.6, hz(-0.8)), 0.7, 3, CLAW)
+        m += sphere(on_skull(side * 22, hz(5.4), 3.2), (1.1, 0.8, 0.9), 4, 2, "#e8b24a")
+        ear = on_skull(side * 55, hz(9.5), 1.4)
+        m += sphere(ear, (2.6, 1.6, 2.4), 5, 2, BEAR_DARK)
+    m += fur_ring(hz(-1.2), rx + 0.6, ry + 0.6, BEAR, BEAR_LIGHT, n=10, size=2.6, seed=19)
+    m += tube([on_skull(180, hz(0), 1.0), (0, -ry - 3.0, hz(-8)), (0, -ry - 4.0, hz(-14))], [6.5, 6.0, 4.0], 6, BEAR)
+    return m
+
+
+def bloodbear_pelt():
+    """A whole bear pelt as a cloak over dark plate: the paws over the
+    chest, a claw necklace and a blood-red sash."""
+    m = torso(STEEL_DARK, pad=1.3)
+    for k in range(3):
+        z = HIP_Z + 3.5 + k * 3.4
+        m += torso_band(z, z + 2.6, 2.0 - k * 0.1, STEEL_MID if k % 2 else STEEL_DARK)
+    m += box(front(46, 0.9), (17.0, 2.4, 9.0), STEEL_MID, top_scale=(0.9, 0.6))
+    m += torso_band(HIP_Z + 1.0, HIP_Z + 3.8, 2.3, BEAR_RED)
+    m += box(front(HIP_Z + 1.0, 2.6), (3.0, 1.2, 8.0), BEAR_RED).rot("y", 12, about=front(HIP_Z + 2.4, 2.6))
+    for side in (-1, 1):
+        m += pauldron(side, BEAR, 1.25, BEAR_LIGHT, layers=2)
+        # The front paws, hanging over the chest, claws down.
+        paw = (side * 7.5, 9.6, 44.0)
+        m += tube([(side * 12, 6.0, SHOULDER_Z + 1.0), (side * 9.5, 9.0, 48.0), paw], [3.4, 3.0, 2.6], 5, BEAR)
+        m += claws((paw[0], paw[1] + 0.8, paw[2] - 1.6), (0, 0.2, -1), 3, spread=1.4, length=3.0, r=0.6)
+    m += fur_ring(SHOULDER_Z + 1.8, 13.0, 8.6, BEAR, BEAR_LIGHT, n=12, size=4.4, seed=23)
+    m += claws((0, 9.4, 49.5), (0, 0.3, -1), 5, spread=1.7, length=2.8, r=0.6)
+    m += cape(BEAR, bottom=4.0, spread=1.3, back=1.2, seed=7)
+    m += cape(BEAR_DARK, top=12.0, bottom=4.5, spread=1.4, rows=1, back=1.25, seed=9)
+    return m
+
+
+def bloodbear_claws():
+    """Dark iron bracers under fur, with bear claws over the knuckles."""
+    m = arm_sleeve(STEEL_DARK, (6.3, 5.4))
+    m += fur_ring(-6.0, 5.6, 5.4, BEAR, BEAR_LIGHT, n=7, size=2.8, seed=29)
+    m += forearm(STEEL_DARK, (5.7, 5.1))
+    m += cuff(-17.0, 5.1, BEAR_RED, 1.8, 0.5)
+    m += fist(BEAR_DARK, 0.9)
+    m += claws((0, 4.6, FIST_Z + 1.0), (0, 0.9, -0.45), 3, spread=1.9, length=4.2, r=0.8)
+    return m
+
+
+def bloodbear_greaves(frame):
+    """Plate legs with fur over the thighs and claws on the knees."""
+    def per_leg(side):
+        thigh = thigh_tube(side, 7.2, 5.7, STEEL_DARK)
+        thigh += thigh_tube(side, 7.8, 6.6, BEAR, z0=HIP_Z - 2, z1=HIP_Z - 8).jitter(0.5, 31 + side)
+        x = side * HIP_X
+        knee = sphere((x, 3.3, KNEE_Z + 0.5), (4.8, 3.1, 3.9), 6, 3, STEEL_MID)
+        knee += claws((x, 6.0, KNEE_Z + 1.6), (0, 0.6, -0.8), 2, spread=2.0, length=3.0, r=0.7)
+        shin = shin_tube(side, 5.9, 4.8, STEEL_DARK) + knee
+        shin += box((x, 3.7, KNEE_Z - 5), (6.2, 2.0, 7.2), STEEL_MID, top_scale=(0.8, 1.0))
+        foot = boot_mesh(BEAR_DARK, (8.9, 12.2, 6.3), toe=STEEL_MID)
+        return thigh, shin, foot
+    hips = H.pelvis(STEEL_DARK, 1.4)
+    for side in (-1, 0, 1):
+        hips += box((side * 7.6, 6.5 if side == 0 else 4.6, HIP_Z - 1.5), (7.4, 2.0, 8.0),
+                    BEAR_RED if side == 0 else STEEL_MID).rot("x", 8, about=(0, 4, HIP_Z + 2))
+    return legs_piece(frame, per_leg, hips)
+
+
+def jotun_skull_crown():
+    """A frost giant's skull as a helm: bone brow ridges over dark eye
+    holes, a crown of horns and rime glowing in the sockets."""
+    m = helm_shell(2.8, hz(-3.5), JOTUN_BONE)
+    rx, ry = H.skull_radius(hz(1.0), 2.8)
+    m += ring_band(hz(2.6), hz(4.4), rx + 0.8, ry + 0.8, JOTUN_BONE_DARK, n=10)
+    for side in (-1, 1):
+        m += sphere(on_skull(side * 26, hz(1.6), 3.0), (2.4, 1.0, 1.8), 5, 2, "#10141c")
+        m += sphere(on_skull(side * 26, hz(1.6), 3.4), (1.0, 0.6, 0.8), 4, 2, RIME, glow=True)
+        base = on_skull(side * 80, hz(6.0), 1.6)
+        path = [base, (base[0] + side * 7, base[1] + 0.5, base[2] + 2.5),
+                (base[0] + side * 12, base[1] + 1.0, base[2] + 8.5), (base[0] + side * 12.5, base[1] + 0.5, base[2] + 15),
+                (base[0] + side * 9.5, base[1] - 0.5, base[2] + 20)]
+        m += tube(path, [3.8, 3.3, 2.6, 1.7, 0.0], 5, JOTUN_BONE)
+    # Nasal ridge and teeth along the lower rim.
+    m += box(on_skull(0, hz(1.0), 3.4), (1.8, 1.4, 6.0), JOTUN_BONE_DARK)
+    for k in range(-3, 4):
+        m += cone(on_skull(k * 13, hz(-3.0), 3.0), on_skull(k * 13, hz(-5.4), 3.2), 0.9, 3, JOTUN_BONE)
+    # The crown: short horn tines and a rime gem.
+    for k in range(-2, 3):
+        b = on_skull(k * 24, hz(8.5), 1.8)
+        m += cone(b, (b[0] * 1.05, b[1] * 1.05, b[2] + 5.0 - abs(k)), 1.3, 4, JOTUN_BONE_DARK)
+    m += sphere(on_skull(0, hz(6.5), 3.4), (1.6, 1.0, 2.2), 4, 2, RIME, glow=True)
+    return m
+
+
+def jotun_bone_plate():
+    """Frost-giant bone plate: rib bands over dark iron, skull pauldrons
+    crusted with rime and a deep blue cape."""
+    m = torso(JOTUN_IRON, pad=1.6)
+    for k in range(4):
+        z = HIP_Z + 4.0 + k * 3.6
+        m += torso_band(z, z + 2.0, 2.2, JOTUN_BONE if k % 2 == 0 else JOTUN_BONE_DARK)
+    m += box(front(46.5, 1.2), (18.5, 2.8, 9.0), JOTUN_BONE, top_scale=(0.9, 0.6))
+    m += sphere(front(45.5, 3.0), (2.4, 1.2, 2.8), 5, 2, RIME, glow=True)
+    m += torso_band(HIP_Z + 1.0, HIP_Z + 3.8, 2.6, JOTUN_IRON_MID)
+    m += sphere(front(HIP_Z + 2.4, 3.2), (2.6, 1.6, 2.6), 5, 3, JOTUN_BONE)
+    for side in (-1, 1):
+        x = side * (SHOULDER_X + 1.5)
+        m += pauldron(side, JOTUN_BONE, 1.55, JOTUN_BONE_DARK, layers=2)
+        m += sphere((x + side * 1.0, 3.6, SHOULDER_Z + 1.5), (1.4, 0.8, 1.2), 4, 2, "#10141c")
+        m += cone((x, 0.0, SHOULDER_Z + 6.5), (x + side * 2.0, -0.5, SHOULDER_Z + 15.0), 2.4, 5, JOTUN_BONE_DARK)
+        for k in range(3):
+            m += cone((x + side * (2 + k * 2.2), 1.0 - k, SHOULDER_Z + 4.0), (x + side * (3 + k * 2.6), 1.6 - k,
+                      SHOULDER_Z + 8.5 - k), 1.0, 3, RIME_LIGHT)
+    m += fur_ring(SHOULDER_Z + 1.5, 12.8, 8.4, RIME_LIGHT, "#c8e8f0", n=11, size=3.4, seed=37)
+    m += cape(JOTUN_CAPE, bottom=4.0, spread=1.3, back=1.1, seed=5)
+    return m
+
+
+def jotun_gauntlets():
+    """Bone gauntlets over dark iron, spiked, rime on the knuckles."""
+    m = arm_sleeve(JOTUN_IRON, (6.5, 5.6))
+    m += sphere((0, 1.6, -10.0), (5.0, 4.0, 3.8), 6, 3, JOTUN_BONE)
+    m += cone((0, 4.8, -10.0), (0, 10.0, -9.0), 1.9, 4, JOTUN_BONE_DARK)
+    m += forearm(JOTUN_BONE, (6.0, 5.4))
+    m += cuff(-17.0, 5.4, JOTUN_IRON_MID, 2.4, 0.8)
+    m += fist(JOTUN_BONE_DARK, 1.1)
+    m += box((0, 4.8, FIST_Z - 0.6), (5.8, 1.0, 1.6), RIME, glow=True)
+    return m
+
+
+def jotun_greaves(frame):
+    """Bone greaves over dark iron, spiked knees, rime at the shins."""
+    def per_leg(side):
+        thigh = thigh_tube(side, 7.3, 6.0, JOTUN_IRON) + thigh_tube(side, 7.7, 6.5, JOTUN_BONE, z0=HIP_Z - 3,
+                                                                      z1=HIP_Z - 8)
+        x = side * HIP_X
+        knee = sphere((x, 3.5, KNEE_Z + 0.5), (5.0, 3.3, 4.1), 6, 3, JOTUN_BONE)
+        knee += cone((x, 6.4, KNEE_Z + 0.5), (x, 11.0, KNEE_Z + 1.5), 1.7, 4, JOTUN_BONE_DARK)
+        shin = shin_tube(side, 6.1, 5.0, JOTUN_BONE) + knee
+        shin += box((x, 4.0, KNEE_Z - 5), (6.6, 2.2, 7.6), JOTUN_BONE_DARK, top_scale=(0.8, 1.0))
+        shin += box((x, 4.9, KNEE_Z - 6), (1.4, 0.8, 5.0), RIME, glow=True)
+        foot = boot_mesh(JOTUN_IRON, (9.2, 12.6, 6.5), toe=JOTUN_BONE)
+        return thigh, shin, foot
+    hips = H.pelvis(JOTUN_IRON, 1.6)
+    for side in (-1, 0, 1):
+        hips += box((side * 7.9, 6.7 if side == 0 else 4.8, HIP_Z - 1.5), (7.6, 2.2, 8.6),
+                    JOTUN_CAPE if side == 0 else JOTUN_BONE).rot("x", 8, about=(0, 4, HIP_Z + 2))
+    return legs_piece(frame, per_leg, hips)
+
+
 # --- The sets: slot -> (art folder, builder) ---
 
 SETS = {
@@ -1084,6 +1339,12 @@ SETS = {
                  "gloves": ("champion_bracers", champion_bracers), "pants": ("champion_greaves", champion_greaves)},
     "elite": {"helm": ("elite_warhelm", elite_warhelm), "chest": ("elite_plate", elite_plate),
               "gloves": ("elite_gauntlets", elite_gauntlets), "pants": ("elite_greaves", elite_greaves)},
+    "tribesman": {"helm": ("tribesman_hood", tribesman_hood), "chest": ("tribesman_vest", tribesman_vest),
+                  "gloves": ("tribesman_wraps", tribesman_wraps), "pants": ("tribesman_leggings", tribesman_leggings)},
+    "bloodbear": {"helm": ("bloodbear_hood", bloodbear_hood), "chest": ("bloodbear_pelt", bloodbear_pelt),
+                  "gloves": ("bloodbear_claws", bloodbear_claws), "pants": ("bloodbear_greaves", bloodbear_greaves)},
+    "jotun_king": {"helm": ("jotun_skull_crown", jotun_skull_crown), "chest": ("jotun_bone_plate", jotun_bone_plate),
+                   "gloves": ("jotun_gauntlets", jotun_gauntlets), "pants": ("jotun_greaves", jotun_greaves)},
     "pilgrim": {"helm": ("pilgrim_headwrap", pilgrim_headwrap), "chest": ("pilgrim_wraps", pilgrim_wraps),
                 "gloves": ("prayer_bead_wraps", prayer_bead_wraps), "pants": ("pilgrim_trousers", pilgrim_trousers)},
 }
@@ -1091,7 +1352,8 @@ SETS = {
 # Helms that cover the hair (the rig's hair_hidden_by): the hair isn't drawn
 # under them. Open ones (a crown, a headwrap) let it show.
 HIDE_HAIR = ["leather_cap", "brigand_chief_iron_helm", "horned_helm", "wizard_hat", "duelist_plumed_hat",
-             "grunt_cap", "champion_half_helm", "elite_warhelm", "dawn_mitre", "crested_galea", "templar_great_helm", "shadowweave_cowl", "runescribe_cowl"]
+             "grunt_cap", "champion_half_helm", "elite_warhelm", "dawn_mitre", "crested_galea", "templar_great_helm", "shadowweave_cowl", "runescribe_cowl",
+             "tribesman_hood", "bloodbear_hood", "jotun_skull_crown"]
 
 
 # --- Dye ---
@@ -1112,6 +1374,9 @@ DYES = {
     "shadowweave": [SHADOW, SHADOW_DARK, SHADOW_LIGHT],
     "runescribe": [INKBLUE, INKBLUE_DARK],
     "pilgrim": [SAFFRON, SAFFRON_DARK],
+    "tribesman": [TRIBE_PAINT],
+    "bloodbear": [BEAR_RED],
+    "jotun_king": [JOTUN_CAPE],
 }
 # The main dye color's grey (the game divides the dye by it, the rig's
 # dye_key): below white, so lighter shades have room.

@@ -774,8 +774,8 @@ func _show_armor(focus_slot := 0, focus_next := true) -> void:
 	var weight := CharacterSheet.armor_weight(_draft.armor)
 	var capacity := rules.carry_capacity(s)
 	_text("Defense %d   Barrier %d   Glancing Blows %d%%   Health %d   Health regeneration %s/s" % [
-		p.total_defense(), p.max_barrier(), p.glancing_percent(), rules.max_health(p),
-		_milli_text(p.health_regen_milli())])
+		p.total_defense(rules), p.max_barrier(rules), p.glancing_percent(rules), rules.max_health(p),
+		_milli_text(p.health_regen_milli(rules))])
 	var weight_line := _text("Armor weight %d of %d%s" % [weight, capacity,
 		"" if weight <= capacity else ": too heavy, put on lighter pieces"])
 	if weight > capacity:
@@ -873,7 +873,14 @@ static func _armor_text(piece: ArmorData) -> String:
 	if piece.health_regen_milli:
 		gives.append("regen %s/s" % _milli_text(piece.health_regen_milli))
 	gives.append("weight %d" % piece.weight)
-	return "%s\n%s" % [piece.display_name, ", ".join(gives)]
+	return "%s\n%s%s" % [piece.display_name, _tier_text(piece.tier, piece.requirement_text()), ", ".join(gives)]
+
+
+## "Tier 2, needs Str 30: " for a tiered item (requirement_text), "" for others.
+static func _tier_text(tier: int, needs: String) -> String:
+	if tier <= 0:
+		return ""
+	return "Tier %d%s: " % [tier, ", needs " + needs if needs != "" else ""]
 
 
 static func _milli_text(milli: int) -> String:
