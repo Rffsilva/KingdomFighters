@@ -186,6 +186,9 @@ func _test_screens() -> void:
 		await process_frame
 		var focus := root.gui_get_focus_owner()
 		_walks("creator step %d" % step, creator, focus)
+	var turn_buttons := MenuNav.focusables(creator).filter(func(c): return c is Button and c.text in ["<", ">"])
+	_check(turn_buttons.size() == 2, "the Turn buttons can be focused")
+	_check(creator._hint.text.contains("turn"), "the creator shows a controls hint")
 	creator.go_to(CharacterCreator.Step.HAIR)
 	await process_frame
 	await process_frame
