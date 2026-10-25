@@ -97,6 +97,8 @@ func _referee(accounts: Array) -> DungeonReferee:
 
 
 func _initialize() -> void:
+	# The copy-playing referee first (trusting is the default).
+	DungeonReferee.trusting = false
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	for old in DirAccess.get_files_at(DIR):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/" + old))
@@ -168,6 +170,28 @@ func _initialize() -> void:
 	_check(third.cheating[2], "a joiner with no character in an account is followed, not paid")
 	third.cancel_join(7)
 	_check(not third.game._sits.get(60, {}).has(2), "a join called off takes the seat back")
+
+	# A trusting referee plays no copy: it pays what the players' games report.
+	DungeonReferee.trusting = true
+	var trust := _referee(accounts)
+	_check(trust.valid and trust.game == null, "a trusting referee plays no copy")
+	trust.tick()
+	trust.report(IDS[0], 300, 0, false)
+	var una2 := CharacterSheet.from_dict(_ask({"op": "vault_get", "token": ann.token}).roster.slots[0])
+	_check(una2.xp > una.xp or una2.level > una.level, "reported kills are paid")
+	var gold_before := int(_ask({"op": "vault_get", "token": ann.token}).chest.gold)
+	trust.chest(IDS[0], false, 100)
+	_check(_told.back() == [IDS[0], "CHEST|{}"], "the chest stays shut until the game reports a clear")
+	trust.report(IDS[0], 300, 55, true)
+	trust.report(IDS[0], 300, 55, true)
+	_check(int(_ask({"op": "vault_get", "token": ann.token}).chest.gold) == gold_before + 55, "the gold is paid once")
+	trust.chest(IDS[0], false, 100)
+	_check(_told.back()[1] != "CHEST|{}" and _told.back()[1].begins_with("CHEST|"), "after a clear the chest opens: %s" % [_told.back()])
+	trust.chest(IDS[0], false, 100)
+	_check(_told.back()[1] == "CHEST|{}", "the chest opens once")
+	trust.left(IDS[0], 500)
+	trust.left(IDS[1], 500)
+	_check(trust.done(), "a trusting referee is done when everyone has gone")
 
 	for f in DirAccess.get_files_at(DIR):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/" + f))

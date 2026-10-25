@@ -81,6 +81,9 @@ var xp_banked := 0
 ## so this scene saves nothing and asks the server to open the chest.
 var server_pays := false
 var _chest_asked := false
+var _last_report := ""
+## Ticks between reports of the party game's kills to the server.
+const REPORT_TICKS := 300
 var levels_gained := 0
 var chest_loot: ChestLoot
 var chest_result := {}
@@ -248,6 +251,8 @@ func _online_tick(state: Dictionary) -> bool:
 		_finish("lost")
 	if advanced:
 		view.on_step(sim.events)
+		if sim.tick % REPORT_TICKS == 0:
+			_report_to_server()
 	# What a rollback's replay made that the first play of its frame didn't.
 	if not online.session.late_events.is_empty():
 		view.play_late(online.session.late_events)
@@ -327,9 +332,10 @@ func _try_chest() -> void:
 ## sold), its XP to the character.
 func _break_chest() -> void:
 	if server_pays:
-		if not _chest_asked and runner.at_chest(me):
+		if not _chest_asked and runner.at_chest(me) and runner.open_chest(me):
+			# The server trusts this game: it is told the boss room and the chest's XP.
 			_chest_asked = true
-			run.online.link.ask_server("CHEST")
+			run.online.link.ask_server("CHEST|%d|%d" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me]])
 		return
 	if not runner.open_chest(me):
 		return
@@ -371,12 +377,24 @@ func _on_server_said(text: String) -> void:
 	reveal.show_loot(chest_loot, chest_result, int(answer.xp), int(answer.levels))
 
 
+## Tells the server what this game made: the XP of its kills, the gold and
+## whether the dungeon is cleared (it pays the difference to what it was told before).
+func _report_to_server() -> void:
+	if not server_pays:
+		return
+	var text := "REPORT|%d|%d|%d" % [runner.kill_xp[me], sim.gold if runner.finished else 0, 1 if runner.finished else 0]
+	if text != _last_report:
+		_last_report = text
+		run.online.link.ask_server(text)
+
+
 ## Adds the XP earned since the last time to the character (kills first, the
 ## chest's later) and saves. Returns the levels it gave.
 func _bank_xp() -> int:
 	if server_pays:
-		# The server pays it from its own copy of the game.
+		# The server pays what this game reports (kills here, the chest's on its request).
 		xp_banked = maxi(xp_banked, runner.xp_of(me))
+		_report_to_server()
 		return 0
 	var fresh := runner.xp_of(me) - xp_banked
 	if fresh <= 0:
