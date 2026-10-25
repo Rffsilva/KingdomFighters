@@ -23,7 +23,7 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
-const PANEL_SIZE := Vector2(1200, 670)
+const PANEL_SIZE := Vector2(1200, 690)
 const RARITY_NAMES := ["Normal", "Uncommon", "Rare"]
 const JEWELS: JewelTable = preload("res://data/loot/jewel_table.tres")
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
@@ -70,7 +70,7 @@ var _focus: Label
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	theme = UiTheme.build(STYLE)
+	theme = UiTheme.build(STYLE, UiTheme.COMPACT_PAD)
 	visible = false
 	var dim := ColorRect.new()
 	dim.color = Color(STYLE.void_color, 0.8)

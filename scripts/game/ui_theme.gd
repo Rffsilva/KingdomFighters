@@ -12,18 +12,22 @@ const TEXT_SIZE := 18
 const BUTTON_PAD := 8
 ## The size of a screen's title (the Settings, Info, Kingdom, Tutorial, ... pages).
 const TITLE_SIZE := 26
+## The button padding of crowded screens (the Gemsmith and Celestial Jeweler).
+const COMPACT_PAD := 4
 
 
-static func build(style: ArtStyle) -> Theme:
+## `pad` is the room above and below a button's text; crowded screens (the
+## Gemsmith's panels) pass a smaller one.
+static func build(style: ArtStyle, pad := BUTTON_PAD) -> Theme:
 	var t := Theme.new()
 	t.default_font_size = TEXT_SIZE
 	t.set_stylebox("panel", "PanelContainer", _box(style.ink, style.grace_dark, 2, 14))
 	t.set_stylebox("panel", "TabContainer", _box(Color(style.void_color, 0.9), style.grace_dark, 1, 10))
 
-	var normal := _padded(_box(style.stone, style.ink, 2, 6))
-	var hover := _padded(_box(style.stone_light, style.grace_dark, 2, 6))
-	var pressed := _padded(_box(style.grace_dark, style.grace, 2, 6))
-	var focus := _padded(_box(Color.TRANSPARENT, style.grace, 2, 6))
+	var normal := _padded(pad, _box(style.stone, style.ink, 2, 6))
+	var hover := _padded(pad, _box(style.stone_light, style.grace_dark, 2, 6))
+	var pressed := _padded(pad, _box(style.grace_dark, style.grace, 2, 6))
+	var focus := _padded(pad, _box(Color.TRANSPARENT, style.grace, 2, 6))
 	focus.draw_center = false
 	for type in ["Button", "OptionButton", "CheckBox", "CheckButton"]:
 		t.set_stylebox("normal", type, normal)
@@ -33,7 +37,7 @@ static func build(style: ArtStyle) -> Theme:
 		t.set_stylebox("pressed", type, down)
 		t.set_stylebox("hover_pressed", type, down)
 		t.set_stylebox("focus", type, focus)
-		t.set_stylebox("disabled", type, _padded(_box(style.stone_dark, style.ink, 2, 6)))
+		t.set_stylebox("disabled", type, _padded(pad, _box(style.stone_dark, style.ink, 2, 6)))
 		t.set_color("font_color", type, style.bone)
 		t.set_color("font_hover_color", type, style.grace_pale)
 		t.set_color("font_pressed_color", type, style.grace_pale)
@@ -60,9 +64,9 @@ static func build(style: ArtStyle) -> Theme:
 	return t
 
 
-static func _padded(b: StyleBoxFlat) -> StyleBoxFlat:
-	b.content_margin_top = BUTTON_PAD
-	b.content_margin_bottom = BUTTON_PAD
+static func _padded(pad: int, b: StyleBoxFlat) -> StyleBoxFlat:
+	b.content_margin_top = pad
+	b.content_margin_bottom = pad
 	return b
 
 
