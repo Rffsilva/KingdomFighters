@@ -57,10 +57,11 @@ const STAT_NAMES: Array[String] = ["Health", "Mana", "Endurance", "Spirit", "Dam
 
 
 ## The soldier weapons of unit type `unit_id`, in order.
-func soldier_weapons_for(unit_id: StringName) -> Array[WeaponData]:
+## `dungeon_only` leaves out the weapons that don't spawn in dungeons.
+func soldier_weapons_for(unit_id: StringName, dungeon_only := false) -> Array[WeaponData]:
 	var out: Array[WeaponData] = []
 	for w in soldier_weapons:
-		if w.soldier_unit == unit_id:
+		if w.soldier_unit == unit_id and (w.spawns_in_dungeons or not dungeon_only):
 			out.append(w)
 	return out
 
