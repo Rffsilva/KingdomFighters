@@ -617,10 +617,14 @@ func _hover_of(f: FighterState) -> float:
 
 ## A boss move winds up: the zone it will hit is drawn on the floor, and a
 ## fill grows in it until the hit lands (ActionData.telegraphed), so a slow
-## heavy blow can be read and avoided. A move that hits nothing (a summon, a
+## heavy blow can be read and avoided. A soldier's attacks are telegraphed too. A move that hits nothing (a summon, a
 ## roar) is a gold ring around the boss that swells.
 func _draw_telegraph(f: FighterState, feet: Vector2) -> void:
-	if f.status != FighterState.Status.ACTION or not f.action.telegraphed or f.phase() != FighterState.Phase.STARTUP:
+	if f.status != FighterState.Status.ACTION or f.phase() != FighterState.Phase.STARTUP:
+		return
+	var soldier_attack := (f.stats.unit != null and f.stats.unit.category == UnitData.Category.SOLDIER
+			and f.action.kind == ActionData.Kind.ATTACK)
+	if not f.action.telegraphed and not soldier_attack:
 		return
 	var a := f.action
 	var progress := clampf(float(f.action_tick + 1) / maxi(a.startup, 1), 0.0, 1.0)

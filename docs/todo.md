@@ -189,5 +189,5 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] A balance pass after the gear tiers, the requirements ladder, the archetype starts and the gems (none was done; the diminishing-returns thresholds are unchanged). See [content/balance.md](content/balance.md). (added 2026-10-25)
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
-- [ ] A **play check of the easier soldier packs** (speeds 80 / 75 / 70, two attackers at a time, fewer soldiers per room, all Proposed): is a Crypt level 3 or 4 pack fair for one player and for four? Knobs: `data/ai/soldier_*.tres`, `data/units/`, `DungeonTheme.enemies_per_room`. See [design/races.md](design/races.md). (added 2026-10-25, easier soldiers thread)
+- [ ] A **play check of the easier soldier packs** (speeds 80 / 75 / 70, attack speed 45 / 50 / 65, longer waits, two attackers at a time, fewer soldiers per room, all Proposed): is a Crypt level 3 or 4 pack fair for one player and for four? Knobs: `data/ai/soldier_*.tres`, `data/units/`, `DungeonTheme.enemies_per_room`. See [design/races.md](design/races.md). (added 2026-10-25, easier soldiers thread)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking

@@ -18,6 +18,7 @@ description = "The bulkiest soldier: all attacks, a big Health pool, poise broke
 health_percent = 300
 damage_percent = 100
 speed_percent = 70
+attack_speed_percent = 65
 size_percent = 130
 helm = ExtResource("2_helm")
 gloves = ExtResource("3_gloves")
