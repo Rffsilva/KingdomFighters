@@ -8,6 +8,13 @@ extends RefCounted
 ## reliable channel) or "i" (the unordered one) followed by the message, the
 ## same as WsHubTransport.
 ##
+## With a `ServerState` (accounts) the front door asks for more: a client
+## first asks about its account and Kingdoms ("S|" and a JSON request, answered
+## "S|" and a JSON reply, see ServerState) and enters a Kingdom's room with
+## {"op": "enter", "token": ..., "kingdom": CODE}; only its members get in, and
+## a kick or a deleted Kingdom drops the player from the room. Without one
+## (tests, local play) anyone may create or join a room by its code.
+##
 ## Call `poll()` every frame and `tick()` once per physics tick (60 a second).
 
 ## Rooms the server holds at once.
@@ -18,6 +25,8 @@ const EMPTY_ROOM_TICKS := 1800
 const GREETING_TICKS := 600
 ## Ticks a refused connection is kept open, so its answer gets through.
 const REFUSAL_TICKS := 6
+## Requests one connection may make before it enters a room.
+const MAX_REQUESTS := 20
 
 signal room_opened(code: String)
 signal room_closed(code: String)
@@ -51,24 +60,36 @@ class Room:
 	var transport: RoomTransport
 	var link: WorldLink
 	var empty_ticks := 0
+	## A Kingdom's room (its code is the Kingdom's), else an anonymous one.
+	var kingdom := false
 
 
 var ws := WsServer.new()
 var rooms := {}
 var stat_rules: StatRules
+## Accounts and Kingdoms; null for anonymous rooms.
+var state: ServerState
 ## Where a newcomer appears in the courtyard (sim units).
 var spawn := Vector2i.ZERO
 
 ## Client id -> the room it is in, or null before its first message.
 var _clients := {}
 var _waiting := {}
+var _requests := {}
+## Client id -> the account it entered a room as.
+var _account_of := {}
 ## Refused client id -> ticks left before it is dropped.
 var _refused := {}
 
 
-func _init(rules: StatRules, spawn_point := Vector2i.ZERO) -> void:
+func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null) -> void:
 	stat_rules = rules
 	spawn = spawn_point
+	state = accounts
+	if state:
+		state.is_online = _is_online
+		state.membership_ended.connect(_membership_ended)
+		state.account_disabled.connect(_account_disabled)
 	ws.client_connected.connect(_on_connected)
 	ws.client_closed.connect(_on_closed)
 	ws.message.connect(_on_message)
@@ -120,11 +141,14 @@ func close() -> void:
 func _on_connected(id: int) -> void:
 	_clients[id] = null
 	_waiting[id] = 0
+	_requests[id] = 0
 
 
 func _on_closed(id: int) -> void:
 	_waiting.erase(id)
 	_refused.erase(id)
+	_requests.erase(id)
+	_account_of.erase(id)
 	var room: Room = _clients.get(id)
 	_clients.erase(id)
 	if room != null and rooms.has(room.code):
@@ -139,8 +163,14 @@ func _on_message(id: int, text: String) -> void:
 		if text.length() > 1:
 			room.transport.deliver(str(id), "ctl" if text[0] == "c" else "inp", text.substr(1))
 		return
+	if text.begins_with("S|"):
+		_request(id, text.substr(2))
+		return
 	var parts := text.split("|", true, 2)
 	if parts[0] != "G" or parts.size() < 2:
+		return
+	if state != null:
+		_refuse(id, "Sign in to enter a Kingdom.")
 		return
 	match parts[1]:
 		"CREATE":
@@ -156,10 +186,47 @@ func _on_message(id: int, text: String) -> void:
 				_refuse(id, "No server with that code.")
 
 
-func _open_room() -> Room:
+## An account request before the room: "enter" is the gateway's, the rest is
+## the ServerState's.
+func _request(id: int, json: String) -> void:
+	_requests[id] = _requests.get(id, 0) + 1
+	if state == null or _requests[id] > MAX_REQUESTS:
+		_refuse(id, "The game server does not take that.")
+		return
+	var parsed := JSON.new()
+	if parsed.parse(json) != OK or not parsed.data is Dictionary:
+		return
+	var op: Dictionary = parsed.data
+	if str(op.get("op", "")) == "enter":
+		_enter_kingdom(id, op)
+		return
+	state.handle(op, func(answer: Dictionary): ws.send(id, "S|" + JSON.stringify(answer)))
+
+
+func _enter_kingdom(id: int, op: Dictionary) -> void:
+	var account := state.accounts.account_for(str(op.get("token", "")), state.rules.session_days)
+	var code := NetTransport.clean_code(str(op.get("kingdom", "")))
+	if account.is_empty():
+		_refuse(id, "Sign in again.")
+	elif state.kingdoms.role_of(code, account.id) == "":
+		_refuse(id, "You are not in that Kingdom.")
+	elif not rooms.has(code) and rooms.size() >= MAX_ROOMS:
+		_refuse(id, "The game server is full. Try again later.")
+	else:
+		# The same account twice (a refreshed page): the old connection goes.
+		for other in _clients.keys():
+			if other != id and _account_of.get(other) == account.id and _clients[other] != null \
+					and _clients[other].code == code:
+				ws.kick(other)
+		_account_of[id] = account.id
+		_enter(id, rooms[code] if rooms.has(code) else _open_room(code))
+
+
+func _open_room(code := "") -> Room:
 	var room := Room.new()
-	room.code = NetTransport.random_code()
-	while rooms.has(room.code):
+	room.kingdom = code != ""
+	room.code = code if room.kingdom else NetTransport.random_code()
+	while not room.kingdom and rooms.has(room.code):
 		room.code = NetTransport.random_code()
 	room.transport = RoomTransport.new()
 	room.transport.gateway = self
@@ -191,6 +258,27 @@ func _close_room(room: Room) -> void:
 	room.link.close()
 	rooms.erase(room.code)
 	room_closed.emit(room.code)
+
+
+func _is_online(account_id: int, kingdom: String) -> bool:
+	for id in _account_of:
+		if _account_of[id] == account_id and _clients.get(id) != null and _clients[id].code == kingdom:
+			return true
+	return false
+
+
+## A member was removed from a Kingdom (account 0: the Kingdom is gone).
+func _membership_ended(kingdom: String, account_id: int) -> void:
+	for id in _clients.keys():
+		var room: Room = _clients[id]
+		if room != null and room.code == kingdom and (account_id == 0 or _account_of.get(id) == account_id):
+			ws.kick(id)
+
+
+func _account_disabled(account_id: int) -> void:
+	for id in _account_of.keys():
+		if _account_of[id] == account_id:
+			ws.kick(id)
 
 
 func _send_to(id: int, channel: String, text: String) -> void:
