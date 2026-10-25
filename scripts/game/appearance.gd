@@ -18,6 +18,9 @@ const FACIAL_HAIR_NAMES := ["None", "Stubble", "Full beard", "Moustache", "Goate
 ## Markings on the face (mark_<n>; 0 = none). War paint and tattoos take the
 ## marking color.
 const MARKING_NAMES := ["None", "Scar", "Freckles", "War paint", "Tattoo"]
+## The first marking that takes the marking color (War paint and Tattoo; a
+## scar and freckles keep their own).
+const FIRST_COLORED_MARKING := 3
 const HAIR_NAMES := [
 	["Spiky", "Cropped", "Long", "Mohawk", "Shaved", "Topknot", "Dreadlocks", "Wild mane", "Balding", "Warrior braid"],
 	["Long", "Ponytail", "Bob", "Bun", "Braids", "Pixie", "Twin buns", "Curls", "Side swept", "Crown braid"],
@@ -97,6 +100,11 @@ func _from_old_faces() -> void:
 static func _pick(value: Variant, count: int, fallback: int) -> int:
 	var v := int(value) if value is int or value is float else fallback
 	return v if v >= 0 and v < count else fallback
+
+
+## Whether the marking color shows on the current marking.
+func marking_takes_color() -> bool:
+	return markings >= FIRST_COLORED_MARKING
 
 
 func face_name() -> String:

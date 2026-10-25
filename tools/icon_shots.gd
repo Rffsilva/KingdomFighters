@@ -18,7 +18,8 @@ extends SceneTree
 ## status effects paragraph (part=races: the races and unit types); dropdown: the Training Room's Special choice open;
 ## drops: potions and coins on the floor; pickers: the Characters screen's
 ## weapon (page=weapons), armor or Skill pickers; card: a tutorial card
-## (lesson=<number, 1 based>).
+## (lesson=<number, 1 based>); creator: the character creator (step=archetype|face|hair|outfit|name,
+## sex=1, hair=3, markings=3, facing=1, portrait=1 for a phone held upright (add --resolution 720x1560 and a taller xvfb screen), edit=1 for a character already made).
 
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
@@ -46,7 +47,24 @@ func _initialize() -> void:
 	for a in user.slice(2):
 		var kv := a.split("=", true, 1)
 		_args[kv[0]] = kv[1]
-	get_root().size = Vector2i(1280, 720)
+	if _args.get("portrait", "") == "1":
+		# Run with --resolution 720x1560 (the window can't be resized from here).
+		get_root().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
+	else:
+		get_root().size = Vector2i(1280, 720)
+	if _mode == "creator":
+		var screen: Control = load("res://scripts/game/characters_screen.gd").new()
+		var roster := CharacterRoster.new(SAVE)
+		if _args.get("edit", "") == "1":
+			var hero := CharacterSheet.new()
+			hero.name = "Brann"
+			hero.start_as(ARCHETYPES.archetypes[int(_args.get("archetype", "0"))])
+			roster.slots[0] = hero
+		roster.save()
+		screen.roster = roster
+		get_root().add_child(screen)
+		_screen = screen
+		return
 	if _mode == "menu":
 		get_root().add_child(load("res://scenes/main_menu.tscn").instantiate())
 		return
@@ -210,6 +228,24 @@ func _process(_delta: float) -> bool:
 		var party: Array[Dictionary] = [{"name": "Brann", "level": 8, "archetype": &"barbarian"},
 			{"name": "Isolde", "level": 6, "archetype": &"wizard"}, {"name": "Tomas", "level": 7, "archetype": &"ranger"}]
 		_screen.open(party)
+		return false
+	if _frames == 4 and _screen and _mode == "creator":
+		# Not in a scene here, so fill the window by hand.
+		_screen.size = get_root().get_visible_rect().size
+		_screen._show_creator(0)
+		return false
+	if _frames == 6 and _screen and _mode == "creator":
+		var creator: CharacterCreator = _screen._creator
+		if _args.has("archetype") and _args.get("edit", "") != "1":
+			creator.choose_archetype(ARCHETYPES.archetypes[int(_args["archetype"])])
+		for part in ["sex", "face", "hair", "skin", "eye_color", "markings", "hair_color", "facial_hair", "armor_dye", "clothes_color", "marking_color"]:
+			if _args.has(part):
+				creator.pick(part, int(_args[part]))
+		if _args.has("facing"):
+			creator.facing = int(_args["facing"])
+		creator.go_to({"archetype": 0, "face": 1, "hair": 2, "outfit": 3, "name": 4}[_args.get("step", "face")])
+		creator._zoom_to(1.0 if creator.step in [1, 2] else 0.0, false)
+		creator._redraw_preview()
 		return false
 	if _frames == 4 and _screen and _mode == "archetype":
 		_screen._new_name = "Rex"

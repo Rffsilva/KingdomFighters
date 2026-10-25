@@ -1,6 +1,6 @@
 extends Control
 ## The Kingdom screen: 3 character slots (CharacterRoster). An empty slot has
-## Create (a name, then the character creator's looks), a filled one
+## Create (the character creator: archetype, look, then name), a filled one
 ## Rename, Appearance and Delete (only the name and look can change), and its banner opens Kingdom mode for that
 ## character: their castle's courtyard (courtyard.gd), whose gear chest
 ## changes their gear. A new character starts at level 1 and doesn't level
@@ -24,20 +24,12 @@ const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
-## The archetype page: the side of an archetype's tile and the tiles in a row.
-const ARCHETYPE_TILE := 96
-const ARCHETYPE_COLUMNS := 5
-
-enum Page { SLOTS, NAME, LOOK, ARCHETYPE, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
+enum Page { SLOTS, NAME, CREATOR, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
 
 ## The panel's size, and with the side panel of learned Skills.
 const BOX_SIZE := Vector2(860, 660)
 const BOX_SIZE_WITH_SIDE := Vector2(1240, 690)
 const SIDE_WIDTH := 330
-## The character creator's preview: how much bigger than in a fight, and the
-## view's vertical squash (as in the arena).
-const PREVIEW_ZOOM := 2.8
-const PREVIEW_Y_SCALE := 0.8
 ## Kingdom mode: the castle courtyard.
 const COURTYARD := "res://scenes/courtyard.tscn"
 
@@ -66,14 +58,8 @@ var _added: Array[int] = []
 var _pending: Array[CharacterSheet.Kind] = []
 var _offer: Array[ActionData] = []
 var _name_edit: LineEdit
-## The character creator: the new character's name, the look being picked
-## (a copy, kept only on Start or Save) and the preview's facing.
-var _new_name := ""
-var _look: Appearance
-var _look_facing := 2
-## Whether the preview wears the character's armor (else plain clothes).
-var _look_armor := false
-var _painter := CharacterPainter.new(RIG)
+## The character creator while it is open.
+var _creator: CharacterCreator
 var _box: PanelContainer
 var _side: PanelContainer
 var _side_body: VBoxContainer
@@ -129,20 +115,12 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_cancel"):
+	if not event.is_action_pressed("ui_cancel") or _page == Page.CREATOR:
 		return
 	get_viewport().set_input_as_handled()
 	match _page:
 		Page.SLOTS:
 			get_tree().change_scene_to_file(MAIN_MENU)
-		Page.ARCHETYPE:
-			_show_look(_slot)
-		Page.LOOK:
-			# Back to the name when creating, else nothing changes.
-			if roster.slots[_slot] == null:
-				_show_name(_slot, _new_name)
-			else:
-				_show_slots(_slot)
 		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS:
 			# Gear changes are saved only by the Skills page's Save.
 			_show_slots(_slot)
@@ -194,10 +172,10 @@ func _show_slots(focus_slot := -1) -> void:
 		var buttons := VBoxContainer.new()
 		row.add_child(buttons)
 		if c == null:
-			main = _button(buttons, "Create", func(): _show_name(slot))
+			main = _button(buttons, "Create", func(): _show_creator(slot))
 		else:
 			_button(buttons, "Rename", func(): _show_name(slot))
-			_button(buttons, "Appearance", func(): _show_look(slot))
+			_button(buttons, "Appearance", func(): _show_creator(slot))
 			_button(buttons, "Delete", func(): _show_delete(slot))
 		if first == null:
 			first = main
@@ -214,43 +192,24 @@ func _enter_courtyard(slot: int) -> void:
 	open_scene.call(COURTYARD)
 
 
-## Names a new character (then the look), or renames one already made: a
-## character's name and look can always change, nothing else.
-func _show_name(slot: int, given := "") -> void:
+## Renames a character already made: a character's name and look can always
+## change, nothing else.
+func _show_name(slot: int) -> void:
 	_slot = slot
 	var c: CharacterSheet = roster.slots[slot]
-	_start_page(Page.NAME, "Rename: %s" % c.name if c else "New character")
-	if c:
-		_text("Change %s's name. A character's name and look can always change; their level, stats, Skills and gear are earned in the Kingdom." % c.name)
-	else:
-		_text("Name your character. They start at level 1. Next, pick how they look, then their archetype.")
+	_start_page(Page.NAME, "Rename: %s" % c.name)
+	_text("Change %s's name. A character's name and look can always change; their level, stats, Skills and gear are earned in the Kingdom." % c.name)
 	_name_edit = LineEdit.new()
-	_name_edit.text = given if given != "" else c.name if c else "Fighter %d" % (slot + 1)
+	_name_edit.text = c.name
 	_name_edit.max_length = 24
 	_name_edit.custom_minimum_size = Vector2(0, 48)
 	_name_edit.select_all_on_focus = true
-	_name_edit.text_submitted.connect(func(_t): _rename() if c else _to_look())
-	_name_edit.gui_input.connect(_on_name_input)
+	_name_edit.text_submitted.connect(func(_t): _rename())
+	_name_edit.gui_input.connect(func(event: InputEvent): CharacterCreator.name_input(_name_edit, event))
 	_body.add_child(_name_edit)
-	var next := _button(_body, "Save name" if c else "Next: appearance", _rename if c else _to_look)
+	var next := _button(_body, "Save name", _rename)
 	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
 	next.grab_focus()
-
-
-## On a phone Godot's own text field doesn't bring up the keyboard in the
-## browser, so a tap asks for the name with the browser's own prompt (like
-## Online Versus's room code). Only a tap does: a real mouse click and the
-## keyboard type into the field as usual.
-func _on_name_input(event: InputEvent) -> void:
-	var tapped: bool = event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT \
-			and event.device == InputEvent.DEVICE_ID_EMULATION
-	if not tapped or not OS.has_feature("web"):
-		return
-	_name_edit.accept_event()
-	var typed: Variant = JavaScriptBridge.eval("window.prompt('Name your character', %s)" % JSON.stringify(_name_edit.text), true)
-	if typed is String:
-		_name_edit.text = typed.strip_edges().left(_name_edit.max_length)
 
 
 ## Saves the renamed character (an empty name keeps the old one).
@@ -263,204 +222,49 @@ func _rename() -> void:
 	_show_slots(_slot)
 
 
-func _to_look() -> void:
-	_new_name = _name_edit.text.strip_edges()
-	_look = null
-	_show_look(_slot)
-
-
-## The character creator's look: sex, face, hair style and color, facial
-## hair (men), eye and skin color, markings and their color and the clothes'
-## color, with
-## a preview that turns. For a new character (an empty slot) it ends with
-## the archetype page; for one already made, Save keeps the new look.
-func _show_look(slot: int, focus_part := "sex", focus_next := true) -> void:
+## The character creator (character_creator.gd): a new character's archetype,
+## look and name in a few steps, or the look of one already made.
+func _show_creator(slot: int) -> void:
 	_slot = slot
 	var c: CharacterSheet = roster.slots[slot]
-	if _look == null or _page != Page.LOOK:
-		_look = Appearance.from_dict(c.appearance.to_dict() if c else {}, RIG.skin_tones.size())
-	_start_page(Page.LOOK, "Appearance: %s" % (c.name if c else _new_name))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	_body.add_child(row)
-	var box := Control.new()
-	box.custom_minimum_size = Vector2(240, 300)
-	box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(box)
-	var preview := Node2D.new()
-	preview.scale = Vector2(PREVIEW_ZOOM, PREVIEW_ZOOM)
-	preview.draw.connect(_draw_preview.bind(preview, box))
-	box.add_child(preview)
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 4)
-	grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(grid)
-	# Each row: label, Appearance property, choice names, and the rig's
-	# tones for a color (shown as a swatch).
-	var rows: Array = [
-		["Sex", "sex", Appearance.SEX_NAMES, null],
-		["Face", "face", Appearance.FACE_NAMES[_look.sex], null],
-		["Hair", "hair", Appearance.HAIR_NAMES[_look.sex], null],
-		["Hair color", "hair_color", Appearance.HAIR_COLOR_NAMES, RIG.hair_tones],
-	]
-	if _look.sex == 0:
-		rows.append(["Facial hair", "facial_hair", Appearance.FACIAL_HAIR_NAMES, null])
-	rows.append_array([
-		["Eyes", "eye_color", Appearance.EYE_COLOR_NAMES, RIG.eye_tones],
-		["Skin", "skin", [], RIG.skin_tones],
-		["Markings", "markings", Appearance.MARKING_NAMES, null],
-		["Marking color", "marking_color", Appearance.MARKING_COLOR_NAMES, RIG.marking_tones],
-		["Clothes", "clothes_color", Appearance.CLOTHES_COLOR_NAMES, RIG.clothes_tones],
-		["Armor dye", "armor_dye", Appearance.ARMOR_DYE_NAMES, null],
-	])
-	var focus: Button = null
-	for entry in rows:
-		var part: String = entry[1]
-		var at := int(_look.get(part))
-		var names: Array = entry[2]
-		var tones = entry[3]
-		var count: int = names.size() if not names.is_empty() else tones.size()
-		var text := "%s  (%d / %d)" % [names[at], at + 1, count] if not names.is_empty() else "%d / %d" % [at + 1, count]
-		var buttons := _picker_row(grid, entry[0], text, func(step): _step_look(part, step, count), false)
-		var value: Label = grid.get_child(grid.get_child_count() - 2)
-		value.custom_minimum_size = Vector2(260, 0)
-		if tones != null:
-			# A swatch of the color next to its name or number.
-			value.add_theme_color_override("font_color", (tones[at] as Color).lerp(Color.WHITE, 0.15))
-			value.text = "■■■  " + value.text
-		if part == focus_part:
-			focus = buttons[1] if focus_next else buttons[0]
-	var shown := _picker_row(grid, "Preview", "In armor" if _look_armor else "In clothes", func(_step):
-		_look_armor = not _look_armor
-		_show_look(_slot, "preview"), false)
-	if focus_part == "preview":
-		focus = shown[1]
-	var turn := _picker_row(grid, "Turn", "", func(step):
-		_look_facing = posmod(_look_facing - step, 8)
-		preview.queue_redraw(), false)
-	if focus_part == "turn":
-		focus = turn[1]
-	var done: Button
-	if c == null:
-		done = _button(_body, "Next: archetype", func(): _show_archetype(slot))
-		_button(_body, "Back to the name  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B),
-			func(): _show_name(slot, _new_name))
-	else:
-		done = _button(_body, "Save", func():
-			c.appearance = _look
+	_start_page(Page.CREATOR, "")
+	_box.visible = false
+	_creator = CharacterCreator.new()
+	add_child(_creator)
+	_creator.begin(c, "Fighter %d" % (slot + 1), rules)
+	_creator.cancelled.connect(_close_creator.bind(slot))
+	_creator.finished.connect(func(archetype: ArchetypeData, look: Appearance, given: String):
+		if c:
+			c.appearance = look
 			roster.save()
-			_show_slots(slot))
-		_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
-	(focus if focus else done).grab_focus()
+			_close_creator(slot)
+		else:
+			_create(archetype, look, given))
 
 
-## Steps one part of the look (an Appearance property) to the next or
-## previous choice, wrapping around. A new sex starts on its first face and
-## hair style.
-func _step_look(part: String, step: int, count: int) -> void:
-	_look.set(part, posmod(int(_look.get(part)) + step, count))
-	if part == "sex":
-		_look.face = 0
-		_look.hair = 0
-		_look.facial_hair = 0
-	# Show what the change colors.
-	if part == "armor_dye":
-		_look_armor = true
-	elif part == "clothes_color":
-		_look_armor = false
-	_show_look(_slot, part, step > 0)
+func _close_creator(slot: int) -> void:
+	if _creator:
+		remove_child(_creator)
+		_creator.queue_free()
+		_creator = null
+	_box.visible = true
+	_show_slots(slot)
 
 
-## The preview: the character standing, facing `_look_facing`, in plain
-## clothes or in the armor they wear (`_look_armor`), drawn into `doll`
-## (scaled up by PREVIEW_ZOOM) in `box`.
-func _draw_preview(doll: Node2D, box: Control) -> void:
-	var stats: FighterStats = BASE.duplicate()
-	if _look_armor:
-		var c: CharacterSheet = roster.slots[_slot] if roster.slots[_slot] else CharacterSheet.new()
-		stats = c.to_preset(CATALOG.presets, BASE)
-	stats.appearance = _look
-	for key in ["weapon", "off_hand", "weapon_2", "off_hand_2"] + ([] if _look_armor else ["helm", "gloves",
-			"chest", "pants"]):
-		stats.set(key, null)
-	var f := FighterState.new(stats, rules)
-	f.facing = _look_facing
-	var feet := Vector2(box.size.x / 2.0, box.size.y - 20) / PREVIEW_ZOOM
-	doll.draw_set_transform(feet, 0.0, Vector2(1.0, PREVIEW_Y_SCALE))
-	doll.draw_circle(Vector2.ZERO, stats.body_radius * RIG.shadow_scale, Color(STYLE.ink, 0.5))
-	_painter.forget_fighters()
-	_painter.draw(doll, f, feet, PREVIEW_Y_SCALE, 0, 0, Color.WHITE)
-
-
-## The new character's archetype (decided 2026-10-25): it spends level 1's
-## stat points and gives the starting gear; the chest starts empty.
-func _show_archetype(slot: int) -> void:
-	_slot = slot
-	_start_page(Page.ARCHETYPE, "Archetype: %s" % _new_name)
-	_text("Pick an archetype. It spends your first %d stat points and gives your starting gear; your chest starts empty. After that nothing is locked in: your stats and weapons decide what you become." % rules.stat_points_per_level)
-	var first: Button = null
-	var grid := GridContainer.new()
-	grid.columns = ARCHETYPE_COLUMNS
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	_body.add_child(grid)
-	var detail := _text("")
-	detail.custom_minimum_size = Vector2(0, 96)
-	for a in ARCHETYPES.archetypes:
-		var archetype: ArchetypeData = a
-		var b := ItemTile.of_archetype(archetype, archetype.display_name, ARCHETYPE_TILE)
-		b.pressed.connect(func(): _create(archetype))
-		b.focus_entered.connect(func(): detail.text = _archetype_text(archetype))
-		var cell := VBoxContainer.new()
-		cell.add_theme_constant_override("separation", 2)
-		cell.add_child(b)
-		var caption := Label.new()
-		caption.text = archetype.display_name
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.add_theme_font_size_override("font_size", 15)
-		cell.add_child(caption)
-		grid.add_child(cell)
-		if first == null:
-			first = b
-	_button(_body, "Back to the look  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_look(slot))
-	first.grab_focus()
-
-
-static func _archetype_text(a: ArchetypeData) -> String:
-	var stats := PackedStringArray()
-	for k in a.starting_stats.size():
-		if a.starting_stats[k] > 0:
-			stats.append("%s %d" % [CharacterSheet.STAT_NAMES[k], a.starting_stats[k]])
-	var gear := PackedStringArray()
-	for w in a.weapons:
-		if w:
-			gear.append(w.display_name)
-	var armor := a.armor.filter(func(piece): return piece != null)
-	if not armor.is_empty():
-		gear.append("%d armor pieces (%s)" % [armor.size(), ", ".join(armor.map(func(piece: ArmorData): return piece.display_name))])
-	return "%s: %s\nStarts with %s. Gear: %s" % [a.display_name, a.description, ", ".join(stats), ", ".join(gear)]
-
-
-## Makes the new character: the name and look picked, starting as `a`.
-func _create(a: ArchetypeData = null) -> void:
-	if _page == Page.NAME and is_instance_valid(_name_edit):
-		_new_name = _name_edit.text.strip_edges()
+## Makes the new character: the archetype, look and name picked in the creator.
+func _create(a: ArchetypeData, look: Appearance, given: String) -> void:
 	var c := CharacterSheet.new()
 	if a:
 		c.start_as(a)
-	c.name = _new_name
+	c.name = given
 	if c.name == "":
 		c.name = "Fighter %d" % (_slot + 1)
-	if _look:
-		c.appearance = _look
+	c.appearance = look
 	roster.slots[_slot] = c
 	roster.save()
-	_look = null
 	# A new character starts at level 1: levels are earned in the Kingdom
 	# (the Arena and the Dungeon), not here.
-	_show_slots(_slot)
+	_close_creator(_slot)
 
 
 func _show_delete(slot: int) -> void:
