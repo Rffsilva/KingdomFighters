@@ -229,6 +229,8 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.gemsmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith_counter})
 	out.append({"y": (layout.jeweler.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_jeweler})
 	out.append({"y": layout.jeweler.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_jeweler_counter})
+	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
+	out.append({"y": layout.trainer.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_trainer_rack})
 	for piece in fence_pieces() + duel_fence_pieces():
 		out.append({"y": int(piece[1].y) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_fence_piece(canvas, piece[0], piece[1])})
@@ -698,6 +700,58 @@ func _draw_jeweler_counter(canvas: CanvasItem) -> void:
 		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 34.0)
 		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, 34.0), back_left, back_right,
 			front_right - Vector2(0, 34.0), front_right]), style.grace, 2.5)
+
+
+## The Trainer: a broad figure in a red tunic with a headband and a scar,
+## arms crossed, a wooden practice sword at his belt, behind his rack.
+func _draw_trainer(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.trainer)
+	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0, Vector2(JEWELER_SCALE, JEWELER_SCALE))
+	var feet := Vector2.ZERO
+	var tunic := style.banner
+	_poly(canvas, PackedVector2Array([feet + Vector2(-24, 0), feet + Vector2(-20, -62), feet + Vector2(20, -62),
+		feet + Vector2(24, 0)]), tunic)
+	canvas.draw_line(feet + Vector2(-23, -24), feet + Vector2(23, -24), style.wood_dark, 4.0)
+	# Arms crossed over the chest.
+	canvas.draw_line(feet + Vector2(-19, -50), feet + Vector2(8, -38), style.bone.darkened(0.15), 6.0)
+	canvas.draw_line(feet + Vector2(19, -50), feet + Vector2(-8, -38), style.bone.darkened(0.15), 6.0)
+	var head := feet + Vector2(0, -74)
+	canvas.draw_circle(head, 11.0, style.bone.darkened(0.1))
+	canvas.draw_arc(head, 11.0, 0.0, TAU, 20, style.ink, OUTLINE)
+	canvas.draw_line(head + Vector2(-11, -4), head + Vector2(11, -4), style.grace, 3.5)
+	canvas.draw_line(head + Vector2(8, -4), head + Vector2(16, 2), style.grace, 2.5)
+	canvas.draw_circle(head + Vector2(-4, 1), 1.6, style.ink)
+	canvas.draw_circle(head + Vector2(4, 1), 1.6, style.ink)
+	canvas.draw_line(head + Vector2(-6, 6), head + Vector2(6, 6), style.ink, 1.5)
+	# The practice sword at his belt, glowing a little while he can be used.
+	canvas.draw_line(feet + Vector2(24, -22), feet + Vector2(34, -58), style.wood_light, 5.0)
+	canvas.draw_line(feet + Vector2(20, -28), feet + Vector2(30, -26), style.wood_dark, 4.0)
+	if highlight == &"trainer":
+		canvas.draw_arc(head, 16.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The Trainer's rack: a low wooden bench with three practice swords and a
+## shield leaning on it, and a lit edge while the character stands at it.
+func _draw_trainer_rack(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.trainer)
+	_block(canvas, r, 30.0, style.wood_light, style.wood)
+	var front_left := at(Vector2(r.position.x, r.end.y))
+	var front_right := at(r.end)
+	var top_y := front_left.y - 30.0
+	for k in 3:
+		var x: float = lerpf(front_left.x + 22.0, front_right.x - 40.0, k / 2.0)
+		canvas.draw_line(Vector2(x, top_y + 2.0), Vector2(x + 6.0, top_y - 26.0), style.wood_dark, 4.0)
+		canvas.draw_line(Vector2(x - 4.0, top_y - 4.0), Vector2(x + 10.0, top_y - 3.0), style.iron, 3.0)
+	var shield := Vector2(front_right.x - 18.0, top_y - 8.0)
+	canvas.draw_circle(shield, 12.0, style.wood)
+	canvas.draw_arc(shield, 12.0, 0.0, TAU, 20, style.iron, 2.5)
+	canvas.draw_circle(shield, 3.5, style.iron)
+	if highlight == &"trainer":
+		var back_left := at(r.position) - Vector2(0, 30.0)
+		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 30.0)
+		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, 30.0), back_left, back_right,
+			front_right - Vector2(0, 30.0), front_right]), style.grace, 2.5)
 
 
 # --- The gate hall ---
