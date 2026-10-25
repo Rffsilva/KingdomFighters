@@ -23,8 +23,9 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
+const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 
-enum Page { SLOTS, NAME, LOOK, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
+enum Page { SLOTS, NAME, LOOK, ARCHETYPE, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
 
 ## The panel's size, and with the side panel of learned Skills.
 const BOX_SIZE := Vector2(860, 660)
@@ -131,6 +132,8 @@ func _input(event: InputEvent) -> void:
 	match _page:
 		Page.SLOTS:
 			get_tree().change_scene_to_file(MAIN_MENU)
+		Page.ARCHETYPE:
+			_show_look(_slot)
 		Page.LOOK:
 			# Back to the name when creating, else nothing changes.
 			if roster.slots[_slot] == null:
@@ -211,7 +214,7 @@ func _show_name(slot: int, given := "") -> void:
 	if c:
 		_text("Change %s's name. A character's name and look can always change; their level, stats, Skills and gear are earned in the Kingdom." % c.name)
 	else:
-		_text("Name your character. They start at level 1 with no stat points, a blank shell. Next, pick how they look.")
+		_text("Name your character. They start at level 1. Next, pick how they look, then their archetype.")
 	_name_edit = LineEdit.new()
 	_name_edit.text = given if given != "" else c.name if c else "Fighter %d" % (slot + 1)
 	_name_edit.max_length = 24
@@ -261,7 +264,7 @@ func _to_look() -> void:
 ## hair (men), eye and skin color, markings and their color and the clothes'
 ## color, with
 ## a preview that turns. For a new character (an empty slot) it ends with
-## Start at level 1; for one already made, Save keeps the new look.
+## the archetype page; for one already made, Save keeps the new look.
 func _show_look(slot: int, focus_part := "sex", focus_next := true) -> void:
 	_slot = slot
 	var c: CharacterSheet = roster.slots[slot]
@@ -332,7 +335,7 @@ func _show_look(slot: int, focus_part := "sex", focus_next := true) -> void:
 		focus = turn[1]
 	var done: Button
 	if c == null:
-		done = _button(_body, "Start at level 1", _create)
+		done = _button(_body, "Next: archetype", func(): _show_archetype(slot))
 		_button(_body, "Back to the name  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B),
 			func(): _show_name(slot, _new_name))
 	else:
@@ -382,10 +385,46 @@ func _draw_preview(doll: Node2D, box: Control) -> void:
 	_painter.draw(doll, f, feet, PREVIEW_Y_SCALE, 0, 0, Color.WHITE)
 
 
-func _create() -> void:
+## The new character's archetype (decided 2026-10-25): it spends level 1's
+## stat points and gives the starting gear; the chest starts empty.
+func _show_archetype(slot: int) -> void:
+	_slot = slot
+	_start_page(Page.ARCHETYPE, "Archetype: %s" % _new_name)
+	_text("Pick an archetype. It spends your first %d stat points and gives your starting gear; your chest starts empty. After that nothing is locked in: your stats and weapons decide what you become." % rules.stat_points_per_level)
+	var first: Button = null
+	for a in ARCHETYPES.archetypes:
+		var archetype: ArchetypeData = a
+		var b := _button(_body, _archetype_text(archetype), func(): _create(archetype))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if first == null:
+			first = b
+	_button(_body, "Back to the look  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_look(slot))
+	first.grab_focus()
+
+
+static func _archetype_text(a: ArchetypeData) -> String:
+	var stats := PackedStringArray()
+	for k in a.starting_stats.size():
+		if a.starting_stats[k] > 0:
+			stats.append("%s %d" % [CharacterSheet.STAT_NAMES[k], a.starting_stats[k]])
+	var gear := PackedStringArray()
+	for w in a.weapons:
+		if w:
+			gear.append(w.display_name)
+	var armor := a.armor.filter(func(piece): return piece != null)
+	if not armor.is_empty():
+		gear.append("%d armor pieces (%s)" % [armor.size(), ", ".join(armor.map(func(piece: ArmorData): return piece.display_name))])
+	return "%s: %s\nStarts with %s. Gear: %s" % [a.display_name, a.description, ", ".join(stats), ", ".join(gear)]
+
+
+## Makes the new character: the name and look picked, starting as `a`.
+func _create(a: ArchetypeData = null) -> void:
 	if _page == Page.NAME and is_instance_valid(_name_edit):
 		_new_name = _name_edit.text.strip_edges()
 	var c := CharacterSheet.new()
+	if a:
+		c.start_as(a)
 	c.name = _new_name
 	if c.name == "":
 		c.name = "Fighter %d" % (_slot + 1)
@@ -1003,7 +1042,8 @@ func _button(parent: Control, text: String, on_press: Callable) -> Button:
 
 func _summary(c: CharacterSheet) -> String:
 	var lines := PackedStringArray()
-	lines.append("%s, level %d" % [c.name, c.level])
+	var archetype := ARCHETYPES.find(c.archetype)
+	lines.append("%s, level %d%s" % [c.name, c.level, " %s" % archetype.display_name if archetype else ""])
 	var stats := PackedStringArray()
 	for k in c.stats.size():
 		if c.stats[k] > 0:

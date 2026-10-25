@@ -28,5 +28,5 @@ is_gauge_move = true
 invulnerable_from = 0
 invulnerable_frames = 8
 next_action = ExtResource("2_next_action")
-requires_strength = 25
-requires_precision = 20
+requires_strength = 30
+requires_precision = 24

@@ -30,6 +30,6 @@ move_distance = 100
 move_start = 1
 move_frames = 8
 stop_on_contact = true
-requires_precision = 10
+requires_precision = 12
 hit_status = ExtResource("redo_staggered")
 projectile = ExtResource("2_projectile")

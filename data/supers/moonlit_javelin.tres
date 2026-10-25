@@ -27,5 +27,5 @@ cancels_anything = true
 projectile = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 18
-requires_intelligence = 25
-requires_precision = 20
+requires_intelligence = 30
+requires_precision = 24

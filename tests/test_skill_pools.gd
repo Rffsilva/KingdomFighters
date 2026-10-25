@@ -29,10 +29,10 @@ const ARCHETYPE_STATS := {
 	"scholar": ["intelligence", "spirit"], "monk": ["precision", "spirit"],
 }
 ## The total requirement of an early Special: offered from level 3.
-const EARLY_TOTAL := 10
+const EARLY_TOTAL := 12
 ## The total requirement of a capstone Skill (the user, 2026-10-18): for those
 ## who put 3 to 4 points a level into the archetype's stats.
-const CAPSTONE_TOTAL := 90
+const CAPSTONE_TOTAL := 108
 const BAR := 100 * 1000
 
 var _failures: Array[String] = []

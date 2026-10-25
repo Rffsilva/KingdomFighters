@@ -28,4 +28,4 @@ cancels_anything = true
 hit_status = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 14
-requires_spirit = 70
+requires_spirit = 84

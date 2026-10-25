@@ -10,6 +10,6 @@ display_name = "Fortified Duelist Gloves"
 slot = 1
 rarity = 0
 armor_type = 3
-requirement = 40
+requirement = 90
 glancing_percent = 4
 weight = 4

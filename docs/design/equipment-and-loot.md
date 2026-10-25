@@ -363,7 +363,7 @@ Gatling: slash hitstun 17 covers the thrust's SF 11; the thrust's hitstun 26 cov
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
-- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Precision and gives **Glancing Blows** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (built 2026-10-16, the Dawn Vestments). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Every preset wears its own archetype's armor type (2026-10-16). Since 2026-10-24 armor and weapons have **no stat requirements**: any piece works for anyone, and the armor worn can't weigh more than the carry capacity (weapons don't count). Untyped pieces (the leather set, the Iron Helm) have no requirement.
+- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Precision and gives **Glancing Blows** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (built 2026-10-16, the Dawn Vestments). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Every preset wears its own archetype's armor type (2026-10-16). Since 2026-10-24 armor and weapons have **no stat requirements** (to test before the gear update, the user, 2026-10-25: they come back with the gear tiers): any piece works for anyone, and the armor worn can't weigh more than the carry capacity (weapons don't count). Requirements were raised by 20% on 2026-10-25 with the 6 stat points a level; the tables below show the new numbers. Untyped pieces (the leather set, the Iron Helm) have no requirement.
 - **Proposed** stats (a first pass, to be changed):
   - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `50 / (50 + total defense)`, so it never reaches zero (50 is a variable, `SimConfig.defense_scale`; it was 100 before the 2026-10-14 balancing pass).
   - **Weight**: counts toward equip weight.
@@ -391,10 +391,10 @@ The Iron Helm is an open helm (the face shows) with a nasal bar, cheek guards an
 
 | Piece | Slot | Requires | Defense | Weight |
 |---|---|---|---|---|
-| Horned Helm | Helm | Str 20 | 6 | 8 |
-| Iron Bracers | Gloves | Str 10 | 3 | 4 |
-| Fur Mantle | Chest | Str 40 | 12 | 16 |
-| Iron Greaves | Pants | Str 30 | 9 | 12 |
+| Horned Helm | Helm | Str 24 | 6 | 8 |
+| Iron Bracers | Gloves | Str 12 | 3 | 4 |
+| Fur Mantle | Chest | Str 48 | 12 | 16 |
+| Iron Greaves | Pants | Str 36 | 9 | 12 |
 
 The full set gives 30 defense (about 23% less damage) for 40 weight.
 
@@ -402,10 +402,10 @@ The full set gives 30 defense (about 23% less damage) for 40 weight.
 
 | Piece | Slot | Requires | Barrier | Weight |
 |---|---|---|---|---|
-| Wizard Hat | Helm | Int 15 | 40 | 2 |
-| Spellweave Gloves | Gloves | Int 10 | 25 | 1 |
-| Arcane Robe | Chest | Int 40 | 100 | 6 |
-| Arcane Leggings | Pants | Int 25 | 60 | 3 |
+| Wizard Hat | Helm | Int 18 | 40 | 2 |
+| Spellweave Gloves | Gloves | Int 12 | 25 | 1 |
+| Arcane Robe | Chest | Int 48 | 100 | 6 |
+| Arcane Leggings | Pants | Int 30 | 60 | 3 |
 
 The full set gives a 225 Barrier for 12 weight (raised from 45 in the 2026-10-14 balancing pass), and no defense. The Barrier soaks damage before Health and refills after 4 seconds without damage (see [defenses.md](soft-classes/defenses.md#barrier-arcane-armor-intelligence)).
 
@@ -415,10 +415,10 @@ These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle number
 
 | Piece | Slot | Requires | Defense | Health | Health regen | Weight |
 |---|---|---|---|---|---|---|
-| Templar Great Helm | Helm | Str 15 / Spirit 15 | 3 | +15 | +1/s | 6 |
-| Templar Gauntlets | Gloves | Str 10 / Spirit 10 | 2 | +10 | +0.5/s | 4 |
-| Templar Tabard | Chest | Str 35 / Spirit 35 | 5 | +30 | +2/s | 13 |
-| Templar Greaves | Pants | Str 25 / Spirit 25 | 3 | +20 | +1.5/s | 9 |
+| Templar Great Helm | Helm | Str 18 / Spirit 18 | 3 | +15 | +1/s | 6 |
+| Templar Gauntlets | Gloves | Str 12 / Spirit 12 | 2 | +10 | +0.5/s | 4 |
+| Templar Tabard | Chest | Str 42 / Spirit 42 | 5 | +30 | +2/s | 13 |
+| Templar Greaves | Pants | Str 30 / Spirit 30 | 3 | +20 | +1.5/s | 9 |
 
 The full set gives 13 defense (about 16% less damage, 70 / 83), +75 Health and +5 Health a second for 32 weight.
 
@@ -426,10 +426,10 @@ The full set gives 13 defense (about 16% less damage, 70 / 83), +75 Health and +
 
 | Piece | Slot | Requires | Defense | Glancing Blows | Weight |
 |---|---|---|---|---|---|
-| Crested Galea | Helm | Str 15 / Prec 15 | 2 | 3% | 5 |
-| Gladiator's Manica | Gloves | Str 10 / Prec 10 | 1 | 2% | 3 |
-| Gladiator's Half-Plate | Chest | Str 30 / Prec 30 | 4 | 6% | 12 |
-| Gladiator's Greaves | Pants | Str 20 / Prec 20 | 3 | 5% | 8 |
+| Crested Galea | Helm | Str 18 / Prec 18 | 2 | 3% | 5 |
+| Gladiator's Manica | Gloves | Str 12 / Prec 12 | 1 | 2% | 3 |
+| Gladiator's Half-Plate | Chest | Str 36 / Prec 36 | 4 | 6% | 12 |
+| Gladiator's Greaves | Pants | Str 24 / Prec 24 | 3 | 5% | 8 |
 
 The full set gives 10 defense (about 12.5% less damage, 70 / 80) and 16% Glancing Blows for 28 weight.
 
@@ -437,10 +437,10 @@ The full set gives 10 defense (about 12.5% less damage, 70 / 80) and 16% Glancin
 
 | Piece | Slot | Requires | Glancing Blows | Health | Health regen | Weight |
 |---|---|---|---|---|---|---|
-| Pilgrim's Headwrap | Helm | Prec 10 / Spirit 10 | 3% | +6 | +0.5/s | 1 |
-| Prayer-Bead Wraps | Gloves | Prec 5 / Spirit 5 | 2% | +4 | +0.25/s | 1 |
-| Pilgrim's Wraps | Chest | Prec 30 / Spirit 30 | 4% | +12 | +0.75/s | 4 |
-| Pilgrim's Trousers | Pants | Prec 20 / Spirit 20 | 3% | +8 | +0.5/s | 2 |
+| Pilgrim's Headwrap | Helm | Prec 12 / Spirit 12 | 3% | +6 | +0.5/s | 1 |
+| Prayer-Bead Wraps | Gloves | Prec 6 / Spirit 6 | 2% | +4 | +0.25/s | 1 |
+| Pilgrim's Wraps | Chest | Prec 36 / Spirit 36 | 4% | +12 | +0.75/s | 4 |
+| Pilgrim's Trousers | Pants | Prec 24 / Spirit 24 | 3% | +8 | +0.5/s | 2 |
 
 The full set gives 12% Glancing Blows, +30 Health and +2 Health a second for 8 weight, and no defense. The look: a saffron headband with fluttering tails and a gold sun mark, white hand wraps with a loop of prayer beads, saffron robes over one shoulder with a big string of prayer beads, and baggy trousers with wrapped shins.
 
@@ -448,10 +448,10 @@ The full set gives 12% Glancing Blows, +30 Health and +2 Health a second for 8 w
 
 | Piece | Slot | Requires | Glancing Blows | Weight |
 |---|---|---|---|---|
-| Duelist's Plumed Hat | Helm | Prec 10 | 5% | 1 |
-| Duelist's Fencing Gloves | Gloves | Prec 5 | 3% | 1 |
-| Duelist's Doublet | Chest | Prec 30 | 10% | 4 |
-| Duelist's Breeches | Pants | Prec 20 | 6% | 2 |
+| Duelist's Plumed Hat | Helm | Prec 12 | 5% | 1 |
+| Duelist's Fencing Gloves | Gloves | Prec 6 | 3% | 1 |
+| Duelist's Doublet | Chest | Prec 36 | 10% | 4 |
+| Duelist's Breeches | Pants | Prec 24 | 6% | 2 |
 
 The full set gives 24% Glancing Blows for 8 weight, and no defense: a duelist dresses to move, and hitting back cancels damage still to come.
 
@@ -459,10 +459,10 @@ The full set gives 24% Glancing Blows for 8 weight, and no defense: a duelist dr
 
 | Piece | Slot | Requires | Health | Health regen | Weight |
 |---|---|---|---|---|---|
-| Mitre of the Dawn | Helm | Spirit 15 | +15 | +1/s | 3 |
-| Votive Gloves | Gloves | Spirit 10 | +10 | +0.5/s | 2 |
-| Chasuble of the Dawn | Chest | Spirit 35 | +45 | +2.5/s | 8 |
-| Hallowed Cassock | Pants | Spirit 25 | +30 | +2/s | 6 |
+| Mitre of the Dawn | Helm | Spirit 18 | +15 | +1/s | 3 |
+| Votive Gloves | Gloves | Spirit 12 | +10 | +0.5/s | 2 |
+| Chasuble of the Dawn | Chest | Spirit 42 | +45 | +2.5/s | 8 |
+| Hallowed Cassock | Pants | Spirit 30 | +30 | +2/s | 6 |
 
 The full set gives +100 Health and +6 Health a second for 19 weight, and no defense. Ivory cloth with gold trim, a crimson stole and a sun on the chest and mitre.
 
@@ -470,10 +470,10 @@ The full set gives +100 Health and +6 Health a second for 19 weight, and no defe
 
 | Piece | Slot | Requires | Barrier | Health | Health regen | Weight |
 |---|---|---|---|---|---|---|
-| Runescribe Cowl | Helm | Int 10 / Spirit 10 | 10 | +6 | +0.5/s | 1 |
-| Inkbound Gloves | Gloves | Int 5 / Spirit 5 | 5 | +4 | +0.25/s | 1 |
-| Runescribe Robe | Chest | Int 30 / Spirit 30 | 35 | +12 | +0.75/s | 5 |
-| Runescribe Breeches | Pants | Int 20 / Spirit 20 | 20 | +8 | +0.5/s | 2 |
+| Runescribe Cowl | Helm | Int 12 / Spirit 12 | 10 | +6 | +0.5/s | 1 |
+| Inkbound Gloves | Gloves | Int 6 / Spirit 6 | 5 | +4 | +0.25/s | 1 |
+| Runescribe Robe | Chest | Int 36 / Spirit 36 | 35 | +12 | +0.75/s | 5 |
+| Runescribe Breeches | Pants | Int 24 / Spirit 24 | 20 | +8 | +0.5/s | 2 |
 
 The full set gives a 70 Barrier, +30 Health and +2 Health a second for 9 weight, and no defense.
 
@@ -481,10 +481,10 @@ The full set gives a 70 Barrier, +30 Health and +2 Health a second for 9 weight,
 
 | Piece | Slot | Requires | Defense | Barrier | Weight |
 |---|---|---|---|---|---|
-| Antler Crown | Helm | Str 15 / Int 15 | 3 | 15 | 6 |
-| Rootbound Gloves | Gloves | Str 10 / Int 10 | 2 | 10 | 1 |
-| Barkhide Hauberk | Chest | Str 35 / Int 35 | 6 | 30 | 12 |
-| Mossweave Leggings | Pants | Str 30 / Int 30 | 4 | 25 | 4 |
+| Antler Crown | Helm | Str 18 / Int 18 | 3 | 15 | 6 |
+| Rootbound Gloves | Gloves | Str 12 / Int 12 | 2 | 10 | 1 |
+| Barkhide Hauberk | Chest | Str 42 / Int 42 | 6 | 30 | 12 |
+| Mossweave Leggings | Pants | Str 36 / Int 36 | 4 | 25 | 4 |
 
 The full set gives 15 defense (about 18% less damage, 70 / 85) and an 80 Barrier for 23 weight.
 
@@ -492,24 +492,41 @@ The full set gives 15 defense (about 18% less damage, 70 / 85) and an 80 Barrier
 
 | Piece | Slot | Requires | Barrier | Glancing Blows | Weight |
 |---|---|---|---|---|---|
-| Shadowweave Cowl | Helm | Int 10 / Prec 10 | 15 | 3% | 1 |
-| Shadowweave Wraps | Gloves | Int 5 / Prec 5 | 10 | 2% | 1 |
-| Shadowweave Coat | Chest | Int 30 / Prec 30 | 45 | 7% | 4 |
-| Shadowweave Leggings | Pants | Int 20 / Prec 20 | 30 | 5% | 2 |
+| Shadowweave Cowl | Helm | Int 12 / Prec 12 | 15 | 3% | 1 |
+| Shadowweave Wraps | Gloves | Int 6 / Prec 6 | 10 | 2% | 1 |
+| Shadowweave Coat | Chest | Int 36 / Prec 36 | 45 | 7% | 4 |
+| Shadowweave Leggings | Pants | Int 24 / Prec 24 | 30 | 5% | 2 |
 
 The full set gives a 100 Barrier and 17% Glancing Blows for 8 weight, and no defense.
 
 ### Armor tiers
 Built 2026-10-16 (the user asked for 4 tiers, lighter to heavier, each piece selectable, heavier giving more defenses). Every armor type comes in **Light, Medium, Heavy and Fortified**, each a helm, gloves, chest and pants (160 pieces in `data/armor/tiers/`, written by `tools/gen_armor_tiers.py`, which holds every number). They reuse the look of their type's archetype set (`ArmorData.art_id`). **Proposed** numbers, for a full set of a pure type:
 
-| Tier | Defense (Plate) | Barrier (Arcane) | Glancing Blows (Duelist) | Health / regen a second (Vestments) | Weight | Requirement |
+| Tier | Defense (Plate) | Barrier (Arcane) | Glancing Blows (Duelist) | Health / regen a second (Vestments) | Weight | Requirement (hybrids: half in each stat) |
 |---|---|---|---|---|---|---|
-| Light | 8 | 120 | 20% | 60 / 4 | 8 | 10 |
-| Medium | 15 | 180 | 27% | 100 / 6 | 16 | 20 |
-| Heavy | 22 | 240 | 34% | 140 / 8 | 28 | 30 |
-| Fortified | 30 | 300 | 40% | 180 / 10 | 40 | 40 |
+| Light | 8 | 120 | 20% | 60 / 4 | 8 | 6 (3 / 3) |
+| Medium | 15 | 180 | 27% | 100 / 6 | 16 | 30 (15 / 15) |
+| Heavy | 22 | 240 | 34% | 140 / 8 | 28 | 60 (30 / 30) |
+| Fortified | 30 | 300 | 40% | 180 / 10 | 40 | 90 (45 / 45) |
+
+Requirements (decided 2026-10-25, the user: tier 1 needs an archetype's 6 starting points, 3 and 3 for a hybrid; the rest **Proposed**): **6 / 30 / 60 / 90** for a pure type, half of it in each stat for a hybrid, the ladder planned for the gear tiers 1 to 4 (a character putting about 3.6 of its 6 points a level into its archetype meets tier 2 around level 8, tier 3 around 16 and tier 4 around 25). The Light tier is every archetype's starting armor until the tier 1 sets exist. Before, 10 / 20 / 30 / 40 in each stat.
 
 A piece's share of the set: helm 20%, gloves 10%, chest 40%, pants 30%. Hybrids give half of each parent's defenses (Shadowweave 70%, as in [defenses.md](soft-classes/defenses.md)) and need the requirement in both stats. At level 30 with no Carry Weight, carry capacity is 49: a Fortified set (40) plus weapons needs some Carry Weight.
+
+## Gear tiers, rarity and gear level (decided 2026-10-25, not built)
+The user's itemization: gear grows on **three separate axes**, and items have **no rolled stats**.
+
+- **Tiers 1 to 4**: every archetype gets 4 named tiers of its weapons and armor, each with its own look, more elaborate as they climb (MU Online's sets as the reference). A tier sets the **requirements**: tier 1 needs an archetype's **6 starting points** (6 in a pure archetype's stat, 3 and 3 for a hybrid); **Proposed** after that: 30, 60 and 90 (half in each stat for a hybrid), the ladder of the [armor tiers](#armor-tiers). A higher tier has a **lower base value and a higher scaling**, about **10% stronger than the tier below once its requirement is met**. **Proposed** ladder for weapons: base damage 100 / 90 / 79 / 70% and scaling weight 50 / 150 / 250 / 350% of the family's. Armor tiers also **weigh more**, their base values grow and their scaling stays flat (armor gets a scaling too). Names and looks per archetype: the [itemization proposal](https://claude.ai/artifact/S1h1JvwN9Go7XGtZ3C8sRg) (_Proposed_, tiers numbered from 0 there).
+- **Rarity**: Normal, Uncommon, Rare (0, 1, 3 gem slots, see [Loot Rarities](#loot-rarities)); Legendary later.
+- **Gear level, +1 to +12** (MU Online's): every level multiplies the item's base value and scaling by **5%** (+12 is 60% stronger; open: whether the 5% applies to the final value, since on both base and scaling it compounds).
+
+| Levels | Jewel | Success | On a failure | Look |
+|---|---|---|---|---|
+| +1 to +5 | Jewel of Power | 100% | - | The gear's color grows more intense |
+| +6 to +9 | Jewel of Chance | 75% | The item goes back to +6 | +7 to +9 add shine |
+| +10 to +12 | Jewel of Chaos, given to an NPC | 50%, raised by adding more jewels of any kind, at most 75% | The item is destroyed | A glow |
+
+From +10 the item's gems are locked: they can't be changed any more. Gold pays an NPC for **Prime, Enchant and Salvage**; later it will pay for crafting and upgrading gear, and a blacksmith will craft gear already seen. Gear comes only from each player's chest at the end of a dungeon (see [loot-drops.md](loot-drops.md)), into the **account-wide chest**; the **kingdom chest** is where items are shared.
 
 ## Equip Weight
 - **Every item has a weight**, weapons and shields included, and it all counts toward equip weight.

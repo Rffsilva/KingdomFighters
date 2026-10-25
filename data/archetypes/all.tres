@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArchetypeList" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/archetype_list.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_archetype"]
+[ext_resource type="Resource" path="res://data/archetypes/barbarian.tres" id="2_barbarian"]
+[ext_resource type="Resource" path="res://data/archetypes/wizard.tres" id="3_wizard"]
+[ext_resource type="Resource" path="res://data/archetypes/ranger.tres" id="4_ranger"]
+[ext_resource type="Resource" path="res://data/archetypes/cleric.tres" id="5_cleric"]
+[ext_resource type="Resource" path="res://data/archetypes/crusader.tres" id="6_crusader"]
+[ext_resource type="Resource" path="res://data/archetypes/gladiator.tres" id="7_gladiator"]
+[ext_resource type="Resource" path="res://data/archetypes/druid.tres" id="8_druid"]
+[ext_resource type="Resource" path="res://data/archetypes/assassin.tres" id="9_assassin"]
+[ext_resource type="Resource" path="res://data/archetypes/scholar.tres" id="10_scholar"]
+[ext_resource type="Resource" path="res://data/archetypes/monk.tres" id="11_monk"]
+
+[resource]
+script = ExtResource("1_script")
+archetypes = Array[ExtResource("1_archetype")]([ExtResource("2_barbarian"), ExtResource("3_wizard"), ExtResource("4_ranger"), ExtResource("5_cleric"), ExtResource("6_crusader"), ExtResource("7_gladiator"), ExtResource("8_druid"), ExtResource("9_assassin"), ExtResource("10_scholar"), ExtResource("11_monk")])

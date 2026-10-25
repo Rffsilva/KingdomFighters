@@ -32,4 +32,4 @@ projectile = ExtResource("2_ref")
 own_scaling = SubResource("Sub_1")
 invulnerable_from = 0
 invulnerable_frames = 24
-requires_strength = 70
+requires_strength = 84

@@ -28,5 +28,5 @@ move_frames = 6
 pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 11
-requires_intelligence = 25
+requires_intelligence = 30
 self_buff = ExtResource("redo_blink_buff")

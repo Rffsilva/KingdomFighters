@@ -26,6 +26,6 @@ mana_cost = 35
 push_distance = 8
 push_frames = 6
 projectile = ExtResource("2_projectile")
-requires_intelligence = 10
+requires_intelligence = 12
 hit_status = ExtResource("redo_rooted")
 contact_buff = ExtResource("redo_magic_missile_buff")

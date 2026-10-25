@@ -23,4 +23,4 @@ push_distance = 80
 push_frames = 12
 is_special = true
 mana_cost = 30
-requires_intelligence = 25
+requires_intelligence = 30

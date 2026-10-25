@@ -10,6 +10,6 @@ display_name = "Heavy Duelist Pants"
 slot = 3
 rarity = 0
 armor_type = 3
-requirement = 30
+requirement = 60
 glancing_percent = 10
 weight = 8

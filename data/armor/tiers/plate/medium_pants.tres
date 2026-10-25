@@ -10,6 +10,6 @@ display_name = "Medium Plate Pants"
 slot = 3
 rarity = 0
 armor_type = 1
-requirement = 20
+requirement = 30
 defense = 4
 weight = 5

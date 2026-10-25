@@ -24,4 +24,4 @@ push_distance = 15
 push_frames = 10
 projectile = ExtResource("2_projectile")
 is_special = true
-requires_spirit = 45
+requires_spirit = 54

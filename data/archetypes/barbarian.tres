@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ArchetypeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
+[ext_resource type="Resource" path="res://data/weapons/war_hammer/war_hammer.tres" id="2_war_hammer"]
+[ext_resource type="Resource" path="res://data/weapons/round_shield/round_shield.tres" id="3_round_shield"]
+[ext_resource type="Resource" path="res://data/armor/tiers/plate/light_helm.tres" id="4_light_helm"]
+[ext_resource type="Resource" path="res://data/armor/tiers/plate/light_gloves.tres" id="5_light_gloves"]
+[ext_resource type="Resource" path="res://data/armor/tiers/plate/light_chest.tres" id="6_light_chest"]
+[ext_resource type="Resource" path="res://data/armor/tiers/plate/light_pants.tres" id="7_light_pants"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"barbarian"
+display_name = "Barbarian"
+description = "Strength. Heavy plate and big weapons: takes a beating and hits back harder."
+starting_stats = Array[int]([6, 0, 0, 0, 0, 0, 0])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_war_hammer"), ExtResource("3_round_shield"), null, null])
+armor = Array[ExtResource("1_armor")]([ExtResource("4_light_helm"), ExtResource("5_light_gloves"), ExtResource("6_light_chest"), ExtResource("7_light_pants")])

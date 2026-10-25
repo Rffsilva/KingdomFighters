@@ -25,5 +25,5 @@ is_special = true
 mana_cost = 30
 invulnerable_from = 0
 invulnerable_frames = 14
-requires_intelligence = 5
-requires_spirit = 5
+requires_intelligence = 6
+requires_spirit = 6

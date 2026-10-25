@@ -27,6 +27,6 @@ move_frames = 16
 required_class = 2
 is_special = true
 mana_cost = 30
-requires_strength = 20
-requires_intelligence = 25
+requires_strength = 24
+requires_intelligence = 30
 

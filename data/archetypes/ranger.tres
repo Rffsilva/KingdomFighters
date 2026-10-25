@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ArchetypeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_crossbow/wasp_crossbow.tres" id="2_wasp_crossbow"]
+[ext_resource type="Resource" path="res://data/weapons/kestrel_knives/kestrel_knives.tres" id="3_kestrel_knives"]
+[ext_resource type="Resource" path="res://data/armor/tiers/duelist/light_helm.tres" id="4_light_helm"]
+[ext_resource type="Resource" path="res://data/armor/tiers/duelist/light_gloves.tres" id="5_light_gloves"]
+[ext_resource type="Resource" path="res://data/armor/tiers/duelist/light_chest.tres" id="6_light_chest"]
+[ext_resource type="Resource" path="res://data/armor/tiers/duelist/light_pants.tres" id="7_light_pants"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ranger"
+display_name = "Ranger"
+description = "Precision. Fights on the move: Glancing Blows stagger the damage taken, and hitting back cancels it."
+starting_stats = Array[int]([0, 0, 6, 0, 0, 0, 0])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_wasp_crossbow"), ExtResource("3_kestrel_knives"), null, null])
+armor = Array[ExtResource("1_armor")]([ExtResource("4_light_helm"), ExtResource("5_light_gloves"), ExtResource("6_light_chest"), ExtResource("7_light_pants")])

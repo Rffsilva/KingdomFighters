@@ -9,6 +9,6 @@ display_name = "Duelist's Doublet"
 slot = 2
 rarity = 0
 armor_type = 3
-requirement = 30
+requirement = 36
 glancing_percent = 10
 weight = 4

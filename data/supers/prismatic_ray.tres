@@ -27,5 +27,5 @@ is_gauge_move = true
 invulnerable_from = 0
 invulnerable_frames = 12
 projectile = ExtResource("2_projectile")
-requires_intelligence = 55
+requires_intelligence = 66
 hit_status = ExtResource("redo_rooted")

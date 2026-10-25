@@ -23,5 +23,5 @@ is_special = true
 mana_cost = 30
 push_distance = 4
 push_frames = 3
-requires_precision = 25
+requires_precision = 30
 projectile = ExtResource("2_projectile")

@@ -10,6 +10,6 @@ display_name = "Heavy Arcane Gloves"
 slot = 1
 rarity = 0
 armor_type = 2
-requirement = 30
+requirement = 60
 barrier = 24
 weight = 3

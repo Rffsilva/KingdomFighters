@@ -29,4 +29,4 @@ projectile = ExtResource("2_ref")
 contact_buff = ExtResource("3_ref")
 invulnerable_from = 0
 invulnerable_frames = 18
-requires_strength = 45
+requires_strength = 54

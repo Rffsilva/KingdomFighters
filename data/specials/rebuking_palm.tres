@@ -31,4 +31,4 @@ is_special = true
 mana_cost = 30
 own_scaling = SubResource("Sub_1")
 hit_status = ExtResource("3_ref")
-requires_spirit = 10
+requires_spirit = 12

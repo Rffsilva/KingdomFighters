@@ -28,4 +28,4 @@ mana_cost = 40
 projectile = ExtResource("2_ref")
 contact_buff = ExtResource("3_ref")
 hit_status = ExtResource("4_ref")
-requires_intelligence = 60
+requires_intelligence = 72

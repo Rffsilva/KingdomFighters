@@ -32,4 +32,4 @@ own_scaling = SubResource("Sub_1")
 move_distance = 30
 move_start = 0
 move_frames = 8
-requires_strength = 25
+requires_strength = 30

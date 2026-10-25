@@ -30,5 +30,5 @@ move_start = 10
 move_frames = 10
 invulnerable_from = 0
 invulnerable_frames = 20
-requires_strength = 35
-requires_spirit = 30
+requires_strength = 42
+requires_spirit = 36

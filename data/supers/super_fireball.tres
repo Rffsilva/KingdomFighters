@@ -28,5 +28,5 @@ super_cost = 1
 is_gauge_move = true
 invulnerable_from = 0
 invulnerable_frames = 18
-requires_strength = 15
-requires_spirit = 15
+requires_strength = 18
+requires_spirit = 18

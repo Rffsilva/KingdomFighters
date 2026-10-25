@@ -24,4 +24,4 @@ no_hitbox = true
 self_buff = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 16
-requires_strength = 45
+requires_strength = 54

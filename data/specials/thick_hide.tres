@@ -22,4 +22,4 @@ is_special = true
 mana_cost = 25
 no_hitbox = true
 self_buff = ExtResource("2_ref")
-requires_strength = 20
+requires_strength = 24

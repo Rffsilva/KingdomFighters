@@ -30,4 +30,4 @@ move_distance = 200
 move_start = 10
 move_frames = 14
 stop_on_contact = true
-requires_spirit = 20
+requires_spirit = 24

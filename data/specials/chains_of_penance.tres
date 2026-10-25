@@ -25,5 +25,5 @@ push_distance = -80
 push_frames = 10
 projectile = ExtResource("2_projectile")
 is_special = true
-requires_spirit = 25
+requires_spirit = 30
 hit_status = ExtResource("status_rooted")

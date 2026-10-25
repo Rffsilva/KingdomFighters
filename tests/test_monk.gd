@@ -184,12 +184,12 @@ func _distance(sim: CombatSim) -> int:
 func test_monk_preset_is_a_level_30_monk() -> void:
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(MONK.display_name == "Monk" and MONK.level == 30, "a level 30 Monk")
-	_check(MONK.stat_points_spent() == 145, "145 stat points (got %d)" % MONK.stat_points_spent())
-	_check(MONK.precision == 55 and MONK.spirit == 50 and MONK.dexterity == 25 and MONK.endurance == 15,
+	_check(MONK.stat_points_spent() == 180, "180 stat points (got %d)" % MONK.stat_points_spent())
+	_check(MONK.precision == 69 and MONK.spirit == 63 and MONK.dexterity == 30 and MONK.endurance == 18,
 		"Precision and Spirit first, then Dexterity")
 	_check(MONK.strength == 0 and MONK.intelligence == 0, "no Strength or Intelligence")
 	for stat in ["strength", "intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight"]:
-		_check(int(MONK.get(stat)) % 5 == 0, "%s in steps of 5" % stat)
+		_check(int(MONK.get(stat)) % 3 == 0, "%s in steps of 3" % stat)
 	_check(MONK.weapon == SCYTHE and SCYTHE.two_handed and MONK.off_hand == null, "set 1: the Windreaper")
 	_check(MONK.weapon_2 == WRAPS and MONK.off_hand_2 == WRAPS, "set 2: a Dawnfist Wraps in each hand")
 	_check(MONK.learned_specials.size() == 10 and MONK.learned_supers.size() == 6

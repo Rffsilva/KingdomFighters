@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ArchetypeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
+[ext_resource type="Resource" path="res://data/weapons/penitent_lash/penitent_lash.tres" id="2_penitent_lash"]
+[ext_resource type="Resource" path="res://data/weapons/sunward_seal/sunward_seal.tres" id="3_sunward_seal"]
+[ext_resource type="Resource" path="res://data/armor/tiers/vestments/light_helm.tres" id="4_light_helm"]
+[ext_resource type="Resource" path="res://data/armor/tiers/vestments/light_gloves.tres" id="5_light_gloves"]
+[ext_resource type="Resource" path="res://data/armor/tiers/vestments/light_chest.tres" id="6_light_chest"]
+[ext_resource type="Resource" path="res://data/armor/tiers/vestments/light_pants.tres" id="7_light_pants"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"cleric"
+display_name = "Cleric"
+description = "Spirit. Big heals and big areas, on a deep pool of Health that keeps coming back."
+starting_stats = Array[int]([0, 0, 0, 6, 0, 0, 0])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_penitent_lash"), ExtResource("3_sunward_seal"), null, null])
+armor = Array[ExtResource("1_armor")]([ExtResource("4_light_helm"), ExtResource("5_light_gloves"), ExtResource("6_light_chest"), ExtResource("7_light_pants")])

@@ -27,5 +27,5 @@ is_gauge_move = true
 super_cost = 1
 invulnerable_from = 0
 invulnerable_frames = 12
-requires_spirit = 70
+requires_spirit = 84
 hit_status = ExtResource("redo_rooted")
