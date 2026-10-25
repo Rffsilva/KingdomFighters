@@ -436,7 +436,8 @@ func _test_gate_menu() -> void:
 	_check(closed.size() == 1 and not gate.visible, "Step back closes it")
 	for n in 4:
 		_check(DungeonGate.describe(THEME, n + 1) != "", "level %d is described" % (n + 1))
-	_check(DungeonGate.describe(THEME, 4).contains("boss"), "level 4 mentions the boss")
+	_check(DungeonGate.describe(THEME, 4).contains("BOSS") and DungeonGate.describe(THEME, 4).contains(DungeonGate.boss_names(THEME)[0]), "level 4 names its boss")
+	_check(not DungeonGate.describe(THEME, 3).contains("BOSS"), "level 3 has no boss")
 	gate.queue_free()
 	_test_scene()
 
