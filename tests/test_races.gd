@@ -59,6 +59,7 @@ func _init() -> void:
 	_test_projectiles_break_bones()
 	_test_training_dummy_skeleton()
 	_test_a_pack_attacks_two_at_a_time()
+	_test_soldier_swings_wind_up_slowly()
 	if _failures.is_empty():
 		print("test_races: all passed")
 		quit(0)
@@ -828,3 +829,24 @@ func _test_a_pack_attacks_two_at_a_time() -> void:
 		most = maxi(most, busy)
 	_check(most <= 2, "no more than 2 of a pack attack one target at once (%d)" % most)
 	_check(most == 2, "two of a pack do attack together (%d)" % most)
+
+
+## A Grunt's light plays its startup frames again, so it takes at least twice
+## as many ticks to wind up as the weapon's data says.
+func _test_soldier_swings_wind_up_slowly() -> void:
+	var sim := CombatSim.new(CONFIG)
+	var stats := PLAYER.with_race(GOBLIN, GRUNT).equipped_as_soldier(0, true)
+	stats.ai = null
+	var i := sim.add_fighter(stats, Vector2i.ZERO, 0)
+	sim.add_fighter(DUMMY, Vector2i(60, 0), 4)
+	var light := sim.weapon_of(sim.fighters[i]).light_attack
+	var wound := 0
+	for tick in 120:
+		var press := SimInput.new()
+		press.light_attack = tick == 0
+		var inputs: Array[SimInput] = [press, SimInput.new()]
+		sim.step(inputs)
+		var f := sim.fighters[i]
+		if f.status == FighterState.Status.ACTION and f.phase() == FighterState.Phase.STARTUP:
+			wound += 1
+	_check(wound >= light.startup * 3 / 2, "a Grunt's swing winds up at least half again as long (%d for %d)" % [wound, light.startup])

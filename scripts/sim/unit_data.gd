@@ -18,6 +18,10 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 @export var damage_percent := 100
 ## Movement and action speed.
 @export var speed_percent := 100
+## Extra attack speed on top of `speed_percent`, for attacks only (below 100:
+## the startup and recovery frames play again, so every swing is slower and
+## easier to read).
+@export var attack_speed_percent := 100
 ## Body size, and with it the reach of attacks.
 @export var size_percent := 100
 

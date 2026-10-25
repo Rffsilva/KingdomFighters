@@ -1582,6 +1582,8 @@ func _speed_up(f: FighterState) -> void:
 		return
 	# Tenths of a percent faster than normal.
 	var faster := rules.action_speed_bonus(f.stats) + (f.stats.speed_percent() - 100) * 10
+	if f.stats.unit:
+		faster += (f.stats.unit.attack_speed_percent - 100) * 10
 	# Increase attack speed gems (tenths of a percent), on a weapon's attacks.
 	faster += attack_gem(f, a, GemData.Effect.INCREASE_ATTACK_SPEED) * 10
 	if f.buff and f.buff.action_speed_percent > 100:
