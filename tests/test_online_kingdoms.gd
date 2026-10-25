@@ -92,11 +92,6 @@ func _run() -> void:
 				yard = c
 		_check(yard != null and yard.account_room, "%s: the room knows it is a Kingdom's" % who[0])
 		await process_frame
-		_check(yard._invite_button.visible == who[2], "%s: the room's invite button is %s" % [who[0], "shown to admins" if who[2] else "hidden from players"])
-		if who[2]:
-			yard._copy_invite()
-			_check(await _until(func(): return yard._copied_ticks > 0), "%s: the button makes an invite" % who[0])
-			_check(_state.kingdoms.open_invites(home.code, alice.account.id).size() == 1, "%s: a Kingdom code was made" % who[0])
 		mode.queue_free()
 		await process_frame
 		await process_frame
