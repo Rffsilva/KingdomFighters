@@ -59,7 +59,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** what is a unique item: a named piece with a fixed gem set, or a special effect? Recommended: wait until dungeons are played; Legendaries may cover it.
 
 ## Itemization (see [design/equipment-and-loot.md](design/equipment-and-loot.md))
-- [x] **Gear levels and jewels** (built 2026-10-25, gear levels thread): +1 to +12 with Jewels of Power, Chance and Chaos at the Gemsmith's Upgrade tab, the +5% a level, the +10 lock, the color, shine and glow looks. See [equipment-and-loot.md](design/equipment-and-loot.md#gear-levels-how-theyre-built-2026-10-25).
+- [x] **Gear levels and jewels** (built 2026-10-25, gear levels thread): +1 to +12 with Jewels of Power, Chance and Chaos at the Celestial Jeweler (his own NPC since 2026-10-25), the +5% a level, the +10 lock, the color, shine and glow looks. See [equipment-and-loot.md](design/equipment-and-loot.md#gear-levels-how-theyre-built-2026-10-25).
 - [ ] **Legendaries**: their own design and a single gem slot. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** "their own design" is not written yet: how does a Legendary differ (a fixed effect, a named set, a drop only from bosses)? Recommended: a boss-only drop with one fixed effect that no gem gives.
@@ -117,6 +117,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [x] **Item icons, stage 3: gems, jewels, potions, gold and statuses** (built 2026-10-25): 51 gem icons, the jewels, potions, gold coin and 9 status glyphs, the Gemsmith as tiles, the gold coin and a status chip on the fight HUD.
 - [ ] **Icons for the floor drops and the Glossary's statuses**: the potions and coins lying on the floor are still drawn as plain shapes (the flask and coin icons could be drawn there too), and the Glossary lists the statuses as text (stage 4). (added 2026-10-25, item icons thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Celestial Jeweler: gauge for the odds and shorter text**: the pieces and jewels are icon tiles now (item icons stage 3); Ricardo (2026-10-25: "too much text, not enough icons") also wanted the chance and the failure outcome as icons or a gauge and the extra jewels as +/- tiles, with short text. (added 2026-10-25, gear levels thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-levels-how-theyre-built-2026-10-25), [item-icons.md](design/item-icons.md))
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Item icons, stage 4: archetypes and the rest**: the creator's archetype page and the Kingdom slots, the main menu, the Gatekeeper, the Glossary, the Characters screen's gear and level-up pages. (added 2026-10-25, item icons thread)
   **Status:** ready · **Size:** M · **Waiting for:** nothing

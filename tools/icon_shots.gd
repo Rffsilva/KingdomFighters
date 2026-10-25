@@ -91,7 +91,7 @@ func _initialize() -> void:
 	_roster = roster
 	if _mode.begins_with("smith"):
 		DirAccess.remove_absolute(ACCOUNT)
-		_smith = GemSmith.new()
+		_smith = (load("res://scripts/game/celestial_jeweler.gd") if _mode == "smith_upgrade" else GemSmith).new()
 		_smith.account_path = ACCOUNT
 		get_root().add_child(_smith)
 		return
@@ -166,11 +166,13 @@ func _process(_delta: float) -> bool:
 			if acc.pieces.size() % 3 == 0:
 				lo.gems.append(GEMS.code(GEMS.kinds_of_face(GemWorkshop.face_of(piece))[0], 1))
 			acc.pieces.append(lo)
-		var tab: int = {"smith_gear": GemSmith.Tab.GEAR, "smith_upgrade": GemSmith.Tab.UPGRADE, "smith_gems": GemSmith.Tab.GEMS,
+		var tab: int = {"smith_gear": GemSmith.Tab.GEAR, "smith_upgrade": 0, "smith_gems": GemSmith.Tab.GEMS,
 			"smith_chest": GemSmith.Tab.CHEST}[_mode]
 		_smith.show_tab(tab)
-		if tab == GemSmith.Tab.GEAR or tab == GemSmith.Tab.UPGRADE:
-			_smith._select(_smith.pieces()[0] if tab == GemSmith.Tab.GEAR else _smith.all_pieces()[1])
+		if tab == GemSmith.Tab.GEAR:
+			_smith._select(_smith.pieces()[0])
+		if _mode == "smith_upgrade":
+			_smith._select(_smith.all_pieces()[1])
 	if _frames == 8 and _room and _mode == "status":
 		var p: FighterState = _room.sim.fighters[0]
 		p.status_effect = load("res://data/statuses/burning.tres")

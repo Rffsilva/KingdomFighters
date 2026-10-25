@@ -2,7 +2,9 @@ extends SceneTree
 ## Screenshots of the gate hall and a dungeon run. Needs a display:
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/dungeon_shots.gd -- <hall|gate|dungeon|locked> out.png [level=3] [seed=7]
 ## hall: the character in the gate hall; gate: the Gatekeeper's menu open;
-## dungeon: the start room of a run; locked: a room whose doors just shut.
+## dungeon: the start room of a run; locked: a room whose doors just shut;
+## jeweler: the character at the Celestial Jeweler's counter; jeweler_menu: his
+## menu open.
 
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -28,13 +30,18 @@ func _initialize() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
 	c.level = int(_args.get("hero", "10"))
+	if _mode == "jeweler_menu":
+		c.start_as(load("res://data/archetypes/barbarian.tres"))
 	roster.slots[0] = c
 	roster.save()
 	Screen.courtyard_slot = 0
 	Courtyard.roster_path = SAVE
 	Dungeon.roster_path = SAVE
 	get_root().size = Vector2i(1280, 720)
-	if _mode == "hall" or _mode == "gate":
+	if _mode == "jeweler" or _mode == "jeweler_menu":
+		Courtyard.arrive_at = &"jeweler"
+		_scene = load("res://scenes/courtyard.tscn").instantiate()
+	elif _mode == "hall" or _mode == "gate":
 		Courtyard.arrive_at = &"hall"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
 	else:
@@ -49,6 +56,17 @@ func _process(_delta: float) -> bool:
 	_frames += 1
 	if _mode == "gate" and _frames == 5:
 		_scene.use_spot(&"gatekeeper")
+	if _mode == "jeweler_menu" and _frames == 5:
+		_scene.use_spot(&"jeweler")
+		# Some jewels, and the first piece at +9 picked with 2 extra jewels.
+		var jeweler = _scene.jeweler
+		jeweler.account.jewels.assign([6, 3, 2])
+		var piece = jeweler.all_pieces()[0]
+		piece = jeweler._own_level_copy(piece)
+		piece.gear_level = 9
+		jeweler._select(piece)
+		jeweler.add_extra(0, 2)
+		jeweler.add_extra(1, 1)
 	if _mode == "locked" and _frames == 3:
 		# Walk to the first locked room's doorway.
 		for r in _scene.map.rooms:
