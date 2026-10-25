@@ -307,9 +307,9 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 				elif parts.size() > 3:
 					room.referee_of[id].keep(id, int(parts[1]), Array(parts[2].split(",")).map(func(n): return int(n)), parts[3])
 		"REPORT":
-			# "REPORT|kill xp|gold|cleared": what the player's game made so far.
+			# "REPORT|kill xp|gold|cleared|boss room cleared": what the player's game made so far.
 			if room.referee_of.has(id) and parts.size() > 3:
-				room.referee_of[id].report(id, int(parts[1]), int(parts[2]), parts[3] == "1")
+				room.referee_of[id].report(id, int(parts[1]), int(parts[2]), parts[3] == "1", parts.size() > 4 and parts[4] == "1")
 
 
 ## A descent started in the room: the server's referee follows it, with the

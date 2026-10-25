@@ -496,6 +496,26 @@ func _test_scene() -> void:
 	_check(went.size() == 1 and went[0] == Dungeon.COURTYARD or went[0] == Dungeon.CHARACTERS, "...up the stair")
 	_check(AccountStore.load_saved(TEST_ACCOUNT).pieces.size() == pieces, "nothing is given twice")
 	scene.queue_free()
+	# Leaving a cleared dungeon from anywhere breaks the chest first.
+	DungeonRun.current = DungeonRun.new(THEME, 2, 7, party)
+	var leaver = load("res://scenes/dungeon.tscn").instantiate()
+	root.add_child(leaver)
+	leaver.sim.fighters[0].pos = map.tile_to_px(map.rooms[map.chest_room].rect.get_center()) * U
+	leaver._physics_process(1.0 / 60.0)
+	for m in leaver.runner.rooms[map.chest_room].monsters:
+		leaver.sim.hazard_hit(m, 1000000)
+	leaver._physics_process(1.0 / 60.0)
+	leaver.outcome_ticks = DungeonScene.END_DELAY_TICKS + 1
+	var left_to := []
+	leaver.open_scene = func(path: String): left_to.append(path)
+	_check(not leaver.runner.at_chest(0), "the player is away from the chest")
+	_check(not leaver._use_after_end() and left_to.is_empty(), "Use away from the chest does not leave at once")
+	_check(leaver.runner.chest_opened[0] and leaver.chest_loot != null and leaver.reveal.visible,
+		"...the chest was opened for the player and its loot shows")
+	leaver.reveal.close()
+	_check(leaver._use_after_end() and left_to.size() == 1, "...and Use leaves after")
+	leaver.queue_free()
+	kept = AccountStore.load_saved(TEST_ACCOUNT).gold
 	# A fallen character loses the gold.
 	DungeonRun.current = DungeonRun.new(THEME, 1, 3, party)
 	var lost = load("res://scenes/dungeon.tscn").instantiate()

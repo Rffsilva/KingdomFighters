@@ -51,6 +51,12 @@ static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, mod
 	return {"loot": loot, "result": result}
 
 
+## The level of the character in `slot` (1 when there is none).
+static func level_of(vault: Dictionary, slot: int) -> int:
+	var sheet := _sheet(vault, slot)
+	return sheet.level if sheet != null else 1
+
+
 static func _sheet(vault: Dictionary, slot: int) -> CharacterSheet:
 	var slots: Array = vault.roster.get("slots", [])
 	if slot < 0 or slot >= slots.size() or not slots[slot] is Dictionary:

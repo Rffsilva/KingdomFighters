@@ -275,8 +275,8 @@ func at_chest(slot: int) -> bool:
 ## Opens player `slot`'s chest if the dungeon is cleared and they stand by
 ## it: their chest XP is theirs alone (not shared, and a level difference
 ## using the monster level). Returns whether it opened.
-func open_chest(slot: int) -> bool:
-	if not chests_ready() or chest_opened[slot] or not at_chest(slot):
+func open_chest(slot: int, anywhere := false) -> bool:
+	if not chests_ready() or chest_opened[slot] or not (anywhere or at_chest(slot)):
 		return false
 	chest_opened[slot] = true
 	chest_xp[slot] = XpRules.chest_xp(XP_CONFIG, map.monster_level, map.level,

@@ -273,6 +273,7 @@ func left(from: int, last: int) -> void:
 		return
 	span.final = last
 	if trusting:
+		_open_forgotten_chest(span)
 		return
 	game.get_up_at(last, span.seat)
 	_pay_when_reached()
@@ -388,10 +389,11 @@ func _pay_gold(span: Dictionary, gold: int) -> void:
 ## A trusting referee: player `from` says what their game made so far: the XP
 ## of their kills (all of it, the referee pays the part not paid yet), the
 ## dungeon's gold and whether it is cleared. The gold is paid once, on a clear.
-func report(from: int, kill_xp: int, gold: int, cleared: bool) -> void:
+func report(from: int, kill_xp: int, gold: int, cleared: bool, boss := false) -> void:
 	var span := _span_of(from)
 	if not trusting or not valid or span.is_empty() or span.cheating:
 		return
+	span["boss"] = boss
 	var who: Dictionary = span.who
 	var xp := maxi(kill_xp, 0) - int(span.paid_xp)
 	if xp > 0:
@@ -422,21 +424,44 @@ func chest(from: int, claimed_boss := false, claimed_xp := 0) -> void:
 			return
 		boss = runner.boss_room_cleared()
 		xp = runner.chest_xp[side]
+	_pay_chest(span, xp, boss, from)
+
+
+## A cleared dungeon's chest nobody opened (the player left or lost their
+## connection first) is opened for them as they go, so it is never lost. A
+## trusting referee only: a copying one has the game, which keeps the chest.
+func _open_forgotten_chest(span: Dictionary) -> void:
+	if span.cheating or span.chest_done or not span.get("cleared", false):
+		return
+	_pay_chest(span, -1, span.get("boss", false), -1)
+
+
+## Pays the chest of `span` into its account: `xp` (-1: what the chest is worth
+## to the character in the account), the gear in the Armory. The answer goes to
+## player `to` (-1: nobody, they are gone).
+func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
+	var side: int = span.seat
 	span.chest_done = true
 	var runner_mode: int = run.mode if trusting else game.runner.mode
-	span.paid_xp += xp if not trusting else 0
 	var who: Dictionary = span.who
-	var got := [{}]
+	var got := [{}, xp]
 	state.grant(who.account, func(v):
-		var levels := DungeonRewards.grant(v, who.slot, xp, 0)
+		if got[1] < 0:
+			got[1] = XpRules.chest_xp(DungeonRewards.XP_CONFIG, run.monster_level, run.level,
+					DungeonRewards.level_of(v, who.slot), run.mode)
+		var levels := DungeonRewards.grant(v, who.slot, got[1], 0)
 		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, who.slot, side, run.level, runner_mode, run.seed_value, boss)})
+	xp = got[1]
+	span.paid_xp += xp if not trusting else 0
+	if to < 0:
+		return
 	var opened: Dictionary = got[0].opened
 	var sold := []
 	if not opened.is_empty():
 		for k in opened.loot.gear.size():
 			if opened.loot.gear[k] in opened.result.sold:
 				sold.append(k)
-	_send.call(from, "CHEST|" + JSON.stringify({"xp": xp, "levels": maxi(int(got[0].levels), 0), "sold": sold,
+	_send.call(to, "CHEST|" + JSON.stringify({"xp": xp, "levels": maxi(int(got[0].levels), 0), "sold": sold,
 		"gold": int(opened.result.gold) if not opened.is_empty() else 0, "boss": boss}))
 
 
@@ -500,6 +525,7 @@ func retire() -> void:
 		var cleared := false
 		for span in _spans:
 			cleared = cleared or span.get("cleared", false)
+			_open_forgotten_chest(span)
 		if cleared:
 			_forget()
 		elif not _kept.is_empty():
