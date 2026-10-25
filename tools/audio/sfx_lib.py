@@ -529,6 +529,38 @@ def jingle(kind):
     return s.finish(out, 0.85)
 
 
+# --- Voices: the cry of a fighter hurt by a heavy hit, and its death cry ---
+
+RACES = ["human", "goblin"]
+
+
+def voice(race, kind):
+    """What a race sounds like when a heavy hit lands (pain) and when it
+    falls (death). Humans grunt low and breathy; goblins screech high with a
+    fast wobble. A bigger body (a Champion, an Elite) plays it lower."""
+    if race == "human" and kind == "pain":
+        d = 0.24
+        cry = pulse(glide(note("A3"), note("E3"), d, 0.6), 0.25) * adsr(d, 0.01, 0.06, 0.6, 0.1)
+        out = mix(cry * 0.7, pulse(glide(note("A2"), note("E2"), d), 0.5) * adsr(d, 0.01, 0.06, 0.6, 0.1) * 0.4,
+                  s.lowpass(burst(0.1, 5000, 1500, 0.05), 2500) * 0.9)
+    elif race == "human":
+        d = 0.7
+        wail = s.vibrato(glide(note("G3"), note("C2"), d, 0.7), 6, 0.8)
+        out = mix(pulse(wail, 0.25) * adsr(d, 0.02, 0.15, 0.6, 0.3) * 0.6, triangle(glide(note("G2"), note("C1") * 2, d)) * adsr(d, 0.02, 0.15, 0.7, 0.3) * 0.6,
+                  s.lowpass(burst(0.25, 5000, 800, 0.1), 2500) * 0.8)
+    elif kind == "pain":
+        d = 0.22
+        screech = s.vibrato(glide(note("E5"), note("A4"), d, 0.5), 28, 1.6)
+        out = mix(pulse(screech, 0.125) * adsr(d, 0.005, 0.05, 0.6, 0.08) * 0.6, pulse(screech * 1.5, 0.25) * adsr(d, 0.005, 0.05, 0.5, 0.08) * 0.25,
+                  burst(0.06, 9000, 4000, 0.025) * 0.5)
+    else:
+        d = 0.6
+        shriek = s.vibrato(glide(note("B5"), note("D3"), d, 0.6), 22, 2.0)
+        out = mix(s.bitcrush(pulse(shriek, 0.125), 5) * adsr(d, 0.005, 0.1, 0.6, 0.2) * 0.6, pulse(shriek * 0.5, 0.5) * adsr(d, 0.005, 0.1, 0.5, 0.2) * 0.3,
+                  burst(0.2, 9000, 1500, 0.08) * 0.6)
+    return s.finish(out, 0.8)
+
+
 # --- The registry ------------------------------------------------------
 
 def recipes():
@@ -570,6 +602,9 @@ def recipes():
     r["swap"] = swap
     for kind in STATUSES:
         r["status_%s" % kind] = lambda k=kind: status(k)
+    for race in RACES:
+        for kind in ("pain", "death"):
+            r["%s_%s" % (kind, race)] = lambda rc=race, k=kind: voice(rc, k)
     r["dot_tick"] = dot_tick
     r["stagger"] = stagger
     r["ko"] = ko

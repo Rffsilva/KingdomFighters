@@ -42,6 +42,9 @@ const TIERS := ["l", "m", "h", "h", "h"]
 @export var pitch_range := 3
 ## The sound of each status effect, by status id.
 @export var status_sounds := {}
+## The races with a voice (pain_<race> and death_<race> in the bank). A race
+## not listed cries like a human; the tests fail until each race has its own.
+@export var voiced_races: Array[StringName] = [&"human", &"goblin"]
 ## Sounds that need no data: a status with none here plays this.
 @export var default_status := &"status_generic"
 
@@ -98,6 +101,28 @@ func defense_sound(defense_id: StringName, parry: bool) -> StringName:
 	return &"block_holy" if look == &"holy" else &"block_ok"
 
 
+## The cry of a fighter of race `race_id` (&"" = human) hurt by a hit of
+## `poise`: only heavy hits and up make one.
+func pain_sound(race_id: StringName, poise: int) -> StringName:
+	if poise < ActionData.Poise.HEAVY:
+		return &""
+	return StringName("pain_" + _voice_of(race_id))
+
+
+## The death cry of a fighter of race `race_id`.
+func death_sound(race_id: StringName) -> StringName:
+	return StringName("death_" + _voice_of(race_id))
+
+
+## A voice sounds lower from a bigger body and higher from a smaller one.
+static func voice_pitch(size_percent: int) -> float:
+	return clampf(100.0 / maxf(size_percent, 1.0), 0.7, 1.4)
+
+
+func _voice_of(race_id: StringName) -> String:
+	return String(race_id) if race_id in voiced_races else "human"
+
+
 func status_sound(status_id: StringName) -> StringName:
 	return status_sounds.get(status_id, default_status)
 
@@ -124,6 +149,9 @@ func names_in_data() -> Array:
 		if not out.has(v):
 			out.append(v)
 	out.append(default_status)
+	for race in voiced_races:
+		out.append(StringName("pain_" + race))
+		out.append(StringName("death_" + race))
 	return out
 
 

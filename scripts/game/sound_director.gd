@@ -61,6 +61,7 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"hit":
 			_add(out, map.hit_sound(e.action, e.poise), target.pos)
 			_add(out, map.hit_extra(e.gauge, e.poise), target.pos)
+			_add(out, map.pain_sound(_race_of(target), e.poise), target.pos, 0.9, _voice_pitch(target))
 		"block":
 			_add(out, map.defense_sound(e.defense, false), target.pos)
 		"parry":
@@ -69,6 +70,7 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 			_add(out, &"evade", target.pos, 0.8)
 		"ko":
 			_add(out, &"ko", target.pos)
+			_add(out, map.death_sound(_race_of(target)), target.pos, 1.0, _voice_pitch(target))
 		"status":
 			_add(out, map.status_sound(e.status), target.pos, 0.8)
 		"dot":
@@ -79,6 +81,14 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 			# A heal that is the whole action already sounded as it started.
 			if target.action == null or not target.action.no_hitbox:
 				_add(out, &"heal", target.pos, 0.8)
+
+
+static func _race_of(f: FighterState) -> StringName:
+	return f.stats.race.id if f.stats.race else &"human"
+
+
+static func _voice_pitch(f: FighterState) -> float:
+	return SoundMap.voice_pitch(f.stats.size_percent())
 
 
 func _add(out: Array[Dictionary], sound: StringName, pos: Vector2i, volume := 1.0, pitch := 1.0) -> void:
