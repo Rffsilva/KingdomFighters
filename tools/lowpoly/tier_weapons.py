@@ -515,7 +515,10 @@ def stormfeather_longbow():
 # --- Crusader ---
 
 def squire_flail():
-    return swap(censer_flail(), {GOLD: IRON, WOOD_DARK: WOOD})
+    """A plain wooden handle with iron caps."""
+    m = swap(censer_flail(), {GOLD: IRON, WOOD_DARK: WOOD})
+    m += bands([-4, -8], 3.0, ROPE, 1.8)
+    return m
 
 
 def squire_flail_head():
@@ -526,37 +529,82 @@ def squire_flail_head():
 
 
 def lionheart_censer():
-    return swap(censer_flail(), {WOOD_DARK: CRIMSON, IRON: GILT})
+    """A crimson handle with a gilded lion's-head pommel."""
+    m = swap(censer_flail(), {WOOD_DARK: CRIMSON, GOLD: GILT, IRON: GILT})
+    m += sphere((0, 0, 3.4), 3.6, 6, 3, GILT)
+    for side in (-1, 1):
+        m += sphere((side * 3, 0, 5), 1.4, 4, 2, GILT)
+    return m
 
 
 def lionheart_censer_head():
+    """A gilt censer in a lion's mane: a ring of fur, ears, a crimson cap."""
     m = swap(censer_head(), {IRON: GILT, GOLD: CRIMSON})
+    for k in range(11):
+        a = 2 * math.pi * k / 11
+        m += sphere((math.cos(a) * 12.5, 1.0, math.sin(a) * 12.5 * 0.9), (3.4, 2.6, 3.4), 5, 3, "#c87a2c")
+    m += sphere((0, 9.8, -3), (5.0, 2.0, 4.0), 5, 3, "#e6a850")
     for side in (-1, 1):
-        m += sphere((side * 9, 2, 6), (2.6, 1.6, 2.6), 5, 2, GILT)
+        m += sphere((side * 2.4, 11.4, -2), 0.9, 4, 2, "#2a1a10")
+        m += sphere((side * 8, 2, 11), (2.6, 1.6, 2.6), 5, 2, GILT)
     return m
 
 
 def seraph_censer():
-    return swap(censer_flail(), {WOOD_DARK: WHITE_GOLD, IRON: SILVER})
+    """A white-gold handle with small wings at the collar."""
+    m = swap(censer_flail(), {WOOD_DARK: WHITE_GOLD, IRON: SILVER})
+    for side in (-1, 1):
+        m += feather(side * 2, -11, 7, side * 120, 1.6, FEATHER)
+    return m
 
 
 def seraph_censer_head():
+    """A white-gold censer with feathered wings, a halo and a crown of flames."""
     m = swap(censer_head(), {IRON: WHITE_GOLD, EMBER: STAR})
+    for side in (-1, 1):
+        for k in range(4):
+            m += lit(feather(side * 11, 2 - k * 1.6, 17 - k * 2.4, side * (100 + k * 14), 2.8,
+                             FEATHER if k % 2 else STAR))
+    m += lit(tube([(8.5 * math.cos(t), 0, 17 + 3 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 11)],
+                  [0.9] * 11, 4, SUNFIRE))
     for k in range(5):
-        a = math.radians(-60 + k * 30)
-        m += lit(cone((8 * math.sin(a), 6, 8 * math.cos(a)), (13 * math.sin(a), 6, 13 * math.cos(a) + 3), 1.8, 3,
+        a = math.radians(-50 + k * 25)
+        m += lit(cone((8 * math.sin(a), 6, -8 * math.cos(a)), (13 * math.sin(a), 6, -14 * math.cos(a) - 3), 1.8, 3,
                       SUNFIRE))
     return m
 
 
 def squire_morning_star():
-    return swap(dawnbreaker(), {GOLD: IRON, RED: LEATHER, DAWN: None, STEEL: STEEL_MID})
+    """A studded wooden club: a nail-driven head instead of a ball."""
+    L = 110
+    m = shaft(1, -L + 52, 2.8, WOOD_DARK)
+    m += bands([-6, -26, -46], 3.6, LEATHER, 4)
+    m += column([(-L + 56, 3.6, 3.4), (-L + 44, 8.0, 7.5), (-L + 26, 11.0, 10.0), (-L + 10, 9.0, 8.5), (-L + 2, 3.0, 3.0)],
+                7, WOOD).jitter(0.5, 3)
+    m += bands([-L + 42, -L + 14], 8.0, IRON, 3.0, 8)
+    for k in range(10):
+        a = k * 2.4
+        z = -L + 40 - k * 3.4
+        m += cone((math.cos(a) * 9, math.sin(a) * 8, z), (math.cos(a) * 14, math.sin(a) * 12, z), 1.4, 3, STEEL_MID)
+    m += cone((0, 0, -L + 4), (0, 0, -L - 4), 2.4, 4, STEEL_MID)
+    return m
 
 
 def lionheart_morning_star():
+    """A gilt flanged mace in a crimson-tasselled mane."""
     L = 110
-    m = swap(dawnbreaker(), {GOLD: GILT, RED: CRIMSON})
-    m += fur_ring_like((0, 0, -L + 36), 6.0, "#c87a2c")
+    m = shaft(1, -L + 36, 3.0, CRIMSON)
+    m += bands([-6, -26, -46], 3.8, GILT, 4)
+    m += shaft(-L + 44, -L + 36, 5.0, GILT, 8)
+    c = -L + 20
+    m += sphere((0, 0, c), (9, 9, 12), 8, 4, GILT)
+    for k in range(6):
+        fl = slab([(7, c + 12), (17, c + 8), (19, c), (17, c - 8), (7, c - 12)], 2.4, GILT, axis="y", inset=0.35)
+        m += fl.rot("z", k * 30).move(0, 0, 0)
+    m += fur_ring_like((0, 0, -L + 34), 7.0, "#c87a2c")
+    for side in (-1, 1):
+        m += tube([(side * 6, 0, -L + 36), (side * 8, 0, -L + 44), (side * 7, 0, -L + 52)], [1.4, 1.5, 0.5], 4, CRIMSON)
+    m += sphere((0, 8.6, c), (4, 2, 4), 5, 2, "#c8202e", glow=True)
     return m
 
 
@@ -569,13 +617,19 @@ def fur_ring_like(c, r, color):
 
 
 def falling_star():
+    """A comet: a blazing core with long rays, its tail streaming up the shaft."""
     L = 110
-    m = swap(dawnbreaker(), {GOLD: (STAR, True), RED: WHITE_GOLD, STEEL: WHITE_GOLD, WOOD_DARK: "#e8e0cc"})
-    c = (0, 0, -L + 19)
-    for k in range(5):
-        a = math.radians(60 + k * 15)
-        m += lit(cone((c[0] + 12 * math.cos(a), 0, c[2] + 12 * math.sin(a)),
-                      (c[0] + 24 * math.cos(a), 0, c[2] + 24 * math.sin(a)), 3.0 - k * 0.3, 4, SUNFIRE))
+    m = shaft(1, -L + 40, 2.8, "#e8e0cc")
+    m += bands([-6, -26, -46], 3.6, WHITE_GOLD, 4)
+    c = -L + 19
+    m += lit(sphere((0, 0, c), 11, 8, 5, STAR))
+    for k in range(7):
+        a = math.radians(-170 + k * 50)
+        m += lit(cone((12 * math.cos(a), 0, c + 12 * math.sin(a)), (24 * math.cos(a), 0, c + 24 * math.sin(a)), 3.4, 4,
+                      SUNFIRE))
+    for k in range(3):
+        m += lit(cone((-6 + k * 6, 0, c + 8), (-8 + k * 8, 0, c + 36 - abs(k - 1) * 8), 3.6, 3, SUNFIRE, squash=0.5))
+    m += sphere((0, 9, c), (5, 2, 5), 6, 2, WHITE_GOLD, glow=True)
     return m
 
 
@@ -873,19 +927,33 @@ def crooked_branch():
 
 
 def thornwarden_cudgel():
+    """A stone-grey root club crowned with antlers, thorns along its head."""
     m = swap(thornroot_cudgel(), {BARK: ELDER_BARK, BONE: THORN, MOSS: "#54565c", LEAF: "#7a7c80"})
     for k in range(8):
         a = k * 2.0 + 1.0
         z = -32 - k * 3.6
         m += cone((math.cos(a) * 7, math.sin(a) * 6, z), (math.cos(a) * 12, math.sin(a) * 9, z + 1), 1.2, 3, THORN)
+    for side in (-1, 1):
+        m += tube([(side * 3, 0, -60), (side * 9, 0, -64), (side * 14, 0, -62), (side * 17, 0, -56)],
+                  [1.8, 1.5, 1.2, 0.4], 4, THORN)
+        m += cone((side * 12, 0, -64), (side * 14, 0, -70), 1.1, 3, THORN)
     return m
 
 
 def worldroot_club():
-    m = swap(thornroot_cudgel(), {BARK: ELDER_BARK, BARK_DARK: "#33281f", BONE: (SAP, True), LEAF: BLOSSOM,
-                                  MOSS: "#3e6028"})
-    for x, z in ((-6, -40), (6, -46), (0, -58)):
-        m += sphere((x, 7.0, z), 2.0, 5, 2, BLOSSOM) + sphere((x, 8.4, z), 0.9, 4, 2, "#fde0ee", glow=True)
+    """A living root-ball burning with sap, hung with blossoms."""
+    m = shaft(1, -34, 2.8, ELDER_BARK, r1=3.6)
+    c = -52
+    m += lit(sphere((0, 0, c), (6.0, 5.0, 8.0), 5, 3, SAP))
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        r = 13
+        pts = [(2.4 * math.cos(a), 2.2 * math.sin(a), c + 15), (r * math.cos(a), r * 0.8 * math.sin(a), c + 8),
+               (r * 1.05 * math.cos(a), r * 0.85 * math.sin(a), c - 6), (3 * math.cos(a), 3 * math.sin(a), c - 16)]
+        m += tube(pts, [2.0, 2.3, 2.0, 1.2], 4, ELDER_BARK if k % 2 else "#33281f")
+    for x, z in ((-8, c + 4), (8, c - 4), (0, c - 16), (5, c + 12)):
+        m += sphere((x, 8.0, z), 2.2, 5, 2, BLOSSOM) + sphere((x, 9.4, z), 1.0, 4, 2, "#fde0ee", glow=True)
+    m += tube([(0, 3.2, -4), (3, 2.5, -12), (-3, 2.8, -20), (2, 3.5, -28)], [0.8] * 4, 4, MOSS)
     return m
 
 
@@ -898,14 +966,28 @@ def sharpened_branch():
 
 
 def thornwarden_spear():
+    """A thorn-studded spear whose head is forked like antlers."""
+    L = 108
     m = swap(elderthorn_spear(), {MOSS: "#54565c", LEAF: THORN, BARK: ELDER_BARK})
     for z in (-12, -36, -62):
         m += cone((-2.0, 0.6, z), (-6.0, 1.0, z - 3), 1.2, 3, THORN)
+    for side in (-1, 1):
+        m += tube([(side * 2, 0, -L + 34), (side * 8, 0, -L + 26), (side * 11, 0, -L + 14), (side * 9, 0, -L + 5)],
+                  [1.8, 1.6, 1.3, 0.4], 4, THORN)
+        m += cone((side * 9.5, 0, -L + 24), (side * 13, 0, -L + 28), 1.0, 3, THORN)
     return m
 
 
 def world_tree_spear():
-    m = swap(elderthorn_spear(), {BARK: ELDER_BARK, LEAF: BLOSSOM, BONE: (SAP, True), MOSS: "#3e6028"})
+    """A glowing sap-green leaf blade over a ring of blossoms, roots curling
+    down the shaft."""
+    L = 108
+    m = swap(elderthorn_spear(), {BARK: ELDER_BARK, LEAF: BLOSSOM, BONE: None, MOSS: "#3e6028"})
+    m += lit(blade([(0, -L + 34), (8, -L + 22), (7.5, -L + 10), (0, -L), (-7.5, -L + 10), (-8, -L + 22)], 3.0, SAP, inset=0.4))
+    m += lit(blade([(-0.8, -L + 32), (0.8, -L + 32), (0.6, -L + 6), (-0.6, -L + 6)], 3.4, "#e8ffc0", inset=0.1))
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        m += sphere((4.5 * math.cos(a), 4.5 * math.sin(a), -L + 36), 1.8, 4, 2, BLOSSOM)
     return m
 
 
@@ -920,12 +1002,42 @@ def rusty_dagger():
 
 
 def frostfang_kris():
-    return swap(rimeblood_kris(), {BLACK: BONE, CRIMSON: BLOOD, STEEL_DARK: BONE, FROST: ICE})
+    """A bone-hilted fang: a curved blade, a fang guard, notched back."""
+    m = shaft(1, -14, 2.2, BONE)
+    m += sphere((0, 0, 1.5), 2.6, 5, 3, BLOOD)
+    m += box((0, 0, -15), (7, 3, 2.4), BONE)
+    for side in (-1, 1):
+        m += tube([(side * 3.5, 0, -15), (side * 6.5, 0, -19), (side * 6.0, 0, -26)], [1.6, 1.3, 0.3], 4, BONE)
+    m += blade([(-2.8, -16), (2.8, -16), (5.6, -26), (6.2, -38), (3.0, -50), (-0.5, -56), (0.4, -44), (-2.0, -32)],
+               2.3, ICE, inset=0.4)
+    for z in (-26, -33, -40):
+        m += cone((-0.5, 0, z), (-4.0, 0, z - 2.5), 1.0, 3, BONE)
+    return m
 
 
 def wraith_kris():
-    m = swap(rimeblood_kris(), {BLACK: WRAITH, CRIMSON: (ICE, True), STEEL_DARK: WRAITH, FROST: BLACK_ICE})
-    m += lit(shaft(-16, -46, 0.6, ICE, 4))
+    """A haunting blade: a skull pommel, a ragged spectral edge and torn trails."""
+    m = shaft(1, -14, 2.2, WRAITH)
+    m += sphere((0, 0, 2), 3.2, 6, 3, BONE)
+    m += lit(box((-1.2, 2.6, 2.4), (1.2, 0.8, 1.2), ICE)) + lit(box((1.2, 2.6, 2.4), (1.2, 0.8, 1.2), ICE))
+    m += box((0, 0, -15), (11, 3, 2.4), WRAITH)
+    pts = []
+    for k in range(9):
+        z = -16 - k * 3.6
+        w = 3.6 - k * 0.32
+        x = 1.6 * math.sin(k * 1.4)
+        pts.append((x + w + (0.9 if k % 2 else -0.5), z))
+    pts.append((0, -52))
+    for k in range(8, -1, -1):
+        z = -16 - k * 3.6
+        w = 3.6 - k * 0.32
+        x = 1.6 * math.sin(k * 1.4)
+        pts.append((x - w - (0.9 if k % 2 else -0.5), z))
+    m += slab(pts, 2.4, BLACK_ICE, axis="y", inset=0.0)
+    m += lit(shaft(-16, -48, 0.6, ICE, 4))
+    for side in (-1, 1):
+        m += lit(tube([(side * 5, 0, -15), (side * 8, 0, -22), (side * 7, 0, -30), (side * 9, 0, -36)],
+                      [1.2, 1.0, 0.7, 0.2], 3, ICE, squash=0.5))
     return m
 
 
@@ -935,12 +1047,31 @@ def cutpurse_blade():
 
 
 def frostfang_spellblade():
-    return swap(gloamfrost_spellblade(), {CRIMSON: BLOOD, STEEL_DARK: BONE, BLACK: BONE})
+    """A bone-hilted blade with fang guards curving down and a serrated edge."""
+    L = 105
+    m = swap(gloamfrost_spellblade(), {CRIMSON: BLOOD, STEEL_DARK: BONE, BLACK: BONE})
+    for side in (-1, 1):
+        m += tube([(side * 10, 0, -26), (side * 14, 0, -32), (side * 14, 0, -42), (side * 11, 0, -48)],
+                  [2.0, 1.8, 1.4, 0.3], 4, BONE)
+    for k in range(7):
+        z = -40 - k * 8
+        for side in (-1, 1):
+            m += cone((side * 3.4, 0, z), (side * 6.6, 0, z - 3), 1.4, 3, ICE)
+    return m
 
 
 def black_ice_spellblade():
-    return swap(gloamfrost_spellblade(), {FROST: BLACK_ICE, FROST_LIGHT: (ICE, True), CRIMSON: (ICE, True),
-                                          BLACK: WRAITH, STEEL_DARK: WRAITH})
+    """A blade of black ice: a jagged crystal with shards floating beside it."""
+    L = 105
+    m = swap(gloamfrost_spellblade(), {FROST: None, FROST_LIGHT: None, CRIMSON: (ICE, True), BLACK: WRAITH,
+                                       STEEL_DARK: WRAITH})
+    pts = [(-4.0, -28), (4.0, -28), (5.4, -42), (3.2, -52), (6.0, -64), (3.0, -76), (4.6, -90), (0, -L), (-3.6, -88),
+           (-5.0, -74), (-2.6, -62), (-5.6, -50), (-3.4, -40)]
+    m += slab(pts, 3.0, BLACK_ICE, axis="y", inset=0.4)
+    m += lit(slab([(-1.2, -30), (1.2, -30), (1.0, -L + 10), (-1.0, -L + 10)], 3.4, ICE, axis="y", inset=0.2))
+    for side, z in ((-1, -48), (1, -66), (-1, -82), (1, -40)):
+        m += lit(sphere((side * 10, 0, z), (2.0, 1.6, 5.0), 4, 2, ICE))
+    return m
 
 
 WEAPONS = {
@@ -974,8 +1105,8 @@ WEAPONS = {
     "squire_flail": (squire_flail, (12, 20), False),
     "lionheart_censer": (lionheart_censer, (12, 20), False),
     "seraph_censer": (seraph_censer, (12, 20), False),
-    "squire_morning_star": (squire_morning_star, (56, 106), False),
-    "lionheart_morning_star": (lionheart_morning_star, (64, 112), False),
+    "squire_morning_star": (squire_morning_star, (56, 116), False),
+    "lionheart_morning_star": (lionheart_morning_star, (64, 116), False),
     "falling_star": (falling_star, (72, 116), False),
     "chipped_hatchet": (chipped_hatchet, (42, 64), False),
     "myrmidon_axe": (myrmidon_axe, (44, 64), False),
@@ -993,17 +1124,17 @@ WEAPONS = {
     "chained_codex": (chained_codex, (48, 44), True),
     "lectern_tome": (lectern_tome, (52, 46), True),
     "crooked_branch": (crooked_branch, (26, 66), False),
-    "thornwarden_cudgel": (thornwarden_cudgel, (36, 66), False),
-    "worldroot_club": (worldroot_club, (34, 66), False),
+    "thornwarden_cudgel": (thornwarden_cudgel, (44, 76), False),
+    "worldroot_club": (worldroot_club, (40, 70), False),
     "sharpened_branch": (sharpened_branch, (16, 110), False),
-    "thornwarden_spear": (thornwarden_spear, (26, 110), False),
-    "world_tree_spear": (world_tree_spear, (24, 110), False),
+    "thornwarden_spear": (thornwarden_spear, (32, 110), False),
+    "world_tree_spear": (world_tree_spear, (28, 110), False),
     "rusty_dagger": (rusty_dagger, (18, 52), False),
-    "frostfang_kris": (frostfang_kris, (20, 52), False),
-    "wraith_kris": (wraith_kris, (20, 52), False),
+    "frostfang_kris": (frostfang_kris, (26, 62), False),
+    "wraith_kris": (wraith_kris, (28, 56), False),
     "cutpurse_blade": (cutpurse_blade, (30, 107), False),
     "frostfang_spellblade": (frostfang_spellblade, (30, 107), False),
-    "black_ice_spellblade": (black_ice_spellblade, (30, 107), False),
+    "black_ice_spellblade": (black_ice_spellblade, (34, 112), False),
 }
 
 BOOKS = ("wooden_ankh", "hierophant_seal", "blazing_ankh", "scribe_scroll", "loremaster_scroll", "scroll_of_ages",
@@ -1013,7 +1144,7 @@ TURNING_BOOKS = ("scribe_ledger", "chained_codex", "lectern_tome")
 
 GLOVES = {"novice_wraps": novice_wraps, "iron_lotus_fists": iron_lotus_fists, "wraps_of_light": wraps_of_light}
 
-HEADS = {"squire_flail": (squire_flail_head, (26, 28)), "lionheart_censer": (lionheart_censer_head, (32, 32)),
-         "seraph_censer": (seraph_censer_head, (34, 36)),
+HEADS = {"squire_flail": (squire_flail_head, (26, 28)), "lionheart_censer": (lionheart_censer_head, (40, 36)),
+         "seraph_censer": (seraph_censer_head, (56, 44)),
          "rope_scourge": (rope_scourge_head, (18, 20)), "hierophant_scourge": (hierophant_scourge_head, (26, 28)),
          "pontiff_sunlash": (pontiff_sunlash_head, (30, 30))}
