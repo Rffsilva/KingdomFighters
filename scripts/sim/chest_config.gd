@@ -66,6 +66,9 @@ const GEM_SIZES := 3
 @export_group("Account chest")
 ## Pieces it holds; jewels and gems stack in a pouch and take no room.
 @export var account_capacity := 60
+## Pieces a character's own chest (its gear chest) holds before an end chest's
+## gear goes on to the account chest.
+@export var character_capacity := 60
 ## A piece that doesn't fit is sold for this much times its tier times its
 ## rarity's multiplier (Normal, Uncommon, Rare).
 @export var overflow_gold_base := 25

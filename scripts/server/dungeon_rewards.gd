@@ -37,7 +37,7 @@ static func grant(vault: Dictionary, slot: int, xp: int, gold: int) -> int:
 
 ## Breaks the end chest for the character in `slot`: rolls its loot from the
 ## dungeon (`level`, `mode`, `seed_value`, whether the boss room was cleared)
-## and puts it in the account chest. Returns {loot: ChestLoot, result: the
+## and puts the gear in the character's own chest (the account chest when that is full). Returns {loot: ChestLoot, result: the
 ## chest's receive() answer}, or {} when the slot is empty.
 static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, mode: int, seed_value: int, boss_cleared: bool) -> Dictionary:
 	var sheet := _sheet(vault, slot)
@@ -46,7 +46,8 @@ static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, mod
 	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, level, mode, sheet.archetype, seed_value, party_slot, boss_cleared)
 	var account := AccountChest.new()
 	AccountStore.from_dict(vault.chest, account)
-	var result := account.receive(loot, CHEST_CONFIG)
+	var result := account.receive(loot, CHEST_CONFIG, sheet)
+	_put_sheet(vault, slot, sheet)
 	_put_chest(vault, account)
 	return {"loot": loot, "result": result}
 

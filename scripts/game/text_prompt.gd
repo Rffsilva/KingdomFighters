@@ -60,6 +60,7 @@ func open(title: String, text: String, secret: bool, max_length: int) -> void:
 	_dim.color = Color(0, 0, 0, 0.6)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_dim.theme = UiTheme.build(preload("res://art/style/kingdom.tres"))
 	add_child(_dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)

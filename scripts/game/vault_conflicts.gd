@@ -19,6 +19,7 @@ func show_plan(plan: Dictionary, done: Callable) -> void:
 	_done = done
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.theme = UiTheme.build(preload("res://art/style/kingdom.tres"))
 	add_child(root)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.8)

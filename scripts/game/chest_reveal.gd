@@ -83,13 +83,15 @@ func _button(text: String, on_press: Callable) -> Button:
 
 ## The warning before the chest is broken: the account chest has few free
 ## places, and a piece that doesn't fit is sold for gold.
-func ask(account: AccountChest) -> void:
+func ask(account: AccountChest, sheet: CharacterSheet = null) -> void:
 	_clear()
 	_title.text = "Your chest"
 	visible = true
 	var free := account.free_slots(CHEST_CONFIG)
-	_text("The account chest has %d free place%s of %d. A piece that does not fit when you break the chest is sold for gold on the spot. Make room first at the courtyard's Gemsmith (Chest tab) to keep everything." % [
-		free, "" if free == 1 else "s", CHEST_CONFIG.account_capacity], STYLE.grace_pale)
+	if sheet != null:
+		free += account.character_free_slots(sheet, CHEST_CONFIG)
+	_text("Your gear chest and the account chest have %d free place%s left. A piece that does not fit when you break the chest is sold for gold on the spot. Make room first by moving pieces to the kingdom chest to keep everything." % [
+		free, "" if free == 1 else "s"], STYLE.grace_pale)
 	var go := _button("Break the chest", func(): broken.emit())
 	_button("Not yet", func(): close())
 	go.grab_focus()
@@ -115,8 +117,9 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int) -> voi
 		var plus := "" if piece.gear_level == 0 else ", +%d" % piece.gear_level
 		var t := ItemTile.of(piece, 0, "", PIECE_TILE)
 		_note(t, "%s  (tier %d, %s%s)%s" % [piece.display_name(), piece.tier(), RARITY_NAMES[clampi(piece.rarity, 0, 2)], plus,
-			"\nSold for %d gold: the account chest was full." % CHEST_CONFIG.sale_value(piece.tier(), piece.rarity) if sold
-			else "\nIn the account chest."])
+			"\nSold for %d gold: your gear chest and the account chest were full." % CHEST_CONFIG.sale_value(piece.tier(), piece.rarity) if sold
+			else "\nIn the account chest (your gear chest is full)." if piece in result.get("spilled", [])
+			else "\nIn your gear chest."])
 		if sold:
 			t.modulate = Color(1, 1, 1, 0.45)
 		grid.add_child(t)
