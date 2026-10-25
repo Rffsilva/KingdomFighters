@@ -9,6 +9,8 @@ An armor piece is an `ArmorData` with a slot, a rarity, defense and weight, plus
 
 Follow the shared workflow in `docs/content/workflow.md`. Read it first, along with `docs/content/balance.md`, `docs/content/data-reference.md`, the Armor and Loot Rarities sections of `docs/design/equipment-and-loot.md`, and `docs/design/art.md`. This file covers what is specific to armor.
 
+**Before you call it done, run the `add-anything` skill** ([checklist](../add-anything/SKILL.md)): the icon, sound, text and other systems a new armor piece must be hooked into.
+
 ## Armor rules
 - **4 slots**: helm → head, gloves → arms, chest → body, pants → legs.
 - **Pieces don't have to come in sets.** A request can be one piece (a boss's helmet), a few pieces, or a full set of 4. Build only what was asked for.
