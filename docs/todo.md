@@ -46,6 +46,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **What gold buys** beyond Prime, Enchant and Salvage: crafting, upgrading gear, a blacksmith that crafts gear already seen. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** "a deep system, not designed" ([design/loot-drops.md](design/loot-drops.md)): does the blacksmith craft any gear seen (all tiers, which rarity)? What does it cost? Recommended: tier 1 and 2 only, Normal rarity, priced from the Prime and Enchant prices.
+- [ ] **Tune the chest numbers**: the tier, rarity and jewel odds per dungeon level, the Chaos jewel pace (about 5 runs a jewel at level 3, 2.5 at level 4, and a +12 try needs 3), the 60-piece account chest and the overflow prices, all in `data/loot/chest_config.tres`. Needs play time. (added 2026-10-25, gear drops thread; design: [loot-drops.md](design/loot-drops.md))
+  **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 - [ ] **Unique items** from Champions and Elites (see "Later" in [decisions.md](decisions.md)). (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** what is a unique item: a named piece with a fixed gem set, or a special effect? Recommended: wait until dungeons are played; Legendaries may cover it.
@@ -53,6 +55,9 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Itemization (see [design/equipment-and-loot.md](design/equipment-and-loot.md))
 - [ ] **Gear levels and jewels**: +1 to +12 (Jewel of Power, Chance, and Chaos at an NPC), the +10 lock on gems, the color, shine and glow looks, the Jewels' use at an NPC (they are only counted in the pouch today). Until then a piece is always +0, so the "item of great value" warning on Salvage can't show. (added 2026-10-25, gems thread)
   **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [ ] **Gear tiers for the other 9 archetypes**: only the Barbarian has its 4 named tiers, so every archetype's chest draws Barbarian gear and the guaranteed own piece can't happen for the rest. Each needs its names, looks and numbers (`tools/gen_gear_tiers.py` also adds them to the chest's gear pool). (added 2026-10-25, gear drops thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-tiers-rarity-and-gear-level-decided-2026-10-25-the-barbarians-tiers-built))
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** which archetype's tiers next, and the tier names and themes? Recommended: one archetype per thread, starting with the Wizard, and Claude proposes the names and looks first.
 - [ ] **Legendaries**: their own design and a single gem slot. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** "their own design" is not written yet: how does a Legendary differ (a fixed effect, a named set, a drop only from bosses)? Recommended: a boss-only drop with one fixed effect that no gem gives.
