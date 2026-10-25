@@ -182,6 +182,17 @@ func _scenes() -> void:
 	_check(guest.link.remotes[0].next_frame > before, "the room goes on behind the chest")
 	yard.chest.close()
 	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null, "the other player is still there after the chest")
+	for shop_id in [&"gemsmith", &"jeweler", &"kingdom_chest"]:
+		yard.use_spot(shop_id)
+		var shop: Control = yard._shop_of(shop_id)
+		_check(shop.visible and not paused, "the %s opens without pausing the room" % shop_id)
+		shop.close()
+		_check(not shop.visible and yard.sim.fighters.size() == 3, "and closes with the room still there")
+	var left := []
+	yard.open_scene = func(path: String): left.append(path)
+	yard.use_spot(&"trainer")
+	_check(left.is_empty() and not yard.link._over, "the Trainer stays out of a room without a Kingdom")
+	yard.open_scene = func(_path: String): pass
 	_check(guest.link.remotes[0].sheet.name == "Una", "and the host's character was sent on")
 	yard._back()
 	_check(yard.menu.is_open() and not paused, "Esc opens the menu without pausing the room")

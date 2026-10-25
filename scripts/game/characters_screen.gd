@@ -40,6 +40,9 @@ static var courtyard_slot := -1
 ## The slot whose Trainer page the screen opens on, set by the courtyard's
 ## Trainer (-1: the Kingdom's slots as usual). Leaving goes back to the courtyard.
 static var trainer_slot := -1
+## Where leaving the Trainer goes instead of the courtyard: Online mode's
+## lobby (it goes back into the room by itself, see `OnlineMode.rejoin`).
+static var trainer_back := ""
 
 ## Changes scene (to the courtyard); tests swap it to stay on this screen.
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
@@ -351,6 +354,11 @@ func _show_trainer(slot: int) -> void:
 
 ## Back to the courtyard.
 func _leave_trainer() -> void:
+	if trainer_back != "":
+		var back := trainer_back
+		trainer_back = ""
+		open_scene.call(back)
+		return
 	# By his rack (loaded here: the courtyard script preloads this one).
 	load("res://scripts/game/courtyard.gd").arrive_at = &"trainer"
 	open_scene.call(COURTYARD)
