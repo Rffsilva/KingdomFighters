@@ -62,9 +62,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Itemization (see [design/equipment-and-loot.md](design/equipment-and-loot.md))
 - [ ] **Gear levels and jewels**: +1 to +12 (Jewel of Power, Chance, and Chaos at an NPC), the +10 lock on gems, the color, shine and glow looks, the Jewels' use at an NPC (they are only counted in the pouch today). Until then a piece is always +0, so the "item of great value" warning on Salvage can't show. (added 2026-10-25, gems thread)
   **Status:** ready · **Size:** L · **Waiting for:** nothing
-- [ ] **Gear tiers for the other 9 archetypes**: only the Barbarian has its 4 named tiers, so every archetype's chest draws Barbarian gear and the guaranteed own piece can't happen for the rest. Each needs its names, looks and numbers (`tools/gen_gear_tiers.py` also adds them to the chest's gear pool). (added 2026-10-25, gear drops thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-tiers-rarity-and-gear-level-decided-2026-10-25-the-barbarians-tiers-built))
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** which archetype's tiers next, and the tier names and themes? Recommended: one archetype per thread, starting with the Wizard, and Claude proposes the names and looks first.
 - [ ] **Legendaries**: their own design and a single gem slot. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** "their own design" is not written yet: how does a Legendary differ (a fixed effect, a named set, a drop only from bosses)? Recommended: a boss-only drop with one fixed effect that no gem gives.
@@ -116,9 +113,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** do enemies resist or fear damage types, or are they only the look of a Skill? Does being near the carry limit slow the dodge (souls-like equip load)? Recommended: types stay a look for now; add the equip load slowdown as a number that starts at 0.
 
 ## Art (see [design/art-style.md](design/art-style.md))
-- [ ] Family color swaps, archetype gear for the other 8 archetypes, environment art, the other defenses on the HUD (only the Barrier is shown), ink splashes, blinking. (added 2026-10-25)
+- [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** which of these first? Recommended: the other defenses on the HUD, since players need to read them in a fight.
+  **Ask:** which of these first? Recommended: family color swaps, since they make a family read as a family in Versus.
+- [ ] **Defenses on the fighter**: the Barrier's translucent shell that cracks as it takes damage, and gray sparks where an armored fighter is hit (the HUD part and the Staggered tick numbers are built). (added 2026-10-25, defenses on the HUD thread; design: [art-style.md](design/art-style.md#defenses))
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** are the two in-world cues wanted, or is the HUD enough? Recommended: yes, the Barrier shell first, since a Wizard's shield is invisible in the world today.
 
 ## Balance (only when the user asks)
 - [ ] A check of the **soldiers**: the soldier armor's defense (Grunt 5, Champion 11, Elite 18), the +5% damage per level line, level 30 soldiers against a level 30 preset, and a pack of Scrap Bow archers (none was done). See [design/races.md](design/races.md#soldier-gear). (added 2026-10-25, soldier gear thread)
