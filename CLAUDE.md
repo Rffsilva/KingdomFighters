@@ -84,5 +84,6 @@ To add game content, use the project's Claude skills in `.claude/skills/`: one p
 
 ## Keeping the Docs Up to Date
 - When the user decides something, update the relevant design doc **and** add a dated entry to the Decisions Log in [docs/decisions.md](docs/decisions.md).
+- **Anything designed but left unbuilt goes in [docs/todo.md](docs/todo.md)** (under its system, dated, linked to its design); tick or delete the line when it is built.
 - New open questions go in [docs/decisions.md](docs/decisions.md). Parked ideas go under "Later" there.
 - If a change affects the summary or the Core Rules above, update this file too.
