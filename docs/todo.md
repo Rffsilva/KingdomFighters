@@ -145,6 +145,10 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **An icon for every new dungeon theme and monster rank**: the Gatekeeper shows an emblem per theme (`art/icons/menu/dungeon_<theme id>.png`) and an icon per rank (`rank_<rank>.png`); `tests/test_item_icons.gd` fails for a theme or rank without one, so each new theme (caves, flooded ruins, frozen keep) needs its emblem in `tools/lowpoly/menu_glyphs.py`. (added 2026-10-25, item icons thread; the themes are in the Dungeons section)
   **Status:** blocked · **Size:** S · **Waiting for:** The other themes
 
+## Menus and controls (see [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25))
+- [ ] **Menu grid on the last screens**: the Online room pages and the account pages (`kingdoms_screen.gd`), the Tutorial's cards and the Versus select (it steers itself) weren't walked with a pad on screenshots yet; check them with `tools/menu_audit.gd` and fix layouts that aren't grids. (added 2026-10-25, menu grid thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+
 ## Art (see [design/art-style.md](design/art-style.md))
 - [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
