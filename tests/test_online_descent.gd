@@ -130,6 +130,9 @@ func _init() -> void:
 		test_the_party_plays_one_game_through_the_room,
 		test_a_player_who_leaves_or_drops_is_dropped_from_the_game,
 		test_a_silent_player_is_dropped_sooner_in_a_descent,
+		test_a_player_joins_a_run_in_progress,
+		test_a_player_who_dropped_takes_their_seat_back,
+		test_a_join_that_never_arrives_is_called_off,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -414,7 +417,7 @@ func test_the_party_plays_one_game_through_the_room() -> void:
 	# All three end where one netcode-free game with the same fighters ends.
 	for p in party:
 		var s: PartySession = p.descent.session
-		var ref := DungeonGame.new(first.run, _presets(first))
+		var ref := DungeonGame.new(first.run, _presets(first), true)
 		var at := ref.map.tile_to_px(ref.map.rooms[_first_monster_room(ref)].rect.get_center())
 		for k in 3:
 			ref.sim.fighters[k].pos = (at + Vector2i(k * 40, 0)) * U
@@ -422,6 +425,7 @@ func test_the_party_plays_one_game_through_the_room() -> void:
 			var values: Array[SimInput] = []
 			for side in 3:
 				values.append(NetInput.unpack(0 if f < s.input_delay else _input_of(side, f - s.input_delay)))
+			values.append(NetInput.unpack(0))
 			ref.step(values)
 		_check(ref.checksum() == p.descent.game.checksum(), "%s ends where a netcode-free game does (frame %d)" % [p.name, s.frame])
 
@@ -429,7 +433,7 @@ func test_the_party_plays_one_game_through_the_room() -> void:
 func _presets(descent: OnlineDescent) -> Array[FighterStats]:
 	var out: Array[FighterStats] = []
 	for id in descent.ids:
-		out.append(descent.sheet_of(id).to_preset(CATALOG.presets, BASE))
+		out.append(DungeonGame.player_stats(descent.sheet_of(id).to_preset(CATALOG.presets, BASE)))
 	return out
 
 
@@ -477,6 +481,153 @@ func test_a_silent_player_is_dropped_sooner_in_a_descent() -> void:
 	_play(net, [party[0], party[1]], WorldLink.DESCENT_TIMEOUT_TICKS + 30)
 	_check(not host.link.is_delving(party[2].link.my_id), "a player silent for four seconds is let go of")
 	_check(host.descent.session.has_finished(2), "and the party stops waiting for them")
+
+
+## The party plays while some players still stand in the courtyard.
+func _play_with(net: Net, party: Array, waiting: Array, standing: Dictionary, ticks: int) -> void:
+	for k in ticks:
+		net.tick += 1
+		for p in party:
+			if p.link._over:
+				continue
+			p.link.poll()
+			p.link.idle_tick()
+			p.descent.step(_input_of(p.descent.side, p.descent.session.frame))
+		for p in waiting:
+			if p.link._over:
+				continue
+			p.link.poll()
+			p.link.tick(0, standing.get(p, Vector2i(-9000, 9000) * U), 0)
+
+
+## A run of Hana and G0 under way, with G1 standing outside the hall.
+func _two_down() -> Dictionary:
+	var room := _room(3)
+	room.standing[room.players[2]] = Vector2i(0, 0)
+	_tick(room.net, room.players, 10, room.standing)
+	var party := _go_down(room, 0)
+	return {"room": room, "party": party, "late": room.players[2]}
+
+
+## The start that told `p` to join a run in progress, or {}.
+func _join_start(p: Player) -> Dictionary:
+	for start in p.starts:
+		if start.join_frame >= 0:
+			return start
+	return {}
+
+
+## G1 walks into the hall and joins the run through the Gatekeeper's request.
+func _join_now(setup: Dictionary, late: Player, party: Array) -> void:
+	var room: Dictionary = setup.room
+	room.standing[late] = _hall_spot(2)
+	_play_with(room.net, party, [late], room.standing, 10)
+	var open: Array = late.link.joinable_runs()
+	_check(open.size() == 1 and late.link.runs[open[0]].free == 2, "the run shows two free seats: %s" % [late.link.runs])
+	if open.is_empty():
+		return
+	late.link.request_join(open[0])
+	_play_with(room.net, party, [late], room.standing, 6)
+
+
+func test_a_player_joins_a_run_in_progress() -> void:
+	var setup := _two_down()
+	var net: Net = setup.room.net
+	net.latency = 2
+	net.loss = 5
+	var party: Array = setup.party
+	var late: Player = setup.late
+	_check(party.size() == 2, "two are down")
+	_play_with(net, party, [late], setup.room.standing, 120)
+	_join_now(setup, late, party)
+	var told := _join_start(late)
+	_check(not told.is_empty() and told.join_frame >= 120 and told.seat == 2,
+		"the newcomer is told the run, the frame and their seat: %s" % [told])
+	if told.is_empty():
+		return
+	var join_frame: int = told.join_frame
+	_check(told.ids.size() == 4 and told.ids[2] == late.link.my_id, "and the seats: %s" % [told.ids])
+	late.descent = OnlineDescent.new(late.link, told, told.ids)
+	party.append(late)
+	_check(not late.descent.ready, "the newcomer waits for the game")
+	# Until the game reaches the newcomer nobody goes past their frame.
+	var passed := false
+	var stood := false
+	for k in 300:
+		_play_with(net, party, [], {}, 1)
+		if not late.descent.ready:
+			for p in party:
+				passed = passed or p.descent.session.frame > join_frame
+			stood = stood or party[0].descent.session.frame == join_frame
+	_check(stood and not passed, "the party waits at the frame the newcomer sits down at (%d)" % join_frame)
+	_play_with(net, party, [], {}, PLAY_TICKS + 400)
+	_check(late.descent.ready, "the game reached the newcomer")
+	_check(late.link.runs.values().all(func(r): return r.free == 1), "the run shows one free seat now")
+	var sheet2: CharacterSheet = party[2].descent.sheet_of(late.link.my_id)
+	for p in party:
+		var s: PartySession = p.descent.session
+		_check(s.frame > PLAY_TICKS + 5, "%s played on (frame %d)" % [p.name, s.frame])
+		_check(s.desync_frame == -1, "%s's checksums agree" % p.name)
+		var ref := DungeonGame.new(party[0].descent.run, _presets(party[0].descent), true)
+		ref.sit_at(join_frame, 2, DungeonGame.player_stats(sheet2.to_preset(CATALOG.presets, BASE)))
+		for f in s.frame:
+			var values: Array[SimInput] = []
+			for side in 3:
+				var v := 0
+				if f >= s.input_delay and (side < 2 or f >= join_frame + s.input_delay):
+					v = _input_of(side, f - s.input_delay)
+				values.append(NetInput.unpack(v))
+			values.append(NetInput.unpack(0))
+			ref.step(values)
+		_check(ref.checksum() == p.descent.game.checksum(), "%s ends where a netcode-free game does (frame %d)" % [p.name, s.frame])
+
+
+func test_a_player_who_dropped_takes_their_seat_back() -> void:
+	var setup := _two_down()
+	var net: Net = setup.room.net
+	var party: Array = setup.party
+	var late: Player = setup.late
+	_play_with(net, party, [late], setup.room.standing, 100)
+	# G0's connection dies.
+	var dropped: Player = party[1]
+	dropped.link.close()
+	_play_with(net, [party[0]], [late], setup.room.standing, 60)
+	_check(not party[0].link.is_delving(dropped.link.my_id), "the host lets go of the dropped player")
+	_check(party[0].descent.seat_ids[1] == -1 and not party[0].descent.game.runner.seated[1] or party[0].descent.session.frame < 130,
+		"their seat is free")
+	# G0 comes back to the room as a new player with the same character and joins.
+	var net2 := net
+	var back := _player(net2, "G0")
+	_join(back)
+	_play_with(net, [party[0]], [late, back], setup.room.standing, 10)
+	setup.room.standing[back] = _hall_spot(1)
+	_play_with(net, [party[0]], [late, back], setup.room.standing, 10)
+	var open: Array = back.link.joinable_runs()
+	_check(open.size() == 1, "the dropped player sees the run to join")
+	if open.is_empty():
+		return
+	back.link.request_join(open[0])
+	_play_with(net, [party[0]], [late, back], setup.room.standing, 6)
+	var back_told := _join_start(back)
+	_check(not back_told.is_empty() and back_told.seat == 1, "they get their old seat back (%s)" % [back_told.get("seat", -1)])
+
+
+func test_a_join_that_never_arrives_is_called_off() -> void:
+	var setup := _two_down()
+	var net: Net = setup.room.net
+	var party: Array = setup.party
+	var late: Player = setup.late
+	_play_with(net, party, [late], setup.room.standing, 60)
+	_join_now(setup, late, party)
+	_check(not _join_start(late).is_empty(), "the newcomer was sent down")
+	# The newcomer's game never starts (its window closed): nobody answers.
+	_play_with(net, party, [], {}, WorldLink.JOIN_TIMEOUT_TICKS + 30)
+	_check(not party[0].link.is_delving(late.link.my_id), "the host called the join off")
+	_check(party[0].descent.seat_ids[2] == -1, "the seat is free again")
+	_check(party[0].link.runs.values().all(func(r): return r.free == 2), "and the run shows it")
+	var frame_before: int = party[0].descent.session.frame
+	_play_with(net, party, [], {}, 60)
+	_check(party[0].descent.session.frame > frame_before + 30, "the party plays on")
 
 
 # --- The scenes ---

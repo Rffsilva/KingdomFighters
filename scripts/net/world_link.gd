@@ -40,6 +40,19 @@ extends RefCounted
 ## inputs end at (O|id|frame). N|id,id,... tells a newcomer who is down there.
 ## A refused start is F|reason.
 ##
+## Joining a descent in progress: the host keeps every run under way
+## (`_runs`, four seats each) and tells everybody which have a free seat
+## (Z|run|theme|level|monster_level|mode|free|name,name, Z|run|- when it is
+## over). A player in the hall asks to join one (I|run); the host picks the
+## seat (the one the character left, else the first free), the frame it
+## starts at (a little ahead of every game) and the player whose game is
+## handed over, tells everybody (A|run|seat|id|frame|provider) and tells the
+## newcomer the run (G, with the frame, the seat and the provider at its end).
+## The provider sends the game as text in pieces (T|to|index|count|text, the
+## host passes it on as T|index|count|text). The party waits at that frame
+## until the newcomer's first packet; with none in time the host calls it off
+## (C|run|seat|id).
+##
 ## A dedicated host (the game server) is a room with no player of its own:
 ## `character` is null, there is no player 0, it passes on everybody's state
 ## and decides marks and duels, and calls `tick_room()` every tick. Guests
@@ -88,6 +101,15 @@ signal server_said(text: String)
 signal teleport_asked(id: int, spot: String)
 ## A player left the dungeon: their inputs end at frame `last`.
 signal descent_left(id: int, last: int)
+## A player joined run `run` in `seat` from frame `frame` on; `provider` is the
+## player whose game is handed to them.
+signal descent_joined(run: int, seat: int, id: int, frame: int, provider: int)
+## The newcomer's join was called off.
+signal descent_join_cancelled(run: int, seat: int, id: int)
+## A piece of the game this player is being handed.
+signal descent_state(index: int, count: int, text: String)
+## The runs with a free seat changed (`runs`).
+signal runs_changed
 
 const MAX_PLAYERS := 8
 ## Ticks between packets (20 a second).
@@ -105,6 +127,14 @@ const TIMEOUT_TICKS := 600
 ## A player down a dungeon who goes silent this long is dropped: the whole
 ## party waits for their inputs, so it can't wait as long as the courtyard.
 const DESCENT_TIMEOUT_TICKS := 240
+## A newcomer joins this many frames ahead of the furthest game, rounded up to
+## a multiple of JOIN_ROUND (the games save every third frame).
+const JOIN_LEAD_FRAMES := 60
+const JOIN_ROUND := 30
+## Ticks the host waits for a newcomer's first packet.
+const JOIN_TIMEOUT_TICKS := 1500
+## Characters of the game text in one message.
+const STATE_PIECE := 8000
 ## Missing inputs filled in with a guess at most, past that the replica jumps.
 const MAX_GAP := 30
 ## A replica further than this (in sim units, 60 pixels) from where it should
@@ -170,6 +200,9 @@ var delving := {}
 ## Host: the room's positions come from a sim (ServerCourtyard), which sets
 ## `Remote.pos` itself; what a player reports is only compared with it.
 var simulated := false
+## The runs under way, by run id, as every player knows them: {theme, level,
+## monster_level, mode, free (seats a newcomer could take now), names}.
+var runs := {}
 
 var _rules: StatRules
 ## Host: transport peer -> player id, and guests that haven't said hello (ticks waited).
@@ -182,9 +215,13 @@ var _my_pos := Vector2i.ZERO
 var _my_facing := 0
 var _host_silent := 0
 var _over := false
-## Host: player id -> the ids of the party they went down with, and the
-## frames of input each has sent (where it ends if they leave).
-var _parties := {}
+## Host: the runs under way, by run id: {seats (player id per seat, -1 none),
+## names (who last sat in each seat), joining ({id, seat, frame, ticks} while a
+## newcomer is on the way in)}; the run each player is in; and the frames of
+## input each has sent (where it ends if they leave).
+var _runs := {}
+var _run_of := {}
+var _next_run := 1
 var _frames := {}
 ## Guest: where this player's character stood after each of its latest
 ## frames, and the position the server asked it to go to (`C`).
@@ -293,6 +330,40 @@ func request_descent(theme: int, level: int, monster_level: int, mode: int, dail
 		_start_descent(0, setup)
 	elif my_id >= 0:
 		transport.send("", "ctl", "S|%d|%d|%d|%d|%d" % [theme, level, monster_level, mode, 1 if daily else 0])
+
+
+## This player asks to join run `run` (one of `runs`) in progress.
+func request_join(run: int) -> void:
+	if _over:
+		return
+	if is_host:
+		_join_run(0, run)
+	elif my_id >= 0:
+		transport.send("", "ctl", "I|%d" % run)
+
+
+## The runs a player standing in the hall could join now, oldest first.
+func joinable_runs() -> Array[int]:
+	var out: Array[int] = []
+	for run in runs:
+		if runs[run].free > 0:
+			out.append(run)
+	out.sort()
+	return out
+
+
+## The provider of a descent hands the game to player `to`, as pieces of text.
+func send_descent_state(to: int, text: String) -> void:
+	if _over:
+		return
+	var pieces: Array[String] = []
+	for at in range(0, maxi(text.length(), 1), STATE_PIECE):
+		pieces.append(text.substr(at, STATE_PIECE))
+	for k in pieces.size():
+		if is_host:
+			_pass_state(to, k, pieces.size(), pieces[k])
+		else:
+			transport.send("", "ctl", "T|%d|%d|%d|%s" % [to, k, pieces.size(), pieces[k]])
 
 
 ## Guest: writes to the game server itself (the referee of the descent, the
@@ -426,6 +497,12 @@ func _watch() -> void:
 			r.silent += 1
 			if r.silent > (DESCENT_TIMEOUT_TICKS if delving.has(id) else TIMEOUT_TICKS):
 				_drop(_peer_of(id))
+		for run in _runs.keys():
+			var joining: Dictionary = _runs[run].joining
+			if not joining.is_empty():
+				joining.ticks += 1
+				if joining.ticks > JOIN_TIMEOUT_TICKS:
+					_cancel_join(run)
 		for peer in _waiting.keys():
 			_waiting[peer] += 1
 			if _waiting[peer] > TIMEOUT_TICKS:
@@ -523,6 +600,12 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 		if f.size() >= 6:
 			_start_descent(id, {"theme": int(f[1]), "level": int(f[2]), "monster_level": int(f[3]),
 				"mode": int(f[4]), "daily": f[5] == "1"})
+	elif channel == "ctl" and text.begins_with("I|"):
+		_join_run(id, int(text.substr(2)))
+	elif channel == "ctl" and text.begins_with("T|"):
+		var t := text.split("|", true, 4)
+		if t.size() == 5:
+			_pass_state(int(t[1]), int(t[2]), int(t[3]), t[4])
 	elif channel == "ctl" and text == "O":
 		_leave_descent(id)
 	elif channel == "ctl" and text.begins_with("R|"):
@@ -591,8 +674,32 @@ func _guest_gets(channel: String, text: String) -> void:
 		"G":
 			var g := text.split("|")
 			if g.size() >= 7:
-				_note_descent({"seed": int(g[1]), "theme": int(g[2]), "level": int(g[3]),
-					"monster_level": int(g[4]), "mode": int(g[5]), "daily": false}, _ids_of(g[6]))
+				var setup := {"seed": int(g[1]), "theme": int(g[2]), "level": int(g[3]),
+					"monster_level": int(g[4]), "mode": int(g[5]), "daily": false,
+					"run": 0, "made_for": 0, "join_frame": -1, "seat": -1, "provider": -1}
+				if g.size() >= 12:
+					setup.run = int(g[7])
+					setup.made_for = int(g[8])
+					setup.join_frame = int(g[9])
+					setup.seat = int(g[10])
+					setup.provider = int(g[11])
+				_note_descent(setup, _ids_of(g[6]))
+		"A":
+			var a := text.split("|")
+			if a.size() >= 6:
+				delving[int(a[3])] = true
+				descent_joined.emit(int(a[1]), int(a[2]), int(a[3]), int(a[4]), int(a[5]))
+		"C":
+			var c := text.split("|")
+			if c.size() >= 4:
+				delving.erase(int(c[3]))
+				descent_join_cancelled.emit(int(c[1]), int(c[2]), int(c[3]))
+		"T":
+			var t := text.split("|", true, 3)
+			if t.size() == 4:
+				descent_state.emit(int(t[1]), int(t[2]), t[3])
+		"Z":
+			_note_run(text)
 		"F":
 			descent_refused.emit(parts[1] if parts.size() > 1 else "")
 		"O":
@@ -682,6 +789,8 @@ func _hello(peer: String, code: String) -> void:
 		transport.send(peer, "ctl", "D|-1|%d|%d" % [duelists[0], duelists[1]])
 	if not delving.is_empty():
 		transport.send(peer, "ctl", "N|" + ",".join(PackedStringArray(delving.keys().map(str))))
+	for run in _runs:
+		transport.send(peer, "ctl", _run_text(run))
 	_to_all("J|%d|%d|%d|0|%s" % [id, spawn.x, spawn.y, code], id)
 	remotes[id] = Remote.new(id, sheet, code, spawn, 0)
 	joined.emit(id)
@@ -839,12 +948,33 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 				transport.send(peer, "ctl", "F|" + refusal)
 		return
 	setup.seed = DungeonRun.todays_seed() if setup.daily else DungeonRun.random_seed()
-	for id in ids:
-		_parties[id] = ids
-		_frames[id] = 0
-	_to_all("G|%d|%d|%d|%d|%d|%s" % [setup.seed, setup.theme, setup.level, setup.monster_level, setup.mode,
-		",".join(PackedStringArray(ids.map(str)))])
+	var run := _next_run
+	_next_run += 1
+	var seats: Array[int] = [-1, -1, -1, -1]
+	var names: Array[String] = ["", "", "", ""]
+	for k in ids.size():
+		seats[k] = ids[k]
+		names[k] = _name_of(ids[k])
+		_run_of[ids[k]] = run
+		_frames[ids[k]] = 0
+	_runs[run] = {"setup": setup, "seats": seats, "names": names, "joining": {}}
+	setup.run = run
+	setup.made_for = ids.size()
+	_to_all("G|%d|%d|%d|%d|%d|%s|%d|%d|-1|-1|-1" % [setup.seed, setup.theme, setup.level, setup.monster_level,
+		setup.mode, ",".join(PackedStringArray(ids.map(str))), run, ids.size()])
+	setup.join_frame = -1
+	setup.seat = -1
+	setup.provider = -1
 	_note_descent(setup, ids)
+	_announce_run(run)
+
+
+## Host: the name of player `id`'s character.
+func _name_of(id: int) -> String:
+	if id == 0:
+		return my_sheet.name if my_sheet else ""
+	var r: Remote = remotes.get(id)
+	return r.sheet.name if r and r.sheet else ""
 
 
 ## Why the descent can't start, or "".
@@ -862,22 +992,29 @@ func _refusal(requester: int, setup: Dictionary) -> String:
 
 func _note_descent(setup: Dictionary, ids: Array) -> void:
 	for id in ids:
-		delving[id] = true
+		if id >= 0:
+			delving[id] = true
 	descent_started.emit(setup, ids)
 
 
 ## Host: a passing packet of a descent goes to the rest of the sender's party
-## (those still down there), and counts the frames the sender has sent.
+## (those still down there), and counts the frames the sender has sent. A
+## newcomer's first packet means they are in.
 func _relay_descent(from: int, text: String) -> void:
-	if not _parties.has(from) or not delving.has(from):
+	if not _run_of.has(from) or not delving.has(from):
 		return
+	var run: int = _run_of[from]
 	var parts := text.split(";")
 	if parts.size() >= 7:
 		_frames[from] = maxi(_frames.get(from, 0),
 			int(parts[1]) + (0 if parts[6] == "" else parts[6].count(",") + 1))
+	var joining: Dictionary = _runs[run].joining
+	if not joining.is_empty() and joining.id == from:
+		_runs[run].joining = {}
+		_announce_run(run)
 	descent_relayed.emit(from, text.substr(2))
-	for id in _parties[from]:
-		if id == from or not delving.has(id):
+	for id in _runs[run].seats:
+		if id < 0 or id == from or not delving.has(id):
 			continue
 		if id == 0:
 			descent_packet.emit(text.substr(2))
@@ -892,8 +1029,25 @@ func _leave_descent(id: int) -> void:
 	if not delving.has(id):
 		return
 	var last: int = _frames.get(id, 0)
-	_parties.erase(id)
+	var run: int = _run_of.get(id, 0)
+	_run_of.erase(id)
 	_frames.erase(id)
+	if _runs.has(run):
+		var seats: Array = _runs[run].seats
+		if seats.has(id):
+			seats[seats.find(id)] = -1
+		var joining: Dictionary = _runs[run].joining
+		if not joining.is_empty() and joining.id == id:
+			_runs[run].joining = {}
+			_to_all("C|%d|%d|%d" % [run, joining.seat, id])
+			descent_join_cancelled.emit(run, joining.seat, id)
+		if seats.all(func(x): return x < 0):
+			_runs.erase(run)
+			runs.erase(run)
+			_to_all("Z|%d|-" % run)
+			runs_changed.emit()
+		else:
+			_announce_run(run)
 	_to_all("O|%d|%d" % [id, last])
 	_note_left(id, last)
 
@@ -901,6 +1055,128 @@ func _leave_descent(id: int) -> void:
 func _note_left(id: int, last: int) -> void:
 	delving.erase(id)
 	descent_left.emit(id, last)
+
+
+## Host: player `id` asks to join run `run` in progress.
+func _join_run(id: int, run: int) -> void:
+	var refusal := ""
+	var info: Dictionary = _runs.get(run, {})
+	if info.is_empty():
+		refusal = "That party is not down there any more."
+	elif delving.has(id):
+		refusal = "You are down a dungeon already."
+	elif not _stands_in_hall(id):
+		refusal = "Stand in the gate hall to join."
+	elif not info.joining.is_empty():
+		refusal = "Someone is joining that party: try again in a moment."
+	elif not info.seats.has(-1):
+		refusal = "That party is full."
+	if refusal != "":
+		if id == 0:
+			descent_refused.emit(refusal)
+		else:
+			var peer := _peer_of(id)
+			if peer != "":
+				transport.send(peer, "ctl", "F|" + refusal)
+		return
+	var seats: Array = info.seats
+	var name := _name_of(id)
+	var seat := -1
+	for k in seats.size():
+		if seats[k] < 0 and info.names[k] == name:
+			seat = k
+			break
+	if seat < 0:
+		seat = seats.find(-1)
+	var furthest := 0
+	var provider := -1
+	for k in seats.size():
+		if seats[k] >= 0:
+			furthest = maxi(furthest, _frames.get(seats[k], 0))
+			if provider < 0:
+				provider = seats[k]
+	var frame := (furthest + JOIN_LEAD_FRAMES + JOIN_ROUND - 1) / JOIN_ROUND * JOIN_ROUND
+	seats[seat] = id
+	info.names[seat] = name
+	info.joining = {"id": id, "seat": seat, "frame": frame, "ticks": 0}
+	_run_of[id] = run
+	_frames[id] = frame
+	var setup: Dictionary = info.setup
+	var holders := ",".join(PackedStringArray(seats.map(str)))
+	var told := "G|%d|%d|%d|%d|%d|%s|%d|%d|%d|%d|%d" % [setup.seed, setup.theme, setup.level, setup.monster_level,
+		setup.mode, holders, run, setup.made_for, frame, seat, provider]
+	var peer := _peer_of(id)
+	if peer != "":
+		transport.send(peer, "ctl", told)
+	_to_all("A|%d|%d|%d|%d|%d" % [run, seat, id, frame, provider])
+	delving[id] = true
+	if id == 0:
+		var mine := setup.duplicate()
+		mine.join_frame = frame
+		mine.seat = seat
+		mine.provider = provider
+		descent_started.emit(mine, seats.duplicate())
+	descent_joined.emit(run, seat, id, frame, provider)
+	_announce_run(run)
+
+
+## Host: the newcomer of run `run` didn't make it.
+func _cancel_join(run: int) -> void:
+	var info: Dictionary = _runs.get(run, {})
+	if info.is_empty() or info.joining.is_empty():
+		return
+	var joining: Dictionary = info.joining
+	info.joining = {}
+	var seats: Array = info.seats
+	if seats[joining.seat] == joining.id:
+		seats[joining.seat] = -1
+	_run_of.erase(joining.id)
+	_frames.erase(joining.id)
+	delving.erase(joining.id)
+	_to_all("C|%d|%d|%d" % [run, joining.seat, joining.id])
+	descent_join_cancelled.emit(run, joining.seat, joining.id)
+	_announce_run(run)
+
+
+## Host: a piece of the game on its way to player `to`.
+func _pass_state(to: int, index: int, count: int, text: String) -> void:
+	if to == my_id and not dedicated:
+		descent_state.emit(index, count, text)
+		return
+	var peer := _peer_of(to)
+	if peer != "":
+		transport.send(peer, "ctl", "T|%d|%d|%s" % [index, count, text])
+
+
+## Host: tells everybody about run `run` as it stands now.
+func _announce_run(run: int) -> void:
+	_to_all(_run_text(run))
+	_note_run(_run_text(run))
+
+
+func _run_text(run: int) -> String:
+	var info: Dictionary = _runs[run]
+	var setup: Dictionary = info.setup
+	var names: Array[String] = []
+	for k in info.seats.size():
+		if info.seats[k] >= 0:
+			names.append(info.names[k])
+	return "Z|%d|%d|%d|%d|%d|%d|%s" % [run, setup.theme, setup.level, setup.monster_level, setup.mode,
+		0 if not info.joining.is_empty() else info.seats.count(-1), ",".join(PackedStringArray(names))]
+
+
+## Every player: run information from the host (Z).
+func _note_run(text: String) -> void:
+	var z := text.split("|")
+	if z.size() < 3:
+		return
+	var run := int(z[1])
+	if z[2] == "-":
+		runs.erase(run)
+	elif z.size() >= 8:
+		runs[run] = {"theme": int(z[2]), "level": int(z[3]), "monster_level": int(z[4]), "mode": int(z[5]),
+			"free": int(z[6]), "names": Array(z[7].split(",", false))}
+	runs_changed.emit()
 
 
 ## Host: to every guest (but `except`, a player id).

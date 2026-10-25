@@ -26,6 +26,9 @@ extends Resource
 @export var level := 1
 @export var seed_value := 0
 @export var party_size := 1
+## How many chests the end room has (and so how many players the dungeon can
+## take): 0 means one per player of the party. An online descent has four seats.
+@export var seats := 0
 @export var monster_level := 1
 ## Which try of the seed made the layout (a layout that fails is redrawn).
 @export var attempt := 0

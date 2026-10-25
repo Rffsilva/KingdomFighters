@@ -71,6 +71,8 @@ class Room:
 	var referee_of := {}
 	## The room's own copy of the courtyard (see ServerCourtyard).
 	var courtyard: ServerCourtyard
+	## Run number (the room's) -> its referee.
+	var referee_of_run := {}
 
 
 var ws := WsServer.new()
@@ -124,6 +126,9 @@ func tick() -> void:
 			referee.tick()
 			if referee.done():
 				room.referees.erase(referee)
+				for run in room.referee_of_run.keys():
+					if room.referee_of_run[run] == referee:
+						room.referee_of_run.erase(run)
 		if room.link.count() == 0:
 			room.empty_ticks += 1
 			if room.empty_ticks > EMPTY_ROOM_TICKS:
@@ -258,6 +263,8 @@ func _open_room(code := "") -> Room:
 		room.link.descent_started.connect(func(setup: Dictionary, ids: Array): _room_descent(room, setup, ids))
 		room.link.descent_relayed.connect(func(from: int, packet: String): _room_relayed(room, from, packet))
 		room.link.descent_left.connect(func(id: int, last: int): _room_left(room, id, last))
+		room.link.descent_joined.connect(func(run: int, seat: int, id: int, frame: int, _provider: int): _room_joined(room, run, seat, id, frame))
+		room.link.descent_join_cancelled.connect(func(run: int, _seat: int, id: int): _room_join_cancelled(room, run, id))
 	rooms[room.code] = room
 	room_opened.emit(room.code)
 	return room
@@ -287,8 +294,29 @@ func _room_descent(room: Room, setup: Dictionary, ids: Array) -> void:
 	if not referee.valid:
 		return
 	room.referees.append(referee)
+	room.referee_of_run[int(setup.get("run", 0))] = referee
 	for id in ids:
-		room.referee_of[id] = referee
+		if id >= 0:
+			room.referee_of[id] = referee
+
+
+## A player takes a seat in a descent under way.
+func _room_joined(room: Room, run: int, seat: int, id: int, frame: int) -> void:
+	var referee: DungeonReferee = room.referee_of_run.get(run)
+	if referee == null:
+		return
+	var peer := room.link.peer_of(id)
+	var who := {"account": int(_account_of.get(int(peer), 0)) if peer != "" else 0, "slot": int(room.slots.get(id, -1))}
+	var remote = room.link.remotes.get(id)
+	referee.join(seat, id, who, frame, remote.code if remote else "")
+	room.referee_of[id] = referee
+
+
+func _room_join_cancelled(room: Room, run: int, id: int) -> void:
+	var referee: DungeonReferee = room.referee_of_run.get(run)
+	if referee:
+		referee.cancel_join(id)
+	room.referee_of.erase(id)
 
 
 func _room_relayed(room: Room, from: int, packet: String) -> void:

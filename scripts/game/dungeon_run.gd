@@ -31,6 +31,12 @@ var mode := ChestConfig.Difficulty.EASY
 var party: Array[Dictionary] = []
 ## A co-op descent of the Online room: its game and session (null alone).
 var online: OnlineDescent
+## An online descent has this many seats (chests) whoever is in them; 0 for
+## one per player.
+var seats := 0
+## The size of the party the dungeon was made for (how many monsters), when it
+## isn't the party now: a player who joins a run in progress.
+var made_for := 0
 
 
 func _init(dungeon: DungeonTheme, dungeon_level: int, dungeon_seed: int, members: Array[Dictionary],
@@ -72,7 +78,8 @@ static func average_level(members: Array[Dictionary]) -> int:
 
 ## The dungeon's map for this run.
 func make_map() -> DungeonMap:
-	return DungeonGenerator.generate(theme, level, seed_value, party.size(), monster_level)
+	return DungeonGenerator.generate(theme, level, seed_value, made_for if made_for > 0 else party.size(),
+		monster_level, seats)
 
 
 ## The highest level a monster (or a player) can have.

@@ -57,10 +57,11 @@ func _client_game(sheets: Array[CharacterSheet], boost := -1) -> DungeonGame:
 			sheet.level = 12
 			sheet.stats[0] = 40
 		members.append({"name": sheet.name, "level": sheet.level if i != boost else 1, "archetype": sheet.archetype})
-		presets.append(sheet.to_preset(CATALOG.presets, BASE))
+		presets.append(DungeonGame.player_stats(sheet.to_preset(CATALOG.presets, BASE)))
 	var run := DungeonRun.new(DungeonRun.THEMES[0], 1, 21, members, 1)
 	run.mode = ChestConfig.Difficulty.EASY
-	return DungeonGame.new(run, presets)
+	run.seats = DungeonRun.MAX_PARTY
+	return DungeonGame.new(run, presets, true)
 
 
 func _script(side: int, f: int) -> int:
@@ -75,7 +76,7 @@ func _script(side: int, f: int) -> int:
 func _play(referee: DungeonReferee, sheets: Array[CharacterSheet], boost: int, frames: int) -> void:
 	var sessions: Array[PartySession] = []
 	for s in 2:
-		sessions.append(PartySession.new(_client_game(sheets, boost if boost == s else -1), s, 2, 2, 8, 3))
+		sessions.append(PartySession.new(_client_game(sheets, boost if boost == s else -1), s, 4, 2, 8, 3, [true, true, false, false]))
 	for t in frames:
 		for s in 2:
 			sessions[s].update(_script(s, t))
@@ -157,6 +158,16 @@ func _initialize() -> void:
 	_check(_told.back()[1] == "CHEST|{}", "it opens once")
 	var held := _ask({"op": "vault_get", "token": ann.token})
 	_check(held.chest.pieces.size() > 0 or int(held.chest.gold) > 70, "its loot is in the account chest")
+
+	# A third player sits in a free seat: followed from their frame, flagged when
+	# their account has no character, and the join can be called off.
+	var third := _referee(accounts)
+	var code: String = sheets[0].to_code()
+	third.join(2, 7, {"account": 0, "slot": 0}, 60, code)
+	_check(third.valid and third.game._sits.get(60, {}).has(2), "a joiner is seated at their frame")
+	_check(third.cheating[2], "a joiner with no character in an account is followed, not paid")
+	third.cancel_join(7)
+	_check(not third.game._sits.get(60, {}).has(2), "a join called off takes the seat back")
 
 	for f in DirAccess.get_files_at(DIR):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/" + f))
