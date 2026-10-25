@@ -29,7 +29,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **The goblin bosses** (the warlord, the hexmaster and the bomb king are placeholders) and the **boss room's reward**. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** each boss is "built on its own" ([design/races.md](design/races.md)): what does each of the three do (size, attacks, a signature mechanic)? Recommended: start with one, the Warlord, and design it with the user.
-- [ ] **Showing coins in a dungeon's minimap**, **floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
+- [ ] **Floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon
 - [ ] **Co-op dungeons**: need a shared deterministic sim (the Online courtyard's replicas only cover the courtyard, see [design/online.md](design/online.md)). (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** Playing a dungeon
