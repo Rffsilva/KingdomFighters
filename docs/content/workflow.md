@@ -70,5 +70,5 @@ All tests must pass before committing.
 
 ## 10. Ship
 - Work on a new branch from the latest `main` (e.g. `content/<id>`), unless you're already on a branch made for this work. Commit, push, and open a PR that lists the content with its numbers.
-- **Merging to `main` deploys to GitHub Pages.** The user asked for continuous development (2026-10-12): merge once checks pass, unless they said to wait.
+- **Merging to `main` builds and tests the web game; it reaches GitHub Pages when `live` moves up to `main`.** The user asked for continuous development (2026-10-12): merge once checks pass, unless they said to wait.
 - In the final message to the user: what was added, the numbers, how to try it (Esc → Character), anything it needed beyond data, and the offer from step 7.

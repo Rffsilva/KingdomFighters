@@ -1,10 +1,12 @@
-# Builds the web version of the game and publishes it to GitHub Pages
-# on every push to main. Runs the sim tests first: a red test, no deploy.
+# Builds the web version of the game and tests it on every push to main, but
+# publishes it to GitHub Pages only from the `live` branch (the
+# deploy-new-development skill moves it up to main) or by hand, so a row of
+# merges doesn't queue a row of deploys. A red test, no deploy.
 name: Deploy web build
 
 on:
   push:
-    branches: [main]
+    branches: [main, live]
   workflow_dispatch:
 
 permissions:
@@ -12,11 +14,11 @@ permissions:
   pages: write
   id-token: write
 
-# One run at a time. A run in progress is never cancelled (a build takes about
-# 10 minutes); a newer push replaces only the run still waiting, so the latest
-# main always ends up deployed.
+# One run per branch at a time. A run in progress is never cancelled (a build
+# takes about 10 minutes); a newer push replaces only the run still waiting, and
+# a build of main never holds up a deploy of live.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -76,6 +78,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/live' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -5,7 +5,7 @@ description: Deploys everything merged on main to the live game server by moving
 
 # Deploy new development to live
 
-The game server on Fly.io (`kingdom-fighters-server`) deploys only from the **`live` branch**; merges to `main` just build and test it (`.github/workflows/deploy-server.yml`, [docs/design/server.md](../../../docs/design/server.md#hosting-on-flyio-2026-10-25)). Each deploy restarts the server and drops whoever is online, which is why it waits for Ricardo. This skill is his go-ahead: when he asks for it, do all the steps without asking again. "Master" means `main` in this repo. The web game updates from `main` by itself; nothing to do for it.
+The game server on Fly.io (`kingdom-fighters-server`) deploys only from the **`live` branch**; merges to `main` just build and test it (`.github/workflows/deploy-server.yml`, [docs/design/server.md](../../../docs/design/server.md#hosting-on-flyio-2026-10-25)). Each deploy restarts the server and drops whoever is online, which is why it waits for Ricardo. This skill is his go-ahead: when he asks for it, do all the steps without asking again. "Master" means `main` in this repo. The web game (`deploy-web.yml`) deploys from `live` too, so moving `live` publishes both; check the "Deploy web build" run for `live` as well as the server one.
 
 Use the GitHub tools (`mcp__github__*`); there is no `gh`. Git push works from the sandbox.
 
