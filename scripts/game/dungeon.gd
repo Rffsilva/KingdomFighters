@@ -64,6 +64,7 @@ var painter: DungeonPainter
 var bindings := InputBindings.new()
 var touch: TouchControls
 var menu: CourtyardMenu
+var xp_bar: XpBar
 var character: CharacterSheet
 var message := ""
 var message_ticks := 0
@@ -135,6 +136,8 @@ func _ready() -> void:
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(layer)
 	layer.add_child(reveal)
+	xp_bar = XpBar.new()
+	layer.add_child(xp_bar)
 	account = AccountStore.load_saved(account_path)
 	build()
 
@@ -199,6 +202,8 @@ func _physics_process(_delta: float) -> void:
 		sim.step([bindings.sim_input(state)] as Array[SimInput])
 		view.on_step(sim.events)
 	minimap.explore(_player_tile())
+	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
+			maxi(runner.xp_of(me) - xp_banked, 0))
 	_read_events(runner.events)
 	view.center_on(sim.fighters[_followed()].pos, CAMERA_FOLLOW)
 	if message_ticks > 0:

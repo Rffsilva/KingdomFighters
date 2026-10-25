@@ -22,6 +22,7 @@ func _init() -> void:
 	_test_suggested_monster_level()
 	_test_character_sheet()
 	_test_monster_level_sets_the_enemy_levels()
+	_test_xp_bar()
 	if _failures.is_empty():
 		print("test_xp: all passed")
 		quit(0)
@@ -153,3 +154,15 @@ func _test_monster_level_sets_the_enemy_levels() -> void:
 	var high := DungeonGenerator.generate(theme, 3, 7, 2, 20)
 	_check(low.rooms.size() == high.rooms.size() and low.spawns.size() == high.spawns.size(),
 		"the monster level doesn't change the layout or who appears")
+
+
+func _test_xp_bar() -> void:
+	var bar := XpBar.new()
+	var sheet := CharacterSheet.new()
+	sheet.xp = 100
+	bar.show_sheet(sheet, RULES, CONFIG)
+	_check(bar._level == 1 and bar._xp == 100 and bar._need == 300, "bar shows level, XP and need")
+	bar.show_sheet(sheet, RULES, CONFIG, 250)
+	_check(bar._level == 2 and bar._xp == 50 and bar._waiting == 1, "earned XP shows the next level waiting")
+	_check(bar._gain == 250, "a gain pops up")
+	bar.free()
