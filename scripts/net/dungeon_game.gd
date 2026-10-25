@@ -48,6 +48,7 @@ func _init(dungeon_run: DungeonRun, presets: Array[FighterStats], every_seat := 
 	config.arena_half_width = map.half_size_px().x
 	config.arena_half_height = map.half_size_px().y
 	sim = CombatSim.new(config, run.seed_value)
+	sim.cache_stats = true
 	var players: Array[int] = []
 	var seats := DungeonRun.MAX_PARTY if seat_mode else presets.size()
 	for i in seats:

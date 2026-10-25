@@ -33,19 +33,23 @@ var runner: DungeonRunner
 var look: DungeonLook
 ## The theme's set dressing (null when its look has none).
 var dressing: Dressing
+## Plain floor and walls: no set dressing and no tile outlines, for a co-op
+## descent where every millisecond goes to the fight.
+var low_detail := false
 var _walls: Array[Rect2i] = []
 var _tile_colors := PackedColorArray()
 
 
 func _init(dungeon: DungeonMap, art: ArtStyle, arena_view: ArenaView, game_sim: CombatSim,
-		theme_id := &"") -> void:
+		theme_id := &"", low := false) -> void:
+	low_detail = low
 	map = dungeon
 	look = LOOKS.look_of(theme_id)
 	style = art
 	view = arena_view
 	sim = game_sim
 	_walls = map.wall_rects()
-	if look and not look.props.is_empty():
+	if look and not look.props.is_empty() and not low_detail:
 		dressing = Dressing.new(map, look, style, view, _walls, WALL_HEIGHT)
 
 
@@ -110,7 +114,8 @@ func draw_floor(canvas: CanvasItem) -> void:
 			var top := at(Vector2(map.origin_px() + t * map.tile_size))
 			var rect := Rect2(top, Vector2(size, size * ArenaView.Y_SCALE))
 			canvas.draw_rect(rect, base)
-			canvas.draw_rect(rect, outline, false, 1.5)
+			if not low_detail:
+				canvas.draw_rect(rect, outline, false, 1.5)
 	if dressing:
 		var screen := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0)).grow(MARGIN)
 		dressing.draw_rugs(canvas, screen)

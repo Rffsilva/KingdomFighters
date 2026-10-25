@@ -33,9 +33,16 @@ var next_action_serial := 1
 ## Movesets held back for a unit type (see weapon_of): built from data alone,
 ## so not part of the saved state.
 var _restricted_cache := {}
-## A resting monster's full values (Health, Stamina, Mana, Barrier ×1000) by its
-## stats, found once: stats never change during a sim.
-var _full_cache := {}
+## What a fighter's stats work out to (full Health, Stamina, Mana, Barrier ×1000
+## and the regen numerators), by the stats object itself (never by its id: a
+## freed one's id can be given to another). Stats never change during a sim.
+var _derived_cache := {}
+## Whether stats are known not to change (a dungeon): then `_derived` keeps
+## its answers. The Training Room edits stats while it runs, so it recomputes.
+var cache_stats := false
+## Opponent lists by team, valid while the AI decides (see nearest_opponent).
+var _opponents_by_team := {}
+var _deciding := false
 ## The empty input a sleeping monster gets (never changed).
 var _idle := SimInput.new()
 
@@ -85,6 +92,8 @@ func step(inputs: Array[SimInput]) -> void:
 	for i in fighters.size():
 		if BossRules.is_boss(fighters[i]):
 			BossRules.step(self, i)
+	_opponents_by_team.clear()
+	_deciding = true
 	for i in fighters.size():
 		var input: SimInput
 		if fighters[i].stats.ai:
@@ -96,6 +105,7 @@ func step(inputs: Array[SimInput]) -> void:
 		else:
 			input = SimInput.new()
 		resolved.append(input)
+	_deciding = false
 	for i in fighters.size():
 		var f := fighters[i]
 		if f.dormant and f.status == FighterState.Status.FREE and f.hitstop_ticks == 0 and f.buffered == null:
@@ -1504,12 +1514,24 @@ func _is_resting(f: FighterState) -> bool:
 			or f.status_ticks > 0 or f.stagger_milli > 0 or f.buffer_ticks != 0
 			or f.barrier_delay_ticks != 0 or f.stats.infinite_super):
 		return false
-	var key := f.stats.get_instance_id()
-	if not _full_cache.has(key):
-		_full_cache[key] = [f.max_health() * 1000, f.max_stamina() * 1000, f.max_mana() * 1000, f.max_barrier() * 1000]
-	var full: Array = _full_cache[key]
-	return (f.health_milli >= full[0] and f.stamina_milli == full[1] and f.mana_milli == full[2]
-			and f.barrier_milli >= full[3])
+	var d := _derived(f)
+	return (f.health_milli >= d[0] and f.stamina_milli == d[1] and f.mana_milli == d[2]
+			and f.barrier_milli >= d[3])
+
+
+## [full Health, Stamina, Mana, Barrier (×1000), Health, Stamina and Mana
+## regen per second (×1000)] of `f`'s stats.
+func _derived(f: FighterState) -> Array:
+	var stats := f.stats
+	if not cache_stats or not _derived_cache.has(stats):
+		var made := [f.max_health() * 1000, f.max_stamina() * 1000, f.max_mana() * 1000,
+			f.max_barrier() * 1000, stats.health_regen_milli(rules),
+			rules.stamina_regen_milli_per_second(stats) + stats.armor_gem(GemData.Effect.ADD_STAMINA_REGEN),
+			rules.mana_regen_milli_per_second(stats) + stats.armor_gem(GemData.Effect.ADD_MANA_REGEN)]
+		if not cache_stats:
+			return made
+		_derived_cache[stats] = made
+	return _derived_cache[stats]
 
 
 func _advance_timers(f: FighterState, index: int) -> void:
@@ -1568,15 +1590,12 @@ func _advance_timers(f: FighterState, index: int) -> void:
 					if resume:
 						_resume_block(f, resume)
 
+	var d := _derived(f)
 	if regen_stamina:
-		f.stamina_milli = mini(f.max_stamina() * 1000,
-			f.stamina_milli + (rules.stamina_regen_milli_per_second(f.stats)
-				+ f.stats.armor_gem(GemData.Effect.ADD_STAMINA_REGEN)) / TICKS_PER_SECOND)
-	heal(f, f.stats.health_regen_milli(rules) / TICKS_PER_SECOND)
-	f.mana_milli = mini(f.max_mana() * 1000,
-		f.mana_milli + (rules.mana_regen_milli_per_second(f.stats)
-			+ f.stats.armor_gem(GemData.Effect.ADD_MANA_REGEN)) / TICKS_PER_SECOND)
-	_regen_barrier(f)
+		f.stamina_milli = mini(d[1], f.stamina_milli + d[5] / TICKS_PER_SECOND)
+	heal(f, d[4] / TICKS_PER_SECOND)
+	f.mana_milli = mini(d[2], f.mana_milli + d[6] / TICKS_PER_SECOND)
+	_regen_barrier(f, d[3])
 	if f.stats.infinite_stamina:
 		f.stamina_milli = f.max_stamina() * 1000
 	if f.stats.infinite_mana:
@@ -1592,8 +1611,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 
 ## The Barrier refills (from empty to full in barrier_refill_ticks) once no
 ## damage has been taken for barrier_delay_ticks, even during actions.
-func _regen_barrier(f: FighterState) -> void:
-	var cap := f.max_barrier() * 1000
+func _regen_barrier(f: FighterState, cap: int) -> void:
 	if f.barrier_delay_ticks > 0:
 		f.barrier_delay_ticks -= 1
 	elif f.barrier_milli < cap:
@@ -1775,6 +1793,24 @@ func _ai_input(i: int) -> SimInput:
 func nearest_opponent(i: int) -> int:
 	var nearest := -1
 	var best := 0
+	var team := fighters[i].stats.team
+	if _deciding and team != 0:
+		# Everyone decides from the same state, so the standing opponents of
+		# a team are listed once (in fighter order, so ties break the same way).
+		if not _opponents_by_team.has(team):
+			var list: Array[int] = []
+			for j in fighters.size():
+				if fighters[j].status != FighterState.Status.KO and fighters[j].stats.team != team:
+					list.append(j)
+			_opponents_by_team[team] = list
+		var me := fighters[i].pos
+		for j in _opponents_by_team[team]:
+			var d := fighters[j].pos - me
+			var dist_sq := d.x * d.x + d.y * d.y
+			if nearest == -1 or dist_sq < best:
+				nearest = j
+				best = dist_sq
+		return nearest
 	for j in fighters.size():
 		if j == i or fighters[j].status == FighterState.Status.KO or not hostile(fighters[i], fighters[j]):
 			continue
