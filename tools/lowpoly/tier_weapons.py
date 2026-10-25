@@ -278,18 +278,18 @@ def hierophant_scourge_head():
 
 
 def pontiff_sunlash():
-    """A white-gold grip with a sun orb at the pommel."""
+    """A white-gold grip with a small solid sun at the pommel."""
     m = shaft(1, -14, 2.4, WHITE_GOLD)
-    m += shaft(2, -1, 3.2, GOLD, 8) + shaft(-13, -16.5, 3.0, GOLD, 8)
-    m += sphere((0, 0, 3.0), 3.4, 6, 3, SUNFIRE, glow=True)
-    m += _sun((0, 0, -7.5), 4.2, SUNFIRE, rays=6, thick=1.0, glow=True)
+    m += shaft(-13, -16.5, 3.0, GOLD, 8)
+    m += _sunball((0, 0, 3.0), 2.6, 2.4, SUNFIRE, STAR, n=10)
+    m += shaft(-5, -7, 3.0, GOLD, 8) + shaft(-9, -10, 3.0, GOLD, 8)
     return m
 
 
 def pontiff_sunlash_head():
-    """A blazing sun disc where the lash ends."""
-    m = _sun((0, 0, 0), 11, SUNFIRE, rays=10, thick=1.4, glow=True)
-    m += lit(sphere((0, 1.4, 0), 4.6, 6, 3, STAR))
+    """A blazing solid sun with a gold ring where the lash ends."""
+    m = _sunball((0, 0, 0), 5.5, 7.0, SUNFIRE, STAR, n=16)
+    m += _ring3((0, 0, 0), 9.5, "y", GOLD, 1.0)
     return m
 
 
@@ -355,19 +355,35 @@ def solar_disc_sceptre():
     return m
 
 
+def _ring3(center, r, axis, color, thick=1.1, n=13):
+    """A tube ring around a point, in the x-z plane (axis "y") or the y-z plane (axis "x")."""
+    pts = []
+    for t in np.linspace(0, 2 * math.pi, n):
+        a, b = r * math.cos(t), r * math.sin(t)
+        pts.append((center[0] + (a if axis == "y" else 0), center[1] + (b if axis == "x" else 0), center[2] + (b if axis == "y" else a)))
+    return tube(pts, [thick] * n, 4, color)
+
+
+def _sunball(center, r, spike, color, core, n=18):
+    """A solid sun: a glowing core ringed by spikes in every direction."""
+    m = lit(sphere(center, r, 6, 4, core))
+    m += spikes_on_ball(center, r, spike, color, n=n, base=r * 0.32)
+    return m
+
+
 def sun_pontiff_sceptre():
-    """A white-gold sceptre crowned by an armillary sun: long rays, a tilted
-    ring and flame tongues."""
+    """A white-gold sceptre crowned by a solid sun held in a gold armillary
+    of two crossed rings."""
     L = 105
-    m = shaft(1, -L + 22, 2.2, WHITE_GOLD)
+    m = shaft(1, -L + 24, 2.2, WHITE_GOLD)
     m += bands([-8, -38, -68], 3.0, GOLD, 2.4)
-    c = -L + 13
-    m += _sun((0, -1.0, c), 19.0, SUNFIRE, rays=12, thick=1.0, glow=True)
-    m += lit(sphere((0, 1.0, c), 6.2, 6, 4, STAR))
-    m += tube([(13 * math.cos(t), 13 * math.sin(t) * 0.5, c + 13 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)],
-              [1.1] * 13, 4, GOLD)
-    for k in range(3):
-        m += lit(cone((-5 + k * 5, 0, c - 14), (-6 + k * 6, 0, c - 24 + abs(k - 1) * 4), 2.2, 3, SUNFIRE, squash=0.5))
+    m += shaft(-L + 24, -L + 30, 3.8, GOLD, 8)
+    c = (0, 0, -L + 11)
+    m += _sunball(c, 7.5, 9.0, SUNFIRE, STAR, n=22)
+    m += _ring3(c, 15.5, "y", GOLD, 1.3) + _ring3(c, 15.5, "x", GOLD, 1.3)
+    for side in (-1, 1):
+        m += cone((side * 15.5, 0, c[2]), (side * 19, 0, c[2]), 2.0, 4, GOLD)
+    m += cone((0, 0, c[2] + 15.5), (0, 0, c[2] + 20), 2.0, 4, GOLD)
     return m
 
 
