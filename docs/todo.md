@@ -128,10 +128,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Celestial Jeweler: gauge for the odds and shorter text** (built 2026-10-25, item icons leftovers): an odds gauge (`OddsGauge`) with the failure's outcome as a mark, jewel icons with counts and -/+ buttons, one short line each.
 - [x] **Item icons, stage 4: archetypes and the rest** (built 2026-10-25): archetype tiles on the creator's page, badges on the Kingdom slots and in the Gatekeeper's party, the main menu emblems, the Glossary's status icons.
 - [x] **Gatekeeper: icons for the dungeon and its monsters** (built 2026-10-25, item icons leftovers): a theme emblem and an icon per monster rank (`art/icons/menu/`, `ItemIcons.dungeon_texture` / `rank_texture`).
-- [ ] **Celestial Jeweler sounds**: the Gemsmith's actions have sounds now, but a gear level upgrade is silent: a try that works, one that fails (stays or goes back) and a piece destroyed by Chaos could each have one (`gem_upgrade`, `gem_upgrade_fail`, `gem_destroyed` in `tools/audio/sfx_lib.py`, played by `celestial_jeweler.gd`). (added 2026-10-25, item icons thread; design: [design/audio.md](design/audio.md))
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **Celestial Jeweler: a tighter panel from +10**: with the odds gauge, the failure line and the three extra-jewel rows, the right column scrolls at +10 and above, so the -/+ rows and the Upgrade button are below the fold. A smaller piece header or the extras in one row would fit. (added 2026-10-25, item icons thread; design: [design/item-icons.md](design/item-icons.md))
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Celestial Jeweler sounds** (built 2026-10-25): `gem_upgrade`, `gem_upgrade_fail` and `gem_destroyed`, played by the Celestial Jeweler.
+- [x] **Celestial Jeweler: a tighter panel from +10** (built 2026-10-25): the extra jewels are one row of three (icon, -, +) and the piece header is smaller, so the Upgrade button shows at +10 to +12.
 - [ ] **An icon for every new dungeon theme and monster rank**: the Gatekeeper shows an emblem per theme (`art/icons/menu/dungeon_<theme id>.png`) and an icon per rank (`rank_<rank>.png`); `tests/test_item_icons.gd` fails for a theme or rank without one, so each new theme (caves, flooded ruins, frozen keep) needs its emblem in `tools/lowpoly/menu_glyphs.py`. (added 2026-10-25, item icons thread; the themes are in the Dungeons section)
   **Status:** blocked · **Size:** S · **Waiting for:** The other themes
 

@@ -99,14 +99,14 @@ func _upgrade_detail() -> void:
 		return
 	var piece = selected
 	_piece_header(piece, "At +%d it is worth %d%% of what it gives at +0." % [piece.gear_level,
-		JEWELS.level_percent(piece.gear_level)])
+		JEWELS.level_percent(piece.gear_level)], 64)
 	var kind := forge.next_jewel(piece)
 	if kind < 0:
 		_small(_detail, "It is at the top gear level.")
 		return
 	var odds := forge.chance(piece, extras)
 	var next_jewel := ItemIcon.new()
-	next_jewel.custom_minimum_size = Vector2(44, 44)
+	next_jewel.custom_minimum_size = Vector2(36, 36)
 	next_jewel.set_jewel(kind)
 	var cost := HBoxContainer.new()
 	cost.add_theme_constant_override("separation", 8)
@@ -123,24 +123,24 @@ func _upgrade_detail() -> void:
 	if odds < 100:
 		_small(_detail, "On a failure %s." % failure_text(piece))
 	if JEWELS.takes_extras(piece.gear_level):
-		_small(_detail, "Add jewels to raise the chance, up to %d%%:" % JEWELS.max_success_percent)
+		_small(_detail, "Add jewels, up to %d%%: %s" % [JEWELS.max_success_percent, ", ".join(range(JEWEL_NAMES.size()).map(
+			func(k): return "%s +%d%%" % [JEWEL_NAMES[k].trim_prefix("Jewel of "), JEWELS.extra_jewel_percent[k]]))])
+		var extra_row := HBoxContainer.new()
+		extra_row.add_theme_constant_override("separation", 14)
+		_detail.add_child(extra_row)
 		for k in JEWEL_NAMES.size():
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 8)
-			_detail.add_child(row)
+			var group := HBoxContainer.new()
+			group.add_theme_constant_override("separation", 4)
+			extra_row.add_child(group)
 			var jewel := ItemIcon.new()
-			jewel.custom_minimum_size = Vector2(44, 44)
+			jewel.custom_minimum_size = Vector2(40, 40)
 			jewel.set_jewel(k)
 			jewel.set_count(extras[k])
-			row.add_child(jewel)
-			var label := Label.new()
-			label.text = "+%d%% each" % JEWELS.extra_jewel_percent[k]
-			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			row.add_child(label)
-			var less := _button(row, "  -  ", func(): add_extra(k, -1))
+			jewel.tooltip_text = "%s: +%d%% each" % [JEWEL_NAMES[k], JEWELS.extra_jewel_percent[k]]
+			group.add_child(jewel)
+			var less := _button(group, " - ", func(): add_extra(k, -1))
 			less.disabled = extras[k] == 0
-			var more := _button(row, "  +  ", func(): add_extra(k, 1))
+			var more := _button(group, " + ", func(): add_extra(k, 1))
 			var with_more := extras.duplicate()
 			with_more[k] += 1
 			more.disabled = forge.can_upgrade(piece, with_more) != GearUpgrade.Result.OK \

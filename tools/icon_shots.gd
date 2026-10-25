@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|drops|pickers|card> out.png [archetype=barbarian] [stats=30]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<gear level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab;
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -246,7 +246,10 @@ func _process(_delta: float) -> bool:
 		if tab == GemSmith.Tab.GEAR:
 			_smith._select(_smith.pieces()[0])
 		if _mode == "smith_upgrade":
-			_smith._select(_smith.all_pieces()[int(_args.get("piece", "1"))])
+			var picked = _smith.all_pieces()[int(_args.get("piece", "1"))]
+			if _args.has("level"):
+				picked.gear_level = int(_args["level"])
+			_smith._select(picked)
 	if _frames == 4 and _screen and _mode == "pickers":
 		_screen._draft = _screen.roster.slots[0]
 		match _args.get("page", "weapons"):
