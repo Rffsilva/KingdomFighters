@@ -482,7 +482,7 @@ func _build_name() -> void:
 	_name_edit.custom_minimum_size = Vector2(0, 52)
 	_name_edit.select_all_on_focus = true
 	_name_edit.text_submitted.connect(func(_t): finish())
-	_name_edit.gui_input.connect(func(event: InputEvent): name_input(_name_edit, event))
+	TextPrompt.attach(_name_edit, "Name your character")
 	_options.add_child(_name_edit)
 	var summary := HBoxContainer.new()
 	summary.add_theme_constant_override("separation", 12)
@@ -495,22 +495,6 @@ func _build_name() -> void:
 	_options.remove_child(words)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	summary.add_child(words)
-
-
-## On a phone Godot's own text field doesn't bring up the keyboard in the
-## browser, so a tap asks for the name with the browser's own prompt (like
-## Online Versus's room code). Only a tap does: a real mouse click and the
-## keyboard type into the field as usual.
-static func name_input(edit: LineEdit, event: InputEvent) -> void:
-	var tapped: bool = event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT \
-			and event.device == InputEvent.DEVICE_ID_EMULATION
-	if not tapped or not OS.has_feature("web"):
-		return
-	edit.accept_event()
-	var typed: Variant = JavaScriptBridge.eval("window.prompt('Name your character', %s)" % JSON.stringify(edit.text), true)
-	if typed is String:
-		edit.text = typed.strip_edges().left(edit.max_length)
 
 
 static func archetype_text(a: ArchetypeData) -> String:

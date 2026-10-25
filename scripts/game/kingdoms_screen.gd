@@ -259,7 +259,7 @@ func _field(key: String, placeholder: String, secret := false, text := "") -> Li
 	e.max_length = 120
 	e.custom_minimum_size = Vector2(320, 44)
 	e.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	e.gui_input.connect(_on_field_input.bind(e))
+	TextPrompt.attach(e, placeholder)
 	_column.add_child(e)
 	_fields[key] = e
 	return e
@@ -267,19 +267,6 @@ func _field(key: String, placeholder: String, secret := false, text := "") -> Li
 
 func _value(key: String) -> String:
 	return _fields[key].text.strip_edges() if _fields.has(key) else ""
-
-
-## On a phone Godot's own text field doesn't reliably bring up the keyboard in
-## the browser, so a tap asks with the browser's own prompt.
-func _on_field_input(event: InputEvent, edit: LineEdit) -> void:
-	var tapped: bool = (event is InputEventScreenTouch and event.pressed) \
-			or (event is InputEventMouseButton and event.pressed and DisplayServer.is_touchscreen_available())
-	if not tapped or not OS.has_feature("web") or not DisplayServer.is_touchscreen_available():
-		return
-	edit.accept_event()
-	var typed: Variant = JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify(edit.placeholder_text), JSON.stringify(edit.text)], true)
-	if typed is String:
-		edit.text = typed
 
 
 func _sign_in_page() -> void:
@@ -502,6 +489,7 @@ func _list_page(kingdoms: Array) -> void:
 	_name_edit.custom_minimum_size = Vector2(320, 44)
 	_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_edit.text_submitted.connect(func(_t): _create())
+	TextPrompt.attach(_name_edit, _name_edit.placeholder_text)
 	_column.add_child(_name_edit)
 	_button("Create a Kingdom", _create)
 	_field("code", "Invite code of a Kingdom").text_submitted.connect(func(_t): _join_typed())
