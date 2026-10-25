@@ -21,6 +21,12 @@ const TrainingMenu := preload("res://scripts/game/training_menu.gd")
 const RACES: Array[RaceData] = [preload("res://data/races/human.tres"), preload("res://data/races/goblin.tres")]
 const UNITS: Array[UnitData] = [null, preload("res://data/units/grunt.tres"),
 	preload("res://data/units/champion.tres"), preload("res://data/units/elite.tres")]
+enum DropMode { OFF, BY_UNIT, MINI_BOSS }
+const DROP_NAMES := ["Off", "By unit", "Mini-boss"]
+## A mini-boss dummy's drops: coins, each coin's worth, and potions.
+const MINI_BOSS_COINS := 10
+const MINI_BOSS_COIN_VALUE := 8
+const MINI_BOSS_POTIONS := 2
 const UNIT_NAMES := ["Fighter", "Grunt", "Champion", "Elite"]
 
 ## Standing still, attacking on a fixed interval (defense practice), or the
@@ -42,6 +48,9 @@ var dummy_rank := FighterStats.Rank.NORMAL
 ## Indexes into RACES and UNITS.
 var dummy_race := 0
 var dummy_unit := 0
+## What the dummy drops when it dies (DROP_NAMES): nothing, what its unit type
+## drops, or a mini-boss's burst of coins and potions.
+var dummy_drops := DropMode.OFF
 var infinite_stamina := false
 var infinite_mana := false
 ## The Super gauge: empty or full at the start of each round (both
@@ -105,7 +114,11 @@ func _ready() -> void:
 func reset() -> void:
 	# A new seed each match: the AI plays differently, but the match itself
 	# stays deterministic.
-	sim = CombatSim.new(CONFIG, randi())
+	var config := CONFIG
+	if dummy_drops == DropMode.OFF:
+		config = CONFIG.duplicate()
+		config.loot = null
+	sim = CombatSim.new(config, randi())
 	var player: FighterStats = PLAYER.duplicate()
 	apply_loadout(player)
 	sim.add_fighter(player, Vector2i(-120, 0), 0)
@@ -113,6 +126,10 @@ func reset() -> void:
 		RACES[dummy_race], UNITS[dummy_unit])
 	if dummy_type != DummyType.FULL_AI:
 		opponent.ai_attack_interval = INTERVAL_TICKS if dummy_type == DummyType.INTERVAL else 0
+	if dummy_drops == DropMode.MINI_BOSS:
+		opponent.drop_coins = MINI_BOSS_COINS
+		opponent.coin_value = MINI_BOSS_COIN_VALUE
+		opponent.drop_potions = MINI_BOSS_POTIONS
 	sim.add_fighter(opponent, Vector2i(80, 0), 4)
 	apply_options()
 	fill_super_gauges()

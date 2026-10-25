@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/sim/sim_config.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/weapons/fists/fists.tres" id="2_fists"]
 [ext_resource type="Resource" path="res://data/actions/weapon_swap.tres" id="3_swap"]
+[ext_resource type="Resource" path="res://data/loot_config.tres" id="4_loot"]
 
 [resource]
 script = ExtResource("1_script")
@@ -21,3 +22,4 @@ super_gain_milli_per_damage = 242
 super_taken_milli_per_damage = 121
 arena_half_width = 560
 arena_half_height = 400
+loot = ExtResource("4_loot")

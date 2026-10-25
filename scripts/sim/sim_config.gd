@@ -58,3 +58,5 @@ extends Resource
 ## can't walk, dash or be knocked through them (e.g. the castle courtyard's
 ## walls and fences). Projectiles fly over them.
 @export var walls: Array[Rect2i] = []
+## Potions and gold on the floor (docs/design/loot-drops.md). Empty = nothing drops.
+@export var loot: LootConfig

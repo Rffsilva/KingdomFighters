@@ -13,6 +13,10 @@ var config: SimConfig
 var rules: StatRules
 var fighters: Array[FighterState] = []
 var projectiles: Array[ProjectileState] = []
+## Potions and gold coins on the floor (see LootConfig).
+var pickups: Array[PickupState] = []
+## The gold the party has taken so far: one pool for everybody.
+var gold := 0
 ## Ticks a projectile that has nobody left to hit stays where it is before it
 ## disappears, so a point-blank shot is still seen.
 const PROJECTILE_LINGER_TICKS := 5
@@ -97,6 +101,7 @@ func step(inputs: Array[SimInput]) -> void:
 	_separate_fighters()
 	for f in fighters:
 		_clamp_to_arena(f)
+	_advance_pickups()
 	tick += 1
 
 
@@ -819,6 +824,7 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if t.health_milli > 0 or t.status == FighterState.Status.KO:
 		return
 	events.append({"type": "ko", "target": index})
+	_drop_loot(t)
 	if t.stats.refill_on_ko:
 		t.health_milli = t.max_health() * 1000
 		t.barrier_milli = t.max_barrier() * 1000
@@ -831,6 +837,105 @@ func _check_ko(t: FighterState, index: int) -> void:
 		t.status = FighterState.Status.KO
 		t.status_effect = null
 		t.status_ticks = 0
+
+
+## What `t` leaves on the floor when it dies: a mini-boss's burst of gold
+## coins, and potions (the ones its stats always drop, and one more by the
+## chance of its unit type).
+func _drop_loot(t: FighterState) -> void:
+	var loot := config.loot
+	if loot == null:
+		return
+	var potions := t.stats.drop_potions
+	if t.stats.unit and t.stats.unit.potion_drop_percent > 0 and roll_percent() < t.stats.unit.potion_drop_percent:
+		potions += 1
+	for k in potions:
+		var kind := PickupState.Kind.HEALTH_POTION if roll_percent() < loot.health_potion_percent \
+			else PickupState.Kind.MANA_POTION
+		_add_pickup(kind, t.pos, 0, loot.potion_scatter_px, loot.potion_ready_ticks, loot.potion_life_ticks)
+		events.append({"type": "drop", "kind": &"potion", "pos": t.pos})
+	if t.stats.drop_coins > 0:
+		for k in t.stats.drop_coins:
+			_add_pickup(PickupState.Kind.GOLD, t.pos, t.stats.coin_value, loot.coin_scatter_px, loot.coin_ready_ticks, 0)
+		events.append({"type": "drop", "kind": &"gold", "pos": t.pos, "coins": t.stats.drop_coins})
+
+
+## Puts a pickup at a random spot within `scatter_px` of `from`, inside the
+## arena. With more potions than the floor holds, the oldest one goes.
+func _add_pickup(kind: PickupState.Kind, from: Vector2i, value: int, scatter_px: int, ready: int, life: int) -> void:
+	var p := PickupState.new()
+	p.kind = kind
+	p.origin = from
+	var offset := Vector2i(roll_range(-scatter_px, scatter_px), roll_range(-scatter_px, scatter_px)) * UNITS_PER_PX
+	p.pos = Vector2i(
+		clampi(from.x + offset.x, -config.arena_half_width * UNITS_PER_PX, config.arena_half_width * UNITS_PER_PX),
+		clampi(from.y + offset.y, -config.arena_half_height * UNITS_PER_PX, config.arena_half_height * UNITS_PER_PX))
+	p.value = value
+	p.ready = ready
+	p.life = life
+	if kind != PickupState.Kind.GOLD:
+		var potions: Array[int] = []
+		for i in pickups.size():
+			if pickups[i].kind != PickupState.Kind.GOLD:
+				potions.append(i)
+		if potions.size() >= config.loot.max_floor_potions:
+			pickups.remove_at(potions[0])
+	pickups.append(p)
+
+
+## Pickups age, disappear when their time is up, and go to the first fighter
+## that walks over one and can use it: gold anyone takes, a potion only
+## whoever isn't full of what it restores.
+func _advance_pickups() -> void:
+	if pickups.is_empty():
+		return
+	var radius := config.loot.pickup_radius_px
+	var kept: Array[PickupState] = []
+	for p in pickups:
+		p.age += 1
+		if p.life > 0 and p.age >= p.life:
+			continue
+		if p.age >= p.ready and _taken(p, radius):
+			continue
+		kept.append(p)
+	pickups = kept
+
+
+## Whether a fighter took `p` (and what it gave them).
+func _taken(p: PickupState, radius: int) -> bool:
+	for i in fighters.size():
+		var f := fighters[i]
+		if not _collects(f):
+			continue
+		var d := (p.pos - f.pos) / UNITS_PER_PX
+		var reach := radius + f.stats.radius()
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		match p.kind:
+			PickupState.Kind.GOLD:
+				gold += p.value
+				events.append({"type": "pickup", "kind": &"gold", "target": i, "amount": p.value})
+				return true
+			PickupState.Kind.HEALTH_POTION:
+				var healed := heal(f, f.max_health() * 1000 * config.loot.health_restore_percent / 100)
+				if healed > 0:
+					events.append({"type": "pickup", "kind": &"health", "target": i, "amount": healed / 1000})
+					return true
+			PickupState.Kind.MANA_POTION:
+				var room := f.max_mana() * 1000 - f.mana_milli
+				var gained := clampi(f.max_mana() * 1000 * config.loot.mana_restore_percent / 100, 0, maxi(room, 0))
+				if gained > 0:
+					f.mana_milli += gained
+					events.append({"type": "pickup", "kind": &"mana", "target": i, "amount": gained / 1000})
+					return true
+	return false
+
+
+## Fighters that walk over pickups: not the computer-controlled ones (soldiers
+## don't drink potions), not a KO, not a copy of someone on another screen.
+func _collects(f: FighterState) -> bool:
+	return f.stats.ai == null and f.stats.ai_attack_interval == 0 and not f.stats.replica \
+		and f.status != FighterState.Status.KO
 
 
 ## Puts status effect `s` on `t`, replacing its current one. Shorter on
@@ -1431,6 +1536,10 @@ func snapshot() -> String:
 		parts.append(f.snapshot())
 	for p in projectiles:
 		parts.append(p.snapshot())
+	if gold > 0 or not pickups.is_empty():
+		parts.append("G%d" % gold)
+		for p in pickups:
+			parts.append(p.snapshot())
 	return "\n".join(parts)
 
 
@@ -1443,8 +1552,11 @@ func save_state() -> Dictionary:
 	var projectile_states: Array[Dictionary] = []
 	for p in projectiles:
 		projectile_states.append(StateUtil.read(p))
+	var pickup_states: Array[Dictionary] = []
+	for p in pickups:
+		pickup_states.append(StateUtil.read(p))
 	return {"tick": tick, "rng_state": rng_state, "next_action_serial": next_action_serial,
-		"fighters": fighter_states, "projectiles": projectile_states}
+		"fighters": fighter_states, "projectiles": projectile_states, "pickups": pickup_states, "gold": gold}
 
 
 ## Goes back to a state from save_state() of this sim (same fighters).
@@ -1459,4 +1571,10 @@ func load_state(state: Dictionary) -> void:
 		var p := ProjectileState.new()
 		StateUtil.write(p, saved)
 		projectiles.append(p)
+	pickups.clear()
+	for saved in state.pickups:
+		var p := PickupState.new()
+		StateUtil.write(p, saved)
+		pickups.append(p)
+	gold = state.gold
 	events.clear()

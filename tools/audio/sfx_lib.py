@@ -586,6 +586,15 @@ def gold_drop():
     return s.finish(out, 0.7)
 
 
+def potion_pickup():
+    """Picking up a potion: a cork pop, then two soft rising glugs."""
+    glug1 = triangle(glide(note("E4"), note("A4"), 0.09, 0.7)) * decay(0.09, 0.05)
+    glug2 = triangle(glide(note("A4"), note("E5"), 0.12, 0.7)) * decay(0.12, 0.07)
+    pop = burst(0.03, 6000, 2500, 0.01) * 0.3
+    out = mix(pop, (glug1 * 0.7, 0.03), (glug2 * 0.7, 0.13))
+    return s.finish(out, 0.6)
+
+
 # --- The registry ------------------------------------------------------
 
 def recipes():
@@ -632,6 +641,7 @@ def recipes():
             r["%s_%s" % (kind, race)] = lambda rc=race, k=kind: voice(rc, k)
     r["gold_pickup"] = gold_pickup
     r["gold_drop"] = gold_drop
+    r["potion_pickup"] = potion_pickup
     r["dot_tick"] = dot_tick
     r["stagger"] = stagger
     r["ko"] = ko

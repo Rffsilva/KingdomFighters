@@ -204,6 +204,10 @@ func _build_training_tab() -> Control:
 		func(i):
 			room.dummy_unit = i
 			room.reset())
+	_add_choice(grid, "Dummy drops", TrainingRoom.DROP_NAMES, room.dummy_drops,
+		func(i):
+			room.dummy_drops = i
+			room.reset())
 	_add_choice(grid, "Dummy rank (no unit)", RANKS, room.dummy_rank,
 		func(i):
 			room.dummy_rank = i
