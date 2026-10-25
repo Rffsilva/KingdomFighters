@@ -33,6 +33,7 @@ func _init() -> void:
 	_test_armor_scaling()
 	_test_untiered_armor_stays_flat()
 	_test_archetypes_start_in_tier_1()
+	_test_tomes_turn_with_the_fighter()
 	_finish.call_deferred()
 
 
@@ -248,6 +249,23 @@ func _test_untiered_armor_stays_flat() -> void:
 	s.strength = 90
 	_check(piece.tier == 0 and piece.scaling == 0 and s.total_defense() == piece.defense,
 		"a generic piece's defense stays flat")
+
+
+## Every tome (a book that turns with the fighter, the rig's books with
+## "turns") has its art for each drawn facing, so it turns with the Scholar
+## on every tier.
+func _test_tomes_turn_with_the_fighter() -> void:
+	var rig: SpriteRig = load("res://art/human/rig.tres")
+	var tomes := 0
+	for w in CATALOG.weapons:
+		var entry: Dictionary = rig.books.get(w.family_id(), {})
+		if not entry.get("turns", false):
+			continue
+		tomes += 1
+		for dir in ["S", "SE", "E", "NE", "N"]:
+			var path := "%s/%s/weapon_%s.png" % [rig.weapon_folder, w.id, dir]
+			_check(ResourceLoader.exists(path), "%s has its %s art" % [w.id, dir])
+	_check(tomes >= 4, "the 4 tier tomes turn (found %d)" % tomes)
 
 
 ## A new character of any archetype starts in its tier 1 gear, meets its

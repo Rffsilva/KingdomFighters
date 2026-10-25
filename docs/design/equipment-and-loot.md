@@ -556,16 +556,16 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 | 1 (6) | **Apprentice** | Grey patched wool, a slumped hat, birch wand and staff, a cracked crystal | Birch Wand 23 / 64, Cracked Crystal 23 / 64, Birch Staff 17 / 69 | 270 Barrier, weight 9 |
 | 2 (30) | **Arcane** | Violet robe and pointed hat | Wand 23 / 100, Catalyst 23 / 100, Staff 17 / 100 | 338 Barrier, weight 12 |
 | 3 (60) | **Archmage** | Midnight blue, gold stars up the hat, rune bands floating round the robe, caged crystals | Archmage's Wand 23 / 126, Caged Crystal 23 / 126, Archmage's Staff 17 / 123 | 418 Barrier, weight 15 |
-| 4 (90) | **Starweaver** | A night sky of constellations, crystal shards orbiting the shoulders, a staff with a tiny sun | Starweaver Wand 23 / 151, Starheart Catalyst 23 / 151, Sunspire Staff 17 / 145 | 513 Barrier, weight 18 |
+| 4 (90) | **Starweaver** | A tall cosmic-violet hat with a gold-rimmed brim, a gold armillary ring and a crescent moon at its tip, a star-strewn night-sky cape, an open coat over a silver robe, crescent pauldrons, bell sleeves; a staff with a tiny sun | Starweaver Wand 23 / 151, Starheart Catalyst 23 / 151, Sunspire Staff 17 / 145 | 513 Barrier, weight 18 |
 
 **Cleric** (Spirit)
 
 | Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
 |---|---|---|---|---|
-| 1 (6) | **Acolyte** | Plain linen hood and robe, rope belt, a wooden ankh | Rope Scourge 10 / 46, Wooden Ankh 10 / 82, Acolyte's Staff 20 / 69 | 80 Health, +4.8 regen/s, weight 15 |
-| 2 (30) | **Dawn Vestments** | The Dawn vestments: ivory, a crimson stole, the mitre | Penitent's Lash 10 / 80, Sunward Seal 10 / 120, Sceptre of the Last Rite 20 / 100 | 100 Health, +6 regen/s, weight 19 |
-| 3 (60) | **Hierophant** | A striped nemes, a broad gold and lapis collar, a kilt, a solar disc sceptre | Hierophant's Scourge 10 / 104, Hierophant's Seal 10 / 148, Solar Disc Sceptre 20 / 123 | 124 Health, +7.44 regen/s, weight 25 |
-| 4 (90) | **Sun Pontiff** | A tall gold mitre with a burning halo, sun rays on the cloth, a blazing ankh | Pontiff's Sunlash 10 / 126, Blazing Ankh 10 / 175, Sun Pontiff's Sceptre 20 / 145 | 152 Health, +9.12 regen/s, weight 30 |
+| 1 (6) | **Acolyte** | An undyed wool hood and capelet, a knee-length tunic, a rope belt and a wooden sun on a cord, wrapped shins; a wooden ankh | Rope Scourge 10 / 46, Wooden Ankh 10 / 82, Acolyte's Staff 20 / 69 | 80 Health, +4.8 regen/s, weight 15 |
+| 2 (30) | **Dawn Vestments** | The Dawn vestments: a crimson saturno (a round priest's hat), an ivory cassock under a crimson shoulder cape, a gold sun on a chain | Penitent's Lash 10 / 80, Sunward Seal 10 / 120, Sceptre of the Last Rite 20 / 100 | 100 Health, +6 regen/s, weight 19 |
+| 3 (60) | **Hierophant** | A tall gold-banded mitre with lapis lappets, a white alb under a lapis cope with gold orphreys and a shield on the back; a solar disc sceptre | Hierophant's Scourge 10 / 104, Hierophant's Seal 10 / 148, Solar Disc Sceptre 20 / 123 | 124 Health, +7.44 regen/s, weight 25 |
+| 4 (90) | **Sun Pontiff** | A white veil under a crown of gold rays before a blazing sun disc, a collar of gold rays over the shoulders, a gold breastplate and crimson stole; a blazing ankh | Pontiff's Sunlash 10 / 126, Blazing Ankh 10 / 175, Sun Pontiff's Sceptre 20 / 145 | 152 Health, +9.12 regen/s, weight 30 |
 
 **Ranger** (Prec)
 
@@ -583,7 +583,7 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 | 1 (3) | **Squire** | A kettle hat over a padded coif, a quilted gambeson, mail chausses | Squire's Flail 14 / 29, Squire's Morning Star 10 / 34 | 10 defense, 30 Health, +4 regen/s, weight 20 |
 | 2 (15) | **Templar** | Templar great helm, tabard with the red cross | Censer Flail 14 / 60, Dawnbreaker 10 / 60 | 13 defense, 38 Health, +5 regen/s, weight 26 |
 | 3 (30) | **Lionheart** | Gilded plate and a lion's mane round the helm, crimson tabard | Lionheart Censer 14 / 81, Lionheart Morning Star 10 / 78 | 16 defense, 46 Health, +6.2 regen/s, weight 33 |
-| 4 (45) | **Seraph** | White and gold plate, wings on the helm, a burning halo, feathered pauldrons, a falling-star morning star | Seraph's Censer 14 / 99, Falling Star 10 / 94 | 19 defense, 57 Health, +7.6 regen/s, weight 40 |
+| 4 (45) | **Seraph** | White and gold plate, a feathered wing on each side of the helm, a burning halo, feathered pauldrons, a falling-star morning star | Seraph's Censer 14 / 99, Falling Star 10 / 94 | 19 defense, 57 Health, +7.6 regen/s, weight 40 |
 
 **Gladiator** (Str / Prec)
 
@@ -598,19 +598,19 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 
 | Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
 |---|---|---|---|---|
-| 1 (3) | **Novice** | Grey wraps and a headband | Novice's Wraps 19 / 29, Novice's Scythe 17 / 34 | 10% Glancing, 24 Health, +1.6 regen/s, weight 6 |
-| 2 (15) | **Pilgrim** | The Pilgrim's saffron robe and headwrap | Dawnfist Wraps 19 / 60, Windreaper 17 / 60 | 12% Glancing, 30 Health, +2 regen/s, weight 8 |
-| 3 (30) | **Iron Lotus** | A lotus-pink robe, a lotus on the brow, iron forearms | Iron Lotus Fists 19 / 81, Lotus Blade 17 / 78 | 16% Glancing, 37 Health, +2.48 regen/s, weight 10 |
-| 4 (45) | **Ascended** | White and gold, a halo, prayer beads floating round the shoulders, a mandala of light, wraps of light | Wraps of Light 19 / 99, Ascended Reaper 17 / 94 | 19% Glancing, 46 Health, +3.04 regen/s, weight 12 |
+| 1 (3) | **Novice** | A sleeveless hemp gi with bare arms, a rope belt, a cloth headband, wrapped shins and straw sandals | Novice's Wraps 19 / 29, Novice's Scythe 17 / 34 | 10% Glancing, 24 Health, +1.6 regen/s, weight 6 |
+| 2 (15) | **Pilgrim** | A wide straw kasa hat, the saffron robe draped over a maroon under-robe, a mala of big wooden beads | Dawnfist Wraps 19 / 60, Windreaper 17 / 60 | 12% Glancing, 30 Health, +2 regen/s, weight 8 |
+| 3 (30) | **Iron Lotus** | Lacquered iron lamellar laced in lotus pink, lotus-petal shoulders, a sash with long tails, an iron lotus crown on a shaven head, iron bracers | Iron Lotus Fists 19 / 81, Lotus Blade 17 / 78 | 16% Glancing, 37 Health, +2.48 regen/s, weight 10 |
+| 4 (45) | **Ascended** | White silk trimmed in gold, a third eye on a gold diadem, a ring of light above the head, a silk ribbon floating behind the shoulders, a wheel of light behind the back, beads of light; wraps of light | Wraps of Light 19 / 99, Ascended Reaper 17 / 94 | 19% Glancing, 46 Health, +3.04 regen/s, weight 12 |
 
 **Scholar** (Int / Spirit)
 
 | Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
 |---|---|---|---|---|
-| 1 (3) | **Scribe** | A soft cap with a quill, an ink-stained smock, a plain ledger | Scribe's Scroll 11 / 29, Scribe's Ledger 13 / 34 | 56 Barrier, 24 Health, +1.6 regen/s, weight 7 |
-| 2 (15) | **Runescribe** | The Runescribe's ink-blue cowl and robe | Litany Scroll 11 / 60, Codex of Ages 13 / 60 | 70 Barrier, 30 Health, +2 regen/s, weight 9 |
-| 3 (30) | **Loremaster** | Burgundy, spectacles, wax seals, a chained book at the hip | Loremaster's Scroll 11 / 81, Chained Codex 13 / 78 | 87 Barrier, 37 Health, +2.48 regen/s, weight 12 |
-| 4 (45) | **Archivist** | Deep teal, glowing script, pages orbiting the robe, a lectern tome | Scroll of Ages 11 / 99, Lectern Tome 13 / 94 | 106 Barrier, 46 Health, +3.04 regen/s, weight 14 |
+| 1 (3) | **Scribe** | A green eyeshade and round spectacles, a quill over the ear, an ink-stained leather apron with a pocket of quills, a scroll case on the back; a plain ledger | Scribe's Scroll 11 / 29, Scribe's Ledger 13 / 34 | 56 Barrier, 24 Health, +1.6 regen/s, weight 7 |
+| 2 (15) | **Runescribe** | An academic cap with a gold tassel, an ink-blue gown open over a wine waistcoat, the academic hood down the back, bell sleeves | Litany Scroll 11 / 60, Codex of Ages 13 / 60 | 70 Barrier, 30 Health, +2 regen/s, weight 9 |
+| 3 (30) | **Loremaster** | A burgundy chaperon, spectacles, a long houppelande with a fur collar and hem, a gold chain of office, wax seals, a book on the girdle | Loremaster's Scroll 11 / 81, Chained Codex 13 / 78 | 87 Barrier, 37 Health, +2.48 regen/s, weight 12 |
+| 4 (45) | **Archivist** | A deep teal cowl under two turning rings of glowing glyphs, glowing script down the robe, open books on the shoulders, pages orbiting, a chained book; a lectern tome | Scroll of Ages 11 / 99, Lectern Tome 13 / 94 | 106 Barrier, 46 Health, +3.04 regen/s, weight 14 |
 
 **Druid** (Str / Int)
 

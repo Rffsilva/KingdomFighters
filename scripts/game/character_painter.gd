@@ -63,6 +63,10 @@ var _leg_color_cache := {}
 ## The hand holding the butt of a two-handed weapon in the fighter being
 ## drawn: the main hand, or the off hand when it is nearer the camera.
 var _lead := RIGHT
+## The facing art direction and mirror of the fighter being drawn (books
+## that turn with the fighter pick their art by it).
+var _dir := "S"
+var _mirror := 1.0
 
 
 func _init(sprite_rig: SpriteRig) -> void:
@@ -84,6 +88,8 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var facing: int = posed.facing
 	var dir: String = DIRECTIONS[facing][0]
 	var mirror := -1.0 if DIRECTIONS[facing][1] else 1.0
+	_dir = dir
+	_mirror = mirror
 	var s := f.stats
 	var look: Appearance = s.appearance as Appearance if s.appearance is Appearance else DEFAULT_LOOK
 	var race_look := RACE_LOOKS.look_of(s.race)
@@ -153,12 +159,21 @@ func _two_hand_book(f: FighterState) -> WeaponData:
 
 ## A book held in both hands: upright, between the hands.
 func _draw_tome(canvas: CanvasItem, book: WeaponData, arms: Array, tint: Color) -> void:
-	var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, book.id])
+	var hands: Vector2 = (arms[0].shoulder + arms[0].reach + arms[1].shoulder + arms[1].reach) * 0.5
+	_draw_book(canvas, book, hands, tint)
+
+
+## A book (the rig's books) upright at `at`. One that turns with the fighter
+## has art for each facing (weapon_<dir>.png), mirrored like the body.
+func _draw_book(canvas: CanvasItem, book: WeaponData, at: Vector2, tint: Color) -> void:
+	var entry: Dictionary = rig.books[book.family_id()]
+	var turns: bool = entry.get("turns", false)
+	var tex := _texture("%s/%s/weapon%s.png" % [rig.weapon_folder, book.id, "_" + _dir if turns else ""])
 	if tex == null:
 		return
-	var hands: Vector2 = (arms[0].shoulder + arms[0].reach + arms[1].shoulder + arms[1].reach) * 0.5
-	var anchor: Vector2 = rig.books[book.family_id()].get("anchor", Vector2(0.5, 0.5))
-	canvas.draw_set_transform(hands, 0.0, Vector2(rig.art_scale, rig.art_scale))
+	var anchor: Vector2 = entry.get("anchor", Vector2(0.5, 0.5))
+	var flip := _mirror if turns else 1.0
+	canvas.draw_set_transform(at, 0.0, Vector2(rig.art_scale * flip, rig.art_scale))
 	canvas.draw_texture(tex, -tex.get_size() * anchor, tint)
 
 
@@ -769,11 +784,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 	# A held weapon goes under the arm, so the mitten hand closes over its grip.
 	if weapon and rig.books.has(weapon.family_id()):
 		# A book: upright, held in the hand like a book, not swung.
-		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
-		if tex:
-			var anchor: Vector2 = rig.books[weapon.family_id()].get("anchor", Vector2(0.5, 0.5))
-			canvas.draw_set_transform(origin + reach, 0.0, Vector2(rig.art_scale, rig.art_scale))
-			canvas.draw_texture(tex, -tex.get_size() * anchor, tint)
+		_draw_book(canvas, weapon, origin + reach, tint)
 	elif weapon and not weapon.is_shield and not weapon.family_id() in rig.off_hand_held:
 		var tex := _texture("%s/%s/weapon.png" % [rig.weapon_folder, weapon.id])
 		if tex:
