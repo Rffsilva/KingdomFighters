@@ -1,7 +1,9 @@
 # Builds the web version of the game and tests it on every push to main, but
 # publishes it to GitHub Pages only from the `live` branch (the
 # deploy-new-development skill moves it up to main) or by hand, so a row of
-# merges doesn't queue a row of deploys. A red test, no deploy.
+# merges doesn't queue a row of deploys. A red test, no deploy. The tests run in
+# 4 parallel shards beside the export; `live` skips them, since the same commit
+# already passed them on main.
 name: Deploy web build
 
 on:
@@ -25,45 +27,38 @@ env:
   GODOT_VERSION: 4.7.1
 
 jobs:
+  test:
+    # The same commit already passed on main, so a deploy of live skips them.
+    if: github.ref != 'refs/heads/live'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-godot
+
+      - name: Run the tests (shard ${{ matrix.shard }} of 4)
+        run: |
+          fail=0
+          i=0
+          for t in tests/test_*.gd; do
+            if [ $((i % 4)) -eq ${{ matrix.shard }} ]; then
+              echo "== $t"
+              ~/godot/godot --headless --path . --script "res://$t" || { echo "FAILED: $t"; fail=1; }
+            fi
+            i=$((i + 1))
+          done
+          exit $fail
+
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - name: Cache Godot
-        id: cache-godot
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/godot
-            ~/.local/share/godot/export_templates
-          key: godot-${{ env.GODOT_VERSION }}-web
-
-      - name: Install Godot and the web export templates
-        if: steps.cache-godot.outputs.cache-hit != 'true'
-        run: |
-          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
-          mkdir -p ~/godot
-          curl -sSfL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
-          # The full template archive is ~1.3 GB; keep only the web templates.
-          curl -sSfL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
-          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-          mkdir -p "$dest"
-          unzip -j -q templates.tpz templates/version.txt \
-            templates/web_nothreads_release.zip templates/web_nothreads_debug.zip -d "$dest"
-          rm godot.zip templates.tpz
-
-      - name: Import the project
-        run: ~/godot/godot --headless --path . --import
-
-      - name: Run the tests
-        run: |
-          for t in tests/test_*.gd; do
-            echo "== $t"
-            ~/godot/godot --headless --path . --script "res://$t"
-          done
+      - uses: ./.github/actions/setup-godot
 
       - name: Export for the web
         run: |
@@ -77,8 +72,12 @@ jobs:
           path: build/web
 
   deploy:
-    needs: build
-    if: github.ref == 'refs/heads/live' || github.event_name == 'workflow_dispatch'
+    needs: [test, build]
+    # Tests skipped (live) or green; the build green; only live or a manual run publishes.
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success'
+      && (needs.test.result == 'success' || needs.test.result == 'skipped')
+      && (github.ref == 'refs/heads/live' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
