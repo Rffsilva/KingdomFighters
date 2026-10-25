@@ -58,5 +58,13 @@ extends Resource
 ## can't walk, dash or be knocked through them (e.g. the castle courtyard's
 ## walls and fences). Projectiles fly over them.
 @export var walls: Array[Rect2i] = []
+## Co-op dungeons (docs/design/dungeons.md): a fallen player whose
+## FighterStats.tombstone is set lies as a tombstone that a teammate's hits
+## break (one hit counts once per attack), bringing the player back with
+## `revive_health_percent` of their Health and `revive_grace_ticks` of
+## invulnerability. Proposed numbers.
+@export var tombstone_hits := 5
+@export var revive_health_percent := 30
+@export var revive_grace_ticks := 120
 ## Potions and gold on the floor (docs/design/loot-drops.md). Empty = nothing drops.
 @export var loot: LootConfig

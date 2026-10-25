@@ -106,6 +106,9 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export_group("Prototype")
 ## Refill health when it reaches 0, instead of dying.
 @export var refill_on_ko := true
+## A defeat leaves a tombstone that the fighter's team can break to bring them
+## back (co-op dungeons, SimConfig.tombstone_hits).
+@export var tombstone := false
 ## Training options: Stamina or Mana always full.
 @export var infinite_stamina := false
 @export var infinite_mana := false

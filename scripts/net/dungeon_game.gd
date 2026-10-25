@@ -20,7 +20,8 @@ var runner: DungeonRunner
 
 ## `presets`: each player's fighter, in party order (they stand at the map's
 ## start tiles in that order). A fallen character stays down: the run is
-## over for it.
+## over for it, unless a teammate breaks its tombstone (a party of two or
+## more; alone, a fall ends the run).
 func _init(dungeon_run: DungeonRun, presets: Array[FighterStats]) -> void:
 	run = dungeon_run
 	map = run.make_map()
@@ -32,6 +33,7 @@ func _init(dungeon_run: DungeonRun, presets: Array[FighterStats]) -> void:
 	var players: Array[int] = []
 	for i in presets.size():
 		presets[i].refill_on_ko = false
+		presets[i].tombstone = presets.size() > 1
 		players.append(sim.add_fighter(presets[i], map.tile_to_px(map.start_tiles[i % map.start_tiles.size()]), 2))
 	runner = DungeonRunner.new(map, run.theme, sim, players)
 	runner.mode = run.mode

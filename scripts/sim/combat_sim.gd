@@ -727,11 +727,12 @@ func _resolve_hits() -> void:
 			if j == i or f.connected_with.has(j):
 				continue
 			var t := fighters[j]
-			if (t.stats.replica or (t.status == FighterState.Status.KO and not t.is_bones()) or not hostile(f, t)
+			if (t.stats.replica or t.lies_dead() or not can_strike(f, t)
 					or not hitbox_contains(f, t)):
 				continue
 			# A pile of bones is broken by any hit: no defense, no damage.
-			if t.is_bones():
+			# A tombstone takes the same hits from its own team.
+			if t.is_bones() or t.is_tombstone():
 				f.connected_with.append(j)
 				results.append({"type": "bones", "attacker": i, "target": j})
 				continue
@@ -770,10 +771,10 @@ func _resolve_hits() -> void:
 					p.cooldown = maxi(p.cooldown, p.action.projectile.hit_interval)
 				else:
 					p.ignored.append(j)
-			if (j == p.owner or p.cooldown > 0 or (t.status == FighterState.Status.KO and not t.is_bones())
-					or t.stats.replica or not hostile(shooter, t) or p.ignored.has(j) or not projectile_touches(p, t)):
+			if (j == p.owner or p.cooldown > 0 or t.lies_dead()
+					or t.stats.replica or not can_strike(shooter, t) or p.ignored.has(j) or not projectile_touches(p, t)):
 				continue
-			if t.is_bones():
+			if t.is_bones() or t.is_tombstone():
 				if not p.struck.has(j):
 					p.struck.append(j)
 				p.hits_left -= 1
@@ -931,14 +932,14 @@ func _burst_bombs(results: Array[Dictionary]) -> void:
 			"action": p.action.id})
 		for j in fighters.size():
 			var t := fighters[j]
-			if (j == p.owner or (t.status == FighterState.Status.KO and not t.is_bones()) or t.stats.replica
-					or not hostile(shooter, t)):
+			if (j == p.owner or t.lies_dead() or t.stats.replica
+					or not can_strike(shooter, t)):
 				continue
 			var d := t.pos - p.pos
 			var reach := (data.burst_radius + t.stats.radius()) * UNITS_PER_PX
 			if d.x * d.x + d.y * d.y > reach * reach:
 				continue
-			if t.is_bones():
+			if t.is_bones() or t.is_tombstone():
 				results.append({"type": "bones", "attacker": p.owner, "target": j})
 			elif t.is_invulnerable():
 				events.append({"type": "evade", "attacker": p.owner, "target": j})
@@ -994,12 +995,18 @@ func _check_ko(t: FighterState, index: int) -> void:
 		t.status = FighterState.Status.KO
 		t.status_effect = null
 		t.status_ticks = 0
+		if t.stats.tombstone:
+			t.tombstone_hits_left = config.tombstone_hits
+			events.append({"type": "tombstone", "target": index, "pos": t.pos})
 
 
 ## A hit on the pile of bones `t` (fighter `index`) breaks it: the fighter is
 ## defeated for good and leaves its loot (the Training Room refills it, as it
 ## does for any defeat).
 func _break_bones(t: FighterState, index: int, attacker: int) -> void:
+	if t.is_tombstone():
+		_hit_tombstone(t, index, attacker)
+		return
 	if not t.is_bones():
 		return
 	# A big pile (a boss's) takes several hits.
@@ -1014,6 +1021,20 @@ func _break_bones(t: FighterState, index: int, attacker: int) -> void:
 	if t.stats.refill_on_ko:
 		t.bones_falls = 0
 		_stand_up(t, t.max_health() * 1000)
+
+
+## A teammate's hit on the tombstone of `t` (fighter `index`): the last one
+## breaks it and brings the player back where they fell, with a share of their
+## Health (SimConfig.revive_health_percent) and a moment of invulnerability.
+func _hit_tombstone(t: FighterState, index: int, attacker: int) -> void:
+	t.tombstone_hits_left -= 1
+	if t.tombstone_hits_left > 0:
+		events.append({"type": "tombstone_hit", "attacker": attacker, "target": index, "pos": t.pos,
+			"left": t.tombstone_hits_left})
+		return
+	_stand_up(t, t.max_health() * 10 * config.revive_health_percent)
+	t.parry_immunity_ticks = config.revive_grace_ticks
+	events.append({"type": "revive", "attacker": attacker, "target": index, "pos": t.pos})
 
 
 ## `t` gets up from its pile of bones after revive_ticks: with a share of its
@@ -1371,8 +1392,8 @@ func _projectile_has_targets(p: ProjectileState) -> bool:
 	var ahead := Facing.VECTORS[p.facing]
 	for j in fighters.size():
 		var t := fighters[j]
-		if (j == p.owner or (t.status == FighterState.Status.KO and not t.is_bones()) or t.stats.replica
-				or not hostile(fighters[p.owner], t)):
+		if (j == p.owner or t.lies_dead() or t.stats.replica
+				or not can_strike(fighters[p.owner], t)):
 			continue
 		if not p.ignored.has(j):
 			return true
@@ -1726,6 +1747,14 @@ func nearest_opponent(i: int) -> int:
 ## (FighterStats.team 1 or more). Team 0 is everyone against everyone.
 static func hostile(a: FighterState, b: FighterState) -> bool:
 	return a.stats.team == 0 or a.stats.team != b.stats.team
+
+
+## Whether `a`'s attacks can hit `b`: an opponent, or (a tombstone) a
+## teammate who has fallen.
+static func can_strike(a: FighterState, b: FighterState) -> bool:
+	if b.is_tombstone():
+		return a != b and a.stats.team != 0 and a.stats.team == b.stats.team
+	return hostile(a, b)
 
 
 ## Distance between two fighters' body edges, in pixels. An attack reaches
