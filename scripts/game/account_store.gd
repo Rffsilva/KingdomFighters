@@ -25,15 +25,34 @@ static func save(chest: AccountChest, path := SAVE_PATH) -> void:
 
 
 static func to_dict(chest: AccountChest) -> Dictionary:
-	var pieces := []
-	for p in chest.pieces:
-		pieces.append({"path": GearInstance.source_of(p.item), "rarity": p.rarity, "archetype": String(p.archetype),
+	return {"pieces": _pieces_to_array(chest.pieces), "kingdom": _pieces_to_array(chest.kingdom),
+		"jewels": chest.jewels.duplicate(), "gems": chest.gems.duplicate(), "gold": chest.gold}
+
+
+static func _pieces_to_array(list: Array[LootItem]) -> Array:
+	var out := []
+	for p in list:
+		out.append({"path": GearInstance.source_of(p.item), "rarity": p.rarity, "archetype": String(p.archetype),
 			"gems": p.gems.duplicate(), "level": p.gear_level})
-	return {"pieces": pieces, "jewels": chest.jewels.duplicate(), "gems": chest.gems.duplicate(), "gold": chest.gold}
+	return out
 
 
 static func from_dict(d: Dictionary, chest: AccountChest) -> void:
-	for e in d.get("pieces", []):
+	_pieces_from_array(d.get("pieces", []), chest.pieces)
+	# Saves from before the kingdom chest have no "kingdom" key: it starts empty.
+	_pieces_from_array(d.get("kingdom", []), chest.kingdom)
+	var jewels: Array = d.get("jewels", [])
+	for i in mini(jewels.size(), chest.jewels.size()):
+		chest.jewels[i] = maxi(int(jewels[i]), 0)
+	var gems: Array = d.get("gems", [])
+	chest.gems.clear()
+	for v in gems:
+		chest.gems.append(maxi(int(v), 0))
+	chest.gold = maxi(int(d.get("gold", 0)), 0)
+
+
+static func _pieces_from_array(list: Array, into: Array[LootItem]) -> void:
+	for e in list:
 		if not e is Dictionary:
 			continue
 		var item := CharacterSheet._load(str(e.get("path", "")))
@@ -43,12 +62,4 @@ static func from_dict(d: Dictionary, chest: AccountChest) -> void:
 		var loot := LootItem.new(GearInstance.base_of(item), rarity, StringName(str(e.get("archetype", ""))))
 		loot.gems = GearInstance.valid_gems(item, rarity, e.get("gems", []))
 		loot.gear_level = clampi(int(e.get("level", 0)), 0, GearLevels.TABLE.max_level)
-		chest.pieces.append(loot)
-	var jewels: Array = d.get("jewels", [])
-	for i in mini(jewels.size(), chest.jewels.size()):
-		chest.jewels[i] = maxi(int(jewels[i]), 0)
-	var gems: Array = d.get("gems", [])
-	chest.gems.clear()
-	for v in gems:
-		chest.gems.append(maxi(int(v), 0))
-	chest.gold = maxi(int(d.get("gold", 0)), 0)
+		into.append(loot)

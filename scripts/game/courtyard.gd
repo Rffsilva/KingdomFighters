@@ -29,6 +29,7 @@ const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
 const Jeweler := preload("res://scripts/game/celestial_jeweler.gd")
+const KingdomChest := preload("res://scripts/game/kingdom_chest.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
 const ARENA := "res://scenes/arena.tscn"
@@ -65,6 +66,7 @@ var roster: CharacterRoster
 var chest: GearChest
 var smith: GemSmith
 var jeweler: Jeweler
+var kingdom_chest: KingdomChest
 var gate: DungeonGate
 var menu: CourtyardMenu
 ## What the top left calls the courtyard (the gate hall has its own name).
@@ -123,6 +125,11 @@ func _ready() -> void:
 	jeweler.account_path = account_path
 	jeweler.closed.connect(_on_jeweler_closed)
 	layer.add_child(jeweler)
+	kingdom_chest = KingdomChest.new()
+	kingdom_chest.process_mode = Node.PROCESS_MODE_ALWAYS
+	kingdom_chest.account_path = account_path
+	kingdom_chest.closed.connect(_on_kingdom_chest_closed)
+	layer.add_child(kingdom_chest)
 	gate = DungeonGate.new()
 	gate.process_mode = Node.PROCESS_MODE_ALWAYS
 	gate.closed.connect(_on_gate_closed)
@@ -172,6 +179,8 @@ static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
 			start = LAYOUT.spawn_gemsmith
 		&"jeweler":
 			start = LAYOUT.spawn_jeweler
+		&"kingdom_chest":
+			start = LAYOUT.spawn_kingdom_chest
 		&"hall":
 			start = LAYOUT.hall_arrival
 		&"door":
@@ -223,7 +232,7 @@ func _physics_process(_delta: float) -> void:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
 		use_spot(spot.id)
-		if chest.visible or smith.visible or jeweler.visible or gate.visible:
+		if chest.visible or smith.visible or jeweler.visible or kingdom_chest.visible or gate.visible:
 			return
 	step_world(filter_input(bindings.sim_input(state), in_pen))
 	view.on_step(sim.events)
@@ -242,7 +251,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return chest.visible or smith.visible or jeweler.visible or gate.visible or menu.is_open()
+	return chest.visible or smith.visible or jeweler.visible or kingdom_chest.visible or gate.visible or menu.is_open()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -309,6 +318,11 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			jeweler.open(roster, CharactersScreen.courtyard_slot)
+		&"kingdom_chest":
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			kingdom_chest.open(roster, CharactersScreen.courtyard_slot)
 
 
 func _open_gate() -> void:
@@ -352,6 +366,17 @@ func _on_jeweler_closed() -> void:
 	touch.visible = touch.wants_visible()
 	character = jeweler.sheet
 	start(&"jeweler")
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## Back from the kingdom chest: the character wears what is left of its gear
+## (a worn piece can be put away there).
+func _on_kingdom_chest_closed() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	character = kingdom_chest.sheet
+	start(&"kingdom_chest")
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
@@ -454,6 +479,8 @@ func _spot_text(id: StringName) -> String:
 			return "Visit the Gemsmith"
 		&"jeweler":
 			return "Visit the Celestial Jeweler"
+		&"kingdom_chest":
+			return "Open the kingdom chest"
 		&"duel0", &"duel1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":

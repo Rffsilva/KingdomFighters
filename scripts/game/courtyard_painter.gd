@@ -20,6 +20,7 @@ const WELL_HEIGHT := 26.0
 const WELL_ROOF_HEIGHT := 78.0
 const CHEST_HEIGHT := 30.0
 const CHEST_LID := 10.0
+const KINGDOM_CHEST_HEIGHT := 44.0
 const GEMSMITH_SCALE := 1.35
 const JEWELER_SCALE := 1.35
 ## How far the Celestial Jeweler's jewel floats up and down, and how fast.
@@ -222,6 +223,7 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.keep_wall.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_keep})
 	out.append({"y": layout.well.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_well})
 	out.append({"y": layout.chest.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_chest})
+	out.append({"y": layout.kingdom_chest.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_kingdom_chest})
 	# The Gemsmith stands behind the counter, so is drawn first.
 	out.append({"y": (layout.gemsmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith})
 	out.append({"y": layout.gemsmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith_counter})
@@ -535,26 +537,40 @@ func _draw_well(canvas: CanvasItem) -> void:
 ## The gear chest: wood, iron bands and a golden lock, glowing while the
 ## character stands at it.
 func _draw_chest(canvas: CanvasItem) -> void:
-	var r := Rect2(layout.chest)
-	_block(canvas, r, CHEST_HEIGHT, style.wood_light, style.wood)
+	_draw_chest_box(canvas, layout.chest, &"chest", CHEST_HEIGHT, style.wood_light, style.wood, style.iron, style.grace)
+
+
+## The kingdom chest: a taller chest of dark wood with pale bands, three of
+## them, and a silver lock, glowing while the character stands at it.
+func _draw_kingdom_chest(canvas: CanvasItem) -> void:
+	_draw_chest_box(canvas, layout.kingdom_chest, &"kingdom_chest", KINGDOM_CHEST_HEIGHT, style.wood.lightened(0.05),
+		style.wood_dark, style.bone.darkened(0.2), style.bone, [0.15, 0.5, 0.85])
+
+
+## A chest of `height` on `r`: the lid's seam, bands at `band_at` (a fraction
+## of the width) and the lock.
+func _draw_chest_box(canvas: CanvasItem, rect: Rect2i, id: StringName, height: float, top: Color, side: Color,
+		band: Color, lock_color: Color, band_at := [0.2, 0.8]) -> void:
+	var r := Rect2(rect)
+	_block(canvas, r, height, top, side)
 	var front_left := at(Vector2(r.position.x, r.end.y))
 	var front_right := at(r.end)
 	var w := front_right.x - front_left.x
-	# The lid's seam, iron bands and lock.
-	var seam := front_left.y - CHEST_HEIGHT + CHEST_LID
+	# The lid's seam, bands and lock.
+	var seam := front_left.y - height + CHEST_LID
 	canvas.draw_line(Vector2(front_left.x, seam), Vector2(front_right.x, seam), style.ink, 2.0)
-	for k in [0.2, 0.8]:
+	for k in band_at:
 		var x: float = front_left.x + w * k
-		canvas.draw_line(Vector2(x, front_left.y), Vector2(x, front_left.y - CHEST_HEIGHT), style.iron, 5.0)
-		var back := at(Vector2(r.position.x + r.size.x * k, r.position.y)) - Vector2(0, CHEST_HEIGHT)
-		canvas.draw_line(Vector2(x, front_left.y - CHEST_HEIGHT), back, style.iron, 5.0)
+		canvas.draw_line(Vector2(x, front_left.y), Vector2(x, front_left.y - height), band, 5.0)
+		var back := at(Vector2(r.position.x + r.size.x * k, r.position.y)) - Vector2(0, height)
+		canvas.draw_line(Vector2(x, front_left.y - height), back, band, 5.0)
 	var lock := Vector2(front_left.x + w / 2, seam + 2)
 	_poly(canvas, PackedVector2Array([lock + Vector2(-6, -4), lock + Vector2(6, -4), lock + Vector2(6, 8),
-		lock + Vector2(-6, 8)]), style.grace, 1.5)
-	if highlight == &"chest":
-		var outline := PackedVector2Array([front_left, front_right, front_right - Vector2(0, CHEST_HEIGHT),
-			at(r.end - Vector2(0, r.size.y)) - Vector2(0, CHEST_HEIGHT),
-			at(r.position) - Vector2(0, CHEST_HEIGHT), front_left - Vector2(0, CHEST_HEIGHT), front_left])
+		lock + Vector2(-6, 8)]), lock_color, 1.5)
+	if highlight == id:
+		var outline := PackedVector2Array([front_left, front_right, front_right - Vector2(0, height),
+			at(r.end - Vector2(0, r.size.y)) - Vector2(0, height),
+			at(r.position) - Vector2(0, height), front_left - Vector2(0, height), front_left])
 		canvas.draw_polyline(outline, style.grace, 2.5)
 
 
