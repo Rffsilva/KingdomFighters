@@ -28,6 +28,8 @@ var level := 1
 var monster_level := 1
 var mode := ChestConfig.Difficulty.EASY
 var level_changed := false
+## Play today's seed (the same dungeon for everyone that day) instead of a fresh one.
+var daily := false
 var party: Array[Dictionary] = []
 var can_start := true
 var why_not := ""
@@ -43,6 +45,7 @@ var _start: Button
 var _theme_buttons: Array[Button] = []
 var _level_buttons: Array[Button] = []
 var _mode_buttons: Array[Button] = []
+var _daily_button: Button
 
 
 func _ready() -> void:
@@ -101,6 +104,7 @@ func _ready() -> void:
 			func(): pick_mode(m))
 		b.disabled = not open
 		_mode_buttons.append(b)
+	_daily_button = _choice(modes, "Today's seed", func(): pick_daily(not daily))
 	left.add_child(_heading("Monster level"))
 	var stepper := HBoxContainer.new()
 	stepper.add_theme_constant_override("separation", 6)
@@ -226,6 +230,12 @@ func pick_mode(m: int) -> void:
 		_refresh(false)
 
 
+## Plays today's seed (the same dungeon for everyone) or a fresh one.
+func pick_daily(on: bool) -> void:
+	daily = on
+	_refresh(false)
+
+
 func pick_level(number: int) -> void:
 	level = number
 	_refresh(false)
@@ -254,7 +264,7 @@ func _on_start() -> void:
 	var members: Array[Dictionary] = []
 	for m in party:
 		members.append(m)
-	var run := DungeonRun.new(theme_picked(), level, DungeonRun.random_seed(), members, monster_level)
+	var run := DungeonRun.new(theme_picked(), level, DungeonRun.todays_seed() if daily else DungeonRun.random_seed(), members, monster_level)
 	run.mode = mode
 	visible = false
 	descend.emit(run)
@@ -331,6 +341,8 @@ func _refresh(focus := true) -> void:
 	_title.text = "The Gatekeeper"
 	for t in _theme_buttons.size():
 		_theme_buttons[t].button_pressed = t == theme_index
+	_daily_button.button_pressed = daily
+	_daily_button.text = "Today's seed: %d" % DungeonRun.todays_seed() if daily else "Today's seed"
 	for m in _mode_buttons.size():
 		_mode_buttons[m].button_pressed = m == mode
 	for l in _level_buttons.size():

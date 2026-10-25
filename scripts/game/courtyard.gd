@@ -416,6 +416,9 @@ func _draw_overlay() -> void:
 			STYLE.grace)
 		_overlay.draw_string(_font, Vector2(24, 64), "Level %d   %s" % [character.level, place],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
+		if place == HALL_PLACE:
+			_overlay.draw_string(_font, Vector2(24, 88), staging_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+				STYLE.grace_pale)
 		_overlay.draw_string(_font, Vector2(24, 700),
 			"Walk: %s / stick    Use: %s    Menu: Esc / %s" % [
 				_move_names(), _use_names(), Gamepads.button_name(JOY_BUTTON_START)],
@@ -428,6 +431,11 @@ func _draw_overlay() -> void:
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
 		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)
+
+
+## "In the staging area: 2 of 4": who goes down with the Gatekeeper.
+func staging_text() -> String:
+	return "In the staging area: %d of %d" % [staging_party().size(), DungeonRun.MAX_PARTY]
 
 
 func _spot_text(id: StringName) -> String:

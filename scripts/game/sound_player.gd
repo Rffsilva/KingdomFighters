@@ -24,6 +24,8 @@ const TRACKS := {
 	&"courtyard": "Courtyard: the castle, solo and online",
 	&"battle": "Battle: Versus and Online Versus fights",
 	&"training": "Training: the Training Room and the Tutorial",
+	&"crypt": "Crypt: a run in the Crypt",
+	&"graveyard": "Graveyard: a run in the Graveyard",
 }
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"

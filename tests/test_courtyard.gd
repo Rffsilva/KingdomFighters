@@ -311,6 +311,7 @@ func _test_scene() -> void:
 	_check(LAYOUT.in_hall(yard.feet()) and yard.feet() == LAYOUT.hall_arrival, "the Dungeon door's stairs lead down to the gate hall")
 	yard._physics_process(1.0 / 60.0)
 	_check(yard.place == "Gate hall", "the hall has its own name")
+	_check(yard.staging_text() == "In the staging area: 1 of %d" % DungeonRun.MAX_PARTY, "the hall counts who is in the staging area")
 	yard.use_spot(&"gatekeeper")
 	_check(yard.gate.visible and paused and yard.gate.party.size() == 1 and yard.gate.party[0].name == "Ivo"
 		and yard.gate.monster_level == 4, "the Gatekeeper opens his menu with the party, monsters at its level")

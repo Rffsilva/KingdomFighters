@@ -514,6 +514,14 @@ func _test_gate_menu() -> void:
 	_check(gate.monster_level == 8, "the party's level brings the suggestion back")
 	gate.pick_monster_level(99)
 	_check(gate.monster_level == DungeonRun.max_level(), "the monsters' level stops at the top")
+	gate.pick_daily(true)
+	var dailies: Array = []
+	gate.descend.connect(func(r): dailies.append(r))
+	gate._on_start()
+	_check(dailies.size() == 1 and dailies[0].seed_value == DungeonRun.todays_seed(), "today's seed starts the daily dungeon")
+	_check(DungeonRun.daily_seed(20000) == DungeonRun.daily_seed(20000) and DungeonRun.daily_seed(20000) != DungeonRun.daily_seed(20001)
+		and DungeonRun.daily_seed(20000) >= 1 and DungeonRun.daily_seed(20000) <= 999999, "a day's seed is stable, differs by day and stays in range")
+	gate.pick_daily(false)
 	gate.pick_mode(ChestConfig.Difficulty.HARDCORE)
 	_check(gate.mode == ChestConfig.Difficulty.EASY, "only Easy can be picked for now")
 	_check(not gate._mode_buttons[0].disabled and gate._mode_buttons[1].disabled and gate._mode_buttons[2].disabled,

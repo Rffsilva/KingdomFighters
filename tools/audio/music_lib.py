@@ -1,4 +1,4 @@
-"""The game's music: four original looping chiptune tracks, written as note
+"""The game's music: six original looping chiptune tracks, written as note
 patterns and rendered with the voices of synth.py (two pulse channels, a
 triangle or FM bass, noise drums), the way the golden era's sound chips did.
 
@@ -9,6 +9,9 @@ triangle or FM bass, noise drums), the way the golden era's sound chips did.
             over a harmonic minor dominant (the Castlevania feel).
   training  A minor, 120 bpm. A house groove: four on the floor, offbeat
             stabs and a slap bass (the Streets of Rage feel).
+
+  crypt     D minor, 84 bpm. A slow dungeon crawl for the Crypt.
+  graveyard E minor, 72 bpm. Thin and eerie, for the Graveyard.
 
 Every melody here is composed for this game; none quotes another work.
 
@@ -502,9 +505,92 @@ def training_track():
     ], drum_bars(drums), 0.70)
 
 
+# =======================================================================
+# crypt: D minor, 84 bpm. A slow dungeon crawl: a tolling bass, a sparse
+# pulse melody with an echo, a low pad.
+# =======================================================================
+
+def crypt_track():
+    chords = ["Dm", "Dm", "Bb", "A7", "Dm", "Gm", "A7", "Dm",
+              "Dm", "F", "Bb", "A7", "Gm", "Dm", "A7", "Dm"]
+    a = [
+        "D5:6 -:2 F5:4 E5:4",
+        "D5:4 C5:4 D5:8",
+        "F5:6 -:2 D5:4 Bb4:4",
+        "A4:8 C#5:4 E5:4",
+        "D5:4 F5:4 A5:6 -:2",
+        "G5:4 Bb5:4 A5:4 G5:4",
+        "E5:4 G5:4 C#5:4 E5:4",
+        "D5:12 -:4",
+    ]
+    b = [
+        "A5:4 G5:2 F5:2 D5:8",
+        "C6:4 A5:4 F5:8",
+        "D6:6 -:2 C6:4 Bb5:4",
+        "C#6:4 E6:4 A5:8",
+        "Bb5:4 G5:4 D5:8",
+        "A5:4 F5:4 D5:4 A4:4",
+        "E5:4 G5:4 A5:4 C#6:4",
+        "D5:12 -:4",
+    ]
+    bass = bass_line(chords, "r:6 -:2 -:4 5:4", 2)
+    drums = []
+    for i in range(len(chords)):
+        drums.append("k.......k.......") if i >= 4 else drums.append("................")
+        if i % 4 == 3:
+            drums[-1] = "k.......k.s.t.t."
+    return Track("crypt", 84, len(chords), [
+        Channel(melody(a + b), lambda f, d, v: lead(f, d, v, 0.25, True), 0.34, echo=(0.5, 0.4)),
+        Channel(arpeggio(chords, 3, (0, 2, 1, 2), 2, 0.5), lambda f, d, v: pluck(f, d, v, 0.5, 0.2), 0.2),
+        Channel(pad(chords, 3, 0.5), pad_tone, 0.14),
+        Channel(bass, tri_bass, 0.62),
+    ], drum_bars(drums), 0.5)
+
+
+# =======================================================================
+# graveyard: E minor, 72 bpm. Thin and eerie: a high wandering flute, a
+# pulsing low bass, bell-like plucks, sparse toms.
+# =======================================================================
+
+def graveyard_track():
+    chords = ["Em", "Em", "C", "B7", "Em", "Am", "B7", "Em",
+              "Em", "G", "C", "B7", "Am", "Em", "B7", "Em"]
+    a = [
+        "B5:8 G5:4 F#5:4",
+        "E5:6 -:2 G5:4 B5:4",
+        "G5:8 E5:4 C5:4",
+        "F#5:4 A5:4 D#5:8",
+        "G5:4 B5:4 E6:8",
+        "C6:4 A5:4 E5:8",
+        "D#5:4 F#5:4 B5:4 A5:4",
+        "E5:12 -:4",
+    ]
+    b = [
+        "E6:6 -:2 D6:4 B5:4",
+        "B5:4 D6:4 G5:8",
+        "E6:4 C6:4 G5:8",
+        "D#6:4 F#6:4 B5:8",
+        "C6:6 -:2 A5:4 E5:4",
+        "G5:4 B5:4 E5:8",
+        "F#5:4 A5:4 D#6:4 F#6:4",
+        "E5:12 -:4",
+    ]
+    bass = bass_line(chords, "r:4 -:4 r:4 -:4", 2)
+    drums = ["................"] * 4 + ["t......."+"....t..."] * 4 + ["t.......t...t.t."] * 4 + ["t......."+"....t..."] * 3 + ["t.t.t.t.t.t.tttc"]
+    drums = drums[:len(chords)]
+    return Track("graveyard", 72, len(chords), [
+        Channel(melody(a + b), lambda f, d, v: lead(f, d, v, 0.125, True, 1.2), 0.3, echo=(0.5, 0.45)),
+        Channel(arpeggio(chords, 4, (0, 1, 2, 1), 4, 0.4), lambda f, d, v: pluck(f, d, v, 0.125, 0.3), 0.16),
+        Channel(pad(chords, 3, 0.45), pad_tone, 0.14),
+        Channel(bass, tri_bass, 0.58),
+    ], drum_bars(drums), 0.5)
+
+
 TRACKS = {
     "title": title_track(),
     "courtyard": courtyard_track(),
     "battle": battle_track(),
     "training": training_track(),
+    "crypt": crypt_track(),
+    "graveyard": graveyard_track(),
 }
