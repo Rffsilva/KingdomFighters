@@ -4,8 +4,9 @@ extends RefCounted
 ## ask of them (docs/design/server.md, phase 2). `handle` takes one request, a
 ## dictionary with an "op" (and a sign-in "token" for everything but logging
 ## in), and calls `reply` with a dictionary: {"ok": true, ...} or
-## {"ok": false, "error": code}. Sign-in is asynchronous (Discord), the rest
-## answers at once. Every change is saved at once through the SaveStore.
+## {"ok": false, "error": code}. Every change is saved at once through the
+## SaveStore. Accounts are an email address and a password; a new account
+## needs an invite link (`register`).
 ##
 ## The first account is made through a one-time invite link the server prints
 ## in its log when it starts with no accounts ("bootstrap invite").
@@ -19,17 +20,19 @@ signal account_disabled(account_id: int)
 var rules: ServerRules
 var accounts: AccountBook
 var kingdoms: KingdomBook
-var identity: Identity
 var store: SaveStore
 ## Whether an account is in a Kingdom's room right now: (account_id, kingdom).
 var is_online: Callable = func(_account: int, _kingdom: String) -> bool: return false
-## Where the page may send the player back from Discord, for the sign-in.
-var redirect_uri := ""
+## Sends the password reset codes; no mail by default.
+var mailer: Mailer = Mailer.new()
+## Wrong passwords so far, by email: {count, until}.
+var _failures := {}
+## Reset codes sent, by email: {code: a Passwords record, until, sent}.
+var _resets := {}
 
 
-func _init(save_store: SaveStore, who: Identity, server_rules: ServerRules = null) -> void:
+func _init(save_store: SaveStore, server_rules: ServerRules = null) -> void:
 	store = save_store
-	identity = who
 	rules = server_rules if server_rules else ServerRules.new()
 	accounts = AccountBook.new()
 	kingdoms = KingdomBook.new(rules)
@@ -69,10 +72,16 @@ func _view(account: Dictionary) -> Dictionary:
 func handle(op: Dictionary, reply: Callable) -> void:
 	var name := str(op.get("op", ""))
 	match name:
-		"config":
-			reply.call({"ok": true, "discord_client_id": identity.client_id(), "redirect_uri": redirect_uri})
+		"register":
+			reply.call(_register(op))
 		"login":
-			_login(op, reply)
+			reply.call(_login(op))
+		"recover":
+			reply.call(_recover(op))
+		"forgot":
+			_forgot(op, reply)
+		"reset":
+			reply.call(_reset(op))
 		"invite_info":
 			var info := kingdoms.invite_info(str(op.get("invite", "")))
 			info["ok"] = true
@@ -85,36 +94,153 @@ func handle(op: Dictionary, reply: Callable) -> void:
 			reply.call(_signed_in(name, op, account))
 
 
-func _login(op: Dictionary, reply: Callable) -> void:
-	if op.has("token") and str(op.token) != "":
+## The text of a request field with the length limit of names.
+func _text(op: Dictionary, key: String) -> String:
+	return str(op.get(key, ""))
+
+
+func _register(op: Dictionary) -> Dictionary:
+	var invite := _text(op, "invite")
+	var info := kingdoms.invite_info(invite)
+	if not info.get("valid", false) or info.type != "access":
+		return fail("not_invited")
+	var email := AccountBook.clean_email(_text(op, "email"))
+	if not AccountBook.is_email(email, rules.email_max):
+		return fail("bad_email")
+	if not accounts.find_email(email).is_empty():
+		return fail("email_taken")
+	var name := kingdoms.clean_name(_text(op, "name"))
+	if name.is_empty():
+		return fail("invalid_name")
+	var password := _text(op, "password")
+	if password.length() < rules.password_min:
+		return fail("weak_password")
+	var key := new_recovery_key()
+	var account := accounts.create(email, name, Passwords.make(password, rules.password_rounds),
+			Passwords.make(clean_secret(key), rules.password_rounds))
+	kingdoms.redeem(invite, account.id)
+	var token := accounts.open_session(account.id, rules.session_days)
+	_save()
+	return {"ok": true, "token": token, "account": _view(account), "recovery_key": key}
+
+
+## A recovery key: 16 letters and digits in groups of four (no look-alikes).
+static func new_recovery_key() -> String:
+	var letters := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	var bytes := Crypto.new().generate_random_bytes(16)
+	var out := ""
+	for i in bytes.size():
+		out += letters[bytes[i] % letters.length()]
+		if i % 4 == 3 and i < bytes.size() - 1:
+			out += "-"
+	return out
+
+
+## Keys and codes are compared in capitals without dashes or spaces.
+static func clean_secret(text: String) -> String:
+	return text.to_upper().replace("-", "").replace(" ", "")
+
+
+## A wrong key or code counts like a wrong password.
+func _locked(email: String) -> bool:
+	return _failures.get(email, {"until": 0}).until > kingdoms.clock.call()
+
+
+func _wrong(email: String) -> void:
+	var tries: Dictionary = _failures.get(email, {"count": 0, "until": 0})
+	tries.count += 1
+	if tries.count >= rules.login_tries:
+		tries = {"count": 0, "until": kingdoms.clock.call() + rules.login_lock_seconds}
+	_failures[email] = tries
+
+
+## A new password with the account's recovery key; the key is spent and a new
+## one comes back.
+func _recover(op: Dictionary) -> Dictionary:
+	var email := AccountBook.clean_email(_text(op, "email"))
+	if _locked(email):
+		return fail("locked")
+	var account := accounts.find_email(email)
+	if account.is_empty() or not Passwords.check(clean_secret(_text(op, "key")), account.recovery):
+		_wrong(email)
+		return fail("bad_recovery")
+	return _new_password(account, _text(op, "password"))
+
+
+func _new_password(account: Dictionary, password: String) -> Dictionary:
+	if password.length() < rules.password_min:
+		return fail("weak_password")
+	if account.disabled:
+		return fail("disabled")
+	var key := new_recovery_key()
+	accounts.set_password(account.id, Passwords.make(password, rules.password_rounds), Passwords.make(clean_secret(key), rules.password_rounds))
+	_failures.erase(account.email)
+	_resets.erase(account.email)
+	var token := accounts.open_session(account.id, rules.session_days)
+	_save()
+	return {"ok": true, "token": token, "account": _view(account), "recovery_key": key}
+
+
+## Mails a reset code (8 letters and digits, valid `reset_minutes`, one mail
+## every `reset_resend_seconds`). The answer is the same whether or not the
+## address has an account, so it can't be used to find who plays.
+func _forgot(op: Dictionary, reply: Callable) -> void:
+	if not mailer.enabled():
+		reply.call(fail("no_mail"))
+		return
+	var email := AccountBook.clean_email(_text(op, "email"))
+	var account := accounts.find_email(email)
+	var now: int = kingdoms.clock.call()
+	var earlier: Dictionary = _resets.get(email, {})
+	if account.is_empty() or account.disabled or (not earlier.is_empty() and earlier.sent + rules.reset_resend_seconds > now):
+		reply.call({"ok": true})
+		return
+	var code := new_recovery_key().replace("-", "").substr(0, 8)
+	_resets[email] = {"code": Passwords.make(code, rules.password_rounds), "until": now + rules.reset_minutes * 60, "sent": now}
+	mailer.send(email, "Your Kingdom Fighters reset code", "Hello %s,\n\nYour reset code is %s\nIt works for %d minutes. If you did not ask for it, ignore this mail.\n" % [
+			account.name, code, rules.reset_minutes], func(_ok: bool): pass)
+	reply.call({"ok": true})
+
+
+## A new password with the code from the mail.
+func _reset(op: Dictionary) -> Dictionary:
+	var email := AccountBook.clean_email(_text(op, "email"))
+	if _locked(email):
+		return fail("locked")
+	var account := accounts.find_email(email)
+	var pending: Dictionary = _resets.get(email, {})
+	if account.is_empty() or pending.is_empty() or pending.until < kingdoms.clock.call() \
+			or not Passwords.check(clean_secret(_text(op, "code")), pending.code):
+		_wrong(email)
+		return fail("bad_recovery")
+	return _new_password(account, _text(op, "password"))
+
+
+## Signs in with an email and a password, or resumes a saved token. After
+## `login_tries` wrong passwords an email is locked for a while.
+func _login(op: Dictionary) -> Dictionary:
+	if _text(op, "token") != "":
 		var resumed := _account(op)
 		if resumed.is_empty():
-			reply.call(fail("bad_token"))
-		else:
-			reply.call({"ok": true, "account": _view(resumed), "token": str(op.token)})
-		return
-	identity.exchange(str(op.get("code", "")), str(op.get("redirect", redirect_uri)), func(who: Dictionary):
-		if not who.get("ok", false):
-			reply.call(fail("login_failed"))
-			return
-		var account := accounts.find_discord(who.id)
-		var invite := str(op.get("invite", ""))
-		if account.is_empty():
-			if not kingdoms.invite_info(invite).get("valid", false):
-				reply.call(fail("not_invited"))
-				return
-			account = accounts.create(who.id, kingdoms.clean_name(who.name))
-		elif account.disabled:
-			reply.call(fail("disabled"))
-			return
-		var joined := ""
-		if invite != "":
-			var redeemed := kingdoms.redeem(invite, account.id)
-			if redeemed.ok:
-				joined = redeemed.kingdom
-		var token := accounts.open_session(account.id, rules.session_days)
-		_save()
-		reply.call({"ok": true, "token": token, "account": _view(account), "joined": joined}))
+			return fail("bad_token")
+		return {"ok": true, "account": _view(resumed), "token": _text(op, "token")}
+	var email := AccountBook.clean_email(_text(op, "email"))
+	var tries: Dictionary = _failures.get(email, {"count": 0, "until": 0})
+	if tries.until > kingdoms.clock.call():
+		return fail("locked")
+	var account := accounts.find_email(email)
+	if account.is_empty() or not Passwords.check(_text(op, "password"), account.password):
+		tries.count += 1
+		if tries.count >= rules.login_tries:
+			tries = {"count": 0, "until": kingdoms.clock.call() + rules.login_lock_seconds}
+		_failures[email] = tries
+		return fail("bad_login")
+	if account.disabled:
+		return fail("disabled")
+	_failures.erase(email)
+	var token := accounts.open_session(account.id, rules.session_days)
+	_save()
+	return {"ok": true, "token": token, "account": _view(account)}
 
 
 func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary:
@@ -123,15 +249,51 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 	match name:
 		"resume":
 			return {"ok": true, "account": _view(account)}
+		"change_password":
+			if not Passwords.check(_text(op, "old"), account.password):
+				return fail("bad_login")
+			if _text(op, "new").length() < rules.password_min:
+				return fail("weak_password")
+			accounts.set_password(id, Passwords.make(_text(op, "new"), rules.password_rounds))
+			var token := accounts.open_session(id, rules.session_days)
+			_save()
+			return {"ok": true, "token": token}
 		"logout":
 			accounts.close_session(str(op.token))
 			_save()
 			return {"ok": true}
-		"accept":
-			var redeemed := kingdoms.redeem(str(op.get("invite", "")), id)
+		"join":
+			if kingdoms.invite_info(_text(op, "invite")).get("type", "") != "kingdom":
+				return fail("bad_invite")
+			var redeemed := kingdoms.redeem(_text(op, "invite"), id)
 			if redeemed.ok:
 				_save()
 			return redeemed
+		"make_access":
+			if not account.owner:
+				return fail("forbidden")
+			var access := kingdoms.make_invite("", id)
+			if access.ok:
+				_save()
+			return access
+		"access_invites":
+			if not account.owner:
+				return fail("forbidden")
+			return {"ok": true, "invites": kingdoms.open_access()}
+		"revoke_access":
+			if not account.owner:
+				return fail("forbidden")
+			var taken := kingdoms.revoke_access(_text(op, "invite"))
+			if taken.ok:
+				_save()
+			return taken
+		"accounts":
+			if not account.owner:
+				return fail("forbidden")
+			var all := []
+			for a in accounts.accounts.values():
+				all.append({"id": a.id, "name": a.name, "email": a.email, "owner": a.owner, "disabled": a.disabled})
+			return {"ok": true, "accounts": all}
 		"kingdoms":
 			return {"ok": true, "kingdoms": kingdoms.of_account(id)}
 		"create_kingdom":
@@ -155,6 +317,8 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 						"online": is_online.call(m.id, code)})
 			return {"ok": true, "members": out}
 		"make_invite":
+			if code == "":
+				return fail("forbidden")
 			var made_invite := kingdoms.make_invite(code, id)
 			if made_invite.ok:
 				_save()

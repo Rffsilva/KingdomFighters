@@ -1,0 +1,688 @@
+class_name KingdomsScreen
+extends Control
+## Online mode's account pages when the game server is used (docs/design/server.md):
+## sign in with an email and password (a new account needs an invite link),
+## recovering a lost password with the recovery key or a mailed code, the
+## Kingdoms the player belongs to, creating one, and a Kingdom's page with its
+## members, invite links, kicking and promoting. Entering a Kingdom hands
+## over to Online mode, which asks for the character. Every page is rebuilt
+## from the server's latest answer; nothing is kept here but the sign-in.
+
+signal enter_requested(kingdom: Dictionary)
+signal closed
+
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+
+enum Page { BUSY, SIGN_IN, REGISTER, FORGOT, RESET, RECOVER, KEY, LIST, KINGDOM, ACCESS }
+
+var server_url := ""
+## Where the sign-in is kept (tests use their own file).
+var session_path := AccountSession.PATH
+var token := ""
+var account := {}
+var page := Page.BUSY
+## The Kingdom whose page is open: {code, name, role, owner, members}.
+var kingdom := {}
+## A line shown at the top of the next page (what just happened).
+var notice := ""
+var client: AccountClient
+
+var _column: VBoxContainer
+## The access link's token that opened the page, if it is still good.
+var _access := ""
+## A Kingdom code to join as soon as the player is signed in.
+var _join := ""
+## The recovery key to show once, and the page it goes on to.
+var _key_to_show := ""
+## Text fields of the page being shown, by name.
+var _fields := {}
+## The email typed on the sign-in or forgot page, carried to the next one.
+var _email := ""
+## The name typed on the register page, kept when the page comes back with an error.
+var _name := ""
+var _members: Array = []
+var _confirm_delete := false
+var _name_edit: LineEdit
+## The Kingdom invite code just made, and the access link just made.
+var _invite_code := ""
+var _access_link := ""
+
+
+func _init(url := "") -> void:
+	server_url = url
+	client = AccountClient.new(url)
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	theme = UiTheme.build(STYLE)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var box := PanelContainer.new()
+	center.add_child(box)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	box.add_child(margin)
+	_column = VBoxContainer.new()
+	_column.add_theme_constant_override("separation", 10)
+	_column.custom_minimum_size = Vector2(460, 0)
+	margin.add_child(_column)
+
+
+func _physics_process(_delta: float) -> void:
+	client.poll()
+
+
+## Starts the pages. `access` and `join` come from the page's address: an
+## access link's token (to make an account) and a Kingdom's invite code.
+func start(access := "", join := "") -> void:
+	_access = access
+	_join = join
+	token = AccountSession.saved_token(server_url, session_path)
+	if token != "":
+		_busy("Signing in...")
+		_request({"op": "login", "token": token}, _on_login)
+	else:
+		_load_access(_show_sign_in)
+
+
+## Esc: one page back; from the first page, leave.
+func go_back() -> void:
+	match page:
+		Page.KINGDOM:
+			_show_list()
+		Page.ACCESS:
+			_show_list()
+		Page.REGISTER, Page.FORGOT:
+			_show_sign_in()
+		Page.RESET, Page.RECOVER:
+			_show_forgot()
+		Page.KEY:
+			_after_key()
+		_:
+			closed.emit()
+
+
+## Back to the Kingdoms list (after a room ended, with `notice` set).
+func reopen() -> void:
+	if token == "":
+		_show_sign_in()
+	else:
+		_show_list()
+
+
+## An invite link token for the Kingdom, for the room's own button.
+func make_invite(code: String, done: Callable) -> void:
+	_request({"op": "make_invite", "kingdom": code}, done)
+
+
+func _request(op: Dictionary, done: Callable) -> void:
+	if token != "":
+		op["token"] = token
+	client.request(op, done)
+
+
+# --- Building pages ---
+
+func _clear(title_text: String) -> void:
+	_fields.clear()
+	for c in _column.get_children():
+		c.queue_free()
+		_column.remove_child(c)
+	var title := Label.new()
+	title.text = title_text
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override("font_size", 32)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.custom_minimum_size = Vector2(460, 0)
+	_column.add_child(title)
+	if notice != "":
+		_label(notice)
+		notice = ""
+
+
+func _label(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(460, 0)
+	_column.add_child(l)
+	return l
+
+
+func _button(text: String, on_press: Callable, parent: Control = null) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(320, 44)
+	b.pressed.connect(on_press)
+	(parent if parent else _column).add_child(b)
+	return b
+
+
+func _focus_first() -> void:
+	for b in _column.find_children("*", "Button", true, false):
+		if not b.disabled:
+			_grab.call_deferred(b)
+			return
+
+
+func _grab(b: Button) -> void:
+	if is_instance_valid(b) and b.is_inside_tree():
+		b.grab_focus()
+
+
+func _busy(text: String) -> void:
+	page = Page.BUSY
+	_clear("Online")
+	_label(text)
+	_button("Back", go_back)
+
+
+func _login_failed(answer: Dictionary) -> void:
+	token = ""
+	AccountSession.save_token(server_url, "", session_path)
+	notice = AccountSession.error_text(str(answer.get("error", "")))
+	_show_sign_in()
+
+
+# --- Signing in ---
+
+func _on_login(answer: Dictionary) -> void:
+	if not answer.get("ok", false):
+		_login_failed(answer)
+		return
+	_signed_in(answer)
+	_access = ""
+	if _join != "":
+		var code := _join
+		_join = ""
+		_join_with(code)
+	else:
+		_show_list()
+
+
+## Joins the Kingdom a code leads to, then shows the list.
+func _join_with(code: String) -> void:
+	_busy("Joining the Kingdom...")
+	_request({"op": "join", "invite": code}, func(a: Dictionary):
+		notice = "You joined a Kingdom." if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+		_show_list())
+
+
+## Keeps the sign-in an answer carries.
+func _signed_in(answer: Dictionary) -> void:
+	token = str(answer.token)
+	account = answer.account
+	AccountSession.save_token(server_url, token, session_path)
+
+
+## Looks the access link up, so the pages can say whether it is good.
+func _load_access(then: Callable) -> void:
+	if _access == "":
+		then.call()
+		return
+	_busy("Reaching the server...")
+	_request({"op": "invite_info", "invite": _access}, func(info: Dictionary):
+		if not info.get("ok", false):
+			notice = AccountSession.error_text(str(info.get("error", "")))
+		elif not info.get("valid", false) or info.get("type", "") != "access":
+			_access = ""
+			notice = AccountSession.error_text("bad_invite")
+		then.call())
+
+
+## A text field on the page, remembered by `key`.
+func _field(key: String, placeholder: String, secret := false, text := "") -> LineEdit:
+	var e := LineEdit.new()
+	e.placeholder_text = placeholder
+	e.secret = secret
+	e.text = text
+	e.max_length = 120
+	e.custom_minimum_size = Vector2(320, 44)
+	e.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	e.gui_input.connect(_on_field_input.bind(e))
+	_column.add_child(e)
+	_fields[key] = e
+	return e
+
+
+func _value(key: String) -> String:
+	return _fields[key].text.strip_edges() if _fields.has(key) else ""
+
+
+## On a phone Godot's own text field doesn't reliably bring up the keyboard in
+## the browser, so a tap asks with the browser's own prompt.
+func _on_field_input(event: InputEvent, edit: LineEdit) -> void:
+	var tapped: bool = (event is InputEventScreenTouch and event.pressed) \
+			or (event is InputEventMouseButton and event.pressed and DisplayServer.is_touchscreen_available())
+	if not tapped or not OS.has_feature("web") or not DisplayServer.is_touchscreen_available():
+		return
+	edit.accept_event()
+	var typed: Variant = JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify(edit.placeholder_text), JSON.stringify(edit.text)], true)
+	if typed is String:
+		edit.text = typed
+
+
+func _sign_in_page() -> void:
+	page = Page.SIGN_IN
+	_fields.clear()
+	_clear("Online")
+	if _access != "":
+		_label("You have been given access to the test. Create your account to play.")
+	else:
+		_label("Kingdoms live on the game server. Sign in with your email and password. The game is in a private test: a new account needs an access link from the game's owner.")
+	_field("email", "Email", false, _email).text_submitted.connect(func(_t): _fields.password.grab_focus())
+	_field("password", "Password", true).text_submitted.connect(func(_t): _sign_in())
+	_button("Sign in", _sign_in)
+	_button("Create an account", _show_register)
+	_button("Forgot my password", func():
+		_email = _value("email")
+		_show_forgot())
+	_button("Back", func(): closed.emit())
+	_focus_first()
+
+
+func _show_sign_in() -> void:
+	_sign_in_page()
+
+
+func _sign_in() -> void:
+	_email = _value("email")
+	var password: String = _fields.password.text
+	if _email == "" or password == "":
+		notice = AccountSession.error_text("bad_login")
+		_sign_in_page()
+		return
+	_busy("Signing in...")
+	_request({"op": "login", "email": _email, "password": password}, func(a: Dictionary):
+		if a.get("ok", false):
+			_on_login(a)
+		else:
+			notice = AccountSession.error_text(str(a.get("error", "")))
+			_sign_in_page())
+
+
+func _show_register() -> void:
+	page = Page.REGISTER
+	_fields.clear()
+	_clear("Create an account")
+	if _access == "":
+		_label("A new account needs an access link from the game's owner. Open the link they gave you.")
+		_button("Back", _show_sign_in)
+		_focus_first()
+		return
+	_field("name", "Your name (others see it)", false, _name)
+	_field("email", "Email", false, _email)
+	_field("password", "Password (8 or more characters)", true)
+	_button("Create the account", _register)
+	_button("Back", _show_sign_in)
+	_focus_first()
+
+
+func _register() -> void:
+	_email = _value("email")
+	var name_text := _value("name")
+	_name = name_text
+	var password: String = _fields.password.text
+	_busy("Creating your account...")
+	_request({"op": "register", "invite": _access, "email": _email, "name": name_text, "password": password}, func(a: Dictionary):
+		if not a.get("ok", false):
+			notice = AccountSession.error_text(str(a.get("error", "")))
+			_show_register()
+			return
+		_access = ""
+		_signed_in(a)
+		notice = "Welcome, %s." % account.name
+		_show_key(str(a.recovery_key)))
+
+
+## The recovery key is shown once, after sign-up and after every reset.
+func _show_key(key: String) -> void:
+	page = Page.KEY
+	_key_to_show = key
+	_clear("Your recovery key")
+	_label("If you ever lose your password, this key lets you set a new one. It is shown only now. Write it down or copy it somewhere safe.")
+	var big := _label(key)
+	big.add_theme_font_size_override("font_size", 28)
+	_button("Copy the key", func(): DisplayServer.clipboard_set(_key_to_show))
+	_button("I saved it", _after_key)
+	_focus_first()
+
+
+func _after_key() -> void:
+	_key_to_show = ""
+	if _join != "":
+		var code := _join
+		_join = ""
+		_join_with(code)
+	else:
+		_show_list()
+
+
+func _show_forgot() -> void:
+	page = Page.FORGOT
+	_fields.clear()
+	_clear("Forgot my password")
+	_label("Type your email, then ask for a code by mail, or use the recovery key you saved when you made the account.")
+	_field("email", "Email", false, _email)
+	_button("Email me a reset code", _forgot)
+	_button("I have a code from the mail", func():
+		_email = _value("email")
+		_show_reset())
+	_button("Use my recovery key", func():
+		_email = _value("email")
+		_show_recover())
+	_button("Back", _show_sign_in)
+	_focus_first()
+
+
+func _forgot() -> void:
+	_email = _value("email")
+	if _email == "":
+		notice = AccountSession.error_text("bad_email")
+		_show_forgot()
+		return
+	_busy("Sending the code...")
+	_request({"op": "forgot", "email": _email}, func(a: Dictionary):
+		if a.get("ok", false):
+			notice = "If that email has an account, a code is on its way. It works for half an hour."
+			_show_reset()
+		else:
+			notice = AccountSession.error_text(str(a.get("error", "")))
+			_show_forgot())
+
+
+func _show_reset() -> void:
+	page = Page.RESET
+	_fields.clear()
+	_clear("Reset with a code")
+	_field("email", "Email", false, _email)
+	_field("secret", "Code from the mail")
+	_field("password", "New password (8 or more characters)", true)
+	_button("Set the new password", func(): _reset_with("reset", "code"))
+	_button("Back", _show_forgot)
+	_focus_first()
+
+
+func _show_recover() -> void:
+	page = Page.RECOVER
+	_fields.clear()
+	_clear("Reset with the recovery key")
+	_field("email", "Email", false, _email)
+	_field("secret", "Recovery key")
+	_field("password", "New password (8 or more characters)", true)
+	_button("Set the new password", func(): _reset_with("recover", "key"))
+	_button("Back", _show_forgot)
+	_focus_first()
+
+
+## `op` is "reset" (with the mailed code) or "recover" (with the key); the
+## secret goes in the request under `secret_key`.
+func _reset_with(op: String, secret_key: String) -> void:
+	_email = _value("email")
+	var request := {"op": op, "email": _email, "password": _fields.password.text}
+	request[secret_key] = _value("secret")
+	var back := _show_reset if op == "reset" else _show_recover
+	_busy("Setting the new password...")
+	_request(request, func(a: Dictionary):
+		if not a.get("ok", false):
+			notice = AccountSession.error_text(str(a.get("error", "")))
+			back.call()
+			return
+		_signed_in(a)
+		notice = "Your password is changed. Here is a new recovery key."
+		_show_key(str(a.recovery_key)))
+
+
+func _sign_out(ask_server := true) -> void:
+	if ask_server and token != "":
+		_request({"op": "logout"}, func(_a): pass)
+	token = ""
+	account = {}
+	AccountSession.save_token(server_url, "", session_path)
+	if ask_server:
+		_show_sign_in()
+
+
+# --- Your Kingdoms ---
+
+func _show_list() -> void:
+	page = Page.BUSY
+	_busy("Loading your Kingdoms...")
+	_request({"op": "kingdoms"}, func(a: Dictionary):
+		if not a.get("ok", false):
+			if a.get("error", "") == "bad_token":
+				_sign_out(false)
+				notice = AccountSession.error_text("bad_token")
+				_load_access(_show_sign_in)
+			else:
+				notice = AccountSession.error_text(str(a.get("error", "")))
+				_list_page([])
+			return
+		_list_page(a.kingdoms))
+
+
+func _list_page(kingdoms: Array) -> void:
+	page = Page.LIST
+	_fields.clear()
+	_clear("Your Kingdoms")
+	_label("Signed in as %s." % account.get("name", "?"))
+	if kingdoms.is_empty():
+		_label("You are in no Kingdom yet. Create one, or open an invite link from a friend.")
+	for k in kingdoms:
+		var entry: Dictionary = k
+		_button("%s  (%s, %d members)" % [entry.name, "owner" if entry.owner else str(entry.role), int(entry.members)],
+				func(): _show_kingdom(entry))
+	_name_edit = LineEdit.new()
+	_name_edit.placeholder_text = "New Kingdom's name"
+	_name_edit.max_length = 24
+	_name_edit.custom_minimum_size = Vector2(320, 44)
+	_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_edit.text_submitted.connect(func(_t): _create())
+	_column.add_child(_name_edit)
+	_button("Create a Kingdom", _create)
+	_field("code", "Invite code of a Kingdom").text_submitted.connect(func(_t): _join_typed())
+	_button("Join a Kingdom", _join_typed)
+	if account.get("owner", false):
+		_button("Access to the test (owner)", _show_access)
+	_button("Sign out", _sign_out)
+	_button("Back", func(): closed.emit())
+	_focus_first()
+
+
+func _join_typed() -> void:
+	var code := _value("code")
+	if code == "":
+		return
+	_join_with(code)
+
+
+func _create() -> void:
+	var text := _name_edit.text.strip_edges()
+	if text == "":
+		notice = AccountSession.error_text("invalid_name")
+		_show_list()
+		return
+	_busy("Creating the Kingdom...")
+	_request({"op": "create_kingdom", "name": text}, func(a: Dictionary):
+		notice = ("%s is yours." % text) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+		_show_list())
+
+
+# --- Access to the test (the server owner) ---
+
+func _show_access() -> void:
+	_busy("Loading...")
+	_request({"op": "access_invites"}, func(links: Dictionary):
+		if not links.get("ok", false):
+			notice = AccountSession.error_text(str(links.get("error", "")))
+			_show_list()
+			return
+		_request({"op": "accounts"}, func(who: Dictionary):
+			if not who.get("ok", false):
+				notice = AccountSession.error_text(str(who.get("error", "")))
+				_show_list()
+				return
+			_access_page(links.invites, who.accounts)))
+
+
+func _access_page(links: Array, accounts: Array) -> void:
+	page = Page.ACCESS
+	_clear("Access to the test")
+	_label("Only people you give an access link can make an account. Each link works once, for two weeks.")
+	_button("Make an access link", _make_access)
+	if _access_link != "":
+		_label("Copied to your clipboard:\n%s" % _access_link)
+	for l in links:
+		var open: Dictionary = l
+		var row := HBoxContainer.new()
+		_column.add_child(row)
+		var text := Label.new()
+		text.text = "Link %s..." % str(open.token).substr(0, 6)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(text)
+		var take := _button("Take back", func(): _revoke_access(open), row)
+		take.custom_minimum_size = Vector2(120, 36)
+	_label("%d accounts." % accounts.size())
+	for a in accounts:
+		var entry: Dictionary = a
+		var row := HBoxContainer.new()
+		_column.add_child(row)
+		var text := Label.new()
+		text.text = "%s  %s%s" % [entry.name, entry.email, "  (disabled)" if entry.disabled else ""]
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(text)
+		if not entry.owner and not entry.disabled:
+			var off := _button("Disable", func(): _disable(entry), row)
+			off.custom_minimum_size = Vector2(100, 36)
+	_button("Back", _show_list)
+	_focus_first()
+
+
+func _make_access() -> void:
+	_request({"op": "make_access"}, func(a: Dictionary):
+		if a.get("ok", false):
+			_access_link = AccountSession.link("access", str(a.token))
+			DisplayServer.clipboard_set(_access_link)
+		else:
+			notice = AccountSession.error_text(str(a.get("error", "")))
+		_show_access())
+
+
+func _revoke_access(open: Dictionary) -> void:
+	_request({"op": "revoke_access", "invite": open.token}, func(_a): _show_access())
+
+
+func _disable(entry: Dictionary) -> void:
+	_request({"op": "disable", "account": int(entry.id)}, func(a: Dictionary):
+		notice = ("%s is disabled." % entry.name) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+		_show_access())
+
+
+# --- A Kingdom ---
+
+func _show_kingdom(entry: Dictionary) -> void:
+	kingdom = entry
+	_confirm_delete = false
+	_invite_code = ""
+	_busy("Loading %s..." % entry.name)
+	_load_members()
+
+
+func _load_members() -> void:
+	_request({"op": "members", "kingdom": kingdom.code}, func(a: Dictionary):
+		if not a.get("ok", false):
+			notice = AccountSession.error_text(str(a.get("error", "")))
+			_show_list()
+			return
+		_members = a.members
+		_kingdom_page())
+
+
+func _is_admin() -> bool:
+	return str(kingdom.get("role", "")) == "admin"
+
+
+func _kingdom_page() -> void:
+	page = Page.KINGDOM
+	_clear(str(kingdom.name))
+	var me := int(account.get("id", -1))
+	var online := 0
+	for m in _members:
+		online += 1 if m.online else 0
+	_label("%d members, %d online." % [_members.size(), online])
+	for m in _members:
+		var member: Dictionary = m
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_column.add_child(row)
+		var role := "owner" if member.owner else str(member.role)
+		var l := Label.new()
+		l.text = "%s%s  (%s)%s" % ["> " if member.online else "   ", member.name, role, "  you" if int(member.id) == me else ""]
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
+		if _is_admin() and not member.owner and int(member.id) != me:
+			if kingdom.owner:
+				var promote := _button("Demote" if member.role == "admin" else "Make admin", func(): _set_role(member), row)
+				promote.custom_minimum_size = Vector2(110, 36)
+			if kingdom.owner or member.role == "player":
+				var kick := _button("Kick", func(): _kick(member), row)
+				kick.custom_minimum_size = Vector2(70, 36)
+	_button("Enter the Kingdom", func(): enter_requested.emit(kingdom))
+	if _is_admin():
+		_button("Make an invite code", _make_invite)
+		if _invite_code != "":
+			_label("%s\nOne person can use it, within a week. The code is copied; they type it under Join a Kingdom, or open the link." % KingdomBook.show_code(_invite_code))
+			_button("Copy the link instead", func(): DisplayServer.clipboard_set(AccountSession.link("join", _invite_code)))
+	if kingdom.owner:
+		_button("Delete the Kingdom (press twice)" if not _confirm_delete else "Press again to delete it for good", _delete)
+	else:
+		_button("Leave the Kingdom", _leave)
+	_button("Back", _show_list)
+	_focus_first()
+
+
+func _make_invite() -> void:
+	_request({"op": "make_invite", "kingdom": kingdom.code}, func(a: Dictionary):
+		if a.get("ok", false):
+			_invite_code = str(a.token)
+			DisplayServer.clipboard_set(KingdomBook.show_code(_invite_code))
+			_kingdom_page()
+		else:
+			notice = AccountSession.error_text(str(a.get("error", "")))
+			_kingdom_page())
+
+
+func _kick(member: Dictionary) -> void:
+	_request({"op": "kick", "kingdom": kingdom.code, "account": int(member.id)}, func(a: Dictionary):
+		notice = ("%s was kicked out." % member.name) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+		_load_members())
+
+
+func _set_role(member: Dictionary) -> void:
+	var role := "player" if member.role == "admin" else "admin"
+	_request({"op": "set_role", "kingdom": kingdom.code, "account": int(member.id), "role": role}, func(a: Dictionary):
+		notice = ("%s is now %s." % [member.name, "an admin" if role == "admin" else "a player"]) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+		_load_members())
+
+
+func _delete() -> void:
+	if not _confirm_delete:
+		_confirm_delete = true
+		_kingdom_page()
+		return
+	var name_text := str(kingdom.name)
+	_request({"op": "delete_kingdom", "kingdom": kingdom.code}, func(a: Dictionary):
+		notice = ("%s is gone." % name_text) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+		_show_list())
+
+
+func _leave() -> void:
+	var name_text := str(kingdom.name)
+	_request({"op": "leave", "kingdom": kingdom.code}, func(a: Dictionary):
+		notice = ("You left %s." % name_text) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+		_show_list())

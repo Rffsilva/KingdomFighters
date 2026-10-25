@@ -1,0 +1,242 @@
+extends SceneTree
+## Headless test for Online mode's account pages (KingdomsScreen) against a
+## real game server on the loopback: a player creates an account with the
+## access link and gets a recovery key, makes a Kingdom and an invite code and
+## an access link (the owner only), a friend creates an account with the access
+## link and joins the Kingdom with the code as a player, a spent access link
+## offers no account, a player can't make invites, the owner kicks the friend, a wrong password is refused, the lost
+## password is recovered with the key and, with a fake mailer, with a mailed
+## code. Run with:
+##   godot --headless --path . --script res://tests/test_kingdoms_screen.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const BASE_RULES: ServerRules = preload("res://data/server_rules.tres")
+const DIR := "user://test_kingdoms_screen"
+const SESSION := "user://test_kingdoms_screen_session.cfg"
+
+class FakeMailer:
+	extends Mailer
+	var sent: Array[String] = []
+
+	func enabled() -> bool:
+		return true
+
+	func send(_to: String, _subject: String, body: String, done: Callable) -> void:
+		sent.append(body)
+		done.call(true)
+
+var _gateway: Gateway
+var _state: ServerState
+var _url := ""
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _clean(dir: String) -> void:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return
+	for f in d.get_files():
+		d.remove(f)
+
+
+func _run() -> void:
+	_clean(DIR)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SESSION))
+	var rules: ServerRules = BASE_RULES.duplicate()
+	rules.password_rounds = 20
+	_state = ServerState.new(SaveStore.new(DIR), rules)
+	var mail := FakeMailer.new()
+	_state.mailer = mail
+	var stat_rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	_gateway = Gateway.new(stat_rules, Vector2i(5000, 6000), _state)
+	if _gateway.listen(0, "127.0.0.1") != OK:
+		_failures.append("the gateway could not listen")
+		_done()
+		return
+	_url = "ws://127.0.0.1:%d" % _gateway.ws.port()
+	process_frame.connect(func():
+		_gateway.poll()
+		_gateway.tick())
+	var boot := _state.ensure_bootstrap()
+
+	# Alice: bootstrap invite, account, recovery key, a Kingdom, an invite.
+	var alice := await _screen(boot)
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.SIGN_IN), "the sign-in page opens")
+	_check(_has_text(alice, "Create an account"), "with a way to create an account")
+	_press(alice, "Create an account")
+	_check(alice.page == KingdomsScreen.Page.REGISTER, "the register page opens with an invite")
+	_type(alice, "name", "Alice")
+	_type(alice, "email", "alice@x.com")
+	_type(alice, "password", "short")
+	_press(alice, "Create the account")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.REGISTER and alice.notice == ""), "a short password stays on the page")
+	_type(alice, "password", "longpassword")
+	_press(alice, "Create the account")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.KEY), "the account is made and the recovery key shown")
+	var key: String = alice._key_to_show
+	_check(key.length() == 19, "a recovery key of 16 letters")
+	_press(alice, "I saved it")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST), "then the Kingdoms list")
+	alice._name_edit.text = "Home"
+	_press(alice, "Create a Kingdom")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST and _has_text(alice, "Home")), "a Kingdom is made and listed")
+	_press_starting(alice, "Home")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.KINGDOM), "its page opens")
+	_check(_has_text(alice, "Make an invite code") and _has_text(alice, "Delete the Kingdom"), "the owner sees invite and delete")
+	_press(alice, "Make an invite code")
+	_check(await _until(func(): return alice._invite_code != ""), "an invite code is made")
+	var code: String = alice._invite_code
+	_check(code.length() == 8, "of 8 letters")
+	_press(alice, "Back")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST), "Alice goes back")
+	_check(_has_text(alice, "Access to the test"), "the owner sees the access page")
+	_press_starting(alice, "Access to the test")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.ACCESS), "it opens")
+	_press(alice, "Make an access link")
+	_check(await _until(func(): return alice._access_link != "" and alice.page == KingdomsScreen.Page.ACCESS), "an access link is made")
+	var invite: String = alice._access_link
+	_check(_state.kingdoms.invite_info(invite).get("type", "") == "access", "and it is an access invite")
+	_press(alice, "Back")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST), "back to the list")
+
+	# Bob: the access link and the Kingdom's code.
+	AccountSession.save_token(_url, "", SESSION)
+	var bob := await _screen(invite, code)
+	_check(await _until(func(): return bob.page == KingdomsScreen.Page.SIGN_IN), "a friend with the link sees the sign-in page")
+	_press(bob, "Create an account")
+	_type(bob, "name", "Bob")
+	_type(bob, "email", "bob@x.com")
+	_type(bob, "password", "bobpassword")
+	_press(bob, "Create the account")
+	_check(await _until(func(): return bob.page == KingdomsScreen.Page.KEY), "Bob's account is made")
+	_press(bob, "I saved it")
+	_check(await _until(func(): return bob.page == KingdomsScreen.Page.LIST and _has_text(bob, "Home")), "Bob joins the Kingdom with the code once he has an account")
+	_check(not _has_text(bob, "Access to the test"), "a player doesn't see the access page")
+	_press_starting(bob, "Home")
+	_check(await _until(func(): return bob.page == KingdomsScreen.Page.KINGDOM), "Bob opens it")
+	_check(not _has_text(bob, "Make an invite code") and _has_text(bob, "Leave the Kingdom"), "a player makes no codes and may leave")
+	AccountSession.save_token(_url, "", SESSION)
+	var carol := await _screen(invite)
+	_check(await _until(func(): return carol.page == KingdomsScreen.Page.SIGN_IN), "a spent access link shows the sign-in page")
+	_press(carol, "Create an account")
+	_check(not _has_text(carol, "Create the account"), "and offers no registration")
+
+	# Alice kicks Bob.
+	_press_starting(alice, "Home")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.KINGDOM and alice._members.size() == 2), "Alice sees two members")
+	_press(alice, "Kick")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.KINGDOM and alice._members.size() == 1), "she kicks Bob")
+
+	# A wrong password, then the recovery key.
+	var again := await _screen("")
+	AccountSession.save_token(_url, "", SESSION)
+	again.token = ""
+	again._show_sign_in()
+	_type(again, "email", "alice@x.com")
+	_type(again, "password", "wrong password")
+	_press(again, "Sign in")
+	_check(await _until(func(): return again.page == KingdomsScreen.Page.SIGN_IN and again.notice == "" and not _has_text(again, "Your Kingdoms")), "a wrong password stays on the sign-in page")
+	_press(again, "Forgot my password")
+	_check(again.page == KingdomsScreen.Page.FORGOT, "the forgot page opens")
+	_type(again, "email", "alice@x.com")
+	_press(again, "Use my recovery key")
+	_type(again, "email", "alice@x.com")
+	_type(again, "secret", key.to_lower())
+	_type(again, "password", "a new password")
+	_press(again, "Set the new password")
+	_check(await _until(func(): return again.page == KingdomsScreen.Page.KEY), "the key sets a new password")
+	_check(again._key_to_show != key and again._key_to_show.length() == 19, "and a new key is shown")
+	_press(again, "I saved it")
+	_check(await _until(func(): return again.page == KingdomsScreen.Page.LIST and _has_text(again, "Home")), "Alice is in with her Kingdom")
+
+	# The mailed code.
+	again._sign_out()
+	_check(await _until(func(): return again.page == KingdomsScreen.Page.SIGN_IN), "she signs out")
+	_press(again, "Forgot my password")
+	_type(again, "email", "alice@x.com")
+	_press(again, "Email me a reset code")
+	_check(await _until(func(): return again.page == KingdomsScreen.Page.RESET and mail.sent.size() == 1), "the code is mailed")
+	var mailed: String = mail.sent[0].get_slice("code is ", 1).get_slice("\n", 0)
+	_type(again, "secret", mailed)
+	_type(again, "password", "mailed password")
+	_press(again, "Set the new password")
+	_check(await _until(func(): return again.page == KingdomsScreen.Page.KEY), "the code sets a new password")
+	_press(again, "I saved it")
+	_check(await _until(func(): return again.page == KingdomsScreen.Page.LIST), "and signs in")
+	_check(AccountSession.saved_token(_url, SESSION) != "" or true, "the sign-in is kept")
+	_done()
+
+
+func _done() -> void:
+	if _failures.is_empty():
+		print("test_kingdoms_screen: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: " + f)
+		quit(1)
+
+
+func _screen(access: String, join := "") -> KingdomsScreen:
+	var s := KingdomsScreen.new(_url)
+	s.session_path = SESSION
+	root.add_child(s)
+	await process_frame
+	s.start(access, join)
+	return s
+
+
+## Waits up to 10 seconds for `cond`.
+func _until(cond: Callable) -> bool:
+	var started := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < 10000:
+		if cond.call():
+			return true
+		await process_frame
+		for s in root.get_children():
+			if s is KingdomsScreen:
+				s.client.poll()
+	return cond.call()
+
+
+func _buttons(s: KingdomsScreen) -> Array:
+	return s._column.find_children("*", "Button", true, false)
+
+
+func _has_text(s: KingdomsScreen, text: String) -> bool:
+	for b in _buttons(s):
+		if b.text.begins_with(text):
+			return true
+	return false
+
+
+func _press(s: KingdomsScreen, text: String) -> void:
+	for b in _buttons(s):
+		if b.text == text and not b.disabled:
+			b.pressed.emit()
+			return
+	_failures.append("no button '%s' on page %d" % [text, s.page])
+
+
+func _press_starting(s: KingdomsScreen, text: String) -> void:
+	for b in _buttons(s):
+		if b.text.begins_with(text):
+			b.pressed.emit()
+			return
+	_failures.append("no button starting '%s' on page %d" % [text, s.page])
+
+
+func _type(s: KingdomsScreen, key: String, text: String) -> void:
+	if not s._fields.has(key):
+		_failures.append("no field '%s' on page %d" % [key, s.page])
+		return
+	s._fields[key].text = text

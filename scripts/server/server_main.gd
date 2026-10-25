@@ -11,17 +11,16 @@ extends Node
 ##   data=/data  where accounts and Kingdoms are saved (default: /data when
 ##               it exists, else user://server-data)
 ##   accounts=0  anonymous rooms by code, no accounts (tests, local play)
-##   dev_login=1 sign in with a code "dev:<id>:<name>" instead of Discord
-##               (local play only, never on the hosted server)
-## Discord sign-in needs DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET in the
-## environment; KF_REDIRECT_URI is the game's page (default: the GitHub Pages
-## one). With no account yet the server prints a one-time bootstrap invite.
+## Password reset mails go through Brevo when BREVO_API_KEY and MAIL_FROM (the
+## verified sender address) are in the environment; without them players
+## recover with their recovery key only. With no account yet the server
+## prints a one-time bootstrap invite.
 ## Run: ./kf-server.x86_64 --headless -- port=8080
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const RULES: ServerRules = preload("res://data/server_rules.tres")
-const DEFAULT_REDIRECT := "https://rffsilva.github.io/KingdomFighters/"
+const PAGE := "https://rffsilva.github.io/KingdomFighters/"
 
 var _server := WsServer.new()
 var _gateway: Gateway
@@ -32,7 +31,6 @@ func _ready() -> void:
 	var port := 8080
 	var data_dir := "/data" if DirAccess.dir_exists_absolute("/data") else "user://server-data"
 	var accounts := true
-	var dev_login := false
 	for arg in OS.get_cmdline_user_args():
 		var kv: PackedStringArray = arg.split("=")
 		if kv.size() < 2:
@@ -42,12 +40,11 @@ func _ready() -> void:
 			"port": port = int(kv[1])
 			"data": data_dir = kv[1]
 			"accounts": accounts = kv[1] != "0"
-			"dev_login": dev_login = kv[1] == "1"
 	if mode == "bench":
 		add_child(preload("res://tools/server_bench.gd").new())
 		return
 	if mode == "rooms":
-		_start_rooms(port, data_dir, accounts, dev_login)
+		_start_rooms(port, data_dir, accounts)
 		return
 	var err := _server.listen(port)
 	if err != OK:
@@ -60,20 +57,22 @@ func _ready() -> void:
 	print("echo server listening on port %d" % _server.port())
 
 
-func _start_rooms(port: int, data_dir: String, accounts: bool, dev_login: bool) -> void:
+func _start_rooms(port: int, data_dir: String, accounts: bool) -> void:
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	var state: ServerState = null
 	if accounts:
-		var who: Identity = DevIdentity.new()
-		if not dev_login:
-			who = DiscordIdentity.new(self, OS.get_environment("DISCORD_CLIENT_ID"), OS.get_environment("DISCORD_CLIENT_SECRET"))
-			if OS.get_environment("DISCORD_CLIENT_ID") == "":
-				push_warning("DISCORD_CLIENT_ID is not set: nobody can sign in")
-		state = ServerState.new(SaveStore.new(data_dir), who, RULES)
-		state.redirect_uri = OS.get_environment("KF_REDIRECT_URI") if OS.get_environment("KF_REDIRECT_URI") != "" else DEFAULT_REDIRECT
+		state = ServerState.new(SaveStore.new(data_dir), RULES)
+		var key := OS.get_environment("BREVO_API_KEY")
+		var sender := OS.get_environment("MAIL_FROM")
+		var mail := BrevoMailer.new(self, key, sender, OS.get_environment("MAIL_FROM_NAME") if OS.get_environment("MAIL_FROM_NAME") != "" else "Kingdom Fighters")
+		if mail.enabled():
+			state.mailer = mail
+			print("password reset mail is on (from %s)" % sender)
+		else:
+			print("password reset mail is off (BREVO_API_KEY and MAIL_FROM not set): players use their recovery key")
 		var bootstrap := state.ensure_bootstrap()
 		if bootstrap != "":
-			print("No accounts yet. Bootstrap invite (one use): %s" % bootstrap)
+			print("No accounts yet. Bootstrap access link (one use): %s?access=%s" % [PAGE, bootstrap])
 		print("saving accounts and Kingdoms in %s" % data_dir)
 	_gateway = Gateway.new(rules, LAYOUT.spawn * CombatSim.UNITS_PER_PX, state)
 	_gateway.room_opened.connect(func(code: String): print("room %s opened" % code))

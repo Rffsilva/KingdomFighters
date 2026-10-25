@@ -12,9 +12,14 @@ extends Resource
 @export var name_max := 24
 
 @export_group("Invites")
-## A new invite link lasts this many days and works this many times.
+## Two kinds (decided 2026-10-25). An access invite lets one person make an
+## account; only the server owner makes them. A Kingdom invite code adds an
+## account that already exists to a Kingdom; its admins make them. Each lasts
+## this many days and works this many times (once, for now).
+@export var access_days := 14
+@export var access_uses := 1
 @export var invite_days := 7
-@export var invite_uses := 10
+@export var invite_uses := 1
 ## Open invites one Kingdom may have, and links one account may make a day.
 @export var max_open_invites := 20
 @export var invites_per_day := 20
@@ -22,3 +27,17 @@ extends Resource
 @export_group("Sessions")
 ## A sign-in stays valid this many days from its last use.
 @export var session_days := 90
+
+@export_group("Passwords")
+## Shortest password, longest email address, and the HMAC rounds a password is
+## stretched by (more rounds slow a thief down and the server's sign-in too).
+@export var password_min := 8
+@export var email_max := 120
+@export var password_rounds := 20000
+## Wrong passwords for one email before it is locked, and for how long.
+@export var login_tries := 5
+@export var login_lock_seconds := 600
+## A reset code mailed to a player works this many minutes; another can be
+## asked for after this many seconds.
+@export var reset_minutes := 30
+@export var reset_resend_seconds := 120

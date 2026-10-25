@@ -3,9 +3,11 @@ extends RefCounted
 ## The game server's Kingdoms and their invite links (docs/design/server.md).
 ## A Kingdom has a name, an owner (who made it), and members who are admins
 ## or players. Admins make invite links and kick players; only the owner
-## makes or removes admins, and the owner can't be kicked. An invite link is a
-## token that expires and works a limited number of times; a link with no
-## Kingdom only creates an account (the server's first one).
+## makes or removes admins, and the owner can't be kicked. There are two kinds
+## of invite, both expiring and used a limited number of times: a Kingdom
+## invite (a short code an admin makes, adds an existing account to the
+## Kingdom) and an access invite (a long token the server owner makes, with
+## no Kingdom: it lets one person create an account).
 ## Plain data with no network, saved as a dictionary. Every method that can
 ## be refused returns {"ok": false, "error": code} and changes nothing.
 
@@ -88,8 +90,9 @@ func of_account(account_id: int) -> Array:
 	return out
 
 
-## A link for `code` made by an admin. `code` "" is the first account's link,
-## made by the server (`by` 0).
+## An invite for `code` made by an admin; `code` "" is an access invite
+## (the caller checks `by` may make it; 0 is the server itself, for the first
+## account).
 func make_invite(code: String, by: int) -> Dictionary:
 	if code != "":
 		if not is_admin(code, by):
@@ -106,11 +109,38 @@ func make_invite(code: String, by: int) -> Dictionary:
 			today += 1
 	if by != 0 and today >= rules.invites_per_day:
 		return fail("limit")
-	var token := Crypto.new().generate_random_bytes(16).hex_encode()
-	var uses := rules.invite_uses if code != "" else 1
+	var token := Crypto.new().generate_random_bytes(16).hex_encode() if code == "" else new_code()
+	while invites.has(token):
+		token = new_code()
+	var uses := rules.invite_uses if code != "" else rules.access_uses
+	var days := rules.invite_days if code != "" else rules.access_days
 	invites[token] = {"token": token, "kingdom": code, "by": by, "made": clock.call(),
-			"expires": clock.call() + rules.invite_days * 86400, "uses": uses}
+			"expires": clock.call() + days * 86400, "uses": uses}
 	return {"ok": true, "token": token, "expires": invites[token].expires, "uses": uses}
+
+
+## A Kingdom invite code: 8 letters and digits without look-alikes, shown as
+## two groups of four (ABCD-EFGH). Stored without the dash.
+static func new_code() -> String:
+	var letters := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	var bytes := Crypto.new().generate_random_bytes(8)
+	var out := ""
+	for b in bytes:
+		out += letters[b % letters.length()]
+	return out
+
+
+static func show_code(code: String) -> String:
+	return code.substr(0, 4) + "-" + code.substr(4) if code.length() == 8 else code
+
+
+## The stored key for what a player typed: access tokens as they are, Kingdom
+## codes in capitals without dashes or spaces.
+func find_key(typed: String) -> String:
+	typed = typed.strip_edges()
+	if invites.has(typed):
+		return typed
+	return typed.to_upper().replace("-", "").replace(" ", "")
 
 
 func _usable(inv: Dictionary) -> bool:
@@ -119,13 +149,14 @@ func _usable(inv: Dictionary) -> bool:
 
 ## Whether the link can be used now, with where it leads.
 func invite_info(token: String) -> Dictionary:
-	var inv: Dictionary = invites.get(token, {})
+	var inv: Dictionary = invites.get(find_key(token), {})
 	if inv.is_empty() or not _usable(inv):
 		return {"valid": false}
 	var k: Dictionary = kingdoms.get(inv.kingdom, {})
 	if inv.kingdom != "" and k.is_empty():
 		return {"valid": false}
-	return {"valid": true, "kingdom": inv.kingdom, "kingdom_name": k.get("name", ""), "by": inv.by}
+	return {"valid": true, "type": "access" if inv.kingdom == "" else "kingdom", "kingdom": inv.kingdom,
+			"kingdom_name": k.get("name", ""), "by": inv.by}
 
 
 func open_invites(code: String, by: int) -> Array:
@@ -138,9 +169,29 @@ func open_invites(code: String, by: int) -> Array:
 	return out
 
 
+## The open access invites.
+func open_access() -> Array:
+	var out := []
+	for inv in invites.values():
+		if inv.kingdom == "" and _usable(inv):
+			out.append({"token": inv.token, "expires": inv.expires, "uses": inv.uses})
+	out.sort_custom(func(a, b): return a.expires < b.expires)
+	return out
+
+
 func revoke_invite(token: String, by: int) -> Dictionary:
+	token = find_key(token)
 	var inv: Dictionary = invites.get(token, {})
 	if inv.is_empty() or not is_admin(inv.kingdom, by):
+		return fail("forbidden")
+	invites.erase(token)
+	return {"ok": true}
+
+
+## The server owner takes back an access invite (the caller checks that).
+func revoke_access(token: String) -> Dictionary:
+	var inv: Dictionary = invites.get(token, {})
+	if inv.is_empty() or inv.kingdom != "":
 		return fail("forbidden")
 	invites.erase(token)
 	return {"ok": true}
@@ -149,6 +200,7 @@ func revoke_invite(token: String, by: int) -> Dictionary:
 ## Uses one go of the link for `account_id`: they join its Kingdom as a
 ## player. Returns {ok, kingdom} (kingdom "" for an account-only link).
 func redeem(token: String, account_id: int) -> Dictionary:
+	token = find_key(token)
 	var inv: Dictionary = invites.get(token, {})
 	if inv.is_empty() or not _usable(inv):
 		return fail("bad_invite")

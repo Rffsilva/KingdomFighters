@@ -108,6 +108,15 @@ func _ready() -> void:
 			OnlineVersus.pending_code = code
 			Versus.main_controller = _last_controller
 			_open_online.call_deferred()
+		var access := AccountSession.page_param("access")
+		var join := AccountSession.page_param("join")
+		if (access != "" or join != "") and ServerEndpoint.url() != "":
+			OnlineMode.pending_access = access
+			OnlineMode.pending_join = join
+			AccountSession.clean_page_address()
+			_open_battle = false
+			get_tree().change_scene_to_file.call_deferred(ONLINE)
+			return
 		var world_code := PeerJsHubTransport.world_in_url()
 		if world_code != "":
 			OnlineMode.pending_code = world_code

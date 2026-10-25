@@ -1,20 +1,25 @@
 extends SceneTree
 ## Headless tests for the game server's accounts and Kingdoms (AccountBook,
-## KingdomBook, ServerState with the dev sign-in): invite links (uses,
-## expiry, limits), roles (admins invite and kick players, only the owner
-## touches admins, the owner can't be kicked), sign-ins and saving. Run with:
+## KingdomBook, ServerState, Passwords): invite links (single use, expiry,
+## limits), roles (admins invite and kick players, only the owner touches
+## admins, the owner can't be kicked), email and password accounts, recovery
+## by key and by mailed code, and saving. Run with:
 ##   godot --headless --path . --script res://tests/test_accounts.gd
 
-const RULES: ServerRules = preload("res://data/server_rules.tres")
+const BASE_RULES: ServerRules = preload("res://data/server_rules.tres")
 const DIR := "user://test_accounts"
 
+var RULES: ServerRules
 var _failures: Array[String] = []
 var _now := 1000000
 
 
 func _initialize() -> void:
 	_clean(DIR)
-	_test_discord_parsing()
+	# Few rounds, so the passwords hash quickly here.
+	RULES = BASE_RULES.duplicate()
+	RULES.password_rounds = 20
+	_test_passwords()
 	_test_books()
 	_test_invites()
 	_test_roles()
@@ -50,25 +55,29 @@ func _clock() -> int:
 	return _now
 
 
-func _test_discord_parsing() -> void:
-	_check(DiscordIdentity.parse_token(200, '{"access_token":"abc","token_type":"Bearer"}') == "abc", "the access token is read")
-	_check(DiscordIdentity.parse_token(400, '{"error":"invalid_grant"}') == "", "a refused code gives no token")
-	_check(DiscordIdentity.parse_token(200, "nonsense") == "", "nonsense gives no token")
-	var user := DiscordIdentity.parse_user(200, '{"id":"123","username":"rick","global_name":"Ricardo"}')
-	_check(user.ok and user.id == "123" and user.name == "Ricardo", "the display name is used")
-	user = DiscordIdentity.parse_user(200, '{"id":"9","username":"rick","global_name":null}')
-	_check(user.ok and user.name == "rick", "the username is used with no display name")
-	_check(not DiscordIdentity.parse_user(401, "{}").ok, "an unauthorized answer is not a user")
-	_check(not DiscordIdentity.parse_user(200, '{"username":"x"}').ok, "no id is not a user")
+func _test_passwords() -> void:
+	var record := Passwords.make("correct horse", 20)
+	_check(Passwords.check("correct horse", record), "the right password passes")
+	_check(not Passwords.check("correct horsf", record) and not Passwords.check("", record), "a wrong one fails")
+	_check(not Passwords.check("x", {}), "no record never passes")
+	_check(record.hash != "correct horse" and record.salt != "", "the text is not kept")
+	_check(Passwords.make("correct horse", 20).hash != record.hash, "each record has its own salt")
+	_check(AccountBook.is_email("ann@example.com", 120) and not AccountBook.is_email("ann", 120), "an email needs an @")
+	_check(not AccountBook.is_email("a b@example.com", 120) and not AccountBook.is_email("@example.com", 120), "and no spaces or empty name")
+	_check(not AccountBook.is_email("ann@example", 120) and not AccountBook.is_email("a@@b.com", 120), "and a dot after it, one @")
+	_check(AccountBook.clean_email("  Ann@Example.COM ") == "ann@example.com", "emails are compared in lower case")
+	var key := ServerState.new_recovery_key()
+	_check(key.length() == 19 and ServerState.clean_secret(key).length() == 16, "a recovery key is 16 letters in four groups")
+	_check(ServerState.clean_secret(key.to_lower().replace("-", " ")) == ServerState.clean_secret(key), "and is read in any case with spaces")
 
 
 func _test_books() -> void:
 	var accounts := AccountBook.new()
 	accounts.clock = _clock
-	var a := accounts.create("d1", "Ann")
-	var b := accounts.create("d2", "Bob")
+	var a := accounts.create("ann@x.com", "Ann", {})
+	var b := accounts.create("bob@x.com", "Bob", {})
 	_check(a.owner and not b.owner, "the first account is the owner")
-	_check(accounts.find_discord("d2").id == b.id and accounts.find_discord("zz").is_empty(), "accounts are found by Discord id")
+	_check(accounts.find_email("BOB@x.com").id == b.id and accounts.find_email("zz@x.com").is_empty(), "accounts are found by email")
 	var token := accounts.open_session(a.id, 90)
 	_check(accounts.account_for(token, 90).id == a.id, "a sign-in names its account")
 	_check(accounts.account_for("nope", 90).is_empty(), "an unknown sign-in names nobody")
@@ -92,7 +101,14 @@ func _kingdoms() -> KingdomBook:
 
 
 func _test_invites() -> void:
-	var k := _kingdoms()
+	var multi := RULES.duplicate()
+	multi.invite_uses = 3
+	var k := KingdomBook.new(multi)
+	k.clock = _clock
+	var solo := _kingdoms()
+	var single: String = solo.create(1, "Single").code
+	var once := solo.make_invite(single, 1)
+	_check(once.uses == 1 and solo.redeem(once.token, 2).ok and not solo.redeem(once.token, 3).ok, "a link works for one person only")
 	var made := k.create(1, "  Home  ")
 	_check(made.ok and k.kingdoms[made.code].name == "Home", "a Kingdom is made with a tidy name")
 	_check(not k.create(1, "   ").ok, "a Kingdom needs a name")
@@ -103,14 +119,14 @@ func _test_invites() -> void:
 	_check(k.role_of(code, 1) == "admin", "the maker is an admin")
 	_check(not k.make_invite(code, 2).ok, "a stranger can't make a link")
 	var inv := k.make_invite(code, 1)
-	_check(inv.ok and inv.uses == RULES.invite_uses, "an admin makes a link")
+	_check(inv.ok and inv.uses == multi.invite_uses, "an admin makes a link")
 	_check(k.invite_info(inv.token).valid and k.invite_info(inv.token).kingdom_name == "Home", "a link says where it leads")
 	var joined := k.redeem(inv.token, 2)
 	_check(joined.ok and joined.kingdom == code and k.role_of(code, 2) == "player", "using a link joins as a player")
-	_check(k.invites[inv.token].uses == RULES.invite_uses - 1, "a use is counted")
+	_check(k.invites[inv.token].uses == multi.invite_uses - 1, "a use is counted")
 	k.redeem(inv.token, 2)
-	_check(k.invites[inv.token].uses == RULES.invite_uses - 1, "a member using the link again costs no use")
-	for i in RULES.invite_uses - 1:
+	_check(k.invites[inv.token].uses == multi.invite_uses - 1, "a member using the link again costs no use")
+	for i in multi.invite_uses - 1:
 		k.redeem(inv.token, 100 + i)
 	_check(not k.redeem(inv.token, 999).ok, "a link stops working after its uses")
 	var expiring := k.make_invite(code, 1)
@@ -126,6 +142,7 @@ func _test_invites() -> void:
 	_check(k.redeem(boot.token, 7).kingdom == "" and not k.invite_info(boot.token).valid, "it creates no membership and is used up")
 	var small := RULES.duplicate()
 	small.max_members = 2
+	small.invite_uses = 5
 	var tiny := KingdomBook.new(small)
 	tiny.clock = _clock
 	var t: String = tiny.create(1, "Tiny").code
@@ -161,7 +178,7 @@ func _test_roles() -> void:
 
 
 func _state(dir: String) -> ServerState:
-	var s := ServerState.new(SaveStore.new(dir), DevIdentity.new(), RULES)
+	var s := ServerState.new(SaveStore.new(dir), RULES)
 	s.accounts.clock = _clock
 	s.kingdoms.clock = _clock
 	return s
@@ -174,30 +191,81 @@ func _ask(s: ServerState, op: Dictionary) -> Dictionary:
 	return got[0]
 
 
+## A fake mailer that keeps what it was asked to send.
+class FakeMailer:
+	extends Mailer
+	var sent: Array[Dictionary] = []
+
+	func enabled() -> bool:
+		return true
+
+	func send(to: String, subject: String, body: String, done: Callable) -> void:
+		sent.append({"to": to, "subject": subject, "body": body})
+		done.call(true)
+
+
+func _register(s: ServerState, email: String, name: String, invite: String, password := "longpassword") -> Dictionary:
+	return _ask(s, {"op": "register", "email": email, "name": name, "password": password, "invite": invite})
+
+
+## A Kingdom invite code made by an admin.
+func _link(s: ServerState, token: String, kingdom: String) -> String:
+	return _ask(s, {"op": "make_invite", "token": token, "kingdom": kingdom}).token
+
+
+## An access invite made by the server owner.
+func _access(s: ServerState, token: String) -> String:
+	return _ask(s, {"op": "make_access", "token": token}).token
+
+
 func _test_state() -> void:
 	var s := _state(DIR + "/state")
 	_check(_ask(s, {"op": "kingdoms", "token": "x"}).error == "bad_token", "asking without a sign-in is refused")
-	_check(_ask(s, {"op": "login", "code": "dev:1:Ann"}).error == "not_invited", "an unknown player needs an invite")
-	_check(_ask(s, {"op": "login", "code": "garbage"}).error == "login_failed", "a bad code fails")
+	_check(_register(s, "ann@x.com", "Ann", "").error == "not_invited", "an account needs an invite")
+	_check(_register(s, "ann@x.com", "Ann", "nonsense").error == "not_invited", "a made-up invite fails")
 	var boot := s.ensure_bootstrap()
 	_check(boot != "" and s.ensure_bootstrap() == boot, "the bootstrap link is made once")
-	var ann := _ask(s, {"op": "login", "code": "dev:1:Ann", "invite": boot})
-	_check(ann.ok and ann.account.owner and ann.account.name == "Ann", "the first sign-in makes the owner")
+	_check(_register(s, "ann.x.com", "Ann", boot).error == "bad_email", "a bad email is refused")
+	_check(_register(s, "ann@x.com", "  ", boot).error == "invalid_name", "a name is needed")
+	_check(_register(s, "ann@x.com", "Ann", boot, "short").error == "weak_password", "a short password is refused")
+	_check(s.kingdoms.invite_info(boot).valid, "and none of those used the invite up")
+	var ann := _register(s, "Ann@X.com", "Ann", boot)
+	_check(ann.ok and ann.account.owner and ann.account.name == "Ann" and ann.recovery_key.length() == 19, "the first account is the owner and gets a recovery key")
 	_check(s.ensure_bootstrap() == "", "no bootstrap link once there is an account")
+	_check(_register(s, "ann@x.com", "Other", boot).error == "not_invited", "the first invite works once")
 	var t: String = ann.token
 	var home := _ask(s, {"op": "create_kingdom", "token": t, "name": "Home"})
 	_check(home.ok, "Ann makes a Kingdom")
-	var inv := _ask(s, {"op": "make_invite", "token": t, "kingdom": home.code})
-	_check(_ask(s, {"op": "invite_info", "invite": inv.token}).kingdom_name == "Home", "anyone can look at a link before signing in")
-	var bob := _ask(s, {"op": "login", "code": "dev:2:Bob", "invite": inv.token})
-	_check(bob.ok and bob.joined == home.code and not bob.account.owner, "Bob signs in with the link and joins")
-	var again := _ask(s, {"op": "login", "code": "dev:2:Bob"})
-	_check(again.ok and again.account.id == bob.account.id, "Bob signs in again with no link")
+	var inv := _link(s, t, home.code)
+	var info := _ask(s, {"op": "invite_info", "invite": inv})
+	_check(info.kingdom_name == "Home" and info.type == "kingdom" and inv.length() == 8, "a Kingdom invite is a short code that says where it leads")
+	_check(_ask(s, {"op": "invite_info", "invite": ServerState.clean_secret(inv).insert(4, "-").to_lower()}).valid, "typed in any case with a dash it still works")
+	_check(_register(s, "bob@x.com", "Bob", inv).error == "not_invited", "a Kingdom code does not make an account")
+	var access := _access(s, t)
+	_check(_ask(s, {"op": "invite_info", "invite": access}).type == "access", "an access invite says what it is")
+	_check(_register(s, "ANN@x.com", "Twin", access).error == "email_taken", "an email has one account, whatever its case")
+	var bob := _register(s, "bob@x.com", "Bob", access)
+	_check(bob.ok and not bob.account.owner, "Bob makes his account with the access invite")
+	_check(_register(s, "cat@x.com", "Cat", access).error == "not_invited", "an access invite brings one person")
+	_check(_ask(s, {"op": "make_access", "token": bob.token}).error == "forbidden", "only the owner makes access invites")
+	_check(_ask(s, {"op": "make_invite", "token": bob.token, "kingdom": ""}).error == "forbidden", "a Kingdom invite can't pass for one")
+	_check(_ask(s, {"op": "join", "token": bob.token, "invite": _access(s, t)}).error == "bad_invite", "an access invite does not join a Kingdom")
+	_check(_ask(s, {"op": "join", "token": bob.token, "invite": inv}).ok, "Bob joins the Kingdom with its code")
+	var open: Array = _ask(s, {"op": "access_invites", "token": t}).invites
+	_check(open.size() == 1 and _ask(s, {"op": "access_invites", "token": bob.token}).error == "forbidden", "the owner lists open access invites")
+	_check(_ask(s, {"op": "revoke_access", "token": t, "invite": open[0].token}).ok and _ask(s, {"op": "access_invites", "token": t}).invites.is_empty(), "and takes one back")
+	var everyone: Array = _ask(s, {"op": "accounts", "token": t}).accounts
+	_check(everyone.size() == 2 and _ask(s, {"op": "accounts", "token": bob.token}).error == "forbidden", "the owner lists the accounts")
+	_check(_ask(s, {"op": "login", "email": "bob@x.com", "password": "wrong password"}).error == "bad_login", "a wrong password fails")
+	_check(_ask(s, {"op": "login", "email": "nobody@x.com", "password": "longpassword"}).error == "bad_login", "so does an unknown email, the same way")
+	var again := _ask(s, {"op": "login", "email": " Bob@X.com", "password": "longpassword"})
+	_check(again.ok and again.account.id == bob.account.id and again.token != bob.token, "Bob signs in again with his email and password")
 	_check(_ask(s, {"op": "login", "token": bob.token}).ok, "a saved sign-in resumes")
 	var list: Array = _ask(s, {"op": "kingdoms", "token": bob.token}).kingdoms
 	_check(list.size() == 1 and list[0].role == "player" and list[0].members == 2, "Bob sees his Kingdom as a player")
 	var members: Array = _ask(s, {"op": "members", "token": bob.token, "kingdom": home.code}).members
 	_check(members.size() == 2 and members[0].name == "Ann", "members are listed with their names")
+	_check(not str(members).contains("x.com") and not str(members).contains("hash"), "and show no emails or hashes")
 	_check(_ask(s, {"op": "members", "token": t, "kingdom": "ZZZZZ"}).error == "forbidden", "a stranger sees no members")
 	_check(_ask(s, {"op": "make_invite", "token": bob.token, "kingdom": home.code}).error == "forbidden", "a player makes no link")
 	var ended := []
@@ -205,26 +273,81 @@ func _test_state() -> void:
 	_check(_ask(s, {"op": "kick", "token": t, "kingdom": home.code, "account": bob.account.id}).ok, "Ann kicks Bob")
 	_check(ended == [[home.code, bob.account.id]], "the gateway is told")
 	_check(_ask(s, {"op": "kingdoms", "token": bob.token}).kingdoms.is_empty(), "Bob has no Kingdom now")
-	var cat := _ask(s, {"op": "login", "code": "dev:3:Cat", "invite": _ask(s, {"op": "make_invite", "token": t, "kingdom": home.code}).token})
-	_check(_ask(s, {"op": "accept", "token": bob.token, "invite": _ask(s, {"op": "make_invite", "token": t, "kingdom": home.code}).token}).ok, "Bob rejoins with a new link")
+	var cat := _register(s, "cat@x.com", "Cat", _access(s, t))
+	_check(_ask(s, {"op": "join", "token": bob.token, "invite": _link(s, t, home.code)}).ok, "Bob rejoins with a new code")
 	var disabled := []
 	s.account_disabled.connect(func(a: int): disabled.append(a))
 	_check(_ask(s, {"op": "disable", "token": bob.token, "account": cat.account.id}).error == "forbidden", "only the owner disables accounts")
 	_check(_ask(s, {"op": "disable", "token": t, "account": cat.account.id}).ok and disabled == [cat.account.id], "the owner disables Cat")
 	_check(_ask(s, {"op": "kingdoms", "token": cat.token}).error == "bad_token", "a disabled account is signed out")
-	_check(_ask(s, {"op": "login", "code": "dev:3:Cat"}).error == "disabled", "and can't sign in again")
+	_check(_ask(s, {"op": "login", "email": "cat@x.com", "password": "longpassword"}).error == "disabled", "and can't sign in again")
+	_test_passwords_in_state(s, bob)
+	_test_recovery(s, bob)
+
+
+func _test_passwords_in_state(s: ServerState, bob: Dictionary) -> void:
+	var failed := _ask(s, {"op": "change_password", "token": bob.token, "old": "nope nope", "new": "brand new one"})
+	_check(failed.error == "bad_login", "changing a password needs the old one")
+	_check(_ask(s, {"op": "change_password", "token": bob.token, "old": "longpassword", "new": "short"}).error == "weak_password", "and a long enough new one")
+	var changed := _ask(s, {"op": "change_password", "token": bob.token, "old": "longpassword", "new": "brand new one"})
+	_check(changed.ok and _ask(s, {"op": "kingdoms", "token": bob.token}).error == "bad_token", "a new password ends the old sign-ins")
+	_check(_ask(s, {"op": "kingdoms", "token": changed.token}).ok, "and gives a fresh one")
+	_check(_ask(s, {"op": "login", "email": "bob@x.com", "password": "longpassword"}).error == "bad_login", "the old password is gone")
+	var ok := _ask(s, {"op": "login", "email": "bob@x.com", "password": "brand new one"})
+	_check(ok.ok, "the new one works")
+	# Wrong passwords lock the email for a while.
+	for i in RULES.login_tries:
+		_ask(s, {"op": "login", "email": "bob@x.com", "password": "guess %d" % i})
+	_check(_ask(s, {"op": "login", "email": "bob@x.com", "password": "brand new one"}).error == "locked", "too many wrong passwords lock the email")
+	_now += RULES.login_lock_seconds + 1
+	_check(_ask(s, {"op": "login", "email": "bob@x.com", "password": "brand new one"}).ok, "the lock ends")
+
+
+func _test_recovery(s: ServerState, bob: Dictionary) -> void:
+	# Recovery key: also needs a fresh account, whose key we know.
+	var boot := _access(s, _ask(s, {"op": "login", "email": "ann@x.com", "password": "longpassword"}).token)
+	var dan := _register(s, "dan@x.com", "Dan", boot)
+	_check(_ask(s, {"op": "recover", "email": "dan@x.com", "key": "AAAA-BBBB-CCCC-DDDD", "password": "another one"}).error == "bad_recovery", "a wrong recovery key fails")
+	var key: String = dan.recovery_key
+	var weak := _ask(s, {"op": "recover", "email": "dan@x.com", "key": key, "password": "x"})
+	_check(weak.error == "weak_password", "a recovery needs a long enough password")
+	var recovered := _ask(s, {"op": "recover", "email": "DAN@x.com", "key": key.to_lower(), "password": "another one"})
+	_check(recovered.ok and recovered.recovery_key != key and recovered.recovery_key.length() == 19, "the key resets the password and a new key comes back")
+	_check(_ask(s, {"op": "login", "email": "dan@x.com", "password": "another one"}).ok, "the new password works")
+	_check(_ask(s, {"op": "kingdoms", "token": dan.token}).error == "bad_token", "and the old sign-in ended")
+	_check(_ask(s, {"op": "recover", "email": "dan@x.com", "key": key, "password": "third try ok"}).error == "bad_recovery", "a spent key is spent")
+	# Mailed code.
+	_check(_ask(s, {"op": "forgot", "email": "dan@x.com"}).error == "no_mail", "no mail set up is said plainly")
+	var mail := FakeMailer.new()
+	s.mailer = mail
+	_check(_ask(s, {"op": "forgot", "email": "nobody@x.com"}).ok and mail.sent.is_empty(), "an unknown email gets the same answer and no mail")
+	_check(_ask(s, {"op": "forgot", "email": "dan@x.com"}).ok and mail.sent.size() == 1 and mail.sent[0].to == "dan@x.com", "a known email gets a mail")
+	_check(_ask(s, {"op": "forgot", "email": "dan@x.com"}).ok and mail.sent.size() == 1, "but only one every few minutes")
+	var body: String = mail.sent[0].body
+	var code := body.get_slice("code is ", 1).get_slice("\n", 0)
+	_check(code.length() == 8, "the mail carries an 8 letter code")
+	_check(_ask(s, {"op": "reset", "email": "dan@x.com", "code": "ZZZZZZZZ", "password": "reset with mail"}).error == "bad_recovery", "a wrong code fails")
+	var reset := _ask(s, {"op": "reset", "email": "dan@x.com", "code": code.to_lower(), "password": "reset with mail"})
+	_check(reset.ok and _ask(s, {"op": "login", "email": "dan@x.com", "password": "reset with mail"}).ok, "the code resets the password")
+	_check(_ask(s, {"op": "reset", "email": "dan@x.com", "code": code, "password": "again again"}).error == "bad_recovery", "a code works once")
+	_now += 130
+	_ask(s, {"op": "forgot", "email": "dan@x.com"})
+	var late: String = mail.sent[1].body.get_slice("code is ", 1).get_slice("\n", 0)
+	_now += RULES.reset_minutes * 60 + 1
+	_check(_ask(s, {"op": "reset", "email": "dan@x.com", "code": late, "password": "too late now"}).error == "bad_recovery", "a code expires")
 
 
 func _test_saving() -> void:
 	var s := _state(DIR + "/saving")
 	var boot := s.ensure_bootstrap()
-	var ann := _ask(s, {"op": "login", "code": "dev:1:Ann", "invite": boot})
+	var ann := _register(s, "ann@x.com", "Ann", boot)
 	var home := _ask(s, {"op": "create_kingdom", "token": ann.token, "name": "Kept"})
 	var inv := _ask(s, {"op": "make_invite", "token": ann.token, "kingdom": home.code})
 	var reloaded := _state(DIR + "/saving")
 	_check(_ask(reloaded, {"op": "kingdoms", "token": ann.token}).kingdoms.size() == 1, "accounts, sign-ins and Kingdoms survive a restart")
 	_check(reloaded.kingdoms.invite_info(inv.token).valid, "so do invite links")
-	_check(reloaded.accounts.next_id == 2 and reloaded.accounts.find_discord("dev-1").name == "Ann", "and Discord ids")
+	_check(reloaded.accounts.next_id == 2 and reloaded.accounts.find_email("ann@x.com").name == "Ann", "and emails")
+	_check(_ask(reloaded, {"op": "login", "email": "ann@x.com", "password": "longpassword"}).ok, "and passwords")
 	var store := SaveStore.new(DIR + "/plain")
 	_check(store.write("doc", {"a": 1}) and store.read("doc").get("a") == 1, "the store reads what it wrote")
 	_check(store.read("missing").is_empty(), "a missing document is empty")
