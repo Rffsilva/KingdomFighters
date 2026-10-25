@@ -40,6 +40,13 @@ func join(code: String) -> void:
 	_connect("G|JOIN|" + code)
 
 
+## Enters a Kingdom's room as a signed-in account (`token` is the sign-in the
+## account client gave); only its members get in.
+func enter(kingdom: String, token: String) -> void:
+	room_code = kingdom
+	_connect("S|" + JSON.stringify({"op": "enter", "token": token, "kingdom": kingdom}))
+
+
 func _connect(first: String) -> void:
 	close()
 	_first = first
