@@ -19,6 +19,7 @@ ANKLE_Z = 4.2
 NECK_Z = 55         # the head's anchor
 SHOULDER_Z = 50
 SHOULDER_X = 15.5
+BODY_BULK = 1.5    # how much wider and deeper the body is drawn than modeled (gen_lowpoly_art.BULK)
 HS = 1.3           # the head's size (1 = a quarter of the height)
 HEAD_Z = NECK_Z + 11 * HS  # the middle of the skull
 ARM_LENGTH = 24     # shoulder to the end of the fist
@@ -203,6 +204,17 @@ TORSO = [  # (z, rx, ry, cx, cy)
     (53.0, 11.6, 7.0, 0, 0),
     (54.5, 4.8, 4.2, 0, 0),
 ]
+
+
+def torso_section(z, sex=0):
+    """The torso's (rx, ry, cx, cy) at height z as drawn (bulked), or None
+    outside it: for keeping hair and the like out of the body."""
+    secs = TORSO if sex == 0 else TORSO_FEMALE
+    for a, b in zip(secs, secs[1:]):
+        if a[0] <= z <= b[0]:
+            t = (z - a[0]) / (b[0] - a[0])
+            return tuple((a[i] + (b[i] - a[i]) * t) * BODY_BULK for i in range(1, 5))
+    return None
 
 
 def torso(color, pad=0.0, top=None, bottom=None, n=8):

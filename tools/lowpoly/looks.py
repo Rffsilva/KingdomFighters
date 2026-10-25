@@ -6,6 +6,8 @@ the game are in scripts/game/appearance.gd, in this order.
 """
 import math
 
+import numpy as np
+
 import human as H
 from human import HAIR, HEAD_Z, HS, LIP, NECK_Z, SKULL_TOP, hz, on_skull, skull, skull_radius
 from mesh import Mesh, box, cone, loft, sphere, tube
@@ -19,6 +21,57 @@ TIE = "#8c3a32"
 def _surface(piece, angle, push):
     a = math.radians(angle)
     return piece.move(push * math.sin(a), push * math.cos(a), 0)
+
+
+# Hair hangs outside the body (and the armor over it): this far from the
+# torso's surface, in drawn pixels.
+ARMOR_PAD = 2.5
+
+
+def surface_y(x, z, sex, extra=ARMOR_PAD, front=True):
+    """The y of the torso's front (or back) surface plus `extra` at height z
+    and sideways position x, for routing a braid over the chest or down the
+    back; the torso's axis if there is no torso there."""
+    sec = H.torso_section(z, sex)
+    if sec is None:
+        return 0.0
+    rx, ry, cx, cy = sec[0] + extra, sec[1] + extra, sec[2], sec[3]
+    t = math.sqrt(max(0.0, 1.0 - ((x - cx) / rx) ** 2))
+    return cy + ry * t if front else cy - ry * t
+
+
+def outside(p, sex, extra=ARMOR_PAD):
+    """`p` kept out of the torso grown by `extra`: a vertex behind the
+    torso's middle is pushed back out of it (hair lying on the back), any
+    other lifts up to where the torso ends (hair that would hang in front of
+    the chest or over a shoulder stops above it instead)."""
+    sec = H.torso_section(p[2], sex)
+    if sec is None:
+        return tuple(p)
+    rx, ry, cx, cy = sec[0] + extra, sec[1] + extra, sec[2], sec[3]
+    dx, dy = p[0] - cx, p[1] - cy
+    if (dx / rx) ** 2 + (dy / ry) ** 2 >= 1.0:
+        return tuple(p)
+    if dy < -0.35 * ry:
+        y = cy - ry * math.sqrt(max(0.0, 1.0 - (dx / rx) ** 2))
+        return (p[0], y, p[2])
+    z = p[2]
+    while z < H.NECK_Z + 2:
+        z += 0.25
+        sec = H.torso_section(z, sex)
+        if sec is None:
+            break
+        rx, ry = sec[0] + extra, sec[1] + extra
+        if (dx / rx) ** 2 + ((p[1] - sec[3]) / ry) ** 2 >= 1.0:
+            break
+    return (p[0], p[1], z)
+
+
+def clear_torso(mesh, sex):
+    """The hair mesh with every vertex that is inside the body pushed out of it."""
+    if mesh is None:
+        return None
+    return mesh.apply(lambda pts: np.array([outside(p, sex) for p in pts]))
 
 
 def scar(side=-1):
@@ -147,6 +200,10 @@ def marking_mesh(index):
 
 # --- Hair ---
 
+CROWN_PAD = 1.7
+CROWN_FROM = 6.0     # the cap's rows above this (unscaled height above the head's middle) keep CROWN_PAD
+
+
 def cap(front=6.0, side=None, back=-5.0, pad=2.0, n=14, straight_below=-1.0):
     """A cap of hair whose lower edge is at `front` over the brow, `side` over
     the ears and `back` at the nape (unscaled heights above the head's
@@ -156,6 +213,8 @@ def cap(front=6.0, side=None, back=-5.0, pad=2.0, n=14, straight_below=-1.0):
     # Rows at the skull's own ring heights (and the edge), so the cap follows
     # its curve all round instead of cutting across it.
     levels = [None] + [hz(dz) for dz in (-10.5, -7.5, -3.5, 0.0, 2.5, 4.5, 6.5, 8.5, 10.0)] + [H.SKULL[-1][0] + 0.6]
+    # The crown is never thinner than CROWN_PAD, or the skull shows through
+    # the faceted cap (and the jitter).
     rows = []
     for level in levels:
         r = []
@@ -169,11 +228,11 @@ def cap(front=6.0, side=None, back=-5.0, pad=2.0, n=14, straight_below=-1.0):
             else:
                 low = side + (back - side) * (off - 110) / 70
             z = hz(low) if level is None else max(hz(low), level)
-            rx, ry = skull_radius(max(z, hz(straight_below)), pad)
+            rx, ry = skull_radius(max(z, hz(straight_below)), max(pad, CROWN_PAD) if z > hz(CROWN_FROM) else pad)
             a = math.radians(ang)
             r.append((rx * math.sin(a), ry * math.cos(a) - 0.3, z))
         rows.append(r)
-    rows.append([(0, -0.5, SKULL_TOP + pad)])
+    rows.append([(0, -0.5, SKULL_TOP + max(pad, CROWN_PAD))])
     return loft(rows, HAIR)
 
 
@@ -207,14 +266,18 @@ def crest():
     return m
 
 
-def braid(side):
+def braid(side, sex=1):
+    """A braid over the shoulder, lying on the chest."""
     m = Mesh()
     start = on_skull(side * 100, hz(-2), 0.8)
-    end = (side * 10.5, 5.0, NECK_Z - 16)
-    for k in range(8):
-        t = k / 7
+    end_z = NECK_Z - 14
+    end = (side * 11.5, surface_y(side * 11.5, end_z, sex, ARMOR_PAD + 1.6), end_z)
+    for k in range(12):
+        t = k / 11
         p = (start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t,
              start[2] + (end[2] - start[2]) * t)
+        if t > 0.5:
+            p = (p[0], max(p[1], surface_y(p[0], p[2], sex, ARMOR_PAD + 1.4)), p[2])
         m += sphere(p, (2.3 - t * 0.5, 2.0 - t * 0.4, 2.0), 5, 3, HAIR)
     m += sphere(end, (1.2, 1.2, 1.4), 4, 2, TIE)
     return m
@@ -231,14 +294,14 @@ def topknot():
 
 
 def dreadlocks():
-    """Thick locks hanging from all round the hairline to the shoulders."""
+    """Thick locks hanging from all round the hairline to the neck."""
     m = cap(front=8.5, side=2.0, back=-3.0, pad=1.3)
     for k in range(17):
         ang = -180 + k * (360 / 17)
         if abs(ang) < 45:
             continue
         top = on_skull(ang, hz(6.0 if abs(ang) < 100 else 3.0), 1.3)
-        drop = 19.0 + (k * 7 % 5) * 1.5
+        drop = 6.5 + (k * 7 % 5) * 0.8   # ends above the shoulders
         mid = on_skull(ang, hz(-4.0), 3.4)
         end = on_skull(ang, hz(-4.0), 5.0)[:2] + (hz(-4.0 - drop),)
         m += tube([top, mid, end], [2.2, 2.0, 1.4], 4, HAIR, phase=k * 0.3)
@@ -255,7 +318,7 @@ def wild_mane():
             continue
         base = on_skull(ang, hz(2.0 + (k % 3) * 3.0), 2.0)
         a = math.radians(ang)
-        tip = (base[0] + math.sin(a) * 6.5, base[1] + math.cos(a) * 5.0 - 1.0, base[2] - 13.0 - (k % 4) * 2.0)
+        tip = (base[0] + math.sin(a) * 6.5, base[1] + math.cos(a) * 5.0 - 1.0, base[2] - 11.0 - (k % 4) * 1.5)
         m += cone(base, tip, 3.6, 4, HAIR, phase=0.5, squash=0.6)
     for ang in (-50, -20, 15, 45):
         base = on_skull(ang, hz(11.5), 1.6)
@@ -267,8 +330,8 @@ def wild_mane():
 def balding():
     """A bald crown with a horseshoe of hair round the sides and back."""
     m = Mesh()
-    for dz, r, push in ((3.0, 2.2, 0.9), (-1.0, 2.6, 1.2)):
-        pts = [on_skull(ang, hz(dz), push) for ang in range(70, 291, 20)]
+    for dz, r, push in ((4.5, 2.0, 0.9), (2.2, 2.4, 1.1), (-0.2, 2.6, 1.2), (-2.6, 2.4, 1.2)):
+        pts = [on_skull(ang, hz(dz), push) for ang in range(70, 291, 15)]
         m += tube(pts, [r * 0.6] + [r] * (len(pts) - 2) + [r * 0.6], 5, HAIR, squash=0.8)
     return m.jitter(0.25, 15)
 
@@ -279,11 +342,13 @@ def warrior_braid():
     for ang in (-24, 0, 24):
         m += cone(on_skull(ang, hz(9.5), 1.2), on_skull(ang * 1.5 + 180, hz(9.0), 2.2), 2.0, 4, HAIR, squash=0.5)
     start = on_skull(180, hz(-1.0), 1.4)
-    end = (0, start[1] + 2.5, NECK_Z - 17)
+    end_z = NECK_Z - 17
+    end = (0, surface_y(0, end_z, 0, ARMOR_PAD + 2.0, front=False), end_z)
     for k in range(10):
         t = k / 9
         p = (0, start[1] + (end[1] - start[1]) * t - math.sin(t * math.pi) * 1.0,
              start[2] + (end[2] - start[2]) * t)
+        p = (0, min(p[1], surface_y(0, p[2], 0, ARMOR_PAD + 1.5, front=False)), p[2])
         m += sphere(p, (3.2 - t * 0.8, 2.6 - t * 0.5, 2.3), 5, 3, HAIR, phase=0.25 * (k % 2))
     m += sphere(end, (1.8, 1.8, 1.6), 4, 2, TIE)
     return m.jitter(0.2, 16)
@@ -312,9 +377,9 @@ def twin_buns():
 
 def curls():
     """A big cloud of curls round the head and down to the shoulders."""
-    m = cap(front=7.0, side=-10.0, back=-17.0, pad=2.4, straight_below=-1.0)
+    m = cap(front=7.0, side=-9.0, back=-17.0, pad=2.4, straight_below=-1.0)
     k = 0
-    for z in (10.5, 6.5, 2.5, -2.0, -6.5, -11.0, -15.0):
+    for z in (10.5, 6.5, 2.5, -2.0, -6.5, -10.0, -13.0):
         for ang in range(-180, 180, 30):
             ang += 15 * (k % 2)
             if (z < 6 and abs(ang) < 70) or (z < -11 and abs(ang) < 100):
@@ -335,7 +400,7 @@ def side_swept():
         side = 70 + k * 10
         pts = [on_skull(start, hz(11.5), 1.6), on_skull((start + side) / 2, hz(9.5), 2.4),
                on_skull(side, hz(3.0), 2.8), on_skull(side, hz(-4.0), 3.2)[:2] + (hz(-6.0),),
-               on_skull(side + 5, hz(-4.0), 3.6)[:2] + (hz(-17.0 + k * 0.8),)]
+               on_skull(side + 5, hz(-4.0), 3.6)[:2] + (hz(-12.0 + k * 0.4),)]
         m += tube(pts, [2.0, 2.6, 2.8, 2.6, 1.0], 4, HAIR, phase=k * 0.25, squash=0.6)
     return m.jitter(0.25, 20)
 
@@ -353,7 +418,11 @@ def crown_braid():
 
 
 def hair_mesh(sex, index):
-    """The hair style, or None (shaved)."""
+    """The hair style, or None (shaved), kept out of the body."""
+    return clear_torso(_hair_mesh(sex, index), sex)
+
+
+def _hair_mesh(sex, index):
     if sex == 0:
         return [
             lambda: H.hair(),

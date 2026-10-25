@@ -23,6 +23,9 @@ extends SceneTree
 ##   levels: a preset (only=<preset>, tier=1..4, default 4) with all its gear
 ##     at gear levels +0, +3, +5, +7, +9, +10, +11 and +12 (a row each), in 4
 ##     facings; tick=<n> picks the shine's and glow's moment.
+##   hair: every hair style of one sex (rows) in the 5 facings; sex=0|1, only=<preset>
+##     for that preset's gear (default: bare), hairs=0,1,.. to pick styles, face=<n>, helm=none
+##     to take the preset's helm off.
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
 ##     in a row in their soldier gear (to compare sizes).
 
@@ -75,6 +78,8 @@ func _initialize() -> void:
 			_tiers()
 		"levels":
 			_levels()
+		"hair":
+			_hair()
 	_capture.call_deferred()
 
 
@@ -167,6 +172,32 @@ func _sheet() -> void:
 			_press(sim, "", -1)
 			_cells.append({"sim": sim, "col": col, "row": row, "label": names[row] if col == 0 else ""})
 	_show(SHEET_FACINGS.size(), names.size())
+
+
+func _hair() -> void:
+	_cell_size = Vector2(120, 150)
+	_zoom = float(args.get("zoom", "1.6"))
+	var sex := int(args.get("sex", "0"))
+	var styles: Array = args.get("hairs", "0,1,2,3,4,5,6,7,8,9").split(",")
+	for row in styles.size():
+		for col in SHEET_FACINGS.size():
+			var stats: FighterStats = _player(args.only) if args.has("only") else PLAYER.duplicate()
+			if not args.has("only"):
+				for slot in ["helm", "gloves", "chest", "pants"]:
+					stats.set(slot, null)
+			if args.get("helm", "") == "none":
+				stats.helm = null
+			var look := Appearance.new()
+			# "<sex>:<hair>" picks the sex of a row.
+			var pick: PackedStringArray = str(styles[row]).split(":")
+			look.sex = int(pick[0]) if pick.size() > 1 else sex
+			look.face = int(args.get("face", "0"))
+			look.hair = int(pick[-1])
+			stats.appearance = look
+			var sim := _new_sim(stats, SHEET_FACINGS[col])
+			_press(sim, "", -1)
+			_cells.append({"sim": sim, "col": col, "row": row, "label": "hair %s" % styles[row] if col == 0 else ""})
+	_show(SHEET_FACINGS.size(), styles.size())
 
 
 func _tiers() -> void:
