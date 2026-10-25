@@ -199,10 +199,12 @@ func _scenes() -> void:
 	_yard_duel(net, yard, guest)
 	_yard_watch(net, yard, guest)
 	yard.queue_free()
+	ServerEndpoint.forced_off = true
 	var lobby = load("res://scenes/online.tscn").instantiate()
 	root.add_child(lobby)
 	_check(lobby.slot == 0 and not lobby._host_button.disabled, "the lobby picks the first character")
 	lobby.queue_free()
+	ServerEndpoint.forced_off = false
 	Screen.courtyard_slot = -1
 	Courtyard.roster_path = CharacterRoster.SAVE_PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))

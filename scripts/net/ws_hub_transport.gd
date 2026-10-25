@@ -10,6 +10,9 @@ extends HubTransport
 ## The server's address is the page's ?kf_server= (ws:// or wss://), see
 ## `ServerEndpoint`.
 
+## What `failed` says when the server could not be reached at all.
+const UNREACHABLE := "Could not reach the game server."
+
 ## The server's answer to host(): the new room's code, also set for join().
 var room_code := ""
 
@@ -55,7 +58,7 @@ func _connect(first: String) -> void:
 	var err := _ws.connect_to_url(_url)
 	if err != OK:
 		_ws = null
-		failed.emit("Could not reach the game server.")
+		failed.emit(UNREACHABLE)
 
 
 ## Guest: to the host (`peer` is ignored).
@@ -89,7 +92,7 @@ func poll() -> void:
 	match state:
 		WebSocketPeer.STATE_CONNECTING:
 			if Time.get_ticks_msec() - _started > 10000:
-				_drop("Could not reach the game server.")
+				_drop(UNREACHABLE)
 		WebSocketPeer.STATE_CLOSED:
 			var was_in := _in_room
 			_ws = null
@@ -98,7 +101,7 @@ func poll() -> void:
 			if was_in:
 				closed.emit()
 			else:
-				failed.emit("Could not reach the game server.")
+				failed.emit(UNREACHABLE)
 
 
 func _receive(text: String) -> void:

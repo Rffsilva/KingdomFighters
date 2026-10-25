@@ -89,6 +89,7 @@ func _run() -> void:
 		mode.queue_free()
 		await process_frame
 		await process_frame
+	await _rejoin_tests(alice, home)
 	AccountSession.save_token(_url, "", SESSION)
 	if _failures.is_empty():
 		print("test_online_kingdoms: all passed")
@@ -97,6 +98,47 @@ func _run() -> void:
 		for f in _failures:
 			printerr("FAIL: " + f)
 		quit(1)
+
+
+## A room lost to the connection is entered again by itself: straight back in
+## when the server answers, trying again while it can't be reached, and the
+## Kingdoms list when the server turns the player away or the tries run out.
+func _rejoin_tests(alice: Dictionary, home: Dictionary) -> void:
+	var kingdom := {"code": home.code, "name": "Home", "role": "admin"}
+	AccountSession.save_token(_url, alice.token, SESSION)
+	OnlineMode.rejoin = {"slot": 0, "kingdom": kingdom, "tries": 0}
+	var mode := OnlineMode.new()
+	mode.server_url = _url
+	root.add_child(mode)
+	_check(await _until(func(): return mode._inside), "a lost room is entered again by itself")
+	_check(OnlineMode.rejoin.is_empty(), "then there is nothing left to rejoin")
+	mode.queue_free()
+	await process_frame
+	await process_frame
+
+	var dead := "ws://127.0.0.1:1"
+	AccountSession.save_token(dead, alice.token, SESSION)
+	OnlineMode.rejoin = {"slot": 0, "kingdom": kingdom, "tries": 0}
+	mode = OnlineMode.new()
+	mode.server_url = dead
+	root.add_child(mode)
+	_check(await _until(func(): return int(OnlineMode.rejoin.get("tries", 0)) >= 1), "an unreachable server is tried again")
+	_check(mode._rejoining and mode.screen == OnlineMode.Screen.WAITING, "while the player waits")
+	mode._cancel()
+	_check(not mode._rejoining and OnlineMode.rejoin.is_empty(), "Cancel gives up")
+	_check(mode.screen == OnlineMode.Screen.KINGDOMS, "to the Kingdoms")
+	mode.queue_free()
+	await process_frame
+	AccountSession.save_token(dead, "", SESSION)
+
+	AccountSession.save_token(_url, "", SESSION)
+	OnlineMode.rejoin = {"slot": 0, "kingdom": kingdom, "tries": 0}
+	mode = OnlineMode.new()
+	mode.server_url = _url
+	root.add_child(mode)
+	_check(not mode._rejoining and OnlineMode.rejoin.is_empty(), "without a saved sign-in there is nothing to rejoin with")
+	mode.queue_free()
+	await process_frame
 
 
 func _until(cond: Callable) -> bool:

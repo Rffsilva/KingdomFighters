@@ -27,6 +27,10 @@ var _invite_button: Button
 ## In a Kingdom's room: the invite button makes a single-use link through
 ## `invite_maker(done)` (admins), else it is not shown.
 var account_room := false
+## In a Kingdom's room: the Kingdom and the character's slot, to go back in
+## when the connection drops.
+var kingdom := {}
+var slot := -1
 var invite_maker := Callable()
 var _copied_ticks := 0
 ## The chest was open when the duel began: it closes when the duel ends.
@@ -352,7 +356,10 @@ func _duel_tick() -> void:
 
 func _on_ended(reason: String) -> void:
 	get_tree().paused = false
-	OnlineMode.notice = reason
+	if account_room and reason == WorldLink.LOST and not kingdom.is_empty():
+		OnlineMode.rejoin = {"slot": slot, "kingdom": kingdom, "tries": 0}
+	else:
+		OnlineMode.notice = reason
 	get_tree().change_scene_to_file(ONLINE)
 
 

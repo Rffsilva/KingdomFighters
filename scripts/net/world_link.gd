@@ -34,6 +34,10 @@ extends RefCounted
 ## and decides marks and duels, and calls `tick_room()` every tick. Guests
 ## can't tell the difference but for the missing player 0.
 
+## What `ended` says when the connection to the server dropped (not when the
+## server sent the player away): Online mode tries to get back in.
+const LOST := "The server closed."
+
 ## A player who joined (not this one): read `remotes[id]`.
 signal joined(id: int)
 signal left(id: int)
@@ -149,7 +153,7 @@ func _init(link: HubTransport, host: bool, character: CharacterSheet, stat_rules
 		transport.peer_joined.connect(_on_peer_joined)
 		transport.peer_left.connect(_on_peer_left)
 	else:
-		transport.closed.connect(func(): _end("The server closed."))
+		transport.closed.connect(func(): _end(LOST))
 		transport.send("", "ctl", "H|" + my_code)
 
 
