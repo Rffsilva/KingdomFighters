@@ -52,9 +52,9 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	_server.message.connect(func(id: int, text: String): _server.send(id, text))
-	_server.client_connected.connect(func(id: int): print("client %d connected" % id))
-	_server.client_closed.connect(func(id: int): print("client %d left" % id))
-	print("echo server listening on port %d" % _server.port())
+	_server.client_connected.connect(func(id: int): _log("client %d connected" % id))
+	_server.client_closed.connect(func(id: int): _log("client %d left" % id))
+	_log("echo server listening on port %d" % _server.port())
 
 
 func _start_rooms(port: int, data_dir: String, accounts: bool) -> void:
@@ -67,22 +67,22 @@ func _start_rooms(port: int, data_dir: String, accounts: bool) -> void:
 		var mail := BrevoMailer.new(self, key, sender, OS.get_environment("MAIL_FROM_NAME") if OS.get_environment("MAIL_FROM_NAME") != "" else "Kingdom Fighters")
 		if mail.enabled():
 			state.mailer = mail
-			print("password reset mail is on (from %s)" % sender)
+			_log("password reset mail is on (from %s)" % sender)
 		else:
-			print("password reset mail is off (BREVO_API_KEY and MAIL_FROM not set): players use their recovery key")
+			_log("password reset mail is off (BREVO_API_KEY and MAIL_FROM not set): players use their recovery key")
 		var bootstrap := state.ensure_bootstrap()
 		if bootstrap != "":
-			print("No accounts yet. Bootstrap access link (one use): %s" % bootstrap_link(bootstrap))
-		print("saving accounts and Kingdoms in %s" % data_dir)
+			_log("No accounts yet. Bootstrap access link (one use): %s" % bootstrap_link(bootstrap))
+		_log("saving accounts and Kingdoms in %s" % data_dir)
 	_gateway = Gateway.new(rules, LAYOUT.spawn * CombatSim.UNITS_PER_PX, state)
-	_gateway.room_opened.connect(func(code: String): print("room %s opened" % code))
-	_gateway.room_closed.connect(func(code: String): print("room %s closed" % code))
+	_gateway.room_opened.connect(func(code: String): _log("room %s opened" % code))
+	_gateway.room_closed.connect(func(code: String): _log("room %s closed" % code))
 	var gateway_error := _gateway.listen(port)
 	if gateway_error != OK:
 		printerr("cannot listen on port %d: %s" % [port, error_string(gateway_error)])
 		get_tree().quit(1)
 		return
-	print("room server listening on port %d" % _gateway.ws.port())
+	_log("room server listening on port %d" % _gateway.ws.port())
 
 
 ## The link that makes the first account: the game's page, told where this
@@ -91,6 +91,12 @@ func bootstrap_link(token: String) -> String:
 	var app := OS.get_environment("FLY_APP_NAME")
 	var server := "?kf_server=wss://%s.fly.dev&" % app if app != "" else "?"
 	return "%s%saccess=%s" % [PAGE, server, token]
+
+
+## The server's messages go to stderr: a release export doesn't flush stdout
+## when it is a pipe (Fly's log), so print() lines never showed up there.
+func _log(text: String) -> void:
+	printerr(text)
 
 
 func _process(_delta: float) -> void:
