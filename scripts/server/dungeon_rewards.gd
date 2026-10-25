@@ -1,0 +1,68 @@
+class_name DungeonRewards
+extends RefCounted
+## What a dungeon run pays into an account's vault, decided on the server
+## (docs/design/server.md, dungeon runs on the server). Works on the vault's
+## documents (AccountVault: the roster and the chest as dictionaries), so the
+## numbers a client sends later can't make a character stronger than what was
+## granted here.
+
+const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
+
+
+## The gold each party member keeps from a pool of `pool` when the dungeon is
+## cleared: an even split, the remainder lost (nothing when not cleared).
+static func gold_share(pool: int, party_size: int, cleared: bool) -> int:
+	return pool / maxi(party_size, 1) if cleared else 0
+
+
+## Adds `xp` and `gold` to the character in `slot` and the chest. Returns the
+## levels the XP gave, or -1 when there is no character in the slot.
+static func grant(vault: Dictionary, slot: int, xp: int, gold: int) -> int:
+	var sheet := _sheet(vault, slot)
+	if sheet == null:
+		return -1
+	var levels := 0
+	if xp > 0:
+		levels = sheet.gain_xp(xp, AccountVault.rules(), XP_CONFIG)
+	_put_sheet(vault, slot, sheet)
+	if gold > 0:
+		var chest := AccountChest.new()
+		AccountStore.from_dict(vault.chest, chest)
+		chest.gold += gold
+		_put_chest(vault, chest)
+	return levels
+
+
+## Breaks the end chest for the character in `slot`: rolls its loot from the
+## dungeon (`level`, `mode`, `seed_value`, whether the boss room was cleared)
+## and puts it in the account chest. Returns {loot: ChestLoot, result: the
+## chest's receive() answer}, or {} when the slot is empty.
+static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, mode: int, seed_value: int, boss_cleared: bool) -> Dictionary:
+	var sheet := _sheet(vault, slot)
+	if sheet == null:
+		return {}
+	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, level, mode, sheet.archetype, seed_value, party_slot, boss_cleared)
+	var account := AccountChest.new()
+	AccountStore.from_dict(vault.chest, account)
+	var result := account.receive(loot, CHEST_CONFIG)
+	_put_chest(vault, account)
+	return {"loot": loot, "result": result}
+
+
+static func _sheet(vault: Dictionary, slot: int) -> CharacterSheet:
+	var slots: Array = vault.roster.get("slots", [])
+	if slot < 0 or slot >= slots.size() or not slots[slot] is Dictionary:
+		return null
+	return CharacterSheet.from_dict(slots[slot])
+
+
+static func _put_sheet(vault: Dictionary, slot: int, sheet: CharacterSheet) -> void:
+	sheet.saved_at = int(Time.get_unix_time_from_system())
+	vault.roster.slots[slot] = sheet.to_dict()
+
+
+static func _put_chest(vault: Dictionary, chest: AccountChest) -> void:
+	chest.saved_at = int(Time.get_unix_time_from_system())
+	vault.chest = AccountStore.to_dict(chest)

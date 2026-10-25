@@ -66,7 +66,7 @@ func _test_walls() -> void:
 func _test_layout() -> void:
 	var r := PLAYER.body_radius
 	var walls := LAYOUT.walls()
-	for p in [LAYOUT.spawn, LAYOUT.spawn_chest, LAYOUT.spawn_gemsmith, LAYOUT.spawn_jeweler, LAYOUT.spawn_kingdom_chest, LAYOUT.dummy_spot]:
+	for p in [LAYOUT.spawn, LAYOUT.spawn_chest, LAYOUT.spawn_gemsmith, LAYOUT.spawn_jeweler, LAYOUT.spawn_kingdom_chest, LAYOUT.spawn_trainer, LAYOUT.dummy_spot]:
 		for w in walls:
 			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
 	_check(LAYOUT.in_pen(LAYOUT.dummy_spot), "the dummy stands in the pen")
@@ -77,8 +77,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"dungeon", &"hall_stairs", &"gatekeeper", &"chest", &"gemsmith", &"jeweler", &"kingdom_chest", &"stands", &"duel0", &"duel1"],
-		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the gear chest, the Gemsmith, the Celestial Jeweler, the kingdom chest, the stands and the duel marks can be used")
+	_check(ids == [&"arena", &"dungeon", &"hall_stairs", &"gatekeeper", &"chest", &"gemsmith", &"jeweler", &"kingdom_chest", &"trainer", &"stands", &"duel0", &"duel1"],
+		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the gear chest, the Gemsmith, the Celestial Jeweler, the kingdom chest, the Trainer, the stands and the duel marks can be used")
 	# The gate hall: reached from the Dungeon door's stairs, walled in, with the Gatekeeper behind his lectern.
 	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door]:
 		for w in walls:

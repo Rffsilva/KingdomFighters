@@ -32,12 +32,25 @@ func load_saved() -> void:
 
 
 func save() -> void:
+	var before := _saved_slots()
 	var out := []
-	for c in slots:
+	for i in slots.size():
+		var c: CharacterSheet = slots[i]
+		if c:
+			var old: Variant = before[i] if i < before.size() else null
+			c.saved_at = VaultMerge.stamp_for(old if old is Dictionary else {}, VaultMerge.fingerprint(c.to_dict()), VaultMerge.fingerprint)
 		out.append(c.to_dict() if c else null)
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify({"slots": out}, "\t"))
+
+
+## The slots as the file holds them now, to see which characters changed.
+func _saved_slots() -> Array:
+	if not FileAccess.file_exists(path):
+		return []
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return data.get("slots", []) if data is Dictionary and data.get("slots", []) is Array else []
 
 
 ## The saved characters as fighters for the Training Room and Versus (see

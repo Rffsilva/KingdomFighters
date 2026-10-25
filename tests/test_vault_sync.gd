@@ -118,15 +118,36 @@ func _run() -> void:
 	var bob_held := _ask({"op": "vault_get", "token": bob.token})
 	_check(bob_held.roster.slots[1].name == "Device" and bob_held.chest.gold == 77, "with the chest")
 	bob_sync.end()
-	# A second device, with characters of its own, takes the account's instead.
+	# A second device, with a different character in the same slot, is asked.
 	_clean("user://vault_%d" % bob_id)
 	device.slots[1].name = "Other device"
 	device.save()
 	bob_sync.begin(url, bob.token, bob_id)
-	_check(await _until(func(): return FileAccess.file_exists(SavePaths.characters())), "a second device reads the account")
+	_check(await _until(func(): return not bob_sync.pending.is_empty()), "a different character in a slot is a conflict")
+	_check(bob_sync.pending.conflicts == ["slot 1"], "only that slot: %s" % [bob_sync.pending.conflicts])
 	var seen := CharacterRoster.new()
 	seen.load_saved()
-	_check(seen.slots[1] != null and seen.slots[1].name == "Device", "and keeps the account's characters, not its own")
+	_check(seen.slots[1] != null and seen.slots[1].name == "Device", "until the player picks the game has the account's")
+	var held_rev := int(_ask({"op": "vault_get", "token": bob.token}).rev)
+	bob_sync.resolve({1: "account"})
+	_check(await _until(func(): return bob_sync.status.begins_with("Your characters are kept")), "picking the account's copy")
+	_check(int(_ask({"op": "vault_get", "token": bob.token}).rev) == held_rev, "changes nothing on the server")
+	bob_sync.end()
+	# The same device files are not asked about again.
+	_clean("user://vault_%d" % bob_id)
+	bob_sync.begin(url, bob.token, bob_id)
+	_check(await _until(func(): return FileAccess.file_exists(SavePaths.characters())), "the account's characters come again")
+	await create_timer(2.5).timeout
+	_check(bob_sync.pending.is_empty(), "the same device files are not asked about twice")
+	bob_sync.end()
+	# New changes on the device, and this time the device's copy is kept.
+	_clean("user://vault_%d" % bob_id)
+	device.slots[1].name = "Third"
+	device.save()
+	bob_sync.begin(url, bob.token, bob_id)
+	_check(await _until(func(): return not bob_sync.pending.is_empty()), "a changed device is asked again")
+	bob_sync.resolve({1: "device"})
+	_check(await _until(func(): return _ask({"op": "vault_get", "token": bob.token}).roster.slots[1].name == "Third"), "the device's pick goes to the server")
 	bob_sync.end()
 	for path in kept:
 		if kept[path] == null:

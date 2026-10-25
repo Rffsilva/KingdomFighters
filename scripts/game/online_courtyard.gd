@@ -67,7 +67,7 @@ func _ready() -> void:
 	if resumed:
 		link.update_sheet(character)
 		if character.levels_to_pick() > 0:
-			_say("Level up! Pick your new level from the Characters screen in Kingdom mode.")
+			_say("Level up! The Trainer in your own castle (Kingdom mode) picks your new level.")
 
 
 func start(at := &"") -> void:
@@ -113,6 +113,9 @@ func use_spot(id: StringName) -> void:
 		return
 	if id == &"jeweler":
 		_say("The Celestial Jeweler works in your own castle: pick Kingdom in the main menu.")
+		return
+	if id == &"trainer":
+		_say("The Trainer works in your own castle: pick Kingdom in the main menu.")
 		return
 	if id == &"kingdom_chest":
 		_say("The kingdom chest is in your own castle: pick Kingdom in the main menu.")

@@ -338,8 +338,7 @@ func _bank_xp() -> int:
 	return levels
 
 
-## Back up to the gate hall, by the Level up pages when the XP earned levels
-## to pick (they return to the hall once done).
+## Back up to the gate hall (levels the XP earned are picked at the Trainer).
 func _go_up() -> void:
 	get_tree().paused = false
 	if runner != null:
@@ -348,10 +347,6 @@ func _go_up() -> void:
 		_go_up_online()
 		return
 	CourtyardScene.arrive_at = &"hall"
-	if character != null and character.levels_to_pick() > 0:
-		CharactersScreen.level_up_slot = CharactersScreen.courtyard_slot
-		open_scene.call(CHARACTERS)
-		return
 	open_scene.call(COURTYARD)
 
 
@@ -419,12 +414,12 @@ func _draw_overlay() -> void:
 		_bubble(Vector2(640, 380), text, STYLE.grace)
 		var xp := "Experience: +%d" % xp_banked
 		if levels_gained > 0:
-			xp += "   Level up! %d to pick" % character.levels_to_pick()
+			xp += "   Level up! Visit the Trainer"
 		_bubble(Vector2(640, 424), xp, STYLE.grace_pale)
 		if outcome_ticks > END_DELAY_TICKS:
 			var prompt := "Use: back up to the gate hall"
 			if character.levels_to_pick() > 0:
-				prompt = "Use: back up, and pick your new level"
+				prompt = "Use: back up, then visit the Trainer"
 			if outcome == "cleared" and not runner.chest_opened[me]:
 				prompt = "Use by your chest to break it open" if runner.at_chest(me) else "Your chest is by the far wall"
 			_bubble(Vector2(640, 470), prompt, STYLE.bone)

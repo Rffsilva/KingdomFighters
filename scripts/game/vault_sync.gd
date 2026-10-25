@@ -16,6 +16,12 @@ extends Node
 ## answered with the server's copy, which replaces the mirror's. Without the
 ## server the game carries on from the mirror and sends what changed when it
 ## is back.
+##
+## The characters and chest the device holds on its own (from before the
+## player signed in) are brought together with the account's once per change
+## of the device's files (`VaultMerge`): a slot only one side has is kept, and
+## when both sides have a different character in a slot the player is shown
+## both (`VaultConflicts`), the newer one chosen, and picks.
 
 signal status_changed
 
@@ -35,6 +41,9 @@ var _synced := {"rev": 0, "roster": "", "chest": ""}
 var _ready_to_send := false
 var _busy := false
 var _wait := 0.0
+## The merge waiting for the player's choices (VaultMerge.plan), or empty.
+var pending := {}
+var _dialog: Node
 
 
 ## The autoload, or null where there is none (tests).
@@ -60,6 +69,8 @@ func begin(server_url: String, session_token: String, account_id: int) -> void:
 
 ## The player signed out: the game goes back to the device's own saves.
 func end() -> void:
+	_close_dialog()
+	pending = {}
 	signed_in = false
 	token = ""
 	_ready_to_send = false
@@ -90,7 +101,7 @@ func _process(delta: float) -> void:
 		return
 	_client.poll()
 	_wait -= delta
-	if _wait > 0.0 or _busy:
+	if _wait > 0.0 or _busy or not pending.is_empty():
 		return
 	_wait = CHECK_SECONDS
 	if not _ready_to_send:
@@ -112,26 +123,84 @@ func _on_pull(a: Dictionary) -> void:
 		_failed(a)
 		return
 	var rev := int(a.rev)
-	if rev == 0 and int(_synced.rev) == 0:
-		_adopt_device_saves()
-	var changed: bool = _hash(SavePaths.characters()) != _synced.roster or _hash(SavePaths.account()) != _synced.chest
-	_ready_to_send = true
 	if rev > int(_synced.rev):
 		_take(a)
-		_set_status("Your characters are kept on your account.")
-	elif changed:
+	if not _merge_device_saves(rev):
+		return
+	_ready_to_send = true
+	var changed: bool = _hash(SavePaths.characters()) != _synced.roster or _hash(SavePaths.account()) != _synced.chest
+	if changed:
 		_send(rev)
 	else:
 		_set_status("Your characters are kept on your account.")
 
 
-## A new account has no characters yet. The ones this device already has come
-## with the player into it (the first device to sign in to an empty account
-## brings its characters and chest; the files on the device stay as they are).
-func _adopt_device_saves() -> void:
-	for pair in [[SavePaths.DEVICE_CHARACTERS, SavePaths.characters()], [SavePaths.DEVICE_ACCOUNT, SavePaths.account()]]:
-		if FileAccess.file_exists(pair[0]) and not FileAccess.file_exists(pair[1]):
-			_write(pair[1], _read(pair[0]))
+## The characters and chest this device holds on its own come along into the
+## account, once for each state of the device's files. Returns false while the
+## player has to choose between two copies.
+func _merge_device_saves(rev: int) -> bool:
+	var device_hash := _hash(SavePaths.DEVICE_CHARACTERS) + "|" + _hash(SavePaths.DEVICE_ACCOUNT)
+	if device_hash == "|" or device_hash == _merged():
+		return true
+	var plan := VaultMerge.plan(_parse(_read(SavePaths.DEVICE_CHARACTERS)), _parse(_read(SavePaths.characters())),
+			_parse(_read(SavePaths.DEVICE_ACCOUNT)), _parse(_read(SavePaths.account())))
+	if plan.conflicts.is_empty():
+		_apply_merge(plan, {}, device_hash)
+		return true
+	pending = plan
+	_set_status("Your device and your account differ. Choose which characters to keep.")
+	_show_dialog()
+	return false
+
+
+## The player's choices (slot number or "chest" to "device" or "account"):
+## the merged characters and chest replace the mirror's and are sent.
+func resolve(choices: Dictionary) -> void:
+	if pending.is_empty():
+		return
+	var device_hash := _hash(SavePaths.DEVICE_CHARACTERS) + "|" + _hash(SavePaths.DEVICE_ACCOUNT)
+	_apply_merge(pending, choices, device_hash)
+	pending = {}
+	_close_dialog()
+	_ready_to_send = true
+	if _hash(SavePaths.characters()) != _synced.roster or _hash(SavePaths.account()) != _synced.chest:
+		_send()
+	else:
+		_set_status("Your characters are kept on your account.")
+
+
+func _apply_merge(plan: Dictionary, choices: Dictionary, device_hash: String) -> void:
+	var merged := VaultMerge.apply(plan, choices)
+	if merged.roster_from_device:
+		_write(SavePaths.characters(), JSON.stringify(merged.roster, "\t"))
+	if merged.chest_from_device:
+		_write(SavePaths.account(), JSON.stringify(merged.chest, "\t"))
+	var cfg := ConfigFile.new()
+	cfg.load(STATE_PATH)
+	cfg.set_value(_server_url, "merged_%s" % SavePaths.folder, device_hash)
+	cfg.save(STATE_PATH)
+
+
+## The state of the device's files when they were last brought together with
+## this account's.
+func _merged() -> String:
+	var cfg := ConfigFile.new()
+	if cfg.load(STATE_PATH) != OK:
+		return ""
+	return str(cfg.get_value(_server_url, "merged_%s" % SavePaths.folder, ""))
+
+
+func _show_dialog() -> void:
+	_close_dialog()
+	_dialog = VaultConflicts.new()
+	add_child(_dialog)
+	_dialog.show_plan(pending, resolve)
+
+
+func _close_dialog() -> void:
+	if _dialog:
+		_dialog.queue_free()
+		_dialog = null
 
 
 ## Sends the files as they are, on top of revision `base` (the one the mirror

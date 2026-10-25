@@ -13,6 +13,9 @@ var jewels: Array[int] = [0, 0, 0]
 ## Gems by code (GemTable: kind * 3 + size), sized when the first arrive.
 var gems: Array[int] = []
 var gold := 0
+## When the chest was last changed (seconds since 1970), written by
+## AccountStore.save; 0 for a save from before.
+var saved_at := 0
 
 
 ## How many gems of `code` the pouch holds.
