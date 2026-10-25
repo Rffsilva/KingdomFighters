@@ -97,6 +97,7 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
+	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_box = PanelContainer.new()
 	_box.custom_minimum_size = BOX_SIZE
 	center.add_child(_box)
