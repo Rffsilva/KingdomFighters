@@ -230,7 +230,7 @@ func _show_name(slot: int) -> void:
 	_name_edit.custom_minimum_size = Vector2(0, 48)
 	_name_edit.select_all_on_focus = true
 	_name_edit.text_submitted.connect(func(_t): _rename())
-	_name_edit.gui_input.connect(func(event: InputEvent): CharacterCreator.name_input(_name_edit, event))
+	TextPrompt.attach(_name_edit, "Rename the character")
 	_body.add_child(_name_edit)
 	var next := _button(_body, "Save name", _rename)
 	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
