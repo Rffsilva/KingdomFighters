@@ -27,6 +27,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
 - [ ] **Account pages' leftovers**: email confirmation by a link (the change password page, the owner's Enable and hand over, and the per-address sign-in lock are built 2026-10-25). (added 2026-10-25)
   **Status:** blocked · **Size:** S · **Waiting for:** Going live (a mailer, Brevo, to send the link)
+- [ ] **The account vault, client half**: `SavePaths` (the active save set), a sync node that mirrors the vault under `user://vault_<id>/`, pushes changes and takes the server's copy when stale, sign-in switching the Kingdom, dungeon and Online screens to it. The server half is built (`vault_get` / `vault_put`, 2026-10-25). See [design/server.md](design/server.md#the-accounts-vault-phase-4-server-half-built-2026-10-25). (added 2026-10-25)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Phases 3 to 6**: the authoritative courtyard sim, characters and the chest held by the server, dungeon runs on the server (dormant enemies), backups and regions. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** Going live
 
