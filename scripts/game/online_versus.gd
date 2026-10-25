@@ -219,6 +219,7 @@ func _build_ui() -> void:
 	_rematch_button = _button(menu_column, "Rematch", _ask_rematch)
 	_button(menu_column, "Settings", _settings.open)
 	_button(menu_column, "Leave match", _leave)
+	BuildInfo.add_label(menu_column)
 	_menu.visible = false
 
 

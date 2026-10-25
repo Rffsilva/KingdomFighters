@@ -120,6 +120,8 @@ func _build() -> void:
 		close()
 		leave_pressed.emit())
 
+	BuildInfo.add_label(_main)
+
 	_controls_box = VBoxContainer.new()
 	_controls_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_controls_box.add_theme_constant_override("separation", 12)

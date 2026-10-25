@@ -119,6 +119,7 @@ func _build() -> void:
 	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	actions.add_child(title)
 	_resume = _button(actions, "Resume", close)
+	BuildInfo.add_label(actions)
 	_show_me = _button(actions, "Show me", func():
 		close()
 		tutorial.play_demo())
