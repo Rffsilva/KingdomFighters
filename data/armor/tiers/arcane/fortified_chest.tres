@@ -10,6 +10,6 @@ display_name = "Fortified Arcane Chest"
 slot = 2
 rarity = 0
 armor_type = 2
-requirement = 40
+requirement = 90
 barrier = 120
 weight = 16

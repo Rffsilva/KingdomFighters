@@ -28,5 +28,5 @@ is_gauge_move = true
 cancels_anything = true
 invulnerable_from = 0
 invulnerable_frames = 45
-requires_strength = 60
+requires_strength = 72
 hit_status = ExtResource("redo_staggered")

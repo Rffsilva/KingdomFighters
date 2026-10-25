@@ -182,9 +182,9 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 	var p := CLERIC
 	_check(CATALOG.presets.has(p), "the Cleric is in the Presets tab")
 	_check(p.display_name == "Cleric" and p.level == 30, "a level 30 Cleric")
-	_check(p.stat_points_spent() == 145, "145 stat points (got %d)" % p.stat_points_spent())
+	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	for stat in ["strength", "intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight"]:
-		_check(int(p.get(stat)) % 5 == 0, "%s in steps of 5" % stat)
+		_check(int(p.get(stat)) % 3 == 0, "%s in steps of 3" % stat)
 	_check(p.spirit > p.endurance and p.endurance > p.dexterity and p.dexterity > 0
 		and p.strength == 0 and p.intelligence == 0 and p.precision == 0,
 		"Spirit first, then Endurance, a little Dexterity")
@@ -573,19 +573,19 @@ func test_cleric_supers_invulnerable_during_startup() -> void:
 		var player := sim.fighters[0]
 		_use(sim, a, a.startup - 1)
 		_check(player.action == a and player.is_invulnerable(), "%s invulnerable in its last SF frame" % a.display_name)
-		_check(a.requires_spirit >= 25 and a.requires_spirit <= 70, "%s: tier II to IV" % a.display_name)
+		_check(a.requires_spirit >= 30 and a.requires_spirit <= 84, "%s: tier II to IV" % a.display_name)
 	for a in [DIVINE, VERDICT, REQUIEM]:
-		_check(a.requires_spirit >= 45 and a.requires_spirit <= 70, "%s: tier III to IV" % a.display_name)
+		_check(a.requires_spirit >= 54 and a.requires_spirit <= 84, "%s: tier III to IV" % a.display_name)
 
 
 # --- Armor ---
 
 func test_dawn_vestments_stats() -> void:
 	# Name, slot, Spirit requirement, Health, Health regen (thousandths a second), weight.
-	var expected := [["Mitre of the Dawn", ArmorData.Slot.HELM, 15, 15, 1000, 3],
-		["Votive Gloves", ArmorData.Slot.GLOVES, 10, 10, 500, 2],
-		["Chasuble of the Dawn", ArmorData.Slot.CHEST, 35, 45, 2500, 8],
-		["Hallowed Cassock", ArmorData.Slot.PANTS, 25, 30, 2000, 6]]
+	var expected := [["Mitre of the Dawn", ArmorData.Slot.HELM, 18, 15, 1000, 3],
+		["Votive Gloves", ArmorData.Slot.GLOVES, 12, 10, 500, 2],
+		["Chasuble of the Dawn", ArmorData.Slot.CHEST, 42, 45, 2500, 8],
+		["Hallowed Cassock", ArmorData.Slot.PANTS, 30, 30, 2000, 6]]
 	var health := 0
 	var regen := 0
 	var weight := 0

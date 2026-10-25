@@ -26,8 +26,9 @@ SET_GLANCING = [20, 27, 34, 40]          # Duelist: Glancing Blows, percent
 SET_HEALTH = [60, 100, 140, 180]         # Vestments: Health
 SET_REGEN_MILLI = [4000, 6000, 8000, 10000]  # Vestments: Health a second, thousandths
 SET_WEIGHT = [8, 16, 28, 40]
-# Points needed in the type's stat (in each stat of a hybrid), every piece of the tier.
-REQUIREMENT = [10, 20, 30, 40]
+# Points needed in a pure type's stat, every piece of the tier (decided 2026-10-25:
+# tier 1 needs an archetype's 6 starting points). A hybrid needs half in each stat.
+REQUIREMENT = [6, 30, 60, 90]
 # Each slot's share of a set (helm, gloves, chest, pants), in percent.
 SLOT_SHARE = [20, 10, 40, 30]
 SLOT_NAMES = ["Helm", "Gloves", "Chest", "Pants"]
@@ -75,7 +76,7 @@ def pieces():
                     "id": "tier_%s_%s_%s" % (key, tier.lower(), SLOT_FILES[slot]),
                     "art_id": art[slot],
                     "display_name": "%s %s %s" % (tier, name, SLOT_NAMES[slot]),
-                    "slot": slot, "armor_type": type_id, "requirement": REQUIREMENT[t],
+                    "slot": slot, "armor_type": type_id, "requirement": REQUIREMENT[t] // len(defenses),
                     "stats": {k: v[slot] for k, v in stats.items()}, "weight": weights[slot],
                 }
 

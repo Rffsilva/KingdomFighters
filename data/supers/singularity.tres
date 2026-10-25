@@ -29,4 +29,4 @@ rehit_interval = 6
 push_distance = -12
 push_frames = 6
 next_action = ExtResource("2_next_action")
-requires_intelligence = 55
+requires_intelligence = 66

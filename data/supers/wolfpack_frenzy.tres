@@ -33,5 +33,5 @@ move_frames = 12
 stop_on_contact = true
 invulnerable_from = 0
 invulnerable_frames = 8
-requires_strength = 15
-requires_intelligence = 10
+requires_strength = 18
+requires_intelligence = 12

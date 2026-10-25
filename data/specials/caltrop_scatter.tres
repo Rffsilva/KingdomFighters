@@ -25,4 +25,4 @@ is_special = true
 mana_cost = 25
 invulnerable_from = 0
 invulnerable_frames = 6
-requires_precision = 10
+requires_precision = 12

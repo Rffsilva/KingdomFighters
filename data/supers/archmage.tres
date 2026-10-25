@@ -29,5 +29,5 @@ area_radius = 110
 push_distance = 120
 push_frames = 12
 self_buff = ExtResource("2_self_buff")
-requires_intelligence = 60
+requires_intelligence = 72
 hit_status = ExtResource("redo_rooted")

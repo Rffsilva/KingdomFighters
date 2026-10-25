@@ -30,5 +30,5 @@ move_frames = 6
 pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 20
-requires_intelligence = 35
-requires_precision = 35
+requires_intelligence = 42
+requires_precision = 42

@@ -26,5 +26,5 @@ is_special = true
 mana_cost = 55
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
-requires_intelligence = 45
-requires_spirit = 45
+requires_intelligence = 54
+requires_spirit = 54

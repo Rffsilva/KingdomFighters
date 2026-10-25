@@ -41,7 +41,7 @@ Skills with **no requirements** (the [Neutral body Skills](#neutral-body-skills-
 The user asked for each archetype's pool to hold about **4 times the Skills a full run picks**, so every run is different and a Skill rarely repeats: **40 Specials, 24 Supers and 12 Ultimates** per archetype, **counting the 27 Neutral body Skills** (12 / 9 / 6) that every character can draw. On top of its preset's 19 Skills, each archetype got about 18 Specials, 10 Supers and 3 Ultimates of its own (309 in all), picked to fill the weak axes of its star chart. They are all in the Training Room catalog, the pool the level-up offers draw from.
 - **Early Skills**: at least **3 Specials per archetype need 10 points or fewer** in its stats, so the level 3 offer has real choices, and 2 or 3 Supers need 20 to 25 (level 5).
 - **Leaning to the high end** (the user): the Neutral Skills already cover the first levels, so the archetype Skills lean toward the top of the stat range (about 4 tier I, 4 tier II, 5 tier III and 4 tier IV Specials).
-- **Capstones** (the user): every archetype has a **capstone Special, Super and Ultimate at 90 points** in its stats (45 / 45 for a hybrid), for a character who puts 3 to 4 points a level into the archetype. They have "incredible power": budgets above their category's (Specials about 46 to 50 with up to 60 Mana, Supers about 45 to 48, Ultimates about 52 to 56).
+- **Capstones** (the user): every archetype has a **capstone Special, Super and Ultimate at 108 points** in its stats (54 / 54 for a hybrid; 90 and 45 / 45 until every Skill requirement was raised by 20% with the 6 stat points a level, 2026-10-25), for a character who puts 3 to 4 points a level into the archetype. They have "incredible power": budgets above their category's (Specials about 46 to 50 with up to 60 Mana, Supers about 45 to 48, Ultimates about 52 to 56).
 - Every pool Skill, with its numbers and star chart, is listed in [skill-pools.md](../content/skill-pools.md). The data comes from `tools/skill_pools/<archetype>.py` through `python3 tools/gen_skill_pools.py` (then `python3 tools/skill_chart.py`); `tests/test_skill_pools.gd` checks the counts, early Skills and capstones, and casts every pool Skill against a dummy.
 
 ### Buff tiers (decided 2026-10-18)
@@ -199,7 +199,7 @@ Each character equips one Ultimate; the Training Room's Character tab picks betw
 - Only starts **on contact**: a whiffed Rage Grab gives nothing.
 
 ## Preset characters (prototype)
-The Training Room's **Presets** tab (and Versus) offers **ten ready-made characters, one per archetype** (2026-10-15; the Barbarian and Wizard came first); the Training Room starts as the **Barbarian**. Rebuilt on 2026-10-14 on the new stats: each is a **level 30** fighter with **145 stat points**, its archetype's armor set and the Skills it would have learned on the way: **10 Specials, 6 Supers and 3 Ultimates** (one Special every 3 levels, a Super every 5, an Ultimate every 10). It equips 3 Specials, 2 Supers and 1 Ultimate per weapon set; the Presets tab lists the rest under "Also learned". The stat spreads, armor and new Skills are **Proposed** first passes. Data: `data/presets/`.
+The Training Room's **Presets** tab (and Versus) offers **ten ready-made characters, one per archetype** (2026-10-15; the Barbarian and Wizard came first); the Training Room starts as the **Barbarian**. Rebuilt on 2026-10-14 on the new stats: each is a **level 30** fighter with **180 stat points** (145 until 2026-10-25, when levels went to 6 points: every preset's stats were raised by 20% and its archetype's 6 starting points added; the per-preset stat lines below may still show the old numbers), its archetype's armor set and the Skills it would have learned on the way: **10 Specials, 6 Supers and 3 Ultimates** (one Special every 3 levels, a Super every 5, an Ultimate every 10). It equips 3 Specials, 2 Supers and 1 Ultimate per weapon set; the Presets tab lists the rest under "Also learned". The stat spreads, armor and new Skills are **Proposed** first passes. Data: `data/presets/`.
 
 ### All ten presets
 **Default weapon set (decided 2026-10-22)**: every pure archetype starts dual wielding (set 1), with its defensive weapon (a shield, a Seal, or a weapon with an improved or magic parry) in the left hand, the off hand that gives the defense; its two-handed weapon is set 2. Every hybrid starts with its archetype's two-handed weapon (set 1) and carries two of its one-handed weapon in set 2. Main hand first in the table. Skills are listed as Specials; Supers; Ultimate. Armor for the Ranger, Cleric and Monk is untyped, and the other new sets use Plate or Arcane as stand-ins, until their own armor types (Duelist, Vestments, Brigandine, ...) are built. Each new archetype's weapons, Skills and armor are detailed in its own section below.
@@ -367,7 +367,7 @@ Arm motions: `crossbow_swipe`, `crossbow_shot`, `crossbow_heavy` and `bow_sky`, 
 Requirements of every Skill are in [balance.md](../content/balance.md).
 
 ### Crusader preset (2026-10-15)
-A holy knight who burns the wicked and shrugs off wounds. Level 30, 145 points: **Str 50, Spirit 50, End 25, Carry Weight 20** (Health as the Barbarian, Stamina 216, a Super gauge of 516 points thanks to Spirit). Armor: the **Templar set** (Plate stand-in for Templar Mail, defense 25). Weight 52 / 73. Every Skill below is Melee or Holy (Fireball and Super Fireball are Magic, which the Crusader's weapons can't cast, so it doesn't carry them). New Skills and all their numbers are **Proposed**.
+A holy knight who burns the wicked and shrugs off wounds. Level 30, 180 points: **Str 63, Spirit 63, End 30, Carry Weight 24** (Health as the Barbarian, Stamina 216, a Super gauge of 516 points thanks to Spirit). Armor: the **Templar set** (Plate stand-in for Templar Mail, defense 25). Weight 52 / 73. Every Skill below is Melee or Holy (Fireball and Super Fireball are Magic, which the Crusader's weapons can't cast, so it doesn't carry them). New Skills and all their numbers are **Proposed**.
 
 | | Set 1: two Censer Flails (fast, fire-charged) | Set 2: Dawnbreaker (slow, holy) |
 |---|---|---|
@@ -441,7 +441,7 @@ The **Cleric** (Spirit) joins the Presets tab: a priest who holds the line with 
 
 | | Cleric |
 |---|---|
-| **Stats** | Spirit 80, Endurance 45, Dex 20 (145 points) |
+| **Stats** | Spirit 102, Endurance 54, Dex 24 (180 points) |
 | **Totals** | Health 838, Mana 129, Stamina 276, Super gauge 6.2 bars |
 | **Armor** | Dawn Vestments (Vestments): +100 Health, +6 Health a second |
 | **Weight / capacity** | 27 / 49 |
@@ -522,7 +522,7 @@ Added 2026-10-15: a wild caster of roots, thorns, blight and beasts. Set 1 (two 
 
 | | Druid |
 |---|---|
-| **Stats** | Str 50, Int 50, Dex 15, End 30 (145 points) |
+| **Stats** | Str 63, Int 63, Dex 18, End 36 (180 points) |
 | **Totals** | Health 838, Mana 345 (+13.8/s), Stamina 231 |
 | **Armor** | Barkhide set (Barkhide): defense 15, Barrier 80 |
 | **Weight / capacity** | 39 / 49 |
@@ -559,7 +559,7 @@ New Skills in bold. The earth Skills it also learned are the Barbarian's (Streng
 | **Rebirth of the Grove** | Magic | 12 / 6 / 26 | 22 | Learned, not equipped. A burst of new growth **all around** (radius 110, push 70) that **heals 40 Health** | Str 20 / Int 25 |
 
 ### Assassin preset (prototype)
-A third preset (2026-10-15): the **Assassin**, a magic assassin who freezes, strikes and vanishes. Level 30, 145 stat points, every number **Proposed**. Data: `data/presets/assassin.tres`.
+A third preset (2026-10-15): the **Assassin**, a magic assassin who freezes, strikes and vanishes. Level 30, 180 stat points, every number **Proposed**. Data: `data/presets/assassin.tres`.
 
 | | Assassin |
 |---|---|

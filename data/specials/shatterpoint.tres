@@ -27,5 +27,5 @@ mana_cost = 40
 hit_status = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 10
-requires_intelligence = 25
-requires_precision = 20
+requires_intelligence = 30
+requires_precision = 24

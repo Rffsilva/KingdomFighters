@@ -28,5 +28,5 @@ super_cost = 3
 invulnerable_from = 0
 invulnerable_frames = 45
 cancels_anything = true
-requires_spirit = 45
+requires_spirit = 54
 hit_status = ExtResource("status_burning")

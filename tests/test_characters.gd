@@ -23,6 +23,7 @@ func _init() -> void:
 	_test_gear()
 	_test_skill_info()
 	_test_armor_tiers()
+	_test_archetypes()
 	_test_appearance()
 	_test_screen.call_deferred()
 
@@ -150,7 +151,7 @@ func _test_unlocks() -> void:
 		for kind in CharacterSheet.unlocks_at(lvl, r):
 			totals[kind] += 1
 	_check(totals == [10, 6, 3], "10 Specials, 6 Supers, 3 Ultimates by level 30 (%s)" % [totals])
-	_check(CharacterSheet.points_at(1, r) == 0 and CharacterSheet.points_at(30, r) == 145, "145 points at 30")
+	_check(CharacterSheet.points_at(1, r) == 6 and CharacterSheet.points_at(30, r) == 180, "6 points at level 1, 180 at 30")
 
 
 func _test_roster() -> void:
@@ -254,7 +255,7 @@ func _test_weapons_and_code() -> void:
 	_check(CharacterSheet.from_code("not json", r) == null, "garbage refused")
 	var cheat := CharacterSheet.from_code(JSON.stringify({"name": "X", "level": 99, "stats": [500, 500, 0, 0, 0, 0, 0],
 		"specials": ["res://scripts/game/main_menu.gd", "user://evil.tres"]}), r)
-	_check(cheat.level == 30 and cheat.spent_points() <= 145, "level and stats clamped")
+	_check(cheat.level == 30 and cheat.spent_points() <= 180, "level and stats clamped")
 	_check(cheat.specials.is_empty(), "only game data is loaded")
 	_test_online(c)
 
@@ -266,7 +267,7 @@ func _test_gear() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
 	c.level = 30
-	c.stats = [40, 40, 20, 5, 0, 0, 45]
+	c.stats = [48, 48, 24, 6, 0, 0, 54]
 	var club: WeaponData = load("res://data/weapons/club/club.tres")
 	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
 	var hammer: WeaponData = load("res://data/weapons/war_hammer/war_hammer.tres")
@@ -332,6 +333,52 @@ func _test_skill_info() -> void:
 
 ## The armor tiers: each heavier tier gives more of its type's defenses,
 ## weighs more and needs more.
+## The 10 archetypes a new character picks from (2026-10-25): level 1's
+## points, starting gear that fits, and a gear chest holding only that.
+func _test_archetypes() -> void:
+	var r: StatRules = Screen.CONFIG.stat_rules if Screen.CONFIG.stat_rules else StatRules.new()
+	var list: Array[ArchetypeData] = Screen.ARCHETYPES.archetypes
+	_check(list.size() == 10, "10 archetypes (%d)" % list.size())
+	var names := {}
+	for a in list:
+		names[a.display_name] = true
+		var stats := a.starting_stats.filter(func(v): return v > 0)
+		var total := 0
+		for v in a.starting_stats:
+			total += v
+		_check(total == CharacterSheet.points_at(1, r), "%s spends level 1's %d points" % [a.display_name, total])
+		_check(stats == [6] or stats == [3, 3], "%s: 6 in one stat or 3 in two" % a.display_name)
+		var c := CharacterSheet.new()
+		c.start_as(a)
+		var s := c.fighter_stats()
+		_check(a.weapons[0] != null and a.armor.all(func(piece): return piece != null),
+			"%s starts with a weapon and 4 armor pieces" % a.display_name)
+		_check(CharacterSheet.armor_weight(c.armor) <= r.carry_capacity(s), "%s can carry its armor" % a.display_name)
+		for piece in c.armor:
+			_check(s.meets_requirement(piece), "%s meets %s's requirement" % [a.display_name, piece.display_name])
+		var p := c.to_preset(CATALOG.presets, PLAYER)
+		_check(p.weapon == a.weapons[0] and p.chest == a.armor[ArmorData.Slot.CHEST], "%s fights in it" % a.display_name)
+		# The chest holds only the starting gear.
+		var GearChest := load("res://scripts/game/gear_chest.gd")
+		for hand in GearChest.HANDS:
+			var options: Array = GearChest.choices(hand, c)
+			_check(options.size() == 1 + a.weapons.filter(func(w): return w != null).size(),
+				"%s: only its own weapons in the chest" % a.display_name)
+		for slot in 4:
+			_check(GearChest.choices(GearChest.HANDS + slot, c) == [null, a.armor[slot]],
+				"%s: only its own %s in the chest" % [a.display_name, CharacterSheet.ARMOR_KEYS[slot]])
+		# Saved and loaded with its archetype and gear; not sent in a code.
+		var back := CharacterSheet.from_dict(c.to_dict())
+		_check(back.archetype == a.id and back.owned == c.owned and back.owns_gear(), "%s saved" % a.display_name)
+		var sent := CharacterSheet.from_code(c.to_code(), r)
+		_check(sent.owned.is_empty() and sent.stats == c.stats, "%s's code carries no chest" % a.display_name)
+	_check(names.size() == 10, "10 different archetypes")
+	# A character made before archetypes still gets every piece.
+	var old := CharacterSheet.from_dict({"name": "Old", "level": 1})
+	_check(not old.owns_gear() and Screen.CATALOG.weapons.size() + 1 == load("res://scripts/game/gear_chest.gd").choices(0, old).size(),
+		"a character made before archetypes keeps the whole chest")
+
+
 func _test_armor_tiers() -> void:
 	var s := FighterStats.new()
 	for key in [&"strength", &"intelligence", &"precision", &"spirit"]:
@@ -450,8 +497,17 @@ func _test_screen() -> void:
 	screen._step_look("skin", -1, 10)
 	screen._step_look("hair_color", -1, 10)
 	_check(screen.roster.slots[0] == null, "nothing is saved before Start")
-	screen._create()
+	var texts_look: Array = screen._body.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
+	_check("Next: archetype" in texts_look, "the look leads to the archetype")
+	screen._show_archetype(0)
+	_check(screen._page == Screen.Page.ARCHETYPE and screen.roster.slots[0] == null, "then the archetype page")
+	var crusader: ArchetypeData = Screen.ARCHETYPES.find(&"crusader")
+	screen._create(crusader)
 	var made: CharacterSheet = screen.roster.slots[0]
+	_check(made.archetype == &"crusader" and made.stat(&"strength") == 3 and made.stat(&"spirit") == 3
+		and made.spent_points() == CharacterSheet.points_at(1, screen.rules), "the Crusader spends level 1's 6 points")
+	_check(made.weapons == crusader.weapons and made.armor == crusader.armor and made.owned == crusader.starting_gear(),
+		"wearing its starting gear, and owning nothing else")
 	_check(made.name == "Bea" and made.appearance.sex == 1 and made.appearance.hair == 1
 		and made.appearance.skin == Appearance.DEFAULT_SKIN - 1 and made.appearance.hair_color == 9,
 		"the picked look is kept")
@@ -525,7 +581,7 @@ func _test_screen() -> void:
 	var c: CharacterSheet = saved.slots[0]
 	_check(c != null and c.name == "Bea" and c.level == 30, "level 30 character saved")
 	if c:
-		_check(c.spent_points() == 145, "every stat point spent")
+		_check(c.spent_points() == 180, "every stat point spent")
 		# Early offers can be empty: no Skill's requirements met yet.
 		_check(c.specials.size() >= 5 and c.supers.size() >= 3 and c.ultimates.size() >= 1,
 			"Specials, Supers and Ultimates learned (%d, %d, %d)" % [c.specials.size(), c.supers.size(),

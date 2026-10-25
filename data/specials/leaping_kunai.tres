@@ -29,4 +29,4 @@ contact_buff = ExtResource("3_ref")
 move_distance = 60
 move_start = 0
 move_frames = 10
-requires_precision = 25
+requires_precision = 30

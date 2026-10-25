@@ -28,4 +28,4 @@ hit_status = ExtResource("2_ref")
 move_distance = 220
 move_start = 2
 move_frames = 20
-requires_strength = 45
+requires_strength = 54

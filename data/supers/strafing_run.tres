@@ -33,6 +33,6 @@ move_frames = 18
 pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 6
-requires_precision = 25
+requires_precision = 30
 hit_status = ExtResource("redo_bleeding")
 contact_buff = ExtResource("redo_strafing_run_buff")

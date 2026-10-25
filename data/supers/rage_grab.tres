@@ -39,6 +39,6 @@ move_frames = 16
 stop_on_contact = true
 invulnerable_from = 0
 invulnerable_frames = 22
-requires_strength = 60
+requires_strength = 72
 own_scaling = SubResource("StatScaling_1")
 hit_status = ExtResource("redo_bleeding")

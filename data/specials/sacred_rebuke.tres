@@ -26,5 +26,5 @@ push_frames = 12
 invulnerable_from = 0
 invulnerable_frames = 6
 is_special = true
-requires_spirit = 45
+requires_spirit = 54
 contact_buff = ExtResource("redo_sacred_rebuke_buff")

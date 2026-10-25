@@ -21,9 +21,9 @@ Each player's chest rolls on the tables below, by the dungeon level (Easy counts
 | Gold | 1 lump | 100 gold x dungeon level, spilling out as coins when the chest breaks |
 | Boss room bonus | level 4 | If the optional boss room was cleared: +2 gear rolls in every chest, at least Uncommon |
 
-Each gear roll picks a tier, then a rarity (independent). Rarity only sets gem slots (Normal 0, Uncommon 1, Rare 3); legendary is left for later.
+Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an archetype's 6 starting points), then a rarity (independent). Rarity only sets gem slots (Normal 0, Uncommon 1, Rare 3); legendary is left for later.
 
-| Dungeon level | Tier 0 | Tier 1 | Tier 2 | Tier 3 | Normal | Uncommon | Rare |
+| Dungeon level | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Normal | Uncommon | Rare |
 |---|---|---|---|---|---|---|---|
 | 1 | 75% | 25% | 0% | 0% | 80% | 18% | 2% |
 | 2 | 35% | 45% | 20% | 0% | 65% | 28% | 7% |

@@ -31,5 +31,5 @@ move_distance = 220
 move_start = 10
 move_frames = 16
 pass_through = true
-requires_strength = 25
-requires_spirit = 20
+requires_strength = 30
+requires_spirit = 24

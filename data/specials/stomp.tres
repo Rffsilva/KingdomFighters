@@ -29,5 +29,5 @@ push_frames = 8
 is_special = true
 mana_cost = 30
 own_scaling = SubResource("StatScaling_1")
-requires_strength = 10
+requires_strength = 12
 contact_buff = ExtResource("redo_stomp_buff")

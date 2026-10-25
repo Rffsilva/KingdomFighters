@@ -25,5 +25,5 @@ mana_cost = 30
 push_distance = 4
 push_frames = 4
 projectile = ExtResource("2_projectile")
-requires_intelligence = 10
+requires_intelligence = 12
 contact_buff = ExtResource("redo_arcane_orb_buff")

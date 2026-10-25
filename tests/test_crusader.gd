@@ -206,8 +206,8 @@ func _gatling_is_a_true_combo(main: WeaponData, off: WeaponData) -> void:
 func test_crusader_preset_is_a_level_30_build() -> void:
 	var r: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else RULES.new()
 	_check(CRUSADER.display_name == "Crusader" and CRUSADER.level == 30, "the Crusader, level 30")
-	_check(CRUSADER.stat_points_spent() == 145, "145 stat points (got %d)" % CRUSADER.stat_points_spent())
-	_check(CRUSADER.strength == 50 and CRUSADER.spirit == 50 and CRUSADER.intelligence == 0
+	_check(CRUSADER.stat_points_spent() == 180, "180 stat points (got %d)" % CRUSADER.stat_points_spent())
+	_check(CRUSADER.strength == 63 and CRUSADER.spirit == 63 and CRUSADER.intelligence == 0
 		and CRUSADER.precision == 0, "a Strength / Spirit build")
 	_check(CRUSADER.weapon == STAR and CRUSADER.off_hand == null and CRUSADER.weapon_2 == FLAIL
 		and CRUSADER.off_hand_2 == FLAIL, "Dawnbreaker, then two Censer Flails")

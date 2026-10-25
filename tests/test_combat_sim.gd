@@ -4283,7 +4283,7 @@ func test_hybrid_armor_needs_both_stats() -> void:
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = SHADOWWEAVE_COAT
 	# The requirement is still data, but not checked (2026-10-24).
-	_check(SHADOWWEAVE_COAT.requirement_text() == "Int 30 / Prec 30", "Shadowweave lists Int and Prec")
+	_check(SHADOWWEAVE_COAT.requirement_text() == "Int 36 / Prec 36", "Shadowweave lists Int and Prec")
 	_check(s.max_barrier() == SHADOWWEAVE_COAT.barrier and s.glancing_percent() == SHADOWWEAVE_COAT.glancing_percent,
 		"it gives both defenses at 0 in every stat")
 
@@ -4430,8 +4430,8 @@ func test_presets_are_level_30_builds() -> void:
 	var r := _rules()
 	for p in CATALOG.presets:
 		_check(p.level == 30, "%s is level 30" % p.display_name)
-		_check(p.stat_points_spent() == r.stat_points_per_level * 29, "%s spent its %d stat points"
-			% [p.display_name, r.stat_points_per_level * 29])
+		_check(p.stat_points_spent() == r.stat_points_per_level * 30, "%s spent its %d stat points"
+			% [p.display_name, r.stat_points_per_level * 30])
 		# A Special every 3 levels, a Super every 5, an Ultimate every 10.
 		_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
 			"%s learned 10 Specials, 6 Supers and 3 Ultimates" % p.display_name)

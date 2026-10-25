@@ -181,8 +181,8 @@ func _full_gatling(main: WeaponData, off: WeaponData) -> void:
 func test_gladiator_preset_is_a_level_30_build() -> void:
 	var p := GLADIATOR
 	_check(p.display_name == "Gladiator" and p.level == 30, "a level 30 Gladiator")
-	_check(p.stat_points_spent() == 145, "145 stat points (%d)" % p.stat_points_spent())
-	_check(p.strength >= p.precision and p.strength - p.precision <= 10, "Strength and Precision roughly balanced")
+	_check(p.stat_points_spent() == 180, "180 stat points (%d)" % p.stat_points_spent())
+	_check(p.strength >= p.precision and p.strength - p.precision <= 12, "Strength and Precision roughly balanced")
 	_check(p.weapon == HALBERD and p.off_hand == null and p.weapon_2 == AXE and p.off_hand_2 == AXE,
 		"set 1 the Colosseum Halberd, set 2 two Bloodsand Axes")
 	_check(CATALOG.presets.has(p), "in the Presets tab")
@@ -402,7 +402,7 @@ func test_pollice_verso_skewers_and_wins_the_crowd() -> void:
 
 func test_gladiator_armor_stats() -> void:
 	# Slot, requirement (Str and Prec), defense, Glancing Blows %, weight.
-	var expected := [[0, 15, 2, 3, 5], [1, 10, 1, 2, 3], [2, 30, 4, 6, 12], [3, 20, 3, 5, 8]]
+	var expected := [[0, 18, 2, 3, 5], [1, 12, 1, 2, 3], [2, 36, 4, 6, 12], [3, 24, 3, 5, 8]]
 	var defense := 0
 	var glancing := 0
 	var weight := 0

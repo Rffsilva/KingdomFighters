@@ -1,8 +1,10 @@
 extends Control
 ## The courtyard's gear chest: a menu over the courtyard with two tabs.
 ## Equipment: the 4 hands of both weapon sets and the 4 armor slots; picking
-## a slot lists every weapon or armor piece it can take, with no stat
-## requirements. Armor is only limited by weight: what's worn can't weigh
+## a slot lists the weapons or armor pieces the character owns that it can
+## take (a character made with an archetype starts with only its starting
+## gear: the chest is empty; one made before archetypes gets everything),
+## with no stat requirements. Armor is only limited by weight: what's worn can't weigh
 ## more than the character's carry capacity (weapons don't count). Skills:
 ## each weapon set's 6 Skill slots (3 Specials, 2 Supers, an Ultimate);
 ## picking a slot lists every learned Skill of its kind, those the set's
@@ -230,14 +232,22 @@ func _two_handed_main(hand: int) -> bool:
 	return main != null and main.two_handed
 
 
-## Every weapon (for any hand: see equip) or the armor pieces of a slot;
-## null first (empty).
-static func choices(k: int) -> Array:
+## The weapons (for any hand: see equip) or the armor pieces of a slot that
+## `c` owns (every one in the catalog without `c`, or for a character made
+## before archetypes); null first (empty).
+static func choices(k: int, c: CharacterSheet = null) -> Array:
+	var all: Array = [null]
 	if k < HANDS:
-		var out: Array = [null]
-		out.append_array(CATALOG.weapons)
-		return out
-	return Screen.armor_choices(k - HANDS)
+		all.append_array(CATALOG.weapons)
+	else:
+		all = Screen.armor_choices(k - HANDS)
+	if c == null or not c.owns_gear():
+		return all
+	var out: Array = [null]
+	for item in c.owned:
+		if (k < HANDS and item is WeaponData) or (k >= HANDS and item is ArmorData and item.slot == k - HANDS):
+			out.append(item)
+	return out
 
 
 ## What `c`'s armor would weigh with `piece` in its slot.
@@ -256,11 +266,13 @@ func fits(piece: ArmorData, armor_slot: int) -> bool:
 func _equipment_list(p: FighterStats) -> Button:
 	var k := picked
 	_list_title.text = EQUIPMENT_SLOTS[k]
+	if sheet.owns_gear():
+		_small("Only gear you own is listed. More will come from the chests at the end of dungeons.")
 	if k < HANDS and k % 2 == 1 and _two_handed_main(k):
 		_small("The main hand holds a two-handed weapon. A weapon picked here replaces it.")
 	var first: Button = null
 	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
-	for item in choices(k):
+	for item in choices(k, sheet):
 		var text: String
 		var ok := true
 		if k < HANDS:

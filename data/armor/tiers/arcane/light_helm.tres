@@ -10,6 +10,6 @@ display_name = "Light Arcane Helm"
 slot = 0
 rarity = 0
 armor_type = 2
-requirement = 10
+requirement = 6
 barrier = 24
 weight = 2

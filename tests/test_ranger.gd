@@ -217,10 +217,10 @@ func _gatling(main: WeaponData, off: WeaponData, total: int) -> Array:
 func test_ranger_preset_build() -> void:
 	var r: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(RANGER.display_name == "Ranger" and RANGER.level == 30, "the Ranger is level 30")
-	_check(RANGER.stat_points_spent() == 145, "145 stat points spent (got %d)" % RANGER.stat_points_spent())
+	_check(RANGER.stat_points_spent() == 180, "180 stat points spent (got %d)" % RANGER.stat_points_spent())
 	for v in [RANGER.strength, RANGER.intelligence, RANGER.precision, RANGER.spirit, RANGER.dexterity,
 			RANGER.endurance, RANGER.carry_weight]:
-		_check(v % 5 == 0, "stats go in steps of 5")
+		_check(v % 3 == 0, "stats go in steps of 3")
 	_check(RANGER.precision > RANGER.dexterity and RANGER.dexterity > RANGER.endurance
 		and RANGER.endurance > 0, "Precision first, then Dexterity, then some Endurance")
 	_check(RANGER.weapon == CROSSBOW and RANGER.off_hand == KNIVES,

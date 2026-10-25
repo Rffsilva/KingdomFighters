@@ -171,9 +171,9 @@ func _lost(f: FighterState) -> int:
 func test_druid_preset_is_a_level_30_strength_intelligence_build() -> void:
 	_check(CATALOG.presets.has(DRUID), "the Druid is in the Presets tab")
 	_check(DRUID.display_name == "Druid" and DRUID.level == 30, "a level 30 Druid")
-	_check(DRUID.stat_points_spent() == 145, "145 stat points (got %d)" % DRUID.stat_points_spent())
-	_check(DRUID.strength == 50 and DRUID.intelligence == 50 and DRUID.endurance == 30 and DRUID.dexterity == 15,
-		"Strength and Intelligence 50, Endurance 30, Dexterity 15")
+	_check(DRUID.stat_points_spent() == 180, "180 stat points (got %d)" % DRUID.stat_points_spent())
+	_check(DRUID.strength == 63 and DRUID.intelligence == 63 and DRUID.endurance == 36 and DRUID.dexterity == 18,
+		"Strength and Intelligence 63, Endurance 36, Dexterity 18")
 	_check(DRUID.weapon == ELDERTHORN and DRUID.off_hand == null, "set 1: the Elderthorn Spear")
 	_check(DRUID.weapon_2 == CUDGEL and DRUID.off_hand_2 == CUDGEL, "set 2: two Thornroot Cudgels")
 	_check(DRUID.helm == CROWN and DRUID.gloves == GLOVES and DRUID.chest == HAUBERK and DRUID.pants == LEGGINGS,
@@ -181,7 +181,7 @@ func test_druid_preset_is_a_level_30_strength_intelligence_build() -> void:
 	var learned := DRUID.learned_specials + DRUID.learned_supers + DRUID.learned_ultimates
 	for a in learned:
 		_check(a.requirements_met(DRUID), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
-	_check(WRATH.requires_strength == 50 and WRATH.requires_intelligence == 50,
+	_check(WRATH.requires_strength == 60 and WRATH.requires_intelligence == 60,
 		"Wrath of the Wild is a tier V Skill the Druid just meets")
 
 
@@ -498,10 +498,10 @@ func test_rebirth_of_the_grove_heals_and_blasts() -> void:
 
 func test_barkhide_set_gives_defense_and_barrier() -> void:
 	var barkhide := ArmorData.ArmorType.BARKHIDE
-	var expect := [[CROWN, ArmorData.Slot.HELM, barkhide, 15, 3, 15, 6],
-		[GLOVES, ArmorData.Slot.GLOVES, barkhide, 10, 2, 10, 1],
-		[HAUBERK, ArmorData.Slot.CHEST, barkhide, 35, 6, 30, 12],
-		[LEGGINGS, ArmorData.Slot.PANTS, barkhide, 30, 4, 25, 4]]
+	var expect := [[CROWN, ArmorData.Slot.HELM, barkhide, 18, 3, 15, 6],
+		[GLOVES, ArmorData.Slot.GLOVES, barkhide, 12, 2, 10, 1],
+		[HAUBERK, ArmorData.Slot.CHEST, barkhide, 42, 6, 30, 12],
+		[LEGGINGS, ArmorData.Slot.PANTS, barkhide, 36, 4, 25, 4]]
 	for e in expect:
 		var piece: ArmorData = e[0]
 		_check(piece.slot == e[1] and piece.armor_type == e[2] and piece.requirement == e[3]

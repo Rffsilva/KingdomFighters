@@ -28,6 +28,6 @@ invulnerable_frames = 22
 push_distance = 50
 push_frames = 10
 projectile = ExtResource("2_projectile")
-requires_intelligence = 45
+requires_intelligence = 54
 hit_status = ExtResource("redo_burning")
 contact_buff = ExtResource("redo_meteor_buff")

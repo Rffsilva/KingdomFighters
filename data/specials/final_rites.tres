@@ -25,4 +25,4 @@ push_distance = 70
 push_frames = 12
 is_special = true
 mana_cost = 40
-requires_spirit = 70
+requires_spirit = 84

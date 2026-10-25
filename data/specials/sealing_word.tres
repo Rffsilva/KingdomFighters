@@ -26,5 +26,5 @@ push_frames = 6
 is_special = true
 mana_cost = 35
 hit_status = ExtResource("2_ref")
-requires_intelligence = 10
-requires_spirit = 15
+requires_intelligence = 12
+requires_spirit = 18

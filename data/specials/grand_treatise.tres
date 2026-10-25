@@ -22,5 +22,5 @@ is_special = true
 mana_cost = 40
 no_hitbox = true
 self_buff = ExtResource("2_ref")
-requires_intelligence = 35
-requires_spirit = 35
+requires_intelligence = 42
+requires_spirit = 42

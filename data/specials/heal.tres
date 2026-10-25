@@ -23,5 +23,5 @@ is_special = true
 mana_cost = 40
 heal = 20
 no_hitbox = true
-requires_spirit = 10
+requires_spirit = 12
 self_buff = ExtResource("redo_heal_buff")

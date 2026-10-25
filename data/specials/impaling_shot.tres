@@ -26,4 +26,4 @@ is_special = true
 mana_cost = 40
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
-requires_precision = 70
+requires_precision = 84
