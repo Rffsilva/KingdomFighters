@@ -25,6 +25,8 @@ var store: SaveStore
 var is_online: Callable = func(_account: int, _kingdom: String) -> bool: return false
 ## Sends the password reset codes; no mail by default.
 var mailer: Mailer = Mailer.new()
+## Vaults read so far, by account id.
+var _vaults := {}
 ## Wrong passwords so far, by email: {count, until}.
 var _failures := {}
 ## Wrong passwords so far, by network address: {count, until}.
@@ -52,6 +54,14 @@ func ensure_bootstrap() -> String:
 	var made := kingdoms.make_invite("", 0)
 	_save()
 	return made.token
+
+
+## The account's vault (see AccountVault), read once and kept.
+func _vault(account_id: int) -> Dictionary:
+	if not _vaults.has(account_id):
+		var saved := store.read("vault_%d" % account_id)
+		_vaults[account_id] = saved if saved.has("rev") else AccountVault.empty()
+	return _vaults[account_id]
 
 
 func _save() -> void:
@@ -264,6 +274,26 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			var token := accounts.open_session(id, rules.session_days)
 			_save()
 			return {"ok": true, "token": token}
+		"vault_get":
+			var held := _vault(id)
+			return {"ok": true, "rev": held.rev, "roster": held.roster, "chest": held.chest}
+		"vault_put":
+			var current := _vault(id)
+			var roster_in: Variant = op.get("roster", current.roster)
+			var chest_in: Variant = op.get("chest", current.chest)
+			if not roster_in is Dictionary or not chest_in is Dictionary:
+				return fail("invalid_vault")
+			if int(op.get("rev", -1)) != int(current.rev):
+				return {"ok": false, "error": "stale", "rev": current.rev, "roster": current.roster, "chest": current.chest}
+			if not AccountVault.fits(roster_in, chest_in):
+				return fail("too_big")
+			# The copy before this one stays too, for a client that wiped it.
+			store.write("vault_%d_before" % id, {"rev": current.rev, "roster": current.roster, "chest": current.chest})
+			current.roster = AccountVault.clean_roster(roster_in)
+			current.chest = AccountVault.clean_chest(chest_in)
+			current.rev = int(current.rev) + 1
+			store.write("vault_%d" % id, current)
+			return {"ok": true, "rev": current.rev}
 		"logout":
 			accounts.close_session(str(op.token))
 			_save()
