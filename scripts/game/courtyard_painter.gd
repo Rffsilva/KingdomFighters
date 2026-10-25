@@ -21,6 +21,10 @@ const WELL_ROOF_HEIGHT := 78.0
 const CHEST_HEIGHT := 30.0
 const CHEST_LID := 10.0
 const GEMSMITH_SCALE := 1.35
+const JEWELER_SCALE := 1.35
+## How far the Celestial Jeweler's jewel floats up and down, and how fast.
+const JEWEL_BOB := 3.0
+const JEWEL_BOB_SPEED := 0.06
 ## The gate hall: its north wall (with the great gate), the low south wall,
 ## the castle's wall, the great gate and the Gatekeeper.
 const HALL_WALL_HEIGHT := 128.0
@@ -221,6 +225,8 @@ func props() -> Array[Dictionary]:
 	# The Gemsmith stands behind the counter, so is drawn first.
 	out.append({"y": (layout.gemsmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith})
 	out.append({"y": layout.gemsmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith_counter})
+	out.append({"y": (layout.jeweler.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_jeweler})
+	out.append({"y": layout.jeweler.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_jeweler_counter})
 	for piece in fence_pieces() + duel_fence_pieces():
 		out.append({"y": int(piece[1].y) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_fence_piece(canvas, piece[0], piece[1])})
@@ -600,6 +606,78 @@ func _draw_gemsmith_counter(canvas: CanvasItem) -> void:
 		_poly(canvas, PackedVector2Array([g + Vector2(0, -6), g + Vector2(5, 0), g + Vector2(0, 5), g + Vector2(-5, 0)]),
 			gems[k], 1.2)
 	if highlight == &"gemsmith":
+		var back_left := at(r.position) - Vector2(0, 34.0)
+		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 34.0)
+		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, 34.0), back_left, back_right,
+			front_right - Vector2(0, 34.0), front_right]), style.grace, 2.5)
+
+
+## The Celestial Jeweler: a tall figure in a star-strewn midnight robe with a
+## white beard and a gold halo, holding a jewel that floats over his hands,
+## behind his counter.
+func _draw_jeweler(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.jeweler)
+	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0, Vector2(JEWELER_SCALE, JEWELER_SCALE))
+	var feet := Vector2.ZERO
+	var robe := style.mana.darkened(0.62)
+	var lit := highlight == &"jeweler"
+	var t: int = view.sim.tick if view and view.sim else 0
+	_poly(canvas, PackedVector2Array([feet + Vector2(-27, 0), feet + Vector2(-15, -64), feet + Vector2(15, -64),
+		feet + Vector2(27, 0)]), robe)
+	# Gold trim down the front and along the hem, and stars on the robe.
+	canvas.draw_line(feet + Vector2(0, -2), feet + Vector2(0, -62), style.grace, 2.0)
+	canvas.draw_line(feet + Vector2(-26, -3), feet + Vector2(26, -3), style.grace, 2.0)
+	for star in [Vector2(-14, -18), Vector2(10, -30), Vector2(-7, -44), Vector2(15, -10), Vector2(-18, -6)]:
+		_star(canvas, feet + star, 2.6, style.grace_pale)
+	# The halo behind the head, then the face and the beard.
+	var head := feet + Vector2(0, -76)
+	canvas.draw_arc(head + Vector2(0, -6), 15.0, 0.0, TAU, 24, Color(style.grace, 0.9), 2.5)
+	canvas.draw_circle(head, 10.0, style.bone)
+	canvas.draw_arc(head, 10.0, 0.0, TAU, 20, style.ink, OUTLINE)
+	canvas.draw_circle(head + Vector2(-4, -1), 1.6, style.ink)
+	canvas.draw_circle(head + Vector2(4, -1), 1.6, style.ink)
+	_poly(canvas, PackedVector2Array([head + Vector2(-9, 3), head + Vector2(9, 3), head + Vector2(5, 16),
+		head + Vector2(0, 22), head + Vector2(-5, 16)]), style.bone.lightened(0.2), 1.5)
+	# Both hands raised, a jewel floating between them, its color turning
+	# through the three jewels (Power, Chance, Chaos).
+	for side in [-1.0, 1.0]:
+		canvas.draw_line(feet + Vector2(side * 14, -58), feet + Vector2(side * 20, -42), robe.lightened(0.15), 5.0)
+	var jewel := feet + Vector2(0, -50 + sin(t * JEWEL_BOB_SPEED) * JEWEL_BOB)
+	var colors := [style.grace, style.parry, style.parry_magic]
+	var k := (t / 90) % colors.size()
+	var color: Color = colors[k].lerp(colors[(k + 1) % colors.size()], clampf((t % 90 - 70) / 20.0, 0.0, 1.0))
+	canvas.draw_circle(jewel, 17.0 if lit else 12.0, Color(color, 0.35 if lit else 0.2))
+	_poly(canvas, PackedVector2Array([jewel + Vector2(0, -9), jewel + Vector2(7, -2), jewel + Vector2(4, 8),
+		jewel + Vector2(-4, 8), jewel + Vector2(-7, -2)]), color.lightened(0.15), 1.5)
+	canvas.draw_line(jewel + Vector2(-7, -2), jewel + Vector2(7, -2), color.lightened(0.6), 1.0)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A small four-pointed star at `c`.
+func _star(canvas: CanvasItem, c: Vector2, r: float, color: Color) -> void:
+	canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * 0.3, -r * 0.3), c + Vector2(r, 0),
+		c + Vector2(r * 0.3, r * 0.3), c + Vector2(0, r), c + Vector2(-r * 0.3, r * 0.3), c + Vector2(-r, 0),
+		c + Vector2(-r * 0.3, -r * 0.3)]), color)
+
+
+## The Celestial Jeweler's counter: pale stone with a gold rim, the three
+## jewels on show (Power, Chance, Chaos), and a lit edge while the character
+## stands at it.
+func _draw_jeweler_counter(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.jeweler)
+	_block(canvas, r, 34.0, style.bone.darkened(0.12), style.bone.darkened(0.42))
+	var front_left := at(Vector2(r.position.x, r.end.y))
+	var front_right := at(r.end)
+	var top_y := front_left.y - 34.0
+	canvas.draw_line(Vector2(front_left.x, top_y + 3.0), Vector2(front_right.x, top_y + 3.0), style.grace, 2.0)
+	var jewels := [style.grace, style.parry, style.parry_magic]
+	for k in jewels.size():
+		var x: float = lerpf(front_left.x + 20.0, front_right.x - 20.0, k / float(jewels.size() - 1))
+		var g := Vector2(x, top_y - 6.0)
+		canvas.draw_circle(g + Vector2(0, 3), 7.0, Color(style.banner, 0.9))
+		_poly(canvas, PackedVector2Array([g + Vector2(0, -7), g + Vector2(5, -2), g + Vector2(3, 4), g + Vector2(-3, 4),
+			g + Vector2(-5, -2)]), jewels[k], 1.2)
+	if highlight == &"jeweler":
 		var back_left := at(r.position) - Vector2(0, 34.0)
 		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 34.0)
 		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, 34.0), back_left, back_right,

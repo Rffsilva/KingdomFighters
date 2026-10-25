@@ -1,6 +1,6 @@
 extends Control
 ## The Gemsmith, the NPC at the castle courtyard's counter: a menu over the
-## courtyard with four tabs, paid in the account's gold (docs/design/
+## courtyard with three tabs, paid in the account's gold (docs/design/
 ## equipment-and-loot.md, Gems and Crafting).
 ## Gear: the pieces with gem slots (the character's and the account chest's);
 ## picking one lists the gems in the pouch to Enchant it with, and Prime
@@ -9,10 +9,8 @@ extends Control
 ## warning. Gems: the pouch; 3 gems of one kind and size combine into 1 of the
 ## next size. Chest: take a piece from the account chest to the character, store
 ## one back, and open a test chest (free, until dungeons can be played).
-## Every change is saved at once.
-## Upgrade: every piece (the character's and the account chest's); picking one
-## shows the jewel its next gear level takes, the chance and what a failure
-## does; from +10 more jewels of any kind can be added to raise the chance.
+## Every change is saved at once. Gear levels are the Celestial Jeweler's
+## (celestial_jeweler.gd, which builds on this menu).
 ## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, B or Start
 ## closes. Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
@@ -24,12 +22,9 @@ const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const PANEL_SIZE := Vector2(1200, 670)
-const JEWELS: JewelTable = preload("res://data/loot/jewel_table.tres")
-const TAB_NAMES := ["Gear", "Upgrade", "Gems", "Chest"]
 const RARITY_NAMES := ["Normal", "Uncommon", "Rare"]
-const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
 
-enum Tab { GEAR, UPGRADE, GEMS, CHEST }
+enum Tab { GEAR, GEMS, CHEST }
 enum Place { CHARACTER, ACCOUNT }
 
 var roster: CharacterRoster
@@ -38,11 +33,6 @@ var slot := 0
 var sheet: CharacterSheet
 var account := AccountChest.new()
 var shop: GemWorkshop
-var forge: GearUpgrade
-## The extra jewels (by kind) added to the picked piece's next try, and the
-## dice of the tries (tests seed it).
-var extras: Array[int] = [0, 0, 0]
-var rng := RandomNumberGenerator.new()
 var tab := Tab.GEAR
 ## The piece picked on the Gear tab (a LootItem in the account chest, or the
 ## character's own copy), and the action waiting for a second press.
@@ -87,10 +77,12 @@ func _ready() -> void:
 	_title.add_theme_font_size_override("font_size", 24)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
-	for t in TAB_NAMES.size():
-		var b := _button(header, TAB_NAMES[t], func(): show_tab(t))
+	var names := tab_names()
+	for t in names.size():
+		var b := _button(header, names[t], func(): show_tab(t))
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(130, 40)
+		b.visible = names.size() > 1
 		_tabs.append(b)
 	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), close).custom_minimum_size = \
 		Vector2(190, 40)
@@ -129,14 +121,22 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	slot = at
 	sheet = roster.slots[at]
 	account = AccountStore.load_saved(account_path)
-	shop = GemWorkshop.new(GEMS, account)
-	forge = GearUpgrade.new(JEWELS, account)
-	rng.randomize()
+	_make_shops()
 	selected = null
 	pending = ""
 	message = ""
 	visible = true
-	show_tab(Tab.GEAR)
+	show_tab(0)
+
+
+## The menu's tabs, in order (Tab).
+func tab_names() -> Array:
+	return ["Gear", "Gems", "Chest"]
+
+
+## The rules the menu works with, on the account just loaded.
+func _make_shops() -> void:
+	shop = GemWorkshop.new(GEMS, account)
 
 
 func close() -> void:
@@ -151,7 +151,6 @@ func show_tab(t: Tab) -> void:
 	selected = null
 	pending = ""
 	message = ""
-	extras = [0, 0, 0]
 	for k in _tabs.size():
 		_tabs[k].button_pressed = k == t
 	_refresh()
@@ -168,33 +167,33 @@ func _refresh(focus := true) -> void:
 		for child in body.get_children():
 			body.remove_child(child)
 			child.queue_free()
-	_title.text = "Gemsmith: %s     Gold: %d" % [sheet.name, account.gold]
-	var first: Button = null
-	match tab:
-		Tab.GEAR:
-			first = _gear_list()
-			_gear_detail()
-		Tab.UPGRADE:
-			first = _upgrade_list()
-			_upgrade_detail()
-		Tab.GEMS:
-			first = _gems_list()
-		Tab.CHEST:
-			first = _chest_list()
+	_title.text = _title_text()
+	var first := _fill_tab()
 	_info.text = message if message != "" else _hint()
 	if focus and first:
 		first.grab_focus()
+
+
+func _title_text() -> String:
+	return "Gemsmith: %s     Gold: %d" % [sheet.name, account.gold]
+
+
+## Fills both columns for the tab; returns the button to focus.
+func _fill_tab() -> Button:
+	match tab:
+		Tab.GEAR:
+			var first := _gear_list()
+			_gear_detail()
+			return first
+		Tab.GEMS:
+			return _gems_list()
+	return _chest_list()
 
 
 func _hint() -> String:
 	match tab:
 		Tab.GEAR:
 			return "Pick a piece with gem slots. Normal gear has none; Uncommon has 1 and Rare has 3."
-		Tab.UPGRADE:
-			return ("Each gear level is worth %d%% more of everything the piece gives. Jewels of Power raise it to +%d, "
-				+ "Jewels of Chance to +%d (a failure goes back to +%d), Jewels of Chaos to +%d (a failure destroys it).") % [
-				JEWELS.percent_per_level, JEWELS.intensity_until_level, JEWELS.extra_jewels_from_level - 1,
-				JEWELS.fail_to[JEWELS.intensity_until_level], JEWELS.max_level]
 		Tab.GEMS:
 			return "3 gems of one kind and size make 1 of the next size. A gem takes one slot whatever its size."
 	return "Gear comes from the chests at the end of dungeons. Until they can be played, a test chest is free here."
@@ -263,7 +262,6 @@ func _gear_list() -> Button:
 func _select(piece) -> void:
 	selected = piece
 	pending = ""
-	extras = [0, 0, 0]
 	_refresh(false)
 
 
@@ -424,188 +422,6 @@ func is_worn(item) -> bool:
 	return (item in sheet.weapons) if item is WeaponData else (item in sheet.armor)
 
 
-# --- Upgrade ---
-
-## Every piece: the character's, then the account chest's.
-func all_pieces() -> Array:
-	var out: Array = sheet.owned.duplicate()
-	out.append_array(account.pieces)
-	return out
-
-
-## What a try at `piece`'s next level does on a failure.
-func failure_text(piece) -> String:
-	var to := JEWELS.failed_level(piece.gear_level)
-	if to < 0:
-		return "the piece is destroyed and its gems are lost"
-	if to == piece.gear_level:
-		return "it stays +%d" % to
-	return "it goes back to +%d" % to
-
-
-## "Next: +4 with a Jewel of Power, 100%", or that it is at the top.
-func next_step_text(piece) -> String:
-	var kind := forge.next_jewel(piece)
-	if kind < 0:
-		return "At the top: +%d" % piece.gear_level
-	var none: Array[int] = []
-	return "Next: +%d with a %s, %d%%" % [piece.gear_level + 1, JEWEL_NAMES[kind], forge.chance(piece, extras if piece == selected else none)]
-
-
-func _upgrade_list() -> Button:
-	var first: Button = null
-	var list := all_pieces()
-	if list.is_empty():
-		_small(_list, "No gear yet. Open a test chest in the Chest tab, or keep the dungeon's chests.")
-	for piece in list:
-		var where := "in the account chest" if place_of(piece) == Place.ACCOUNT else "owned by %s" % sheet.name
-		var b := _button(_list, "%s\n%s    (%s)" % [piece_title(piece), next_step_text(piece), where], func(): _select(piece))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if piece == selected:
-			b.add_theme_color_override("font_color", STYLE.grace)
-			first = b
-		if first == null:
-			first = b
-	return first
-
-
-func _upgrade_detail() -> void:
-	_small(_detail, "Jewels in the pouch: Power %d   Chance %d   Chaos %d" % [account.jewels[0], account.jewels[1],
-		account.jewels[2]])
-	if selected == null or selected not in all_pieces():
-		selected = null
-		_small(_detail, "Pick a piece on the left.")
-		return
-	var piece = selected
-	_small(_detail, "%s\nAt +%d it is worth %d%% of what it gives at +0." % [piece_title(piece), piece.gear_level,
-		JEWELS.level_percent(piece.gear_level)])
-	var kind := forge.next_jewel(piece)
-	if kind < 0:
-		_small(_detail, "It is at the top gear level.")
-		return
-	_small(_detail, "+%d takes 1 %s (%d in the pouch). Chance: %d%%. On a failure %s." % [piece.gear_level + 1,
-		JEWEL_NAMES[kind], account.jewels[kind], forge.chance(piece, extras), failure_text(piece)])
-	if JEWELS.takes_extras(piece.gear_level):
-		_small(_detail, "Add more jewels of any kind to raise the chance, up to %d%%:" % JEWELS.max_success_percent)
-		for k in JEWEL_NAMES.size():
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 8)
-			_detail.add_child(row)
-			_small(row, "%s (+%d%% each): %d added" % [JEWEL_NAMES[k], JEWELS.extra_jewel_percent[k], extras[k]])
-			var less := _button(row, "  -  ", func(): add_extra(k, -1))
-			less.disabled = extras[k] == 0
-			var more := _button(row, "  +  ", func(): add_extra(k, 1))
-			var with_more := extras.duplicate()
-			with_more[k] += 1
-			more.disabled = forge.can_upgrade(piece, with_more) != GearUpgrade.Result.OK \
-				or forge.chance(piece, extras) >= JEWELS.max_success_percent
-	var r := forge.can_upgrade(piece, extras)
-	var odds := forge.chance(piece, extras)
-	var text := "Upgrade to +%d   %d%%" % [piece.gear_level + 1, odds]
-	var warning := "Really? On a failure %s. Press again to try." % failure_text(piece)
-	if JEWELS.failed_level(piece.gear_level) < 0:
-		warning = "WARNING: on a failure (%d%%) %s. Press again to try." % [100 - odds, failure_text(piece)]
-	if odds >= 100:
-		var b := _button(_detail, text, func(): upgrade(selected))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.disabled = r != GearUpgrade.Result.OK
-		if r != GearUpgrade.Result.OK:
-			b.text += "\n" + _upgrade_why(r)
-	else:
-		_confirm_upgrade(text, warning, r)
-
-
-## The Upgrade button when a try can fail: the first press shows `warning`.
-func _confirm_upgrade(text: String, warning: String, r: GearUpgrade.Result) -> void:
-	var asking := pending == "upgrade"
-	var b := _button(_detail, warning if asking else text, func(): _press_upgrade())
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.disabled = r != GearUpgrade.Result.OK
-	if asking:
-		b.add_theme_color_override("font_color", STYLE.health)
-	if r != GearUpgrade.Result.OK:
-		b.text += "\n" + _upgrade_why(r)
-
-
-func _press_upgrade() -> void:
-	if pending != "upgrade":
-		pending = "upgrade"
-		message = ""
-		_refresh(false)
-		return
-	pending = ""
-	upgrade(selected)
-
-
-## Changes the extra jewels of kind `k` on the next try by `by`.
-func add_extra(k: int, by: int) -> void:
-	var next := extras.duplicate()
-	next[k] = maxi(next[k] + by, 0)
-	if by > 0 and (selected == null or forge.can_upgrade(selected, next) != GearUpgrade.Result.OK):
-		return
-	extras = next
-	pending = ""
-	if visible:
-		_refresh(false)
-
-
-func _upgrade_why(r: GearUpgrade.Result) -> String:
-	match r:
-		GearUpgrade.Result.MAXED:
-			return "It is at the top gear level."
-		GearUpgrade.Result.NO_JEWEL:
-			return "No such jewel in the pouch."
-		GearUpgrade.Result.NO_EXTRA:
-			return "Not enough jewels for the extras."
-	return ""
-
-
-## Tries the next gear level of `piece` with the extras added, rolling `roll`
-## (0 to 99; a random one when negative). The character's own shared piece
-## becomes its own copy first; a destroyed piece is taken off and removed.
-func upgrade(piece, roll := -1) -> GearUpgrade.Result:
-	if forge.can_upgrade(piece, extras) != GearUpgrade.Result.OK:
-		var why := forge.can_upgrade(piece, extras)
-		message = _upgrade_why(why)
-		if visible:
-			_refresh(false)
-		return why
-	piece = _own_level_copy(piece)
-	var name := piece_name(piece)
-	var r := forge.upgrade(piece, extras, roll if roll >= 0 else rng.randi_range(0, 99))
-	extras = [0, 0, 0]
-	selected = piece
-	match r:
-		GearUpgrade.Result.UPGRADED:
-			message = "Success: %s is now +%d." % [name, piece.gear_level]
-		GearUpgrade.Result.FAILED:
-			message = "The jewel failed: %s is +%d." % [name, piece.gear_level]
-		GearUpgrade.Result.DESTROYED:
-			if place_of(piece) == Place.ACCOUNT:
-				account.pieces.erase(piece)
-			else:
-				_unequip(piece)
-				sheet.owned.erase(piece)
-			selected = null
-			message = "The Jewel of Chaos failed: %s was destroyed, its gems with it." % name
-	_save()
-	if visible:
-		_refresh(false)
-	return r
-
-
-## A character's piece that is still the shared data turns into its own copy,
-## so its gear level isn't everyone's.
-func _own_level_copy(piece):
-	if piece is LootItem or GearInstance.is_instance(piece):
-		return piece
-	var copy: Resource = GearInstance.own(piece)
-	sheet.replace_item(piece, copy)
-	return copy
-
-
 # --- Gems ---
 
 func _gems_list() -> Button:
@@ -631,7 +447,7 @@ func _gems_list() -> Button:
 			first = b
 	if not held:
 		_small(_list, "The pouch has no gems. They come from the chests at the end of dungeons.")
-	_small(_detail, "Jewels in the pouch (for gear levels, in the Upgrade tab):\nPower %d   Chance %d   Chaos %d" % [
+	_small(_detail, "Jewels in the pouch (for gear levels, at the Celestial Jeweler):\nPower %d   Chance %d   Chaos %d" % [
 		account.jewels[0], account.jewels[1], account.jewels[2]])
 	return first
 
@@ -754,4 +570,4 @@ func _input(event: InputEvent) -> void:
 		close()
 	elif left or right:
 		get_viewport().set_input_as_handled()
-		show_tab(wrapi(tab + (1 if right else -1), 0, TAB_NAMES.size()))
+		show_tab(wrapi(tab + (1 if right else -1), 0, tab_names().size()))

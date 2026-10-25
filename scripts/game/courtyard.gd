@@ -4,8 +4,8 @@ extends Node2D
 ## or the gear chest and pressing Use picks it: the Arena (coming soon), the
 ## Dungeon door (stairs down to the gate hall, east of the castle: the staging
 ## area, where the Gatekeeper's lectern opens the descent, dungeon_gate.gd),
-## the gear chest (its menu, gear_chest.gd) and the Gemsmith's counter
-## (gem_smith.gd). Inside
+## the gear chest (its menu, gear_chest.gd), the Gemsmith's counter
+## (gem_smith.gd) and the Celestial Jeweler's (celestial_jeweler.gd). Inside
 ## the training pen's fence the whole fight kit works, against a training
 ## dummy. The castle is wider than the screen: the camera follows the
 ## character, and the dueling ground lies to the left (Online mode: two
@@ -28,6 +28,7 @@ const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
+const Jeweler := preload("res://scripts/game/celestial_jeweler.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
 const HALL_PLACE := "Gate hall"
@@ -62,6 +63,7 @@ var place := "Castle courtyard"
 var roster: CharacterRoster
 var chest: GearChest
 var smith: GemSmith
+var jeweler: Jeweler
 var gate: DungeonGate
 var menu: CourtyardMenu
 ## What the top left calls the courtyard (the gate hall has its own name).
@@ -115,6 +117,11 @@ func _ready() -> void:
 	smith.account_path = account_path
 	smith.closed.connect(_on_smith_closed)
 	layer.add_child(smith)
+	jeweler = Jeweler.new()
+	jeweler.process_mode = Node.PROCESS_MODE_ALWAYS
+	jeweler.account_path = account_path
+	jeweler.closed.connect(_on_jeweler_closed)
+	layer.add_child(jeweler)
 	gate = DungeonGate.new()
 	gate.process_mode = Node.PROCESS_MODE_ALWAYS
 	gate.closed.connect(_on_gate_closed)
@@ -162,6 +169,8 @@ static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
 			start = LAYOUT.spawn_chest
 		&"gemsmith":
 			start = LAYOUT.spawn_gemsmith
+		&"jeweler":
+			start = LAYOUT.spawn_jeweler
 		&"hall":
 			start = LAYOUT.hall_arrival
 		&"door":
@@ -213,7 +222,7 @@ func _physics_process(_delta: float) -> void:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
 		use_spot(spot.id)
-		if chest.visible or smith.visible or gate.visible:
+		if chest.visible or smith.visible or jeweler.visible or gate.visible:
 			return
 	step_world(filter_input(bindings.sim_input(state), in_pen))
 	view.on_step(sim.events)
@@ -232,7 +241,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return chest.visible or smith.visible or gate.visible or menu.is_open()
+	return chest.visible or smith.visible or jeweler.visible or gate.visible or menu.is_open()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -282,6 +291,11 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			smith.open(roster, CharactersScreen.courtyard_slot)
+		&"jeweler":
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			jeweler.open(roster, CharactersScreen.courtyard_slot)
 
 
 func _open_gate() -> void:
@@ -314,6 +328,17 @@ func _on_smith_closed() -> void:
 	touch.visible = touch.wants_visible()
 	character = smith.sheet
 	start(&"gemsmith")
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## Back from the Celestial Jeweler: the character wears what is left of its
+## gear (a piece can be destroyed there).
+func _on_jeweler_closed() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	character = jeweler.sheet
+	start(&"jeweler")
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
@@ -406,6 +431,8 @@ func _spot_text(id: StringName) -> String:
 			return "Open the gear chest"
 		&"gemsmith":
 			return "Visit the Gemsmith"
+		&"jeweler":
+			return "Visit the Celestial Jeweler"
 		&"duel0", &"duel1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":
