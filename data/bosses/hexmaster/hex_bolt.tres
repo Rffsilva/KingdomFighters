@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/hexmaster/hex_bolt_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hex_bolt"
+display_name = "Hex Bolt"
+description = "Gathers a slow, heavy bolt of curse and sends it down the line; it poisons."
+kind = 0
+startup = 50
+active = 4
+recovery = 52
+damage = 46
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 14
+is_special = true
+mana_cost = 0
+telegraphed = true
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")

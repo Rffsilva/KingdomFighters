@@ -60,6 +60,12 @@ extends Resource
 ## Potions a mini-boss always drops as well (docs/design/loot-drops.md).
 @export var mini_boss_potions := 2
 
+## The boss room's boss drops a bigger burst the same way: coins (min, max)
+## each worth `coin_value_base` plus `coin_value_per_level` per level of the
+## boss, and potions that always drop. **Proposed**.
+@export var boss_coins := Vector2i(24, 32)
+@export var boss_potions := 4
+
 ## Spike traps in a trap room: how many rows of them, the frames of a cycle
 ## and how many of those they are up.
 @export var trap_rows := Vector2i(2, 3)

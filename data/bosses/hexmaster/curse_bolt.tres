@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/hexmaster/curse_bolt_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"curse_bolt"
+display_name = "Curse Bolt"
+description = "A small, slow curse that slows whoever it hits."
+kind = 0
+startup = 40
+active = 3
+recovery = 60
+damage = 14
+hitstun = 16
+blockstun = 8
+poise = 0
+hitstop = 8
+is_special = true
+mana_cost = 0
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")

@@ -388,6 +388,12 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_champion"
 }, {
+"drop": {
+"coins": 26,
+"kind": &"gold",
+"potions": 4,
+"value": 18
+},
 "level": 13,
 "rank": &"boss",
 "room": 8,

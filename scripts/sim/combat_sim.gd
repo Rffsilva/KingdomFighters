@@ -78,6 +78,9 @@ func step(inputs: Array[SimInput]) -> void:
 	# order of the fighters doesn't matter.
 	var resolved: Array[SimInput] = []
 	for i in fighters.size():
+		if BossRules.is_boss(fighters[i]):
+			BossRules.step(self, i)
+	for i in fighters.size():
 		var input: SimInput
 		if fighters[i].stats.ai:
 			input = SimInput.new() if fighters[i].dormant else EnemyAi.think(self, i)
@@ -742,7 +745,11 @@ func _resolve_hits() -> void:
 				"action": f.action, "poise": attack_poise(f), "facing": _push_facing(f, t), "melee": true,
 				"damage_milli": hit_damage_milli(f, f.action, true)})
 
+	_burst_bombs(results)
 	for p in projectiles:
+		# A bomb hurts nobody on the way: it bursts when its fuse runs out.
+		if p.action.projectile.burst_radius > 0:
+			continue
 		# One attack hits a target once: its melee hitbox and its projectile
 		# share the attacker's connected_with while the attack lasts. A target
 		# the melee hit is passed through (ignored); a multi-hit projectile (a
@@ -893,6 +900,38 @@ func _resolve_hits() -> void:
 		if a.hit_status and t.health_milli > 0:
 			apply_status(t, a.hit_status, skill_gem(f, a, GemData.Effect.INCREASE_STATUS_DURATION))
 		_check_ko(t, r.target)
+
+
+## Bombs (ProjectileData.burst_radius) whose fuse ends this tick burst: every
+## fighter hostile to the thrower within the radius of where the bomb lies is
+## hit once, as by a projectile of its action (a block or parry still counts).
+func _burst_bombs(results: Array[Dictionary]) -> void:
+	for p in projectiles:
+		var data := p.action.projectile
+		if data.burst_radius <= 0 or p.ticks_left > 1:
+			continue
+		p.ticks_left = 0
+		var shooter := fighters[p.owner]
+		events.append({"type": "burst", "owner": p.owner, "pos": p.pos, "radius": data.burst_radius,
+			"action": p.action.id})
+		for j in fighters.size():
+			var t := fighters[j]
+			if (j == p.owner or (t.status == FighterState.Status.KO and not t.is_bones()) or t.stats.replica
+					or not hostile(shooter, t)):
+				continue
+			var d := t.pos - p.pos
+			var reach := (data.burst_radius + t.stats.radius()) * UNITS_PER_PX
+			if d.x * d.x + d.y * d.y > reach * reach:
+				continue
+			if t.is_bones():
+				results.append({"type": "bones", "attacker": p.owner, "target": j})
+			elif t.is_invulnerable():
+				events.append({"type": "evade", "attacker": p.owner, "target": j})
+			else:
+				var away := Facing.from_offset(d.x, d.y)
+				results.append({"type": _defense_type(t, p.pos), "attacker": p.owner, "target": j,
+					"action": p.action, "poise": p.poise, "facing": away if away != Facing.NONE else p.facing,
+					"melee": false, "damage_milli": p.damage_milli, "serial": p.action_serial})
 
 
 ## A hazard (a dungeon's spikes) hurts fighter `index` for `damage` Health,
@@ -1213,6 +1252,9 @@ func _apply_self_effects() -> void:
 			continue
 		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)
+		if f.action.summon_count > 0:
+			events.append({"type": "summon", "fighter": i, "unit": f.action.summon_unit,
+				"count": f.action.summon_count, "action": f.action.id})
 		if f.action.heal > 0:
 			var healed := heal(f, scaled_milli(f.action.heal, scaling_bonus(f, f.action)) * gear_level_percent(f, f.action) / 100)
 			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
