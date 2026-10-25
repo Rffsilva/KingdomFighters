@@ -108,6 +108,8 @@ func _ready() -> void:
 	view.bindings = bindings
 	view.show_hitboxes = false
 	view.plain_hud = true
+	# The castle is taller than the screen now: the camera follows up and down too.
+	view.scroll_vertical = true
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
 	view.add_child(_overlay)

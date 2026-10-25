@@ -116,7 +116,7 @@ func _test_walking() -> void:
 	_check(sim.fighters[0].status != FighterState.Status.ACTION and sim.fighters[0].pos != start,
 		"pressing attack out of the pen just walks")
 	# Below the pen, walking north runs into the fence.
-	sim.fighters[0].pos = Vector2i(300, 395) * CombatSim.UNITS_PER_PX
+	sim.fighters[0].pos = Vector2i(LAYOUT.pen.position.x + 150, LAYOUT.pen.end.y + 55) * CombatSim.UNITS_PER_PX
 	_walk(sim, 6, 120)
 	_check(not LAYOUT.in_pen(sim.fighters[0].pos / CombatSim.UNITS_PER_PX), "the fence keeps the character out")
 	# Through the gate: inside the pen.

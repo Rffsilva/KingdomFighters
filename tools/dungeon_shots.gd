@@ -89,9 +89,9 @@ func _process(_delta: float) -> bool:
 	_frames += 1
 	if _mode == "kingdom_chest" and _frames == 3:
 		# Step aside so the chest shows.
-		_scene.sim.fighters[0].pos = Vector2i(-20, 340) * CombatSim.UNITS_PER_PX
+		_scene.sim.fighters[0].pos = Vector2i(20, 620) * CombatSim.UNITS_PER_PX
 	if _mode == "armory" and _frames == 3:
-		_scene.sim.fighters[0].pos = Vector2i(-300, 340) * CombatSim.UNITS_PER_PX
+		_scene.sim.fighters[0].pos = Vector2i(-440, 600) * CombatSim.UNITS_PER_PX
 	if _mode == "armory_menu" and _frames == 5:
 		_scene.use_spot(&"armory")
 	if _mode == "levelup" and _frames == 3:
