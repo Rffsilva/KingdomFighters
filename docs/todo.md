@@ -70,17 +70,13 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Gems and the Gemsmith (built 2026-10-25, see [design/equipment-and-loot.md](design/equipment-and-loot.md#gems-and-crafting))
 - [ ] **The gem numbers and gold prices**: every value and price is a first baseline in `data/gems/gem_table.tres` (`tools/gen_gems.py`). Needs play time, then a tweak pass. (added 2026-10-25)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
-- [ ] **Gem art**: no icon or color per gem yet (the menus use text; the counter shows five colored stones). A color per gem, an icon in the menus, a mark on gear that holds gems. (added 2026-10-25)
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Gem sound effects** for Enchant, Prime, Salvage and combining. (added 2026-10-25)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **What the gems add, shown**: a total per effect in the Training Room's Character tab and the gear chest's info line. (added 2026-10-25)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Gem art** (built 2026-10-25, item icons stage 3): a stone and symbol per gem kind in 3 sizes, icons in every Gemsmith menu, sockets on the gear's tiles.
+- [x] **Gem sound effects** (built 2026-10-25): `gem_enchant`, `gem_prime`, `gem_salvage` and `gem_combine`, played by the Gemsmith.
+- [x] **What the gems add, shown** (built 2026-10-25): the gear chest's info line and the Training Room's Character tab (and a preset's summary) list a total per effect, for the armor and for each weapon set (`GearGems.worn_summary`).
 - [ ] **The Gemsmith in Online mode**: today the NPC sends you to your own castle (the account is local). (added 2026-10-25)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** in the Online courtyard, should the Gemsmith work on your own account's gear (it stays on your machine; the others only see the result) or stay a Kingdom-only NPC? Recommended: work on your own account, nothing is shared.
-- [ ] **Gemsmith polish**: Store a worn piece (today: take it off first), sorting and filtering long lists. (added 2026-10-25)
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Gemsmith polish** (built 2026-10-25): a worn piece can be stored (it is taken off first), and long piece lists get Sort (default, tier, rarity, gear level, name) and Show (all, weapons, armor, worn) buttons.
 - [ ] **More gems** (ideas not taken): Add Super gauge gained when hit, thorns, Add Barrier, Increase Barrier refill, a gem per damage type. (added 2026-10-25; changed 2026-10-25: Bulwark now Increases a piece's Barrier too, so Arcane armor already has a gem that works on it; what is left is a flat Add Barrier and the refill)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** which of these, if any, do you want? Recommended: Increase Barrier refill only (Bulwark already Increases the Barrier itself, so Add Barrier would mostly repeat it).
@@ -96,8 +92,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **A skeleton theme**: the Crypt's monsters are goblins ([design/dungeons.md](design/dungeons.md)); skeletons fit a crypt, but which theme they patrol is the user's call. (added 2026-10-25, Skeleton thread)
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** should the Crypt's race become the skeletons (the goblins moving to the caves)? Recommended: yes, a Crypt of skeletons, since bones that rise again make locked rooms a fight to finish.
-- [ ] **Glossary: races, unit types and passives**: the Glossary says nothing of races yet (Goblins' Slippery, Skeletons' Rattling Bones, Grunt / Champion / Elite, the pile of bones and how to stop it). (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **Glossary: races, unit types and passives** (built 2026-10-25): a Races and unit types section read from `data/races/` and `data/units/`.
 - [ ] **Skeleton numbers**: the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)

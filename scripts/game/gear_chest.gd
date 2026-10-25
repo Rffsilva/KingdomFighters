@@ -111,6 +111,7 @@ func _ready() -> void:
 	_detail_name = Label.new()
 	_detail_name.theme_type_variation = &"TitleLabel"
 	_detail_name.add_theme_font_size_override("font_size", 22)
+	_detail_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(_detail_name)
 	_detail = Label.new()
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -482,7 +483,8 @@ func equip(k: int, item) -> bool:
 
 
 func _equipment_info(p: FighterStats) -> String:
-	return "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Glancing Blows %d%%   Health %d   Health regeneration %s/s" % [
+	var gems := GearGems.worn_summary(p)
+	return ("Gems: %s\n" % "   ".join(gems) if not gems.is_empty() else "") + "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Glancing Blows %d%%   Health %d   Health regeneration %s/s" % [
 		CharacterSheet.armor_weight(sheet.armor), rules.carry_capacity(sheet.fighter_stats()), p.total_defense(rules), p.max_barrier(rules),
 		p.glancing_percent(rules), rules.max_health(p), Screen._milli_text(p.health_regen_milli(rules))]
 

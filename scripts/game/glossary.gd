@@ -13,6 +13,12 @@ const DODGE: ActionData = preload("res://data/actions/dodge.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const BuffIcons := preload("res://scripts/game/buff_icons.gd")
+const RACES_DIR := "res://data/races/"
+const UNITS_DIR := "res://data/units/"
+## The races in the order the Glossary lists them (the others follow by id).
+const RACE_ORDER: Array[StringName] = [&"human", &"goblin", &"skeleton"]
+## The unit types a soldier can be, weakest first.
+const UNIT_ORDER: Array[StringName] = [&"grunt", &"champion", &"elite"]
 
 ## Strength in the worked damage example, and the armor defense it hits.
 const EXAMPLE_STRENGTH := 40
@@ -38,6 +44,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_buffs(heading))
 	parts.append(_gems(heading))
 	parts.append(_gear_levels(heading))
+	parts.append(_races(heading))
 	return "\n\n".join(parts)
 
 
@@ -278,6 +285,51 @@ static func _gems(h: Color) -> String:
 
 
 ## Gear levels: what a level is worth and the jewels' ladder, from the jewel table.
+## Races, their passives and the soldier unit types, written from
+## data/races/ and data/units/.
+static func _races(h: Color) -> String:
+	var text := _section("Races and unit types", h) + "A [b]race[/b] is a body type, written as percents of a human (humans are 100% in everything): Health, Mana, Endurance, Spirit, Damage, Speed, Size and Carry Weight. Size also scales how far attacks reach. Each race may have one [b]passive[/b]. Fighters you make are human; the monsters of the dungeons are other races.\n"
+	for race in _races_in_order():
+		text += "\n[b]%s[/b]: %s" % [race.display_name, race.description]
+		var differs := PackedStringArray()
+		for pair in [["Health", race.health_percent], ["Mana", race.mana_percent], ["Endurance", race.endurance_percent],
+				["Spirit", race.spirit_percent], ["Damage", race.damage_percent], ["Speed", race.speed_percent],
+				["Size", race.size_percent], ["Carry Weight", race.carry_weight_percent]]:
+			if pair[1] != 100:
+				differs.append("%s %d%%" % pair)
+		if not differs.is_empty():
+			text += " (%s.)" % ", ".join(differs)
+		if race.passive_name != "":
+			text += " [b]Passive, %s[/b]: %s" % [race.passive_name, race.passive_text]
+	text += "\n\nA [b]unit type[/b] is the rank of a monster, stacked on its race's percents. Soldiers are weaker than fighters: they have no Mana, Skills or Super gauge, carry gear of their own and grow stronger with their level.\n"
+	for unit in _units_in_order():
+		text += "\n[b]%s[/b]: %s" % [unit.display_name, unit.description]
+	text += "\n\n[b]Bones[/b]: a defeated Skeleton falls in a pile of bones. Any hit on the pile breaks it for good; left alone, it rises again."
+	return text
+
+
+static func _races_in_order() -> Array[RaceData]:
+	var out: Array[RaceData] = []
+	var ids := PackedStringArray()
+	for f in DirAccess.get_files_at(RACES_DIR):
+		if f.ends_with(".tres"):
+			ids.append(f.get_basename())
+	for id in RACE_ORDER:
+		if ids.has(String(id)):
+			out.append(load(RACES_DIR + "%s.tres" % id))
+	for id in ids:
+		if StringName(id) not in RACE_ORDER and load(RACES_DIR + "%s.tres" % id) is RaceData:
+			out.append(load(RACES_DIR + "%s.tres" % id))
+	return out
+
+
+static func _units_in_order() -> Array[UnitData]:
+	var out: Array[UnitData] = []
+	for id in UNIT_ORDER:
+		out.append(load(UNITS_DIR + "%s.tres" % id))
+	return out
+
+
 static func _gear_levels(h: Color) -> String:
 	var t: JewelTable = GearLevels.TABLE
 	var chaos_from := t.extra_jewels_from_level

@@ -38,3 +38,40 @@ static func face_of(item) -> int:
 ## Whether the item's gems are locked (from +10).
 static func locked(item) -> bool:
 	return item.gear_level >= TABLE.lock_level
+
+
+## What the gems of `items` (weapons or armor, null skipped) add up to, one
+## line per effect: "Lifesteal +6%".
+static func summary(items: Array) -> PackedStringArray:
+	var totals := {}
+	var kinds := {}
+	for item in items:
+		if item == null or item.gems.is_empty():
+			continue
+		var seen := {}
+		for code in item.gems:
+			var effect := TABLE.effect_of(code)
+			if not seen.has(effect):
+				seen[effect] = true
+				totals[effect] = totals.get(effect, 0) + sum(item, effect)
+				kinds[effect] = TABLE.gem_of(code)
+	var effects: Array = totals.keys()
+	effects.sort()
+	var out := PackedStringArray()
+	for effect in effects:
+		var gem: GemData = kinds[effect]
+		out.append(gem.short_total(totals[effect]))
+	return out
+
+
+## The gems a fighter wears, by where they work: armor (always) and each
+## weapon set's weapons (only while that set is in hand). Lines of
+## "Armor: ...", "Set 1: ..."; empty when no piece holds a gem.
+static func worn_summary(p: FighterStats) -> PackedStringArray:
+	var out := PackedStringArray()
+	var groups := [["Armor", p.armor()], ["Set 1", [p.main_hand(0), p.off_hand_of(0)]], ["Set 2", [p.main_hand(1), p.off_hand_of(1)]]]
+	for group in groups:
+		var lines := summary(group[1])
+		if not lines.is_empty():
+			out.append("%s: %s" % [group[0], "; ".join(lines)])
+	return out
