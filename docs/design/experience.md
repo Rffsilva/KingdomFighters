@@ -44,3 +44,6 @@ Gaining XP raises `CharacterSheet.level` as it fills, so a fight never opens a m
 
 ## Not designed yet
 XP for Fighter-rank enemies' Skills, a rested or catch-up bonus, limits on Arena farming.
+
+## The experience bar (built 2026-10-25)
+A thin bar along the bottom of the courtyard (Kingdom and Online) and of a dungeon (solo and co-op) shows `Lv N`, the XP toward the next level and, when earned levels wait, "Level up! Visit the Trainer". A gain pops up as "+N XP" for 2.5 seconds. In a dungeon it includes the kills' XP not banked yet. `XpBar` (`scripts/game/xp_bar.gd`) redraws only when a number changes or a popup fades. Not in the Training Room, Versus or the Tutorial.

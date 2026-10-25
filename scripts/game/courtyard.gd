@@ -16,6 +16,7 @@ extends Node2D
 ## (courtyard_menu.gd): Resume, Character, Settings and Back to Kingdom.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
@@ -52,6 +53,7 @@ static var account_path := ""
 static var arrive_at := &""
 
 var sim: CombatSim
+var xp_bar: XpBar
 var view: ArenaView
 var bindings := InputBindings.new()
 var touch: TouchControls
@@ -119,6 +121,8 @@ func _ready() -> void:
 	add_child(touch)
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	xp_bar = XpBar.new()
+	layer.add_child(xp_bar)
 	chest = GearChest.new()
 	chest.process_mode = Node.PROCESS_MODE_ALWAYS
 	chest.account_path = account_path
@@ -246,6 +250,7 @@ func _physics_process(_delta: float) -> void:
 	if sim == null:
 		return
 	var state := bindings.poll()
+	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG)
 	var was_in_pen := in_pen
 	in_pen = LAYOUT.in_pen(feet())
 	if in_pen and not was_in_pen:

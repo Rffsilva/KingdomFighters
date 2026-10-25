@@ -1,0 +1,87 @@
+class_name XpBar
+extends Control
+## The experience bar (2026-10-25): a thin bar along the bottom of the screen
+## with the level, the XP held toward the next level and, once a level is
+## waiting for its points, a hint to visit the Trainer. `show_values` is cheap
+## to call every tick: it only redraws when a number changed. A gain pops up as
+## "+N XP" for a moment (docs/design/experience.md).
+
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const BAR_HEIGHT := 5.0
+const MARGIN := 16.0
+const FONT_SIZE := 13
+const GAIN_TICKS := 150
+const FADE_TICKS := 40
+
+var _level := -1
+var _xp := 0
+var _need := 0
+var _waiting := 0
+var _gain := 0
+var _extra := 0
+var _gain_ticks := 0
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+
+## The level, the XP toward the next, the XP that level takes (0 at the highest
+## level) and how many earned levels wait for the Trainer.
+func show_values(level: int, xp: int, need: int, waiting: int) -> void:
+	if level == _level and xp == _xp and need == _need and waiting == _waiting:
+		return
+	if _level == level and xp > _xp:
+		_gain += xp - _xp
+		_gain_ticks = GAIN_TICKS
+	_level = level
+	_xp = xp
+	_need = need
+	_waiting = waiting
+	queue_redraw()
+
+
+## The bar for a character's sheet, with `extra` XP earned and not added yet.
+func show_sheet(sheet: CharacterSheet, rules: StatRules, config: XpConfig, extra := 0) -> void:
+	if extra > _extra:
+		_gain += extra - _extra
+		_gain_ticks = GAIN_TICKS
+	_extra = extra
+	var now := XpRules.add_xp(config, sheet.level, sheet.xp, extra, rules.max_level)
+	var waiting := maxi(int(now[0]) - sheet.picked(), 0)
+	show_values(int(now[0]), int(now[1]), XpRules.xp_to_next(config, int(now[0]), rules.max_level), waiting)
+
+
+func _physics_process(_delta: float) -> void:
+	if _gain_ticks > 0:
+		_gain_ticks -= 1
+		if _gain_ticks == 0:
+			_gain = 0
+		queue_redraw()
+
+
+func _draw() -> void:
+	if _level < 0:
+		return
+	var font := ThemeDB.fallback_font
+	var w := size.x - MARGIN * 2.0
+	var y := size.y - BAR_HEIGHT - 4.0
+	draw_rect(Rect2(MARGIN, y, w, BAR_HEIGHT), STYLE.ink)
+	var fill := 1.0 if _need <= 0 else clampf(float(_xp) / float(_need), 0.0, 1.0)
+	draw_rect(Rect2(MARGIN, y, w * fill, BAR_HEIGHT), STYLE.grace)
+	var text := "Lv %d" % _level
+	if _need > 0:
+		text += "   %d / %d XP" % [_xp, _need]
+	else:
+		text += "   Highest level"
+	if _waiting > 0:
+		text += "   Level up! Visit the Trainer"
+	draw_string(font, Vector2(MARGIN, y - 4.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
+			STYLE.grace_pale)
+	if _gain_ticks > 0:
+		var fade := clampf(float(_gain_ticks) / FADE_TICKS, 0.0, 1.0)
+		var tint := STYLE.grace_pale
+		tint.a = fade
+		draw_string(font, Vector2(MARGIN, y - 4.0 - FONT_SIZE - 4.0), "+%d XP" % _gain,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE + 2, tint)
