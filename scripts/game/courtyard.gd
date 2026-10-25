@@ -252,9 +252,11 @@ func staging_party() -> Array[Dictionary]:
 	return out
 
 
-## Why the Arena can't be entered now, or "". Alone, never.
+## Why the Arena can't be entered now, or "". Closed for now (the user kept
+## it "coming soon", 2026-10-25): the duel pit stays built in arena.gd. Lift
+## it by returning "".
 func arena_blocked() -> String:
-	return ""
+	return "The Arena is coming soon."
 
 
 ## Why the descent can't start now, or "". Alone, never.

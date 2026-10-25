@@ -166,7 +166,9 @@ func run() -> void:
 			smith.open(roster, 0)
 			smith.account.gold = 5000
 			for i in 8:
-				smith.open_test_chest()
+				var loot := ChestRoller.roll(load("res://data/loot/chest_config.tres"), load("res://data/loot/gear_pool.tres"),
+					1, ChestConfig.Difficulty.EASY, smith.sheet.archetype, i + 1, 0)
+				smith.account.receive(loot, load("res://data/loot/chest_config.tres"))
 			for t in [2, 1, 0]:
 				smith.show_tab(t)
 				await process_frame

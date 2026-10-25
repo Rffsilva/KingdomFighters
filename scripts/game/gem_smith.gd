@@ -8,7 +8,7 @@ extends Control
 ## its gems). From +10 the gems are locked: Salvage still works, with a
 ## warning. Gems: the pouch; 3 gems of one kind and size combine into 1 of the
 ## next size. Chest: take a piece from the account chest to the character, store
-## one back, and open a test chest (free, until dungeons can be played).
+## one back.
 ## Every change is saved at once. Pieces, gems and jewels are icon tiles (ItemTile,
 ## docs/design/item-icons.md): the focused one's name and numbers show under
 ## the lists, a gem's count is on its tile. Gear levels are the Celestial
@@ -256,7 +256,7 @@ func _hint() -> String:
 			return "Pick a piece with gem slots. Normal gear has none; Uncommon has 1 and Rare has 3."
 		Tab.GEMS:
 			return "3 gems of one kind and size make 1 of the next size. A gem takes one slot whatever its size."
-	return "Gear comes from the chests at the end of dungeons. Until they can be played, a test chest is free here."
+	return "Gear comes from the chests at the end of dungeons. Open them by the chest in the dungeon's last room."
 
 
 # --- Gear ---
@@ -304,7 +304,7 @@ func slot_text(piece) -> String:
 func _gear_list() -> Button:
 	var list := pieces()
 	if list.is_empty():
-		_small(_list, "No gear with gem slots yet. Open a test chest in the Chest tab, or keep the dungeon's chests.")
+		_small(_list, "No gear with gem slots yet. Keep the dungeon's chests.")
 	return _piece_grid(_list, list, func(piece): return "%s\n%s\n%s" % [piece_title(piece), slot_text(piece), _where(piece)],
 		func(piece): _select(piece))
 
@@ -663,35 +663,16 @@ func combine(code: int) -> GemWorkshop.Result:
 # --- Chest ---
 
 func _chest_list() -> Button:
-	var first := _button(_list, "Open a test chest   (free, until the dungeons can be played)", func(): open_test_chest())
-	first.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_small(_list, "The account chest holds %d of %d pieces. Press a piece to take it:" % [account.pieces.size(),
 		CHEST_CONFIG.account_capacity])
 	var taking := func(piece): return "Take  %s\n%s" % [piece_title(piece), slot_text(piece)]
-	_piece_grid(_list, account.pieces, taking, func(piece): take(piece))
+	var first := _piece_grid(_list, account.pieces, taking, func(piece): take(piece))
 	_small(_detail, "%s's gear. Press a piece to store it:" % sheet.name)
 	if sheet.owned.is_empty():
 		_small(_detail, "Nothing owned yet.")
 	var storing := func(item): return "Store  %s%s\n%s" % [piece_title(item), "   (worn)" if is_worn(item) else "", slot_text(item)]
-	_piece_grid(_detail, sheet.owned, storing, func(item): store(item))
-	return first
-
-
-## Rolls an end chest (dungeon level 1, Easy) and puts it in the account.
-func open_test_chest() -> ChestLoot:
-	var loot := ChestRoller.roll(CHEST_CONFIG, POOL, 1, ChestConfig.Difficulty.EASY, sheet.archetype,
-		randi(), 0)
-	var got := account.receive(loot, CHEST_CONFIG)
-	var gems := PackedStringArray()
-	for code in loot.gems.size():
-		if loot.gems[code] > 0:
-			gems.append(GEMS.name_of(code))
-	message = "The chest held %d piece(s), %s, %d gold%s." % [loot.gear.size(), ", ".join(gems) if not gems.is_empty() else "no gem",
-		got.gold, " (some gear was sold: the chest is full)" if not got.sold.is_empty() else ""]
-	_save()
-	if visible:
-		_refresh(false)
-	return loot
+	var owned := _piece_grid(_detail, sheet.owned, storing, func(item): store(item))
+	return first if first else owned
 
 
 ## Moves a piece from the account chest to the character.

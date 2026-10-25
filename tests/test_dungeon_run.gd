@@ -325,7 +325,21 @@ func _test_gates() -> void:
 					runner.step()
 					sim.step([swing] as Array[SimInput])
 				_check(not runner.gates[f.gate], "a swing far from the lever does not pull it")
+				_test_lever_shot(map, sim, runner, f)
 				return
+
+
+## A player's projectile that reaches a lever pulls it; a monster's does not.
+func _test_lever_shot(map: DungeonMap, sim: CombatSim, runner: DungeonRunner, f: Dictionary) -> void:
+	var shot := ProjectileState.new()
+	shot.owner = 1
+	shot.pos = map.tile_to_px(f.tile) * U
+	sim.projectiles.append(shot)
+	runner.step()
+	_check(not runner.gates[f.gate], "a monster's projectile does not pull a lever")
+	shot.owner = 0
+	runner.step()
+	_check(runner.gates[f.gate], "a player's projectile on the lever pulls it")
 
 
 func _other_gates(runner: DungeonRunner, gate: int) -> Array:
@@ -498,10 +512,14 @@ func _test_gate_menu() -> void:
 	_check(gate.monster_level == 8, "the party's level brings the suggestion back")
 	gate.pick_monster_level(99)
 	_check(gate.monster_level == DungeonRun.max_level(), "the monsters' level stops at the top")
+	gate.pick_mode(ChestConfig.Difficulty.HARDCORE)
+	_check(gate.mode == ChestConfig.Difficulty.EASY, "only Easy can be picked for now")
+	_check(not gate._mode_buttons[0].disabled and gate._mode_buttons[1].disabled and gate._mode_buttons[2].disabled,
+		"Medium and Hardcore are shown but closed")
 	var got: Array = []
 	gate.descend.connect(func(r): got.append(r))
 	gate._on_start()
-	_check(got.size() == 1 and got[0].level == 3 and got[0].monster_level == DungeonRun.max_level()
+	_check(got.size() == 1 and got[0].mode == ChestConfig.Difficulty.EASY and got[0].level == 3 and got[0].monster_level == DungeonRun.max_level()
 		and got[0].party.size() == 2, "Descend hands the run over")
 	_check(not gate.visible, "...and closes the menu")
 	gate.open(party, false, "Not now.")

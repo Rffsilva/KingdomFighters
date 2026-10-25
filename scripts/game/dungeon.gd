@@ -18,6 +18,8 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+## A gate farther than this from the player opened out of sight (pixels).
+const GATE_NEAR_PX := 700
 const COURTYARD := "res://scenes/courtyard.tscn"
 const CHARACTERS := "res://scenes/characters.tscn"
 const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
@@ -137,7 +139,7 @@ func build() -> void:
 	var index := sim.add_fighter(player, map.tile_to_px(map.start_tiles[0]), 2)
 	var players: Array[int] = [index]
 	runner = DungeonRunner.new(map, run.theme, sim, players)
-	runner.mode = ChestConfig.Difficulty.EASY
+	runner.mode = run.mode
 	view.sim = sim
 	view.bounds = Rect2i(map.origin_px(), map.size * map.tile_size)
 	painter = DungeonPainter.new(map, STYLE, view, sim, run.theme.id)
@@ -191,6 +193,17 @@ func _read_events() -> void:
 				if e.kind == &"lever":
 					SoundPlayer.sfx(&"lever_pull")
 				SoundPlayer.sfx(&"gate_open")
+				if _gate_is_far(e.gate):
+					SoundPlayer.sfx(&"gate_chime")
+					_say("A gate opened somewhere out of sight.")
+
+
+## Whether gate feature `gate` is farther from the player than GATE_NEAR_PX
+## (so it is off screen).
+func _gate_is_far(gate: int) -> bool:
+	var at := runner.gate_rect(gate).get_center()
+	var me := Vector2i(sim.fighters[0].pos / CombatSim.UNITS_PER_PX)
+	return me.distance_squared_to(at) > GATE_NEAR_PX * GATE_NEAR_PX
 
 
 func _finish(result: String) -> void:

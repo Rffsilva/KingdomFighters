@@ -769,6 +769,12 @@ def chest_open():
     return s.finish(mix(crack, *coins, (chime * 0.7, 0.32)), 0.85)
 
 
+def gate_chime():
+    """A gate opened somewhere out of sight: two soft rising bell notes."""
+    chime = arp_up([note(n_) for n_ in ("G5", "D6")], 0.14, 0.4, 0.3)
+    return s.finish(chime, 0.7)
+
+
 # --- The registry ------------------------------------------------------
 
 def recipes():
@@ -818,6 +824,7 @@ def recipes():
     r["potion_pickup"] = potion_pickup
     r["lever_pull"] = lever_pull
     r["gate_open"] = gate_open
+    r["gate_chime"] = gate_chime
     r["chest_open"] = chest_open
     for name, fn in (("enchant", gem_enchant), ("prime", gem_prime), ("salvage", gem_salvage), ("combine", gem_combine),
                      ("upgrade", gem_upgrade), ("upgrade_fail", gem_upgrade_fail), ("destroyed", gem_destroyed)):
