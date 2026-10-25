@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/bone_bow/light.tres" id="2_light_attack"]
+[ext_resource type="Resource" path="res://data/weapons/bone_bow/medium.tres" id="3_medium_attack"]
+[ext_resource type="Resource" path="res://data/weapons/bone_bow/heavy.tres" id="4_heavy_attack"]
+[ext_resource type="Resource" path="res://data/weapons/bone_bow/parry.tres" id="5_defense"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+precision = 100
+dexterity = 30
+
+[resource]
+script = ExtResource("1_script")
+id = &"bone_bow"
+damage = 8
+weight = 2
+requirement = 0
+display_name = "Bone Bow"
+scaling = SubResource("StatScaling_1")
+ranged = true
+two_handed = true
+light_attack = ExtResource("2_light_attack")
+medium_attack = ExtResource("3_medium_attack")
+heavy_attack = ExtResource("4_heavy_attack")
+defense = ExtResource("5_defense")
+soldier_unit = &"grunt"

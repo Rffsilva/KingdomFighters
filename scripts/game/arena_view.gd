@@ -529,7 +529,9 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		_draw_aura_back(f, feet)
 
 	var tint := Color.WHITE
-	if f.status == FighterState.Status.KO:
+	if f.is_bones():
+		tint = Color.WHITE.darkened(0.15)
+	elif f.status == FighterState.Status.KO:
 		tint = STYLE.ko
 	elif f.is_invulnerable():
 		tint = STYLE.tint_invulnerable
@@ -548,6 +550,9 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	if f.status_effect and f.status != FighterState.Status.KO:
 		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
 	_painter_of(f).draw(self, f, feet, Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+	if f.is_bones():
+		_draw_rise_timer(f, feet)
+		return
 	_draw_melee_strike(f, feet)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		_draw_status(f, feet)
@@ -567,6 +572,18 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		var shield := Rect2(bar.position - Vector2(0, 4), Vector2(bar.size.x * f.barrier() / f.max_barrier(), 3))
 		draw_rect(shield.grow(0.5), STYLE.ink)
 		draw_rect(shield, STYLE.barrier)
+
+
+## Over a pile of bones: a ring filling as the time until it gets up runs out.
+## Hitting the pile breaks the ring.
+func _draw_rise_timer(f: FighterState, feet: Vector2) -> void:
+	var total := f.stats.revive_ticks()
+	if total <= 0:
+		return
+	var at := feet - Vector2(0, 26.0)
+	var left := float(f.bones_ticks) / total
+	_arc(at, 9.0, 0.0, TAU, 24, Color(STYLE.ink, 0.7), 5.0)
+	_arc(at, 9.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - left), 24, STYLE.bone, 3.0)
 
 
 ## While parrying: a ring around the fighter, shaped by the parry's look

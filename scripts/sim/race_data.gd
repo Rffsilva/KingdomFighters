@@ -48,6 +48,12 @@ const STAT_NAMES: Array[String] = ["Health", "Mana", "Endurance", "Spirit", "Dam
 @export_multiline var passive_text := ""
 ## The dodge's distance, in percent (goblins' dash is 20% faster: 120).
 @export var dodge_distance_percent := 100
+## Ticks a defeated fighter of the race lies as a pile of bones before it gets
+## up again (skeletons: 5 seconds, 300), unless the bones are hit first. 0: the
+## race stays down.
+@export var revive_ticks := 0
+## The Health, in percent of its maximum, it gets up with.
+@export var revive_health_percent := 50
 
 
 ## The soldier weapons of unit type `unit_id`, in order.

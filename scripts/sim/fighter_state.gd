@@ -40,6 +40,11 @@ var projectile_serial := 0
 var buff: BuffData
 var buff_ticks := 0
 
+## Ticks left before a defeated fighter whose race comes back (skeletons,
+## RaceData.revive_ticks) gets up from its pile of bones. 0: not a pile of
+## bones (alive, or defeated for good). A hit on the pile breaks it.
+var bones_ticks := 0
+
 ## A sleeping computer-controlled fighter does nothing until it is woken (a
 ## dungeon's monsters wait for a player to enter their room).
 var dormant := false
@@ -187,6 +192,11 @@ func is_in(kind: ActionData.Kind, p: Phase) -> bool:
 	return status == Status.ACTION and action.kind == kind and phase() == p
 
 
+## True when the fighter lies as a pile of bones that a hit would break.
+func is_bones() -> bool:
+	return status == Status.KO and bones_ticks > 0
+
+
 func is_invulnerable() -> bool:
 	return ((parry_immunity_ticks > 0 and status != Status.BLOCKSTUN)
 		or in_dodge_iframes()
@@ -300,4 +310,4 @@ func snapshot() -> String:
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
 	] + "|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
-		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks]
+		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d" % bones_ticks

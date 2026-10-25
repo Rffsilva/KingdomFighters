@@ -79,6 +79,10 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"ko":
 			_add(out, &"ko", target.pos)
 			_add(out, map.death_sound(_race_of(target)), target.pos, 1.0, _voice_pitch(target))
+		"rise":
+			_add(out, &"bones_rise", target.pos, 0.9)
+		"bones_broken":
+			_add(out, &"bones_broken", target.pos)
 		"status":
 			_add(out, map.status_sound(e.status), target.pos, 0.8)
 		"dot":

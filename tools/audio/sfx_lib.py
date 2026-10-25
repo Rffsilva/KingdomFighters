@@ -571,13 +571,16 @@ def jingle(kind):
 
 # --- Voices: the cry of a fighter hurt by a heavy hit, and its death cry ---
 
-RACES = ["human", "goblin"]
+RACES = ["human", "goblin", "skeleton"]
 
 
 def voice(race, kind):
     """What a race sounds like when a heavy hit lands (pain) and when it
     falls (death). Humans grunt low and breathy; goblins screech high with a
-    fast wobble. A bigger body (a Champion, an Elite) plays it lower."""
+    fast wobble; skeletons have no voice, only a dry clatter of bones and a
+    hollow moan. A bigger body (a Champion, an Elite) plays it lower."""
+    if race == "skeleton":
+        return _skeleton_voice(kind)
     if race == "human" and kind == "pain":
         d = 0.26
         cry = pulse(glide(note("A4"), note("E4"), d, 0.6), 0.25) * adsr(d, 0.01, 0.06, 0.7, 0.1)
@@ -603,6 +606,45 @@ def voice(race, kind):
         # The cry comes just after the blow, so the impact doesn't cover it.
         out = seq(s.silence(0.14), out)
     return out
+
+
+def _clatter(dur, rate, lo, hi, tau, level=1.0):
+    """Bones knocking: bandpassed noise chopped into fast clicks that die away."""
+    clicks = s.bandpass(s.white(dur), lo, hi) * s.random_gate(dur, rate, 0.55) * decay(dur, tau, 0.002)
+    return clicks * level * 3.0
+
+
+def _skeleton_voice(kind):
+    if kind == "pain":
+        d = 0.24
+        moan = triangle(glide(note("D4"), note("A3"), d, 0.7)) * adsr(d, 0.01, 0.05, 0.6, 0.1)
+        out = mix(_clatter(d, 60, 1800, 5500, 0.09, 0.8), moan * 0.35, burst(0.03, 9000, 5000, 0.012) * 0.5)
+    else:
+        d = 0.9
+        moan = s.vibrato(glide(note("A3"), note("D2"), d, 0.7), 5, 0.4)
+        out = mix(_clatter(d, 46, 1500, 5200, 0.45, 0.9), triangle(moan) * adsr(d, 0.02, 0.2, 0.6, 0.4) * 0.45,
+                  (thump(note("D2"), note("D1"), 0.3) * 0.5, 0.45))
+    out = s.finish(out, 0.9)
+    if kind == "death":
+        out = seq(s.silence(0.14), out)
+    return out
+
+
+def bones_rise():
+    """A pile of bones pulling itself together: a rising rattle, then a
+    hollow knock as it stands."""
+    d = 0.7
+    rattle = _clatter(d, 52, 1400, 5200, 0.6, 0.8) * s.ramp(d, 0.3, 1.0)
+    out = mix(rattle, triangle(glide(note("D2"), note("A2"), d, 1.5)) * adsr(d, 0.1, 0.1, 0.6, 0.2) * 0.3,
+              (thump(note("A2"), note("D2"), 0.15) * 0.7, 0.55))
+    return s.finish(out, 0.85)
+
+
+def bones_broken():
+    """The bones smashed for good: a dry crack and a spray of knocks."""
+    out = mix(burst(0.12, 12000, 2500, 0.05) * 0.8, thump(note("G2"), note("G1"), 0.18) * 0.7,
+              (_clatter(0.35, 40, 1800, 6000, 0.14, 0.8), 0.04))
+    return s.finish(out, 0.9)
 
 
 # --- Gold ---------------------------------------------------------------
@@ -689,6 +731,8 @@ def recipes():
     r["dot_tick"] = dot_tick
     r["stagger"] = stagger
     r["ko"] = ko
+    r["bones_rise"] = bones_rise
+    r["bones_broken"] = bones_broken
     for kind in UI:
         r["ui_%s" % kind] = lambda k=kind: ui(k)
     for kind in JINGLES:

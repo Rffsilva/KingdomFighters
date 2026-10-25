@@ -2,7 +2,7 @@
 
 Races add variety to enemies, missions and dungeons (decided 2026-10-24, from the user's Races definition document). The **humans** are who the player is: the first race, **100% on every stat**, jacks of all trades and the frame of reference for every other race. For now races are **enemy only**: the player is a human. They can be unlocked later.
 
-Built so far (2026-10-24): the race data, the star chart and its budget tracker, the multipliers in the sim, the **Goblins**, the soldier unit types (**Grunt, Champion, Elite**) and a race and unit picker for the Training Room's dummy. Soldiers have their own weapons and armor since 2026-10-25 (see Soldier gear). Not built yet: Fighters and Bosses of a race (data hooks only), Civilians, more races, soldier weapons for the humans.
+Built so far (2026-10-24): the race data, the star chart and its budget tracker, the multipliers in the sim, the **Goblins** and the **Skeletons**, the soldier unit types (**Grunt, Champion, Elite**) and a race and unit picker for the Training Room's dummy. Soldiers have their own weapons and armor since 2026-10-25 (see Soldier gear). Not built yet: Fighters and Bosses of a race (data hooks only), Civilians, more races (the next themes' races), soldier weapons for the humans.
 
 ## The race star chart
 
@@ -29,7 +29,7 @@ The budget is **flexible** (decided 2026-10-24): the stats are not worth the sam
 
 ### Passives
 
-Each race has one **passive**, a unique ability that is flavor and sits **outside** the budget (decided 2026-10-24). The goblins' is **Slippery**: their dash (the dodge) goes 20% farther in the same frames (`RaceData.dodge_distance_percent`). The next race is the **Skeletons** (decided 2026-10-25, not built); later passives can be code, like skeletons that leave bones and come back to life after 5 seconds unless the bones are destroyed.
+Each race has one **passive**, a unique ability that is flavor and sits **outside** the budget (decided 2026-10-24). The goblins' is **Slippery**: their dash (the dodge) goes 20% farther in the same frames (`RaceData.dodge_distance_percent`). The Skeletons' is **Rattling Bones**, code in the sim (see Skeletons); later passives can be code too.
 
 ## Goblins
 
@@ -42,6 +42,27 @@ Goblins are drawn on the humans' body, arms and legs (so every armor and weapon 
 ![A goblin bare-headed from three sides](../screenshots/races/goblin_head.png)
 
 ![Goblins in the Barbarian, Ranger and Wizard armor](../screenshots/races/goblin_armored.png)
+
+## Skeletons
+
+The second enemy race after the goblins (chosen by the user 2026-10-25). Brittle, with little Mana or Spirit, but they never tire, hit hard and carry a lot: **Health 70%, Mana 60%, Endurance 140%, Spirit 60%, Damage 115%, Speed 100%, Size 100%, Carry Weight 130%** (**Proposed** numbers, net -35 points, in budget). Their cons are real for a soldier only in Health (a Grunt has no Mana or Spirit), so the passive does the rest of the work.
+
+**Passive: Rattling Bones** (outside the budget). A defeated skeleton **falls in a pile of bones** (`FighterState.bones_ticks`, `RaceData.revive_ticks` = 300, 5 seconds) and **gets up after 5 seconds** with half its Health (`revive_health_percent` 50, a full Barrier and Stamina), **unless the bones are hit first**:
+
+- Any hit on the pile **breaks the bones for good**: a melee hitbox, an area attack or a projectile that reaches it, from an enemy (a fighter of the pile's own team leaves it alone). There is no defense roll and no damage: the bones just break (`bones_broken`) and the loot drops then, not on the first defeat. A pile has no hitstop, combo or Super gauge for the attacker.
+- A pile can't act, can't be pushed and lets fighters walk over it. It is a living monster for a dungeon's rooms (`DungeonRunner`): a locked room stays shut until its bones are broken or risen and beaten again.
+- The Training Room's dummy refills when defeated as always, but a skeleton leaves its bones first, and a refilled one stands up whole when they are broken.
+- The view draws a pile of bones (`pile`, a skull and crossbones) with a ring over it that fills as the 5 seconds run out, and the pile trembles in its last second. Sounds: the death clatter, `bones_rise` and `bones_broken` (see [audio.md](audio.md)).
+
+**Look** (`tools/lowpoly/skeleton.py`, rendered into `art/human/skeleton/` by `python3 tools/gen_lowpoly_art.py skeleton`): a skull with deep sockets lit cold blue and a row of teeth, a spine and ribcage with a dark hollow behind the ribs, collar bones, thin arm and leg bones with knobbed joints and a ragged cloth at the waist and over the hips. It is a body of its own (`RaceLook.own_body`) with the humans' sizes and places, so every armor and weapon still fits; bone is tinted from the race look (ivory) and rags (grey). Art only. **Proposed** (Claude's design).
+
+![A bare skeleton Grunt, Champion and Elite, from the front and the side](../screenshots/races/skeleton_look.png)
+
+![A skeleton's pile of bones, with its ring filling, then it gets up](../screenshots/races/skeleton_bones.png)
+
+**Soldier weapons** (**Proposed**, the goblins' frame data under new names and looks, soldiers only, out of the training catalog): Grunt **Rusted Sword** (one hand, the Goblin Cleaver's moves) or **Bone Bow** (two hands, Ranged, the Scrap Bow's slow weak arrows); Champion **Grave Blade** (the Notched Cleaver's); Elite **Bone Halberd** (two hands, the Warcleaver's). Armor follows the rank, like everyone's.
+
+![Humans, goblins and skeletons, Grunt, Champion and Elite, in their soldier gear](../screenshots/races/lineup_skeletons.png)
 
 ## Unit types
 
@@ -98,4 +119,4 @@ In the sim a fighter's `FighterStats.race` and `unit` hold them (empty is a huma
 
 ## Voices
 
-Each race has a cry for Super and Ultimate hits and a death cry (`pain_<race>`, `death_<race>`, see [audio.md](audio.md)): humans grunt low and breathy, goblins screech high with a fast wobble; a bigger body (Champion, Elite) plays its voice lower. A new race needs its voice in `tools/audio/sfx_lib.py` and in `voiced_races` (`data/audio/sound_map.tres`); `tests/test_sound.gd` fails until it has one.
+Each race has a cry for Super and Ultimate hits and a death cry (`pain_<race>`, `death_<race>`, see [audio.md](audio.md)): humans grunt low and breathy, goblins screech high with a fast wobble; a bigger body (Champion, Elite) plays its voice lower. Skeletons have no voice: a dry clatter of bones and a hollow moan. A new race needs its voice in `tools/audio/sfx_lib.py` and in `voiced_races` (`data/audio/sound_map.tres`); `tests/test_sound.gd` fails until it has one.

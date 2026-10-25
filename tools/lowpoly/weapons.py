@@ -816,6 +816,61 @@ def scrap_bow():
     return m
 
 
+def rusted_sword():
+    """A short pitted sword: a bent crossguard, a rag-wrapped grip and a
+    blade eaten by rust, its edge nicked."""
+    m = shaft(1, -12, 2.0, WOOD_DARK, r1=2.2)
+    m += bands([-3, -7], 2.5, RAG, 2)
+    m += box((0, 0, -12.5), (13, 3.4, 2.4), RUST_IRON)
+    m += blade([(-3.2, -13), (-3.0, -42), (0, -50), (3.4, -42), (3.2, -13)], 2.8, RUST_IRON, inset=0.3)
+    m += blade([(3.2, -14), (4.0, -26), (3.2, -30), (3.8, -41)], 2.9, RUST_EDGE, inset=0.15)
+    return m
+
+
+def grave_blade():
+    """A long grave-robbed sword: a dark pitted blade, a bone crossguard and
+    a skull for a pommel."""
+    m = shaft(1, -15, 2.2, WOOD_DARK, r1=2.4)
+    m += bands([-4, -8, -12], 2.8, RAG, 2)
+    m += sphere((0, 0, 2.5), (3.6, 3.2, 3.4), 6, 3, BONE)
+    m += box((0, 0, -15.5), (17, 3.8, 2.6), BONE)
+    for sx in (-1, 1):
+        m += sphere((sx * 8.8, 0, -15.5), (2.2, 2.2, 2.2), 5, 3, BONE)
+    m += blade([(-4, -17), (-3.6, -56), (0, -66), (4.2, -56), (4, -17)], 3.2, STEEL_DARK, inset=0.35)
+    m += blade([(4, -18), (5, -36), (4.2, -40), (5, -55)], 3.3, RUST_EDGE, inset=0.15)
+    for z in (-28, -44):
+        m += cone((-4.2, 0, z + 2), (-7.4, 0, z), 1.8, 3, BLACK)
+    return m
+
+
+def bone_halberd():
+    """A two-handed halberd lashed from bones: a long haft, an axe blade of
+    a great rib and a spike of thigh bone on top."""
+    L = 104
+    m = shaft(1, -L + 34, 2.6, WOOD_DARK, r1=3.0)
+    m += bands([-6, -12, -48], 3.4, RAG, 3)
+    m += box((0, 0, -L + 32), (8, 6, 5), BONE)
+    m += blade([(2, -L + 30), (12, -L + 34), (22, -L + 22), (21, -L + 6), (12, -L + 12), (2, -L + 16)], 3.6, BONE,
+               inset=0.4)
+    m += blade([(20.6, -L + 21), (22.6, -L + 20), (21.8, -L + 7), (19.8, -L + 8)], 3.7, IVORY, inset=0.15)
+    m += blade([(-2.5, -L + 14), (-12, -L + 22), (-2.5, -L + 28)], 3.0, BONE, inset=0.3)
+    m += cone((0, 0, -L + 36), (0, 0, -L - 6), 3.4, 5, BONE)
+    m += sphere((0, 0, -L + 35), (3.6, 3.6, 3.0), 5, 3, IVORY)
+    return m
+
+
+def bone_bow():
+    """A bow made of a long curved bone, its tips capped with knuckles, strung
+    with sinew and bound with rags."""
+    m = _bow(76, 17, BONE).jitter(0.5, 7)
+    for z in (38, -38):
+        m += sphere((-3.0, 0, z), (2.6, 2.6, 2.6), 5, 3, IVORY)
+    for z in (22, -22):
+        m += shaft(z + 1.2, z - 1.2, 2.9, RAG, 5).move(-3.2, 0, 0)
+    m += box((7.2, 0, 0), (2.8, 4.8, 8.0), RAG)
+    return m
+
+
 # --- The weapons: id -> (builder, canvas (w, h) in screen px, centered) ---
 
 WEAPONS = {
@@ -852,6 +907,10 @@ WEAPONS = {
     "notched_cleaver": (notched_cleaver, (32, 68), False),
     "warcleaver": (warcleaver, (50, 106), False),
     "scrap_bow": (scrap_bow, (36, 84), True),
+    "rusted_sword": (rusted_sword, (30, 56), False),
+    "grave_blade": (grave_blade, (32, 72), False),
+    "bone_halberd": (bone_halberd, (50, 108), False),
+    "bone_bow": (bone_bow, (36, 84), True),
     "round_shield": (round_shield, (66, 66), True),
     "stonehead_hammer": (stonehead_hammer, (40, 76), False),
     "stonehead_maul": (stonehead_maul, (56, 104), False),

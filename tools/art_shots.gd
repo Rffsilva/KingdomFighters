@@ -27,7 +27,8 @@ extends SceneTree
 ##     for that preset's gear (default: bare), hairs=0,1,.. to pick styles, face=<n>, helm=none
 ##     to take the preset's helm off.
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
-##     in a row in their soldier gear (to compare sizes).
+##     in a row in their soldier gear (to compare sizes). races=human,goblin,skeleton
+##     picks the races; bare=1 leaves the soldier gear off; facing=0..7.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
@@ -350,15 +351,18 @@ func _drops() -> void:
 func _lineup() -> void:
 	_vp.size = Vector2i(1280, 720)
 	var sim := CombatSim.new(CONFIG, 1)
-	sim.add_fighter(_player(args.get("preset", "barbarian")), Vector2i(-420, 0), 0)
-	var x := -280
-	for race in ["human", "goblin"]:
+	sim.add_fighter(_player(args.get("preset", "barbarian")), Vector2i(-540, 0), 0)
+	var x := -440
+	var races: Array = args.get("races", "human,goblin,skeleton").split(",")
+	for race in races:
 		for unit in ["grunt", "champion", "elite"]:
-			var o: FighterStats = DUMMY.with_race(_race(race), _unit(unit)).equipped_as_soldier()
+			var o: FighterStats = DUMMY.with_race(_race(race), _unit(unit))
+			if not args.has("bare"):
+				o = o.equipped_as_soldier()
 			o.ai_attack_interval = 0
-			sim.add_fighter(o, Vector2i(x, 0), 0)
-			x += 100
-		x += 40
+			sim.add_fighter(o, Vector2i(x, 0), int(args.get("facing", "0")))
+			x += 90
+		x += 30
 	var view := ArenaView.new()
 	view.sim = sim
 	_vp.add_child(view)

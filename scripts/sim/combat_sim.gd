@@ -722,8 +722,13 @@ func _resolve_hits() -> void:
 			if j == i or f.connected_with.has(j):
 				continue
 			var t := fighters[j]
-			if (t.stats.replica or t.status == FighterState.Status.KO or not hostile(f, t)
+			if (t.stats.replica or (t.status == FighterState.Status.KO and not t.is_bones()) or not hostile(f, t)
 					or not hitbox_contains(f, t)):
+				continue
+			# A pile of bones is broken by any hit: no defense, no damage.
+			if t.is_bones():
+				f.connected_with.append(j)
+				results.append({"type": "bones", "attacker": i, "target": j})
 				continue
 			if t.is_invulnerable():
 				if not f.evaded_by.has(j):
@@ -756,9 +761,19 @@ func _resolve_hits() -> void:
 					p.cooldown = maxi(p.cooldown, p.action.projectile.hit_interval)
 				else:
 					p.ignored.append(j)
-			if (j == p.owner or p.cooldown > 0 or t.status == FighterState.Status.KO or t.stats.replica
-					or not hostile(shooter, t) or p.ignored.has(j) or not projectile_touches(p, t)):
+			if (j == p.owner or p.cooldown > 0 or (t.status == FighterState.Status.KO and not t.is_bones())
+					or t.stats.replica or not hostile(shooter, t) or p.ignored.has(j) or not projectile_touches(p, t)):
 				continue
+			if t.is_bones():
+				if not p.struck.has(j):
+					p.struck.append(j)
+				p.hits_left -= 1
+				if p.hits_left <= 0:
+					p.ticks_left = 0
+				else:
+					p.cooldown = p.action.projectile.hit_interval
+				results.append({"type": "bones", "attacker": p.owner, "target": j})
+				break
 			if t.is_invulnerable():
 				if not p.evaded_by.has(j):
 					p.evaded_by.append(j)
@@ -784,6 +799,9 @@ func _resolve_hits() -> void:
 	for r in results:
 		var f := fighters[r.attacker]
 		var t := fighters[r.target]
+		if r.type == "bones":
+			_break_bones(t, r.target, r.attacker)
+			continue
 		var a: ActionData = r.action
 		# Already defeated by another hit this tick.
 		if t.status == FighterState.Status.KO:
@@ -893,6 +911,19 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if t.health_milli > 0 or t.status == FighterState.Status.KO:
 		return
 	events.append({"type": "ko", "target": index})
+	if t.stats.revive_ticks() > 0:
+		# A race that comes back (skeletons): a pile of bones that gets up
+		# after revive_ticks unless it is hit. Its loot waits for the bones.
+		t.clear_action()
+		t.buffered = null
+		t.buffer_ticks = 0
+		t.stagger_milli = 0
+		t.status = FighterState.Status.KO
+		t.status_effect = null
+		t.status_ticks = 0
+		t.bones_ticks = t.stats.revive_ticks()
+		events.append({"type": "bones", "target": index})
+		return
 	_drop_loot(t)
 	if t.stats.refill_on_ko:
 		t.health_milli = t.max_health() * 1000
@@ -906,6 +937,35 @@ func _check_ko(t: FighterState, index: int) -> void:
 		t.status = FighterState.Status.KO
 		t.status_effect = null
 		t.status_ticks = 0
+
+
+## A hit on the pile of bones `t` (fighter `index`) breaks it: the fighter is
+## defeated for good and leaves its loot (the Training Room refills it, as it
+## does for any defeat).
+func _break_bones(t: FighterState, index: int, attacker: int) -> void:
+	if not t.is_bones():
+		return
+	t.bones_ticks = 0
+	events.append({"type": "bones_broken", "attacker": attacker, "target": index, "pos": t.pos})
+	_drop_loot(t)
+	if t.stats.refill_on_ko:
+		_stand_up(t, t.max_health() * 1000)
+
+
+## `t` gets up from its pile of bones after revive_ticks: with a share of its
+## Health (RaceData.revive_health_percent), a full Barrier and Stamina.
+func _rise(t: FighterState, index: int) -> void:
+	t.bones_ticks = 0
+	_stand_up(t, t.max_health() * 10 * t.stats.race.revive_health_percent)
+	events.append({"type": "rise", "target": index})
+
+
+func _stand_up(t: FighterState, health_milli: int) -> void:
+	t.health_milli = health_milli
+	t.barrier_milli = t.max_barrier() * 1000
+	t.stamina_milli = t.max_stamina() * 1000
+	t.stagger_milli = 0
+	t.status = FighterState.Status.FREE
 
 
 ## What `t` leaves on the floor when it dies: a mini-boss's burst of gold
@@ -1240,7 +1300,7 @@ func _projectile_has_targets(p: ProjectileState) -> bool:
 	var ahead := Facing.VECTORS[p.facing]
 	for j in fighters.size():
 		var t := fighters[j]
-		if (j == p.owner or t.status == FighterState.Status.KO or t.stats.replica
+		if (j == p.owner or (t.status == FighterState.Status.KO and not t.is_bones()) or t.stats.replica
 				or not hostile(fighters[p.owner], t)):
 			continue
 		if not p.ignored.has(j):
@@ -1337,6 +1397,10 @@ func hitbox_corners(f: FighterState) -> Array[Vector2i]:
 func _advance_timers(f: FighterState, index: int) -> void:
 	if f.status == FighterState.Status.KO:
 		f.hitstop_ticks = maxi(0, f.hitstop_ticks - 1)
+		if f.bones_ticks > 0:
+			f.bones_ticks -= 1
+			if f.bones_ticks == 0:
+				_rise(f, index)
 		return
 	# Stamina doesn't regenerate during any frame of an action that costs it.
 	var regen_stamina := not (f.status == FighterState.Status.ACTION and f.action.stamina_cost > 0)

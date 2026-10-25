@@ -89,8 +89,17 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Fighters and Bosses** of a race (data hooks only). (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** what separates a Fighter (normal gear and Skills, the unit type between a Elite and a player?) from a Boss in numbers and rules? Recommended: a Fighter is built from a character sheet at a level; a Boss is its own definition.
-- [ ] **More races**: the next race is the **Skeletons** (Ricardo, 2026-10-25), passive: bones that come back after 5 seconds unless the bones are destroyed (sketched in [design/races.md](design/races.md)). To do: its look, its stat chart (the budget tool checks it), the passive in the sim, its soldier gear. (added 2026-10-25)
-  **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [x] **The Skeletons** (built 2026-10-25): stat chart, bone body, the Rattling Bones passive (a pile of bones that gets up after 5 seconds unless a hit breaks it), soldier weapons, voice. See [design/races.md](design/races.md#skeletons).
+- [ ] **More races**: one for each remaining theme (caves, flooded ruins, frozen keep), each with its look, stat chart (the budget tool checks it), passive, voice and soldier weapons. (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** which race for which theme? Recommended: Trolls for the caves (big, slow, regenerate), Drowned for the flooded ruins (fast in water, bleed less), Frost Giants for the frozen keep (huge, slow, Slow on hit), one per thread.
+- [ ] **A skeleton theme**: the Crypt's monsters are goblins ([design/dungeons.md](design/dungeons.md)); skeletons fit a crypt, but which theme they patrol is the user's call. (added 2026-10-25, Skeleton thread)
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** should the Crypt's race become the skeletons (the goblins moving to the caves)? Recommended: yes, a Crypt of skeletons, since bones that rise again make locked rooms a fight to finish.
+- [ ] **Glossary: races, unit types and passives**: the Glossary says nothing of races yet (Goblins' Slippery, Skeletons' Rattling Bones, Grunt / Champion / Elite, the pile of bones and how to stop it). (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Skeleton numbers**: the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
+  **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The other themes
 - [x] **Enemy arrows and friendly fire** (built 2026-10-25): soldiers' arrows pass through the soldiers on their team. A projectile already skipped teammates through `CombatSim.hostile` (`FighterStats.team`, set by the dungeon runner); `test_dungeon_run` now checks it with a Grunt archer, a Grunt in front and a player behind. See [design/races.md](design/races.md#soldier-gear).
