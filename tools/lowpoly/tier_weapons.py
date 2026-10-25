@@ -101,178 +101,414 @@ def _cage(center, rx, rz, color, n=4):
 
 # --- Wizard ---
 
+def _star(center, big, small, n, color, glow=False, thick=1.6, phase=0.0):
+    """A flat star in the x-z plane (n points)."""
+    pts = []
+    for k in range(2 * n):
+        a = math.pi / 2 + phase + math.pi * k / n
+        r = big if k % 2 == 0 else small
+        pts.append((center[0] + r * math.cos(a), center[2] + r * math.sin(a)))
+    return slab(pts, thick, color, axis="y", inset=0.3, glow=glow, center=(0, center[1], 0))
+
+
+def _crescent(center, r, color, thick=1.0, span=250, n=9):
+    """A tube arc open at the top, cradling whatever sits at `center`."""
+    pts = []
+    for k in range(n):
+        a = math.radians(-90 - span / 2 + span * k / (n - 1))
+        pts.append((center[0] + r * math.cos(a), center[1], center[2] + r * math.sin(a)))
+    return tube(pts, [thick * 0.5] + [thick] * (n - 2) + [thick * 0.5], 4, color)
+
+
+def _bipyramid(center, rx, rz, color, glow=False, n=6):
+    return sphere(center, (rx, rx * 0.75, rz), n, 2, color, glow=glow)
+
+
 def birch_wand():
-    return swap(wand(), {STRAP: BIRCH_DARK, GOLD: BIRCH_DARK, WOOD: BIRCH, ARCANE: DULL_ARCANE,
-                         ARCANE_LIGHT: (ARCANE_LIGHT, False)})
+    """A crooked birch twig with one bud that glows faintly."""
+    pts = [(0, 0, 1), (1.5, 0, -10), (-1.0, 0, -22), (1.0, 0, -34), (0, 0, -42)]
+    m = tube(pts, [2.1, 1.8, 1.5, 1.2, 0.8], 5, BIRCH).jitter(0.25, 3)
+    m += bands([-1, -4.5], 2.6, BIRCH_DARK, 1.8, 5)
+    m += sphere((0, 0, -44), (2.6, 2.4, 3.4), 4, 3, DULL_ARCANE)
+    m += cone((0.5, 0, -30), (5.5, 0, -33), 1.0, 3, BIRCH_DARK)
+    m += cone((0.2, 0, -20), (-4.5, 0, -23), 1.0, 3, BIRCH_DARK)
+    return m
 
 
 def archmage_wand():
+    """A black wand with a winged gilt hilt, its sapphire in a gold crescent."""
     L = 48
-    m = swap(wand(), {WOOD: "#2a2a3a", ARCANE: RUNE, ARCANE_LIGHT: RUNE_LIGHT})
-    m += _cage((0, 0, -L + 6), 5.6, 5.6, GOLD)
+    m = shaft(1, -10, 2.3, "#2a2a3a")
+    m += shaft(-9.5, -13, 3.4, GOLD, 8)
+    for side in (-1, 1):
+        m += blade([(side * 3, -10), (side * 9, -8), (side * 8, -14), (side * 3, -13)], 1.2, GOLD, inset=0.2)
+    m += shaft(-13, -L + 14, 1.9, "#2a2a3a", r1=1.2)
+    m += _bipyramid((0, 0, -L + 7), 3.8, 6.0, RUNE)
+    m += lit(sphere((-1.2, 2.2, -L + 8), 1.2, 4, 2, RUNE_LIGHT))
+    m += _crescent((0, 0, -L + 7), 6.2, GOLD, thick=1.3, span=240)
     return m
 
 
 def starweaver_wand():
+    """A night-blue rod ending in a glowing five-point star with orbiting sparks."""
     L = 48
-    m = swap(wand(), {WOOD: NIGHT, STRAP: NIGHT, GOLD: SILVER, ARCANE: (STAR, True)})
-    m += _orbit((0, 0, -L + 6), 8.0, 5, STAR, size=1.2)
+    m = shaft(1, -10, 2.3, NIGHT)
+    m += shaft(-9.5, -13, 3.4, SILVER, 8)
+    m += shaft(-13, -L + 12, 1.8, NIGHT, r1=1.2)
+    m += _star((0, 0, -L + 6), 9.5, 4.2, 5, STAR, glow=True)
+    m += _orbit((0, 0, -L + 6), 11.5, 6, RUNE_LIGHT, size=1.1, tilt=0.2)
     return m
 
 
 def cracked_crystal():
-    m = swap(catalyst(), {GOLD: IRON, ARCANE: DULL_ARCANE, ARCANE_LIGHT: ("#a898c0", False)})
-    for a, b in (((-4, 8.4, -22), (2, 8.6, -30)), ((2, 8.6, -30), (-1, 8.4, -37)), ((5, 7.8, -25), (8, 6.4, -32))):
+    """A raw, jagged shard lashed to the grip with cord."""
+    m = shaft(1, -8, 2.4, STRAP)
+    m += column([(-7, 4, 3), (-12, 9, 5.5)], 5, IRON)
+    m += sphere((0, 0, -27), (11, 8, 16), 5, 3, DULL_ARCANE).jitter(1.6, 4)
+    m += sphere((-3, 6, -22), (2.6, 1.6, 4), 4, 2, ("#a898c0"), glow=False)
+    m += bands([-18, -30], 12.0, ROPE, 1.8, 6)
+    for a, b in (((-4, 8.4, -22), (2, 8.6, -30)), ((5, 7.8, -25), (8, 6.4, -32))):
         m += tube([a, b], [0.4, 0.4], 3, "#3a304a")
     return m
 
 
 def caged_crystal():
-    m = swap(catalyst(), {ARCANE: RUNE, ARCANE_LIGHT: RUNE_LIGHT})
-    m += _cage((0, 0, -28), 12.6, 15.6, GOLD, n=3)
+    """A cut blue gem in a gold lattice, a ring about its waist."""
+    m = shaft(1, -8, 2.4, STRAP)
+    m += column([(-7, 4, 3), (-12, 10, 6), (-14, 11, 6.5)], 6, GOLD)
+    m += _bipyramid((0, 0, -29), 11, 17, RUNE)
+    m += lit(sphere((-3, 5.5, -25), (2.4, 1.6, 4), 4, 2, RUNE_LIGHT))
+    m += _cage((0, 0, -29), 12.4, 17.5, GOLD, n=3)
+    m += tube([(11.5 * math.cos(t), 11.5 * 0.75 * math.sin(t), -29) for t in np.linspace(0, 2 * math.pi, 9)],
+              [1.0] * 9, 4, GOLD)
     return m
 
 
 def starheart_catalyst():
-    m = swap(catalyst(), {GOLD: SILVER, ARCANE: NIGHT, ARCANE_LIGHT: (STAR, True)})
-    m += sphere((0, 4.0, -28), (4.0, 3.0, 4.0), 6, 3, STAR, glow=True)
-    for k in range(5):
-        a = 2 * math.pi * k / 5
-        p = (15 * math.cos(a), 6 * math.sin(a), -28 + 15 * math.sin(a))
-        m += lit(cone((p[0], p[1], p[2] - 2), (p[0], p[1], p[2] + 2), 1.2, 4, RUNE_LIGHT))
+    """A dark star-heart crystal with a bright core, shards and an astral ring."""
+    m = shaft(1, -8, 2.4, NIGHT)
+    m += column([(-7, 4, 3), (-12, 10, 6), (-14, 11, 6.5)], 6, SILVER)
+    m += _bipyramid((0, 0, -29), 9, 15, NIGHT, n=5)
+    m += _star((0, 6.0, -29), 7.0, 2.8, 4, STAR, glow=True, thick=1.0)
+    m += tube([(16 * math.cos(t), 6 * math.sin(t), -29 + 5 * math.sin(t) + 3 * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 11)],
+              [0.8] * 11, 4, SILVER)
+    for side in (-1, 1):
+        m += lit(_bipyramid((side * 17, 0, -22 - side * 8), 2.2, 4.2, RUNE_LIGHT, n=4))
     return m
 
 
 def birch_staff():
-    return swap(staff(), {WOOD: BIRCH, WOOD_DARK: BIRCH_DARK, ARCANE: DULL_ARCANE, ARCANE_LIGHT: ("#a898c0", False)})
+    """A birch staff forked at the top around a rough stone."""
+    L = 101
+    m = shaft(1, -L + 22, 2.5, BIRCH)
+    m += bands([-L + 44, -L + 62], 3.2, BIRCH_DARK, 2)
+    for side in (-1, 1):
+        m += tube([(0, 0, -L + 24), (side * 4, 0, -L + 16), (side * 6.5, 0, -L + 7), (side * 5, 0, -L - 1)],
+                  [1.8, 1.5, 1.2, 0.5], 4, BIRCH).jitter(0.2, 2)
+    m += sphere((0, 0, -L + 11), (4.2, 3.6, 6.4), 4, 3, DULL_ARCANE).jitter(0.8, 6)
+    return m
 
 
 def archmage_staff():
+    """A black staff with gold bands, a sapphire in a crescent and wings."""
     L = 101
-    m = swap(staff(), {WOOD: "#2a2a3a", WOOD_DARK: GOLD, ARCANE: RUNE, ARCANE_LIGHT: RUNE_LIGHT})
-    m += _cage((0, 0, -L + 9), 6.4, 10.4, GOLD)
-    m += _orbit((0, 0, -L + 30), 6.0, 6, RUNE_LIGHT, size=1.2, tilt=0.3)
+    m = shaft(1, -L + 22, 2.5, "#2a2a3a")
+    m += bands([-L + 44, -L + 62], 3.2, GOLD, 2)
+    m += shaft(-L + 22, -L + 28, 3.6, GOLD, 8)
+    m += _bipyramid((0, 0, -L + 11), 5.2, 8.5, RUNE)
+    m += lit(sphere((-1.5, 2.2, -L + 12), (1.6, 1.0, 2.8), 4, 2, RUNE_LIGHT))
+    m += _crescent((0, 0, -L + 11), 9.0, GOLD, thick=1.8, span=250)
+    for side in (-1, 1):
+        m += feather(side * 2.5, -L + 29, 14, side * 125, 2.6, FEATHER)
+        m += feather(side * 2.5, -L + 32, 11, side * 100, 2.2, FEATHER)
+    m += _orbit((0, 0, -L + 36), 6.0, 5, RUNE_LIGHT, size=1.2, tilt=0.3)
     return m
 
 
 def sunspire_staff():
+    """A tall night-blue staff topped by a spire of starlight and a radiant ring."""
     L = 101
-    m = swap(staff(), {WOOD: NIGHT, WOOD_DARK: SILVER, ARCANE: (SUNFIRE, True), ARCANE_LIGHT: (STAR, True)})
-    m += _sun((0, 0, -L + 9), 10.0, SUNFIRE, rays=10, thick=1.2, glow=True)
+    m = shaft(1, -L + 22, 2.5, NIGHT)
+    m += bands([-L + 44, -L + 62], 3.2, SILVER, 2)
+    m += shaft(-L + 22, -L + 28, 3.8, SILVER, 8)
+    m += _star((0, 0, -L + 8), 15, 6.0, 8, SUNFIRE, glow=True, thick=1.2)
+    m += _star((0, 0.8, -L + 8), 9, 4.0, 4, STAR, glow=True, thick=1.4, phase=math.pi / 8)
+    m += lit(sphere((0, 1.6, -L + 8), 3.4, 5, 3, STAR))
+    m += lit(cone((0, 0, -L + 6), (0, 0, -L - 8), 2.4, 4, SUNFIRE))
     return m
 
 
 # --- Cleric ---
 
 def rope_scourge():
-    return swap(penitent_lash(), {LEATHER: ROPE, GOLD: WOOD})
+    """A hemp lash on a plain wooden grip bound with twine."""
+    m = shaft(1, -14, 2.4, WOOD)
+    m += bands([-2, -5, -8, -11], 2.9, ROPE, 1.8)
+    m += shaft(-13, -16.5, 2.8, WOOD_DARK, 6)
+    return m
+
+
+def rope_scourge_head():
+    """The knotted, frayed end of the rope."""
+    m = Mesh()
+    for k, (x, z) in enumerate(((0, 2), (-2.6, -2), (2.6, -2.5))):
+        m += sphere((x, 0, z), 2.7, 5, 3, ROPE if k % 2 else "#c9aa73")
+    for x in (-4, 0, 4):
+        m += cone((x, 0, -4), (x * 1.5, 0, -9), 0.9, 3, ROPE)
+    return m
 
 
 def hierophant_scourge():
-    m = swap(penitent_lash(), {LEATHER: LAPIS})
-    m += shaft(-5, -7, 2.8, GOLD, 8)
+    """A lapis grip with a gilded pommel and a crook collar."""
+    m = shaft(1, -14, 2.4, LAPIS)
+    m += shaft(2, -1, 3.4, GOLD, 8) + shaft(-13, -16.5, 3.4, GOLD, 8)
+    m += shaft(-5, -7, 3.0, GOLD, 8) + shaft(-9, -10, 3.0, GOLD, 8)
+    m += sphere((0, 2.4, -7), 1.1, 4, 2, "#c8202e", glow=True)
+    return m
+
+
+def hierophant_scourge_head():
+    """A gilded bead with a lapis eye and two feathers."""
+    m = sphere((0, 0, 0), 3.8, 6, 4, GOLD)
+    m += sphere((0, 3.0, 0), 1.4, 4, 2, LAPIS)
+    for side in (-1, 1):
+        m += feather(side * 1.5, 2, 10, side * 150, 2.0, FEATHER)
+        m += feather(side * 1.5, 1, 8, side * 170, 1.6, LAPIS)
     return m
 
 
 def pontiff_sunlash():
-    m = swap(penitent_lash(), {LEATHER: WHITE_GOLD})
-    m += sphere((0, 0, 3.0), 3.0, 6, 3, SUNFIRE, glow=True)
+    """A white-gold grip with a sun orb at the pommel."""
+    m = shaft(1, -14, 2.4, WHITE_GOLD)
+    m += shaft(2, -1, 3.2, GOLD, 8) + shaft(-13, -16.5, 3.0, GOLD, 8)
+    m += sphere((0, 0, 3.0), 3.4, 6, 3, SUNFIRE, glow=True)
+    m += _sun((0, 0, -7.5), 4.2, SUNFIRE, rays=6, thick=1.0, glow=True)
+    return m
+
+
+def pontiff_sunlash_head():
+    """A blazing sun disc where the lash ends."""
+    m = _sun((0, 0, 0), 11, SUNFIRE, rays=10, thick=1.4, glow=True)
+    m += lit(sphere((0, 1.4, 0), 4.6, 6, 3, STAR))
     return m
 
 
 def wooden_ankh():
-    return swap(sunward_seal(), {GOLD: WOOD, GOLD_DARK: WOOD_DARK, DAWN: (WOOD_LIGHT, False), IVORY: (WOOD_LIGHT, False)})
+    """Two lashed sticks and a twig loop: a crude ankh with no gem."""
+    pts = []
+    for k in range(19):
+        a = 2 * math.pi * k / 18
+        pts.append((6.5 * math.sin(a) * (0.55 + 0.45 * (1 - math.cos(a)) / 2), 0, 2 + 9 * (1 - math.cos(a))))
+    m = tube(pts, [1.9] * len(pts), 5, WOOD).jitter(0.35, 2)
+    m += tube([(-13, 0, 0), (13, 0, 0)], [2.2, 2.2], 5, WOOD_LIGHT).jitter(0.3, 3)
+    m += tube([(0, 0, 1), (0, 0, -24)], [2.6, 3.2], 5, WOOD_LIGHT).jitter(0.3, 4)
+    for z in (-1.2, 1.2):
+        m += shaft(z + 0.8, z - 0.8, 3.6, ROPE, 6)
+    m += column([(-1.4, 2.6, 3.0), (-3.6, 2.6, 3.2)], 6, ROPE).move(0, 0, 0)
+    return m
 
 
 def hierophant_seal():
-    return swap(sunward_seal(), {GOLD_DARK: LAPIS, IVORY: ("#c8202e", True)})
+    """A gold ankh with lapis wings spread from its crossbar and a red gem."""
+    m = swap(sunward_seal(), {GOLD_DARK: LAPIS, IVORY: ("#c8202e", True), DAWN: ("#c8202e", True)})
+    for side in (-1, 1):
+        for k in range(4):
+            m += feather(side * 14, 0.5 + k * 1.2, 14 - k * 1.6, side * (110 + k * 14), 2.4,
+                         LAPIS if k % 2 == 0 else GOLD, thick=1.2).move(0, -1.0, 0)
+    return m
 
 
 def blazing_ankh():
+    """A white-gold ankh before a great blazing sun."""
     m = swap(sunward_seal(), {GOLD: WHITE_GOLD, DAWN: SUNFIRE})
-    for k in range(7):
-        a = math.radians(-90 + k * 30)
-        p = (9 * math.cos(a), 0, 11 + 9 * math.sin(a))
-        m += lit(cone(p, (p[0] * 1.5, 0, p[2] + 5), 1.6, 3, SUNFIRE))
+    m += _sun((0, -3.0, 8), 24, SUNFIRE, rays=14, thick=1.2, glow=True)
+    m += lit(tube([(17 * math.cos(t), -2.0, 8 + 17 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)],
+                  [1.0] * 13, 4, STAR))
     return m
 
 
 def acolyte_staff():
-    return swap(last_rite_sceptre(), {IVORY: WOOD, GOLD: ROPE, DAWN: (WOOD_LIGHT, False)})
+    """A shepherd's crook, twine-bound, with a little brass bell."""
+    L = 105
+    m = shaft(1, -L + 24, 2.4, WOOD)
+    m += bands([-8, -38, -68], 3.0, ROPE, 2.4)
+    pts = [(0, 0, -L + 26), (0, 0, -L + 12), (4, 0, -L + 3), (11, 0, -L + 2), (15, 0, -L + 9), (12, 0, -L + 16)]
+    m += tube(pts, [2.4, 2.4, 2.3, 2.1, 1.8, 1.4], 5, WOOD).jitter(0.2, 1)
+    m += sphere((12, 0, -L + 19), 2.6, 5, 3, BRONZE)
+    m += cone((12, 0, -L + 20), (12, 0, -L + 24), 1.0, 4, GOLD_DARK)
+    return m
 
 
 def solar_disc_sceptre():
+    """A gold disc held in a lapis-tipped crescent of horns, a sun at its heart."""
     L = 105
-    m = swap(last_rite_sceptre(), {IVORY: GOLD_DARK})
+    m = shaft(1, -L + 22, 2.2, GOLD_DARK)
+    m += bands([-8, -38, -68], 3.0, GOLD, 2.4)
     c = -L + 13
-    m += slab([(12 * math.cos(2 * math.pi * k / 16), c + 12 * math.sin(2 * math.pi * k / 16)) for k in range(16)],
-              1.6, GOLD, axis="y", inset=0.3)
-    m += _sun((0, 1.6, c), 7.5, DAWN, glow=True)
-    m += cone((-4, 0, c + 13), (-9, 0, c + 15), 1.6, 4, LAPIS) + cone((4, 0, c + 13), (9, 0, c + 15), 1.6, 4, LAPIS)
+    m += slab([(11 * math.cos(2 * math.pi * k / 16), c + 11 * math.sin(2 * math.pi * k / 16)) for k in range(16)],
+              1.8, GOLD, axis="y", inset=0.3)
+    m += _sun((0, 1.4, c), 7.5, DAWN, rays=8, glow=True, thick=1.2)
+    m += _crescent((0, 0, c), 14.5, GOLD, thick=2.0, span=210)
+    for side in (-1, 1):
+        m += cone((side * 13, 0, c - 8), (side * 15.5, 0, c - 14), 1.8, 4, LAPIS)
+    m += cone((0, 0, c + 11), (0, 0, c + 16), 2.2, 4, GOLD)
     return m
 
 
 def sun_pontiff_sceptre():
+    """A white-gold sceptre crowned by an armillary sun: long rays, a tilted
+    ring and flame tongues."""
     L = 105
-    m = swap(last_rite_sceptre(), {IVORY: WHITE_GOLD, DAWN: SUNFIRE})
+    m = shaft(1, -L + 22, 2.2, WHITE_GOLD)
+    m += bands([-8, -38, -68], 3.0, GOLD, 2.4)
     c = -L + 13
-    m += _sun((0, 0, c), 17.0, SUNFIRE, rays=12, thick=1.0, glow=True).move(0, -1.0, 0)
+    m += _sun((0, -1.0, c), 19.0, SUNFIRE, rays=12, thick=1.0, glow=True)
+    m += lit(sphere((0, 1.0, c), 6.2, 6, 4, STAR))
+    m += tube([(13 * math.cos(t), 13 * math.sin(t) * 0.5, c + 13 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)],
+              [1.1] * 13, 4, GOLD)
+    for k in range(3):
+        m += lit(cone((-5 + k * 5, 0, c - 14), (-6 + k * 6, 0, c - 24 + abs(k - 1) * 4), 2.2, 3, SUNFIRE, squash=0.5))
     return m
 
 
 # --- Ranger ---
 
+def feather(x, z, length, angle, width, color, glow=False, thick=0.9):
+    """A flat feather from (x, z) pointing `angle` degrees from straight down
+    (positive toward +x)."""
+    a = math.radians(angle)
+    ux, uz = math.sin(a), -math.cos(a)
+    vx, vz = -uz, ux
+    prof = [(0, 0), (0.3, 1.0), (0.75, 0.7), (1.0, 0.0), (0.75, -0.7), (0.3, -1.0)]
+    pts = [(x + ux * length * p + vx * width * q, z + uz * length * p + vz * width * q) for p, q in prof]
+    return slab(pts, thick, color, axis="y", inset=0.2, glow=glow)
+
+
+def _wing(x, z, side, spread, length, color, glow=False, n=4):
+    """A fan of feathers sweeping out from (x, z), to one side."""
+    m = Mesh()
+    for k in range(n):
+        m += feather(x, z, length - k * 1.5, side * (spread + k * 16), 2.2, color, glow)
+    return m
+
+
 def poacher_knives():
-    return swap(kestrel_knives(), {TEAL: LEATHER, STEEL: RUST_EDGE, STEEL_DARK: RUST})
+    """A skinning knife: short, broad and notched, a rope-bound grip, no guard."""
+    m = tube([(0, 0, 0), (0, 0, -16)], [2.2, 2.0], 5, LEATHER)
+    m += bands([-3, -7, -11], 2.6, ROPE, 1.8, 5)
+    m += box((0, 0, 1), (3.4, 2.4, 2.4), RUST)
+    m += blade([(-3.4, -17), (3.4, -17), (6.0, -27), (4.5, -36), (-0.5, -42), (-3.6, -30)], 2.2, RUST_EDGE, inset=0.35)
+    m += blade([(-3.6, -30), (-0.5, -42), (-0.5, -36), (-2.4, -30)], 2.3, RUST, inset=0.2)
+    for z in (-24, -29):
+        m += box((5.6, 0, z), (2.2, 2.6, 1.6), "#2a2420")
+    return m
 
 
 def falconer_knives():
-    m = swap(kestrel_knives(), {TEAL: FALCON})
-    m += cone((0, 0, 3.0), (3.0, 0, 9.0), 1.2, 3, FEATHER, squash=0.4)
+    """A talon-curved blade with a talon guard and a feather tassel."""
+    m = tube([(0, 0, 0), (0, 0, -16)], [2.0, 2.0], 6, FALCON)
+    m += bands([-4, -8, -12], 2.4, LEATHER, 1.6)
+    m += _wing(1.6, -1, 1, 160, 9, FEATHER, n=2)
+    m += _wing(-1.6, -1, -1, 160, 8, FALCON, n=1)
+    m += box((0, 0, -17), (5, 2.6, 2), GILT)
+    for side in (-1, 1):
+        m += cone((side * 3.4, 0, -17), (side * 5.2, 0, -23), 1.3, 4, STEEL_MID)
+    m += blade([(-2.6, -18), (2.8, -18), (6.2, -30), (6.4, -42), (3.4, -52), (-0.2, -56), (1.8, -44), (-0.8, -32)],
+               2.2, STEEL, inset=0.4)
+    m += blade([(1.8, -44), (-0.2, -56), (3.4, -52), (4.4, -46)], 2.3, FEATHER, inset=0.15)
     return m
 
 
 def stormfeather_knives():
-    m = swap(kestrel_knives(), {TEAL: STORM, STEEL_DARK: GOLD})
-    m += blade([(-1.0, -20), (1.0, -20), (1.6, -32), (0, -48), (-1.6, -32)], 2.4, LIGHTNING, inset=0.1, glow=True)
+    """A long, thin lightning blade between two wings of feathers."""
+    m = tube([(0, 0, 0), (0, 0, -16)], [1.9, 1.9], 6, STORM)
+    m += bands([-4, -8, -12], 2.3, GOLD, 1.2)
+    m += sphere((0, 0, 0.2), 2.4, 5, 3, GOLD)
+    m += box((0, 0, -17), (5, 2.6, 2.2), GOLD)
+    m += _wing(2.4, -17, 1, 150, 11, FEATHER, n=3) + _wing(-2.4, -17, -1, 150, 11, FEATHER, n=3)
+    m += blade([(-2.2, -18), (2.2, -18), (2.0, -28), (4.2, -33), (1.4, -38), (3.2, -46), (0, -57), (-1.6, -42),
+                (-1.0, -32)], 2.2, STEEL, inset=0.35)
+    m += blade([(-0.6, -20), (0.6, -20), (0.8, -28), (-0.2, -34), (1.2, -38), (0.4, -48), (-0.4, -42), (0, -34),
+                (-0.8, -28)], 2.5, LIGHTNING, inset=0.0, glow=True)
     return m
 
 
 def poacher_crossbow():
-    return swap(wasp_crossbow(), {STEEL: IRON, RED: None, WOOD_DARK: WOOD})
+    """A crude crossbow: a plank stock and one bent branch tied on with twine."""
+    m = shaft(1, -38, 2.4, WOOD)
+    m += box((0, 0, -25), (4.6, 3.6, 20), WOOD_LIGHT)
+    pts = [(-17, 0, -34), (-10, 0, -42), (0, 0, -43), (10, 0, -42), (17, 0, -34)]
+    m += tube(pts, [1.8, 2.4, 2.8, 2.4, 1.8], 5, WOOD_DARK).jitter(0.3, 4)
+    m += bands([-34, -40], 3.4, ROPE, 2.4, 5)
+    m += tube([(-17, 0.5, -34), (0, 0.5, -29), (17, 0.5, -34)], [0.5] * 3, 4, ROPE)
+    m += box((0, 2.6, -33), (1.4, 1.4, 20), WOOD_DARK) + cone((0, 2.6, -43), (0, 2.6, -48), 1.5, 4, RUST_EDGE)
+    return m
 
 
 def falconer_crossbow():
-    m = swap(wasp_crossbow(), {WOOD_DARK: FALCON, RED: FEATHER})
+    """A hawk-head stock, limbs swept forward like wings with feathered tips."""
+    m = shaft(1, -36, 2.6, FALCON)
+    m += box((0, 0, -24), (5.2, 4.2, 20), FALCON)
+    m += sphere((0, 0, -43), (4.4, 3.4, 5.4), 5, 3, FALCON)
+    m += cone((0, 0, -45), (0, 0, -52), 2.2, 4, GILT)
     for side in (-1, 1):
-        m += cone((side * 14, 0, -44), (side * 17, 0, -36), 1.4, 3, FEATHER, squash=0.4)
+        m += sphere((side * 2.4, 2.8, -42), 0.9, 4, 2, FEATHER)
+    pts = [(-23, 0, -34), (-14, 0, -42), (0, 0, -44), (14, 0, -42), (23, 0, -34)]
+    m += tube(pts, [1.2, 2.2, 2.6, 2.2, 1.2], 5, STEEL)
+    m += tube([(-23, 0.5, -34), (0, 0.5, -29), (23, 0.5, -34)], [0.4] * 3, 4, STRING)
+    for side in (-1, 1):
+        m += _wing(side * 21, -35, side, 150, 9, FEATHER, n=3)
+    m += box((0, 2.6, -33), (1.4, 1.4, 20), LEATHER) + cone((0, 2.6, -43), (0, 2.6, -48), 1.6, 4, STEEL)
     return m
 
 
 def stormfeather_arbalest():
-    m = swap(wasp_crossbow(), {WOOD_DARK: STORM, STEEL: GOLD, STRING: (LIGHTNING, True), RED: (LIGHTNING, True)})
+    """A gold double-limbed arbalest with a lightning string and winged guard."""
+    m = shaft(1, -38, 2.8, STORM)
+    m += box((0, 0, -25), (6, 4.4, 22), STORM)
+    m += box((0, 2.4, -25), (2.2, 0.8, 20), GOLD)
+    for z, w in ((-38, 25), (-46, 20)):
+        pts = [(-w, 0, z + 5), (-w * 0.55, 0, z - 1), (0, 0, z - 3), (w * 0.55, 0, z - 1), (w, 0, z + 5)]
+        m += tube(pts, [1.2, 2.0, 2.4, 2.0, 1.2], 5, GOLD)
+        m += lit(tube([(-w, 0.5, z + 5), (0, 0.5, z + 9), (w, 0.5, z + 5)], [0.45] * 3, 4, LIGHTNING))
+        for side in (-1, 1):
+            m += cone((side * w, 0, z + 5), (side * (w + 4), 0, z + 11), 1.5, 3, LIGHTNING, squash=0.4)
     for side in (-1, 1):
-        m += cone((side * 20, 0, -40), (side * 23, 0, -32), 1.6, 3, FEATHER, squash=0.4)
+        m += _wing(side * 5, -28, side, 80, 13, FEATHER, n=3)
+    m += box((0, 2.6, -35), (1.6, 1.6, 24), "#1e2a4a") + lit(cone((0, 2.6, -48), (0, 2.6, -56), 1.8, 4, LIGHTNING))
     return m
 
 
 def poacher_shortbow():
-    return _bow(72, 18, WOOD_DARK, grip=LEATHER)
+    """A crooked branch bow with twine and a leaf-green knot."""
+    m = _bow(70, 16, WOOD_DARK, grip=ROPE).jitter(0.5, 3)
+    m += bands([-12, 12], 3.2, ROPE, 3, 5).move(7.2, 0, 0)
+    m += cone((6, 0, 21), (11, 0, 24), 1.6, 3, WOOD_DARK)
+    return m
 
 
 def bone_recurve():
+    """A bone recurve with hawk-beak tips and a trailing feather tassel."""
     m = _bow(86, 18, BONE, recurve=6.0, grip=FALCON)
     for z in (-6, -3, 0):
         m += cone((14, 0, z), (19, 0, z - 4), 1.6, 3, FEATHER if z % 2 else FALCON)
+    for s in (-1, 1):
+        m += cone((-8.0, 0, s * 43), (-12.0, 0, s * 49), 1.8, 4, GILT)
+    m += _wing(-8, -42, -1, 170, 8, FALCON, n=2) + _wing(-8, -42, 1, 170, 7, FEATHER, n=1)
     return m
 
 
 def stormfeather_longbow():
-    m = swap(_bow(92, 20, STORM, recurve=7.0, grip=GOLD), {STRING: (LIGHTNING, True)})
+    """A gilt longbow whose limbs grow wings of storm feathers."""
+    m = swap(_bow(94, 22, STORM, recurve=7.0, grip=GOLD), {STRING: (LIGHTNING, True)})
+    for s in (-1, 1):
+        for k in range(4):
+            z = s * (12 + k * 8)
+            m += feather(1 + k * -0.6, z, 12 - k * 1.2, -100 + s * 25, 2.4, FEATHER if k % 2 else LIGHTNING,
+                         glow=bool(k % 2 == 0))
+        m += box((-8.0, 0, s * 46.0), (3.4, 3.4, 3.4), GOLD)
     for z in (-8, -4, 0, 4):
         m += cone((15, 0, z), (21, 0, z - 4), 1.8, 3, FEATHER if z % 8 else LIGHTNING)
-    for s in (-1, 1):
-        m += box((-8.0, 0, s * 44.0), (3.0, 3.0, 3.0), GOLD)
     return m
 
 
@@ -345,53 +581,111 @@ def falling_star():
 
 # --- Gladiator ---
 
+def _laurel(center, r, color, n=10, size=2.2, tilt=0.5):
+    """A ring of leaves around a point (the imperator's wreath)."""
+    m = Mesh()
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        c = (center[0] + r * math.cos(a), center[1], center[2] + r * math.sin(a))
+        m += cone((c[0], c[1], c[2] - size * 0.6), (c[0], c[1], c[2] + size), size * 0.6, 3, color, squash=tilt)
+    return m
+
+
 def chipped_hatchet():
+    """A pit scrapper's hatchet: a small rough wedge lashed to a short shaft."""
     L = 62
-    m = swap(bloodsand_axe(), {BRONZE: IRON, STEEL: RUST_EDGE, RED: None, STEEL_MID: RUST})
+    m = shaft(1, -L, 2.4, WOOD_DARK)
+    m += bands([-3, -7, -11], 3.0, ROPE, 2.4)
     hz_ = -L + 18
-    for z in (hz_ + 6, hz_ - 3):
-        m += box((17.5, 0, z), (2.6, 3.4, 2.4), "#2a2420")
+    m += box((0, 0, hz_), (6, 5, 11), RUST)
+    m += blade([(2, hz_ + 6), (11, hz_ + 8), (14, hz_ + 2), (12.5, hz_ - 3), (15, hz_ - 8), (9, hz_ - 9), (2, hz_ - 5)],
+               2.8, RUST_EDGE, inset=0.35).jitter(0.3, 2)
+    m += box((13.8, 0, hz_ - 1), (2.2, 3.2, 2.2), "#2a2420")
+    m += tube([(0, 0, hz_ + 5), (-5, 0, hz_ + 1), (-7, 0, hz_ - 6)], [1.6, 1.4, 0.4], 4, ROPE)
     return m
 
 
 def myrmidon_axe():
+    """A black bronze crescent axe: horns above and below, a serrated back."""
     L = 62
-    m = swap(bloodsand_axe(), {BRONZE: BLACK_BRONZE, STEEL: DARK_STEEL, RED: CRIMSON, STEEL_MID: BLACK_BRONZE})
+    m = shaft(1, -L, 2.4, "#2a2420")
+    m += bands([-3, -7], 3.0, BLACK_BRONZE, 3)
     hz_ = -L + 18
+    m += box((0, 0, hz_), (8, 6, 14), BLACK_BRONZE)
+    m += blade([(3, hz_ + 9), (9, hz_ + 14), (17, hz_ + 20), (13, hz_ + 8), (15, hz_ + 1), (13, hz_ - 8), (17, hz_ - 20),
+                (9, hz_ - 14), (3, hz_ - 9)], 3.0, DARK_STEEL, inset=0.4)
+    m += blade([(16, hz_ + 19), (13.4, hz_ + 8), (15.2, hz_ + 1), (13.4, hz_ - 8), (16, hz_ - 19), (17.6, hz_ + 1)], 3.1,
+               CRIMSON, inset=0.15)
     for k in range(4):
-        z = hz_ + 8 - k * 5.5
-        m += cone((17, 0, z), (20.5, 0, z - 1.5), 1.2, 3, DARK_STEEL)
+        z = hz_ + 6 - k * 4.4
+        m += cone((-3, 0, z), (-10, 0, z - 1.5), 1.5, 3, DARK_STEEL)
     return m
 
 
 def imperator_axe():
-    return swap(bloodsand_axe(), {BRONZE: GOLD, RED: PURPLE, WOOD: "#3a2a30"})
+    """A gold and purple double-bitted axe in a laurel wreath, with tassels."""
+    L = 62
+    m = shaft(1, -L, 2.4, "#3a2a30")
+    m += bands([-3, -7], 3.0, GOLD, 3)
+    hz_ = -L + 18
+    m += box((0, 0, hz_), (7, 6, 10), GOLD)
+    for side in (-1, 1):
+        m += blade([(side * 3, hz_ + 6), (side * 13, hz_ + 14), (side * 18, hz_ + 4), (side * 18, hz_ - 4),
+                    (side * 13, hz_ - 14), (side * 3, hz_ - 6)], 3.0, STEEL, inset=0.4)
+        m += blade([(side * 17.4, hz_ + 4), (side * 18.6, hz_), (side * 17.4, hz_ - 4), (side * 15, hz_ - 8),
+                    (side * 15, hz_ + 8)], 3.1, GOLD, inset=0.15)
+    m += _laurel((0, 0, hz_), 8.5, GILT, n=8, size=2.0)
+    for side in (-1, 1):
+        m += tube([(side * 3, 0, hz_ - 6), (side * 4, 0, hz_ - 12), (side * 3.5, 0, hz_ - 19)], [1.6, 1.8, 1.0], 4, PURPLE)
+    return m
 
 
 def pit_halberd():
-    return swap(colosseum_halberd(), {BRONZE: IRON, STEEL: RUST_EDGE, STEEL_MID: RUST, RED: ROPE})
+    """A pit halberd: a rusty hatchet blade lashed beside a short spike."""
+    L = 124
+    m = shaft(1, -L + 14, 2.4, WOOD_DARK)
+    m += bands([-8, -30], 3.0, ROPE, 3)
+    hz = -L + 36
+    m += box((0, 0, hz), (6, 5.5, 10), RUST)
+    m += blade([(2, hz + 6), (11, hz + 8), (14, hz + 1), (12, hz - 6), (2, hz - 5)], 2.8, RUST_EDGE, inset=0.35).jitter(0.3, 5)
+    m += blade([(0, hz - 6), (3.6, hz - 12), (0, -L + 2), (-3.6, hz - 12)], 2.4, RUST_EDGE, inset=0.4)
+    m += bands([hz + 4, hz - 2], 3.8, ROPE, 2.0)
+    return m
 
 
 def myrmidon_halberd():
+    """A black bronze glaive: one wide serrated blade sweeping into a hook."""
     L = 124
-    m = swap(colosseum_halberd(), {BRONZE: BLACK_BRONZE, STEEL: DARK_STEEL, STEEL_MID: BLACK_BRONZE, RED: "#1e1a1a"})
+    m = shaft(1, -L + 14, 2.4, "#2a2420")
+    m += bands([-8, -30], 3.0, BLACK_BRONZE, 3)
     hz_ = -L + 36
-    for k in range(4):
-        z = hz_ + 9 - k * 5.5
-        m += cone((16, 0, z), (19.5, 0, z - 1.5), 1.2, 3, DARK_STEEL)
+    m += box((0, 0, hz_), (6, 5.5, 12), BLACK_BRONZE)
+    m += blade([(2, hz_ + 8), (12, hz_ + 12), (18, hz_ + 4), (16, hz_ - 8), (10, hz_ - 20), (4, -L + 4), (0, -L), (-3, hz_ - 14),
+                (-3, hz_ - 2)], 3.0, DARK_STEEL, inset=0.4)
+    m += blade([(15, hz_ + 4), (13.6, hz_ - 8), (9, hz_ - 19), (12, hz_ - 8), (16.4, hz_ + 4)], 3.1, CRIMSON, inset=0.1)
+    for k in range(5):
+        z = hz_ + 8 - k * 6
+        m += cone((-2.5, 0, z), (-8.5, 0, z - 2), 1.3, 3, DARK_STEEL)
     return m
 
 
 def eagle_standard():
+    """A legion standard: a gold eagle over a laurel wreath on the halberd's
+    head, a purple banner hanging below."""
     L = 124
-    m = swap(colosseum_halberd(), {BRONZE: GOLD, RED: PURPLE, WOOD: "#3a2a30"})
+    m = shaft(1, -L + 14, 2.4, "#3a2a30")
+    m += bands([-8, -30], 3.0, GOLD, 3)
     hz_ = -L + 36
-    # A gold eagle over the head, wings spread, and a purple banner below it.
-    top = hz_ + 14
+    m += box((0, 0, hz_), (6, 5.5, 12), GOLD)
+    m += blade([(2, hz_ + 8), (13, hz_ + 12), (17, hz_), (13, hz_ - 12), (2, hz_ - 6)], 3.0, STEEL, inset=0.4)
+    m += blade([(15.8, hz_ + 8), (17.4, hz_), (14, hz_ - 11), (15.4, hz_ - 1)], 3.1, GOLD, inset=0.15)
+    m += blade([(0, hz_ - 6), (4.5, hz_ - 14), (0, -L), (-4.5, hz_ - 14)], 2.6, STEEL)
+    top = hz_ + 16
     m += sphere((0, 0, top + 2), (2.6, 2.4, 3.0), 5, 3, GOLD)
     for side in (-1, 1):
         m += slab([(0, top), (side * 12, top + 8), (side * 14, top + 2), (side * 8, top - 2)], 1.4, GOLD, axis="y",
                   inset=0.3)
+    m += _laurel((0, 0, hz_ + 8), 6.0, GILT, n=8, size=1.8)
     m += slab([(-6, hz_ + 2), (6, hz_ + 2), (6, hz_ - 16), (0, hz_ - 12), (-6, hz_ - 16)], 0.8, PURPLE, axis="y",
               inset=0.0).move(0, 2.4, 0)
     return m
@@ -399,71 +693,171 @@ def eagle_standard():
 
 # --- Monk ---
 
+def _petals(center, r, n, color, length=5.0, glow=False, y=0.0):
+    """Lotus petals fanned around a point, flat in the x-z plane."""
+    m = Mesh()
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        c = (center[0] + r * math.cos(a), center[2] + r * math.sin(a))
+        m += slab([(c[0], c[1]), (c[0] + length * 0.5 * math.cos(a + 0.5), c[1] + length * 0.5 * math.sin(a + 0.5)),
+                   (c[0] + length * math.cos(a), c[1] + length * math.sin(a)),
+                   (c[0] + length * 0.5 * math.cos(a - 0.5), c[1] + length * 0.5 * math.sin(a - 0.5))], 1.0, color,
+                  axis="y", inset=0.2, glow=glow).move(0, y, 0)
+    return m
+
+
 def novice_wraps():
-    return swap(dawnfist_wraps(), {IVORY: GREY_CLOTH, "#d6ccb6": "#8a8478", GOLD_DARK: None, GOLD: None})
+    """Plain grey wraps with frayed ends and no plate."""
+    m = swap(dawnfist_wraps(), {IVORY: GREY_CLOTH, "#d6ccb6": "#8a8478", GOLD_DARK: None, GOLD: None})
+    import human as H
+    z = H.FIST_Z
+    for k, x in enumerate((-3.2, 0, 3.2)):
+        m += tube([(x, 4.6, z - 4), (x * 1.2, 5.0, z - 8), (x * 1.5, 4.6, z - 12)], [1.0, 0.8, 0.2], 3, GREY_CLOTH)
+    return m
 
 
 def iron_lotus_fists():
+    """Iron-banded wraps: a lotus of petals around a plate, four short spikes."""
     m = swap(dawnfist_wraps(), {IVORY: IRON, "#d6ccb6": STEEL_DARK, GOLD_DARK: LOTUS, GOLD: (LOTUS_LIGHT, False)})
+    import human as H
+    z = H.FIST_Z
+    for x in (-3.6, -1.2, 1.2, 3.6):
+        m += cone((x, 5.2, z - 3.2), (x, 8.4, z - 3.2), 1.0, 4, STEEL)
+    m += _petals((0, 0, z + 0.8), 3.4, 8, LOTUS_LIGHT, length=3.6, y=6.0)
     return m
 
 
 def wraps_of_light():
-    return swap(dawnfist_wraps(), {IVORY: "#fbf6ea", "#d6ccb6": (LIGHT, True), GOLD_DARK: GOLD})
+    """White wraps, a gold bracer and flames of light from the knuckles."""
+    m = swap(dawnfist_wraps(), {IVORY: "#fbf6ea", "#d6ccb6": (LIGHT, True), GOLD_DARK: GOLD})
+    import human as H
+    z = H.FIST_Z
+    for zz in (-11, -14):
+        m += shaft(zz, zz - 2, 5.8, GOLD, 8)
+    for x in (-3.4, 0, 3.4):
+        m += lit(cone((x, 5.0, z - 3), (x * 1.4, 6.0, z - 12 - abs(x)), 1.8, 3, LIGHT, squash=0.5))
+    m += lit(_petals((0, 0, z + 0.8), 3.0, 6, LIGHT, length=3.0, y=6.4))
+    return m
 
 
 def novice_scythe():
-    return swap(windreaper(), {"#d8bf92": WOOD, SAFFRON: ROPE, GOLD: IRON, STEEL: STEEL_MID, "#8fd8c8": None})
+    """A farmer's sickle on a crooked, twine-bound snath."""
+    L = 110
+    pts = [(0, 0, 1), (1.2, 0, -30), (-0.8, 0, -60), (0.6, 0, -90), (0, 0, -L + 10)]
+    m = tube(pts, [2.3, 2.2, 2.2, 2.2, 2.2], 5, WOOD).jitter(0.3, 7)
+    m += bands([-4, -40, -80], 3.0, ROPE, 3)
+    m += box((0, 0, -L + 12), (5, 4, 6), IRON)
+    m += slab([(2, -L + 14), (10, -L + 17), (18, -L + 26), (21, -L + 38), (17, -L + 31), (10, -L + 21), (4, -L + 10)],
+              2.2, STEEL_MID, axis="y", inset=0.25)
+    m += box((13, 0, -L + 24), (1.8, 2.6, 1.6), "#2a2420")
+    return m
 
 
 def lotus_blade():
+    """A black-shafted scythe whose socket is a lotus: a broad blade edged in
+    pink and a small counter-blade behind."""
     L = 110
-    m = swap(windreaper(), {SAFFRON: LOTUS, "#8fd8c8": LOTUS_LIGHT, "#d8bf92": "#3a3438"})
-    c = (0, 0, -L + 12)
-    for k in range(6):
-        a = math.radians(k * 60)
-        m += cone((c[0], 3.0, c[2]), (c[0] + 5 * math.cos(a), 3.4, c[2] + 5 * math.sin(a)), 1.6, 3, LOTUS_LIGHT,
-                  squash=0.4)
+    m = shaft(1, -L + 8, 2.3, "#2a2428")
+    m += bands([-4, -40, -80], 3.0, LOTUS, 3)
+    m += box((0, 0, -L + 12), (6, 5, 9), DARK_STEEL)
+    m += _petals((0, 0, -L + 12), 3.0, 7, LOTUS, length=6.5, y=2.8)
+    pts = [(2, -L + 15), (14, -L + 22), (27, -L + 36), (33, -L + 52), (30, -L + 40), (20, -L + 24), (6, -L + 9)]
+    m += slab(pts, 2.4, DARK_STEEL, axis="y", inset=0.0)
+    m += slab([(14, -L + 22), (27, -L + 36), (33, -L + 52), (31, -L + 41), (21, -L + 24)], 2.6, LOTUS, axis="y", inset=0.0)\
+        .scale(1, 1, 1)
+    m += slab([(-2, -L + 12), (-10, -L + 18), (-14, -L + 27), (-6, -L + 17), (-2, -L + 8)], 2.0, DARK_STEEL, axis="y")
+    m += sphere((-1, 0, -L + 3), 2.0, 5, 3, LOTUS_LIGHT)
     return m
 
 
 def ascended_reaper():
-    m = swap(windreaper(), {"#d8bf92": "#fbf6ea", SAFFRON: GOLD, STEEL: (LIGHT, True), "#8fd8c8": (LIGHT, True)})
+    """A scythe of pure light under a golden halo and a pair of wings."""
+    L = 110
+    m = shaft(1, -L + 8, 2.3, "#fbf6ea")
+    m += bands([-4, -40, -80], 3.0, GOLD, 3)
+    m += box((0, 0, -L + 12), (6, 5, 9), GOLD)
+    pts = [(2, -L + 15), (14, -L + 20), (27, -L + 34), (35, -L + 54), (31, -L + 42), (22, -L + 23), (6, -L + 9)]
+    m += slab(pts, 2.4, (LIGHT), axis="y", inset=0.0, glow=True)
+    m += lit(slab([(26, -L + 33), (35, -L + 54), (33, -L + 40)], 2.6, "#ffffff", axis="y"))
+    m += lit(tube([(10 * math.cos(t), -1.0 + 0, -L + 14 + 10 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)],
+                  [0.9] * 13, 4, GOLD))
+    for side in (-1, 1):
+        for k in range(3):
+            m += lit(feather(side * 3, -L + 17 + k * 2, 12 - k * 2, side * (80 + k * 18), 2.2, "#ffffff"))
+    m += sphere((-1, 0, -L + 3), 2.0, 5, 3, LIGHT, glow=True)
     return m
 
 
 # --- Scholar ---
 
 def scribe_scroll():
-    return swap(litany_scroll(), {DAWN: (INK, False), GOLD: WOOD_DARK, CRIMSON: None})
+    """A rolled scroll tied with twine, one sheet's end hanging loose."""
+    m = tube([(-12, 0, 6), (12, 0, 6)], [5.4, 5.4], 7, PARCH)
+    for x in (-12.5, 12.5):
+        m += sphere((x, 0, 6), 3.6, 5, 3, WOOD_DARK)
+    for x in (-6, 6):
+        m += tube([(x - 0.6, 0, 6), (x + 0.6, 0, 6)], [5.9, 5.9], 7, ROPE)
+    m += slab([(-9, 1), (9, 1), (8, -12), (-8, -12)], 0.7, PARCH, axis="y", inset=0.0).move(0, 3.4, 0)
+    for k in range(3):
+        m += box((-1, 3.9, -2 - k * 3.4), (12 - k * 2, 0.3, 1.0), INK)
+    m += tube([(8.5, 0.6, 1), (11, 0.8, -6), (10, 0.6, -13)], [0.8, 0.8, 0.5], 3, ROPE)
+    return m.rot("x", 10)
 
 
 def loremaster_scroll():
-    m = swap(litany_scroll(), {WOOD: BURGUNDY, CRIMSON: ("#b8202a", False)})
-    return m
+    """A broad scroll in a burgundy frame, gold-tasselled, with a wax seal."""
+    m = tube([(-12, 0, 15), (12, 0, 15)], [2.4, 2.4], 6, BURGUNDY)
+    m += tube([(-12, 0.6, -16), (12, 0.6, -16)], [2.6, 2.6], 6, BURGUNDY)
+    for x in (-13.5, 13.5):
+        m += sphere((x, 0, 15), 3.0, 5, 3, GOLD) + sphere((x, 0, -16), 3.0, 5, 3, GOLD)
+        m += tube([(x, 0, -18), (x * 1.04, 0, -23), (x * 1.06, 0, -27)], [1.6, 1.4, 0.4], 4, GOLD)
+    m += slab([(-10, 15), (10, 15), (10.5, 0), (10, -15), (-10, -15), (-10.5, 0)], 0.8, PARCH_DARK, axis="y", inset=0.0).move(0, 1.0, 0)
+    m += slab([(-8, 13), (8, 13), (8.4, 0), (8, -13), (-8, -13), (-8.4, 0)], 0.8, PARCH, axis="y", inset=0.0).move(0, 1.5, 0)
+    for k in range(5):
+        m += box((-1, 2.1, 10 - k * 4.4), (13 - (k % 3) * 3, 0.4, 1.0), INK)
+    m += sphere((0, 2.6, -9), 2.6, 6, 3, "#b8202a")
+    m += tube([(0, 1.4, -11), (2, 1.2, -18), (-1, 1.0, -24)], [1.4, 1.4, 0.6], 4, "#b8202a")
+    return m.rot("x", 12)
 
 
 def scroll_of_ages():
-    return swap(litany_scroll(), {DAWN: (SCRIPT, True), WOOD: ARCHIVE, INK: (SCRIPT, True), CRIMSON: GOLD})
+    """A teal scroll of glowing script, glyphs circling it."""
+    m = swap(litany_scroll(), {DAWN: (SCRIPT, True), WOOD: ARCHIVE, INK: (SCRIPT, True), CRIMSON: GOLD})
+    m += lit(slab([(-9, 14), (9, 14), (9.5, 0), (9, -14), (-9, -14), (-9.5, 0)], 0.5, "#dffcf4", axis="y", inset=0.0)
+             .move(0, 0.6, 0))
+    m += _orbit((0, 2, 0), 17.0, 7, SCRIPT, size=2.0, tilt=0.15)
+    m += _orbit((0, 2, 0), 13.0, 5, "#ffffff", size=1.2, tilt=-0.15)
+    return m
 
 
 def scribe_ledger():
-    return swap(codex_of_ages(), {TOME: "#6a4a30", GOLD: "#4a3424", ARCANE: (INK, False), ARCANE_LIGHT: None,
-                                  CRIMSON: None})
+    """A small worn ledger with a leather strap."""
+    m = swap(codex_of_ages(), {TOME: "#6a4a30", GOLD: "#4a3424", ARCANE: (INK, False), ARCANE_LIGHT: None,
+                               CRIMSON: None})
+    m = m.scale(0.82, 0.82, 0.82)
+    m += box((0, 0.8, 0), (2.4, 0.8, 22), "#3a2818")
+    return m
 
 
 def chained_codex():
-    m = swap(codex_of_ages(), {TOME: BURGUNDY, ARCANE: (RUNE, True)})
-    m += tube([(-16, -2.0, 4), (-20, -2.4, -2), (-18, -2.4, -10), (-12, -2.4, -16)], [0.7] * 4, 4, IRON)
-    m += box((0, -2.6, -12.5), (3.0, 1.6, 3.4), IRON)
+    """A heavy iron-bound codex: spiked bosses, a padlock and a chain."""
+    m = swap(codex_of_ages(), {TOME: BURGUNDY, GOLD: IRON, ARCANE: (RUNE, True)})
+    m += tube([(-16, -2.0, 4), (-20, -2.4, -2), (-18, -2.4, -10), (-12, -2.4, -16)], [0.9] * 4, 4, IRON)
+    m += box((0, -2.6, -12.5), (3.6, 1.8, 4.0), STEEL_DARK)
+    for side in (-1, 1):
+        for z in (-8, 0, 8):
+            m += cone((side * 12, -2.2, z), (side * 12.6, -4.6, z), 1.4, 4, STEEL)
     return m.rot("x", 0)
 
 
 def lectern_tome():
+    """An archive tome ablaze with script: loose pages and a glowing halo."""
     m = swap(codex_of_ages(), {TOME: ARCHIVE, ARCANE: (SCRIPT, True), ARCANE_LIGHT: (SCRIPT, True), INK: (SCRIPT, True)})
-    for k, (x, z) in enumerate(((-18, 12), (17, 14), (-14, -14))):
+    for k, (x, z) in enumerate(((-18, 12), (17, 14), (-14, -14), (19, -8))):
         p = slab([(-2.4, -3), (2.4, -3), (2.4, 3), (-2.4, 3)], 0.4, PARCH, axis="y", inset=0.0)
         m += p.rot("z", 20 * (k - 1)).move(x, 3.0, z)
+    m += lit(tube([(14 * math.cos(t), 8.0, 14 + 4 * math.sin(t) + 6) for t in np.linspace(0, 2 * math.pi, 13)],
+                  [0.8] * 13, 4, GOLD))
     return m
 
 
@@ -559,12 +953,12 @@ WEAPONS = {
     "birch_staff": (birch_staff, (28, 103), False),
     "archmage_staff": (archmage_staff, (30, 104), False),
     "sunspire_staff": (sunspire_staff, (34, 108), False),
-    "rope_scourge": (rope_scourge, (12, 20), False),
-    "hierophant_scourge": (hierophant_scourge, (12, 20), False),
-    "pontiff_sunlash": (pontiff_sunlash, (14, 22), False),
+    "rope_scourge": (rope_scourge, (20, 22), False),
+    "hierophant_scourge": (hierophant_scourge, (20, 22), False),
+    "pontiff_sunlash": (pontiff_sunlash, (20, 22), False),
     "wooden_ankh": (wooden_ankh, (44, 68), True),
-    "hierophant_seal": (hierophant_seal, (44, 68), True),
-    "blazing_ankh": (blazing_ankh, (48, 72), True),
+    "hierophant_seal": (hierophant_seal, (60, 68), True),
+    "blazing_ankh": (blazing_ankh, (60, 72), True),
     "acolyte_staff": (acolyte_staff, (32, 107), False),
     "solar_disc_sceptre": (solar_disc_sceptre, (34, 108), False),
     "sun_pontiff_sceptre": (sun_pontiff_sceptre, (44, 112), False),
@@ -589,9 +983,9 @@ WEAPONS = {
     "pit_halberd": (pit_halberd, (40, 126), False),
     "myrmidon_halberd": (myrmidon_halberd, (42, 126), False),
     "eagle_standard": (eagle_standard, (44, 130), False),
-    "novice_scythe": (novice_scythe, (52, 112), False),
-    "lotus_blade": (lotus_blade, (52, 112), False),
-    "ascended_reaper": (ascended_reaper, (52, 112), False),
+    "novice_scythe": (novice_scythe, (68, 112), False),
+    "lotus_blade": (lotus_blade, (68, 112), False),
+    "ascended_reaper": (ascended_reaper, (68, 112), False),
     "scribe_scroll": (scribe_scroll, (34, 44), True),
     "loremaster_scroll": (loremaster_scroll, (34, 44), True),
     "scroll_of_ages": (scroll_of_ages, (34, 44), True),
@@ -620,4 +1014,6 @@ TURNING_BOOKS = ("scribe_ledger", "chained_codex", "lectern_tome")
 GLOVES = {"novice_wraps": novice_wraps, "iron_lotus_fists": iron_lotus_fists, "wraps_of_light": wraps_of_light}
 
 HEADS = {"squire_flail": (squire_flail_head, (26, 28)), "lionheart_censer": (lionheart_censer_head, (32, 32)),
-         "seraph_censer": (seraph_censer_head, (34, 36))}
+         "seraph_censer": (seraph_censer_head, (34, 36)),
+         "rope_scourge": (rope_scourge_head, (18, 20)), "hierophant_scourge": (hierophant_scourge_head, (26, 28)),
+         "pontiff_sunlash": (pontiff_sunlash_head, (30, 30))}

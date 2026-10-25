@@ -80,6 +80,15 @@ The combinations stay on the same buttons in every preset: **A + X** Super 1, **
 ## Scrolling Windows
 - Every window that scrolls (Info's two tabs, Settings, the training menu's Presets and Character tabs) scrolls with a **finger drag** on touch screens and with the **right stick** on a gamepad (the mouse wheel on desktop). A drag that starts on a button scrolls instead of pressing it.
 
+## Menu Navigation (built 2026-10-25)
+Every menu is a **grid** the D-pad, the left stick and the arrow keys (or W A S D) walk the same way (`scripts/game/menu_nav.gd`, the `MenuNavigation` autoload; `tools/menu_audit.gd` prints each screen's grid and draws row and column numbers on screenshots):
+- Items on the same line are a **row**, ordered left to right. **Left / right** step along the row and **wrap** around its ends. **Up / down** go to the row above or below and **wrap** from the first row to the last.
+- **Up / down keep your column**: going down through a shorter row and back up lands where you started; in a row with fewer items you land on the nearest one.
+- A **zone** (a scrolling window, or a container marked with `MenuNav.mark_zone`) keeps its own rows: the gear chest's slots and its list, the Gemsmith's two lists, the creator's tiles. Up / down walk the zone's rows and then the buttons above and below it; left / right at the edge of a row cross into the zone beside it, level with the item.
+- **Sliders, text fields, lists and an open drop-down keep their own left and right.** On a page with one row and a scrolling window (Info), up / down scroll it. Right stick scrolls any window.
+- Layout rules that make it work: a repeating row has the same columns in every row (Kingdom slots: banner, Rename, Appearance, Delete; the creator's tiles are fixed grids: 5 heads or 10 swatches wide, 4 and 5 in portrait); things with their own shortcut aren't focus stops (the creator's Turn buttons: LB / RB or Q / E); disabled buttons are skipped.
+- **Tabs** are switched with LB / RB (the training menu, the gear chest, the Gemsmith and the Celestial Jeweler, Info), **accept** is A / Enter and **back** B / Esc on every screen. The creator's steps are the row of buttons on top (Page Up / Page Down on a keyboard).
+
 ## Rebinding
 - **Keyboard and gamepad can be rebound** in the menu. Each action has one binding per device: **one input, or two pressed together** (a combination). So Supers and the Ultimate can sit on a single key or on a pair.
 - When a combination completes, it replaces the single action of its last input: with Super 1 on A + X, pressing X while holding A gives Super 1, not Special 1. The SF-window rule above still decides how a Super replaces an action already started.

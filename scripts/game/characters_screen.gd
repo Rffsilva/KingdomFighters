@@ -183,7 +183,11 @@ func _show_slots(focus_slot := -1) -> void:
 			main.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			main.tooltip_text = "Enter the Kingdom with %s" % c.name
-		var buttons := VBoxContainer.new()
+		# One row per slot: the banner, then its buttons, so the pad's columns
+		# are the same in every slot.
+		var buttons := HBoxContainer.new()
+		buttons.add_theme_constant_override("separation", 8)
+		buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(buttons)
 		if c == null:
 			main = _button(buttons, "Create", func(): _show_creator(slot))

@@ -875,6 +875,11 @@ dangling = {
 "pull_startup": 0.15,
 "tip_color": Color(0.85, 0.66, 0.24, 1),
 "tip_width": 1.2,
+"variants": {
+&"hierophant_scourge": {"color": Color(0.2, 0.34, 0.66, 1), "color_dark": Color(0.72, 0.56, 0.2, 1)},
+&"pontiff_sunlash": {"color": Color(1, 0.94, 0.78, 1), "color_dark": Color(1, 0.72, 0.29, 1)},
+&"rope_scourge": {"color": Color(0.7, 0.58, 0.38, 1), "color_dark": Color(0.5, 0.4, 0.26, 1)}
+},
 "whip": true,
 "width": 3.6
 }

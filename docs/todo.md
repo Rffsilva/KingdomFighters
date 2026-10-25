@@ -146,10 +146,16 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **An icon for every new dungeon theme and monster rank**: the Gatekeeper shows an emblem per theme (`art/icons/menu/dungeon_<theme id>.png`) and an icon per rank (`rank_<rank>.png`); `tests/test_item_icons.gd` fails for a theme or rank without one, so each new theme (caves, flooded ruins, frozen keep) needs its emblem in `tools/lowpoly/menu_glyphs.py`. (added 2026-10-25, item icons thread; the themes are in the Dungeons section)
   **Status:** blocked · **Size:** S · **Waiting for:** The other themes
 
+## Menus and controls (see [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25))
+- [ ] **Menu grid on the last screens**: the Online room pages and the account pages (`kingdoms_screen.gd`), the Tutorial's cards and the Versus select (it steers itself) weren't walked with a pad on screenshots yet; check them with `tools/menu_audit.gd` and fix layouts that aren't grids. (added 2026-10-25, menu grid thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+
 ## Art (see [design/art-style.md](design/art-style.md))
 - [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which of these first? Recommended: family color swaps, since they make a family read as a family in Versus.
+- [ ] **Weapon tier art overhaul, stage 3**: every tier of an archetype's weapons gets its own silhouette and theme, matching its armor tier (Ranger, Gladiator, Wizard, Cleric, Monk and Scholar built 2026-10-25; to do: Crusader, Druid, Assassin, and a polish pass on the Barbarian's). Models in `tools/lowpoly/tier_weapons.py`, then `gen_lowpoly_art.py` and `gen_item_icons.py` for the ids; compare with `python3 tools/weapon_tier_sheet.py out_dir <archetype>`. (added 2026-10-25, weapon tier art thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#gear-tiers-how-theyre-built-2026-10-25-every-archetype))
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Defenses on the fighter**: the Barrier's translucent shell that cracks as it takes damage, and gray sparks where an armored fighter is hit (the HUD part and the Staggered tick numbers are built). (added 2026-10-25, defenses on the HUD thread; design: [art-style.md](design/art-style.md#defenses))
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** are the two in-world cues wanted, or is the HUD enough? Recommended: yes, the Barrier shell first, since a Wizard's shield is invisible in the world today.
