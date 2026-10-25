@@ -73,6 +73,7 @@ var levels_gained := 0
 var chest_loot: ChestLoot
 var chest_result := {}
 var _leave_armed := 0
+var minimap: DungeonMinimap
 var _overlay := Node2D.new()
 var _font: Font
 var _title_font: Font
@@ -139,6 +140,7 @@ func build() -> void:
 	var index := sim.add_fighter(player, map.tile_to_px(map.start_tiles[0]), 2)
 	var players: Array[int] = [index]
 	runner = DungeonRunner.new(map, run.theme, sim, players)
+	minimap = DungeonMinimap.new(map)
 	runner.mode = run.mode
 	view.sim = sim
 	view.bounds = Rect2i(map.origin_px(), map.size * map.tile_size)
@@ -166,6 +168,7 @@ func _physics_process(_delta: float) -> void:
 			return
 	runner.step()
 	sim.step([bindings.sim_input(state)] as Array[SimInput])
+	minimap.explore(_player_tile())
 	_read_events()
 	view.on_step(sim.events)
 	view.center_on(sim.fighters[0].pos, CAMERA_FOLLOW)
@@ -318,9 +321,16 @@ func _on_menu_closed() -> void:
 	touch.visible = touch.wants_visible()
 
 
+## The tile the player stands on.
+func _player_tile() -> Vector2i:
+	var px := Vector2i(sim.fighters[0].pos / CombatSim.UNITS_PER_PX) - map.origin_px()
+	return Vector2i(px.x / map.tile_size, px.y / map.tile_size)
+
+
 func _draw_overlay() -> void:
 	if sim == null:
 		return
+	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE)
 	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Level %d" % [run.theme.name, run.level],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],

@@ -42,7 +42,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Co-op descents**: Online mode's gate hall shows who is gathered, but the Gatekeeper can't start the run: the dungeon needs a shared deterministic sim for the whole party. (added 2026-10-25, dungeon door thread)
   **Status:** ready · **Size:** L · **Waiting for:** nothing
   **Ask (later):** rollback like Online Versus, or host authority? Recommended: rollback, the sim is built for it.
-- [ ] **Dungeon door follow-ups**: a minimap, a dungeon track of music, the Gatekeeper's lines, a "leave the staging area" count shown over the hall, and gold paid per player in a party (a solo clear banks the whole pool into the account today). (added 2026-10-25, dungeon door thread)
+- [ ] **Dungeon door follow-ups**: a dungeon track of music, a "leave the staging area" count shown over the hall, and gold paid per player in a party (a solo clear banks the whole pool into the account today; needs co-op descents). Built 2026-10-25: the minimap (`DungeonMinimap`, fog of the tiles the player has been near, the chest and gates once seen) and the Gatekeeper's lines (`DungeonTheme.gatekeeper_lines`, one per level). (added 2026-10-25, dungeon door thread)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **The other themes** (caves, flooded ruins, frozen keep): each needs its own race. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** More races
@@ -52,7 +52,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** blocked · **Size:** M · **Waiting for:** The end chest in a playable dungeon
 - [ ] **Boss follow-ups**: a bomb that can be hit back, bosses in Online co-op descents, a boss-dressing mode in `tools/art_shots.gd`, and tuning the six bosses after play. (added 2026-10-25, goblin bosses thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
-- [ ] **Floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
+- [ ] **Floor traps' damage**, a **daily seed** (the minimap was built 2026-10-25). (added 2026-10-25)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 
 ## Loot and chests (see [design/loot-drops.md](design/loot-drops.md))

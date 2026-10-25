@@ -1,0 +1,63 @@
+class_name DungeonMinimap
+extends RefCounted
+## The dungeon's minimap: every floor tile the player has been near, a dot for
+## the player, the gates and the end chest once seen. Engine-facing only (it
+## reads the sim and draws); the map itself is DungeonMap.
+
+## Tiles around the player that count as seen.
+const SEE_RADIUS := 6
+## The box the map is scaled into (pixels).
+const BOX := Vector2(240, 150)
+
+var map: DungeonMap
+var _seen := PackedByteArray()
+
+
+func _init(dungeon: DungeonMap) -> void:
+	map = dungeon
+	_seen.resize(map.size.x * map.size.y)
+
+
+## Marks the tiles around `tile` as seen.
+func explore(tile: Vector2i) -> void:
+	for y in range(tile.y - SEE_RADIUS, tile.y + SEE_RADIUS + 1):
+		for x in range(tile.x - SEE_RADIUS, tile.x + SEE_RADIUS + 1):
+			if x >= 0 and y >= 0 and x < map.size.x and y < map.size.y \
+					and Vector2i(x, y).distance_squared_to(tile) <= SEE_RADIUS * SEE_RADIUS:
+				_seen[y * map.size.x + x] = 1
+
+
+func is_seen(t: Vector2i) -> bool:
+	return t.x >= 0 and t.y >= 0 and t.x < map.size.x and t.y < map.size.y and _seen[t.y * map.size.x + t.x] == 1
+
+
+func seen_count() -> int:
+	var n := 0
+	for b in _seen:
+		n += b
+	return n
+
+
+## Pixels per tile on the minimap.
+func scale_px() -> float:
+	return minf(BOX.x / map.size.x, BOX.y / map.size.y)
+
+
+## Draws the map with its top-left corner at `at`; `player` is a tile.
+func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle) -> void:
+	var k := scale_px()
+	canvas.draw_rect(Rect2(at - Vector2(4, 4), Vector2(map.size) * k + Vector2(8, 8)), Color(style.ink, 0.75))
+	for y in map.size.y:
+		for x in map.size.x:
+			var t := Vector2i(x, y)
+			if is_seen(t) and map.is_floor(t):
+				canvas.draw_rect(Rect2(at + Vector2(t) * k, Vector2(k, k)), Color(style.bone, 0.8))
+	for f in map.features:
+		if (f.kind == &"chest" or f.kind == &"gate") and is_seen(_feature_tile(f)):
+			var c := style.grace if f.kind == &"chest" else style.health
+			canvas.draw_rect(Rect2(at + Vector2(_feature_tile(f)) * k - Vector2(1, 1), Vector2(k + 2, k + 2)), c)
+	canvas.draw_circle(at + (Vector2(player) + Vector2(0.5, 0.5)) * k, maxf(k, 2.5), style.grace_pale)
+
+
+func _feature_tile(f: Dictionary) -> Vector2i:
+	return f.tile if f.has("tile") else f.rect.position

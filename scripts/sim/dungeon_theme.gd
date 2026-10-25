@@ -10,6 +10,8 @@ extends Resource
 ## The bosses of the optional boss room: one is picked per dungeon.
 @export var bosses: Array[StringName] = []
 @export var levels: Array[DungeonLevel] = []
+## What the Gatekeeper says about each level (shown on his menu), level 1 first.
+@export var gatekeeper_lines: Array[String] = []
 
 ## Pixels per tile in the sim.
 @export var tile_size := 64
@@ -91,3 +93,8 @@ func level_data(number: int) -> DungeonLevel:
 		if l.level == number:
 			return l
 	return null
+
+
+## The Gatekeeper's line for dungeon level `number`, or "".
+func gatekeeper_line(number: int) -> String:
+	return gatekeeper_lines[number - 1] if number >= 1 and number <= gatekeeper_lines.size() else ""
