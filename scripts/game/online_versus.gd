@@ -127,6 +127,7 @@ func _build_ui() -> void:
 	_backdrop.color = STYLE.void_color
 	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_backdrop)
+	MenuHints.attach(_root, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 
 	_net_label = Label.new()
 	_net_label.position = Vector2(520, 72)
@@ -236,7 +237,7 @@ func _panel(title_text: String) -> Control:
 	box.add_child(margin)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
-	column.custom_minimum_size = Vector2(420, 0)
+	column.custom_minimum_size = Vector2(520, 0)
 	margin.add_child(column)
 	var title := Label.new()
 	title.text = title_text
@@ -254,7 +255,7 @@ func _label(column: VBoxContainer, text: String) -> Label:
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(420, 0)
+	l.custom_minimum_size = Vector2(520, 0)
 	column.add_child(l)
 	return l
 
