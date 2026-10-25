@@ -122,8 +122,13 @@ const JITTER_TICKS := 4
 const MAX_QUEUE := 15
 ## Ticks of nothing from the sender after which a replica stops walking.
 const STARVE_STOP := 12
-## Ticks with no packet (10 seconds) after which a player is gone.
-const TIMEOUT_TICKS := 600
+## Ticks with no packet (30 seconds) after which a player is gone. A hidden
+## browser tab stops running the game, so it can't be much shorter.
+const TIMEOUT_TICKS := 1800
+## The host sends every guest a "~" this often (a second) so a guest alone in
+## the room, who gets no positions to hear, doesn't take the quiet for a lost
+## connection.
+const KEEPALIVE_TICKS := 60
 ## A player down a dungeon who goes silent this long is dropped: the whole
 ## party waits for their inputs, so it can't wait as long as the courtyard.
 const DESCENT_TIMEOUT_TICKS := 240
@@ -492,6 +497,9 @@ func _send_state() -> void:
 
 func _watch() -> void:
 	if is_host:
+		if _frame % KEEPALIVE_TICKS == 0:
+			for peer in _peers:
+				transport.send(peer, "ctl", "~")
 		for id in remotes.keys():
 			var r: Remote = remotes[id]
 			r.silent += 1
@@ -649,6 +657,8 @@ func _guest_gets(channel: String, text: String) -> void:
 		return
 	var parts := text.split("|", true, 5)
 	match parts[0]:
+		"~":
+			pass
 		"R":
 			server_said.emit(text.substr(2))
 		"C":
