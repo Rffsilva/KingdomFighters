@@ -950,6 +950,11 @@ TURNING_BOOKS += tier_weapons.TURNING_BOOKS
 GLOVES.update(tier_weapons.GLOVES)
 HEADS.update(tier_weapons.HEADS)
 
+# The goblin bosses' weapons (boss_weapons.py).
+import boss_weapons  # noqa: E402
+
+WEAPONS.update(boss_weapons.WEAPONS)
+
 
 def _job(name):
     import gen_lowpoly_art as G

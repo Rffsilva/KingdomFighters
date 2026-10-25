@@ -21,14 +21,20 @@ const TrainingMenu := preload("res://scripts/game/training_menu.gd")
 const RACES: Array[RaceData] = [preload("res://data/races/human.tres"), preload("res://data/races/goblin.tres"),
 	preload("res://data/races/skeleton.tres")]
 const UNITS: Array[UnitData] = [null, preload("res://data/units/grunt.tres"),
-	preload("res://data/units/champion.tres"), preload("res://data/units/elite.tres")]
+	preload("res://data/units/champion.tres"), preload("res://data/units/elite.tres"),
+	preload("res://data/units/goblin_warlord.tres"), preload("res://data/units/goblin_hexmaster.tres"),
+	preload("res://data/units/goblin_bomb_king.tres"), preload("res://data/units/hex_acolyte.tres")]
 enum DropMode { OFF, BY_UNIT, MINI_BOSS }
 const DROP_NAMES := ["Off", "By unit", "Mini-boss"]
 ## A mini-boss dummy's drops: coins, each coin's worth, and potions.
 const MINI_BOSS_COINS := 10
 const MINI_BOSS_COIN_VALUE := 8
 const MINI_BOSS_POTIONS := 2
-const UNIT_NAMES := ["Fighter", "Grunt", "Champion", "Elite"]
+const UNIT_NAMES := ["Fighter", "Grunt", "Champion", "Elite", "Boss: Warlord", "Boss: Hexmaster",
+	"Boss: Bomb King", "Hex Acolyte"]
+## A boss dummy and the soldiers it calls are on one team (the player is on
+## nobody's), so they never hurt each other.
+const BOSS_TEAM := 2
 ## Soldiers wear their unit's armor and carry their race's weapon (the first
 ## one of their unit type); the menu can hand the dummy any soldier weapon.
 const SOLDIER_WEAPONS: Array[WeaponData] = [
@@ -141,6 +147,8 @@ func reset() -> void:
 	var opponent: FighterStats = (BRIGAND if dummy_type == DummyType.FULL_AI else DUMMY).with_race(
 		RACES[dummy_race], UNITS[dummy_unit]).equipped_as_soldier()
 	opponent.level = dummy_level
+	if UNITS[dummy_unit] and UNITS[dummy_unit].category == UnitData.Category.BOSS:
+		opponent.team = BOSS_TEAM
 	if dummy_weapon > 0:
 		opponent.weapon = SOLDIER_WEAPONS[dummy_weapon - 1]
 		opponent.off_hand = null
@@ -156,6 +164,22 @@ func reset() -> void:
 	view.sim = sim
 	touch.sim = sim
 	view.clear_popups()
+
+
+## A boss dummy's call for soldiers (a `summon` event): they come in on its
+## side, around it, of the dummy's race and its level less the boss's bonus.
+func _call_reinforcements() -> void:
+	for e in sim.events:
+		if e.type != "summon":
+			continue
+		var boss := sim.fighters[e.fighter]
+		var spots := [Vector2i(0, -260), Vector2i(240, 140), Vector2i(-240, 140), Vector2i(0, 260)]
+		for k in e.count:
+			var stats := DungeonRunner.soldier_stats(boss.stats.race, e.unit, maxi(1, boss.stats.level - 3), k)
+			stats.team = BOSS_TEAM
+			stats.refill_on_ko = true
+			var at: Vector2i = boss.pos / CombatSim.UNITS_PER_PX + spots[(k + sim.tick) % spots.size()]
+			sim.add_fighter(stats, at, 0)
 
 
 func _fit_screen() -> void:
@@ -240,4 +264,5 @@ func _physics_process(_delta: float) -> void:
 		return
 	var inputs: Array[SimInput] = [bindings.sim_input(state)]
 	sim.step(inputs)
+	_call_reinforcements()
 	view.on_step(sim.events)

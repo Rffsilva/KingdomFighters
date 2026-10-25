@@ -483,6 +483,13 @@ static func _populate(map: DungeonMap, theme: DungeonTheme, lvl: DungeonLevel, l
 				var mid: Vector2i = room.rect.get_center()
 				var boss: StringName = rng.pick(theme.bosses)
 				_spawn(map, theme, i, mid, &"boss", &"enter", boss)
+				var boss_rng := DungeonRng.new(map.seed_value * 64 + map.attempt + 3000017 + i)
+				var boss_spawn: Dictionary = map.spawns.back()
+				boss_spawn["drop"] = {
+					"kind": &"gold", "coins": boss_rng.range_int(theme.boss_coins.x, theme.boss_coins.y),
+					"value": theme.coin_value_base + theme.coin_value_per_level * boss_spawn.level,
+					"potions": theme.boss_potions,
+				}
 
 
 ## The end guard in the middle, its escorts around, and the chests along the

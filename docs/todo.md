@@ -41,9 +41,14 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **The other themes** (caves, flooded ruins, frozen keep): each needs its own race. (added 2026-10-25)
   **Status:** blocked · **Size:** L · **Waiting for:** More races
-- [ ] **The goblin and skeleton bosses** (the goblins' warlord, hexmaster and bomb king, the Graveyard's bone king, lich and grave knight are all placeholder ids) and the **boss room's reward**. (added 2026-10-25)
+- [x] **The goblin bosses** (built 2026-10-25: Warlord, Hexmaster and Bomb King, see [design/bosses.md](design/bosses.md)).
+- [ ] **The Graveyard's bosses** (the bone king, lich and grave knight are placeholder ids drawn as a stand-in). (added 2026-10-25, goblin bosses thread)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** each boss is "built on its own" ([design/races.md](design/races.md)): what does each of the three do (size, attacks, a signature mechanic)? Recommended: start with one, the Warlord, and design it with the user.
+  **Ask:** what does each of the three do (size, attacks, a signature mechanic)? The boss kit (phases, summons, ward, bombs, telegraphs) is built and slow, telegraphed and heavy hitting is the rule. Recommended: the Bone King first (a huge skeleton that rises again when broken, a Rattling Bones phase of his own), designed with the user like the goblins.
+- [ ] **The boss room's reward** (the end chest, a boss-only drop such as a Legendary). (added 2026-10-25)
+  **Status:** blocked · **Size:** M · **Waiting for:** The end chest in a playable dungeon
+- [ ] **Boss follow-ups**: a bomb that can be hit back, bosses in Online co-op descents, a boss-dressing mode in `tools/art_shots.gd`, and tuning the three bosses after play. (added 2026-10-25, goblin bosses thread)
+  **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
 - [ ] **Floor traps' damage**, **minimap drawing**, a **daily seed**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** Playing a dungeon, the rest
 
@@ -91,9 +96,9 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** which of these, if any, do you want? Recommended: Increase Barrier refill only (Bulwark already Increases the Barrier itself, so Add Barrier would mostly repeat it).
 
 ## Races and enemies (see [design/races.md](design/races.md))
-- [ ] **Fighters and Bosses** of a race (data hooks only). (added 2026-10-25)
+- [ ] **Fighters** of a race (data hook only; the Bosses are built, see design/bosses.md). (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** what separates a Fighter (normal gear and Skills, the unit type between a Elite and a player?) from a Boss in numbers and rules? Recommended: a Fighter is built from a character sheet at a level; a Boss is its own definition.
+  **Ask:** what is a Fighter (normal gear and Skills, the unit type between an Elite and a player?) in numbers and rules? Recommended: a Fighter is built from a character sheet at a level.
 - [x] **The Skeletons** (built 2026-10-25): stat chart, bone body, the Rattling Bones passive (a pile of bones that gets up after 5 seconds unless a hit breaks it), soldier weapons, voice. See [design/races.md](design/races.md#skeletons).
 - [ ] **More races**: one for each remaining theme (caves, flooded ruins, frozen keep), each with its look, stat chart (the budget tool checks it), passive, voice and soldier weapons. (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer

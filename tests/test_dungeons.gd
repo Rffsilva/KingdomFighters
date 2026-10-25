@@ -353,15 +353,19 @@ func _test_gold() -> void:
 		for m in _maps(level):
 			var minis := _mini_rooms(m)
 			var drops := m.spawns.filter(func(s): return s.has("drop"))
-			_check(drops.size() == minis.size(), "only the mini-bosses drop gold")
+			_check(drops.size() == minis.size() + (1 if m.boss_room >= 0 else 0),
+				"only the mini-bosses and the boss drop gold")
 			for d in drops:
-				_check(m.rooms[d.room].kind == &"mini_boss" and d.rank == THEME.level_data(level).mini_boss_rank,
-					"the gold comes from the mini-boss itself")
-				_check(d.drop.kind == &"gold" and d.drop.coins >= THEME.mini_boss_coins.x
-					and d.drop.coins <= THEME.mini_boss_coins.y, "a drop has a few coins")
+				var from_boss: bool = d.rank == &"boss"
+				_check(from_boss if m.rooms[d.room].kind == &"boss" else (m.rooms[d.room].kind == &"mini_boss"
+					and d.rank == THEME.level_data(level).mini_boss_rank),
+					"the gold comes from the mini-boss or the boss itself")
+				var coins: Vector2i = THEME.boss_coins if from_boss else THEME.mini_boss_coins
+				_check(d.drop.kind == &"gold" and d.drop.coins >= coins.x and d.drop.coins <= coins.y,
+					"a drop has a few coins")
 				_check(d.drop.value == THEME.coin_value_base + THEME.coin_value_per_level * d.level,
 					"a coin is worth more from a higher level mini-boss")
-			_check((m.mini_boss_gold() > 0) == not minis.is_empty(), "levels with mini-bosses have gold, level 1 has none")
+			_check((m.mini_boss_gold() > 0) == (not minis.is_empty() or m.boss_room >= 0), "levels with mini-bosses or a boss have gold, level 1 has none")
 	# The party doesn't change the gold: it is one shared pool.
 	var solo := DungeonGenerator.generate(THEME, 4, 5, 1, 10)
 	var four := DungeonGenerator.generate(THEME, 4, 5, 4, 10)

@@ -62,6 +62,12 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		if e.kind == &"gold":
 			_add(out, &"gold_drop", e.pos, 0.9)
 		return
+	if e.type == "burst":
+		_add(out, &"strike_flames", e.pos, 1.0, 0.8)
+		return
+	if e.type == "summon":
+		_add(out, &"area_roar", sim.fighters[e.fighter].pos, 0.9, 0.75)
+		return
 	if not e.has("target"):
 		return
 	var target: FighterState = sim.fighters[e.target]
