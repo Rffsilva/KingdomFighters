@@ -29,7 +29,7 @@ The budget is **flexible** (decided 2026-10-24): the stats are not worth the sam
 
 ### Passives
 
-Each race has one **passive**, a unique ability that is flavor and sits **outside** the budget (decided 2026-10-24). The goblins' is **Slippery**: their dash (the dodge) goes 20% farther in the same frames (`RaceData.dodge_distance_percent`). Later passives can be code, like skeletons that leave bones and come back to life after 5 seconds unless the bones are destroyed.
+Each race has one **passive**, a unique ability that is flavor and sits **outside** the budget (decided 2026-10-24). The goblins' is **Slippery**: their dash (the dodge) goes 20% farther in the same frames (`RaceData.dodge_distance_percent`). The next race is the **Skeletons** (decided 2026-10-25, not built); later passives can be code, like skeletons that leave bones and come back to life after 5 seconds unless the bones are destroyed.
 
 ## Goblins
 
