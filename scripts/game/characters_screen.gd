@@ -6,8 +6,8 @@ extends Control
 ## changes their gear. A new character starts at level 1 and doesn't level
 ## up here (2026-10-24): levels are earned in the Dungeon (and later the
 ## Arena), which raises `level`, and the pages below pick each earned level
-## (`levels_to_pick`): the dungeon's end opens them (`level_up_slot`), and a
-## slot with levels waiting has a Level up button. Each level spends its stat points,
+## (`levels_to_pick`): the courtyard's Trainer opens them (`trainer_slot`, the
+## Trainer page: Level up and Reset points). Each level spends its stat points,
 ## then makes the level's Skill offers (a Special every 3 levels, a Super
 ## every 5, an Ultimate every 10: SkillOffers rolls 3, the player picks 1, or
 ## spends one of the character's rerolls for 3 others), and at level 30 the
@@ -26,7 +26,7 @@ const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
-enum Page { SLOTS, NAME, CREATOR, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
+enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
 
 ## The panel's size, and with the side panel of learned Skills.
 const BOX_SIZE := Vector2(860, 660)
@@ -37,9 +37,9 @@ const COURTYARD := "res://scenes/courtyard.tscn"
 
 ## The courtyard's character (a slot).
 static var courtyard_slot := -1
-## The slot whose earned levels the screen opens on, set by the dungeon's
-## end (-1: the Kingdom's slots as usual).
-static var level_up_slot := -1
+## The slot whose Trainer page the screen opens on, set by the courtyard's
+## Trainer (-1: the Kingdom's slots as usual). Leaving goes back to the courtyard.
+static var trainer_slot := -1
 
 ## Changes scene (to the courtyard); tests swap it to stay on this screen.
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
@@ -49,8 +49,11 @@ var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new
 var rng := RandomNumberGenerator.new()
 
 var _page := Page.SLOTS
-## Opened by the dungeon's end: once the levels are picked, back to the courtyard.
-var _from_dungeon := false
+## Opened by the courtyard's Trainer: leaving goes back to the courtyard.
+var _from_trainer := false
+## The stat page is the Trainer's Reset points: respending every point of the
+## picked levels (the draft's stats start at 0) instead of a new level's.
+var _respend := false
 var _body: VBoxContainer
 var _title: Label
 ## The slot being created, levelled up or deleted.
@@ -118,12 +121,12 @@ func _ready() -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 12)
 	scroll.add_child(_body)
-	var pick := level_up_slot
-	level_up_slot = -1
-	if pick >= 0 and pick < roster.slots.size() and roster.slots[pick] != null and roster.slots[pick].levels_to_pick() > 0:
+	var pick := trainer_slot
+	trainer_slot = -1
+	if pick >= 0 and pick < roster.slots.size() and roster.slots[pick] != null:
 		courtyard_slot = pick
-		_from_dungeon = true
-		_start_level(pick)
+		_from_trainer = true
+		_show_trainer(pick)
 	else:
 		_show_slots(courtyard_slot)
 
@@ -135,9 +138,13 @@ func _input(event: InputEvent) -> void:
 	match _page:
 		Page.SLOTS:
 			get_tree().change_scene_to_file(MAIN_MENU)
+		Page.TRAINER:
+			_leave_trainer()
 		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS:
 			# Gear changes are saved only by the Skills page's Save.
-			_show_slots(_slot)
+			_stop_level()
+		Page.STATS, Page.OFFER:
+			_stop_level()
 		_:
 			# Leaving a level halfway drops it: nothing is saved.
 			_show_slots()
@@ -147,7 +154,7 @@ func _input(event: InputEvent) -> void:
 
 func _show_slots(focus_slot := -1) -> void:
 	_start_page(Page.SLOTS, "Kingdom")
-	_text("Up to %d characters. Each starts at level 1; levels (up to %d) are earned in the Dungeon (the Arena later). Pick a character's banner to enter the Kingdom with them: their gear chest is in the courtyard." % [
+	_text("Up to %d characters. Each starts at level 1; levels (up to %d) are earned in the Dungeon (the Arena later) and picked at the Trainer in the courtyard. Pick a character's banner to enter the Kingdom with them." % [
 		CharacterRoster.SLOTS, rules.max_level])
 	var first: Button = null
 	var focus: Button = null
@@ -192,8 +199,6 @@ func _show_slots(focus_slot := -1) -> void:
 		if c == null:
 			main = _button(buttons, "Create", func(): _show_creator(slot))
 		else:
-			if c.levels_to_pick() > 0:
-				_button(buttons, "Level up (%d)" % c.levels_to_pick(), func(): _start_level(slot))
 			_button(buttons, "Rename", func(): _show_name(slot))
 			_button(buttons, "Appearance", func(): _show_creator(slot))
 			_button(buttons, "Delete", func(): _show_delete(slot))
@@ -305,9 +310,10 @@ func _show_delete(slot: int) -> void:
 ## level's stat points to spend.
 func _start_level(slot: int) -> void:
 	_slot = slot
+	_respend = false
 	var c: CharacterSheet = roster.slots[slot]
 	if c.levels_to_pick() <= 0:
-		_show_slots(slot)
+		_stop_level()
 		return
 	_draft = CharacterSheet.from_dict(c.to_dict())
 	_draft.level = c.picked() + 1
@@ -320,15 +326,84 @@ func _start_level(slot: int) -> void:
 		_after_stats()
 
 
+## The Trainer's page: where earned levels are picked (stat points, then
+## Skill offers) and stat points are taken back to be spent again. Skills are
+## never taken back.
+func _show_trainer(slot: int) -> void:
+	_slot = slot
+	_respend = false
+	var c: CharacterSheet = roster.slots[slot]
+	_start_page(Page.TRAINER, "The Trainer: %s" % c.name)
+	_text("\"Level %d, %d point%s spent. %s\"" % [c.picked(), c.spent_points(), "" if c.spent_points() == 1 else "s",
+		"%d level%s waiting for you." % [c.levels_to_pick(), "" if c.levels_to_pick() == 1 else "s"] if c.levels_to_pick() > 0
+		else "No new level waits. Earn XP in the Dungeon."])
+	_text("Level up spends a new level's stat points and picks its Skill. Reset points takes back every stat point so you can spend them again however you like (free); the Skills you have learned stay.")
+	var first: Button = null
+	if c.levels_to_pick() > 0:
+		first = _button(_body, "Level up (%d)" % c.levels_to_pick(), func(): _start_level(slot))
+	var reset := _button(_body, "Reset points", func(): _start_respend(slot))
+	reset.tooltip_text = "Take back all %d stat points and spend them again" % CharacterSheet.points_at(c.picked(), rules)
+	var leave := _button(_body, "Leave  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _leave_trainer)
+	(first if first else reset).grab_focus()
+	_draft = CharacterSheet.from_dict(c.to_dict())
+	_show_side(_draft.fighter_stats(BASE))
+
+
+## Back to the courtyard.
+func _leave_trainer() -> void:
+	# By his rack (loaded here: the courtyard script preloads this one).
+	load("res://scripts/game/courtyard.gd").arrive_at = &"trainer"
+	open_scene.call(COURTYARD)
+
+
+## Stopping a level or a respend halfway: nothing is saved; back to the
+## Trainer, or the Kingdom's slots when the screen wasn't opened by him.
+func _stop_level() -> void:
+	if _from_trainer:
+		_show_trainer(_slot)
+	else:
+		_show_slots(_slot)
+
+
+## Reset points: a working copy with every stat at 0 and all the points of
+## the levels already picked to spend. Nothing changes until it is confirmed.
+func _start_respend(slot: int) -> void:
+	_slot = slot
+	_respend = true
+	_draft = CharacterSheet.from_dict(roster.slots[slot].to_dict())
+	_draft.level = _draft.picked()
+	_draft.picked_level = -1
+	for k in _draft.stats.size():
+		_draft.stats[k] = 0
+	_added.clear()
+	_added.resize(_draft.stats.size())
+	_added.fill(0)
+	_show_stats()
+
+
+## The respent points go onto the saved character (its Skills, gear and
+## levels untouched) and are saved (and so synced with the account).
+func _finish_respend() -> void:
+	var c: CharacterSheet = roster.slots[_slot]
+	c.stats.assign(_draft.stats)
+	roster.save()
+	_respend = false
+	_show_trainer(_slot)
+
+
 func _points_left() -> int:
 	return CharacterSheet.points_at(_draft.level, rules) - _draft.spent_points()
 
 
 func _show_stats(focus_row := 0, focus_plus := true) -> void:
-	_start_page(Page.STATS, "%s: level %d" % [_draft.name, _draft.level])
+	_start_page(Page.STATS, "%s: %s" % [_draft.name, "reset points" if _respend else "level %d" % _draft.level])
 	var left := _points_left()
-	_text("Level %d. Spend %d stat point%s (%d left)." % [_draft.level, rules.stat_points_per_level,
-		"" if rules.stat_points_per_level == 1 else "s", left])
+	if _respend:
+		_text("Spend all %d stat points again (%d left). Skills you have learned stay, but one whose stats you no longer meet stays locked." % [
+			CharacterSheet.points_at(_draft.level, rules), left])
+	else:
+		_text("Level %d. Spend %d stat point%s (%d left)." % [_draft.level, rules.stat_points_per_level,
+			"" if rules.stat_points_per_level == 1 else "s", left])
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 12)
@@ -359,12 +434,13 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 	_show_side(s)
 	_text("Health %d   Mana %d   Stamina %d   Carry capacity %d" % [rules.max_health(s), rules.max_mana(s),
 		rules.max_stamina(s), rules.carry_capacity(s)])
-	var unlocks := CharacterSheet.unlocks_at(_draft.level, rules)
+	var unlocks := [] if _respend else CharacterSheet.unlocks_at(_draft.level, rules)
 	if not unlocks.is_empty():
 		_text("Then choose: %s." % ", ".join(unlocks.map(func(k): return "a " + CharacterSheet.KIND_NAMES[k])))
-	var confirm := _button(_body, "Confirm level %d" % _draft.level, _after_stats)
+	var confirm := _button(_body, "Confirm points" if _respend else "Confirm level %d" % _draft.level,
+		_finish_respend if _respend else _after_stats)
 	confirm.disabled = left > 0
-	_button(_body, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
+	_button(_body, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
 	if focus == null or focus.disabled:
 		focus = confirm if not confirm.disabled else null
 	if focus == null:
@@ -465,7 +541,7 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	var reroll := _button(_body, "Reroll  (%d of %d %s rerolls left)" % [left,
 		CharacterSheet.rerolls_for(kind, rules), kind_name], _reroll.bind(kind))
 	reroll.disabled = left <= 0
-	_button(_body, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
+	_button(_body, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
 	first.grab_focus()
 
 
@@ -530,11 +606,10 @@ func _finish_level() -> void:
 		_show_leveled()
 
 
-## The levels are all picked: back to the Kingdom's slots (or, when the
-## dungeon sent the player here, to the courtyard's gate hall).
+## The levels are all picked: back to the Trainer (or the Kingdom's slots).
 func _show_leveled() -> void:
-	if _from_dungeon:
-		open_scene.call(COURTYARD)
+	if _from_trainer:
+		_show_trainer(_slot)
 	else:
 		_show_slots(_slot)
 
@@ -622,7 +697,7 @@ func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 			focus = buttons[1] if focus_next else buttons[0]
 	var p := _draft.to_preset(CATALOG.presets, BASE)
 	var next := _button(_body, "Next: armor", _show_armor)
-	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
+	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
 	(focus if focus and not focus.disabled else next).grab_focus()
 	_show_side(p)
 
@@ -658,7 +733,7 @@ func _show_armor(focus_slot := 0, focus_next := true) -> void:
 	var next := _button(_body, "Next: Skills", _show_skills)
 	next.disabled = weight > capacity
 	_button(_body, "Back to weapons", _show_weapons)
-	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
+	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
 	(focus if focus else next).grab_focus()
 	_show_side(p)
 
@@ -704,7 +779,7 @@ func _show_skills(focus_slot := 0, focus_next := true) -> void:
 				focus = buttons[1] if focus_next else buttons[0]
 	var save := _button(_body, "Save", _confirm_gear)
 	_button(_body, "Back to armor", _show_armor)
-	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(_slot))
+	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
 	(focus if focus and not focus.disabled else save).grab_focus()
 	_show_side(p)
 
@@ -789,7 +864,7 @@ func _show_done() -> void:
 	for piece in p.armor():
 		worn.append(piece.display_name)
 	_text("Armor: " + (", ".join(worn) if not worn.is_empty() else "none"))
-	_button(_body, "Done", func(): _show_slots(_slot)).grab_focus()
+	_button(_body, "Done", _stop_level).grab_focus()
 
 
 # --- Helpers ---

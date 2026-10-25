@@ -33,6 +33,7 @@ const KingdomChest := preload("res://scripts/game/kingdom_chest.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
 const ARENA := "res://scenes/arena.tscn"
+const CHARACTERS := "res://scenes/characters.tscn"
 const HALL_PLACE := "Gate hall"
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
 ## How much of the way the camera goes to the character each tick.
@@ -182,6 +183,8 @@ static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
 			start = LAYOUT.spawn_jeweler
 		&"kingdom_chest":
 			start = LAYOUT.spawn_kingdom_chest
+		&"trainer":
+			start = LAYOUT.spawn_trainer
 		&"hall":
 			start = LAYOUT.hall_arrival
 		&"door":
@@ -319,6 +322,11 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			jeweler.open(roster, CharactersScreen.courtyard_slot)
+		&"trainer":
+			# The Trainer's pages are on the Characters screen; leaving them comes back here.
+			get_tree().paused = false
+			CharactersScreen.trainer_slot = CharactersScreen.courtyard_slot
+			get_tree().change_scene_to_file(CHARACTERS)
 		&"kingdom_chest":
 			get_tree().paused = true
 			touch.release_all()
@@ -482,6 +490,8 @@ func _spot_text(id: StringName) -> String:
 			return "Visit the Celestial Jeweler"
 		&"kingdom_chest":
 			return "Open the kingdom chest"
+		&"trainer":
+			return "Speak to the Trainer"
 		&"duel0", &"duel1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":

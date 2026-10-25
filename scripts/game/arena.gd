@@ -4,7 +4,7 @@ extends Node2D
 ## level (the character's by default), then fight a best-of-3 in the arena
 ## (the Versus rules). A win gives the XP of a Fighter-rank kill at the rival's
 ## level (XpRules, shared by nobody: a duel has one winner), no loot; a loss
-## gives nothing. Levels earned send the player to the Level up pages.
+## gives nothing. Levels earned are picked at the Trainer.
 ## Esc leaves a fight (a forfeit). Solo only for now.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -308,15 +308,11 @@ func award_xp() -> int:
 	return levels_gained
 
 
-## Out of the Arena: by the Level up pages if the duel earned levels, else
-## the courtyard.
+## Out of the Arena: back to the courtyard (levels the duel earned are
+## picked at the Trainer).
 func leave() -> void:
 	get_tree().paused = false
-	if character != null and character.levels_to_pick() > 0:
-		CharactersScreen.level_up_slot = CharactersScreen.courtyard_slot
-		open_scene.call(CHARACTERS)
-	else:
-		open_scene.call(COURTYARD)
+	open_scene.call(COURTYARD)
 
 
 ## Esc or the Menu button: in a fight, a forfeit back to the menu.
@@ -344,7 +340,7 @@ func _draw_overlay() -> void:
 		return
 	var lines := ["%s" % ("You won the duel" if outcome == "won" else "You lost the duel")]
 	if outcome == "won":
-		lines.append("Experience: +%d%s" % [xp_gained, "   Level up! %d to pick" % character.levels_to_pick() if levels_gained > 0 else ""])
+		lines.append("Experience: +%d%s" % [xp_gained, "   Level up! Visit the Trainer" if levels_gained > 0 else ""])
 	if _end_ticks > LEAVE_DELAY:
 		lines.append("Use: leave the Arena")
 	var y := 400.0

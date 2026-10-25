@@ -62,12 +62,10 @@ func _run() -> void:
 	saved.load_saved()
 	_check(saved.slots[0].level == arena.character.level and saved.slots[0].xp == arena.character.xp
 		and (arena.character.level > 5 or arena.character.xp > xp_before), "the XP is saved on the character")
-	# Leaving goes to the Level up pages when the XP earned a level, else the courtyard.
+	# Leaving goes to the courtyard (levels are picked at the Trainer).
 	arena.leave()
-	var pending: bool = saved.slots[0].levels_to_pick() > 0
-	_check(went == [Arena.CHARACTERS if pending else Arena.COURTYARD], "leaving goes %s" % ("to the Level up pages" if pending else "to the courtyard"))
+	_check(went == [Arena.COURTYARD], "leaving goes to the courtyard")
 	# A lost duel gives nothing.
-	Screen.level_up_slot = -1
 	var level_before: int = arena.character.level
 	var xp_mid: int = arena.character.xp
 	arena.show_menu()
