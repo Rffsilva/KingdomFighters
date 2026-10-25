@@ -66,7 +66,7 @@ func _test_walls() -> void:
 func _test_layout() -> void:
 	var r := PLAYER.body_radius
 	var walls := LAYOUT.walls()
-	for p in [LAYOUT.spawn, LAYOUT.spawn_chest, LAYOUT.spawn_gemsmith, LAYOUT.spawn_jeweler, LAYOUT.spawn_kingdom_chest, LAYOUT.spawn_trainer, LAYOUT.dummy_spot]:
+	for p in [LAYOUT.spawn, LAYOUT.spawn_chest, LAYOUT.spawn_gemsmith, LAYOUT.spawn_jeweler, LAYOUT.spawn_kingdom_chest, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.dummy_spot]:
 		for w in walls:
 			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
 	_check(LAYOUT.in_pen(LAYOUT.dummy_spot), "the dummy stands in the pen")
@@ -77,8 +77,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"dungeon", &"hall_stairs", &"gatekeeper", &"chest", &"gemsmith", &"jeweler", &"kingdom_chest", &"trainer", &"stands", &"duel0", &"duel1"],
-		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the gear chest, the Gemsmith, the Celestial Jeweler, the kingdom chest, the Trainer, the stands and the duel marks can be used")
+	_check(ids == [&"arena", &"dungeon", &"hall_stairs", &"gatekeeper", &"chest", &"gemsmith", &"jeweler", &"kingdom_chest", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
+		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the gear chest, the Gemsmith, the Celestial Jeweler, the kingdom chest, the Trainer, the Helper, the stands and the duel marks can be used")
 	# The gate hall: reached from the Dungeon door's stairs, walled in, with the Gatekeeper behind his lectern.
 	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door]:
 		for w in walls:
@@ -90,6 +90,9 @@ func _test_layout() -> void:
 		and LAYOUT.gatekeeper in walls, "the hall is walled and the lectern is solid")
 	_check(LAYOUT.bounds.encloses(LAYOUT.hall), "the hall is inside the castle's ground")
 	_check(LAYOUT.chest in walls and LAYOUT.keep_wall in walls, "the chest and the keep are solid")
+	_check(not (LAYOUT.helper in walls), "the Helper is not solid (the server's walls don't list him)")
+	_check(Courtyard.start_point(&"helper") == LAYOUT.spawn_helper, "back from the Helper the character stands by him")
+	_check(Courtyard.spot_at(LAYOUT.spawn_helper).get("id", &"") == &"helper", "the Helper can be used from where the character returns")
 
 
 ## Out of the pen only walking works; through the gate the fight kit does,
@@ -300,6 +303,14 @@ func _test_scene() -> void:
 	_check(yard.sim.fighters.size() == 2, "the character and the dummy")
 	yard._physics_process(1.0 / 60.0)
 	_check(not yard.in_pen and not yard.view.show_hud, "no fight HUD out of the pen")
+	var menu: Helper = yard.helper
+	menu.open()
+	var names := 0
+	for b in menu._levels.get_children():
+		names += 1
+	_check(names == TutorialCourse.LEVEL_NAMES.size(), "the Helper offers each tutorial level")
+	_check(menu._levels.get_child(0).text.begins_with("Beginner"), "the first is Beginner")
+	menu.close()
 	yard.sim.fighters[0].pos = LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX - Vector2i(80, 0) * CombatSim.UNITS_PER_PX
 	yard._physics_process(1.0 / 60.0)
 	_check(yard.in_pen and yard.view.show_hud, "the fight HUD in the pen")

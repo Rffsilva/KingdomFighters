@@ -68,6 +68,7 @@ var roster: CharacterRoster
 var chest: GearChest
 var smith: GemSmith
 var jeweler: Jeweler
+var helper: Helper
 var kingdom_chest: KingdomChest
 var gate: DungeonGate
 var menu: CourtyardMenu
@@ -132,6 +133,9 @@ func _ready() -> void:
 	kingdom_chest.account_path = account_path
 	kingdom_chest.closed.connect(_on_kingdom_chest_closed)
 	layer.add_child(kingdom_chest)
+	helper = Helper.new()
+	helper.closed.connect(_on_helper_closed)
+	layer.add_child(helper)
 	gate = DungeonGate.new()
 	gate.process_mode = Node.PROCESS_MODE_ALWAYS
 	gate.closed.connect(_on_gate_closed)
@@ -186,6 +190,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_kingdom_chest
 		&"trainer":
 			return LAYOUT.spawn_trainer
+		&"helper":
+			return LAYOUT.spawn_helper
 		&"hall":
 			return LAYOUT.hall_arrival
 		&"door":
@@ -348,6 +354,11 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			kingdom_chest.open(roster, CharactersScreen.courtyard_slot)
+		&"helper":
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			helper.open()
 
 
 func _open_gate() -> void:
@@ -385,6 +396,14 @@ func _on_smith_closed() -> void:
 
 ## Back from the Celestial Jeweler: the character wears what is left of its
 ## gear (a piece can be destroyed there).
+## Back from the Helper's menu: the character stands where it was.
+func _on_helper_closed() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
 func _on_jeweler_closed() -> void:
 	get_tree().paused = false
 	bindings.poll()
@@ -508,6 +527,8 @@ func _spot_text(id: StringName) -> String:
 			return "Open the kingdom chest"
 		&"trainer":
 			return "Speak to the Trainer"
+		&"helper":
+			return "Speak to the Helper"
 		&"duel0", &"duel1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":

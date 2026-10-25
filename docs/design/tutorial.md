@@ -21,6 +21,9 @@ The 30 lessons are split into **Beginner** (9), **Intermediate** (11) and **Adva
 - **The menu** has the three levels as buttons with their progress ("Beginner 4/9"); the picked level's lessons are listed below by chapter. **Continue** jumps to the first unfinished lesson, **Previous / Next lesson** skip around, **Reset progress** forgets every finished lesson (asks twice).
 - **Controller**: the cards' buttons take the focus (Start, or Continue on a level's card, is focused), so the D-pad or stick walks between them and Show me / Replay level, and A presses the focused one; Enter and A on Start still go through the card's own confirm.
 
+## The Helper (built 2026-10-25)
+The user asked for "an npc in the courtyard called the helper, and let players do each of the tutorials separately from this npc". The **Helper** is a small figure in a green hooded robe with an open book, standing in the open ground south of the keep (`CourtyardLayout.helper`; not solid, so the game server's walls still match until it is released). Use (light attack, Enter or A) opens his menu (`helper.gd`): Beginner, Intermediate and Advanced as buttons with their progress and what they cover. Picking one opens the Tutorial on **that level alone** (`Tutorial.only_level`): it starts on the level's first unfinished lesson (the first one when all are done), Previous / Next lesson and the lesson list stay inside the level, and the level's closing card (and the menu's last button) says **Back to the courtyard**, where the character stands by the Helper again. The progress is the same one the main menu's Tutorial saves. Online mode: the Helper says to pick Kingdom, like the Trainer.
+
 ## Lessons
 
 The table is in the order the lessons were written; the course plays them in the three levels above.

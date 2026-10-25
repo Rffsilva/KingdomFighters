@@ -229,6 +229,7 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.gemsmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith_counter})
 	out.append({"y": (layout.jeweler.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_jeweler})
 	out.append({"y": layout.jeweler.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_jeweler_counter})
+	out.append({"y": layout.helper.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_helper})
 	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
 	out.append({"y": layout.trainer.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_trainer_rack})
 	for piece in fence_pieces() + duel_fence_pieces():
@@ -728,6 +729,34 @@ func _draw_trainer(canvas: CanvasItem) -> void:
 	canvas.draw_line(feet + Vector2(20, -28), feet + Vector2(30, -26), style.wood_dark, 4.0)
 	if highlight == &"trainer":
 		canvas.draw_arc(head, 16.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The Helper: a small, friendly figure in a green hooded robe holding an open
+## book, standing on his own (nothing is solid).
+func _draw_helper(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.helper)
+	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.end.y)), 0.0, Vector2(JEWELER_SCALE, JEWELER_SCALE))
+	var feet := Vector2.ZERO
+	var robe := style.grace_dark
+	_poly(canvas, PackedVector2Array([feet + Vector2(-20, 0), feet + Vector2(-14, -56), feet + Vector2(14, -56),
+		feet + Vector2(20, 0)]), robe)
+	canvas.draw_line(feet + Vector2(-19, -22), feet + Vector2(19, -22), style.wood_dark, 4.0)
+	var head := feet + Vector2(0, -68)
+	canvas.draw_circle(head, 11.0, style.bone.darkened(0.1))
+	canvas.draw_arc(head, 11.0, 0.0, TAU, 20, style.ink, OUTLINE)
+	# The hood over the head.
+	canvas.draw_arc(head, 13.0, PI, TAU, 16, robe, 6.0)
+	canvas.draw_circle(head + Vector2(-4, 1), 1.6, style.ink)
+	canvas.draw_circle(head + Vector2(4, 1), 1.6, style.ink)
+	canvas.draw_arc(head + Vector2(0, 3), 5.0, 0.2, PI - 0.2, 8, style.ink, 1.5)
+	# The open book in his hands.
+	var book := feet + Vector2(0, -38)
+	_poly(canvas, PackedVector2Array([book + Vector2(-16, 0), book + Vector2(0, -5), book + Vector2(16, 0),
+		book + Vector2(16, 12), book + Vector2(0, 7), book + Vector2(-16, 12)]), style.bone)
+	canvas.draw_line(book + Vector2(0, -5), book + Vector2(0, 7), style.wood_dark, 2.0)
+	if highlight == &"helper":
+		canvas.draw_arc(head, 17.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

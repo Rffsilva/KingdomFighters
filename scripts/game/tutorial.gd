@@ -22,6 +22,12 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 const CARD_ICON := 56
 const CARD_ICON_GAP := 10
 const SAVE_PATH := "user://tutorial.cfg"
+const COURTYARD := "res://scenes/courtyard.tscn"
+
+## The one level to play (a LessonData.Level), or -1 for all three in order.
+## The courtyard's Helper sets it to teach one level on its own; it is used
+## once, when the scene opens. A single level ends back in the courtyard.
+static var only_level := -1
 
 ## Ticks on a step before its demo plays by itself (once per step).
 const AUTO_DEMO_TICKS := 1200
@@ -57,6 +63,8 @@ var view: ArenaView
 var touch: TouchControls
 var menu: TutorialMenu
 var lesson_index := 0
+## The level being played alone (see only_level), or -1.
+var level_only := -1
 var step_index := 0
 var phase := Phase.PLAY
 var device := Device.KEYBOARD
@@ -116,6 +124,8 @@ func _ready() -> void:
 	menu = TutorialMenu.new()
 	menu.tutorial = self
 	add_child(menu)
+	level_only = only_level
+	only_level = -1
 	_load_progress()
 	start_lesson(first_unfinished())
 
@@ -130,6 +140,8 @@ func lesson() -> LessonData:
 
 func start_lesson(index: int) -> void:
 	lesson_index = clampi(index, 0, COURSE.lessons.size() - 1)
+	if level_only >= 0:
+		lesson_index = clampi(lesson_index, COURSE.first_of(level_only), COURSE.last_of(level_only))
 	start_step(0)
 
 
@@ -274,10 +286,21 @@ func _after_cheer() -> void:
 		start_lesson(lesson_index + 1)
 
 
+## Back to where the tutorial was opened from: the courtyard after a level
+## taught by the Helper, else the main menu.
+func leave() -> void:
+	get_tree().paused = false
+	if level_only >= 0:
+		load("res://scripts/game/courtyard.gd").arrive_at = &"helper"
+	get_tree().change_scene_to_file(COURTYARD if level_only >= 0 else MAIN_MENU)
+
+
 ## Leaves the level's closing card: the next level's first lesson, or the
 ## main menu after the last one.
 func _continue_after_level() -> void:
-	if lesson_index + 1 < COURSE.lessons.size():
+	if level_only >= 0:
+		leave()
+	elif lesson_index + 1 < COURSE.lessons.size():
 		start_lesson(lesson_index + 1)
 	else:
 		get_tree().change_scene_to_file(MAIN_MENU)
@@ -564,7 +587,7 @@ func _fill_level_end(l: LessonData) -> void:
 			STYLE.grace_pale.to_html(false), TutorialCourse.LEVEL_NEXT[l.level]]
 	_card_show_me.visible = true
 	_card_show_me.text = "Replay level  (%s)" % button_text("reset") if device != Device.TOUCH else "Replay level"
-	var go := "Main menu" if last else "Continue"
+	var go := "Back to the courtyard" if level_only >= 0 else ("Main menu" if last else "Continue")
 	_card_start.text = "%s  (%s)" % [go, confirm_text()] if device != Device.TOUCH else go
 
 
@@ -697,18 +720,41 @@ func reset_progress() -> void:
 
 
 func first_unfinished() -> int:
-	for k in COURSE.lessons.size():
+	var pool: Array[int] = COURSE.indices_of(level_only) if level_only >= 0 else []
+	if pool.is_empty():
+		for k in COURSE.lessons.size():
+			pool.append(k)
+	for k in pool:
 		if not is_completed(k):
 			return k
-	return 0
+	return pool[0]
 
 
 func _load_progress() -> void:
+	completed = read_completed()
+
+
+## The finished lessons' names saved on this device (the courtyard's Helper
+## shows them too).
+static func read_completed() -> Dictionary:
+	var out := {}
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
-		return
+		return out
 	for key in cfg.get_value("tutorial", "completed", []):
-		completed[_strip_number(key)] = true
+		out[_strip_number(key)] = true
+	return out
+
+
+## (finished, total) lessons of a level from the saved progress.
+static func saved_level_progress(level: int) -> Vector2i:
+	var done := read_completed()
+	var found := COURSE.indices_of(level)
+	var n := 0
+	for k in found:
+		if done.has(_lesson_key(COURSE.lessons[k])):
+			n += 1
+	return Vector2i(n, found.size())
 
 
 func _save_progress() -> void:
