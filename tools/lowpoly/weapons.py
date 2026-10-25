@@ -897,7 +897,7 @@ WEAPONS = {
     "sunward_seal": (sunward_seal, (44, 68), True),
     "penitent_lash": (penitent_lash, (12, 20), False),
     "censer_flail": (censer_flail, (12, 20), False),
-    "windreaper": (windreaper, (52, 112), False),
+    "windreaper": (windreaper, (68, 112), False),
     "litany_scroll": (litany_scroll, (34, 44), True),
     "codex_of_ages": (codex_of_ages, (44, 40), True),
     "hunting_bow": (hunting_bow, (36, 88), True),
