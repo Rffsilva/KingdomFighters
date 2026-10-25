@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
 
+[ext_resource type="Resource" path="res://data/armor/soldier/champion_helm.tres" id="2_helm"]
+[ext_resource type="Resource" path="res://data/armor/soldier/champion_gloves.tres" id="3_gloves"]
+[ext_resource type="Resource" path="res://data/armor/soldier/champion_chest.tres" id="4_chest"]
+[ext_resource type="Resource" path="res://data/armor/soldier/champion_pants.tres" id="5_pants"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"champion"
@@ -12,6 +17,10 @@ health_percent = 150
 damage_percent = 100
 speed_percent = 100
 size_percent = 115
+helm = ExtResource("2_helm")
+gloves = ExtResource("3_gloves")
+chest = ExtResource("4_chest")
+pants = ExtResource("5_pants")
 rank = 1
 allow_medium = true
 allow_heavy = true

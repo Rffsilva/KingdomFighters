@@ -2,7 +2,7 @@
 
 Races add variety to enemies, missions and dungeons (decided 2026-10-24, from the user's Races definition document). The **humans** are who the player is: the first race, **100% on every stat**, jacks of all trades and the frame of reference for every other race. For now races are **enemy only**: the player is a human. They can be unlocked later.
 
-Built so far (2026-10-24): the race data, the star chart and its budget tracker, the multipliers in the sim, the **Goblins**, the soldier unit types (**Grunt, Champion, Elite**) and a race and unit picker for the Training Room's dummy. Not built yet: Fighters and Bosses of a race (data hooks only), Civilians, more races.
+Built so far (2026-10-24): the race data, the star chart and its budget tracker, the multipliers in the sim, the **Goblins**, the soldier unit types (**Grunt, Champion, Elite**) and a race and unit picker for the Training Room's dummy. Soldiers have their own weapons and armor since 2026-10-25 (see Soldier gear). Not built yet: Fighters and Bosses of a race (data hooks only), Civilians, more races, soldier weapons for the humans.
 
 ## The race star chart
 
@@ -63,11 +63,32 @@ How a unit is held back: `UnitData` flags (`allow_medium`, `allow_heavy`, `can_b
 
 **Civilians** (blacksmiths, farmers, medics) come later. **Bosses** are a class of their own with their own sizes, abilities and definition (for example the goblin god as a huge goblin with floor-wide area attacks and rocks to hide behind); each is built on its own.
 
+### Soldier gear
+
+Soldiers have **weapons and armor of their own** (decided 2026-10-25, the user: "have a set of dedicated weapons and armors for the soldiers so they are easy to identify. Fighters will use our weapons and armor"), so a mob reads at a glance. There is no new weapon type: a soldier weapon is an ordinary `WeaponData` (3 attacks and a defense, a Melee or Ranged type, a base damage), so the sim, the AI and the weapon rules treat it like anyone's. What makes it soldier gear is a tag: `WeaponData.soldier_unit` names the unit type that carries it (`&"grunt"`, `&"champion"`, `&"elite"`; empty for a normal weapon) and `ArmorData.soldier_gear` marks armor. Soldier gear stays **out of the training catalog**, so the gear chest, Presets and level-up pools never offer it (a test checks it); drop the tag and list it in the catalog to let players have it later. **Fighters** wear and carry normal gear.
+
+- **Weapons follow the race and the rank.** A race lists its soldiers' weapons (`RaceData.soldier_weapons`); the unit type picks from them. Goblins (**Proposed** numbers, frames in `data/weapons/`):
+
+| Unit | Weapon | Hands | Type | Notes |
+|---|---|---|---|---|
+| Grunt | **Goblin Cleaver** | one | Melee | the Club's reach, a sharper chop (light 8 / 3 / 12) |
+| Grunt | **Scrap Bow** | two | Ranged | slow, weak arrows: the light is 10 / 2 / 16 for 50%, the arrow flies at 420 (a Hunting Bow's flies at 600) |
+| Champion | **Notched Cleaver** | one | Melee | the same chops from a bigger blade (base damage 14) |
+| Elite | **Warcleaver** | two | Melee | the War Hammer's shape (base damage 16) |
+
+  A Grunt only ever uses its light, so its weapons mostly need one good light; the Champion's and Elite's need a full set. The **Scrap Bow** is why a pack of Grunt archers stays fair: the light's startup is the longest a light may be (10), its arrow is slow enough to see and sidestep, its recovery is long, and it hits weakly. The mob spawner (not built yet) should keep archers to about one in three or four of a pack, and enemy arrows should stop at the first body (not checked yet).
+- **Armor follows the rank**, whatever the race (`UnitData.helm`, `gloves`, `chest`, `pants`), untyped, so the rank shows at a glance and a human Grunt and a goblin Grunt share the outfit: the **Grunt** wears rags (a rag cap, a patched vest, cloth wraps, ragged trousers: defense 5 in all, weight 5), the **Champion** scrap iron (a riveted half helm, scrap mail with one huge pauldron and a bandolier, bracers, greaves: defense 11, weight 14), the **Elite** black war plate (a closed spiked war helm with bone tusks, layered plate with spiked pauldrons and a red cape, spiked gauntlets and greaves: defense 18, weight 23). The defense is a small first pass: it takes about 9%, 18% and 26% off hits (the defense scale is 50).
+- **Art** is the same low-poly pipeline as the heroes' gear (`tools/lowpoly/armor.py` sets `grunt`, `champion`, `elite`; `tools/lowpoly/weapons.py`), on the same sprite contract, so it draws on any race's body. Soldier armor is never dyed.
+
+`FighterStats.equipped_as_soldier(variant)` gives a copy wearing a soldier's gear: the unit type's armor and the `variant`th weapon of the race for the unit type in both hands (a Grunt's cleaver, then its bow). A fighter with no unit, a unit with no armor set (Fighter) or a race with no soldier weapon (the humans, for now) keeps that part as it is. The Training Room dummy uses it, so a Goblin Grunt wears rags and carries a cleaver.
+
+![A goblin Grunt with a cleaver and with a bow, a Champion and an Elite, from five sides](../screenshots/races/soldier_gear.png)
+
 ## In the game
 
 ![The player (Barbarian), then a Human Grunt, Champion and Elite, then a Goblin Grunt, Champion and Elite](../screenshots/races/lineup.png)
 
-In the **Training Room** menu's Training tab, **Dummy race** (Human, Goblin) and **Dummy unit** (Fighter, Grunt, Champion, Elite) change the dummy, whatever its type (Standing, every 2 seconds, or the Brigand's full AI). The dummy is drawn at its size, its bar shows "Goblin Grunt" and its poise, and the Super gauge shows only on units that have one. **Dummy rank** still works for a dummy with no unit.
+In the **Training Room** menu's Training tab, **Dummy race** (Human, Goblin) and **Dummy unit** (Fighter, Grunt, Champion, Elite) change the dummy, whatever its type (Standing, every 2 seconds, or the Brigand's full AI). The dummy is drawn at its size, its bar shows "Goblin Grunt" and its poise, and the Super gauge shows only on units that have one. **Dummy weapon** hands the dummy any soldier weapon (the default is its unit's own: the Goblin Grunt's cleaver, then pick the Scrap Bow to fight an archer). **Dummy rank** still works for a dummy with no unit.
 
 In the sim a fighter's `FighterStats.race` and `unit` hold them (empty is a human Fighter); the totals come out of `FighterStats` (`size_percent()`, `damage_percent()`, `speed_percent()`...), `StatRules` (Health, Mana, Stamina, carry capacity) and `CombatSim` (damage, speed, Super gauge, reach and hitboxes).
 

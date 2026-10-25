@@ -36,6 +36,10 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"preci
 ## Below it the piece gives nothing (it's a gate only: more of the stat doesn't
 ## make it stronger).
 @export var requirement := 0
+## Soldier gear (decided 2026-10-25): worn by one unit type (UnitData's armor
+## pieces) so soldiers are easy to tell apart. Kept out of the training
+## catalog, so the gear chest, Presets and level-up pools never offer it.
+@export var soldier_gear := false
 
 @export_group("Stats")
 ## Adds to the wearer's total defense, which reduces the damage they take

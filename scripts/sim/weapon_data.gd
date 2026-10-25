@@ -22,6 +22,11 @@ extends Resource
 ## 2026-10-14, built 2026-10-16 on the Characters screen; the sim doesn't
 ## check it). 0 = none.
 @export var requirement := 0
+## Soldier gear (decided 2026-10-25): the unit type (&"grunt", &"champion",
+## &"elite") whose soldiers carry this weapon, so they are easy to tell apart.
+## Empty = a normal weapon. Soldier weapons stay out of the training catalog,
+## so the gear chest, Presets and level-up pools never offer them.
+@export var soldier_unit: StringName = &""
 
 ## The weapon's one stat scaling (decided 2026-10-16): it converts the
 ## wielder's stats into Power, which scales all its attacks and Skills (see

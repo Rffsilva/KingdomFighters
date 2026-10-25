@@ -856,6 +856,202 @@ def pilgrim_trousers(frame):
     return legs_piece(frame, per_leg, H.pelvis(SAFFRON, 1.4))
 
 
+
+# --- Soldier gear (docs/design/races.md): one look per unit type, so the rank
+# shows at a glance whatever the race. Grunts wear rags, Champions scrap iron,
+# Elites black war plate with bone. Never dyed. ---
+
+RAG = "#8a7650"
+RAG_DARK = "#5c4e34"
+RAG_PATCH = "#5f6a3c"
+ROPE_TAN = "#b09a6a"
+RUST = "#7a5238"
+RUST_DARK = "#523626"
+SCRAP = "#6e7078"
+SCRAP_DARK = "#4a4c54"
+RIVET = "#b8b2a0"
+WAR_IRON = "#34343c"
+WAR_IRON_MID = "#4a4a54"
+WAR_IRON_LIGHT = "#6a6a76"
+WAR_RED = "#7a1f24"
+
+
+def grunt_cap():
+    """A rag tied around the head, knotted at the back."""
+    m = helm_shell(1.5, hz(1.0), RAG)
+    m += ring_band(hz(0.6), hz(2.6), *H.skull_radius(hz(1.6), 2.0), RAG_DARK, n=10)
+    m += box(on_skull(40, hz(7.5), 1.8), (4.6, 1.2, 4.0), RAG_PATCH)
+    m += tube([on_skull(180, hz(2.0), 1.5), (3, -13, hz(0.5)), (6, -16, hz(-3.5))], [2.4, 2.0, 0.6], 4, RAG)
+    m += tube([on_skull(180, hz(2.0), 1.5), (-3, -13, hz(0.5)), (-5, -15, hz(-2.5))], [2.2, 1.8, 0.6], 4, RAG_DARK)
+    return m
+
+
+def grunt_vest():
+    """A patched vest held by a rope belt and a strap across the chest."""
+    m = torso(RAG, pad=1.0)
+    m += torso_band(HIP_Z + 2.5, HIP_Z + 5.0, 1.5, ROPE_TAN)
+    m += box(front(HIP_Z + 3.8, 1.8), (3.4, 1.2, 3.0), RAG_DARK)
+    m += box(front(44, 1.2, -4.5), (6.0, 1.0, 6.0), RAG_PATCH)
+    m += box(front(35, 1.2, 4.5), (5.0, 1.0, 5.0), RAG_DARK)
+    m += tube([front(52, 1.4, -9.0), front(41, 1.6, 0.0), front(32, 1.4, 8.0)], [1.4, 1.4, 1.4], 4, ROPE_TAN)
+    for side in (-1, 1):
+        m += pauldron(side, RAG_DARK, 0.8, RAG, layers=1)
+    # A ragged hem.
+    m += skirt(HIP_Z + 3.0, HIP_Z - 3.5, (9.8, 6.9), (10.6, 7.8), RAG, n=9, points=1, seed=2)
+    return m
+
+
+def grunt_wraps():
+    m = arm_sleeve(RAG)
+    m += forearm(RAG_DARK, (5.0, 4.6))
+    for z in (-11.0, -14.0):
+        m += cuff(z, 5.0, RAG, 1.6, 0.4)
+    m += fist(RAG_DARK, 0.4)
+    return m
+
+
+def grunt_trousers(frame):
+    def per_leg(side):
+        thigh = thigh_tube(side, 6.8, 5.4, RAG)
+        shin = shin_tube(side, 5.2, 4.2, RAG_DARK) + shin_tube(side, 5.1, 5.1, ROPE_TAN, z0=ANKLE_Z + 8.0,
+                                                                 z1=ANKLE_Z + 6.4)
+        foot = boot_mesh(RAG_DARK, (8.2, 11.0, 5.8))
+        return thigh, shin, foot
+    hips = H.pelvis(RAG, 1.0) + ring_band(HIP_Z + 2, HIP_Z + 4.4, 12.2, 8.5, ROPE_TAN)
+    return legs_piece(frame, per_leg, hips)
+
+
+def champion_half_helm():
+    """A scrap-iron half helm: riveted dome, a nasal bar and cheek plates."""
+    m = helm_shell(2.0, hz(0.0), RUST)
+    rx, ry = H.skull_radius(hz(0.0), 2.0)
+    m += ring_band(hz(-0.6), hz(2.2), rx + 0.5, ry + 0.5, SCRAP_DARK, n=10)
+    m += box(on_skull(0, hz(-1.5), 2.6), (1.8, 1.2, 9.0), SCRAP)
+    for side in (-1, 1):
+        m += box(on_skull(side * 82, hz(-3.0), 2.2), (2.2, 6.5, 8.0), SCRAP_DARK)
+    for k in range(-2, 3):
+        m += box(on_skull(k * 30, hz(2.0), 2.7), (1.2, 1.2, 1.2), RIVET)
+    m += tube([on_skull(0, hz(3), 2.6), (0, -1, SKULL_TOP + 3.4), on_skull(180, hz(4), 2.6)], [1.4, 1.6, 1.4], 4,
+              SCRAP)
+    return m
+
+
+def champion_mail():
+    """Scavenged mail with a scrap plate on the chest, one huge pauldron and a
+    leather bandolier."""
+    m = torso(MAIL, pad=1.2)
+    for k in range(3):
+        m += torso_band(HIP_Z + 3.0 + k * 3.6, HIP_Z + 5.6 + k * 3.6, 1.7, SCRAP_DARK if k % 2 else RUST_DARK)
+    m += box(front(46, 0.9), (13.0, 2.4, 9.0), RUST, top_scale=(0.9, 0.7))
+    m += box(front(42, 1.0), (7.0, 2.0, 4.0), SCRAP, top_scale=(1.1, 1.0))
+    for x in (-4.5, 4.5):
+        m += sphere(front(47.5, 2.3, x), (0.9, 0.9, 0.9), 4, 2, RIVET)
+    m += torso_band(HIP_Z + 1.0, HIP_Z + 3.4, 2.2, STRAP)
+    m += box(front(HIP_Z + 2.2, 2.5), (4.0, 1.4, 3.4), RIVET)
+    m += tube([front(53, 1.8, 9.0), front(42, 2.2, 0.0), front(32, 1.8, -8.0)], [1.5, 1.5, 1.5], 4, LEATHER_DARK)
+    m += pauldron(-1, SCRAP, 1.35, RUST, layers=3)
+    m += pauldron(1, LEATHER, 0.85, LEATHER_DARK, layers=1)
+    m += cone((-SHOULDER_X - 4.0, 0.4, SHOULDER_Z + 6.5), (-SHOULDER_X - 5.0, 0.4, SHOULDER_Z + 13.0), 1.8, 4, RIVET)
+    return m
+
+
+def champion_bracers():
+    m = arm_sleeve(LEATHER_DARK, (6.0, 5.2))
+    m += forearm(RUST, (5.5, 4.9))
+    m += cuff(-17.0, 5.0, SCRAP, 2.0, 0.6)
+    for z in (-12.0, -14.5):
+        m += sphere((0, 4.6, z), (1.0, 1.0, 1.0), 4, 2, RIVET)
+    m += fist(SCRAP_DARK, 0.6)
+    return m
+
+
+def champion_greaves(frame):
+    def per_leg(side):
+        thigh = thigh_tube(side, 6.9, 5.5, LEATHER_DARK)
+        x = side * HIP_X
+        knee = sphere((x, 3.0, KNEE_Z + 0.5), (4.4, 2.8, 3.6), 6, 3, SCRAP)
+        shin = shin_tube(side, 5.6, 4.6, RUST) + knee
+        shin += box((x, 3.4, KNEE_Z - 5), (5.4, 1.8, 6.6), SCRAP_DARK, top_scale=(0.8, 1.0))
+        foot = boot_mesh(SCRAP_DARK, (8.6, 11.6, 6.0), toe=SCRAP)
+        return thigh, shin, foot
+    hips = H.pelvis(LEATHER_DARK, 1.2)
+    for side in (-1, 1):
+        hips += box((side * 7.5, 4.8, HIP_Z - 1.5), (6.8, 1.8, 7.0), RUST, top_scale=(1.0, 1.0)).rot(
+            "x", 8, about=(0, 4, HIP_Z + 2))
+    return legs_piece(frame, per_leg, hips)
+
+
+def elite_warhelm():
+    """A black iron war helm closed over the face but for a slit, a spiked
+    crest and two bone tusks curving up."""
+    m = helm_shell(2.4, hz(-6.0), WAR_IRON)
+    rx, ry = H.skull_radius(hz(1.0), 2.4)
+    m += ring_band(hz(-0.2), hz(1.8), rx + 0.7, ry + 0.7, WAR_IRON_MID, n=10)
+    m += box(on_skull(0, hz(-0.8), 3.0), (11.0, 1.2, 1.6), "#0b0a0c")
+    m += box(on_skull(0, hz(-4.0), 3.0), (1.6, 1.2, 4.0), WAR_IRON_MID)
+    m += tube([on_skull(0, hz(3), 2.8), (0, -1, SKULL_TOP + 3.6), on_skull(180, hz(3), 2.8)], [1.6, 2.2, 1.6], 4,
+              WAR_IRON_MID)
+    for k in range(4):
+        z = SKULL_TOP + 2.4 - k * 0.1
+        y = -1.0 - 3.6 * (k - 1.5)
+        m += cone((0, y, z + 1.2), (0, y - 0.6, z + 6.0), 1.5, 4, WAR_IRON_LIGHT)
+    for side in (-1, 1):
+        base = on_skull(side * 90, hz(-2.0), 1.8)
+        path = [base, (base[0] + side * 4, base[1] + 1.6, base[2] - 1.5),
+                (base[0] + side * 7.5, base[1] + 3.6, base[2] + 2.5), (base[0] + side * 7.5, base[1] + 4.6, base[2] + 8)]
+        m += tube(path, [3.0, 2.6, 1.8, 0.0], 5, BONE)
+    return m
+
+
+def elite_plate():
+    """Black war plate: layered cuirass, huge spiked pauldrons, a bone skull
+    buckle and a red tabard."""
+    m = torso(WAR_IRON, pad=1.5)
+    for k in range(3):
+        m += torso_band(HIP_Z + 3.2 + k * 3.4, HIP_Z + 5.8 + k * 3.4, 2.0 - k * 0.1,
+                        WAR_IRON_MID if k % 2 else WAR_IRON)
+    m += box(front(46, 1.0), (18.0, 2.8, 9.5), WAR_IRON_MID, top_scale=(0.9, 0.6))
+    m += box(front(41, 0.9), (12.0, 2.2, 4.2), WAR_IRON, top_scale=(1.2, 1.0))
+    m += torso_band(HIP_Z + 1.0, HIP_Z + 3.7, 2.5, STRAP)
+    m += sphere(front(HIP_Z + 2.4, 3.0), (2.4, 1.6, 2.6), 5, 3, BONE)
+    m += box(front(HIP_Z - 1.5, 2.2), (7.0, 1.0, 11.0), WAR_RED)
+    for side in (-1, 1):
+        m += pauldron(side, WAR_IRON, 1.45, WAR_IRON_MID, layers=3)
+        x = side * (SHOULDER_X + 1.0)
+        m += cone((x, 0.4, SHOULDER_Z + 6.0), (x + side * 1.5, 0.4, SHOULDER_Z + 15.0), 2.4, 5, WAR_IRON_LIGHT)
+        m += cone((x + side * 5.0, 0.4, SHOULDER_Z + 3.5), (x + side * 11.0, 0.4, SHOULDER_Z + 8.0), 2.0, 5, WAR_IRON_LIGHT)
+    m += cape(WAR_RED, bottom=14.0, spread=0.8, rows=5, cols=6)
+    return m
+
+
+def elite_gauntlets():
+    m = arm_sleeve(WAR_IRON, (6.4, 5.5))
+    m += sphere((0, 1.6, -10.0), (4.8, 3.8, 3.6), 6, 3, WAR_IRON_MID)
+    m += cone((0, 4.6, -10.0), (0, 9.5, -9.6), 1.8, 4, WAR_IRON_LIGHT)
+    m += forearm(WAR_IRON, (5.8, 5.2))
+    m += cuff(-17.0, 5.2, WAR_IRON_MID, 2.4, 0.7)
+    m += fist(WAR_IRON_MID, 1.0)
+    return m
+
+
+def elite_greaves(frame):
+    def per_leg(side):
+        thigh = thigh_tube(side, 7.1, 5.8, WAR_IRON) + thigh_tube(side, 7.5, 6.3, WAR_IRON_MID, z0=HIP_Z - 3,
+                                                                    z1=HIP_Z - 8)
+        x = side * HIP_X
+        knee = sphere((x, 3.4, KNEE_Z + 0.5), (4.9, 3.2, 4.0), 6, 3, WAR_IRON_MID)
+        knee += cone((x, 6.2, KNEE_Z + 0.5), (x, 10.5, KNEE_Z + 1.0), 1.6, 4, WAR_IRON_LIGHT)
+        shin = shin_tube(side, 6.0, 4.9, WAR_IRON) + knee
+        shin += box((x, 3.8, KNEE_Z - 5), (6.4, 2.2, 7.4), WAR_IRON_MID, top_scale=(0.8, 1.0))
+        foot = boot_mesh(WAR_IRON, (9.0, 12.4, 6.4), toe=WAR_IRON_MID)
+        return thigh, shin, foot
+    hips = H.pelvis(WAR_IRON, 1.5)
+    for side in (-1, 0, 1):
+        hips += box((side * 7.8, 6.6 if side == 0 else 4.7, HIP_Z - 1.5), (7.6, 2.2, 8.4), WAR_IRON_MID).rot(
+            "x", 8, about=(0, 4, HIP_Z + 2))
+    return legs_piece(frame, per_leg, hips)
+
+
 # --- The sets: slot -> (art folder, builder) ---
 
 SETS = {
@@ -882,6 +1078,12 @@ SETS = {
                     "pants": ("shadowweave_leggings", shadowweave_leggings)},
     "runescribe": {"helm": ("runescribe_cowl", runescribe_cowl), "chest": ("runescribe_robe", runescribe_robe),
                    "gloves": ("inkbound_gloves", inkbound_gloves), "pants": ("runescribe_breeches", runescribe_breeches)},
+    "grunt": {"helm": ("grunt_cap", grunt_cap), "chest": ("grunt_vest", grunt_vest),
+              "gloves": ("grunt_wraps", grunt_wraps), "pants": ("grunt_trousers", grunt_trousers)},
+    "champion": {"helm": ("champion_half_helm", champion_half_helm), "chest": ("champion_mail", champion_mail),
+                 "gloves": ("champion_bracers", champion_bracers), "pants": ("champion_greaves", champion_greaves)},
+    "elite": {"helm": ("elite_warhelm", elite_warhelm), "chest": ("elite_plate", elite_plate),
+              "gloves": ("elite_gauntlets", elite_gauntlets), "pants": ("elite_greaves", elite_greaves)},
     "pilgrim": {"helm": ("pilgrim_headwrap", pilgrim_headwrap), "chest": ("pilgrim_wraps", pilgrim_wraps),
                 "gloves": ("prayer_bead_wraps", prayer_bead_wraps), "pants": ("pilgrim_trousers", pilgrim_trousers)},
 }
@@ -889,7 +1091,7 @@ SETS = {
 # Helms that cover the hair (the rig's hair_hidden_by): the hair isn't drawn
 # under them. Open ones (a crown, a headwrap) let it show.
 HIDE_HAIR = ["leather_cap", "brigand_chief_iron_helm", "horned_helm", "wizard_hat", "duelist_plumed_hat",
-             "dawn_mitre", "crested_galea", "templar_great_helm", "shadowweave_cowl", "runescribe_cowl"]
+             "grunt_cap", "champion_half_helm", "elite_warhelm", "dawn_mitre", "crested_galea", "templar_great_helm", "shadowweave_cowl", "runescribe_cowl"]
 
 
 # --- Dye ---

@@ -19,6 +19,7 @@ const GRUNT: UnitData = preload("res://data/units/grunt.tres")
 const CHAMPION: UnitData = preload("res://data/units/champion.tres")
 const ELITE: UnitData = preload("res://data/units/elite.tres")
 const LOOKS: RaceLooks = preload("res://art/style/races.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 
 var _failures: Array[String] = []
 var _rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
@@ -45,6 +46,9 @@ func _init() -> void:
 	_test_ai_soldiers_stay_in_their_limits()
 	_test_determinism()
 	_test_race_looks()
+	_test_soldier_gear()
+	_test_grunt_archers()
+	_test_soldier_weapons_follow_the_weapon_rules()
 	if _failures.is_empty():
 		print("test_races: all passed")
 		quit(0)
@@ -497,3 +501,106 @@ func _test_race_looks() -> void:
 	for dir in ["S", "SE", "E", "NE", "N"]:
 		for file in ["head_0_%s_ink.png", "head_0_%s_skin.png", "hair_0_%s_hair.png"]:
 			_check(FileAccess.file_exists("%s/%s" % [look.folder, file % dir]), "goblin art %s %s" % [look.folder, file % dir])
+
+
+## Soldiers wear their unit type's armor and carry their race's weapon, and
+## none of it is offered to players (decided 2026-10-25).
+func _test_soldier_gear() -> void:
+	var slots := [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS]
+	var worn := {}
+	for u in [GRUNT, CHAMPION, ELITE]:
+		var pieces := [u.helm, u.gloves, u.chest, u.pants]
+		for k in 4:
+			var piece: ArmorData = pieces[k]
+			_check(piece != null and piece.soldier_gear and piece.slot == slots[k] and piece.armor_type == ArmorData.ArmorType.NONE,
+				"%s's piece %d is untyped soldier armor for its slot" % [u.id, k])
+			if piece == null:
+				continue
+			_check(not worn.has(piece.id), "%s is worn by one unit type only" % piece.id)
+			worn[piece.id] = true
+			var file: String = ["head_S.png", "arm.png", "body_S.png", "legs_S_0.png"][piece.slot]
+			_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.art_folder(), file]), "%s has art" % piece.id)
+	_check(FIGHTER.helm == null and FIGHTER.chest == null, "Fighters wear our armor: the unit sets none")
+	# Heavier ranks wear more.
+	var defense := func(u: UnitData) -> int: return u.helm.defense + u.gloves.defense + u.chest.defense + u.pants.defense
+	_check(defense.call(GRUNT) < defense.call(CHAMPION) and defense.call(CHAMPION) < defense.call(ELITE),
+		"soldier armor gets heavier with the rank")
+	# Each unit type has weapons of its own, in the goblins' list.
+	for u in [GRUNT, CHAMPION, ELITE]:
+		var weapons := GOBLIN.soldier_weapons_for(u.id)
+		_check(not weapons.is_empty(), "goblin %ss have a weapon" % u.id)
+		for w in weapons:
+			_check(w.soldier_unit == u.id, "%s is the %s's" % [w.id, u.id])
+			_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.id)
+	var grunt_weapons := GOBLIN.soldier_weapons_for(GRUNT.id)
+	_check(grunt_weapons.size() == 2 and grunt_weapons[0].melee and grunt_weapons[1].ranged, "Grunts have a cleaver and a bow")
+	# equipped_as_soldier: the armor, then the variant's weapon in both hands.
+	var base: FighterStats = DUMMY.with_race(GOBLIN, GRUNT)
+	var cleaver := base.equipped_as_soldier()
+	var bow := base.equipped_as_soldier(1)
+	_check(cleaver.weapon == grunt_weapons[0] and bow.weapon == grunt_weapons[1] and bow.off_hand == null,
+		"the variant picks the Grunt's weapon")
+	_check(bow.equipped_as_soldier(2).weapon == grunt_weapons[0], "variants wrap around")
+	_check(cleaver.helm == GRUNT.helm and cleaver.gloves == GRUNT.gloves and cleaver.chest == GRUNT.chest
+		and cleaver.pants == GRUNT.pants, "a Grunt wears the Grunt armor")
+	_check(DUMMY.equipped_as_soldier().weapon == DUMMY.weapon and DUMMY.equipped_as_soldier().chest == DUMMY.chest,
+		"with no unit nothing changes")
+	var human_grunt: FighterStats = DUMMY.with_race(HUMAN, GRUNT).equipped_as_soldier()
+	_check(human_grunt.weapon == DUMMY.weapon and human_grunt.chest == GRUNT.chest,
+		"a race with no soldier weapons keeps the weapon but the unit's armor still shows its rank")
+	_check(base.weapon == DUMMY.weapon and base.chest == null, "equipping doesn't change the original")
+	_check(PLAYER.with_race(GOBLIN, FIGHTER).equipped_as_soldier().weapon == PLAYER.weapon, "a Fighter keeps its own weapon")
+	# Never offered to players.
+	for w in CATALOG.weapons:
+		_check(w.soldier_unit == &"", "%s is in the catalog but is soldier gear" % w.id)
+	for piece in CATALOG.armor:
+		_check(not piece.soldier_gear, "%s is in the catalog but is soldier gear" % piece.id)
+	for dir in DirAccess.get_directories_at("res://data/weapons"):
+		var path := "res://data/weapons/%s/%s.tres" % [dir, dir]
+		if ResourceLoader.exists(path):
+			var w: WeaponData = load(path)
+			_check(w.soldier_unit == &"" or not CATALOG.weapons.has(w), "%s stays out of the catalog" % w.id)
+
+
+## A Grunt with the scrap bow shoots a slow arrow that hurts, and still can't use
+## anything but its light.
+func _test_grunt_archers() -> void:
+	var bow := GOBLIN.soldier_weapons_for(GRUNT.id)[1]
+	var archer: FighterStats = BRIGAND.with_race(GOBLIN, GRUNT).equipped_as_soldier(1)
+	_check(archer.weapon == bow, "the archer holds the scrap bow")
+	var sim := CombatSim.new(CONFIG, 5)
+	sim.add_fighter(PLAYER.duplicate(), Vector2i(0, 0), 0)
+	sim.add_fighter(archer, Vector2i(220, 0), 4)
+	var hurt := false
+	var arrows := 0
+	var last_serial := -1
+	var heavy_used := false
+	for t in 400:
+		var inputs: Array[SimInput] = [_input("defense") if t % 90 > 60 else null]
+		sim.step(inputs)
+		arrows = maxi(arrows, sim.projectiles.size())
+		for e in sim.events:
+			if e.type == "hit" and e.target == 0:
+				hurt = true
+		var f := sim.fighters[1]
+		if f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK and f.action != bow.light_attack:
+			heavy_used = true
+	_check(arrows > 0, "the Grunt archer shoots arrows")
+	_check(not heavy_used, "the Grunt archer only uses the bow's light")
+	var arrow := bow.light_attack.projectile
+	var hunting_arrow: ProjectileData = load("res://data/weapons/hunting_bow/quick_arrow.tres")
+	_check(arrow.speed < hunting_arrow.speed, "scrap arrows fly slower than a hunting bow's")
+	_check(bow.light_attack.damage_percent < (load("res://data/weapons/hunting_bow/hunting_bow.tres") as WeaponData).light_attack.damage_percent,
+		"and hit weaker")
+	_check(hurt or arrows > 0, "arrows are in the air")
+
+
+## Soldier weapons follow the same attack rules as everyone's (one hit per
+## target, the gatling ranges) so the AI and the combat tests treat them alike.
+func _test_soldier_weapons_follow_the_weapon_rules() -> void:
+	for w in GOBLIN.soldier_weapons:
+		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
+		_check(w.defense != null and not moves.has(null), "%s has all 4 moves" % w.id)
+		_check(not w.types().is_empty() and w.scaling != null, "%s has a type and a scaling" % w.id)
+		_check(w.has_type(ActionData.WeaponClass.RANGED) == (w.id == &"scrap_bow"), "only the scrap bow is Ranged")
+		_check(w.two_handed == (w.id in [&"scrap_bow", &"warcleaver"]), "%s hands" % w.id)

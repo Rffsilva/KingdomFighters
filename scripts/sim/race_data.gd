@@ -35,6 +35,12 @@ const STAT_NAMES: Array[String] = ["Health", "Mana", "Endurance", "Spirit", "Dam
 ## A multiplier on carry capacity: how heavy an armor the race can carry.
 @export var carry_weight_percent := 100
 
+@export_group("Soldier gear")
+## The weapons the race's soldiers carry. Each names the unit type that
+## carries it (WeaponData.soldier_unit); a unit type with several (the Grunt's
+## cleaver and bow) takes them by variant (FighterStats.equipped_as_soldier).
+@export var soldier_weapons: Array[WeaponData] = []
+
 @export_group("Passive")
 ## The race's one unique ability. Flavor, outside the budget (decided
 ## 2026-10-24); the numbers it uses are below.
@@ -42,6 +48,15 @@ const STAT_NAMES: Array[String] = ["Health", "Mana", "Endurance", "Spirit", "Dam
 @export_multiline var passive_text := ""
 ## The dodge's distance, in percent (goblins' dash is 20% faster: 120).
 @export var dodge_distance_percent := 100
+
+
+## The soldier weapons of unit type `unit_id`, in order.
+func soldier_weapons_for(unit_id: StringName) -> Array[WeaponData]:
+	var out: Array[WeaponData] = []
+	for w in soldier_weapons:
+		if w.soldier_unit == unit_id:
+			out.append(w)
+	return out
 
 
 ## The percent of stat `key` (one of STATS).

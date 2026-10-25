@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/sim/race_data.gd" id="1_script"]
 
+[ext_resource type="Resource" path="res://data/weapons/goblin_cleaver/goblin_cleaver.tres" id="2_goblin_cleaver"]
+[ext_resource type="Resource" path="res://data/weapons/scrap_bow/scrap_bow.tres" id="3_scrap_bow"]
+[ext_resource type="Resource" path="res://data/weapons/notched_cleaver/notched_cleaver.tres" id="4_notched_cleaver"]
+[ext_resource type="Resource" path="res://data/weapons/warcleaver/warcleaver.tres" id="5_warcleaver"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="6_weapon_script"]
+
 [resource]
 script = ExtResource("1_script")
 id = &"goblin"
@@ -18,3 +24,4 @@ carry_weight_percent = 100
 passive_name = "Slippery"
 passive_text = "Their dash goes 20% faster."
 dodge_distance_percent = 120
+soldier_weapons = Array[ExtResource("6_weapon_script")]([ExtResource("2_goblin_cleaver"), ExtResource("3_scrap_bow"), ExtResource("4_notched_cleaver"), ExtResource("5_warcleaver")])

@@ -21,6 +21,14 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 ## Body size, and with it the reach of attacks.
 @export var size_percent := 100
 
+@export_group("Soldier gear")
+## The armor the unit type wears, whatever its race (soldiers only), so the
+## rank shows at a glance. Empty = whatever the fighter already wears.
+@export var helm: ArmorData
+@export var gloves: ArmorData
+@export var chest: ArmorData
+@export var pants: ArmorData
+
 @export_group("Poise")
 ## Which attack poise makes the unit flinch: Normal on a light, Champion on
 ## a medium, Elite on a heavy, Boss on an Ultimate (FighterStats.Rank).

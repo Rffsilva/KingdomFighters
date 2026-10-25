@@ -27,7 +27,7 @@ eye_tones = PackedColorArray(0.1098039, 0.08627451, 0.09411765, 1, 0.2901961, 0.
 clothes_tones = PackedColorArray(0.7960784, 0.7411765, 0.6117647, 1, 0.9098039, 0.8941176, 0.854902, 1, 0.5607843, 0.5490196, 0.5333333, 1, 0.227451, 0.2117647, 0.2196078, 1, 0.6117647, 0.1882353, 0.1882353, 1, 0.2313725, 0.3529412, 0.5490196, 1, 0.3058824, 0.4313725, 0.227451, 1, 0.4313725, 0.2901961, 0.1803922, 1, 0.3686275, 0.2352941, 0.4705882, 1, 0.7686275, 0.6039216, 0.227451, 1)
 marking_tones = PackedColorArray(0.2470588, 0.4352941, 0.6823529, 1, 0.7215686, 0.227451, 0.1803922, 1, 0.1490196, 0.1333333, 0.1647059, 1, 0.9098039, 0.8941176, 0.854902, 1, 0.2470588, 0.5411765, 0.2901961, 1, 0.8392157, 0.6588235, 0.227451, 1, 0.4784314, 0.2745098, 0.6588235, 1, 0.7215686, 0.454902, 0.1803922, 1, 0.1803922, 0.5411765, 0.5411765, 1, 0.5411765, 0.1176471, 0.1803922, 1)
 hair_tones = PackedColorArray(0.2117647, 0.1960784, 0.227451, 1, 0.2901961, 0.2039216, 0.1490196, 1, 0.4196078, 0.2901961, 0.1960784, 1, 0.5411765, 0.3529412, 0.227451, 1, 0.5568627, 0.2313725, 0.1490196, 1, 0.7098039, 0.345098, 0.172549, 1, 0.8156863, 0.654902, 0.3529412, 1, 0.7882353, 0.7254902, 0.5764706, 1, 0.5568627, 0.5411765, 0.5490196, 1, 0.9019608, 0.8862745, 0.854902, 1)
-hair_hidden_by = Array[StringName]([&"leather_cap", &"brigand_chief_iron_helm", &"horned_helm", &"wizard_hat", &"duelist_plumed_hat", &"dawn_mitre", &"crested_galea", &"templar_great_helm", &"shadowweave_cowl", &"runescribe_cowl"])
+hair_hidden_by = Array[StringName]([&"leather_cap", &"brigand_chief_iron_helm", &"horned_helm", &"wizard_hat", &"duelist_plumed_hat", &"dawn_mitre", &"crested_galea", &"templar_great_helm", &"shadowweave_cowl", &"runescribe_cowl", &"grunt_cap", &"champion_half_helm", &"elite_warhelm"])
 walk_frames = 4
 walk_frame_ticks = 5
 two_hand_grip = 15.0
@@ -55,6 +55,18 @@ attack_motions = {
 &"hunting_bow_light": "bow_shot",
 &"hunting_bow_medium": "bow_shot",
 &"hunting_bow_heavy": "bow_power",
+&"goblin_cleaver_light": "axe_hack",
+&"goblin_cleaver_medium": "axe_cleave",
+&"goblin_cleaver_heavy": "chop",
+&"notched_cleaver_light": "axe_hack",
+&"notched_cleaver_medium": "axe_cleave",
+&"notched_cleaver_heavy": "chop",
+&"warcleaver_light": "hammer_knock",
+&"warcleaver_medium": "hammer_swing",
+&"warcleaver_heavy": "hammer_crush",
+&"scrap_bow_light": "bow_shot",
+&"scrap_bow_medium": "bow_shot",
+&"scrap_bow_heavy": "bow_power",
 &"dummy_strike": "chop",
 &"fireball": "beam",
 &"lightning_dash": "dash",
@@ -834,7 +846,7 @@ dangling = {
 kick_width = 16.0
 kick_leg_color = Color(0.31, 0.27, 0.278, 1)
 kick_foot_color = Color(0.227, 0.173, 0.149, 1)
-off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve"])
+off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve", &"scrap_bow"])
 books = {
 &"codex_of_ages": {"anchor": Vector2(0.5, 0.85), "guard": Vector3(0.75, 0.3, 0.05), "both_hands": true},
 &"litany_scroll": {"anchor": Vector2(0.5, 0.19), "guard": Vector3(0.75, 0.25, 0.2)},

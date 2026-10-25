@@ -123,6 +123,25 @@ func with_race(r: RaceData, u: UnitData) -> FighterStats:
 	return copy
 
 
+## A copy wearing a soldier's gear (decided 2026-10-25): the unit type's armor
+## and, from the race's soldier weapons, the `variant`th one its unit type
+## carries (a Grunt's cleaver, then its bow). Without a unit, or a race or unit
+## with nothing set, that part stays as it is. The weapon fills both hands.
+func equipped_as_soldier(variant := 0) -> FighterStats:
+	var copy: FighterStats = duplicate()
+	if unit == null:
+		return copy
+	for slot in ["helm", "gloves", "chest", "pants"]:
+		if unit.get(slot):
+			copy.set(slot, unit.get(slot))
+	if race:
+		var options := race.soldier_weapons_for(unit.id)
+		if not options.is_empty():
+			copy.weapon = options[variant % options.size()]
+			copy.off_hand = null
+	return copy
+
+
 func health_percent() -> int:
 	return _stacked(&"health_percent", &"health_percent")
 

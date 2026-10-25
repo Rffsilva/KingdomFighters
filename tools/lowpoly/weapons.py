@@ -534,6 +534,64 @@ def round_shield():
     return m
 
 
+
+# --- Soldier weapons (docs/design/races.md): crude, chunky and easy to tell
+# from the heroes' ---
+
+RUST_IRON = "#7d6a58"
+RUST_EDGE = "#b9b2a4"
+RAG = "#8a7650"
+
+
+def goblin_cleaver():
+    """A short grip and a broad slab of rusty iron, its edge ground bright."""
+    m = shaft(1, -17, 2.2, WOOD_DARK, r1=2.6)
+    m += bands([-3, -7, -11], 2.9, RAG, 2)
+    m += blade([(-3.5, -16), (-3.5, -45), (4, -49), (12, -46), (13, -29), (9, -16)], 3.2, RUST_IRON, inset=0.3)
+    m += blade([(11.2, -29.5), (13.2, -29), (12.2, -45.6), (10.4, -45)], 3.3, RUST_EDGE, inset=0.15)
+    m += box((1.5, 0, -27), (3.0, 3.6, 3.0), BLACK)
+    return m
+
+
+def notched_cleaver():
+    """A bigger cleaver: a long notched blade and a bone pommel."""
+    m = shaft(1, -19, 2.4, WOOD_DARK, r1=2.8)
+    m += bands([-4, -8, -12, -16], 3.1, RAG, 2)
+    m += sphere((0, 0, 2), (3.4, 3.4, 3.4), 5, 3, BONE)
+    m += blade([(-4, -18), (-4, -54), (4, -60), (14, -57), (15, -34), (11, -18)], 3.4, RUST_IRON, inset=0.3)
+    m += blade([(13.2, -34.5), (15.4, -34), (14.4, -56.4), (12.4, -55.6)], 3.5, RUST_EDGE, inset=0.15)
+    for z in (-26, -35, -44):
+        m += cone((15.6, 0, z + 2.2), (11.6, 0, z), 2.0, 3, BLACK)
+    m += box((1.0, 0, -30), (3.4, 4.0, 3.4), BLACK)
+    return m
+
+
+def warcleaver():
+    """A two-handed war cleaver: a long haft, a huge black blade with a
+    bone-spiked spine."""
+    L = 100
+    m = shaft(1, -L + 36, 2.8, WOOD_DARK, r1=3.2)
+    m += bands([-6, -12, -50], 3.6, STRAP, 3)
+    m += blade([(-3, -L + 54), (-3, -L + 4), (8, -L), (21, -L + 4), (23, -L + 30), (17, -L + 54)], 4.0, STEEL_DARK,
+               inset=0.4)
+    m += blade([(21.2, -L + 30.5), (23.4, -L + 30), (22.4, -L + 4.6), (20.2, -L + 4)], 4.1, STEEL, inset=0.15)
+    for z in (-L + 46, -L + 34, -L + 22, -L + 10):
+        m += cone((-2.5, 0, z), (-9.0, 0, z + 3.0), 2.4, 4, BONE)
+    m += sphere((8, 2.2, -L + 28), (3.4, 1.4, 3.6), 5, 3, BONE)
+    return m
+
+
+def scrap_bow():
+    """A crude stave lashed from scrap: knotted wood, rag bindings and a
+    plate of rusty iron on the grip."""
+    m = _bow(76, 17, WOOD_DARK).jitter(0.7, 5)
+    for z in (24, -24):
+        m += shaft(z + 1.2, z - 1.2, 2.9, RAG, 5).move(-3.2, 0, 0)
+    m += box((7.2, 0, 0), (2.8, 4.8, 9.0), RUST_IRON)
+    m += box((7.2, 2.6, 0), (1.4, 1.0, 1.4), BLACK)
+    return m
+
+
 # --- The weapons: id -> (builder, canvas (w, h) in screen px, centered) ---
 
 WEAPONS = {
@@ -566,6 +624,10 @@ WEAPONS = {
     "hunting_bow": (hunting_bow, (36, 88), True),
     "galewing_recurve": (galewing_recurve, (40, 94), True),
     "wasp_crossbow": (wasp_crossbow, (50, 58), False),
+    "goblin_cleaver": (goblin_cleaver, (30, 60), False),
+    "notched_cleaver": (notched_cleaver, (32, 68), False),
+    "warcleaver": (warcleaver, (50, 106), False),
+    "scrap_bow": (scrap_bow, (36, 84), True),
     "round_shield": (round_shield, (66, 66), True),
 }
 
