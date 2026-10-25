@@ -46,7 +46,7 @@ Each player's own mode (see [overview.md](overview.md#death-and-difficulty)): **
 - Sounds: `gold_drop` and `gold_pickup` exist.
 
 ## Storage
-New items go to the **account-wide chest** (shared by the 3 characters), which holds **60 pieces** (decided 2026-10-25). The **kingdom chest** is where players move items to share them.
+New items go to the **account-wide chest** (shared by the 3 characters), which holds **60 pieces** (decided 2026-10-25). The **kingdom chest** is where players move items to share them: a relatively big chest in the courtyard where players throw most of what they don't want (decided 2026-10-25; size and friends' access still to settle, not built).
 - **Jewels and gems stack in a pouch**: no slots, never overflow.
 - **Overflow becomes gold, automatically.** A piece that doesn't fit is sold: **25 gold × tier × rarity** (Normal 1, Uncommon 2, Rare 4), so a tier 4 Rare is 400. The chest reveal warns before the chest is broken when fewer than 3 slots are free.
 - **Duplicates** are allowed and never merged; an unwanted piece is Salvaged for its gems or sold. There is no other bad luck protection beyond the own-archetype piece.
