@@ -98,7 +98,9 @@ func _advance() -> bool:
 				_check(_a.link.count() == 2 and _b.link.count() == 2, "both count two players")
 				_check(_gateway.players() == 2 and _gateway.rooms.size() == 1, "the server holds one room of two")
 				_check(_a.link.remotes[_b.link.my_id].sheet.name == "Bob", "Alice sees Bob's character")
-				_check(_b.link.remotes[_a.link.my_id].pos == Vector2i(5000, 6000), "a newcomer appears at the spawn")
+				# Bob may already have heard Alice walk, so only her row and start are fixed.
+				_check(_a.link.remotes[_b.link.my_id].pos == Vector2i(5000, 6000), "a newcomer appears at the spawn")
+				_check(_b.link.remotes[_a.link.my_id].pos.y == 6000 and _b.link.remotes[_a.link.my_id].pos.x >= 5000, "Alice is seen from the spawn on")
 				_next()
 		3:
 			_walk(_a, 0)
