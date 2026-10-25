@@ -28,6 +28,7 @@ func _init() -> void:
 		test_skills_of_a_category_differ_in_pitch,
 		test_defense_sounds,
 		test_music_tracks_exist,
+		test_races_have_voices,
 		test_director_plays_a_fight_once,
 		test_director_ignores_a_replayed_tick,
 	]
@@ -198,6 +199,34 @@ func test_music_tracks_exist() -> void:
 			var name := source.substr(from, source.find("\"", from) - from)
 			_check(SoundPlayer.TRACKS.has(StringName(name)), "%s asks for the unknown track %s" % [file, name])
 			at = source.find("SoundPlayer.music(&\"", from)
+
+
+## Every race has its own cry for heavy hits and deaths; lighter hits make none.
+func test_races_have_voices() -> void:
+	for path in _files("res://data/races"):
+		var race := load(path) as RaceData
+		if race == null:
+			continue
+		_check(race.id in MAP.voiced_races, "%s has a voice (add it to voiced_races and tools/audio/sfx_lib.py)" % race.id)
+		_check(_bank.has("pain_" + race.id) and _bank.has("death_" + race.id), "%s voice sounds exist" % race.id)
+	_check(MAP.pain_sound(&"goblin", ActionData.Poise.HEAVY) == &"pain_goblin", "goblins cry out on a heavy hit")
+	_check(MAP.pain_sound(&"goblin", ActionData.Poise.MEDIUM) == &"", "not on a medium hit")
+	_check(MAP.pain_sound(&"human", ActionData.Poise.SUPER) == &"pain_human", "humans on a Super")
+	_check(MAP.pain_sound(&"troll", ActionData.Poise.HEAVY) == &"pain_human", "an unvoiced race cries like a human")
+	_check(MAP.death_sound(&"goblin") == &"death_goblin", "goblin death")
+	_check(MAP.voice_pitch(100) == 1.0 and MAP.voice_pitch(130) < 1.0 and MAP.voice_pitch(80) > 1.0, "bigger is lower")
+	# The director gives the target's race the cry.
+	var race := load("res://data/races/goblin.tres") as RaceData
+	var sim := _fight()
+	sim.fighters[1].stats = sim.fighters[1].stats.with_race(race, null)
+	sim.step([SimInput.new(), SimInput.new()] as Array[SimInput])
+	var hit := {"type": "hit", "attacker": 0, "target": 1, "action": &"fists_heavy", "poise": ActionData.Poise.HEAVY, "gauge": false}
+	var seen := SoundDirector.new().cues(sim, [hit, {"type": "ko", "target": 1}] as Array[Dictionary]).map(func(c): return c.sound)
+	_check(&"pain_goblin" in seen and &"death_goblin" in seen and &"ko" in seen, "goblin cries: %s" % [seen])
+	var light := hit.duplicate()
+	light.poise = ActionData.Poise.LIGHT
+	seen = SoundDirector.new().cues(sim, [light] as Array[Dictionary]).map(func(c): return c.sound)
+	_check(not &"pain_goblin" in seen, "a light hit makes no cry: %s" % [seen])
 
 
 ## Fists against a dummy: the swing sounds once, when it comes out, and the

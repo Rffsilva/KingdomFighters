@@ -70,3 +70,7 @@ How a unit is held back: `UnitData` flags (`allow_medium`, `allow_heavy`, `can_b
 In the **Training Room** menu's Training tab, **Dummy race** (Human, Goblin) and **Dummy unit** (Fighter, Grunt, Champion, Elite) change the dummy, whatever its type (Standing, every 2 seconds, or the Brigand's full AI). The dummy is drawn at its size, its bar shows "Goblin Grunt" and its poise, and the Super gauge shows only on units that have one. **Dummy rank** still works for a dummy with no unit.
 
 In the sim a fighter's `FighterStats.race` and `unit` hold them (empty is a human Fighter); the totals come out of `FighterStats` (`size_percent()`, `damage_percent()`, `speed_percent()`...), `StatRules` (Health, Mana, Stamina, carry capacity) and `CombatSim` (damage, speed, Super gauge, reach and hitboxes).
+
+## Voices
+
+Each race has a cry for heavy hits and a death cry (`pain_<race>`, `death_<race>`, see [audio.md](audio.md)): humans grunt low and breathy, goblins screech high with a fast wobble; a bigger body (Champion, Elite) plays its voice lower. A new race needs its voice in `tools/audio/sfx_lib.py` and in `voiced_races` (`data/audio/sound_map.tres`); `tests/test_sound.gd` fails until it has one.
