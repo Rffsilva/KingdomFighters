@@ -119,6 +119,8 @@ class Player:
 	var refusals: Array[String] = []
 	var lefts: Array[Vector2i] = []
 	var script_ticks := 0
+	## Why the connection ended, "" while it holds.
+	var ended := ""
 
 
 func _init() -> void:
@@ -127,6 +129,7 @@ func _init() -> void:
 		test_refusals,
 		test_a_latecomer_is_told_who_is_down,
 		test_a_dedicated_host_starts_descents,
+		test_a_lone_guest_on_the_server_is_not_lost,
 		test_the_party_plays_one_game_through_the_room,
 		test_a_player_who_leaves_or_drops_is_dropped_from_the_game,
 		test_a_silent_player_is_dropped_sooner_in_a_descent,
@@ -200,6 +203,7 @@ func _host(p: Player) -> void:
 func _join(p: Player) -> void:
 	p.transport.connected.connect(func():
 		p.link = WorldLink.new(p.transport, false, p.sheet, _rules())
+		p.link.ended.connect(func(reason): p.ended = reason)
 		_wire(p))
 	p.transport.join("ROOM3")
 
@@ -303,6 +307,24 @@ func test_a_latecomer_is_told_who_is_down() -> void:
 	_tick(net, players, 8, standing)
 	_check(late.link.is_delving(0) and late.link.is_delving(1) and not late.link.is_delving(late.link.my_id),
 		"someone who comes in later is told who is down")
+
+
+func test_a_lone_guest_on_the_server_is_not_lost() -> void:
+	# Nobody else is in the room, so no positions come: the server's keep-alive does.
+	var net := Net.new()
+	var server := Loop.new(net, "server")
+	var room := WorldLink.new(server, true, null, _rules())
+	server.net.rooms["ROOM3"] = server
+	server.open = true
+	var g := _player(net, "Alone")
+	_join(g)
+	var standing := {g: _hall_spot(0)}
+	for n in WorldLink.TIMEOUT_TICKS + 60:
+		net.tick += 1
+		room.poll()
+		room.tick_room()
+		_tick(net, [g], 1, standing)
+	_check(g.ended == "", "a guest alone with the server is not lost: %s" % g.ended)
 
 
 func test_a_dedicated_host_starts_descents() -> void:
