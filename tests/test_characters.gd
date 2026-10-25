@@ -478,31 +478,148 @@ func _test_rerolls(screen) -> void:
 	screen.roster.save()
 
 
+## The character creator (reworked 2026-10-25): the steps, what each shows,
+## the always-visible Turn control and the zoom on the face.
+func _test_creator() -> void:
+	var rules := StatRules.new()
+	var creator := CharacterCreator.new()
+	root.add_child(creator)
+	var made: Array = []
+	var cancelled := [false]
+	creator.finished.connect(func(a: ArchetypeData, look: Appearance, given: String): made.append([a, look, given]))
+	creator.cancelled.connect(func(): cancelled[0] = true)
+	creator.begin(null, "Fighter 1", rules)
+	_check(creator.steps == CharacterCreator.NEW_STEPS and creator.step == CharacterCreator.Step.ARCHETYPE,
+		"a new character: archetype first, then face, hair, outfit and name")
+	_check(creator.archetype == Screen.ARCHETYPES.archetypes[0], "an archetype is picked from the start")
+	_check(creator.view_target == 0.0, "the archetype step shows the whole body")
+	# Every step has the Turn control under the model, and turns it.
+	for s in CharacterCreator.NEW_STEPS:
+		creator.go_to(s)
+		var turn_buttons := creator._stage.find_children("*", "Button", true, false)
+		_check(turn_buttons.size() == 2 and creator._preview.get_index() < creator._stage.get_child_count() - 1,
+			"step %d: Turn under the model" % s)
+		_check(creator._stage.get_child(creator._stage.get_child_count() - 1).find_children("*", "Button", true, false).size() == 2,
+			"step %d: the Turn control is the last thing of the stage" % s)
+	var before := creator.facing
+	creator.turn(1)
+	_check(creator.facing == posmod(before - 1, 8), "Turn changes the facing")
+	creator.turn(-1)
+	_check(creator.facing == before, "and turns back")
+	# The faces steps zoom on the face, the rest show the whole body.
+	creator.go_to(CharacterCreator.Step.FACE)
+	_check(creator.view_target == 1.0, "the face step is zoomed on the face")
+	creator.go_to(CharacterCreator.Step.HAIR)
+	_check(creator.view_target == 1.0, "so is the hair step")
+	creator.go_to(CharacterCreator.Step.OUTFIT)
+	_check(creator.view_target == 0.0, "the outfit step shows the whole body")
+	_check(creator._face_view(Vector2(400, 460), CharacterCreator.FACE_SHOWN, CharacterCreator.FACE_CENTER)[0]
+		> creator._body_view(Vector2(400, 460))[0], "the face view is closer than the body view")
+	# The archetype decides the gear shown.
+	var wizard: ArchetypeData = Screen.ARCHETYPES.find(&"wizard")
+	creator.choose_archetype(Screen.ARCHETYPES.archetypes[0])
+	var barbarian_chest: ArmorData = creator._gear.chest
+	creator.choose_archetype(wizard)
+	_check(creator._gear.chest == wizard.armor[ArmorData.Slot.CHEST] and creator._gear.chest != barbarian_chest,
+		"the preview wears the picked archetype's armor")
+	_check(creator._gear.weapon == wizard.weapons[0], "and holds its weapon")
+	# Face: markings take a color only for war paint and tattoos; women have no facial hair.
+	creator.go_to(CharacterCreator.Step.FACE)
+	creator.pick("markings", 1)
+	_check(not creator._rows.any(func(r): return r.part == "marking_color"), "a scar has no color row")
+	creator.pick("markings", 3)
+	_check(creator._rows.any(func(r): return r.part == "marking_color"), "war paint has one")
+	creator.go_to(CharacterCreator.Step.HAIR)
+	_check(creator._rows.any(func(r): return r.part == "facial_hair"), "men pick facial hair")
+	creator.go_to(CharacterCreator.Step.ARCHETYPE)
+	creator.pick("sex", 1)
+	creator.go_to(CharacterCreator.Step.HAIR)
+	_check(not creator._rows.any(func(r): return r.part == "facial_hair") and creator.look.facial_hair == 0,
+		"women don't")
+	_check(creator.look.sex == 1 and creator.look.hair == 0, "a new sex starts on its first hair style")
+	# Every row has one tile per choice, all reachable with a gamepad or a keyboard.
+	for s in [CharacterCreator.Step.FACE, CharacterCreator.Step.HAIR, CharacterCreator.Step.OUTFIT]:
+		creator.go_to(s)
+		for row in creator._rows:
+			var names: Array = row.names
+			_check(row.buttons.size() == names.size(), "step %d, %s: a tile per choice" % [s, row.part])
+			for b in row.buttons:
+				_check((b as Control).focus_mode == Control.FOCUS_ALL, "step %d, %s: tiles take focus" % [s, row.part])
+	# Picking a tile sets the look and marks it.
+	creator.go_to(CharacterCreator.Step.FACE)
+	creator.pick("eye_color", 4)
+	_check(creator.look.eye_color == 4 and creator._rows.filter(func(r): return r.part == "eye_color")[0].buttons[4].chosen,
+		"the picked eye color is marked")
+	creator.go_to(CharacterCreator.Step.OUTFIT)
+	creator.pick("clothes_color", 5)
+	_check(not creator._armored, "picking a clothes color shows the clothes")
+	creator.pick("armor_dye", 2)
+	_check(creator._armored, "picking a dye shows the armor")
+	# Esc and Back step back; the first step cancels.
+	creator.go_to(CharacterCreator.Step.FACE)
+	creator.back()
+	_check(creator.step == CharacterCreator.Step.ARCHETYPE and not cancelled[0], "Back goes a step back")
+	creator.back()
+	_check(cancelled[0], "Back from the first step cancels")
+	# Next walks through to Name, where it creates.
+	creator.go_to(CharacterCreator.Step.ARCHETYPE)
+	for k in 4:
+		creator.next()
+	_check(creator.step == CharacterCreator.Step.NAME and made.is_empty(), "Next reaches the name")
+	_check(creator._next_button.text == "Create", "which creates")
+	creator._name_edit.text = "  Mira "
+	creator.next()
+	_check(made.size() == 1 and made[0][0] == wizard and made[0][2] == "Mira" and made[0][1].eye_color == 4,
+		"Create hands over the archetype, look and trimmed name")
+	root.remove_child(creator)
+	creator.free()
+	# A character already made: face, hair and outfit only, in their own gear.
+	var hero := CharacterSheet.new()
+	hero.name = "Rex"
+	hero.start_as(Screen.ARCHETYPES.find(&"ranger"))
+	var editing := CharacterCreator.new()
+	root.add_child(editing)
+	var saved: Array = []
+	editing.finished.connect(func(a: ArchetypeData, look: Appearance, given: String): saved.append([a, look, given]))
+	editing.begin(hero, "", rules)
+	_check(editing.steps == CharacterCreator.EDIT_STEPS and editing.step == CharacterCreator.Step.FACE,
+		"changing a look skips the archetype and the name")
+	_check(editing._rows.any(func(r): return r.part == "sex"), "and picks the sex with the face")
+	_check(editing._gear.weapon == hero.weapons[0], "in the character's own gear")
+	editing.next()
+	editing.next()
+	_check(editing._next_button.text == "Save", "ending in Save")
+	editing.next()
+	_check(saved.size() == 1 and saved[0][0] == null and saved[0][2] == "Rex", "which hands over only the look")
+	root.remove_child(editing)
+	editing.free()
+
+
 ## Create a character in slot 1 and level it to 30, picking the first Skill
 ## of every offer.
 func _test_screen() -> void:
+	_test_creator()
 	var screen: Control = Screen.new()
 	screen.roster = CharacterRoster.new(TEST_SAVE)
 	screen.rng.seed = 3
 	root.add_child(screen)
-	screen._show_name(0)
-	screen._name_edit.text = "Bea"
-	screen._to_look()
-	_check(screen._page == Screen.Page.LOOK, "naming leads to the appearance page")
-	screen._step_look("facial_hair", 2, 5)
-	_check(screen._look.facial_hair == 2, "men pick facial hair")
-	screen._step_look("sex", 1, 2)
-	_check(screen._look.facial_hair == 0, "a woman starts with no facial hair")
-	screen._step_look("hair", 1, 5)
-	screen._step_look("skin", -1, 10)
-	screen._step_look("hair_color", -1, 10)
-	_check(screen.roster.slots[0] == null, "nothing is saved before Start")
-	var texts_look: Array = screen._body.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
-	_check("Next: archetype" in texts_look, "the look leads to the archetype")
-	screen._show_archetype(0)
-	_check(screen._page == Screen.Page.ARCHETYPE and screen.roster.slots[0] == null, "then the archetype page")
+	screen._show_creator(0)
+	var creator: CharacterCreator = screen._creator
+	_check(screen._page == Screen.Page.CREATOR and creator.step == CharacterCreator.Step.ARCHETYPE,
+		"a new character starts with the archetype")
+	creator.pick("sex", 1)
 	var crusader: ArchetypeData = Screen.ARCHETYPES.find(&"crusader")
-	screen._create(crusader)
+	creator.choose_archetype(crusader)
+	creator.go_to(CharacterCreator.Step.FACE)
+	creator.pick("skin", Appearance.DEFAULT_SKIN - 1)
+	creator.go_to(CharacterCreator.Step.HAIR)
+	creator.pick("hair", 1)
+	creator.pick("hair_color", 9)
+	_check(screen.roster.slots[0] == null, "nothing is saved before Create")
+	creator.go_to(CharacterCreator.Step.NAME)
+	creator._name_edit.text = "Bea"
+	creator.next()
+	_check(screen._creator == null and screen.roster.slots[0] != null, "Create makes the character")
 	var made: CharacterSheet = screen.roster.slots[0]
 	_check(made.archetype == &"crusader" and made.stat(&"strength") == 3 and made.stat(&"spirit") == 3
 		and made.spent_points() == CharacterSheet.points_at(1, screen.rules), "the Crusader spends level 1's 6 points")
