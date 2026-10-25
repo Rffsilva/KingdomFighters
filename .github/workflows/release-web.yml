@@ -1,0 +1,23 @@
+# A push to `live` publishes the web game: it dispatches "Deploy web build" on
+# main for that commit. The github-pages environment only accepts deployments
+# from main, so the deploy can't run from `live` itself.
+name: Release web build
+
+on:
+  push:
+    branches: [live]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch the web deploy for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy-web.yml/dispatches" \
+            -f ref=main -f "inputs[sha]=${{ github.sha }}" -f "inputs[skip_tests]=true"
