@@ -10,6 +10,6 @@ display_name = "Fortified Duelist Helm"
 slot = 0
 rarity = 0
 armor_type = 3
-requirement = 40
+requirement = 90
 glancing_percent = 8
 weight = 8

@@ -172,8 +172,8 @@ func test_scholar_preset() -> void:
 	var p := SCHOLAR
 	_check(CATALOG.presets.has(p), "the Scholar is in the Presets tab")
 	_check(p.display_name == "Scholar" and p.level == 30, "a level 30 Scholar")
-	_check(p.stat_points_spent() == 145, "145 stat points (got %d)" % p.stat_points_spent())
-	_check(p.intelligence == 60 and p.spirit == 60 and p.endurance == 25, "Int 60, Spirit 60, Endurance 25")
+	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
+	_check(p.intelligence == 75 and p.spirit == 75 and p.endurance == 30, "Int 75, Spirit 75, Endurance 30")
 	_check(p.weapon == CODEX and CODEX.two_handed and p.off_hand == null, "set 1: the two-handed Codex of Ages")
 	_check(p.weapon_2 == SCROLL and p.off_hand_2 == SCROLL, "set 2: a Litany Scroll in each hand")
 	var sim := _sim(null, null, Vector2i(400, 0))
@@ -438,8 +438,8 @@ func test_time_warp_rewinds() -> void:
 
 func test_runescribe_set_stats() -> void:
 	# Slot, requirement (Int and Spirit), Barrier, Health, Health regen, weight.
-	var expected := {"helm": [0, 10, 10, 6, 500, 1], "gloves": [1, 5, 5, 4, 250, 1],
-		"chest": [2, 30, 35, 12, 750, 5], "pants": [3, 20, 20, 8, 500, 2]}
+	var expected := {"helm": [0, 12, 10, 6, 500, 1], "gloves": [1, 6, 5, 4, 250, 1],
+		"chest": [2, 36, 35, 12, 750, 5], "pants": [3, 24, 20, 8, 500, 2]}
 	var barrier := 0
 	var health := 0
 	var regen := 0

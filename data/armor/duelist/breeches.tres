@@ -9,6 +9,6 @@ display_name = "Duelist's Breeches"
 slot = 3
 rarity = 0
 armor_type = 3
-requirement = 20
+requirement = 24
 glancing_percent = 6
 weight = 2

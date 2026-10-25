@@ -34,5 +34,5 @@ move_start = 8
 move_frames = 30
 invulnerable_from = 0
 invulnerable_frames = 8
-requires_strength = 30
-requires_precision = 30
+requires_strength = 36
+requires_precision = 36

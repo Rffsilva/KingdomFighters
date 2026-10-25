@@ -10,6 +10,6 @@ display_name = "Fortified Arcane Gloves"
 slot = 1
 rarity = 0
 armor_type = 2
-requirement = 40
+requirement = 90
 barrier = 30
 weight = 4

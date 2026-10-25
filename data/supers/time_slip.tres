@@ -25,5 +25,5 @@ no_hitbox = true
 invulnerable_from = 0
 invulnerable_frames = 10
 self_buff = ExtResource("2_self_buff")
-requires_intelligence = 50
-requires_dexterity = 20
+requires_intelligence = 60
+requires_dexterity = 24

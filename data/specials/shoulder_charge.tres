@@ -29,5 +29,5 @@ move_distance = 120
 move_start = 4
 move_frames = 12
 stop_on_contact = true
-requires_strength = 25
+requires_strength = 30
 contact_buff = ExtResource("redo_shoulder_charge_buff")

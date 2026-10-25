@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArchetypeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
+[ext_resource type="Resource" path="res://data/weapons/elderthorn_spear/elderthorn_spear.tres" id="2_elderthorn_spear"]
+[ext_resource type="Resource" path="res://data/armor/tiers/barkhide/light_helm.tres" id="3_light_helm"]
+[ext_resource type="Resource" path="res://data/armor/tiers/barkhide/light_gloves.tres" id="4_light_gloves"]
+[ext_resource type="Resource" path="res://data/armor/tiers/barkhide/light_chest.tres" id="5_light_chest"]
+[ext_resource type="Resource" path="res://data/armor/tiers/barkhide/light_pants.tres" id="6_light_pants"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"druid"
+display_name = "Druid"
+description = "Strength and Intelligence. Wild magic in bark and antler: armor and a Barrier."
+starting_stats = Array[int]([3, 3, 0, 0, 0, 0, 0])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_elderthorn_spear"), null, null, null])
+armor = Array[ExtResource("1_armor")]([ExtResource("3_light_helm"), ExtResource("4_light_gloves"), ExtResource("5_light_chest"), ExtResource("6_light_pants")])

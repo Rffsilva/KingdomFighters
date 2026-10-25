@@ -30,5 +30,5 @@ is_special = true
 mana_cost = 35
 projectile = ExtResource("2_projectile")
 own_scaling = SubResource("StatScaling_1")
-requires_strength = 25
+requires_strength = 30
 hit_status = ExtResource("redo_bleeding")

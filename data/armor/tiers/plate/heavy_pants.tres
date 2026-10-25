@@ -10,6 +10,6 @@ display_name = "Heavy Plate Pants"
 slot = 3
 rarity = 0
 armor_type = 1
-requirement = 30
+requirement = 60
 defense = 7
 weight = 8

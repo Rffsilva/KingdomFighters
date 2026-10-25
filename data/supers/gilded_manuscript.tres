@@ -29,5 +29,5 @@ is_gauge_move = true
 hit_status = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 12
-requires_intelligence = 20
-requires_spirit = 30
+requires_intelligence = 24
+requires_spirit = 36

@@ -26,5 +26,5 @@ is_gauge_move = true
 projectile = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 14
-requires_strength = 20
-requires_intelligence = 20
+requires_strength = 24
+requires_intelligence = 24

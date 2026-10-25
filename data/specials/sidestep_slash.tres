@@ -29,4 +29,4 @@ move_start = 0
 move_frames = 8
 invulnerable_from = 0
 invulnerable_frames = 20
-requires_precision = 10
+requires_precision = 12

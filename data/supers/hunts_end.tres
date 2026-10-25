@@ -32,5 +32,5 @@ move_frames = 14
 stop_on_contact = true
 invulnerable_from = 0
 invulnerable_frames = 19
-requires_precision = 65
+requires_precision = 78
 next_action = ExtResource("2_next_action")

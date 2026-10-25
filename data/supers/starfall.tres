@@ -28,5 +28,5 @@ is_gauge_move = true
 cancels_anything = true
 invulnerable_from = 0
 invulnerable_frames = 51
-requires_intelligence = 65
+requires_intelligence = 78
 hit_status = ExtResource("redo_burning")

@@ -25,5 +25,5 @@ push_frames = 12
 is_special = true
 mana_cost = 35
 hit_status = ExtResource("2_ref")
-requires_precision = 20
-requires_spirit = 25
+requires_precision = 24
+requires_spirit = 30

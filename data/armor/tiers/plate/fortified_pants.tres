@@ -10,6 +10,6 @@ display_name = "Fortified Plate Pants"
 slot = 3
 rarity = 0
 armor_type = 1
-requirement = 40
+requirement = 90
 defense = 9
 weight = 12

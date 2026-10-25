@@ -30,6 +30,6 @@ move_distance = 90
 move_start = 2
 move_frames = 8
 stop_on_contact = true
-requires_precision = 10
+requires_precision = 12
 hit_status = ExtResource("redo_bleeding")
 contact_buff = ExtResource("redo_lunge_buff")

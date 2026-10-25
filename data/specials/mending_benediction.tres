@@ -24,4 +24,4 @@ area_radius = 60
 push_distance = 35
 push_frames = 10
 is_special = true
-requires_spirit = 25
+requires_spirit = 30

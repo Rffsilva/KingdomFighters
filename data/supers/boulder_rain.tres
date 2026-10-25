@@ -33,4 +33,4 @@ own_scaling = SubResource("Sub_1")
 hit_status = ExtResource("4_ref")
 invulnerable_from = 0
 invulnerable_frames = 18
-requires_strength = 60
+requires_strength = 72

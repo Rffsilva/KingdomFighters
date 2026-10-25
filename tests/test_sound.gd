@@ -28,6 +28,7 @@ func _init() -> void:
 		test_skills_of_a_category_differ_in_pitch,
 		test_defense_sounds,
 		test_music_tracks_exist,
+		test_buses_come_from_the_layout,
 		test_races_have_voices,
 		test_director_plays_a_fight_once,
 		test_director_ignores_a_replayed_tick,
@@ -199,6 +200,16 @@ func test_music_tracks_exist() -> void:
 			var name := source.substr(from, source.find("\"", from) - from)
 			_check(SoundPlayer.TRACKS.has(StringName(name)), "%s asks for the unknown track %s" % [file, name])
 			at = source.find("SoundPlayer.music(&\"", from)
+
+
+## The Music and SFX buses are in the project's bus layout. The web build
+## plays a bus added at run time silently, so the game can't rely on making them.
+func test_buses_come_from_the_layout() -> void:
+	var layout := FileAccess.get_file_as_string("res://default_bus_layout.tres")
+	_check(layout.contains("&\"%s\"" % SoundPlayer.MUSIC_BUS), "the layout names the Music bus")
+	_check(layout.contains("&\"%s\"" % SoundPlayer.SFX_BUS), "the layout names the SFX bus")
+	_check(AudioServer.get_bus_index(SoundPlayer.MUSIC_BUS) >= 0, "the Music bus exists")
+	_check(AudioServer.get_bus_index(SoundPlayer.SFX_BUS) >= 0, "the SFX bus exists")
 
 
 ## Every race has its own cry for heavy hits and deaths; lighter hits make none.

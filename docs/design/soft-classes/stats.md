@@ -79,7 +79,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 - **Proposed** (built): +3 max Stamina and +0.3 Stamina per second per point (before diminishing returns).
 
 ## Levels and stat points
-- **Max level 30** (was 60 until 2026-10-16), each level gives **stat points (5 to start)** plus base Health, Mana, Stamina and carry capacity (see [progression.md](../progression.md)). **Proposed** (built): each level past 1 gives +22 Health, +1 Mana, +1 Stamina, +1 carry capacity and 5 stat points, so a level 30 fighter has 145 points.
+- **Max level 30** (was 60 until 2026-10-16), each level gives **6 stat points**, level 1 included (decided 2026-10-25, was 5 from level 2: 145 at 30; the archetype spends level 1's), so a level 30 fighter has **180 points**. **Proposed** (built): each level past 1 also gives +22 Health, +1 Mana, +1 Stamina and +1 carry capacity (see [progression.md](../progression.md)).
 - **Proposed** budget check: 5 points × 59 levels = 295 points. The first 20 points of any stat are worth the most, and points past 80 are worth half, so most builds spread across a combat stat or two and the secondary stats.
 - Base Health, Mana and Stamina from levels keep a fighter with 0 in a stat playable (a Strength build still has some Mana, a Wizard still has some Health).
 

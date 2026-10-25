@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArchetypeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
+[ext_resource type="Resource" path="res://data/weapons/codex_of_ages/codex_of_ages.tres" id="2_codex_of_ages"]
+[ext_resource type="Resource" path="res://data/armor/tiers/runecloth/light_helm.tres" id="3_light_helm"]
+[ext_resource type="Resource" path="res://data/armor/tiers/runecloth/light_gloves.tres" id="4_light_gloves"]
+[ext_resource type="Resource" path="res://data/armor/tiers/runecloth/light_chest.tres" id="5_light_chest"]
+[ext_resource type="Resource" path="res://data/armor/tiers/runecloth/light_pants.tres" id="6_light_pants"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"scholar"
+display_name = "Scholar"
+description = "Intelligence and Spirit. Scrolls and tomes: a Barrier and Health regeneration."
+starting_stats = Array[int]([0, 3, 0, 3, 0, 0, 0])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_codex_of_ages"), null, null, null])
+armor = Array[ExtResource("1_armor")]([ExtResource("3_light_helm"), ExtResource("4_light_gloves"), ExtResource("5_light_chest"), ExtResource("6_light_pants")])

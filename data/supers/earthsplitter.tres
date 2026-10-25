@@ -28,6 +28,6 @@ invulnerable_frames = 16
 push_distance = 15
 push_frames = 4
 projectile = ExtResource("2_projectile")
-requires_strength = 25
+requires_strength = 30
 hit_status = ExtResource("redo_bleeding")
 contact_buff = ExtResource("redo_earthsplitter_buff")

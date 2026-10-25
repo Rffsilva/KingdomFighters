@@ -9,6 +9,6 @@ display_name = "Duelist's Plumed Hat"
 slot = 0
 rarity = 0
 armor_type = 3
-requirement = 10
+requirement = 12
 glancing_percent = 5
 weight = 1

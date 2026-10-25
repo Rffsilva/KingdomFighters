@@ -28,6 +28,6 @@ is_gauge_move = true
 super_cost = 1
 invulnerable_from = 0
 invulnerable_frames = 16
-requires_spirit = 25
+requires_spirit = 30
 hit_status = ExtResource("redo_bound")
 contact_buff = ExtResource("redo_ray_of_absolution_buff")

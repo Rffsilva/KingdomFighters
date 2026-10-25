@@ -229,11 +229,11 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 	var p := ASSASSIN
 	_check(p.display_name == "Assassin", "named Assassin")
 	_check(p.level == 30, "level 30")
-	_check(p.stat_points_spent() == 145, "145 stat points (got %d)" % p.stat_points_spent())
+	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	_check(p.intelligence >= 50 and p.precision >= 45 and p.dexterity >= 30,
 		"Intelligence and Precision first, real Dexterity")
 	for stat in [p.strength, p.intelligence, p.precision, p.spirit, p.dexterity, p.endurance, p.carry_weight]:
-		_check(stat % 5 == 0, "stats in steps of 5")
+		_check(stat % 3 == 0, "stats in steps of 3")
 	_check(p.weapon == SPELLBLADE and p.off_hand == null, "set 1: the Gloamfrost Spellblade")
 	_check(p.weapon_2 == KRIS and p.off_hand_2 == KRIS, "set 2: a Rimeblood Kris in each hand")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,

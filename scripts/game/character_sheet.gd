@@ -44,6 +44,14 @@ var armor_chosen := false
 ## were learned.
 var set_skills: Array[ActionData] = []
 var skills_chosen := false
+## The archetype picked when the character was made (ArchetypeData.id): it
+## spent level 1's stat points and gave the starting gear. Empty for a
+## character made before archetypes (2026-10-25), whose gear chest still
+## holds every weapon and armor piece.
+var archetype: StringName = &""
+## The weapons and armor the character has, worn or not: the starting gear
+## (the chest starts empty). The gear chest lists only these.
+var owned: Array[Resource] = []
 
 const WEAPON_KEYS := [&"weapon", &"off_hand", &"weapon_2", &"off_hand_2"]
 const ARMOR_KEYS := [&"helm", &"gloves", &"chest", &"pants"]
@@ -61,6 +69,24 @@ func _init() -> void:
 	set_skills.resize(SET_SIZE * 2)
 
 
+## Starts the character as `a`: its starting stat points and gear, worn,
+## and nothing else owned.
+func start_as(a: ArchetypeData) -> void:
+	archetype = a.id
+	stats.assign(a.starting_stats.duplicate())
+	weapons.assign(a.weapons.duplicate())
+	armor.assign(a.armor.duplicate())
+	weapons_chosen = true
+	armor_chosen = true
+	owned = a.starting_gear()
+
+
+## Whether the gear chest lists only what the character owns (made with an
+## archetype) rather than everything (made before archetypes).
+func owns_gear() -> bool:
+	return archetype != &""
+
+
 func stat(key: StringName) -> int:
 	return stats[STAT_KEYS.find(key)]
 
@@ -72,9 +98,10 @@ func spent_points() -> int:
 	return total
 
 
-## Stat points the character has had by its level (none at level 1).
+## Stat points the character has had by its level, level 1's included (its
+## archetype's starting points).
 static func points_at(lvl: int, rules: StatRules) -> int:
-	return (clampi(lvl, 1, rules.max_level) - 1) * rules.stat_points_per_level
+	return clampi(lvl, 1, rules.max_level) * rules.stat_points_per_level
 
 
 ## The Skill offers a character gets on reaching `lvl`, in the order they
@@ -343,6 +370,8 @@ func to_dict() -> Dictionary:
 		"armor_chosen": armor_chosen,
 		"set_skills": set_skills.map(func(a: ActionData): return a.resource_path if a else ""),
 		"skills_chosen": skills_chosen,
+		"archetype": String(archetype),
+		"owned": owned.map(func(item: Resource): return item.resource_path),
 	}
 
 
@@ -378,6 +407,11 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	for k in mini(saved_skills.size(), c.set_skills.size()):
 		c.set_skills[k] = _load(str(saved_skills[k])) as ActionData
 	c.skills_chosen = bool(d.get("skills_chosen", false))
+	c.archetype = StringName(str(d.get("archetype", "")))
+	for path in d.get("owned", []):
+		var item := _load(str(path))
+		if (item is WeaponData or item is ArmorData) and item not in c.owned:
+			c.owned.append(item)
 	return c
 
 
@@ -389,6 +423,7 @@ func to_code() -> String:
 	d.erase("rerolls_used")
 	d.erase("offer_level")
 	d.erase("offers")
+	d.erase("owned")
 	return JSON.stringify(d)
 
 

@@ -27,5 +27,5 @@ mana_cost = 40
 move_distance = 140
 move_start = 2
 move_frames = 14
-requires_strength = 25
+requires_strength = 30
 hit_status = ExtResource("redo_staggered")

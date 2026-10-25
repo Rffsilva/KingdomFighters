@@ -25,5 +25,5 @@ mana_cost = 30
 push_distance = 35
 push_frames = 8
 projectile = ExtResource("2_projectile")
-requires_intelligence = 25
+requires_intelligence = 30
 hit_status = ExtResource("status_rooted")

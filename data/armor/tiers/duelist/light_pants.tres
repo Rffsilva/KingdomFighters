@@ -10,6 +10,6 @@ display_name = "Light Duelist Pants"
 slot = 3
 rarity = 0
 armor_type = 3
-requirement = 10
+requirement = 6
 glancing_percent = 6
 weight = 2

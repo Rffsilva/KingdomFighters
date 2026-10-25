@@ -27,5 +27,5 @@ move_frames = 15
 required_class = 1
 is_special = true
 mana_cost = 35
-requires_strength = 25
-requires_precision = 20
+requires_strength = 30
+requires_precision = 24

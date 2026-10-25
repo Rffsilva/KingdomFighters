@@ -23,5 +23,5 @@ hitstop = 6
 mana_cost = 30
 projectile = ExtResource("2_projectile")
 is_special = true
-requires_spirit = 45
+requires_spirit = 54
 hit_status = ExtResource("redo_rooted")

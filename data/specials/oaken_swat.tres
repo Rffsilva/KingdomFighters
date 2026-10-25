@@ -26,5 +26,5 @@ push_frames = 10
 is_special = true
 mana_cost = 35
 contact_buff = ExtResource("2_ref")
-requires_strength = 5
-requires_intelligence = 5
+requires_strength = 6
+requires_intelligence = 6

@@ -16,8 +16,9 @@ extends Resource
 ## The highest level a fighter can reach (decided 2026-10-16). Levels past
 ## it count as this one.
 @export var max_level := 30
-## Stat points gained per level past level 1.
-@export var stat_points_per_level := 5
+## Stat points gained per level, level 1 included: a new character's
+## archetype spends level 1's (decided 2026-10-25: 6 a level, 180 at 30).
+@export var stat_points_per_level := 6
 ## What each level past level 1 adds on top of the fighter's base numbers.
 @export var health_per_level := 22
 @export var mana_per_level := 1

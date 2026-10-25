@@ -30,5 +30,5 @@ contact_buff = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
 invulnerable_from = 0
 invulnerable_frames = 10
-requires_intelligence = 10
-requires_precision = 15
+requires_intelligence = 12
+requires_precision = 18
