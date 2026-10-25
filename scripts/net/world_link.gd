@@ -99,6 +99,9 @@ const MAX_QUEUE := 15
 const STARVE_STOP := 12
 ## Ticks with no packet (10 seconds) after which a player is gone.
 const TIMEOUT_TICKS := 600
+## A player down a dungeon who goes silent this long is dropped: the whole
+## party waits for their inputs, so it can't wait as long as the courtyard.
+const DESCENT_TIMEOUT_TICKS := 240
 ## Missing inputs filled in with a guess at most, past that the replica jumps.
 const MAX_GAP := 30
 ## A replica further than this (in sim units, 60 pixels) from where it should
@@ -397,7 +400,7 @@ func _watch() -> void:
 		for id in remotes.keys():
 			var r: Remote = remotes[id]
 			r.silent += 1
-			if r.silent > TIMEOUT_TICKS:
+			if r.silent > (DESCENT_TIMEOUT_TICKS if delving.has(id) else TIMEOUT_TICKS):
 				_drop(_peer_of(id))
 		for peer in _waiting.keys():
 			_waiting[peer] += 1

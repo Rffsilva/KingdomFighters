@@ -241,6 +241,11 @@ func clear_popups() -> void:
 
 
 ## Called after every sim step with that step's events.
+## Sounds of events found late (a rollback's replay), without aging anything.
+func play_late(events: Array[Dictionary]) -> void:
+	_play_sounds(events)
+
+
 func on_step(events: Array[Dictionary]) -> void:
 	_play_sounds(events)
 	for p in _popups:

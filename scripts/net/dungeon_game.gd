@@ -43,6 +43,14 @@ func step(inputs: Array[SimInput]) -> void:
 	sim.step(inputs)
 
 
+## What the last step made: the sim's events and the runner's.
+func step_events() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	out.append_array(sim.events)
+	out.append_array(runner.events)
+	return out
+
+
 # --- What the PartySession needs ---
 
 func save() -> Dictionary:
