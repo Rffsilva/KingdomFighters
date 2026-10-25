@@ -1,35 +1,33 @@
-# The game server on Fly.io (docs/design/server.md). Deployed by
-# .github/workflows/deploy-server.yml; the app is created once by hand
-# (fly apps create kingdom-fighters-server).
-app = "kingdom-fighters-server"
-# Amsterdam: EU first, more regions later.
-primary_region = "ams"
+# fly.toml app configuration file generated for kingdom-fighters-server on 2026-10-25T12:27:54Z
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'kingdom-fighters-server'
+primary_region = 'ams'
 
 [build]
-  dockerfile = "Dockerfile.server"
+  dockerfile = 'Dockerfile.server'
+
+[[mounts]]
+  source = 'kf_data'
+  destination = '/data'
 
 [http_service]
-  # Fly terminates TLS, so clients open wss:// and the server speaks ws://.
   internal_port = 8080
   force_https = true
-  # A game server stays up: players are connected all the time.
-  auto_stop_machines = "off"
+  auto_stop_machines = 'off'
   auto_start_machines = true
   min_machines_running = 1
 
 [checks]
   [checks.alive]
-    type = "tcp"
     port = 8080
-    grace_period = "10s"
-    interval = "15s"
-    timeout = "3s"
-
-# Accounts and Kingdoms are saved here (fly volumes create kf_data --region ams --size 1).
-[mounts]
-  source = "kf_data"
-  destination = "/data"
+    type = 'tcp'
+    interval = '15s'
+    timeout = '3s'
+    grace_period = '10s'
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "512mb"
+  size = 'shared-cpu-1x'
+  memory = '512mb'
