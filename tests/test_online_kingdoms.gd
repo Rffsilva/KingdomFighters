@@ -73,6 +73,17 @@ func _run() -> void:
 		_press(mode._kingdoms, "Enter the Kingdom")
 		_check(mode.screen == OnlineMode.Screen.START, "%s: then the character is picked" % who[0])
 		_check(not mode._enter_button.disabled and mode.slot == 0, "%s: a character is ready" % who[0])
+		if who[2]:
+			_check(mode._create_button.visible, "%s: a free slot offers the character creator" % who[0])
+			mode._open_creator()
+			_check(mode._creator != null and not mode._panels[OnlineMode.Screen.START].visible, "%s: it opens in place of the page" % who[0])
+			mode._creator.finished.emit(mode._creator.archetype, mode._creator.look, "Newbie")
+			_check(mode._creator == null and mode.screen == OnlineMode.Screen.START, "%s: finishing returns to the page" % who[0])
+			_check(mode._roster.slots[1] != null and mode._roster.slots[1].name == "Newbie" and mode.slot == 1, "%s: the new character is made and picked" % who[0])
+			var saved := CharacterRoster.new(ROSTER)
+			saved.load_saved()
+			_check(saved.slots[1] != null and saved.slots[1].name == "Newbie", "%s: and saved" % who[0])
+			mode.slot = 0
 		mode._enter_button.pressed.emit()
 		_check(await _until(func(): return mode._inside), "%s: the Kingdom's room is entered" % who[0])
 		var yard: Node = null
