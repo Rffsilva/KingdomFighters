@@ -24,6 +24,9 @@ const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
+## The archetype page: the side of an archetype's tile and the tiles in a row.
+const ARCHETYPE_TILE := 96
+const ARCHETYPE_COLUMNS := 5
 
 enum Page { SLOTS, NAME, LOOK, ARCHETYPE, DELETE, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
 
@@ -177,6 +180,12 @@ func _show_slots(focus_slot := -1) -> void:
 			row.add_child(info)
 		else:
 			# The banner: picking it enters Kingdom mode with this character.
+			var archetype := ARCHETYPES.find(c.archetype)
+			if archetype:
+				var badge := ItemIcon.new()
+				badge.custom_minimum_size = Vector2(64, 64)
+				badge.set_archetype(archetype)
+				row.add_child(badge)
 			main = _button(row, _summary(c), func(): _enter_courtyard(slot))
 			main.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			main.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -392,11 +401,27 @@ func _show_archetype(slot: int) -> void:
 	_start_page(Page.ARCHETYPE, "Archetype: %s" % _new_name)
 	_text("Pick an archetype. It spends your first %d stat points and gives your starting gear; your chest starts empty. After that nothing is locked in: your stats and weapons decide what you become." % rules.stat_points_per_level)
 	var first: Button = null
+	var grid := GridContainer.new()
+	grid.columns = ARCHETYPE_COLUMNS
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_body.add_child(grid)
+	var detail := _text("")
+	detail.custom_minimum_size = Vector2(0, 96)
 	for a in ARCHETYPES.archetypes:
 		var archetype: ArchetypeData = a
-		var b := _button(_body, _archetype_text(archetype), func(): _create(archetype))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var b := ItemTile.of_archetype(archetype, archetype.display_name, ARCHETYPE_TILE)
+		b.pressed.connect(func(): _create(archetype))
+		b.focus_entered.connect(func(): detail.text = _archetype_text(archetype))
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 2)
+		cell.add_child(b)
+		var caption := Label.new()
+		caption.text = archetype.display_name
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.add_theme_font_size_override("font_size", 15)
+		cell.add_child(caption)
+		grid.add_child(cell)
 		if first == null:
 			first = b
 	_button(_body, "Back to the look  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_look(slot))
