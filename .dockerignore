@@ -1,0 +1,4 @@
+# Only the exported server goes to the Docker build (Dockerfile.server).
+*
+!build/server/kf-server.x86_64
+!Dockerfile.server

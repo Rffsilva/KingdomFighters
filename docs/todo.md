@@ -81,9 +81,9 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** in the Online courtyard, should the Gemsmith work on your own account's gear (it stays on your machine; the others only see the result) or stay a Kingdom-only NPC? Recommended: work on your own account, nothing is shared.
 - [ ] **Gemsmith polish**: Store a worn piece (today: take it off first), sorting and filtering long lists. (added 2026-10-25)
   **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **More gems** (ideas not taken): Add Super gauge gained when hit, thorns, Add Barrier, Increase Barrier refill, a gem per damage type. (added 2026-10-25)
+- [ ] **More gems** (ideas not taken): Add Super gauge gained when hit, thorns, Add Barrier, Increase Barrier refill, a gem per damage type. (added 2026-10-25; changed 2026-10-25: Bulwark now Increases a piece's Barrier too, so Arcane armor already has a gem that works on it; what is left is a flat Add Barrier and the refill)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
-  **Ask:** which of these, if any, do you want? Recommended: Add Barrier and Increase Barrier refill, so Arcane armor gets gems like the other types.
+  **Ask:** which of these, if any, do you want? Recommended: Increase Barrier refill only (Bulwark already Increases the Barrier itself, so Add Barrier would mostly repeat it).
 
 ## Races and enemies (see [design/races.md](design/races.md))
 - [ ] **Fighters and Bosses** of a race (data hooks only). (added 2026-10-25)

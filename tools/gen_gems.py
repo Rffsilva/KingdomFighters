@@ -14,7 +14,7 @@ W, A = 0, 1                      # GemData.Face
 ATK, SKL, BODY = 0, 1, 2         # GemData.Scope
 EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "ADD_HITSTUN", "REDUCE_STAMINA_COST",
            "ADD_SUPER_GAIN", "INCREASE_PROJECTILE_SPEED", "REDUCE_MANA_COST", "REDUCE_SUPER_COST",
-           "INCREASE_STATUS_DURATION", "INCREASE_DEFENSE", "ADD_HEALTH", "ADD_MANA_REGEN",
+           "INCREASE_STATUS_DURATION", "INCREASE_DEFENSES", "ADD_HEALTH", "ADD_MANA_REGEN",
            "ADD_STAMINA_REGEN", "ADD_SUPER_CAPACITY", "INCREASE_BUFF_DURATION", "INCREASE_MOVE_SPEED"]
 
 # id, name, face, scope, effect, small / medium / large, display divisor, description
@@ -39,7 +39,7 @@ GEMS = [
      "Reduce the Super gauge cost of your Supers and Ultimates by {v}%"),
     ("lingering", "Lingering", W, SKL, "INCREASE_STATUS_DURATION", (10, 20, 40), 1,
      "Increase how long the status effects of your Skills last by {v}%"),
-    ("bulwark", "Bulwark", A, BODY, "INCREASE_DEFENSE", (5, 10, 20), 1,
+    ("bulwark", "Bulwark", A, BODY, "INCREASE_DEFENSES", (5, 10, 20), 1,
      "Increase this piece's defense, Barrier, Glancing Blows, Health and regeneration by {v}%"),
     ("vitality", "Vitality", A, BODY, "ADD_HEALTH", (10, 20, 40), 1,
      "Add {v} max Health"),

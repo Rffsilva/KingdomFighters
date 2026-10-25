@@ -691,13 +691,15 @@ An armor gem sits in one of the 4 pieces and works on the wearer, whichever piec
 
 | Gem | Effect | Small / medium / large |
 |---|---|---|
-| **Bulwark** | Increase the piece's defense (a multiplier on top of the piece's own values: Armor, Barrier, Glancing Blows, Health and regeneration alike) | 5 / 10 / 20% |
+| **Bulwark** | Increase **everything the piece gives**: a multiplier on its Armor (defense), Barrier, Glancing Blows, Health and Health regeneration alike, scaling included (decided 2026-10-25, see below) | 5 / 10 / 20% |
 | **Vitality** | Add max Health | 10 / 20 / 40 |
 | **Wellspring** | Add Mana regeneration a second | 0.5 / 1 / 2 |
 | **Second Wind** | Add Stamina regeneration a second | 0.5 / 1 / 2 |
 | **Soul Vessel** | Add max Super gauge (the gauge Spirit raises) | 5 / 10 / 20% of a bar |
 | **Enduring** | Increase buff duration | 10 / 20 / 40% |
 | **Fleetfoot** | Increase movement speed | 3 / 6 / 12% |
+
+**Bulwark, the defense gem** (the user, 2026-10-25: "when I said defence gems I meant it increased all the stats from the armor ... a multiplier from the value and scaling of the armor"): it multiplies each of the five values the piece gives, after the piece's stat scaling and before the gear level (`ArmorData.scaled_hundredths`: `value x scaling x (100 + gem) x gear level`). It Increases only the piece it sits in, so a Plate piece's Bulwark grows its Armor and any Barrier or Health it has, and a Vestments piece's grows its Health and regeneration. The six other armor gems each do what their name says and are not multipliers of the armor (Vitality adds flat Health, Wellspring and Second Wind flat regeneration, Soul Vessel flat Super gauge, Enduring and Fleetfoot are percentages of buffs and walking speed), as decided. The five values are added up over the four pieces **in hundredths and rounded once to the nearest**, because Glancing Blows is a few percent a piece and rounding each piece lost the gem (a gem-less piece keeps its old whole-number steps, so no number without gems changed).
 
 Surge, Fleetshot, Lingering and Fleetfoot are Claude's ideas, taken by the user. Names, colors and numbers are placeholders. Damage is not a gem: it comes from the tier, the stats and the gear level. Stacking is not capped, so a Reduce gem total past 100% just makes the cost 0.
 
