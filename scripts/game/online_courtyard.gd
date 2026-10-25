@@ -26,16 +26,12 @@ var duel: Duel
 ## inputs, and whether they sit in the stands to watch it.
 var watcher: DuelWatcher
 var watching := false
-var _invite_button: Button
-## In a Kingdom's room: the invite button makes a single-use link through
-## `invite_maker(done)` (admins), else it is not shown.
+## In a Kingdom's room (signed in with an account).
 var account_room := false
 ## In a Kingdom's room: the Kingdom and the character's slot, to go back in
 ## when the connection drops.
 var kingdom := {}
 var slot := -1
-var invite_maker := Callable()
-var _copied_ticks := 0
 ## The room comes back from a dungeon (OnlineMode.resume).
 var resumed := false
 ## The room's link goes on to the dungeon scene: don't close it.
@@ -65,7 +61,6 @@ func _ready() -> void:
 	link.descent_started.connect(_on_descent_started)
 	link.descent_refused.connect(_say)
 	gate.join.connect(_on_join)
-	_build_invite_ui()
 	if resumed:
 		link.update_sheet(character)
 		if character.levels_to_pick() > 0:
@@ -101,10 +96,6 @@ func _physics_process(delta: float) -> void:
 		super._physics_process(delta)
 		_leave_mark_if_walked_off()
 		_watch_tick()
-	if _invite_button:
-		_invite_button.position.y = 14 + TouchControls.top_margin(get_viewport_rect().size)
-		_copied_ticks = maxi(_copied_ticks - 1, 0)
-		_invite_button.text = "Invite link copied" if _copied_ticks > 0 else "Copy invite link"
 
 
 ## The chest opens without pausing the room; a duel mark makes the player
@@ -248,36 +239,6 @@ func _visit_trainer() -> void:
 	CharactersScreen.trainer_back = ONLINE
 	link.close()
 	open_scene.call(CHARACTERS)
-
-
-func _build_invite_ui() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 3
-	add_child(layer)
-	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.theme = UiTheme.build(STYLE)
-	layer.add_child(root)
-	_invite_button = Button.new()
-	_invite_button.text = "Copy invite link"
-	_invite_button.position = Vector2(590, 14)
-	_invite_button.custom_minimum_size = Vector2(230, 40)
-	_invite_button.focus_mode = Control.FOCUS_NONE
-	_invite_button.pressed.connect(_copy_invite)
-	root.add_child(_invite_button)
-	_invite_button.visible = not account_room or invite_maker.is_valid()
-
-
-func _copy_invite() -> void:
-	if account_room:
-		invite_maker.call(func(text: String):
-			if text != "":
-				DisplayServer.clipboard_set(text)
-				_copied_ticks = 120)
-		return
-	DisplayServer.clipboard_set(link.transport.invite_link(room_code))
-	_copied_ticks = 120
 
 
 # --- Duels ---

@@ -503,11 +503,6 @@ func _enter(code: String) -> void:
 		yard.account_room = true
 		yard.kingdom = _kingdom
 		yard.slot = slot
-		if str(_kingdom.role) == "admin":
-			var kingdom_code := str(_kingdom.code)
-			yard.invite_maker = func(done: Callable):
-				_kingdoms.make_invite(kingdom_code, func(a: Dictionary):
-					done.call(AccountSession.link("join", str(a.token)) if a.get("ok", false) else ""))
 	add_child(yard)
 
 
