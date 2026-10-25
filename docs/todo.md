@@ -152,9 +152,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Menus and controls (see [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25))
 - [x] **Menu grid on the last screens** (checked 2026-10-25): the account pages and the Online start page were walked with `tools/menu_audit.gd accounts` / `online` (single columns, a Disable / Make owner pair on one row: all grids). The Versus select and the Tutorial's cards steer themselves (their own focus code), so they are left as they are.
 
-- [ ] **Typing dialog on the room code fields**: the Online Versus and Online start pages' room / server code fields still take typing in place (W A S D can step the cursor in them); move them onto `TextPrompt` (keep the code cleaning and the auto-join on a full code). (added 2026-10-25, typing dialog thread; design: [controls](design/controls.md#menu-navigation-built-2026-10-25))
-  **Status:** ready · **Size:** S · **Waiting for:** nothing
-
 ## Tutorial (see [design/tutorial.md](design/tutorial.md#three-levels-built-2026-10-25))
 - [x] **Split the tutorial into Beginner, Intermediate and Advanced** (built 2026-10-25): level picker with progress in the menu, a closing card per level, Continue, Reset progress, gamepad focus on the cards.
 - [x] **The Helper in the courtyard** (built 2026-10-25): an NPC who starts each tutorial level on its own.
