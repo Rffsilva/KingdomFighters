@@ -9,19 +9,21 @@ The gear itself (tiers, rarity, +levels, jewels of power, chance and chaos) come
 - **Gear, jewels and gems come only from the end chest**, one per player (see [overview.md](overview.md#game-loop)).
 - **Floor drops are gold and potions only**, picked up by walking over them.
 - Every drop is decided from the dungeon seed, the player slot or the enemy's id, with `DungeonRng` (integer math), so every machine agrees.
+- **Each player's chest rolls alone** (decided 2026-10-25), from the dungeon seed and the player's slot: party size and teammates change nothing, and two players can find the same piece (the kingdom chest is where they share).
+- **Only the dungeon level moves the odds** (decided 2026-10-25): the character's level doesn't, since requirements gate use. A level 5 character can find a tier 3 piece in a level 3 dungeon and keep it for later.
 
 ## The end chest
 Each player's chest rolls on the tables below, by the dungeon level (Easy counts):
 
 | Roll | Count | What it can be |
 |---|---|---|
-| Gear | 3 | Weapon 40%, armor piece 60%. 60% from the player's own archetype (its weapon families and armor sets), 40% from any archetype |
-| Jewel | 2 | Power 75%, Chance 25%. From level 3: Power 65%, Chance 25%, Chaos 10% |
+| Gear | 3, at every level | Weapon 40%, armor piece 60% (helm, gloves, chest and pants 15% each). 60% from the player's own archetype (its weapon families and armor sets, each family evenly), 40% from any archetype. **At least 1 of the 3 pieces is always the player's own archetype** (without that rule about 5% of chests would hold nothing usable) |
+| Jewel | 2 | Levels 1 and 2: Power 75%, Chance 25%. Level 3: Power 65%, Chance 25%, Chaos 10%. Level 4: Power 55%, Chance 25%, Chaos 20% |
 | Gem | 1 | Small 70%, medium 25%, large 5% |
 | Gold | 1 lump | 100 gold x dungeon level, spilling out as coins when the chest breaks |
-| Boss room bonus | level 4 | If the optional boss room was cleared: +2 gear rolls in every chest, at least Uncommon |
+| Boss room bonus | level 4 | If the optional boss room was cleared: +2 gear rolls (at least Uncommon) and +1 jewel roll in every chest |
 
-Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an archetype's 6 starting points), then a rarity (independent). Rarity only sets gem slots (Normal 0, Uncommon 1, Rare 3); legendary is left for later.
+Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an archetype's 6 starting points), then a rarity, **independent of the tier** (a tier 1 Rare is a good find: 3 gem slots on gear you can wear now). Rarity only sets gem slots (Normal 0, Uncommon 1, Rare 3); legendary is left for later. Items drop with **empty** gem slots (the gems thread may revisit this). The table is set per dungeon level in data, so Medium, Hardcore, the boss room and every theme use the same one.
 
 | Dungeon level | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Normal | Uncommon | Rare |
 |---|---|---|---|---|---|---|---|
@@ -29,6 +31,10 @@ Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an a
 | 2 | 35% | 45% | 20% | 0% | 65% | 28% | 7% |
 | 3 | 10% | 30% | 45% | 15% | 50% | 36% | 14% |
 | 4 | 0% | 15% | 50% | 35% | 35% | 42% | 23% |
+
+What the odds mean on Easy: at level 4 (3 gear rolls) a player finds at least one tier 4 piece in 73% of chests (88% with the boss room's 2 extra rolls) and at least one Rare in 54%; at level 1 the best case is a tier 2 piece, in 58% of chests.
+
+**Jewel pace.** With 2 jewel rolls a chest gives 1.5 Power jewels a run at levels 1 and 2, so +1 to +5 on one item costs about 3 runs of Power alone; +6 to +9 needs 4 Chance jewels at 0.5 a run, plus the failures; at level 3 a Chaos jewel takes about 5 runs (0.2 a run), at level 4 about 2.5 (0.4 a run, 0.6 with the boss room), and a +12 try needs at least 3 of them. Medium and Hardcore's extra jewel rolls help. Tune after playtests.
 
 ## Difficulty
 Each player's own mode (see [overview.md](overview.md#death-and-difficulty)): **Easy** as above. **Medium**: +1 gear roll, +1 jewel roll, gold x1.5. **Hardcore**: +2 gear rolls, +2 jewel rolls, gold x2, and 10 points of rarity weight move from Normal to Rare.
@@ -40,7 +46,10 @@ Each player's own mode (see [overview.md](overview.md#death-and-difficulty)): **
 - Sounds: `gold_drop` and `gold_pickup` exist.
 
 ## Storage
-New items go to the **account-wide chest** (shared by the 3 characters). The **kingdom chest** is where players move items to share them. If the account chest is full, the extra items turn into gold by tier and rarity.
+New items go to the **account-wide chest** (shared by the 3 characters), which holds **60 pieces** (decided 2026-10-25). The **kingdom chest** is where players move items to share them.
+- **Jewels and gems stack in a pouch**: no slots, never overflow.
+- **Overflow becomes gold, automatically.** A piece that doesn't fit is sold: **25 gold × tier × rarity** (Normal 1, Uncommon 2, Rare 4), so a tier 4 Rare is 400. The chest reveal warns before the chest is broken when fewer than 3 slots are free.
+- **Duplicates** are allowed and never merged; an unwanted piece is Salvaged for its gems or sold. There is no other bad luck protection beyond the own-archetype piece.
 
 ## Potions (first to build)
 | Question | Baseline |
@@ -57,6 +66,9 @@ New items go to the **account-wide chest** (shared by the 3 characters). The **k
 Potions and the coin burst (2026-10-25). The sim keeps `CombatSim.pickups` (`PickupState`: kind, position, value, age) and a shared `gold` pool, both in the saved state for rollback. A fighter that dies calls `_drop_loot`: its `FighterStats.drop_potions` always drop, its unit adds one more by `UnitData.potion_drop_percent` (Grunt 5, Champion 15, Elite 40, Fighter 100), and `drop_coins` coins worth `coin_value` each spill out (a mini-boss; the dungeon's spawn `drop` fills these when dungeons are playable). Every other number is in `data/loot_config.tres` (`LootConfig`): potion split and amounts, life, blink, floor limit, scatter, the delay before a pickup can be taken, and the pickup radius. Pickups are decided with the sim's integer generator, so every machine agrees. Computer-controlled fighters, KO'd ones and online replicas don't pick up.
 
 The view draws them (`ArenaView._draw_pickups`: tossed from the dead fighter's spot, potions blink before they go), shows the party's gold under the weapon line of the HUD, and floats a `+N` for a potion. Sounds: `gold_drop` for the burst, `gold_pickup` (rising pitch in a run, as `SoundPlayer.coin`) and the new `potion_pickup`. The Training Room's menu has **Dummy drops**: Off (the default, so training is unchanged), By unit, or Mini-boss (10 coins worth 8 and 2 potions). Test: `tests/test_loot.gd`.
+
+## Questions decided 2026-10-25
+Ricardo took Claude's recommendations on all nine open points: per-player rolls, 3 gear rolls at every level, the dungeon level as the only dial, 60% own archetype with one guaranteed own piece, the weapon and armor split, tier and rarity independent, duplicates allowed, the higher Chaos odds at level 4 with the boss room's jewel roll, and the pouch and 60-piece chest with gold overflow. All numbers stay tweakable data.
 
 ## Not built yet
 The chest (needs gear tiers, +levels and jewels), the chest-breaking reveal, the account and kingdom chests, what gold buys, the gold wallet, dropping in a playable dungeon, and in the Online courtyard.
