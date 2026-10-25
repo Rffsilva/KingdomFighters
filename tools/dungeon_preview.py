@@ -6,7 +6,7 @@
 
 Runs tools/gen_dungeon.gd with Godot (the GODOT environment variable, ~/godot/godot
 or `godot` on the PATH), then draws the map: rooms colored by kind, a white
-border on rooms that lock, enemies by rank, hazards, switches, gates, chests,
+enemies by rank, hazards, chests,
 the start, and a legend.
 """
 import argparse
@@ -71,26 +71,13 @@ def draw(m: dict, path: str) -> None:
     for r in m["rooms"]:
         x, y, rw, rh = r["rect"]
         d.rectangle([x * TILE, y * TILE, (x + rw) * TILE - 1, (y + rh) * TILE - 1], fill=ROOM[r["kind"]])
-        if r["locked"]:
-            d.rectangle([x * TILE, y * TILE, (x + rw) * TILE - 1, (y + rh) * TILE - 1], outline=(255, 255, 255), width=2)
         d.text((x * TILE + 4, y * TILE + 3), str(r["id"]), fill=(0, 0, 0))
-    for c in m["corridors"]:
-        for key in ("door_a", "door_b"):
-            x, y, dw, dh = c[key]
-            d.rectangle([x * TILE, y * TILE, (x + dw) * TILE - 1, (y + dh) * TILE - 1], fill=(60, 50, 40))
     for f in m["features"]:
         k = f["kind"]
-        if k == "gate":
-            x, y, gw, gh = f["rect"]
-            d.rectangle([x * TILE, y * TILE, (x + gw) * TILE - 1, (y + gh) * TILE - 1], fill=(150, 90, 40), outline=(255, 200, 120))
-        elif k == "spikes":
+        if k == "spikes":
             d.polygon([(f["tile"][0] * TILE + 1, f["tile"][1] * TILE + TILE - 2),
                        (f["tile"][0] * TILE + TILE // 2, f["tile"][1] * TILE + 1),
                        (f["tile"][0] * TILE + TILE - 2, f["tile"][1] * TILE + TILE - 2)], fill=(220, 60, 50))
-        elif k == "lever":
-            d.rectangle(tile_box(f["tile"]), fill=(60, 120, 230), outline=(255, 255, 255))
-        elif k == "plate":
-            d.rectangle(tile_box(f["tile"]), fill=(60, 200, 230), outline=(255, 255, 255))
         elif k == "spring":
             d.ellipse(tile_box(f["tile"]), fill=(80, 220, 200))
         elif k == "chest":
@@ -117,13 +104,12 @@ def draw(m: dict, path: str) -> None:
         d.ellipse([x, ly, x + 12, ly + 12], fill=col, outline=(0, 0, 0))
         d.text((x + 16, ly), name, fill=(220, 220, 220))
         x += 16 + 8 * len(name) + 14
-    for name, col in (("spikes", (220, 60, 50)), ("lever", (60, 120, 230)), ("plate", (60, 200, 230)),
-                      ("gate", (150, 90, 40)), ("chest", (255, 215, 0)), ("start", (80, 255, 110))):
+    for name, col in (("spikes", (220, 60, 50)), ("chest", (255, 215, 0)), ("start", (80, 255, 110))):
         d.rectangle([x, ly, x + 12, ly + 12], fill=col)
         d.text((x + 16, ly), name, fill=(220, 220, 220))
         x += 16 + 8 * len(name) + 14
     ly += 20
-    d.text((8, ly), "%s level %d, seed %d, party %d (level %d); white border = doors lock until cleared; gold ring = drops gold; id = room number"
+    d.text((8, ly), "%s level %d, seed %d, party %d (level %d); gold ring = drops gold; id = room number"
            % (m["theme"], m["level"], m["seed"], m["party_size"], m["monster_level"]), fill=(220, 220, 220))
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     img.save(path)

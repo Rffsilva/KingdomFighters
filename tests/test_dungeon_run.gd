@@ -1,6 +1,6 @@
 extends SceneTree
-## Headless tests for running a dungeon: teams, shut doors, sleeping monsters,
-## the room runner (waking, locking, clearing, spikes, the end), the
+## Headless tests for running a dungeon: teams, sleeping monsters,
+## the room runner (waking, clearing, spikes, the end), the
 ## Gatekeeper's menu and the dungeon scene. Run with:
 ##   godot --headless --path . --script res://tests/test_dungeon_run.gd
 
@@ -26,13 +26,11 @@ func _init() -> void:
 	_test_teams()
 	_test_arrows_pass_allies()
 	_test_no_dungeon_archers()
-	_test_doors()
 	_test_dormant()
 	_test_hazard()
 	_test_runner()
 	_test_skeleton_room()
 	_test_spikes()
-	_test_gates()
 	_test_xp()
 	_test_chests()
 	_test_boss_end()
@@ -128,26 +126,6 @@ func _test_no_dungeon_archers() -> void:
 					"a dungeon %s %s carries no bow (variant %d)" % [race.id, unit_id, variant])
 
 
-## A shut door is solid like a wall, saved and loaded with the sim, and the
-## fighter walks through when it opens.
-func _test_doors() -> void:
-	var sim := _sim_with()
-	sim.add_fighter(PLAYER.duplicate(), Vector2i(0, 0), 0)
-	sim.doors.append(Rect2i(100, -100, 20, 200))
-	var walk := SimInput.new()
-	walk.move_dir = 0
-	_step(sim, 200, walk)
-	var r := PLAYER.body_radius
-	_check(sim.fighters[0].pos.x == (100 - r) * U, "a shut door stops the fighter")
-	var saved := sim.save_state()
-	_check(sim.snapshot().contains("D100,-100,20,200"), "the snapshot holds the shut door")
-	sim.doors.clear()
-	_step(sim, 200, walk)
-	_check(sim.fighters[0].pos.x > 120 * U, "an open door lets the fighter through")
-	sim.load_state(saved)
-	_check(sim.doors.size() == 1, "loading a state brings the shut door back")
-
-
 ## A dormant fighter does nothing until woken.
 func _test_dormant() -> void:
 	var sim := _sim_with()
@@ -193,9 +171,8 @@ func _put(sim: CombatSim, map: DungeonMap, tile: Vector2i) -> void:
 	sim.fighters[0].pos = map.tile_to_px(tile) * U
 
 
-## Monsters sleep until a player walks into their room; a locked room shuts
-## its doors behind the player until the monsters are dead; ambushes arrive on
-## entry; the end of the chest room's guard ends the dungeon.
+## Monsters sleep until a player walks into their room (no door shuts behind
+## them); a room is cleared when its monsters are dead; ambushes arrive on entry; the end of the chest room's guard ends the dungeon.
 func _test_runner() -> void:
 	var made := _runner(4)
 	var map: DungeonMap = made[0]
@@ -211,12 +188,11 @@ func _test_runner() -> void:
 	for i in range(1, sim.fighters.size()):
 		asleep = asleep and sim.fighters[i].dormant and sim.fighters[i].stats.team == DungeonRunner.MONSTER_TEAM
 	_check(asleep, "they sleep, on team 2")
-	# Every locked room: enter, doors shut, kill, doors open.
-	var locked_seen := 0
+	# Every room with monsters: enter, they wake, kill, the room is cleared.
+	var fought := 0
 	for r in map.rooms:
-		if not r.locked or r.kind == &"chest":
+		if r.kind == &"chest":
 			continue
-		locked_seen += 1
 		_put(sim, map, r.rect.get_center())
 		runner.step()
 		var state: Dictionary = runner.rooms[r.id]
@@ -224,18 +200,12 @@ func _test_runner() -> void:
 		for m in state.monsters:
 			_check(not sim.fighters[m].dormant, "room %d's monsters woke" % r.id)
 		if not state.monsters.is_empty():
-			_check(state.locked and not sim.doors.is_empty(), "room %d (%s) shuts its doors" % [r.id, r.kind])
+			fought += 1
 			for m in state.monsters:
 				sim.hazard_hit(m, 1000000)
 			runner.step()
-			_check(state.cleared and not state.locked, "room %d opens when its monsters are dead" % r.id)
-			_check(runner.events.any(func(e): return e.type == &"room_cleared" and e.room == r.id), "...and says so")
-	_check(locked_seen > 0, "the level has locked rooms")
-	var shut_gates := 0
-	for g in runner.gates:
-		if not runner.gates[g]:
-			shut_gates += 1
-	_check(sim.doors.size() == shut_gates, "no room's door is left shut (only the gates wait for a lever or a plate)")
+			_check(state.cleared, "room %d is cleared when its monsters are dead" % r.id)
+	_check(fought > 0, "the level has rooms with monsters")
 	# An ambush room.
 	var ambush := -1
 	for r in map.rooms:
@@ -263,89 +233,6 @@ func _test_runner() -> void:
 		sim.hazard_hit(p, 1000000)
 	runner.step()
 	_check(runner.failed, "everyone down fails the run")
-
-
-## Gates start shut, a floor plate or an attacked lever opens its gate for
-## good (and only that one).
-func _test_gates() -> void:
-	var plates := 0
-	var levers := 0
-	for seed_value in range(1, 26):
-		var first := _runner(4, seed_value)
-		var count: int = first[2].gates.size()
-		_check(count == 2, "level 4 has 2 gates (seed %d)" % seed_value)
-		for g in first[2].gates:
-			_check(not first[2].gates[g] and first[2].gate_rect(g) in first[1].doors, "gate %d starts shut and solid" % g)
-		# Each switch on a fresh run, so one never opens the other's gate.
-		for i in first[2].switched:
-			var made := _runner(4, seed_value)
-			var map: DungeonMap = made[0]
-			var sim: CombatSim = made[1]
-			var runner: DungeonRunner = made[2]
-			var f: Dictionary = map.features[i]
-			var others := _other_gates(runner, f.gate)
-			if f.kind == &"plate" and plates < 3:
-				plates += 1
-				_put(sim, map, f.tile)
-				runner.step()
-				_check(runner.gates[f.gate] and not runner.gate_rect(f.gate) in sim.doors,
-					"stepping on the plate opens its gate (seed %d)" % seed_value)
-				_check(runner.events.any(func(e): return e.type == &"gate_opened" and e.gate == f.gate),
-					"...and says so")
-				for g in others:
-					_check(not runner.gates[g], "...but not the other gate")
-				_put(sim, map, map.start_tiles[0])
-				runner.step()
-				_check(runner.gates[f.gate], "an open gate stays open")
-			elif f.kind == &"lever" and levers < 3:
-				levers += 1
-				_put(sim, map, f.tile)
-				runner.step()
-				_check(not runner.gates[f.gate], "standing by a lever does not pull it")
-				var swing := SimInput.new()
-				swing.light_attack = true
-				for k in 30:
-					runner.step()
-					sim.step([swing] as Array[SimInput])
-				_check(runner.gates[f.gate], "an attack by the lever opens its gate (seed %d)" % seed_value)
-				for g in others:
-					_check(not runner.gates[g], "...but not the other gate")
-	_check(plates > 0 and levers > 0, "the seeds held plates (%d) and levers (%d)" % [plates, levers])
-	# An attack out of reach does not pull a lever.
-	for seed_value in range(1, 26):
-		var made := _runner(4, seed_value)
-		var map: DungeonMap = made[0]
-		var sim: CombatSim = made[1]
-		var runner: DungeonRunner = made[2]
-		for i in runner.switched:
-			var f: Dictionary = map.features[i]
-			if f.kind == &"lever":
-				sim.fighters[0].pos = (map.tile_to_px(f.tile) + Vector2i(THEME.lever_reach_px * 3, 0)) * U
-				var swing := SimInput.new()
-				swing.light_attack = true
-				for k in 30:
-					runner.step()
-					sim.step([swing] as Array[SimInput])
-				_check(not runner.gates[f.gate], "a swing far from the lever does not pull it")
-				_test_lever_shot(map, sim, runner, f)
-				return
-
-
-## A player's projectile that reaches a lever pulls it; a monster's does not.
-func _test_lever_shot(map: DungeonMap, sim: CombatSim, runner: DungeonRunner, f: Dictionary) -> void:
-	var shot := ProjectileState.new()
-	shot.owner = 1
-	shot.pos = map.tile_to_px(f.tile) * U
-	sim.projectiles.append(shot)
-	runner.step()
-	_check(not runner.gates[f.gate], "a monster's projectile does not pull a lever")
-	shot.owner = 0
-	runner.step()
-	_check(runner.gates[f.gate], "a player's projectile on the lever pulls it")
-
-
-func _other_gates(runner: DungeonRunner, gate: int) -> Array:
-	return runner.gates.keys().filter(func(g): return g != gate)
 
 
 ## Kills give XP at once: the rank's pool times the monster's level, split
@@ -428,8 +315,8 @@ func _test_chests() -> void:
 	_check(not orunner.at_chest(0), "a fallen character cannot open the chest")
 
 
-## A skeleton's bones still count as a living monster: a locked room stays
-## shut until they are broken.
+## A skeleton's bones still count as a living monster: a room is not cleared
+## until they are broken.
 func _test_skeleton_room() -> void:
 	var made := _runner(4)
 	var map: DungeonMap = made[0]
@@ -437,7 +324,7 @@ func _test_skeleton_room() -> void:
 	var runner: DungeonRunner = made[2]
 	var skeleton: RaceData = load("res://data/races/skeleton.tres")
 	for r in map.rooms:
-		if not r.locked or r.kind == &"chest":
+		if r.kind == &"chest":
 			continue
 		_put(sim, map, r.rect.get_center())
 		runner.step()
@@ -448,13 +335,13 @@ func _test_skeleton_room() -> void:
 			sim.fighters[m].stats = sim.fighters[m].stats.with_race(skeleton, sim.fighters[m].stats.unit)
 			sim.hazard_hit(m, 1000000)
 		runner.step()
-		_check(state.locked and not state.cleared, "bones keep room %d shut" % r.id)
+		_check(not state.cleared, "bones keep room %d from clearing" % r.id)
 		for m in state.monsters:
 			sim._break_bones(sim.fighters[m], m, 0)
 		runner.step()
-		_check(state.cleared and not state.locked, "room %d opens once the bones are broken" % r.id)
+		_check(state.cleared, "room %d clears once the bones are broken" % r.id)
 		return
-	_check(false, "a locked room with monsters to test")
+	_check(false, "a room with monsters to test")
 
 
 func _test_spikes() -> void:

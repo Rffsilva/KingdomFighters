@@ -18,5 +18,3 @@ extends Resource
 ## The end guard is a boss (a random one of the theme's, per seed) who wakes
 ## when the party enters the chest room, and the chests open once it is dead.
 @export var boss_room := false
-## Gates on the main path that a lever or a floor plate opens.
-@export var gates := 0
