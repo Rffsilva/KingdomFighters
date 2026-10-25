@@ -96,6 +96,13 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** which race comes next (skeletons? orcs?) and what is its passive? Recommended: skeletons, whose passive (bones that come back after 5 seconds) is already sketched in the races doc.
 - [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
   **Status:** blocked · **Size:** M · **Waiting for:** The other themes
+- [ ] **Enemy arrows and friendly fire**: the sim has no teams, so a soldier's arrow may hit another soldier in its way (not checked). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** should arrows from soldiers pass through other soldiers (no friendly fire) or stop at the first body? Recommended: pass through, so archers behind melee soldiers stay a threat but a pack doesn't shoot itself.
+- [ ] **Archers per pack**: keep Scrap Bow Grunts to about 1 in 3 or 4 of a pack so arrows stay readable (a rule for the spawner's rank and weapon weights). (added 2026-10-25, soldier gear thread; design: [design/races.md](design/races.md#soldier-gear))
+  **Status:** blocked · **Size:** S · **Waiting for:** Playing a dungeon
+- [ ] **Soldier weapons for the other races** and a second goblin look (soldier gear exists for the goblins only; human soldiers keep the dummy's invisible weapon). (added 2026-10-25, soldier gear thread)
+  **Status:** blocked · **Size:** M · **Waiting for:** More races
 - [ ] **Stun**, the last crowd control status (see the status effects in [design/combat.md](design/combat.md)). (added 2026-10-25)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** how long does a stun last, can it be broken by damage, and which Skills apply it? Recommended: a hard stop for a short fixed time (1 second at most), the poise bar breaking applies it, no Skill gives it at first.
@@ -111,5 +118,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** which of these first? Recommended: the other defenses on the HUD, since players need to read them in a fight.
 
 ## Balance (only when the user asks)
+- [ ] A check of the **soldiers**: the soldier armor's defense (Grunt 5, Champion 11, Elite 18), the +5% damage per level line, level 30 soldiers against a level 30 preset, and a pack of Scrap Bow archers (none was done). See [design/races.md](design/races.md#soldier-gear). (added 2026-10-25, soldier gear thread)
+  **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] A balance pass after the gear tiers, the requirements ladder, the archetype starts and the gems (none was done; the diminishing-returns thresholds are unchanged). See [content/balance.md](content/balance.md). (added 2026-10-25)
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
