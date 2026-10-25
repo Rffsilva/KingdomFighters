@@ -617,19 +617,22 @@ def fur_ring_like(c, r, color):
 
 
 def falling_star():
-    """A comet: a blazing core with long rays, its tail streaming up the shaft."""
+    """A star-shaped mace head, white-gold with a blazing core, a streak of
+    flame trailing up beside the shaft like a comet's tail."""
     L = 110
-    m = shaft(1, -L + 40, 2.8, "#e8e0cc")
+    m = shaft(1, -L + 44, 2.8, "#e8e0cc")
     m += bands([-6, -26, -46], 3.6, WHITE_GOLD, 4)
-    c = -L + 19
-    m += lit(sphere((0, 0, c), 11, 8, 5, STAR))
-    for k in range(7):
-        a = math.radians(-170 + k * 50)
-        m += lit(cone((12 * math.cos(a), 0, c + 12 * math.sin(a)), (24 * math.cos(a), 0, c + 24 * math.sin(a)), 3.4, 4,
-                      SUNFIRE))
-    for k in range(3):
-        m += lit(cone((-6 + k * 6, 0, c + 8), (-8 + k * 8, 0, c + 36 - abs(k - 1) * 8), 3.6, 3, SUNFIRE, squash=0.5))
-    m += sphere((0, 9, c), (5, 2, 5), 6, 2, WHITE_GOLD, glow=True)
+    m += shaft(-L + 50, -L + 44, 4.8, WHITE_GOLD, 8)
+    c = -L + 24
+    # Two crossed eight-point stars make a solid, readable burst.
+    m += _star((0, 0, c), 22, 8.5, 8, WHITE_GOLD, thick=5.0)
+    m += _star((0, 0, c), 17, 7, 8, STAR, glow=True, thick=7.0, phase=math.pi / 8)
+    m += lit(sphere((0, 0, c), (7.5, 7.5, 7.5), 6, 4, "#ffffff"))
+    # The tail: a flame streak curving up the shaft's side.
+    tail = [(5, c + 12), (11, c + 22), (13, c + 34), (9, c + 46), (4, c + 58), (2, c + 66), (-1, c + 56), (-2, c + 44),
+            (-2, c + 30), (0, c + 16)]
+    m += lit(slab(tail, 2.4, SUNFIRE, axis="y", inset=0.3)).move(0, -2.0, 0)
+    m += lit(slab([(3, c + 14), (7, c + 26), (5, c + 40), (2, c + 28)], 2.6, STAR, axis="y", inset=0.2)).move(0, -1.8, 0)
     return m
 
 
