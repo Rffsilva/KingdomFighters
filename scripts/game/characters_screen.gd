@@ -29,6 +29,8 @@ const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
 
 ## The panel's size, and with the side panel of learned Skills.
+## The width of a slot's Create, Rename, Appearance and Delete buttons.
+const SLOT_BUTTON_WIDTH := 120
 const BOX_SIZE := Vector2(860, 660)
 const BOX_SIZE_WITH_SIDE := Vector2(1240, 690)
 const SIDE_WIDTH := 330
@@ -193,6 +195,8 @@ func _show_slots(focus_slot := -1) -> void:
 			main.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			main.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			# Room for the summary: the slot's buttons are narrower than the other pages'.
+			main.custom_minimum_size = Vector2(340, 44)
 			main.tooltip_text = "Enter the Kingdom with %s" % c.name
 		# One row per slot: the banner, then its buttons, so the pad's columns
 		# are the same in every slot.
@@ -206,6 +210,8 @@ func _show_slots(focus_slot := -1) -> void:
 			_button(buttons, "Rename", func(): _show_name(slot))
 			_button(buttons, "Appearance", func(): _show_creator(slot))
 			_button(buttons, "Delete", func(): _show_delete(slot))
+		for b in buttons.get_children():
+			b.custom_minimum_size.x = SLOT_BUTTON_WIDTH
 		if first == null:
 			first = main
 		if i == focus_slot:

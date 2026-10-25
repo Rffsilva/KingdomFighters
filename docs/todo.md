@@ -160,7 +160,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Settings and Character pages in the Tutorial and Online Versus menus**: the Tutorial and Online Versus Start menus have Settings (built 2026-10-25, `SettingsOverlay`) but no Character page; the shops' titles (Gemsmith, gear chest) are still 24 px, not the screen title size, left while the chest menus are reworked. (added 2026-10-25, UI thread)
   **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **Layout pass at phone and desktop sizes**: screenshot every screen at landscape and portrait phone sizes and on desktop for clipping, off-centre panels and cramped spacing (the Gatekeeper was fixed 2026-10-25; others unchecked). (added 2026-10-25, UI thread)
+- [ ] **Layout pass at phone and desktop sizes**: screenshot every screen at landscape and portrait phone sizes and on desktop for clipping, off-centre panels and cramped spacing (done 2026-10-25 on desktop for the Gatekeeper, the Characters slots, the Training menu, the HUD and the main menu; still unchecked: portrait phone size, the creator, Online pages, the shops). (added 2026-10-25, UI thread)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 
 ## Tutorial (see [design/tutorial.md](design/tutorial.md#three-levels-built-2026-10-25))
