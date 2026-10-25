@@ -8,7 +8,7 @@
 - **Skill design guide**: the budget targets per category (and see the 2026-10-16 Skill review for what to do about the gaps), see [skill-design-guide.md](design/skill-design-guide.md#open-questions).
 
 - **Races** (2026-10-24, built first pass): should Skills' projectiles scale with Size (flight, radius, where they start)? Today only melee reach, areas and hitbox widths do. Should soldiers (no Mana, no Spirit) be able to use any Skill, or none (built: none)? Should Elites keep Grunt-style flinching from lights (built: heavies and up)? Which race is next, and what are the Fighters' archetypes per race?
-- **Itemization** (2026-10-25): does the gear level's 5% apply to the final value (+12 = +60%) or to base and scaling separately (it compounds, about +127% for a tier 4 at its requirement)? The tier 2 to 4 requirements (Proposed 30 / 60 / 90) and ladder numbers, the Chaos odds per extra jewel, and whether Salvage is locked from +10 too.
+- **Itemization** (2026-10-25): does the gear level's 5% apply to the final value (+12 = +60%) or to base and scaling separately (it compounds, about +131% for a tier 4 at 90 points)? The tier 2 to 4 requirements (Proposed 30 / 60 / 90) and ladder numbers, the Chaos odds per extra jewel, and whether Salvage is locked from +10 too.
 
 ## Later
 - **Unique items** (later development): dropped by **Champion and Elite monsters** instead of being an equipped item with its own button. Questions for when we build it: what they do (special powers, temporary buffs), how they're used without a button (on pickup, or another input), and whether they last only for the mission.
