@@ -36,6 +36,7 @@ const PANEL_SIZE := Vector2(1200, 670)
 const SLOT_TILE := 80
 const CHOICE_TILE := 72
 const CHOICE_COLUMNS := 8
+const SKILL_TILE := 68
 ## The small names under the slot tiles.
 const SLOT_CAPTIONS := ["Main hand", "Off hand", "Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
 
@@ -192,26 +193,14 @@ func _refresh(focus_slots: bool) -> void:
 	var p := sheet.to_preset(CATALOG.presets, BASE)
 	var slot_buttons: Array[Button] = []
 	var first_choice: Button = null
-	_detail_name.visible = tab == Tab.EQUIPMENT
-	_detail.visible = tab == Tab.EQUIPMENT
 	if tab == Tab.EQUIPMENT:
 		slot_buttons = _equipment_slots()
 		first_choice = _equipment_list(p)
 		_info.text = _equipment_info(p)
 	else:
-		for set in 2:
-			var head := Label.new()
-			head.text = VersusSelectScript.weapon_set_name(p, set)
-			head.add_theme_color_override("font_color", STYLE.grace)
-			_slots.add_child(head)
-			for i in CharacterSheet.SET_SIZE:
-				var k := set * CharacterSheet.SET_SIZE + i
-				var a: ActionData = sheet.set_skills[k]
-				slot_buttons.append(_slot_button(k, "%s:  %s" % [Screen.SKILL_SLOT_NAMES[i],
-					a.display_name if a else "Empty"]))
+		slot_buttons = _skill_slots(p)
 		first_choice = _skill_list(p)
-		var a: ActionData = sheet.set_skills[picked]
-		_info.text = a.description if a else "An empty set 2 slot uses set 1's Skill."
+		_info.text = "Each weapon set equips 3 Specials, 2 Supers and an Ultimate. A Skill can be in both sets; an empty set 2 slot uses set 1's Skill."
 	if focus_slots or first_choice == null:
 		slot_buttons[mini(picked, slot_buttons.size() - 1)].grab_focus()
 	else:
@@ -279,18 +268,35 @@ func _equipped_item(k: int):
 	return sheet.armor[k - HANDS]
 
 
-func _slot_button(k: int, text: String) -> Button:
-	var b := _button(_slots, text, func(): _pick_slot(k))
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0, 40)
-	if k == picked:
-		b.add_theme_color_override("font_color", STYLE.grace)
-	# Moving the focus onto a slot shows its choices.
-	b.focus_entered.connect(func():
-		if picked != k:
-			picked = k
-			_refresh(true))
-	return b
+## The Skills tab's slots as tiles: each weapon set's 3 Specials, 2 Supers and
+## Ultimate. Returns them in slot order.
+func _skill_slots(p: FighterStats) -> Array[Button]:
+	var tiles: Array[Button] = []
+	for set in 2:
+		_caption(_slots, VersusSelectScript.weapon_set_name(p, set))
+		var row := _tile_row()
+		for i in CharacterSheet.SET_SIZE:
+			var k := set * CharacterSheet.SET_SIZE + i
+			var a: ActionData = sheet.set_skills[k]
+			var column := VBoxContainer.new()
+			column.add_theme_constant_override("separation", 2)
+			row.add_child(column)
+			var tile := ItemTile.of_skill(a, a.display_name if a else "Empty", SKILL_TILE)
+			tile.icon_view.selected = k == picked
+			column.add_child(tile)
+			var caption := Label.new()
+			caption.text = Screen.SKILL_SLOT_NAMES[i]
+			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			caption.add_theme_font_size_override("font_size", 12)
+			column.add_child(caption)
+			tile.pressed.connect(func(): _pick_slot(k))
+			# Moving the focus onto a slot shows its choices.
+			tile.focus_entered.connect(func():
+				if picked != k:
+					picked = k
+					_refresh(true))
+			tiles.append(tile)
+	return tiles
 
 
 func _pick_slot(k: int) -> void:
@@ -367,11 +373,7 @@ func _equipment_list(p: FighterStats) -> Button:
 		_small("Only gear you own is listed. More will come from the chests at the end of dungeons.")
 	if k < HANDS and k % 2 == 1 and _two_handed_main(k):
 		_small("The main hand holds a two-handed weapon. A weapon picked here replaces it.")
-	var grid := GridContainer.new()
-	grid.columns = CHOICE_COLUMNS
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	_list.add_child(grid)
+	var grid := _choice_grid()
 	var first: Button = null
 	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
 	for item in choices(k, sheet):
@@ -394,6 +396,16 @@ func _show_detail(text: String) -> void:
 	var lines := text.split("\n", true, 1)
 	_detail_name.text = lines[0]
 	_detail.text = lines[1] if lines.size() > 1 else ""
+
+
+## An empty grid of choice tiles in the list column.
+func _choice_grid() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = CHOICE_COLUMNS
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	_list.add_child(grid)
+	return grid
 
 
 ## What the detail line says of `item` for slot `k`: its name and numbers,
@@ -484,23 +496,42 @@ func _skill_list(p: FighterStats) -> Button:
 	_list_title.text = "Set %d %s: your %ss" % [set + 1, Screen.SKILL_SLOT_NAMES[i],
 		CharacterSheet.KIND_NAMES[kind]]
 	var current: ActionData = sheet.set_skills[picked]
-	var first := _button(_list, "Empty", func(): put_skill(picked, null))
-	first.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var learned: Array[ActionData] = sheet.learned(kind)
 	if learned.is_empty():
 		_small("No %ss learned yet: they come with levels on the Kingdom screen." % CharacterSheet.KIND_NAMES[kind])
+	var grid := _choice_grid()
 	var target := picked
+	var first := _skill_tile(grid, null, "", current == null, func(): put_skill(target, null))
 	for a in learned:
 		var why := locked_reason(a, set, p)
-		var b := _button(_list, "%s  (%s)%s\n%s" % [a.display_name, ActionData.skill_class_name(a.required_class),
-			"" if why == "" else "   " + why, a.description], func(): put_skill(target, a))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.disabled = why != ""
+		var tile := _skill_tile(grid, a, why, a == current, func(): put_skill(target, a))
 		if a == current:
-			b.add_theme_color_override("font_color", STYLE.grace)
-			first = b
+			first = tile
+	_show_detail(_skill_text(current, ""))
 	return first
+
+
+## A tile in `grid` for Skill `a` (null: empty), locked when `why` isn't "".
+func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on_press: Callable) -> ItemTile:
+	var tile := ItemTile.of_skill(a, a.display_name if a else "Empty", CHOICE_TILE)
+	tile.icon_view.set_flags(why != "", false, worn and a != null)
+	tile.pressed.connect(on_press)
+	var text := _skill_text(a, why)
+	tile.focus_entered.connect(func(): _show_detail(text))
+	grid.add_child(tile)
+	return tile
+
+
+## What the detail says of Skill `a`: its name, its kind and weapon type, what it
+## needs and does, and why it can't be equipped.
+static func _skill_text(a: ActionData, why: String) -> String:
+	if a == null:
+		return "Empty\nNothing in this slot. An empty set 2 slot uses set 1's Skill."
+	var needs := a.requirements_text()
+	var kinds: Array = ["Special", "Super", "Ultimate"]
+	var text := "%s\n%s %s%s\n%s" % [a.display_name, ActionData.skill_class_name(a.required_class),
+		kinds[SkillIcons.kind(a)], ", needs " + needs if needs != "" else "", a.description]
+	return text + ("\n" + why if why != "" else "")
 
 
 ## Why Skill `a` can't go in weapon set `set`, or "": its requirements not

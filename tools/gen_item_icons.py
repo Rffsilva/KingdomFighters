@@ -9,7 +9,9 @@ around it (scripts/game/item_icon.gd), so the icon itself is only the item.
     python3 tools/gen_item_icons.py club fur_mantle ... # only these ids
 
 Groups: weapons (art/icons/weapons/<weapon id>.png), armor
-(art/icons/armor/<art folder>.png, one per piece in tools/lowpoly/armor.py)
+(art/icons/armor/<art folder>.png, one per piece in tools/lowpoly/armor.py),
+skills (art/icons/skills/<shape>.png: the glyph of each effect shape in
+tools/lowpoly/skill_glyphs.py, in greys the game recolors by damage type)
 and slots (art/icons/slots/<slot>.png: white silhouettes the game draws,
 dimmed, in an empty equipment slot).
 """
@@ -22,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lowpoly"))
 from PIL import Image  # noqa: E402
 
 import armor  # noqa: E402
+import skill_glyphs  # noqa: E402
 import mesh as M  # noqa: E402
 import weapons as W  # noqa: E402
 
@@ -114,6 +117,12 @@ def _armor_job(folder, slot, name):
     save(armor_icon(slot, armor._fn(name)), "armor", folder + ".png")
 
 
+# --- Skills ---
+
+def _glyph_job(key):
+    save(fit(tight(skill_glyphs.GLYPHS[key](), flat=True)), "skills", key + ".png")
+
+
 # --- Slots ---
 
 # The silhouette of each equipment slot, from the icon of a typical item.
@@ -141,7 +150,7 @@ def pieces():
 
 def jobs(groups):
     every = not groups
-    ids = [g for g in groups if g not in ("weapons", "armor", "slots")]
+    ids = [g for g in groups if g not in ("weapons", "armor", "slots", "skills")]
     out = []
     for name in list(W.WEAPONS) + list(W.GLOVES):
         if every or "weapons" in groups or name in ids:
@@ -149,6 +158,9 @@ def jobs(groups):
     for folder, (slot, name) in pieces().items():
         if every or "armor" in groups or folder in ids:
             out.append((_armor_job, (folder, slot, name)))
+    for key in skill_glyphs.GLYPHS:
+        if every or "skills" in groups or key in ids:
+            out.append((_glyph_job, (key,)))
     return out
 
 

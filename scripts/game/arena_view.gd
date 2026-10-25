@@ -52,6 +52,8 @@ const STONES_PER_CELL := 2
 ## has its own at its edge.
 const SLOT_SIZE := Vector2(80, 56)
 const SLOT_GAP := 6.0
+## The side of a Skill's icon in its slot.
+const SLOT_ICON := 44.0
 const SKILL_BAR_WIDTH := 6 * 80.0 + 5 * 6.0
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
@@ -1844,13 +1846,26 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
 	# What fills the strip along the bottom: the share of the cost held.
 	var strip := Rect2(rect.position + Vector2(0, rect.size.y - 5), Vector2(rect.size.x * slot.fill, 5))
 	draw_rect(strip, lit if ready else Color(STYLE.bone, 0.35))
-	var mid := rect.position.x + rect.size.x / 2.0
-	_text_centered(Vector2(mid, rect.position.y + 14), _slot_button(slot.action), 11, Color(STYLE.bone, 0.85 if ready else 0.4), rect.size.x - 4)
-	_text_centered(Vector2(mid, rect.position.y + 32), skill.display_name, 13, color, rect.size.x - 4)
+	# The Skill's icon on the left; its button and cost on the right.
+	var icon_box := Rect2(rect.position + Vector2(3, 3), Vector2.ONE * SLOT_ICON)
+	var colors := SkillIcons.colors(STYLE, skill)
+	var glow: Color = colors[0]
+	IconFrame.draw_tile(self, icon_box, glow.darkened(0.78), glow.darkened(0.68), lit if ready else Color(STYLE.bone, 0.3))
+	var art := SkillIcons.colored(STYLE, skill)
+	if art:
+		draw_texture_rect(art, icon_box.grow(-SLOT_ICON * 0.1), false, Color.WHITE if ready else Color(1, 1, 1, 0.45))
+	IconFrame.draw_pips(self, icon_box, SkillIcons.bars(skill))
+	var text_x := rect.position.x + SLOT_ICON + 6.0 + (rect.size.x - SLOT_ICON - 6.0) / 2.0
+	var text_width := rect.size.x - SLOT_ICON - 8.0
+	# The keyboard key and the pad button on two lines, then the cost.
+	var names := _slot_button(slot.action).split(" / ")
+	var button_color := Color(STYLE.bone, 0.85 if ready else 0.4)
+	for k in mini(names.size(), 2):
+		_text_centered(Vector2(text_x, rect.position.y + 15 + k * 12), names[k], 10, button_color, text_width)
 	var cost_color := color
 	if state == SkillSlots.State.SHORT:
 		cost_color = STYLE.health.lightened(0.35)
-	_text_centered(Vector2(mid, rect.position.y + 47), slot.cost, 11, cost_color, rect.size.x - 4)
+	_text_centered(Vector2(text_x, rect.position.y + 43), slot.cost, 10, cost_color, text_width)
 	if state == SkillSlots.State.LOCKED:
 		draw_line(rect.position + Vector2(6, rect.size.y - 8), rect.position + Vector2(rect.size.x - 6, 8), Color(STYLE.health, 0.7), 2.0)
 
