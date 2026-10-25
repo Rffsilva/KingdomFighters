@@ -28,9 +28,15 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] **Going live**: the server is deployed and the game uses it by default (2026-10-25); left for Ricardo: open the bootstrap access link in the Fly logs to make the owner account (and save the recovery key), then make access links for friends; optionally a Brevo account for the mailed reset code (`fly secrets set BREVO_API_KEY=... MAIL_FROM=...`). (added 2026-10-25)
   **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
-- [x] **Account pages' leftovers**: email confirmation by a link built 2026-10-25 (needs the Fly secrets, which exist). The change password page, the owner's Enable and hand over and the per-address sign-in lock are built too.
-- [ ] **Phase 3 leftovers and the vault check**: the server's courtyard sim is built (2026-10-25; left: build its fighters from the vault's character, not the declared one), and the vault check is built as an allowance (2026-10-25); what is left is closing the slow grind (solo dungeons on the server) and checking Skills, gear and chest pieces. (Dungeon runs on the server are built, 2026-10-25: a referee follows the party and pays XP, gold and the chest; backups and regions are not needed for now, Ricardo.) (added 2026-10-25)
-  **Status:** ready · **Size:** L · **Waiting for:** nothing (the referee needs a server release first)
+- [ ] **Require a confirmed email**: email confirmation is built and released (2026-10-25, link mailed on registering) but it only records the state; nothing needs it. (added 2026-10-25, server progression; design: [design/server.md](design/server.md))
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** should anything need a confirmed email, such as making Kingdom invites or being paid XP and loot? Recommended: no for now; add it only if fake accounts become a problem.
+- [ ] **Courtyard sim: fighters from the vault**: the server's courtyard sim (built and released 2026-10-25) builds each player's fighter from the character they declared; it should use the vault's character. (added 2026-10-25, server progression; design: [design/server.md](design/server.md))
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Try the courtyard sim in real browsers**: it was released without a browser test; watch for snap-backs while walking, at doors, and on the training pen's edge, and loosen `DRIFT_UNITS` or the ease step if honest players get corrected. (added 2026-10-25, server progression)
+  **Status:** blocked · **Size:** S · **Waiting for:** the user playing with friends and reporting snap-backs
+- [ ] **Close the slow grind and the unchecked saves**: the vault allowance (released 2026-10-25) limits XP and gold, but Skills, gear and chest pieces are unchecked and a slow grind within the refill rate is still possible; closing it needs solo dungeons run by the server (the referee follows co-op descents only). Backups and regions are not needed for now, Ricardo. (added 2026-10-25, server progression; design: [design/server.md](design/server.md))
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
 
 ## Progression and the Trainer (see [design/progression.md](design/progression.md#the-trainer-built-2026-10-25))
 - [x] **The Trainer** (built 2026-10-25): an NPC at his own rack in the courtyard where levels are picked (stat points, Skill offers) and **Reset points** respends every stat point for free; Skills are never reset. See [design/progression.md](design/progression.md#the-trainer-built-2026-10-25).
