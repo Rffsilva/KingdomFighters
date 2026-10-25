@@ -553,6 +553,9 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	if f.buff:
 		_draw_aura_back(f, feet)
 
+	if f.is_tombstone():
+		_draw_tombstone(f, feet)
+		return
 	var tint := Color.WHITE
 	if f.is_bones():
 		tint = Color.WHITE.darkened(0.15)
@@ -765,6 +768,41 @@ func _draw_boss_bars() -> void:
 			_text(pos + Vector2(BOSS_BAR.x - 150, BOSS_BAR.y + 18), "Ward %d" % f.barrier(), 14,
 				STYLE.barrier.lightened(0.5))
 		_text(pos + Vector2(6, 15), "%d / %d" % [f.health(), f.max_health()], 14)
+
+
+## A fallen player's tombstone: a stone slab with a cross that cracks a little
+## more with every hit a teammate lands, until it breaks and the player rises.
+func _draw_tombstone(f: FighterState, feet: Vector2) -> void:
+	var total := maxi(1, sim.config.tombstone_hits)
+	var taken := total - f.tombstone_hits_left
+	var stone := Color(STYLE.bone).darkened(0.4)
+	var w := 17.0
+	var h := 46.0
+	var shake := Vector2(sin(sim.tick * 1.7) * 1.5, 0.0) if f.hitstop_ticks > 0 else Vector2.ZERO
+	var base := feet + shake
+	var outline := PackedVector2Array()
+	outline.append(base + Vector2(-w, 0))
+	outline.append(base + Vector2(-w, -h + w))
+	for k in range(1, 8):
+		var a := PI + PI * k / 8.0
+		outline.append(base + Vector2(cos(a) * w, -h + w + sin(a) * w))
+	outline.append(base + Vector2(w, -h + w))
+	outline.append(base + Vector2(w, 0))
+	draw_colored_polygon(PackedVector2Array([base + Vector2(-w - 5, 0), base + Vector2(0, 7), base + Vector2(w + 5, 0), base + Vector2(0, -7)]),
+		Color(STYLE.ink, 0.5))
+	draw_colored_polygon(outline, stone)
+	draw_polyline(outline, STYLE.ink, 2.5)
+	var c := base + Vector2(0, -h * 0.62)
+	draw_line(c + Vector2(0, -9), c + Vector2(0, 10), STYLE.ink, 3.0)
+	draw_line(c + Vector2(-6, -3), c + Vector2(6, -3), STYLE.ink, 3.0)
+	# One more crack per hit taken, from the top down.
+	for k in taken:
+		var side := -1.0 if k % 2 == 0 else 1.0
+		var y := -h + 6.0 + k * (h - 10.0) / total
+		var from := base + Vector2(side * (w - 1.0), y)
+		var mid := from + Vector2(-side * 7.0, 8.0)
+		var to := mid + Vector2(side * 4.0, 7.0)
+		draw_polyline(PackedVector2Array([from, mid, to]), STYLE.ink, 2.0)
 
 
 ## Over a pile of bones: a ring filling as the time until it gets up runs out.

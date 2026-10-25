@@ -53,6 +53,9 @@ var boss_queue: Array[ActionData] = []
 ## into a pile, and the hits that pile still takes to break (UnitData.bones_hits).
 var bones_falls := 0
 var bones_hits_left := 0
+## Hits a fallen player's tombstone still takes before it breaks and brings
+## them back (0: not a tombstone). See FighterStats.tombstone.
+var tombstone_hits_left := 0
 
 ## A sleeping computer-controlled fighter does nothing until it is woken (a
 ## dungeon's monsters wait for a player to enter their room).
@@ -211,6 +214,16 @@ func can_revive() -> bool:
 ## True when the fighter lies as a pile of bones that a hit would break.
 func is_bones() -> bool:
 	return status == Status.KO and bones_ticks > 0
+
+
+## True when the fighter lies as a tombstone that its team's hits break.
+func is_tombstone() -> bool:
+	return status == Status.KO and tombstone_hits_left > 0
+
+
+## True when the fighter is defeated and nothing can hit it any more.
+func lies_dead() -> bool:
+	return status == Status.KO and bones_ticks <= 0 and tombstone_hits_left <= 0
 
 
 func is_invulnerable() -> bool:
