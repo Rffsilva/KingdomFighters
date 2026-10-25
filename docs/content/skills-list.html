@@ -1,0 +1,291 @@
+<title>Kingdom Fighters Skills</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  /* Layout: one reading column, a filter box on top, grouped lists of skills with the skill name as the row's anchor. */
+  :root {
+    --bg: #f3f4f6;
+    --surface: #ffffff;
+    --fg: #1d2330;
+    --muted: #596273;
+    --line: #d9dde5;
+    --accent: #8a5a12;
+    --accent-bg: #f3e7cf;
+    --chip-bg: #e8ebf1;
+    --display: "Cinzel", Georgia, serif;
+    --body: "IBM Plex Sans", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12151c; --surface: #1a1f2a; --fg: #e4e7ee; --muted: #9aa3b5; --line: #2b3242;
+      --accent: #e0b05c; --accent-bg: #3a2f1a; --chip-bg: #262d3c; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12151c; --surface: #1a1f2a; --fg: #e4e7ee; --muted: #9aa3b5; --line: #2b3242;
+    --accent: #e0b05c; --accent-bg: #3a2f1a; --chip-bg: #262d3c; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
+    padding-block: 32px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 860px; margin: 0 auto; display: grid; gap: 28px; }
+  header { display: grid; gap: 10px; }
+  h1 { font: 600 clamp(26px, 5vw, 36px)/1.15 var(--display); letter-spacing: .02em; margin: 0; text-wrap: balance; }
+  .lede { margin: 0; color: var(--muted); max-width: 65ch; }
+  .lede code, .note code { font-family: var(--mono); font-size: .9em; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+  nav a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+  nav a:hover, nav a:focus-visible { border-bottom-color: currentColor; outline: none; }
+  .filter { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  #q {
+    flex: 1 1 260px; min-width: 0; font: inherit; color: var(--fg); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px;
+  }
+  #q:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #shown { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  section { display: grid; gap: 8px; }
+  h2 { font: 600 18px/1.3 var(--display); letter-spacing: .04em; margin: 0; display: flex; align-items: baseline; gap: 10px; }
+  .count { font: 500 12px var(--mono); color: var(--muted); letter-spacing: 0; }
+  .blurb { margin: 0 0 4px; color: var(--muted); max-width: 65ch; }
+  .list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .skill { padding: 14px 16px; display: grid; gap: 4px; min-width: 0; }
+  .skill + .skill { border-top: 1px solid var(--line); }
+  .head { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+  code { font: 500 14px var(--mono); color: var(--accent); }
+  .chip { font-size: 12px; color: var(--muted); background: var(--chip-bg); border-radius: 4px; padding: 1px 7px; }
+  .skill p { margin: 0; overflow-wrap: anywhere; }
+  .when { color: var(--muted); font-size: 14px; }
+  .when b { color: var(--fg); font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin-right: 4px; }
+  .note { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; max-width: 65ch; }
+  #none { color: var(--muted); }
+</style>
+<main>
+  <header>
+    <h1>Kingdom Fighters Skills</h1>
+    <p class="lede">The 33 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a></nav>
+  </header>
+  <div class="filter">
+    <input id="q" type="search" placeholder="Filter by name, archetype, weapon or keyword" aria-label="Filter skills">
+    <span id="shown" aria-live="polite"></span>
+  </div>
+  <div id="sections">
+<section id="weapon-families">
+  <h2>Weapon families <span class="count">24</span></h2>
+  <p class="blurb">One skill per weapon family. Each adds a weapon with its base damage, scaling, weight, shared move set, art, Training Room entry, tests and docs. They share docs/content/weapon-classes.md.</p>
+  <ul class="list">
+<li class="skill" data-hay="create-ritual-dagger create a new ritual dagger for kingdom fighters from a plain description, including its base damage, scaling, weight, the ritual daggers&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a dagger, a knife, a ritual dagger, a kris, a dirk or a stiletto, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. assassin intelligence / precision magic and ranged one-handed">
+  <div class="head"><code>create-ritual-dagger</code><span class="chip">Assassin</span><span class="chip">Intelligence / Precision</span><span class="chip">Magic and Ranged</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Ritual Dagger for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Ritual Daggers&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a dagger, a knife, a ritual dagger, a kris, a dirk or a stiletto, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-spellblade create a new spellblade for kingdom fighters from a plain description, including its base damage, scaling, weight, the spellblades&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a sword, a spellblade, a magic sword, a katana, a greatsword or any blade (swords exist only as spellblades), even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. assassin intelligence / precision magic and ranged two-handed">
+  <div class="head"><code>create-spellblade</code><span class="chip">Assassin</span><span class="chip">Intelligence / Precision</span><span class="chip">Magic and Ranged</span><span class="chip">two-handed</span></div>
+  <p class="what">Create a new Spellblade for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Spellblades&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a sword, a spellblade, a magic sword, a katana, a greatsword or any blade (swords exist only as Spellblades), even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-colossal-weapon create a new colossal weapon for kingdom fighters from a plain description, including its base damage, scaling, weight, the colossal weapons&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a colossal weapon, a greatmaul, a giant club, a huge two-handed hammer or any oversized strength weapon, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. barbarian strength melee two-handed">
+  <div class="head"><code>create-colossal-weapon</code><span class="chip">Barbarian</span><span class="chip">Strength</span><span class="chip">Melee</span><span class="chip">two-handed</span></div>
+  <p class="what">Create a new Colossal Weapon for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Colossal Weapons&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a colossal weapon, a greatmaul, a giant club, a huge two-handed hammer or any oversized Strength weapon, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-hammer create a new hammer for kingdom fighters from a plain description, including its base damage, scaling, weight, the hammers&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a hammer, a war hammer, a warhammer, a maul or a one-handed blunt weapon, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. barbarian strength melee one-handed">
+  <div class="head"><code>create-hammer</code><span class="chip">Barbarian</span><span class="chip">Strength</span><span class="chip">Melee</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Hammer for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Hammers&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a hammer, a war hammer, a warhammer, a maul or a one-handed blunt weapon, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-shield create a new shield for kingdom fighters from a plain description, including its base damage, scaling, weight, the shields&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a shield, a buckler, a kite shield, a tower shield or anything that blocks, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. barbarian strength melee one-handed">
+  <div class="head"><code>create-shield</code><span class="chip">Barbarian</span><span class="chip">Strength</span><span class="chip">Melee</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Shield for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Shields&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a shield, a buckler, a kite shield, a tower shield or anything that blocks, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-ceremonial-whip create a new ceremonial whip for kingdom fighters from a plain description, including its base damage, scaling, weight, the ceremonial whips&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a whip, a ceremonial whip, a lash, a flagellum or a chain whip, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. cleric spirit holy one-handed">
+  <div class="head"><code>create-ceremonial-whip</code><span class="chip">Cleric</span><span class="chip">Spirit</span><span class="chip">Holy</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Ceremonial Whip for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Ceremonial Whips&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a whip, a ceremonial whip, a lash, a flagellum or a chain whip, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-sceptre create a new sceptre for kingdom fighters from a plain description, including its base damage, scaling, weight, the sceptres&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a sceptre, a scepter, a holy staff, a crozier or any two-handed spirit catalyst, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. cleric spirit holy two-handed">
+  <div class="head"><code>create-sceptre</code><span class="chip">Cleric</span><span class="chip">Spirit</span><span class="chip">Holy</span><span class="chip">two-handed</span></div>
+  <p class="what">Create a new Sceptre for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Sceptres&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a sceptre, a scepter, a holy staff, a crozier or any two-handed Spirit catalyst, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-seal create a new seal for kingdom fighters from a plain description, including its base damage, scaling, weight, the seals&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a seal, a holy symbol, a talisman, a sacred sigil or any one-handed spirit catalyst, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. cleric spirit holy one-handed">
+  <div class="head"><code>create-seal</code><span class="chip">Cleric</span><span class="chip">Spirit</span><span class="chip">Holy</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Seal for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Seals&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a seal, a holy symbol, a talisman, a sacred sigil or any one-handed Spirit catalyst, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-flail create a new flail for kingdom fighters from a plain description, including its base damage, scaling, weight, the flails&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a flail, a mace, a holy mace or a chain-and-ball weapon, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. crusader strength / spirit melee and holy one-handed">
+  <div class="head"><code>create-flail</code><span class="chip">Crusader</span><span class="chip">Strength / Spirit</span><span class="chip">Melee and Holy</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Flail for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Flails&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a flail, a mace, a holy mace or a chain-and-ball weapon, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-morning-star create a new morning star for kingdom fighters from a plain description, including its base damage, scaling, weight, the morning stars&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a morning star, a two-handed spiked mace or a great holy mace, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. crusader strength / spirit melee and holy two-handed">
+  <div class="head"><code>create-morning-star</code><span class="chip">Crusader</span><span class="chip">Strength / Spirit</span><span class="chip">Melee and Holy</span><span class="chip">two-handed</span></div>
+  <p class="what">Create a new Morning Star for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Morning Stars&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a morning star, a two-handed spiked mace or a great holy mace, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-club create a new club for kingdom fighters from a plain description, including its base damage, scaling, weight, the clubs&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a club, a cudgel, a gnarled branch, a druid&#x27;s club or a one-handed wooden bludgeon, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. druid strength / intelligence melee and magic one-handed">
+  <div class="head"><code>create-club</code><span class="chip">Druid</span><span class="chip">Strength / Intelligence</span><span class="chip">Melee and Magic</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Club for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Clubs&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a club, a cudgel, a gnarled branch, a druid&#x27;s club or a one-handed wooden bludgeon, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-spear create a new spear for kingdom fighters from a plain description, including its base damage, scaling, weight, the spears&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a spear, a pike, a lance, a javelin or a trident, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. druid strength / intelligence melee and magic two-handed">
+  <div class="head"><code>create-spear</code><span class="chip">Druid</span><span class="chip">Strength / Intelligence</span><span class="chip">Melee and Magic</span><span class="chip">two-handed</span></div>
+  <p class="what">Create a new Spear for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Spears&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a spear, a pike, a lance, a javelin or a trident, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-axe create a new axe for kingdom fighters from a plain description, including its base damage, scaling, weight, the axes&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design an axe, a hatchet, a throwing axe, a tomahawk or a one-handed battle axe, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. gladiator strength / precision melee and ranged one-handed">
+  <div class="head"><code>create-axe</code><span class="chip">Gladiator</span><span class="chip">Strength / Precision</span><span class="chip">Melee and Ranged</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Axe for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Axes&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design an axe, a hatchet, a throwing axe, a tomahawk or a one-handed battle axe, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-halberd create a new halberd for kingdom fighters from a plain description, including its base damage, scaling, weight, the halberds&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a halberd, a poleaxe, a glaive, a bardiche or any two-handed axe-headed polearm, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. gladiator strength / precision melee and ranged two-handed">
+  <div class="head"><code>create-halberd</code><span class="chip">Gladiator</span><span class="chip">Strength / Precision</span><span class="chip">Melee and Ranged</span><span class="chip">two-handed</span></div>
+  <p class="what">Create a new Halberd for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Halberds&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a halberd, a poleaxe, a glaive, a bardiche or any two-handed axe-headed polearm, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-scythe create a new scythe for kingdom fighters from a plain description, including its base damage, scaling, weight, the scythes&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a scythe, a war scythe, a reaper&#x27;s blade or a sickle on a pole, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. monk precision / spirit ranged and holy two-handed">
+  <div class="head"><code>create-scythe</code><span class="chip">Monk</span><span class="chip">Precision / Spirit</span><span class="chip">Ranged and Holy</span><span class="chip">two-handed</span></div>
+  <p class="what">Create a new Scythe for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Scythes&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a scythe, a war scythe, a reaper&#x27;s blade or a sickle on a pole, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-spirit-fists create a new spirit fists for kingdom fighters from a plain description, including its base damage, scaling, weight, the spirit fists&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design spirit fists, knuckles, cestus, hand wraps, gauntlets for a monk or any fist weapon, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. monk precision / spirit ranged and holy one-handed">
+  <div class="head"><code>create-spirit-fists</code><span class="chip">Monk</span><span class="chip">Precision / Spirit</span><span class="chip">Ranged and Holy</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Spirit Fists for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Spirit Fists&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design spirit fists, knuckles, cestus, hand wraps, gauntlets for a monk or any fist weapon, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-bow create a new bow for kingdom fighters from a plain description, including its base damage, scaling, weight, the bows&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a bow, a longbow, a shortbow, a recurve or any two-handed arrow shooter, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. ranger precision ranged two-handed">
+  <div class="head"><code>create-bow</code><span class="chip">Ranger</span><span class="chip">Precision</span><span class="chip">Ranged</span><span class="chip">two-handed</span></div>
+  <p class="what">Create a new Bow for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Bows&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a bow, a longbow, a shortbow, a recurve or any two-handed arrow shooter, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-crossbow create a new crossbow for kingdom fighters from a plain description, including its base damage, scaling, weight, the crossbows&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a crossbow, an arbalest, a hand crossbow or any one-handed bolt shooter, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. ranger precision ranged one-handed">
+  <div class="head"><code>create-crossbow</code><span class="chip">Ranger</span><span class="chip">Precision</span><span class="chip">Ranged</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Crossbow for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Crossbows&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a crossbow, an arbalest, a hand crossbow or any one-handed bolt shooter, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-throwing-weapon create a new throwing weapon for kingdom fighters from a plain description, including its base damage, scaling, weight, its kind&#x27;s move set (knives, shurikens, chakrams or kunai), art, training room entry, tests and docs. the user wants to add, make or design throwing knives, chakrams, shurikens, kunai or any small thrown weapon (not throwing axes or javelins: those are the gladiator&#x27;s axes and halberds), even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. ranger precision ranged one-handed">
+  <div class="head"><code>create-throwing-weapon</code><span class="chip">Ranger</span><span class="chip">Precision</span><span class="chip">Ranged</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Throwing Weapon for Kingdom Fighters from a plain description, including its base damage, scaling, weight, its kind&#x27;s move set (knives, shurikens, chakrams or kunai), art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design throwing knives, chakrams, shurikens, kunai or any small thrown weapon (not throwing axes or javelins: those are the Gladiator&#x27;s Axes and Halberds), even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-scroll create a new scroll for kingdom fighters from a plain description, including its base damage, scaling, weight, the scrolls&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a scroll, a parchment, a sacred script or a spell scroll, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. scholar intelligence / spirit magic and holy one-handed">
+  <div class="head"><code>create-scroll</code><span class="chip">Scholar</span><span class="chip">Intelligence / Spirit</span><span class="chip">Magic and Holy</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Scroll for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Scrolls&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a scroll, a parchment, a sacred script or a spell scroll, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-tome create a new tome for kingdom fighters from a plain description, including its base damage, scaling, weight, the tomes&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a tome, a book, a grimoire, a codex or a holy book, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. scholar intelligence / spirit magic and holy two-handed">
+  <div class="head"><code>create-tome</code><span class="chip">Scholar</span><span class="chip">Intelligence / Spirit</span><span class="chip">Magic and Holy</span><span class="chip">two-handed</span></div>
+  <p class="what">Create a new Tome for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Tomes&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a tome, a book, a grimoire, a codex or a holy book, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-catalyst create a new catalyst for kingdom fighters from a plain description, including its base damage, scaling, weight, the catalysts&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a catalyst, an orb, a crystal, a focus or any one-handed intelligence item that casts every attack, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. wizard intelligence magic one-handed">
+  <div class="head"><code>create-catalyst</code><span class="chip">Wizard</span><span class="chip">Intelligence</span><span class="chip">Magic</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Catalyst for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Catalysts&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a catalyst, an orb, a crystal, a focus or any one-handed Intelligence item that casts every attack, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-staff create a new staff for kingdom fighters from a plain description, including its base damage, scaling, weight, the staves&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a staff, a wizard&#x27;s staff, a quarterstaff for spells or any two-handed intelligence catalyst, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. wizard intelligence magic two-handed">
+  <div class="head"><code>create-staff</code><span class="chip">Wizard</span><span class="chip">Intelligence</span><span class="chip">Magic</span><span class="chip">two-handed</span></div>
+  <p class="what">Create a new Staff for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Staves&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a staff, a wizard&#x27;s staff, a quarterstaff for spells or any two-handed Intelligence catalyst, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+<li class="skill" data-hay="create-wand create a new wand for kingdom fighters from a plain description, including its base damage, scaling, weight, the wands&#x27; shared move set, art, training room entry, tests and docs. the user wants to add, make or design a wand, a rod or any small one-handed intelligence catalyst, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;. wizard intelligence magic one-handed">
+  <div class="head"><code>create-wand</code><span class="chip">Wizard</span><span class="chip">Intelligence</span><span class="chip">Magic</span><span class="chip">one-handed</span></div>
+  <p class="what">Create a new Wand for Kingdom Fighters from a plain description, including its base damage, scaling, weight, the Wands&#x27; shared move set, art, Training Room entry, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, make or design a wand, a rod or any small one-handed Intelligence catalyst, even with loose wording like &quot;higher scaling&quot;, &quot;heavier&quot; or &quot;slightly lower damage&quot;.</p>
+</li>
+  </ul>
+</section>
+<section id="skills-specials-supers-ultimates">
+  <h2>Skills (Specials, Supers, Ultimates) <span class="count">4</span></h2>
+  <p class="blurb">How a new Skill is designed, charted and built.</p>
+  <ul class="list">
+<li class="skill" data-hay="create-skill design a new skill for kingdom fighters (a special, super or ultimate) with the skill design guide&#x27;s star chart, scoring its damage, cast time, range, area, hitstun, cc, displacement, utility (and poise for specials), checking its budget against its category and its archetype&#x27;s other skills, recording the values, then building it with create-special, create-super or create-ultimate. the user wants to add, design or balance any skill, chart or score an existing skill, or asks how diverse or balanced an archetype&#x27;s skills are, even if they just describe a move (&quot;a druid move where roots grab the enemy&quot;).">
+  <div class="head"><code>create-skill</code></div>
+  <p class="what">Design a new Skill for Kingdom Fighters (a Special, Super or Ultimate) with the Skill design guide&#x27;s star chart, scoring its Damage, Cast time, Range, Area, Hitstun, CC, Displacement, Utility (and Poise for Specials), checking its budget against its category and its archetype&#x27;s other Skills, recording the values, then building it with create-special, create-super or create-ultimate.</p>
+  <p class="when"><b>Use when</b> The user wants to add, design or balance any Skill, chart or score an existing Skill, or asks how diverse or balanced an archetype&#x27;s Skills are, even if they just describe a move (&quot;a Druid move where roots grab the enemy&quot;).</p>
+</li>
+<li class="skill" data-hay="create-special create a new special (the x / b / y moves that cost mana and stamina) for kingdom fighters, with frame data, mana cost, poise, projectiles, movement or invulnerability, arm motion, training room character tab entry, tests and docs. builds it from an archetype (barbarian, wizard, ranger, cleric, gladiator, crusader, druid, assassin, scholar, monk), picking its skill type, stat requirements by tier and flavor. the user wants to add, design or prototype a special (e.g. &quot;a druid special where roots grab the enemy&quot;), spell, special move, ability or technique (a fireball, a teleport strike, a charge, a reversal), even if they describe it in fighting-game or action-rpg terms rather than calling it a &quot;special&quot;. for 1-bar or 3-bar moves use create-super or create-ultimate instead.">
+  <div class="head"><code>create-special</code></div>
+  <p class="what">Create a new Special (the X / B / Y moves that cost Mana and Stamina) for Kingdom Fighters, with frame data, Mana cost, poise, projectiles, movement or invulnerability, arm motion, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor.</p>
+  <p class="when"><b>Use when</b> The user wants to add, design or prototype a Special (e.g. &quot;a Druid Special where roots grab the enemy&quot;), spell, special move, ability or technique (a fireball, a teleport strike, a charge, a reversal), even if they describe it in fighting-game or action-RPG terms rather than calling it a &quot;Special&quot;. For 1-bar or 3-bar moves use create-super or create-ultimate instead.</p>
+</li>
+<li class="skill" data-hay="create-super create a new super (a 1-bar super gauge move on a + x or b + y) for kingdom fighters, with frame data, super poise, invulnerability, projectiles, multi-hits, finishers, arm motions, training room character tab entry, tests and docs. builds it from an archetype (barbarian, wizard, ranger, cleric, gladiator, crusader, druid, assassin, scholar, monk), picking its skill type, stat requirements by tier and flavor. the user wants to add, design or prototype a super (e.g. &quot;a druid super where roots grab the enemy&quot;), a super move, a 1-bar move, or a flashy fighting-game super (a beam, a rush, a flurry, a big uppercut), even if they don&#x27;t say &quot;super&quot; explicitly. for 3-bar moves use create-ultimate.">
+  <div class="head"><code>create-super</code></div>
+  <p class="what">Create a new Super (a 1-bar Super gauge move on A + X or B + Y) for Kingdom Fighters, with frame data, super poise, invulnerability, projectiles, multi-hits, finishers, arm motions, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor.</p>
+  <p class="when"><b>Use when</b> The user wants to add, design or prototype a Super (e.g. &quot;a Druid Super where roots grab the enemy&quot;), a super move, a 1-bar move, or a flashy fighting-game super (a beam, a rush, a flurry, a big uppercut), even if they don&#x27;t say &quot;Super&quot; explicitly. For 3-bar moves use create-ultimate.</p>
+</li>
+<li class="skill" data-hay="create-ultimate create a new ultimate (the 3-bar super gauge move on rb + lb) for kingdom fighters, with frame data, ultimate poise, invulnerability through sf and af, cancel-anything, buffs, grabs, follow-ups, arm motions, training room character tab entry, tests and docs. builds it from an archetype (barbarian, wizard, ranger, cleric, gladiator, crusader, druid, assassin, scholar, monk), picking its skill type, stat requirements by tier and flavor. the user wants to add, design or prototype an ultimate (e.g. &quot;a druid ultimate where roots grab the enemy&quot;), a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don&#x27;t say &quot;ultimate&quot; explicitly.">
+  <div class="head"><code>create-ultimate</code></div>
+  <p class="what">Create a new Ultimate (the 3-bar Super gauge move on RB + LB) for Kingdom Fighters, with frame data, ultimate poise, invulnerability through SF and AF, cancel-anything, buffs, grabs, follow-ups, arm motions, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor.</p>
+  <p class="when"><b>Use when</b> The user wants to add, design or prototype an Ultimate (e.g. &quot;a Druid Ultimate where roots grab the enemy&quot;), a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don&#x27;t say &quot;Ultimate&quot; explicitly.</p>
+</li>
+  </ul>
+</section>
+<section id="armor-and-dungeons">
+  <h2>Armor and dungeons <span class="count">2</span></h2>
+  <p class="blurb">Wearable gear and procedurally generated maps.</p>
+  <ul class="list">
+<li class="skill" data-hay="create-armor create new armor for kingdom fighters, a single piece (helm, gloves, chest or pants, e.g. a boss helmet) or a whole set, from a plain description or an archetype (barbarian plate, wizard arcane, ...), with armor type, requirement, defense or barrier, weight, rarity, low-poly art layered on the paper-doll sprite, training room character tab entries, tests and docs. the user wants to add, design or make armor, a helmet, gloves, a chestpiece, pants, an armor set, or any wearable gear, even if they just describe a look or a material (&quot;chainmail&quot;, &quot;a knight&#x27;s helm from the first boss&quot;, &quot;a heavier wizard robe with more barrier&quot;).">
+  <div class="head"><code>create-armor</code></div>
+  <p class="what">Create new armor for Kingdom Fighters, a single piece (helm, gloves, chest or pants, e.g. a boss helmet) or a whole set, from a plain description or an archetype (Barbarian Plate, Wizard Arcane, ...), with armor type, requirement, defense or Barrier, weight, rarity, low-poly art layered on the paper-doll sprite, Training Room Character tab entries, tests and docs.</p>
+  <p class="when"><b>Use when</b> The user wants to add, design or make armor, a helmet, gloves, a chestpiece, pants, an armor set, or any wearable gear, even if they just describe a look or a material (&quot;chainmail&quot;, &quot;a knight&#x27;s helm from the first boss&quot;, &quot;a heavier Wizard robe with more Barrier&quot;).</p>
+</li>
+<li class="skill" data-hay="create-dungeon generate, preview, tune or extend procedurally generated kingdom fighters dungeons (maps from the start room to the chest, with rooms, enemies, gates, traps and one chest per player). the user wants a dungeon or dungeon map made, shown or tested for a seed, level or party size, a new dungeon theme or level, a new room kind, trap or gate type, or changes to how dungeons generate, even with loose wording like &quot;make me a crypt map&quot;, &quot;a harder level 3&quot; or &quot;show me seed 12&quot;.">
+  <div class="head"><code>create-dungeon</code></div>
+  <p class="what">Generate, preview, tune or extend procedurally generated Kingdom Fighters dungeons (maps from the start room to the chest, with rooms, enemies, gates, traps and one chest per player).</p>
+  <p class="when"><b>Use when</b> The user wants a dungeon or dungeon map made, shown or tested for a seed, level or party size, a new dungeon theme or level, a new room kind, trap or gate type, or changes to how dungeons generate, even with loose wording like &quot;make me a crypt map&quot;, &quot;a harder level 3&quot; or &quot;show me seed 12&quot;.</p>
+</li>
+  </ul>
+</section>
+<section id="project-workflow">
+  <h2>Project workflow <span class="count">3</span></h2>
+  <p class="blurb">Run by the coordinator or by every thread, not tied to one piece of content.</p>
+  <ul class="list">
+<li class="skill" data-hay="todo-on-close run this before a kingdom fighters thread closes (before resolving it, or in the last reply of finished work). it writes everything the thread left unbuilt to the central to-do list (docs/todo.md) with what each entry is waiting for, ticks what the thread built, and re-checks the whole list for entries that are ready now. you finish, hand off, drop or resolve a thread, or notice you are leaving something for later, even if the user didn&#x27;t mention the to-do list.">
+  <div class="head"><code>todo-on-close</code></div>
+  <p class="what">Run this before a Kingdom Fighters thread closes (before resolving it, or in the last reply of finished work). It writes everything the thread left unbuilt to the central to-do list (docs/todo.md) with what each entry is waiting for, ticks what the thread built, and re-checks the whole list for entries that are ready now.</p>
+  <p class="when"><b>Use when</b> You finish, hand off, drop or resolve a thread, or notice you are leaving something for later, even if the user didn&#x27;t mention the to-do list.</p>
+</li>
+<li class="skill" data-hay="todo-ready for the kingdom fighters coordinator. reads the central to-do list (docs/todo.md), tells ricardo which entries are ready to build, starts threads for the ones he picks, and asks him questions about entries it doesn&#x27;t think can be built yet. ricardo asks what can be done now, what is ready, what is next, to start the to dos, or asks about the to-do list or what an item is waiting for, and also after a thread closes and unblocks something.">
+  <div class="head"><code>todo-ready</code></div>
+  <p class="what">For the Kingdom Fighters coordinator. Reads the central to-do list (docs/todo.md), tells Ricardo which entries are ready to build, starts threads for the ones he picks, and asks him questions about entries it doesn&#x27;t think can be built yet.</p>
+  <p class="when"><b>Use when</b> Ricardo asks what can be done now, what is ready, what is next, to start the to dos, or asks about the to-do list or what an item is waiting for, and also after a thread closes and unblocks something.</p>
+</li>
+<li class="skill" data-hay="next-steps for the kingdom fighters coordinator (or any thread asked). surveys the whole project (what is built, what is designed but unbuilt, what is blocked, where the game is hard to play or unfinished) and suggests the 3 to 5 best new things to work on, ranked, ending with a question on which to start. ricardo asks what we should work on next, for ideas, what is missing, what the game needs, or &quot;what now&quot; without naming a to-do entry. unlike todo-ready it looks beyond docs/todo.md for ideas the list doesn&#x27;t hold.">
+  <div class="head"><code>next-steps</code></div>
+  <p class="what">For the Kingdom Fighters coordinator (or any thread asked). Surveys the whole project (what is built, what is designed but unbuilt, what is blocked, where the game is hard to play or unfinished) and suggests the 3 to 5 best new things to work on, ranked, ending with a question on which to start.</p>
+  <p class="when"><b>Use when</b> Ricardo asks what we should work on next, for ideas, what is missing, what the game needs, or &quot;what now&quot; without naming a to-do entry. Unlike todo-ready it looks beyond docs/todo.md for ideas the list doesn&#x27;t hold.</p>
+</li>
+  </ul>
+</section>
+  </div>
+  <p id="none" hidden>No skill matches that filter.</p>
+  <p class="note">Generated by <code>tools/gen_skills_page.py</code> from the SKILL.md files. A thread that creates or edits a skill reruns it and republishes this page (step 6 of <code>todo-on-close</code>).</p>
+</main>
+<script>
+  (function () {
+    var q = document.getElementById("q"), shown = document.getElementById("shown"), none = document.getElementById("none");
+    var rows = Array.prototype.slice.call(document.querySelectorAll(".skill"));
+    var secs = Array.prototype.slice.call(document.querySelectorAll("section"));
+    function apply() {
+      var terms = q.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+      rows.forEach(function (r) {
+        var ok = terms.every(function (t) { return r.getAttribute("data-hay").indexOf(t) >= 0; });
+        r.hidden = !ok; if (ok) n++;
+      });
+      secs.forEach(function (s) { s.hidden = !s.querySelector(".skill:not([hidden])"); });
+      shown.textContent = terms.length ? n + " of " + rows.length : rows.length + " skills";
+      none.hidden = n > 0;
+    }
+    q.addEventListener("input", apply);
+    apply();
+  })();
+</script>
