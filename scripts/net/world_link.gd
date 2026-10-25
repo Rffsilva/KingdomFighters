@@ -509,6 +509,11 @@ func _on_peer_left(peer: String) -> void:
 	_drop(peer)
 
 
+## Host: the player id of a transport peer, or -1.
+func player_of(peer: String) -> int:
+	return int(_peers.get(peer, -1))
+
+
 func _peer_of(id: int) -> String:
 	for peer in _peers:
 		if _peers[peer] == id:
