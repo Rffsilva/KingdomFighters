@@ -59,7 +59,7 @@ func start(at := &"") -> void:
 func step_world(mine: SimInput) -> void:
 	# The room goes on behind the chest's menu or the stands' seat: the
 	# character just stands.
-	world.step(SimInput.new() if chest.visible or watching or menu.is_open() else mine)
+	world.step(SimInput.new() if chest.visible or gate.visible or watching or menu.is_open() else mine)
 
 
 func _physics_process(delta: float) -> void:
@@ -93,6 +93,22 @@ func use_spot(id: StringName) -> void:
 		chest.open(roster, CharactersScreen.courtyard_slot)
 		return
 	super.use_spot(id)
+
+
+## Everyone standing in the gate hall, this player first.
+func staging_party() -> Array[Dictionary]:
+	var out := super.staging_party()
+	for id in link.remotes:
+		var f := world.fighter_of(id)
+		if f and LAYOUT.in_hall(f.pos / CombatSim.UNITS_PER_PX):
+			out.append({"name": link.remotes[id].sheet.name, "level": link.remotes[id].sheet.level})
+	return out
+
+
+## A descent takes the whole party into a dungeon of its own, which the room
+## can't follow yet: Online mode only shows who is in the hall.
+func descent_blocked() -> String:
+	return "Going down together is coming next. For now the hall shows who is gathered; descend from Kingdom mode."
 
 
 func _spot_text(id: StringName) -> String:

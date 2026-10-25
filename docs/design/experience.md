@@ -2,7 +2,7 @@
 
 How a character earns levels (1 to 30) in a dungeon. **Decided 2026-10-25** with the user; every number is a baseline in `data/xp_config.tres` (`XpConfig`), expected to be tuned. The rules are `scripts/sim/xp_rules.gd` (integer math, no engine); the sim only reports kills. Test: `tests/test_xp.gd`.
 
-Not built yet: playing the dungeon (so nothing awards XP in play), the picker for the two levels below, the "Level up" screen at the end of a run and the Glossary entry. What is built is the formula, the config, the map's monster level and `CharacterSheet.xp` / `gain_xp`.
+The Gatekeeper's menu picks the two levels below and a solo run plays ([dungeons.md](dungeons.md#playing-a-dungeon-built-2026-10-25-solo)). Not built yet: awarding XP in a run (kills and the end chest), the "Level up" screen at the end of a run and the Glossary entry. What is built is the formula, the config, the map's monster level and `CharacterSheet.xp` / `gain_xp`.
 
 ## Two dials for a dungeon
 - **Dungeon level** (1 to 4 in the Crypt): the layout and **which ranks appear** (see [dungeons.md](dungeons.md)). It also sets the loot odds ([loot-drops.md](loot-drops.md)) and the chest's XP.

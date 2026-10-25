@@ -40,6 +40,10 @@ var projectile_serial := 0
 var buff: BuffData
 var buff_ticks := 0
 
+## A sleeping computer-controlled fighter does nothing until it is woken (a
+## dungeon's monsters wait for a player to enter their room).
+var dormant := false
+
 var status := Status.FREE
 var action: ActionData
 var action_tick := 0

@@ -197,6 +197,7 @@ spawns = Array[Dictionary]([{
 "drop": {
 "coins": 11,
 "kind": &"gold",
+"potions": 2,
 "value": 17
 },
 "level": 12,
@@ -237,6 +238,7 @@ spawns = Array[Dictionary]([{
 "drop": {
 "coins": 11,
 "kind": &"gold",
+"potions": 2,
 "value": 17
 },
 "level": 12,

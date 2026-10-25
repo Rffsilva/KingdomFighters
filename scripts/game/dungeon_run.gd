@@ -1,0 +1,59 @@
+class_name DungeonRun
+extends RefCounted
+## One descent, as the Gatekeeper sets it up: the dungeon, its level (the
+## layout and which monsters appear), the monsters' level, the seed that makes
+## its map and who goes. The courtyard hands it to the dungeon
+## scene through `current`.
+
+## The dungeons the Gatekeeper offers.
+const THEMES: Array[DungeonTheme] = [preload("res://data/dungeons/themes/crypt.tres")]
+## A dungeon takes at most this many players.
+const MAX_PARTY := DungeonGenerator.MAX_PLAYERS
+
+## The run the dungeon scene plays next, set by whoever starts it.
+static var current: DungeonRun
+
+var theme: DungeonTheme
+var level := 1
+## How strong the monsters are (the party's average level unless the players
+## changed it).
+var monster_level := 1
+var seed_value := 1
+## Who goes: {name, level}, the first being this player.
+var party: Array[Dictionary] = []
+
+
+func _init(dungeon: DungeonTheme, dungeon_level: int, dungeon_seed: int, members: Array[Dictionary],
+		monsters_level := 0) -> void:
+	theme = dungeon
+	level = dungeon_level
+	seed_value = dungeon_seed
+	party = members
+	monster_level = monsters_level if monsters_level > 0 else party_level()
+
+
+## A new seed for every descent (1 to 999999, easy to read out).
+static func random_seed() -> int:
+	return randi() % 999999 + 1
+
+
+## The party's average level: what the Gatekeeper suggests for the monsters.
+func party_level() -> int:
+	return average_level(party)
+
+
+static func average_level(members: Array[Dictionary]) -> int:
+	var levels := []
+	for m in members:
+		levels.append(m.level)
+	return XpRules.suggested_monster_level(levels, max_level())
+
+
+## The dungeon's map for this run.
+func make_map() -> DungeonMap:
+	return DungeonGenerator.generate(theme, level, seed_value, party.size(), monster_level)
+
+
+## The highest level a monster (or a player) can have.
+static func max_level() -> int:
+	return StatRules.new().max_level

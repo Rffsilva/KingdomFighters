@@ -21,6 +21,14 @@ const WELL_ROOF_HEIGHT := 78.0
 const CHEST_HEIGHT := 30.0
 const CHEST_LID := 10.0
 const GEMSMITH_SCALE := 1.35
+## The gate hall: its north wall (with the great gate), the low south wall,
+## the castle's wall, the great gate and the Gatekeeper.
+const HALL_WALL_HEIGHT := 128.0
+const HALL_SOUTH_HEIGHT := 40.0
+const CASTLE_WALL_HEIGHT := 74.0
+const GREAT_GATE_HEIGHT := 104.0
+const GATEKEEPER_SCALE := 1.35
+const LECTERN_HEIGHT := 34.0
 const SIGN_HEIGHT := 58.0
 ## The stands' tiers: how many, and how tall the lowest one is and each next.
 const STAND_TIERS := 3
@@ -110,6 +118,7 @@ func draw_ground(canvas: CanvasItem) -> void:
 		var r := 4.0 + fmod(k * 7.0, 9.0)
 		canvas.draw_colored_polygon(_facet(at(p), r, k), style.dirt_dark)
 	_draw_duel_ground(canvas)
+	_draw_hall_floor(canvas)
 	# The keep's shadow on the ground in front of it.
 	var foot := float(layout.keep_wall.end.y)
 	for k in 4:
@@ -119,6 +128,51 @@ func draw_ground(canvas: CanvasItem) -> void:
 	var edge := [at(Vector2(left, foot)), at(Vector2(left, hh)), at(Vector2(right, hh)), at(Vector2(right, foot))]
 	for k in 4:
 		canvas.draw_polyline(PackedVector2Array(edge), Color(style.void_color, 0.35), 40.0 - k * 9.0)
+
+
+## The gate hall's floor: dark dressed stone laid in squares, a ring of
+## runes in the middle where the party gathers (the staging area), and the
+## stairs up against the castle's wall.
+func _draw_hall_floor(canvas: CanvasItem) -> void:
+	var hall := Rect2(layout.hall)
+	var step := 56.0
+	var cols := int(hall.size.x / step) + 1
+	var rows := int(hall.size.y / step) + 1
+	for row in rows:
+		for col in cols:
+			var tile := Rect2(hall.position + Vector2(col, row) * step, Vector2(step, step)).intersection(hall)
+			var pick := absi(col * 73856093 ^ row * 19349663) % 7
+			var tone: Color = style.keep_dark.lerp(style.void_color, 0.35 + 0.1 * (pick % 3))
+			canvas.draw_colored_polygon(_ground_rect(tile), tone)
+			var outline := _ground_rect(tile)
+			outline.append(outline[0])
+			canvas.draw_polyline(outline, Color(style.ink, 0.5), 1.5)
+	# The ring of runes.
+	var center := Vector2(layout.great_gate_x, hall.position.y + hall.size.y * 0.62)
+	for k in 3:
+		var radius := 90.0 + k * 38.0
+		var ring := PackedVector2Array()
+		for a in 48:
+			var angle := TAU * a / 48.0
+			ring.append(at(center + Vector2(cos(angle), sin(angle)) * radius))
+		ring.append(ring[0])
+		canvas.draw_polyline(ring, Color(style.grace_dark, 0.55 if k == 1 else 0.3), 2.5 if k == 1 else 1.5)
+	for a in 12:
+		var angle := TAU * a / 12.0 + 0.2
+		var from := center + Vector2(cos(angle), sin(angle)) * 90.0
+		var to := center + Vector2(cos(angle), sin(angle)) * 166.0
+		canvas.draw_line(at(from), at(to), Color(style.grace_dark, 0.3), 1.5)
+	_centered(canvas, at(center) + Vector2(0, 5), "STAGING AREA", 15, Color(style.grace, 0.55))
+	# The stairs up: steps along the castle's wall, lit toward the top.
+	var stairs := Rect2(layout.hall_stairs)
+	for k in 5:
+		var depth := stairs.size.x / 5.0
+		var step_rect := Rect2(stairs.position.x + k * depth, stairs.position.y, depth, stairs.size.y)
+		var shade := style.keep_stone.lerp(style.keep_light, 0.2 + 0.16 * (4 - k))
+		canvas.draw_colored_polygon(_ground_rect(step_rect), shade)
+		canvas.draw_polyline(PackedVector2Array([at(step_rect.position), at(Vector2(step_rect.position.x, step_rect.end.y))]),
+			Color(style.ink, 0.7), 2.0)
+	_centered(canvas, at(stairs.get_center()) + Vector2(0, 52), "UP", 14, Color(style.bone, 0.7))
 
 
 ## The dueling ground: sand, raked in rings, with a circle of grace around
@@ -182,6 +236,12 @@ func props() -> Array[Dictionary]:
 			"draw": func(canvas): _draw_duel_mark(canvas, mark, k)})
 	out.append({"y": layout.stands.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_stands})
 	out.append({"y": layout.east_wall().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_east_wall})
+	out.append({"y": layout.castle_wall.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_castle_wall})
+	out.append({"y": layout.hall_north().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_hall_north})
+	# The Gatekeeper stands behind his lectern, so is drawn first.
+	out.append({"y": (layout.gatekeeper.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gatekeeper})
+	out.append({"y": layout.gatekeeper.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_lectern})
+	out.append({"y": layout.hall_south().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_hall_south})
 	return out
 
 
@@ -544,3 +604,124 @@ func _draw_gemsmith_counter(canvas: CanvasItem) -> void:
 		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 34.0)
 		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, 34.0), back_left, back_right,
 			front_right - Vector2(0, 34.0), front_right]), style.grace, 2.5)
+
+
+# --- The gate hall ---
+
+## The castle's wall between the courtyard and the gate hall: plain stone.
+func _draw_castle_wall(canvas: CanvasItem) -> void:
+	_block(canvas, Rect2(layout.castle_wall), CASTLE_WALL_HEIGHT, style.keep_light, style.keep_stone)
+
+
+## The low wall along the hall's south side.
+func _draw_hall_south(canvas: CanvasItem) -> void:
+	_block(canvas, Rect2(layout.hall_south()), HALL_SOUTH_HEIGHT, style.keep_light, style.keep_stone)
+
+
+## The hall's north wall: tall dressed stone with the great gate in it, a
+## torch either side, shut on the dark stairs down to the dungeon.
+func _draw_hall_north(canvas: CanvasItem) -> void:
+	var wall := Rect2(layout.hall_north())
+	_block(canvas, wall, HALL_WALL_HEIGHT, style.keep_light, style.keep_stone)
+	var foot_y := at(Vector2(0, wall.end.y)).y
+	var left := at(Vector2(wall.position.x, wall.end.y)).x
+	var right := at(Vector2(wall.end.x, wall.end.y)).x
+	for k in range(1, 7):
+		var y := foot_y - k * HALL_WALL_HEIGHT / 7.0
+		canvas.draw_line(Vector2(left, y), Vector2(right, y), style.keep_dark, 1.5)
+		var x := left + (24.0 if k % 2 == 0 else 0.0)
+		while x < right:
+			canvas.draw_line(Vector2(x, y), Vector2(x, y + HALL_WALL_HEIGHT / 7.0), style.keep_dark, 1.5)
+			x += 48.0
+	var foot := at(Vector2(layout.great_gate_x, wall.end.y))
+	var half := layout.great_gate_width / 2.0 - 10.0
+	var spring := GREAT_GATE_HEIGHT - half
+	var arch := PackedVector2Array([foot + Vector2(-half, 0)])
+	for k in 9:
+		var a := PI + PI * k / 8.0
+		arch.append(foot + Vector2(cos(a) * half, -spring + sin(a) * half))
+	arch.append(foot + Vector2(half, 0))
+	var frame := PackedVector2Array()
+	for p in arch:
+		frame.append(foot + (p - foot) * Vector2(1.14, 1.08))
+	_poly(canvas, frame, style.keep_light)
+	_poly(canvas, arch, style.void_color)
+	# Stairs going down into the dark, then the portcullis, shut.
+	for k in 5:
+		var y := foot.y - 3.0 - k * 8.0
+		var w := half * (0.92 - k * 0.14)
+		canvas.draw_line(Vector2(foot.x - w, y), Vector2(foot.x + w, y), style.keep_stone, 4.0)
+	for k in range(-5, 6):
+		var gx := foot.x + k * half / 5.5
+		canvas.draw_line(Vector2(gx, foot.y - GREAT_GATE_HEIGHT + 6), Vector2(gx, foot.y), style.iron, 3.5)
+	for k in 5:
+		var gy := foot.y - 12.0 - k * 19.0
+		canvas.draw_line(Vector2(foot.x - half + 3, gy), Vector2(foot.x + half - 3, gy), style.iron, 3.0)
+	if highlight == &"gatekeeper":
+		var glow := frame.duplicate()
+		glow.append(frame[0])
+		canvas.draw_polyline(glow, style.grace, 3.0)
+	var plaque := Rect2(foot + Vector2(-70, -GREAT_GATE_HEIGHT - 38), Vector2(140, 26))
+	_poly(canvas, _rect(plaque), style.keep_dark)
+	canvas.draw_rect(plaque.grow(-3), style.grace_dark, false, 1.5)
+	_centered(canvas, plaque.get_center() + Vector2(0, 6), "THE DESCENT", 16,
+		style.grace if highlight == &"gatekeeper" else style.bone)
+	for side in [-1.0, 1.0]:
+		_draw_torch(canvas, foot + Vector2(side * (half + 34), -GREAT_GATE_HEIGHT * 0.55), int(side * 5) + 3)
+	for x in [layout.hall.position.x + 40.0, layout.hall.end.x - 40.0]:
+		_draw_banner(canvas, Vector2(at(Vector2(x, wall.end.y)).x, foot_y - HALL_WALL_HEIGHT + 14))
+
+
+## The Gatekeeper's lectern: wood, with a ledger open on it.
+func _draw_lectern(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.gatekeeper)
+	_block(canvas, r, LECTERN_HEIGHT, style.wood_light, style.wood)
+	var top_y := at(Vector2(r.get_center().x, r.end.y)).y - LECTERN_HEIGHT
+	var page := Vector2(at(r.get_center()).x, top_y - 4.0)
+	_poly(canvas, PackedVector2Array([page + Vector2(-20, 4), page + Vector2(-1, -4), page + Vector2(-1, 6),
+		page + Vector2(-20, 14)]), style.bone, 1.2)
+	_poly(canvas, PackedVector2Array([page + Vector2(1, -4), page + Vector2(20, 4), page + Vector2(20, 14),
+		page + Vector2(1, 6)]), style.bone.darkened(0.08), 1.2)
+	if highlight == &"gatekeeper":
+		var front_left := at(Vector2(r.position.x, r.end.y))
+		var front_right := at(r.end)
+		var back_left := at(r.position) - Vector2(0, LECTERN_HEIGHT)
+		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, LECTERN_HEIGHT)
+		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, LECTERN_HEIGHT), back_left,
+			back_right, front_right - Vector2(0, LECTERN_HEIGHT), front_right]), style.grace, 2.5)
+
+
+## The Gatekeeper: a warden in a dark cloak and a round iron helm, a ring of
+## keys at his belt and a lit lantern held up.
+func _draw_gatekeeper(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.gatekeeper)
+	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0,
+		Vector2(GATEKEEPER_SCALE, GATEKEEPER_SCALE))
+	var feet := Vector2.ZERO
+	var cloak := style.keep_stone.lerp(style.banner, 0.35)
+	var lit := highlight == &"gatekeeper"
+	_poly(canvas, PackedVector2Array([feet + Vector2(-24, 0), feet + Vector2(-15, -60), feet + Vector2(15, -60),
+		feet + Vector2(24, 0)]), cloak)
+	canvas.draw_line(feet + Vector2(0, -2), feet + Vector2(0, -58), cloak.darkened(0.4), 2.0)
+	# The belt and its keys.
+	canvas.draw_line(feet + Vector2(-15, -30), feet + Vector2(15, -30), style.wood_dark, 4.0)
+	for k in 3:
+		var key := feet + Vector2(-8 + k * 8, -26)
+		canvas.draw_line(key, key + Vector2(0, 10), style.grace_dark, 2.0)
+		canvas.draw_circle(key + Vector2(0, 12), 2.5, style.grace)
+	# The helm: a dome with a visor slit and a crest.
+	var head := feet + Vector2(0, -76)
+	_poly(canvas, PackedVector2Array([head + Vector2(-14, 12), head + Vector2(-14, -4), head + Vector2(-8, -16),
+		head + Vector2(8, -16), head + Vector2(14, -4), head + Vector2(14, 12)]), style.iron.lightened(0.1))
+	canvas.draw_rect(Rect2(head + Vector2(-10, -2), Vector2(20, 5)), style.ink)
+	_poly(canvas, PackedVector2Array([head + Vector2(-3, -16), head + Vector2(0, -26), head + Vector2(3, -16)]),
+		style.banner, 1.0)
+	# The lantern in the right hand.
+	var hand := feet + Vector2(30, -50)
+	canvas.draw_line(feet + Vector2(15, -54), hand, cloak.lightened(0.1), 5.0)
+	var lantern := hand + Vector2(0, -2)
+	canvas.draw_line(lantern, lantern + Vector2(0, 8), style.iron, 2.0)
+	canvas.draw_circle(lantern + Vector2(0, 16), 18.0 if lit else 14.0, Color(style.grace, 0.3 if lit else 0.16))
+	_poly(canvas, PackedVector2Array([lantern + Vector2(-5, 8), lantern + Vector2(5, 8), lantern + Vector2(6, 24),
+		lantern + Vector2(-6, 24)]), style.grace, 1.2)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

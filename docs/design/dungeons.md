@@ -36,5 +36,27 @@ A spawn's `rank` is a unit type id (`grunt`, `champion`, `elite`, `fighter`, `bo
 
 ![Crypt level 4, seed 7](../screenshots/dungeons/crypt_4_seed7.png)
 
+## Playing a dungeon (built 2026-10-25, solo)
+The courtyard's **Dungeon door** leads down a stair to the **gate hall**, the staging area, a walled hall east of the castle (the same world, so Online mode shows everyone standing in it). In it, the **Gatekeeper** stands behind his lectern in front of the great gate; using the lectern opens his menu (`dungeon_gate.gd`):
+
+- **Dungeon** (the Crypt, for now) and **Level** (1 to 4, the layout and which ranks appear).
+- **Monster level** (the level of the monsters), apart from the dungeon level: suggested as the party's average (`XpRules.suggested_monster_level`), changeable with - and +, and "Party's level" brings the suggestion back (decided 2026-10-25, see [experience.md](experience.md)).
+- **In the staging area**: everyone standing in the hall goes down together (4 at most); **Descend** starts the run with a fresh seed.
+
+![The gate hall](../screenshots/dungeons/gate_hall.png)
+![The Gatekeeper's menu](../screenshots/dungeons/gatekeeper_menu.png)
+
+A descent is a `DungeonRun` (theme, level, monster level, seed, party) that the dungeon scene plays (`dungeon.gd`, drawn by `dungeon_painter.gd`): the map's walls are `SimConfig.walls` and the camera scrolls both ways (`ArenaView.scroll_vertical`; the floor is drawn live, only what is on screen, `ArenaView.live_floor`). The whole fight kit works. `DungeonRunner` (`scripts/sim/`, integer math) runs the rules each tick:
+
+- **Teams**: players are team 1, monsters team 2 (`FighterStats.team`, `CombatSim.hostile`; team 0 is everyone against everyone, as in Versus). Monsters are goblin soldiers of the map's units and levels with their gear (`monster_stats`), and a mini-boss drops its map `drop` (coins, value, potions).
+- **Sleeping monsters** (`FighterState.dormant`): the idle ones stand still until a player walks into their room, so nothing chases through walls (there is no pathfinding). An **ambush** room's and the boss room's spawns arrive on entry.
+- **Locked rooms** shut their doors (`CombatSim.doors`, solid like walls, in the saved state) once a player is inside and none stands in a doorway (56 px), and open when the room's monsters are dead.
+- **Spikes** rise on their cycle and hurt whoever stands on them for **12% of their Health** (`trap_damage_percent`), at most once every 45 ticks (`trap_hit_gap_ticks`), a "hazard" event (`CombatSim.hazard_hit`).
+- **The end**: the chest room's monsters dead clears the dungeon; every player down fails it. The party's **gold is kept if the dungeon is cleared** and lost if the character falls (**Proposed**; it is paid into the account's gold, the Gemsmith's), and Use goes back up to the gate hall. Esc opens the menu (Resume, Controls, Leave the dungeon).
+
+![A locked room](../screenshots/dungeons/run_locked_room.png)
+
+Tools: `tools/dungeon_shots.gd` takes these screenshots under `xvfb-run` (its header has the command). Test: `tests/test_dungeon_run.gd`.
+
 ## Not built yet
-Playing the dungeon, the dungeon level and monster level pickers ([experience.md](experience.md)), the other themes (caves, flooded ruins, frozen keep: each needs its race), the goblin bosses (placeholders now), the boss room's reward, the chests' loot, what gold buys, picking up and showing coins, floor traps' damage, minimap drawing and a daily seed.
+Online co-op descents (the room can't follow a party into a shared sim yet: the gate hall shows who is gathered and the Gatekeeper says so), gates, levers and plates (the gates in a map are open for now), opening the chests and the XP and loot of a clear ([experience.md](experience.md), [loot-drops.md](loot-drops.md)), XP for kills, the minimap, the other themes (caves, flooded ruins, frozen keep: each needs its race), the goblin bosses (placeholders now; the boss room's boss stands in as an Elite), the boss room's reward, what gold buys, and a daily seed.

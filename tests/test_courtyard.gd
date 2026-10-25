@@ -77,8 +77,18 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"dungeon", &"chest", &"gemsmith", &"stands", &"duel0", &"duel1"],
-		"the Arena, the Dungeon, the gear chest, the Gemsmith, the stands and the duel marks can be used")
+	_check(ids == [&"arena", &"dungeon", &"hall_stairs", &"gatekeeper", &"chest", &"gemsmith", &"stands", &"duel0", &"duel1"],
+		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the gear chest, the Gemsmith, the stands and the duel marks can be used")
+	# The gate hall: reached from the Dungeon door's stairs, walled in, with the Gatekeeper behind his lectern.
+	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door]:
+		for w in walls:
+			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
+	_check(LAYOUT.in_hall(LAYOUT.hall_arrival) and not LAYOUT.in_hall(LAYOUT.spawn), "the hall is east of the castle")
+	_check(Courtyard.spot_at(LAYOUT.hall_arrival).is_empty(), "the stairs down land in open ground")
+	_check(LAYOUT.hall.encloses(LAYOUT.hall_stairs), "the stairs up are in the hall")
+	_check(LAYOUT.castle_wall in walls and LAYOUT.hall_north() in walls and LAYOUT.hall_south() in walls
+		and LAYOUT.gatekeeper in walls, "the hall is walled and the lectern is solid")
+	_check(LAYOUT.bounds.encloses(LAYOUT.hall), "the hall is inside the castle's ground")
 	_check(LAYOUT.chest in walls and LAYOUT.keep_wall in walls, "the chest and the keep are solid")
 
 
@@ -299,7 +309,18 @@ func _test_scene() -> void:
 	yard.use_spot(&"arena")
 	_check(yard.message == "The Arena is coming soon.", "the Arena is coming soon")
 	yard.use_spot(&"dungeon")
-	_check(yard.message == "The Dungeon is coming soon.", "the Dungeon is coming soon")
+	_check(LAYOUT.in_hall(yard.feet()) and yard.feet() == LAYOUT.hall_arrival, "the Dungeon door's stairs lead down to the gate hall")
+	yard._physics_process(1.0 / 60.0)
+	_check(yard.place == "Gate hall", "the hall has its own name")
+	yard.use_spot(&"gatekeeper")
+	_check(yard.gate.visible and paused and yard.gate.party.size() == 1 and yard.gate.party[0].name == "Ivo"
+		and yard.gate.monster_level == 4, "the Gatekeeper opens his menu with the party, monsters at its level")
+	yard._back()
+	_check(not yard.menu.is_open(), "Esc doesn't open the menu over the Gatekeeper")
+	yard.gate.close()
+	_check(not paused, "closing the Gatekeeper's menu resumes")
+	yard.use_spot(&"hall_stairs")
+	_check(yard.feet() == LAYOUT.spawn_door and not LAYOUT.in_hall(yard.feet()), "the stairs up lead back to the courtyard")
 	yard.use_spot(&"chest")
 	_check(yard.chest.visible and paused and yard.chest.sheet == yard.character, "the chest opens its menu, the courtyard waits")
 	var maul: WeaponData = load("res://data/weapons/greatmaul/greatmaul.tres")
