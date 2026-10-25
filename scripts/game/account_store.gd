@@ -42,7 +42,7 @@ static func from_dict(d: Dictionary, chest: AccountChest) -> void:
 		var rarity := clampi(int(e.get("rarity", 0)), 0, 2)
 		var loot := LootItem.new(GearInstance.base_of(item), rarity, StringName(str(e.get("archetype", ""))))
 		loot.gems = GearInstance.valid_gems(item, rarity, e.get("gems", []))
-		loot.gear_level = clampi(int(e.get("level", 0)), 0, 12)
+		loot.gear_level = clampi(int(e.get("level", 0)), 0, GearLevels.TABLE.max_level)
 		chest.pieces.append(loot)
 	var jewels: Array = d.get("jewels", [])
 	for i in mini(jewels.size(), chest.jewels.size()):

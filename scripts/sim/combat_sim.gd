@@ -294,7 +294,9 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 ## - spells (Magic and Holy Skills): the Skill's own damage × (1 + Power);
 ## - Neutral Skills: their own damage × (1 + their own scaling).
 ## A `melee` hit adds Strength's flat bonus to the base of attacks made with
-## a Melee weapon, and to nothing else.
+## a Melee weapon, and to nothing else. The gear level of the weapons behind
+## the hit multiplies their base (gear_level_percent; per hand for Melee and
+## Ranged Skills).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	return (_hit_damage_base_milli(f, a, melee) * f.stats.damage_percent() / 100
 		* rules.soldier_level_damage_percent(f.stats) / 100)
@@ -304,7 +306,7 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var flat_milli := rules.melee_bonus_milli(f.stats) if melee else 0
 	var own := weapon_with_move(f, a)
 	if own:
-		return _attack_base_milli(own, a, flat_milli) * (10000 + power(f)) / 10000
+		return _attack_base_milli(own, a, flat_milli) * GearLevels.percent(own) / 100 * (10000 + power(f)) / 10000
 	var c := a.required_class
 	if c == ActionData.WeaponClass.MELEE or c == ActionData.WeaponClass.RANGED:
 		var held := weapons_of_type(f, c)
@@ -313,7 +315,7 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 		var bases: Array[int] = []
 		var points: Array[int] = []
 		for w in held:
-			bases.append(_attack_base_milli(w, a, flat_milli))
+			bases.append(_attack_base_milli(w, a, flat_milli) * GearLevels.percent(w) / 100)
 			points.append(w.scaling_points(f.stats))
 		var base := rules.combine_hands(bases, points)
 		return _dual_wield(base * (10000 + power(f)) / 10000, held_weapons(f).size())
@@ -322,7 +324,19 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var bonus := scaling_bonus(f, a)
 	if c == ActionData.WeaponClass.NONE:
 		return a.damage * 1000 * (10000 + bonus) / 10000
-	return _dual_wield(scaled_milli(a.damage, bonus), held_weapons(f).size())
+	return _dual_wield(scaled_milli(a.damage, bonus) * gear_level_percent(f, a) / 100, held_weapons(f).size())
+
+
+## What the gear level of the weapons behind `a` adds (JewelTable), as a
+## percent: its own weapon's for a weapon's move, the held weapons of its type
+## (on average) for a typed Skill, none (100) for a Neutral Skill.
+func gear_level_percent(f: FighterState, a: ActionData) -> int:
+	var own := weapon_with_move(f, a)
+	if own:
+		return GearLevels.percent(own)
+	if a.required_class == ActionData.WeaponClass.NONE:
+		return 100
+	return GearLevels.average_percent(weapons_of_type(f, a.required_class))
 
 
 ## Attack `a`'s base damage (×1000) with weapon `w`, before scaling: its
@@ -1140,7 +1154,7 @@ func _apply_self_effects() -> void:
 		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)
 		if f.action.heal > 0:
-			var healed := heal(f, scaled_milli(f.action.heal, scaling_bonus(f, f.action)))
+			var healed := heal(f, scaled_milli(f.action.heal, scaling_bonus(f, f.action)) * gear_level_percent(f, f.action) / 100)
 			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
 
 

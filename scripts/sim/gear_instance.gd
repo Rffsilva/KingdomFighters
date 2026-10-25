@@ -41,6 +41,16 @@ static func ensure(item: Resource) -> Resource:
 	return make(item, item.rarity, [], 0) if item.rarity > 0 else item
 
 
+## `item` as its own copy whatever it carries (so its gear level can grow).
+static func own(item: Resource) -> Resource:
+	if is_instance(item):
+		return item
+	var piece: Resource = item.duplicate()
+	piece.source_path = source_of(item)
+	piece.gems = item.gems.duplicate()
+	return piece
+
+
 static func to_entry(item: Resource):
 	if not is_instance(item):
 		return item.resource_path
@@ -56,7 +66,7 @@ static func from_entry(entry, loader: Callable) -> Resource:
 		if base == null:
 			return null
 		var rarity := clampi(int(entry.get("rarity", 0)), 0, 2)
-		return make(base, rarity, valid_gems(base, rarity, entry.get("gems", [])), clampi(int(entry.get("level", 0)), 0, 12))
+		return make(base, rarity, valid_gems(base, rarity, entry.get("gems", [])), clampi(int(entry.get("level", 0)), 0, GearLevels.TABLE.max_level))
 	return loader.call(str(entry))
 
 
