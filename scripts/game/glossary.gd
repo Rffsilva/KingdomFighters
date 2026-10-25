@@ -262,7 +262,7 @@ static func _buffs(h: Color) -> String:
 static func _gems(h: Color) -> String:
 	var t: GemTable = GearGems.TABLE
 	var text := _section("Gems", h) + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear 0, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. From +%d a piece's gems are locked.
-[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills (the weapon set they sit in), and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in.
+[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills (the weapon set they sit in), and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Glancing Blows, Health and Health regeneration), the others do what their name says.
 [table=4][cell][b]Gem[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
 		t.slots(1), t.slots(2), 3, t.lock_level, t.two_handed_percent]
 	for g in t.gems:

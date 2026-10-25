@@ -78,7 +78,14 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"preci
 ## `value` (one of the piece's stats) grown by its scaling for wearer `s`,
 ## counted by `rules` (the default StatRules without one).
 func scaled(value: int, s: FighterStats, rules: StatRules = null) -> int:
-	var grown := value
+	return (scaled_hundredths(value, s, rules) + 50) / 100
+
+
+## `scaled`, in hundredths: the totals add pieces up in hundredths before
+## rounding to the nearest, so an Increase defenses gem isn't lost to rounding on the
+## small values (Glancing Blows is a few percent a piece).
+func scaled_hundredths(value: int, s: FighterStats, rules: StatRules = null) -> int:
+	var growth := 10000
 	var stats := required_stats()
 	if scaling != 0 and value != 0 and not stats.is_empty():
 		var r := rules if rules else StatRules.new()
@@ -86,10 +93,16 @@ func scaled(value: int, s: FighterStats, rules: StatRules = null) -> int:
 		for stat in stats:
 			milli += r.effective_milli(int(s.get(stat)))
 		milli /= stats.size()
-		grown = value * (10000 + milli * scaling / 1000) / 10000
-	# Increase defense gems: a multiplier on top of the piece's own values;
-	# then the gear level, on top of everything.
-	return grown * (100 + GearGems.sum(self, GemData.Effect.INCREASE_DEFENSE)) / 100 * GearLevels.percent(self) / 100
+		growth += milli * scaling / 1000
+	var level := GearLevels.percent(self)
+	# Increase defenses gems (Bulwark): a multiplier on top of every value the
+	# piece gives, scaling included; then the gear level, on top of everything.
+	# Without a gem the value is cut to whole numbers at each step as it always
+	# was; with one it keeps its fractions.
+	var gem := GearGems.sum(self, GemData.Effect.INCREASE_DEFENSES)
+	if gem == 0:
+		return value * growth / 10000 * level / 100 * 100
+	return value * growth * (100 + gem) * level / 1000000
 
 
 ## The stats the armor type requires (none for untyped pieces).

@@ -320,45 +320,46 @@ func meets_requirement(piece: ArmorData) -> bool:
 
 ## Defense from the armor worn (Plate and its hybrids). This and the other
 ## armor totals below grow with the wearer's stats (ArmorData.scaling),
-## counted by `rules` (the default StatRules without one).
+## counted by `rules` (the default StatRules without one). The pieces add up
+## in hundredths (ArmorData.scaled_hundredths) and round once.
 func total_defense(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
-		total += piece.scaled(piece.defense, self, rules)
-	return total
+		total += piece.scaled_hundredths(piece.defense, self, rules)
+	return (total + 50) / 100
 
 
 ## Max Barrier from the armor worn (Arcane and its hybrids).
 func max_barrier(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
-		total += piece.scaled(piece.barrier, self, rules)
-	return total
+		total += piece.scaled_hundredths(piece.barrier, self, rules)
+	return (total + 50) / 100
 
 
 ## Glancing Blows percent from the armor worn (Duelist and its hybrids).
 func glancing_percent(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
-		total += piece.scaled(piece.glancing_percent, self, rules)
-	return total
+		total += piece.scaled_hundredths(piece.glancing_percent, self, rules)
+	return (total + 50) / 100
 
 
 ## Max Health the armor worn adds (Vestments and its hybrids).
 func armor_health(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
-		total += piece.scaled(piece.health, self, rules)
-	return total + armor_gem(GemData.Effect.ADD_HEALTH)
+		total += piece.scaled_hundredths(piece.health, self, rules)
+	return (total + 50) / 100 + armor_gem(GemData.Effect.ADD_HEALTH)
 
 
 ## Health regeneration, in thousandths of Health per second: the fighter's
 ## own plus what the armor worn adds.
 func health_regen_milli(rules: StatRules = null) -> int:
-	var total := health_regen_per_second * 1000
+	var armor_total := 0
 	for piece in active_armor():
-		total += piece.scaled(piece.health_regen_milli, self, rules)
-	return total
+		armor_total += piece.scaled_hundredths(piece.health_regen_milli, self, rules)
+	return health_regen_per_second * 1000 + (armor_total + 50) / 100
 
 
 # --- Gems (docs/design/equipment-and-loot.md, Gems and Crafting) ---
