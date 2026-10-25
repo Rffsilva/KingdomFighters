@@ -158,6 +158,8 @@ func start(at := &"") -> void:
 	view.floor_drawer = painter.draw_ground
 	view.props = painter.props()
 	view.clear_popups()
+	if at != &"":
+		moved_to(at)
 
 
 ## The arena's rules with the courtyard's walls (duels are fought in it too).
@@ -169,26 +171,33 @@ static func arena_config() -> SimConfig:
 	return config
 
 
+## Where a character appears (pixels) when it comes back from `at` (a spot's
+## name: the chest, the shops, the Trainer, the hall, the door), or at the
+## spawn point. The game server knows the same names (ServerCourtyard).
+static func start_point(at := &"") -> Vector2i:
+	match at:
+		&"chest":
+			return LAYOUT.spawn_chest
+		&"gemsmith":
+			return LAYOUT.spawn_gemsmith
+		&"jeweler":
+			return LAYOUT.spawn_jeweler
+		&"kingdom_chest":
+			return LAYOUT.spawn_kingdom_chest
+		&"trainer":
+			return LAYOUT.spawn_trainer
+		&"hall":
+			return LAYOUT.hall_arrival
+		&"door":
+			return LAYOUT.spawn_door
+	return LAYOUT.spawn
+
+
 ## The courtyard's sim for `c`: the arena's rules with the courtyard's walls.
 static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
 	var sim := CombatSim.new(arena_config(), randi())
 	var player := c.to_preset(CATALOG.presets, BASE)
-	var start := LAYOUT.spawn
-	match at:
-		&"chest":
-			start = LAYOUT.spawn_chest
-		&"gemsmith":
-			start = LAYOUT.spawn_gemsmith
-		&"jeweler":
-			start = LAYOUT.spawn_jeweler
-		&"kingdom_chest":
-			start = LAYOUT.spawn_kingdom_chest
-		&"trainer":
-			start = LAYOUT.spawn_trainer
-		&"hall":
-			start = LAYOUT.hall_arrival
-		&"door":
-			start = LAYOUT.spawn_door
+	var start := start_point(at)
 	sim.add_fighter(player, start, 2)
 	var dummy: FighterStats = DUMMY.duplicate()
 	# Standing still: the pen is for trying the character's own moves.
@@ -278,10 +287,17 @@ func descent_blocked() -> String:
 
 
 ## Walks the character to `p` (pixels) at once: the Dungeon door's stairs.
-func teleport(p: Vector2i) -> void:
+func teleport(p: Vector2i, at := &"") -> void:
 	sim.fighters[0].pos = p * CombatSim.UNITS_PER_PX
 	view.center_on(sim.fighters[0].pos)
 	_use_cooldown = USE_COOLDOWN_TICKS
+	moved_to(at)
+
+
+## The character was put at the spot `at` names (a teleport, or the courtyard
+## starting again after a menu): Online mode tells the game server.
+func moved_to(_at: StringName) -> void:
+	pass
 
 
 ## Uses a spot: the Arena door opens the Arena, the Dungeon door and the hall's
@@ -297,9 +313,9 @@ func use_spot(id: StringName) -> void:
 				get_tree().paused = false
 				get_tree().change_scene_to_file(ARENA)
 		&"dungeon":
-			teleport(LAYOUT.hall_arrival)
+			teleport(LAYOUT.hall_arrival, &"hall")
 		&"hall_stairs":
-			teleport(LAYOUT.spawn_door)
+			teleport(LAYOUT.spawn_door, &"door")
 		&"gatekeeper":
 			_open_gate()
 		&"duel0", &"duel1":

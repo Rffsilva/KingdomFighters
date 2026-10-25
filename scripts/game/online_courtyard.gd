@@ -70,6 +70,12 @@ func _ready() -> void:
 			_say("Level up! The Trainer in your own castle (Kingdom mode) picks your new level.")
 
 
+## The server's copy of this character moves to the same spot.
+func moved_to(at: StringName) -> void:
+	if link:
+		link.ask_teleport(String(at))
+
+
 func start(at := &"") -> void:
 	super.start(at)
 	if world == null:

@@ -18,6 +18,8 @@ extends RefCounted
 ## Call `poll()` every frame and `tick()` once per physics tick (60 a second).
 
 ## Rooms the server holds at once.
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const MAX_ROOMS := 100
 ## Ticks an empty room is kept before it closes (30 seconds).
 const EMPTY_ROOM_TICKS := 1800
@@ -67,6 +69,8 @@ class Room:
 	## The descents under way, each followed by a referee; player id -> its referee.
 	var referees: Array[DungeonReferee] = []
 	var referee_of := {}
+	## The room's own copy of the courtyard (see ServerCourtyard).
+	var courtyard: ServerCourtyard
 
 
 var ws := WsServer.new()
@@ -114,6 +118,7 @@ func poll() -> void:
 func tick() -> void:
 	for code in rooms.keys():
 		var room: Room = rooms[code]
+		room.courtyard.step()
 		room.link.tick_room()
 		for referee in room.referees.duplicate():
 			referee.tick()
@@ -247,6 +252,7 @@ func _open_room(code := "") -> Room:
 	room.link = WorldLink.new(room.transport, true, null, stat_rules)
 	room.link.spawn = spawn
 	room.link.hall = hall
+	room.courtyard = ServerCourtyard.new(room.link, CATALOG.presets, BASE)
 	if room.kingdom:
 		room.link.server_asked.connect(func(id: int, text: String): _room_asked(room, id, text))
 		room.link.descent_started.connect(func(setup: Dictionary, ids: Array): _room_descent(room, setup, ids))
