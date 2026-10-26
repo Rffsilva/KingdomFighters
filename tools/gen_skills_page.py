@@ -20,6 +20,8 @@ OUT = ROOT / "docs" / "content" / "skills-list.html"
 GROUPS = [
     ("Skills (Specials, Supers, Ultimates)", "How a new Skill is designed, charted and built.",
      ["create-skill", "create-special", "create-super", "create-ultimate"]),
+    ("Menus and controls", "How a menu is built so a gamepad can use it.",
+     ["controller-menus"]),
     ("Armor and dungeons", "Wearable gear and procedurally generated maps.",
      ["create-armor", "create-dungeon"]),
     ("Project workflow", "Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.",
