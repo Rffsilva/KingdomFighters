@@ -14,6 +14,9 @@
 - **2 weapon sets**, swapped in combat with **RT + LT** (an Action). That's the only equipment change allowed in combat. In the Training Room, set 2 is chosen in the Character tab.
 - Weapons and sets are changed in the **menu**, like in Dark Souls.
 
+### Weapon damage in menus (built 2026-10-26)
+The Armory, the Gemsmith, the Celestial Jeweler and the Characters screen's weapon pickers show a weapon's base damage (and the base at its gear level), its scaling (an Increase to damage per stat point, before diminishing returns), the Power it gives with the other hand's weapon, and the damage its light, medium and heavy deal this character, before armor. `WeaponReadout` uses the same formula as `CombatSim.hit_damage_milli`, so the numbers match combat; `tests/test_weapon_readout.gd` checks that. Not shown: Skills' damage (spells use their own base) and the Training Room's drop-downs, which show the base only.
+
 ### Weapon types
 > Built 2026-10-14 as part of the [Soft Class System](soft-classes/README.md) (see [weapons.md](soft-classes/weapons.md)). Weapon types replace the old weapon classes.
 

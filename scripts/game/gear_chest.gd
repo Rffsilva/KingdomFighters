@@ -490,13 +490,25 @@ func _choice_grid() -> GridContainer:
 func _choice_text(k: int, item, heavy: bool, locked: bool) -> String:
 	if item == null:
 		return "Empty: nothing in %s." % EQUIPMENT_SLOTS[k].to_lower()
-	var text: String = _weapon_text(item) if k < HANDS else _armor_text(item)
+	var text: String = _weapon_text(item) + _damage_text(k, item) if k < HANDS else _armor_text(item)
 	if heavy:
 		text += "\nToo heavy: armor would weigh %d of %d" % [
 			armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
 	if locked:
 		text += "\nLocked: needs %s" % _requirement_text(item)
 	return text
+
+
+## The weapon's base damage, scaling and the damage this character deals with
+## it in slot `k`, next to the weapon in the set's other hand (WeaponReadout).
+func _damage_text(k: int, w: WeaponData) -> String:
+	if w == null:
+		return ""
+	var main := k - k % 2
+	var partner: WeaponData = sheet.weapons[k ^ 1]
+	if k % 2 == 1 and sheet.weapons[main] != null and sheet.weapons[main].two_handed:
+		partner = null
+	return "\n" + WeaponReadout.text(w, sheet.fighter_stats(), rules, partner)
 
 
 static func _weapon_text(w: WeaponData) -> String:

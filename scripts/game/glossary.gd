@@ -155,6 +155,7 @@ static func _power(r: StatRules, h: Color) -> String:
 [b]Base damage[/b]: every weapon has one. Its attacks deal a percent of it (a light less than 100%%, a medium about 100%%, a heavy more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
 [b]Scaling[/b]: each weapon scales with one or two stats. A scaling of 100 in Strength means +1%% damage per effective Strength point. Two-handed weapons get +%d%% scaling on top.
 [b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your held weapons' scaling with your stats, whatever their types. With a weapon in each hand, the two are averaged, each weighted by your points in the stats it scales with, so a weapon you have few points for counts less. Your Power is shown in the Training Room's Character tab.
+[b]Weapon readout[/b]: the Armory, the Gemsmith and the Celestial Jeweler show each weapon's base damage, its scaling, your Power with it and the damage its light, medium and heavy deal you now (gear level and the other hand's weapon included, before the target's armor). The Jeweler also shows what the next level would deal.
 [b]Neutral Skills[/b] ignore Power: they have their own damage and scaling.""" % [
 		r.two_handed_scaling_percent - 100]
 

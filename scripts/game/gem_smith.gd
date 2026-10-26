@@ -46,6 +46,7 @@ var roster: CharacterRoster
 var slot := 0
 ## The character being served (the roster's own, saved after each change).
 var sheet: CharacterSheet
+var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 var account := AccountChest.new()
 var shop: GemWorkshop
 var tab := Tab.GEAR
@@ -456,7 +457,7 @@ func _gear_detail() -> void:
 
 ## The picked piece at the top of the detail: its icon, title and what is in
 ## its slots (each gem a small tile) and `extra`.
-func _piece_header(piece, extra: String, icon_size := 96) -> void:
+func _piece_header(piece, extra: String, icon_size := 96, with_damage := true) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_detail.add_child(row)
@@ -477,6 +478,24 @@ func _piece_header(piece, extra: String, icon_size := 96) -> void:
 			t.focus_entered.connect(func(): _focus.text = "%s\n%s" % [GEMS.name_of(code), GEMS.gem_of(code).describe(GEMS.size_of(code))])
 			gems.add_child(t)
 	_small(text, extra)
+	if with_damage and piece is WeaponData:
+		_small(text, damage_text(piece))
+
+
+## A weapon's base damage, scaling and the damage the character deals with it
+## (WeaponReadout), next to the weapon in the other hand when it is worn.
+func _partner_of(w: WeaponData) -> WeaponData:
+	var k := sheet.weapons.find(w) if sheet else -1
+	return sheet.weapons[k ^ 1] if k >= 0 else null
+
+
+func damage_text(w: WeaponData, stand_in: WeaponData = null) -> String:
+	var shown := stand_in if stand_in else w
+	if sheet == null:
+		return WeaponReadout.text(shown, null, rules)
+	var k := sheet.weapons.find(w)
+	var partner: WeaponData = sheet.weapons[k ^ 1] if k >= 0 else null
+	return WeaponReadout.text(shown, sheet.fighter_stats(), rules, partner)
 
 
 ## A button that needs a second press: the first shows `warning`.
