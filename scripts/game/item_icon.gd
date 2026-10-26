@@ -118,6 +118,13 @@ func set_archetype(a: ArchetypeData) -> void:
 	_changed()
 
 
+## Shows a main menu emblem `texture`, in the same chip frame as every other icon.
+func set_emblem(texture: Texture2D) -> void:
+	_reset()
+	_art.texture = texture
+	_changed()
+
+
 ## Shows how many there are (see `count`).
 func set_count(n: int) -> void:
 	count = n
