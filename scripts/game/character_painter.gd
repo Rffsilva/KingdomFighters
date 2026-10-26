@@ -278,11 +278,12 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 		_lead = LEFT
 	var arms := []
 	var rest_w: float = anim.rest
-	var hold := _rest_hold(f.main_hand())
+	var hold := _hold_for(f)
 	for side in [LEFT, RIGHT]:
 		var pose: Vector3 = anim.poses[side * _lead]
 		arms.append(_arm_geometry(facing, side, pose, feet + body_shift, squash, y_scale, wrist,
-			hold.get("aim", Vector3.ZERO) if side * _lead == RIGHT else Vector3.ZERO, rest_w, anim.sway))
+			anim.aim if side * _lead == RIGHT else Vector3.ZERO, rest_w, anim.sway))
+		arms[-1]["released"] = side * _lead == RIGHT and _thrown(f)
 	# Drawing order: a two-handed grip draws the butt hand (and the shaft)
 	# first, so the front hand closes over the shaft.
 	var order := arms
@@ -341,6 +342,8 @@ func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> v
 		var start := grip + dir * handle
 		var links: int = spec.get("links", 6)
 		var link: float = spec.get("link", 5.0)
+		# Carried, the lash is coiled short.
+		link *= lerpf(1.0, float(spec.get("rest_scale", 1.0)), float(st.get("carry", 0.0)))
 		var targets: Array[Vector2] = []
 		for k in links + 1:
 			targets.append(start + dir * link * k * fore)
@@ -457,7 +460,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var targets := {LEFT: _pose(f, LEFT), RIGHT: _pose(f, RIGHT)}
 	# A rest hold applies while free (idle and walking): its weight eases in
 	# and out with the pose, and the aim sways with the stride.
-	var resting := 1.0 if _carrying(f) and not _rest_hold(f.main_hand()).is_empty() else 0.0
+	var hold_now := _hold_for(f)
+	var resting := 0.0 if hold_now.is_empty() else 1.0
 	var sway := 0.0
 	# How much the wrist turns the weapon ahead: the motion's own value
 	# through SF and AF, back to normal over RF.
@@ -470,13 +474,14 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		var swing := sin(PI * (walk_ticks + rig.walk_frame_ticks * 0.5) / (2.0 * rig.walk_frame_ticks)) * rig.walk_arm_swing
 		targets[LEFT] += Vector3(swing, 0, 0)
 		targets[RIGHT] -= Vector3(swing, 0, 0)
-		var hold := _rest_hold(f.main_hand())
-		sway = swing / maxf(rig.walk_arm_swing, 0.001) * float(hold.get("sway", rig.rest_sway))
+		sway = swing / maxf(rig.walk_arm_swing, 0.001) * float(hold_now.get("sway", rig.rest_sway))
 
 	var lean := 0.0
 	match f.status:
 		FighterState.Status.HITSTUN:
 			lean = rig.lean_hit
+		FighterState.Status.KO:
+			lean = rig.ko_lean
 		FighterState.Status.BLOCKSTUN:
 			lean = rig.lean_block
 		FighterState.Status.ACTION:
@@ -489,11 +494,13 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			elif active:
 				lean = float(_motion_of(f).get("lean", rig.lean_active))
 
+	var carry := 1.0 if _carrying(f) else 0.0
 	# Ease from last tick's state (render-only, kept per fighter).
 	var key := f.get_instance_id()
 	var st: Dictionary = _anim_state.get(key, {})
 	if st.is_empty() or st.tick > tick:
-		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist, "rest": resting}
+		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist, "rest": resting,
+			"aim": hold_now.get("aim", Vector3.ZERO), "carry": carry}
 	elif st.tick != tick:
 		var k := 1.0 if active else rig.pose_follow
 		for side in targets:
@@ -501,6 +508,11 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		st.lean = lerpf(st.lean, lean, k)
 		st.wrist = lerpf(st.get("wrist", wrist), wrist, k)
 		st.rest = lerpf(st.get("rest", resting), resting, k)
+		st.carry = lerpf(st.get("carry", carry), carry, k)
+		# The aim eases between holds (a body move lowers the weapon).
+		var aim_to: Vector3 = hold_now.get("aim", Vector3.ZERO)
+		if not aim_to.is_zero_approx():
+			st.aim = aim_to if st.get("aim", Vector3.ZERO).is_zero_approx() else st.aim.lerp(aim_to, k)
 		st.tick = tick
 	_anim_state[key] = st
 
@@ -514,6 +526,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var squash := Vector2.ONE
 	if f.status == FighterState.Status.HITSTUN and f.hitstop_ticks > 0:
 		squash = Vector2(1.0 + rig.hit_squash, 1.0 - rig.hit_squash)
+	elif f.status == FighterState.Status.KO:
+		squash = rig.ko_squash
 	elif active and f.action_tick - f.action.startup < rig.stretch_ticks:
 		squash = Vector2(1.0 - rig.attack_stretch, 1.0 + rig.attack_stretch)
 
@@ -525,13 +539,16 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	if p != -1 and motion.has("hop"):
 		lift = float(motion.hop) * _hop_curve(f)
 	var lean_px: Vector2 = along * st.lean
+	var head_lean := lean_px * (rig.hit_head_snap if f.status == FighterState.Status.HITSTUN else 1.5)
 	return {
 		"poses": st.poses,
 		"body": lean_px - Vector2(0, bob * 0.6 - crouch),
-		"head": lean_px * 1.5 - Vector2(0, bob - crouch),
+		"head": head_lean - Vector2(0, bob - crouch),
 		"squash": squash,
 		"wrist": st.get("wrist", wrist),
 		"rest": st.get("rest", resting),
+		"aim": st.get("aim", Vector3.ZERO),
+		"carry": st.get("carry", carry),
 		"sway": sway,
 		"lift": lift,
 	}
@@ -1026,7 +1043,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 	if weapon and rig.books.has(weapon.family_id()):
 		# A book: upright, held in the hand like a book, not swung.
 		_draw_book(canvas, weapon, origin + reach, tint)
-	elif weapon and not weapon.is_shield and not weapon.family_id() in rig.off_hand_held:
+	elif weapon and not weapon.is_shield and not weapon.family_id() in rig.off_hand_held and not arm.get("released", false):
 		var path := "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
 		var tex := _texture(path)
 		if tex:
@@ -1146,19 +1163,43 @@ func _draw_facing(f: FighterState) -> int:
 ## walking), down, dodging or swapping weapons.
 func _carrying(f: FighterState) -> bool:
 	match f.status:
-		FighterState.Status.FREE, FighterState.Status.KO:
+		FighterState.Status.FREE, FighterState.Status.KO, FighterState.Status.HITSTUN:
 			return true
 		FighterState.Status.ACTION:
 			return f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.WEAPON_SWAP]
 	return false
 
 
+## The hold the main weapon is in now: lowered through a body move (a knee, a
+## kick) and while down, its rest hold while carried, else {}.
+func _hold_for(f: FighterState) -> Dictionary:
+	var weapon := f.main_hand()
+	if weapon == null or not _holdable(weapon):
+		return {}
+	if f.status == FighterState.Status.KO or _motion_of(f).get("unarmed", false):
+		return rig.rest_holds.get(&"lowered", {})
+	return _rest_hold(weapon) if _carrying(f) else {}
+
+
+## True when the weapon is carried as a plain shaft (not a shield, a book, a
+## chain).
+func _holdable(weapon: WeaponData) -> bool:
+	return not (weapon.is_shield or rig.books.has(weapon.family_id()) or rig.dangling.has(weapon.family_id()))
+
+
+## True while the main weapon has left the hand: thrown by the move playing,
+## from AF to its end, when the weapon's own attack is the throw.
+func _thrown(f: FighterState) -> bool:
+	var main := f.main_hand()
+	return main != null and _motion_of(f).get("releases", false) and f.phase() != FighterState.Phase.STARTUP \
+		and main.has_move(f.action)
+
+
 ## The rest hold (SpriteRig.rest_holds) of a weapon: its family's, else the
 ## default for one or two hands; {} for a weapon with a hold of its own (a
 ## book, a bow, a shield, a chain) or none.
 func _rest_hold(weapon: WeaponData) -> Dictionary:
-	if weapon == null or weapon.is_shield or rig.books.has(weapon.family_id()) \
-			or rig.dangling.has(weapon.family_id()):
+	if weapon == null or not _holdable(weapon):
 		return {}
 	var fam := weapon.family_id()
 	var name: StringName

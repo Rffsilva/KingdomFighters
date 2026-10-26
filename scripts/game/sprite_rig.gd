@@ -117,6 +117,11 @@ extends Resource
 ## Squash on the hit freeze when hit (x grows, y shrinks by this much), and
 ## the stretch in the first frames of an attack's AF.
 @export var hit_squash := 0.08
+## How far the head snaps back in a hit, compared with the usual head lean.
+@export var hit_head_snap := 2.6
+## A fighter who is down kneels: squash (wider, shorter) and a lean forward (px).
+@export var ko_squash := Vector2(1.1, 0.72)
+@export var ko_lean := 4.0
 @export var attack_stretch := 0.04
 ## Ticks of AF that stretch.
 @export var stretch_ticks := 3
@@ -152,6 +157,10 @@ extends Resource
 ## - "kick": a leg kicks out through AF, rising to this many radians above
 ##   level (see kick_low, kick_length).
 ## - "kick_flurry": true when the kicks snap out high and low by turns.
+## - "unarmed": true for a body move (a knee, a kick, a shout): the weapon
+##   hangs low (the rest hold "lowered") instead of being swung.
+## - "releases": true when the weapon is thrown: it leaves the hand from AF to
+##   the end of the move, when the weapon's own attack is the throw.
 ## - "wrist": how much the wrist turns the weapon ahead of the arm (default 1,
 ##   see weapon_forward). Low values let the weapon follow the arm, so an
 ##   overhead smash raises the weapon high and brings it down on the target.
@@ -237,7 +246,7 @@ extends Resource
 const BODY_LENGTHS: Array[StringName] = [&"art_scale", &"hip_height", &"neck_height", &"shoulder_height",
 	&"shoulder_half_width", &"arm_length", &"legs_drop", &"body_drop", &"head_drop", &"head_top_height",
 	&"hair_drop", &"walk_bob", &"lean_startup", &"lean_active", &"lean_hit", &"lean_block", &"breathe_amount",
-	&"kick_length", &"kick_width", &"two_hand_grip", &"chain_floor"]
+	&"kick_length", &"kick_width", &"two_hand_grip", &"chain_floor", &"ko_lean"]
 
 
 ## This rig for a body `percent` percent the usual size (races and units
