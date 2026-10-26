@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Supers can't be hit while they start, so they beat an attack that's already coming: the opponent's blow passes through you and your Super lands. Use one to break out when you're under pressure."
+intro = "Supers can't be hit while they start, so they beat an attack that's already coming: the blow passes through you and your Super lands. Use one to break out of pressure."
 instruction = "Wait for the dummy to swing, then press {super_2}: its strike goes right through you."
 goal = 4
 roles = Array[StringName]([&"super"])

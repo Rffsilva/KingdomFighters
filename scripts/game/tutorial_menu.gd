@@ -8,6 +8,8 @@ extends CanvasLayer
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const Tutorial := preload("res://scripts/game/tutorial.gd")
+## Where notes typed with Send feedback are kept, one line each.
+const FEEDBACK_FILE := "user://tutorial_feedback.txt"
 
 var tutorial: Tutorial
 
@@ -17,6 +19,8 @@ var _show_me: Button
 var _lessons: VBoxContainer
 var _levels: HBoxContainer
 var _reset: Button
+var _feedback: Button
+var _feedback_edit: LineEdit
 var _back: Button
 ## The level whose lessons are listed.
 var _level := 0
@@ -51,6 +55,7 @@ func open() -> void:
 	_back.text = "Back to the courtyard" if tutorial.level_only >= 0 else "Main menu"
 	_reset_armed = false
 	_reset.text = "Reset progress"
+	_feedback.text = "Send feedback"
 	_fill_levels()
 	_fill_lessons()
 	_resume.grab_focus()
@@ -146,6 +151,13 @@ func _build() -> void:
 		tutorial.reset_progress()
 		_fill_levels()
 		_fill_lessons())
+	_feedback_edit = LineEdit.new()
+	_feedback_edit.max_length = 400
+	_feedback_edit.visible = false
+	_feedback_edit.text_submitted.connect(_on_feedback)
+	actions.add_child(_feedback_edit)
+	_feedback = _button(actions, "Send feedback", func():
+		TextPrompt.ask(_feedback_edit, "What was unclear or wrong in this step?"))
 	_button(actions, "Settings", _settings.open)
 	_back = _button(actions, "Main menu", func():
 		tutorial.leave())
@@ -169,6 +181,24 @@ func _build() -> void:
 	_lessons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lessons.add_theme_constant_override("separation", 4)
 	scroll.add_child(_lessons)
+
+
+## Keeps the typed note with the lesson and step it was written on, and copies
+## it so it can be pasted to the people making the game.
+func _on_feedback(text: String) -> void:
+	_feedback_edit.text = ""
+	if text.strip_edges() == "":
+		return
+	var l := tutorial.lesson()
+	var line := "[%s] %s, lesson %d \"%s\", step %d: %s" % [Time.get_datetime_string_from_system(),
+			TutorialCourse.LEVEL_NAMES[l.level], Tutorial.COURSE.indices_of(l.level).find(tutorial.lesson_index) + 1,
+			l.title, tutorial.step_index + 1, text.strip_edges()]
+	var file := FileAccess.open(FEEDBACK_FILE, FileAccess.READ_WRITE if FileAccess.file_exists(FEEDBACK_FILE) else FileAccess.WRITE)
+	if file:
+		file.seek_end()
+		file.store_line(line)
+	DisplayServer.clipboard_set(line)
+	_feedback.text = "Saved and copied. Thank you!"
 
 
 func _button(parent: Container, text: String, on_press: Callable) -> Button:

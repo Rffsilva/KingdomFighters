@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "If you'd rather get away than fight back, dodge right after a block: the guard dash takes you out of the block at once."
-instruction = "Block a strike with {defense}, then press {dodge} right after it."
+instruction = "Block a strike with {defense}, then press {dodge} the instant the block lands. The window is short, about a twelfth of a second."
 goal = 5
 roles = Array[StringName]([&"dodge"])
 from_roles = Array[StringName]([&"blockstun"])

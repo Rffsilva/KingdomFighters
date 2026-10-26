@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Moving keeps you out of the opponent's reach and puts you where you want to be. You walk in 8 directions: up, down, left, right and the 4 diagonals."
+intro = "Your bars are at the top left: red is Health, green is Stamina and blue is Mana. Esc (the gamepad's Start) opens the menu, to replay a step or pick another lesson. Moving keeps you out of the opponent's reach and puts you where you want to be. You walk in 8 directions: up, down, left, right and the 4 diagonals."
 instruction = "Walk onto the glowing marker with {move}. A new one appears each time: reach all 3."
 goal = 0
 markers = Array[Vector2i]([Vector2i(30, -150), Vector2i(30, 150), Vector2i(-200, 150)])

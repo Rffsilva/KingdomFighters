@@ -720,7 +720,9 @@ func reset_progress() -> void:
 
 
 func first_unfinished() -> int:
-	var pool: Array[int] = COURSE.indices_of(level_only) if level_only >= 0 else []
+	var pool: Array[int] = []
+	if level_only >= 0:
+		pool = COURSE.indices_of(level_only)
 	if pool.is_empty():
 		for k in COURSE.lessons.size():
 			pool.append(k)

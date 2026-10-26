@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "A combo is a series of hits the opponent can't escape. The simplest is a chain: press the light attack again while it hits, and it turns into the medium, then the heavy. Chains only work when the hits connect (on hit or on a block), not on a miss."
+intro = "A combo is a series of hits the opponent can't escape. The simplest is a chain (also called a gatling): press the light attack again while it hits, and it turns into the medium, then the heavy.\nA chain only continues when your hit connects (it hits or is blocked), not when it misses."
 instruction = "Press {light_attack} 3 times in a row as the hits land, to chain light, medium and heavy."
 goal = 1
 roles = Array[StringName]([&"heavy"])
