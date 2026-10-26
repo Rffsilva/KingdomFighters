@@ -16,6 +16,7 @@ func _init() -> void:
 	_test_glyph_follows_the_look()
 	_test_kinds()
 	_test_colored_texture()
+	_test_marks()
 	if _failures.is_empty():
 		print("test_skill_icons: all passed")
 		quit(0)
@@ -74,3 +75,25 @@ func _test_colored_texture() -> void:
 	var a := SkillIcons.colored(STYLE, fireball)
 	_check(a != null, "the HUD's recolored texture exists")
 	_check(SkillIcons.colored(STYLE, fireball) == a, "and is cached")
+
+
+## Skills that share a glyph and a damage type differ by the stat they need
+## and the status they inflict.
+func _test_marks() -> void:
+	var looks := {}
+	for a in _all_skills():
+		var k := "%s/%s/%s/%d" % [SkillIcons.glyph_key(a), SkillIcons.damage_type(a), SkillIcons.status_mark(a), SkillIcons.main_stat(a)]
+		looks[k] = looks.get(k, 0) + 1
+	_check(looks.size() > 280, "Skills have many distinct looks (%d)" % looks.size())
+	_check(looks.values().max() <= 8, "no look is shared by more than 8 Skills (%d)" % looks.values().max())
+	for mark in SkillIcons.STAT_MARKS:
+		_check(ResourceLoader.exists(SkillIcons.MARK_DIR + mark + ".png"), "%s has its art" % mark)
+	var burn: ActionData = null
+	for a in _all_skills():
+		if SkillIcons.status_mark(a) == &"burning":
+			burn = a
+			break
+	_check(burn != null, "a Skill burns")
+	if burn != null:
+		var plain := load(SkillIcons.GLYPH_DIR + "%s.png" % SkillIcons.glyph_key(burn)) as Texture2D
+		_check(SkillIcons.texture(burn) != plain, "a Skill with a status mark is drawn with it")

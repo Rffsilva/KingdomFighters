@@ -125,6 +125,10 @@ def _armor_job(folder, slot, name):
 
 # --- Skills ---
 
+def _mark_job(key):
+    save(fit(tight(skill_glyphs.MARKS[key](), flat=True), pad=1), "skills", "marks", key + ".png")
+
+
 def _glyph_job(key):
     save(fit(tight(skill_glyphs.GLYPHS[key](), flat=True)), "skills", key + ".png")
 
@@ -208,6 +212,9 @@ def jobs(groups):
     for key in skill_glyphs.GLYPHS:
         if every or "skills" in groups or key in ids:
             out.append((_glyph_job, (key,)))
+    for key in skill_glyphs.MARKS:
+        if every or "skills" in groups or key in ids:
+            out.append((_mark_job, (key,)))
     for kind in loot_glyphs.GEM_COLORS:
         if every or "gems" in groups or kind in ids:
             out.append((_gem_job, (kind,)))

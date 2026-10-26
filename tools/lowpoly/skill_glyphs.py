@@ -533,3 +533,38 @@ def g_throw():
 GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("g_")}
 ALIASES = {"crawl_rune": "glyph", "sigil": "glyph", "charge": "dash", "neutral": "fist"}
 GLYPHS.update({alias: GLYPHS[target] for alias, target in ALIASES.items() if alias not in GLYPHS})
+
+
+# --- Marks (art/icons/skills/marks/): small shapes the game puts in a corner of
+# a Skill's glyph, so two Skills with one glyph and damage type still differ:
+# the stat a Skill needs most (the stat_* ones; docs/design/item-icons.md).
+
+def k_stat_str():
+    """Strength: a block."""
+    return poly([(-12, -12), (12, -12), (12, 12), (-12, 12)], LIGHT, 5.0, 0.3) + poly([(-6, -6), (6, -6), (6, 6), (-6, 6)], MID, 5.4, 0.2)
+
+
+def k_stat_int():
+    """Intelligence: a four-pointed star."""
+    return star(4, 16, 5, LIGHT, rot=90, thick=5.0) + disc(3.4, CORE, glow=True, n=6)
+
+
+def k_stat_pre():
+    """Precision: a target."""
+    return ring_(15, 4.2, LIGHT, n=12) + disc(4.5, CORE, glow=True, n=8)
+
+
+def k_stat_spi():
+    """Spirit: a flame."""
+    return flame(0, -14, 28, 18, LIGHT) + flame(0, -14, 14, 9, CORE)
+
+
+def k_stat_dex():
+    """Dexterity: a pair of chevrons."""
+    m = Mesh()
+    for dx in (-7, 5):
+        m += poly([(dx - 6, 14), (dx, 14), (dx + 8, 0), (dx, -14), (dx - 6, -14), (dx + 2, 0)], LIGHT, 5.0, 0.25)
+    return m
+
+
+MARKS = {name[2:]: fn for name, fn in globals().items() if name.startswith("k_")}
