@@ -11,6 +11,9 @@ extends SceneTree
 ##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id>
 ##     weapon=<id> (that weapon alone in the main hand, set 1)
 ##     frames=<n> per row, spread from the press to the end of the move.
+##   poses: the non-attack poses (a column each: idle, walk, parry, dodge, block hit, hit, KO) of
+##     each weapon (a row each): weapons=<id>,<id>,... (default: one per preset), or only=<preset>,...;
+##     facing=0..7, set=2 for the second weapon set.
 ##   arena: the arena as the game draws it, `preset` against the dummy,
 ##     `press` pressed and `ticks` ticks played after it (opponent=brigand
 ##     for the AI, gap=<px> between them; race=goblin unit=grunt|champion|elite
@@ -69,6 +72,8 @@ func _initialize() -> void:
 			_sheet()
 		"moves":
 			_moves()
+		"poses":
+			_poses()
 		"arena":
 			_arena()
 		"lineup":
@@ -275,6 +280,58 @@ func _moves() -> void:
 	_show(frames, moves.size())
 
 
+## Non-attack poses, a row per weapon (or preset) and a column per state. Hit, block hit and
+## KO are set on the fighter directly: the painter only reads them.
+func _poses() -> void:
+	_cell_size = Vector2(120, 150)
+	var facing := int(args.get("facing", "2"))
+	var rows: Array = []
+	if args.has("weapons"):
+		for w in args.weapons.split(","):
+			rows.append({"label": w, "weapon": w})
+	else:
+		for n in args.get("only", ",".join(PRESETS)).split(","):
+			rows.append({"label": n, "preset": n})
+	var states := ["idle", "walk", "parry", "dodge", "block hit", "hit", "KO"]
+	for row in rows.size():
+		for col in states.size():
+			var saved := args.duplicate()
+			var stats: FighterStats
+			if rows[row].has("weapon"):
+				args["weapon"] = rows[row].weapon
+				stats = _player(args.get("preset", "barbarian"))
+			else:
+				args.erase("weapon")
+				stats = _player(rows[row].preset)
+			args = saved
+			var sim := _new_sim(stats, facing)
+			if args.get("set", "1") == "2":
+				sim.fighters[0].weapon_set = 1
+			var f := sim.fighters[0]
+			var walk := 0
+			match states[col]:
+				"parry":
+					_press(sim, "defense", 3)
+				"dodge":
+					_press(sim, "dodge", 4)
+				_:
+					_press(sim, "", -1)
+			match states[col]:
+				"walk":
+					walk = 7
+				"block hit":
+					f.status = FighterState.Status.BLOCKSTUN
+				"hit":
+					f.status = FighterState.Status.HITSTUN
+				"KO":
+					f.status = FighterState.Status.KO
+			for t in 8:
+				_painter.simulate(f, Vector2(_cell_size.x * 0.5, _cell_size.y - 22), Y_SCALE, walk, sim.tick + t + 1)
+			_cells.append({"sim": sim, "col": col, "row": row, "walk": walk, "tick": sim.tick + 8,
+				"label": ("%s" % rows[row].label if col == 0 else states[col])})
+	_show(states.size(), rows.size())
+
+
 func _show(cols: int, rows: int) -> void:
 	var size := Vector2i(Vector2(cols, rows) * _cell_size * _zoom)
 	_vp.size = size
@@ -299,7 +356,7 @@ func _draw_cell(node: Node2D, c: Dictionary, painter: CharacterPainter) -> void:
 	node.draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	node.draw_circle(Vector2.ZERO, f.stats.body_radius * RIG.shadow_scale, Color(STYLE.ink, 0.5))
 	node.draw_set_transform(Vector2.ZERO)
-	painter.draw(node, f, feet, Y_SCALE, 0, c.get("tick", sim.tick), Color.WHITE)
+	painter.draw(node, f, feet, Y_SCALE, c.get("walk", 0), c.get("tick", sim.tick), Color.WHITE)
 	node.draw_set_transform(Vector2.ZERO)
 	if c.label != "":
 		node.draw_string(ThemeDB.fallback_font, Vector2(4, 12), c.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, STYLE.bone)
