@@ -186,6 +186,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Check the release line on screen**: the release line (`BuildInfo`, built 2026-10-25) is in the Start menus and the main menu footer, tested headless only; look at it in a screenshot at phone and desktop sizes once a stamped release is live, and decide whether the Info page should show it too. (added 2026-10-25, release time thread)
   **Status:** blocked · **Size:** S · **Waiting for:** the next release (`live` moved to a main that has `tools/stamp_build.sh`)
+- [ ] **Damage readout beyond weapons**: the weapon readout (`WeaponReadout`, built 2026-10-26) is in the Armory, Gemsmith, Jeweler and the creator's weapon pickers; still to add: the Training Room's drop-downs (base damage only today), Skills' damage in the Armory's Skills tab and the level-up offers, and the Kingdom Bank's tiles. (added 2026-10-26, weapon damage thread; design: [design/equipment-and-loot.md](design/equipment-and-loot.md#weapon-damage-in-menus-built-2026-10-26))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 ## Tutorial (see [design/tutorial.md](design/tutorial.md#three-levels-built-2026-10-25))
 - [x] **Split the tutorial into Beginner, Intermediate and Advanced** (built 2026-10-25): level picker with progress in the menu, a closing card per level, Continue, Reset progress, gamepad focus on the cards.

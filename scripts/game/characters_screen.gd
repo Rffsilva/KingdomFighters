@@ -695,6 +695,20 @@ func skill_choices(set: int, index: int, p: FighterStats) -> Array:
 	return out
 
 
+## " - base 12, Light 14 / Medium 18 / Heavy 22" for the weapon in `hand`: the
+## damage this character deals with it, next to the other hand's weapon.
+func _damage_brief(hand: int, w: WeaponData, s: FighterStats) -> String:
+	if w == null:
+		return ""
+	var partner: WeaponData = _draft.weapons[hand ^ 1]
+	if hand % 2 == 1 and _draft.weapons[hand - 1] != null and _draft.weapons[hand - 1].two_handed:
+		partner = null
+	return " - base %d, Light %d / Medium %d / Heavy %d" % [w.damage,
+		WeaponReadout.attack_damage(w, w.light_attack, s, rules, partner),
+		WeaponReadout.attack_damage(w, w.medium_attack, s, rules, partner),
+		WeaponReadout.attack_damage(w, w.heavy_attack, s, rules, partner)]
+
+
 func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 	_start_page(Page.WEAPONS, "%s: weapons" % _draft.name)
 	var s := _draft.fighter_stats()
@@ -706,7 +720,7 @@ func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 		var blocked := hand % 2 == 1 and main != null and main.two_handed
 		var w: WeaponData = _draft.weapons[hand]
 		var buttons := _picker_row(grid, HAND_NAMES[hand],
-			"(two-handed main hand)" if blocked else _weapon_text(w), func(step): _cycle_weapon(hand, step), blocked,
+			"(two-handed main hand)" if blocked else _weapon_text(w) + _damage_brief(hand, w, s), func(step): _cycle_weapon(hand, step), blocked,
 			_item_icon(w, hand))
 		if hand == focus_hand:
 			focus = buttons[1] if focus_next else buttons[0]

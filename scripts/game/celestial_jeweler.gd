@@ -98,8 +98,9 @@ func _upgrade_detail() -> void:
 		_small(_detail, "Pick a piece on the left.")
 		return
 	var piece = selected
-	_piece_header(piece, "At +%d it is worth %d%% of what it gives at +0." % [piece.gear_level,
-		JEWELS.level_percent(piece.gear_level)], 64)
+	var worth := "At +%d it is worth %d%% of what it gives at +0." % [piece.gear_level,
+		JEWELS.level_percent(piece.gear_level)]
+	_piece_header(piece, _damage_change(piece) if piece is WeaponData else worth, 64, false)
 	var kind := forge.next_jewel(piece)
 	if kind < 0:
 		_small(_detail, "It is at the top gear level.")
@@ -248,3 +249,16 @@ func _own_level_copy(piece):
 	var copy: Resource = GearInstance.own(piece)
 	sheet.replace_item(piece, copy)
 	return copy
+
+
+## "Damage L/M/H 25/40/60, 26/42/62 at +11" for a weapon: its Light, Medium and
+## Heavy damage now and one gear level up (WeaponReadout, the character's own numbers).
+func _damage_change(piece) -> String:
+	var up: WeaponData = piece.duplicate()
+	up.gear_level += 1
+	var stats := sheet.fighter_stats()
+	var now := WeaponReadout.attack_damages(piece, stats, rules, _partner_of(piece))
+	if forge.next_jewel(piece) < 0:
+		return "+%d: damage (Light/Medium/Heavy) %s" % [piece.gear_level, now]
+	return "+%d: damage (L/M/H) %s, +%d: %s" % [piece.gear_level, now, up.gear_level,
+		WeaponReadout.attack_damages(up, stats, rules, _partner_of(piece))]
