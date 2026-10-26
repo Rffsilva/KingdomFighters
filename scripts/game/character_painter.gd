@@ -277,16 +277,19 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 	if gripping and Facing.VECTORS[facing].x < 0:
 		_lead = LEFT
 	var arms := []
+	var rest_w: float = anim.rest
+	var hold := _rest_hold(f.main_hand())
 	for side in [LEFT, RIGHT]:
 		var pose: Vector3 = anim.poses[side * _lead]
-		arms.append(_arm_geometry(facing, side, pose, feet + body_shift, squash, y_scale, wrist))
+		arms.append(_arm_geometry(facing, side, pose, feet + body_shift, squash, y_scale, wrist,
+			hold.get("aim", Vector3.ZERO) if side * _lead == RIGHT else Vector3.ZERO, rest_w, anim.sway))
 	# Drawing order: a two-handed grip draws the butt hand (and the shaft)
 	# first, so the front hand closes over the shaft.
 	var order := arms
 	if gripping:
 		var lead_arm: Dictionary = arms[1] if _lead == RIGHT else arms[0]
 		var front_arm: Dictionary = arms[0] if _lead == RIGHT else arms[1]
-		_grip_shaft(front_arm, lead_arm, y_scale, wrist)
+		_grip_shaft(front_arm, lead_arm, y_scale, wrist, rest_w, hold.get("free_off", false))
 		order = [lead_arm, front_arm]
 	# A shield in use (a bash, a block, a parry) is brought in front of the
 	# body, so it reads even on the far side.
@@ -436,7 +439,8 @@ func _grip_and_tip(arm: Dictionary, weapon: WeaponData, feet: Vector2) -> Array:
 		if tex:
 			var aim: Vector2 = arm.weapon
 			var grip := shoulder + reach * 0.85
-			var length := tex.get_height() * rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25)
+			var ahead := 1.0 - float(rig.grip_behind.get(weapon.family_id(), 0.0))
+			var length := tex.get_height() * rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25) * ahead
 			return [grip + aim.normalized() * length * 0.3, grip + aim.normalized() * length]
 	return [shoulder + reach * 0.6, shoulder + reach * 1.1]
 
@@ -451,6 +455,10 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var active := p == FighterState.Phase.ACTIVE
 
 	var targets := {LEFT: _pose(f, LEFT), RIGHT: _pose(f, RIGHT)}
+	# A rest hold applies while free (idle and walking): its weight eases in
+	# and out with the pose, and the aim sways with the stride.
+	var resting := 1.0 if _carrying(f) and not _rest_hold(f.main_hand()).is_empty() else 0.0
+	var sway := 0.0
 	# How much the wrist turns the weapon ahead: the motion's own value
 	# through SF and AF, back to normal over RF.
 	var wrist := 1.0
@@ -462,6 +470,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		var swing := sin(PI * (walk_ticks + rig.walk_frame_ticks * 0.5) / (2.0 * rig.walk_frame_ticks)) * rig.walk_arm_swing
 		targets[LEFT] += Vector3(swing, 0, 0)
 		targets[RIGHT] -= Vector3(swing, 0, 0)
+		var hold := _rest_hold(f.main_hand())
+		sway = swing / maxf(rig.walk_arm_swing, 0.001) * float(hold.get("sway", rig.rest_sway))
 
 	var lean := 0.0
 	match f.status:
@@ -483,13 +493,14 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var key := f.get_instance_id()
 	var st: Dictionary = _anim_state.get(key, {})
 	if st.is_empty() or st.tick > tick:
-		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist}
+		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist, "rest": resting}
 	elif st.tick != tick:
 		var k := 1.0 if active else rig.pose_follow
 		for side in targets:
 			st.poses[side] = _blend(st.poses[side], targets[side], k)
 		st.lean = lerpf(st.lean, lean, k)
 		st.wrist = lerpf(st.get("wrist", wrist), wrist, k)
+		st.rest = lerpf(st.get("rest", resting), resting, k)
 		st.tick = tick
 	_anim_state[key] = st
 
@@ -520,6 +531,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		"head": lean_px * 1.5 - Vector2(0, bob - crouch),
 		"squash": squash,
 		"wrist": st.get("wrist", wrist),
+		"rest": st.get("rest", resting),
+		"sway": sway,
 		"lift": lift,
 	}
 
@@ -673,16 +686,19 @@ func _grips_with_both_hands(f: FighterState) -> bool:
 ## Moves the off arm so its hand grips the weapon's shaft, up the shaft from
 ## the main hand. Worked out in 3D, so both hands stay on the shaft from
 ## every facing; the main hand is pulled back toward the hip to make room.
-func _grip_shaft(off: Dictionary, main: Dictionary, y_scale: float, wrist: float) -> void:
+func _grip_shaft(off: Dictionary, main: Dictionary, y_scale: float, wrist: float, rest_w := 0.0,
+		free_off := false) -> void:
 	# A shaft held in both hands stays nearer level, pointing ahead (less so
-	# in a swing that lets the weapon follow the arms).
-	var aim: Vector3 = (main.weapon_3d + main.forward_3d * rig.two_hand_level * wrist).normalized()
+	# in a swing that lets the weapon follow the arms, and not at all in a
+	# rest hold, which sets the aim itself).
+	var aim: Vector3 = (main.weapon_3d + main.forward_3d * rig.two_hand_level * wrist * (1.0 - rest_w)).normalized()
 	main.weapon = _project(aim * rig.arm_length, y_scale)
 	var main_hand: Vector3 = main.shoulder_3d + main.reach_3d * rig.two_hand_main_reach
 	var grip := main_hand + aim * rig.two_hand_grip
 	var off_reach: Vector3 = (grip - off.shoulder_3d).limit_length(rig.arm_length * rig.grip_stretch)
-	main.reach = _project(main.reach_3d * rig.two_hand_main_reach, y_scale)
-	off.reach = _project(off_reach, y_scale)
+	main.reach = _project(main.reach_3d * rig.two_hand_main_reach * lerpf(1.0, 1.0 / rig.two_hand_main_reach, rest_w if free_off else 0.0), y_scale)
+	# A hold with a free off hand lets it go of the shaft (its own pose stays).
+	off.reach = off.reach.lerp(_project(off_reach, y_scale), 1.0 - (rest_w if free_off else 0.0))
 	off.weapon = main.weapon
 	off.depth = off.shoulder_3d.y + off_reach.y * 0.5
 
@@ -957,7 +973,7 @@ func dye_tint(look: Appearance) -> Color:
 # --- Arms ---
 
 func _arm_geometry(facing_index: int, side: int, pose: Vector3, feet: Vector2, squash: Vector2,
-		y_scale: float, wrist := 1.0) -> Dictionary:
+		y_scale: float, wrist := 1.0, rest_aim := Vector3.ZERO, rest_w := 0.0, sway := 0.0) -> Dictionary:
 	var facing := Vector2(Facing.VECTORS[facing_index]) / Facing.SCALE
 	var forward := Vector3(facing.x, facing.y, 0.0)
 	# The fighter's right, on the ground plane (y points toward the camera).
@@ -974,6 +990,11 @@ func _arm_geometry(facing_index: int, side: int, pose: Vector3, feet: Vector2, s
 	# (an overhead smash) points it up in the wind-up and down at impact.
 	var ahead := (rig.weapon_forward + maxf(0.0, -dir.dot(forward))) * wrist
 	var weapon := (dir + forward * ahead + up * maxf(0.0, -dir.z) * rig.weapon_lift * wrist).normalized()
+	# A rest hold turns the weapon to its carried direction (eased in and out
+	# by rest_w, so a move starts from it without a pop).
+	if rest_w > 0.0 and not rest_aim.is_zero_approx():
+		var carried := (forward * (rest_aim.x + sway) + right * side * rest_aim.y + up * rest_aim.z).normalized()
+		weapon = weapon.lerp(carried, rest_w).normalized()
 	return {
 		"side": side,
 		"shoulder": feet + _project(shoulder, y_scale),
@@ -987,6 +1008,7 @@ func _arm_geometry(facing_index: int, side: int, pose: Vector3, feet: Vector2, s
 		"weapon_3d": weapon,
 		"forward_3d": forward,
 		"feet": feet,
+		"rest_w": rest_w,
 	}
 
 
@@ -1011,7 +1033,10 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 			var aim: Vector2 = arm.weapon
 			var aim_scale := Vector2(rig.art_scale, rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25))
 			canvas.draw_set_transform(origin + reach * 0.85, aim.angle() - PI / 2.0, aim_scale)
-			_draw_gear(canvas, path, Vector2(-tex.get_width() / 2.0, 0), weapon.gear_level, tint)
+			# The hand holds the weapon part-way along it (a staff, a spear):
+			# the butt lies behind the hand.
+			var behind := float(rig.grip_behind.get(weapon.family_id(), 0.0))
+			_draw_gear(canvas, path, Vector2(-tex.get_width() / 2.0, -tex.get_height() * behind), weapon.gear_level, tint)
 		if arm.has("chain"):
 			_draw_chain(canvas, arm, weapon, tint)
 
@@ -1030,7 +1055,11 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		var path := "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
 		var tex := _texture(path)
 		if tex:
-			canvas.draw_set_transform(origin + reach, reach.angle(), Vector2(rig.art_scale, rig.art_scale))
+			# At rest the bow hangs upright in its hand, not across the body.
+			var bow_angle := reach.angle()
+			if arm.rest_w > 0.0:
+				bow_angle = lerp_angle(bow_angle, 0.0 if reach.x >= 0.0 else PI, arm.rest_w)
+			canvas.draw_set_transform(origin + reach, bow_angle, Vector2(rig.art_scale, rig.art_scale))
 			_draw_gear(canvas, path, -tex.get_size() / 2.0, weapon.gear_level, tint)
 	elif weapon and weapon.is_shield:
 		# A shield is strapped to the forearm: drawn upright, centered on the hand.
@@ -1113,6 +1142,35 @@ func _draw_facing(f: FighterState) -> int:
 	return f.facing
 
 
+## True while the fighter's weapon is carried, not used: free (idle and
+## walking), down, dodging or swapping weapons.
+func _carrying(f: FighterState) -> bool:
+	match f.status:
+		FighterState.Status.FREE, FighterState.Status.KO:
+			return true
+		FighterState.Status.ACTION:
+			return f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.WEAPON_SWAP]
+	return false
+
+
+## The rest hold (SpriteRig.rest_holds) of a weapon: its family's, else the
+## default for one or two hands; {} for a weapon with a hold of its own (a
+## book, a bow, a shield, a chain) or none.
+func _rest_hold(weapon: WeaponData) -> Dictionary:
+	if weapon == null or weapon.is_shield or rig.books.has(weapon.family_id()) \
+			or rig.dangling.has(weapon.family_id()):
+		return {}
+	var fam := weapon.family_id()
+	var name: StringName
+	if fam in rig.off_hand_held:
+		name = &"bow"
+	elif rig.rest_hold_of.has(fam):
+		name = rig.rest_hold_of[fam]
+	else:
+		name = rig.rest_default_two if weapon.two_handed else rig.rest_default_one
+	return rig.rest_holds.get(name, {})
+
+
 ## The motion the fighter's current attack plays ({} when not attacking).
 func _motion_of(f: FighterState) -> Dictionary:
 	if f.status != FighterState.Status.ACTION or f.action.kind != ActionData.Kind.ATTACK:
@@ -1136,7 +1194,9 @@ func _pose(f: FighterState, side: int) -> Vector3:
 		FighterState.Status.KO:
 			return REST
 		FighterState.Status.FREE:
-			return guard
+			# A weapon carried in a rest hold sets its hand's pose.
+			var hold := _rest_hold(held)
+			return hold.get("pose", guard) if not hold.is_empty() and held == f.main_hand() else guard
 	var a := f.action
 	var p := f.phase()
 	var t := _phase_progress(f)

@@ -910,6 +910,60 @@ dangling = {
 kick_width = 16.0
 kick_leg_color = Color(0.31, 0.27, 0.278, 1)
 kick_foot_color = Color(0.227, 0.173, 0.149, 1)
+rest_holds = {
+&"upright": {"pose": Vector3(0.3, 0.4, -0.3), "aim": Vector3(0.12, 0.05, 1), "free_off": true, "sway": 0.1},
+&"lean": {"pose": Vector3(0.35, 0.35, -0.25), "aim": Vector3(0.55, 0.1, 1), "sway": 0.15},
+&"shoulder": {"pose": Vector3(0.2, 0.45, -0.5), "aim": Vector3(-0.45, 0.5, 1), "sway": 0.1},
+&"ready": {"pose": Vector3(0.45, 0.35, -0.35), "aim": Vector3(0.55, 0.1, 1)},
+&"dagger": {"pose": Vector3(0.45, 0.3, -0.55), "aim": Vector3(0.8, 0.1, 0.6)},
+&"wand": {"pose": Vector3(0.5, 0.3, -0.3), "aim": Vector3(0.4, 0.1, 1)},
+&"chest": {"pose": Vector3(0.5, 0.25, -0.3), "aim": Vector3(0.9, 0.1, 0.45)},
+&"bow": {"pose": Vector3(0.2, 0.55, -0.75)}
+}
+rest_hold_of = {
+&"staff": "upright",
+&"last_rite_sceptre": "upright",
+&"hexmaster_staff": "upright",
+&"lich_staff": "upright",
+&"spear": "lean",
+&"elderthorn_spear": "lean",
+&"colosseum_halberd": "lean",
+&"bone_halberd": "lean",
+&"bone_king_halberd": "lean",
+&"windreaper": "lean",
+&"greatmaul": "shoulder",
+&"warcleaver": "shoulder",
+&"dawnbreaker": "shoulder",
+&"gloamfrost_spellblade": "shoulder",
+&"grave_knight_greatsword": "shoulder",
+&"bomb_king_maul": "shoulder",
+&"rimeblood_kris": "dagger",
+&"kestrel_knives": "dagger",
+&"nightfang_kunai": "dagger",
+&"ironleaf_shuriken": "dagger",
+&"moonring_chakram": "dagger",
+&"wand": "wand",
+&"catalyst": "wand",
+&"wasp_crossbow": "chest"
+}
+grip_behind = {
+&"staff": 0.3,
+&"last_rite_sceptre": 0.3,
+&"hexmaster_staff": 0.3,
+&"lich_staff": 0.3,
+&"spear": 0.3,
+&"elderthorn_spear": 0.3,
+&"colosseum_halberd": 0.3,
+&"bone_halberd": 0.3,
+&"bone_king_halberd": 0.3,
+&"windreaper": 0.3,
+&"greatmaul": 0.2,
+&"warcleaver": 0.2,
+&"dawnbreaker": 0.25,
+&"gloamfrost_spellblade": 0.1,
+&"grave_knight_greatsword": 0.1,
+&"bomb_king_maul": 0.2
+}
 off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve", &"scrap_bow", &"bone_bow"])
 books = {
 &"codex_of_ages": {"anchor": Vector2(0.5, 0.85), "guard": Vector3(0.75, 0.3, 0.05), "both_hands": true, "turns": true},
