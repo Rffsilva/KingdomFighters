@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "The Ultimate spends all 3 bars of the Super gauge. You can use it at almost any time, even in the middle of another move, so it can save a mistake or finish a fight."
-instruction = "Press {ultimate} for the Rage Grab and catch the dummy."
+instruction = "Get close to the dummy and press {ultimate} for the Rage Grab to catch it."
 goal = 1
 roles = Array[StringName]([&"ultimate"])
 demo = Array[String](["10 ult"])

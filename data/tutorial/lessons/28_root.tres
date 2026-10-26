@@ -16,7 +16,7 @@ demo = Array[String](["10 sp2"])
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
 intro = "When you're rooted you can't walk, but you can still attack and dodge, and a dodge breaks you free."
-instruction = "The dummy roots you back. Once you're rooted, press {dodge} to break away."
+instruction = "The dummy roots you back. Once you can't walk, you're rooted: press {dodge} to break away."
 goal = 5
 roles = Array[StringName]([&"dodge"])
 self_status = &"rooted"

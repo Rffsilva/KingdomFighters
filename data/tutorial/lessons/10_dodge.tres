@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "The dodge is a quick dash. While you flash white, attacks go right through you. Use it to escape a blow you see coming, or to slip past the opponent. It costs Stamina, and dashes the way you hold a direction."
-instruction = "This dummy swings a slow Greatmaul. Press {dodge} as the blow comes down. Dodge 2 strikes."
+intro = "The dodge is a quick dash. While you flash white, attacks go right through you. Use it to escape an attack you see coming, or to slip past the opponent. It costs Stamina, and dashes the way you hold a direction."
+instruction = "This dummy swings a slow Greatmaul (a huge hammer). Press {dodge} as the swing comes down. Dodge 2 attacks."
 goal = 4
 count = 2
 roles = Array[StringName]([&"dodge"])

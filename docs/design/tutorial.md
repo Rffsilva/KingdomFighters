@@ -36,7 +36,7 @@ The user asked for feedback from the tutorial as a new player and then "fix all 
 - Fixed: opening the Tutorial from the main menu always started on lesson 1 instead of the first unfinished one (`first_unfinished` assigned an untyped array).
 
 ### Language pass (2026-10-26)
-A fresh agent with no knowledge of the game read every card in order and judged the wording (`/mnt/project-files/tutorial-review/naive-player-review.md`). Changes: "combo" is defined in the Light attack card, a link and a cancel are explained in plain words, timing words say "as the hit connects", the defense button is named as the parry/block button, Specials say which keys they are on and what the bottom (Skill) bar is, Poise is reworded, and the closing cards lost the place names (Helper, Trainer, courtyard...) and keep one next step each. Still open from that review: one word for strike/blow/hit/swing, and the tutorial still says "Slow" and "Chilled" for one status.
+A fresh agent with no knowledge of the game read every card in order and judged the wording (`/mnt/project-files/tutorial-review/naive-player-review.md`). Changes: "combo" is defined in the Light attack card, a link and a cancel are explained in plain words, timing words say "as the hit connects", the defense button is named as the parry/block button, Specials say which keys they are on and what the bottom (Skill) bar is, Poise is reworded, and the closing cards lost the place names (Helper, Trainer, courtyard...) and keep one next step each. Second pass: "attack" is what is thrown and "hit" what lands (no more strike, blow, swing), Slow is the kind of effect and Chilled the status, the window numbers became "press as soon as you see the flash".
 
 ## Lessons
 

@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "A dodge can turn into a Super at any moment. Dodge through an attack, then hit back with a Super before the opponent recovers."
+intro = "You can press a Super in the middle of a dodge. Dodge through an attack, then hit back with a Super while the opponent is still stuck after its attack."
 instruction = "Dodge toward the dummy with {dodge}, then press {super_1} during the dodge and hit it."
 goal = 1
 roles = Array[StringName]([&"super"])
