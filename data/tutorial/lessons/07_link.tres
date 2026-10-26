@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "A link is a combo made by timing instead of a chain: some attacks stun the opponent long enough for your next attack to hit before they can move. With the Fists, a heavy that hits links into a light."
-instruction = "Land a heavy with {heavy_attack}, then press {light_attack} the moment the swing ends, while the dummy is still reeling."
+intro = "Some hits leave the opponent stuck for a moment. If you attack during that moment, your next hit lands for sure. That is called a link. With the Fists, a heavy that hits links into a light."
+instruction = "Land a heavy with {heavy_attack}, then press {light_attack} the moment your arm finishes swinging, while the dummy is still stuck."
 goal = 1
 roles = Array[StringName]([&"light"])
 from_roles = Array[StringName]([&"free"])

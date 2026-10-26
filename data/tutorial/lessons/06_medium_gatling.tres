@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Chains also start from the medium: press the medium again while it hits and it turns into the heavy. A shorter combo, but with more reach."
-instruction = "Press {medium_attack} twice as the hits land, to chain medium into heavy."
+intro = "Chains also start from the medium: press the medium again just as it connects and it turns into the heavy. A shorter combo, but with more reach."
+instruction = "Press {medium_attack} twice as each hit connects, to chain medium into heavy."
 goal = 1
 roles = Array[StringName]([&"heavy"])
 from_roles = Array[StringName]([&"medium"])

@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "With a shield, the defense button blocks instead of parrying. A block needs no timing: hold it and the shield stops every hit from the front. Hits from the side or behind still land, and heavy blows push you back."
+intro = "With a shield in hand, the defense button blocks instead of parrying (your fighter here has one). A block needs no timing: hold it and the shield stops every hit from the front. Hits from the side or behind still land, and heavy blows push you back."
 instruction = "Hold {defense} to keep your shield up and block 3 strikes. If a blow pushes you out of reach, walk back in before the next one."
 goal = 3
 count = 3
