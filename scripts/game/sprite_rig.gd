@@ -171,6 +171,27 @@ extends Resource
 ## Ticks per 45° turn in a spinning move's AF.
 @export var spin_ticks_per_step := 2
 
+@export_group("Rest holds")
+## How a weapon is carried while its fighter is free (idle and walking), as
+## games and film carry it (docs/content/pose-review.md): raised, near the
+## head, not level at the hip. By name: "pose" is the weapon arm's pose
+## (forward, outward, up), "aim" the direction the weapon points (the same
+## frame, outward turns with the arm's side), "free_off" true to leave the off
+## hand free of a two-handed shaft (a staff held in one hand), "sway" how far
+## the aim swings forward and back with the stride (0 = rest_sway).
+@export var rest_holds := {}
+## The hold of each weapon family (a tiered weapon takes its family's), and
+## the holds of weapons not listed: one-handed and two-handed.
+@export var rest_hold_of := {}
+@export var rest_default_one := &"ready"
+@export var rest_default_two := &"shoulder"
+## How far a carried weapon's aim swings with the stride (pose units).
+@export var rest_sway := 0.15
+## How much of a weapon's length (weapon.png, grip at the top) lies behind
+## the hand, by weapon family: a staff or spear is held a third of the way up
+## its shaft, with the butt behind the hand. Default 0 (the art starts at the grip).
+@export var grip_behind := {}
+
 @export_group("Dangling weapons")
 ## Weapons with a chain or a lash that swings freely (flails, whips), by
 ## weapon id: their weapon.png is only the handle, and the rest is a chain
