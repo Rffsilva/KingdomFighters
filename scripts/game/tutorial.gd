@@ -42,13 +42,10 @@ const CARD_MIN_TICKS := 20
 ## Ticks a demo's button stays lit after it's pressed.
 const PRESS_LIT := 20
 ## The buttons a demo can press, in the order they're listed while lit.
-const DEMO_BUTTONS := ["light_attack", "medium_attack", "heavy_attack", "defense", "dodge",
-	"weapon_swap", "special_x", "special_b", "special_y", "super_1", "super_2", "ultimate"]
+const DEMO_BUTTONS := ["normal", "unique", "defense", "dodge", "special_1", "special_2", "super", "ultimate"]
 const BUTTON_LABELS := {
-	"light_attack": "Light", "medium_attack": "Medium", "heavy_attack": "Heavy",
-	"defense": "Parry / block", "dodge": "Dodge", "weapon_swap": "Swap",
-	"special_x": "Special 1", "special_b": "Special 2", "special_y": "Special 3",
-	"super_1": "Super 1", "super_2": "Super 2", "ultimate": "Ultimate",
+	"normal": "Normal", "unique": "Unique", "defense": "Block / parry", "dodge": "Dash",
+	"special_1": "Special 1", "special_2": "Special 2", "super": "Super", "ultimate": "Ultimate",
 }
 
 ## CARD: the game is paused on the step's card until the player confirms.
@@ -619,7 +616,7 @@ func _fill_card_icons(l: LessonData, s: LessonStep) -> void:
 		var skills: Array[ActionData] = []
 		if &"special" in s.roles:
 			skills.append_array(l.specials if not l.specials.is_empty() else (p.specials_2 if set == 1 else p.specials))
-		if &"super" in s.roles or &"super_1" in s.roles or &"super_2" in s.roles:
+		if &"super" in s.roles:
 			skills.append_array(p.supers_2 if set == 1 else p.supers)
 		if &"ultimate" in s.roles:
 			skills.append(p.ultimate_2 if set == 1 else p.ultimate)

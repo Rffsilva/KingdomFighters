@@ -78,15 +78,15 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	var input := SimInput.new()
 	input.move_dir = dir
 	match button:
-		"light": input.light_attack = true
+		"light": input.normal = true
 		"medium": input.medium_attack = true
-		"heavy": input.heavy_attack = true
+		"heavy": input.unique = true
 		"defense":
 			input.defense = true
 			input.defense_held = true
 		"dodge": input.dodge = true
-		"x": input.special_x = true
-		"s1": input.super_1 = true
+		"x": input.special_1 = true
+		"s1": input.super_move = true
 		"ult": input.ultimate = true
 	return input
 
@@ -843,7 +843,7 @@ func _test_soldier_swings_wind_up_slowly() -> void:
 	var wound := 0
 	for tick in 120:
 		var press := SimInput.new()
-		press.light_attack = tick == 0
+		press.normal = tick == 0
 		var inputs: Array[SimInput] = [press, SimInput.new()]
 		sim.step(inputs)
 		var f := sim.fighters[i]

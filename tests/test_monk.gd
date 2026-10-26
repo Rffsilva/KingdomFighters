@@ -83,16 +83,14 @@ func _check(condition: bool, message: String) -> void:
 func _input(button := "", dir := Facing.NONE) -> SimInput:
 	var input := SimInput.new()
 	input.move_dir = dir
-	input.light_attack = button == "light"
+	input.normal = button == "light"
 	input.medium_attack = button == "medium"
-	input.heavy_attack = button == "heavy"
+	input.unique = button == "heavy"
 	input.defense = button == "defense"
 	input.dodge = button == "dodge"
-	input.special_x = button == "x"
-	input.special_b = button == "b"
-	input.special_y = button == "y"
-	input.super_1 = button == "s1"
-	input.super_2 = button == "s2"
+	input.special_1 = button == "x"
+	input.special_2 = button == "b"
+	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
 	input.weapon_swap = button == "swap"
 	return input
@@ -221,7 +219,7 @@ func test_monk_sets_use_only_their_skills_types() -> void:
 			all[a] = true
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
 			_check(a.required_class in allowed, "%s is Ranged, Holy or Neutral" % a.display_name)
-	_check(all.size() == 12, "12 different Skills")
+	_check(all.size() == 8, "8 different Skills")
 	for a in MONK.learned_specials + MONK.learned_supers + MONK.learned_ultimates:
 		_check(a.required_class in allowed, "learned %s is Ranged, Holy or Neutral" % a.display_name)
 
@@ -343,8 +341,8 @@ func test_ascending_dragon_is_an_invulnerable_ranged_uppercut() -> void:
 	var start := strike.startup - a.startup + 1
 	_run(sim, start + 1, {0: [null, _input("light", 4)], start: [_input("x"), null]})
 	_check(player.action == a, "starts")
-	_check(player.mana_milli < mana - (a.mana_cost - 1) * 1000 and player.stamina_milli < stamina,
-		"costs Mana and Stamina")
+	_check(player.mana_milli < mana - (a.mana_cost - 1) * 1000 and player.stamina_milli >= stamina,
+		"costs Mana only")
 	var events := _run(sim, strike.startup + 1 - sim.tick)
 	_check(events.any(func(e): return e.type == "evade"), "invulnerable during its SF")
 	_check(player.health() == player.max_health(), "no damage taken")
@@ -506,7 +504,7 @@ func test_eye_of_the_storm_pulls_in_then_reaps() -> void:
 	var player := sim.fighters[0]
 	var x := dummy.pos.x
 	var events := _run(sim, a.startup + a.active, {0: [_input("ult"), null]})
-	_check(player.super_milli == sim.super_max_milli() - 3 * BAR, "three bars")
+	_check(player.super_milli == sim.super_max_milli() - 2 * BAR, "two bars")
 	_check(dummy.pos.x < x, "pulled in during the AF")
 	_check(player.is_invulnerable(), "invulnerable through its AF")
 	events.append_array(_run(sim, 80))
@@ -517,9 +515,9 @@ func test_eye_of_the_storm_pulls_in_then_reaps() -> void:
 	_run(boss, a.startup + 1, {0: [_input("ult"), null]})
 	_check(boss.fighters[1].status == FighterState.Status.HITSTUN, "a Boss flinches")
 	var empty := _sim(SCYTHE, null, 90, a)
-	empty.fighters[0].super_milli = 3 * BAR - 1
+	empty.fighters[0].super_milli = 2 * BAR - 1
 	_run(empty, 1, {0: [_input("ult"), null]})
-	_check(empty.fighters[0].action != a, "needs three bars")
+	_check(empty.fighters[0].action != a, "needs two bars")
 
 
 func test_nirvana_rush_dashes_in_and_buffs_on_contact() -> void:

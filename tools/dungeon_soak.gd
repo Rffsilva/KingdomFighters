@@ -40,11 +40,10 @@ func _initialize() -> void:
 		for i in 4:
 			var inp := SimInput.new()
 			inp.move_dir = rng.randi_range(-1, 7)
-			inp.light_attack = rng.randi_range(0, 9) == 0
-			inp.medium_attack = rng.randi_range(0, 24) == 0
-			inp.heavy_attack = rng.randi_range(0, 49) == 0
+			inp.normal = rng.randi_range(0, 9) == 0
+			inp.unique = rng.randi_range(0, 49) == 0
 			inp.dodge = rng.randi_range(0, 39) == 0
-			inp.special_x = rng.randi_range(0, 59) == 0
+			inp.special_1 = rng.randi_range(0, 59) == 0
 			inputs.append(inp)
 		var t0 := Time.get_ticks_usec()
 		game.step(inputs)

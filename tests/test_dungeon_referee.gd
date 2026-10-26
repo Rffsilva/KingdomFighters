@@ -67,7 +67,7 @@ func _client_game(sheets: Array[CharacterSheet], boost := -1) -> DungeonGame:
 func _script(side: int, f: int) -> int:
 	var input := SimInput.new()
 	input.move_dir = ((f / 20) + side * 3) % 8
-	input.light_attack = f % 37 == side
+	input.normal = f % 37 == side
 	return NetInput.pack(input)
 
 

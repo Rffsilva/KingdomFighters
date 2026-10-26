@@ -131,11 +131,11 @@ func _button(a: ActionData) -> String:
 
 func _input(button := "") -> SimInput:
 	var input := SimInput.new()
-	input.light_attack = button == "light"
+	input.normal = button == "light"
 	input.medium_attack = button == "medium"
-	input.heavy_attack = button == "heavy"
-	input.special_x = button == "x"
-	input.super_1 = button == "s1"
+	input.unique = button == "heavy"
+	input.special_1 = button == "x"
+	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
 	return input
 
@@ -217,11 +217,11 @@ func test_cleric_sets_use_their_skills() -> void:
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
 		skills.append(f.ultimate())
-		_check(skills.size() == 6 and not skills.has(null), "set %d: 3 Specials, 2 Supers, an Ultimate" % (set + 1))
+		_check(skills.size() == 4 and not skills.has(null), "set %d: 2 Specials, a Super and an Ultimate" % (set + 1))
 		for a in skills:
 			all[a] = true
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
-	_check(all.size() == 12, "12 different Skills")
+	_check(all.size() == 8, "8 different Skills")
 	_check(CLERIC.ultimate == VERDICT and CLERIC.ultimate_2 == DIVINE, "Heaven's Verdict, then Divine Intervention")
 
 
@@ -526,7 +526,7 @@ func test_divine_intervention_saves_the_day() -> void:
 	var player := sim.fighters[0]
 	player.health_milli = 20 * 1000
 	player.mana_milli = 0
-	_check(sim.super_cost_milli(DIVINE) == 3 * CONFIG.super_bar_size * 1000, "costs 3 bars")
+	_check(sim.super_cost_milli(DIVINE) == 2 * CONFIG.super_bar_size * 1000, "costs 2 bars")
 	_use(sim, DIVINE, 1)
 	_check(player.is_invulnerable(), "invulnerable from its first frame")
 	var events := _run(sim, DIVINE.startup + DIVINE.active - 1)

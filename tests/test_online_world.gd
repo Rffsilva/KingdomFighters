@@ -416,7 +416,7 @@ func _attacker(duel: Duel) -> SimInput:
 	var input := SimInput.new()
 	if duel.side == 0:
 		input.move_dir = 0
-		input.light_attack = duel.match_state.sim.tick % 20 == 0
+		input.normal = duel.match_state.sim.tick % 20 == 0
 	return input
 
 
@@ -460,7 +460,7 @@ func test_a_replica_cant_hit_or_be_hit() -> void:
 	sim.add_fighter(theirs, Vector2i(60, 0), 4)
 	sim.add_fighter(dummy, Vector2i(-500, 0), 0)
 	var hit := SimInput.new()
-	hit.light_attack = true
+	hit.normal = true
 	for k in 90:
 		var inputs: Array[SimInput] = [null, hit if k % 30 == 0 else null, null]
 		sim.step(inputs)
@@ -672,7 +672,7 @@ func test_swings_are_seen() -> void:
 	var swing := func(p, t) -> SimInput:
 		var input := SimInput.new()
 		if p == a and t % 30 == 0:
-			input.light_attack = true
+			input.normal = true
 		if p == host and host.world.fighter_of(1).status == FighterState.Status.ACTION:
 			swung[0] = true
 		return input

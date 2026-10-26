@@ -143,16 +143,14 @@ func _at_gap(gap: int) -> int:
 func _input(button := "", dir := Facing.NONE) -> SimInput:
 	var input := SimInput.new()
 	input.move_dir = dir
-	input.light_attack = button == "light"
+	input.normal = button == "light"
 	input.medium_attack = button == "medium"
-	input.heavy_attack = button == "heavy"
+	input.unique = button == "heavy"
 	input.defense = button == "defense"
 	input.dodge = button == "dodge"
-	input.special_x = button == "x"
-	input.special_b = button == "b"
-	input.special_y = button == "y"
-	input.super_1 = button == "s1"
-	input.super_2 = button == "s2"
+	input.special_1 = button == "x"
+	input.special_2 = button == "b"
+	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
 	input.weapon_swap = button == "swap"
 	return input
@@ -193,7 +191,7 @@ func _has_event(events: Array[Dictionary], type: String) -> bool:
 ## Presses `button` on tick 0 and runs `ticks`; returns the hit events count.
 func _cast(distance: int, button: String, set := 0, bars := 0, ticks := 150) -> Array:
 	var sim := _sim(distance, set, bars)
-	var events := _run(sim, ticks, {0: [_input(button), null]})
+	var events := _run(sim, ticks, {0: [_input(_promote(sim, button)), null]})
 	return [sim, events]
 
 
@@ -256,7 +254,7 @@ func test_assassin_skills_fit_their_weapon_sets() -> void:
 	for set in 2:
 		var weapons: Array = p.held_weapons(set, null)
 		var skills: Array = p.specials_of(set) + p.supers_of(set) + [p.ultimate_of(set)]
-		_check(skills.size() == 6 and not skills.has(null), "set %d has 3 Specials, 2 Supers and an Ultimate" % (set + 1))
+		_check(skills.size() == 4 and not skills.has(null), "set %d has 2 Specials, a Super and an Ultimate" % (set + 1))
 		for a in skills:
 			var usable: bool = a.required_class == ActionData.WeaponClass.NONE or weapons.any(
 				func(w): return w.has_type(a.required_class))
@@ -417,7 +415,7 @@ func test_shadow_step_passes_through_and_is_invulnerable() -> void:
 func test_hoarfrost_sigil_freezes_at_range() -> void:
 	var sim := _sim(110)
 	var dummy := sim.fighters[1]
-	_run(sim, 1, {0: [_input("y"), null]})
+	_run(sim, 1, {0: [_input(_promote(sim, "y")), null]})
 	var longest := 0
 	var stun := 0
 	var events: Array[Dictionary] = []
@@ -457,7 +455,7 @@ func test_shatter_hits_all_around() -> void:
 	var sim := _sim(50, 1)
 	# Face away from the dummy: the burst still catches it.
 	sim.fighters[0].facing = 4
-	var events := _run(sim, 60, {0: [_input("y"), null]})
+	var events := _run(sim, 60, {0: [_input(_promote(sim, "y")), null]})
 	_check(_hits(events) == 1, "the area hit behind the user")
 	_check(SHATTER.poise == ActionData.Poise.HEAVY, "heavy poise")
 
@@ -470,7 +468,7 @@ func test_assassin_supers_are_invulnerable_during_startup() -> void:
 		var strike := DUMMY.weapon.light_attack
 		var events := _run(sim, strike.startup + 1, {
 			0: [null, _input("light", 4)],
-			strike.startup - 1: [_input(sup[1]), null],
+			strike.startup - 1: [_input(_promote(sim, sup[1])), null],
 		})
 		_check(_has_event(events, "evade"), "%s is invulnerable during its SF" % sup[2].display_name)
 		_check(sim.fighters[0].super_milli == 0, "%s spends its bar" % sup[2].display_name)
@@ -612,3 +610,29 @@ func test_shadowweave_set_stats() -> void:
 	# No stat requirements (2026-10-24): both defenses at 0 in every stat.
 	_check(s.max_barrier() == COAT.barrier and s.glancing_percent() == COAT.glancing_percent,
 		"its Barrier and Glancing Blows whatever the stats")
+
+
+## The kit has 2 Specials and a Super: this preset's third Special ("y") and
+## second Super ("s2") go into the first slot for the test, and the button
+## that casts them is returned. Other buttons come back as they are.
+func _promote(sim: CombatSim, button: String) -> String:
+	if button != "y" and button != "s2":
+		return button
+	var f := sim.fighters[0]
+	var stats := f.stats
+	if not stats.has_meta("promoted"):
+		var specials: Array[ActionData] = stats.specials if f.weapon_set == 0 else FighterStats._with_fallback(stats.specials_2, stats.specials)
+		var supers: Array[ActionData] = stats.supers if f.weapon_set == 0 else FighterStats._with_fallback(stats.supers_2, stats.supers)
+		var picked: Array[ActionData] = []
+		picked.append(specials[2] if button == "y" else supers[1])
+		if button == "y":
+			if f.weapon_set == 0:
+				stats.specials = picked
+			else:
+				stats.specials_2 = picked
+		elif f.weapon_set == 0:
+			stats.supers = picked
+		else:
+			stats.supers_2 = picked
+		stats.set_meta("promoted", button)
+	return "x" if button == "y" else "s1"

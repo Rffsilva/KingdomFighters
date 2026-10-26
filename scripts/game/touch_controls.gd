@@ -2,11 +2,10 @@ extends Node2D
 ## On-screen controls for touch screens, one of the 3 first-class input
 ## methods with keyboard and gamepad. A stick on the left (centered where the
 ## thumb lands) and the gamepad's buttons on the right, placed like on the
-## pad: the face buttons in a diamond (Y, X, B, A) with the shoulders (LB, RB)
-## and triggers (LT, RT) above. The two-button moves have their own button
-## between their two buttons: Super 1 between A and X, Super 2 between B and
-## Y, the Ultimate between LB and RB, the weapon swap between LT and RT.
-## Each button shows its pad name and what it does with the loadout in hand.
+## pad: the face buttons in a diamond (Y Unique, X Normal, B Block / Parry,
+## A Dash) with the shoulders (LB, RB: the Specials) and triggers (LT Super,
+## RT Ultimate) above. Each button shows its pad name and what it does with the
+## loadout in hand.
 ##
 ## Landscape: the controls lie over the game. Portrait: the game sits at the
 ## top and the controls on a panel below it, like a handheld console.
@@ -23,26 +22,22 @@ const VIEW := Vector2(1280, 720)
 ## center and radius in each layout. Landscape is in the 1280×720 view.
 ## Portrait is in a 1280×1000 box on the panel, scaled to fit.
 const BUTTONS := [
-	{"action": "light_attack", "pad": "RB", "land": [Vector2(1220, 370), 42.0], "port": [Vector2(1160, 280), 80.0]},
-	{"action": "medium_attack", "pad": "LB", "land": [Vector2(1020, 370), 38.0], "port": [Vector2(760, 280), 75.0]},
-	{"action": "heavy_attack", "pad": "RT", "land": [Vector2(1220, 280), 38.0], "port": [Vector2(1160, 100), 75.0]},
-	{"action": "defense", "pad": "LT", "land": [Vector2(1020, 280), 38.0], "port": [Vector2(760, 100), 75.0]},
-	{"action": "special_y", "pad": "Y", "land": [Vector2(1120, 460), 40.0], "port": [Vector2(960, 450), 75.0]},
-	{"action": "special_x", "pad": "X", "land": [Vector2(1020, 560), 40.0], "port": [Vector2(760, 650), 75.0]},
-	{"action": "special_b", "pad": "B", "land": [Vector2(1220, 560), 40.0], "port": [Vector2(1160, 650), 75.0]},
+	{"action": "normal", "pad": "X", "land": [Vector2(1020, 560), 44.0], "port": [Vector2(760, 650), 80.0]},
+	{"action": "unique", "pad": "Y", "land": [Vector2(1120, 460), 40.0], "port": [Vector2(960, 450), 75.0]},
+	{"action": "defense", "pad": "B", "land": [Vector2(1220, 560), 40.0], "port": [Vector2(1160, 650), 75.0]},
 	{"action": "dodge", "pad": "A", "land": [Vector2(1120, 660), 40.0], "port": [Vector2(960, 850), 75.0]},
-	{"action": "super_1", "pad": "A+X", "land": [Vector2(1070, 610), 28.0], "port": [Vector2(860, 750), 58.0]},
-	{"action": "super_2", "pad": "B+Y", "land": [Vector2(1170, 510), 28.0], "port": [Vector2(1060, 550), 58.0]},
-	{"action": "ultimate", "pad": "RB+LB", "land": [Vector2(1120, 370), 30.0], "port": [Vector2(960, 280), 60.0]},
-	{"action": "weapon_swap", "pad": "RT+LT", "land": [Vector2(1120, 280), 28.0], "port": [Vector2(960, 100), 58.0]},
+	{"action": "special_1", "pad": "LB", "land": [Vector2(1020, 370), 38.0], "port": [Vector2(760, 280), 75.0]},
+	{"action": "special_2", "pad": "RB", "land": [Vector2(1220, 370), 38.0], "port": [Vector2(1160, 280), 75.0]},
+	{"action": "super", "pad": "LT", "land": [Vector2(1020, 280), 38.0], "port": [Vector2(760, 100), 75.0]},
+	{"action": "ultimate", "pad": "RT", "land": [Vector2(1220, 280), 38.0], "port": [Vector2(1160, 100), 75.0]},
 	{"action": "reset", "pad": "View", "land": [Vector2(1170, 196), 22.0], "port": [Vector2(520, 950), 40.0]},
 	{"action": "menu", "pad": "Menu", "land": [Vector2(1240, 196), 22.0], "port": [Vector2(680, 950), 40.0]},
 ]
-const GAUGE_MOVES := ["super_1", "super_2", "ultimate"]
-## Fixed names; the attacks and Skills are named from the loadout.
+const GAUGE_MOVES := ["super", "ultimate"]
+## Fixed names; the Skills are named from the loadout.
 const NAMES := {
-	"light_attack": "Light", "medium_attack": "Medium", "heavy_attack": "Heavy",
-	"dodge": "Dodge", "weapon_swap": "Swap", "reset": "Reset", "menu": "Menu",
+	"normal": "Normal", "unique": "Unique",
+	"dodge": "Dash", "reset": "Reset", "menu": "Menu",
 }
 
 ## Landscape stick: radius, knob, resting place, and touches starting left of
@@ -280,14 +275,13 @@ func button_name(action: String) -> Array:
 	match action:
 		"defense":
 			return ["Block" if sim.weapon_of(f).defense.kind == ActionData.Kind.BLOCK else "Parry", true]
-		"special_x", "special_b", "special_y":
-			var k := ["special_x", "special_b", "special_y"].find(action)
+		"special_1", "special_2":
+			var k := 0 if action == "special_1" else 1
 			var specials := f.specials()
 			skill = specials[k] if k < specials.size() else null
-		"super_1", "super_2":
-			var k := 0 if action == "super_1" else 1
+		"super":
 			var supers := f.supers()
-			skill = supers[k] if k < supers.size() else null
+			skill = supers[0] if not supers.is_empty() else null
 		"ultimate":
 			skill = f.ultimate()
 	if skill == null:

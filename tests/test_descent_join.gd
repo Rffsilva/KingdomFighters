@@ -84,10 +84,9 @@ func _script(side: int, f: int) -> int:
 	input.move_dir = ((f / 20) * 7 + side * 3) % 9 - 1
 	input.defense_held = (f / 15 + side) % 5 == 0
 	var h: int = (f * 2654435761 + side * 40503 + 17) & 0x7fffffff
-	input.light_attack = h % 11 == 0
-	input.medium_attack = h % 29 == 1
-	input.heavy_attack = h % 61 == 2
-	input.special_x = h % 47 == 3
+	input.normal = h % 11 == 0
+	input.unique = h % 61 == 2
+	input.special_1 = h % 47 == 3
 	input.dodge = h % 53 == 5
 	return NetInput.pack(input)
 

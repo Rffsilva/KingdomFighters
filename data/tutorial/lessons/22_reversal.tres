@@ -8,10 +8,10 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "Supers can't be hit while they start, so they beat an attack that's already coming: the attack passes through you and your Super lands. Use one to break out when the opponent is attacking you."
-instruction = "Wait for the dummy to swing, then press {super_2} (your second Super): its attack goes right through you."
+instruction = "Wait for the dummy to swing, then press {super}: its attack goes right through you."
 goal = 4
 roles = Array[StringName]([&"super"])
-demo = Array[String](["112 super2"])
+demo = Array[String](["112 super"])
 
 [resource]
 script = ExtResource("1")
@@ -23,7 +23,7 @@ player_pos = Vector2i(-60, 0)
 super_gauge = 2
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
-opponent_action = &"heavy_attack"
+opponent_action = &"unique"
 opponent_interval = 150
 opponent_first = 96
 steps = Array[ExtResource("2")]([SubResource("step_1")])

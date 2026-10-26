@@ -113,7 +113,7 @@ func _init() -> void:
 		test_no_parry_immunity_during_blockstun,
 		test_parry_counter_in_the_window,
 		test_parry_counter_window_closes,
-		test_parry_counter_is_the_medium_only,
+		test_parry_counter_is_the_normal_only,
 		test_repeated_light_climbs_the_gatling,
 		test_repeated_medium_gives_heavy,
 		test_repeated_light_on_whiff_stays_light,
@@ -149,7 +149,7 @@ func _init() -> void:
 		test_no_special_cancel_on_whiff,
 		test_projectile_heavy_cancels_into_skills_on_contact,
 		test_no_projectile_heavy_cancel_on_whiff,
-		test_ground_slam_costs_mana_and_stamina,
+		test_ground_slam_costs_mana_only,
 		test_ground_slam_leaps_forward_before_hitting,
 		test_ground_slam_hits_hard_at_its_range,
 		test_ground_slam_hits_wide,
@@ -171,14 +171,14 @@ func _init() -> void:
 		test_whirlwind_spins_through_with_several_hits,
 		test_whirlwind_is_not_minus_on_hit,
 		test_whirlwind_combos_after_a_heavy,
-		test_ultimate_needs_three_bars_and_cancels_anything,
+		test_ultimate_needs_two_bars_and_cancels_anything,
 		test_ultimate_grab_pulls_in_and_enrages_on_contact,
 		test_ultimate_whiff_does_not_enrage,
 		test_heavy_follows_up_after_the_grab,
 		test_enraged_cuts_costs_and_adds_poise,
 		test_every_buff_is_on_a_tier,
 		test_a_refill_tier_refills_its_share,
-		test_thunder_god_needs_three_bars_and_cancels_anything,
+		test_thunder_god_needs_two_bars_and_cancels_anything,
 		test_thunder_god_hits_all_around_the_user,
 		test_thunder_god_invulnerable_through_startup_and_active,
 		test_thunder_god_makes_a_boss_flinch,
@@ -419,16 +419,14 @@ func _arm_with_fists(s: FighterStats, classes: Array) -> void:
 func _input(button := "", dir := Facing.NONE) -> SimInput:
 	var input := SimInput.new()
 	input.move_dir = dir
-	input.light_attack = button == "light"
+	input.normal = button == "light"
 	input.medium_attack = button == "medium"
-	input.heavy_attack = button == "heavy"
+	input.unique = button == "heavy"
 	input.defense = button == "defense"
 	input.dodge = button == "dodge"
-	input.special_x = button == "x"
-	input.special_b = button == "b"
-	input.special_y = button == "y"
-	input.super_1 = button == "s1"
-	input.super_2 = button == "s2"
+	input.special_1 = button == "x"
+	input.special_2 = button == "b"
+	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
 	input.weapon_swap = button == "swap"
 	return input
@@ -538,8 +536,8 @@ func test_skill_slots_show_what_can_be_used() -> void:
 	sim.add_fighter(DUMMY.duplicate(), Vector2i(50, 0), 4)
 	var f := sim.fighters[0]
 	var slots := SkillSlots.slots(sim, f)
-	_check(slots.size() == 6, "3 Specials, 2 Supers and the Ultimate")
-	_check(slots[0].action == "special_x" and slots[5].action == "ultimate", "slots follow the input order")
+	_check(slots.size() == 4, "2 Specials, a Super and the Ultimate")
+	_check(slots[0].action == "special_1" and slots[3].action == "ultimate", "slots follow the input order")
 	f.mana_milli = 0
 	f.super_milli = 0
 	slots = SkillSlots.slots(sim, f)
@@ -801,11 +799,10 @@ func test_same_inputs_give_same_result() -> void:
 			var input := SimInput.new()
 			input.move_dir = rng.randi_range(-1, 7)
 			var roll := rng.randi_range(0, 14)
-			input.light_attack = roll == 0
+			input.normal = roll == 0
 			input.defense = roll == 1
 			input.dodge = roll == 2
-			input.medium_attack = roll == 3
-			input.heavy_attack = roll == 4
+			input.unique = roll == 4
 			var inputs: Array[SimInput] = [input]
 			sim.step(inputs)
 		results.append(sim.snapshot())
@@ -1262,11 +1259,15 @@ func test_parry_counter_window_closes() -> void:
 	_check(player.status == FighterState.Status.BLOCKSTUN, "too late: still in blockstun, no counter")
 
 
-func test_parry_counter_is_the_medium_only() -> void:
-	for button in ["light", "heavy", "dodge"]:
+func test_parry_counter_is_the_normal_only() -> void:
+	for button in ["heavy", "dodge"]:
 		var sim := _parried_after_freeze()
 		_run(sim, 1, {sim.tick: [_input(button), null]})
 		_check(sim.fighters[0].status == FighterState.Status.BLOCKSTUN, "%s doesn't cancel the parry's blockstun" % button)
+	var sim := _parried_after_freeze()
+	_run(sim, 1, {sim.tick: [_input("light"), null]})
+	_check(sim.fighters[0].action == sim.weapon_of(sim.fighters[0]).medium_attack,
+		"the Normal is the parry counter")
 
 
 func test_other_attack_button_does_not_cancel() -> void:
@@ -1568,7 +1569,7 @@ func test_training_catalog_follows_design_rules() -> void:
 			"%s is invulnerable during SF" % a.display_name)
 		_check_follow_ups(a)
 	for a in CATALOG.ultimates:
-		_check(a.super_cost == 3 and a.stamina_cost == 0, "%s costs 3 bars, no Stamina" % a.display_name)
+		_check(a.super_cost == 2 and a.stamina_cost == 0, "%s costs 2 bars, no Stamina" % a.display_name)
 		_check(a.poise == ActionData.Poise.ULTIMATE and a.is_gauge_move and a.cancels_anything,
 			"%s has ULTIMATE poise and cancels anything" % a.display_name)
 		_check(a.invulnerable_from == 0 and a.invulnerable_frames == a.startup + a.active,
@@ -1596,7 +1597,7 @@ func test_special_buttons_start_specials_and_cost_mana() -> void:
 		var sim := _special_sim(400)
 		var player := sim.fighters[0]
 		var special: ActionData = pair[1]
-		_run(sim, 1, {0: [_input(pair[0]), null]})
+		_run(sim, 1, {0: [_input(_promote(sim, pair[0])), null]})
 		_check(player.action == special, "%s starts %s" % [pair[0], special.display_name])
 		# One tick of Mana regen comes back on the same tick.
 		var regen := player.stats.mana_regen_per_second * 1000 / CombatSim.TICKS_PER_SECOND
@@ -1622,7 +1623,7 @@ func test_weapon_hits_restore_mana_special_hits_dont() -> void:
 		"a light hit restores Mana (got %d)" % gained)
 	var sim2 := _special_sim(50)
 	var p2 := sim2.fighters[0]
-	_run(sim2, 60, {0: [_input("y"), null]})
+	_run(sim2, 60, {0: [_input(_promote(sim2, "y")), null]})
 	_check(sim2.fighters[1].health() < sim2.fighters[1].stats.max_health, "the dragon punch hit")
 	_check(p2.mana_milli <= (p2.stats.max_mana - DRAGON_PUNCH.mana_cost) * 1000 + 60 * 3 * 1000 / 60,
 		"a special hit restores no Mana beyond regen")
@@ -1736,7 +1737,7 @@ func test_dragon_punch_invulnerable_during_startup() -> void:
 	# The dummy's strike becomes active on the dragon punch's first frame.
 	var events := _run(sim, strike.startup + 1, {
 		0: [null, _input("light", 4)],
-		strike.startup: [_input("y"), null],
+		strike.startup: [_input(_promote(sim, "y")), null],
 	})
 	_check(_has_event(events, "evade"), "the strike went through the dragon punch's SF")
 	_check(player.health() == PLAYER.max_health, "no damage taken")
@@ -1749,7 +1750,7 @@ func test_dragon_punch_knocks_back_hard_and_is_punishable() -> void:
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	var x := dummy.pos.x
-	_run(sim, 60, {0: [_input("y"), null]})
+	_run(sim, 60, {0: [_input(_promote(sim, "y")), null]})
 	_check(dummy.health() == dummy.stats.max_health - _dmg(DRAGON_PUNCH), "high damage")
 	_check(dummy.pos.x - x >= DRAGON_PUNCH.push_distance * CombatSim.UNITS_PER_PX, "knocked back far")
 	_check(DRAGON_PUNCH.startup <= 3, "low startup")
@@ -1763,7 +1764,7 @@ func test_heavy_cancels_into_special_on_contact() -> void:
 	var heavy := FISTS.heavy_attack
 	_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
 	_check(player.hit_landed, "the heavy hit")
-	_run(sim, heavy.hitstop, {sim.tick: [_input("y"), null]})
+	_run(sim, heavy.hitstop, {sim.tick: [_input(_promote(sim, "y")), null]})
 	_check(player.action == DRAGON_PUNCH, "the heavy canceled into the dragon punch")
 	_check(player.chain_length == 2, "it continues the chain")
 
@@ -1773,7 +1774,7 @@ func test_no_special_cancel_on_whiff() -> void:
 	var player := sim.fighters[0]
 	var heavy := FISTS.heavy_attack
 	_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
-	_run(sim, 1, {sim.tick: [_input("y"), null]})
+	_run(sim, 1, {sim.tick: [_input(_promote(sim, "y")), null]})
 	_check(player.action == heavy, "no cancel on whiff")
 
 
@@ -1831,7 +1832,7 @@ func _gap_to_x(gap: int) -> int:
 	return PLAYER.body_radius + DUMMY.body_radius + gap
 
 
-func test_ground_slam_costs_mana_and_stamina() -> void:
+func test_ground_slam_costs_mana_only() -> void:
 	var sim := _slam_sim(400)
 	var player := sim.fighters[0]
 	_run(sim, 1, {0: [_input("x"), null]})
@@ -1839,16 +1840,15 @@ func test_ground_slam_costs_mana_and_stamina() -> void:
 	var mana_regen := player.stats.mana_regen_per_second * 1000 / CombatSim.TICKS_PER_SECOND
 	_check(player.stats.max_mana * 1000 - player.mana_milli == GROUND_SLAM.mana_cost * 1000 - mana_regen,
 		"costs %d Mana" % GROUND_SLAM.mana_cost)
-	_check(player.stats.max_stamina * 1000 - player.stamina_milli == GROUND_SLAM.stamina_cost * 1000,
-		"costs %d Stamina" % GROUND_SLAM.stamina_cost)
+	_check(player.stats.max_stamina * 1000 - player.stamina_milli == 0, "costs no Stamina")
 	var no_mana := _slam_sim(400)
 	no_mana.fighters[0].mana_milli = (GROUND_SLAM.mana_cost - 1) * 1000
 	_run(no_mana, 1, {0: [_input("x"), null]})
 	_check(no_mana.fighters[0].status == FighterState.Status.FREE, "no slam without enough Mana")
 	var no_stamina := _slam_sim(400)
-	no_stamina.fighters[0].stamina_milli = (GROUND_SLAM.stamina_cost - 1) * 1000
+	no_stamina.fighters[0].stamina_milli = 0
 	_run(no_stamina, 1, {0: [_input("x"), null]})
-	_check(no_stamina.fighters[0].status == FighterState.Status.FREE, "no slam without enough Stamina")
+	_check(no_stamina.fighters[0].action == GROUND_SLAM, "the slam needs no Stamina")
 
 
 func test_ground_slam_leaps_forward_before_hitting() -> void:
@@ -2067,7 +2067,7 @@ func test_supers_invulnerable_during_startup() -> void:
 		var strike := DUMMY.weapon.light_attack
 		var events := _run(sim, strike.startup + 1, {
 			0: [null, _input("light", 4)],
-			strike.startup - 1: [_input(sup[0]), null],
+			strike.startup - 1: [_input(_promote(sim, sup[0])), null],
 		})
 		_check(_has_event(events, "evade"), "%s is invulnerable during its SF" % sup[1].display_name)
 		_check(sim.fighters[0].health() == PLAYER.max_health, "no damage taken")
@@ -2077,7 +2077,7 @@ func test_barrage_ends_in_a_finisher_with_pushback() -> void:
 	var sim := _gauge_sim(60, 1)
 	var dummy := sim.fighters[1]
 	var x := dummy.pos.x
-	var events := _run(sim, 150, {0: [_input("s2"), null]})
+	var events := _run(sim, 150, {0: [_input(_promote(sim, "s2")), null]})
 	var hits := events.filter(func(e): return e.type == "hit").size()
 	var barrage_hits := BARRAGE.active / BARRAGE.rehit_interval
 	_check(hits == barrage_hits + 1, "%d barrage hits and the finisher (got %d)" % [barrage_hits, hits])
@@ -2107,7 +2107,7 @@ func test_super_keeps_its_own_poise_in_a_chain() -> void:
 	_check(dummy.status != FighterState.Status.HITSTUN, "the light-poise chain didn't make the elite flinch")
 	var flinched := false
 	for _i in 30:
-		_run(sim, 1, {heavy_hit + 1: [_input("s2"), null]})
+		_run(sim, 1, {heavy_hit + 1: [_input(_promote(sim, "s2")), null]})
 		flinched = flinched or dummy.status == FighterState.Status.HITSTUN
 	_check(sim.fighters[0].chain_length >= 4, "the super continued the chain")
 	_check(flinched, "the super's own poise made the elite flinch")
@@ -2152,11 +2152,11 @@ func test_whirlwind_needs_a_bar_and_costs_no_stamina() -> void:
 	var sim := _whirlwind_sim(400, 0)
 	var player := sim.fighters[0]
 	player.super_milli = BAR - 1
-	_run(sim, 1, {0: [_input("s2"), null]})
+	_run(sim, 1, {0: [_input(_promote(sim, "s2")), null]})
 	_check(player.status == FighterState.Status.FREE, "no Whirlwind without a full bar")
 	player.super_milli = 2 * BAR
 	var stamina := player.stamina_milli
-	_run(sim, 1, {sim.tick: [_input("s2"), null]})
+	_run(sim, 1, {sim.tick: [_input(_promote(sim, "s2")), null]})
 	_check(player.action == WHIRLWIND, "Super 2 starts the Whirlwind")
 	_check(player.super_milli == BAR, "exactly one bar spent")
 	_check(player.stamina_milli >= stamina, "no Stamina spent")
@@ -2169,17 +2169,17 @@ func test_whirlwind_invulnerable_during_startup() -> void:
 	# The dummy's strike becomes active on the Whirlwind's last SF frame.
 	var events := _run(sim, strike.startup + 1, {
 		0: [null, _input("light", 4)],
-		strike.startup - WHIRLWIND.startup + 1: [_input("s2"), null],
+		strike.startup - WHIRLWIND.startup + 1: [_input(_promote(sim, "s2")), null],
 	})
 	_check(_has_event(events, "evade"), "the strike went through the Whirlwind's SF")
 	_check(player.health() == PLAYER.max_health, "no damage taken")
 	# Exactly its SF: still invulnerable on the last SF frame, hittable on the first AF frame.
 	var alone := _whirlwind_sim(400, 1)
-	_run(alone, WHIRLWIND.startup, {0: [_input("s2"), null]})
+	_run(alone, WHIRLWIND.startup, {0: [_input(_promote(alone, "s2")), null]})
 	_check(alone.fighters[0].action_tick == WHIRLWIND.startup and not alone.fighters[0].is_invulnerable(),
 		"hittable once its AF starts")
 	var last_sf := _whirlwind_sim(400, 1)
-	_run(last_sf, WHIRLWIND.startup - 1, {0: [_input("s2"), null]})
+	_run(last_sf, WHIRLWIND.startup - 1, {0: [_input(_promote(last_sf, "s2")), null]})
 	_check(last_sf.fighters[0].is_invulnerable(), "invulnerable on its last SF frame")
 
 
@@ -2191,7 +2191,7 @@ func test_whirlwind_spins_through_with_several_hits() -> void:
 	var hits := 0
 	var combo := 0
 	for _i in 120:
-		var events := _run(sim, 1, {0: [_input("s2"), null]})
+		var events := _run(sim, 1, {0: [_input(_promote(sim, "s2")), null]})
 		hits += events.filter(func(e): return e.type == "hit").size()
 		combo = maxi(combo, dummy.combo_hits)
 	_check(hits == max_hits, "%d hits (got %d)" % [max_hits, hits])
@@ -2210,7 +2210,7 @@ func test_whirlwind_is_not_minus_on_hit() -> void:
 	var dummy_free := -1
 	var player_free := -1
 	for _i in 120:
-		var events := _run(sim, 1, {0: [_input("s2"), null]})
+		var events := _run(sim, 1, {0: [_input(_promote(sim, "s2")), null]})
 		hit = hit or _has_event(events, "hit")
 		if hit and dummy_free < 0 and dummy.status == FighterState.Status.FREE:
 			dummy_free = sim.tick
@@ -2227,7 +2227,7 @@ func test_whirlwind_combos_after_a_heavy() -> void:
 	var heavy := FISTS.heavy_attack
 	var schedule := {0: [_input("heavy"), null]}
 	for t in range(heavy.startup + 1, heavy.startup + heavy.hitstop + 2):
-		schedule[t] = [_input("s2"), null]
+		schedule[t] = [_input(_promote(sim, "s2")), null]
 	var hit_at := -1
 	var escaped := false
 	var combo := 0
@@ -2244,19 +2244,19 @@ func test_whirlwind_combos_after_a_heavy() -> void:
 		"heavy and every Whirlwind hit in one combo (got %d)" % combo)
 
 
-func test_ultimate_needs_three_bars_and_cancels_anything() -> void:
-	var sim := _gauge_sim(400, 2)
+func test_ultimate_needs_two_bars_and_cancels_anything() -> void:
+	var sim := _gauge_sim(400, 1)
 	var player := sim.fighters[0]
 	_run(sim, 1, {0: [_input("ult"), null]})
-	_check(player.status == FighterState.Status.FREE, "no Ultimate with 2 bars")
-	player.super_milli = 3 * BAR
+	_check(player.status == FighterState.Status.FREE, "no Ultimate with 1 bar")
+	player.super_milli = 2 * BAR
 	# Whiff a light and cancel its recovery.
 	var light := FISTS.light_attack
 	_run(sim, light.startup + light.active + 1, {sim.tick: [_input("light"), null]})
 	_check(player.phase() == FighterState.Phase.RECOVERY and not player.contact, "in a whiffed light's RF")
 	_run(sim, 1, {sim.tick: [_input("ult"), null]})
 	_check(player.action == RAGE_GRAB, "the Ultimate canceled the whiff")
-	_check(player.super_milli == 0, "3 bars spent")
+	_check(player.super_milli == 0, "2 bars spent")
 
 
 func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
@@ -2380,19 +2380,19 @@ func _thunder_sim(offset: Vector2i, bars := 3, dummy_rank := FighterStats.Rank.N
 	return sim
 
 
-func test_thunder_god_needs_three_bars_and_cancels_anything() -> void:
-	var sim := _thunder_sim(Vector2i(400, 0), 2)
+func test_thunder_god_needs_two_bars_and_cancels_anything() -> void:
+	var sim := _thunder_sim(Vector2i(400, 0), 1)
 	var player := sim.fighters[0]
 	_run(sim, 1, {0: [_input("ult"), null]})
-	_check(player.status == FighterState.Status.FREE, "no Ultimate with 2 bars")
-	player.super_milli = 3 * BAR
+	_check(player.status == FighterState.Status.FREE, "no Ultimate with 1 bar")
+	player.super_milli = 2 * BAR
 	var light := FISTS.light_attack
 	_run(sim, light.startup + light.active + 1, {sim.tick: [_input("light"), null]})
 	_check(player.phase() == FighterState.Phase.RECOVERY and not player.contact, "in a whiffed light's RF")
 	var stamina := player.stamina_milli
 	_run(sim, 1, {sim.tick: [_input("ult"), null]})
 	_check(player.action == THUNDER_GOD, "Thunder God canceled the whiff")
-	_check(player.super_milli == 0, "3 bars spent")
+	_check(player.super_milli == 0, "2 bars spent")
 	_check(player.stamina_milli >= stamina, "no Stamina spent")
 
 
@@ -2551,7 +2551,7 @@ func test_ai_ends_a_heavy_with_a_super() -> void:
 		p.medium_weight = 0
 		p.heavy_weight = 100
 		p.super_combo_percent = 100)
-	sim.fighters[1].super_milli = BAR
+	_give_barrage(sim.fighters[1])
 	_check(_ai_used(sim, 120, BARRAGE), "the AI canceled its heavy into the Barrage")
 
 
@@ -2607,7 +2607,7 @@ func test_ai_ultimate_then_heavy_follow_up() -> void:
 
 func test_ai_super_reversal() -> void:
 	var sim := _make_ai_sim(30, func(p: AiProfile): p.super_reversal_percent = 100, true)
-	sim.fighters[1].super_milli = BAR
+	_give_barrage(sim.fighters[1])
 	var heavy := FISTS.heavy_attack
 	var used := _ai_used(sim, heavy.startup + 2, BARRAGE, {0: [_input("heavy"), null]})
 	_check(used, "the AI answered the heavy with the Barrage")
@@ -3893,7 +3893,7 @@ func test_weapon_set_2_has_its_own_skills() -> void:
 	var sim := _preset_sim(BARBARIAN, 400)
 	var player := sim.fighters[0]
 	player.super_milli = sim.super_max_milli()
-	_check(player.specials() == BARBARIAN.specials and player.ultimate() == BARBARIAN.ultimate,
+	_check(player.specials() == BARBARIAN.specials.slice(0, 2) and player.ultimate() == BARBARIAN.ultimate,
 		"set 1 uses the set 1 Skills")
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(player.action == BARBARIAN.specials[0], "X starts set 1's Special")
@@ -3901,7 +3901,7 @@ func test_weapon_set_2_has_its_own_skills() -> void:
 	player = sim.fighters[0]
 	_run(sim, 40, {0: [_input("swap"), null]})
 	_check(player.weapon_set == 1, "switched to set 2")
-	_check(player.specials() == BARBARIAN.specials_2 and player.supers() == BARBARIAN.supers_2
+	_check(player.specials() == BARBARIAN.specials_2.slice(0, 2) and player.supers() == BARBARIAN.supers_2.slice(0, 1)
 		and player.ultimate() == BARBARIAN.ultimate_2, "set 2 uses the set 2 Skills")
 	_run(sim, 1, {sim.tick: [_input("x"), null]})
 	_check(player.action == BARBARIAN.specials_2[0], "X starts set 2's Special")
@@ -3912,10 +3912,10 @@ func test_empty_set_2_skill_slots_use_set_1() -> void:
 	s.specials_2 = [null, GROUND_SLAM]
 	s.supers_2 = []
 	var set_2 := s.specials_of(1)
-	_check(set_2.size() == 3 and set_2[0] == s.specials[0] and set_2[1] == GROUND_SLAM and set_2[2] == s.specials[2],
+	_check(set_2.size() == 2 and set_2[0] == s.specials[0] and set_2[1] == GROUND_SLAM,
 		"empty Special slots keep set 1's")
-	_check(s.supers_of(1) == s.supers and s.ultimate_of(1) == s.ultimate, "no set 2 Supers or Ultimate: set 1's")
-	_check(s.specials_of(0) == s.specials, "set 1 is unchanged")
+	_check(s.supers_of(1) == s.supers.slice(0, 1) and s.ultimate_of(1) == s.ultimate, "no set 2 Supers or Ultimate: set 1's")
+	_check(s.specials_of(0) == s.specials.slice(0, 2), "set 1 is unchanged")
 
 
 func test_presets_can_use_all_their_skills() -> void:
@@ -3928,7 +3928,7 @@ func test_presets_can_use_all_their_skills() -> void:
 			skills.append_array(f.specials())
 			skills.append_array(f.supers())
 			skills.append(f.ultimate())
-			_check(skills.size() == 6 and not skills.has(null), "%s set %d has 3 Specials, 2 Supers and an Ultimate"
+			_check(skills.size() == 4 and not skills.has(null), "%s set %d has 2 Specials, a Super and an Ultimate"
 				% [p.display_name, set + 1])
 			for a in skills:
 				if a:
@@ -4480,7 +4480,7 @@ func test_presets_learned_skills_work() -> void:
 						f.stats.supers = only
 						f.stats.supers_2 = none
 						button = "s1"
-					elif a.super_cost == 3:
+					elif a.super_cost == 2:
 						f.stats.ultimate = a
 						f.stats.ultimate_2 = null
 						button = "ult"
@@ -4530,14 +4530,15 @@ func test_dash_attack_only_in_the_dodge_end() -> void:
 	})
 	_check(not _has_event(events, "dash_attack"), "a medium pressed too early doesn't come out")
 	_check(player.status == FighterState.Status.FREE, "the dodge played out")
-	# Only the medium: a light in the window waits for the dodge to end.
+	# A heavy in the window waits for the dodge to end: only the Normal, which
+	# is the medium there, is the dash attack.
 	sim = _dash_sim()
 	player = sim.fighters[0]
 	_run(sim, _dash_window_start() + 1, {
 		0: [_input("dodge", 0), null],
-		_dash_window_start(): [_input("light"), null],
+		_dash_window_start(): [_input("heavy"), null],
 	})
-	_check(player.action == PLAYER.dodge, "a light doesn't cancel the dodge")
+	_check(player.action == PLAYER.dodge, "a heavy doesn't cancel the dodge")
 
 
 func test_dash_attack_is_buffered_into_the_window() -> void:
@@ -4718,3 +4719,36 @@ func test_inner_awakening_buffs_only_on_contact() -> void:
 		_run(sim, INNER_AWAKENING.total_frames(), {0: [_input("ult"), null]})
 		_check((player.buff == INNER_AWAKENING.contact_buff) == (gap == 10),
 			"gap %d: awakened %s" % [gap, gap == 10])
+
+
+## The kit has 2 Specials and a Super: the fixture's third Special ("y") and
+## second Super ("s2") go into the first slot for the test, and the button
+## that casts them is returned. Other buttons come back as they are.
+func _promote(sim: CombatSim, button: String) -> String:
+	if button != "y" and button != "s2":
+		return button
+	var f := sim.fighters[0]
+	var stats := f.stats
+	if not stats.has_meta("promoted"):
+		var specials: Array[ActionData] = stats.specials if f.weapon_set == 0 else FighterStats._with_fallback(stats.specials_2, stats.specials)
+		var supers: Array[ActionData] = stats.supers if f.weapon_set == 0 else FighterStats._with_fallback(stats.supers_2, stats.supers)
+		var picked: Array[ActionData] = []
+		picked.append(specials[2] if button == "y" else supers[1])
+		if button == "y":
+			if f.weapon_set == 0:
+				stats.specials = picked
+			else:
+				stats.specials_2 = picked
+		elif f.weapon_set == 0:
+			stats.supers = picked
+		else:
+			stats.supers_2 = picked
+		stats.set_meta("promoted", button)
+	return "x" if button == "y" else "s1"
+
+
+## The Barrage as the fighter's only Super (the kit has one), with a bar.
+func _give_barrage(f: FighterState) -> void:
+	var supers: Array[ActionData] = [BARRAGE]
+	f.stats.supers = supers
+	f.super_milli = BAR

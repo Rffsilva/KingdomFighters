@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "After every attack there is a short moment where you can't act. If your attack hits, you can skip that moment by dodging: that is a cancel (here, a dash cancel). Use it to get away safely after your hit, instead of standing there while you recover."
-instruction = "Land a heavy with {heavy_attack}, then press {dodge} right as it connects."
+instruction = "Land a heavy with {unique}, then press {dodge} right as it connects."
 goal = 5
 roles = Array[StringName]([&"dodge"])
 from_roles = Array[StringName]([&"light", &"medium", &"heavy"])

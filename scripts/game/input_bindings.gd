@@ -3,10 +3,9 @@ extends RefCounted
 ## Rebindable controls. Keyboard, gamepad and touch are all first-class.
 ##
 ## Each action has one binding per device (keyboard, gamepad). A binding is
-## one input, or two pressed together (a chord): that's how Supers and the
-## Ultimate work on a gamepad (A + X, B + Y, RB + LB), and the keyboard can
-## use chords too. Touch has its own on-screen button for every action and
-## reports straight to set_touch().
+## one input, or two pressed together (a chord), though no default uses one
+## since the combat rework: the Skills sit on the top buttons. Touch has its
+## own on-screen button for every action and reports straight to set_touch().
 ##
 ## One InputBindings reads one controller: every device together (the
 ## Training Room), or just the keyboard and touch, or just one gamepad (each
@@ -41,11 +40,10 @@ const STICK_DEADZONE := 0.3
 const ACTIONS := [
 	["move_up", "Move up"], ["move_down", "Move down"],
 	["move_left", "Move left"], ["move_right", "Move right"],
-	["light_attack", "Light attack"], ["medium_attack", "Medium attack"],
-	["heavy_attack", "Heavy attack"], ["defense", "Parry / block"], ["dodge", "Dodge"],
-	["weapon_swap", "Switch weapon set"],
-	["special_x", "Special 1"], ["special_b", "Special 2"], ["special_y", "Special 3"],
-	["super_1", "Super 1"], ["super_2", "Super 2"], ["ultimate", "Ultimate"],
+	["normal", "Normal attack"], ["unique", "Unique attack"],
+	["defense", "Block / parry"], ["dodge", "Dash"],
+	["special_1", "Special 1"], ["special_2", "Special 2"],
+	["super", "Super"], ["ultimate", "Ultimate"],
 	["reset", "Reset positions"], ["step_frame", "Step one frame"],
 ]
 
@@ -56,12 +54,10 @@ const DEFAULTS := {
 	Device.KEYBOARD: {
 		"move_up": ["k:%d" % KEY_W], "move_down": ["k:%d" % KEY_S],
 		"move_left": ["k:%d" % KEY_A], "move_right": ["k:%d" % KEY_D],
-		"light_attack": ["k:%d" % KEY_J], "medium_attack": ["k:%d" % KEY_K],
-		"heavy_attack": ["k:%d" % KEY_L], "defense": ["k:%d" % KEY_I],
-		"dodge": ["k:%d" % KEY_SPACE],
-		"weapon_swap": ["k:%d" % KEY_TAB],
-		"special_x": ["k:%d" % KEY_1], "special_b": ["k:%d" % KEY_2], "special_y": ["k:%d" % KEY_3],
-		"super_1": ["k:%d" % KEY_Q], "super_2": ["k:%d" % KEY_E], "ultimate": ["k:%d" % KEY_R],
+		"normal": ["k:%d" % KEY_J], "unique": ["k:%d" % KEY_K],
+		"defense": ["k:%d" % KEY_I], "dodge": ["k:%d" % KEY_SPACE],
+		"special_1": ["k:%d" % KEY_1], "special_2": ["k:%d" % KEY_2],
+		"super": ["k:%d" % KEY_Q], "ultimate": ["k:%d" % KEY_R],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
 	Device.GAMEPAD: ARCADE,
@@ -71,36 +67,30 @@ const DEFAULTS := {
 const GAMEPAD_PRESETS := [["arcade", "Arcade"], ["soulslike", "Soulslike"], ["custom", "Custom"]]
 const DEFAULT_GAMEPAD_PRESET := "arcade"
 
-## Arcade: face buttons attack, shoulders and triggers hold the Specials and
-## the parry. The combinations are on the same buttons as Soulslike.
+## Arcade: face buttons attack (X Normal, Y Unique), A dashes, B blocks or
+## parries, the shoulders are the Specials and the triggers the Super and the
+## Ultimate.
 const ARCADE := {
 	"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
 	"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
 	"dodge": ["b:%d" % JOY_BUTTON_A],
-	"light_attack": ["b:%d" % JOY_BUTTON_X], "medium_attack": ["b:%d" % JOY_BUTTON_Y],
-	"heavy_attack": ["b:%d" % JOY_BUTTON_B],
-	"special_x": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER], "special_b": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT],
-	"special_y": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER], "defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
-	"weapon_swap": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT, "a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
-	"super_1": ["b:%d" % JOY_BUTTON_A, "b:%d" % JOY_BUTTON_X],
-	"super_2": ["b:%d" % JOY_BUTTON_B, "b:%d" % JOY_BUTTON_Y],
-	"ultimate": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER, "b:%d" % JOY_BUTTON_LEFT_SHOULDER],
+	"normal": ["b:%d" % JOY_BUTTON_X], "unique": ["b:%d" % JOY_BUTTON_Y],
+	"defense": ["b:%d" % JOY_BUTTON_B],
+	"special_1": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER], "special_2": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
+	"super": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT], "ultimate": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT],
 	"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
 }
 
-## Soulslike: shoulders and triggers attack, face buttons hold the Specials.
+## Soulslike: the right shoulder and trigger attack (Normal, Unique), the left
+## trigger blocks or parries, the face buttons hold the Skills.
 const SOULSLIKE := {
 		"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
 		"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
-		"light_attack": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
-		"medium_attack": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER],
-		"heavy_attack": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT], "defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
+		"normal": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
+		"unique": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT], "defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 		"dodge": ["b:%d" % JOY_BUTTON_A],
-		"weapon_swap": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT, "a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
-		"special_x": ["b:%d" % JOY_BUTTON_X], "special_b": ["b:%d" % JOY_BUTTON_B], "special_y": ["b:%d" % JOY_BUTTON_Y],
-		"super_1": ["b:%d" % JOY_BUTTON_A, "b:%d" % JOY_BUTTON_X],
-		"super_2": ["b:%d" % JOY_BUTTON_B, "b:%d" % JOY_BUTTON_Y],
-		"ultimate": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER, "b:%d" % JOY_BUTTON_LEFT_SHOULDER],
+		"special_1": ["b:%d" % JOY_BUTTON_X], "special_2": ["b:%d" % JOY_BUTTON_B],
+		"super": ["b:%d" % JOY_BUTTON_Y], "ultimate": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER],
 		"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
 }
 
@@ -206,8 +196,8 @@ func set_binding(device: int, action: String, codes: Array) -> void:
 ## action -> {"held": bool, "pressed": bool}.
 ##
 ## A chord that completes this poll swallows the single-input actions of
-## its own inputs pressed in the same poll: with Super 1 on A + X, pressing X
-## while holding A gives Super 1, not Special 1.
+## its own inputs pressed in the same poll (a chord on A + X swallows the
+## plain X press while A is held).
 func evaluate(held_codes: Dictionary) -> Dictionary:
 	var result := {}
 	for entry in ACTIONS:
@@ -302,18 +292,14 @@ func move_vector(state: Dictionary) -> Vector2:
 func sim_input(state: Dictionary) -> SimInput:
 	var input := SimInput.new()
 	input.move_dir = Facing.from_stick(move_vector(state), 0.01)
-	input.light_attack = state.light_attack.pressed
-	input.medium_attack = state.medium_attack.pressed
-	input.heavy_attack = state.heavy_attack.pressed
+	input.normal = state.normal.pressed
+	input.unique = state.unique.pressed
 	input.defense = state.defense.pressed
 	input.defense_held = state.defense.held
 	input.dodge = state.dodge.pressed
-	input.weapon_swap = state.weapon_swap.pressed
-	input.special_x = state.special_x.pressed
-	input.special_b = state.special_b.pressed
-	input.special_y = state.special_y.pressed
-	input.super_1 = state.super_1.pressed
-	input.super_2 = state.super_2.pressed
+	input.special_1 = state.special_1.pressed
+	input.special_2 = state.special_2.pressed
+	input.super_move = state.super.pressed
 	input.ultimate = state.ultimate.pressed
 	return input
 

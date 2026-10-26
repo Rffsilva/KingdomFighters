@@ -1,6 +1,6 @@
 class_name SkillSlots
 extends RefCounted
-## The Skills bar's content: a fighter's 3 Specials, 2 Supers and Ultimate (in
+## The Skills bar's content: a fighter's 2 Specials, Super and Ultimate (in
 ## the weapon set in hand), each with its input action, cost and whether it can
 ## be used now. Read-only: it never changes the sim.
 
@@ -15,11 +15,10 @@ enum State { READY, SHORT, LOCKED, EMPTY }
 static func slots(sim: CombatSim, f: FighterState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var specials := f.specials()
-	for k in 3:
-		out.append(_slot(sim, f, ["special_x", "special_b", "special_y"][k], specials[k] if k < specials.size() else null))
+	for k in FighterStats.SPECIAL_SLOTS:
+		out.append(_slot(sim, f, "special_%d" % (k + 1), specials[k] if k < specials.size() else null))
 	var supers := f.supers()
-	for k in 2:
-		out.append(_slot(sim, f, "super_%d" % (k + 1), supers[k] if k < supers.size() else null))
+	out.append(_slot(sim, f, "super", supers[0] if not supers.is_empty() else null))
 	out.append(_slot(sim, f, "ultimate", f.ultimate()))
 	return out
 

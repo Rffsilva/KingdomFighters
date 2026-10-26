@@ -391,9 +391,8 @@ func _input_of(side: int, f: int) -> int:
 	var input := SimInput.new()
 	input.move_dir = ((f / 20) * 7 + side * 3) % 9 - 1
 	var h: int = (f * 2654435761 + side * 40503 + 17) & 0x7fffffff
-	input.light_attack = h % 11 == 0
-	input.medium_attack = h % 29 == 1
-	input.special_x = h % 47 == 3
+	input.normal = h % 11 == 0
+	input.special_1 = h % 47 == 3
 	return NetInput.pack(input)
 
 

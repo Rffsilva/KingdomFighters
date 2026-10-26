@@ -50,7 +50,7 @@ func _init() -> void:
 		test_pool_skills_need_their_archetypes_stats,
 		test_pool_skills_follow_their_category_rules,
 		test_pool_skills_connect_or_buff,
-		test_pool_specials_cost_mana_and_stamina,
+		test_pool_specials_cost_mana_only,
 		test_pool_follow_ups_all_land,
 	]
 	for t in tests:
@@ -110,8 +110,8 @@ func _neutral_count(kind: String) -> int:
 
 func _input(button := "") -> SimInput:
 	var input := SimInput.new()
-	input.special_x = button == "x"
-	input.super_1 = button == "s1"
+	input.special_1 = button == "x"
+	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
 	return input
 
@@ -221,7 +221,7 @@ func test_pool_skills_follow_their_category_rules() -> void:
 			_check(a.super_cost == 1 and a.is_gauge_move and a.poise == ActionData.Poise.SUPER, "%s is a Super" % a.id)
 			_check(a.invulnerable_from == 0 and a.invulnerable_frames >= a.startup, "%s is invulnerable in SF" % a.id)
 		for a in _skills(archetype, "ultimate"):
-			_check(a.super_cost == 3 and a.cancels_anything and a.poise == ActionData.Poise.ULTIMATE, "%s is an Ultimate" % a.id)
+			_check(a.super_cost == 2 and a.cancels_anything and a.poise == ActionData.Poise.ULTIMATE, "%s is an Ultimate" % a.id)
 			_check(a.invulnerable_frames >= a.startup + a.active, "%s is invulnerable in SF and AF" % a.id)
 
 
@@ -242,7 +242,7 @@ func test_pool_skills_connect_or_buff() -> void:
 		_check(hit, "%s hits a dummy at some distance" % a.id)
 
 
-func test_pool_specials_cost_mana_and_stamina() -> void:
+func test_pool_specials_cost_mana_only() -> void:
 	for archetype in _pools:
 		for a in _skills(archetype, "special"):
 			var sim := _sim(a, 200)
@@ -251,7 +251,7 @@ func test_pool_specials_cost_mana_and_stamina() -> void:
 			var stamina := player.stamina_milli
 			sim.step([_input("x"), SimInput.new()])
 			_check(player.mana_milli <= mana - a.mana_cost * 1000 + 1000, "%s spends its Mana" % a.id)
-			_check(player.stamina_milli < stamina, "%s spends Stamina" % a.id)
+			_check(player.stamina_milli >= stamina, "%s spends no Stamina" % a.id)
 
 
 func test_pool_follow_ups_all_land() -> void:

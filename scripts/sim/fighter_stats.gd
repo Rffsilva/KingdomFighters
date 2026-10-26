@@ -46,6 +46,10 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## painter only; null = the default look. The sim never reads it.
 @export var appearance: Resource
 
+## The Skill slots of the kit: 2 Specials, 1 Super, 1 Ultimate.
+const SPECIAL_SLOTS := 2
+const SUPER_SLOTS := 1
+
 @export_group("Loadout")
 ## Main hand. With both hands empty the fighter uses the default weapon
 ## (Fists). A one-handed weapon alone gives all 4 of its moves.
@@ -59,9 +63,9 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var off_hand_2: WeaponData
 @export var dodge: ActionData
 
-## Specials on X, B and Y, in that order. Empty entries mean no Special.
+## Specials on LB and RB, in that order. Empty entries mean no Special.
 @export var specials: Array[ActionData] = []
-## Super 1 and Super 2, in that order.
+## The Super (later entries are unused).
 @export var supers: Array[ActionData] = []
 @export var ultimate: ActionData
 ## The Skills of weapon set 2, slot by slot. An empty slot uses set 1's Skill
@@ -289,18 +293,35 @@ func held_weapons(set: int, default_weapon: WeaponData) -> Array[WeaponData]:
 	return held
 
 
-## The Specials (X, B, Y) of weapon set `set` (0 or 1).
+## The Specials (SPECIAL_SLOTS of them) of weapon set `set` (0 or 1). The
+## kit has 2 Specials and 1 Super (docs/design/combat-rework.md); the third
+## Special and the second Super that older data lists stay unused until the
+## Skill pools are redone (stage 6).
 func specials_of(set: int) -> Array[ActionData]:
 	if not uses_skills():
 		return []
-	return specials if set == 0 else _with_fallback(specials_2, specials)
+	var list := specials if set == 0 else _with_fallback(specials_2, specials)
+	return list if is_boss() else _first(list, SPECIAL_SLOTS)
 
 
-## Super 1 and Super 2 of weapon set `set`.
+## The Super (SUPER_SLOTS of them) of weapon set `set`.
 func supers_of(set: int) -> Array[ActionData]:
 	if not uses_skills():
 		return []
-	return supers if set == 0 else _with_fallback(supers_2, supers)
+	var list := supers if set == 0 else _with_fallback(supers_2, supers)
+	return list if is_boss() else _first(list, SUPER_SLOTS)
+
+
+## A boss keeps the kit its data lists (docs/design/bosses.md).
+func is_boss() -> bool:
+	return unit != null and unit.category == UnitData.Category.BOSS
+
+
+static func _first(list: Array[ActionData], count: int) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for k in mini(count, list.size()):
+		out.append(list[k])
+	return out
 
 
 ## The Ultimate of weapon set `set`.

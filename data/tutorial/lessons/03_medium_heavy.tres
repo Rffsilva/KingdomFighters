@@ -1,33 +1,25 @@
-[gd_resource type="Resource" script_class="LessonData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
 [ext_resource type="Resource" path="res://data/tutorial/fighters/student_fists.tres" id="3"]
 [ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
 
-[sub_resource type="Resource" id="step_1"]
-script = ExtResource("2")
-intro = "You have 3 attacks. The medium is slower than the light, but it reaches further and hits harder."
-instruction = "Hit the dummy with the medium attack: {medium_attack}."
-goal = 1
-roles = Array[StringName]([&"medium"])
-demo = Array[String](["10 medium"])
-
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-intro = "The heavy is the slowest and strongest attack. Enemies can see it coming, so use it when they can't react, like right after another hit."
-instruction = "Hit the dummy with the heavy attack: {heavy_attack}."
+intro = "Your Unique attack is slower and stronger than the Normal. Enemies can see it coming, so use it when they can't react, like right after another hit."
+instruction = "Hit the dummy with your Unique attack: {unique}."
 goal = 1
 roles = Array[StringName]([&"heavy"])
-demo = Array[String](["10 heavy"])
+demo = Array[String](["10 unique"])
 
 [resource]
 script = ExtResource("1")
-title = "Medium and heavy"
+title = "Unique attack"
 chapter = "Basics"
 level = 0
 player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
-steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])
+steps = Array[ExtResource("2")]([SubResource("step_2")])

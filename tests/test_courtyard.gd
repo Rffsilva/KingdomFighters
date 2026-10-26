@@ -38,7 +38,7 @@ func _walk(sim: CombatSim, dir: int, ticks: int, extra := "") -> void:
 		var input := SimInput.new()
 		input.move_dir = dir
 		if extra == "light" and k == 0:
-			input.light_attack = true
+			input.normal = true
 		var inputs: Array[SimInput] = [input]
 		sim.step(inputs)
 
@@ -103,12 +103,12 @@ func _test_walking() -> void:
 	var sim := Courtyard.make_sim(c)
 	var start := sim.fighters[0].pos
 	var light := SimInput.new()
-	light.light_attack = true
+	light.normal = true
 	light.dodge = true
-	light.special_x = true
+	light.special_1 = true
 	light.move_dir = 2
 	var out := Courtyard.filter_input(light, false)
-	_check(out.move_dir == 2 and not out.light_attack and not out.dodge and not out.special_x,
+	_check(out.move_dir == 2 and not out.normal and not out.dodge and not out.special_1,
 		"out of the pen only walking reaches the sim")
 	_check(Courtyard.filter_input(light, true) == light, "inside the pen everything does")
 	var inputs: Array[SimInput] = [Courtyard.filter_input(light, false)]

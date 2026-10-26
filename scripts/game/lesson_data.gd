@@ -30,7 +30,7 @@ enum Level { BEGINNER, INTERMEDIATE, ADVANCED }
 @export var opponent_facing := 4
 @export var opponent_rank: FighterStats.Rank = FighterStats.Rank.NORMAL
 ## A button the opponent presses on a timer (a SimInput field, e.g.
-## light_attack or special_x), turning toward the player. Empty: it stands
+## normal or special_1), turning toward the player. Empty: it stands
 ## still (or plays its own AI, if it has one).
 @export var opponent_action: StringName
 ## Ticks between presses, and the tick of the first one.

@@ -259,7 +259,7 @@ func _physics_process(_delta: float) -> void:
 	place = HALL_PLACE if LAYOUT.in_hall(feet()) else home_place
 	spot = {} if in_pen else spot_at(feet())
 	painter.highlight = spot.get("id", &"")
-	var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
+	var use: bool = state.normal.pressed or Input.is_action_just_pressed("ui_accept")
 	if _use_cooldown > 0:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
@@ -512,7 +512,7 @@ func _leave() -> void:
 
 
 func _use_names() -> String:
-	return "%s / Enter / %s" % [bindings.describe(InputBindings.Device.KEYBOARD, "light_attack"),
+	return "%s / Enter / %s" % [bindings.describe(InputBindings.Device.KEYBOARD, "normal"),
 		Gamepads.button_name(JOY_BUTTON_A)]
 
 

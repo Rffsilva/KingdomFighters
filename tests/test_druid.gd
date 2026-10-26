@@ -119,16 +119,14 @@ func _druid_sim(set: int, gap: int) -> CombatSim:
 func _input(button := "", dir := Facing.NONE) -> SimInput:
 	var input := SimInput.new()
 	input.move_dir = dir
-	input.light_attack = button == "light"
+	input.normal = button == "light"
 	input.medium_attack = button == "medium"
-	input.heavy_attack = button == "heavy"
+	input.unique = button == "heavy"
 	input.defense = button == "defense"
 	input.dodge = button == "dodge"
-	input.special_x = button == "x"
-	input.special_b = button == "b"
-	input.special_y = button == "y"
-	input.super_1 = button == "s1"
-	input.super_2 = button == "s2"
+	input.special_1 = button == "x"
+	input.special_2 = button == "b"
+	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
 	input.weapon_swap = button == "swap"
 	return input
@@ -195,7 +193,7 @@ func test_druid_sets_use_their_own_skills() -> void:
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
 		skills.append(f.ultimate())
-		_check(skills.size() == 6 and not skills.has(null), "set %d: 3 Specials, 2 Supers and an Ultimate" % (set + 1))
+		_check(skills.size() == 4 and not skills.has(null), "set %d: 2 Specials, a Super and an Ultimate" % (set + 1))
 		for a in skills:
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
 			_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC,
@@ -316,12 +314,12 @@ func test_briar_ward_hits_all_around_three_times() -> void:
 	var sim := _druid_sim(0, 10)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	var events := _run(sim, BRIAR_WARD.total_frames() + 20, {0: [_input("y"), null]})
+	var events := _run(sim, BRIAR_WARD.total_frames() + 20, {0: [_input(_promote(sim, "y")), null]})
 	_check(_hits(events) == 3, "3 hits on a target in front (got %d)" % _hits(events))
 	_check(_lost(dummy) == 3 * BRIAR_WARD.damage, "3 × %d damage" % BRIAR_WARD.damage)
 	_check(player.pos.x > 0, "the Druid strides forward inside the thorns")
 	var behind := _druid_sim(0, -10)
-	var hits := _hits(_run(behind, BRIAR_WARD.total_frames() + 20, {0: [_input("y"), null]}))
+	var hits := _hits(_run(behind, BRIAR_WARD.total_frames() + 20, {0: [_input(_promote(behind, "y")), null]}))
 	_check(hits >= 1, "the ring also catches a target behind (got %d hits)" % hits)
 
 
@@ -352,7 +350,7 @@ func test_blightspore_drifts_and_hits_four_times() -> void:
 func test_barkskin_shrugs_off_light_hits() -> void:
 	var sim := _druid_sim(1, 10)
 	var player := sim.fighters[0]
-	_run(sim, BARKSKIN.startup + 1, {0: [_input("y"), null]})
+	_run(sim, BARKSKIN.startup + 1, {0: [_input(_promote(sim, "y")), null]})
 	_check(player.buff == BARKSKIN.self_buff and player.buff.poise_bonus == 1, "Barkskin is on (+1 poise)")
 	_run(sim, BARKSKIN.total_frames())
 	# A cudgel's light poise: Barkskin ignores it.
@@ -397,7 +395,7 @@ func test_strangling_briars_drag_the_target_in() -> void:
 	var sim := _druid_sim(0, p.spawn_distance - 50)
 	var dummy := sim.fighters[1]
 	var x := dummy.pos.x
-	var events := _run(sim, 90, {0: [_input("s2"), null]})
+	var events := _run(sim, 90, {0: [_input(_promote(sim, "s2")), null]})
 	_check(_hits(events) == p.max_hits, "%d hits (got %d)" % [p.max_hits, _hits(events)])
 	_check(_lost(dummy) == p.max_hits * BRIARS.damage, "%d damage" % (p.max_hits * BRIARS.damage))
 	_check(dummy.pos.x < x, "the briars drag the target toward the Druid")
@@ -420,7 +418,7 @@ func test_heartwood_impaler_lunges_then_bursts() -> void:
 		"the Thornburst is a follow-up of the same type and poise")
 	var sim := _druid_sim(1, 60)
 	var dummy := sim.fighters[1]
-	var events := _run(sim, 120, {0: [_input("s2"), null]})
+	var events := _run(sim, 120, {0: [_input(_promote(sim, "s2")), null]})
 	var bursts := (burst.active - 1) / burst.rehit_interval + 1
 	_check(_hits(events) == 1 + bursts, "the thrust and %d thorn bursts (got %d)" % [bursts, _hits(events)])
 	var total := ELDERTHORN.attack_damage(IMPALER) + bursts * ELDERTHORN.attack_damage(burst)
@@ -534,3 +532,29 @@ func test_barkhide_set_gives_defense_and_barrier() -> void:
 ## Display names of Skills, to compare loadouts.
 func _names(skills: Array) -> Array:
 	return skills.map(func(a): return a.display_name)
+
+
+## The kit has 2 Specials and a Super: this preset's third Special ("y") and
+## second Super ("s2") go into the first slot for the test, and the button
+## that casts them is returned. Other buttons come back as they are.
+func _promote(sim: CombatSim, button: String) -> String:
+	if button != "y" and button != "s2":
+		return button
+	var f := sim.fighters[0]
+	var stats := f.stats
+	if not stats.has_meta("promoted"):
+		var specials: Array[ActionData] = stats.specials if f.weapon_set == 0 else FighterStats._with_fallback(stats.specials_2, stats.specials)
+		var supers: Array[ActionData] = stats.supers if f.weapon_set == 0 else FighterStats._with_fallback(stats.supers_2, stats.supers)
+		var picked: Array[ActionData] = []
+		picked.append(specials[2] if button == "y" else supers[1])
+		if button == "y":
+			if f.weapon_set == 0:
+				stats.specials = picked
+			else:
+				stats.specials_2 = picked
+		elif f.weapon_set == 0:
+			stats.supers = picked
+		else:
+			stats.supers_2 = picked
+		stats.set_meta("promoted", button)
+	return "x" if button == "y" else "s1"

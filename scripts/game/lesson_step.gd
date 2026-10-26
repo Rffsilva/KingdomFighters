@@ -36,16 +36,16 @@ enum Goal {
 ## the instruction alone. {action} placeholders work as in the instruction.
 @export_multiline var intro: String
 ## What to do, shown on the card and then in the corner while the player
-## does it. {action} placeholders (e.g. {light_attack}, {dodge},
-## {super_1}) become the button for the player's device.
+## does it. {action} placeholders (e.g. {normal}, {dodge},
+## {super}) become the button for the player's device.
 @export_multiline var instruction: String
 @export var goal: Goal = Goal.HIT
 @export var count := 1
 
 @export_group("Filters")
 ## Action roles that count (see TutorialRunner.roles_of): light, medium,
-## heavy, special, special_x, special_b, special_y, super, super_1, super_2,
-## ultimate, dodge, parry, block, guard_counter, weapon_swap. Empty: any.
+## heavy, special, special_1, special_2, super, ultimate, dodge, parry,
+## block, guard_counter. Empty: any.
 @export var roles: Array[StringName] = []
 ## What the action was canceled out of: a role, or free, blockstun, hitstun.
 ## Empty: anything.

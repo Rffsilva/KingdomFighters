@@ -106,11 +106,11 @@ func _sim(main: WeaponData, off: WeaponData, offset: Vector2i, skills: Array = [
 
 func _input(button := "") -> SimInput:
 	var input := SimInput.new()
-	input.light_attack = button == "light"
+	input.normal = button == "light"
 	input.medium_attack = button == "medium"
-	input.heavy_attack = button == "heavy"
-	input.special_x = button == "x"
-	input.super_1 = button == "s1"
+	input.unique = button == "heavy"
+	input.special_1 = button == "x"
+	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
 	return input
 
@@ -187,7 +187,7 @@ func test_scholar_preset() -> void:
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
 		skills.append(f.ultimate())
-		_check(skills.size() == 6 and not skills.has(null), "set %d: 3 Specials, 2 Supers, an Ultimate" % (set + 1))
+		_check(skills.size() == 4 and not skills.has(null), "set %d: 2 Specials, a Super and an Ultimate" % (set + 1))
 		for a in skills:
 			if a:
 				_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
@@ -392,7 +392,7 @@ func test_forbidden_chapter_enlightens_on_contact_only() -> void:
 	var player := sim.fighters[0]
 	player.super_milli = 3 * BAR
 	_run(sim, 1, {0: _input("ult")})
-	_check(player.action == FORBIDDEN_CHAPTER and player.super_milli == 0, "3 bars")
+	_check(player.action == FORBIDDEN_CHAPTER and player.super_milli == BAR, "2 bars spent")
 	var flinched := false
 	var events: Array[Dictionary] = []
 	for _i in 80:

@@ -38,8 +38,11 @@ extends Resource
 ## Mana restored by weapon attack damage, in percent of the damage dealt.
 ## Special damage restores none.
 @export var mana_gain_percent := 100
-## The Super gauge: bars of this many points each. Supers cost 1 bar, the
-## Ultimate 3. Damage from weapon attacks and Specials fills it, in
+## Whether Specials also cost Stamina. Off since the combat rework: they cost
+## Mana only (docs/design/combat-rework.md).
+@export var specials_cost_stamina := false
+## The Super gauge (SG): bars of this many points each. Supers cost 1 bar, the
+## Ultimate 2. Damage from weapon attacks and Specials fills it, in
 ## thousandths of a gauge point per point of damage: the attacker gains
 ## super_gain_milli_per_damage per point dealt, the target
 ## super_taken_milli_per_damage per point taken (half: dealing fills twice as

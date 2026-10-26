@@ -70,7 +70,7 @@ func _test_teams() -> void:
 	sim.add_fighter(b_stats, Vector2i(40, 0), 4)
 	_check(not CombatSim.hostile(sim.fighters[0], sim.fighters[1]), "teammates aren't enemies")
 	var light := SimInput.new()
-	light.light_attack = true
+	light.normal = true
 	_step(sim, 60, light)
 	_check(sim.fighters[1].health_milli == sim.fighters[1].max_health() * 1000, "a teammate's light attack hurts nobody")
 	var other := _sim_with()
@@ -100,7 +100,7 @@ func _test_arrows_pass_allies() -> void:
 		sim.add_fighter(ally, Vector2i(160, 0), 4)
 		sim.add_fighter(target, Vector2i(420, 0), 4)
 		var shoot := SimInput.new()
-		shoot.light_attack = true
+		shoot.normal = true
 		for k in 150:
 			var inputs: Array[SimInput] = [shoot if k == 0 else SimInput.new(), SimInput.new(), SimInput.new()]
 			sim.step(inputs)
