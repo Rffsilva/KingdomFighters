@@ -22,6 +22,8 @@ GROUPS = [
      ["create-skill", "create-special", "create-super", "create-ultimate"]),
     ("Menus and controls", "How a menu is built so a gamepad can use it.",
      ["controller-menus"]),
+    ("Art, UI and icons", "How sprites, menus and icons are made in the game's own pipeline.",
+     ["create-sprite", "create-ui", "create-icon"]),
     ("Armor and dungeons", "Wearable gear and procedurally generated maps.",
      ["create-armor", "create-dungeon"]),
     ("Project workflow", "Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.",
