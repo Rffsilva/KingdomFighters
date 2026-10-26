@@ -12,6 +12,16 @@ const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const GLYPH_DIR := "res://art/icons/skills/"
 const STATUS_DIR := "res://art/icons/status/"
+const MARK_DIR := "res://art/icons/skills/marks/"
+## The stats a Skill can need, in the order of the `requires_*` fields, and the
+## file of each one's mark.
+const STAT_MARKS: Array[String] = ["stat_str", "stat_int", "stat_pre", "stat_spi", "stat_dex"]
+## The corner marks on a glyph (of its 96 px): the status a Skill inflicts at
+## the bottom right, the stat it needs most at the top right.
+const MARK_SIZE := 34
+const MARK_STATUS_AT := Vector2i(77, 77)
+const MARK_STAT_AT := Vector2i(77, 19)
+const MARK_BACK := Color(0.08, 0.08, 0.08)
 const SHADER: Shader = preload("res://art/ui/skill_icon.gdshader")
 const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 
@@ -71,7 +81,67 @@ static func texture(a: ActionData) -> Texture2D:
 	var path := GLYPH_DIR + "%s.png" % key
 	if not _cache.has(path):
 		_cache[path] = load(path) if ResourceLoader.exists(path) else null
-	return _cache[path]
+	var base: Texture2D = _cache[path]
+	var status := status_mark(a)
+	var stat := main_stat(a)
+	if base == null or (status == &"" and stat < 0):
+		return base
+	var marked := "%s|%s|%d" % [key, status, stat]
+	if not _cache.has(marked):
+		_cache[marked] = _with_marks(base, status, stat)
+	return _cache[marked]
+
+
+## The status `a` puts on whoever it hits, if it has an icon (else &"").
+static func status_mark(a: ActionData) -> StringName:
+	if a.hit_status and status_texture(a.hit_status.id) != null:
+		return a.hit_status.id
+	return &""
+
+
+## Which stat `a` needs most (an index into STAT_MARKS), or -1 for a Skill with
+## no stat requirements.
+static func main_stat(a: ActionData) -> int:
+	var needs := [a.requires_strength, a.requires_intelligence, a.requires_precision, a.requires_spirit,
+		a.requires_dexterity]
+	var best := -1
+	var most := 0
+	for i in needs.size():
+		if needs[i] > most:
+			most = needs[i]
+			best = i
+	return best
+
+
+## `base` with its corner marks laid on a dark disc each.
+static func _with_marks(base: Texture2D, status: StringName, stat: int) -> Texture2D:
+	var img: Image = base.get_image().duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	if status != &"":
+		_lay(img, status_texture(status), MARK_STATUS_AT)
+	if stat >= 0:
+		var path: String = MARK_DIR + STAT_MARKS[stat] + ".png"
+		if ResourceLoader.exists(path):
+			_lay(img, load(path), MARK_STAT_AT)
+	return ImageTexture.create_from_image(img)
+
+
+## A mark (shrunk to MARK_SIZE) centered on `at` over a dark disc.
+static func _lay(img: Image, mark: Texture2D, at: Vector2i) -> void:
+	var m: Image = mark.get_image().duplicate()
+	if m.is_compressed():
+		m.decompress()
+	m.convert(Image.FORMAT_RGBA8)
+	m.resize(MARK_SIZE, MARK_SIZE, Image.INTERPOLATE_LANCZOS)
+	var r := MARK_SIZE * 0.5 + 2.0
+	for y in range(-int(r), int(r) + 1):
+		for x in range(-int(r), int(r) + 1):
+			var p := at + Vector2i(x, y)
+			if x * x + y * y <= r * r and Rect2i(Vector2i.ZERO, img.get_size()).has_point(p):
+				img.set_pixelv(p, MARK_BACK)
+	img.blend_rect(m, Rect2i(Vector2i.ZERO, m.get_size()), at - m.get_size() / 2)
 
 
 ## Whether `a` is drawn with a buff icon (white silhouettes tinted, not a glyph).
@@ -148,7 +218,7 @@ static func colored(style: ArtStyle, a: ActionData, side := 0) -> Texture2D:
 	if source == null:
 		return null
 	var type := damage_type(a)
-	return _recolor(style, source, type, "%s/%s/%d" % [glyph_key(a), type, side], side)
+	return _recolor(style, source, type, "%s/%s/%s/%d/%d" % [glyph_key(a), type, status_mark(a), main_stat(a), side], side)
 
 
 ## The glyph of status effect `id` (art/icons/status/), greys like a Skill's.

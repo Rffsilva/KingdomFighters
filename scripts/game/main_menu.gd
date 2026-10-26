@@ -16,7 +16,7 @@ const OnlineVersus := preload("res://scripts/game/online_versus.gd")
 const Glossary := preload("res://scripts/game/glossary.gd")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## The side of a menu entry's emblem, in px.
-const ICON_SIZE := 36
+const ICON_SIZE := 40
 const TUTORIAL := "res://scenes/tutorial.tscn"
 const TRAINING_ROOM := "res://scenes/training_room.tscn"
 const VERSUS := "res://scenes/versus.tscn"
@@ -236,10 +236,13 @@ func _menu_button(column: VBoxContainer, text: String, on_press: Callable, icon 
 	b.custom_minimum_size = Vector2(360, 56)
 	b.add_theme_font_size_override("font_size", 22)
 	if icon != &"":
-		b.icon = ItemIcons.menu_texture(icon)
-		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", ICON_SIZE)
-		b.add_theme_constant_override("h_separation", 14)
+		# The emblem sits in the same chip frame as the game's other icons.
+		var chip := ItemIcon.new()
+		chip.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
+		b.add_child(chip)
+		chip.position = Vector2(10, (b.custom_minimum_size.y - ICON_SIZE) / 2.0)
+		chip.size = Vector2(ICON_SIZE, ICON_SIZE)
+		chip.set_emblem(ItemIcons.menu_texture(icon))
 	b.pressed.connect(on_press)
 	column.add_child(b)
 	return b

@@ -1,11 +1,25 @@
 # Art Style: "Gilded Ruin"
 
-The game's look is a mix of **Elden Ring** and **Cult of the Lamb** (the user's direction, 2026-10-13). Since 2026-10-21 the fighters, armor and weapons are **low poly** (the user's reference image: a faceted, flat-shaded character in dark steel with a red cape, spiky black hair and a big hammer): see [Low poly](#low-poly-2026-10-21) below, which replaces the Cult of the Lamb proportions and the ink-and-crescent shading for everything built from models. This file is the style guide: what to draw, in which colors, and how the prototype applies it. Camera, sprite structure and art files are in [art.md](art.md).
+**The look today (rewritten 2026-10-25 after the art review):** everything drawn in the game is a **low-poly, flat-shaded model**: fighters, armor and weapons since 2026-10-21 (the user's reference image: a faceted character in dark steel with a red cape, spiky black hair and a big hammer), and since the art review the **floors, walls and chests** of the courtyard and the dungeons, the **item, Skill and menu icons** (each rendered from a model, framed by the game) and the **effects** (cut into facets). The **mood** is still the user's 2026-10-13 direction, **Elden Ring** (a decayed, golden, vast world) crossed with **Cult of the Lamb** (cute-grim, saturated accents on dark): see [Tone](#tone). The old Cult of the Lamb *shapes* (round potato bodies, ink outlines and crescent shading) are history, kept at the end of the file.
 
-The direction is confirmed. **Everything below is Proposed** (Claude's take on that mix) unless marked otherwise; the parts already built are listed at the end.
+This file is the style guide: what to make, in which colors, how a new thing gets its art, and what is still flat. Camera, sprite structure and art files are in [art.md](art.md).
 
-## The mix in one line
-**Cute, chunky, ink-outlined fighters (Cult of the Lamb) in a vast, decaying golden world (Elden Ring).** The characters are toys you get attached to; the world is old, huge and wants them dead.
+## The rules in short
+1. **Facets, not lines.** One flat color per triangle, lit from the top left, a thin dark rim (about 0.9 px) around each layer's silhouette. Nothing gets a gradient or a hand-drawn outline.
+2. **Everything comes from a model.** New art is a model in `tools/lowpoly/` rendered by a generator in `tools/` (`gen_lowpoly_art.py` for fighters, armor and weapons, `gen_terrain_art.py` for the world, `gen_item_icons.py` for icons), never a hand drawing and never a flat shape in a painter, so a new thing matches the rest without extra work.
+3. **Grey art, game colors.** The world's stone and the Skills' glyphs are rendered in grey and tinted by the game (`TerrainArt.tint`, `SkillIcons` recoloring), so a theme or a damage type is a few colors in data, not new art.
+4. **The world is desaturated, the fighters and effects saturated.** Whatever matters to combat is brighter than anything in the environment; a floor must stay quieter than the monsters on it (the Graveyard's floor was lightened for that).
+5. **Palette and damage type colors live in the `ArtStyle` resource**; draw code never hard-codes them.
+
+## Pillars (all still true)
+1. **Readable first.** Combat is frame data. A startup, a hitbox, a parry must read at a glance, at gameplay zoom, on a phone. Silhouette and color beat detail.
+2. **Cute fighters, grim world.** Proportions and faces are Cult of the Lamb; themes, ruins and enemies are Elden Ring. Gore is stylized: ink splashes and bursts, not realism.
+3. **Gold is grace.** Gold means power, safety and the player's progress: the Super gauge, the castle, sites of rest, legendary loot. Don't spend it on decoration.
+4. **Every damage type is a look.** A Fire Special and an Arcane Special must be told apart by color and shape alone (see [Damage types](#damage-types)).
+5. **Hand-drawn, cutout-animated.** Drawn parts moved by code (see [art.md](art.md)). Art stays swappable: the palette is a resource, not code.
+
+## Tone (Elden Ring x Cult of the Lamb)
+**Cute-grim fighters (Cult of the Lamb) in a vast, decaying golden world (Elden Ring).** The characters are toys you get attached to; the world is old, huge and wants them dead. Since 2026-10-21 both are drawn low poly; the table below is about tone, not about shapes.
 
 | Take from Elden Ring | Take from Cult of the Lamb |
 |---|---|
@@ -18,13 +32,6 @@ The direction is confirmed. **Everything below is Proposed** (Claude's take on t
 
 **The rule that ties them together: the world is desaturated, the fighters and effects are saturated.** Value and saturation carry readability: whatever matters to combat (fighters, hits, projectiles, telegraphs) is brighter and more colorful than anything in the environment.
 
-## Pillars
-1. **Readable first.** Combat is frame data. A startup, a hitbox, a parry must read at a glance, at gameplay zoom, on a phone. Silhouette and color beat detail.
-2. **Cute fighters, grim world.** Proportions and faces are Cult of the Lamb; themes, ruins and enemies are Elden Ring. Gore is stylized: ink splashes and bursts, not realism.
-3. **Gold is grace.** Gold means power, safety and the player's progress: the Super gauge, the castle, sites of rest, legendary loot. Don't spend it on decoration.
-4. **Every damage type is a look.** A Fire Special and an Arcane Special must be told apart by color and shape alone (see [Damage types](#damage-types)).
-5. **Hand-drawn, cutout-animated.** Drawn parts moved by code (see [art.md](art.md)). Art stays swappable: the palette is a resource, not code.
-
 ## Low poly (2026-10-21)
 The user's direction: every sprite looks like a **low-poly 3D model**, flat shaded. Built from small models (`tools/lowpoly/`), rendered from each drawn direction:
 - **Facets, not lines**: every triangle has one flat color, lit from the top left, so planes read by value. Shadows lean slightly cool. No gradients, no ink lines between shapes; only a thin dark rim (about 0.9 px) around each layer's silhouette, so fighters read on the dark floor.
@@ -32,19 +39,13 @@ The user's direction: every sprite looks like a **low-poly 3D model**, flat shad
 - **Materials by value**: dark steel (#4a4d55) with mid-gray edges, deep red cloth (#8e1f24), gold for clasps and gems. The archetype colors below stay; the Barbarian's Warlord set wears the reference's dark plate and red cape.
 - **Cloth and fur** are cut into uneven facets (capes with pointed hems, fur as lumpy tufts); metal and wood stay crisp.
 
-## Shape language
-- **Fighters** _(Replaced 2026-10-21 by [Low poly](#low-poly-2026-10-21))_ (the user's direction, 2026-10-14: Cult of the Lamb, but humans; short and wide, never tall and lanky): round and soft. A **big round head** (about half the height, a bit wider than the body), a **wide potato body** (wider than tall), **stubby legs** that are mostly round shoes, **short puffy arms** with big mitten hands, big round ink eyes with a glint, blush and a small smile, a tuft of hair on the crown. About 90 px tall on screen and 50 px wide at the belly. The face is the family's identity; armor and weapons carry the archetype.
-- **Weapons**: **big**, about as long as the fighter is tall or more (roughly the reach of their heavy attack in the sim): a war hammer is a shaft with a huge iron block, a greatmaul is longer than its wielder, a spear is longer still. Thick handles the mitten hand closes over, heads twice as wide as the shaft or more. Readable as a silhouette in all 8 facings.
-- **Armor**: chunky and oversized like the weapons: helms wider than the head with wide brims, big horns, fur mantles past the shoulders, round shoulder pads.
-- **Enemies**: the further from human, the more angular and Elden Ring: spikes, too many limbs, grotesque scale. Brigands are still chunky humans; demons and bosses break the proportions.
-- **Environment**: heavy and vertical. Worn flagstone, broken arches, roots through stone, giant statues cut off by the camera. Big simple shapes with soft painted texture; never busy behind the fighters.
-- **Magic**: geometric. Circles, runes, stars and glyphs (ritual circles under casts, sigils on Supers), against the organic world.
-
-## Line and shading
-- **Outline**: one warm near-black ink (`ink`, #1a1418) on every character, weapon and effect core. Thick: about 1.7 px on screen around each layer's silhouette, thinner (about 0.75 px) between shapes inside a layer, and thinner still for details (stitches, rivets).
-- **Shading**: flat base color plus **one** shadow tone, a crescent along the lower right edge of each shape (away from the top-left light). An optional highlight on metal, hair and wet surfaces. No gradients on characters.
-- **Environment**: painted, softer edges, lower contrast, no ink outline (so fighters always sit in front).
-- **Light**: the arena is lit by warm gold from above and the center; the edges fall into cool purple mist and dark.
+## The world (2026-10-25, built)
+The art review found the fighters faceted and the world flat. Floors, walls and chests now come from the same pipeline:
+- `tools/lowpoly/terrain.py` models grey reliefs: paving stones (`floor_0..3`), two-course cut-stone wall faces (`wall_face_0..1`, tiling sideways and up), wall caps (`cap_0..1`) and the chest (`chest_closed`, `chest_open`). `tools/gen_terrain_art.py` renders them to `art/terrain/` (run it after changing a model).
+- `TerrainArt` (`scripts/game/terrain_art.gd`) draws them tinted with a place's stone colors (the texture is shaded to about 75%, so the tint is the wanted color divided by `SHADE`). **A new dungeon theme needs no new art** for floors and walls: its floor colors, wall face and wall top in `tools/gen_dungeon_looks.py` tint the same stones. A theme that wants its own stone (moss, ice, sandstone) adds a texture variant and a `DungeonLook` field.
+- Used by: the dungeons' floors, walls and chests (`DungeonPainter`) and the courtyard's flagstones, gate hall floor, keep, castle and hall walls, towers, merlons and the Armory and Bank bases (`CourtyardPainter._block` with a stone scale, `_stone_rect`).
+- **Still flat** (the next candidates, none urgent): the buildings' wood and cloth (the Armory roof, counters, lectern, fences, well), doors, torches, banners and the set dressing's floor decals and wall art (`DungeonDressing`), the spikes, and the courtyard's pen and dueling ground.
+- The Graveyard's floor is a lighter, quieter green than the Crypt's stone and its weeds and flowers sparse, so dark monsters read against it.
 
 ## Palette
 The palette lives in [art/style/kingdom.tres](../../art/style/kingdom.tres) (an `ArtStyle`, see [scripts/game/art_style.gd](../../scripts/game/art_style.gd)). Every color the arena, the HUD and the menus draw comes from it, so a new style is a new resource.
@@ -149,7 +150,35 @@ How the 4 defenses ([defenses.md](soft-classes/defenses.md)) show on the HUD and
 - **Hitstop and shake** already sell hits; add ink splash bursts (Proposed) colored by damage type.
 - **Idle breathing** and blinking eyes (Proposed) to make the fighters feel alive.
 
-## In the prototype
+## Races
+
+A race is drawn on the human body with its own colors and head (`RaceLook`, `art/style/races.tres`): the goblins are green with brown leather, yellow eyes, tusks and long pointed ears. See [races.md](races.md#the-goblin-look).
+
+## Hair and the body
+_(2026-10-25, Ricardo: some hair styles clip with the head or the body)_ Hair is its own canvas, drawn after the body and armor, with the bare body as a holdout. Rules for every style in `tools/lowpoly/looks.py`:
+- A cap of hair keeps at least **1.7 px** over the skull on the crown (`CROWN_PAD`), or the faceted skull shows through it.
+- Hair at the front and sides ends **above the shoulders** (about 54 px high); only back hair, braids and tails hang lower, and those follow the torso's surface (`surface_y`) with the armor's 2.5 px (`ARMOR_PAD`) between.
+- `clear_torso` runs on every style (`hair_mesh`): a vertex inside the torso grown by `ARMOR_PAD` is pushed back onto the back (when behind the torso's middle) or lifted to where the torso ends.
+- `python3 tools/hair_audit.py [--check]` lists, per style, how many vertices needed it. `tools/art_shots.gd hair` renders every style in 5 facings (`sex=0|1 only=<preset> helm=none zoom=3 hairs=0:1,1:4`). Before and after: [docs/screenshots/hair/before_after.png](../screenshots/hair/before_after.png).
+
+## History: directions that were replaced
+Kept for context; none of this describes the game today.
+
+### Shape language (Cult of the Lamb, replaced 2026-10-21)
+- **Fighters** _(Replaced 2026-10-21 by [Low poly](#low-poly-2026-10-21))_ (the user's direction, 2026-10-14: Cult of the Lamb, but humans; short and wide, never tall and lanky): round and soft. A **big round head** (about half the height, a bit wider than the body), a **wide potato body** (wider than tall), **stubby legs** that are mostly round shoes, **short puffy arms** with big mitten hands, big round ink eyes with a glint, blush and a small smile, a tuft of hair on the crown. About 90 px tall on screen and 50 px wide at the belly. The face is the family's identity; armor and weapons carry the archetype.
+- **Weapons**: **big**, about as long as the fighter is tall or more (roughly the reach of their heavy attack in the sim): a war hammer is a shaft with a huge iron block, a greatmaul is longer than its wielder, a spear is longer still. Thick handles the mitten hand closes over, heads twice as wide as the shaft or more. Readable as a silhouette in all 8 facings.
+- **Armor**: chunky and oversized like the weapons: helms wider than the head with wide brims, big horns, fur mantles past the shoulders, round shoulder pads.
+- **Enemies**: the further from human, the more angular and Elden Ring: spikes, too many limbs, grotesque scale. Brigands are still chunky humans; demons and bosses break the proportions.
+- **Environment**: heavy and vertical. Worn flagstone, broken arches, roots through stone, giant statues cut off by the camera. Big simple shapes with soft painted texture; never busy behind the fighters.
+- **Magic**: geometric. Circles, runes, stars and glyphs (ritual circles under casts, sigils on Supers), against the organic world.
+
+### Line and shading (replaced 2026-10-21)
+- **Outline**: one warm near-black ink (`ink`, #1a1418) on every character, weapon and effect core. Thick: about 1.7 px on screen around each layer's silhouette, thinner (about 0.75 px) between shapes inside a layer, and thinner still for details (stitches, rivets).
+- **Shading**: flat base color plus **one** shadow tone, a crescent along the lower right edge of each shape (away from the top-left light). An optional highlight on metal, hair and wet surfaces. No gradients on characters.
+- **Environment**: painted, softer edges, lower contrast, no ink outline (so fighters always sit in front).
+- **Light**: the arena is lit by warm gold from above and the center; the edges fall into cool purple mist and dark.
+
+### In the prototype (the build log through 2026-10-21)
 Built (2026-10-13):
 - `ArtStyle` resource with the palette, the damage type colors and the title font ([art/style/kingdom.tres](../../art/style/kingdom.tres)).
 - The arena: flagstone floor in 3 tones, gold light at the center, a ritual circle, embers drifting up, mist at the edges.
@@ -182,14 +211,3 @@ Built (2026-10-13):
 - **Low-poly effects (2026-10-21)**: every Skill effect, projectile, impact, aura, parry and status in the arena is cut into facets: discs are drawn as 5 to 9 sided polygons whose facets are lit from the top left and shaded toward the bottom right (`ArenaView._facet`, in place of round circles), and rings and swooshes have about ten straight sides (`_arc`); the numbers are the `FACET_*` constants in `arena_view.gd`. The kicking leg is drawn in flat lit and shaded facets with a six-sided boot, in the colors of the legs art the fighter wears (read off `legs_S_0.png`), so a kick matches the trousers. `tools/art_shots.gd` takes `special=<id>` to preview any Special.
 
 Not built yet: family color swaps, environment art, the defenses' cues on the fighter (the Barrier shell, armor sparks), ink splashes, blinking.
-
-## Races
-
-A race is drawn on the human body with its own colors and head (`RaceLook`, `art/style/races.tres`): the goblins are green with brown leather, yellow eyes, tusks and long pointed ears. See [races.md](races.md#the-goblin-look).
-
-## Hair and the body
-_(2026-10-25, Ricardo: some hair styles clip with the head or the body)_ Hair is its own canvas, drawn after the body and armor, with the bare body as a holdout. Rules for every style in `tools/lowpoly/looks.py`:
-- A cap of hair keeps at least **1.7 px** over the skull on the crown (`CROWN_PAD`), or the faceted skull shows through it.
-- Hair at the front and sides ends **above the shoulders** (about 54 px high); only back hair, braids and tails hang lower, and those follow the torso's surface (`surface_y`) with the armor's 2.5 px (`ARMOR_PAD`) between.
-- `clear_torso` runs on every style (`hair_mesh`): a vertex inside the torso grown by `ARMOR_PAD` is pushed back onto the back (when behind the torso's middle) or lifted to where the torso ends.
-- `python3 tools/hair_audit.py [--check]` lists, per style, how many vertices needed it. `tools/art_shots.gd hair` renders every style in 5 facings (`sex=0|1 only=<preset> helm=none zoom=3 hairs=0:1,1:4`). Before and after: [docs/screenshots/hair/before_after.png](../screenshots/hair/before_after.png).
