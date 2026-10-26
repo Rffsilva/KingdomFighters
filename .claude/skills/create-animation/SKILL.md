@@ -100,3 +100,8 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_s
 - **Data first.** A new motion, grip or chain is data in `rig.tres` or a documented key, never a number in the painter.
 - **Never fix a weapon animation by changing a frame count.** If an attack reads too fast or slow, that is the weapon's design ([weapon-attack-design.md](../../../docs/design/weapon-attack-design.md)); ask.
 - No hand-edited PNGs. A bad weapon grip is fixed in its model and regenerated.
+
+## Body moves, throws, hits and KO (built 2026-10-26)
+- A motion with `"unarmed": true` (kicks, knees, shouts) hangs the main weapon low (rest hold `lowered`); a motion with `"releases": true` hides the weapon from AF to the end of the move when the weapon's own attack is the throw (a Skill that throws a conjured knife keeps the weapon in hand). New body moves and throws need the flag.
+- A hit snaps the head back (`hit_head_snap`) and keeps the weapon's rest hold; a KO kneels (`ko_squash`, `ko_lean`) with the weapon lowered.
+- A dangling weapon's `rest_scale` shortens its chain while carried. `tests/test_animation_rig.gd` checks the rig's data is consistent; run it after editing `rig.tres`.
