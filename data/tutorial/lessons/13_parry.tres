@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "A parry stops an attack if you time it just before the hit lands. You take no damage, and the attacker is left right in front of you, open to a counterattack. Too early or too late, and you get hit."
+intro = "Your defense button parries: it stops an attack if you time it just before the hit lands. You take no damage, and the attacker is left right in front of you, open to a counterattack. Too early or too late, and you get hit."
 instruction = "Press {defense} just before the dummy's strike lands. Parry 3 strikes."
 goal = 2
 count = 3

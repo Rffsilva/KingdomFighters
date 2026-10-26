@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Poise decides whether a hit makes the target flinch. This Champion (a tougher enemy rank) shrugs off light attacks. A combo keeps the poise of its first hit, so start it with something stronger."
+intro = "Strong enemies don't flinch from weak hits (their poise is high). This Champion, a tougher kind of enemy, ignores light attacks. Start your combo with a stronger hit so it flinches, then follow with the heavy."
 instruction = "Combo the Champion starting with the medium: press {medium_attack} twice (medium, then heavy)."
 goal = 1
 min_combo = 2
