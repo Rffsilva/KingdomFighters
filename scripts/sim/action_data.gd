@@ -4,8 +4,7 @@ extends Resource
 ## Every Action has startup (SF), active (AF) and recovery (RF) frames.
 
 ## BLOCK: a shield's block (directional, held past its AF).
-## WEAPON_SWAP: switches weapon sets on its first AF frame.
-enum Kind { ATTACK, PARRY, DODGE, BLOCK, WEAPON_SWAP }
+enum Kind { ATTACK, PARRY, DODGE, BLOCK }
 
 ## Poise level of an attack, lowest to highest.
 enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }

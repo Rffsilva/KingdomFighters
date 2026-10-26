@@ -20,8 +20,6 @@ var defense_held := false
 ## The dash, which is also the dodge.
 var dodge := false
 ## Switch weapon set. No button sends it any more (the second weapon is gone,
-## docs/design/combat-rework.md); stage 4 removes it with the weapon sets.
-var weapon_swap := false
 ## The two Specials, the Super and the Ultimate.
 var special_1 := false
 var special_extra := -1 ## AI/boss only: index of a Special beyond the two buttons

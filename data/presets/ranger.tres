@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/kestrel_knives.tres" id="3_knives"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_crossbow/wasp_crossbow.tres" id="4_crossbow"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/wasp_buckler.tres" id="4_buckler"]
 [ext_resource type="Resource" path="res://data/weapons/galewing_recurve/galewing_recurve.tres" id="5_bow"]
 [ext_resource type="Resource" path="res://data/armor/duelist/plumed_hat.tres" id="6_plumed_hat"]
 [ext_resource type="Resource" path="res://data/armor/duelist/fencing_gloves.tres" id="7_fencing_gloves"]
@@ -46,9 +46,8 @@ precision = 84
 dexterity = 48
 endurance = 36
 carry_weight = 12
-weapon = ExtResource("4_crossbow")
-off_hand = ExtResource("3_knives")
-weapon_2 = ExtResource("5_bow")
+weapon = ExtResource("3_knives")
+off_hand = ExtResource("4_buckler")
 helm = ExtResource("6_plumed_hat")
 gloves = ExtResource("7_fencing_gloves")
 chest = ExtResource("8_doublet")
@@ -56,9 +55,6 @@ pants = ExtResource("9_breeches")
 specials = Array[ExtResource("2_action")]([ExtResource("22_snap_shot"), ExtResource("10_skirmish_throw"), ExtResource("11_counter_shot")])
 supers = Array[ExtResource("2_action")]([ExtResource("13_thousand_knives"), ExtResource("14_bolt_storm")])
 ultimate = ExtResource("15_hunts_end")
-specials_2 = Array[ExtResource("2_action")]([ExtResource("16_pinning_shot"), ExtResource("18_arrow_rain"), ExtResource("23_retreating_shot")])
-supers_2 = Array[ExtResource("2_action")]([ExtResource("19_arrow_storm"), ExtResource("20_gale_arrow")])
-ultimate_2 = ExtResource("28_arrow_eclipse")
 learned_specials = Array[ExtResource("2_action")]([ExtResource("22_snap_shot"), ExtResource("10_skirmish_throw"), ExtResource("23_retreating_shot"), ExtResource("16_pinning_shot"), ExtResource("11_counter_shot"), ExtResource("24_disengage"), ExtResource("12_vaulting_shot"), ExtResource("18_arrow_rain"), ExtResource("17_heartseeker"), ExtResource("25_eagle_eye")])
 learned_supers = Array[ExtResource("2_action")]([ExtResource("27_twin_fangs"), ExtResource("26_strafing_run"), ExtResource("14_bolt_storm"), ExtResource("13_thousand_knives"), ExtResource("19_arrow_storm"), ExtResource("20_gale_arrow")])
 learned_ultimates = Array[ExtResource("2_action")]([ExtResource("28_arrow_eclipse"), ExtResource("21_deadeye"), ExtResource("15_hunts_end")])

@@ -601,7 +601,7 @@ func _focus_card(on_card: bool) -> void:
 
 
 ## The icons of what the step is about, in a row under the title: the
-## weapons in hand (the weapon set the step uses), the Specials, Supers or
+## weapons in hand, the Specials, Supers or
 ## Ultimate its roles use, and the status effects it asks for.
 func _fill_card_icons(l: LessonData, s: LessonStep) -> void:
 	for child in _card_icons.get_children():
@@ -609,17 +609,16 @@ func _fill_card_icons(l: LessonData, s: LessonStep) -> void:
 		child.queue_free()
 	var p := l.player
 	if p != null:
-		var set := maxi(s.weapon_set, 0)
-		for w in [p.main_hand(set), p.off_hand_of(set)]:
+		for w in [p.main_hand(), p.off_hand]:
 			if w != null and ItemIcons.has_icon(w):
 				_add_card_icon().set_item(w)
 		var skills: Array[ActionData] = []
 		if &"special" in s.roles:
-			skills.append_array(l.specials if not l.specials.is_empty() else (p.specials_2 if set == 1 else p.specials))
+			skills.append_array(l.specials if not l.specials.is_empty() else p.specials)
 		if &"super" in s.roles:
-			skills.append_array(p.supers_2 if set == 1 else p.supers)
+			skills.append_array(p.supers)
 		if &"ultimate" in s.roles:
-			skills.append(p.ultimate_2 if set == 1 else p.ultimate)
+			skills.append(p.ultimate)
 		for a in skills:
 			if a != null:
 				_add_card_icon().set_skill(a)

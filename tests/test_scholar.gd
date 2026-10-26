@@ -41,7 +41,6 @@ func _init() -> void:
 		test_scholar_preset,
 		test_litany_scroll_stats,
 		test_litany_scroll_full_gatling_is_a_true_combo,
-		test_litany_scroll_off_hand_combos,
 		test_codex_of_ages_stats,
 		test_codex_of_ages_full_gatling_is_a_true_combo,
 		test_glyph_bolt_flies_its_range,
@@ -84,8 +83,6 @@ func _sim(main: WeaponData, off: WeaponData, offset: Vector2i, skills: Array = [
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
 	player.off_hand = off
-	player.weapon_2 = null
-	player.off_hand_2 = null
 	var specials: Array[ActionData] = []
 	var supers: Array[ActionData] = []
 	for a: ActionData in skills:
@@ -177,14 +174,11 @@ func test_scholar_preset() -> void:
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	_check(p.intelligence == 75 and p.spirit == 75 and p.endurance == 30, "Int 75, Spirit 75, Endurance 30")
 	_check(p.weapon == CODEX and CODEX.two_handed and p.off_hand == null, "set 1: the two-handed Codex of Ages")
-	_check(p.weapon_2 == SCROLL and p.off_hand_2 == SCROLL, "set 2: a Litany Scroll in each hand")
 	var sim := _sim(null, null, Vector2i(400, 0))
 	var f := sim.fighters[0]
-	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
-			"specials_2", "supers_2", "ultimate_2"]:
+	for field in ["weapon", "off_hand", "specials", "supers", "ultimate"]:
 		f.stats.set(field, p.get(field))
-	for set in 2:
-		f.weapon_set = set
+	for set in 1:
 		var skills: Array[ActionData] = []
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
@@ -229,23 +223,6 @@ func test_litany_scroll_full_gatling_is_a_true_combo() -> void:
 	_check_gatling(SCROLL, null, total, "one Scroll")
 
 
-func test_litany_scroll_off_hand_combos() -> void:
-	# Next to any one-handed main hand: main light -> off-hand Verse Burst ->
-	# main heavy; and the Scroll's light and heavy around any off-hand medium.
-	for main in CATALOG.weapons:
-		# The Ritual Dagger's light is too quick (hitstun 12) to lead into any
-		# off-hand medium slower than SF 10.
-		if main.two_handed or main.is_shield or main.family_id() == &"rimeblood_kris":
-			continue
-		_check(main.light_attack.hitstun >= SCROLL.medium_attack.startup + 2
-			and SCROLL.medium_attack.hitstun >= main.heavy_attack.startup + 2,
-			"%s + Scroll gatling combos" % main.display_name)
-	for off in CATALOG.weapons:
-		if off.two_handed or off == SCROLL:
-			continue
-		_check(SCROLL.light_attack.hitstun >= off.medium_attack.startup + 2
-			and off.medium_attack.hitstun >= SCROLL.heavy_attack.startup + 2,
-			"Scroll + %s gatling combos" % off.display_name)
 
 
 # --- Codex of Ages (Tomes) ---

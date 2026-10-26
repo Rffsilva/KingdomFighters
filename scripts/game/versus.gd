@@ -100,8 +100,6 @@ static func dress(f: FighterStats, p: FighterStats) -> void:
 	f.appearance = p.appearance
 	f.weapon = p.weapon
 	f.off_hand = p.off_hand
-	f.weapon_2 = p.weapon_2
-	f.off_hand_2 = p.off_hand_2
 	f.helm = p.helm
 	f.gloves = p.gloves
 	f.chest = p.chest
@@ -109,9 +107,6 @@ static func dress(f: FighterStats, p: FighterStats) -> void:
 	f.specials = p.specials.duplicate()
 	f.supers = p.supers.duplicate()
 	f.ultimate = p.ultimate
-	f.specials_2 = p.specials_2.duplicate()
-	f.supers_2 = p.supers_2.duplicate()
-	f.ultimate_2 = p.ultimate_2
 	f.level = p.level
 	for key in [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity", &"endurance",
 			&"carry_weight"]:
@@ -160,7 +155,6 @@ func _start_round(gauges: Array) -> void:
 				touch.visible = touch.wants_visible()
 		sim.add_fighter(stats, START_POS[side], START_FACING[side])
 		sim.fighters[side].super_milli = mini(gauges[side], sim.super_max_milli())
-		sim.fighters[side].weapon_set = setup.start_set[side]
 		names.append("P%d  %s%s" % [side + 1, stats.display_name, "  (AI)" if c == VersusSetup.NOBODY else ""])
 	view.sim = sim
 	view.versus_names = names

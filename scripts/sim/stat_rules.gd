@@ -66,6 +66,19 @@ extends Resource
 ## (0 = none; the parked dual wielding bonus).
 @export var dual_wield_bonus_percent := 0
 
+@export_group("Off hands")
+## What an off hand's scaling does for the block (docs/design/combat-rework.md).
+## `eff` of the stat points it scales with times these, in tenths of a percent
+## (capped), except the Catalyst's: effective points per extra step of block arc.
+@export var shield_block_cost_cut_per_point := 8
+@export var shield_block_cost_cut_cap := 600
+@export var seal_drain_cut_per_point := 10
+@export var seal_drain_cut_cap := 700
+@export var catalyst_points_per_arc_step := 20
+@export var catalyst_arc_steps_max := 2
+@export var buckler_speed_per_point := 8
+@export var buckler_speed_cap := 500
+
 @export_group("Strength")
 ## Flat damage added to the base damage of every melee hit, before its
 ## attack percent and scaling, in thousandths of a damage point per
@@ -232,6 +245,26 @@ func power(hands: Array[WeaponData], s: FighterStats) -> int:
 ## Flat damage (×1000) Strength adds to a melee hit's base damage.
 func melee_bonus_milli(s: FighterStats) -> int:
 	return eff(s.strength) * melee_bonus_milli_per_point / 1000
+
+
+## What the off hand `w` does for its wearer `s`: tenths of a percent for a
+## Shield (block cost cut), Seal (drain cut) and Buckler (speed), steps of
+## block arc for a Catalyst.
+func off_hand_effect(w: WeaponData, s: FighterStats) -> int:
+	if w.scaling == null:
+		return 0
+	# The tier's weight (40 / 100 / 150 / 200%) and the gear level scale it.
+	var points := eff(w.scaling_points(s)) * w.scaling.top_weight() / 100 * GearLevels.percent(w) / 100
+	match w.off_hand_kind:
+		WeaponData.OffHand.SHIELD:
+			return mini(shield_block_cost_cut_cap, points * shield_block_cost_cut_per_point / 1000)
+		WeaponData.OffHand.SEAL:
+			return mini(seal_drain_cut_cap, points * seal_drain_cut_per_point / 1000)
+		WeaponData.OffHand.CATALYST:
+			return mini(catalyst_arc_steps_max, points / (catalyst_points_per_arc_step * 1000))
+		WeaponData.OffHand.BUCKLER:
+			return mini(buckler_speed_cap, points * buckler_speed_per_point / 1000)
+	return 0
 
 
 ## Poise damage Strength adds to every hit (before the bar, no poise defense).

@@ -449,49 +449,39 @@ def stormfeather_knives():
     return m
 
 
-def poacher_crossbow():
-    """A crude crossbow: a plank stock and one bent branch tied on with twine."""
-    m = shaft(1, -38, 2.4, WOOD)
-    m += box((0, 0, -25), (4.6, 3.6, 20), WOOD_LIGHT)
-    pts = [(-17, 0, -34), (-10, 0, -42), (0, 0, -43), (10, 0, -42), (17, 0, -34)]
-    m += tube(pts, [1.8, 2.4, 2.8, 2.4, 1.8], 5, WOOD_DARK).jitter(0.3, 4)
-    m += bands([-34, -40], 3.4, ROPE, 2.4, 5)
-    m += tube([(-17, 0.5, -34), (0, 0.5, -29), (17, 0.5, -34)], [0.5] * 3, 4, ROPE)
-    m += box((0, 2.6, -33), (1.4, 1.4, 20), WOOD_DARK) + cone((0, 2.6, -43), (0, 2.6, -48), 1.5, 4, RUST_EDGE)
+def _buckler(R, faces, rim, boss, spike=None, n=14):
+    """A small round buckler, centered on the hand."""
+    m = Mesh()
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        m += slab([(0, 0), (R * math.cos(a0), R * math.sin(a0)), (R * math.cos(a1), R * math.sin(a1))], 2.6,
+                  faces[k % len(faces)], axis="y", inset=0.0)
+        edge = [(R * math.cos(a0), R * math.sin(a0)), ((R + 1.3) * math.cos(a0), (R + 1.3) * math.sin(a0)),
+                ((R + 1.3) * math.cos(a1), (R + 1.3) * math.sin(a1)), (R * math.cos(a1), R * math.sin(a1))]
+        m += slab(edge, 3.4, rim, axis="y", inset=0.0)
+    m += sphere((0, 1.8, 0), (R * 0.28, 3, R * 0.28), 7, 3, boss)
+    if spike:
+        m += cone((0, 3.4, 0), (0, 8, 0), 1.8, 4, spike)
     return m
 
 
-def falconer_crossbow():
-    """A hawk-head stock, limbs swept forward like wings with feathered tips."""
-    m = shaft(1, -36, 2.6, FALCON)
-    m += box((0, 0, -24), (5.2, 4.2, 20), FALCON)
-    m += sphere((0, 0, -43), (4.4, 3.4, 5.4), 5, 3, FALCON)
-    m += cone((0, 0, -45), (0, 0, -52), 2.2, 4, GILT)
-    for side in (-1, 1):
-        m += sphere((side * 2.4, 2.8, -42), 0.9, 4, 2, FEATHER)
-    pts = [(-23, 0, -34), (-14, 0, -42), (0, 0, -44), (14, 0, -42), (23, 0, -34)]
-    m += tube(pts, [1.2, 2.2, 2.6, 2.2, 1.2], 5, STEEL)
-    m += tube([(-23, 0.5, -34), (0, 0.5, -29), (23, 0.5, -34)], [0.4] * 3, 4, STRING)
-    for side in (-1, 1):
-        m += _wing(side * 21, -35, side, 150, 9, FEATHER, n=3)
-    m += box((0, 2.6, -33), (1.4, 1.4, 20), LEATHER) + cone((0, 2.6, -43), (0, 2.6, -48), 1.6, 4, STEEL)
+def poacher_buckler():
+    """A plank-and-hide buckler tied with twine."""
+    return _buckler(16, [WOOD, WOOD_LIGHT], ROPE, WOOD_DARK).jitter(0.3, 5)
+
+
+def falconer_buckler():
+    """A leather buckler with a gilt hawk-boss and feathered rim."""
+    m = _buckler(18, [FALCON, LEATHER], GILT, GILT, spike=GILT)
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        m += sphere((19 * math.cos(a), 1.5, 19 * math.sin(a)), 1.1, 4, 2, FEATHER)
     return m
 
 
-def stormfeather_arbalest():
-    """A gold double-limbed arbalest with a lightning string and winged guard."""
-    m = shaft(1, -38, 2.8, STORM)
-    m += box((0, 0, -25), (6, 4.4, 22), STORM)
-    m += box((0, 2.4, -25), (2.2, 0.8, 20), GOLD)
-    for z, w in ((-38, 25), (-46, 20)):
-        pts = [(-w, 0, z + 5), (-w * 0.55, 0, z - 1), (0, 0, z - 3), (w * 0.55, 0, z - 1), (w, 0, z + 5)]
-        m += tube(pts, [1.2, 2.0, 2.4, 2.0, 1.2], 5, GOLD)
-        m += lit(tube([(-w, 0.5, z + 5), (0, 0.5, z + 9), (w, 0.5, z + 5)], [0.45] * 3, 4, LIGHTNING))
-        for side in (-1, 1):
-            m += cone((side * w, 0, z + 5), (side * (w + 4), 0, z + 11), 1.5, 3, LIGHTNING, squash=0.4)
-    for side in (-1, 1):
-        m += _wing(side * 5, -28, side, 80, 13, FEATHER, n=3)
-    m += box((0, 2.6, -35), (1.6, 1.6, 24), "#1e2a4a") + lit(cone((0, 2.6, -48), (0, 2.6, -56), 1.8, 4, LIGHTNING))
+def stormfeather_buckler():
+    """A storm-blue buckler with a gold rim and a lightning boss."""
+    m = _buckler(19, [STORM, "#1e2a4a"], GOLD, LIGHTNING, spike=LIGHTNING)
     return m
 
 
@@ -1115,9 +1105,9 @@ WEAPONS = {
     "poacher_knives": (poacher_knives, (20, 55), False),
     "falconer_knives": (falconer_knives, (20, 55), False),
     "stormfeather_knives": (stormfeather_knives, (20, 55), False),
-    "poacher_crossbow": (poacher_crossbow, (50, 58), False),
-    "falconer_crossbow": (falconer_crossbow, (50, 58), False),
-    "stormfeather_arbalest": (stormfeather_arbalest, (54, 58), False),
+    "poacher_buckler": (poacher_buckler, (38, 38), True),
+    "falconer_buckler": (falconer_buckler, (42, 42), True),
+    "stormfeather_buckler": (stormfeather_buckler, (44, 44), True),
     "poacher_shortbow": (poacher_shortbow, (36, 80), True),
     "bone_recurve": (bone_recurve, (40, 94), True),
     "stormfeather_longbow": (stormfeather_longbow, (44, 100), True),

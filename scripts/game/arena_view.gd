@@ -877,7 +877,7 @@ func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
 	var holy := LOOKS.defense_shape(block.id) == &"holy"
 	var color: Color = STYLE.damage_type_colors[&"holy"][0] if holy else STYLE.parry
 	var facing := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
-	var half := (block.block_arc + 0.5) * TAU / Facing.COUNT
+	var half := (block.block_arc + sim.block_arc_bonus(f) + 0.5) * TAU / Facing.COUNT
 	var points := PackedVector2Array()
 	for k in 13:
 		var dir := facing.rotated(lerpf(-half, half, k / 12.0)) * 30.0

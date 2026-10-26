@@ -32,7 +32,6 @@ const SPECIAL_PERCENT := 10
 
 var _rng := RandomNumberGenerator.new()
 ## The weapon set both sides start every round with (0 or 1).
-var _start_set := 0
 ## Duel wins and rounds per preset name, for the summary.
 var _record := {}
 ## False with `gauge=0`: nobody casts Supers or Ultimates.
@@ -56,7 +55,6 @@ func _init() -> void:
 	for arg in args.slice(1):
 		var kv: PackedStringArray = arg.split("=")
 		match kv[0]:
-			"set": _start_set = clampi(int(kv[1]), 0, 1)
 			"only": only = kv[1]
 			"passive": blowouts = kv[1] != "0"
 			"gauge": _use_gauge = kv[1] != "0"
@@ -160,8 +158,6 @@ func _matchup(a: FighterStats, b: FighterStats, rounds: int, passive := false) -
 		var sim := CombatSim.new(CONFIG, 1000 + r)
 		sim.add_fighter(_fighter(a), START_POS[0], START_FACING[0])
 		sim.add_fighter(_fighter(b), START_POS[1], START_FACING[1])
-		for k in 2:
-			sim.fighters[k].weapon_set = _start_set
 		# Track the gauge built, not what is left after spending it.
 		var built := [0, 0]
 		var last := [0, 0]

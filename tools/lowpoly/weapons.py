@@ -503,14 +503,22 @@ def galewing_recurve():
     return m
 
 
-def wasp_crossbow():
-    m = shaft(1, -40, 2.6, WOOD_DARK)
-    m += box((0, 0, -26), (5, 4, 22), WOOD_DARK)
-    pts = [(-21, 0, -40), (-12, 0, -46), (0, 0, -47), (12, 0, -46), (21, 0, -40)]
-    m += tube(pts, [1.2, 2.0, 2.4, 2.0, 1.2], 5, STEEL)
-    m += tube([(-21, 0.5, -40), (0, 0.5, -30), (21, 0.5, -40)], [0.4] * 3, 4, STRING)
-    m += box((0, 2.6, -36), (1.4, 1.4, 22), "#3e2a1e") + cone((0, 2.6, -47), (0, 2.6, -53), 1.6, 4, STEEL)
-    m += box((0, 2.6, -26), (3, 0.8, 3), RED)
+def wasp_buckler():
+    """A small round buckler, centered on the hand: wasp-striped face, a steel
+    rim and a spiked boss."""
+    m = Mesh()
+    n = 16
+    R = 18
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        color = "#2a2420" if k % 2 == 0 else "#e0b43c"
+        m += slab([(0, 0), (R * math.cos(a0), R * math.sin(a0)), (R * math.cos(a1), R * math.sin(a1))], 2.6,
+                  color, axis="y", inset=0.0)
+        rim = [(R * math.cos(a0), R * math.sin(a0)), (19.2 * math.cos(a0), 19.2 * math.sin(a0)),
+               (19.2 * math.cos(a1), 19.2 * math.sin(a1)), (R * math.cos(a1), R * math.sin(a1))]
+        m += slab(rim, 3.4, STEEL_MID, axis="y", inset=0.0)
+    m += sphere((0, 1.8, 0), (5, 3, 5), 7, 3, STEEL)
+    m += cone((0, 3.4, 0), (0, 8, 0), 1.8, 4, STEEL)
     return m
 
 
@@ -902,7 +910,7 @@ WEAPONS = {
     "codex_of_ages": (codex_of_ages, (44, 40), True),
     "hunting_bow": (hunting_bow, (36, 88), True),
     "galewing_recurve": (galewing_recurve, (40, 94), True),
-    "wasp_crossbow": (wasp_crossbow, (50, 58), False),
+    "wasp_buckler": (wasp_buckler, (42, 42), True),
     "goblin_cleaver": (goblin_cleaver, (30, 60), False),
     "notched_cleaver": (notched_cleaver, (32, 68), False),
     "warcleaver": (warcleaver, (50, 106), False),
@@ -924,7 +932,7 @@ WEAPONS = {
 }
 
 # Shields, strapped to the forearm: tilted a little, centered.
-SHIELDS = ("round_shield", "hide_shield", "bloodbear_shield", "jotun_bulwark")
+SHIELDS = ("wasp_buckler", "poacher_buckler", "falconer_buckler", "stormfeather_buckler", "round_shield", "hide_shield", "bloodbear_shield", "jotun_bulwark")
 
 
 # Held like books (the rig's `books`): centered, upright, facing the viewer.

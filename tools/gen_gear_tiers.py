@@ -127,8 +127,8 @@ ARCHETYPES = {
         "weapons": [
             ("kestrel_knives", [("poacher_knives", "Poacher's Knives"), ("falconer_knives", "Falconer's Knives"),
                                 ("stormfeather_knives", "Stormfeather Knives")]),
-            ("wasp_crossbow", [("poacher_crossbow", "Poacher's Crossbow"), ("falconer_crossbow", "Falconer's Crossbow"),
-                               ("stormfeather_arbalest", "Stormfeather Arbalest")]),
+            ("wasp_buckler", [("poacher_buckler", "Poacher's Buckler"), ("falconer_buckler", "Falconer's Buckler"),
+                              ("stormfeather_buckler", "Stormfeather Buckler")]),
             ("galewing_recurve", [("poacher_shortbow", "Poacher's Shortbow"), ("bone_recurve", "Bone Recurve"),
                                   ("stormfeather_longbow", "Stormfeather Longbow")]),
         ],

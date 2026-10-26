@@ -672,7 +672,7 @@ func _draw_kick_leg(canvas: CanvasItem, kick: Dictionary, tint: Color) -> void:
 			PackedColorArray([c, c, c]), PackedVector2Array())
 
 
-## The weapon or shield held on `side` in the current weapon set: the
+## The weapon or shield held on `side`: the
 ## main-hand weapon on the right, the off-hand one on the left (none next to a
 ## two-handed weapon).
 func _held_in(f: FighterState, side: int) -> WeaponData:
@@ -1166,7 +1166,7 @@ func _carrying(f: FighterState) -> bool:
 		FighterState.Status.FREE, FighterState.Status.KO, FighterState.Status.HITSTUN:
 			return true
 		FighterState.Status.ACTION:
-			return f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.WEAPON_SWAP]
+			return f.action.kind in [ActionData.Kind.DODGE]
 	return false
 
 
@@ -1245,7 +1245,7 @@ func _pose(f: FighterState, side: int) -> Vector3:
 	var wind := 1.0 - (1.0 - t) * (1.0 - t)
 	var back := t * t * (3.0 - 2.0 * t)
 	match a.kind:
-		ActionData.Kind.DODGE, ActionData.Kind.WEAPON_SWAP:
+		ActionData.Kind.DODGE:
 			return TUCK
 		ActionData.Kind.PARRY, ActionData.Kind.BLOCK:
 			# A shield in the off hand guards alone; the weapon arm stays ready.

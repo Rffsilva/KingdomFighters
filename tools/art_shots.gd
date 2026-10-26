@@ -92,8 +92,8 @@ func _initialize() -> void:
 func _player(preset: String) -> FighterStats:
 	var p: FighterStats = load("res://data/presets/%s.tres" % preset)
 	var s: FighterStats = PLAYER.duplicate()
-	for key in ["weapon", "off_hand", "weapon_2", "off_hand_2", "helm", "gloves", "chest", "pants",
-			"specials", "supers", "ultimate", "specials_2", "supers_2", "ultimate_2", "strength",
+	for key in ["weapon", "off_hand", "helm", "gloves", "chest", "pants",
+			"specials", "supers", "ultimate", "strength",
 			"intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight", "level"]:
 		s.set(key, p.get(key))
 	# weapon=<id>: that weapon alone in the main hand (data/weapons/<id>/<id>.tres).
@@ -172,7 +172,6 @@ func _sheet() -> void:
 					stats.set(slot, null)
 			var sim := _new_sim(stats, SHEET_FACINGS[col])
 			if set2:
-				sim.fighters[0].weapon_set = 1
 			_press(sim, "", -1)
 			_cells.append({"sim": sim, "col": col, "row": row, "label": names[row] if col == 0 else ""})
 	_show(SHEET_FACINGS.size(), names.size())
@@ -212,7 +211,6 @@ func _tiers() -> void:
 			var stats := _in_tier(_player(preset), row + 1)
 			var sim := _new_sim(stats, SHEET_FACINGS[col] if col < SHEET_FACINGS.size() else 1)
 			if col == SHEET_FACINGS.size():
-				sim.fighters[0].weapon_set = 1
 			_press(sim, "", -1)
 			_cells.append({"sim": sim, "col": col, "row": row, "label": "Tier %d" % (row + 1) if col == 0 else ""})
 	_show(SHEET_FACINGS.size() + 1, 4)
@@ -226,7 +224,7 @@ func _levels() -> void:
 	for row in levels.size():
 		for col in facings.size():
 			var stats := _in_tier(_player(preset), int(args.get("tier", "4")))
-			for key in ["weapon", "off_hand", "weapon_2", "off_hand_2", "helm", "gloves", "chest", "pants"]:
+			for key in ["weapon", "off_hand", "helm", "gloves", "chest", "pants"]:
 				var piece: Resource = stats.get(key)
 				if piece:
 					stats.set(key, GearInstance.make(piece, 0, [], levels[row]))
@@ -241,7 +239,7 @@ func _levels() -> void:
 ## `tier` in its line: a weapon with the same moves, a piece of the same armor
 ## type and slot.
 func _in_tier(s: FighterStats, tier: int) -> FighterStats:
-	for key in ["weapon", "off_hand", "weapon_2", "off_hand_2"]:
+	for key in ["weapon", "off_hand"]:
 		var w: WeaponData = s.get(key)
 		for other in CATALOG.weapons:
 			if w and other.tier == tier and other.light_attack == w.light_attack:
@@ -263,7 +261,6 @@ func _moves() -> void:
 	for row in moves.size():
 		var probe := _new_sim(_player(preset), facing, 60, args.get("opponent", ""))
 		if args.get("set", "1") == "2":
-			probe.fighters[0].weapon_set = 1
 		_press(probe, moves[row], 0)
 		var a := probe.fighters[0].action
 		var length := (a.startup + a.active + a.recovery) if a else 20
@@ -271,7 +268,6 @@ func _moves() -> void:
 			var at := int(round(float(col) * (length - 1) / maxf(frames - 1, 1)))
 			var sim := _new_sim(_player(preset), facing, 60, args.get("opponent", ""))
 			if args.get("set", "1") == "2":
-				sim.fighters[0].weapon_set = 1
 			_press(sim, moves[row], at)
 			_cells.append({"sim": sim, "col": col, "row": row,
 				"label": "%s %d" % [moves[row], at] if a else moves[row]})
@@ -304,7 +300,6 @@ func _poses() -> void:
 			args = saved
 			var sim := _new_sim(stats, facing)
 			if args.get("set", "1") == "2":
-				sim.fighters[0].weapon_set = 1
 			var f := sim.fighters[0]
 			var walk := 0
 			match states[col]:
@@ -365,7 +360,6 @@ func _arena() -> void:
 	var stats := _player(args.get("preset", "barbarian"))
 	var sim := _new_sim(stats, 0, int(args.get("gap", "60")), args.get("opponent", "dummy"))
 	if args.get("set", "1") == "2":
-		sim.fighters[0].weapon_set = 1
 	var view := ArenaView.new()
 	view.sim = sim
 	view.show_hitboxes = args.get("hitboxes", "0") == "1"

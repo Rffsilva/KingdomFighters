@@ -143,15 +143,15 @@ func _initialize() -> void:
 		if a.id == id:
 			c.start_as(a)
 	var preset: FighterStats = load("res://data/presets/%s.tres" % id)
-	for a in [preset.specials, preset.specials_2]:
+	for a in [preset.specials]:
 		for skill in a:
 			if skill and skill not in c.learned(CharacterSheet.Kind.SPECIAL):
 				c.learned(CharacterSheet.Kind.SPECIAL).append(skill)
-	for a in [preset.supers, preset.supers_2]:
+	for a in [preset.supers]:
 		for skill in a:
 			if skill and skill not in c.learned(CharacterSheet.Kind.SUPER):
 				c.learned(CharacterSheet.Kind.SUPER).append(skill)
-	for skill in [preset.ultimate, preset.ultimate_2]:
+	for skill in [preset.ultimate]:
 		if skill and skill not in c.learned(CharacterSheet.Kind.ULTIMATE):
 			c.learned(CharacterSheet.Kind.ULTIMATE).append(skill)
 	c.pick_skills_from(preset)

@@ -82,8 +82,6 @@ func _sim(main: WeaponData, off: WeaponData = null, armor: Array = []) -> Combat
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
 	player.off_hand = off
-	player.weapon_2 = null
-	player.off_hand_2 = null
 	for piece in armor:
 		player.set("helm" if piece.slot == ArmorData.Slot.HELM else "chest", piece)
 	var dummy: FighterStats = DUMMY.duplicate()
@@ -184,7 +182,7 @@ func _test_skill_gems() -> void:
 	var plain := _sim(HAMMER, SHIELD)
 	var sim := _sim(hammer, shield)
 	var f := sim.fighters[0]
-	_check(f.stats.set_gem(0, E.REDUCE_MANA_COST) == 15, "Focus adds up over both hands (10 + 5)")
+	_check(f.stats.set_gem(E.REDUCE_MANA_COST) == 15, "Focus adds up over both hands (10 + 5)")
 	var base := plain.mana_cost_milli(plain.fighters[0], FIREBALL)
 	_check(sim.mana_cost_milli(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's Mana cost by 15%")
 	var super_skill: ActionData = PLAYER.supers[0]
@@ -201,12 +199,6 @@ func _test_skill_gems() -> void:
 	var normal_ticks := target.status_ticks
 	sim.apply_status(target, burning, 40)
 	_check(target.status_ticks == normal_ticks * 140 / 100, "Lingering (40%) lengthens a status")
-	# Gems on the other weapon set do nothing now.
-	var other := PLAYER.duplicate()
-	other.weapon = HAMMER
-	other.weapon_2 = _gemmed(HAMMER, [[&"focus", 2]])
-	_check(other.set_gem(0, E.REDUCE_MANA_COST) == 0 and other.set_gem(1, E.REDUCE_MANA_COST) == 20,
-		"a weapon set's Skills take only its own gems")
 
 
 ## Bulwark Increases every value the piece gives (Armor, Barrier, Glancing
@@ -440,18 +432,18 @@ func _test_saving() -> void:
 	var cap: ArmorData = _gemmed(HELM, [[&"vitality", 0]])
 	sheet.owned.append(maul)
 	sheet.owned.append(cap)
-	sheet.weapons[2] = maul
+	sheet.weapons[0] = maul
 	sheet.armor[ArmorData.Slot.HELM] = cap
 	var back := CharacterSheet.from_dict(JSON.parse_string(JSON.stringify(sheet.to_dict())))
-	_check(back.weapons[2] != null and back.weapons[2].gems == maul.gems and back.weapons[2] in back.owned,
+	_check(back.weapons[0] != null and back.weapons[0].gems == maul.gems and back.weapons[0] in back.owned,
 		"worn gemmed weapon is saved and is the owned piece")
 	_check(back.armor[ArmorData.Slot.HELM] != null and back.armor[ArmorData.Slot.HELM].gems == cap.gems, "worn gemmed armor saved")
 	var sent := CharacterSheet.from_code(sheet.to_code(), CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new())
-	_check(sent.weapons[2] != null and sent.weapons[2].gems == maul.gems, "a character sent as text keeps its worn gems")
+	_check(sent.weapons[0] != null and sent.weapons[0].gems == maul.gems, "a character sent as text keeps its worn gems")
 	# Replace a piece everywhere.
 	var swapped: WeaponData = _gemmed(MAUL, [[&"poise", 0]])
 	sheet.replace_item(maul, swapped)
-	_check(sheet.weapons[2] == swapped and swapped in sheet.owned and maul not in sheet.owned, "replace_item swaps owned and worn")
+	_check(sheet.weapons[0] == swapped and swapped in sheet.owned and maul not in sheet.owned, "replace_item swaps owned and worn")
 	# The account.
 	var chest := AccountChest.new()
 	chest.gold = 321
@@ -492,7 +484,7 @@ func _test_gem_summary() -> void:
 	_check(GearGems.worn_summary(p).is_empty(), "a fighter without gems shows none")
 	p.weapon = a
 	var lines := GearGems.worn_summary(p)
-	_check(lines.size() == 1 and lines[0].begins_with("Set 1: "), "a weapon's gems show under its set: %s" % ", ".join(lines))
+	_check(lines.size() == 1 and lines[0].begins_with("Weapons: "), "a weapon's gems show under Weapons: %s" % ", ".join(lines))
 	_check(TrainingMenuScript.gems_text(p) != "None" and TrainingMenuScript.gems_text(load("res://data/fighters/player.tres")) == "None", "the Character tab's Gems line")
 
 

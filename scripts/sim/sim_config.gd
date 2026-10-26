@@ -28,8 +28,6 @@ extends Resource
 @export var status_rank_cut_percent := 30
 ## The weapon of any fighter with no weapon equipped.
 @export var default_weapon: WeaponData
-## Switching between the 2 weapon sets (RT + LT): an Action like any other.
-@export var weapon_swap: ActionData
 ## The Normal's cone (combat rework stage 2): a melee Normal or Unique also
 ## hits everything inside a cone in front of the attacker, on top of its box.
 ## The cone's half angle as a tangent in percent (100 = 45 degrees, 58 = 30).
@@ -53,6 +51,9 @@ extends Resource
 ## The bar waits this many frames after a hit, then drains this much a second.
 @export var poise_drain_delay_frames := 60
 @export var poise_drain_per_second := 60
+## A blocked hit costs the blocker this percent of its damage in Stamina
+## (before a Shield's cut). Parries cost nothing; at 0 Stamina the block drops.
+@export var block_hit_stamina_percent := 60
 ## Stamina cost of attacks after the first in a gatling chain, in percent.
 @export var gatling_stamina_percent := 120
 ## Damage taken is multiplied by scale / (scale + total defense): with a

@@ -15,6 +15,12 @@ extends Resource
 @export var spirit := 0
 
 
+## The largest weight, in hundredths of a percent: the tier's strength of an
+## off hand's effect (docs/design/combat-rework.md).
+func top_weight() -> int:
+	return maxi(maxi(maxi(strength, dexterity), maxi(endurance, intelligence)), maxi(precision, spirit))
+
+
 ## The wielder's points (before diminishing returns) in the stats this
 ## scaling uses: how much a hand counts when two are combined (see
 ## StatRules.combine_hands).
