@@ -50,7 +50,7 @@ Then wait for the user's OK as the category skill says (new frame data always wa
 
 ## 5. Build and record
 - Build it with the category skill (create-special, create-super or create-ultimate), steps and tests included.
-- Once it's in a preset or the Training Room catalog, run `python3 tools/skill_chart.py` to add its row to [skill-charts.md](../../../docs/content/skill-charts.md); run it again whenever its numbers change.
+- Once it's in a preset or the Training Room catalog, run `python3 tools/skill_chart.py` to add its row to [skill-charts.md](../../../docs/content/skill-charts.md); run it again whenever its numbers change. Then run `python3 tools/skill_purposes.py` and check the Skill's purpose is the one you meant ([skill-purposes](../../../docs/design/skill-purposes.md)); say the purpose in the proposal.
 - The PR lists the chart values with the frame data.
 
 ## Charting existing Skills
