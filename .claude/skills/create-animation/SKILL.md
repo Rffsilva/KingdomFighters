@@ -51,7 +51,7 @@ Idle, walking and the guard are most of what the player sees, so they matter mor
 
 | Tool | Rest hold (what players expect) |
 |---|---|
-| Staff, sceptre, crozier | **Upright**: planted or at a slight forward lean, held a hand's width from the top (staff) or at the lower third (sceptre); the head is above the shoulder. One hand on the shaft, the other free or on the staff; attacks and casts tip it forward from there. Never level, never pointing at the camera. |
+| Staff, sceptre, crozier | **Upright, hand at chest to shoulder height, head of the staff at or above head height**: planted or at a slight forward lean, held a hand's width from the top (staff) or at the lower third (sceptre); the head is above the shoulder. One hand on the shaft, the other free or on the staff; attacks and casts tip it forward from there. Never level, never pointing at the camera. |
 | Wand, catalyst, seal | One hand at the hip or chest, the tip up and slightly forward; a catalyst resting in the open palm. |
 | Spear, halberd, polearm | Shaft upright against the shoulder or leaning forward at about 60° (point up and ahead), butt low behind the rear hand; couched level only when thrusting. |
 | Greatsword, spellblade, greataxe, maul, greatmaul | Resting on the shoulder (blade up behind the head) or point down in front; level only mid-swing. |
@@ -62,6 +62,8 @@ Idle, walking and the guard are most of what the player sees, so they matter mor
 | Tome, scroll, seal | At the chest or hip, open face to the front (already built: `books` `guard`). |
 | Whip, flail | Coiled or hanging from the hand; the chain hangs by gravity (already built). |
 | Shield | On the forearm, held across the body, face outward. |
+
+**Ricardo's direction (2026-10-26): idle holds are raised, closer to the head.** Not at the hip: the hand is at **chest to shoulder height** and the weapon's business end is up **near head height or above it**. A staff is the model case (a mage with a staff: the hand at chest height, the shaft near vertical with a slight forward lean, the head of the staff at or above the head, the butt behind or just off the ground); a hiking staff reaches at least the shoulder and the planted tip gives a 90° elbow, so the hand sits around the chest. Online references for a mage's idle and walk were thin (sprite packs with an idle and an 8-way walk, such as the Fab "Simple Mage-Staff Animation", OpenGameArt's wizard sheets, itch.io "Perspective 45 Mage"); the useful note is that **the staff must stay lined up with the hand in every frame** (a gap between hand and shaft when the arm is down reads as floating). In a walk, the staff stays upright and bobs a little with the stride, the free arm swings.
 
 To change a rest hold, add **data** next to the weapon's family (a `rest` aim per family or per weapon class in `rig.tres`, like the books' `guard`, used in the FREE and walking states and blended into the first windup), not a one-off in the painter; the idle stays 8-direction, a pure function of facing, and the same on every client. A hold that depends on the grip (two-handed: the off hand follows the shaft through `_grip_shaft`) must be checked at all eight facings.
 
