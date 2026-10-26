@@ -77,7 +77,7 @@ Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks
 |---|---|---|
 | Strength | Barbarian | Colossal Weapons, Hammers, Shields |
 | Intelligence | Wizard | Staves, Wands, Catalysts |
-| Precision | Ranger | Crossbows, Throwing Weapons, Bows |
+| Precision | Ranger | Bucklers (off hand), Throwing Weapons, Bows |
 | Spirit | Cleric | Sceptres, Seals, Ceremonial Whips |
 | Strength / Precision | Gladiator | Axes, Halberds |
 | Strength / Spirit | Crusader | Flails, Morning Stars |
@@ -171,7 +171,7 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 - **Move set**: **every attack is magic, slow to attack.** Built: light Focus Pulse (a short bolt), medium Arcane Burst (all around), heavy Mana Lance. LT the **magic parry** (decided 2026-10-21, see [combat.md](../combat.md#defense-parry-and-block-lt)).
 
 ### Precision (Ranger)
-**Crossbows**
+**Crossbows** _(removed 2026-10-26, combat rework stage 4: the Ranger's off hand is now a Buckler, see combat-rework.md; the text below is history)_
 - **Types**: Ranged. **One-handed**. **Base damage**: 15.
 - **Move set**: **fast and linear, no reload. Light a fast short-range melee swipe, medium a fast shot, heavy a heavy shot**, each firing a single bolt. **Proposed**: LT a parry; bolts don't pierce.
 - **Built**: Wasp Hand Crossbow (2026-10-15, the Ranger preset; builds the move set: Stock Swipe, Snap Bolt, Heavy Bolt, Crossbow Parry in `data/weapons/wasp_crossbow/`).

@@ -256,7 +256,7 @@ The user narrowed the family to knives, chakrams, shurikens and kunai; each kind
 | Kunai Throw (LB) | 10 / 2 / 13 | 14 | 95% | 22 / 7 | 900 px/s, 330 px, radius 6; melee 135 | Push 10 |
 | Chain Kunai (RT) | 16 / 2 / 22 | 20 | 135% | 32 / 12 | 800 px/s, 360 px, radius 8; melee 180 | **Pulls the target 40 px in** |
 
-### Wasp Hand Crossbow (Ranged, one-handed): the Crossbows' move set
+### Wasp Hand Crossbow (_removed 2026-10-26_: now the Wasp Buckler, an off hand that only blocks; history below)
 The Ranger preset's off hand and the first Crossbow: it builds the family's move set (`data/weapons/wasp_crossbow/`). A small hand crossbow, fast and linear, **no reload**: a stock swipe up close, then a bolt per shot (bolts don't pierce). Frame data **Proposed** (2026-10-15).
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |

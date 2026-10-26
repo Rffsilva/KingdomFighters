@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "A combo is several attacks in a row. The simplest is a chain (also called a gatling): press the light attack again just as the first hit connects, and it turns into the medium, then the heavy.\nA chain only continues when your hit connects (it hits or is blocked), not when it misses."
-instruction = "Press {normal} 3 times in a row as each hit connects, to chain light, medium and heavy."
+intro = "A combo is several attacks in a row. The simplest is the Normal chain: press the Normal again just as the first hit connects, and it continues into the second hit, then the third.\nA chain only continues when your hit connects (it hits or is blocked), not when it misses."
+instruction = "Press {normal} 3 times in a row as each hit connects, to chain the three hits."
 goal = 1
 roles = Array[StringName]([&"heavy"])
 min_combo = 2
@@ -16,7 +16,7 @@ demo = Array[String](["10 light", "16 light", "26 light"])
 
 [resource]
 script = ExtResource("1")
-title = "Gatling combo"
+title = "Normal chain"
 chapter = "Combos"
 level = 0
 player = ExtResource("3")

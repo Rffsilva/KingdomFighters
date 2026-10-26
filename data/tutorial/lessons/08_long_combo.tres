@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Chains and links join into longer combos, and the longer the combo, the more damage: chain to the heavy, link a light, then chain again."
-instruction = "Land 6 hits in one combo: press {normal} 3 times (light, medium, heavy), then wait for the heavy to end and press {normal} 3 more times."
+intro = "Chains and links join into longer combos, and the longer the combo, the more damage: chain the three Normal hits, link a Normal, then chain again."
+instruction = "Land 6 hits in one combo: press {normal} 3 times (the whole chain), then wait for the last hit to end and press {normal} 3 more times."
 goal = 1
 min_combo = 4
 demo = Array[String](["10 light", "16 light", "26 light", "86 light", "96 light", "112 light"])
