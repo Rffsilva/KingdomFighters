@@ -30,6 +30,14 @@ extends Resource
 @export var default_weapon: WeaponData
 ## Switching between the 2 weapon sets (RT + LT): an Action like any other.
 @export var weapon_swap: ActionData
+## The Normal's cone (combat rework stage 2): a melee Normal or Unique also
+## hits everything inside a cone in front of the attacker, on top of its box.
+## The cone's half angle as a tangent in percent (100 = 45 degrees, 58 = 30).
+## An action's own `cone_percent` wins over this.
+@export var normal_cone_percent := 100
+## A Normal pressed again this many frames into the recovery of a hit that
+## connected still continues the chain.
+@export var chain_window_frames := 8
 ## Stamina cost of attacks after the first in a gatling chain, in percent.
 @export var gatling_stamina_percent := 120
 ## Damage taken is multiplied by scale / (scale + total defense): with a

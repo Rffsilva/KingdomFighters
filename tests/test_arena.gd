@@ -52,8 +52,10 @@ func _run() -> void:
 	# The rival goes down twice: the duel is won.
 	var xp_before: int = arena.character.xp
 	for round in 2:
-		arena.sim.hazard_hit(1, 10000000)
 		for k in arena.END_DELAY + 5:
+			# Keep at it: the rival may be invulnerable (a Skill's start) on a tick.
+			if arena.sim.fighters[1].health() > 0:
+				arena.sim.hazard_hit(1, 10000000)
 			arena._physics_process(1.0 / 60.0)
 	_check(arena.wins[0] == 2 and arena.outcome == "won", "two round wins take the duel")
 	var want := XpRules.kill_xp(arena.XP_CONFIG, XpRules.kill_pool(arena.XP_CONFIG, &"fighter", 10), 10, 5, 1, 0)
