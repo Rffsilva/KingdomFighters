@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/game/archetype_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_armor"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_crossbow/poacher_crossbow.tres" id="2_wasp_crossbow"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/poacher_buckler.tres" id="2_wasp_buckler"]
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/poacher_knives.tres" id="3_kestrel_knives"]
 [ext_resource type="Resource" path="res://data/armor/poacher/poacher_helm.tres" id="4_light_helm"]
 [ext_resource type="Resource" path="res://data/armor/poacher/poacher_gloves.tres" id="5_light_gloves"]
@@ -16,5 +16,5 @@ id = &"ranger"
 display_name = "Ranger"
 description = "Precision. Fights on the move: Delayed damage stagger the damage taken, and hitting back cancels it."
 starting_stats = Array[int]([0, 0, 6, 0, 0, 0, 0])
-weapons = Array[ExtResource("1_weapon")]([ExtResource("2_wasp_crossbow"), ExtResource("3_kestrel_knives"), null, null])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("3_kestrel_knives"), ExtResource("2_wasp_buckler")])
 armor = Array[ExtResource("1_armor")]([ExtResource("4_light_helm"), ExtResource("5_light_gloves"), ExtResource("6_light_chest"), ExtResource("7_light_pants")])

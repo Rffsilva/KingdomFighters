@@ -149,7 +149,7 @@ func _test_weapon_ladder() -> void:
 		for t in range(2, 5):
 			var w := _tier_of(two, t)
 			var below := _tier_of(two, t - 1)
-			if w == null or below == null:
+			if w == null or below == null or w.is_off_hand():
 				continue
 			var at: int = w.requirement
 			var gain := _attacks_damage(w, at) * 1000 / _attacks_damage(below, at)

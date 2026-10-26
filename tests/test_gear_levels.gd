@@ -134,8 +134,6 @@ func _sim(main: WeaponData, off: WeaponData = null, armor: ArmorData = null) -> 
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
 	player.off_hand = off
-	player.weapon_2 = null
-	player.off_hand_2 = null
 	player.chest = armor
 	var dummy: FighterStats = DUMMY.duplicate()
 	var sim := CombatSim.new(CONFIG, 1)

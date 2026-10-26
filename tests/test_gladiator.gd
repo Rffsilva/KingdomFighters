@@ -124,8 +124,6 @@ func _sim(main: WeaponData, off: WeaponData = null, gap := 20, skill: ActionData
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
 	player.off_hand = off
-	player.weapon_2 = null
-	player.off_hand_2 = null
 	for key in stats:
 		player.set(key, stats[key])
 	if skill:
@@ -183,15 +181,15 @@ func test_gladiator_preset_is_a_level_30_build() -> void:
 	_check(p.display_name == "Gladiator" and p.level == 30, "a level 30 Gladiator")
 	_check(p.stat_points_spent() == 180, "180 stat points (%d)" % p.stat_points_spent())
 	_check(p.strength >= p.precision and p.strength - p.precision <= 12, "Strength and Precision roughly balanced")
-	_check(p.weapon == HALBERD and p.off_hand == null and p.weapon_2 == AXE and p.off_hand_2 == AXE,
+	_check(p.weapon == HALBERD and p.off_hand == null,
 		"set 1 the Colosseum Halberd, set 2 two Bloodsand Axes")
 	_check(CATALOG.presets.has(p), "in the Presets tab")
 	_check(p.helm == ARMOR[0] and p.gloves == ARMOR[1] and p.chest == ARMOR[2] and p.pants == ARMOR[3],
 		"wears the arena set")
 	for piece in p.armor():
 		_check(p.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
-	for set in 2:
-		for a in p.specials_of(set) + p.supers_of(set) + [p.ultimate_of(set)]:
+	for set in 1:
+		for a in p.specials_of() + p.supers_of() + [p.ultimate_of()]:
 			_check(a.requirements_met(p), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(p.equip_weight() <= rules.carry_capacity(p), "carries its gear (%d / %d)"
@@ -203,13 +201,10 @@ func test_gladiator_sets_use_their_skills() -> void:
 	_check(p.specials == [REAPING_HOOK, CRIMSON_GASH, CROWDS_ROAR]
 		and _names(p.supers) == ["Impaler", "Earthsplitter"] and p.ultimate == POLLICE_VERSO,
 		"set 1: the halberdier executioner")
-	_check(_names(p.specials_2) == ["Hurled Hatchet", "Cyclone Slash", "Lunge"] and p.supers_2 == [WHIRLWIND, AXE_STORM]
-		and p.ultimate_2 == EXECUTION, "set 2: the arena showman")
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(p, Vector2i(0, 0), 0)
 	var f := sim.fighters[0]
-	for set in 2:
-		f.weapon_set = set
+	for set in 1:
 		for a in f.specials() + f.supers() + [f.ultimate()]:
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
 

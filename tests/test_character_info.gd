@@ -14,12 +14,9 @@ func _init() -> void:
 	sim.add_fighter(GLADIATOR.duplicate(), Vector2i(0, 0), 0)
 	var f := sim.fighters[0]
 	var text := CharacterInfo.text(sim, f)
-	_check(text.contains("Weapon set 1  (in hand)"), "set 1 is in hand: %s" % text)
-	_check(text.contains("Weapon set 2:"), "set 2 is listed")
+	_check(text.contains("Weapons: Colosseum Halberd"), "the weapons are listed: %s" % text)
 	_check(text.contains("Armor %d" % f.stats.total_defense(sim.rules)), "Armor is listed")
 	_check(text.contains("Health %d" % f.max_health()), "the maximums are listed")
-	f.weapon_set = 1
-	_check(CharacterInfo.text(sim, f).contains("Weapon set 2  (in hand)"), "switching moves the mark")
 	if _failures.is_empty():
 		print("test_character_info: all passed")
 		quit(0)

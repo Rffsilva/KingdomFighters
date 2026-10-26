@@ -252,9 +252,6 @@ attack_motions = {
 &"kestrel_knives_light": "knife_throw",
 &"kestrel_knives_medium": "knife_fan",
 &"kestrel_knives_heavy": "knife_hurl",
-&"wasp_crossbow_light": "crossbow_bash",
-&"wasp_crossbow_medium": "crossbow_shot",
-&"wasp_crossbow_heavy": "crossbow_heavy",
 &"snap_shot": "crossbow_shot",
 &"heartseeker": "bow_power",
 &"arrow_rain": "bow_sky",
@@ -947,8 +944,7 @@ rest_hold_of = {
 &"ironleaf_shuriken": "dagger",
 &"moonring_chakram": "dagger",
 &"wand": "wand",
-&"catalyst": "wand",
-&"wasp_crossbow": "chest"
+&"catalyst": "wand"
 }
 grip_behind = {
 &"staff": 0.3,

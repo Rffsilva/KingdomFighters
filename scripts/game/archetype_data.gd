@@ -12,9 +12,8 @@ extends Resource
 ## Level 1's stat points, in CharacterSheet.STAT_KEYS order: 6 in a pure
 ## archetype's stat, 3 in each of a hybrid's two.
 @export var starting_stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
-## Starting weapons: set 1 main and off hand, set 2 main and off hand (null =
-## empty).
-@export var weapons: Array[WeaponData] = [null, null, null, null]
+## Starting weapons: main hand and off hand (null = empty).
+@export var weapons: Array[WeaponData] = [null, null]
 ## Starting armor by ArmorData.Slot (helm, gloves, chest, pants). Until each
 ## archetype has its tier 1 set, the Light tier of its armor type stands in.
 @export var armor: Array[ArmorData] = [null, null, null, null]

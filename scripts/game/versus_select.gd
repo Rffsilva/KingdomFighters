@@ -151,10 +151,6 @@ func _command(c: int, action: String) -> void:
 				setup.place(c, VersusSetup.NO_SIDE)
 	else:
 		match action:
-			"ui_left":
-				setup.choose_start_set(c, 0)
-			"ui_right":
-				setup.choose_start_set(c, 1)
 			"prev_controls":
 				setup.cycle_controls(c, -1)
 			"next_controls":
@@ -295,13 +291,6 @@ func _side_column(side: int) -> Control:
 		status_row.add_child(controls)
 	column.add_child(status_row)
 
-	var start := _button("Starts with:  < %s >" % weapon_set_name(presets[setup.pick[side]], setup.start_set[side]), func():
-		setup.start_set[side] = 1 - setup.start_set[side]
-		_rebuild())
-	start.custom_minimum_size = Vector2(0, 38)
-	start.disabled = setup.locked[side]
-	column.add_child(start)
-
 	# Five columns, so every archetype's preset fits on screen.
 	var grid := GridContainer.new()
 	grid.columns = 5
@@ -330,13 +319,13 @@ func _side_column(side: int) -> Control:
 	return box
 
 
-## "Set 1: Wand + Catalyst".
-static func weapon_set_name(p: FighterStats, weapon_set: int) -> String:
+## "Wand + Catalyst".
+static func loadout_name(p: FighterStats) -> String:
 	var hands := PackedStringArray()
-	for w in [p.main_hand(weapon_set), p.off_hand_of(weapon_set)]:
+	for w in [p.main_hand(), p.off_hand]:
 		if w:
 			hands.append(w.display_name)
-	return "Set %d: %s" % [weapon_set + 1, " + ".join(hands) if not hands.is_empty() else "Fists"]
+	return " + ".join(hands) if not hands.is_empty() else "Fists"
 
 
 func _centered(text: String, size: int) -> Label:

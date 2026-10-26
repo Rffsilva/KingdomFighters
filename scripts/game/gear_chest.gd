@@ -3,7 +3,7 @@ extends Control
 ## the courtyard with two tabs. The Armory is the account's one normal chest,
 ## shared by all its characters: what the end chests drop lands in it, and
 ## anything in it can be worn from here, the piece it replaces going back in.
-## Equipment: the 4 hands of both weapon sets and the 4 armor slots; picking
+## Equipment: the main hand, the off hand and the 4 armor slots; picking
 ## a slot lists what the character wears and the Armory's pieces that it can
 ## take (a character made with an archetype starts with only its starting
 ## gear: the Armory is empty; one made before archetypes gets everything),
@@ -11,8 +11,8 @@ extends Control
 ## 2026-10-25 with the gear tiers; a character made before archetypes has
 ## none). Armor is also limited by weight: what's worn can't weigh
 ## more than the character's carry capacity (weapons don't count). Skills:
-## each weapon set's 6 Skill slots (3 Specials, 2 Supers, an Ultimate);
-## picking a slot lists every learned Skill of its kind, those the set's
+## the 6 Skill slots (3 Specials, 2 Supers, an Ultimate);
+## picking a slot lists every learned Skill of its kind, those the
 ## weapons can't use (or whose requirements aren't met yet) shown but
 ## locked. Every change is saved at once.
 ## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, Start
@@ -36,9 +36,8 @@ enum Tab { EQUIPMENT, SKILLS }
 const TAB_NAMES := ["Equipment", "Skills"]
 ## The Equipment tab's slots: the weapon hands (CharacterSheet.weapons),
 ## then the armor slots (ArmorData.Slot).
-const EQUIPMENT_SLOTS := ["Set 1 main hand", "Set 1 off hand", "Set 2 main hand", "Set 2 off hand",
-	"Helm", "Gloves", "Chest", "Pants"]
-const HANDS := 4
+const EQUIPMENT_SLOTS := ["Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
+const HANDS := 2
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
 const PANEL_SIZE := Vector2(1200, 670)
 ## Equipment tab: the side of a tile, the tiles in a row of choices.
@@ -48,7 +47,7 @@ const CHOICE_COLUMNS := 8
 const SKILL_TILE := 68
 const StarChart := preload("res://scripts/game/star_chart.gd")
 ## The small names under the slot tiles.
-const SLOT_CAPTIONS := ["Main hand", "Off hand", "Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
+const SLOT_CAPTIONS := ["Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
 
 var roster: CharacterRoster
 var slot := 0
@@ -63,8 +62,8 @@ var account_path := ""
 var _armory_items := {}
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 var tab := Tab.EQUIPMENT
-## The slot picked in the current tab: 0 to 7 in Equipment, 0 to 11 in
-## Skills (set 2 from CharacterSheet.SET_SIZE).
+## The slot picked in the current tab: 0 to 5 in Equipment, 0 to 5 in
+## Skills (CharacterSheet.SET_SIZE).
 var picked := 0
 var _title: Label
 var _tabs: Array[Button] = []
@@ -241,7 +240,7 @@ func _refresh(focus_slots: bool) -> void:
 	else:
 		slot_buttons = _skill_slots(p)
 		first_choice = _skill_list(p)
-		_info.text = "Each weapon set equips 3 Specials, 2 Supers and an Ultimate. A Skill can be in both sets; an empty set 2 slot uses set 1's Skill."
+		_info.text = "You equip 3 Specials, 2 Supers and an Ultimate (the first 2 Specials and the first Super are used in a fight for now)."
 	_slot_buttons = slot_buttons
 	if focus_slots or first_choice == null:
 		slot_buttons[mini(picked, slot_buttons.size() - 1)].grab_focus()
@@ -249,15 +248,14 @@ func _refresh(focus_slots: bool) -> void:
 		first_choice.grab_focus()
 
 
-## The Equipment tab's slots as tiles showing what is worn: the 2 weapon sets'
-## hands, then the 4 armor slots. Returns them in slot order.
+## The Equipment tab's slots as tiles showing what is worn: the 2 hands, then
+## the 4 armor slots. Returns them in slot order.
 func _equipment_slots() -> Array[Button]:
 	var tiles: Array[Button] = []
-	for set in 2:
-		_caption(_slots, "Weapon set %d" % (set + 1))
-		var row := _tile_row()
-		for hand in 2:
-			tiles.append(_slot_tile(row, set * 2 + hand))
+	_caption(_slots, "Hands")
+	var hands_row := _tile_row()
+	for hand in HANDS:
+		tiles.append(_slot_tile(hands_row, hand))
 	_caption(_slots, "Armor")
 	var armor_row := _tile_row()
 	for k in range(HANDS, EQUIPMENT_SLOTS.size()):
@@ -287,7 +285,7 @@ func _slot_tile(parent: Control, k: int) -> ItemTile:
 	column.add_theme_constant_override("separation", 2)
 	parent.add_child(column)
 	var item = _equipped_item(k)
-	var tile := ItemTile.of(item, k, _equipped_name(k), SLOT_TILE)
+	var tile := ItemTile.of(item, _silhouette(k), _equipped_name(k), SLOT_TILE)
 	column.add_child(tile)
 	tile.icon_view.selected = k == picked
 	var caption := Label.new()
@@ -304,40 +302,44 @@ func _slot_tile(parent: Control, k: int) -> ItemTile:
 	return tile
 
 
+## The empty slot silhouette ItemIcons.slot_texture draws for slot `k`: the
+## art keeps room for four hands before the armor.
+static func _silhouette(k: int) -> int:
+	return k if k < HANDS else k + (4 - HANDS)
+
+
 func _equipped_item(k: int):
 	if k < HANDS:
-		return null if k % 2 == 1 and _two_handed_main(k) else sheet.weapons[k]
+		return null if k == 1 and _two_handed_main() else sheet.weapons[k]
 	return sheet.armor[k - HANDS]
 
 
-## The Skills tab's slots as tiles: each weapon set's 3 Specials, 2 Supers and
-## Ultimate. Returns them in slot order.
+## The Skills tab's slots as tiles: the 3 Specials, 2 Supers and Ultimate.
+## Returns them in slot order.
 func _skill_slots(p: FighterStats) -> Array[Button]:
 	var tiles: Array[Button] = []
-	for set in 2:
-		_caption(_slots, VersusSelectScript.weapon_set_name(p, set))
-		var row := _tile_row()
-		for i in CharacterSheet.SET_SIZE:
-			var k := set * CharacterSheet.SET_SIZE + i
-			var a: ActionData = sheet.set_skills[k]
-			var column := VBoxContainer.new()
-			column.add_theme_constant_override("separation", 2)
-			row.add_child(column)
-			var tile := ItemTile.of_skill(a, a.display_name if a else "Empty", SKILL_TILE)
-			tile.icon_view.selected = k == picked
-			column.add_child(tile)
-			var caption := Label.new()
-			caption.text = Screen.SKILL_SLOT_NAMES[i]
-			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			caption.add_theme_font_size_override("font_size", 12)
-			column.add_child(caption)
-			tile.pressed.connect(func(): _pick_slot(k))
-			# Moving the focus onto a slot shows its choices.
-			tile.focus_entered.connect(func():
-				if picked != k:
-					picked = k
-					_refresh(true))
-			tiles.append(tile)
+	_caption(_slots, VersusSelectScript.loadout_name(p))
+	var row := _tile_row()
+	for k in CharacterSheet.SET_SIZE:
+		var a: ActionData = sheet.set_skills[k]
+		var column := VBoxContainer.new()
+		column.add_theme_constant_override("separation", 2)
+		row.add_child(column)
+		var tile := ItemTile.of_skill(a, a.display_name if a else "Empty", SKILL_TILE)
+		tile.icon_view.selected = k == picked
+		column.add_child(tile)
+		var caption := Label.new()
+		caption.text = Screen.SKILL_SLOT_NAMES[k]
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.add_theme_font_size_override("font_size", 12)
+		column.add_child(caption)
+		tile.pressed.connect(func(): _pick_slot(k))
+		# Moving the focus onto a slot shows its choices.
+		tile.focus_entered.connect(func():
+			if picked != k:
+				picked = k
+				_refresh(true))
+		tiles.append(tile)
 	return tiles
 
 
@@ -348,7 +350,7 @@ func _pick_slot(k: int) -> void:
 
 func _equipped_name(k: int) -> String:
 	if k < HANDS:
-		if k % 2 == 1 and _two_handed_main(k):
+		if k == 1 and _two_handed_main():
 			return "(two-handed main hand)"
 		var w: WeaponData = sheet.weapons[k]
 		return w.display_name + gem_suffix(w) if w else "Empty"
@@ -356,19 +358,20 @@ func _equipped_name(k: int) -> String:
 	return piece.display_name + gem_suffix(piece) if piece else "None"
 
 
-func _two_handed_main(hand: int) -> bool:
-	var main: WeaponData = sheet.weapons[hand - hand % 2]
+func _two_handed_main() -> bool:
+	var main: WeaponData = sheet.weapons[0]
 	return main != null and main.two_handed
 
 
-## The weapons (for any hand: see equip) or the armor pieces of a slot that
+## The weapons (an off hand item for the off hand, any other for the main
+## hand) or the armor pieces of a slot that
 ## `c` wears or the Armory holds (`armory`: wearable copies; every piece in the
 ## catalog without `c`, or for a character made before archetypes); null first
 ## (empty).
 static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Array:
 	var all: Array = [null]
 	if k < HANDS:
-		all.append_array(CATALOG.weapons)
+		all.append_array(CATALOG.weapons.filter(func(w: WeaponData): return w.is_off_hand() == (k == 1)))
 	else:
 		all = Screen.armor_choices(k - HANDS)
 	if c == null or not c.owns_gear():
@@ -377,7 +380,7 @@ static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Arr
 	for item in c.owned + armory:
 		if item in out:
 			continue
-		if (k < HANDS and item is WeaponData) or (k >= HANDS and item is ArmorData and item.slot == k - HANDS):
+		if (k < HANDS and item is WeaponData and item.is_off_hand() == (k == 1)) or (k >= HANDS and item is ArmorData and item.slot == k - HANDS):
 			out.append(item)
 	return out
 
@@ -430,8 +433,8 @@ func _equipment_list(p: FighterStats) -> Button:
 	_list_title.text = EQUIPMENT_SLOTS[k]
 	if sheet.owns_gear():
 		_small("The Armory holds %d pieces, shared by all your characters. Pick one to wear it: what it replaces goes back in." % account.pieces.size())
-	if k < HANDS and k % 2 == 1 and _two_handed_main(k):
-		_small("The main hand holds a two-handed weapon. A weapon picked here replaces it.")
+	if k == 1 and _two_handed_main():
+		_small("The main hand holds a two-handed weapon. An off hand picked here replaces it.")
 	_jewel_row()
 	var grid := _choice_grid()
 	var first: Button = null
@@ -440,7 +443,7 @@ func _equipment_list(p: FighterStats) -> Button:
 		var heavy := k >= HANDS and item != null and not fits(item, k - HANDS)
 		var locked := not meets(item)
 		var detail := _choice_text(k, item, heavy, locked)
-		var tile := ItemTile.of(item, k, item.display_name if item else "Empty", CHOICE_TILE)
+		var tile := ItemTile.of(item, _silhouette(k), item.display_name if item else "Empty", CHOICE_TILE)
 		tile.icon_view.set_flags(locked, heavy, item != null and item == current)
 		tile.pressed.connect(func(): equip(k, item))
 		tile.focus_entered.connect(func(): _show_detail(detail))
@@ -500,22 +503,18 @@ func _choice_text(k: int, item, heavy: bool, locked: bool) -> String:
 
 
 ## The weapon's base damage, scaling and the damage this character deals with
-## it in slot `k`, next to the weapon in the set's other hand (WeaponReadout).
-func _damage_text(k: int, w: WeaponData) -> String:
+## it (an off hand: what its scaling does for the block) (WeaponReadout).
+func _damage_text(_k: int, w: WeaponData) -> String:
 	if w == null:
 		return ""
-	var main := k - k % 2
-	var partner: WeaponData = sheet.weapons[k ^ 1]
-	if k % 2 == 1 and sheet.weapons[main] != null and sheet.weapons[main].two_handed:
-		partner = null
-	return "\n" + WeaponReadout.text(w, sheet.fighter_stats(), rules, partner)
+	return "\n" + WeaponReadout.text(w, sheet.fighter_stats(), rules)
 
 
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
 	return "%s%s\n%s%s%s, weight %d" % [w.display_name, gem_suffix(w), Screen._tier_text(w.tier, w.requirement_text()), w.types_text(),
-		", two-handed: takes both hands" if w.two_handed else ", shield: goes in the off hand" if w.is_shield else "",
+		", two-handed: takes both hands" if w.two_handed else ", off hand: gives the block" if w.is_off_hand() else "",
 		w.weight]
 
 
@@ -542,9 +541,9 @@ static func gem_suffix(item) -> String:
 ## Puts `item` in equipment slot `k` (a hand or an armor slot) and saves.
 ## Gear whose requirements aren't met, and armor that would be too heavy,
 ## isn't put on.
-## Any weapon goes in any hand: a two-handed one takes the set's main hand
-## and empties its off hand, a shield goes in the off hand, and a one-handed
-## weapon picked for the off hand next to a two-handed one replaces it.
+## An off hand item (Shield, Seal, Catalyst, Buckler) goes in the off hand and
+## any other weapon in the main hand; a two-handed one empties the off hand,
+## and an off hand picked next to a two-handed weapon replaces it.
 func equip(k: int, item) -> bool:
 	if not meets(item):
 		return false
@@ -558,17 +557,17 @@ func equip(k: int, item) -> bool:
 	if from_armory != null:
 		sheet.owned.append(item)
 	if k < HANDS:
-		var main := k - k % 2
 		var w: WeaponData = item
+		if w and w.is_off_hand() != (k == 1):
+			# The wrong hand: an off hand item goes in the off hand, the rest in the main hand.
+			k = 1 if w.is_off_hand() else 0
 		if w and w.two_handed:
-			sheet.weapons[main] = w
-			sheet.weapons[main + 1] = null
-		elif w and w.is_shield:
-			sheet.weapons[main + 1] = w
+			sheet.weapons[0] = w
+			sheet.weapons[1] = null
 		else:
 			sheet.weapons[k] = w
-			if w and k == main + 1 and _two_handed_main(k):
-				sheet.weapons[main] = null
+			if w and k == 1 and _two_handed_main():
+				sheet.weapons[0] = null
 	else:
 		sheet.armor[k - HANDS] = item
 	# What the character no longer wears goes back to the Armory, which must
@@ -609,14 +608,12 @@ func _equipment_info(p: FighterStats) -> String:
 		p.glancing_percent(rules), rules.max_health(p), Screen._milli_text(p.health_regen_milli(rules))]
 
 
-## The learned Skills of the picked slot's kind; those the set can't use
+## The learned Skills of the picked slot's kind; those the weapons can't use
 ## are shown, locked, with why.
 func _skill_list(p: FighterStats) -> Button:
-	var set := picked / CharacterSheet.SET_SIZE
-	var i := picked % CharacterSheet.SET_SIZE
+	var i := picked
 	var kind: CharacterSheet.Kind = CharacterSheet.SET_KINDS[i]
-	_list_title.text = "Set %d %s: your %ss" % [set + 1, Screen.SKILL_SLOT_NAMES[i],
-		CharacterSheet.KIND_NAMES[kind]]
+	_list_title.text = "%s: your %ss" % [Screen.SKILL_SLOT_NAMES[i], CharacterSheet.KIND_NAMES[kind]]
 	var current: ActionData = sheet.set_skills[picked]
 	var learned: Array[ActionData] = sheet.learned(kind)
 	if learned.is_empty():
@@ -635,7 +632,7 @@ func _skill_list(p: FighterStats) -> Button:
 		_caption(_list, "%s (%d)" % [ActionData.skill_class_name(c), groups[c].size()])
 		var grid := _choice_grid()
 		for a in groups[c]:
-			var why := locked_reason(a, set, p)
+			var why := locked_reason(a, p)
 			var tile := _skill_tile(grid, a, why, a == current, func(): put_skill(target, a))
 			if a == current:
 				first = tile
@@ -658,7 +655,7 @@ func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on
 ## needs and does, and why it can't be equipped.
 static func _skill_text(a: ActionData, why: String) -> String:
 	if a == null:
-		return "Empty\nNothing in this slot. An empty set 2 slot uses set 1's Skill."
+		return "Empty\nNothing in this slot."
 	var needs := a.requirements_text()
 	var kinds: Array = ["Special", "Super", "Ultimate"]
 	var text := "%s\n%s %s%s\n%s" % [a.display_name, ActionData.skill_class_name(a.required_class),
@@ -666,16 +663,15 @@ static func _skill_text(a: ActionData, why: String) -> String:
 	return text + ("\n" + why if why != "" else "")
 
 
-## Why Skill `a` can't go in weapon set `set`, or "": its requirements not
-## met yet, no weapon of its type in the set, or already in another slot.
-func locked_reason(a: ActionData, set: int, p: FighterStats) -> String:
+## Why Skill `a` can't be equipped, or "": its requirements not met yet, no
+## weapon of its type in hand, or already in another slot.
+func locked_reason(a: ActionData, p: FighterStats) -> String:
 	if not a.requirements_met(p):
 		return "Locked: needs %s" % a.requirements_text()
-	if not CharacterSheet.usable(a, CharacterSheet.hands(p, set)):
-		return "Needs a %s weapon in this set" % ActionData.skill_class_name(a.required_class)
+	if not CharacterSheet.usable(a, CharacterSheet.hands(p)):
+		return "Needs a %s weapon in hand" % ActionData.skill_class_name(a.required_class)
 	for k in CharacterSheet.SET_SIZE:
-		var index := set * CharacterSheet.SET_SIZE + k
-		if index != picked and sheet.set_skills[index] == a:
+		if k != picked and sheet.set_skills[k] == a:
 			return "In %s" % Screen.SKILL_SLOT_NAMES[k]
 	return ""
 

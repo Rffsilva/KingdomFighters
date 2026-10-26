@@ -58,8 +58,6 @@ func start_sound(a: ActionData) -> StringName:
 			return &"guard_raise"
 		ActionData.Kind.DODGE:
 			return &"dodge"
-		ActionData.Kind.WEAPON_SWAP:
-			return &"swap"
 	var type := LOOKS.damage_type(a.id)
 	if a.projectile:
 		return _projectile_sound(a, type)

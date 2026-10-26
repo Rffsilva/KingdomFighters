@@ -64,12 +64,11 @@ static func summary(items: Array) -> PackedStringArray:
 	return out
 
 
-## The gems a fighter wears, by where they work: armor (always) and each
-## weapon set's weapons (only while that set is in hand). Lines of
-## "Armor: ...", "Set 1: ..."; empty when no piece holds a gem.
+## The gems a fighter wears, by where they work: armor and the weapons.
+## Lines of "Armor: ...", "Weapons: ..."; empty when no piece holds a gem.
 static func worn_summary(p: FighterStats) -> PackedStringArray:
 	var out := PackedStringArray()
-	var groups := [["Armor", p.armor()], ["Set 1", [p.main_hand(0), p.off_hand_of(0)]], ["Set 2", [p.main_hand(1), p.off_hand_of(1)]]]
+	var groups := [["Armor", p.armor()], ["Weapons", [p.main_hand(), p.off_hand]]]
 	for group in groups:
 		var lines := summary(group[1])
 		if not lines.is_empty():

@@ -25,8 +25,6 @@ func _init() -> void:
 		player.intelligence = 25
 		player.weapon = main
 		player.off_hand = setup[1]
-		player.weapon_2 = null
-		player.off_hand_2 = null
 		var sim := CombatSim.new(CONFIG, 1)
 		sim.add_fighter(player, Vector2i(0, 0), 0)
 		sim.add_fighter(DUMMY.duplicate(), Vector2i(50, 0), 4)

@@ -323,24 +323,22 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 	for piece in p.armor():
 		worn.append(piece.display_name)
 	lines.append("Armor: %s" % (", ".join(worn) if not worn.is_empty() else "none"))
-	for set in 2:
-		var hands := PackedStringArray()
-		for w in [p.main_hand(set), p.off_hand_of(set)]:
-			if w:
-				hands.append(w.display_name)
-		lines.append("Set %d: %s.  Power %s" % [set + 1, " + ".join(hands) if not hands.is_empty() else "Fists",
-			_percent(_set_power(p, set, rules))])
-		lines.append("    Specials: %s" % _names(p.specials_of(set)))
-		lines.append("    Supers: %s.  Ultimate: %s" % [_names(p.supers_of(set)),
-			p.ultimate_of(set).display_name if p.ultimate_of(set) else "None"])
+	var hands := PackedStringArray()
+	for w in [p.main_hand(), p.off_hand]:
+		if w:
+			hands.append(w.display_name)
+	lines.append("%s.  Power %s" % [" + ".join(hands) if not hands.is_empty() else "Fists",
+		_percent(_set_power(p, rules))])
+	lines.append("    Specials: %s" % _names(p.specials_of()))
+	lines.append("    Super: %s.  Ultimate: %s" % [_names(p.supers_of()),
+		p.ultimate_of().display_name if p.ultimate_of() else "None"])
 	var gems := GearGems.worn_summary(p)
 	if not gems.is_empty():
 		lines.append("Gems: %s" % "   ".join(gems))
 	var spare := PackedStringArray()
 	var equipped: Array = []
-	for set in 2:
-		equipped.append_array(p.specials_of(set) + p.supers_of(set))
-		equipped.append(p.ultimate_of(set))
+	equipped.append_array(p.specials_of() + p.supers_of())
+	equipped.append(p.ultimate_of())
 	for a in p.learned_specials + p.learned_supers + p.learned_ultimates:
 		if a and not equipped.has(a):
 			spare.append(a.display_name)
@@ -349,10 +347,10 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 	return "\n".join(lines)
 
 
-## Power of weapon set `set` (hundredths of a percent): the scaling bonus of
-## its typed Skills (StatRules.power).
-static func _set_power(p: FighterStats, set: int, rules: StatRules) -> int:
-	return rules.power(p.held_weapons(set, TrainingRoom.CONFIG.default_weapon), p)
+## Power (hundredths of a percent): the scaling bonus of the attacking
+## weapons (StatRules.power).
+static func _set_power(p: FighterStats, rules: StatRules) -> int:
+	return rules.power(p.attack_weapons(TrainingRoom.CONFIG.default_weapon), p)
 
 
 ## Hundredths of a percent as "+73.37%".
@@ -360,10 +358,10 @@ static func _percent(hundredths: int) -> String:
 	return "+%d.%02d%%" % [hundredths / 100, hundredths % 100]
 
 
-## The Character tab's Power line, for both weapon sets of `p`.
+## The Character tab's Power line for `p`.
 static func power_text(p: FighterStats) -> String:
 	var rules: StatRules = TrainingRoom.CONFIG.stat_rules if TrainingRoom.CONFIG.stat_rules else StatRules.new()
-	return "Set 1 %s, set 2 %s" % [_percent(_set_power(p, 0, rules)), _percent(_set_power(p, 1, rules))]
+	return _percent(_set_power(p, rules))
 
 
 ## The gems on the worn gear, by where they work ("None" without any).
@@ -438,23 +436,19 @@ func _build_character_tab() -> Control:
 				room.loadout_stats[k] = STAT_VALUES[i]
 				room.reset())
 
-	# Main hand: any weapon but a shield. Off hand: a one-handed weapon or a
-	# shield (ignored next to a two-handed weapon).
+	# Main hand: any weapon but an off hand. Off hand: a Shield, Seal,
+	# Catalyst or Buckler (ignored next to a two-handed weapon).
 	var main_hand: Array = [null]
 	var off_hand: Array = [null]
 	for w in catalog.weapons:
-		if not w.is_shield:
-			main_hand.append(w)
-		if not w.two_handed:
+		if w.is_off_hand():
 			off_hand.append(w)
+		else:
+			main_hand.append(w)
 	_add_resource_choice(grid, "Main hand", main_hand, "Empty", room.loadout_weapon,
 		func(w): room.loadout_weapon = w)
 	_add_resource_choice(grid, "Off hand", off_hand, "Empty", room.loadout_off_hand,
 		func(w): room.loadout_off_hand = w)
-	_add_resource_choice(grid, "Set 2 main hand (RT + LT)", main_hand, "Empty", room.loadout_weapon_2,
-		func(w): room.loadout_weapon_2 = w)
-	_add_resource_choice(grid, "Set 2 off hand", off_hand, "Empty", room.loadout_off_hand_2,
-		func(w): room.loadout_off_hand_2 = w)
 
 	var slot_names := ["Helm", "Gloves", "Chest", "Pants"]
 	for slot in slot_names.size():
@@ -467,7 +461,7 @@ func _build_character_tab() -> Control:
 
 	var specials: Array = [null]
 	specials.append_array(catalog.specials)
-	var special_names := ["Special X", "Special B", "Special Y"]
+	var special_names := ["Special 1", "Special 2", "Special 3"]
 	for k in special_names.size():
 		_add_resource_choice(grid, special_names[k], specials, "None", room.loadout_specials[k],
 			func(a): room.loadout_specials[k] = a)
@@ -483,16 +477,6 @@ func _build_character_tab() -> Control:
 	_add_resource_choice(grid, "Ultimate", ultimates, "None", room.loadout_ultimate,
 		func(a): room.loadout_ultimate = a)
 
-	# Weapon set 2's Skills: an empty slot keeps set 1's Skill.
-	var same := "Same as set 1"
-	for k in special_names.size():
-		_add_resource_choice(grid, "Set 2 %s" % special_names[k], specials, same, room.loadout_specials_2[k],
-			func(a): room.loadout_specials_2[k] = a)
-	for k in 2:
-		_add_resource_choice(grid, "Set 2 Super %d" % (k + 1), supers, same, room.loadout_supers_2[k],
-			func(a): room.loadout_supers_2[k] = a)
-	_add_resource_choice(grid, "Set 2 Ultimate", ultimates, same, room.loadout_ultimate_2,
-		func(a): room.loadout_ultimate_2 = a)
 	return scroll
 
 

@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://data/weapons/catalyst/light.tres" id="2_light_attack"]
 [ext_resource type="Resource" path="res://data/weapons/catalyst/medium.tres" id="3_medium_attack"]
 [ext_resource type="Resource" path="res://data/weapons/catalyst/heavy.tres" id="4_heavy_attack"]
-[ext_resource type="Resource" path="res://data/weapons/catalyst/parry.tres" id="5_defense"]
+[ext_resource type="Resource" path="res://data/weapons/catalyst/guard.tres" id="5_defense"]
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
 
 [sub_resource type="Resource" id="StatScaling_1"]
@@ -21,6 +21,7 @@ requirement = 90
 tier = 4
 family = &"catalyst"
 display_name = "Starheart Catalyst"
+off_hand_kind = 3
 scaling = SubResource("StatScaling_1")
 magic = true
 light_attack = ExtResource("2_light_attack")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wasp_buckler_guard"
+display_name = "Buckler Block"
+description = "A quick, small block. Precision plays it faster."
+kind = 3
+startup = 3
+active = 10
+recovery = 14
+stamina_cost = 6
+block_stamina_drain_per_second = 10
+block_arc = 1
+guard_cancel_frames = 5
+damage_percent = 0

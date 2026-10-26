@@ -9,8 +9,17 @@ extends Resource
 ## ones can go in either hand; when dual wielding, the main hand gives the
 ## light and heavy, the off hand the medium and the defense.
 @export var two_handed := false
-## Shields go in the off hand. Their defense can be held into a block.
+## Shields go in the off hand. Their defense can be held into a block. (The
+## shield look; every off hand blocks, see off_hand_kind.)
 @export var is_shield := false
+## Off hands (combat rework): what the item is, if it only goes in the off
+## hand. They have no attacks of their own: they give the block (B), and their
+## scaling does something for the block instead of adding to Power. A Shield's
+## Strength cuts the Stamina each blocked hit costs, a Seal's Spirit the
+## Stamina holding the block drains, a Catalyst's Intelligence widens the
+## block's area and a Buckler's Precision speeds the block up.
+enum OffHand { NONE, SHIELD, SEAL, CATALYST, BUCKLER }
+@export var off_hand_kind: OffHand = OffHand.NONE
 
 ## Base damage. The weapon's own attacks and Melee and Ranged Skills deal a
 ## percent of it (ActionData.damage_percent); spells ignore it.
@@ -73,6 +82,11 @@ extends Resource
 @export var unique: ActionData
 ## B: a parry. A shield's parry can be held into a block.
 @export var defense: ActionData
+
+
+## Whether the item goes in the off hand only.
+func is_off_hand() -> bool:
+	return off_hand_kind != OffHand.NONE
 
 
 ## The attack on the Unique button.

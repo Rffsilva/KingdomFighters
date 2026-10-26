@@ -16,5 +16,5 @@ id = &"wizard"
 display_name = "Wizard"
 description = "Intelligence. Fights from afar behind a Barrier that refills when nothing hits it."
 starting_stats = Array[int]([0, 6, 0, 0, 0, 0, 0])
-weapons = Array[ExtResource("1_weapon")]([ExtResource("2_wand"), ExtResource("3_catalyst"), null, null])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_wand"), ExtResource("3_catalyst")])
 armor = Array[ExtResource("1_armor")]([ExtResource("4_light_helm"), ExtResource("5_light_gloves"), ExtResource("6_light_chest"), ExtResource("7_light_pants")])

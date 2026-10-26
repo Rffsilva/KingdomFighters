@@ -35,13 +35,17 @@ const LEGGINGS: ArmorData = preload("res://data/armor/barkhide/mossweave_legging
 ## loadout (the cudgels on set 1), so each Skill keeps a button whatever the
 ## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
-	"weapon": CUDGEL, "off_hand": CUDGEL, "weapon_2": ELDERTHORN, "off_hand_2": null,
-	"specials": [preload("res://data/specials/thorn_lash.tres"), preload("res://data/specials/entangling_roots.tres"), preload("res://data/specials/briar_ward.tres")],
+	"weapon": CUDGEL, "off_hand": CUDGEL, "specials": [preload("res://data/specials/thorn_lash.tres"), preload("res://data/specials/entangling_roots.tres"), preload("res://data/specials/briar_ward.tres")],
 	"supers": [preload("res://data/supers/bear_form.tres"), preload("res://data/supers/strangling_briars.tres")],
 	"ultimate": preload("res://data/supers/wrath_of_the_wild.tres"),
-	"specials_2": [preload("res://data/specials/feral_pounce.tres"), preload("res://data/specials/blightspore.tres"), preload("res://data/specials/barkskin.tres")],
-	"supers_2": [preload("res://data/supers/spirit_stampede.tres"), preload("res://data/supers/heartwood_impaler.tres")],
-	"ultimate_2": preload("res://data/supers/primal_hunt.tres"),
+}
+
+## The second fixture loadout (the kits that used to be weapon set 2).
+const TEST_KIT_2 := {
+	"weapon": ELDERTHORN, "off_hand": null,
+	"specials": [preload("res://data/specials/feral_pounce.tres"), preload("res://data/specials/blightspore.tres"), preload("res://data/specials/barkskin.tres")],
+	"supers": [preload("res://data/supers/spirit_stampede.tres"), preload("res://data/supers/heartwood_impaler.tres")],
+	"ultimate": preload("res://data/supers/primal_hunt.tres"),
 }
 
 var _failures: Array[String] = []
@@ -98,22 +102,22 @@ func _druid_sim(set: int, gap: int) -> CombatSim:
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var player: FighterStats = PLAYER.duplicate()
-	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
-			"specials_2", "supers_2", "ultimate_2", "dodge"]:
+	for field in ["weapon", "off_hand", "specials", "supers", "ultimate",
+			"dodge"]:
 		player.set(field, DRUID.get(field))
-	for field in TEST_KIT:
-		if TEST_KIT[field] is Array:
+	var kit: Dictionary = TEST_KIT_2 if set == 1 else TEST_KIT
+	for field in kit:
+		if kit[field] is Array:
 			var skills: Array[ActionData] = []
-			skills.assign(TEST_KIT[field])
+			skills.assign(kit[field])
 			player.set(field, skills)
 		else:
-			player.set(field, TEST_KIT[field])
+			player.set(field, kit[field])
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	var d := player.body_radius + dummy.body_radius + absi(gap)
 	sim.add_fighter(dummy, Vector2i(d if gap >= 0 else -d, 0), 4 if gap >= 0 else 0)
 	var f := sim.fighters[0]
-	f.weapon_set = set
 	f.super_milli = sim.super_max_milli(f)
 	return sim
 
@@ -130,7 +134,6 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.special_2 = button == "b"
 	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
-	input.weapon_swap = button == "swap"
 	return input
 
 
@@ -175,7 +178,6 @@ func test_druid_preset_is_a_level_30_strength_intelligence_build() -> void:
 	_check(DRUID.strength == 63 and DRUID.intelligence == 63 and DRUID.endurance == 36 and DRUID.dexterity == 18,
 		"Strength and Intelligence 63, Endurance 36, Dexterity 18")
 	_check(DRUID.weapon == ELDERTHORN and DRUID.off_hand == null, "set 1: the Elderthorn Spear")
-	_check(DRUID.weapon_2 == CUDGEL and DRUID.off_hand_2 == CUDGEL, "set 2: two Thornroot Cudgels")
 	_check(DRUID.helm == CROWN and DRUID.gloves == GLOVES and DRUID.chest == HAUBERK and DRUID.pants == LEGGINGS,
 		"wears the Barkhide set")
 	var learned := DRUID.learned_specials + DRUID.learned_supers + DRUID.learned_ultimates
@@ -189,8 +191,7 @@ func test_druid_sets_use_their_own_skills() -> void:
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(DRUID, Vector2i(0, 0), 0)
 	var f := sim.fighters[0]
-	for set in 2:
-		f.weapon_set = set
+	for set in 1:
 		var skills: Array[ActionData] = []
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
@@ -200,11 +201,6 @@ func test_druid_sets_use_their_own_skills() -> void:
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
 			_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC,
 				ActionData.WeaponClass.NONE], "%s is a Druid type (Melee, Magic or Neutral)" % a.display_name)
-	_check(_names(DRUID.specials_2) == ["Entangling Roots", "Blightspore", "Earthquake"]
-		and _names(DRUID.specials) == ["Feral Pounce", "Boulder Toss", "Briar Ward"],
-		"roots, blight and quakes on the cudgels; pounces, boulders and briars on the spear")
-	_check(DRUID.supers_2 == [STAMPEDE, BRIARS] and DRUID.supers == [BEAR_FORM, IMPALER], "the Supers of each set")
-	_check(DRUID.ultimate_2 == WRATH and DRUID.ultimate == PRIMAL_HUNT, "the Ultimate of each set")
 
 
 # --- Weapons ---
@@ -231,7 +227,7 @@ func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
 ## never leaves hitstun. On the cudgels the medium comes from the off hand
 ## (the same cudgel).
 func test_druid_weapons_full_gatling_is_a_true_combo() -> void:
-	for set in 2:
+	for set in 1:
 		var sim := _druid_sim(set, 10)
 		var f := sim.fighters[0]
 		var dummy := sim.fighters[1]
@@ -545,18 +541,13 @@ func _promote(sim: CombatSim, button: String) -> String:
 	var f := sim.fighters[0]
 	var stats := f.stats
 	if not stats.has_meta("promoted"):
-		var specials: Array[ActionData] = stats.specials if f.weapon_set == 0 else FighterStats._with_fallback(stats.specials_2, stats.specials)
-		var supers: Array[ActionData] = stats.supers if f.weapon_set == 0 else FighterStats._with_fallback(stats.supers_2, stats.supers)
+		var specials: Array[ActionData] = stats.specials
+		var supers: Array[ActionData] = stats.supers
 		var picked: Array[ActionData] = []
 		picked.append(specials[2] if button == "y" else supers[1])
 		if button == "y":
-			if f.weapon_set == 0:
-				stats.specials = picked
-			else:
-				stats.specials_2 = picked
-		elif f.weapon_set == 0:
-			stats.supers = picked
+			stats.specials = picked
 		else:
-			stats.supers_2 = picked
+			stats.supers = picked
 		stats.set_meta("promoted", button)
 	return "x" if button == "y" else "s1"

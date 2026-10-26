@@ -16,5 +16,5 @@ id = &"cleric"
 display_name = "Cleric"
 description = "Spirit. Big heals and big areas, on a deep pool of Health that keeps coming back."
 starting_stats = Array[int]([0, 0, 0, 6, 0, 0, 0])
-weapons = Array[ExtResource("1_weapon")]([ExtResource("2_penitent_lash"), ExtResource("3_sunward_seal"), null, null])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_penitent_lash"), ExtResource("3_sunward_seal")])
 armor = Array[ExtResource("1_armor")]([ExtResource("4_light_helm"), ExtResource("5_light_gloves"), ExtResource("6_light_chest"), ExtResource("7_light_pants")])

@@ -92,10 +92,10 @@
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/kestrel_knives.tres" id="p_kestrel_knives"]
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/falconer_knives.tres" id="p_falconer_knives"]
 [ext_resource type="Resource" path="res://data/weapons/kestrel_knives/stormfeather_knives.tres" id="p_stormfeather_knives"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_crossbow/poacher_crossbow.tres" id="p_poacher_crossbow"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_crossbow/wasp_crossbow.tres" id="p_wasp_crossbow"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_crossbow/falconer_crossbow.tres" id="p_falconer_crossbow"]
-[ext_resource type="Resource" path="res://data/weapons/wasp_crossbow/stormfeather_arbalest.tres" id="p_stormfeather_arbalest"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/poacher_buckler.tres" id="p_poacher_buckler"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/wasp_buckler.tres" id="p_wasp_buckler"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/falconer_buckler.tres" id="p_falconer_buckler"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/stormfeather_buckler.tres" id="p_stormfeather_buckler"]
 [ext_resource type="Resource" path="res://data/weapons/galewing_recurve/poacher_shortbow.tres" id="p_poacher_shortbow"]
 [ext_resource type="Resource" path="res://data/weapons/galewing_recurve/galewing_recurve.tres" id="p_galewing_recurve"]
 [ext_resource type="Resource" path="res://data/weapons/galewing_recurve/bone_recurve.tres" id="p_bone_recurve"]
@@ -282,7 +282,7 @@ armor = Array[ExtResource("4_armor")]([ExtResource("p_acolyte_helm"), ExtResourc
 [sub_resource type="Resource" id="Resource_ranger"]
 script = ExtResource("2_entry")
 archetype = &"ranger"
-weapons = Array[ExtResource("3_weapon")]([ExtResource("p_poacher_knives"), ExtResource("p_kestrel_knives"), ExtResource("p_falconer_knives"), ExtResource("p_stormfeather_knives"), ExtResource("p_poacher_crossbow"), ExtResource("p_wasp_crossbow"), ExtResource("p_falconer_crossbow"), ExtResource("p_stormfeather_arbalest"), ExtResource("p_poacher_shortbow"), ExtResource("p_galewing_recurve"), ExtResource("p_bone_recurve"), ExtResource("p_stormfeather_longbow")])
+weapons = Array[ExtResource("3_weapon")]([ExtResource("p_poacher_knives"), ExtResource("p_kestrel_knives"), ExtResource("p_falconer_knives"), ExtResource("p_stormfeather_knives"), ExtResource("p_poacher_buckler"), ExtResource("p_wasp_buckler"), ExtResource("p_falconer_buckler"), ExtResource("p_stormfeather_buckler"), ExtResource("p_poacher_shortbow"), ExtResource("p_galewing_recurve"), ExtResource("p_bone_recurve"), ExtResource("p_stormfeather_longbow")])
 armor = Array[ExtResource("4_armor")]([ExtResource("p_poacher_helm"), ExtResource("p_poacher_gloves"), ExtResource("p_poacher_chest"), ExtResource("p_poacher_pants"), ExtResource("p_duelist_plumed_hat"), ExtResource("p_duelist_fencing_gloves"), ExtResource("p_duelist_doublet"), ExtResource("p_duelist_breeches"), ExtResource("p_falconer_helm"), ExtResource("p_falconer_gloves"), ExtResource("p_falconer_chest"), ExtResource("p_falconer_pants"), ExtResource("p_stormfeather_helm"), ExtResource("p_stormfeather_gloves"), ExtResource("p_stormfeather_chest"), ExtResource("p_stormfeather_pants")])
 
 [sub_resource type="Resource" id="Resource_crusader"]

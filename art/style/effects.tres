@@ -33,8 +33,7 @@ damage_types = {
 &"whirling_reap": &"slash", &"hundred_hands": &"lightning", &"hundred_hands_finisher": &"holy", &"sunfall_palm": &"holy",
 &"reapers_tempest": &"slash", &"ninth_heaven_gale": &"slash", &"skyward_dragon": &"lightning", &"thunder_mantra": &"lightning",
 &"eye_of_the_storm": &"slash", &"eye_of_the_storm_reap": &"holy", &"nirvana_rush": &"lightning", &"kestrel_knives_light": &"pierce",
-&"kestrel_knives_medium": &"pierce", &"kestrel_knives_heavy": &"pierce", &"wasp_crossbow_light": &"pierce", &"wasp_crossbow_medium": &"pierce",
-&"wasp_crossbow_heavy": &"pierce", &"skirmish_throw": &"pierce", &"counter_shot": &"pierce", &"vaulting_shot": &"pierce",
+&"kestrel_knives_medium": &"pierce", &"kestrel_knives_heavy": &"pierce", &"skirmish_throw": &"pierce", &"counter_shot": &"pierce", &"vaulting_shot": &"pierce",
 &"snap_shot": &"pierce", &"heartseeker": &"pierce", &"arrow_rain": &"pierce", &"thousand_knives": &"pierce",
 &"thousand_knives_finisher": &"pierce", &"strafing_run": &"pierce", &"bolt_storm": &"pierce", &"twin_fangs": &"pierce",
 &"twin_fangs_second": &"pierce", &"arrow_storm": &"pierce", &"gale_arrow": &"pierce", &"hunts_end": &"pierce",
@@ -445,7 +444,7 @@ projectile_shapes = {
 &"litany_scroll_heavy": &"beam", &"scrap_bow_light": &"arrow", &"scrap_bow_medium": &"arrow", &"scrap_bow_heavy": &"arrow", &"bone_bow_light": &"arrow", &"bone_bow_medium": &"arrow", &"bone_bow_heavy": &"arrow", &"hunting_bow_light": &"arrow", &"hunting_bow_medium": &"arrow", &"hunting_bow_heavy": &"arrow",
 &"retreating_shot": &"arrow", &"pinning_shot": &"arrow", &"heartseeker": &"arrow", &"snap_shot": &"arrow",
 &"twin_fangs": &"arrow", &"twin_fangs_second": &"arrow", &"deadeye": &"arrow", &"bolt_storm": &"arrow",
-&"gale_arrow": &"arrow", &"wasp_crossbow_medium": &"arrow", &"wasp_crossbow_heavy": &"arrow", &"rime_knife": &"knife",
+&"gale_arrow": &"arrow", &"rime_knife": &"knife",
 &"hail_of_knives": &"knife", &"rimeblood_kris_medium": &"knife", &"hurled_hatchet": &"axe", &"axe_storm": &"axe",
 &"bloodsand_axe_heavy": &"axe", &"boulder_toss": &"boulder", &"avalanche": &"boulder", &"lumen_shard": &"shard",
 &"magic_missile": &"missile", &"arcane_barrage": &"missile", &"arcane_barrage_second": &"missile", &"arcane_barrage_third": &"missile",
@@ -829,5 +828,5 @@ status_types = {
 }
 defense_shapes = {
 &"kestrel_knives_parry": &"flash", &"ironleaf_shuriken_parry": &"flash", &"moonring_chakram_parry": &"flash",
-&"nightfang_kunai_parry": &"flash", &"catalyst_parry": &"bubble", &"sunward_seal_guard": &"holy"
+&"nightfang_kunai_parry": &"flash", &"catalyst_guard": &"bubble", &"sunward_seal_guard": &"holy"
 }

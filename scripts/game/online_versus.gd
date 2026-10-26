@@ -40,7 +40,6 @@ var _my_characters: Array[CharacterSheet] = []
 var _my_fighters: Array[FighterStats] = []
 var ready_flags: Array[bool] = [false, false]
 ## Per side: the weapon set it starts every round with (0 or 1).
-var start_sets: Array[int] = [0, 0]
 ## This player's gamepad controls (an InputBindings preset id).
 var gamepad_preset := InputBindings.DEFAULT_GAMEPAD_PRESET
 var rounds_to_win := VersusSetup.DEFAULT_ROUNDS
@@ -64,7 +63,6 @@ var _join_button: Button
 var _pick_buttons: Array[Button] = []
 var _ready_button: Button
 var _controls_button: Button
-var _set_button: Button
 var _opponent_label: Label
 var _net_label: Label
 var _menu: Control
@@ -194,11 +192,6 @@ func _build_ui() -> void:
 		b.pressed.connect(func(): _pick(i))
 		grid.add_child(b)
 		_pick_buttons.append(b)
-	_set_button = _button(pick, "", func():
-		if not ready_flags[_me()]:
-			start_sets[_me()] = 1 - start_sets[_me()]
-			_send_pick()
-			_refresh_pick())
 	_controls_button = _button(pick, "", func():
 		if not ready_flags[_me()]:
 			_cycle_controls())
@@ -346,7 +339,6 @@ func _on_connected() -> void:
 		return
 	picks = [0, 0]
 	characters = [null, null]
-	start_sets = [0, 0]
 	ready_flags = [false, false]
 	var saved := InputBindings.new()
 	saved.load_saved()
@@ -420,7 +412,7 @@ func _toggle_ready() -> void:
 func _send_pick() -> void:
 	if characters[_me()]:
 		transport.send("ctl", "C|" + characters[_me()].to_code())
-	transport.send("ctl", "P|%d|%d|%d" % [_wire_pick(_me()), 1 if ready_flags[_me()] else 0, start_sets[_me()]])
+	transport.send("ctl", "P|%d|%d|0" % [_wire_pick(_me()), 1 if ready_flags[_me()] else 0])
 
 
 func _refresh_pick() -> void:
@@ -429,16 +421,13 @@ func _refresh_pick() -> void:
 		var p := _local_fighter(i)
 		_pick_buttons[i].text = ("> " if chosen else "") + "%s  (level %d)" % [p.display_name, p.level]
 		_pick_buttons[i].disabled = ready_flags[_me()]
-	var mine: FighterStats = fighter_for(_me())
-	_set_button.text = "Starts with:  < %s >" % VersusSelect.weapon_set_name(mine, start_sets[_me()])
-	_set_button.disabled = ready_flags[_me()]
 	_controls_button.text = "Gamepad controls:  < %s >" % InputBindings.preset_label(gamepad_preset)
 	_controls_button.disabled = ready_flags[_me()]
 	_ready_button.text = "Ready: waiting (tap to change)" if ready_flags[_me()] else "Ready"
 	var other := 1 - _me()
 	var theirs := fighter_for(other)
 	_opponent_label.text = "Opponent: %s (level %d), %s%s" % [theirs.display_name, theirs.level,
-		VersusSelect.weapon_set_name(theirs, start_sets[other]),
+		VersusSelect.loadout_name(theirs),
 		"  (ready)" if ready_flags[other] else "  (choosing)"]
 
 
@@ -456,7 +445,7 @@ func _maybe_start() -> void:
 	if not is_host or not (ready_flags[0] and ready_flags[1]):
 		return
 	var match_seed := randi()
-	transport.send("ctl", "S|%d|%d|%d|%d|%d|%d" % [match_seed, rounds_to_win, _wire_pick(0), _wire_pick(1), start_sets[0], start_sets[1]])
+	transport.send("ctl", "S|%d|%d|%d|%d|0|0" % [match_seed, rounds_to_win, _wire_pick(0), _wire_pick(1)])
 	_start_match(match_seed)
 
 
@@ -480,7 +469,6 @@ func _on_message(channel: String, text: String) -> void:
 				characters[other] = null
 			picks[other] = clampi(pick, -1, CATALOG.presets.size() - 1)
 			ready_flags[other] = parts[2] == "1"
-			start_sets[other] = clampi(int(parts[3]), 0, 1)
 			if screen == Screen.PICK:
 				_refresh_pick()
 				_maybe_start()
@@ -489,7 +477,6 @@ func _on_message(channel: String, text: String) -> void:
 				rounds_to_win = int(parts[2])
 				# Only the host's pick: this player's own pick stays as it is.
 				picks[0] = int(parts[3])
-				start_sets = [int(parts[5]), int(parts[6])]
 				_start_match(int(parts[1]))
 		"R":
 			_rematch[1 - _me()] = true
@@ -500,7 +487,7 @@ func _on_message(channel: String, text: String) -> void:
 
 func _start_match(match_seed: int) -> void:
 	var presets: Array[FighterStats] = [fighter_for(0), fighter_for(1)]
-	match_state = OnlineMatch.new(match_seed, presets, rounds_to_win, start_sets)
+	match_state = OnlineMatch.new(match_seed, presets, rounds_to_win)
 	session = RollbackSession.new(match_state, _me())
 	_rematch = [false, false]
 	bindings = InputBindings.new()
@@ -626,7 +613,7 @@ func _maybe_rematch() -> void:
 	if not (_rematch[0] and _rematch[1]) or not is_host:
 		return
 	var match_seed := randi()
-	transport.send("ctl", "S|%d|%d|%d|%d|%d|%d" % [match_seed, rounds_to_win, _wire_pick(0), _wire_pick(1), start_sets[0], start_sets[1]])
+	transport.send("ctl", "S|%d|%d|%d|%d|0|0" % [match_seed, rounds_to_win, _wire_pick(0), _wire_pick(1)])
 	_start_match(match_seed)
 
 
