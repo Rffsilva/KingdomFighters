@@ -120,11 +120,10 @@ func _think(sim: CombatSim, i: int) -> SimInput:
 	var input := EnemyAi.think(sim, i)
 	f.stats.ai = null
 	if not _use_gauge:
-		input.super_1 = false
-		input.super_2 = false
+		input.super_move = false
 		input.ultimate = false
-	var busy := (input.light_attack or input.medium_attack or input.heavy_attack or input.defense
-		or input.dodge or input.super_1 or input.super_2 or input.ultimate)
+	var busy := (input.normal or input.unique or input.defense
+		or input.dodge or input.super_move or input.ultimate)
 	if busy or f.status != FighterState.Status.FREE or _rng.randi_range(0, 99) >= SPECIAL_PERCENT:
 		return input
 	var specials := f.specials()
@@ -140,9 +139,8 @@ func _think(sim: CombatSim, i: int) -> SimInput:
 		return input
 	input.move_dir = Facing.from_offset(t.pos.x - f.pos.x, t.pos.y - f.pos.y)
 	match k:
-		0: input.special_x = true
-		1: input.special_b = true
-		2: input.special_y = true
+		0: input.special_1 = true
+		1: input.special_2 = true
 	return input
 
 

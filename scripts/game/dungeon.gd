@@ -206,7 +206,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	if outcome != "":
 		outcome_ticks += 1
-		var use: bool = state.light_attack.pressed or Input.is_action_just_pressed("ui_accept")
+		var use: bool = state.normal.pressed or Input.is_action_just_pressed("ui_accept")
 		if use and outcome_ticks > END_DELAY_TICKS and _use_after_end():
 			return
 	if run.online:

@@ -162,15 +162,11 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 
 
 func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
-	# Supers and the Ultimate first: their inputs can be two-button chords
-	# that include other actions' buttons.
 	if input.ultimate and f.ultimate():
 		return f.ultimate()
 	var supers := f.supers()
-	var super_buttons := [input.super_1, input.super_2]
-	for k in mini(super_buttons.size(), supers.size()):
-		if super_buttons[k] and supers[k]:
-			return supers[k]
+	if input.super_move and not supers.is_empty() and supers[0]:
+		return supers[0]
 	if input.weapon_swap and config.weapon_swap:
 		return config.weapon_swap
 	var dodge := f.stats.usable_dodge()
@@ -180,20 +176,27 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	if input.defense and w.defense:
 		return w.defense
 	var specials := f.specials()
-	var special_buttons := [input.special_x, input.special_b, input.special_y]
+	var special_buttons := [input.special_1, input.special_2]
 	for k in mini(special_buttons.size(), specials.size()):
 		if special_buttons[k] and specials[k]:
 			return specials[k]
-	if input.heavy_attack and w.heavy_attack:
-		return w.heavy_attack
-	# Right after a blocked hit, the medium attack is the block's guard counter.
-	if input.medium_attack and in_guard_cancel(f) and f.block_resume.guard_counter:
-		return f.block_resume.guard_counter
-	# Right after a parry, the medium itself is the parry counter (can_start).
-	if input.medium_attack and w.medium_attack:
-		return w.medium_attack
-	if input.light_attack and w.light_attack:
-		return w.light_attack
+	if input.special_extra >= 0 and input.special_extra < specials.size() and specials[input.special_extra]:
+		return specials[input.special_extra]
+	if input.unique and w.unique_action():
+		return w.unique_action()
+	if input.medium_attack or input.normal:
+		# Right after a blocked hit, the Normal (or medium) is the block's
+		# guard counter.
+		if in_guard_cancel(f) and f.block_resume.guard_counter:
+			return f.block_resume.guard_counter
+		if input.medium_attack and w.medium_attack:
+			return w.medium_attack
+		# Right after a parry, and in the last frames of a dash, the Normal is
+		# the medium attack (the parry counter, the dash attack: can_start).
+		if (in_parry_counter(f) or in_dash_attack_window(f)) and w.medium_attack:
+			return w.medium_attack
+		if input.normal and w.light_attack:
+			return w.light_attack
 	return null
 
 
@@ -243,6 +246,7 @@ func _moveset_of(f: FighterState) -> WeaponData:
 		w.display_name = "%s + %s" % [main.display_name, off.display_name]
 		w.light_attack = main.light_attack
 		w.heavy_attack = main.heavy_attack
+		w.unique = main.unique
 		w.medium_attack = off.medium_attack
 		w.defense = off.defense
 		f.moveset = w
@@ -508,6 +512,9 @@ func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
 ## Attacks after the first in a chain cost more Stamina. Precision makes
 ## every Stamina cost cheaper, and a buff can make everything cheaper.
 func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
+	# Specials cost Mana only (docs/design/combat-rework.md).
+	if a.is_special and not config.specials_cost_stamina:
+		return 0
 	var cost := a.stamina_cost * 1000
 	if is_gatling(f, a) or is_special_cancel(f, a):
 		cost = cost * config.gatling_stamina_percent / 100
@@ -1542,7 +1549,8 @@ func _advance_timers(f: FighterState, index: int) -> void:
 				_rise(f, index)
 		return
 	# Stamina doesn't regenerate during any frame of an action that costs it.
-	var regen_stamina := not (f.status == FighterState.Status.ACTION and f.action.stamina_cost > 0)
+	var regen_stamina := not (f.status == FighterState.Status.ACTION and f.action.stamina_cost > 0
+			and (config.specials_cost_stamina or not f.action.is_special))
 	# During hit freeze, action and stun timers and the buffer countdown pause.
 	var frozen := f.hitstop_ticks > 0
 	if frozen:
@@ -1778,7 +1786,7 @@ func _ai_input(i: int) -> SimInput:
 	if nearest != -1:
 		var d := fighters[nearest].pos - f.pos
 		input.move_dir = Facing.from_offset(d.x, d.y)
-	input.light_attack = true
+	input.normal = true
 	return input
 
 

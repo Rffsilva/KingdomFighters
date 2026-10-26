@@ -4,8 +4,8 @@ extends RefCounted
 ## characters and compares with ==. Bits 0 to 3: move direction + 1 (0 = none).
 ## The buttons follow, one bit each.
 
-const BUTTONS := [&"light_attack", &"medium_attack", &"heavy_attack", &"defense", &"defense_held", &"dodge",
-	&"weapon_swap", &"special_x", &"special_b", &"special_y", &"super_1", &"super_2", &"ultimate"]
+const BUTTONS := [&"normal", &"unique", &"medium_attack", &"defense", &"defense_held", &"dodge",
+	&"weapon_swap", &"special_1", &"special_2", &"super_move", &"ultimate"]
 const DIR_BITS := 4
 ## Bit of defense_held: the only button a prediction keeps.
 const HELD_BIT := DIR_BITS + 4

@@ -264,7 +264,7 @@ static func _combo_special(sim: CombatSim, f: FighterState, t: FighterState, gap
 ## hitstun: it reaches and starts before the hitstun ends. Null if none does.
 static func _hardest_link(sim: CombatSim, f: FighterState, t: FighterState, w: WeaponData, gap: int) -> ActionData:
 	var best: ActionData = null
-	for a in [w.light_attack, w.medium_attack, w.heavy_attack]:
+	for a in [w.light_attack, w.medium_attack, w.unique_action()]:
 		if (a and a.startup < t.stun_ticks and gap <= reach_of(a, f.stats.radius(), f.stats.size_percent())
 				and _affordable(sim, f, a) and (best == null or a.damage_percent > best.damage_percent)):
 			best = a
@@ -284,24 +284,23 @@ static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterSta
 	if a == f.ultimate():
 		input.ultimate = true
 	elif supers.size() > 0 and a == supers[0]:
-		input.super_1 = true
-	elif supers.size() > 1 and a == supers[1]:
-		input.super_2 = true
+		input.super_move = true
 	elif f.specials().has(a):
 		match f.specials().find(a):
-			0: input.special_x = true
-			1: input.special_b = true
-			2: input.special_y = true
+			0: input.special_1 = true
+			1: input.special_2 = true
+			var k:
+				input.special_extra = k
 	elif a.kind == ActionData.Kind.DODGE:
 		input.dodge = true
 	elif a == w.defense:
 		input.defense = true
-	elif a == w.heavy_attack:
-		input.heavy_attack = true
+	elif a == w.unique_action():
+		input.unique = true
 	elif a == w.medium_attack:
 		input.medium_attack = true
 	elif a == w.light_attack:
-		input.light_attack = true
+		input.normal = true
 
 
 ## A Super the fighter can afford right now: one that fires a projectile
@@ -389,7 +388,7 @@ static func _affordable(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
 
 static func _attacks(w: WeaponData) -> Array[ActionData]:
 	var list: Array[ActionData] = []
-	for a in [w.light_attack, w.medium_attack, w.heavy_attack]:
+	for a in [w.light_attack, w.medium_attack, w.unique_action()]:
 		if a:
 			list.append(a)
 	return list
@@ -402,7 +401,7 @@ static func _pick_attack(sim: CombatSim, f: FighterState, w: WeaponData, p: AiPr
 	var options: Array[ActionData] = []
 	var weights: Array[int] = []
 	for pair in [[w.light_attack, p.light_weight], [w.medium_attack, p.medium_weight],
-			[w.heavy_attack, p.heavy_weight]]:
+			[w.unique_action(), p.heavy_weight]]:
 		if pair[0] and pair[1] > 0:
 			options.append(pair[0])
 			weights.append(pair[1])

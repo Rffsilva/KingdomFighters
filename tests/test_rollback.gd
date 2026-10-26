@@ -59,13 +59,12 @@ func _script(side: int, f: int) -> int:
 	input.move_dir = ((f / 20) * 7 + side * 3) % 9 - 1
 	input.defense_held = (f / 15 + side) % 5 == 0
 	var h: int = (f * 2654435761 + side * 40503 + 17) & 0x7fffffff
-	input.light_attack = h % 23 == 0
-	input.medium_attack = h % 41 == 1
-	input.heavy_attack = h % 97 == 2
-	input.special_x = h % 61 == 3
-	input.special_b = h % 71 == 4
+	input.normal = h % 23 == 0
+	input.unique = h % 97 == 2
+	input.special_1 = h % 61 == 3
+	input.special_2 = h % 71 == 4
 	input.dodge = h % 53 == 5
-	input.super_1 = h % 131 == 6
+	input.super_move = h % 131 == 6
 	input.defense = input.defense_held and h % 7 == 0
 	return NetInput.pack(input)
 
@@ -154,7 +153,7 @@ func test_input_packing_roundtrip() -> void:
 	input.move_dir = 7
 	input.ultimate = true
 	var back := NetInput.unpack(NetInput.pack(input))
-	_check(back.move_dir == 7 and back.ultimate and not back.light_attack, "direction and Ultimate should survive")
+	_check(back.move_dir == 7 and back.ultimate and not back.normal, "direction and Ultimate should survive")
 
 
 func test_room_codes() -> void:
@@ -176,11 +175,11 @@ func test_prediction_keeps_only_held_inputs() -> void:
 	var input := SimInput.new()
 	input.move_dir = 2
 	input.defense_held = true
-	input.light_attack = true
-	input.special_x = true
+	input.normal = true
+	input.special_1 = true
 	var guess := NetInput.unpack(NetInput.predict(NetInput.pack(input)))
 	_check(guess.move_dir == 2 and guess.defense_held, "a guess should keep walking and guarding")
-	_check(not guess.light_attack and not guess.special_x, "a guess should not repeat a press")
+	_check(not guess.normal and not guess.special_1, "a guess should not repeat a press")
 
 
 func test_sim_save_and_load_resume_identically() -> void:
@@ -237,8 +236,7 @@ func _attack_all(_side: int, g: int) -> SimInput:
 		input.move_dir = 0
 		return input
 	input.move_dir = 0 if g % 60 < 30 else Facing.NONE
-	input.light_attack = g % 12 == 0
-	input.medium_attack = g % 36 == 5
+	input.normal = g % 12 == 0
 	return input
 
 

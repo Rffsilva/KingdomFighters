@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "Blocking keeps you safe but doesn't hurt the attacker. Right after a block, the medium attack becomes the guard counter, a counterattack that can't be hit while it starts. It turns your block into an attack."
-instruction = "Block an attack with {defense}, then press {medium_attack} the instant the block lands. The window is very short: press as soon as the shield takes the hit."
+instruction = "Block an attack with {defense}, then press {normal} the instant the block lands. The window is very short: press as soon as the shield takes the hit."
 goal = 1
 roles = Array[StringName]([&"guard_counter"])
 demo = Array[String](["100-125 block", "122 medium"])
@@ -22,7 +22,7 @@ player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
-opponent_action = &"heavy_attack"
+opponent_action = &"unique"
 opponent_interval = 150
 opponent_first = 96
 steps = Array[ExtResource("2")]([SubResource("step_1")])

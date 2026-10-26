@@ -151,9 +151,7 @@ func _press(sim: CombatSim, button: String, ticks: int) -> void:
 	for t in ticks + 1:
 		var input := SimInput.new()
 		if t == 0 and button != "":
-			input.set(button if button.ends_with("_attack") or button.begins_with("special")
-				or button.begins_with("super") or button == "ultimate" or button == "defense"
-				or button == "dodge" else button + "_attack", true)
+			input.set(_button_field(button), true)
 		var inputs: Array[SimInput] = [input]
 		sim.step(inputs)
 		_painter.simulate(sim.fighters[0], feet, Y_SCALE, 0, sim.tick)
@@ -377,8 +375,7 @@ func _arena() -> void:
 	for t in ticks + 1:
 		var input := SimInput.new()
 		if t == 0 and press != "":
-			input.set(press if press.begins_with("special") or press.begins_with("super")
-				or press == "ultimate" else press + "_attack", true)
+			input.set(_button_field(press), true)
 		var inputs: Array[SimInput] = [input]
 		sim.step(inputs)
 		view.on_step(sim.events)
@@ -438,3 +435,16 @@ func _capture() -> void:
 		img = img.get_region(Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3])))
 	img.save_png(args.get("out", "user://shot.png"))
 	quit()
+
+
+## The SimInput field a screenshot's button name presses: light, medium and
+## normal are the Normal, heavy and unique the Unique, the rest are the fields.
+static func _button_field(name: String) -> String:
+	match name:
+		"light", "medium", "normal", "light_attack", "medium_attack":
+			return "normal"
+		"heavy", "unique", "heavy_attack":
+			return "unique"
+		"super":
+			return "super_move"
+	return name

@@ -68,8 +68,16 @@ extends Resource
 @export var medium_attack: ActionData
 ## RT
 @export var heavy_attack: ActionData
-## LT: a parry. A shield's parry can be held into a block.
+## The family's Unique attack on the Unique button (docs/design/combat-rework.md).
+## Empty until each family gets its own: the heavy attack stands in for it.
+@export var unique: ActionData
+## B: a parry. A shield's parry can be held into a block.
 @export var defense: ActionData
+
+
+## The attack on the Unique button.
+func unique_action() -> ActionData:
+	return unique if unique else heavy_attack
 
 
 func has_type(c: int) -> bool:

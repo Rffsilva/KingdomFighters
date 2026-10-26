@@ -95,8 +95,8 @@ func _sim(main: WeaponData, off: WeaponData = null, armor: Array = []) -> Combat
 
 func _press(sim: CombatSim, light := false, x := false) -> void:
 	var input := SimInput.new()
-	input.light_attack = light
-	input.special_x = x
+	input.normal = light
+	input.special_1 = x
 	sim.step([input, SimInput.new()])
 
 

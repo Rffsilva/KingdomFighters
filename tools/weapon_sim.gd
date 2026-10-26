@@ -135,8 +135,7 @@ func _think(sim: CombatSim, i: int) -> SimInput:
 	f.stats.ai = AI_PROFILE
 	var input := EnemyAi.think(sim, i)
 	f.stats.ai = null
-	input.super_1 = false
-	input.super_2 = false
+	input.super_move = false
 	input.ultimate = false
 	return input
 

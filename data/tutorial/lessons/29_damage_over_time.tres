@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LessonData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="LessonData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
@@ -6,30 +6,22 @@
 [ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
 [ext_resource type="Resource" path="res://data/specials/crimson_gash.tres" id="5"]
 [ext_resource type="Resource" path="res://data/specials/hallowed_embers.tres" id="6"]
-[ext_resource type="Resource" path="res://data/specials/blightspore.tres" id="7"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="8"]
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "Burning, Poisoned and Bleeding deal damage over time: a little every few moments, while you keep fighting."
-instruction = "Make the dummy bleed with Crimson Gash: {special_x}."
+instruction = "Make the dummy bleed with Crimson Gash: {special_1}."
 goal = 6
 statuses = Array[StringName]([&"bleeding"])
 demo = Array[String](["10 sp1"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-instruction = "Set it on fire with Hallowed Embers: {special_b}."
+instruction = "Set it on fire with Hallowed Embers: {special_2}."
 goal = 6
 statuses = Array[StringName]([&"burning"])
 demo = Array[String](["10 sp2"])
-
-[sub_resource type="Resource" id="step_3"]
-script = ExtResource("2")
-instruction = "Poison it with Blightspore: {special_y}."
-goal = 6
-statuses = Array[StringName]([&"poisoned"])
-demo = Array[String](["10 sp3"])
 
 [resource]
 script = ExtResource("1")
@@ -37,8 +29,8 @@ title = "Damage over time"
 chapter = "Poise and status effects"
 level = 2
 player = ExtResource("3")
-specials = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7")])
+specials = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6")])
 player_pos = Vector2i(-90, 0)
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
-steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])

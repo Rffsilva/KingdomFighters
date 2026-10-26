@@ -32,7 +32,7 @@ You name a family of fighters, a dynasty of warriors passing their craft down th
 Every attack, parry, dodge and spell is an action with startup, active and recovery frames, like in a fighting game. Read your opponent, punish their mistakes and chain light, medium and heavy attacks into Specials. Fights are seen from above at a steep isometric angle, like a classic dungeon-crawling action RPG.
 
 [b]Skills[/b]
-Specials cost Mana and Stamina. Supers spend one bar of the Super gauge, Ultimates spend all three. On a run, Skills are offered at random, weighted by your stats, so no two builds are alike.
+Specials cost Mana. Supers spend one bar of the Super gauge (SG), Ultimates spend two. On a run, Skills are offered at random, weighted by your stats, so no two builds are alike.
 
 [b]A soft class system[/b]
 Seven stats and dozens of weapon families shape ten archetypes, from the Barbarian and the Wizard to the Ranger, the Cleric and the Monk. Nothing locks you in: mix weapons, armor and Skills as your stats allow.

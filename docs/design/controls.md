@@ -2,77 +2,61 @@
 
 **Three first-class input methods: gamepad, keyboard and touch.** Every action can be done with any of them. The design is written in Xbox gamepad notation; the keyboard and touch versions map onto it.
 
+## The kit (combat rework, stage 1 built 2026-10-26)
+Eight buttons cover the whole fight (see [combat-rework.md](combat-rework.md)): **Normal** attack, **Unique** attack, **Block / Parry**, **Dash** (the dodge), two **Specials**, the **Super** and the **Ultimate**. The Skills are on the top buttons. There is no weapon swap button and no two-button input.
+
 ## Gamepad Presets
 The gamepad has three presets, chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (LB / RB):
-- **Arcade** (the default): face buttons attack, shoulders and triggers hold the Specials and the parry.
-- **Soulslike**: the original layout below, attacks on the shoulders and triggers, Specials on X / B / Y.
+- **Arcade** (the default): face buttons for the attacks, the dash and the block; shoulders for the Specials, triggers for the Super and the Ultimate.
+- **Soulslike**: the Normal on the right shoulder, the Unique on the right trigger, the block on the left trigger, the Skills on the face buttons.
 - **Custom**: starts as Arcade; the only preset that can be rebound.
-
-The combinations stay on the same buttons in every preset: **A + X** Super 1, **B + Y** Super 2, **RB + LB** Ultimate, **RT + LT** weapon swap, View resets (Training Room).
 
 | Button | Arcade | Soulslike |
 |---|---|---|
-| **A** | Dodge | Dodge |
-| **X** | Light attack | Special 1 |
-| **Y** | Medium attack | Special 3 |
-| **B** | Heavy attack | Special 2 |
-| **RB** | Special 1 | Light attack |
-| **RT** | Special 2 | Heavy attack |
-| **LB** | Special 3 | Medium attack |
-| **LT** | Parry / block | Parry / block |
+| **A** | Dash | Dash |
+| **X** | Normal attack | Special 1 |
+| **Y** | Unique attack | Super |
+| **B** | Block / parry | Special 2 |
+| **LB** | Special 1 | Ultimate |
+| **RB** | Special 2 | Normal attack |
+| **LT** | Super | Block / parry |
+| **RT** | Ultimate | Unique attack |
 
-## Soulslike Layout
+View resets (Training Room) and Start / Menu opens the menu on both.
 
 | Input | Function | Notes |
 |---|---|---|
 | **Left stick** or **D-pad** | Move | Not an Action. Snaps to 8 directions and sets facing. The D-pad is an alternative to the stick (arcade sticks) |
 | **Right stick** | _(unused for now)_ | |
-| **RB** | Light attack | Fast, low commitment. Light poise level |
-| **RT** | Heavy attack | More range, slower SF, longer AF and RF. Heavy poise level |
-| **LB** | Off-hand / medium attack | Unique per weapon or shield. Medium poise level |
-| **LT** | Defense | Parry, or block with a shield |
-| **A** | Dodge | The only function of A (no interact button) |
-| **X / B / Y** | Specials | Prototype: Fireball, Lightning Dash, Dragon Punch |
-| **A + X** | Super 1 | 1 bar |
-| **B + Y** | Super 2 | 1 bar |
-| **RB + LB** | Ultimate | 3 bars |
-| **RT + LT** | Switch weapon set | An Action (`6 / 1 / 12`, Proposed); the sets switch on its first AF frame. Can be changed later |
-| **Start (Menu button)** | Main menu | Equipment, inventory, etc. |
-| **Select (View button)** | Map | To be defined |
+| **Normal** | Normal attack | The weapon's cone attack; pressing it again as a hit connects chains it (stage 2) |
+| **Unique** | Unique attack | One per weapon family. Until stage 5 gives each family its own, the old heavy attack stands in for it |
+| **Block / Parry** | B on Arcade | Blocks with an off hand, parries without one (stage 4; until then the weapon's own defense) |
+| **Dash** | A | The dodge and the dash are the same action. The only function of A (no interact button) |
+| **Special 1, 2** | Specials | Mana only |
+| **Super** | 1 bar of SG | |
+| **Ultimate** | 2 bars of SG | |
 
-- **X + B and X + Y are intentionally unused** because they aren't ergonomic.
+- **SG** is the Super gauge. It fills the same way as before: dealing damage fills it twice as fast as taking damage.
 - **Arcade sticks are supported**: the D-pad only moves (like the stick), and the 8 buttons cover every action.
 - Which weapon each attack button uses depends on the loadout (see [equipment-and-loot.md](equipment-and-loot.md)).
-
-## Two-Button Inputs
-- **Rule for every two-button input**: the window to press the second button is the **SF of whatever action the first button started**. If the second button arrives in time, that action is replaced by the Super or Ultimate.
-  - A then X: the dodge has 0 SF, so there is no SF window. Instead, **any dodge can be canceled into a Super at any point**, so pressing X during the dodge brings out **Super 1**.
-  - B then Y (or Y then B): the Special's SF is the window for **Super 2**.
-  - RB then LB (or LB then RB): the attack's SF is the window for the **Ultimate**. Since anything can cancel into the Ultimate, a late second press still works.
-  - RT then LT (or LT then RT): the heavy's (or the defense's) SF is the window for the **weapon swap**.
-- In the sim this is: **a Super, the Ultimate or the weapon swap replaces any action still in its SF** (and gives back its Stamina and Mana). A dodge can be canceled into a Super at any point, and anything into the Ultimate.
-- These are the gamepad's default chords. Remapped controls can use any input or pair of inputs (see Rebinding).
 
 ## Keyboard (defaults)
 
 | Action | Key |
 |---|---|
 | Move | W A S D (they steer the menus too, like the arrows) |
-| Light / Medium / Heavy | J / K / L |
-| Parry | I |
-| Dodge | Space |
-| Specials (X / B / Y) | 1 / 2 / 3 |
-| Super 1 | Q |
-| Super 2 | E |
+| Normal / Unique | J / K |
+| Block / parry | I |
+| Dash | Space |
+| Specials | 1 / 2 |
+| Super | Q |
 | Ultimate | R |
-| Switch weapon set | Tab |
 | Menu | Esc |
 
 ## Touch
 - **Left side: a stick** that appears wherever the thumb lands.
-- **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y top, X left, B right, A bottom), with LB and RB above it and LT and RT above those.
-- **Each two-button move has its own button between its two buttons** (no chords on touch): Super 1 between A and X, Super 2 between B and Y, the Ultimate between LB and RB, the weapon swap between LT and RT. Supers and the Ultimate have gold rims.
-- **Each button shows its pad name and what it does with the loadout in hand**: Light, Medium, Heavy, Parry (or Block with a shield), Dodge, and the names of the Specials, Supers and Ultimate of the weapon set in hand. A Skill whose weapon type isn't in hand, or an empty slot, is dimmed.
+- **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y Unique top, X Normal left, B Block / Parry right, A Dash bottom), with LB and RB (the Specials) above it and LT and RT (the Super and the Ultimate) above those. Supers and the Ultimate have gold rims.
+- **Each button shows its pad name and what it does with the loadout in hand**: Normal, Unique, Parry (or Block with a shield), Dash, and the names of the Specials, Super and Ultimate. A Skill whose weapon type isn't in hand, or an empty slot, is dimmed.
 - Menu and Reset (View) buttons.
 - **Landscape**: the controls lie over the game.
 - **Portrait**: the game sits at the top and the controls on a panel below it, like a handheld console.
@@ -91,8 +75,8 @@ Every menu is a **grid** the D-pad, the left stick and the arrow keys (or W A S 
 - **Tabs** are switched with LB / RB (the training menu, the gear chest, the Gemsmith and the Celestial Jeweler, Info), **accept** is A / Enter and **back** B / Esc on every screen. The creator's steps are the row of buttons on top (Page Up / Page Down on a keyboard).
 
 ## Rebinding
-- **Keyboard and gamepad can be rebound** in the menu. Each action has one binding per device: **one input, or two pressed together** (a combination). So Supers and the Ultimate can sit on a single key or on a pair.
-- When a combination completes, it replaces the single action of its last input: with Super 1 on A + X, pressing X while holding A gives Super 1, not Special 1. The SF-window rule above still decides how a Super replaces an action already started.
+- **Keyboard and gamepad can be rebound** in the menu. Each action has one binding per device: **one input, or two pressed together** (a combination), though no default uses one now.
+- When a combination completes, it replaces the single action of its last input.
 - **Esc / the Menu button can't be rebound**, and cancel a rebind in progress. Bindings are saved on the device.
 - **Set up gamepad** (web): if a pad's buttons land in the wrong places, the controls page can learn its layout by asking for each button in turn.
 - With a PlayStation pad, button names switch to PlayStation's (Cross = A, Circle = B, Square = X, Triangle = Y, L1 / R1 = LB / RB, L2 / R2 = LT / RT, Options = Menu).

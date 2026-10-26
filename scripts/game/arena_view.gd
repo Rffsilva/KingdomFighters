@@ -2366,8 +2366,7 @@ func _button_names(action: String) -> String:
 
 func _controls_text() -> String:
 	var parts: Array[String] = []
-	for pair in [["Light", "light_attack"], ["Medium", "medium_attack"], ["Heavy", "heavy_attack"],
-			["Parry / block", "defense"], ["Dodge", "dodge"]]:
+	for pair in [["Normal", "normal"], ["Unique", "unique"], ["Block / parry", "defense"], ["Dash", "dodge"]]:
 		parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
 	parts.append("Menu: Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 	return "   ".join(parts)

@@ -161,7 +161,7 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
         f += [("is_special", "true"), ("mana_cost", s.get("mana", 30))]
     if gauge:
         if first:
-            f.append(("super_cost", 1 if cat == "super" else 3))
+            f.append(("super_cost", 1 if cat == "super" else 2))
         f.append(("is_gauge_move", "true"))
         if cat == "ultimate":
             f.append(("cancels_anything", "true"))

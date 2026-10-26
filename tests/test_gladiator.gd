@@ -86,14 +86,12 @@ func _check(condition: bool, message: String) -> void:
 
 func _input(button := "") -> SimInput:
 	var input := SimInput.new()
-	input.light_attack = button == "light"
+	input.normal = button == "light"
 	input.medium_attack = button == "medium"
-	input.heavy_attack = button == "heavy"
-	input.special_x = button == "x"
-	input.special_b = button == "b"
-	input.special_y = button == "y"
-	input.super_1 = button == "s1"
-	input.super_2 = button == "s2"
+	input.unique = button == "heavy"
+	input.special_1 = button == "x"
+	input.special_2 = button == "b"
+	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
 	return input
 
@@ -370,7 +368,7 @@ func test_execution_whiff_gives_no_favor() -> void:
 	var sim := _sim(AXE, AXE, 600, EXECUTION)
 	_run(sim, 80, {0: [_input("ult"), null]})
 	_check(sim.fighters[0].buff == null, "no favor without contact")
-	_check(sim.fighters[0].super_milli == 0, "3 bars spent anyway")
+	_check(sim.fighters[0].super_milli == sim.super_max_milli(sim.fighters[0]) - 2 * CONFIG.super_bar_size * 1000, "2 bars spent anyway")
 
 
 func test_execution_is_invulnerable_through_sf_and_af() -> void:

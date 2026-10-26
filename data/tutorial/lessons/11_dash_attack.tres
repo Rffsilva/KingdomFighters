@@ -7,12 +7,12 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Press the medium attack at the end of a dodge and it strikes straight out of the dash: a dash attack. It's the fastest way to close the distance and strike."
-instruction = "Hold a direction toward the dummy and press {dodge}, then press {medium_attack} at the end of the dash."
+intro = "Press the Normal at the end of a dodge and it strikes straight out of the dash: a dash attack. It's the fastest way to close the distance and strike."
+instruction = "Hold a direction toward the dummy and press {dodge}, then press {normal} at the end of the dash."
 goal = 1
 roles = Array[StringName]([&"medium"])
 from_roles = Array[StringName]([&"dodge"])
-demo = Array[String](["10 dodge E", "18 medium"])
+demo = Array[String](["10 dodge E", "22 normal"])
 
 [resource]
 script = ExtResource("1")

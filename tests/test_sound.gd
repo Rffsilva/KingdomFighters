@@ -254,7 +254,7 @@ func test_director_plays_a_fight_once() -> void:
 	var sim := _fight()
 	var director := SoundDirector.new()
 	var light := SimInput.new()
-	light.light_attack = true
+	light.normal = true
 	var seen: Array[StringName] = []
 	for i in 80:
 		var inputs: Array[SimInput] = [light if i == 0 else SimInput.new(), SimInput.new()]
@@ -273,7 +273,7 @@ func test_director_ignores_a_replayed_tick() -> void:
 	var sim := _fight()
 	var director := SoundDirector.new()
 	var light := SimInput.new()
-	light.light_attack = true
+	light.normal = true
 	var total := 0
 	for i in 60:
 		var inputs: Array[SimInput] = [light if i == 0 else SimInput.new(), SimInput.new()]

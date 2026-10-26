@@ -18,10 +18,9 @@ const MARKER_PX := 30
 const SEED := 1
 
 const BUTTONS := {
-	"light": "light_attack", "medium": "medium_attack", "heavy": "heavy_attack",
-	"parry": "defense", "block": "defense", "dodge": "dodge", "swap": "weapon_swap",
-	"sp1": "special_x", "sp2": "special_b", "sp3": "special_y",
-	"super1": "super_1", "super2": "super_2", "ult": "ultimate",
+	"normal": "normal", "light": "normal", "medium": "normal", "unique": "unique", "heavy": "unique",
+	"parry": "defense", "block": "defense", "dodge": "dodge", "dash": "dodge",
+	"sp1": "special_1", "sp2": "special_2", "super": "super_move", "ult": "ultimate",
 }
 
 var lesson: LessonData
@@ -294,14 +293,13 @@ func _build_roles(p: FighterState) -> void:
 			if w.defense.guard_counter:
 				_add_role(w.defense.guard_counter, [&"guard_counter", &"medium"])
 	_add_role(s.dodge, [&"dodge"])
-	_add_role(CONFIG.weapon_swap, [&"weapon_swap"])
-	var slots := [&"special_x", &"special_b", &"special_y"]
+	var slots := [&"special_1", &"special_2"]
 	for list in [s.specials, s.specials_2]:
-		for k in mini(list.size(), 3):
+		for k in mini(list.size(), FighterStats.SPECIAL_SLOTS):
 			_add_role(list[k], [&"special", slots[k]])
 	for list in [s.supers, s.supers_2]:
-		for k in mini(list.size(), 2):
-			_add_role(list[k], [&"super", &"super_1" if k == 0 else &"super_2"])
+		for k in mini(list.size(), FighterStats.SUPER_SLOTS):
+			_add_role(list[k], [&"super"])
 	for u in [s.ultimate, s.ultimate_2]:
 		_add_role(u, [&"ultimate"])
 

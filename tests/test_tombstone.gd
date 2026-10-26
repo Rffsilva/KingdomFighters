@@ -57,7 +57,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _light() -> SimInput:
 	var input := SimInput.new()
-	input.light_attack = true
+	input.normal = true
 	return input
 
 

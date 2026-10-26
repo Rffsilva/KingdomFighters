@@ -138,16 +138,14 @@ func _button(skill: ActionData) -> String:
 func _input(button := "", dir := Facing.NONE) -> SimInput:
 	var input := SimInput.new()
 	input.move_dir = dir
-	input.light_attack = button == "light"
+	input.normal = button == "light"
 	input.medium_attack = button == "medium"
-	input.heavy_attack = button == "heavy"
+	input.unique = button == "heavy"
 	input.defense = button == "defense"
 	input.dodge = button == "dodge"
-	input.special_x = button == "x"
-	input.special_b = button == "b"
-	input.special_y = button == "y"
-	input.super_1 = button == "s1"
-	input.super_2 = button == "s2"
+	input.special_1 = button == "x"
+	input.special_2 = button == "b"
+	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
 	input.weapon_swap = button == "swap"
 	return input
@@ -251,12 +249,12 @@ func test_ranger_sets_can_use_their_skills() -> void:
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
 		skills.append(f.ultimate())
-		_check(skills.size() == 6 and not skills.has(null), "set %d: 3 Specials, 2 Supers, an Ultimate" % (set + 1))
+		_check(skills.size() == 4 and not skills.has(null), "set %d: 2 Specials, a Super and an Ultimate" % (set + 1))
 		for a in skills:
 			if a:
 				all[a] = true
 				_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
-	_check(all.size() == 12, "12 different Skills across the two sets")
+	_check(all.size() == 8, "8 different Skills across the two sets")
 
 
 func test_ranger_wears_the_duelist_set() -> void:

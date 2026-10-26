@@ -204,7 +204,7 @@ func _test_a_shield_wall_guards_the_front() -> void:
 		var health := boss.health_milli
 		var blocked := 0
 		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
-		inputs[0].light_attack = true
+		inputs[0].normal = true
 		sim.step(inputs)
 		for t in 40:
 			_step(sim, 1)

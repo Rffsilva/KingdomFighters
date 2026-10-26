@@ -94,16 +94,14 @@ func _check(condition: bool, message: String) -> void:
 func _input(button := "", dir := Facing.NONE) -> SimInput:
 	var input := SimInput.new()
 	input.move_dir = dir
-	input.light_attack = button == "light"
+	input.normal = button == "light"
 	input.medium_attack = button == "medium"
-	input.heavy_attack = button == "heavy"
+	input.unique = button == "heavy"
 	input.defense = button == "defense"
 	input.dodge = button == "dodge"
-	input.special_x = button == "x"
-	input.special_b = button == "b"
-	input.special_y = button == "y"
-	input.super_1 = button == "s1"
-	input.super_2 = button == "s2"
+	input.special_1 = button == "x"
+	input.special_2 = button == "b"
+	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
 	input.weapon_swap = button == "swap"
 	return input
@@ -237,7 +235,7 @@ func test_crusader_sets_use_their_skills() -> void:
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
 		skills.append(f.ultimate())
-		_check(skills.size() == 6 and not skills.has(null), "set %d: 3 Specials, 2 Supers, an Ultimate" % (set + 1))
+		_check(skills.size() == 4 and not skills.has(null), "set %d: 2 Specials, a Super and an Ultimate" % (set + 1))
 		for a in skills:
 			if a:
 				all[a] = true
@@ -246,14 +244,14 @@ func test_crusader_sets_use_their_skills() -> void:
 				_check(learned.has(a), "%s is learned" % a.display_name)
 				_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY,
 					ActionData.WeaponClass.NONE], "%s is Melee, Holy or Neutral" % a.display_name)
-	_check(all.size() == 12, "12 different Skills")
+	_check(all.size() == 8, "8 different Skills")
 	f.weapon_set = 1
-	_check(_names(f.specials()) == ["Burning Charge", "Censer Storm", "Holy Pillar"]
-		and _names(f.supers()) == ["Zealot's Fury", "Earthsplitter"] and f.ultimate() == CRUSADE,
+	_check(_names(f.specials()) == ["Burning Charge", "Censer Storm"]
+		and _names(f.supers()) == ["Zealot's Fury"] and f.ultimate() == CRUSADE,
 		"set 2: the charging zealot, Crusade")
 	f.weapon_set = 0
-	_check(_names(f.specials()) == ["Falling Star", "Hallowed Embers", "Heal"]
-		and _names(f.supers()) == ["Cleansing Fire", "Divine Verdict"] and f.ultimate() == PYRE,
+	_check(_names(f.specials()) == ["Falling Star", "Hallowed Embers"]
+		and _names(f.supers()) == ["Cleansing Fire"] and f.ultimate() == PYRE,
 		"set 1: the burning templar, Pyre")
 
 
@@ -345,13 +343,13 @@ func test_censer_storm_hits_three_times_all_around() -> void:
 func test_hallowed_embers_burn_a_spot_ahead() -> void:
 	var at := HALLOWED_EMBERS.projectile.spawn_distance
 	var sim := _crusader_sim(at)
-	var events := _run(sim, HALLOWED_EMBERS.startup + HALLOWED_EMBERS.projectile.lifetime + 2, {0: [_input("y"), null]})
+	var events := _run(sim, HALLOWED_EMBERS.startup + HALLOWED_EMBERS.projectile.lifetime + 2, {0: [_input(_promote(sim, "y")), null]})
 	_check(_hits(events) == HALLOWED_EMBERS.projectile.max_hits, "the embers burn %d times (got %d)"
 		% [HALLOWED_EMBERS.projectile.max_hits, _hits(events)])
 	_check(_lost(sim) - _dot(events) == HALLOWED_EMBERS.damage * HALLOWED_EMBERS.projectile.max_hits, "spell damage per hit")
 	_check(_dot(events) > 0, "and the target burns")
 	var far := _crusader_sim(300)
-	_run(far, HALLOWED_EMBERS.startup + HALLOWED_EMBERS.projectile.lifetime + 2, {0: [_input("y"), null]})
+	_run(far, HALLOWED_EMBERS.startup + HALLOWED_EMBERS.projectile.lifetime + 2, {0: [_input(_promote(far, "y")), null]})
 	_check(_lost(far) == 0, "nothing past the burning ground")
 
 
@@ -382,11 +380,11 @@ func test_zealots_fury_flurry_ends_in_a_finisher() -> void:
 func test_aegis_of_flame_burns_around_and_buffs_hit_or_miss() -> void:
 	var sim := _crusader_sim(60)
 	sim.fighters[1].pos = Vector2i(-60, 0) * CombatSim.UNITS_PER_PX
-	var events := _run(sim, AEGIS.total_frames(), {0: [_input("s2"), null]})
+	var events := _run(sim, AEGIS.total_frames(), {0: [_input(_promote(sim, "s2")), null]})
 	_check(_hits(events) == 4, "four hits all around (got %d)" % _hits(events))
 	_check(_lost(sim) >= 4 * AEGIS.damage, "spell damage, plus the aura's burn once buffed")
 	var whiff := _crusader_sim(700)
-	_run(whiff, AEGIS.startup + 1, {0: [_input("s2"), null]})
+	_run(whiff, AEGIS.startup + 1, {0: [_input(_promote(whiff, "s2")), null]})
 	_check(whiff.fighters[0].buff == AEGIS.self_buff, "buffed on the first AF frame, even on a whiff")
 	_check(whiff.flinch_threshold(whiff.fighters[0]) > ActionData.Poise.LIGHT, "lights no longer flinch")
 
@@ -408,7 +406,7 @@ func test_divine_verdict_two_blows_combo() -> void:
 	var first_hit := -1
 	var escaped := false
 	for _i in 120:
-		_run(sim, 1, {0: [_input("s2"), null]})
+		_run(sim, 1, {0: [_input(_promote(sim, "s2")), null]})
 		if first_hit < 0 and _lost(sim) > 0:
 			first_hit = sim.tick
 		if _lost(sim) == total:
@@ -556,3 +554,29 @@ func test_templar_set_stats() -> void:
 ## Display names of Skills, to compare loadouts.
 func _names(skills: Array) -> Array:
 	return skills.map(func(a): return a.display_name)
+
+
+## The kit has 2 Specials and a Super: this preset's third Special ("y") and
+## second Super ("s2") go into the first slot for the test, and the button
+## that casts them is returned. Other buttons come back as they are.
+func _promote(sim: CombatSim, button: String) -> String:
+	if button != "y" and button != "s2":
+		return button
+	var f := sim.fighters[0]
+	var stats := f.stats
+	if not stats.has_meta("promoted"):
+		var specials: Array[ActionData] = stats.specials if f.weapon_set == 0 else FighterStats._with_fallback(stats.specials_2, stats.specials)
+		var supers: Array[ActionData] = stats.supers if f.weapon_set == 0 else FighterStats._with_fallback(stats.supers_2, stats.supers)
+		var picked: Array[ActionData] = []
+		picked.append(specials[2] if button == "y" else supers[1])
+		if button == "y":
+			if f.weapon_set == 0:
+				stats.specials = picked
+			else:
+				stats.specials_2 = picked
+		elif f.weapon_set == 0:
+			stats.supers = picked
+		else:
+			stats.supers_2 = picked
+		stats.set_meta("promoted", button)
+	return "x" if button == "y" else "s1"

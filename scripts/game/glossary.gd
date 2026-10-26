@@ -97,8 +97,8 @@ static func _sf_af_rf(a: ActionData) -> String:
 static func _basics(r: StatRules, h: Color) -> String:
 	return _section("The basics", h) + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level gives %d stat points to spend (your archetype spends level 1's), and each level past the first +%d Health, +%d Mana, +%d Stamina and +%d carry capacity.
 [b]Archetype[/b]: a new character picks one of 10: a Barbarian, a Wizard, a Ranger, a Cleric or one of the six hybrids between them. It spends your first stat points and gives your starting gear. After that nothing locks you in: your stats and weapons decide what you become.
-[b]Weapon set[/b]: you carry two. Each set has a weapon in each hand (or one two-handed weapon) and its own Skills. Pressing both triggers together (RT + LT on a gamepad) switches sets, which is an action like any other.
-[b]Light, medium and heavy attacks[/b]: every weapon has three attacks and a defense (a parry, or a block for shields). The light is fast, the heavy slow and strong. With a weapon in each hand, the medium comes from the off hand.
+[b]Your kit[/b]: eight buttons. The [b]Normal[/b] attack, the [b]Unique[/b] attack, [b]Block / Parry[/b], the [b]Dash[/b], two [b]Specials[/b], a [b]Super[/b] and an [b]Ultimate[/b]. There is no weapon swap: you carry one weapon set.
+[b]Normal and Unique attacks[/b]: the Normal is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). The block is a parry, or a block for shields.
 [b]Contact[/b]: an attack that hits or is blocked. [b]Whiff[/b]: an attack that connects with nothing.
 [b]Add and Increase[/b]: the game's wording for bonuses. [b]Add[/b] is a flat amount ("Add 20 Health"). [b]Increase[/b] is a percentage of what you already have ("Increase attack speed by 10%%"). [b]Reduce[/b] is a percentage cut to a cost.""" % [
 		r.max_level, r.stat_points_per_level, r.health_per_level, r.mana_per_level,
@@ -107,9 +107,9 @@ static func _basics(r: StatRules, h: Color) -> String:
 
 static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 	return _section("Resources", h) + """[b]Health[/b]: at zero, you're down.
-[b]Stamina[/b]: spent by attacks, Specials, dodges, parries and blocks. An action only starts if you have its whole cost, and pays it all upfront. Stamina doesn't come back during an action that costs it, so spamming leaves you empty. Walking, Supers and Ultimates are free.
+[b]Stamina[/b]: spent by attacks, dashes, parries and blocks. An action only starts if you have its whole cost, and pays it all upfront. Stamina doesn't come back during an action that costs it, so spamming leaves you empty. Walking, Specials, Supers and Ultimates are free.
 [b]Mana[/b]: spent by Specials. Damage from your weapon attacks gives back Mana (%d%% of the damage dealt), and it also comes back slowly by itself. Damage from Specials gives none, so weapon attacks feed your Specials.
-[b]Super gauge[/b]: %d bars of %d points each, spent by Supers (1 bar) and Ultimates (3 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per point of damage you deal, %s per point you take. Low levels deal and take less damage, so they fill it faster: %s as fast at level 1, sliding down to normal at level %d. Supers and Ultimates fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
+[b]SG[/b] (the Super gauge): %d bars of %d points each, spent by Supers (1 bar) and Ultimates (2 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per point of damage you deal, %s per point you take. Low levels deal and take less damage, so they fill it faster: %s as fast at level 1, sliding down to normal at level %d. Supers and Ultimates fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
 		c.mana_gain_percent, c.super_bars, c.super_bar_size,
 		_milli(c.super_gain_milli_per_damage), _milli(c.super_taken_milli_per_damage),
 		"%s×" % _num(r.super_gain_percent_at_first_level / 100.0, 2), r.max_level,
@@ -117,14 +117,13 @@ static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 
 
 static func _skills(c: SimConfig, h: Color) -> String:
-	return _section("Skills", h) + """[b]Skills[/b] is the name for all three kinds of special moves: Specials, Supers and Ultimates. Each weapon set carries its own: 3 Specials, 2 Supers and 1 Ultimate. On a run, you'll learn new ones by picking 1 of 3 random offers, weighted by your stats.
-[b]Specials[/b]: your three Special buttons. They cost Mana and Stamina. Spells, dashes, reversals, projectiles: the moves you build your game around.
-[b]Supers[/b]: cost 1 bar of the Super gauge and no Stamina (A + X and B + Y on a gamepad). They stagger harder than any attack (super poise) and you're invulnerable during their startup, so they work as reversals.
-[b]Ultimates[/b]: cost %d bars and no Stamina (RB + LB on a gamepad). Invulnerable during startup and active frames, and they can cancel anything, at any time, even a whiff. The only moves that make a Boss flinch.
+	return _section("Skills", h) + """[b]Skills[/b] is the name for all three kinds of special moves: Specials, Supers and Ultimates. You carry 2 Specials, 1 Super and 1 Ultimate, on the top buttons. On a run, you'll learn new ones by picking 1 of 3 random offers, weighted by your stats.
+[b]Specials[/b]: your two Special buttons (LB and RB on a gamepad). They cost Mana only. Spells, dashes, reversals, projectiles: the moves you build your game around.
+[b]Supers[/b]: cost 1 bar of SG and no Stamina (LT on a gamepad). They stagger harder than any attack (super poise) and you're invulnerable during their startup, so they work as reversals.
+[b]Ultimates[/b]: cost 2 bars and no Stamina (RT on a gamepad). Invulnerable during startup and active frames, and they can cancel anything, at any time, even a whiff. The only moves that make a Boss flinch.
 [b]Skill types[/b]: a Skill is [b]Melee[/b], [b]Ranged[/b], [b]Magic[/b] or [b]Holy[/b], and needs a weapon of that type in either hand of the current set to be used (Fists count as Melee). [b]Neutral[/b] Skills need no weapon. The screen marks the Skills your weapons in hand can't use.
 [b]Skill icons[/b]: an icon is the shape of the Skill's effect, in its damage type's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Precision, a flame for Spirit, chevrons for Dexterity), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.
-[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" % [
-		c.super_bars]
+[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet."""
 
 
 static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:

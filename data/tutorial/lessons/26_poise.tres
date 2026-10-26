@@ -7,11 +7,11 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Strong enemies don't flinch from weak hits (their poise is high). This Champion, a tougher kind of enemy, ignores light attacks. Start your combo with a stronger hit so it flinches, then follow with the heavy."
-instruction = "Combo the Champion starting with the medium: press {medium_attack} twice (medium, then heavy)."
+intro = "Strong enemies don't flinch from weak hits (their poise is high). This Champion, a tougher kind of enemy, ignores light attacks. Start with a stronger hit so it flinches: your Unique attack."
+instruction = "Hit the Champion with your Unique attack: {unique}."
 goal = 1
-min_combo = 2
-demo = Array[String](["10 medium", "20 medium"])
+roles = Array[StringName]([&"heavy"])
+demo = Array[String](["10 unique"])
 
 [resource]
 script = ExtResource("1")

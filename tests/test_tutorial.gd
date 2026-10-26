@@ -122,18 +122,18 @@ func test_a_light_combo_on_a_champion_is_not_a_combo() -> void:
 	if l == null:
 		return
 	var runner := TutorialRunner.new(l)
-	var track := TutorialRunner.parse_track(PackedStringArray(["10 light", "16 light", "26 light"]))
+	var track := TutorialRunner.parse_track(PackedStringArray(["10 light", "50 light", "90 light"]))
 	for t in 150:
 		_check(not runner.step(track.get(runner.sim.tick, SimInput.new())), "a light chain made the Champion flinch")
 
 
 func test_demo_tracks_parse() -> void:
 	var track := TutorialRunner.parse_track(PackedStringArray(["5 light", "10-12 NE block", "12 sp2"]))
-	_check(track[5].light_attack, "light pressed on 5")
+	_check(track[5].normal, "light pressed on 5")
 	_check(track[10].defense and track[10].defense_held, "block pressed on 10")
 	_check(not track[11].defense and track[11].defense_held, "block held on 11")
 	_check(track[12].move_dir == 7, "NE held on 12")
-	_check(track[12].special_b, "sp2 pressed on 12")
+	_check(track[12].special_2, "sp2 pressed on 12")
 	_check(TutorialRunner.track_length(track) == 12, "track length")
 
 

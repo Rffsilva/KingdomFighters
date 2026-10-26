@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "A Rooted fighter can't walk for a while. Root an opponent to keep it in place for your attacks, or to get away from it."
-instruction = "Root the dummy with Entangling Roots: {special_b}."
+instruction = "Root the dummy with Entangling Roots: {special_2}."
 goal = 6
 statuses = Array[StringName]([&"rooted"])
 demo = Array[String](["10 sp2"])
@@ -31,7 +31,7 @@ player = ExtResource("3")
 player_pos = Vector2i(-120, 0)
 opponent = ExtResource("4")
 opponent_pos = Vector2i(80, 0)
-opponent_action = &"special_x"
+opponent_action = &"special_1"
 opponent_interval = 180
 opponent_first = 60
 steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])

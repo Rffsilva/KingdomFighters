@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "After a successful parry you're immune for a moment (you flash white), so hit back right away: the opponent can't hit you back."
-instruction = "Parry an attack with {defense}, then hit back at once with {light_attack}. The window is very short: press as soon as you see the flash."
+instruction = "Parry an attack with {defense}, then hit back at once with {normal}. The window is very short: press as soon as you see the flash."
 goal = 1
 after_parry = true
 demo = Array[String](["114 parry", "154 light"])
@@ -22,7 +22,7 @@ player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
-opponent_action = &"heavy_attack"
+opponent_action = &"unique"
 opponent_interval = 150
 opponent_first = 96
 steps = Array[ExtResource("2")]([SubResource("step_1")])
