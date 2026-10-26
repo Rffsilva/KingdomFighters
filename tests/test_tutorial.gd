@@ -35,6 +35,7 @@ func _run() -> void:
 		test_progress_is_saved_by_lesson_name,
 		test_levels_split_the_course,
 		test_one_level_alone,
+		test_feedback_note,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -178,6 +179,26 @@ func test_levels_split_the_course() -> void:
 	_check(TutorialCourse.LEVEL_BLURBS.size() == TutorialCourse.LEVEL_NAMES.size(), "a blurb per level")
 	_check(TutorialCourse.LEVEL_NEXT.size() == TutorialCourse.LEVEL_NAMES.size(), "a next line per level")
 	_check(COURSE.lessons[-1].resource_path.ends_with("30_final.tres"), "the final test is last")
+
+
+## A feedback note is kept with the lesson and step it was written on.
+const FEEDBACK := "user://tutorial_feedback.txt"
+
+
+func test_feedback_note() -> void:
+	await process_frame
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FEEDBACK))
+	var t = load("res://scenes/tutorial.tscn").instantiate()
+	root.add_child(t)
+	_check(t.first_unfinished() >= 0, "the whole course finds its first unfinished lesson")
+	t.menu._on_feedback("the dodge is too fast")
+	var text := FileAccess.get_file_as_string(FEEDBACK)
+	_check(text.contains("the dodge is too fast") and text.contains("Beginner, lesson 1"), "note kept with its lesson")
+	t.menu._on_feedback("   ")
+	_check(FileAccess.get_file_as_string(FEEDBACK).count("\n") == 1, "empty notes are dropped")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FEEDBACK))
+	root.remove_child(t)
+	t.free()
 
 
 ## The Helper teaches one level on its own: the tutorial starts on that

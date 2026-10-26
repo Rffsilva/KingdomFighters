@@ -6,14 +6,14 @@ extends Resource
 const LEVEL_NAMES := ["Beginner", "Intermediate", "Advanced"]
 ## What each level is for, and where to go when it's done.
 const LEVEL_BLURBS := [
-	"Moving, the three attacks, Stamina, gatling combos, the dodge, the parry and the shield block.",
-	"Links, walls, dash attacks, counters, the guard counter and your first Specials.",
+	"Moving, the three attacks, Stamina, gatling combos, the dodge, the parry (the defense button blocks instead when you hold a shield) and the shield block.",
+	"Links, walls, dash attacks, counters, the guard counter and your first Specials. The Skills here belong to ready-made fighters: yours come from your character's level-ups and the courtyard's gear chest.",
 	"Supers, the Ultimate, weapon sets, poise, status effects and a final fight.",
 ]
 const LEVEL_NEXT := [
-	"Next: Intermediate. Or try what you learned against the AI in the Training Room.",
+	"Next: Intermediate. Or try what you learned against the AI in the Training Room. To play for real, pick Kingdom and make a character: in its courtyard the Helper replays any lesson and the Dungeon door starts a run.",
 	"Next: Advanced. The Training Room's Presets tab has a ready-made fighter for each archetype.",
-	"That is the whole combat. Next: make a character in Kingdom and take it to the Dungeon, or duel a friend in Versus.",
+	"That is the whole combat. Next: make a character in Kingdom (the Trainer there picks your levels and the Dungeon door starts a run), or duel a friend in Versus.",
 ]
 
 @export var lessons: Array[LessonData] = []

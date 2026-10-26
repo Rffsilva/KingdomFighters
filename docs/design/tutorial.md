@@ -24,6 +24,17 @@ The 30 lessons are split into **Beginner** (9), **Intermediate** (11) and **Adva
 ## The Helper (built 2026-10-25)
 The user asked for "an npc in the courtyard called the helper, and let players do each of the tutorials separately from this npc". The **Helper** is a small figure in a green hooded robe with an open book, standing in the open ground south of the keep (`CourtyardLayout.helper`; not solid, so the game server's walls still match until it is released). Use (light attack, Enter or A) opens his menu (`helper.gd`): Beginner, Intermediate and Advanced as buttons with their progress and what they cover. Picking one opens the Tutorial on **that level alone** (`Tutorial.only_level`): it starts on the level's first unfinished lesson (the first one when all are done), Previous / Next lesson and the lesson list stay inside the level, and the level's closing card (and the menu's last button) says **Back to the courtyard**, where the character stands by the Helper again. The progress is the same one the main menu's Tutorial saves. Online mode: the Helper says to pick Kingdom, like the Trainer.
 
+## New player review (built 2026-10-26)
+The user asked for feedback from the tutorial as a new player and then "fix all of it". What changed (wording **Proposed**):
+- The Move lesson's card names the bars (red Health, green Stamina, blue Mana) and the Esc / Start menu.
+- Timing words got numbers or cues: the guard counter, guard dash and parry counter windows are 5 frames ("about a twelfth of a second"), the link says "the moment the swing ends, while the dummy is still reeling".
+- Jargon is explained where it first shows: gatling next to chain, Champion (a tougher rank), Chilled (slowed). Some cards were cut shorter (Long combo, Super reversal, Poise).
+- Weapon swap says the Skill bar changes (the HUD no longer shows the set).
+- Final test says you can't lose (a fallen player's Health refills).
+- The closing cards say the defense button blocks with a shield, that the tutorial's Skills belong to ready-made fighters, and where to go to play (Kingdom, the Helper, the Trainer, the Dungeon door).
+- **Send feedback** in the tutorial menu: type a note, it is saved with the level, lesson and step to `user://tutorial_feedback.txt` and copied to the clipboard to paste to the makers. A server inbox is not built (see the to-do list).
+- Fixed: opening the Tutorial from the main menu always started on lesson 1 instead of the first unfinished one (`first_unfinished` assigned an untyped array).
+
 ## Lessons
 
 The table is in the order the lessons were written; the course plays them in the three levels above.

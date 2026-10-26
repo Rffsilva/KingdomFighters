@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "You carry 2 weapon sets and can switch between them at any time, for example from a quick weapon to a slow, heavy one, to suit the fight."
-instruction = "Press {weapon_swap} to switch to your second set, the Greatmaul."
+instruction = "Press {weapon_swap} to switch to your second set, the Greatmaul. The Skill bar at the bottom changes to its Skills."
 goal = 5
 roles = Array[StringName]([&"weapon_swap"])
 demo = Array[String](["10 swap"])

@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "Blocking keeps you safe but doesn't hurt the attacker. Right after a block, the medium attack becomes the guard counter, which can't be hit while it starts: it turns your defense into an attack."
-instruction = "Block a strike with {defense}, then press {medium_attack} right after it."
+instruction = "Block a strike with {defense}, then press {medium_attack} the instant the block lands. The window is short, about a twelfth of a second."
 goal = 1
 roles = Array[StringName]([&"guard_counter"])
 demo = Array[String](["100-125 block", "122 medium"])
