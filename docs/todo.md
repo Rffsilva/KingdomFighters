@@ -193,9 +193,22 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** should the tutorial also teach the Kingdom (a fourth "Kingdom" level played in the courtyard)? Recommended: yes, as a short fourth level in the courtyard, after Advanced.
 
 ## Art (see [design/art-style.md](design/art-style.md))
-- [ ] Family color swaps, environment art, ink splashes, blinking. (added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
+- [ ] Family color swaps, ink splashes, blinking. (environment art: floors, walls and chests built 2026-10-25 by the art review, the rest is below; added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which of these first? Recommended: family color swaps, since they make a family read as a family in Versus.
+- [ ] **Model the rest of the world** (art review, 2026-10-25): floors, walls and chests are low poly now; still flat shapes in the painters: the buildings' wood and cloth (Armory roof, counters, lectern, fences, well, signs), the doors and gates, torches and banners, the spikes, the set dressing's floor decals and wall art (`DungeonDressing`), the pen and the dueling ground. Model them in `tools/lowpoly/terrain.py` (or a sibling) and draw them with `TerrainArt`. (added 2026-10-25, art review thread; design: [art-style.md](design/art-style.md#the-world-2026-10-25-built))
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [ ] **Art for the next themes and races** (art review): a new dungeon theme tints the stone textures (colors only, in `tools/gen_dungeon_looks.py`) but wants its own set dressing, an emblem and a race with a body, head, soldier gear and bosses (caves, flooded ruins, frozen keep; see Races and enemies, "More races"). A theme that wants its own stone (moss, ice, sandstone) needs a texture variant. (added 2026-10-25, art review thread; design: [art-style.md](design/art-style.md#the-world-2026-10-25-built))
+  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Ask:** which theme and race next? Recommended: the Frozen Keep with a frost race (ice is the damage type with the fewest enemies), so its colors and stone read apart from the Crypt and the Graveyard.
+- [ ] **Skill marks on a phone, and the tile's corners** (art review): the stat mark (top right) and the status mark (bottom right) on a Skill's icon were checked on the desktop grid only; check them at the HUD's and the phone's icon size, and drop or enlarge a mark that is unreadable there. (added 2026-10-25, art review thread; design: [item-icons.md](design/item-icons.md))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **HUD polish from the art review** (low): give the "Weapon set 1: ... (switch: Tab / RT + LT)" line a panel like the menu hints footer, show an empty-slot glyph in the Skill bar instead of dashes, and audit that no face, hair or body facing is missing for either sex (the male folder has 23 more files than the female, probably the beards). (added 2026-10-25, art review thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Tier 1 armor looks drab** (art review, low): the starting tier is the dullest art in the game and the first thing a new character shows in the creator. (added 2026-10-25, art review thread; design: [equipment-and-loot.md](design/equipment-and-loot.md))
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** should tier 1 sets get more color and a distinguishing detail each? Recommended: yes, one accent color and one trim per archetype, keeping the tier 4 sets the richest.
+
 - [ ] **Defenses on the fighter**: the Barrier's translucent shell that cracks as it takes damage, and gray sparks where an armored fighter is hit (the HUD part and the Staggered tick numbers are built). (added 2026-10-25, defenses on the HUD thread; design: [art-style.md](design/art-style.md#defenses))
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** are the two in-world cues wanted, or is the HUD enough? Recommended: yes, the Barrier shell first, since a Wizard's shield is invisible in the world today.
