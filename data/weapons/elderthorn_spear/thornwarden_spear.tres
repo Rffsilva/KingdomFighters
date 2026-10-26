@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/weapons/spear/light.tres" id="2_light"]
 [ext_resource type="Resource" path="res://data/weapons/spear/medium.tres" id="3_medium"]
 [ext_resource type="Resource" path="res://data/weapons/spear/heavy.tres" id="4_heavy"]
+[ext_resource type="Resource" path="res://data/weapons/spear/elderthorn_spear_unique.tres" id="99_unique"]
 [ext_resource type="Resource" path="res://data/weapons/spear/parry.tres" id="5_parry"]
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
 
@@ -28,4 +29,5 @@ two_handed = true
 light_attack = ExtResource("2_light")
 medium_attack = ExtResource("3_medium")
 heavy_attack = ExtResource("4_heavy")
+unique = ExtResource("99_unique")
 defense = ExtResource("5_parry")

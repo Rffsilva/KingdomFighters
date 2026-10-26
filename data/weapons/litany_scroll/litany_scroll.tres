@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/weapons/litany_scroll/light.tres" id="2_light_attack"]
 [ext_resource type="Resource" path="res://data/weapons/litany_scroll/medium.tres" id="3_medium_attack"]
 [ext_resource type="Resource" path="res://data/weapons/litany_scroll/heavy.tres" id="4_heavy_attack"]
+[ext_resource type="Resource" path="res://data/weapons/litany_scroll/litany_scroll_unique.tres" id="99_unique"]
 [ext_resource type="Resource" path="res://data/weapons/litany_scroll/parry.tres" id="5_defense"]
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
 
@@ -26,4 +27,5 @@ holy = true
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")
 heavy_attack = ExtResource("4_heavy_attack")
+unique = ExtResource("99_unique")
 defense = ExtResource("5_defense")

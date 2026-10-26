@@ -87,7 +87,31 @@ The sim (actions, input, cancels, poise, stats, SG), input bindings and touch, t
 2. **Normal chain and cancels** (built 2026-10-26): melee Normals and Uniques also hit a cone (`ActionData.cone_percent`, default `SimConfig.normal_cone_percent` 100 = 45 degrees half angle, on top of the box, so reach is unchanged); the chain (still today's light, medium, heavy slots under the one Normal button, 3 hits; the families get their own hits in stage 5) continues up to `SimConfig.chain_window_frames` (8) into the recovery of a hit that connected; any Normal or Unique that connected cancels into a Special, Super or the dash (Skills don't cancel into Skills); the dash's last frames cancel into the Normal (the dash attack) or the Unique; a successful parry or block cancels into the dash. Stamina limits all of it (chain hits cost 120%). The view still draws the box, not the cone.
 3. **Poise bar** (built 2026-10-26) for everyone: `FighterState.poise_milli`, hits add `SimConfig.poise_damage` by poise level (40 / 70 / 100 / 150 / 300, **Proposed**) plus Strength (`StatRules.poise_damage_per_point`), a full bar flinches and empties (a fighter already in hitstun stays flinched), the bar waits 60 frames then drains 60 a second; players' bar is static (100), units get `UnitData.poise_max` or their rank's (Champion 160, Elite 220, Boss 300, so one Ultimate staggers a Boss); a poise buff adds 40 a tier; blocks and parries add none. The gatling no longer keeps its first hit's poise. Strength's flat damage was already added before scaling. "Glancing Blows" is now "Delayed damage" in every text (code names unchanged). The HUD shows a thin poise bar under Health. Tests that assume a hit flinches by its level use `tests/poise_legacy.gd`; `tests/test_poise.gd` tests the bar with the real numbers.
 4. **Hands** (built 2026-10-26): one weapon set (`FighterStats.weapon` and `off_hand`; the second set, the swap action and the Versus start set are gone, an old character's second-set gear is tucked into the Armory by `AccountChest.tuck_spares`), `WeaponData.off_hand_kind` (Shield, Seal, Catalyst, Buckler) with `StatRules.off_hand_effect` (Shield: less stamina per blocked hit, Seal: less hold drain, Catalyst: wider block arc, Buckler: faster block), all off hands block and have no attacks (their old attack data stays on the files until stage 5), Power comes from the main hand only, the Wasp Buckler line (Precision) replaces the Crossbows (art and icons rendered), the chest's off hand slot only offers off hand items. The Ranger is Knives + Buckler. Tests that assumed two sets or off hand attacks were rewritten or dropped.
-5. **Uniques and Normal chains per weapon family** (20), a few families per PR, with animations.
+5. **Uniques and Normal chains per weapon family** (built 2026-10-26, in one PR): `WeaponData.unique` (read by Y through `unique_action()`, the heavy when empty), one Unique per main hand family written by `tools/gen_uniques.py` from the family's heavy move (`<family>_unique.tres` next to the move files, shared by every tier, numbers **Proposed**), see the table below. The Normal chain stays the family's light, medium and heavy (about 3 hits). The Uniques play their family heavy's animation until each gets its own (to do, `docs/todo.md`).
+
+| Family | Unique | What it is |
+|---|---|---|
+| War Hammer | Earthshaker | a slam all around the hammer |
+| Greatmaul | Colossus Crush | a slow overhead that sends the target flying |
+| Bloodsand Axe | Arena Cleave | a wide swing that catches a crowd |
+| Colosseum Halberd | Impaling Sweep | the halberd's long reach in one hard thrust |
+| Elderthorn Spear | Impaling Lunge | a lunge across the floor that opens a wound |
+| Dawnbreaker | Dawn Cleave | a long, bright blow of the great blade |
+| Censer Flail | Orbiting Censer | the censer circles and hits again and again |
+| Thornroot Cudgel | Briar Lash | a reaching swing that slows the target |
+| Penitent Lash | Scourge | a long whip that cuts and bleeds |
+| Dawnfist Wraps | Fist Flurry | a fast burst of hits |
+| Rimeblood Kris | Rime Stab | a quick stab that chills |
+| Gloamfrost Spellblade | Frostbound Slash | a wide slash that freezes the legs |
+| Windreaper | Reaping Gale | a spinning cut that hits all around |
+| Kestrel Knives | Quick Hurl | a fast throw to keep the distance |
+| Galewing Recurve | Piercing Shot | a slow, hard arrow |
+| Staff | Arcane Surge | a burst of mana all around the staff |
+| Wand | Spark Burst | a fast spark, little damage |
+| Last Rite Sceptre | Rite of Judgment | a ring of holy light |
+| Litany Scroll | Recitation | a chant that wounds all around, again and again |
+| Codex Of Ages | Tome Slam | the codex brought down wide and hard |
+
 6. **Skills**: 2 + 1 + 1 slots, pools and offers redone, presets.
 7. **Tutorial, Glossary, AI and soldier kits, saves migration, cleanup.**
 

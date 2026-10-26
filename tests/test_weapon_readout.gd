@@ -37,7 +37,7 @@ func _init() -> void:
 	var p: FighterStats = PLAYER.duplicate()
 	_check(WeaponReadout.attack_damage(leveled, leveled.light_attack, p, rules)
 		> WeaponReadout.attack_damage(HAMMER, HAMMER.light_attack, p, rules), "gear level raises the readout")
-	_check(WeaponReadout.text(HAMMER, p, rules).contains("Light"), "the text names the attacks")
+	_check(WeaponReadout.text(HAMMER, p, rules).contains("Normal"), "the text names the attacks")
 	_check(WeaponReadout.base_text(leveled).contains("+12"), "the base text names the gear level")
 	_finish()
 

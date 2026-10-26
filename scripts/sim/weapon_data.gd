@@ -155,7 +155,7 @@ func types_text() -> String:
 ## Whether the weapon gives action `a` (one of its moves, or its guard counter).
 func has_move(a: ActionData) -> bool:
 	var counter: ActionData = defense.guard_counter if defense else null
-	return a != null and a in [light_attack, medium_attack, heavy_attack, defense, counter]
+	return a != null and a in [light_attack, medium_attack, heavy_attack, unique, defense, counter]
 
 
 ## The stats the requirement is needed in: the main ones of its scaling
