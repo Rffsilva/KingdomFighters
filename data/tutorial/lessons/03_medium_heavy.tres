@@ -15,7 +15,7 @@ demo = Array[String](["10 medium"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-intro = "The heavy is the slowest and strongest attack. It's easy to see coming, so save it for when the opponent can't answer, like at the end of a combo."
+intro = "The heavy is the slowest and strongest attack. Enemies can see it coming, so use it when they can't react, like right after another hit."
 instruction = "Hit the dummy with the heavy attack: {heavy_attack}."
 goal = 1
 roles = Array[StringName]([&"heavy"])
