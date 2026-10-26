@@ -1,0 +1,97 @@
+# Combat rework (decided 2026-10-26, nothing built yet)
+
+Ricardo's cut-the-complexity pass on combat (thread "Cut complexity and make the game clearer"). It replaces light / medium / heavy, the Gatling and the second weapon with a smaller kit. **This is a major rewrite and it will be built slowly, in stages** (see Build order). Until a stage is built, [combat.md](combat.md) and the other docs still describe the game. The pre-rework game is kept by the `play-test-1` tag. Items marked **Proposed** are Claude's, not confirmed.
+
+## The kit at a glance
+| Before | After |
+|---|---|
+| Light, medium, heavy, Gatling chains | **Normal** (cone, 3-hit chain) and **Unique** (one per weapon family) |
+| 3 Specials, 2 Supers, 1 Ultimate per weapon set, 2 weapon sets | **2 Specials, 1 Super, 1 Ultimate** for the character. No second weapon, no weapon swap |
+| Ultimate costs 3 bars | Ultimate costs **2 bars** |
+| Super gauge | Called **SG** from now on. Same fill calculation as today (0.3 per damage dealt, 0.15 per damage taken) |
+| Specials cost Mana and Stamina | Specials cost **Mana only** |
+| One-handed weapon + dual wield or shield | One-handed weapons split into **main hand** and **off hand** |
+| Players have no poise (flinch from everything) | **Poise is a filling bar** for everyone, bosses included |
+| Glancing Blows | Renamed **Delayed damage** (Precision's armor defense, mechanic unchanged) |
+
+## Buttons (Xbox notation; Proposed layout where marked)
+| Button | Action |
+|---|---|
+| X | **Normal** attack |
+| Y | **Unique** attack |
+| A | **Dash** (the dodge and the dash are the same action) |
+| B | **Block** with an off hand, **parry** without one |
+| LB / RB | Special 1 / Special 2 (**Proposed**) |
+| LT | Super (**Proposed**) |
+| RT | Ultimate (**Proposed**) |
+
+Skills sit on the top buttons (bumpers and triggers). Keyboard and touch layouts follow the same split and are redone with it (**Proposed** when built, see [controls.md](controls.md)). The two-button rule for Supers and Ultimates and the Soulslike gamepad preset need a pass once the layout is built.
+
+## Normal attack
+- A **cone** attack. Pressing it again during the window after a hit continues the chain: **about 3 hits** for a normal character, each with its own animation. Fewer or more for some families if their feel needs it.
+- The cone hits every target inside it once per swing (one attack, one hit per target), which is what makes it good against hordes.
+- **The Gatling is gone.** The chain is the only link between Normals.
+- Each hit costs Stamina. The chain's later hits cost **Proposed** 20% more, as today's chains do (combat.md).
+- Reach, cone angle and frame data come from the weapon family, as the move sets do today.
+
+## Unique attack
+- **One per weapon family, 20 in all** (24 families today, minus the 4 that become off hands: Shield, Seal, Catalyst and the new Buckler, which replaces the Crossbow).
+- It is an **attack**: it costs **Stamina only** (no Mana, no cooldown), uses the family's own action and fills SG like any attack.
+- It is what makes a family feel different. A bow fires an arrow, but each family has its own, a Unique is never shared. Tiers of a family share it, as they share move sets today.
+- Contact rules, poise damage and range are per family and written family by family when built.
+
+## Cancels
+- **Attacks** cancel into **Skills** and into the **dash**, **only on hit**.
+- **Dash**: its recovery frames (RF) can be cancelled into an attack (**Dash cancel**).
+- **Block and parry** cancel into a dash **only when they actually block or parry**.
+- The other limit on all of it is **Stamina**, so frame data still matters: nothing is free.
+
+## Skills
+- **2 Specials, 1 Super, 1 Ultimate** for the character, chosen from the archetype's pool. They belong to the character, not a weapon. A typed Skill still needs a weapon of its type in hand (as today).
+- **Specials** cost Mana only. **Supers** cost 1 SG bar, the **Ultimate 2 bars**.
+- **Mana** is refilled by attack damage dealt (as today, see combat.md). **SG** is filled by attack and Special damage dealt, and by damage taken at the half rate, as now.
+- This removes the second weapon set's Skill list. The roughly 760-Skill pools shrink to what 4 slots need: the pool, offers and level-up pages are redesigned in a later stage (this also settles the cut-complexity audit's Skills item and Mana-versus-Stamina question).
+- Weapon swap and dual wielding of two attacking weapons are gone.
+
+## Hands: main hand and off hand
+- One-handed weapons are **main hand** or **off hand**. Two-handed weapons use both.
+- **All off hands block.** Off hands that don't block may come later; not now. Off hands have no attacks to start with (defensive only).
+- **B blocks with an off hand and parries without one.** **Two-handed weapons keep the parry** and have no off hand.
+- A weapon's scaling is what the stat does *for that item*; it is not a property of the stat itself.
+
+| Off hand | Scales with | Effect of its scaling |
+|---|---|---|
+| Shield | Strength | Reduces the Stamina lost per blocked hit |
+| Seal | Spirit | Reduces the passive Stamina drain of holding the block (Holy block, as today) |
+| Catalyst | Intelligence | Increases the block's area |
+| Buckler (new, replaces the Crossbow) | Precision | Reduces the SF and RF of the block. It has no attacks |
+
+- **Throwing weapons** move to the main hand.
+- **Crossbows are removed.** Their content (weapons, icons, art, presets, Skills) is retired, not deleted from history.
+- The 20 families left with attacks are the main-hand and two-handed ones.
+
+## Poise: a filling bar
+- Poise stops being all or nothing. Every fighter has a **poise bar**. Each hit adds **poise damage**; when the bar is **full the fighter flinches** (hitstun) and the bar empties. The bar drains back over time.
+- The higher the bar's maximum, the more hits it takes. Hits below the flinch point don't interrupt the action.
+- **Players have a static poise bar** (the same for everyone), so in PvP Normals and Uniques stagger each other. Nothing gives players poise defense, to keep PvP balanced. Bosses and mobs get theirs from their unit data. **Bosses have poise** (they did not flinch at all except from Ultimates before).
+- Attacks have **poise damage**: Normal low, Unique more, Skills most (**Proposed**; numbers when built, a balance pass only if Ricardo asks).
+- **Strength**: adds **flat damage to attacks, before scaling**, and **poise damage** to your hits. It no longer adds flat melee damage in the old way; it fuels the Barbarian: more damage means more Mana and more SG while the fight goes on.
+- **Delayed damage** (Precision's armor defense, formerly Glancing Blows): a share of hit damage is taken over time instead, as the old "Staggered damage". It has nothing to do with poise; it was renamed so "Staggered" doesn't clash with the poise flinch.
+- The buff effect "poise" and the monster poise ranks (light, medium, heavy, super, ultimate) are replaced by bar values when built.
+
+## What this touches (why it is staged)
+The sim (actions, input, cancels, poise, stats, SG), input bindings and touch, the AI, enemy soldier kits (Grunts did lights only: now Normals), weapon data (~40 weapons, 24 families: new move sets), off hands as a new equip slot, the Characters screen and Armory, the 10 archetype presets and their Skill pools, the Tutorial (30 lessons rewritten), the Glossary, art and animation (3 Normal hits and a Unique per family), SFX mapping, Online netcode and saves (old characters migrated: a second weapon set's gear goes to the Armory), and every test and the balance and weapon sims. Rollback stays deterministic: integer math only.
+
+## Build order (Proposed; each stage a merged PR and a play test)
+1. **Input and kit**: new buttons, A as dash, B as block/parry, Normal and Unique slots on Fists first, SG and the 2-bar Ultimate, Specials on Mana only.
+2. **Normal chain and cancels**: the 3-hit cone, cancel-on-hit rules, dash cancel, Stamina.
+3. **Poise bar** for everyone, Strength's new job, Delayed damage rename.
+4. **Hands**: main / off hand slots, shields, seals, catalysts, bucklers, throwing weapons to main hand, crossbows removed, one weapon set.
+5. **Uniques and Normal chains per weapon family** (20), a few families per PR, with animations.
+6. **Skills**: 2 + 1 + 1 slots, pools and offers redone, presets.
+7. **Tutorial, Glossary, AI and soldier kits, saves migration, cleanup.**
+
+## Open questions
+- Exact bar sizes, poise damage per attack and drain rate (numbers, **Proposed** at build time).
+- The Soulslike and Custom gamepad presets, keyboard keys and touch buttons for the new layout.
+- Whether the Normal chain length varies by family (two-handers 2?).
