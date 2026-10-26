@@ -89,7 +89,7 @@ static func text(w: WeaponData, stats: FighterStats, rules: StatRules, partner: 
 		return "\n".join(lines)
 	if w.scaling != null:
 		lines.append("Power %s" % power_text(w, stats, rules, partner))
-	lines.append("Damage: Light %d, Medium %d, Heavy %d" % attack_damage_list(w, stats, rules, partner))
+	lines.append("Damage: Normal %d, %d, %d, Unique %d" % attack_damage_list(w, stats, rules, partner))
 	return "\n".join(lines)
 
 
@@ -109,13 +109,14 @@ static func off_hand_text(w: WeaponData, stats: FighterStats, rules: StatRules) 
 	return ""
 
 
-## [light, medium, heavy] damage.
+## [Normal 1, 2, 3, Unique] damage.
 static func attack_damage_list(w: WeaponData, stats: FighterStats, rules: StatRules, partner: WeaponData = null) -> Array:
 	return [attack_damage(w, w.light_attack, stats, rules, partner),
 		attack_damage(w, w.medium_attack, stats, rules, partner),
-		attack_damage(w, w.heavy_attack, stats, rules, partner)]
+		attack_damage(w, w.heavy_attack, stats, rules, partner),
+		attack_damage(w, w.unique_action(), stats, rules, partner)]
 
 
 ## "25/40/60": the three attacks' damage.
 static func attack_damages(w: WeaponData, stats: FighterStats, rules: StatRules, partner: WeaponData = null) -> String:
-	return "%d/%d/%d" % attack_damage_list(w, stats, rules, partner)
+	return "%d/%d/%d" % attack_damage_list(w, stats, rules, partner).slice(0, 3)

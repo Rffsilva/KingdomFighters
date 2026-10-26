@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="9_status"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rimeblood_kris_unique"
+display_name = "Rime Stab"
+kind = 0
+startup = 6
+active = 3
+recovery = 12
+stamina_cost = 18
+damage_percent = 139
+hitstun = 28
+blockstun = 12
+poise = 2
+hitstop = 11
+reach = 100
+half_width = 18
+push_distance = 18
+push_frames = 8
+gatling_slot = 3
+scaling_type = 2
+move_distance = 80
+move_start = 0
+move_frames = 14
+stop_in_range = true
+hit_status = ExtResource("9_status")

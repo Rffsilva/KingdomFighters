@@ -220,6 +220,7 @@ func _restricted(unit: UnitData, moves: WeaponData) -> WeaponData:
 			w.medium_attack = null
 		if not unit.allow_heavy:
 			w.heavy_attack = null
+			w.unique = null
 		if not unit.can_block:
 			w.defense = null
 		_restricted_cache[key] = w

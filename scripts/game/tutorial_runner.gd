@@ -285,6 +285,8 @@ func _build_roles(p: FighterState) -> void:
 		for pair in [[w.light_attack, &"light"], [w.medium_attack, &"medium"],
 				[w.heavy_attack, &"heavy"]]:
 			_add_role(pair[0], [pair[1]])
+		if w.unique:
+			_add_role(w.unique, [&"heavy"])
 		if w.defense:
 			_add_role(w.defense, [&"block" if w.defense.kind == ActionData.Kind.BLOCK else &"parry"])
 			if w.defense.guard_counter:
