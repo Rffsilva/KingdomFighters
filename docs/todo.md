@@ -26,6 +26,11 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** L · **Waiting for:** the user's go on stage 1
   **Ask:** Start with stage 1 (input and kit on Fists)? Recommended: yes, one stage per PR, play test after each. Open numbers (poise bar sizes, per-family chain length, Soulslike preset keys) are settled when built.
 
+## Skill purposes (see [design/skill-purposes.md](design/skill-purposes.md))
+- [ ] **Show a Skill's purpose and use it in offers**: the purpose tag exists (`data/skill_purposes.json`, `tools/skill_purposes.py`, built 2026-10-26) but no menu shows it. Missing: the purpose on a Skill's card (Armory, level-up offers, Glossary), and offers/kits that favor variety of purposes. (added 2026-10-26, Skill purposes thread; design: [design/skill-purposes.md](design/skill-purposes.md))
+  **Status:** ask · **Size:** M · **Waiting for:** Ricardo's decision
+  **Ask:** where should the purpose show, and should offers be weighted to give a kit variety? Recommended: show it as a text chip on cards and in the Glossary; leave the offer raffle alone until the Skill slots (2 + 1 + 1) land.
+
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))
 - [x] **Phases 0, 1 and 2** (built 2026-10-25): the load check, the Online rooms on the server, email and password accounts made with access invites, Kingdoms with admins, players and their own invite codes, recovery by key or mailed code, the Online page.
 - [x] **Sign-in merge with a conflict page** (built 2026-10-25): the device's characters and chest are brought together with the account's, a conflict is chosen by the player.
