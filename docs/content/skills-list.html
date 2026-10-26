@@ -69,8 +69,8 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 36 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
-    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a></nav>
+    <p class="lede">The 39 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a></nav>
   </header>
   <div class="filter">
     <input id="q" type="search" placeholder="Filter by name, archetype, weapon or keyword" aria-label="Filter skills">
@@ -237,6 +237,27 @@
   <div class="head"><code>controller-menus</code></div>
   <p class="what">Best practices for building or changing any Kingdom Fighters menu so it works fully with a gamepad (also keyboard and touch): default focus, A to select, B to go back one level only, Start or Close to leave, grid navigation, nested pickers, hint footer, typing dialogs and the pad pitfalls we hit.</p>
   <p class="when"><b>Use when</b> You add or change a menu, shop, NPC window, picker, overlay or settings page, alongside add-anything.</p>
+</li>
+  </ul>
+</section>
+<section id="art-ui-and-icons">
+  <h2>Art, UI and icons <span class="count">3</span></h2>
+  <p class="blurb">How sprites, menus and icons are made in the game&#x27;s own pipeline.</p>
+  <ul class="list">
+<li class="skill" data-hay="create-sprite make sprites for kingdom fighters in the game&#x27;s own pipeline: low-poly models in tools/lowpoly/ rendered flat-shaded by the generators (fighters, armor, weapons, races, bosses, and world art such as floors, walls, chests and props), 5 drawn facings mirrored to 8 directions, deterministic, no external art tools. you add or change any sprite, model or picture drawn in the world (a new armor piece, weapon, race head, boss, floor or wall stone, chest, prop, set dressing), even if the user only says &quot;draw&quot;, &quot;model&quot; or &quot;make it look like...&quot;.">
+  <div class="head"><code>create-sprite</code></div>
+  <p class="what">Make sprites for Kingdom Fighters in the game&#x27;s own pipeline: low-poly models in tools/lowpoly/ rendered flat-shaded by the generators (fighters, armor, weapons, races, bosses, and world art such as floors, walls, chests and props), 5 drawn facings mirrored to 8 directions, deterministic, no external art tools.</p>
+  <p class="when"><b>Use when</b> You add or change any sprite, model or picture drawn in the world (a new armor piece, weapon, race head, boss, floor or wall stone, chest, prop, set dressing), even if the user only says &quot;draw&quot;, &quot;model&quot; or &quot;make it look like...&quot;.</p>
+</li>
+<li class="skill" data-hay="create-ui build or restyle any kingdom fighters ui (a menu, npc window, hud element, picker, dialog, overlay, settings page or info screen) in the game&#x27;s own look and structure: uitheme and artstyle colors, ink and gold panels, cinzel titles, icon tiles with the name on focus, centered window over a dimmed screen, hint footer, reusing existing screens. you add or change something the player reads or clicks on screen, together with controller-menus for the pad rules, even if the user only says &quot;add a button&quot;, &quot;a new window&quot; or &quot;make this screen nicer&quot;.">
+  <div class="head"><code>create-ui</code></div>
+  <p class="what">Build or restyle any Kingdom Fighters UI (a menu, NPC window, HUD element, picker, dialog, overlay, settings page or info screen) in the game&#x27;s own look and structure: UiTheme and ArtStyle colors, ink and gold panels, Cinzel titles, icon tiles with the name on focus, centered window over a dimmed screen, hint footer, reusing existing screens.</p>
+  <p class="when"><b>Use when</b> You add or change something the player reads or clicks on screen, together with controller-menus for the pad rules, even if the user only says &quot;add a button&quot;, &quot;a new window&quot; or &quot;make this screen nicer&quot;.</p>
+</li>
+<li class="skill" data-hay="create-icon make an icon for kingdom fighters the way the game already does it: a glyph or item model rendered to art/icons/ by tools/gen_item_icons.py, framed and recolored by the game (rarity rim, tier diamonds, +level, sockets, damage-type shader), found by id with a test that fails if it is missing. covers weapon, armor, skill, gem, jewel, potion, status, buff, menu, rank and archetype icons. a new item, skill, gem, status, buff, menu entry or anything shown as a tile or chip needs an icon, or an icon looks wrong, even if the user only says &quot;it needs a picture&quot;.">
+  <div class="head"><code>create-icon</code></div>
+  <p class="what">Make an icon for Kingdom Fighters the way the game already does it: a glyph or item model rendered to art/icons/ by tools/gen_item_icons.py, framed and recolored by the game (rarity rim, tier diamonds, +level, sockets, damage-type shader), found by id with a test that fails if it is missing. Covers weapon, armor, Skill, gem, jewel, potion, status, buff, menu, rank and archetype icons.</p>
+  <p class="when"><b>Use when</b> A new item, Skill, gem, status, buff, menu entry or anything shown as a tile or chip needs an icon, or an icon looks wrong, even if the user only says &quot;it needs a picture&quot;.</p>
 </li>
   </ul>
 </section>
