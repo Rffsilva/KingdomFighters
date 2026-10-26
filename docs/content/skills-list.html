@@ -69,8 +69,8 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 35 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
-    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a></nav>
+    <p class="lede">The 36 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a></nav>
   </header>
   <div class="filter">
     <input id="q" type="search" placeholder="Filter by name, archetype, weapon or keyword" aria-label="Filter skills">
@@ -226,6 +226,17 @@
   <div class="head"><code>create-ultimate</code></div>
   <p class="what">Create a new Ultimate (the 3-bar Super gauge move on RB + LB) for Kingdom Fighters, with frame data, ultimate poise, invulnerability through SF and AF, cancel-anything, buffs, grabs, follow-ups, arm motions, Training Room Character tab entry, tests and docs. Builds it from an archetype (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk), picking its Skill type, stat requirements by tier and flavor.</p>
   <p class="when"><b>Use when</b> The user wants to add, design or prototype an Ultimate (e.g. &quot;a Druid Ultimate where roots grab the enemy&quot;), a 3-bar move, a level 3 super, a finishing move or a game-changing power (a rage mode, a devastating grab, a giant strike), even if they don&#x27;t say &quot;Ultimate&quot; explicitly.</p>
+</li>
+  </ul>
+</section>
+<section id="menus-and-controls">
+  <h2>Menus and controls <span class="count">1</span></h2>
+  <p class="blurb">How a menu is built so a gamepad can use it.</p>
+  <ul class="list">
+<li class="skill" data-hay="controller-menus best practices for building or changing any kingdom fighters menu so it works fully with a gamepad (also keyboard and touch): default focus, a to select, b to go back one level only, start or close to leave, grid navigation, nested pickers, hint footer, typing dialogs and the pad pitfalls we hit. you add or change a menu, shop, npc window, picker, overlay or settings page, alongside add-anything.">
+  <div class="head"><code>controller-menus</code></div>
+  <p class="what">Best practices for building or changing any Kingdom Fighters menu so it works fully with a gamepad (also keyboard and touch): default focus, A to select, B to go back one level only, Start or Close to leave, grid navigation, nested pickers, hint footer, typing dialogs and the pad pitfalls we hit.</p>
+  <p class="when"><b>Use when</b> You add or change a menu, shop, NPC window, picker, overlay or settings page, alongside add-anything.</p>
 </li>
   </ul>
 </section>
