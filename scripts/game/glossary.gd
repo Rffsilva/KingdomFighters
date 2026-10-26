@@ -8,7 +8,6 @@ const FISTS_LIGHT: ActionData = preload("res://data/weapons/fists/light.tres")
 const FISTS_HEAVY: ActionData = preload("res://data/weapons/fists/heavy.tres")
 const FISTS_PARRY: ActionData = preload("res://data/weapons/fists/parry.tres")
 const IMPROVED_PARRY: ActionData = preload("res://data/weapons/kestrel_knives/parry.tres")
-const MAGIC_PARRY: ActionData = preload("res://data/weapons/catalyst/guard.tres")
 const DODGE: ActionData = preload("res://data/actions/dodge.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -151,10 +150,10 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 
 static func _power(r: StatRules, h: Color) -> String:
 	return _section("Weapons and Power", h) + """[b]Weapon types[/b]: a weapon is Melee, Ranged, Magic or Holy, or several of them (a throwing axe can be Melee and Ranged). Its types decide which Skills it lets you use.
-[b]Base damage[/b]: every weapon has one. Its attacks deal a percent of it (a light less than 100%%, a medium about 100%%, a heavy more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
+[b]Base damage[/b]: every weapon has one. Its Normal hits and its Unique deal a percent of it (the chain's hits less than 100%% to a bit over, the Unique more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
 [b]Scaling[/b]: each weapon scales with one or two stats. A scaling of 100 in Strength means +1%% damage per effective Strength point. Two-handed weapons get +%d%% scaling on top.
-[b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your held weapons' scaling with your stats, whatever their types. With a weapon in each hand, the two are averaged, each weighted by your points in the stats it scales with, so a weapon you have few points for counts less. Your Power is shown in the Training Room's Character tab.
-[b]Weapon readout[/b]: the Armory, the Gemsmith and the Celestial Jeweler show each weapon's base damage, its scaling, your Power with it and the damage its light, medium and heavy deal you now (gear level and the other hand's weapon included, before the target's armor). The Jeweler also shows what the next level would deal.
+[b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your main hand weapon's scaling with your stats, whatever its types. An off hand (a shield, seal, catalyst or buckler) adds nothing to it: it only blocks. Your Power is shown in the Training Room's Character tab.
+[b]Weapon readout[/b]: the Armory, the Gemsmith and the Celestial Jeweler show each weapon's base damage, its scaling, your Power with it and the damage its Normal chain and its Unique deal you now (gear level included, before the target's armor). The Jeweler also shows what the next level would deal.
 [b]Neutral Skills[/b] ignore Power: they have their own damage and scaling.""" % [
 		r.two_handed_scaling_percent - 100]
 
@@ -171,7 +170,7 @@ static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
 	var hit := base * (10000 + power) / 10000
 	var armored := hit * c.defense_scale / (c.defense_scale + EXAMPLE_DEFENSE)
 	var spell := EXAMPLE_SPELL * 1000 * (10000 + power) / 10000
-	return _section("How damage is calculated", h) + """[b]Attacks[/b] (your weapon's light, medium and heavy, and Melee and Ranged Skills):
+	return _section("How damage is calculated", h) + """[b]Attacks[/b] (your weapon's Normal chain and Unique, and Melee and Ranged Skills):
     (weapon base damage + Strength bonus) × attack percent × (1 + Power)
 The Strength bonus only goes on Melee weapons, on their melee hits. A staff's swing or a bow's shot gets none.
 [b]Spells[/b] (Magic and Holy Skills) use their own base damage instead of the weapon's. The weapon only brings its Power:
@@ -213,36 +212,34 @@ static func _frame_data(c: SimConfig, h: Color) -> String:
 [b]Startup (SF)[/b]: frames before the action does anything. The shorter, the harder to react to.
 [b]Active (AF)[/b]: frames where it does its thing: the attack can hit, the parry catches, the dodge is invulnerable.
 [b]Recovery (RF)[/b]: frames after that, before you can act again. This is when you're open.
-Written [b]SF / AF / RF[/b]: the Fists light is %s, their heavy %s.
+Written [b]SF / AF / RF[/b]: the Fists' first Normal hit is %s, their last %s.
 [b]Hitstun[/b] and [b]blockstun[/b]: how long the target can't act after being hit or blocking.
-[b]Frame advantage[/b]: who can act first once a hit is over: the target's hitstun (or blockstun) minus the attacker's frames left. Plus means you act first, minus means they do. The Fists light is %s on hit and %s on block; the heavy is %s on hit.
+[b]Frame advantage[/b]: who can act first once a hit is over: the target's hitstun (or blockstun) minus the attacker's frames left. Plus means you act first, minus means they do. The Fists' first Normal hit is %s on hit and %s on block; their last is %s on hit.
 [b]Punish[/b]: hitting someone during their recovery, or while they're at a big disadvantage. [b]Safe[/b]: an attack the opponent can't punish after blocking or parrying it.
 [b]Hitstop[/b]: the short freeze when a hit lands, which gives it weight. Buttons pressed during it still count.
 [b]Input buffer[/b]: press an action up to %d frames before you're allowed (the dodge up to %d) and it comes out on the first frame it can.
-[b]Link[/b]: a new attack that starts after the last one ended and still hits while the target is in hitstun. It needs enough advantage: the Fists heavy (%s) links into a light (%d startup) at point blank.
+[b]Link[/b]: a new attack that starts after the last one ended and still hits while the target is in hitstun. It needs enough advantage: the Fists' last Normal hit (%s) links into a first hit (%d startup) at point blank.
 [b]Cancel[/b]: cutting an action short to start another. An attack that whiffs can't be canceled, except into the Ultimate. The cancels:
-    • on hit, an attack cancels into a dodge
-    • a heavy cancels into a Special or a Super
+    • on hit (never on a whiff), a Normal or a Unique cancels into a Skill or a dash
+    • a dash's recovery cancels into an attack (a [b]dash cancel[/b]), and a block or parry that stopped a hit cancels into a dash
     • a Super pressed during another action's startup replaces it, and its cost is given back
-    • a dodge cancels into a Super at any time, and into a dash attack (the medium) in its last %d frames
     • anything cancels into the Ultimate, even a whiff
-[b]Gatling[/b]: a chain made by repeating the button that started it during the active frames, on contact: light, light, light gives light → medium → heavy, and medium, medium gives medium → heavy. Every attack after the first costs %d%% more Stamina.
+[b]Normal chain[/b]: press the Normal again in the window after a hit and it continues: about 3 hits, each with its own animation, each after the first costing %d%% more Stamina. It is a cone, so it hits every enemy inside it.
 [b]Combo[/b]: hits landing while the target is still in hitstun, counted on screen as "N HITS".
 [b]Invulnerable frames (i-frames)[/b]: frames where attacks pass through you, shown by a white tint.""" % [
 		_sf_af_rf(light), _sf_af_rf(heavy), _signed(light_hit), _signed(light_block), _signed(heavy_hit),
 		c.input_buffer_frames_early, c.dodge_buffer_frames_early,
-		_signed(heavy_hit), light.startup, c.dash_attack_window_frames, c.gatling_stamina_percent - 100]
+		_signed(heavy_hit), light.startup, c.gatling_stamina_percent - 100]
 
 
 static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
-	return _section("Parry, block and dodge", h) + """[b]Parry[/b] (every weapon but shields): a short window that stops a hit. Fists: %s. A successful parry makes you immune for %d frames after its blockstun, so you can counter-attack and nothing can trade with you. Or press the medium attack within %d frames of the parry for a [b]parry counter[/b]: it cuts the blockstun short and is invulnerable during its startup. A parry doesn't push the attacker away: they're left right in front of you.
+	return _section("Parry, block and dodge", h) + """[b]Parry[/b] (B with no off hand): a short window that stops a hit. Fists: %s. A successful parry makes you immune for %d frames after its blockstun, so you can counter-attack and nothing can trade with you. Or press the Normal within %d frames of the parry for a [b]parry counter[/b]: it cuts the blockstun short and is invulnerable during its startup. A parry doesn't push the attacker away: they're left right in front of you.
 [b]Improved parry[/b] (Throwing Weapons): a parry that catches from its very first frames (%s), shown as a yellow flash. Its startup is cut to %d frame and the frames saved are added to its active frames, so it lasts as long as a normal parry.
-[b]Magic parry[/b] (Catalysts): a parry with a short recovery (%s), shown as a purple bubble. It starts like a normal parry, and the recovery frames saved are added to its active frames.
-[b]Block[/b] (shields and Seals): hold to keep the shield up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the medium attack, invulnerable during its startup) or a dodge. A Seal's block is the [b]holy block[/b]: the same block, raised as a golden ward of light, and its guard counter is a holy palm strike.
+[b]Block[/b] (B with an off hand: a Shield, Seal, Catalyst or Buckler): hold to keep it up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the Normal, invulnerable during its startup) or a dash. A Seal's block is the [b]holy block[/b]: the same block, raised as a golden ward of light, and its guard counter is a holy palm strike.
 [b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). Precision adds invulnerable frames, taken from its recovery. Projectiles pass through a dodging fighter.
-[b]Dash attack[/b]: press the medium attack in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
+[b]Dash attack[/b]: press the Normal in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
 		_sf_af_rf(FISTS_PARRY), c.parry_immunity_frames, c.parry_counter_frames, _sf_af_rf(IMPROVED_PARRY),
-		IMPROVED_PARRY.startup, _sf_af_rf(MAGIC_PARRY), _sf_af_rf(DODGE), c.dash_attack_window_frames]
+		IMPROVED_PARRY.startup, _sf_af_rf(DODGE), c.dash_attack_window_frames]
 
 
 static func _poise(c: SimConfig, h: Color) -> String:
@@ -276,7 +273,7 @@ static func _buffs(h: Color) -> String:
 static func _gems(h: Color) -> String:
 	var t: GemTable = GearGems.TABLE
 	var text := _section("Gems", h) + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear 0, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. From +%d a piece's gems are locked.
-[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills (the weapon set they sit in), and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage, Health and Health regeneration), the others do what their name says.
+[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills, and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage, Health and Health regeneration), the others do what their name says.
 [table=4][cell][b]Gem[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
 		t.slots(1), t.slots(2), 3, t.lock_level, t.two_handed_percent]
 	for g in t.gems:
