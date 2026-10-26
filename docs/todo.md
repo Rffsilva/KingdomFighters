@@ -22,8 +22,9 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
 ## Combat rework (see [design/combat-rework.md](design/combat-rework.md))
+- [ ] **Redo the Skill pools and offers for 2 + 1 + 1 slots** (a character learns about 19 Skills and equips 4; the pools of 40 Specials, 24 Supers and 12 Ultimates per archetype, the offer raffle and the level-up cadence were built for 6 slots and two weapon sets). Ask: how many Skills should a character learn, and should the pools shrink? (added 2026-10-26, stage 6)
 - [ ] **Own animations for the 20 Uniques** (they borrow their family heavy's motion; each family's 3 Normal hits keep today's light, medium, heavy motions) and a cone drawn in the view. Ready. (added 2026-10-26, stage 5)
-- [ ] **Combat rework, stages 6 and 7** (stages 1 to 5, input and kit, Normal chain and cancels, poise bar, hands, Uniques, built 2026-10-26; draw the cone in the view): Normal / Unique, 2 + 1 + 1 Skills, main and off hands, poise bar, one weapon set; staged build order in the design. (added 2026-10-26, cut-complexity thread; design: [combat-rework](design/combat-rework.md))
+- [ ] **Combat rework, stage 7** (stages 1 to 6, input and kit, Normal chain and cancels, poise bar, hands, Uniques, Skill slots, built 2026-10-26; draw the cone in the view): Normal / Unique, 2 + 1 + 1 Skills, main and off hands, poise bar, one weapon set; staged build order in the design. (added 2026-10-26, cut-complexity thread; design: [combat-rework](design/combat-rework.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's go on stage 1
   **Ask:** Start with stage 1 (input and kit on Fists)? Recommended: yes, one stage per PR, play test after each. Open numbers (poise bar sizes, per-family chain length, Soulslike preset keys) are settled when built.
 

@@ -49,7 +49,7 @@ const SKY_STRIKE_LIFE := 16
 const EMBERS := 36
 ## Flagstones per grid cell along each side.
 const STONES_PER_CELL := 2
-## The Skills bar: 6 slots (3 Specials, 2 Supers, the Ultimate) along the
+## The Skills bar: 4 slots (2 Specials, the Super, the Ultimate) along the
 ## bottom of the 1280×720 view. Centered in the Training Room, between the
 ## stick on the left and the touch buttons on the right; in Versus each side
 ## has its own at its edge.
@@ -62,7 +62,7 @@ const HUD_ICON := 26.0
 ## The icons of potions and coins on the floor, in pixels.
 const PICKUP_POTION_ICON := 34.0
 const PICKUP_COIN_ICON := 26.0
-const SKILL_BAR_WIDTH := 6 * 80.0 + 5 * 6.0
+const SKILL_BAR_WIDTH := 4 * 80.0 + 3 * 6.0
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
 var sim: CombatSim

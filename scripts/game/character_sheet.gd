@@ -67,9 +67,11 @@ var owned: Array[Resource] = []
 
 const WEAPON_KEYS := [&"weapon", &"off_hand"]
 const ARMOR_KEYS := [&"helm", &"gloves", &"chest", &"pants"]
-## The Skill slots: 3 Specials, 2 Supers and an Ultimate (the sim equips the first 2 Specials and the first Super until the pools are redone).
-const SET_KINDS := [Kind.SPECIAL, Kind.SPECIAL, Kind.SPECIAL, Kind.SUPER, Kind.SUPER, Kind.ULTIMATE]
-const SET_SIZE := 6
+## The Skill slots (combat rework): 2 Specials, a Super and an Ultimate.
+const SET_KINDS := [Kind.SPECIAL, Kind.SPECIAL, Kind.SUPER, Kind.ULTIMATE]
+const SET_SIZE := 4
+## Where the slots of a character saved with 3 Specials, 2 Supers and an Ultimate go.
+const OLD_SLOTS := [0, 1, 3, 5]
 ## Only resources from here are loaded from a saved or received character.
 const DATA_PREFIX := "res://data/"
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -202,7 +204,7 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 ## requirements). The picked Skills are equipped, those the weapons can use
 ## and whose requirements are met; until they're picked, the learned Skills
 ## the weapons can use (Neutral ones always) in the order they were learned,
-## 3 Specials, 2 Supers and an Ultimate.
+## 2 Specials, a Super and an Ultimate.
 func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> FighterStats:
 	var s := fighter_stats(base)
 	var gear := closest_preset(presets)
@@ -233,8 +235,8 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 		s.supers = set_slots(Kind.SUPER, in_hand, s)
 		s.ultimate = _first(set_slots(Kind.ULTIMATE, in_hand, s))
 		return s
-	s.specials = _equip(specials, 3, in_hand, [], s)
-	s.supers = _equip(supers, 2, in_hand, [], s)
+	s.specials = _equip(specials, FighterStats.SPECIAL_SLOTS, in_hand, [], s)
+	s.supers = _equip(supers, FighterStats.SUPER_SLOTS, in_hand, [], s)
 	s.ultimate = _first(_equip(ultimates, 1, in_hand, [], s))
 	return s
 
@@ -459,8 +461,13 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 		c.armor[k] = piece if piece and piece.slot == k else null
 	c.armor_chosen = bool(d.get("armor_chosen", false))
 	var saved_skills: Array = d.get("set_skills", [])
-	for k in mini(saved_skills.size(), c.set_skills.size()):
-		c.set_skills[k] = _load(str(saved_skills[k])) as ActionData
+	if saved_skills.size() >= 6:
+		# Saved with 3 Specials, 2 Supers and an Ultimate: the first 2 Specials, the first Super and the Ultimate stay.
+		for k in OLD_SLOTS.size():
+			c.set_skills[k] = _load(str(saved_skills[OLD_SLOTS[k]])) as ActionData
+	else:
+		for k in mini(saved_skills.size(), c.set_skills.size()):
+			c.set_skills[k] = _load(str(saved_skills[k])) as ActionData
 	c.skills_chosen = bool(d.get("skills_chosen", false))
 	c.archetype = StringName(str(d.get("archetype", "")))
 	return c

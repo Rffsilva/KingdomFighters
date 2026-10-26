@@ -198,9 +198,9 @@ func test_gladiator_preset_is_a_level_30_build() -> void:
 
 func test_gladiator_sets_use_their_skills() -> void:
 	var p := GLADIATOR
-	_check(p.specials == [REAPING_HOOK, CRIMSON_GASH, CROWDS_ROAR]
-		and _names(p.supers) == ["Impaler", "Earthsplitter"] and p.ultimate == POLLICE_VERSO,
-		"set 1: the halberdier executioner")
+	_check(p.specials == [REAPING_HOOK, CRIMSON_GASH]
+		and _names(p.supers) == ["Impaler"] and p.ultimate == POLLICE_VERSO,
+		"the halberdier executioner")
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(p, Vector2i(0, 0), 0)
 	var f := sim.fighters[0]

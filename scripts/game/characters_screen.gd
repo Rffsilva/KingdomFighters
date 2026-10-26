@@ -656,7 +656,7 @@ const PICKER_ARMOR_SLOT := 4
 const PICKER_ICON := 48
 const HAND_NAMES := ["Main hand", "Off hand"]
 const SLOT_NAMES := ["Helm", "Gloves", "Chest", "Pants"]
-const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Special 3", "Super 1", "Super 2", "Ultimate"]
+const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Super", "Ultimate"]
 
 
 ## The weapons a hand can hold: any but an off hand item in the main hand,
