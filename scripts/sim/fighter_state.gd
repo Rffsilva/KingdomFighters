@@ -20,11 +20,15 @@ var mana_milli := 0
 ## refilling (any damage taken resets it).
 var barrier_milli := 0
 var barrier_delay_ticks := 0
-## Staggered damage ×1000 (Glancing Blows, from Duelist armor): damage put
+## Delayed damage ×1000 (Delayed damage, from Duelist armor): damage put
 ## off, taken a share at a time every stagger_interval_ticks (stagger_ticks
 ## left before the next). Dealing damage takes it down.
 var stagger_milli := 0
 var stagger_ticks := 0
+## Poise bar ×1000 (SimConfig.poise_damage): fills with hits, flinch when full.
+## It waits poise_delay_ticks after a hit, then drains.
+var poise_milli := 0
+var poise_delay_ticks := 0
 ## Super gauge points ×1000 (one bar = SimConfig.super_bar_size points).
 var super_milli := 0
 ## Stamina and Mana paid for the current action, refunded if a Super or
@@ -349,5 +353,5 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	] + "|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
+	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
 		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d" % bones_ticks + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left]

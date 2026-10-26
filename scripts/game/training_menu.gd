@@ -315,7 +315,7 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 	if p.total_defense(rules) > 0:
 		totals += ", Defense %d" % p.total_defense(rules)
 	if p.glancing_percent(rules) > 0:
-		totals += ", Glancing Blows %d%%" % p.glancing_percent(rules)
+		totals += ", Delayed damage %d%%" % p.glancing_percent(rules)
 	if p.health_regen_milli(rules) > p.health_regen_per_second * 1000:
 		totals += ", Health regen %.1f/s" % (p.health_regen_milli(rules) / 1000.0)
 	lines.append("%s.  Weight %d / %d" % [totals, p.equip_weight(), rules.carry_capacity(p)])

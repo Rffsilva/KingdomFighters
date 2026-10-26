@@ -28,7 +28,7 @@ extends Resource
 @export var mana := Color("4a7fd0")
 ## Arcane armor's Barrier, over the Health bar.
 @export var barrier := Color("b9a6f2")
-## Staggered damage (Glancing Blows): the end of the Health bar it will
+## Delayed damage (Delayed damage): the end of the Health bar it will
 ## still take.
 @export var staggered := Color("9a9298")
 

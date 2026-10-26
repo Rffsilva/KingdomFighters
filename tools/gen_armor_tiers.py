@@ -22,7 +22,7 @@ TIERS = ["Light", "Medium", "Heavy", "Fortified"]
 # Full set totals per tier, for a pure type.
 SET_DEFENSE = [8, 15, 22, 30]            # Plate: armor
 SET_BARRIER = [120, 180, 240, 300]       # Arcane: Barrier
-SET_GLANCING = [20, 27, 34, 40]          # Duelist: Glancing Blows, percent
+SET_GLANCING = [20, 27, 34, 40]          # Duelist: Delayed damage, percent
 SET_HEALTH = [60, 100, 140, 180]         # Vestments: Health
 SET_REGEN_MILLI = [4000, 6000, 8000, 10000]  # Vestments: Health a second, thousandths
 SET_WEIGHT = [8, 16, 28, 40]

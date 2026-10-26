@@ -290,7 +290,7 @@ A martial artist charged with lightning, throwing waves of light with the fists 
 |---|---|
 | **Stats** | Prec 55, Spirit 50, Dex 25, End 15 |
 | **Totals** | Health 838, Mana 129, Stamina 183, Super gauge 5.2 bars (Spirit) |
-| **Armor** | Pilgrim set (Pilgrim Wraps): 12% Glancing Blows, +30 Health, +2 Health a second |
+| **Armor** | Pilgrim set (Pilgrim Wraps): 12% Delayed damage, +30 Health, +2 Health a second |
 | **Weight / capacity** | 20 / 49 |
 | **Set 1** | Dawnfist Wraps + Dawnfist Wraps (Spirit Fists) |
 | Specials | Lightning Dash, **Ascending Dragon**, **Thunderclap Palm** |
@@ -326,7 +326,7 @@ The third preset: a hunter who is **never where the hit lands** (the Fencer unti
 |---|---|
 | **Stats** | Prec 65, Dex 40, End 30, Carry Weight 10 |
 | **Totals** | Health, Mana and Stamina like the Barbarian (same Endurance) |
-| **Armor** | Duelist set (Duelist): 24% Glancing Blows |
+| **Armor** | Duelist set (Duelist): 24% Delayed damage |
 | **Weight / capacity** | 18 / 61 |
 | **Set 1** | Kestrel Throwing Knives + Wasp Hand Crossbow (close quarters) |
 | Specials | **Skirmish Throw**, **Counter Shot**, **Vaulting Shot** |
@@ -410,7 +410,7 @@ The arena showman: a level 30 **Gladiator** (Strength / Precision) built for the
 |---|---|
 | **Stats** | Str 55, Prec 45, Dex 25, End 15, Carry Weight 5 |
 | **Totals** | Health 838, Mana 129, Stamina 183 |
-| **Armor** | Gladiator set (Brigandine): defense 10, 16% Glancing Blows |
+| **Armor** | Gladiator set (Brigandine): defense 10, 16% Delayed damage |
 | **Weight / capacity** | 48 / 55 |
 | **Set 1** | Bloodsand Axe + Bloodsand Axe (dual wielded) |
 | Specials | Cyclone Slash, **Hurled Hatchet**, **Crowd's Roar** |
@@ -566,7 +566,7 @@ A third preset (2026-10-15): the **Assassin**, a magic assassin who freezes, str
 | | Assassin |
 |---|---|
 | **Stats** | Int 55, Prec 45, Dex 30, End 15 |
-| **Armor** | Shadowweave set (Shadowweave): Barrier 100, 17% Glancing Blows |
+| **Armor** | Shadowweave set (Shadowweave): Barrier 100, 17% Delayed damage |
 | **Weight / capacity** | 17 / 49 |
 | **Set 1** | Rimeblood Kris + Rimeblood Kris (Ritual Daggers) |
 | Specials | **Rime Knife**, **Shadow Step**, **Hoarfrost Sigil** |

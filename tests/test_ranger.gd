@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_ranger.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const RANGER: FighterStats = preload("res://data/presets/ranger.tres")
@@ -41,6 +42,7 @@ var _current := ""
 
 
 func _init() -> void:
+	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_ranger_preset_build,
 		test_ranger_sets_can_use_their_skills,
@@ -268,14 +270,14 @@ func test_ranger_wears_the_duelist_set() -> void:
 		_check(piece.armor_type == ArmorData.ArmorType.DUELIST and piece.required_stats() == [&"precision"],
 			"%s is Duelist armor (Precision)" % piece.display_name)
 		_check(piece.rarity == ArmorData.Rarity.NORMAL and piece.barrier == 0 and piece.defense == 0,
-			"%s: Normal, Glancing Blows only" % piece.display_name)
+			"%s: Normal, Delayed damage only" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the Training Room" % piece.display_name)
 	_check(slots == [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS],
 		"one piece per slot")
 	# The set's 24%, grown by the Ranger's Precision (ArmorData.scaling).
 	_check(RANGER.glancing_percent() >= 24 and RANGER.total_defense() == 0 and weight == 8,
-		"light tier: 24% Glancing Blows or more for weight 8")
-	# Damage taken with the set on: all of it, 24% of it as Staggered damage.
+		"light tier: 24% Delayed damage or more for weight 8")
+	# Damage taken with the set on: all of it, 24% of it as Delayed damage.
 	var sim := _sim(KNIVES, null, 10)
 	var dummy := sim.fighters[1]
 	for field in ["helm", "gloves", "chest", "pants"]:
@@ -284,7 +286,7 @@ func test_ranger_wears_the_duelist_set() -> void:
 	var a := KNIVES.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	var dealt := KNIVES.attack_damage(a) * 1000
-	_check(dummy.stagger_milli == dealt * dummy.stats.glancing_percent() / 100, "its Glancing Blows' share is staggered")
+	_check(dummy.stagger_milli == dealt * dummy.stats.glancing_percent() / 100, "its Delayed damage' share is staggered")
 	_check(dummy.max_health() * 1000 - dummy.health_milli == dealt - dummy.stagger_milli,
 		"the rest is taken now, nothing cut")
 

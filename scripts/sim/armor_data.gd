@@ -58,9 +58,9 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"preci
 ## Max Barrier it adds: a shield over Health that soaks damage and refills
 ## after a while without taking any (see StatRules, Barrier).
 @export var barrier := 0
-## Glancing Blows: percent of the Health damage from hits that becomes
-## Staggered damage instead, taken a share at a time and reduced by dealing
-## damage (see StatRules, Glancing Blows).
+## Delayed damage: percent of the Health damage from hits that becomes
+## Delayed damage instead, taken a share at a time and reduced by dealing
+## damage (see StatRules, Delayed damage).
 @export var glancing_percent := 0
 ## Max Health it adds.
 @export var health := 0
@@ -83,7 +83,7 @@ func scaled(value: int, s: FighterStats, rules: StatRules = null) -> int:
 
 ## `scaled`, in hundredths: the totals add pieces up in hundredths before
 ## rounding to the nearest, so an Increase defenses gem isn't lost to rounding on the
-## small values (Glancing Blows is a few percent a piece).
+## small values (Delayed damage is a few percent a piece).
 func scaled_hundredths(value: int, s: FighterStats, rules: StatRules = null) -> int:
 	var growth := 10000
 	var stats := required_stats()

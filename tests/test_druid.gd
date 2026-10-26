@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_druid.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
@@ -48,6 +49,7 @@ var _current := ""
 
 
 func _init() -> void:
+	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_druid_preset_is_a_level_30_strength_intelligence_build,
 		test_druid_sets_use_their_own_skills,

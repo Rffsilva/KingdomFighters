@@ -36,7 +36,7 @@ The main menu's **Kingdom** entry opens the **3 character slots**: an empty slot
 
 **Gear** (the user asked, 2026-10-16): reaching level 30 ends on three gear pages, saved together at the end, each row stepped with < and >:
 1. **Weapons**: both hands of both weapon sets (main hand: any but a shield; off hand: one-handed or a shield, locked next to a two-handed weapon). **Only weapons whose requirements the character meets are listed** (see [weapons.md](soft-classes/weapons.md)).
-2. **Armor**: helm, gloves, chest and pants, each any piece whose requirements the character meets, including the 4 [armor tiers](equipment-and-loot.md#armor-tiers). Shows the total defense, Barrier, Glancing Blows, Health and regeneration, and weight against carry capacity: **Proposed** (built) gear over carry capacity can't be saved.
+2. **Armor**: helm, gloves, chest and pants, each any piece whose requirements the character meets, including the 4 [armor tiers](equipment-and-loot.md#armor-tiers). Shows the total defense, Barrier, Delayed damage, Health and regeneration, and weight against carry capacity: **Proposed** (built) gear over carry capacity can't be saved.
 3. **Skills**: each weapon set's 3 Specials, 2 Supers and Ultimate, picked from the learned Skills its weapons can use (Neutral ones always). A Skill can be in both sets, not twice in one set. An empty set 2 slot uses set 1's Skill (as in every fighter).
 
 Each page starts from the character's picks, or the closest archetype's gear (what the character meets) and the automatic loadout. A level 30 slot has **Edit gear** to go through them again.

@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_gems.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const TABLE: GemTable = preload("res://data/gems/gem_table.tres")
@@ -26,6 +27,7 @@ var _failures: Array[String] = []
 
 
 func _init() -> void:
+	PoiseLegacy.apply(CONFIG)
 	_test_table()
 	_test_gear_copies()
 	_test_two_handed_gems()
@@ -239,7 +241,7 @@ func _test_bulwark() -> void:
 	var large: ArmorData = _gemmed(raw, [[&"bulwark", 2]])
 	var w2: FighterStats = wearer.duplicate()
 	w2.chest = large
-	_check(w2.glancing_percent() > wearer.glancing_percent(), "a large Bulwark Increases Glancing Blows even on a small value")
+	_check(w2.glancing_percent() > wearer.glancing_percent(), "a large Bulwark Increases Delayed damage even on a small value")
 	# The pieces are added up before rounding down, so small gems still count.
 	var small: ArmorData = _gemmed(raw, [[&"bulwark", 0], [&"bulwark", 0], [&"bulwark", 0]])
 	var w3: FighterStats = wearer.duplicate()

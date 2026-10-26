@@ -3,7 +3,7 @@ extends RefCounted
 ## The defenses besides the Barrier (decided 2026-10-25), now read on the Start
 ## menu's Character page (CharacterInfo, 2026-10-25) and no longer a chip row on the
 ## HUD: Armor (and how much of a hit it cuts),
-## Glancing Blows (the share of Health damage put off as Staggered damage) and
+## Delayed damage (the share of Health damage put off as Delayed damage) and
 ## Health regeneration (per second), plus the two cues on the Health bar itself:
 ## an iron rim for Armor and a gold pulse while Health regenerates. Only the
 ## defenses the fighter has show. Pure numbers, read through the sim's rules.
@@ -19,7 +19,7 @@ static func chips(sim: CombatSim, f: FighterState) -> Array[Dictionary]:
 		out.append({"kind": Kind.ARMOR, "text": "Armor %d  -%d%%" % [armor, armor_cut_percent(sim.config, armor)]})
 	var glancing := f.stats.glancing_percent(sim.rules)
 	if glancing > 0:
-		out.append({"kind": Kind.GLANCING, "text": "Glancing %d%%" % glancing})
+		out.append({"kind": Kind.GLANCING, "text": "Delayed %d%%" % glancing})
 	if has_armor_regen(f.stats, sim.rules):
 		var regen := regen_per_second(f.stats, sim.rules)
 		out.append({"kind": Kind.REGEN, "text": "Regen +%s/s" % String.num(regen, 1)})

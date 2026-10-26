@@ -18,7 +18,7 @@ func _init() -> void:
 	_check(DefenseReadout.chips(sim, sim.fighters[0]).is_empty(), "a bare fighter has no chips %s" % [DefenseReadout.chips(sim, sim.fighters[0])])
 	_check(not DefenseReadout.is_regenerating(sim, sim.fighters[0]), "and doesn't pulse")
 
-	# The Gladiator wears Plate and Duelist armor: Armor and Glancing Blows, with the cut
+	# The Gladiator wears Plate and Duelist armor: Armor and Delayed damage, with the cut
 	# the sim applies.
 	sim = _sim(GLADIATOR)
 	var f := sim.fighters[0]
@@ -27,8 +27,8 @@ func _init() -> void:
 	_check(armor > 0 and chips[0].kind == DefenseReadout.Kind.ARMOR, "the Gladiator shows Armor first")
 	_check(chips[0].text == "Armor %d  -%d%%" % [armor, DefenseReadout.armor_cut_percent(CONFIG, armor)],
 		"with its number and the cut %s" % chips[0].text)
-	_check(_has(chips, DefenseReadout.Kind.GLANCING, "Glancing %d%%" % f.stats.glancing_percent(sim.rules)),
-		"and its Glancing Blows percent")
+	_check(_has(chips, DefenseReadout.Kind.GLANCING, "Delayed %d%%" % f.stats.glancing_percent(sim.rules)),
+		"and its Delayed damage percent")
 
 	# The cut is what a hit loses: damage * scale / (scale + armor).
 	var cut := DefenseReadout.armor_cut_percent(CONFIG, CONFIG.defense_scale)

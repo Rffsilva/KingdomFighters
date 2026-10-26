@@ -382,7 +382,7 @@ func max_barrier(rules: StatRules = null) -> int:
 	return (total + 50) / 100
 
 
-## Glancing Blows percent from the armor worn (Duelist and its hybrids).
+## Delayed damage percent from the armor worn (Duelist and its hybrids).
 func glancing_percent(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
