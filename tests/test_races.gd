@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_races.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
@@ -27,6 +28,7 @@ var _rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.ne
 
 
 func _init() -> void:
+	PoiseLegacy.apply(CONFIG)
 	_test_humans_are_the_frame_of_reference()
 	_test_every_race_is_in_budget()
 	_test_budget_rejects_unbalanced_races()

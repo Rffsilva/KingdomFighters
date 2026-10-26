@@ -176,7 +176,7 @@ static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
 The Strength bonus only goes on Melee weapons, on their melee hits. A staff's swing or a bow's shot gets none.
 [b]Spells[/b] (Magic and Holy Skills) use their own base damage instead of the weapon's. The weapon only brings its Power:
     spell damage × (1 + Power)
-[b]Then defenses[/b]: Armor cuts what's left, then the Barrier soaks it, then Health takes the rest, and Glancing Blows put a share of that off as Staggered damage.
+[b]Then defenses[/b]: Armor cuts what's left, then the Barrier soaks it, then Health takes the rest, and Delayed damage put a share of that off as Delayed damage.
 
 [b]Example[/b]: %d Strength counts as %s and gives a %s (scaling %d Strength) a Power of +%s%% and a Strength bonus of +%s. Its medium (%d%% of %d) deals (%d + %s) × %d%% × %s = %s. Against %d Armor that becomes %s. A %d damage spell cast with the same Power deals %s.
 [b]Super gauge and Mana[/b] are counted on the damage actually dealt.""" % [
@@ -193,7 +193,7 @@ static func _defenses(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Gear tiers[/b]: each archetype's weapons and armor come in 4 tiers, each with its own look. A tier needs points in its stat before the Armory lets you equip it (tier 1 needs the points your archetype starts with). A higher tier has a bigger scaling (and a lower base, except on Magic and Holy weapons, whose spells don't use it), so it pulls ahead once you meet its needs, and tiered armor gives a little more with every point in its stat.
 [b]Armor[/b] (Plate armor): cuts every hit. Damage taken is multiplied by %d / (%d + Armor), so %d Armor takes about %d%% off. The most reliable defense, and the heaviest.
 [b]Barrier[/b] (Arcane armor): a shield on top of your Health, the violet band over the Health bar. Hits empty it first. After %s seconds without taking damage it refills, full in %s seconds. A hit bigger than what's left breaks it and the rest goes into Health, so it soaks pokes, not big hits.
-[b]Glancing Blows[/b] (Duelist armor): a share of the Health damage from each hit is put off as [b]Staggered damage[/b], shown at the end of the Health bar. Every %s s you take %d%% of it (at least %d) as damage, Barrier first (it doesn't hold back its refill), and every hit you land takes %d%% of its damage off it. It only works on Health: what the Barrier soaks from a hit is never staggered.
+[b]Delayed damage[/b] (Duelist armor): a share of the Health damage from each hit is put off as [b]Delayed damage[/b], shown at the end of the Health bar. Every %s s you take %d%% of it (at least %d) as damage, Barrier first (it doesn't hold back its refill), and every hit you land takes %d%% of its damage off it. It only works on Health: what the Barrier soaks from a hit is never staggered.
 [b]Health regeneration[/b] (Vestments): more max Health, and Health that keeps coming back, even mid-fight. Good against small hits, weak against bursts.
 [b]Hybrid armor[/b] (Brigandine, Templar Mail, Barkhide, Shadowweave, Runecloth, Pilgrim Wraps) needs both of its stats and gives both of their defenses, about half of each.
 [b]Blocked or parried hits[/b] deal no damage at all.""" % [
@@ -226,7 +226,7 @@ Written [b]SF / AF / RF[/b]: the Fists light is %s, their heavy %s.
     • a Super pressed during another action's startup replaces it, and its cost is given back
     • a dodge cancels into a Super at any time, and into a dash attack (the medium) in its last %d frames
     • anything cancels into the Ultimate, even a whiff
-[b]Gatling[/b]: a chain made by repeating the button that started it during the active frames, on contact: light, light, light gives light → medium → heavy, and medium, medium gives medium → heavy. Every attack after the first costs %d%% more Stamina. A chain keeps the poise of its first hit.
+[b]Gatling[/b]: a chain made by repeating the button that started it during the active frames, on contact: light, light, light gives light → medium → heavy, and medium, medium gives medium → heavy. Every attack after the first costs %d%% more Stamina.
 [b]Combo[/b]: hits landing while the target is still in hitstun, counted on screen as "N HITS".
 [b]Invulnerable frames (i-frames)[/b]: frames where attacks pass through you, shown by a white tint.""" % [
 		_sf_af_rf(light), _sf_af_rf(heavy), _signed(light_hit), _signed(light_block), _signed(heavy_hit),
@@ -246,10 +246,13 @@ static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
 
 
 static func _poise(c: SimConfig, h: Color) -> String:
-	return _status_icons(_section("Poise, push and status effects", h) + """[b]Poise[/b]: how hard an attack staggers. From weakest to strongest: light, medium, heavy, super, ultimate. Players flinch from everything; tougher enemies ignore weaker hits: a Champion flinches from medium and up, an Elite from heavy and up, a Boss only from Ultimates.
+	return _status_icons(_section("Poise, push and status effects", h) + """[b]Poise[/b]: a bar every fighter has. Each hit adds poise damage (light %d, medium %d, heavy %d, super %d, ultimate %d, plus your Strength); when the bar is full you flinch and it empties. It waits %d frames after a hit, then drains %d a second. Every player has the same bar (%d), so Normals and Uniques stagger each other; tougher enemies have bigger bars (Champion %d, Elite %d, Boss %d), so a Boss flinches from an Ultimate or a few Supers.
 [b]Push[/b]: each attack pushes the target back (or pulls it in) on hit and block, never on a parry. You don't get pushed off a target pinned against a wall, so walls are where big combos happen.
 [b]Proximity lock[/b]: there's no lock-on, but every attack and Skill turns you toward a close opponent: the one nearest the direction you hold, or the nearest one if you hold none. Parries, blocks and dodges go where the stick points.
 [b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] ({s:chilled}Chilled, {s:staggered}Staggered): you walk slower and your attacks and Specials take longer. [b]Root[/b] ({s:rooted}Rooted, {s:bound}Bound): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. [b]Damage over time[/b] ({s:burning}Burning, {s:poisoned}Poisoned, {s:bleeding}Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
+		c.poise_damage[0], c.poise_damage[1], c.poise_damage[2], c.poise_damage[3], c.poise_damage[4],
+		c.poise_drain_delay_frames, c.poise_drain_per_second, c.player_poise_max,
+		c.rank_poise_max[1], c.rank_poise_max[2], c.rank_poise_max[3],
 		c.root_immunity_frames, c.status_rank_cut_percent])
 
 
@@ -265,7 +268,7 @@ static func _buffs(h: Color) -> String:
 		for v in t.steps(effect):
 			text += "[cell]%s   [/cell]" % (formats[effect] % v)
 	text += "[/table]\n\n"
-	text += """[b]Poise[/b] raises how hard a hit must be to make you flinch, one poise level per point. [b]Cheaper costs[/b] cut your Stamina and Mana costs. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers, Ultimates or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]refills[/b] fill part of your Stamina or Mana bar once, when the buff starts."""
+	text += """[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Cheaper costs[/b] cut your Stamina and Mana costs. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers, Ultimates or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]refills[/b] fill part of your Stamina or Mana bar once, when the buff starts."""
 	return text
 
 
@@ -273,7 +276,7 @@ static func _buffs(h: Color) -> String:
 static func _gems(h: Color) -> String:
 	var t: GemTable = GearGems.TABLE
 	var text := _section("Gems", h) + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear 0, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. From +%d a piece's gems are locked.
-[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills (the weapon set they sit in), and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Glancing Blows, Health and Health regeneration), the others do what their name says.
+[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills (the weapon set they sit in), and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage, Health and Health regeneration), the others do what their name says.
 [table=4][cell][b]Gem[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
 		t.slots(1), t.slots(2), 3, t.lock_level, t.two_handed_percent]
 	for g in t.gems:
@@ -372,7 +375,7 @@ Dungeons have no doors: every room is open, so the party can walk anywhere and f
 static func _gear_levels(h: Color) -> String:
 	var t: JewelTable = GearLevels.TABLE
 	var chaos_from := t.extra_jewels_from_level
-	return _section("Gear levels and jewels", h) + """A piece of gear goes from +0 to +%d. Each [b]gear level[/b] Increases everything the piece gives by %d%%: a weapon's damage and the heals of its Skills, an armor piece's defense, Barrier, Glancing Blows, Health and regeneration (+%d is %d%%). The [b]Celestial Jeweler[/b], at his counter in your castle's courtyard, raises it with [b]jewels[/b] from the chests, one per level:
+	return _section("Gear levels and jewels", h) + """A piece of gear goes from +0 to +%d. Each [b]gear level[/b] Increases everything the piece gives by %d%%: a weapon's damage and the heals of its Skills, an armor piece's defense, Barrier, Delayed damage, Health and regeneration (+%d is %d%%). The [b]Celestial Jeweler[/b], at his counter in your castle's courtyard, raises it with [b]jewels[/b] from the chests, one per level:
 [b]Jewel of Power[/b]: +1 to +%d, always works.
 [b]Jewel of Chance[/b]: +%d to +%d, works %d%% of the time; a failure sends the piece back to +%d (a +%d piece stays +%d).
 [b]Jewel of Chaos[/b]: +%d to +%d, works %d%% of the time; a failure [b]destroys the piece and its gems[/b]. Add more jewels of any kind to raise the chance (Power +%d%%, Chance +%d%%, Chaos +%d%% each), up to %d%%.

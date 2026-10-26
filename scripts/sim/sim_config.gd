@@ -38,6 +38,21 @@ extends Resource
 ## A Normal pressed again this many frames into the recovery of a hit that
 ## connected still continues the chain.
 @export var chain_window_frames := 8
+## Poise (combat rework stage 3): every fighter has a poise bar. A hit adds
+## poise damage by the attack's poise level (ActionData.Poise: Light, Medium,
+## Heavy, Super, Ultimate), plus the attacker's Strength; the fighter flinches
+## when the bar is full, and the bar then empties.
+@export var poise_damage: Array[int] = [40, 70, 100, 150, 300]
+## The bar of a player (static: nothing raises it, so Normals and Uniques
+## stagger each other in PvP) and of a soldier without its own (UnitData.poise_max),
+## by rank: Normal, Champion, Elite, Boss.
+@export var player_poise_max := 100
+@export var rank_poise_max: Array[int] = [100, 160, 220, 300]
+## A poise buff tier adds this much to the bar.
+@export var poise_buff_step := 40
+## The bar waits this many frames after a hit, then drains this much a second.
+@export var poise_drain_delay_frames := 60
+@export var poise_drain_per_second := 60
 ## Stamina cost of attacks after the first in a gatling chain, in percent.
 @export var gatling_stamina_percent := 120
 ## Damage taken is multiplied by scale / (scale + total defense): with a

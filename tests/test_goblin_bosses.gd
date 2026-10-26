@@ -6,6 +6,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_goblin_bosses.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const THEME: DungeonTheme = preload("res://data/dungeons/themes/crypt.tres")
 const GOBLIN: RaceData = preload("res://data/races/goblin.tres")
@@ -15,6 +16,7 @@ var _failures: Array[String] = []
 
 
 func _init() -> void:
+	PoiseLegacy.apply(CONFIG)
 	_test_bosses_are_built()
 	_test_slow_telegraphed_and_heavy()
 	_test_boss_poise_and_size()

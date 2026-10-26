@@ -64,6 +64,8 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 ## Which attack poise makes the unit flinch: Normal on a light, Champion on
 ## a medium, Elite on a heavy, Boss on an Ultimate (FighterStats.Rank).
 @export_enum("Normal", "Champion", "Elite", "Boss") var rank := 0
+## The size of the unit's poise bar (SimConfig.rank_poise_max by rank when 0).
+@export var poise_max := 0
 
 @export_group("Drops")
 ## Chance, in percent, that a unit of this type drops a potion when it dies.

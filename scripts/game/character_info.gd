@@ -2,7 +2,7 @@ class_name CharacterInfo
 extends RefCounted
 ## What the fight HUD no longer shows, read in the Start menu instead (decided
 ## 2026-10-25): the weapon sets with their types and the defenses (Armor,
-## Barrier, Glancing Blows, Health regeneration) of a fighter.
+## Barrier, Delayed damage, Health regeneration) of a fighter.
 
 
 ## The lines of the Character page for `f`, one weapon set per line (the active

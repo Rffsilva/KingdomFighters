@@ -2257,6 +2257,7 @@ func _draw_hud() -> void:
 	var player := sim.fighters[hud_fighter]
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.max_health(), STYLE.health, player.stagger())
 	_draw_barrier(Vector2(20, 20), player)
+	_draw_poise(Vector2(20, 20), player)
 	_draw_health_cues(Vector2(20, 20), player)
 	_draw_bar(Vector2(20, 46), "Stamina", player.stamina(), player.max_stamina(), STYLE.stamina)
 	_draw_bar(Vector2(20, 72), "Mana", player.mana(), player.max_mana(), STYLE.mana)
@@ -2278,14 +2279,13 @@ func _draw_hud() -> void:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
 			16, Color(STYLE.bone, 0.7))
 	if player.status == FighterState.Status.ACTION and player.chain_length > 1:
-		var poise_name: String = ActionData.Poise.keys()[sim.attack_poise(player)]
-		_text(Vector2(20, 142), "Gatling x%d   (%s poise)" % [player.chain_length, poise_name.capitalize()],
-			18, STYLE.grace_pale)
+		_text(Vector2(20, 142), "Chain x%d" % player.chain_length, 18, STYLE.grace_pale)
 
 	if sim.fighters.size() > 1 and show_opponent:
 		var dummy := sim.fighters[1]
 		_draw_bar(Vector2(940, 20), dummy.stats.title(), dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
 		_draw_barrier(Vector2(940, 20), dummy)
+		_draw_poise(Vector2(940, 20), dummy)
 		_draw_health_cues(Vector2(940, 20), dummy)
 		if dummy.buff:
 			BuffIcons.draw_row(self, STYLE, dummy.buff, Vector2(930, 20), true)
@@ -2331,6 +2331,7 @@ func _draw_versus_hud() -> void:
 		var x := 20.0 if side == 0 else 1020.0
 		_title(Vector2(x, 24), versus_names[side], 20, STYLE.grace)
 		_draw_bar(Vector2(x, 36), "Health", f.health(), f.max_health(), STYLE.health, f.stagger())
+		_draw_poise(Vector2(x, 36), f)
 		_draw_bar(Vector2(x, 62), "Stamina", f.stamina(), f.max_stamina(), STYLE.stamina)
 		_draw_bar(Vector2(x, 88), "Mana", f.mana(), f.max_mana(), STYLE.mana)
 		_draw_super_gauge(Vector2(x, 114), f)
@@ -2453,7 +2454,7 @@ func _draw_super_gauge(pos: Vector2, f: FighterState) -> void:
 	_text(pos + Vector2(size.x + 28, 14), "Super", 14)
 
 
-## `staggered`: Glancing Blows' Staggered damage, drawn over the end of the
+## `staggered`: Delayed damage, drawn over the end of the
 ## value (the Health it will still take).
 func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: Color, staggered := 0) -> void:
 	var size := Vector2(240, 18)
@@ -2467,10 +2468,10 @@ func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: C
 			STYLE.staggered)
 	_text(pos + Vector2(6, 14), "%s  %d / %d" % [label, value, max_value], 14)
 	if staggered > 0:
-		_text(pos + Vector2(140, -6), "Staggered %d" % staggered, 13, STYLE.staggered.lightened(0.5))
+		_text(pos + Vector2(140, -6), "Delayed %d" % staggered, 13, STYLE.staggered.lightened(0.5))
 
 
-## Glancing Blows' Staggered damage: the end of the Health bar `bar` that it
+## Delayed damage: the end of the Health bar `bar` that it
 ## will still take.
 func _draw_stagger(bar: Rect2, f: FighterState) -> void:
 	var pending := mini(f.stagger_milli, f.health_milli)
@@ -2479,6 +2480,16 @@ func _draw_stagger(bar: Rect2, f: FighterState) -> void:
 	var to := bar.size.x * f.health_milli / (f.max_health() * 1000.0)
 	var width := bar.size.x * pending / (f.max_health() * 1000.0)
 	draw_rect(Rect2(bar.position + Vector2(to - width, 0), Vector2(width, bar.size.y)), STYLE.staggered)
+
+
+## The poise bar: a thin band under the Health bar at `pos`, while it holds
+## anything.
+func _draw_poise(pos: Vector2, f: FighterState) -> void:
+	if f.poise_milli <= 0:
+		return
+	var size := Vector2(240, 4)
+	draw_rect(Rect2(pos + Vector2(0, 19), size), Color(STYLE.ink, 0.8))
+	draw_rect(Rect2(pos + Vector2(0, 19), Vector2(size.x * f.poise_milli / (sim.poise_max_of(f) * 1000.0), size.y)), STYLE.grace)
 
 
 ## Arcane armor's Barrier: a band over the top of the Health bar at `pos`,

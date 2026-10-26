@@ -85,7 +85,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 
 ## Removed or moved
 - **Endurance** came back on 2026-10-14 as a **secondary stat** (Stamina). Its old carry capacity is now the **Carry Weight** stat, and its old role scaling Holy weapons goes to **Spirit**.
-- **Defenses** no longer come from stats (2026-10-14): Armor, Barrier, Glancing Blows and Health regeneration come from **armor types** (see [defenses.md](defenses.md)). Spirit no longer gives Health.
+- **Defenses** no longer come from stats (2026-10-14): Armor, Barrier, Delayed damage and Health regeneration come from **armor types** (see [defenses.md](defenses.md)). Spirit no longer gives Health.
 - **Strength → physical attack damage** becomes **Strength → Blunt damage** plus the flat melee bonus.
 - **Precision → Mana cost reduction** is removed (Stamina only).
 - **Precision → critical hit chance** is not in the diagram. **Proposed**: removed (open question).

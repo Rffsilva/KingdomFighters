@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_monk.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
@@ -34,6 +35,7 @@ var _current := ""
 
 
 func _init() -> void:
+	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_monk_preset_is_a_level_30_monk,
 		test_monk_sets_use_only_their_skills_types,
@@ -554,12 +556,12 @@ func test_pilgrim_set_stats() -> void:
 			"%s is Pilgrim Wraps (Prec / Spirit)" % p.display_name)
 		_check(p.glancing_percent == glancing[k] and p.health == health[k] and p.health_regen_milli == regen[k]
 			and p.weight == weight[k] and p.defense == 0 and p.barrier == 0,
-			"%s: Glancing Blows, Health, regeneration and weight" % p.display_name)
+			"%s: Delayed damage, Health, regeneration and weight" % p.display_name)
 	# Half of a light Duelist set (24%) and of light Vestments (+60 Health,
 	# +4 Health a second).
 	# Grown by the Monk's stats (ArmorData.scaling).
 	_check(MONK.glancing_percent() >= 12 and MONK.armor_health() > 30 and MONK.total_defense() == 0,
-		"12% Glancing Blows and over +30 Health in all")
+		"12% Delayed damage and over +30 Health in all")
 	_check(MONK.health_regen_milli() > MONK.health_regen_per_second * 1000 + 2000, "over +2 Health a second")
 	# Worn by the dummy: a Spirit Jab deals all its 8, 12% of it staggered.
 	var sim := _sim(WRAPS, null, 5)

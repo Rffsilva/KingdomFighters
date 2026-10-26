@@ -11,7 +11,7 @@ intro = "A combo is several attacks in a row. The simplest is a chain (also call
 instruction = "Press {normal} 3 times in a row as each hit connects, to chain light, medium and heavy."
 goal = 1
 roles = Array[StringName]([&"heavy"])
-min_combo = 3
+min_combo = 2
 demo = Array[String](["10 light", "16 light", "26 light"])
 
 [resource]

@@ -852,7 +852,8 @@ func _resolve_hits() -> void:
 			continue
 		# A melee attacker always freezes; the defender only if the attack's
 		# poise is enough to make it flinch. Projectiles don't freeze their owner.
-		var flinches: bool = r.poise >= flinch_threshold(t)
+		var poise_damage := poise_damage_milli(f, r.poise)
+		var flinches: bool = t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000
 		# Contact (hit or block) applies the action's buff to the attacker.
 		if a.contact_buff:
 			apply_buff(f, a.contact_buff)
@@ -905,8 +906,15 @@ func _resolve_hits() -> void:
 			continue
 		if r.melee:
 			f.hit_landed = true
-			if f.chain_poise < 0:
-				f.chain_poise = a.poise
+		# The hit fills the bar; a full bar flinches and empties (a fighter
+		# already in hitstun stays flinched and keeps its bar empty).
+		if t.status == FighterState.Status.HITSTUN:
+			t.poise_milli = 0
+		elif flinches:
+			t.poise_milli = 0
+		else:
+			t.poise_milli += poise_damage
+		t.poise_delay_ticks = config.poise_drain_delay_frames
 		# Weapons and stats set the damage (see hit_damage_milli), then armor
 		# reduces it.
 		var damage_milli := after_defense_milli(r.damage_milli, t)
@@ -1238,9 +1246,9 @@ func _gain_super(f: FighterState, damage_milli: int, per_damage_milli: int) -> v
 ## Takes `damage_milli` (after armor) from `t`: the Barrier first, then
 ## Health. A hit bigger than the Barrier breaks it, and the rest (times the
 ## overflow percent) goes into Health. Any damage delays the Barrier's refill,
-## unless `delays_barrier` is false (Staggered damage ticks).
-## On a `staggerable` hit, Glancing Blows send a share of what Health would
-## take to Staggered damage instead (never of what the Barrier soaked).
+## unless `delays_barrier` is false (Delayed damage ticks).
+## On a `staggerable` hit, Delayed damage send a share of what Health would
+## take to Delayed damage instead (never of what the Barrier soaked).
 ## Returns what the Barrier absorbed.
 func _take_damage(t: FighterState, damage_milli: int, staggerable := false, delays_barrier := true) -> int:
 	if damage_milli <= 0:
@@ -1263,7 +1271,7 @@ func _take_damage(t: FighterState, damage_milli: int, staggerable := false, dela
 	return absorbed
 
 
-## Glancing Blows: dealing `damage_milli` takes as much off `f`'s Staggered
+## Delayed damage: dealing `damage_milli` takes as much off `f`'s Staggered
 ## damage (stagger_recovery_percent of it).
 func _reduce_stagger(f: FighterState, damage_milli: int) -> void:
 	if f.stagger_milli > 0:
@@ -1278,7 +1286,7 @@ func heal(f: FighterState, amount_milli: int) -> int:
 	return healed
 
 
-## Staggered damage: every stagger_interval_ticks, `f` takes
+## Delayed damage: every stagger_interval_ticks, `f` takes
 ## stagger_tick_percent of it (at least stagger_min_tick_damage, at most all
 ## that's left), past armor: the Barrier takes it first, then Health. It
 ## doesn't delay the Barrier's refill.
@@ -1443,10 +1451,32 @@ func projectile_touches(p: ProjectileState, t: FighterState) -> bool:
 	return d.x * d.x + d.y * d.y <= reach * reach
 
 
-## The lowest attack poise that makes `t` flinch: its rank, raised by a buff.
+## The size of `t`'s poise bar: a player's is static; a unit has its own or
+## its rank's; a poise buff adds to it.
+func poise_max_of(t: FighterState) -> int:
+	var unit := t.stats.unit
+	var size := config.player_poise_max
+	if unit != null and unit.poise_max > 0:
+		size = unit.poise_max
+	elif t.stats.effective_rank() != FighterStats.Rank.NORMAL:
+		size = config.rank_poise_max[clampi(t.stats.effective_rank(), 0, config.rank_poise_max.size() - 1)]
+	return size + (t.buff.poise_bonus * config.poise_buff_step if t.buff else 0)
+
+
+## The lowest poise level (ActionData.Poise) whose hit fills `t`'s empty bar:
+## what it flinches from at once.
 func flinch_threshold(t: FighterState) -> int:
-	var bonus := t.buff.poise_bonus if t.buff else 0
-	return mini(t.stats.flinch_threshold() + bonus, ActionData.Poise.ULTIMATE)
+	var size := poise_max_of(t)
+	for level in config.poise_damage.size():
+		if config.poise_damage[level] >= size:
+			return level
+	return ActionData.Poise.ULTIMATE
+
+
+## Poise damage (×1000) a hit of poise level `level` deals: the level's, plus
+## the attacker's Strength.
+func poise_damage_milli(f: FighterState, level: int) -> int:
+	return (config.poise_damage[clampi(level, 0, config.poise_damage.size() - 1)] + rules.poise_damage_bonus(f.stats)) * 1000
 
 
 func apply_buff(f: FighterState, b: BuffData) -> void:
@@ -1473,7 +1503,7 @@ func after_defense_milli(damage_milli: int, t: FighterState) -> int:
 func attack_poise(f: FighterState) -> int:
 	if f.action.is_gauge_move:
 		return f.action.poise
-	var base := f.chain_poise if f.chain_poise >= 0 else f.action.poise
+	var base := f.action.poise
 	# Add poise gems raise the poise of a weapon's attacks by levels.
 	return mini(base + attack_gem(f, f.action, GemData.Effect.ADD_POISE), ActionData.Poise.ULTIMATE)
 
@@ -1536,13 +1566,20 @@ func hitbox_corners(f: FighterState) -> Array[Vector2i]:
 
 # --- Timers, regen, collisions ---
 
+## The poise bar waits after a hit, then drains.
+func _advance_poise(f: FighterState) -> void:
+	if f.poise_delay_ticks > 0:
+		f.poise_delay_ticks -= 1
+	elif f.poise_milli > 0:
+		f.poise_milli = maxi(0, f.poise_milli - config.poise_drain_per_second * 1000 / TICKS_PER_SECOND)
+
 ## Whether a sleeping monster has nothing to count down or refill, so
 ## _advance_timers would change nothing.
 func _is_resting(f: FighterState) -> bool:
 	if (not f.dormant or f.status != FighterState.Status.FREE or f.hitstop_ticks != 0
 			or f.parry_immunity_ticks != 0 or f.buff_ticks != 0 or f.root_immunity_ticks != 0
 			or f.status_ticks > 0 or f.stagger_milli > 0 or f.buffer_ticks != 0
-			or f.barrier_delay_ticks != 0 or f.stats.infinite_super):
+			or f.barrier_delay_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
 	var d := _derived(f)
 	return (f.health_milli >= d[0] and f.stamina_milli == d[1] and f.mana_milli == d[2]
@@ -1590,6 +1627,7 @@ func _advance_timers(f: FighterState, index: int) -> void:
 				f.buff = null
 		_advance_status(f, index)
 		_advance_stagger(f, index)
+		_advance_poise(f)
 		if f.status == FighterState.Status.KO:
 			return
 		match f.status:

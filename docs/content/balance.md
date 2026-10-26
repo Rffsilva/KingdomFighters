@@ -499,13 +499,13 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Shadowweave Coat (Shadowweave, Normal) _Proposed_ | Shadowweave | Chest | Int 30 / Prec 30 | | 45 | 7% | | 4 |
 | Shadowweave Leggings (Shadowweave, Normal) _Proposed_ | Shadowweave | Pants | Int 20 / Prec 20 | | 30 | 5% | | 2 |
 
-- **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence; **Duelist** gives Glancing Blows and needs Precision; **Vestments** gives Health and Health regeneration and needs Spirit. A **hybrid** piece needs its requirement in both of its stats and gives both defenses at about half strength each (Shadowweave about 70% of each, to make up for Glancing Blows not counting what the Barrier soaks). A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
+- **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence; **Duelist** gives Delayed damage and needs Precision; **Vestments** gives Health and Health regeneration and needs Spirit. A **hybrid** piece needs its requirement in both of its stats and gives both defenses at about half strength each (Shadowweave about 70% of each, to make up for Delayed damage not counting what the Barrier soaks). A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).
-- **Glancing Blows tiers** (**Proposed**, 2026-10-16): a full light Duelist set 24%, medium about 32%, heavy 40%. **Vestments tiers** (**Proposed**): a full light set +60 Health and +4 Health a second, scaling with weight like Plate (the Dawn Vestments, about 1.7×, give +100 and +6, a little less regeneration since the Cleric heals). Hybrids take half of each parent at their tier.
-- **Glancing Blows** rules (`StatRules`, reworked 2026-10-16): the share of a hit's Health damage goes to Staggered damage; every 60 ticks 10% of it (at least 10) is taken, Barrier first, then Health; dealing damage takes 100% of it (after the target's armor) off. Health regeneration and heals don't touch it.
-- **Balance check after the Glancing Blows armor** (2026-10-16, `balance_sim.gd -- 40`, duel win rates before → after): Assassin 65% → 66%, Ranger 61% → 60%, Monk 29% → 31%, **Gladiator 34% → 28%** (Brigandine halves its old Plate stand-in's 20 defense, and the AI doesn't press to win gray health back); everyone else within 2 points. Mean round lengths moved by 3 s or less.
-- **Balance check after the remaining sets** (2026-10-16, `balance_sim.gd -- 40 passive=0`, duel win rates before → after): **Crusader 57% → 76%**, **Cleric 49% → 64%** (Health regeneration outlasts chip damage; their rounds run 2 to 15 s longer), Scholar 47% → 37%, Druid 46% → 39%, Assassin 48% → 42%, Barbarian 59% → 54%, Gladiator 40% → 36%; the rest within 1 point. Not retuned yet: the user may rework Glancing Blows first.
-- **Balance check after Staggered damage** (2026-10-16, `balance_sim.gd -- 40 passive=0`, duel win rates before → after the Glancing Blows rework): Gladiator 36% → 32%, Ranger 62% → 59%, Scholar 37% → 40%, Crusader 76% → 78%; the rest within 1 point. Mean round lengths moved by 1.5 s or less (Assassin matchups up to 5 s shorter). Not retuned.
+- **Delayed damage tiers** (**Proposed**, 2026-10-16): a full light Duelist set 24%, medium about 32%, heavy 40%. **Vestments tiers** (**Proposed**): a full light set +60 Health and +4 Health a second, scaling with weight like Plate (the Dawn Vestments, about 1.7×, give +100 and +6, a little less regeneration since the Cleric heals). Hybrids take half of each parent at their tier.
+- **Delayed damage** rules (`StatRules`, reworked 2026-10-16): the share of a hit's Health damage goes to Delayed damage; every 60 ticks 10% of it (at least 10) is taken, Barrier first, then Health; dealing damage takes 100% of it (after the target's armor) off. Health regeneration and heals don't touch it.
+- **Balance check after the Delayed damage armor** (2026-10-16, `balance_sim.gd -- 40`, duel win rates before → after): Assassin 65% → 66%, Ranger 61% → 60%, Monk 29% → 31%, **Gladiator 34% → 28%** (Brigandine halves its old Plate stand-in's 20 defense, and the AI doesn't press to win gray health back); everyone else within 2 points. Mean round lengths moved by 3 s or less.
+- **Balance check after the remaining sets** (2026-10-16, `balance_sim.gd -- 40 passive=0`, duel win rates before → after): **Crusader 57% → 76%**, **Cleric 49% → 64%** (Health regeneration outlasts chip damage; their rounds run 2 to 15 s longer), Scholar 47% → 37%, Druid 46% → 39%, Assassin 48% → 42%, Barbarian 59% → 54%, Gladiator 40% → 36%; the rest within 1 point. Not retuned yet: the user may rework Delayed damage first.
+- **Balance check after Delayed damage** (2026-10-16, `balance_sim.gd -- 40 passive=0`, duel win rates before → after the Delayed damage rework): Gladiator 36% → 32%, Ranger 62% → 59%, Scholar 37% → 40%, Crusader 76% → 78%; the rest within 1 point. Mean round lengths moved by 1.5 s or less (Assassin matchups up to 5 s shorter). Not retuned.
 - **Barrier** rules (`StatRules`): refills after 240 ticks without damage, from empty to full in 120 ticks; the hit that breaks it passes 100% of the rest into Health.
 - Damage taken × `50 / (50 + total defense)` (`SimConfig.defense_scale`). The full leather set (10) cuts about 17%.
 - Slot weighting: **chest > pants > helm > gloves**.
@@ -598,14 +598,14 @@ The heavies are throws (`scaling_type` Ranged). The Axe is the fastest one-hande
 **Crowd's Roar** buff: 480 frames, action speed 115%, movement 115%. **Crowd's Favor** buff: 900 frames, +1 poise, costs × 50%, action speed 115%, movement 115%, Stamina refilled.
 
 ### Gladiator armor
-| Piece | Type | Slot | Requires | Defense | Glancing Blows | Weight |
+| Piece | Type | Slot | Requires | Defense | Delayed damage | Weight |
 |---|---|---|---|---|---|---|
 | Crested Galea (Gladiator, Normal) _Proposed_ | Brigandine | Helm | Str 15 / Prec 15 | 2 | 3% | 5 |
 | Gladiator's Manica (Gladiator, Normal) _Proposed_ | Brigandine | Gloves | Str 10 / Prec 10 | 1 | 2% | 3 |
 | Gladiator's Half-Plate (Gladiator, Normal) _Proposed_ | Brigandine | Chest | Str 30 / Prec 30 | 4 | 6% | 12 |
 | Gladiator's Greaves (Gladiator, Normal) _Proposed_ | Brigandine | Pants | Str 20 / Prec 20 | 3 | 5% | 8 |
 
-The medium tier, half of each parent: 10 defense and 16% Glancing Blows for 28 weight (Plate as a stand-in before 2026-10-16: 20 defense).
+The medium tier, half of each parent: 10 defense and 16% Delayed damage for 28 weight (Plate as a stand-in before 2026-10-16: 20 defense).
 
 ### Gladiator balance check
 `tools/balance_sim.gd -- 10` on 2026-10-15 (AI vs AI, mean round length): Gladiator mirror 34 s (5 / 5), Barbarian vs Gladiator 29 s (the Barbarian wins 10 / 10, keeping 34% Health), Wizard vs Gladiator 48 s (the Wizard wins 7 / 10). Against a passive target the Gladiator takes 30 to 33 s (the Barbarian 21 to 25 s, the Wizard 38 to 43 s). No timeouts. Most of its damage comes from weapon attacks (about 70%).

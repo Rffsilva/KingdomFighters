@@ -71,6 +71,8 @@ extends Resource
 ## attack percent and scaling, in thousandths of a damage point per
 ## effective point (200 = +0.2 damage per point).
 @export var melee_bonus_milli_per_point := 125
+## Poise damage (×1000) per effective point of Strength.
+@export var poise_damage_milli_per_point := 200
 
 @export_group("Intelligence")
 ## Max Mana per effective point.
@@ -119,8 +121,8 @@ extends Resource
 @export var barrier_refill_ticks := 120
 @export var barrier_overflow_percent := 100
 
-@export_group("Glancing Blows")
-## Duelist armor's Staggered damage: every interval it deals this percent of
+@export_group("Delayed damage")
+## Duelist armor's Delayed damage: every interval it deals this percent of
 ## what's left (at least the minimum, at most all of it), Barrier first.
 ## Dealing damage takes this percent of it (after the target's armor) off.
 @export var stagger_interval_ticks := 60
@@ -230,6 +232,11 @@ func power(hands: Array[WeaponData], s: FighterStats) -> int:
 ## Flat damage (×1000) Strength adds to a melee hit's base damage.
 func melee_bonus_milli(s: FighterStats) -> int:
 	return eff(s.strength) * melee_bonus_milli_per_point / 1000
+
+
+## Poise damage Strength adds to every hit (before the bar, no poise defense).
+func poise_damage_bonus(s: FighterStats) -> int:
+	return eff(s.strength) * poise_damage_milli_per_point / 1000
 
 
 ## Stamina cost cut by Precision, in tenths of a percent.

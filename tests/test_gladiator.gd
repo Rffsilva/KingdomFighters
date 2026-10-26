@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_gladiator.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
@@ -39,6 +40,7 @@ var _current := ""
 
 
 func _init() -> void:
+	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_gladiator_preset_is_a_level_30_build,
 		test_gladiator_sets_use_their_skills,
@@ -399,7 +401,7 @@ func test_pollice_verso_skewers_and_wins_the_crowd() -> void:
 # --- Armor ---
 
 func test_gladiator_armor_stats() -> void:
-	# Slot, requirement (Str and Prec), defense, Glancing Blows %, weight.
+	# Slot, requirement (Str and Prec), defense, Delayed damage %, weight.
 	var expected := [[0, 18, 2, 3, 5], [1, 12, 1, 2, 3], [2, 36, 4, 6, 12], [3, 24, 3, 5, 8]]
 	var defense := 0
 	var glancing := 0
@@ -410,7 +412,7 @@ func test_gladiator_armor_stats() -> void:
 		# Since the gear tiers every piece needs the tier's 15 / 15 (e[1] was before)
 		# and the set weighs 26 (tier 1 at most 20, what a level 1 character carries).
 		_check(piece.slot == e[0] and piece.requirement == 15 and piece.tier == 2 and piece.defense == e[2]
-			and piece.glancing_percent == e[3], "%s: slot, requirement, defense, Glancing Blows" % piece.display_name)
+			and piece.glancing_percent == e[3], "%s: slot, requirement, defense, Delayed damage" % piece.display_name)
 		_check(piece.armor_type == ArmorData.ArmorType.BRIGANDINE and piece.rarity == ArmorData.Rarity.NORMAL,
 			"%s: Brigandine, Normal" % piece.display_name)
 		_check(piece.required_stats() == [&"strength", &"precision"], "%s needs Str and Prec" % piece.display_name)
@@ -419,7 +421,7 @@ func test_gladiator_armor_stats() -> void:
 		glancing += piece.glancing_percent
 		weight += piece.weight
 	_check(defense == 10 and glancing == 16 and weight == 26,
-		"medium tier, half of each: 10 defense and 16% Glancing Blows for 26 weight")
+		"medium tier, half of each: 10 defense and 16% Delayed damage for 26 weight")
 	_check(GLADIATOR.total_defense() == 10 and GLADIATOR.glancing_percent() == 16 and GLADIATOR.max_barrier() == 0,
 		"the Gladiator gets all of it")
 
@@ -437,7 +439,7 @@ func test_gladiator_armor_reduces_damage() -> void:
 	dummy.strength = 30
 	dummy.precision = 30
 	_run(sim, 30, {0: [_input("heavy"), null]})
-	# Staggered damage is still to come: count it in.
+	# Delayed damage is still to come: count it in.
 	var armored := dummy.max_health - sim.fighters[1].health() + sim.fighters[1].stagger()
 	var expected := (unarmored * CONFIG.defense_scale + (CONFIG.defense_scale + 10) / 2) / (CONFIG.defense_scale + 10)
 	_check(armored < unarmored and absi(armored - expected) <= 2,

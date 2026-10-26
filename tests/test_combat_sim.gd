@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --headless --script res://tests/test_combat_sim.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
@@ -82,6 +83,7 @@ func _dmg(a: ActionData, w: WeaponData = null) -> int:
 
 
 func _init() -> void:
+	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_unarmed_fighter_uses_fists,
 		test_light_attack_hits_on_first_active_frame,
@@ -107,7 +109,6 @@ func _init() -> void:
 		test_chain_continues_in_the_window_after_the_active_frames,
 		test_a_light_cancels_into_a_special_on_hit,
 		test_the_cone_reaches_off_axis_targets,
-		test_gatling_keeps_first_hit_poise,
 		test_elite_does_not_flinch_from_light_attack,
 		test_simultaneous_hits_trade,
 		test_same_inputs_give_same_result,
@@ -166,7 +167,6 @@ func _init() -> void:
 		test_super_fireball_is_a_multi_hit_beam,
 		test_supers_invulnerable_during_startup,
 		test_barrage_ends_in_a_finisher_with_pushback,
-		test_super_keeps_its_own_poise_in_a_chain,
 		test_super_replaces_an_action_in_its_startup,
 		test_dodge_cancels_into_super_at_any_point,
 		test_whirlwind_needs_a_bar_and_costs_no_stamina,
@@ -758,23 +758,6 @@ func test_chain_continues_in_the_window_after_the_active_frames() -> void:
 	_run(sim, light.startup + light.hitstop + light.active, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("light"), null]})
 	_check(player.action == FISTS.medium_attack and player.chain_length == 2, "the Normal chains during the window")
-
-
-func test_gatling_keeps_first_hit_poise() -> void:
-	# A Champion flinches from medium and above.
-	var sim := _make_sim(50, FighterStats.Rank.CHAMPION)
-	var dummy := sim.fighters[1]
-	var light := FISTS.light_attack
-	var medium := FISTS.medium_attack
-	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(dummy.status == FighterState.Status.FREE, "champion ignores the light")
-	_run(sim, light.hitstop + medium.startup, {sim.tick: [_input("light"), null]})
-	_check(dummy.health() == dummy.stats.max_health - _dmg(light) - _dmg(medium), "medium hit")
-	_check(dummy.status == FighterState.Status.FREE, "chained medium counts as light: no flinch")
-
-	var fresh := _make_sim(50, FighterStats.Rank.CHAMPION)
-	_run(fresh, medium.startup + 1, {0: [_input("medium"), null]})
-	_check(fresh.fighters[1].status == FighterState.Status.HITSTUN, "a medium on its own makes a champion flinch")
 
 
 func test_elite_does_not_flinch_from_light_attack() -> void:
@@ -2129,30 +2112,6 @@ func test_barrage_ends_in_a_finisher_with_pushback() -> void:
 	_check(dummy.pos.x - x >= pushed * CombatSim.UNITS_PER_PX,
 		"pushed back hard (%d px)" % ((dummy.pos.x - x) / CombatSim.UNITS_PER_PX))
 	_check(dummy.health() == dummy.stats.max_health - _dmg(BARRAGE) * barrage_hits - _dmg(finisher), "all damage")
-
-
-func test_super_keeps_its_own_poise_in_a_chain() -> void:
-	# A chain started with a light counts as light: an elite ignores it.
-	var sim := _gauge_sim(50, 1, FighterStats.Rank.ELITE)
-	var dummy := sim.fighters[1]
-	var light := FISTS.light_attack
-	var medium := FISTS.medium_attack
-	var heavy := FISTS.heavy_attack
-	var medium_hit := light.startup + light.hitstop + medium.startup
-	var heavy_hit := medium_hit + medium.hitstop + heavy.startup
-	_run(sim, heavy_hit + 1, {
-		0: [_input("light"), null],
-		light.startup + 1: [_input("light"), null],
-		medium_hit + 1: [_input("light"), null],
-	})
-	_check(sim.fighters[0].action == heavy and sim.fighters[0].contact, "the heavy landed")
-	_check(dummy.status != FighterState.Status.HITSTUN, "the light-poise chain didn't make the elite flinch")
-	var flinched := false
-	for _i in 30:
-		_run(sim, 1, {heavy_hit + 1: [_input(_promote(sim, "s2")), null]})
-		flinched = flinched or dummy.status == FighterState.Status.HITSTUN
-	_check(sim.fighters[0].chain_length >= 4, "the super continued the chain")
-	_check(flinched, "the super's own poise made the elite flinch")
 
 
 func test_super_replaces_an_action_in_its_startup() -> void:
@@ -4354,7 +4313,7 @@ func test_glancing_blows_stagger_part_of_a_hit() -> void:
 	var dealt := sim.damage_after_defense_milli(_dmg(light), dummy)
 	var staggered := dealt * DUELIST_DOUBLET.glancing_percent / 100
 	_check(dummy.stagger_milli == staggered,
-		"%d%% of the hit is Staggered damage (%d)" % [DUELIST_DOUBLET.glancing_percent, dummy.stagger_milli])
+		"%d%% of the hit is Delayed damage (%d)" % [DUELIST_DOUBLET.glancing_percent, dummy.stagger_milli])
 	_check(dummy.health_milli == dummy.max_health() * 1000 - (dealt - staggered), "Health takes the rest now")
 	# Like damage over time, it waits out hit freeze.
 	_run(sim, _rules().stagger_interval_ticks + 30)
@@ -4365,7 +4324,7 @@ func test_glancing_blows_stagger_part_of_a_hit() -> void:
 		"until all of the hit has been taken")
 
 
-## The dummy in a Duelist Doublet with `stagger_milli` Staggered damage, the
+## The dummy in a Duelist Doublet with `stagger_milli` Delayed damage, the
 ## next tick a full interval away.
 func _staggered_sim(stagger_milli: int) -> CombatSim:
 	var sim := _armored_sim(DUELIST_DOUBLET)
@@ -4435,7 +4394,7 @@ func test_dealing_damage_reduces_staggered_damage() -> void:
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	var dealt := sim.damage_after_defense_milli(_dmg(light), sim.fighters[1])
 	_check(dealt > 0 and f.stagger_milli == 400000 - dealt * _rules().stagger_recovery_percent / 100,
-		"the hit takes %d off the Staggered damage" % dealt)
+		"the hit takes %d off the Delayed damage" % dealt)
 	_check(f.health_milli == f.max_health() * 1000, "Health is untouched")
 
 

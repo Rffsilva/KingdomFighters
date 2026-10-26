@@ -65,7 +65,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
 ### The Ranger (Precision)
 - **Fantasy**: a hunter (the Fencer until 2026-10-21). Light armor, throwing knives, a crossbow or a bow, never where the hit lands: every attack is thrown or shot.
-- **Armor**: Glancing Blows (and dodge i-frames).
+- **Armor**: Delayed damage (and dodge i-frames).
 - **Skills**: quick throws and shots, snares and caltrops, volleys, shots fired point-blank while rolling or dashing past, counters, cheap repeatable moves.
 - **Examples**: *Skirmish Throw* (I), *Counter Shot* (II, a counter), *Pinning Shot*, Super *Thousand Knives*, Ultimate *Hunt's End* (a dash-in that triggers a cinematic volley).
 
@@ -77,7 +77,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
 ### The Gladiator (Strength / Precision)
 - **Fantasy**: an arena fighter with axes or a halberd. Armored but agile, a showman.
-- **Armor**: Armor + Glancing Blows.
+- **Armor**: Armor + Delayed damage.
 - **Skills**: spinning slashes, cleaves, bleeds, axe throws, executions.
 - **Examples**: *Cyclone Slash* (already in the game), *Axe Throw* (II), Super *Whirlwind* (already in the game), Ultimate *Execution* (a finisher grab on a low-Health target).
 
@@ -95,7 +95,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
 ### The Assassin (Intelligence / Precision)
 - **Fantasy**: a **magic assassin** (decided 2026-10-15): magic and cunning to kill their targets, with blades that cast magic (two-handed Spellblades, one-handed Ritual Daggers). Strikes, curses, vanishes.
-- **Armor**: Barrier + Glancing Blows.
+- **Armor**: Barrier + Delayed damage.
 - **Skills**: thrown ice knives, chilling slows, teleport strikes, shatter (bonus damage on frozen targets).
 - **Examples**: *Ice Knife* (I), *Shadow Step* (II, teleport behind), Super *Frost Flurry*, Ultimate *Absolute Zero* (freezes the area, then shatters it).
 
@@ -107,7 +107,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
 ### The Monk (Precision / Spirit)
 - **Fantasy**: a martial artist with spirit fists and a scythe, throwing waves of light and wind. Fast, fluid, charged with lightning.
-- **Armor**: Glancing Blows + Health regeneration.
+- **Armor**: Delayed damage + Health regeneration.
 - **Skills**: rushes, uppercuts, lightning dashes, scythe sweeps, flurries.
 - **Examples**: *Lightning Dash* (already in the game), *Dragon Punch* (already in the game), Super *Barrage* (already in the game), Ultimate *Thunder God* (already in the game).
 

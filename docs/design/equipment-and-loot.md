@@ -366,7 +366,7 @@ Gatling: slash hitstun 17 covers the thrust's SF 11; the thrust's hitstun 26 cov
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
-- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Precision and gives **Glancing Blows** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (built 2026-10-16, the Dawn Vestments). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Every preset wears its own archetype's armor type (2026-10-16). Since 2026-10-24 armor and weapons had **no stat requirements** (to test before the gear update, the user, 2026-10-25: they came back with the gear tiers, checked in the gear chest, see [Gear tiers](#gear-tiers-how-theyre-built-2026-10-25-every-archetype)): any piece works for anyone in the sim, and the armor worn can't weigh more than the carry capacity (weapons don't count). Requirements were raised by 20% on 2026-10-25 with the 6 stat points a level; the tables below show the new numbers. Untyped pieces (the leather set, the Iron Helm) have no requirement.
+- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Precision and gives **Delayed damage** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (built 2026-10-16, the Dawn Vestments). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Every preset wears its own archetype's armor type (2026-10-16). Since 2026-10-24 armor and weapons had **no stat requirements** (to test before the gear update, the user, 2026-10-25: they came back with the gear tiers, checked in the gear chest, see [Gear tiers](#gear-tiers-how-theyre-built-2026-10-25-every-archetype)): any piece works for anyone in the sim, and the armor worn can't weigh more than the carry capacity (weapons don't count). Requirements were raised by 20% on 2026-10-25 with the 6 stat points a level; the tables below show the new numbers. Untyped pieces (the leather set, the Iron Helm) have no requirement.
 - **Proposed** stats (a first pass, to be changed):
   - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `50 / (50 + total defense)`, so it never reaches zero (50 is a variable, `SimConfig.defense_scale`; it was 100 before the 2026-10-14 balancing pass).
   - **Weight**: counts toward equip weight.
@@ -425,38 +425,38 @@ These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle number
 
 The full set gives 13 defense (about 16% less damage, 70 / 83), +75 Health and +5 Health a second for 32 weight.
 
-- **Gladiator set (Brigandine, Normal rarity)**: the Gladiator preset's arena armor (2026-10-15): a bronze galea with a red transverse crest, a segmented steel manica, a half-plate harness (a bronze chest plate, one layered pauldron, a red sash) and bronze greaves over leather pteruges. The **medium tier**. **Brigandine** (Str / Prec: Armor + Glancing Blows) since 2026-10-16 (Plate as a stand-in before, 20 defense): each piece needs its requirement in **both Strength and Precision** and gives half of a medium Plate set's defense and half of a medium Duelist set's Glancing Blows. **Proposed** numbers:
+- **Gladiator set (Brigandine, Normal rarity)**: the Gladiator preset's arena armor (2026-10-15): a bronze galea with a red transverse crest, a segmented steel manica, a half-plate harness (a bronze chest plate, one layered pauldron, a red sash) and bronze greaves over leather pteruges. The **medium tier**. **Brigandine** (Str / Prec: Armor + Delayed damage) since 2026-10-16 (Plate as a stand-in before, 20 defense): each piece needs its requirement in **both Strength and Precision** and gives half of a medium Plate set's defense and half of a medium Duelist set's Delayed damage. **Proposed** numbers:
 
-| Piece | Slot | Requires | Defense | Glancing Blows | Weight |
+| Piece | Slot | Requires | Defense | Delayed damage | Weight |
 |---|---|---|---|---|---|
 | Crested Galea | Helm | Str 18 / Prec 18 | 2 | 3% | 5 |
 | Gladiator's Manica | Gloves | Str 12 / Prec 12 | 1 | 2% | 3 |
 | Gladiator's Half-Plate | Chest | Str 36 / Prec 36 | 4 | 6% | 12 |
 | Gladiator's Greaves | Pants | Str 24 / Prec 24 | 3 | 5% | 8 |
 
-The full set gives 10 defense (about 12.5% less damage, 70 / 80) and 16% Glancing Blows for 28 weight.
+The full set gives 10 defense (about 12.5% less damage, 70 / 80) and 16% Delayed damage for 28 weight.
 
-- **Pilgrim set (Pilgrim Wraps, Normal rarity)**: the Monk preset's armor, light tier. **Pilgrim Wraps** (Prec / Spirit: Glancing Blows + Health regeneration) since 2026-10-16 (untyped with 10 defense before): each piece needs its requirement in **both Precision and Spirit** and gives half of the light Duelist set's Glancing Blows and half of a light Vestments set's Health and regeneration (light Vestments, **Proposed**: +60 Health and +4 Health a second for a full set). **Proposed** numbers:
+- **Pilgrim set (Pilgrim Wraps, Normal rarity)**: the Monk preset's armor, light tier. **Pilgrim Wraps** (Prec / Spirit: Delayed damage + Health regeneration) since 2026-10-16 (untyped with 10 defense before): each piece needs its requirement in **both Precision and Spirit** and gives half of the light Duelist set's Delayed damage and half of a light Vestments set's Health and regeneration (light Vestments, **Proposed**: +60 Health and +4 Health a second for a full set). **Proposed** numbers:
 
-| Piece | Slot | Requires | Glancing Blows | Health | Health regen | Weight |
+| Piece | Slot | Requires | Delayed damage | Health | Health regen | Weight |
 |---|---|---|---|---|---|---|
 | Pilgrim's Headwrap | Helm | Prec 12 / Spirit 12 | 3% | +6 | +0.5/s | 1 |
 | Prayer-Bead Wraps | Gloves | Prec 6 / Spirit 6 | 2% | +4 | +0.25/s | 1 |
 | Pilgrim's Wraps | Chest | Prec 36 / Spirit 36 | 4% | +12 | +0.75/s | 4 |
 | Pilgrim's Trousers | Pants | Prec 24 / Spirit 24 | 3% | +8 | +0.5/s | 2 |
 
-The full set gives 12% Glancing Blows, +30 Health and +2 Health a second for 8 weight, and no defense. The look: a saffron headband with fluttering tails and a gold sun mark, white hand wraps with a loop of prayer beads, saffron robes over one shoulder with a big string of prayer beads, and baggy trousers with wrapped shins.
+The full set gives 12% Delayed damage, +30 Health and +2 Health a second for 8 weight, and no defense. The look: a saffron headband with fluttering tails and a gold sun mark, white hand wraps with a loop of prayer beads, saffron robes over one shoulder with a big string of prayer beads, and baggy trousers with wrapped shins.
 
-- **Duelist set (Duelist, Normal rarity)**: the Ranger preset's armor. A wine-red plumed hat, black fencing gloves, a teal doublet with a ruff and a short cape, teal breeches in tall boots. **Duelist** armor (Precision, Glancing Blows) since 2026-10-16 (untyped with 10 defense before), the **light tier**: about 60% of a full heavy Duelist set's 40%. **Proposed** numbers:
+- **Duelist set (Duelist, Normal rarity)**: the Ranger preset's armor. A wine-red plumed hat, black fencing gloves, a teal doublet with a ruff and a short cape, teal breeches in tall boots. **Duelist** armor (Precision, Delayed damage) since 2026-10-16 (untyped with 10 defense before), the **light tier**: about 60% of a full heavy Duelist set's 40%. **Proposed** numbers:
 
-| Piece | Slot | Requires | Glancing Blows | Weight |
+| Piece | Slot | Requires | Delayed damage | Weight |
 |---|---|---|---|---|
 | Duelist's Plumed Hat | Helm | Prec 12 | 5% | 1 |
 | Duelist's Fencing Gloves | Gloves | Prec 6 | 3% | 1 |
 | Duelist's Doublet | Chest | Prec 36 | 10% | 4 |
 | Duelist's Breeches | Pants | Prec 24 | 6% | 2 |
 
-The full set gives 24% Glancing Blows for 8 weight, and no defense: a duelist dresses to move, and hitting back cancels damage still to come.
+The full set gives 24% Delayed damage for 8 weight, and no defense: a duelist dresses to move, and hitting back cancels damage still to come.
 
 - **Dawn Vestments (Vestments, Normal rarity)**: the Cleric preset's armor, priestly vestments of the light-to-medium tier. **Vestments** (Spirit: Health and Health regeneration) since 2026-10-16 (untyped with 17 defense before). About 1.7× the light tier (light Vestments +60 Health and +4 a second, **Proposed**), with regeneration kept a little lower since the Cleric already heals. **Proposed** numbers:
 
@@ -491,21 +491,21 @@ The full set gives a 70 Barrier, +30 Health and +2 Health a second for 9 weight,
 
 The full set gives 15 defense (about 18% less damage, 70 / 85) and an 80 Barrier for 23 weight.
 
-- **Shadowweave set (Shadowweave, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. **Shadowweave** (Int / Prec: Barrier + Glancing Blows) since 2026-10-16 (Arcane with a 140 Barrier before), at the **light tier**: each piece needs its requirement in **both Intelligence and Precision**. Half of a light Arcane set (140 Barrier) and of the light Duelist set (24%) would be a 70 Barrier and 12%; Shadowweave gets **about 40% more of each** (the user, 2026-10-16), because Glancing Blows only stagger **Health** damage, never what the Barrier soaks, so its two defenses don't work together the way the other hybrids' do. **Proposed** numbers:
+- **Shadowweave set (Shadowweave, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. **Shadowweave** (Int / Prec: Barrier + Delayed damage) since 2026-10-16 (Arcane with a 140 Barrier before), at the **light tier**: each piece needs its requirement in **both Intelligence and Precision**. Half of a light Arcane set (140 Barrier) and of the light Duelist set (24%) would be a 70 Barrier and 12%; Shadowweave gets **about 40% more of each** (the user, 2026-10-16), because Delayed damage only stagger **Health** damage, never what the Barrier soaks, so its two defenses don't work together the way the other hybrids' do. **Proposed** numbers:
 
-| Piece | Slot | Requires | Barrier | Glancing Blows | Weight |
+| Piece | Slot | Requires | Barrier | Delayed damage | Weight |
 |---|---|---|---|---|---|
 | Shadowweave Cowl | Helm | Int 12 / Prec 12 | 15 | 3% | 1 |
 | Shadowweave Wraps | Gloves | Int 6 / Prec 6 | 10 | 2% | 1 |
 | Shadowweave Coat | Chest | Int 36 / Prec 36 | 45 | 7% | 4 |
 | Shadowweave Leggings | Pants | Int 24 / Prec 24 | 30 | 5% | 2 |
 
-The full set gives a 100 Barrier and 17% Glancing Blows for 8 weight, and no defense.
+The full set gives a 100 Barrier and 17% Delayed damage for 8 weight, and no defense.
 
 ### Armor tiers
 Built 2026-10-16 (the user asked for 4 tiers, lighter to heavier, each piece selectable, heavier giving more defenses). Every armor type comes in **Light, Medium, Heavy and Fortified**, each a helm, gloves, chest and pants (160 pieces in `data/armor/tiers/`, written by `tools/gen_armor_tiers.py`, which holds every number). They reuse the look of their type's archetype set (`ArmorData.art_id`). **Proposed** numbers, for a full set of a pure type:
 
-| Tier | Defense (Plate) | Barrier (Arcane) | Glancing Blows (Duelist) | Health / regen a second (Vestments) | Weight | Requirement (hybrids: half in each stat) |
+| Tier | Defense (Plate) | Barrier (Arcane) | Delayed damage (Duelist) | Health / regen a second (Vestments) | Weight | Requirement (hybrids: half in each stat) |
 |---|---|---|---|---|---|---|
 | Light | 8 | 120 | 20% | 60 / 4 | 8 | 6 (3 / 3) |
 | Medium | 15 | 180 | 27% | 100 / 6 | 16 | 30 (15 / 15) |
@@ -534,7 +534,7 @@ From +10 the item's gems are locked: they can't be changed any more (see [Gems a
 ### Gear levels: how they're built (2026-10-25)
 Every number is in `data/loot/jewel_table.tres` (`JewelTable`): the 5% a level, the jewel, chance and failure of each step, the extra jewels and the levels the looks start at. The user confirmed (2026-10-25) that gems are not multiplied and the extra jewels' percents; the rest marked **Proposed** is Claude's reading:
 
-- **What the level multiplies**: a weapon's attacks and the Skills it carries. A weapon's own moves take that weapon's level; a Melee or Ranged Skill takes each hand's level on that hand's base (before the two hands are combined); a spell (Magic or Holy) and its heals take the average level of the held weapons of its type; a Neutral Skill takes none. An armor piece's defense, Barrier, Glancing Blows, Health and regeneration take its level, on top of its scaling and its Increase defense gems (**Proposed** where it splits Skills and spells). **Gems are not multiplied** (confirmed by the user: they are what the piece holds, not what it gives), and neither is weight.
+- **What the level multiplies**: a weapon's attacks and the Skills it carries. A weapon's own moves take that weapon's level; a Melee or Ranged Skill takes each hand's level on that hand's base (before the two hands are combined); a spell (Magic or Holy) and its heals take the average level of the held weapons of its type; a Neutral Skill takes none. An armor piece's defense, Barrier, Delayed damage, Health and regeneration take its level, on top of its scaling and its Increase defense gems (**Proposed** where it splits Skills and spells). **Gems are not multiplied** (confirmed by the user: they are what the piece holds, not what it gives), and neither is weight.
 - **Where**: the **Celestial Jeweler** (decided by the user, 2026-10-25: a new NPC who does the upgrades), at his own counter in the castle courtyard, east of the Gemsmith's (`CourtyardLayout.jeweler`): a tall figure in a star-strewn midnight robe with a white beard and a gold halo, a jewel floating over his hands that turns gold, cyan and violet, and the three jewels on show on his pale stone counter. His menu (`celestial_jeweler.gd`, built on the Gemsmith's) does every level, Jewels of Chaos included: it lists every piece (any rarity), shows the jewel the next level takes, the chance and what a failure does, and asks for a second press when a try can fail; a Chaos try warns that the piece can be destroyed. A character's plain shared piece becomes its own copy first (`GearInstance.own`), so its level isn't everyone's. In Online mode he sends you to your own castle, like the Gemsmith.
 - **Failures**: a failed Chance try leaves the piece at +6, or where it was if lower (a failed +6 stays +5). A failed Chaos try destroys the piece and its gems; a worn piece is taken off. **The jewel is spent whether it works or not**, extras included.
 - **Extra jewels** (from the step to +10; confirmed by the user): each adds Power **+2%**, Chance **+5%**, Chaos **+10%**, up to 75%; extras are ignored and not taken on the steps below +10.
@@ -546,7 +546,7 @@ Every tiered item is data written by `tools/gen_gear_tiers.py`, which holds ever
 
 - **Weapons**: a tiered weapon shares its family's moves (and animations, sounds, charts and how it is held); only its base damage, scaling and requirement change. Each tier's scaling weight starts at 40 / 100 / 150 / 200% of tier 2's, its base damage is **solved** for the step and rounded, then the weight is solved again on that base, so the light, medium and heavy attacks together are **10% stronger than the tier below at its requirement**, counting diminishing returns, the two-handed +20% and Strength's flat melee bonus. Every stat of a scaling grows alike (a Wand's small Precision share too); the requirement is only in the main stats (the top weight: both of a hybrid's).
 - **Spell weapons keep their base** (**Proposed**, 2026-10-25): a Magic or Holy weapon's spells deal their own damage, grown only by the scaling, so a lower base would leave them more than 10% stronger per tier. Its base stays the same on every tier and the scaling alone makes the 10% step, for its attacks and its spells alike.
-- **Armor**: a full set's values are 100 / 125 / 155 / 190% of tier 1's (tier 1's being 100 / 125 of tier 2's) and its weight 100 / 130 / 165 / 200%, split helm 20%, gloves 10%, chest 40%, pants 30%. **Tier 1 weighs at most 20**, what a level 1 character carries; when that caps it, tier 2 follows (the Templar Mail now weighs 26, was 32; the Brigandine 26, was 28). Tier 2 keeps its pieces' values. **Every tier grows +0.25% per effective point in its type's stat** (`ArmorData.scaling = 25`, about +21% at 90; a hybrid averages its two stats), on every value it gives (defense, Barrier, Glancing Blows, Health, regeneration). Pieces without tiers (the generic Light to Fortified pieces, soldier gear) stay flat.
+- **Armor**: a full set's values are 100 / 125 / 155 / 190% of tier 1's (tier 1's being 100 / 125 of tier 2's) and its weight 100 / 130 / 165 / 200%, split helm 20%, gloves 10%, chest 40%, pants 30%. **Tier 1 weighs at most 20**, what a level 1 character carries; when that caps it, tier 2 follows (the Templar Mail now weighs 26, was 32; the Brigandine 26, was 28). Tier 2 keeps its pieces' values. **Every tier grows +0.25% per effective point in its type's stat** (`ArmorData.scaling = 25`, about +21% at 90; a hybrid averages its two stats), on every value it gives (defense, Barrier, Delayed damage, Health, regeneration). Pieces without tiers (the generic Light to Fortified pieces, soldier gear) stay flat.
 - **Requirements are checked again** (the user, 2026-10-25: the "no requirements" rule was only for testing): the courtyard's **Armory** (the gear chest before 2026-10-25) lists the gear the character wears and the Armory's pieces, those whose requirements aren't met locked ("Locked: needs Str 30"). Characters made before archetypes, the Training Room and Versus presets aren't checked. Each item shows its tier and requirement. A hybrid's tier needs half in each stat (3 / 15 / 30 / 45).
 - **Weapon tiers look distinct** (the user, 2026-10-25: the armor tiers differed but the weapons were too alike): each tier of a weapon has its own silhouette and theme, not only its own colors (the Ranger's Poacher skinning knife, Falconer talon blade with feathers, Stormfeather lightning blade between wings; the Gladiator's rusty hatchet, crescent Myrmidon axe, double-bitted Imperator axe in a laurel; the Wizard's twig wand, crescent-and-sapphire wand, star wand, and so on). Shapes keep their canvas and reach, so moves and hitboxes don't change. Built for every archetype but the Barbarian (already distinct): the Ranger, Gladiator, Wizard, Cleric, Monk, Scholar, Crusader, Druid and Assassin (the Cleric's lashes get their own heads and chain colors through the rig's `dangling` `variants`). `python3 tools/weapon_tier_sheet.py out_dir [archetype]` writes a sheet of the 4 tiers per family.
 - A new character starts with its archetype's **tier 1** gear (the tier 1 versions of its preset's set 1 weapons, and its tier 1 set).
@@ -695,7 +695,7 @@ An armor gem sits in one of the 4 pieces and works on the wearer, whichever piec
 
 | Gem | Effect | Small / medium / large |
 |---|---|---|
-| **Bulwark** | Increase **everything the piece gives**: a multiplier on its Armor (defense), Barrier, Glancing Blows, Health and Health regeneration alike, scaling included (decided 2026-10-25, see below) | 5 / 10 / 20% |
+| **Bulwark** | Increase **everything the piece gives**: a multiplier on its Armor (defense), Barrier, Delayed damage, Health and Health regeneration alike, scaling included (decided 2026-10-25, see below) | 5 / 10 / 20% |
 | **Vitality** | Add max Health | 10 / 20 / 40 |
 | **Wellspring** | Add Mana regeneration a second | 0.5 / 1 / 2 |
 | **Second Wind** | Add Stamina regeneration a second | 0.5 / 1 / 2 |
@@ -703,7 +703,7 @@ An armor gem sits in one of the 4 pieces and works on the wearer, whichever piec
 | **Enduring** | Increase buff duration | 10 / 20 / 40% |
 | **Fleetfoot** | Increase movement speed | 3 / 6 / 12% |
 
-**Bulwark, the defense gem** (the user, 2026-10-25: "when I said defence gems I meant it increased all the stats from the armor ... a multiplier from the value and scaling of the armor"): it multiplies each of the five values the piece gives, after the piece's stat scaling and before the gear level (`ArmorData.scaled_hundredths`: `value x scaling x (100 + gem) x gear level`). It Increases only the piece it sits in, so a Plate piece's Bulwark grows its Armor and any Barrier or Health it has, and a Vestments piece's grows its Health and regeneration. The six other armor gems each do what their name says and are not multipliers of the armor (Vitality adds flat Health, Wellspring and Second Wind flat regeneration, Soul Vessel flat Super gauge, Enduring and Fleetfoot are percentages of buffs and walking speed), as decided. The five values are added up over the four pieces **in hundredths and rounded once to the nearest**, because Glancing Blows is a few percent a piece and rounding each piece lost the gem (a gem-less piece keeps its old whole-number steps, so no number without gems changed).
+**Bulwark, the defense gem** (the user, 2026-10-25: "when I said defence gems I meant it increased all the stats from the armor ... a multiplier from the value and scaling of the armor"): it multiplies each of the five values the piece gives, after the piece's stat scaling and before the gear level (`ArmorData.scaled_hundredths`: `value x scaling x (100 + gem) x gear level`). It Increases only the piece it sits in, so a Plate piece's Bulwark grows its Armor and any Barrier or Health it has, and a Vestments piece's grows its Health and regeneration. The six other armor gems each do what their name says and are not multipliers of the armor (Vitality adds flat Health, Wellspring and Second Wind flat regeneration, Soul Vessel flat Super gauge, Enduring and Fleetfoot are percentages of buffs and walking speed), as decided. The five values are added up over the four pieces **in hundredths and rounded once to the nearest**, because Delayed damage is a few percent a piece and rounding each piece lost the gem (a gem-less piece keeps its old whole-number steps, so no number without gems changed).
 
 Surge, Fleetshot, Lingering and Fleetfoot are Claude's ideas, taken by the user. Names, colors and numbers are placeholders. Damage is not a gem: it comes from the tier, the stats and the gear level. Stacking is not capped, so a Reduce gem total past 100% just makes the cost 0.
 

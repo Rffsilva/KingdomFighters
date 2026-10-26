@@ -5,6 +5,7 @@ extends SceneTree
 ## Run with: godot --headless --path . --script res://tests/test_assassin.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
@@ -49,6 +50,7 @@ var _current := ""
 
 
 func _init() -> void:
+	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_assassin_preset_is_a_level_30_build,
 		test_assassin_skills_fit_their_weapon_sets,
@@ -244,7 +246,7 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 		_check(p.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
 	# The set's 100 Barrier and 17%, grown by the preset's stats (ArmorData.scaling).
 	_check(p.max_barrier() > 100 and p.glancing_percent() >= 17 and p.total_defense() == 0,
-		"over 100 Barrier and 17% Glancing Blows, no defense")
+		"over 100 Barrier and 17% Delayed damage, no defense")
 	_check(p.equip_weight() <= _rules().carry_capacity(p), "carries its gear")
 
 
@@ -599,17 +601,17 @@ func test_shadowweave_set_stats() -> void:
 		glancing += piece.glancing_percent
 		weight += piece.weight
 	# Half of a light Arcane set (140) and of the Duelist set (24%) would be 70
-	# and 12%: Shadowweave gets about 40% more of each, since Glancing Blows
+	# and 12%: Shadowweave gets about 40% more of each, since Delayed damage
 	# never count what the Barrier soaks.
 	_check(barrier == 100 and glancing == 17 and weight == 8,
-		"100 Barrier and 17%% Glancing Blows for 8 weight (got %d, %d, %d)" % [barrier, glancing, weight])
+		"100 Barrier and 17%% Delayed damage for 8 weight (got %d, %d, %d)" % [barrier, glancing, weight])
 	for piece in pieces:
 		_check(piece.tier == 2 and piece.requirement == 15, "%s is tier 2: Int 15 / Prec 15" % piece.display_name)
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = COAT
 	# No stat requirements (2026-10-24): both defenses at 0 in every stat.
 	_check(s.max_barrier() == COAT.barrier and s.glancing_percent() == COAT.glancing_percent,
-		"its Barrier and Glancing Blows whatever the stats")
+		"its Barrier and Delayed damage whatever the stats")
 
 
 ## The kit has 2 Specials and a Super: this preset's third Special ("y") and
