@@ -112,7 +112,7 @@ The sim (actions, input, cancels, poise, stats, SG), input bindings and touch, t
 | Litany Scroll | Recitation | a chant that wounds all around, again and again |
 | Codex Of Ages | Tome Slam | the codex brought down wide and hard |
 
-6. **Skills**: 2 + 1 + 1 slots, pools and offers redone, presets.
+6. **Skills** (built 2026-10-26, slots and presets): a character equips **2 Specials, 1 Super and 1 Ultimate** (`CharacterSheet.SET_KINDS`, the Armory's and the Characters screen's Skill slots, the fight HUD's bar), the 10 presets carry 2 + 1 + 1, a character saved with 3 + 2 + 1 slots keeps its first 2 Specials, its first Super and its Ultimate. **The pools and the level-up offers are unchanged** for now (a character still learns about 19 Skills by level 30 and picks which 4 to equip): shrinking or reshaping them is a design question on the to-do list.
 7. **Tutorial, Glossary, AI and soldier kits, saves migration, cleanup.**
 
 ## Open questions

@@ -461,16 +461,15 @@ func _build_character_tab() -> Control:
 
 	var specials: Array = [null]
 	specials.append_array(catalog.specials)
-	var special_names := ["Special 1", "Special 2", "Special 3"]
+	var special_names := ["Special 1", "Special 2"]
 	for k in special_names.size():
 		_add_resource_choice(grid, special_names[k], specials, "None", room.loadout_specials[k],
 			func(a): room.loadout_specials[k] = a)
 
 	var supers: Array = [null]
 	supers.append_array(catalog.supers)
-	for k in 2:
-		_add_resource_choice(grid, "Super %d" % (k + 1), supers, "None", room.loadout_supers[k],
-			func(a): room.loadout_supers[k] = a)
+	_add_resource_choice(grid, "Super", supers, "None", room.loadout_supers[0],
+		func(a): room.loadout_supers[0] = a)
 
 	var ultimates: Array = [null]
 	ultimates.append_array(catalog.ultimates)

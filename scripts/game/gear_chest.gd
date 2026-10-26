@@ -11,7 +11,7 @@ extends Control
 ## 2026-10-25 with the gear tiers; a character made before archetypes has
 ## none). Armor is also limited by weight: what's worn can't weigh
 ## more than the character's carry capacity (weapons don't count). Skills:
-## the 6 Skill slots (3 Specials, 2 Supers, an Ultimate);
+## the 4 Skill slots (2 Specials, a Super, an Ultimate);
 ## picking a slot lists every learned Skill of its kind, those the
 ## weapons can't use (or whose requirements aren't met yet) shown but
 ## locked. Every change is saved at once.
@@ -240,7 +240,7 @@ func _refresh(focus_slots: bool) -> void:
 	else:
 		slot_buttons = _skill_slots(p)
 		first_choice = _skill_list(p)
-		_info.text = "You equip 3 Specials, 2 Supers and an Ultimate (the first 2 Specials and the first Super are used in a fight for now)."
+		_info.text = "You equip 2 Specials, a Super and an Ultimate."
 	_slot_buttons = slot_buttons
 	if focus_slots or first_choice == null:
 		slot_buttons[mini(picked, slot_buttons.size() - 1)].grab_focus()
@@ -314,7 +314,7 @@ func _equipped_item(k: int):
 	return sheet.armor[k - HANDS]
 
 
-## The Skills tab's slots as tiles: the 3 Specials, 2 Supers and Ultimate.
+## The Skills tab's slots as tiles: the 2 Specials, the Super and the Ultimate.
 ## Returns them in slot order.
 func _skill_slots(p: FighterStats) -> Array[Button]:
 	var tiles: Array[Button] = []

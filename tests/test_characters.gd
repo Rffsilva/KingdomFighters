@@ -242,7 +242,7 @@ func _test_to_preset() -> void:
 		if a:
 			_check(a.required_class == ActionData.WeaponClass.NONE or p.weapon.has_type(a.required_class)
 				or (p.off_hand and p.off_hand.has_type(a.required_class)), "%s usable in set 1" % a.display_name)
-	_check(p.specials.size() == 3 and p.supers.size() == 2, "3 Special and 2 Super slots")
+	_check(p.specials.size() == 2 and p.supers.size() == 1, "2 Special and 1 Super slots")
 	_check(p.specials[0] == thorn, "first learned usable Special in slot 1")
 	# A Precision character dresses like the Ranger.
 	var f := CharacterSheet.new()
@@ -334,8 +334,16 @@ func _test_gear() -> void:
 	c.skills_chosen = true
 	var p := c.to_preset(CATALOG.presets, PLAYER)
 	_check(p.helm == helm and p.chest == chest and p.gloves == null and p.pants == null, "picked armor worn")
-	_check(p.specials == [fireball, null, null], "set 1: Fireball, Holy Pillar left out (%s)" % [p.specials])
-	_check(p.supers == [null, null] and p.ultimate == null, "empty slots stay empty")
+	_check(p.specials == [fireball, null], "Fireball, Holy Pillar left out (%s)" % [p.specials])
+	_check(p.supers == [null] and p.ultimate == null, "empty slots stay empty")
+	# A character saved with 3 Specials, 2 Supers and an Ultimate keeps its first 2, the first Super and the Ultimate.
+	var barrage: ActionData = load("res://data/supers/arcane_barrage.tres")
+	var old_save := c.to_dict()
+	old_save["set_skills"] = [fireball.resource_path, slam.resource_path, pillar.resource_path,
+		barrage.resource_path, "", ""]
+	var migrated := CharacterSheet.from_dict(old_save)
+	_check(migrated.set_skills.size() == 4 and migrated.set_skills[0] == fireball and migrated.set_skills[1] == slam
+		and migrated.set_skills[2] == barrage and migrated.set_skills[3] == null, "an old 6 slot save moves to 4 slots")
 	# Weapons have no stat requirements.
 	var weak := CharacterSheet.from_dict(c.to_dict())
 	weak.stats = [0, 40, 20, 0, 0, 0, 0]
