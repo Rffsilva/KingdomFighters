@@ -206,11 +206,13 @@ func _on_state(index: int, count: int, text: String) -> void:
 ## The game to keep for the party to continue (the server's "CKPT" text:
 ## "frame|xp of each seat's kills|game"), or "" when it is not this player's
 ## to send (the seated player in the lowest seat sends) or nothing is settled,
-## and "-" once the dungeon is cleared or lost.
+## and "-" once the dungeon is lost (a won one is kept, for its chests).
 func checkpoint_text() -> String:
 	if not ready or called_off:
 		return ""
-	if game.runner.finished or game.runner.failed:
+	# Lost: nothing to enter. Won: the game is kept like any other (the live
+	# dungeon waits for the chests of the members who haven't opened theirs).
+	if game.runner.failed:
 		return "-"
 	for k in seat_ids.size():
 		if seat_ids[k] >= 0:
@@ -218,7 +220,7 @@ func checkpoint_text() -> String:
 				return ""
 			break
 	var settled := session.settled_state()
-	if settled.is_empty():
+	if settled.is_empty() or (game.runner.finished and not settled.state.runner.finished):
 		return ""
 	var xp: Array[String] = []
 	for k in seat_ids.size():

@@ -62,6 +62,7 @@ func _ready() -> void:
 	link.descent_refused.connect(_say)
 	gate.join.connect(_on_join)
 	gate.resume.connect(_on_resume)
+	gate.close_live.connect(_on_close_live)
 	if resumed:
 		link.update_sheet(character)
 		if character.levels_to_pick() > 0:
@@ -140,12 +141,13 @@ func joinable_runs() -> Array:
 	for run in link.joinable_runs():
 		var info: Dictionary = link.runs[run]
 		var theme: DungeonTheme = DungeonRun.THEMES[info.theme] if info.theme < DungeonRun.THEMES.size() else null
-		out.append({"run": run, "text": "Join the party below: %s, level %d   (%s)" % [
+		out.append({"run": run, "text": "Enter the live dungeon: %s, level %d   (%s)" % [
 			theme.name if theme else "a dungeon", info.level, ", ".join(PackedStringArray(info.names))]})
 	for save in link.continuable():
 		var info: Dictionary = link.saved_runs[save]
 		var theme: DungeonTheme = DungeonRun.THEMES[info.theme] if info.theme < DungeonRun.THEMES.size() else null
-		out.append({"resume": save, "text": "Continue the dungeon you left: %s, level %d   (%s)" % [
+		out.append({"resume": save, "text": "Enter the live dungeon%s: %s, level %d   (%s)" % [
+			" (won, chests waiting)" if info.get("cleared", false) else "",
 			theme.name if theme else "a dungeon", info.level, ", ".join(PackedStringArray(info.names))]})
 	return out
 
@@ -162,6 +164,12 @@ func _on_resume(save: int) -> void:
 	_on_gate_closed()
 	_say("The Gatekeeper opens the gate...")
 	link.request_resume(save)
+
+
+## The Gatekeeper closes the live dungeon (the server pays the chests nobody opened).
+func _on_close_live() -> void:
+	_on_gate_closed()
+	link.request_close()
 
 
 ## The party in the hall goes down together once someone asks the Gatekeeper:
