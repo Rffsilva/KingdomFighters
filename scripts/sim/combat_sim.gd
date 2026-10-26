@@ -407,7 +407,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 			# A blocked hit's blockstun cancels into the guard counter or a dodge,
 			# a parry's into the parry counter (the medium attack).
 			if in_parry_counter(f):
-				return a == weapon_of(f).medium_attack
+				return a == weapon_of(f).medium_attack or a.kind == ActionData.Kind.DODGE
 			return in_guard_cancel(f) and (a.is_guard_counter or a.kind == ActionData.Kind.DODGE)
 		FighterState.Status.ACTION:
 			# On hit, attacks can be canceled into a dodge.
@@ -438,7 +438,7 @@ func in_parry_counter(f: FighterState) -> bool:
 ## in the last frames of a dodge (SimConfig.dash_attack_window_frames). It
 ## cancels what is left of the dodge and starts on its first AF frame (no SF).
 func is_dash_attack(f: FighterState, a: ActionData) -> bool:
-	return a.kind == ActionData.Kind.ATTACK and in_dash_attack_window(f) and a == weapon_of(f).medium_attack
+	return a.kind == ActionData.Kind.ATTACK and in_dash_attack_window(f) and (a == weapon_of(f).medium_attack or a == weapon_of(f).unique_action())
 
 
 ## In the last SimConfig.dash_attack_window_frames frames of a dodge.
@@ -458,7 +458,16 @@ func is_gatling(f: FighterState, a: ActionData) -> bool:
 		and f.action.gatling_slot != ActionData.GatlingSlot.NONE
 		and a.gatling_slot == f.action.gatling_slot + 1
 		and f.contact
-		and f.phase() == FighterState.Phase.ACTIVE)
+		and in_chain_window(f))
+
+
+## In the active frames of an attack, and the SimConfig.chain_window_frames
+## after them: where a hit that connected continues the chain or cancels.
+func in_chain_window(f: FighterState) -> bool:
+	if f.status != FighterState.Status.ACTION:
+		return false
+	return f.action_tick < f.action.startup + f.action.active + config.chain_window_frames \
+		and f.phase() != FighterState.Phase.STARTUP
 
 
 ## The gatling a press turns into, or null. Only pressing the attack that
@@ -481,15 +490,16 @@ func is_special_cancel(f: FighterState, a: ActionData) -> bool:
 	return a.is_special and in_heavy_cancel(f)
 
 
-## The heavy-attack cancel window into Skills: a melee heavy in its AF after
-## contact, or a projectile heavy (Wand, Staff, Catalyst, bow) from its
-## projectile's contact to the end of the heavy, since its short AF is over
-## before the projectile lands.
+## The on-hit cancel window into Skills (combat rework): any Normal or Unique
+## that connected, in its AF and the chain window after it, or a projectile
+## one from its projectile's contact to the end, since its short AF is over
+## before the projectile lands. Skills themselves don't cancel into Skills.
 func in_heavy_cancel(f: FighterState) -> bool:
 	return (f.status == FighterState.Status.ACTION
 		and f.action.kind == ActionData.Kind.ATTACK
-		and f.action.gatling_slot == ActionData.GatlingSlot.HEAVY
-		and ((f.contact and f.phase() == FighterState.Phase.ACTIVE) or f.projectile_contact))
+		and f.action.gatling_slot != ActionData.GatlingSlot.NONE
+		and not f.action.is_special and not f.action.is_gauge_move
+		and ((f.contact and in_chain_window(f)) or f.projectile_contact))
 
 
 ## Whether Super or Ultimate `a` can cancel the current action now:
@@ -1492,9 +1502,25 @@ func hitbox_contains(f: FighterState, t: FighterState) -> bool:
 	var lateral := absi(rel.x * dir.y - rel.y * dir.x) / Facing.SCALE
 	var target_r := t.stats.radius() * UNITS_PER_PX
 	var length := (f.stats.radius() + f.stats.scaled(f.action.reach)) * UNITS_PER_PX
-	return (forward >= -target_r
-		and forward <= length + target_r
-		and lateral <= f.stats.scaled(f.action.half_width) * UNITS_PER_PX + target_r)
+	if (forward >= -target_r
+			and forward <= length + target_r
+			and lateral <= f.stats.scaled(f.action.half_width) * UNITS_PER_PX + target_r):
+		return true
+	# The cone: widens with the distance in front, out to the same reach.
+	var cone := cone_percent_of(f.action)
+	return (cone > 0 and forward > 0 and forward <= length + target_r
+		and lateral <= forward * cone / 100 + target_r)
+
+
+## The cone an action's hit also covers (see SimConfig.normal_cone_percent):
+## its own, or the default for a melee Normal chain attack or Unique.
+func cone_percent_of(a: ActionData) -> int:
+	if a.cone_percent > 0:
+		return a.cone_percent
+	if (a.kind == ActionData.Kind.ATTACK and a.gatling_slot != ActionData.GatlingSlot.NONE
+			and a.area_radius <= 0 and a.projectile == null and not a.is_special and not a.is_gauge_move):
+		return config.normal_cone_percent
+	return 0
 
 
 ## Corners of the current action's hitbox in sim units, for drawing.

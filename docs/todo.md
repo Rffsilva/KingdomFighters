@@ -22,7 +22,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
 ## Combat rework (see [design/combat-rework.md](design/combat-rework.md))
-- [ ] **Combat rework, stages 2 to 7** (stage 1, input and kit, built 2026-10-26): Normal / Unique, 2 + 1 + 1 Skills, main and off hands, poise bar, one weapon set; staged build order in the design. (added 2026-10-26, cut-complexity thread; design: [combat-rework](design/combat-rework.md))
+- [ ] **Combat rework, stages 3 to 7** (stages 1 and 2, input and kit, Normal chain and cancels, built 2026-10-26; draw the cone in the view): Normal / Unique, 2 + 1 + 1 Skills, main and off hands, poise bar, one weapon set; staged build order in the design. (added 2026-10-26, cut-complexity thread; design: [combat-rework](design/combat-rework.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's go on stage 1
   **Ask:** Start with stage 1 (input and kit on Fists)? Recommended: yes, one stage per PR, play test after each. Open numbers (poise bar sizes, per-family chain length, Soulslike preset keys) are settled when built.
 

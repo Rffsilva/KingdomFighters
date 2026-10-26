@@ -55,6 +55,10 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## When above 0, the hitbox is a circle of this radius (pixels) around the
 ## user instead of a rectangle in front: an area attack. Targets are pushed
 ## away from the user.
+## A cone in front of the attacker the hit also covers, on top of the
+## reach / half_width box: the tangent of its half angle in percent (100 = 45
+## degrees). 0 = SimConfig.normal_cone_percent for a melee Normal or Unique.
+@export var cone_percent := 0
 @export var area_radius := 0
 ## Proximity lock: when the action starts, the character turns to face the
 ## nearest opponent whose body edge is at most this many pixels away,

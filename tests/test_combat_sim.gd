@@ -104,6 +104,9 @@ func _init() -> void:
 		test_gatling_works_on_block,
 		test_gatling_only_goes_up,
 		test_gatling_only_during_active_frames,
+		test_chain_continues_in_the_window_after_the_active_frames,
+		test_a_light_cancels_into_a_special_on_hit,
+		test_the_cone_reaches_off_axis_targets,
 		test_gatling_keeps_first_hit_poise,
 		test_elite_does_not_flinch_from_light_attack,
 		test_simultaneous_hits_trade,
@@ -741,10 +744,20 @@ func test_gatling_only_during_active_frames() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
 	var light := FISTS.light_attack
-	# Press medium on the first RF tick, after contact and the hit freeze.
+	# Press again after the chain window that follows the AF: no gatling.
+	_run(sim, light.startup + light.hitstop + light.active + CONFIG.chain_window_frames, {0: [_input("light"), null]})
+	_run(sim, 1, {sim.tick: [_input("light"), null]})
+	_check(player.action == light, "no gatling late in RF")
+
+
+func test_chain_continues_in_the_window_after_the_active_frames() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	var light := FISTS.light_attack
+	# On the first RF tick, after contact and the hit freeze, the chain goes on.
 	_run(sim, light.startup + light.hitstop + light.active, {0: [_input("light"), null]})
 	_run(sim, 1, {sim.tick: [_input("light"), null]})
-	_check(player.action == light, "no gatling during RF")
+	_check(player.action == FISTS.medium_attack and player.chain_length == 2, "the Normal chains during the window")
 
 
 func test_gatling_keeps_first_hit_poise() -> void:
@@ -1260,11 +1273,14 @@ func test_parry_counter_window_closes() -> void:
 
 
 func test_parry_counter_is_the_normal_only() -> void:
-	for button in ["heavy", "dodge"]:
-		var sim := _parried_after_freeze()
-		_run(sim, 1, {sim.tick: [_input(button), null]})
-		_check(sim.fighters[0].status == FighterState.Status.BLOCKSTUN, "%s doesn't cancel the parry's blockstun" % button)
 	var sim := _parried_after_freeze()
+	_run(sim, 1, {sim.tick: [_input("heavy"), null]})
+	_check(sim.fighters[0].status == FighterState.Status.BLOCKSTUN, "the Unique doesn't cancel the parry's blockstun")
+	# A successful parry can be dash-cancelled (combat rework).
+	sim = _parried_after_freeze()
+	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
+	_check(sim.fighters[0].action == sim.fighters[0].stats.usable_dodge(), "the dash cancels the parry")
+	sim = _parried_after_freeze()
 	_run(sim, 1, {sim.tick: [_input("light"), null]})
 	_check(sim.fighters[0].action == sim.weapon_of(sim.fighters[0]).medium_attack,
 		"the Normal is the parry counter")
@@ -1767,6 +1783,32 @@ func test_heavy_cancels_into_special_on_contact() -> void:
 	_run(sim, heavy.hitstop, {sim.tick: [_input(_promote(sim, "y")), null]})
 	_check(player.action == DRAGON_PUNCH, "the heavy canceled into the dragon punch")
 	_check(player.chain_length == 2, "it continues the chain")
+
+
+func test_a_light_cancels_into_a_special_on_hit() -> void:
+	var sim := _special_sim(50)
+	var player := sim.fighters[0]
+	var light := FISTS.light_attack
+	_run(sim, light.startup + 1, {0: [_input("light"), null]})
+	_check(player.hit_landed, "the light hit")
+	_run(sim, light.hitstop, {sim.tick: [_input("x"), null]})
+	_check(player.action != null and player.action.is_special, "the Normal canceled into a Special")
+
+
+## The cone: a target off to the side, out of the box, is still in reach
+## of a Normal, and a Skill's hitbox stays the box.
+func test_the_cone_reaches_off_axis_targets() -> void:
+	var sim := _make_sim(200)
+	var light := FISTS.light_attack
+	var reach := (sim.fighters[0].stats.radius() + light.reach) * CombatSim.UNITS_PER_PX
+	var t := sim.fighters[1]
+	t.pos = Vector2i(reach * 3 / 4, light.half_width * CombatSim.UNITS_PER_PX + t.stats.radius() * CombatSim.UNITS_PER_PX + reach / 4)
+	sim.fighters[0].action = light
+	sim.fighters[0].facing = 0
+	_check(sim.cone_percent_of(light) > 0, "a Normal has a cone")
+	_check(sim.hitbox_contains(sim.fighters[0], t), "the cone reaches a target off the box")
+	t.pos.y *= 4
+	_check(not sim.hitbox_contains(sim.fighters[0], t), "but not one far outside it")
 
 
 func test_no_special_cancel_on_whiff() -> void:
@@ -4530,15 +4572,14 @@ func test_dash_attack_only_in_the_dodge_end() -> void:
 	})
 	_check(not _has_event(events, "dash_attack"), "a medium pressed too early doesn't come out")
 	_check(player.status == FighterState.Status.FREE, "the dodge played out")
-	# A heavy in the window waits for the dodge to end: only the Normal, which
-	# is the medium there, is the dash attack.
+	# The Unique in the window is a dash attack too (the Normal is the medium).
 	sim = _dash_sim()
 	player = sim.fighters[0]
 	_run(sim, _dash_window_start() + 1, {
 		0: [_input("dodge", 0), null],
 		_dash_window_start(): [_input("heavy"), null],
 	})
-	_check(player.action == PLAYER.dodge, "a heavy doesn't cancel the dodge")
+	_check(player.action == sim.weapon_of(player).unique_action(), "the Unique cancels the dash's recovery")
 
 
 func test_dash_attack_is_buffered_into_the_window() -> void:

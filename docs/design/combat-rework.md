@@ -1,4 +1,4 @@
-# Combat rework (decided 2026-10-26, nothing built yet)
+# Combat rework (decided 2026-10-26, stages 1 and 2 built)
 
 Ricardo's cut-the-complexity pass on combat (thread "Cut complexity and make the game clearer"). It replaces light / medium / heavy, the Gatling and the second weapon with a smaller kit. **This is a major rewrite and it will be built slowly, in stages** (see Build order). Until a stage is built, [combat.md](combat.md) and the other docs still describe the game. The pre-rework game is kept by the `play-test-1` tag. Items marked **Proposed** are Claude's, not confirmed.
 
@@ -84,7 +84,7 @@ The sim (actions, input, cancels, poise, stats, SG), input bindings and touch, t
 
 ## Build order (Proposed; each stage a merged PR and a play test)
 1. **Input and kit** (built 2026-10-26): new buttons, A as dash, B as block/parry, Normal and Unique buttons (Normal plays the light, Unique the heavy; the medium is only reached through the dash attack, the parry counter and the guard counter, and by the AI), 2 Specials + 1 Super + 1 Ultimate (the kit is sliced, the pools are redone in stage 6), SG and the 2-bar Ultimate, Specials on Mana only (`SimConfig.specials_cost_stamina`), weapon swap button gone (the sim still holds the second set until stage 4). Bosses keep their whole kit (`SimInput.special_extra`). The Soulslike layout is RB Normal, RT Unique, LT block, A dash, X / B Specials, Y Super, LB Ultimate. The Tutorial's lessons on medium, medium gatling and weapon swap are dropped and a few others trimmed; stage 7 rewrites it.
-2. **Normal chain and cancels**: the 3-hit cone, cancel-on-hit rules, dash cancel, Stamina.
+2. **Normal chain and cancels** (built 2026-10-26): melee Normals and Uniques also hit a cone (`ActionData.cone_percent`, default `SimConfig.normal_cone_percent` 100 = 45 degrees half angle, on top of the box, so reach is unchanged); the chain (still today's light, medium, heavy slots under the one Normal button, 3 hits; the families get their own hits in stage 5) continues up to `SimConfig.chain_window_frames` (8) into the recovery of a hit that connected; any Normal or Unique that connected cancels into a Special, Super or the dash (Skills don't cancel into Skills); the dash's last frames cancel into the Normal (the dash attack) or the Unique; a successful parry or block cancels into the dash. Stamina limits all of it (chain hits cost 120%). The view still draws the box, not the cone.
 3. **Poise bar** for everyone, Strength's new job, Delayed damage rename.
 4. **Hands**: main / off hand slots, shields, seals, catalysts, bucklers, throwing weapons to main hand, crossbows removed, one weapon set.
 5. **Uniques and Normal chains per weapon family** (20), a few families per PR, with animations.
