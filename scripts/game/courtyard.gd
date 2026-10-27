@@ -35,6 +35,10 @@ const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
 const ARENA := "res://scenes/arena.tscn"
 const DUEL_PIT := "res://scenes/duel_pit.tscn"
+const ONLINE_SCENE := "res://scenes/online.tscn"
+## The courtyard's walking speed Increase (2026-10-27: +50%). A courtyard
+## number: fights, duels and the pen keep the sim's speed.
+const WALK_SPEED_INCREASE_PERCENT := 50
 const CHARACTERS := "res://scenes/characters.tscn"
 const HALL_PLACE := "Gate hall"
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
@@ -198,8 +202,19 @@ func start(at := &"") -> void:
 static func arena_config() -> SimConfig:
 	var config: SimConfig = CONFIG.duplicate()
 	config.walls = LAYOUT.walls()
+	# Walking is faster here than in a fight; the pen and the duels keep fight speed.
+	config.walk_speed_increase_percent = WALK_SPEED_INCREASE_PERCENT
+	config.walk_speed_exempt = [LAYOUT.pen] as Array[Rect2i]
 	config.arena_half_width = LAYOUT.half_width()
 	config.arena_half_height = LAYOUT.half_height()
+	return config
+
+
+## The rules of a duel on the dueling ground: the courtyard's walls at fight speed.
+static func duel_config() -> SimConfig:
+	var config := arena_config()
+	config.walk_speed_increase_percent = 0
+	config.walk_speed_exempt = [] as Array[Rect2i]
 	return config
 
 
@@ -367,6 +382,9 @@ func use_spot(id: StringName) -> void:
 			else:
 				get_tree().paused = false
 				get_tree().change_scene_to_file(DUEL_PIT)
+		&"online":
+			get_tree().paused = false
+			get_tree().change_scene_to_file(ONLINE_SCENE)
 		&"dungeon":
 			teleport(LAYOUT.hall_arrival, &"hall")
 		&"hall_stairs":
@@ -374,9 +392,9 @@ func use_spot(id: StringName) -> void:
 		&"gatekeeper":
 			_open_gate()
 		&"duel0", &"duel1":
-			_say("Duels are fought online: pick Online in the main menu.")
+			_say("Duels are fought online: go through the Online door.")
 		&"stands":
-			_say("The stands are for watching duels: pick Online in the main menu.")
+			_say("The stands are for watching duels: go through the Online door.")
 		&"armory":
 			# The courtyard (and the touch controls) wait while the chest is open.
 			get_tree().paused = true
@@ -703,6 +721,8 @@ func _spot_text(id: StringName) -> String:
 			return "Enter the Arena"
 		&"duel_pit":
 			return "Enter the Duel Pit"
+		&"online":
+			return "Go online"
 		&"dungeon":
 			return "Go down to the gate hall"
 		&"hall_stairs":

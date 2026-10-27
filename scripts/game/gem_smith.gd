@@ -503,10 +503,20 @@ func damage_text(w: WeaponData, stand_in: WeaponData = null) -> String:
 	return WeaponReadout.text(shown, sheet.fighter_stats(), rules, partner)
 
 
-## A button that needs a second press: the first shows `warning`.
+## A button that needs a second press: the first shows `warning`. Salvage
+## (it can destroy a +10 piece) is held down instead, with the warning in its text.
 func _confirm_button(key: String, text: String, warning: String, r: GemWorkshop.Result) -> void:
 	var asking := pending == key
-	var b := _button(_detail, warning if asking else text, func(): _press_confirm(key))
+	var b: Button
+	if key == "salvage":
+		var hold := HoldButton.new()
+		hold.held.connect(func(): _press_confirm(key))
+		_detail.add_child(hold)
+		hold.text = "Hold: " + text + "\n" + warning
+		b = hold
+		asking = false
+	else:
+		b = _button(_detail, warning if asking else text, func(): _press_confirm(key))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.disabled = r != GemWorkshop.Result.OK
@@ -517,12 +527,15 @@ func _confirm_button(key: String, text: String, warning: String, r: GemWorkshop.
 
 
 func _press_confirm(key: String) -> void:
-	if pending != key:
+	if key != "salvage" and pending != key:
 		pending = key
 		message = ""
 		_refresh(false)
 		return
 	pending = ""
+	if key == "salvage":
+		salvage(selected)
+		return
 	if key == "prime":
 		prime(selected)
 	else:

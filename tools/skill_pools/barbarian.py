@@ -1,8 +1,8 @@
 """The Barbarian's Skill pool (Strength; Melee and Neutral; see tools/gen_skill_pools.py).
 
 Fills its star chart's gaps (2026-10-18): Range and CC on Specials, Range and
-Displacement on Ultimates. Statuses: Staggered and Bleeding (and Winded or
-Dazed on body moves). Every number is **Proposed**.
+Displacement on Ultimates. Statuses: Staggered and Bleeding (and Staggered or
+Staggered on body moves). Every number is **Proposed**.
 """
 
 SKILLS = [
@@ -12,13 +12,13 @@ SKILLS = [
          f=(14, 2, 18), dmg=12, hs=22, poise=0, push=(20, 6),
          proj=dict(speed=420, lifetime=40, radius=10, spawn=28), motion="throw", look="blunt", shape="boulder"),
     dict(id="trample", name="Trample", cat="special", type="melee", req=dict(str=12),
-         desc="Barrels forward through enemies, knocking each one off balance (Winded).",
+         desc="Barrels forward through enemies, knocking each one off balance (Staggered).",
          f=(12, 14, 22), dmg=70, hs=24, poise=1, reach=24, hw=30, move=(170, 12, 14), through=True,
-         push=(30, 8), status="winded", motion="shoulder_charge", look="blunt"),
+         push=(30, 8), status="staggered", motion="shoulder_charge", look="blunt"),
     dict(id="clothesline", name="Clothesline", cat="special", type="melee", req=dict(str=12),
-         desc="Steps in with an outstretched arm, flattening whoever it catches (Dazed).",
+         desc="Steps in with an outstretched arm, flattening whoever it catches (Staggered).",
          f=(14, 6, 22), dmg=120, hs=28, poise=0, reach=40, hw=36, move=(70, 4, 10), push=(40, 10),
-         status="dazed", motion="slash_flat", look="blunt"),
+         status="staggered", motion="slash_flat", look="blunt"),
     # --- Specials, tier II (Str 24 to 30) ---
     dict(id="spinning_hurl", name="Spinning Hurl", cat="special", type="melee", req=dict(str=24),
          desc="Flings the weapon spinning forward; it cuts twice as it flies and makes the target bleed.",
@@ -112,16 +112,16 @@ SKILLS = [
          proj=dict(speed=320, lifetime=80, radius=30, spawn=36, hits=6, interval=6), motion="slam",
          look="blunt", shape="fissure"),
     dict(id="skull_cracker", name="Skull Cracker", cat="super", type="neutral", req=dict(str=48),
-         desc="Grabs and headbutts the foe twice, then sends them reeling with a third (Dazed, then Staggered).",
-         f=(6, 4, 0), dmg=10, hs=28, reach=34, hw=24, push=(4, 4), status="dazed", motion="headbutt",
+         desc="Grabs and headbutts the foe twice, then sends them reeling with a third (Staggered).",
+         f=(6, 4, 0), dmg=10, hs=28, reach=34, hw=24, push=(4, 4), status="staggered", motion="headbutt",
          look="blunt", shape="crash",
          next=dict(suffix="second", name="Skull Cracker Second", f=(8, 4, 0), dmg=10, hs=28, reach=34, hw=24,
                    push=(4, 4), motion="headbutt", shape="crash",
                    next=dict(suffix="third", name="Skull Cracker Finisher", f=(10, 4, 26), dmg=16, hs=40, reach=36,
                              hw=26, push=(80, 12), status="staggered", motion="headbutt", shape="crash"))),
     dict(id="war_drums", name="War Drums", cat="super", type="neutral", req=dict(str=54),
-         desc="Pounds the ground in rhythm: shockwaves around you knock foes back Dazed, and on contact you fight on with extra poise and speed.",
-         f=(12, 18, 24), dmg=8, hs=30, area=90, rehit=6, push=(20, 6), status="dazed",
+         desc="Pounds the ground in rhythm: shockwaves around you knock foes back Staggered, and on contact you fight on with extra poise and speed.",
+         f=(12, 18, 24), dmg=8, hs=30, area=90, rehit=6, push=(20, 6), status="staggered",
          contact_buff=dict(id="war_drums", name="War Drums", duration=600, poise=1, speed=110, move=110),
          motion="slam", look="blunt", shape="shockwave"),
     dict(id="colossus_swing", name="Colossus Swing", cat="super", type="melee", req=dict(str=54),

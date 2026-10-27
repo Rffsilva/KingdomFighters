@@ -218,11 +218,6 @@ def t_bleeding():
     return m + poly([(-6, -2), (-3, 3), (-3, -8), (-7, -9)], CORE, 2.0, 0.0, glow=True).move(0, 3, 0)
 
 
-def t_bound():
-    m = Mesh()
-    for dx, w in ((-9, 0), (9, 0)):
-        m += ring_(9, 3.8, LIGHT, at=(dx, 0), n=10)
-    return m + rod((-9, 0), (9, 0), 3.0, MID, 4.0)
 
 
 def _flame_shape(w, h, lean, color, base=-15, thick=5.0):
@@ -245,7 +240,7 @@ def t_burning():
             + _flame_shape(9, 11, 2, CORE, thick=7.0).move(0, 2, 0))
 
 
-def t_chilled():
+def t_slowed():
     m = Mesh()
     for k in range(6):
         a = 60 * k
@@ -256,12 +251,6 @@ def t_chilled():
     return m + disc(3.4, CORE, glow=True, n=6)
 
 
-def t_dazed():
-    m = band(3, 6, 0, 300, LIGHT, 10, 4.0) + band(8.5, 11.5, 40, 340, MID, 12, 4.0) + band(14, 17, 90, 390, LIGHT, 14, 4.0)
-    for k in range(3):
-        c = polar(0, 0, 18, 100 + 120 * k)
-        m += star(4, 5, 2, CORE, at=c, glow=True, thick=3.0)
-    return m
 
 
 def t_poisoned():
@@ -289,11 +278,6 @@ def t_staggered():
     return m
 
 
-def t_winded():
-    m = Mesh()
-    for k, (r, a0, a1) in enumerate(((17, 20, 250), (11, 80, 310), (5, 150, 380))):
-        m += band(r - 1.6, r + 1.6, a0, a1, LIGHT if k != 1 else MID, 12, 4.0)
-    return m + spike((8, 14), (18, 8), 6, CORE)
 
 
 STATUS_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("t_")}

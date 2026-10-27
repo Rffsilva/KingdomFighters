@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ref"]
 [ext_resource type="Resource" path="res://data/supers/war_drums_buff.tres" id="3_ref"]
-[ext_resource type="Resource" path="res://data/statuses/dazed.tres" id="4_ref"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="4_ref"]
 
 [sub_resource type="Resource" id="Sub_1"]
 script = ExtResource("2_ref")
@@ -13,7 +13,7 @@ strength = 100
 script = ExtResource("1_script")
 id = &"war_drums"
 display_name = "War Drums"
-description = "Pounds the ground in rhythm: shockwaves around you knock foes back Dazed, and on contact you fight on with extra poise and speed."
+description = "Pounds the ground in rhythm: shockwaves around you knock foes back Staggered, and on contact you fight on with extra poise and speed."
 kind = 0
 startup = 12
 active = 18

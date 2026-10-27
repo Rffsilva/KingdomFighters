@@ -6,8 +6,8 @@ extends Resource
 const LEVEL_NAMES := ["Beginner", "Intermediate", "Advanced"]
 ## What each level is for, and where to go when it's done.
 const LEVEL_BLURBS := [
-	"Moving, the Combo and Unique attacks, Stamina, the combo chain, the dodge, the parry and the shield block.",
-	"Links, walls, dash attacks, counters, the guard counter and your first Specials. The Specials here belong to a ready-made fighter: in the real game you earn your own as your character levels up.",
+	"Moving, the Combo and Unique attacks and the combo chain, Stamina, the dodge, the parry and the counter.",
+	"Links, dash attacks and cancels, walls, the shield block and guard counter, and your first Specials. The Specials here belong to a ready-made fighter: in the real game you earn your own as your character levels up.",
 	"Supers, the Ultimate, poise, status effects and a final fight.",
 ]
 const LEVEL_NEXT := [

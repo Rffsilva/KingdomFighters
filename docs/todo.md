@@ -28,13 +28,10 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** Start with stage 1 (input and kit on Fists)? Recommended: yes, one stage per PR, play test after each. Open numbers (poise bar sizes, per-family chain length, Soulslike preset keys) are settled when built.
 
 ## Streamlining round 2 (decided 2026-10-27, see [decisions.md](decisions.md))
-- [ ] **Fewer statuses** (2026-10-27): about 9 to 6, Bound into Rooted, Chilled into Slow, Staggered / Dazed / Winded into one stun-like state (**Proposed** mapping); Skill data, icons, Glossary, Tutorial and saves follow. (design: [combat.md](design/combat.md#status-effects-crowd-control))
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [x] **Fewer statuses** (built 2026-10-27): 9 to 6: Bound into Rooted (75 frames), Chilled into Slowed, Winded / Dazed into Staggered; Skill data, icons, sounds, Glossary, Tutorial lesson and docs follow; saves are untouched (Skills reference the status files, not ids).
 - [x] **Duel Pit always open, with an exit; versus AI moves to Versus; a better Kingdom Training Room** (built 2026-10-27): the Duel Pit is player vs player only, always open, Esc / Start cancels a duel; the courtyard menu has a **Training pen** page (`PenOptions`: dummy behavior, race, unit type, level, infinite Stamina and Mana, Super gauge, hitboxes, reset). See [design/arena.md](design/arena.md#the-duel-pit).
 - [ ] **Training pen extras** (added 2026-10-27): frame by frame stepping, the dummy's weapon and drops, boss dummies and a pen in the Online courtyard (it has its own dummy per screen); the Training Room has these. **Status:** on request
-- [ ] **Online as a courtyard door, courtyard speed +50%** (2026-10-27): a door marked Online in the courtyard opens the Online menu (the main menu entry goes); the courtyard walk speed rises 50% (a courtyard number, not the sim's fight speed).
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Shorter Tutorial and Glossary** (2026-10-27): about 28 lessons to about 16 (merge near-duplicate lessons, keep the three levels) and the Glossary's 13 sections to about 8, each with a one-sentence summary on top.
+- [x] **Online as a courtyard door, courtyard speed +50%** (built 2026-10-27): the Online door west of the Arena opens the Online page; the main menu entry is gone; courtyard walking is +50% (`SimConfig.walk_speed_increase_percent`, not in the pen or in duels).
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))
@@ -213,6 +210,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Menu hints footer, the rest of the screens** (done 2026-10-27: every menu has the footer; the Online screens switch it by page, Cancel while waiting or hosting, none during the fight; on a touch screen it shows only the gestures, "Tap  Select", since Back and Close are buttons on screen: `MenuHints` touch mode, `tests/test_menu_hints.gd`)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [x] **B steps back, Start closes, in the Gatekeeper's and Helper's menus** (built 2026-10-27: B does nothing on their top level, Start / Esc / Close leave): the Armory, Gemsmith, Kingdom Bank and Celestial Jeweler leave only on Start, Esc or Close (B steps back, built 2026-10-25); `dungeon_gate.gd` and `helper.gd` still close on B. Also not built: a Skills-tab layout check at phone size (the star chart sits beside the description) and category folding if the lists grow long. (added 2026-10-25, Armory skill menu thread; design: [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25))
+- [x] **Hold-to-confirm on other destructive buttons** (added 2026-10-27, controller menu research): `HoldButton` is on Delete character; Salvage and the Kingdom delete now hold too (2026-10-27). Also try stick dead zone and trigger chords with a real pad. Status: ready.
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [x] **Audit every menu against the controller-menus skill** (done 2026-10-27: Gatekeeper and Helper no longer close on B, Helper and the four shops got the hint footer; the other menus already matched): walk each menu with the pad alone (default focus, B one level, Start / Close leaves, hint footer, picker focus return) using `.claude/skills/controller-menus/`; known gaps are the Gatekeeper and Helper (B closes) and the shops' missing hint footers, listed above. (added 2026-10-26, controller menus skill thread)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
@@ -284,6 +282,8 @@ Audit of 2026-10-26 (Ricardo: "how characters hold items and how they use them s
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 ## Balance (only when the user asks)
+- [ ] A **play check of the reviewed Uniques** (2026-10-27 review, numbers Proposed): Piercing Shot is the Bow's only ranged attack and may feel sluggish at startup 24; Colossus Crush's pull and link, the Orbiting Censer's spin into a front swipe and the narrow thrusts' diagonal reach all need a feel test; Ricardo said he will keep an eye on them. See [design/combat-rework.md](design/combat-rework.md). (added 2026-10-27, Uniques review)
+  **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] A check of the **soldiers**: the soldier armor's defense (Grunt 5, Champion 11, Elite 18), the +5% damage per level line, level 30 soldiers against a level 30 preset, and a pack of Scrap Bow archers (none was done). See [design/races.md](design/races.md#soldier-gear). (added 2026-10-25, soldier gear thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] A balance pass after the gear tiers, the requirements ladder, the archetype starts and the gems (none was done; the diminishing-returns thresholds are unchanged). See [content/balance.md](content/balance.md). (added 2026-10-25)

@@ -3,7 +3,7 @@ tools/gen_skill_pools.py).
 
 Fills its star chart's gaps (2026-10-18): Damage, Area, Displacement and Utility on
 Specials, Utility, CC and Range on Supers, Range and Displacement on Ultimates, while
-keeping its fast casts, reach and chilling CC. Statuses: Chilled, Rooted, Burning,
+keeping its fast casts, reach and chilling CC. Statuses: Slowed, Rooted, Burning,
 Poisoned and Bleeding. Teleports are fast pass-through or stop-on-contact dashes with
 invulnerable frames. Every number is **Proposed**.
 """
@@ -36,7 +36,7 @@ SKILLS = [
     dict(id="black_ice_glide", name="Black Ice Glide", cat="special", type="magic", req=dict(int=18, prec=12),
          desc="Skates through enemies on a trail of black ice, chilling everyone you pass.",
          f=(8, 14, 22), dmg=14, hs=26, poise=0, reach=20, hw=24, move=(180, 6, 14), through=True, inv=(0, 8),
-         push=(20, 6), status="chilled", motion="dash", look="ice"),
+         push=(20, 6), status="slowed", motion="dash", look="ice"),
     dict(id="shadow_hook", name="Shadow Hook", cat="special", type="magic", req=dict(int=18, prec=12),
          desc="A long claw of shadow snatches the enemy, drags them to you and holds them Rooted.",
          f=(14, 4, 22), dmg=10, hs=34, poise=1, push=(-80, 10), status="rooted",
@@ -58,7 +58,7 @@ SKILLS = [
          look="fire", shape="knife"),
     dict(id="shatterpoint", name="Shatterpoint", cat="special", type="magic", req=dict(int=30, prec=24),
          desc="Detonates the frost in the air around you: a wide blast that chills and hurls foes away.",
-         f=(16, 4, 26), dmg=16, hs=30, poise=1, area=100, push=(60, 10), status="chilled", inv=(0, 10),
+         f=(16, 4, 26), dmg=16, hs=30, poise=1, area=100, push=(60, 10), status="slowed", inv=(0, 10),
          motion="burst", look="ice", shape="nova"),
     dict(id="phantom_backstab", name="Phantom Backstab", cat="special", type="ranged", req=dict(int=24, prec=30),
          desc="Vanishes and reappears at the enemy's side, untouchable on the way, for one deep stab.",
@@ -82,7 +82,7 @@ SKILLS = [
          push=(8, 4), status="bleeding", motion="barrage", look="ice"),
     dict(id="winters_edge", name="Winter's Edge", cat="special", type="magic", req=dict(int=48, prec=36),
          desc="Sweeps the blade to send a huge crescent of frost across the arena, cutting three times and chilling.",
-         f=(20, 2, 26), dmg=8, hs=30, poise=1, push=(40, 8), status="chilled",
+         f=(20, 2, 26), dmg=8, hs=30, poise=1, push=(40, 8), status="slowed",
          proj=dict(speed=360, lifetime=60, radius=30, spawn=30, hits=3, interval=8), motion="blade_wave",
          look="ice", shape="crescent"),
     dict(id="eclipse_step", name="Eclipse Step", cat="special", type="magic", req=dict(int=42, prec=42),
@@ -105,7 +105,7 @@ SKILLS = [
     # --- Supers ---
     dict(id="whiteout_veil", name="Whiteout Veil", cat="super", type="magic", req=dict(int=12, prec=18),
          desc="Wraps you in a whirling blizzard that chills everyone close; if it lands you move and strike faster.",
-         f=(10, 24, 24), dmg=4, hs=24, area=70, rehit=8, push=(20, 6), status="chilled",
+         f=(10, 24, 24), dmg=4, hs=24, area=70, rehit=8, push=(20, 6), status="slowed",
          contact_buff=dict(id="whiteout_veil", name="Whiteout Veil", duration=480, move=110, speed=110),
          motion="spin", look="ice", shape="frost"),
     dict(id="nightshade_volley", name="Nightshade Volley", cat="super", type="ranged", req=dict(int=12, prec=18),
@@ -145,14 +145,14 @@ SKILLS = [
          proj=dict(speed=0, lifetime=48, radius=70, spawn=240, hits=5, interval=8), motion="throw",
          look="pierce", shape="arrow_rain"),
     dict(id="deathfrost_requiem", name="Deathfrost Requiem", cat="super", type="magic", req=dict(int=42, prec=42),
-         desc="A killing frost blooms around you, dragging foes in, chilled; if it lands you strike faster.",
-         f=(14, 6, 30), dmg=20, hs=32, area=90, push=(-50, 10), status="chilled",
+         desc="A killing frost blooms around you, dragging foes in, slowed; if it lands you strike faster.",
+         f=(14, 6, 30), dmg=20, hs=32, area=90, push=(-50, 10), status="slowed",
          contact_buff=dict(id="deathfrost_requiem", name="Deathfrost Requiem", duration=480, speed=110),
          motion="burst", look="ice", shape="vortex"),
     # --- Super, capstone (Int 60 / Prec 60) ---
     dict(id="winters_verdict", name="Winter's Verdict", cat="super", type="magic", req=dict(int=54, prec=54),
          desc="Unleashes a vast crescent of killing frost across the arena that cuts five times, chills and drives them back.",
-         f=(16, 2, 30), dmg=9, hs=40, push=(50, 10), stop=0, status="chilled",
+         f=(16, 2, 30), dmg=9, hs=40, push=(50, 10), stop=0, status="slowed",
          proj=dict(speed=480, lifetime=60, radius=40, spawn=30, hits=5, interval=6), motion="blade_wave",
          look="ice", shape="crescent"),
     # --- Ultimates ---
@@ -171,7 +171,7 @@ SKILLS = [
                              reach=44, hw=30, push=(80, 14), status="bleeding", motion="blade_slash"))),
     dict(id="the_long_night", name="The Long Night", cat="ultimate", type="magic", req=dict(int=54, prec=54),
          desc="Drops a falling moon of ice on a wide circle ahead, striking six times and chilling; if it lands you move and strike faster.",
-         f=(20, 4, 30), dmg=8, hs=42, push=(60, 10), stop=0, status="chilled",
+         f=(20, 4, 30), dmg=8, hs=42, push=(60, 10), stop=0, status="slowed",
          proj=dict(speed=0, lifetime=48, radius=130, spawn=260, hits=6, interval=8),
          contact_buff=dict(id="the_long_night", name="The Long Night", duration=600, speed=110, move=110),
          motion="sky", look="ice", shape="meteor"),
