@@ -126,7 +126,7 @@ static func _skills(c: SimConfig, h: Color) -> String:
 
 ## Skill upgrades and Resonance (data/skill_upgrades.json).
 static func _upgrades() -> String:
-	var text := "\n[b]Upgrades[/b]: every Skill has a tree of 3 tiers. Pick one of two at tier I, one of the two that branch from it at tier II, then the Mutation that follows. Upgrades stay with the Skill, and its card shows what each one changes in that Skill's own numbers."
+	var text := "\n[b]Upgrades[/b]: every Skill has a tree of 3 tiers. Pick one of two at tier I, one of the two that branch from it at tier II, then one of two Mutations. The Trainer takes a tree back for free so you can spend its picks again. Upgrades stay with the Skill, and its card shows what each one changes in that Skill's own numbers."
 	text += "\n[b]Tags[/b]: every Skill has tags: its element (Fire, Ice, Nature, Blade, Blunt, Lightning, Holy, Arcane, Ki) and how it travels (Projectile, Area, Dash). A Mutation can add a tag."
 	text += "\n[b]Resonance[/b]: when two or more of your equipped Skills share a tag, they resonate, and the bonus grows with how many share it."
 	var resonance: Dictionary = SkillUpgrades.data().get("resonance", {})

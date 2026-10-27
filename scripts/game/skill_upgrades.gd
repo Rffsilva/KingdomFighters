@@ -57,7 +57,7 @@ static func choices(picks: Array) -> Array[String]:
 		1:
 			out.assign([str(picks[0]) + "1", str(picks[0]) + "2"])
 		2:
-			out.assign([str(picks[1]) + "m"])
+			out.assign([str(picks[1]) + "m", str(picks[1]) + "n"])
 	return out
 
 

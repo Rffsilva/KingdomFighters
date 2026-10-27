@@ -25,11 +25,11 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Skill learning for 2 + 1 + 1 slots** (built 2026-10-27, see [design/skill-upgrades.md](design/skill-upgrades.md)): the character starts with its 4 Skills, and every Skill pick learns a new Skill or upgrades one. The pools (40 / 24 / 12) and the raffle stay as they were; whether the pools should shrink is still open (**ask** after play).
 
 ## Skill upgrades (built 2026-10-27, design: [design/skill-upgrades.md](design/skill-upgrades.md))
-- [ ] **Respec of Skill upgrades** at the Trainer: today a pick is permanent. **Status:** ask · **Size:** S · **Waiting for:** Ricardo's choice (free like stats, paid with gold, or never). (added 2026-10-27)
+- [x] **Respec of Skill upgrades** (built 2026-10-27, Ricardo: free, at the Trainer, per tree or all): see [design/skill-upgrades.md](design/skill-upgrades.md).
 - [ ] **Signature trees**: hand-made upgrade trees for the best-loved Skills (a Skill's own Mutation instead of the shared shape), and Skill mutations that need new sim rules (a second hit, an explosion on hit). The shared templates in `tools/gen_skill_upgrades.py` are what every Skill uses now. **Status:** on request · **Size:** L · **Waiting for:** Ricardo's pick of Skills after play. (added 2026-10-27)
-- [ ] **Banish and skip for Skill offers** (a Skill banished from the raffle for the run, a pick skipped for a reroll). **Status:** ask · **Size:** S · **Waiting for:** Ricardo's go. (added 2026-10-27)
-- [ ] **Upgrade trees and the starting kit in the Tutorial and Glossary**: the Glossary has a Skill upgrades paragraph; the Tutorial's lessons don't teach the tree yet and the Tutorial's characters have no starter kit. **Status:** ready · **Size:** S · **Waiting for:** nothing. (added 2026-10-27)
-- [ ] **Phone-size check of the upgrade tree and the first Skills pages** (the tree is 900 px wide: it should scroll sideways on a portrait phone). **Status:** ready · **Size:** S · **Waiting for:** a portrait screenshot pass. (added 2026-10-27)
+- [ ] **Banish for Skill offers** (a Skill removed from your own raffle, so offers stop showing it; skip was dropped, 2026-10-27). **Status:** on request · **Size:** S · **Waiting for:** Ricardo asking for it. (added 2026-10-27)
+- [x] **Upgrade trees and the starting kit in the Tutorial and Glossary** (built 2026-10-27): the Glossary has an Upgrades, Tags and Resonance paragraph and the Kingdom tour's Trainer card says Skills are learned or upgraded and trees reset free. No interactive lesson: the tree is a menu, not a fight.
+- [x] **Screen-size check of the upgrade tree and the first Skills pages** (done 2026-10-27: phones are landscape only now; the tree page is 1240 x 690 and fits 1280 x 720, the page scrolls when the 8 Mutations run long).
 - [ ] **Resonance and upgrade numbers** are Proposed with no balance pass (Resonance gives every kit with a shared tag a small bonus). **Status:** on request · **Size:** S · **Waiting for:** Ricardo asking for a balance pass after play. (added 2026-10-27)
 
 ## Streamlining round 2 (decided 2026-10-27, see [decisions.md](decisions.md))
