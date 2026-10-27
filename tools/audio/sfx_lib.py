@@ -38,7 +38,7 @@ BUFFS = ["power", "haste", "ward", "nature", "arcane"]
 STATUSES = ["burn", "poison", "bleed", "slow", "root", "stun", "generic"]
 DEFENSE_LOOKS = ["plain", "flash", "bubble", "holy"]
 UI = ["move", "select", "back", "error", "start", "tab"]
-JINGLES = ["fight", "victory", "defeat", "round_win", "levelup"]
+JINGLES = ["fight", "victory", "defeat", "round_win", "levelup", "hard_wave"]
 
 
 # --- Building blocks ---------------------------------------------------
@@ -501,6 +501,21 @@ def stagger():
     return s.finish(mix(blip(note("G5"), note("G4"), 0.1, 0.125, 0.04) * 0.6, thump(note("C3"), note("C2"), 0.1) * 0.5, burst(0.05, 9000, 4000, 0.02) * 0.4), 0.55)
 
 
+def barrier_hit():
+    return s.finish(mix(pulse(glide(note("E6"), note("B5"), 0.12), 0.125) * decay(0.12, 0.05) * 0.4, blip(note("B5"), note("E5"), 0.08, 0.5, 0.04) * 0.4,
+                        burst(0.05, 11000, 6000, 0.02) * 0.4), 0.55)
+
+
+def barrier_break():
+    return s.finish(mix(*[(pulse(glide(note("E6") * (1 - 0.1 * i), note("E5"), 0.1), 0.125) * decay(0.1, 0.04) * 0.4, i * 0.03) for i in range(4)],
+                        burst(0.25, 12000, 2000, 0.1) * 0.6, thump(note("A2"), note("A1"), 0.18) * 0.5), 0.75)
+
+
+def armor_clang():
+    return s.finish(mix(blip(note("A5"), note("A5") * 0.97, 0.09, 0.5, 0.05) * 0.35, blip(note("D#6"), note("D#6") * 0.97, 0.07, 0.5, 0.04) * 0.25,
+                        burst(0.035, 12000, 5000, 0.015) * 0.5), 0.5)
+
+
 def ko():
     out = mix(thump(note("E2"), note("E1"), 0.5) * 1.0, pulse(glide(note("E5"), note("E2"), 0.55, 0.8), 0.25) * decay(0.55, 0.25) * 0.5, burst(0.5, 8000, 500, 0.18) * 0.8,
               (s.bitcrush(pulse(glide(note("B3"), note("B1"), 0.5), 0.5), 4) * decay(0.5, 0.3) * 0.4, 0.15))
@@ -562,6 +577,9 @@ def jingle(kind):
         out = mix(out, thump(note("A1"), note("A1") * 0.7, 0.6) * 0.5)
     elif kind == "round_win":
         out = _melody([("G4", 1), ("B4", 1), ("D5", 1), ("G5", 4)], 0.09, 0.5, 0.25, bass=[("G2", 3), ("G2", 4)])
+    elif kind == "hard_wave":
+        out = _melody([("E3", 2), ("E3", 1), ("F3", 1), ("E3", 2), ("B2", 4)], 0.11, 0.5, 0.4, bass=[("E2", 6), ("E1", 4)])
+        out = mix(out, (thump(note("E2"), note("E1"), 0.45) * 0.9, 0.0), (s.lowpass(burst(0.5, 3000, 300, 0.2), 900) * 0.5, 0.0))
     elif kind == "levelup":
         out = _melody([("C5", 1), ("G4", 1), ("C5", 1), ("E5", 1), ("G5", 1), ("C6", 1), ("E6", 1), ("G6", 4)], 0.07, 0.25, 0.2, bass=[("C3", 4), ("G3", 4), ("C3", 4)])
     else:
@@ -832,6 +850,9 @@ def recipes():
     r["dot_tick"] = dot_tick
     r["stagger"] = stagger
     r["ko"] = ko
+    r["barrier_hit"] = barrier_hit
+    r["barrier_break"] = barrier_break
+    r["armor_clang"] = armor_clang
     r["bones_rise"] = bones_rise
     r["bones_broken"] = bones_broken
     for kind in UI:

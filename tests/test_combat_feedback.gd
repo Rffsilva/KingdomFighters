@@ -1,0 +1,105 @@
+extends SceneTree
+## Headless tests for the in-world combat feedback (the Barrier shell, armor
+## sparks, screen shake and their sounds). It is all view side: nothing here
+## may change the sim. Run with:
+##   godot --headless --path . --script res://tests/test_combat_feedback.gd
+
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const GLADIATOR: FighterStats = preload("res://data/presets/gladiator.tres")
+const WIZARD: FighterStats = preload("res://data/presets/wizard.tres")
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	var bank := SoundBank.load_file()
+	for n in ["barrier_hit", "barrier_break", "armor_clang", "jingle_hard_wave"]:
+		_check(bank.has(n), "%s is in the sound bank" % n)
+
+	# The sounds follow the hit's defense.
+	var sim := _sim(WIZARD)
+	var target := sim.fighters[1]
+	_check(target.barrier() > 0, "the Wizard starts with a Barrier")
+	var seen := _sounds(sim, _hit(5, 3))
+	_check(&"barrier_hit" in seen and not &"barrier_break" in seen, "a Barrier hit rings: %s" % [seen])
+	target.barrier_milli = 0
+	seen = _sounds(sim, _hit(5, 3))
+	_check(&"barrier_break" in seen, "a Barrier that is gone breaks: %s" % [seen])
+	sim = _sim(GLADIATOR)
+	seen = _sounds(sim, _hit(5, 0))
+	_check(&"armor_clang" in seen, "armor clangs: %s" % [seen])
+	sim = _sim(PLAYER)
+	seen = _sounds(sim, _hit(5, 0))
+	_check(not &"armor_clang" in seen and not &"barrier_hit" in seen, "a bare fighter has neither: %s" % [seen])
+
+	# The view: sparks on armor, a shattering Barrier, a shake for heavy blows.
+	sim = _sim(GLADIATOR)
+	var view = _view(sim)
+	view.on_step([_hit(5, 0)] as Array[Dictionary])
+	_check(view._sparks.size() == 1, "an armored fighter sparks")
+	_check(view._shake_offset() == Vector2.ZERO, "a light hit doesn't shake")
+	for i in ArenaView.SPARK_LIFE:
+		view.on_step([] as Array[Dictionary])
+	_check(view._sparks.is_empty(), "the sparks die out")
+	var big := int(sim.fighters[1].max_health() * 0.5)
+	var hp_before := sim.fighters[1].health_milli
+	view.on_step([_hit(big, 0)] as Array[Dictionary])
+	sim.tick = 1
+	_check(view._shake_offset() != Vector2.ZERO, "a heavy blow on the followed fighter shakes the screen")
+	_check(sim.fighters[1].health_milli == hp_before, "and the view never changes the sim")
+	for i in ArenaView.SHAKE_TICKS:
+		view.on_step([] as Array[Dictionary])
+	_check(view._shake_offset() == Vector2.ZERO, "the shake ends")
+	view.hard_wave_ticks = ArenaView.HARD_WAVE_TICKS
+	view.on_step([] as Array[Dictionary])
+	_check(view.hard_wave_ticks == ArenaView.HARD_WAVE_TICKS - 1, "the hard wave's pulse counts down")
+
+	sim = _sim(WIZARD)
+	view = _view(sim)
+	sim.fighters[1].barrier_milli = 0
+	view.on_step([_hit(5, 3)] as Array[Dictionary])
+	_check(view._shards.size() == 1 and view._sparks.is_empty(), "a broken Barrier shatters")
+	view.clear_popups()
+	_check(view._shards.is_empty() and view._barrier_flash.is_empty(), "clearing forgets the effects")
+	view.free()
+
+	if _failures.is_empty():
+		print("test_combat_feedback: all passed")
+		quit(0)
+	else:
+		for m in _failures:
+			print("FAILED: ", m)
+		quit(1)
+
+
+## Fighter 0 (the player) and fighter 1 wearing `stats`.
+func _sim(stats: FighterStats) -> CombatSim:
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(PLAYER.duplicate(), Vector2i(0, 0), 0)
+	sim.add_fighter(stats.duplicate(), Vector2i(50, 0), 4)
+	return sim
+
+
+func _view(sim: CombatSim):
+	var view := ArenaView.new()
+	view.sim = sim
+	view.play_sounds = false
+	return view
+
+
+## Player's hit on fighter 1 as the sim reports it; `barrier` is what the Barrier took.
+func _hit(damage: int, barrier: int) -> Dictionary:
+	return {"type": "hit", "attacker": 0, "target": 1, "action": &"fists_light", "poise": 0,
+		"gauge": false, "damage": damage, "lightning": false, "barrier": barrier}
+
+
+func _sounds(sim: CombatSim, event: Dictionary) -> Array:
+	sim.tick += 1
+	return SoundDirector.new().cues(sim, [event] as Array[Dictionary]).map(func(c): return c.sound)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)

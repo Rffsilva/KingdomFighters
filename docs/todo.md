@@ -60,7 +60,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** Should the Arena take a party (Online, up to 4)? Recommended: yes, later, reusing the co-op descent game.
 - [ ] **Duel Pit: PvP extras**: the Duel Pit's player vs player is local (a second gamepad); not built: a second player on the keyboard, a pick of the second player's own saved character, and a PvP duel in Online mode's Duel Pit door (Online has the dueling ground). (added 2026-10-27, wave Arena thread; design: [design/arena.md](design/arena.md#the-duel-pit))
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
-- [ ] **Arena tuning and extras**: wave sizes, the champion / soldier mixes, level steps, round 4+ growth, a best-round record, Medium and Hardcore modes in the Arena, a wave-start sound and art for the hard wave. (added 2026-10-27, wave Arena thread)
+- [ ] **Arena tuning and extras**: wave sizes, the champion / soldier mixes, level steps, round 4+ growth, a best-round record, Medium and Hardcore modes in the Arena (the hard wave's sound and art are built, 2026-10-27). (added 2026-10-27, wave Arena thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (numbers are in `data/arena/arena_config.tres`)
 - [ ] **Difficulty modes in a dungeon**: the Gatekeeper's menu now has a Difficulty row (built 2026-10-25, `DungeonRun.mode`, `OPEN_MODES`) with only Easy open; Medium (x150%, loses items on death) and Hardcore (x200%, permadeath) are shown closed ("soon"). Designed in [design/experience.md](design/experience.md) and [design/loot-drops.md](design/loot-drops.md). The user: Easy only for now. (added 2026-10-25, playing a dungeon thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user asking for Medium or Hardcore (open a mode by adding it to `DungeonRun.OPEN_MODES`; Hardcore's permadeath deleting the character is the recommended rule)
@@ -227,9 +227,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** should tier 1 sets get more color and a distinguishing detail each? Recommended: yes, one accent color and one trim per archetype, keeping the tier 4 sets the richest.
 
-- [ ] **Defenses on the fighter**: the Barrier's translucent shell that cracks as it takes damage, and gray sparks where an armored fighter is hit (the HUD part and the Staggered tick numbers are built). (added 2026-10-25, defenses on the HUD thread; design: [art-style.md](design/art-style.md#defenses))
-  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
-  **Ask:** are the two in-world cues wanted, or is the HUD enough? Recommended: yes, the Barrier shell first, since a Wizard's shield is invisible in the world today.
+- [ ] **Combat feedback: follow-ups** (2026-10-27): the Barrier shell, armor sparks, screen shake and the Arena's hard wave cue are built (view side only); not built: a Settings switch to turn the screen shake off (accessibility), the same cues for sparks on Delayed damage, dungeon boss waves getting the hard wave pulse, and a look at the shell's size on very large bosses. (added 2026-10-27, in-world combat feedback thread; design: [art-style.md](design/art-style.md#defenses))
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 - [ ] **Hair and wide armor**: hair is kept out of the bare torso plus 2.5 px (`looks.clear_torso`), but it is drawn over the armor, so on the back facings long hair lies on top of capes and pauldrons instead of passing under them, and a Mohawk or topknot shows through a circlet's ring. (added 2026-10-25, hair clipping thread; design: [art-style.md](design/art-style.md#hair-and-the-body))
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
