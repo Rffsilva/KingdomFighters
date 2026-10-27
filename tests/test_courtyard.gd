@@ -307,9 +307,11 @@ func _test_scene() -> void:
 	var names := 0
 	for b in menu._levels.get_children():
 		names += 1
-	_check(names == TutorialCourse.LEVEL_NAMES.size(), "the Helper offers each tutorial level")
+	_check(names == TutorialCourse.LEVEL_NAMES.size() + 1, "the Helper offers each tutorial level and the Kingdom tour")
+	_check(menu._levels.get_child(names - 1).text.begins_with("Kingdom"), "the tour is the last button")
 	_check(menu._levels.get_child(0).text.begins_with("Beginner"), "the first is Beginner")
 	menu.close()
+	await _test_tour(yard)
 	yard.sim.fighters[0].pos = LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX - Vector2i(80, 0) * CombatSim.UNITS_PER_PX
 	yard._physics_process(1.0 / 60.0)
 	_check(yard.in_pen and yard.view.show_hud, "the fight HUD in the pen")
@@ -384,3 +386,46 @@ func _test_scene() -> void:
 		for f in _failures:
 			printerr("FAIL: ", f)
 		quit(1)
+
+
+## The Kingdom tour: every stop names a real place, a card pauses the game on
+## arrival, Continue saves the stop and asks for the next, the gate hall's stop
+## points at the Dungeon door first, and finishing ends the tour.
+func _test_tour(yard) -> void:
+	var tour: KingdomTour = yard.TOUR
+	var ids := {}
+	for s in tour.stops:
+		ids[s.id] = true
+		var known: bool = s.spot == &"pen"
+		for sp in LAYOUT.spots():
+			known = known or sp.id == s.spot
+		_check(known and s.title != "" and s.intro != "" and s.instruction != "", "tour stop %s is complete" % s.id)
+	_check(ids.size() == tour.stops.size(), "tour stops have their own ids")
+	KingdomTour.save_path = "user://test_tour.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	yard.start_tour()
+	_check(yard.tour_active and yard.tour_index == 0 and not yard.helper.is_open(), "the tour starts at the first stop")
+	yard.sim.fighters[0].pos = LAYOUT.spawn * CombatSim.UNITS_PER_PX
+	yard._physics_process(1.0 / 60.0)
+	_check(not yard.tour_card.is_open(), "no card away from the stop")
+	yard.sim.fighters[0].pos = LAYOUT.spawn_armory * CombatSim.UNITS_PER_PX
+	yard._physics_process(1.0 / 60.0)
+	_check(yard.tour_card.is_open() and paused, "the card opens at the stop and pauses the game")
+	yard.tour_card.close()
+	yard._on_tour_card()
+	_check(yard.tour_index == 1 and KingdomTour.read_done().has(&"armory") and not paused, "Continue saves the stop and moves on")
+	_check(tour.progress(KingdomTour.read_done()) == Vector2i(1, tour.stops.size()), "progress counts finished stops")
+	_check(tour.first_unfinished(KingdomTour.read_done()) == 1, "the tour resumes at the first unfinished stop")
+	yard.tour_index = tour.stops.size() - 1
+	_check(yard.tour_target() == LAYOUT.door_spot(LAYOUT.dungeon_door_x), "the hall's stop points at the Dungeon door first")
+	yard.sim.fighters[0].pos = LAYOUT.hall_arrival * CombatSim.UNITS_PER_PX
+	_check(yard.tour_target() == LAYOUT.gatekeeper.grow(LAYOUT.reach / 2), "and at the Gatekeeper in the hall")
+	yard.tour_card.close()
+	yard._on_tour_card()
+	_check(not yard.tour_active, "finishing the last stop ends the tour")
+	yard.start_tour()
+	yard.use_spot(&"helper")
+	_check(not yard.tour_active, "talking to the Helper ends the tour")
+	yard.helper.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	KingdomTour.save_path = KingdomTour.SAVE_PATH

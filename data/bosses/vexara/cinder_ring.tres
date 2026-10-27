@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"cinder_ring"
+display_name = "Cinder Ring"
+description = "Spins the scythe: a ring of cinders around her after a long wind-up, and whoever it touches burns."
+kind = 0
+startup = 62
+active = 8
+recovery = 54
+damage = 60
+hitstun = 40
+blockstun = 16
+poise = 3
+hitstop = 16
+area_radius = 120
+push_distance = 60
+push_frames = 10
+is_special = true
+mana_cost = 0
+telegraphed = true
+hit_status = ExtResource("2_r")

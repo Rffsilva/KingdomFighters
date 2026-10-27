@@ -13,6 +13,11 @@ BONE = "#f1e6c8"
 GOLD = "#d9b04c"
 DEEP = "#8a6a2c"
 STONE = "#a79c88"
+WOOD_BROWN = "#8a5a34"
+RED_BANNER = "#b02a24"
+CRYSTAL_GREEN = "#7dffa0"
+FLAME = "#ff8a34"
+SCALE_GREEN = "#2f9a80"
 
 
 def _crossed(angle):
@@ -161,6 +166,44 @@ def m_dungeon_graveyard():
     for x in (-17, 17):  # two fence pickets
         m += poly([(x - 1.8, -17), (x + 1.8, -17), (x + 1.8, -5), (x, -1), (x - 1.8, -5)], BONE, 8.0, 0.1)
     return m
+
+
+def m_dungeon_warcamp():
+    """A palisade of sharpened stakes with a red banner on a pole."""
+    m = Mesh()
+    for i, x in enumerate((-18, -9, 0, 9, 18)):
+        h = 14 + (4 if i % 2 else 0)
+        m += poly([(x - 3.4, -17), (x + 3.4, -17), (x + 3.4, h - 6), (x, h + 4), (x - 3.4, h - 6)], WOOD_BROWN, 8.0, 0.15)
+    pole = rod((0, -4), (0, 22), 2.0, BONE, 6.4)
+    banner = poly([(1, 21), (15, 18), (11, 13), (15, 8), (1, 10)], RED_BANNER, 4.0, 0.2)
+    return m + pole + banner
+
+
+def m_dungeon_troll_caverns():
+    """A cave mouth with stalactites and a glowing green crystal."""
+    arch = [(-18, -17), (-18, 2)] + [polar(0, 2, 18, 180 - 15 * k) for k in range(1, 12)] + [(18, 2), (18, -17)]
+    inner = [(-11, -17), (-11, 2)] + [polar(0, 2, 11, 180 - 15 * k) for k in range(1, 12)] + [(11, 2), (11, -17)]
+    m = poly(arch, STONE, 5.0, 0.15) + poly(inner, DARK, 6.0, 0.1)
+    for x, h in ((-7, 8), (0, 10), (7, 8)):
+        m += poly([(x - 2.6, 12), (x + 2.6, 12), (x, 12 - h)], STONE, 7.0, 0.1)
+    return m + poly([(-3, -17), (3, -17), (4, -9), (0, -3), (-4, -9)], CRYSTAL_GREEN, 7.0, 0.1)
+
+
+def m_dungeon_ember_forge():
+    """An anvil with a spark and a flame over it."""
+    anvil = poly([(-17, -4), (17, -4), (13, -9), (5, -9), (7, -17), (-7, -17), (-5, -9), (-13, -9)], DARK, 6.0, 0.15)
+    horn = poly([(17, -4), (24, -6), (17, -9)], DARK, 6.0, 0.15)
+    flame = poly([(0, 23), (-7, 11), (-3, 13), (-6, 3), (0, 9), (6, 3), (3, 13), (7, 11)], FLAME, 6.0, 0.2)
+    return anvil + horn + flame
+
+
+def m_dungeon_dragons_roost():
+    """A dragon's head in profile with a horn, an eye and a gold crest."""
+    head = poly([(-18, -10), (-4, 6), (6, 12), (20, 8), (24, 2), (12, 0), (4, -6), (-2, -16)], SCALE_GREEN, 7.0, 0.15)
+    horn = poly([(-6, 8), (-16, 20), (-1, 14)], BONE, 6.0, 0.2)
+    crest = poly([(-4, -2), (-12, 4), (-8, -4), (-14, -4)], GOLD, 5.0, 0.2)
+    eye = disc(2.2, GOLD, at=(8, 6), n=6).move(0, 0, 8)
+    return head + horn + crest + eye
 
 
 MENU_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("m_")}

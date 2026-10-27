@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"demon_glaive_medium"
+display_name = "Glaive Sweep"
+kind = 0
+startup = 14
+active = 5
+recovery = 18
+stamina_cost = 20
+damage_percent = 146
+hitstun = 28
+blockstun = 9
+poise = 1
+hitstop = 11
+reach = 57
+half_width = 24
+push_distance = 16
+push_frames = 8
+gatling_slot = 2
+move_distance = 78
+move_start = 0
+move_frames = 14
+stop_in_range = true

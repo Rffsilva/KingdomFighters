@@ -14,5 +14,5 @@ name = "Crypt"
 race = &"goblin"
 bosses = Array[StringName]([&"goblin_warlord", &"goblin_hexmaster", &"goblin_bomb_king"])
 levels = Array[ExtResource("2_level")]([ExtResource("3_l1"), ExtResource("4_l2"), ExtResource("5_l3"), ExtResource("6_l4")])
-recommended_levels = Vector2i(1, 10)
+recommended_levels = Vector2i(1, 5)
 gatekeeper_lines = Array[String](["Grunts, and a Champion at the end. A fair start.", "Champions now, and an Elite waits at the end. Do not stand in the open.", "Every soldier they have, and a Fighter as strong as you at the end.", "All of that, and a boss room past the chest, for the brave."])

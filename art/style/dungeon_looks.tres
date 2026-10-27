@@ -488,6 +488,766 @@ wall_line = Color(0.3608, 0.3804, 0.4392, 1.0000)
 wall_style = &"fence"
 props = Array[ExtResource("3_prop")]([SubResource("Prop_graveyard_0"), SubResource("Prop_graveyard_1"), SubResource("Prop_graveyard_2"), SubResource("Prop_graveyard_3"), SubResource("Prop_graveyard_4"), SubResource("Prop_graveyard_5"), SubResource("Prop_graveyard_6"), SubResource("Prop_graveyard_7"), SubResource("Prop_graveyard_8"), SubResource("Prop_graveyard_9"), SubResource("Prop_graveyard_10"), SubResource("Prop_graveyard_11"), SubResource("Prop_graveyard_12"), SubResource("Prop_graveyard_13"), SubResource("Prop_graveyard_14"), SubResource("Prop_graveyard_15"), SubResource("Prop_graveyard_16"), SubResource("Prop_graveyard_17"), SubResource("Prop_graveyard_18")])
 
+[sub_resource type="Resource" id="Prop_warcamp_0"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"start"])
+color = Color(0.3529, 0.1647, 0.1333, 1.0000)
+color2 = Color(0.7882, 0.6353, 0.2902, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_1"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"chest"])
+color = Color(0.4157, 0.2275, 0.1333, 1.0000)
+color2 = Color(0.9098, 0.7216, 0.2902, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_2"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"boss"])
+color = Color(0.4157, 0.1020, 0.1020, 1.0000)
+color2 = Color(0.8471, 0.6902, 0.2902, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_3"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 2
+rooms = Array[StringName]([&"mini_boss"])
+color = Color(0.2902, 0.1647, 0.1333, 1.0000)
+color2 = Color(0.7843, 0.6275, 0.4157, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_4"]
+script = ExtResource("3_prop")
+kind = &"torch"
+placement = "wall"
+every = 4
+color = Color(1.0000, 0.6039, 0.1882, 1.0000)
+color2 = Color(1.0000, 0.8863, 0.4784, 1.0000)
+light = Color(1.0000, 0.6039, 0.1882, 0.0510)
+light_radius = 160.0
+
+[sub_resource type="Resource" id="Prop_warcamp_5"]
+script = ExtResource("3_prop")
+kind = &"banner"
+placement = "wall"
+every = 6
+rooms = Array[StringName]([&"start", &"chest", &"boss", &"mini_boss"])
+color = Color(0.6588, 0.1451, 0.1176, 1.0000)
+color2 = Color(0.8902, 0.8392, 0.7216, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_6"]
+script = ExtResource("3_prop")
+kind = &"banner"
+placement = "wall"
+every = 10
+color = Color(0.4314, 0.0902, 0.0706, 1.0000)
+color2 = Color(0.7882, 0.6588, 0.4078, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_7"]
+script = ExtResource("3_prop")
+kind = &"carving"
+placement = "wall"
+every = 7
+color = Color(0.8902, 0.8392, 0.7216, 1.0000)
+color2 = Color(0.2275, 0.1647, 0.1098, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_8"]
+script = ExtResource("3_prop")
+kind = &"chains"
+placement = "wall"
+every = 5
+rooms = Array[StringName]([&"trap", &"ambush"])
+color = Color(0.4157, 0.4157, 0.4000, 1.0000)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_9"]
+script = ExtResource("3_prop")
+kind = &"bone_pile"
+placement = "floor"
+every = 4
+rooms = Array[StringName]([&"trap"])
+color = Color(0.8667, 0.8157, 0.6902, 1.0000)
+color2 = Color(0.9255, 0.8745, 0.7686, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_10"]
+script = ExtResource("3_prop")
+kind = &"blood"
+placement = "floor"
+every = 5
+rooms = Array[StringName]([&"ambush", &"boss", &"combat"])
+color = Color(0.3529, 0.1020, 0.1255, 0.8000)
+color2 = Color(0.4784, 0.1333, 0.1569, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_11"]
+script = ExtResource("3_prop")
+kind = &"candles"
+placement = "floor"
+every = 5
+rooms = Array[StringName]([&"rest"])
+color = Color(0.8471, 0.8118, 0.6275, 1.0000)
+color2 = Color(1.0000, 0.8314, 0.3529, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_12"]
+script = ExtResource("3_prop")
+kind = &"bones"
+placement = "floor"
+every = 11
+color = Color(0.8471, 0.8118, 0.6902, 1.0000)
+color2 = Color(0.9255, 0.8745, 0.7686, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_13"]
+script = ExtResource("3_prop")
+kind = &"rubble"
+placement = "floor"
+every = 10
+color = Color(0.3529, 0.2902, 0.2196, 1.0000)
+color2 = Color(0.2745, 0.2275, 0.1725, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_14"]
+script = ExtResource("3_prop")
+kind = &"weeds"
+placement = "floor"
+every = 12
+color = Color(0.4157, 0.4157, 0.2039, 1.0000)
+color2 = Color(0.5412, 0.4784, 0.2353, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_warcamp_15"]
+script = ExtResource("3_prop")
+kind = &"crack"
+placement = "floor"
+every = 12
+color = Color(0.1647, 0.1020, 0.0627, 0.8000)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Look_warcamp"]
+script = ExtResource("2_look")
+theme_id = &"warcamp"
+void_color = Color(0.0745, 0.0549, 0.0392, 1.0000)
+floor_colors = Array[Color]([Color(0.3529, 0.2745, 0.1882, 1.0000), Color(0.3882, 0.3020, 0.2039, 1.0000), Color(0.4196, 0.3216, 0.2196, 1.0000)])
+wall_face = Color(0.2275, 0.1647, 0.1098, 1.0000)
+wall_top = Color(0.4784, 0.3373, 0.2039, 1.0000)
+wall_line = Color(0.7882, 0.6588, 0.4078, 1.0000)
+wall_style = &"fence"
+props = Array[ExtResource("3_prop")]([SubResource("Prop_warcamp_0"), SubResource("Prop_warcamp_1"), SubResource("Prop_warcamp_2"), SubResource("Prop_warcamp_3"), SubResource("Prop_warcamp_4"), SubResource("Prop_warcamp_5"), SubResource("Prop_warcamp_6"), SubResource("Prop_warcamp_7"), SubResource("Prop_warcamp_8"), SubResource("Prop_warcamp_9"), SubResource("Prop_warcamp_10"), SubResource("Prop_warcamp_11"), SubResource("Prop_warcamp_12"), SubResource("Prop_warcamp_13"), SubResource("Prop_warcamp_14"), SubResource("Prop_warcamp_15")])
+
+[sub_resource type="Resource" id="Prop_troll_caverns_0"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"start"])
+color = Color(0.2275, 0.2902, 0.2275, 1.0000)
+color2 = Color(0.5412, 0.6275, 0.4392, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_1"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"chest"])
+color = Color(0.2275, 0.2902, 0.2902, 1.0000)
+color2 = Color(0.4902, 1.0000, 0.6275, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_2"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"boss"])
+color = Color(0.1647, 0.2275, 0.2275, 1.0000)
+color2 = Color(0.4902, 1.0000, 0.6275, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_3"]
+script = ExtResource("3_prop")
+kind = &"torch"
+placement = "wall"
+every = 4
+color = Color(0.4902, 1.0000, 0.6275, 1.0000)
+color2 = Color(0.8471, 1.0000, 0.8784, 1.0000)
+light = Color(0.4902, 1.0000, 0.6275, 0.0431)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_4"]
+script = ExtResource("3_prop")
+kind = &"torch"
+placement = "wall"
+every = 3
+rooms = Array[StringName]([&"start", &"chest", &"boss", &"rest"])
+color = Color(0.4902, 1.0000, 0.6275, 1.0000)
+color2 = Color(0.8471, 1.0000, 0.8784, 1.0000)
+light = Color(0.4902, 1.0000, 0.6275, 0.0431)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_5"]
+script = ExtResource("3_prop")
+kind = &"vines"
+placement = "wall"
+every = 4
+color = Color(0.2275, 0.4157, 0.2039, 1.0000)
+color2 = Color(0.3725, 0.5490, 0.2275, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_6"]
+script = ExtResource("3_prop")
+kind = &"cobweb"
+placement = "wall"
+every = 8
+color = Color(0.8471, 0.8784, 0.8157, 0.2000)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_7"]
+script = ExtResource("3_prop")
+kind = &"carving"
+placement = "wall"
+every = 9
+color = Color(0.3529, 0.4157, 0.4392, 1.0000)
+color2 = Color(0.0863, 0.1020, 0.1176, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_8"]
+script = ExtResource("3_prop")
+kind = &"crack"
+placement = "wall"
+every = 7
+color = Color(0.0863, 0.1020, 0.1176, 1.0000)
+color2 = Color(0.0627, 0.0784, 0.0941, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_9"]
+script = ExtResource("3_prop")
+kind = &"bone_pile"
+placement = "floor"
+every = 5
+rooms = Array[StringName]([&"trap"])
+color = Color(0.8667, 0.8157, 0.6902, 1.0000)
+color2 = Color(0.9255, 0.8745, 0.7686, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_10"]
+script = ExtResource("3_prop")
+kind = &"mushrooms"
+placement = "floor"
+every = 7
+rooms = Array[StringName]([&"rest", &"start"])
+color = Color(0.4902, 1.0000, 0.6275, 1.0000)
+color2 = Color(0.8471, 0.8118, 0.6902, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_11"]
+script = ExtResource("3_prop")
+kind = &"moss"
+placement = "floor"
+every = 6
+color = Color(0.2275, 0.3529, 0.2039, 0.6667)
+color2 = Color(0.4157, 0.6039, 0.2902, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_12"]
+script = ExtResource("3_prop")
+kind = &"mushrooms"
+placement = "floor"
+every = 14
+color = Color(0.3529, 0.5412, 0.4157, 1.0000)
+color2 = Color(0.8471, 0.8118, 0.6902, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_13"]
+script = ExtResource("3_prop")
+kind = &"puddle"
+placement = "floor"
+every = 9
+color = Color(0.2902, 0.4157, 0.5412, 0.6000)
+color2 = Color(0.5608, 0.6902, 0.7843, 0.3333)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_14"]
+script = ExtResource("3_prop")
+kind = &"rubble"
+placement = "floor"
+every = 8
+color = Color(0.3137, 0.3373, 0.3686, 1.0000)
+color2 = Color(0.2275, 0.2510, 0.2824, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_15"]
+script = ExtResource("3_prop")
+kind = &"bones"
+placement = "floor"
+every = 15
+color = Color(0.8471, 0.8118, 0.6902, 1.0000)
+color2 = Color(0.9255, 0.8745, 0.7686, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_16"]
+script = ExtResource("3_prop")
+kind = &"crack"
+placement = "floor"
+every = 11
+color = Color(0.0471, 0.0627, 0.0784, 0.8000)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_troll_caverns_17"]
+script = ExtResource("3_prop")
+kind = &"mist"
+placement = "floor"
+every = 9
+rooms = Array[StringName]([&"combat", &"ambush", &"trap", &"rest", &"mini_boss", &"chest", &"boss", &"corridor"])
+color = Color(0.6588, 0.7843, 0.7529, 0.0392)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Look_troll_caverns"]
+script = ExtResource("2_look")
+theme_id = &"troll_caverns"
+void_color = Color(0.0471, 0.0627, 0.0784, 1.0000)
+floor_colors = Array[Color]([Color(0.2275, 0.2510, 0.2824, 1.0000), Color(0.2510, 0.2784, 0.3098, 1.0000), Color(0.2745, 0.3059, 0.3373, 1.0000)])
+wall_face = Color(0.1451, 0.1647, 0.1882, 1.0000)
+wall_top = Color(0.2353, 0.2902, 0.3216, 1.0000)
+wall_line = Color(0.0863, 0.1020, 0.1176, 1.0000)
+wall_style = &"brick"
+props = Array[ExtResource("3_prop")]([SubResource("Prop_troll_caverns_0"), SubResource("Prop_troll_caverns_1"), SubResource("Prop_troll_caverns_2"), SubResource("Prop_troll_caverns_3"), SubResource("Prop_troll_caverns_4"), SubResource("Prop_troll_caverns_5"), SubResource("Prop_troll_caverns_6"), SubResource("Prop_troll_caverns_7"), SubResource("Prop_troll_caverns_8"), SubResource("Prop_troll_caverns_9"), SubResource("Prop_troll_caverns_10"), SubResource("Prop_troll_caverns_11"), SubResource("Prop_troll_caverns_12"), SubResource("Prop_troll_caverns_13"), SubResource("Prop_troll_caverns_14"), SubResource("Prop_troll_caverns_15"), SubResource("Prop_troll_caverns_16"), SubResource("Prop_troll_caverns_17")])
+
+[sub_resource type="Resource" id="Prop_ember_forge_0"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"start"])
+color = Color(0.2902, 0.1647, 0.1333, 1.0000)
+color2 = Color(1.0000, 0.6039, 0.1882, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_1"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"chest"])
+color = Color(0.3529, 0.1647, 0.1020, 1.0000)
+color2 = Color(1.0000, 0.7529, 0.3765, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_2"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"boss"])
+color = Color(0.4157, 0.1020, 0.0627, 1.0000)
+color2 = Color(1.0000, 0.4784, 0.1333, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_3"]
+script = ExtResource("3_prop")
+kind = &"torch"
+placement = "wall"
+every = 3
+color = Color(1.0000, 0.4784, 0.1333, 1.0000)
+color2 = Color(1.0000, 0.7529, 0.3765, 1.0000)
+light = Color(1.0000, 0.4784, 0.1255, 0.0627)
+light_radius = 170.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_4"]
+script = ExtResource("3_prop")
+kind = &"banner"
+placement = "wall"
+every = 9
+rooms = Array[StringName]([&"start", &"chest", &"boss", &"mini_boss"])
+color = Color(0.4157, 0.1020, 0.0627, 1.0000)
+color2 = Color(1.0000, 0.6039, 0.1882, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_5"]
+script = ExtResource("3_prop")
+kind = &"chains"
+placement = "wall"
+every = 3
+color = Color(0.4157, 0.3529, 0.3451, 1.0000)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_6"]
+script = ExtResource("3_prop")
+kind = &"carving"
+placement = "wall"
+every = 9
+color = Color(1.0000, 0.4784, 0.1333, 1.0000)
+color2 = Color(0.1098, 0.0784, 0.0863, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_7"]
+script = ExtResource("3_prop")
+kind = &"crack"
+placement = "wall"
+every = 6
+color = Color(1.0000, 0.4784, 0.1333, 1.0000)
+color2 = Color(0.1098, 0.0784, 0.0863, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_8"]
+script = ExtResource("3_prop")
+kind = &"bone_pile"
+placement = "floor"
+every = 6
+rooms = Array[StringName]([&"trap"])
+color = Color(0.8667, 0.8157, 0.6902, 1.0000)
+color2 = Color(0.9255, 0.8745, 0.7686, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_9"]
+script = ExtResource("3_prop")
+kind = &"blood"
+placement = "floor"
+every = 7
+rooms = Array[StringName]([&"ambush", &"boss"])
+color = Color(0.3529, 0.1020, 0.1255, 0.8000)
+color2 = Color(0.4784, 0.1333, 0.1569, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_10"]
+script = ExtResource("3_prop")
+kind = &"crack"
+placement = "floor"
+every = 6
+color = Color(1.0000, 0.4784, 0.1333, 0.6667)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_11"]
+script = ExtResource("3_prop")
+kind = &"rubble"
+placement = "floor"
+every = 7
+color = Color(0.2745, 0.2275, 0.2353, 1.0000)
+color2 = Color(0.1725, 0.1333, 0.1412, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_12"]
+script = ExtResource("3_prop")
+kind = &"bones"
+placement = "floor"
+every = 14
+color = Color(0.8471, 0.8118, 0.6902, 1.0000)
+color2 = Color(0.9255, 0.8745, 0.7686, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_13"]
+script = ExtResource("3_prop")
+kind = &"candles"
+placement = "floor"
+every = 5
+rooms = Array[StringName]([&"rest"])
+color = Color(1.0000, 0.7529, 0.3765, 1.0000)
+color2 = Color(1.0000, 0.8314, 0.3529, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_ember_forge_14"]
+script = ExtResource("3_prop")
+kind = &"mist"
+placement = "floor"
+every = 8
+rooms = Array[StringName]([&"combat", &"ambush", &"trap", &"rest", &"mini_boss", &"chest", &"boss", &"corridor"])
+color = Color(1.0000, 0.4784, 0.1255, 0.0314)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Look_ember_forge"]
+script = ExtResource("2_look")
+theme_id = &"ember_forge"
+void_color = Color(0.0549, 0.0314, 0.0314, 1.0000)
+floor_colors = Array[Color]([Color(0.1725, 0.1333, 0.1412, 1.0000), Color(0.2039, 0.1647, 0.1725, 1.0000), Color(0.2353, 0.1882, 0.1961, 1.0000)])
+wall_face = Color(0.1098, 0.0784, 0.0863, 1.0000)
+wall_top = Color(0.2902, 0.2275, 0.2353, 1.0000)
+wall_line = Color(0.0549, 0.0314, 0.0314, 1.0000)
+wall_style = &"brick"
+props = Array[ExtResource("3_prop")]([SubResource("Prop_ember_forge_0"), SubResource("Prop_ember_forge_1"), SubResource("Prop_ember_forge_2"), SubResource("Prop_ember_forge_3"), SubResource("Prop_ember_forge_4"), SubResource("Prop_ember_forge_5"), SubResource("Prop_ember_forge_6"), SubResource("Prop_ember_forge_7"), SubResource("Prop_ember_forge_8"), SubResource("Prop_ember_forge_9"), SubResource("Prop_ember_forge_10"), SubResource("Prop_ember_forge_11"), SubResource("Prop_ember_forge_12"), SubResource("Prop_ember_forge_13"), SubResource("Prop_ember_forge_14")])
+
+[sub_resource type="Resource" id="Prop_dragons_roost_0"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"start"])
+color = Color(0.1137, 0.2980, 0.2588, 1.0000)
+color2 = Color(0.8784, 0.7059, 0.2510, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_1"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"chest"])
+color = Color(0.1843, 0.4784, 0.4078, 1.0000)
+color2 = Color(1.0000, 0.8471, 0.4392, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_2"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 1
+rooms = Array[StringName]([&"boss"])
+color = Color(0.6588, 0.1647, 0.1412, 1.0000)
+color2 = Color(0.8784, 0.7059, 0.2510, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_3"]
+script = ExtResource("3_prop")
+kind = &"rug"
+placement = "room"
+every = 2
+rooms = Array[StringName]([&"mini_boss"])
+color = Color(0.1137, 0.2980, 0.2588, 1.0000)
+color2 = Color(0.7843, 0.6039, 0.1882, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_4"]
+script = ExtResource("3_prop")
+kind = &"torch"
+placement = "wall"
+every = 4
+color = Color(1.0000, 0.7529, 0.3765, 1.0000)
+color2 = Color(1.0000, 0.9412, 0.6902, 1.0000)
+light = Color(1.0000, 0.7529, 0.3765, 0.0510)
+light_radius = 160.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_5"]
+script = ExtResource("3_prop")
+kind = &"torch"
+placement = "wall"
+every = 3
+rooms = Array[StringName]([&"start", &"chest", &"boss", &"rest"])
+color = Color(1.0000, 0.7529, 0.3765, 1.0000)
+color2 = Color(1.0000, 0.9412, 0.6902, 1.0000)
+light = Color(1.0000, 0.7529, 0.3765, 0.0510)
+light_radius = 160.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_6"]
+script = ExtResource("3_prop")
+kind = &"banner"
+placement = "wall"
+every = 6
+rooms = Array[StringName]([&"start", &"chest", &"boss", &"mini_boss"])
+color = Color(0.1843, 0.4784, 0.4078, 1.0000)
+color2 = Color(0.8784, 0.7059, 0.2510, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_7"]
+script = ExtResource("3_prop")
+kind = &"banner"
+placement = "wall"
+every = 10
+color = Color(0.6588, 0.1647, 0.1412, 1.0000)
+color2 = Color(0.8784, 0.7059, 0.2510, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_8"]
+script = ExtResource("3_prop")
+kind = &"carving"
+placement = "wall"
+every = 7
+color = Color(0.8784, 0.7059, 0.2510, 1.0000)
+color2 = Color(0.1647, 0.2039, 0.2118, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_9"]
+script = ExtResource("3_prop")
+kind = &"chains"
+placement = "wall"
+every = 6
+rooms = Array[StringName]([&"trap", &"ambush"])
+color = Color(0.6118, 0.4784, 0.1647, 1.0000)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_10"]
+script = ExtResource("3_prop")
+kind = &"cobweb"
+placement = "wall"
+every = 12
+color = Color(0.8471, 0.8784, 0.8157, 0.2000)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_11"]
+script = ExtResource("3_prop")
+kind = &"bone_pile"
+placement = "floor"
+every = 5
+rooms = Array[StringName]([&"trap"])
+color = Color(0.9098, 0.8627, 0.7529, 1.0000)
+color2 = Color(0.9255, 0.8745, 0.7686, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_12"]
+script = ExtResource("3_prop")
+kind = &"blood"
+placement = "floor"
+every = 7
+rooms = Array[StringName]([&"ambush", &"boss"])
+color = Color(0.3529, 0.1020, 0.1255, 0.8000)
+color2 = Color(0.4784, 0.1333, 0.1569, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_13"]
+script = ExtResource("3_prop")
+kind = &"candles"
+placement = "floor"
+every = 5
+rooms = Array[StringName]([&"rest"])
+color = Color(1.0000, 0.8471, 0.4392, 1.0000)
+color2 = Color(1.0000, 0.9412, 0.6902, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_14"]
+script = ExtResource("3_prop")
+kind = &"coffin"
+placement = "floor"
+every = 30
+rooms = Array[StringName]([&"chest", &"boss", &"mini_boss", &"combat"])
+color = Color(0.6118, 0.4784, 0.1647, 1.0000)
+color2 = Color(0.8784, 0.7059, 0.2510, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_15"]
+script = ExtResource("3_prop")
+kind = &"bones"
+placement = "floor"
+every = 10
+color = Color(0.9098, 0.8627, 0.7529, 1.0000)
+color2 = Color(0.9255, 0.8745, 0.7686, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_16"]
+script = ExtResource("3_prop")
+kind = &"rubble"
+placement = "floor"
+every = 9
+color = Color(0.3529, 0.4157, 0.4078, 1.0000)
+color2 = Color(0.2275, 0.2745, 0.2667, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_17"]
+script = ExtResource("3_prop")
+kind = &"crack"
+placement = "floor"
+every = 11
+color = Color(0.0471, 0.0706, 0.0784, 0.8000)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Prop_dragons_roost_18"]
+script = ExtResource("3_prop")
+kind = &"mist"
+placement = "floor"
+every = 10
+rooms = Array[StringName]([&"combat", &"ambush", &"trap", &"rest", &"mini_boss", &"chest", &"boss", &"corridor"])
+color = Color(0.7843, 0.8784, 0.8784, 0.0392)
+color2 = Color(1.0000, 1.0000, 1.0000, 1.0000)
+light = Color(1.0000, 1.0000, 1.0000, 0.0000)
+light_radius = 150.0
+
+[sub_resource type="Resource" id="Look_dragons_roost"]
+script = ExtResource("2_look")
+theme_id = &"dragons_roost"
+void_color = Color(0.0471, 0.0706, 0.0784, 1.0000)
+floor_colors = Array[Color]([Color(0.2902, 0.2745, 0.2196, 1.0000), Color(0.3216, 0.3059, 0.2431, 1.0000), Color(0.3529, 0.3373, 0.2667, 1.0000)])
+wall_face = Color(0.1647, 0.2039, 0.2118, 1.0000)
+wall_top = Color(0.3529, 0.4157, 0.4078, 1.0000)
+wall_line = Color(0.8784, 0.7059, 0.2510, 0.3333)
+wall_style = &"brick"
+props = Array[ExtResource("3_prop")]([SubResource("Prop_dragons_roost_0"), SubResource("Prop_dragons_roost_1"), SubResource("Prop_dragons_roost_2"), SubResource("Prop_dragons_roost_3"), SubResource("Prop_dragons_roost_4"), SubResource("Prop_dragons_roost_5"), SubResource("Prop_dragons_roost_6"), SubResource("Prop_dragons_roost_7"), SubResource("Prop_dragons_roost_8"), SubResource("Prop_dragons_roost_9"), SubResource("Prop_dragons_roost_10"), SubResource("Prop_dragons_roost_11"), SubResource("Prop_dragons_roost_12"), SubResource("Prop_dragons_roost_13"), SubResource("Prop_dragons_roost_14"), SubResource("Prop_dragons_roost_15"), SubResource("Prop_dragons_roost_16"), SubResource("Prop_dragons_roost_17"), SubResource("Prop_dragons_roost_18")])
+
 [resource]
 script = ExtResource("1_looks")
-looks = Array[ExtResource("2_look")]([SubResource("Look_crypt"), SubResource("Look_graveyard")])
+looks = Array[ExtResource("2_look")]([SubResource("Look_crypt"), SubResource("Look_graveyard"), SubResource("Look_warcamp"), SubResource("Look_troll_caverns"), SubResource("Look_ember_forge"), SubResource("Look_dragons_roost")])

@@ -7,6 +7,7 @@ The Arena is where you fight mobs again. Waves of soldiers come into a pit one a
 - **5 waves make a round**; the 5th wave of a round is the **hard wave**.
 - **Round 1**: grunts and champions; the hard wave brings **an Elite per player**.
 - **Round 2**: all soldier types (grunt, champion, elite); the hard wave brings **a Fighter per player**.
+- **The hard wave's cue** (built 2026-10-27): its banner is red, the screen edges pulse red for a moment and `jingle_hard_wave` plays in place of the normal wave jingle.
 - **Round 3**: all soldiers **plus a Fighter per player in every wave**; the hard wave is **a boss**.
 - At the end of each round you decide: **go on**, or **walk out**. **You only get a chest if you walk out** (decided 2026-10-27): one chest, rolled as a dungeon of level = the last round cleared (better tiers and rarity the deeper you got, the boss bonus once you cleared 3 rounds). Falling gives no chest (kill XP is kept).
 - **Endless** (decided 2026-10-27): rounds go in cycles of 3 (round 1, 2 and 3 rules over and over), and **every cycle is harder**.

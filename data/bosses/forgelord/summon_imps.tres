@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"summon_imps"
+display_name = "Summon Imps"
+description = "Stamps the floor: imps climb out of the cracks, and their claws burn."
+kind = 0
+startup = 76
+active = 6
+recovery = 48
+no_hitbox = true
+is_special = true
+mana_cost = 0
+summon_unit = &"grunt"
+summon_count = 3
+telegraphed = true

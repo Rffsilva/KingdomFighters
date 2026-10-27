@@ -276,6 +276,7 @@ func start_run() -> void:
 	view.sim = sim
 	view.hud_fighter = index
 	view.banner = ""
+	view.hard_wave_ticks = 0
 	view.clear_popups()
 	touch.sim = sim
 	touch.visible = touch.wants_visible()
@@ -311,8 +312,10 @@ func _read_events() -> void:
 		match e.type:
 			&"wave":
 				view.banner = "Hard wave!" if e.hard else "Wave %d" % waves.wave_in_round(e.wave)
+				view.banner_color = view.STYLE.health.lightened(0.25) if e.hard else view.STYLE.grace
+				view.hard_wave_ticks = view.HARD_WAVE_TICKS if e.hard else 0
 				_banner_ticks = BANNER_TICKS
-				SoundPlayer.sfx(&"jingle_fight")
+				SoundPlayer.sfx(&"jingle_hard_wave" if e.hard else &"jingle_fight")
 			&"round_cleared":
 				_round_cleared(e.round)
 			&"fell":
@@ -388,6 +391,7 @@ func finish(result: String) -> void:
 	_fighting = false
 	touch.visible = false
 	_bank_xp()
+	view.banner_color = view.STYLE.grace
 	view.banner = "Cashed out" if result == "cashed" else "Defeated"
 	SoundPlayer.sfx(&"jingle_victory" if result == "cashed" else &"jingle_defeat")
 

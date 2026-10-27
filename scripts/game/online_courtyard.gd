@@ -100,6 +100,11 @@ func _physics_process(delta: float) -> void:
 		_watch_tick()
 
 
+## The Helper teaches in your own castle: no Kingdom tour in the room.
+func tour_offered() -> KingdomTour:
+	return null
+
+
 ## The chest opens without pausing the room; a duel mark makes the player
 ## ready (or not).
 func use_spot(id: StringName) -> void:

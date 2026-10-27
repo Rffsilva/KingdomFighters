@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BossPhase" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/malphas/unchain_the_pit.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+health_percent = 30
+action = ExtResource("2_r")

@@ -8,6 +8,8 @@ extends CanvasLayer
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
 signal closed
+## The Kingdom button: the courtyard walks the player through the castle.
+signal tour_requested
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const Tutorial := preload("res://scripts/game/tutorial.gd")
@@ -16,6 +18,8 @@ const TUTORIAL := "res://scenes/tutorial.tscn"
 var _panel: Control
 var _levels: VBoxContainer
 var _first: Button
+## The Kingdom tour, offered as the last button (null in the Online courtyard).
+var tour: KingdomTour
 
 
 func _ready() -> void:
@@ -125,3 +129,13 @@ func _fill() -> void:
 		_levels.add_child(b)
 		if _first == null:
 			_first = b
+	if tour != null:
+		var p := tour.progress(KingdomTour.read_done())
+		var k := Button.new()
+		k.text = "%s   %d/%d%s\n%s" % [KingdomTour.NAME, p.x, p.y, "   ✓" if p.x == p.y else "", KingdomTour.BLURB]
+		k.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		k.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		k.custom_minimum_size = Vector2(560, 74)
+		k.add_theme_font_size_override("font_size", 16)
+		k.pressed.connect(func(): tour_requested.emit())
+		_levels.add_child(k)

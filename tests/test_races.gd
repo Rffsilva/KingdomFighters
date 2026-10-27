@@ -15,6 +15,10 @@ const BARBARIAN: FighterStats = preload("res://data/presets/barbarian.tres")
 const HUMAN: RaceData = preload("res://data/races/human.tres")
 const GOBLIN: RaceData = preload("res://data/races/goblin.tres")
 const SKELETON: RaceData = preload("res://data/races/skeleton.tres")
+const ORC: RaceData = preload("res://data/races/orc.tres")
+const TROLL: RaceData = preload("res://data/races/troll.tres")
+const DEMON: RaceData = preload("res://data/races/demon.tres")
+const DRAGONKIN: RaceData = preload("res://data/races/dragonkin.tres")
 const BUDGET: RaceBudget = preload("res://data/races/budget.tres")
 const FIGHTER: UnitData = preload("res://data/units/fighter.tres")
 const GRUNT: UnitData = preload("res://data/units/grunt.tres")
@@ -62,6 +66,11 @@ func _init() -> void:
 	_test_training_dummy_skeleton()
 	_test_a_pack_attacks_two_at_a_time()
 	_test_soldier_swings_wind_up_slowly()
+	_test_late_races()
+	_test_orc_bloodrage()
+	_test_troll_regeneration()
+	_test_demon_searing_touch()
+	_test_dragon_scales()
 	if _failures.is_empty():
 		print("test_races: all passed")
 		quit(0)
@@ -852,3 +861,133 @@ func _test_soldier_swings_wind_up_slowly() -> void:
 		if f.status == FighterState.Status.ACTION and f.phase() == FighterState.Phase.STARTUP:
 			wound += 1
 	_check(wound >= light.startup * 3 / 2, "a Grunt's swing winds up at least half again as long (%d for %d)" % [wound, light.startup])
+
+
+# --- The races of the dungeons from level 11 to 30 (2026-10-27) ---
+
+## Orcs, trolls, demons and dragonkin: in budget, each with a passive, a look with its own
+## head, and a soldier weapon for every unit type (with art).
+func _test_late_races() -> void:
+	for race in [ORC, TROLL, DEMON, DRAGONKIN]:
+		_check(BUDGET.problems(race).is_empty(), "%s is in budget: %s" % [race.id, BUDGET.problems(race)])
+		_check(not race.passive_name.is_empty(), "%s has a passive" % race.id)
+		var look := LOOKS.look_of(race)
+		_check(look != null and look.skin_color.a > 0.0 and look.folder != "", "%s has a look with its own head" % race.id)
+		if look:
+			for dir in ["S", "SE", "E", "NE", "N"]:
+				for file in ["head_0_%s_ink.png", "hair_0_%s_ink.png"]:
+					_check(FileAccess.file_exists("%s/%s" % [look.folder, file % dir]), "%s art %s" % [race.id, file % dir])
+		for u in [GRUNT, CHAMPION, ELITE]:
+			var weapons: Array[WeaponData] = race.soldier_weapons_for(u.id)
+			_check(weapons.size() == 1, "%s %ss have one weapon" % [race.id, u.id])
+			for w in weapons:
+				_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.id)
+				_check(w.two_handed == (u == ELITE), "%s hands" % w.id)
+				_check(w.light_attack != null and w.medium_attack != null and w.heavy_attack != null and w.defense != null,
+					"%s has its moves" % w.id)
+		_check(not CATALOG.weapons.has(race.soldier_weapons[0]), "%s's soldier weapons stay out of the catalog" % race.id)
+		_test_race_body_and_armor(race, look)
+	_check(ORC.carry_weight_percent > 100 and ORC.speed_percent < 100, "orcs carry more and move slower")
+	_check(TROLL.size_percent > ORC.size_percent and TROLL.health_percent > ORC.health_percent, "trolls are the biggest")
+	_check(DEMON.mana_percent > 100 and DEMON.health_percent < 100, "demons have Mana and little Health")
+
+
+## The races' own bodies and soldier armor: 4 pieces per unit type, worn by its soldiers and not by a boss.
+func _test_race_body_and_armor(race: RaceData, look: RaceLook) -> void:
+	_check(look != null and look.own_body, "%s has a body of its own" % race.id)
+	if look:
+		for dir in ["S", "SE", "E", "NE", "N"]:
+			_check(FileAccess.file_exists("%s/body_%s.png" % [look.folder, dir]), "%s body_%s" % [race.id, dir])
+			_check(FileAccess.file_exists("%s/legs_%s_0.png" % [look.folder, dir]), "%s legs_%s" % [race.id, dir])
+		_check(FileAccess.file_exists("%s/arm.png" % look.folder), "%s arm" % race.id)
+	for u in [GRUNT, CHAMPION, ELITE]:
+		var pieces := race.soldier_armor_for(u.id)
+		var slots := {}
+		for piece in pieces:
+			slots[piece.slot] = true
+			_check(piece.soldier_gear and piece.armor_type == ArmorData.ArmorType.NONE, "%s is untyped soldier armor" % piece.id)
+			_check(not CATALOG.armor.has(piece), "%s stays out of the catalog" % piece.id)
+			var file: String = ["head_S.png", "arm.png", "body_S.png", "legs_S_0.png"][piece.slot]
+			_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.art_folder(), file]), "%s has art" % piece.id)
+			_check(ResourceLoader.exists("res://art/icons/armor/%s.png" % piece.id), "%s has an icon" % piece.id)
+		_check(slots.size() == 4, "%s %ss have a piece for each slot" % [race.id, u.id])
+		var worn := DUMMY.with_race(race, u).equipped_as_soldier()
+		_check(worn.helm in pieces and worn.chest in pieces and worn.gloves in pieces and worn.pants in pieces,
+			"%s %ss wear the race's armor" % [race.id, u.id])
+		_check(worn.chest.defense == u.chest.defense and worn.chest.weight == u.chest.weight,
+			"%s %s armor is as tough as the shared piece" % [race.id, u.id])
+	# A boss keeps its own armor.
+	for boss_path in ["res://data/units/orc_warchief.tres", "res://data/units/troll_mountain.tres"]:
+		var boss: UnitData = load(boss_path)
+		if boss.id.begins_with(race.id):
+			_check(DUMMY.with_race(race, boss).equipped_as_soldier().chest == boss.chest, "%s keeps its own armor" % boss.id)
+	_check(GOBLIN.soldier_armor.is_empty(), "goblins keep the shared soldier armor")
+
+
+## Bloodrage: an orc deals 25% more damage under half Health, and only then.
+func _test_orc_bloodrage() -> void:
+	var damage := func(health_percent: int) -> int:
+		var sim := CombatSim.new(CONFIG)
+		sim.add_fighter(PLAYER.with_race(ORC, null), Vector2i.ZERO, 0)
+		var f: FighterState = sim.fighters[0]
+		f.health_milli = f.max_health() * 10 * health_percent
+		return sim.hit_damage_milli(f, CONFIG.default_weapon.light_attack, true)
+	var calm: int = damage.call(100)
+	_check(damage.call(51) == calm, "no rage over half Health")
+	_check(damage.call(49) == calm * ORC.rage_damage_percent / 100, "%d%% damage under half Health" % ORC.rage_damage_percent)
+	var human := CombatSim.new(CONFIG)
+	human.add_fighter(PLAYER.with_race(HUMAN, null), Vector2i.ZERO, 0)
+	human.fighters[0].health_milli = human.fighters[0].max_health() * 100
+	var base := human.hit_damage_milli(human.fighters[0], CONFIG.default_weapon.light_attack, true)
+	var orc_calm := CombatSim.new(CONFIG)
+	orc_calm.add_fighter(PLAYER.with_race(ORC, null), Vector2i.ZERO, 0)
+	_check(orc_calm.hit_damage_milli(orc_calm.fighters[0], CONFIG.default_weapon.light_attack, true) == base * ORC.damage_percent / 100,
+		"a calm orc deals its race's damage")
+
+
+## Regeneration: a wounded troll heals 1% of its Health a second; a human doesn't.
+func _test_troll_regeneration() -> void:
+	var healed := func(race: RaceData) -> int:
+		var sim := CombatSim.new(CONFIG)
+		sim.add_fighter(PLAYER.with_race(race, null), Vector2i.ZERO, 0)
+		var f: FighterState = sim.fighters[0]
+		f.health_milli = f.max_health() * 500
+		var before := f.health_milli
+		_run(sim, 120)
+		return f.health_milli - before
+	var troll_gain: int = healed.call(TROLL)
+	var human_gain: int = healed.call(HUMAN)
+	var max_health: int = FighterState.new(PLAYER.with_race(TROLL, null), _rules).max_health()
+	var human_max: int = FighterState.new(PLAYER.with_race(HUMAN, null), _rules).max_health()
+	# Everyone regenerates 1% of their own max Health a second: only the troll's passive is extra.
+	var base_gain: int = human_gain * max_health / human_max
+	var expected := max_health * 10 * TROLL.regen_percent_per_second * 2
+	_check(absi(troll_gain - base_gain - expected) <= max_health,
+		"a troll regains %d%% of its Health a second more than a human (%d against %d in 2 s, expected %d more)"
+		% [TROLL.regen_percent_per_second, troll_gain, base_gain, expected])
+
+
+## Searing Touch: a demon's hit sets its target burning, unless the attack has a status or the
+## target already has one.
+func _test_demon_searing_touch() -> void:
+	var hit := func(race: RaceData, with_status: bool) -> BuffData:
+		var sim := _sim(race, null, 0)
+		if with_status:
+			sim.apply_status(sim.fighters[1], load("res://data/statuses/chilled.tres"))
+		_run(sim, 60, {0: [_input("light")]})
+		return sim.fighters[1].status_effect if sim.fighters[1].status_ticks > 0 else null
+	var burning := hit.call(DEMON, false) as BuffData
+	_check(burning != null and burning.id == &"burning", "a demon's hit sets the target burning")
+	_check(hit.call(HUMAN, false) == null, "a human's hit sets nothing")
+	var chilled := hit.call(DEMON, true) as BuffData
+	_check(chilled != null and chilled.id == &"chilled", "it doesn't replace a status that is running")
+
+
+## Dragon Scales: a dragonkin keeps 90% of the damage it takes.
+func _test_dragon_scales() -> void:
+	var taken := func(race: RaceData) -> int:
+		var sim := CombatSim.new(CONFIG)
+		sim.add_fighter(PLAYER.with_race(race, null), Vector2i.ZERO, 0)
+		return sim.after_defense_milli(100000, sim.fighters[0])
+	_check(int(taken.call(DRAGONKIN)) == int(taken.call(HUMAN)) * DRAGONKIN.damage_taken_percent / 100,
+		"a dragonkin takes %d%% of the damage" % DRAGONKIN.damage_taken_percent)

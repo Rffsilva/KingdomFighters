@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/bonecaller_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/bonecaller_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/bonecaller_harness.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/bonecaller_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/bonecaller/bonecaller_spear.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/bonecaller/bone_volley.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/bonecaller/ghost_wail.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/bonecaller/call_the_fallen.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/bosses/bonecaller/ai.tres" id="11_r"]
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/bonecaller/phase_1.tres" id="13_r"]
+[ext_resource type="Resource" path="res://data/bosses/bonecaller/phase_2.tres" id="14_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"orc_bonecaller"
+display_name = "Grasha the Bonecaller"
+category = 2
+description = "A shaman of the horde, hung with skulls and wrapped in purple ghost-light. He keeps his distance with a bone spear and throws volleys of bone, and the dead answer when he calls."
+health_percent = 700
+damage_percent = 100
+speed_percent = 78
+size_percent = 150
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r")])
+ai = ExtResource("11_r")
+phases = Array[ExtResource("12_r")]([ExtResource("13_r"), ExtResource("14_r")])

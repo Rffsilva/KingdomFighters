@@ -757,5 +757,6 @@ static func saved_level_progress(level: int) -> Vector2i:
 
 func _save_progress() -> void:
 	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)  # the Kingdom tour keeps its progress in the same file
 	cfg.set_value("tutorial", "completed", completed.keys())
 	cfg.save(SAVE_PATH)

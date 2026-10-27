@@ -11,7 +11,9 @@ enum Phase { PAUSE, FIGHTING, DECISION, OVER }
 
 const UNITS_DIR := "res://data/units/%s.tres"
 const RACES_DIR := "res://data/races/%s.tres"
-const THEMES := ["res://data/dungeons/themes/crypt.tres", "res://data/dungeons/themes/graveyard.tres"]
+const THEMES := ["res://data/dungeons/themes/crypt.tres", "res://data/dungeons/themes/graveyard.tres",
+	"res://data/dungeons/themes/warcamp.tres", "res://data/dungeons/themes/troll_caverns.tres",
+	"res://data/dungeons/themes/ember_forge.tres", "res://data/dungeons/themes/dragons_roost.tres"]
 const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/brigand.tres")
 

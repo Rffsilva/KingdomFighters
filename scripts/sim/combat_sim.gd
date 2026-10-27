@@ -320,7 +320,15 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 ## Ranged Skills).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	return (_hit_damage_base_milli(f, a, melee) * f.stats.damage_percent() / 100
-		* rules.soldier_level_damage_percent(f.stats) / 100)
+		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100)
+
+
+## Bloodrage: the race's damage percent while `f` is under its rage's Health, else 100.
+func _rage_percent(f: FighterState) -> int:
+	var rage := f.stats.rage_damage_percent()
+	if rage <= 100 or f.health_milli * 100 >= f.max_health() * 1000 * f.stats.rage_below_health_percent():
+		return 100
+	return rage
 
 
 func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
@@ -951,6 +959,8 @@ func _resolve_hits() -> void:
 		events.append(e)
 		if a.hit_status and t.health_milli > 0:
 			apply_status(t, a.hit_status, skill_gem(f, a, GemData.Effect.INCREASE_STATUS_DURATION))
+		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
+			apply_status(t, f.stats.touch_status())
 		_check_ko(t, r.target)
 
 
@@ -1499,7 +1509,8 @@ func damage_after_defense_milli(damage: int, t: FighterState) -> int:
 
 ## Damage (already ×1000) after `t`'s armor's defense.
 func after_defense_milli(damage_milli: int, t: FighterState) -> int:
-	return damage_milli * config.defense_scale / (config.defense_scale + t.stats.total_defense(rules))
+	return (damage_milli * config.defense_scale / (config.defense_scale + t.stats.total_defense(rules))
+		* t.stats.damage_taken_percent() / 100)
 
 
 ## The poise the fighter's current attack hits with: a gatling chain keeps the
@@ -1596,7 +1607,8 @@ func _derived(f: FighterState) -> Array:
 	var stats := f.stats
 	if not cache_stats or not _derived_cache.has(stats):
 		var made := [f.max_health() * 1000, f.max_stamina() * 1000, f.max_mana() * 1000,
-			f.max_barrier() * 1000, stats.health_regen_milli(rules),
+			f.max_barrier() * 1000,
+			stats.health_regen_milli(rules) + f.max_health() * 10 * stats.race_regen_percent(),
 			rules.stamina_regen_milli_per_second(stats) + stats.armor_gem(GemData.Effect.ADD_STAMINA_REGEN),
 			rules.mana_regen_milli_per_second(stats) + stats.armor_gem(GemData.Effect.ADD_MANA_REGEN)]
 		if not cache_stats:

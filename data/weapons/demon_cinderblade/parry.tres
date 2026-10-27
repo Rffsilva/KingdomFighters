@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"demon_cinderblade_parry"
+display_name = "Cinder Parry"
+kind = 1
+startup = 2
+active = 10
+recovery = 6
+stamina_cost = 10
+damage_percent = 0
+hitstun = 0
+blockstun = 0
+poise = 0
+reach = 0
+half_width = 0
+gatling_slot = 0

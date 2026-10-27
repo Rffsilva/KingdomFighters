@@ -40,6 +40,9 @@ const STAT_NAMES: Array[String] = ["Health", "Mana", "Stamina", "Spirit", "Damag
 ## carries it (WeaponData.soldier_unit); a unit type with several (the Grunt's
 ## cleaver and bow) takes them by variant (FighterStats.equipped_as_soldier).
 @export var soldier_weapons: Array[WeaponData] = []
+## The armor the race's soldiers wear in place of the unit type's shared pieces (ArmorData.soldier_unit names the
+## unit type, ArmorData.slot the piece). Empty: the unit type's own.
+@export var soldier_armor: Array[ArmorData] = []
 
 @export_group("Passive")
 ## The race's one unique ability. Flavor, outside the budget (decided
@@ -54,6 +57,17 @@ const STAT_NAMES: Array[String] = ["Health", "Mana", "Stamina", "Spirit", "Damag
 @export var revive_ticks := 0
 ## The Health, in percent of its maximum, it gets up with.
 @export var revive_health_percent := 50
+## Bloodrage (orcs): the percent of damage the race deals while its Health is
+## under `rage_below_health_percent` of its maximum. 100: no rage.
+@export var rage_damage_percent := 100
+@export var rage_below_health_percent := 50
+## Regeneration (trolls): Health regained every second, in percent of the maximum.
+@export var regen_percent_per_second := 0
+## Searing Touch (demons): a status every hit of the race puts on its target when the
+## attack has no status of its own, and the target has none running.
+@export var touch_status: BuffData
+## Dragon Scales: the percent of the damage taken (after armor) the race keeps. 100: all.
+@export var damage_taken_percent := 100
 
 
 ## The soldier weapons of unit type `unit_id`, in order.
@@ -63,6 +77,15 @@ func soldier_weapons_for(unit_id: StringName, dungeon_only := false) -> Array[We
 	for w in soldier_weapons:
 		if w.soldier_unit == unit_id and (w.spawns_in_dungeons or not dungeon_only):
 			out.append(w)
+	return out
+
+
+## The race's armor pieces for unit type `unit_id`, in no order (each has its slot).
+func soldier_armor_for(unit_id: StringName) -> Array[ArmorData]:
+	var out: Array[ArmorData] = []
+	for a in soldier_armor:
+		if a.soldier_unit == unit_id:
+			out.append(a)
 	return out
 
 

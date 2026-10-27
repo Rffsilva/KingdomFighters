@@ -64,6 +64,17 @@ The second enemy race after the goblins (chosen by the user 2026-10-25). Brittle
 
 ![Humans, goblins and skeletons, Grunt, Champion and Elite, in their soldier gear](../screenshots/races/lineup_skeletons.png)
 
+## Orcs, Trolls, Demons and Dragonkin (built 2026-10-27, numbers Proposed)
+The four races of the dungeons from level 11 to 30, each with a passive built from small generic race fields (`RaceData.rage_damage_percent` / `rage_below_health_percent`, `regen_percent_per_second`, `touch_status`, `damage_taken_percent`), kept in budget by `RaceBudget`; weapons in `data/weapons/` (`orc_*`, `troll_*`, `demon_*`, `drake_*`), heads in `tools/lowpoly/race_heads.py`, written by `tools/gen_new_races.py`.
+- **Orc**, passive **Bloodrage**: under half Health, deals 25% more damage.
+- **Troll**, passive **Regeneration**: regains 1% of its Health every second.
+- **Demon**, passive **Searing Touch**: its hits set the target on fire (unless the attack has a status or the target already has one).
+- **Dragonkin**, passive **Dragon Scales**: takes 10% less damage from every hit.
+
+### Bodies and soldier armor (built 2026-10-27)
+Every new race, and the goblins, has a body of its own (`tools/lowpoly/race_bodies.py`, `RaceLook.own_body`, art in `art/human/<race>/`): the humans' sizes and places, so every armor piece fits, with the race's build. **Goblin**: wiry in a patched vest, big clawed feet. **Orc**: a barrel chest in a studded harness, knuckle spikes, fur boots. **Troll**: a great belly, warts and moss, bare knobbly feet. **Demon**: a lean ridged torso, shoulder spikes, a spiked tail, hooves. **Dragonkin**: rows of scales, a pale belly, a ridge of fins, a thick tail, claws.
+Orcs, trolls, demons and dragonkin also have **soldier armor of their own**: 4 pieces for each of the Grunt, Champion and Elite (48, `tools/lowpoly/race_soldier_armor.py`, data `data/armor/soldier/races/`, `tools/gen_race_soldier_gear.py`, `RaceData.soldier_armor`, `ArmorData.soldier_unit`), as tough as the shared pieces. A boss keeps its own armor; goblins and skeletons keep the shared pieces.
+
 ## Unit types
 
 Each race can have 4 categories of units (`UnitData`, `data/units/`). A unit's modifiers are **inside the race** and **stack** with it: an Elite human is 130% of a human's size, an Elite goblin 130% of a goblin's.

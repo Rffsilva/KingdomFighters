@@ -6,7 +6,7 @@ extends Resource
 
 ## The races a player can pick; each fights with the soldiers and bosses of
 ## the dungeon theme that has it.
-@export var races: Array[StringName] = [&"goblin", &"skeleton"]
+@export var races: Array[StringName] = [&"goblin", &"skeleton", &"orc", &"troll", &"demon", &"dragonkin"]
 @export var waves_per_round := 5
 ## The Arena is endless: rounds go in cycles of this many (round 1, 2 and 3
 ## rules), and every new cycle is harder.
