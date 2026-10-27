@@ -6,10 +6,10 @@ extends RefCounted
 
 
 ## The text size of every menu label and button without a size of its own, and
-## the room above and below a button's text (a button is about 38 px tall, enough
+## the room above and below a button's text (a button is about 44 px tall, enough
 ## for a fingertip).
 const TEXT_SIZE := 18
-const BUTTON_PAD := 8
+const BUTTON_PAD := 9
 ## The size of a screen's title (the Settings, Info, Kingdom, Tutorial, ... pages).
 const TITLE_SIZE := 26
 ## The button padding of crowded screens (the Gemsmith and Celestial Jeweler).

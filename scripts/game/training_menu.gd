@@ -269,7 +269,7 @@ func _build_training_tab() -> Control:
 	grid.add_child(Control.new())
 	var reset := Button.new()
 	reset.text = "Reset positions"
-	reset.custom_minimum_size = Vector2(0, 40)
+	reset.custom_minimum_size = Vector2(0, 44)
 	reset.pressed.connect(func(): room.reset())
 	grid.add_child(reset)
 	return grid
@@ -293,7 +293,7 @@ func _build_presets_tab() -> Control:
 			column.add_child(_label("Archetype presets"))
 		var load := Button.new()
 		load.text = ("Load %s" if p in characters else "Load the %s") % p.display_name
-		load.custom_minimum_size = Vector2(0, 40)
+		load.custom_minimum_size = Vector2(0, 44)
 		load.pressed.connect(_load_preset.bind(p))
 		column.add_child(load)
 		var summary := _label(preset_summary(p))
@@ -534,7 +534,7 @@ func _add_choice(grid: GridContainer, label: String, options: Array, selected: i
 		else:
 			choice.add_item(options[k])
 	choice.selected = selected
-	choice.custom_minimum_size = Vector2(260, 40)
+	choice.custom_minimum_size = Vector2(260, 44)
 	# Opens when the finger lifts, so a drag that starts on it scrolls the tab.
 	choice.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	choice.item_selected.connect(on_change)
@@ -547,7 +547,7 @@ func _add_toggle(grid: GridContainer, label: String, on: bool, on_change: Callab
 	grid.add_child(_label(label))
 	var toggle := CheckButton.new()
 	toggle.button_pressed = on
-	toggle.custom_minimum_size = Vector2(0, 40)
+	toggle.custom_minimum_size = Vector2(0, 44)
 	toggle.toggled.connect(on_change)
 	grid.add_child(toggle)
 

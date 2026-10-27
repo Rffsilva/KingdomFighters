@@ -17,6 +17,9 @@ static func describe(c: Control) -> String:
 
 ## With `shots=<dir>`, every dump is also saved as a screenshot with each item's
 ## row and column drawn on it (needs a display: xvfb-run).
+## The smallest comfortable touch target, in pixels.
+const TOUCH_MIN := 44
+
 static var shots := ""
 static var _tree: SceneTree
 
@@ -38,6 +41,11 @@ static func dump(label: String, root: Control) -> void:
 	var grid := MenuNav.grid_of(items)
 	var rects: Array[Rect2] = grid.rects
 	print("== %s: %d items" % [label, items.size()])
+	# Touch targets: a finger needs about 44 px in each direction.
+	for c in items:
+		var r := c.get_global_rect()
+		if c is BaseButton and (r.size.y < TOUCH_MIN or r.size.x < TOUCH_MIN):
+			print("  SMALL %s %dx%d" % [describe(c), r.size.x, r.size.y])
 	var marks := []
 	var rn := 0
 	for row in MenuNav.rows_of(rects, grid.zones, grid.zone_rects):
