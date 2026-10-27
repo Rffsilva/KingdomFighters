@@ -23,41 +23,41 @@ LEVELS = [
 
 THEMES = {
     "warcamp": dict(
-        name="Warcamp", race="orc", bosses=["orc_warchief"], recommended=(11, 15),
+        name="Warcamp", race="orc", bosses=["orc_warchief", "orc_bonecaller", "orc_siegebreaker"], recommended=(11, 15),
         weights={"combat": 55, "ambush": 20, "trap": 15, "rest": 10},
         levels=["Warcamp I: the Palisade", "Warcamp II: the War Pens", "Warcamp III: the Blood Yard",
                 "Warcamp IV: Throk's Hall"],
         lines=["Orc grunts, and a Champion at the end. They hit harder the more you hurt them.",
                "Champions now, and an Elite keeps the end. Finish them before they rage.",
                "Every soldier the horde has, and a Fighter at the end.",
-               "All of that, and the Warchief's hall past the chest. Throk is waiting."]),
+               "All of that, and the Warchief's hall past the chest. One of the Warchief's three champions is waiting."]),
     "troll_caverns": dict(
-        name="Troll Caverns", race="troll", bosses=["troll_mountain"], recommended=(16, 20),
+        name="Troll Caverns", race="troll", bosses=["troll_mountain", "troll_bog", "troll_frost"], recommended=(16, 20),
         weights={"combat": 55, "ambush": 20, "trap": 15, "rest": 10},
         levels=["Troll Caverns I: the Mossy Tunnels", "Troll Caverns II: the Deep Grotto",
                 "Troll Caverns III: the Crystal Hollow", "Troll Caverns IV: Mogrash's Lair"],
         lines=["Troll grunts, and a Champion at the end. Their wounds close: do not stop hitting.",
                "Champions now, and an Elite at the end. Burst them down, or they heal.",
                "Every troll in the mountain, and a Fighter at the end.",
-               "All of that, and Mogrash's lair past the chest. The mountain walks."]),
+               "All of that, and a troll lord's lair past the chest. The mountain walks."]),
     "ember_forge": dict(
-        name="Ember Forge", race="demon", bosses=["demon_forgelord"], recommended=(21, 25),
+        name="Ember Forge", race="demon", bosses=["demon_forgelord", "demon_ashwitch", "demon_pitwarden"], recommended=(21, 25),
         weights={"combat": 50, "ambush": 20, "trap": 20, "rest": 10},
         levels=["Ember Forge I: the Cinder Gate", "Ember Forge II: the Slag Works", "Ember Forge III: the Foundry",
                 "Ember Forge IV: Azrakul's Anvil"],
         lines=["Demon grunts, and a Champion at the end. Their claws set you alight.",
                "Champions now, and an Elite at the end. Keep moving: fire sticks.",
                "Every demon of the forge, and a Fighter at the end.",
-               "All of that, and the Forgelord's anvil past the chest. It is hot in there."]),
+               "All of that, and a demon lord's anvil past the chest. It is hot in there."]),
     "dragons_roost": dict(
-        name="Dragon's Roost", race="dragonkin", bosses=["dragonkin_wyrm"], recommended=(26, 30),
+        name="Dragon's Roost", race="dragonkin", bosses=["dragonkin_wyrm", "dragonkin_ember", "dragonkin_frost"], recommended=(26, 30),
         weights={"combat": 50, "ambush": 20, "trap": 20, "rest": 10},
         levels=["Dragon's Roost I: the Scaled Stair", "Dragon's Roost II: the Hoard Halls", "Dragon's Roost III: the Wyrmgate",
                 "Dragon's Roost IV: Vyrathax's Roost"],
         lines=["Dragonkin grunts, and a Champion at the end. Their scales turn a tenth of every blow.",
                "Champions now, and an Elite at the end. Strike hard, strike twice.",
                "Every dragonkin of the roost, and a Fighter at the end.",
-               "All of that, and the Elder Wyrm's roost past the chest. Bring everything you have."]),
+               "All of that, and a wyrm's roost past the chest. Bring everything you have."]),
 }
 
 

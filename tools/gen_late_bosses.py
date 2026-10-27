@@ -288,21 +288,356 @@ def wyrm():
     look("elder_wrath", "roar", "fire")
 
 
-def insert_after(path, anchor, lines, marker):
+# --- The other two bosses of each dungeon ---------------------------------------------------------
+# Every race has 3 bosses (Ricardo, 2026-10-27), like the goblins and the skeletons. Their armor and
+# weapons are recolors of the race's first boss's models (late_boss_armor.py, late_boss_weapons.py).
+
+def kit(d, key, wid, wname, unit_id, moves, long=False, damage=30, weight=12):
+    """A boss's weapon with its 3 chain moves: moves = [(name, startup, active, recovery, ., hitstun, ., poise)] x3;
+    `long` gives the reach of a glaive (like the Wyrm's) instead of an axe's."""
+    percents = (100, 135, 215)
+    shapes = ((90, 34), (70, 94), (100, 48)) if long else ((70, 34), (62, 84), (78, 48))
+    out = []
+    for i, (nm, sf, af, rf, _, stun, _, poise) in enumerate(moves):
+        slot = ("light", "medium", "heavy")[i]
+        if i == 1:
+            extra = dict(push=44)
+        elif i == 0:
+            extra = dict(move_distance=24, move_start=0, move_frames=12, stop_in_range=True)
+        else:
+            extra = dict(push=56, move_distance=36, move_start=0, move_frames=20, stop_in_range=True)
+        out.append(melee(d + slot + ".tres", f"{key}_{slot}", nm, sf, af, rf, percents[i], shapes[i][0], shapes[i][1],
+                         stun, poise, **extra))
+    return weapon(d + wid + ".tres", wid, wname, *out, damage=damage, weight=weight, requirement=0, melee=True,
+                  two_handed=True, soldier_unit=unit_id)
+
+
+def finish(unit_id, title, desc, d, gear_defs, w, specials, profile, phases, hp, speed, size):
+    gear = {slot: armor(*vals) for slot, vals in gear_defs.items()}
+    unit(unit_id, title, desc, 2, health_percent=hp, damage_percent=100, speed_percent=speed, size_percent=size, rank=3,
+         potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
+         uses_skills=True, has_mana=False, has_super_gauge=False,
+         gear=gear, weapon=w, specials=specials, ai=profile, phases=phases)
+
+
+def summon_pair(d, base, cname, ctext, ename, etext, status_buff, kind, n1=3, n2=4, sf1=78, sf2=62):
+    """The call that opens phase 1 (a few grunts and a short buff) and the one that opens phase 2."""
+    b1 = buff(d + base + "_buff.tres", base, cname, duration=900, move_speed_percent=108, action_speed_percent=110)
+    call = action(d + base + ".tres", base, cname, ctext, startup=sf1, active=6, recovery=50, no_hitbox=True,
+                  is_special=True, mana_cost=0, summon_unit="grunt", summon_count=n1, self_buff=b1, **TELEGRAPH)
+    b2 = buff(d + status_buff + "_buff.tres", status_buff, ename, duration=3600, move_speed_percent=118,
+              action_speed_percent=125)
+    last = action(d + status_buff + ".tres", status_buff, ename, etext, startup=sf2, active=6, recovery=40, no_hitbox=True,
+                  is_special=True, mana_cost=0, summon_unit="grunt", summon_count=n2, self_buff=b2, **TELEGRAPH)
+    look(base, "roar", kind)
+    look(status_buff, "roar", kind)
+    return call, last
+
+
+def bonecaller():
+    d = "res://data/bosses/bonecaller/"
+    w = kit(d, "bonecaller", "bonecaller_spear", "Bonecaller's Spear", "orc_bonecaller",
+            [("Bone Prod", 26, 4, 32, 36, 28, 0, "medium"), ("Skull Sweep", 38, 6, 38, 82, 34, 0, "medium"),
+             ("Spirit Thrust", 54, 8, 50, 48, 44, 0, "heavy")], long=True)
+    bolt = projectile(d + "bone_volley_projectile.tres", speed=300, lifetime=80, radius=30, spawn_distance=60)
+    volley = action(d + "bone_volley.tres", "bone_volley", "Bone Volley",
+                    "Hurls a bone spear down the line, slow to throw and heavy to catch.",
+                    startup=52, active=4, recovery=52, damage=58, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+                    is_special=True, mana_cost=0, projectile=bolt, **TELEGRAPH)
+    wail = action(d + "ghost_wail.tres", "ghost_wail", "Ghost Wail",
+                  "Shrieks with the dead in his throat: a ring around him that staggers whoever it hits.",
+                  startup=60, active=8, recovery=54, damage=60, hitstun=40, blockstun=16, poise="super", hitstop=16,
+                  area_radius=122, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
+                  hit_status=STATUS("dazed"), **TELEGRAPH)
+    call, last = summon_pair(d, "call_the_fallen", "Call the Fallen",
+                             "Chants over a pile of bones: orc grunts rise from the dirt and fight harder.",
+                             "Bloodmoon Rite", "Paints his face in blood: more of the horde and a faster Grasha.",
+                             "bloodmoon_rite", "blunt", 3, 4)
+    profile = ai(d + "ai.tres", spacing=140, light_weight=25, medium_weight=25, heavy_weight=20,
+                 special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    finish("orc_bonecaller", "Grasha the Bonecaller",
+           "A shaman of the horde, hung with skulls and wrapped in purple ghost-light. He keeps his distance with a "
+           "bone spear and throws volleys of bone, and the dead answer when he calls.",
+           d, {"helm": ("bonecaller_helm", "Skull Mask", 0, 7, 6), "gloves": ("bonecaller_gauntlets", "Bone Bracers", 1, 4, 4),
+               "chest": ("bonecaller_harness", "Ghost Harness", 2, 12, 14), "pants": ("bonecaller_greaves", "Bone Greaves", 3, 7, 8)},
+           w, [volley, wail, call], profile, phases, 700, 78, 150)
+    look("bonecaller_light", "halberd_thrust", "pierce")
+    look("bonecaller_medium", "halberd_sweep", "pierce")
+    look("bonecaller_heavy", "spear_lunge", "pierce")
+    look("bone_volley", "throw", "pierce", projectile_shape="spear")
+    look("ghost_wail", "slam", "arcane", area_shape="shockwave")
+
+
+def siegebreaker():
+    d = "res://data/bosses/siegebreaker/"
+    w = kit(d, "siegebreaker", "siege_hammer", "Siege Hammer", "orc_siegebreaker",
+            [("Gate Knock", 28, 4, 34, 40, 28, 0, "medium"), ("Ram Swing", 42, 6, 42, 90, 34, 0, "medium"),
+             ("Wall Crusher", 60, 8, 56, 54, 44, 0, "heavy")])
+    charge = action(d + "ram_charge.tres", "ram_charge", "Ram Charge",
+                    "Lowers his shoulder and charges the length of the room, knocking down whatever is in the way.",
+                    startup=58, active=16, recovery=72, damage=66, hitstun=42, blockstun=16, poise="heavy", hitstop=16,
+                    reach=50, half_width=58, push_distance=90, push_frames=10, is_special=True, mana_cost=0,
+                    move_distance=420, move_start=58, move_frames=16, **TELEGRAPH)
+    breach = action(d + "breaching_slam.tres", "breaching_slam", "Breaching Slam",
+                    "Brings the hammer down like a battering ram: the floor cracks in a wide ring.",
+                    startup=68, active=6, recovery=58, damage=68, hitstun=42, blockstun=16, poise="super", hitstop=16,
+                    area_radius=130, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
+                    hit_status=STATUS("dazed"), **TELEGRAPH)
+    call, last = summon_pair(d, "battle_horn", "Battle Horn",
+                             "Blows the horn of the siege: orc grunts pour in from the gate.",
+                             "Break the Line", "Throws away the shield wall: more of the horde, and Dukar fights faster.",
+                             "break_the_line", "blunt", 3, 4)
+    profile = ai(d + "ai.tres", spacing=64, light_weight=25, medium_weight=30, heavy_weight=25,
+                 special_weight=25, attack_cooldown_min=80, attack_cooldown_max=140)
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    finish("orc_siegebreaker", "Dukar Ironjaw the Siege Breaker",
+           "An orc in steel plate with an iron jaw, who broke the gates of a hundred keeps. His hammer is a ram, "
+           "and he charges with it.",
+           d, {"helm": ("siegebreaker_helm", "Iron Jaw Helm", 0, 9, 9), "gloves": ("siegebreaker_gauntlets", "Ram Gauntlets", 1, 6, 6),
+               "chest": ("siegebreaker_harness", "Siege Harness", 2, 16, 22), "pants": ("siegebreaker_greaves", "Breaker's Greaves", 3, 9, 11)},
+           w, [charge, breach, call], profile, phases, 1000, 68, 175)
+    look("siegebreaker_light", "maul_shove", "blunt")
+    look("siegebreaker_medium", "maul_sweep", "blunt")
+    look("siegebreaker_heavy", "maul_smash", "blunt")
+    look("ram_charge", "dash", "blunt")
+    look("breaching_slam", "slam", "blunt", area_shape="quake")
+
+
+def bog_troll():
+    d = "res://data/bosses/murkgut/"
+    w = kit(d, "murkgut", "murkgut_log", "Murkgut's Log", "troll_bog",
+            [("Log Shove", 30, 4, 34, 38, 28, 0, "medium"), ("Mire Sweep", 42, 6, 42, 88, 34, 0, "medium"),
+             ("Swamp Smash", 60, 8, 56, 52, 44, 0, "heavy")])
+    spit_shot = projectile(d + "bog_spit_projectile.tres", speed=240, lifetime=90, radius=30, spawn_distance=60,
+                           burst_radius=80)
+    spit = action(d + "bog_spit.tres", "bog_spit", "Bog Spit",
+                  "Spits a ball of bog muck: it bursts where the ring shows, and whoever it touches is poisoned.",
+                  startup=52, active=4, recovery=54, damage=58, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+                  is_special=True, mana_cost=0, projectile=spit_shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
+    mire = action(d + "mire_pound.tres", "mire_pound", "Mire Pound",
+                  "Slams both fists into the muck: a wide ring of poisonous mud.",
+                  startup=66, active=6, recovery=56, damage=62, hitstun=40, blockstun=16, poise="super", hitstop=16,
+                  area_radius=130, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
+                  hit_status=STATUS("poisoned"), **TELEGRAPH)
+    call, last = summon_pair(d, "swamp_call", "Swamp Call",
+                             "Bellows over the water: troll grunts wade out of the swamp.",
+                             "Rot Frenzy", "The swamp fever takes him: more trolls, and a faster Murkgut.",
+                             "rot_frenzy", "nature", 3, 4)
+    profile = ai(d + "ai.tres", spacing=72, light_weight=25, medium_weight=30, heavy_weight=20,
+                 special_weight=30, attack_cooldown_min=80, attack_cooldown_max=140)
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    finish("troll_bog", "Murkgut the Bog Troll",
+           "A troll grown fat on the swamp, mossy and dripping, who fights with a rotten log and spits bog muck. "
+           "Everything he touches is poisoned.",
+           d, {"helm": ("murkgut_crown", "Reed Crown", 0, 7, 9), "gloves": ("murkgut_gauntlets", "Mossy Fists", 1, 4, 5),
+               "chest": ("murkgut_slab", "Peat Breastplate", 2, 14, 22), "pants": ("murkgut_greaves", "Mud Greaves", 3, 7, 11)},
+           w, [spit, mire, call], profile, phases, 1000, 70, 180)
+    look("murkgut_light", "maul_shove", "blunt")
+    look("murkgut_medium", "maul_sweep", "blunt")
+    look("murkgut_heavy", "maul_smash", "nature")
+    look("bog_spit", "throw", "nature", projectile_shape="boulder")
+    look("mire_pound", "slam", "nature", area_shape="quake")
+
+
+def frost_troll():
+    d = "res://data/bosses/frostgrim/"
+    w = kit(d, "frostgrim", "frostgrim_maul", "Frostgrim's Maul", "troll_frost",
+            [("Icicle Shove", 30, 4, 34, 38, 28, 0, "medium"), ("Glacier Sweep", 42, 6, 42, 88, 34, 0, "medium"),
+             ("Avalanche Smash", 60, 8, 56, 52, 44, 0, "heavy")])
+    shard_shot = projectile(d + "ice_boulder_projectile.tres", speed=260, lifetime=90, radius=30, spawn_distance=60,
+                            burst_radius=90)
+    shard = action(d + "ice_boulder.tres", "ice_boulder", "Ice Boulder",
+                   "Heaves a block of ice: it shatters where the ring shows, and whoever it touches is chilled.",
+                   startup=54, active=4, recovery=54, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+                   is_special=True, mana_cost=0, projectile=shard_shot, hit_status=STATUS("chilled"), **TELEGRAPH)
+    frost = action(d + "frost_pound.tres", "frost_pound", "Frost Pound",
+                   "Pounds the floor: frost races out in a wide ring and chills everything in it.",
+                   startup=66, active=6, recovery=56, damage=62, hitstun=40, blockstun=16, poise="super", hitstop=16,
+                   area_radius=132, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
+                   hit_status=STATUS("chilled"), **TELEGRAPH)
+    call, last = summon_pair(d, "glacier_call", "Glacier Call",
+                             "Bellows into the cold: troll grunts climb out of the ice.",
+                             "Whiteout", "The blizzard answers him: more trolls, and a faster Frostgrim.",
+                             "whiteout", "ice", 3, 4)
+    profile = ai(d + "ai.tres", spacing=72, light_weight=25, medium_weight=30, heavy_weight=20,
+                 special_weight=30, attack_cooldown_min=80, attack_cooldown_max=140)
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    finish("troll_frost", "Frostgrim the Ice Troll",
+           "A troll of the high caves, blue as a glacier, with a maul of ice. Every step frosts the floor, and the "
+           "cold slows whoever he hits.",
+           d, {"helm": ("frostgrim_crown", "Rime Crown", 0, 8, 10), "gloves": ("frostgrim_gauntlets", "Ice Fists", 1, 5, 6),
+               "chest": ("frostgrim_slab", "Glacier Breastplate", 2, 16, 24), "pants": ("frostgrim_greaves", "Rime Greaves", 3, 8, 12)},
+           w, [shard, frost, call], profile, phases, 1050, 66, 185)
+    look("frostgrim_light", "maul_shove", "blunt")
+    look("frostgrim_medium", "maul_sweep", "ice")
+    look("frostgrim_heavy", "maul_smash", "ice")
+    look("ice_boulder", "throw", "ice", projectile_shape="boulder")
+    look("frost_pound", "slam", "ice", area_shape="quake")
+
+
+def ash_witch():
+    d = "res://data/bosses/vexara/"
+    w = kit(d, "vexara", "vexara_scythe", "Vexara's Scythe", "demon_ashwitch",
+            [("Ash Cut", 26, 4, 32, 36, 28, 0, "medium"), ("Reaping Arc", 38, 6, 38, 84, 34, 0, "medium"),
+             ("Cinder Rend", 54, 8, 50, 50, 44, 0, "heavy")], long=True)
+    bolt = projectile(d + "ash_bolt_projectile.tres", speed=320, lifetime=80, radius=30, spawn_distance=60)
+    ash = action(d + "ash_bolt.tres", "ash_bolt", "Ash Bolt",
+                 "Flicks a bolt of violet fire down the line: slow to start, and whoever it hits burns.",
+                 startup=50, active=4, recovery=50, damage=54, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+                 is_special=True, mana_cost=0, projectile=bolt, hit_status=STATUS("burning"), **TELEGRAPH)
+    ring = action(d + "cinder_ring.tres", "cinder_ring", "Cinder Ring",
+                  "Spins the scythe: a ring of cinders around her after a long wind-up, and whoever it touches burns.",
+                  startup=62, active=8, recovery=54, damage=60, hitstun=40, blockstun=16, poise="super", hitstop=16,
+                  area_radius=120, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
+                  hit_status=STATUS("burning"), **TELEGRAPH)
+    call, last = summon_pair(d, "call_the_cinders", "Call the Cinders",
+                             "Whispers over the ashes: imps crawl out of the embers.",
+                             "Ashen Ascension", "Burns away her robes: more imps, and a faster Vexara.",
+                             "ashen_ascension", "arcane", 3, 3)
+    profile = ai(d + "ai.tres", spacing=120, light_weight=25, medium_weight=25, heavy_weight=20,
+                 special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    finish("demon_ashwitch", "Vexara the Ashen Witch",
+           "A demon sorceress in ash-grey robes and violet fire. She keeps her distance with a scythe and bolts of "
+           "ash-fire, and her imps burn.",
+           d, {"helm": ("vexara_helm", "Ashen Crown", 0, 8, 7), "gloves": ("vexara_gauntlets", "Cinder Gloves", 1, 5, 4),
+               "chest": ("vexara_plate", "Ashen Robes", 2, 14, 16), "pants": ("vexara_greaves", "Ash Greaves", 3, 8, 8)},
+           w, [ash, ring, call], profile, phases, 700, 78, 150)
+    look("vexara_light", "halberd_thrust", "slash")
+    look("vexara_medium", "halberd_sweep", "slash")
+    look("vexara_heavy", "hammer_crush", "fire")
+    look("ash_bolt", "throw", "fire", projectile_shape="flames")
+    look("cinder_ring", "slam", "fire", area_shape="flames")
+
+
+def pit_warden():
+    d = "res://data/bosses/malphas/"
+    w = kit(d, "malphas", "malphas_axe", "Malphas's Executioner", "demon_pitwarden",
+            [("Chain Jab", 28, 4, 32, 38, 28, 0, "medium"), ("Warden's Cleave", 40, 6, 40, 88, 34, 0, "medium"),
+             ("Pit Verdict", 58, 8, 54, 52, 44, 0, "heavy")])
+    lash = action(d + "chain_lash.tres", "chain_lash", "Chain Lash",
+                  "Cracks a burning chain down a long line: slow to start and heavy to catch.",
+                  startup=56, active=14, recovery=58, damage=64, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+                  reach=250, half_width=52, push_distance=40, push_frames=8, is_special=True, mana_cost=0,
+                  hit_status=STATUS("burning"), **TELEGRAPH)
+    slam = action(d + "hellfire_slam.tres", "hellfire_slam", "Hellfire Slam",
+                  "Drives the axe into the floor: a ring of hellfire around him that burns everything it touches.",
+                  startup=66, active=6, recovery=56, damage=64, hitstun=40, blockstun=16, poise="super", hitstop=16,
+                  area_radius=126, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
+                  hit_status=STATUS("burning"), **TELEGRAPH)
+    call, last = summon_pair(d, "wardens_whistle", "Warden's Whistle",
+                             "Whistles for the pit's guard: imps drop from the chains.",
+                             "Unchain the Pit", "Breaks his own shackles: more imps, and a faster Malphas.",
+                             "unchain_the_pit", "fire", 3, 3)
+    profile = ai(d + "ai.tres", spacing=64, light_weight=25, medium_weight=30, heavy_weight=20,
+                 special_weight=30, attack_cooldown_min=70, attack_cooldown_max=130)
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 30, last)]
+    finish("demon_pitwarden", "Malphas the Pit Warden",
+           "The jailer of the pit: crimson plate hung with chains and a headsman's axe. His chain lash reaches "
+           "far, and what it touches burns.",
+           d, {"helm": ("malphas_helm", "Warden's Visor", 0, 9, 8), "gloves": ("malphas_gauntlets", "Chained Gauntlets", 1, 6, 5),
+               "chest": ("malphas_plate", "Crimson Plate", 2, 16, 20), "pants": ("malphas_greaves", "Warden's Greaves", 3, 9, 10)},
+           w, [lash, slam, call], profile, phases, 900, 72, 170)
+    look("malphas_light", "axe_cleave", "slash")
+    look("malphas_medium", "axe_cleave", "slash")
+    look("malphas_heavy", "hammer_crush", "slash")
+    look("chain_lash", "spear_lunge", "fire")
+    look("hellfire_slam", "slam", "fire", area_shape="flames")
+
+
+def ember_drake():
+    d = "res://data/bosses/skarn/"
+    w = kit(d, "skarn", "skarn_axe", "Skarn's Dragonbone Axe", "dragonkin_ember",
+            [("Claw Chop", 28, 4, 32, 38, 28, 0, "medium"), ("Drake Sweep", 40, 6, 40, 90, 34, 0, "medium"),
+             ("Ember Rend", 58, 8, 54, 54, 44, 0, "heavy")])
+    breath = action(d + "ember_breath.tres", "ember_breath", "Ember Breath",
+                    "Draws a deep breath, then burns a long cone in front of him: slow to start, and it burns.",
+                    startup=64, active=20, recovery=60, damage=68, hitstun=40, blockstun=18, poise="super", hitstop=14,
+                    reach=240, half_width=66, push_distance=40, push_frames=8, is_special=True, mana_cost=0,
+                    hit_status=STATUS("burning"), **TELEGRAPH)
+    buffet = action(d + "wing_buffet.tres", "wing_buffet", "Wing Buffet",
+                    "Spreads his wings and beats them down: a wide ring knocks everyone back.",
+                    startup=58, active=8, recovery=52, damage=58, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+                    area_radius=138, push_distance=90, push_frames=10, is_special=True, mana_cost=0,
+                    hit_status=STATUS("dazed"), **TELEGRAPH)
+    call, last = summon_pair(d, "drake_roar", "Drake's Roar",
+                             "Roars so the roost shakes: dragonkin grunts swoop down.",
+                             "Inferno", "The fire inside him bursts out: more dragonkin, and a faster Skarn.",
+                             "inferno", "fire", 3, 4)
+    profile = ai(d + "ai.tres", spacing=80, light_weight=25, medium_weight=25, heavy_weight=20,
+                 special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    finish("dragonkin_ember", "Skarn the Ember Drake",
+           "A young drake with red scales and the hottest fire in the roost. His breath burns in a long cone and "
+           "his wings knock you flat.",
+           d, {"helm": ("skarn_crown", "Ember Crown", 0, 9, 8), "gloves": ("skarn_gauntlets", "Red Gauntlets", 1, 5, 5),
+               "chest": ("skarn_scales", "Ember Scale Mail", 2, 17, 20), "pants": ("skarn_greaves", "Red Greaves", 3, 9, 10)},
+           w, [breath, buffet, call], profile, phases, 850, 74, 170)
+    look("skarn_light", "axe_cleave", "slash")
+    look("skarn_medium", "axe_cleave", "slash")
+    look("skarn_heavy", "hammer_crush", "fire")
+    look("ember_breath", "spear_lunge", "fire")
+    look("wing_buffet", "slam", "slash", area_shape="sweep")
+
+
+def frost_wyrm():
+    d = "res://data/bosses/nyssara/"
+    w = kit(d, "nyssara", "nyssara_glaive", "Nyssara's Frostglaive", "dragonkin_frost",
+            [("Rime Thrust", 28, 4, 32, 36, 28, 0, "medium"), ("Frost Sweep", 40, 6, 40, 88, 34, 0, "medium"),
+             ("Winter's Rend", 58, 8, 54, 52, 44, 0, "heavy")], long=True)
+    breath = action(d + "frost_breath.tres", "frost_breath", "Frost Breath",
+                    "Draws a deep breath, then freezes a long cone in front of her: slow to start, and it chills.",
+                    startup=64, active=20, recovery=60, damage=64, hitstun=38, blockstun=18, poise="super", hitstop=14,
+                    reach=240, half_width=66, push_distance=40, push_frames=8, is_special=True, mana_cost=0,
+                    hit_status=STATUS("chilled"), **TELEGRAPH)
+    shard_shot = projectile(d + "ice_shards_projectile.tres", speed=340, lifetime=70, radius=34, spawn_distance=50)
+    shards = action(d + "ice_shards.tres", "ice_shards", "Ice Shards",
+                    "Beats her wings and throws a spray of ice down the line: it chills whoever it hits.",
+                    startup=50, active=4, recovery=48, damage=44, hitstun=30, blockstun=14, poise="medium", hitstop=12,
+                    is_special=True, mana_cost=0, projectile=shard_shot, hit_status=STATUS("chilled"), **TELEGRAPH)
+    call, last = summon_pair(d, "winter_roar", "Winter's Roar",
+                             "Roars and the air turns to snow: dragonkin grunts drop from the ceiling.",
+                             "Deep Winter", "The roost freezes over: more dragonkin, and a faster Nyssara.",
+                             "deep_winter", "ice", 3, 4)
+    profile = ai(d + "ai.tres", spacing=84, light_weight=25, medium_weight=25, heavy_weight=20,
+                 special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    finish("dragonkin_frost", "Nyssara the Frost Wyrm",
+           "A white-scaled wyrm of the high roost, with a glaive of ice. Her breath freezes, her wings throw "
+           "shards, and the cold slows everything she touches.",
+           d, {"helm": ("nyssara_crown", "Rime Crown", 0, 9, 8), "gloves": ("nyssara_gauntlets", "Frost Gauntlets", 1, 5, 5),
+               "chest": ("nyssara_scales", "Frost Scale Mail", 2, 17, 20), "pants": ("nyssara_greaves", "White Greaves", 3, 9, 10)},
+           w, [breath, shards, call], profile, phases, 850, 72, 170)
+    look("nyssara_light", "halberd_thrust", "ice")
+    look("nyssara_medium", "halberd_sweep", "ice")
+    look("nyssara_heavy", "hammer_crush", "ice")
+    look("frost_breath", "spear_lunge", "ice")
+    look("ice_shards", "throw", "ice", projectile_shape="ice")
+
+
+def insert_after(path, anchor, lines, marker=None):
+    """Adds each of `lines` (one dictionary entry per line) after the `anchor` line of a resource's dictionary,
+    unless that dictionary already has its key."""
     full = os.path.join(ROOT, path)
     with open(full) as f:
         text = f.read()
-    if marker in text:
-        return
     i = text.index(anchor)
     j = text.index("\n", i) + 1
-    with open(full, "w") as f:
-        f.write(text[:j] + lines + text[j:])
+    end = text.index("}", j)
+    section = text[j:end]
+    new = "".join(line + "\n" for line in lines.splitlines() if line.split(":")[0] + ":" not in section)
+    if new:
+        with open(full, "w") as f:
+            f.write(text[:j] + new + text[j:])
 
 
 # How the bosses' weapons rest when the boss stands, and how far the grip is behind the hand.
 REST = {"warchief_greataxe": ("shoulder", 0.2), "mountain_maul": ("shoulder", 0.2), "forgelord_hammer": ("shoulder", 0.2),
-        "wyrm_glaive": ("lean", 0.3)}
+        "wyrm_glaive": ("lean", 0.3),
+        "bonecaller_spear": ("lean", 0.3), "siege_hammer": ("shoulder", 0.2), "murkgut_log": ("shoulder", 0.2),
+        "frostgrim_maul": ("shoulder", 0.2), "vexara_scythe": ("lean", 0.3), "malphas_axe": ("shoulder", 0.2),
+        "skarn_axe": ("shoulder", 0.2), "nyssara_glaive": ("lean", 0.3)}
 
 
 def patch_art_data():
@@ -326,6 +661,8 @@ if __name__ == "__main__":
     mountain_troll()
     forgelord()
     wyrm()
+    for make in (bonecaller, siegebreaker, bog_troll, frost_troll, ash_witch, pit_warden, ember_drake, frost_wyrm):
+        make()
     patch_art_data()
     print("wrote data/bosses/, data/armor/bosses/ and data/units/{orc_warchief,troll_mountain,demon_forgelord,"
           "dragonkin_wyrm}.tres")

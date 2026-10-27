@@ -28,7 +28,8 @@ const UNITS: Array[UnitData] = [null, preload("res://data/units/grunt.tres"),
 	preload("res://data/units/skeleton_bone_king.tres"), preload("res://data/units/skeleton_lich.tres"),
 	preload("res://data/units/skeleton_grave_knight.tres"), preload("res://data/units/lich_thrall.tres"),
 	preload("res://data/units/orc_warchief.tres"), preload("res://data/units/troll_mountain.tres"),
-	preload("res://data/units/demon_forgelord.tres"), preload("res://data/units/dragonkin_wyrm.tres")]
+	preload("res://data/units/demon_forgelord.tres"), preload("res://data/units/dragonkin_wyrm.tres"),
+	preload("res://data/units/orc_bonecaller.tres"), preload("res://data/units/orc_siegebreaker.tres"), preload("res://data/units/troll_bog.tres"), preload("res://data/units/troll_frost.tres"), preload("res://data/units/demon_ashwitch.tres"), preload("res://data/units/demon_pitwarden.tres"), preload("res://data/units/dragonkin_ember.tres"), preload("res://data/units/dragonkin_frost.tres")]
 enum DropMode { OFF, BY_UNIT, MINI_BOSS }
 const DROP_NAMES := ["Off", "By unit", "Mini-boss"]
 ## A mini-boss dummy's drops: coins, each coin's worth, and potions.

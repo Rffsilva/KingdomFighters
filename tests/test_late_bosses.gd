@@ -13,6 +13,14 @@ const BOSSES := {
 	&"troll_mountain": ["res://data/dungeons/themes/troll_caverns.tres", "res://data/races/troll.tres"],
 	&"demon_forgelord": ["res://data/dungeons/themes/ember_forge.tres", "res://data/races/demon.tres"],
 	&"dragonkin_wyrm": ["res://data/dungeons/themes/dragons_roost.tres", "res://data/races/dragonkin.tres"],
+	&"orc_bonecaller": ["res://data/dungeons/themes/warcamp.tres", "res://data/races/orc.tres"],
+	&"orc_siegebreaker": ["res://data/dungeons/themes/warcamp.tres", "res://data/races/orc.tres"],
+	&"troll_bog": ["res://data/dungeons/themes/troll_caverns.tres", "res://data/races/troll.tres"],
+	&"troll_frost": ["res://data/dungeons/themes/troll_caverns.tres", "res://data/races/troll.tres"],
+	&"demon_ashwitch": ["res://data/dungeons/themes/ember_forge.tres", "res://data/races/demon.tres"],
+	&"demon_pitwarden": ["res://data/dungeons/themes/ember_forge.tres", "res://data/races/demon.tres"],
+	&"dragonkin_ember": ["res://data/dungeons/themes/dragons_roost.tres", "res://data/races/dragonkin.tres"],
+	&"dragonkin_frost": ["res://data/dungeons/themes/dragons_roost.tres", "res://data/races/dragonkin.tres"],
 }
 
 var _failures: Array[String] = []
@@ -25,6 +33,7 @@ func _init() -> void:
 	_test_determinism_and_rollback()
 	_test_the_boss_rooms()
 	_test_the_dungeons_cover_level_1_to_30()
+	_test_every_race_has_three_bosses()
 	if _failures.is_empty():
 		print("test_late_bosses: all passed")
 		quit(0)
@@ -156,11 +165,17 @@ func _test_determinism_and_rollback() -> void:
 func _test_the_boss_rooms() -> void:
 	for id in BOSSES:
 		var theme := _theme(id)
-		var map := DungeonGenerator.generate(theme, 4, 7, 1, 20)
+		# The dungeon picks one of the theme's bosses from its seed: find a seed that picks this one.
+		var map: DungeonMap = null
 		var spawn: Dictionary = {}
-		for s in map.spawns:
-			if s.rank == &"boss":
-				spawn = s
+		for seed_value in range(1, 200):
+			map = DungeonGenerator.generate(theme, 4, seed_value, 1, 20)
+			spawn = {}
+			for s in map.spawns:
+				if s.rank == &"boss":
+					spawn = s
+			if not spawn.is_empty() and spawn.unit == id:
+				break
 		_check(not spawn.is_empty() and spawn.unit == id, "%s's boss room holds %s" % [theme.id, id])
 		var config: SimConfig = CONFIG.duplicate()
 		config.walls = map.wall_rects()
@@ -204,3 +219,16 @@ func _test_the_dungeons_cover_level_1_to_30() -> void:
 	for theme in themes:
 		races[theme.race] = true
 	_check(races.size() == 6, "every dungeon has a race of its own")
+
+
+func _test_every_race_has_three_bosses() -> void:
+	var by_theme := {}
+	for id in BOSSES:
+		var path: String = BOSSES[id][0]
+		by_theme[path] = by_theme.get(path, 0) + 1
+	for path in by_theme:
+		_check(by_theme[path] >= 3, "%s has at least 3 boss units" % path)
+		var theme: DungeonTheme = load(path)
+		_check(theme.bosses.size() >= 3, "%s lists at least 3 bosses" % theme.id)
+		for boss_id in theme.bosses:
+			_check(BOSSES.has(boss_id), "%s: boss %s is tested" % [theme.id, boss_id])

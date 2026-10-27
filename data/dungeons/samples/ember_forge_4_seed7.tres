@@ -291,7 +291,7 @@ spawns = Array[Dictionary]([{
 "room": 7,
 "tile": Vector2i(76, 45),
 "trigger": &"enter",
-"unit": &"demon_forgelord"
+"unit": &"demon_ashwitch"
 }])
 features = Array[Dictionary]([{
 "kind": &"spikes",
