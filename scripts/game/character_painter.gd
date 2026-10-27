@@ -25,6 +25,9 @@ const GUARD := Vector3(0.6, 0.15, -0.6)
 const REST := Vector3(0.1, 0.25, -1.0)
 const WIND_BACK := Vector3(-0.4, 0.2, -0.6)
 const EXTENDED := Vector3(1.0, 0.0, 0.05)
+## How far a bow tips toward a vertical aim (1 = follows the arm, 0 = always upright) and how much a vertical reach counts as sideways.
+const BOW_TILT := 0.6
+const BOW_FLATTEN := 1.0
 const BLOCK := Vector3(0.6, -0.15, 0.6)
 const TUCK := Vector3(0.2, 0.3, -0.9)
 const REELING := Vector3(-0.5, 0.4, -0.5)
@@ -1084,7 +1087,9 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		var tex := _texture(path)
 		if tex:
 			# At rest the bow hangs upright in its hand, not across the body.
-			var bow_angle := reach.angle()
+			# The stave stays near upright: aimed at or away from the camera it must not lie across the body.
+			var side := -1.0 if reach.x < 0.0 else 1.0
+			var bow_angle := atan2(reach.y * BOW_TILT, side * maxf(absf(reach.x), absf(reach.y) * BOW_FLATTEN))
 			if arm.rest_w > 0.0:
 				bow_angle = lerp_angle(bow_angle, 0.0 if reach.x >= 0.0 else PI, arm.rest_w)
 			canvas.draw_set_transform(origin + reach, bow_angle, Vector2(rig.art_scale, rig.art_scale))
