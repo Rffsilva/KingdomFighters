@@ -15,7 +15,6 @@ spirit = 120
 script = ExtResource("1_script")
 id = &"sunward_seal"
 damage = 10
-weight = 1
 requirement = 30
 tier = 2
 display_name = "Sunward Seal"

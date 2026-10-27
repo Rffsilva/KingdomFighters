@@ -16,7 +16,6 @@ dexterity = 30
 script = ExtResource("1_script")
 id = &"moonring_chakram"
 damage = 15
-weight = 4
 requirement = 10
 display_name = "Moonring Chakram"
 scaling = SubResource("StatScaling_1")

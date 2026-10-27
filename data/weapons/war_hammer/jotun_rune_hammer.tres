@@ -16,7 +16,6 @@ strength = 197
 script = ExtResource("1_script")
 id = &"jotun_rune_hammer"
 damage = 8
-weight = 6
 requirement = 90
 tier = 4
 family = &"war_hammer"

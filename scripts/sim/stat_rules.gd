@@ -8,9 +8,9 @@ extends Resource
 @export_group("Diminishing returns")
 ## Points up to each threshold are worth the matching percent; points past
 ## the last threshold are worth the last percent (decided 2026-10-14:
-## 120% to 20, 100% to 60, 75% to 80, 50% after).
-@export var thresholds: Array[int] = [20, 60, 80]
-@export var percents: Array[int] = [120, 100, 75, 50]
+## 100% to 60, 75% to 80, 50% after; the 120% start to 20 went 2026-10-27).
+@export var thresholds: Array[int] = [60, 80]
+@export var percents: Array[int] = [100, 75, 50]
 
 @export_group("Levels")
 ## The highest level a fighter can reach (decided 2026-10-16). Levels past
@@ -21,9 +21,13 @@ extends Resource
 @export var stat_points_per_level := 6
 ## What each level past level 1 adds on top of the fighter's base numbers.
 @export var health_per_level := 22
-## Health regenerated a second, in percent of max Health: the same for every
-## fighter that regenerates (decided 2026-10-27), no stat or gear changes it.
-@export var health_regen_percent := 1
+## Seconds a fighter that regenerates takes to heal from empty to full Health,
+## the same for everyone (decided 2026-10-27): no stat or gear changes it.
+@export var health_regen_seconds := 60
+## The same for Mana and Stamina: seconds to refill from empty, so Stamina
+## comes back in 15 seconds, Mana in 30 and Health in a minute.
+@export var mana_regen_seconds := 30
+@export var stamina_regen_seconds := 15
 @export var mana_per_level := 1
 @export var stamina_per_level := 1
 @export var carry_capacity_per_level := 1
@@ -91,14 +95,12 @@ extends Resource
 ## attack percent and scaling, in thousandths of a damage point per
 ## effective point (200 = +0.2 damage per point).
 @export var melee_bonus_milli_per_point := 125
-## Poise damage (×1000) per effective point of Strength.
-@export var poise_damage_milli_per_point := 200
+## Max Stamina per effective point of Strength (Endurance's job until 2026-10-27).
+@export var stamina_per_point := 3
 
 @export_group("Intelligence")
 ## Max Mana per effective point.
 @export var mana_per_point := 4
-## Mana regeneration per effective point, in thousandths of Mana per second.
-@export var mana_regen_milli_per_point := 200
 
 @export_group("Precision")
 ## Stamina cost reduction per effective point, in tenths of a percent, and
@@ -123,12 +125,6 @@ extends Resource
 ## in tenths of a percent.
 @export var action_speed_per_point := 4
 @export var move_speed_per_point := 4
-
-@export_group("Endurance")
-@export var stamina_per_point := 3
-## Stamina regeneration per effective point, in thousandths of Stamina per
-## second.
-@export var stamina_regen_milli_per_point := 300
 
 @export_group("Carry Weight")
 @export var carry_capacity_per_point := 1
@@ -191,10 +187,10 @@ func max_health(s: FighterStats) -> int:
 	return (s.max_health + health_per_level * levels_past_first(s) + s.armor_health(self)) * s.health_percent() / 100
 
 
-## Health regenerated a second, in thousandths: always health_regen_percent of
-## max Health, whatever the stats and the gear.
+## Health regenerated a second, in thousandths: max Health over
+## health_regen_seconds, whatever the stats and the gear.
 func health_regen_milli_per_second(s: FighterStats) -> int:
-	return max_health(s) * health_regen_percent * 10
+	return max_health(s) * 1000 / health_regen_seconds
 
 
 ## Soldiers have no Mana.
@@ -205,17 +201,15 @@ func max_mana(s: FighterStats) -> int:
 
 
 func max_stamina(s: FighterStats) -> int:
-	return (s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.endurance) * stamina_per_point / 1000) * s.endurance_percent() / 100
+	return (s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.strength) * stamina_per_point / 1000) * s.stamina_percent() / 100
 
 
 func mana_regen_milli_per_second(s: FighterStats) -> int:
-	if not s.has_mana():
-		return 0
-	return (s.mana_regen_per_second * 1000 + eff(s.intelligence) * mana_regen_milli_per_point / 1000) * s.mana_percent() / 100
+	return max_mana(s) * 1000 / mana_regen_seconds
 
 
 func stamina_regen_milli_per_second(s: FighterStats) -> int:
-	return (s.stamina_regen_per_second * 1000 + eff(s.endurance) * stamina_regen_milli_per_point / 1000) * s.endurance_percent() / 100
+	return max_stamina(s) * 1000 / stamina_regen_seconds
 
 
 func carry_capacity(s: FighterStats) -> int:
@@ -278,11 +272,6 @@ func off_hand_effect(w: WeaponData, s: FighterStats) -> int:
 		WeaponData.OffHand.BUCKLER:
 			return mini(buckler_speed_cap, points * buckler_speed_per_point / 1000)
 	return 0
-
-
-## Poise damage Strength adds to every hit (before the bar, no poise defense).
-func poise_damage_bonus(s: FighterStats) -> int:
-	return eff(s.strength) * poise_damage_milli_per_point / 1000
 
 
 ## Stamina cost cut by Precision, in tenths of a percent.

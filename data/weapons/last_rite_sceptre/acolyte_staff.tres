@@ -16,7 +16,6 @@ spirit = 69
 script = ExtResource("1_script")
 id = &"acolyte_staff"
 damage = 20
-weight = 5
 requirement = 6
 tier = 1
 family = &"last_rite_sceptre"

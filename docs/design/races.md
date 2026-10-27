@@ -12,7 +12,7 @@ A race is **8 multipliers on a human** of the same level, stats and gear, in per
 |---|---|
 | **Health** | the amount of Health |
 | **Mana** | the amount of Mana and its regeneration |
-| **Endurance** | the amount of Stamina and its regeneration |
+| **Stamina** (called Endurance until 2026-10-27) | the amount of Stamina and its regeneration |
 | **Spirit** | the Super gauge's capacity and how fast it fills |
 | **Damage** | all damage dealt (attacks, Skills, projectiles) |
 | **Speed** | movement speed and action speed, on top of Dexterity |
@@ -33,7 +33,7 @@ Each race has one **passive**, a unique ability that is flavor and sits **outsid
 
 ## Goblins
 
-Faster, smaller and frailer than humans, with more Mana: **Health 90%, Mana 130%, Endurance 100%, Spirit 80%, Damage 90%, Speed 120%, Size 80%, Carry Weight 100%** (**Proposed** numbers, net -20 points, in budget).
+Faster, smaller and frailer than humans, with more Mana: **Health 90%, Mana 130%, Stamina 100%, Spirit 80%, Damage 90%, Speed 120%, Size 80%, Carry Weight 100%** (**Proposed** numbers, net -20 points, in budget).
 
 ### The goblin look
 
@@ -45,7 +45,7 @@ Goblins are drawn on the humans' body, arms and legs (so every armor and weapon 
 
 ## Skeletons
 
-The second enemy race after the goblins (chosen by the user 2026-10-25). Brittle, with little Mana or Spirit, but they never tire, hit hard and carry a lot: **Health 70%, Mana 60%, Endurance 140%, Spirit 60%, Damage 115%, Speed 100%, Size 100%, Carry Weight 130%** (**Proposed** numbers, net -35 points, in budget). Their cons are real for a soldier only in Health (a Grunt has no Mana or Spirit), so the passive does the rest of the work.
+The second enemy race after the goblins (chosen by the user 2026-10-25). Brittle, with little Mana or Spirit, but they never tire, hit hard and carry a lot: **Health 70%, Mana 60%, Stamina 140%, Spirit 60%, Damage 115%, Speed 100%, Size 100%, Carry Weight 130%** (**Proposed** numbers, net -35 points, in budget). Their cons are real for a soldier only in Health (a Grunt has no Mana or Spirit), so the passive does the rest of the work.
 
 **Passive: Rattling Bones** (outside the budget). A defeated skeleton **falls in a pile of bones** (`FighterState.bones_ticks`, `RaceData.revive_ticks` = 300, 5 seconds) and **gets up after 5 seconds** with half its Health (`revive_health_percent` 50, a full Barrier and Stamina), **unless the bones are hit first**:
 

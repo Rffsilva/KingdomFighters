@@ -17,7 +17,6 @@ precision = 99
 script = ExtResource("1_script")
 id = &"wraith_kris"
 damage = 22
-weight = 1
 requirement = 45
 tier = 4
 family = &"rimeblood_kris"

@@ -213,10 +213,10 @@ func test_ranger_preset_build() -> void:
 	_check(RANGER.display_name == "Ranger" and RANGER.level == 30, "the Ranger is level 30")
 	_check(RANGER.stat_points_spent() == 180, "180 stat points spent (got %d)" % RANGER.stat_points_spent())
 	for v in [RANGER.strength, RANGER.intelligence, RANGER.precision, RANGER.spirit, RANGER.dexterity,
-			RANGER.endurance, RANGER.carry_weight]:
+			RANGER.carry_weight]:
 		_check(v % 3 == 0, "stats go in steps of 3")
-	_check(RANGER.precision > RANGER.dexterity and RANGER.dexterity > RANGER.endurance
-		and RANGER.endurance > 0, "Precision first, then Dexterity, then some Endurance")
+	_check(RANGER.precision > RANGER.dexterity and RANGER.dexterity > RANGER.strength
+		and RANGER.strength > 0, "Precision first, then Dexterity, then some Strength (its Stamina)")
 	_check(RANGER.weapon == KNIVES and RANGER.off_hand == BUCKLER,
 		"the Throwing Knives in the main hand and the Wasp Buckler in the off hand")
 	_check(RANGER.equip_weight() <= r.carry_capacity(RANGER), "carries its gear (%d / %d)"
@@ -286,7 +286,7 @@ func test_ranger_wears_the_duelist_set() -> void:
 
 func test_knives_stats_and_moves() -> void:
 	_check(KNIVES.types() == [ActionData.WeaponClass.RANGED], "Ranged only")
-	_check(KNIVES.damage == 15 and KNIVES.weight == 3 and not KNIVES.two_handed, "15 damage, weight 3, one-handed")
+	_check(KNIVES.damage == 15 and not KNIVES.two_handed, "15 damage, weight 3, one-handed")
 	_check(KNIVES.scaling.precision == 100 and KNIVES.scaling.dexterity == 30, "Prec 100, Dex 30")
 	var attacks: Array[ActionData] = [KNIVES.light_attack, KNIVES.medium_attack, KNIVES.heavy_attack]
 	var ranges: Array[int] = [90, 135, 180]
@@ -402,7 +402,7 @@ func test_buckler_is_a_precision_off_hand() -> void:
 
 func test_galewing_recurve_is_a_bow() -> void:
 	_check(RECURVE.types() == [ActionData.WeaponClass.RANGED] and RECURVE.two_handed, "two-handed, Ranged")
-	_check(RECURVE.damage == 14 and RECURVE.weight == 3, "base damage 14, weight 3")
+	_check(RECURVE.damage == 14, "base damage 14, weight 3")
 	_check(RECURVE.scaling.precision == 100 and RECURVE.scaling.dexterity == 30, "Prec 100, Dex 30")
 	_check(RECURVE.light_attack == HUNTING_BOW.light_attack and RECURVE.medium_attack == HUNTING_BOW.medium_attack
 		and RECURVE.heavy_attack == HUNTING_BOW.heavy_attack and RECURVE.defense == HUNTING_BOW.defense,

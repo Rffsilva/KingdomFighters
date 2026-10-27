@@ -17,7 +17,6 @@ dexterity = 30
 script = ExtResource("1_script")
 id = &"kestrel_knives"
 damage = 15
-weight = 3
 requirement = 30
 tier = 2
 display_name = "Kestrel Throwing Knives"

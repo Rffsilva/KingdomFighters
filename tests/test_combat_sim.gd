@@ -296,7 +296,7 @@ func _init() -> void:
 		test_diminishing_returns,
 		test_levels_raise_resources,
 		test_levels_stop_at_max_level,
-		test_intelligence_and_endurance_raise_resources,
+		test_intelligence_and_strength_raise_resources,
 		test_strength_bonus_is_melee_only,
 		test_precision_cuts_stamina_and_extends_dodge_iframes,
 		test_spirit_raises_the_super_gauge,
@@ -312,7 +312,7 @@ func _init() -> void:
 		test_dealing_damage_reduces_staggered_damage,
 		test_glancing_blows_skip_what_the_barrier_soaks,
 		test_armor_health,
-		test_health_regeneration_is_one_percent_of_max_health,
+		test_health_regeneration_refills_in_a_minute,
 		test_presets_are_level_30_builds,
 		test_presets_learned_skills_work,
 		test_body_skills_need_no_weapon_or_stats,
@@ -1066,8 +1066,8 @@ func test_ai_follows_stamina_rules() -> void:
 		p.heavy_weight = 0)
 	var brigand := sim.fighters[1]
 	brigand.stamina_milli = (BRIGAND.weapon.light_attack.stamina_cost - 1) * 1000
-	brigand.stats.stamina_regen_per_second = 0
-	_run(sim, 60)
+	# Stamina refills in 15 seconds, so it is back within 9 ticks.
+	_run(sim, 5)
 	_check(brigand.action_serial == 0, "the AI can't attack without the Stamina")
 
 
@@ -1426,8 +1426,8 @@ func test_leather_set_stats() -> void:
 	_check(slots == [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS],
 		"one piece per slot, in the right slots")
 	_check(BRIGAND.total_defense() == 10, "set defense 10")
-	# Equip weight counts the armor (11) and the weapons (the Club).
-	_check(BRIGAND.equip_weight() == 11 + BRIGAND.weapon.weight, "equip weight: armor 11 + the Club")
+	# Equip weight counts the armor (11); weapons weigh nothing.
+	_check(BRIGAND.equip_weight() == 11, "equip weight: armor 11")
 
 
 func test_brigand_chief_iron_helm_stats() -> void:
@@ -1448,7 +1448,7 @@ func test_iron_helm_reduces_damage() -> void:
 	dummy.stats.chest = LEATHER_CHEST
 	dummy.stats.pants = preload("res://data/armor/leather/pants.tres")
 	_check(dummy.stats.total_defense() == 14, "total defense 14")
-	_check(dummy.stats.equip_weight() == 17 + dummy.stats.weapon.weight, "armor weight 17, plus the weapon")
+	_check(dummy.stats.equip_weight() == 17, "armor weight 17, the weapon weighs nothing")
 	var a := FISTS.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	var taken := dummy.stats.max_health * 1000 - dummy.health_milli
@@ -1573,7 +1573,7 @@ func test_special_buttons_start_specials_and_cost_mana() -> void:
 		_run(sim, 1, {0: [_input(_promote(sim, pair[0])), null]})
 		_check(player.action == special, "%s starts %s" % [pair[0], special.display_name])
 		# One tick of Mana regen comes back on the same tick.
-		var regen := player.stats.mana_regen_per_second * 1000 / CombatSim.TICKS_PER_SECOND
+		var regen: int = _rules().mana_regen_milli_per_second(player.stats) / CombatSim.TICKS_PER_SECOND
 		_check(player.stats.max_mana * 1000 - player.mana_milli == special.mana_cost * 1000 - regen,
 			"%s costs %d Mana" % [special.display_name, special.mana_cost])
 
@@ -1598,7 +1598,7 @@ func test_weapon_hits_restore_mana_special_hits_dont() -> void:
 	var p2 := sim2.fighters[0]
 	_run(sim2, 60, {0: [_input(_promote(sim2, "y")), null]})
 	_check(sim2.fighters[1].health() < sim2.fighters[1].stats.max_health, "the dragon punch hit")
-	_check(p2.mana_milli <= (p2.stats.max_mana - DRAGON_PUNCH.mana_cost) * 1000 + 60 * 3 * 1000 / 60,
+	_check(p2.mana_milli <= (p2.stats.max_mana - DRAGON_PUNCH.mana_cost) * 1000 + 60 * 4 * 1000 / 60,
 		"a special hit restores no Mana beyond regen")
 
 
@@ -1836,7 +1836,7 @@ func test_ground_slam_costs_mana_only() -> void:
 	var player := sim.fighters[0]
 	_run(sim, 1, {0: [_input("x"), null]})
 	_check(player.action == GROUND_SLAM, "x starts the ground slam")
-	var mana_regen := player.stats.mana_regen_per_second * 1000 / CombatSim.TICKS_PER_SECOND
+	var mana_regen: int = _rules().mana_regen_milli_per_second(player.stats) / CombatSim.TICKS_PER_SECOND
 	_check(player.stats.max_mana * 1000 - player.mana_milli == GROUND_SLAM.mana_cost * 1000 - mana_regen,
 		"costs %d Mana" % GROUND_SLAM.mana_cost)
 	_check(player.stats.max_stamina * 1000 - player.stamina_milli == 0, "costs no Stamina")
@@ -3314,12 +3314,12 @@ func _scaled(damage: int, bonus: int) -> int:
 
 
 func test_strength_scales_melee_damage() -> void:
-	# Fists: Strength 100. 50 Strength counts as 54 (diminishing returns): +54%.
+	# Fists: Strength 100. 50 Strength counts as 50 (diminishing returns start at 60): +50%.
 	# The flat melee bonus joins the base damage, at the light's percent.
 	var light := FISTS.light_attack
-	var flat := 54 * _rules().melee_bonus_milli_per_point * light.damage_percent / 100
+	var flat := 50 * _rules().melee_bonus_milli_per_point * light.damage_percent / 100
 	for entry in [[{}, _scaled(_dmg(light), 0)],
-			[{"strength": 50}, (_dmg(light) * 1000 + flat) * 15400 / 10000],
+			[{"strength": 50}, (_dmg(light) * 1000 + flat) * 15000 / 10000],
 			[{"intelligence": 50}, _scaled(_dmg(light), 0)]]:
 		var sim := _class_sim(null, null, 20, [], entry[0])
 		_run(sim, light.startup + 1, {0: [_input("light"), null]})
@@ -3330,7 +3330,7 @@ func test_strength_scales_melee_damage() -> void:
 func test_class_skill_scales_with_its_weapon() -> void:
 	# Staff: Magic scaling Intelligence 100, Precision 20, +20% for being
 	# two-handed. The Fireball is a projectile, so Strength adds nothing.
-	for entry in [[{"intelligence": 50}, 6480], [{"precision": 50}, 1296], [{"strength": 50}, 0]]:
+	for entry in [[{"intelligence": 50}, 6000], [{"precision": 50}, 1200], [{"strength": 50}, 0]]:
 		var sim := _class_sim(STAFF, null, 100, [FIREBALL], entry[0])
 		_run(sim, 60, {0: [_input("x"), null]})
 		_check(_damage_taken_milli(sim) == _scaled(_dmg(FIREBALL), entry[1]),
@@ -3348,22 +3348,22 @@ func test_neutral_skill_uses_its_own_scaling() -> void:
 	scaled.own_scaling.precision = 100
 	var sim := _class_sim(STAFF, null, 40, [scaled], {"precision": 50})
 	_run(sim, DASH.total_frames(), {0: [_input("x"), null]})
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(DASH), 5400), "with its own Precision scaling: +54%")
+	_check(_damage_taken_milli(sim) == _scaled(_dmg(DASH), 5000), "with its own Precision scaling: +50%")
 
 
 func test_one_scaling_for_every_type() -> void:
 	# Sacred Mace: Melee and Holy, one scaling (Strength 50 + Spirit 50). Its
-	# attacks and its Holy Skills get the same Power: +27% at Spirit 50.
+	# attacks and its Holy Skills get the same Power: +25% at Spirit 50.
 	_check(MACE.has_type(ActionData.WeaponClass.MELEE) and MACE.has_type(ActionData.WeaponClass.HOLY),
 		"the Mace is Melee and Holy")
 	var light := MACE.light_attack
 	var sim := _class_sim(MACE, null, 20, [], {"spirit": 50})
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(light), 2700), "Mace light with Spirit 50: Power +27%")
+	_check(_damage_taken_milli(sim) == _scaled(_dmg(light), 2500), "Mace light with Spirit 50: Power +25%")
 	var pillar := _class_sim(MACE, null, 0, [HOLY_PILLAR], {"spirit": 50})
 	pillar.fighters[1].pos = Vector2i(100, 0) * CombatSim.UNITS_PER_PX
 	_run(pillar, HOLY_PILLAR.startup + HOLY_PILLAR.projectile.lifetime + 1, {0: [_input("x"), null]})
-	_check(_damage_taken_milli(pillar) == _scaled(_dmg(HOLY_PILLAR), 2700), "Holy Pillar with Spirit 50: +27%")
+	_check(_damage_taken_milli(pillar) == _scaled(_dmg(HOLY_PILLAR), 2500), "Holy Pillar with Spirit 50: +25%")
 
 
 
@@ -3383,9 +3383,9 @@ func test_two_handed_weapons_get_more_scaling() -> void:
 	var one := _class_sim(one_handed, null, 100, [FIREBALL], stats)
 	for sim in [two, one]:
 		_run(sim, 60, {0: [_input("x"), null]})
-	_check(_damage_taken_milli(one) == _scaled(_dmg(FIREBALL), 5400), "one-handed: +54%")
-	_check(_damage_taken_milli(two) == _scaled(_dmg(FIREBALL), 5400 * _rules().two_handed_scaling_percent / 100),
-		"two-handed: +20% on the scaling (+64.8%)")
+	_check(_damage_taken_milli(one) == _scaled(_dmg(FIREBALL), 5000), "one-handed: +50%")
+	_check(_damage_taken_milli(two) == _scaled(_dmg(FIREBALL), 5000 * _rules().two_handed_scaling_percent / 100),
+		"two-handed: +20% on the scaling (+60%)")
 
 
 func test_weapon_attacks_deal_a_percent_of_the_weapon_damage() -> void:
@@ -3455,7 +3455,7 @@ func test_projectile_keeps_the_scaling_it_was_fired_with() -> void:
 	_check(sim.projectiles.size() == 1, "the Fireball is in flight")
 	sim.fighters[0].stats.intelligence = 0
 	_run(sim, 60)
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(FIREBALL), 6480), "it hits with the Intelligence it was fired with")
+	_check(_damage_taken_milli(sim) == _scaled(_dmg(FIREBALL), 6000), "it hits with the Intelligence it was fired with")
 
 
 func test_staff_full_gatling_ends_in_a_bolt() -> void:
@@ -3892,7 +3892,7 @@ func _stat_sim(stats: Dictionary, gap := 20) -> CombatSim:
 
 func test_diminishing_returns() -> void:
 	var r := _rules()
-	for pair in [[0, 0], [10, 12000], [20, 24000], [50, 54000], [60, 64000], [80, 79000], [100, 89000]]:
+	for pair in [[0, 0], [10, 10000], [20, 20000], [50, 50000], [60, 60000], [80, 75000], [100, 85000]]:
 		_check(r.effective_milli(pair[0]) == pair[1], "%d points count as %d (got %d)" % [pair[0], pair[1] / 1000,
 			r.effective_milli(pair[0])])
 
@@ -3919,17 +3919,15 @@ func test_levels_stop_at_max_level() -> void:
 		"levels past the max count as the max")
 
 
-func test_intelligence_and_endurance_raise_resources() -> void:
-	var f := _stat_sim({"intelligence": 50, "endurance": 50}).fighters[0]
-	# 50 points count as 54 (diminishing returns).
+func test_intelligence_and_strength_raise_resources() -> void:
+	var f := _stat_sim({"intelligence": 50, "strength": 50}).fighters[0]
+	# 50 points count as 50 (diminishing returns start at 60).
 	var r := _rules()
-	_check(f.max_mana() == PLAYER.max_mana + 54 * r.mana_per_point
-		and f.max_stamina() == PLAYER.max_stamina + 54 * r.stamina_per_point,
-		"Mana per Intelligence, Stamina per Endurance (after diminishing returns)")
-	_check(r.mana_regen_milli_per_second(f.stats) == PLAYER.mana_regen_per_second * 1000
-		+ 54 * r.mana_regen_milli_per_point, "Mana per second per Intelligence")
-	_check(r.stamina_regen_milli_per_second(f.stats) == PLAYER.stamina_regen_per_second * 1000
-		+ 54 * r.stamina_regen_milli_per_point, "Stamina per second per Endurance")
+	_check(f.max_mana() == PLAYER.max_mana + 50 * r.mana_per_point
+		and f.max_stamina() == PLAYER.max_stamina + 50 * r.stamina_per_point,
+		"Mana per Intelligence, Stamina per Strength")
+	_check(r.mana_regen_milli_per_second(f.stats) == f.max_mana() * 1000 / r.mana_regen_seconds, "Mana refills in 30 seconds")
+	_check(r.stamina_regen_milli_per_second(f.stats) == f.max_stamina() * 1000 / r.stamina_regen_seconds, "Stamina refills in 15 seconds")
 
 
 func test_strength_bonus_is_melee_only() -> void:
@@ -3946,7 +3944,7 @@ func test_strength_bonus_is_melee_only() -> void:
 	var melee := _class_sim(WAR_HAMMER, null, 20, [], {"strength": 50})
 	var f := melee.fighters[0]
 	_run(melee, hammer.startup + 1, {0: [_input("light"), null]})
-	var base: int = WAR_HAMMER.attack_damage(hammer) * 1000 + 54 * _rules().melee_bonus_milli_per_point * hammer.damage_percent / 100
+	var base: int = WAR_HAMMER.attack_damage(hammer) * 1000 + 50 * _rules().melee_bonus_milli_per_point * hammer.damage_percent / 100
 	_check(_damage_taken_milli(melee) == base * (10000 + melee.power(f)) / 10000,
 		"the hammer swing: Strength's flat bonus, at the light's percent")
 
@@ -3955,15 +3953,15 @@ func test_precision_cuts_stamina_and_extends_dodge_iframes() -> void:
 	var sim := _stat_sim({"precision": 50}, 300)
 	var f := sim.fighters[0]
 	var light := FISTS.light_attack
-	# 54 effective points: -0.8% Stamina cost each (-43.2%).
-	_check(sim.stamina_cost_milli(f, light) == light.stamina_cost * 1000 * 568 / 1000, "-43.2%% Stamina cost")
+	# 50 effective points: -0.8% Stamina cost each (-40%).
+	_check(sim.stamina_cost_milli(f, light) == light.stamina_cost * 1000 * 600 / 1000, "-40%% Stamina cost")
 	var capped := _stat_sim({"precision": 80}).fighters[0]
 	_check(_rules().stamina_cost_cut(capped.stats) == 500, "capped at -50%%")
 	var dodge := PLAYER.dodge
 	_check(_rules().dodge_extra_iframes(f.stats) == 6 and _rules().dodge_extra_iframes(PLAYER) == 0,
 		"+1 i-frame per 6 points, up to 6")
-	_check(_rules().dodge_extra_iframes(_stat_sim({"precision": 15}).fighters[0].stats) == 3,
-		"15 Precision (worth 18): +3 i-frames")
+	_check(_rules().dodge_extra_iframes(_stat_sim({"precision": 18}).fighters[0].stats) == 3,
+		"18 Precision: +3 i-frames")
 	_run(sim, 1, {0: [_input("dodge"), null]})
 	_run(sim, dodge.active + 4)
 	_check(f.action == dodge and f.phase() == FighterState.Phase.RECOVERY and f.is_invulnerable(),
@@ -3976,19 +3974,19 @@ func test_precision_cuts_stamina_and_extends_dodge_iframes() -> void:
 func test_spirit_raises_the_super_gauge() -> void:
 	var sim := _stat_sim({"spirit": 20})
 	var f := sim.fighters[0]
-	# 20 points count as 24: +96 gauge points.
-	_check(sim.super_max_milli(f) == 396 * 1000, "20 Spirit holds about 4 bars")
+	# 20 points count as 20: +80 gauge points.
+	_check(sim.super_max_milli(f) == 380 * 1000, "20 Spirit holds about 4 bars")
 	_check(sim.super_max_milli(sim.fighters[1]) == 300 * 1000, "no Spirit: 3 bars")
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	var base := _gauge_for(_dmg(light), CONFIG.super_gain_milli_per_damage)
-	_check(f.super_milli == base * 172 / 100, "+72%% gauge gain (%d)" % f.super_milli)
+	_check(f.super_milli == base * 160 / 100, "+60%% gauge gain (%d)" % f.super_milli)
 
 
 func test_dexterity_speeds_up_moves_and_movement() -> void:
 	var slow := _stat_sim({}, 300)
 	var fast := _stat_sim({"dexterity": 50}, 300)
-	_check(fast.move_speed_of(fast.fighters[0]) == PLAYER.move_speed * 1216 / 1000, "+21.6%% movement")
+	_check(fast.move_speed_of(fast.fighters[0]) == PLAYER.move_speed * 1200 / 1000, "+20%% movement")
 	var heavy := FISTS.heavy_attack
 	_run(slow, heavy.total_frames() - 2, {0: [_input("heavy"), null]})
 	_run(fast, heavy.total_frames() - 2, {0: [_input("heavy"), null]})
@@ -4192,20 +4190,20 @@ func test_armor_health() -> void:
 	_check(dummy.stats.health_regen_milli() == 0, "armor adds no regeneration")
 
 
-## Health regenerates 1% of max Health a second for everyone who regenerates,
-## whatever the stats and the armor (decided 2026-10-27).
-func test_health_regeneration_is_one_percent_of_max_health() -> void:
+## Health refills in 60 seconds for everyone who regenerates, whatever the stats
+## and the armor (decided 2026-10-27).
+func test_health_regeneration_refills_in_a_minute() -> void:
 	var r := _rules()
 	var sim := _stat_sim({"health_regen": true, "level": 10}, 20)
 	var f := sim.fighters[0]
-	_check(f.stats.health_regen_milli(r) == f.max_health() * 10, "1%% of max Health a second (%d)" % f.stats.health_regen_milli(r))
+	_check(f.stats.health_regen_milli(r) == f.max_health() * 1000 / 60, "max Health over 60 seconds (%d)" % f.stats.health_regen_milli(r))
 	f.stats.chest = PILGRIM_WRAPS
-	_check(f.stats.health_regen_milli(r) == f.max_health() * 10, "still 1% with armor that adds Health")
+	_check(f.stats.health_regen_milli(r) == f.max_health() * 1000 / 60, "the same with armor that adds Health")
 	f.health_milli = f.max_health() * 1000 / 2
 	var before := f.health_milli
 	_run(sim, CombatSim.TICKS_PER_SECOND)
-	_check(f.health_milli - before == f.max_health() * 10 / CombatSim.TICKS_PER_SECOND * CombatSim.TICKS_PER_SECOND,
-		"a second heals 1%% of max Health (%d)" % (f.health_milli - before))
+	_check(f.health_milli - before == f.max_health() * 1000 / 60 / CombatSim.TICKS_PER_SECOND * CombatSim.TICKS_PER_SECOND,
+		"a second heals a sixtieth of max Health (%d)" % (f.health_milli - before))
 	f.stats.health_regen = false
 	_check(f.stats.health_regen_milli(r) == 0, "a fighter that doesn't regenerate gets none")
 

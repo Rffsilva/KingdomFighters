@@ -17,7 +17,6 @@ precision = 88
 script = ExtResource("1_script")
 id = &"myrmidon_halberd"
 damage = 19
-weight = 10
 requirement = 30
 tier = 3
 family = &"colosseum_halberd"

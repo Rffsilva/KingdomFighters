@@ -75,7 +75,7 @@ Skills sit on the top buttons (bumpers and triggers). Keyboard and touch layouts
 - The higher the bar's maximum, the more hits it takes. Hits below the flinch point don't interrupt the action.
 - **Players have a static poise bar** (the same for everyone), so in PvP Combos and Uniques stagger each other. Nothing gives players poise defense, to keep PvP balanced. Bosses and mobs get theirs from their unit data. **Bosses have poise** (they did not flinch at all except from Ultimates before).
 - Attacks have **poise damage**: Combo low, Unique more, Skills most (**Proposed**; numbers when built, a balance pass only if Ricardo asks).
-- **Strength**: adds **flat damage to attacks, before scaling**, and **poise damage** to your hits. It no longer adds flat melee damage in the old way; it fuels the Barbarian: more damage means more Mana and more SG while the fight goes on.
+- **Strength**: adds **flat damage to attacks, before scaling**, and (since 2026-10-27) **max Stamina**; the poise damage it added went when Endurance was removed. It no longer adds flat melee damage in the old way; it fuels the Barbarian: more damage means more Mana and more SG while the fight goes on.
 - **Delayed damage** (Precision's armor defense, formerly Glancing Blows): a share of hit damage is taken over time instead, as the old "Staggered damage". It has nothing to do with poise; it was renamed so "Staggered" doesn't clash with the poise flinch.
 - The buff effect "poise" and the monster poise ranks (light, medium, heavy, super, ultimate) are replaced by bar values when built.
 

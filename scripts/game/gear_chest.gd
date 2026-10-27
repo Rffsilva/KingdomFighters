@@ -535,9 +535,8 @@ func _damage_text(_k: int, w: WeaponData) -> String:
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
-	return "%s%s\n%s%s%s, weight %d" % [w.display_name, gem_suffix(w), Screen._tier_text(w.tier, w.requirement_text()), w.types_text(),
-		", two-handed: takes both hands" if w.two_handed else ", off hand: gives the block" if w.is_off_hand() else "",
-		w.weight]
+	return "%s%s\n%s%s%s" % [w.display_name, gem_suffix(w), Screen._tier_text(w.tier, w.requirement_text()), w.types_text(),
+		", two-handed: takes both hands" if w.two_handed else ", off hand: gives the block" if w.is_off_hand() else ""]
 
 
 static func _armor_text(piece: ArmorData) -> String:

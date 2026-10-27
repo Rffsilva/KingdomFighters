@@ -16,7 +16,6 @@ strength = 151
 script = ExtResource("1_script")
 id = &"clawband_maul"
 damage = 9
-weight = 14
 requirement = 60
 tier = 3
 family = &"greatmaul"

@@ -15,7 +15,6 @@ spirit = 148
 script = ExtResource("1_script")
 id = &"hierophant_seal"
 damage = 10
-weight = 1
 requirement = 60
 tier = 3
 family = &"sunward_seal"

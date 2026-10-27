@@ -16,7 +16,6 @@ dexterity = 30
 script = ExtResource("1_script")
 id = &"ironleaf_shuriken"
 damage = 15
-weight = 2
 requirement = 10
 display_name = "Ironleaf Shuriken"
 scaling = SubResource("StatScaling_1")

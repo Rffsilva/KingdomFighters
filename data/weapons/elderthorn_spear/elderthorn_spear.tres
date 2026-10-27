@@ -17,7 +17,6 @@ intelligence = 60
 script = ExtResource("1_script")
 id = &"elderthorn_spear"
 damage = 15
-weight = 6
 requirement = 15
 tier = 2
 display_name = "Elderthorn Spear"

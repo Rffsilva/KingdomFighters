@@ -8,9 +8,9 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
 intro = "Hits push the opponent away, which cuts combos short. A wall stops the push, so a cornered opponent stays in reach: that's where the biggest combos land."
-instruction = "The dummy stands by a wall. Hit it 3 times in one combo while it's pinned there."
+instruction = "The dummy stands by a wall. Hit it twice in one combo while it's pinned there."
 goal = 1
-min_combo = 3
+min_combo = 2
 near_wall = true
 demo = Array[String](["10 light", "20 light", "36 light"])
 
@@ -20,7 +20,7 @@ title = "Walls"
 chapter = "Combos"
 level = 1
 player = ExtResource("3")
-player_pos = Vector2i(395, 0)
+player_pos = Vector2i(430, 0)
 opponent = ExtResource("4")
-opponent_pos = Vector2i(470, 0)
+opponent_pos = Vector2i(505, 0)
 steps = Array[ExtResource("2")]([SubResource("step_1")])

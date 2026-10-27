@@ -15,7 +15,6 @@ strength = 100
 script = ExtResource("1_script")
 id = &"orc_waraxe"
 damage = 14
-weight = 6
 requirement = 0
 display_name = "Orc Waraxe"
 scaling = SubResource("StatScaling_1")

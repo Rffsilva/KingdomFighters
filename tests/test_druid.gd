@@ -175,8 +175,8 @@ func test_druid_preset_is_a_level_30_strength_intelligence_build() -> void:
 	_check(CATALOG.presets.has(DRUID), "the Druid is in the Presets tab")
 	_check(DRUID.display_name == "Druid" and DRUID.level == 30, "a level 30 Druid")
 	_check(DRUID.stat_points_spent() == 180, "180 stat points (got %d)" % DRUID.stat_points_spent())
-	_check(DRUID.strength == 63 and DRUID.intelligence == 63 and DRUID.endurance == 36 and DRUID.dexterity == 18,
-		"Strength and Intelligence 63, Endurance 36, Dexterity 18")
+	_check(DRUID.strength == 99 and DRUID.intelligence == 63 and DRUID.dexterity == 18,
+		"Strength 99 (63 and the Stamina), Intelligence 63, Dexterity 18")
 	_check(DRUID.weapon == ELDERTHORN and DRUID.off_hand == null, "set 1: the Elderthorn Spear")
 	_check(DRUID.helm == CROWN and DRUID.gloves == GLOVES and DRUID.chest == HAUBERK and DRUID.pants == LEGGINGS,
 		"wears the Barkhide set")
@@ -211,7 +211,7 @@ func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
 		var family: WeaponData = entry[1]
 		_check(w.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC],
 			"%s is Melee and Magic" % w.display_name)
-		_check(w.damage == entry[2] and w.weight == entry[3] and w.two_handed == entry[4],
+		_check(w.damage == entry[2] and w.two_handed == entry[4],
 			"%s: base damage %d, weight %d" % [w.display_name, entry[2], entry[3]])
 		for sc in [w.scaling]:
 			_check(sc.strength == 60 and sc.intelligence == 60 and sc.precision == 0 and sc.spirit == 0,

@@ -17,7 +17,6 @@ spirit = 60
 script = ExtResource("1_script")
 id = &"litany_scroll"
 damage = 11
-weight = 1
 requirement = 15
 tier = 2
 display_name = "Litany Scroll"

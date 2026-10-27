@@ -111,7 +111,7 @@ func _test_screen() -> void:
 	screen._start_respend(0)
 	var confirm: Button = screen._body.find_children("*", "Button", true, false).filter(func(b: Button): return b.text == "Confirm points")[0]
 	_check(confirm.disabled, "Confirm waits until every point is spent")
-	var want := [0, 0, 0, 0, 0, 0, 0]
+	var want := [0, 0, 0, 0, 0, 0]
 	while screen._points_left() > 0:
 		screen._change(3, 1, true)
 		want[3] += 1

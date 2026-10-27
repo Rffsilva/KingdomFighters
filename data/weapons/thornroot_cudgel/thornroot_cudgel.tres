@@ -17,7 +17,6 @@ intelligence = 60
 script = ExtResource("1_script")
 id = &"thornroot_cudgel"
 damage = 15
-weight = 5
 requirement = 15
 tier = 2
 display_name = "Thornroot Cudgel"

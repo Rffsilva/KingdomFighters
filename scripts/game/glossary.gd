@@ -135,24 +135,23 @@ static func _purposes() -> String:
 
 static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 	var bars_per_point := _milli(r.super_capacity_milli_per_point * 1000 / (c.super_bar_size * 1000))
-	return _section("Stats", h) + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Intelligence, Precision, Spirit), each with its own weapons and armor, and three [b]secondary stats[/b] (Dexterity, Endurance, Carry Weight) that help every build.
-[b]Diminishing returns[/b]: points are worth %d%% each up to %d, %d%% up to %d, %d%% up to %d and %d%% after. So 20 points count as %s and 60 as %s. Every number below counts these effective points, which makes spreading points worthwhile.
-[b]Strength[/b]: +%s damage per point on the melee hits of Melee weapons (added to the weapon's base damage, see Damage). Powers Strength weapons.
-[b]Intelligence[/b]: +%d max Mana and +%s Mana per second per point. Powers Intelligence weapons.
+	return _section("Stats", h) + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Intelligence, Precision, Spirit), each with its own weapons and armor, and two [b]secondary stats[/b] (Dexterity, Carry Weight) that help every build.
+[b]Diminishing returns[/b]: points are worth %d%% each up to %d, %d%% up to %d and %d%% after. So 60 points count as %s and 80 as %s. Every number below counts these effective points, which makes spreading points worthwhile.
+[b]Strength[/b]: +%s damage per point on the melee hits of Melee weapons (added to the weapon's base damage, see Damage), and +%d max Stamina per point. Powers Strength weapons.
+[b]Intelligence[/b]: +%d max Mana per point. Powers Intelligence weapons.
 [b]Precision[/b]: Stamina costs %s%% cheaper per point (up to %d%%), and one extra dodge invulnerability frame per %d points (up to %d). Powers Precision weapons.
 [b]Spirit[/b]: the Super gauge fills %d%% faster per point and holds %s more gauge points per point (%s of a bar), so it can go past %d bars. Powers Spirit weapons.
 [b]Dexterity[/b]: attacks and Specials %s%% faster per point, and you walk %s%% faster per point. Only startup and recovery frames get shorter: active frames, and so hits and cancel windows, stay the same. Supers, Ultimates, parries and blocks aren't sped up.
-[b]Endurance[/b]: +%d max Stamina and +%s Stamina per second per point.
-[b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor and weapons (both sets) you can wear; heavier armor protects more. You start with %d, plus %d per level.""" % [
-		r.percents[0], r.thresholds[0], r.percents[1], r.thresholds[1], r.percents[2], r.thresholds[2], r.percents[3],
-		_milli(r.effective_milli(20)), _milli(r.effective_milli(60)),
-		_milli(r.melee_bonus_milli_per_point),
-		r.mana_per_point, _milli(r.mana_regen_milli_per_point),
+[b]Regeneration[/b]: no stat changes it. Stamina refills from empty in {stamina} seconds, Mana in {mana} and Health in {health}, for everyone.
+[b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor you can wear (weapons weigh nothing); heavier armor protects more, and it's your main way to stay alive. You start with %d, plus %d per level.""".replace("{stamina}", str(r.stamina_regen_seconds)).replace("{mana}", str(r.mana_regen_seconds)).replace("{health}", str(r.health_regen_seconds)) % [
+		r.percents[0], r.thresholds[0], r.percents[1], r.thresholds[1], r.percents[2],
+		_milli(r.effective_milli(60)), _milli(r.effective_milli(80)),
+		_milli(r.melee_bonus_milli_per_point), r.stamina_per_point,
+		r.mana_per_point,
 		_num(r.stamina_cost_cut_per_point / 10.0, 1), r.stamina_cost_cut_cap / 10,
 		r.points_per_dodge_iframe, r.dodge_iframes_cap,
 		r.super_gain_percent_per_point, _milli(r.super_capacity_milli_per_point), bars_per_point, c.super_bars,
 		_num(r.action_speed_per_point / 10.0, 1), _num(r.move_speed_per_point / 10.0, 1),
-		r.stamina_per_point, _milli(r.stamina_regen_milli_per_point),
 		r.carry_capacity_per_point, r.base_carry_capacity, r.carry_capacity_per_level]
 
 
@@ -203,8 +202,8 @@ static func _defenses(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Delayed damage[/b] (Duelist armor): a share of the Health damage from each hit is put off as [b]Delayed damage[/b], shown at the end of the Health bar. Every %s s you take %d%% of it (at least %d) as damage, Barrier first (it doesn't hold back its refill), and every hit you land takes %d%% of its damage off it. It only works on Health: what the Barrier soaks from a hit is never staggered.
 [b]Max Health[/b] (Vestments): more max Health, the defense that grows with the fight's length and your Health bar.
 [b]Hybrid armor[/b] (Brigandine, Templar Mail, Barkhide, Shadowweave, Runecloth, Pilgrim Wraps) needs both of its stats and gives both of their defenses, about half of each.
-[b]Health regeneration[/b]: every fighter heals {regen}%% of their max Health a second, even mid-fight, whatever their stats and armor. Good against small hits, weak against bursts.
-[b]Blocked or parried hits[/b] deal no damage at all.""".replace("{regen}", str(r.health_regen_percent)) % [
+[b]Health regeneration[/b]: every fighter refills Health from empty in {regen} seconds, even mid-fight, whatever their stats and armor. Good against small hits, weak against bursts.
+[b]Blocked or parried hits[/b] deal no damage at all.""".replace("{regen}", str(r.health_regen_seconds)) % [
 		c.defense_scale, c.defense_scale, EXAMPLE_DEFENSE, cut,
 		_num(r.barrier_delay_ticks / 60.0, 1), _num(r.barrier_refill_ticks / 60.0, 1),
 		_num(r.stagger_interval_ticks / 60.0, 1), r.stagger_tick_percent, r.stagger_min_tick_damage,
@@ -301,11 +300,11 @@ static func _gems(h: Color) -> String:
 ## Races, their passives and the soldier unit types, written from
 ## data/races/ and data/units/.
 static func _races(h: Color) -> String:
-	var text := _section("Races and unit types", h) + "A [b]race[/b] is a body type, written as percents of a human (humans are 100% in everything): Health, Mana, Endurance, Spirit, Damage, Speed, Size and Carry Weight. Size also scales how far attacks reach. Each race may have one [b]passive[/b]. Fighters you make are human; the monsters of the dungeons are other races.\n"
+	var text := _section("Races and unit types", h) + "A [b]race[/b] is a body type, written as percents of a human (humans are 100% in everything): Health, Mana, Stamina, Spirit, Damage, Speed, Size and Carry Weight. Size also scales how far attacks reach. Each race may have one [b]passive[/b]. Fighters you make are human; the monsters of the dungeons are other races.\n"
 	for race in _races_in_order():
 		text += "\n[b]%s[/b]: %s" % [race.display_name, race.description]
 		var differs := PackedStringArray()
-		for pair in [["Health", race.health_percent], ["Mana", race.mana_percent], ["Endurance", race.endurance_percent],
+		for pair in [["Health", race.health_percent], ["Mana", race.mana_percent], ["Stamina", race.stamina_percent],
 				["Spirit", race.spirit_percent], ["Damage", race.damage_percent], ["Speed", race.speed_percent],
 				["Size", race.size_percent], ["Carry Weight", race.carry_weight_percent]]:
 			if pair[1] != 100:

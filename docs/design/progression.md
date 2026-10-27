@@ -11,7 +11,6 @@
 | **Precision** | Combat | Dodge i-frames (capped), Stamina cost reduction |
 | **Spirit** | Combat | Super gauge gain and capacity |
 | **Dexterity** | Secondary | Speed of attacks and Specials, movement speed |
-| **Endurance** | Secondary | Max Stamina, Stamina regeneration |
 | **Carry Weight** | Secondary | Carry capacity (equip weight) |
 
 - Stats drive weapon and Skill scaling (see [weapons.md](soft-classes/weapons.md)) and the odds of each option appearing in offers (see [skills.md](skills.md)). Every stat has diminishing returns.

@@ -8,19 +8,18 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 
 ## The stats
 - **4 combat stats**: **Strength, Intelligence, Precision, Spirit**. Each has a weapon family, a damage type, a resource influence and an archetype. **None of them gives a defense**: defenses come from **armor** (see [defenses.md](defenses.md)).
-- **Secondary stats** (decided 2026-10-14): **Dexterity**, **Carry Weight** and **Endurance**. They give no damage type or archetype. Each helps **every build equally**.
+- **Secondary stats** (decided 2026-10-14): **Dexterity** and **Carry Weight**. They give no damage type or archetype. Each helps **every build equally**. **Endurance was removed 2026-10-27** (Ricardo): non-damage stats have to stay real alternatives to damage, so Dexterity stays its own stat, and Stamina, which high attack builds need (Strength and Precision), now comes from Strength.
 - **Every stat starts at 0.** A fresh family member (level 1) is a blank shell.
 - **No restriction** on where points go. The game is designed around the identities below, but any mix is allowed.
 
 | Stat | Kind | Influences | Scales |
 |---|---|---|---|
-| **Strength** | Combat | **Flat bonus to melee damage** | Blunt damage, Strength weapons and Skills |
-| **Intelligence** | Combat | Max Mana, Mana regeneration | Arcane damage, Intelligence weapons and Skills |
+| **Strength** | Combat | **Flat bonus to melee damage**, max Stamina | Blunt damage, Strength weapons and Skills |
+| **Intelligence** | Combat | Max Mana | Arcane damage, Intelligence weapons and Skills |
 | **Precision** | Combat | Dodge i-frames, **Stamina** cost reduction | Pierce damage, Precision weapons and Skills |
 | **Spirit** | Combat | Super gauge generation and capacity | Holy damage, Spirit weapons and Skills |
 | **Dexterity** | Secondary | Speed of attacks and Specials, movement speed | Nothing directly (**Proposed**) |
 | **Carry Weight** | Secondary | Carry capacity (how heavy the armor and weapons you can wear) | Nothing |
-| **Endurance** | Secondary | Max Stamina, Stamina regeneration | Nothing |
 
 ## Build choices (the intent)
 - **Diminishing returns** make spreading points a good strategy: past each threshold a stat point is worth less.
@@ -33,12 +32,11 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 
 | Points | Value per point |
 |---|---|
-| 1 to 20 | **120%** |
-| 21 to 60 | **100%** |
+| 1 to 60 | **100%** (the 120% start to 20 went 2026-10-27) |
 | 61 to 80 | **75%** |
 | 81 and up | **50%** |
 
-- So 20 points give the effect of 24, 60 give 64, and 80 give 79.
+- So 60 points give the effect of 60, and 80 give 75.
 - It applies to everything a stat does (scaling, flat bonuses, resources, i-frames, gauge, carry capacity). Built that way.
 - **The thresholds and percentages are flexible**: they are variables to tune in balancing.
 
@@ -46,13 +44,13 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 **Identity**: the best melee damage dealer. Big weapons, brutish. (The user's note: with Endurance taking Stamina, Strength may feel less unique; to revisit later.)
 - **Flat melee damage** (decided; 2026-10-14: **added to the weapon's base damage** before the attack's percent and scaling, see [weapons.md](weapons.md#damage-and-scaling-decided-and-built-2026-10-14)): every **melee** hit gets a flat bonus on top of its weapon or Skill scaling, so Strength users deal the most melee damage. **Proposed**: +0.125 damage per point (+11 at 100 Strength, which counts as 89), on the weapon's base before the attack's percent and scaling (was +0.15 added after them). Built: it goes only on Melee weapons (decided 2026-10-16): the melee hits (a melee hitbox or an area) of their attacks and of Melee Skills they power. Other weapons, Ranged Skills, Neutral Skills, projectiles and spells get none.
 - **Melee or ranged** (decided): every attack (weapon attacks, Specials, Supers, Ultimates, projectiles) is tagged **melee** or **ranged**. Only melee hits get Strength's bonus, whatever the weapon (a staff's melee swing gets it too).
-- **No Stamina** (decided 2026-10-14): max Stamina moved to **Endurance**.
+- **Stamina** (decided 2026-10-27): max Stamina is Strength's, +3 per point (it was Endurance's from 2026-10-14). Strength's poise damage went (Endurance's removal replaced it).
 - **No carry weight** (decided): that's the Carry Weight stat now.
 
 ## Intelligence: the Wizard
 **Identity**: the primordial Special user. Plays from afar.
 - **Mana**: raises max Mana. **Proposed** (built): +4 max Mana per point (the Wizard preset: 400 Mana).
-- **Mana regeneration**: raises passive Mana regeneration (base 3 per second in the prototype). **Proposed** (built): +0.2 Mana per second per point (the Wizard preset: 16.6 per second).
+- **Mana regeneration** is no longer a stat effect (2026-10-27): Mana refills from empty in 30 seconds, whatever the stats.
 
 ## Precision: the Ranger
 **Identity**: the active play style. Risky, relies on dodge immunity. Cheaper Stamina makes it feel more active than the others.
@@ -72,11 +70,10 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 ## Carry Weight (secondary)
 - Its own stat again (decided). Raises **carry capacity** (equip weight): heavier armor gives much more defense (see [defenses.md](defenses.md)), and heavy weapons need capacity too.
 - Today carry capacity only limits what can be equipped, with no other penalty (see [equipment-and-loot.md](../equipment-and-loot.md)).
-- **Proposed** (built): base capacity 20 at level 1, +1 per level past 1, +1 per Carry Weight point. Equip weight counts the armor and the weapons in all 4 hand slots (both weapon sets). The sim counts and shows it but doesn't penalize going over yet.
+- **Proposed** (built): base capacity 20 at level 1, +1 per level past 1, +1 per Carry Weight point. Equip weight counts the armor only (weapons lost their weight 2026-10-27). The sim counts and shows it but doesn't penalize going over yet.
 
-## Endurance (secondary)
-- Decided 2026-10-14. Raises **max Stamina** and **Stamina regeneration**. Every build spends Stamina on attacks, dodges, parries and blocks, so it helps everyone equally.
-- **Proposed** (built): +3 max Stamina and +0.3 Stamina per second per point (before diminishing returns).
+## Regeneration (decided 2026-10-27)
+- No stat or armor changes it. A fighter that regenerates refills Stamina from empty in **15 seconds**, Mana in **30** and Health in **60** (`StatRules.stamina_regen_seconds`, `mana_regen_seconds`, `health_regen_seconds`), so regeneration grows with the maximum. Ricardo: "we can alter this later".
 
 ## Levels and stat points
 - **Max level 30** (was 60 until 2026-10-16), each level gives **6 stat points**, level 1 included (decided 2026-10-25, was 5 from level 2: 145 at 30; the archetype spends level 1's), so a level 30 fighter has **180 points**. **Proposed** (built): each level past 1 also gives +22 Health, +1 Mana, +1 Stamina and +1 carry capacity (see [progression.md](../progression.md)).
@@ -91,7 +88,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 - **Precision → critical hit chance** is not in the diagram. **Proposed**: removed (open question).
 
 ## Open questions
-1. **Strength's uniqueness**: with Stamina on Endurance, does Strength need something more than the flat melee bonus?
+1. **Strength's uniqueness**: Stamina is back on Strength (2026-10-27) next to the flat melee bonus.
 2. **Precision and critical hits**: drop critical hits, or keep them on Precision on top of i-frames and Stamina reduction?
 3. **Carry weight penalties**: today there are none (you can carry it or you can't). Should being near the limit slow the dodge (souls-like equip load)?
 4. **Dexterity**: should it scale any weapon's damage (e.g. bows, knives), or stay purely speed?

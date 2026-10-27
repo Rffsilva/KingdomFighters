@@ -19,7 +19,6 @@ display_name = "Brigand"
 max_health = 120
 max_stamina = 100
 health_regen = false
-stamina_regen_per_second = 25
 move_speed = 120
 body_radius = 25
 rank = 0

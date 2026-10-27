@@ -19,7 +19,7 @@ func _init() -> void:
 		test_a_full_bar_flinches_and_empties,
 		test_a_heavy_fills_a_normal_bar_at_once,
 		test_the_bar_drains_after_a_wait,
-		test_strength_adds_poise_damage,
+		test_strength_adds_no_poise_damage,
 		test_players_have_a_static_bar,
 		test_bosses_and_ranks_have_bigger_bars,
 		test_a_poise_buff_grows_the_bar,
@@ -103,12 +103,12 @@ func test_the_bar_drains_after_a_wait() -> void:
 	_check(dummy.poise_milli == maxi(0, 60000 - CONFIG.poise_drain_per_second * 1000), "then it drains a second's worth (%d)" % dummy.poise_milli)
 
 
-func test_strength_adds_poise_damage() -> void:
+func test_strength_adds_no_poise_damage() -> void:
 	var weak := _sim(0)
 	var strong := _sim(60)
 	var light := ActionData.Poise.LIGHT
-	_check(strong.poise_damage_milli(strong.fighters[0], light) > weak.poise_damage_milli(weak.fighters[0], light),
-		"a Strength build hits harder on the bar")
+	_check(strong.poise_damage_milli(strong.fighters[0], light) == weak.poise_damage_milli(weak.fighters[0], light),
+		"a Strength build hits the bar like anyone (since 2026-10-27)")
 
 
 func test_players_have_a_static_bar() -> void:

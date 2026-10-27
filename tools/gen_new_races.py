@@ -20,9 +20,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RACES = {
     "orc": dict(
         name="Orc",
-        description="Big, tough and hot-blooded: more Health, Endurance and Carry Weight than a human, and a heavier "
+        description="Big, tough and hot-blooded: more Health, Stamina and Carry Weight than a human, and a heavier "
                     "build, but slower, with little Mana or Spirit. Hurt badly, they fight harder.",
-        stats=dict(health=115, mana=60, endurance=110, spirit=70, damage=105, speed=90, size=110, carry_weight=130),
+        stats=dict(health=115, mana=60, stamina=110, spirit=70, damage=105, speed=90, size=110, carry_weight=130),
         passive=("Bloodrage", "Under half Health, an orc deals 25% more damage."),
         numbers=dict(rage_damage_percent=125, rage_below_health_percent=50),
         weapons=[
@@ -35,7 +35,7 @@ RACES = {
         name="Troll",
         description="Huge and hard to kill: far more Health, Size and Carry Weight than a human, but slow, with little "
                     "Mana or Spirit. Their wounds close on their own.",
-        stats=dict(health=140, mana=50, endurance=100, spirit=60, damage=100, speed=80, size=140, carry_weight=150),
+        stats=dict(health=140, mana=50, stamina=100, spirit=60, damage=100, speed=80, size=140, carry_weight=150),
         passive=("Regeneration", "A troll regains 1% of its Health every second."),
         numbers=dict(regen_percent_per_second=1),
         weapons=[
@@ -46,9 +46,9 @@ RACES = {
     ),
     "demon": dict(
         name="Demon",
-        description="Fire in a frail body: lots of Mana, Spirit and Damage, but little Health, Endurance and Carry Weight, "
+        description="Fire in a frail body: lots of Mana, Spirit and Damage, but little Health, Stamina and Carry Weight, "
                     "and a little slower. Whoever they hit begins to burn.",
-        stats=dict(health=70, mana=150, endurance=80, spirit=130, damage=120, speed=90, size=100, carry_weight=60),
+        stats=dict(health=70, mana=150, stamina=80, spirit=130, damage=120, speed=90, size=100, carry_weight=60),
         passive=("Searing Touch", "Their hits set whoever they hit on fire, unless an attack has a status of its own "
                                   "or the target already has one."),
         numbers=dict(touch_status="burning"),
@@ -60,9 +60,9 @@ RACES = {
     ),
     "dragonkin": dict(
         name="Dragonkin",
-        description="Scaled and heavy: more Health, Damage and Size than a human, but slow, with little Mana or Endurance. "
+        description="Scaled and heavy: more Health, Damage and Size than a human, but slow, with little Mana or Stamina. "
                     "Their scales turn a tenth of every hit.",
-        stats=dict(health=130, mana=60, endurance=80, spirit=100, damage=118, speed=80, size=125, carry_weight=100),
+        stats=dict(health=130, mana=60, stamina=80, spirit=100, damage=118, speed=80, size=125, carry_weight=100),
         passive=("Dragon Scales", "A dragonkin takes 10% less damage from every hit."),
         numbers=dict(damage_taken_percent=90),
         weapons=[

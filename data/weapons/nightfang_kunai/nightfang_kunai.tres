@@ -16,7 +16,6 @@ dexterity = 30
 script = ExtResource("1_script")
 id = &"nightfang_kunai"
 damage = 15
-weight = 3
 requirement = 10
 display_name = "Nightfang Kunai"
 scaling = SubResource("StatScaling_1")

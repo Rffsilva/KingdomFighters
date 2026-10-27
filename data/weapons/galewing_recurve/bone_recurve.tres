@@ -17,7 +17,6 @@ dexterity = 41
 script = ExtResource("1_script")
 id = &"bone_recurve"
 damage = 13
-weight = 3
 requirement = 60
 tier = 3
 family = &"galewing_recurve"

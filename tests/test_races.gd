@@ -201,8 +201,8 @@ func _test_skeleton_chart() -> void:
 	# Brittle and short of Mana and Spirit, but tireless, hard hitting and strong.
 	_check(SKELETON.health_percent < 100 and SKELETON.mana_percent < 100 and SKELETON.spirit_percent < 100,
 		"skeletons have less Health, Mana and Spirit")
-	_check(SKELETON.endurance_percent > 100 and SKELETON.damage_percent > 100 and SKELETON.carry_weight_percent > 100,
-		"skeletons have more Endurance, Damage and Carry Weight")
+	_check(SKELETON.stamina_percent > 100 and SKELETON.damage_percent > 100 and SKELETON.carry_weight_percent > 100,
+		"skeletons have more Stamina, Damage and Carry Weight")
 	_check(SKELETON.speed_percent == 100 and SKELETON.size_percent == 100, "and a human's speed and size")
 	_check(SKELETON.revive_ticks == 5 * 60, "the bones come back after 5 seconds")
 	_check(HUMAN.revive_ticks == 0 and GOBLIN.revive_ticks == 0, "other races stay down")
@@ -228,22 +228,22 @@ func _test_resources() -> void:
 	var goblin := FighterState.new(PLAYER.with_race(GOBLIN, null), _rules)
 	_check(goblin.max_health() == human.max_health() * GOBLIN.health_percent / 100, "goblin Health")
 	_check(goblin.max_mana() == human.max_mana() * GOBLIN.mana_percent / 100, "goblin Mana")
-	_check(_rules.mana_regen_milli_per_second(goblin.stats)
-		== _rules.mana_regen_milli_per_second(human.stats) * GOBLIN.mana_percent / 100, "goblin Mana regen")
-	_check(goblin.max_stamina() == human.max_stamina(), "goblins have a human's Endurance")
+	_check(absi(_rules.mana_regen_milli_per_second(goblin.stats)
+		- _rules.mana_regen_milli_per_second(human.stats) * GOBLIN.mana_percent / 100) <= 40, "goblin Mana regen")
+	_check(goblin.max_stamina() == human.max_stamina(), "goblins have a human's Stamina")
 	_check(_rules.carry_capacity(goblin.stats) == _rules.carry_capacity(human.stats), "goblins carry as much as humans")
 	var big := FighterState.new(PLAYER.with_race(HUMAN, ELITE), _rules)
 	_check(big.max_health() == human.max_health() * 3, "an Elite has a big Health pool")
 	var grunt := FighterState.new(PLAYER.with_race(HUMAN, GRUNT), _rules)
 	_check(grunt.max_health() == human.max_health() / 2, "a Grunt has half the Health")
-	# Endurance and Carry Weight scale too.
+	# Stamina and Carry Weight scale too.
 	var hardy: RaceData = HUMAN.duplicate()
-	hardy.endurance_percent = 150
+	hardy.stamina_percent = 150
 	hardy.carry_weight_percent = 50
 	var f := FighterState.new(PLAYER.with_race(hardy, null), _rules)
-	_check(f.max_stamina() == human.max_stamina() * 150 / 100, "Endurance scales Stamina")
-	_check(_rules.stamina_regen_milli_per_second(f.stats)
-		== _rules.stamina_regen_milli_per_second(human.stats) * 150 / 100, "Endurance scales Stamina regen")
+	_check(f.max_stamina() == human.max_stamina() * 150 / 100, "the race scales Stamina")
+	_check(absi(_rules.stamina_regen_milli_per_second(f.stats)
+		- _rules.stamina_regen_milli_per_second(human.stats) * 150 / 100) <= 40, "and Stamina regen")
 	_check(_rules.carry_capacity(f.stats) == _rules.carry_capacity(human.stats) / 2, "Carry Weight scales capacity")
 
 

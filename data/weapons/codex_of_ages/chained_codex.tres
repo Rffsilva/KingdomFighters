@@ -17,7 +17,6 @@ spirit = 78
 script = ExtResource("1_script")
 id = &"chained_codex"
 damage = 13
-weight = 2
 requirement = 30
 tier = 3
 family = &"codex_of_ages"

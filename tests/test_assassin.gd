@@ -233,7 +233,7 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	_check(p.intelligence >= 50 and p.precision >= 45 and p.dexterity >= 30,
 		"Intelligence and Precision first, real Dexterity")
-	for stat in [p.strength, p.intelligence, p.precision, p.spirit, p.dexterity, p.endurance, p.carry_weight]:
+	for stat in [p.strength, p.intelligence, p.precision, p.spirit, p.dexterity, p.carry_weight]:
 		_check(stat % 3 == 0, "stats in steps of 3")
 	_check(p.weapon == SPELLBLADE and p.off_hand == null, "set 1: the Gloamfrost Spellblade")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
@@ -283,7 +283,7 @@ func test_assassin_preset_is_in_the_catalog() -> void:
 
 func test_ritual_dagger_stats() -> void:
 	_check(KRIS.types() == [ActionData.WeaponClass.RANGED, ActionData.WeaponClass.MAGIC], "Ranged and Magic")
-	_check(KRIS.damage == 22 and KRIS.weight == 1 and not KRIS.two_handed and not KRIS.is_shield,
+	_check(KRIS.damage == 22 and not KRIS.two_handed and not KRIS.is_shield,
 		"base damage 22, weight 1, one-handed")
 	for sc in [KRIS.scaling]:
 		_check(sc.intelligence == 60 and sc.precision == 60 and sc.strength == 0, "Int 60, Prec 60")
@@ -311,7 +311,7 @@ func test_ritual_dagger_is_the_fastest_weapon() -> void:
 
 func test_spellblade_stats() -> void:
 	_check(SPELLBLADE.types() == [ActionData.WeaponClass.RANGED, ActionData.WeaponClass.MAGIC], "Ranged and Magic")
-	_check(SPELLBLADE.damage == 10 and SPELLBLADE.weight == 7 and SPELLBLADE.two_handed,
+	_check(SPELLBLADE.damage == 10 and SPELLBLADE.two_handed,
 		"base damage 10, weight 7, two-handed")
 	for sc in [SPELLBLADE.scaling]:
 		_check(sc.intelligence == 60 and sc.precision == 60, "Int 60, Prec 60")

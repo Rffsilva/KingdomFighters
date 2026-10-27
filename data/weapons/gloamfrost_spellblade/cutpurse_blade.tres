@@ -17,7 +17,6 @@ precision = 34
 script = ExtResource("1_script")
 id = &"cutpurse_blade"
 damage = 10
-weight = 7
 requirement = 3
 tier = 1
 family = &"gloamfrost_spellblade"

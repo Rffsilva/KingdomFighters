@@ -17,7 +17,6 @@ precision = 29
 script = ExtResource("1_script")
 id = &"sunspire_staff"
 damage = 17
-weight = 4
 requirement = 90
 tier = 4
 family = &"staff"

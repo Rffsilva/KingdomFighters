@@ -23,10 +23,10 @@
 script = ExtResource("1_script")
 id = &"dragonkin"
 display_name = "Dragonkin"
-description = "Scaled and heavy: more Health, Damage and Size than a human, but slow, with little Mana or Endurance. Their scales turn a tenth of every hit."
+description = "Scaled and heavy: more Health, Damage and Size than a human, but slow, with little Mana or Stamina. Their scales turn a tenth of every hit."
 health_percent = 130
 mana_percent = 60
-endurance_percent = 80
+stamina_percent = 80
 spirit_percent = 100
 damage_percent = 118
 speed_percent = 80

@@ -10,7 +10,7 @@ extends RefCounted
 ## weapon in the other hand of the set (null for none, and for a two-handed
 ## weapon). "Add" is a flat increase, "Increase" a percentage.
 
-const STAT_NAMES := {&"strength": "Strength", &"dexterity": "Dexterity", &"endurance": "Endurance",
+const STAT_NAMES := {&"strength": "Strength", &"dexterity": "Dexterity",
 	&"intelligence": "Intelligence", &"precision": "Precision", &"spirit": "Spirit"}
 
 

@@ -17,7 +17,6 @@ precision = 60
 script = ExtResource("1_script")
 id = &"rimeblood_kris"
 damage = 22
-weight = 1
 requirement = 15
 tier = 2
 display_name = "Rimeblood Kris"

@@ -15,7 +15,6 @@ strength = 100
 script = ExtResource("1_script")
 id = &"drake_saber"
 damage = 14
-weight = 6
 requirement = 0
 display_name = "Wyrm Saber"
 scaling = SubResource("StatScaling_1")

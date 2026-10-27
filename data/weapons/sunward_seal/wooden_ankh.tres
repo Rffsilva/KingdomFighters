@@ -15,7 +15,6 @@ spirit = 82
 script = ExtResource("1_script")
 id = &"wooden_ankh"
 damage = 10
-weight = 1
 requirement = 6
 tier = 1
 family = &"sunward_seal"

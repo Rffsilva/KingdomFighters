@@ -1490,7 +1490,7 @@ func flinch_threshold(t: FighterState) -> int:
 ## Poise damage (×1000) a hit of poise level `level` deals: the level's, plus
 ## the attacker's Strength.
 func poise_damage_milli(f: FighterState, level: int) -> int:
-	return (config.poise_damage[clampi(level, 0, config.poise_damage.size() - 1)] + rules.poise_damage_bonus(f.stats)) * 1000
+	return (config.poise_damage[clampi(level, 0, config.poise_damage.size() - 1)]) * 1000
 
 
 func apply_buff(f: FighterState, b: BuffData) -> void:

@@ -17,7 +17,6 @@ precision = 14
 script = ExtResource("1_script")
 id = &"birch_staff"
 damage = 17
-weight = 4
 requirement = 6
 tier = 1
 family = &"staff"

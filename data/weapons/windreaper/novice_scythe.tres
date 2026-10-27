@@ -18,7 +18,6 @@ script = ExtResource("1_script")
 id = &"novice_scythe"
 display_name = "Novice's Scythe"
 damage = 17
-weight = 8
 requirement = 3
 tier = 1
 family = &"windreaper"
