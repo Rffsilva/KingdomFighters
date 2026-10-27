@@ -34,7 +34,7 @@
 script = ExtResource("1_script")
 display_name = "Barbarian"
 max_health = 200
-max_stamina = 100
+max_stamina = 130
 health_regen = true
 max_mana = 100
 move_speed = 150

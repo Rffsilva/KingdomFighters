@@ -1066,7 +1066,7 @@ func test_ai_follows_stamina_rules() -> void:
 		p.heavy_weight = 0)
 	var brigand := sim.fighters[1]
 	brigand.stamina_milli = (BRIGAND.weapon.light_attack.stamina_cost - 1) * 1000
-	# Stamina refills in 15 seconds, so it is back within 9 ticks.
+	# Stamina refills in 10 seconds, so it is back within 9 ticks.
 	_run(sim, 5)
 	_check(brigand.action_serial == 0, "the AI can't attack without the Stamina")
 
@@ -3927,7 +3927,7 @@ func test_intelligence_and_strength_raise_resources() -> void:
 		and f.max_stamina() == PLAYER.max_stamina + 50 * r.stamina_per_point,
 		"Mana per Intelligence, Stamina per Strength")
 	_check(r.mana_regen_milli_per_second(f.stats) == f.max_mana() * 1000 / r.mana_regen_seconds, "Mana refills in 30 seconds")
-	_check(r.stamina_regen_milli_per_second(f.stats) == f.max_stamina() * 1000 / r.stamina_regen_seconds, "Stamina refills in 15 seconds")
+	_check(r.stamina_regen_milli_per_second(f.stats) == f.max_stamina() * 1000 / r.stamina_regen_seconds, "Stamina refills in 10 seconds")
 
 
 func test_strength_bonus_is_melee_only() -> void:
