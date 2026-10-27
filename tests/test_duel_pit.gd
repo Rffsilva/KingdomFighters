@@ -83,6 +83,26 @@ func _run() -> void:
 	arena.start_duel()
 	arena._leave_fight()
 	_check(not arena._fighting and arena._menu.visible, "Esc in a fight goes back to the menu")
+	# Player vs player: needs a second gamepad, plays no AI and gives no XP.
+	arena.show_menu()
+	arena.pick_versus_player(true)
+	arena.pads_provider = func() -> Array: return []
+	arena.start_duel()
+	_check(not arena._fighting and arena._menu.visible, "a second player needs a gamepad")
+	arena.pads_provider = func() -> Array: return [3, 4]
+	arena.start_duel()
+	_check(arena._fighting and arena.sim.fighters[1].stats.ai == null and arena._p1.controller == 3 and arena._p2.controller == 4,
+		"two gamepads: no AI, each side its own pad")
+	arena.pads_provider = func() -> Array: return [4]
+	var pads: Array = arena._controllers()
+	_check(pads == [InputBindings.KEYBOARD_CONTROLLER, 4], "one gamepad: player 1 on the keyboard, player 2 on the pad")
+	var xp_pvp: int = arena.character.xp
+	for round in 2:
+		for k in arena.END_DELAY + 5:
+			if arena.sim.fighters[1].health() > 0:
+				arena.sim.hazard_hit(1, 10000000)
+			arena._physics_process(1.0 / 60.0)
+	_check(arena.outcome == "won" and arena.character.xp == xp_pvp, "a duel against a friend gives no XP")
 	arena.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	Arena.roster_path = CharacterRoster.SAVE_PATH

@@ -39,6 +39,10 @@ var touch: TouchControls
 ## The rival: an index into CATALOG.presets, and its level.
 var rival_index := 0
 var rival_level := 1
+## Whether a second player fights (on their own gamepad) instead of the AI.
+var versus_player := false
+## The gamepads that are connected: a test swaps in its own list.
+var pads_provider := func() -> Array: return Input.get_connected_joypads()
 var wins: Array[int] = [0, 0]
 var round_number := 1
 ## "", "won" or "lost" once the duel is over, the XP it gave and the levels.
@@ -47,6 +51,9 @@ var xp_gained := 0
 var levels_gained := 0
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 var _fighting := false
+var _p1: InputBindings
+var _p2: InputBindings
+var _opponent_label: Label
 var _over_ticks := -1
 var _end_ticks := 0
 var _layer: CanvasLayer
@@ -120,9 +127,11 @@ func _build_menu() -> void:
 	title.text = "The Duel Pit"
 	column.add_child(title)
 	var words := Label.new()
-	words.text = "Duel a rival: first to %d round wins. A win gives the experience of a Fighter of the rival's level." % ROUNDS_TO_WIN
+	words.text = ("Duel the AI or a friend: first to %d round wins. Beating the AI gives the experience of a Fighter "
+		+ "of its level; a duel against a friend gives none. A friend needs their own gamepad.") % ROUNDS_TO_WIN
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(words)
+	_opponent_label = _stepper(column, "Opponent", func(_step): pick_versus_player(not versus_player))
 	_rival_label = _stepper(column, "Rival", func(step): pick_rival(rival_index + step))
 	_level_label = _stepper(column, "Level", func(step): pick_level(rival_level + step))
 	var party := Button.new()
@@ -151,7 +160,7 @@ func _stepper(column: VBoxContainer, name_: String, on_step: Callable) -> Label:
 	name_label.custom_minimum_size = Vector2(110, 0)
 	row.add_child(name_label)
 	var less := Button.new()
-	less.text = "<" if name_ == "Rival" else "-"
+	less.text = "<" if name_ in ["Rival", "Opponent"] else "-"
 	less.custom_minimum_size = Vector2(56, 44)
 	less.pressed.connect(func(): on_step.call(-1))
 	row.add_child(less)
@@ -160,7 +169,7 @@ func _stepper(column: VBoxContainer, name_: String, on_step: Callable) -> Label:
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(value)
 	var more := Button.new()
-	more.text = ">" if name_ == "Rival" else "+"
+	more.text = ">" if name_ in ["Rival", "Opponent"] else "+"
 	more.custom_minimum_size = Vector2(56, 44)
 	more.pressed.connect(func(): on_step.call(1))
 	row.add_child(more)
@@ -178,8 +187,25 @@ func show_menu() -> void:
 
 
 func _refresh() -> void:
+	_opponent_label.text = ("Second player" if versus_player else "AI rival") + ("" if not versus_player or _controllers().size() == 2 else "  (needs a gamepad)")
 	_rival_label.text = CATALOG.presets[rival_index].display_name
 	_level_label.text = "Level %d" % rival_level
+
+
+## Who the two sides read: the first two gamepads, or the keyboard (and touch)
+## for player 1 when only one is connected. Empty when there is no second player's pad.
+func _controllers() -> Array:
+	var pads: Array = pads_provider.call()
+	if pads.size() >= 2:
+		return [pads[0], pads[1]]
+	if pads.size() == 1:
+		return [InputBindings.KEYBOARD_CONTROLLER, pads[0]]
+	return []
+
+
+func pick_versus_player(on: bool) -> void:
+	versus_player = on
+	_refresh()
 
 
 func pick_rival(index: int) -> void:
@@ -208,12 +234,26 @@ func rival_stats() -> FighterStats:
 	f.level = rival_level
 	for key in CharacterSheet.STAT_KEYS:
 		f.set(key, int(preset.get(key)) * rival_level / _max_level())
-	f.ai = AI_PROFILE
+	f.ai = null if versus_player else AI_PROFILE
 	f.refill_on_ko = false
 	return f
 
 
 func start_duel() -> void:
+	if versus_player:
+		var controllers := _controllers()
+		if controllers.size() < 2:
+			_refresh()
+			return
+		_p1 = InputBindings.new()
+		_p1.controller = controllers[0]
+		_p1.load_saved()
+		_p2 = InputBindings.new()
+		_p2.controller = controllers[1]
+		_p2.load_saved()
+	else:
+		_p1 = bindings
+		_p2 = null
 	wins = [0, 0]
 	round_number = 1
 	outcome = ""
@@ -230,7 +270,8 @@ func _start_round() -> void:
 	sim.add_fighter(player, START_POS[0], START_FACING[0])
 	sim.add_fighter(rival_stats(), START_POS[1], START_FACING[1])
 	view.sim = sim
-	view.versus_names = ["%s  (you)" % player.display_name, "%s  (level %d)" % [CATALOG.presets[rival_index].display_name, rival_level]]
+	view.versus_names = ["%s  (%s)" % [player.display_name, "P1" if versus_player else "you"],
+		"%s  (%s)" % [CATALOG.presets[rival_index].display_name, "P2" if versus_player else "level %d" % rival_level]]
 	view.round_wins = wins
 	view.rounds_to_win = ROUNDS_TO_WIN
 	view.round_number = round_number
@@ -238,7 +279,9 @@ func _start_round() -> void:
 	view.clear_popups()
 	touch.sim = sim
 	touch.visible = touch.wants_visible()
-	bindings.poll()
+	_p1.poll()
+	if _p2:
+		_p2.poll()
 	_over_ticks = -1
 	_fighting = true
 
@@ -251,7 +294,8 @@ func _physics_process(_delta: float) -> void:
 			if use and _end_ticks > LEAVE_DELAY:
 				leave()
 		return
-	sim.step([bindings.sim_input(bindings.poll()), null] as Array[SimInput])
+	var second: SimInput = _p2.sim_input(_p2.poll()) if _p2 else null
+	sim.step([_p1.sim_input(_p1.poll()), second] as Array[SimInput])
 	view.on_step(sim.events)
 	_check_ko()
 	_overlay.queue_redraw()
@@ -277,7 +321,8 @@ func _check_ko() -> void:
 		return
 	var winner := 1 if down[0] else 0
 	wins[winner] += 1
-	view.banner = "%s wins round %d" % ["You" if winner == 0 else "The rival", round_number]
+	var names := ["Player 1", "Player 2"] if versus_player else ["You", "The rival"]
+	view.banner = "%s wins round %d" % [names[winner], round_number]
 	SoundPlayer.sfx(&"jingle_round_win")
 
 
@@ -287,7 +332,8 @@ func _finish() -> void:
 	touch.visible = false
 	if wins[0] > wins[1]:
 		outcome = "won"
-		award_xp()
+		if not versus_player:
+			award_xp()
 		view.banner = "Victory"
 		SoundPlayer.sfx(&"jingle_victory")
 	else:
@@ -340,7 +386,9 @@ func _draw_overlay() -> void:
 	if outcome == "":
 		return
 	var lines := ["%s" % ("You won the duel" if outcome == "won" else "You lost the duel")]
-	if outcome == "won":
+	if versus_player:
+		lines = ["Player 1 wins the duel" if outcome == "won" else "Player 2 wins the duel"]
+	if outcome == "won" and not versus_player:
 		lines.append("Experience: +%d%s" % [xp_gained, "   Level up! Visit the Trainer" if levels_gained > 0 else ""])
 	if _end_ticks > LEAVE_DELAY:
 		lines.append("Use: leave the Duel Pit")
