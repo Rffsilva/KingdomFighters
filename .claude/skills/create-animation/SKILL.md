@@ -105,3 +105,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_s
 - A motion with `"unarmed": true` (kicks, knees, shouts) hangs the main weapon low (rest hold `lowered`); a motion with `"releases": true` hides the weapon from AF to the end of the move when the weapon's own attack is the throw (a Skill that throws a conjured knife keeps the weapon in hand). New body moves and throws need the flag.
 - A hit snaps the head back (`hit_head_snap`) and keeps the weapon's rest hold; a KO kneels (`ko_squash`, `ko_lean`) with the weapon lowered.
 - A dangling weapon's `rest_scale` shortens its chain while carried. `tests/test_animation_rig.gd` checks the rig's data is consistent; run it after editing `rig.tres`.
+
+## Guards and bows (built 2026-10-27)
+- A parry, block and blockstun hold the weapon in its **guard hold** (`SpriteRig.guard_holds`, `guard_hold_of`; blade, cross, dagger, wand, bow), same keys as a rest hold. Add a family to `guard_hold_of` when the default one-handed (`blade`) or two-handed (`cross`) guard reads wrong.
+- A bow's weapon.png has **no string** (`STRINGLESS` in `tools/lowpoly/weapons.py`, regenerate bows with it); the painter draws the string and the arrow. A bow motion needs `"draw": true`, its windup pose being the full draw of the drawing hand. A new bow needs its family in `off_hand_held`, and a string color in `bow_string_of` when it is not cream.

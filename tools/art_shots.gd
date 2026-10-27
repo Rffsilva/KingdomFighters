@@ -163,7 +163,6 @@ func _sheet() -> void:
 	names.append("brigand")
 	if args.has("only"):
 		names = args.only.split(",")
-	var set2: bool = args.get("set", "1") == "2"
 	for row in names.size():
 		for col in SHEET_FACINGS.size():
 			var stats: FighterStats = BRIGAND.duplicate() if names[row] == "brigand" else _player(names[row])
@@ -171,7 +170,6 @@ func _sheet() -> void:
 				for slot in ["helm", "gloves", "chest", "pants"]:
 					stats.set(slot, null)
 			var sim := _new_sim(stats, SHEET_FACINGS[col])
-			if set2:
 			_press(sim, "", -1)
 			_cells.append({"sim": sim, "col": col, "row": row, "label": names[row] if col == 0 else ""})
 	_show(SHEET_FACINGS.size(), names.size())
@@ -210,7 +208,6 @@ func _tiers() -> void:
 		for col in SHEET_FACINGS.size() + 1:
 			var stats := _in_tier(_player(preset), row + 1)
 			var sim := _new_sim(stats, SHEET_FACINGS[col] if col < SHEET_FACINGS.size() else 1)
-			if col == SHEET_FACINGS.size():
 			_press(sim, "", -1)
 			_cells.append({"sim": sim, "col": col, "row": row, "label": "Tier %d" % (row + 1) if col == 0 else ""})
 	_show(SHEET_FACINGS.size() + 1, 4)
@@ -260,14 +257,12 @@ func _moves() -> void:
 	var facing := int(args.get("facing", "1"))
 	for row in moves.size():
 		var probe := _new_sim(_player(preset), facing, 60, args.get("opponent", ""))
-		if args.get("set", "1") == "2":
 		_press(probe, moves[row], 0)
 		var a := probe.fighters[0].action
 		var length := (a.startup + a.active + a.recovery) if a else 20
 		for col in frames:
 			var at := int(round(float(col) * (length - 1) / maxf(frames - 1, 1)))
 			var sim := _new_sim(_player(preset), facing, 60, args.get("opponent", ""))
-			if args.get("set", "1") == "2":
 			_press(sim, moves[row], at)
 			_cells.append({"sim": sim, "col": col, "row": row,
 				"label": "%s %d" % [moves[row], at] if a else moves[row]})
@@ -299,7 +294,6 @@ func _poses() -> void:
 				stats = _player(rows[row].preset)
 			args = saved
 			var sim := _new_sim(stats, facing)
-			if args.get("set", "1") == "2":
 			var f := sim.fighters[0]
 			var walk := 0
 			match states[col]:
@@ -359,7 +353,6 @@ func _arena() -> void:
 	_vp.size = Vector2i(1280, 720)
 	var stats := _player(args.get("preset", "barbarian"))
 	var sim := _new_sim(stats, 0, int(args.get("gap", "60")), args.get("opponent", "dummy"))
-	if args.get("set", "1") == "2":
 	var view := ArenaView.new()
 	view.sim = sim
 	view.show_hitboxes = args.get("hitboxes", "0") == "1"
