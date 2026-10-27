@@ -122,7 +122,15 @@ static func _skills(c: SimConfig, h: Color) -> String:
 [b]Ultimates[/b]: cost 2 bars and no Stamina (RT on a gamepad). Invulnerable during startup and active frames, and they can cancel anything, at any time, even a whiff. The only moves that make a Boss flinch.
 [b]Skill types[/b]: a Skill is [b]Melee[/b], [b]Ranged[/b], [b]Magic[/b] or [b]Holy[/b], and needs a weapon of that type in either hand of the current set to be used (Fists count as Melee). [b]Neutral[/b] Skills need no weapon. The screen marks the Skills your weapons in hand can't use.
 [b]Skill icons[/b]: an icon is the shape of the Skill's effect, in its damage type's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Precision, a flame for Spirit, chevrons for Dexterity), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.
-[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet."""
+[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" + _purposes()
+
+
+## The Skill purposes (data/skill_purposes.json): one line each.
+static func _purposes() -> String:
+	var text := "\n[b]Purposes[/b]: every Skill has one purpose, the job it does in a fight, shown on its card."
+	for id in SkillPurposes.ids():
+		text += "\n    • [b]%s[/b]: %s" % [SkillPurposes.name_of(id), SkillPurposes.text_of(id)]
+	return text
 
 
 static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:

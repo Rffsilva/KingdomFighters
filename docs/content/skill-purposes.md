@@ -49,3 +49,52 @@ Every Skill has one **primary purpose** (see the [design](../design/skill-purpos
 | **Burst** | 1 | Avalanche of Iron |
 | **Displacement** | 1 | Deadeye |
 | **Sustain** | 4 | Divine Intervention, Pyre, Rebirth of the Grove, Time Warp |
+
+## Per archetype
+
+How many Skills of each purpose each archetype's pool holds, per Skill type. A Skill shared by two archetypes counts for both; Skills no archetype's pool holds are left out.
+
+### Specials
+
+| Archetype | Reversal | Mobility | Combo starter | Combo extender | Combo finisher | Control | Crowd clear | Burst | Displacement | Zoning | Buff | Sustain | Poke | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Assassin | 10 | 1 | . | 1 | 1 | 7 | 2 | 2 | . | 2 | 2 | . | . | **28** |
+| Barbarian | . | 2 | 7 | 1 | 6 | 2 | 3 | . | . | 2 | 5 | . | . | **28** |
+| Cleric | 3 | . | 3 | 4 | . | 2 | 2 | . | 3 | 3 | 1 | 6 | 1 | **28** |
+| Crusader | 2 | 1 | 3 | 1 | 4 | 5 | 3 | . | . | 2 | 3 | 2 | 2 | **28** |
+| Druid | 2 | 1 | 5 | 1 | 3 | 4 | 3 | . | 2 | 1 | 2 | 3 | 1 | **28** |
+| Gladiator | 8 | 2 | 4 | 2 | 1 | 2 | 3 | . | 1 | 2 | 3 | . | . | **28** |
+| Monk | 3 | 2 | 4 | 1 | 5 | 5 | . | . | 2 | 3 | 1 | 2 | . | **28** |
+| Ranger | 7 | 1 | 7 | 1 | . | 3 | 2 | . | 1 | 3 | 2 | . | 1 | **28** |
+| Scholar | 2 | . | 2 | 2 | 3 | 7 | 3 | 2 | 2 | 1 | 2 | 2 | . | **28** |
+| Wizard | 5 | 1 | 4 | 2 | 3 | 4 | 2 | 3 | . | 1 | 3 | . | . | **28** |
+
+### Supers
+
+| Archetype | Mobility | Combo starter | Combo extender | Combo finisher | Control | Crowd clear | Burst | Displacement | Zoning | Buff | Sustain | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Assassin | 1 | 1 | 1 | 4 | 4 | 2 | . | 1 | 1 | 1 | . | **16** |
+| Barbarian | 1 | 3 | 1 | 6 | 2 | 1 | 2 | . | . | . | . | **16** |
+| Cleric | . | 2 | 2 | 3 | 1 | 2 | . | 2 | . | 1 | 3 | **16** |
+| Crusader | . | 3 | 4 | 3 | . | 2 | 3 | . | . | . | 1 | **16** |
+| Druid | . | 2 | 3 | 2 | . | 3 | 3 | 1 | 1 | . | 1 | **16** |
+| Gladiator | 1 | 2 | 3 | 3 | 3 | 1 | 2 | . | 1 | . | . | **16** |
+| Monk | 1 | 3 | . | 4 | 5 | 1 | . | . | 1 | . | . | **15** |
+| Ranger | 3 | 2 | . | 6 | 1 | 2 | . | 2 | . | . | . | **16** |
+| Scholar | . | . | 2 | 3 | 3 | 4 | 1 | 1 | 1 | . | 1 | **16** |
+| Wizard | . | 1 | 2 | 4 | 3 | 3 | 1 | 1 | . | 1 | . | **16** |
+
+### Ultimates
+
+| Archetype | Mobility | Combo starter | Combo extender | Combo finisher | Control | Crowd clear | Burst | Displacement | Sustain | Total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Assassin | . | . | 1 | 4 | 1 | . | . | . | . | **6** |
+| Barbarian | . | . | 2 | 2 | 1 | . | 1 | . | . | **6** |
+| Cleric | . | . | 1 | 2 | . | 2 | . | . | 1 | **6** |
+| Crusader | . | . | 2 | 2 | . | 1 | . | . | 1 | **6** |
+| Druid | . | . | 2 | 3 | . | . | . | . | 1 | **6** |
+| Gladiator | . | . | 2 | 2 | 1 | 1 | . | . | . | **6** |
+| Monk | 1 | . | . | 4 | 1 | . | . | . | . | **6** |
+| Ranger | . | 1 | . | 2 | 2 | . | . | 1 | . | **6** |
+| Scholar | . | . | . | 4 | . | 1 | . | . | 1 | **6** |
+| Wizard | . | . | . | 4 | 1 | 1 | . | . | . | **6** |
