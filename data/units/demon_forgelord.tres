@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/forgelord_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/forgelord_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/forgelord_plate.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/forgelord_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/forgelord/forgelord_hammer.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/forgelord/molten_slam.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/forgelord/fire_wave.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/forgelord/summon_imps.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/bosses/forgelord/ai.tres" id="11_r"]
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/forgelord/phase_1.tres" id="13_r"]
+[ext_resource type="Resource" path="res://data/bosses/forgelord/phase_2.tres" id="14_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"demon_forgelord"
+display_name = "Azrakul the Forgelord"
+category = 2
+description = "The demon who keeps the forge: black plate cracked with molten fire, and a hammer that glows. Every blow is slow and heavy, and his fire sticks. His imps burn too."
+health_percent = 850
+damage_percent = 100
+speed_percent = 72
+size_percent = 170
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r")])
+ai = ExtResource("11_r")
+phases = Array[ExtResource("12_r")]([ExtResource("13_r"), ExtResource("14_r")])

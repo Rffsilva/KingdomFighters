@@ -979,6 +979,21 @@ import grave_boss_weapons  # noqa: E402
 
 WEAPONS.update(grave_boss_weapons.WEAPONS)
 
+# The new races' soldier weapons (race_weapons.py).
+import race_weapons  # noqa: E402
+
+WEAPONS.update(race_weapons.WEAPONS)
+
+# The bosses of the dungeons from level 11 to 30 (late_boss_weapons.py).
+import late_boss_weapons  # noqa: E402
+
+WEAPONS.update(late_boss_weapons.WEAPONS)
+
+# The other two bosses of each late dungeon (more_boss_weapons.py).
+import more_boss_weapons  # noqa: E402
+
+WEAPONS.update(more_boss_weapons.WEAPONS)
+
 
 def _job(name):
     import gen_lowpoly_art as G

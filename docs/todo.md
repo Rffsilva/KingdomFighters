@@ -90,6 +90,11 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
 - [x] **Floor traps' damage and a daily seed** (built 2026-10-25): spikes already hurt 12% of Health (`trap_damage_percent`, built with the dungeon door, so nothing to add); the Gatekeeper has a **Today's seed** toggle (`DungeonRun.daily_seed`, the same dungeon for everyone that UTC day).
 
+- [ ] **Music for the four late dungeons and more bosses** (added 2026-10-27, dungeons to level 30; design: [dungeons.md](design/dungeons.md#dungeons-to-level-30-built-2026-10-27-numbers-proposed)): the Warcamp, Troll Caverns, Ember Forge and Dragon's Roost play the battle track; each could get its own track.
+  **Status:** on request · **Size:** M · **Waiting for:** the user asking
+- [ ] **Play test the level 11 to 30 dungeons Online and balance them** (added 2026-10-27): the new races, passives and bosses are Proposed numbers and untested in co-op.
+  **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
+
 ## Loot and chests (see [design/loot-drops.md](design/loot-drops.md))
 - [x] **Remove the Gemsmith's test chest** (built 2026-10-25): the Chest tab only takes and stores pieces now; the tests roll chests with `ChestRoller` into the account chest.
 - [x] **Potions and coins in a playable dungeon** (built 2026-10-25): the sim drops and picks them up, a dungeon fills a mini-boss's `drop_coins`, `coin_value` and `drop_potions` from its map spawn's `drop` (`DungeonRunner.monster_stats`), and in a co-op descent the first player who needs a potion takes it while every player's game banks the whole coin pool. (design: [loot-drops.md](design/loot-drops.md))

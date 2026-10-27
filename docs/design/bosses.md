@@ -43,6 +43,14 @@ The **hex acolyte** (`hex_acolyte`) is a Soldier with 40% Health, a Curse Bolt (
 
 The **Soul Thrall** (`lich_thrall`) is a Soldier with 45% Health that floats, throws a small slow chilling bolt and leaves no bones. (The pitch's phylactery became the Soul Storm: a second wave of thralls feeds the Barrier the same way.)
 
+## The twelve of the late dungeons (built 2026-10-27, numbers Proposed)
+Three bosses end each dungeon from level 11 to 30 (one picked by the dungeon's seed) (`tools/gen_late_bosses.py`, `data/bosses/`, art in `tools/lowpoly/late_boss_armor.py` and `late_boss_weapons.py`), with phases, summons and telegraphed heavy moves like the others: **Throk Bloodaxe** (orc Warchief, Warcamp), **Mogrash the Mountain** (troll, Troll Caverns), **Azrakul the Forgelord** (demon, Ember Forge) and **Vyrathax the Elder Wyrm** (dragonkin, Dragon's Roost). The other two of each race, with their own kits (ranged casters keep their distance; charges, chains, breaths and poison or frost on hit):
+- **Warcamp:** **Grasha the Bonecaller** (a shaman with a bone spear: Bone Volley, Ghost Wail, Call the Fallen) and **Dukar Ironjaw the Siege Breaker** (a hammer and a Ram Charge: Breaching Slam, Battle Horn).
+- **Troll Caverns:** **Murkgut the Bog Troll** (poison: Bog Spit, Mire Pound, Swamp Call) and **Frostgrim the Ice Troll** (chilling: Ice Boulder, Frost Pound, Glacier Call).
+- **Ember Forge:** **Vexara the Ashen Witch** (a scythe and bolts of violet fire: Ash Bolt, Cinder Ring, Call the Cinders) and **Malphas the Pit Warden** (a long burning Chain Lash, Hellfire Slam, Warden's Whistle).
+- **Dragon's Roost:** **Skarn the Ember Drake** (Ember Breath, Wing Buffet, Drake's Roar) and **Nyssara the Frost Wyrm** (Frost Breath, Ice Shards, Winter's Roar).
+Each has armor and a weapon model of its own (`tools/lowpoly/more_boss_armor.py`, `more_boss_weapons.py`; the first bosses' are in `late_boss_armor.py` and `late_boss_weapons.py`). `tests/test_late_bosses.gd` checks all twelve.
+
 ## Trying them
 
 Training Room, Esc menu, Dummy tab: pick the Goblin race and the unit **Boss: Warlord / Hexmaster / Bomb King**, or the Skeleton race and **Boss: Bone King / Lich / Grave Knight**, and the **Full AI** dummy. The dungeon: a level 4 Crypt or Graveyard with a boss room; the boss is one of its three.

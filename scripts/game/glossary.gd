@@ -17,7 +17,7 @@ const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const RACES_DIR := "res://data/races/"
 const UNITS_DIR := "res://data/units/"
 ## The races in the order the Glossary lists them (the others follow by id).
-const RACE_ORDER: Array[StringName] = [&"human", &"goblin", &"skeleton"]
+const RACE_ORDER: Array[StringName] = [&"human", &"goblin", &"skeleton", &"orc", &"troll", &"demon", &"dragonkin"]
 ## The unit types a soldier can be, weakest first.
 const UNIT_ORDER: Array[StringName] = [&"grunt", &"champion", &"elite"]
 
@@ -347,7 +347,9 @@ static func _races_in_order() -> Array[RaceData]:
 
 
 const BOSS_ORDER: Array[StringName] = [&"goblin_warlord", &"goblin_hexmaster", &"goblin_bomb_king",
-	&"skeleton_bone_king", &"skeleton_lich", &"skeleton_grave_knight"]
+	&"skeleton_bone_king", &"skeleton_lich", &"skeleton_grave_knight", &"orc_warchief", &"troll_mountain", &"demon_forgelord",
+	&"dragonkin_wyrm", &"orc_bonecaller", &"orc_siegebreaker", &"troll_bog", &"troll_frost", &"demon_ashwitch",
+	&"demon_pitwarden", &"dragonkin_ember", &"dragonkin_frost"]
 
 
 static func _units_in_order() -> Array[UnitData]:

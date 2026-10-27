@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/siegebreaker/light.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/bosses/siegebreaker/medium.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/bosses/siegebreaker/heavy.tres" id="4_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"siege_hammer"
+display_name = "Siege Hammer"
+damage = 30
+weight = 12
+requirement = 0
+melee = true
+two_handed = true
+light_attack = ExtResource("2_r")
+medium_attack = ExtResource("3_r")
+heavy_attack = ExtResource("4_r")
+soldier_unit = &"orc_siegebreaker"

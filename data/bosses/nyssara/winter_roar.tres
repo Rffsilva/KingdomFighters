@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/winter_roar_buff.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"winter_roar"
+display_name = "Winter's Roar"
+description = "Roars and the air turns to snow: dragonkin grunts drop from the ceiling."
+kind = 0
+startup = 78
+active = 6
+recovery = 50
+no_hitbox = true
+is_special = true
+mana_cost = 0
+summon_unit = &"grunt"
+summon_count = 3
+telegraphed = true
+self_buff = ExtResource("2_r")

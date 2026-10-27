@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"malphas_heavy"
+display_name = "Pit Verdict"
+kind = 0
+startup = 58
+active = 8
+recovery = 54
+stamina_cost = 0
+damage_percent = 215
+hitstun = 44
+blockstun = 14
+poise = 2
+hitstop = 14
+reach = 78
+half_width = 48
+push_distance = 56
+push_frames = 8
+telegraphed = true
+move_distance = 36
+move_start = 0
+move_frames = 20
+stop_in_range = true

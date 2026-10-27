@@ -1469,6 +1469,22 @@ import grave_boss_armor  # noqa: E402
 SETS.update(grave_boss_armor.SETS)
 DYES.update(grave_boss_armor.DYES)
 
+# The bosses of the dungeons from level 11 to 30 (late_boss_armor.py).
+import late_boss_armor  # noqa: E402
+
+SETS.update(late_boss_armor.SETS)
+
+# The other two bosses of each late dungeon (more_boss_armor.py).
+import more_boss_armor  # noqa: E402
+
+SETS.update(more_boss_armor.SETS)
+
+# The races' soldier armor (race_soldier_armor.py).
+import race_soldier_armor  # noqa: E402
+
+SETS.update(race_soldier_armor.SETS)
+DYES.update(late_boss_armor.DYES)
+
 
 def _lum(color):
     r, g, b = (int(color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
@@ -1531,7 +1547,7 @@ def _job_arm(folder, fn_name):
 def _fn(name):
     if name in globals():
         return globals()[name]
-    for module in (tier_armor, boss_armor):
+    for module in (tier_armor, boss_armor, late_boss_armor, more_boss_armor, race_soldier_armor):
         if hasattr(module, name):
             return getattr(module, name)
     return getattr(grave_boss_armor, name)

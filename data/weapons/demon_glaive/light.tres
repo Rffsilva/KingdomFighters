@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"demon_glaive_light"
+display_name = "Glaive Shove"
+kind = 0
+startup = 8
+active = 3
+recovery = 13
+stamina_cost = 15
+damage_percent = 84
+hitstun = 18
+blockstun = 7
+poise = 0
+hitstop = 9
+reach = 74
+half_width = 18
+push_distance = 10
+push_frames = 6
+gatling_slot = 1
+auto_face_range = 50
+move_distance = 16
+move_start = 0
+move_frames = 8
+stop_in_range = true

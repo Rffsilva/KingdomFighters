@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/mountain_crown.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/mountain_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/mountain_slab.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/mountain_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/mogrash/mountain_maul.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/mogrash/boulder_throw.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/mogrash/ground_pound.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/mogrash/call_of_the_deep.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/bosses/mogrash/ai.tres" id="11_r"]
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/mogrash/phase_1.tres" id="13_r"]
+[ext_resource type="Resource" path="res://data/bosses/mogrash/phase_2.tres" id="14_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"troll_mountain"
+display_name = "Mogrash the Mountain"
+category = 2
+description = "A troll as big as a hill, with stone for armor and a slab of rock for a maul. Slow, and he hits like a landslide; his wounds close on their own, so keep hitting him."
+health_percent = 1100
+damage_percent = 100
+speed_percent = 65
+size_percent = 185
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r")])
+ai = ExtResource("11_r")
+phases = Array[ExtResource("12_r")]([ExtResource("13_r"), ExtResource("14_r")])

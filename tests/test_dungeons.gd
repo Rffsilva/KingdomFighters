@@ -5,7 +5,9 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_dungeons.gd
 
 const THEMES: Array[DungeonTheme] = [preload("res://data/dungeons/themes/crypt.tres"),
-		preload("res://data/dungeons/themes/graveyard.tres")]
+		preload("res://data/dungeons/themes/graveyard.tres"),
+		preload("res://data/dungeons/themes/warcamp.tres"), preload("res://data/dungeons/themes/troll_caverns.tres"),
+		preload("res://data/dungeons/themes/ember_forge.tres"), preload("res://data/dungeons/themes/dragons_roost.tres")]
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const SEEDS := 40
