@@ -4,7 +4,8 @@
 
 [resource]
 script = ExtResource("1_script")
-id = &"bound"
-display_name = "Bound"
+id = &"slowed"
+display_name = "Slowed"
 duration = 150
-rooted = true
+move_speed_percent = 60
+action_speed_percent = 80

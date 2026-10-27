@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/weapons/gloamfrost_spellblade/gloam_wave_projectile.tres" id="2_projectile"]
 
-[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="9_status"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="9_status"]
 
 [resource]
 script = ExtResource("1_script")

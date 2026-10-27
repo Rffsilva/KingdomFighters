@@ -97,7 +97,7 @@ func set_texture(texture: Texture2D) -> void:
 	_changed()
 
 
-## Shows status effect `id` (Burning, Chilled, ...): its glyph in its look's
+## Shows status effect `id` (Burning, Slowed, ...): its glyph in its look's
 ## colors.
 func set_status(id: StringName) -> void:
 	_reset()
