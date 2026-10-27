@@ -855,6 +855,20 @@ func _draw_piece(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float,
 		_draw_shine(canvas, stem + ".png", at, level, tint)
 
 
+## The art of a held weapon or shield for the fighter's facing
+## (weapon_<dir>.png, mirrored like the body), else its single weapon.png.
+func _facing_art(weapon: WeaponData) -> String:
+	var turned := "%s/%s/weapon_%s.png" % [rig.weapon_folder, weapon.id, _dir]
+	if ResourceLoader.exists(turned):
+		return turned
+	return "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
+
+
+## -1 when `path` is facing art on a mirrored (west) facing, else 1.
+func _facing_flip(path: String) -> float:
+	return _mirror if path.get_file().begins_with("weapon_") else 1.0
+
+
 ## A held piece of gear's art at `path` (weapons, shields, books), drawn at
 ## `at` in the canvas's current transform, at gear `level` (see _draw_piece).
 func _draw_gear(canvas: CanvasItem, path: String, at: Vector2, level: int, tint: Color) -> void:
@@ -1058,11 +1072,11 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		# A book: upright, held in the hand like a book, not swung.
 		_draw_book(canvas, weapon, origin + reach, tint)
 	elif weapon and not weapon.is_shield and not weapon.family_id() in rig.off_hand_held and not arm.get("released", false):
-		var path := "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
+		var path := _facing_art(weapon)
 		var tex := _texture(path)
 		if tex:
 			var aim: Vector2 = arm.weapon
-			var aim_scale := Vector2(rig.art_scale, rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25))
+			var aim_scale := Vector2(rig.art_scale * _facing_flip(path), rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25))
 			canvas.draw_set_transform(origin + reach * 0.85, aim.angle() - PI / 2.0, aim_scale)
 			# The hand holds the weapon part-way along it (a staff, a spear):
 			# the butt lies behind the hand.
@@ -1098,10 +1112,10 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 				origin + reach), arm, tint)
 	elif weapon and weapon.is_shield:
 		# A shield is strapped to the forearm: drawn upright, centered on the hand.
-		var path := "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
+		var path := _facing_art(weapon)
 		var tex := _texture(path)
 		if tex:
-			canvas.draw_set_transform(origin + reach * 0.8, 0.0, Vector2(rig.art_scale, rig.art_scale))
+			canvas.draw_set_transform(origin + reach * 0.8, 0.0, Vector2(rig.art_scale * _facing_flip(path), rig.art_scale))
 			_draw_gear(canvas, path, -tex.get_size() / 2.0, weapon.gear_level, tint)
 
 

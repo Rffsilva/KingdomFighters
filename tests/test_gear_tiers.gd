@@ -34,6 +34,7 @@ func _init() -> void:
 	_test_untiered_armor_stays_flat()
 	_test_archetypes_start_in_tier_1()
 	_test_tomes_turn_with_the_fighter()
+	_test_shields_and_blades_turn_with_the_fighter()
 	_finish.call_deferred()
 
 
@@ -266,6 +267,22 @@ func _test_tomes_turn_with_the_fighter() -> void:
 			var path := "%s/%s/weapon_%s.png" % [rig.weapon_folder, w.id, dir]
 			_check(ResourceLoader.exists(path), "%s has its %s art" % [w.id, dir])
 	_check(tomes >= 4, "the 4 tier tomes turn (found %d)" % tomes)
+
+
+## Shields and held blades, hammers and staffs have art for each drawn facing.
+func _test_shields_and_blades_turn_with_the_fighter() -> void:
+	var rig: SpriteRig = load("res://art/human/rig.tres")
+	var checked := 0
+	for w in CATALOG.weapons:
+		var id := w.family_id()
+		if rig.books.has(id) or id in rig.off_hand_held or rig.dangling.has(id) or w.id == "fists":
+			continue
+		if not ResourceLoader.exists("%s/%s/weapon.png" % [rig.weapon_folder, w.id]):
+			continue
+		checked += 1
+		for dir in ["S", "SE", "E", "NE", "N"]:
+			_check(ResourceLoader.exists("%s/%s/weapon_%s.png" % [rig.weapon_folder, w.id, dir]), "%s has its %s art" % [w.id, dir])
+	_check(checked >= 40, "weapons and shields turn (found %d)" % checked)
 
 
 ## A new character of any archetype starts in its tier 1 gear, meets its

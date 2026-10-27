@@ -938,6 +938,10 @@ WEAPONS = {
     "jotun_bulwark": (jotun_bulwark, (68, 76), True),
 }
 
+# How much of the fighter's turn (from facing south) held weapons and shields
+# take in their weapon_<dir>.png; a full turn would show a blade edge on.
+FACING_TURN = 0.7
+
 # Shields, strapped to the forearm: tilted a little, centered.
 SHIELDS = ("wasp_buckler", "poacher_buckler", "falconer_buckler", "stormfeather_buckler", "round_shield", "hide_shield", "bloodbear_shield", "jotun_bulwark")
 
@@ -993,6 +997,20 @@ def _job(name):
         m = m.rot("z", TURN).rot("x", -14)
     anchor = (w / 2, h / 2) if centered else (w / 2, 2)
     G.save(render(m, (w, h), anchor, flat=True), "weapons", name, "weapon.png")
+    if name in SHIELDS or not centered:
+        # Held gear turns with the fighter: the same model turned about its
+        # own vertical axis for each drawn facing (weapon_<dir>.png), mirrored
+        # like the body. Only part of the fighter's turn, so a blade seen from
+        # the side stays readable instead of a bare edge.
+        import human as H
+        from mesh import YAW
+        for d in H.DIRS:
+            turn = YAW[d] * FACING_TURN
+            if name in SHIELDS:
+                f = fn().rot("z", 10 + turn)
+            else:
+                f = fn().rot("z", TURN + turn).rot("x", -14)
+            G.save(render(f, (w, h), anchor, flat=True), "weapons", name, "weapon_%s.png" % d)
     if name in TURNING_BOOKS:
         import human as H
         from mesh import YAW
