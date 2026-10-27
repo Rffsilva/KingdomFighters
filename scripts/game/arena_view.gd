@@ -33,6 +33,29 @@ const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## Frames an impact burst stays on screen.
 const IMPACT_LIFE := 12
 const BURST_LIFE := 22
+## In-world feedback (view side only, the sim never reads it). Ticks a spark
+## burst, a Barrier flash and a shattering Barrier stay on screen.
+const SPARK_LIFE := 10
+const BARRIER_FLASH_LIFE := 10
+const BARRIER_BREAK_LIFE := 16
+## Gray sparks flying off an armored fighter's hit: lines per burst, and how far.
+const SPARKS_PER_HIT := 6
+const SPARK_REACH := 26.0
+## The Barrier shell: opacity at an empty and a full Barrier, how far it
+## reaches around the body, and the most cracks it can show.
+const SHELL_ALPHA_MIN := 0.08
+const SHELL_ALPHA_MAX := 0.24
+const SHELL_REACH := 1.3
+const SHELL_MAX_CRACKS := 5
+## Screen shake: ticks it lasts at most, pixels at the strongest, and the share
+## of a fighter's Health a hit takes to shake at all and to shake the most.
+const SHAKE_TICKS := 10
+const SHAKE_PIXELS := 6.0
+const SHAKE_MIN_HEALTH_PERCENT := 6
+const SHAKE_FULL_HEALTH_PERCENT := 30
+## The hard wave's cue: ticks of the red edge pulse, and its opacity.
+const HARD_WAVE_TICKS := 90
+const HARD_WAVE_ALPHA := 0.35
 ## A boss's Health bar, at the top of the screen.
 const BOSS_BAR := Vector2(560, 20)
 ## Pixels past the screen's edge over which a fight's sounds fade out.
@@ -88,6 +111,9 @@ var rounds_to_win := 0
 var round_number := 0
 ## Big text across the middle of the arena (e.g. "P1 wins"), or "".
 var banner := ""
+var banner_color := STYLE.grace
+## Ticks left of the red pulse around the screen (the Arena's hard wave).
+var hard_wave_ticks := 0
 ## The castle courtyard: draws the ground in place of the arena's
 ## flagstones (called with the floor's canvas), and its props, each
 ## {"y": its front edge in sim units, "draw": Callable(canvas)}, drawn in
@@ -130,6 +156,14 @@ var _sky_strikes: Array[Dictionary] = []
 var _impacts: Array[Dictionary] = []
 ## Bombs that burst: {pos, radius, age, colors}.
 var _bursts: Array[Dictionary] = []
+## Gray sparks off a hit armor: {pos, facing, age}. Shards of a Barrier that
+## broke: {pos, age}. Fighter index -> age of the flash of a Barrier that took a hit.
+var _sparks: Array[Dictionary] = []
+var _shards: Array[Dictionary] = []
+var _barrier_flash := {}
+## Ticks of screen shake left, and the pixels it starts at.
+var _shake_ticks := 0
+var _shake_pixels := 0.0
 ## Per fighter: the serial of the last action whose sky strike was added.
 var _sky_strike_serials := {}
 ## Combo counter per defender index: {"hits": int, "age": int}. age counts
@@ -167,7 +201,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	position.y = TouchControls.top_margin(get_viewport_rect().size)
+	position = Vector2(0.0, TouchControls.top_margin(get_viewport_rect().size)) + _shake_offset()
 	_update_floor()
 	_floor_sprite.position = _floor_rect().position - camera
 	queue_redraw()
@@ -239,6 +273,11 @@ func clear_popups() -> void:
 	_bolts.clear()
 	_sky_strikes.clear()
 	_impacts.clear()
+	_sparks.clear()
+	_shards.clear()
+	_barrier_flash.clear()
+	_shake_ticks = 0
+	hard_wave_ticks = 0
 	_sky_strike_serials.clear()
 	_combos.clear()
 	_walking.clear()
@@ -270,6 +309,18 @@ func on_step(events: Array[Dictionary]) -> void:
 	for bu in _bursts:
 		bu.age += 1
 	_bursts = _bursts.filter(func(bu): return bu.age < BURST_LIFE)
+	for sp in _sparks:
+		sp.age += 1
+	_sparks = _sparks.filter(func(sp): return sp.age < SPARK_LIFE)
+	for sh in _shards:
+		sh.age += 1
+	_shards = _shards.filter(func(sh): return sh.age < BARRIER_BREAK_LIFE)
+	for k in _barrier_flash.keys():
+		_barrier_flash[k] += 1
+		if _barrier_flash[k] >= BARRIER_FLASH_LIFE:
+			_barrier_flash.erase(k)
+	_shake_ticks = maxi(_shake_ticks - 1, 0)
+	hard_wave_ticks = maxi(hard_wave_ticks - 1, 0)
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
 		var proj := f.action.projectile if f.status == FighterState.Status.ACTION else null
@@ -315,6 +366,7 @@ func on_step(events: Array[Dictionary]) -> void:
 					"facing": attacker.facing, "age": 0, "big": e.damage >= 18})
 				if e.get("lightning", false):
 					_bolts.append({"pos": target.pos, "age": 0})
+				_hit_feedback(e, target, attacker)
 			"hazard":
 				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.health))
 			"parry":
@@ -344,6 +396,42 @@ func on_step(events: Array[Dictionary]) -> void:
 				if e.kind != &"gold":
 					_popups.append(_popup("+%d" % e.amount, target.pos,
 						(STYLE.health if e.kind == &"health" else STYLE.mana).lightened(0.35)))
+
+
+## What a hit looks like on the one hit: sparks off its armor, its Barrier
+## flashing or shattering, and a shake of the screen when it is a heavy blow
+## on a fighter the camera follows. Reads the sim, never changes it.
+func _hit_feedback(e: Dictionary, target: FighterState, attacker: FighterState) -> void:
+	var index: int = e.target
+	if e.get("barrier", 0) > 0:
+		_barrier_flash[index] = 0
+		if target.barrier() <= 0:
+			_shards.append({"pos": target.pos, "age": 0})
+	elif e.damage > 0 and target.stats.total_defense(sim.rules) > 0:
+		_sparks.append({"pos": target.pos, "facing": attacker.facing, "age": 0})
+	var share: int = 100 * int(e.damage) / maxi(target.max_health(), 1)
+	if index == hud_fighter or e.attacker == hud_fighter:
+		_shake(share)
+
+
+## Shakes the screen for a hit that took `share` percent of a fighter's Health.
+func _shake(share: int) -> void:
+	if share < SHAKE_MIN_HEALTH_PERCENT:
+		return
+	var span := maxf(SHAKE_FULL_HEALTH_PERCENT - SHAKE_MIN_HEALTH_PERCENT, 1.0)
+	var strength := clampf((share - SHAKE_MIN_HEALTH_PERCENT) / span, 0.25, 1.0)
+	if strength * SHAKE_PIXELS >= _shake_pixels * float(_shake_ticks) / SHAKE_TICKS:
+		_shake_pixels = strength * SHAKE_PIXELS
+		_shake_ticks = SHAKE_TICKS
+
+
+## Where the shake moves the picture this frame: shrinking with the ticks
+## left, flipping every tick.
+func _shake_offset() -> Vector2:
+	if _shake_ticks <= 0 or sim == null:
+		return Vector2.ZERO
+	var amp := _shake_pixels * float(_shake_ticks) / SHAKE_TICKS
+	return Vector2(amp if sim.tick % 2 == 0 else -amp, amp * (0.5 if sim.tick % 3 == 0 else -0.5))
 
 
 ## The sounds of this step (what the sim did is only read, see SoundDirector).
@@ -412,6 +500,8 @@ func _draw() -> void:
 	_draw_bursts()
 	_draw_sky_strikes()
 	_draw_impacts()
+	_draw_sparks()
+	_draw_shards()
 	_draw_bolts()
 	_draw_popups()
 	if show_hud:
@@ -423,10 +513,11 @@ func _draw() -> void:
 	else:
 		_draw_versus_hud()
 	_draw_combos()
+	_draw_hard_wave()
 	if banner != "":
 		var size := 72
 		var width := _title_font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-		_title(Vector2(640 - width / 2, 330), banner, size, STYLE.grace)
+		_title(Vector2(640 - width / 2, 330), banner, size, banner_color)
 
 
 ## Worn flagstones lit by grace from the center, a ritual circle at the
@@ -601,6 +692,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	if f.status_effect and f.status != FighterState.Status.KO:
 		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
 	_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+	if f.status != FighterState.Status.KO:
+		_draw_barrier_shell(i, f, feet)
 	if f.is_bones():
 		_draw_rise_timer(f, feet)
 		return
@@ -623,6 +716,81 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		var shield := Rect2(bar.position - Vector2(0, 4), Vector2(bar.size.x * f.barrier() / f.max_barrier(), 3))
 		draw_rect(shield.grow(0.5), STYLE.ink)
 		draw_rect(shield, STYLE.barrier)
+
+
+## The Barrier as a translucent violet shell around the body: fainter and more
+## cracked as the Barrier is taken, brighter for a moment when it takes a hit.
+func _draw_barrier_shell(i: int, f: FighterState, feet: Vector2) -> void:
+	if f.max_barrier() <= 0 or f.barrier() <= 0:
+		return
+	var left := float(f.barrier()) / f.max_barrier()
+	var center := feet - Vector2(0, (_head_top(f) + _hover_of(f)) * 0.5)
+	var radii := Vector2(f.stats.radius() * RIG.shadow_scale * SHELL_REACH, _head_top(f) * 0.58)
+	var flash := 1.0 - float(_barrier_flash.get(i, BARRIER_FLASH_LIFE)) / BARRIER_FLASH_LIFE
+	var alpha := lerpf(SHELL_ALPHA_MIN, SHELL_ALPHA_MAX, left) + 0.3 * flash
+	var rim := STYLE.barrier.lightened(0.25)
+	var pts := PackedVector2Array()
+	for k in 25:
+		var a := TAU * k / 24.0
+		pts.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y))
+	draw_colored_polygon(pts, Color(STYLE.barrier, alpha))
+	draw_polyline(pts, Color(rim, 0.35 + 0.5 * flash), 1.5 + flash)
+	# Cracks grow as the Barrier is spent, always in the same places.
+	var cracks := int(ceil((1.0 - left) * SHELL_MAX_CRACKS))
+	for k in mini(cracks, SHELL_MAX_CRACKS):
+		var a := TAU * (0.13 + 0.37 * k) + _hash(k, 7)
+		var from := center + Vector2(cos(a) * radii.x, sin(a) * radii.y)
+		var mid := center + Vector2(cos(a + 0.25) * radii.x * 0.7, sin(a + 0.25) * radii.y * 0.7)
+		var tip := center + Vector2(cos(a + 0.1) * radii.x * 0.45, sin(a + 0.1) * radii.y * 0.45)
+		draw_polyline(PackedVector2Array([from, mid, tip]), Color(STYLE.ink, 0.55), 1.5)
+
+
+## Gray sparks flying off the armor of a fighter that was hit.
+func _draw_sparks() -> void:
+	for sp in _sparks:
+		var t := float(sp.age) / SPARK_LIFE
+		var center := to_screen(sp.pos) - Vector2(0, _painter.head_top() * 0.5)
+		var dir := Vector2(Facing.VECTORS[sp.facing]) / Facing.SCALE
+		var along := Vector2(dir.x, dir.y * Y_SCALE).normalized()
+		for k in SPARKS_PER_HIT:
+			var a := along.angle() + (k - (SPARKS_PER_HIT - 1) / 2.0) * 0.45 + _hash(k, 3) * 0.3
+			var v := Vector2.from_angle(a)
+			var from := center + v * SPARK_REACH * t * 0.7
+			var to := center + v * SPARK_REACH * (0.35 + t)
+			draw_line(from, to, Color(STYLE.ink, 0.6 * (1.0 - t)), 3.0)
+			draw_line(from, to, Color(STYLE.iron.lightened(0.7), 1.0 - t), 1.5)
+
+
+## The shell of a Barrier that was just broken: shards flying out and a ring.
+func _draw_shards() -> void:
+	for sh in _shards:
+		var t := float(sh.age) / BARRIER_BREAK_LIFE
+		var center := to_screen(sh.pos) - Vector2(0, _painter.head_top() * 0.5)
+		draw_set_transform(center, 0.0, Vector2(1.0, Y_SCALE))
+		draw_arc(Vector2.ZERO, 22.0 + 34.0 * t, 0.0, TAU, 32, Color(STYLE.barrier.lightened(0.3), 0.8 * (1.0 - t)), 3.0)
+		draw_set_transform(Vector2.ZERO)
+		for k in 8:
+			var a := TAU * k / 8.0 + _hash(k, 5)
+			var at := center + Vector2.from_angle(a) * (10.0 + 34.0 * t) * Vector2(1.0, Y_SCALE)
+			_facet(at, 5.0 * (1.0 - t) + 1.0, Color(STYLE.barrier.lightened(0.2), 1.0 - t))
+
+
+## The hard wave's cue: the edges of the screen flush red and fade.
+func _draw_hard_wave() -> void:
+	if hard_wave_ticks <= 0:
+		return
+	var screen := get_viewport_rect().size
+	var fade := float(hard_wave_ticks) / HARD_WAVE_TICKS
+	# A slow throb on top of the fade.
+	var pulse := 0.75 + 0.25 * sin(hard_wave_ticks * 0.35)
+	var band := 14.0
+	for k in 8:
+		var inset := k * band
+		var c := Color(STYLE.health, HARD_WAVE_ALPHA * fade * pulse * (1.0 - k / 8.0))
+		draw_rect(Rect2(0, inset, screen.x, band), c)
+		draw_rect(Rect2(0, screen.y - inset - band, screen.x, band), c)
+		draw_rect(Rect2(inset, 0, band, screen.y), c)
+		draw_rect(Rect2(screen.x - inset - band, 0, band, screen.y), c)
 
 
 ## How far above its shadow a fighter is drawn (a floating boss, UnitData.hover_px),
