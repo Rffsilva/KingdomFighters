@@ -91,7 +91,7 @@ func _run() -> void:
 	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST and _has_text(alice, "Home")), "a Kingdom is made and listed")
 	_press_starting(alice, "Home")
 	_check(await _until(func(): return alice.page == KingdomsScreen.Page.KINGDOM), "its page opens")
-	_check(_has_text(alice, "Make an invite code") and _has_text(alice, "Delete the Kingdom"), "the owner sees invite and delete")
+	_check(_has_text(alice, "Make an invite code") and _has_text(alice, "Hold to delete the Kingdom"), "the owner sees invite and delete")
 	_press(alice, "Make an invite code")
 	_check(await _until(func(): return alice._invite_code != ""), "an invite code is made")
 	var code: String = alice._invite_code
