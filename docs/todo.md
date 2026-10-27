@@ -32,7 +32,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Duel Pit always open, with an exit; versus AI moves to Versus; a better Kingdom Training Room** (2026-10-27): the Duel Pit door always works and has a spot that leaves and cancels the duel; AI opponents leave Kingdom mode (Versus already plays empty sides by AI); the courtyard pen gets what is needed to limit test a character. (Reading, **Proposed**: the Duel Pit stays as the duel place, only its AI rival moves out.)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Online as a courtyard door, courtyard speed +50%** (2026-10-27): a door marked Online in the courtyard opens the Online menu (the main menu entry goes); the courtyard walk speed rises 50% (a courtyard number, not the sim's fight speed).
+- [x] **Online as a courtyard door, courtyard speed +50%** (built 2026-10-27): the Online door west of the Arena opens the Online page; the main menu entry is gone; courtyard walking is +50% (`SimConfig.walk_speed_increase_percent`, not in the pen or in duels).
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))
