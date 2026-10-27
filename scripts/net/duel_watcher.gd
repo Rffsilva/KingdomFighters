@@ -28,8 +28,7 @@ var _playing := false
 
 ## Same arguments as Duel (without the sides): `presets` P1 and P2.
 func _init(match_seed: int, presets: Array[FighterStats], starts: Array, arena: SimConfig) -> void:
-	var start_sets: Array[int] = [0, 0]
-	match_state = OnlineMatch.new(match_seed, presets, Duel.ROUNDS, start_sets, arena, starts)
+	match_state = OnlineMatch.new(match_seed, presets, Duel.ROUNDS, arena, starts)
 
 
 ## A duelist's packet (`side` 0 for P1, 1 for P2).

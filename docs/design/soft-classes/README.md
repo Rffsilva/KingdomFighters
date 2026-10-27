@@ -27,7 +27,7 @@ The user's diagram puts the 4 stats at the corners of a square: Strength top lef
 |---|---|---|---|---|
 | **Strength** | The Barbarian | Flat melee damage bonus | **Armor** | Colossal Weapons, Hammers, Shields |
 | **Intelligence** | The Wizard | Mana, Mana regeneration | **Barrier** | Staves, Wands, Catalysts |
-| **Precision** | The Ranger | Invulnerability frames, Stamina cost reduction | **Delayed damage** | Crossbows, Throwing Weapons, Bows |
+| **Precision** | The Ranger | Invulnerability frames, Stamina cost reduction | **Delayed damage** | Bucklers (off hand), Throwing Weapons, Bows |
 | **Spirit** | The Cleric | Super gauge generation and capacity (more than 3 bars) | **Health and Health regeneration** | Sceptres, Seals, Ceremonial Whips |
 
 ## The 6 hybrids

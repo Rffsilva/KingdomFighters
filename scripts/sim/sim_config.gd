@@ -28,14 +28,12 @@ extends Resource
 @export var status_rank_cut_percent := 30
 ## The weapon of any fighter with no weapon equipped.
 @export var default_weapon: WeaponData
-## Switching between the 2 weapon sets (RT + LT): an Action like any other.
-@export var weapon_swap: ActionData
-## The Normal's cone (combat rework stage 2): a melee Normal or Unique also
+## The Combo's cone (combat rework stage 2): a melee Combo or Unique also
 ## hits everything inside a cone in front of the attacker, on top of its box.
 ## The cone's half angle as a tangent in percent (100 = 45 degrees, 58 = 30).
 ## An action's own `cone_percent` wins over this.
 @export var normal_cone_percent := 100
-## A Normal pressed again this many frames into the recovery of a hit that
+## A Combo pressed again this many frames into the recovery of a hit that
 ## connected still continues the chain.
 @export var chain_window_frames := 8
 ## Poise (combat rework stage 3): every fighter has a poise bar. A hit adds
@@ -43,7 +41,7 @@ extends Resource
 ## Heavy, Super, Ultimate), plus the attacker's Strength; the fighter flinches
 ## when the bar is full, and the bar then empties.
 @export var poise_damage: Array[int] = [40, 70, 100, 150, 300]
-## The bar of a player (static: nothing raises it, so Normals and Uniques
+## The bar of a player (static: nothing raises it, so Combos and Uniques
 ## stagger each other in PvP) and of a soldier without its own (UnitData.poise_max),
 ## by rank: Normal, Champion, Elite, Boss.
 @export var player_poise_max := 100
@@ -53,6 +51,9 @@ extends Resource
 ## The bar waits this many frames after a hit, then drains this much a second.
 @export var poise_drain_delay_frames := 60
 @export var poise_drain_per_second := 60
+## A blocked hit costs the blocker this percent of its damage in Stamina
+## (before a Shield's cut). Parries cost nothing; at 0 Stamina the block drops.
+@export var block_hit_stamina_percent := 60
 ## Stamina cost of attacks after the first in a gatling chain, in percent.
 @export var gatling_stamina_percent := 120
 ## Damage taken is multiplied by scale / (scale + total defense): with a

@@ -113,7 +113,6 @@ func step(inputs: Array[SimInput]) -> void:
 	for f in fighters:
 		_apply_action_motion(f)
 		_apply_push(f)
-	_swap_weapons()
 	_apply_self_effects()
 	_spawn_projectiles()
 	_move_projectiles()
@@ -167,8 +166,6 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	var supers := f.supers()
 	if input.super_move and not supers.is_empty() and supers[0]:
 		return supers[0]
-	if input.weapon_swap and config.weapon_swap:
-		return config.weapon_swap
 	var dodge := f.stats.usable_dodge()
 	if input.dodge and dodge:
 		return dodge
@@ -185,13 +182,13 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	if input.unique and w.unique_action():
 		return w.unique_action()
 	if input.medium_attack or input.normal:
-		# Right after a blocked hit, the Normal (or medium) is the block's
+		# Right after a blocked hit, the Combo (or medium) is the block's
 		# guard counter.
 		if in_guard_cancel(f) and f.block_resume.guard_counter:
 			return f.block_resume.guard_counter
 		if input.medium_attack and w.medium_attack:
 			return w.medium_attack
-		# Right after a parry, and in the last frames of a dash, the Normal is
+		# Right after a parry, and in the last frames of a dash, the Combo is
 		# the medium attack (the parry counter, the dash attack: can_start).
 		if (in_parry_counter(f) or in_dash_attack_window(f)) and w.medium_attack:
 			return w.medium_attack
@@ -202,9 +199,9 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 
 ## The moveset the fighter fights with:
 ## - both hands empty: the default weapon (Fists);
-## - one weapon (two-handed, or one-handed alone in either hand): all of its moves;
-## - a weapon in each hand: light and heavy from the main hand, medium and
-##   defense from the off hand.
+## - a main hand weapon: all of its moves (two-handed ones too);
+## - an off hand next to it (or alone, with Fists): its block replaces the
+##   main hand's parry (B blocks with an off hand, parries without one).
 func weapon_of(f: FighterState) -> WeaponData:
 	var moves := _moveset_of(f)
 	var unit := f.stats.unit
@@ -223,6 +220,7 @@ func _restricted(unit: UnitData, moves: WeaponData) -> WeaponData:
 			w.medium_attack = null
 		if not unit.allow_heavy:
 			w.heavy_attack = null
+			w.unique = null
 		if not unit.can_block:
 			w.defense = null
 		_restricted_cache[key] = w
@@ -231,26 +229,25 @@ func _restricted(unit: UnitData, moves: WeaponData) -> WeaponData:
 
 func _moveset_of(f: FighterState) -> WeaponData:
 	var main := f.main_hand()
-	var off := f.off_hand()
-	if main and main.two_handed:
-		off = null
+	var off := f.stats.blocking_off_hand()
+	if main and main.is_off_hand():
+		main = null
 	if main == null and off == null:
 		return config.default_weapon
 	if off == null:
 		return main
-	if main == null:
-		return off
-	if f.moveset == null or f.moveset_main != main or f.moveset_off != off:
+	var attacker := main if main else config.default_weapon
+	if f.moveset == null or f.moveset_main != attacker or f.moveset_off != off:
 		var w := WeaponData.new()
-		w.id = main.id
-		w.display_name = "%s + %s" % [main.display_name, off.display_name]
-		w.light_attack = main.light_attack
-		w.heavy_attack = main.heavy_attack
-		w.unique = main.unique
-		w.medium_attack = off.medium_attack
+		w.id = attacker.id
+		w.display_name = "%s + %s" % [attacker.display_name, off.display_name]
+		w.light_attack = attacker.light_attack
+		w.medium_attack = attacker.medium_attack
+		w.heavy_attack = attacker.heavy_attack
+		w.unique = attacker.unique
 		w.defense = off.defense
 		f.moveset = w
-		f.moveset_main = main
+		f.moveset_main = attacker
 		f.moveset_off = off
 	return f.moveset
 
@@ -259,13 +256,13 @@ func _moveset_of(f: FighterState) -> WeaponData:
 ## hand first, then the off hand (none next to a two-handed weapon). Both
 ## hands empty: the default weapon (Fists).
 func held_weapons(f: FighterState) -> Array[WeaponData]:
-	return f.stats.held_weapons(f.weapon_set, config.default_weapon)
+	return f.stats.held_weapons(config.default_weapon)
 
 
 ## The fighter's Power (hundredths of a percent): the scaling bonus of its
 ## typed Skills, from both hands whatever their types (StatRules.power).
 func power(f: FighterState) -> int:
-	return rules.power(held_weapons(f), f.stats)
+	return rules.power(f.stats.attack_weapons(config.default_weapon), f.stats)
 
 
 ## Whether a weapon of `a`'s type is in hand (in either hand of the current
@@ -342,13 +339,13 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 			bases.append(_attack_base_milli(w, a, flat_milli) * GearLevels.percent(w) / 100)
 			points.append(w.scaling_points(f.stats))
 		var base := rules.combine_hands(bases, points)
-		return _dual_wield(base * (10000 + power(f)) / 10000, held_weapons(f).size())
+		return _dual_wield(base * (10000 + power(f)) / 10000, f.stats.attack_weapons(config.default_weapon).size())
 	if a.damage <= 0:
 		return 0
 	var bonus := scaling_bonus(f, a)
 	if c == ActionData.WeaponClass.NONE:
 		return a.damage * 1000 * (10000 + bonus) / 10000
-	return _dual_wield(scaled_milli(a.damage, bonus) * gear_level_percent(f, a) / 100, held_weapons(f).size())
+	return _dual_wield(scaled_milli(a.damage, bonus) * gear_level_percent(f, a) / 100, f.stats.attack_weapons(config.default_weapon).size())
 
 
 ## What the gear level of the weapons behind `a` adds (JewelTable), as a
@@ -415,11 +412,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 				and f.action.kind == ActionData.Kind.ATTACK
 				and f.action.dodge_cancel_on_hit
 				and f.hit_landed)
-			# The weapon swap (RT + LT) replaces an action still in its SF:
-			# the two-button input rule.
-			var swap_cancel := (a.kind == ActionData.Kind.WEAPON_SWAP and not f.action.is_gauge_move
-				and f.phase() == FighterState.Phase.STARTUP)
-			return (dodge_cancel or swap_cancel or (chain and is_gatling(f, a)) or is_special_cancel(f, a)
+			return (dodge_cancel or (chain and is_gatling(f, a)) or is_special_cancel(f, a)
 				or is_gauge_cancel(f, a) or is_dash_attack(f, a))
 	return false
 
@@ -490,7 +483,7 @@ func is_special_cancel(f: FighterState, a: ActionData) -> bool:
 	return a.is_special and in_heavy_cancel(f)
 
 
-## The on-hit cancel window into Skills (combat rework): any Normal or Unique
+## The on-hit cancel window into Skills (combat rework): any Combo or Unique
 ## that connected, in its AF and the chain window after it, or a projectile
 ## one from its projectile's contact to the end, since its short AF is over
 ## before the projectile lands. Skills themselves don't cancel into Skills.
@@ -568,7 +561,7 @@ func attack_gem(f: FighterState, a: ActionData, effect: int) -> int:
 func skill_gem(f: FighterState, a: ActionData, effect: int) -> int:
 	if not (a.is_special or a.is_gauge_move) or not f.stats.has_weapon_gems():
 		return 0
-	return f.stats.set_gem(f.weapon_set, effect)
+	return f.stats.set_gem(effect)
 
 
 ## The Super gauge's capacity: 3 bars, plus what `f`'s Spirit adds (a gauge
@@ -607,9 +600,9 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	# exactly its SF, like the guard counter's invulnerable frames.
 	if in_parry_counter(f):
 		f.parry_immunity_ticks = a.startup
-	# A Super, Ultimate or weapon swap replacing an action still in its SF gives back what
+	# A Super or Ultimate replacing an action still in its SF gives back what
 	# that action cost: it never came out.
-	if ((a.super_cost > 0 or a.kind == ActionData.Kind.WEAPON_SWAP) and f.status == FighterState.Status.ACTION
+	if (a.super_cost > 0 and f.status == FighterState.Status.ACTION
 			and f.phase() == FighterState.Phase.STARTUP):
 		f.stamina_milli += f.paid_stamina_milli
 		f.mana_milli += f.paid_mana_milli
@@ -883,6 +876,7 @@ func _resolve_hits() -> void:
 			# guard counter or a dodge; then back to the block (or its RF).
 			# Push only if the hit would have made the defender flinch.
 			var block := t.current_block()
+			_pay_block_hit(t, r.damage_milli)
 			t.clear_action()
 			t.status = FighterState.Status.BLOCKSTUN
 			t.stun_ticks = a.blockstun
@@ -958,6 +952,16 @@ func _resolve_hits() -> void:
 		if a.hit_status and t.health_milli > 0:
 			apply_status(t, a.hit_status, skill_gem(f, a, GemData.Effect.INCREASE_STATUS_DURATION))
 		_check_ko(t, r.target)
+
+
+## A blocked hit costs Stamina: a share of its damage, cut by a Shield's
+## Strength. At 0 the block drops when its blockstun ends.
+func _pay_block_hit(t: FighterState, damage_milli: int) -> void:
+	var cost := damage_milli * config.block_hit_stamina_percent / 100
+	var off := t.stats.blocking_off_hand()
+	if off and off.off_hand_kind == WeaponData.OffHand.SHIELD:
+		cost = cost * (1000 - rules.off_hand_effect(off, t.stats)) / 1000
+	t.stamina_milli = maxi(0, t.stamina_milli - cost)
 
 
 ## Bombs (ProjectileData.burst_radius) whose fuse ends this tick burst: every
@@ -1311,11 +1315,19 @@ func _defense_type(t: FighterState, from_pos: Vector2i) -> String:
 	if t.is_parrying():
 		return "parry"
 	var d := from_pos - t.pos
-	if t.blocks_from(Facing.from_offset(d.x, d.y)):
+	if t.blocks_from(Facing.from_offset(d.x, d.y), block_arc_bonus(t)):
 		return "block"
 	if t.guards_from(Facing.from_offset(d.x, d.y)):
 		return "guard"
 	return "hit"
+
+
+## The steps a Catalyst in the off hand widens the block's area by.
+func block_arc_bonus(t: FighterState) -> int:
+	var off := t.stats.blocking_off_hand()
+	if off and off.off_hand_kind == WeaponData.OffHand.CATALYST:
+		return rules.off_hand_effect(off, t.stats)
+	return 0
 
 
 ## Pushes `t` back (or pulls it in) along the attacker's (or projectile's) facing.
@@ -1331,7 +1343,7 @@ static func _event(r: Dictionary) -> Dictionary:
 		"poise": r.poise, "gauge": r.action.is_gauge_move}
 
 
-# --- Weapon sets ---
+# --- Self effects ---
 
 ## Applies an action's self buff and heal on its first active frame. Once:
 ## a melee hit on that frame freezes the user on it (hitstop), and `contact`
@@ -1360,14 +1372,6 @@ func move_speed_of(f: FighterState) -> int:
 	if f.status_effect:
 		speed = speed * f.status_effect.move_speed_percent / 100
 	return speed * f.buff.move_speed_percent / 100 if f.buff else speed
-
-
-## Switches weapon sets on a weapon swap's first active frame.
-func _swap_weapons() -> void:
-	for f in fighters:
-		if (f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.WEAPON_SWAP
-				and f.hitstop_ticks == 0 and f.action_tick == f.action.startup):
-			f.weapon_set = 1 - f.weapon_set
 
 
 # --- Projectiles ---
@@ -1543,7 +1547,7 @@ func hitbox_contains(f: FighterState, t: FighterState) -> bool:
 
 
 ## The cone an action's hit also covers (see SimConfig.normal_cone_percent):
-## its own, or the default for a melee Normal chain attack or Unique.
+## its own, or the default for a melee Combo chain attack or Unique.
 func cone_percent_of(a: ActionData) -> int:
 	if a.cone_percent > 0:
 		return a.cone_percent
@@ -1693,6 +1697,13 @@ func _regen_barrier(f: FighterState, cap: int) -> void:
 ## projectiles and cancel windows are unchanged.
 func _speed_up(f: FighterState) -> void:
 	var a := f.action
+	if a.kind == ActionData.Kind.BLOCK:
+		# A Buckler's Precision plays the block's SF and RF faster.
+		var off := f.stats.blocking_off_hand()
+		if off == null or off.off_hand_kind != WeaponData.OffHand.BUCKLER:
+			return
+		_carry_speed(f, a, rules.off_hand_effect(off, f.stats))
+		return
 	if a.kind != ActionData.Kind.ATTACK or a.is_gauge_move:
 		return
 	# Tenths of a percent faster than normal.
@@ -1706,6 +1717,12 @@ func _speed_up(f: FighterState) -> void:
 	# A slow (a status effect) plays SF and RF frames again instead.
 	if f.status_effect and f.status_effect.action_speed_percent < 100:
 		faster -= (100 - f.status_effect.action_speed_percent) * 10
+	_carry_speed(f, a, faster)
+
+
+## Plays SF and RF frames of `a` `faster` tenths of a percent faster (slower
+## when negative), carrying the remainder from tick to tick.
+func _carry_speed(f: FighterState, a: ActionData, faster: int) -> void:
 	if faster == 0:
 		return
 	f.speed_carry += absi(faster)
@@ -1734,7 +1751,11 @@ func _block_holds(f: FighterState) -> bool:
 ## running out of Stamina, drops it: its RF follows.
 func _hold_block(f: FighterState) -> void:
 	if f.defense_held:
-		f.stamina_milli -= _precision_cut(f, f.action.block_stamina_drain_per_second * 1000 / TICKS_PER_SECOND)
+		var drain := f.action.block_stamina_drain_per_second * 1000 / TICKS_PER_SECOND
+		var off := f.stats.blocking_off_hand()
+		if off and off.off_hand_kind == WeaponData.OffHand.SEAL:
+			drain = drain * (1000 - rules.off_hand_effect(off, f.stats)) / 1000
+		f.stamina_milli -= _precision_cut(f, drain)
 	if not f.defense_held or f.stamina_milli <= 0:
 		f.stamina_milli = maxi(0, f.stamina_milli)
 		f.holding_block = false

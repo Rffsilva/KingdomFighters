@@ -1,5 +1,7 @@
 # Weapon attack design
 
+> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Normal and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [combat-rework.md](combat-rework.md) is right.
+
 The philosophy behind every weapon attack (light, medium and heavy) in Kingdom Fighters, written by the user (2026-10-21): what the attacks are for, how they are balanced and what they try to achieve. The scores of the built weapons are in [weapon-charts.md](../content/weapon-charts.md); the Skills have their own [design guide](skill-design-guide.md).
 
 ## What weapon attacks are for

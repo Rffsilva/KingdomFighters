@@ -1,7 +1,7 @@
 extends Node2D
 ## Kingdom mode: the character walks around their castle's courtyard. Out
 ## here only walking works (the fight kit is put away); standing at a door
-## or the Armory and pressing Use picks it: the Arena (a duel pit), the
+## or the Armory and pressing Use picks it: the Arena (waves of soldiers), the
 ## Dungeon door (stairs down to the gate hall, east of the castle: the staging
 ## area, where the Gatekeeper's lectern opens the descent, dungeon_gate.gd),
 ## the Armory (its menu, gear_chest.gd), the Gemsmith's counter
@@ -34,6 +34,7 @@ const KingdomBank := preload("res://scripts/game/kingdom_bank.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
 const ARENA := "res://scenes/arena.tscn"
+const DUEL_PIT := "res://scenes/duel_pit.tscn"
 const CHARACTERS := "res://scenes/characters.tscn"
 const HALL_PLACE := "Gate hall"
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
@@ -293,11 +294,10 @@ func staging_party() -> Array[Dictionary]:
 	return out
 
 
-## Why the Arena can't be entered now, or "". Closed for now (the user kept
-## it "coming soon", 2026-10-25): the duel pit stays built in arena.gd. Lift
-## it by returning "".
+## Why the Arena can't be entered now, or "". Open since 2026-10-27, when it
+## became the wave Arena (arena.gd).
 func arena_blocked() -> String:
-	return "The Arena is coming soon."
+	return ""
 
 
 ## Why the descent can't start now, or "". Alone, never.
@@ -331,6 +331,13 @@ func use_spot(id: StringName) -> void:
 			else:
 				get_tree().paused = false
 				get_tree().change_scene_to_file(ARENA)
+		&"duel_pit":
+			var why := arena_blocked()
+			if why != "":
+				_say(why)
+			else:
+				get_tree().paused = false
+				get_tree().change_scene_to_file(DUEL_PIT)
 		&"dungeon":
 			teleport(LAYOUT.hall_arrival, &"hall")
 		&"hall_stairs":
@@ -379,6 +386,7 @@ func _open_gate() -> void:
 	touch.release_all()
 	touch.visible = false
 	var reason := descent_blocked()
+	gate.sheet = character
 	gate.open(staging_party(), reason == "", reason, joinable_runs())
 
 
@@ -552,6 +560,8 @@ func _spot_text(id: StringName) -> String:
 	match id:
 		&"arena":
 			return "Enter the Arena"
+		&"duel_pit":
+			return "Enter the Duel Pit"
 		&"dungeon":
 			return "Go down to the gate hall"
 		&"hall_stairs":

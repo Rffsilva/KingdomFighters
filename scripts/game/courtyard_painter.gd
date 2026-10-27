@@ -402,12 +402,13 @@ func _draw_keep(canvas: CanvasItem) -> void:
 		_stone_rect(canvas, m, style.keep_stone, int(x0 / 30.0))
 		x0 += MERLON_WIDTH * 2.0
 	for x in [-1100.0, -900.0, -700.0, -500.0, -280.0, 0.0, 280.0]:
-		if absf(x - layout.arena_door_x) > 80 and absf(x - layout.dungeon_door_x) > 80:
+		if absf(x - layout.arena_door_x) > 80 and absf(x - layout.dungeon_door_x) > 80 and absf(x - layout.duel_pit_door_x) > 80:
 			_draw_banner(canvas, Vector2(at(Vector2(x, wall.end.y)).x, top + 14))
 	_draw_banner(canvas, Vector2(at(Vector2(-150, wall.end.y)).x, top + 14))
 	_draw_banner(canvas, Vector2(at(Vector2(150, wall.end.y)).x, top + 14))
-	_draw_door(canvas, layout.arena_door_x, "ARENA", false)
-	_draw_door(canvas, layout.dungeon_door_x, "DUNGEON", true)
+	_draw_door(canvas, layout.arena_door_x, "ARENA", false, &"arena")
+	_draw_door(canvas, layout.duel_pit_door_x, "DUEL PIT", false, &"duel_pit")
+	_draw_door(canvas, layout.dungeon_door_x, "DUNGEON", true, &"dungeon")
 	for side in [left, right - TOWER_WIDTH]:
 		var tower := Rect2(side, foot_y - TOWER_HEIGHT, TOWER_WIDTH, TOWER_HEIGHT)
 		_stone_rect(canvas, tower, style.keep_dark, int(side))
@@ -436,7 +437,7 @@ func _draw_banner(canvas: CanvasItem, top_mid: Vector2) -> void:
 ## A door in the keep's wall: an arch with a plaque over it. The Arena's
 ## stands open on a sunlit sand floor, the Dungeon's on stairs going down
 ## under a raised portcullis.
-func _draw_door(canvas: CanvasItem, x: int, label: String, dungeon: bool) -> void:
+func _draw_door(canvas: CanvasItem, x: int, label: String, dungeon: bool, id: StringName) -> void:
 	var foot := at(Vector2(x, layout.keep_wall.end.y))
 	var half := layout.door_width / 2.0 - 8.0
 	var arch := PackedVector2Array([foot + Vector2(-half, 0)])
@@ -445,7 +446,7 @@ func _draw_door(canvas: CanvasItem, x: int, label: String, dungeon: bool) -> voi
 		var a := PI + PI * k / 6.0
 		arch.append(foot + Vector2(cos(a) * half, -spring + sin(a) * half))
 	arch.append(foot + Vector2(half, 0))
-	var lit := highlight == (&"dungeon" if dungeon else &"arena")
+	var lit := highlight == id
 	# The frame of dressed stone, then the opening.
 	var frame := PackedVector2Array()
 	for p in arch:

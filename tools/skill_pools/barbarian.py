@@ -46,6 +46,10 @@ SKILLS = [
          desc="Shrugs off pain: extra poise and cheaper costs for a while.",
          f=(10, 4, 14), no_hitbox=True, self_buff=dict(id="thick_hide", name="Thick Hide", duration=360, poise=1, cost=80),
          motion="breathe", look="blunt"),
+    dict(id="battering_shove", name="Battering Shove", cat="special", type="melee", req=dict(str=24),
+         desc="Drives a shoulder into the enemy ahead and shoves them far back, clearing space around you.",
+         f=(10, 4, 22), dmg=60, hs=22, poise=1, reach=44, hw=30, push=(110, 12),
+         motion="shoulder_charge", look="blunt", shape="crash"),
     # --- Specials, tier III (Str 54) ---
     dict(id="meteor_hammer", name="Meteor Hammer", cat="special", type="melee", req=dict(str=54),
          desc="Leaps high and crashes down far ahead, a wide impact that staggers everything under it.",

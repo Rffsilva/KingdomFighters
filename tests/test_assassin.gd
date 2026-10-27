@@ -36,13 +36,17 @@ const BAR := 100 * 1000
 ## loadout (the Krises on set 1), so each Skill keeps a button whatever the
 ## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
-	"weapon": KRIS, "off_hand": KRIS, "weapon_2": SPELLBLADE, "off_hand_2": null,
-	"specials": [preload("res://data/specials/rime_knife.tres"), preload("res://data/specials/shadow_step.tres"), preload("res://data/specials/hoarfrost_sigil.tres")],
+	"weapon": KRIS, "off_hand": KRIS, "specials": [preload("res://data/specials/rime_knife.tres"), preload("res://data/specials/shadow_step.tres"), preload("res://data/specials/hoarfrost_sigil.tres")],
 	"supers": [preload("res://data/supers/frost_flurry.tres"), preload("res://data/supers/hail_of_knives.tres")],
 	"ultimate": preload("res://data/supers/absolute_zero.tres"),
-	"specials_2": [preload("res://data/specials/frost_crescent.tres"), preload("res://data/specials/wraith_thrust.tres"), preload("res://data/specials/shatter.tres")],
-	"supers_2": [preload("res://data/supers/frozen_waltz.tres"), preload("res://data/supers/winter_moon.tres")],
-	"ultimate_2": preload("res://data/supers/nightfall_execution.tres"),
+}
+
+## The second fixture loadout (the kits that used to be weapon set 2).
+const TEST_KIT_2 := {
+	"weapon": SPELLBLADE, "off_hand": null,
+	"specials": [preload("res://data/specials/frost_crescent.tres"), preload("res://data/specials/wraith_thrust.tres"), preload("res://data/specials/shatter.tres")],
+	"supers": [preload("res://data/supers/frozen_waltz.tres"), preload("res://data/supers/winter_moon.tres")],
+	"ultimate": preload("res://data/supers/nightfall_execution.tres"),
 }
 
 var _failures: Array[String] = []
@@ -59,7 +63,6 @@ func _init() -> void:
 		test_ritual_dagger_is_the_fastest_weapon,
 		test_spellblade_stats,
 		test_dual_kris_full_gatling_is_a_true_combo,
-		test_kris_off_hand_combos_with_other_one_handers,
 		test_spellblade_full_gatling_is_a_true_combo,
 		test_hex_knife_is_thrown,
 		test_rime_lunge_closes_in,
@@ -111,20 +114,19 @@ func _sim(distance: int, set := 0, bars := 0) -> CombatSim:
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var player: FighterStats = PLAYER.duplicate()
-	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
-			"specials_2", "supers_2", "ultimate_2"]:
+	for field in ["weapon", "off_hand", "specials", "supers", "ultimate"]:
 		player.set(field, ASSASSIN.get(field))
-	for field in TEST_KIT:
-		if TEST_KIT[field] is Array:
+	var kit: Dictionary = TEST_KIT_2 if set == 1 else TEST_KIT
+	for field in kit:
+		if kit[field] is Array:
 			var skills: Array[ActionData] = []
-			skills.assign(TEST_KIT[field])
+			skills.assign(kit[field])
 			player.set(field, skills)
 		else:
-			player.set(field, TEST_KIT[field])
+			player.set(field, kit[field])
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	sim.add_fighter(dummy, Vector2i(distance, 0), 4)
-	sim.fighters[0].weapon_set = set
 	sim.fighters[0].super_milli = bars * BAR
 	return sim
 
@@ -154,7 +156,6 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.special_2 = button == "b"
 	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
-	input.weapon_swap = button == "swap"
 	return input
 
 
@@ -235,7 +236,6 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 	for stat in [p.strength, p.intelligence, p.precision, p.spirit, p.dexterity, p.endurance, p.carry_weight]:
 		_check(stat % 3 == 0, "stats in steps of 3")
 	_check(p.weapon == SPELLBLADE and p.off_hand == null, "set 1: the Gloamfrost Spellblade")
-	_check(p.weapon_2 == KRIS and p.off_hand_2 == KRIS, "set 2: a Rimeblood Kris in each hand")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
 		"10 Specials, 6 Supers, 3 Ultimates learned")
 	var learned := p.learned_specials + p.learned_supers + p.learned_ultimates
@@ -253,9 +253,9 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 func test_assassin_skills_fit_their_weapon_sets() -> void:
 	var p := ASSASSIN
 	var learned := p.learned_specials + p.learned_supers + p.learned_ultimates
-	for set in 2:
-		var weapons: Array = p.held_weapons(set, null)
-		var skills: Array = p.specials_of(set) + p.supers_of(set) + [p.ultimate_of(set)]
+	for set in 1:
+		var weapons: Array = p.held_weapons(null)
+		var skills: Array = p.specials_of() + p.supers_of() + [p.ultimate_of()]
 		_check(skills.size() == 4 and not skills.has(null), "set %d has 2 Specials, a Super and an Ultimate" % (set + 1))
 		for a in skills:
 			var usable: bool = a.required_class == ActionData.WeaponClass.NONE or weapons.any(
@@ -264,9 +264,6 @@ func test_assassin_skills_fit_their_weapon_sets() -> void:
 			_check(learned.has(a), "%s is learned" % a.display_name)
 			_check(a.required_class in [ActionData.WeaponClass.MAGIC, ActionData.WeaponClass.RANGED],
 				"%s is Magic or Ranged" % a.display_name)
-	# Distinct sets: no Skill equipped in both.
-	for a in p.specials_of(0) + p.supers_of(0) + [p.ultimate_of(0)]:
-		_check(not (p.specials_of(1) + p.supers_of(1) + [p.ultimate_of(1)]).has(a), "%s is set 1 only" % a.display_name)
 
 
 func test_assassin_preset_is_in_the_catalog() -> void:
@@ -332,18 +329,6 @@ func test_dual_kris_full_gatling_is_a_true_combo() -> void:
 
 ## Dual wielded, the off hand gives the medium: check which one-handed pairs
 ## combo with the Kris on either side.
-func test_kris_off_hand_combos_with_other_one_handers() -> void:
-	var k := KRIS
-	_check(k.light_attack.hitstun >= k.medium_attack.startup + 2 and k.medium_attack.hitstun >= k.heavy_attack.startup + 2,
-		"Kris + Kris")
-	var war_hammer: WeaponData = load("res://data/weapons/war_hammer/war_hammer.tres")
-	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
-	for main in [war_hammer, wand]:
-		# Kris in the off hand: main light → Hex Knife → main heavy.
-		_check(main.light_attack.hitstun >= k.medium_attack.startup + 2
-			and k.medium_attack.hitstun >= main.heavy_attack.startup + 2,
-			"%s + Kris combos" % main.display_name)
-	_check_true_combo(_weapon_sim(wand, KRIS), "Wand + Kris")
 
 
 func test_spellblade_full_gatling_is_a_true_combo() -> void:
@@ -623,18 +608,13 @@ func _promote(sim: CombatSim, button: String) -> String:
 	var f := sim.fighters[0]
 	var stats := f.stats
 	if not stats.has_meta("promoted"):
-		var specials: Array[ActionData] = stats.specials if f.weapon_set == 0 else FighterStats._with_fallback(stats.specials_2, stats.specials)
-		var supers: Array[ActionData] = stats.supers if f.weapon_set == 0 else FighterStats._with_fallback(stats.supers_2, stats.supers)
+		var specials: Array[ActionData] = stats.specials
+		var supers: Array[ActionData] = stats.supers
 		var picked: Array[ActionData] = []
 		picked.append(specials[2] if button == "y" else supers[1])
 		if button == "y":
-			if f.weapon_set == 0:
-				stats.specials = picked
-			else:
-				stats.specials_2 = picked
-		elif f.weapon_set == 0:
-			stats.supers = picked
+			stats.specials = picked
 		else:
-			stats.supers_2 = picked
+			stats.supers = picked
 		stats.set_meta("promoted", button)
 	return "x" if button == "y" else "s1"

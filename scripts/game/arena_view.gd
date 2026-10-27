@@ -49,7 +49,7 @@ const SKY_STRIKE_LIFE := 16
 const EMBERS := 36
 ## Flagstones per grid cell along each side.
 const STONES_PER_CELL := 2
-## The Skills bar: 6 slots (3 Specials, 2 Supers, the Ultimate) along the
+## The Skills bar: 4 slots (2 Specials, the Super, the Ultimate) along the
 ## bottom of the 1280×720 view. Centered in the Training Room, between the
 ## stick on the left and the touch buttons on the right; in Versus each side
 ## has its own at its edge.
@@ -64,7 +64,7 @@ const HUD_ICON := 26.0
 ## The icons of potions and coins on the floor, in pixels.
 const PICKUP_POTION_ICON := 34.0
 const PICKUP_COIN_ICON := 26.0
-const SKILL_BAR_WIDTH := 6 * 80.0 + 5 * 6.0
+const SKILL_BAR_WIDTH := 4 * 80.0 + 3 * 6.0
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
 var sim: CombatSim
@@ -546,6 +546,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 	var p := f.phase()
 	_draw_telegraph(f, feet)
+	_draw_cone(f)
 	_draw_guard(f)
 	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.area_radius > 0:
 		var radius := float(f.stats.scaled(f.action.area_radius))
@@ -687,6 +688,37 @@ func _draw_guard(f: FighterState) -> void:
 		points.append(to_screen(f.pos + Vector2i(Vector2.from_angle(base - half + 2.0 * half * k / 12.0) * r)))
 	draw_polyline(points, Color(STYLE.ink, 0.75), 10.0)
 	draw_polyline(points, Color(STYLE.bone, 0.95), 6.0)
+
+
+## A melee Combo or Unique also hits in a cone in front (CombatSim.cone_percent_of):
+## its floor shape is drawn faintly while the move winds up and brighter while it is
+## active, so the width of the swing can be read.
+func _draw_cone(f: FighterState) -> void:
+	if f.status != FighterState.Status.ACTION or f.action.kind != ActionData.Kind.ATTACK:
+		return
+	var phase := f.phase()
+	if phase == FighterState.Phase.RECOVERY:
+		return
+	var a := f.action
+	var cone := sim.cone_percent_of(a)
+	if cone <= 0:
+		return
+	var dir := Facing.VECTORS[f.facing]
+	var side := Vector2i(-dir.y, dir.x)
+	var unit := float(CombatSim.UNITS_PER_PX)
+	var length := float(f.stats.radius() + f.stats.scaled(a.reach)) * unit
+	var half := float(f.stats.scaled(a.half_width)) * unit
+	var spread := length * cone / 100.0
+	var elbow := minf(half * 100.0 / cone, length)
+	var pts := PackedVector2Array()
+	var corners: Array[Vector2] = [Vector2(0, -half), Vector2(elbow, -half), Vector2(length, -maxf(spread, half)),
+		Vector2(length, maxf(spread, half)), Vector2(elbow, half), Vector2(0, half)]
+	for c in corners:
+		pts.append(to_screen(f.pos + Vector2i(Vector2(dir) * c.x / Facing.SCALE + Vector2(side) * c.y / Facing.SCALE)))
+	var alpha := 0.1 if phase == FighterState.Phase.STARTUP else 0.22
+	draw_colored_polygon(pts, Color(STYLE.telegraph, alpha))
+	pts.append(pts[0])
+	draw_polyline(pts, Color(STYLE.telegraph, alpha * 3.0), 2.0)
 
 
 ## A rectangle on the floor in front of `f`: `length` past its body, `half`
@@ -879,7 +911,7 @@ func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
 	var holy := LOOKS.defense_shape(block.id) == &"holy"
 	var color: Color = STYLE.damage_type_colors[&"holy"][0] if holy else STYLE.parry
 	var facing := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
-	var half := (block.block_arc + 0.5) * TAU / Facing.COUNT
+	var half := (block.block_arc + sim.block_arc_bonus(f) + 0.5) * TAU / Facing.COUNT
 	var points := PackedVector2Array()
 	for k in 13:
 		var dir := facing.rotated(lerpf(-half, half, k / 12.0)) * 30.0
@@ -2377,7 +2409,7 @@ func _button_names(action: String) -> String:
 
 func _controls_text() -> String:
 	var parts: Array[String] = []
-	for pair in [["Normal", "normal"], ["Unique", "unique"], ["Block / parry", "defense"], ["Dash", "dodge"]]:
+	for pair in [["Combo", "normal"], ["Unique", "unique"], ["Block / parry", "defense"], ["Dash", "dodge"]]:
 		parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
 	parts.append("Menu: Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 	return "   ".join(parts)

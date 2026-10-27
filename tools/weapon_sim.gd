@@ -117,14 +117,9 @@ func _fighter(w: WeaponData) -> FighterStats:
 	f.display_name = w.display_name
 	f.weapon = w
 	f.off_hand = null
-	f.weapon_2 = null
-	f.off_hand_2 = null
 	f.specials = []
 	f.supers = []
 	f.ultimate = null
-	f.specials_2 = []
-	f.supers_2 = []
-	f.ultimate_2 = null
 	f.level = LEVEL
 	f.refill_on_ko = false
 	return f

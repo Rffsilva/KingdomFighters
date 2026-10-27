@@ -58,9 +58,6 @@ const SUPER_SLOTS := 1
 ## the defense when the main hand also holds a weapon. Ignored next to a
 ## two-handed weapon.
 @export var off_hand: WeaponData
-## The second weapon set, switched to in combat (RT + LT).
-@export var weapon_2: WeaponData
-@export var off_hand_2: WeaponData
 @export var dodge: ActionData
 
 ## Specials on LB and RB, in that order. Empty entries mean no Special.
@@ -68,11 +65,6 @@ const SUPER_SLOTS := 1
 ## The Super (later entries are unused).
 @export var supers: Array[ActionData] = []
 @export var ultimate: ActionData
-## The Skills of weapon set 2, slot by slot. An empty slot uses set 1's Skill
-## in that slot, so a fighter with no set 2 Skills keeps the same ones.
-@export var specials_2: Array[ActionData] = []
-@export var supers_2: Array[ActionData] = []
-@export var ultimate_2: ActionData
 
 @export_group("Learned")
 ## Every Skill the fighter has learned on the way to its level (one Special
@@ -165,11 +157,8 @@ func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
 			copy.off_hand = null
 	if not unit.specials.is_empty():
 		copy.specials = unit.specials.duplicate()
-		copy.specials_2 = []
 		copy.supers = []
-		copy.supers_2 = []
 		copy.ultimate = null
-		copy.ultimate_2 = null
 	if unit.ai:
 		copy.ai = unit.ai
 	return copy
@@ -268,22 +257,36 @@ func dodge_distance_percent() -> int:
 	return race.dodge_distance_percent if race else 100
 
 
-## The main-hand and off-hand weapons of weapon set `set` (0 or 1).
-func main_hand(set: int) -> WeaponData:
-	return weapon_2 if set == 1 else weapon
+## The main-hand weapon.
+func main_hand() -> WeaponData:
+	return weapon
 
 
-func off_hand_of(set: int) -> WeaponData:
-	return off_hand_2 if set == 1 else off_hand
+## The weapons that attack: those in hand, but an off hand (it only blocks).
+## Fists with none.
+func attack_weapons(default_weapon: WeaponData) -> Array[WeaponData]:
+	var out: Array[WeaponData] = []
+	for w in held_weapons(null):
+		if not w.is_off_hand():
+			out.append(w)
+	if out.is_empty() and default_weapon:
+		out.append(default_weapon)
+	return out
 
 
-## The weapons in hand in weapon set `set`: the main hand first, then the off
-## hand (none next to a two-handed weapon). Both hands empty: `default_weapon`
-## (Fists).
-func held_weapons(set: int, default_weapon: WeaponData) -> Array[WeaponData]:
+## The off hand that blocks, or null: none next to a two-handed weapon.
+func blocking_off_hand() -> WeaponData:
+	if off_hand and off_hand.is_off_hand() and not (weapon and weapon.two_handed):
+		return off_hand
+	return null
+
+
+## The weapons in hand: the main hand first, then the off hand (none next to
+## a two-handed weapon). Both hands empty: `default_weapon` (Fists).
+func held_weapons(default_weapon: WeaponData) -> Array[WeaponData]:
 	var held: Array[WeaponData] = []
-	var main := main_hand(set)
-	var off := off_hand_of(set)
+	var main := weapon
+	var off := off_hand
 	if main:
 		held.append(main)
 	if off and not (main and main.two_handed):
@@ -293,23 +296,21 @@ func held_weapons(set: int, default_weapon: WeaponData) -> Array[WeaponData]:
 	return held
 
 
-## The Specials (SPECIAL_SLOTS of them) of weapon set `set` (0 or 1). The
+## The Specials (SPECIAL_SLOTS of them). The
 ## kit has 2 Specials and 1 Super (docs/design/combat-rework.md); the third
 ## Special and the second Super that older data lists stay unused until the
 ## Skill pools are redone (stage 6).
-func specials_of(set: int) -> Array[ActionData]:
+func specials_of() -> Array[ActionData]:
 	if not uses_skills():
 		return []
-	var list := specials if set == 0 else _with_fallback(specials_2, specials)
-	return list if is_boss() else _first(list, SPECIAL_SLOTS)
+	return specials if is_boss() else _first(specials, SPECIAL_SLOTS)
 
 
-## The Super (SUPER_SLOTS of them) of weapon set `set`.
-func supers_of(set: int) -> Array[ActionData]:
+## The Super (SUPER_SLOTS of them).
+func supers_of() -> Array[ActionData]:
 	if not uses_skills():
 		return []
-	var list := supers if set == 0 else _with_fallback(supers_2, supers)
-	return list if is_boss() else _first(list, SUPER_SLOTS)
+	return supers if is_boss() else _first(supers, SUPER_SLOTS)
 
 
 ## A boss keeps the kit its data lists (docs/design/bosses.md).
@@ -324,20 +325,12 @@ static func _first(list: Array[ActionData], count: int) -> Array[ActionData]:
 	return out
 
 
-## The Ultimate of weapon set `set`.
-func ultimate_of(set: int) -> ActionData:
+## The Ultimate.
+func ultimate_of() -> ActionData:
 	if not uses_skills():
 		return null
-	return ultimate_2 if set == 1 and ultimate_2 else ultimate
+	return ultimate
 
-
-## `own`, with its empty slots filled from `base`.
-static func _with_fallback(own: Array[ActionData], base: Array[ActionData]) -> Array[ActionData]:
-	var out: Array[ActionData] = []
-	for k in maxi(own.size(), base.size()):
-		var a: ActionData = own[k] if k < own.size() else null
-		out.append(a if a else (base[k] if k < base.size() else null))
-	return out
 
 
 ## The armor pieces worn, in slot order (empty slots left out).
@@ -422,29 +415,29 @@ func weapon_gem(w: WeaponData, effect: int) -> int:
 	return GearGems.sum(w, effect)
 
 
-## What weapon gem `effect` adds up to over the weapons of weapon set `set`
-## (the Skills of a set take the gems of both its hands).
-func set_gem(set: int, effect: int) -> int:
+## What weapon gem `effect` adds up to over the weapons in hand (the Skills
+## take the gems of both hands).
+func set_gem(effect: int) -> int:
 	var total := 0
-	for w in held_weapons(set, null):
+	for w in held_weapons(null):
 		total += GearGems.sum(w, effect)
 	return total
 
 
 ## Whether any weapon carries a gem (a quick way out for the sim).
 func has_weapon_gems() -> bool:
-	for w in [weapon, off_hand, weapon_2, off_hand_2]:
+	for w in [weapon, off_hand]:
 		if w and not w.gems.is_empty():
 			return true
 	return false
 
 
-## The weight of everything equipped: armor and the weapons of both sets.
+## The weight of everything equipped: armor and the weapons.
 func equip_weight() -> int:
 	var total := 0
 	for piece in armor():
 		total += piece.weight
-	for w in [weapon, off_hand, weapon_2, off_hand_2]:
+	for w in [weapon, off_hand]:
 		if w:
 			total += w.weight
 	return total

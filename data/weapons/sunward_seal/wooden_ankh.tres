@@ -20,6 +20,7 @@ requirement = 6
 tier = 1
 family = &"sunward_seal"
 display_name = "Wooden Ankh"
+off_hand_kind = 2
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")
 heavy_attack = ExtResource("4_heavy_attack")

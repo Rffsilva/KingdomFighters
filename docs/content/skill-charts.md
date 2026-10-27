@@ -6,6 +6,8 @@ Axes: **Dmg** Damage, **Cast** Cast time, **Rng** Range, **Area**, **Hit** Hitst
 
 Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, heavy 6 (the user).
 
+Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-purposes.md](skill-purposes.md); see the [design](../design/skill-purposes.md).
+
 **Generated**: `python3 tools/skill_chart.py` scores every Skill a preset learns or the Training Room offers from its data and rewrites the tables below, plus `data/skill_charts.json`, the scores the Characters screen draws as each Skill's star chart. Run it after adding or changing a Skill. The breakpoints that turn the numbers into scores are at the top of the script (**Proposed**, set so the built Skills spread over the scale); an attack Skill is scored against a reference weapon with 15 base damage. Archetypes lists the presets that learn the Skill; "prototype" Skills are only in the Training Room's Character tab.
 
 ## Specials
@@ -28,6 +30,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Axe Kick | prototype | Neutral | 5 | 5 | 1 | 3 | 6 | 7 | 1 | 0 | 6 | **34** |
 | Barbed Quarrel | Ranger | Ranged | 5 | 6 | 6 | 2 | 3 | 4 | 2 | 0 | 0 | **28** |
 | Barkskin | Druid | Magic | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | **14** |
+| Battering Shove | Barbarian | Melee | 2 | 6 | 1 | 5 | 3 | 0 | 9 | 0 | 3 | **29** |
 | Battle Cry | prototype | Neutral | 1 | 6 | 0 | 7 | 2 | 4 | 6 | 3 | 0 | **29** |
 | Beckoning Sigil | Scholar | Magic | 3 | 4 | 4 | 5 | 5 | 0 | 7 | 0 | 3 | **31** |
 | Benediction | Cleric | Holy | 5 | 2 | 0 | 7 | 6 | 0 | 4 | 5 | 3 | **32** |
@@ -105,6 +108,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Gale of Pages | Scholar | Magic | 5 | 3 | 6 | 4 | 6 | 0 | 8 | 0 | 3 | **35** |
 | Giant's Hurl | Barbarian | Melee | 7 | 2 | 9 | 3 | 6 | 4 | 4 | 0 | 6 | **41** |
 | Glacial Assassination | Assassin | Magic | 7 | 4 | 5 | 8 | 6 | 4 | 7 | 4 | 3 | **48** |
+| Glacial Gust | Assassin | Magic | 3 | 6 | 1 | 5 | 3 | 0 | 9 | 0 | 0 | **27** |
 | Glyph Bolt | Scholar | Magic | 8 | 6 | 8 | 1 | 4 | 2 | 1 | 0 | 0 | **30** |
 | Godfall | Barbarian | Melee | 9 | 2 | 6 | 10 | 8 | 0 | 9 | 0 | 6 | **50** |
 | Grand Treatise | Scholar | Neutral | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | **12** |
@@ -195,6 +199,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Relic Hurl | Cleric | Neutral | 6 | 3 | 7 | 3 | 6 | 4 | 6 | 0 | 3 | **38** |
 | Rending Crescent | Gladiator | Ranged | 7 | 4 | 7 | 6 | 5 | 4 | 4 | 0 | 6 | **43** |
 | Repulse | Wizard | Magic | 4 | 4 | 0 | 7 | 5 | 0 | 7 | 0 | 3 | **30** |
+| Repulsor Pulse | Wizard | Magic | 3 | 5 | 1 | 5 | 3 | 0 | 9 | 0 | 0 | **26** |
 | Retiarius Net | Gladiator | Ranged | 1 | 6 | 6 | 5 | 6 | 4 | 5 | 1 | 3 | **37** |
 | Retreating Shot | Assassin, Monk, Ranger | Ranged | 3 | 7 | 9 | 0 | 4 | 0 | 3 | 0 | 0 | **26** |
 | Rime Knife | Assassin | Ranged | 1 | 8 | 7 | 1 | 2 | 8 | 1 | 0 | 0 | **28** |
@@ -225,6 +230,7 @@ Scale: each axis is 0 to 10 (the user, 2026-10-16); Poise is light 0, medium 3, 
 | Skirmish Throw | Ranger | Ranged | 3 | 7 | 4 | 2 | 5 | 7 | 4 | 0 | 3 | **35** |
 | Skull Splitter | Barbarian | Melee | 9 | 2 | 4 | 3 | 6 | 4 | 3 | 0 | 6 | **37** |
 | Skyreaver Leap | Monk | Ranged | 6 | 1 | 5 | 7 | 6 | 7 | 7 | 0 | 3 | **42** |
+| Smiting Shove | Crusader | Melee | 2 | 6 | 1 | 5 | 3 | 0 | 9 | 0 | 3 | **29** |
 | Snap Shot | Ranger | Ranged | 5 | 9 | 8 | 0 | 2 | 4 | 1 | 4 | 0 | **33** |
 | Snare Line | Ranger | Ranged | 7 | 7 | 3 | 2 | 5 | 4 | 5 | 1 | 0 | **34** |
 | Snaring Tendril | Druid | Magic | 1 | 5 | 5 | 2 | 3 | 4 | 1 | 1 | 0 | **22** |
@@ -519,13 +525,13 @@ Each archetype's average score on each axis, per category: the shape of its star
 
 | Archetype | Damage | Cast time | Range | Area | Hitstun | CC | Displacement | Utility |
 |---|---|---|---|---|---|---|---|---|
-| Assassin | 4.2 | 5.6 | 4.3 | 3.3 | 4.1 | 3.6 | 3.4 | 2.2 |
+| Assassin | 4.2 | 5.7 | 4.2 | 3.3 | 4.1 | 3.4 | 3.6 | 2.1 |
 | Scholar | 4.4 | 4.4 | 3.1 | 3.8 | 4.4 | 3.4 | 3.6 | 1.9 |
-| Wizard | 5.2 | 4.1 | 4.4 | 3.6 | 4.0 | 3.1 | 3.1 | 1.9 |
+| Wizard | 5.1 | 4.1 | 4.3 | 3.6 | 4.0 | 3.0 | 3.3 | 1.9 |
 | Monk | 4.8 | 4.4 | 3.6 | 3.8 | 4.1 | 3.4 | 3.5 | 1.9 |
 | Ranger | 4.1 | 5.8 | 4.1 | 2.8 | 4.6 | 2.8 | 3.5 | 2.2 |
-| Barbarian | 4.5 | 4.0 | 2.8 | 4.0 | 4.4 | 3.0 | 4.0 | 1.5 |
-| Crusader | 4.8 | 4.5 | 2.7 | 3.9 | 4.1 | 2.3 | 3.4 | 1.9 |
+| Barbarian | 4.4 | 4.1 | 2.7 | 4.1 | 4.4 | 2.9 | 4.2 | 1.4 |
+| Crusader | 4.7 | 4.5 | 2.7 | 3.9 | 4.1 | 2.2 | 3.6 | 1.8 |
 | Druid | 4.0 | 4.9 | 3.0 | 4.1 | 4.4 | 2.6 | 3.5 | 2.4 |
 | Gladiator | 4.0 | 5.1 | 3.4 | 3.8 | 4.4 | 2.8 | 3.6 | 2.5 |
 | Cleric | 4.1 | 3.7 | 3.2 | 3.7 | 4.3 | 2.9 | 3.8 | 2.0 |

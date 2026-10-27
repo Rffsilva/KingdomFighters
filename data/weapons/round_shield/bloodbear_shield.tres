@@ -20,6 +20,7 @@ requirement = 60
 tier = 3
 family = &"round_shield"
 display_name = "Bloodbear Shield"
+off_hand_kind = 1
 scaling = SubResource("StatScaling_1")
 melee = true
 is_shield = true

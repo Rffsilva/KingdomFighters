@@ -37,7 +37,8 @@ static func attack_damage_milli(w: WeaponData, a: ActionData, stats: FighterStat
 ## The weapons in hand when `w` is held with `partner`.
 static func hands(w: WeaponData, partner: WeaponData) -> Array[WeaponData]:
 	var held: Array[WeaponData] = [w]
-	if partner != null and not w.two_handed and not partner.two_handed:
+	if partner != null and not w.two_handed and not partner.two_handed and not partner.is_off_hand() \
+			and not w.is_off_hand():
 		held.append(partner)
 	return held
 
@@ -81,21 +82,41 @@ static func text(w: WeaponData, stats: FighterStats, rules: StatRules, partner: 
 	var scaling := scaling_text(w, rules)
 	if scaling != "":
 		lines.append(scaling)
+	if w.is_off_hand():
+		lines.append(off_hand_text(w, stats, rules))
+		return "\n".join(lines)
 	if stats == null:
 		return "\n".join(lines)
 	if w.scaling != null:
 		lines.append("Power %s" % power_text(w, stats, rules, partner))
-	lines.append("Damage: Light %d, Medium %d, Heavy %d" % attack_damage_list(w, stats, rules, partner))
+	lines.append("Damage: Combo %d, %d, %d, Unique %d" % attack_damage_list(w, stats, rules, partner))
 	return "\n".join(lines)
 
 
-## [light, medium, heavy] damage.
+## What an off hand does for its wearer: "Blocked hits cost 32% less Stamina".
+## `stats` null: what its scaling stat does, without numbers.
+static func off_hand_text(w: WeaponData, stats: FighterStats, rules: StatRules) -> String:
+	var amount := rules.off_hand_effect(w, stats) if stats != null else 0
+	match w.off_hand_kind:
+		WeaponData.OffHand.SHIELD:
+			return "Shield: blocked hits cost %.1f%% less Stamina with Strength" % (amount / 10.0) if stats else "Shield: its scaling cuts the Stamina blocked hits cost"
+		WeaponData.OffHand.SEAL:
+			return "Seal: holding the block drains %.1f%% less Stamina with Spirit" % (amount / 10.0) if stats else "Seal: its scaling cuts the Stamina holding the block drains"
+		WeaponData.OffHand.CATALYST:
+			return "Catalyst: the block covers %d more directions on each side with Intelligence" % amount if stats else "Catalyst: its scaling widens the block's area"
+		WeaponData.OffHand.BUCKLER:
+			return "Buckler: the block is %.1f%% faster with Precision" % (amount / 10.0) if stats else "Buckler: its scaling speeds up the block"
+	return ""
+
+
+## [Combo 1, 2, 3, Unique] damage.
 static func attack_damage_list(w: WeaponData, stats: FighterStats, rules: StatRules, partner: WeaponData = null) -> Array:
 	return [attack_damage(w, w.light_attack, stats, rules, partner),
 		attack_damage(w, w.medium_attack, stats, rules, partner),
-		attack_damage(w, w.heavy_attack, stats, rules, partner)]
+		attack_damage(w, w.heavy_attack, stats, rules, partner),
+		attack_damage(w, w.unique_action(), stats, rules, partner)]
 
 
 ## "25/40/60": the three attacks' damage.
 static func attack_damages(w: WeaponData, stats: FighterStats, rules: StatRules, partner: WeaponData = null) -> String:
-	return "%d/%d/%d" % attack_damage_list(w, stats, rules, partner)
+	return "%d/%d/%d" % attack_damage_list(w, stats, rules, partner).slice(0, 3)

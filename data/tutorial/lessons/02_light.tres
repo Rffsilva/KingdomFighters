@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "The light attack is your fastest attack. Use it to hit first, to stop the opponent's attack and to start combos. When an enemy is close, attacks turn you toward it on their own, so you don't need to aim. Several hits in a row make a combo."
-instruction = "Hit the training dummy (the figure in front of you) 3 times with the light attack: {normal}."
+intro = "The Combo attack is your fastest attack. Use it to hit first, to stop the opponent's attack and to start combos. When an enemy is close, attacks turn you toward it on their own, so you don't need to aim. Several hits in a row make a combo."
+instruction = "Hit the training dummy (the figure in front of you) 3 times with the Combo attack: {normal}."
 goal = 1
 count = 3
 roles = Array[StringName]([&"light"])
@@ -16,7 +16,7 @@ demo = Array[String](["10 light", "40 light", "70 light"])
 
 [resource]
 script = ExtResource("1")
-title = "Light attack"
+title = "Combo attack"
 chapter = "Basics"
 level = 0
 player = ExtResource("3")

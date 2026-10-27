@@ -33,11 +33,14 @@ func _ready() -> void:
 	InputBindings.add_gamepad_ui_buttons()
 	_settings = SettingsOverlay.new()
 	add_child(_settings)
+	_character = CharacterOverlay.new()
+	add_child(_character)
 	_build()
 	_panel.visible = false
 
 
 var _settings: SettingsOverlay
+var _character: CharacterOverlay
 
 
 func is_open() -> bool:
@@ -72,7 +75,7 @@ func close() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _settings.is_open():
+	if _settings.is_open() or _character.is_open():
 		return
 	var toggle: bool = (event is InputEventKey and event.pressed and not event.echo
 			and event.physical_keycode == KEY_ESCAPE)
@@ -158,6 +161,9 @@ func _build() -> void:
 	actions.add_child(_feedback_edit)
 	_feedback = _button(actions, "Send feedback", func():
 		TextPrompt.ask(_feedback_edit, "What was unclear or wrong in this step?"))
+	_button(actions, "Character", func():
+		var sim: CombatSim = tutorial.runner.sim
+		_character.open(CharacterInfo.text(sim, sim.fighters[0])))
 	_button(actions, "Settings", _settings.open)
 	_back = _button(actions, "Main menu", func():
 		tutorial.leave())

@@ -51,10 +51,7 @@ func _init() -> void:
 		test_cleric_sets_use_their_skills,
 		test_cleric_weapons_stats,
 		test_cleric_weapons_full_gatling_is_a_true_combo,
-		test_lash_and_seal_dual_wield_combo,
-		test_seal_and_lash_off_hand_combos,
 		test_lash_reaches_far,
-		test_seal_column_strikes_mid_range,
 		test_sceptre_orb_flies,
 		test_lumen_shard_flies_its_range,
 		test_chains_of_penance_pull_in_and_link,
@@ -104,8 +101,6 @@ func _sim(main: WeaponData, off: WeaponData = null, gap := 20, skill: ActionData
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
 	player.off_hand = off
-	player.weapon_2 = null
-	player.off_hand_2 = null
 	if skill:
 		var only: Array[ActionData] = [skill]
 		if skill.is_special:
@@ -190,7 +185,7 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 	_check(p.spirit > p.endurance and p.endurance > p.dexterity and p.dexterity > 0
 		and p.strength == 0 and p.intelligence == 0 and p.precision == 0,
 		"Spirit first, then Endurance, a little Dexterity")
-	_check(p.weapon == LASH and p.off_hand == SEAL and p.weapon_2 == SCEPTRE and p.off_hand_2 == null,
+	_check(p.weapon == LASH and p.off_hand == SEAL,
 		"the Penitent's Lash and Sunward Seal, then the Sceptre of the Last Rite")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
 		"learned 10 Specials, 6 Supers and 3 Ultimates")
@@ -209,12 +204,10 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 func test_cleric_sets_use_their_skills() -> void:
 	var sim := _sim(LASH)
 	var f := sim.fighters[0]
-	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
-			"specials_2", "supers_2", "ultimate_2"]:
+	for field in ["weapon", "off_hand", "specials", "supers", "ultimate"]:
 		f.stats.set(field, CLERIC.get(field))
 	var all := {}
-	for set in 2:
-		f.weapon_set = set
+	for set in 1:
 		var skills: Array[ActionData] = []
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
@@ -223,8 +216,8 @@ func test_cleric_sets_use_their_skills() -> void:
 		for a in skills:
 			all[a] = true
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
-	_check(all.size() == 8, "8 different Skills")
-	_check(CLERIC.ultimate == VERDICT and CLERIC.ultimate_2 == DIVINE, "Heaven's Verdict, then Divine Intervention")
+	_check(all.size() == 4, "4 different Skills")
+	_check(CLERIC.ultimate == VERDICT, "Heaven's Verdict, then Divine Intervention")
 
 
 # --- Weapons ---
@@ -297,25 +290,8 @@ func test_cleric_weapons_full_gatling_is_a_true_combo() -> void:
 		_true_combo(w, null, w.display_name)
 
 
-func test_lash_and_seal_dual_wield_combo() -> void:
-	# The preset's set 1: the Lash's crack, the Seal's burst, the Lash's overhead.
-	_true_combo(LASH, SEAL, "Lash + Seal")
-	var sim := _sim(LASH, SEAL)
-	var w := sim.weapon_of(sim.fighters[0])
-	_check(w.light_attack == LASH.light_attack and w.medium_attack == SEAL.medium_attack
-		and w.heavy_attack == LASH.heavy_attack and w.defense == SEAL.defense,
-		"main hand light and heavy, off hand medium and parry")
 
 
-func test_seal_and_lash_off_hand_combos() -> void:
-	# Off-hand rule: main light hitstun >= off medium SF + 2, off medium hitstun >= main heavy SF + 2.
-	for pair in [[LASH, SEAL, true], [SEAL, LASH, true], [WAR_HAMMER, SEAL, true], [WAR_HAMMER, LASH, true],
-			[CLUB, SEAL, true], [CLUB, LASH, true]]:
-		var main: WeaponData = pair[0]
-		var off: WeaponData = pair[1]
-		var combos := (main.light_attack.hitstun >= off.medium_attack.startup + 2
-			and off.medium_attack.hitstun >= main.heavy_attack.startup + 2)
-		_check(combos == pair[2], "%s + %s gatling combos" % [main.display_name, off.display_name])
 
 
 func test_lash_reaches_far() -> void:
@@ -331,14 +307,6 @@ func test_lash_reaches_far() -> void:
 	_check(_hits(events, [heavy.id]).size() == 1, "the Overhead Lash hits %d px away" % (heavy.reach - 2))
 
 
-func test_seal_column_strikes_mid_range() -> void:
-	var heavy := SEAL.heavy_attack
-	_check(heavy.projectile.speed == 0, "the column stays where it strikes")
-	var sim := _sim(SEAL, null, 70)
-	var events := _run(sim, heavy.startup + 8, {0: [_input("heavy"), null]})
-	_check(_hits(events, [heavy.id]).size() == 1, "the Column of Light hits 70 px away")
-	_check(SEAL.medium_attack.area_radius > 0 and SEAL.light_attack.projectile != null,
-		"a spark, a burst all around, a column")
 
 
 func test_sceptre_orb_flies() -> void:

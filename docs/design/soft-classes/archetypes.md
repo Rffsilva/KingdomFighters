@@ -64,7 +64,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Examples**: *Arcane Orb* (I), *Blink* (II), *Arcane Nova* (III), Super *Arcane Barrage*, Ultimate *Singularity* (pulls everything in, then explodes).
 
 ### The Ranger (Precision)
-- **Fantasy**: a hunter (the Fencer until 2026-10-21). Light armor, throwing knives, a crossbow or a bow, never where the hit lands: every attack is thrown or shot.
+- **Fantasy**: a hunter (the Fencer until 2026-10-21). Light armor, throwing knives, a buckler or a bow, never where the hit lands: every attack is thrown or shot.
 - **Armor**: Delayed damage (and dodge i-frames).
 - **Skills**: quick throws and shots, snares and caltrops, volleys, shots fired point-blank while rolling or dashing past, counters, cheap repeatable moves.
 - **Examples**: *Skirmish Throw* (I), *Counter Shot* (II, a counter), *Pinning Shot*, Super *Thousand Knives*, Ultimate *Hunt's End* (a dash-in that triggers a cinematic volley).

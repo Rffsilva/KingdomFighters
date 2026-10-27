@@ -1,5 +1,7 @@
 # Combat
 
+> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Normal and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [combat-rework.md](combat-rework.md) is right.
+
 - **Souls-like**: real-time, built around stamina, commitment and dodging.
 - **Frame-based like fighting games.** Timing and reading frames are core skills.
 - **No lock-on.** Actions go in the direction the character is moving or facing.

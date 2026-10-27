@@ -4,8 +4,7 @@ extends Resource
 ## Every Action has startup (SF), active (AF) and recovery (RF) frames.
 
 ## BLOCK: a shield's block (directional, held past its AF).
-## WEAPON_SWAP: switches weapon sets on its first AF frame.
-enum Kind { ATTACK, PARRY, DODGE, BLOCK, WEAPON_SWAP }
+enum Kind { ATTACK, PARRY, DODGE, BLOCK }
 
 ## Poise level of an attack, lowest to highest.
 enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }
@@ -57,7 +56,7 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## away from the user.
 ## A cone in front of the attacker the hit also covers, on top of the
 ## reach / half_width box: the tangent of its half angle in percent (100 = 45
-## degrees). 0 = SimConfig.normal_cone_percent for a melee Normal or Unique.
+## degrees). 0 = SimConfig.normal_cone_percent for a melee Combo or Unique.
 @export var cone_percent := 0
 @export var area_radius := 0
 ## Proximity lock: when the action starts, the character turns to face the

@@ -27,6 +27,10 @@ Range is how far a Skill travels; Area is how much space its effect covers. A sm
 
 A **Special** also spends budget on its **Poise**: light, medium or heavy. Supers and Ultimates have their own poise levels (super and ultimate poise), so Poise is not part of their budget; only Specials define it. Poise is worth **light 0, medium 3, heavy 6** points (the user, 2026-10-16), so a heavier Poise takes a big share of a Special's budget.
 
+## Purposes
+
+Every Skill also has a **primary purpose** (combo starter, extender or finisher, reversal, mobility, control, ...) read from its chart and data: see [skill-purposes.md](skill-purposes.md). Design a Skill for a purpose first, then check the chart shows it.
+
 ## Recording the chart
 
 Most of the axes are objective, some are not, but a Skill designer should always keep the chart in mind when designing a new Skill. Each axis scores **0 to 10** (the user, 2026-10-16). Estimate how many points the Skill has on each axis and **save the values with the Skill** (in [skill-charts.md](../content/skill-charts.md), which `tools/skill_chart.py` fills from the Skills' data; the chart itself is a visualization), so anyone (or any AI) designing the next one knows what kind of Skills an archetype already has.

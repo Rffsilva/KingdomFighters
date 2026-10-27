@@ -25,8 +25,6 @@ func _init() -> void:
 		player.intelligence = 25
 		player.weapon = main
 		player.off_hand = setup[1]
-		player.weapon_2 = null
-		player.off_hand_2 = null
 		var sim := CombatSim.new(CONFIG, 1)
 		sim.add_fighter(player, Vector2i(0, 0), 0)
 		sim.add_fighter(DUMMY.duplicate(), Vector2i(50, 0), 4)
@@ -39,7 +37,7 @@ func _init() -> void:
 	var p: FighterStats = PLAYER.duplicate()
 	_check(WeaponReadout.attack_damage(leveled, leveled.light_attack, p, rules)
 		> WeaponReadout.attack_damage(HAMMER, HAMMER.light_attack, p, rules), "gear level raises the readout")
-	_check(WeaponReadout.text(HAMMER, p, rules).contains("Light"), "the text names the attacks")
+	_check(WeaponReadout.text(HAMMER, p, rules).contains("Combo"), "the text names the attacks")
 	_check(WeaponReadout.base_text(leveled).contains("+12"), "the base text names the gear level")
 	_finish()
 

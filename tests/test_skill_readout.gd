@@ -26,14 +26,12 @@ func _init() -> void:
 		p.intelligence = setup[1]
 		p.weapon = setup[0]
 		p.off_hand = null
-		p.weapon_2 = null
-		p.off_hand_2 = null
 		for c in by_class:
 			var a: ActionData = by_class[c]
 			var sim := CombatSim.new(CONFIG, 1)
 			sim.add_fighter(p.duplicate(), Vector2i.ZERO, 0)
-			var usable := CharacterSheet.usable(a, CharacterSheet.hands(p, 0))
-			var read := SkillReadout.damage(a, p, 0, CONFIG)
+			var usable := CharacterSheet.usable(a, CharacterSheet.hands(p))
+			var read := SkillReadout.damage(a, p, CONFIG)
 			if usable:
 				var milli := sim.hit_damage_milli(sim.fighters[0], a, a.projectile == null)
 				_check(read == (milli + 500) / 1000, "%s with %s: sim %d, readout %d" % [a.id, setup[0].display_name, milli, read])
@@ -41,11 +39,11 @@ func _init() -> void:
 			else:
 				_check(read == 0, "%s without its weapon reads 0 (%d)" % [a.id, read])
 	_check(checked >= 2, "checked usable Skills (%d)" % checked)
-	_check(SkillReadout.text(null, PLAYER, 0, CONFIG) == "", "no Skill, no text")
+	_check(SkillReadout.text(null, PLAYER, CONFIG) == "", "no Skill, no text")
 	var t := Time.get_ticks_msec()
 	var all := 0
 	for a in CATALOG.specials:
-		all += SkillReadout.damage(a, PLAYER, 0, CONFIG)
+		all += SkillReadout.damage(a, PLAYER, CONFIG)
 	print("readout of %d specials: %d ms" % [CATALOG.specials.size(), Time.get_ticks_msec() - t])
 	if _failures.is_empty():
 		print("test_skill_readout: all passed")

@@ -77,7 +77,7 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"dungeon", &"hall_stairs", &"gatekeeper", &"armory", &"gemsmith", &"jeweler", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
+	_check(ids == [&"arena", &"duel_pit", &"dungeon", &"hall_stairs", &"gatekeeper", &"armory", &"gemsmith", &"jeweler", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
 		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the Armory, the Gemsmith, the Celestial Jeweler, the Kingdom Bank, the Trainer, the Helper, the stands and the duel marks can be used")
 	# The gate hall: reached from the Dungeon door's stairs, walled in, with the Gatekeeper behind his lectern.
 	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door]:
@@ -219,8 +219,8 @@ func _test_chest() -> void:
 	_check(chest.visible and c.weapons_chosen and c.armor_chosen and c.skills_chosen,
 		"the chest starts from what the character fights with")
 	for w in CATALOG.weapons:
-		for hand in GearChest.HANDS:
-			_check(w in GearChest.choices(hand), "%s can be picked for every hand" % w.display_name)
+		_check(w in GearChest.choices(1 if w.is_off_hand() else 0), "%s can be picked for its hand" % w.display_name)
+		_check(not (w in GearChest.choices(0 if w.is_off_hand() else 1)), "%s is not offered for the other hand" % w.display_name)
 	for piece in CATALOG.armor:
 		_check(piece in GearChest.choices(GearChest.HANDS + piece.slot), "%s is in the chest" % piece.display_name)
 	# Any weapon, whatever the stats.
@@ -229,18 +229,17 @@ func _test_chest() -> void:
 	chest.equip(0, maul)
 	chest.equip(2, wand)
 	_check(c.to_preset(CATALOG.presets, PLAYER).weapon == maul, "a level 1 character wields the Greatmaul")
-	# Any weapon in any hand: a two-handed one takes both hands, a shield the
-	# off hand, a one-handed one in the off hand replaces a two-handed main.
-	var club: WeaponData = load("res://data/weapons/club/club.tres")
+	# The main hand takes any weapon (a two-handed one empties the off hand);
+	# the off hand takes only a shield, seal, catalyst or buckler.
 	var shield: WeaponData = load("res://data/weapons/round_shield/round_shield.tres")
-	chest.equip(1, maul)
-	_check(c.weapons[0] == maul and c.weapons[1] == null, "a two-handed weapon picked for the off hand takes both hands")
-	chest.equip(1, club)
-	_check(c.weapons[0] == null and c.weapons[1] == club, "a one-handed off hand replaces the two-handed main")
-	chest.equip(0, shield)
-	_check(c.weapons[0] == null and c.weapons[1] == shield, "a shield goes in the off hand")
+	var club: WeaponData = load("res://data/weapons/club/club.tres")
 	chest.equip(0, club)
-	_check(c.weapons[0] == club and c.weapons[1] == shield, "a one-handed main hand")
+	chest.equip(1, shield)
+	_check(c.weapons[0] == club and c.weapons[1] == shield, "a one-handed main hand and a shield")
+	chest.equip(0, maul)
+	_check(c.weapons[0] == maul and c.weapons[1] == null, "a two-handed weapon empties the off hand")
+	chest.equip(1, shield)
+	_check(c.weapons[0] == null and c.weapons[1] == shield, "...and an off hand picked next to it replaces it")
 	chest.equip(0, maul)
 	# Armor up to the carry capacity.
 	var capacity := chest.rules.carry_capacity(c.fighter_stats())
@@ -272,13 +271,13 @@ func _test_chest() -> void:
 	# Skills: the set with the Wand can use Magic Missile; the Greatmaul's can't.
 	chest.show_tab(GearChest.Tab.SKILLS)
 	chest.picked = 0
-	_check(chest.locked_reason(missile, 0, p) != "", "Magic Missile is locked in the Greatmaul's set")
-	_check(chest.locked_reason(missile, 1, p) == "" or not missile.requirements_met(p), "but not in the Wand's")
-	chest.put_skill(CharacterSheet.SET_SIZE, lunge)
+	_check(chest.locked_reason(missile, p) != "", "Magic Missile is locked in the Greatmaul's set")
+	_check(chest.locked_reason(missile, p) == "" or not missile.requirements_met(p), "but not in the Wand's")
+	chest.put_skill(2, lunge)
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()
 	var back: CharacterSheet = saved.slots[0]
-	_check(back.set_skills[CharacterSheet.SET_SIZE] == lunge and back.weapons[0] == maul, "every change is saved")
+	_check(back.set_skills[2] == lunge and back.weapons[0] == maul, "every change is saved")
 	var closed := []
 	chest.closed.connect(func(): closed.append(true))
 	chest.close()
@@ -317,7 +316,7 @@ func _test_scene() -> void:
 	yard.sim.fighters[0].pos = LAYOUT.door_spot(LAYOUT.arena_door_x).get_center() * CombatSim.UNITS_PER_PX
 	yard._physics_process(1.0 / 60.0)
 	_check(yard.spot.get("id") == &"arena", "standing at the Arena's door")
-	_check(yard.arena_blocked() != "", "the Arena's door is closed: coming soon")
+	_check(yard.arena_blocked() == "", "the Arena's door is open")
 	yard.use_spot(&"dungeon")
 	_check(LAYOUT.in_hall(yard.feet()) and yard.feet() == LAYOUT.hall_arrival, "the Dungeon door's stairs lead down to the gate hall")
 	yard._physics_process(1.0 / 60.0)

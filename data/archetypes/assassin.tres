@@ -15,5 +15,5 @@ id = &"assassin"
 display_name = "Assassin"
 description = "Intelligence and Precision. Frost and shadow: a Barrier and Delayed damage."
 starting_stats = Array[int]([0, 3, 3, 0, 0, 0, 0])
-weapons = Array[ExtResource("1_weapon")]([ExtResource("2_gloamfrost_spellblade"), null, null, null])
+weapons = Array[ExtResource("1_weapon")]([ExtResource("2_gloamfrost_spellblade"), null])
 armor = Array[ExtResource("1_armor")]([ExtResource("3_light_helm"), ExtResource("4_light_gloves"), ExtResource("5_light_chest"), ExtResource("6_light_pants")])

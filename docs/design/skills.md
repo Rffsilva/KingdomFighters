@@ -1,5 +1,7 @@
 # Skills
 
+> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Normal and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [combat-rework.md](combat-rework.md) is right.
+
 **Skills** is the group name for a fighter's **Specials** (X / B / Y, cost Mana and Stamina), **Supers** (1 bar of the Super gauge) and **Ultimates** (3 bars).
 
 Every Skill is designed with the [Skill design guide](skill-design-guide.md): its **star chart** (Damage, Cast time, Range, Area, Hitstun, CC, Displacement, Utility, plus Poise for Specials) and the **budget** rules.

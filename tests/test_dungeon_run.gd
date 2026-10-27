@@ -388,16 +388,54 @@ func _test_run() -> void:
 	_check(a == b, "the same run makes the same map")
 
 
+func _test_floors() -> void:
+	var crypt := DungeonRun.THEMES[0]
+	var yard := DungeonRun.THEMES[1]
+	_check(crypt.floor_count() == 3 and crypt.level_of_floor(1) == 2 and crypt.level_of_floor(3) == 4 and crypt.floor_of_level(3) == 2
+		and crypt.floor_of_level(1) == 0, "a dungeon has 3 floors playing its levels 2 to 4")
+	_check(crypt.level_data(crypt.level_of_floor(1)).end_rank == &"elite" and crypt.level_data(crypt.level_of_floor(2)).end_rank == &"fighter"
+		and crypt.level_data(crypt.level_of_floor(3)).boss_room, "floor 1 ends with an Elite, floor 2 with a Fighter, floor 3 with the boss")
+	var sheet := CharacterSheet.new()
+	_check(DungeonRun.dungeon_open(sheet, 0) and not DungeonRun.dungeon_open(sheet, 1), "the second dungeon starts locked")
+	_check(DungeonRun.floor_open(sheet, 0, 1) and not DungeonRun.floor_open(sheet, 0, 2), "only floor 1 is open at first")
+	var run := DungeonRun.new(crypt, 2, 5, [{"name": "A", "level": 5}] as Array[Dictionary])
+	_check(run.floor_number() == 1 and run.record_clear(sheet) and not run.record_clear(sheet), "clearing a floor is written once")
+	_check(DungeonRun.floor_open(sheet, 0, 2) and not DungeonRun.floor_open(sheet, 0, 3), "...and opens the next floor")
+	sheet.record_clear(crypt.id, 3)
+	_check(DungeonRun.dungeon_open(sheet, 1) and DungeonRun.floor_open(sheet, 1, 1) and not DungeonRun.floor_open(sheet, 1, 2),
+		"the boss floor opens the next dungeon")
+	var again := CharacterSheet.from_dict(sheet.to_dict())
+	_check(again.floors_cleared(crypt.id) == 3 and again.floors_cleared(yard.id) == 0, "progress is saved with the character")
+	_check(not "dungeon_floors" in JSON.parse_string(sheet.to_code()), "...and not sent in a character's code")
+	var gate: DungeonGate = DungeonGate.new()
+	root.add_child(gate)
+	var fresh := CharacterSheet.new()
+	gate.sheet = fresh
+	var party: Array[Dictionary] = [{"name": "Ana", "level": 6}]
+	gate.open(party)
+	gate.pick_floor(2)
+	gate.pick_theme(1)
+	_check(gate.floor_number() == 1 and gate.theme_index == 0, "locked floors and dungeons can't be picked")
+	_check(gate._level_buttons[1].disabled and gate._theme_buttons[1].disabled, "...and are shown shut")
+	_check(gate._detail.text.contains("Recommended level 1 to 10"), "the Gatekeeper shows the recommended levels")
+	fresh.record_clear(crypt.id, 3)
+	gate.open(party)
+	gate.pick_theme(1)
+	_check(gate.theme_index == 1 and gate.floor_number() == 1, "beating the boss unlocks the Graveyard")
+	gate.queue_free()
+
+
 func _test_gate_menu() -> void:
+	_test_floors()
 	var gate: DungeonGate = DungeonGate.new()
 	root.add_child(gate)
 	var party: Array[Dictionary] = [{"name": "Ana", "level": 6}, {"name": "Bo", "level": 9}]
 	gate.open(party)
-	_check(gate.visible and gate.monster_level == 8 and gate.level == 1, "the menu opens on level 1, monsters at the party's average")
-	gate.pick_level(3)
-	_check(gate._detail.text.begins_with("\""), "the Gatekeeper has a line for the level")
+	_check(gate.visible and gate.monster_level == 8 and gate.floor_number() == 1 and gate.level == 2, "the menu opens on floor 1, monsters at the party's average")
+	gate.pick_floor(2)
+	_check(gate._detail.text.contains("\""), "the Gatekeeper has a line for the floor")
 	gate.pick_monster_level(12)
-	_check(gate.level == 3 and gate.monster_level == 12, "the dungeon level and the monsters' level are set apart")
+	_check(gate.level == 3 and gate.floor_number() == 2 and gate.monster_level == 12, "the floor and the monsters' level are set apart")
 	gate.pick_monster_level(0)
 	_check(gate.monster_level == 8, "the party's level brings the suggestion back")
 	gate.pick_monster_level(99)

@@ -29,7 +29,6 @@ var locked: Array[bool] = []
 ## Round wins that take the match.
 var rounds_to_win := DEFAULT_ROUNDS
 ## Per side: the weapon set it starts every round with (0 or 1).
-var start_set: Array[int] = [0, 0]
 ## Per side: the gamepad preset its player uses (an InputBindings preset id).
 var controls: Array[String] = []
 
@@ -136,13 +135,6 @@ func move_cursor(controller: int, dir: int) -> void:
 	if side != NO_SIDE:
 		pick[side] = wrapi(pick[side] + dir, 0, preset_count)
 
-
-## Sets the starting weapon set (0 or 1) of the side the controller is
-## picking for now.
-func choose_start_set(controller: int, weapon_set: int) -> void:
-	var side := active_side(controller)
-	if side != NO_SIDE:
-		start_set[side] = weapon_set
 
 
 ## Switches the gamepad preset of a gamepad's own side (dir -1 or 1), while
