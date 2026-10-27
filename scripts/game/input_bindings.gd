@@ -40,7 +40,7 @@ const STICK_DEADZONE := 0.3
 const ACTIONS := [
 	["move_up", "Move up"], ["move_down", "Move down"],
 	["move_left", "Move left"], ["move_right", "Move right"],
-	["normal", "Normal attack"], ["unique", "Unique attack"],
+	["normal", "Combo attack"], ["unique", "Unique attack"],
 	["defense", "Block / parry"], ["dodge", "Dash"],
 	["special_1", "Special 1"], ["special_2", "Special 2"],
 	["super", "Super"], ["ultimate", "Ultimate"],
@@ -67,7 +67,7 @@ const DEFAULTS := {
 const GAMEPAD_PRESETS := [["arcade", "Arcade"], ["soulslike", "Soulslike"], ["custom", "Custom"]]
 const DEFAULT_GAMEPAD_PRESET := "arcade"
 
-## Arcade: face buttons attack (X Normal, Y Unique), A dashes, B blocks or
+## Arcade: face buttons attack (X Combo, Y Unique), A dashes, B blocks or
 ## parries, the shoulders are the Specials and the triggers the Super and the
 ## Ultimate.
 const ARCADE := {
@@ -81,7 +81,7 @@ const ARCADE := {
 	"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
 }
 
-## Soulslike: the right shoulder and trigger attack (Normal, Unique), the left
+## Soulslike: the right shoulder and trigger attack (Combo, Unique), the left
 ## trigger blocks or parries, the face buttons hold the Skills.
 const SOULSLIKE := {
 		"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],

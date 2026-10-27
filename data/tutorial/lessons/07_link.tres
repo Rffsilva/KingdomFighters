@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Some hits leave the opponent stuck for a moment. If you attack during that moment, your next hit lands for sure. That is called a link. With the Fists, a Unique that hits links into a Normal."
+intro = "Some hits leave the opponent stuck for a moment. If you attack during that moment, your next hit lands for sure. That is called a link. With the Fists, a Unique that hits links into a Combo."
 instruction = "Land a Unique with {unique}, then press {normal} the moment your arm finishes swinging, while the dummy is still stuck."
 goal = 1
 roles = Array[StringName]([&"light"])
@@ -17,7 +17,7 @@ demo = Array[String](["10 heavy", "56 light"])
 
 [resource]
 script = ExtResource("1")
-title = "Unique into Normal"
+title = "Unique into Combo"
 chapter = "Combos"
 level = 1
 player = ExtResource("3")

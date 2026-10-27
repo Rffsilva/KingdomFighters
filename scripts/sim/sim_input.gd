@@ -1,16 +1,16 @@
 class_name SimInput
 extends RefCounted
 ## One fighter's input for one tick. Buttons are true only on the tick they
-## were pressed. The kit (docs/design/combat-rework.md): Normal and Unique
+## were pressed. The kit (docs/design/combat-rework.md): Combo and Unique
 ## attacks, Block / Parry, Dash, 2 Specials, a Super and an Ultimate.
 
 var move_dir := Facing.NONE
-## The Normal attack (the weapon's chain; after a block or parry, the counter).
+## The Combo attack (the weapon's chain; after a block or parry, the counter).
 var normal := false
 ## The weapon family's Unique attack.
 var unique := false
 ## A monster's second attack. No player button sends it: players reach the
-## medium through the Normal's chain, counters and dash attack. Only the AI
+## medium through the Combo's chain, counters and dash attack. Only the AI
 ## presses it, so a boss keeps its three attacks.
 var medium_attack := false
 ## Block with an off hand, parry without one (the weapon's defense).

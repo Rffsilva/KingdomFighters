@@ -2,7 +2,7 @@ extends Node2D
 ## On-screen controls for touch screens, one of the 3 first-class input
 ## methods with keyboard and gamepad. A stick on the left (centered where the
 ## thumb lands) and the gamepad's buttons on the right, placed like on the
-## pad: the face buttons in a diamond (Y Unique, X Normal, B Block / Parry,
+## pad: the face buttons in a diamond (Y Unique, X Combo, B Block / Parry,
 ## A Dash) with the shoulders (LB, RB: the Specials) and triggers (LT Super,
 ## RT Ultimate) above. Each button shows its pad name and what it does with the
 ## loadout in hand.
@@ -36,7 +36,7 @@ const BUTTONS := [
 const GAUGE_MOVES := ["super", "ultimate"]
 ## Fixed names; the Skills are named from the loadout.
 const NAMES := {
-	"normal": "Normal", "unique": "Unique",
+	"normal": "Combo", "unique": "Unique",
 	"dodge": "Dash", "reset": "Reset", "menu": "Menu",
 }
 

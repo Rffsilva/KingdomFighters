@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "A Normal or a Unique that hits can be cancelled into a Special (you skip the attack's last moment and the Special starts at once), which keeps the combo going. It's how you end a combo with big damage."
+intro = "A Combo or a Unique that hits can be cancelled into a Special (you skip the attack's last moment and the Special starts at once), which keeps the combo going. It's how you end a combo with big damage."
 instruction = "Land a Unique with {unique}, then press {special_2} right as it connects."
 goal = 1
 roles = Array[StringName]([&"special"])

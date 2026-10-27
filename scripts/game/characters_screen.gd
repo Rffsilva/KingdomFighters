@@ -703,7 +703,7 @@ func _damage_brief(hand: int, w: WeaponData, s: FighterStats) -> String:
 		return ""
 	if w.is_off_hand():
 		return " - %s" % WeaponReadout.off_hand_text(w, s, rules)
-	return " - base %d, Normal %d / %d / %d, Unique %d" % [w.damage,
+	return " - base %d, Combo %d / %d / %d, Unique %d" % [w.damage,
 		WeaponReadout.attack_damage(w, w.light_attack, s, rules),
 		WeaponReadout.attack_damage(w, w.medium_attack, s, rules),
 		WeaponReadout.attack_damage(w, w.heavy_attack, s, rules),

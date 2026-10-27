@@ -182,13 +182,13 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 	if input.unique and w.unique_action():
 		return w.unique_action()
 	if input.medium_attack or input.normal:
-		# Right after a blocked hit, the Normal (or medium) is the block's
+		# Right after a blocked hit, the Combo (or medium) is the block's
 		# guard counter.
 		if in_guard_cancel(f) and f.block_resume.guard_counter:
 			return f.block_resume.guard_counter
 		if input.medium_attack and w.medium_attack:
 			return w.medium_attack
-		# Right after a parry, and in the last frames of a dash, the Normal is
+		# Right after a parry, and in the last frames of a dash, the Combo is
 		# the medium attack (the parry counter, the dash attack: can_start).
 		if (in_parry_counter(f) or in_dash_attack_window(f)) and w.medium_attack:
 			return w.medium_attack
@@ -483,7 +483,7 @@ func is_special_cancel(f: FighterState, a: ActionData) -> bool:
 	return a.is_special and in_heavy_cancel(f)
 
 
-## The on-hit cancel window into Skills (combat rework): any Normal or Unique
+## The on-hit cancel window into Skills (combat rework): any Combo or Unique
 ## that connected, in its AF and the chain window after it, or a projectile
 ## one from its projectile's contact to the end, since its short AF is over
 ## before the projectile lands. Skills themselves don't cancel into Skills.
@@ -1547,7 +1547,7 @@ func hitbox_contains(f: FighterState, t: FighterState) -> bool:
 
 
 ## The cone an action's hit also covers (see SimConfig.normal_cone_percent):
-## its own, or the default for a melee Normal chain attack or Unique.
+## its own, or the default for a melee Combo chain attack or Unique.
 func cone_percent_of(a: ActionData) -> int:
 	if a.cone_percent > 0:
 		return a.cone_percent

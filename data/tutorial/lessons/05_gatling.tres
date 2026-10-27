@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "A combo is several attacks in a row. The simplest is the Normal chain: press the Normal again just as the first hit connects, and it continues into the second hit, then the third.\nA chain only continues when your hit connects (it hits or is blocked), not when it misses."
+intro = "A combo is several attacks in a row. The simplest is the Combo chain: press the Combo again just as the first hit connects, and it continues into the second hit, then the third.\nA chain only continues when your hit connects (it hits or is blocked), not when it misses."
 instruction = "Press {normal} 3 times in a row as each hit connects, to chain the three hits."
 goal = 1
 roles = Array[StringName]([&"heavy"])
@@ -16,7 +16,7 @@ demo = Array[String](["10 light", "16 light", "26 light"])
 
 [resource]
 script = ExtResource("1")
-title = "Normal chain"
+title = "Combo chain"
 chapter = "Combos"
 level = 0
 player = ExtResource("3")

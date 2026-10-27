@@ -688,7 +688,7 @@ func _draw_guard(f: FighterState) -> void:
 	draw_polyline(points, Color(STYLE.bone, 0.95), 6.0)
 
 
-## A melee Normal or Unique also hits in a cone in front (CombatSim.cone_percent_of):
+## A melee Combo or Unique also hits in a cone in front (CombatSim.cone_percent_of):
 ## its floor shape is drawn faintly while the move winds up and brighter while it is
 ## active, so the width of the swing can be read.
 func _draw_cone(f: FighterState) -> void:
@@ -2399,7 +2399,7 @@ func _button_names(action: String) -> String:
 
 func _controls_text() -> String:
 	var parts: Array[String] = []
-	for pair in [["Normal", "normal"], ["Unique", "unique"], ["Block / parry", "defense"], ["Dash", "dodge"]]:
+	for pair in [["Combo", "normal"], ["Unique", "unique"], ["Block / parry", "defense"], ["Dash", "dodge"]]:
 		parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
 	parts.append("Menu: Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 	return "   ".join(parts)

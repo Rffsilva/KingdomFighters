@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-intro = "Your Unique attack is slower and stronger than the Normal. Enemies can see it coming, so use it when they can't react, like right after another hit."
+intro = "Your Unique attack is slower and stronger than the Combo. Enemies can see it coming, so use it when they can't react, like right after another hit."
 instruction = "Hit the dummy with your Unique attack: {unique}."
 goal = 1
 roles = Array[StringName]([&"heavy"])

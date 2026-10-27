@@ -1,26 +1,26 @@
 # Controls
 
-> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Normal and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [combat-rework.md](combat-rework.md) is right.
+> **Combat rework (built 2026-10-26):** this document was written for light / medium / heavy attacks, the Gatling and two weapon sets. Combo and Unique attacks, off hands, the poise bar and 2 + 1 + 1 Skills replaced them: where the two differ, [combat-rework.md](combat-rework.md) is right.
 
 **Three first-class input methods: gamepad, keyboard and touch.** Every action can be done with any of them. The design is written in Xbox gamepad notation; the keyboard and touch versions map onto it.
 
 ## The kit (combat rework, stage 1 built 2026-10-26)
-Eight buttons cover the whole fight (see [combat-rework.md](combat-rework.md)): **Normal** attack, **Unique** attack, **Block / Parry**, **Dash** (the dodge), two **Specials**, the **Super** and the **Ultimate**. The Skills are on the top buttons. There is no weapon swap button and no two-button input.
+Eight buttons cover the whole fight (see [combat-rework.md](combat-rework.md)): **Combo** attack, **Unique** attack, **Block / Parry**, **Dash** (the dodge), two **Specials**, the **Super** and the **Ultimate**. The Skills are on the top buttons. There is no weapon swap button and no two-button input.
 
 ## Gamepad Presets
 The gamepad has three presets, chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (LB / RB):
 - **Arcade** (the default): face buttons for the attacks, the dash and the block; shoulders for the Specials, triggers for the Super and the Ultimate.
-- **Soulslike**: the Normal on the right shoulder, the Unique on the right trigger, the block on the left trigger, the Skills on the face buttons.
+- **Soulslike**: the Combo on the right shoulder, the Unique on the right trigger, the block on the left trigger, the Skills on the face buttons.
 - **Custom**: starts as Arcade; the only preset that can be rebound.
 
 | Button | Arcade | Soulslike |
 |---|---|---|
 | **A** | Dash | Dash |
-| **X** | Normal attack | Special 1 |
+| **X** | Combo attack | Special 1 |
 | **Y** | Unique attack | Super |
 | **B** | Block / parry | Special 2 |
 | **LB** | Special 1 | Ultimate |
-| **RB** | Special 2 | Normal attack |
+| **RB** | Special 2 | Combo attack |
 | **LT** | Super | Block / parry |
 | **RT** | Ultimate | Unique attack |
 
@@ -30,7 +30,7 @@ View resets (Training Room) and Start / Menu opens the menu on both.
 |---|---|---|
 | **Left stick** or **D-pad** | Move | Not an Action. Snaps to 8 directions and sets facing. The D-pad is an alternative to the stick (arcade sticks) |
 | **Right stick** | _(unused for now)_ | |
-| **Normal** | Normal attack | The weapon's cone attack; pressing it again as a hit connects chains it (stage 2) |
+| **Combo** | Combo attack | The weapon's cone attack; pressing it again as a hit connects chains it (stage 2) |
 | **Unique** | Unique attack | One per weapon family. Until stage 5 gives each family its own, the old heavy attack stands in for it |
 | **Block / Parry** | B on Arcade | Blocks with an off hand, parries without one (stage 4; until then the weapon's own defense) |
 | **Dash** | A | The dodge and the dash are the same action. The only function of A (no interact button) |
@@ -47,7 +47,7 @@ View resets (Training Room) and Start / Menu opens the menu on both.
 | Action | Key |
 |---|---|
 | Move | W A S D (they steer the menus too, like the arrows) |
-| Normal / Unique | J / K |
+| Combo / Unique | J / K |
 | Block / parry | I |
 | Dash | Space |
 | Specials | 1 / 2 |
@@ -57,8 +57,8 @@ View resets (Training Room) and Start / Menu opens the menu on both.
 
 ## Touch
 - **Left side: a stick** that appears wherever the thumb lands.
-- **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y Unique top, X Normal left, B Block / Parry right, A Dash bottom), with LB and RB (the Specials) above it and LT and RT (the Super and the Ultimate) above those. Supers and the Ultimate have gold rims.
-- **Each button shows its pad name and what it does with the loadout in hand**: Normal, Unique, Parry (or Block with a shield), Dash, and the names of the Specials, Super and Ultimate. A Skill whose weapon type isn't in hand, or an empty slot, is dimmed.
+- **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y Unique top, X Combo left, B Block / Parry right, A Dash bottom), with LB and RB (the Specials) above it and LT and RT (the Super and the Ultimate) above those. Supers and the Ultimate have gold rims.
+- **Each button shows its pad name and what it does with the loadout in hand**: Combo, Unique, Parry (or Block with a shield), Dash, and the names of the Specials, Super and Ultimate. A Skill whose weapon type isn't in hand, or an empty slot, is dimmed.
 - Menu and Reset (View) buttons.
 - **Landscape**: the controls lie over the game.
 - **Portrait**: the game sits at the top and the controls on a panel below it, like a handheld console.
