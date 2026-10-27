@@ -269,6 +269,8 @@ func _open_room(code := "") -> Room:
 	room.link.spawn = spawn
 	room.link.hall = hall
 	room.courtyard = ServerCourtyard.new(room.link, CATALOG.presets, BASE)
+	if state and room.kingdom:
+		room.courtyard.vault_sheet = func(id: int) -> CharacterSheet: return _vault_character(room, id)
 	if room.kingdom:
 		if state:
 			room.saves = DungeonSaves.new(state.store, room.code)
@@ -287,6 +289,15 @@ func _open_room(code := "") -> Room:
 	return room
 
 
+## The character in the vault slot the player of `id` plays, or null (no
+## account, no slot): what their courtyard fighter is built from.
+func _vault_character(room: Room, id: int) -> CharacterSheet:
+	var peer := room.link.peer_of(id)
+	if peer == "" or not _account_of.has(int(peer)):
+		return null
+	return state.character_of(int(_account_of[int(peer)]), int(room.slots.get(id, -1)))
+
+
 ## A player wrote to the server itself: the character slot of their account
 ## they play ("SLOT|n"), or a request to their descent's referee ("CHEST").
 func _room_asked(room: Room, id: int, text: String) -> void:
@@ -295,6 +306,8 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 		"SLOT":
 			if parts.size() > 1:
 				room.slots[id] = int(parts[1])
+				# The courtyard fighter is the vault's character in that slot.
+				room.courtyard.refresh(id)
 		"CHEST":
 			if room.referee_of.has(id):
 				# "CHEST|boss|xp": the player's game says whether the boss room is cleared and the chest's XP.
