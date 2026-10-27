@@ -49,7 +49,6 @@ var _email := ""
 ## The name typed on the register page, kept when the page comes back with an error.
 var _name := ""
 var _members: Array = []
-var _confirm_delete := false
 var _name_edit: LineEdit
 ## The Kingdom invite code just made, and the access link just made.
 var _invite_code := ""
@@ -737,7 +736,6 @@ func _hand_over(entry: Dictionary) -> void:
 
 func _show_kingdom(entry: Dictionary) -> void:
 	kingdom = entry
-	_confirm_delete = false
 	_invite_code = ""
 	_busy("Loading %s..." % entry.name)
 	_load_members()
@@ -791,7 +789,11 @@ func _kingdom_page() -> void:
 			_button("Copy the link instead", func(): DisplayServer.clipboard_set(AccountSession.link("join", _invite_code)))
 	_heading("Leave or close")
 	if kingdom.owner:
-		_button("Delete the Kingdom (press twice)" if not _confirm_delete else "Press again to delete it for good", _delete)
+		var gone := HoldButton.new()
+		gone.text = "Hold to delete the Kingdom"
+		gone.custom_minimum_size = Vector2(320, 44)
+		gone.held.connect(_delete)
+		_column.add_child(gone)
 	else:
 		_button("Leave the Kingdom", _leave)
 	_button("Back", _show_list)
@@ -823,10 +825,6 @@ func _set_role(member: Dictionary) -> void:
 
 
 func _delete() -> void:
-	if not _confirm_delete:
-		_confirm_delete = true
-		_kingdom_page()
-		return
 	var name_text := str(kingdom.name)
 	_request({"op": "delete_kingdom", "kingdom": kingdom.code}, func(a: Dictionary):
 		notice = ("%s is gone." % name_text) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
