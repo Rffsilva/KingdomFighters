@@ -23,7 +23,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 ## Combat rework (see [design/combat-rework.md](design/combat-rework.md))
 - [ ] **Redo the Skill pools and offers for 2 + 1 + 1 slots** (a character learns about 19 Skills and equips 4; the pools of 40 Specials, 24 Supers and 12 Ultimates per archetype, the offer raffle and the level-up cadence were built for 6 slots and two weapon sets). Ask: how many Skills should a character learn, and should the pools shrink? (added 2026-10-26, stage 6)
-- [ ] **Own animations for the 20 Uniques** (they borrow their family heavy's motion; each family's 3 Combo hits keep today's light, medium, heavy motions) and a cone drawn in the view. Ready. (added 2026-10-26, stage 5)
 - [ ] **Redo the Skill pools and offers for 2 + 1 + 1 slots** (combat rework follow-up, 2026-10-26): **ask**: how many Skills a character learns and whether the pools shrink. Waiting for: the user's answer. (design: [combat-rework](design/combat-rework.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's go on stage 1
   **Ask:** Start with stage 1 (input and kit on Fists)? Recommended: yes, one stage per PR, play test after each. Open numbers (poise bar sizes, per-family chain length, Soulslike preset keys) are settled when built.
