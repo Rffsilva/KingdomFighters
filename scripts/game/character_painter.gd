@@ -72,6 +72,8 @@ var _leg_color_cache := {}
 ## The hand holding the butt of a two-handed weapon in the fighter being
 ## drawn: the main hand, or the off hand when it is nearer the camera.
 var _lead := RIGHT
+## Where each bow's string is tied (its two tips, from weapon.png), by path.
+var _bow_tips := {}
 ## The facing art direction and mirror of the fighter being drawn (books
 ## that turn with the fighter pick their art by it).
 var _dir := "S"
@@ -284,6 +286,15 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 		arms.append(_arm_geometry(facing, side, pose, feet + body_shift, squash, y_scale, wrist,
 			anim.aim if side * _lead == RIGHT else Vector3.ZERO, rest_w, anim.sway))
 		arms[-1]["released"] = side * _lead == RIGHT and _thrown(f)
+	# A bow's string follows the drawing hand through a shot.
+	var main := f.main_hand()
+	if main and main.family_id() in rig.off_hand_held:
+		var bow_arm: Dictionary = arms[0] if _held_in(f, LEFT) == main else arms[1]
+		var hand_arm: Dictionary = arms[1] if bow_arm == arms[0] else arms[0]
+		bow_arm["draw_hand"] = hand_arm.shoulder + hand_arm.reach
+		var shot := _shot_of(f)
+		bow_arm["pull"] = shot.pull
+		bow_arm["arrow"] = shot.arrow
 	# Drawing order: a two-handed grip draws the butt hand (and the shaft)
 	# first, so the front hand closes over the shaft.
 	var order := arms
@@ -1078,6 +1089,8 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 				bow_angle = lerp_angle(bow_angle, 0.0 if reach.x >= 0.0 else PI, arm.rest_w)
 			canvas.draw_set_transform(origin + reach, bow_angle, Vector2(rig.art_scale, rig.art_scale))
 			_draw_gear(canvas, path, -tex.get_size() / 2.0, weapon.gear_level, tint)
+			_draw_bow_string(canvas, weapon, path, Transform2D(bow_angle, Vector2(rig.art_scale, rig.art_scale), 0.0,
+				origin + reach), arm, tint)
 	elif weapon and weapon.is_shield:
 		# A shield is strapped to the forearm: drawn upright, centered on the hand.
 		var path := "%s/%s/weapon.png" % [rig.weapon_folder, weapon.id]
@@ -1178,6 +1191,8 @@ func _hold_for(f: FighterState) -> Dictionary:
 		return {}
 	if f.status == FighterState.Status.KO or _motion_of(f).get("unarmed", false):
 		return rig.rest_holds.get(&"lowered", {})
+	if _guarding(f):
+		return _guard_hold(weapon)
 	return _rest_hold(weapon) if _carrying(f) else {}
 
 
@@ -1212,12 +1227,118 @@ func _rest_hold(weapon: WeaponData) -> Dictionary:
 	return rig.rest_holds.get(name, {})
 
 
+## The guard hold (SpriteRig.guard_holds) of a weapon: its family's, else the
+## default for one or two hands; {} for a weapon with a hold of its own.
+func _guard_hold(weapon: WeaponData) -> Dictionary:
+	if weapon == null or not _holdable(weapon):
+		return {}
+	var fam := weapon.family_id()
+	var name: StringName
+	if fam in rig.off_hand_held:
+		name = &"bow"
+	elif rig.guard_hold_of.has(fam):
+		name = rig.guard_hold_of[fam]
+	else:
+		name = rig.guard_default_two if weapon.two_handed else rig.guard_default_one
+	return rig.guard_holds.get(name, {})
+
+
+## True while the fighter holds up a guard with the weapon: a parry or block
+## (not one a shield makes alone) and blockstun.
+func _guarding(f: FighterState) -> bool:
+	if f.status == FighterState.Status.BLOCKSTUN:
+		return true
+	return f.status == FighterState.Status.ACTION and f.action.kind in [ActionData.Kind.PARRY, ActionData.Kind.BLOCK] \
+		and _swing_side(f, f.action) != LEFT
+
+
+## A bow shot's state: {pull, arrow}: how far the string is drawn (0 to 1,
+## through SF) and the arrow's flight (-1 not nocked, 0 on the string, up to 1
+## away through AF).
+func _shot_of(f: FighterState) -> Dictionary:
+	var out := {"pull": 0.0, "arrow": -1.0}
+	if not _motion_of(f).get("draw", false):
+		return out
+	var t := _phase_progress(f)
+	match f.phase():
+		FighterState.Phase.STARTUP:
+			out.pull = t * t
+			out.arrow = 0.0
+		FighterState.Phase.ACTIVE:
+			out.arrow = t
+	return out
+
+
+## The two ends of a bow's string in its weapon.png, centered on the art
+## (its topmost and lowest stave pixels).
+func _tips_of(path: String) -> Array:
+	if _bow_tips.has(path):
+		return _bow_tips[path]
+	var tips := []
+	var img := _image_of(path)
+	if img:
+		var size := Vector2(img.get_size())
+		for from_top in [true, false]:
+			var rows := range(img.get_height()) if from_top else range(img.get_height() - 1, -1, -1)
+			for y in rows:
+				var sum := 0.0
+				var count := 0
+				for x in img.get_width():
+					if img.get_pixel(x, y).a > 0.3:
+						sum += x
+						count += 1
+				if count > 0:
+					tips.append(Vector2(sum / count + 0.5, y + 0.5) - size / 2.0)
+					break
+	_bow_tips[path] = tips
+	return tips
+
+
+## A bow's string, straight or pulled to the drawing hand, and the nocked
+## arrow, in `xf` (the bow art's transform).
+func _draw_bow_string(canvas: CanvasItem, weapon: WeaponData, path: String, xf: Transform2D, arm: Dictionary, tint: Color) -> void:
+	var tips := _tips_of(path)
+	if tips.size() < 2:
+		return
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var a: Vector2 = xf * (tips[0] as Vector2)
+	var b: Vector2 = xf * (tips[1] as Vector2)
+	var mid := (a + b) / 2.0
+	var pull: float = arm.get("pull", 0.0)
+	var nock := mid.lerp(arm.get("draw_hand", mid), pull)
+	var color: Color = rig.bow_string_of.get(weapon.family_id(), rig.bow_string_of.get(weapon.id, rig.bow_string))
+	color *= tint
+	canvas.draw_polyline(PackedVector2Array([a, nock, b]), color, rig.bow_string_width)
+	var flight: float = arm.get("arrow", -1.0)
+	if flight >= 0.0:
+		var aim: Vector2 = xf.origin - nock
+		if aim.length() < 1.0:
+			return
+		aim = aim.normalized()
+		var tail := nock + aim * rig.bow_arrow_fly * flight
+		var head := tail + aim * rig.bow_arrow_length
+		var shaft_color := rig.bow_arrow_color
+		shaft_color *= tint
+		canvas.draw_line(tail, head, shaft_color, 1.4)
+		var side := Vector2(-aim.y, aim.x) * 1.8
+		var head_color := rig.bow_arrow_head
+		head_color *= tint
+		canvas.draw_colored_polygon(PackedVector2Array([head + aim * 3.5, head + side, head - side]), head_color)
+
+
 ## The motion the fighter's current attack plays ({} when not attacking).
 func _motion_of(f: FighterState) -> Dictionary:
 	if f.status != FighterState.Status.ACTION or f.action.kind != ActionData.Kind.ATTACK:
 		return {}
 	var name: String = rig.attack_motions.get(f.action.id, rig.default_motion)
 	return rig.motions.get(name, rig.motions.get(rig.default_motion, {}))
+
+
+## The pose of an arm holding up a guard: the weapon's own guard hold for the
+## arm that holds it, else the plain raised arm.
+func _guard_pose(f: FighterState, held: WeaponData) -> Vector3:
+	var hold := _guard_hold(held) if held == f.main_hand() else {}
+	return hold.get("pose", BLOCK)
 
 
 ## The arm's pose for the fighter's current state, as (forward, outward, up).
@@ -1231,7 +1352,7 @@ func _pose(f: FighterState, side: int) -> Vector3:
 		FighterState.Status.HITSTUN:
 			return REELING
 		FighterState.Status.BLOCKSTUN:
-			return BLOCK
+			return _guard_pose(f, held)
 		FighterState.Status.KO:
 			return REST
 		FighterState.Status.FREE:
@@ -1251,13 +1372,14 @@ func _pose(f: FighterState, side: int) -> Vector3:
 			# A shield in the off hand guards alone; the weapon arm stays ready.
 			if _swing_side(f, a) == LEFT and side == RIGHT:
 				return guard
+			var raised := _guard_pose(f, held)
 			match p:
 				FighterState.Phase.STARTUP:
-					return _blend(guard, BLOCK, wind)
+					return _blend(guard, raised, wind)
 				FighterState.Phase.ACTIVE:
-					return BLOCK
+					return raised
 				_:
-					return _blend(BLOCK, guard, back)
+					return _blend(raised, guard, back)
 	var motion := _motion_of(f)
 	# A barrage: the arms take turns punching, a few frames each.
 	if motion.get("barrage", false) and p == FighterState.Phase.ACTIVE:

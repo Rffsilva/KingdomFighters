@@ -27,6 +27,13 @@ func _init() -> void:
 	for name in RIG.rest_holds:
 		var h: Dictionary = RIG.rest_holds[name]
 		_check(h.has("pose") and not (h.pose as Vector3).is_zero_approx(), "%s: has a pose" % name)
+	for fam in RIG.guard_hold_of:
+		_check(RIG.guard_holds.has(RIG.guard_hold_of[fam]), "%s: guard hold %s exists" % [fam, RIG.guard_hold_of[fam]])
+	for name in [RIG.guard_default_one, RIG.guard_default_two, &"bow"]:
+		_check(RIG.guard_holds.has(name), "guard hold %s exists" % name)
+	for name in RIG.guard_holds:
+		var g: Dictionary = RIG.guard_holds[name]
+		_check(g.has("pose") and not (g.pose as Vector3).is_zero_approx(), "%s: guard has a pose" % name)
 	for fam in RIG.grip_behind:
 		_check(float(RIG.grip_behind[fam]) >= 0.0 and float(RIG.grip_behind[fam]) < 1.0, "%s: grip_behind in range" % fam)
 	# Every weapon's light, medium and heavy have a motion of their own choosing.

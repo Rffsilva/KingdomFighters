@@ -145,6 +145,8 @@ extends Resource
 ## - "windup": the swinging arm's pose at the end of SF.
 ## - "strike": the poses it sweeps through in AF (one or more).
 ## - "off": the other arm's pose through the move (default: its guard).
+## - "draw": a bow shot: the string is pulled to the drawing hand through SF
+##   (the windup pose is the full draw), let go at AF, with an arrow nocked.
 ## - "both": true when both arms play the swing (pushes, grabs, slams).
 ## - "spin": true when the fighter turns around through AF.
 ## - "barrage": true when the arms take turns punching through AF.
@@ -201,6 +203,18 @@ extends Resource
 ## its shaft, with the butt behind the hand. Default 0 (the art starts at the grip).
 @export var grip_behind := {}
 
+@export_group("Guard holds")
+## How a weapon is held while its fighter parries, blocks or is in blockstun,
+## by name, with the same keys as a rest hold ("pose", "aim", "free_off"): a
+## sword's flat held up, a staff or spear across the body, a bow stave held
+## upright out in front.
+@export var guard_holds := {}
+## The guard of each weapon family (a tiered weapon takes its family's), and
+## the guards of weapons not listed: one-handed and two-handed.
+@export var guard_hold_of := {}
+@export var guard_default_one := &"blade"
+@export var guard_default_two := &"cross"
+
 @export_group("Dangling weapons")
 ## Weapons with a chain or a lash that swings freely (flails, whips), by
 ## weapon id: their weapon.png is only the handle, and the rest is a chain
@@ -226,6 +240,19 @@ extends Resource
 ## toward the fighter's front).
 @export var books := {}
 
+@export_group("Bows")
+## A bow's string is drawn in code (weapon.png has none): straight between the
+## tips at rest, pulled to the drawing hand through the startup of a motion
+## with "draw": true, with an arrow nocked until the shot is away.
+@export var bow_string := Color("ece0c4")
+@export var bow_string_of := {}
+@export var bow_string_width := 1.0
+@export var bow_arrow_color := Color("a07a46")
+@export var bow_arrow_head := Color("c9ced6")
+## The arrow's length and how far it flies from the string through AF (px).
+@export var bow_arrow_length := 26.0
+@export var bow_arrow_fly := 22.0
+
 @export_group("Two-handed weapons")
 ## Two-handed weapons held in the off hand (bows): drawn centered on the
 ## hand, across the aim, while the main hand draws.
@@ -246,7 +273,7 @@ extends Resource
 const BODY_LENGTHS: Array[StringName] = [&"art_scale", &"hip_height", &"neck_height", &"shoulder_height",
 	&"shoulder_half_width", &"arm_length", &"legs_drop", &"body_drop", &"head_drop", &"head_top_height",
 	&"hair_drop", &"walk_bob", &"lean_startup", &"lean_active", &"lean_hit", &"lean_block", &"breathe_amount",
-	&"kick_length", &"kick_width", &"two_hand_grip", &"chain_floor", &"ko_lean"]
+	&"kick_length", &"kick_width", &"bow_arrow_length", &"bow_arrow_fly", &"two_hand_grip", &"chain_floor", &"ko_lean"]
 
 
 ## This rig for a body `percent` percent the usual size (races and units

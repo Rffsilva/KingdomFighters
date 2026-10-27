@@ -18,6 +18,18 @@ const CAPS := 2
 ## Where the chest's footprint center lies in its sprite.
 const CHEST_ANCHOR := Vector2(32.0, 44.0)
 
+## The props (art/terrain/prop_*.png, tools/lowpoly/props.py): where each
+## standing model's footprint center (or a torch's flame base) lies in its
+## sprite, in screen pixels. The wood, cloth and iron ones are grey and
+## tinted; the torch has its own colors.
+const PROP_ANCHORS := {
+	"prop_spike": Vector2(8.0, 28.0), "prop_torch": Vector2(8.0, 12.0), "prop_chain": Vector2(6.0, 5.0),
+	"prop_headstone": Vector2(13.0, 22.0), "prop_coffin": Vector2(36.0, 22.0), "prop_bone_pile": Vector2(16.0, 16.0),
+	"prop_rubble": Vector2(18.0, 14.0), "prop_mushrooms": Vector2(14.0, 22.0), "prop_candle": Vector2(6.0, 16.0),
+}
+## The wood face texture's cell, in screen pixels (4 planks across).
+const WOOD_FACE_SIZE := Vector2(64.0, 32.0)
+
 static var _cache := {}
 
 
@@ -63,8 +75,34 @@ static func draw_caps(canvas: CanvasItem, rect: Rect2, color: Color, cell: Vecto
 ## A wall's face over `rect`: the course texture tiled from the bottom left,
 ## drawn `scale` times its size, a cut course at the top and right.
 static func draw_face(canvas: CanvasItem, rect: Rect2, variant: int, color: Color, scale := 1.0) -> void:
-	var tex := texture("wall_face_%d" % (absi(variant) % FACES))
-	var cell := FACE_SIZE * scale
+	_tile_face(canvas, texture("wall_face_%d" % (absi(variant) % FACES)), FACE_SIZE, rect, color, scale)
+
+
+## A wooden face over `rect` (a counter's front, a post, planks): the plank
+## texture tiled from the bottom left, `scale` times its size.
+static func draw_wood_face(canvas: CanvasItem, rect: Rect2, color: Color, scale := 1.0) -> void:
+	_tile_face(canvas, texture("prop_wood_face"), WOOD_FACE_SIZE, rect, color, scale)
+
+
+## The top of a wooden thing over `rect`: planks along x, tiled from the top left.
+static func draw_wood_top(canvas: CanvasItem, rect: Rect2, color: Color) -> void:
+	var cell := Vector2(TILE, TILE * 0.5)
+	var tex := texture("prop_wood_top")
+	var mod := tint(color)
+	var y := rect.position.y
+	while y < rect.end.y - 0.01:
+		var h := minf(cell.y, rect.end.y - y)
+		var x := rect.position.x
+		while x < rect.end.x - 0.01:
+			var w := minf(cell.x, rect.end.x - x)
+			canvas.draw_texture_rect_region(tex, Rect2(x, y, w, h),
+				Rect2(0.0, 0.0, w / cell.x * TILE * 3.0, h / cell.y * TILE * 3.0), mod)
+			x += cell.x
+		y += cell.y
+
+
+static func _tile_face(canvas: CanvasItem, tex: Texture2D, face_size: Vector2, rect: Rect2, color: Color, scale: float) -> void:
+	var cell := face_size * scale
 	var mod := tint(color)
 	var y := rect.end.y
 	while y > rect.position.y + 0.01:
@@ -79,6 +117,38 @@ static func draw_face(canvas: CanvasItem, rect: Rect2, variant: int, color: Colo
 
 
 ## The chest's sprite, its footprint centered on `center`.
+## `pts` filled with a grey texture (`key`, a prop texture) stretched over the
+## polygon's bounds and tinted `color`: a roof, a banner, a door leaf, a rail.
+static func fill(canvas: CanvasItem, pts: PackedVector2Array, key: String, color: Color) -> void:
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		box = box.expand(p)
+	var size := box.size.max(Vector2.ONE)
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var mod := tint(color)
+	for p in pts:
+		uvs.append((p - box.position) / size)
+		cols.append(mod)
+	canvas.draw_polygon(pts, cols, uvs, texture(key))
+
+
+## A prop's sprite with its anchor at `at_point`, `scale` times its size,
+## tinted `color` (`tinted` false draws it in its own colors, `color` then
+## multiplies them).
+static func draw_prop(canvas: CanvasItem, key: String, at_point: Vector2, color := Color.WHITE,
+		scale := Vector2.ONE, tinted := true) -> void:
+	var tex := texture(key)
+	var anchor: Vector2 = PROP_ANCHORS[key]
+	canvas.draw_texture_rect(tex, Rect2(at_point - anchor * scale, tex.get_size() / 3.0 * scale), false,
+		tint(color) if tinted else color)
+
+
+## The iron grille (portcullis) stretched over `rect`.
+static func draw_portcullis(canvas: CanvasItem, rect: Rect2, color: Color) -> void:
+	canvas.draw_texture_rect(texture("prop_portcullis"), rect, false, tint(color))
+
+
 static func draw_chest(canvas: CanvasItem, center: Vector2, opened: bool) -> void:
 	canvas.draw_texture_rect(texture("chest_open" if opened else "chest_closed"),
 		Rect2(center - CHEST_ANCHOR, Vector2(TILE, TILE)), false)

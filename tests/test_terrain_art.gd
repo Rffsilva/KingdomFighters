@@ -15,6 +15,17 @@ func _init() -> void:
 		_size("wall_face_%d" % i, Vector2i(192, 66))
 	_size("chest_closed", Vector2i(192, 192))
 	_size("chest_open", Vector2i(192, 192))
+	_size("prop_wood_face", Vector2i(192, 96))
+	_size("prop_wood_top", Vector2i(192, 192))
+	_size("prop_cloth", Vector2i(96, 192))
+	_size("prop_portcullis", Vector2i(192, 120))
+	for k in 3:
+		_size("prop_carving_%d" % k, Vector2i(48, 42))
+	for key in TerrainArt.PROP_ANCHORS:
+		_check(TerrainArt.texture(key) != null, "%s exists" % key)
+		var anchor: Vector2 = TerrainArt.PROP_ANCHORS[key]
+		var size := TerrainArt.texture(key).get_size() / 3.0
+		_check(anchor.x <= size.x and anchor.y <= size.y, "%s anchor lies inside its sprite" % key)
 	var t := TerrainArt.tint(Color(0.3, 0.3, 0.3))
 	_check(is_equal_approx(t.r, 0.3 / TerrainArt.SHADE), "tint divides by the shading")
 	_check(TerrainArt.tint(Color(0.9, 0.9, 0.9)).r <= 1.0, "tint stays in range")
