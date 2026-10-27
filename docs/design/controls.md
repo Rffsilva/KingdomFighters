@@ -61,7 +61,7 @@ View resets (Training Room) and Start / Menu opens the menu on both.
 - **Each button shows its pad name and what it does with the loadout in hand**: Combo, Unique, Parry (or Block with a shield), Dash, and the names of the Specials, Super and Ultimate. A Skill whose weapon type isn't in hand, or an empty slot, is dimmed.
 - Menu and Reset (View) buttons.
 - **Landscape**: the controls lie over the game.
-- **Portrait**: the game sits at the top and the controls on a panel below it, like a handheld console.
+- **Portrait**: the game sits at the top and the controls on a panel below it, like a handheld console. The 1280 px view is squeezed into the phone's width, so the HUD, the names, hints and plates of text and the XP bar are drawn 1.45 to 1.5 times bigger (`ArenaView.PORTRAIT_HUD_ZOOM`, built 2026-10-27), and the XP bar sits under the game view, not at the bottom of the tall screen.
 
 ## Scrolling Windows
 - Every window that scrolls (Info's two tabs, Settings, the training menu's Presets and Character tabs) scrolls with a **finger drag** on touch screens and with the **right stick** on a gamepad (the mouse wheel on desktop). A drag that starts on a button scrolls instead of pressing it.
