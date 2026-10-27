@@ -28,7 +28,7 @@ The user's diagram puts the 4 stats at the corners of a square: Strength top lef
 | **Strength** | The Barbarian | Flat melee damage bonus | **Armor** | Colossal Weapons, Hammers, Shields |
 | **Intelligence** | The Wizard | Mana, Mana regeneration | **Barrier** | Staves, Wands, Catalysts |
 | **Precision** | The Ranger | Invulnerability frames, Stamina cost reduction | **Delayed damage** | Bucklers (off hand), Throwing Weapons, Bows |
-| **Spirit** | The Cleric | Super gauge generation and capacity (more than 3 bars) | **Health and Health regeneration** | Sceptres, Seals, Ceremonial Whips |
+| **Spirit** | The Cleric | Super gauge generation and capacity (more than 3 bars) | **Health** | Sceptres, Seals, Ceremonial Whips |
 
 ## The 6 hybrids
 
@@ -55,7 +55,7 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 | File | Covers |
 |---|---|
 | [stats.md](stats.md) | Combat and secondary stats, diminishing returns, what each one influences, removed stats |
-| [defenses.md](defenses.md) | Armor types, and the defenses they give (Armor, Barrier, Delayed damage, Health regeneration) |
+| [defenses.md](defenses.md) | Armor types, and the defenses they give (Armor, Barrier, Delayed damage, Health) |
 | [damage-types.md](damage-types.md) | The 10 damage types, now design identities (damage works through the 4 weapon types) |
 | [weapons.md](weapons.md) | Weapon types (Melee, Ranged, Magic, Holy) and their scaling, weapon families per stat and hybrid, and **open questions for each weapon** |
 | [archetypes.md](archetypes.md) | The 10 archetypes as fantasy direction, stat requirements on Specials, Supers and Ultimates |
@@ -70,7 +70,7 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 **Built** (2026-10-14):
 - `FighterStats` has `level` (1 to 30, `StatRules.max_level`) and the 7 stats: `strength`, `intelligence`, `precision`, `spirit`, `dexterity`, `endurance`, `carry_weight`. Every number for what levels and stats do is in `scripts/sim/stat_rules.gd` (`StatRules`, set on `SimConfig.stat_rules`), with diminishing returns applied to every stat effect (see [stats.md](stats.md)).
 - Weapon types: `WeaponData` has the type flags `melee`, `ranged`, `magic` and `holy`, one `scaling` (2026-10-16), a base `damage` and a `weight`. Attacks deal `ActionData.damage_percent` of the weapon's damage, spells their own `damage`; everything scales with Power (both hands' scalings, stat-weighted), two-handed weapons get +20% scaling (see [weapons.md](weapons.md#damage-and-scaling-decided-and-built-2026-10-14)). `weapon_class` is gone. Skills use `ActionData.required_class` (shown as Neutral, Melee, Magic, Holy, Ranged) and Neutral Skills use `own_scaling` (see [weapons.md](weapons.md)).
-- Armor types: `ArmorData` has `armor_type` (`NONE`, the 4 pure types and the 6 hybrids), `requirement` (in each of a hybrid's two stats), `defense`, `barrier`, `glancing_percent`, `health` and `health_regen_milli`. Plate (Strength) gives defense, Arcane (Intelligence) Barrier, Duelist (Precision) Delayed damage and Delayed damage (2026-10-16), Vestments (Spirit) Health and Health regeneration (2026-10-16); hybrids give both (see [defenses.md](defenses.md)).
+- Armor types: `ArmorData` has `armor_type` (`NONE`, the 4 pure types and the 6 hybrids), `requirement` (in each of a hybrid's two stats), `defense`, `barrier`, `glancing_percent`, and `health` (no regeneration since 2026-10-27). Plate (Strength) gives defense, Arcane (Intelligence) Barrier, Duelist (Precision) Delayed damage and Delayed damage (2026-10-16), Vestments (Spirit) Health and Health regeneration (2026-10-16); hybrids give both (see [defenses.md](defenses.md)).
 - Skill stat requirements: `ActionData.requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity`. Shown in the Character tab, **not enforced** by the sim yet.
 - The ten archetype presets (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk) are level 30 fighters built on these rules (see [skills.md](../skills.md)).
 

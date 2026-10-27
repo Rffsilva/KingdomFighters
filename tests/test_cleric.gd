@@ -357,6 +357,7 @@ func test_benediction_heals_and_repels() -> void:
 	var sim := _sim(SEAL, null, 10, BENEDICTION)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
+	player.stats.health_regen = false
 	player.health_milli = 100 * 1000
 	var x := dummy.pos.x
 	# The heal lands with the hit on the first AF frame, then the hit's freeze:
@@ -443,6 +444,7 @@ func test_ray_of_absolution_hits_five_times() -> void:
 func test_sanctuary_heals_and_repels() -> void:
 	var sim := _sim(SCEPTRE, null, 40, SANCTUARY)
 	var player := sim.fighters[0]
+	player.stats.health_regen = false
 	player.health_milli = 100 * 1000
 	# Past the hit's freeze: the heal applies once, not again when the freeze ends.
 	var events := _use(sim, SANCTUARY, SANCTUARY.startup + SANCTUARY.hitstop + 5)
@@ -552,30 +554,27 @@ func test_cleric_supers_invulnerable_during_startup() -> void:
 # --- Armor ---
 
 func test_dawn_vestments_stats() -> void:
-	# Name, slot, Spirit requirement, Health, Health regen (thousandths a second), weight.
-	var expected := [["Mitre of the Dawn", ArmorData.Slot.HELM, 18, 15, 1000, 3],
-		["Votive Gloves", ArmorData.Slot.GLOVES, 12, 10, 500, 2],
-		["Chasuble of the Dawn", ArmorData.Slot.CHEST, 42, 45, 2500, 8],
-		["Hallowed Cassock", ArmorData.Slot.PANTS, 30, 30, 2000, 6]]
+	# Name, slot, Spirit requirement, Health, weight.
+	var expected := [["Mitre of the Dawn", ArmorData.Slot.HELM, 18, 15, 3],
+		["Votive Gloves", ArmorData.Slot.GLOVES, 12, 10, 2],
+		["Chasuble of the Dawn", ArmorData.Slot.CHEST, 42, 45, 8],
+		["Hallowed Cassock", ArmorData.Slot.PANTS, 30, 30, 6]]
 	var health := 0
-	var regen := 0
 	var weight := 0
 	for k in 4:
 		var piece := VESTMENTS[k]
 		var e: Array = expected[k]
 		_check(piece.display_name == e[0] and piece.slot == e[1], "%s in its slot" % e[0])
 		# Every piece needs its tier's 30 Spirit since the gear tiers (e[2] was before).
-		_check(piece.requirement == 30 and piece.tier == 2 and piece.health == e[3] and piece.health_regen_milli == e[4]
-			and piece.weight == e[5] and piece.defense == 0, "%s: Spirit, Health, regeneration, weight" % e[0])
+		_check(piece.requirement == 30 and piece.tier == 2 and piece.health == e[3] and piece.weight == e[4]
+			 and piece.defense == 0, "%s: Spirit, Health, weight" % e[0])
 		_check(piece.armor_type == ArmorData.ArmorType.VESTMENTS and piece.rarity == ArmorData.Rarity.NORMAL,
 			"%s: Vestments, Normal" % e[0])
 		_check(CATALOG.armor.has(piece), "%s is in the catalog" % e[0])
 		health += piece.health
-		regen += piece.health_regen_milli
 		weight += piece.weight
-	_check(health == 100 and regen == 6000 and weight == 19, "the set: +100 Health and +6 a second for 19 weight")
-	# Worn by a dummy with the Spirit for it: the Overhead Lash's full 15, then
-	# regeneration brings it back.
+	_check(health == 100 and weight == 19, "the set: +100 Health for 19 weight")
+	# Worn by a dummy with the Spirit for it: the Overhead Lash's full 15.
 	var sim := _sim(LASH, null, 20)
 	var dummy := sim.fighters[1]
 	dummy.stats.helm = VESTMENTS[0]
@@ -591,5 +590,6 @@ func test_dawn_vestments_stats() -> void:
 	_check(hits.size() == 1 and hits[0].damage == LASH.attack_damage(LASH.heavy_attack),
 		"no defense: the Overhead Lash deals its percent")
 	var low := dummy.health_milli
+	dummy.stats.health_regen = true
 	_run(sim, 60)
-	_check(dummy.health_milli - low >= 5000, "about 6 Health a second comes back (%d)" % (dummy.health_milli - low))
+	_check(dummy.health_milli - low >= dummy.max_health() * 9, "1%% of max Health a second comes back (%d)" % (dummy.health_milli - low))

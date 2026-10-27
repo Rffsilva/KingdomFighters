@@ -13,5 +13,4 @@ armor_type = 10
 requirement = 30
 glancing_percent = 2
 health = 7
-health_regen_milli = 400
 weight = 3

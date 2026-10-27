@@ -10,7 +10,7 @@ enum Rarity { NORMAL, UNCOMMON, RARE, LEGENDARY }
 ## stat (a hybrid both of its stats). NONE: untyped pieces from before the
 ## armor types (leather), no requirement. The pure types: PLATE (Strength)
 ## gives defense, ARCANE (Intelligence) Barrier, DUELIST (Precision) Glancing
-## Blows, VESTMENTS (Spirit) Health and Health regeneration. The 6 hybrids give
+## Blows, VESTMENTS (Spirit) Health. The 6 hybrids give
 ## the defenses of both their stats.
 enum ArmorType { NONE, PLATE, ARCANE, DUELIST, VESTMENTS, BRIGANDINE, TEMPLAR_MAIL,
 	BARKHIDE, SHADOWWEAVE, RUNECLOTH, PILGRIM_WRAPS }
@@ -64,8 +64,6 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"preci
 @export var glancing_percent := 0
 ## Max Health it adds.
 @export var health := 0
-## Health regeneration it adds, in thousandths of Health per second.
-@export var health_regen_milli := 0
 ## Counts toward equip weight, limited by carry capacity.
 @export var weight := 0
 ## How its values grow with the wearer's stat (the gear tiers, 2026-10-25):

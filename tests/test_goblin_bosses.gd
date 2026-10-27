@@ -275,6 +275,7 @@ func _test_bombs_burst_after_the_fuse() -> void:
 	boss.ai_cooldown = 100000
 	boss.buffered = lob
 	boss.buffer_ticks = 4
+	player.stats.health_regen = false
 	var health := player.health_milli
 	var burst_tick := -1
 	var thrown_tick := -1

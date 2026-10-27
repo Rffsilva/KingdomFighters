@@ -47,6 +47,7 @@ var server_url := ""
 var transport: HubTransport
 var link: WorldLink
 var screen := Screen.START
+var _hints: MenuHints
 var is_host := false
 ## The slot of the character that goes in.
 var slot := -1
@@ -143,7 +144,7 @@ func _build_ui() -> void:
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(backdrop)
 
-	MenuHints.attach(root, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
+	_hints = MenuHints.attach(root, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_panels[Screen.START] = _panel(root, "Online")
 	var start: VBoxContainer = _panels[Screen.START].get_meta("column")
 	_status = _label(start, "Pick the character that goes in." if _accounts else "Walk your castle's courtyard with friends. Pick a character, then host a server and share its invite link, or join a friend's.")
@@ -245,6 +246,8 @@ func _button(column: VBoxContainer, text: String, on_press: Callable) -> Button:
 
 func _show(next: Screen) -> void:
 	screen = next
+	if _hints:
+		_hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.CANCEL if next == Screen.WAITING else MenuHints.BACK])
 	for key in _panels:
 		_panels[key].visible = key == next
 	if _kingdoms:

@@ -40,7 +40,7 @@ GEMS = [
     ("lingering", "Lingering", W, SKL, "INCREASE_STATUS_DURATION", (10, 20, 40), 1,
      "Increase how long the status effects of your Skills last by {v}%"),
     ("bulwark", "Bulwark", A, BODY, "INCREASE_DEFENSES", (5, 10, 20), 1,
-     "Increase this piece's defense, Barrier, Delayed damage, Health and regeneration by {v}%"),
+     "Increase this piece's defense, Barrier, Delayed damage and Health by {v}%"),
     ("vitality", "Vitality", A, BODY, "ADD_HEALTH", (10, 20, 40), 1,
      "Add {v} max Health"),
     ("wellspring", "Wellspring", A, BODY, "ADD_MANA_REGEN", (500, 1000, 2000), 1000,

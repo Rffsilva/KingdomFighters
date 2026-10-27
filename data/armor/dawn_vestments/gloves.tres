@@ -10,7 +10,6 @@ slot = 1
 rarity = 0
 armor_type = 4
 health = 10
-health_regen_milli = 500
 weight = 2
 requirement = 30
 tier = 2

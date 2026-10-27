@@ -527,22 +527,19 @@ func test_pilgrim_set_stats() -> void:
 		"headwrap, prayer-bead wraps, pilgrim's wraps and trousers")
 	var glancing := [3, 2, 4, 3]
 	var health := [6, 4, 12, 8]
-	var regen := [500, 250, 750, 500]
 	var weight := [1, 1, 4, 2]
 	for k in 4:
 		var p: ArmorData = pieces[k]
 		_check(p.slot == k and p.rarity == ArmorData.Rarity.NORMAL, "%s: slot and rarity" % p.display_name)
 		_check(p.armor_type == ArmorData.ArmorType.PILGRIM_WRAPS and p.required_stats() == [&"precision", &"spirit"],
 			"%s is Pilgrim Wraps (Prec / Spirit)" % p.display_name)
-		_check(p.glancing_percent == glancing[k] and p.health == health[k] and p.health_regen_milli == regen[k]
+		_check(p.glancing_percent == glancing[k] and p.health == health[k]
 			and p.weight == weight[k] and p.defense == 0 and p.barrier == 0,
-			"%s: Delayed damage, Health, regeneration and weight" % p.display_name)
-	# Half of a light Duelist set (24%) and of light Vestments (+60 Health,
-	# +4 Health a second).
+			"%s: Delayed damage, Health and weight" % p.display_name)
+	# Half of a light Duelist set (24%) and of light Vestments (+60 Health).
 	# Grown by the Monk's stats (ArmorData.scaling).
 	_check(MONK.glancing_percent() >= 12 and MONK.armor_health() > 30 and MONK.total_defense() == 0,
 		"12% Delayed damage and over +30 Health in all")
-	_check(MONK.health_regen_milli() > MONK.health_regen_per_second * 1000 + 2000, "over +2 Health a second")
 	# Worn by the dummy: a Spirit Jab deals all its 8, 12% of it staggered.
 	var sim := _sim(WRAPS, null, 5)
 	var dummy := sim.fighters[1]

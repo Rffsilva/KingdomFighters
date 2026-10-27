@@ -1,14 +1,14 @@
-# Builds the game server (the headless Linux export) and tests it on every
-# change to main, but deploys it to Fly.io only from the `live` branch (push
-# main's commit there when the server should update) or by hand, so merges
-# don't restart the server and drop the players online. Needs the repository secret
+# Builds the game server (the headless Linux export), tests it and deploys it to
+# Fly.io only from the `live` branch (push main's commit there when the server
+# should update) or by hand, so merges don't restart the server and drop the
+# players online. Merges to main run nothing here (2026-10-27, Actions minutes). Needs the repository secret
 # FLY_API_TOKEN (fly tokens create deploy -a kingdom-fighters-server); without
 # it the server is still built and tested, and the deploy step is skipped.
 name: Deploy game server
 
 on:
   push:
-    branches: [main, live]
+    branches: [live]
     paths:
       - "scripts/**"
       - "data/**"
@@ -23,8 +23,7 @@ on:
 permissions:
   contents: read
 
-# One run per branch at a time; a newer push replaces a queued one, and a build
-# of main never cancels a deploy of live.
+# One run per branch at a time; a newer push replaces a queued one.
 concurrency:
   group: deploy-server-${{ github.ref }}
   cancel-in-progress: true

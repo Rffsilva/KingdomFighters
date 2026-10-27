@@ -158,7 +158,7 @@ Built 2026-10-15 (the user: "the game is a bit slow").
 
 | Resource | Spent by | Recovered by |
 |---|---|---|
-| **Health** | Taking damage | Flat regeneration (a variable) |
+| **Health** | Taking damage | Regeneration: always 1% of max Health a second (`StatRules.health_regen_percent`, decided 2026-10-27) for a fighter that regenerates |
 | **Stamina** | Attacks, dodges, Specials, parries, blocks | Flat regeneration (a variable) |
 | **Mana** | Specials | Attack damage (in proportion to damage dealt), mana regeneration (Intelligence) |
 | **Super gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Special damage, dealt and (less) taken |

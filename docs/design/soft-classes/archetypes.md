@@ -71,7 +71,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
 ### The Cleric (Spirit)
 - **Fantasy**: a priest with a sceptre, a seal or a ceremonial whip. Holds the line with heals and smites, saves the team at the last second.
-- **Armor**: Health and Health regeneration.
+- **Armor**: Health.
 - **Skills**: AoE heals, holy pillars, sanctified ground, resurrection-like clutch moves, big Super and Ultimate moments.
 - **Examples**: *Heal* (I), *Holy Pillar* (II), *Sanctuary* (III, a healing area), Super *Judgment* (a huge holy area), Ultimate *Divine Intervention* (full AoE heal and a burst of damage around the Cleric).
 
@@ -83,7 +83,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
 ### The Crusader (Strength / Spirit)
 - **Fantasy**: a holy knight with a flail or a morning star. Burns the wicked, shrugs off wounds.
-- **Armor**: Armor + Health regeneration.
+- **Armor**: Armor + Health.
 - **Skills**: fire-charged swings, burning ground, holy fire shields, auras around the Crusader.
 - **Examples**: *Fireball* (I), *Burning Charge* (II), Super *Super Fireball* (already in the game), Ultimate *Pyre* (a burning area that heals the Crusader inside it).
 
@@ -101,13 +101,13 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 
 ### The Scholar (Intelligence / Spirit)
 - **Fantasy**: a sage with tomes and scrolls. Knowledge as power: wards, sacred script, the long game.
-- **Armor**: Barrier + Health regeneration.
+- **Armor**: Barrier + Health.
 - **Skills**: written wards on the ground, sacred runes, buffs and debuffs, Barrier for allies, delayed spells.
 - **Examples**: *Sacred Rune* (I, a delayed trap), *Ward* (II, Barrier to allies), Super *Scripture* (a zone that powers allies' Specials), Ultimate *Time Warp* (rewind 5 seconds, from the design's Ultimate examples).
 
 ### The Monk (Precision / Spirit)
 - **Fantasy**: a martial artist with spirit fists and a scythe, throwing waves of light and wind. Fast, fluid, charged with lightning.
-- **Armor**: Delayed damage + Health regeneration.
+- **Armor**: Delayed damage + Health.
 - **Skills**: rushes, uppercuts, lightning dashes, scythe sweeps, flurries.
 - **Examples**: *Lightning Dash* (already in the game), *Dragon Punch* (already in the game), Super *Barrage* (already in the game), Ultimate *Thunder God* (already in the game).
 
