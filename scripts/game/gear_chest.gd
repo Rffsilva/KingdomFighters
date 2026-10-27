@@ -121,15 +121,15 @@ func _ready() -> void:
 	for t in TAB_NAMES.size():
 		var b := _button(header, TAB_NAMES[t], func(): show_tab(t))
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(150, 40)
+		b.custom_minimum_size = Vector2(150, 44)
 		_tabs.append(b)
 	_stats_toggle = _button(header, "Character", _toggle_stats)
 	_stats_toggle.toggle_mode = true
 	_stats_toggle.button_pressed = true
-	_stats_toggle.custom_minimum_size = Vector2(130, 40)
-	_button(header, "Kingdom Bank", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(150, 40)
+	_stats_toggle.custom_minimum_size = Vector2(130, 44)
+	_button(header, "Kingdom Bank", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(150, 44)
 	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close).custom_minimum_size = \
-		Vector2(190, 40)
+		Vector2(190, 44)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL

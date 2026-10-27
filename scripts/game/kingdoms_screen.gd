@@ -665,7 +665,7 @@ func _access_page(links: Array, accounts: Array) -> void:
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text)
 		var take := _button("Take back", func(): _revoke_access(open), row)
-		take.custom_minimum_size = Vector2(120, 36)
+		take.custom_minimum_size = Vector2(120, 44)
 	_heading("Accounts (%d)" % accounts.size())
 	for a in accounts:
 		var entry: Dictionary = a
@@ -677,10 +677,10 @@ func _access_page(links: Array, accounts: Array) -> void:
 		row.add_child(text)
 		if entry.disabled:
 			var back := _button("Enable", func(): _enable(entry), row)
-			back.custom_minimum_size = Vector2(100, 36)
+			back.custom_minimum_size = Vector2(100, 44)
 		elif not entry.owner:
 			var off := _button("Disable", func(): _disable(entry), row)
-			off.custom_minimum_size = Vector2(100, 36)
+			off.custom_minimum_size = Vector2(100, 44)
 			var sure: bool = _handing_to == int(entry.id)
 			var give := _button("Press again to hand over" if sure else "Make owner", func(): _hand_over(entry), row)
 			give.custom_minimum_size = Vector2(sure and 240 or 130, 36)
@@ -776,10 +776,10 @@ func _kingdom_page() -> void:
 		if _is_admin() and not member.owner and int(member.id) != me:
 			if kingdom.owner:
 				var promote := _button("Demote" if member.role == "admin" else "Make admin", func(): _set_role(member), row)
-				promote.custom_minimum_size = Vector2(110, 36)
+				promote.custom_minimum_size = Vector2(110, 44)
 			if kingdom.owner or member.role == "player":
 				var kick := _button("Kick", func(): _kick(member), row)
-				kick.custom_minimum_size = Vector2(70, 36)
+				kick.custom_minimum_size = Vector2(70, 44)
 	_button("Enter the Kingdom", func(): enter_requested.emit(kingdom))
 	if _is_admin():
 		_heading("Invite someone")
