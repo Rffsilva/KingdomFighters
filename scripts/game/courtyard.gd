@@ -68,6 +68,8 @@ var painter: CourtyardPainter
 ## The spot the character stands at (see CourtyardLayout.spots), or {}.
 var spot := {}
 var in_pen := false
+## The Training pen page's settings (null where the courtyard has no such page).
+var pen_options: PenOptions = PenOptions.new()
 var message := ""
 var message_ticks := 0
 ## What the top left calls the place.
@@ -172,6 +174,8 @@ func _ready() -> void:
 	menu.info_provider = func(): return CharacterInfo.text(sim, sim.fighters[0])
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_leave)
+	menu.pen = pen_options
+	menu.pen_changed.connect(_on_pen_changed)
 	add_child(menu)
 	var at := arrive_at
 	arrive_at = &""
@@ -181,7 +185,7 @@ func _ready() -> void:
 ## Builds the courtyard's sim: the character at the spawn point (or by the
 ## chest, `at` = &"armory") and the training dummy in the pen.
 func start(at := &"") -> void:
-	sim = make_sim(character, at)
+	sim = make_sim(character, at, pen_options)
 	view.sim = sim
 	view.bounds = LAYOUT.bounds
 	view.center_on(sim.fighters[0].pos)
@@ -239,15 +243,22 @@ static func start_point(at := &"") -> Vector2i:
 
 
 ## The courtyard's sim for `c`: the arena's rules with the courtyard's walls.
-static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
+## `pen` sets the dummy and the limit-test options (the menu's Training pen),
+## `from` (pixels) puts the character there instead.
+static func make_sim(c: CharacterSheet, at := &"", pen: PenOptions = null, from := Vector2i.ZERO) -> CombatSim:
 	var sim := CombatSim.new(arena_config(), randi())
 	var player := c.to_preset(CATALOG.presets, BASE)
-	var start := start_point(at)
-	sim.add_fighter(player, start, 2)
-	var dummy: FighterStats = DUMMY.duplicate()
-	# Standing still: the pen is for trying the character's own moves.
-	dummy.ai_attack_interval = 0
+	sim.add_fighter(player, from if from != Vector2i.ZERO else start_point(at), 2)
+	var dummy: FighterStats
+	if pen:
+		dummy = pen.make_dummy()
+	else:
+		dummy = DUMMY.duplicate()
+		# Standing still: the pen is for trying the character's own moves.
+		dummy.ai_attack_interval = 0
 	sim.add_fighter(dummy, LAYOUT.dummy_spot, 3)
+	if pen:
+		pen.apply(sim)
 	return sim
 
 
@@ -325,6 +336,11 @@ func staging_party() -> Array[Dictionary]:
 ## Why the Arena can't be entered now, or "". Open since 2026-10-27, when it
 ## became the wave Arena (arena.gd).
 func arena_blocked() -> String:
+	return ""
+
+
+## Why the Duel Pit can't be entered now, or "". Open always in Kingdom mode.
+func duel_pit_blocked() -> String:
 	return ""
 
 
@@ -617,6 +633,16 @@ func _on_menu_closed() -> void:
 	bindings.poll()
 	touch.visible = touch.wants_visible()
 	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## A Training pen setting changed: the pen starts again with it (the character
+## stays where it stands, with full Health).
+func _on_pen_changed() -> void:
+	view.show_hitboxes = pen_options.show_hitboxes
+	sim = make_sim(character, &"", pen_options, feet())
+	view.sim = sim
+	touch.sim = sim
+	view.clear_popups()
 
 
 func _leave() -> void:

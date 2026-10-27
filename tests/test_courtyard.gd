@@ -6,6 +6,8 @@ extends SceneTree
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const RACES := PenOptions.TrainingRoom.RACES
+const UNITS := PenOptions.TrainingRoom.UNITS
 const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -336,6 +338,33 @@ func _test_scene() -> void:
 	yard._physics_process(1.0 / 60.0)
 	_check(yard.spot.get("id") == &"arena", "standing at the Arena's door")
 	_check(yard.arena_blocked() == "", "the Arena's door is open")
+	_check(yard.duel_pit_blocked() == "", "the Duel Pit's door is always open")
+	# The Training pen page: a change starts the pen again with the dummy it names.
+	var pen: PenOptions = yard.pen_options
+	_check(yard.menu.pen == pen, "the menu has the Training pen page")
+	pen.race = 1
+	pen.unit = 2
+	pen.level = 7
+	pen.behavior = PenOptions.Behavior.INTERVAL
+	pen.infinite_stamina = true
+	pen.infinite_mana = true
+	pen.super_mode = PenOptions.SuperMode.INFINITE
+	pen.show_hitboxes = true
+	var where: Vector2i = yard.feet()
+	yard._on_pen_changed()
+	var dummy: FighterState = yard.sim.fighters[1]
+	_check(dummy.stats.race == RACES[1] and dummy.stats.unit == UNITS[2] and dummy.stats.level == 7
+		and dummy.stats.ai_attack_interval == PenOptions.INTERVAL_TICKS, "the pen's dummy follows the options")
+	var me: FighterState = yard.sim.fighters[0]
+	_check(me.stats.infinite_stamina and me.stats.infinite_mana and me.stats.infinite_super and me.super_milli > 0,
+		"infinite Stamina, Mana and Super gauge reach the character")
+	_check(yard.feet() == where and yard.view.show_hitboxes, "the character stays put and the hitboxes show")
+	pen.super_mode = PenOptions.SuperMode.EMPTY
+	yard._on_pen_changed()
+	_check(yard.sim.fighters[0].super_milli == 0, "an empty Super gauge starts empty")
+	yard.pen_options = PenOptions.new()
+	yard.menu.pen = yard.pen_options
+	yard._on_pen_changed()
 	yard.use_spot(&"dungeon")
 	_check(LAYOUT.in_hall(yard.feet()) and yard.feet() == LAYOUT.hall_arrival, "the Dungeon door's stairs lead down to the gate hall")
 	yard._physics_process(1.0 / 60.0)

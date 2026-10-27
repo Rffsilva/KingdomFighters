@@ -1,19 +1,18 @@
 extends Node2D
-## The Duel Pit (Kingdom mode): a duel against an AI rival, PvP practice for
-## the player alone (the Arena is PvE, waves of soldiers). The Duel Pit door
-## opens a menu: pick a rival (one of the archetype presets) and the rival's
-## level (the character's by default), then fight a best-of-3 in the arena
-## (the Versus rules). A win gives the XP of a Fighter-rank kill at the rival's
-## level (XpRules, shared by nobody: a duel has one winner), no loot; a loss
-## gives nothing. Levels earned are picked at the Trainer.
-## Esc leaves a fight (a forfeit). Solo only for now.
+## The Duel Pit (Kingdom mode): the place for a player vs player duel, always
+## open from the courtyard. Your character fights a friend on a second
+## controller (the second player picks one of the archetype presets and its
+## level, the character's by default), best of 3 in the arena (the Versus
+## rules). A duel gives no experience and no loot. AI opponents are not here:
+## the Versus mode plays any empty side by the AI. Esc, Start or the touch Menu
+## button cancels a duel in progress (back to the menu, no result); Esc on the
+## menu leaves for the courtyard. Solo only for now (Online mode has its
+## dueling ground).
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
-const AI_PROFILE: AiProfile = preload("res://data/ai/versus.tres")
 const COURTYARD := "res://scenes/courtyard.tscn"
 const CHARACTERS := "res://scenes/characters.tscn"
 const ArenaView := preload("res://scripts/game/arena_view.gd")
@@ -36,24 +35,19 @@ var sim: CombatSim
 var view: ArenaView
 var bindings := InputBindings.new()
 var touch: TouchControls
-## The rival: an index into CATALOG.presets, and its level.
+## The second player's fighter: an index into CATALOG.presets, and its level.
 var rival_index := 0
 var rival_level := 1
-## Whether a second player fights (on their own gamepad) instead of the AI.
-var versus_player := false
 ## The gamepads that are connected: a test swaps in its own list.
 var pads_provider := func() -> Array: return Input.get_connected_joypads()
 var wins: Array[int] = [0, 0]
 var round_number := 1
-## "", "won" or "lost" once the duel is over, the XP it gave and the levels.
+## "", "won" (player 1) or "lost" (player 2) once the duel is over.
 var outcome := ""
-var xp_gained := 0
-var levels_gained := 0
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 var _fighting := false
 var _p1: InputBindings
 var _p2: InputBindings
-var _opponent_label: Label
 var _over_ticks := -1
 var _end_ticks := 0
 var _layer: CanvasLayer
@@ -127,12 +121,11 @@ func _build_menu() -> void:
 	title.text = "The Duel Pit"
 	column.add_child(title)
 	var words := Label.new()
-	words.text = ("Duel the AI or a friend: first to %d round wins. Beating the AI gives the experience of a Fighter "
-		+ "of its level; a duel against a friend gives none. A friend needs their own gamepad.") % ROUNDS_TO_WIN
+	words.text = ("Duel a friend: first to %d round wins, no experience and no loot. The second player needs their "
+		+ "own gamepad. To fight the AI, play Versus from the main menu. Esc or Start cancels a duel.") % ROUNDS_TO_WIN
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(words)
-	_opponent_label = _stepper(column, "Opponent", func(_step): pick_versus_player(not versus_player))
-	_rival_label = _stepper(column, "Rival", func(step): pick_rival(rival_index + step))
+	_rival_label = _stepper(column, "Player 2", func(step): pick_rival(rival_index + step))
 	_level_label = _stepper(column, "Level", func(step): pick_level(rival_level + step))
 	var party := Button.new()
 	party.text = "Your level"
@@ -160,7 +153,7 @@ func _stepper(column: VBoxContainer, name_: String, on_step: Callable) -> Label:
 	name_label.custom_minimum_size = Vector2(110, 0)
 	row.add_child(name_label)
 	var less := Button.new()
-	less.text = "<" if name_ in ["Rival", "Opponent"] else "-"
+	less.text = "<" if name_ == "Player 2" else "-"
 	less.custom_minimum_size = Vector2(56, 44)
 	less.pressed.connect(func(): on_step.call(-1))
 	row.add_child(less)
@@ -169,7 +162,7 @@ func _stepper(column: VBoxContainer, name_: String, on_step: Callable) -> Label:
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(value)
 	var more := Button.new()
-	more.text = ">" if name_ in ["Rival", "Opponent"] else "+"
+	more.text = ">" if name_ == "Player 2" else "+"
 	more.custom_minimum_size = Vector2(56, 44)
 	more.pressed.connect(func(): on_step.call(1))
 	row.add_child(more)
@@ -187,8 +180,8 @@ func show_menu() -> void:
 
 
 func _refresh() -> void:
-	_opponent_label.text = ("Second player" if versus_player else "AI rival") + ("" if not versus_player or _controllers().size() == 2 else "  (needs a gamepad)")
 	_rival_label.text = CATALOG.presets[rival_index].display_name
+	_fight.text = "Fight" if _controllers().size() == 2 else "Fight  (the second player needs a gamepad)"
 	_level_label.text = "Level %d" % rival_level
 
 
@@ -201,11 +194,6 @@ func _controllers() -> Array:
 	if pads.size() == 1:
 		return [InputBindings.KEYBOARD_CONTROLLER, pads[0]]
 	return []
-
-
-func pick_versus_player(on: bool) -> void:
-	versus_player = on
-	_refresh()
 
 
 func pick_rival(index: int) -> void:
@@ -225,8 +213,8 @@ func _max_level() -> int:
 
 # --- The duel ---
 
-## The rival: the preset's gear and Skills, its stats in proportion to the
-## level (the preset is a level-max build).
+## The second player's fighter: the preset's gear and Skills, its stats in
+## proportion to the level (the preset is a level-max build), no AI.
 func rival_stats() -> FighterStats:
 	var preset: FighterStats = CATALOG.presets[rival_index]
 	var f: FighterStats = BASE.duplicate()
@@ -234,26 +222,22 @@ func rival_stats() -> FighterStats:
 	f.level = rival_level
 	for key in CharacterSheet.STAT_KEYS:
 		f.set(key, int(preset.get(key)) * rival_level / _max_level())
-	f.ai = null if versus_player else AI_PROFILE
+	f.ai = null
 	f.refill_on_ko = false
 	return f
 
 
 func start_duel() -> void:
-	if versus_player:
-		var controllers := _controllers()
-		if controllers.size() < 2:
-			_refresh()
-			return
-		_p1 = InputBindings.new()
-		_p1.controller = controllers[0]
-		_p1.load_saved()
-		_p2 = InputBindings.new()
-		_p2.controller = controllers[1]
-		_p2.load_saved()
-	else:
-		_p1 = bindings
-		_p2 = null
+	var controllers := _controllers()
+	if controllers.size() < 2:
+		_refresh()
+		return
+	_p1 = InputBindings.new()
+	_p1.controller = controllers[0]
+	_p1.load_saved()
+	_p2 = InputBindings.new()
+	_p2.controller = controllers[1]
+	_p2.load_saved()
 	wins = [0, 0]
 	round_number = 1
 	outcome = ""
@@ -270,8 +254,8 @@ func _start_round() -> void:
 	sim.add_fighter(player, START_POS[0], START_FACING[0])
 	sim.add_fighter(rival_stats(), START_POS[1], START_FACING[1])
 	view.sim = sim
-	view.versus_names = ["%s  (%s)" % [player.display_name, "P1" if versus_player else "you"],
-		"%s  (%s)" % [CATALOG.presets[rival_index].display_name, "P2" if versus_player else "level %d" % rival_level]]
+	view.versus_names = ["%s  (P1)" % player.display_name,
+		"%s  (P2)" % CATALOG.presets[rival_index].display_name]
 	view.round_wins = wins
 	view.rounds_to_win = ROUNDS_TO_WIN
 	view.round_number = round_number
@@ -294,8 +278,7 @@ func _physics_process(_delta: float) -> void:
 			if use and _end_ticks > LEAVE_DELAY:
 				leave()
 		return
-	var second: SimInput = _p2.sim_input(_p2.poll()) if _p2 else null
-	sim.step([_p1.sim_input(_p1.poll()), second] as Array[SimInput])
+	sim.step([_p1.sim_input(_p1.poll()), _p2.sim_input(_p2.poll())] as Array[SimInput])
 	view.on_step(sim.events)
 	_check_ko()
 	_overlay.queue_redraw()
@@ -321,8 +304,7 @@ func _check_ko() -> void:
 		return
 	var winner := 1 if down[0] else 0
 	wins[winner] += 1
-	var names := ["Player 1", "Player 2"] if versus_player else ["You", "The rival"]
-	view.banner = "%s wins round %d" % [names[winner], round_number]
+	view.banner = "Player %d wins round %d" % [winner + 1, round_number]
 	SoundPlayer.sfx(&"jingle_round_win")
 
 
@@ -332,37 +314,20 @@ func _finish() -> void:
 	touch.visible = false
 	if wins[0] > wins[1]:
 		outcome = "won"
-		if not versus_player:
-			award_xp()
-		view.banner = "Victory"
-		SoundPlayer.sfx(&"jingle_victory")
+		view.banner = "Player 1 wins"
 	else:
 		outcome = "lost"
-		view.banner = "Defeated"
-		SoundPlayer.sfx(&"jingle_defeat")
+		view.banner = "Player 2 wins"
+	SoundPlayer.sfx(&"jingle_victory")
 
 
-## The XP of beating the rival: a Fighter-rank kill at its level, to the
-## character alone. Returns the levels it gave.
-func award_xp() -> int:
-	var pool := XpRules.kill_pool(XP_CONFIG, &"fighter", rival_level)
-	xp_gained = XpRules.kill_xp(XP_CONFIG, pool, rival_level, character.level, 1, 0)
-	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
-	levels_gained = character.gain_xp(xp_gained, rules, XP_CONFIG)
-	if levels_gained > 0:
-		SoundPlayer.sfx(&"jingle_levelup")
-	roster.save()
-	return levels_gained
-
-
-## Out of the Duel Pit: back to the courtyard (levels the duel earned are
-## picked at the Trainer).
+## Out of the Duel Pit: back to the courtyard.
 func leave() -> void:
 	get_tree().paused = false
 	open_scene.call(COURTYARD)
 
 
-## Esc or the Menu button: in a fight, a forfeit back to the menu.
+## Esc or the Menu button: in a fight, cancels the duel (back to the menu).
 func _leave_fight() -> void:
 	if _fighting:
 		show_menu()
@@ -383,16 +348,14 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw_overlay() -> void:
-	if outcome == "":
-		return
-	var lines := ["%s" % ("You won the duel" if outcome == "won" else "You lost the duel")]
-	if versus_player:
-		lines = ["Player 1 wins the duel" if outcome == "won" else "Player 2 wins the duel"]
-	if outcome == "won" and not versus_player:
-		lines.append("Experience: +%d%s" % [xp_gained, "   Level up! Visit the Trainer" if levels_gained > 0 else ""])
-	if _end_ticks > LEAVE_DELAY:
-		lines.append("Use: leave the Duel Pit")
-	var y := 400.0
+	var lines: Array[String] = []
+	if _fighting:
+		lines.append("Cancel the duel: Esc / %s / Menu" % Gamepads.button_name(JOY_BUTTON_START))
+	elif outcome != "":
+		lines.append("Player 1 wins the duel" if outcome == "won" else "Player 2 wins the duel")
+		if _end_ticks > LEAVE_DELAY:
+			lines.append("Use: leave the Duel Pit")
+	var y := 60.0 if _fighting else 400.0
 	for text in lines:
 		ArenaView.zoom_overlay(_overlay, Vector2(640, y))
 		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x

@@ -18,7 +18,7 @@ extends Resource
 ## and width.
 @export var arena_door_x := -380
 @export var dungeon_door_x := 380
-## The Duel Pit's door, between them (PvP practice against an AI rival).
+## The Duel Pit's door, between them (player vs player duels; AI opponents are in Versus).
 @export var duel_pit_door_x := 0
 ## The Online door (2026-10-27, it was a main menu entry): the courtyard shared
 ## with friends. In the keep's wall, west of the Arena.
