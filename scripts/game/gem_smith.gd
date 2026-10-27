@@ -106,11 +106,11 @@ func _ready() -> void:
 	for t in names.size():
 		var b := _button(header, names[t], func(): show_tab(t))
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(130, 40)
+		b.custom_minimum_size = Vector2(130, 44)
 		b.visible = names.size() > 1
 		_tabs.append(b)
 	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close).custom_minimum_size = \
-		Vector2(190, 40)
+		Vector2(190, 44)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL

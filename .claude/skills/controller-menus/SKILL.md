@@ -22,7 +22,7 @@ Ricardo plays with an **Xbox pad** (he also has a PS4 pad) and the web build is 
 11. **Destructive or costly actions need a second step** (a confirm dialog whose default focus is the *safe* button) and a sound. The focus ring must be unmistakable: a bright ring, not just a color shift.
 12. **Same shape everywhere.** A new NPC window (Armory, Gatekeeper, Helper, Gemsmith, Jeweler, Bank, Kingdom) opens centered over a dimmed courtyard, has a title, the tabs on top, the content, then Close and the hint footer; same fonts and `UiTheme`. Players learn one menu.
 13. **Pause rules**: Kingdom menus pause the tree (`PROCESS_MODE_ALWAYS` for the menu node); Online keeps the room running and just stops the character from acting while a menu is open. The menu must not leave the character walking with the stick.
-14. **Touch**: every control is a big enough button, no hover-only info, drag to scroll. Check portrait and landscape.
+14. **Touch**: every control is a big enough button, no hover-only info, drag to scroll. Phones are landscape only; the touch rules are in [create-mobile-controls](../create-mobile-controls/SKILL.md).
 
 ## Pad pitfalls we already hit
 - **Gamepad `InputEvent`s made with `.new()` default to device 0.** Browsers often number a pad 1 or higher, so an `InputMap` event for A/B must set `device = -1` (all devices) or it only matches pad 0 (PR #53: "A doesn't confirm in menus", reported three times). Read events by `event.button_index`, never by device.
@@ -49,7 +49,7 @@ Sources reachable from the cloud session were thin (Microsoft's gamepad and remo
 2. B on the top level does nothing; B in each picker goes up one level.
 3. `godot --headless --path . --script res://tools/menu_audit.gd -- <screen>` prints the grid: same columns per row, no stray stops, no unreachable control. Add the screen to `tests/test_menu_nav.gd`.
 4. The hint footer is right for each state (top level, picker, dialog) and for both pad and keys.
-5. Mouse, keyboard and touch still work; portrait and landscape.
+5. Mouse, keyboard and touch still work; landscape only (phones are held sideways).
 6. Screenshot it (`tools/icon_shots.gd`, see CLAUDE.md) and look.
 7. Run `tests/test_menu_nav.gd`, `test_menu_hints.gd`, `test_text_prompt.gd`, `test_main_menu_return.gd`, then every other test.
 8. Done the add-anything pass and `todo-on-close`.

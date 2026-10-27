@@ -25,6 +25,7 @@
 
 ## Decisions Log
 
+- **2026-10-27: Phones are landscape only** (Ricardo: one orientation to tackle). Portrait layouts are retired: sensor landscape in the project, a rotate card plus fullscreen and orientation lock in the web shell (`tools/web/head_include.html`), the touch panel under the game is gone. Touch got a stick that follows the thumb, a haptic buzz, a 40 px edge inset and bigger Skill buttons. Research and rules: the `create-mobile-controls` skill. Buttons stay (no swipe gestures) because the game is frame data.
 - **2026-10-27: Merges to main run no GitHub Actions** (Ricardo got the mail that 2,700 of 3,000 included minutes were used). Every merge used to run the web tests (4 shards) plus the web export plus the server build, tests and probe, and a release repeated the server build. Now `deploy-web.yml` runs only when dispatched (by `release-web.yml` when `live` moves, with the full tests as the gate, or by hand) and `deploy-server.yml` only on `live` or by hand; a red test still blocks the deploy. Tests on main come from the thread that merges (run locally). The `deploy-new-development` skill no longer checks a green main first.
 
 - **2026-10-26: Skills for sprites, UI and icons** (Ricardo: "I would rather have my own UI skills. And icon skill as well"). Three repo skills written from the code: `create-sprite` (the low-poly pipeline, 8 directions, deterministic, no outside tools), `create-ui` (the look and shape of screens, reuse first; pad rules stay in `controller-menus`) and `create-icon` (the icon system of item-icons.md).

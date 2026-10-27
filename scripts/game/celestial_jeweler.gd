@@ -134,7 +134,7 @@ func _upgrade_detail() -> void:
 			group.add_theme_constant_override("separation", 4)
 			extra_row.add_child(group)
 			var jewel := ItemIcon.new()
-			jewel.custom_minimum_size = Vector2(40, 40)
+			jewel.custom_minimum_size = Vector2(40, 44)
 			jewel.set_jewel(k)
 			jewel.set_count(extras[k])
 			jewel.tooltip_text = "%s: +%d%% each" % [JEWEL_NAMES[k], JEWELS.extra_jewel_percent[k]]
