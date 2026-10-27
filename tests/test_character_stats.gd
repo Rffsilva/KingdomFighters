@@ -15,7 +15,7 @@ func _init() -> void:
 	var p := GLADIATOR.duplicate()
 	var rows := CharacterStats.rows(p, rules, CONFIG)
 	var labels: Array = rows.map(func(r): return r.label)
-	for want in ["Normal hit 1", "Unique", "Health", "Armor", "Stamina", "Armor weight"]:
+	for want in ["Combo hit 1", "Unique", "Health", "Armor", "Stamina", "Armor weight"]:
 		_check(labels.has(want), "the list has %s: %s" % [want, labels])
 	var health: Dictionary = rows[labels.find("Health")]
 	_check(health.value == rules.max_health(p), "Health is read through the rules")

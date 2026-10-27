@@ -22,7 +22,7 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	var partner: WeaponData = attackers[1] if attackers.size() > 1 else null
 	if w != null:
 		var damage := WeaponReadout.attack_damage_list(w, p, rules, partner)
-		var names := ["Normal hit 1", "Normal hit 2", "Normal hit 3", "Unique"]
+		var names := ["Combo hit 1", "Combo hit 2", "Combo hit 3", "Unique"]
 		for k in damage.size():
 			_add(out, "Damage", names[k], damage[k], Fmt.INT)
 		_add(out, "Damage", "Power (Increase to damage)", rules.power(WeaponReadout.hands(w, partner), p),

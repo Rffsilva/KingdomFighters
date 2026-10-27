@@ -96,8 +96,8 @@ static func _sf_af_rf(a: ActionData) -> String:
 static func _basics(r: StatRules, h: Color) -> String:
 	return _section("The basics", h) + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level gives %d stat points to spend (your archetype spends level 1's), and each level past the first +%d Health, +%d Mana, +%d Stamina and +%d carry capacity.
 [b]Archetype[/b]: a new character picks one of 10: a Barbarian, a Wizard, a Ranger, a Cleric or one of the six hybrids between them. It spends your first stat points and gives your starting gear. After that nothing locks you in: your stats and weapons decide what you become.
-[b]Your kit[/b]: eight buttons. The [b]Normal[/b] attack, the [b]Unique[/b] attack, [b]Block / Parry[/b], the [b]Dash[/b], two [b]Specials[/b], a [b]Super[/b] and an [b]Ultimate[/b]. There is no weapon swap: you carry one weapon set.
-[b]Normal and Unique attacks[/b]: the Normal is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). The block is a parry, or a block for shields.
+[b]Your kit[/b]: eight buttons. The [b]Combo[/b] attack, the [b]Unique[/b] attack, [b]Block / Parry[/b], the [b]Dash[/b], two [b]Specials[/b], a [b]Super[/b] and an [b]Ultimate[/b]. There is no weapon swap: you carry one weapon set.
+[b]Combo and Unique attacks[/b]: the Combo is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). The block is a parry, or a block for shields.
 [b]Contact[/b]: an attack that hits or is blocked. [b]Whiff[/b]: an attack that connects with nothing.
 [b]Add and Increase[/b]: the game's wording for bonuses. [b]Add[/b] is a flat amount ("Add 20 Health"). [b]Increase[/b] is a percentage of what you already have ("Increase attack speed by 10%%"). [b]Reduce[/b] is a percentage cut to a cost.""" % [
 		r.max_level, r.stat_points_per_level, r.health_per_level, r.mana_per_level,
@@ -158,7 +158,7 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 
 static func _power(r: StatRules, h: Color) -> String:
 	return _section("Weapons and Power", h) + """[b]Weapon types[/b]: a weapon is Melee, Ranged, Magic or Holy, or several of them (a throwing axe can be Melee and Ranged). Its types decide which Skills it lets you use.
-[b]Base damage[/b]: every weapon has one. Its Normal hits and its Unique deal a percent of it (the chain's hits less than 100%% to a bit over, the Unique more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
+[b]Base damage[/b]: every weapon has one. Its Combo hits and its Unique deal a percent of it (the chain's hits less than 100%% to a bit over, the Unique more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
 [b]Scaling[/b]: each weapon scales with one or two stats. A scaling of 100 in Strength means +1%% damage per effective Strength point. Two-handed weapons get +%d%% scaling on top.
 [b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your main hand weapon's scaling with your stats, whatever its types. An off hand (a shield, seal, catalyst or buckler) adds nothing to it: it only blocks. Your Power is shown in the Training Room's Character tab.
 [b]Weapon readout[/b]: the Armory, the Gemsmith and the Celestial Jeweler show each weapon's base damage, its scaling, your Power with it and the damage its Normal chain and its Unique deal you now (gear level included, before the target's armor). The Jeweler also shows what the next level would deal.
@@ -178,7 +178,7 @@ static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
 	var hit := base * (10000 + power) / 10000
 	var armored := hit * c.defense_scale / (c.defense_scale + EXAMPLE_DEFENSE)
 	var spell := EXAMPLE_SPELL * 1000 * (10000 + power) / 10000
-	return _section("How damage is calculated", h) + """[b]Attacks[/b] (your weapon's Normal chain and Unique, and Melee and Ranged Skills):
+	return _section("How damage is calculated", h) + """[b]Attacks[/b] (your weapon's Combo chain and Unique, and Melee and Ranged Skills):
     (weapon base damage + Strength bonus) × attack percent × (1 + Power)
 The Strength bonus only goes on Melee weapons, on their melee hits. A staff's swing or a bow's shot gets none.
 [b]Spells[/b] (Magic and Holy Skills) use their own base damage instead of the weapon's. The weapon only brings its Power:
@@ -220,7 +220,7 @@ static func _frame_data(c: SimConfig, h: Color) -> String:
 [b]Startup (SF)[/b]: frames before the action does anything. The shorter, the harder to react to.
 [b]Active (AF)[/b]: frames where it does its thing: the attack can hit, the parry catches, the dodge is invulnerable.
 [b]Recovery (RF)[/b]: frames after that, before you can act again. This is when you're open.
-Written [b]SF / AF / RF[/b]: the Fists' first Normal hit is %s, their last %s.
+Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 [b]Hitstun[/b] and [b]blockstun[/b]: how long the target can't act after being hit or blocking.
 [b]Frame advantage[/b]: who can act first once a hit is over: the target's hitstun (or blockstun) minus the attacker's frames left. Plus means you act first, minus means they do. The Fists' first Normal hit is %s on hit and %s on block; their last is %s on hit.
 [b]Punish[/b]: hitting someone during their recovery, or while they're at a big disadvantage. [b]Safe[/b]: an attack the opponent can't punish after blocking or parrying it.
@@ -228,11 +228,11 @@ Written [b]SF / AF / RF[/b]: the Fists' first Normal hit is %s, their last %s.
 [b]Input buffer[/b]: press an action up to %d frames before you're allowed (the dodge up to %d) and it comes out on the first frame it can.
 [b]Link[/b]: a new attack that starts after the last one ended and still hits while the target is in hitstun. It needs enough advantage: the Fists' last Normal hit (%s) links into a first hit (%d startup) at point blank.
 [b]Cancel[/b]: cutting an action short to start another. An attack that whiffs can't be canceled, except into the Ultimate. The cancels:
-    • on hit (never on a whiff), a Normal or a Unique cancels into a Skill or a dash
+    • on hit (never on a whiff), a Combo or a Unique cancels into a Skill or a dash
     • a dash's recovery cancels into an attack (a [b]dash cancel[/b]), and a block or parry that stopped a hit cancels into a dash
     • a Super pressed during another action's startup replaces it, and its cost is given back
     • anything cancels into the Ultimate, even a whiff
-[b]Normal chain[/b]: press the Normal again in the window after a hit and it continues: about 3 hits, each with its own animation, each after the first costing %d%% more Stamina. It is a cone, so it hits every enemy inside it.
+[b]Combo chain[/b]: press the Combo again in the window after a hit and it continues: about 3 hits, each with its own animation, each after the first costing %d%% more Stamina. It is a cone, so it hits every enemy inside it.
 [b]Combo[/b]: hits landing while the target is still in hitstun, counted on screen as "N HITS".
 [b]Invulnerable frames (i-frames)[/b]: frames where attacks pass through you, shown by a white tint.""" % [
 		_sf_af_rf(light), _sf_af_rf(heavy), _signed(light_hit), _signed(light_block), _signed(heavy_hit),
@@ -245,13 +245,13 @@ static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Improved parry[/b] (Throwing Weapons): a parry that catches from its very first frames (%s), shown as a yellow flash. Its startup is cut to %d frame and the frames saved are added to its active frames, so it lasts as long as a normal parry.
 [b]Block[/b] (B with an off hand: a Shield, Seal, Catalyst or Buckler): hold to keep it up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the Normal, invulnerable during its startup) or a dash. A Seal's block is the [b]holy block[/b]: the same block, raised as a golden ward of light, and its guard counter is a holy palm strike.
 [b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). Precision adds invulnerable frames, taken from its recovery. Projectiles pass through a dodging fighter.
-[b]Dash attack[/b]: press the Normal in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
+[b]Dash attack[/b]: press the Combo in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
 		_sf_af_rf(FISTS_PARRY), c.parry_immunity_frames, c.parry_counter_frames, _sf_af_rf(IMPROVED_PARRY),
 		IMPROVED_PARRY.startup, _sf_af_rf(DODGE), c.dash_attack_window_frames]
 
 
 static func _poise(c: SimConfig, h: Color) -> String:
-	return _status_icons(_section("Poise, push and status effects", h) + """[b]Poise[/b]: a bar every fighter has. Each hit adds poise damage (light %d, medium %d, heavy %d, super %d, ultimate %d, plus your Strength); when the bar is full you flinch and it empties. It waits %d frames after a hit, then drains %d a second. Every player has the same bar (%d), so Normals and Uniques stagger each other; tougher enemies have bigger bars (Champion %d, Elite %d, Boss %d), so a Boss flinches from an Ultimate or a few Supers.
+	return _status_icons(_section("Poise, push and status effects", h) + """[b]Poise[/b]: a bar every fighter has. Each hit adds poise damage (light %d, medium %d, heavy %d, super %d, ultimate %d, plus your Strength); when the bar is full you flinch and it empties. It waits %d frames after a hit, then drains %d a second. Every player has the same bar (%d), so Combos and Uniques stagger each other; tougher enemies have bigger bars (Champion %d, Elite %d, Boss %d), so a Boss flinches from an Ultimate or a few Supers.
 [b]Push[/b]: each attack pushes the target back (or pulls it in) on hit and block, never on a parry. You don't get pushed off a target pinned against a wall, so walls are where big combos happen.
 [b]Proximity lock[/b]: there's no lock-on, but every attack and Skill turns you toward a close opponent: the one nearest the direction you hold, or the nearest one if you hold none. Parries, blocks and dodges go where the stick points.
 [b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] ({s:chilled}Chilled, {s:staggered}Staggered): you walk slower and your attacks and Specials take longer. [b]Root[/b] ({s:rooted}Rooted, {s:bound}Bound): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. [b]Damage over time[/b] ({s:burning}Burning, {s:poisoned}Poisoned, {s:bleeding}Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [

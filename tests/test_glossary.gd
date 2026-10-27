@@ -17,7 +17,7 @@ func _init() -> void:
 			"Precision", "Spirit", "Dexterity", "Endurance", "Carry Weight", "Power",
 			"How damage is calculated", "Armor", "Barrier", "Delayed damage", "Health regeneration",
 			"Frame data", "Startup (SF)", "Active (AF)", "Recovery (RF)", "Frame advantage", "Link",
-			"Normal chain", "Cancel", "Poise", "Add and Increase", "Gemsmith", "Lifesteal", "Fleetfoot",
+			"Combo chain", "Cancel", "Poise", "Add and Increase", "Gemsmith", "Lifesteal", "Fleetfoot",
 			"Gear levels and jewels", "Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Celestial Jeweler", "Races and unit types", "Goblin", "Skeleton",
 			"Slippery", "Rattling Bones", "Grunt", "Champion", "Elite", "pile of bones", "Bosses", "Telegraph", "Phases", "Ward", "Bombs", "Gruk Crown-of-Nails", "Zhog the Hexmaster", "Boom the Bomb King", "The Bone King", "The Lich", "The Grave Knight", "Guard", "Rising bones", "Purposes", "Combo finisher", "Displacement", "Reversal"]:
 		_check(text.contains(term), "mentions %s" % term)
@@ -38,7 +38,7 @@ func _init() -> void:
 	# The Fists light: 4 / 3 / 6 with 10 hitstun is +2 on hit.
 	var light: ActionData = Glossary.FISTS_LIGHT
 	var advantage := light.hitstun - (light.active - 1 + light.recovery)
-	_check(text.contains("first Normal hit is %s on hit" % Glossary._signed(advantage)), "first hit advantage")
+	_check(text.contains("first Combo hit is %s on hit" % Glossary._signed(advantage)), "first hit advantage")
 
 	if _failures.is_empty():
 		print("test_glossary: all passed")

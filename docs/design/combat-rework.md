@@ -5,7 +5,7 @@ Ricardo's cut-the-complexity pass on combat (thread "Cut complexity and make the
 ## The kit at a glance
 | Before | After |
 |---|---|
-| Light, medium, heavy, Gatling chains | **Normal** (cone, 3-hit chain) and **Unique** (one per weapon family) |
+| Light, medium, heavy, Gatling chains | **Combo** (cone, 3-hit chain) and **Unique** (one per weapon family) |
 | 3 Specials, 2 Supers, 1 Ultimate per weapon set, 2 weapon sets | **2 Specials, 1 Super, 1 Ultimate** for the character. No second weapon, no weapon swap |
 | Ultimate costs 3 bars | Ultimate costs **2 bars** |
 | Super gauge | Called **SG** from now on. Same fill calculation as today (0.3 per damage dealt, 0.15 per damage taken) |
@@ -17,7 +17,7 @@ Ricardo's cut-the-complexity pass on combat (thread "Cut complexity and make the
 ## Buttons (Xbox notation; Proposed layout where marked)
 | Button | Action |
 |---|---|
-| X | **Normal** attack |
+| X | **Combo** attack |
 | Y | **Unique** attack |
 | A | **Dash** (the dodge and the dash are the same action) |
 | B | **Block** with an off hand, **parry** without one |
@@ -27,10 +27,10 @@ Ricardo's cut-the-complexity pass on combat (thread "Cut complexity and make the
 
 Skills sit on the top buttons (bumpers and triggers). Keyboard and touch layouts follow the same split and are redone with it (**Proposed** when built, see [controls.md](controls.md)). The two-button rule for Supers and Ultimates and the Soulslike gamepad preset need a pass once the layout is built.
 
-## Normal attack
+## Combo attack
 - A **cone** attack. Pressing it again during the window after a hit continues the chain: **about 3 hits** for a normal character, each with its own animation. Fewer or more for some families if their feel needs it.
 - The cone hits every target inside it once per swing (one attack, one hit per target), which is what makes it good against hordes.
-- **The Gatling is gone.** The chain is the only link between Normals.
+- **The Gatling is gone.** The chain is the only link between Combos.
 - Each hit costs Stamina. The chain's later hits cost **Proposed** 20% more, as today's chains do (combat.md).
 - Reach, cone angle and frame data come from the weapon family, as the move sets do today.
 
@@ -73,21 +73,21 @@ Skills sit on the top buttons (bumpers and triggers). Keyboard and touch layouts
 ## Poise: a filling bar
 - Poise stops being all or nothing. Every fighter has a **poise bar**. Each hit adds **poise damage**; when the bar is **full the fighter flinches** (hitstun) and the bar empties. The bar drains back over time.
 - The higher the bar's maximum, the more hits it takes. Hits below the flinch point don't interrupt the action.
-- **Players have a static poise bar** (the same for everyone), so in PvP Normals and Uniques stagger each other. Nothing gives players poise defense, to keep PvP balanced. Bosses and mobs get theirs from their unit data. **Bosses have poise** (they did not flinch at all except from Ultimates before).
-- Attacks have **poise damage**: Normal low, Unique more, Skills most (**Proposed**; numbers when built, a balance pass only if Ricardo asks).
+- **Players have a static poise bar** (the same for everyone), so in PvP Combos and Uniques stagger each other. Nothing gives players poise defense, to keep PvP balanced. Bosses and mobs get theirs from their unit data. **Bosses have poise** (they did not flinch at all except from Ultimates before).
+- Attacks have **poise damage**: Combo low, Unique more, Skills most (**Proposed**; numbers when built, a balance pass only if Ricardo asks).
 - **Strength**: adds **flat damage to attacks, before scaling**, and **poise damage** to your hits. It no longer adds flat melee damage in the old way; it fuels the Barbarian: more damage means more Mana and more SG while the fight goes on.
 - **Delayed damage** (Precision's armor defense, formerly Glancing Blows): a share of hit damage is taken over time instead, as the old "Staggered damage". It has nothing to do with poise; it was renamed so "Staggered" doesn't clash with the poise flinch.
 - The buff effect "poise" and the monster poise ranks (light, medium, heavy, super, ultimate) are replaced by bar values when built.
 
 ## What this touches (why it is staged)
-The sim (actions, input, cancels, poise, stats, SG), input bindings and touch, the AI, enemy soldier kits (Grunts did lights only: now Normals), weapon data (~40 weapons, 24 families: new move sets), off hands as a new equip slot, the Characters screen and Armory, the 10 archetype presets and their Skill pools, the Tutorial (30 lessons rewritten), the Glossary, art and animation (3 Normal hits and a Unique per family), SFX mapping, Online netcode and saves (old characters migrated: a second weapon set's gear goes to the Armory), and every test and the balance and weapon sims. Rollback stays deterministic: integer math only.
+The sim (actions, input, cancels, poise, stats, SG), input bindings and touch, the AI, enemy soldier kits (Grunts did lights only: now Combos), weapon data (~40 weapons, 24 families: new move sets), off hands as a new equip slot, the Characters screen and Armory, the 10 archetype presets and their Skill pools, the Tutorial (30 lessons rewritten), the Glossary, art and animation (3 Combo hits and a Unique per family), SFX mapping, Online netcode and saves (old characters migrated: a second weapon set's gear goes to the Armory), and every test and the balance and weapon sims. Rollback stays deterministic: integer math only.
 
 ## Build order (Proposed; each stage a merged PR and a play test)
-1. **Input and kit** (built 2026-10-26): new buttons, A as dash, B as block/parry, Normal and Unique buttons (Normal plays the light, Unique the heavy; the medium is only reached through the dash attack, the parry counter and the guard counter, and by the AI), 2 Specials + 1 Super + 1 Ultimate (the kit is sliced, the pools are redone in stage 6), SG and the 2-bar Ultimate, Specials on Mana only (`SimConfig.specials_cost_stamina`), weapon swap button gone (the sim still holds the second set until stage 4). Bosses keep their whole kit (`SimInput.special_extra`). The Soulslike layout is RB Normal, RT Unique, LT block, A dash, X / B Specials, Y Super, LB Ultimate. The Tutorial's lessons on medium, medium gatling and weapon swap are dropped and a few others trimmed; stage 7 rewrites it.
-2. **Normal chain and cancels** (built 2026-10-26): melee Normals and Uniques also hit a cone (`ActionData.cone_percent`, default `SimConfig.normal_cone_percent` 100 = 45 degrees half angle, on top of the box, so reach is unchanged); the chain (still today's light, medium, heavy slots under the one Normal button, 3 hits; the families get their own hits in stage 5) continues up to `SimConfig.chain_window_frames` (8) into the recovery of a hit that connected; any Normal or Unique that connected cancels into a Special, Super or the dash (Skills don't cancel into Skills); the dash's last frames cancel into the Normal (the dash attack) or the Unique; a successful parry or block cancels into the dash. Stamina limits all of it (chain hits cost 120%). The view still draws the box, not the cone.
+1. **Input and kit** (built 2026-10-26): new buttons, A as dash, B as block/parry, Combo and Unique buttons (Combo plays the light, Unique the heavy; the medium is only reached through the dash attack, the parry counter and the guard counter, and by the AI), 2 Specials + 1 Super + 1 Ultimate (the kit is sliced, the pools are redone in stage 6), SG and the 2-bar Ultimate, Specials on Mana only (`SimConfig.specials_cost_stamina`), weapon swap button gone (the sim still holds the second set until stage 4). Bosses keep their whole kit (`SimInput.special_extra`). The Soulslike layout is RB Combo, RT Unique, LT block, A dash, X / B Specials, Y Super, LB Ultimate. The Tutorial's lessons on medium, medium gatling and weapon swap are dropped and a few others trimmed; stage 7 rewrites it.
+2. **Combo chain and cancels** (built 2026-10-26): melee Combos and Uniques also hit a cone (`ActionData.cone_percent`, default `SimConfig.normal_cone_percent` 100 = 45 degrees half angle, on top of the box, so reach is unchanged); the chain (still today's light, medium, heavy slots under the one Combo button, 3 hits; the families get their own hits in stage 5) continues up to `SimConfig.chain_window_frames` (8) into the recovery of a hit that connected; any Combo or Unique that connected cancels into a Special, Super or the dash (Skills don't cancel into Skills); the dash's last frames cancel into the Combo (the dash attack) or the Unique; a successful parry or block cancels into the dash. Stamina limits all of it (chain hits cost 120%). The view still draws the box, not the cone.
 3. **Poise bar** (built 2026-10-26) for everyone: `FighterState.poise_milli`, hits add `SimConfig.poise_damage` by poise level (40 / 70 / 100 / 150 / 300, **Proposed**) plus Strength (`StatRules.poise_damage_per_point`), a full bar flinches and empties (a fighter already in hitstun stays flinched), the bar waits 60 frames then drains 60 a second; players' bar is static (100), units get `UnitData.poise_max` or their rank's (Champion 160, Elite 220, Boss 300, so one Ultimate staggers a Boss); a poise buff adds 40 a tier; blocks and parries add none. The gatling no longer keeps its first hit's poise. Strength's flat damage was already added before scaling. "Glancing Blows" is now "Delayed damage" in every text (code names unchanged). The HUD shows a thin poise bar under Health. Tests that assume a hit flinches by its level use `tests/poise_legacy.gd`; `tests/test_poise.gd` tests the bar with the real numbers.
 4. **Hands** (built 2026-10-26): one weapon set (`FighterStats.weapon` and `off_hand`; the second set, the swap action and the Versus start set are gone, an old character's second-set gear is tucked into the Armory by `AccountChest.tuck_spares`), `WeaponData.off_hand_kind` (Shield, Seal, Catalyst, Buckler) with `StatRules.off_hand_effect` (Shield: less stamina per blocked hit, Seal: less hold drain, Catalyst: wider block arc, Buckler: faster block), all off hands block and have no attacks (their old attack data stays on the files until stage 5), Power comes from the main hand only, the Wasp Buckler line (Precision) replaces the Crossbows (art and icons rendered), the chest's off hand slot only offers off hand items. The Ranger is Knives + Buckler. Tests that assumed two sets or off hand attacks were rewritten or dropped.
-5. **Uniques and Normal chains per weapon family** (built 2026-10-26, in one PR): `WeaponData.unique` (read by Y through `unique_action()`, the heavy when empty), one Unique per main hand family written by `tools/gen_uniques.py` from the family's heavy move (`<family>_unique.tres` next to the move files, shared by every tier, numbers **Proposed**), see the table below. The Normal chain stays the family's light, medium and heavy (about 3 hits). The Uniques play their family heavy's animation until each gets its own (to do, `docs/todo.md`).
+5. **Uniques and Combo chains per weapon family** (built 2026-10-26, in one PR): `WeaponData.unique` (read by Y through `unique_action()`, the heavy when empty), one Unique per main hand family written by `tools/gen_uniques.py` from the family's heavy move (`<family>_unique.tres` next to the move files, shared by every tier, numbers **Proposed**), see the table below. The Combo chain stays the family's light, medium and heavy (about 3 hits). The Uniques play their family heavy's animation until each gets its own (to do, `docs/todo.md`).
 
 | Family | Unique | What it is |
 |---|---|---|
@@ -118,4 +118,4 @@ The sim (actions, input, cancels, poise, stats, SG), input bindings and touch, t
 ## Open questions
 - Exact bar sizes, poise damage per attack and drain rate (numbers, **Proposed** at build time).
 - The Soulslike and Custom gamepad presets, keyboard keys and touch buttons for the new layout.
-- Whether the Normal chain length varies by family (two-handers 2?).
+- Whether the Combo chain length varies by family (two-handers 2?).
