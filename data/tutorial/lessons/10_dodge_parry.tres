@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="LessonData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
@@ -14,9 +14,25 @@ count = 2
 roles = Array[StringName]([&"dodge"])
 demo = Array[String](["115 dodge E", "265 dodge E"])
 
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+intro = "Your defense button parries: it stops an attack if you time it just before the hit lands. You take no damage, and the attacker is thrown off balance, so you can hit it. Too early or too late, and you get hit."
+instruction = "Press {defense} just before the dummy's attack lands. Parry 3 attacks."
+goal = 2
+count = 3
+demo = Array[String](["114 parry", "264 parry", "414 parry"])
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2")
+intro = "After a successful parry you're immune for a moment (you flash white), so hit back right away: the opponent can't hit you back."
+instruction = "Parry an attack with {defense}, then hit back at once with {normal}. The window is very short: press as soon as you see the flash."
+goal = 1
+after_parry = true
+demo = Array[String](["114 parry", "154 light"])
+
 [resource]
 script = ExtResource("1")
-title = "Dodge"
+title = "Dodge, parry and counter"
 chapter = "Defense"
 level = 0
 player = ExtResource("3")
@@ -26,4 +42,4 @@ opponent_pos = Vector2i(0, 0)
 opponent_action = &"unique"
 opponent_interval = 150
 opponent_first = 90
-steps = Array[ExtResource("2")]([SubResource("step_1")])
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])

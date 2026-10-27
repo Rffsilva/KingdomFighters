@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/presets/barbarian.tres" id="3"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/dummy_greatmaul.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+intro = "With a shield in hand, the defense button blocks instead of parrying (your fighter here has one). A block needs no timing: hold it and the shield stops every hit from the front. Hits from the side or behind still land, and heavy attacks push you back."
+instruction = "Hold {defense} to keep your shield up and block 3 attacks. If an attack pushes you out of reach, walk back in before the next one."
+goal = 3
+count = 3
+demo = Array[String](["100-140 block", "141-180 E", "181-480 block"])
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+intro = "Blocking keeps you safe but doesn't hurt the attacker. Right after a block, the Combo becomes the guard counter, a counterattack that can't be hit while it starts. It turns your block into an attack."
+instruction = "Block an attack with {defense}, then press {normal} the instant the block lands. The window is very short: press as soon as the shield takes the hit."
+goal = 1
+roles = Array[StringName]([&"guard_counter"])
+demo = Array[String](["100-125 block", "122 medium"])
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2")
+intro = "If you'd rather get away than fight back, dodge right after a block: the guard dash (a dodge out of a block) takes you out of the block at once."
+instruction = "Block an attack with {defense}, then press {dodge} the instant the block lands. The window is very short: press as soon as the shield takes the hit."
+goal = 5
+roles = Array[StringName]([&"dodge"])
+from_roles = Array[StringName]([&"blockstun"])
+demo = Array[String](["100-125 block", "122 dodge W"])
+
+[resource]
+script = ExtResource("1")
+title = "Shield block and guard"
+chapter = "Defense"
+level = 1
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+opponent_action = &"unique"
+opponent_interval = 150
+opponent_first = 90
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])

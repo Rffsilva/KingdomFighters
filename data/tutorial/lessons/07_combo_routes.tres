@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_fists.tres" id="3"]
+[ext_resource type="Resource" path="res://data/fighters/dummy.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+intro = "Some hits leave the opponent stuck for a moment. If you attack during that moment, your next hit lands for sure. That is called a link. With the Fists, a Unique that hits links into a Combo."
+instruction = "Land a Unique with {unique}, then press {normal} the moment your arm finishes swinging, while the dummy is still stuck."
+goal = 1
+roles = Array[StringName]([&"light"])
+from_roles = Array[StringName]([&"free"])
+min_combo = 2
+demo = Array[String](["10 heavy", "56 light"])
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+intro = "Chains and links join into longer combos, and the longer the combo, the more damage: chain the three Combo hits, link a Combo, then chain again."
+instruction = "Land 6 hits in one combo: press {normal} 3 times (the whole chain), then wait for the last hit to end and press {normal} 3 more times."
+goal = 1
+min_combo = 4
+demo = Array[String](["10 light", "16 light", "26 light", "86 light", "96 light", "112 light"])
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2")
+intro = "Press the Combo at the end of a dodge and it strikes straight out of the dash: a dash attack. It's the fastest way to close the distance and strike."
+instruction = "Hold a direction toward the dummy and press {dodge}, then press {normal} at the end of the dash."
+goal = 1
+roles = Array[StringName]([&"medium"])
+from_roles = Array[StringName]([&"dodge"])
+demo = Array[String](["10 dodge E", "22 normal"])
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2")
+intro = "After every attack there is a short moment where you can't act. If your attack hits, you can skip that moment by dodging: that is a cancel (here, a dash cancel). Use it to get away safely after your hit, instead of standing there while you recover."
+instruction = "Land a Unique with {unique}, then press {dodge} right as it connects."
+goal = 5
+roles = Array[StringName]([&"dodge"])
+from_roles = Array[StringName]([&"light", &"medium", &"heavy"])
+demo = Array[String](["10 heavy", "26 dodge W"])
+
+[resource]
+script = ExtResource("1")
+title = "Combo routes"
+chapter = "Combos"
+level = 1
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4")])
