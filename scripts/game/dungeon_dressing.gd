@@ -223,9 +223,7 @@ func _floor_piece(canvas: CanvasItem, p: DungeonProp, c: Vector2, size: float, h
 	match p.kind:
 		&"grave":
 			canvas.draw_colored_polygon(_ring(c + Vector2(0, 4), 11.0, 11.0 * ys, h, 8), p.color)
-			var base := c + Vector2(0, -1)
-			_poly(canvas, PackedVector2Array([base + Vector2(-4.5, 0), base + Vector2(4.5, 0),
-				base + Vector2(4.5, -8.4), base + Vector2(0, -12), base + Vector2(-4.5, -8.4)]), p.color2)
+			TerrainArt.draw_prop(canvas, "prop_headstone", c + Vector2(0, -1), p.color2)
 		&"bones":
 			canvas.draw_line(c + Vector2(-9, -2), c + Vector2(8, 3), p.color, 3.0)
 			canvas.draw_line(c + Vector2(-7, 4), c + Vector2(9, -3), p.color.darkened(0.15), 3.0)
@@ -236,19 +234,9 @@ func _floor_piece(canvas: CanvasItem, p: DungeonProp, c: Vector2, size: float, h
 				canvas.draw_circle(c + Vector2(-1.5, -3), 1.3, ink)
 				canvas.draw_circle(c + Vector2(3.5, -3), 1.3, ink)
 		&"bone_pile":
-			for k in 6:
-				var a := TAU * float((h >> (k * 4)) & 15) / 16.0
-				var o := Vector2(cos(a), sin(a) * ys) * float(2 + k * 2 % 7)
-				var d := Vector2(cos(a + 1.1), sin(a + 1.1)) * 6.0
-				canvas.draw_line(c + o - d, c + o + d, p.color if k % 2 == 0 else p.color.darkened(0.18), 3.0)
-			canvas.draw_circle(c + Vector2(2, -4), 4.5, p.color2)
-			canvas.draw_circle(c + Vector2(0.5, -5), 1.2, ink)
-			canvas.draw_circle(c + Vector2(4, -5), 1.2, ink)
+			TerrainArt.draw_prop(canvas, "prop_bone_pile", c, p.color)
 		&"rubble":
-			for k in 4:
-				var o := Vector2(float((h >> (k * 5)) & 31) - 15.0, float((h >> (k * 5 + 2)) & 15) - 7.0) * 0.8
-				var s := 3.0 + float((h >> (k * 3)) & 3) * 1.6
-				_poly(canvas, _ring(c + o, s * 1.3, s * 0.9, h + k, 5), p.color if k % 2 == 0 else p.color2)
+			TerrainArt.draw_prop(canvas, "prop_rubble", c, p.color)
 		&"puddle":
 			canvas.draw_colored_polygon(_ring(c, size * 0.3, size * 0.3 * ys, h, 9), p.color)
 			canvas.draw_line(c + Vector2(-9, -2), c + Vector2(-2, -3), p.color2, 1.5)
@@ -270,24 +258,12 @@ func _floor_piece(canvas: CanvasItem, p: DungeonProp, c: Vector2, size: float, h
 				canvas.draw_colored_polygon(_ring(c + o, 8.0, 5.0, h + k, 6), p.color)
 				canvas.draw_circle(c + o + Vector2(1, -1), 1.6, p.color2)
 		&"coffin":
-			var s := PackedVector2Array([Vector2(-30, 0), Vector2(-21, -9), Vector2(21, -9), Vector2(30, 0),
-				Vector2(21, 9), Vector2(-21, 9)])
-			var flat := PackedVector2Array()
-			for v in s:
-				flat.append(c + Vector2(v.x, v.y * ys * 1.6))
-			var drop := PackedVector2Array()
-			for v in flat:
-				drop.append(v + Vector2(0, 5))
-			canvas.draw_colored_polygon(drop, p.color.darkened(0.45))
-			_poly(canvas, flat, p.color)
-			canvas.draw_line(c + Vector2(-18, 0), c + Vector2(20, 0), p.color2, 2.0)
-			canvas.draw_line(c + Vector2(-8, -4), c + Vector2(-8, 4), p.color2, 2.0)
+			TerrainArt.draw_prop(canvas, "prop_coffin", c, p.color)
 		&"candles":
 			for k in 3:
 				var o := Vector2(float(k - 1) * 8.0, float(k % 2) * 4.0 - 2.0)
 				var f := sin(float(tick) * 0.3 + float(k) * 2.0 + float(h % 7))
-				canvas.draw_rect(Rect2(c + o + Vector2(-2, -6), Vector2(4, 8)), p.color)
-				canvas.draw_rect(Rect2(c + o + Vector2(-2, -6), Vector2(4, 8)), ink, false, 1.0)
+				TerrainArt.draw_prop(canvas, "prop_candle", c + o + Vector2(0, 2), p.color)
 				canvas.draw_colored_polygon(_flame(c + o + Vector2(0, -6), 6.0 + f, 2.2, f), p.color2)
 		&"flowers":
 			for k in 5:
@@ -300,11 +276,7 @@ func _floor_piece(canvas: CanvasItem, p: DungeonProp, c: Vector2, size: float, h
 				var lean := float(k - 2) * 1.6
 				canvas.draw_line(c + o, c + o + Vector2(lean, -7), p.color if k % 2 == 0 else p.color2, 2.0)
 		&"mushrooms":
-			for k in 2:
-				var o := Vector2(float(k) * 9.0 - 4.0, float(k) * 3.0 - 2.0)
-				canvas.draw_rect(Rect2(c + o + Vector2(-1.5, -5), Vector2(3, 6)), p.color2)
-				canvas.draw_colored_polygon(PackedVector2Array([c + o + Vector2(-6, -4), c + o + Vector2(-3, -9),
-					c + o + Vector2(3, -9), c + o + Vector2(6, -4)]), p.color)
+			TerrainArt.draw_prop(canvas, "prop_mushrooms", c + Vector2(0, 2), p.color)
 		&"mist":
 			var drift := Vector2(sin(float(tick) * MIST_DRIFT + float(h % 13)) * 14.0, 0.0)
 			canvas.draw_colored_polygon(_ring(c + drift, size * 1.0, size * 1.0 * ys, h, 10), p.color)
@@ -352,9 +324,7 @@ func _wall_piece(canvas: CanvasItem, p: DungeonProp, foot: Vector2, h: int, tick
 	match p.kind:
 		&"torch":
 			var f := _flicker(tick, h)
-			canvas.draw_rect(Rect2(foot + Vector2(-2, -15), Vector2(4, 11)), style.iron.darkened(0.2))
-			_poly(canvas, PackedVector2Array([foot + Vector2(-6, -17), foot + Vector2(6, -17),
-				foot + Vector2(3, -12), foot + Vector2(-3, -12)]), style.iron)
+			TerrainArt.draw_prop(canvas, "prop_torch", foot + Vector2(0, -17), Color.WHITE, Vector2.ONE, false)
 			canvas.draw_colored_polygon(_flame(foot + Vector2(0, -17), 20.0 + 5.0 * f, 6.5, f), p.color)
 			canvas.draw_colored_polygon(_flame(foot + Vector2(0, -17), 12.0 + 4.0 * f, 3.4, f), p.color2)
 		&"lantern":
@@ -367,8 +337,11 @@ func _wall_piece(canvas: CanvasItem, p: DungeonProp, foot: Vector2, h: int, tick
 		&"banner":
 			var w := 8.0
 			canvas.draw_line(foot + Vector2(-w - 2, top + 1), foot + Vector2(w + 2, top + 1), style.iron, 3.0)
-			_poly(canvas, PackedVector2Array([foot + Vector2(-w, top + 1), foot + Vector2(w, top + 1),
-				foot + Vector2(w, top + 22), foot + Vector2(0, top + 17), foot + Vector2(-w, top + 22)]), p.color)
+			var cloth := PackedVector2Array([foot + Vector2(-w, top + 1), foot + Vector2(w, top + 1),
+				foot + Vector2(w, top + 22), foot + Vector2(0, top + 17), foot + Vector2(-w, top + 22)])
+			TerrainArt.fill(canvas, cloth, "prop_cloth", p.color)
+			cloth.append(cloth[0])
+			canvas.draw_polyline(cloth, style.ink, 1.0)
 			match h % 3:
 				0:
 					canvas.draw_circle(foot + Vector2(0, top + 9), 3.5, p.color2)
@@ -379,23 +352,10 @@ func _wall_piece(canvas: CanvasItem, p: DungeonProp, foot: Vector2, h: int, tick
 					canvas.draw_line(foot + Vector2(0, top + 4), foot + Vector2(0, top + 15), p.color2, 2.5)
 					canvas.draw_line(foot + Vector2(-4, top + 8), foot + Vector2(4, top + 8), p.color2, 2.5)
 		&"carving":
+			# A carved plaque with a raised glyph (skull, rune or ringed cross).
 			var box := Rect2(foot + Vector2(-8, top + 4), Vector2(16, 14))
-			canvas.draw_rect(box, p.color)
+			canvas.draw_texture_rect(TerrainArt.texture("prop_carving_%d" % (h % 3)), box, false, TerrainArt.tint(p.color))
 			canvas.draw_rect(box, ink, false, 1.5)
-			var m := box.get_center()
-			match h % 3:
-				0:
-					canvas.draw_circle(m + Vector2(0, -1), 3.8, p.color2)
-					canvas.draw_rect(Rect2(m + Vector2(-2.5, 2), Vector2(5, 2.5)), p.color2)
-					canvas.draw_circle(m + Vector2(-1.5, -1.5), 1.0, p.color)
-					canvas.draw_circle(m + Vector2(1.5, -1.5), 1.0, p.color)
-				1:
-					canvas.draw_polyline(PackedVector2Array([m + Vector2(-4, 4), m + Vector2(0, -5), m + Vector2(4, 4),
-						m + Vector2(-5, -1), m + Vector2(5, -1), m + Vector2(-4, 4)]), p.color2, 1.5)
-				_:
-					canvas.draw_line(m + Vector2(-4, 0), m + Vector2(4, 0), p.color2, 2.0)
-					canvas.draw_line(m + Vector2(0, -4), m + Vector2(0, 4), p.color2, 2.0)
-					canvas.draw_arc(m, 5.0, 0.0, TAU, 8, p.color2, 1.2)
 		&"crack":
 			var x := foot.x + float(h % 17) - 8.0
 			var pts := PackedVector2Array([Vector2(x, top), Vector2(x - 3, top + 6), Vector2(x + 2, top + 11),
@@ -404,10 +364,8 @@ func _wall_piece(canvas: CanvasItem, p: DungeonProp, foot: Vector2, h: int, tick
 			canvas.draw_polyline(pts, p.color2, 1.0)
 		&"chains":
 			for k in 2:
-				var x := foot.x + float(k) * 14.0 - 7.0
-				for j in 5:
-					canvas.draw_circle(Vector2(x, top + 2.0 + float(j) * 3.6), 2.0, style.iron.lightened(0.1 * (j % 2)))
-				canvas.draw_rect(Rect2(Vector2(x - 3.5, top + 18.0), Vector2(7, 4)), style.iron.darkened(0.2))
+				TerrainArt.draw_prop(canvas, "prop_chain", Vector2(foot.x + float(k) * 14.0 - 7.0, top + 3.0),
+					style.iron.lightened(0.1))
 		&"vines":
 			for k in 4:
 				var x := foot.x - 18.0 + float(k) * 11.0 + float((h >> (k * 3)) & 3)

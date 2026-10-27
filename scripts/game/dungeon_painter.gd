@@ -159,11 +159,12 @@ func _draw_spikes(canvas: CanvasItem) -> void:
 		# Warns for a few ticks before the spikes rise.
 		var soon := not up and DungeonRunner.spikes_up(f, sim.tick + 20)
 		canvas.draw_rect(rect.grow(-6.0), Color(style.ink, 0.7))
+		var lift := SPIKE_HEIGHT if up else (6.0 if soon else 0.0)
 		for k in 4:
 			var base := rect.position + Vector2(size * (0.2 + 0.2 * k), rect.size.y * 0.55)
-			var tip := base - Vector2(0, SPIKE_HEIGHT if up else (6.0 if soon else 0.0))
-			canvas.draw_colored_polygon(PackedVector2Array([base + Vector2(-7, 0), base + Vector2(7, 0), tip]),
-				style.iron.lightened(0.25) if up else style.iron.darkened(0.3))
+			# The spike model is 24 tall; it grows from its collar.
+			TerrainArt.draw_prop(canvas, "prop_spike", base, style.iron.lightened(0.25) if up else style.iron.darkened(0.3),
+				Vector2(1.0, maxf(lift, 3.0) / 24.0))
 
 
 ## The walls and the chests, for ArenaView.props.
