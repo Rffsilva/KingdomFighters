@@ -48,6 +48,10 @@ SKILLS = [
          f=(14, 4, 18), no_hitbox=True, heal=24,
          self_buff=dict(id="martyrs_resolve", name="Martyr's Resolve", duration=300, poise=1),
          motion="pray", look="holy"),
+    dict(id="smiting_shove", name="Smiting Shove", cat="special", type="melee", req=dict(str=15, spirit=10),
+         desc="A blessed shield-less shove that throws the enemy far back and gives you room.",
+         f=(10, 4, 22), dmg=60, hs=22, poise=1, reach=44, hw=30, push=(110, 12),
+         motion="shoulder_charge", look="holy", shape="crash"),
     # --- Specials, tier III (total 54) ---
     dict(id="brand_of_heaven", name="Brand of Heaven", cat="special", type="holy", req=dict(str=24, spirit=30),
          desc="Marks a spot far ahead; a column of holy fire erupts there twice and binds whoever stands in it.",

@@ -14,7 +14,7 @@ Every Skill has one **primary purpose** (see the [design](../design/skill-purpos
 | **Control** | 36 | Binding Chain, Blightspore, Brand of Heaven, Chain Sash Lash, Chilling Footnote, Crawling Script, Crimson Gash, Crippling Quarrel, Crucible Smash, Fault Line, Flail Snap, Frost Crescent, Frost Ray, Frost Snare, Frostbite Fan, Frostbitten Page, Hailstorm, Halo Chakram, Hamstring Shot, Hatchet Fan, Hoarfrost Sigil, Holy Pillar, Impaling Shot, Low Sweep, Lumen Shard, Rime Knife, Sealing Word, Snaring Tendril, Spark, Storm Lotus, Venom Barb, Viper Knife, Wasp Swarm, Whirling Reap, Winter's Edge, Wintry Margin |
 | **Crowd clear** | 20 | Battle Cry, Burning Lattice, Censer Storm, Circle of Warding, Consecrated Ground, Cyclone Slash, Earthquake, Hoarfrost Spire, Inscribed Ward, Knife Ring, Pinning Volley, Rending Crescent, Repulse, Shatter, Stomp, Thornspire, Thunder Clap, Tolling Bell, Wall of Fire, Wrathful Sun |
 | **Burst** | 7 | Arcane Lance, Arcane Orb, Creeping Sigil, Glyph Bolt, Rimeshard Storm, Thunderbolt, Witchfire Knife |
-| **Displacement** | 13 | Arena Kick, Counter Shot, Crane's Hook, Dawnbreaker Beam, Force Palm, Gale of Pages, Leafstorm, Oaken Swat, Rebuking Palm, Relic Hurl, Sacred Rune, Tiger Knuckle, Twin Moon Reap |
+| **Displacement** | 17 | Arena Kick, Battering Shove, Counter Shot, Crane's Hook, Dawnbreaker Beam, Force Palm, Gale of Pages, Glacial Gust, Leafstorm, Oaken Swat, Rebuking Palm, Relic Hurl, Repulsor Pulse, Sacred Rune, Smiting Shove, Tiger Knuckle, Twin Moon Reap |
 | **Zoning** | 18 | Barbed Quarrel, Blessed Javelin, Ember Toss, Fireball, Halo Toss, Hurled Hatchet, Ki Wave, Lance of Dawn, Magic Missile, Pit Javelin, Radiant Volley, Reaping Gale, Retreating Shot, Rock Throw, Saffron Ember, Snap Shot, Spinning Hurl, Thornshot |
 | **Buff** | 23 | Aegis of Faith, Barkskin, Blood Frenzy, Blood and Sand, Crowd's Roar, Eagle Eye, Grand Treatise, Heart of the Wild, Hunter's Focus, Iron Skin, Kindle the Blade, Lotus Breath, Mana Surge, Mana Ward, Nightblade Dance, Quickcast, Shadewalk, Showboat, Studied Focus, Thick Hide, Unbreakable, Unbroken Vow, War Cry |
 | **Sustain** | 13 | Benediction, Dawn Vigil, Final Rites, Heal, Inner Sun, Martyr's Resolve, Martyr's Vow, Miracle of Mending, Palimpsest, Primeval Thicket, Sap Mend, Second Wind, Verdant Bloom |
@@ -58,16 +58,16 @@ How many Skills of each purpose each archetype's pool holds, per Skill type. A S
 
 | Archetype | Reversal | Mobility | Combo starter | Combo extender | Combo finisher | Control | Crowd clear | Burst | Displacement | Zoning | Buff | Sustain | Poke | Total |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Assassin | 10 | 1 | . | 1 | 1 | 7 | 2 | 2 | . | 2 | 2 | . | . | **28** |
-| Barbarian | . | 2 | 7 | 1 | 6 | 2 | 3 | . | . | 2 | 5 | . | . | **28** |
+| Assassin | 10 | 1 | . | 1 | 1 | 7 | 2 | 2 | 1 | 2 | 2 | . | . | **29** |
+| Barbarian | . | 2 | 7 | 1 | 6 | 2 | 3 | . | 1 | 2 | 5 | . | . | **29** |
 | Cleric | 3 | . | 3 | 4 | . | 2 | 2 | . | 3 | 3 | 1 | 6 | 1 | **28** |
-| Crusader | 2 | 1 | 3 | 1 | 4 | 5 | 3 | . | . | 2 | 3 | 2 | 2 | **28** |
+| Crusader | 2 | 1 | 3 | 1 | 4 | 5 | 3 | . | 1 | 2 | 3 | 2 | 2 | **29** |
 | Druid | 2 | 1 | 5 | 1 | 3 | 4 | 3 | . | 2 | 1 | 2 | 3 | 1 | **28** |
 | Gladiator | 8 | 2 | 4 | 2 | 1 | 2 | 3 | . | 1 | 2 | 3 | . | . | **28** |
 | Monk | 3 | 2 | 4 | 1 | 5 | 5 | . | . | 2 | 3 | 1 | 2 | . | **28** |
 | Ranger | 7 | 1 | 7 | 1 | . | 3 | 2 | . | 1 | 3 | 2 | . | 1 | **28** |
 | Scholar | 2 | . | 2 | 2 | 3 | 7 | 3 | 2 | 2 | 1 | 2 | 2 | . | **28** |
-| Wizard | 5 | 1 | 4 | 2 | 3 | 4 | 2 | 3 | . | 1 | 3 | . | . | **28** |
+| Wizard | 5 | 1 | 4 | 2 | 3 | 4 | 2 | 3 | 1 | 1 | 3 | . | . | **29** |
 
 ### Supers
 
