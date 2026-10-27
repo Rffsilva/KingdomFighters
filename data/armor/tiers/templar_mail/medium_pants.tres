@@ -13,5 +13,4 @@ armor_type = 6
 requirement = 15
 defense = 2
 health = 15
-health_regen_milli = 900
 weight = 5

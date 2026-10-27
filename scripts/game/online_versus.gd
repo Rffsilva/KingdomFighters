@@ -27,6 +27,7 @@ enum Screen { START, HOSTING, JOINING, PICK, FIGHT, ENDED }
 
 var transport: NetTransport
 var screen := Screen.START
+var _hints: MenuHints
 var is_host := false
 ## Per side: the preset index picked, and whether it's locked in. This
 ## player's own pick indexes the presets, then their characters
@@ -126,7 +127,7 @@ func _build_ui() -> void:
 	_backdrop.color = STYLE.void_color
 	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_backdrop)
-	MenuHints.attach(_root, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
+	_hints = MenuHints.attach(_root, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 
 	_net_label = Label.new()
 	_net_label.position = Vector2(520, 72)
@@ -270,6 +271,13 @@ func _button(column: VBoxContainer, text: String, on_press: Callable) -> Button:
 
 func _show(next: Screen) -> void:
 	screen = next
+	if _hints:
+		# The fight has its own menu on Start; hosting and joining cancel back to the start page.
+		match next:
+			Screen.FIGHT: _hints.set_items([])
+			Screen.HOSTING, Screen.JOINING: _hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.CANCEL])
+			Screen.ENDED, Screen.PICK: _hints.set_items([MenuHints.MOVE, MenuHints.SELECT])
+			_: _hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	for key in _panels:
 		_panels[key].visible = key == next
 	_menu.visible = false
@@ -540,6 +548,8 @@ func _physics_process(_delta: float) -> void:
 	_sync_view()
 	if advanced:
 		view.on_step(match_state.sim.events)
+	# Held upright the HUD is drawn bigger (round pips included): the line goes below it.
+	_net_label.position.y = 72.0 * (ArenaView.PORTRAIT_HUD_ZOOM if TouchControls.is_portrait(get_viewport_rect().size) else 1.0)
 	_net_label.text = "ping %s ms   guessing %d   rollbacks %d" % [
 		str(session.rtt_ms) if session.rtt_ms >= 0 else "-", session.predicted_frames(), session.rollbacks]
 	if session.desync_frame >= 0:

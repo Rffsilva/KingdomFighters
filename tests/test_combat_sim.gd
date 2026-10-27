@@ -311,7 +311,8 @@ func _init() -> void:
 		test_staggered_ticks_hit_the_barrier_first,
 		test_dealing_damage_reduces_staggered_damage,
 		test_glancing_blows_skip_what_the_barrier_soaks,
-		test_armor_health_and_regeneration,
+		test_armor_health,
+		test_health_regeneration_is_one_percent_of_max_health,
 		test_presets_are_level_30_builds,
 		test_presets_learned_skills_work,
 		test_body_skills_need_no_weapon_or_stats,
@@ -3657,6 +3658,7 @@ func test_heal_restores_scaled_health() -> void:
 	for entry in [[{}, 30, 50], [{"spirit": 50}, 30, 55], [{}, top - 5, top]]:
 		var sim := _class_sim(MACE, null, 0, [HEAL], entry[0])
 		var player := sim.fighters[0]
+		player.stats.health_regen = false
 		player.health_milli = entry[1] * 1000
 		_run(sim, HEAL.startup + 1, {0: [_input("x"), null]})
 		_check(player.health() == entry[2], "Heal with %s from %d: %d (got %d)" % [entry[0], entry[1], entry[2],
@@ -4058,10 +4060,10 @@ func test_hybrid_armor_needs_both_stats() -> void:
 ## The dummy wearing `chest` (with every stat at its requirement), no Health
 ## regeneration, hit by the player's Fists.
 func _armored_sim(chest: ArmorData) -> CombatSim:
-	var sim := _stat_sim({"health_regen_per_second": 0}, 20)
+	var sim := _stat_sim({"health_regen": false}, 20)
 	var dummy := sim.fighters[1]
 	dummy.stats.chest = chest
-	dummy.stats.health_regen_per_second = 0
+	dummy.stats.health_regen = false
 	for stat in chest.required_stats():
 		dummy.stats.set(stat, chest.requirement)
 	dummy.health_milli = dummy.max_health() * 1000
@@ -4150,7 +4152,7 @@ func test_staggered_ticks_hit_the_barrier_first() -> void:
 
 
 func test_dealing_damage_reduces_staggered_damage() -> void:
-	var sim := _stat_sim({"health_regen_per_second": 0}, 20)
+	var sim := _stat_sim({"health_regen": false}, 20)
 	var f := sim.fighters[0]
 	f.stagger_milli = 400000
 	f.stagger_ticks = 1000
@@ -4180,21 +4182,33 @@ func test_glancing_blows_skip_what_the_barrier_soaks() -> void:
 		"with the Barrier down, Health damage does (%d of %d)" % [dummy.stagger_milli, total])
 
 
-func test_armor_health_and_regeneration() -> void:
+func test_armor_health() -> void:
 	var sim := _armored_sim(PILGRIM_WRAPS)
 	var dummy := sim.fighters[1]
 	var base := _rules().max_health(DUMMY)
 	# At its requirement, the piece's values have grown a little (ArmorData.scaling).
 	var health := PILGRIM_WRAPS.scaled(PILGRIM_WRAPS.health, dummy.stats)
-	var regen := PILGRIM_WRAPS.scaled(PILGRIM_WRAPS.health_regen_milli, dummy.stats)
 	_check(dummy.max_health() == base + health and health >= PILGRIM_WRAPS.health, "+%d max Health" % health)
-	_check(dummy.stats.health_regen_milli() == regen, "and its regeneration")
-	dummy.health_milli = dummy.max_health() * 1000 - 20000
+	_check(dummy.stats.health_regen_milli() == 0, "armor adds no regeneration")
+
+
+## Health regenerates 1% of max Health a second for everyone who regenerates,
+## whatever the stats and the armor (decided 2026-10-27).
+func test_health_regeneration_is_one_percent_of_max_health() -> void:
+	var r := _rules()
+	var sim := _stat_sim({"health_regen": true, "level": 10}, 20)
+	var f := sim.fighters[0]
+	_check(f.stats.health_regen_milli(r) == f.max_health() * 10, "1%% of max Health a second (%d)" % f.stats.health_regen_milli(r))
+	f.stats.chest = PILGRIM_WRAPS
+	_check(f.stats.health_regen_milli(r) == f.max_health() * 10, "still 1% with armor that adds Health")
+	f.health_milli = f.max_health() * 1000 / 2
+	var before := f.health_milli
 	_run(sim, CombatSim.TICKS_PER_SECOND)
-	var healed := regen / CombatSim.TICKS_PER_SECOND * CombatSim.TICKS_PER_SECOND
-	_check(dummy.health_milli == dummy.max_health() * 1000 - 20000 + healed, "Health comes back every tick")
-	dummy.stats.chest = null
-	_check(dummy.stats.health_regen_milli() == 0, "nothing without it")
+	_check(f.health_milli - before == f.max_health() * 10 / CombatSim.TICKS_PER_SECOND * CombatSim.TICKS_PER_SECOND,
+		"a second heals 1%% of max Health (%d)" % (f.health_milli - before))
+	f.stats.health_regen = false
+	_check(f.stats.health_regen_milli(r) == 0, "a fighter that doesn't regenerate gets none")
+
 
 func test_presets_are_level_30_builds() -> void:
 	var r := _rules()
@@ -4433,6 +4447,7 @@ func test_battle_cry_and_iron_body_buff_the_user() -> void:
 func test_second_wind_heals() -> void:
 	var sim := _class_sim(null, null, 300, [SECOND_WIND])
 	var player := sim.fighters[0]
+	player.stats.health_regen = false
 	player.health_milli = 30 * 1000
 	_run(sim, SECOND_WIND.total_frames(), {0: [_input("x"), null]})
 	_check(player.health() == 30 + SECOND_WIND.heal, "Second Wind heals %d (got %d)" % [SECOND_WIND.heal,

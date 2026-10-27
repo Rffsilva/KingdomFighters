@@ -2,7 +2,7 @@ class_name CharacterInfo
 extends RefCounted
 ## What the fight HUD no longer shows, read in the Start menu instead (decided
 ## 2026-10-25): the weapons with their types and the defenses (Armor,
-## Barrier, Delayed damage, Health regeneration) of a fighter.
+## Barrier, Delayed damage) of a fighter.
 
 
 ## The lines of the Character page for `f`, the weapons and one line of defenses.

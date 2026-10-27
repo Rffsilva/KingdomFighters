@@ -6,10 +6,16 @@ extends Control
 ## to call every tick: it only redraws when a number changed. A gain pops up as
 ## "+N XP" for a moment (docs/design/experience.md).
 
+const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const BAR_HEIGHT := 5.0
 const MARGIN := 16.0
 const FONT_SIZE := 13
+## Held upright the 1280 px view is squeezed into the phone's width: the text is
+## drawn bigger, and the bar sits under the game view instead of at the very
+## bottom of the tall screen.
+const PORTRAIT_ZOOM := 1.5
+const VIEW_HEIGHT := 720.0
 const GAIN_TICKS := 150
 const FADE_TICKS := 40
 
@@ -65,11 +71,16 @@ func _draw() -> void:
 	if _level < 0:
 		return
 	var font := ThemeDB.fallback_font
+	var portrait := TouchControls.is_portrait(size)
+	var zoom := PORTRAIT_ZOOM if portrait else 1.0
+	var bottom := size.y
+	if portrait:
+		bottom = TouchControls.top_margin(size) + VIEW_HEIGHT
 	var w := size.x - MARGIN * 2.0
-	var y := size.y - BAR_HEIGHT - 4.0
-	draw_rect(Rect2(MARGIN, y, w, BAR_HEIGHT), STYLE.ink)
+	var y := bottom - (BAR_HEIGHT + 4.0) * zoom
+	draw_rect(Rect2(MARGIN, y, w, BAR_HEIGHT * zoom), STYLE.ink)
 	var fill := 1.0 if _need <= 0 else clampf(float(_xp) / float(_need), 0.0, 1.0)
-	draw_rect(Rect2(MARGIN, y, w * fill, BAR_HEIGHT), STYLE.grace)
+	draw_rect(Rect2(MARGIN, y, w * fill, BAR_HEIGHT * zoom), STYLE.grace)
 	var text := "Lv %d" % _level
 	if _need > 0:
 		text += "   %d / %d XP" % [_xp, _need]
@@ -77,11 +88,11 @@ func _draw() -> void:
 		text += "   Highest level"
 	if _waiting > 0:
 		text += "   Level up! Visit the Trainer"
-	draw_string(font, Vector2(MARGIN, y - 4.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
+	draw_string(font, Vector2(MARGIN, y - 4.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(FONT_SIZE * zoom),
 			STYLE.grace_pale)
 	if _gain_ticks > 0:
 		var fade := clampf(float(_gain_ticks) / FADE_TICKS, 0.0, 1.0)
 		var tint := STYLE.grace_pale
 		tint.a = fade
-		draw_string(font, Vector2(MARGIN, y - 4.0 - FONT_SIZE - 4.0), "+%d XP" % _gain,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE + 2, tint)
+		draw_string(font, Vector2(MARGIN, y - (8.0 + FONT_SIZE) * zoom), "+%d XP" % _gain,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, int((FONT_SIZE + 2) * zoom), tint)

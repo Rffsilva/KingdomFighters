@@ -20,7 +20,7 @@ How game content is stored: which resource types exist, what each field does, an
 | `ActionData.WeaponClass` | Weapon and Skill types: 0 NONE (Neutral Skills; for `scaling_type`, the weapon's first type), 1 MELEE, 2 MAGIC, 3 HOLY, 4 RANGED |
 | `ArmorData.Slot` | 0 HELM, 1 GLOVES, 2 CHEST, 3 PANTS |
 | `ArmorData.Rarity` | 0 NORMAL, 1 UNCOMMON, 2 RARE, 3 LEGENDARY |
-| `ArmorData.ArmorType` | 0 NONE (untyped, no requirement), 1 PLATE (Strength, defense), 2 ARCANE (Intelligence, Barrier), 3 DUELIST (Precision, Delayed damage), 4 VESTMENTS (Spirit, Health and regeneration), hybrids needing both stats: 5 BRIGANDINE (Str / Prec), 6 TEMPLAR_MAIL (Str / Spirit), 7 BARKHIDE (Str / Int), 8 SHADOWWEAVE (Int / Prec), 9 RUNECLOTH (Int / Spirit), 10 PILGRIM_WRAPS (Prec / Spirit) |
+| `ArmorData.ArmorType` | 0 NONE (untyped, no requirement), 1 PLATE (Strength, defense), 2 ARCANE (Intelligence, Barrier), 3 DUELIST (Precision, Delayed damage), 4 VESTMENTS (Spirit, Health), hybrids needing both stats: 5 BRIGANDINE (Str / Prec), 6 TEMPLAR_MAIL (Str / Spirit), 7 BARKHIDE (Str / Int), 8 SHADOWWEAVE (Int / Prec), 9 RUNECLOTH (Int / Spirit), 10 PILGRIM_WRAPS (Prec / Spirit) |
 
 ## ActionData (`scripts/sim/action_data.gd`)
 Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and their follow-ups.

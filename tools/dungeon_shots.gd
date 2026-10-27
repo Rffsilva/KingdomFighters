@@ -5,12 +5,14 @@ extends SceneTree
 ## dungeon: the start room of a run (room=<kind> nth=<n> for another room)
 ## chest: the cleared chest room, the chest waiting;
 ## chest_warn: its full-chest warning (full=1 fills the account chest);
-## arena: the Arena's menu; arena_fight: a duel (rival=<level> preset=<n>); chest_loot: the chest broken open; levelup: the level-up page the run's XP
+## arena: the Arena's menu; arena_fight: a wave (rival=<monster level>; frames=<n> to wait longer); chest_loot: the chest broken open; levelup: the level-up page the run's XP
 ## opens (xp=1800);
 ## kingdom_bank: the character at the Kingdom Bank; armory: the character by the Armory; armory_menu: its menu with some pieces;
 ## jeweler: the character at the Celestial Jeweler's counter; jeweler_menu: his
 ## menu open; trainer: the character at the Trainer's rack; trainer_menu: his
 ## page (levelup: the level page after Level up; reset: Reset points).
+## versus: a Versus match (preset 1 against the AI);
+## touch=1 shows the touch controls; portrait=1 is a phone held upright (add --resolution 720x1560 and a taller xvfb screen).
 
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -56,7 +58,10 @@ func _initialize() -> void:
 		while full.free_slots(cfg) > 2:
 			full.pieces.append(LootItem.new(pool.entries[0].weapons[0], 0, &"barbarian"))
 		AccountStore.save(full, ACCOUNT)
-	get_root().size = Vector2i(1280, 720)
+	if _args.get("portrait", "") == "1":
+		get_root().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
+	else:
+		get_root().size = Vector2i(1280, 720)
 	if _mode == "kingdom_bank" or _mode == "armory" or _mode == "armory_menu":
 		Courtyard.arrive_at = &"kingdom_bank" if _mode == "kingdom_bank" else &"armory"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
@@ -66,6 +71,8 @@ func _initialize() -> void:
 	elif _mode == "arena" or _mode == "arena_fight":
 		load("res://scripts/game/arena.gd").roster_path = SAVE
 		_scene = load("res://scenes/arena.tscn").instantiate()
+	elif _mode == "versus":
+		_scene = load("res://scenes/versus.tscn").instantiate()
 	elif _mode == "trainer":
 		Courtyard.arrive_at = &"trainer"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
@@ -134,11 +141,15 @@ func _process(_delta: float) -> bool:
 		_scene._use_after_end()
 		if _mode == "chest_loot" and _scene.reveal.visible and _scene.chest_loot == null:
 			_scene._break_chest()
+	if _mode == "versus" and _frames == 3:
+		_scene._start_fight()
 	if _mode == "arena_fight" and _frames == 3:
 		_scene.pick_level(int(_args.get("rival", "8")))
-		_scene.pick_rival(int(_args.get("preset", "3")))
-		_scene.start_duel()
-	if _frames == 45:
+		_scene.start_run()
+	if _frames == int(_args.get("frames", "45")) - 5 and _args.get("touch", "") == "1" and "touch" in _scene and _scene.touch:
+		_scene.touch._touched = true
+		_scene.touch.visible = true
+	if _frames == int(_args.get("frames", "45")):
 		var img := get_root().get_texture().get_image()
 		img.save_png(_out)
 		quit()

@@ -51,7 +51,7 @@ ARMOR_VALUES = [100, 125, 155, 190]
 ARMOR_WEIGHT = [100, 130, 165, 200]
 # ArmorData.scaling of every tiered piece: hundredths of a percent per effective point.
 ARMOR_SCALING = 25
-ARMOR_STATS = ["defense", "barrier", "glancing_percent", "health", "health_regen_milli"]
+ARMOR_STATS = ["defense", "barrier", "glancing_percent", "health"]
 
 # Each archetype: its stats (one, or two for a hybrid), its weapon families
 # (the tier 2 weapon, then (id, name) for tiers 1, 3 and 4), its armor type and

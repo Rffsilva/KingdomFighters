@@ -10,7 +10,9 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var display_name: String
 @export var max_health := 100
 @export var max_stamina := 100
-@export var health_regen_per_second := 0
+## Whether Health regenerates: 1% of max Health a second (StatRules), nothing
+## else adds to it. Players and the tutorial's students do, soldiers and dummies don't.
+@export var health_regen := false
 @export var stamina_regen_per_second := 0
 @export var max_mana := 100
 @export var mana_regen_per_second := 0
@@ -420,13 +422,13 @@ func armor_health(rules: StatRules = null) -> int:
 	return (total + 50) / 100 + armor_gem(GemData.Effect.ADD_HEALTH)
 
 
-## Health regeneration, in thousandths of Health per second: the fighter's
-## own plus what the armor worn adds.
+## Health regeneration, in thousandths of Health per second: always 1% of max
+## Health (StatRules.health_regen_percent) for a fighter that regenerates.
 func health_regen_milli(rules: StatRules = null) -> int:
-	var armor_total := 0
-	for piece in active_armor():
-		armor_total += piece.scaled_hundredths(piece.health_regen_milli, self, rules)
-	return health_regen_per_second * 1000 + (armor_total + 50) / 100
+	if not health_regen:
+		return 0
+	var r := rules if rules else StatRules.new()
+	return r.health_regen_milli_per_second(self)
 
 
 # --- Gems (docs/design/equipment-and-loot.md, Gems and Crafting) ---

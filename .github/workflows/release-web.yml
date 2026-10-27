@@ -1,6 +1,7 @@
 # A push to `live` publishes the web game: it dispatches "Deploy web build" on
 # main for that commit. The github-pages environment only accepts deployments
-# from main, so the deploy can't run from `live` itself.
+# from main, so the deploy can't run from `live` itself. The dispatch runs the
+# full tests: this is the release gate (merges to main run none).
 name: Release web build
 
 on:
@@ -20,4 +21,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy-web.yml/dispatches" \
-            -f ref=main -f "inputs[sha]=${{ github.sha }}" -f "inputs[skip_tests]=true"
+            -f ref=main -f "inputs[sha]=${{ github.sha }}"

@@ -202,7 +202,7 @@ func _test_skill_gems() -> void:
 
 
 ## Bulwark Increases every value the piece gives (Armor, Barrier, Glancing
-## Blows, Health and Health regeneration), scaling and gear level included.
+## Blows and Health), scaling and gear level included.
 func _test_bulwark() -> void:
 	var raw := ArmorData.new()
 	raw.id = &"test_bulwark_chest"
@@ -213,22 +213,19 @@ func _test_bulwark() -> void:
 	raw.barrier = 40
 	raw.glancing_percent = 4
 	raw.health = 50
-	raw.health_regen_milli = 800
 	var wearer: FighterStats = PLAYER.duplicate()
 	wearer.strength = 60
 	wearer.chest = raw
-	var plain_total := [wearer.total_defense(), wearer.max_barrier(), wearer.glancing_percent(), wearer.armor_health(),
-		wearer.health_regen_milli()]
+	var plain_total := [wearer.total_defense(), wearer.max_barrier(), wearer.glancing_percent(), wearer.armor_health()]
 	for size in 3:
 		var pct: int = TABLE.gem_of(_code(&"bulwark", size)).values[size]
 		var gemmed: ArmorData = _gemmed(raw, [[&"bulwark", size]])
 		var w: FighterStats = wearer.duplicate()
 		w.chest = gemmed
-		var got := [w.total_defense(), w.max_barrier(), w.glancing_percent(), w.armor_health(), w.health_regen_milli()]
-		for i in 5:
-			var base_value: int = plain_total[i] - (wearer.health_regen_per_second * 1000 if i == 4 else 0)
-			var wanted := base_value * (100 + pct) / 100.0
-			_check(absf(got[i] - (wanted + (wearer.health_regen_per_second * 1000 if i == 4 else 0))) <= 1.5 and got[i] >= plain_total[i],
+		var got := [w.total_defense(), w.max_barrier(), w.glancing_percent(), w.armor_health()]
+		for i in 4:
+			var wanted: float = plain_total[i] * (100 + pct) / 100.0
+			_check(absf(got[i] - wanted) <= 1.5 and got[i] >= plain_total[i],
 				"Bulwark size %d Increases value %d by %d%% (%d from %d)" % [size, i, pct, got[i], plain_total[i]])
 	var large: ArmorData = _gemmed(raw, [[&"bulwark", 2]])
 	var w2: FighterStats = wearer.duplicate()
