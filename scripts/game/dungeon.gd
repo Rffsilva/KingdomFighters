@@ -89,6 +89,10 @@ var levels_gained := 0
 var chest_loot: ChestLoot
 var chest_result := {}
 var _leaving := false
+## The solo chest's loot, rolled and paid into the Armory the moment the dungeon is cleared (so
+## closing the game can't lose it); breaking the chest then only shows it.
+var _paid_loot: ChestLoot
+var _paid_result := {}
 ## Ticks since the dungeon was won; its game is kept for the members who haven't opened their chest.
 var _won_ticks := 0
 const WON_CHECKPOINT_TICKS := 150
@@ -305,6 +309,7 @@ func _finish(result: String) -> void:
 		if banked > 0 and not server_pays:
 			account.gold += banked
 			AccountStore.save(account, account_path)
+		_pay_chest_early()
 		view.banner = "Dungeon cleared"
 		_say("Cleared! Your chest waits by the far wall of the room.")
 	else:
@@ -325,10 +330,21 @@ func _use_after_end() -> bool:
 ## Breaks the chest: first the warning if the Armory is nearly full.
 func _try_chest() -> void:
 	touch.release_all()
-	if account.is_nearly_full(CHEST_CONFIG):
+	if _paid_loot == null and account.is_nearly_full(CHEST_CONFIG):
 		reveal.ask(account)
 	else:
 		_break_chest()
+
+
+## A solo run pays its chest's gear into the Armory as soon as the dungeon is cleared; the chest
+## still has to be broken for the reveal and its XP.
+func _pay_chest_early() -> void:
+	if server_pays or _paid_loot != null:
+		return
+	_paid_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
+		run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats())
+	_paid_result = account.receive(_paid_loot, CHEST_CONFIG)
+	AccountStore.save(account, account_path)
 
 
 ## The chest opens: its gear goes to the Armory (the pieces that don't fit are
@@ -342,10 +358,14 @@ func _break_chest() -> void:
 		return
 	if not runner.open_chest(me, _leaving):
 		return
-	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
-		run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats())
-	chest_result = account.receive(chest_loot, CHEST_CONFIG)
-	AccountStore.save(account, account_path)
+	if _paid_loot != null:
+		chest_loot = _paid_loot
+		chest_result = _paid_result
+	else:
+		chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
+			run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats())
+		chest_result = account.receive(chest_loot, CHEST_CONFIG)
+		AccountStore.save(account, account_path)
 	roster.save()
 	SoundPlayer.sfx(&"chest_open")
 	var levels := _bank_xp()
@@ -509,11 +529,13 @@ func _draw_overlay() -> void:
 	if run.online and not run.online.ready:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
+	ArenaView.zoom_overlay(_overlay, Vector2(1280, 0))
 	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE)
 	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.75))
+	ArenaView.zoom_overlay_end(_overlay)
 	if run.online:
 		_draw_party_names()
 	if outcome == "lost":
@@ -539,11 +561,13 @@ func _draw_overlay() -> void:
 
 func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
 	var size := 18
+	ArenaView.zoom_overlay(_overlay, center)
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var rect := Rect2(center - Vector2(width / 2.0 + 14, 22), Vector2(width + 28, 34))
 	_overlay.draw_rect(rect, Color(STYLE.ink, 0.85 * alpha))
 	_overlay.draw_rect(rect, Color(STYLE.grace_dark, alpha), false, 2.0)
 	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+	ArenaView.zoom_overlay_end(_overlay)
 
 
 ## The party's names over their heads (this player's own is the HUD's).

@@ -417,7 +417,7 @@ func _test_floors() -> void:
 	gate.pick_theme(1)
 	_check(gate.floor_number() == 1 and gate.theme_index == 0, "locked floors and dungeons can't be picked")
 	_check(gate._level_buttons[1].disabled and gate._theme_buttons[1].disabled, "...and are shown shut")
-	_check(gate._detail.text.contains("Recommended level 1 to 10"), "the Gatekeeper shows the recommended levels")
+	_check(gate._detail.text.contains("Recommended level 1 to 5"), "the Gatekeeper shows the recommended levels")
 	fresh.record_clear(crypt.id, 3)
 	gate.open(party)
 	gate.pick_theme(1)
@@ -500,6 +500,7 @@ func _test_scene() -> void:
 		scene._physics_process(1.0 / 60.0)
 	_check(scene.outcome == "", "nothing ends in two seconds")
 	# Clear the chest room: the gold is kept.
+	var owned_start: int = scene.character.owned.size()
 	var map: DungeonMap = scene.map
 	scene.sim.gold = 37
 	scene.sim.fighters[0].pos = map.tile_to_px(map.rooms[map.chest_room].rect.get_center()) * U
@@ -508,14 +509,16 @@ func _test_scene() -> void:
 		scene.sim.hazard_hit(m, 1000000)
 	scene._physics_process(1.0 / 60.0)
 	_check(scene.outcome == "cleared" and scene.banked == 37, "clearing the dungeon keeps the gold")
-	_check(AccountStore.load_saved(TEST_ACCOUNT).gold == 37, "...in the account")
+	_check(AccountStore.load_saved(TEST_ACCOUNT).gold >= 37, "...in the account")
+	_check(scene._paid_loot != null and AccountStore.load_saved(TEST_ACCOUNT).gold == 37 + scene._paid_loot.gold,
+		"the chest's loot is paid into the account at once, so closing the game can't lose it")
 	_check(scene.xp_banked > 0 and scene.character.xp + (scene.character.level - 6) > 0 or scene.xp_banked > 0,
 		"the kills' XP is added to the character")
 	# The chest: Use by it breaks it, its loot goes to the account, its XP to the character.
 	scene.outcome_ticks = DungeonScene.END_DELAY_TICKS + 1
 	scene.sim.fighters[0].pos = map.tile_to_px(scene.runner.chest_feature(0).tile) * U
 	var xp_before: int = scene.xp_banked
-	var owned_before: int = scene.character.owned.size()
+	var owned_before: int = owned_start
 	_check(not scene._use_after_end(), "Use by the chest does not leave")
 	_check(scene.runner.chest_opened[0] and scene.chest_loot != null, "...the chest is open")
 	_check(scene.reveal.visible, "...and the loot is shown")
@@ -524,7 +527,7 @@ func _test_scene() -> void:
 		"the gear went to the character's own chest (or spilled to the account chest, or was sold)")
 	_check(scene.character.owned.size() - owned_before == scene.chest_loot.gear.size() - scene.chest_result.sold.size() - account.pieces.size(),
 		"...the character's chest first")
-	_check(account.gold >= 37 + scene.chest_loot.gold, "...with the gold")
+	_check(account.gold == 37 + scene.chest_loot.gold, "...with the gold, paid once")
 	_check(scene.xp_banked > xp_before, "...and the chest's XP went to the character")
 	var pieces := account.pieces.size()
 	var kept: int = account.gold

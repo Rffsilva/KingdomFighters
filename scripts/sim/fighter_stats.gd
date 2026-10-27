@@ -10,7 +10,9 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var display_name: String
 @export var max_health := 100
 @export var max_stamina := 100
-@export var health_regen_per_second := 0
+## Whether Health regenerates: 1% of max Health a second (StatRules), nothing
+## else adds to it. Players and the tutorial's students do, soldiers and dummies don't.
+@export var health_regen := false
 @export var stamina_regen_per_second := 0
 @export var max_mana := 100
 @export var mana_regen_per_second := 0
@@ -147,6 +149,10 @@ func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
 	for slot in ["helm", "gloves", "chest", "pants"]:
 		if unit.get(slot):
 			copy.set(slot, unit.get(slot))
+	# A race with armor of its own for this unit type wears it instead (a boss keeps its own: no unit id matches).
+	if race:
+		for piece in race.soldier_armor_for(unit.id):
+			copy.set(["helm", "gloves", "chest", "pants"][piece.slot], piece)
 	if unit.weapon:
 		copy.weapon = unit.weapon
 		copy.off_hand = null
@@ -250,6 +256,31 @@ func has_super_gauge() -> bool:
 ## The dodge, or null for a unit that can't dodge.
 func usable_dodge() -> ActionData:
 	return dodge if unit == null or unit.can_dodge else null
+
+
+## The percent of the damage the race deals while under its rage's Health (see
+## RaceData.rage_damage_percent), and the Health it starts under (percent of the maximum).
+func rage_damage_percent() -> int:
+	return race.rage_damage_percent if race else 100
+
+
+func rage_below_health_percent() -> int:
+	return race.rage_below_health_percent if race else 0
+
+
+## Health regained per second, in percent of the maximum (a race's passive).
+func race_regen_percent() -> int:
+	return race.regen_percent_per_second if race else 0
+
+
+## The status the race's hits add (RaceData.touch_status), or null.
+func touch_status() -> BuffData:
+	return race.touch_status if race else null
+
+
+## The percent of the damage taken that the race keeps (RaceData.damage_taken_percent).
+func damage_taken_percent() -> int:
+	return race.damage_taken_percent if race else 100
 
 
 ## The dodge's distance, in percent (a race's passive can lengthen it).
@@ -391,13 +422,13 @@ func armor_health(rules: StatRules = null) -> int:
 	return (total + 50) / 100 + armor_gem(GemData.Effect.ADD_HEALTH)
 
 
-## Health regeneration, in thousandths of Health per second: the fighter's
-## own plus what the armor worn adds.
+## Health regeneration, in thousandths of Health per second: always 1% of max
+## Health (StatRules.health_regen_percent) for a fighter that regenerates.
 func health_regen_milli(rules: StatRules = null) -> int:
-	var armor_total := 0
-	for piece in active_armor():
-		armor_total += piece.scaled_hundredths(piece.health_regen_milli, self, rules)
-	return health_regen_per_second * 1000 + (armor_total + 50) / 100
+	if not health_regen:
+		return 0
+	var r := rules if rules else StatRules.new()
+	return r.health_regen_milli_per_second(self)
 
 
 # --- Gems (docs/design/equipment-and-loot.md, Gems and Crafting) ---

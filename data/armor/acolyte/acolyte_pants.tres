@@ -12,6 +12,5 @@ armor_type = 4
 requirement = 6
 tier = 1
 health = 24
-health_regen_milli = 1440
 weight = 4
 scaling = 25

@@ -115,7 +115,7 @@ func _ready() -> void:
 	column.add_child(header)
 	_title = Label.new()
 	_title.theme_type_variation = &"TitleLabel"
-	_title.add_theme_font_size_override("font_size", 24)
+	_title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
 	for t in TAB_NAMES.size():
@@ -705,9 +705,9 @@ func _say(text: String) -> void:
 
 func _equipment_info(p: FighterStats) -> String:
 	var gems := GearGems.worn_summary(p)
-	return ("Gems: %s\n" % "   ".join(gems) if not gems.is_empty() else "") + "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Delayed damage %d%%   Health %d   Health regeneration %s/s" % [
+	return ("Gems: %s\n" % "   ".join(gems) if not gems.is_empty() else "") + "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Delayed damage %d%%   Health %d" % [
 		CharacterSheet.armor_weight(sheet.armor), rules.carry_capacity(sheet.fighter_stats()), p.total_defense(rules), p.max_barrier(rules),
-		p.glancing_percent(rules), rules.max_health(p), Screen._milli_text(p.health_regen_milli(rules))]
+		p.glancing_percent(rules), rules.max_health(p)]
 
 
 ## The learned Skills of the picked slot's kind; those the weapons can't use

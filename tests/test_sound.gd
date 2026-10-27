@@ -230,7 +230,7 @@ func test_races_have_voices() -> void:
 	_check(MAP.pain_sound(&"goblin", ActionData.Poise.ULTIMATE) == &"pain_goblin", "and on an Ultimate")
 	_check(MAP.pain_sound(&"goblin", ActionData.Poise.HEAVY) == &"", "not on a heavy attack")
 	_check(MAP.pain_sound(&"human", ActionData.Poise.MEDIUM) == &"", "not on a medium hit")
-	_check(MAP.pain_sound(&"troll", ActionData.Poise.SUPER) == &"pain_human", "an unvoiced race cries like a human")
+	_check(MAP.pain_sound(&"ogre", ActionData.Poise.SUPER) == &"pain_human", "an unvoiced race cries like a human")
 	_check(MAP.death_sound(&"goblin") == &"death_goblin", "goblin death")
 	_check(MAP.voice_pitch(100) == 1.0 and MAP.voice_pitch(130) < 1.0 and MAP.voice_pitch(80) > 1.0, "bigger is lower")
 	# The director gives the target's race the cry.

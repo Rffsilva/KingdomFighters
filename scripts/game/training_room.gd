@@ -19,13 +19,17 @@ const TrainingMenu := preload("res://scripts/game/training_menu.gd")
 ## The races and unit types the dummy can be (docs/design/races.md). The
 ## first unit is a plain Fighter: no unit type.
 const RACES: Array[RaceData] = [preload("res://data/races/human.tres"), preload("res://data/races/goblin.tres"),
-	preload("res://data/races/skeleton.tres")]
+	preload("res://data/races/skeleton.tres"), preload("res://data/races/orc.tres"), preload("res://data/races/troll.tres"),
+	preload("res://data/races/demon.tres"), preload("res://data/races/dragonkin.tres")]
 const UNITS: Array[UnitData] = [null, preload("res://data/units/grunt.tres"),
 	preload("res://data/units/champion.tres"), preload("res://data/units/elite.tres"),
 	preload("res://data/units/goblin_warlord.tres"), preload("res://data/units/goblin_hexmaster.tres"),
 	preload("res://data/units/goblin_bomb_king.tres"), preload("res://data/units/hex_acolyte.tres"),
 	preload("res://data/units/skeleton_bone_king.tres"), preload("res://data/units/skeleton_lich.tres"),
-	preload("res://data/units/skeleton_grave_knight.tres"), preload("res://data/units/lich_thrall.tres")]
+	preload("res://data/units/skeleton_grave_knight.tres"), preload("res://data/units/lich_thrall.tres"),
+	preload("res://data/units/orc_warchief.tres"), preload("res://data/units/troll_mountain.tres"),
+	preload("res://data/units/demon_forgelord.tres"), preload("res://data/units/dragonkin_wyrm.tres"),
+	preload("res://data/units/orc_bonecaller.tres"), preload("res://data/units/orc_siegebreaker.tres"), preload("res://data/units/troll_bog.tres"), preload("res://data/units/troll_frost.tres"), preload("res://data/units/demon_ashwitch.tres"), preload("res://data/units/demon_pitwarden.tres"), preload("res://data/units/dragonkin_ember.tres"), preload("res://data/units/dragonkin_frost.tres")]
 enum DropMode { OFF, BY_UNIT, MINI_BOSS }
 const DROP_NAMES := ["Off", "By unit", "Mini-boss"]
 ## A mini-boss dummy's drops: coins, each coin's worth, and potions.
@@ -33,7 +37,8 @@ const MINI_BOSS_COINS := 10
 const MINI_BOSS_COIN_VALUE := 8
 const MINI_BOSS_POTIONS := 2
 const UNIT_NAMES := ["Fighter", "Grunt", "Champion", "Elite", "Boss: Warlord", "Boss: Hexmaster",
-	"Boss: Bomb King", "Hex Acolyte", "Boss: Bone King", "Boss: Lich", "Boss: Grave Knight", "Soul Thrall"]
+	"Boss: Bomb King", "Hex Acolyte", "Boss: Bone King", "Boss: Lich", "Boss: Grave Knight", "Soul Thrall",
+	"Boss: Warchief", "Boss: Mountain Troll", "Boss: Forgelord", "Boss: Elder Wyrm"]
 ## A boss dummy and the soldiers it calls are on one team (the player is on
 ## nobody's), so they never hurt each other.
 const BOSS_TEAM := 2
@@ -47,7 +52,13 @@ const SOLDIER_WEAPONS: Array[WeaponData] = [
 	preload("res://data/weapons/rusted_sword/rusted_sword.tres"),
 	preload("res://data/weapons/bone_bow/bone_bow.tres"),
 	preload("res://data/weapons/grave_blade/grave_blade.tres"),
-	preload("res://data/weapons/bone_halberd/bone_halberd.tres")]
+	preload("res://data/weapons/bone_halberd/bone_halberd.tres"),
+	preload("res://data/weapons/orc_hatchet/orc_hatchet.tres"), preload("res://data/weapons/orc_waraxe/orc_waraxe.tres"),
+	preload("res://data/weapons/orc_greataxe/orc_greataxe.tres"), preload("res://data/weapons/troll_club/troll_club.tres"),
+	preload("res://data/weapons/troll_maul/troll_maul.tres"), preload("res://data/weapons/troll_treetrunk/troll_treetrunk.tres"),
+	preload("res://data/weapons/demon_cinderblade/demon_cinderblade.tres"), preload("res://data/weapons/demon_hellblade/demon_hellblade.tres"),
+	preload("res://data/weapons/demon_glaive/demon_glaive.tres"), preload("res://data/weapons/drake_fang/drake_fang.tres"),
+	preload("res://data/weapons/drake_saber/drake_saber.tres"), preload("res://data/weapons/drake_wyrmspear/drake_wyrmspear.tres")]
 
 ## Standing still, attacking on a fixed interval (defense practice), or the
 ## full AI (the Brigand).

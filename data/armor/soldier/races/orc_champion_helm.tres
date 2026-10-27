@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"orc_champion_helm"
+display_name = "Tusked Helm"
+slot = 0
+rarity = 0
+soldier_gear = true
+soldier_unit = &"champion"
+defense = 2
+weight = 2

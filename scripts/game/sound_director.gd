@@ -75,6 +75,10 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"hit":
 			_add(out, map.hit_sound(e.action, e.poise), target.pos)
 			_add(out, map.hit_extra(e.gauge, e.poise), target.pos)
+			if e.get("barrier", 0) > 0:
+				_add(out, &"barrier_break" if target.barrier() <= 0 else &"barrier_hit", target.pos, 0.8)
+			elif e.get("damage", 0) > 0 and target.stats.total_defense(sim.rules) > 0:
+				_add(out, &"armor_clang", target.pos, 0.6)
 			_add(out, map.pain_sound(_race_of(target), e.poise), target.pos, 0.9, _voice_pitch(target))
 		"block":
 			_add(out, map.defense_sound(e.defense, false), target.pos)

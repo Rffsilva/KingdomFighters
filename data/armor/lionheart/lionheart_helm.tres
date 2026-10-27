@@ -13,6 +13,5 @@ requirement = 30
 tier = 3
 defense = 3
 health = 9
-health_regen_milli = 1240
 weight = 7
 scaling = 25

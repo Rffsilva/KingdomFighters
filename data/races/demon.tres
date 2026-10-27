@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="RaceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/demon_cinderblade/demon_cinderblade.tres" id="2_demon_cinderblade"]
+[ext_resource type="Resource" path="res://data/weapons/demon_hellblade/demon_hellblade.tres" id="3_demon_hellblade"]
+[ext_resource type="Resource" path="res://data/weapons/demon_glaive/demon_glaive.tres" id="4_demon_glaive"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="9_weapon_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="10_status"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="20_armor_script"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_grunt_helm.tres" id="30_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_grunt_chest.tres" id="31_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_grunt_gloves.tres" id="32_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_grunt_pants.tres" id="33_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_champion_helm.tres" id="34_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_champion_chest.tres" id="35_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_champion_gloves.tres" id="36_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_champion_pants.tres" id="37_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_elite_helm.tres" id="38_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_elite_chest.tres" id="39_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_elite_gloves.tres" id="40_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/demon_elite_pants.tres" id="41_armor"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"demon"
+display_name = "Demon"
+description = "Fire in a frail body: lots of Mana, Spirit and Damage, but little Health, Endurance and Carry Weight, and a little slower. Whoever they hit begins to burn."
+health_percent = 70
+mana_percent = 150
+endurance_percent = 80
+spirit_percent = 130
+damage_percent = 120
+speed_percent = 90
+size_percent = 100
+carry_weight_percent = 60
+passive_name = "Searing Touch"
+passive_text = "Their hits set whoever they hit on fire, unless an attack has a status of its own or the target already has one."
+touch_status = ExtResource("10_status")
+soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_demon_cinderblade"), ExtResource("3_demon_hellblade"), ExtResource("4_demon_glaive")])
+soldier_armor = Array[ExtResource("20_armor_script")]([ExtResource("30_armor"), ExtResource("31_armor"), ExtResource("32_armor"), ExtResource("33_armor"), ExtResource("34_armor"), ExtResource("35_armor"), ExtResource("36_armor"), ExtResource("37_armor"), ExtResource("38_armor"), ExtResource("39_armor"), ExtResource("40_armor"), ExtResource("41_armor")])

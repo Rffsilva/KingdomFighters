@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"drake_fang_light"
+display_name = "Fang Slash"
+kind = 0
+startup = 8
+active = 3
+recovery = 12
+stamina_cost = 14
+damage_percent = 80
+hitstun = 16
+blockstun = 6
+poise = 0
+hitstop = 8
+reach = 61
+push_distance = 8
+push_frames = 6
+auto_face_range = 50
+half_width = 18
+gatling_slot = 1
+move_distance = 29
+move_start = 0
+move_frames = 7
+stop_in_range = true

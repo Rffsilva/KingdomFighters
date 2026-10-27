@@ -6,7 +6,7 @@ each drawn direction, so fighters, armor and weapons all come out faceted.
     python3 tools/gen_lowpoly_art.py base warlord ...   # only these groups
 
 Groups: base (the base human, and the faces and hair styles of the character
-creator, lowpoly/looks.py), hair (only the hair styles), goblin (the goblin's head, lowpoly/goblin.py), skeleton (the skeleton's bones and its pile, lowpoly/skeleton.py), one per armor set (see lowpoly/armor.py) and
+creator, lowpoly/looks.py), hair (only the hair styles), goblin (the goblin's head, lowpoly/goblin.py), orc, troll, demon and dragonkin (their heads, lowpoly/race_heads.py), skeleton (the skeleton's bones and its pile, lowpoly/skeleton.py), one per armor set (see lowpoly/armor.py) and
 weapons (see lowpoly/weapons.py). The file names, canvas sizes and anchors
 are the contract with the game (art/human/rig.tres).
 """
@@ -18,6 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lowpoly"))
 
 import human as H  # noqa: E402
 import goblin  # noqa: E402
+import race_heads  # noqa: E402
+import race_bodies  # noqa: E402
 import skeleton  # noqa: E402
 import looks  # noqa: E402
 from mesh import YAW, render, render_overlay, render_split  # noqa: E402
@@ -162,6 +164,17 @@ def job_goblin(d):
     save(render_part("hair", goblin.hair_mesh(), d, s, force=True), "human", "goblin", "hair_0_%s.png" % d)
 
 
+def job_race_head(race, d):
+    """A race's head and hair piece (art/human/<race>/, lowpoly/race_heads.py), made like the goblin's."""
+    head, hair = race_heads.HEADS[race]
+    s = standing()
+    s["head"] = None
+    s["body"] = H.base_body(0)
+    save(render_part("head", head(), d, s, force=True), "human", race, "head_0_%s.png" % d)
+    s["head"] = head()
+    save(render_part("hair", hair(), d, s, force=True), "human", race, "hair_0_%s.png" % d)
+
+
 def job_base_arm():
     save(render_arm(H.base_arm()), "human", "base", "arm.png")
 
@@ -186,6 +199,37 @@ def hair_jobs():
 
 def goblin_jobs():
     return [(job_goblin, (d,)) for d in H.DIRS]
+
+
+def job_race_body(race, d):
+    """A race's torso (art/human/<race>/, lowpoly/race_bodies.py), drawn in place of the humans'."""
+    s = standing()
+    s["body"] = None
+    save(render_part("body", race_bodies.BODIES[race][0](), d, s, force=True), "human", race, "body_%s.png" % d)
+
+
+def job_race_arm(race):
+    w, h, _ = H.ARM
+    save(render_split(bulk("arm", race_bodies.BODIES[race][1]()), (w, h), (w / 2, 2), H.TINTS, flat=True, force=True),
+         "human", race, "arm.png")
+
+
+def job_race_legs(race, d, frame):
+    s = standing()
+    s["legs"] = None
+    save(render_part("legs", race_bodies.BODIES[race][2](frame), d, s, force=True), "human", race,
+         "legs_%s_%d.png" % (d, frame))
+
+
+def race_jobs(races):
+    out = [(job_race_head, (r, d)) for r in races if r in race_heads.HEADS for d in H.DIRS]
+    for r in races:
+        if r in race_bodies.BODIES:
+            out.append((job_race_arm, (r,)))
+            for d in H.DIRS:
+                out.append((job_race_body, (r, d)))
+                out += [(job_race_legs, (r, d, f)) for f in range(H.WALK_FRAMES + 1)]
+    return out
 
 
 # The size of the pile of bones a skeleton leaves, and where its middle lands.
@@ -259,6 +303,8 @@ def main(groups):
         jobs += goblin_jobs()
     if not groups or "skeleton" in groups:
         jobs += skeleton_jobs()
+    races = [r for r in list(race_heads.HEADS) + ["goblin"] if not groups or r in groups or "races" in groups or "bodies" in groups]
+    jobs += race_jobs(races)
     try:
         import armor
         sets = [g for g in groups if g in armor.SETS] if groups else list(armor.SETS)

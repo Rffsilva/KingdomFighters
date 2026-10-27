@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"molten_slam"
+display_name = "Molten Slam"
+description = "Drives the hammer into the floor: a ring of fire around him after a long wind-up, and whoever it touches burns."
+kind = 0
+startup = 64
+active = 6
+recovery = 54
+damage = 62
+hitstun = 40
+blockstun = 16
+poise = 3
+hitstop = 16
+area_radius = 125
+push_distance = 70
+push_frames = 10
+is_special = true
+mana_cost = 0
+telegraphed = true
+hit_status = ExtResource("2_r")

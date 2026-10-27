@@ -17,7 +17,7 @@ const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const RACES_DIR := "res://data/races/"
 const UNITS_DIR := "res://data/units/"
 ## The races in the order the Glossary lists them (the others follow by id).
-const RACE_ORDER: Array[StringName] = [&"human", &"goblin", &"skeleton"]
+const RACE_ORDER: Array[StringName] = [&"human", &"goblin", &"skeleton", &"orc", &"troll", &"demon", &"dragonkin"]
 ## The unit types a soldier can be, weakest first.
 const UNIT_ORDER: Array[StringName] = [&"grunt", &"champion", &"elite"]
 
@@ -201,9 +201,10 @@ static func _defenses(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Armor[/b] (Plate armor): cuts every hit. Damage taken is multiplied by %d / (%d + Armor), so %d Armor takes about %d%% off. The most reliable defense, and the heaviest.
 [b]Barrier[/b] (Arcane armor): a shield on top of your Health, the violet band over the Health bar. Hits empty it first. After %s seconds without taking damage it refills, full in %s seconds. A hit bigger than what's left breaks it and the rest goes into Health, so it soaks pokes, not big hits.
 [b]Delayed damage[/b] (Duelist armor): a share of the Health damage from each hit is put off as [b]Delayed damage[/b], shown at the end of the Health bar. Every %s s you take %d%% of it (at least %d) as damage, Barrier first (it doesn't hold back its refill), and every hit you land takes %d%% of its damage off it. It only works on Health: what the Barrier soaks from a hit is never staggered.
-[b]Health regeneration[/b] (Vestments): more max Health, and Health that keeps coming back, even mid-fight. Good against small hits, weak against bursts.
+[b]Max Health[/b] (Vestments): more max Health, the defense that grows with the fight's length and your Health bar.
 [b]Hybrid armor[/b] (Brigandine, Templar Mail, Barkhide, Shadowweave, Runecloth, Pilgrim Wraps) needs both of its stats and gives both of their defenses, about half of each.
-[b]Blocked or parried hits[/b] deal no damage at all.""" % [
+[b]Health regeneration[/b]: every fighter heals {regen}%% of their max Health a second, even mid-fight, whatever their stats and armor. Good against small hits, weak against bursts.
+[b]Blocked or parried hits[/b] deal no damage at all.""".replace("{regen}", str(r.health_regen_percent)) % [
 		c.defense_scale, c.defense_scale, EXAMPLE_DEFENSE, cut,
 		_num(r.barrier_delay_ticks / 60.0, 1), _num(r.barrier_refill_ticks / 60.0, 1),
 		_num(r.stagger_interval_ticks / 60.0, 1), r.stagger_tick_percent, r.stagger_min_tick_damage,
@@ -281,7 +282,7 @@ static func _buffs(h: Color) -> String:
 static func _gems(h: Color) -> String:
 	var t: GemTable = GearGems.TABLE
 	var text := _section("Gems", h) + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear 0, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. From +%d a piece's gems are locked.
-[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills, and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage, Health and Health regeneration), the others do what their name says.
+[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills, and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health), the others do what their name says.
 [table=4][cell][b]Gem[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
 		t.slots(1), t.slots(2), 3, t.lock_level, t.two_handed_percent]
 	for g in t.gems:
@@ -346,7 +347,9 @@ static func _races_in_order() -> Array[RaceData]:
 
 
 const BOSS_ORDER: Array[StringName] = [&"goblin_warlord", &"goblin_hexmaster", &"goblin_bomb_king",
-	&"skeleton_bone_king", &"skeleton_lich", &"skeleton_grave_knight"]
+	&"skeleton_bone_king", &"skeleton_lich", &"skeleton_grave_knight", &"orc_warchief", &"troll_mountain", &"demon_forgelord",
+	&"dragonkin_wyrm", &"orc_bonecaller", &"orc_siegebreaker", &"troll_bog", &"troll_frost", &"demon_ashwitch",
+	&"demon_pitwarden", &"dragonkin_ember", &"dragonkin_frost"]
 
 
 static func _units_in_order() -> Array[UnitData]:
@@ -380,7 +383,7 @@ Dungeons have no doors: every room is open, so the party can walk anywhere and f
 static func _gear_levels(h: Color) -> String:
 	var t: JewelTable = GearLevels.TABLE
 	var chaos_from := t.extra_jewels_from_level
-	return _section("Gear levels and jewels", h) + """A piece of gear goes from +0 to +%d. Each [b]gear level[/b] Increases everything the piece gives by %d%%: a weapon's damage and the heals of its Skills, an armor piece's defense, Barrier, Delayed damage, Health and regeneration (+%d is %d%%). The [b]Celestial Jeweler[/b], at his counter in your castle's courtyard, raises it with [b]jewels[/b] from the chests, one per level:
+	return _section("Gear levels and jewels", h) + """A piece of gear goes from +0 to +%d. Each [b]gear level[/b] Increases everything the piece gives by %d%%: a weapon's damage and the heals of its Skills, an armor piece's defense, Barrier, Delayed damage and Health (+%d is %d%%). The [b]Celestial Jeweler[/b], at his counter in your castle's courtyard, raises it with [b]jewels[/b] from the chests, one per level:
 [b]Jewel of Power[/b]: +1 to +%d, always works.
 [b]Jewel of Chance[/b]: +%d to +%d, works %d%% of the time; a failure sends the piece back to +%d (a +%d piece stays +%d).
 [b]Jewel of Chaos[/b]: +%d to +%d, works %d%% of the time; a failure [b]destroys the piece and its gems[/b]. Add more jewels of any kind to raise the chance (Power +%d%%, Chance +%d%%, Chaos +%d%% each), up to %d%%.

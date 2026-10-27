@@ -276,6 +276,7 @@ func start_run() -> void:
 	view.sim = sim
 	view.hud_fighter = index
 	view.banner = ""
+	view.hard_wave_ticks = 0
 	view.clear_popups()
 	touch.sim = sim
 	touch.visible = touch.wants_visible()
@@ -311,8 +312,10 @@ func _read_events() -> void:
 		match e.type:
 			&"wave":
 				view.banner = "Hard wave!" if e.hard else "Wave %d" % waves.wave_in_round(e.wave)
+				view.banner_color = view.STYLE.health.lightened(0.25) if e.hard else view.STYLE.grace
+				view.hard_wave_ticks = view.HARD_WAVE_TICKS if e.hard else 0
 				_banner_ticks = BANNER_TICKS
-				SoundPlayer.sfx(&"jingle_fight")
+				SoundPlayer.sfx(&"jingle_hard_wave" if e.hard else &"jingle_fight")
 			&"round_cleared":
 				_round_cleared(e.round)
 			&"fell":
@@ -388,6 +391,7 @@ func finish(result: String) -> void:
 	_fighting = false
 	touch.visible = false
 	_bank_xp()
+	view.banner_color = view.STYLE.grace
 	view.banner = "Cashed out" if result == "cashed" else "Defeated"
 	SoundPlayer.sfx(&"jingle_victory" if result == "cashed" else &"jingle_defeat")
 
@@ -444,8 +448,10 @@ func _draw_overlay() -> void:
 
 
 func _panel_line(text: String, y: float, size: int) -> void:
+	ArenaView.zoom_overlay(_overlay, Vector2(640, y))
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var rect := Rect2(Vector2(640 - width / 2.0 - 14, y), Vector2(width + 28, 34))
 	_overlay.draw_rect(rect, Color(STYLE.ink, 0.85))
 	_overlay.draw_rect(rect, STYLE.grace_dark, false, 2.0)
 	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, STYLE.grace)
+	ArenaView.zoom_overlay_end(_overlay)

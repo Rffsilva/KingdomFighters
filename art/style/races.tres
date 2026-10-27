@@ -7,6 +7,7 @@
 script = ExtResource("2_look")
 race_id = &"goblin"
 folder = "res://art/human/goblin"
+own_body = true
 skin_color = Color(0.43, 0.6, 0.27, 1)
 eye_color = Color(0.11, 0.09, 0.09, 1)
 hair_color = Color(0.2, 0.17, 0.15, 1)
@@ -24,6 +25,50 @@ hair_color = Color(0.88, 0.84, 0.72, 1)
 clothes_color = Color(0.36, 0.32, 0.33, 1)
 head_scale = 1.0
 
+[sub_resource type="Resource" id="Resource_orc"]
+script = ExtResource("2_look")
+race_id = &"orc"
+folder = "res://art/human/orc"
+own_body = true
+skin_color = Color(0.47, 0.52, 0.34, 1)
+eye_color = Color(0.55, 0.12, 0.1, 1)
+hair_color = Color(0.14, 0.12, 0.11, 1)
+clothes_color = Color(0.42, 0.3, 0.2, 1)
+head_scale = 1.1
+
+[sub_resource type="Resource" id="Resource_troll"]
+script = ExtResource("2_look")
+race_id = &"troll"
+folder = "res://art/human/troll"
+own_body = true
+skin_color = Color(0.45, 0.55, 0.62, 1)
+eye_color = Color(0.9, 0.84, 0.25, 1)
+hair_color = Color(0.28, 0.3, 0.2, 1)
+clothes_color = Color(0.4, 0.34, 0.26, 1)
+head_scale = 1.15
+
+[sub_resource type="Resource" id="Resource_demon"]
+script = ExtResource("2_look")
+race_id = &"demon"
+folder = "res://art/human/demon"
+own_body = true
+skin_color = Color(0.72, 0.2, 0.18, 1)
+eye_color = Color(1.0, 0.6, 0.16, 1)
+hair_color = Color(0.2, 0.08, 0.08, 1)
+clothes_color = Color(0.2, 0.14, 0.16, 1)
+head_scale = 1.0
+
+[sub_resource type="Resource" id="Resource_dragonkin"]
+script = ExtResource("2_look")
+race_id = &"dragonkin"
+folder = "res://art/human/dragonkin"
+own_body = true
+skin_color = Color(0.2, 0.55, 0.47, 1)
+eye_color = Color(0.95, 0.77, 0.23, 1)
+hair_color = Color(0.6, 0.45, 0.15, 1)
+clothes_color = Color(0.24, 0.34, 0.3, 1)
+head_scale = 1.0
+
 [resource]
 script = ExtResource("1_looks")
-looks = Array[ExtResource("2_look")]([SubResource("Resource_goblin"), SubResource("Resource_skeleton")])
+looks = Array[ExtResource("2_look")]([SubResource("Resource_goblin"), SubResource("Resource_skeleton"), SubResource("Resource_orc"), SubResource("Resource_troll"), SubResource("Resource_demon"), SubResource("Resource_dragonkin")])

@@ -417,29 +417,27 @@ func test_time_warp_rewinds() -> void:
 # --- Armor ---
 
 func test_runescribe_set_stats() -> void:
-	# Slot, requirement (Int and Spirit), Barrier, Health, Health regen, weight.
-	var expected := {"helm": [0, 12, 10, 6, 500, 1], "gloves": [1, 6, 5, 4, 250, 1],
-		"chest": [2, 36, 35, 12, 750, 5], "pants": [3, 24, 20, 8, 500, 2]}
+	# Slot, requirement (Int and Spirit), Barrier, Health, weight.
+	var expected := {"helm": [0, 12, 10, 6, 1], "gloves": [1, 6, 5, 4, 1],
+		"chest": [2, 36, 35, 12, 5], "pants": [3, 24, 20, 8, 2]}
 	var barrier := 0
 	var health := 0
-	var regen := 0
 	var weight := 0
 	for key in expected:
 		var piece: ArmorData = ARMOR[key]
 		var e: Array = expected[key]
 		# Every piece needs its tier's 15 / 15 since the gear tiers (e[1] was before).
 		_check(piece.slot == e[0] and piece.requirement == 15 and piece.tier == 2 and piece.barrier == e[2] and piece.health == e[3]
-			and piece.health_regen_milli == e[4] and piece.weight == e[5]
+			and piece.weight == e[4]
 			and piece.defense == 0 and piece.rarity == ArmorData.Rarity.NORMAL
 			and piece.armor_type == ArmorData.ArmorType.RUNECLOTH, "%s stats" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the Character tab" % piece.display_name)
 		barrier += piece.barrier
 		health += piece.health
-		regen += piece.health_regen_milli
 		weight += piece.weight
-	# Half of a light Arcane set (140) and of light Vestments (+60, +4 a second).
-	_check(barrier == 70 and health == 30 and regen == 2000 and weight == 9,
-		"the set: 70 Barrier, +30 Health and +2 a second for 9 weight")
+	# Half of a light Arcane set (140) and of light Vestments (+60 Health).
+	_check(barrier == 70 and health == 30 and weight == 9,
+		"the set: 70 Barrier, +30 Health for 9 weight")
 	# No stat requirements (2026-10-24): the cowl and robe work at 0 in every stat.
 	var s: FighterStats = PLAYER.duplicate()
 	s.helm = ARMOR.helm

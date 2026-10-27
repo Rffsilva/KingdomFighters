@@ -616,6 +616,7 @@ func _draw_overlay() -> void:
 	if sim == null:
 		return
 	if not in_pen:
+		ArenaView.zoom_overlay(_overlay, Vector2.ZERO)
 		_overlay.draw_string(_title_font, Vector2(24, 40), character.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 26,
 			STYLE.grace)
 		_overlay.draw_string(_font, Vector2(24, 64), "Level %d   %s" % [character.level, place],
@@ -623,10 +624,13 @@ func _draw_overlay() -> void:
 		if place == HALL_PLACE:
 			_overlay.draw_string(_font, Vector2(24, 88), staging_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
 				STYLE.grace_pale)
-		_overlay.draw_string(_font, Vector2(24, 700),
+		ArenaView.zoom_overlay(_overlay, Vector2(0, 720))
+		# Above the XP bar's line.
+		_overlay.draw_string(_font, Vector2(24, 676),
 			"Walk: %s / stick    Use: %s    Menu: Esc / %s" % [
 				_move_names(), _use_names(), Gamepads.button_name(JOY_BUTTON_START)],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(STYLE.bone, 0.75))
+		ArenaView.zoom_overlay_end(_overlay)
 	if tour_active and not in_pen:
 		_draw_tour()
 	if not spot.is_empty():
@@ -645,7 +649,7 @@ func _draw_tour() -> void:
 	var stop: TourStop = TOUR.stops[tour_index]
 	_bubble(Vector2(640, 28), "Kingdom tour %d of %d: %s" % [tour_index + 1, TOUR.stops.size(), stop.instruction],
 		STYLE.grace_pale)
-	_overlay.draw_string(_font, Vector2(24, 724 - 40), "Talk to the Helper to end the tour.", HORIZONTAL_ALIGNMENT_LEFT,
+	_overlay.draw_string(_font, Vector2(24, 650), "Talk to the Helper to end the tour.", HORIZONTAL_ALIGNMENT_LEFT,
 		-1, 14, Color(STYLE.bone, 0.7))
 	var area := tour_target()
 	var p := view.to_screen(area.get_center() * CombatSim.UNITS_PER_PX)
@@ -708,9 +712,11 @@ func _move_names() -> String:
 ## A line of text on a dark plate, centered on `center`.
 func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
 	var size := 18
+	ArenaView.zoom_overlay(_overlay, center)
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var rect := Rect2(center - Vector2(width / 2.0 + 14, 22), Vector2(width + 28, 34))
 	_overlay.draw_rect(rect, Color(STYLE.ink, 0.85 * alpha))
 	_overlay.draw_rect(rect, Color(STYLE.grace_dark, alpha), false, 2.0)
 	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
 		color)
+	ArenaView.zoom_overlay_end(_overlay)

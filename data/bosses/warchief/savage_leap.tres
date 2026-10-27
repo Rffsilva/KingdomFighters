@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"savage_leap"
+display_name = "Savage Leap"
+description = "Crouches, then leaps a long way at whoever stands far from him and lands with the axe."
+kind = 0
+startup = 54
+active = 14
+recovery = 70
+damage = 60
+hitstun = 40
+blockstun = 16
+poise = 2
+hitstop = 16
+reach = 44
+half_width = 54
+push_distance = 80
+push_frames = 10
+is_special = true
+mana_cost = 0
+move_distance = 380
+move_start = 54
+move_frames = 14
+telegraphed = true

@@ -10,7 +10,9 @@ const ArenaView := preload("res://scripts/game/arena_view.gd")
 const LOOKS: DungeonLooks = preload("res://art/style/dungeon_looks.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const THEMES: Array[DungeonTheme] = [preload("res://data/dungeons/themes/crypt.tres"),
-		preload("res://data/dungeons/themes/graveyard.tres")]
+		preload("res://data/dungeons/themes/graveyard.tres"),
+		preload("res://data/dungeons/themes/warcamp.tres"), preload("res://data/dungeons/themes/troll_caverns.tres"),
+		preload("res://data/dungeons/themes/ember_forge.tres"), preload("res://data/dungeons/themes/dragons_roost.tres")]
 
 var _failures: Array[String] = []
 

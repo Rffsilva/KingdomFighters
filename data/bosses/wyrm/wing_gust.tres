@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/wyrm/wing_gust_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wing_gust"
+display_name = "Wing Gust"
+description = "Beats his wings: a cold gust rolls down the line and slows whoever it hits."
+kind = 0
+startup = 50
+active = 4
+recovery = 48
+damage = 40
+hitstun = 30
+blockstun = 14
+poise = 1
+hitstop = 12
+is_special = true
+mana_cost = 0
+telegraphed = true
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")
