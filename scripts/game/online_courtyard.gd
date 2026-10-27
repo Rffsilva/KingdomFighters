@@ -47,6 +47,7 @@ func _ready() -> void:
 	place = "Online courtyard"
 	leave_text = "Leave server"
 	pause_in_menu = false
+	pen_options = null
 	super._ready()
 	if sim == null:
 		return
@@ -110,6 +111,9 @@ func tour_offered() -> KingdomTour:
 func use_spot(id: StringName) -> void:
 	if id == &"duel0" or id == &"duel1":
 		_use_mark(CourtyardLayout.duel_mark_of(id))
+		return
+	if id == &"online":
+		_say("You are already online.")
 		return
 	if id == &"stands":
 		_sit(not watching)
@@ -198,10 +202,14 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 	open_scene.call(DUNGEON)
 
 
-## The Arena and the Duel Pit are Kingdom mode places for now: solo sims
-## (Online mode has its dueling ground for real duels).
+## The Arena is a Kingdom mode place for now: a solo sim.
 func arena_blocked() -> String:
-	return "The Arena and the Duel Pit are for Kingdom mode for now: leave the server to use them."
+	return "The Arena is for Kingdom mode for now: leave the server to use it."
+
+
+## Online mode has its dueling ground for real duels, instead of the Duel Pit.
+func duel_pit_blocked() -> String:
+	return "Duels are fought on the dueling ground, west of the keep: stand on a mark and Use."
 
 
 func _spot_text(id: StringName) -> String:
@@ -340,7 +348,7 @@ func _on_duel_started(match_seed: int, ids: Array) -> void:
 		_say("%s and %s are dueling." % [_name_of(ids[0]), _name_of(ids[1])])
 		if link.remotes.has(ids[0]) and link.remotes.has(ids[1]):
 			var presets: Array[FighterStats] = [_duel_fighter(ids[0]), _duel_fighter(ids[1])]
-			watcher = DuelWatcher.new(match_seed, presets, LAYOUT.duel_marks, arena_config())
+			watcher = DuelWatcher.new(match_seed, presets, LAYOUT.duel_marks, duel_config())
 		return
 	if not link.remotes.has(ids[1 - side]):
 		link.report_duel(ids[1 - side])
@@ -351,7 +359,7 @@ func _on_duel_started(match_seed: int, ids: Array) -> void:
 			shop.visible = false
 			_shop_closed_by_duel = shop
 	var presets: Array[FighterStats] = [_duel_fighter(ids[0]), _duel_fighter(ids[1])]
-	duel = Duel.new(match_seed, side, ids, presets, LAYOUT.duel_marks, arena_config())
+	duel = Duel.new(match_seed, side, ids, presets, LAYOUT.duel_marks, duel_config())
 	# Buttons still held from the world don't count as presses.
 	bindings.poll()
 	touch.fighter = side

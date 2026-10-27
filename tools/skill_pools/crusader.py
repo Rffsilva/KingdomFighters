@@ -1,9 +1,9 @@
 """The Crusader's Skill pool (Strength / Spirit; Melee, Holy and Neutral; see tools/gen_skill_pools.py).
 
 Fills its star chart's gaps (2026-10-18): Range and CC on Specials (thrown
-embers, chains and holy spears, Bound), Range and CC on Supers, Displacement,
+embers, chains and holy spears, Rooted), Range and CC on Supers, Displacement,
 CC and Range on Ultimates, while keeping its identity (Damage and Area: fire
-and holy light). Statuses: Burning, Bleeding and Bound. Every number is
+and holy light). Statuses: Burning, Bleeding and Rooted. Every number is
 **Proposed**.
 """
 
@@ -30,7 +30,7 @@ SKILLS = [
     # --- Specials, tier II (total 24 to 30) ---
     dict(id="binding_chain", name="Binding Chain", cat="special", type="holy", req=dict(str=12, spirit=18),
          desc="Casts a chain of light that drags the target a step in and binds them to the spot.",
-         f=(16, 2, 20), dmg=14, hs=24, poise=1, push=(-30, 8), status="bound",
+         f=(16, 2, 20), dmg=14, hs=24, poise=1, push=(-30, 8), status="rooted",
          proj=dict(speed=400, lifetime=40, radius=10, spawn=28), motion="throw", look="holy", shape="chain"),
     dict(id="blessed_javelin", name="Blessed Javelin", cat="special", type="holy", req=dict(str=18, spirit=12),
          desc="Hurls a javelin of light far across the arena; it pierces for two hits.",
@@ -55,7 +55,7 @@ SKILLS = [
     # --- Specials, tier III (total 54) ---
     dict(id="brand_of_heaven", name="Brand of Heaven", cat="special", type="holy", req=dict(str=24, spirit=30),
          desc="Marks a spot far ahead; a column of holy fire erupts there twice and binds whoever stands in it.",
-         f=(20, 2, 24), dmg=14, hs=30, poise=1, push=(20, 6), status="bound",
+         f=(20, 2, 24), dmg=14, hs=30, poise=1, push=(20, 6), status="rooted",
          proj=dict(speed=0, lifetime=30, radius=40, spawn=200, hits=2, interval=10), motion="smite",
          look="holy", shape="pillar"),
     dict(id="penance_hook", name="Penance Hook", cat="special", type="melee", req=dict(str=30, spirit=24),
@@ -83,7 +83,7 @@ SKILLS = [
          look="holy", shape="spear"),
     dict(id="crucible_smash", name="Crucible Smash", cat="special", type="melee", req=dict(str=42, spirit=36),
          desc="An overhead smash that floods the ground around you with holy fire, binding everyone near in place.",
-         f=(20, 6, 28), dmg=260, hs=36, poise=2, area=90, push=(20, 6), status="bound",
+         f=(20, 6, 28), dmg=260, hs=36, poise=2, area=90, push=(20, 6), status="rooted",
          motion="star_smite", look="fire", shape="flames"),
     dict(id="unbroken_vow", name="Unbroken Vow", cat="special", type="holy", req=dict(str=42, spirit=42),
          mana=40, stam=12,
@@ -105,7 +105,7 @@ SKILLS = [
     # --- Supers ---
     dict(id="chains_of_heaven", name="Chains of Heaven", cat="super", type="holy", req=dict(str=12, spirit=18),
          desc="Lashes out three chains of light across the arena that bind the target and reel them in.",
-         f=(14, 2, 28), dmg=10, hs=36, push=(-60, 10), status="bound",
+         f=(14, 2, 28), dmg=10, hs=36, push=(-60, 10), status="rooted",
          proj=dict(speed=420, lifetime=60, radius=14, spawn=30, hits=3, interval=8), motion="whip_overhead",
          look="holy", shape="chain"),
     dict(id="ember_rain", name="Ember Rain", cat="super", type="holy", req=dict(str=18, spirit=12),
@@ -118,7 +118,7 @@ SKILLS = [
          f=(8, 16, 0), dmg=30, hs=26, reach=50, hw=28, rehit=4, move=(40, 0, 8), stop_contact=True,
          push=(-2, 2), motion="barrage", look="blunt",
          next=dict(suffix="bind", name="Iron Penance Bind", f=(6, 4, 26), dmg=120, hs=40, reach=56, hw=30,
-                   push=(30, 8), status="bound", motion="grab")),
+                   push=(30, 8), status="rooted", motion="grab")),
     dict(id="wings_of_flame", name="Wings of Flame", cat="super", type="holy", req=dict(str=24, spirit=30),
          desc="Spreads wings of holy fire and sweeps across the arena through everyone in the way, Burning.",
          f=(8, 18, 24), dmg=10, hs=30, reach=30, hw=34, rehit=6, move=(300, 8, 16), through=True,
@@ -133,7 +133,7 @@ SKILLS = [
          motion="raise", look="fire", shape="nova"),
     dict(id="descent_of_dawn", name="Descent of Dawn", cat="super", type="melee", req=dict(str=36, spirit=30),
          desc="Leaps far ahead and lands in a ring of fire that binds everyone around the impact.",
-         f=(12, 6, 28), dmg=180, hs=34, area=90, move=(260, 2, 14), push=(20, 6), status="bound",
+         f=(12, 6, 28), dmg=180, hs=34, area=90, move=(260, 2, 14), push=(20, 6), status="rooted",
          motion="slam", look="fire", shape="flames"),
     dict(id="purifying_ray", name="Purifying Ray", cat="super", type="holy", req=dict(str=36, spirit=36),
          desc="Fires a searing ray of light across the arena that hits six times and burns.",
@@ -154,13 +154,13 @@ SKILLS = [
     # --- Ultimates ---
     dict(id="suns_judgment", name="Sun's Judgment", cat="ultimate", type="holy", req=dict(str=30, spirit=24),
          desc="Calls the sun down far ahead: its fire binds everyone under it and drags them toward you.",
-         f=(20, 4, 30), dmg=14, hs=44, push=(-40, 10), status="bound",
+         f=(20, 4, 30), dmg=14, hs=44, push=(-40, 10), status="rooted",
          proj=dict(speed=0, lifetime=30, radius=110, spawn=260, hits=3, interval=8), motion="sky",
          look="fire", shape="meteor"),
     dict(id="final_inquisition", name="Final Inquisition", cat="ultimate", type="melee", req=dict(str=42, spirit=42),
          desc="Charges across the arena; whoever it reaches is chained in place, then smashed far away in flames.",
          f=(8, 14, 0), dmg=80, hs=44, reach=30, hw=24, move=(300, 8, 14), stop_contact=True, push=(-20, 6),
-         status="bound", motion="dash", look="blunt",
+         status="rooted", motion="dash", look="blunt",
          next=dict(suffix="smash", name="Final Inquisition Smash", f=(12, 4, 30), dmg=160, hs=46, reach=50, hw=24,
                    push=(120, 16), status="burning", motion="star_smite", look="fire")),
     dict(id="day_of_judgment", name="Day of Judgment", cat="ultimate", type="holy", req=dict(str=54, spirit=54),
@@ -168,7 +168,7 @@ SKILLS = [
          f=(16, 24, 0), dmg=10, hs=30, area=140, rehit=6, push=(-50, 6), status="burning", motion="raise",
          look="holy", shape="holy_light",
          next=dict(suffix="burst", name="Day of Judgment Burst", f=(6, 6, 30), dmg=30, hs=44, area=90,
-                   push=(120, 16), status="bound", motion="slam", shape="nova",
+                   push=(120, 16), status="rooted", motion="slam", shape="nova",
                    contact_buff=dict(id="judgment_day_might", name="Holy Might", duration=600, poise=1, bonus=2,
                                      refill_mana=True))),
 ]

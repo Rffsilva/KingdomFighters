@@ -83,7 +83,7 @@ func _build() -> void:
 		grid.add_child(_label(entry[1]))
 		for device in [InputBindings.Device.KEYBOARD, InputBindings.Device.GAMEPAD]:
 			var b := Button.new()
-			b.custom_minimum_size = Vector2(220, 34)
+			b.custom_minimum_size = Vector2(220, 44)
 			b.pressed.connect(_start_capture.bind(device, entry[0]))
 			grid.add_child(b)
 			_binding_buttons[[device, entry[0]]] = b
@@ -96,7 +96,7 @@ func _build() -> void:
 	_preset = OptionButton.new()
 	for preset in InputBindings.GAMEPAD_PRESETS:
 		_preset.add_item(preset[1])
-	_preset.custom_minimum_size = Vector2(150, 38)
+	_preset.custom_minimum_size = Vector2(150, 44)
 	_preset.item_selected.connect(func(i):
 		bindings.set_gamepad_preset(InputBindings.GAMEPAD_PRESETS[i][0])
 		bindings.save()
@@ -105,7 +105,7 @@ func _build() -> void:
 	for device in [InputBindings.Device.KEYBOARD, InputBindings.Device.GAMEPAD]:
 		var b := Button.new()
 		b.text = "Default keyboard" if device == InputBindings.Device.KEYBOARD else "Reset Custom to Arcade"
-		b.custom_minimum_size = Vector2(0, 38)
+		b.custom_minimum_size = Vector2(0, 44)
 		b.pressed.connect(func():
 			bindings.reset_to_defaults(device)
 			bindings.save()
@@ -119,12 +119,12 @@ func _build() -> void:
 	setup.visible = OS.has_feature("web")
 	_setup_button = Button.new()
 	_setup_button.text = "Set up gamepad (if its buttons are wrong)"
-	_setup_button.custom_minimum_size = Vector2(0, 38)
+	_setup_button.custom_minimum_size = Vector2(0, 44)
 	_setup_button.pressed.connect(start_setup)
 	setup.add_child(_setup_button)
 	_reset_layout_button = Button.new()
 	_reset_layout_button.text = "Forget gamepad setup"
-	_reset_layout_button.custom_minimum_size = Vector2(0, 38)
+	_reset_layout_button.custom_minimum_size = Vector2(0, 44)
 	_reset_layout_button.pressed.connect(func():
 		var pad := _pad_to_set_up()
 		if pad >= 0:
@@ -143,7 +143,7 @@ func _build() -> void:
 		var b := Button.new()
 		b.text = pair[0]
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(100, 38)
+		b.custom_minimum_size = Vector2(100, 44)
 		b.pressed.connect(pair[1])
 		_setup_row.add_child(b)
 	add_child(_setup_row)

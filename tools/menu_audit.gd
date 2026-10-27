@@ -17,6 +17,9 @@ static func describe(c: Control) -> String:
 
 ## With `shots=<dir>`, every dump is also saved as a screenshot with each item's
 ## row and column drawn on it (needs a display: xvfb-run).
+## The smallest comfortable touch target, in pixels.
+const TOUCH_MIN := 44
+
 static var shots := ""
 static var _tree: SceneTree
 
@@ -38,6 +41,11 @@ static func dump(label: String, root: Control) -> void:
 	var grid := MenuNav.grid_of(items)
 	var rects: Array[Rect2] = grid.rects
 	print("== %s: %d items" % [label, items.size()])
+	# Touch targets: a finger needs about 44 px in each direction.
+	for c in items:
+		var r := c.get_global_rect()
+		if c is BaseButton and (r.size.y < TOUCH_MIN or r.size.x < TOUCH_MIN):
+			print("  SMALL %s %dx%d" % [describe(c), r.size.x, r.size.y])
 	var marks := []
 	var rn := 0
 	for row in MenuNav.rows_of(rects, grid.zones, grid.zone_rects):
@@ -210,7 +218,7 @@ func run() -> void:
 				await process_frame
 				await process_frame
 				tr.menu._focus_tab()
-				await dump("training tab %d" % t, get_root().gui_get_focus_owner())
+				await dump("training tab %d" % t, get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else tr.menu._panel)
 		"accounts":
 			var KS = load("res://scripts/game/kingdoms_screen.gd")
 			var screen = KS.new("ws://127.0.0.1:1")
@@ -239,9 +247,10 @@ func run() -> void:
 			await process_frame
 			await dump("versus select", get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else versus)
 		"online":
+			load("res://scripts/game/courtyard.gd")
 			var on: Node = load("res://scenes/online.tscn").instantiate()
 			root.add_child(on)
 			await process_frame
 			await process_frame
-			await dump("online start", get_root().gui_get_focus_owner())
+			await dump("online start", get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else on)
 	quit()

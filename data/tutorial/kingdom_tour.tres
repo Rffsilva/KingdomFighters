@@ -56,7 +56,7 @@ script = ExtResource("2_stop")
 id = &"arena"
 spot = &"arena"
 title = "The Arena"
-intro = "The Arena door leads to waves of soldiers in rounds of 5, with a hard wave every round. It never ends: it only gets harder. You get a chest only if you walk out. The Duel Pit door beside it is a practice duel against an AI rival. Press {use} to enter when you are ready."
+intro = "The Arena door leads to waves of soldiers in rounds of 5, with a hard wave every round. It never ends: it only gets harder. You get a chest only if you walk out. The Duel Pit door beside it is for duels against a friend on a second gamepad (the AI is in Versus). The Training pen's page in the Esc menu sets the dummy and endless Stamina, Mana and Super gauge for limit tests. Press {use} to enter when you are ready."
 instruction = "Walk to the Arena door in the keep's wall, on the left."
 
 [sub_resource type="Resource" id="stop_7"]

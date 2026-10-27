@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 40 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 41 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a></nav>
   </header>
   <div class="filter">
@@ -241,7 +241,7 @@
   </ul>
 </section>
 <section id="art-ui-and-icons">
-  <h2>Art, UI and icons <span class="count">4</span></h2>
+  <h2>Art, UI and icons <span class="count">5</span></h2>
   <p class="blurb">How sprites, animation, menus and icons are made in the game&#x27;s own pipeline.</p>
   <ul class="list">
 <li class="skill" data-hay="create-sprite make sprites for kingdom fighters in the game&#x27;s own pipeline: low-poly models in tools/lowpoly/ rendered flat-shaded by the generators (fighters, armor, weapons, races, bosses, and world art such as floors, walls, chests and props), 5 drawn facings mirrored to 8 directions, deterministic, no external art tools. you add or change any sprite, model or picture drawn in the world (a new armor piece, weapon, race head, boss, floor or wall stone, chest, prop, set dressing), even if the user only says &quot;draw&quot;, &quot;model&quot; or &quot;make it look like...&quot;.">
@@ -258,6 +258,11 @@
   <div class="head"><code>create-ui</code></div>
   <p class="what">Build or restyle any Kingdom Fighters UI (a menu, NPC window, HUD element, picker, dialog, overlay, settings page or info screen) in the game&#x27;s own look and structure: UiTheme and ArtStyle colors, ink and gold panels, Cinzel titles, icon tiles with the name on focus, centered window over a dimmed screen, hint footer, reusing existing screens.</p>
   <p class="when"><b>Use when</b> You add or change something the player reads or clicks on screen, together with controller-menus for the pad rules, even if the user only says &quot;add a button&quot;, &quot;a new window&quot; or &quot;make this screen nicer&quot;.</p>
+</li>
+<li class="skill" data-hay="create-mobile-controls build or change anything about playing kingdom fighters on a phone (the touch stick and buttons, gestures, haptics, landscape lock, rotate card, safe areas, thumb reach, touch targets in menus and the hud). a change touches touchcontrols, inputbindings&#x27; touch fields, scrollsupport, the web shell, or places ui where a thumb sits, even if the user only says &quot;make it work on mobile&quot;.">
+  <div class="head"><code>create-mobile-controls</code></div>
+  <p class="what">Build or change anything about playing Kingdom Fighters on a phone (the touch stick and buttons, gestures, haptics, landscape lock, rotate card, safe areas, thumb reach, touch targets in menus and the HUD).</p>
+  <p class="when"><b>Use when</b> A change touches TouchControls, InputBindings&#x27; touch fields, ScrollSupport, the web shell, or places UI where a thumb sits, even if the user only says &quot;make it work on mobile&quot;.</p>
 </li>
 <li class="skill" data-hay="create-icon make an icon for kingdom fighters the way the game already does it: a glyph or item model rendered to art/icons/ by tools/gen_item_icons.py, framed and recolored by the game (rarity rim, tier diamonds, +level, sockets, damage-type shader), found by id with a test that fails if it is missing. covers weapon, armor, skill, gem, jewel, potion, status, buff, menu, rank and archetype icons. a new item, skill, gem, status, buff, menu entry or anything shown as a tile or chip needs an icon, or an icon looks wrong, even if the user only says &quot;it needs a picture&quot;.">
   <div class="head"><code>create-icon</code></div>

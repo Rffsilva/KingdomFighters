@@ -119,7 +119,7 @@ Two per type, picked in the Training Room's Character tab. Numbers are a first p
 | **Pinning Shot** | Ranged | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | A heavy arrow (700 px/s, 583 px) with **hitstun 44**: time to follow with a Quick Shot. **Roots** the target (status effect). |
 
 ### Neutral body Skills (2026-10-16)
-The user asked for Skills that need nothing but the body (punches, kicks, shouts, ki, inspired by martial arts games), so early offers are never empty: **12 Specials, 9 Supers and 6 Ultimates**, all **Neutral** (any weapon or none) with **no stat requirements** (weight 1 in the offer roll). They scale with every stat but Carry Weight at +0.3% per effective point (a third of a weapon's usual +1%, `own_scaling`), so they carry an early character and fall behind focused builds later. Each spreads its star chart over 7 or 8 axes. Data in `data/specials/` and `data/supers/`, all in the Training Room's Character tab; animations add kicking legs, hops and crouches to the rig ([data-reference.md](../content/data-reference.md)). Two new statuses: **Winded** (30% slower walk, 1 s) and **Dazed** (25% slower walk, 15% slower attacks, 1.5 s).
+The user asked for Skills that need nothing but the body (punches, kicks, shouts, ki, inspired by martial arts games), so early offers are never empty: **12 Specials, 9 Supers and 6 Ultimates**, all **Neutral** (any weapon or none) with **no stat requirements** (weight 1 in the offer roll). They scale with every stat but Carry Weight at +0.3% per effective point (a third of a weapon's usual +1%, `own_scaling`), so they carry an early character and fall behind focused builds later. Each spreads its star chart over 7 or 8 axes. Data in `data/specials/` and `data/supers/`, all in the Training Room's Character tab; animations add kicking legs, hops and crouches to the rig ([data-reference.md](../content/data-reference.md)). Two new statuses: **Staggered** (30% slower walk, 1 s) and **Staggered** (25% slower walk, 15% slower attacks, 1.5 s).
 
 Chart columns: Dmg, Cast, Rng, Area, Hit (hitstun), CC, Disp (displacement), Util, Poise (Specials only), then the budget.
 
@@ -127,16 +127,16 @@ Chart columns: Dmg, Cast, Rng, Area, Hit (hitstun), CC, Disp (displacement), Uti
 
 | Skill | What it does | SF / AF / RF | Damage | Cost | Dmg | Cast | Rng | Area | Hit | CC | Disp | Util | Poise | Budget |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Tiger Knuckle | Steps in with a straight punch that knocks the target back and leaves them winded. | 8 / 3 / 18 | 15 | Mana 30, Stamina 12 | 3 | 7 | 1 | 2 | 4 | 2 | 5 | 0 | 3 | 27 |
+| Tiger Knuckle | Steps in with a straight punch that knocks the target back and leaves them staggered. | 8 / 3 / 18 | 15 | Mana 30, Stamina 12 | 3 | 7 | 1 | 2 | 4 | 2 | 5 | 0 | 3 | 27 |
 | Force Palm | Thrusts an open palm that sends a short wave of force, shoving the target far back and dazing them. | 12 / 2 / 18 | 12 | Mana 35, Stamina 12 | 3 | 6 | 3 | 3 | 4 | 4 | 7 | 0 | 3 | 33 |
 | Hurricane Kick | Spins forward through enemies with whirling kicks, hitting everyone close around you three times. | 10 / 18 / 18 | 6×3 | Mana 30, Stamina 15 | 4 | 7 | 2 | 5 | 2 | 2 | 2 | 2 | 3 | 29 |
-| Flying Knee | Leaps forward knee first, stopping on the first enemy it meets with a crushing, heavy blow that leaves them winded. | 7 / 6 / 22 | 14 | Mana 35, Stamina 14 | 3 | 6 | 2 | 2 | 6 | 2 | 3 | 0 | 6 | 30 |
+| Flying Knee | Leaps forward knee first, stopping on the first enemy it meets with a crushing, heavy blow that leaves them staggered. | 7 / 6 / 22 | 14 | Mana 35, Stamina 14 | 3 | 6 | 2 | 2 | 6 | 2 | 3 | 0 | 6 | 30 |
 | Leg Sweep | Slides in low and sweeps a leg all around you, tripping everyone it hits so they can't walk for a moment. | 9 / 4 / 20 | 10 | Mana 30, Stamina 13 | 2 | 6 | 1 | 6 | 5 | 4 | 2 | 0 | 3 | 29 |
 | Battle Cry | Lets out a mighty shout that blasts nearby enemies back and dazes them, and steels you with extra poise for a few seconds. | 14 / 3 / 16 | 4 | Mana 30, Stamina 12 | 1 | 6 | 0 | 7 | 2 | 4 | 6 | 3 | 0 | 29 |
 | Headbutt | Slams your forehead into an enemy right in front of you: a heavy blow that leaves them reeling. | 6 / 2 / 24 | 18 | Mana 35, Stamina 12 | 4 | 6 | 1 | 2 | 7 | 4 | 3 | 0 | 6 | 33 |
-| Ki Wave | Gathers your inner energy in both hands and pushes it out as a slow ball of ki that flies a long way and leaves whoever it hits winded. | 15 / 2 / 17 | 11 | Mana 30, Stamina 10 | 2 | 6 | 6 | 2 | 3 | 2 | 3 | 0 | 0 | 24 |
+| Ki Wave | Gathers your inner energy in both hands and pushes it out as a slow ball of ki that flies a long way and leaves whoever it hits staggered. | 15 / 2 / 17 | 11 | Mana 30, Stamina 10 | 2 | 6 | 6 | 2 | 3 | 2 | 3 | 0 | 0 | 24 |
 | Axe Kick | Raises a leg high and brings the heel crashing down, a slow, heavy kick that staggers whoever it hits. | 16 / 3 / 20 | 22 | Mana 35, Stamina 15 | 5 | 5 | 1 | 3 | 6 | 7 | 1 | 0 | 6 | 34 |
-| Somersault Kick | Flips backward with a rising kick, untouchable as it starts: a reversal that knocks attackers away, winded. | 4 / 8 / 30 | 13 | Mana 30, Stamina 14 | 3 | 5 | 0 | 3 | 5 | 2 | 5 | 1 | 3 | 27 |
+| Somersault Kick | Flips backward with a rising kick, untouchable as it starts: a reversal that knocks attackers away, staggered. | 4 / 8 / 30 | 13 | Mana 30, Stamina 14 | 3 | 5 | 0 | 3 | 5 | 2 | 5 | 1 | 3 | 27 |
 | Thunder Clap | Claps your hands with a boom that bursts a step ahead of you, dazing and pushing back everyone caught in it. | 12 / 2 / 18 | 10 | Mana 35, Stamina 12 | 2 | 6 | 1 | 6 | 4 | 4 | 5 | 0 | 3 | 31 |
 | Second Wind | Takes a deep breath to heal yourself, letting out a burst of ki that pushes close enemies away. | 18 / 3 / 14 | 4 | Mana 30, Stamina 10 | 1 | 6 | 0 | 6 | 2 | 2 | 4 | 6 | 0 | 27 |
 
@@ -144,12 +144,12 @@ Chart columns: Dmg, Cast, Rng, Area, Hit (hitstun), CC, Disp (displacement), Uti
 
 | Skill | What it does | SF / AF / RF | Damage | Cost | Dmg | Cast | Rng | Area | Hit | CC | Disp | Util | Budget |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Hundred Hand Slap | A blur of open-hand slaps that hits many times, ending in a palm strike that sends the target flying and dazed. Invulnerable at the start. | 8 / 24 / 0 + 3 / 4 / 28 | 4×6 + 14 | 1 bar | 7 | 5 | 1 | 4 | 6 | 4 | 8 | 1 | 36 |
+| Hundred Hand Slap | A blur of open-hand slaps that hits many times, ending in a palm strike that sends the target flying and staggered. Invulnerable at the start. | 8 / 24 / 0 + 3 / 4 / 28 | 4×6 + 14 | 1 bar | 7 | 5 | 1 | 4 | 6 | 4 | 8 | 1 | 36 |
 | Lion's Roar | Roars a huge wave of sound that rolls forward, hitting three times, pushing enemies back and staggering them. Invulnerable at the start. | 14 / 4 / 30 | 11×3 | 1 bar | 6 | 3 | 6 | 6 | 4 | 7 | 4 | 2 | 38 |
 | Spinning Bird Kick | Flips upside down and spins forward through enemies with whirling kicks, hitting everyone around you five times. Invulnerable at the start. | 10 / 30 / 24 | 6×5 | 1 bar | 6 | 5 | 5 | 5 | 3 | 2 | 2 | 4 | 32 |
-| Spirit Cannon | Pours your ki into a huge beam that blasts far ahead, hitting five times and carrying the target with it, winded. Invulnerable at the start. | 18 / 3 / 24 | 7×5 | 1 bar | 7 | 3 | 8 | 4 | 3 | 2 | 1 | 3 | 31 |
-| Giant Swing | Rushes in and grabs the first enemy it reaches, then swings them around, hitting everyone close and hurling them away dazed. Invulnerable at the start. | 6 / 14 / 0 + 2 / 24 / 26 | 8 + 8×3 | 1 bar | 6 | 6 | 3 | 6 | 9 | 4 | 9 | 1 | 44 |
-| Lightning Legs | Kicks so fast the legs blur, hitting everything in front of you ten times, then a last kick knocks the target away, winded. Invulnerable at the start. | 9 / 30 / 0 + 3 / 4 / 26 | 3×10 + 10 | 1 bar | 7 | 5 | 1 | 5 | 5 | 2 | 8 | 1 | 34 |
+| Spirit Cannon | Pours your ki into a huge beam that blasts far ahead, hitting five times and carrying the target with it, staggered. Invulnerable at the start. | 18 / 3 / 24 | 7×5 | 1 bar | 7 | 3 | 8 | 4 | 3 | 2 | 1 | 3 | 31 |
+| Giant Swing | Rushes in and grabs the first enemy it reaches, then swings them around, hitting everyone close and hurling them away staggered. Invulnerable at the start. | 6 / 14 / 0 + 2 / 24 / 26 | 8 + 8×3 | 1 bar | 6 | 6 | 3 | 6 | 9 | 4 | 9 | 1 | 44 |
+| Lightning Legs | Kicks so fast the legs blur, hitting everything in front of you ten times, then a last kick knocks the target away, staggered. Invulnerable at the start. | 9 / 30 / 0 + 3 / 4 / 26 | 3×10 + 10 | 1 bar | 7 | 5 | 1 | 5 | 5 | 2 | 8 | 1 | 34 |
 | Iron Body | Tenses every muscle with a shout that blasts enemies around you back, then fights on with much more poise and faster attacks for a while. Invulnerable at the start. | 12 / 4 / 20 | 12 | 1 bar | 3 | 6 | 0 | 7 | 5 | 2 | 7 | 8 | 38 |
 | Pressure Points | Steps in with quick jabs to the target's pressure points, ending in a strike that binds them in place. Invulnerable at the start. | 6 / 12 / 0 + 4 / 3 / 30 | 6×3 + 16 | 1 bar | 7 | 5 | 1 | 3 | 7 | 7 | 2 | 1 | 33 |
 | Meteor Drop Kick | Leaps a long way feet first and crashes into the first enemy it reaches, sending them flying and staggered. Invulnerable at the start. | 12 / 10 / 28 | 36 | 1 bar | 7 | 4 | 6 | 3 | 6 | 7 | 9 | 2 | 44 |
@@ -159,8 +159,8 @@ Chart columns: Dmg, Cast, Rng, Area, Hit (hitstun), CC, Disp (displacement), Uti
 | Skill | What it does | SF / AF / RF | Damage | Cost | Dmg | Cast | Rng | Area | Hit | CC | Disp | Util | Budget |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Raging Demon | Glides forward and seizes the first enemy it reaches, unleashing a storm of blows that ends in a staggering final strike. | 8 / 20 / 0 + 2 / 30 / 0 + 4 / 3 / 20 | 10 + 2×10 + 20 | 3 bars | 8 | 7 | 5 | 6 | 10 | 7 | 6 | 4 | 53 |
-| Inner Awakening | Releases your inner energy in a burst that blasts enemies around you away, dazed; if it touches one, you awaken: refilled Stamina and Mana, faster attacks and movement, more poise and cheaper costs for a long while. | 12 / 6 / 20 | 14 | 3 bars | 3 | 6 | 0 | 8 | 7 | 4 | 8 | 10 | 46 |
-| One-Inch Finale | A point-blank punch with the whole body behind it, launching the target across the arena, dazed, with a huge hitstun. | 10 / 3 / 24 | 40 | 3 bars | 7 | 5 | 0 | 3 | 10 | 4 | 10 | 2 | 41 |
+| Inner Awakening | Releases your inner energy in a burst that blasts enemies around you away, staggered; if it touches one, you awaken: refilled Stamina and Mana, faster attacks and movement, more poise and cheaper costs for a long while. | 12 / 6 / 20 | 14 | 3 bars | 3 | 6 | 0 | 8 | 7 | 4 | 8 | 10 | 46 |
+| One-Inch Finale | A point-blank punch with the whole body behind it, launching the target across the arena, staggered, with a huge hitstun. | 10 / 3 / 24 | 40 | 3 bars | 7 | 5 | 0 | 3 | 10 | 4 | 10 | 2 | 41 |
 | Cyclone Ascension | Rises in a whirlwind of spinning kicks that hits everything around you six times, ending in a kick that sends the target flying. | 8 / 30 / 0 + 3 / 4 / 24 | 5×6 + 16 | 3 bars | 8 | 6 | 1 | 6 | 7 | 2 | 10 | 5 | 45 |
 | Heaven-Splitting Roar | A roar that shakes the whole arena, blasting away and staggering every enemy in a huge area around you. | 20 / 8 / 30 | 18 | 3 bars | 4 | 1 | 0 | 10 | 7 | 7 | 10 | 4 | 43 |
 | Phoenix Dive | Leaps high and far, crashing down in a burst of ki that hits everything around the landing and binds enemies in place. | 10 / 20 / 0 + 2 / 4 / 24 | 10 + 30 | 3 bars | 7 | 5 | 6 | 8 | 8 | 7 | 7 | 5 | 53 |
@@ -598,5 +598,5 @@ Set 1 is the knife-thrower and trickster (throws, a vanishing strike, a freezing
 
 | Ultimate | Type | SF / AF / RF | Damage | What it does |
 |---|---|---|---|---|
-| **Absolute Zero** | Magic | 12 / 6 / 22 | 24 | Everything **around** the user freezes (radius 130, no push, **Chilled**) with **hitstun 70**: from up close, time to walk in and land a full gatling. |
+| **Absolute Zero** | Magic | 12 / 6 / 22 | 24 | Everything **around** the user freezes (radius 130, no push, **Slowed**) with **hitstun 70**: from up close, time to walk in and land a full gatling. |
 | **Nightfall Execution** | Ranged | 6 / 14 / 14 | 250% of the weapon (Spellblade 30) | Dashes up to **220 px**, stops on contact, pulls in (−20), **hitstun 52** for a heavy follow-up; on contact, the **Wraith Veil** buff: 15 s, attacks and Specials 25% faster (SF and RF), +30% movement, costs −40%. |

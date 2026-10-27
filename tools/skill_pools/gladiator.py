@@ -5,7 +5,7 @@ Fills its star chart's gaps (2026-10-18): CC, Utility, Range and Area on Special
 Range, Area and Utility on Supers, Cast time and Range on Ultimates. The arena
 fighter's kit: nets and hooks (Rooted), crescent cuts and thrown blades (Bleeding),
 hamstrings and spins (Staggered), crowd-pleasing showboating (buffs), and kicks,
-sand and shouts on Neutral body moves (Winded, Dazed). Every number is **Proposed**.
+sand and shouts on Neutral body moves (Staggered). Every number is **Proposed**.
 """
 
 SKILLS = [
@@ -15,12 +15,12 @@ SKILLS = [
          f=(10, 4, 16), dmg=70, hs=24, poise=0, reach=50, hw=20, inv=(0, 10), push=(10, 4), status="staggered",
          motion="axe_hack", look="slash"),
     dict(id="sand_toss", name="Sand Toss", cat="special", type="neutral", req=dict(str=6, prec=6),
-         desc="Kicks a spray of arena sand into the enemy's eyes, leaving them Dazed.",
-         f=(8, 2, 16), dmg=4, hs=22, poise=0, inv=(0, 10), push=(10, 4), status="dazed",
+         desc="Kicks a spray of arena sand into the enemy's eyes, leaving them Staggered.",
+         f=(8, 2, 16), dmg=4, hs=22, poise=0, inv=(0, 10), push=(10, 4), status="staggered",
          proj=dict(speed=300, lifetime=14, radius=20, spawn=20), motion="sweep", look="blunt", shape="cloud"),
     dict(id="arena_kick", name="Arena Kick", cat="special", type="neutral", req=dict(str=12),
-         desc="A hard spinning kick to the chest that sends the enemy stumbling back, Winded.",
-         f=(12, 4, 18), dmg=10, hs=26, poise=1, reach=40, hw=22, push=(70, 10), status="winded",
+         desc="A hard spinning kick to the chest that sends the enemy stumbling back, Staggered.",
+         f=(12, 4, 18), dmg=10, hs=26, poise=1, reach=40, hw=22, push=(70, 10), status="staggered",
          motion="spin_kick", look="blunt", shape="kick"),
     dict(id="sidestep_slash", name="Sidestep Slash", cat="special", type="melee", req=dict(prec=12),
          desc="Slips forward past an attack, invulnerable for a moment, and cuts on the way.",
@@ -42,8 +42,8 @@ SKILLS = [
          f=(14, 4, 20), dmg=90, hs=30, poise=1, reach=110, hw=18, inv=(0, 10), push=(-40, 10), status="rooted",
          motion="halberd_hook", look="pierce"),
     dict(id="dust_devil", name="Dust Devil", cat="special", type="neutral", req=dict(str=12, prec=12),
-         desc="A whirling kick that kicks up the sand and knocks everyone around you away, Dazed.",
-         f=(12, 10, 20), dmg=6, hs=20, poise=1, area=64, rehit=5, move=(40, 0, 10), inv=(0, 12), push=(30, 8), status="dazed",
+         desc="A whirling kick that kicks up the sand and knocks everyone around you away, Staggered.",
+         f=(12, 10, 20), dmg=6, hs=20, poise=1, area=64, rehit=5, move=(40, 0, 10), inv=(0, 12), push=(30, 8), status="staggered",
          motion="spin_kick", look="blunt", shape="gale"),
     # --- Specials, tier III (total 54) ---
     dict(id="butchers_dance", name="Butcher's Dance", cat="special", type="melee", req=dict(str=30, prec=24),
@@ -137,8 +137,8 @@ SKILLS = [
          look="slash", shape="crescent"),
     dict(id="roar_of_the_colosseum", name="Roar of the Colosseum", cat="super", type="neutral",
          req=dict(str=30, prec=36),
-         desc="A champion's bellow that blasts nearby foes far away, Dazed, then fights on faster and harder-hitting.",
-         f=(12, 6, 26), dmg=10, hs=30, area=110, push=(120, 14), status="dazed",
+         desc="A champion's bellow that blasts nearby foes far away, Staggered, then fights on faster and harder-hitting.",
+         f=(12, 6, 26), dmg=10, hs=30, area=110, push=(120, 14), status="staggered",
          self_buff=dict(id="colosseum_roar", name="Colosseum's Cheer", duration=600, speed=110, move=110, bonus=2),
          motion="roar", look="blunt", shape="roar"),
     dict(id="bloodbath", name="Bloodbath", cat="super", type="melee", req=dict(str=36, prec=36),

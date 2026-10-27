@@ -2624,7 +2624,7 @@ func _controls_text() -> String:
 	return "   ".join(parts)
 
 
-## A status effect (Burning, Chilled, ...) on `f`: its icon in its colors and
+## A status effect (Burning, Slowed, ...) on `f`: its icon in its colors and
 ## its name with the seconds left, at `at` (the icon's top left).
 func _draw_status_chip(at: Vector2, f: FighterState) -> void:
 	if f.status_effect == null or f.status == FighterState.Status.KO:

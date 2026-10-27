@@ -224,10 +224,10 @@ def warlord():
         "Raises the cleaver and slams it into the floor: a ring around him, with a long wind-up.",
         startup=60, active=6, recovery=56, damage=64, hitstun=40, blockstun=16, poise="super", hitstop=16,
         area_radius=100, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("dazed"), **TELEGRAPH)
+        hit_status=STATUS("staggered"), **TELEGRAPH)
     charge = action(
         d + "warlords_charge.tres", "warlords_charge", "Warlord's Charge",
-        "Lowers a shoulder and runs a long lane through whatever is in the way, then stands winded.",
+        "Lowers a shoulder and runs a long lane through whatever is in the way, then stands staggered.",
         startup=50, active=14, recovery=72, damage=56, hitstun=40, blockstun=16, poise="heavy", hitstop=16,
         reach=40, half_width=52, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
         move_distance=360, move_start=50, move_frames=14, **TELEGRAPH)
@@ -287,7 +287,7 @@ def hexmaster():
         "A ring of curse bursts around him, shoving everyone back and slowing them.",
         startup=64, active=6, recovery=50, damage=38, hitstun=32, blockstun=14, poise="super", hitstop=14,
         area_radius=120, push_distance=90, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("chilled"), **TELEGRAPH)
+        hit_status=STATUS("slowed"), **TELEGRAPH)
     call = action(
         d + "call_acolytes.tres", "call_acolytes", "Call Acolytes",
         "Calls two Hex Acolytes. While they live, they feed him a Barrier.",
@@ -327,7 +327,7 @@ def hexmaster():
         d + "curse_bolt.tres", "curse_bolt", "Curse Bolt",
         "A small, slow curse that slows whoever it hits.",
         startup=40, active=3, recovery=60, damage=14, hitstun=16, blockstun=8, poise="light", hitstop=8,
-        is_special=True, mana_cost=0, projectile=curse_shot, hit_status=STATUS("chilled"))
+        is_special=True, mana_cost=0, projectile=curse_shot, hit_status=STATUS("slowed"))
     acolyte_ai = ai(d + "acolyte_ai.tres", aggro_range=700, spacing=220, spacing_tolerance=30,
                     light_weight=20, medium_weight=0, heavy_weight=0, special_weight=45,
                     attack_cooldown_min=90, attack_cooldown_max=150, projectile_warning_ticks=0)

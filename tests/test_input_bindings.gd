@@ -25,7 +25,9 @@ func _init() -> void:
 		test_there_is_no_weapon_swap_button,
 		test_dpad_moves,
 		test_touch_has_every_action,
-		test_touch_layouts_dont_overlap,
+		test_touch_layout_dont_overlap,
+		test_stick_follows_the_thumb,
+		test_web_shell_turns_phones_sideways,
 		test_ios_portrait_keeps_the_game_out_of_the_blur,
 		test_controller_reads_only_its_device,
 		test_versus_sides,
@@ -186,19 +188,47 @@ func test_touch_has_every_action() -> void:
 		_check(actions.has(entry[0]), "touch button for %s" % entry[0])
 
 
-## In both layouts the buttons don't overlap and stay on screen.
-func test_touch_layouts_dont_overlap() -> void:
-	for layout in [["land", TouchControls.VIEW], ["port", TouchControls.PORT_BOX]]:
-		var buttons := TouchControls.BUTTONS
-		for i in buttons.size():
-			var a: Array = buttons[i][layout[0]]
-			var area: Vector2 = layout[1]
-			_check(a[0].x - a[1] >= 0 and a[0].x + a[1] <= area.x and a[0].y - a[1] >= 0
-				and a[0].y + a[1] <= area.y, "%s %s on screen" % [layout[0], buttons[i].action])
-			for j in range(i + 1, buttons.size()):
-				var c: Array = buttons[j][layout[0]]
-				_check(a[0].distance_to(c[0]) >= a[1] + c[1], "%s %s and %s apart" % [layout[0],
-					buttons[i].action, buttons[j].action])
+## The buttons don't overlap, stay on screen and are big enough for a thumb.
+func test_touch_layout_dont_overlap() -> void:
+	var buttons := TouchControls.BUTTONS
+	var area := TouchControls.VIEW
+	for i in buttons.size():
+		var a: Array = buttons[i].at
+		_check(a[0].x - a[1] >= 0 and a[0].x + a[1] <= area.x and a[0].y - a[1] >= 0
+			and a[0].y + a[1] <= area.y, "%s on screen" % buttons[i].action)
+		_check(a[1] * 2.0 >= 52.0 and a[0].x + a[1] <= area.x - 40.0,
+			"%s big enough and clear of the edge" % buttons[i].action)
+		for j in range(i + 1, buttons.size()):
+			var c: Array = buttons[j].at
+			_check(a[0].distance_to(c[0]) >= a[1] + c[1], "%s and %s apart" % [
+				buttons[i].action, buttons[j].action])
+
+
+## A thumb dragged past the rim pulls the stick along, full tilt toward it.
+func test_stick_follows_the_thumb() -> void:
+	var c := TouchControls.new()
+	c.bindings = InputBindings.new()
+	c._layout()
+	c._stick_center = Vector2(300, 400)
+	c.drag_stick(Vector2(300 + TouchControls.STICK_RADIUS * 3.0, 400))
+	_check(c.bindings.touch_stick.is_equal_approx(Vector2.RIGHT), "full tilt right")
+	_check(c._stick_center.x > 300.0 + TouchControls.STICK_RADIUS, "the stick moved with the thumb")
+	c.drag_stick(c._stick_center + Vector2(0, TouchControls.STICK_RADIUS * 0.5))
+	_check(absf(c.bindings.touch_stick.y - 0.5) < 0.01, "inside the rim it steers as before")
+	c.free()
+
+
+## The web export carries the rotate card and the landscape lock
+## (`tools/web/head_include.html` is the source of the preset's head include).
+func test_web_shell_turns_phones_sideways() -> void:
+	var cfg := ConfigFile.new()
+	_check(cfg.load("res://export_presets.cfg") == OK, "export presets load")
+	var head: String = cfg.get_value("preset.0.options", "html/head_include", "")
+	var source := FileAccess.get_file_as_string("res://tools/web/head_include.html")
+	_check(head == source, "the Web preset's head include is tools/web/head_include.html")
+	_check(head.contains("kf-rotate") and head.contains("orientation.lock"), "rotate card and lock")
+	_check(int(ProjectSettings.get_setting("display/window/handheld/orientation", 0)) == 4,
+		"phones app is sensor landscape")
 
 
 func test_ios_portrait_keeps_the_game_out_of_the_blur() -> void:

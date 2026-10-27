@@ -6,6 +6,8 @@ extends SceneTree
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const RACES := PenOptions.TrainingRoom.RACES
+const UNITS := PenOptions.TrainingRoom.UNITS
 const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -77,7 +79,7 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"duel_pit", &"dungeon", &"hall_stairs", &"gatekeeper", &"armory", &"gemsmith", &"jeweler", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
+	_check(ids == [&"arena", &"duel_pit", &"dungeon", &"online", &"hall_stairs", &"gatekeeper", &"armory", &"gemsmith", &"jeweler", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
 		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the Armory, the Gemsmith, the Celestial Jeweler, the Kingdom Bank, the Trainer, the Helper, the stands and the duel marks can be used")
 	# The gate hall: reached from the Dungeon door's stairs, walled in, with the Gatekeeper behind his lectern.
 	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door]:
@@ -111,10 +113,27 @@ func _test_walking() -> void:
 	_check(out.move_dir == 2 and not out.normal and not out.dodge and not out.special_1,
 		"out of the pen only walking reaches the sim")
 	_check(Courtyard.filter_input(light, true) == light, "inside the pen everything does")
+	var light_walk := SimInput.new()
+	light_walk.move_dir = 2
 	var inputs: Array[SimInput] = [Courtyard.filter_input(light, false)]
 	sim.step(inputs)
 	_check(sim.fighters[0].status != FighterState.Status.ACTION and sim.fighters[0].pos != start,
 		"pressing attack out of the pen just walks")
+	# Walking is 50% faster in the courtyard, and not in the pen or in duels.
+	var plain := CombatSim.new(Courtyard.duel_config(), 1)
+	plain.add_fighter(sim.fighters[0].stats, LAYOUT.spawn, 2)
+	var first := plain.fighters[0].pos
+	plain.step([light_walk] as Array[SimInput])
+	var ref_step := (plain.fighters[0].pos - first).length()
+	var fast := Courtyard.make_sim(c)
+	var fast_start := fast.fighters[0].pos
+	fast.step([light_walk] as Array[SimInput])
+	var fast_step := (fast.fighters[0].pos - fast_start).length()
+	_check(absf(fast_step / ref_step - 1.5) < 0.05, "walking is 50%% faster in the courtyard (%s vs %s)" % [fast_step, ref_step])
+	fast.fighters[0].pos = LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX + Vector2i(-80, 0) * CombatSim.UNITS_PER_PX
+	var in_pen := fast.fighters[0].pos
+	fast.step([light_walk] as Array[SimInput])
+	_check(absf((fast.fighters[0].pos - in_pen).length() / ref_step - 1.0) < 0.05, "the pen keeps fight speed")
 	# Below the pen, walking north runs into the fence.
 	sim.fighters[0].pos = Vector2i(LAYOUT.pen.position.x + 150, LAYOUT.pen.end.y + 55) * CombatSim.UNITS_PER_PX
 	_walk(sim, 6, 120)
@@ -319,6 +338,33 @@ func _test_scene() -> void:
 	yard._physics_process(1.0 / 60.0)
 	_check(yard.spot.get("id") == &"arena", "standing at the Arena's door")
 	_check(yard.arena_blocked() == "", "the Arena's door is open")
+	_check(yard.duel_pit_blocked() == "", "the Duel Pit's door is always open")
+	# The Training pen page: a change starts the pen again with the dummy it names.
+	var pen: PenOptions = yard.pen_options
+	_check(yard.menu.pen == pen, "the menu has the Training pen page")
+	pen.race = 1
+	pen.unit = 2
+	pen.level = 7
+	pen.behavior = PenOptions.Behavior.INTERVAL
+	pen.infinite_stamina = true
+	pen.infinite_mana = true
+	pen.super_mode = PenOptions.SuperMode.INFINITE
+	pen.show_hitboxes = true
+	var where: Vector2i = yard.feet()
+	yard._on_pen_changed()
+	var dummy: FighterState = yard.sim.fighters[1]
+	_check(dummy.stats.race == RACES[1] and dummy.stats.unit == UNITS[2] and dummy.stats.level == 7
+		and dummy.stats.ai_attack_interval == PenOptions.INTERVAL_TICKS, "the pen's dummy follows the options")
+	var me: FighterState = yard.sim.fighters[0]
+	_check(me.stats.infinite_stamina and me.stats.infinite_mana and me.stats.infinite_super and me.super_milli > 0,
+		"infinite Stamina, Mana and Super gauge reach the character")
+	_check(yard.feet() == where and yard.view.show_hitboxes, "the character stays put and the hitboxes show")
+	pen.super_mode = PenOptions.SuperMode.EMPTY
+	yard._on_pen_changed()
+	_check(yard.sim.fighters[0].super_milli == 0, "an empty Super gauge starts empty")
+	yard.pen_options = PenOptions.new()
+	yard.menu.pen = yard.pen_options
+	yard._on_pen_changed()
 	yard.use_spot(&"dungeon")
 	_check(LAYOUT.in_hall(yard.feet()) and yard.feet() == LAYOUT.hall_arrival, "the Dungeon door's stairs lead down to the gate hall")
 	yard._physics_process(1.0 / 60.0)

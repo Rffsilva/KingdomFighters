@@ -13,7 +13,6 @@ pitch_overrides = {}
 pitch_range = 3
 status_sounds = {
 &"burning": &"status_burn", &"poisoned": &"status_poison", &"bleeding": &"status_bleed",
-&"chilled": &"status_slow", &"rooted": &"status_root", &"bound": &"status_root",
-&"dazed": &"status_stun", &"winded": &"status_stun", &"staggered": &"status_stun"
+&"slowed": &"status_slow", &"rooted": &"status_root", &"staggered": &"status_stun"
 }
 default_status = &"status_generic"

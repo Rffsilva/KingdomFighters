@@ -4,7 +4,7 @@ Fills its star chart's gaps (2026-10-18): CC, Displacement, Area and Range on
 Specials, CC, Displacement and Range on Supers, Range and CC on Ultimates,
 keeping its fast Cast time. Scythe and chain-sash techniques (Ranged) and
 prayers of light, fire and lightning (Holy); its body moves are the Neutral body
-Skills already in the pool. Statuses: Staggered, Rooted, Bound and Burning.
+Skills already in the pool. Statuses: Staggered, Rooted and Burning.
 Every number is **Proposed**.
 """
 
@@ -52,7 +52,7 @@ SKILLS = [
          push=(6, 4), status="staggered", motion="spin", look="slash"),
     dict(id="heavens_tether", name="Heaven's Tether", cat="special", type="holy", req=dict(prec=24, spirit=30),
          desc="Throws a lance of light far ahead; it binds the target and drags them back toward you.",
-         f=(18, 2, 24), dmg=24, hs=30, poise=1, push=(-90, 14), status="bound",
+         f=(18, 2, 24), dmg=24, hs=30, poise=1, push=(-90, 14), status="rooted",
          proj=dict(speed=640, lifetime=40, radius=12, spawn=30), motion="throw", look="holy", shape="spear"),
     dict(id="sunrise_wheel", name="Sunrise Wheel", cat="special", type="holy", req=dict(prec=24, spirit=30),
          desc="A wheel of holy fire bursts around you, throwing everyone near away and setting them Burning.",
@@ -72,8 +72,8 @@ SKILLS = [
          motion="pray", look="holy"),
     # --- Specials, tier IV (total 84) ---
     dict(id="monastery_bell", name="Great Monastery Bell", cat="special", type="holy", req=dict(prec=36, spirit=48),
-         desc="Rings a huge bell of light around you; everyone near is Bound in place and pushed back.",
-         f=(24, 6, 30), dmg=50, hs=32, poise=2, area=120, push=(40, 10), status="bound",
+         desc="Rings a huge bell of light around you; everyone near is Rooted in place and pushed back.",
+         f=(24, 6, 30), dmg=50, hs=32, poise=2, area=120, push=(40, 10), status="rooted",
          motion="pray", look="holy", shape="shockwave"),
     dict(id="skyreaver_leap", name="Skyreaver Leap", cat="special", type="ranged", req=dict(prec=48, spirit=36),
          desc="Leaps far ahead and lands in a whirl of the scythe that Staggers and flings everything around.",
@@ -86,7 +86,7 @@ SKILLS = [
          look="slash", shape="tornado"),
     dict(id="halo_chakram", name="Halo Chakram", cat="special", type="holy", req=dict(prec=36, spirit=42),
          desc="Hurls a spinning ring of light far ahead that cuts the target three times and Binds them.",
-         f=(18, 2, 22), dmg=16, hs=26, poise=1, push=(30, 6), status="bound",
+         f=(18, 2, 22), dmg=16, hs=26, poise=1, push=(30, 6), status="rooted",
          proj=dict(speed=420, lifetime=50, radius=20, spawn=28, hits=3, interval=8), motion="throw",
          look="holy", shape="orb"),
     # --- Specials, capstone (total 120): for an all-in Monk ---
@@ -103,7 +103,7 @@ SKILLS = [
          status="staggered", motion="spin", look="slash", shape="spin"),
     dict(id="heavens_gong", name="Heaven's Gong", cat="super", type="holy", req=dict(prec=12, spirit=18),
          desc="Strikes a gong of light on the spot ahead: three booming rings that Bind whoever stands in them.",
-         f=(16, 2, 28), dmg=12, hs=30, push=(30, 6), status="bound",
+         f=(16, 2, 28), dmg=12, hs=30, push=(30, 6), status="rooted",
          proj=dict(speed=0, lifetime=30, radius=70, spawn=180, hits=3, interval=10), motion="smite",
          look="holy", shape="clap"),
     dict(id="mirage_pilgrim", name="Mirage Pilgrim", cat="super", type="neutral", req=dict(prec=18, spirit=12),
@@ -124,7 +124,7 @@ SKILLS = [
          look="slash", shape="crescent"),
     dict(id="chain_of_heaven", name="Chain of Heaven", cat="super", type="holy", req=dict(prec=30, spirit=30),
          desc="Flings a chain of light across the arena that Binds the target and hauls them all the way to you.",
-         f=(16, 2, 26), dmg=30, hs=26, push=(-90, 16), status="bound",
+         f=(16, 2, 26), dmg=30, hs=26, push=(-90, 16), status="rooted",
          proj=dict(speed=700, lifetime=40, radius=16, spawn=30), motion="whip_crack", look="holy", shape="chain"),
     dict(id="crescent_moon_execution", name="Crescent Moon Execution", cat="super", type="ranged",
          req=dict(prec=36, spirit=30),
@@ -155,7 +155,7 @@ SKILLS = [
     dict(id="nine_bells_of_heaven", name="Nine Bells of Heaven", cat="ultimate", type="holy",
          req=dict(prec=42, spirit=42),
          desc="Nine bells of light toll on the ground far ahead, Binding and battering everyone in a huge circle.",
-         f=(20, 4, 24), dmg=7, hs=30, push=(20, 4), status="bound",
+         f=(20, 4, 24), dmg=7, hs=30, push=(20, 4), status="rooted",
          proj=dict(speed=0, lifetime=60, radius=110, spawn=260, hits=9, interval=6), motion="pray",
          look="holy", shape="clap"),
     dict(id="final_harvest", name="Final Harvest", cat="ultimate", type="ranged", req=dict(prec=54, spirit=54),

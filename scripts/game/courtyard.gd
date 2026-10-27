@@ -35,6 +35,10 @@ const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
 const ARENA := "res://scenes/arena.tscn"
 const DUEL_PIT := "res://scenes/duel_pit.tscn"
+const ONLINE_SCENE := "res://scenes/online.tscn"
+## The courtyard's walking speed Increase (2026-10-27: +50%). A courtyard
+## number: fights, duels and the pen keep the sim's speed.
+const WALK_SPEED_INCREASE_PERCENT := 50
 const CHARACTERS := "res://scenes/characters.tscn"
 const HALL_PLACE := "Gate hall"
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
@@ -64,6 +68,8 @@ var painter: CourtyardPainter
 ## The spot the character stands at (see CourtyardLayout.spots), or {}.
 var spot := {}
 var in_pen := false
+## The Training pen page's settings (null where the courtyard has no such page).
+var pen_options: PenOptions = PenOptions.new()
 var message := ""
 var message_ticks := 0
 ## What the top left calls the place.
@@ -168,6 +174,8 @@ func _ready() -> void:
 	menu.info_provider = func(): return CharacterInfo.text(sim, sim.fighters[0])
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_leave)
+	menu.pen = pen_options
+	menu.pen_changed.connect(_on_pen_changed)
 	add_child(menu)
 	var at := arrive_at
 	arrive_at = &""
@@ -177,7 +185,7 @@ func _ready() -> void:
 ## Builds the courtyard's sim: the character at the spawn point (or by the
 ## chest, `at` = &"armory") and the training dummy in the pen.
 func start(at := &"") -> void:
-	sim = make_sim(character, at)
+	sim = make_sim(character, at, pen_options)
 	view.sim = sim
 	view.bounds = LAYOUT.bounds
 	view.center_on(sim.fighters[0].pos)
@@ -194,8 +202,19 @@ func start(at := &"") -> void:
 static func arena_config() -> SimConfig:
 	var config: SimConfig = CONFIG.duplicate()
 	config.walls = LAYOUT.walls()
+	# Walking is faster here than in a fight; the pen and the duels keep fight speed.
+	config.walk_speed_increase_percent = WALK_SPEED_INCREASE_PERCENT
+	config.walk_speed_exempt = [LAYOUT.pen] as Array[Rect2i]
 	config.arena_half_width = LAYOUT.half_width()
 	config.arena_half_height = LAYOUT.half_height()
+	return config
+
+
+## The rules of a duel on the dueling ground: the courtyard's walls at fight speed.
+static func duel_config() -> SimConfig:
+	var config := arena_config()
+	config.walk_speed_increase_percent = 0
+	config.walk_speed_exempt = [] as Array[Rect2i]
 	return config
 
 
@@ -224,15 +243,22 @@ static func start_point(at := &"") -> Vector2i:
 
 
 ## The courtyard's sim for `c`: the arena's rules with the courtyard's walls.
-static func make_sim(c: CharacterSheet, at := &"") -> CombatSim:
+## `pen` sets the dummy and the limit-test options (the menu's Training pen),
+## `from` (pixels) puts the character there instead.
+static func make_sim(c: CharacterSheet, at := &"", pen: PenOptions = null, from := Vector2i.ZERO) -> CombatSim:
 	var sim := CombatSim.new(arena_config(), randi())
 	var player := c.to_preset(CATALOG.presets, BASE)
-	var start := start_point(at)
-	sim.add_fighter(player, start, 2)
-	var dummy: FighterStats = DUMMY.duplicate()
-	# Standing still: the pen is for trying the character's own moves.
-	dummy.ai_attack_interval = 0
+	sim.add_fighter(player, from if from != Vector2i.ZERO else start_point(at), 2)
+	var dummy: FighterStats
+	if pen:
+		dummy = pen.make_dummy()
+	else:
+		dummy = DUMMY.duplicate()
+		# Standing still: the pen is for trying the character's own moves.
+		dummy.ai_attack_interval = 0
 	sim.add_fighter(dummy, LAYOUT.dummy_spot, 3)
+	if pen:
+		pen.apply(sim)
 	return sim
 
 
@@ -313,6 +339,11 @@ func arena_blocked() -> String:
 	return ""
 
 
+## Why the Duel Pit can't be entered now, or "". Open always in Kingdom mode.
+func duel_pit_blocked() -> String:
+	return ""
+
+
 ## Why the descent can't start now, or "". Alone, never.
 func descent_blocked() -> String:
 	return ""
@@ -351,6 +382,9 @@ func use_spot(id: StringName) -> void:
 			else:
 				get_tree().paused = false
 				get_tree().change_scene_to_file(DUEL_PIT)
+		&"online":
+			get_tree().paused = false
+			get_tree().change_scene_to_file(ONLINE_SCENE)
 		&"dungeon":
 			teleport(LAYOUT.hall_arrival, &"hall")
 		&"hall_stairs":
@@ -358,9 +392,9 @@ func use_spot(id: StringName) -> void:
 		&"gatekeeper":
 			_open_gate()
 		&"duel0", &"duel1":
-			_say("Duels are fought online: pick Online in the main menu.")
+			_say("Duels are fought online: go through the Online door.")
 		&"stands":
-			_say("The stands are for watching duels: pick Online in the main menu.")
+			_say("The stands are for watching duels: go through the Online door.")
 		&"armory":
 			# The courtyard (and the touch controls) wait while the chest is open.
 			get_tree().paused = true
@@ -601,6 +635,16 @@ func _on_menu_closed() -> void:
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
+## A Training pen setting changed: the pen starts again with it (the character
+## stays where it stands, with full Health).
+func _on_pen_changed() -> void:
+	view.show_hitboxes = pen_options.show_hitboxes
+	sim = make_sim(character, &"", pen_options, feet())
+	view.sim = sim
+	touch.sim = sim
+	view.clear_popups()
+
+
 func _leave() -> void:
 	get_tree().change_scene_to_file(KINGDOM)
 
@@ -677,6 +721,8 @@ func _spot_text(id: StringName) -> String:
 			return "Enter the Arena"
 		&"duel_pit":
 			return "Enter the Duel Pit"
+		&"online":
+			return "Go online"
 		&"dungeon":
 			return "Go down to the gate hall"
 		&"hall_stairs":

@@ -49,7 +49,6 @@ var _email := ""
 ## The name typed on the register page, kept when the page comes back with an error.
 var _name := ""
 var _members: Array = []
-var _confirm_delete := false
 var _name_edit: LineEdit
 ## The Kingdom invite code just made, and the access link just made.
 var _invite_code := ""
@@ -666,7 +665,7 @@ func _access_page(links: Array, accounts: Array) -> void:
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text)
 		var take := _button("Take back", func(): _revoke_access(open), row)
-		take.custom_minimum_size = Vector2(120, 36)
+		take.custom_minimum_size = Vector2(120, 44)
 	_heading("Accounts (%d)" % accounts.size())
 	for a in accounts:
 		var entry: Dictionary = a
@@ -678,10 +677,10 @@ func _access_page(links: Array, accounts: Array) -> void:
 		row.add_child(text)
 		if entry.disabled:
 			var back := _button("Enable", func(): _enable(entry), row)
-			back.custom_minimum_size = Vector2(100, 36)
+			back.custom_minimum_size = Vector2(100, 44)
 		elif not entry.owner:
 			var off := _button("Disable", func(): _disable(entry), row)
-			off.custom_minimum_size = Vector2(100, 36)
+			off.custom_minimum_size = Vector2(100, 44)
 			var sure: bool = _handing_to == int(entry.id)
 			var give := _button("Press again to hand over" if sure else "Make owner", func(): _hand_over(entry), row)
 			give.custom_minimum_size = Vector2(sure and 240 or 130, 36)
@@ -737,7 +736,6 @@ func _hand_over(entry: Dictionary) -> void:
 
 func _show_kingdom(entry: Dictionary) -> void:
 	kingdom = entry
-	_confirm_delete = false
 	_invite_code = ""
 	_busy("Loading %s..." % entry.name)
 	_load_members()
@@ -778,10 +776,10 @@ func _kingdom_page() -> void:
 		if _is_admin() and not member.owner and int(member.id) != me:
 			if kingdom.owner:
 				var promote := _button("Demote" if member.role == "admin" else "Make admin", func(): _set_role(member), row)
-				promote.custom_minimum_size = Vector2(110, 36)
+				promote.custom_minimum_size = Vector2(110, 44)
 			if kingdom.owner or member.role == "player":
 				var kick := _button("Kick", func(): _kick(member), row)
-				kick.custom_minimum_size = Vector2(70, 36)
+				kick.custom_minimum_size = Vector2(70, 44)
 	_button("Enter the Kingdom", func(): enter_requested.emit(kingdom))
 	if _is_admin():
 		_heading("Invite someone")
@@ -791,7 +789,11 @@ func _kingdom_page() -> void:
 			_button("Copy the link instead", func(): DisplayServer.clipboard_set(AccountSession.link("join", _invite_code)))
 	_heading("Leave or close")
 	if kingdom.owner:
-		_button("Delete the Kingdom (press twice)" if not _confirm_delete else "Press again to delete it for good", _delete)
+		var gone := HoldButton.new()
+		gone.text = "Hold to delete the Kingdom"
+		gone.custom_minimum_size = Vector2(320, 44)
+		gone.held.connect(_delete)
+		_column.add_child(gone)
 	else:
 		_button("Leave the Kingdom", _leave)
 	_button("Back", _show_list)
@@ -823,10 +825,6 @@ func _set_role(member: Dictionary) -> void:
 
 
 func _delete() -> void:
-	if not _confirm_delete:
-		_confirm_delete = true
-		_kingdom_page()
-		return
 	var name_text := str(kingdom.name)
 	_request({"op": "delete_kingdom", "kingdom": kingdom.code}, func(a: Dictionary):
 		notice = ("%s is gone." % name_text) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/sand_toss_projectile.tres" id="2_ref"]
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="3_ref"]
-[ext_resource type="Resource" path="res://data/statuses/dazed.tres" id="4_ref"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="4_ref"]
 
 [sub_resource type="Resource" id="Sub_1"]
 script = ExtResource("3_ref")
@@ -14,7 +14,7 @@ precision = 60
 script = ExtResource("1_script")
 id = &"sand_toss"
 display_name = "Sand Toss"
-description = "Kicks a spray of arena sand into the enemy's eyes, leaving them Dazed."
+description = "Kicks a spray of arena sand into the enemy's eyes, leaving them Staggered."
 kind = 0
 startup = 8
 active = 2

@@ -951,9 +951,8 @@ buff_types = {
 &"the_long_night": &"ice"
 }
 status_types = {
-&"chilled": &"ice", &"rooted": &"nature", &"burning": &"fire", &"poisoned": &"nature",
-&"bleeding": &"rage", &"staggered": &"blunt", &"bound": &"holy",
-&"winded": &"blunt", &"dazed": &"holy"
+&"slowed": &"ice", &"rooted": &"nature", &"burning": &"fire", &"poisoned": &"nature",
+&"bleeding": &"rage", &"staggered": &"blunt"
 }
 defense_shapes = {
 &"kestrel_knives_parry": &"flash", &"ironleaf_shuriken_parry": &"flash", &"moonring_chakram_parry": &"flash",

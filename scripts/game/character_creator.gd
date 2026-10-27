@@ -162,7 +162,7 @@ func _build() -> void:
 	for i in steps.size():
 		var tab := Button.new()
 		tab.toggle_mode = true
-		tab.custom_minimum_size = Vector2(0, 40)
+		tab.custom_minimum_size = Vector2(0, 44)
 		var index := i
 		tab.pressed.connect(func(): go_to(steps[index]))
 		header.add_child(tab)

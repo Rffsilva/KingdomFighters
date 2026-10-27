@@ -8,6 +8,8 @@ extends CanvasLayer
 
 signal closed
 signal leave_pressed
+## A Training pen setting changed (the pen starts again with it).
+signal pen_changed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
@@ -17,12 +19,16 @@ var pauses := true
 var leave_text := "Back to Kingdom"
 ## Returns the Character page's text when the menu opens (empty hides the button).
 var info_provider := Callable()
+## The Training pen page's settings; null hides the page's button.
+var pen: PenOptions
 
 var _panel: Control
 var _main: Control
 var _controls: SettingsPage
 var _controls_box: Control
 var _info_box: Control
+var _pen_box: Control
+var _pen_button: Button
 var _info_label: Label
 var _resume: Button
 var _info_button: Button
@@ -48,11 +54,13 @@ func is_open() -> bool:
 
 func open() -> void:
 	_info_button.visible = info_provider.is_valid()
+	_pen_button.visible = pen != null
 	_panel.visible = true
 	if pauses:
 		get_tree().paused = true
 	_show_controls(false)
 	_show_info(false)
+	_show_pen(false)
 
 
 func close() -> void:
@@ -115,6 +123,7 @@ func _build() -> void:
 	column.add_child(_main)
 	_resume = _button(_main, "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close)
 	_info_button = _button(_main, "Character", func(): _show_info(true))
+	_pen_button = _button(_main, "Training pen", func(): _show_pen(true))
 	_button(_main, "Settings", func(): _show_controls(true))
 	_button(_main, leave_text, func():
 		close()
@@ -130,6 +139,12 @@ func _build() -> void:
 	_controls.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_controls_box.add_child(_controls)
 	_button(_controls_box, "Back", func(): _show_controls(false))
+
+	_pen_box = VBoxContainer.new()
+	_pen_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_pen_box.add_theme_constant_override("separation", 8)
+	column.add_child(_pen_box)
+	_build_pen(_pen_box)
 
 	_info_box = VBoxContainer.new()
 	_info_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -154,6 +169,7 @@ func _button(parent: Control, text: String, on_press: Callable) -> Button:
 ## Shows the settings page (a bigger panel) or the main buttons.
 func _show_controls(show: bool) -> void:
 	_main.visible = not show
+	_pen_box.visible = false
 	_info_box.visible = false
 	_controls_box.visible = show
 	_title.text = "Settings" if show else "Menu"
@@ -168,6 +184,7 @@ func _show_controls(show: bool) -> void:
 ## Shows the Character page: the weapon sets and defenses of the fighter.
 func _show_info(show: bool) -> void:
 	_main.visible = not show
+	_pen_box.visible = false
 	_controls_box.visible = false
 	_info_box.visible = show
 	_title.text = "Character" if show else "Menu"
@@ -177,3 +194,76 @@ func _show_info(show: bool) -> void:
 	else:
 		_resume.grab_focus()
 
+
+
+# --- The Training pen page ---
+
+## Rows "name  [<] value [>]" for the dummy and the character's limit tests.
+func _build_pen(box: Control) -> void:
+	var words := Label.new()
+	words.text = "Limit test the character in the pen: the dummy's behavior, race, unit type and level, endless Stamina and Mana, the Super gauge and the hitboxes. A change starts the pen again."
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(words)
+	_pen_row(box, "Dummy", func(step): pen.behavior = PenOptions.cycle(pen.behavior, step, PenOptions.BEHAVIOR_NAMES.size()),
+		func(): return PenOptions.BEHAVIOR_NAMES[pen.behavior])
+	_pen_row(box, "Race", func(step): pen.race = PenOptions.cycle(pen.race, step, PenOptions.TrainingRoom.RACES.size()),
+		func(): return pen.race_name())
+	_pen_row(box, "Unit type", func(step): pen.unit = PenOptions.cycle(pen.unit, step, PenOptions.UNIT_COUNT),
+		func(): return pen.unit_name())
+	_pen_row(box, "Level", func(step): pen.level = clampi(pen.level + step, 1, StatRules.new().max_level),
+		func(): return "Level %d" % pen.level)
+	_pen_row(box, "Stamina", func(_step): pen.infinite_stamina = not pen.infinite_stamina,
+		func(): return "Infinite" if pen.infinite_stamina else "Normal")
+	_pen_row(box, "Mana", func(_step): pen.infinite_mana = not pen.infinite_mana,
+		func(): return "Infinite" if pen.infinite_mana else "Normal")
+	_pen_row(box, "Super gauge", func(step): pen.super_mode = PenOptions.cycle(pen.super_mode, step, PenOptions.SUPER_MODE_NAMES.size()),
+		func(): return PenOptions.SUPER_MODE_NAMES[pen.super_mode])
+	_pen_row(box, "Hitboxes", func(_step): pen.show_hitboxes = not pen.show_hitboxes,
+		func(): return "Shown" if pen.show_hitboxes else "Hidden")
+	_button(box, "Reset the pen", func(): pen_changed.emit())
+	_button(box, "Back", func(): _show_pen(false))
+
+
+func _pen_row(box: Control, name_: String, on_step: Callable, text: Callable) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	box.add_child(row)
+	var name_label := Label.new()
+	name_label.text = name_
+	name_label.custom_minimum_size = Vector2(150, 0)
+	row.add_child(name_label)
+	var value := Label.new()
+	value.custom_minimum_size = Vector2(380, 0)
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var change := func(step: int):
+		on_step.call(step)
+		value.text = text.call()
+		pen_changed.emit()
+	for side in [-1, 1]:
+		var b := Button.new()
+		b.text = "<" if side < 0 else ">"
+		b.custom_minimum_size = Vector2(56, 44)
+		b.pressed.connect(change.bind(side))
+		row.add_child(b)
+		if side < 0:
+			row.add_child(value)
+	value.text = text.call() if pen else ""
+	value.set_meta("text", text)
+
+
+func _show_pen(show: bool) -> void:
+	_main.visible = not show
+	_controls_box.visible = false
+	_info_box.visible = false
+	_pen_box.visible = show
+	_title.text = "Training pen" if show else "Menu"
+	if show:
+		# Refresh the values (the options persist while the courtyard stays open).
+		for row in _pen_box.get_children():
+			if row is HBoxContainer and pen:
+				var value: Label = row.get_child(2)
+				if value.has_meta("text"):
+					value.text = value.get_meta("text").call()
+		_pen_box.get_child(1).get_child(1).grab_focus()
+	else:
+		_resume.grab_focus()

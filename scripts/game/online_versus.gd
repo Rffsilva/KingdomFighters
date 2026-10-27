@@ -190,7 +190,7 @@ func _build_ui() -> void:
 		var p: FighterStats = _local_fighter(i)
 		var b := Button.new()
 		b.text = "%s  (level %d)" % [p.display_name, p.level]
-		b.custom_minimum_size = Vector2(240, 36)
+		b.custom_minimum_size = Vector2(240, 44)
 		b.pressed.connect(func(): _pick(i))
 		grid.add_child(b)
 		_pick_buttons.append(b)

@@ -426,13 +426,14 @@ func _draw_keep(canvas: CanvasItem) -> void:
 		_stone_rect(canvas, m, style.keep_stone, int(x0 / 30.0))
 		x0 += MERLON_WIDTH * 2.0
 	for x in [-1100.0, -900.0, -700.0, -500.0, -280.0, 0.0, 280.0]:
-		if absf(x - layout.arena_door_x) > 80 and absf(x - layout.dungeon_door_x) > 80 and absf(x - layout.duel_pit_door_x) > 80:
+		if absf(x - layout.arena_door_x) > 80 and absf(x - layout.dungeon_door_x) > 80 and absf(x - layout.duel_pit_door_x) > 80 and absf(x - layout.online_door_x) > 80:
 			_draw_banner(canvas, Vector2(at(Vector2(x, wall.end.y)).x, top + 14))
 	_draw_banner(canvas, Vector2(at(Vector2(-150, wall.end.y)).x, top + 14))
 	_draw_banner(canvas, Vector2(at(Vector2(150, wall.end.y)).x, top + 14))
 	_draw_door(canvas, layout.arena_door_x, "ARENA", false, &"arena")
 	_draw_door(canvas, layout.duel_pit_door_x, "DUEL PIT", false, &"duel_pit")
 	_draw_door(canvas, layout.dungeon_door_x, "DUNGEON", true, &"dungeon")
+	_draw_door(canvas, layout.online_door_x, "ONLINE", false, &"online")
 	for side in [left, right - TOWER_WIDTH]:
 		var tower := Rect2(side, foot_y - TOWER_HEIGHT, TOWER_WIDTH, TOWER_HEIGHT)
 		_stone_rect(canvas, tower, style.keep_dark, int(side))

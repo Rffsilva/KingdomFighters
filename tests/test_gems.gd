@@ -533,12 +533,15 @@ func _test_gemsmith_menu() -> void:
 	smith.selected = mine
 	smith._refresh(false)
 	var warned := false
-	smith._press_confirm("salvage")
+	var hold: HoldButton
 	for child in smith._detail.get_children():
-		if child is Button and child.text.contains("item of great value"):
+		if child is HoldButton and child.text.contains("Destroys a +10"):
 			warned = true
-	_check(warned, "Salvage at +10 warns that the item is of great value")
-	smith._press_confirm("salvage")
+			hold = child
+	_check(warned, "Salvage at +10 warns that it destroys the piece")
+	hold.step(HoldButton.HOLD_SECONDS * 0.5)
+	_check(mine in smith.sheet.owned, "half a hold does not Salvage")
+	hold.step(HoldButton.HOLD_SECONDS)
 	_check(mine not in smith.sheet.owned and smith.account.gem_count(code) >= 1, "Salvage breaks it and returns the gem")
 	# Combine, and store a piece back.
 	smith.account.add_gem(code - TABLE.size_of(code), 3)

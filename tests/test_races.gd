@@ -973,14 +973,14 @@ func _test_demon_searing_touch() -> void:
 	var hit := func(race: RaceData, with_status: bool) -> BuffData:
 		var sim := _sim(race, null, 0)
 		if with_status:
-			sim.apply_status(sim.fighters[1], load("res://data/statuses/chilled.tres"))
+			sim.apply_status(sim.fighters[1], load("res://data/statuses/slowed.tres"))
 		_run(sim, 60, {0: [_input("light")]})
 		return sim.fighters[1].status_effect if sim.fighters[1].status_ticks > 0 else null
 	var burning := hit.call(DEMON, false) as BuffData
 	_check(burning != null and burning.id == &"burning", "a demon's hit sets the target burning")
 	_check(hit.call(HUMAN, false) == null, "a human's hit sets nothing")
-	var chilled := hit.call(DEMON, true) as BuffData
-	_check(chilled != null and chilled.id == &"chilled", "it doesn't replace a status that is running")
+	var slowed := hit.call(DEMON, true) as BuffData
+	_check(slowed != null and slowed.id == &"slowed", "it doesn't replace a status that is running")
 
 
 ## Dragon Scales: a dragonkin keeps 90% of the damage it takes.

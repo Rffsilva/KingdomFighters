@@ -42,6 +42,8 @@ var _frames := 0
 
 func _initialize() -> void:
 	var user := OS.get_cmdline_user_args()
+	if OS.has_environment("KF_SCALE"):
+		get_root().content_scale_factor = float(OS.get_environment("KF_SCALE"))
 	_mode = user[0] if user.size() > 0 else "chest"
 	_out = user[1] if user.size() > 1 else "shot.png"
 	for a in user.slice(2):
