@@ -54,6 +54,17 @@ const STAT_NAMES: Array[String] = ["Health", "Mana", "Endurance", "Spirit", "Dam
 @export var revive_ticks := 0
 ## The Health, in percent of its maximum, it gets up with.
 @export var revive_health_percent := 50
+## Bloodrage (orcs): the percent of damage the race deals while its Health is
+## under `rage_below_health_percent` of its maximum. 100: no rage.
+@export var rage_damage_percent := 100
+@export var rage_below_health_percent := 50
+## Regeneration (trolls): Health regained every second, in percent of the maximum.
+@export var regen_percent_per_second := 0
+## Searing Touch (demons): a status every hit of the race puts on its target when the
+## attack has no status of its own, and the target has none running.
+@export var touch_status: BuffData
+## Dragon Scales: the percent of the damage taken (after armor) the race keeps. 100: all.
+@export var damage_taken_percent := 100
 
 
 ## The soldier weapons of unit type `unit_id`, in order.

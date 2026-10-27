@@ -7,7 +7,9 @@ extends RefCounted
 
 ## The dungeons the Gatekeeper offers.
 const THEMES: Array[DungeonTheme] = [preload("res://data/dungeons/themes/crypt.tres"),
-	preload("res://data/dungeons/themes/graveyard.tres")]
+	preload("res://data/dungeons/themes/graveyard.tres"),
+	preload("res://data/dungeons/themes/warcamp.tres"), preload("res://data/dungeons/themes/troll_caverns.tres"),
+	preload("res://data/dungeons/themes/ember_forge.tres"), preload("res://data/dungeons/themes/dragons_roost.tres")]
 ## A dungeon takes at most this many players.
 const MAX_PARTY := DungeonGenerator.MAX_PLAYERS
 

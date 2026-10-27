@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RaceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/troll_club/troll_club.tres" id="2_troll_club"]
+[ext_resource type="Resource" path="res://data/weapons/troll_maul/troll_maul.tres" id="3_troll_maul"]
+[ext_resource type="Resource" path="res://data/weapons/troll_treetrunk/troll_treetrunk.tres" id="4_troll_treetrunk"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="9_weapon_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"troll"
+display_name = "Troll"
+description = "Huge and hard to kill: far more Health, Size and Carry Weight than a human, but slow, with little Mana or Spirit. Their wounds close on their own."
+health_percent = 140
+mana_percent = 50
+endurance_percent = 100
+spirit_percent = 60
+damage_percent = 100
+speed_percent = 80
+size_percent = 140
+carry_weight_percent = 150
+passive_name = "Regeneration"
+passive_text = "A troll regains 1% of its Health every second."
+regen_percent_per_second = 1
+soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_troll_club"), ExtResource("3_troll_maul"), ExtResource("4_troll_treetrunk")])

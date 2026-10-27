@@ -64,6 +64,13 @@ The second enemy race after the goblins (chosen by the user 2026-10-25). Brittle
 
 ![Humans, goblins and skeletons, Grunt, Champion and Elite, in their soldier gear](../screenshots/races/lineup_skeletons.png)
 
+## Orcs, Trolls, Demons and Dragonkin (built 2026-10-27, numbers Proposed)
+The four races of the dungeons from level 11 to 30, each with a passive built from small generic race fields (`RaceData.rage_damage_percent` / `rage_below_health_percent`, `regen_percent_per_second`, `touch_status`, `damage_taken_percent`), kept in budget by `RaceBudget`; weapons in `data/weapons/` (`orc_*`, `troll_*`, `demon_*`, `drake_*`), heads in `tools/lowpoly/race_heads.py`, written by `tools/gen_new_races.py`.
+- **Orc**, passive **Bloodrage**: under half Health, deals 25% more damage.
+- **Troll**, passive **Regeneration**: regains 1% of its Health every second.
+- **Demon**, passive **Searing Touch**: its hits set the target on fire (unless the attack has a status or the target already has one).
+- **Dragonkin**, passive **Dragon Scales**: takes 10% less damage from every hit.
+
 ## Unit types
 
 Each race can have 4 categories of units (`UnitData`, `data/units/`). A unit's modifiers are **inside the race** and **stack** with it: an Elite human is 130% of a human's size, an Elite goblin 130% of a goblin's.

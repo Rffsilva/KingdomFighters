@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DungeonLevel" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/dungeon_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+level = 2
+name = "Ember Forge II: the Slag Works"
+rank_weights = {&"grunt": 70, &"champion": 30}
+end_rank = &"elite"
+end_escorts = 3
+mini_boss_rank = &"champion"
+mini_bosses = 1
+boss_room = false

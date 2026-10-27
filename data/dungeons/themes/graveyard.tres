@@ -14,6 +14,6 @@ name = "Graveyard"
 race = &"skeleton"
 bosses = Array[StringName]([&"skeleton_bone_king", &"skeleton_lich", &"skeleton_grave_knight"])
 levels = Array[ExtResource("2_level")]([ExtResource("3_l1"), ExtResource("4_l2"), ExtResource("5_l3"), ExtResource("6_l4")])
-recommended_levels = Vector2i(10, 20)
+recommended_levels = Vector2i(6, 10)
 gatekeeper_lines = Array[String](["Skeleton grunts, and a Champion at the end. Step softly.", "Bones get up again. Break them for good. An Elite keeps the end.", "Every soldier the dead have, and a Fighter at the end.", "All of that, and a boss room past the chest. The king is patient."])
 room_kind_weights = {&"combat": 50, &"ambush": 25, &"trap": 15, &"rest": 10}

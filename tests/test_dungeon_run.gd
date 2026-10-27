@@ -417,7 +417,7 @@ func _test_floors() -> void:
 	gate.pick_theme(1)
 	_check(gate.floor_number() == 1 and gate.theme_index == 0, "locked floors and dungeons can't be picked")
 	_check(gate._level_buttons[1].disabled and gate._theme_buttons[1].disabled, "...and are shown shut")
-	_check(gate._detail.text.contains("Recommended level 1 to 10"), "the Gatekeeper shows the recommended levels")
+	_check(gate._detail.text.contains("Recommended level 1 to 5"), "the Gatekeeper shows the recommended levels")
 	fresh.record_clear(crypt.id, 3)
 	gate.open(party)
 	gate.pick_theme(1)

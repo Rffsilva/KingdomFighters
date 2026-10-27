@@ -44,7 +44,7 @@ const TIERS := ["l", "m", "h", "h", "h"]
 @export var status_sounds := {}
 ## The races with a voice (pain_<race> and death_<race> in the bank). A race
 ## not listed cries like a human; the tests fail until each race has its own.
-@export var voiced_races: Array[StringName] = [&"human", &"goblin", &"skeleton"]
+@export var voiced_races: Array[StringName] = [&"human", &"goblin", &"skeleton", &"orc", &"troll", &"demon", &"dragonkin"]
 ## Sounds that need no data: a status with none here plays this.
 @export var default_status := &"status_generic"
 

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RaceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/orc_hatchet/orc_hatchet.tres" id="2_orc_hatchet"]
+[ext_resource type="Resource" path="res://data/weapons/orc_waraxe/orc_waraxe.tres" id="3_orc_waraxe"]
+[ext_resource type="Resource" path="res://data/weapons/orc_greataxe/orc_greataxe.tres" id="4_orc_greataxe"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="9_weapon_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"orc"
+display_name = "Orc"
+description = "Big, tough and hot-blooded: more Health, Endurance and Carry Weight than a human, and a heavier build, but slower, with little Mana or Spirit. Hurt badly, they fight harder."
+health_percent = 115
+mana_percent = 60
+endurance_percent = 110
+spirit_percent = 70
+damage_percent = 105
+speed_percent = 90
+size_percent = 110
+carry_weight_percent = 130
+passive_name = "Bloodrage"
+passive_text = "Under half Health, an orc deals 25% more damage."
+rage_damage_percent = 125
+rage_below_health_percent = 50
+soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_orc_hatchet"), ExtResource("3_orc_waraxe"), ExtResource("4_orc_greataxe")])

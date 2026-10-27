@@ -571,7 +571,7 @@ def jingle(kind):
 
 # --- Voices: the cry of a fighter hurt by a heavy hit, and its death cry ---
 
-RACES = ["human", "goblin", "skeleton"]
+RACES = ["human", "goblin", "skeleton", "orc", "troll", "demon", "dragonkin"]
 
 
 def voice(race, kind):
@@ -581,6 +581,8 @@ def voice(race, kind):
     hollow moan. A bigger body (a Champion, an Elite) plays it lower."""
     if race == "skeleton":
         return _skeleton_voice(kind)
+    if race in ("orc", "troll", "demon", "dragonkin"):
+        return _beast_voice(race, kind)
     if race == "human" and kind == "pain":
         d = 0.26
         cry = pulse(glide(note("A4"), note("E4"), d, 0.6), 0.25) * adsr(d, 0.01, 0.06, 0.7, 0.1)
@@ -604,6 +606,38 @@ def voice(race, kind):
     out = s.finish(out, 0.95)
     if kind == "death":
         # The cry comes just after the blow, so the impact doesn't cover it.
+        out = seq(s.silence(0.14), out)
+    return out
+
+
+def _beast_voice(race, kind):
+    """The big races' cries: orcs bark low and rough, trolls rumble, demons growl with a
+    rasping double voice, dragonkin hiss and roar."""
+    pain = kind == "pain"
+    if race == "orc":
+        d = 0.3 if pain else 0.75
+        a, b = ("A3", "E3") if pain else ("E4", "A2")
+        roar = s.bitcrush(pulse(s.vibrato(glide(note(a), note(b), d, 0.6), 14, 0.8), 0.3), 5) * adsr(d, 0.01, 0.08, 0.7, 0.2)
+        out = mix(roar * 0.8, burst(0.12 if pain else 0.3, 5000, 1400, 0.08) * 0.6)
+    elif race == "troll":
+        d = 0.4 if pain else 1.0
+        a, b = ("D3", "A2") if pain else ("A3", "D2")
+        rumble = s.vibrato(glide(note(a), note(b), d, 0.7), 7, 0.5)
+        out = mix(triangle(rumble) * adsr(d, 0.03, 0.1, 0.8, 0.3) * 0.8, pulse(rumble * 0.5, 0.5) * adsr(d, 0.03, 0.1, 0.7, 0.3) * 0.5,
+                  s.lowpass(burst(0.3, 3000, 600, 0.12), 1800) * 0.7)
+    elif race == "demon":
+        d = 0.28 if pain else 0.85
+        a, b = ("B3", "F3") if pain else ("F4", "B2")
+        growl = s.vibrato(glide(note(a), note(b), d, 0.6), 30, 1.2)
+        out = mix(s.bitcrush(pulse(growl, 0.125), 4) * adsr(d, 0.01, 0.1, 0.7, 0.25) * 0.6,
+                  pulse(growl * 1.5, 0.25) * adsr(d, 0.01, 0.1, 0.5, 0.25) * 0.3, burst(0.15, 8000, 2000, 0.06) * 0.5)
+    else:
+        d = 0.3 if pain else 0.9
+        hiss = s.bandpass(s.white(d), 2500, 7000) * adsr(d, 0.02, 0.1, 0.6, 0.3) * (0.5 if pain else 0.6)
+        low = pulse(glide(note("G3"), note("C2"), d, 0.6), 0.5) * adsr(d, 0.02, 0.15, 0.7, 0.3)
+        out = mix(hiss, low * 0.6, s.lowpass(burst(0.2, 4000, 1500, 0.1), 2500) * 0.5)
+    out = s.finish(out, 0.95)
+    if kind == "death":
         out = seq(s.silence(0.14), out)
     return out
 

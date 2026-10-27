@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DungeonTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/dungeon_theme.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/dungeon_level.gd" id="2_level"]
+[ext_resource type="Resource" path="res://data/dungeons/themes/dragons_roost/level_1.tres" id="3_l1"]
+[ext_resource type="Resource" path="res://data/dungeons/themes/dragons_roost/level_2.tres" id="4_l2"]
+[ext_resource type="Resource" path="res://data/dungeons/themes/dragons_roost/level_3.tres" id="5_l3"]
+[ext_resource type="Resource" path="res://data/dungeons/themes/dragons_roost/level_4.tres" id="6_l4"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dragons_roost"
+name = "Dragon's Roost"
+race = &"dragonkin"
+bosses = Array[StringName]([&"dragonkin_wyrm"])
+levels = Array[ExtResource("2_level")]([ExtResource("3_l1"), ExtResource("4_l2"), ExtResource("5_l3"), ExtResource("6_l4")])
+recommended_levels = Vector2i(26, 30)
+gatekeeper_lines = Array[String](["Dragonkin grunts, and a Champion at the end. Their scales turn a tenth of every blow.", "Champions now, and an Elite at the end. Strike hard, strike twice.", "Every dragonkin of the roost, and a Fighter at the end.", "All of that, and the Elder Wyrm's roost past the chest. Bring everything you have."])
+room_kind_weights = {&"combat": 50, &"ambush": 20, &"trap": 20, &"rest": 10}

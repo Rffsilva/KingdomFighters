@@ -252,6 +252,31 @@ func usable_dodge() -> ActionData:
 	return dodge if unit == null or unit.can_dodge else null
 
 
+## The percent of the damage the race deals while under its rage's Health (see
+## RaceData.rage_damage_percent), and the Health it starts under (percent of the maximum).
+func rage_damage_percent() -> int:
+	return race.rage_damage_percent if race else 100
+
+
+func rage_below_health_percent() -> int:
+	return race.rage_below_health_percent if race else 0
+
+
+## Health regained per second, in percent of the maximum (a race's passive).
+func race_regen_percent() -> int:
+	return race.regen_percent_per_second if race else 0
+
+
+## The status the race's hits add (RaceData.touch_status), or null.
+func touch_status() -> BuffData:
+	return race.touch_status if race else null
+
+
+## The percent of the damage taken that the race keeps (RaceData.damage_taken_percent).
+func damage_taken_percent() -> int:
+	return race.damage_taken_percent if race else 100
+
+
 ## The dodge's distance, in percent (a race's passive can lengthen it).
 func dodge_distance_percent() -> int:
 	return race.dodge_distance_percent if race else 100

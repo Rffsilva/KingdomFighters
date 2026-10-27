@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RaceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/drake_fang/drake_fang.tres" id="2_drake_fang"]
+[ext_resource type="Resource" path="res://data/weapons/drake_saber/drake_saber.tres" id="3_drake_saber"]
+[ext_resource type="Resource" path="res://data/weapons/drake_wyrmspear/drake_wyrmspear.tres" id="4_drake_wyrmspear"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="9_weapon_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dragonkin"
+display_name = "Dragonkin"
+description = "Scaled and heavy: more Health, Damage and Size than a human, but slow, with little Mana or Endurance. Their scales turn a tenth of every hit."
+health_percent = 130
+mana_percent = 60
+endurance_percent = 80
+spirit_percent = 100
+damage_percent = 118
+speed_percent = 80
+size_percent = 125
+carry_weight_percent = 100
+passive_name = "Dragon Scales"
+passive_text = "A dragonkin takes 10% less damage from every hit."
+damage_taken_percent = 90
+soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_drake_fang"), ExtResource("3_drake_saber"), ExtResource("4_drake_wyrmspear")])
