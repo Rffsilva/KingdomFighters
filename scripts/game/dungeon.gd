@@ -343,7 +343,7 @@ func _break_chest() -> void:
 	if not runner.open_chest(me, _leaving):
 		return
 	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
-		run.seed_value, me, runner.boss_room_cleared())
+		run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats())
 	chest_result = account.receive(chest_loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	roster.save()
@@ -366,7 +366,7 @@ func _on_server_said(text: String) -> void:
 		runner.chest_opened[me] = true
 		runner.chest_xp[me] = int(answer.xp)
 	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
-		run.seed_value, me, bool(answer.boss))
+		run.seed_value, me, bool(answer.boss), character.fighter_stats())
 	var sold: Array[LootItem] = []
 	for k in answer.sold:
 		if int(k) < chest_loot.gear.size():

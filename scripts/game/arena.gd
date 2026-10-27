@@ -350,7 +350,7 @@ func cash_out() -> void:
 	waves.cash_out()
 	var rounds := waves.rounds_cleared
 	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, waves.chest_level(rounds), waves.mode,
-		character.archetype, _run_seed + rounds, 0, rounds >= ARENA_CONFIG.rounds_per_cycle)
+		character.archetype, _run_seed + rounds, 0, rounds >= ARENA_CONFIG.rounds_per_cycle, character.fighter_stats())
 	var result := account.receive(loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	chests_opened += 1

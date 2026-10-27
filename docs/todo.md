@@ -112,6 +112,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] **Tune the chest numbers**: the tier, rarity and jewel odds per dungeon level, the Chaos jewel pace (about 5 runs a jewel at level 3, 2.5 at level 4, and a +12 try needs 3), the 150-piece Armory and the overflow prices, all in `data/loot/chest_config.tres`; and the gear level steps (extra jewels Power +2%, Chance +5%, Chaos +10%, the 75% cap) in `data/loot/jewel_table.tres`. Needs play time. (added 2026-10-25, gear drops thread; design: [loot-drops.md](design/loot-drops.md))
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
+- [ ] **Tune the usable-gear bias** (added 2026-10-27, chest drops thread): the 300% / 150% / 100% percents and the 15 point look-ahead (`ChestConfig` Usable gear, Proposed); also whether the 60% own-archetype roll should become a weight too, and whether jewels or gems should lean toward what the character wears. ([design](design/loot-drops.md))
+  **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 - [ ] **Unique items** from Champions and Elites (see "Later" in [decisions.md](decisions.md)). (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** what is a unique item: a named piece with a fixed gem set, or a special effect? Recommended: wait until dungeons are played; Legendaries may cover it.
