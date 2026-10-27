@@ -193,9 +193,10 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 	open_scene.call(DUNGEON)
 
 
-## The Arena is a Kingdom mode place for now: its duel is a solo sim.
+## The Arena and the Duel Pit are Kingdom mode places for now: solo sims
+## (Online mode has its dueling ground for real duels).
 func arena_blocked() -> String:
-	return "The Arena is for Kingdom mode for now: leave the server to duel there."
+	return "The Arena and the Duel Pit are for Kingdom mode for now: leave the server to use them."
 
 
 func _spot_text(id: StringName) -> String:

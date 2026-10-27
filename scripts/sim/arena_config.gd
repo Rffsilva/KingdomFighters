@@ -8,8 +8,9 @@ extends Resource
 ## the dungeon theme that has it.
 @export var races: Array[StringName] = [&"goblin", &"skeleton"]
 @export var waves_per_round := 5
-## Rounds 1 to this have their own rules; deeper rounds repeat the last one.
-@export var scripted_rounds := 3
+## The Arena is endless: rounds go in cycles of this many (round 1, 2 and 3
+## rules), and every new cycle is harder.
+@export var rounds_per_cycle := 3
 
 @export_group("Wave size")
 ## Soldiers in wave 1 for one player, and how many more each next wave adds.
@@ -27,18 +28,22 @@ extends Resource
 ## Rounds 2 and up (all soldiers): grunt, champion and elite weights, three per
 ## wave, waves 1 to 5.
 @export var soldier_weights: Array[int] = [60, 30, 10, 50, 35, 15, 40, 40, 20, 30, 40, 30, 30, 40, 30]
-## Round 3 and up: Fighters in every ordinary wave, per player, and the extra
-## ones per round past the scripted ones.
+## Each cycle's 3rd round: Fighters in every ordinary wave, per player, and the
+## extra ones per cycle past the first.
 @export var fighters_per_player := 1
-@export var extra_fighters_per_round := 1
-## Rounds past the scripted ones: a boss comes again at the hard wave, and one
-## more boss per this many rounds past.
-@export var rounds_per_extra_boss := 3
+@export var extra_fighters_per_cycle := 1
+## Each cycle's hard wave of the 3rd round is a boss; one more boss per this
+## many cycles past the first.
+@export var cycles_per_extra_boss := 2
+## Each cycle past the first makes every wave this percent bigger.
+@export var cycle_count_percent := 25
 
 @export_group("Levels")
 ## Added to the monster level by rank, and per round after the first.
 @export var rank_level_offset := {&"grunt": -2, &"champion": 0, &"elite": 2, &"fighter": 0, &"boss": 3}
 @export var level_per_round := 1
+## Added on top for each cycle past the first.
+@export var level_per_cycle := 2
 @export var max_level := 40
 
 @export_group("Pace")
@@ -49,8 +54,8 @@ extends Resource
 @export var max_reinforcements := 8
 
 @export_group("Rewards")
-## The chest of a cleared round is rolled as a dungeon of this level: the round
-## itself (rounds past the chest table's last row use that row).
+## You get a chest only by walking out: it is rolled as a dungeon of this level
+## times the last round cleared (past the chest table's last row, that row).
 @export var chest_level_per_round := 1
 ## Health a player gets back when they go on to the next round, in percent
 ## of their maximum.

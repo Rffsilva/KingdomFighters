@@ -65,8 +65,16 @@ func _run() -> void:
 		if k in waves.boss_ids():
 			boss_units += hard3[k]
 	_check(boss_units == 1, "round 3's hard wave is a boss")
-	_check(_counts(waves, 16, 1).get(&"fighter", 0) == 2 and _counts(waves, 1, 4)[&"grunt"] > w1[&"grunt"],
-		"later rounds add Fighters, bigger parties bigger waves")
+	_check(_counts(waves, 1, 4)[&"grunt"] > w1[&"grunt"], "bigger parties, bigger waves")
+	# Endless: round 4 starts a harder cycle with round 1's rules.
+	_check(waves.cycle_of(3) == 0 and waves.cycle_of(4) == 1 and waves.round_in_cycle(4) == 1, "rounds go in cycles of 3")
+	var c2 := _counts(waves, 16, 1)
+	_check(not c2.has(&"elite") and not c2.has(&"fighter") and c2.get(&"grunt", 0) + c2.get(&"champion", 0) > w1[&"grunt"],
+		"cycle 2 starts with round 1's soldiers, more of them")
+	_check(waves.level_of(&"grunt", 4) > waves.level_of(&"grunt", 3) + config.level_per_round - 1 + 0, "cycle 2 is higher level")
+	var f2 := _counts(waves, 26, 1)
+	_check(f2.get(&"fighter", 0) == config.fighters_per_player + config.extra_fighters_per_cycle,
+		"cycle 2's round 3 brings more Fighters per wave")
 	_check(waves.composition(12, 2) == waves.composition(12, 2), "a wave is the same every time (seeded)")
 	_check(waves.level_of(&"grunt", 1) == 8 and waves.level_of(&"elite", 2) == 13, "levels follow rank and round")
 	var skeletons := ArenaWaves.new(config, sim, party, &"skeleton", 10, 99)
@@ -131,23 +139,19 @@ func _run() -> void:
 		if arena._reveal.visible:
 			break
 	_check(arena.waves.rounds_cleared == 1 and arena.waves.waves_cleared == 5, "clearing 5 waves clears the round")
-	_check(arena._reveal.visible and arena.chests_opened == 1, "the round's chest opens")
-	_check(arena.waves.kills > 0 and arena.character.xp != xp_before or arena.character.level > 5, "kills and the chest give XP")
-	var account := AccountStore.load_saved(TEST_ACCOUNT)
-	_check(account.pieces.size() > 0, "the chest's loot is in the Armory")
-	_check(arena.waves.phase == ArenaWaves.Phase.DECISION, "the run waits for the choice")
-	arena._reveal.close()
-	_check(arena._decision.visible, "the choice opens after the loot")
+	_check(arena.chests_opened == 0 and not arena._reveal.visible, "no chest before you walk out")
+	_check(arena.waves.kills > 0 and arena.character.xp != xp_before or arena.character.level > 5, "kills give XP")
+	_check(arena.waves.phase == ArenaWaves.Phase.DECISION and arena._decision.visible, "the run waits for the choice")
 	# Going on starts round 2 after a pause.
 	arena.go_on()
 	for k in config.pause_ticks + 2:
 		arena._physics_process(1.0 / 60.0)
 	_check(arena.waves.wave == 6 and arena.waves.round_of(6) == 2, "going on starts round 2")
-	# Cashing out later ends the run with the chest kept: here, falling.
+	# Falling gives no chest.
 	arena.sim.hazard_hit(0, 10000000)
 	for k in 5:
 		arena._physics_process(1.0 / 60.0)
-	_check(arena.outcome == "fell" and not arena._fighting, "falling ends the run")
+	_check(arena.outcome == "fell" and not arena._fighting and arena.chests_opened == 0, "falling ends the run, no chest")
 	arena.leave()
 	_check(went == [Arena.COURTYARD], "leaving goes to the courtyard")
 	# Cashing out after a round.
@@ -155,8 +159,11 @@ func _run() -> void:
 	arena.start_run()
 	arena.waves.phase = ArenaWaves.Phase.DECISION
 	arena.waves.wave = 5
+	arena.waves.rounds_cleared = 1
 	arena.cash_out()
 	_check(arena.outcome == "cashed" and arena.waves.cashed_out, "cashing out ends the run")
+	_check(arena._reveal.visible and arena.chests_opened == 1, "walking out opens the chest")
+	_check(AccountStore.load_saved(TEST_ACCOUNT).pieces.size() > 0, "the chest's loot is in the Armory")
 	# Esc in a run ends it, keeping what was banked.
 	arena.show_menu()
 	arena.start_run()

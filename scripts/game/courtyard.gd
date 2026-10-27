@@ -34,6 +34,7 @@ const KingdomBank := preload("res://scripts/game/kingdom_bank.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
 const ARENA := "res://scenes/arena.tscn"
+const DUEL_PIT := "res://scenes/duel_pit.tscn"
 const CHARACTERS := "res://scenes/characters.tscn"
 const HALL_PLACE := "Gate hall"
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
@@ -330,6 +331,13 @@ func use_spot(id: StringName) -> void:
 			else:
 				get_tree().paused = false
 				get_tree().change_scene_to_file(ARENA)
+		&"duel_pit":
+			var why := arena_blocked()
+			if why != "":
+				_say(why)
+			else:
+				get_tree().paused = false
+				get_tree().change_scene_to_file(DUEL_PIT)
 		&"dungeon":
 			teleport(LAYOUT.hall_arrival, &"hall")
 		&"hall_stairs":
@@ -552,6 +560,8 @@ func _spot_text(id: StringName) -> String:
 	match id:
 		&"arena":
 			return "Enter the Arena"
+		&"duel_pit":
+			return "Enter the Duel Pit"
 		&"dungeon":
 			return "Go down to the gate hall"
 		&"hall_stairs":
