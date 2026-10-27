@@ -41,6 +41,9 @@ var starter: Array[ActionData] = []
 ## The upgrades picked, by Skill: the Skill's data file -> the node ids picked
 ## in its tree, in order (docs/design/skill-upgrades.md).
 var upgrades := {}
+## Upgrade picks freed by resetting a tree and not spent yet, per kind (Kind
+## order): the Trainer spends them in any tree of that kind.
+var upgrade_credits: Array[int] = [0, 0, 0]
 ## Rerolls spent, per kind (Kind order).
 var rerolls_used: Array[int] = [0, 0, 0]
 ## The offers rolled for `offer_level` and not answered yet, by kind: kept
@@ -224,6 +227,44 @@ func pick_upgrade(skill: ActionData, id: String) -> bool:
 	if not can_upgrade(skill) or id not in SkillUpgrades.choices(picks) or SkillUpgrades.node(skill, id).is_empty():
 		return false
 	upgrades[skill.data_path()] = picks + [id]
+	return true
+
+
+## The kind of a learned Skill, -1 when it isn't learned.
+func kind_of(skill: ActionData) -> int:
+	for k in 3:
+		if skill in learned(k):
+			return k
+	return -1
+
+
+## Takes back every upgrade of `skill`'s tree (free): each becomes a pick to
+## spend again in a tree of its kind. Returns how many were freed.
+func reset_tree(skill: ActionData) -> int:
+	var n := upgrade_picks(skill).size()
+	var kind := kind_of(skill)
+	if n == 0 or kind < 0:
+		return 0
+	upgrades.erase(skill.data_path())
+	upgrade_credits[kind] += n
+	return n
+
+
+## Resets every tree. Returns how many picks were freed.
+func reset_all_trees() -> int:
+	var n := 0
+	for kind in 3:
+		for skill in learned(kind):
+			n += reset_tree(skill)
+	return n
+
+
+## Spends a freed pick of `skill`'s kind on node `id` (the Trainer's).
+func credit_pick(skill: ActionData, id: String) -> bool:
+	var kind := kind_of(skill)
+	if kind < 0 or upgrade_credits[kind] <= 0 or not pick_upgrade(skill, id):
+		return false
+	upgrade_credits[kind] -= 1
 	return true
 
 
@@ -481,6 +522,7 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"rerolls_used": rerolls_used.duplicate(),
 		"upgrades": upgrades.duplicate(true),
 		"starter": _paths(starter),
+		"upgrade_credits": upgrade_credits.duplicate(),
 		"offer_level": offer_level,
 		"offers": _offer_paths(),
 		"weapons": weapons.map(func(w: WeaponData): return _worn_entry(w, inline_worn)),
@@ -527,6 +569,9 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	for k in mini(used.size(), c.rerolls_used.size()):
 		c.rerolls_used[k] = int(used[k])
 	c.starter = _skills(d.get("starter", []))
+	var credits: Array = d.get("upgrade_credits", [])
+	for k in mini(credits.size(), 3):
+		c.upgrade_credits[k] = maxi(int(credits[k]), 0)
 	var saved_upgrades = d.get("upgrades", {})
 	if saved_upgrades is Dictionary:
 		for key in saved_upgrades:

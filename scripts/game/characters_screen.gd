@@ -437,8 +437,9 @@ func _show_trainer(slot: int) -> void:
 	_show_side(_draft.fighter_stats(BASE))
 
 
-## The character's Skill upgrade trees, to read (they are picked at level-ups).
-func _show_trees(kind: CharacterSheet.Kind) -> void:
+## The character's Skill upgrade trees at the Trainer: read them, take a tree
+## back (free; every upgrade becomes a pick to spend again) and spend freed picks.
+func _show_trees(kind: CharacterSheet.Kind, selected: ActionData = null) -> void:
 	var c: CharacterSheet = roster.slots[_slot]
 	_start_page(Page.TREES, "%s: Skill trees" % c.name)
 	_box.custom_minimum_size = BOX_SIZE_WITH_SIDE
@@ -447,17 +448,36 @@ func _show_trees(kind: CharacterSheet.Kind) -> void:
 	_body.add_child(kinds)
 	for k in 3:
 		var b := Button.new()
-		b.text = CharacterSheet.KIND_NAMES[k] + "s"
+		b.text = "%ss%s" % [CharacterSheet.KIND_NAMES[k], " (%d to spend)" % c.upgrade_credits[k] if c.upgrade_credits[k] > 0 else ""]
 		b.toggle_mode = true
 		b.button_pressed = k == kind
 		b.pressed.connect(_show_trees.bind(k))
 		kinds.add_child(b)
+	var spend: bool = c.upgrade_credits[kind] > 0
+	_text(("You have %d upgrade pick%s to spend: choose a node to take it." % [c.upgrade_credits[kind], "" if c.upgrade_credits[kind] == 1 else "s"])
+		if spend else "Resetting a tree is free: each upgrade in it becomes a pick you can spend in any %s tree." % CharacterSheet.KIND_NAMES[kind])
 	var view := SkillTreeView.new()
-	view.custom_minimum_size = Vector2(0, 540)
+	view.custom_minimum_size = Vector2(0, 600)
 	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_child(view)
-	view.setup(c, kind, false)
-	_button(_body, "Back to the Trainer  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_trainer.bind(_slot))
+	view.setup(c, kind, spend, selected)
+	view.picked.connect(func(skill: ActionData, id: String):
+		if c.credit_pick(skill, id):
+			roster.save()
+			_show_trees(kind, skill))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_body.add_child(row)
+	var reset := _button(row, "Reset this tree", func():
+		if view.skill and c.reset_tree(view.skill) > 0:
+			roster.save()
+			_show_trees(kind, view.skill))
+	reset.disabled = view.skill == null or c.upgrade_picks(view.skill).is_empty()
+	_button(row, "Reset every tree", func():
+		if c.reset_all_trees() > 0:
+			roster.save()
+			_show_trees(kind))
+	_button(row, "Back to the Trainer  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_trainer.bind(_slot))
 
 
 ## Back to the courtyard.

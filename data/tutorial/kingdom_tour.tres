@@ -40,7 +40,7 @@ script = ExtResource("2_stop")
 id = &"trainer"
 spot = &"trainer"
 title = "The Trainer"
-intro = "Levels are earned in the Dungeon and the Arena, then picked here. At each level you spend 6 stat points and, at some levels, choose 1 of 3 new Skills. The Trainer can also reset your stat points. Press {use} to speak to him."
+intro = "Levels are earned in the Dungeon and the Arena, then picked here. At each level you spend 6 stat points and, at some levels, either learn 1 of 3 new Skills or upgrade one you have, in its upgrade tree. The Trainer can also reset your stat points and your Skill trees, for free. Press {use} to speak to him."
 instruction = "Walk to the Trainer's rack, west of the Armory."
 
 [sub_resource type="Resource" id="stop_5"]

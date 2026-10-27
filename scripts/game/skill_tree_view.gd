@@ -12,13 +12,15 @@ extends HBoxContainer
 signal picked(skill: ActionData, node_id: String)
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const NODE_SIZE := Vector2(232, 72)
+const NODE_SIZE := Vector2(232, 60)
 const COLUMN_GAP := 272
-const ROW_GAP := 86
-## Where each node sits: its column (tier) and row.
-const SLOTS := {"a": Vector2i(0, 1), "b": Vector2i(0, 3), "a1": Vector2i(1, 0), "a2": Vector2i(1, 1),
-	"b1": Vector2i(1, 2), "b2": Vector2i(1, 3), "a1m": Vector2i(2, 0), "a2m": Vector2i(2, 1),
-	"b1m": Vector2i(2, 2), "b2m": Vector2i(2, 3)}
+const ROW_GAP := 68.0
+## Where each node sits: its column (tier) and row. Mutations take a row each,
+## a tier II node sits between its two Mutations and a tier I node between its two.
+const SLOTS := {"a": Vector2(0, 1.5), "b": Vector2(0, 5.5), "a1": Vector2(1, 0.5), "a2": Vector2(1, 2.5),
+	"b1": Vector2(1, 4.5), "b2": Vector2(1, 6.5), "a1m": Vector2(2, 0), "a1n": Vector2(2, 1),
+	"a2m": Vector2(2, 2), "a2n": Vector2(2, 3), "b1m": Vector2(2, 4), "b1n": Vector2(2, 5),
+	"b2m": Vector2(2, 6), "b2n": Vector2(2, 7)}
 const TIER_NAMES := ["Tier I", "Tier II", "Mutation"]
 
 var sheet: CharacterSheet
@@ -165,7 +167,7 @@ func _build_tree() -> void:
 		head.add_theme_color_override("font_color", STYLE.grace_pale)
 		heads.add_child(head)
 	_canvas = TreeLines.new()
-	_canvas.custom_minimum_size = Vector2(COLUMN_GAP * 2 + NODE_SIZE.x + 4, ROW_GAP * 3 + NODE_SIZE.y)
+	_canvas.custom_minimum_size = Vector2(COLUMN_GAP * 2 + NODE_SIZE.x + 4, ROW_GAP * 7 + NODE_SIZE.y)
 	right.add_child(_canvas)
 	_buttons.clear()
 	for id in SLOTS:
@@ -179,27 +181,34 @@ func _build_tree() -> void:
 	_canvas.set("picks", picks)
 	_canvas.set("grace", STYLE.grace)
 	_canvas.set("dim", STYLE.stone_light)
+	# What the focused node does sits in the free space of the tier I column.
 	var detail := PanelContainer.new()
-	right.add_child(detail)
+	detail.position = Vector2(0, ROW_GAP * 2.6)
+	detail.size = Vector2(NODE_SIZE.x, ROW_GAP * 2.8)
+	detail.custom_minimum_size = detail.size
+	_canvas.add_child(detail)
 	var box := VBoxContainer.new()
 	detail.add_child(box)
 	_detail_title = Label.new()
 	_detail_title.theme_type_variation = &"TitleLabel"
-	_detail_title.add_theme_font_size_override("font_size", 20)
+	_detail_title.add_theme_font_size_override("font_size", 16)
+	_detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_detail_title)
 	_detail_text = Label.new()
 	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_text.add_theme_font_size_override("font_size", 13)
 	box.add_child(_detail_text)
 	_detail_lines = Label.new()
 	_detail_lines.add_theme_color_override("font_color", STYLE.grace_pale)
-	_detail_lines.add_theme_font_size_override("font_size", 15)
+	_detail_lines.add_theme_font_size_override("font_size", 13)
+	_detail_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_detail_lines)
 	var next := SkillUpgrades.choices(picks)
 	_show_detail(next[0] if not next.is_empty() else "a")
 
 
 func _position_of(id: String) -> Vector2:
-	var slot: Vector2i = SLOTS[id]
+	var slot: Vector2 = SLOTS[id]
 	return Vector2(slot.x * COLUMN_GAP, slot.y * ROW_GAP)
 
 
@@ -232,7 +241,7 @@ func _node_button(id: String, node: Dictionary, picks: Array) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.text = "%s\n%s" % [node["name"], str(node["text"])]
-	b.add_theme_font_size_override("font_size", 13)
+	b.add_theme_font_size_override("font_size", 12)
 	match state:
 		"taken":
 			b.add_theme_color_override("font_color", STYLE.grace)
@@ -298,7 +307,7 @@ class TreeLines extends Control:
 			if id.length() == 1:
 				child_ids = [id + "1", id + "2"]
 			elif id.length() == 2:
-				child_ids = [id + "m"]
+				child_ids = [id + "m", id + "n"]
 			for child in child_ids:
 				var from: Rect2 = rects[id]
 				var to: Rect2 = rects[child]

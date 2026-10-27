@@ -136,6 +136,45 @@
      "poise": 1,
      "damage": 20
     }
+   },
+   "a1n": {
+    "tier": 3,
+    "name": "Shockwave",
+    "text": "A wide hit that staggers more.",
+    "fx": {
+     "area": 30,
+     "hitstun": 6,
+     "damage": 15
+    }
+   },
+   "a2n": {
+    "tier": 3,
+    "name": "Festering",
+    "text": "Puts its element's status on, for much longer.",
+    "fx": {
+     "add_status": true,
+     "status": 100,
+     "damage": 15
+    }
+   },
+   "b1n": {
+    "tier": 3,
+    "name": "Thrift",
+    "text": "Much cheaper and quicker to recover.",
+    "fx": {
+     "cost": -40,
+     "recovery": -3,
+     "damage": 10
+    }
+   },
+   "b2n": {
+    "tier": 3,
+    "name": "Unyielding",
+    "text": "A very long guard and a harder hit.",
+    "fx": {
+     "invuln": 14,
+     "damage": 10
+    }
    }
   },
   "support": {
@@ -227,6 +266,43 @@
      "poise": 1,
      "invuln": 10,
      "recovery": -4
+    }
+   },
+   "a1n": {
+    "tier": 3,
+    "name": "Sanctuary",
+    "text": "The buff lasts far longer and guards you.",
+    "fx": {
+     "buff": 80,
+     "invuln": 6
+    }
+   },
+   "a2n": {
+    "tier": 3,
+    "name": "Warding",
+    "text": "Heavy poise, a long guard and more healing.",
+    "fx": {
+     "poise": 1,
+     "invuln": 12,
+     "heal": 20
+    }
+   },
+   "b1n": {
+    "tier": 3,
+    "name": "Frugal",
+    "text": "Much cheaper and heals more.",
+    "fx": {
+     "cost": -40,
+     "heal": 20
+    }
+   },
+   "b2n": {
+    "tier": 3,
+    "name": "Swift Hands",
+    "text": "Starts and recovers much faster.",
+    "fx": {
+     "startup": -3,
+     "recovery": -6
     }
    }
   }

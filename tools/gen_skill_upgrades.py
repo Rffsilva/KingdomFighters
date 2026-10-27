@@ -44,7 +44,7 @@ ELEMENTS = {
     "ki": ("Ki", "winded"),
 }
 
-# node id -> (tier, name, one line, fx); ids: a / b (tier I), a1 a2 b1 b2 (tier II), a1m a2m b1m b2m (Mutations)
+# node id -> (tier, name, one line, fx); ids: a / b (tier I), a1 a2 b1 b2 (tier II), a1m a1n a2m a2n b1m b1n b2m b2n (Mutations, two each)
 ATTACK = {
     "a": (1, "Power", "Hits harder.", dict(damage=20)),
     "b": (1, "Technique", "Starts and recovers faster.", dict(startup=-2, recovery=-3)),
@@ -56,6 +56,10 @@ ATTACK = {
     "a2m": (3, "Affliction", "Puts its element's status on whoever it hits, and hits harder.", dict(add_status=True, damage=25)),
     "b1m": (3, "Relentless", "Faster, cheaper and harder.", dict(startup=-3, recovery=-4, cost=-25, damage=15)),
     "b2m": (3, "Bulwark", "Long guard frames and a heavy hit.", dict(invuln=10, poise=1, damage=20)),
+    "a1n": (3, "Shockwave", "A wide hit that staggers more.", dict(area=30, hitstun=6, damage=15)),
+    "a2n": (3, "Festering", "Puts its element's status on, for much longer.", dict(add_status=True, status=100, damage=15)),
+    "b1n": (3, "Thrift", "Much cheaper and quicker to recover.", dict(cost=-40, recovery=-3, damage=10)),
+    "b2n": (3, "Unyielding", "A very long guard and a harder hit.", dict(invuln=14, damage=10)),
 }
 SUPPORT = {
     "a": (1, "Potency", "Heals and buffs stronger and longer.", dict(heal=30, buff=30)),
@@ -68,6 +72,10 @@ SUPPORT = {
     "a2m": (3, "Lingering", "The buff lasts twice as long and guards.", dict(buff=60, invuln=6)),
     "b1m": (3, "Overflow", "Cheaper, stronger and longer.", dict(cost=-25, heal=30, buff=30)),
     "b2m": (3, "Fortress", "Heavy poise and guard frames, quick to recover.", dict(poise=1, invuln=10, recovery=-4)),
+    "a1n": (3, "Sanctuary", "The buff lasts far longer and guards you.", dict(buff=80, invuln=6)),
+    "a2n": (3, "Warding", "Heavy poise, a long guard and more healing.", dict(poise=1, invuln=12, heal=20)),
+    "b1n": (3, "Frugal", "Much cheaper and heals more.", dict(cost=-40, heal=20)),
+    "b2n": (3, "Swift Hands", "Starts and recovers much faster.", dict(startup=-3, recovery=-6)),
 }
 
 # tag -> (what it is, [fx with 2 Skills sharing it, fx with 3 or more])

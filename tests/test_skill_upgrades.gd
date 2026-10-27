@@ -19,6 +19,8 @@ func _init() -> void:
 	_test_sheet()
 	_test_starter_kits()
 	_test_codec()
+	_test_respec()
+	_test_view()
 	if _failures.is_empty():
 		print("test_skill_upgrades: all passed")
 		quit(0)
@@ -36,13 +38,13 @@ func _check(ok: bool, what: String) -> void:
 func _test_trees() -> void:
 	_check(SkillUpgrades.choices([]) == ["a", "b"], "tier I offers two nodes")
 	_check(SkillUpgrades.choices(["a"]) == ["a1", "a2"], "tier II branches from the first pick")
-	_check(SkillUpgrades.choices(["b", "b2"]) == ["b2m"], "the Mutation follows tier II")
+	_check(SkillUpgrades.choices(["b", "b2"]) == ["b2m", "b2n"], "two Mutations follow tier II")
 	_check(SkillUpgrades.choices(["a", "a1", "a1m"]).is_empty() and SkillUpgrades.finished(["a", "a1", "a1m"]), "a tree is 3 picks deep")
 	_check(SkillUpgrades.valid(FIREBALL, ["a", "a2", "a2m"]), "a real path is valid")
 	_check(not SkillUpgrades.valid(FIREBALL, ["a", "b1"]), "a node from the other branch is not")
 	for kind in ["attack", "support"]:
 		var tree: Dictionary = SkillUpgrades.data()["trees"][kind]
-		_check(tree.size() == 10, "%s tree has 10 nodes" % kind)
+		_check(tree.size() == 14, "%s tree has 14 nodes" % kind)
 		for id in tree:
 			_check(int(tree[id]["tier"]) == id.length() if id.length() < 3 else int(tree[id]["tier"]) == 3, "%s/%s tier matches its id" % [kind, id])
 			_check(str(tree[id]["name"]) != "" and not tree[id]["fx"].is_empty(), "%s/%s has a name and effects" % [kind, id])
@@ -79,7 +81,8 @@ func _test_every_skill() -> void:
 				continue
 			count += 1
 			_check(not SkillUpgrades.node(skill, "a").is_empty(), "%s has a tree" % skill.id)
-			for path in [["a", "a1", "a1m"], ["a", "a2", "a2m"], ["b", "b1", "b1m"], ["b", "b2", "b2m"]]:
+			for path in [["a", "a1", "a1m"], ["a", "a1", "a1n"], ["a", "a2", "a2m"], ["a", "a2", "a2n"],
+					["b", "b1", "b1m"], ["b", "b1", "b1n"], ["b", "b2", "b2m"], ["b", "b2", "b2n"]]:
 				var baked := SkillUpgrades.bake(skill, path)
 				_check(baked.startup >= 1 and baked.recovery >= 0 and baked.mana_cost >= 0 and baked.stamina_cost >= 0,
 					"%s along %s stays legal" % [skill.id, path])
@@ -158,3 +161,40 @@ func _test_codec() -> void:
 	_check(again != null and again.damage == baked.damage and again.projectile.speed == baked.projectile.speed
 		and again.data_path() == FIREBALL.resource_path, "and is rebuilt the same")
 	_check(back["plain"] == FIREBALL, "a plain Skill still travels by its path")
+
+
+## A tree can be taken back for free and its picks spent again.
+func _test_respec() -> void:
+	var c := CharacterSheet.new()
+	c.specials.append(FIREBALL)
+	c.pick_upgrade(FIREBALL, "a")
+	c.pick_upgrade(FIREBALL, "a1")
+	_check(c.reset_tree(FIREBALL) == 2 and c.upgrade_picks(FIREBALL).is_empty() and c.upgrade_credits[0] == 2, "resetting a tree frees its picks")
+	_check(c.reset_tree(FIREBALL) == 0, "an empty tree frees nothing")
+	_check(not c.credit_pick(FIREBALL, "a1"), "a freed pick still follows the tree")
+	_check(c.credit_pick(FIREBALL, "b") and c.credit_pick(FIREBALL, "b2") and c.upgrade_credits[0] == 0, "freed picks go into a different branch")
+	_check(not c.credit_pick(FIREBALL, "b2n"), "and run out")
+	var back := CharacterSheet.from_dict(c.to_dict())
+	_check(back.upgrade_credits == c.upgrade_credits and back.upgrade_picks(FIREBALL) == ["b", "b2"], "credits are saved")
+	c.upgrade_credits[0] = 3
+	c.reset_all_trees()
+	_check(c.upgrade_credits[0] == 5 and c.upgrades.is_empty(), "resetting every tree frees them all")
+
+
+## The tree screen has a button per node and marks what can be taken.
+func _test_view() -> void:
+	var c := CharacterSheet.new()
+	c.specials.append(FIREBALL)
+	c.pick_upgrade(FIREBALL, "a")
+	var view := SkillTreeView.new()
+	root.add_child(view)
+	view.setup(c, CharacterSheet.Kind.SPECIAL, true, FIREBALL)
+	_check(view._buttons.size() == 14, "a button for each of the 14 nodes")
+	_check(view._state("a", ["a"]) == "taken" and view._state("a1", ["a"]) == "next" and view._state("b", ["a"]) == "closed"
+		and view._state("b1", ["a"]) == "closed" and view._state("a1m", ["a"]) == "later" and view._state("a2n", ["a", "a1"]) == "closed",
+		"node states: taken, next, closed, later")
+	var rects := {}
+	for id in view._buttons:
+		rects[(view._buttons[id] as Button).position] = true
+	_check(rects.size() == 14, "no two nodes share a place")
+	view.queue_free()
