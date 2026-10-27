@@ -20,7 +20,7 @@ ROOT = sc.ROOT
 DOC = os.path.join(ROOT, "docs/content/skill-purposes.md")
 GAME = os.path.join(ROOT, "data/skill_purposes.json")
 
-# id: (name, what it is for, who may have it)
+# id: (name, what it is for, who may have it); the game reads these names and texts from data/skill_purposes.json
 PURPOSES = {
     "reversal": ("Reversal", "Invulnerable from the first frame, then hits: escapes pressure and punishes. Specials only.", "special"),
     "mobility": ("Mobility", "Its goal is to move the user (dash, blink, hop back and shoot); it may deal damage.", "any"),
@@ -128,11 +128,29 @@ def render(skills, purposes):
     return "\n".join(lines)
 
 
+def by_archetype(skills, purposes):
+    """Per archetype and Skill type, how many Skills have each purpose (a shared Skill counts for each of its archetypes)."""
+    names = sorted({a for e in skills.values() for a in e["archetypes"] if a != "prototype"})
+    lines = ["## Per archetype", "",
+             "How many Skills of each purpose each archetype's pool holds, per Skill type. A Skill shared by two archetypes counts for both; Skills no archetype's pool holds are left out.", ""]
+    for key, title in sc.CATEGORIES:
+        shown = [pid for pid in ORDER if any(purposes[s] == pid and e["cat"] == key for s, e in skills.items())]
+        lines += ["### " + title, "", "| Archetype | " + " | ".join(PURPOSES[p][0] for p in shown) + " | Total |",
+                  "|" + "---|" * (len(shown) + 2)]
+        for name in names:
+            row = [sum(1 for s, e in skills.items() if e["cat"] == key and name in e["archetypes"] and purposes[s] == pid) for pid in shown]
+            lines.append("| %s | %s | **%d** |" % (name, " | ".join(str(n) if n else "." for n in row), sum(row)))
+        lines.append("")
+    return "\n".join(lines)
+
+
 def main(argv):
     skills = sc.collect()
     purposes = assign(skills)
-    open(DOC, "w").write(render(skills, purposes))
-    out = {skills[sid]["action"]["_path"]: (p or "") for sid, p in sorted(purposes.items())}
+    open(DOC, "w").write(render(skills, purposes) + "\n" + by_archetype(skills, purposes))
+    out = {"purposes": {pid: {"name": v[0], "text": v[1], "specials_only": v[2] == "special"} for pid, v in PURPOSES.items()},
+           "order": ORDER,
+           "skills": {skills[sid]["action"]["_path"]: (p or "") for sid, p in sorted(purposes.items())}}
     with open(GAME, "w") as f:
         json.dump(out, f, indent=1, sort_keys=True)
         f.write("\n")

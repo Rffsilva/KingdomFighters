@@ -476,6 +476,8 @@ func _show_detail(text: String, skill: ActionData = null) -> void:
 	var lines := text.split("\n", true, 1)
 	_detail_name.text = lines[0]
 	_detail.text = lines[1] if lines.size() > 1 else ""
+	if skill and SkillPurposes.id_for(skill) != "":
+		_detail.text = "Purpose: %s\n%s" % [SkillPurposes.name_for(skill), _detail.text]
 
 
 ## An empty grid of choice tiles in the list column.

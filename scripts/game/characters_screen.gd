@@ -588,6 +588,8 @@ func _skill_card(skill: ActionData, info: String) -> Button:
 	var title := _small(words, skill.display_name, 20)
 	title.add_theme_color_override("font_color", STYLE.grace)
 	_small(words, info, 14).add_theme_color_override("font_color", STYLE.grace_pale)
+	if SkillPurposes.id_for(skill) != "":
+		_small(words, "Purpose: " + SkillPurposes.name_for(skill), 14).add_theme_color_override("font_color", STYLE.grace)
 	_small(words, skill.description, 15)
 	var chart := StarChart.new()
 	chart.scores = StarChart.scores_for(skill)
