@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/sacred_mace/censer_flail_unique_follow.tres" id="8_next"]
 
 [resource]
 script = ExtResource("1_script")
@@ -8,11 +9,11 @@ id = &"censer_flail_unique"
 display_name = "Orbiting Censer"
 kind = 0
 startup = 20
-active = 12
-recovery = 30
+active = 8
+recovery = 0
 stamina_cost = 24
-damage_percent = 61
-hitstun = 26
+damage_percent = 55
+hitstun = 14
 blockstun = 15
 poise = 2
 hitstop = 13
@@ -22,4 +23,5 @@ push_distance = 20
 push_frames = 10
 gatling_slot = 3
 area_radius = 84
-rehit_interval = 6
+rehit_interval = 0
+next_action = ExtResource("8_next")
