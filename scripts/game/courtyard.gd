@@ -1,7 +1,7 @@
 extends Node2D
 ## Kingdom mode: the character walks around their castle's courtyard. Out
 ## here only walking works (the fight kit is put away); standing at a door
-## or the Armory and pressing Use picks it: the Arena (a duel pit), the
+## or the Armory and pressing Use picks it: the Arena (waves of soldiers), the
 ## Dungeon door (stairs down to the gate hall, east of the castle: the staging
 ## area, where the Gatekeeper's lectern opens the descent, dungeon_gate.gd),
 ## the Armory (its menu, gear_chest.gd), the Gemsmith's counter
@@ -293,11 +293,10 @@ func staging_party() -> Array[Dictionary]:
 	return out
 
 
-## Why the Arena can't be entered now, or "". Closed for now (the user kept
-## it "coming soon", 2026-10-25): the duel pit stays built in arena.gd. Lift
-## it by returning "".
+## Why the Arena can't be entered now, or "". Open since 2026-10-27, when it
+## became the wave Arena (arena.gd).
 func arena_blocked() -> String:
-	return "The Arena is coming soon."
+	return ""
 
 
 ## Why the descent can't start now, or "". Alone, never.

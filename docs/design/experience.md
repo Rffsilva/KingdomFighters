@@ -39,11 +39,11 @@ XP from level L to L + 1 is **300 x L**: level 1 to 2 takes 300, 29 to 30 takes 
 
 Gaining XP raises `CharacterSheet.level` as it fills, so a fight never opens a menu: the level-up pages (stat points, Skill offers) are shown after the run (built 2026-10-25). The sheet keeps `picked_level`, the highest level whose stat points and Skill offers were handled; `levels_to_pick()` is the gap. Since 2026-10-25 the pages are the **Trainer's** (see [progression.md](progression.md#the-trainer-built-2026-10-25)): the courtyard's Trainer opens them (`CharactersScreen.trainer_slot`), one level at a time as before (stat points, then the level's Special, Super or Ultimate offer), and back at his page when the last is picked; neither the dungeon's end nor the Arena nor the Kingdom slots open them any more (a "Visit the Trainer" line says so), and stopping halfway loses nothing. Until picked, the character fights at the new level (more Health) with the old stats. A save from before this has all its levels picked.
 
-## The Arena (built 2026-10-25, door closed)
-**Parked 2026-10-25**: the user kept the Arena door "coming soon" (`Courtyard.arena_blocked()` returns a reason); everything below is built and tested but not reachable. The courtyard's Arena door (`arena.gd`, Kingdom mode only) opens a menu: pick a **rival** (one of the archetype presets) and the rival's **level** (the character's by default), then fight a best-of-3 against the AI in the Versus arena (`Versus.dress`, the Versus AI profile). The rival has the preset's gear and Skills and its stats in proportion to the level (the preset is a level 30 build). A **win** gives the XP of a Fighter-rank kill at the rival's level (`XpRules.kill_pool` x level difference, not shared, Easy), **no loot**; a loss gives nothing; Esc forfeits. Levels earned send the player to the Level up pages like a dungeon. _Proposed_ (Claude's picks): the duel is repeatable and unlimited, so it can be farmed. Test: `tests/test_arena.gd`.
+## The Arena (waves, built 2026-10-27)
+The Arena became a wave game (the 2026-10-25 duel pit was replaced): see [arena.md](arena.md). Kills give XP like a dungeon's (`XpRules.kill_xp`, split by party size), and each cleared round's chest gives `XpRules.chest_xp` with the round standing in for the dungeon level.
 
 ## Not designed yet
-XP for Fighter-rank enemies' Skills, a rested or catch-up bonus, limits on Arena farming.
+XP for Fighter-rank enemies' Skills, a rested or catch-up bonus.
 
 ## The experience bar (built 2026-10-25)
 A thin bar along the bottom of the courtyard (Kingdom and Online) and of a dungeon (solo and co-op) shows `Lv N`, the XP toward the next level and, when earned levels wait, "Level up! Visit the Trainer". A gain pops up as "+N XP" for 2.5 seconds. In a dungeon it includes the kills' XP not banked yet. `XpBar` (`scripts/game/xp_bar.gd`) redraws only when a number changes or a popup fades. Not in the Training Room, Versus or the Tutorial.
