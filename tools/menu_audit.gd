@@ -218,7 +218,7 @@ func run() -> void:
 				await process_frame
 				await process_frame
 				tr.menu._focus_tab()
-				await dump("training tab %d" % t, get_root().gui_get_focus_owner())
+				await dump("training tab %d" % t, get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else tr.menu._panel)
 		"accounts":
 			var KS = load("res://scripts/game/kingdoms_screen.gd")
 			var screen = KS.new("ws://127.0.0.1:1")
@@ -247,9 +247,10 @@ func run() -> void:
 			await process_frame
 			await dump("versus select", get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else versus)
 		"online":
+			load("res://scripts/game/courtyard.gd")
 			var on: Node = load("res://scenes/online.tscn").instantiate()
 			root.add_child(on)
 			await process_frame
 			await process_frame
-			await dump("online start", get_root().gui_get_focus_owner())
+			await dump("online start", get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else on)
 	quit()

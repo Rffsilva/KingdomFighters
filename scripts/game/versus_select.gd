@@ -286,7 +286,7 @@ func _side_column(side: int) -> Control:
 		var controls := _button("Controls:  < %s >" % InputBindings.preset_label(setup.controls[side]), func():
 			setup.cycle_controls(c, 1)
 			_rebuild())
-		controls.custom_minimum_size = Vector2(200, 34)
+		controls.custom_minimum_size = Vector2(200, 44)
 		controls.disabled = setup.locked[side]
 		status_row.add_child(controls)
 	column.add_child(status_row)
@@ -304,7 +304,7 @@ func _side_column(side: int) -> Control:
 				finished.emit()
 			else:
 				_rebuild())
-		b.custom_minimum_size = Vector2(0, 32)
+		b.custom_minimum_size = Vector2(0, 44)
 		b.add_theme_font_size_override("font_size", 15)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true

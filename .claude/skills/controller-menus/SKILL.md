@@ -47,7 +47,7 @@ Sources reachable from the cloud session were thin (Microsoft's gamepad and remo
 ## Checklist before you call a menu done
 1. Open it with nothing but the pad: reach, change and confirm every control, then leave it with Start and with Close.
 2. B on the top level does nothing; B in each picker goes up one level.
-3. `godot --headless --path . --script res://tools/menu_audit.gd -- <screen>` prints the grid: same columns per row, no stray stops, no unreachable control, and `SMALL` for any button under 44 px (touch). Buttons are 44 px tall by `UiTheme.BUTTON_PAD`; a `custom_minimum_size` under 44 is a bug. Add the screen to `tests/test_menu_nav.gd`.
+3. `godot --headless --path . --script res://tools/menu_audit.gd -- <screen>` prints the grid: same columns per row, no stray stops, no unreachable control, and `SMALL` for any button under 44 px (touch). Buttons are 44 px tall by `UiTheme.BUTTON_PAD`; a `custom_minimum_size` under 44 is a bug. Mind the scale: the game is 1280x720 with `canvas_items` stretch, so on a landscape phone (844x390) everything is drawn at about 0.54: a 44 px button is about 24 css px there. 44 is the floor in game pixels, not a guarantee for a finger (open item on the to-do list). Add the screen to `tests/test_menu_nav.gd`.
 4. The hint footer is right for each state (top level, picker, dialog) and for both pad and keys.
 5. Mouse, keyboard and touch still work; landscape only (phones are held sideways).
 6. Screenshot it (`tools/icon_shots.gd`, see CLAUDE.md) and look.
