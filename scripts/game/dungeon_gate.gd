@@ -74,7 +74,7 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
-	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
+	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.MENU])
 	var box := PanelContainer.new()
 	box.custom_minimum_size = PANEL_SIZE
 	center.add_child(box)
@@ -186,7 +186,7 @@ func _ready() -> void:
 	_start.pressed.connect(_on_start)
 	buttons.add_child(_start)
 	var back := Button.new()
-	back.text = "Step back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
+	back.text = "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
 	back.custom_minimum_size = Vector2(260, 48)
 	back.pressed.connect(close)
 	buttons.add_child(back)
@@ -351,7 +351,7 @@ func _input(event: InputEvent) -> void:
 	var back: bool = (event is InputEventKey and event.pressed and not event.echo
 			and event.physical_keycode == KEY_ESCAPE)
 	back = back or (event is InputEventJoypadButton and event.pressed
-			and event.button_index in [JOY_BUTTON_START, JOY_BUTTON_B])
+			and event.button_index == JOY_BUTTON_START)
 	if back:
 		get_viewport().set_input_as_handled()
 		close()

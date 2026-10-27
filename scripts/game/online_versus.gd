@@ -67,6 +67,7 @@ var _opponent_label: Label
 var _net_label: Label
 var _menu: Control
 var _settings: SettingsOverlay
+var _character: CharacterOverlay
 var _menu_title: Label
 var _rematch_button: Button
 var _resume_button: Button
@@ -206,11 +207,16 @@ func _build_ui() -> void:
 
 	_settings = SettingsOverlay.new()
 	add_child(_settings)
+	_character = CharacterOverlay.new()
+	add_child(_character)
 	_menu = _panel("Paused")
 	_menu_title = _menu.get_meta("title")
 	var menu_column: VBoxContainer = _menu.get_meta("column")
 	_resume_button = _button(menu_column, "Resume", _close_menu)
 	_rematch_button = _button(menu_column, "Rematch", _ask_rematch)
+	_button(menu_column, "Character", func():
+		var sim: CombatSim = match_state.sim
+		_character.open(CharacterInfo.text(sim, sim.fighters[_me()])))
 	_button(menu_column, "Settings", _settings.open)
 	_button(menu_column, "Leave match", _leave)
 	BuildInfo.add_label(menu_column)
@@ -547,7 +553,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _settings.is_open():
+	if _settings.is_open() or _character.is_open():
 		return
 	if screen != Screen.FIGHT:
 		if event.is_action_pressed("ui_cancel") and screen in [Screen.START, Screen.HOSTING, Screen.JOINING]:
