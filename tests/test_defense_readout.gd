@@ -16,7 +16,6 @@ func _init() -> void:
 	# A bare fighter has no defenses to show.
 	var sim := _sim(PLAYER)
 	_check(DefenseReadout.chips(sim, sim.fighters[0]).is_empty(), "a bare fighter has no chips %s" % [DefenseReadout.chips(sim, sim.fighters[0])])
-	_check(not DefenseReadout.is_regenerating(sim, sim.fighters[0]), "and doesn't pulse")
 
 	# The Gladiator wears Plate and Duelist armor: Armor and Delayed damage, with the cut
 	# the sim applies.
@@ -35,18 +34,10 @@ func _init() -> void:
 	_check(cut == 50, "an armor equal to the scale cuts half (%d)" % cut)
 	_check(DefenseReadout.armor_cut_percent(CONFIG, 0) == 0, "no armor cuts nothing")
 
-	# Vestments' regeneration: a chip, and the pulse only while wounded.
+	# Vestments give Health, not a defense chip; regeneration is the same for all.
 	sim = _sim(CLERIC)
 	f = sim.fighters[0]
-	var regen := DefenseReadout.regen_per_second(f.stats, sim.rules)
-	_check(regen > 1.0, "the Cleric regenerates more than its base (%s)" % regen)
-	_check(_has(DefenseReadout.chips(sim, f), DefenseReadout.Kind.REGEN, "Regen +%s/s" % String.num(regen, 1)),
-		"the Cleric shows Regen")
-	_check(not DefenseReadout.is_regenerating(sim, f), "at full Health nothing regenerates")
-	f.health_milli -= 50000
-	_check(DefenseReadout.is_regenerating(sim, f), "wounded, Health regenerates")
-	f.status = FighterState.Status.KO
-	_check(not DefenseReadout.is_regenerating(sim, f), "a KO'd fighter doesn't")
+	_check(DefenseReadout.chips(sim, f).is_empty(), "the Cleric shows no chip")
 
 	# The Wizard's Barrier isn't a chip (it has its own band on the Health bar).
 	sim = _sim(WIZARD)

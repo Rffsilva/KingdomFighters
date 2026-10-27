@@ -756,9 +756,8 @@ func _show_armor(focus_slot := 0, focus_next := true) -> void:
 	var p := _draft.to_preset(CATALOG.presets, BASE)
 	var weight := CharacterSheet.armor_weight(_draft.armor)
 	var capacity := rules.carry_capacity(s)
-	_text("Defense %d   Barrier %d   Delayed damage %d%%   Health %d   Health regeneration %s/s" % [
-		p.total_defense(rules), p.max_barrier(rules), p.glancing_percent(rules), rules.max_health(p),
-		_milli_text(p.health_regen_milli(rules))])
+	_text("Defense %d   Barrier %d   Delayed damage %d%%   Health %d" % [
+		p.total_defense(rules), p.max_barrier(rules), p.glancing_percent(rules), rules.max_health(p)])
 	var weight_line := _text("Armor weight %d of %d%s" % [weight, capacity,
 		"" if weight <= capacity else ": too heavy, put on lighter pieces"])
 	if weight > capacity:
@@ -846,8 +845,6 @@ static func _armor_text(piece: ArmorData) -> String:
 		gives.append("delayed %d%%" % piece.glancing_percent)
 	if piece.health:
 		gives.append("health %d" % piece.health)
-	if piece.health_regen_milli:
-		gives.append("regen %s/s" % _milli_text(piece.health_regen_milli))
 	gives.append("weight %d" % piece.weight)
 	return "%s\n%s%s" % [piece.display_name, _tier_text(piece.tier, piece.requirement_text()), ", ".join(gives)]
 

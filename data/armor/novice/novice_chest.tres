@@ -13,6 +13,5 @@ requirement = 3
 tier = 1
 glancing_percent = 4
 health = 10
-health_regen_milli = 640
 weight = 2
 scaling = 25

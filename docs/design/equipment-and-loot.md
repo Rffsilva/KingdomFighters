@@ -439,7 +439,7 @@ The full set gives 13 defense (about 16% less damage, 70 / 83), +75 Health and +
 
 The full set gives 10 defense (about 12.5% less damage, 70 / 80) and 16% Delayed damage for 28 weight.
 
-- **Pilgrim set (Pilgrim Wraps, Normal rarity)**: the Monk preset's armor, light tier. **Pilgrim Wraps** (Prec / Spirit: Delayed damage + Health regeneration) since 2026-10-16 (untyped with 10 defense before): each piece needs its requirement in **both Precision and Spirit** and gives half of the light Duelist set's Delayed damage and half of a light Vestments set's Health and regeneration (light Vestments, **Proposed**: +60 Health and +4 Health a second for a full set). **Proposed** numbers:
+- **Pilgrim set (Pilgrim Wraps, Normal rarity)**: the Monk preset's armor, light tier. **Pilgrim Wraps** (Prec / Spirit: Delayed damage + Health) since 2026-10-16 (untyped with 10 defense before): each piece needs its requirement in **both Precision and Spirit** and gives half of the light Duelist set's Delayed damage and half of a light Vestments set's Health and regeneration (light Vestments, **Proposed**: +60 Health and +4 Health a second for a full set). **Proposed** numbers:
 
 | Piece | Slot | Requires | Delayed damage | Health | Health regen | Weight |
 |---|---|---|---|---|---|---|
@@ -461,7 +461,7 @@ The full set gives 12% Delayed damage, +30 Health and +2 Health a second for 8 w
 
 The full set gives 24% Delayed damage for 8 weight, and no defense: a duelist dresses to move, and hitting back cancels damage still to come.
 
-- **Dawn Vestments (Vestments, Normal rarity)**: the Cleric preset's armor, priestly vestments of the light-to-medium tier. **Vestments** (Spirit: Health and Health regeneration) since 2026-10-16 (untyped with 17 defense before). About 1.7× the light tier (light Vestments +60 Health and +4 a second, **Proposed**), with regeneration kept a little lower since the Cleric already heals. **Proposed** numbers:
+- **Dawn Vestments (Vestments, Normal rarity)**: the Cleric preset's armor, priestly vestments of the light-to-medium tier. **Vestments** (Spirit: Health) since 2026-10-16 (untyped with 17 defense before). About 1.7× the light tier (light Vestments +60 Health and +4 a second, **Proposed**), with regeneration kept a little lower since the Cleric already heals. **Proposed** numbers:
 
 | Piece | Slot | Requires | Health | Health regen | Weight |
 |---|---|---|---|---|---|
@@ -698,7 +698,7 @@ An armor gem sits in one of the 4 pieces and works on the wearer, whichever piec
 
 | Gem | Effect | Small / medium / large |
 |---|---|---|
-| **Bulwark** | Increase **everything the piece gives**: a multiplier on its Armor (defense), Barrier, Delayed damage, Health and Health regeneration alike, scaling included (decided 2026-10-25, see below) | 5 / 10 / 20% |
+| **Bulwark** | Increase **everything the piece gives**: a multiplier on its Armor (defense), Barrier, Delayed damage and Health alike, scaling included (decided 2026-10-25, see below) | 5 / 10 / 20% |
 | **Vitality** | Add max Health | 10 / 20 / 40 |
 | **Wellspring** | Add Mana regeneration a second | 0.5 / 1 / 2 |
 | **Second Wind** | Add Stamina regeneration a second | 0.5 / 1 / 2 |
@@ -706,7 +706,7 @@ An armor gem sits in one of the 4 pieces and works on the wearer, whichever piec
 | **Enduring** | Increase buff duration | 10 / 20 / 40% |
 | **Fleetfoot** | Increase movement speed | 3 / 6 / 12% |
 
-**Bulwark, the defense gem** (the user, 2026-10-25: "when I said defence gems I meant it increased all the stats from the armor ... a multiplier from the value and scaling of the armor"): it multiplies each of the five values the piece gives, after the piece's stat scaling and before the gear level (`ArmorData.scaled_hundredths`: `value x scaling x (100 + gem) x gear level`). It Increases only the piece it sits in, so a Plate piece's Bulwark grows its Armor and any Barrier or Health it has, and a Vestments piece's grows its Health and regeneration. The six other armor gems each do what their name says and are not multipliers of the armor (Vitality adds flat Health, Wellspring and Second Wind flat regeneration, Soul Vessel flat Super gauge, Enduring and Fleetfoot are percentages of buffs and walking speed), as decided. The five values are added up over the four pieces **in hundredths and rounded once to the nearest**, because Delayed damage is a few percent a piece and rounding each piece lost the gem (a gem-less piece keeps its old whole-number steps, so no number without gems changed).
+**Bulwark, the defense gem** (the user, 2026-10-25: "when I said defence gems I meant it increased all the stats from the armor ... a multiplier from the value and scaling of the armor"): it multiplies each of the four values the piece gives, after the piece's stat scaling and before the gear level (`ArmorData.scaled_hundredths`: `value x scaling x (100 + gem) x gear level`). It Increases only the piece it sits in, so a Plate piece's Bulwark grows its Armor and any Barrier or Health it has, and a Vestments piece's grows its Health and regeneration. The six other armor gems each do what their name says and are not multipliers of the armor (Vitality adds flat Health, Wellspring and Second Wind flat regeneration, Soul Vessel flat Super gauge, Enduring and Fleetfoot are percentages of buffs and walking speed), as decided. The five values are added up over the four pieces **in hundredths and rounded once to the nearest**, because Delayed damage is a few percent a piece and rounding each piece lost the gem (a gem-less piece keeps its old whole-number steps, so no number without gems changed).
 
 Surge, Fleetshot, Lingering and Fleetfoot are Claude's ideas, taken by the user. Names, colors and numbers are placeholders. Damage is not a gem: it comes from the tier, the stats and the gear level. Stacking is not capped, so a Reduce gem total past 100% just makes the cost 0.
 

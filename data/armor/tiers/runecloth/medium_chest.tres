@@ -13,5 +13,4 @@ armor_type = 9
 requirement = 15
 barrier = 36
 health = 20
-health_regen_milli = 1200
 weight = 6

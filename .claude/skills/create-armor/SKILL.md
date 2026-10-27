@@ -20,7 +20,7 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
   - Gems and enchants aren't in the game yet. Set the `rarity` field and mention that its gem slots will matter once gems exist.
   - A **Legendary** needs unique enchants, which don't exist yet. Build the piece with its rarity and stats, list the intended enchants in the docs as **Proposed**, and say they need the enchant system before they do anything.
 - **Defense and weight come from the material**, not the rarity. Use the tiers in `balance.md` (light: cloth, leather ≈ 1×; medium: chain, scale, brigandine ≈ 2× defense for 2.5× weight; heavy: plate, solid iron or steel ≈ 3× for 4×). If a material could fit two tiers, pick one and say why in the proposal, keeping the slot weighting chest > pants > helm > gloves. Show the damage reduction a full set (or the piece with leather) gives: `100 / (100 + defense)`.
-- **Armor type** (`armor_type`): Plate (needs Strength, gives `defense`), Arcane (needs Intelligence, gives `barrier`), Duelist (needs Precision, gives `glancing_percent`), Vestments (needs Spirit, gives `health` and `health_regen_milli`), one of the 6 hybrids (needs its `requirement` in **both** stats, gives both defenses), or NONE for untyped pieces like the leather set. A typed piece needs a `requirement` that grows with its weight (see the Warlord, Arcane and Duelist sets in `balance.md`); below it, the piece gives nothing.
+- **Armor type** (`armor_type`): Plate (needs Strength, gives `defense`), Arcane (needs Intelligence, gives `barrier`), Duelist (needs Precision, gives `glancing_percent`), Vestments (needs Spirit, gives `health`; Health regeneration is a flat 1% of max Health for everyone, not armor's), one of the 6 hybrids (needs its `requirement` in **both** stats, gives both defenses), or NONE for untyped pieces like the leather set. A typed piece needs a `requirement` that grows with its weight (see the Warlord, Arcane and Duelist sets in `balance.md`); below it, the piece gives nothing.
 - **Archetype → armor type** (see `docs/design/soft-classes/defenses.md`): each stat has one armor type, and each hybrid one that gives both defenses.
 
 | Archetype | Armor type | Requires | Gives | Built? |
@@ -28,13 +28,13 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 | Barbarian | Plate | Strength | Armor (`defense`) | Yes (`ArmorType.PLATE`, Warlord set) |
 | Wizard | Arcane | Intelligence | Barrier (`barrier`) | Yes (`ArmorType.ARCANE`, Arcane set) |
 | Ranger | Duelist | Precision | Glancing Blows | Yes (`ArmorType.DUELIST`, Duelist set) |
-| Cleric | Vestments | Spirit | Health and regeneration | Yes (`ArmorType.VESTMENTS`, Dawn Vestments) |
+| Cleric | Vestments | Spirit | Health | Yes (`ArmorType.VESTMENTS`, Dawn Vestments) |
 | Gladiator | Brigandine | Str / Prec | Armor + Glancing Blows | Yes (`ArmorType.BRIGANDINE`, Gladiator set) |
-| Crusader | Templar Mail | Str / Spirit | Armor + Health regeneration | Yes (`ArmorType.TEMPLAR_MAIL`, Templar set) |
+| Crusader | Templar Mail | Str / Spirit | Armor + Health | Yes (`ArmorType.TEMPLAR_MAIL`, Templar set) |
 | Druid | Barkhide | Str / Int | Armor + Barrier | Yes (`ArmorType.BARKHIDE`, Barkhide set) |
 | Assassin | Shadowweave | Int / Prec | Barrier + Glancing Blows | Yes (`ArmorType.SHADOWWEAVE`, Shadowweave set) |
-| Scholar | Runecloth | Int / Spirit | Barrier + Health regeneration | Yes (`ArmorType.RUNECLOTH`, Runescribe set) |
-| Monk | Pilgrim Wraps | Prec / Spirit | Glancing Blows + Health regeneration | Yes (`ArmorType.PILGRIM_WRAPS`, Pilgrim set) |
+| Scholar | Runecloth | Int / Spirit | Barrier + Health | Yes (`ArmorType.RUNECLOTH`, Runescribe set) |
+| Monk | Pilgrim Wraps | Prec / Spirit | Glancing Blows + Health | Yes (`ArmorType.PILGRIM_WRAPS`, Pilgrim set) |
 
   - Use the archetype or armor type the user names, or infer it from the look (plate and iron: Plate; robes and runes: Arcane) and say which.
   - **Every armor type is buildable** (since 2026-10-16). A hybrid gives both defenses at about half strength each (half of each parent's set at the same weight tier); when its two defenses don't help each other (Shadowweave: Glancing Blows never count what the Barrier soaks), give it more, as the user asked for Shadowweave (about 40% more than half of each).

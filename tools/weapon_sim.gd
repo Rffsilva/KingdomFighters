@@ -160,7 +160,7 @@ func _clear(w: WeaponData) -> int:
 		var mob: FighterStats = _fighter(w)
 		mob.level = 1
 		mob.max_health = MOB_HEALTH
-		mob.health_regen_per_second = 0
+		mob.health_regen = false
 		var angle := TAU * k / MOBS
 		sim.add_fighter(mob, Vector2i(int(cos(angle) * MOB_SPREAD), int(sin(angle) * MOB_SPREAD)), 4)
 	var ticks := 0
