@@ -54,6 +54,10 @@ extends Resource
 @export var offer_lookahead_points := 9
 ## Raffle tickets a Skill loses per stat point the character is short of.
 @export var offer_missing_point_penalty := 2
+## A Skill whose purpose none of the Skills the character already knows has
+## (docs/design/skill-purposes.md) gets this percent of its raffle tickets
+## (**Proposed**, 2026-10-27), so a kit gets variety. 100 turns it off.
+@export var offer_new_purpose_percent := 150
 ## Rerolls of an offer, for a character's whole life, per kind.
 @export var special_rerolls := 5
 @export var super_rerolls := 2
