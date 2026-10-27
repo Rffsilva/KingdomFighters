@@ -5,7 +5,7 @@ Cast time on Specials, Range, CC and Cast time on Supers, Range, CC, Cast time
 and Displacement on Ultimates, keeping its big areas and clutch heals. Leans to the high end (the Neutral body
 Skills cover early levels), with a capstone per kind (Spirit 95 to 100) for
 fighters who go all-in on Spirit.
-Statuses: Rooted, Bound and Burning (and Dazed on body moves). Every number
+Statuses: Rooted and Burning (and Staggered on body moves). Every number
 is **Proposed**.
 """
 
@@ -21,8 +21,8 @@ SKILLS = [
          proj=dict(speed=300, lifetime=50, radius=14, spawn=28, hits=2, interval=8), motion="seal_spark",
          look="holy", shape="crescent"),
     dict(id="rebuking_palm", name="Rebuking Palm", cat="special", type="neutral", req=dict(spirit=12),
-         desc="An open-palmed shove that throws the foe far back, Dazed.",
-         f=(10, 4, 20), dmg=8, hs=22, poise=0, reach=36, hw=22, push=(90, 12), status="dazed",
+         desc="An open-palmed shove that throws the foe far back, Staggered.",
+         f=(10, 4, 20), dmg=8, hs=22, poise=0, reach=36, hw=22, push=(90, 12), status="staggered",
          motion="palm_strike", look="holy", shape="palm"),
     dict(id="lance_of_dawn", name="Lance of Dawn", cat="special", type="holy", req=dict(spirit=12),
          desc="Throws a fast lance of light down the arena that roots whoever it pierces.",
@@ -56,7 +56,7 @@ SKILLS = [
          look="holy", shape="beam"),
     dict(id="fetters_of_heaven", name="Fetters of Heaven", cat="special", type="holy", req=dict(spirit=54),
          desc="Casts a long chain of light that lashes twice, binds the foe and drags them to you.",
-         f=(18, 2, 24), dmg=12, hs=30, poise=1, push=(-80, 10), status="bound",
+         f=(18, 2, 24), dmg=12, hs=30, poise=1, push=(-80, 10), status="rooted",
          proj=dict(speed=420, lifetime=60, radius=12, spawn=28, hits=2, interval=8), motion="whip_overhead",
          look="holy", shape="chain"),
     dict(id="dawn_vigil", name="Dawn Vigil", cat="special", type="holy", req=dict(spirit=54), mana=35, stam=12,
@@ -76,7 +76,7 @@ SKILLS = [
     # --- Specials, tier IV (Spi 78 to 84) ---
     dict(id="heavenfall", name="Heavenfall", cat="special", type="holy", req=dict(spirit=84),
          desc="A great column of light crashes down far ahead, striking four times and binding all inside.",
-         f=(26, 4, 30), dmg=8, hs=36, poise=2, push=(-20, 6), status="bound",
+         f=(26, 4, 30), dmg=8, hs=36, poise=2, push=(-20, 6), status="rooted",
          proj=dict(speed=0, lifetime=30, radius=50, spawn=200, hits=4, interval=7), motion="seal_column",
          look="holy", shape="pillar"),
     dict(id="wings_of_wrath", name="Wings of Wrath", cat="special", type="holy", req=dict(spirit=78),
@@ -95,7 +95,7 @@ SKILLS = [
     dict(id="celestial_judgment", name="Celestial Judgment", cat="special", type="holy", req=dict(spirit=108),
          mana=55, stam=20,
          desc="Heaven passes judgment far ahead: a vast column of light strikes six times, binding and drawing in all inside.",
-         f=(24, 4, 30), dmg=9, hs=44, poise=2, push=(-40, 8), stop=0, status="bound",
+         f=(24, 4, 30), dmg=9, hs=44, poise=2, push=(-40, 8), stop=0, status="rooted",
          proj=dict(speed=0, lifetime=40, radius=90, spawn=220, hits=6, interval=6), motion="seal_column",
          look="holy", shape="pillar"),
     # --- Supers ---
@@ -105,14 +105,14 @@ SKILLS = [
          proj=dict(speed=640, lifetime=50, radius=18, spawn=30, hits=3, interval=6), motion="throw",
          look="holy", shape="spear"),
     dict(id="laying_of_hands", name="Laying of Hands", cat="super", type="neutral", req=dict(spirit=30),
-         desc="Seizes the foe with a glowing hand, then drives a holy palm into them that heals you and sends them reeling (Dazed).",
+         desc="Seizes the foe with a glowing hand, then drives a holy palm into them that heals you and sends them reeling (Staggered).",
          f=(8, 6, 0), dmg=8, hs=30, reach=34, hw=24, move=(40, 0, 8), stop_contact=True, push=(-10, 4),
          motion="grab", look="holy", shape="palm",
          next=dict(suffix="press", name="Laying of Hands Press", f=(6, 4, 26), dmg=20, hs=40, reach=40, hw=26,
-                   push=(80, 12), heal=20, status="dazed", motion="palm_strike", shape="palm")),
+                   push=(80, 12), heal=20, status="staggered", motion="palm_strike", shape="palm")),
     dict(id="bell_of_judgment", name="Bell of Judgment", cat="super", type="holy", req=dict(spirit=30),
          desc="Rings a great bell: a fast booming wave around you that binds everyone near and pushes them away.",
-         f=(6, 6, 22), dmg=16, hs=28, area=90, push=(50, 10), status="bound",
+         f=(6, 6, 22), dmg=16, hs=28, area=90, push=(50, 10), status="rooted",
          motion="raise", look="holy", shape="shockwave"),
     dict(id="thurible_storm", name="Thurible Storm", cat="super", type="holy", req=dict(spirit=48),
          desc="Whirls a blazing censer on its chain while striding ahead, burning and drawing in everyone around.",
@@ -134,7 +134,7 @@ SKILLS = [
          motion="burst", look="holy", shape="nova"),
     dict(id="divine_shackles", name="Divine Shackles", cat="super", type="holy", req=dict(spirit=78),
          desc="Flings chains of light across the arena that bind the foe and haul them right up to you.",
-         f=(14, 2, 26), dmg=12, hs=30, push=(-90, 12), status="bound",
+         f=(14, 2, 26), dmg=12, hs=30, push=(-90, 12), status="rooted",
          proj=dict(speed=480, lifetime=50, radius=16, spawn=28, hits=2, interval=8), motion="whip_overhead",
          look="holy", shape="chain"),
     dict(id="sacrament_of_flame", name="Sacrament of Flame", cat="super", type="holy", req=dict(spirit=84),
@@ -144,18 +144,18 @@ SKILLS = [
     # --- Capstone Super (Spi 114) ---
     dict(id="gates_of_dawn", name="Gates of Dawn", cat="super", type="holy", req=dict(spirit=108),
          desc="Throws open the gates of dawn: a vast beam of light sweeps the whole arena six times and binds whoever it touches.",
-         f=(14, 2, 28), dmg=9, hs=40, push=(50, 10), stop=0, status="bound",
+         f=(14, 2, 28), dmg=9, hs=40, push=(50, 10), stop=0, status="rooted",
          proj=dict(speed=720, lifetime=45, radius=40, spawn=30, hits=6, interval=5), motion="sceptre_flash",
          look="holy", shape="beam"),
     # --- Ultimates (Apotheosis is the capstone, Spi 120) ---
     dict(id="lance_of_heaven", name="Lance of Heaven", cat="ultimate", type="holy", req=dict(spirit=54),
          desc="Hurls a colossal lance of light the length of the arena; it strikes four times and binds whoever it pierces.",
-         f=(12, 2, 26), dmg=10, hs=40, push=(50, 10), stop=0, status="bound",
+         f=(12, 2, 26), dmg=10, hs=40, push=(50, 10), stop=0, status="rooted",
          proj=dict(speed=700, lifetime=50, radius=30, spawn=30, hits=4, interval=5), motion="throw",
          look="holy", shape="spear"),
     dict(id="halo_of_judgment", name="Halo of Judgment", cat="ultimate", type="holy", req=dict(spirit=84),
          desc="A vast ring of light slams down around you in an instant, dragging everyone in and binding them.",
-         f=(8, 6, 22), dmg=36, hs=44, area=130, push=(-60, 12), status="bound",
+         f=(8, 6, 22), dmg=36, hs=44, area=130, push=(-60, 12), status="rooted",
          motion="raise", look="holy", shape="holy_light"),
     dict(id="apotheosis", name="Apotheosis", cat="ultimate", type="holy", req=dict(spirit=108),
          desc="Capstone: ascends and crashes down far ahead in a burst of glory that roots all it strikes; if it lands you become radiant: steadier, faster and cheaper to cast.",

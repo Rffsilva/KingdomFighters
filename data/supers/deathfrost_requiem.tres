@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/supers/deathfrost_requiem_buff.tres" id="2_ref"]
-[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="3_ref"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"deathfrost_requiem"
 display_name = "Deathfrost Requiem"
-description = "A killing frost blooms around you, dragging foes in, chilled; if it lands you strike faster."
+description = "A killing frost blooms around you, dragging foes in, slowed; if it lands you strike faster."
 required_class = 2
 kind = 0
 startup = 14

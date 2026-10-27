@@ -169,24 +169,21 @@ Built 2026-10-15 (the user: "the game is a bit slow").
 - **Mana**: Specials need their full Mana cost to start, paid upfront like Stamina. Weapon attack damage restores Mana (100% of the damage dealt, a variable). Special damage restores none. Mana also regenerates slowly (prototype: 3 per second, from Intelligence later).
 
 ## Status Effects (crowd control)
-Built 2026-10-15. Every number is **Proposed**. An attack, Skill or projectile can carry a **status effect** that it puts on whoever it **hits** (not on a block or a parry). It's data: a `BuffData` on the action's `hit_status`. A fighter has one status effect at a time; a new one replaces the old one. Status timers pause during hitstop like every timer, and a KO clears the effect.
-- **Slow** (Chilled, Staggered): moves and acts slower. Walking speed drops (Chilled: 60%), and attacks and Specials play their SF and RF slower (Chilled: 80% speed: one frame in five is held). AF frames are never stretched, like Dexterity and speed buffs.
-- **Root** (Rooted, and the longer Bound): can't walk (turning still works). Attacks, Skills and the dodge still work, with their own movement, so a rooted fighter can still escape or fight back. After a root ends, the fighter is **immune to roots** for 90 frames (`SimConfig.root_immunity_frames`), so no one can be kept rooted (PvP).
+Built 2026-10-15. **Cut to six on 2026-10-27** (streamlining round 2): Bound became Rooted (75 frames now, not 150), Chilled became Slowed, and Winded and Dazed became Staggered; the **Proposed** mapping, numbers unchanged on the survivors. Every number is **Proposed**. An attack, Skill or projectile can carry a **status effect** that it puts on whoever it **hits** (not on a block or a parry). It's data: a `BuffData` on the action's `hit_status`. A fighter has one status effect at a time; a new one replaces the old one. Status timers pause during hitstop like every timer, and a KO clears the effect.
+- **Slow** (Slowed, Staggered): moves and acts slower. Walking speed drops (Slowed: 60%), and attacks and Specials play their SF and RF slower (Slowed: 80% speed: one frame in five is held). Staggered is the heavy hits' version: shorter on speed, longer on walking. AF frames are never stretched, like Dexterity and speed buffs.
+- **Root** (Rooted): can't walk (turning still works). Attacks, Skills and the dodge still work, with their own movement, so a rooted fighter can still escape or fight back. After a root ends, the fighter is **immune to roots** for 90 frames (`SimConfig.root_immunity_frames`), so no one can be kept rooted (PvP).
 - **Damage over time** (Burning, Poisoned, Bleeding): a little damage every few frames, after armor. No hitstun, no Super gauge, no Mana. It can KO.
 - **Higher ranks shake it off faster**: each rank above Normal cuts the duration by 30% (`SimConfig.status_rank_cut_percent`): Champion 70%, Elite 40%, Boss 10%. Players are Normal rank.
 - **Stun** (can't act) is planned, not built.
 
 | Status | Duration | Effect | Archetypes using it (2026-10-16) |
 |---|---|---|---|
-| Chilled (Slow) | 150 frames | Move 60%, attacks and Specials 80% | Wizard, Assassin, Scholar |
-| Staggered (Slow) | 120 frames | Move 50%, attacks and Specials 85% | Barbarian, Ranger, Gladiator, Monk |
-| Rooted | 75 frames | Can't walk | Wizard, Ranger, Cleric, Gladiator, Druid, Assassin, Scholar, Monk |
-| Bound (Root) | 150 frames | Can't walk | Cleric, Crusader, Scholar, Monk |
+| Slowed (Slow) | 150 frames | Move 60%, attacks and Specials 80% | Wizard, Assassin, Scholar |
+| Staggered (Slow) | 120 frames | Move 50%, attacks and Specials 85% | Barbarian, Ranger, Gladiator, Monk, and the Neutral body Skills |
+| Rooted | 75 frames | Can't walk | Wizard, Ranger, Cleric, Crusader, Gladiator, Druid, Assassin, Scholar, Monk |
 | Burning | 120 frames | 2 damage every 20 frames (12) | Wizard, Cleric, Crusader, Assassin, Scholar, Monk |
 | Poisoned | 300 frames | 1 damage every 15 frames (20) | Druid, Assassin |
 | Bleeding | 180 frames | 2 damage every 30 frames (12) | Barbarian, Ranger, Gladiator, Crusader, Druid, Assassin |
-| Winded (Slow) | 60 frames | Move 70% | Neutral body Skills |
-| Dazed (Slow) | 90 frames | Move 75%, attacks and Specials 85% | Neutral body Skills |
 
 Which Skill carries which status is in the Skills' data (`hit_status`); [skill-charts.md](../content/skill-charts.md) scores each one's CC.
 

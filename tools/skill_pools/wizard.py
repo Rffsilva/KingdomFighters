@@ -4,7 +4,7 @@ Fills its star chart's gaps (2026-10-18): Area, CC, Displacement and Utility on
 Specials, Displacement and CC on Supers, Range, CC and Cast time on Ultimates,
 while keeping its long Range. Leans toward the high end (the Neutral body Skills
 cover early levels), with a capstone of each kind for an all-in Intelligence
-build (Int 95 to 100). Statuses: Chilled, Rooted and Burning. Every number is
+build (Int 95 to 100). Statuses: Slowed, Rooted and Burning. Every number is
 **Proposed**.
 """
 
@@ -31,8 +31,8 @@ SKILLS = [
          motion="focus_pulse", look="arcane"),
     # --- Specials, tier II (Int 24 to 30) ---
     dict(id="frost_nova", name="Frost Nova", cat="special", type="magic", req=dict(int=24),
-         desc="A burst of frost around you that pushes foes off and leaves them Chilled.",
-         f=(10, 4, 30), dmg=14, hs=24, poise=1, area=70, push=(20, 6), status="chilled", inv=(0, 10),
+         desc="A burst of frost around you that pushes foes off and leaves them Slowed.",
+         f=(10, 4, 30), dmg=14, hs=24, poise=1, area=70, push=(20, 6), status="slowed", inv=(0, 10),
          motion="burst", look="ice", shape="frost"),
     dict(id="gravity_orb", name="Gravity Orb", cat="special", type="magic", req=dict(int=30),
          desc="Lobs a slow, heavy orb that hits four times and drags the enemy along toward you.",
@@ -59,7 +59,7 @@ SKILLS = [
          motion="burst", look="fire", shape="flames"),
     dict(id="hailstorm", name="Hailstorm", cat="special", type="magic", req=dict(int=54),
          desc="Calls a storm of hail onto the spot far ahead, battering and Chilling all under it.",
-         f=(20, 2, 26), dmg=8, hs=22, poise=1, push=(10, 4), status="chilled",
+         f=(20, 2, 26), dmg=8, hs=22, poise=1, push=(10, 4), status="slowed",
          proj=dict(speed=0, lifetime=50, radius=60, spawn=260, hits=4, interval=12), motion="sky",
          look="ice", shape="meteor"),
     dict(id="thunderbolt", name="Thunderbolt", cat="special", type="magic", req=dict(int=48),
@@ -94,8 +94,8 @@ SKILLS = [
          f=(16, 32, 30), dmg=15, hs=30, poise=2, area=110, rehit=8, push=(20, 6), status="rooted",
          inv=(0, 16), motion="sky", look="lightning", shape="sky_lightning"),
     dict(id="frost_ray", name="Frost Ray", cat="special", type="magic", req=dict(int=78),
-         desc="Fires a freezing ray across the arena that hits three times and leaves the target Chilled.",
-         f=(20, 2, 28), dmg=14, hs=28, poise=2, push=(20, 6), status="chilled",
+         desc="Fires a freezing ray across the arena that hits three times and leaves the target Slowed.",
+         f=(20, 2, 28), dmg=14, hs=28, poise=2, push=(20, 6), status="slowed",
          proj=dict(speed=600, lifetime=40, radius=16, spawn=30, hits=3, interval=5), motion="beam",
          look="ice", shape="beam"),
     # --- Special, capstone (Int 114): for an all-in Intelligence build ---
@@ -107,7 +107,7 @@ SKILLS = [
     # --- Supers ---
     dict(id="glacial_wave", name="Glacial Wave", cat="super", type="magic", req=dict(int=24),
          desc="Sends a wide wave of frost rolling across the arena that hits four times and Chills.",
-         f=(14, 2, 28), dmg=8, hs=26, push=(30, 8), status="chilled",
+         f=(14, 2, 28), dmg=8, hs=26, push=(30, 8), status="slowed",
          proj=dict(speed=380, lifetime=60, radius=30, spawn=30, hits=4, interval=8), motion="staff_sweep",
          look="ice", shape="crescent"),
     dict(id="concussion", name="Concussion", cat="super", type="magic", req=dict(int=30),
@@ -125,8 +125,8 @@ SKILLS = [
          proj=dict(speed=0, lifetime=60, radius=50, spawn=240, hits=6, interval=10), motion="raise",
          look="fire", shape="flames"),
     dict(id="polar_vortex", name="Polar Vortex", cat="super", type="magic", req=dict(int=54),
-         desc="A freezing whirlwind spins around you, dragging foes into its eye, Chilled.",
-         f=(12, 30, 30), dmg=7, hs=26, area=120, rehit=6, push=(-60, 10), status="chilled",
+         desc="A freezing whirlwind spins around you, dragging foes into its eye, Slowed.",
+         f=(12, 30, 30), dmg=7, hs=26, area=120, rehit=6, push=(-60, 10), status="slowed",
          motion="spin", look="ice", shape="vortex"),
     dict(id="thunder_spear", name="Thunder Spear", cat="super", type="magic", req=dict(int=60),
          desc="Hurls a spear of lightning across the arena that blasts the enemy back and pins them (Rooted).",
@@ -158,7 +158,7 @@ SKILLS = [
     # --- Ultimates ---
     dict(id="winters_lance", name="Winter's Lance", cat="ultimate", type="magic", req=dict(int=54),
          desc="Fires a colossal lance of ice down the whole arena that strikes four times and Chills.",
-         f=(10, 4, 24), dmg=16, hs=30, push=(20, 6), status="chilled",
+         f=(10, 4, 24), dmg=16, hs=30, push=(20, 6), status="slowed",
          proj=dict(speed=600, lifetime=40, radius=40, spawn=30, hits=4, interval=5), motion="beam",
          look="ice", shape="spear"),
     dict(id="wrath_of_the_storm", name="Wrath of the Storm", cat="ultimate", type="magic", req=dict(int=84),

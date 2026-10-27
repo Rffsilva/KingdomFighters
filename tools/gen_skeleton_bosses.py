@@ -38,7 +38,7 @@ def bone_king():
         "Drives the halberd into the ground: a ring of bone around him, after a long wind-up.",
         startup=64, active=6, recovery=54, damage=66, hitstun=40, blockstun=16, poise="super", hitstop=16,
         area_radius=120, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("dazed"), **TELEGRAPH)
+        hit_status=STATUS("staggered"), **TELEGRAPH)
     toss_shot = projectile(d + "bone_toss_projectile.tres", speed=260, lifetime=80, radius=24,
                            spawn_distance=50)
     toss = action(
@@ -92,7 +92,7 @@ def lich():
         d + "soul_orb.tres", "soul_orb", "Soul Orb",
         "Lets a pale orb drift toward you: it bursts where the ring shows when its time is up.",
         startup=52, active=4, recovery=54, damage=56, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
-        is_special=True, mana_cost=0, projectile=orb_shot, hit_status=STATUS("chilled"), **TELEGRAPH)
+        is_special=True, mana_cost=0, projectile=orb_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     circle = action(
         d + "grave_circle.tres", "grave_circle", "Grave Circle",
         "Bony hands claw out of the floor in a ring around him and hold whoever stands in it.",
@@ -137,7 +137,7 @@ def lich():
     bolt = action(
         d + "soul_bolt.tres", "soul_bolt", "Soul Bolt", "A small, slow bolt of cold that slows whoever it hits.",
         startup=40, active=3, recovery=60, damage=14, hitstun=16, blockstun=8, poise="light", hitstop=8,
-        is_special=True, mana_cost=0, projectile=bolt_shot, hit_status=STATUS("chilled"))
+        is_special=True, mana_cost=0, projectile=bolt_shot, hit_status=STATUS("slowed"))
     thrall_ai = ai(d + "thrall_ai.tres", aggro_range=700, spacing=220, spacing_tolerance=30, light_weight=20,
                    medium_weight=0, heavy_weight=0, special_weight=45, attack_cooldown_min=90,
                    attack_cooldown_max=150)
@@ -171,7 +171,7 @@ def grave_knight():
         "Slams the shield into whoever is in front of him: slow, and it staggers.",
         startup=34, active=6, recovery=58, damage=74, hitstun=42, blockstun=16, poise="super", hitstop=16,
         reach=62, half_width=56, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("dazed"), **TELEGRAPH)
+        hit_status=STATUS("staggered"), **TELEGRAPH)
     wall = action(
         d + "shield_wall.tres", "shield_wall", "Shield Wall",
         "Raises the tower shield and walks forward: hits from the front bounce off. Go around, or wait for the bash.",

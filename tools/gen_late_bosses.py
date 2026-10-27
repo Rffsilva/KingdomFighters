@@ -47,7 +47,7 @@ def warchief():
         "Spins with the greataxe held out: a ring around him after a long wind-up, and he staggers whoever it hits.",
         startup=62, active=8, recovery=56, damage=62, hitstun=40, blockstun=16, poise="super", hitstop=16,
         area_radius=112, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("dazed"), **TELEGRAPH)
+        hit_status=STATUS("staggered"), **TELEGRAPH)
     leap = action(
         d + "savage_leap.tres", "savage_leap", "Savage Leap",
         "Crouches, then leaps a long way at whoever stands far from him and lands with the axe.",
@@ -117,7 +117,7 @@ def mountain_troll():
         "Brings both fists down: the floor heaves in a wide ring and staggers everything in it.",
         startup=66, active=6, recovery=56, damage=66, hitstun=42, blockstun=16, poise="super", hitstop=16,
         area_radius=132, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("dazed"), **TELEGRAPH)
+        hit_status=STATUS("staggered"), **TELEGRAPH)
     stone_skin = buff(d + "stoneskin_buff.tres", "stoneskin", "Stoneskin", duration=900, poise_bonus=2,
                       move_speed_percent=105)
     deep = action(
@@ -241,13 +241,13 @@ def wyrm():
         "Spins and sweeps his tail round in a wide ring: jump back or be knocked flat.",
         startup=56, active=8, recovery=50, damage=58, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
         area_radius=140, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("dazed"), **TELEGRAPH)
+        hit_status=STATUS("staggered"), **TELEGRAPH)
     gust_shot = projectile(d + "wing_gust_projectile.tres", speed=340, lifetime=70, radius=36, spawn_distance=50)
     gust = action(
         d + "wing_gust.tres", "wing_gust", "Wing Gust",
         "Beats his wings: a cold gust rolls down the line and slows whoever it hits.",
         startup=50, active=4, recovery=48, damage=40, hitstun=30, blockstun=14, poise="medium", hitstop=12,
-        is_special=True, mana_cost=0, projectile=gust_shot, hit_status=STATUS("chilled"), **TELEGRAPH)
+        is_special=True, mana_cost=0, projectile=gust_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     fire_buff = buff(d + "dragonfire_buff.tres", "dragonfire", "Dragonfire", duration=900, move_speed_percent=110,
                      action_speed_percent=115)
     roar = action(
@@ -348,7 +348,7 @@ def bonecaller():
                   "Shrieks with the dead in his throat: a ring around him that staggers whoever it hits.",
                   startup=60, active=8, recovery=54, damage=60, hitstun=40, blockstun=16, poise="super", hitstop=16,
                   area_radius=122, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
-                  hit_status=STATUS("dazed"), **TELEGRAPH)
+                  hit_status=STATUS("staggered"), **TELEGRAPH)
     call, last = summon_pair(d, "call_the_fallen", "Call the Fallen",
                              "Chants over a pile of bones: orc grunts rise from the dirt and fight harder.",
                              "Bloodmoon Rite", "Paints his face in blood: more of the horde and a faster Grasha.",
@@ -383,7 +383,7 @@ def siegebreaker():
                     "Brings the hammer down like a battering ram: the floor cracks in a wide ring.",
                     startup=68, active=6, recovery=58, damage=68, hitstun=42, blockstun=16, poise="super", hitstop=16,
                     area_radius=130, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
-                    hit_status=STATUS("dazed"), **TELEGRAPH)
+                    hit_status=STATUS("staggered"), **TELEGRAPH)
     call, last = summon_pair(d, "battle_horn", "Battle Horn",
                              "Blows the horn of the siege: orc grunts pour in from the gate.",
                              "Break the Line", "Throws away the shield wall: more of the horde, and Dukar fights faster.",
@@ -448,14 +448,14 @@ def frost_troll():
     shard_shot = projectile(d + "ice_boulder_projectile.tres", speed=260, lifetime=90, radius=30, spawn_distance=60,
                             burst_radius=90)
     shard = action(d + "ice_boulder.tres", "ice_boulder", "Ice Boulder",
-                   "Heaves a block of ice: it shatters where the ring shows, and whoever it touches is chilled.",
+                   "Heaves a block of ice: it shatters where the ring shows, and whoever it touches is slowed.",
                    startup=54, active=4, recovery=54, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
-                   is_special=True, mana_cost=0, projectile=shard_shot, hit_status=STATUS("chilled"), **TELEGRAPH)
+                   is_special=True, mana_cost=0, projectile=shard_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     frost = action(d + "frost_pound.tres", "frost_pound", "Frost Pound",
                    "Pounds the floor: frost races out in a wide ring and chills everything in it.",
                    startup=66, active=6, recovery=56, damage=62, hitstun=40, blockstun=16, poise="super", hitstop=16,
                    area_radius=132, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
-                   hit_status=STATUS("chilled"), **TELEGRAPH)
+                   hit_status=STATUS("slowed"), **TELEGRAPH)
     call, last = summon_pair(d, "glacier_call", "Glacier Call",
                              "Bellows into the cold: troll grunts climb out of the ice.",
                              "Whiteout", "The blizzard answers him: more trolls, and a faster Frostgrim.",
@@ -560,7 +560,7 @@ def ember_drake():
                     "Spreads his wings and beats them down: a wide ring knocks everyone back.",
                     startup=58, active=8, recovery=52, damage=58, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
                     area_radius=138, push_distance=90, push_frames=10, is_special=True, mana_cost=0,
-                    hit_status=STATUS("dazed"), **TELEGRAPH)
+                    hit_status=STATUS("staggered"), **TELEGRAPH)
     call, last = summon_pair(d, "drake_roar", "Drake's Roar",
                              "Roars so the roost shakes: dragonkin grunts swoop down.",
                              "Inferno", "The fire inside him bursts out: more dragonkin, and a faster Skarn.",
@@ -590,12 +590,12 @@ def frost_wyrm():
                     "Draws a deep breath, then freezes a long cone in front of her: slow to start, and it chills.",
                     startup=64, active=20, recovery=60, damage=64, hitstun=38, blockstun=18, poise="super", hitstop=14,
                     reach=240, half_width=66, push_distance=40, push_frames=8, is_special=True, mana_cost=0,
-                    hit_status=STATUS("chilled"), **TELEGRAPH)
+                    hit_status=STATUS("slowed"), **TELEGRAPH)
     shard_shot = projectile(d + "ice_shards_projectile.tres", speed=340, lifetime=70, radius=34, spawn_distance=50)
     shards = action(d + "ice_shards.tres", "ice_shards", "Ice Shards",
                     "Beats her wings and throws a spray of ice down the line: it chills whoever it hits.",
                     startup=50, active=4, recovery=48, damage=44, hitstun=30, blockstun=14, poise="medium", hitstop=12,
-                    is_special=True, mana_cost=0, projectile=shard_shot, hit_status=STATUS("chilled"), **TELEGRAPH)
+                    is_special=True, mana_cost=0, projectile=shard_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     call, last = summon_pair(d, "winter_roar", "Winter's Roar",
                              "Roars and the air turns to snow: dragonkin grunts drop from the ceiling.",
                              "Deep Winter", "The roost freezes over: more dragonkin, and a faster Nyssara.",

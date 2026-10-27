@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/specials/frostbitten_page_projectile.tres" id="2_ref"]
 [ext_resource type="Resource" path="res://data/specials/page_wind.tres" id="3_ref"]
-[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="4_ref"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="4_ref"]
 
 [resource]
 script = ExtResource("1_script")

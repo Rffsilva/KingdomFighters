@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/bosses/frostgrim/ice_boulder_projectile.tres" id="2_r"]
-[ext_resource type="Resource" path="res://data/statuses/chilled.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_r"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"ice_boulder"
 display_name = "Ice Boulder"
-description = "Heaves a block of ice: it shatters where the ring shows, and whoever it touches is chilled."
+description = "Heaves a block of ice: it shatters where the ring shows, and whoever it touches is slowed."
 kind = 0
 startup = 54
 active = 4

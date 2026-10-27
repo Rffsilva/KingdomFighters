@@ -15,7 +15,7 @@ const LEATHER_HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
 const IRON_HELM: ArmorData = preload("res://data/armor/standalone/brigand_chief_iron_helm.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const ROOTED: BuffData = preload("res://data/statuses/rooted.tres")
-const CHILLED: BuffData = preload("res://data/statuses/chilled.tres")
+const SLOWED: BuffData = preload("res://data/statuses/slowed.tres")
 const BURNING: BuffData = preload("res://data/statuses/burning.tres")
 const POISONED: BuffData = preload("res://data/statuses/poisoned.tres")
 const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
@@ -316,7 +316,7 @@ func _init() -> void:
 		test_presets_are_level_30_builds,
 		test_presets_learned_skills_work,
 		test_body_skills_need_no_weapon_or_stats,
-		test_body_skills_wind_and_daze,
+		test_body_skills_stagger,
 		test_battle_cry_and_iron_body_buff_the_user,
 		test_second_wind_heals,
 		test_somersault_kick_is_invulnerable_as_it_starts,
@@ -953,12 +953,12 @@ func test_root_stops_walking_then_immunity() -> void:
 func test_slow_cuts_movement_and_attack_speed() -> void:
 	var normal := _make_sim(200)
 	var slowed := _make_sim(200)
-	slowed.apply_status(slowed.fighters[1], CHILLED)
+	slowed.apply_status(slowed.fighters[1], SLOWED)
 	var free_walk := _walk_dummy(normal, 30)
 	var slow_walk := _walk_dummy(slowed, 30)
-	_check(free_walk > 0 and slow_walk * 100 <= free_walk * (CHILLED.move_speed_percent + 5), "walks at %d%% speed (%d vs %d px)"
-		% [CHILLED.move_speed_percent, slow_walk, free_walk])
-	slowed.apply_status(slowed.fighters[0], CHILLED)
+	_check(free_walk > 0 and slow_walk * 100 <= free_walk * (SLOWED.move_speed_percent + 5), "walks at %d%% speed (%d vs %d px)"
+		% [SLOWED.move_speed_percent, slow_walk, free_walk])
+	slowed.apply_status(slowed.fighters[0], SLOWED)
 	var lengths := []
 	for sim in [_make_sim(200), slowed]:
 		var player: FighterState = sim.fighters[0]
@@ -4375,8 +4375,7 @@ func test_ai_dash_attacks_out_of_a_sidestep() -> void:
 
 # --- Neutral body Skills ---
 
-const WINDED: BuffData = preload("res://data/statuses/winded.tres")
-const DAZED: BuffData = preload("res://data/statuses/dazed.tres")
+const STAGGERED: BuffData = preload("res://data/statuses/staggered.tres")
 const TIGER_KNUCKLE: ActionData = preload("res://data/specials/tiger_knuckle.tres")
 const HEADBUTT: ActionData = preload("res://data/specials/headbutt.tres")
 const BATTLE_CRY: ActionData = preload("res://data/specials/battle_cry.tres")
@@ -4420,15 +4419,14 @@ func test_body_skills_need_no_weapon_or_stats() -> void:
 			_check(_starts(sim, "ult", a), "%s with %s" % [a.display_name, name])
 
 
-func test_body_skills_wind_and_daze() -> void:
-	for pair in [[TIGER_KNUCKLE, WINDED], [HEADBUTT, DAZED]]:
+func test_body_skills_stagger() -> void:
+	for pair in [[TIGER_KNUCKLE, STAGGERED], [HEADBUTT, STAGGERED]]:
 		var a: ActionData = pair[0]
 		var sim := _class_sim(null, null, 10, [a])
 		_run(sim, a.startup + a.active + 1, {0: [_input("x"), null]})
 		_check(sim.fighters[1].status_effect == pair[1], "%s puts %s on the target" % [a.display_name, pair[1].id])
-	# Winded slows walking; Dazed slows walking and actions.
-	_check(WINDED.move_speed_percent < 100 and DAZED.move_speed_percent < 100
-		and DAZED.action_speed_percent < 100, "Winded and Dazed slow the target")
+	_check(STAGGERED.move_speed_percent < 100 and STAGGERED.action_speed_percent < 100,
+		"Staggered slows walking and actions")
 
 
 func test_battle_cry_and_iron_body_buff_the_user() -> void:
@@ -4480,7 +4478,7 @@ func test_giant_swing_grabs_then_swings() -> void:
 		if player.status == FighterState.Status.ACTION:
 			seen[player.action] = true
 	_check(GIANT_SWING.next_action in seen, "the grab chains into the swing")
-	_check(sim.fighters[1].status_effect == DAZED, "the swing leaves the target dazed")
+	_check(sim.fighters[1].status_effect == STAGGERED, "the swing leaves the target staggered")
 
 
 func test_inner_awakening_buffs_only_on_contact() -> void:

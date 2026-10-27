@@ -38,7 +38,7 @@ The combat lessons were checked against the combat rework on the same pass: the 
 The user asked for feedback from the tutorial as a new player and then "fix all of it". What changed (wording **Proposed**):
 - The Move lesson's card names the bars (red Health, green Stamina, blue Mana) and the Esc / Start menu.
 - Timing words got numbers or cues: the guard counter, guard dash and parry counter windows are 5 frames ("about a twelfth of a second"), the link says "the moment the swing ends, while the dummy is still reeling".
-- Jargon is explained where it first shows: gatling next to chain, Champion (a tougher rank), Chilled (slowed). Some cards were cut shorter (Long combo, Super reversal, Poise).
+- Jargon is explained where it first shows: gatling next to chain, Champion (a tougher rank), Slowed (slowed). Some cards were cut shorter (Long combo, Super reversal, Poise).
 - Weapon swap says the Skill bar changes (the HUD no longer shows the set).
 - Final test says you can't lose (a fallen player's Health refills).
 - The closing cards say the defense button blocks with a shield, that the tutorial's Skills belong to ready-made fighters, and where to go to play (Kingdom, the Helper, the Trainer, the Dungeon door).
@@ -46,7 +46,7 @@ The user asked for feedback from the tutorial as a new player and then "fix all 
 - Fixed: opening the Tutorial from the main menu always started on lesson 1 instead of the first unfinished one (`first_unfinished` assigned an untyped array).
 
 ### Language pass (2026-10-26)
-A fresh agent with no knowledge of the game read every card in order and judged the wording (`/mnt/project-files/tutorial-review/naive-player-review.md`). Changes: "combo" is defined in the Light attack card, a link and a cancel are explained in plain words, timing words say "as the hit connects", the defense button is named as the parry/block button, Specials say which keys they are on and what the bottom (Skill) bar is, Poise is reworded, and the closing cards lost the place names (Helper, Trainer, courtyard...) and keep one next step each. Second pass: "attack" is what is thrown and "hit" what lands (no more strike, blow, swing), Slow is the kind of effect and Chilled the status, the window numbers became "press as soon as you see the flash".
+A fresh agent with no knowledge of the game read every card in order and judged the wording (`/mnt/project-files/tutorial-review/naive-player-review.md`). Changes: "combo" is defined in the Light attack card, a link and a cancel are explained in plain words, timing words say "as the hit connects", the defense button is named as the parry/block button, Specials say which keys they are on and what the bottom (Skill) bar is, Poise is reworded, and the closing cards lost the place names (Helper, Trainer, courtyard...) and keep one next step each. Second pass: "attack" is what is thrown and "hit" what lands (no more strike, blow, swing), Slow is the kind of effect and Slowed the status, the window numbers became "press as soon as you see the flash".
 
 ## Lessons
 
