@@ -10,6 +10,12 @@ extends Resource
 ## The bosses of the optional boss room: one is picked per dungeon.
 @export var bosses: Array[StringName] = []
 @export var levels: Array[DungeonLevel] = []
+## The floors of the dungeon, first to last: the `DungeonLevel` number each one plays.
+## Clearing a floor opens the next; the last floor ends with the boss. Floor 1 ends with an
+## Elite, floor 2 with a Fighter (level 1 of the theme, ending in a Champion, is no floor).
+@export var floor_levels: Array[int] = [2, 3, 4]
+## The character levels this dungeon should be cleared within (min, max), shown by the Gatekeeper.
+@export var recommended_levels := Vector2i(1, 10)
 ## What the Gatekeeper says about each level (shown on his menu), level 1 first.
 @export var gatekeeper_lines: Array[String] = []
 
@@ -93,3 +99,18 @@ func level_data(number: int) -> DungeonLevel:
 ## The Gatekeeper's line for dungeon level `number`, or "".
 func gatekeeper_line(number: int) -> String:
 	return gatekeeper_lines[number - 1] if number >= 1 and number <= gatekeeper_lines.size() else ""
+
+
+## How many floors the dungeon has.
+func floor_count() -> int:
+	return floor_levels.size()
+
+
+## The `DungeonLevel` number floor `number` (1 to floor_count) plays, or 0.
+func level_of_floor(number: int) -> int:
+	return floor_levels[number - 1] if number >= 1 and number <= floor_levels.size() else 0
+
+
+## The floor that plays level `number`, or 0 when no floor does.
+func floor_of_level(number: int) -> int:
+	return floor_levels.find(number) + 1

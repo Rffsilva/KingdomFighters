@@ -17,6 +17,9 @@ var appearance := Appearance.new()
 var level := 1
 ## Experience held toward the next level (docs/design/experience.md).
 var xp := 0
+## The farthest floor this character has cleared in each dungeon: theme id -> floor (the boss
+## floor opens the next dungeon, see DungeonRun.floor_open).
+var dungeon_floors := {}
 ## When this character was last changed on a device or an account (seconds since
 ## 1970), written by CharacterRoster.save; 0 for a save from before. It lets the
 ## sign-in to the game server tell which copy of a character is the newer one.
@@ -375,6 +378,20 @@ func picked() -> int:
 	return level if picked_level < 0 else picked_level
 
 
+## The farthest floor cleared in dungeon `theme_id` (0 for none).
+func floors_cleared(theme_id: StringName) -> int:
+	return int(dungeon_floors.get(String(theme_id), 0))
+
+
+## Writes down that floor `floor_number` of dungeon `theme_id` was cleared. Returns whether
+## it was a new best.
+func record_clear(theme_id: StringName, floor_number: int) -> bool:
+	if floor_number <= floors_cleared(theme_id):
+		return false
+	dungeon_floors[String(theme_id)] = floor_number
+	return true
+
+
 ## Adds experience: levels rise as it fills (the level-up pages are shown for
 ## them later), and it is dropped at the highest level. Returns the levels
 ## gained.
@@ -395,6 +412,7 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"appearance": appearance.to_dict(),
 		"level": level,
 		"xp": xp,
+		"dungeon_floors": dungeon_floors.duplicate(),
 		"picked_level": picked(),
 		"stats": stats.duplicate(),
 		"specials": _paths(specials),
@@ -424,6 +442,10 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	c.appearance = Appearance.from_dict(look if look is Dictionary else {}, RIG.skin_tones.size())
 	c.level = int(d.get("level", 1))
 	c.xp = maxi(int(d.get("xp", 0)), 0)
+	var floors = d.get("dungeon_floors", {})
+	if floors is Dictionary:
+		for key in floors:
+			c.dungeon_floors[str(key)] = maxi(int(floors[key]), 0)
 	c.saved_at = maxi(int(d.get("saved_at", 0)), 0)
 	# A save from before levels were earned has all its levels picked.
 	c.picked_level = clampi(int(d.get("picked_level", c.level)), 1, maxi(c.level, 1))
@@ -479,6 +501,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 func to_code() -> String:
 	var d := to_dict(true)
 	d.erase("xp")
+	d.erase("dungeon_floors")
 	d.erase("picked_level")
 	d.erase("rerolls_used")
 	d.erase("offer_level")

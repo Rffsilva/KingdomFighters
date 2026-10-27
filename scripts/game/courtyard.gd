@@ -379,6 +379,7 @@ func _open_gate() -> void:
 	touch.release_all()
 	touch.visible = false
 	var reason := descent_blocked()
+	gate.sheet = character
 	gate.open(staging_party(), reason == "", reason, joinable_runs())
 
 
