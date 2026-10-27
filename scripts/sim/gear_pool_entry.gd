@@ -8,6 +8,15 @@ extends Resource
 @export var armor: Array[ArmorData] = []
 
 
+## Every weapon (or armor piece, limited to `slot` unless -1) of this entry.
+func candidates(weapon: bool, slot := -1) -> Array:
+	var out: Array = []
+	for item in (weapons if weapon else armor):
+		if weapon or slot < 0 or item.slot == slot:
+			out.append(item)
+	return out
+
+
 ## The piece of `kind` the roll picks for `want` tier: the nearest tier this
 ## entry has (the lower one when two are equally near), then `pick` among that
 ## tier's pieces. `slot` limits armor to one slot (-1 = any). Null when none.

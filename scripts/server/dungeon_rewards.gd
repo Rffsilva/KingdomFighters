@@ -43,7 +43,7 @@ static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, mod
 	var sheet := _sheet(vault, slot)
 	if sheet == null:
 		return {}
-	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, level, mode, sheet.archetype, seed_value, party_slot, boss_cleared)
+	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, level, mode, sheet.archetype, seed_value, party_slot, boss_cleared, sheet.fighter_stats())
 	var account := AccountChest.new()
 	AccountStore.from_dict(vault.chest, account)
 	var result := account.receive(loot, CHEST_CONFIG)

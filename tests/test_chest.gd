@@ -27,6 +27,8 @@ func _init() -> void:
 	_test_every_armor_slot_drops()
 	_test_own_archetype_piece_is_guaranteed()
 	_test_unknown_archetype_falls_back_to_anyone()
+	_test_usable_gear_is_likelier()
+	_test_usable_bias_is_deterministic_and_optional()
 	_test_jewel_odds_by_level()
 	_test_boss_room_bonus()
 	_test_missing_tier_falls_back_to_the_nearest()
@@ -231,6 +233,50 @@ func _test_unknown_archetype_falls_back_to_anyone() -> void:
 	var have := POOL.entries.map(func(e): return e.archetype)
 	for g in loot.gear:
 		_check(g.archetype in have, "from the archetypes that have gear")
+
+
+func _fresh(strength: int) -> FighterStats:
+	var s := FighterStats.new()
+	s.strength = strength
+	return s
+
+
+## Share of level 3 chest pieces (tier 1 to 3 all drop) in each usability class.
+func _usable_shares(stats: FighterStats, config: ChestConfig) -> Dictionary:
+	var now := 0
+	var total := 0
+	for seed_value in SAMPLES:
+		var loot := ChestRoller.roll(config, POOL, 3, EASY, &"barbarian", seed_value, 0, false, stats)
+		for piece in loot.gear:
+			total += 1
+			if ChestRoller.missing_points(piece.item, stats) == 0:
+				now += 1
+	return {"now": now, "total": total}
+
+
+func _test_usable_gear_is_likelier() -> void:
+	var biased := _usable_shares(_fresh(6), CONFIG)
+	var flat_config: ChestConfig = CONFIG.duplicate()
+	flat_config.usable_now_percent = 100
+	flat_config.usable_soon_percent = 100
+	var flat := _usable_shares(_fresh(6), flat_config)
+	_check(biased.now * flat.total > flat.now * biased.total, "usable pieces drop more often with the bias on")
+	# A character that meets tier 1 only gets tier 1 pieces more often than a Str 90 one gets them.
+	var strong := _usable_shares(_fresh(90), CONFIG)
+	_check(float(strong.now) / strong.total > float(biased.now) / biased.total, "a stronger character can use more of the chest")
+	_check(CONFIG.usable_percent(0) == 300 and CONFIG.usable_percent(15) == 150 and CONFIG.usable_percent(16) == 100,
+		"usable_percent: now, soon, far")
+	var sword := POOL.entries[0].weapons[0]
+	var short: int = ChestRoller.missing_points(sword, _fresh(0))
+	_check(short == maxi(sword.required_stats().size(), 0) * sword.requirement or sword.requirement == 0, "missing points add the stats it needs")
+
+
+func _test_usable_bias_is_deterministic_and_optional() -> void:
+	var a := ChestRoller.roll(CONFIG, POOL, 3, EASY, &"barbarian", 9, 1, false, _fresh(30))
+	var b := ChestRoller.roll(CONFIG, POOL, 3, EASY, &"barbarian", 9, 1, false, _fresh(30))
+	_check(_same(a.gear.map(func(g): return g.item.id), b.gear.map(func(g): return g.item.id)), "same seed and stats, same chest")
+	var c := ChestRoller.roll(CONFIG, POOL, 3, EASY, &"barbarian", 9, 1)
+	_check(c.gear.size() == a.gear.size(), "no stats still rolls the same number of pieces")
 
 
 func _test_jewel_odds_by_level() -> void:

@@ -3,12 +3,14 @@ extends RefCounted
 ## Rolls a player's end chest (docs/design/loot-drops.md). Each chest rolls
 ## alone, from the dungeon seed and the player's slot, with DungeonRng (integer
 ## math), so every machine agrees and teammates change nothing. Only the dungeon
-## level moves the odds, never the character's level.
+## level moves the odds, never the character's level. The piece itself leans
+## toward what the character can use now or soon (`stats`, like SkillOffers
+## does for Skills): its tier weight times ChestConfig.usable_percent.
 
 
 ## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3).
 static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: int, archetype: StringName,
-		dungeon_seed: int, slot: int, boss_room_cleared := false) -> ChestLoot:
+		dungeon_seed: int, slot: int, boss_room_cleared := false, stats: FighterStats = null) -> ChestLoot:
 	var rng := DungeonRng.new(dungeon_seed * 31 + slot * 7919 + 101)
 	var loot := ChestLoot.new()
 	var tiers := ChestConfig.as_weights(config.tier_row(level))
@@ -17,14 +19,14 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 	var own := 0
 	for i in base_rolls:
 		var force_own := config.guaranteed_own_pieces - own >= base_rolls - i
-		var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, force_own)
+		var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, force_own, stats)
 		if piece:
 			loot.gear.append(piece)
 			if piece.archetype == archetype:
 				own += 1
 	if boss_room_cleared:
 		for i in config.boss_gear_rolls:
-			var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, false)
+			var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, false, stats)
 			if piece:
 				piece.rarity = maxi(piece.rarity, config.boss_min_rarity)
 				loot.gear.append(piece)
@@ -54,20 +56,49 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 
 
 static func _roll_piece(rng: DungeonRng, config: ChestConfig, pool: GearPool, tiers: Dictionary,
-		rarities: Dictionary, archetype: StringName, force_own: bool) -> LootItem:
+		rarities: Dictionary, archetype: StringName, force_own: bool, stats: FighterStats) -> LootItem:
 	if pool.entries.is_empty():
 		return null
-	var tier: int = rng.pick_weighted(tiers) + 1
 	var weapon := rng.chance(config.weapon_percent)
 	var slot := rng.range_int(0, 3)
 	var own := force_own or rng.chance(config.own_archetype_percent)
 	var entry: GearPoolEntry = pool.entry_of(archetype) if own else null
 	if entry == null:
 		entry = rng.pick(pool.entries)
-	var item := entry.pick(rng, weapon, tier, -1 if weapon else slot)
+	var item := _pick_usable(rng, config, entry, weapon, -1 if weapon else slot, tiers, stats)
 	if item == null:
-		item = entry.pick(rng, not weapon, tier, -1 if not weapon else slot)
+		item = _pick_usable(rng, config, entry, not weapon, -1 if not weapon else slot, tiers, stats)
 	var rarity: int = rng.pick_weighted(rarities)
 	if item == null:
 		return null
 	return LootItem.new(item, rarity, entry.archetype)
+
+
+## The stat points `stats` is short of what `item` requires, added up (0 when
+## it needs nothing or `stats` is null).
+static func missing_points(item: Resource, stats: FighterStats) -> int:
+	if stats == null:
+		return 0
+	var missing := 0
+	for key in item.required_stats():
+		missing += maxi(0, item.requirement - int(stats.get(key)))
+	return missing
+
+
+## One piece of `entry`'s weapons or armor (`slot` limits armor, -1 = any),
+## drawn by its tier's weight in `tiers` times how usable it is for `stats`.
+## Null when the entry has none, or none of a tier the level can drop.
+static func _pick_usable(rng: DungeonRng, config: ChestConfig, entry: GearPoolEntry, weapon: bool, slot: int,
+		tiers: Dictionary, stats: FighterStats) -> Resource:
+	var list := entry.candidates(weapon, slot)
+	var weights := {}
+	for i in list.size():
+		var item: Resource = list[i]
+		var w: int = int(tiers.get(clampi(item.tier, 1, ChestConfig.TIERS) - 1, 0))
+		weights[i] = w * config.usable_percent(missing_points(item, stats)) if stats else w
+	var total := 0
+	for k in weights:
+		total += weights[k]
+	if total <= 0:
+		return null
+	return list[rng.pick_weighted(weights)]

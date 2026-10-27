@@ -35,6 +35,17 @@ const GEM_SIZES := 3
 ## of the tier).
 @export var rarity_weights: Array[int] = [80, 18, 2, 65, 28, 7, 50, 36, 14, 35, 42, 23]
 
+@export_group("Usable gear")
+## Gear a character can use now or soon is likelier, like the Skills a
+## level-up offers (SkillOffers). A piece's weight (its tier's weight above)
+## is multiplied by a percent: when the character meets every stat it needs,
+## when it is short by at most `usable_lookahead_points` stat points added up,
+## and when it is further off. 100 everywhere turns the bias off.
+@export var usable_now_percent := 300
+@export var usable_soon_percent := 150
+@export var usable_far_percent := 100
+@export var usable_lookahead_points := 15
+
 @export_group("Jewels and gems")
 ## Power, Chance and Chaos weights, JEWELS per dungeon level.
 @export var jewel_weights: Array[int] = [75, 25, 0, 75, 25, 0, 65, 25, 10, 55, 25, 20]
@@ -114,6 +125,16 @@ func rarity_row(level: int, difficulty: int) -> Array[int]:
 	w[0] -= shift
 	w[2] += shift
 	return w
+
+
+## The percent a piece's weight is multiplied by when the character is
+## `missing` stat points short of what it requires.
+func usable_percent(missing: int) -> int:
+	if missing <= 0:
+		return usable_now_percent
+	if missing <= usable_lookahead_points:
+		return usable_soon_percent
+	return usable_far_percent
 
 
 func jewel_row(level: int) -> Array[int]:
