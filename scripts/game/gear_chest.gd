@@ -115,7 +115,7 @@ func _ready() -> void:
 	column.add_child(header)
 	_title = Label.new()
 	_title.theme_type_variation = &"TitleLabel"
-	_title.add_theme_font_size_override("font_size", 24)
+	_title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
 	for t in TAB_NAMES.size():
