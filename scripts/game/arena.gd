@@ -1,56 +1,64 @@
 extends Node2D
-## The Arena (Kingdom mode): a duel pit against an AI rival. The Arena door
-## opens a menu: pick a rival (one of the archetype presets) and the rival's
-## level (the character's by default), then fight a best-of-3 in the arena
-## (the Versus rules). A win gives the XP of a Fighter-rank kill at the rival's
-## level (XpRules, shared by nobody: a duel has one winner), no loot; a loss
-## gives nothing. Levels earned are picked at the Trainer.
-## Esc leaves a fight (a forfeit). Solo only for now.
+## The Arena (Kingdom mode): waves of soldiers in a pit (docs/design/arena.md,
+## decided 2026-10-27). The Arena door opens a menu: pick a race and a monster
+## level, then fight. Every 5 waves is a round and its last wave is the hard
+## one; after a round the chest of that round opens (its loot is banked at
+## once, better each round) and you decide to go on or cash out. Kills give XP
+## as in the dungeons, kept whatever happens. Falling ends the run, keeping
+## what was banked. Esc leaves (a forfeit, the same). Solo for now.
+## The rules are in ArenaWaves (scripts/sim), this scene draws and listens.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
-const AI_PROFILE: AiProfile = preload("res://data/ai/versus.tres")
+const ARENA_CONFIG: ArenaConfig = preload("res://data/arena/arena_config.tres")
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const COURTYARD := "res://scenes/courtyard.tscn"
-const CHARACTERS := "res://scenes/characters.tscn"
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
-const Versus := preload("res://scripts/game/versus.gd")
-## Rounds a side needs to win the duel (best of 3).
-const ROUNDS_TO_WIN := 2
-const START_POS := [Vector2i(-120, 0), Vector2i(120, 0)]
-const START_FACING := [0, 4]
-## Ticks between a KO and the next round, or the end of the duel.
-const END_DELAY := 120
-## Ticks after the end before Use leaves.
+const ChestReveal := preload("res://scripts/game/chest_reveal.gd")
+const START_POS := Vector2i(0, 0)
+const START_FACING := 4
+## Ticks a wave's banner stays up, and the ticks after the end before Use leaves.
+const BANNER_TICKS := 150
 const LEAVE_DELAY := 60
 static var roster_path := ""
+static var account_path := ""
 
 var roster: CharacterRoster
+var account: AccountChest
 var character: CharacterSheet
 var sim: CombatSim
+var waves: ArenaWaves
 var view: ArenaView
 var bindings := InputBindings.new()
 var touch: TouchControls
-## The rival: an index into CATALOG.presets, and its level.
-var rival_index := 0
-var rival_level := 1
-var wins: Array[int] = [0, 0]
-var round_number := 1
-## "", "won" or "lost" once the duel is over, the XP it gave and the levels.
+## The chosen race (an index into ARENA_CONFIG.races) and monster level.
+var race_index := 0
+var monster_level := 1
+## "", "cashed" or "fell" once the run is over, and what it gave.
 var outcome := ""
 var xp_gained := 0
 var levels_gained := 0
+var chests_opened := 0
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 var _fighting := false
-var _over_ticks := -1
 var _end_ticks := 0
+var _banner_ticks := 0
+var _xp_banked := 0
+var _run_seed := 1
 var _layer: CanvasLayer
 var _menu: Control
-var _rival_label: Label
+var _decision: Control
+var _decision_label: Label
+var _next: Button
+var _reveal: ChestReveal
+var _xp_bar: XpBar
+var _race_label: Label
 var _level_label: Label
 var _fight: Button
 var _overlay := Node2D.new()
@@ -65,15 +73,19 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	roster = CharacterRoster.new(roster_path)
 	roster.load_saved()
+	account = AccountStore.load_saved(account_path)
 	var slot := CharactersScreen.courtyard_slot
 	character = roster.slots[slot] if slot >= 0 and slot < roster.slots.size() else null
 	if character == null:
 		open_scene.call(COURTYARD)
 		return
-	rival_level = character.level
+	monster_level = character.level
 	view = ArenaView.new()
 	view.bindings = bindings
 	view.show_hitboxes = false
+	view.plain_hud = true
+	view.show_opponent = false
+	view.overhead_bars = true
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
 	view.add_child(_overlay)
@@ -84,27 +96,35 @@ func _ready() -> void:
 	touch.visible = false
 	_layer = CanvasLayer.new()
 	add_child(_layer)
+	_xp_bar = XpBar.new()
+	_layer.add_child(_xp_bar)
 	_build_menu()
+	_build_decision()
+	var reveal_layer := CanvasLayer.new()
+	reveal_layer.layer = 20
+	add_child(reveal_layer)
+	_reveal = ChestReveal.new()
+	reveal_layer.add_child(_reveal)
 	SoundPlayer.music(&"title")
 	show_menu()
 
 
 # --- The menu ---
 
-func _build_menu() -> void:
-	_menu = Control.new()
-	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_menu.theme = UiTheme.build(STYLE)
-	_layer.add_child(_menu)
+func _panel(width: int) -> VBoxContainer:
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.theme = UiTheme.build(STYLE)
+	_layer.add_child(root)
 	var dim := ColorRect.new()
 	dim.color = Color(STYLE.void_color, 0.85)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_menu.add_child(dim)
+	root.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_menu.add_child(center)
+	root.add_child(center)
 	var box := PanelContainer.new()
-	box.custom_minimum_size = Vector2(760, 0)
+	box.custom_minimum_size = Vector2(width, 0)
 	center.add_child(box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -113,17 +133,25 @@ func _build_menu() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
+	column.set_meta("root", root)
+	return column
+
+
+func _build_menu() -> void:
+	var column := _panel(760)
+	_menu = column.get_meta("root")
 	var title := Label.new()
 	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override("font_size", 28)
 	title.text = "The Arena"
 	column.add_child(title)
 	var words := Label.new()
-	words.text = "Duel a rival: first to %d round wins. A win gives the experience of a Fighter of the rival's level." % ROUNDS_TO_WIN
+	words.text = ("Waves of soldiers come into the pit. Every %d waves is a round and its last wave is the hard one. "
+		+ "After a round its chest opens and you choose: go on, or cash out. Better loot every round.") % ARENA_CONFIG.waves_per_round
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(words)
-	_rival_label = _stepper(column, "Rival", func(step): pick_rival(rival_index + step))
-	_level_label = _stepper(column, "Level", func(step): pick_level(rival_level + step))
+	_race_label = _stepper(column, "Race", func(step): pick_race(race_index + step))
+	_level_label = _stepper(column, "Monster level", func(step): pick_level(monster_level + step))
 	var party := Button.new()
 	party.text = "Your level"
 	party.pressed.connect(func(): pick_level(character.level))
@@ -131,13 +159,37 @@ func _build_menu() -> void:
 	_fight = Button.new()
 	_fight.text = "Fight"
 	_fight.custom_minimum_size = Vector2(0, 48)
-	_fight.pressed.connect(start_duel)
+	_fight.pressed.connect(start_run)
 	column.add_child(_fight)
 	var back := Button.new()
 	back.text = "Step back  (Esc / B)"
 	back.custom_minimum_size = Vector2(0, 44)
 	back.pressed.connect(leave)
 	column.add_child(back)
+
+
+## The choice after a round: go on, or cash out.
+func _build_decision() -> void:
+	var column := _panel(560)
+	_decision = column.get_meta("root")
+	_decision.visible = false
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override("font_size", 28)
+	title.text = "Round cleared"
+	column.add_child(title)
+	_decision_label = Label.new()
+	_decision_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_decision_label)
+	_next = Button.new()
+	_next.custom_minimum_size = Vector2(0, 48)
+	_next.pressed.connect(go_on)
+	column.add_child(_next)
+	var out := Button.new()
+	out.text = "Cash out and leave"
+	out.custom_minimum_size = Vector2(0, 48)
+	out.pressed.connect(cash_out)
+	column.add_child(out)
 
 
 ## A row "name  [<] value [>]"; returns the value's label.
@@ -147,19 +199,19 @@ func _stepper(column: VBoxContainer, name_: String, on_step: Callable) -> Label:
 	column.add_child(row)
 	var name_label := Label.new()
 	name_label.text = name_
-	name_label.custom_minimum_size = Vector2(110, 0)
+	name_label.custom_minimum_size = Vector2(170, 0)
 	row.add_child(name_label)
 	var less := Button.new()
-	less.text = "<" if name_ == "Rival" else "-"
+	less.text = "<" if name_ == "Race" else "-"
 	less.custom_minimum_size = Vector2(56, 44)
 	less.pressed.connect(func(): on_step.call(-1))
 	row.add_child(less)
 	var value := Label.new()
-	value.custom_minimum_size = Vector2(380, 0)
+	value.custom_minimum_size = Vector2(320, 0)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(value)
 	var more := Button.new()
-	more.text = ">" if name_ == "Rival" else "+"
+	more.text = ">" if name_ == "Race" else "+"
 	more.custom_minimum_size = Vector2(56, 44)
 	more.pressed.connect(func(): on_step.call(1))
 	row.add_child(more)
@@ -171,23 +223,28 @@ func show_menu() -> void:
 	outcome = ""
 	view.sim = null
 	touch.visible = false
+	_decision.visible = false
 	_menu.visible = true
 	_refresh()
 	_fight.grab_focus()
 
 
 func _refresh() -> void:
-	_rival_label.text = CATALOG.presets[rival_index].display_name
-	_level_label.text = "Level %d" % rival_level
+	_race_label.text = race().display_name
+	_level_label.text = "Level %d" % monster_level
 
 
-func pick_rival(index: int) -> void:
-	rival_index = posmod(index, CATALOG.presets.size())
+func race() -> RaceData:
+	return load(ArenaWaves.RACES_DIR % ARENA_CONFIG.races[race_index])
+
+
+func pick_race(index: int) -> void:
+	race_index = posmod(index, ARENA_CONFIG.races.size())
 	_refresh()
 
 
 func pick_level(level: int) -> void:
-	rival_level = clampi(level, 1, _max_level())
+	monster_level = clampi(level, 1, _max_level())
 	_refresh()
 
 
@@ -196,49 +253,33 @@ func _max_level() -> int:
 	return rules.max_level
 
 
-# --- The duel ---
+# --- The run ---
 
-## The rival: the preset's gear and Skills, its stats in proportion to the
-## level (the preset is a level-max build).
-func rival_stats() -> FighterStats:
-	var preset: FighterStats = CATALOG.presets[rival_index]
-	var f: FighterStats = BASE.duplicate()
-	Versus.dress(f, preset)
-	f.level = rival_level
-	for key in CharacterSheet.STAT_KEYS:
-		f.set(key, int(preset.get(key)) * rival_level / _max_level())
-	f.ai = AI_PROFILE
-	f.refill_on_ko = false
-	return f
-
-
-func start_duel() -> void:
-	wins = [0, 0]
-	round_number = 1
+func start_run() -> void:
 	outcome = ""
+	xp_gained = 0
+	levels_gained = 0
+	chests_opened = 0
+	_xp_banked = 0
+	_end_ticks = 0
+	_run_seed = randi()
 	_menu.visible = false
-	_start_round()
-
-
-func _start_round() -> void:
 	SoundPlayer.music(&"battle")
 	SoundPlayer.sfx(&"jingle_fight")
-	sim = CombatSim.new(CONFIG, randi())
+	sim = CombatSim.new(CONFIG, _run_seed)
+	sim.cache_stats = true
 	var player := character.to_preset(CATALOG.presets, BASE)
 	player.refill_on_ko = false
-	sim.add_fighter(player, START_POS[0], START_FACING[0])
-	sim.add_fighter(rival_stats(), START_POS[1], START_FACING[1])
+	var index := sim.add_fighter(player, START_POS, START_FACING)
+	var party: Array[int] = [index]
+	waves = ArenaWaves.new(ARENA_CONFIG, sim, party, ARENA_CONFIG.races[race_index], monster_level, _run_seed)
 	view.sim = sim
-	view.versus_names = ["%s  (you)" % player.display_name, "%s  (level %d)" % [CATALOG.presets[rival_index].display_name, rival_level]]
-	view.round_wins = wins
-	view.rounds_to_win = ROUNDS_TO_WIN
-	view.round_number = round_number
+	view.hud_fighter = index
 	view.banner = ""
 	view.clear_popups()
 	touch.sim = sim
 	touch.visible = touch.wants_visible()
 	bindings.poll()
-	_over_ticks = -1
 	_fighting = true
 
 
@@ -247,78 +288,114 @@ func _physics_process(_delta: float) -> void:
 		if outcome != "":
 			_end_ticks += 1
 			var use: bool = bindings.poll().normal.pressed or Input.is_action_just_pressed("ui_accept")
-			if use and _end_ticks > LEAVE_DELAY:
+			if use and _end_ticks > LEAVE_DELAY and not _reveal.visible:
 				leave()
 		return
-	sim.step([bindings.sim_input(bindings.poll()), null] as Array[SimInput])
+	if _decision.visible or _reveal.visible:
+		return
+	waves.step()
+	sim.step([bindings.sim_input(bindings.poll())] as Array[SimInput])
 	view.on_step(sim.events)
-	_check_ko()
+	_read_events()
+	_xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
+			maxi(waves.kill_xp[0] - _xp_banked, 0))
+	if _banner_ticks > 0:
+		_banner_ticks -= 1
+		if _banner_ticks == 0:
+			view.banner = ""
 	_overlay.queue_redraw()
 
 
-## A KO ends the round; the first to ROUNDS_TO_WIN takes the duel.
-func _check_ko() -> void:
-	if _over_ticks >= 0:
-		_over_ticks += 1
-		if _over_ticks == END_DELAY:
-			if wins[0] >= ROUNDS_TO_WIN or wins[1] >= ROUNDS_TO_WIN:
-				_finish()
-			else:
-				round_number += 1
-				_start_round()
-		return
-	var down := sim.fighters.map(func(f): return f.status == FighterState.Status.KO)
-	if not down.has(true):
-		return
-	_over_ticks = 0
-	if not down.has(false):
-		view.banner = "Draw"
-		return
-	var winner := 1 if down[0] else 0
-	wins[winner] += 1
-	view.banner = "%s wins round %d" % ["You" if winner == 0 else "The rival", round_number]
+func _read_events() -> void:
+	for e in waves.events:
+		match e.type:
+			&"wave":
+				view.banner = "Hard wave!" if e.hard else "Wave %d" % waves.wave_in_round(e.wave)
+				_banner_ticks = BANNER_TICKS
+				SoundPlayer.sfx(&"jingle_fight")
+			&"round_cleared":
+				_round_cleared(e.round)
+			&"fell":
+				finish("fell")
+
+
+## A round is cleared: its chest opens at once (banked), then the choice.
+func _round_cleared(round_number: int) -> void:
 	SoundPlayer.sfx(&"jingle_round_win")
+	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, waves.chest_level(round_number), waves.mode,
+		character.archetype, _run_seed + round_number, 0, round_number >= ARENA_CONFIG.scripted_rounds)
+	var result := account.receive(loot, CHEST_CONFIG)
+	AccountStore.save(account, account_path)
+	chests_opened += 1
+	var chest_xp := waves.chest_xp(round_number, character.level)
+	waves.kill_xp[0] += chest_xp
+	var levels := _bank_xp()
+	SoundPlayer.sfx(&"chest_open")
+	touch.release_all()
+	_reveal.closed.connect(func(): _ask_decision(round_number), CONNECT_ONE_SHOT)
+	_reveal.show_loot(loot, result, chest_xp, levels)
 
 
-func _finish() -> void:
-	_fighting = false
-	_end_ticks = 0
-	touch.visible = false
-	if wins[0] > wins[1]:
-		outcome = "won"
-		award_xp()
-		view.banner = "Victory"
-		SoundPlayer.sfx(&"jingle_victory")
-	else:
-		outcome = "lost"
-		view.banner = "Defeated"
-		SoundPlayer.sfx(&"jingle_defeat")
+func _ask_decision(round_number: int) -> void:
+	view.banner = ""
+	_decision_label.text = "Round %d cleared. Its chest is in the Armory. The next round is harder and its chest better." % round_number
+	_next.text = "Go on to round %d" % (round_number + 1)
+	_decision.visible = true
+	_next.grab_focus()
 
 
-## The XP of beating the rival: a Fighter-rank kill at its level, to the
-## character alone. Returns the levels it gave.
-func award_xp() -> int:
-	var pool := XpRules.kill_pool(XP_CONFIG, &"fighter", rival_level)
-	xp_gained = XpRules.kill_xp(XP_CONFIG, pool, rival_level, character.level, 1, 0)
+func go_on() -> void:
+	_decision.visible = false
+	waves.continue_run()
+	bindings.poll()
+
+
+func cash_out() -> void:
+	_decision.visible = false
+	waves.cash_out()
+	finish("cashed")
+
+
+## Adds the XP earned since the last time to the character and saves.
+## Returns the levels it gave.
+func _bank_xp() -> int:
+	var fresh := waves.kill_xp[0] - _xp_banked
+	if fresh <= 0:
+		return 0
+	_xp_banked += fresh
+	xp_gained += fresh
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
-	levels_gained = character.gain_xp(xp_gained, rules, XP_CONFIG)
-	if levels_gained > 0:
+	var levels := character.gain_xp(fresh, rules, XP_CONFIG)
+	levels_gained += levels
+	if levels > 0:
 		SoundPlayer.sfx(&"jingle_levelup")
 	roster.save()
-	return levels_gained
+	return levels
 
 
-## Out of the Arena: back to the courtyard (levels the duel earned are
+func finish(result: String) -> void:
+	if outcome != "":
+		return
+	outcome = result
+	_end_ticks = 0
+	_fighting = false
+	touch.visible = false
+	_bank_xp()
+	view.banner = "Cashed out" if result == "cashed" else "Defeated"
+	SoundPlayer.sfx(&"jingle_victory" if result == "cashed" else &"jingle_defeat")
+
+
+## Out of the Arena: back to the courtyard (levels the run earned are
 ## picked at the Trainer).
 func leave() -> void:
 	get_tree().paused = false
 	open_scene.call(COURTYARD)
 
 
-## Esc or the Menu button: in a fight, a forfeit back to the menu.
+## Esc or the Menu button: in a run, a forfeit (what was banked is kept).
 func _leave_fight() -> void:
-	if _fighting:
-		show_menu()
+	if _fighting and not _decision.visible:
+		finish("fell")
 
 
 func _input(event: InputEvent) -> void:
@@ -326,28 +403,42 @@ func _input(event: InputEvent) -> void:
 			and event.physical_keycode == KEY_ESCAPE)
 			or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)
 			or event.is_action_pressed("ui_cancel"))
-	if not pressed or character == null:
+	if not pressed or character == null or _reveal.visible:
 		return
 	get_viewport().set_input_as_handled()
 	if _fighting:
-		show_menu()
+		_leave_fight()
 	elif _menu.visible or outcome != "":
 		leave()
 
 
 func _draw_overlay() -> void:
+	var lines: Array[String] = []
+	if _fighting and waves != null:
+		var shown := maxi(waves.wave, 1)
+		lines.append("Round %d   Wave %d / %d%s" % [waves.round_of(shown), waves.wave_in_round(shown),
+			ARENA_CONFIG.waves_per_round, "   HARD" if waves.is_hard(shown) else ""])
+		var y := 18.0
+		for text in lines:
+			_panel_line(text, y, 18)
+			y += 44.0
+		return
 	if outcome == "":
 		return
-	var lines := ["%s" % ("You won the duel" if outcome == "won" else "You lost the duel")]
-	if outcome == "won":
-		lines.append("Experience: +%d%s" % [xp_gained, "   Level up! Visit the Trainer" if levels_gained > 0 else ""])
+	lines.append("You cashed out" if outcome == "cashed" else "You fell")
+	lines.append("Rounds cleared: %d    Kills: %d" % [waves.rounds_cleared, waves.kills])
+	lines.append("Experience: +%d%s" % [xp_gained, "   Level up! Visit the Trainer" if levels_gained > 0 else ""])
 	if _end_ticks > LEAVE_DELAY:
 		lines.append("Use: leave the Arena")
 	var y := 400.0
 	for text in lines:
-		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		var rect := Rect2(Vector2(640 - width / 2.0 - 14, y - 22), Vector2(width + 28, 34))
-		_overlay.draw_rect(rect, Color(STYLE.ink, 0.85))
-		_overlay.draw_rect(rect, STYLE.grace_dark, false, 2.0)
-		_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
+		_panel_line(text, y, 18)
 		y += 44.0
+
+
+func _panel_line(text: String, y: float, size: int) -> void:
+	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var rect := Rect2(Vector2(640 - width / 2.0 - 14, y), Vector2(width + 28, 34))
+	_overlay.draw_rect(rect, Color(STYLE.ink, 0.85))
+	_overlay.draw_rect(rect, STYLE.grace_dark, false, 2.0)
+	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, STYLE.grace)
