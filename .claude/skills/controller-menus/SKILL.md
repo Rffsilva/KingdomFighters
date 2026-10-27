@@ -5,7 +5,7 @@ description: Best practices for building or changing any Kingdom Fighters menu s
 
 # Controller menus
 
-Ricardo plays with an **Xbox pad** (he also has a PS4 pad) and the web build is where he tests. Every menu must be fully usable with the pad alone, then with keyboard and touch. This skill is what the existing menus (Armory, Gemsmith, Kingdom Bank, Celestial Jeweler, main menu, Start menus) already do and the mistakes behind it. Design rules: [controls.md](../../../docs/design/controls.md#menu-navigation-built-2026-10-25). It is step 8 of [add-anything](../add-anything/SKILL.md) in detail.
+Ricardo plays with an **Xbox pad** (he also has a PS4 pad) and the web build is where he tests. Every menu must be fully usable with the pad alone, then with keyboard and touch. This skill is what the existing menus (Armory, Gemsmith, Kingdom Bank, Celestial Blacksmith, main menu, Start menus) already do and the mistakes behind it. Design rules: [controls.md](../../../docs/design/controls.md#menu-navigation-built-2026-10-25). It is step 8 of [add-anything](../add-anything/SKILL.md) in detail.
 
 ## The rules
 
@@ -20,7 +20,7 @@ Ricardo plays with an **Xbox pad** (he also has a PS4 pad) and the web build is 
 9. **Text goes in a dialog.** W A S D step the menu, so a text field on a page never takes typing itself: use `text_prompt.gd` (A / Enter opens, Enter / OK keeps, B / Esc cancels, masked for passwords, the browser prompt on phones). Never put a bare `LineEdit` in a menu page.
 10. **Hint footer.** Every menu shows `MenuHints` (`MenuHints.attach(parent, [SELECT, BACK, ...])`): the buttons that work *here*, in the names of the input in use (PlayStation names after a PS pad). Say what B does on this screen ("Back" in a picker, nothing on the top level, "Menu" for Start). `tabs()` for tab screens. `tests/test_menu_hints.gd`.
 11. **Destructive or costly actions need a second step** (a confirm dialog whose default focus is the *safe* button) and a sound. The focus ring must be unmistakable: a bright ring, not just a color shift.
-12. **Same shape everywhere.** A new NPC window (Armory, Gatekeeper, Helper, Gemsmith, Jeweler, Bank, Kingdom) opens centered over a dimmed courtyard, has a title, the tabs on top, the content, then Close and the hint footer; same fonts and `UiTheme`. Players learn one menu.
+12. **Same shape everywhere.** A new NPC window (Armory, Gatekeeper, Helper, Gemsmith, Blacksmith, Bank, Kingdom) opens centered over a dimmed courtyard, has a title, the tabs on top, the content, then Close and the hint footer; same fonts and `UiTheme`. Players learn one menu.
 13. **Pause rules**: Kingdom menus pause the tree (`PROCESS_MODE_ALWAYS` for the menu node); Online keeps the room running and just stops the character from acting while a menu is open. The menu must not leave the character walking with the stick.
 14. **Touch**: every control is a big enough button, no hover-only info, drag to scroll. Phones are landscape only; the touch rules are in [create-mobile-controls](../create-mobile-controls/SKILL.md).
 

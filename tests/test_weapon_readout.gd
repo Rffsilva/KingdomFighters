@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless tests for the weapon damage readout in menus (WeaponReadout): the
 ## numbers match what the sim deals (CombatSim.hit_damage_milli), with the
-## gear level, the other hand and Strength's flat bonus. Run with:
+## upgrade level, the other hand and Strength's flat bonus. Run with:
 ##   godot --headless --path . --script res://tests/test_weapon_readout.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -36,9 +36,9 @@ func _init() -> void:
 	var leveled: WeaponData = GearInstance.make(HAMMER, 0, [], 12)
 	var p: FighterStats = PLAYER.duplicate()
 	_check(WeaponReadout.attack_damage(leveled, leveled.light_attack, p, rules)
-		> WeaponReadout.attack_damage(HAMMER, HAMMER.light_attack, p, rules), "gear level raises the readout")
+		> WeaponReadout.attack_damage(HAMMER, HAMMER.light_attack, p, rules), "upgrade level raises the readout")
 	_check(WeaponReadout.text(HAMMER, p, rules).contains("Combo"), "the text names the attacks")
-	_check(WeaponReadout.base_text(leveled).contains("+12"), "the base text names the gear level")
+	_check(WeaponReadout.base_text(leveled).contains("+12"), "the base text names the upgrade level")
 	_finish()
 
 

@@ -26,7 +26,7 @@ The user asked for "an npc in the courtyard called the helper, and let players d
 
 ## The Kingdom tour (built 2026-10-27)
 The coordinator's polish list asked for "a short fourth Kingdom level in the courtyard tutorial (shops, Trainer, Dungeon, chest)"; Ricardo said to do it. It is the Helper's fourth button, **Kingdom** (with its progress, like the three combat levels), but it is not played in the arena: the character walks around the real courtyard (`Courtyard.start_tour`, `KingdomTour` in `data/tutorial/kingdom_tour.tres`, stops are `TourStop`s, wording **Proposed**).
-- **8 stops**, in order: Armory, Gemsmith, Celestial Jeweler, Kingdom Bank, Trainer, the training pen, the Arena and the Dungeon (the Gatekeeper in the gate hall, where the end chest is explained). Each has a name, what the place is for and where to walk.
+- **8 stops**, in order: Armory, Gemsmith, Celestial Blacksmith, Kingdom Bank, Trainer, the training pen, the Arena and the Dungeon (the Gatekeeper in the gate hall, where the end chest is explained). Each has a name, what the place is for and where to walk.
 - While walking, the top of the screen says where to go and a marker bobs over the place (an arrow at the screen's edge when it is off screen). The stop in the gate hall points at the Dungeon door first.
 - On reaching a stop a **card** (`TourCard`, pauses the game like the lesson cards, Continue with Enter or A) says what it is for; Continue saves the stop and asks for the next one. The shops are not forced open: the card invites the player to press Use.
 - Progress is saved in the tutorial's file (`user://tutorial.cfg`, section `kingdom_tour`); the tour starts at the first stop not finished. Talking to the Helper again ends a tour under way.

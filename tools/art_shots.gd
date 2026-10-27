@@ -24,7 +24,7 @@ extends SceneTree
 ##   tiers: a preset in each of its gear tiers 1 to 4 (a row each; only=<preset>,
 ##     default barbarian): the 5 facings with weapon set 1, then set 2.
 ##   levels: a preset (only=<preset>, tier=1..4, default 4) with all its gear
-##     at gear levels +0, +3, +5, +7, +9, +10, +11 and +12 (a row each), in 4
+##     at upgrade levels +0, +3, +5, +7, +9, +10, +11 and +12 (a row each), in 4
 ##     facings; tick=<n> picks the shine's and glow's moment.
 ##   hair: every hair style of one sex (rows) in the 5 facings; sex=0|1, only=<preset>
 ##     for that preset's gear (default: bare), hairs=0,1,.. to pick styles, face=<n>, helm=none

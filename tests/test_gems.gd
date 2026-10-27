@@ -142,7 +142,7 @@ func _test_gear_copies() -> void:
 	var bad: WeaponData = GearInstance.from_entry({"path": HAMMER.resource_path, "rarity": 1,
 		"gems": [_code(&"bulwark", 0), 9999, _code(&"focus", 2), _code(&"poise", 0)], "level": 99}, CharacterSheet._load)
 	_check(bad.gems == [_code(&"focus", 2)], "a loaded Uncommon keeps one valid gem of its face")
-	_check(bad.gear_level == 12, "gear level is clamped")
+	_check(bad.gear_level == 12, "upgrade level is clamped")
 
 
 func _test_two_handed_gems() -> void:
@@ -202,7 +202,7 @@ func _test_skill_gems() -> void:
 
 
 ## Bulwark Increases every value the piece gives (Armor, Barrier, Glancing
-## Blows and Health), scaling and gear level included.
+## Blows and Health), scaling and upgrade level included.
 func _test_bulwark() -> void:
 	var raw := ArmorData.new()
 	raw.id = &"test_bulwark_chest"
@@ -237,12 +237,12 @@ func _test_bulwark() -> void:
 	w3.chest = small
 	w3.helm = _gemmed(raw, [[&"bulwark", 0]])
 	_check(w3.total_defense() > wearer.total_defense(), "stacked small Bulwarks Increase the total")
-	# The gear level multiplies on top of the Bulwark.
+	# The upgrade level multiplies on top of the Bulwark.
 	var leveled: ArmorData = _gemmed(raw, [[&"bulwark", 2]])
 	leveled.gear_level = 5
 	var w4: FighterStats = wearer.duplicate()
 	w4.chest = leveled
-	_check(w4.max_barrier() > w2.max_barrier(), "the gear level stacks on top of a Bulwark")
+	_check(w4.max_barrier() > w2.max_barrier(), "the upgrade level stacks on top of a Bulwark")
 
 
 func _test_armor_gems() -> void:

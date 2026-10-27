@@ -9,7 +9,7 @@ Ricardo wants the game's UI built the way the game already builds it: **reuse an
 
 ## Look
 - **Never hard-code a color or font.** Take them from the `ArtStyle` resource (`const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")`): `ink`, `void_color`, `stone_dark` / `stone` / `stone_light`, `grace` (gold: titles, focus, Super gauge), `grace_dark`, `grace_pale` (highlighted text), `bone` (all text), `rarity_colors`, `damage_type_colors`, `buff_icon_colors`.
-- **Theme**: `theme = UiTheme.build(STYLE)` on the screen's root. It gives ink panels with a gold rim, stone buttons that light gold on focus, sunk text fields, tabs and pop-ups. Crowded screens pass `UiTheme.COMPACT_PAD` (the Gemsmith, Jeweler). Sizes: `UiTheme.TEXT_SIZE` 18, `TITLE_SIZE` 26, a button about 38 px tall (a fingertip). Don't restyle a control by hand when the theme can.
+- **Theme**: `theme = UiTheme.build(STYLE)` on the screen's root. It gives ink panels with a gold rim, stone buttons that light gold on focus, sunk text fields, tabs and pop-ups. Crowded screens pass `UiTheme.COMPACT_PAD` (the Gemsmith, Blacksmith). Sizes: `UiTheme.TEXT_SIZE` 18, `TITLE_SIZE` 26, a button about 38 px tall (a fingertip). Don't restyle a control by hand when the theme can.
 - **Titles and names** use `theme_type_variation = &"TitleLabel"` (Cinzel, gold); body text is the default sans in `bone`; the focused item's name and numbers in `grace_pale`.
 - **Sparse like Elden Ring's HUD**: ink, a thin gold rim, square-ish corners, no gradients, no emoji. Bars are framed in ink and gold. The world is quiet, whatever matters to combat is brighter.
 - **Icons instead of text where the player chooses things**: tiles (`ItemTile`, `ItemIcon`, `FocusRing`) with the name on focus (the mouse over a tile focuses it), a text button only for actions (Prime, Salvage, Close). Numbers that decide a choice stay text next to the icon.
@@ -24,7 +24,7 @@ Ricardo wants the game's UI built the way the game already builds it: **reuse an
 7. Sounds: `SoundPlayer.sfx(&"ui_select")`, `ui_back`, `ui_move`, `ui_tab`, `ui_start`, `ui_error`, and a sound for the thing the screen does (`chest_open`, `gem_enchant`...). Unavailable or destructive actions get `ui_error` and a message, never silence.
 
 ## Reuse before you build
-- **A new NPC window** (shop, crafter, storage): build on `gem_smith.gd` (the Kingdom Bank and the Celestial Jeweler already extend it) so tabs, lists, Sort / Show buttons, tiles and the focus line come for free.
+- **A new NPC window** (shop, crafter, storage): build on `gem_smith.gd` (the Kingdom Bank and the Celestial Blacksmith already extend it) so tabs, lists, Sort / Show buttons, tiles and the focus line come for free.
 - **A text field**: `TextPrompt.attach(edit, title)` (opens a typing dialog; never a bare `LineEdit` on a menu page).
 - **A chance or progress readout**: `OddsGauge`. **Defense / weapon numbers**: `defense_readout.gd`, `weapon_readout.gd`. **A star chart**: `star_chart.gd`. **XP**: `xp_bar.gd`. **Dungeon map**: `dungeon_minimap.gd`.
 - **A page of explanation**: the Glossary (`glossary.gd`, numbers read from the data, status icons inline) and the Info screen, not a new popup. A lesson: the Tutorial cards.

@@ -1,11 +1,11 @@
 class_name WeaponReadout
 extends RefCounted
 ## What menus say about a weapon's damage (2026-10-26): its base damage, its
-## scaling and the damage a character really deals with it, gear level
+## scaling and the damage a character really deals with it, upgrade level
 ## included. The numbers are read through the same rules the sim uses
 ## (CombatSim.hit_damage_milli for a weapon's own moves): the attack's percent
 ## of the weapon's damage, plus that percent of Strength's flat bonus for a
-## Melee weapon, times the gear level, times (1 + Power), times the dual wield
+## Melee weapon, times the upgrade level, times (1 + Power), times the dual wield
 ## bonus. Power combines both hands (StatRules.power), so `partner` is the
 ## weapon in the other hand of the set (null for none, and for a two-handed
 ## weapon). "Add" is a flat increase, "Increase" a percentage.
@@ -43,7 +43,7 @@ static func hands(w: WeaponData, partner: WeaponData) -> Array[WeaponData]:
 	return held
 
 
-## "Base 20 (+3: 23)": the base damage, and with the gear level the base it
+## "Base 20 (+3: 23)": the base damage, and with the upgrade level the base it
 ## becomes.
 static func base_text(w: WeaponData) -> String:
 	if w.gear_level <= 0:

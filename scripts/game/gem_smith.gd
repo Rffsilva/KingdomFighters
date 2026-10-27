@@ -10,8 +10,8 @@ extends Control
 ## next size.
 ## Every change is saved at once. Pieces, gems and jewels are icon tiles (ItemTile,
 ## docs/design/item-icons.md): the focused one's name and numbers show under
-## the lists, a gem's count is on its tile. Gear levels are the Celestial
-## Jeweler's (celestial_jeweler.gd, which builds on this menu).
+## the lists, a gem's count is on its tile. Upgrade levels are the Celestial
+## Blacksmith's (celestial_blacksmith.gd, which builds on this menu).
 ## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, Start
 ## closes (B steps back). Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
@@ -30,7 +30,7 @@ const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
 const PIECE_TILE := 84
 const GEM_TILE := 72
 const PIECE_COLUMNS := 6
-const SORT_NAMES := ["Default", "Tier", "Rarity", "Gear level", "Name"]
+const SORT_NAMES := ["Default", "Tier", "Rarity", "Upgrade level", "Name"]
 const FILTER_NAMES := ["All", "Weapons", "Armor", "Worn"]
 ## A list longer than this gets the sort and filter buttons.
 const BAR_FROM := 12

@@ -8,7 +8,7 @@ extends SceneTree
 ## arena: the Arena's menu; arena_fight: a wave (rival=<monster level>; frames=<n> to wait longer); chest_loot: the chest broken open; levelup: the level-up page the run's XP
 ## opens (xp=1800);
 ## kingdom_bank: the character at the Kingdom Bank; armory: the character by the Armory; armory_menu: its menu with some pieces;
-## jeweler: the character at the Celestial Jeweler's counter; jeweler_menu: his
+## blacksmith: the character at the Celestial Blacksmith's counter; blacksmith_menu: his
 ## menu open; trainer: the character at the Trainer's rack; trainer_menu: his
 ## page (levelup: the level page after Level up; reset: Reset points).
 ## versus: a Versus match (preset 1 against the AI);
@@ -39,7 +39,7 @@ func _initialize() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
 	c.level = int(_args.get("hero", "10"))
-	if _mode == "jeweler_menu" or _mode.begins_with("chest") or _mode.begins_with("arena") or _mode in ["levelup", "trainer_menu", "reset"]:
+	if _mode == "blacksmith_menu" or _mode.begins_with("chest") or _mode.begins_with("arena") or _mode in ["levelup", "trainer_menu", "reset"]:
 		c.start_as(load("res://data/archetypes/%s.tres" % _args.get("archetype", "barbarian")))
 	if _mode in ["levelup", "trainer_menu", "reset"]:
 		c.level = 1
@@ -65,8 +65,8 @@ func _initialize() -> void:
 	if _mode == "kingdom_bank" or _mode == "armory" or _mode == "armory_menu":
 		Courtyard.arrive_at = &"kingdom_bank" if _mode == "kingdom_bank" else &"armory"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
-	elif _mode == "jeweler" or _mode == "jeweler_menu":
-		Courtyard.arrive_at = &"jeweler"
+	elif _mode == "blacksmith" or _mode == "blacksmith_menu":
+		Courtyard.arrive_at = &"blacksmith"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
 	elif _mode == "arena" or _mode == "arena_fight":
 		load("res://scripts/game/arena.gd").roster_path = SAVE
@@ -106,17 +106,17 @@ func _process(_delta: float) -> bool:
 		_scene._start_respend(0)
 	if _mode == "gate" and _frames == 5:
 		_scene.use_spot(&"gatekeeper")
-	if _mode == "jeweler_menu" and _frames == 5:
-		_scene.use_spot(&"jeweler")
+	if _mode == "blacksmith_menu" and _frames == 5:
+		_scene.use_spot(&"blacksmith")
 		# Some jewels, and the first piece at +9 picked with 2 extra jewels.
-		var jeweler = _scene.jeweler
-		jeweler.account.jewels.assign([6, 3, 2])
-		var piece = jeweler.all_pieces()[0]
-		piece = jeweler._own_level_copy(piece)
+		var blacksmith = _scene.blacksmith
+		blacksmith.account.jewels.assign([6, 3, 2])
+		var piece = blacksmith.all_pieces()[0]
+		piece = blacksmith._own_level_copy(piece)
 		piece.gear_level = 9
-		jeweler._select(piece)
-		jeweler.add_extra(0, 2)
-		jeweler.add_extra(1, 1)
+		blacksmith._select(piece)
+		blacksmith.add_extra(0, 2)
+		blacksmith.add_extra(1, 1)
 	if _mode == "dungeon" and _frames == 3 and _args.has("room"):
 		# room=<kind> (start, combat, rest, trap, ambush, mini_boss, chest, boss): stand in the first room of that kind
 		# (nth=<n> for a later one), monsters asleep.

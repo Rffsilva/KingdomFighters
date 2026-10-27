@@ -12,7 +12,7 @@ const TEXT_SIZE := 18
 const BUTTON_PAD := 9
 ## The size of a screen's title (the Settings, Info, Kingdom, Tutorial, ... pages).
 const TITLE_SIZE := 26
-## The button padding of crowded screens (the Gemsmith and Celestial Jeweler).
+## The button padding of crowded screens (the Gemsmith and Celestial Blacksmith).
 const COMPACT_PAD := 4
 ## Below this window scale (a phone in landscape) menus get larger buttons and text.
 const SMALL_SCREEN_SCALE := 0.8

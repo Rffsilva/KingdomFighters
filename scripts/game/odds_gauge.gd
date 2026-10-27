@@ -1,6 +1,6 @@
 class_name OddsGauge
 extends Control
-## The Celestial Jeweler's chance of a gear level, drawn as a bar: the success
+## The Celestial Blacksmith's chance of a upgrade level, drawn as a bar: the success
 ## share in gold on the left with its percent, the failure share in red on the
 ## right, and the failure's outcome at the red end (a short mark: it stays, it
 ## goes back down, or the piece is destroyed). Display only.
