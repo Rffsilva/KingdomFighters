@@ -22,6 +22,13 @@ const MARK_SIZE := 34
 const MARK_STATUS_AT := Vector2i(77, 77)
 const MARK_STAT_AT := Vector2i(77, 19)
 const MARK_BACK := Color(0.08, 0.08, 0.08)
+## Icons drawn under SMALL_BELOW px (the fight HUD's Skill bar, the Training
+## Room's drop-downs) carry only the status mark, larger, at MARK_SIZE_SMALL:
+## two 34 px marks shrink to about 12 px there and read as noise.
+const SMALL_BELOW := 48
+const SIDE_HUD := 36
+const MARK_SIZE_SMALL := 52
+const MARK_STATUS_AT_SMALL := Vector2i(70, 70)
 const SHADER: Shader = preload("res://art/ui/skill_icon.gdshader")
 const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 
@@ -74,7 +81,8 @@ static func glyph_key(a: ActionData) -> StringName:
 
 
 ## The texture drawn for `a`: its glyph, or its buff's main effect icon.
-static func texture(a: ActionData) -> Texture2D:
+## With `small` the stat mark is dropped and the status mark enlarged.
+static func texture(a: ActionData, small := false) -> Texture2D:
 	var key := glyph_key(a)
 	if key == &"buff":
 		return BuffIcons.ICONS[main_buff_effect(a.self_buff)]
@@ -83,12 +91,12 @@ static func texture(a: ActionData) -> Texture2D:
 		_cache[path] = load(path) if ResourceLoader.exists(path) else null
 	var base: Texture2D = _cache[path]
 	var status := status_mark(a)
-	var stat := main_stat(a)
+	var stat := -1 if small else main_stat(a)
 	if base == null or (status == &"" and stat < 0):
 		return base
-	var marked := "%s|%s|%d" % [key, status, stat]
+	var marked := "%s|%s|%d|%s" % [key, status, stat, small]
 	if not _cache.has(marked):
-		_cache[marked] = _with_marks(base, status, stat)
+		_cache[marked] = _with_marks(base, status, stat, small)
 	return _cache[marked]
 
 
@@ -114,13 +122,16 @@ static func main_stat(a: ActionData) -> int:
 
 
 ## `base` with its corner marks laid on a dark disc each.
-static func _with_marks(base: Texture2D, status: StringName, stat: int) -> Texture2D:
+static func _with_marks(base: Texture2D, status: StringName, stat: int, small := false) -> Texture2D:
 	var img: Image = base.get_image().duplicate()
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
 	if status != &"":
-		_lay(img, status_texture(status), MARK_STATUS_AT)
+		if small:
+			_lay(img, status_texture(status), MARK_STATUS_AT_SMALL, MARK_SIZE_SMALL)
+		else:
+			_lay(img, status_texture(status), MARK_STATUS_AT)
 	if stat >= 0:
 		var path: String = MARK_DIR + STAT_MARKS[stat] + ".png"
 		if ResourceLoader.exists(path):
@@ -128,14 +139,14 @@ static func _with_marks(base: Texture2D, status: StringName, stat: int) -> Textu
 	return ImageTexture.create_from_image(img)
 
 
-## A mark (shrunk to MARK_SIZE) centered on `at` over a dark disc.
-static func _lay(img: Image, mark: Texture2D, at: Vector2i) -> void:
+## A mark (shrunk to `size`) centered on `at` over a dark disc.
+static func _lay(img: Image, mark: Texture2D, at: Vector2i, size := MARK_SIZE) -> void:
 	var m: Image = mark.get_image().duplicate()
 	if m.is_compressed():
 		m.decompress()
 	m.convert(Image.FORMAT_RGBA8)
-	m.resize(MARK_SIZE, MARK_SIZE, Image.INTERPOLATE_LANCZOS)
-	var r := MARK_SIZE * 0.5 + 2.0
+	m.resize(size, size, Image.INTERPOLATE_LANCZOS)
+	var r := size * 0.5 + 2.0
 	for y in range(-int(r), int(r) + 1):
 		for x in range(-int(r), int(r) + 1):
 			var p := at + Vector2i(x, y)
@@ -214,11 +225,18 @@ static func material(style: ArtStyle, type: StringName) -> ShaderMaterial:
 ## With `side` > 0 the icon is shrunk to that many px first, which keeps a menu
 ## that lists hundreds of Skills quick (each glyph and type pair is made once).
 static func colored(style: ArtStyle, a: ActionData, side := 0) -> Texture2D:
-	var source := texture(a)
+	var small := is_small(side)
+	var source := texture(a, small)
 	if source == null:
 		return null
 	var type := damage_type(a)
-	return _recolor(style, source, type, "%s/%s/%s/%d/%d" % [glyph_key(a), type, status_mark(a), main_stat(a), side], side)
+	return _recolor(style, source, type, "%s/%s/%s/%d/%d/%s" % [glyph_key(a), type, status_mark(a), main_stat(a), side, small], side)
+
+
+## Whether an icon shrunk to `side` px (0 is full size) is too small for both
+## corner marks.
+static func is_small(side: int) -> bool:
+	return side > 0 and side < SMALL_BELOW
 
 
 ## The glyph of status effect `id` (art/icons/status/), greys like a Skill's.

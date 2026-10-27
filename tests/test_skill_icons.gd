@@ -97,3 +97,5 @@ func _test_marks() -> void:
 	if burn != null:
 		var plain := load(SkillIcons.GLYPH_DIR + "%s.png" % SkillIcons.glyph_key(burn)) as Texture2D
 		_check(SkillIcons.texture(burn) != plain, "a Skill with a status mark is drawn with it")
+		_check(SkillIcons.texture(burn, true) != SkillIcons.texture(burn), "a small icon is marked differently")
+		_check(not SkillIcons.is_small(0) and SkillIcons.is_small(SkillIcons.SIDE_HUD), "the HUD's icon is small, full size is not")

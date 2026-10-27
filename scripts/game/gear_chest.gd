@@ -622,7 +622,7 @@ func _skill_list(p: FighterStats) -> Button:
 	if learned.is_empty():
 		_small("No %ss learned yet: they come with levels on the Kingdom screen." % CharacterSheet.KIND_NAMES[kind])
 	var target := picked
-	var first := _skill_tile(_choice_grid(), null, "", current == null, func(): put_skill(target, null))
+	var first := _skill_tile(_choice_grid(), null, "", current == null, func(): put_skill(target, null), p, set)
 	# One captioned group per weapon type, so a long list reads in parts.
 	var groups := {}
 	for a in learned:
@@ -636,19 +636,21 @@ func _skill_list(p: FighterStats) -> Button:
 		var grid := _choice_grid()
 		for a in groups[c]:
 			var why := locked_reason(a, set, p)
-			var tile := _skill_tile(grid, a, why, a == current, func(): put_skill(target, a))
+			var tile := _skill_tile(grid, a, why, a == current, func(): put_skill(target, a), p, set)
 			if a == current:
 				first = tile
-	_show_detail(_skill_text(current, ""), current)
+	_show_detail(_skill_text(current, "", p, set), current)
 	return first
 
 
 ## A tile in `grid` for Skill `a` (null: empty), locked when `why` isn't "".
-func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on_press: Callable) -> ItemTile:
+## `p` and `set` are the fighter and weapon set its damage is read for.
+func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on_press: Callable,
+		p: FighterStats, set: int) -> ItemTile:
 	var tile := ItemTile.of_skill(a, a.display_name if a else "Empty", CHOICE_TILE)
 	tile.icon_view.set_flags(why != "", false, worn and a != null)
 	tile.pressed.connect(on_press)
-	var text := _skill_text(a, why)
+	var text := _skill_text(a, why, p, set)
 	tile.focus_entered.connect(func(): _show_detail(text, a))
 	grid.add_child(tile)
 	return tile
@@ -656,13 +658,17 @@ func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on
 
 ## What the detail says of Skill `a`: its name, its kind and weapon type, what it
 ## needs and does, and why it can't be equipped.
-static func _skill_text(a: ActionData, why: String) -> String:
+## With `p` the fighter, the damage one hit deals in weapon set `set` (SkillReadout).
+static func _skill_text(a: ActionData, why: String, p: FighterStats = null, set := 0) -> String:
 	if a == null:
 		return "Empty\nNothing in this slot. An empty set 2 slot uses set 1's Skill."
 	var needs := a.requirements_text()
 	var kinds: Array = ["Special", "Super", "Ultimate"]
 	var text := "%s\n%s %s%s\n%s" % [a.display_name, ActionData.skill_class_name(a.required_class),
 		kinds[SkillIcons.kind(a)], ", needs " + needs if needs != "" else "", a.description]
+	var damage := SkillReadout.text(a, p, set, CONFIG) if p else ""
+	if damage != "":
+		text += "\n" + damage
 	return text + ("\n" + why if why != "" else "")
 
 

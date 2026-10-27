@@ -26,6 +26,7 @@ func _init() -> void:
 	_test_armor_tiers()
 	_test_archetypes()
 	_test_appearance()
+	_test_facings()
 	_test_screen.call_deferred()
 
 
@@ -767,6 +768,25 @@ func _test_screen() -> void:
 
 ## The character creator's looks: saved and sent as text, out of range
 ## values fall back, and every face and hair style has art.
+## Every face and hair style has art for all 5 facings, for both sexes (the
+## back of a face is bare, a shaved head has no hair art, beards are the men's
+## and a moustache or goatee hides behind the head from the back).
+func _test_facings() -> void:
+	var missing := PackedStringArray()
+	for sex in ["male", "female"]:
+		var dir := "res://art/human/%s/" % sex
+		for facing in ["S", "SE", "E", "NE", "N"]:
+			for i in 5:
+				if facing != "N" and not ResourceLoader.exists(dir + "head_%d_%s.png" % [i, facing]):
+					missing.append("%s head_%d_%s" % [sex, i, facing])
+			for i in 10:
+				if (sex == "male" and i == 4):
+					continue
+				if not (ResourceLoader.exists(dir + "hair_%d_%s_hair.png" % [i, facing]) or ResourceLoader.exists(dir + "hair_%d_%s.png" % [i, facing])):
+					missing.append("%s hair_%d_%s" % [sex, i, facing])
+	_check(missing.is_empty(), "facings without art: %s" % ", ".join(missing))
+
+
 func _test_appearance() -> void:
 	const RIG: SpriteRig = preload("res://art/human/rig.tres")
 	_check(RIG.skin_tones.size() == 10, "10 skin colors")
