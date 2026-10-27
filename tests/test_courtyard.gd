@@ -77,7 +77,7 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"dungeon", &"hall_stairs", &"gatekeeper", &"armory", &"gemsmith", &"jeweler", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
+	_check(ids == [&"arena", &"duel_pit", &"dungeon", &"hall_stairs", &"gatekeeper", &"armory", &"gemsmith", &"jeweler", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
 		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the Armory, the Gemsmith, the Celestial Jeweler, the Kingdom Bank, the Trainer, the Helper, the stands and the duel marks can be used")
 	# The gate hall: reached from the Dungeon door's stairs, walled in, with the Gatekeeper behind his lectern.
 	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door]:

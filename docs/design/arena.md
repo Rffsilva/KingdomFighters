@@ -8,7 +8,8 @@ The Arena is where you fight mobs again. Waves of soldiers come into a pit one a
 - **Round 1**: grunts and champions; the hard wave brings **an Elite per player**.
 - **Round 2**: all soldier types (grunt, champion, elite); the hard wave brings **a Fighter per player**.
 - **Round 3**: all soldiers **plus a Fighter per player in every wave**; the hard wave is **a boss**.
-- At the end of each round you decide: **go on**, or **cash out**.
+- At the end of each round you decide: **go on**, or **walk out**. **You only get a chest if you walk out** (decided 2026-10-27): one chest, rolled as a dungeon of level = the last round cleared (better tiers and rarity the deeper you got, the boss bonus once you cleared 3 rounds). Falling gives no chest (kill XP is kept).
+- **Endless** (decided 2026-10-27): rounds go in cycles of 3 (round 1, 2 and 3 rules over and over), and **every cycle is harder**.
 - When you start, you pick a **race** and a **monster level** (the character's level by default). The loot gets better every round.
 
 ## How it plays (Proposed, Claude's readings of the rest)
@@ -16,9 +17,12 @@ The Arena is where you fight mobs again. Waves of soldiers come into a pit one a
 - Levels: the monster level plus the rank offset the dungeons use (grunt -2, champion 0, elite +2, fighter 0, boss +3), plus 1 per round after the first.
 - Races: Goblin and Skeleton (the races with soldier gear and bosses, the Crypt's and the Graveyard's). Bosses come from that race's dungeon theme and call their soldiers as in the dungeons.
 - A fresh wave starts 150 ticks after the last falls; the first after 120. Soldiers drop potions as usual.
-- **Rewards**: kills give XP as in a dungeon (split by party size). A cleared round **opens its chest at once** (`ChestRoller`, as a dungeon of level = the round, with the boss room bonus from round 3): gear, jewels, a gem and gold go to the Armory, its XP to the character. Going on heals you fully (`round_heal_percent`).
-- **Falling** ends the run; banked chests and kill XP are kept (the risk of going on is losing the next round's chest). Esc is the same as falling. Levels earned are picked at the Trainer.
-- **Round 4 and up** repeat round 3: one more Fighter per player each round, monster level +1 per round, a boss every hard wave (one more per 3 rounds).
+- **Harder cycles** (Proposed numbers, `ArenaConfig`): each cycle past the first makes every wave +25% bigger, the monsters +2 levels (and +1 level per round on top, as before), brings +1 Fighter per player to each ordinary wave of its 3rd round, and one more boss per 2 cycles at that round's hard wave.
+- **Rewards**: kills give XP as in a dungeon (split by party size), kept whatever happens. Going on heals you fully (`round_heal_percent`). Walking out opens the chest (`ChestRoller`): gear, jewels, a gem and gold to the Armory, its XP to the character.
+- **Falling** ends the run with no chest. Esc is the same as falling. Levels earned are picked at the Trainer.
+
+## The Duel Pit
+Dueling is PvP and the Arena is PvE, so the old duel pit (a best-of-3 against an AI rival of any archetype preset, `duel_pit.gd`, test `test_duel_pit.gd`, XP of a Fighter kill for a win, no loot) is its own place again: the **Duel Pit door** in the keep wall between the Arena and the Dungeon. Kingdom mode only, like the Arena.
 
 ## Not built yet
 Co-op / Online (party waves scale already but no party can enter), Medium and Hardcore modes, a best-round record, art and sound for the hard wave. See [../todo.md](../todo.md).

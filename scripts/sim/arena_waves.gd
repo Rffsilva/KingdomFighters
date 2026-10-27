@@ -67,6 +67,16 @@ func wave_in_round(wave_number: int) -> int:
 	return (wave_number - 1) % config.waves_per_round + 1
 
 
+## Rounds go in cycles of `rounds_per_cycle`; the rules of a round are those of
+## its place in the cycle, a new cycle is harder.
+func cycle_of(round_number: int) -> int:
+	return (round_number - 1) / config.rounds_per_cycle
+
+
+func round_in_cycle(round_number: int) -> int:
+	return (round_number - 1) % config.rounds_per_cycle + 1
+
+
 func is_hard(wave_number: int) -> bool:
 	return wave_in_round(wave_number) == config.waves_per_round
 
@@ -76,38 +86,41 @@ func is_hard(wave_number: int) -> bool:
 ## The boss of a round is picked from the seed.
 func composition(wave_number: int, party: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var round_number := round_of(wave_number)
+	var overall := round_of(wave_number)
+	var round_number := round_in_cycle(overall)
+	var cycle := cycle_of(overall)
 	var in_round := wave_in_round(wave_number)
 	var hard := is_hard(wave_number)
 	var rng := DungeonRng.new(seed_value * 131 + wave_number * 17 + 7)
 	var size := config.base_count + config.count_per_wave * (in_round - 1)
 	if hard:
 		size = (config.base_count + config.count_per_wave * (config.waves_per_round - 1)) * config.escort_percent / 100
-	size = maxi(size * (100 + config.party_extra_percent * (party - 1)) / 100, 1)
+	size = size * (100 + config.party_extra_percent * (party - 1)) / 100
+	size = maxi(size * (100 + config.cycle_count_percent * cycle) / 100, 1)
 	# The soldiers of the wave.
 	var counts := {&"grunt": 0, &"champion": 0, &"elite": 0}
 	for i in size:
 		counts[_soldier_rank(rng, round_number, in_round)] += 1
 	for unit in counts:
 		if counts[unit] > 0:
-			out.append(_entry(unit, counts[unit], round_number))
+			out.append(_entry(unit, counts[unit], overall))
 	# Round 3 and up: Fighters in every wave.
-	if round_number >= config.scripted_rounds and not hard:
-		var extra := (round_number - config.scripted_rounds) * config.extra_fighters_per_round
-		out.append(_entry(&"fighter", (config.fighters_per_player + extra) * party, round_number))
+	if round_number == config.rounds_per_cycle and not hard:
+		var extra := cycle * config.extra_fighters_per_cycle
+		out.append(_entry(&"fighter", (config.fighters_per_player + extra) * party, overall))
 	if hard:
-		match mini(round_number, config.scripted_rounds):
+		match mini(round_number, 3):
 			1:
-				out.append(_entry(&"elite", party, round_number))
+				out.append(_entry(&"elite", party, overall))
 			2:
-				out.append(_entry(&"fighter", party, round_number))
+				out.append(_entry(&"fighter", party, overall))
 			_:
 				var bosses := boss_ids()
 				if not bosses.is_empty():
-					var count := 1 + (round_number - config.scripted_rounds) / maxi(config.rounds_per_extra_boss, 1)
+					var count := 1 + cycle / maxi(config.cycles_per_extra_boss, 1)
 					for k in count:
 						out.append({"unit": bosses[rng.range_int(0, bosses.size() - 1)], "rank": &"boss",
-							"level": level_of(&"boss", round_number), "count": 1})
+							"level": level_of(&"boss", overall), "count": 1})
 	return out
 
 
@@ -126,7 +139,7 @@ func _entry(unit: StringName, count: int, round_number: int) -> Dictionary:
 
 ## The level of a monster of `rank` in round `round_number`.
 func level_of(rank: StringName, round_number: int) -> int:
-	var level := monster_level + int(config.rank_level_offset.get(rank, 0)) + config.level_per_round * (round_number - 1)
+	var level := monster_level + int(config.rank_level_offset.get(rank, 0)) + config.level_per_round * (round_number - 1) + config.level_per_cycle * cycle_of(round_number)
 	return clampi(level, 1, config.max_level)
 
 

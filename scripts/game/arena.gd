@@ -2,10 +2,10 @@ extends Node2D
 ## The Arena (Kingdom mode): waves of soldiers in a pit (docs/design/arena.md,
 ## decided 2026-10-27). The Arena door opens a menu: pick a race and a monster
 ## level, then fight. Every 5 waves is a round and its last wave is the hard
-## one; after a round the chest of that round opens (its loot is banked at
-## once, better each round) and you decide to go on or cash out. Kills give XP
-## as in the dungeons, kept whatever happens. Falling ends the run, keeping
-## what was banked. Esc leaves (a forfeit, the same). Solo for now.
+## one; after a round you decide to go on or walk out, and the chest (better
+## the more rounds you cleared) opens only when you walk out. Kills give XP
+## as in the dungeons, kept whatever happens. Falling ends the run
+## with no chest (kill XP is kept). The Arena is endless, harder every 3 rounds. Esc leaves (a forfeit, the same). Solo for now.
 ## The rules are in ArenaWaves (scripts/sim), this scene draws and listens.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -319,26 +319,19 @@ func _read_events() -> void:
 				finish("fell")
 
 
-## A round is cleared: its chest opens at once (banked), then the choice.
+## A round is cleared: the kills' XP is banked, then the choice. The chest
+## comes only when you walk out.
 func _round_cleared(round_number: int) -> void:
 	SoundPlayer.sfx(&"jingle_round_win")
-	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, waves.chest_level(round_number), waves.mode,
-		character.archetype, _run_seed + round_number, 0, round_number >= ARENA_CONFIG.scripted_rounds)
-	var result := account.receive(loot, CHEST_CONFIG)
-	AccountStore.save(account, account_path)
-	chests_opened += 1
-	var chest_xp := waves.chest_xp(round_number, character.level)
-	waves.kill_xp[0] += chest_xp
 	var levels := _bank_xp()
-	SoundPlayer.sfx(&"chest_open")
 	touch.release_all()
-	_reveal.closed.connect(func(): _ask_decision(round_number), CONNECT_ONE_SHOT)
-	_reveal.show_loot(loot, result, chest_xp, levels)
+	_ask_decision(round_number, levels)
 
 
-func _ask_decision(round_number: int) -> void:
+func _ask_decision(round_number: int, levels := 0) -> void:
 	view.banner = ""
-	_decision_label.text = "Round %d cleared. Its chest is in the Armory. The next round is harder and its chest better." % round_number
+	_decision_label.text = ("Round %d cleared. Walk out to open your chest, or go on: the next round is harder and "
+		+ "its chest better, but falling loses it.%s") % [round_number, "\nLevel up! Visit the Trainer." if levels > 0 else ""]
 	_next.text = "Go on to round %d" % (round_number + 1)
 	_decision.visible = true
 	_next.grab_focus()
@@ -350,10 +343,24 @@ func go_on() -> void:
 	bindings.poll()
 
 
+## Walking out: the chest of the last round cleared opens (its loot to the
+## Armory, its XP to the character), then the run ends.
 func cash_out() -> void:
 	_decision.visible = false
 	waves.cash_out()
+	var rounds := waves.rounds_cleared
+	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, waves.chest_level(rounds), waves.mode,
+		character.archetype, _run_seed + rounds, 0, rounds >= ARENA_CONFIG.rounds_per_cycle)
+	var result := account.receive(loot, CHEST_CONFIG)
+	AccountStore.save(account, account_path)
+	chests_opened += 1
+	var chest_xp := waves.chest_xp(rounds, character.level)
+	waves.kill_xp[0] += chest_xp
+	var levels := _bank_xp()
+	SoundPlayer.sfx(&"chest_open")
+	touch.release_all()
 	finish("cashed")
+	_reveal.show_loot(loot, result, chest_xp, levels)
 
 
 ## Adds the XP earned since the last time to the character and saves.
