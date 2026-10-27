@@ -45,6 +45,10 @@ const SLOT_TILE := 80
 const CHOICE_TILE := 72
 const CHOICE_COLUMNS := 8
 const SKILL_TILE := 68
+## The Character panel's width, and the choice tiles in a row with and without it.
+const STATS_WIDTH := 340
+const STATS_COLUMNS := 5
+const SLOTS_WIDTH := 372
 const StarChart := preload("res://scripts/game/star_chart.gd")
 ## The small names under the slot tiles.
 const SLOT_CAPTIONS := ["Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
@@ -77,6 +81,11 @@ var _detail_name: Label
 var _detail: Label
 ## The focused Skill's star chart (hidden for gear).
 var _chart: Control
+## The Character panel (CharacterStats): the character's numbers, with the
+## change a focused item would make beside each.
+var _stats_scroll: ScrollContainer
+var _stats_body: VBoxContainer
+var _stats_toggle: Button
 
 
 func _ready() -> void:
@@ -113,6 +122,10 @@ func _ready() -> void:
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(150, 40)
 		_tabs.append(b)
+	_stats_toggle = _button(header, "Character", _toggle_stats)
+	_stats_toggle.toggle_mode = true
+	_stats_toggle.button_pressed = true
+	_stats_toggle.custom_minimum_size = Vector2(130, 40)
 	_button(header, "Kingdom Bank", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(150, 40)
 	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close).custom_minimum_size = \
 		Vector2(190, 40)
@@ -120,7 +133,7 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 14)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(row)
-	_slots = _scrolled(row, 480)
+	_slots = _scrolled(row, SLOTS_WIDTH)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right)
@@ -128,6 +141,8 @@ func _ready() -> void:
 	_list_title.add_theme_color_override("font_color", STYLE.grace)
 	right.add_child(_list_title)
 	_list = _scrolled(right, 0)
+	_stats_body = _scrolled(row, STATS_WIDTH)
+	_stats_scroll = _stats_body.get_parent()
 	var detail_row := HBoxContainer.new()
 	detail_row.add_theme_constant_override("separation", 12)
 	right.add_child(detail_row)
@@ -241,6 +256,7 @@ func _refresh(focus_slots: bool) -> void:
 		slot_buttons = _skill_slots(p)
 		first_choice = _skill_list(p)
 		_info.text = "You equip 2 Specials, a Super and an Ultimate."
+		_show_stats()
 	_slot_buttons = slot_buttons
 	if focus_slots or first_choice == null:
 		slot_buttons[mini(picked, slot_buttons.size() - 1)].grab_focus()
@@ -446,11 +462,14 @@ func _equipment_list(p: FighterStats) -> Button:
 		var tile := ItemTile.of(item, _silhouette(k), item.display_name if item else "Empty", CHOICE_TILE)
 		tile.icon_view.set_flags(locked, heavy, item != null and item == current)
 		tile.pressed.connect(func(): equip(k, item))
-		tile.focus_entered.connect(func(): _show_detail(detail))
+		tile.focus_entered.connect(func():
+			_show_detail(detail)
+			_show_stats(k, item))
 		grid.add_child(tile)
 		if first == null or item == current:
 			first = tile
 	_show_detail(_choice_text(k, current, false, false))
+	_show_stats()
 	return first
 
 
@@ -483,7 +502,7 @@ func _show_detail(text: String, skill: ActionData = null) -> void:
 ## An empty grid of choice tiles in the list column.
 func _choice_grid() -> GridContainer:
 	var grid := GridContainer.new()
-	grid.columns = CHOICE_COLUMNS
+	grid.columns = STATS_COLUMNS if _stats_scroll.visible else CHOICE_COLUMNS
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	_list.add_child(grid)
@@ -558,20 +577,7 @@ func equip(k: int, item) -> bool:
 	var armor := sheet.armor.duplicate()
 	if from_armory != null:
 		sheet.owned.append(item)
-	if k < HANDS:
-		var w: WeaponData = item
-		if w and w.is_off_hand() != (k == 1):
-			# The wrong hand: an off hand item goes in the off hand, the rest in the main hand.
-			k = 1 if w.is_off_hand() else 0
-		if w and w.two_handed:
-			sheet.weapons[0] = w
-			sheet.weapons[1] = null
-		else:
-			sheet.weapons[k] = w
-			if w and k == 1 and _two_handed_main():
-				sheet.weapons[0] = null
-	else:
-		sheet.armor[k - HANDS] = item
+	_place(k, item)
 	# What the character no longer wears goes back to the Armory, which must
 	# have the room (the piece just taken out of it left one).
 	var spares := AccountChest.spares(sheet)
@@ -595,6 +601,99 @@ func equip(k: int, item) -> bool:
 	if visible:
 		_refresh(false)
 	return true
+
+
+## Puts `item` in slot `k` of the sheet's gear: an off hand item goes in the
+## off hand and any other weapon in the main hand, a two-handed one empties
+## the off hand, and an off hand next to a two-handed weapon replaces it.
+func _place(k: int, item) -> void:
+	if k < HANDS:
+		var w: WeaponData = item
+		if w and w.is_off_hand() != (k == 1):
+			# The wrong hand: an off hand item goes in the off hand, the rest in the main hand.
+			k = 1 if w.is_off_hand() else 0
+		if w and w.two_handed:
+			sheet.weapons[0] = w
+			sheet.weapons[1] = null
+		else:
+			sheet.weapons[k] = w
+			if w and k == 1 and _two_handed_main():
+				sheet.weapons[0] = null
+	else:
+		sheet.armor[k - HANDS] = item
+
+
+## The character's stats with `item` in slot `k` instead of what it wears,
+## for the Character panel's before / after (the gear is put back).
+func preview_stats(k: int, item) -> FighterStats:
+	var weapons := sheet.weapons.duplicate()
+	var armor := sheet.armor.duplicate()
+	_place(k, item)
+	var p := sheet.to_preset(CATALOG.presets, BASE)
+	sheet.weapons = weapons
+	sheet.armor = armor
+	return p
+
+
+## The Character panel's rows for the character as it is; with `k` and
+## `item`, set against wearing `item` in slot `k` (CharacterStats.compare).
+func stat_rows(k := -1, item = null) -> Array[Dictionary]:
+	var before := CharacterStats.rows(sheet.to_preset(CATALOG.presets, BASE), rules, CONFIG)
+	if k < 0:
+		return CharacterStats.compare(before, before)
+	return CharacterStats.compare(before, CharacterStats.rows(preview_stats(k, item), rules, CONFIG))
+
+
+## Shows or hides the Character panel; the choices reflow around it.
+func _toggle_stats() -> void:
+	_stats_scroll.visible = _stats_toggle.button_pressed
+	_refresh(false)
+
+
+## Fills the Character panel: every number of the character, and with `k`
+## and `item` (the focused choice) the change wearing it would make, "+12" in
+## gold when better and "-3" in red when worse. Hover and focus are the same
+## thing on the tiles, so the pad sees it too.
+func _show_stats(k := -1, item = null) -> void:
+	if _stats_body == null:
+		return
+	for child in _stats_body.get_children():
+		_stats_body.remove_child(child)
+		child.queue_free()
+	var grid: GridContainer = null
+	var group := ""
+	for row in stat_rows(k, item):
+		if row.group != group:
+			group = row.group
+			var title := Label.new()
+			title.text = group
+			title.add_theme_color_override("font_color", STYLE.grace)
+			_stats_body.add_child(title)
+			grid = GridContainer.new()
+			grid.columns = 4
+			grid.add_theme_constant_override("h_separation", 8)
+			_stats_body.add_child(grid)
+		var name_label := _stat_label(row.label, STYLE.bone, HORIZONTAL_ALIGNMENT_LEFT)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.clip_text = true
+		grid.add_child(name_label)
+		grid.add_child(_stat_label(CharacterStats.format(row.value, row.fmt), STYLE.grace_pale, HORIZONTAL_ALIGNMENT_RIGHT))
+		var tint := STYLE.buff_up if row.mood > 0 else STYLE.buff_down if row.mood < 0 else STYLE.bone
+		var change := _stat_label(row.delta_text, tint, HORIZONTAL_ALIGNMENT_RIGHT)
+		change.custom_minimum_size.x = 64
+		grid.add_child(change)
+		var gutter := Control.new()
+		gutter.custom_minimum_size.x = 10
+		grid.add_child(gutter)
+
+
+func _stat_label(text: String, color: Color, align: HorizontalAlignment) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = align
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", color)
+	return l
 
 
 ## Tells the player why a pick was refused.
