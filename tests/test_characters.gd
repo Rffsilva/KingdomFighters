@@ -883,7 +883,7 @@ func _test_kingdom(screen) -> void:
 	screen._show_slots(0)
 	var banner: Button = null
 	for b in screen._body.find_children("*", "Button", true, false):
-		if b.text.begins_with("Bea, level 30"):
+		if b.text.begins_with("Bea   Lv 30"):
 			banner = b
 	_check(banner != null, "a filled slot has a banner button")
 	if banner == null:
