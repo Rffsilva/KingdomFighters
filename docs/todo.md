@@ -204,9 +204,10 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **The Helper in the courtyard** (built 2026-10-25): an NPC who starts each tutorial level on its own.
 - [x] **New player review fixes** (built 2026-10-26): bars and menu intro, timing cues, jargon, weapon swap, Final test note, closing cards pointing to the courtyard, a Send feedback button.
 - [ ] **Tutorial feedback inbox on the server**: Send feedback now saves a note on the player's device (`user://tutorial_feedback.txt`) and copies it; a server endpoint that collects the notes (with the account) so the makers see them without a paste. Needs a server release. (added 2026-10-26, tutorial review thread; status: ask)
-- [ ] **Tutorial lessons for the newer systems**: Kingdom, the courtyard and the gear chest, the Trainer and level-up, the Gemsmith, the Dungeon (the end chest) and Online. They are not combat, so they need new kinds of goals (walk to a spot, open a menu) beyond the combat steps. (added 2026-10-25, tutorial levels thread; design: [tutorial.md](design/tutorial.md))
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** should the tutorial also teach the Kingdom (a fourth "Kingdom" level played in the courtyard)? Recommended: yes, as a short fourth level in the courtyard, after Advanced.
+- [x] **Kingdom tour** (built 2026-10-27, tutorial Kingdom thread): the Helper's fourth level, a walk through the courtyard with a card at the Armory, Gemsmith, Jeweler, Bank, Trainer, pen, Arena and Dungeon (see [tutorial.md](design/tutorial.md#the-kingdom-tour-built-2026-10-27)).
+- [ ] **Tutorial lessons for Online and the Duel Pit**: the tour does not cover the Online mode's room, the dueling ground and stands, or co-op descents; they need the Online courtyard (a server) to play. (added 2026-10-27, tutorial Kingdom thread; design: [tutorial.md](design/tutorial.md))
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** should the tour also have an Online part (duel marks, stands, going down with friends)? Recommended: not yet, wait until Online play settles.
 
 ## Art (see [design/art-style.md](design/art-style.md))
 - [ ] Family color swaps, ink splashes, blinking. (environment art: floors, walls and chests built 2026-10-25 by the art review, the rest is below; added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)

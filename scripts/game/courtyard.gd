@@ -38,6 +38,7 @@ const DUEL_PIT := "res://scenes/duel_pit.tscn"
 const CHARACTERS := "res://scenes/characters.tscn"
 const HALL_PLACE := "Gate hall"
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
+const TOUR: KingdomTour = preload("res://data/tutorial/kingdom_tour.tres")
 ## How much of the way the camera goes to the character each tick.
 const CAMERA_FOLLOW := 0.15
 ## Ticks a message (e.g. "Use the door") stays on screen.
@@ -72,6 +73,11 @@ var chest: GearChest
 var smith: GemSmith
 var jeweler: Jeweler
 var helper: Helper
+var tour_card: TourCard
+## The Kingdom tour under way (the Helper's fourth level): the stop being walked to.
+var tour_active := false
+var tour_index := 0
+var _tour_done := false
 var kingdom_bank: KingdomBank
 ## The Kingdom Bank was opened from the gear chest's button: closing it
 ## brings the Armory back.
@@ -147,7 +153,12 @@ func _ready() -> void:
 	layer.add_child(kingdom_bank)
 	helper = Helper.new()
 	helper.closed.connect(_on_helper_closed)
+	helper.tour = tour_offered()
+	helper.tour_requested.connect(start_tour)
 	layer.add_child(helper)
+	tour_card = TourCard.new()
+	tour_card.continued.connect(_on_tour_card)
+	layer.add_child(tour_card)
 	gate = DungeonGate.new()
 	gate.process_mode = Node.PROCESS_MODE_ALWAYS
 	gate.closed.connect(_on_gate_closed)
@@ -267,6 +278,8 @@ func _physics_process(_delta: float) -> void:
 		use_spot(spot.id)
 		if chest.visible or smith.visible or jeweler.visible or kingdom_bank.visible or gate.visible:
 			return
+	if tour_active and not _menu_up():
+		_tour_check()
 	step_world(filter_input(bindings.sim_input(state), in_pen))
 	view.on_step(sim.events)
 	view.center_on(sim.fighters[0].pos, CAMERA_FOLLOW)
@@ -284,7 +297,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return chest.visible or smith.visible or jeweler.visible or kingdom_bank.visible or gate.visible or menu.is_open()
+	return tour_card.is_open() or chest.visible or smith.visible or jeweler.visible or kingdom_bank.visible or gate.visible or menu.is_open()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -375,10 +388,83 @@ func use_spot(id: StringName) -> void:
 			touch.visible = false
 			_open_bank()
 		&"helper":
+			tour_active = false
 			get_tree().paused = true
 			touch.release_all()
 			touch.visible = false
 			helper.open()
+
+
+## The Kingdom tour, or null where it isn't offered (the Online courtyard
+## teaches in your own castle).
+func tour_offered() -> KingdomTour:
+	return TOUR
+
+
+## Starts the tour at the first stop not finished, and closes the Helper.
+func start_tour() -> void:
+	tour_index = TOUR.first_unfinished(KingdomTour.read_done())
+	tour_active = true
+	_tour_done = false
+	helper.close()
+	_say("Kingdom tour: %s" % TOUR.stops[tour_index].instruction)
+
+
+## Whether the character stands where the stop says.
+func tour_reached(stop: TourStop) -> bool:
+	if stop.spot == &"pen":
+		return in_pen
+	return spot.get("id", &"") == stop.spot
+
+
+func _tour_check() -> void:
+	var stop: TourStop = TOUR.stops[tour_index]
+	if not tour_reached(stop):
+		return
+	_show_card(tour_card_text(stop), stop.title)
+
+
+func _show_card(text: String, title: String) -> void:
+	get_tree().paused = true
+	touch.release_all()
+	touch.visible = false
+	tour_card.open("Kingdom tour  ·  %d of %d" % [tour_index + 1, TOUR.stops.size()], title, text,
+		"Finish" if tour_index == TOUR.stops.size() - 1 else "Continue")
+
+
+func tour_card_text(stop: TourStop) -> String:
+	return stop.intro.replace("{use}", _use_names())
+
+
+## Continue on a tour card: the stop is finished, the next one is asked for.
+func _on_tour_card() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
+	KingdomTour.mark_done(TOUR.stops[tour_index].id)
+	tour_index += 1
+	if tour_index >= TOUR.stops.size():
+		tour_active = false
+		_say(KingdomTour.FINISH)
+		message_ticks = MESSAGE_TICKS * 2
+	else:
+		_say(TOUR.stops[tour_index].instruction)
+
+
+## The spot (or the pen) the tour sends the player to now: the stop's `via`
+## door first when the stop is in the gate hall and the player is not.
+func tour_target() -> Rect2i:
+	var stop: TourStop = TOUR.stops[tour_index]
+	var id := stop.spot
+	if stop.via != &"" and not LAYOUT.in_hall(feet()):
+		id = stop.via
+	if id == &"pen":
+		return LAYOUT.pen
+	for s in LAYOUT.spots():
+		if s.id == id:
+			return s.area
+	return Rect2i()
 
 
 func _open_gate() -> void:
@@ -541,6 +627,8 @@ func _draw_overlay() -> void:
 			"Walk: %s / stick    Use: %s    Menu: Esc / %s" % [
 				_move_names(), _use_names(), Gamepads.button_name(JOY_BUTTON_START)],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(STYLE.bone, 0.75))
+	if tour_active and not in_pen:
+		_draw_tour()
 	if not spot.is_empty():
 		var text := "%s   (%s)" % [_spot_text(spot.id), _use_names()]
 		# Under the character's feet, so it never leaves the screen at the doors.
@@ -549,6 +637,29 @@ func _draw_overlay() -> void:
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
 		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)
+
+
+## The tour's line at the top and a marker over the place to go to, or an
+## arrow at the screen's edge pointing toward it.
+func _draw_tour() -> void:
+	var stop: TourStop = TOUR.stops[tour_index]
+	_bubble(Vector2(640, 28), "Kingdom tour %d of %d: %s" % [tour_index + 1, TOUR.stops.size(), stop.instruction],
+		STYLE.grace_pale)
+	_overlay.draw_string(_font, Vector2(24, 724 - 40), "Talk to the Helper to end the tour.", HORIZONTAL_ALIGNMENT_LEFT,
+		-1, 14, Color(STYLE.bone, 0.7))
+	var area := tour_target()
+	var p := view.to_screen(area.get_center() * CombatSim.UNITS_PER_PX)
+	var bob := sin(Time.get_ticks_msec() / 200.0) * 6.0
+	var color := STYLE.grace
+	if Rect2(40, 90, 1200, 590).has_point(p):
+		var tip := p + Vector2(0, -34 + bob)
+		_overlay.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-12, -18), tip + Vector2(12, -18)]), color)
+	else:
+		var mid := Vector2(640, 360)
+		var at := Vector2(clampf(p.x, 50, 1230), clampf(p.y, 100, 670))
+		var dir := (p - mid).normalized()
+		var side := Vector2(-dir.y, dir.x)
+		_overlay.draw_colored_polygon(PackedVector2Array([at + dir * 16, at - dir * 10 + side * 12, at - dir * 10 - side * 12]), color)
 
 
 ## "In the staging area: 2 of 4": who goes down with the Gatekeeper.

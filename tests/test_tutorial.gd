@@ -36,6 +36,7 @@ func _run() -> void:
 		test_levels_split_the_course,
 		test_one_level_alone,
 		test_feedback_note,
+		test_cards_name_real_buttons,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -179,6 +180,22 @@ func test_levels_split_the_course() -> void:
 	_check(TutorialCourse.LEVEL_BLURBS.size() == TutorialCourse.LEVEL_NAMES.size(), "a blurb per level")
 	_check(TutorialCourse.LEVEL_NEXT.size() == TutorialCourse.LEVEL_NAMES.size(), "a next line per level")
 	_check(COURSE.lessons[-1].resource_path.ends_with("30_final.tres"), "the final test is last")
+
+
+## Every {button} on a card is one of the player's real actions (the combat
+## rework dropped a third Special and the weapon swap), and no card talks of
+## weapon sets.
+func test_cards_name_real_buttons() -> void:
+	var actions := {"move": true}
+	for entry in InputBindings.ACTIONS:
+		actions[entry[0]] = true
+	var re := RegEx.create_from_string("\\{(\\w+)\\}")
+	for l in COURSE.lessons:
+		for st in l.steps:
+			for text in [st.intro, st.instruction]:
+				for m in re.search_all(text):
+					_check(actions.has(m.get_string(1)), "%s names a button that doesn't exist: %s" % [_name(l), m.get_string(0)])
+				_check(not text.to_lower().contains("weapon set"), "%s mentions weapon sets" % _name(l))
 
 
 ## A feedback note is kept with the lesson and step it was written on.

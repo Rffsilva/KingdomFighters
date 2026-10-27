@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="KingdomTour" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/kingdom_tour.gd" id="1_tour"]
+[ext_resource type="Script" path="res://scripts/game/tour_stop.gd" id="2_stop"]
+
+[sub_resource type="Resource" id="stop_0"]
+script = ExtResource("2_stop")
+id = &"armory"
+spot = &"armory"
+title = "The Armory"
+intro = "This is the Armory, your gear chest. It is the account's one chest, shared by all your characters, and the loot from a dungeon's end chest lands here. Its Equipment tab changes the weapon and off hand in your hands and the armor you wear; its Skills tab picks your 2 Specials, your Super and your Ultimate. Press {use} to look inside."
+instruction = "Walk to the Armory, the timber pavilion with the weapon rack south-west of the well."
+
+[sub_resource type="Resource" id="stop_1"]
+script = ExtResource("2_stop")
+id = &"gemsmith"
+spot = &"gemsmith"
+title = "The Gemsmith"
+intro = "Gear has no stats of its own, only gem slots. The Gemsmith puts gems in those slots (Enchant), unlocks slots (Prime), breaks gear into gems (Salvage) and combines 3 gems into the next size. Press {use} to see what you could do."
+instruction = "Walk to the Gemsmith's counter, east of the Armory."
+
+[sub_resource type="Resource" id="stop_2"]
+script = ExtResource("2_stop")
+id = &"jeweler"
+spot = &"jeweler"
+title = "The Celestial Jeweler"
+intro = "The Jeweler raises a piece of gear from +1 up to +12 with jewels. Each level Increases everything the piece gives by 5%. The higher levels can fail: a failure can drop the level, and at the top it can destroy the piece. Press {use} to look."
+instruction = "Walk to the Celestial Jeweler's counter, east of the Gemsmith's."
+
+[sub_resource type="Resource" id="stop_3"]
+script = ExtResource("2_stop")
+id = &"bank"
+spot = &"kingdom_bank"
+title = "The Kingdom Bank"
+intro = "The Bank is the Kingdom's strongroom, where the Armory is the account's. It holds 200 pieces of gear, and a Kingdom's members share it online. Move pieces between it and the Armory. Press {use} to open it."
+instruction = "Walk to the Kingdom Bank, the stone strongroom east of the Jeweler's counter."
+
+[sub_resource type="Resource" id="stop_4"]
+script = ExtResource("2_stop")
+id = &"trainer"
+spot = &"trainer"
+title = "The Trainer"
+intro = "Levels are earned in the Dungeon and the Arena, then picked here. At each level you spend 6 stat points and, at some levels, choose 1 of 3 new Skills. The Trainer can also reset your stat points. Press {use} to speak to him."
+instruction = "Walk to the Trainer's rack, west of the Armory."
+
+[sub_resource type="Resource" id="stop_5"]
+script = ExtResource("2_stop")
+id = &"pen"
+spot = &"pen"
+title = "The training pen"
+intro = "Out here you only walk. Inside the fenced pen your whole fight kit works: the Combo, the Unique, block or parry, the dash and your Skills, against a dummy that stands still. Come back to try a new build."
+instruction = "Walk through the gate in the pen's fence, east of the well."
+
+[sub_resource type="Resource" id="stop_6"]
+script = ExtResource("2_stop")
+id = &"arena"
+spot = &"arena"
+title = "The Arena"
+intro = "The Arena door leads to waves of soldiers in rounds of 5, with a hard wave every round. It never ends: it only gets harder. You get a chest only if you walk out. The Duel Pit door beside it is a practice duel against an AI rival. Press {use} to enter when you are ready."
+instruction = "Walk to the Arena door in the keep's wall, on the left."
+
+[sub_resource type="Resource" id="stop_7"]
+script = ExtResource("2_stop")
+id = &"dungeon"
+spot = &"gatekeeper"
+via = &"dungeon"
+title = "The Dungeon"
+intro = "The Dungeon door's stairs lead down to the gate hall. The Gatekeeper there picks the dungeon and its floor, and the monsters' level. At a floor's end an end chest waits: break it with {use} and its loot lands in your Armory. Kills and the chest give XP for the Trainer. Up to 4 friends can go down together online."
+instruction = "Take the Dungeon door in the keep's wall (right) and press {use}, then walk to the Gatekeeper's lectern in the gate hall."
+
+[resource]
+script = ExtResource("1_tour")
+stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_1"), SubResource("stop_2"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_5"), SubResource("stop_6"), SubResource("stop_7")])
