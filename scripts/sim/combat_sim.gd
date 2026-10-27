@@ -1374,11 +1374,23 @@ func _apply_self_effects() -> void:
 			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
 
 
+## Whether `f` stands on ground where the config's walking speed Increase
+## does not apply.
+func _walk_speed_exempt(f: FighterState) -> bool:
+	var p := f.pos / UNITS_PER_PX
+	for r in config.walk_speed_exempt:
+		if r.has_point(p):
+			return true
+	return false
+
+
 ## Movement speed in pixels per second, with Dexterity and any buff.
 func move_speed_of(f: FighterState) -> int:
 	var speed := f.stats.move_speed * (1000 + rules.move_speed_bonus(f.stats)) / 1000
 	speed = speed * f.stats.speed_percent() / 100
 	speed = speed * (100 + f.stats.armor_gem(GemData.Effect.INCREASE_MOVE_SPEED)) / 100
+	if config.walk_speed_increase_percent != 0 and not _walk_speed_exempt(f):
+		speed = speed * (100 + config.walk_speed_increase_percent) / 100
 	if f.status_effect:
 		speed = speed * f.status_effect.move_speed_percent / 100
 	return speed * f.buff.move_speed_percent / 100 if f.buff else speed
