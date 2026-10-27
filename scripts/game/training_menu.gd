@@ -38,6 +38,9 @@ var _resume: Button
 ## The Character tab's Power line, refreshed after every change.
 var _power: Label
 var _gems: Label
+## The Character tab's weapon and Skill drop-downs, each with its options, whose
+## names carry the damage the loadout deals and are rewritten when it changes.
+var _damage_choices: Array = []
 
 
 func _ready() -> void:
@@ -376,6 +379,10 @@ func _refresh_power() -> void:
 		room.apply_loadout(p)
 		_power.text = power_text(p)
 		_gems.text = gems_text(p)
+		for entry in _damage_choices:
+			for k in entry.options.size():
+				if entry.options[k] != null:
+					entry.choice.set_item_text(k, _item_name(entry.options[k], p))
 
 
 static func _names(actions: Array[ActionData]) -> String:
@@ -401,6 +408,7 @@ func _load_preset(p: FighterStats) -> void:
 
 
 func _build_character_tab() -> Control:
+	_damage_choices.clear()
 	var scroll := ScrollContainer.new()
 	scroll.name = "Character"
 	scroll.follow_focus = true
@@ -476,6 +484,7 @@ func _build_character_tab() -> Control:
 	_add_resource_choice(grid, "Ultimate", ultimates, "None", room.loadout_ultimate,
 		func(a): room.loadout_ultimate = a)
 
+	_refresh_power()
 	return scroll
 
 
@@ -488,21 +497,28 @@ func _add_resource_choice(grid: GridContainer, label: String, options: Array, no
 	for o in options:
 		names.append(none_label if o == null else _item_name(o))
 		icons.append(SkillIcons.colored(STYLE, o, ICON_SIDE) if o is ActionData else ItemIcons.texture(o))
-	_add_choice(grid, label, names, maxi(options.find(current), 0),
+	var choice := _add_choice(grid, label, names, maxi(options.find(current), 0),
 		func(i):
 			assign.call(options[i])
 			room.reset(), icons)
+	if options.any(func(o): return o is WeaponData or o is ActionData):
+		_damage_choices.append({"choice": choice, "options": options})
 
 
 ## An item's name with its types and needs: "Staff (Magic, 9 dmg)", "Arcane Orb
 ## (Magic, Int 10)", "Arcane Robe (Arcane, Int 40)".
-static func _item_name(o: Resource) -> String:
+## With `p`, the fighter holding the loadout, a weapon adds the damage of its
+## light, medium and heavy attacks on its own and a Skill the damage of a hit.
+static func _item_name(o: Resource, p: FighterStats = null) -> String:
+	var rules: StatRules = TrainingRoom.CONFIG.stat_rules if TrainingRoom.CONFIG.stat_rules else StatRules.new()
 	if o is WeaponData:
-		return "%s (%s, %d dmg)" % [o.display_name, o.types_text(), o.damage]
+		var dealt := ": %s" % WeaponReadout.attack_damages(o, p, rules) if p else ""
+		return "%s (%s, %d dmg%s)" % [o.display_name, o.types_text(), o.damage, dealt]
 	if o is ActionData:
 		var req: String = o.requirements_text()
-		return "%s (%s%s)" % [o.display_name, ActionData.skill_class_name(o.required_class),
-			", " + req if req != "" else ""]
+		var hit := SkillReadout.damage(o, p, TrainingRoom.CONFIG) if p else 0
+		return "%s (%s%s%s)" % [o.display_name, ActionData.skill_class_name(o.required_class),
+			", " + req if req != "" else "", ", %d a hit" % hit if hit > 0 else ""]
 	if o is ArmorData and o.armor_type != ArmorData.ArmorType.NONE:
 		return "%s (%s, %s)" % [o.display_name, ArmorData.type_name(o.armor_type), o.requirement_text()]
 	return o.display_name

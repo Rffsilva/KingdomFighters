@@ -57,6 +57,8 @@ const SLOT_SIZE := Vector2(80, 56)
 const SLOT_GAP := 6.0
 ## The side of a Skill's icon in its slot.
 const SLOT_ICON := 44.0
+## Half the height of the diamond drawn in an empty Skill slot.
+const EMPTY_GLYPH_R := 11.0
 ## The side of the status effect and gold icons next to the bars.
 const HUD_ICON := 26.0
 ## The icons of potions and coins on the floor, in pixels.
@@ -2144,12 +2146,20 @@ func _draw_skill_bar(f: FighterState, x: float) -> void:
 		x += SLOT_SIZE.x + SLOT_GAP
 
 
+## An empty Skill slot: a dim diamond ring with a dot at its heart.
+func _draw_empty_slot_glyph(center: Vector2) -> void:
+	var ring := PackedVector2Array([center + Vector2(0, -EMPTY_GLYPH_R), center + Vector2(EMPTY_GLYPH_R, 0),
+		center + Vector2(0, EMPTY_GLYPH_R), center + Vector2(-EMPTY_GLYPH_R, 0), center + Vector2(0, -EMPTY_GLYPH_R)])
+	draw_polyline(ring, Color(STYLE.bone, 0.3), 1.5)
+	draw_circle(center, 2.0, Color(STYLE.bone, 0.3))
+
+
 func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
 	var state: int = slot.state
 	var skill: ActionData = slot.skill
 	_draw_frame(rect)
 	if state == SkillSlots.State.EMPTY:
-		_text_centered(rect.position + Vector2(rect.size.x / 2, rect.size.y / 2 + 4), "—", 14, Color(STYLE.bone, 0.3), rect.size.x)
+		_draw_empty_slot_glyph(rect.get_center())
 		return
 	var gauge_move := skill.super_cost > 0
 	var lit := STYLE.grace if gauge_move else STYLE.mana.lightened(0.4)
@@ -2167,7 +2177,7 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
 	var colors := SkillIcons.colors(STYLE, skill)
 	var glow: Color = colors[0]
 	IconFrame.draw_tile(self, icon_box, glow.darkened(0.78), glow.darkened(0.68), lit if ready else Color(STYLE.bone, 0.3))
-	var art := SkillIcons.colored(STYLE, skill)
+	var art := SkillIcons.colored(STYLE, skill, SkillIcons.SIDE_HUD)
 	if art:
 		draw_texture_rect(art, icon_box.grow(-SLOT_ICON * 0.1), false, Color.WHITE if ready else Color(1, 1, 1, 0.45))
 	IconFrame.draw_pips(self, icon_box, SkillIcons.bars(skill))

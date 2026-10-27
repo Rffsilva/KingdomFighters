@@ -528,6 +528,7 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	var kind_name: String = CharacterSheet.KIND_NAMES[kind]
 	_start_page(Page.OFFER, "%s: level %d" % [_draft.name, _draft.level])
 	var s := _draft.fighter_stats()
+	var geared := _draft.to_preset(CATALOG.presets, BASE)
 	_show_side(s)
 	var total := 0
 	for skill in SkillOffers.candidates(_pool(kind), s, _draft.learned(kind), rules):
@@ -548,7 +549,7 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 			ActionData.skill_class_name(skill.required_class), kind_name,
 			"requires " + needs if needs != "" else "no requirements, no weapon needed",
 			" (%d more, locked until then)" % missing if missing > 0 else "",
-			SkillOffers.weight(skill, s, rules)])
+			SkillOffers.weight(skill, s, rules)], SkillReadout.text(skill, geared, CONFIG))
 		b.pressed.connect(_picked.bind(skill))
 		_body.add_child(b)
 		if first == null:
@@ -562,9 +563,9 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 
 ## A button showing a Skill: its name, `info`, what it does and its star
 ## chart.
-func _skill_card(skill: ActionData, info: String) -> Button:
+func _skill_card(skill: ActionData, info: String, damage := "") -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(0, 168)
+	b.custom_minimum_size = Vector2(0, 184)
 	var pad := MarginContainer.new()
 	pad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -591,6 +592,8 @@ func _skill_card(skill: ActionData, info: String) -> Button:
 	if SkillPurposes.id_for(skill) != "":
 		_small(words, "Purpose: " + SkillPurposes.name_for(skill), 14).add_theme_color_override("font_color", STYLE.grace)
 	_small(words, skill.description, 15)
+	if damage != "":
+		_small(words, damage, 14).add_theme_color_override("font_color", STYLE.grace_pale)
 	var chart := StarChart.new()
 	chart.scores = StarChart.scores_for(skill)
 	chart.custom_minimum_size = Vector2(220, 148)

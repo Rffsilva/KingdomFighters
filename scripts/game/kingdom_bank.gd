@@ -95,12 +95,20 @@ func _fill_tab() -> Button:
 	_small(_list, ("Kingdom Bank, shared with your Kingdom: %d of %d pieces." if remote_kingdom != "" else
 		"Kingdom Bank: %d of %d pieces.") % [bank_pieces().size(), CHEST_CONFIG.kingdom_capacity]
 		+ (" Press a piece to move it to the Armory:" if _loaded else " Loading..."))
-	var first := _piece_grid(_list, bank_pieces(), func(piece): return "Take to the Armory  %s\n%s" % [
-		piece_title(piece), slot_text(piece)], func(piece): to_account(piece))
+	var first := _piece_grid(_list, bank_pieces(), func(piece): return "Take to the Armory  %s\n%s%s" % [
+		piece_title(piece), slot_text(piece), _damage_line(piece)], func(piece): to_account(piece))
 	_small(_detail, "Armory: %d pieces. Press a piece to put it in the Kingdom Bank:" % account.pieces.size())
-	var side := _piece_grid(_detail, account.pieces, func(piece): return "Put in the Kingdom Bank  %s\n%s" % [
-		piece_title(piece), slot_text(piece)], func(piece): from_account(piece))
+	var side := _piece_grid(_detail, account.pieces, func(piece): return "Put in the Kingdom Bank  %s\n%s%s" % [
+		piece_title(piece), slot_text(piece), _damage_line(piece)], func(piece): from_account(piece))
 	return first if first else side
+
+
+## A weapon piece's damage on its tile (WeaponReadout, as this character would
+## deal it); "" for armor.
+func _damage_line(piece: LootItem) -> String:
+	if not piece.item is WeaponData:
+		return ""
+	return "\n" + damage_text(piece.to_instance())
 
 
 ## Kingdom Bank to the Armory.
