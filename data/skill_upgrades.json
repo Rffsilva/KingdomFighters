@@ -1,0 +1,380 @@
+{
+ "elements": {
+  "slash": {
+   "tag": "Blade",
+   "status": "bleeding"
+  },
+  "pierce": {
+   "tag": "Blade",
+   "status": "bleeding"
+  },
+  "blunt": {
+   "tag": "Blunt",
+   "status": "staggered"
+  },
+  "fire": {
+   "tag": "Fire",
+   "status": "burning"
+  },
+  "ice": {
+   "tag": "Ice",
+   "status": "chilled"
+  },
+  "nature": {
+   "tag": "Nature",
+   "status": "poisoned"
+  },
+  "lightning": {
+   "tag": "Lightning",
+   "status": "dazed"
+  },
+  "holy": {
+   "tag": "Holy",
+   "status": "winded"
+  },
+  "sacred": {
+   "tag": "Holy",
+   "status": "winded"
+  },
+  "arcane": {
+   "tag": "Arcane",
+   "status": "bound"
+  },
+  "ki": {
+   "tag": "Ki",
+   "status": "winded"
+  }
+ },
+ "trees": {
+  "attack": {
+   "a": {
+    "tier": 1,
+    "name": "Power",
+    "text": "Hits harder.",
+    "fx": {
+     "damage": 20
+    }
+   },
+   "b": {
+    "tier": 1,
+    "name": "Technique",
+    "text": "Starts and recovers faster.",
+    "fx": {
+     "startup": -2,
+     "recovery": -3
+    }
+   },
+   "a1": {
+    "tier": 2,
+    "name": "Reach",
+    "text": "A wider, longer reaching hit.",
+    "fx": {
+     "area": 25
+    }
+   },
+   "a2": {
+    "tier": 2,
+    "name": "Ruin",
+    "text": "Its status lasts longer and the hit staggers more.",
+    "fx": {
+     "status": 50,
+     "hitstun": 4
+    }
+   },
+   "b1": {
+    "tier": 2,
+    "name": "Tempo",
+    "text": "Costs less.",
+    "fx": {
+     "cost": -25
+    }
+   },
+   "b2": {
+    "tier": 2,
+    "name": "Resolve",
+    "text": "Guarded from the first frames.",
+    "fx": {
+     "invuln": 6,
+     "poise": 1
+    }
+   },
+   "a1m": {
+    "tier": 3,
+    "name": "Overreach",
+    "text": "Far wider, and it takes the Skill's element as a tag.",
+    "fx": {
+     "area": 50,
+     "element_tag": true
+    }
+   },
+   "a2m": {
+    "tier": 3,
+    "name": "Affliction",
+    "text": "Puts its element's status on whoever it hits, and hits harder.",
+    "fx": {
+     "add_status": true,
+     "damage": 25
+    }
+   },
+   "b1m": {
+    "tier": 3,
+    "name": "Relentless",
+    "text": "Faster, cheaper and harder.",
+    "fx": {
+     "startup": -3,
+     "recovery": -4,
+     "cost": -25,
+     "damage": 15
+    }
+   },
+   "b2m": {
+    "tier": 3,
+    "name": "Bulwark",
+    "text": "Long guard frames and a heavy hit.",
+    "fx": {
+     "invuln": 10,
+     "poise": 1,
+     "damage": 20
+    }
+   }
+  },
+  "support": {
+   "a": {
+    "tier": 1,
+    "name": "Potency",
+    "text": "Heals and buffs stronger and longer.",
+    "fx": {
+     "heal": 30,
+     "buff": 30
+    }
+   },
+   "b": {
+    "tier": 1,
+    "name": "Efficiency",
+    "text": "Costs less.",
+    "fx": {
+     "cost": -30
+    }
+   },
+   "a1": {
+    "tier": 2,
+    "name": "Reserve",
+    "text": "The buff lasts much longer.",
+    "fx": {
+     "buff": 40
+    }
+   },
+   "a2": {
+    "tier": 2,
+    "name": "Aegis",
+    "text": "Guarded from the first frames.",
+    "fx": {
+     "invuln": 6,
+     "poise": 1
+    }
+   },
+   "b1": {
+    "tier": 2,
+    "name": "Echo",
+    "text": "Costs less again and heals more.",
+    "fx": {
+     "cost": -25,
+     "heal": 20
+    }
+   },
+   "b2": {
+    "tier": 2,
+    "name": "Surge",
+    "text": "Starts and recovers faster.",
+    "fx": {
+     "startup": -2,
+     "recovery": -3
+    }
+   },
+   "a1m": {
+    "tier": 3,
+    "name": "Wellspring",
+    "text": "Heals and buffs far more.",
+    "fx": {
+     "heal": 40,
+     "buff": 40
+    }
+   },
+   "a2m": {
+    "tier": 3,
+    "name": "Lingering",
+    "text": "The buff lasts twice as long and guards.",
+    "fx": {
+     "buff": 60,
+     "invuln": 6
+    }
+   },
+   "b1m": {
+    "tier": 3,
+    "name": "Overflow",
+    "text": "Cheaper, stronger and longer.",
+    "fx": {
+     "cost": -25,
+     "heal": 30,
+     "buff": 30
+    }
+   },
+   "b2m": {
+    "tier": 3,
+    "name": "Fortress",
+    "text": "Heavy poise and guard frames, quick to recover.",
+    "fx": {
+     "poise": 1,
+     "invuln": 10,
+     "recovery": -4
+    }
+   }
+  }
+ },
+ "resonance": {
+  "Fire": {
+   "name": "Burning",
+   "levels": [
+    {
+     "damage": 5,
+     "status": 25
+    },
+    {
+     "damage": 10,
+     "status": 50
+    }
+   ]
+  },
+  "Ice": {
+   "name": "Chill and Root",
+   "levels": [
+    {
+     "damage": 5,
+     "status": 25
+    },
+    {
+     "damage": 10,
+     "status": 50
+    }
+   ]
+  },
+  "Nature": {
+   "name": "Poison",
+   "levels": [
+    {
+     "damage": 5,
+     "status": 25
+    },
+    {
+     "damage": 10,
+     "status": 50
+    }
+   ]
+  },
+  "Blade": {
+   "name": "Bleeding",
+   "levels": [
+    {
+     "damage": 5,
+     "status": 25
+    },
+    {
+     "damage": 10,
+     "status": 50
+    }
+   ]
+  },
+  "Blunt": {
+   "name": "Impact",
+   "levels": [
+    {
+     "damage": 5,
+     "hitstun": 2
+    },
+    {
+     "damage": 10,
+     "hitstun": 4
+    }
+   ]
+  },
+  "Lightning": {
+   "name": "Speed",
+   "levels": [
+    {
+     "startup": -1
+    },
+    {
+     "startup": -2
+    }
+   ]
+  },
+  "Holy": {
+   "name": "Blessing",
+   "levels": [
+    {
+     "heal": 20,
+     "buff": 20
+    },
+    {
+     "heal": 40,
+     "buff": 40
+    }
+   ]
+  },
+  "Arcane": {
+   "name": "Focus",
+   "levels": [
+    {
+     "cost": -10
+    },
+    {
+     "cost": -20
+    }
+   ]
+  },
+  "Ki": {
+   "name": "Flow",
+   "levels": [
+    {
+     "recovery": -1
+    },
+    {
+     "recovery": -2
+    }
+   ]
+  },
+  "Projectile": {
+   "name": "Flight",
+   "levels": [
+    {
+     "area": 15
+    },
+    {
+     "area": 30
+    }
+   ]
+  },
+  "Area": {
+   "name": "Spread",
+   "levels": [
+    {
+     "area": 10
+    },
+    {
+     "area": 20
+    }
+   ]
+  },
+  "Dash": {
+   "name": "Momentum",
+   "levels": [
+    {
+     "move": 15
+    },
+    {
+     "move": 30
+    }
+   ]
+  }
+ }
+}

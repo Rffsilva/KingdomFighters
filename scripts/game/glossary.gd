@@ -115,13 +115,25 @@ static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 
 
 static func _skills(c: SimConfig, h: Color) -> String:
-	return _section("Skills and buffs", h, "Specials, Supers and Ultimates are your special moves, and some of them give a short boost called a buff.") + """[b]Skills[/b] is the name for all three kinds of special moves: Specials, Supers and Ultimates. You carry 2 Specials, 1 Super and 1 Ultimate, on the top buttons. On a run, you'll learn new ones by picking 1 of 3 random offers, weighted by your stats.
+	return _section("Skills and buffs", h, "Specials, Supers and Ultimates are your special moves, and some of them give a short boost called a buff.") + """[b]Skills[/b] is the name for all three kinds of special moves: Specials, Supers and Ultimates. You carry 2 Specials, 1 Super and 1 Ultimate, on the top buttons, and start with the four you pick when you make your character. At each Skill level-up you either learn a new Skill (1 of 3 random offers, weighted by your stats) or upgrade one you already have.
 [b]Specials[/b]: your two Special buttons (LB and RB on a gamepad). They cost Mana only. Spells, dashes, reversals, projectiles: the moves you build your game around.
 [b]Supers[/b]: cost 1 bar of SG and no Stamina (LT on a gamepad). They stagger harder than any attack (super poise) and you're invulnerable during their startup, so they work as reversals.
 [b]Ultimates[/b]: cost 2 bars and no Stamina (RT on a gamepad). Invulnerable during startup and active frames, and they can cancel anything, at any time, even a whiff. The only moves that make a Boss flinch.
 [b]Skill types[/b]: a Skill is [b]Melee[/b], [b]Ranged[/b], [b]Magic[/b] or [b]Holy[/b], and needs a weapon of that type in either hand of the current set to be used (Fists count as Melee). [b]Neutral[/b] Skills need no weapon. The screen marks the Skills your weapons in hand can't use.
 [b]Skill icons[/b]: an icon is the shape of the Skill's effect, in its damage type's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Precision, a flame for Spirit, chevrons for Dexterity), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.
-[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" + _purposes()
+[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" + _purposes() + _upgrades()
+
+
+## Skill upgrades and Resonance (data/skill_upgrades.json).
+static func _upgrades() -> String:
+	var text := "\n[b]Upgrades[/b]: every Skill has a tree of 3 tiers. Pick one of two at tier I, one of the two that branch from it at tier II, then the Mutation that follows. Upgrades stay with the Skill, and its card shows what each one changes in that Skill's own numbers."
+	text += "\n[b]Tags[/b]: every Skill has tags: its element (Fire, Ice, Nature, Blade, Blunt, Lightning, Holy, Arcane, Ki) and how it travels (Projectile, Area, Dash). A Mutation can add a tag."
+	text += "\n[b]Resonance[/b]: when two or more of your equipped Skills share a tag, they resonate, and the bonus grows with how many share it."
+	var resonance: Dictionary = SkillUpgrades.data().get("resonance", {})
+	for tag in resonance:
+		text += "\n    • [b]%s[/b]: %s; %s" % [tag, SkillUpgrades.resonance_text(tag, 2).trim_prefix(tag + " x2: "),
+			SkillUpgrades.resonance_text(tag, 3).trim_prefix(tag + " x3: ") + " with three or more"]
+	return text
 
 
 ## The Skill purposes (data/skill_purposes.json): one line each.

@@ -27,7 +27,7 @@ static func scores_for(skill: ActionData) -> Dictionary:
 		var data = JSON.parse_string(FileAccess.get_file_as_string(CHARTS_PATH))
 		if data is Dictionary:
 			_charts = data
-	return _charts.get(skill.resource_path, {}) if skill else {}
+	return _charts.get(skill.data_path(), {}) if skill else {}
 
 
 func _init() -> void:

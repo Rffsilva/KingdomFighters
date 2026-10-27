@@ -69,6 +69,12 @@ const SUPER_SLOTS := 1
 ## Every Skill the fighter has learned on the way to its level (one Special
 ## every 3 levels, a Super every 5, an Ultimate every 10), equipped or not.
 ## Only shown for now: the Character tab can still equip any Skill.
+## Skills whose stat requirements don't apply (a character's starter Skills, see
+## CharacterSheet.starter).
+@export var free_skills: Array[ActionData] = []
+## The upgrade nodes picked, by Skill file (CharacterSheet.upgrades): what the
+## menus show; the equipped Skills already carry them baked in.
+@export var upgrades := {}
 @export var learned_specials: Array[ActionData] = []
 @export var learned_supers: Array[ActionData] = []
 @export var learned_ultimates: Array[ActionData] = []
@@ -139,6 +145,11 @@ func with_race(r: RaceData, u: UnitData) -> FighterStats:
 ## carries (a Grunt's cleaver, then its bow). Without a unit, or a race or unit
 ## with nothing set, that part stays as it is. The weapon fills both hands. A
 ## unit with a weapon, Skills or an AI of its own (a Boss) brings those.
+## The upgrade nodes picked for `skill`, in order.
+func upgrades_of(skill: ActionData) -> Array:
+	return upgrades.get(skill.data_path(), [])
+
+
 func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
 	var copy: FighterStats = duplicate()
 	if unit == null:

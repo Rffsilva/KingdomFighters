@@ -8,6 +8,17 @@
 [ext_resource type="Resource" path="res://data/armor/squire/squire_gloves.tres" id="4_light_gloves"]
 [ext_resource type="Resource" path="res://data/armor/squire/squire_chest.tres" id="5_light_chest"]
 [ext_resource type="Resource" path="res://data/armor/squire/squire_pants.tres" id="6_light_pants"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="sk_action"]
+[ext_resource type="Resource" path="res://data/specials/ember_toss.tres" id="sk_special_0"]
+[ext_resource type="Resource" path="res://data/specials/flail_snap.tres" id="sk_special_1"]
+[ext_resource type="Resource" path="res://data/specials/searing_brand.tres" id="sk_special_2"]
+[ext_resource type="Resource" path="res://data/specials/kindle_blade.tres" id="sk_special_3"]
+[ext_resource type="Resource" path="res://data/supers/chains_of_heaven.tres" id="sk_super_0"]
+[ext_resource type="Resource" path="res://data/supers/ember_rain.tres" id="sk_super_1"]
+[ext_resource type="Resource" path="res://data/supers/iron_penance.tres" id="sk_super_2"]
+[ext_resource type="Resource" path="res://data/supers/suns_judgment.tres" id="sk_ultimate_0"]
+[ext_resource type="Resource" path="res://data/supers/final_inquisition.tres" id="sk_ultimate_1"]
+[ext_resource type="Resource" path="res://data/supers/day_of_judgment.tres" id="sk_ultimate_2"]
 
 [resource]
 script = ExtResource("1_script")
@@ -17,3 +28,6 @@ description = "Strength and Spirit. A holy warrior: armor and Health."
 starting_stats = Array[int]([3, 0, 0, 3, 0, 0])
 weapons = Array[ExtResource("1_weapon")]([ExtResource("2_dawnbreaker"), null])
 armor = Array[ExtResource("1_armor")]([ExtResource("3_light_helm"), ExtResource("4_light_gloves"), ExtResource("5_light_chest"), ExtResource("6_light_pants")])
+starter_specials = Array[ExtResource("sk_action")]([ExtResource("sk_special_0"), ExtResource("sk_special_1"), ExtResource("sk_special_2"), ExtResource("sk_special_3")])
+starter_supers = Array[ExtResource("sk_action")]([ExtResource("sk_super_0"), ExtResource("sk_super_1"), ExtResource("sk_super_2")])
+starter_ultimates = Array[ExtResource("sk_action")]([ExtResource("sk_ultimate_0"), ExtResource("sk_ultimate_1"), ExtResource("sk_ultimate_2")])
