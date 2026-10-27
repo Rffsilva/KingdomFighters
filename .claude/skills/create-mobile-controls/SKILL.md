@@ -1,0 +1,39 @@
+---
+name: create-mobile-controls
+description: Build or change anything about playing Kingdom Fighters on a phone (the touch stick and buttons, gestures, haptics, landscape lock, rotate card, safe areas, thumb reach, touch targets in menus and the HUD). Use whenever a change touches TouchControls, InputBindings' touch fields, ScrollSupport, the web shell, or places UI where a thumb sits, even if the user only says "make it work on mobile".
+---
+
+# Create mobile controls
+
+Phones are **landscape only** (decided 2026-10-27): one orientation to design for, the 1280×720 view shown whole. Touch is one of the three first-class inputs, so every action works on it. This skill is the practices (from the research below) and how our system works. Menu look is [create-ui](../create-ui/SKILL.md), pad rules [controller-menus](../controller-menus/SKILL.md); run [add-anything](../add-anything/SKILL.md) before calling anything done.
+
+## How it works here
+- `scripts/game/touch_controls.gd` (`TouchControls`, a Node2D over the game): a **floating stick** on the left half (`STICK_ZONE_X`; appears where the thumb lands, and **follows** a thumb that drags past the rim, `drag_stick`), and the **gamepad's buttons on the right, laid out like the pad** (`BUTTONS`, each `{action, pad, at: [center, radius]}` in view pixels). Touches go to `InputBindings.touch_held` (buttons) and `touch_stick` (-1..1). Nothing touches the sim: input only, so rollback stays safe.
+- Each button shows its pad name and the loadout's move name; unusable Skills dim. `name_overrides` / `demo_actions` serve the tutorial.
+- Menus: `MenuNav` + `ScrollSupport` (finger drag scrolls, a drag starting on a button scrolls instead of pressing). Hint lines show only gestures on touch.
+- **Landscape lock**: `display/window/handheld/orientation=4` (sensor landscape, native). Web: `tools/web/head_include.html` is the source of the Web preset's `html/head_include` (a test checks they match; edit both together): a **Turn your phone sideways** card in portrait on coarse pointers, and on the first tap fullscreen + `screen.orientation.lock("landscape")`. The game keeps running under the card (a pause would desync an Online room).
+- `TouchControls.fit_screen` always keeps the aspect. `is_portrait`, `top_margin` and the `PORTRAIT_*` zooms in `arena_view.gd`, `xp_bar.gd`, `character_creator.gd` are **retired**: dead because the view is never portrait; delete them when touching those files.
+
+## Practices (research, 2026-10-27)
+Sources were mostly developer guides and forum threads; no vendor design docs exist for most games, so treat numbers as rules of thumb and **test on a real phone** (Ricardo's, needs a GPU browser).
+1. **Floating stick beats a fixed one**: it appears under the first touch, fits small and large hands, and should re-center when the thumb drifts ([bugnet](https://bugnet.io/blog/how-to-fix-mobile-virtual-joystick-feeling-bad), [Construct](https://www.construct.net/en/tutorials/touch-stick-controllers-241)). Small dead zone, direction (angle) matters more than distance because screen DPI varies; map by a fraction of the radius.
+2. **Targets**: a thumb contact is about 9-11 mm; crowded or thumbtack-sized buttons cause mis-taps ([bugnet QA guide](https://bugnet.io/blog/qa-testing-for-touch-controls-on-mobile), [GameDev.net](https://gamedev.net/forums/topic/656391-designing-a-control-scheme-for-touch-screens/)). Our buttons are at least 76 view px across (~8 mm on a phone; the hit area is 15% wider than the drawn circle). Keep the count low; ours is 8 plus Menu / Reset.
+3. **Thumb zones**: the bottom corners are home; the top of the screen is a dead zone mid-fight. Frequent actions (Combo, Dash, Parry) at the thumb's rest, Skills fanned above, rare ones (Menu, Reset) up and away to avoid accidental taps.
+4. **Notches and corners**: keep the cluster ~40 px in from the right edge; never anchor critical controls to the extreme corners.
+5. **Buttons over gestures for a frame-data game**: swipe fighters (Marvel Contest of Champions, Injustice 2) trade depth for approachability; swipes are slow to complete, limited in variety and hide the screen ([TouchArcade](https://toucharcade.com/?p=138294), GameDev.net). Ours are exact frames with cancels and buffers, so use **buttons** for actions and reserve gestures for menus (drag-scroll) and, if ever added, shortcuts that only call the same button.
+6. **Mobile ARPGs** (Diablo Immortal: floating pad left, big attack button right, small abilities fanned around it; [TechRadar](https://www.techradar.com/news/ive-played-diablo-immortal-how-blizzards-dark-action-rpg-plays-on-smartphones), [Blizzard](https://news.blizzard.com/en-us/article/23797159/making-diablo-immortal-for-pc)) match our layout. Genshin has no remapping ([Sportskeeda](https://www.sportskeeda.com/esports/genshin-impact-controller-support-android-ios-compatibility-details)); Diablo Immortal does: layout editing is expected but not first-day.
+7. **Aim assist**: Brawl Stars-style tap = auto-aim at the nearest, drag = manual (weaker sources). We have the equivalent: the short proximity lock toward the nearest opponent on attacks; no lock-on. Keep it deterministic.
+8. **Feedback**: pressed state on the button (gold fill), a short haptic (`Input.vibrate_handheld`, `HAPTIC_MS`; Android browsers only, iOS Safari has no vibration API), the sound. Haptics help confirm but stay optional and short.
+9. **Multitouch**: every touch has its own index; a button held while the stick moves must not steal it, and a release must clear exactly that button. Test thumb on stick + two buttons at once.
+10. **Orientation**: `screen.orientation.lock` needs fullscreen on Android Chrome and is not available in iPhone Safari ([W3C spec](https://www.w3.org/TR/2022/WD-screen-orientation-20221103/)), so the rotate card is the real guarantee.
+
+## When you add or change
+1. A new action needs a touch button (`test_touch_has_every_action` fails otherwise): pick the pad spot it mirrors; keep every button ≥ 76 px wide, no overlap, 40 px from the edge (`test_touch_layout_dont_overlap`).
+2. Menus: targets at least a button tall (~38 px in view), no hover-only info, nothing important in the top corners, drag to scroll.
+3. HUD: nothing on the right-bottom cluster or the left-bottom stick zone (the Skill bar is centered for that reason).
+4. Never read touch in the sim; add fields to `InputBindings` only.
+5. Screenshot at 1280×720 with the controls visible; the PR needs one.
+6. Run `tests/test_input_bindings.gd`, `test_menu_nav`, `test_tutorial`.
+
+## Later (see docs/todo.md)
+Customizable layout (drag buttons, size, opacity), left-handed mirror, a touch opacity slider in Settings, a haptics toggle.

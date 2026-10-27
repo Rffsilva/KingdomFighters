@@ -33,11 +33,11 @@ Ricardo wants the game's UI built the way the game already builds it: **reuse an
 - **The main menu** entries carry an emblem (`menu_glyphs.py`, `art/icons/menu/`).
 
 ## Responsive and input
-Landscape 1280×720 (`canvas_items` stretch) and **portrait phones**; no hover-only information; touch targets at least a button tall; finger drag and the right stick scroll any window (`ScrollSupport`). A menu is a grid for `MenuNav`; don't set `focus_neighbor_*`.
+Landscape 1280×720 (`canvas_items` stretch); phones are held sideways too (portrait is retired, see [create-mobile-controls](../create-mobile-controls/SKILL.md)); no hover-only information; touch targets at least a button tall; finger drag and the right stick scroll any window (`ScrollSupport`). A menu is a grid for `MenuNav`; don't set `focus_neighbor_*`.
 
 ## Prove it
 1. `godot --headless --path . --script res://tools/menu_audit.gd -- <screen>` prints the grid; add the screen to `tests/test_menu_nav.gd`; hint text in `tests/test_menu_hints.gd`.
-2. **Screenshot it**: `xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <mode> out.png` (or `dungeon_shots.gd`, `art_shots.gd`; add a mode when none shows your screen), landscape **and** portrait (`--resolution 720x1560`). Look at it before pushing; put the shot in the PR.
+2. **Screenshot it**: `xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <mode> out.png` (or `dungeon_shots.gd`, `art_shots.gd`; add a mode when none shows your screen). Look at it before pushing; put the shot in the PR.
 3. Run the controller-menus checklist, then every `tests/test_*.gd`.
 4. Online: a screen that exists in the Online courtyard must work while the room keeps running (the character stops acting, the room doesn't pause).
 5. Add what is cut or stubbed to [docs/todo.md](../../../docs/todo.md) (`todo-on-close`).
