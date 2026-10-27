@@ -24,6 +24,16 @@ The 30 lessons are split into **Beginner** (9), **Intermediate** (11) and **Adva
 ## The Helper (built 2026-10-25)
 The user asked for "an npc in the courtyard called the helper, and let players do each of the tutorials separately from this npc". The **Helper** is a small figure in a green hooded robe with an open book, standing in the open ground south of the keep (`CourtyardLayout.helper`; not solid, so the game server's walls still match until it is released). Use (light attack, Enter or A) opens his menu (`helper.gd`): Beginner, Intermediate and Advanced as buttons with their progress and what they cover. Picking one opens the Tutorial on **that level alone** (`Tutorial.only_level`): it starts on the level's first unfinished lesson (the first one when all are done), Previous / Next lesson and the lesson list stay inside the level, and the level's closing card (and the menu's last button) says **Back to the courtyard**, where the character stands by the Helper again. The progress is the same one the main menu's Tutorial saves. Online mode: the Helper says to pick Kingdom, like the Trainer.
 
+## The Kingdom tour (built 2026-10-27)
+The coordinator's polish list asked for "a short fourth Kingdom level in the courtyard tutorial (shops, Trainer, Dungeon, chest)"; Ricardo said to do it. It is the Helper's fourth button, **Kingdom** (with its progress, like the three combat levels), but it is not played in the arena: the character walks around the real courtyard (`Courtyard.start_tour`, `KingdomTour` in `data/tutorial/kingdom_tour.tres`, stops are `TourStop`s, wording **Proposed**).
+- **8 stops**, in order: Armory, Gemsmith, Celestial Jeweler, Kingdom Bank, Trainer, the training pen, the Arena and the Dungeon (the Gatekeeper in the gate hall, where the end chest is explained). Each has a name, what the place is for and where to walk.
+- While walking, the top of the screen says where to go and a marker bobs over the place (an arrow at the screen's edge when it is off screen). The stop in the gate hall points at the Dungeon door first.
+- On reaching a stop a **card** (`TourCard`, pauses the game like the lesson cards, Continue with Enter or A) says what it is for; Continue saves the stop and asks for the next one. The shops are not forced open: the card invites the player to press Use.
+- Progress is saved in the tutorial's file (`user://tutorial.cfg`, section `kingdom_tour`); the tour starts at the first stop not finished. Talking to the Helper again ends a tour under way.
+- Not in the Online courtyard (the Helper sends players to their own castle there). Tests: `tests/test_courtyard.gd` (`_test_tour`).
+
+The combat lessons were checked against the combat rework on the same pass: the Specials card named a third key that no longer exists (`{special_y}`), and the level blurbs and a chapter still spoke of weapon sets. `test_cards_name_real_buttons` now fails when a card names a button that isn't an action or mentions weapon sets.
+
 ## New player review (built 2026-10-26)
 The user asked for feedback from the tutorial as a new player and then "fix all of it". What changed (wording **Proposed**):
 - The Move lesson's card names the bars (red Health, green Stamina, blue Mana) and the Esc / Start menu.
