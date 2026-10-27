@@ -763,8 +763,12 @@ func _test_screen() -> void:
 	# Delete empties the slot.
 	screen._show_delete(0)
 	for child in screen._body.get_children():
-		if child is Button and child.text == "Delete Bea":
-			child.pressed.emit()
+		if child is HoldButton and child.text == "Hold to delete Bea":
+			child.step(HoldButton.HOLD_SECONDS * 0.5)
+			saved.load_saved()
+			_check(saved.slots[0] != null, "half a hold keeps the character")
+			child._release()
+			child.step(HoldButton.HOLD_SECONDS)
 	saved.load_saved()
 	_check(saved.slots[0] == null, "deleted slot is empty")
 	_test_rerolls(screen)

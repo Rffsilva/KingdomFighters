@@ -39,7 +39,7 @@ Sources reachable from the cloud session were thin (Microsoft's gamepad and remo
 - **Prompts follow the last device used** (keys, Xbox, PlayStation, touch): `MenuHints` does this; any hand-written "Press A" text must use `Gamepads.button_name`.
 - **Remember focus**: after a refresh or rebuild, put focus back on the same item (the Gemsmith's `key` meta), never on the first stop.
 - **Repeat**: a held direction waits, then repeats (Gamepads: 0.4 s, then every 0.12 s). Do not add a second timer. Lists over about 20 items need Sort or a page jump (LB / RB or Sort button), not only single steps.
-- **No timing demands in menus** (Xbox Accessibility Guidelines, input and UI navigation): no hold-only or button-mash actions in menus. If hold-to-confirm is ever added for a destructive action, keep the press-twice path too.
+- **No timing demands in menus** (Xbox Accessibility Guidelines, input and UI navigation): no hold-only or button-mash actions in menus. Hold-to-confirm exists as `HoldButton` (1 s on A, Enter, click or touch; emits `held`; used for Delete character). Every control must work on keys, mouse and touch as well as the pad: hover = focus, no hover-only info, touch targets at least 44 px.
 - **Destructive**: the safe button has default focus, the danger button says what is lost.
 - **Audio feedback**: move, select, back and error each have a sound (`ui_*`, wired by `sound_player.gd`); a new custom control connects them too.
 - **Open**: untested here, to try with a real pad: stick dead zone feel, trigger-only chords.
