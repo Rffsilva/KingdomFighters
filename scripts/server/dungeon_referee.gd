@@ -491,7 +491,7 @@ func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 	span.chest_done = true
 	var runner_mode: int = run.mode if trusting else game.runner.mode
 	var got := grant_chest(state, span.who, span.seat, {"level": run.level, "monster_level": run.monster_level,
-		"mode": runner_mode, "seed": run.seed_value}, boss, xp)
+		"mode": runner_mode, "seed": run.seed_value, "theme": run.theme.id}, boss, xp)
 	xp = got.xp
 	span.paid_xp += xp if not trusting else 0
 	_member_opened(span.who)
@@ -519,6 +519,8 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 			got[1] = XpRules.chest_xp(DungeonRewards.XP_CONFIG, setup.monster_level, setup.level,
 					DungeonRewards.level_of(v, who.slot), setup.mode)
 		var levels := DungeonRewards.grant(v, who.slot, got[1], 0)
+		if setup.has("theme"):
+			DungeonRewards.record_clear(v, who.slot, setup.theme, setup.level)
 		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, who.slot, seat, setup.level, setup.mode,
 				setup.seed, boss)})
 	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {})}
@@ -639,7 +641,7 @@ static func close_live(server_state: ServerState, kept_games: DungeonSaves, entr
 	if entry.get("cleared", false):
 		var setup: Dictionary = entry.setup
 		var rolled := {"level": int(setup.level), "monster_level": int(setup.monster_level), "mode": int(setup.mode),
-			"seed": int(setup.seed)}
+			"seed": int(setup.seed), "theme": DungeonRun.THEMES[int(setup.theme)].id}
 		for m in entry.get("members", []):
 			if not m.opened and int(m.account) > 0:
 				grant_chest(server_state, m, int(m.seat), rolled, bool(entry.get("boss", false)))

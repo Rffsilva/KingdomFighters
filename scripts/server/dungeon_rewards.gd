@@ -51,6 +51,17 @@ static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, mod
 	return {"loot": loot, "result": result}
 
 
+## Writes down that the character in `slot` cleared the floor that plays dungeon level `level`
+## of dungeon `theme_id` (a chest only opens on a clear).
+static func record_clear(vault: Dictionary, slot: int, theme_id: StringName, level: int) -> void:
+	var sheet := _sheet(vault, slot)
+	if sheet == null:
+		return
+	for theme in DungeonRun.THEMES:
+		if theme.id == theme_id and sheet.record_clear(theme_id, theme.floor_of_level(level)):
+			_put_sheet(vault, slot, sheet)
+
+
 ## The level of the character in `slot` (1 when there is none).
 static func level_of(vault: Dictionary, slot: int) -> int:
 	var sheet := _sheet(vault, slot)
