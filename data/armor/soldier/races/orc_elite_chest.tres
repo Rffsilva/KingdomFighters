@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"orc_elite_chest"
+display_name = "Orc War Plate"
+slot = 2
+rarity = 0
+soldier_gear = true
+soldier_unit = &"elite"
+defense = 8
+weight = 10

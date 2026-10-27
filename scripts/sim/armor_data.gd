@@ -45,6 +45,9 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"preci
 ## pieces) so soldiers are easy to tell apart. Kept out of the training
 ## catalog, so the gear chest, Presets and level-up pools never offer it.
 @export var soldier_gear := false
+## The unit type (Grunt, Champion, Elite) of a race's own soldier armor, see RaceData.soldier_armor; empty for the
+## shared pieces.
+@export var soldier_unit: StringName = &""
 ## Gear instance (see GearInstance and WeaponData): the gem codes in its
 ## slots (`rarity` sets how many), the +level and the data file it is a copy of.
 @export var gems: Array[int] = []

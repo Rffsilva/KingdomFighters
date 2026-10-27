@@ -147,6 +147,10 @@ func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
 	for slot in ["helm", "gloves", "chest", "pants"]:
 		if unit.get(slot):
 			copy.set(slot, unit.get(slot))
+	# A race with armor of its own for this unit type wears it instead (a boss keeps its own: no unit id matches).
+	if race:
+		for piece in race.soldier_armor_for(unit.id):
+			copy.set(["helm", "gloves", "chest", "pants"][piece.slot], piece)
 	if unit.weapon:
 		copy.weapon = unit.weapon
 		copy.off_hand = null

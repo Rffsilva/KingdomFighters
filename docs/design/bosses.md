@@ -49,7 +49,7 @@ Three bosses end each dungeon from level 11 to 30 (one picked by the dungeon's s
 - **Troll Caverns:** **Murkgut the Bog Troll** (poison: Bog Spit, Mire Pound, Swamp Call) and **Frostgrim the Ice Troll** (chilling: Ice Boulder, Frost Pound, Glacier Call).
 - **Ember Forge:** **Vexara the Ashen Witch** (a scythe and bolts of violet fire: Ash Bolt, Cinder Ring, Call the Cinders) and **Malphas the Pit Warden** (a long burning Chain Lash, Hellfire Slam, Warden's Whistle).
 - **Dragon's Roost:** **Skarn the Ember Drake** (Ember Breath, Wing Buffet, Drake's Roar) and **Nyssara the Frost Wyrm** (Frost Breath, Ice Shards, Winter's Roar).
-Their armor and weapons are recolors of the race's first boss's models (`recolor()` in `late_boss_armor.py` and `late_boss_weapons.py`) until they get models of their own. `tests/test_late_bosses.gd` checks all twelve.
+Each has armor and a weapon model of its own (`tools/lowpoly/more_boss_armor.py`, `more_boss_weapons.py`; the first bosses' are in `late_boss_armor.py` and `late_boss_weapons.py`). `tests/test_late_bosses.gd` checks all twelve.
 
 ## Trying them
 

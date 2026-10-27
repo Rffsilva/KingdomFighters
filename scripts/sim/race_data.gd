@@ -40,6 +40,9 @@ const STAT_NAMES: Array[String] = ["Health", "Mana", "Endurance", "Spirit", "Dam
 ## carries it (WeaponData.soldier_unit); a unit type with several (the Grunt's
 ## cleaver and bow) takes them by variant (FighterStats.equipped_as_soldier).
 @export var soldier_weapons: Array[WeaponData] = []
+## The armor the race's soldiers wear in place of the unit type's shared pieces (ArmorData.soldier_unit names the
+## unit type, ArmorData.slot the piece). Empty: the unit type's own.
+@export var soldier_armor: Array[ArmorData] = []
 
 @export_group("Passive")
 ## The race's one unique ability. Flavor, outside the budget (decided
@@ -74,6 +77,15 @@ func soldier_weapons_for(unit_id: StringName, dungeon_only := false) -> Array[We
 	for w in soldier_weapons:
 		if w.soldier_unit == unit_id and (w.spawns_in_dungeons or not dungeon_only):
 			out.append(w)
+	return out
+
+
+## The race's armor pieces for unit type `unit_id`, in no order (each has its slot).
+func soldier_armor_for(unit_id: StringName) -> Array[ArmorData]:
+	var out: Array[ArmorData] = []
+	for a in soldier_armor:
+		if a.soldier_unit == unit_id:
+			out.append(a)
 	return out
 
 

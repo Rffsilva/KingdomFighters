@@ -113,44 +113,9 @@ def wyrm_glaive():
     return m
 
 
-# --- The other bosses' weapons: recolors of the first bosses' ---
-
-def recolor(fn, palette):
-    def wrapped():
-        saved = {k: globals()[k] for k in palette}
-        globals().update(palette)
-        try:
-            return fn()
-        finally:
-            globals().update(saved)
-    return wrapped
-
-
-RECOLORED = {
-    "bonecaller_spear": (wyrm_glaive, dict(WYRM_BONE="#d8cdb0", WYRM_BONE_DARK="#a89c80", WYRM_GOLD="#9a78e0",
-                                           WYRM_GOLD_DARK="#5a3aa0", WYRM_RED="#b25aff"), (60, 140)),
-    "siege_hammer": (forgelord_hammer, dict(FORGE="#3a424e", FORGE_MID="#5c6676", FORGE_LIGHT="#9aa6b8", MOLTEN="#8ac4ff",
-                                            MOLTEN_LIGHT="#d0eaff"), (84, 136)),
-    "murkgut_log": (mountain_maul, dict(SLAB="#6a7a48", SLAB_DARK="#46522e", SLAB_LIGHT="#9aaa68", TRUNK="#4a4228",
-                                        ROOTS="#3a4a22", CRYSTAL="#d0ff5a", CRYSTAL_DARK="#8ac43a"), (70, 120)),
-    "frostgrim_maul": (mountain_maul, dict(SLAB="#a8c4dc", SLAB_DARK="#6a88a8", SLAB_LIGHT="#e4f2ff", TRUNK="#7a8ea4",
-                                           ROOTS="#8aa0b4", CRYSTAL="#8ae4ff", CRYSTAL_DARK="#3aaee0"), (70, 120)),
-    "vexara_scythe": (wyrm_glaive, dict(WYRM_BONE="#3a3448", WYRM_BONE_DARK="#262030", WYRM_GOLD="#8a7ab0",
-                                        WYRM_GOLD_DARK="#5a4c78", WYRM_RED="#b25aff"), (60, 140)),
-    "malphas_axe": (warchief_greataxe, dict(IRON="#3a1414", IRON_MID="#7a3030", IRON_EDGE="#e0a090", HIDE_RED="#d02a1a",
-                                            HIDE_RED_DARK="#7a1410", WOOD_DARK="#2a1a14"), (84, 136)),
-    "skarn_axe": (warchief_greataxe, dict(IRON="#bdb292", IRON_MID="#e8dcc0", IRON_EDGE="#fff0d0", HIDE_RED="#e0603a",
-                                          HIDE_RED_DARK="#a83a1e", WOOD_DARK="#a89c80"), (84, 136)),
-    "nyssara_glaive": (wyrm_glaive, dict(WYRM_BONE="#d0ecff", WYRM_BONE_DARK="#8ab0cc", WYRM_GOLD="#8ae4ff",
-                                         WYRM_GOLD_DARK="#4a90b8", WYRM_RED="#5ab0ff"), (60, 140)),
-}
-
-
 WEAPONS = {
     "warchief_greataxe": (warchief_greataxe, (84, 136), False),
     "mountain_maul": (mountain_maul, (70, 120), False),
     "forgelord_hammer": (forgelord_hammer, (84, 136), False),
     "wyrm_glaive": (wyrm_glaive, (60, 140), False),
 }
-for _id, (_fn, _palette, _size) in RECOLORED.items():
-    WEAPONS[_id] = (recolor(_fn, _palette), _size, False)

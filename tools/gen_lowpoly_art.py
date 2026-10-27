@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lowpoly"))
 import human as H  # noqa: E402
 import goblin  # noqa: E402
 import race_heads  # noqa: E402
+import race_bodies  # noqa: E402
 import skeleton  # noqa: E402
 import looks  # noqa: E402
 from mesh import YAW, render, render_overlay, render_split  # noqa: E402
@@ -200,8 +201,35 @@ def goblin_jobs():
     return [(job_goblin, (d,)) for d in H.DIRS]
 
 
+def job_race_body(race, d):
+    """A race's torso (art/human/<race>/, lowpoly/race_bodies.py), drawn in place of the humans'."""
+    s = standing()
+    s["body"] = None
+    save(render_part("body", race_bodies.BODIES[race][0](), d, s, force=True), "human", race, "body_%s.png" % d)
+
+
+def job_race_arm(race):
+    w, h, _ = H.ARM
+    save(render_split(bulk("arm", race_bodies.BODIES[race][1]()), (w, h), (w / 2, 2), H.TINTS, flat=True, force=True),
+         "human", race, "arm.png")
+
+
+def job_race_legs(race, d, frame):
+    s = standing()
+    s["legs"] = None
+    save(render_part("legs", race_bodies.BODIES[race][2](frame), d, s, force=True), "human", race,
+         "legs_%s_%d.png" % (d, frame))
+
+
 def race_jobs(races):
-    return [(job_race_head, (r, d)) for r in races for d in H.DIRS]
+    out = [(job_race_head, (r, d)) for r in races if r in race_heads.HEADS for d in H.DIRS]
+    for r in races:
+        if r in race_bodies.BODIES:
+            out.append((job_race_arm, (r,)))
+            for d in H.DIRS:
+                out.append((job_race_body, (r, d)))
+                out += [(job_race_legs, (r, d, f)) for f in range(H.WALK_FRAMES + 1)]
+    return out
 
 
 # The size of the pile of bones a skeleton leaves, and where its middle lands.
@@ -275,7 +303,7 @@ def main(groups):
         jobs += goblin_jobs()
     if not groups or "skeleton" in groups:
         jobs += skeleton_jobs()
-    races = [r for r in race_heads.HEADS if not groups or r in groups or "races" in groups]
+    races = [r for r in list(race_heads.HEADS) + ["goblin"] if not groups or r in groups or "races" in groups or "bodies" in groups]
     jobs += race_jobs(races)
     try:
         import armor

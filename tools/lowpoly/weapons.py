@@ -985,6 +985,11 @@ import late_boss_weapons  # noqa: E402
 
 WEAPONS.update(late_boss_weapons.WEAPONS)
 
+# The other two bosses of each late dungeon (more_boss_weapons.py).
+import more_boss_weapons  # noqa: E402
+
+WEAPONS.update(more_boss_weapons.WEAPONS)
+
 
 def _job(name):
     import gen_lowpoly_art as G

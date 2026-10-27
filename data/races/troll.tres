@@ -5,6 +5,19 @@
 [ext_resource type="Resource" path="res://data/weapons/troll_maul/troll_maul.tres" id="3_troll_maul"]
 [ext_resource type="Resource" path="res://data/weapons/troll_treetrunk/troll_treetrunk.tres" id="4_troll_treetrunk"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="9_weapon_script"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="20_armor_script"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_grunt_helm.tres" id="30_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_grunt_chest.tres" id="31_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_grunt_gloves.tres" id="32_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_grunt_pants.tres" id="33_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_champion_helm.tres" id="34_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_champion_chest.tres" id="35_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_champion_gloves.tres" id="36_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_champion_pants.tres" id="37_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_elite_helm.tres" id="38_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_elite_chest.tres" id="39_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_elite_gloves.tres" id="40_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/troll_elite_pants.tres" id="41_armor"]
 
 [resource]
 script = ExtResource("1_script")
@@ -23,3 +36,4 @@ passive_name = "Regeneration"
 passive_text = "A troll regains 1% of its Health every second."
 regen_percent_per_second = 1
 soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_troll_club"), ExtResource("3_troll_maul"), ExtResource("4_troll_treetrunk")])
+soldier_armor = Array[ExtResource("20_armor_script")]([ExtResource("30_armor"), ExtResource("31_armor"), ExtResource("32_armor"), ExtResource("33_armor"), ExtResource("34_armor"), ExtResource("35_armor"), ExtResource("36_armor"), ExtResource("37_armor"), ExtResource("38_armor"), ExtResource("39_armor"), ExtResource("40_armor"), ExtResource("41_armor")])

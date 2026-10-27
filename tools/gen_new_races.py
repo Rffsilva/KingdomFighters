@@ -221,4 +221,6 @@ if __name__ == "__main__":
     patch_motions()
     patch_effects()
     patch_looks()
+    import gen_race_soldier_gear
+    gen_race_soldier_gear.main()
     print("wrote data/races/ (orc, troll, demon, dragonkin), their weapons, motions, effect looks and looks")

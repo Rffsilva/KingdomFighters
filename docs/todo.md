@@ -95,9 +95,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Play test the level 11 to 30 dungeons Online and balance them** (added 2026-10-27): the new races, passives and bosses are Proposed numbers and untested in co-op.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 
-- [ ] **Own models for the 8 recolored bosses** (added 2026-10-27, Ricardo asked for 3 bosses per race): the 2nd and 3rd boss of each new race wear recolors of the first boss's armor and weapon models (`recolor()` in `tools/lowpoly/late_boss_armor.py` and `late_boss_weapons.py`); each could get its own shapes.
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
-
 ## Loot and chests (see [design/loot-drops.md](design/loot-drops.md))
 - [x] **Remove the Gemsmith's test chest** (built 2026-10-25): the Chest tab only takes and stores pieces now; the tests roll chests with `ChestRoller` into the account chest.
 - [x] **Potions and coins in a playable dungeon** (built 2026-10-25): the sim drops and picks them up, a dungeon fills a mini-boss's `drop_coins`, `coin_value` and `drop_potions` from its map spawn's `drop` (`DungeonRunner.monster_stats`), and in a co-op descent the first player who needs a potion takes it while every player's game banks the whole coin pool. (design: [loot-drops.md](design/loot-drops.md))

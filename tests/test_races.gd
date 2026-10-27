@@ -886,9 +886,42 @@ func _test_late_races() -> void:
 				_check(w.light_attack != null and w.medium_attack != null and w.heavy_attack != null and w.defense != null,
 					"%s has its moves" % w.id)
 		_check(not CATALOG.weapons.has(race.soldier_weapons[0]), "%s's soldier weapons stay out of the catalog" % race.id)
+		_test_race_body_and_armor(race, look)
 	_check(ORC.carry_weight_percent > 100 and ORC.speed_percent < 100, "orcs carry more and move slower")
 	_check(TROLL.size_percent > ORC.size_percent and TROLL.health_percent > ORC.health_percent, "trolls are the biggest")
 	_check(DEMON.mana_percent > 100 and DEMON.health_percent < 100, "demons have Mana and little Health")
+
+
+## The races' own bodies and soldier armor: 4 pieces per unit type, worn by its soldiers and not by a boss.
+func _test_race_body_and_armor(race: RaceData, look: RaceLook) -> void:
+	_check(look != null and look.own_body, "%s has a body of its own" % race.id)
+	if look:
+		for dir in ["S", "SE", "E", "NE", "N"]:
+			_check(FileAccess.file_exists("%s/body_%s.png" % [look.folder, dir]), "%s body_%s" % [race.id, dir])
+			_check(FileAccess.file_exists("%s/legs_%s_0.png" % [look.folder, dir]), "%s legs_%s" % [race.id, dir])
+		_check(FileAccess.file_exists("%s/arm.png" % look.folder), "%s arm" % race.id)
+	for u in [GRUNT, CHAMPION, ELITE]:
+		var pieces := race.soldier_armor_for(u.id)
+		var slots := {}
+		for piece in pieces:
+			slots[piece.slot] = true
+			_check(piece.soldier_gear and piece.armor_type == ArmorData.ArmorType.NONE, "%s is untyped soldier armor" % piece.id)
+			_check(not CATALOG.armor.has(piece), "%s stays out of the catalog" % piece.id)
+			var file: String = ["head_S.png", "arm.png", "body_S.png", "legs_S_0.png"][piece.slot]
+			_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.art_folder(), file]), "%s has art" % piece.id)
+			_check(ResourceLoader.exists("res://art/icons/armor/%s.png" % piece.id), "%s has an icon" % piece.id)
+		_check(slots.size() == 4, "%s %ss have a piece for each slot" % [race.id, u.id])
+		var worn := DUMMY.with_race(race, u).equipped_as_soldier()
+		_check(worn.helm in pieces and worn.chest in pieces and worn.gloves in pieces and worn.pants in pieces,
+			"%s %ss wear the race's armor" % [race.id, u.id])
+		_check(worn.chest.defense == u.chest.defense and worn.chest.weight == u.chest.weight,
+			"%s %s armor is as tough as the shared piece" % [race.id, u.id])
+	# A boss keeps its own armor.
+	for boss_path in ["res://data/units/orc_warchief.tres", "res://data/units/troll_mountain.tres"]:
+		var boss: UnitData = load(boss_path)
+		if boss.id.begins_with(race.id):
+			_check(DUMMY.with_race(race, boss).equipped_as_soldier().chest == boss.chest, "%s keeps its own armor" % boss.id)
+	_check(GOBLIN.soldier_armor.is_empty(), "goblins keep the shared soldier armor")
 
 
 ## Bloodrage: an orc deals 25% more damage under half Health, and only then.

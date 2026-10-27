@@ -449,64 +449,9 @@ def wyrm_greaves(frame):
     return legs_piece(frame, per_leg, hips)
 
 
-# --- The other bosses: recolors of the race's first boss's pieces ---
-# Every new race has 3 bosses; the 2nd and 3rd wear the 1st's shapes in their own colors (palettes below)
-# until they get models of their own (docs/todo.md).
-
-def recolor(fn, name, palette):
-    """`fn` drawn with this module's color constants swapped for `palette` ({constant name: color}), named `name`."""
-    def wrapped(*args, **kw):
-        saved = {k: globals()[k] for k in palette}
-        globals().update(palette)
-        try:
-            return fn(*args, **kw)
-        finally:
-            globals().update(saved)
-    wrapped.__name__ = name
-    globals()[name] = wrapped
-    return wrapped
-
-
-ORC_PALETTES = {
-    "bonecaller": dict(WAR_IRON="#2c2438", WAR_IRON_MID="#4a3a64", WAR_IRON_LIGHT="#8a74b4", WAR_HIDE="#3e3346",
-                       WAR_HIDE_DARK="#2a2230", WAR_RED="#9a5cf0", WAR_RED_DARK="#5a2aa0"),
-    "siegebreaker": dict(WAR_IRON="#5a6270", WAR_IRON_MID="#8a94a6", WAR_IRON_LIGHT="#c4ccda", WAR_HIDE="#3a4452",
-                         WAR_HIDE_DARK="#262e3a", WAR_RED="#2f5a9a", WAR_RED_DARK="#1c3a68"),
-}
-TROLL_PALETTES = {
-    "murkgut": dict(STONE="#6a7a48", STONE_DARK="#46522e", STONE_LIGHT="#9aaa68", CRYSTAL_GREEN="#d0ff5a",
-                    CRYSTAL_GREEN_DARK="#8ac43a", MOSS_TROLL="#4a6a28", MOSS_TROLL_DARK="#2e4a1a", ROOT="#4a3a22"),
-    "frostgrim": dict(STONE="#a8c4dc", STONE_DARK="#6a88a8", STONE_LIGHT="#e4f2ff", CRYSTAL_GREEN="#8ae4ff",
-                      CRYSTAL_GREEN_DARK="#3aaee0", MOSS_TROLL="#bcd8ec", MOSS_TROLL_DARK="#7a9ab8", ROOT="#8aa0b4"),
-}
-DEMON_PALETTES = {
-    "vexara": dict(FORGE_BLACK="#2a2630", FORGE_MID="#4a4458", FORGE_LIGHT="#7a7490", MOLTEN="#b25aff",
-                   MOLTEN_LIGHT="#e6baff", FORGE_LEATHER="#3a3048", FORGE_BRASS="#c8c8d8", SOOT_GREY="#16141c"),
-    "malphas": dict(FORGE_BLACK="#3a1214", FORGE_MID="#5e1e20", FORGE_LIGHT="#8a3a38", MOLTEN="#ff3a2a",
-                    MOLTEN_LIGHT="#ffb070", FORGE_LEATHER="#3a2418", SOOT_GREY="#1c0c0c"),
-}
-DRAGON_PALETTES = {
-    "skarn": dict(SCALE_TEAL="#a8301e", SCALE_TEAL_DARK="#661810", SCALE_TEAL_LIGHT="#e0603a", WYRM_RED="#ffb030"),
-    "nyssara": dict(SCALE_TEAL="#8ab8d8", SCALE_TEAL_DARK="#4a7090", SCALE_TEAL_LIGHT="#d0ecff", WYRM_GOLD="#e4ecf4",
-                    WYRM_GOLD_DARK="#9ab0c4", WYRM_RED="#5ab0ff"),
-}
-
-# new set -> (the set it is a recolor of, its palette, the names of the 4 new pieces)
-RECOLORS = {
-    "bonecaller": ("warchief", ORC_PALETTES["bonecaller"], ("bonecaller_helm", "bonecaller_harness", "bonecaller_gauntlets", "bonecaller_greaves")),
-    "siegebreaker": ("warchief", ORC_PALETTES["siegebreaker"], ("siegebreaker_helm", "siegebreaker_harness", "siegebreaker_gauntlets", "siegebreaker_greaves")),
-    "murkgut": ("mountain", TROLL_PALETTES["murkgut"], ("murkgut_crown", "murkgut_slab", "murkgut_gauntlets", "murkgut_greaves")),
-    "frostgrim": ("mountain", TROLL_PALETTES["frostgrim"], ("frostgrim_crown", "frostgrim_slab", "frostgrim_gauntlets", "frostgrim_greaves")),
-    "vexara": ("forgelord", DEMON_PALETTES["vexara"], ("vexara_helm", "vexara_plate", "vexara_gauntlets", "vexara_greaves")),
-    "malphas": ("forgelord", DEMON_PALETTES["malphas"], ("malphas_helm", "malphas_plate", "malphas_gauntlets", "malphas_greaves")),
-    "skarn": ("wyrm", DRAGON_PALETTES["skarn"], ("skarn_crown", "skarn_scales", "skarn_gauntlets", "skarn_greaves")),
-    "nyssara": ("wyrm", DRAGON_PALETTES["nyssara"], ("nyssara_crown", "nyssara_scales", "nyssara_gauntlets", "nyssara_greaves")),
-}
-
-
 # --- The sets (armor.py merges these) ---
 
-LATE_BOSS_SETS = ["warchief", "mountain", "forgelord", "wyrm"] + list(RECOLORS)
+LATE_BOSS_SETS = ["warchief", "mountain", "forgelord", "wyrm"]
 
 SETS = {
     "warchief": {"helm": ("warchief_helm", warchief_helm), "chest": ("warchief_harness", warchief_harness),
@@ -518,11 +463,5 @@ SETS = {
     "wyrm": {"helm": ("wyrm_crown", wyrm_crown), "chest": ("wyrm_scales", wyrm_scales),
              "gloves": ("wyrm_gauntlets", wyrm_gauntlets), "pants": ("wyrm_greaves", wyrm_greaves)},
 }
-
-for _new, (_base, _palette, _names) in RECOLORS.items():
-    SETS[_new] = {}
-    for _slot, _new_name in zip(("helm", "chest", "gloves", "pants"), _names):
-        _old_folder, _old_fn = SETS[_base][_slot]
-        SETS[_new][_slot] = (_new_name, recolor(_old_fn, _new_name, _palette))
 
 DYES = {}
