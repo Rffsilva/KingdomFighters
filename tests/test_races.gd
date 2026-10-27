@@ -958,10 +958,13 @@ func _test_troll_regeneration() -> void:
 	var troll_gain: int = healed.call(TROLL)
 	var human_gain: int = healed.call(HUMAN)
 	var max_health: int = FighterState.new(PLAYER.with_race(TROLL, null), _rules).max_health()
+	var human_max: int = FighterState.new(PLAYER.with_race(HUMAN, null), _rules).max_health()
+	# Everyone regenerates 1% of their own max Health a second: only the troll's passive is extra.
+	var base_gain: int = human_gain * max_health / human_max
 	var expected := max_health * 10 * TROLL.regen_percent_per_second * 2
-	_check(absi(troll_gain - human_gain - expected) <= max_health,
+	_check(absi(troll_gain - base_gain - expected) <= max_health,
 		"a troll regains %d%% of its Health a second more than a human (%d against %d in 2 s, expected %d more)"
-		% [TROLL.regen_percent_per_second, troll_gain, human_gain, expected])
+		% [TROLL.regen_percent_per_second, troll_gain, base_gain, expected])
 
 
 ## Searing Touch: a demon's hit sets its target burning, unless the attack has a status or the
