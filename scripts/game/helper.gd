@@ -55,7 +55,7 @@ func _input(event: InputEvent) -> void:
 	var back: bool = (event is InputEventKey and event.pressed and not event.echo
 			and event.physical_keycode == KEY_ESCAPE)
 	back = back or (event is InputEventJoypadButton and event.pressed
-			and event.button_index in [JOY_BUTTON_B, JOY_BUTTON_START])
+			and event.button_index == JOY_BUTTON_START)
 	if back:
 		close()
 		get_viewport().set_input_as_handled()
@@ -102,6 +102,7 @@ func _build() -> void:
 	leave.add_theme_font_size_override("font_size", 19)
 	leave.pressed.connect(close)
 	column.add_child(leave)
+	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.MENU])
 
 
 ## One button per level: its name and progress, and what it covers.
