@@ -161,7 +161,7 @@ static func _power(r: StatRules, h: Color) -> String:
 [b]Base damage[/b]: every weapon has one. Its Combo hits and its Unique deal a percent of it (the chain's hits less than 100%% to a bit over, the Unique more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
 [b]Scaling[/b]: each weapon scales with one or two stats. A scaling of 100 in Strength means +1%% damage per effective Strength point. Two-handed weapons get +%d%% scaling on top.
 [b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your main hand weapon's scaling with your stats, whatever its types. An off hand (a shield, seal, catalyst or buckler) adds nothing to it: it only blocks. Your Power is shown in the Training Room's Character tab.
-[b]Weapon readout[/b]: the Armory, the Gemsmith and the Celestial Jeweler show each weapon's base damage, its scaling, your Power with it and the damage its Normal chain and its Unique deal you now (gear level included, before the target's armor). The Jeweler also shows what the next level would deal.
+[b]Weapon readout[/b]: the Armory, the Gemsmith and the Celestial Jeweler show each weapon's base damage, its scaling, your Power with it and the damage its Combo chain and its Unique deal you now (gear level included, before the target's armor). The Jeweler also shows what the next level would deal.
 [b]Neutral Skills[/b] ignore Power: they have their own damage and scaling.""" % [
 		r.two_handed_scaling_percent - 100]
 
@@ -222,11 +222,11 @@ static func _frame_data(c: SimConfig, h: Color) -> String:
 [b]Recovery (RF)[/b]: frames after that, before you can act again. This is when you're open.
 Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 [b]Hitstun[/b] and [b]blockstun[/b]: how long the target can't act after being hit or blocking.
-[b]Frame advantage[/b]: who can act first once a hit is over: the target's hitstun (or blockstun) minus the attacker's frames left. Plus means you act first, minus means they do. The Fists' first Normal hit is %s on hit and %s on block; their last is %s on hit.
+[b]Frame advantage[/b]: who can act first once a hit is over: the target's hitstun (or blockstun) minus the attacker's frames left. Plus means you act first, minus means they do. The Fists' first Combo hit is %s on hit and %s on block; their last is %s on hit.
 [b]Punish[/b]: hitting someone during their recovery, or while they're at a big disadvantage. [b]Safe[/b]: an attack the opponent can't punish after blocking or parrying it.
 [b]Hitstop[/b]: the short freeze when a hit lands, which gives it weight. Buttons pressed during it still count.
 [b]Input buffer[/b]: press an action up to %d frames before you're allowed (the dodge up to %d) and it comes out on the first frame it can.
-[b]Link[/b]: a new attack that starts after the last one ended and still hits while the target is in hitstun. It needs enough advantage: the Fists' last Normal hit (%s) links into a first hit (%d startup) at point blank.
+[b]Link[/b]: a new attack that starts after the last one ended and still hits while the target is in hitstun. It needs enough advantage: the Fists' last Combo hit (%s) links into a first hit (%d startup) at point blank.
 [b]Cancel[/b]: cutting an action short to start another. An attack that whiffs can't be canceled, except into the Ultimate. The cancels:
     • on hit (never on a whiff), a Combo or a Unique cancels into a Skill or a dash
     • a dash's recovery cancels into an attack (a [b]dash cancel[/b]), and a block or parry that stopped a hit cancels into a dash
@@ -241,9 +241,9 @@ Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 
 
 static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
-	return _section("Parry, block and dodge", h) + """[b]Parry[/b] (B with no off hand): a short window that stops a hit. Fists: %s. A successful parry makes you immune for %d frames after its blockstun, so you can counter-attack and nothing can trade with you. Or press the Normal within %d frames of the parry for a [b]parry counter[/b]: it cuts the blockstun short and is invulnerable during its startup. A parry doesn't push the attacker away: they're left right in front of you.
+	return _section("Parry, block and dodge", h) + """[b]Parry[/b] (B with no off hand): a short window that stops a hit. Fists: %s. A successful parry makes you immune for %d frames after its blockstun, so you can counter-attack and nothing can trade with you. Or press the Combo within %d frames of the parry for a [b]parry counter[/b]: it cuts the blockstun short and is invulnerable during its startup. A parry doesn't push the attacker away: they're left right in front of you.
 [b]Improved parry[/b] (Throwing Weapons): a parry that catches from its very first frames (%s), shown as a yellow flash. Its startup is cut to %d frame and the frames saved are added to its active frames, so it lasts as long as a normal parry.
-[b]Block[/b] (B with an off hand: a Shield, Seal, Catalyst or Buckler): hold to keep it up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the Normal, invulnerable during its startup) or a dash. A Seal's block is the [b]holy block[/b]: the same block, raised as a golden ward of light, and its guard counter is a holy palm strike.
+[b]Block[/b] (B with an off hand: a Shield, Seal, Catalyst or Buckler): hold to keep it up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the Combo, invulnerable during its startup) or a dash. A Seal's block is the [b]holy block[/b]: the same block, raised as a golden ward of light, and its guard counter is a holy palm strike.
 [b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). Precision adds invulnerable frames, taken from its recovery. Projectiles pass through a dodging fighter.
 [b]Dash attack[/b]: press the Combo in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
 		_sf_af_rf(FISTS_PARRY), c.parry_immunity_frames, c.parry_counter_frames, _sf_af_rf(IMPROVED_PARRY),
