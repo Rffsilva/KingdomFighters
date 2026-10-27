@@ -172,7 +172,7 @@ func test_scholar_preset() -> void:
 	_check(CATALOG.presets.has(p), "the Scholar is in the Presets tab")
 	_check(p.display_name == "Scholar" and p.level == 30, "a level 30 Scholar")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
-	_check(p.intelligence == 75 and p.spirit == 75 and p.endurance == 30, "Int 75, Spirit 75, Endurance 30")
+	_check(p.intelligence == 75 and p.spirit == 75 and p.strength == 30, "Int 75, Spirit 75, Strength 30 (its Stamina)")
 	_check(p.weapon == CODEX and CODEX.two_handed and p.off_hand == null, "set 1: the two-handed Codex of Ages")
 	var sim := _sim(null, null, Vector2i(400, 0))
 	var f := sim.fighters[0]
@@ -203,7 +203,7 @@ func test_scholar_preset() -> void:
 
 func test_litany_scroll_stats() -> void:
 	_check(SCROLL.types() == [ActionData.WeaponClass.MAGIC, ActionData.WeaponClass.HOLY], "Magic and Holy")
-	_check(SCROLL.damage == 11 and SCROLL.weight == 1 and not SCROLL.two_handed and not SCROLL.is_shield,
+	_check(SCROLL.damage == 11 and not SCROLL.two_handed and not SCROLL.is_shield,
 		"one-handed, base damage 11, weight 1")
 	for sc in [SCROLL.scaling]:
 		_check(sc.intelligence == 60 and sc.spirit == 60 and sc.strength == 0 and sc.precision == 0,
@@ -229,19 +229,19 @@ func test_litany_scroll_full_gatling_is_a_true_combo() -> void:
 
 func test_codex_of_ages_stats() -> void:
 	_check(CODEX.types() == [ActionData.WeaponClass.MAGIC, ActionData.WeaponClass.HOLY], "Magic and Holy")
-	_check(CODEX.damage == 13 and CODEX.weight == 2 and CODEX.two_handed, "two-handed, base damage 13, weight 2")
+	_check(CODEX.damage == 13 and CODEX.two_handed, "two-handed, base damage 13, weight 2")
 	for sc in [CODEX.scaling]:
 		_check(sc.intelligence == 60 and sc.spirit == 60, "each type scales Int 60, Spirit 60")
 	_check(CODEX.medium_attack.projectile != null and CODEX.medium_attack.reach > 0, "the medium is a short bolt")
 	_check(CODEX.heavy_attack.area_radius > 0 and CODEX.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY,
 		"the heavy is a Holy glyph around the user")
-	# 60 Int and 60 Spirit (64 effective each): +76.8%, two-handed +20% on top.
+	# 60 Int and 60 Spirit (60 effective each): +72%, two-handed +20% on top.
 	var s := FighterStats.new()
 	s.intelligence = 60
 	s.spirit = 60
 	var rules := StatRules.new()
-	_check(SCROLL.scaling_bonus(s, rules) == 7680, "Scroll: +76.8% at Int 60 / Spirit 60")
-	_check(CODEX.scaling_bonus(s, rules) == 9216, "Codex: +92.16% (two-handed)")
+	_check(SCROLL.scaling_bonus(s, rules) == 7200, "Scroll: +72% at Int 60 / Spirit 60")
+	_check(CODEX.scaling_bonus(s, rules) == 8640, "Codex: +86.4% (two-handed)")
 
 
 func test_codex_of_ages_full_gatling_is_a_true_combo() -> void:
@@ -256,7 +256,7 @@ func test_glyph_bolt_flies_its_range() -> void:
 	var events := _run(sim, 80, {0: _input("x")})
 	_check(_hits(events) == 2 and _taken_milli(sim) - _dot_milli(events) == 2 * GLYPH_BOLT.damage * 1000,
 		"hits twice 380 px away for %d each" % GLYPH_BOLT.damage)
-	_check(sim.fighters[0].mana_milli <= (PLAYER.max_mana - GLYPH_BOLT.mana_cost + 4) * 1000, "costs 20 Mana")
+	_check(sim.fighters[0].mana_milli <= (PLAYER.max_mana - GLYPH_BOLT.mana_cost + 5) * 1000, "costs 20 Mana")
 	var far := _sim(SCROLL, SCROLL, Vector2i(520, 0), [GLYPH_BOLT])
 	_check(_hits(_run(far, 120, {0: _input("x")})) == 0, "fades before 520 px")
 

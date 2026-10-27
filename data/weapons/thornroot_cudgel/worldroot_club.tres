@@ -17,7 +17,6 @@ intelligence = 99
 script = ExtResource("1_script")
 id = &"worldroot_club"
 damage = 15
-weight = 5
 requirement = 45
 tier = 4
 family = &"thornroot_cudgel"

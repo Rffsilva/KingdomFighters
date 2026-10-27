@@ -18,8 +18,8 @@ script = ExtResource("2")
 intro = "Stamina only refills while you're not attacking or dodging. Stepping back to catch your breath is part of fighting."
 instruction = "Stop and wait until the green bar is full again."
 goal = 9
-start_stamina_percent = 10
-demo = Array[String](["0-60"])
+start_stamina_percent = 70
+demo = Array[String](["0-300"])
 
 [resource]
 script = ExtResource("1")

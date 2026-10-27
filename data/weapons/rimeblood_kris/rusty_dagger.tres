@@ -17,7 +17,6 @@ precision = 29
 script = ExtResource("1_script")
 id = &"rusty_dagger"
 damage = 22
-weight = 1
 requirement = 3
 tier = 1
 family = &"rimeblood_kris"

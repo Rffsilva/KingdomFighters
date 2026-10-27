@@ -158,7 +158,7 @@ Built 2026-10-15 (the user: "the game is a bit slow").
 
 | Resource | Spent by | Recovered by |
 |---|---|---|
-| **Health** | Taking damage | Regeneration: always 1% of max Health a second (`StatRules.health_regen_percent`, decided 2026-10-27) for a fighter that regenerates |
+| **Health** | Taking damage | Regeneration: refills from empty in 60 seconds (`StatRules.health_regen_seconds`, decided 2026-10-27; Mana 30 s, Stamina 15 s) for a fighter that regenerates |
 | **Stamina** | Attacks, dodges, Specials, parries, blocks | Flat regeneration (a variable) |
 | **Mana** | Specials | Attack damage (in proportion to damage dealt), mana regeneration (Intelligence) |
 | **Super gauge** | Supers (1 bar), Ultimates (3 bars) | Attack damage and Special damage, dealt and (less) taken |
@@ -205,7 +205,7 @@ The data is in `data/statuses/`. The arena tints a fighter toward the status's c
   - A **weapon attack** deals its percent of its own weapon's damage (when dual wielding, the hand it comes from), with the scaling of the attack's type (by default the weapon's first type).
   - A **Melee or Ranged Skill** is an attack: its percent of the held weapon's damage. A **Magic or Holy Skill** is a spell: its own damage, with the held weapon's scaling of its type. When both hands hold a weapon of the Skill's type, they combine as a **stat-weighted average**. A **Neutral** one has its own damage and scaling (or none).
   - **Projectiles** keep the scaling they were fired with. **Heals** scale like damage.
-- The other stat effects are in the game too (2026-10-14, see [stats.md](soft-classes/stats.md)): Strength's flat melee bonus, Intelligence → Mana, Endurance → Stamina, Spirit → Super gauge, Carry Weight → carry capacity.
+- The other stat effects are in the game too (2026-10-14, see [stats.md](soft-classes/stats.md)): Strength's flat melee bonus, Intelligence → Mana, Strength → Stamina, Spirit → Super gauge, Carry Weight → carry capacity.
 - **Dexterity** speeds up **attacks and Specials** as a whole: SF, AF and RF all shrink together (the entire animation plays faster). It does **not** affect Supers, Ultimates or defense (parry, block), which stay fixed. Built like the speed buffs: it skips SF and RF frames only, never AF frames.
 - **Precision** extends dodge i-frames, up to a cap (see Dodge), and cuts Stamina costs.
 

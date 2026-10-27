@@ -17,7 +17,6 @@ precision = 121
 script = ExtResource("1_script")
 id = &"eagle_standard"
 damage = 17
-weight = 10
 requirement = 45
 tier = 4
 family = &"colosseum_halberd"

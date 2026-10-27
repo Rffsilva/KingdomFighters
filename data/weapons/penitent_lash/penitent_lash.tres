@@ -16,7 +16,6 @@ spirit = 80
 script = ExtResource("1_script")
 id = &"penitent_lash"
 damage = 10
-weight = 2
 requirement = 30
 tier = 2
 display_name = "Penitent's Lash"

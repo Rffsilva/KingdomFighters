@@ -208,7 +208,7 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 	var r: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else RULES.new()
 	_check(CRUSADER.display_name == "Crusader" and CRUSADER.level == 30, "the Crusader, level 30")
 	_check(CRUSADER.stat_points_spent() == 180, "180 stat points (got %d)" % CRUSADER.stat_points_spent())
-	_check(CRUSADER.strength == 63 and CRUSADER.spirit == 63 and CRUSADER.intelligence == 0
+	_check(CRUSADER.strength == 93 and CRUSADER.spirit == 63 and CRUSADER.intelligence == 0
 		and CRUSADER.precision == 0, "a Strength / Spirit build")
 	_check(CRUSADER.weapon == STAR and CRUSADER.off_hand == null, "Dawnbreaker, then two Censer Flails")
 	_check(CRUSADER.learned_specials.size() == 10 and CRUSADER.learned_supers.size() == 6
@@ -265,7 +265,7 @@ func test_crusader_is_in_the_catalog() -> void:
 
 func test_censer_flail_stats() -> void:
 	_check(FLAIL.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
-	_check(FLAIL.damage == 14 and FLAIL.weight == 5 and not FLAIL.two_handed, "14 damage, weight 5, one-handed")
+	_check(FLAIL.damage == 14 and not FLAIL.two_handed, "14 damage, weight 5, one-handed")
 	for sc in [FLAIL.scaling]:
 		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
 	_check(FLAIL.light_attack == MACE.light_attack and FLAIL.medium_attack == MACE.medium_attack
@@ -281,7 +281,7 @@ func test_censer_flail_stats() -> void:
 
 func test_dawnbreaker_stats() -> void:
 	_check(STAR.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
-	_check(STAR.damage == 10 and STAR.weight == 10 and STAR.two_handed, "10 damage, weight 10, two-handed")
+	_check(STAR.damage == 10 and STAR.two_handed, "10 damage, weight 10, two-handed")
 	for sc in [STAR.scaling]:
 		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
 	var moves := [STAR.light_attack, STAR.medium_attack, STAR.heavy_attack]

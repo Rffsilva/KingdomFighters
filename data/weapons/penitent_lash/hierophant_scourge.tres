@@ -16,7 +16,6 @@ spirit = 104
 script = ExtResource("1_script")
 id = &"hierophant_scourge"
 damage = 10
-weight = 2
 requirement = 60
 tier = 3
 family = &"penitent_lash"

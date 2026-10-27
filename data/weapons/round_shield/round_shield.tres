@@ -15,7 +15,6 @@ strength = 100
 script = ExtResource("1_script")
 id = &"round_shield"
 damage = 9
-weight = 5
 requirement = 30
 tier = 2
 display_name = "Round Shield"

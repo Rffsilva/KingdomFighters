@@ -17,7 +17,6 @@ dexterity = 58
 script = ExtResource("1_script")
 id = &"stormfeather_knives"
 damage = 13
-weight = 3
 requirement = 90
 tier = 4
 family = &"kestrel_knives"

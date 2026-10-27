@@ -17,7 +17,6 @@ spirit = 60
 script = ExtResource("1_script")
 id = &"censer_flail"
 damage = 14
-weight = 5
 requirement = 15
 tier = 2
 display_name = "Censer Flail"

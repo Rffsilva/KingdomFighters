@@ -16,7 +16,6 @@ precision = 20
 script = ExtResource("1_script")
 id = &"catalyst"
 damage = 23
-weight = 2
 requirement = 30
 tier = 2
 display_name = "Catalyst"

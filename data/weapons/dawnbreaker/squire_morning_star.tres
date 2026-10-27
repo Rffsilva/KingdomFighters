@@ -17,7 +17,6 @@ spirit = 34
 script = ExtResource("1_script")
 id = &"squire_morning_star"
 damage = 10
-weight = 10
 requirement = 3
 tier = 1
 family = &"dawnbreaker"

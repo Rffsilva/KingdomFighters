@@ -15,7 +15,6 @@ strength = 37
 script = ExtResource("1_script")
 id = &"hide_shield"
 damage = 10
-weight = 5
 requirement = 6
 tier = 1
 family = &"round_shield"

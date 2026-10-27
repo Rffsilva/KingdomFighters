@@ -16,7 +16,6 @@ strength = 208
 script = ExtResource("1_script")
 id = &"jotun_rune_maul"
 damage = 7
-weight = 14
 requirement = 90
 tier = 4
 family = &"greatmaul"

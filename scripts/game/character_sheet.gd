@@ -1,13 +1,13 @@
 class_name CharacterSheet
 extends RefCounted
-## One character made on the Characters screen: a name, a level, the 7 stats
+## One character made on the Characters screen: a name, a level, the 6 stats
 ## and the Skills learned on the way, one level at a time (see
 ## docs/design/progression.md). Saved by CharacterRoster.
 
 enum Kind { SPECIAL, SUPER, ULTIMATE }
 
-const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Dexterity", "Endurance", "Carry Weight"]
-const STAT_KEYS := [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity", &"endurance",
+const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Dexterity", "Carry Weight"]
+const STAT_KEYS := [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity",
 	&"carry_weight"]
 const KIND_NAMES := ["Special", "Super", "Ultimate"]
 
@@ -30,7 +30,7 @@ var saved_at := 0
 ## and Skills. -1: all of them (the level itself) until XP is gained.
 var picked_level := -1
 ## Points in each stat, in STAT_KEYS order.
-var stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
+var stats: Array[int] = [0, 0, 0, 0, 0, 0]
 ## Learned Skills, in the order they were picked.
 var specials: Array[ActionData] = []
 var supers: Array[ActionData] = []
@@ -452,6 +452,10 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	if c.picked_level == c.level:
 		c.picked_level = -1
 	var saved: Array = d.get("stats", [])
+	if saved.size() == 7:
+		# Saved with Endurance (before 2026-10-27): its points go to Strength,
+		# which gives the Stamina now.
+		saved = [int(saved[0]) + int(saved[5]), saved[1], saved[2], saved[3], saved[4], saved[6]]
 	for k in mini(saved.size(), c.stats.size()):
 		c.stats[k] = int(saved[k])
 	c.specials = _skills(d.get("specials", []))

@@ -27,7 +27,6 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 			_add(out, "Damage", names[k], damage[k], Fmt.INT)
 		_add(out, "Damage", "Power (Increase to damage)", rules.power(WeaponReadout.hands(w, partner), p),
 			Fmt.HUNDREDTH_PERCENT)
-	_add(out, "Damage", "Poise damage (Add)", rules.poise_damage_bonus(p) / 1000, Fmt.INT)
 	_add(out, "Vitals", "Health", rules.max_health(p), Fmt.INT)
 	_add(out, "Vitals", "Health regen a second", p.health_regen_milli(rules), Fmt.MILLI)
 	_add(out, "Vitals", "Stamina", rules.max_stamina(p), Fmt.INT)

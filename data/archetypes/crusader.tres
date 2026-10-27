@@ -14,6 +14,6 @@ script = ExtResource("1_script")
 id = &"crusader"
 display_name = "Crusader"
 description = "Strength and Spirit. A holy warrior: armor and Health."
-starting_stats = Array[int]([3, 0, 0, 3, 0, 0, 0])
+starting_stats = Array[int]([3, 0, 0, 3, 0, 0])
 weapons = Array[ExtResource("1_weapon")]([ExtResource("2_dawnbreaker"), null])
 armor = Array[ExtResource("1_armor")]([ExtResource("3_light_helm"), ExtResource("4_light_gloves"), ExtResource("5_light_chest"), ExtResource("6_light_pants")])

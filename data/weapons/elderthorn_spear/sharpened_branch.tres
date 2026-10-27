@@ -17,7 +17,6 @@ intelligence = 34
 script = ExtResource("1_script")
 id = &"sharpened_branch"
 damage = 15
-weight = 6
 requirement = 3
 tier = 1
 family = &"elderthorn_spear"

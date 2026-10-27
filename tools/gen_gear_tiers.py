@@ -328,7 +328,7 @@ def _set(text, name, value, after):
     return re.sub(r"^(%s = .*)$" % after, r"\g<1>\n%s = %s" % (name, value), text, count=1, flags=re.M)
 
 
-SCALING_STATS = r"^(strength|intelligence|precision|spirit|dexterity|endurance) = (\d+)$"
+SCALING_STATS = r"^(strength|intelligence|precision|spirit|dexterity) = (\d+)$"
 
 
 def weapons(spec, requirement):
@@ -352,7 +352,7 @@ def weapons(spec, requirement):
                                        spell)
         names = [others[0], (family, _field(text, "display_name").strip('"')), others[1], others[2]]
         for t, (wid, name) in enumerate(names):
-            w = _set(text, "requirement", requirement[t], "weight")
+            w = _set(text, "requirement", requirement[t], "damage")
             w = _set(w, "tier", t + 1, "requirement")
             if t != 1:
                 w = _set(w, "id", '&"%s"' % wid, "script")

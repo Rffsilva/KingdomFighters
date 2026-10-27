@@ -15,7 +15,6 @@ strength = 100
 script = ExtResource("1_script")
 id = &"goblin_cleaver"
 damage = 11
-weight = 4
 requirement = 0
 display_name = "Goblin Cleaver"
 scaling = SubResource("StatScaling_1")

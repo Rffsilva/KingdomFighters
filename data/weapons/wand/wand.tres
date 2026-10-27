@@ -17,7 +17,6 @@ precision = 20
 script = ExtResource("1_script")
 id = &"wand"
 damage = 23
-weight = 1
 requirement = 30
 tier = 2
 display_name = "Wand"

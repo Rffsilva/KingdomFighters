@@ -829,8 +829,7 @@ func _confirm_gear() -> void:
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
-	return "%s  (%s%s, weight %d)" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else "",
-		w.weight]
+	return "%s  (%s%s)" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else ""]
 
 
 static func _armor_text(piece: ArmorData) -> String:

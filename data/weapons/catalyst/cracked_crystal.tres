@@ -16,7 +16,6 @@ precision = 13
 script = ExtResource("1_script")
 id = &"cracked_crystal"
 damage = 23
-weight = 2
 requirement = 6
 tier = 1
 family = &"catalyst"

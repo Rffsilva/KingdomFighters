@@ -18,7 +18,6 @@ script = ExtResource("1_script")
 id = &"iron_lotus_fists"
 display_name = "Iron Lotus Fists"
 damage = 19
-weight = 2
 requirement = 30
 tier = 3
 family = &"dawnfist_wraps"

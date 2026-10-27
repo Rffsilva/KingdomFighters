@@ -17,7 +17,6 @@ spirit = 29
 script = ExtResource("1_script")
 id = &"squire_flail"
 damage = 14
-weight = 5
 requirement = 3
 tier = 1
 family = &"censer_flail"

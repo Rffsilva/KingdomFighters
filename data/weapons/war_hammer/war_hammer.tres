@@ -16,7 +16,6 @@ strength = 100
 script = ExtResource("1_script")
 id = &"war_hammer"
 damage = 11
-weight = 6
 requirement = 30
 tier = 2
 display_name = "War Hammer"

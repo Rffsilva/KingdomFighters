@@ -16,7 +16,6 @@ spirit = 123
 script = ExtResource("1_script")
 id = &"solar_disc_sceptre"
 damage = 20
-weight = 5
 requirement = 60
 tier = 3
 family = &"last_rite_sceptre"

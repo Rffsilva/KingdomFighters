@@ -17,7 +17,6 @@ spirit = 78
 script = ExtResource("1_script")
 id = &"lionheart_morning_star"
 damage = 10
-weight = 10
 requirement = 30
 tier = 3
 family = &"dawnbreaker"

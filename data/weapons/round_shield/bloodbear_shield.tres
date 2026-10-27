@@ -15,7 +15,6 @@ strength = 145
 script = ExtResource("1_script")
 id = &"bloodbear_shield"
 damage = 8
-weight = 5
 requirement = 60
 tier = 3
 family = &"round_shield"

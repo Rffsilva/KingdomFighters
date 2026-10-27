@@ -12,7 +12,6 @@ precision = 100
 script = ExtResource("1_script")
 id = &"wasp_buckler"
 damage = 1
-weight = 3
 requirement = 30
 tier = 2
 display_name = "Wasp Buckler"

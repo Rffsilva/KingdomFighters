@@ -13,9 +13,7 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## Whether Health regenerates: 1% of max Health a second (StatRules), nothing
 ## else adds to it. Players and the tutorial's students do, soldiers and dummies don't.
 @export var health_regen := false
-@export var stamina_regen_per_second := 0
 @export var max_mana := 100
-@export var mana_regen_per_second := 0
 ## Pixels per second.
 @export var move_speed := 150
 ## Pixels.
@@ -34,14 +32,13 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## (see StatRules) and stat points to spend.
 @export var level := 1
 ## The 4 combat stats (Strength, Intelligence, Precision, Spirit) and the 3
-## secondary stats (Dexterity, Endurance, Carry Weight). All start at 0. What
+## secondary stats (Dexterity, Carry Weight). All start at 0. What
 ## each one does is in StatRules; they count after diminishing returns.
 @export var strength := 0
 @export var intelligence := 0
 @export var precision := 0
 @export var spirit := 0
 @export var dexterity := 0
-@export var endurance := 0
 @export var carry_weight := 0
 
 ## How the fighter looks (an Appearance: sex, face, hair, skin), for the
@@ -174,8 +171,8 @@ func mana_percent() -> int:
 	return _stacked(&"mana_percent", &"")
 
 
-func endurance_percent() -> int:
-	return _stacked(&"endurance_percent", &"")
+func stamina_percent() -> int:
+	return _stacked(&"stamina_percent", &"")
 
 
 func spirit_percent() -> int:
@@ -393,8 +390,8 @@ func armor_health(rules: StatRules = null) -> int:
 	return (total + 50) / 100 + armor_gem(GemData.Effect.ADD_HEALTH)
 
 
-## Health regeneration, in thousandths of Health per second: always 1% of max
-## Health (StatRules.health_regen_percent) for a fighter that regenerates.
+## Health regeneration, in thousandths of Health per second: max
+## Health over StatRules.health_regen_seconds for a fighter that regenerates.
 func health_regen_milli(rules: StatRules = null) -> int:
 	if not health_regen:
 		return 0
@@ -434,20 +431,18 @@ func has_weapon_gems() -> bool:
 	return false
 
 
-## The weight of everything equipped: armor and the weapons.
+## The weight of everything equipped: the armor (weapons weigh nothing since
+## 2026-10-27, carry capacity is the armor's limit).
 func equip_weight() -> int:
 	var total := 0
 	for piece in armor():
 		total += piece.weight
-	for w in [weapon, off_hand]:
-		if w:
-			total += w.weight
 	return total
 
 
 ## Stat points spent: 5 per level past 1 for a fighter built by the rules.
 func stat_points_spent() -> int:
-	return strength + intelligence + precision + spirit + dexterity + endurance + carry_weight
+	return strength + intelligence + precision + spirit + dexterity + carry_weight
 
 
 ## The lowest attack poise level this fighter flinches from.

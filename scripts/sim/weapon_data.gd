@@ -25,8 +25,6 @@ enum OffHand { NONE, SHIELD, SEAL, CATALYST, BUCKLER }
 ## percent of it (ActionData.damage_percent); spells ignore it.
 @export var damage := 10
 
-## Counts toward equip weight, limited by carry capacity.
-@export var weight := 0
 ## Points needed to wield it in each stat its scaling uses (decided
 ## 2026-10-14, built 2026-10-16 on the Characters screen; the sim doesn't
 ## check it). 0 = none.

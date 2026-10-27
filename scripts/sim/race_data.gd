@@ -8,9 +8,9 @@ extends Resource
 
 ## The 8 stats of the race star chart, in chart order. Each has a
 ## `<key>_percent` variable below.
-const STATS: Array[StringName] = [&"health", &"mana", &"endurance", &"spirit", &"damage", &"speed",
+const STATS: Array[StringName] = [&"health", &"mana", &"stamina", &"spirit", &"damage", &"speed",
 	&"size", &"carry_weight"]
-const STAT_NAMES: Array[String] = ["Health", "Mana", "Endurance", "Spirit", "Damage", "Speed", "Size",
+const STAT_NAMES: Array[String] = ["Health", "Mana", "Stamina", "Spirit", "Damage", "Speed", "Size",
 	"Carry Weight"]
 
 @export var id: StringName
@@ -23,7 +23,7 @@ const STAT_NAMES: Array[String] = ["Health", "Mana", "Endurance", "Spirit", "Dam
 ## The amount of Mana and its regeneration.
 @export var mana_percent := 100
 ## The amount of Stamina and its regeneration.
-@export var endurance_percent := 100
+@export var stamina_percent := 100
 ## The Super gauge's capacity and how fast it fills.
 @export var spirit_percent := 100
 ## Everything the race deals: attacks, Skills and projectiles.

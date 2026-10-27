@@ -12,7 +12,6 @@ precision = 48
 script = ExtResource("1_script")
 id = &"poacher_buckler"
 damage = 1
-weight = 2
 requirement = 6
 tier = 1
 family = &"wasp_buckler"

@@ -17,7 +17,6 @@ precision = 94
 script = ExtResource("1_script")
 id = &"black_ice_spellblade"
 damage = 10
-weight = 7
 requirement = 45
 tier = 4
 family = &"gloamfrost_spellblade"

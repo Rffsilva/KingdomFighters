@@ -17,7 +17,6 @@ precision = 89
 script = ExtResource("1_script")
 id = &"myrmidon_axe"
 damage = 12
-weight = 5
 requirement = 30
 tier = 3
 family = &"bloodsand_axe"

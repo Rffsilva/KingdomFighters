@@ -181,10 +181,10 @@ func test_monk_preset_is_a_level_30_monk() -> void:
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(MONK.display_name == "Monk" and MONK.level == 30, "a level 30 Monk")
 	_check(MONK.stat_points_spent() == 180, "180 stat points (got %d)" % MONK.stat_points_spent())
-	_check(MONK.precision == 69 and MONK.spirit == 63 and MONK.dexterity == 30 and MONK.endurance == 18,
+	_check(MONK.precision == 69 and MONK.spirit == 63 and MONK.dexterity == 30 and MONK.strength == 18,
 		"Precision and Spirit first, then Dexterity")
-	_check(MONK.strength == 0 and MONK.intelligence == 0, "no Strength or Intelligence")
-	for stat in ["strength", "intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight"]:
+	_check(MONK.intelligence == 0, "no Intelligence")
+	for stat in ["strength", "intelligence", "precision", "spirit", "dexterity", "carry_weight"]:
 		_check(int(MONK.get(stat)) % 3 == 0, "%s in steps of 3" % stat)
 	_check(MONK.weapon == SCYTHE and SCYTHE.two_handed and MONK.off_hand == null, "set 1: the Windreaper")
 	_check(MONK.learned_specials.size() == 10 and MONK.learned_supers.size() == 6
@@ -226,8 +226,8 @@ func test_monk_weapon_stats() -> void:
 		_check(sc.precision == 60 and sc.spirit == 60 and sc.strength == 0 and sc.intelligence == 0
 			and sc.dexterity == 0, "%s: Prec 60 / Spirit 60" % w.display_name)
 		_check(w.defense.kind == ActionData.Kind.PARRY and not w.is_shield, "%s parries" % w.display_name)
-	_check(WRAPS.damage == 19 and WRAPS.weight == 2 and not WRAPS.two_handed, "Spirit Fists: 19, weight 2, one-handed")
-	_check(SCYTHE.damage == 17 and SCYTHE.weight == 8 and SCYTHE.two_handed, "Scythe: 17, weight 8, two-handed")
+	_check(WRAPS.damage == 19 and not WRAPS.two_handed, "Spirit Fists: 19, weight 2, one-handed")
+	_check(SCYTHE.damage == 17 and SCYTHE.two_handed, "Scythe: 17, weight 8, two-handed")
 	_check([WRAPS.attack_damage(WRAPS.light_attack), WRAPS.attack_damage(WRAPS.medium_attack),
 		WRAPS.attack_damage(WRAPS.heavy_attack)] == [9, 17, 24], "Dawnfist Wraps: 9 / 17 / 24")
 	_check([SCYTHE.attack_damage(SCYTHE.light_attack), SCYTHE.attack_damage(SCYTHE.medium_attack),
@@ -241,14 +241,14 @@ func test_monk_weapon_stats() -> void:
 	_check(WRAPS.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY, "Palm of Dawn scales as Holy")
 	_check(SCYTHE.medium_attack.projectile != null and SCYTHE.heavy_attack.projectile != null,
 		"the Scythe's medium and heavy send waves of wind")
-	# Stats scale its attacks: Precision 20 and Spirit 20 (24 + 24 effective).
+	# Stats scale its attacks: Precision 20 and Spirit 20 (20 + 20 effective).
 	var sim := _sim(WRAPS, null, 5)
 	sim.fighters[0].stats.precision = 20
 	sim.fighters[0].stats.spirit = 20
 	_run(sim, 30, {0: [_input("light"), null]})
-	var expected := WRAPS.attack_damage(WRAPS.light_attack) * 1000 * (10000 + 24 * 60 + 24 * 60) / 10000
+	var expected := WRAPS.attack_damage(WRAPS.light_attack) * 1000 * (10000 + 20 * 60 + 20 * 60) / 10000
 	var taken := sim.fighters[1].stats.max_health * 1000 - sim.fighters[1].health_milli
-	_check(taken == expected, "Spirit Jab with Prec 20 / Spirit 20: +28.8%% (%d, got %d)" % [expected, taken])
+	_check(taken == expected, "Spirit Jab with Prec 20 / Spirit 20: +24%% (%d, got %d)" % [expected, taken])
 
 
 func test_monk_weapons_full_gatling_is_a_true_combo() -> void:

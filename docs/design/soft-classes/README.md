@@ -48,7 +48,7 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 - **Intelligence**: the primordial Special user. Plays from afar. Its armor's fast-recharging Barrier soaks pokes, but a big hit goes straight through.
 - **Spirit**: the big Super and Ultimate fighter. Good with Specials, but focused on big effects: big AoEs, big AoE heals, things to trigger in clutch moments. A battery play style: builds the Super gauge faster than anyone, holds more than 3 bars, and spends it.
 - **Precision**: the active play style. Damage is mitigated by going back on the offensive. Risky play relying on dodge immunity. Reduced Stamina costs make it feel more active than the others.
-- **Secondary stats**: Dexterity, Carry Weight and Endurance, outside the diagram (see [stats.md](stats.md)).
+- **Secondary stats**: Dexterity and Carry Weight, outside the diagram (see [stats.md](stats.md)).
 
 ## Documents
 
@@ -68,7 +68,7 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 
 ## In the game today (for whoever implements the rest)
 **Built** (2026-10-14):
-- `FighterStats` has `level` (1 to 30, `StatRules.max_level`) and the 7 stats: `strength`, `intelligence`, `precision`, `spirit`, `dexterity`, `endurance`, `carry_weight`. Every number for what levels and stats do is in `scripts/sim/stat_rules.gd` (`StatRules`, set on `SimConfig.stat_rules`), with diminishing returns applied to every stat effect (see [stats.md](stats.md)).
+- `FighterStats` has `level` (1 to 30, `StatRules.max_level`) and the 6 stats: `strength`, `intelligence`, `precision`, `spirit`, `dexterity`, `carry_weight`. Every number for what levels and stats do is in `scripts/sim/stat_rules.gd` (`StatRules`, set on `SimConfig.stat_rules`), with diminishing returns applied to every stat effect (see [stats.md](stats.md)).
 - Weapon types: `WeaponData` has the type flags `melee`, `ranged`, `magic` and `holy`, one `scaling` (2026-10-16), a base `damage` and a `weight`. Attacks deal `ActionData.damage_percent` of the weapon's damage, spells their own `damage`; everything scales with Power (both hands' scalings, stat-weighted), two-handed weapons get +20% scaling (see [weapons.md](weapons.md#damage-and-scaling-decided-and-built-2026-10-14)). `weapon_class` is gone. Skills use `ActionData.required_class` (shown as Neutral, Melee, Magic, Holy, Ranged) and Neutral Skills use `own_scaling` (see [weapons.md](weapons.md)).
 - Armor types: `ArmorData` has `armor_type` (`NONE`, the 4 pure types and the 6 hybrids), `requirement` (in each of a hybrid's two stats), `defense`, `barrier`, `glancing_percent`, and `health` (no regeneration since 2026-10-27). Plate (Strength) gives defense, Arcane (Intelligence) Barrier, Duelist (Precision) Delayed damage and Delayed damage (2026-10-16), Vestments (Spirit) Health and Health regeneration (2026-10-16); hybrids give both (see [defenses.md](defenses.md)).
 - Skill stat requirements: `ActionData.requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity`. Shown in the Character tab, **not enforced** by the sim yet.

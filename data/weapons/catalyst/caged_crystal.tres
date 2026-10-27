@@ -16,7 +16,6 @@ precision = 25
 script = ExtResource("1_script")
 id = &"caged_crystal"
 damage = 23
-weight = 2
 requirement = 60
 tier = 3
 family = &"catalyst"

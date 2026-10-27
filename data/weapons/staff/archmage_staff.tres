@@ -17,7 +17,6 @@ precision = 25
 script = ExtResource("1_script")
 id = &"archmage_staff"
 damage = 17
-weight = 4
 requirement = 60
 tier = 3
 family = &"staff"

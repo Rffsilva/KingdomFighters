@@ -17,7 +17,6 @@ dexterity = 30
 script = ExtResource("1_script")
 id = &"hunting_bow"
 damage = 10
-weight = 3
 requirement = 15
 display_name = "Hunting Bow"
 scaling = SubResource("StatScaling_1")

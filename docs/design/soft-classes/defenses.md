@@ -58,7 +58,7 @@ The user's definition (reworked 2026-10-16): **a share of the damage you would t
 - This is what makes Precision **active**: after getting hit, going back on the offensive cancels damage still to come. Paired with Precision's extra dodge i-frames and cheaper Stamina, it rewards staying in the fight.
 
 ## Health (Vestments, Spirit)
-- **Max Health** is the total from the armor worn (`ArmorData.health`), on top of the fighter's own. **Built** (2026-10-16). **Health regeneration is no longer armor's** (decided 2026-10-27): every fighter that regenerates heals 1% of max Health a second, so `health_regen_milli` is gone and the regeneration figures below are historical. **Proposed** light Vestments set: +60 Health and +4 Health a second, growing with weight like Plate (the earlier per-piece proposal, +5 Health and +0.5 a second, was for the smaller Health before 2026-10-14). The Cleric's Dawn Vestments give +100 Health and +6 a second; the Pilgrim Wraps and Runecloth sets give half of light: +30 Health and +2 a second; Templar Mail +75 and +5.
+- **Max Health** is the total from the armor worn (`ArmorData.health`), on top of the fighter's own. **Built** (2026-10-16). **Health regeneration is no longer armor's** (decided 2026-10-27): every fighter that regenerates refills Health in 60 seconds (changed from 1% a second the same day), so `health_regen_milli` is gone and the regeneration figures below are historical. **Proposed** light Vestments set: +60 Health and +4 Health a second, growing with weight like Plate (the earlier per-piece proposal, +5 Health and +0.5 a second, was for the smaller Health before 2026-10-14). The Cleric's Dawn Vestments give +100 Health and +6 a second; the Pilgrim Wraps and Runecloth sets give half of light: +30 Health and +2 a second; Templar Mail +75 and +5.
 - Regeneration **never stops**: no delay after damage (unlike the Barrier).
 - **The battery**: small hits are regenerated between exchanges; a big hit or a long combo takes a chunk that regeneration only slowly refills. Burst damage is its weakness.
 
@@ -69,7 +69,7 @@ The user's definition (reworked 2026-10-16): **a share of the damage you would t
 3. **Armor**: `× 50 / (50 + defense)`.
 4. **Barrier** absorbs what's left; if it breaks, the rest goes on.
 5. **Health** takes the rest; **Delayed damage** puts a share of it off as Delayed damage (built).
-6. **Health regeneration** (1% of max Health a second, for everyone) keeps running in the background.
+6. **Health regeneration** (refills in 60 seconds, for everyone) keeps running in the background.
 
 ## Blocking, parrying and dodging
 - Unchanged: **parry** and **block** stop a hit (blockstun, no damage), the **dodge** is immune during its AF.

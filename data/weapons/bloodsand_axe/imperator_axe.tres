@@ -17,7 +17,6 @@ precision = 122
 script = ExtResource("1_script")
 id = &"imperator_axe"
 damage = 11
-weight = 5
 requirement = 45
 tier = 4
 family = &"bloodsand_axe"

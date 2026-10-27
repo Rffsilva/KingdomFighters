@@ -12,7 +12,6 @@ precision = 200
 script = ExtResource("1_script")
 id = &"stormfeather_buckler"
 damage = 1
-weight = 5
 requirement = 90
 tier = 4
 family = &"wasp_buckler"
