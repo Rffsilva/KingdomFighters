@@ -91,7 +91,8 @@ func _ready() -> void:
 	_title.text = "The Gatekeeper"
 	column.add_child(_title)
 	var speech := Label.new()
-	speech.text = "\"The dungeon waits below. Who goes down, and how deep?\""
+	speech.text = ""
+	speech.visible = false
 	speech.modulate = Color(STYLE.bone, 0.85)
 	column.add_child(speech)
 	# Everything between the speech and the buttons scrolls, so Descend and Step
@@ -363,19 +364,15 @@ static func describe(theme: DungeonTheme, number: int) -> String:
 	if lvl == null:
 		return ""
 	var lines: Array[String] = []
-	var ranks: Array[String] = []
-	for rank in lvl.rank_weights:
-		ranks.append(RANK_NAMES.get(rank, String(rank).capitalize()))
-	lines.append("Rooms: %s." % " and ".join(ranks))
 	if lvl.boss_room:
-		lines.append("At the end: a BOSS guards the chests, one of %s (a different one each seed)." % ", ".join(boss_names(theme)))
+		lines.append("BOSS: %s" % " / ".join(boss_names(theme)))
 	else:
-		lines.append("At the end: %s." % RANK_ONE.get(lvl.end_rank, String(lvl.end_rank)) + (
-			", at your level" if lvl.end_rank == &"fighter" else ""))
+		lines.append("End: %s%s" % [RANK_ONE.get(lvl.end_rank, String(lvl.end_rank)).trim_prefix("an ").trim_prefix("a ").capitalize(),
+			" (your level)" if lvl.end_rank == &"fighter" else ""])
 	if lvl.mini_bosses > 0:
-		lines.append("%d mini-boss%s (%s), each dropping gold and potions." % [lvl.mini_bosses,
-			"es" if lvl.mini_bosses > 1 else "", String(lvl.mini_boss_rank).capitalize()])
-	lines.append("Spikes hurt.")
+		lines.append("%d mini-boss%s (%s)" % [lvl.mini_bosses, "es" if lvl.mini_bosses > 1 else "",
+			String(lvl.mini_boss_rank).capitalize()])
+	lines.append("Spikes")
 	return "\n".join(lines)
 
 
@@ -448,7 +445,7 @@ func _refresh(focus := true) -> void:
 		_level_buttons[f].disabled = not open
 		_level_buttons[f].button_pressed = f + 1 == floor_number()
 	var said := dungeon.gatekeeper_line(level)
-	_detail.text = "%s.\n" % recommended_text(dungeon) + ("\"%s\"\n" % said if said != "" else "") + describe(dungeon, level)
+	_detail.text = describe(dungeon, level)
 	_fill_ranks(dungeon.level_data(level))
 	_monster_label.text = "Level %d%s" % [monster_level,
 		"" if level_changed else "  (the party's)"]
