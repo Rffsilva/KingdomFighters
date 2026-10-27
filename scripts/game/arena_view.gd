@@ -544,6 +544,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 	var p := f.phase()
 	_draw_telegraph(f, feet)
+	_draw_cone(f)
 	_draw_guard(f)
 	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.area_radius > 0:
 		var radius := float(f.stats.scaled(f.action.area_radius))
@@ -685,6 +686,37 @@ func _draw_guard(f: FighterState) -> void:
 		points.append(to_screen(f.pos + Vector2i(Vector2.from_angle(base - half + 2.0 * half * k / 12.0) * r)))
 	draw_polyline(points, Color(STYLE.ink, 0.75), 10.0)
 	draw_polyline(points, Color(STYLE.bone, 0.95), 6.0)
+
+
+## A melee Normal or Unique also hits in a cone in front (CombatSim.cone_percent_of):
+## its floor shape is drawn faintly while the move winds up and brighter while it is
+## active, so the width of the swing can be read.
+func _draw_cone(f: FighterState) -> void:
+	if f.status != FighterState.Status.ACTION or f.action.kind != ActionData.Kind.ATTACK:
+		return
+	var phase := f.phase()
+	if phase == FighterState.Phase.RECOVERY:
+		return
+	var a := f.action
+	var cone := sim.cone_percent_of(a)
+	if cone <= 0:
+		return
+	var dir := Facing.VECTORS[f.facing]
+	var side := Vector2i(-dir.y, dir.x)
+	var unit := float(CombatSim.UNITS_PER_PX)
+	var length := float(f.stats.radius() + f.stats.scaled(a.reach)) * unit
+	var half := float(f.stats.scaled(a.half_width)) * unit
+	var spread := length * cone / 100.0
+	var elbow := minf(half * 100.0 / cone, length)
+	var pts := PackedVector2Array()
+	var corners: Array[Vector2] = [Vector2(0, -half), Vector2(elbow, -half), Vector2(length, -maxf(spread, half)),
+		Vector2(length, maxf(spread, half)), Vector2(elbow, half), Vector2(0, half)]
+	for c in corners:
+		pts.append(to_screen(f.pos + Vector2i(Vector2(dir) * c.x / Facing.SCALE + Vector2(side) * c.y / Facing.SCALE)))
+	var alpha := 0.1 if phase == FighterState.Phase.STARTUP else 0.22
+	draw_colored_polygon(pts, Color(STYLE.telegraph, alpha))
+	pts.append(pts[0])
+	draw_polyline(pts, Color(STYLE.telegraph, alpha * 3.0), 2.0)
 
 
 ## A rectangle on the floor in front of `f`: `length` past its body, `half`

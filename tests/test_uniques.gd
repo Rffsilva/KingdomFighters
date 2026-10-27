@@ -18,6 +18,8 @@ func _init() -> void:
 		test_uniques_are_stamina_attacks,
 		test_each_unique_hits_a_dummy_in_front,
 		test_unique_button_plays_the_unique,
+		test_each_unique_has_its_own_motion,
+		test_melee_normals_and_uniques_have_a_cone,
 	]
 	for t in tests:
 		t.call()
@@ -117,3 +119,23 @@ func test_unique_button_plays_the_unique() -> void:
 
 func _unused() -> void:
 	pass
+
+
+## No Unique borrows its family heavy's arm motion any more.
+func test_each_unique_has_its_own_motion() -> void:
+	var rig: Resource = load("res://art/human/rig.tres")
+	for w in _families():
+		var id: String = w.unique.id
+		var motion: String = rig.attack_motions.get(StringName(id), "")
+		_check(motion == "unique_" + id.trim_suffix("_unique"), "%s has its own motion (%s)" % [id, motion])
+		_check(rig.motions.has(motion), "%s's motion exists" % id)
+
+
+## The view draws the cone of a melee swing, so the sim must report one for a
+## melee Unique (or one that sets its own cone), and none for the other projectile or area ones.
+func test_melee_normals_and_uniques_have_a_cone() -> void:
+	var sim := CombatSim.new(CONFIG)
+	for w in _families():
+		var u: ActionData = w.unique
+		var melee := u.area_radius <= 0 and u.projectile == null
+		_check((sim.cone_percent_of(u) > 0) == (melee or u.cone_percent > 0), "%s's cone matches its shape" % u.id)
