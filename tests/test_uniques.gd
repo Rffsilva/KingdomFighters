@@ -20,6 +20,8 @@ func _init() -> void:
 		test_unique_button_plays_the_unique,
 		test_each_unique_has_its_own_motion,
 		test_melee_normals_and_uniques_have_a_cone,
+		test_reviewed_uniques,
+		test_orbiting_censer_ends_in_a_front_swipe,
 	]
 	for t in tests:
 		t.call()
@@ -139,3 +141,67 @@ func test_melee_normals_and_uniques_have_a_cone() -> void:
 		var u: ActionData = w.unique
 		var melee := u.area_radius <= 0 and u.projectile == null
 		_check((sim.cone_percent_of(u) > 0) == (melee or u.cone_percent > 0), "%s's cone matches its shape" % u.id)
+
+
+func _unique(id: StringName) -> ActionData:
+	for w in _families():
+		if w.unique.id == id:
+			return w.unique
+	return null
+
+
+## The 2026-10-27 review with Ricardo: Earthshaker is positive on hit, Colossus
+## Crush pulls in and links, Rime Stab is -1 on block, Reaping Gale is one hit,
+## the long thrusts and the whip keep a body wide enough for diagonals.
+func test_reviewed_uniques() -> void:
+	var earth := _unique(&"war_hammer_unique")
+	_check(earth.hitstun == 40 and earth.hitstun > earth.recovery, "Earthshaker is positive on hit")
+	var crush := _unique(&"greatmaul_unique")
+	_check(crush.push_distance < 0, "Colossus Crush pulls the target in")
+	_check(crush.move_distance > 0 and crush.hitstun > crush.recovery, "Colossus Crush moves forward and links")
+	_check(crush.startup > crush.recovery, "Colossus Crush is slow to start, lighter to recover")
+	var kris := _unique(&"rimeblood_kris_unique")
+	_check(kris.blockstun - kris.recovery == -1, "Rime Stab is -1 on block")
+	var gale := _unique(&"windreaper_unique")
+	_check(gale.rehit_interval == 0 and gale.move_distance > 0 and gale.area_radius > 0, "Reaping Gale is one advancing swipe")
+	for id in [&"colosseum_halberd_unique", &"spear_unique", &"elderthorn_spear_unique", &"penitent_lash_unique"]:
+		var u := _unique(id)
+		if u:
+			_check(u.half_width >= 20, "%s is not a hairline box" % id)
+	for id in [&"staff_unique", &"last_rite_sceptre_unique", &"codex_of_ages_unique"]:
+		var u := _unique(id)
+		_check(u.hitstun <= u.recovery, "%s is neutral or unsafe on hit (big area)" % id)
+	var hurl := _unique(&"kestrel_knives_unique")
+	var spark := _unique(&"wand_unique")
+	_check(hurl.hitstun == 22 and spark.hitstun == 20, "Quick Hurl and Spark Burst combo only up close")
+	var shot := _unique(&"galewing_recurve_unique")
+	_check(shot.startup == 24 and shot.push_distance == 48, "Piercing Shot starts faster and pushes less")
+
+
+func test_orbiting_censer_ends_in_a_front_swipe() -> void:
+	var spin := _unique(&"censer_flail_unique")
+	var swipe: ActionData = spin.next_action
+	_check(swipe != null, "the spin chains into a swipe")
+	if swipe == null:
+		return
+	_check(spin.area_radius > 0 and swipe.area_radius == 0 and swipe.cone_percent > 0, "all around, then a cone in front")
+	_check(spin.hitstun > swipe.startup, "the spin holds a target in front long enough for the swipe")
+	_check(spin.hitstun < swipe.hitstun, "behind you the stun is short, in front it is long")
+	_check(swipe.stamina_cost == 0, "the swipe is free")
+	var weapon: WeaponData = null
+	for w in _families():
+		if w.unique == spin:
+			weapon = w
+	var sim := _sim_with(weapon, 20)
+	var before := sim.fighters[1].health_milli
+	var reached := false
+	for i in 120:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		inputs[0].unique = i == 0
+		sim.step(inputs)
+		if sim.fighters[0].action == swipe:
+			reached = true
+			break
+	_check(reached, "the swipe starts when the spin ends")
+	_press_unique(sim, swipe.total_frames() + 20)
+	_check(sim.fighters[1].health_milli < before - 1, "the dummy in front is hit")

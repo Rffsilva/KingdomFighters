@@ -33,50 +33,60 @@ def add(n):
 UNIQUES = {
     "war_hammer": ("Earthshaker", "a slam all around the hammer",
                    dict(startup=add(6), recovery=add(6), stamina_cost=add(6), damage_percent=x(90), area_radius=96,
-                        hitstun=add(4))),
-    "greatmaul": ("Colossus Crush", "the same wind-up as the smash, but it hits harder and sends the target flying",
-                  dict(stamina_cost=add(12), damage_percent=x(115),
-                       push_distance=x(160), push_frames=add(4))),
+                        hitstun=add(8))),
+    "greatmaul": ("Colossus Crush", "a slow, forward moving slam that pulls the target in and lets a Combo link",
+                  dict(startup=30, recovery=22, stamina_cost=40, damage_percent=230, hitstun=40,
+                       move_distance=120, push_distance=-40)),
     "bloodsand_axe": ("Arena Cleave", "a wide swing that catches a crowd",
                       dict(startup=add(-2), damage_percent=x(85), reach=add(10), half_width=add(24), cone_percent=170)),
     "colosseum_halberd": ("Impaling Sweep", "the halberd's long reach in one hard thrust",
-                          dict(startup=add(2), reach=add(50), half_width=14, damage_percent=x(115),
+                          dict(startup=add(2), reach=add(50), half_width=24, damage_percent=x(115),
                                move_distance=add(40))),
     "elderthorn_spear": ("Impaling Lunge", "a lunge across the floor that opens a wound",
-                         dict(startup=add(-2), reach=add(40), half_width=10, move_distance=140, move_frames=12,
+                         dict(startup=add(-2), reach=add(40), half_width=20, move_distance=140, move_frames=12,
                               hit_status="bleeding")),
     "dawnbreaker": ("Dawn Cleave", "a long, bright blow of the great blade",
                     dict(startup=add(4), reach=add(24), damage_percent=x(130), stamina_cost=add(6))),
-    "censer_flail": ("Orbiting Censer", "the censer circles and hits again and again",
-                     dict(active=12, rehit_interval=6, area_radius=84, damage_percent=x(45), hitstun=add(-6),
-                          recovery=add(4))),
+    "censer_flail": ("Orbiting Censer", "a spin all around that ends in a front swipe: safe on hit in front, not behind",
+                     dict(active=8, rehit_interval=0, area_radius=84, damage_percent=55, hitstun=14,
+                          recovery=0)),
     "thornroot_cudgel": ("Briar Lash", "a reaching swing that slows the target",
                          dict(reach=add(40), damage_percent=x(90), hit_status="chilled")),
     "penitent_lash": ("Scourge", "a long whip that cuts and bleeds",
-                      dict(reach=200, half_width=10, damage_percent=x(90), startup=add(-2), hit_status="bleeding")),
+                      dict(reach=200, half_width=20, damage_percent=x(90), startup=add(-2), hit_status="bleeding")),
     "dawnfist_wraps": ("Fist Flurry", "a fast burst of hits",
                        dict(startup=add(-6), active=10, rehit_interval=3, damage_percent=x(34), hitstun=add(-10),
                             stamina_cost=add(-2))),
     "rimeblood_kris": ("Rime Stab", "a quick stab that chills",
-                       dict(startup=add(-8), damage_percent=x(95), recovery=add(-6), hit_status="chilled")),
+                       dict(startup=add(-8), damage_percent=x(95), recovery=add(-6), blockstun=11, hit_status="chilled")),
     "gloamfrost_spellblade": ("Frostbound Slash", "a wide slash that freezes the legs",
                               dict(cone_percent=140, damage_percent=x(110), hit_status="chilled")),
-    "windreaper": ("Reaping Gale", "a spinning cut that hits all around",
-                   dict(active=10, rehit_interval=5, area_radius=100, damage_percent=x(50), startup=add(2))),
+    "windreaper": ("Reaping Gale", "one advancing 360 degree swipe that hits all around",
+                   dict(active=10, rehit_interval=0, area_radius=100, damage_percent=150, hitstun=36, move_distance=80, startup=add(2))),
     "kestrel_knives": ("Quick Hurl", "a fast throw to keep the distance",
-                       dict(startup=add(-6), recovery=add(-4), stamina_cost=add(-6), damage_percent=x(85))),
+                       dict(startup=add(-6), recovery=add(-4), stamina_cost=add(-6), damage_percent=x(85), hitstun=22)),
     "galewing_recurve": ("Piercing Shot", "a slow, hard arrow",
-                         dict(startup=add(10), damage_percent=x(160), stamina_cost=add(8), push_distance=x(180))),
+                         dict(startup=add(4), damage_percent=x(160), stamina_cost=add(8), push_distance=x(120))),
     "staff": ("Arcane Surge", "a burst of mana all around the staff",
-              dict(startup=add(2), area_radius=90, damage_percent=x(115), hitstun=add(4))),
+              dict(startup=add(2), area_radius=76, damage_percent=x(115), hitstun=26)),
     "wand": ("Spark Burst", "a fast spark, little damage",
-             dict(startup=add(-10), recovery=add(-8), stamina_cost=add(-8), damage_percent=x(70))),
+             dict(startup=add(-10), recovery=add(-8), stamina_cost=add(-8), damage_percent=x(70), hitstun=20)),
     "last_rite_sceptre": ("Rite of Judgment", "a ring of holy light",
-                          dict(startup=add(8), area_radius=110, damage_percent=x(120), stamina_cost=add(6))),
+                          dict(startup=add(8), area_radius=100, damage_percent=x(120), stamina_cost=add(6), hitstun=26)),
     "litany_scroll": ("Recitation", "a chant that wounds all around, again and again",
                       dict(active=14, rehit_interval=7, area_radius=76, damage_percent=x(45), hitstun=add(-6))),
     "codex_of_ages": ("Tome Slam", "the codex brought down wide and hard",
-                      dict(startup=add(-2), cone_percent=200, damage_percent=x(125), reach=add(10))),
+                      dict(startup=add(-2), cone_percent=200, damage_percent=x(125), reach=add(10), hitstun=26)),
+}
+
+
+# family: overrides of the follow-up action that starts by itself when the
+# Unique ends (ActionData.next_action), written next to it as
+# <family>_unique_follow.tres. It costs nothing.
+FOLLOWS = {
+    "censer_flail": dict(startup=4, active=4, recovery=30, stamina_cost=0, damage_percent=70, hitstun=38,
+                         area_radius=0, rehit_interval=0, reach=110, half_width=30, cone_percent=140,
+                         push_distance=20),
 }
 
 
@@ -121,6 +131,16 @@ def write_unique(family):
         f[k] = str(v(old) if callable(v) else v)
     # Header lines must come before [resource] with a blank line, like the others.
     head = head.rstrip("\n") + "\n\n"
+    if family in FOLLOWS:
+        g = dict(f)
+        g["id"] = '&"%s_unique_follow"' % family
+        g["display_name"] = '"%s"' % name
+        for k, v in FOLLOWS[family].items():
+            g[k] = str(v)
+        follow = unique_of(family).replace("_unique.tres", "_unique_follow.tres")
+        (ROOT / follow).write_text(head + "[resource]\n" + "\n".join("%s = %s" % kv for kv in g.items()) + "\n")
+        head = head.rstrip("\n") + '\n[ext_resource type="Resource" path="res://%s" id="8_next"]\n\n' % follow
+        f["next_action"] = 'ExtResource("8_next")'
     out = head + "[resource]\n" + "\n".join("%s = %s" % kv for kv in f.items()) + "\n"
     (ROOT / unique_of(family)).write_text(out)
 
