@@ -92,18 +92,18 @@ The sim (actions, input, cancels, poise, stats, SG), input bindings and touch, t
 | Family | Unique | What it is |
 |---|---|---|
 | War Hammer | Earthshaker | a slam all around the hammer |
-| Greatmaul | Colossus Crush | a slow overhead that sends the target flying |
+| Greatmaul | Colossus Crush | a slow forward moving slam that pulls the target in and lets a Combo link (reviewed 2026-10-27) |
 | Bloodsand Axe | Arena Cleave | a wide swing that catches a crowd |
 | Colosseum Halberd | Impaling Sweep | the halberd's long reach in one hard thrust |
 | Elderthorn Spear | Impaling Lunge | a lunge across the floor that opens a wound |
 | Dawnbreaker | Dawn Cleave | a long, bright blow of the great blade |
-| Censer Flail | Orbiting Censer | the censer circles and hits again and again |
+| Censer Flail | Orbiting Censer | a spin all around that ends in a front swipe (`ActionData.next_action`): safe on hit in front, not behind (reviewed 2026-10-27) |
 | Thornroot Cudgel | Briar Lash | a reaching swing that slows the target |
 | Penitent Lash | Scourge | a long whip that cuts and bleeds |
 | Dawnfist Wraps | Fist Flurry | a fast burst of hits |
 | Rimeblood Kris | Rime Stab | a quick stab that chills |
 | Gloamfrost Spellblade | Frostbound Slash | a wide slash that freezes the legs |
-| Windreaper | Reaping Gale | a spinning cut that hits all around |
+| Windreaper | Reaping Gale | one advancing 360 degree swipe, a single hit (reviewed 2026-10-27) |
 | Kestrel Knives | Quick Hurl | a fast throw to keep the distance |
 | Galewing Recurve | Piercing Shot | a slow, hard arrow |
 | Staff | Arcane Surge | a burst of mana all around the staff |
@@ -111,6 +111,8 @@ The sim (actions, input, cancels, poise, stats, SG), input bindings and touch, t
 | Last Rite Sceptre | Rite of Judgment | a ring of holy light |
 | Litany Scroll | Recitation | a chant that wounds all around, again and again |
 | Codex Of Ages | Tome Slam | the codex brought down wide and hard |
+
+**Uniques review (2026-10-27, with Ricardo, all 20 one by one).** Changes made: Earthshaker hitstun 40 (positive on hit); Colossus Crush redesigned (30 / 6 / 22, 230%, moves 120 px, pulls in 40 px, hitstun 40, links a Combo); Orbiting Censer is a spin into a front swipe; Reaping Gale is one advancing swipe (150%, hitstun 36); Impaling Sweep, Impaling Lunge and Scourge bodies 24 / 20 / 20 px wide (narrow boxes make diagonals unreliable); Quick Hurl hitstun 22 and Spark Burst 20 (they combo only at point blank); Piercing Shot startup 24 and push 48 (Ricardo will keep watching: it is the Bow's only ranged attack); Arcane Surge area 76 and hitstun 26, Rite of Judgment radius 100 and hitstun 26, Tome Slam hitstun 26 (a big area should be neutral on hit); Rime Stab -1 on block (blockstun 11). Liked as they were: Arena Cleave, Impaling Sweep, Impaling Lunge, Dawn Cleave, Briar Lash, Scourge, Fist Flurry, Rime Stab, Frostbound Slash, Recitation. **A Combo links into a Unique but never cancels into it** (decided). Blockstun is a flat number per action, copied from the family's heavy. The Tutorial's Greatmaul dummies start their Unique 6 ticks earlier (`opponent_first` 90) to hit at the same moment.
 
 6. **Skills** (built 2026-10-26, slots and presets): a character equips **2 Specials, 1 Super and 1 Ultimate** (`CharacterSheet.SET_KINDS`, the Armory's and the Characters screen's Skill slots, the fight HUD's bar), the 10 presets carry 2 + 1 + 1, a character saved with 3 + 2 + 1 slots keeps its first 2 Specials, its first Super and its Ultimate. **The pools and the level-up offers are unchanged** for now (a character still learns about 19 Skills by level 30 and picks which 4 to equip): shrinking or reshaping them is a design question on the to-do list.
 7. **Tutorial, Glossary, AI and soldier kits, saves migration, cleanup.**

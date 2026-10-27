@@ -32,6 +32,18 @@ Ricardo plays with an **Xbox pad** (he also has a PS4 pad) and the web build is 
 - **First-frame input**: the A that opened a menu must not select its first button. Open on `pressed`, select on the next press.
 - **Tests that press buttons** run in parallel and share `user://` files; run each with a clean user data folder.
 
+## Research additions (2026-10-27)
+Sources reachable from the cloud session were thin (Microsoft's gamepad and remote design page, the Xbox Accessibility Guidelines index, developer write-ups; TRC/XR and Valve docs need developer access), so the rules below mix those with common console practice. Mark each as checked or not when you audit.
+- **Focus is the cursor** (Microsoft gamepad design guidance): the focus visual must be obvious at TV distance and match what hover shows. `UiTheme` has a 3 px gold ring; keep any custom tile's focus at least that strong, never a color shift alone.
+- **A engages, B backs out, a menu button (Start) opens or closes the menu**: already rules 2 to 4.
+- **Prompts follow the last device used** (keys, Xbox, PlayStation, touch): `MenuHints` does this; any hand-written "Press A" text must use `Gamepads.button_name`.
+- **Remember focus**: after a refresh or rebuild, put focus back on the same item (the Gemsmith's `key` meta), never on the first stop.
+- **Repeat**: a held direction waits, then repeats (Gamepads: 0.4 s, then every 0.12 s). Do not add a second timer. Lists over about 20 items need Sort or a page jump (LB / RB or Sort button), not only single steps.
+- **No timing demands in menus** (Xbox Accessibility Guidelines, input and UI navigation): no hold-only or button-mash actions in menus. Hold-to-confirm exists as `HoldButton` (1 s on A, Enter, click or touch; emits `held`; used for Delete character). Every control must work on keys, mouse and touch as well as the pad: hover = focus, no hover-only info, touch targets at least 44 px.
+- **Destructive**: the safe button has default focus, the danger button says what is lost.
+- **Audio feedback**: move, select, back and error each have a sound (`ui_*`, wired by `sound_player.gd`); a new custom control connects them too.
+- **Open**: untested here, to try with a real pad: stick dead zone feel, trigger-only chords.
+
 ## Checklist before you call a menu done
 1. Open it with nothing but the pad: reach, change and confirm every control, then leave it with Start and with Close.
 2. B on the top level does nothing; B in each picker goes up one level.

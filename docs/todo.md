@@ -283,6 +283,8 @@ Audit of 2026-10-26 (Ricardo: "how characters hold items and how they use them s
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 ## Balance (only when the user asks)
+- [ ] A **play check of the reviewed Uniques** (2026-10-27 review, numbers Proposed): Piercing Shot is the Bow's only ranged attack and may feel sluggish at startup 24; Colossus Crush's pull and link, the Orbiting Censer's spin into a front swipe and the narrow thrusts' diagonal reach all need a feel test; Ricardo said he will keep an eye on them. See [design/combat-rework.md](design/combat-rework.md). (added 2026-10-27, Uniques review)
+  **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] A check of the **soldiers**: the soldier armor's defense (Grunt 5, Champion 11, Elite 18), the +5% damage per level line, level 30 soldiers against a level 30 preset, and a pack of Scrap Bow archers (none was done). See [design/races.md](design/races.md#soldier-gear). (added 2026-10-25, soldier gear thread)
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] A balance pass after the gear tiers, the requirements ladder, the archetype starts and the gems (none was done; the diminishing-returns thresholds are unchanged). See [content/balance.md](content/balance.md). (added 2026-10-25)
