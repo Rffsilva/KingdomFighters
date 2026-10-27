@@ -21,6 +21,9 @@ extends Resource
 @export var stat_points_per_level := 6
 ## What each level past level 1 adds on top of the fighter's base numbers.
 @export var health_per_level := 22
+## Health regenerated a second, in percent of max Health: the same for every
+## fighter that regenerates (decided 2026-10-27), no stat or gear changes it.
+@export var health_regen_percent := 1
 @export var mana_per_level := 1
 @export var stamina_per_level := 1
 @export var carry_capacity_per_level := 1
@@ -186,6 +189,12 @@ func soldier_level_damage_percent(s: FighterStats) -> int:
 ## race and unit's Health.
 func max_health(s: FighterStats) -> int:
 	return (s.max_health + health_per_level * levels_past_first(s) + s.armor_health(self)) * s.health_percent() / 100
+
+
+## Health regenerated a second, in thousandths: always health_regen_percent of
+## max Health, whatever the stats and the gear.
+func health_regen_milli_per_second(s: FighterStats) -> int:
+	return max_health(s) * health_regen_percent * 10
 
 
 ## Soldiers have no Mana.

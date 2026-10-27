@@ -44,8 +44,6 @@ const HEARING_FADE := 400.0
 const AURA_MOTES := 7
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
-## Ticks of one gold pulse on a regenerating Health bar.
-const REGEN_PULSE_TICKS := 90
 ## Frames a strike from the sky (Holy Pillar) stays on screen.
 const SKY_STRIKE_LIFE := 16
 ## Embers of grace drifting up over the arena.
@@ -2588,13 +2586,10 @@ func _draw_barrier(pos: Vector2, f: FighterState) -> void:
 
 
 ## The Health bar's cues for the defenses of DefenseReadout: an iron rim
-## around it with Armor, and a soft gold pulse over it while Health regenerates.
+## around it with Armor.
 func _draw_health_cues(pos: Vector2, f: FighterState) -> void:
 	if f.stats.total_defense(sim.rules) > 0:
 		draw_rect(Rect2(pos, Vector2(240, 18)).grow(1.0), STYLE.iron, false, 2.0)
-	if DefenseReadout.is_regenerating(sim, f):
-		var pulse := 0.5 + 0.5 * sin(sim.tick * TAU / REGEN_PULSE_TICKS)
-		draw_rect(Rect2(pos, Vector2(240.0 * f.health() / f.max_health(), 18)), Color(STYLE.grace, 0.08 + 0.17 * pulse))
 
 
 ## An ink box with a thin gold rim, behind bars and gauges.

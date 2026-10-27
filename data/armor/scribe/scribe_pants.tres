@@ -13,6 +13,5 @@ requirement = 3
 tier = 1
 barrier = 17
 health = 7
-health_regen_milli = 480
 weight = 2
 scaling = 25

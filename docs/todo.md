@@ -167,6 +167,10 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** do enemies resist or fear damage types, or are they only the look of a Skill? Does being near the carry limit slow the dodge (souls-like equip load)? Recommended: types stay a look for now; add the equip load slowdown as a number that starts at 0.
 
+- [ ] **Give Vestments (and the hybrids' Health half) a new identity now that regeneration is the same for everyone** (Health regeneration is always 1% of max Health, so Vestments only give max Health). (added 2026-10-27, stat review thread; design: [design/soft-classes/defenses.md](design/soft-classes/defenses.md))
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** should Vestments give something besides max Health (e.g. bigger heals from Skills, or a bonus to the 1% regeneration only while out of combat)? Recommended: leave it at max Health for now, and see the stat review's proposals before adding a second job.
+
 ## Item icons (see [design/item-icons.md](design/item-icons.md))
 - [x] **Item icons, stage 1** (built 2026-10-25): the icon system, every weapon and armor piece, the gear chest's Equipment tab, icons in the Training Room's Character tab.
 - [x] **Item icons, stage 2: Skills** (built 2026-10-25): 69 glyphs recolored by damage type, in the gear chest's Skills tab, the level-up offers and learned-Skills panel and the fight HUD's Skill bar.
