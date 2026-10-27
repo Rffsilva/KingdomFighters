@@ -14,13 +14,20 @@ const BUTTON_PAD := 9
 const TITLE_SIZE := 26
 ## The button padding of crowded screens (the Gemsmith and Celestial Jeweler).
 const COMPACT_PAD := 4
+## Below this window scale (a phone in landscape) menus get larger buttons and text.
+const SMALL_SCREEN_SCALE := 0.8
+## The height a finger needs, in real pixels, and how many pixels a button may grow.
+const TOUCH_TARGET := 44.0
+const TOUCH_BOOST_MAX := 28.0
+const TOUCH_TEXT_BOOST := 4
 
 
 ## `pad` is the room above and below a button's text; crowded screens (the
 ## Gemsmith's panels) pass a smaller one.
 static func build(style: ArtStyle, pad := BUTTON_PAD) -> Theme:
 	var t := Theme.new()
-	t.default_font_size = TEXT_SIZE
+	t.default_font_size = TEXT_SIZE + touch_text_boost()
+	pad += touch_pad_boost()
 	t.set_stylebox("panel", "PanelContainer", _box(style.ink, style.grace_dark, 2, 14))
 	t.set_stylebox("panel", "TabContainer", _box(Color(style.void_color, 0.9), style.grace_dark, 1, 10))
 
@@ -71,6 +78,29 @@ static func build(style: ArtStyle, pad := BUTTON_PAD) -> Theme:
 		t.set_font("font", "TitleLabel", style.title_font)
 		t.set_color("font_color", "TitleLabel", style.grace)
 	return t
+
+
+## How much the window is scaled down from the 1280 x 720 the menus are laid
+## out for (1 on a desktop, about 0.54 on a landscape phone).
+static func screen_scale() -> float:
+	var size := DisplayServer.window_get_size()
+	if size.x <= 0 or size.y <= 0:
+		return 1.0
+	return minf(float(size.x) / 1280.0, float(size.y) / 720.0)
+
+
+## Extra button padding on a small screen, so a button is about TOUCH_TARGET
+## real pixels tall (capped, the menus have to fit). 0 on a desktop.
+static func touch_pad_boost() -> int:
+	var scale := screen_scale()
+	if scale >= SMALL_SCREEN_SCALE:
+		return 0
+	return int(minf(TOUCH_TARGET / scale - TOUCH_TARGET, TOUCH_BOOST_MAX) / 2.0)
+
+
+## Extra text size on a small screen: 18 px text is 10 real pixels on a phone.
+static func touch_text_boost() -> int:
+	return 0 if screen_scale() >= SMALL_SCREEN_SCALE else TOUCH_TEXT_BOOST
 
 
 static func _padded(pad: int, b: StyleBoxFlat) -> StyleBoxFlat:
