@@ -22,7 +22,7 @@ The Arena is where you fight mobs again. Waves of soldiers come into a pit one a
 - **Falling** ends the run with no chest. Esc is the same as falling. Levels earned are picked at the Trainer.
 
 ## The Duel Pit
-Dueling is PvP and the Arena is PvE, so the old duel pit (a best-of-3 against an AI rival of any archetype preset, `duel_pit.gd`, test `test_duel_pit.gd`, XP of a Fighter kill for a win, no loot) is its own place again: the **Duel Pit door** in the keep wall between the Arena and the Dungeon. Kingdom mode only, like the Arena.
+Dueling is PvP and the Arena is PvE, so the old duel pit (a best-of-3 against an AI rival of any archetype preset, `duel_pit.gd`, test `test_duel_pit.gd`, XP of a Fighter kill for a win, no loot) is its own place again: the **Duel Pit door** in the keep wall between the Arena and the Dungeon. Kingdom mode only, like the Arena. **Player vs player** (Ricardo, 2026-10-27: "the dueling arena was for player vs player, we can add AI as well"): the Opponent row picks the AI rival or a **second player** on their own gamepad (two gamepads: P1 and P2 each on one; one gamepad: P1 on the keyboard, P2 on the pad), who plays the chosen preset; a duel against a friend gives no XP (it could be farmed). Online players duel on the Online courtyard's dueling ground.
 
 ## Not built yet
 Co-op / Online (party waves scale already but no party can enter), Medium and Hardcore modes, a best-round record, art and sound for the hard wave. See [../todo.md](../todo.md).
