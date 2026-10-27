@@ -57,7 +57,7 @@ attack_motions = {
 &"sacred_mace_heavy": "smite",
 &"censer_flail_unique": "unique_censer_flail",
 &"hunting_bow_light": "bow_shot",
-&"hunting_bow_medium": "bow_shot",
+&"hunting_bow_medium": "bow_aimed",
 &"hunting_bow_heavy": "bow_power",
 &"galewing_recurve_unique": "unique_galewing_recurve",
 &"goblin_cleaver_light": "axe_hack",
@@ -117,7 +117,7 @@ attack_motions = {
 &"warcleaver_medium": "axe_cleave",
 &"warcleaver_heavy": "chop",
 &"scrap_bow_light": "bow_shot",
-&"scrap_bow_medium": "bow_shot",
+&"scrap_bow_medium": "bow_aimed",
 &"scrap_bow_heavy": "bow_power",
 &"rusted_sword_light": "slash_flat",
 &"rusted_sword_medium": "slash_down",
@@ -129,7 +129,7 @@ attack_motions = {
 &"bone_halberd_medium": "halberd_sweep",
 &"bone_halberd_heavy": "hammer_crush",
 &"bone_bow_light": "bow_shot",
-&"bone_bow_medium": "bow_shot",
+&"bone_bow_medium": "bow_aimed",
 &"bone_bow_heavy": "bow_power",
 &"dummy_strike": "chop",
 &"fireball": "beam",
@@ -830,9 +830,10 @@ motions = {
 "staff_jab": {"windup": Vector3(-0.3, 0.1, -0.3), "strike": [Vector3(1, 0, -0.05)]},
 "staff_sweep": {"wrist": 0.5, "windup": Vector3(-0.2, 1, -0.2), "strike": [Vector3(1, 0, -0.3), Vector3(0.2, -1, -0.4)]},
 "cast": {"windup": Vector3(0.1, 0.2, 1), "strike": [Vector3(1, 0, 0.3)]},
-"bow_shot": {"off": Vector3(1, -0.05, 0.08), "windup": Vector3(0.5, -0.6, 0.1), "strike": [Vector3(-0.5, 0.4, 0.1)]},
-"bow_power": {"off": Vector3(1, 0, 0.15), "windup": Vector3(-0.2, -0.4, 0.2), "strike": [Vector3(-0.7, 0.5, 0.1)]},
-"bow_down": {"off": Vector3(1, 0, -0.3), "windup": Vector3(0.5, -0.6, -0.1), "strike": [Vector3(-0.5, 0.4, -0.1)]},
+"bow_shot": {"draw": true, "off": Vector3(1, -0.05, 0.08), "windup": Vector3(0.15, -0.7, 0.2), "strike": [Vector3(-0.35, 0.55, 0.25)]},
+"bow_aimed": {"draw": true, "off": Vector3(1, 0, 0.2), "windup": Vector3(0.05, -0.75, 0.28), "strike": [Vector3(-0.2, -0.3, 0.3)]},
+"bow_power": {"draw": true, "off": Vector3(1, 0, 0.15), "windup": Vector3(0, -0.72, 0.22), "strike": [Vector3(-0.6, 0.6, 0.2)]},
+"bow_down": {"draw": true, "off": Vector3(1, 0, -0.3), "windup": Vector3(0.15, -0.7, -0.05), "strike": [Vector3(-0.4, 0.5, -0.1)]},
 "lunge": {"windup": Vector3(-0.7, 0.2, 0.05), "strike": [Vector3(1, 0, 0)]},
 "spin": {"both": true, "spin": true, "windup": Vector3(0.4, 0.6, 0), "strike": [Vector3(0.1, 1, 0)]},
 "slam": {"both": true, "wrist": 0.15, "windup": Vector3(-0.5, 0.25, 0.9), "strike": [Vector3(0.8, 0.15, -0.7), Vector3(0.85, 0.15, -0.8)]},
@@ -874,7 +875,7 @@ motions = {
 "crossbow_swipe": {"wrist": 0.5, "windup": Vector3(-0.2, 0.8, 0.2), "strike": [Vector3(1, 0, 0), Vector3(0.4, -0.8, 0)]},
 "crossbow_shot": {"windup": Vector3(0.6, 0, 0.15), "strike": [Vector3(1, 0, 0.1)]},
 "crossbow_heavy": {"windup": Vector3(0.4, 0.1, 0.35), "strike": [Vector3(1, 0, 0.2)]},
-"bow_sky": {"off": Vector3(0.6, 0, 0.8), "windup": Vector3(0.3, -0.5, 0.6), "strike": [Vector3(-0.3, 0.4, 0.7)]},
+"bow_sky": {"draw": true, "off": Vector3(0.6, 0, 0.8), "windup": Vector3(0.05, -0.6, 0.6), "strike": [Vector3(-0.4, 0.45, 0.6)]},
 "whip_crack": {"wrist": 1.4, "windup": Vector3(-0.3, 0.3, 0.5), "strike": [Vector3(1, 0, 0.1), Vector3(1, -0.1, -0.1)]},
 "whip_sweep": {"wrist": 1.3, "windup": Vector3(-0.4, 1, 0.3), "strike": [Vector3(1, 0, 0.1), Vector3(0.1, -1, 0)]},
 "whip_overhead": {"wrist": 1.2, "windup": Vector3(-0.8, 0.2, 1), "strike": [Vector3(0.7, 0, 0.6), Vector3(1, 0, -0.3)]},
@@ -1007,6 +1008,25 @@ grip_behind = {
 &"gloamfrost_spellblade": 0.1,
 &"grave_knight_greatsword": 0.1,
 &"bomb_king_maul": 0.2
+}
+guard_holds = {
+&"blade": {"pose": Vector3(0.7, 0.2, 0.4), "aim": Vector3(0.3, -0.5, 1)},
+&"cross": {"pose": Vector3(0.65, 0.1, 0.3), "aim": Vector3(0.15, -1, 0.45)},
+&"dagger": {"pose": Vector3(0.7, 0.2, 0.3), "aim": Vector3(0.7, -0.3, 0.7)},
+&"wand": {"pose": Vector3(0.7, 0.2, 0.5), "aim": Vector3(0.5, -0.2, 1)},
+&"bow": {"pose": Vector3(0.85, 0.1, 0.15)}
+}
+guard_hold_of = {
+&"rimeblood_kris": "dagger",
+&"kestrel_knives": "dagger",
+&"nightfang_kunai": "dagger",
+&"ironleaf_shuriken": "dagger",
+&"moonring_chakram": "dagger",
+&"wand": "wand",
+&"catalyst": "wand"
+}
+bow_string_of = {
+&"stormfeather_longbow": Color(0.75, 0.91, 1, 1)
 }
 off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve", &"scrap_bow", &"bone_bow"])
 books = {

@@ -474,8 +474,14 @@ def codex_of_ages():
 
 # --- Ranged ---
 
+# Set while the game's weapon art is rendered: a bow's weapon.png has no
+# string, the painter draws it (straight at rest, pulled back in a draw).
+STRINGLESS = False
+
+
 def _bow(height, depth, color, recurve=0.0, grip=STRAP):
-    """A bow centered on the hand (the origin), stave across, belly toward +x."""
+    """A bow centered on the hand (the origin), stave across, belly toward +x.
+    The string is part of the model (icons), but not of the game's art."""
     pts = []
     n = 12
     for k in range(n + 1):
@@ -487,7 +493,8 @@ def _bow(height, depth, color, recurve=0.0, grip=STRAP):
             x += recurve * (tip - 0.75) * 4
         pts.append((x, 0, z))
     m = tube(pts, [1.4] + [2.2] * (n - 1) + [1.4], 5, color)
-    m += tube([(pts[0][0] - 0.5, 0, pts[0][2]), (pts[-1][0] - 0.5, 0, pts[-1][2])], [0.5, 0.5], 4, STRING, )
+    if not STRINGLESS:
+        m += tube([(pts[0][0] - 0.5, 0, pts[0][2]), (pts[-1][0] - 0.5, 0, pts[-1][2])], [0.5, 0.5], 4, STRING, )
     m += shaft(5, -5, 2.8, grip, 6).move(depth * 0.45, 0, 0)
     return m
 
@@ -971,8 +978,13 @@ WEAPONS.update(grave_boss_weapons.WEAPONS)
 
 def _job(name):
     import gen_lowpoly_art as G
+    global STRINGLESS
     fn, (w, h), centered = WEAPONS[name]
-    m = fn()
+    STRINGLESS = True
+    try:
+        m = fn()
+    finally:
+        STRINGLESS = False
     if name in SHIELDS:
         m = m.rot("z", 10)
     elif name in BOOKS:
