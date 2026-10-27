@@ -27,6 +27,16 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** L · **Waiting for:** the user's go on stage 1
   **Ask:** Start with stage 1 (input and kit on Fists)? Recommended: yes, one stage per PR, play test after each. Open numbers (poise bar sizes, per-family chain length, Soulslike preset keys) are settled when built.
 
+## Streamlining round 2 (decided 2026-10-27, see [decisions.md](decisions.md))
+- [ ] **Fewer statuses** (2026-10-27): about 9 to 6, Bound into Rooted, Chilled into Slow, Staggered / Dazed / Winded into one stun-like state (**Proposed** mapping); Skill data, icons, Glossary, Tutorial and saves follow. (design: [combat.md](design/combat.md#status-effects-crowd-control))
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Duel Pit always open, with an exit; versus AI moves to Versus; a better Kingdom Training Room** (2026-10-27): the Duel Pit door always works and has a spot that leaves and cancels the duel; AI opponents leave Kingdom mode (Versus already plays empty sides by AI); the courtyard pen gets what is needed to limit test a character. (Reading, **Proposed**: the Duel Pit stays as the duel place, only its AI rival moves out.)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Online as a courtyard door, courtyard speed +50%** (2026-10-27): a door marked Online in the courtyard opens the Online menu (the main menu entry goes); the courtyard walk speed rises 50% (a courtyard number, not the sim's fight speed).
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Shorter Tutorial and Glossary** (2026-10-27): about 28 lessons to about 16 (merge near-duplicate lessons, keep the three levels) and the Glossary's 13 sections to about 8, each with a one-sentence summary on top.
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))
 - [x] **Phases 0, 1 and 2** (built 2026-10-25): the load check, the Online rooms on the server, email and password accounts made with access invites, Kingdoms with admins, players and their own invite codes, recovery by key or mailed code, the Online page.
 - [x] **Sign-in merge with a conflict page** (built 2026-10-25): the device's characters and chest are brought together with the account's, a conflict is chosen by the player.
