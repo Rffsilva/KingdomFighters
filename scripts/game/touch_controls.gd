@@ -7,31 +7,33 @@ extends Node2D
 ## RT Ultimate) above. Each button shows its pad name and what it does with the
 ## loadout in hand.
 ##
-## Landscape: the controls lie over the game. Portrait: the game sits at the
-## top and the controls on a panel below it, like a handheld console.
-## Touches report straight to InputBindings. Shown on touch screens, or after
-## the first touch.
+## Landscape only (2026-10-27): the controls lie over the game, the stick
+## where the left thumb lands and the buttons where the right thumb rests.
+## The web shell and the project settings keep phones sideways, see
+## docs/design/controls.md. Touches report straight to InputBindings. Shown on
+## touch screens, or after the first touch.
 
 signal menu_pressed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-## The game is laid out in this view; portrait adds the panel below it.
+## The view the game and the controls are laid out in.
 const VIEW := Vector2(1280, 720)
 
 ## Each button: action it holds ("menu" opens the menu), pad name, and its
-## center and radius in each layout. Landscape is in the 1280×720 view.
-## Portrait is in a 1280×1000 box on the panel, scaled to fit.
+## center and radius in the 1280×720 view. The cluster sits 40 px in from the
+## edge so a notch or rounded corner never covers it, and every button is at
+## least 76 px across (about 8 mm on a phone).
 const BUTTONS := [
-	{"action": "normal", "pad": "X", "land": [Vector2(1020, 560), 44.0], "port": [Vector2(760, 650), 80.0]},
-	{"action": "unique", "pad": "Y", "land": [Vector2(1120, 460), 40.0], "port": [Vector2(960, 450), 75.0]},
-	{"action": "defense", "pad": "B", "land": [Vector2(1220, 560), 40.0], "port": [Vector2(1160, 650), 75.0]},
-	{"action": "dodge", "pad": "A", "land": [Vector2(1120, 660), 40.0], "port": [Vector2(960, 850), 75.0]},
-	{"action": "special_1", "pad": "LB", "land": [Vector2(1020, 370), 38.0], "port": [Vector2(760, 280), 75.0]},
-	{"action": "special_2", "pad": "RB", "land": [Vector2(1220, 370), 38.0], "port": [Vector2(1160, 280), 75.0]},
-	{"action": "super", "pad": "LT", "land": [Vector2(1020, 280), 38.0], "port": [Vector2(760, 100), 75.0]},
-	{"action": "ultimate", "pad": "RT", "land": [Vector2(1220, 280), 38.0], "port": [Vector2(1160, 100), 75.0]},
-	{"action": "reset", "pad": "View", "land": [Vector2(1170, 196), 22.0], "port": [Vector2(520, 950), 40.0]},
-	{"action": "menu", "pad": "Menu", "land": [Vector2(1240, 196), 22.0], "port": [Vector2(680, 950), 40.0]},
+	{"action": "normal", "pad": "X", "at": [Vector2(980, 560), 44.0]},
+	{"action": "unique", "pad": "Y", "at": [Vector2(1080, 460), 40.0]},
+	{"action": "defense", "pad": "B", "at": [Vector2(1180, 560), 40.0]},
+	{"action": "dodge", "pad": "A", "at": [Vector2(1080, 660), 40.0]},
+	{"action": "special_1", "pad": "LB", "at": [Vector2(980, 370), 42.0]},
+	{"action": "special_2", "pad": "RB", "at": [Vector2(1180, 370), 42.0]},
+	{"action": "super", "pad": "LT", "at": [Vector2(980, 280), 42.0]},
+	{"action": "ultimate", "pad": "RT", "at": [Vector2(1180, 280), 42.0]},
+	{"action": "reset", "pad": "View", "at": [Vector2(1130, 196), 26.0]},
+	{"action": "menu", "pad": "Menu", "at": [Vector2(1200, 196), 26.0]},
 ]
 const GAUGE_MOVES := ["super", "ultimate"]
 ## Fixed names; the Skills are named from the loadout.
@@ -40,27 +42,17 @@ const NAMES := {
 	"dodge": "Dash", "reset": "Reset", "menu": "Menu",
 }
 
-## Landscape stick: radius, knob, resting place, and touches starting left of
-## this x steer it.
+## The stick: radius, knob, resting place, and touches starting left of this
+## x steer it. A thumb that drags past the rim pulls the stick along, so it
+## stays under the thumb.
 const STICK_RADIUS := 90.0
 const KNOB_RADIUS := 38.0
 const STICK_HOME := Vector2(170, 560)
 const STICK_ZONE_X := 560.0
-## Portrait stick, in the 1280×1000 box. Touches on the panel left of the
-## buttons steer it.
-const PORT_STICK_RADIUS := 200.0
-const PORT_KNOB_RADIUS := 85.0
-const PORT_STICK_HOME := Vector2(330, 560)
-const PORT_STICK_ZONE_X := 680.0
-## The portrait box: its size, how much it can grow or shrink to fit the
-## panel, and where it sits in the panel's spare height (0 top, 1 bottom).
-const PORT_BOX := Vector2(1280, 1000)
-const PORT_MIN_SCALE := 0.5
-const PORT_MAX_SCALE := 1.0
-const PORT_BOX_ANCHOR := 0.45
-## Portrait on an iPhone: Safari blurs the top of the page under the status
-## bar, so the game moves down by this share of the screen's width and the
-## blurred strip stays empty.
+## A short buzz when a button goes down (phones that can vibrate), in ms.
+const HAPTIC_MS := 12
+## iPhone Safari blurs the top of a portrait page under the status bar. The
+## game is landscape only now, so this is 0 there; kept for the callers.
 const IOS_TOP_MARGIN := 0.12
 
 var bindings: InputBindings
@@ -92,8 +84,7 @@ var _stick_touch := -1
 var _stick_center := Vector2.ZERO
 var _stick_offset := Vector2.ZERO
 var _touched := false
-## The layout in use: button centers and radii, the stick and the panel.
-var _portrait := false
+## The layout in use: button centers and radii and the stick.
 var _centers: Array[Vector2] = []
 var _radii: Array[float] = []
 var _stick_radius := STICK_RADIUS
@@ -101,8 +92,6 @@ var _knob_radius := KNOB_RADIUS
 var _stick_home := STICK_HOME
 ## Touches inside this rect, away from the buttons, steer the stick.
 var _stick_zone := Rect2()
-## Portrait only: the panel under the game.
-var _panel := Rect2()
 
 
 func _ready() -> void:
@@ -122,64 +111,37 @@ func wants_visible() -> bool:
 	return _touched or DisplayServer.is_touchscreen_available()
 
 
-## Whether the screen is taller than wide: the game then sits on top and the
-## controls below it.
+## Whether the window is taller than wide. Phones are held sideways (the web
+## shell shows a rotate card in portrait), so nothing lays out for it.
 static func is_portrait(view_size: Vector2) -> bool:
 	return view_size.y > view_size.x
 
 
-## Landscape screens show the 1280×720 view whole (with bars on the sides if
-## needed). Portrait screens grow the view downward: the game stays at the
-## top and the touch controls get the space below it.
+## The 1280×720 view is always shown whole, with bars where the window's shape
+## doesn't match.
 static func fit_screen(root: Window) -> void:
-	var aspect := Window.CONTENT_SCALE_ASPECT_KEEP
-	if is_portrait(Vector2(root.size)):
-		aspect = Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
-	if root.content_scale_aspect != aspect:
-		# Deferred: set inside the window's own resize (size_changed), the
-		# change was dropped on the way back to portrait and the game stayed
-		# letterboxed small in the middle of the screen.
-		root.set_deferred("content_scale_aspect", aspect)
+	if root.content_scale_aspect != Window.CONTENT_SCALE_ASPECT_KEEP:
+		root.set_deferred("content_scale_aspect", Window.CONTENT_SCALE_ASPECT_KEEP)
 
 
-## How far down the game sits: in portrait on iOS, below the strip Safari
-## blurs; elsewhere at the very top.
+## Retired with the portrait layout: the game always sits at the top.
 static func top_margin(view_size: Vector2, ios := OS.has_feature("web_ios")) -> float:
 	if not ios or not is_portrait(view_size):
 		return 0.0
 	return roundf(view_size.x * IOS_TOP_MARGIN)
 
 
-## Places the buttons and stick for the view's shape.
+## Places the buttons and the stick.
 func _layout() -> void:
-	var view := get_viewport_rect().size
-	_portrait = is_portrait(view)
 	_centers.clear()
 	_radii.clear()
-	if _portrait:
-		var top := top_margin(view)
-		_panel = Rect2(0, top + VIEW.y, view.x, view.y - top - VIEW.y)
-		var scale := clampf(minf(_panel.size.x / PORT_BOX.x, _panel.size.y / PORT_BOX.y),
-			PORT_MIN_SCALE, PORT_MAX_SCALE)
-		var box := PORT_BOX * scale
-		var origin := _panel.position + Vector2((_panel.size.x - box.x) / 2.0,
-			(_panel.size.y - box.y) * PORT_BOX_ANCHOR)
-		for button in BUTTONS:
-			_centers.append(origin + button.port[0] * scale)
-			_radii.append(button.port[1] * scale)
-		_stick_radius = PORT_STICK_RADIUS * scale
-		_knob_radius = PORT_KNOB_RADIUS * scale
-		_stick_home = origin + PORT_STICK_HOME * scale
-		_stick_zone = Rect2(_panel.position, Vector2(origin.x + PORT_STICK_ZONE_X * scale, _panel.size.y))
-	else:
-		_panel = Rect2()
-		for button in BUTTONS:
-			_centers.append(button.land[0])
-			_radii.append(button.land[1])
-		_stick_radius = STICK_RADIUS
-		_knob_radius = KNOB_RADIUS
-		_stick_home = STICK_HOME
-		_stick_zone = Rect2(0, 0, STICK_ZONE_X, VIEW.y)
+	for button in BUTTONS:
+		_centers.append(button.at[0])
+		_radii.append(button.at[1])
+	_stick_radius = STICK_RADIUS
+	_knob_radius = KNOB_RADIUS
+	_stick_home = STICK_HOME
+	_stick_zone = Rect2(0, 0, STICK_ZONE_X, VIEW.y)
 	release_all()
 
 
@@ -205,7 +167,7 @@ func _input(event: InputEvent) -> void:
 			_touch_up(event.index)
 		queue_redraw()
 	elif event is InputEventScreenDrag and event.index == _stick_touch:
-		_set_stick(_to_view(event.position) - _stick_center)
+		drag_stick(_to_view(event.position))
 		queue_redraw()
 
 
@@ -219,6 +181,18 @@ func button_at(pos: Vector2) -> int:
 			best = b
 			best_distance = distance / _radii[b]
 	return best
+
+
+## The thumb is at `pos`: steers the stick, and pulls it along when the thumb
+## goes past the rim.
+func drag_stick(pos: Vector2) -> void:
+	var offset := pos - _stick_center
+	if offset.length() > _stick_radius:
+		_stick_center += offset - offset.limit_length(_stick_radius)
+		_stick_center = _stick_center.clamp(Vector2(_stick_radius, _stick_radius),
+			VIEW - Vector2(_stick_radius, _stick_radius))
+		offset = pos - _stick_center
+	_set_stick(offset)
 
 
 func _touch_down(index: int, pos: Vector2) -> void:
@@ -290,8 +264,6 @@ func button_name(action: String) -> Array:
 
 
 func _draw() -> void:
-	if _portrait:
-		_draw_panel()
 	draw_circle(_stick_center, _stick_radius, _fill)
 	draw_arc(_stick_center, _stick_radius, 0.0, TAU, 48, _outline, 2.0)
 	var knob_fill := _fill_pressed if _stick_touch != -1 else _fill
@@ -314,12 +286,6 @@ func _draw() -> void:
 			continue
 		_centered(center + Vector2(0, -r * 0.12), button.pad, pad_size, r, _label if named[1] else _dim)
 		_draw_name(center + Vector2(0, r * 0.32), named[0], r, _name if named[1] else _dim)
-
-
-## The portrait panel under the game: a dark slab with a gold rim.
-func _draw_panel() -> void:
-	draw_rect(_panel, STYLE.ink)
-	draw_line(_panel.position, _panel.position + Vector2(_panel.size.x, 0), Color(STYLE.grace, 0.6), 4.0)
 
 
 ## A move's name under the pad name: one line if it fits, else two, shrunk
