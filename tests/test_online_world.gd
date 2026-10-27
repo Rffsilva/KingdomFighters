@@ -334,7 +334,7 @@ func _check(condition: bool, message: String) -> void:
 func _sheet(name: String) -> CharacterSheet:
 	var c := CharacterSheet.new()
 	c.name = name
-	# The attackers (Ann, Gil) are level 30 with 150 Strength: Stamina refills in 15 seconds, so a level 1 fighter mashing
+	# The attackers (Ann, Gil) are level 30 with 150 Strength: Stamina refills in 10 seconds, so a level 1 fighter mashing
 	# attacks can't out-damage the Health regeneration.
 	if name == "Ann" or name == "Gil":
 		c.level = 30

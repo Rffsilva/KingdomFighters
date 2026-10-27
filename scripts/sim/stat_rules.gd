@@ -27,9 +27,9 @@ extends Resource
 ## The same for Mana and Stamina: seconds to refill from empty, so Stamina
 ## comes back in 15 seconds, Mana in 30 and Health in a minute.
 @export var mana_regen_seconds := 30
-@export var stamina_regen_seconds := 15
+@export var stamina_regen_seconds := 10
 @export var mana_per_level := 1
-@export var stamina_per_level := 1
+@export var stamina_per_level := 4
 @export var carry_capacity_per_level := 1
 ## Soldiers have no stats to spend, so their level scales their damage on a
 ## straight line instead (decided 2026-10-25): each level past 1 adds this

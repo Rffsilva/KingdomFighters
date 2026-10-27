@@ -11,7 +11,7 @@ intro = "Stamina is the green bar. Every attack and dodge spends some, and witho
 instruction = "Attack until the green bar is under a quarter full."
 goal = 8
 amount = 25
-demo = Array[String](["10 dodge W", "30 dodge E", "50 dodge W", "70 dodge E", "90 dodge W", "110 dodge E"])
+demo = Array[String](["10 dodge W", "28 dodge E", "46 dodge W", "64 dodge E", "82 dodge W", "100 dodge E", "118 dodge W", "136 dodge E", "154 dodge W", "172 dodge E"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")

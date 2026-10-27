@@ -155,7 +155,7 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 |---|---|---|
 | `thresholds`, `percents` | [20, 60, 80], [120, 100, 75, 50] | Diminishing returns: points up to each threshold are worth that percent. Effects use effective points in thousandths (`effective_milli`: 20 points give 24000). |
 | `stat_points_per_level` | 5 | Per level past 1. |
-| `health_per_level`, `mana_per_level`, `stamina_per_level`, `carry_capacity_per_level` | 22, 1, 1, 1 | Added per level past 1. |
+| `health_per_level`, `mana_per_level`, `stamina_per_level`, `carry_capacity_per_level` | 22, 1, 4, 1 | Added per level past 1. |
 | `base_carry_capacity` | 20 | Carry capacity at level 1 with no Carry Weight. |
 | `free_skill_weight` | 1 | The raffle tickets of a Skill with no requirements (the Neutral body Skills); see [skills.md](../design/skills.md#the-offer-raffle-decided-2026-10-16-reworked-2026-10-18-built-on-the-characters-screen). |
 | `offer_lookahead_points` | 9 | A Skill can be offered while the character is at most this many stat points short of its requirements (all its stats added up). |
@@ -170,7 +170,7 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 | `super_gain_percent_per_point`, `super_capacity_milli_per_point` | 3, 4000 | Spirit: Super gauge gain (+3%, on gauge from damage dealt and taken) and capacity (+4 gauge points) per effective point. |
 | `action_speed_per_point`, `move_speed_per_point` | 4, 4 | Dexterity: tenths of a percent faster (+0.4%). Action speed skips SF and RF frames of attacks and Specials only. |
 | `stamina_per_point` | 3 | Strength: max Stamina per point. |
-| `health_regen_seconds`, `mana_regen_seconds`, `stamina_regen_seconds` | 60, 30, 15 | Seconds to refill each from empty (decided 2026-10-27), the same for everyone. |
+| `health_regen_seconds`, `mana_regen_seconds`, `stamina_regen_seconds` | 60, 30, 10 | Seconds to refill each from empty (decided 2026-10-27), the same for everyone. |
 | `carry_capacity_per_point` | 1 | Carry Weight. |
 | `barrier_delay_ticks`, `barrier_refill_ticks`, `barrier_overflow_percent` | 240, 120, 100 | Barrier: ticks without damage before it refills, ticks from empty to full, and the share of the breaking hit's rest that goes into Health. |
 | `stagger_interval_ticks`, `stagger_tick_percent`, `stagger_min_tick_damage`, `stagger_recovery_percent` | 60, 10, 10, 100 | Delayed damage: ticks between Delayed damage ticks, the percent of what's left each tick deals (Barrier first, then Health), the least a tick deals, and the percent of the damage dealt that comes off it. |

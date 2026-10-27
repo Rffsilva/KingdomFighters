@@ -73,7 +73,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 - **Proposed** (built): base capacity 20 at level 1, +1 per level past 1, +1 per Carry Weight point. Equip weight counts the armor only (weapons lost their weight 2026-10-27). The sim counts and shows it but doesn't penalize going over yet.
 
 ## Regeneration (decided 2026-10-27)
-- No stat or armor changes it. A fighter that regenerates refills Stamina from empty in **15 seconds**, Mana in **30** and Health in **60** (`StatRules.stamina_regen_seconds`, `mana_regen_seconds`, `health_regen_seconds`), so regeneration grows with the maximum. Ricardo: "we can alter this later".
+- No stat or armor changes it. A fighter that regenerates refills Stamina from empty in **10 seconds**, Mana in **30** and Health in **60** (`StatRules.stamina_regen_seconds`, `mana_regen_seconds`, `health_regen_seconds`), so regeneration grows with the maximum. Ricardo: "we can alter this later".
 
 ## Levels and stat points
 - **Max level 30** (was 60 until 2026-10-16), each level gives **6 stat points**, level 1 included (decided 2026-10-25, was 5 from level 2: 145 at 30; the archetype spends level 1's), so a level 30 fighter has **180 points**. **Proposed** (built): each level past 1 also gives +22 Health, +1 Mana, +1 Stamina and +1 carry capacity (see [progression.md](../progression.md)).
