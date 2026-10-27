@@ -172,8 +172,7 @@ func _input(event: InputEvent) -> void:
 
 func _show_slots(focus_slot := -1) -> void:
 	_start_page(Page.SLOTS, "Kingdom")
-	_text("Up to %d characters. Each starts at level 1; levels (up to %d) are earned in the Dungeon (the Arena later) and picked at the Trainer in the courtyard. Pick a character's banner to enter the Kingdom with them." % [
-		CharacterRoster.SLOTS, rules.max_level])
+	_text("Pick a banner to enter the Kingdom.")
 	var first: Button = null
 	var focus: Button = null
 	for i in CharacterRoster.SLOTS:
@@ -203,7 +202,7 @@ func _show_slots(focus_slot := -1) -> void:
 				badge.custom_minimum_size = Vector2(64, 64)
 				badge.set_archetype(archetype)
 				row.add_child(badge)
-			main = _button(row, _summary(c), func(): _enter_courtyard(slot))
+			main = _button(row, _banner_text(c), func(): _enter_courtyard(slot))
 			main.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			main.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1186,6 +1185,16 @@ func _button(parent: Control, text: String, on_press: Callable) -> Button:
 	b.pressed.connect(on_press)
 	parent.add_child(b)
 	return b
+
+
+## A slot's banner: name, level, archetype, and a count of each kind of Skill.
+func _banner_text(c: CharacterSheet) -> String:
+	var archetype := ARCHETYPES.find(c.archetype)
+	var counts := PackedStringArray()
+	for kind in CharacterSheet.Kind.values():
+		counts.append("%d %s" % [c.learned(kind).size(), CharacterSheet.KIND_NAMES[kind]])
+	return "%s   Lv %d %s%s\n%s" % [c.name, c.level, archetype.display_name if archetype else "",
+		"   +%d" % c.levels_to_pick() if c.levels_to_pick() > 0 else "", "   ".join(counts)]
 
 
 func _summary(c: CharacterSheet) -> String:
