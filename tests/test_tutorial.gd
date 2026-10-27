@@ -109,7 +109,7 @@ func _lesson(file: String) -> LessonData:
 
 
 func test_light_attacks_dont_count_for_a_heavy_goal() -> void:
-	var l := _lesson("03_medium_heavy.tres")
+	var l := _lesson("02_attacks.tres")
 	if l == null:
 		return
 	var runner := TutorialRunner.new(l, 1)
@@ -141,9 +141,9 @@ func test_demo_tracks_parse() -> void:
 ## Only a hit can be canceled into a dash: a heavy that whiffs, then a
 ## dodge once it's over, doesn't count.
 func test_a_whiffed_attack_is_not_a_dash_cancel() -> void:
-	var l := _lesson("12_dash_cancel.tres").duplicate()
+	var l := _lesson("07_combo_routes.tres").duplicate()
 	l.opponent_pos = Vector2i(400, 0)
-	var runner := TutorialRunner.new(l)
+	var runner := TutorialRunner.new(l, 3)
 	var track := TutorialRunner.parse_track(PackedStringArray(["10 heavy", "26 dodge W", "40 dodge W", "70 dodge W"]))
 	for t in 200:
 		_check(not runner.step(track.get(runner.sim.tick, SimInput.new())), "a whiffed heavy counted as a dash cancel")

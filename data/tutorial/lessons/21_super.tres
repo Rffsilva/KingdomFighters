@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="LessonData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
@@ -13,9 +13,26 @@ goal = 1
 roles = Array[StringName]([&"super"])
 demo = Array[String](["10 super"])
 
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+intro = "You can press a Super in the middle of a dodge. Dodge through an attack, then hit back with a Super while the opponent is still stuck after its attack."
+instruction = "Dodge toward the dummy with {dodge}, then press {super} during the dodge and hit it."
+goal = 1
+roles = Array[StringName]([&"super"])
+from_roles = Array[StringName]([&"dodge"])
+demo = Array[String](["10 dodge E", "16 super"])
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2")
+intro = "The Ultimate spends all 3 bars of the Super gauge. You can use it at almost any time, even in the middle of another move, so it can save a mistake or finish a fight."
+instruction = "Get close to the dummy and press {ultimate} for the Rage Grab to catch it."
+goal = 1
+roles = Array[StringName]([&"ultimate"])
+demo = Array[String](["10 ult"])
+
 [resource]
 script = ExtResource("1")
-title = "Supers"
+title = "Super and Ultimate"
 chapter = "Supers and Ultimates"
 level = 2
 player = ExtResource("3")
@@ -23,4 +40,4 @@ player_pos = Vector2i(-80, 0)
 super_gauge = 2
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
-steps = Array[ExtResource("2")]([SubResource("step_1")])
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])

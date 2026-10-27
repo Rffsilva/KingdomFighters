@@ -34,8 +34,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Online as a courtyard door, courtyard speed +50%** (2026-10-27): a door marked Online in the courtyard opens the Online menu (the main menu entry goes); the courtyard walk speed rises 50% (a courtyard number, not the sim's fight speed).
   **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Shorter Tutorial and Glossary** (2026-10-27): about 28 lessons to about 16 (merge near-duplicate lessons, keep the three levels) and the Glossary's 13 sections to about 8, each with a one-sentence summary on top.
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
 
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))
 - [x] **Phases 0, 1 and 2** (built 2026-10-25): the load check, the Online rooms on the server, email and password accounts made with access invites, Kingdoms with admins, players and their own invite codes, recovery by key or mailed code, the Online page.
