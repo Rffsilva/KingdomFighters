@@ -76,6 +76,33 @@ static func average_level(members: Array[Dictionary]) -> int:
 	return XpRules.suggested_monster_level(levels, max_level())
 
 
+## Whether dungeon `index` (in THEMES) is open to `sheet`: the first always, each next one once
+## the previous dungeon's last floor (its boss) is cleared. No sheet: everything is open.
+static func dungeon_open(sheet: CharacterSheet, index: int) -> bool:
+	if sheet == null or index <= 0:
+		return true
+	var before := THEMES[index - 1]
+	return sheet.floors_cleared(before.id) >= before.floor_count()
+
+
+## Whether floor `number` of dungeon `index` is open to `sheet`: the dungeon is, and every
+## floor before it is cleared.
+static func floor_open(sheet: CharacterSheet, index: int, number: int) -> bool:
+	if number < 1 or number > THEMES[index].floor_count() or not dungeon_open(sheet, index):
+		return false
+	return sheet == null or number <= sheet.floors_cleared(THEMES[index].id) + 1
+
+
+## The floor this run plays (1 to the dungeon's floor count; 0 for a level no floor plays).
+func floor_number() -> int:
+	return theme.floor_of_level(level)
+
+
+## Writes the clear of this run's floor on `sheet`. Returns whether it opened something new.
+func record_clear(sheet: CharacterSheet) -> bool:
+	return floor_number() > 0 and sheet.record_clear(theme.id, floor_number())
+
+
 ## The dungeon's map for this run.
 func make_map() -> DungeonMap:
 	return DungeonGenerator.generate(theme, level, seed_value, made_for if made_for > 0 else party.size(),

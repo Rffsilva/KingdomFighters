@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Blocking keeps you safe but doesn't hurt the attacker. Right after a block, the medium attack becomes the guard counter, a counterattack that can't be hit while it starts. It turns your block into an attack."
+intro = "Blocking keeps you safe but doesn't hurt the attacker. Right after a block, the Combo becomes the guard counter, a counterattack that can't be hit while it starts. It turns your block into an attack."
 instruction = "Block an attack with {defense}, then press {normal} the instant the block lands. The window is very short: press as soon as the shield takes the hit."
 goal = 1
 roles = Array[StringName]([&"guard_counter"])

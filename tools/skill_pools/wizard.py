@@ -48,6 +48,10 @@ SKILLS = [
          desc="Turns into lightning and darts through the enemy, invulnerable, shocking them on the way.",
          f=(8, 10, 22), dmg=22, hs=24, poise=0, reach=20, hw=24, move=(180, 8, 10), through=True,
          push=(20, 6), inv=(0, 24), motion="dash", look="lightning"),
+    dict(id="repulsor_pulse", name="Repulsor Pulse", cat="special", type="magic", req=dict(int=24),
+         desc="Thrusts out a pulse of force that hurls whoever it hits far away, to make room to cast.",
+         f=(12, 4, 22), dmg=14, hs=22, poise=0, reach=50, hw=30, push=(120, 12),
+         motion="burst", look="arcane", shape="crash"),
     # --- Specials, tier III (Int 48 to 60) ---
     dict(id="inferno", name="Inferno", cat="special", type="magic", req=dict(int=54),
          desc="Engulfs everything around you in roaring flames for a moment, burning and pushing them away.",

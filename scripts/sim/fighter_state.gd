@@ -136,7 +136,6 @@ var buffered: ActionData
 var buffer_ticks := 0
 
 ## The weapon set in hand: 0 or 1 (see FighterStats.main_hand).
-var weapon_set := 0
 
 ## The moveset built for a main-hand weapon plus an off-hand one (see
 ## CombatSim.weapon_of), cached with the two weapons it was built from.
@@ -253,26 +252,26 @@ func in_invulnerable_frames() -> bool:
 	return k >= 0 and k < action.invulnerable_frames
 
 
-## The main-hand and off-hand weapons of the set in hand.
+## The main-hand and off-hand weapons.
 func main_hand() -> WeaponData:
-	return stats.main_hand(weapon_set)
+	return stats.weapon
 
 
 func off_hand() -> WeaponData:
-	return stats.off_hand_of(weapon_set)
+	return stats.off_hand
 
 
-## The Specials, Supers and Ultimate of the weapon set in hand.
+## The Specials, Supers and Ultimate.
 func specials() -> Array[ActionData]:
-	return stats.specials_of(weapon_set)
+	return stats.specials_of()
 
 
 func supers() -> Array[ActionData]:
-	return stats.supers_of(weapon_set)
+	return stats.supers_of()
 
 
 func ultimate() -> ActionData:
-	return stats.ultimate_of(weapon_set)
+	return stats.ultimate_of()
 
 
 func mana() -> int:
@@ -306,14 +305,14 @@ func current_block() -> ActionData:
 
 ## Blocking something coming from `dir_to_it`: only inside the block's arc
 ## around the facing.
-func blocks_from(dir_to_it: int) -> bool:
+func blocks_from(dir_to_it: int, extra_arc := 0) -> bool:
 	var block := current_block()
 	if block == null:
 		return false
 	if dir_to_it == Facing.NONE:
 		return true
 	var steps := absi(dir_to_it - facing) % Facing.COUNT
-	return mini(steps, Facing.COUNT - steps) <= block.block_arc
+	return mini(steps, Facing.COUNT - steps) <= block.block_arc + extra_arc
 
 
 ## Guarding (ActionData.guard_cut_percent) a hit that comes from `dir_to_it`:
@@ -353,5 +352,5 @@ func snapshot() -> String:
 	] + "|%s" % ai_followup_armed + "|%d|%d|%d|%d|%s|%d" % [
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
-	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, weapon_set, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
+	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, 0, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
 		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d" % bones_ticks + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left]

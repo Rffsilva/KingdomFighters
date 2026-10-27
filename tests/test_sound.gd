@@ -173,7 +173,7 @@ func test_skills_of_a_category_differ_in_pitch() -> void:
 func test_defense_sounds() -> void:
 	_check(MAP.defense_sound(&"fists_parry", true) == &"parry_ok_plain", "plain parry")
 	_check(MAP.defense_sound(&"kestrel_knives_parry", true) == &"parry_ok_flash", "improved parry")
-	_check(MAP.defense_sound(&"catalyst_parry", true) == &"parry_ok_bubble", "magic parry")
+	_check(MAP.defense_sound(&"catalyst_guard", true) == &"parry_ok_bubble", "magic parry")
 	_check(MAP.defense_sound(&"round_shield_guard", false) == &"block_ok", "shield block")
 	_check(MAP.defense_sound(&"sunward_seal_guard", false) == &"block_holy", "holy block")
 	for look in EffectLooks.DEFENSE_SHAPES:

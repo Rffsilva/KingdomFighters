@@ -4,7 +4,7 @@ extends CanvasLayer
 ## level at a time: Beginner, Intermediate and Advanced, each a button with
 ## what it covers and how many of its lessons are done. Picking one opens the
 ## Tutorial on that level alone; its last card comes back to the courtyard.
-## Gamepad: D-pad or left stick, A to pick, B or Start closes. Keyboard:
+## Gamepad: D-pad or left stick, A to pick, Start closes (B does nothing on the top level). Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
 signal closed
@@ -66,6 +66,7 @@ func _build() -> void:
 	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.theme = UiTheme.build(STYLE)
 	add_child(_panel)
+	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.MENU])
 	var dim := ColorRect.new()
 	dim.color = Color(STYLE.void_color, 0.75)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -102,7 +103,6 @@ func _build() -> void:
 	leave.add_theme_font_size_override("font_size", 19)
 	leave.pressed.connect(close)
 	column.add_child(leave)
-	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.MENU])
 
 
 ## One button per level: its name and progress, and what it covers.

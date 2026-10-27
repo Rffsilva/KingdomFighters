@@ -18,6 +18,8 @@ extends Resource
 ## and width.
 @export var arena_door_x := -380
 @export var dungeon_door_x := 380
+## The Duel Pit's door, between them (PvP practice against an AI rival).
+@export var duel_pit_door_x := 0
 @export var door_width := 120
 ## How far in front of a door, chest or gate the character can use it.
 @export var reach := 70
@@ -127,6 +129,7 @@ func door_spot(x: int) -> Rect2i:
 func spots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = [
 		{"id": &"arena", "name": "Arena", "area": door_spot(arena_door_x)},
+		{"id": &"duel_pit", "name": "Duel Pit", "area": door_spot(duel_pit_door_x)},
 		{"id": &"dungeon", "name": "Dungeon", "area": door_spot(dungeon_door_x)},
 		{"id": &"hall_stairs", "name": "Stairs up", "area": hall_stairs},
 		{"id": &"gatekeeper", "name": "Gatekeeper", "area": gatekeeper.grow(reach / 2)},

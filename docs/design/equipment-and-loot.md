@@ -17,6 +17,9 @@
 ### Weapon damage in menus (built 2026-10-26)
 The Armory, the Gemsmith, the Celestial Jeweler and the Characters screen's weapon pickers show a weapon's base damage (and the base at its gear level), its scaling (an Increase to damage per stat point, before diminishing returns), the Power it gives with the other hand's weapon, and the damage its light, medium and heavy deal this character, before armor. `WeaponReadout` uses the same formula as `CombatSim.hit_damage_milli`, so the numbers match combat; `tests/test_weapon_readout.gd` checks that. Not shown: Skills' damage (spells use their own base) and the Training Room's drop-downs, which show the base only.
 
+### The Character panel (built 2026-10-27)
+The Armory has a **Character** panel (a column on the right, shown by default, toggled by the Character button) that lists the character's numbers: Damage (the Normal chain's three hits, the Unique, Power, poise damage), Vitals (Health, Stamina, Mana and their regeneration), Defense (Armor and the share of a hit it cuts, Barrier, Delayed damage) and Other (movement and action speed, the Stamina cost Reduce, Super gauge gain, armor weight, carry capacity). **Focusing a piece** (the mouse over a tile focuses it, so the pad sees the same) sets the character with that piece on against the character as is, and each row shows the change: **+12** in gold when better, **-3** in red when worse, nothing when equal; armor weight is shown but never colored. `CharacterStats` (`scripts/game/character_stats.gd`) reads every number through the sim's rules and `WeaponReadout`; `GearChest.preview_stats` puts the piece on a copy of the gear and puts it back. `tests/test_character_stats.gd` checks it. Not built: gems in the diff before they are socketed (the Gemsmith), the Skills tab's Skills, and the panel in the Training Room, the Characters screen and the courtyard's Start menu.
+
 ### Weapon types
 > Built 2026-10-14 as part of the [Soft Class System](soft-classes/README.md) (see [weapons.md](soft-classes/weapons.md)). Weapon types replace the old weapon classes.
 
@@ -256,7 +259,7 @@ The user narrowed the family to knives, chakrams, shurikens and kunai; each kind
 | Kunai Throw (LB) | 10 / 2 / 13 | 14 | 95% | 22 / 7 | 900 px/s, 330 px, radius 6; melee 135 | Push 10 |
 | Chain Kunai (RT) | 16 / 2 / 22 | 20 | 135% | 32 / 12 | 800 px/s, 360 px, radius 8; melee 180 | **Pulls the target 40 px in** |
 
-### Wasp Hand Crossbow (Ranged, one-handed): the Crossbows' move set
+### Wasp Hand Crossbow (_removed 2026-10-26_: now the Wasp Buckler, an off hand that only blocks; history below)
 The Ranger preset's off hand and the first Crossbow: it builds the family's move set (`data/weapons/wasp_crossbow/`). A small hand crossbow, fast and linear, **no reload**: a stock swipe up close, then a bolt per shot (bolts don't pierce). Frame data **Proposed** (2026-10-15).
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |

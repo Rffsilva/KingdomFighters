@@ -46,6 +46,10 @@ SKILLS = [
          f=(10, 4, 0), dmg=90, hs=20, poise=0, reach=40, hw=20, push=(6, 4), motion="kris_stab", look="pierce",
          next=dict(suffix="second", name="Crimson Kris Second Stab", f=(8, 4, 20), dmg=130, hs=30,
                    reach=40, hw=20, push=(40, 10), status="bleeding", motion="kris_rite")),
+    dict(id="glacial_gust", name="Glacial Gust", cat="special", type="magic", req=dict(int=12, prec=12),
+         desc="A short, freezing gust off the blade that blows the enemy away and opens distance.",
+         f=(10, 4, 20), dmg=12, hs=22, poise=0, reach=50, hw=30, push=(110, 12),
+         motion="burst", look="ice", shape="frost"),
     # --- Specials, tier III (54) ---
     dict(id="witchfire_knife", name="Witchfire Knife", cat="special", type="magic", req=dict(int=30, prec=24),
          desc="Hurls a dagger wrapped in witchfire that strikes three times and sets the target Burning.",

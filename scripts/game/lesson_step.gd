@@ -62,8 +62,6 @@ enum Goal {
 @export var statuses: Array[StringName] = []
 ## START: you must have this status on (e.g. rooted).
 @export var self_status: StringName
-## HIT, START: the weapon set (0 or 1) in hand; -1 for either.
-@export var weapon_set := -1
 ## REACH: the markers, in arena pixels.
 @export var markers: Array[Vector2i] = []
 ## STAMINA_BELOW: percent of max Stamina. MANA_AT_LEAST: Mana points.

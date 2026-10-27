@@ -168,8 +168,7 @@ func _count(s: LessonStep) -> int:
 		LessonStep.Goal.START:
 			if _started and _matches(roles_of(p.action), s.roles) and _matches(_started_from, s.from_roles):
 				if s.self_status == &"" or (p.status_effect and p.status_effect.id == s.self_status):
-					if s.weapon_set < 0 or p.weapon_set == s.weapon_set:
-						n = 1
+					n = 1
 	for e in sim.events:
 		match e.type:
 			"hit":
@@ -207,8 +206,6 @@ func _hit_counts(s: LessonStep, e: Dictionary) -> bool:
 	if not _matches(_last_from.get(e.action, []), s.from_roles):
 		return false
 	if t.combo_hits < s.min_combo:
-		return false
-	if s.weapon_set >= 0 and p.weapon_set != s.weapon_set:
 		return false
 	# Out of a parry, the parrier stays immune into its counter.
 	if s.after_parry and p.parry_immunity_ticks <= 0:
@@ -282,25 +279,27 @@ func roles_of(a: ActionData) -> Array:
 
 func _build_roles(p: FighterState) -> void:
 	var s := p.stats
-	for w in [s.weapon, s.off_hand, s.weapon_2, s.off_hand_2, CONFIG.default_weapon]:
+	for w in [s.weapon, s.off_hand, CONFIG.default_weapon]:
 		if w == null:
 			continue
 		for pair in [[w.light_attack, &"light"], [w.medium_attack, &"medium"],
 				[w.heavy_attack, &"heavy"]]:
 			_add_role(pair[0], [pair[1]])
+		if w.unique:
+			_add_role(w.unique, [&"heavy"])
 		if w.defense:
 			_add_role(w.defense, [&"block" if w.defense.kind == ActionData.Kind.BLOCK else &"parry"])
 			if w.defense.guard_counter:
 				_add_role(w.defense.guard_counter, [&"guard_counter", &"medium"])
 	_add_role(s.dodge, [&"dodge"])
 	var slots := [&"special_1", &"special_2"]
-	for list in [s.specials, s.specials_2]:
+	for list in [s.specials]:
 		for k in mini(list.size(), FighterStats.SPECIAL_SLOTS):
 			_add_role(list[k], [&"special", slots[k]])
-	for list in [s.supers, s.supers_2]:
+	for list in [s.supers]:
 		for k in mini(list.size(), FighterStats.SUPER_SLOTS):
 			_add_role(list[k], [&"super"])
-	for u in [s.ultimate, s.ultimate_2]:
+	for u in [s.ultimate]:
 		_add_role(u, [&"ultimate"])
 
 

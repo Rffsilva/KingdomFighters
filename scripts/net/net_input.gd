@@ -5,7 +5,7 @@ extends RefCounted
 ## The buttons follow, one bit each.
 
 const BUTTONS := [&"normal", &"unique", &"medium_attack", &"defense", &"defense_held", &"dodge",
-	&"weapon_swap", &"special_1", &"special_2", &"super_move", &"ultimate"]
+	&"special_1", &"special_2", &"super_move", &"ultimate"]
 const DIR_BITS := 4
 ## Bit of defense_held: the only button a prediction keeps.
 const HELD_BIT := DIR_BITS + 4

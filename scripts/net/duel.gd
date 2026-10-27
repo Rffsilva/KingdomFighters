@@ -30,8 +30,7 @@ func _init(match_seed: int, my_side: int, player_ids: Array, presets: Array[Figh
 		starts: Array, arena: SimConfig) -> void:
 	side = my_side
 	ids.assign(player_ids)
-	var start_sets: Array[int] = [0, 0]
-	match_state = OnlineMatch.new(match_seed, presets, ROUNDS, start_sets, arena, starts)
+	match_state = OnlineMatch.new(match_seed, presets, ROUNDS, arena, starts)
 	session = RollbackSession.new(match_state, side)
 
 

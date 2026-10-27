@@ -84,21 +84,13 @@ const SUPER_MODE_NAMES := ["Empty at start", "Full at start", "Infinite"]
 var super_mode := SuperMode.FULL
 ## The player's loadout, chosen in the Character tab or the Presets tab.
 ## Starts as the default preset; applied at every reset. Empty entries mean
-## nothing in that slot (no weapon = Fists; an empty set 2 Skill slot uses set
-## 1's Skill).
+## nothing in that slot (no weapon = Fists).
 var loadout_weapon: WeaponData
 var loadout_off_hand: WeaponData
-## The second weapon set (switched with RT + LT).
-var loadout_weapon_2: WeaponData
-var loadout_off_hand_2: WeaponData
 var loadout_armor: Array[ArmorData] = []
 var loadout_specials: Array[ActionData] = []
 var loadout_supers: Array[ActionData] = []
 var loadout_ultimate: ActionData
-## The Skills of weapon set 2.
-var loadout_specials_2: Array[ActionData] = []
-var loadout_supers_2: Array[ActionData] = []
-var loadout_ultimate_2: ActionData
 ## The 4 combat stats, then the 3 secondary stats, in that order.
 const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Dexterity", "Endurance", "Carry Weight"]
 const STAT_KEYS := [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity", &"endurance",
@@ -192,8 +184,6 @@ func _fit_screen() -> void:
 func apply_loadout(player: FighterStats) -> void:
 	player.weapon = loadout_weapon
 	player.off_hand = loadout_off_hand
-	player.weapon_2 = loadout_weapon_2
-	player.off_hand_2 = loadout_off_hand_2
 	player.helm = loadout_armor[ArmorData.Slot.HELM]
 	player.gloves = loadout_armor[ArmorData.Slot.GLOVES]
 	player.chest = loadout_armor[ArmorData.Slot.CHEST]
@@ -201,9 +191,6 @@ func apply_loadout(player: FighterStats) -> void:
 	player.specials = loadout_specials.duplicate()
 	player.supers = loadout_supers.duplicate()
 	player.ultimate = loadout_ultimate
-	player.specials_2 = loadout_specials_2.duplicate()
-	player.supers_2 = loadout_supers_2.duplicate()
-	player.ultimate_2 = loadout_ultimate_2
 	for k in STAT_KEYS.size():
 		player.set(STAT_KEYS[k], loadout_stats[k])
 	player.level = loadout_level
@@ -218,15 +205,10 @@ func apply_loadout(player: FighterStats) -> void:
 func load_preset(p: FighterStats) -> void:
 	loadout_weapon = p.weapon
 	loadout_off_hand = p.off_hand
-	loadout_weapon_2 = p.weapon_2
-	loadout_off_hand_2 = p.off_hand_2
 	loadout_armor = [p.helm, p.gloves, p.chest, p.pants]
 	loadout_specials = _padded(p.specials, 3)
 	loadout_supers = _padded(p.supers, 2)
 	loadout_ultimate = p.ultimate
-	loadout_specials_2 = _padded(p.specials_2, 3)
-	loadout_supers_2 = _padded(p.supers_2, 2)
-	loadout_ultimate_2 = p.ultimate_2
 	loadout_stats.clear()
 	for key in STAT_KEYS:
 		loadout_stats.append(int(p.get(key)))

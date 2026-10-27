@@ -11,8 +11,8 @@ extends Control
 ## then makes the level's Skill offers (a Special every 3 levels, a Super
 ## every 5, an Ultimate every 10: SkillOffers rolls 3, the player picks 1, or
 ## spends one of the character's rerolls for 3 others), and at level 30 the
-## gear pages pick the weapons, armor (within carry capacity) and each
-## weapon set's Skills.
+## gear pages pick the weapons, armor (within carry capacity) and the
+## Skills.
 ## Gamepad: D-pad or left stick to move, A to pick, B to go back. Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
@@ -588,6 +588,8 @@ func _skill_card(skill: ActionData, info: String) -> Button:
 	var title := _small(words, skill.display_name, 20)
 	title.add_theme_color_override("font_color", STYLE.grace)
 	_small(words, info, 14).add_theme_color_override("font_color", STYLE.grace_pale)
+	if SkillPurposes.id_for(skill) != "":
+		_small(words, "Purpose: " + SkillPurposes.name_for(skill), 14).add_theme_color_override("font_color", STYLE.grace)
 	_small(words, skill.description, 15)
 	var chart := StarChart.new()
 	chart.scores = StarChart.scores_for(skill)
@@ -630,7 +632,7 @@ func _show_leveled() -> void:
 
 
 ## Gear, at the end of creation (and from Edit gear on a level 30 slot):
-## weapons, then armor, then each weapon set's Skills, saved together at the
+## weapons, then armor, then the Skills, saved together at the
 ## end. Each starts from the picked ones, or the closest archetype preset's
 ## (weapons and armor have no stat requirements).
 func _open_gear(slot: int) -> void:
@@ -654,18 +656,18 @@ func _open_gear(slot: int) -> void:
 ## the 4 hands), and the size of a picker row's icon.
 const PICKER_ARMOR_SLOT := 4
 const PICKER_ICON := 48
-const HAND_NAMES := ["Set 1 main hand", "Set 1 off hand", "Set 2 main hand", "Set 2 off hand"]
+const HAND_NAMES := ["Main hand", "Off hand"]
 const SLOT_NAMES := ["Helm", "Gloves", "Chest", "Pants"]
-const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Special 3", "Super 1", "Super 2", "Ultimate"]
+const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Super", "Ultimate"]
 
 
-## The weapons a hand can hold: any but a shield in a main hand, a
-## one-handed weapon or a shield in an off hand (weapons have no stat
-## requirements since 2026-10-24); null is empty.
+## The weapons a hand can hold: any but an off hand item in the main hand,
+## only a Shield, Seal, Catalyst or Buckler in the off hand (weapons have no
+## stat requirements since 2026-10-24); null is empty.
 static func hand_choices(hand: int) -> Array:
 	var out: Array = [null]
 	for w in CATALOG.weapons:
-		if (hand % 2 == 0 and not w.is_shield) or (hand % 2 == 1 and not w.two_handed):
+		if w.is_off_hand() == (hand == 1):
 			out.append(w)
 	return out
 
@@ -680,14 +682,13 @@ static func armor_choices(slot: int) -> Array:
 	return out
 
 
-## The Skills slot `index` (CharacterSheet.SET_KINDS) of weapon set `set`
-## can hold: learned ones of its kind the set's weapons can use, whose
-## requirements are met (others stay locked), not already
-## in another slot of that set; null is empty.
-func skill_choices(set: int, index: int, p: FighterStats) -> Array:
+## The Skills slot `index` (CharacterSheet.SET_KINDS) can hold: learned ones
+## of its kind the weapons can use, whose requirements are met (others stay
+## locked), not already in another slot; null is empty.
+func skill_choices(index: int, p: FighterStats) -> Array:
 	var out: Array = [null]
-	var hands := CharacterSheet.hands(p, set)
-	var taken := _draft.set_skills.slice(set * CharacterSheet.SET_SIZE, (set + 1) * CharacterSheet.SET_SIZE)
+	var hands := CharacterSheet.hands(p)
+	var taken := _draft.set_skills.duplicate()
 	taken.remove_at(index)
 	for a in _draft.learned(CharacterSheet.SET_KINDS[index]):
 		if a not in taken and CharacterSheet.usable(a, hands, p):
@@ -700,24 +701,24 @@ func skill_choices(set: int, index: int, p: FighterStats) -> Array:
 func _damage_brief(hand: int, w: WeaponData, s: FighterStats) -> String:
 	if w == null:
 		return ""
-	var partner: WeaponData = _draft.weapons[hand ^ 1]
-	if hand % 2 == 1 and _draft.weapons[hand - 1] != null and _draft.weapons[hand - 1].two_handed:
-		partner = null
-	return " - base %d, Light %d / Medium %d / Heavy %d" % [w.damage,
-		WeaponReadout.attack_damage(w, w.light_attack, s, rules, partner),
-		WeaponReadout.attack_damage(w, w.medium_attack, s, rules, partner),
-		WeaponReadout.attack_damage(w, w.heavy_attack, s, rules, partner)]
+	if w.is_off_hand():
+		return " - %s" % WeaponReadout.off_hand_text(w, s, rules)
+	return " - base %d, Combo %d / %d / %d, Unique %d" % [w.damage,
+		WeaponReadout.attack_damage(w, w.light_attack, s, rules),
+		WeaponReadout.attack_damage(w, w.medium_attack, s, rules),
+		WeaponReadout.attack_damage(w, w.heavy_attack, s, rules),
+		WeaponReadout.attack_damage(w, w.unique_action(), s, rules)]
 
 
 func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 	_start_page(Page.WEAPONS, "%s: weapons" % _draft.name)
 	var s := _draft.fighter_stats()
-	_text("Choose the weapons of both weapon sets (RT + LT switches in a fight). Every weapon can be picked. Next: armor, then each set's Skills.")
+	_text("Choose your main hand weapon and your off hand: a Shield, Seal, Catalyst or Buckler, which gives the block (without one, B parries). Two-handed weapons take both hands. Next: armor, then Skills.")
 	var grid := _picker_grid()
 	var focus: Button = null
 	for hand in HAND_NAMES.size():
-		var main: WeaponData = _draft.weapons[hand - hand % 2]
-		var blocked := hand % 2 == 1 and main != null and main.two_handed
+		var main: WeaponData = _draft.weapons[0]
+		var blocked := hand == 1 and main != null and main.two_handed
 		var w: WeaponData = _draft.weapons[hand]
 		var buttons := _picker_row(grid, HAND_NAMES[hand],
 			"(two-handed main hand)" if blocked else _weapon_text(w) + _damage_brief(hand, w, s), func(step): _cycle_weapon(hand, step), blocked,
@@ -783,29 +784,23 @@ func _show_skills(focus_slot := 0, focus_next := true) -> void:
 		_auto_skills = false
 	_draft.skills_chosen = true
 	var p := _draft.to_preset(CATALOG.presets, BASE)
-	# Drop picks the set's weapons can no longer use.
+	# Drop picks the weapons can no longer use.
 	for i in _draft.set_skills.size():
 		var a: ActionData = _draft.set_skills[i]
-		var set := i / CharacterSheet.SET_SIZE
-		if a and not CharacterSheet.usable(a, CharacterSheet.hands(p, set), p):
+		if a and not CharacterSheet.usable(a, CharacterSheet.hands(p), p):
 			_draft.set_skills[i] = null
-	_text("Choose the Skills each weapon set equips, from the ones you learned that its weapons can use and whose requirements you meet (others stay locked). A Skill can be in both sets. An empty set 2 slot uses set 1's Skill.")
+	_text("Choose the Skills you equip, from the ones you learned that your weapons can use and whose requirements you meet (others stay locked).")
 	var focus: Button = null
-	for set in 2:
-		if set == 1 and p.main_hand(1) == null and p.off_hand_of(1) == null:
-			_text("Set 2 has no weapons: it uses set 1's Skills.")
-			continue
-		_text(VersusSelectScript.weapon_set_name(p, set)).add_theme_color_override("font_color", STYLE.grace)
-		var grid := _picker_grid()
-		for i in CharacterSheet.SET_SIZE:
-			var index := set * CharacterSheet.SET_SIZE + i
-			var a: ActionData = _draft.set_skills[index]
-			var value := "Empty" if a == null else "%s  (%s)" % [a.display_name,
-				ActionData.skill_class_name(a.required_class)]
-			var buttons := _picker_row(grid, SKILL_SLOT_NAMES[i], value, func(step): _cycle_skill(set, i, step),
-				skill_choices(set, i, p).size() <= 1 and a == null, _skill_icon(a))
-			if index == focus_slot:
-				focus = buttons[1] if focus_next else buttons[0]
+	_text(VersusSelectScript.loadout_name(p)).add_theme_color_override("font_color", STYLE.grace)
+	var grid := _picker_grid()
+	for i in CharacterSheet.SET_SIZE:
+		var a: ActionData = _draft.set_skills[i]
+		var value := "Empty" if a == null else "%s  (%s)" % [a.display_name,
+			ActionData.skill_class_name(a.required_class)]
+		var buttons := _picker_row(grid, SKILL_SLOT_NAMES[i], value, func(step): _cycle_skill(i, step),
+			skill_choices(i, p).size() <= 1 and a == null, _skill_icon(a))
+		if i == focus_slot:
+			focus = buttons[1] if focus_next else buttons[0]
 	var save := _button(_body, "Save", _confirm_gear)
 	_button(_body, "Back to armor", _show_armor)
 	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
@@ -813,12 +808,11 @@ func _show_skills(focus_slot := 0, focus_next := true) -> void:
 	_show_side(p)
 
 
-func _cycle_skill(set: int, i: int, step: int) -> void:
-	var choices := skill_choices(set, i, _draft.to_preset(CATALOG.presets, BASE))
-	var index := set * CharacterSheet.SET_SIZE + i
-	var at := maxi(choices.find(_draft.set_skills[index]), 0)
-	_draft.set_skills[index] = choices[posmod(at + step, choices.size())]
-	_show_skills(index, step > 0)
+func _cycle_skill(i: int, step: int) -> void:
+	var choices := skill_choices(i, _draft.to_preset(CATALOG.presets, BASE))
+	var at := maxi(choices.find(_draft.set_skills[i]), 0)
+	_draft.set_skills[i] = choices[posmod(at + step, choices.size())]
+	_show_skills(i, step > 0)
 
 
 func _confirm_gear() -> void:
@@ -866,20 +860,14 @@ static func _milli_text(milli: int) -> String:
 	return "%d.%d" % [milli / 1000, milli % 1000 / 100]
 
 
-## What each weapon set equips.
+## What the character equips.
 static func _loadout_text(p: FighterStats) -> String:
-	var lines := PackedStringArray()
-	for set in 2:
-		var specials: Array[ActionData] = p.specials if set == 0 else p.specials_2
-		var supers: Array[ActionData] = p.supers if set == 0 else p.supers_2
-		var ultimate: ActionData = p.ultimate if set == 0 else p.ultimate_2
-		var names := PackedStringArray()
-		for a in specials + supers + [ultimate]:
-			if a:
-				names.append(a.display_name)
-		lines.append("%s equips: %s" % [VersusSelectScript.weapon_set_name(p, set),
-			", ".join(names) if not names.is_empty() else "no Skills"])
-	return "\n".join(lines)
+	var names := PackedStringArray()
+	for a in p.specials_of() + p.supers_of() + [p.ultimate_of()]:
+		if a:
+			names.append(a.display_name)
+	return "%s equips: %s" % [VersusSelectScript.loadout_name(p),
+		", ".join(names) if not names.is_empty() else "no Skills"]
 
 
 func _show_done() -> void:

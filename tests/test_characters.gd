@@ -242,9 +242,8 @@ func _test_to_preset() -> void:
 		if a:
 			_check(a.required_class == ActionData.WeaponClass.NONE or p.weapon.has_type(a.required_class)
 				or (p.off_hand and p.off_hand.has_type(a.required_class)), "%s usable in set 1" % a.display_name)
-	_check(p.specials.size() == 3 and p.supers.size() == 2, "3 Special and 2 Super slots")
+	_check(p.specials.size() == 2 and p.supers.size() == 1, "2 Special and 1 Super slots")
 	_check(p.specials[0] == thorn, "first learned usable Special in slot 1")
-	_check(pillar not in p.specials and pillar not in p.specials_2, "Holy Pillar left out: no Holy weapon")
 	# A Precision character dresses like the Ranger.
 	var f := CharacterSheet.new()
 	f.stats = [0, 0, 30, 0, 0, 0, 0]
@@ -271,19 +270,21 @@ func _test_weapons_and_code() -> void:
 		weapons_by_name[w.display_name] = w
 	var two_handed: WeaponData = null
 	var one_handed: WeaponData = null
+	var off_item: WeaponData = null
 	for w in CATALOG.weapons:
 		if w.two_handed and two_handed == null:
 			two_handed = w
-		if not w.two_handed and not w.is_shield and one_handed == null:
+		if not w.two_handed and not w.is_off_hand() and one_handed == null:
 			one_handed = w
+		if w.is_off_hand() and off_item == null:
+			off_item = w
 	# Picked weapons replace the borrowed ones; an off hand next to a
 	# two-handed weapon is dropped.
-	c.weapons = [one_handed, one_handed, two_handed, one_handed]
+	c.weapons = [one_handed, off_item]
 	c.weapons_chosen = true
 	c.grant_free_skills()
 	var p := c.to_preset(CATALOG.presets, PLAYER)
-	_check(p.weapon == one_handed and p.off_hand == one_handed, "picked set 1 weapons")
-	_check(p.weapon_2 == two_handed and p.off_hand_2 == null, "two-handed set 2 drops its off hand")
+	_check(p.weapon == one_handed and p.off_hand == off_item, "picked weapons")
 	_check(p.chest == c.closest_preset(CATALOG.presets).chest, "armor still from the closest archetype")
 	# The code carries everything the fight needs, and builds the same fighter.
 	var code := c.to_code()
@@ -292,8 +293,8 @@ func _test_weapons_and_code() -> void:
 	_check(back != null and back.specials == c.specials and back.supers == c.supers, "code: Skills")
 	_check(back != null and back.weapons == c.weapons and back.weapons_chosen, "code: weapons")
 	var q := back.to_preset(CATALOG.presets, PLAYER)
-	for key in [&"weapon", &"off_hand", &"weapon_2", &"off_hand_2", &"chest", &"specials", &"supers", &"ultimate",
-			&"specials_2", &"supers_2", &"strength", &"intelligence", &"precision", &"level"]:
+	for key in [&"weapon", &"off_hand", &"chest", &"specials", &"supers", &"ultimate",
+			&"strength", &"intelligence", &"precision", &"level"]:
 		_check(p.get(key) == q.get(key), "both players build the same %s" % key)
 	# Bad or out-of-bounds codes are refused or clamped.
 	_check(CharacterSheet.from_code("not json", r) == null, "garbage refused")
@@ -330,19 +331,22 @@ func _test_gear() -> void:
 	# needs a Holy weapon: left out.
 	c.set_skills[0] = fireball
 	c.set_skills[1] = pillar
-	c.set_skills[CharacterSheet.SET_SIZE] = slam
-	c.set_skills[CharacterSheet.SET_SIZE + 1] = fireball
 	c.skills_chosen = true
 	var p := c.to_preset(CATALOG.presets, PLAYER)
 	_check(p.helm == helm and p.chest == chest and p.gloves == null and p.pants == null, "picked armor worn")
-	_check(p.specials == [fireball, null, null], "set 1: Fireball, Holy Pillar left out (%s)" % [p.specials])
-	_check(p.specials_2[0] == slam and (p.specials_2[1] == fireball) == CharacterSheet.usable(fireball, [hammer]),
-		"set 2: its picks, where its weapons can use them")
-	_check(p.supers == [null, null] and p.ultimate == null, "empty slots stay empty")
+	_check(p.specials == [fireball, null], "Fireball, Holy Pillar left out (%s)" % [p.specials])
+	_check(p.supers == [null] and p.ultimate == null, "empty slots stay empty")
+	# A character saved with 3 Specials, 2 Supers and an Ultimate keeps its first 2, the first Super and the Ultimate.
+	var barrage: ActionData = load("res://data/supers/arcane_barrage.tres")
+	var old_save := c.to_dict()
+	old_save["set_skills"] = [fireball.resource_path, slam.resource_path, pillar.resource_path,
+		barrage.resource_path, "", ""]
+	var migrated := CharacterSheet.from_dict(old_save)
+	_check(migrated.set_skills.size() == 4 and migrated.set_skills[0] == fireball and migrated.set_skills[1] == slam
+		and migrated.set_skills[2] == barrage and migrated.set_skills[3] == null, "an old 6 slot save moves to 4 slots")
 	# Weapons have no stat requirements.
 	var weak := CharacterSheet.from_dict(c.to_dict())
 	weak.stats = [0, 40, 20, 0, 0, 0, 0]
-	_check(weak.to_preset(CATALOG.presets, PLAYER).weapon_2 == hammer, "the War Hammer at Str 0")
 	# A Skill learned before its requirements are met stays locked until they are.
 	var early := CharacterSheet.from_dict(c.to_dict())
 	early.stats[3] = fireball.requires_spirit - 1
@@ -357,7 +361,7 @@ func _test_gear() -> void:
 	_check(back.armor == c.armor and back.armor_chosen, "code: armor")
 	_check(back.set_skills == c.set_skills and back.skills_chosen, "code: each set's Skills")
 	var q := back.to_preset(CATALOG.presets, PLAYER)
-	for key in [&"helm", &"chest", &"specials", &"specials_2", &"weapon_2"]:
+	for key in [&"helm", &"chest", &"specials"]:
 		_check(p.get(key) == q.get(key), "both players build the same %s" % key)
 	# Weapon requirements: every weapon but Fists and the dummy has one.
 	for w in CATALOG.weapons:
@@ -407,7 +411,7 @@ func _test_archetypes() -> void:
 		var GearChest := load("res://scripts/game/gear_chest.gd")
 		for hand in GearChest.HANDS:
 			var options: Array = GearChest.choices(hand, c)
-			_check(options.size() == 1 + a.weapons.filter(func(w): return w != null).size(),
+			_check(options.size() == 1 + a.weapons.filter(func(w): return w != null and w.is_off_hand() == (hand == 1)).size(),
 				"%s: only its own weapons in the chest" % a.display_name)
 		for slot in 4:
 			_check(GearChest.choices(GearChest.HANDS + slot, c) == [null, a.armor[slot]],
@@ -420,7 +424,7 @@ func _test_archetypes() -> void:
 	_check(names.size() == 10, "10 different archetypes")
 	# A character made before archetypes still gets every piece.
 	var old := CharacterSheet.from_dict({"name": "Old", "level": 1})
-	_check(not old.owns_gear() and Screen.CATALOG.weapons.size() + 1 == load("res://scripts/game/gear_chest.gd").choices(0, old).size(),
+	_check(not old.owns_gear() and Screen.CATALOG.weapons.filter(func(w): return not w.is_off_hand()).size() + 1 == load("res://scripts/game/gear_chest.gd").choices(0, old).size(),
 		"a character made before archetypes keeps the whole chest")
 
 
@@ -466,8 +470,8 @@ func _test_online(c: CharacterSheet) -> void:
 	online._on_message("ctl", "C|" + c.to_code())
 	online._on_message("ctl", "P|-1|1|1")
 	var theirs: FighterStats = online.fighter_for(1)
-	_check(theirs.display_name == "Wren" and theirs.weapon_2 == c.weapons[2], "the opponent plays the character sent")
-	_check(online.ready_flags[1] and online.start_sets[1] == 1, "its pick, ready and weapon set")
+	_check(theirs.display_name == "Wren", "the opponent plays the character sent")
+	_check(online.ready_flags[1], "its pick and ready")
 	_check(online._wire_pick(1) == -1, "a character is sent as -1")
 	# Back to a preset.
 	online._on_message("ctl", "P|2|0|0")
@@ -724,8 +728,8 @@ func _test_screen() -> void:
 	screen._show_skills()
 	_check(screen._page == Screen.Page.SKILLS, "then the Skills page")
 	var slot_1: ActionData = screen._draft.set_skills[0]
-	var options: Array = screen.skill_choices(0, 0, screen._draft.to_preset(CATALOG.presets, PLAYER))
-	screen._cycle_skill(0, 0, 1)
+	var options: Array = screen.skill_choices(0, screen._draft.to_preset(CATALOG.presets, PLAYER))
+	screen._cycle_skill(0, 1)
 	_check(options.size() < 2 or screen._draft.set_skills[0] != slot_1, "a Special slot changes")
 	for a in options:
 		_check(a == null or a in screen._draft.specials, "only learned Specials to pick")

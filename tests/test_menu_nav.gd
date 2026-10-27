@@ -240,6 +240,23 @@ func _test_screens() -> void:
 	await process_frame
 	await process_frame
 	_walks("the Gatekeeper", gate._start, gate._start)
+	var b_press := InputEventJoypadButton.new()
+	b_press.button_index = JOY_BUTTON_B
+	b_press.pressed = true
+	gate._input(b_press)
+	_check(gate.visible, "B does not close the Gatekeeper")
+	var start_press := InputEventJoypadButton.new()
+	start_press.button_index = JOY_BUTTON_START
+	start_press.pressed = true
+	gate._input(start_press)
+	_check(not gate.visible, "Start closes the Gatekeeper")
+	var helper := Helper.new()
+	root.add_child(helper)
+	helper.open()
+	helper._input(b_press)
+	_check(helper.is_open(), "B does not close the Helper")
+	helper._input(start_press)
+	_check(not helper.is_open(), "Start closes the Helper")
 	await _test_main_menu()
 	_finish()
 

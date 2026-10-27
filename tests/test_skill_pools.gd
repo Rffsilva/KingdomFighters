@@ -128,8 +128,6 @@ func _sim(skill: ActionData, gap: int) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = WEAPONS.get(int(skill.required_class), WEAPONS[1])
 	player.off_hand = null
-	player.weapon_2 = null
-	player.off_hand_2 = null
 	player.strength = skill.requires_strength
 	player.intelligence = skill.requires_intelligence
 	player.precision = skill.requires_precision

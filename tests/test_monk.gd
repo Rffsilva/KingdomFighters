@@ -41,7 +41,6 @@ func _init() -> void:
 		test_monk_sets_use_only_their_skills_types,
 		test_monk_weapon_stats,
 		test_monk_weapons_full_gatling_is_a_true_combo,
-		test_dawnfist_wraps_off_hand_combos,
 		test_monk_weapon_waves_fly_their_range,
 		test_windreaper_heavy_leaps_forward,
 		test_ascending_dragon_is_an_invulnerable_ranged_uppercut,
@@ -94,7 +93,6 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.special_2 = button == "b"
 	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
-	input.weapon_swap = button == "swap"
 	return input
 
 
@@ -127,8 +125,6 @@ func _sim(main: WeaponData, off: WeaponData, gap: int, skill: ActionData = null,
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
 	player.off_hand = off
-	player.weapon_2 = null
-	player.off_hand_2 = null
 	if skill:
 		var only: Array[ActionData] = [skill]
 		if skill.is_special:
@@ -191,18 +187,15 @@ func test_monk_preset_is_a_level_30_monk() -> void:
 	for stat in ["strength", "intelligence", "precision", "spirit", "dexterity", "endurance", "carry_weight"]:
 		_check(int(MONK.get(stat)) % 3 == 0, "%s in steps of 3" % stat)
 	_check(MONK.weapon == SCYTHE and SCYTHE.two_handed and MONK.off_hand == null, "set 1: the Windreaper")
-	_check(MONK.weapon_2 == WRAPS and MONK.off_hand_2 == WRAPS, "set 2: a Dawnfist Wraps in each hand")
 	_check(MONK.learned_specials.size() == 10 and MONK.learned_supers.size() == 6
 		and MONK.learned_ultimates.size() == 3, "10 Specials, 6 Supers and 3 Ultimates learned")
 	var learned := MONK.learned_specials + MONK.learned_supers + MONK.learned_ultimates
-	for set in 2:
-		for a in MONK.specials_of(set) + MONK.supers_of(set) + [MONK.ultimate_of(set)]:
+	for set in 1:
+		for a in MONK.specials_of() + MONK.supers_of() + [MONK.ultimate_of()]:
 			_check(learned.has(a), "%s is learned" % a.display_name)
 	for a in learned:
 		_check(a.requirements_met(MONK) and not a.requirements().is_empty(),
 			"the Monk meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
-	_check(MONK.specials_2[0] == LIGHTNING_DASH and MONK.ultimate_2 == THUNDER_GOD,
-		"the Monk's built Skills: Lightning Dash and Thunder God")
 	_check(MONK.armor().size() == 4, "a full Pilgrim set")
 	_check(MONK.equip_weight() <= rules.carry_capacity(MONK), "carries its gear (%d / %d)"
 		% [MONK.equip_weight(), rules.carry_capacity(MONK)])
@@ -212,16 +205,13 @@ func test_monk_sets_use_only_their_skills_types() -> void:
 	var allowed := [ActionData.WeaponClass.NONE, ActionData.WeaponClass.RANGED, ActionData.WeaponClass.HOLY]
 	var sim := _sim(MONK.weapon, MONK.off_hand, 400)
 	var f := sim.fighters[0]
-	f.stats.weapon_2 = MONK.weapon_2
-	f.stats.off_hand_2 = MONK.off_hand_2
 	var all := {}
-	for set in 2:
-		f.weapon_set = set
-		for a in MONK.specials_of(set) + MONK.supers_of(set) + [MONK.ultimate_of(set)]:
+	for set in 1:
+		for a in MONK.specials_of() + MONK.supers_of() + [MONK.ultimate_of()]:
 			all[a] = true
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
 			_check(a.required_class in allowed, "%s is Ranged, Holy or Neutral" % a.display_name)
-	_check(all.size() == 8, "8 different Skills")
+	_check(all.size() == 4, "4 different Skills")
 	for a in MONK.learned_specials + MONK.learned_supers + MONK.learned_ultimates:
 		_check(a.required_class in allowed, "learned %s is Ranged, Holy or Neutral" % a.display_name)
 
@@ -296,16 +286,6 @@ func test_monk_weapons_full_gatling_is_a_true_combo() -> void:
 ## Dual wielded, the off hand gives the medium: the Dawnfist Wraps' Spirit
 ## Hook combos inside every one-handed main hand's gatling, and the Round
 ## Shield's bash inside the Dawnfist Wraps'.
-func test_dawnfist_wraps_off_hand_combos() -> void:
-	var hook := WRAPS.medium_attack
-	for main in CATALOG.weapons:
-		if main.two_handed or main.is_shield:
-			continue
-		_check(main.light_attack.hitstun >= hook.startup + 2 and hook.hitstun >= main.heavy_attack.startup + 2,
-			"%s + Dawnfist Wraps (off hand) combos" % main.display_name)
-	var bash := SHIELD.medium_attack
-	_check(WRAPS.light_attack.hitstun >= bash.startup + 2 and bash.hitstun >= WRAPS.heavy_attack.startup + 2,
-		"Dawnfist Wraps + Round Shield combos")
 
 
 func test_monk_weapon_waves_fly_their_range() -> void:

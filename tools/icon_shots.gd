@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<gear level>, smith_upgrade]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_diff|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<gear level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab;
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -143,15 +143,15 @@ func _initialize() -> void:
 		if a.id == id:
 			c.start_as(a)
 	var preset: FighterStats = load("res://data/presets/%s.tres" % id)
-	for a in [preset.specials, preset.specials_2]:
+	for a in [preset.specials]:
 		for skill in a:
 			if skill and skill not in c.learned(CharacterSheet.Kind.SPECIAL):
 				c.learned(CharacterSheet.Kind.SPECIAL).append(skill)
-	for a in [preset.supers, preset.supers_2]:
+	for a in [preset.supers]:
 		for skill in a:
 			if skill and skill not in c.learned(CharacterSheet.Kind.SUPER):
 				c.learned(CharacterSheet.Kind.SUPER).append(skill)
-	for skill in [preset.ultimate, preset.ultimate_2]:
+	for skill in [preset.ultimate]:
 		if skill and skill not in c.learned(CharacterSheet.Kind.ULTIMATE):
 			c.learned(CharacterSheet.Kind.ULTIMATE).append(skill)
 	c.pick_skills_from(preset)
@@ -384,6 +384,12 @@ func _process(_delta: float) -> bool:
 			_chest.show_tab(GearChest.Tab.SKILLS, 1)
 		if _mode == "chest_armor":
 			_chest.show_tab(GearChest.Tab.EQUIPMENT, GearChest.HANDS + ArmorData.Slot.CHEST)
+		if _mode == "chest_diff":
+			# The Character panel's before / after for the first other weapon that can be worn.
+			for item in GearChest.choices(0, _chest.sheet, _chest._armory_copies()):
+				if item != null and item != _chest.sheet.weapons[0] and _chest.meets(item):
+					_chest._show_stats(0, item)
+					break
 	if _frames == (60 if _mode == "hud" or _mode == "status" else 36 if _mode == "dropdown" else 30):
 		get_root().get_texture().get_image().save_png(_out)
 		quit(0)

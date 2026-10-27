@@ -191,7 +191,7 @@ func build() -> void:
 	view.center_on(sim.fighters[me].pos)
 	touch.sim = sim
 	view.clear_popups()
-	_say("%s, level %d. Reach the chest room." % [run.theme.name, run.level])
+	_say("%s, floor %d. Reach the chest room." % [run.theme.name, maxi(run.floor_number(), 1)])
 
 
 func _exit_tree() -> void:
@@ -300,6 +300,8 @@ func _finish(result: String) -> void:
 		_say("The party's games went out of step. Leave the dungeon and try again.")
 	elif result == "cleared":
 		banked = sim.gold
+		if not server_pays and run.record_clear(character):
+			roster.save()
 		if banked > 0 and not server_pays:
 			account.gold += banked
 			AccountStore.save(account, account_path)
@@ -508,7 +510,7 @@ func _draw_overlay() -> void:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
 	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE)
-	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Level %d" % [run.theme.name, run.level],
+	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.75))

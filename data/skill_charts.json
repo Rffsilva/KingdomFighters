@@ -175,6 +175,17 @@
   "rng": 0,
   "util": 7
  },
+ "res://data/specials/battering_shove.tres": {
+  "area": 5,
+  "cast": 6,
+  "cc": 0,
+  "disp": 9,
+  "dmg": 2,
+  "hs": 3,
+  "poise": 3,
+  "rng": 1,
+  "util": 0
+ },
  "res://data/specials/battle_cry.tres": {
   "area": 7,
   "cast": 6,
@@ -1010,6 +1021,17 @@
   "poise": 3,
   "rng": 5,
   "util": 4
+ },
+ "res://data/specials/glacial_gust.tres": {
+  "area": 5,
+  "cast": 6,
+  "cc": 0,
+  "disp": 9,
+  "dmg": 3,
+  "hs": 3,
+  "poise": 0,
+  "rng": 1,
+  "util": 0
  },
  "res://data/specials/glyph_bolt.tres": {
   "area": 1,
@@ -2012,6 +2034,17 @@
   "rng": 0,
   "util": 0
  },
+ "res://data/specials/repulsor_pulse.tres": {
+  "area": 5,
+  "cast": 5,
+  "cc": 0,
+  "disp": 9,
+  "dmg": 3,
+  "hs": 3,
+  "poise": 0,
+  "rng": 1,
+  "util": 0
+ },
  "res://data/specials/retiarius_net.tres": {
   "area": 5,
   "cast": 6,
@@ -2340,6 +2373,17 @@
   "hs": 6,
   "poise": 3,
   "rng": 5,
+  "util": 0
+ },
+ "res://data/specials/smiting_shove.tres": {
+  "area": 5,
+  "cast": 6,
+  "cc": 0,
+  "disp": 9,
+  "dmg": 2,
+  "hs": 3,
+  "poise": 3,
+  "rng": 1,
   "util": 0
  },
  "res://data/specials/snap_shot.tres": {

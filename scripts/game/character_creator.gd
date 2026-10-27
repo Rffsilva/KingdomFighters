@@ -670,7 +670,7 @@ func _fighter(with_look: Appearance, geared: bool, weapons: bool, turned := faci
 	stats.appearance = with_look
 	var keys := [] if geared else ["helm", "gloves", "chest", "pants"]
 	if not (geared and weapons):
-		keys += ["weapon", "off_hand", "weapon_2", "off_hand_2"]
+		keys += ["weapon", "off_hand"]
 	for key in keys:
 		stats.set(key, null)
 	var f := FighterState.new(stats, rules)

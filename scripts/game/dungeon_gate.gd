@@ -30,7 +30,12 @@ const RANK_ONE := {&"grunt": "a Grunt", &"champion": "a Champion", &"elite": "an
 ## monsters' level (suggested: the party's average; the players can change
 ## it) and the party shown.
 var theme_index := 0
-var level := 1
+## The DungeonLevel number of the floor picked (floor 1 plays the theme's level 2, see
+## DungeonTheme.floor_levels).
+var level := 2
+## The character whose unlocks the menu shows (a dungeon opens when the one before it has its
+## boss cleared, a floor when the floor before it is); null: everything is open.
+var sheet: CharacterSheet
 var monster_level := 1
 var mode := ChestConfig.Difficulty.EASY
 var level_changed := false
@@ -111,7 +116,7 @@ func _ready() -> void:
 	_theme_box = VBoxContainer.new()
 	_theme_box.add_theme_constant_override("separation", 6)
 	left.add_child(_theme_box)
-	left.add_child(_heading("Level"))
+	left.add_child(_heading("Floor"))
 	_level_box = VBoxContainer.new()
 	_level_box.add_theme_constant_override("separation", 6)
 	left.add_child(_level_box)
@@ -181,7 +186,7 @@ func _ready() -> void:
 	_start.pressed.connect(_on_start)
 	buttons.add_child(_start)
 	var back := Button.new()
-	back.text = "Step back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
+	back.text = "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
 	back.custom_minimum_size = Vector2(260, 48)
 	back.pressed.connect(close)
 	buttons.add_child(back)
@@ -192,8 +197,8 @@ func _ready() -> void:
 		b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width", ICON_SIZE)
 		_theme_buttons.append(b)
-	for l in 4:
-		_level_buttons.append(_choice(_level_box, "", func(): pick_level(l + 1)))
+	for f in 3:
+		_level_buttons.append(_choice(_level_box, "", func(): pick_floor(f + 1)))
 
 
 func _heading(text: String) -> Label:
@@ -245,7 +250,11 @@ func close() -> void:
 
 
 func pick_theme(index: int) -> void:
+	if not DungeonRun.dungeon_open(sheet, index):
+		return
 	theme_index = index
+	if not DungeonRun.floor_open(sheet, index, floor_number()):
+		level = theme_picked().level_of_floor(1)
 	_refresh(false)
 
 
@@ -262,9 +271,21 @@ func pick_daily(on: bool) -> void:
 	_refresh(false)
 
 
-func pick_level(number: int) -> void:
-	level = number
-	_refresh(false)
+## Picks floor `number` of the dungeon; one that is not open yet is refused.
+func pick_floor(number: int) -> void:
+	if DungeonRun.floor_open(sheet, theme_index, number):
+		level = theme_picked().level_of_floor(number)
+		_refresh(false)
+
+
+## The floor picked (1 to 3).
+func floor_number() -> int:
+	return maxi(theme_picked().floor_of_level(level), 1)
+
+
+## "Recommended level 1 to 10", from the dungeon's data.
+static func recommended_text(t: DungeonTheme) -> String:
+	return "Recommended level %d to %d" % [t.recommended_levels.x, t.recommended_levels.y]
 
 
 ## Sets the monsters' level; 0 goes back to the suggestion (the party's
@@ -313,7 +334,7 @@ func party_fits() -> bool:
 
 
 func _on_start() -> void:
-	if not can_start or not party_fits():
+	if not can_start or not party_fits() or not DungeonRun.floor_open(sheet, theme_index, floor_number()):
 		return
 	var members: Array[Dictionary] = []
 	for m in party:
@@ -404,18 +425,30 @@ func _fill_ranks(lvl: DungeonLevel) -> void:
 func _refresh(focus := true) -> void:
 	var dungeon := theme_picked()
 	_title.text = "The Gatekeeper"
+	if not DungeonRun.floor_open(sheet, theme_index, floor_number()):
+		theme_index = 0
+		level = DungeonRun.THEMES[0].level_of_floor(1)
+		dungeon = theme_picked()
 	for t in _theme_buttons.size():
+		var open := DungeonRun.dungeon_open(sheet, t)
+		var other := DungeonRun.THEMES[t]
 		_theme_buttons[t].button_pressed = t == theme_index
+		_theme_buttons[t].disabled = not open
+		_theme_buttons[t].text = "%s   (%s)   Lv %d-%d" % [other.name, _race_name(other), other.recommended_levels.x,
+			other.recommended_levels.y] if open else "%s   (locked: beat %s's boss)" % [other.name, DungeonRun.THEMES[t - 1].name]
 	_daily_button.button_pressed = daily
 	_daily_button.text = "Today's seed: %d" % DungeonRun.todays_seed() if daily else "Today's seed"
 	for m in _mode_buttons.size():
 		_mode_buttons[m].button_pressed = m == mode
-	for l in _level_buttons.size():
-		var lvl := dungeon.level_data(l + 1)
-		_level_buttons[l].text = "Level %d   %s" % [l + 1, lvl.name if lvl else ""]
-		_level_buttons[l].button_pressed = l + 1 == level
+	for f in _level_buttons.size():
+		var floor_data := dungeon.level_data(dungeon.level_of_floor(f + 1))
+		var open := DungeonRun.floor_open(sheet, theme_index, f + 1)
+		_level_buttons[f].text = "Floor %d   %s%s" % [f + 1, floor_data.name if floor_data else "",
+			"" if open else "   (locked)"]
+		_level_buttons[f].disabled = not open
+		_level_buttons[f].button_pressed = f + 1 == floor_number()
 	var said := dungeon.gatekeeper_line(level)
-	_detail.text = ("\"%s\"\n" % said if said != "" else "") + describe(dungeon, level)
+	_detail.text = "%s.\n" % recommended_text(dungeon) + ("\"%s\"\n" % said if said != "" else "") + describe(dungeon, level)
 	_fill_ranks(dungeon.level_data(level))
 	_monster_label.text = "Level %d%s" % [monster_level,
 		"" if level_changed else "  (the party's)"]

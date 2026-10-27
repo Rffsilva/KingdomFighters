@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/windreaper/leaping_reap_gust.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"windreaper_unique"
+display_name = "Reaping Gale"
+kind = 0
+startup = 22
+active = 10
+recovery = 26
+stamina_cost = 24
+damage_percent = 68
+hitstun = 32
+blockstun = 15
+poise = 2
+hitstop = 12
+reach = 130
+half_width = 22
+push_distance = 30
+push_frames = 10
+gatling_slot = 3
+move_distance = 50
+move_start = 4
+move_frames = 14
+projectile = ExtResource("2_projectile")
+rehit_interval = 5
+area_radius = 100

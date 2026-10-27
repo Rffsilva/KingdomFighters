@@ -18,6 +18,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Black Ice Glide | Magic | Int 18 / Prec 12 | 8 / 14 / 22 | 14 | 35 | Skates through enemies on a trail of black ice, chilling everyone you pass. | 3 6 5 4 4 8 3 3 0 | **36** |
 | Shadow Hook | Magic | Int 18 / Prec 12 | 14 / 4 / 22 | 10 | 35 | A long claw of shadow snatches the enemy, drags them to you and holds them Rooted. | 2 5 4 3 6 4 7 0 3 | **34** |
 | Crimson Kris | Ranged | Int 12 / Prec 18 | 10 / 4 / 0 | 90% + 130 | 35 | Two ritual stabs in a row; the second opens a bleeding wound and pushes them off. | 8 6 1 3 5 4 5 0 0 | **32** |
+| Glacial Gust | Magic | Int 12 / Prec 12 | 10 / 4 / 20 | 12 | 30 | A short, freezing gust off the blade that blows the enemy away and opens distance. | 3 6 1 5 3 0 9 0 0 | **27** |
 | Witchfire Knife | Magic | Int 30 / Prec 24 | 12 / 2 / 20 | 12 x 3 | 35 | Hurls a dagger wrapped in witchfire that strikes three times and sets the target Burning. | 8 6 6 2 4 2 4 0 3 | **35** |
 | Shatterpoint | Magic | Int 30 / Prec 24 | 16 / 4 / 26 | 16 | 40 | Detonates the frost in the air around you: a wide blast that chills and hurls foes away. | 4 3 0 8 5 8 6 2 3 | **39** |
 | Phantom Backstab | Ranged | Int 24 / Prec 30 | 6 / 10 / 22 | 300% | 40 | Vanishes and reappears at the enemy's side, untouchable on the way, for one deep stab. | 8 7 5 3 6 0 6 3 0 | **38** |
@@ -67,6 +68,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Low Sweep | Melee | Str 24 | 14 / 6 / 24 | 90% | 35 | A low, wide swing along the floor that knocks foes around you off their feet (Staggered). | 3 4 0 7 4 7 4 0 3 | **32** |
 | Bloodletter | Melee | Str 30 | 12 / 4 / 0 | 90% + 110 | 35 | Two savage chops in a row; the second opens a bleeding wound. | 7 5 1 4 5 4 5 0 3 | **34** |
 | Thick Hide | Neutral | Str 24 | 10 / 4 / 14 | - | 25 | Shrugs off pain: extra poise and cheaper costs for a while. | 0 8 0 0 0 0 0 6 0 | **14** |
+| Battering Shove | Melee | Str 24 | 10 / 4 / 22 | 60% | 30 | Drives a shoulder into the enemy ahead and shoves them far back, clearing space around you. | 2 6 1 5 3 0 9 0 3 | **29** |
 | Meteor Hammer | Melee | Str 54 | 22 / 5 / 28 | 240% | 40 | Leaps high and crashes down far ahead, a wide impact that staggers everything under it. | 7 1 5 7 6 7 5 0 3 | **41** |
 | Boulder Volley | Neutral | Str 54 | 24 / 2 / 26 | 12 x 3 | 40 | Rips up a slab and heaves it: a big, slow rock that crushes through several hits. | 7 1 7 4 5 7 5 0 3 | **39** |
 | Hook and Haul | Melee | Str 54 | 14 / 4 / 20 | 80% | 40 | Swings a long hook of a blow that drags the enemy right up to you, bleeding. | 5 5 3 3 7 4 7 0 3 | **37** |
@@ -162,6 +164,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Blessed Javelin | Holy | Str 18 / Spirit 12 | 14 / 2 / 20 | 14 x 2 | 35 | Hurls a javelin of light far across the arena; it pierces for two hits. | 6 5 8 2 4 0 4 0 3 | **32** |
 | Chastise | Melee | Str 18 / Spirit 12 | 12 / 4 / 0 | 70% + 80 | 35 | A flail blow, then a long lash of the chain that hooks the foe back in, bleeding. | 7 5 2 4 5 4 6 0 3 | **36** |
 | Martyr's Resolve | Holy | Str 12 / Spirit 12 | 14 / 4 / 18 | - | 35 | A short prayer that mends some Health and steels you with extra poise. | 0 6 0 0 0 0 0 7 0 | **13** |
+| Smiting Shove | Melee | Str 15 / Spirit 10 | 10 / 4 / 22 | 60% | 30 | A blessed shield-less shove that throws the enemy far back and gives you room. | 2 6 1 5 3 0 9 0 3 | **29** |
 | Brand of Heaven | Holy | Str 24 / Spirit 30 | 20 / 2 / 24 | 14 x 2 | 40 | Marks a spot far ahead; a column of holy fire erupts there twice and binds whoever stands in it. | 6 3 5 6 5 7 3 0 3 | **38** |
 | Penance Hook | Melee | Str 30 / Spirit 24 | 16 / 2 / 22 | 90% | 40 | Flings the flail out on its chain; it hooks the first foe and hauls them all the way to you, bleeding. | 5 4 6 2 6 4 9 0 3 | **39** |
 | Purging Rush | Melee | Str 30 / Spirit 24 | 10 / 18 / 24 | 50% x 3 | 35 | Storms forward through the enemy line swinging a burning flail, setting each foe it clips alight. | 7 5 5 5 4 2 2 2 3 | **35** |
@@ -449,6 +452,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Gravity Orb | Magic | Int 30 | 16 / 2 / 24 | 8 x 4 | 35 | Lobs a slow, heavy orb that hits four times and drags the enemy along toward you. | 6 4 6 5 5 4 4 0 0 | **34** |
 | Wall of Fire | Magic | Int 24 | 16 / 2 / 22 | 6 x 4 | 35 | Raises a wall of flames a few steps ahead that keeps burning whoever walks into it. | 7 4 5 6 3 2 3 0 3 | **33** |
 | Arc Step | Magic | Int 24 | 8 / 10 / 22 | 22 | 35 | Turns into lightning and darts through the enemy, invulnerable, shocking them on the way. | 5 6 5 4 4 0 3 5 0 | **32** |
+| Repulsor Pulse | Magic | Int 24 | 12 / 4 / 22 | 14 | 30 | Thrusts out a pulse of force that hurls whoever it hits far away, to make room to cast. | 3 5 1 5 3 0 9 0 0 | **26** |
 | Inferno | Magic | Int 54 | 14 / 24 / 30 | 12 x 3 | 40 | Engulfs everything around you in roaring flames for a moment, burning and pushing them away. | 8 3 0 8 5 2 4 2 6 | **38** |
 | Hailstorm | Magic | Int 54 | 20 / 2 / 26 | 8 x 4 | 40 | Calls a storm of hail onto the spot far ahead, battering and Chilling all under it. | 6 2 6 7 3 8 2 0 3 | **37** |
 | Thunderbolt | Magic | Int 48 | 24 / 2 / 26 | 50 | 35 | A slow-called, heavy bolt from the sky that strikes far ahead and pins the target (Rooted). | 8 1 6 4 6 4 4 0 3 | **36** |

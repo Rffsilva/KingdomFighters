@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"greatmaul_unique"
+display_name = "Colossus Crush"
+kind = 0
+startup = 24
+active = 6
+recovery = 34
+stamina_cost = 44
+damage_percent = 264
+hitstun = 40
+blockstun = 20
+poise = 2
+hitstop = 16
+reach = 94
+half_width = 34
+push_distance = 64
+push_frames = 16
+gatling_slot = 3
+move_distance = 86
+move_start = 0
+move_frames = 30
+stop_in_range = true

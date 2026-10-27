@@ -33,13 +33,17 @@ const RULES := preload("res://scripts/sim/stat_rules.gd")
 ## loadout (the Flails on set 1), so each Skill keeps a button whatever the
 ## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
-	"weapon": FLAIL, "off_hand": FLAIL, "weapon_2": STAR, "off_hand_2": null,
-	"specials": [preload("res://data/specials/burning_charge.tres"), preload("res://data/specials/censer_storm.tres"), preload("res://data/specials/hallowed_embers.tres")],
+	"weapon": FLAIL, "off_hand": FLAIL, "specials": [preload("res://data/specials/burning_charge.tres"), preload("res://data/specials/censer_storm.tres"), preload("res://data/specials/hallowed_embers.tres")],
 	"supers": [preload("res://data/supers/zealots_fury.tres"), preload("res://data/supers/aegis_of_flame.tres")],
 	"ultimate": preload("res://data/supers/crusade.tres"),
-	"specials_2": [preload("res://data/specials/falling_star.tres"), preload("res://data/specials/holy_pillar.tres"), preload("res://data/specials/shoulder_charge.tres")],
-	"supers_2": [preload("res://data/supers/cleansing_fire.tres"), preload("res://data/supers/divine_verdict.tres")],
-	"ultimate_2": preload("res://data/supers/pyre.tres"),
+}
+
+## The second fixture loadout (the kits that used to be weapon set 2).
+const TEST_KIT_2 := {
+	"weapon": STAR, "off_hand": null,
+	"specials": [preload("res://data/specials/falling_star.tres"), preload("res://data/specials/holy_pillar.tres"), preload("res://data/specials/shoulder_charge.tres")],
+	"supers": [preload("res://data/supers/cleansing_fire.tres"), preload("res://data/supers/divine_verdict.tres")],
+	"ultimate": preload("res://data/supers/pyre.tres"),
 }
 
 var _failures: Array[String] = []
@@ -105,7 +109,6 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.special_2 = button == "b"
 	input.super_move = button == "s1"
 	input.ultimate = button == "ult"
-	input.weapon_swap = button == "swap"
 	return input
 
 
@@ -142,23 +145,22 @@ func _dot(events: Array[Dictionary]) -> int:
 ## dummy (no AI) `distance` px to the east (center to center), facing west.
 func _crusader_sim(distance := 60, set := 0, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
-	for field in ["weapon", "off_hand", "weapon_2", "off_hand_2", "specials", "supers", "ultimate",
-			"specials_2", "supers_2", "ultimate_2"]:
+	for field in ["weapon", "off_hand", "specials", "supers", "ultimate"]:
 		player.set(field, CRUSADER.get(field))
-	for field in TEST_KIT:
-		if TEST_KIT[field] is Array:
+	var kit: Dictionary = TEST_KIT_2 if set == 1 else TEST_KIT
+	for field in kit:
+		if kit[field] is Array:
 			var skills: Array[ActionData] = []
-			skills.assign(TEST_KIT[field])
+			skills.assign(kit[field])
 			player.set(field, skills)
 		else:
-			player.set(field, TEST_KIT[field])
+			player.set(field, kit[field])
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	dummy.rank = dummy_rank
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	sim.add_fighter(dummy, Vector2i(distance, 0), 4)
-	sim.fighters[0].weapon_set = set
 	sim.fighters[0].super_milli = sim.super_max_milli(sim.fighters[0])
 	return sim
 
@@ -172,7 +174,6 @@ func _gatling_is_a_true_combo(main: WeaponData, off: WeaponData) -> void:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = main
 	player.off_hand = off
-	player.weapon_2 = null
 	var dummy_stats: FighterStats = DUMMY.duplicate()
 	dummy_stats.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)
@@ -209,8 +210,7 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 	_check(CRUSADER.stat_points_spent() == 180, "180 stat points (got %d)" % CRUSADER.stat_points_spent())
 	_check(CRUSADER.strength == 63 and CRUSADER.spirit == 63 and CRUSADER.intelligence == 0
 		and CRUSADER.precision == 0, "a Strength / Spirit build")
-	_check(CRUSADER.weapon == STAR and CRUSADER.off_hand == null and CRUSADER.weapon_2 == FLAIL
-		and CRUSADER.off_hand_2 == FLAIL, "Dawnbreaker, then two Censer Flails")
+	_check(CRUSADER.weapon == STAR and CRUSADER.off_hand == null, "Dawnbreaker, then two Censer Flails")
 	_check(CRUSADER.learned_specials.size() == 10 and CRUSADER.learned_supers.size() == 6
 		and CRUSADER.learned_ultimates.size() == 3, "10 Specials, 6 Supers and 3 Ultimates learned")
 	var learned := CRUSADER.learned_specials + CRUSADER.learned_supers + CRUSADER.learned_ultimates
@@ -231,8 +231,7 @@ func test_crusader_sets_use_their_skills() -> void:
 	sim.add_fighter(CRUSADER, Vector2i(0, 0), 0)
 	var f := sim.fighters[0]
 	var all := {}
-	for set in 2:
-		f.weapon_set = set
+	for set in 1:
 		var skills: Array[ActionData] = []
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
@@ -246,15 +245,7 @@ func test_crusader_sets_use_their_skills() -> void:
 				_check(learned.has(a), "%s is learned" % a.display_name)
 				_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY,
 					ActionData.WeaponClass.NONE], "%s is Melee, Holy or Neutral" % a.display_name)
-	_check(all.size() == 8, "8 different Skills")
-	f.weapon_set = 1
-	_check(_names(f.specials()) == ["Burning Charge", "Censer Storm"]
-		and _names(f.supers()) == ["Zealot's Fury"] and f.ultimate() == CRUSADE,
-		"set 2: the charging zealot, Crusade")
-	f.weapon_set = 0
-	_check(_names(f.specials()) == ["Falling Star", "Hallowed Embers"]
-		and _names(f.supers()) == ["Cleansing Fire"] and f.ultimate() == PYRE,
-		"set 1: the burning templar, Pyre")
+	_check(all.size() == 4, "4 different Skills")
 
 
 func test_crusader_is_in_the_catalog() -> void:
@@ -542,7 +533,6 @@ func test_templar_set_stats() -> void:
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = STAR
 	player.off_hand = null
-	player.weapon_2 = null
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(player, Vector2i(0, 0), 0)
 	sim.add_fighter(wearer, Vector2i(60, 0), 4)
@@ -567,18 +557,13 @@ func _promote(sim: CombatSim, button: String) -> String:
 	var f := sim.fighters[0]
 	var stats := f.stats
 	if not stats.has_meta("promoted"):
-		var specials: Array[ActionData] = stats.specials if f.weapon_set == 0 else FighterStats._with_fallback(stats.specials_2, stats.specials)
-		var supers: Array[ActionData] = stats.supers if f.weapon_set == 0 else FighterStats._with_fallback(stats.supers_2, stats.supers)
+		var specials: Array[ActionData] = stats.specials
+		var supers: Array[ActionData] = stats.supers
 		var picked: Array[ActionData] = []
 		picked.append(specials[2] if button == "y" else supers[1])
 		if button == "y":
-			if f.weapon_set == 0:
-				stats.specials = picked
-			else:
-				stats.specials_2 = picked
-		elif f.weapon_set == 0:
-			stats.supers = picked
+			stats.specials = picked
 		else:
-			stats.supers_2 = picked
+			stats.supers = picked
 		stats.set_meta("promoted", button)
 	return "x" if button == "y" else "s1"
