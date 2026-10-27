@@ -25,6 +25,8 @@
 
 ## Decisions Log
 
+- **2026-10-27: Merges to main run no GitHub Actions** (Ricardo got the mail that 2,700 of 3,000 included minutes were used). Every merge used to run the web tests (4 shards) plus the web export plus the server build, tests and probe, and a release repeated the server build. Now `deploy-web.yml` runs only when dispatched (by `release-web.yml` when `live` moves, with the full tests as the gate, or by hand) and `deploy-server.yml` only on `live` or by hand; a red test still blocks the deploy. Tests on main come from the thread that merges (run locally). The `deploy-new-development` skill no longer checks a green main first.
+
 - **2026-10-26: Skills for sprites, UI and icons** (Ricardo: "I would rather have my own UI skills. And icon skill as well"). Three repo skills written from the code: `create-sprite` (the low-poly pipeline, 8 directions, deterministic, no outside tools), `create-ui` (the look and shape of screens, reuse first; pad rules stay in `controller-menus`) and `create-icon` (the icon system of item-icons.md).
 
 - **2026-10-25: Menus are grids** (the user: "going up and down or right and left doesn't seem to work correctly, for each menu please have a clear grid like display"). One navigation for every menu (`MenuNav`): rows left to right, left / right wrap along a row, up / down wrap through the rows and keep the column, zones for side by side windows, sliders and text fields keep their own left and right. Layouts changed to fit: Kingdom slots in one row per character, the creator's tiles in fixed columns, its Turn buttons off the focus (LB / RB turn). See [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25).

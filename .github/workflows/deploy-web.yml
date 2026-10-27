@@ -1,16 +1,14 @@
-# Builds the web version of the game and tests it on every push to main, but
-# publishes it to GitHub Pages only when `release-web.yml` dispatches it for the
-# commit `live` was moved to (the deploy-new-development skill moves it up to
-# main) or by hand, so a row of merges doesn't queue a row of deploys. A red
-# test, no deploy. The tests run in 4 parallel shards beside the export; a
-# dispatch for a `sha` skips them, since that commit already passed on main.
+# Builds the web version of the game, tests it and publishes it to GitHub Pages
+# only when `release-web.yml` dispatches it for the commit `live` was moved to
+# (the deploy-new-development skill moves it up to main) or by hand. Merges to
+# main run nothing here (2026-10-27, to save Actions minutes): this run is the
+# release gate. A red test, no deploy. The tests run in 4 parallel shards beside
+# the export; a dispatch with skip_tests publishes without them.
 # The deploy always runs from main: the github-pages environment only accepts
 # deployments from main, so a run from `live` itself was refused.
 name: Deploy web build
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       sha:
@@ -28,10 +26,9 @@ permissions:
   id-token: write
 
 # A run in progress is never cancelled (a build takes about 10 minutes); a newer
-# run replaces only the run still waiting. Builds of main have their own group,
-# so a merge never replaces a waiting deploy (live, or a manual run).
+# run replaces only the run still waiting.
 concurrency:
-  group: pages-${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && 'main' || 'deploy' }}
+  group: pages-deploy
   cancel-in-progress: false
 
 env:
@@ -39,8 +36,7 @@ env:
 
 jobs:
   test:
-    # The same commit already passed on main, so a deploy of live skips them.
-    if: github.event_name == 'push' || (!inputs.skip_tests && !inputs.sha)
+    if: ${{ !inputs.skip_tests }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -89,11 +85,10 @@ jobs:
 
   deploy:
     needs: [test, build]
-    # Tests skipped or green; the build green; only a dispatch (from live or by hand) publishes.
+    # Tests skipped or green; the build green.
     if: >-
       ${{ !cancelled() && needs.build.result == 'success'
-      && (needs.test.result == 'success' || needs.test.result == 'skipped')
-      && github.event_name == 'workflow_dispatch' }}
+      && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
