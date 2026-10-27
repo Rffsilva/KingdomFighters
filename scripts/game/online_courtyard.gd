@@ -47,6 +47,7 @@ func _ready() -> void:
 	place = "Online courtyard"
 	leave_text = "Leave server"
 	pause_in_menu = false
+	pen_options = null
 	super._ready()
 	if sim == null:
 		return
@@ -198,10 +199,14 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 	open_scene.call(DUNGEON)
 
 
-## The Arena and the Duel Pit are Kingdom mode places for now: solo sims
-## (Online mode has its dueling ground for real duels).
+## The Arena is a Kingdom mode place for now: a solo sim.
 func arena_blocked() -> String:
-	return "The Arena and the Duel Pit are for Kingdom mode for now: leave the server to use them."
+	return "The Arena is for Kingdom mode for now: leave the server to use it."
+
+
+## Online mode has its dueling ground for real duels, instead of the Duel Pit.
+func duel_pit_blocked() -> String:
+	return "Duels are fought on the dueling ground, west of the keep: stand on a mark and Use."
 
 
 func _spot_text(id: StringName) -> String:

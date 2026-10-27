@@ -18,7 +18,7 @@ extends Resource
 ## and width.
 @export var arena_door_x := -380
 @export var dungeon_door_x := 380
-## The Duel Pit's door, between them (PvP practice against an AI rival).
+## The Duel Pit's door, between them (player vs player duels; AI opponents are in Versus).
 @export var duel_pit_door_x := 0
 @export var door_width := 120
 ## How far in front of a door, chest or gate the character can use it.
