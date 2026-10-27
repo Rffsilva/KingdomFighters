@@ -154,6 +154,18 @@ func _initialize() -> void:
 	_check(fix != null and fix.pos == Vector2i(1500, 2100) and fix.was == Vector2i(1000, 2000) and fix.facing == 3, "the player's link reads the server's correction")
 	_check(guest.take_own_correction() == null, "once")
 
+	# A vault character replaces what the player declared.
+	var vaulted := CharacterSheet.new()
+	vaulted.name = "Vaulted"
+	vaulted.level = 30
+	room.courtyard.vault_sheet = func(pid: int) -> CharacterSheet: return vaulted if pid == 1 else null
+	var declared_health := room.courtyard.fighter_of(1).max_health()
+	room.courtyard.refresh(1)
+	var vault_health := room.courtyard.fighter_of(1).max_health()
+	_check(vault_health != declared_health,
+			"the courtyard fighter is built from the vault's character (%d vs %d)" % [vault_health, declared_health])
+	_check(room.courtyard.fighter_of(2).max_health() == declared_health, "a player with no vault character keeps what they declared")
+
 	# Leaving takes the fighter out.
 	room.transport.peer_left.emit("2")
 	_check(room.courtyard.fighter_of(2) == null and room.courtyard.sim.fighters.size() == 1, "a player who leaves is out of the server's courtyard")

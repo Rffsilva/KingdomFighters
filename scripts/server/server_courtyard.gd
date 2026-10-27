@@ -39,6 +39,10 @@ var link: WorldLink
 var _fighters := {}
 var _presets: Array[FighterStats]
 var _base: FighterStats
+## Player id -> the character of their account's vault they play (a
+## CharacterSheet), or null: what the fighter is built from instead of what the
+## player declared (set by the gateway on a server with accounts).
+var vault_sheet := Callable()
 ## Player id -> ticks since they were last corrected.
 var _quiet := {}
 ## Corrections sent so far, for tests and logs.
@@ -68,7 +72,12 @@ func fighter_of(id: int) -> FighterState:
 
 
 func _spawn(id: int, pos: Vector2i, facing: int) -> void:
-	var stats := OnlineWorld.replica_stats(link.remotes[id].sheet, _presets, _base)
+	var sheet: CharacterSheet = link.remotes[id].sheet
+	if vault_sheet.is_valid():
+		var kept: CharacterSheet = vault_sheet.call(id)
+		if kept != null:
+			sheet = kept
+	var stats := OnlineWorld.replica_stats(sheet, _presets, _base)
 	var index := sim.add_fighter(stats, Vector2i.ZERO, facing)
 	sim.fighters[index].pos = pos
 	_fighters[id] = sim.fighters[index]
@@ -109,6 +118,10 @@ func _on_teleport(id: int, name: String) -> void:
 
 
 ## A new character for the same player: a new fighter where the old stood.
+func refresh(id: int) -> void:
+	_on_updated(id)
+
+
 func _on_updated(id: int) -> void:
 	if not _fighters.has(id):
 		return
