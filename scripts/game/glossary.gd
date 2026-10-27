@@ -32,19 +32,12 @@ const EXAMPLE_SPELL := 40
 static func text(config: SimConfig, heading: Color) -> String:
 	var r: StatRules = config.stat_rules if config.stat_rules else StatRules.new()
 	var parts := PackedStringArray()
-	parts.append(_basics(r, heading))
-	parts.append(_resources(config, r, heading))
-	parts.append(_skills(config, heading))
-	parts.append(_stats(config, r, heading))
-	parts.append(_power(r, heading))
-	parts.append(_damage(config, r, heading))
-	parts.append(_defenses(config, r, heading))
+	parts.append(_basics(r, heading) + "\n" + _resources(config, r, heading))
+	parts.append(_skills(config, heading) + "\n" + _buffs(heading))
+	parts.append(_stats(config, r, heading) + "\n" + _power(r, heading) + "\n" + _damage(config, r, heading) + "\n" + _defenses(config, r, heading))
 	parts.append(_frame_data(config, heading))
-	parts.append(_defending(config, r, heading))
-	parts.append(_poise(config, heading))
-	parts.append(_buffs(heading))
-	parts.append(_gems(heading))
-	parts.append(_gear_levels(heading))
+	parts.append(_defending(config, r, heading) + "\n" + _poise(config, heading))
+	parts.append(_gems(heading) + "\n" + _gear_levels(heading))
 	parts.append(_dungeons(r, heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
@@ -62,8 +55,14 @@ static func _status_icons(text: String) -> String:
 	return text
 
 
-static func _section(title: String, heading: Color) -> String:
-	return "[font_size=21][color=#%s][b]%s[/b][/color][/font_size]\n" % [heading.to_html(false), title]
+## A section's big heading and its one-sentence summary.
+static func _section(title: String, heading: Color, summary: String) -> String:
+	return "[font_size=21][color=#%s][b]%s[/b][/color][/font_size]\n[i]%s[/i]\n" % [heading.to_html(false), title, summary]
+
+
+## A smaller heading for a part of a section.
+static func _part(title: String, heading: Color) -> String:
+	return "\n[font_size=17][color=#%s][b]%s[/b][/color][/font_size]\n" % [heading.to_html(false), title]
 
 
 ## A number in thousandths, written plainly: 125 -> "0.125", 5500 -> "5.5",
@@ -94,7 +93,7 @@ static func _sf_af_rf(a: ActionData) -> String:
 
 
 static func _basics(r: StatRules, h: Color) -> String:
-	return _section("The basics", h) + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level gives %d stat points to spend (your archetype spends level 1's), and each level past the first +%d Health, +%d Mana, +%d Stamina and +%d carry capacity.
+	return _section("The basics and resources", h, "Who you play, the eight buttons, and the bars that every action spends or fills.") + """[b]Level[/b]: every member of your family starts at level 1 as a blank shell and grows to their peak at level %d. Each level gives %d stat points to spend (your archetype spends level 1's), and each level past the first +%d Health, +%d Mana, +%d Stamina and +%d carry capacity.
 [b]Archetype[/b]: a new character picks one of 10: a Barbarian, a Wizard, a Ranger, a Cleric or one of the six hybrids between them. It spends your first stat points and gives your starting gear. After that nothing locks you in: your stats and weapons decide what you become.
 [b]Your kit[/b]: eight buttons. The [b]Combo[/b] attack, the [b]Unique[/b] attack, [b]Block / Parry[/b], the [b]Dash[/b], two [b]Specials[/b], a [b]Super[/b] and an [b]Ultimate[/b]. There is no weapon swap: you carry one weapon set.
 [b]Combo and Unique attacks[/b]: the Combo is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). The block is a parry, or a block for shields.
@@ -105,7 +104,7 @@ static func _basics(r: StatRules, h: Color) -> String:
 
 
 static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
-	return _section("Resources", h) + """[b]Health[/b]: at zero, you're down.
+	return _part("Resources", h) + """[b]Health[/b]: at zero, you're down.
 [b]Stamina[/b]: spent by attacks, dashes, parries and blocks. An action only starts if you have its whole cost, and pays it all upfront. Stamina doesn't come back during an action that costs it, so spamming leaves you empty. Walking, Specials, Supers and Ultimates are free.
 [b]Mana[/b]: spent by Specials. Damage from your weapon attacks gives back Mana (%d%% of the damage dealt), and it also comes back slowly by itself. Damage from Specials gives none, so weapon attacks feed your Specials.
 [b]SG[/b] (the Super gauge): %d bars of %d points each, spent by Supers (1 bar) and Ultimates (2 bars). It fills from damage dealt with attacks and Specials, and a little from damage taken: %s points per point of damage you deal, %s per point you take. Low levels deal and take less damage, so they fill it faster: %s as fast at level 1, sliding down to normal at level %d. Supers and Ultimates fill no one's gauge. Spirit makes it fill faster and hold more than %d bars.""" % [
@@ -116,7 +115,7 @@ static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 
 
 static func _skills(c: SimConfig, h: Color) -> String:
-	return _section("Skills", h) + """[b]Skills[/b] is the name for all three kinds of special moves: Specials, Supers and Ultimates. You carry 2 Specials, 1 Super and 1 Ultimate, on the top buttons. On a run, you'll learn new ones by picking 1 of 3 random offers, weighted by your stats.
+	return _section("Skills and buffs", h, "Specials, Supers and Ultimates are your special moves, and some of them give a short boost called a buff.") + """[b]Skills[/b] is the name for all three kinds of special moves: Specials, Supers and Ultimates. You carry 2 Specials, 1 Super and 1 Ultimate, on the top buttons. On a run, you'll learn new ones by picking 1 of 3 random offers, weighted by your stats.
 [b]Specials[/b]: your two Special buttons (LB and RB on a gamepad). They cost Mana only. Spells, dashes, reversals, projectiles: the moves you build your game around.
 [b]Supers[/b]: cost 1 bar of SG and no Stamina (LT on a gamepad). They stagger harder than any attack (super poise) and you're invulnerable during their startup, so they work as reversals.
 [b]Ultimates[/b]: cost 2 bars and no Stamina (RT on a gamepad). Invulnerable during startup and active frames, and they can cancel anything, at any time, even a whiff. The only moves that make a Boss flinch.
@@ -135,7 +134,7 @@ static func _purposes() -> String:
 
 static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 	var bars_per_point := _milli(r.super_capacity_milli_per_point * 1000 / (c.super_bar_size * 1000))
-	return _section("Stats", h) + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Intelligence, Precision, Spirit), each with its own weapons and armor, and two [b]secondary stats[/b] (Dexterity, Carry Weight) that help every build.
+	return _section("Stats, damage and defenses", h, "Your stats and weapons decide how hard you hit, and your armor decides how much you survive.") + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Intelligence, Precision, Spirit), each with its own weapons and armor, and two [b]secondary stats[/b] (Dexterity, Carry Weight) that help every build.
 [b]Diminishing returns[/b]: points are worth %d%% each up to %d, %d%% up to %d and %d%% after. So 60 points count as %s and 80 as %s. Every number below counts these effective points, which makes spreading points worthwhile.
 [b]Strength[/b]: +%s damage per point on the melee hits of Melee weapons (added to the weapon's base damage, see Damage), and +%d max Stamina per point. Powers Strength weapons.
 [b]Intelligence[/b]: +%d max Mana per point. Powers Intelligence weapons.
@@ -156,7 +155,7 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 
 
 static func _power(r: StatRules, h: Color) -> String:
-	return _section("Weapons and Power", h) + """[b]Weapon types[/b]: a weapon is Melee, Ranged, Magic or Holy, or several of them (a throwing axe can be Melee and Ranged). Its types decide which Skills it lets you use.
+	return _part("Weapons and Power", h) + """[b]Weapon types[/b]: a weapon is Melee, Ranged, Magic or Holy, or several of them (a throwing axe can be Melee and Ranged). Its types decide which Skills it lets you use.
 [b]Base damage[/b]: every weapon has one. Its Combo hits and its Unique deal a percent of it (the chain's hits less than 100%% to a bit over, the Unique more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
 [b]Scaling[/b]: each weapon scales with one or two stats. A scaling of 100 in Strength means +1%% damage per effective Strength point. Two-handed weapons get +%d%% scaling on top.
 [b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your main hand weapon's scaling with your stats, whatever its types. An off hand (a shield, seal, catalyst or buckler) adds nothing to it: it only blocks. Your Power is shown in the Training Room's Character tab.
@@ -177,7 +176,7 @@ static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
 	var hit := base * (10000 + power) / 10000
 	var armored := hit * c.defense_scale / (c.defense_scale + EXAMPLE_DEFENSE)
 	var spell := EXAMPLE_SPELL * 1000 * (10000 + power) / 10000
-	return _section("How damage is calculated", h) + """[b]Attacks[/b] (your weapon's Combo chain and Unique, and Melee and Ranged Skills):
+	return _part("How damage is calculated", h) + """[b]Attacks[/b] (your weapon's Combo chain and Unique, and Melee and Ranged Skills):
     (weapon base damage + Strength bonus) × attack percent × (1 + Power)
 The Strength bonus only goes on Melee weapons, on their melee hits. A staff's swing or a bow's shot gets none.
 [b]Spells[/b] (Magic and Holy Skills) use their own base damage instead of the weapon's. The weapon only brings its Power:
@@ -195,7 +194,7 @@ The Strength bonus only goes on Melee weapons, on their melee hits. A staff's sw
 
 static func _defenses(c: SimConfig, r: StatRules, h: Color) -> String:
 	var cut := 100 - 100 * c.defense_scale / (c.defense_scale + EXAMPLE_DEFENSE)
-	return _section("Defenses", h) + """Defenses come from armor, not stats. The armor you wear can't weigh more than your carry capacity, and heavier pieces give more.
+	return _part("Defenses", h) + """Defenses come from armor, not stats. The armor you wear can't weigh more than your carry capacity, and heavier pieces give more.
 [b]Gear tiers[/b]: each archetype's weapons and armor come in 4 tiers, each with its own look. A tier needs points in its stat before the Armory lets you equip it (tier 1 needs the points your archetype starts with). A higher tier has a bigger scaling (and a lower base, except on Magic and Holy weapons, whose spells don't use it), so it pulls ahead once you meet its needs, and tiered armor gives a little more with every point in its stat.
 [b]Armor[/b] (Plate armor): cuts every hit. Damage taken is multiplied by %d / (%d + Armor), so %d Armor takes about %d%% off. The most reliable defense, and the heaviest.
 [b]Barrier[/b] (Arcane armor): a shield on top of your Health, the violet band over the Health bar. Hits empty it first. After %s seconds without taking damage it refills, full in %s seconds. A hit bigger than what's left breaks it and the rest goes into Health, so it soaks pokes, not big hits.
@@ -216,7 +215,7 @@ static func _frame_data(c: SimConfig, h: Color) -> String:
 	var light_hit := light.hitstun - _frames_after_contact(light)
 	var light_block := light.blockstun - _frames_after_contact(light)
 	var heavy_hit := heavy.hitstun - _frames_after_contact(heavy)
-	return _section("Frame data", h) + """The game runs at 60 frames per second, and everything except walking is an [b]action[/b] measured in frames: attacks, Skills, parries, blocks, dodges, even switching weapons.
+	return _section("Frame data", h, "Every action is measured in frames, and who can act first after a hit decides who wins the exchange.") + """The game runs at 60 frames per second, and everything except walking is an [b]action[/b] measured in frames: attacks, Skills, parries, blocks and dodges.
 [b]Startup (SF)[/b]: frames before the action does anything. The shorter, the harder to react to.
 [b]Active (AF)[/b]: frames where it does its thing: the attack can hit, the parry catches, the dodge is invulnerable.
 [b]Recovery (RF)[/b]: frames after that, before you can act again. This is when you're open.
@@ -241,7 +240,7 @@ Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 
 
 static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
-	return _section("Parry, block and dodge", h) + """[b]Parry[/b] (B with no off hand): a short window that stops a hit. Fists: %s. A successful parry makes you immune for %d frames after its blockstun, so you can counter-attack and nothing can trade with you. Or press the Combo within %d frames of the parry for a [b]parry counter[/b]: it cuts the blockstun short and is invulnerable during its startup. A parry doesn't push the attacker away: they're left right in front of you.
+	return _section("Parry, block, dodge and poise", h, "How to stop or avoid a hit, how hits make a fighter flinch, and the effects that last after a hit.") + """[b]Parry[/b] (B with no off hand): a short window that stops a hit. Fists: %s. A successful parry makes you immune for %d frames after its blockstun, so you can counter-attack and nothing can trade with you. Or press the Combo within %d frames of the parry for a [b]parry counter[/b]: it cuts the blockstun short and is invulnerable during its startup. A parry doesn't push the attacker away: they're left right in front of you.
 [b]Improved parry[/b] (Throwing Weapons): a parry that catches from its very first frames (%s), shown as a yellow flash. Its startup is cut to %d frame and the frames saved are added to its active frames, so it lasts as long as a normal parry.
 [b]Block[/b] (B with an off hand: a Shield, Seal, Catalyst or Buckler): hold to keep it up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the Combo, invulnerable during its startup) or a dash. A Seal's block is the [b]holy block[/b]: the same block, raised as a golden ward of light, and its guard counter is a holy palm strike.
 [b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). Precision adds invulnerable frames, taken from its recovery. Projectiles pass through a dodging fighter.
@@ -251,7 +250,7 @@ static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
 
 
 static func _poise(c: SimConfig, h: Color) -> String:
-	return _status_icons(_section("Poise, push and status effects", h) + """[b]Poise[/b]: a bar every fighter has. Each hit adds poise damage (light %d, medium %d, heavy %d, super %d, ultimate %d, plus your Strength); when the bar is full you flinch and it empties. It waits %d frames after a hit, then drains %d a second. Every player has the same bar (%d), so Combos and Uniques stagger each other; tougher enemies have bigger bars (Champion %d, Elite %d, Boss %d), so a Boss flinches from an Ultimate or a few Supers.
+	return _status_icons(_part("Poise, push and status effects", h) + """[b]Poise[/b]: a bar every fighter has. Each hit adds poise damage (light %d, medium %d, heavy %d, super %d, ultimate %d, plus your Strength); when the bar is full you flinch and it empties. It waits %d frames after a hit, then drains %d a second. Every player has the same bar (%d), so Combos and Uniques stagger each other; tougher enemies have bigger bars (Champion %d, Elite %d, Boss %d), so a Boss flinches from an Ultimate or a few Supers.
 [b]Push[/b]: each attack pushes the target back (or pulls it in) on hit and block, never on a parry. You don't get pushed off a target pinned against a wall, so walls are where big combos happen.
 [b]Proximity lock[/b]: there's no lock-on, but every attack and Skill turns you toward a close opponent: the one nearest the direction you hold, or the nearest one if you hold none. Parries, blocks and dodges go where the stick points.
 [b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] ({s:slowed}Slowed): you walk slower and your attacks and Specials take longer. [b]Stagger[/b] ({s:staggered}Staggered): the heavy hits' effect, a harder and shorter slow than Slowed. [b]Root[/b] ({s:rooted}Rooted): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. [b]Damage over time[/b] ({s:burning}Burning, {s:poisoned}Poisoned, {s:bleeding}Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
@@ -264,7 +263,7 @@ static func _poise(c: SimConfig, h: Color) -> String:
 ## Buffs: the 7 effects, each with its icon and its 3 tiers' values.
 static func _buffs(h: Color) -> String:
 	var t := BuffIcons.TIERS
-	var text := _section("Buffs", h) + """Some Skills give a [b]buff[/b]: a boost that lasts a few seconds. Every buff is made of up to 7 effects, each at tier 1, 2 or 3. While a buff lasts, each of its effects shows as an icon next to your Health and Mana, with 1 to 3 arrows up for its tier. An effect that works against you (a few buffs trade speed for poise) shows red arrows down instead. You hold one buff at a time: a new one replaces the old one.
+	var text := _part("Buffs", h) + """Some Skills give a [b]buff[/b]: a boost that lasts a few seconds. Every buff is made of up to 7 effects, each at tier 1, 2 or 3. While a buff lasts, each of its effects shows as an icon next to your Health and Mana, with 1 to 3 arrows up for its tier. An effect that works against you (a few buffs trade speed for poise) shows red arrows down instead. You hold one buff at a time: a new one replaces the old one.
 [table=4][cell][b]Effect[/b]   [/cell][cell][b]Tier 1[/b] %s   [/cell][cell][b]Tier 2[/b] %s   [/cell][cell][b]Tier 3[/b] %s[/cell]""" % [
 		BuffIcons.arrows_bbcode(STYLE, 1), BuffIcons.arrows_bbcode(STYLE, 2), BuffIcons.arrows_bbcode(STYLE, 3)]
 	var formats := ["+%d poise", "%d%% cheaper", "+%d%%", "+%d%%", "+%d damage", "%d%% of the bar", "%d%% of the bar"]
@@ -280,7 +279,7 @@ static func _buffs(h: Color) -> String:
 ## Gems: the slots, the weapon gems and the armor gems, with their values.
 static func _gems(h: Color) -> String:
 	var t: GemTable = GearGems.TABLE
-	var text := _section("Gems", h) + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear 0, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. From +%d a piece's gems are locked.
+	var text := _section("Gems and gear levels", h, "Gear has no stats of its own: gems set in its slots and the levels the Celestial Jeweler adds make it stronger.") + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear 0, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. From +%d a piece's gems are locked.
 [b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills, and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health), the others do what their name says.
 [table=4][cell][b]Gem[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
 		t.slots(1), t.slots(2), 3, t.lock_level, t.two_handed_percent]
@@ -300,7 +299,7 @@ static func _gems(h: Color) -> String:
 ## Races, their passives and the soldier unit types, written from
 ## data/races/ and data/units/.
 static func _races(h: Color) -> String:
-	var text := _section("Races and unit types", h) + "A [b]race[/b] is a body type, written as percents of a human (humans are 100% in everything): Health, Mana, Stamina, Spirit, Damage, Speed, Size and Carry Weight. Size also scales how far attacks reach. Each race may have one [b]passive[/b]. Fighters you make are human; the monsters of the dungeons are other races.\n"
+	var text := _section("Races and unit types", h, "Monsters are other races with their own bodies and passives, and their rank decides how tough they are.") + "A [b]race[/b] is a body type, written as percents of a human (humans are 100% in everything): Health, Mana, Stamina, Spirit, Damage, Speed, Size and Carry Weight. Size also scales how far attacks reach. Each race may have one [b]passive[/b]. Fighters you make are human; the monsters of the dungeons are other races.\n"
 	for race in _races_in_order():
 		text += "\n[b]%s[/b]: %s" % [race.display_name, race.description]
 		var differs := PackedStringArray()
@@ -363,14 +362,13 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 	var ranks := PackedStringArray()
 	for rank in [&"grunt", &"champion", &"elite", &"fighter", &"boss"]:
 		ranks.append("%s %d" % [String(rank).capitalize(), x.rank_xp_per_level[rank]])
-	return _section("Dungeons, experience and chests", h) + """The courtyard's Dungeon door leads to the gate hall, where the [b]Gatekeeper[/b] picks a dungeon, its [b]level[/b] (the layout and which monsters appear) and the [b]monster level[/b] (how strong they are; the party's average unless you change it). In Online mode everyone standing in the hall goes down together (four at most): you all play the same dungeon, each with your own chest and experience.
-Dungeons have no doors: every room is open, so the party can walk anywhere and fight together.
+	return _section("Dungeons, experience and chests", h, "Dungeons are where you earn experience and loot, and the Armory and the Kingdom Bank keep what you win.") + """The courtyard's Dungeon door leads to the gate hall, where the [b]Gatekeeper[/b] picks a dungeon, its [b]level[/b] (the layout and which monsters appear) and the [b]monster level[/b] (how strong they are; the party's average unless you change it). In Online mode everyone standing in the hall goes down together (four at most): you all play the same dungeon, each with your own chest and experience.
 [b]Experience[/b]: every kill gives XP, the monster's rank times its level (%s per level; a mini-boss is worth %d%%), shared evenly by the whole party. It changes by %d%% for each level the monster is above you (or below), never under %d%% or over %d%%. You keep the XP of kills even if you fall. Going from level L to L + 1 takes %d x L XP, up to level %d.
 [b]Level up[/b]: when XP raises your level, visit the [b]Trainer[/b] at his rack in your castle's courtyard (west of the Armory): spend the level's stat points and pick its Skill (a Special every %d levels, a Super every %d, an Ultimate every %d).
 [b]Reset points[/b]: the Trainer also takes back every stat point you have spent so you can spend them all again however you like. It is free for now, and the Skills you have learned are never taken back (one whose stats you no longer meet stays locked until you meet them).
 [b]The end chest[/b]: once the monsters of the last room are dead, each player breaks their own chest (stand by it and press Use). It holds gear, jewels, a gem and gold, goes to your [b]Armory[/b], which has no limit and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
 [b]Gold[/b] from mini-bosses is kept only if the dungeon is cleared.
-[b]The Arena[/b]: the courtyard's Arena door is closed for now ("coming soon").
+[b]The Arena[/b]: the courtyard's Arena door has waves of soldiers in rounds of 5, with a race and a monster level of your pick, a harder wave every round and no end; walk out to open a chest.
 [b]The Armory[/b] is your account's one normal chest, in your castle's courtyard: the gear from the end chests lands in it, every character shares it (no limit on pieces), and you can wear anything in it from its Equipment tab (what it replaces goes back in; the Skills tab is there too). Your jewels are in it too (the Celestial Jeweler uses them). Stat requirements still lock a piece until you meet them.
 [b]The Kingdom Bank[/b] is a stone strongroom in your castle's courtyard, east of the Celestial Jeweler's counter, for what you don't want (%d pieces, gear only, no gold). In a Kingdom on the game server it belongs to the Kingdom: every member puts pieces in and takes them out of the same bank, and the server moves each piece, so two members can't take the same one. In your own castle it is yours, shared by your characters. Pieces move between it and your [b]Armory[/b], one press each; a full chest keeps the piece where it was, and nothing is sold. The Armory is the account's, the Kingdom Bank is the Kingdom's.""" % [
 		", ".join(ranks), x.mini_boss_percent, x.difference_percent_per_level, x.difference_min_percent,
@@ -382,7 +380,7 @@ Dungeons have no doors: every room is open, so the party can walk anywhere and f
 static func _gear_levels(h: Color) -> String:
 	var t: JewelTable = GearLevels.TABLE
 	var chaos_from := t.extra_jewels_from_level
-	return _section("Gear levels and jewels", h) + """A piece of gear goes from +0 to +%d. Each [b]gear level[/b] Increases everything the piece gives by %d%%: a weapon's damage and the heals of its Skills, an armor piece's defense, Barrier, Delayed damage and Health (+%d is %d%%). The [b]Celestial Jeweler[/b], at his counter in your castle's courtyard, raises it with [b]jewels[/b] from the chests, one per level:
+	return _part("Gear levels and jewels", h) + """A piece of gear goes from +0 to +%d. Each [b]gear level[/b] Increases everything the piece gives by %d%%: a weapon's damage and the heals of its Skills, an armor piece's defense, Barrier, Delayed damage and Health (+%d is %d%%). The [b]Celestial Jeweler[/b], at his counter in your castle's courtyard, raises it with [b]jewels[/b] from the chests, one per level:
 [b]Jewel of Power[/b]: +1 to +%d, always works.
 [b]Jewel of Chance[/b]: +%d to +%d, works %d%% of the time; a failure sends the piece back to +%d (a +%d piece stays +%d).
 [b]Jewel of Chaos[/b]: +%d to +%d, works %d%% of the time; a failure [b]destroys the piece and its gems[/b]. Add more jewels of any kind to raise the chance (Power +%d%%, Chance +%d%%, Chaos +%d%% each), up to %d%%.

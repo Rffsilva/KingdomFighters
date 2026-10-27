@@ -383,9 +383,9 @@ func _duelist(p: Player) -> void:
 			var sheet: CharacterSheet = p.sheet if id == p.link.my_id else p.link.remotes[id].sheet
 			presets.append(sheet.to_preset(CATALOG.presets, BASE))
 		if side < 0:
-			p.watcher = DuelWatcher.new(match_seed, presets, LAYOUT.duel_marks, Courtyard.arena_config())
+			p.watcher = DuelWatcher.new(match_seed, presets, LAYOUT.duel_marks, Courtyard.duel_config())
 			return
-		p.duel = Duel.new(match_seed, side, ids, presets, LAYOUT.duel_marks, Courtyard.arena_config()))
+		p.duel = Duel.new(match_seed, side, ids, presets, LAYOUT.duel_marks, Courtyard.duel_config()))
 	p.link.duel_packet.connect(func(packet: String): if p.duel: p.duel.receive(packet, 0))
 	p.link.duel_watch_packet.connect(func(side: int, packet: String): if p.watcher: p.watcher.receive(side, packet))
 	p.link.duel_ended.connect(func(winner: int, _ids: Array):

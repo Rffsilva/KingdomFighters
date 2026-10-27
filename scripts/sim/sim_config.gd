@@ -85,6 +85,11 @@ extends Resource
 ## can't walk, dash or be knocked through them (e.g. the castle courtyard's
 ## walls and fences). Projectiles fly over them.
 @export var walls: Array[Rect2i] = []
+## Walking speed, an Increase in percent over the fighter's own (0 = none).
+## The courtyard sets it (2026-10-27: +50%); `walk_speed_exempt` lists the
+## ground (pixels) where it does not apply, like the training pen.
+@export var walk_speed_increase_percent := 0
+@export var walk_speed_exempt: Array[Rect2i] = []
 ## Co-op dungeons (docs/design/dungeons.md): a fallen player whose
 ## FighterStats.tombstone is set lies as a tombstone that a teammate's hits
 ## break (one hit counts once per attack), bringing the player back with

@@ -309,10 +309,14 @@ func _show_delete(slot: int) -> void:
 	_text("%s (level %d) will be gone for good." % [c.name, c.level])
 	var cancel := _button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B),
 		func(): _show_slots(slot))
-	_button(_body, "Delete %s" % c.name, func():
+	var gone := HoldButton.new()
+	gone.text = "Hold to delete %s" % c.name
+	gone.custom_minimum_size = Vector2(200, 44)
+	gone.held.connect(func():
 		roster.slots[slot] = null
 		roster.save()
 		_show_slots(slot))
+	_body.add_child(gone)
 	cancel.grab_focus()
 
 
