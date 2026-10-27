@@ -351,12 +351,11 @@ func _show_trainer(slot: int) -> void:
 	_text("\"Level %d, %d point%s spent. %s\"" % [c.picked(), c.spent_points(), "" if c.spent_points() == 1 else "s",
 		"%d level%s waiting for you." % [c.levels_to_pick(), "" if c.levels_to_pick() == 1 else "s"] if c.levels_to_pick() > 0
 		else "No new level waits. Earn XP in the Dungeon."])
-	_text("Level up spends a new level's stat points and picks its Skill. Reset points takes back every stat point so you can spend them again however you like (free); the Skills you have learned stay.")
 	var first: Button = null
 	if c.levels_to_pick() > 0:
 		first = _button(_body, "Level up (%d)" % c.levels_to_pick(), func(): _start_level(slot))
 	var reset := _button(_body, "Reset points", func(): _start_respend(slot))
-	reset.tooltip_text = "Take back all %d stat points and spend them again" % CharacterSheet.points_at(c.picked(), rules)
+	reset.tooltip_text = "Take back all %d stat points and spend them again (free; Skills stay)" % CharacterSheet.points_at(c.picked(), rules)
 	var leave := _button(_body, "Leave  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _leave_trainer)
 	(first if first else reset).grab_focus()
 	_draft = CharacterSheet.from_dict(c.to_dict())

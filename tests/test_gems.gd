@@ -535,10 +535,10 @@ func _test_gemsmith_menu() -> void:
 	var warned := false
 	var hold: HoldButton
 	for child in smith._detail.get_children():
-		if child is HoldButton and child.text.contains("item of great value"):
+		if child is HoldButton and child.text.contains("Destroys a +10"):
 			warned = true
 			hold = child
-	_check(warned, "Salvage at +10 warns that the item is of great value")
+	_check(warned, "Salvage at +10 warns that it destroys the piece")
 	hold.step(HoldButton.HOLD_SECONDS * 0.5)
 	_check(mine in smith.sheet.owned, "half a hold does not Salvage")
 	hold.step(HoldButton.HOLD_SECONDS)
