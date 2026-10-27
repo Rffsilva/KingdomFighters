@@ -425,20 +425,19 @@ func _gear_detail() -> void:
 	var piece = selected
 	_piece_header(piece, slot_text(piece))
 	if GemWorkshop.locked(piece):
-		_small(_detail, "Its gems are locked: it is +%d. It can still be Salvaged." % piece.gear_level)
-	_confirm_button("prime", "Prime: destroy its %d gem(s), open the slots   %d gold" % [piece.gems.size(), shop.prime_price(piece)],
-		"Really Prime? The gems in it are destroyed.", shop.can_prime(piece))
-	var salvage_warning := "Really Salvage? The piece is destroyed and its gems come back."
+		_small(_detail, "Gems locked at +%d" % piece.gear_level)
+	_confirm_button("prime", "Prime   %d gold" % shop.prime_price(piece), "Prime: its gems are lost. Press again.",
+		shop.can_prime(piece), "Prime: destroys its %d gem(s) and opens the slots." % piece.gems.size())
+	var salvage_warning := ""
 	if GemWorkshop.locked(piece):
-		salvage_warning = "WARNING: this is a +%d piece, an item of great value. Salvaging destroys it. Press again to destroy it." % \
-			piece.gear_level
-	_confirm_button("salvage", "Salvage: break it, keep its gems   %d gold" % shop.salvage_price(piece), salvage_warning,
-		shop.can_salvage(piece))
+		salvage_warning = "Destroys a +%d piece!" % piece.gear_level
+	_confirm_button("salvage", "Salvage   %d gold" % shop.salvage_price(piece), salvage_warning,
+		shop.can_salvage(piece), "Salvage: breaks the piece, you keep its gems.")
 	# Enchant: the gems in the pouch that fit (none to list when it has no open slot).
 	var any := false
 	var no_room := GemWorkshop.locked(piece) or shop.open_slots(piece) == 0
 	if no_room and not GemWorkshop.locked(piece):
-		_small(_detail, "No open slot: Prime it to set other gems.")
+		_small(_detail, "No open slot")
 	var grid: GridContainer = null
 	for code in GEMS.code_count():
 		if no_room or account.gem_count(code) == 0 or GEMS.gem_of(code).face != GemWorkshop.face_of(piece):
@@ -505,14 +504,14 @@ func damage_text(w: WeaponData, stand_in: WeaponData = null) -> String:
 
 ## A button that needs a second press: the first shows `warning`. Salvage
 ## (it can destroy a +10 piece) is held down instead, with the warning in its text.
-func _confirm_button(key: String, text: String, warning: String, r: GemWorkshop.Result) -> void:
+func _confirm_button(key: String, text: String, warning: String, r: GemWorkshop.Result, hint := "") -> void:
 	var asking := pending == key
 	var b: Button
 	if key == "salvage":
 		var hold := HoldButton.new()
 		hold.held.connect(func(): _press_confirm(key))
 		_detail.add_child(hold)
-		hold.text = "Hold: " + text + "\n" + warning
+		hold.text = "Hold: " + text + ("\n" + warning if warning != "" else "")
 		b = hold
 		asking = false
 	else:
@@ -520,7 +519,10 @@ func _confirm_button(key: String, text: String, warning: String, r: GemWorkshop.
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.disabled = r != GemWorkshop.Result.OK
-	if asking:
+	if hint != "":
+		b.focus_entered.connect(func(): _focus.text = hint)
+		b.tooltip_text = hint
+	if asking or (key == "salvage" and warning != ""):
 		b.add_theme_color_override("font_color", STYLE.health)
 	if r != GemWorkshop.Result.OK:
 		b.text += "\n" + _why(r)
