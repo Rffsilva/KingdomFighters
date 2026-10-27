@@ -26,7 +26,7 @@ const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
-enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, STATS, OFFER, WEAPONS, ARMOR, SKILLS, DONE }
+enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, STATS, OFFER, UPGRADE, KIT, TREES, WEAPONS, ARMOR, SKILLS, DONE }
 
 ## The panel's size, and with the side panel of learned Skills.
 ## The width of a slot's Create, Rename, Appearance and Delete buttons.
@@ -61,6 +61,12 @@ var _from_trainer := false
 var _respend := false
 var _body: VBoxContainer
 var _title: Label
+## A new character's archetype, look and name while its first kit is picked,
+## and the Skills picked so far.
+var _kit_archetype: ArchetypeData
+var _kit_look: Appearance
+var _kit_name := ""
+var _kit_picks: Array[ActionData] = []
 ## The slot being created, levelled up or deleted.
 var _slot := 0
 ## The character being levelled up: a working copy, saved into the slot once
@@ -151,6 +157,12 @@ func _input(event: InputEvent) -> void:
 			_stop_level()
 		Page.STATS, Page.OFFER:
 			_stop_level()
+		Page.UPGRADE:
+			_show_offer(_pending[0])
+		Page.KIT:
+			_back_from_kit()
+		Page.TREES:
+			_show_trainer(_slot)
 		_:
 			# Leaving a level halfway drops it: nothing is saved.
 			_show_slots()
@@ -274,7 +286,68 @@ func _show_creator(slot: int) -> void:
 			roster.save()
 			_close_creator(slot)
 		else:
-			_create(archetype, look, given))
+			_begin_kit(archetype, look, given))
+
+
+## The creator is done: before the character is made, its first kit is picked
+## from the archetype's starter shelf (2 Specials, a Super, an Ultimate).
+func _begin_kit(a: ArchetypeData, look: Appearance, given: String) -> void:
+	_kit_archetype = a
+	_kit_look = look
+	_kit_name = given
+	_kit_picks.clear()
+	if a == null or a.starter_specials.is_empty():
+		_create(a, look, given)
+		return
+	_creator.visible = false
+	_show_kit()
+
+
+func _show_kit() -> void:
+	var step := _kit_picks.size()
+	var kind: CharacterSheet.Kind = CharacterSheet.SET_KINDS[step]
+	var kind_name: String = CharacterSheet.KIND_NAMES[kind]
+	_start_page(Page.KIT, "Your first Skills (%d of %d)" % [step + 1, CharacterSheet.SET_SIZE])
+	_box.visible = true
+	var preview := CharacterSheet.new()
+	preview.start_as(_kit_archetype)
+	var geared := preview.to_preset(CATALOG.presets, BASE)
+	var wording: String = ["first Special", "second Special", "Super", "Ultimate"][step]
+	_text("Pick your %s. You start with 2 Specials, a Super and an Ultimate, ready from level 1 whatever their stat requirements. Level-ups let you learn more or upgrade these." % wording)
+	var first: Button = null
+	for skill in _kit_archetype.shelf(kind):
+		if skill in _kit_picks:
+			continue
+		var b := _skill_card(skill, "%s %s · %s" % [ActionData.skill_class_name(skill.required_class), kind_name,
+			", ".join(SkillTags.of(skill))], SkillReadout.text(skill, geared, CONFIG))
+		b.pressed.connect(_kit_pick.bind(skill))
+		_body.add_child(b)
+		if first == null:
+			first = b
+	_button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _back_from_kit)
+	if first:
+		first.grab_focus()
+
+
+func _kit_pick(skill: ActionData) -> void:
+	_kit_picks.append(skill)
+	if _kit_picks.size() >= CharacterSheet.SET_SIZE:
+		var kit: Array[ActionData] = _kit_picks.duplicate()
+		_create(_kit_archetype, _kit_look, _kit_name, kit)
+	else:
+		_show_kit()
+
+
+## Back from a kit page: the previous pick, then the creator's last page.
+func _back_from_kit() -> void:
+	if not _kit_picks.is_empty():
+		_kit_picks.pop_back()
+		_show_kit()
+		return
+	_page = Page.CREATOR
+	_box.visible = false
+	if _creator:
+		_creator.visible = true
 
 
 func _close_creator(slot: int) -> void:
@@ -287,10 +360,12 @@ func _close_creator(slot: int) -> void:
 
 
 ## Makes the new character: the archetype, look and name picked in the creator.
-func _create(a: ArchetypeData, look: Appearance, given: String) -> void:
+func _create(a: ArchetypeData, look: Appearance, given: String, kit: Array[ActionData] = []) -> void:
 	var c := CharacterSheet.new()
 	if a:
 		c.start_as(a)
+	if not kit.is_empty():
+		c.start_kit(kit)
 	c.name = given
 	if c.name == "":
 		c.name = "Fighter %d" % (_slot + 1)
@@ -351,16 +426,40 @@ func _show_trainer(slot: int) -> void:
 	_text("\"Level %d, %d point%s spent. %s\"" % [c.picked(), c.spent_points(), "" if c.spent_points() == 1 else "s",
 		"%d level%s waiting for you." % [c.levels_to_pick(), "" if c.levels_to_pick() == 1 else "s"] if c.levels_to_pick() > 0
 		else "No new level waits. Earn XP in the Dungeon."])
-	_text("Level up spends a new level's stat points and picks its Skill. Reset points takes back every stat point so you can spend them again however you like (free); the Skills you have learned stay.")
+	_text("Level up spends a new level's stat points, then each Skill pick learns a new Skill or upgrades one you have. Reset points takes back every stat point so you can spend them again however you like (free); the Skills you have learned stay.")
 	var first: Button = null
 	if c.levels_to_pick() > 0:
 		first = _button(_body, "Level up (%d)" % c.levels_to_pick(), func(): _start_level(slot))
 	var reset := _button(_body, "Reset points", func(): _start_respend(slot))
 	reset.tooltip_text = "Take back all %d stat points and spend them again" % CharacterSheet.points_at(c.picked(), rules)
+	_button(_body, "Skill trees", _show_trees.bind(CharacterSheet.Kind.SPECIAL))
 	var leave := _button(_body, "Leave  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _leave_trainer)
 	(first if first else reset).grab_focus()
 	_draft = CharacterSheet.from_dict(c.to_dict())
 	_show_side(_draft.fighter_stats(BASE))
+
+
+## The character's Skill upgrade trees, to read (they are picked at level-ups).
+func _show_trees(kind: CharacterSheet.Kind) -> void:
+	var c: CharacterSheet = roster.slots[_slot]
+	_start_page(Page.TREES, "%s: Skill trees" % c.name)
+	_box.custom_minimum_size = BOX_SIZE_WITH_SIDE
+	var kinds := HBoxContainer.new()
+	kinds.add_theme_constant_override("separation", 8)
+	_body.add_child(kinds)
+	for k in 3:
+		var b := Button.new()
+		b.text = CharacterSheet.KIND_NAMES[k] + "s"
+		b.toggle_mode = true
+		b.button_pressed = k == kind
+		b.pressed.connect(_show_trees.bind(k))
+		kinds.add_child(b)
+	var view := SkillTreeView.new()
+	view.custom_minimum_size = Vector2(0, 540)
+	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(view)
+	view.setup(c, kind, false)
+	_button(_body, "Back to the Trainer  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_trainer.bind(_slot))
 
 
 ## Back to the courtyard.
@@ -540,10 +639,15 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	if _offer.is_empty():
 		_text("No %s can be offered yet: put points in the stats Skills require (Strength, Intelligence, Precision, Spirit or Dexterity)." %
 			kind_name)
-		_button(_body, "Continue", _picked.bind(null)).grab_focus()
+		var can_grow := _draft.learned(kind).any(func(a: ActionData): return _draft.can_upgrade(a))
+		if can_grow:
+			_button(_body, "Upgrade one of your %ss instead" % kind_name, _show_upgrade.bind(kind)).grab_focus()
+		_button(_body, "Continue", _picked.bind(null))
+		if not can_grow:
+			_body.get_child(_body.get_child_count() - 1).grab_focus()
 		return
 	var left := _draft.rerolls_left(kind, rules)
-	_text("Choose a %s. Offers are drawn like a raffle: each %s gets a ticket per point you have in the stats it requires, minus %d per point you're short of them (up to %d short; %d tickets in all). One you can't use yet stays locked until you meet its requirements." % [
+	_text("Learn a new %s, or upgrade one you have. Offers are drawn like a raffle: each %s gets a ticket per point you have in the stats it requires, minus %d per point you're short of them (up to %d short; %d tickets in all). One you can't use yet stays locked until you meet its requirements." % [
 		kind_name, kind_name, rules.offer_missing_point_penalty, rules.offer_lookahead_points, total])
 	var first: Button = null
 	for skill in _offer:
@@ -558,6 +662,10 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 		_body.add_child(b)
 		if first == null:
 			first = b
+	var upgradable := _draft.learned(kind).filter(func(a: ActionData): return _draft.can_upgrade(a))
+	var upgrade := _button(_body, "Upgrade one of your %ss instead  (%d with a tree to grow)" % [kind_name, upgradable.size()],
+		_show_upgrade.bind(kind))
+	upgrade.disabled = upgradable.is_empty()
 	var reroll := _button(_body, "Reroll  (%d of %d %s rerolls left)" % [left,
 		CharacterSheet.rerolls_for(kind, rules), kind_name], _reroll.bind(kind))
 	reroll.disabled = left <= 0
@@ -603,6 +711,27 @@ func _skill_card(skill: ActionData, info: String, damage := "") -> Button:
 	chart.custom_minimum_size = Vector2(220, 148)
 	row.add_child(chart)
 	return b
+
+
+## The Skill upgrade tree: this pick makes one of the character's Skills of
+## `kind` stronger instead of learning a new one.
+func _show_upgrade(kind: CharacterSheet.Kind) -> void:
+	_start_page(Page.UPGRADE, "%s: upgrade a %s" % [_draft.name, CharacterSheet.KIND_NAMES[kind]])
+	_box.custom_minimum_size = BOX_SIZE_WITH_SIDE
+	var view := SkillTreeView.new()
+	view.custom_minimum_size = Vector2(0, 540)
+	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(view)
+	view.setup(_draft, kind, true)
+	view.picked.connect(_upgraded.bind(kind))
+	_button(_body, "Back to the offer  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_offer.bind(kind))
+
+
+func _upgraded(skill: ActionData, node_id: String, kind: CharacterSheet.Kind) -> void:
+	if not _draft.pick_upgrade(skill, node_id):
+		return
+	_pending.pop_front()
+	_next_offer()
 
 
 func _picked(skill: ActionData) -> void:
@@ -1027,7 +1156,7 @@ func _show_side(s: FighterStats) -> void:
 		_small(_side_body, CharacterSheet.KIND_NAMES[kind] + "s", 17).add_theme_color_override(
 			"font_color", STYLE.grace_pale)
 		for a in skills:
-			var met := a.requirements_met(s)
+			var met := CharacterSheet.meets(a, s)
 			var needs := a.requirements_text()
 			var entry := HBoxContainer.new()
 			entry.add_theme_constant_override("separation", 8)

@@ -35,6 +35,12 @@ var stats: Array[int] = [0, 0, 0, 0, 0, 0]
 var specials: Array[ActionData] = []
 var supers: Array[ActionData] = []
 var ultimates: Array[ActionData] = []
+## The Skills picked at creation from the archetype's starter shelf: usable from
+## level 1 whatever their stat requirements (docs/design/skill-upgrades.md).
+var starter: Array[ActionData] = []
+## The upgrades picked, by Skill: the Skill's data file -> the node ids picked
+## in its tree, in order (docs/design/skill-upgrades.md).
+var upgrades := {}
 ## Rerolls spent, per kind (Kind order).
 var rerolls_used: Array[int] = [0, 0, 0]
 ## The offers rolled for `offer_level` and not answered yet, by kind: kept
@@ -98,6 +104,23 @@ func start_as(a: ArchetypeData) -> void:
 	armor_chosen = true
 	owned = a.starting_gear()
 	grant_free_skills()
+
+
+## Gives the character its first kit: `picks` are the Specials (2), the Super
+## and the Ultimate chosen from the archetype's shelf. They are learned,
+## equipped and usable whatever their requirements.
+func start_kit(picks: Array[ActionData]) -> void:
+	var kinds := SET_KINDS
+	for i in mini(picks.size(), SET_SIZE):
+		var skill := picks[i]
+		if skill == null:
+			continue
+		if skill not in learned(kinds[i]):
+			learned(kinds[i]).append(skill)
+		if skill not in starter:
+			starter.append(skill)
+		set_skills[i] = skill
+	skills_chosen = true
 
 
 ## Learns every Skill that requires no stats (the Neutral body Skills) that the
@@ -184,6 +207,34 @@ func knows(skill: ActionData) -> bool:
 	return skill in specials or skill in supers or skill in ultimates
 
 
+## The nodes picked in `skill`'s upgrade tree, in order.
+func upgrade_picks(skill: ActionData) -> Array:
+	return upgrades.get(skill.data_path(), [])
+
+
+## Whether `skill` is known and its tree has a tier left.
+func can_upgrade(skill: ActionData) -> bool:
+	return knows(skill) and not SkillUpgrades.finished(upgrade_picks(skill))
+
+
+## Picks node `id` next in `skill`'s tree. False (nothing changes) when the
+## Skill isn't known or `id` isn't one of its next choices.
+func pick_upgrade(skill: ActionData, id: String) -> bool:
+	var picks := upgrade_picks(skill)
+	if not can_upgrade(skill) or id not in SkillUpgrades.choices(picks) or SkillUpgrades.node(skill, id).is_empty():
+		return false
+	upgrades[skill.data_path()] = picks + [id]
+	return true
+
+
+## How many upgrades have been picked in all.
+func upgrades_picked() -> int:
+	var n := 0
+	for key in upgrades:
+		n += upgrades[key].size()
+	return n
+
+
 ## A FighterStats with this character's level and stats, for StatRules
 ## totals and Skill requirements: a copy of `base` (its base numbers) when
 ## given.
@@ -194,6 +245,8 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 	s.level = level
 	for k in STAT_KEYS.size():
 		s.set(STAT_KEYS[k], stats[k])
+	s.free_skills = starter.duplicate()
+	s.upgrades = upgrades.duplicate(true)
 	s.learned_specials = specials.duplicate()
 	s.learned_supers = supers.duplicate()
 	s.learned_ultimates = ultimates.duplicate()
@@ -237,10 +290,12 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 		s.specials = set_slots(Kind.SPECIAL, in_hand, s)
 		s.supers = set_slots(Kind.SUPER, in_hand, s)
 		s.ultimate = _first(set_slots(Kind.ULTIMATE, in_hand, s))
+		SkillUpgrades.bake_kit(s, upgrades)
 		return s
 	s.specials = _equip(specials, FighterStats.SPECIAL_SLOTS, in_hand, [], s)
 	s.supers = _equip(supers, FighterStats.SUPER_SLOTS, in_hand, [], s)
 	s.ultimate = _first(_equip(ultimates, 1, in_hand, [], s))
+	SkillUpgrades.bake_kit(s, upgrades)
 	return s
 
 
@@ -354,7 +409,7 @@ static func hands(p: FighterStats) -> Array:
 ## always, a typed one with a weapon of its type. With `s`, a Skill whose
 ## requirements `s` doesn't meet is locked (learned early from an offer).
 static func usable(a: ActionData, hands: Array, s: FighterStats = null) -> bool:
-	if s and not a.requirements_met(s):
+	if s and not meets(a, s):
 		return false
 	if a.required_class == ActionData.WeaponClass.NONE:
 		return true
@@ -362,6 +417,11 @@ static func usable(a: ActionData, hands: Array, s: FighterStats = null) -> bool:
 		if w and w.has_type(a.required_class):
 			return true
 	return false
+
+
+## Whether `s` meets `a`'s stat requirements, a starter Skill's waived.
+static func meets(a: ActionData, s: FighterStats) -> bool:
+	return a.requirements_met(s) or a in s.free_skills
 
 
 static func _first(list: Array[ActionData]) -> ActionData:
@@ -419,6 +479,8 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"supers": _paths(supers),
 		"ultimates": _paths(ultimates),
 		"rerolls_used": rerolls_used.duplicate(),
+		"upgrades": upgrades.duplicate(true),
+		"starter": _paths(starter),
 		"offer_level": offer_level,
 		"offers": _offer_paths(),
 		"weapons": weapons.map(func(w: WeaponData): return _worn_entry(w, inline_worn)),
@@ -464,6 +526,16 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	var used: Array = d.get("rerolls_used", [])
 	for k in mini(used.size(), c.rerolls_used.size()):
 		c.rerolls_used[k] = int(used[k])
+	c.starter = _skills(d.get("starter", []))
+	var saved_upgrades = d.get("upgrades", {})
+	if saved_upgrades is Dictionary:
+		for key in saved_upgrades:
+			var skill := _load(str(key)) as ActionData
+			var picks: Array = []
+			if saved_upgrades[key] is Array:
+				picks = saved_upgrades[key].map(func(id): return str(id))
+			if skill != null and SkillUpgrades.valid(skill, picks) and not picks.is_empty():
+				c.upgrades[str(key)] = picks
 	c.offer_level = int(d.get("offer_level", 0))
 	var saved_offers: Dictionary = d.get("offers", {})
 	c.grant_free_skills()

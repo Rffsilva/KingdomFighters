@@ -20,7 +20,7 @@ static func _load() -> Dictionary:
 static func id_for(skill: ActionData) -> String:
 	if skill == null:
 		return ""
-	return _load().get("skills", {}).get(skill.resource_path, "")
+	return _load().get("skills", {}).get(skill.data_path(), "")
 
 
 ## The purpose's name ("Combo starter"), "" if the Skill has none.

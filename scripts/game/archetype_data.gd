@@ -18,6 +18,18 @@ extends Resource
 ## archetype has its tier 1 set, the Light tier of its armor type stands in.
 @export var armor: Array[ArmorData] = [null, null, null, null]
 
+## The starter shelf: the Skills a new character picks its first kit from, 2 of
+## the Specials, 1 of the Supers, 1 of the Ultimates (tools/gen_starter_kits.py).
+## They ignore their stat requirements (CharacterSheet.starter).
+@export var starter_specials: Array[ActionData] = []
+@export var starter_supers: Array[ActionData] = []
+@export var starter_ultimates: Array[ActionData] = []
+
+
+## The shelf of `kind`.
+func shelf(kind: int) -> Array[ActionData]:
+	return [starter_specials, starter_supers, starter_ultimates][kind]
+
 
 ## Every starting item: weapons, then armor, without empties or repeats.
 func starting_gear() -> Array[Resource]:
