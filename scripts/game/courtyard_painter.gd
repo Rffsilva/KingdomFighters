@@ -76,7 +76,7 @@ func _tick() -> int:
 ## and breathing. False when it is off screen, so the caller skips drawing it.
 func _npc_begin(canvas: CanvasItem, id: StringName, origin: Vector2, scale: float) -> bool:
 	var p := at(origin)
-	if not canvas.get_viewport_rect().grow(NPC_CULL).has_point(p):
+	if not ArenaView.screen_rect(canvas).grow(NPC_CULL).has_point(p):
 		return false
 	var b := NpcMotion.breath(id, _tick())
 	canvas.draw_set_transform(p, 0.0, Vector2(scale, scale * (1.0 + b)))
@@ -813,7 +813,7 @@ func _draw_kingdom_bank(canvas: CanvasItem) -> void:
 
 ## The bank's teller in the window: a green visor, and a coin tossed in an arc.
 func _draw_teller(canvas: CanvasItem, win: Rect2) -> void:
-	if not canvas.get_viewport_rect().grow(NPC_CULL).has_point(win.get_center()):
+	if not ArenaView.screen_rect(canvas).grow(NPC_CULL).has_point(win.get_center()):
 		return
 	var t := _tick()
 	var mid := win.get_center().x

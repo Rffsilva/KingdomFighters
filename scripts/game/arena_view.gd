@@ -216,11 +216,19 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+## The visible screen of a node. A node that has left the tree (a scene is
+## changing) has none: the design size stands in, and the engine logs no error.
+static func screen_rect(item: CanvasItem) -> Rect2:
+	if item.is_inside_tree():
+		return item.get_viewport_rect()
+	return Rect2(Vector2.ZERO, Vector2(1280, 720))
+
+
 ## The ground in screen pixels with the camera at zero (a little mist around):
 ## the arena, or the courtyard's bounds. The floor's texture covers this, or
 ## the screen when that is bigger.
 func _floor_rect() -> Rect2:
-	var screen := get_viewport_rect().size
+	var screen := screen_rect(self).size
 	var rect := Rect2(Vector2.ZERO, screen)
 	if sim == null:
 		return rect
@@ -240,7 +248,7 @@ func _floor_rect() -> Rect2:
 ## `scroll_vertical` is on, as in the dungeon.)
 ## `follow` is how much of the way to go (1 = all of it).
 func center_on(pos: Vector2i, follow := 1.0) -> void:
-	var screen := get_viewport_rect().size
+	var screen := screen_rect(self).size
 	var rect := _floor_rect()
 	var at_x := ARENA_CENTER.x + float(pos.x) / CombatSim.UNITS_PER_PX
 	var low := rect.position.x
@@ -257,7 +265,7 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 ## Redraws the floor's texture when the screen or the arena changed. It is
 ## drawn at the screen's real resolution, so it stays as sharp as the rest.
 func _update_floor() -> void:
-	var view := get_viewport_rect().size
+	var view := screen_rect(self).size
 	var k := get_viewport().get_final_transform().get_scale().x
 	if live_floor.is_valid():
 		_floor_sprite.visible = false
@@ -470,7 +478,7 @@ func _play_sounds(events: Array[Dictionary]) -> void:
 ## 1 on screen, fading to 0 over HEARING_FADE pixels beyond its edge.
 func _hearing(pos: Vector2i) -> float:
 	var p := to_screen(pos)
-	var screen := get_viewport_rect().size
+	var screen := screen_rect(self).size
 	var beyond := maxf(maxf(-p.x, p.x - screen.x), maxf(-p.y, p.y - screen.y))
 	return clampf(1.0 - maxf(beyond, 0.0) / HEARING_FADE, 0.0, 1.0)
 
@@ -483,7 +491,7 @@ func _popup(text: String, pos: Vector2i, color: Color) -> Dictionary:
 ## body, telegraph or effects) shows: a dungeon holds dozens, most far away.
 func _far_off_screen(f: FighterState) -> bool:
 	var at := to_screen(f.pos)
-	var size := get_viewport_rect().size
+	var size := screen_rect(self).size
 	return at.x < -OFF_SCREEN_PX or at.x > size.x + OFF_SCREEN_PX or at.y < -OFF_SCREEN_PX or at.y > size.y + OFF_SCREEN_PX
 
 
@@ -497,7 +505,7 @@ func _draw() -> void:
 	if live_floor.is_valid():
 		live_floor.call(self)
 	else:
-		_draw_embers(get_viewport_rect().size)
+		_draw_embers(screen_rect(self).size)
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
 	var order := []
 	for i in sim.fighters.size():
@@ -821,7 +829,7 @@ func _draw_shards() -> void:
 func _draw_hard_wave() -> void:
 	if hard_wave_ticks <= 0:
 		return
-	var screen := get_viewport_rect().size
+	var screen := screen_rect(self).size
 	var fade := float(hard_wave_ticks) / HARD_WAVE_TICKS
 	# A slow throb on top of the fade.
 	var pulse := 0.75 + 0.25 * sin(hard_wave_ticks * 0.35)

@@ -74,7 +74,7 @@ func tint_of(kind: StringName) -> Color:
 
 ## The tiles on screen, as a Rect2i of tile coordinates (clamped to the map).
 func visible_tiles() -> Rect2i:
-	var screen := view.get_viewport_rect().size
+	var screen := ArenaView.screen_rect(view).size
 	var origin := Vector2(map.origin_px())
 	var top_left := _to_dungeon(Vector2(-MARGIN, -MARGIN)) - origin
 	var bottom_right := _to_dungeon(screen + Vector2(MARGIN, MARGIN)) - origin
