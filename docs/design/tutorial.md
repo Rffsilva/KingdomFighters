@@ -32,6 +32,15 @@ The coordinator's polish list asked for "a short fourth Kingdom level in the cou
 - Progress is saved in the tutorial's file (`user://tutorial.cfg`, section `kingdom_tour`); the tour starts at the first stop not finished. Talking to the Helper again ends a tour under way.
 - Not in the Online courtyard (the Helper sends players to their own castle there). Tests: `tests/test_courtyard.gd` (`_test_tour`).
 
+### Full Kingdom tour (built 2026-10-28, wording Proposed)
+Ricardo's friends had "no idea what to do": what a dungeon is, what to progress, what the items do. The tour grew from 8 to **10 stops** and gained a welcome and a closing card (`KingdomTour`, `data/tutorial/kingdom_tour.tres`, `TourCard`):
+- **The first run offers it by itself.** The first time a device opens the Kingdom courtyard (`KingdomTour.should_offer`: nothing finished and never offered; never headless), the **welcome card** shows the loop (fight, XP and loot, wear gear and spend levels, go deeper) with **Show me around** and **Not now**. Not now says where the Helper is. The offer is made once (`user://tutorial.cfg`, key `offered`).
+- **Replay**: the Helper's Kingdom button (it resumes at the first unfinished stop, and opens on the welcome card when nothing is finished). The Info tab's pitch and the Glossary's new **Your Kingdom: what to do** section say where it is.
+- **Stops, in walking order**: Armory (gear, the 2 Specials, Super and Ultimate, locks), Trainer (levels, 6 points, learn or upgrade, reset), Gemsmith (gem slots, the risk of setting), Blacksmith (+1 to +12, failures from +6, destruction from +10, Merge), Kingdom Bank, training pen, Wardrobe (3 slots, only look and name change), Herald (online, parties, colors), Arena (rounds, walk out for the chest), Dungeon (what it is, floors, monster level, the end chest, opening the next floor and dungeon). The **closing card** lists four first steps.
+- **Online**: the Online courtyard has no tour (the live room can't pause); the Herald stop teaches it, and the Dungeon and Herald cards cover parties.
+- **Player colors** (a fix from the same feedback: "you don't know what your color is, so you don't know what your chest is"): in an Online dungeon party the player's own seat color is a ring under their feet and a line in the corner ("You are Blue: your chest has a blue ring"); names are Blue, Green, Violet and Ice (`DungeonMinimap.mate_color_name`).
+- Tests: `test_courtyard` (`_test_tour`), `test_dungeon_run`, `test_glossary`.
+
 The combat lessons were checked against the combat rework on the same pass: the Specials card named a third key that no longer exists (`{special_y}`), and the level blurbs and a chapter still spoke of weapon sets. `test_cards_name_real_buttons` now fails when a card names a button that isn't an action or mentions weapon sets.
 
 ## New player review (built 2026-10-26)
