@@ -292,6 +292,13 @@ func _idle_close() -> void:
 	room.saves.now_override = start + rules.slot_idle_minutes * 60 + 10
 	gateway._close_idle_slots(room)
 	_check(room.saves.saves.is_empty(), "a slot idle for longer than the timeout closes by itself")
+	var arena := _entry(room.saves.new_id())
+	arena.kind = DungeonSaves.KIND_ARENA
+	room.saves.now_override = start
+	room.saves.put(arena)
+	room.saves.now_override = start + rules.slot_idle_minutes * 60 + 10
+	gateway._close_idle_slots(room)
+	_check(room.saves.saves.is_empty(), "an idle Arena slot closes by itself too")
 	rules.slot_idle_minutes = 0
 	room.saves.put(_entry(room.saves.new_id()))
 	room.saves.now_override += 365 * 24 * 3600
