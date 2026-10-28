@@ -1,39 +1,18 @@
 {
- "elements": {
-  "slash": {
-   "status": "bleeding"
-  },
-  "pierce": {
-   "status": "bleeding"
-  },
-  "blunt": {
-   "status": "staggered"
-  },
-  "fire": {
-   "status": "burning"
-  },
-  "ice": {
-   "status": "chilled"
-  },
-  "nature": {
-   "status": "poisoned"
-  },
-  "lightning": {
-   "status": "dazed"
-  },
-  "holy": {
-   "status": "winded"
-  },
-  "sacred": {
-   "status": "winded"
-  },
-  "arcane": {
-   "status": "bound"
-  },
-  "ki": {
-   "status": "winded"
-  }
+ "purpose_status": {
+  "control": "rooted",
+  "zoning": "slowed",
+  "mobility": "slowed",
+  "starter": "slowed",
+  "extender": "slowed",
+  "displacement": "slowed",
+  "crowd": "burning",
+  "burst": "staggered",
+  "finisher": "staggered",
+  "reversal": "staggered",
+  "poke": "bleeding"
  },
+ "default_status": "poisoned",
  "trees": {
   "attack": {
    "a": {
@@ -98,7 +77,7 @@
    "a2m": {
     "tier": 3,
     "name": "Affliction",
-    "text": "Puts its element's status on whoever it hits, and hits harder.",
+    "text": "Puts a status that fits its job on whoever it hits, and hits harder.",
     "fx": {
      "add_status": true,
      "damage": 25
@@ -138,7 +117,7 @@
    "a2n": {
     "tier": 3,
     "name": "Festering",
-    "text": "Puts its element's status on, for much longer.",
+    "text": "Puts that status on, for much longer.",
     "fx": {
      "add_status": true,
      "status": 100,

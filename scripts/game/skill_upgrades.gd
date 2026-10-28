@@ -14,7 +14,6 @@ const DEPTH := 3
 ## Effects a chained follow-up (next_action) shares with its head.
 const CHAIN_FX := ["damage", "area", "status", "hitstun", "add_status", "heal"]
 const STATUS_DIR := "res://data/statuses/"
-const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 
 static var _data := {}
 
@@ -27,9 +26,9 @@ static func data() -> Dictionary:
 	return _data
 
 
-## Damage type -> {status}.
-static func elements() -> Dictionary:
-	return data().get("elements", {})
+## The status a Skill of `purpose` gets from Affliction.
+static func status_for(purpose: String) -> String:
+	return data().get("purpose_status", {}).get(purpose, data().get("default_status", ""))
 
 
 # --- Trees ---
@@ -117,7 +116,7 @@ static func from_fx(skill: ActionData, fx: Dictionary, picks: Array = []) -> Act
 
 static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> ActionData:
 	var a: ActionData = skill.duplicate()
-	apply_fx(a, fx, head)
+	apply_fx(a, fx, head, skill)
 	if skill.next_action != null and depth < 4:
 		var chain := {}
 		for key in CHAIN_FX:
@@ -127,9 +126,9 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 	return a
 
 
-## Applies `fx` to `a`, a copy. `head` is false for a chained follow-up, which
+## Applies `fx` to `a`, a copy of `source`. `head` is false for a chained follow-up, which
 ## only shares the damage, area, status and hitstun effects.
-static func apply_fx(a: ActionData, fx: Dictionary, head: bool) -> void:
+static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionData) -> void:
 	var damage := int(fx.get("damage", 0))
 	if damage != 0:
 		if a.required_class == ActionData.WeaponClass.MELEE or a.required_class == ActionData.WeaponClass.RANGED:
@@ -176,7 +175,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool) -> void:
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
-		var status := _element_status(a)
+		var status := _purpose_status(source)
 		if status != null:
 			a.hit_status = status
 
@@ -194,9 +193,9 @@ static func _buff_longer(b: BuffData, percent: int) -> BuffData:
 	return longer
 
 
-## The status of `a`'s element (Burning for Fire), null if there is none.
-static func _element_status(a: ActionData) -> BuffData:
-	var id: String = elements().get(str(LOOKS.damage_type(a.id)), {}).get("status", "")
+## The status Affliction gives `a`, by its purpose (Control roots, Burst staggers), null if there is none.
+static func _purpose_status(a: ActionData) -> BuffData:
+	var id := status_for(SkillPurposes.id_for(a))
 	var path := STATUS_DIR + id + ".tres"
 	return load(path) if id != "" and ResourceLoader.exists(path) else null
 
