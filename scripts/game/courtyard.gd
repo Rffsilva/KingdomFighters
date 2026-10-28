@@ -92,6 +92,8 @@ var _chest_to_kingdom := false
 var gate: DungeonGate
 ## The Arena Master's menu (Online mode only).
 var desk: Control
+## The Herald's menu: Online or Offline, in both modes.
+var herald_menu: HeraldMenu
 var menu: CourtyardMenu
 ## The menu's go-offline button (Online mode sets it; empty hides it).
 var offline_text := ""
@@ -176,6 +178,12 @@ func _ready() -> void:
 	gate.closed.connect(_on_gate_closed)
 	gate.descend.connect(_on_descend)
 	layer.add_child(gate)
+	herald_menu = HeraldMenu.new()
+	herald_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	herald_menu.closed.connect(_on_gate_closed)
+	herald_menu.online_picked.connect(_on_herald_online)
+	herald_menu.offline_picked.connect(_on_herald_offline)
+	layer.add_child(herald_menu)
 	menu = CourtyardMenu.new(bindings, leave_text, pause_in_menu)
 	menu.offline_text = offline_text
 	menu.offline_pressed.connect(_go_offline)
@@ -315,7 +323,7 @@ func _physics_process(_delta: float) -> void:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
 		use_spot(spot.id)
-		if chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or (desk != null and desk.visible):
+		if chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or (desk != null and desk.visible):
 			return
 	if tour_active and not _menu_up():
 		_tour_check()
@@ -336,7 +344,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return tour_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or (desk != null and desk.visible) or menu.is_open()
+	return tour_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or (desk != null and desk.visible) or menu.is_open()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -398,8 +406,7 @@ func use_spot(id: StringName) -> void:
 				arrive_at = &"duel_pit"
 				get_tree().change_scene_to_file(DUEL_PIT)
 		&"online":
-			get_tree().paused = false
-			get_tree().change_scene_to_file(ONLINE_SCENE)
+			open_herald()
 		&"gatekeeper":
 			_open_gate()
 		&"duel0", &"duel1", &"pit0", &"pit1":
@@ -655,6 +662,37 @@ func _on_pen_changed() -> void:
 
 func _leave() -> void:
 	get_tree().change_scene_to_file(KINGDOM)
+
+
+## The Herald's menu (Online or Offline), over the courtyard.
+func open_herald() -> void:
+	get_tree().paused = pause_in_menu
+	touch.release_all()
+	touch.visible = false
+	herald_menu.open(is_online())
+
+
+## Whether this courtyard is a server's (Online mode).
+func is_online() -> bool:
+	return false
+
+
+func _on_herald_online() -> void:
+	if is_online():
+		_on_gate_closed()
+		_say("You are already online.")
+		return
+	get_tree().paused = false
+	get_tree().change_scene_to_file(ONLINE_SCENE)
+
+
+func _on_herald_offline() -> void:
+	if is_online():
+		get_tree().paused = false
+		_go_offline()
+		return
+	_on_gate_closed()
+	_say("You are already in your own castle.")
 
 
 ## Online mode only: leaves the room and plays the same character in the offline castle.

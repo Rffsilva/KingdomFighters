@@ -188,6 +188,15 @@ func _scenes() -> void:
 		_check(shop.visible and not paused, "the %s opens without pausing the room" % shop_id)
 		shop.close()
 		_check(not shop.visible and yard.sim.fighters.size() == 3, "and closes with the room still there")
+	yard.use_spot(&"online")
+	_check(yard.herald_menu.visible and not paused, "the Herald's menu opens in the room")
+	var went_to := []
+	yard.open_scene = func(path: String): went_to.append(path)
+	yard.herald_menu.online_picked.emit()
+	_check(went_to.is_empty() and not yard.link._over, "picking Online in a room stays in it")
+	yard.use_spot(&"online")
+	yard.herald_menu.close()
+	_check(not yard.herald_menu.visible and yard.sim.fighters.size() == 3, "the Herald's menu closes with the room still there")
 	var left := []
 	yard.open_scene = func(path: String): left.append(path)
 	yard.use_spot(&"trainer")
