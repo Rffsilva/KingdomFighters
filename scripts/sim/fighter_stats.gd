@@ -15,7 +15,7 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var health_regen := false
 @export var max_mana := 100
 ## Pixels per second.
-@export var move_speed := 150
+@export var move_speed := 173
 ## Pixels.
 @export var body_radius := 24
 @export var rank: Rank = Rank.NORMAL
