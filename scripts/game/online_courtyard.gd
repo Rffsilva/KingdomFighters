@@ -124,9 +124,6 @@ func use_spot(id: StringName) -> void:
 	if CourtyardLayout.duel_mark_of(id) >= 0:
 		_use_mark(CourtyardLayout.duel_mark_of(id))
 		return
-	if id == &"online":
-		_say("You are already online.")
-		return
 	if id == &"arena":
 		_open_desk()
 		return
@@ -146,6 +143,10 @@ func use_spot(id: StringName) -> void:
 		shop.open(roster, CharactersScreen.courtyard_slot)
 		return
 	super.use_spot(id)
+
+
+func is_online() -> bool:
+	return true
 
 
 ## Everyone standing in the gate hall, this player first.
