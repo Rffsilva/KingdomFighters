@@ -19,6 +19,7 @@ func _init() -> void:
 		test_rebind_to_single_key,
 		test_keyboard_chord_rebind,
 		test_keyboard_default_layout,
+		test_old_keyboard_defaults_migrate,
 		test_wasd_steers_menus,
 		test_touch_buttons,
 		test_every_action_has_defaults,
@@ -146,9 +147,9 @@ func test_keyboard_default_layout() -> void:
 	var expected := {
 		"move_up": [KEY_W], "move_left": [KEY_A], "move_down": [KEY_S], "move_right": [KEY_D],
 		"normal": [KEY_J], "unique": [KEY_K],
-		"defense": [KEY_I], "dodge": [KEY_SPACE],
-		"special_1": [KEY_1], "special_2": [KEY_2],
-		"super": [KEY_Q], "ultimate": [KEY_R],
+		"defense": [KEY_L], "dodge": [KEY_SPACE],
+		"special_1": [KEY_I], "special_2": [KEY_O],
+		"super": [KEY_Q], "ultimate": [KEY_E],
 	}
 	for action in expected:
 		var codes: Array = expected[action].map(func(key: Key) -> String: return _k(key))
@@ -156,8 +157,22 @@ func test_keyboard_default_layout() -> void:
 	var s := b.evaluate(_held([_k(KEY_Q)]))
 	_check(s.super.pressed and not s.dodge.held, "Q alone is the Super")
 	b = InputBindings.new()
-	s = b.evaluate(_held([_k(KEY_R)]))
-	_check(s.ultimate.pressed, "R is the Ultimate")
+	s = b.evaluate(_held([_k(KEY_E)]))
+	_check(s.ultimate.pressed, "E is the Ultimate")
+
+
+func test_old_keyboard_defaults_migrate() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("KEYBOARD", "defense", PackedStringArray([_k(KEY_I)]))
+	cfg.set_value("KEYBOARD", "special_1", PackedStringArray([_k(KEY_1)]))
+	cfg.set_value("KEYBOARD", "ultimate", PackedStringArray([_k(KEY_R)]))
+	cfg.set_value("KEYBOARD", "special_2", PackedStringArray([_k(KEY_P)]))
+	var b := InputBindings.new()
+	b.from_config(cfg)
+	_check(b.binding(K, "defense") == [_k(KEY_L)], "untouched Block moves to L")
+	_check(b.binding(K, "special_1") == [_k(KEY_I)], "untouched Special 1 moves to I")
+	_check(b.binding(K, "ultimate") == [_k(KEY_E)], "untouched Ultimate moves to E")
+	_check(b.binding(K, "special_2") == [_k(KEY_P)], "a rebound Special 2 is kept")
 
 
 func test_wasd_steers_menus() -> void:

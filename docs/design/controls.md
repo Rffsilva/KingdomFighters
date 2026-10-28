@@ -48,11 +48,11 @@ View resets (Training Room) and Start / Menu opens the menu on both.
 |---|---|
 | Move | W A S D (they steer the menus too, like the arrows) |
 | Combo / Unique | J / K |
-| Block / parry | I |
+| Block / parry | L |
 | Dash | Space |
-| Specials | 1 / 2 |
+| Specials | I / O |
 | Super | Q |
-| Ultimate | R |
+| Ultimate | E |
 | Menu | Esc |
 
 ## Touch

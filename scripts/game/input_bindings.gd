@@ -55,12 +55,22 @@ const DEFAULTS := {
 		"move_up": ["k:%d" % KEY_W], "move_down": ["k:%d" % KEY_S],
 		"move_left": ["k:%d" % KEY_A], "move_right": ["k:%d" % KEY_D],
 		"normal": ["k:%d" % KEY_J], "unique": ["k:%d" % KEY_K],
-		"defense": ["k:%d" % KEY_I], "dodge": ["k:%d" % KEY_SPACE],
-		"special_1": ["k:%d" % KEY_1], "special_2": ["k:%d" % KEY_2],
-		"super": ["k:%d" % KEY_Q], "ultimate": ["k:%d" % KEY_R],
+		"defense": ["k:%d" % KEY_L], "dodge": ["k:%d" % KEY_SPACE],
+		"special_1": ["k:%d" % KEY_I], "special_2": ["k:%d" % KEY_O],
+		"super": ["k:%d" % KEY_Q], "ultimate": ["k:%d" % KEY_E],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
 	Device.GAMEPAD: ARCADE,
+}
+
+## The keyboard keys these actions had before 2026-10-28 (Block L, Specials
+## I / O and Ultimate E replaced them). A saved keyboard binding that still
+## equals one of these was never changed by the player, so it takes the new
+## default.
+const OLD_KEYBOARD_DEFAULTS := {
+	"defense": ["k:%d" % KEY_I],
+	"special_1": ["k:%d" % KEY_1], "special_2": ["k:%d" % KEY_2],
+	"ultimate": ["k:%d" % KEY_R],
 }
 
 ## The gamepad presets, in menu order: [id, label]. Custom is the player's.
@@ -428,7 +438,9 @@ func load_saved() -> void:
 func from_config(cfg: ConfigFile) -> void:
 	for action in bindings[Device.KEYBOARD]:
 		if cfg.has_section_key("KEYBOARD", action):
-			bindings[Device.KEYBOARD][action] = Array(cfg.get_value("KEYBOARD", action))
+			var saved := Array(cfg.get_value("KEYBOARD", action))
+			if saved != OLD_KEYBOARD_DEFAULTS.get(action, []):
+				bindings[Device.KEYBOARD][action] = saved
 	for action in custom_gamepad:
 		if cfg.has_section_key("GAMEPAD", action):
 			custom_gamepad[action] = Array(cfg.get_value("GAMEPAD", action))
