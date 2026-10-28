@@ -36,7 +36,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Fewer statuses** (built 2026-10-27): 9 to 6: Bound into Rooted (75 frames), Chilled into Slowed, Winded / Dazed into Staggered; Skill data, icons, sounds, Glossary, Tutorial lesson and docs follow; saves are untouched (Skills reference the status files, not ids).
 - [x] **Duel Pit always open, with an exit; versus AI moves to Versus; a better Kingdom Training Room** (built 2026-10-27): the Duel Pit is player vs player only, always open, Esc / Start cancels a duel; the courtyard menu has a **Training pen** page (`PenOptions`: dummy behavior, race, unit type, level, infinite Stamina and Mana, Super gauge, hitboxes, reset). See [design/arena.md](design/arena.md#the-duel-pit).
 - [ ] **Training pen extras** (added 2026-10-27): frame by frame stepping, the dummy's weapon and drops, boss dummies and a pen in the Online courtyard (it has its own dummy per screen); the Training Room has these. **Status:** on request
-- [x] **Online as a courtyard door, courtyard speed +50%** (built 2026-10-27): the Online door west of the Arena opens the Online page; the main menu entry is gone; courtyard walking is +50% (`SimConfig.walk_speed_increase_percent`, not in the pen or in duels).
+- [x] **Online as a courtyard door, courtyard speed +50%** (built 2026-10-27): the Online door west of the Arena opens the Online page; the main menu entry was gone until 2026-10-28, when it came back as the second entry; courtyard walking is +50% (`SimConfig.walk_speed_increase_percent`, not in the pen or in duels).
   **Status:** ready · **Size:** M · **Waiting for:** nothing
 
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))

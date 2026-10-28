@@ -182,6 +182,9 @@ func _build_main() -> Control:
 	_first_button = _menu_button(column, "Play", func():
 		_open_battle = false
 		get_tree().change_scene_to_file(KINGDOM), &"kingdom")
+	_menu_button(column, "Online", func():
+		_open_battle = false
+		get_tree().change_scene_to_file(ONLINE), &"online")
 	_menu_button(column, "Battle", _show_battle, &"battle")
 	_menu_button(column, "Settings", _show_settings, &"settings")
 	_menu_button(column, "Info", _show_info, &"info")
