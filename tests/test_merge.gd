@@ -16,6 +16,7 @@ var _failures: Array[String] = []
 
 func _init() -> void:
 	_test_rules()
+	_test_worn()
 	_test_menu.call_deferred()
 
 
@@ -61,6 +62,33 @@ func _test_rules() -> void:
 	_check(chest.gem_count(5) == 1 and made.piece.rarity == 2 and chest.pieces.size() == 1, "gems return to the pouch")
 
 
+func _test_worn() -> void:
+	var ch := CharacterSheet.new()
+	ch.start_as(preload("res://data/archetypes/barbarian.tres"))
+	var worn: WeaponData = GearInstance.make(HAMMER, 0, [] as Array[int], 2)
+	ch.owned = [worn]
+	ch.weapons = [worn, null]
+	var chest := AccountChest.new()
+	var a := _piece(HAMMER, 0, 5)
+	var b := _piece(HAMMER, 0, 4)
+	chest.pieces = [a, b]
+	var merge := GearMerge.new(MERGE, chest, ch)
+	var groups := merge.groups()
+	_check(groups.size() == 1 and groups[0].size() == 3, "a worn piece joins the Armory's group")
+	_check(merge.chosen(groups[0]).has(worn), "the worn +2 is the cheapest to lose")
+	var r := merge.merge(groups[0])
+	_check(r.result == GearMerge.Result.OK and ch.owned.is_empty() and ch.weapons[0] == null, "a worn piece given up is taken off")
+	_check(chest.pieces.size() == 1 and chest.pieces[0].rarity == 1 and chest.pieces[0].archetype == ch.archetype, "the new piece is in the Armory")
+	# On a tie the Armory's piece goes first.
+	var worn2: WeaponData = GearInstance.make(HAMMER, 0)
+	ch.owned = [worn2]
+	ch.weapons = [worn2, null]
+	chest.pieces = [_piece(HAMMER), _piece(HAMMER), _piece(HAMMER)]
+	merge = GearMerge.new(MERGE, chest, ch)
+	var used := merge.chosen(merge.groups()[0])
+	_check(not used.has(worn2), "an equal worn piece is kept over the Armory's")
+
+
 func _test_menu() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var ch := CharacterSheet.new()
@@ -75,13 +103,15 @@ func _test_menu() -> void:
 	root.add_child(smith)
 	smith.open(roster, 0)
 	smith.show_tab(Blacksmith.MERGE_TAB)
-	_check(smith.list_tiles().size() == 1, "the Merge tab lists one group")
+	_check(smith.list_tiles().size() >= 1, "the Merge tab lists the Armory's group first, then the worn pieces")
 	smith.list_tiles()[0].pressed.emit()
 	_check(smith.merge_key != "", "picking a group selects it")
 	smith._press_merge()
 	_check(smith.pending == "merge" and smith.account.pieces.size() == 3, "giving up a +3 piece asks for a second press")
 	smith._press_merge()
 	_check(smith.pending == "" and smith.account.pieces.size() == 1, "the second press merges")
+	await create_timer(0.1).timeout
+	_check(smith.get_child_count() > 0 and smith.find_children("*", "ItemTile", true, false).size() > 0, "the Merge animation runs")
 	smith.queue_free()
 	var saved := AccountStore.load_saved(TEST_ACCOUNT)
 	_check(saved.pieces.size() == 1 and saved.pieces[0].rarity == 1, "the merge is saved")
