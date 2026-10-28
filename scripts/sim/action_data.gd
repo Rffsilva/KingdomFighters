@@ -58,6 +58,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## reach / half_width box: the tangent of its half angle in percent (100 = 45
 ## degrees). 0 = SimConfig.normal_cone_percent for a melee Combo; negative = no cone.
 @export var cone_percent := 0
+## A Unique a Combo hit that connected can cancel into, in the hit's AF and
+## the chain window after it (CombatSim.is_unique_cancel).
+@export var combo_cancel := false
 @export var area_radius := 0
 ## Proximity lock: when the action starts, the character turns to face the
 ## nearest opponent whose body edge is at most this many pixels away,

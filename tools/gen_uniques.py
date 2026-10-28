@@ -87,6 +87,14 @@ UNIQUES = {
 # family's weapon files as <name>.tres: ProjectileData fields. A beam is short
 # (speed x lifetime is about 130 px, plus the spawn distance) and much thicker
 # than a normal projectile (radius 32, a bolt's is 10 to 14).
+# Uniques a Combo hit that connected can cancel into (ActionData.combo_cancel):
+# the ones that read as a follow-up to a combo. The slow set-ups (Colossus
+# Crush), openers (Impaling Lunge), ranged and area casts are left out.
+COMBO_CANCEL = {"war_hammer", "bloodsand_axe", "colosseum_halberd", "dawnbreaker", "dawnfist_wraps",
+                "thornroot_cudgel", "penitent_lash", "rimeblood_kris", "censer_flail", "windreaper",
+                "wand", "gloamfrost_spellblade"}
+
+
 PROJECTILES = {
     "storm_beam_projectile": dict(speed=560, lifetime=14, radius=32, spawn_distance=44),
 }
@@ -168,6 +176,8 @@ def write_unique(family):
     # default cone a chain move gets): a thrust or a whip is a line.
     if "cone_percent" not in over:
         f["cone_percent"] = "-1"
+    if family in COMBO_CANCEL:
+        f["combo_cancel"] = "true"
     # Header lines must come before [resource] with a blank line, like the others.
     head = head.rstrip("\n") + "\n\n"
     if family in FOLLOWS:

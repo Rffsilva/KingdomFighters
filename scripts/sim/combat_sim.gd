@@ -429,7 +429,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 				and f.action.dodge_cancel_on_hit
 				and f.hit_landed)
 			return (dodge_cancel or (chain and is_gatling(f, a)) or is_special_cancel(f, a)
-				or is_gauge_cancel(f, a) or is_dash_attack(f, a))
+				or is_gauge_cancel(f, a) or is_dash_attack(f, a) or is_unique_cancel(f, a))
 	return false
 
 
@@ -509,6 +509,16 @@ func in_heavy_cancel(f: FighterState) -> bool:
 		and f.action.gatling_slot != ActionData.GatlingSlot.NONE
 		and not f.action.is_special and not f.action.is_gauge_move
 		and ((f.contact and in_chain_window(f)) or f.projectile_contact))
+
+
+## Whether starting `a` now would cancel a Combo hit into the weapon's Unique:
+## the hit connected and is in its AF or chain window, and the Unique allows it
+## (ActionData.combo_cancel). A Unique does not cancel into itself.
+func is_unique_cancel(f: FighterState, a: ActionData) -> bool:
+	if not a.combo_cancel or not in_heavy_cancel(f):
+		return false
+	var w := weapon_of(f)
+	return a == w.unique_action() and f.action in [w.light_attack, w.medium_attack, w.heavy_attack]
 
 
 ## Whether Super or Ultimate `a` can cancel the current action now:

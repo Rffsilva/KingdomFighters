@@ -22,6 +22,7 @@ func _init() -> void:
 		test_only_uniques_with_their_own_cone_have_one,
 		test_reviewed_uniques,
 		test_orbiting_censer_ends_in_a_front_swipe,
+		test_combo_cancels_into_marked_uniques,
 	]
 	for t in tests:
 		t.call()
@@ -204,3 +205,61 @@ func test_orbiting_censer_ends_in_a_front_swipe() -> void:
 	_check(reached, "the swipe starts when the spin ends")
 	_press_unique(sim, swipe.total_frames() + 20)
 	_check(sim.fighters[1].health_milli < before - 1, "the dummy in front is hit")
+
+
+## Press the Combo; once its hit connected (or, on a whiff, 12 ticks in) hold
+## the Unique for a few ticks, as a buffered press.
+var _canceled := false
+var _was_running := false
+
+
+func _combo_then_unique(w: WeaponData, gap: int) -> CombatSim:
+	_canceled = false
+	_was_running = false
+	var sim := _sim_with(w, gap)
+	var f := sim.fighters[0]
+	var held := -1
+	for i in 60:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		inputs[0].normal = i == 0
+		if held < 0 and ((f.contact and sim.in_chain_window(f)) or (gap > 100 and i == 12)):
+			held = 0
+		if held >= 0 and held < 20:
+			inputs[0].unique = true
+			held += 1
+		var before := f.action
+		sim.step(inputs)
+		if f.action == w.unique:
+			_canceled = before != null and before != w.unique and f.action_tick <= 1 and before.kind == ActionData.Kind.ATTACK \
+				and sim.fighters[0].status == FighterState.Status.ACTION and _was_running
+			break
+		_was_running = f.status == FighterState.Status.ACTION
+		if held >= 20:
+			break
+	return sim
+
+
+## A Combo hit that connected cancels into a Unique marked `combo_cancel`
+## (not into the others, and not on a whiff).
+func test_combo_cancels_into_marked_uniques() -> void:
+	var marked := 0
+	for w in _families():
+		var u := w.unique
+		var sim := _combo_then_unique(w, 10)
+		var canceled: bool = _canceled and sim.fighters[0].action == u
+		if u.combo_cancel:
+			marked += 1
+		_check(canceled == u.combo_cancel,
+			"%s: a Combo hit %s into it" % [u.display_name, "cancels" if u.combo_cancel else "does not cancel"])
+	_check(marked == 12, "12 Uniques take a Combo cancel (got %d)" % marked)
+	var hammer := _unique_weapon(&"war_hammer")
+	_check(hammer != null, "found the war hammer")
+	var whiff := _combo_then_unique(hammer, 400)
+	_check(not _canceled, "a whiffed Combo does not cancel into the Unique")
+
+
+func _unique_weapon(family: StringName) -> WeaponData:
+	for w in _families():
+		if w.id == family:
+			return w
+	return null

@@ -29,3 +29,4 @@ projectile = ExtResource("2_projectile")
 rehit_interval = 0
 area_radius = 100
 cone_percent = -1
+combo_cancel = true
