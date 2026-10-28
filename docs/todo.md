@@ -256,6 +256,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which theme and race next? Recommended: the Frozen Keep with a frost race (ice is the damage type with the fewest enemies), so its colors and stone read apart from the Crypt and the Graveyard.
 - [ ] **Tier 1 armor looks drab** (art review, low): the starting tier is the dullest art in the game and the first thing a new character shows in the creator. (added 2026-10-25, art review thread; design: [equipment-and-loot.md](design/equipment-and-loot.md))
+- [ ] **Look at the creator's Weapons step in a real window** (added 2026-10-28, starting weapons thread): the step is built and tested headless (tiles, two-handed lock, preview holds the pick) but nobody has seen it in a screenshot or on a phone; check the layout (`tools/menu_audit.gd`, `PHONE=1`), the detail line and whether the weapon tiles need a clearer "main hand / off hand" header. **Status:** ready
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** should tier 1 sets get more color and a distinguishing detail each? Recommended: yes, one accent color and one trim per archetype, keeping the tier 4 sets the richest.
 
