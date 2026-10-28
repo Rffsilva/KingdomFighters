@@ -8,6 +8,8 @@ extends CanvasLayer
 
 signal closed
 signal leave_pressed
+## Online only: leave the room and play the same character in the offline castle.
+signal offline_pressed
 ## A Training pen setting changed (the pen starts again with it).
 signal pen_changed
 
@@ -17,6 +19,8 @@ var bindings: InputBindings
 ## Whether the game pauses while the menu is open.
 var pauses := true
 var leave_text := "Back to Kingdom"
+## When set, a button above the leave button goes offline (Online mode).
+var offline_text := ""
 ## Returns the Character page's text when the menu opens (empty hides the button).
 var info_provider := Callable()
 ## The Training pen page's settings; null hides the page's button.
@@ -125,6 +129,10 @@ func _build() -> void:
 	_info_button = _button(_main, "Character", func(): _show_info(true))
 	_pen_button = _button(_main, "Training pen", func(): _show_pen(true))
 	_button(_main, "Settings", func(): _show_controls(true))
+	if not offline_text.is_empty():
+		_button(_main, offline_text, func():
+			close()
+			offline_pressed.emit())
 	_button(_main, leave_text, func():
 		close()
 		leave_pressed.emit())

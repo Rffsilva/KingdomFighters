@@ -14,6 +14,7 @@ extends "res://scripts/game/courtyard.gd"
 ## Needs `link` (a WorldLink that is open) before it is added to the tree.
 
 const ONLINE := "res://scenes/online.tscn"
+const OFFLINE := "res://scenes/courtyard.tscn"
 const NAME_HEIGHT := 112.0
 
 var link: WorldLink
@@ -46,6 +47,7 @@ var _shop_closed_by_duel: Control
 func _ready() -> void:
 	place = "Online courtyard"
 	leave_text = "Leave server"
+	offline_text = "Go offline (same character)"
 	pause_in_menu = false
 	pen_options = null
 	super._ready()
@@ -493,6 +495,14 @@ func _leave() -> void:
 	link.close()
 	OnlineMode.notice = ""
 	get_tree().change_scene_to_file(ONLINE)
+
+
+## Leaves the room and walks into the offline castle with the same character
+## (the local roster's slot, which the room already uses).
+func _go_offline() -> void:
+	link.close()
+	OnlineMode.notice = ""
+	open_scene.call(OFFLINE)
 
 
 func _exit_tree() -> void:

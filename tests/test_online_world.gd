@@ -324,6 +324,11 @@ func _yard_watch(net: Net, yard, guest: Player) -> void:
 	tick.call(5)
 	_check(guest.results == [guest.link.my_id] and yard.watcher == null and yard.view.sim == yard.sim,
 		"when the duel ends the seat shows the courtyard again")
+	var went := []
+	yard.open_scene = func(path: String): went.append(path)
+	_check(yard.menu.offline_text != "", "the room's menu offers to go offline")
+	yard._go_offline()
+	_check(went == [Yard.OFFLINE] and yard.link._over, "going offline closes the room and opens the offline castle")
 	yard._leave()
 
 
