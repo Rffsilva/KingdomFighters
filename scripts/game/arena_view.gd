@@ -732,7 +732,7 @@ func _draw_barrier_shell(i: int, f: FighterState, feet: Vector2) -> void:
 		return
 	var left := float(f.barrier()) / f.max_barrier()
 	var center := feet - Vector2(0, (_head_top(f) + _hover_of(f)) * 0.5)
-	var radii := Vector2(f.stats.radius() * RIG.shadow_scale * SHELL_REACH, _head_top(f) * 0.58)
+	var radii := _shell_radii(f)
 	var flash := 1.0 - float(_barrier_flash.get(i, BARRIER_FLASH_LIFE)) / BARRIER_FLASH_LIFE
 	var alpha := lerpf(SHELL_ALPHA_MIN, SHELL_ALPHA_MAX, left) + 0.3 * flash
 	var rim := STYLE.barrier.lightened(0.25)
@@ -766,6 +766,12 @@ func _draw_sparks() -> void:
 			var to := center + v * SPARK_REACH * (0.35 + t)
 			draw_line(from, to, Color(STYLE.ink, 0.6 * (1.0 - t)), 3.0)
 			draw_line(from, to, Color(sp.get("color", STYLE.iron.lightened(0.7)), 1.0 - t), 1.5)
+
+
+## Half width and height of the Barrier shell: both follow the fighter's size,
+## so a Troll or Dragonkin boss gets a shell as big as its body.
+func _shell_radii(f: FighterState) -> Vector2:
+	return Vector2(f.stats.radius() * RIG.shadow_scale * SHELL_REACH, _head_top(f) * 0.58)
 
 
 ## The shell of a Barrier that was just broken: shards flying out and a ring.
