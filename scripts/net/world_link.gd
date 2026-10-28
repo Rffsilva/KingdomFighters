@@ -409,7 +409,7 @@ func notice(id: int, text: String) -> void:
 
 ## Whether a dungeon is live in this room: a party down there, or a kept one.
 func live_dungeon() -> bool:
-	return not runs.is_empty() or not saved_runs.is_empty()
+	return runs.values().any(func(r): return int(r.theme) != ArenaGame.ARENA_KIND) or not saved_runs.is_empty()
 
 
 ## Host: the dungeons that can be continued now (DungeonSaves.listing: {id,
@@ -430,11 +430,20 @@ func continuable() -> Array[int]:
 	return out
 
 
-## The runs a player standing in the hall could join now, oldest first.
+## The dungeon runs a player standing in the hall could join now, oldest first.
 func joinable_runs() -> Array[int]:
+	return _joinable(false)
+
+
+## The Arena runs a player standing in the Arena's yard could join now, oldest first.
+func joinable_arena_runs() -> Array[int]:
+	return _joinable(true)
+
+
+func _joinable(arena: bool) -> Array[int]:
 	var out: Array[int] = []
 	for run in runs:
-		if runs[run].free > 0:
+		if runs[run].free > 0 and (int(runs[run].theme) == ArenaGame.ARENA_KIND) == arena:
 			out.append(run)
 	out.sort()
 	return out
@@ -889,8 +898,7 @@ func _hello(peer: String, code: String) -> void:
 	if not delving.is_empty():
 		transport.send(peer, "ctl", "N|" + ",".join(PackedStringArray(delving.keys().map(str))))
 	for run in _runs:
-		if not is_arena_setup(_runs[run].setup):
-			transport.send(peer, "ctl", _run_text(run))
+		transport.send(peer, "ctl", _run_text(run))
 	if not _saved_list.is_empty():
 		transport.send(peer, "ctl", _saved_text())
 	_to_all("J|%d|%d|%d|0|%s" % [id, spawn.x, spawn.y, code], id)
@@ -1187,12 +1195,10 @@ func _join_run(id: int, run: int) -> void:
 	var info: Dictionary = _runs.get(run, {})
 	if info.is_empty():
 		refusal = "That party is not down there any more."
-	elif is_arena_setup(info.setup):
-		refusal = "An Arena party can't be joined once it has started."
 	elif delving.has(id):
 		refusal = "You are down a dungeon already."
-	elif not _stands_in_hall(id):
-		refusal = "Stand in the gate hall to join."
+	elif not _stands_in(id, arena_yard if is_arena_setup(info.setup) else hall):
+		refusal = "Stand in the Arena's yard to join." if is_arena_setup(info.setup) else "Stand in the gate hall to join."
 	elif not info.joining.is_empty():
 		refusal = "Someone is joining that party: try again in a moment."
 	elif not info.seats.has(-1):
@@ -1364,9 +1370,6 @@ func _pass_state(to: int, index: int, count: int, text: String) -> void:
 
 ## Host: tells everybody about run `run` as it stands now.
 func _announce_run(run: int) -> void:
-	# An Arena party can't be joined, so nobody lists it.
-	if is_arena_setup(_runs[run].setup):
-		return
 	_to_all(_run_text(run))
 	_note_run(_run_text(run))
 
