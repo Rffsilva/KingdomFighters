@@ -261,6 +261,8 @@ func open(members: Array[Dictionary], can_go := true, reason := "", joinable_run
 		monster_level = DungeonRun.average_level(members)
 	can_start = can_go
 	why_not = reason
+	if DungeonRun.dungeon_open(sheet, theme_index):
+		level = theme_picked().level_of_floor(DungeonRun.highest_open_floor(sheet, theme_index))
 	visible = true
 	_refresh()
 	_start.grab_focus()
@@ -284,8 +286,7 @@ func pick_theme(index: int) -> void:
 	if not DungeonRun.dungeon_open(sheet, index):
 		return
 	theme_index = index
-	if not DungeonRun.floor_open(sheet, index, floor_number()):
-		level = theme_picked().level_of_floor(1)
+	level = theme_picked().level_of_floor(DungeonRun.highest_open_floor(sheet, index))
 	_refresh(false)
 
 
