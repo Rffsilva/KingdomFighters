@@ -137,12 +137,10 @@ var show_opponent := true
 ## (a dungeon is too big for one): Callable(canvas), culled to the screen by
 ## the caller.
 var live_floor: Callable
-## Whether a small Health bar shows over every wounded fighter but the first.
-var overhead_bars := false
 ## The stack of thin bars over a played fighter's head: Stamina and
 ## Mana while they are spent, then the Super gauge once it holds a bar.
 var halo_bars := true
-## The fighter the HUD shows (a dungeon party's player; the others get overhead bars).
+## The fighter the HUD shows (a dungeon party's player).
 var hud_fighter := 0
 ## Whether the camera scrolls up and down too (the dungeon), not only sideways.
 var scroll_vertical := false
@@ -510,9 +508,7 @@ func _draw() -> void:
 			if scroll_vertical and _far_off_screen(sim.fighters[entry[1]]):
 				continue
 			_draw_fighter(entry[1], sim.fighters[entry[1]])
-			if overhead_bars and entry[1] != hud_fighter and not BossRules.is_boss(sim.fighters[entry[1]]):
-				_draw_overhead_bar(sim.fighters[entry[1]])
-			elif halo_bars and show_hud and (entry[1] == hud_fighter or entry[1] < versus_names.size()):
+			if halo_bars and show_hud and (entry[1] == hud_fighter or entry[1] < versus_names.size()):
 				_draw_halo(sim.fighters[entry[1]])
 		else:
 			props[-1 - entry[1]].draw.call(self)
@@ -742,6 +738,10 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		_draw_parry(f, feet)
 	_draw_block_arc(f, feet)
 
+	# One Health bar per fighter: this one over the head, except for a boss
+	# whose bar is at the top of the screen.
+	if show_hud and BossRules.is_boss(f) and not f.dormant:
+		return
 	var bar := Rect2(top + Vector2(-28, -10), Vector2(56, 6))
 	draw_rect(bar.grow(1.0), STYLE.ink)
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.max_health(), bar.size.y)), STYLE.health)
@@ -2526,15 +2526,6 @@ func _draw_halo(f: FighterState) -> void:
 			var x := at.x + width * k / super_max
 			draw_line(Vector2(x, gy), Vector2(x, gy + 3.0), STYLE.ink, 1.0)
 			k += per_bar
-
-
-## A thin Health bar over a wounded fighter's head.
-func _draw_overhead_bar(f: FighterState) -> void:
-	if f.status == FighterState.Status.KO or f.health() >= f.max_health():
-		return
-	var at := to_screen(f.pos) - Vector2(24, 84.0 * f.stats.size_percent() / 100.0)
-	draw_rect(Rect2(at - Vector2(2, 2), Vector2(52, 8)), Color(STYLE.ink, 0.85))
-	draw_rect(Rect2(at, Vector2(48.0 * f.health() / maxf(f.max_health(), 1.0), 4)), STYLE.health)
 
 
 func _draw_hud() -> void:
