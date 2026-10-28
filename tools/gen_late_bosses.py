@@ -20,14 +20,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_goblin_bosses import (ROOT, STATUS, TELEGRAPH, action, ai, armor, buff, melee, phase,  # noqa: E402
                                projectile, unit, weapon)
 
-# action id -> arm motion, effect look: (damage type, projectile shape or None, area shape or None)
+# action id -> arm motion, effect look: (element, projectile shape or None, area shape or None)
 MOTIONS = {}
 LOOKS = {}
 
 
-def look(action_id, motion, damage_type, projectile_shape=None, area_shape=None):
+def look(action_id, motion, element, projectile_shape=None, area_shape=None):
     MOTIONS[action_id] = motion
-    LOOKS[action_id] = (damage_type, projectile_shape, area_shape)
+    LOOKS[action_id] = (element, projectile_shape, area_shape)
 
 
 # --- Throk Bloodaxe, the Orc Warchief -------------------------------------------------------
@@ -647,7 +647,7 @@ def patch_art_data():
                  "".join('&"%s": %s,\n' % (w, g) for w, (_, g) in REST.items()), '&"warchief_greataxe": 0.2')
     motions = "".join('&"%s": "%s",\n' % (a, m) for a, m in MOTIONS.items())
     insert_after("art/human/rig.tres", "attack_motions = {", motions, '&"whirling_axes"')
-    for section, index in (("damage_types = {", 0), ("projectile_shapes = {", 1), ("area_shapes = {", 2)):
+    for section, index in (("elements = {", 0), ("projectile_shapes = {", 1), ("area_shapes = {", 2)):
         lines = ""
         for a, values in LOOKS.items():
             if values[index]:

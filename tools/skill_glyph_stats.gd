@@ -1,6 +1,6 @@
 extends SceneTree
 ## Counts how many Skills share each icon glyph, and how many share a glyph and
-## a damage type (those look the same). Run with:
+## an element (those look the same). Run with:
 ##   godot --headless --path . --script res://tools/skill_glyph_stats.gd
 
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
@@ -16,7 +16,7 @@ func _init() -> void:
 	for a in skills:
 		var g := str(SkillIcons.glyph_key(a))
 		by_glyph[g] = by_glyph.get(g, 0) + 1
-		var k := "%s/%s" % [g, SkillIcons.damage_type(a)]
+		var k := "%s/%s" % [g, SkillIcons.element(a)]
 		by_look[k] = by_look.get(k, 0) + 1
 	var by_status := {}
 	var by_stat := {}
@@ -29,7 +29,7 @@ func _init() -> void:
 			if v > best:
 				best = v
 				main = i
-		var k1 := "%s/%s/%s" % [SkillIcons.glyph_key(a), SkillIcons.damage_type(a), st]
+		var k1 := "%s/%s/%s" % [SkillIcons.glyph_key(a), SkillIcons.element(a), st]
 		by_status[k1] = by_status.get(k1, 0) + 1
 		var bf := ""
 		if st == "":

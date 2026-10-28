@@ -11,9 +11,9 @@ const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 const DASH_DISTANCE := 90
 
 
-## The tag of `skill`'s damage type (Fire, Ice, Blade, ...), "" for none.
+## The tag of `skill`'s element (Fire, Ice, Blade, ...), "" for none.
 static func element_of(skill: ActionData) -> String:
-	return SkillUpgrades.elements().get(str(LOOKS.damage_type(skill.id)), {}).get("tag", "")
+	return SkillUpgrades.elements().get(str(LOOKS.element(skill.id)), {}).get("tag", "")
 
 
 ## `skill`'s tags, in a stable order: the element, then Projectile, Area and

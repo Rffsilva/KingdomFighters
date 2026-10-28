@@ -156,8 +156,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **The Gemsmith in Online mode** (built 2026-10-25, play-readiness audit, the recommended answer): the Gemsmith, the Celestial Blacksmith and the Kingdom Bank open over the Online courtyard without pausing the room, on the player's own account (the vault when signed in); the others see the result.
 - [x] **Gemsmith polish** (built 2026-10-25): a worn piece can be stored (it is taken off first), and long piece lists get Sort (default, tier, rarity, upgrade level, name) and Show (all, weapons, armor, worn) buttons.
 - [x] **Gem rework** (built 2026-10-27, [design](design/equipment-and-loot.md#gems-and-crafting)): 47 gems (thorns, Barbs, statuses, Skill gems, max Stamina, Mana, Barrier and more), a chance to lose a medium or large gem when it is set (Steady Hands halves it), setting a gem over one a full piece holds, slots 1 / 2 / 3, 2 gem rolls a chest.
-- [ ] **Wards, the damage type resist gems** (added 2026-10-27, gem rework): one gem per damage type that Reduces the damage of that type taken (flat, 1 / 2 / 4 a hit). Damage types are only art today, the sim has none.
-  **Status:** blocked · **Size:** M · **Waiting for:** damage types in the sim
 - [ ] **Gems that trade a cost for damage** (added 2026-10-27, gem rework; the user: "I would maybe consider it, but not for now"): Overcharge and similar, an exception to "damage is not a gem".
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [x] **Gem effects without a visual cue** (built 2026-10-28): Thorns damage pops on the attacker with a burst of briars (`thorns` event, `ArenaView`), and Wide Cast's bigger area and Reach's longer swing are drawn at their gem size (`CombatSim.area_radius_of` / `reach_gem_of`, the same numbers the hitbox uses).
@@ -190,13 +188,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** how long does a stun last, can it be broken by damage, and which Skills apply it? Recommended: a hard stop for a short fixed time (1 second at most), the poise bar breaking applies it, no Skill gives it at first.
 
 ## Soft classes (see [design/soft-classes/README.md](design/soft-classes/README.md))
-- [ ] **Damage types** as mechanics (resistances and weaknesses, open question in [design/soft-classes/damage-types.md](design/soft-classes/damage-types.md)), the **hybrid weapon families**, and a **carry capacity penalty** (equip weight is only counted and shown). (added 2026-10-25)
+- [ ] The **hybrid weapon families** and a **carry capacity penalty** (equip weight is only counted and shown). (added 2026-10-25; damage types dropped from this entry 2026-10-28, the game has one damage type)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** do enemies resist or fear damage types, or are they only the look of a Skill? Does being near the carry limit slow the dodge (souls-like equip load)? Recommended: types stay a look for now; add the equip load slowdown as a number that starts at 0.
-
+  **Ask:** does being near the carry limit slow the dodge (souls-like equip load)? Recommended: add the equip load slowdown as a number that starts at 0.
 ## Item icons (see [design/item-icons.md](design/item-icons.md))
 - [x] **Item icons, stage 1** (built 2026-10-25): the icon system, every weapon and armor piece, the gear chest's Equipment tab, icons in the Training Room's Character tab.
-- [x] **Item icons, stage 2: Skills** (built 2026-10-25): 69 glyphs recolored by damage type, in the gear chest's Skills tab, the level-up offers and learned-Skills panel and the fight HUD's Skill bar.
+- [x] **Item icons, stage 2: Skills** (built 2026-10-25): 69 glyphs recolored by element, in the gear chest's Skills tab, the level-up offers and learned-Skills panel and the fight HUD's Skill bar.
 - [x] **Skill icons in the Training Room's drop-downs** (built 2026-10-25, item icons stage 4).
 - [x] **Icons in the Tutorial's cards and the Characters screen's gear pickers** (built 2026-10-25, item icons leftovers): a row of icons on each card (the weapons in hand, the Skills the step's roles use, the statuses it asks for) and an icon on every picker row.
 - [x] **Item icons, stage 3: gems, jewels, potions, gold and statuses** (built 2026-10-25): 51 gem icons, the jewels, potions, gold coin and 9 status glyphs, the Gemsmith as tiles, the gold coin and a status chip on the fight HUD.
@@ -251,7 +248,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** L · **Waiting for:** nothing
 - [ ] **Art for the next themes and races** (art review): a new dungeon theme tints the stone textures (colors only, in `tools/gen_dungeon_looks.py`) but wants its own set dressing, an emblem and a race with a body, head, soldier gear and bosses (caves, flooded ruins, frozen keep; see Races and enemies, "More races"). A theme that wants its own stone (moss, ice, sandstone) needs a texture variant. (added 2026-10-25, art review thread; design: [art-style.md](design/art-style.md#the-world-2026-10-25-built))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** which theme and race next? Recommended: the Frozen Keep with a frost race (ice is the damage type with the fewest enemies), so its colors and stone read apart from the Crypt and the Graveyard.
+  **Ask:** which theme and race next? Recommended: the Frozen Keep with a frost race (ice is the element with the fewest enemies), so its colors and stone read apart from the Crypt and the Graveyard.
 - [ ] **Tier 1 armor looks drab** (art review, low): the starting tier is the dullest art in the game and the first thing a new character shows in the creator. (added 2026-10-25, art review thread; design: [equipment-and-loot.md](design/equipment-and-loot.md))
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** should tier 1 sets get more color and a distinguishing detail each? Recommended: yes, one accent color and one trim per archetype, keeping the tier 4 sets the richest.

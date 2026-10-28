@@ -10,7 +10,7 @@ extends Resource
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 
 ## Flying projectile shapes that sound like their own thing; any other shape
-## sounds like a cast of the action's damage type (cast_<type>).
+## sounds like a cast of the action's element (cast_<type>).
 const FLYING_SOUNDS := {
 	&"arrow": &"shot_arrow", &"knife": &"shot_throw", &"twin_knife": &"shot_throw", &"shuriken": &"shot_spin",
 	&"chakram": &"shot_spin", &"axe": &"shot_axe", &"spear": &"shot_spear", &"chain": &"shot_chain",
@@ -58,7 +58,7 @@ func start_sound(a: ActionData) -> StringName:
 			return &"guard_raise"
 		ActionData.Kind.DODGE:
 			return &"dodge"
-	var type := LOOKS.damage_type(a.id)
+	var type := LOOKS.element(a.id)
 	if a.projectile:
 		return _projectile_sound(a, type)
 	if a.area_radius > 0:
@@ -83,7 +83,7 @@ func start_extra(a: ActionData) -> StringName:
 func hit_sound(action_id: StringName, poise: int) -> StringName:
 	if hit_overrides.has(action_id):
 		return hit_overrides[action_id]
-	return StringName("hit_%s_%s" % [LOOKS.damage_type(action_id), TIERS[clampi(poise, 0, 4)]])
+	return StringName("hit_%s_%s" % [LOOKS.element(action_id), TIERS[clampi(poise, 0, 4)]])
 
 
 ## What a Super's or an Ultimate's hit adds on top of its impact.

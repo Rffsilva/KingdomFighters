@@ -173,7 +173,7 @@ AREAS = {
 
 
 def hook_effects():
-    """The Unique looks like its family's heavy (damage type, projectile and
+    """The Unique looks like its family's heavy (element, projectile and
     melee shape), plus an area shape where it hits all around."""
     path = ROOT / "art" / "style" / "effects.tres"
     text = path.read_text()

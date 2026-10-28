@@ -12,7 +12,7 @@ const POPUP_LIFE := 45
 ## How high, in pixels, a new pickup is tossed.
 const PICKUP_TOSS_HEIGHT := 46.0
 const COMBO_LINGER := 60
-## The palette, damage type colors and title font (see docs/design/art-style.md).
+## The palette, element colors and title font (see docs/design/art-style.md).
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 ## Low-poly effect shapes: sides of a faceted disc and of a ring, how much
 ## facets turned toward the light (top left) brighten or darken, and how far
@@ -25,7 +25,7 @@ const FACET_RING_SIDES := 10.0
 const FACET_CONTRAST := 0.22
 const FACET_TURN := 0.3
 const FACET_LIGHT := Vector2(-0.6, -0.8)
-## Each action's effect look: its damage type (colors) and the shape of its
+## Each action's effect look: its element (colors) and the shape of its
 ## projectile, strike or area (see docs/design/art-style.md).
 const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
@@ -153,7 +153,7 @@ var _bolts: Array[Dictionary] = []
 ## Strikes from the sky on a spot (projectiles that don't move, e.g. Holy
 ## Pillar): {pos, colors, age}. Drawn for a while even when they hit at once.
 var _sky_strikes: Array[Dictionary] = []
-## Impact bursts where hits land, shaped by damage type: {pos, type, facing, age}.
+## Impact bursts where hits land, shaped by element: {pos, type, facing, age}.
 var _impacts: Array[Dictionary] = []
 ## Bombs that burst: {pos, radius, age, colors}.
 var _bursts: Array[Dictionary] = []
@@ -366,7 +366,7 @@ func on_step(events: Array[Dictionary]) -> void:
 			"hit":
 				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.bone))
 				var attacker: FighterState = sim.fighters[e.attacker]
-				_impacts.append({"pos": target.pos, "type": LOOKS.damage_type(e.get("action", &"")),
+				_impacts.append({"pos": target.pos, "type": LOOKS.element(e.get("action", &"")),
 					"facing": attacker.facing, "age": 0, "big": e.damage >= 18})
 				if e.get("lightning", false):
 					_bolts.append({"pos": target.pos, "age": 0})
@@ -667,7 +667,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	_draw_dash_streak(f, feet)
 	_draw_area_strike(f, feet)
 	if f.status == FighterState.Status.ACTION and f.action.heal > 0 and p != FighterState.Phase.RECOVERY:
-		# A heal: a soft glow of its damage type gathering in SF, bright in AF.
+		# A heal: a soft glow of its element gathering in SF, bright in AF.
 		var glow := 0.15 if p == FighterState.Phase.STARTUP else 0.4
 		draw_circle(feet - Vector2(0, _head_top(f) * 0.5), _head_top(f) * 0.65,
 			Color(_effect_colors(f.action.id)[0], glow))
@@ -693,7 +693,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	elif p == FighterState.Phase.RECOVERY:
 		tint = STYLE.tint_recovery
 	var walk: Dictionary = _walking.get(i, {})
-	# Swing smears take the colors of the move's damage type.
+	# Swing smears take the colors of the move's element.
 	if f.status == FighterState.Status.ACTION:
 		_painter_of(f).trail_color = Color(_effect_colors(f.action.id)[1], STYLE.trail_alpha)
 	if f.status_effect and f.status != FighterState.Status.KO:
@@ -1084,7 +1084,7 @@ func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
 	if block == null:
 		return
 	var holy := LOOKS.defense_shape(block.id) == &"holy"
-	var color: Color = STYLE.damage_type_colors[&"holy"][0] if holy else STYLE.parry
+	var color: Color = STYLE.element_colors[&"holy"][0] if holy else STYLE.parry
 	var facing := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
 	var half := (block.block_arc + sim.block_arc_bonus(f) + 0.5) * TAU / Facing.COUNT
 	var points := PackedVector2Array()
@@ -1099,7 +1099,7 @@ func _draw_block_arc(f: FighterState, feet: Vector2) -> void:
 ## The holy block's ward: pale columns of light rising from the block's arc
 ## and a radiant sun sigil held up in front of the fighter, its rays turning.
 func _draw_holy_ward(arc: PackedVector2Array, feet: Vector2, facing: Vector2) -> void:
-	var colors: Array = STYLE.damage_type_colors[&"holy"]
+	var colors: Array = STYLE.element_colors[&"holy"]
 	var height := _painter.head_top()
 	for k in range(0, arc.size(), 2):
 		var shimmer := 0.3 + 0.25 * sin(sim.tick * 0.2 + k)
@@ -1538,7 +1538,7 @@ func _draw_aura_front(f: FighterState, feet: Vector2) -> void:
 		_draw_bolt(spark - Vector2(0, 14), spark + Vector2(0, 6), colors[1], 2.0, sim.tick)
 
 
-## Bursts where hits land, shaped by their damage type (see art-style.md):
+## Bursts where hits land, shaped by their element (see art-style.md):
 ## Blunt an impact star and a shockwave ring on the floor, Slash a crescent,
 ## Pierce speed lines, the others a starburst of their colors. Cores are
 ## outlined in ink, glows translucent.
@@ -1596,9 +1596,9 @@ func _draw_star(center: Vector2, radius: float, points: int, colors: Array, alph
 	_facet(center, radius * 0.25, Color(STYLE.flash, alpha))
 
 
-## [glow, core] of an action's damage type.
+## [glow, core] of an action's element.
 func _effect_colors(action_id: StringName) -> Array:
-	return STYLE.type_colors(LOOKS.damage_type(action_id))
+	return STYLE.type_colors(LOOKS.element(action_id))
 
 
 func _lightning() -> Array:
@@ -1618,7 +1618,7 @@ func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
 	var back := -along * 60.0
 	var side := along.orthogonal() * 6.0
 	var mid := feet - Vector2(0, RIG.hip_height + 6)
-	if LOOKS.damage_type(f.action.id) == &"lightning":
+	if LOOKS.element(f.action.id) == &"lightning":
 		var pts := PackedVector2Array()
 		for n in 6:
 			var zig := side if n % 2 == 0 else -side
@@ -1656,7 +1656,7 @@ func _draw_combo(pos: Vector2, c: Dictionary) -> void:
 
 
 ## Projectiles, each drawn as its look's shape (art/style/effects.tres) in its
-## damage type's colors: flying ones at about chest height with a shadow on
+## element's colors: flying ones at about chest height with a shadow on
 ## the ground, ground ones along the floor, strikes (speed 0) on their spot.
 ## Potions and gold coins on the floor. A new one is thrown from where the
 ## fighter died to where it lands; a potion about to disappear blinks.

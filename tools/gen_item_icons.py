@@ -11,12 +11,12 @@ around it (scripts/game/item_icon.gd), so the icon itself is only the item.
 Groups: weapons (art/icons/weapons/<weapon id>.png), armor
 (art/icons/armor/<art folder>.png, one per piece in tools/lowpoly/armor.py),
 skills (art/icons/skills/<shape>.png: the glyph of each effect shape in
-tools/lowpoly/skill_glyphs.py, in greys the game recolors by damage type),
+tools/lowpoly/skill_glyphs.py, in greys the game recolors by element),
 gems (art/icons/gems/<gem id>_<size 0 to 2>.png: a cut stone in its kind's
 color with its symbol, tools/lowpoly/loot_glyphs.py), menu (art/icons/menu/<entry>.png: the
 main menu's emblems, tools/lowpoly/menu_glyphs.py), loot (art/icons/loot/:
 jewels, potions and the gold coin), status (art/icons/status/<status id>.png:
-greys recolored by the status's damage type) and slots (art/icons/slots/<slot>.png: white silhouettes the game draws,
+greys recolored by the status's element) and slots (art/icons/slots/<slot>.png: white silhouettes the game draws,
 dimmed, in an empty equipment slot).
 """
 import sys

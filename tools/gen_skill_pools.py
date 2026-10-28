@@ -208,7 +208,7 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
         f.append(("next_action", w.ref(npath)))
     write(rel, w.text())
     # Looks and arm motion.
-    looks["damage_types"][sid] = s.get("look", "blunt")
+    looks["elements"][sid] = s.get("look", "blunt")
     shape = s.get("shape")
     if shape:
         if "proj" in s:
@@ -351,7 +351,7 @@ def prune(old, new):
 
 def main(argv):
     names = argv or sorted(f[:-3] for f in os.listdir(POOLS) if f.endswith(".py") and not f.startswith("_"))
-    looks = {k: {} for k in ["damage_types", "projectile_shapes", "area_shapes", "melee_shapes", "buff_types"]}
+    looks = {k: {} for k in ["elements", "projectile_shapes", "area_shapes", "melee_shapes", "buff_types"]}
     motions = {}
     paths = {"special": [], "super": [], "ultimate": []}
     manifest = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}

@@ -252,7 +252,7 @@ static func _buff_longer(b: BuffData, percent: int) -> BuffData:
 
 ## The status of `a`'s element (Burning for Fire), null if there is none.
 static func _element_status(a: ActionData) -> BuffData:
-	var id: String = elements().get(str(SkillTags.LOOKS.damage_type(a.id)), {}).get("status", "")
+	var id: String = elements().get(str(SkillTags.LOOKS.element(a.id)), {}).get("status", "")
 	var path := STATUS_DIR + id + ".tres"
 	return load(path) if id != "" and ResourceLoader.exists(path) else null
 

@@ -54,7 +54,7 @@ func _test_glyph_follows_the_look() -> void:
 	var fireball: ActionData = load("res://data/specials/fireball.tres")
 	_check(SkillIcons.glyph_key(fireball) == LOOKS.projectile_shape(fireball.id, fireball.projectile.speed),
 		"Fireball takes its projectile's shape")
-	_check(SkillIcons.damage_type(fireball) == &"fire", "and its damage type's colors")
+	_check(SkillIcons.element(fireball) == &"fire", "and its element's colors")
 	var dash: ActionData = load("res://data/specials/lightning_dash.tres")
 	_check(SkillIcons.glyph_key(dash) == &"dash", "a dash is drawn as a dash")
 	var heal: ActionData = load("res://data/specials/heal.tres")
@@ -77,12 +77,12 @@ func _test_colored_texture() -> void:
 	_check(SkillIcons.colored(STYLE, fireball) == a, "and is cached")
 
 
-## Skills that share a glyph and a damage type differ by the stat they need
+## Skills that share a glyph and an element differ by the stat they need
 ## and the status they inflict.
 func _test_marks() -> void:
 	var looks := {}
 	for a in _all_skills():
-		var k := "%s/%s/%s/%d" % [SkillIcons.glyph_key(a), SkillIcons.damage_type(a), SkillIcons.status_mark(a), SkillIcons.main_stat(a)]
+		var k := "%s/%s/%s/%d" % [SkillIcons.glyph_key(a), SkillIcons.element(a), SkillIcons.status_mark(a), SkillIcons.main_stat(a)]
 		looks[k] = looks.get(k, 0) + 1
 	_check(looks.size() > 280, "Skills have many distinct looks (%d)" % looks.size())
 	_check(looks.values().max() <= 8, "no look is shared by more than 8 Skills (%d)" % looks.values().max())

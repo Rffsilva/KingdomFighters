@@ -189,7 +189,9 @@ Which Skill carries which status is in the Skills' data (`hit_status`); [skill-c
 
 The data is in `data/statuses/`. The arena tints a fighter toward the status's color with rising motes, draws a ring at a rooted fighter's feet, and pops up the status name and each tick of damage.
 
-## Damage Types
+## Damage
+The game has **one element**; Skills have an element only as flavor (look, sound and tag, see [damage-types.md](soft-classes/damage-types.md)).
+
 - **Attack damage** comes from weapon attacks (RB, RT, LB). It restores Mana in proportion to the damage dealt and builds the Super gauge.
 - **Special damage** comes from Specials. It scales with the held weapons of the Special's type (a Neutral Special: its own scaling; see Scaling). It does **not** restore Mana but does build the Super gauge.
 - **Damage taken** from weapon attacks and Specials also builds the target's Super gauge, at half the rate of dealing it (see [skills.md](skills.md#super-gauge-supers-and-ultimates)).

@@ -72,7 +72,7 @@ How each stat leans, and the archetype's own Skills:
 | Scholar | Written wards, sacred runes, buffs and debuffs, delayed spells | Sacred Rune, Ward, Scripture, Time Warp |
 | Monk | Rushes, uppercuts, lightning dashes, scythe sweeps, flurries, waves of light and wind | **Lightning Dash**, **Dragon Punch**, **Barrage**, **Thunder God** |
 
-- The **look** (damage type: Blunt, Fire, Ice, Lightning, Holy, ...) is cosmetic: pick the one the idea shows, from [damage-types.md](../design/soft-classes/damage-types.md) and the colors in the `ArtStyle`. It isn't tied to the archetype and changes no numbers.
+- The **look** (element: Blunt, Fire, Ice, Lightning, Holy, ...) is cosmetic: pick the one the idea shows, from [damage-types.md](../design/soft-classes/damage-types.md) and the colors in the `ArtStyle`. It isn't tied to the archetype and changes no numbers.
 - Many fantasy effects (summons, teleports, statuses like freeze, poison or bleed, transformations, delayed traps, team buffs) are **new mechanics**: follow workflow step 2 (stop, explain, offer the closest version that fits today's data).
 
 ## 5. In the proposal

@@ -15,15 +15,15 @@ func _init() -> void:
 	var moves := _actions_in("res://data/weapons")
 	_check(skills.size() > 100, "found the Skills (%d)" % skills.size())
 	for a in skills:
-		# Every Skill stage names its damage type (its colors) and has an arm motion.
-		_check(LOOKS.damage_types.has(a.id), "%s has a damage type" % a.id)
+		# Every Skill stage names its element (its colors) and has an arm motion.
+		_check(LOOKS.elements.has(a.id), "%s has an element" % a.id)
 		var motion: String = RIG.attack_motions.get(a.id, "")
 		_check(RIG.motions.has(motion), "%s has an arm motion (%s)" % [a.id, motion])
 	for a in skills + moves:
 		_check_look(a)
 	# Every listed look is one the arena can draw, in colors the ArtStyle has.
-	for id in LOOKS.damage_types:
-		_check(STYLE.damage_type_colors.has(LOOKS.damage_types[id]), "%s: known damage type" % id)
+	for id in LOOKS.elements:
+		_check(STYLE.element_colors.has(LOOKS.elements[id]), "%s: known element" % id)
 	for id in LOOKS.projectile_shapes:
 		var shape: StringName = LOOKS.projectile_shapes[id]
 		_check(shape in EffectLooks.FLYING_SHAPES + EffectLooks.GROUND_SHAPES + EffectLooks.STRIKE_SHAPES,
@@ -76,10 +76,10 @@ func _check_look(a: ActionData) -> void:
 	for b in [a.self_buff, a.contact_buff, a.hit_status]:
 		if b:
 			var key := LOOKS.status_type(b.id) if b == a.hit_status else LOOKS.buff_type(b.id)
-			var known := STYLE.damage_type_colors.has(key) or STYLE.buff_colors.has(key)
+			var known := STYLE.element_colors.has(key) or STYLE.buff_colors.has(key)
 			_check(known, "%s: %s has colors (%s)" % [a.id, b.id, key])
 			if b != a.hit_status:
-				_check(LOOKS.buff_types.has(b.id) or LOOKS.damage_types.has(b.id), "%s: %s has a look" % [a.id, b.id])
+				_check(LOOKS.buff_types.has(b.id) or LOOKS.elements.has(b.id), "%s: %s has a look" % [a.id, b.id])
 			else:
 				_check(LOOKS.status_types.has(b.id), "%s: status %s has a look" % [a.id, b.id])
 

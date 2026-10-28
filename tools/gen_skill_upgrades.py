@@ -20,7 +20,7 @@ numbers (the vocabulary is SkillUpgrades.apply_fx):
   poise     poise levels added
   move      +% distance moved
   tag       a tag the Skill gains
-  element_tag   the Skill gains the tag of its own damage type
+  element_tag   the Skill gains the tag of its own element
   add_status    the Skill puts the status of its element on a target when it has none
 """
 import json
@@ -29,7 +29,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data/skill_upgrades.json")
 
-# damage type (art/style/effects.tres) -> tag, and the status Affliction adds
+# element (art/style/effects.tres) -> tag, and the status Affliction adds
 ELEMENTS = {
     "slash": ("Blade", "bleeding"),
     "pierce": ("Blade", "bleeding"),

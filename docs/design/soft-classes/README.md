@@ -5,7 +5,7 @@ Status: **partly built** (2026-10-14: stats, levels, diminishing returns, weapon
 This replaces the weapon classes (Melee, Magic, Holy, Ranged) and the old stat list (see "What it replaces" below).
 
 ## The idea in one paragraph
-There are no classes to pick. A fighter's **class is what their stats and weapons make them**. There are **4 combat stats**: **Strength, Intelligence, Precision and Spirit**. Each one has its own **weapons, damage type, resource influence, armor type and archetype** (a fantasy direction). Every pair of combat stats makes a **hybrid** with its own archetype, damage type, weapons and armor, so there are **10 archetypes** in all (4 pure, 6 hybrid). **Secondary stats** (Dexterity, Carry Weight and Endurance) help every build equally. **Defenses come from armor, not stats**: each armor type requires its stat and gives its defense, and heavier armor gives more of it, so tankiness costs Carry Weight. Every stat has **diminishing returns** (120% per point up to 20, 100% to 60, 75% to 80, 50% after), so a build chooses between one damage stat plus utility, or two damage stats and less utility. Every stat starts at **0**, and there is **no restriction** on where points go.
+There are no classes to pick. A fighter's **class is what their stats and weapons make them**. There are **4 combat stats**: **Strength, Intelligence, Precision and Spirit**. Each one has its own **weapons, element, resource influence, armor type and archetype** (a fantasy direction). Every pair of combat stats makes a **hybrid** with its own archetype, element, weapons and armor, so there are **10 archetypes** in all (4 pure, 6 hybrid). **Secondary stats** (Dexterity, Carry Weight and Endurance) help every build equally. **Defenses come from armor, not stats**: each armor type requires its stat and gives its defense, and heavier armor gives more of it, so tankiness costs Carry Weight. Every stat has **diminishing returns** (120% per point up to 20, 100% to 60, 75% to 80, 50% after), so a build chooses between one damage stat plus utility, or two damage stats and less utility. Every stat starts at **0**, and there is **no restriction** on where points go.
 
 ## The diagram
 
@@ -56,7 +56,7 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 |---|---|
 | [stats.md](stats.md) | Combat and secondary stats, diminishing returns, what each one influences, removed stats |
 | [defenses.md](defenses.md) | Armor types, and the defenses they give (Armor, Barrier, Delayed damage, Health) |
-| [damage-types.md](damage-types.md) | The 10 damage types, now design identities (damage works through the 4 weapon types) |
+| [damage-types.md](damage-types.md) | One damage type; the 10 elements are flavor |
 | [weapons.md](weapons.md) | Weapon types (Melee, Ranged, Magic, Holy) and their scaling, weapon families per stat and hybrid, and **open questions for each weapon** |
 | [archetypes.md](archetypes.md) | The 10 archetypes as fantasy direction, stat requirements on Specials, Supers and Ultimates |
 
@@ -75,4 +75,4 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 - The ten archetype presets (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk) are level 30 fighters built on these rules (see [skills.md](../skills.md)).
 
 **Not built yet**:
-- Damage types, the hybrid weapon families, and any carry capacity penalty (equip weight is counted and shown only).
+- The hybrid weapon families, and any carry capacity penalty (equip weight is counted and shown only).
