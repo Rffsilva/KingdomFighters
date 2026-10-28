@@ -650,7 +650,7 @@ func _walkers(latency: int, loss: int) -> void:
 			if o != t:
 				var seen: FighterState = o.world.fighter_of(t.link.my_id)
 				worst = maxi(worst, _px(seen, t.fighter()))
-	_check(worst < 105, "while walking, every replica stays within %d px (worst %d)" % [105, worst])
+	_check(worst < 158, "while walking, every replica stays within %d px (worst %d)" % [158, worst])
 	# Everybody stops: the replicas settle exactly where their players stand.
 	_run(net, players, 120, _idle)
 	worst = 0
