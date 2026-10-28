@@ -91,6 +91,8 @@ func _saves_list() -> void:
 	_check(saves.saves.size() == 1 and saves.get_save(a).frame == 1200, "the same id replaces the earlier save")
 	_check(saves.get_save(a).cleared and saves.get_save(a).members[0].opened and saves.get_save(a).members[0].account == 3,
 		"it remembers that it is won and who has had their chest")
+	_check(saves.listing([], 3600)[0].closes_in == 3600 - (saves.now() - saves.saves[0].saved_at) and saves.listing()[0].closes_in == -1,
+		"the list says how long a save has until it closes, -1 with no limit")
 	_check(saves.listing().size() == 1 and not saves.listing()[0].has("text") and saves.listing()[0].cleared, "the list has no game text")
 	_check(saves.listing([a]).is_empty(), "the list leaves out the one a party is down in")
 	var reloaded := DungeonSaves.new(store, "KING/1", 1000)
@@ -234,6 +236,7 @@ func _trusting() -> void:
 	_check(_ask({"op": "vault_get", "token": ann.token}).chest.pieces.size() > ann_chest, "Ann's chest was opened as she left")
 	_check(_ask({"op": "vault_get", "token": w.bob.token}).chest.pieces.size() == bob_chest, "Bob's chest waits")
 	_check(room.link.saved_runs.size() == 1 and room.link.saved_runs[room.saves.saves[0].id].cleared, "the Gatekeeper shows it as won")
+	_check(room.link.saved_runs[room.saves.saves[0].id].closes_in > 0, "and when it closes")
 	# Only one dungeon at a time.
 	room.link.remotes[room.link.player_of("1")].pos = hall * CombatSim.UNITS_PER_PX
 	room.transport.deliver("1", "ctl", "S|0|1|1|0|0")

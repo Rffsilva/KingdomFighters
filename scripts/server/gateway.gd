@@ -410,7 +410,7 @@ func _refresh_saved(room: Room) -> void:
 	for referee in room.referees:
 		if referee.save_id > 0:
 			live.append(referee.save_id)
-	room.link.set_saved(room.saves.listing(live))
+	room.link.set_saved(room.saves.listing(live, state.rules.slot_idle_minutes * 60))
 
 
 ## A player takes a seat in a descent under way.

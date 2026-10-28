@@ -155,9 +155,11 @@ func joinable_runs() -> Array:
 	for save in link.continuable():
 		var info: Dictionary = link.saved_runs[save]
 		var theme: DungeonTheme = DungeonRun.THEMES[info.theme] if info.theme < DungeonRun.THEMES.size() else null
-		out.append({"resume": save, "text": "Enter the live dungeon%s: %s, level %d   (%s)" % [
+		var closes := int(info.get("closes_in", -1))
+		out.append({"resume": save, "text": "Enter the live dungeon%s: %s, level %d   (%s)%s" % [
 			" (won, chests waiting)" if info.get("cleared", false) else "",
-			theme.name if theme else "a dungeon", info.level, ", ".join(PackedStringArray(info.names))]})
+			theme.name if theme else "a dungeon", info.level, ", ".join(PackedStringArray(info.names)),
+			"" if closes < 0 else "   closes in %d min" % ceili(closes / 60.0)]})
 	return out
 
 
