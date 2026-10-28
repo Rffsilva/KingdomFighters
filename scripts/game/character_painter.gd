@@ -335,10 +335,10 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 
 ## How far (screen offset) the fighter steps into a melee strike so the drawn weapon head reaches
 ## the sim's hitbox (the hitbox is fixed by the reach rule, the weapon art is only so long). The
-## step is sized from the strike pose, so it is the same through the move: nothing in SF, all of it
-## in AF and eased out in RF. Render only.
+## step is sized from the strike pose, so it is the same through the move: eased in over the end of SF,
+## whole in AF and eased out in RF. Render only.
 func _strike_lunge(f: FighterState, facing: int, arms: Array, gripped: bool, y_scale: float) -> Vector2:
-	if f.status != FighterState.Status.ACTION or f.phase() == FighterState.Phase.STARTUP:
+	if f.status != FighterState.Status.ACTION:
 		return Vector2.ZERO
 	var a := f.action
 	var main := f.main_hand()
@@ -382,7 +382,12 @@ func _strike_lunge(f: FighterState, facing: int, arms: Array, gripped: bool, y_s
 		var length := (art.get_height() * (1.0 - behind) if art else 0.0) * rig.art_scale
 		drawn = (hand + aim * length).dot(geometry.forward_3d)
 	var step := clampf(reach_px - drawn, 0.0, minf(rig.strike_lunge_max, lunge_room))
-	if f.phase() == FighterState.Phase.RECOVERY:
+	if f.phase() == FighterState.Phase.STARTUP:
+		# Eased in over the last frames of the startup, whole by the first active frame.
+		var ramp := mini(a.startup, rig.strike_lunge_ramp_ticks)
+		var t := clampf(float(f.action_tick - (a.startup - ramp) + 1) / maxi(ramp, 1), 0.0, 1.0)
+		step *= t * t * (3.0 - 2.0 * t)
+	elif f.phase() == FighterState.Phase.RECOVERY:
 		var t := _phase_progress(f)
 		step *= 1.0 - t * t * (3.0 - 2.0 * t)
 	return _project(Vector3(forward.x, forward.y, 0.0) * step, y_scale)
