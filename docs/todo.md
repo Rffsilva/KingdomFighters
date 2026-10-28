@@ -161,7 +161,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] **Gem effects without a visual or sound cue** (added 2026-10-27, gem rework): Thorns damage is an event (`thorns`) the view doesn't draw yet; Wide Cast's bigger area and Reach's longer cone aren't drawn by the view (the hitbox is right, the preview is the base size).
   **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **Add / Reduce / Increase / Decrease wording across the game** (added 2026-10-27, gem rework): the gems and the Glossary follow Add and Reduce (flat), Increase and Decrease (percent); older text elsewhere (Skills, stats, docs) still says Reduce for a percentage.
+- [x] **Add / Reduce / Increase / Decrease wording across the game** (built 2026-10-28): the gems and the Glossary follow Add and Reduce (flat), Increase and Decrease (percent); older text elsewhere (Skills, stats, docs) still says Reduce for a percentage.
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 ## Races and enemies (see [design/races.md](design/races.md))

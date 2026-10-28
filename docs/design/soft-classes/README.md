@@ -47,7 +47,7 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 - **Strength**: the best melee damage dealer. Big weapons, brutish.
 - **Intelligence**: the primordial Special user. Plays from afar. Its armor's fast-recharging Barrier soaks pokes, but a big hit goes straight through.
 - **Spirit**: the big Super and Ultimate fighter. Good with Specials, but focused on big effects: big AoEs, big AoE heals, things to trigger in clutch moments. A battery play style: builds the Super gauge faster than anyone, holds more than 3 bars, and spends it.
-- **Precision**: the active play style. Damage is mitigated by going back on the offensive. Risky play relying on dodge immunity. Reduced Stamina costs make it feel more active than the others.
+- **Precision**: the active play style. Damage is mitigated by going back on the offensive. Risky play relying on dodge immunity. Decreased Stamina costs make it feel more active than the others.
 - **Secondary stats**: Dexterity and Carry Weight, outside the diagram (see [stats.md](stats.md)).
 
 ## Documents
