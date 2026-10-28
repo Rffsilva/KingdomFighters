@@ -38,7 +38,7 @@ const SFX_BUS := &"SFX"
 ## Music's own level relative to its volume setting, so it sits under the
 ## effects at equal settings.
 const MUSIC_TRIM_DB := -2.0
-const DEFAULT_MUSIC := 0.1
+const DEFAULT_MUSIC := 0.25
 const DEFAULT_SFX := 0.8
 ## Most semitones a run of coin pickups climbs.
 const COIN_STREAK_MAX := 12

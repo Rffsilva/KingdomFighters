@@ -30,7 +30,7 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
 	var title := Label.new()
-	title.text = "Sound test"
+	title.text = "Sound gallery"
 	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override("font_size", 26)
 	column.add_child(title)
