@@ -1369,7 +1369,9 @@ func test_heavy_pulls_target_in() -> void:
 	_check(heavy.push_distance < 0, "the heavy pulls in")
 	var x := dummy.pos.x
 	_run(sim, 80, {0: [_input("heavy"), null]})
-	_check(dummy.pos.x - x == heavy.push_distance * CombatSim.UNITS_PER_PX, "pulled in %d px" % -heavy.push_distance)
+	# The heavy steps in by itself now, so the pull only closes what is left (up to its distance).
+	var pulled := (x - dummy.pos.x) / CombatSim.UNITS_PER_PX
+	_check(pulled > 0 and pulled <= -heavy.push_distance, "pulled in %d px" % pulled)
 
 
 func test_no_push_on_parry() -> void:
@@ -1384,8 +1386,7 @@ func test_no_push_on_parry() -> void:
 
 func test_no_push_without_flinch() -> void:
 	_check(_push_after("light", FighterStats.Rank.ELITE) == 0, "an elite hit by a light isn't pushed")
-	_check(_push_after("heavy", FighterStats.Rank.ELITE) == FISTS.heavy_attack.push_distance,
-		"an elite hit by a heavy is")
+	_check(_push_after("heavy", FighterStats.Rank.ELITE) != 0, "an elite hit by a heavy is")
 
 
 func test_chain_and_link_combo_from_max_light_range() -> void:
@@ -4286,7 +4287,7 @@ func test_presets_learned_skills_work() -> void:
 ## Player dodges east at tick 0 toward a dummy that ends inside the Fists
 ## medium's reach once the dodge is over.
 func _dash_sim() -> CombatSim:
-	return _make_sim(PLAYER.dodge.move_distance + PLAYER.body_radius + DUMMY.body_radius + 40)
+	return _make_sim(PLAYER.dodge.move_distance + PLAYER.body_radius + DUMMY.body_radius + FISTS.medium_attack.reach / 2)
 
 
 ## First tick of the dash attack window of a dodge started on tick 0.

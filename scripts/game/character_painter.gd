@@ -93,9 +93,6 @@ var _leveled := {}
 var _silhouettes := {}
 var _used_rects := {}
 ## True while only the glows are drawn (behind the figure), and their alpha.
-## Pixels the fighter being drawn can step forward before a wall or the arena's edge (set by the
-## view before each draw): a strike's step-in never draws the body out past the barrier.
-var lunge_room := 1000.0
 var _glow_pass := false
 var _glow_alpha := 1.0
 const LEVELS: JewelTable = preload("res://data/loot/jewel_table.tres")
@@ -323,75 +320,9 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 			if held and held.is_shield and (f.status == FighterState.Status.BLOCKSTUN
 					or _swing_side(f, f.action) * _lead == arm.side):
 				arm.depth = maxf(arm.depth, 0.0)
-	var lunge := _strike_lunge(f, facing, arms, gripping, y_scale)
-	if lunge != Vector2.ZERO:
-		feet += lunge
-		for arm in arms:
-			arm.shoulder += lunge
 	_update_chains(f, arms, feet, tick)
 	return {"facing": facing, "feet": feet, "squash": squash, "body_shift": body_shift,
 		"head_shift": head_shift, "arms": arms, "order": order}
-
-
-## How far (screen offset) the fighter steps into a melee strike so the drawn weapon head reaches
-## the sim's hitbox (the hitbox is fixed by the reach rule, the weapon art is only so long). The
-## step is sized from the strike pose, so it is the same through the move: eased in over the end of SF,
-## whole in AF and eased out in RF. Render only.
-func _strike_lunge(f: FighterState, facing: int, arms: Array, gripped: bool, y_scale: float) -> Vector2:
-	if f.status != FighterState.Status.ACTION:
-		return Vector2.ZERO
-	var a := f.action
-	var main := f.main_hand()
-	if a.kind != ActionData.Kind.ATTACK or not a.has_melee_hitbox() or a.area_radius > 0 or a.projectile != null:
-		return Vector2.ZERO
-	var motion := _motion_of(f)
-	if motion.get("releases", false) or rig.attack_motions.get(a.id, "") == "dash":
-		return Vector2.ZERO
-	# The step goes where the hit lands (the sim's facing), even while a spin turns the drawing.
-	var forward := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
-	var wrist: float = motion.get("wrist", 1.0)
-	var strike: Vector3 = (motion.get("strike", [EXTENDED]) as Array)[0]
-	var reach_px := float(f.stats.radius() + f.stats.scaled(a.reach)) * rig.strike_lunge_target_percent / 100.0
-	var drawn := 0.0
-	if motion.get("unarmed", false):
-		# A fist, a foot or a head: the farthest of them in the strike pose.
-		var geometry := _arm_geometry(facing, RIGHT, strike, Vector2.ZERO, Vector2.ONE, y_scale, wrist)
-		drawn = maxf(0.0, (geometry.shoulder_3d + geometry.reach_3d).dot(geometry.forward_3d))
-		if motion.has("kick"):
-			# The foot swings from kick_low to the kick's height: its farthest forward is where
-			# that sweep is flattest.
-			drawn = maxf(drawn, cos(clampf(0.0, minf(rig.kick_low, float(motion.kick)),
-				maxf(rig.kick_low, float(motion.kick)))) * rig.kick_length)
-		if motion.has("lean"):
-			# The head and chest lean into a headbutt or a punch.
-			drawn = maxf(drawn, float(motion.lean) * 0.5)
-	else:
-		if main == null or rig.dangling.has(main.family_id()) or rig.books.has(main.family_id()) \
-				or main.family_id() in rig.off_hand_held:
-			return Vector2.ZERO
-		var arm: Dictionary = {}
-		for candidate in arms:
-			if _held_in(f, candidate.side) == main:
-				arm = candidate
-		var geometry := _arm_geometry(facing, arm.get("side", RIGHT), strike, Vector2.ZERO, Vector2.ONE, y_scale, wrist)
-		var hand: Vector3 = geometry.shoulder_3d + geometry.reach_3d * (rig.two_hand_main_reach if gripped else 1.0) * 0.85
-		var aim: Vector3 = geometry.weapon_3d
-		if gripped:
-			aim = (aim + geometry.forward_3d * rig.two_hand_level * wrist).normalized()
-		var art: Texture2D = _texture(_facing_art(main))
-		var behind := float(rig.grip_behind.get(main.family_id(), 0.0))
-		var length := (art.get_height() * (1.0 - behind) if art else 0.0) * rig.art_scale
-		drawn = (hand + aim * length).dot(geometry.forward_3d)
-	var ramp := mini(a.startup, rig.strike_lunge_ramp_ticks)
-	var step := clampf(reach_px - drawn, 0.0, minf(minf(rig.strike_lunge_max, lunge_room), rig.strike_lunge_speed * maxi(ramp, 1)))
-	if f.phase() == FighterState.Phase.STARTUP:
-		# Eased in over the last frames of the startup, whole by the first active frame.
-		var t := clampf(float(f.action_tick - (a.startup - ramp) + 1) / maxi(ramp, 1), 0.0, 1.0)
-		step *= t * t * (3.0 - 2.0 * t)
-	elif f.phase() == FighterState.Phase.RECOVERY:
-		var t := _phase_progress(f)
-		step *= 1.0 - t * t * (3.0 - 2.0 * t)
-	return _project(Vector3(forward.x, forward.y, 0.0) * step, y_scale)
 
 
 ## Dangling weapons (flails, whips): a chain of points from the end of the

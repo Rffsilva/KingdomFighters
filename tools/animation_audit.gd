@@ -17,10 +17,16 @@ const SHORT_PERCENT := 75
 const LONG_PERCENT := 135
 ## Px the weapon head may stray from the box (or cone) sideways.
 const SIDE_SLACK := 30
+## A move whose hitbox reaches no more than this past the body.
+const BODY_ONLY_REACH := 4
+## A Skill's hitbox does not depend on the weapon in hand: it passes when one of these reaches it.
+const SKILL_WEAPONS := ["fists", "rusted_sword", "spear", "bone_halberd", "greatmaul"]
 ## Px the drawing may move relative to the sim in one tick (the step into a strike, a hop).
 const MAX_JUMP := 16.0
 ## Recovery frames a move needs for its step-in to ease out (shorter ones are chain links).
 const MIN_EASE_RECOVERY := 6
+## Blasts a caster fires from the weapon's tip: the effect, not the wand, fills the box. The dummy's strike is not a player move.
+const BLASTS := [&"wand_heavy", &"staff_heavy", &"dummy_strike"]
 ## Px a hand may be past a projectile's spawn point.
 const SPAWN_SLACK := 40
 
@@ -59,7 +65,8 @@ func _initialize() -> void:
 func _print_skills(args: Dictionary) -> void:
 	var id: String = args.get("weapon", "fists")
 	var weapon: WeaponData = load("res://data/weapons/%s/%s.tres" % [id, id])
-	for row in skill_rows(weapon, painter, args.has("projectiles")):
+	# Without weapon=<id>: the best of SKILL_WEAPONS.
+	for row in skill_rows([weapon] if args.has("weapon") else SKILL_WEAPONS, painter, args.has("projectiles")):
 		if args.has("all") or not row.flags.is_empty():
 			print("%-34s %-14s SF%2d AF%2d  hitbox %3d  reached %4d -> %4d  %s" % [
 				row.action, row.motion, row.startup, row.active, row.length,
@@ -68,7 +75,7 @@ func _print_skills(args: Dictionary) -> void:
 
 ## Every melee Skill (Specials, Supers and Ultimates) facing east, with `weapon` in hand; with
 ## `projectiles` the ones that fire a projectile too, against its spawn point.
-static func skill_rows(weapon: WeaponData, painter: CharacterPainter, projectiles := false) -> Array:
+static func skill_rows(weapons: Array, painter: CharacterPainter, projectiles := false) -> Array:
 	var rows: Array = []
 	for folder in ["specials", "supers"]:
 		var d := DirAccess.open("res://data/" + folder)
@@ -81,9 +88,9 @@ static func skill_rows(weapon: WeaponData, painter: CharacterPainter, projectile
 			if a is ActionData and a.kind == ActionData.Kind.ATTACK and a.area_radius <= 0 \
 					and RIG.attack_motions.get(a.id, "") != "dash":
 				if a.projectile == null and a.has_melee_hitbox():
-					rows.append(audit_skill(a, 0, painter, weapon))
+					rows.append(_longest(a, weapons, painter, -1))
 				elif projectiles and a.projectile != null and not a.has_melee_hitbox():
-					rows.append(audit_skill(a, 0, painter, weapon, a.projectile.spawn_distance))
+					rows.append(_longest(a, weapons, painter, a.projectile.spawn_distance))
 	return rows
 
 
@@ -144,12 +151,15 @@ static func audit_action(w: WeaponData, a: ActionData, facing: int, painter: Cha
 	row.jump = max_jump(a, w, facing, painter)
 	if row.jump > MAX_JUMP:
 		row.flags.append("JUMP")
-	if best < length * SHORT_PERCENT / 100.0:
+	# A box that is no more than the body (a punch from inside the guard) has nothing to reach past.
+	# A punch whose fist stops at the body's edge has nothing to reach past either.
+	var reaches := a.reach > BODY_ONLY_REACH and not a.id in BLASTS and not (a.reach <= f.stats.radius() and best >= f.stats.radius() - 4)
+	if best < length * SHORT_PERCENT / 100.0 and reaches:
 		row.flags.append("SHORT")
 	elif best > length * LONG_PERCENT / 100.0:
 		row.flags.append("LONG")
 	# The weapon is where the hit is the moment the hit can land, not swung there later.
-	if first.x < length * SHORT_PERCENT / 100.0 and not row.flags.has("SHORT"):
+	if first.x < length * SHORT_PERCENT / 100.0 and not row.flags.has("SHORT") and reaches:
 		row.flags.append("LATE")
 	# A weapon drawn well off to the side of the box (and its cone) at its far end.
 	var allowed := maxf(half, best * cone / 100.0) + SIDE_SLACK
@@ -245,7 +255,8 @@ static func audit_skill(a: ActionData, facing: int, painter: CharacterPainter, w
 	# A Skill's hitbox does not depend on the weapon in hand, so only a limb that stops short of it
 	# is a mismatch; a longer weapon simply reaches past it. A projectile's spawn point is a spot,
 	# so there the hand must be near it either way.
-	if best < length * SHORT_PERCENT / 100.0:
+	# A box that is no more than the body has nothing to reach past; a move that backs away hits behind its step.
+	if best < length * SHORT_PERCENT / 100.0 and (a.reach > BODY_ONLY_REACH or spawn >= 0) and a.move_distance >= 0:
 		row.flags.append("SHORT")
 	elif spawn >= 0 and best > length + SPAWN_SLACK:
 		row.flags.append("LONG")
@@ -275,3 +286,36 @@ static func max_jump(a: ActionData, w: WeaponData, facing: int, painter: Charact
 		previous = offset
 		sim.step([SimInput.new()] as Array[SimInput])
 	return worst
+
+
+## The farthest the strike step-in draws the fighter ahead of where it stands (px), over the action.
+static func max_step(a: ActionData, w: WeaponData, facing: int, painter: CharacterPainter) -> float:
+	var stats: FighterStats = PLAYER.duplicate()
+	stats.weapon = w
+	stats.off_hand = null
+	var sim := CombatSim.new(CONFIG, 1)
+	sim.add_fighter(stats, Vector2i.ZERO, facing)
+	var f: FighterState = sim.fighters[0]
+	for t in 30:
+		sim.step([SimInput.new()] as Array[SimInput])
+		painter.simulate(f, FEET, Y_SCALE, 0, sim.tick)
+	sim._enter_action(f, a)
+	var worst := 0.0
+	var fv := Vector2(Facing.VECTORS[facing]) / Facing.SCALE
+	for t in a.startup + a.active + a.recovery + 2:
+		var posed: Dictionary = painter._posed(f, FEET, Y_SCALE, 0, sim.tick + t + 1)
+		var offset: Vector2 = posed.feet - FEET
+		worst = maxf(worst, Vector2(offset.x, offset.y / Y_SCALE).dot(fv))
+		sim.step([SimInput.new()] as Array[SimInput])
+	return worst
+
+
+## The Skill's row with the weapon (of `weapons`, ids or resources) that gets the head of it closest to its box.
+static func _longest(a: ActionData, weapons: Array, painter: CharacterPainter, spawn: int) -> Dictionary:
+	var best := {}
+	for w in weapons:
+		var weapon: WeaponData = w if w is WeaponData else load("res://data/weapons/%s/%s.tres" % [w, w])
+		var row := audit_skill(a, 0, painter, weapon, spawn)
+		if best.is_empty() or row.best_fwd > best.best_fwd:
+			best = row
+	return best
