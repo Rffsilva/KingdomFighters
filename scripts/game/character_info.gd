@@ -2,7 +2,8 @@ class_name CharacterInfo
 extends RefCounted
 ## What the fight HUD no longer shows, read in the Start menu instead (decided
 ## 2026-10-25): the weapons with their types and the defenses (Armor,
-## Barrier, Delayed damage) of a fighter.
+## Barrier, Delayed damage) of a fighter, then every number of the character
+## (`CharacterStats`: damage per hit, Health, Stamina, Mana, regeneration ...).
 
 
 ## The lines of the Character page for `f`, the weapons and one line of defenses.
@@ -26,5 +27,14 @@ static func text(sim: CombatSim, f: FighterState) -> String:
 	if f.max_barrier() > 0:
 		defenses.append("Barrier %d" % f.max_barrier())
 	lines.append("Defenses: %s" % (", ".join(defenses) if not defenses.is_empty() else "none"))
-	lines.append("Health %d   Stamina %d   Mana %d" % [f.max_health(), f.max_stamina(), f.max_mana()])
+	# Every number of the Armory's Character panel (2026-10-28), a line a
+	# group so the page stays short.
+	var groups := {}
+	for row in CharacterStats.rows(f.stats, sim.rules, sim.config):
+		if not groups.has(row.group):
+			groups[row.group] = PackedStringArray()
+		groups[row.group].append("%s %s" % [row.label, CharacterStats.format(row.value, row.fmt)])
+	for group in groups:
+		lines.append("")
+		lines.append("%s: %s" % [group, "  ·  ".join(groups[group])])
 	return "\n".join(lines)
