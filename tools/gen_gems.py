@@ -12,8 +12,8 @@ OUT = os.path.join(ROOT, "data", "gems", "gem_table.tres")
 
 W, A = 0, 1                      # GemData.Face
 ATK, SKL, BODY = 0, 1, 2         # GemData.Scope
-EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "ADD_HITSTUN", "REDUCE_STAMINA_COST",
-           "ADD_SUPER_GAIN", "INCREASE_PROJECTILE_SPEED", "REDUCE_MANA_COST", "REDUCE_SUPER_COST",
+EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "ADD_HITSTUN", "DECREASE_STAMINA_COST",
+           "ADD_SUPER_GAIN", "INCREASE_PROJECTILE_SPEED", "DECREASE_MANA_COST", "DECREASE_SUPER_COST",
            "INCREASE_STATUS_DURATION", "INCREASE_DEFENSES", "ADD_HEALTH", "ADD_MANA_REGEN",
            "ADD_STAMINA_REGEN", "ADD_SUPER_CAPACITY", "INCREASE_BUFF_DURATION", "INCREASE_MOVE_SPEED"]
 
@@ -27,16 +27,16 @@ GEMS = [
      "Increase the attack speed of your attacks by {v}%"),
     ("concussion", "Concussion", W, ATK, "ADD_HITSTUN", (1, 2, 4), 1,
      "Add {v} frame(s) of hitstun to your attacks"),
-    ("thrift", "Thrift", W, ATK, "REDUCE_STAMINA_COST", (5, 10, 20), 1,
-     "Reduce the Stamina cost of your attacks by {v}%"),
+    ("thrift", "Thrift", W, ATK, "DECREASE_STAMINA_COST", (5, 10, 20), 1,
+     "Decrease the Stamina cost of your attacks by {v}%"),
     ("surge", "Surge", W, ATK, "ADD_SUPER_GAIN", (2, 4, 8), 1,
      "Add {v}% of a Super bar every time your attacks hit"),
     ("fleetshot", "Fleetshot", W, ATK, "INCREASE_PROJECTILE_SPEED", (10, 20, 40), 1,
      "Increase the speed of your attacks' projectiles by {v}%"),
-    ("focus", "Focus", W, SKL, "REDUCE_MANA_COST", (5, 10, 20), 1,
-     "Reduce the Mana cost of your Specials by {v}%"),
-    ("reserve", "Reserve", W, SKL, "REDUCE_SUPER_COST", (3, 6, 12), 1,
-     "Reduce the Super gauge cost of your Supers and Ultimates by {v}%"),
+    ("focus", "Focus", W, SKL, "DECREASE_MANA_COST", (5, 10, 20), 1,
+     "Decrease the Mana cost of your Specials by {v}%"),
+    ("reserve", "Reserve", W, SKL, "DECREASE_SUPER_COST", (3, 6, 12), 1,
+     "Decrease the Super gauge cost of your Supers and Ultimates by {v}%"),
     ("lingering", "Lingering", W, SKL, "INCREASE_STATUS_DURATION", (10, 20, 40), 1,
      "Increase how long the status effects of your Skills last by {v}%"),
     ("bulwark", "Bulwark", A, BODY, "INCREASE_DEFENSES", (5, 10, 20), 1,

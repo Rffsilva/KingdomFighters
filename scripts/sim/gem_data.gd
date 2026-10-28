@@ -4,15 +4,15 @@ extends Resource
 ## gem fits any open slot of its face: weapon gems go in weapons, armor gems
 ## in armor. Its effect has one value per size (small, medium, large). Every
 ## number is data (data/gems/gem_table.tres, written by tools/gen_gems.py).
-## Wording: Add is a flat amount, Increase a percentage, Reduce a percentage cut.
+## Wording: Add is a flat amount, Increase a percentage, Decrease a percentage cut, Reduce a flat cut.
 
 enum Face { WEAPON, ARMOR }
 ## What a weapon gem works on: the attacks of the weapon it sits in, or the
 ## Skills of the weapon set it sits in (never both). BODY: armor gems.
 enum Scope { ATTACKS, SKILLS, BODY }
 enum Effect {
-	LIFESTEAL, ADD_POISE, INCREASE_ATTACK_SPEED, ADD_HITSTUN, REDUCE_STAMINA_COST, ADD_SUPER_GAIN,
-	INCREASE_PROJECTILE_SPEED, REDUCE_MANA_COST, REDUCE_SUPER_COST, INCREASE_STATUS_DURATION,
+	LIFESTEAL, ADD_POISE, INCREASE_ATTACK_SPEED, ADD_HITSTUN, DECREASE_STAMINA_COST, ADD_SUPER_GAIN,
+	INCREASE_PROJECTILE_SPEED, DECREASE_MANA_COST, DECREASE_SUPER_COST, INCREASE_STATUS_DURATION,
 	INCREASE_DEFENSES, ADD_HEALTH, ADD_MANA_REGEN, ADD_STAMINA_REGEN, ADD_SUPER_CAPACITY,
 	INCREASE_BUFF_DURATION, INCREASE_MOVE_SPEED,
 }

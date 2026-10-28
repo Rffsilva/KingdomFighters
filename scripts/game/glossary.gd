@@ -99,7 +99,7 @@ static func _basics(r: StatRules, h: Color) -> String:
 [b]Your kit[/b]: eight buttons. The [b]Combo[/b] attack, the [b]Unique[/b] attack, [b]Block / Parry[/b], the [b]Dash[/b], two [b]Specials[/b], a [b]Super[/b] and an [b]Ultimate[/b]. There is no weapon swap: you carry one weapon set.
 [b]Combo and Unique attacks[/b]: the Combo is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). The block is a parry, or a block for shields.
 [b]Contact[/b]: an attack that hits or is blocked. [b]Whiff[/b]: an attack that connects with nothing.
-[b]Add and Increase[/b]: the game's wording for bonuses. [b]Add[/b] is a flat amount ("Add 20 Health"). [b]Increase[/b] is a percentage of what you already have ("Increase attack speed by 10%%"). [b]Reduce[/b] is a percentage cut to a cost.""" % [
+[b]Add and Increase[/b]: the game's wording for bonuses. [b]Add[/b] is a flat amount ("Add 20 Health"). [b]Increase[/b] is a percentage of what you already have ("Increase attack speed by 10%%"). [b]Reduce[/b] is a flat cut and [b]Decrease[/b] a percentage cut (a cost, for example).""" % [
 		r.max_level, r.stat_points_per_level, r.health_per_level, r.mana_per_level,
 		r.stamina_per_level, r.carry_capacity_per_level]
 
@@ -292,7 +292,7 @@ static func _gems(h: Color) -> String:
 		text += "[cell]%s   [/cell][cell]%s   [/cell][cell]%s   [/cell][cell]%s[/cell]" % [g.display_name, scope,
 			g.description.replace("{v}", "X"), " / ".join(values)]
 	text += "[/table]\n\n"
-	text += """[b]Add[/b] is a flat amount and [b]Increase[/b] a percentage, so Add Health is a number of Health and Increase attack speed a percent."""
+	text += """[b]Add[/b] is a flat amount and [b]Increase[/b] a percentage, so Add Health is a number of Health and Increase attack speed a percent. [b]Reduce[/b] and [b]Decrease[/b] are the same pair for cuts."""
 	return text
 
 

@@ -182,7 +182,7 @@ func _test_skill_gems() -> void:
 	var plain := _sim(HAMMER, SHIELD)
 	var sim := _sim(hammer, shield)
 	var f := sim.fighters[0]
-	_check(f.stats.set_gem(E.REDUCE_MANA_COST) == 15, "Focus adds up over both hands (10 + 5)")
+	_check(f.stats.set_gem(E.DECREASE_MANA_COST) == 15, "Focus adds up over both hands (10 + 5)")
 	var base := plain.mana_cost_milli(plain.fighters[0], FIREBALL)
 	_check(sim.mana_cost_milli(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's Mana cost by 15%")
 	var super_skill: ActionData = PLAYER.supers[0]

@@ -55,7 +55,7 @@ face = 0
 scope = 0
 effect = 4
 values = Array[int]([5, 10, 20])
-description = "Reduce the Stamina cost of your attacks by {v}%"
+description = "Decrease the Stamina cost of your attacks by {v}%"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_surge"]
@@ -88,7 +88,7 @@ face = 0
 scope = 1
 effect = 7
 values = Array[int]([5, 10, 20])
-description = "Reduce the Mana cost of your Specials by {v}%"
+description = "Decrease the Mana cost of your Specials by {v}%"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_reserve"]
@@ -99,7 +99,7 @@ face = 0
 scope = 1
 effect = 8
 values = Array[int]([3, 6, 12])
-description = "Reduce the Super gauge cost of your Supers and Ultimates by {v}%"
+description = "Decrease the Super gauge cost of your Supers and Ultimates by {v}%"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_lingering"]

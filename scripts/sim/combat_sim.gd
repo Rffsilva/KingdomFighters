@@ -521,7 +521,7 @@ func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.stamina_cost * 1000
 	if is_gatling(f, a) or is_special_cancel(f, a):
 		cost = cost * config.gatling_stamina_percent / 100
-	cost = cost * maxi(0, 100 - attack_gem(f, a, GemData.Effect.REDUCE_STAMINA_COST)) / 100
+	cost = cost * maxi(0, 100 - attack_gem(f, a, GemData.Effect.DECREASE_STAMINA_COST)) / 100
 	return _apply_cost_buff(f, _precision_cut(f, cost))
 
 
@@ -533,15 +533,15 @@ func _precision_cut(f: FighterState, stamina_milli: int) -> int:
 func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.mana_cost * 1000
 	if a.is_special:
-		cost = cost * maxi(0, 100 - skill_gem(f, a, GemData.Effect.REDUCE_MANA_COST)) / 100
+		cost = cost * maxi(0, 100 - skill_gem(f, a, GemData.Effect.DECREASE_MANA_COST)) / 100
 	return _apply_cost_buff(f, cost)
 
 
-## The Super gauge a Super or Ultimate costs; with `f`, after its Reduce gems.
+## The Super gauge a Super or Ultimate costs; with `f`, after its Decrease gems.
 func super_cost_milli(a: ActionData, f: FighterState = null) -> int:
 	var cost := a.super_cost * config.super_bar_size * 1000
 	if f and a.is_gauge_move:
-		cost = cost * maxi(0, 100 - skill_gem(f, a, GemData.Effect.REDUCE_SUPER_COST)) / 100
+		cost = cost * maxi(0, 100 - skill_gem(f, a, GemData.Effect.DECREASE_SUPER_COST)) / 100
 	return cost
 
 

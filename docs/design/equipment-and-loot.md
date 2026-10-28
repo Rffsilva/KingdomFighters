@@ -18,7 +18,7 @@
 The Armory, the Gemsmith, the Celestial Jeweler and the Characters screen's weapon pickers show a weapon's base damage (and the base at its gear level), its scaling (an Increase to damage per stat point, before diminishing returns), the Power it gives with the other hand's weapon, and the damage its light, medium and heavy deal this character, before armor. `WeaponReadout` uses the same formula as `CombatSim.hit_damage_milli`, so the numbers match combat; `tests/test_weapon_readout.gd` checks that. Not shown: Skills' damage (spells use their own base) and the Training Room's drop-downs, which show the base only.
 
 ### The Character panel (built 2026-10-27)
-The Armory has a **Character** panel (a column on the right, shown by default, toggled by the Character button) that lists the character's numbers: Damage (the Normal chain's three hits, the Unique, Power, poise damage), Vitals (Health, Stamina, Mana and their regeneration), Defense (Armor and the share of a hit it cuts, Barrier, Delayed damage) and Other (movement and action speed, the Stamina cost Reduce, Super gauge gain, armor weight, carry capacity). **Focusing a piece** (the mouse over a tile focuses it, so the pad sees the same) sets the character with that piece on against the character as is, and each row shows the change: **+12** in gold when better, **-3** in red when worse, nothing when equal; armor weight is shown but never colored. `CharacterStats` (`scripts/game/character_stats.gd`) reads every number through the sim's rules and `WeaponReadout`; `GearChest.preview_stats` puts the piece on a copy of the gear and puts it back. `tests/test_character_stats.gd` checks it. Not built: gems in the diff before they are socketed (the Gemsmith), the Skills tab's Skills, and the panel in the Training Room, the Characters screen and the courtyard's Start menu.
+The Armory has a **Character** panel (a column on the right, shown by default, toggled by the Character button) that lists the character's numbers: Damage (the Normal chain's three hits, the Unique, Power, poise damage), Vitals (Health, Stamina, Mana and their regeneration), Defense (Armor and the share of a hit it cuts, Barrier, Delayed damage) and Other (movement and action speed, the Stamina cost Decrease, Super gauge gain, armor weight, carry capacity). **Focusing a piece** (the mouse over a tile focuses it, so the pad sees the same) sets the character with that piece on against the character as is, and each row shows the change: **+12** in gold when better, **-3** in red when worse, nothing when equal; armor weight is shown but never colored. `CharacterStats` (`scripts/game/character_stats.gd`) reads every number through the sim's rules and `WeaponReadout`; `GearChest.preview_stats` puts the piece on a copy of the gear and puts it back. `tests/test_character_stats.gd` checks it. Not built: gems in the diff before they are socketed (the Gemsmith), the Skills tab's Skills, and the panel in the Training Room, the Characters screen and the courtyard's Start menu.
 
 ### Weapon types
 > Built 2026-10-14 as part of the [Soft Class System](soft-classes/README.md) (see [weapons.md](soft-classes/weapons.md)). Weapon types replace the old weapon classes.
@@ -675,7 +675,7 @@ Decided 2026-10-25 (the user, answering Claude's six questions, then "Add your i
 **Enchants live in gems.** A gem goes into an open gem slot on an item (Normal 0, Uncommon 1, Rare 3; a Legendary has a single slot and its own design, see [Loot Rarities](#loot-rarities)). Items have no stats, so gems are the only thing that makes two pieces of the same tier and rarity different.
 
 ### Wording
-**Add** is a flat increase ("Add 20 Health"), **Increase** a percentage ("Increase attack speed by 10%"). Used in the gem names, the glossary and the code (`ADD_*`, `INCREASE_*` in `GemData.Effect`). **Reduce** is a percentage cut (a cost).
+**Add** is a flat increase ("Add 20 Health"), **Increase** a percentage ("Increase attack speed by 10%"). Used in the gem names, the glossary and the code (`ADD_*`, `INCREASE_*` in `GemData.Effect`). **Decrease** is a percentage cut (a cost); **Reduce** is a flat cut.
 
 ### Weapon gems
 A weapon gem works on **either attacks or Skills, never both**. A gem in a **two-handed** weapon is worth **1.2x** (the total of a weapon's gems of one effect, rounded to the nearest). **Attack** gems work on the attacks of the weapon they sit in (its light, medium and heavy, projectiles included, not its Specials); **Skill** gems work on the Skills of the weapon set they sit in, and the gems of both hands add up (the other set's gems do nothing).
@@ -686,11 +686,11 @@ A weapon gem works on **either attacks or Skills, never both**. A gem in a **two
 | **Poise** | Attacks | Add poise levels while you attack (up to the top level) | 1 / 2 / 4 |
 | **Swiftness** | Attacks | Increase attack speed (startup and recovery, like Dexterity) | 3 / 6 / 12% |
 | **Concussion** | Attacks | Add hitstun frames to your hits | 1 / 2 / 4 |
-| **Thrift** | Attacks | Reduce the Stamina cost of attacks | 5 / 10 / 20% |
+| **Thrift** | Attacks | Decrease the Stamina cost of attacks | 5 / 10 / 20% |
 | **Surge** | Attacks | Add a percent of a Super bar every time an attack hits | 2 / 4 / 8% |
 | **Fleetshot** | Attacks | Increase the speed of the attacks' projectiles | 10 / 20 / 40% |
-| **Focus** | Skills | Reduce the Mana cost of Specials | 5 / 10 / 20% |
-| **Reserve** | Skills | Reduce the Super gauge cost of Supers and Ultimates | 3 / 6 / 12% |
+| **Focus** | Skills | Decrease the Mana cost of Specials | 5 / 10 / 20% |
+| **Reserve** | Skills | Decrease the Super gauge cost of Supers and Ultimates | 3 / 6 / 12% |
 | **Lingering** | Skills | Increase how long the status effects of Skills last | 10 / 20 / 40% |
 
 ### Armor gems
@@ -708,7 +708,7 @@ An armor gem sits in one of the 4 pieces and works on the wearer, whichever piec
 
 **Bulwark, the defense gem** (the user, 2026-10-25: "when I said defence gems I meant it increased all the stats from the armor ... a multiplier from the value and scaling of the armor"): it multiplies each of the five values the piece gives, after the piece's stat scaling and before the gear level (`ArmorData.scaled_hundredths`: `value x scaling x (100 + gem) x gear level`). It Increases only the piece it sits in, so a Plate piece's Bulwark grows its Armor and any Barrier or Health it has, and a Vestments piece's grows its Health and regeneration. The six other armor gems each do what their name says and are not multipliers of the armor (Vitality adds flat Health, Wellspring and Second Wind flat regeneration, Soul Vessel flat Super gauge, Enduring and Fleetfoot are percentages of buffs and walking speed), as decided. The five values are added up over the four pieces **in hundredths and rounded once to the nearest**, because Delayed damage is a few percent a piece and rounding each piece lost the gem (a gem-less piece keeps its old whole-number steps, so no number without gems changed).
 
-Surge, Fleetshot, Lingering and Fleetfoot are Claude's ideas, taken by the user. Names, colors and numbers are placeholders. Damage is not a gem: it comes from the tier, the stats and the gear level. Stacking is not capped, so a Reduce gem total past 100% just makes the cost 0.
+Surge, Fleetshot, Lingering and Fleetfoot are Claude's ideas, taken by the user. Names, colors and numbers are placeholders. Damage is not a gem: it comes from the tier, the stats and the gear level. Stacking is not capped, so a Decrease gem total past 100% just makes the cost 0.
 
 ### Rules
 - **Sizes**: small, medium, large. **Combining**: 3 small make 1 medium, 3 medium make 1 large, always. **Every gem takes one slot whatever its size**, so the goal is to evolve them slowly; the counterpart is that a gem is lost when its item is destroyed on the way to +10 and up (a failed Jewel of Chaos).
