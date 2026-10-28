@@ -33,6 +33,7 @@ var counted := false
 
 var _roles := {}
 var _last_from := {}
+var _prev_parry_counter := false
 var _last_serial := -1
 var _prev_status := FighterState.Status.FREE
 var _prev_action: ActionData
@@ -95,6 +96,7 @@ func step(player_input: SimInput) -> bool:
 	var inputs: Array[SimInput] = [player_input, opponent_input()]
 	var p := sim.fighters[0]
 	_prev_status = p.status
+	_prev_parry_counter = sim.in_parry_counter(p)
 	_prev_action = p.action if p.status == FighterState.Status.ACTION else null
 	_last_serial = p.action_serial
 	sim.step(inputs)
@@ -207,8 +209,9 @@ func _hit_counts(s: LessonStep, e: Dictionary) -> bool:
 		return false
 	if t.combo_hits < s.min_combo:
 		return false
-	# Out of a parry, the parrier stays immune into its counter.
-	if s.after_parry and p.parry_immunity_ticks <= 0:
+	# The counter must have started in the parry counter window (the parry's
+	# immunity only covers its startup, so it is over by the time it hits).
+	if s.after_parry and not _last_from.get(e.action, []).has(&"parry_counter"):
 		return false
 	if s.near_wall and not is_near_wall(t):
 		return false
@@ -255,7 +258,7 @@ func _track_starts() -> void:
 		FighterState.Status.ACTION:
 			from = roles_of(_prev_action)
 		FighterState.Status.BLOCKSTUN:
-			from = [&"blockstun"]
+			from = [&"blockstun", &"parry_counter"] if _prev_parry_counter else [&"blockstun"]
 		FighterState.Status.HITSTUN:
 			from = [&"hitstun"]
 		_:

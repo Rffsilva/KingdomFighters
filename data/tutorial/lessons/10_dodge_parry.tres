@@ -24,11 +24,11 @@ demo = Array[String](["114 parry", "264 parry", "414 parry"])
 
 [sub_resource type="Resource" id="step_3"]
 script = ExtResource("2")
-intro = "After a successful parry you're immune for a moment (you flash white), so hit back right away: the opponent can't hit you back."
-instruction = "Parry an attack with {defense}, then hit back at once with {normal}. The window is very short: press as soon as you see the flash."
+intro = "After a successful parry you have a short window to hit back with the parry counter, your Combo button. You can't be hit while it starts."
+instruction = "Parry an attack with {defense}, then hit back at once with {normal}. The window is short: press it right after the parry lands."
 goal = 1
 after_parry = true
-demo = Array[String](["114 parry", "154 light"])
+demo = Array[String](["114 parry", "124 light"])
 
 [resource]
 script = ExtResource("1")
