@@ -112,4 +112,4 @@ The castle's four doors, west to east: **Online** (the Herald), **Arena** (the A
 
 **Duel Pit online** (built 2026-10-28): two chalk marks in the Duel Pit yard (`pit_marks`, spot ids `pit0` and `pit1`) are the same two places in the room's duel queue as the dueling ground's marks (`duel_marks`): the first player on P1 and the second on P2 start the one real duel, watched from the stands. Solo, the Pit Marshal's local duel is unchanged.
 
-Not built yet (the next PR of the thread): an **Arena** party (up to 4) online, which needs a deterministic party Arena game like `DungeonGame`. Until then the Online courtyard's Arena Master tells the player what is missing.
+**Arena online** (built 2026-10-28): the Arena yard's party (up to 4) goes into the pit together, with joining in progress and a kept Arena slot, on the co-op descent's machinery; see [arena.md](arena.md#the-arena-online-built-2026-10-28-numbers-proposed).

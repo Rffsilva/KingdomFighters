@@ -19,6 +19,9 @@ const INPUT_DELAY := 3
 const MAX_PREDICT := 10
 const SAVE_EVERY := 3
 
+## The party the Arena scene plays (set by the Online courtyard when the host starts the run).
+static var current: OnlineArena
+
 var link: WorldLink
 ## The players who went in together, in seat order (for a newcomer, whoever sat in
 ## the seats when they came).

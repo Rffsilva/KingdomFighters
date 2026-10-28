@@ -409,7 +409,8 @@ func notice(id: int, text: String) -> void:
 
 ## Whether a dungeon is live in this room: a party down there, or a kept one.
 func live_dungeon() -> bool:
-	return runs.values().any(func(r): return int(r.theme) != ArenaGame.ARENA_KIND) or not saved_runs.is_empty()
+	return runs.values().any(func(r): return int(r.theme) != ArenaGame.ARENA_KIND) \
+			or saved_runs.values().any(func(r): return int(r.theme) != ArenaGame.ARENA_KIND)
 
 
 ## Host: the dungeons that can be continued now (DungeonSaves.listing: {id,
@@ -423,9 +424,19 @@ func set_saved(list: Array[Dictionary]) -> void:
 
 ## The kept dungeons nobody has continued yet, by save id.
 func continuable() -> Array[int]:
+	return _continuable(false)
+
+
+## The kept Arena, if any (same list).
+func continuable_arena() -> Array[int]:
+	return _continuable(true)
+
+
+func _continuable(arena: bool) -> Array[int]:
 	var out: Array[int] = []
 	for id in saved_runs:
-		out.append(id)
+		if (int(saved_runs[id].theme) == ArenaGame.ARENA_KIND) == arena:
+			out.append(id)
 	out.sort()
 	return out
 
@@ -1274,6 +1285,9 @@ func _resume_saved(id: int, sid: int) -> void:
 		refusal = "That dungeon has no game left to enter (it was won). Close it to get the chests."
 	elif delving.has(id):
 		refusal = "You are down a dungeon already."
+	elif int(kept.setup.get("theme", 0)) == ArenaGame.ARENA_KIND:
+		if not _stands_in(id, arena_yard):
+			refusal = "Stand in the Arena yard to continue."
 	elif not _stands_in_hall(id):
 		refusal = "Stand in the gate hall to continue."
 	if refusal != "":

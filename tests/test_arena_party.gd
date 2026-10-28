@@ -9,6 +9,7 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 ## Frames of random play before the players go quiet (the first wave comes at tick 120).
 const PLAY_TICKS := 480
 const PLAYERS := 3
+const JOIN := 180
 
 var _failures: Array[String] = []
 var _current := ""
@@ -24,6 +25,8 @@ func _init() -> void:
 		test_a_walked_out_player_does_not_keep_the_run_alive,
 		test_a_newcomer_joins_a_game_in_progress,
 		test_a_kept_game_can_be_entered_again,
+		test_a_newcomer_before_the_first_wave,
+		test_a_newcomer_builds_the_others_itself,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -338,3 +341,67 @@ func test_a_kept_game_can_be_entered_again() -> void:
 	h.sit_at(h.sim.tick, 0, back)
 	h.step(_inputs([0, 0, 0, 0]))
 	_check(h.waves.seated[0] and h.waves.party_size() == 1, "a player sits down in the kept game")
+
+
+func test_a_newcomer_before_the_first_wave() -> void:
+	var presets := _presets()
+	var a := ArenaGame.new(presets, 0, 4, 11)
+	var fourth := ArenaGame.player_stats(CATALOG.presets[3])
+	a.sit_at(JOIN, 3, fourth)
+	var saved: Dictionary
+	var inputs_at := func(f: int) -> Array[SimInput]:
+		var values: Array[int] = []
+		for s in 4:
+			values.append(_truth(s, f, 2) if s < 3 or f >= JOIN else 0)
+		return _inputs(values)
+	var a_checks := {}
+	for f in 400:
+		if f == JOIN:
+			saved = a.save()
+		a.step(inputs_at.call(f))
+		a_checks[f] = a.checksum()
+	var b := ArenaGame.new([] as Array[FighterStats], 0, 4, 11)
+	b.sit_at(JOIN, 3, fourth)
+	_check(b.unpack(a.pack(saved), {0: presets[0], 1: presets[1], 2: presets[2]}), "the game was read")
+	for f in range(JOIN, 400):
+		b.step(inputs_at.call(f))
+		if b.checksum() != a_checks[f]:
+			_check(false, "the newcomer's game differs from frame %d" % f)
+			return
+	_check(b.checksum() == a.checksum(), "a newcomer in the first wave ends where the party does")
+
+
+func test_a_newcomer_builds_the_others_itself() -> void:
+	var sheets: Array[FighterStats] = []
+	for k in 4:
+		var c := CharacterSheet.new()
+		c.name = "P%d" % k
+		c.level = 6
+		c.archetype = &"barbarian"
+		sheets.append(ArenaGame.player_stats(c.to_preset(CATALOG.presets, load("res://data/fighters/player.tres"))))
+	var presets: Array[FighterStats] = [sheets[0], sheets[1]]
+	var a := ArenaGame.new(presets, 0, 6, 11)
+	a.sit_at(JOIN, 2, sheets[2])
+	var saved: Dictionary
+	var inputs_at := func(f: int) -> Array[SimInput]:
+		var values: Array[int] = []
+		for s in 4:
+			values.append(_truth(s, f, 2) if s < 2 or f >= JOIN else 0)
+		return _inputs(values)
+	var a_checks := {}
+	for f in 400:
+		if f == JOIN:
+			saved = a.save()
+		a.step(inputs_at.call(f))
+		a_checks[f] = a.checksum()
+	var b := ArenaGame.new([] as Array[FighterStats], 0, 6, 11)
+	b.sit_at(JOIN, 2, sheets[2])
+	# The newcomer builds the fighters of the others itself: they are other objects than the party's.
+	var own_copies := {0: sheets[0].duplicate(), 1: sheets[1].duplicate()}
+	_check(b.unpack(a.pack(saved), own_copies), "the game was read")
+	_check(own_copies[0].team == DungeonRunner.PLAYER_TEAM, "the players read into the game are on the players' team")
+	for f in range(JOIN, 400):
+		b.step(inputs_at.call(f))
+		if b.checksum() != a_checks[f]:
+			_check(false, "real sheets: the newcomer's game differs from frame %d" % f)
+			return

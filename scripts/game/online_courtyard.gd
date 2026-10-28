@@ -15,6 +15,8 @@ extends "res://scripts/game/courtyard.gd"
 
 const ONLINE := "res://scenes/online.tscn"
 const NAME_HEIGHT := 112.0
+const ARENA_PARTY := "res://scenes/arena_party.tscn"
+const ArenaDesk := preload("res://scripts/game/arena_desk.gd")
 
 var link: WorldLink
 var world: OnlineWorld
@@ -59,6 +61,14 @@ func _ready() -> void:
 	link.duel_watch_packet.connect(func(side: int, packet: String): if watcher: watcher.receive(side, packet))
 	link.spawn = LAYOUT.spawn * CombatSim.UNITS_PER_PX
 	link.hall = LAYOUT.hall
+	link.arena_yard = LAYOUT.yard_rect(LAYOUT.arena_door_x)
+	desk = ArenaDesk.new()
+	desk.process_mode = Node.PROCESS_MODE_ALWAYS
+	desk.closed.connect(_on_gate_closed)
+	desk.start.connect(_on_arena_start)
+	desk.join.connect(_on_join)
+	desk.resume.connect(_on_resume)
+	gate.get_parent().add_child(desk)
 	link.descent_started.connect(_on_descent_started)
 	link.descent_refused.connect(_say)
 	gate.join.connect(_on_join)
@@ -115,6 +125,9 @@ func use_spot(id: StringName) -> void:
 	if id == &"online":
 		_say("You are already online.")
 		return
+	if id == &"arena":
+		_open_desk()
+		return
 	if id == &"stands":
 		_sit(not watching)
 		return
@@ -142,6 +155,49 @@ func staging_party() -> Array[Dictionary]:
 			out.append({"name": link.remotes[id].sheet.name, "level": link.remotes[id].sheet.level,
 				"archetype": link.remotes[id].sheet.archetype})
 	return out
+
+
+## The fighters standing in the Arena's yard, this player first.
+func arena_party() -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{"name": character.name, "level": character.level, "archetype": character.archetype}]
+	var yard := LAYOUT.yard_rect(LAYOUT.arena_door_x)
+	for id in link.remotes:
+		var f := world.fighter_of(id)
+		if f and not link.is_delving(id) and yard.has_point(f.pos / CombatSim.UNITS_PER_PX):
+			out.append({"name": link.remotes[id].sheet.name, "level": link.remotes[id].sheet.level,
+				"archetype": link.remotes[id].sheet.archetype})
+	return out
+
+
+## Parties in the pit with a seat free, and the kept Arena (the Arena Master's Join buttons).
+func joinable_arena() -> Array:
+	var out: Array = []
+	for run in link.joinable_arena_runs():
+		var info: Dictionary = link.runs[run]
+		var race_id: StringName = ArenaDesk.ARENA_CONFIG.races[clampi(int(info.level), 0, ArenaDesk.ARENA_CONFIG.races.size() - 1)]
+		var race: RaceData = load(ArenaWaves.RACES_DIR % race_id)
+		out.append({"run": run, "text": "Join the fight in the pit: %ss, level %d   (%s)" % [
+			race.display_name, int(info.monster_level), ", ".join(PackedStringArray(info.names))]})
+	for save in link.continuable_arena():
+		var info: Dictionary = link.saved_runs[save]
+		var closes := int(info.get("closes_in", -1))
+		out.append({"resume": save, "text": "Continue the kept Arena   (%s)%s" % [", ".join(PackedStringArray(info.names)),
+			"" if closes < 0 else "   closes in %d min" % ceili(closes / 60.0)]})
+	return out
+
+
+func _open_desk() -> void:
+	get_tree().paused = false
+	touch.release_all()
+	touch.visible = false
+	desk.open(arena_party(), true, "", joinable_arena())
+
+
+## The Arena Master sends the party in the yard into the pit.
+func _on_arena_start(race_index: int, monster_level: int) -> void:
+	_on_gate_closed()
+	_say("The Arena Master opens the pit...")
+	link.request_arena(race_index, monster_level, 0)
 
 
 ## Parties down a dungeon with a free seat (the Gatekeeper's Join buttons).
@@ -198,15 +254,21 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 		return
 	var back := {"code": room_code, "account": account_room, "kingdom": kingdom,
 		"slot": CharactersScreen.courtyard_slot}
+	if WorldLink.is_arena_setup(setup):
+		OnlineArena.current = OnlineArena.new(link, setup, ids, back)
+		_handing_off = true
+		get_tree().paused = false
+		open_scene.call(ARENA_PARTY)
+		return
 	DungeonRun.current = OnlineDescent.new(link, setup, ids, back).run
 	_handing_off = true
 	get_tree().paused = false
 	open_scene.call(DUNGEON)
 
 
-## The Arena is a Kingdom mode place for now: a solo sim.
+## The Arena Master takes the party in his yard into the pit (arena_party.gd).
 func arena_blocked() -> String:
-	return "The Arena is for Kingdom mode for now: leave the server to use it."
+	return ""
 
 
 ## Online mode's real duels start on the marks of the Duel Pit yard and of the dueling ground.

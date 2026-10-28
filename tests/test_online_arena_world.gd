@@ -1,0 +1,452 @@
+extends SceneTree
+## Headless tests for online Arena parties: the Arena Master's start through the
+## host (who goes, refusals), the party's game played through the room on a slow,
+## lossy link, and a newcomer joining a fight in progress. Run with:
+##   godot --headless --path . --script res://tests/test_online_arena_world.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const BASE: FighterStats = preload("res://data/fighters/player.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
+const Courtyard := preload("res://scripts/game/courtyard.gd")
+const Yard := preload("res://scripts/game/online_courtyard.gd")
+const Screen := preload("res://scripts/game/characters_screen.gd")
+const TEST_SAVE := "user://test_online_arena_world.json"
+const TEST_ACCOUNT := "user://test_online_arena_world_account.json"
+const Party := preload("res://scripts/game/arena_party.gd")
+const U := CombatSim.UNITS_PER_PX
+const PLAY_TICKS := 240
+
+var _failures: Array[String] = []
+var _current := ""
+
+
+## A pretend internet: texts are delivered after `latency` ticks, and the
+## unordered channel loses `loss` percent of them.
+class Net:
+	extends RefCounted
+	var tick := 0
+	var latency := 0
+	var loss := 0
+	var rng := RandomNumberGenerator.new()
+	var rooms := {}
+	var in_flight: Array[Dictionary] = []
+
+	func _init() -> void:
+		rng.seed = 7
+
+	func post(to, from: String, channel: String, text: String) -> void:
+		if channel == "inp" and loss > 0 and rng.randi_range(0, 99) < loss:
+			return
+		in_flight.append({"at": tick + latency, "to": to, "from": from, "channel": channel, "text": text})
+
+
+class Loop:
+	extends HubTransport
+	var net: Net
+	var id: String
+	var upstream: Loop
+	var guests := {}
+	var open := false
+
+	func _init(network: Net, name: String) -> void:
+		net = network
+		id = name
+
+	func is_supported() -> bool:
+		return true
+
+	func host() -> void:
+		net.rooms["ROOM3"] = self
+		open = true
+		hosting.emit("ROOM3")
+
+	func join(code: String) -> void:
+		var room: Loop = net.rooms.get(code)
+		if room == null:
+			failed.emit("No server with that code.")
+			return
+		upstream = room
+		room.guests[id] = self
+		open = true
+		room.peer_joined.emit(id)
+		connected.emit()
+
+	func send(peer: String, channel: String, text: String) -> void:
+		var target: Loop = guests.get(peer) if upstream == null else upstream
+		if target and target.open:
+			net.post(target, id if upstream else "", channel, text)
+
+	func kick(peer: String) -> void:
+		var g: Loop = guests.get(peer)
+		if g:
+			guests.erase(peer)
+			net.post(g, "", "close", "")
+
+	func poll() -> void:
+		for m in net.in_flight.duplicate():
+			if m.to == self and m.at <= net.tick:
+				net.in_flight.erase(m)
+				if m.channel == "close":
+					open = false
+					closed.emit()
+				elif open:
+					message.emit(m.from if upstream == null else "", m.channel, m.text)
+
+	func close() -> void:
+		if not open:
+			return
+		open = false
+		if upstream:
+			upstream.guests.erase(id)
+			upstream.peer_left.emit(id)
+		else:
+			for g in guests.values():
+				net.post(g, "", "close", "")
+			guests.clear()
+
+
+class Player:
+	extends RefCounted
+	var name: String
+	var sheet: CharacterSheet
+	var transport: Loop
+	var link: WorldLink
+	var descent: OnlineArena
+	## What the room told this player: the starts, the refusals, who left (id, frame).
+	var starts: Array[Dictionary] = []
+	var refusals: Array[String] = []
+	var lefts: Array[Vector2i] = []
+	var script_ticks := 0
+	## Why the connection ended, "" while it holds.
+	var ended := ""
+
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+func _finish() -> void:
+	if _failures.is_empty():
+		print("test_online_arena_world: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		quit(1)
+
+
+func _rules() -> StatRules:
+	return CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+
+
+func _sheet(name: String, archetype := &"barbarian") -> CharacterSheet:
+	var c := CharacterSheet.new()
+	c.name = name
+	c.level = 6
+	c.archetype = archetype
+	return c
+
+
+func _yard() -> Rect2i:
+	return LAYOUT.yard_rect(LAYOUT.arena_door_x)
+
+
+func _yard_spot(k: int) -> Vector2i:
+	return (_yard().get_center() + Vector2i(k * 30, 0)) * U
+
+
+func _hall_spot(k: int) -> Vector2i:
+	return (LAYOUT.hall.get_center() + Vector2i(k * 30, 0)) * U
+
+
+func _player(net: Net, name: String) -> Player:
+	var p := Player.new()
+	p.name = name
+	p.sheet = _sheet(name)
+	p.transport = Loop.new(net, name)
+	return p
+
+
+func _wire(p: Player) -> void:
+	p.link.hall = LAYOUT.hall
+	p.link.arena_yard = _yard()
+	p.link.descent_started.connect(func(setup: Dictionary, ids: Array):
+		setup["ids"] = ids
+		p.starts.append(setup))
+	p.link.descent_refused.connect(func(reason: String): p.refusals.append(reason))
+	p.link.descent_left.connect(func(id: int, last: int): p.lefts.append(Vector2i(id, last)))
+
+
+func _host(p: Player) -> void:
+	p.transport.hosting.connect(func(_code):
+		p.link = WorldLink.new(p.transport, true, p.sheet, _rules())
+		_wire(p))
+	p.transport.host()
+
+
+func _join(p: Player) -> void:
+	p.transport.connected.connect(func():
+		p.link = WorldLink.new(p.transport, false, p.sheet, _rules())
+		p.link.ended.connect(func(reason): p.ended = reason)
+		_wire(p))
+	p.transport.join("ROOM3")
+
+
+func _tick(net: Net, players: Array, ticks: int, standing := {}) -> void:
+	for k in ticks:
+		net.tick += 1
+		for p in players:
+			if p.link == null or p.link._over:
+				continue
+			p.link.poll()
+			if p.descent == null:
+				var at: Vector2i = standing.get(p, Vector2i(-9000, 9000) * U)
+				p.link.tick(0, at, 0)
+
+
+func _room(count: int) -> Dictionary:
+	var net := Net.new()
+	var players: Array = []
+	var host := _player(net, "Hana")
+	_host(host)
+	players.append(host)
+	for k in count - 1:
+		var g := _player(net, "G%d" % k)
+		_join(g)
+		players.append(g)
+	var standing := {}
+	for k in players.size():
+		standing[players[k]] = _yard_spot(k)
+	_tick(net, players, 6, standing)
+	return {"net": net, "players": players, "standing": standing}
+
+
+func _input_of(side: int, f: int) -> int:
+	if f >= PLAY_TICKS:
+		return 0
+	var input := SimInput.new()
+	input.move_dir = ((f / 20) * 7 + side * 3) % 9 - 1
+	var h: int = (f * 2654435761 + side * 40503 + 17) & 0x7fffffff
+	input.normal = h % 11 == 0
+	input.special_1 = h % 47 == 3
+	return NetInput.pack(input)
+
+
+func _play_with(net: Net, party: Array, waiting: Array, standing: Dictionary, ticks: int) -> void:
+	for k in ticks:
+		net.tick += 1
+		for p in party:
+			if p.link._over:
+				continue
+			p.link.poll()
+			p.link.idle_tick()
+			p.descent.step(_input_of(p.descent.side, p.descent.session.frame))
+		for p in waiting:
+			if p.link._over:
+				continue
+			p.link.poll()
+			p.link.tick(0, standing.get(p, Vector2i(-9000, 9000) * U), 0)
+
+
+func _go_in(room: Dictionary, requester := 0, race := 1) -> Array:
+	var players: Array = room.players
+	players[requester].link.request_arena(race, 6, 0)
+	_tick(room.net, players, 6, room.standing)
+	var party: Array = []
+	for p in players:
+		if p.starts.is_empty() or not p.starts[0].ids.has(p.link.my_id):
+			continue
+		p.descent = OnlineArena.new(p.link, p.starts[0], p.starts[0].ids)
+		party.append(p)
+	return party
+
+
+func _init() -> void:
+	var tests: Array[Callable] = [
+		test_the_yard_party_goes_in,
+		test_refusals,
+		test_the_party_plays_one_game,
+		test_a_player_joins_a_fight_in_progress,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	_scenes.call_deferred()
+
+
+func test_the_yard_party_goes_in() -> void:
+	var room := _room(3)
+	room.standing[room.players[2]] = _hall_spot(0)
+	_tick(room.net, room.players, 6, room.standing)
+	room.players[1].link.request_arena(2, 7, 0)
+	_tick(room.net, room.players, 6, room.standing)
+	for p in room.players:
+		_check(p.starts.size() == 1, "%s hears about the run" % p.name)
+	var setup: Dictionary = room.players[0].starts[0]
+	_check(WorldLink.is_arena_setup(setup) and setup.level == 2 and setup.monster_level == 7, "the setup is the Arena's: %s" % [setup])
+	_check(setup.ids == [0, 1], "the party is the two in the yard: %s" % [setup.ids])
+	_check(not room.players[0].link.live_dungeon(), "an Arena run is not the Kingdom's live dungeon")
+	_check(room.players[0].link.joinable_runs().is_empty(), "the Gatekeeper doesn't offer it")
+
+
+func test_refusals() -> void:
+	var room := _room(2)
+	var hall_one: Player = room.players[1]
+	room.standing[hall_one] = _hall_spot(0)
+	_tick(room.net, room.players, 4, room.standing)
+	hall_one.link.request_arena(0, 1, 0)
+	_tick(room.net, room.players, 6, room.standing)
+	_check(hall_one.refusals.size() == 1 and hall_one.refusals[0].contains("Arena"), "outside the yard is refused: %s" % [hall_one.refusals])
+	var host: Player = room.players[0]
+	for bad in [[99, 1, 0], [0, 0, 0], [0, 1, 2]]:
+		host.link.request_arena(bad[0], bad[1], bad[2])
+	_tick(room.net, room.players, 6, room.standing)
+	_check(host.starts.is_empty() and host.refusals.size() == 3, "a race, level or difficulty that doesn't exist is refused: %s" % [host.refusals])
+	# A dungeon can't be asked from the Arena's yard.
+	host.link.request_descent(0, 1, 1, 0, false)
+	_tick(room.net, room.players, 6, room.standing)
+	_check(host.starts.is_empty() and host.refusals.size() == 4, "the Gatekeeper's hall is not the Arena's yard")
+
+
+func test_the_party_plays_one_game() -> void:
+	var room := _room(2)
+	room.net.latency = 2
+	room.net.loss = 8
+	var party := _go_in(room)
+	_check(party.size() == 2, "both are in")
+	for p in party:
+		p.link.poll()
+	for k in PLAY_TICKS + 300:
+		room.net.tick += 1
+		for p in party:
+			p.link.poll()
+			p.link.idle_tick()
+			p.descent.step(_input_of(p.descent.side, p.descent.session.frame))
+	var first: OnlineArena = party[0].descent
+	_check(first.race_index == 1 and first.monster_level == 6, "the run is what the Arena Master set")
+	for p in party:
+		var s: PartySession = p.descent.session
+		_check(s.frame > PLAY_TICKS + 5, "%s played (frame %d)" % [p.name, s.frame])
+		_check(s.desync_frame == -1, "%s's checksums agree" % p.name)
+	_check(party[0].descent.session.frame >= 0 and party[0].descent.game.sim.tick > PLAY_TICKS, "the game advanced")
+
+
+func test_a_player_joins_a_fight_in_progress() -> void:
+	var room := _room(3)
+	var late: Player = room.players[2]
+	room.standing[late] = Vector2i(0, 0)
+	_tick(room.net, room.players, 6, room.standing)
+	var party := _go_in(room)
+	_check(party.size() == 2, "two are in")
+	_play_with(room.net, party, [late], room.standing, 90)
+	room.standing[late] = _yard_spot(2)
+	_play_with(room.net, party, [late], room.standing, 10)
+	var open: Array = late.link.joinable_arena_runs()
+	_check(open.size() == 1, "the pit shows a free seat to the one in the yard: %s" % [late.link.runs])
+	if open.is_empty():
+		return
+	_check(late.link.joinable_runs().is_empty(), "and the Gatekeeper shows none")
+	late.link.request_join(open[0])
+	_play_with(room.net, party, [late], room.standing, 6)
+	var told := {}
+	for start in late.starts:
+		if start.get("join_frame", -1) >= 0:
+			told = start
+	_check(not told.is_empty() and told.seat == 2, "the newcomer is told the frame and the seat: %s" % [told])
+	if told.is_empty():
+		return
+	late.descent = OnlineArena.new(late.link, told, told.ids)
+	party.append(late)
+	_check(not late.descent.ready, "the newcomer waits for the game")
+	_play_with(room.net, party, [], {}, PLAY_TICKS + 400)
+	_check(late.descent.ready, "the game reached the newcomer")
+	for p in party:
+		var s: PartySession = p.descent.session
+		_check(s.desync_frame == -1, "%s's checksums agree (desync at %d, frame %d)" % [p.name, s.desync_frame, s.frame])
+		_check(s.frame > PLAY_TICKS, "%s played on (frame %d)" % [p.name, s.frame])
+	_check(party[0].descent.game.checksum() == party[1].descent.game.checksum() or party[0].descent.session.frame != party[1].descent.session.frame,
+		"the first two end in the same state")
+
+
+
+# --- The scenes ---
+
+func _scenes() -> void:
+	_current = "scenes"
+	var roster := CharacterRoster.new(TEST_SAVE)
+	roster.slots[0] = _sheet("Una")
+	roster.save()
+	Courtyard.roster_path = TEST_SAVE
+	Party.roster_path = TEST_SAVE
+	Party.account_path = TEST_ACCOUNT
+	Screen.courtyard_slot = 0
+	var net := Net.new()
+	var host := _player(net, "Una")
+	host.transport.host()
+	var link := WorldLink.new(host.transport, true, roster.slots[0], _rules())
+	var yard = Yard.new()
+	var opened: Array[String] = []
+	yard.open_scene = func(path: String): opened.append(path)
+	yard.link = link
+	yard.room_code = "ROOM3"
+	root.add_child(yard)
+	_check(link.arena_yard == _yard(), "the courtyard tells the link where the Arena's yard is")
+	var guest := _player(net, "Gil")
+	_join(guest)
+	var world := OnlineWorld.new(guest.link, Courtyard.make_sim(guest.sheet), CATALOG.presets, BASE)
+	var step := func(n: int):
+		for k in n:
+			net.tick += 1
+			yard._physics_process(1.0 / 60.0)
+			world.sim.fighters[0].pos = _yard_spot(1)
+			world.step(SimInput.new())
+	step.call(5)
+	yard.sim.fighters[0].pos = _yard_spot(0)
+	step.call(5)
+	_check(yard.arena_party().size() == 2, "the Arena Master's menu counts both players in the yard")
+	_check(yard.staging_party().size() == 1, "and the gate hall none of them")
+	yard.use_spot(&"arena")
+	_check(yard.desk.visible and yard.desk.party.size() == 2, "the Arena Master's menu opens over the courtyard")
+	yard.desk.pick_race(1)
+	yard.desk._on_start()
+	step.call(8)
+	_check(opened == [Yard.ARENA_PARTY], "the courtyard changes to the Arena party scene (%s)" % [opened])
+	var current := OnlineArena.current
+	_check(current != null and current.ids == [0, 1] and current.race_index == 1, "the party carries the online Arena")
+	var guest_arena := OnlineArena.new(guest.link, guest.starts[0], guest.starts[0].ids)
+	guest.descent = guest_arena
+	yard.queue_free()
+	await process_frame
+	_check(not link._over, "leaving for the Arena leaves the room open")
+	var scene = load("res://scenes/arena_party.tscn").instantiate()
+	var left_to: Array[String] = []
+	scene.open_scene = func(path: String): left_to.append(path)
+	root.add_child(scene)
+	_check(scene.me == 0 and scene.sim == current.game.sim and scene.view.hud_fighter == 0, "the scene plays the party's game as player 0")
+	_check(not scene.menu.pauses, "an online Arena never pauses behind the menu")
+	for k in 200:
+		net.tick += 1
+		guest.link.poll()
+		guest.link.idle_tick()
+		guest_arena.step(0)
+		scene._physics_process(1.0 / 60.0)
+	_check(current.session.frame > 100, "the party's game advances (frame %d)" % current.session.frame)
+	_check(not scene.chest_open(), "no chest is open before a round is cleared")
+	scene._overlay.queue_redraw()
+	await process_frame
+	# Walking out before a round is cleared forfeits the chest and hands the room back.
+	scene._walk_out()
+	_check(left_to == [Yard.ONLINE], "walking out opens the Online scene: %s" % [left_to])
+	_check(OnlineMode.resume.get("link") == link and OnlineMode.resume.code == "ROOM3", "with the same room's link to resume")
+	_check(Courtyard.arrive_at == &"arena" and OnlineArena.current == null, "back in the Arena's yard")
+	_check(not link.is_delving(0), "the player is no longer in the pit")
+	scene.queue_free()
+	await process_frame
+	Screen.courtyard_slot = -1
+	Courtyard.roster_path = CharacterRoster.SAVE_PATH
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ACCOUNT))
+	_finish()

@@ -260,6 +260,7 @@ func unpack(text: String, seat_stats: Dictionary) -> bool:
 		var own: FighterStats = sim.fighters[i].stats
 		if i < waves.players.size():
 			own = seat_stats.get(i, _empty[i]) if waves.seated[i] else _empty[i]
+			own.team = DungeonRunner.PLAYER_TEAM
 		StateCodec.write(sim.fighters[i], StateCodec.fill(saved.fighters[i], sim.rules, own))
 	sim.projectiles.clear()
 	for entry in saved.projectiles:

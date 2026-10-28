@@ -90,6 +90,8 @@ var kingdom_bank: KingdomBank
 ## brings the Armory back.
 var _chest_to_kingdom := false
 var gate: DungeonGate
+## The Arena Master's menu (Online mode only).
+var desk: Control
 var menu: CourtyardMenu
 ## What the top left calls the courtyard (the gate hall has its own name).
 var home_place := ""
@@ -309,7 +311,7 @@ func _physics_process(_delta: float) -> void:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
 		use_spot(spot.id)
-		if chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible:
+		if chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or (desk != null and desk.visible):
 			return
 	if tour_active and not _menu_up():
 		_tour_check()
@@ -330,7 +332,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return tour_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or menu.is_open()
+	return tour_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or (desk != null and desk.visible) or menu.is_open()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
