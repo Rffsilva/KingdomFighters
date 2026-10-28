@@ -158,6 +158,7 @@ func _start_round(gauges: Array) -> void:
 		names.append("P%d  %s%s" % [side + 1, stats.display_name, "  (AI)" if c == VersusSetup.NOBODY else ""])
 	view.sim = sim
 	view.versus_names = names
+	view.side_bindings = side_bindings
 	view.round_wins = wins
 	view.rounds_to_win = setup.rounds_to_win
 	view.round_number = round_number

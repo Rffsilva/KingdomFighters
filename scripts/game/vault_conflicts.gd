@@ -44,7 +44,7 @@ func show_plan(plan: Dictionary, done: Callable) -> void:
 	title.add_theme_font_size_override("font_size", 26)
 	box.add_child(title)
 	var intro := Label.new()
-	intro.text = "Pick the copy to keep for each one. The newer is picked for you. What you leave out of your account stays on this device."
+	intro.text = "This device and your account each hold a different copy of the same character or chest (for example after playing offline, or on another device). Pick the copy to keep for each one: the newer is picked for you, so you can just press Keep. What you leave out of your account stays on this device."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(intro)
 

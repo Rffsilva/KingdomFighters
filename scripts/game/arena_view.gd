@@ -102,6 +102,8 @@ var frame_by_frame := false
 var plain_hud := false
 ## For button names in the HUD.
 var bindings: InputBindings
+## Versus: each side's bindings (null for the AI), for the Skill bars' buttons.
+var side_bindings: Array = []
 ## Versus: each side's name, shown over its bars (P1 left, P2 right) in place
 ## of the Training Room's HUD. Empty in the Training Room.
 var versus_names: Array[String] = []
@@ -214,11 +216,19 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+## The visible screen of a node. A node that has left the tree (a scene is
+## changing) has none: the design size stands in, and the engine logs no error.
+static func screen_rect(item: CanvasItem) -> Rect2:
+	if item.is_inside_tree():
+		return item.get_viewport_rect()
+	return Rect2(Vector2.ZERO, Vector2(1280, 720))
+
+
 ## The ground in screen pixels with the camera at zero (a little mist around):
 ## the arena, or the courtyard's bounds. The floor's texture covers this, or
 ## the screen when that is bigger.
 func _floor_rect() -> Rect2:
-	var screen := get_viewport_rect().size
+	var screen := screen_rect(self).size
 	var rect := Rect2(Vector2.ZERO, screen)
 	if sim == null:
 		return rect
@@ -238,7 +248,7 @@ func _floor_rect() -> Rect2:
 ## `scroll_vertical` is on, as in the dungeon.)
 ## `follow` is how much of the way to go (1 = all of it).
 func center_on(pos: Vector2i, follow := 1.0) -> void:
-	var screen := get_viewport_rect().size
+	var screen := screen_rect(self).size
 	var rect := _floor_rect()
 	var at_x := ARENA_CENTER.x + float(pos.x) / CombatSim.UNITS_PER_PX
 	var low := rect.position.x
@@ -255,7 +265,7 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 ## Redraws the floor's texture when the screen or the arena changed. It is
 ## drawn at the screen's real resolution, so it stays as sharp as the rest.
 func _update_floor() -> void:
-	var view := get_viewport_rect().size
+	var view := screen_rect(self).size
 	var k := get_viewport().get_final_transform().get_scale().x
 	if live_floor.is_valid():
 		_floor_sprite.visible = false
@@ -468,7 +478,7 @@ func _play_sounds(events: Array[Dictionary]) -> void:
 ## 1 on screen, fading to 0 over HEARING_FADE pixels beyond its edge.
 func _hearing(pos: Vector2i) -> float:
 	var p := to_screen(pos)
-	var screen := get_viewport_rect().size
+	var screen := screen_rect(self).size
 	var beyond := maxf(maxf(-p.x, p.x - screen.x), maxf(-p.y, p.y - screen.y))
 	return clampf(1.0 - maxf(beyond, 0.0) / HEARING_FADE, 0.0, 1.0)
 
@@ -481,7 +491,7 @@ func _popup(text: String, pos: Vector2i, color: Color) -> Dictionary:
 ## body, telegraph or effects) shows: a dungeon holds dozens, most far away.
 func _far_off_screen(f: FighterState) -> bool:
 	var at := to_screen(f.pos)
-	var size := get_viewport_rect().size
+	var size := screen_rect(self).size
 	return at.x < -OFF_SCREEN_PX or at.x > size.x + OFF_SCREEN_PX or at.y < -OFF_SCREEN_PX or at.y > size.y + OFF_SCREEN_PX
 
 
@@ -495,7 +505,7 @@ func _draw() -> void:
 	if live_floor.is_valid():
 		live_floor.call(self)
 	else:
-		_draw_embers(get_viewport_rect().size)
+		_draw_embers(screen_rect(self).size)
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
 	var order := []
 	for i in sim.fighters.size():
@@ -819,7 +829,7 @@ func _draw_shards() -> void:
 func _draw_hard_wave() -> void:
 	if hard_wave_ticks <= 0:
 		return
-	var screen := get_viewport_rect().size
+	var screen := screen_rect(self).size
 	var fade := float(hard_wave_ticks) / HARD_WAVE_TICKS
 	# A slow throb on top of the fade.
 	var pulse := 0.75 + 0.25 * sin(hard_wave_ticks * 0.35)
@@ -2378,10 +2388,10 @@ func _draw_rock(center: Vector2, r: float, spin: float, colors: Array, alpha: fl
 ## resource is short (the bottom strip shows how close) and struck out when
 ## the weapons in hand can't use it. `x` is the bar's left edge; the bar is
 ## SLOT_SIZE.y high and ends at the bottom of the 1280×720 view.
-func _draw_skill_bar(f: FighterState, x: float) -> void:
+func _draw_skill_bar(f: FighterState, x: float, buttons := "") -> void:
 	var y := 720.0 - SLOT_SIZE.y - 10.0
 	for slot in SkillSlots.slots(sim, f):
-		_draw_skill_slot(Rect2(Vector2(x, y), SLOT_SIZE), f, slot)
+		_draw_skill_slot(Rect2(Vector2(x, y), SLOT_SIZE), f, slot, buttons)
 		x += SLOT_SIZE.x + SLOT_GAP
 
 
@@ -2393,7 +2403,7 @@ func _draw_empty_slot_glyph(center: Vector2) -> void:
 	draw_circle(center, 2.0, Color(STYLE.bone, 0.3))
 
 
-func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
+func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary, buttons := "") -> void:
 	var state: int = slot.state
 	var skill: ActionData = slot.skill
 	_draw_frame(rect)
@@ -2423,7 +2433,7 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
 	var text_x := rect.position.x + SLOT_ICON + 6.0 + (rect.size.x - SLOT_ICON - 6.0) / 2.0
 	var text_width := rect.size.x - SLOT_ICON - 8.0
 	# The keyboard key and the pad button on two lines, then the cost.
-	var names := _slot_button(slot.action).split(" / ")
+	var names := (_side_button(buttons, slot.action) if buttons != "" else _slot_button(slot.action)).split(" / ")
 	var button_color := Color(STYLE.bone, 0.85 if ready else 0.4)
 	for k in mini(names.size(), 2):
 		_text_centered(Vector2(text_x, rect.position.y + 15 + k * 12), names[k], 10, button_color, text_width)
@@ -2439,6 +2449,20 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
 ## fits, e.g. "J / RB".
 func _slot_button(action: String) -> String:
 	return _button_names(action)
+
+
+## The button of an action for one Versus side ("side0" / "side1" as `side`):
+## the key of a keyboard player, the pad button of a gamepad player, nothing
+## for the AI.
+func _side_button(side: String, action: String) -> String:
+	var k := int(side.trim_prefix("side"))
+	var b: InputBindings = side_bindings[k] if k < side_bindings.size() else null
+	if b == null:
+		return ""
+	var on_keys := b.controller == InputBindings.KEYBOARD_CONTROLLER or b.controller == InputBindings.ANY_CONTROLLER
+	var device := InputBindings.Device.KEYBOARD if on_keys \
+		else InputBindings.Device.GAMEPAD
+	return b.describe(device, action)
 
 
 ## Text centered on `pos.x` (pos.y is the baseline), shrunk to fit `width`.
@@ -2610,7 +2634,7 @@ func _draw_versus_hud() -> void:
 		_draw_bar(Vector2(x, 62), "Stamina", f.stamina(), f.max_stamina(), STYLE.stamina)
 		_draw_bar(Vector2(x, 88), "Mana", f.mana(), f.max_mana(), STYLE.mana)
 		_draw_super_gauge(Vector2(x, 114), f)
-		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH)
+		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH, "side%d" % side)
 		if f.buff:
 			BuffIcons.draw_row(self, STYLE, f.buff, Vector2(270 if side == 0 else 1010, 38), side == 1)
 			_text(Vector2(x, 156), "%s  %.1f s" % [f.buff.display_name.to_upper(), f.buff_ticks / 60.0],

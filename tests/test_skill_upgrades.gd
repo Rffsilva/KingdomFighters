@@ -66,7 +66,7 @@ func _test_bake() -> void:
 	_check(guard.invulnerable_from == 0 and guard.invulnerable_frames == 6 and int(guard.poise) == int(FIREBALL.poise) + 1, "Resolve: guard frames and poise")
 	var mutated := SkillUpgrades.bake(FIREBALL, ["a", "a2", "a2m"])
 	_check(mutated.hit_status != null and mutated.hit_status.id == &"slowed", "Affliction: Fireball (Zoning) slows")
-	_check("Damage 10 -> 12" in SkillUpgrades.diff_lines(FIREBALL, [], "a"), "the preview reads the Skill's own numbers")
+	_check("Base damage 10 -> 12" in SkillUpgrades.diff_lines(FIREBALL, [], "a"), "the preview reads the Skill's own numbers")
 
 
 ## Every Skill has a tree it can finish along every path, and baking it keeps

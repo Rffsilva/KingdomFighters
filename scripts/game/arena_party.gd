@@ -395,7 +395,7 @@ func _draw_overlay() -> void:
 		lines.append("Rounds cleared: %d    Kills: %d" % [waves.rounds_cleared, waves.kills])
 		lines.append("Experience: +%d%s" % [xp_gained, "   Level up! Visit the Trainer" if levels_gained > 0 else ""])
 		if _end_ticks > LEAVE_DELAY and not reveal.visible and not _chest_asked:
-			lines.append("Use: back to the yard")
+			lines.append("Press %s to go back to the yard" % bindings.use_names())
 	else:
 		var shown := maxi(waves.wave, 1)
 		lines.append("Round %d   Wave %d / %d%s" % [waves.round_of(shown), waves.wave_in_round(shown),

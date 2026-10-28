@@ -55,6 +55,8 @@ var _menu: Control
 var _rival_label: Label
 var _level_label: Label
 var _fight: Button
+## What the menu says after Fight was pressed with no second gamepad.
+var _notice: Label
 var _overlay := Node2D.new()
 var _font: Font
 
@@ -136,6 +138,10 @@ func _build_menu() -> void:
 	_fight.custom_minimum_size = Vector2(0, 48)
 	_fight.pressed.connect(start_duel)
 	column.add_child(_fight)
+	_notice = Label.new()
+	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_notice.add_theme_color_override("font_color", STYLE.grace_pale)
+	column.add_child(_notice)
 	var back := Button.new()
 	back.text = "Step back  (Esc / B)"
 	back.custom_minimum_size = Vector2(0, 44)
@@ -183,6 +189,8 @@ func _refresh() -> void:
 	_rival_label.text = CATALOG.presets[rival_index].display_name
 	_fight.text = "Fight" if _controllers().size() == 2 else "Fight  (the second player needs a gamepad)"
 	_level_label.text = "Level %d" % rival_level
+	if _controllers().size() == 2:
+		_notice.text = ""
 
 
 ## Who the two sides read: the first two gamepads, or the keyboard (and touch)
@@ -231,6 +239,7 @@ func start_duel() -> void:
 	var controllers := _controllers()
 	if controllers.size() < 2:
 		_refresh()
+		_notice.text = "No gamepad found. Connect a gamepad (press a button on it) for the second player, then press Fight. To fight the AI, play Versus from the main menu."
 		return
 	_p1 = InputBindings.new()
 	_p1.controller = controllers[0]
@@ -354,7 +363,7 @@ func _draw_overlay() -> void:
 	elif outcome != "":
 		lines.append("Player 1 wins the duel" if outcome == "won" else "Player 2 wins the duel")
 		if _end_ticks > LEAVE_DELAY:
-			lines.append("Use: leave the Duel Pit")
+			lines.append("Press %s to leave the Duel Pit" % bindings.use_names())
 	var y := 60.0 if _fighting else 400.0
 	for text in lines:
 		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x

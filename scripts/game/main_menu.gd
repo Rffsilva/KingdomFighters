@@ -35,13 +35,13 @@ Every attack, parry, dodge and spell is an action with startup, active and recov
 Specials cost Mana. Supers spend one bar of the Super gauge (SG), Ultimates spend two. On a run, Skills are offered at random, weighted by your stats, so no two builds are alike.
 
 [b]A soft class system[/b]
-Seven stats and dozens of weapon families shape ten archetypes, from the Barbarian and the Wizard to the Ranger, the Cleric and the Monk. Nothing locks you in: mix weapons, armor and Skills as your stats allow.
+Six stats and dozens of weapon families shape ten archetypes, from the Barbarian and the Wizard to the Ranger, the Cleric and the Monk. Nothing locks you in: mix weapons, armor and Skills as your stats allow.
 
 [b]Castle and missions[/b]
 From your castle you equip and prepare, then head out into dungeons and battles across a medieval kingdom touched by magic. There is no loot on the floor: the rewards wait in a chest at the end, one per player.
 
 [b]Death and difficulty[/b]
-On Easy a death only costs time. On Medium you leave your gear behind and must win the next run to get it back. On Hardcore the fighter is gone for good.
+Today only Easy is open: a death only costs time. Medium (you leave your gear behind and must win the next run to get it back) and Hardcore (the fighter is gone for good) are planned and marked (soon) at the Gatekeeper.
 
 [b]Play together[/b]
 Go on missions alone or with friends, on one screen or online. Today you can learn the combat step by step in the Tutorial, try it in the Training Room, fight the AI or a friend in Versus, and challenge someone over the internet in Online Versus."""
@@ -348,6 +348,9 @@ func _text_page(bbcode: String) -> ScrollContainer:
 	text.bbcode_enabled = true
 	text.fit_content = true
 	text.scroll_active = false
+	# A label that stops the mouse would swallow the wheel before the scroll
+	# container saw it.
+	text.mouse_filter = Control.MOUSE_FILTER_PASS
 	text.text = bbcode
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_font_size_override("normal_font_size", 16)
@@ -410,6 +413,7 @@ func _show_settings() -> void:
 func _show_sound_test() -> void:
 	_gallery_from_info = false
 	_settings.visible = false
+	_hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_sound_test.open()
 
 
@@ -417,6 +421,7 @@ func _show_sound_test() -> void:
 func _show_sound_gallery() -> void:
 	_gallery_from_info = true
 	_info.visible = false
+	_hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_sound_test.open()
 
 

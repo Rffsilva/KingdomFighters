@@ -45,6 +45,8 @@ func _row(label_text: String, value: float, on_change: Callable) -> HSlider:
 	slider.min_value = 0
 	slider.max_value = 100
 	slider.step = 5
+	# The wheel scrolls the page, it never moves the slider under the mouse.
+	slider.scrollable = false
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.custom_minimum_size = Vector2(0, 28)

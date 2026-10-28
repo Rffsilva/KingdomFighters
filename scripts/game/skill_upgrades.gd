@@ -229,9 +229,10 @@ static func numbers(a: ActionData) -> Dictionary:
 	var out := {}
 	if a.required_class == ActionData.WeaponClass.MELEE or a.required_class == ActionData.WeaponClass.RANGED:
 		if a.damage_percent > 0 and not a.no_hitbox:
-			out["Damage"] = a.damage_percent
+			out["Damage % of weapon"] = a.damage_percent
 	elif a.damage > 0:
-		out["Damage"] = a.damage
+		# The Skill's own number: a hit deals more or less with Power and the target's armor.
+		out["Base damage"] = a.damage
 	if a.heal > 0:
 		out["Heal"] = a.heal
 	out["Startup"] = a.startup
@@ -261,7 +262,7 @@ static func numbers(a: ActionData) -> Dictionary:
 
 
 ## What picking `id` would change in `skill` with `picks` already made, as
-## lines like "Damage 120 -> 144" (reading the Skill's own numbers).
+## lines like "Base damage 12 -> 14" (reading the Skill's own numbers).
 static func diff_lines(skill: ActionData, picks: Array, id: String) -> Array[String]:
 	var before := numbers(bake(skill, picks))
 	var after := numbers(bake(skill, picks + [id]))

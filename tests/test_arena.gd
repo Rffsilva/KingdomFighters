@@ -34,6 +34,24 @@ func _run() -> void:
 	sim.add_fighter(Arena.BASE.duplicate(), Vector2i.ZERO, 0)
 	var party: Array[int] = [0]
 	var waves := ArenaWaves.new(config, sim, party, &"goblin", 10, 99)
+	# A soldier that spawns in a far corner still goes for the player (QA: a goblin stood idle
+	# outside its aggro range and held the wave).
+	var far_pit := CombatSim.new(Arena.CONFIG, 5)
+	far_pit.add_fighter(Arena.BASE.duplicate(), Vector2i(480, 320), 0)
+	var far := ArenaWaves.new(config, far_pit, party, &"goblin", 10, 99)
+	far.seated = [true]
+	far._spawn_wave(1)
+	var start_gap := 0
+	for k in range(1, far_pit.fighters.size()):
+		_check(far_pit.fighters[k].provoked_by == 0, "a spawned soldier is after the player")
+		start_gap = maxi(start_gap, far_pit.gap_px(far_pit.fighters[k], far_pit.fighters[0]))
+	_check(far_pit.fighters.size() > 1 and start_gap > 500, "some soldier starts outside the aggro range")
+	for t in 300:
+		far_pit.step([SimInput.new()] as Array[SimInput])
+	var near_gap := 99999
+	for k in range(1, far_pit.fighters.size()):
+		near_gap = mini(near_gap, far_pit.gap_px(far_pit.fighters[k], far_pit.fighters[0]))
+	_check(near_gap < 200, "the far soldiers close in (gap %d)" % near_gap)
 	# The rules of the waves.
 	_check(waves.round_of(5) == 1 and waves.round_of(6) == 2 and waves.wave_in_round(10) == 5, "5 waves make a round")
 	_check(waves.is_hard(5) and waves.is_hard(10) and not waves.is_hard(4), "the 5th wave is the hard one")

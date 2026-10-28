@@ -208,8 +208,14 @@ func _build_info_tab() -> Control:
 
 
 func _build_training_tab() -> Control:
+	# A scrolling page, so the menu stays inside the screen however many options it holds.
+	var scroll := ScrollContainer.new()
+	scroll.name = "Training"
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var grid := GridContainer.new()
-	grid.name = "Training"
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(grid)
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 10)
@@ -279,7 +285,7 @@ func _build_training_tab() -> Control:
 	reset.custom_minimum_size = Vector2(0, 44)
 	reset.pressed.connect(func(): room.reset())
 	grid.add_child(reset)
-	return grid
+	return scroll
 
 
 func _build_presets_tab() -> Control:
@@ -500,6 +506,15 @@ func _load_preset(p: FighterStats) -> void:
 	_tabs.current_tab = _tabs.get_node("Presets").get_index()
 
 
+## `values` (ascending) with `current` slotted in when it is not there.
+static func _values_with(values: Array, current: int) -> Array:
+	var out := values.duplicate()
+	if not out.has(current):
+		out.append(current)
+		out.sort()
+	return out
+
+
 func _build_character_tab() -> Control:
 	_damage_choices.clear()
 	var scroll := ScrollContainer.new()
@@ -526,16 +541,18 @@ func _build_character_tab() -> Control:
 	_refresh_power()
 
 	# Level and stats (see StatRules for what each one does).
-	var levels: Array = LEVEL_VALUES.map(func(v): return str(v))
-	_add_choice(grid, "Level", levels, maxi(LEVEL_VALUES.find(room.loadout_level), 0),
+	# A preset's stats are rarely round numbers: the list holds the current value too.
+	var level_values := _values_with(LEVEL_VALUES, room.loadout_level)
+	_add_choice(grid, "Level", level_values.map(func(v): return str(v)), level_values.find(room.loadout_level),
 		func(i):
-			room.loadout_level = LEVEL_VALUES[i]
+			room.loadout_level = level_values[i]
 			room.reset())
 	for k in TrainingRoom.STAT_NAMES.size():
-		var options: Array = STAT_VALUES.map(func(v): return str(v))
-		_add_choice(grid, TrainingRoom.STAT_NAMES[k], options, maxi(STAT_VALUES.find(room.loadout_stats[k]), 0),
+		var stat_values := _values_with(STAT_VALUES, room.loadout_stats[k])
+		_add_choice(grid, TrainingRoom.STAT_NAMES[k], stat_values.map(func(v): return str(v)),
+			stat_values.find(room.loadout_stats[k]),
 			func(i):
-				room.loadout_stats[k] = STAT_VALUES[i]
+				room.loadout_stats[k] = stat_values[i]
 				room.reset())
 
 	# Main hand: any weapon but an off hand. Off hand: a Shield, Seal,

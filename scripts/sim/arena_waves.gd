@@ -288,9 +288,28 @@ func _add_monster(entry: Dictionary, spot: Vector2i, variant: int, counts_for_wa
 	var toward := -spot
 	var fighter := sim.add_fighter(monster_stats(recipe), spot, Facing.from_offset(toward.x, toward.y))
 	_spawned[fighter] = recipe
+	# The pit is wider than a soldier's aggro range: one that spawns in a far
+	# corner would stand idle and hold the wave, so every soldier starts out
+	# going after the nearest player.
+	sim.fighters[fighter].provoked_by = _nearest_player(spot)
 	if counts_for_wave:
 		_wave_fighters.append(fighter)
 	return fighter
+
+
+## The fighter index of the player closest to a spot (-1 when none is in).
+func _nearest_player(spot: Vector2i) -> int:
+	var best := -1
+	var best_gap := 0
+	for k in players.size():
+		if not (seated[k] and _alive(players[k])):
+			continue
+		var d := sim.fighters[players[k]].pos - spot * CombatSim.UNITS_PER_PX
+		var gap := d.x * d.x + d.y * d.y
+		if best == -1 or gap < best_gap:
+			best = players[k]
+			best_gap = gap
+	return best
 
 
 ## The stats of a soldier made from a recipe ({unit, level, variant, wave}).

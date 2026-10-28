@@ -19,6 +19,8 @@ func _init() -> void:
 		test_rebind_to_single_key,
 		test_keyboard_chord_rebind,
 		test_keyboard_default_layout,
+		test_no_input_does_two_things,
+		test_rebinding_onto_a_used_input_swaps,
 		test_old_keyboard_defaults_migrate,
 		test_wasd_steers_menus,
 		test_touch_buttons,
@@ -140,6 +142,32 @@ func test_keyboard_chord_rebind() -> void:
 	var s := b.evaluate(_held([_k(KEY_SHIFT), _k(KEY_U)]))
 	_check(s.ultimate.pressed, "Shift + U is the Ultimate")
 	_check(b.describe(K, "ultimate") == "Shift + U", "described (got %s)" % b.describe(K, "ultimate"))
+
+
+## Every default and preset binds each input to one action only (QA: Block and
+## Super both on LT).
+func test_no_input_does_two_things() -> void:
+	var b := InputBindings.new()
+	for preset in ["arcade", "soulslike"]:
+		b.set_gamepad_preset(preset)
+		for device in [K, G]:
+			var seen := {}
+			for entry in InputBindings.ACTIONS:
+				var codes := b.binding(device, entry[0])
+				if codes.is_empty():
+					continue
+				_check(not seen.has(codes), "%s %s: %s shares %s with %s" % [preset, device, entry[0], codes, seen.get(codes, "")])
+				seen[codes] = entry[0]
+
+
+func test_rebinding_onto_a_used_input_swaps() -> void:
+	var b := InputBindings.new()
+	var block_key := b.binding(K, "defense").duplicate()
+	var other := b.set_binding(K, "special_1", block_key)
+	_check(other == "defense", "the action that held the input is named (got %s)" % other)
+	_check(b.binding(K, "special_1") == block_key, "Special 1 has the input")
+	_check(b.binding(K, "defense") == [_k(KEY_I)], "Block took Special 1's old key (got %s)" % [b.binding(K, "defense")])
+	_check(b.set_binding(K, "dodge", [_k(KEY_F)]) == "", "a free key swaps nothing")
 
 
 func test_keyboard_default_layout() -> void:

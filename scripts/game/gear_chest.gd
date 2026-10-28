@@ -460,7 +460,8 @@ func _equipment_list(p: FighterStats) -> Button:
 		var heavy := k >= HANDS and item != null and not fits(item, k - HANDS)
 		var locked := not meets(item)
 		var detail := _choice_text(k, item, heavy, locked)
-		var tile := ItemTile.of(item, _silhouette(k), item.display_name if item else "Empty", CHOICE_TILE)
+		var tile := ItemTile.of(item, _silhouette(k),
+			item.display_name if item else "Empty: leave %s bare" % EQUIPMENT_SLOTS[k].to_lower(), CHOICE_TILE)
 		tile.icon_view.set_flags(locked, heavy, item != null and item == current)
 		tile.pressed.connect(func(): equip(k, item))
 		tile.focus_entered.connect(func():

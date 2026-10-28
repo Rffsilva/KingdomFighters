@@ -569,7 +569,7 @@ func _draw_overlay() -> void:
 	if run.online:
 		_draw_party_names()
 	if outcome == "lost":
-		_bubble(Vector2(640, 380), "Use: back up to the gate hall", STYLE.bone)
+		_bubble(Vector2(640, 380), "Press %s to go back up to the gate hall" % bindings.use_names(), STYLE.bone)
 	elif outcome != "":
 		var text := "Gold kept: %d" % banked if outcome == "cleared" else "Gold lost: %d" % sim.gold
 		_bubble(Vector2(640, 380), text, STYLE.grace)
@@ -578,11 +578,11 @@ func _draw_overlay() -> void:
 			xp += "   Level up! Visit the Trainer"
 		_bubble(Vector2(640, 424), xp, STYLE.grace_pale)
 		if outcome_ticks > END_DELAY_TICKS:
-			var prompt := "Use: back up to the gate hall"
+			var prompt := "Press %s to go back up to the gate hall" % bindings.use_names()
 			if character.levels_to_pick() > 0:
-				prompt = "Use: back up, then visit the Trainer"
+				prompt = "Press %s to go back up, then visit the Trainer" % bindings.use_names()
 			if outcome == "cleared" and not runner.chest_opened[me]:
-				prompt = "Use by your chest to break it open" if runner.at_chest(me) else "Your chest is by the far wall"
+				prompt = "Press %s by your chest to break it open" % bindings.use_names() if runner.at_chest(me) else "Your chest is by the far wall"
 			_bubble(Vector2(640, 470), prompt, STYLE.bone)
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
