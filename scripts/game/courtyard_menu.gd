@@ -12,6 +12,8 @@ signal leave_pressed
 signal offline_pressed
 ## A Training pen setting changed (the pen starts again with it).
 signal pen_changed
+## The Quests button: the courtyard opens the quest log.
+signal quests_pressed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
@@ -25,6 +27,8 @@ var offline_text := ""
 var info_provider := Callable()
 ## The Training pen page's settings; null hides the page's button.
 var pen: PenOptions
+## Whether the Quests button shows (the courtyards; the dungeon's menu has none).
+var quests_enabled := false
 
 var _panel: Control
 var _main: Control
@@ -33,6 +37,7 @@ var _controls_box: Control
 var _info_box: Control
 var _pen_box: Control
 var _pen_button: Button
+var _quests_button: Button
 var _info_label: Label
 var _resume: Button
 var _info_button: Button
@@ -59,6 +64,7 @@ func is_open() -> bool:
 func open() -> void:
 	_info_button.visible = info_provider.is_valid()
 	_pen_button.visible = pen != null
+	_quests_button.visible = quests_enabled
 	_panel.visible = true
 	if pauses:
 		get_tree().paused = true
@@ -128,6 +134,9 @@ func _build() -> void:
 	_resume = _button(_main, "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close)
 	_info_button = _button(_main, "Character", func(): _show_info(true))
 	_pen_button = _button(_main, "Training pen", func(): _show_pen(true))
+	_quests_button = _button(_main, "Quests", func():
+		close()
+		quests_pressed.emit())
 	_button(_main, "Settings", func(): _show_controls(true))
 	if not offline_text.is_empty():
 		_button(_main, offline_text, func():

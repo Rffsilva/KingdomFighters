@@ -399,8 +399,9 @@ static func _units_in_order() -> Array[UnitData]:
 static func _kingdom(h: Color) -> String:
 	return _section("Your Kingdom: what to do", h, "Your castle is where you get ready, and the Dungeon and the Arena are where you grow.") + """[b]The loop[/b]: fight in a Dungeon or the Arena, take the XP and loot, wear the gear and spend your levels in the castle, then go deeper. Levels go from 1 to 30.
 [b]Where things are[/b]: the [b]Armory[/b] holds your gear and picks your weapons and Skills; the [b]Trainer[/b] spends your levels; the [b]Gemsmith[/b] and the [b]Celestial Blacksmith[/b] make gear stronger (the Blacksmith's top levels can destroy a piece); the [b]Kingdom Bank[/b] stores pieces; the [b]Wardrobe[/b] switches characters; the [b]training pen[/b] tests your build on a dummy; the [b]Herald[/b] takes you online.
+[b]Quests[/b]: the Quests button in the menu (Esc) opens a chain of %d quests that walks you through the whole Kingdom, from the tutorial to a level 30 character in maxed out gear, and the top of the screen names the one to do now. Finished quests pay a little gold and a few jewels. Side quests for friends (Online, co-op, the Duel Pit) never hold the chain up. Progress is saved with each character.
 [b]Party colors[/b]: in an Online party every player has a color (Blue, Green, Violet or Ice). It rings your chest, your teammates' names and their minimap dots, and a ring under your feet and a line in the corner show yours.
-[b]The tour[/b]: the Helper (south of the keep) walks you through all of this in the Kingdom tour, and teaches the fighting in its three levels. You can take them again any time.""" + "\n"
+[b]The tour[/b]: the Helper (south of the keep) walks you through all of this in the Kingdom tour, and teaches the fighting in its three levels. You can take them again any time.""" % QuestBook.main_chain().size() + "\n"
 
 
 static func _dungeons(r: StatRules, h: Color) -> String:

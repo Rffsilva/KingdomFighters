@@ -206,6 +206,10 @@ func _read_events(events: Array[Dictionary]) -> void:
 				_banner_ticks = BANNER_TICKS
 				SoundPlayer.sfx(&"jingle_hard_wave" if e.hard else &"jingle_fight")
 			&"round_cleared":
+				character.note_quest("arena_round", e.round)
+				roster.save()
+				if online.game.seated_players().size() > 1:
+					character.note_quest("coop_arena")
 				SoundPlayer.sfx(&"jingle_round_win")
 				view.banner = ""
 				_report_to_server()

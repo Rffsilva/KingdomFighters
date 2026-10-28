@@ -317,6 +317,8 @@ func _finish(result: String) -> void:
 		_say("The party's games went out of step. Leave the dungeon and try again.")
 	elif result == "cleared":
 		banked = sim.gold
+		if not _mates().is_empty():
+			character.note_quest("coop_clear")
 		if not server_pays and run.record_clear(character):
 			roster.save()
 		if banked > 0 and not server_pays:
