@@ -739,6 +739,10 @@
 [ext_resource type="Resource" path="res://data/supers/blade_tempest.tres" id="pool_blade_tempest"]
 [ext_resource type="Resource" path="res://data/supers/apex_predator.tres" id="pool_apex_predator"]
 [ext_resource type="Resource" path="res://data/specials/leaping_kunai.tres" id="pool_leaping_kunai"]
+[ext_resource type="Resource" path="res://data/specials/battering_shove.tres" id="pool_battering_shove"]
+[ext_resource type="Resource" path="res://data/specials/repulsor_pulse.tres" id="pool_repulsor_pulse"]
+[ext_resource type="Resource" path="res://data/specials/smiting_shove.tres" id="pool_smiting_shove"]
+[ext_resource type="Resource" path="res://data/specials/glacial_gust.tres" id="pool_glacial_gust"]
 [ext_resource type="Resource" path="res://data/weapons/war_hammer/stonehead_hammer.tres" id="gt_stonehead_hammer"]
 [ext_resource type="Resource" path="res://data/weapons/war_hammer/clawband_hammer.tres" id="gt_clawband_hammer"]
 [ext_resource type="Resource" path="res://data/weapons/war_hammer/jotun_rune_hammer.tres" id="gt_jotun_rune_hammer"]
@@ -931,10 +935,6 @@
 [ext_resource type="Resource" path="res://data/armor/gloam_wraith/gloam_wraith_gloves.tres" id="gt_gloam_wraith_gloves"]
 [ext_resource type="Resource" path="res://data/armor/gloam_wraith/gloam_wraith_chest.tres" id="gt_gloam_wraith_chest"]
 [ext_resource type="Resource" path="res://data/armor/gloam_wraith/gloam_wraith_pants.tres" id="gt_gloam_wraith_pants"]
-[ext_resource type="Resource" path="res://data/specials/battering_shove.tres" id="pool_battering_shove"]
-[ext_resource type="Resource" path="res://data/specials/repulsor_pulse.tres" id="pool_repulsor_pulse"]
-[ext_resource type="Resource" path="res://data/specials/smiting_shove.tres" id="pool_smiting_shove"]
-[ext_resource type="Resource" path="res://data/specials/glacial_gust.tres" id="pool_glacial_gust"]
 
 [resource]
 script = ExtResource("1_script")
