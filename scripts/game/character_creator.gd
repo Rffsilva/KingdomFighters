@@ -557,7 +557,7 @@ func _swatch_row(title: String, part: String, names: Array, tones: PackedColorAr
 	var buttons: Array = []
 	var count := tones.size() + (1 if none_first else 0)
 	for i in count:
-		var swatch := Swatch.new(SWATCH)
+		var swatch := Swatch.new(UiTheme.touch_square(SWATCH))
 		if none_first and i == 0:
 			swatch.none = true
 		else:

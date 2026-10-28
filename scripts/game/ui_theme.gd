@@ -20,6 +20,9 @@ const SMALL_SCREEN_SCALE := 0.8
 const TOUCH_TARGET := 44.0
 const TOUCH_BOOST_MAX := 28.0
 const TOUCH_TEXT_BOOST := 4
+## A swatch or stepper button on a phone: real pixels wide, view pixels at most.
+const TOUCH_SQUARE := 32.0
+const TOUCH_SQUARE_MAX := 60.0
 
 
 ## `pad` is the room above and below a button's text; crowded screens (the
@@ -101,6 +104,16 @@ static func touch_pad_boost() -> int:
 ## Extra text size on a small screen: 18 px text is 10 real pixels on a phone.
 static func touch_text_boost() -> int:
 	return 0 if screen_scale() >= SMALL_SCREEN_SCALE else TOUCH_TEXT_BOOST
+
+
+## A fixed-size touch target (a swatch, a stepper button) grown on a small
+## screen so it measures TOUCH_SQUARE real pixels, up to TOUCH_SQUARE_MAX
+## view pixels. Unchanged on a desktop.
+static func touch_square(base: int) -> int:
+	var scale := screen_scale()
+	if scale >= SMALL_SCREEN_SCALE:
+		return base
+	return maxi(base, int(minf(TOUCH_SQUARE / scale, TOUCH_SQUARE_MAX)))
 
 
 static func _padded(pad: int, b: StyleBoxFlat) -> StyleBoxFlat:
