@@ -74,6 +74,11 @@ var action_tick := 0
 ## The action frame whose movement was last applied, so a frame frozen by
 ## hitstop doesn't move twice.
 var moved_on_tick := -1
+## Aim assist for the action's movement, picked on its first movement frame
+## (`aim_serial` = the action_serial it was picked for): the exact direction
+## (a Facing.SCALE long vector, ZERO = along the facing).
+var aim_serial := -1
+var aim_dir := Vector2i.ZERO
 ## Leftover of a faster action speed (percent points), for the next skipped frame.
 var speed_carry := 0
 ## Unique number of the current action, across all fighters. Lets the AI

@@ -372,7 +372,7 @@ static func _incoming_projectile(sim: CombatSim, i: int) -> ProjectileState:
 	for shot in sim.projectiles:
 		if shot.owner == i or shot.ignored.has(i) or shot.ticks_left <= 0:
 			continue
-		var v: Vector2i = Facing.VECTORS[shot.facing]
+		var v: Vector2i = CombatSim.projectile_heading(shot)
 		var d := f.pos - shot.pos
 		var ahead := (d.x * v.x + d.y * v.y) / Facing.SCALE
 		var aside := absi(d.x * v.y - d.y * v.x) / Facing.SCALE

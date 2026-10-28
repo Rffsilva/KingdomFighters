@@ -975,7 +975,7 @@ func _draw_blast_ring(ground: Vector2, radius: float, progress: float) -> void:
 func _draw_bomb(p: ProjectileState, age: int) -> void:
 	var data := p.action.projectile
 	var progress := clampf(float(age) / maxi(data.lifetime - 1, 1), 0.0, 1.0)
-	var ahead := Facing.VECTORS[p.facing] * data.speed * maxi(p.ticks_left - 1, 0) / CombatSim.TICKS_PER_SECOND \
+	var ahead := CombatSim.projectile_heading(p) * data.speed * maxi(p.ticks_left - 1, 0) / CombatSim.TICKS_PER_SECOND \
 		* CombatSim.UNITS_PER_PX / Facing.SCALE
 	_draw_blast_ring(to_screen(p.pos + ahead), float(data.burst_radius), progress)
 	var ground := to_screen(p.pos)
@@ -1738,7 +1738,7 @@ func _draw_projectiles() -> void:
 		if data.speed == 0:
 			_draw_strike(shape, ground, r, colors, age, data.lifetime)
 			continue
-		var along := _screen_dir(p.facing)
+		var along := _screen_dir(p.facing) if p.dir == Vector2i.ZERO else _screen_vector(p.dir)
 		if shape in EffectLooks.GROUND_SHAPES:
 			var traveled := float(data.speed) * age / 60.0
 			_draw_ground_projectile(shape, ground, along, r, colors, age, traveled)
@@ -2321,7 +2321,12 @@ func _draw_strike(shape: StringName, ground: Vector2, r: float, colors: Array, a
 
 ## The screen direction a facing points to, squashed by the camera.
 func _screen_dir(facing: int) -> Vector2:
-	var dir := Vector2(Facing.VECTORS[facing]) / Facing.SCALE
+	return _screen_vector(Facing.VECTORS[facing])
+
+
+## The same for any Facing.SCALE long vector (an aimed projectile's).
+func _screen_vector(v: Vector2i) -> Vector2:
+	var dir := Vector2(v) / Facing.SCALE
 	return Vector2(dir.x, dir.y * Y_SCALE).normalized()
 
 

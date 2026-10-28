@@ -521,3 +521,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-28: The main menu has an **Online** entry again (second, after Play), going straight to the Online lobby (`online.tscn`, the Herald's path). Ricardo asked for it back after Play replaced Kingdom.
 
 - 2026-10-28: **Chests are never lost to the idle close** (Ricardo: players were kicked out of the dungeon and lost their loot). A won dungeon with an unopened chest stays live until it is opened or closed at the Gatekeeper; a chest is marked taken only when it was paid; a server stop keeps the dungeon and opens cut-off players' chests; the idle clock ignores server downtime.
+
+- 2026-10-28: **Aim assist for Uniques and Skills** (Ricardo: Skills should track the enemy closest to the direction you aim instead of a fixed distance, same for Uniques and projectiles). After the proximity lock, projectiles fly straight at the target closest to the facing and dashes and leaps turn toward it (cone about 37 degrees, 420 px, the move's own distance, no wall between); Combos, dodges and telegraphed moves are excluded. See [combat.md](design/combat.md). Not balanced.

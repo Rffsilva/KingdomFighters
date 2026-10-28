@@ -66,6 +66,11 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## nearest opponent whose body edge is at most this many pixels away,
 ## whatever the stick says. 0 = off.
 @export var auto_face_range := 0
+## Aim assist (CombatSim.aim_target): a Unique or Skill that moves the user
+## forward or fires a projectile steers toward the opponent closest to the
+## direction it faces. Off for moves where the fixed line is the point.
+## Combo hits, dodges and telegraphed moves never use it.
+@export var aim_assist := true
 @export var dodge_cancel_on_hit := true
 ## During AF, the hitbox can hit the same target again every this many frames
 ## (a barrage). 0 = once per action.
