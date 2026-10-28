@@ -276,7 +276,7 @@ def write_preset(arch, fam, title, tier, main_w, off_w, armor, need, learned, sp
         return 'ExtResource("%s")' % ids[path]
 
     body = ["[resource]", 'script = ExtResource("1_script")', 'display_name = "%s"' % title,
-        "max_health = 200", "max_stamina = 130", "health_regen = true", "max_mana = 100",
+        "max_health = 200", "max_stamina = 150", "health_regen = true", "max_mana = 100",
         "move_speed = 173", "body_radius = 24", "level = 30"]
     for k in STATS:
         if need[k]:
