@@ -751,7 +751,7 @@ An armor gem sits in one of the 4 pieces and works on the wearer, whichever piec
 
 **Thorns and Barbs** (the user, 2026-10-27): **Thorns** is a flat amount of damage whoever hits the wearer in melee takes, past their armor. **Barbs** makes each of your own hits also deal a share of your Thorns damage (25 / 50 / 100%), so it does nothing without a Thorns gem; they are a pair, not damage over block.
 
-**Not built: Wards** (Reduce the damage of one type taken, one gem per damage type, 6 gems): damage types are only art today, the sim has none.
+**Wards dropped (2026-10-28):** the game has one element, so there are no per-type resist gems.
 
 Names, colors and numbers are placeholders. Damage is not a gem: it comes from the tier, the stats and the upgrade level (a Skill or attack gem that trades a cost for damage may come later, the user, 2026-10-27). Stacking is not capped, so a Decrease gem total past 100% just makes the cost 0. Loot and XP gems (Scavenger, Scholar) were left out on purpose: they are hard to balance.
 

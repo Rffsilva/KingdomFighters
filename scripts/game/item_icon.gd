@@ -139,7 +139,7 @@ func set_empty(k: int) -> void:
 	_changed()
 
 
-## Shows Skill `a`: its glyph in its damage type's colors, a rim by kind
+## Shows Skill `a`: its glyph in its element's colors, a rim by kind
 ## (Special stone, Super gold, Ultimate red), 1 or 3 gauge bars for a Super or
 ## an Ultimate and its weapon type.
 func set_skill(a: ActionData) -> void:
@@ -150,7 +150,7 @@ func set_skill(a: ActionData) -> void:
 	if SkillIcons.is_buff_icon(a):
 		_art.self_modulate = colors[1]
 	else:
-		_art.material = SkillIcons.material(STYLE, SkillIcons.damage_type(a))
+		_art.material = SkillIcons.material(STYLE, SkillIcons.element(a))
 	back_override = glow.darkened(0.78)
 	shelf_override = glow.darkened(0.68)
 	var kind := SkillIcons.kind(a)

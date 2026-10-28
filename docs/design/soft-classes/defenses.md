@@ -65,11 +65,10 @@ The user's definition (reworked 2026-10-16): **a share of the damage you would t
 ## How they stack (order of a hit)
 **Proposed** order, for every hit (attack, Special, Super, Ultimate, projectile):
 1. Base damage, with the attacker's scaling (see [weapons.md](weapons.md)), plus Strength's flat bonus on the melee hits of Melee weapons.
-2. **Damage type** modifier, if types get resistances (open question in [damage-types.md](damage-types.md)).
-3. **Armor**: `× 50 / (50 + defense)`.
-4. **Barrier** absorbs what's left; if it breaks, the rest goes on.
-5. **Health** takes the rest; **Delayed damage** puts a share of it off as Delayed damage (built).
-6. **Health regeneration** (refills in 60 seconds, for everyone) keeps running in the background.
+2. **Armor**: `× 50 / (50 + defense)`.
+3. **Barrier** absorbs what's left; if it breaks, the rest goes on.
+4. **Health** takes the rest; **Delayed damage** puts a share of it off as Delayed damage (built).
+5. **Health regeneration** (refills in 60 seconds, for everyone) keeps running in the background.
 
 ## Blocking, parrying and dodging
 - Unchanged: **parry** and **block** stop a hit (blockstun, no damage), the **dodge** is immune during its AF.

@@ -7,8 +7,8 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 **Built** (2026-10-14): all 7 stats, levels and diminishing returns are in the sim. Every number is a variable in `StatRules` (`scripts/sim/stat_rules.gd`); the ones below marked **Proposed** are Claude's first pass. Effects count effective points (after diminishing returns) in thousandths, so no floats are needed.
 
 ## The stats
-- **4 combat stats**: **Strength, Intelligence, Precision, Spirit**. Each has a weapon family, a damage type, a resource influence and an archetype. **None of them gives a defense**: defenses come from **armor** (see [defenses.md](defenses.md)).
-- **Secondary stats** (decided 2026-10-14): **Dexterity** and **Carry Weight**. They give no damage type or archetype. Each helps **every build equally**. **Endurance was removed 2026-10-27** (Ricardo): non-damage stats have to stay real alternatives to damage, so Dexterity stays its own stat, and Stamina, which high attack builds need (Strength and Precision), now comes from Strength.
+- **4 combat stats**: **Strength, Intelligence, Precision, Spirit**. Each has a weapon family, a resource influence and an archetype. **None of them gives a defense**: defenses come from **armor** (see [defenses.md](defenses.md)).
+- **Secondary stats** (decided 2026-10-14): **Dexterity** and **Carry Weight**. They give no element or archetype. Each helps **every build equally**. **Endurance was removed 2026-10-27** (Ricardo): non-damage stats have to stay real alternatives to damage, so Dexterity stays its own stat, and Stamina, which high attack builds need (Strength and Precision), now comes from Strength.
 - **Every stat starts at 0.** A fresh family member (level 1) is a blank shell.
 - **No restriction** on where points go. The game is designed around the identities below, but any mix is allowed.
 

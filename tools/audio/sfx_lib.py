@@ -2,7 +2,7 @@
 from the 8-bit voices in synth.py. `build_all()` returns {name: int8 samples}.
 
 Sounds are chosen by category, not one per Skill: scripts/game/sound_map.gd
-turns an action's data (its damage type, projectile or area shape, weight)
+turns an action's data (its element, projectile or area shape, weight)
 into one of these names, so a new weapon or Skill has a sound the moment it
 exists. The names are listed in docs/content/sound-list.md.
 
@@ -72,7 +72,7 @@ def whoosh(dur, hi, lo, peak=0.35, rate_curve=1.0):
     return noise(glide(hi, lo, dur, rate_curve)) * s.swell(dur, peak)
 
 
-# --- Type flavours: the tonal character of each damage type ------------
+# --- Type flavours: the tonal character of each element ------------
 
 def flavor(kind, dur, scale=1.0):
     """A short layer that makes a hit or a cast sound like `kind`."""

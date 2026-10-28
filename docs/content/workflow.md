@@ -38,7 +38,7 @@ Numbers you came up with are **Proposed** until the user confirms them. If the u
 - **Look at it**: open the new PNGs (and, for armor, compose them over the matching `art/human/base/` part, e.g. with Pillow) to check they line up and read clearly before moving on.
 
 ## 5b. Sound
-Nothing to build: a weapon attack or Skill gets its sound from its data (damage type and shape in `art/style/effects.tres`, weight from its poise), see [audio.md](../design/audio.md). `tests/test_sound.gd` fails if a new action has none. Listen to it in Settings → Sound test, and if it sounds wrong add an override in `data/audio/sound_map.tres` (or a new sound in `tools/audio/sfx_lib.py`, then `python3 tools/gen_audio.py`). A new damage type or effect shape needs its sounds in the library first.
+Nothing to build: a weapon attack or Skill gets its sound from its data (element and shape in `art/style/effects.tres`, weight from its poise), see [audio.md](../design/audio.md). `tests/test_sound.gd` fails if a new action has none. Listen to it in Settings → Sound test, and if it sounds wrong add an override in `data/audio/sound_map.tres` (or a new sound in `tools/audio/sfx_lib.py`, then `python3 tools/gen_audio.py`). A new element or effect shape needs its sounds in the library first.
 
 ## 6. Make it playable in the Training Room
 New content must be selectable in the Training Room's **Character** tab (Esc → Character) so the user can try it in the browser build. The tab lists everything in `data/training_catalog.tres` (`TrainingCatalog`: `weapons`, `armor`, `specials`, `supers`, `ultimates`):

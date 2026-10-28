@@ -1,6 +1,6 @@
 class_name ArtStyle
 extends Resource
-## The game's look as data: the palette, the effect colors of each damage type
+## The game's look as data: the palette, the effect colors of each element
 ## and the title font. Art only: the sim never reads this. Swapping this
 ## resource for another one restyles the arena, the HUD and the menus.
 ## See docs/design/art-style.md.
@@ -37,14 +37,14 @@ extends Resource
 @export var team_colors: Array[Color] = [Color("e8b84a"), Color("b8323a")]
 @export var parry := Color("8fd3e8")
 ## The improved parry's flash (Throwing Weapons) and the magic parry's bubble
-## (Catalysts). The holy block takes the holy damage type's colors.
+## (Catalysts). The holy block takes the holy element's colors.
 @export var parry_flash := Color("ffd84a")
 @export var parry_magic := Color("a66cff")
 @export var ko := Color("4a4450")
 
 @export_group("Damage types")
-## [glow, core] per damage type: projectiles, areas and auras of that type.
-@export var damage_type_colors := {
+## [glow, core] per element: projectiles, areas and auras of that type.
+@export var element_colors := {
 	&"blunt": [Color("c8873a"), Color("f2d29a")],
 	&"slash": [Color("d9dde4"), Color("ffffff")],
 	&"pierce": [Color("e8d9b8"), Color("ffffff")],
@@ -58,7 +58,7 @@ extends Resource
 	&"ki": [Color("3ec9a7"), Color("e6fff8")],
 }
 
-## Auras of buffs that aren't a damage type, [glow, core]: Rage (Enraged).
+## Auras of buffs that aren't an element, [glow, core]: Rage (Enraged).
 @export var buff_colors := {
 	&"rage": [Color("b8323a"), Color("f6a48a")],
 }
@@ -94,7 +94,7 @@ extends Resource
 @export_group("Effects")
 ## Warm white for flashes and the bright center of impacts (never pure white).
 @export var flash := Color("fff3dc")
-## Swing smears: this much of the damage type's core color.
+## Swing smears: this much of the element's core color.
 @export var trail_alpha := 0.5
 ## Arrows.
 @export var fletching := Color("8c2a2e")
@@ -145,11 +145,11 @@ func rarity_color(rarity: int) -> Color:
 	return rarity_colors[clampi(rarity, 0, rarity_colors.size() - 1)]
 
 
-## [glow, core] of a buff's aura: a buff color (Rage) or a damage type's.
+## [glow, core] of a buff's aura: a buff color (Rage) or an element's.
 func aura_colors(key: StringName) -> Array:
 	return buff_colors.get(key, type_colors(key))
 
 
-## [glow, core] for a damage type, or Blunt's for an unknown one.
-func type_colors(damage_type: StringName) -> Array:
-	return damage_type_colors.get(damage_type, damage_type_colors[&"blunt"])
+## [glow, core] for an element, or Blunt's for an unknown one.
+func type_colors(element: StringName) -> Array:
+	return element_colors.get(element, element_colors[&"blunt"])

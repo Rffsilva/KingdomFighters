@@ -1,6 +1,6 @@
 class_name EffectLooks
 extends Resource
-## What each action's effects look like, as data: its damage type (which sets
+## What each action's effects look like, as data: its element (which sets
 ## the colors, from the ArtStyle) and the shape of its projectile, ground
 ## strike or area. Art only: the sim never reads this. Data in
 ## art/style/effects.tres, see docs/design/art-style.md.
@@ -31,8 +31,8 @@ const DEFENSE_SHAPES := [&"plain", &"flash", &"bubble", &"holy"]
 
 ## Damage type of each action, by action id: blunt, slash, pierce, arcane,
 ## holy, fire, nature, ice, sacred or lightning (keys of the ArtStyle's
-## damage_type_colors).
-@export var damage_types := {}
+## element_colors).
+@export var elements := {}
 ## Shape of each action's projectile, by action id (see the shape lists above).
 @export var projectile_shapes := {}
 ## Shape of each area attack, by action id.
@@ -43,16 +43,16 @@ const DEFENSE_SHAPES := [&"plain", &"flash", &"bubble", &"holy"]
 ## Shape of each parry and block, by action id (see DEFENSE_SHAPES). Actions
 ## not listed are plain.
 @export var defense_shapes := {}
-## Aura of each buff, by buff id: a damage type or a buff color of the
-## ArtStyle. A buff not listed takes the damage type of the Skill of the same
+## Aura of each buff, by buff id: an element or a buff color of the
+## ArtStyle. A buff not listed takes the element of the Skill of the same
 ## id, else Rage's.
 @export var buff_types := {}
-## Look of each status effect, by status id: a damage type or a buff color.
+## Look of each status effect, by status id: an element or a buff color.
 @export var status_types := {}
 
 
-func damage_type(action_id: StringName) -> StringName:
-	return damage_types.get(action_id, &"blunt")
+func element(action_id: StringName) -> StringName:
+	return elements.get(action_id, &"blunt")
 
 
 ## Shape of a projectile: its own, else an orb (or a pillar for a strike).
@@ -74,7 +74,7 @@ func defense_shape(action_id: StringName) -> StringName:
 
 
 func buff_type(buff_id: StringName) -> StringName:
-	return buff_types.get(buff_id, damage_types.get(buff_id, &"rage"))
+	return buff_types.get(buff_id, elements.get(buff_id, &"rage"))
 
 
 func status_type(status_id: StringName) -> StringName:

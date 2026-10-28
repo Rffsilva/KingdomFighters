@@ -14,14 +14,14 @@ Sound effects and music in the style of the golden era of 8 and 16 bit side scro
 
 | Action | Sound | Chosen by |
 |---|---|---|
-| Weapon swing, melee Skill | `swing_<kind>_<l\|m\|h>` | kind: the weapon's (`weapon_swings` in the map: Fists and Dawnfist Wraps punch, the Penitent Lash cracks), the hit's flash (fist, palm, kick, knee, crash), else the damage type (slash, blunt, pierce, or an element: arcane, holy, fire, nature, ice, sacred, lightning, ki); weight: the action's poise |
-| Projectile | `shot_<shape>` (arrow, thrown blades, axes, spinning discs, spears, chains, boulders, beams, tornadoes, crescents, ki, roars, missiles) or `cast_<type>` | the projectile shape (`EffectLooks`), else the damage type |
+| Weapon swing, melee Skill | `swing_<kind>_<l\|m\|h>` | kind: the weapon's (`weapon_swings` in the map: Fists and Dawnfist Wraps punch, the Penitent Lash cracks), the hit's flash (fist, palm, kick, knee, crash), else the element (slash, blunt, pierce, or an element: arcane, holy, fire, nature, ice, sacred, lightning, ki); weight: the action's poise |
+| Projectile | `shot_<shape>` (arrow, thrown blades, axes, spinning discs, spears, chains, boulders, beams, tornadoes, crescents, ki, roars, missiles) or `cast_<type>` | the projectile shape (`EffectLooks`), else the element |
 | Strike from the sky or below | `strike_<shape>` (pillar, rune, arrow rain, meteor, lightning, flames, thorns, clap) | the projectile shape (speed 0) |
 | Ground shape | `ground_<shape>` (roots, fissure, stampede, crawl rune) | the projectile shape |
 | Area around the user | `area_<shape>` (19 shapes: quake, nova, spin, frost...) | the area shape |
-| Heal, buff, dash | `heal`, `buff_<power\|haste\|ward\|nature\|arcane>`, `dash`, `blink` | what the action does, then its damage type |
+| Heal, buff, dash | `heal`, `buff_<power\|haste\|ward\|nature\|arcane>`, `dash`, `blink` | what the action does, then its element |
 | Super, Ultimate | `super_start` / `ultimate_start` on top, and `hit_super` on its hits | gauge cost |
-| Hit | `hit_<type>_<l\|m\|h>` | the damage type (every type of the art style has one) and the poise of the hit |
+| Hit | `hit_<type>_<l\|m\|h>` | the element (every type of the art style has one) and the poise of the hit |
 | Parry that worked | `parry_ok_<plain\|flash\|bubble\|holy>` | the parry's look: the improved parry flashes, the magic parry is a bubble |
 | Block | `block_ok`, `block_holy` | the shield or the Seal |
 | Dodge, evade, weapon swap | `dodge`, `evade`, `swap` | |
@@ -62,5 +62,5 @@ The music of a fight ducks under the round and match jingles. A track is a few l
 
 - `python3 tools/gen_audio.py` renders the bank, the music and `docs/content/sound-list.md`. `--sfx` or `--music [track]` do half; `--preview DIR` also writes an audition sheet per group of sounds (`.wav`, one after the other) and a spectrogram `.png` of each, plus `index.txt`; `--list` prints the names.
 - A sound is a recipe in `tools/audio/sfx_lib.py` built from the voices in `tools/audio/synth.py`. Rendering is deterministic (noise is seeded by the sound's name).
-- A new **damage type**, **projectile or area shape** needs its sounds in the library: `tests/test_sound.gd` checks that every damage type of the art style, every shape the arena can draw, and every weapon attack and Skill in `data/` resolves to a sound in the bank.
+- A new **element**, **projectile or area shape** needs its sounds in the library: `tests/test_sound.gd` checks that every element of the art style, every shape the arena can draw, and every weapon attack and Skill in `data/` resolves to a sound in the bank.
 - A new **track**: add a function to `tools/audio/music_lib.py`, list it in `TRACKS` and in `SoundPlayer.TRACKS`, then ask for it with `SoundPlayer.music(&"name")` in the scene's `_ready`.
