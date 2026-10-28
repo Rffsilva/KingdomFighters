@@ -7,6 +7,19 @@
 [ext_resource type="Resource" path="res://data/weapons/grave_blade/grave_blade.tres" id="4_grave_blade"]
 [ext_resource type="Resource" path="res://data/weapons/bone_halberd/bone_halberd.tres" id="5_bone_halberd"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="6_weapon_script"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="20_armor_script"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_grunt_helm.tres" id="30_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_grunt_chest.tres" id="31_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_grunt_gloves.tres" id="32_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_grunt_pants.tres" id="33_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_champion_helm.tres" id="34_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_champion_chest.tres" id="35_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_champion_gloves.tres" id="36_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_champion_pants.tres" id="37_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_elite_helm.tres" id="38_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_elite_chest.tres" id="39_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_elite_gloves.tres" id="40_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/skeleton_elite_pants.tres" id="41_armor"]
 
 [resource]
 script = ExtResource("1_script")
@@ -27,3 +40,4 @@ dodge_distance_percent = 100
 revive_ticks = 300
 revive_health_percent = 50
 soldier_weapons = Array[ExtResource("6_weapon_script")]([ExtResource("2_rusted_sword"), ExtResource("3_bone_bow"), ExtResource("4_grave_blade"), ExtResource("5_bone_halberd")])
+soldier_armor = Array[ExtResource("20_armor_script")]([ExtResource("30_armor"), ExtResource("31_armor"), ExtResource("32_armor"), ExtResource("33_armor"), ExtResource("34_armor"), ExtResource("35_armor"), ExtResource("36_armor"), ExtResource("37_armor"), ExtResource("38_armor"), ExtResource("39_armor"), ExtResource("40_armor"), ExtResource("41_armor")])

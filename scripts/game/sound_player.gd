@@ -281,4 +281,4 @@ func _on_node_added(node: Node) -> void:
 	elif node is Slider:
 		node.value_changed.connect(func(_v): sfx(&"ui_move", 0.7))
 	elif node is TabBar:
-		node.tab_changed.connect(func(_i): sfx(&"ui_tab"))
+		node.tab_changed.connect(func(_i): sfx(&"ui_tab", 1.5))

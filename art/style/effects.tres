@@ -542,7 +542,7 @@ projectile_shapes = {
 &"bog_spit": &"boulder",
 &"ice_boulder": &"boulder",
 &"ash_bolt": &"flames",
-&"ice_shards": &"ice",
+&"ice_shards": &"shard",
 &"boulder_throw": &"boulder",
 &"fire_wave": &"flames",
 &"wing_gust": &"tornado",

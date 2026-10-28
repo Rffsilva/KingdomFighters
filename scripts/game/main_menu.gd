@@ -182,13 +182,10 @@ func _build_main() -> Control:
 		get_tree().change_scene_to_file(KINGDOM), &"kingdom")
 	_menu_button(column, "Settings", _show_settings, &"settings")
 	_menu_button(column, "Info", _show_info, &"info")
-	# The footer: which release this is.
-	var page := column.get_parent() as Control
-	var footer := BuildInfo.add_label(page)
-	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	footer.offset_top = -36
-	footer.offset_bottom = -12
-	return page
+	# The footer: which release this is. It goes under the buttons: the page is a
+	# CenterContainer, which centers anything added to it whatever its anchors.
+	BuildInfo.add_label(column)
+	return column.get_parent() as Control
 
 
 ## Battle: the fighting modes.

@@ -85,6 +85,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_s
 xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_shots.gd -- sheet only=<name> out=idle.png
 xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_shots.gd -- poses weapons=staff,spear,greatmaul facing=0 out=poses.png
 ```
+- `moves` also takes `hit1`, `hit2`, `hit3` (the Combo's three hits, entered directly since a chain needs a connecting hit), `defense` (block or parry) and `dodge`.
 - `poses` is the **non-attack review**: a row per weapon (`weapons=<id>,...` or `only=<preset>,...`), a column per state (idle, walk, parry, dodge, block hit, hit, KO) at one `facing`. Run it at facing 2 (front) **and** 0 (side): a weapon carried level looks right from the side and points at the floor from the front. The 2026-10-26 review is in [pose-review.md](../../../docs/content/pose-review.md).
 - `moves` makes a strip of frames per move, from the press to the end (`frames=<n>` spread across SF, AF, RF), so **look at the rows**: the windup frame, the first AF frame, the last AF frame and the return. Check the first AF frame lands on a pose different from the windup.
 - **Check every facing**: render facings 0 to 7 (`facing=`) for at least the move's windup and strike. 8 directions is the contract; a pose that is right at S and wrong at NE is a bug (a weapon passing through the face, an arm hidden behind the body when it should be in front, the off hand away from the shaft).
