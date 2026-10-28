@@ -234,6 +234,7 @@ func step() -> void:
 			failed = false
 	for i in map.rooms.size():
 		var state: Dictionary = rooms[i]
+		_wake_pack(i)
 		if not state.entered and _player_inside(i):
 			state.entered = true
 			_wake(i)
@@ -386,6 +387,25 @@ func _hurt_by_spikes() -> void:
 				_spiked_at[p] = sim.tick
 				sim.hazard_hit(p, maxi(1, f.max_health() * theme.trap_damage_percent / 100))
 				break
+
+
+## A monster of the room was hit (a bow from the doorway, a spell): its
+## sleeping room-mates wake with it, as when the room is entered. Ambushes and
+## the boss's spawns wait for the room to be entered.
+func _wake_pack(room: int) -> void:
+	var monsters: Array = rooms[room].monsters
+	var provoked := -1
+	for m in monsters:
+		if not sim.fighters[m].dormant and sim.fighters[m].provoked_by >= 0:
+			provoked = m
+			break
+	if provoked == -1:
+		return
+	for m in monsters:
+		var f := sim.fighters[m]
+		if f.dormant:
+			f.dormant = false
+			f.provoked_by = sim.fighters[provoked].provoked_by
 
 
 ## A room was entered: its sleeping monsters wake, and its ambush's or boss's

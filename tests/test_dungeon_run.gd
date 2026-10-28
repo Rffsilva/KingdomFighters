@@ -28,6 +28,7 @@ func _init() -> void:
 	_test_no_dungeon_archers()
 	_test_dormant()
 	_test_hazard()
+	_test_pack_wakes()
 	_test_runner()
 	_test_skeleton_room()
 	_test_spikes()
@@ -141,6 +142,29 @@ func _test_dormant() -> void:
 	_step(sim, 240)
 	_check(sim.fighters[m].pos != start or sim.fighters[0].health_milli < sim.fighters[0].max_health() * 1000,
 		"a woken monster goes for the player")
+
+
+## A monster woken by a hit from outside (a bow from the doorway) wakes its
+## room-mates, without the room being entered.
+func _test_pack_wakes() -> void:
+	var made := _runner(2)
+	var map: DungeonMap = made[0]
+	var sim: CombatSim = made[1]
+	var runner: DungeonRunner = made[2]
+	var pack: Array = []
+	for r in runner.rooms:
+		if r.monsters.size() >= 2:
+			pack = r.monsters
+			break
+	if pack.is_empty():
+		return
+	var shot: int = pack[0]
+	sim.fighters[shot].dormant = false
+	sim.fighters[shot].provoked_by = 0
+	runner.step()
+	for m in pack:
+		_check(not sim.fighters[m].dormant, "a hit wakes the whole pack")
+		_check(sim.fighters[m].provoked_by == 0, "...and it hunts the shooter")
 
 
 func _test_hazard() -> void:

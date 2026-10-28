@@ -64,6 +64,9 @@ var tombstone_hits_left := 0
 ## A sleeping computer-controlled fighter does nothing until it is woken (a
 ## dungeon's monsters wait for a player to enter their room).
 var dormant := false
+## The fighter that last hit this one (-1: none): a computer-controlled fighter
+## goes after it even from outside its aggro range.
+var provoked_by := -1
 
 var status := Status.FREE
 var action: ActionData
