@@ -107,7 +107,6 @@ func start_as(a: ArchetypeData, picked: Array[WeaponData] = []) -> void:
 	weapons_chosen = true
 	armor_chosen = true
 	owned = a.starting_gear(weapons)
-	grant_free_skills()
 
 
 ## Gives the character its first kit: `picks` are the Specials (2), the Super
@@ -128,8 +127,9 @@ func start_kit(picks: Array[ActionData]) -> void:
 
 
 ## Learns every Skill that requires no stats (the Neutral body Skills) that the
-## character doesn't know yet, after the ones it has: every character has
-## them from level 1 (2026-10-25). Returns how many were added.
+## character doesn't know yet. No longer called when a character is made or
+## loaded (2026-10-28): they now come only from the level-up offers, where they
+## weigh 1; kept for tests and tools. Returns how many were added.
 func grant_free_skills() -> int:
 	var added := 0
 	for kind in 3:
@@ -584,7 +584,6 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 				c.upgrades[str(key)] = picks
 	c.offer_level = int(d.get("offer_level", 0))
 	var saved_offers: Dictionary = d.get("offers", {})
-	c.grant_free_skills()
 	for key in saved_offers:
 		# A Skill granted since the offer was rolled can't be picked twice.
 		var offered := _skills(saved_offers[key]).filter(func(a: ActionData): return not c.knows(a))
