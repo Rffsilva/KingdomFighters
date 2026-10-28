@@ -36,9 +36,9 @@ const DUNGEON := "res://scenes/dungeon.tscn"
 const ARENA := "res://scenes/arena.tscn"
 const DUEL_PIT := "res://scenes/duel_pit.tscn"
 const ONLINE_SCENE := "res://scenes/online.tscn"
-## The courtyard's walking speed Increase (2026-10-27: +50%). A courtyard
+## The courtyard's walking speed Increase (2026-10-29: +25% on a fight speed of 260 px/s = 325; was +50% on 173). A courtyard
 ## number: fights, duels and the pen keep the sim's speed.
-const WALK_SPEED_INCREASE_PERCENT := 50
+const WALK_SPEED_INCREASE_PERCENT := 25
 const CHARACTERS := "res://scenes/characters.tscn"
 const YARD_PLACES := {&"online": "Online yard", &"arena": "Arena yard", &"duel_pit": "Duel Pit yard",
 	&"dungeon": "Gate hall"}
