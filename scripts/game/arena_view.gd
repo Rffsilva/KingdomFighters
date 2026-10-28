@@ -146,6 +146,9 @@ var halo_bars := true
 var hud_fighter := 0
 ## Whether the camera scrolls up and down too (the dungeon), not only sideways.
 var scroll_vertical := false
+## How far the camera may look past the ground's top edge, in screen pixels (the
+## castle's tall keep wall and its door signs).
+var top_margin := 0.0
 var _sound_director := SoundDirector.new()
 var _popups: Array[Dictionary] = []
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
@@ -245,7 +248,7 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 	var target := Vector2(clampf(at_x - screen.x / 2.0, low, high) if high > low else 0.0, 0.0)
 	if scroll_vertical:
 		var at_y := ARENA_CENTER.y + float(pos.y) * Y_SCALE / CombatSim.UNITS_PER_PX
-		var top := rect.position.y
+		var top := rect.position.y - top_margin
 		var bottom := rect.end.y - screen.y
 		target.y = clampf(at_y - screen.y / 2.0, top, bottom) if bottom > top else 0.0
 	camera = camera.lerp(target, follow)

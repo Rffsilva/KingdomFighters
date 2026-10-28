@@ -11,6 +11,7 @@ extends SceneTree
 ## blacksmith: the character at the Celestial Blacksmith's counter; blacksmith_menu: his
 ## menu open; trainer: the character at the Trainer's rack; trainer_menu: his
 ## page (levelup: the level page after Level up; reset: Reset points).
+## doors: the keep's doors (x=<px> to stand at another x);
 ## versus: a Versus match (preset 1 against the AI);
 ## touch=1 shows the touch controls.
 
@@ -70,6 +71,9 @@ func _initialize() -> void:
 		_scene = load("res://scenes/arena.tscn").instantiate()
 	elif _mode == "versus":
 		_scene = load("res://scenes/versus.tscn").instantiate()
+	elif _mode == "doors":
+		# x=<px> puts the character in front of the keep wall at that x.
+		_scene = load("res://scenes/courtyard.tscn").instantiate()
 	elif _mode == "trainer":
 		Courtyard.arrive_at = &"trainer"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
@@ -93,6 +97,8 @@ func _process(_delta: float) -> bool:
 	if _mode == "kingdom_bank" and _frames == 3:
 		# Step aside so the chest shows.
 		_scene.sim.fighters[0].pos = Vector2i(20, 620) * CombatSim.UNITS_PER_PX
+	if _mode == "doors" and _frames == 3:
+		_scene.sim.fighters[0].pos = Vector2i(int(_args.get("x", "-190")), -380) * CombatSim.UNITS_PER_PX
 	if _mode == "armory" and _frames == 3:
 		_scene.sim.fighters[0].pos = Vector2i(-440, 600) * CombatSim.UNITS_PER_PX
 	if _mode == "armory_menu" and _frames == 5:
