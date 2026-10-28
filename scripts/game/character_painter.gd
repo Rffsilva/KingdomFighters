@@ -347,7 +347,8 @@ func _strike_lunge(f: FighterState, facing: int, arms: Array, gripped: bool, y_s
 	var motion := _motion_of(f)
 	if motion.get("releases", false) or rig.attack_motions.get(a.id, "") == "dash":
 		return Vector2.ZERO
-	var forward := Vector2(Facing.VECTORS[facing]) / Facing.SCALE
+	# The step goes where the hit lands (the sim's facing), even while a spin turns the drawing.
+	var forward := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
 	var wrist: float = motion.get("wrist", 1.0)
 	var strike: Vector3 = (motion.get("strike", [EXTENDED]) as Array)[0]
 	var reach_px := float(f.stats.radius() + f.stats.scaled(a.reach)) * rig.strike_lunge_target_percent / 100.0
@@ -381,10 +382,10 @@ func _strike_lunge(f: FighterState, facing: int, arms: Array, gripped: bool, y_s
 		var behind := float(rig.grip_behind.get(main.family_id(), 0.0))
 		var length := (art.get_height() * (1.0 - behind) if art else 0.0) * rig.art_scale
 		drawn = (hand + aim * length).dot(geometry.forward_3d)
-	var step := clampf(reach_px - drawn, 0.0, minf(rig.strike_lunge_max, lunge_room))
+	var ramp := mini(a.startup, rig.strike_lunge_ramp_ticks)
+	var step := clampf(reach_px - drawn, 0.0, minf(minf(rig.strike_lunge_max, lunge_room), rig.strike_lunge_speed * maxi(ramp, 1)))
 	if f.phase() == FighterState.Phase.STARTUP:
 		# Eased in over the last frames of the startup, whole by the first active frame.
-		var ramp := mini(a.startup, rig.strike_lunge_ramp_ticks)
 		var t := clampf(float(f.action_tick - (a.startup - ramp) + 1) / maxi(ramp, 1), 0.0, 1.0)
 		step *= t * t * (3.0 - 2.0 * t)
 	elif f.phase() == FighterState.Phase.RECOVERY:

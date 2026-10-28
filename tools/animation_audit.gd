@@ -17,6 +17,10 @@ const SHORT_PERCENT := 75
 const LONG_PERCENT := 135
 ## Px the weapon head may stray from the box (or cone) sideways.
 const SIDE_SLACK := 30
+## Px the drawing may move relative to the sim in one tick (the step into a strike, a hop).
+const MAX_JUMP := 16.0
+## Recovery frames a move needs for its step-in to ease out (shorter ones are chain links).
+const MIN_EASE_RECOVERY := 6
 ## Px a hand may be past a projectile's spawn point.
 const SPAWN_SLACK := 40
 
@@ -137,6 +141,9 @@ static func audit_action(w: WeaponData, a: ActionData, facing: int, painter: Cha
 	row.last_z = int(last.z)
 	row.best_fwd = int(best)
 	row.side = int(worst_side)
+	row.jump = max_jump(a, w, facing, painter)
+	if row.jump > MAX_JUMP:
+		row.flags.append("JUMP")
 	if best < length * SHORT_PERCENT / 100.0:
 		row.flags.append("SHORT")
 	elif best > length * LONG_PERCENT / 100.0:
@@ -229,6 +236,12 @@ static func audit_skill(a: ActionData, facing: int, painter: CharacterPainter, w
 		sim.step([SimInput.new()] as Array[SimInput])
 	row.first_fwd = int(first)
 	row.best_fwd = int(best)
+	row.jump = max_jump(a, weapon, facing, painter)
+	# A chain link with (almost) no recovery hands over to its next move, so the step-in has no frames
+	# to ease out in: reported only for moves that end.
+	if row.jump > MAX_JUMP and a.recovery >= MIN_EASE_RECOVERY \
+			and not painter._motion_of(f).has("hop"):
+		row.flags.append("JUMP")
 	# A Skill's hitbox does not depend on the weapon in hand, so only a limb that stops short of it
 	# is a mismatch; a longer weapon simply reaches past it. A projectile's spawn point is a spot,
 	# so there the hand must be near it either way.
@@ -237,3 +250,28 @@ static func audit_skill(a: ActionData, facing: int, painter: CharacterPainter, w
 	elif spawn >= 0 and best > length + SPAWN_SLACK:
 		row.flags.append("LONG")
 	return row
+
+
+## The largest change in one tick of where the fighter is drawn relative to where it stands (the step
+## into a strike, a hop), over the whole action: a pop here is the drawing jumping ahead of the sim.
+static func max_jump(a: ActionData, w: WeaponData, facing: int, painter: CharacterPainter) -> float:
+	var stats: FighterStats = PLAYER.duplicate()
+	stats.weapon = w
+	stats.off_hand = null
+	var sim := CombatSim.new(CONFIG, 1)
+	sim.add_fighter(stats, Vector2i.ZERO, facing)
+	var f: FighterState = sim.fighters[0]
+	for t in 30:
+		sim.step([SimInput.new()] as Array[SimInput])
+		painter.simulate(f, FEET, Y_SCALE, 0, sim.tick)
+	sim._enter_action(f, a)
+	var previous := Vector2.ZERO
+	var worst := 0.0
+	for t in a.startup + a.active + a.recovery + 2:
+		var posed: Dictionary = painter._posed(f, FEET, Y_SCALE, 0, sim.tick + t + 1)
+		var offset: Vector2 = posed.feet - FEET
+		if t > 0:
+			worst = maxf(worst, (offset - previous).length())
+		previous = offset
+		sim.step([SimInput.new()] as Array[SimInput])
+	return worst
