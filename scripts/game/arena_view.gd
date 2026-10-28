@@ -725,6 +725,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	if f.status_effect and f.status != FighterState.Status.KO:
 		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
 	tint.a *= fade
+	_painter_of(f).lunge_room = _lunge_room(f)
 	_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
 	if f.status != FighterState.Status.KO:
 		_draw_barrier_shell(i, f, feet)
@@ -1712,6 +1713,28 @@ func _draw_pickups() -> void:
 		var icon := ItemIcons.gold_texture() if p.kind == PickupState.Kind.GOLD else ItemIcons.potion_texture(p.kind)
 		var side := PICKUP_COIN_ICON if p.kind == PickupState.Kind.GOLD else PICKUP_POTION_ICON
 		draw_texture_rect(icon, Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), false)
+
+
+## How many pixels ahead of `f` its drawing may step into a strike: up to the first wall or edge of
+## the arena in front of it.
+func _lunge_room(f: FighterState) -> float:
+	var r := f.stats.radius()
+	var cfg := sim.config
+	var dir := Facing.VECTORS[f.facing]
+	var room := 0
+	for step in range(4, 49, 4):
+		var p := (f.pos + dir * step * CombatSim.UNITS_PER_PX / Facing.SCALE) / CombatSim.UNITS_PER_PX
+		if absi(p.x) > cfg.arena_half_width - r or absi(p.y) > cfg.arena_half_height - r:
+			break
+		var blocked := false
+		for wall in cfg.walls:
+			if p.x > wall.position.x - r and p.x < wall.end.x + r and p.y > wall.position.y - r and p.y < wall.end.y + r:
+				blocked = true
+				break
+		if blocked:
+			break
+		room = step
+	return float(room)
 
 
 func _draw_projectiles() -> void:

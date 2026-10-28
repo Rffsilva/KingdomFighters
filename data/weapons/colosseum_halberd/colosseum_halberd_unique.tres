@@ -25,4 +25,6 @@ gatling_slot = 3
 scaling_type = 4
 projectile = ExtResource("2_projectile")
 move_distance = 40
+move_start = 8
+move_frames = 14
 cone_percent = -1
