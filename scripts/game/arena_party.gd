@@ -92,7 +92,6 @@ func _ready() -> void:
 	view.show_hitboxes = false
 	view.plain_hud = true
 	view.show_opponent = false
-	view.overhead_bars = true
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
 	view.add_child(_overlay)
