@@ -8,6 +8,7 @@ extends RefCounted
 
 ## How tall things stand, in screen pixels.
 const KEEP_HEIGHT := 160.0
+const KEEP_LOW_HEIGHT := 56.0
 const TOWER_HEIGHT := 206.0
 const TOWER_WIDTH := 90
 const MERLON_WIDTH := 30.0
@@ -31,8 +32,6 @@ const JEWEL_BOB_SPEED := 0.06
 ## The gate hall: its north wall (with the great gate), the low south wall,
 ## the castle's wall, the great gate and the Gatekeeper.
 const HALL_WALL_HEIGHT := 128.0
-const HALL_SOUTH_HEIGHT := 40.0
-const CASTLE_WALL_HEIGHT := 74.0
 const GREAT_GATE_HEIGHT := 104.0
 const GATEKEEPER_SCALE := 1.35
 const LECTERN_HEIGHT := 34.0
@@ -165,7 +164,8 @@ func draw_ground(canvas: CanvasItem) -> void:
 		var r := 4.0 + fmod(k * 7.0, 9.0)
 		canvas.draw_colored_polygon(_facet(at(p), r, k), style.dirt_dark)
 	_draw_duel_ground(canvas)
-	_draw_hall_floor(canvas)
+	for door in layout.yard_doors():
+		_draw_yard_floor(canvas, door.id, layout.yard_rect(door.x))
 	# The keep's shadow on the ground in front of it.
 	var foot := float(layout.keep_wall.end.y)
 	for k in 4:
@@ -177,47 +177,58 @@ func draw_ground(canvas: CanvasItem) -> void:
 		canvas.draw_polyline(PackedVector2Array(edge), Color(style.void_color, 0.35), 40.0 - k * 9.0)
 
 
-## The gate hall's floor: dark dressed stone laid in squares, a ring of
-## runes in the middle where the party gathers (the staging area), and the
-## stairs up against the castle's wall.
-func _draw_hall_floor(canvas: CanvasItem) -> void:
-	var hall := Rect2(layout.hall)
+## A yard's floor, the staging area behind a door, with its own ground: the
+## Arena's raked sand, the Duel Pit's dark earth with a chalk circle, the
+## Dungeon's dressed stone with a ring of runes, Online's pale flagstones with
+## a compass rose. The party gathers in the middle.
+func _draw_yard_floor(canvas: CanvasItem, id: StringName, yard: Rect2) -> void:
 	var step := 56.0
-	var cols := int(hall.size.x / step) + 1
-	var rows := int(hall.size.y / step) + 1
+	var cols := int(yard.size.x / step) + 1
+	var rows := int(yard.size.y / step) + 1
 	for row in rows:
 		for col in cols:
-			var tile := Rect2(hall.position + Vector2(col, row) * step, Vector2(step, step)).intersection(hall)
+			var tile := Rect2(yard.position + Vector2(col, row) * step, Vector2(step, step)).intersection(yard)
 			var pick := absi(col * 73856093 ^ row * 19349663) % 7
-			var tone: Color = style.keep_dark.lerp(style.void_color, 0.35 + 0.1 * (pick % 3))
+			var tone: Color
+			match id:
+				&"arena":
+					tone = style.grace_dark.lerp(style.dirt, 0.55 + 0.05 * (pick % 3))
+				&"duel_pit":
+					tone = style.dirt_dark.lerp(style.void_color, 0.2 + 0.1 * (pick % 3))
+				&"online":
+					tone = style.keep_light.lerp(Color("a8b4c8"), 0.35 + 0.08 * (pick % 3))
+				_:
+					tone = style.keep_dark.lerp(style.void_color, 0.35 + 0.1 * (pick % 3))
 			var from := at(tile.position)
 			TerrainArt.draw_floor(canvas, Rect2(from, at(tile.end) - from), pick + col, tone, tile.size / step)
-	# The ring of runes.
-	var center := Vector2(layout.great_gate_x, hall.position.y + hall.size.y * 0.62)
+	var center := Vector2(yard.get_center().x, yard.position.y + yard.size.y * 0.62)
+	var ring_color: Color = style.grace_dark
+	match id:
+		&"duel_pit":
+			ring_color = Color("e8e0d0")
+		&"online":
+			ring_color = Color("2f5f9a")
 	for k in 3:
-		var radius := 90.0 + k * 38.0
+		var radius := 40.0 + k * 22.0
 		var ring := PackedVector2Array()
-		for a in 48:
-			var angle := TAU * a / 48.0
+		for a in 40:
+			var angle := TAU * a / 40.0
 			ring.append(at(center + Vector2(cos(angle), sin(angle)) * radius))
 		ring.append(ring[0])
-		canvas.draw_polyline(ring, Color(style.grace_dark, 0.55 if k == 1 else 0.3), 2.5 if k == 1 else 1.5)
+		canvas.draw_polyline(ring, Color(ring_color, 0.6 if k == 1 else 0.3), 2.5 if k == 1 else 1.5)
 	for a in 12:
 		var angle := TAU * a / 12.0 + 0.2
-		var from := center + Vector2(cos(angle), sin(angle)) * 90.0
-		var to := center + Vector2(cos(angle), sin(angle)) * 166.0
-		canvas.draw_line(at(from), at(to), Color(style.grace_dark, 0.3), 1.5)
-	_centered(canvas, at(center) + Vector2(0, 5), "STAGING AREA", 15, Color(style.grace, 0.55))
-	# The stairs up: steps along the castle's wall, lit toward the top.
-	var stairs := Rect2(layout.hall_stairs)
-	for k in 5:
-		var depth := stairs.size.x / 5.0
-		var step_rect := Rect2(stairs.position.x + k * depth, stairs.position.y, depth, stairs.size.y)
-		var shade := style.keep_stone.lerp(style.keep_light, 0.2 + 0.16 * (4 - k))
-		canvas.draw_colored_polygon(_ground_rect(step_rect), shade)
-		canvas.draw_polyline(PackedVector2Array([at(step_rect.position), at(Vector2(step_rect.position.x, step_rect.end.y))]),
-			Color(style.ink, 0.7), 2.0)
-	_centered(canvas, at(stairs.get_center()) + Vector2(0, 52), "UP", 14, Color(style.bone, 0.7))
+		canvas.draw_line(at(center + Vector2(cos(angle), sin(angle)) * 40.0), at(center + Vector2(cos(angle), sin(angle)) * 84.0),
+			Color(ring_color, 0.3), 1.5)
+	if id == &"online":
+		# The compass rose's four points.
+		for a in 4:
+			var angle := TAU * a / 4.0
+			canvas.draw_line(at(center), at(center + Vector2(cos(angle), sin(angle)) * 100.0), Color(ring_color, 0.7), 3.0)
+	_centered(canvas, at(center) + Vector2(0, 5), YARD_LABELS[id], 15, Color(style.grace, 0.55))
+	# The edge of the keep's gate, a worn path to the lectern.
+	var path := Rect2(yard.get_center().x - 34, yard.position.y + 190, 68, yard.size.y - 190)
+	canvas.draw_colored_polygon(_ground_rect(path), Color(style.ink, 0.12))
 
 
 ## The dueling ground: sand, raked in rings, with a circle of grace around
@@ -287,12 +298,19 @@ func props() -> Array[Dictionary]:
 			"draw": func(canvas): _draw_duel_mark(canvas, mark, k)})
 	out.append({"y": layout.stands.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_stands})
 	out.append({"y": layout.east_wall().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_east_wall})
-	out.append({"y": layout.castle_wall.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_castle_wall})
-	out.append({"y": layout.hall_north().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_hall_north})
-	# The Gatekeeper stands behind his lectern, so is drawn first.
-	out.append({"y": (layout.gatekeeper.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gatekeeper})
-	out.append({"y": layout.gatekeeper.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_lectern})
-	out.append({"y": layout.hall_south().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_hall_south})
+	out.append({"y": layout.hall_north().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_yards_back})
+	# The walls between the yards, drawn at their front edge.
+	for divider in layout.yard_dividers():
+		out.append({"y": divider.end.y * CombatSim.UNITS_PER_PX,
+			"draw": func(canvas): _block(canvas, Rect2(divider), YARD_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.25)})
+	# Each handler stands behind a lectern, so is drawn first.
+	for door in layout.yard_doors():
+		var id: StringName = door.id
+		var lectern := layout.lectern_of(id)
+		out.append({"y": (lectern.position.y + 2) * CombatSim.UNITS_PER_PX,
+			"draw": func(canvas): _draw_handler(canvas, lectern, id)})
+		out.append({"y": lectern.end.y * CombatSim.UNITS_PER_PX,
+			"draw": func(canvas): _draw_lectern(canvas, lectern, id if id != &"dungeon" else &"gatekeeper")})
 	return out
 
 
@@ -410,30 +428,28 @@ func _centered(canvas: CanvasItem, center: Vector2, text: String, size: int, col
 		size, color)
 
 
-## The keep's wall across the back, corner towers, banners, and the Arena's
-## and Dungeon's doors with torches.
+## The keep's wall across the back: low where the yards lie behind it (so
+## they can be seen over it), tall stone to the west and east of them, corner
+## towers, and a gate for each yard.
 func _draw_keep(canvas: CanvasItem) -> void:
 	var wall := Rect2(layout.keep_wall)
-	_block(canvas, wall, KEEP_HEIGHT, style.keep_light, style.keep_stone, 1.5)
+	for seg in layout.keep_segments():
+		_block(canvas, Rect2(seg), KEEP_LOW_HEIGHT, style.keep_light, style.keep_stone, 1.5)
+	for mass in [layout.keep_west(), layout.keep_east()]:
+		_block(canvas, Rect2(mass), KEEP_HEIGHT, style.keep_light, style.keep_stone, 1.5)
 	var foot_y := at(Vector2(0, wall.end.y)).y
 	var left := at(Vector2(wall.position.x, wall.end.y)).x
 	var right := at(Vector2(wall.end.x, wall.end.y)).x
-	# Merlons along the top.
+	# Merlons along the top of the two masses.
 	var top := foot_y - KEEP_HEIGHT
-	var x0 := left + TOWER_WIDTH
-	while x0 + MERLON_WIDTH < right - TOWER_WIDTH:
-		var m := Rect2(x0, top - MERLON_HEIGHT, MERLON_WIDTH, MERLON_HEIGHT)
-		_stone_rect(canvas, m, style.keep_stone, int(x0 / 30.0))
-		x0 += MERLON_WIDTH * 2.0
-	for x in [-1100.0, -900.0, -700.0, -500.0, -280.0, 0.0, 280.0]:
-		if absf(x - layout.arena_door_x) > 80 and absf(x - layout.dungeon_door_x) > 80 and absf(x - layout.duel_pit_door_x) > 80 and absf(x - layout.online_door_x) > 80:
-			_draw_banner(canvas, Vector2(at(Vector2(x, wall.end.y)).x, top + 14))
-	_draw_banner(canvas, Vector2(at(Vector2(-150, wall.end.y)).x, top + 14))
-	_draw_banner(canvas, Vector2(at(Vector2(150, wall.end.y)).x, top + 14))
-	_draw_door(canvas, layout.arena_door_x, &"arena")
-	_draw_door(canvas, layout.duel_pit_door_x, &"duel_pit")
-	_draw_door(canvas, layout.dungeon_door_x, &"dungeon")
-	_draw_door(canvas, layout.online_door_x, &"online")
+	for mass in [layout.keep_west(), layout.keep_east()]:
+		var x0 := at(Vector2(mass.position.x, wall.end.y)).x + (TOWER_WIDTH if mass.position.x == layout.bounds.position.x else 8)
+		var x1 := at(Vector2(mass.end.x, wall.end.y)).x - (TOWER_WIDTH if mass.end.x == layout.bounds.end.x else 8)
+		while x0 + MERLON_WIDTH < x1:
+			_stone_rect(canvas, Rect2(x0, top - MERLON_HEIGHT, MERLON_WIDTH, MERLON_HEIGHT), style.keep_stone, int(x0 / 30.0))
+			x0 += MERLON_WIDTH * 2.0
+	for door in layout.yard_doors():
+		_draw_door(canvas, door.x, door.id)
 	for side in [left, right - TOWER_WIDTH]:
 		var tower := Rect2(side, foot_y - TOWER_HEIGHT, TOWER_WIDTH, TOWER_HEIGHT)
 		_stone_rect(canvas, tower, style.keep_dark, int(side))
@@ -473,94 +489,80 @@ const DOOR_LOOKS := {
 		"flame": Color("8fd3e8"), "icon": &"globe"},
 }
 const SIGN_SIZE := Vector2(176, 38)
+const YARD_WALL_HEIGHT := 128.0
+const YARD_LABELS := {&"online": "ONLINE STAGING", &"arena": "ARENA STAGING", &"duel_pit": "DUEL PIT STAGING",
+	&"dungeon": "STAGING AREA"}
 const SIGN_FONT := 24
 
 
-## A door in the keep's wall, each one built differently: the Arena's
-## colosseum arch with red banners and sand, the Duel Pit's iron gate with
-## chains and cold braziers, the Dungeon's dark arch with a raised portcullis
-## and green lights, Online's pale gate with a lantern and pennants. A big
-## sign board hangs on the wall face over each arch.
+## A gate in the keep's wall, each one built differently: the Arena's
+## sandstone arch with red banners, the Duel Pit's iron gate with chains and
+## cold braziers, the Dungeon's dark arch with a raised portcullis and green
+## lights, Online's pale gate with a lantern and pennants. It is open: the
+## character walks through to the yard behind. A big sign hangs over it.
 func _draw_door(canvas: CanvasItem, x: int, id: StringName) -> void:
 	var look: Dictionary = DOOR_LOOKS[id]
 	var foot := at(Vector2(x, layout.keep_wall.end.y))
-	var half := layout.door_width / 2.0 - 8.0
-	var arch := PackedVector2Array([foot + Vector2(-half, 0)])
+	var half := layout.door_width / 2.0
 	var spring := DOOR_HEIGHT - half
-	for k in 7:
-		var a := PI + PI * k / 6.0
-		arch.append(foot + Vector2(cos(a) * half, -spring + sin(a) * half))
-	arch.append(foot + Vector2(half, 0))
-	var lit := highlight == id
-	var frame := PackedVector2Array()
-	for p in arch:
-		frame.append(foot + (p - foot) * Vector2(1.16, 1.1))
-	_poly(canvas, frame, look.frame)
-	_poly(canvas, arch, style.void_color)
+	var thick := 22.0
+	var lit := highlight == id or (highlight == &"gatekeeper" and id == &"dungeon")
+	_gate_frame(canvas, foot, half, spring, thick, look.frame)
 	match id:
 		&"arena":
-			# Sunlit sand, the leaves swung open, a stone keystone, banners either side.
-			var sand := PackedVector2Array([foot + Vector2(-half, 0), foot + Vector2(half, 0),
-				foot + Vector2(half * 0.6, -26), foot + Vector2(-half * 0.6, -26)])
-			_poly(canvas, sand, style.grace_dark, 0.0)
-			canvas.draw_colored_polygon(arch, Color(style.grace, 0.12))
-			_open_leaves(canvas, foot, half, spring)
+			_open_leaves(canvas, foot, half, spring, style.wood)
 			for side in [-1.0, 1.0]:
-				_draw_banner(canvas, foot + Vector2(side * (half + 30), -DOOR_HEIGHT - 6))
+				_draw_banner(canvas, foot + Vector2(side * (half + thick + 18), -DOOR_HEIGHT - 6))
 		&"duel_pit":
-			# A shut iron gate, banded, with chains hanging at the sides.
-			var gate := Rect2(foot.x - half + 3.0, foot.y - DOOR_HEIGHT + 6.0, half * 2.0 - 6.0, DOOR_HEIGHT - 6.0)
-			_poly(canvas, _rect(gate), style.iron.darkened(0.25))
-			for k in 4:
-				var bx := gate.position.x + gate.size.x * (k + 0.5) / 4.0
-				canvas.draw_line(Vector2(bx, gate.position.y), Vector2(bx, gate.end.y), style.iron.lightened(0.1), 3.0)
-			for k in 3:
-				var by := gate.position.y + gate.size.y * (k + 0.7) / 3.5
-				canvas.draw_line(Vector2(gate.position.x, by), Vector2(gate.end.x, by), style.ink, 4.0)
-			canvas.draw_line(Vector2(foot.x, gate.position.y), Vector2(foot.x, gate.end.y), style.ink, 3.0)
+			_open_leaves(canvas, foot, half, spring, style.iron.darkened(0.2))
 			for side in [-1.0, 1.0]:
-				var top := foot + Vector2(side * (half + 22), -DOOR_HEIGHT * 0.9)
+				var top := foot + Vector2(side * (half - 6.0), -DOOR_HEIGHT * 0.92)
 				for k in 5:
 					canvas.draw_arc(top + Vector2(0, k * 9.0), 4.0, 0.0, TAU, 8, style.iron.lightened(0.2), 2.0)
 		&"dungeon":
-			for k in 4:
-				var y := foot.y - 4.0 - k * 9.0
-				var w := half * (0.9 - k * 0.16)
-				canvas.draw_line(Vector2(foot.x - w, y), Vector2(foot.x + w, y), style.keep_stone, 4.0)
+			# The portcullis raised into the arch.
 			var gate_bottom := foot.y - DOOR_HEIGHT * 0.62
 			TerrainArt.draw_portcullis(canvas, Rect2(foot.x - half + 4.0, foot.y - DOOR_HEIGHT + 4.0, half * 2.0 - 8.0,
 				gate_bottom + 6.0 - (foot.y - DOOR_HEIGHT + 4.0)), style.iron)
 		&"online":
-			# Open to a pale blue sky, a lantern hanging in the arch and a step of white stone.
-			canvas.draw_colored_polygon(arch, Color("5f8fcf"))
-			var horizon := PackedVector2Array([foot + Vector2(-half, 0), foot + Vector2(half, 0),
-				foot + Vector2(half, -30), foot + Vector2(-half, -30)])
-			canvas.draw_colored_polygon(horizon, Color("bcd0ea"))
-			canvas.draw_line(foot + Vector2(0, -DOOR_HEIGHT + 4), foot + Vector2(0, -DOOR_HEIGHT + 26), style.iron, 2.0)
-			var lamp := foot + Vector2(0, -DOOR_HEIGHT + 38)
+			canvas.draw_line(foot + Vector2(0, -DOOR_HEIGHT + 4), foot + Vector2(0, -DOOR_HEIGHT + 24), style.iron, 2.0)
+			var lamp := foot + Vector2(0, -DOOR_HEIGHT + 36)
 			_poly(canvas, PackedVector2Array([lamp + Vector2(-8, -10), lamp + Vector2(8, -10), lamp + Vector2(6, 10),
 				lamp + Vector2(-6, 10)]), style.iron, 1.0)
 			canvas.draw_circle(lamp, 5.0, look.flame)
 			for side in [-1.0, 1.0]:
-				_draw_pennant(canvas, foot + Vector2(side * (half + 26), -DOOR_HEIGHT - 6), look.board)
+				_draw_pennant(canvas, foot + Vector2(side * (half + thick + 14), -DOOR_HEIGHT - 6), look.board)
 	if lit:
-		var glow := frame.duplicate()
-		glow.append(frame[0])
-		canvas.draw_polyline(glow, style.grace, 3.0)
-	_draw_door_sign(canvas, foot + Vector2(0, -DOOR_HEIGHT * 1.1 - SIGN_SIZE.y / 2.0 - 6.0), look, lit)
-	# Lights either side (the Arena has banners, Online pennants, the Duel Pit braziers).
+		canvas.draw_arc(foot + Vector2(0, -spring), half + thick, PI, TAU, 24, style.grace, 3.0)
+	_draw_door_sign(canvas, foot + Vector2(0, -DOOR_HEIGHT - thick - SIGN_SIZE.y / 2.0 - 8.0), look, lit)
 	if id == &"dungeon" or id == &"duel_pit":
 		for side in [-1.0, 1.0]:
-			_draw_torch(canvas, foot + Vector2(side * (half + 26), -DOOR_HEIGHT * 0.55), int(side * 7 + x), look.flame)
+			_draw_torch(canvas, foot + Vector2(side * (half + thick + 18), -DOOR_HEIGHT * 0.45), int(side * 7 + x), look.flame)
+
+
+## The gate's frame: two pillars and an arch over them, thick `t`, with the
+## opening left empty.
+func _gate_frame(canvas: CanvasItem, foot: Vector2, half: float, spring: float, t: float, color: Color) -> void:
+	var inner := PackedVector2Array()
+	var outer := PackedVector2Array()
+	for k in 9:
+		var a := PI + PI * k / 8.0
+		inner.append(foot + Vector2(cos(a) * half, -spring + sin(a) * half))
+		outer.append(foot + Vector2(cos(a) * (half + t), -spring + sin(a) * (half + t)))
+	for side in [-1.0, 1.0]:
+		_poly(canvas, PackedVector2Array([foot + Vector2(side * half, 0), foot + Vector2(side * (half + t), 0),
+			foot + Vector2(side * (half + t), -spring), foot + Vector2(side * half, -spring)]), color)
+	for k in 8:
+		_poly(canvas, PackedVector2Array([inner[k], outer[k], outer[k + 1], inner[k + 1]]), color.lightened(0.06 * (k % 2)), 1.0)
 
 
 ## The two leaves of a double door swung open against the wall.
-func _open_leaves(canvas: CanvasItem, foot: Vector2, half: float, spring: float) -> void:
+func _open_leaves(canvas: CanvasItem, foot: Vector2, half: float, spring: float, color: Color) -> void:
 	for side in [-1.0, 1.0]:
 		var hinge := foot + Vector2(side * half, 0)
-		var leaf := PackedVector2Array([hinge, hinge + Vector2(side * 18, 4), hinge + Vector2(side * 18, -spring + 4),
+		var leaf := PackedVector2Array([hinge, hinge + Vector2(side * 14, 4), hinge + Vector2(side * 14, -spring + 4),
 			hinge + Vector2(0, -spring)])
-		_textured(canvas, leaf, "prop_wood_face", style.wood)
+		_textured(canvas, leaf, "prop_wood_face", color)
 
 
 func _draw_pennant(canvas: CanvasItem, top: Vector2, color: Color) -> void:
@@ -1011,24 +1013,48 @@ func _draw_trainer_rack(canvas: CanvasItem) -> void:
 
 # --- The gate hall ---
 
-## The castle's wall between the courtyard and the gate hall: plain stone.
-func _draw_castle_wall(canvas: CanvasItem) -> void:
-	_block(canvas, Rect2(layout.castle_wall), CASTLE_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.5)
-
-
-## The low wall along the hall's south side.
-func _draw_hall_south(canvas: CanvasItem) -> void:
-	_block(canvas, Rect2(layout.hall_south()), HALL_SOUTH_HEIGHT, style.keep_light, style.keep_stone, 1.0)
-
-
-## The hall's north wall: tall dressed stone with the great gate in it, a
-## torch either side, shut on the dark stairs down to the dungeon.
-func _draw_hall_north(canvas: CanvasItem) -> void:
+## The tall wall along the back of the four yards: dressed stone with a
+## feature behind each yard's handler: the Dungeon's great gate, the Arena's
+## crossed swords on a shield, the Duel Pit's weapon rack, Online's globe.
+func _draw_yards_back(canvas: CanvasItem) -> void:
 	var wall := Rect2(layout.hall_north())
 	_block(canvas, wall, HALL_WALL_HEIGHT, style.keep_light, style.keep_stone, 1.75)
 	var foot_y := at(Vector2(0, wall.end.y)).y
-	var left := at(Vector2(wall.position.x, wall.end.y)).x
-	var right := at(Vector2(wall.end.x, wall.end.y)).x
+	for door in layout.yard_doors():
+		var foot := at(Vector2(door.x, wall.end.y))
+		match door.id:
+			&"dungeon":
+				_draw_great_gate(canvas, wall)
+			&"arena":
+				_wall_emblem(canvas, foot, &"swords", DOOR_LOOKS[&"arena"])
+			&"duel_pit":
+				_wall_emblem(canvas, foot, &"fists", DOOR_LOOKS[&"duel_pit"])
+				# A rack of spears and shields either side.
+				for side in [-1.0, 1.0]:
+					for k in 3:
+						var base := foot + Vector2(side * (96.0 + k * 14.0), -10.0)
+						canvas.draw_line(base, base + Vector2(0, -78.0 + k * 6.0), style.wood_light, 3.0)
+						canvas.draw_line(base + Vector2(0, -78.0 + k * 6.0), base + Vector2(0, -92.0 + k * 6.0), style.iron.lightened(0.2), 3.0)
+			&"online":
+				_wall_emblem(canvas, foot, &"globe", DOOR_LOOKS[&"online"])
+		var yard := layout.yard_rect(door.x)
+		for x in [yard.position.x + 22.0, yard.end.x - 22.0]:
+			_draw_banner(canvas, Vector2(at(Vector2(x, wall.end.y)).x, foot_y - HALL_WALL_HEIGHT + 14))
+
+
+## A round shield on the back wall with a big icon of the yard's kind.
+func _wall_emblem(canvas: CanvasItem, foot: Vector2, kind: StringName, look: Dictionary) -> void:
+	var c := foot + Vector2(0, -HALL_WALL_HEIGHT * 0.5)
+	canvas.draw_circle(c, 40.0, look.board)
+	canvas.draw_arc(c, 40.0, 0.0, TAU, 28, look.trim, 3.0)
+	canvas.draw_set_transform(c, 0.0, Vector2(2.6, 2.6))
+	_draw_door_icon(canvas, Vector2.ZERO, kind, look.trim)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The Dungeon yard's great gate: tall dressed stone with a torch either
+## side, shut on the dark stairs down to the dungeon.
+func _draw_great_gate(canvas: CanvasItem, wall: Rect2) -> void:
 	var foot := at(Vector2(layout.great_gate_x, wall.end.y))
 	var half := layout.great_gate_width / 2.0 - 10.0
 	var spring := GREAT_GATE_HEIGHT - half
@@ -1060,13 +1086,11 @@ func _draw_hall_north(canvas: CanvasItem) -> void:
 		style.grace if highlight == &"gatekeeper" else style.bone)
 	for side in [-1.0, 1.0]:
 		_draw_torch(canvas, foot + Vector2(side * (half + 34), -GREAT_GATE_HEIGHT * 0.55), int(side * 5) + 3)
-	for x in [layout.hall.position.x + 40.0, layout.hall.end.x - 40.0]:
-		_draw_banner(canvas, Vector2(at(Vector2(x, wall.end.y)).x, foot_y - HALL_WALL_HEIGHT + 14))
 
 
 ## The Gatekeeper's lectern: wood, with a ledger open on it.
-func _draw_lectern(canvas: CanvasItem) -> void:
-	var r := Rect2(layout.gatekeeper)
+func _draw_lectern(canvas: CanvasItem, lectern: Rect2i, spot: StringName) -> void:
+	var r := Rect2(lectern)
 	_block(canvas, r, LECTERN_HEIGHT, style.wood_light, style.wood, 0.0, true)
 	var top_y := at(Vector2(r.get_center().x, r.end.y)).y - LECTERN_HEIGHT
 	var page := Vector2(at(r.get_center()).x, top_y - 4.0)
@@ -1074,7 +1098,7 @@ func _draw_lectern(canvas: CanvasItem) -> void:
 		page + Vector2(-20, 14)]), style.bone, 1.2)
 	_poly(canvas, PackedVector2Array([page + Vector2(1, -4), page + Vector2(20, 4), page + Vector2(20, 14),
 		page + Vector2(1, 6)]), style.bone.darkened(0.08), 1.2)
-	if highlight == &"gatekeeper":
+	if highlight == spot:
 		var front_left := at(Vector2(r.position.x, r.end.y))
 		var front_right := at(r.end)
 		var back_left := at(r.position) - Vector2(0, LECTERN_HEIGHT)
@@ -1083,10 +1107,57 @@ func _draw_lectern(canvas: CanvasItem) -> void:
 			back_right, front_right - Vector2(0, LECTERN_HEIGHT), front_right]), style.grace, 2.5)
 
 
+## The handler behind a yard's lectern: the Gatekeeper, the Arena Master, the
+## Pit Marshal or the Herald.
+func _draw_handler(canvas: CanvasItem, lectern: Rect2i, id: StringName) -> void:
+	var r := Rect2(lectern)
+	if id == &"dungeon":
+		_draw_gatekeeper(canvas, r)
+		return
+	var look: Dictionary = DOOR_LOOKS[id]
+	var lit := highlight == id
+	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0,
+		Vector2(GATEKEEPER_SCALE, GATEKEEPER_SCALE))
+	var feet := Vector2.ZERO
+	var cloak: Color = look.board
+	_poly(canvas, PackedVector2Array([feet + Vector2(-24, 0), feet + Vector2(-15, -60), feet + Vector2(15, -60),
+		feet + Vector2(24, 0)]), cloak)
+	canvas.draw_line(feet + Vector2(-15, -30), feet + Vector2(15, -30), look.trim, 3.0)
+	var head := feet + Vector2(0, -74)
+	canvas.draw_circle(head, 12.0, style.bone.darkened(0.12))
+	canvas.draw_arc(head, 12.0, 0.0, TAU, 20, style.ink, OUTLINE)
+	canvas.draw_circle(head + Vector2(-4, 1), 1.6, style.ink)
+	canvas.draw_circle(head + Vector2(4, 1), 1.6, style.ink)
+	match id:
+		&"arena":
+			# The Arena Master: a laurel crown, a sword held up.
+			canvas.draw_arc(head + Vector2(0, -2), 13.0, PI, TAU, 16, Color("6f9a4a"), 4.0)
+			canvas.draw_line(feet + Vector2(16, -44), feet + Vector2(30, -92), style.iron.lightened(0.3), 4.0)
+			canvas.draw_line(feet + Vector2(22, -50), feet + Vector2(38, -50), look.trim, 3.0)
+		&"duel_pit":
+			# The Pit Marshal: a steel cap and a whistle on a cord, a raised fist.
+			_poly(canvas, PackedVector2Array([head + Vector2(-13, -2), head + Vector2(-9, -15), head + Vector2(9, -15),
+				head + Vector2(13, -2)]), style.iron.lightened(0.15))
+			canvas.draw_line(head + Vector2(0, 12), feet + Vector2(0, -52), look.trim, 1.5)
+			canvas.draw_circle(feet + Vector2(0, -50), 3.0, look.trim)
+			canvas.draw_circle(feet + Vector2(24, -70), 7.0, style.bone.darkened(0.12))
+			canvas.draw_line(feet + Vector2(15, -52), feet + Vector2(24, -66), cloak.lightened(0.1), 5.0)
+		&"online":
+			# The Herald: a feathered cap and a long horn.
+			_poly(canvas, PackedVector2Array([head + Vector2(-12, -4), head + Vector2(-6, -14), head + Vector2(8, -14),
+				head + Vector2(12, -4)]), cloak.lightened(0.2))
+			canvas.draw_line(head + Vector2(6, -12), head + Vector2(16, -26), style.bone, 2.0)
+			canvas.draw_line(feet + Vector2(14, -48), feet + Vector2(40, -62), style.grace, 4.0)
+			_poly(canvas, PackedVector2Array([feet + Vector2(38, -66), feet + Vector2(48, -74), feet + Vector2(46, -54)]),
+				style.grace, 1.0)
+	if lit:
+		canvas.draw_arc(head, 18.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 ## The Gatekeeper: a warden in a dark cloak and a round iron helm, a ring of
 ## keys at his belt and a lit lantern held up.
-func _draw_gatekeeper(canvas: CanvasItem) -> void:
-	var r := Rect2(layout.gatekeeper)
+func _draw_gatekeeper(canvas: CanvasItem, r: Rect2) -> void:
 	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0,
 		Vector2(GATEKEEPER_SCALE, GATEKEEPER_SCALE))
 	var feet := Vector2.ZERO

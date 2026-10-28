@@ -11,7 +11,7 @@ extends SceneTree
 ## blacksmith: the character at the Celestial Blacksmith's counter; blacksmith_menu: his
 ## menu open; trainer: the character at the Trainer's rack; trainer_menu: his
 ## page (levelup: the level page after Level up; reset: Reset points).
-## doors: the keep's doors (x=<px> to stand at another x);
+## doors: the keep's doors (x=<px> y=<px> to stand elsewhere, e.g. y=-700 in a yard);
 ## versus: a Versus match (preset 1 against the AI);
 ## touch=1 shows the touch controls.
 
@@ -98,7 +98,7 @@ func _process(_delta: float) -> bool:
 		# Step aside so the chest shows.
 		_scene.sim.fighters[0].pos = Vector2i(20, 620) * CombatSim.UNITS_PER_PX
 	if _mode == "doors" and _frames == 3:
-		_scene.sim.fighters[0].pos = Vector2i(int(_args.get("x", "-190")), -380) * CombatSim.UNITS_PER_PX
+		_scene.sim.fighters[0].pos = Vector2i(int(_args.get("x", "-190")), int(_args.get("y", "-380"))) * CombatSim.UNITS_PER_PX
 	if _mode == "armory" and _frames == 3:
 		_scene.sim.fighters[0].pos = Vector2i(-440, 600) * CombatSim.UNITS_PER_PX
 	if _mode == "armory_menu" and _frames == 5:

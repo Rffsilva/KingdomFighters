@@ -54,7 +54,7 @@ class Client:
 func _initialize() -> void:
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	# Starts close enough to the east wall that player 1 walks into it, as before the castle grew.
-	var spawn: Vector2i = Vector2i(LAYOUT.castle_wall.position.x - 600, LAYOUT.spawn.y) * CombatSim.UNITS_PER_PX
+	var spawn: Vector2i = Vector2i(LAYOUT.east_wall().position.x - 600, LAYOUT.spawn.y) * CombatSim.UNITS_PER_PX
 	var gateway := Gateway.new(rules, spawn, null, LAYOUT.hall)
 	var room := gateway._open_room()
 	var sheets := {}
@@ -122,7 +122,7 @@ func _initialize() -> void:
 	# A door: allowed on a spot, ignored anywhere else.
 	var door := Rect2i()
 	for spot in LAYOUT.spots():
-		if spot.id == &"dungeon":
+		if spot.id == &"gatekeeper":
 			door = spot.area
 	var f2 := room.courtyard.fighter_of(2)
 	var nowhere := Vector2i(-1, -1)
@@ -137,7 +137,7 @@ func _initialize() -> void:
 	room.transport.deliver("2", "ctl", "T|nowhere")
 	_check(f2.pos == door.get_center() * CombatSim.UNITS_PER_PX, "so is a spot that doesn't exist")
 	room.transport.deliver("2", "ctl", "T|hall")
-	_check(f2.pos == LAYOUT.hall_arrival * CombatSim.UNITS_PER_PX and room.link.remotes[2].pos == f2.pos, "from the Dungeon door the player is put in the hall")
+	_check(f2.pos == LAYOUT.hall_arrival * CombatSim.UNITS_PER_PX and room.link.remotes[2].pos == f2.pos, "from a spot the player is put in the hall")
 	corrected = room.courtyard.corrections
 	room.link.remotes[2].next_frame = 0
 	room.link.remotes[2].applied = 9

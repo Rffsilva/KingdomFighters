@@ -40,7 +40,8 @@ const ONLINE_SCENE := "res://scenes/online.tscn"
 ## number: fights, duels and the pen keep the sim's speed.
 const WALK_SPEED_INCREASE_PERCENT := 50
 const CHARACTERS := "res://scenes/characters.tscn"
-const HALL_PLACE := "Gate hall"
+const YARD_PLACES := {&"online": "Online yard", &"arena": "Arena yard", &"duel_pit": "Duel Pit yard",
+	&"dungeon": "Gate hall"}
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
 const TOUR: KingdomTour = preload("res://data/tutorial/kingdom_tour.tres")
 ## How much of the way the camera goes to the character each tick.
@@ -240,6 +241,10 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.hall_arrival
 		&"door":
 			return LAYOUT.spawn_door
+		&"arena":
+			return LAYOUT.spawn_arena
+		&"duel_pit":
+			return LAYOUT.spawn_duel_pit
 	return LAYOUT.spawn
 
 
@@ -295,7 +300,8 @@ func _physics_process(_delta: float) -> void:
 	if in_pen and not was_in_pen:
 		_say("Your fight kit is ready inside the pen.")
 	view.show_hud = in_pen
-	place = HALL_PLACE if LAYOUT.in_hall(feet()) else home_place
+	var yard := LAYOUT.yard_at(feet())
+	place = YARD_PLACES[yard] if yard != &"" else home_place
 	spot = {} if in_pen else spot_at(feet())
 	painter.highlight = spot.get("id", &"")
 	var use: bool = state.normal.pressed or Input.is_action_just_pressed("ui_accept")
@@ -375,6 +381,7 @@ func use_spot(id: StringName) -> void:
 				_say(why)
 			else:
 				get_tree().paused = false
+				arrive_at = &"arena"
 				get_tree().change_scene_to_file(ARENA)
 		&"duel_pit":
 			var why := arena_blocked()
@@ -382,14 +389,11 @@ func use_spot(id: StringName) -> void:
 				_say(why)
 			else:
 				get_tree().paused = false
+				arrive_at = &"duel_pit"
 				get_tree().change_scene_to_file(DUEL_PIT)
 		&"online":
 			get_tree().paused = false
 			get_tree().change_scene_to_file(ONLINE_SCENE)
-		&"dungeon":
-			teleport(LAYOUT.hall_arrival, &"hall")
-		&"hall_stairs":
-			teleport(LAYOUT.spawn_door, &"door")
 		&"gatekeeper":
 			_open_gate()
 		&"duel0", &"duel1":
@@ -487,13 +491,10 @@ func _on_tour_card() -> void:
 		_say(TOUR.stops[tour_index].instruction)
 
 
-## The spot (or the pen) the tour sends the player to now: the stop's `via`
-## door first when the stop is in the gate hall and the player is not.
+## The spot (or the pen) the tour sends the player to now.
 func tour_target() -> Rect2i:
 	var stop: TourStop = TOUR.stops[tour_index]
 	var id := stop.spot
-	if stop.via != &"" and not LAYOUT.in_hall(feet()):
-		id = stop.via
 	if id == &"pen":
 		return LAYOUT.pen
 	for s in LAYOUT.spots():
@@ -665,7 +666,7 @@ func _draw_overlay() -> void:
 			STYLE.grace)
 		_overlay.draw_string(_font, Vector2(24, 64), "Level %d   %s" % [character.level, place],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
-		if place == HALL_PLACE:
+		if place == YARD_PLACES[&"dungeon"]:
 			_overlay.draw_string(_font, Vector2(24, 88), staging_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
 				STYLE.grace_pale)
 		# Above the XP bar's line.
@@ -716,15 +717,11 @@ func staging_text() -> String:
 func _spot_text(id: StringName) -> String:
 	match id:
 		&"arena":
-			return "Enter the Arena"
+			return "Speak to the Arena Master"
 		&"duel_pit":
-			return "Enter the Duel Pit"
+			return "Speak to the Pit Marshal"
 		&"online":
-			return "Go online"
-		&"dungeon":
-			return "Go down to the gate hall"
-		&"hall_stairs":
-			return "Climb back up to the courtyard"
+			return "Speak to the Herald"
 		&"gatekeeper":
 			return "Speak to the Gatekeeper"
 		&"armory":
