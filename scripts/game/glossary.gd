@@ -233,7 +233,7 @@ Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 [b]Input buffer[/b]: press an action up to %d frames before you're allowed (the dodge up to %d) and it comes out on the first frame it can.
 [b]Link[/b]: a new attack that starts after the last one ended and still hits while the target is in hitstun. It needs enough advantage: the Fists' last Combo hit (%s) links into a first hit (%d startup) at point blank.
 [b]Cancel[/b]: cutting an action short to start another. An attack that whiffs can't be canceled, except into the Ultimate. The cancels:
-    • on hit (never on a whiff), a Combo or a Unique cancels into a Skill or a dash
+    • on hit (never on a whiff), a Combo or a Unique cancels into a Skill or a dash, and a Combo cancels into the Unique of weapons that allow it
     • a dash's recovery cancels into an attack (a [b]dash cancel[/b]), and a block or parry that stopped a hit cancels into a dash
     • a Super pressed during another action's startup replaces it, and its cost is given back
     • anything cancels into the Ultimate, even a whiff

@@ -26,3 +26,4 @@ scaling_type = 3
 projectile = ExtResource("2_projectile")
 rehit_interval = 3
 cone_percent = -1
+combo_cancel = true

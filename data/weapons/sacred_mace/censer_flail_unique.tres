@@ -26,3 +26,4 @@ area_radius = 84
 rehit_interval = 0
 cone_percent = -1
 next_action = ExtResource("8_next")
+combo_cancel = true
