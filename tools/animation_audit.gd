@@ -3,7 +3,8 @@ extends SceneTree
 ## For each attack it prints the hitbox's far end (px from the fighter's center) and the
 ## weapon head's forward reach and height (px above the feet) in the first and last active frame,
 ## and flags a weapon that is drawn short of or beyond its hitbox, or raised high in the strike.
-##   godot --headless --path . --script res://tools/animation_audit.gd -- [weapon=<id>] [all=1] [csv=1]
+##   godot --headless --path . --script res://tools/animation_audit.gd -- [weapon=<id>] [all=1] [facings=1]
+##   ... -- skills=1 [weapon=<id>] [projectiles=1] [all=1]   (the melee Skills instead of the weapon attacks)
 ## Needs no display. See tests/test_animation_hitbox.gd for the rules the data must keep.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -14,6 +15,10 @@ const Y_SCALE := 0.8
 ## The weapon head must come within these percents of the hitbox's far end in the active frames.
 const SHORT_PERCENT := 75
 const LONG_PERCENT := 135
+## Px the weapon head may stray from the box (or cone) sideways.
+const SIDE_SLACK := 30
+## Px a hand may be past a projectile's spawn point.
+const SPAWN_SLACK := 40
 
 var painter := CharacterPainter.new(RIG)
 
@@ -23,6 +28,10 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	if args.has("skills"):
+		_print_skills(args)
+		quit()
+		return
 	var dir := DirAccess.open("res://data/weapons")
 	var ids: Array = []
 	for d in dir.get_directories():
@@ -34,67 +43,121 @@ func _initialize() -> void:
 		var path := "res://data/weapons/%s/%s.tres" % [id, id]
 		if not ResourceLoader.exists(path):
 			continue
-		for row in audit_weapon(load(path)):
+		var facings: Array = range(8) if args.has("facings") else [0]
+		for row in audit_weapon(load(path), painter, facings):
 			if args.has("all") or not row.flags.is_empty():
-				print("%-20s %-28s SF%2d AF%2d  hitbox %3d  tip fwd %4d -> %4d (best %4d)  z %3d -> %3d  %s" % [
-					id, row.action, row.startup, row.active, row.length,
-					row.first_fwd, row.last_fwd, row.best_fwd, row.first_z, row.last_z, " ".join(row.flags)])
+				print("%-20s %-28s %-2s SF%2d AF%2d  hitbox %3d  tip fwd %4d -> %4d (best %4d) side %3d  z %3d -> %3d  %s" % [
+					id, row.action, Facing.NAMES[row.facing], row.startup, row.active, row.length,
+					row.first_fwd, row.last_fwd, row.best_fwd, row.side, row.first_z, row.last_z, " ".join(row.flags)])
 	quit()
 
 
-## One row per melee attack of `w` (the Combo's three hits and the Unique).
-static func audit_weapon(w: WeaponData, painter_in: CharacterPainter = null) -> Array:
+func _print_skills(args: Dictionary) -> void:
+	var id: String = args.get("weapon", "fists")
+	var weapon: WeaponData = load("res://data/weapons/%s/%s.tres" % [id, id])
+	for row in skill_rows(weapon, painter, args.has("projectiles")):
+		if args.has("all") or not row.flags.is_empty():
+			print("%-34s %-14s SF%2d AF%2d  hitbox %3d  reached %4d -> %4d  %s" % [
+				row.action, row.motion, row.startup, row.active, row.length,
+				row.first_fwd, row.best_fwd, " ".join(row.flags)])
+
+
+## Every melee Skill (Specials, Supers and Ultimates) facing east, with `weapon` in hand; with
+## `projectiles` the ones that fire a projectile too, against its spawn point.
+static func skill_rows(weapon: WeaponData, painter: CharacterPainter, projectiles := false) -> Array:
+	var rows: Array = []
+	for folder in ["specials", "supers"]:
+		var d := DirAccess.open("res://data/" + folder)
+		var files := Array(d.get_files())
+		files.sort()
+		for fn: String in files:
+			if not fn.ends_with(".tres"):
+				continue
+			var a = load("res://data/%s/%s" % [folder, fn])
+			if a is ActionData and a.kind == ActionData.Kind.ATTACK and a.area_radius <= 0 \
+					and RIG.attack_motions.get(a.id, "") != "dash":
+				if a.projectile == null and a.has_melee_hitbox():
+					rows.append(audit_skill(a, 0, painter, weapon))
+				elif projectiles and a.projectile != null and not a.has_melee_hitbox():
+					rows.append(audit_skill(a, 0, painter, weapon, a.projectile.spawn_distance))
+	return rows
+
+
+## One row per melee attack of `w` (the Combo's three hits and the Unique) and per facing in
+## `facings` (default: east only). `fwd` and `side` are measured along and across the sim's facing,
+## so a diagonal facing is checked the way the hitbox is cast.
+static func audit_weapon(w: WeaponData, painter_in: CharacterPainter = null, facings: Array = [0]) -> Array:
 	var painter := painter_in if painter_in else CharacterPainter.new(RIG)
 	var rows: Array = []
 	if w.is_shield or w.family_id() in RIG.books or w.family_id() in RIG.off_hand_held \
 			or RIG.dangling.has(w.family_id()):
 		return rows
-	for a: ActionData in [w.light_attack, w.medium_attack, w.heavy_attack, w.unique]:
-		if a == null or not a.has_melee_hitbox() or a.area_radius > 0 or a.projectile != null:
-			continue
-		var stats: FighterStats = PLAYER.duplicate()
-		stats.weapon = w
-		stats.off_hand = null
-		var sim := CombatSim.new(CONFIG, 1)
-		sim.add_fighter(stats, Vector2i.ZERO, 0)
-		var f: FighterState = sim.fighters[0]
-		for t in 30:
-			sim.step([SimInput.new()] as Array[SimInput])
-			painter.simulate(f, FEET, Y_SCALE, 0, sim.tick)
-		sim._enter_action(f, a)
-		var row := {"action": a.id, "startup": a.startup, "active": a.active,
-			"length": f.stats.radius() + f.stats.scaled(a.reach), "flags": []}
-		var first := Vector2.ZERO
-		var last := Vector2.ZERO
-		var best := -9999.0
-		for t in a.startup + a.active:
-			var tip := tip_of(painter, f, sim.tick + t + 1, w)
-			if t == a.startup:
-				first = tip
-			last = tip
-			if t >= a.startup:
-				best = maxf(best, tip.x)
-			sim.step([SimInput.new()] as Array[SimInput])
-		row.first_fwd = int(first.x)
-		row.last_fwd = int(last.x)
-		row.first_z = int(first.y)
-		row.last_z = int(last.y)
-		row.best_fwd = int(best)
-		if best < row.length * SHORT_PERCENT / 100.0:
-			row.flags.append("SHORT")
-		elif best > row.length * LONG_PERCENT / 100.0:
-			row.flags.append("LONG")
-		# The weapon is where the hit is the moment the hit can land, not swung there later.
-		if first.x < row.length * SHORT_PERCENT / 100.0 and not row.flags.has("SHORT"):
-			row.flags.append("LATE")
-		rows.append(row)
+	for facing: int in facings:
+		for a: ActionData in [w.light_attack, w.medium_attack, w.heavy_attack, w.unique]:
+			if a == null or not a.has_melee_hitbox() or a.area_radius > 0 or a.projectile != null:
+				continue
+			rows.append(audit_action(w, a, facing, painter))
 	return rows
 
 
-## The weapon head (forward px from the fighter's center, height px above the feet) in the
-## pose the painter draws at `tick`.
-static func tip_of(painter: CharacterPainter, f: FighterState, tick: int, w: WeaponData) -> Vector2:
+static func audit_action(w: WeaponData, a: ActionData, facing: int, painter: CharacterPainter) -> Dictionary:
+	var stats: FighterStats = PLAYER.duplicate()
+	stats.weapon = w
+	stats.off_hand = null
+	var sim := CombatSim.new(CONFIG, 1)
+	sim.add_fighter(stats, Vector2i.ZERO, facing)
+	var f: FighterState = sim.fighters[0]
+	for t in 30:
+		sim.step([SimInput.new()] as Array[SimInput])
+		painter.simulate(f, FEET, Y_SCALE, 0, sim.tick)
+	sim._enter_action(f, a)
+	var length := f.stats.radius() + f.stats.scaled(a.reach)
+	var half := f.stats.scaled(a.half_width)
+	var cone := sim.cone_percent_of(a)
+	var row := {"action": a.id, "facing": facing, "startup": a.startup, "active": a.active,
+		"length": length, "flags": []}
+	var first := Vector3.ZERO
+	var last := Vector3.ZERO
+	var best := -9999.0
+	var worst_side := 0.0 # the weapon head's distance off the facing line when the hit lands
+	for t in a.startup + a.active:
+		var tip := tip_of(painter, f, sim.tick + t + 1, w)
+		if t == a.startup:
+			first = tip
+		last = tip
+		if t >= a.startup:
+			best = maxf(best, tip.x)
+		# The hit lands on the first active frame, so that is where the weapon must be in the box.
+		if t == a.startup:
+			worst_side = absf(tip.y)
+		sim.step([SimInput.new()] as Array[SimInput])
+	row.first_fwd = int(first.x)
+	row.last_fwd = int(last.x)
+	row.first_z = int(first.z)
+	row.last_z = int(last.z)
+	row.best_fwd = int(best)
+	row.side = int(worst_side)
+	if best < length * SHORT_PERCENT / 100.0:
+		row.flags.append("SHORT")
+	elif best > length * LONG_PERCENT / 100.0:
+		row.flags.append("LONG")
+	# The weapon is where the hit is the moment the hit can land, not swung there later.
+	if first.x < length * SHORT_PERCENT / 100.0 and not row.flags.has("SHORT"):
+		row.flags.append("LATE")
+	# A weapon drawn well off to the side of the box (and its cone) at its far end.
+	var allowed := maxf(half, best * cone / 100.0) + SIDE_SLACK
+	if worst_side > allowed:
+		row.flags.append("SIDE")
+	return row
+
+
+## The weapon head in the pose the painter draws at `tick`: x forward and y to the right of the
+## fighter's facing (px from its center, on the floor), z above the feet.
+static func tip_of(painter: CharacterPainter, f: FighterState, tick: int, w: WeaponData) -> Vector3:
 	var posed: Dictionary = painter._posed(f, FEET, Y_SCALE, 0, tick)
+	var facing: int = posed.facing
+	painter._dir = painter.DIRECTIONS[facing][0]
+	painter._mirror = -1.0 if painter.DIRECTIONS[facing][1] else 1.0
 	for arm: Dictionary in posed.arms:
 		if painter._held_in(f, arm.side) != w:
 			continue
@@ -108,6 +171,69 @@ static func tip_of(painter: CharacterPainter, f: FighterState, tick: int, w: Wea
 			aim = (aim + arm.forward_3d * RIG.two_hand_level * float(motion.get("wrist", 1.0))).normalized()
 		var tip: Vector3 = arm.shoulder_3d + arm.reach_3d * (RIG.two_hand_main_reach if gripped else 1.0) * 0.85 \
 			+ aim * length
-		# The fighter's step into the strike moves the whole drawing.
-		return Vector2(tip.x + (posed.feet.x - FEET.x), tip.z)
-	return Vector2.ZERO
+		# The fighter's step into the strike moves the whole drawing (screen offset, undone on the floor).
+		var step: Vector2 = posed.feet - FEET
+		var ground := Vector2(tip.x, tip.y) + Vector2(step.x, step.y / Y_SCALE)
+		var fwd: Vector3 = arm.forward_3d
+		var forward := Vector2(fwd.x, fwd.y)
+		var right := Vector2(-forward.y, forward.x)
+		return Vector3(ground.dot(forward), ground.dot(right), tip.z)
+	return Vector3.ZERO
+
+
+## The farthest point the fighter's hands and kicking foot reach (px forward of the center,
+## along the facing) during the active frames of the melee Skill `a`, bare handed or with the
+## weapon the Skill asks for in hand. Compared with the hitbox like a weapon attack.
+static func audit_skill(a: ActionData, facing: int, painter: CharacterPainter, weapon: WeaponData,
+		spawn := -1) -> Dictionary:
+	var stats: FighterStats = PLAYER.duplicate()
+	stats.weapon = weapon
+	stats.off_hand = null
+	var sim := CombatSim.new(CONFIG, 1)
+	sim.add_fighter(stats, Vector2i.ZERO, facing)
+	var f: FighterState = sim.fighters[0]
+	for t in 30:
+		sim.step([SimInput.new()] as Array[SimInput])
+		painter.simulate(f, FEET, Y_SCALE, 0, sim.tick)
+	sim._enter_action(f, a)
+	var length := f.stats.radius() + f.stats.scaled(a.reach)
+	if spawn >= 0:
+		length = spawn
+	var row := {"action": a.id, "facing": facing, "startup": a.startup, "active": a.active,
+		"length": length, "flags": [], "motion": RIG.attack_motions.get(a.id, RIG.default_motion)}
+	var first := -9999.0
+	var best := -9999.0
+	for t in a.startup + a.active:
+		var tick: int = sim.tick + t + 1
+		var posed: Dictionary = painter._posed(f, FEET, Y_SCALE, 0, tick)
+		var reached := -9999.0
+		for arm: Dictionary in posed.arms:
+			var fwd: Vector3 = arm.forward_3d
+			var hand: Vector3 = arm.shoulder_3d + arm.reach_3d
+			reached = maxf(reached, Vector2(hand.x, hand.y).dot(Vector2(fwd.x, fwd.y)))
+		if not painter._motion_of(f).get("unarmed", false):
+			reached = maxf(reached, tip_of(painter, f, tick, weapon).x)
+		var lean: float = painter._motion_of(f).get("lean", 0.0)
+		reached = maxf(reached, lean * 0.5)
+		var kick: Dictionary = painter._kick_leg(f, posed.facing, FEET, Y_SCALE)
+		if not kick.is_empty():
+			var flat: Vector2 = kick.foot - kick.hip
+			reached = maxf(reached, flat.length())
+		var step: Vector2 = posed.feet - FEET
+		var fv := Vector2(Facing.VECTORS[posed.facing]) / Facing.SCALE
+		reached += Vector2(step.x, step.y / Y_SCALE).dot(fv)
+		if t == a.startup:
+			first = reached
+		if t >= a.startup:
+			best = maxf(best, reached)
+		sim.step([SimInput.new()] as Array[SimInput])
+	row.first_fwd = int(first)
+	row.best_fwd = int(best)
+	# A Skill's hitbox does not depend on the weapon in hand, so only a limb that stops short of it
+	# is a mismatch; a longer weapon simply reaches past it. A projectile's spawn point is a spot,
+	# so there the hand must be near it either way.
+	if best < length * SHORT_PERCENT / 100.0:
+		row.flags.append("SHORT")
+	elif spawn >= 0 and best > length + SPAWN_SLACK:
+		row.flags.append("LONG")
+	return row

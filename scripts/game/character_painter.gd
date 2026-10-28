@@ -339,31 +339,46 @@ func _strike_lunge(f: FighterState, facing: int, arms: Array, gripped: bool, y_s
 		return Vector2.ZERO
 	var a := f.action
 	var main := f.main_hand()
-	if a.kind != ActionData.Kind.ATTACK or not a.has_melee_hitbox() or a.area_radius > 0 or main == null \
-			or rig.dangling.has(main.family_id()) or rig.books.has(main.family_id()) \
-			or main.family_id() in rig.off_hand_held:
+	if a.kind != ActionData.Kind.ATTACK or not a.has_melee_hitbox() or a.area_radius > 0:
 		return Vector2.ZERO
 	var motion := _motion_of(f)
-	if motion.get("unarmed", false) or motion.get("releases", false):
+	if motion.get("releases", false) or rig.attack_motions.get(a.id, "") == "dash":
 		return Vector2.ZERO
+	var forward := Vector2(Facing.VECTORS[facing]) / Facing.SCALE
 	var wrist: float = motion.get("wrist", 1.0)
 	var strike: Vector3 = (motion.get("strike", [EXTENDED]) as Array)[0]
-	var forward := Vector2(Facing.VECTORS[facing]) / Facing.SCALE
-	var arm: Dictionary = {}
-	for candidate in arms:
-		if _held_in(f, candidate.side) == main:
-			arm = candidate
-	var geometry := _arm_geometry(facing, arm.get("side", RIGHT), strike, Vector2.ZERO, Vector2.ONE, y_scale, wrist)
-	var hand: Vector3 = geometry.shoulder_3d + geometry.reach_3d * (rig.two_hand_main_reach if gripped else 1.0) * 0.85
-	var aim: Vector3 = geometry.weapon_3d
-	if gripped:
-		aim = (aim + geometry.forward_3d * rig.two_hand_level * wrist).normalized()
-	var art: Texture2D = _texture(_facing_art(main))
-	var behind := float(rig.grip_behind.get(main.family_id(), 0.0))
-	var length := (art.get_height() * (1.0 - behind) if art else 0.0) * rig.art_scale
-	var head: Vector3 = hand + aim * length
 	var reach_px := float(f.stats.radius() + f.stats.scaled(a.reach)) * rig.strike_lunge_target_percent / 100.0
-	var step := clampf(reach_px - head.dot(geometry.forward_3d), 0.0, rig.strike_lunge_max)
+	var drawn := 0.0
+	if motion.get("unarmed", false):
+		# A fist, a foot or a head: the farthest of them in the strike pose.
+		var geometry := _arm_geometry(facing, RIGHT, strike, Vector2.ZERO, Vector2.ONE, y_scale, wrist)
+		drawn = maxf(0.0, (geometry.shoulder_3d + geometry.reach_3d).dot(geometry.forward_3d))
+		if motion.has("kick"):
+			# The foot swings from kick_low to the kick's height: its farthest forward is where
+			# that sweep is flattest.
+			drawn = maxf(drawn, cos(clampf(0.0, minf(rig.kick_low, float(motion.kick)),
+				maxf(rig.kick_low, float(motion.kick)))) * rig.kick_length)
+		if motion.has("lean"):
+			# The head and chest lean into a headbutt or a punch.
+			drawn = maxf(drawn, float(motion.lean) * 0.5)
+	else:
+		if main == null or rig.dangling.has(main.family_id()) or rig.books.has(main.family_id()) \
+				or main.family_id() in rig.off_hand_held:
+			return Vector2.ZERO
+		var arm: Dictionary = {}
+		for candidate in arms:
+			if _held_in(f, candidate.side) == main:
+				arm = candidate
+		var geometry := _arm_geometry(facing, arm.get("side", RIGHT), strike, Vector2.ZERO, Vector2.ONE, y_scale, wrist)
+		var hand: Vector3 = geometry.shoulder_3d + geometry.reach_3d * (rig.two_hand_main_reach if gripped else 1.0) * 0.85
+		var aim: Vector3 = geometry.weapon_3d
+		if gripped:
+			aim = (aim + geometry.forward_3d * rig.two_hand_level * wrist).normalized()
+		var art: Texture2D = _texture(_facing_art(main))
+		var behind := float(rig.grip_behind.get(main.family_id(), 0.0))
+		var length := (art.get_height() * (1.0 - behind) if art else 0.0) * rig.art_scale
+		drawn = (hand + aim * length).dot(geometry.forward_3d)
+	var step := clampf(reach_px - drawn, 0.0, rig.strike_lunge_max)
 	if f.phase() == FighterState.Phase.RECOVERY:
 		var t := _phase_progress(f)
 		step *= 1.0 - t * t * (3.0 - 2.0 * t)
