@@ -14,6 +14,6 @@ recovery = 16
 stamina_cost = 8
 block_stamina_drain_per_second = 12
 block_arc = 1
-guard_cancel_frames = 5
+guard_cancel_frames = 12
 guard_counter = ExtResource("2_counter")
 damage_percent = 0

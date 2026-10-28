@@ -44,7 +44,9 @@ const THROWING_WEAPONS: Array[WeaponData] = [
 ]
 ## The parry the improved and magic parries were made from (2026-10-21):
 ## the Throwing Weapons' 3 / 9 / 7 and the Catalyst's 3 / 9 / 6.
+## The improved parry's frames before the wider parry window (2026-10-28 added 4 AF).
 const THROWING_PARRY_BEFORE := [3, 9, 7]
+const PARRY_WINDOW_BONUS := 4
 const CATALYST_PARRY_BEFORE := [3, 9, 6]
 const BLINK: ActionData = preload("res://data/specials/blink.tres")
 const WAR_CRY: ActionData = preload("res://data/specials/war_cry.tres")
@@ -116,6 +118,7 @@ func _init() -> void:
 		test_parry_immunity_lasts_set_frames_after_blockstun,
 		test_no_parry_immunity_during_blockstun,
 		test_parry_counter_in_the_window,
+		test_parry_counter_wide_window_after_a_heavy,
 		test_parry_counter_window_closes,
 		test_parry_counter_is_the_normal_only,
 		test_repeated_light_climbs_the_gatling,
@@ -1201,7 +1204,7 @@ func _parried_after_freeze(delay := 0, heavy := false) -> CombatSim:
 
 
 func test_parry_counter_in_the_window() -> void:
-	for delay in [0, CONFIG.parry_counter_frames - 1]:
+	for delay in [0, FISTS.light_attack.blockstun - 2]:
 		var sim := _parried_after_freeze(delay)
 		var player := sim.fighters[0]
 		_check(player.status == FighterState.Status.BLOCKSTUN, "still in the parry's blockstun")
@@ -1215,6 +1218,16 @@ func test_parry_counter_in_the_window() -> void:
 			invulnerable_frames += 1
 		_check(invulnerable_frames == FISTS.medium_attack.startup, "through its whole SF (%d frames, got %d)" % [FISTS.medium_attack.startup, invulnerable_frames])
 		_check(not player.is_invulnerable(), "and no longer once it's active")
+
+
+func test_parry_counter_wide_window_after_a_heavy() -> void:
+	_check(CONFIG.parry_counter_frames >= 12, "the wide window for new players")
+	var sim := _parried_after_freeze(CONFIG.parry_counter_frames - 1, true)
+	_run(sim, 1, {sim.tick: [_input("medium"), null]})
+	_check(sim.fighters[0].action == FISTS.medium_attack, "the counter still comes at the window's last frame")
+	sim = _parried_after_freeze(CONFIG.parry_counter_frames - 1, true)
+	_run(sim, 1, {sim.tick: [_input("dodge"), null]})
+	_check(sim.fighters[0].action == sim.fighters[0].stats.usable_dodge(), "so does the dash cancel")
 
 
 func test_parry_counter_window_closes() -> void:
@@ -3029,7 +3042,7 @@ func test_improved_parry_frames() -> void:
 		var p := w.defense
 		_check(p.kind == ActionData.Kind.PARRY and p.startup == 1, "%s: improved parry, 1 SF" % w.id)
 		_check(p.recovery == THROWING_PARRY_BEFORE[2], "%s: same RF" % w.id)
-		_check(p.startup + p.active + p.recovery == before, "%s: the saved SF became AF (%d frames)" % [w.id, before])
+		_check(p.startup + p.active + p.recovery == before + PARRY_WINDOW_BONUS, "%s: the saved SF became AF (%d frames)" % [w.id, before])
 
 
 func test_improved_parry_catches_earlier() -> void:
@@ -3047,7 +3060,7 @@ func test_improved_parry_catches_earlier() -> void:
 func test_magic_parry_recovers_fast() -> void:
 	var sim := _hands_sim(CATALYST, null)
 	var player := sim.fighters[0]
-	var p := CATALYST.defense
+	var p := sim.weapon_of(player).defense
 	_run(sim, p.startup + p.active, {0: [_input("defense"), null]})
 	_check(player.phase() == FighterState.Phase.RECOVERY, "a whiffed magic parry: in RF after its AF")
 	_run(sim, p.recovery)

@@ -37,7 +37,7 @@ The combat lessons were checked against the combat rework on the same pass: the 
 ## New player review (built 2026-10-26)
 The user asked for feedback from the tutorial as a new player and then "fix all of it". What changed (wording **Proposed**):
 - The Move lesson's card names the bars (red Health, green Stamina, blue Mana) and the Esc / Start menu.
-- Timing words got numbers or cues: the guard counter, guard dash and parry counter windows are 5 frames ("about a twelfth of a second"), the link says "the moment the swing ends, while the dummy is still reeling".
+- Timing words got numbers or cues: the guard counter, guard dash and parry counter windows were 5 frames, 12 since 2026-10-28 ("about a fifth of a second"), the link says "the moment the swing ends, while the dummy is still reeling".
 - Jargon is explained where it first shows: gatling next to chain, Champion (a tougher rank), Slowed (slowed). Some cards were cut shorter (Long combo, Super reversal, Poise).
 - Weapon swap says the Skill bar changes (the HUD no longer shows the set).
 - Final test says you can't lose (a fallen player's Health refills).
