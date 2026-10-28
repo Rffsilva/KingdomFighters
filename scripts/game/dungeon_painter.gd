@@ -32,6 +32,8 @@ var dressing: Dressing
 ## Plain floor and walls: no set dressing and no tile outlines, for a co-op
 ## descent where every millisecond goes to the fight.
 var low_detail := false
+## An Online party: each seat's chest wears its player's color.
+var party := false
 var _walls: Array[Rect2i] = []
 var _tile_colors := PackedColorArray()
 
@@ -238,4 +240,12 @@ func _draw_chest(canvas: CanvasItem, foot: Vector2i, slot := 0) -> void:
 		canvas.draw_set_transform((a + c) / 2.0 + Vector2(0, 8), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, 44.0 + 4.0 * pulse, 0.0, TAU, 32, Color(style.grace, 0.35 + 0.35 * pulse), 3.0)
 		canvas.draw_set_transform(Vector2.ZERO)
-	TerrainArt.draw_chest(canvas, (a + c) / 2.0, opened)
+	var tint := Color.WHITE
+	if party:
+		# Each seat's chest wears its player's color.
+		var seat_color := DungeonMinimap.mate_color(style, slot)
+		tint = Color.WHITE.lerp(seat_color, 0.55)
+		canvas.draw_set_transform((a + c) / 2.0 + Vector2(0, 8), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		canvas.draw_arc(Vector2.ZERO, 30.0, 0.0, TAU, 24, Color(seat_color, 0.8), 3.0)
+		canvas.draw_set_transform(Vector2.ZERO)
+	TerrainArt.draw_chest(canvas, (a + c) / 2.0, opened, tint)

@@ -190,6 +190,7 @@ func build() -> void:
 	view.bounds = Rect2i(map.origin_px(), map.size * map.tile_size)
 	painter = DungeonPainter.new(map, STYLE, view, sim, run.theme.id, run.online != null)
 	painter.runner = runner
+	painter.party = run.online != null
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
 	view.center_on(sim.fighters[me].pos)
@@ -606,6 +607,10 @@ func _draw_party_names() -> void:
 		var f := sim.fighters[k]
 		var text: String = run.online.seat_names[k]
 		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		var at := view.to_screen(f.pos) - Vector2(width / 2.0, 112.0)
+		var color := DungeonMinimap.mate_color(STYLE, k)
+		var at := view.to_screen(f.pos) - Vector2((width + 14.0) / 2.0, 112.0)
+		_overlay.draw_rect(Rect2(at + Vector2(0, -11), Vector2(10, 10)), STYLE.ink)
+		_overlay.draw_rect(Rect2(at + Vector2(1, -10), Vector2(8, 8)), color)
+		at.x += 14.0
 		_overlay.draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(STYLE.ink, 0.9))
-		_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
+		_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
