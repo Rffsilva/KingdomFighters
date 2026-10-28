@@ -38,7 +38,8 @@ const BURST_LIFE := 22
 const SPARK_LIFE := 10
 const BARRIER_FLASH_LIFE := 10
 const BARRIER_BREAK_LIFE := 16
-## Gray sparks flying off an armored fighter's hit: lines per burst, and how far.
+## Gray sparks flying off an armored fighter's hit (violet for Delayed damage
+## ticking in): lines per burst, and how far.
 const SPARKS_PER_HIT := 6
 const SPARK_REACH := 26.0
 ## The Barrier shell: opacity at an empty and a full Barrier, how far it
@@ -355,6 +356,9 @@ func on_step(events: Array[Dictionary]) -> void:
 		elif e.type == "summon":
 			var caller: FighterState = sim.fighters[e.fighter]
 			_popups.append(_popup(caller.action.display_name.to_upper(), caller.pos, STYLE.grace))
+			# A boss calling soldiers is a dungeon's hard wave.
+			if caller.stats.is_boss():
+				hard_wave_ticks = HARD_WAVE_TICKS
 		# Some events have no target (a dash attack starting).
 		if not e.has("target"):
 			continue
@@ -392,6 +396,7 @@ func on_step(events: Array[Dictionary]) -> void:
 				_popups.append(_popup("-%d" % e.damage, target.pos, _status_colors_by_id(e.status)[1]))
 			"stagger":
 				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.staggered.lightened(0.3)))
+				_sparks.append({"pos": target.pos, "facing": target.facing, "age": 0, "color": STYLE.staggered.lightened(0.5)})
 			"status":
 				_popups.append(_popup(String(target.status_effect.display_name).to_upper(), target.pos,
 					_status_colors_by_id(e.status)[1]))
@@ -422,7 +427,7 @@ func _hit_feedback(e: Dictionary, target: FighterState, attacker: FighterState) 
 
 ## Shakes the screen for a hit that took `share` percent of a fighter's Health.
 func _shake(share: int) -> void:
-	if share < SHAKE_MIN_HEALTH_PERCENT:
+	if share < SHAKE_MIN_HEALTH_PERCENT or not ViewSettings.shake_enabled():
 		return
 	var span := maxf(SHAKE_FULL_HEALTH_PERCENT - SHAKE_MIN_HEALTH_PERCENT, 1.0)
 	var strength := clampf((share - SHAKE_MIN_HEALTH_PERCENT) / span, 0.25, 1.0)
@@ -764,7 +769,7 @@ func _draw_sparks() -> void:
 			var from := center + v * SPARK_REACH * t * 0.7
 			var to := center + v * SPARK_REACH * (0.35 + t)
 			draw_line(from, to, Color(STYLE.ink, 0.6 * (1.0 - t)), 3.0)
-			draw_line(from, to, Color(STYLE.iron.lightened(0.7), 1.0 - t), 1.5)
+			draw_line(from, to, Color(sp.get("color", STYLE.iron.lightened(0.7)), 1.0 - t), 1.5)
 
 
 ## The shell of a Barrier that was just broken: shards flying out and a ring.
