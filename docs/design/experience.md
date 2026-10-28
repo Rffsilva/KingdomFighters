@@ -21,6 +21,7 @@ The two are independent: a level 1 dungeon with level 25 monsters is a valid pic
 | Fighter | 60 | 600 |
 | Boss (boss room) | 250 | 2500 |
 | Mini-boss | its rank x 3 | Champion 450, Elite 1200 |
+| Named race Fighter | Fighter x 150% (90) | 900 |
 
 2. **Shared by the whole party, evenly**: the pool is divided by the number of players, near or far (a mob worth 100 gives 25 to each of 4 players).
 3. **Then each player's own level difference**: +10% for each level the enemy is above that player, -10% for each below, never under 25% or over 150%. A level 15 player gets 50% from level 10 enemies, a level 5 player 150%. In the example, the level 10 player gets 25, the level 15 gets 12 and the level 5 gets 37.

@@ -4,6 +4,9 @@ What drops in a dungeon, where and how often. **Baselines decided 2026-10-25**: 
 
 The gear itself (tiers, rarity, +levels, jewels of power, chance and chaos) comes from the itemization design: items have **no stats, only gem slots**, and always drop at **+0**. See [equipment-and-loot.md](equipment-and-loot.md).
 
+## Race Fighters pay extra (decided 2026-10-28, numbers Proposed)
+A named race Fighter drops 3 coins (3 gold a level each) and 2 potions on the floor, pays 150% of the Fighter rank's XP, and a floor that ends with one adds +1 gear, +1 jewel and +1 gem roll to every chest (never the Fighter's own gear, which would make drops archetype based). See [races.md](races.md#race-fighters-decided-and-built-2026-10-28-numbers-proposed).
+
 ## Rules
 - **Soldiers drop no gear** (grunts, champions, elites, fighters). Mini-bosses drop only gold and potions.
 - **Gear, jewels and gems come only from the end chest**, one per player (see [overview.md](overview.md#game-loop)).

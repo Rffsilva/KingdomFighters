@@ -21,6 +21,7 @@ const BOSS_STAND_IN := &"elite"
 ## Soldiers a boss calls: never more than this many alive at once per boss.
 const MAX_REINFORCEMENTS := 8
 const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
+const LOOT: LootConfig = preload("res://data/loot_config.tres")
 
 var map: DungeonMap
 var theme: DungeonTheme
@@ -164,6 +165,9 @@ static func named_fighter_stats(fighter_id: StringName, race: RaceData, level: i
 	var stats := RaceFighters.build(RaceFighters.find(fighter_id), level, BASE, race, load(UNITS_DIR % &"fighter"))
 	stats.team = MONSTER_TEAM
 	stats.refill_on_ko = false
+	stats.drop_coins = LOOT.fighter_coins
+	stats.coin_value = LOOT.fighter_coin_value_per_level * level
+	stats.drop_potions = LOOT.fighter_potions
 	return stats
 
 
@@ -250,7 +254,7 @@ func _count_kills() -> void:
 		_counted[fighter] = true
 		kills += 1
 		var s: Dictionary = _spawn_of[fighter]
-		var pool := XpRules.kill_pool(XP_CONFIG, s.rank, s.level, s.has("drop"))
+		var pool := XpRules.kill_pool(XP_CONFIG, s.rank, s.level, s.has("drop"), s.get("fighter", &"") != &"")
 		var here := seated.count(true)
 		for i in players.size():
 			if seated[i]:

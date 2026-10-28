@@ -522,7 +522,7 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 		if setup.has("theme"):
 			DungeonRewards.record_clear(v, who.slot, setup.theme, setup.level)
 		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, who.slot, seat, setup.level, setup.mode,
-				setup.seed, boss)})
+				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level))})
 	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {})}
 
 
