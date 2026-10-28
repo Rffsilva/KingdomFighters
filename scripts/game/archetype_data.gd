@@ -14,6 +14,10 @@ extends Resource
 @export var starting_stats: Array[int] = [0, 0, 0, 0, 0, 0]
 ## Starting weapons: main hand and off hand (null = empty).
 @export var weapons: Array[WeaponData] = [null, null]
+## The weapon whose icon stands for the archetype, when it is not the starting
+## main hand (the Ranger starts with knives but is shown by a bow). Null = the
+## first starting weapon.
+@export var icon_weapon: WeaponData
 ## Starting armor by ArmorData.Slot (helm, gloves, chest, pants). Until each
 ## archetype has its tier 1 set, the Light tier of its armor type stands in.
 @export var armor: Array[ArmorData] = [null, null, null, null]
