@@ -122,7 +122,7 @@ func _ready() -> void:
 	if run == null or character == null:
 		_go_up.call_deferred()
 		return
-	SoundPlayer.music(run.theme.id if run.theme.id in SoundPlayer.TRACKS else &"battle")
+	SoundPlayer.music(_theme_track())
 	view = ArenaView.new()
 	view.bindings = bindings
 	view.show_hitboxes = false
@@ -296,6 +296,13 @@ func _read_events(events: Array[Dictionary]) -> void:
 				_say("An ambush!")
 			&"fighter_wakes":
 				_say(RaceFighters.name_card(e.fighter))
+			&"boss_wakes":
+				SoundPlayer.music(&"boss")
+
+
+## The dungeon's own track (a theme without one plays the battle track).
+func _theme_track() -> StringName:
+	return run.theme.id if run.theme.id in SoundPlayer.TRACKS else &"battle"
 
 
 func _finish(result: String) -> void:
@@ -312,6 +319,7 @@ func _finish(result: String) -> void:
 			account.gold += banked
 			AccountStore.save(account, account_path)
 		_pay_chest_early()
+		SoundPlayer.music(_theme_track())
 		view.banner = "Dungeon cleared"
 		_say("Cleared! Your chest waits by the far wall of the room.")
 	else:

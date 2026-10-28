@@ -12,7 +12,7 @@ BINS = 96
 
 def spectrogram(samples):
     """Rows: frequency (high at the top), columns: time. 0..255 brightness."""
-    x = np.asarray(samples, dtype=float) / 127.0
+    x = np.asarray(samples, dtype=float) / 32767.0
     x = np.concatenate([x, np.zeros(WINDOW)])
     win = np.hanning(WINDOW)
     frames = []

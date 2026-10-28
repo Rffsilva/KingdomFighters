@@ -264,7 +264,7 @@ func start_run() -> void:
 	_end_ticks = 0
 	_run_seed = randi()
 	_menu.visible = false
-	SoundPlayer.music(&"battle")
+	SoundPlayer.music(&"arena")
 	SoundPlayer.sfx(&"jingle_fight")
 	sim = CombatSim.new(CONFIG, _run_seed)
 	sim.cache_stats = true

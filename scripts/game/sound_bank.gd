@@ -1,7 +1,8 @@
 class_name SoundBank
 extends RefCounted
 ## The game's sound effects, read from audio/sfx.bank (rendered by
-## tools/gen_audio.py: 8-bit mono samples, no imports needed). The sounds
+## tools/gen_audio.py: mono samples, 16-bit since bank version 2 and 8-bit
+## before, no imports needed). The sounds
 ## are chosen by category, see SoundMap.
 
 const PATH := "res://audio/sfx.bank"
@@ -22,6 +23,7 @@ static func load_file(path := PATH) -> SoundBank:
 	var bytes := file.get_buffer(file.get_length())
 	if bytes.size() < HEADER_SIZE or bytes.slice(0, 4).get_string_from_ascii() != MAGIC:
 		return bank
+	var version := bytes.decode_u16(4)
 	bank.mix_rate = bytes.decode_u32(6)
 	var count := bytes.decode_u16(10)
 	var entries := []
@@ -34,7 +36,7 @@ static func load_file(path := PATH) -> SoundBank:
 		at += 8
 	for entry in entries:
 		var stream := AudioStreamWAV.new()
-		stream.format = AudioStreamWAV.FORMAT_8_BITS
+		stream.format = AudioStreamWAV.FORMAT_16_BITS if version >= 2 else AudioStreamWAV.FORMAT_8_BITS
 		stream.mix_rate = bank.mix_rate
 		stream.stereo = false
 		stream.data = bytes.slice(at + entry[1], at + entry[1] + entry[2])

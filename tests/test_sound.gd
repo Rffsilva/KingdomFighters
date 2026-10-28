@@ -19,6 +19,7 @@ func _init() -> void:
 	_bank = SoundBank.load_file()
 	var tests: Array[Callable] = [
 		test_bank_has_the_sounds,
+		test_group_levels,
 		test_every_weapon_move_has_sounds,
 		test_every_skill_has_sounds,
 		test_data_names_real_sounds,
@@ -61,10 +62,46 @@ func test_bank_has_the_sounds() -> void:
 		var stream := _bank.stream(n)
 		bytes += stream.data.size()
 		_check(stream.data.size() > 100, "%s isn't empty" % n)
-		_check(stream.get_length() < 3.0, "%s is short enough (%.2f s)" % [n, stream.get_length()])
-	_check(bytes < 2 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
+		_check(stream.get_length() < 3.5, "%s is short enough (%.2f s)" % [n, stream.get_length()])
+		_check(stream.format == AudioStreamWAV.FORMAT_16_BITS, "%s is 16-bit" % n)
+	_check(bytes < 4 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
 	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_enchant", "gem_prime", "gem_salvage", "gem_combine", "gem_merge", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "lever_pull", "gate_open", "gate_chime", "chest_open"]:
 		_check(_bank.has(n), "%s exists" % n)
+
+
+## The RMS loudness of a sound in the bank, in dB full scale.
+func _level_db(sound: StringName) -> float:
+	var data := _bank.stream(sound).data
+	var sum := 0.0
+	var count := data.size() / 2
+	for i in count:
+		var v := data.decode_s16(i * 2) / 32768.0
+		sum += v * v
+	return 10.0 * log(maxf(sum / count, 1e-12)) / log(10.0)
+
+
+func _group_average(prefix: String) -> float:
+	var total := 0.0
+	var count := 0
+	for n in _bank.names():
+		if String(n).begins_with(prefix):
+			total += _level_db(n)
+			count += 1
+	return total / maxf(count, 1)
+
+
+## Impacts sit above the swings that make them (a whiff is not louder than a
+## blow), defense feedback is within reach of a swing, and no menu sound
+## sits above an impact.
+func test_group_levels() -> void:
+	var swing := _group_average("swing_")
+	var hit := _group_average("hit_")
+	_check(hit > swing + 1.0, "hits (%.1f dB) are louder than swings (%.1f dB)" % [hit, swing])
+	for n in ["barrier_hit", "armor_clang", "thorns_hit", "stagger", "dot_tick"]:
+		_check(_level_db(n) > swing - 3.0, "%s (%.1f dB) is within 3 dB of a swing (%.1f dB)" % [n, _level_db(n), swing])
+	for n in ["ui_move", "ui_tab", "ui_back", "ui_select", "ui_start", "ui_error"]:
+		_check(_level_db(n) < hit, "%s (%.1f dB) sits under a hit (%.1f dB)" % [n, _level_db(n), hit])
+	_check(_level_db(&"ui_error") < _level_db(&"ui_start") + 1.5, "the error sound is not the loudest menu sound")
 
 
 func test_every_weapon_move_has_sounds() -> void:

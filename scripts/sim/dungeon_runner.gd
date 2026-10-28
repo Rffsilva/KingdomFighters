@@ -391,6 +391,8 @@ func _hurt_by_spikes() -> void:
 ## A room was entered: its sleeping monsters wake, and its ambush's or boss's
 ## spawns arrive.
 func _wake(room: int) -> void:
+	if room == map.boss_room:
+		events.append({"type": "boss_wakes", "room": room})
 	for k in map.spawns.size():
 		var s: Dictionary = map.spawns[k]
 		if s.room == room and s.trigger != &"idle":
