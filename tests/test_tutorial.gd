@@ -37,6 +37,7 @@ func _run() -> void:
 		test_one_level_alone,
 		test_feedback_note,
 		test_cards_name_real_buttons,
+		test_parry_counter_window,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -262,3 +263,25 @@ func _trace(file: String, index: int) -> void:
 			print("STEP DONE")
 			return
 	print("NOT DONE (progress %d/%d)" % [runner.progress, runner.needed()])
+
+
+## The parry counter step counts a Combo pressed anywhere in the counter
+## window after the parry, and not one pressed after it closed.
+func test_parry_counter_window() -> void:
+	var l := _lesson("10_dodge_parry.tres")
+	if l == null:
+		return
+	for delay in [8, 14, 18, 40]:
+		var runner := TutorialRunner.new(l, 2)
+		var done := false
+		for t in 400:
+			var input := SimInput.new()
+			if t == 114:
+				input.defense = true
+				input.defense_held = true
+			if t == 114 + delay:
+				input.normal = true
+			if runner.step(input):
+				done = true
+				break
+		_check(done == (delay < 30), "parry counter %d ticks after the parry press (the window is the freeze + 12 frames): done=%s" % [delay, done])
