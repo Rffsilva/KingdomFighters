@@ -625,6 +625,9 @@ func _test_minimap() -> void:
 	_check(mini.seen_count() == before, "seeing a tile twice counts once")
 	mini.explore(Vector2i(-50, -50))
 	_check(mini.seen_count() == before, "outside the grid is ignored")
+	var style := ArtStyle.new()
+	_check(DungeonMinimap.mate_color(style, 0) != DungeonMinimap.mate_color(style, 1)
+		and DungeonMinimap.mate_color(style, 0) != style.grace_pale, "party seats get their own dot colors")
 
 
 ## A level 4 dungeon ends with its boss: asleep until the party walks into the

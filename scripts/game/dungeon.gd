@@ -189,6 +189,7 @@ func build() -> void:
 	view.bounds = Rect2i(map.origin_px(), map.size * map.tile_size)
 	painter = DungeonPainter.new(map, STYLE, view, sim, run.theme.id, run.online != null)
 	painter.runner = runner
+	painter.party = run.online != null
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
 	view.center_on(sim.fighters[me].pos)
@@ -529,6 +530,25 @@ func _on_menu_closed() -> void:
 	touch.visible = touch.wants_visible()
 
 
+## The party's other players for the minimap, read from the sim (view only).
+func _mates() -> Array:
+	var out := []
+	if not run.online:
+		return out
+	for slot in runner.players.size():
+		var p: int = runner.players[slot]
+		if p == me or not runner.seated[slot]:
+			continue
+		var f: FighterState = sim.fighters[p]
+		out.append({"tile": _tile_of(f.pos), "seat": slot, "down": f.status == FighterState.Status.KO})
+	return out
+
+
+func _tile_of(pos: Vector2i) -> Vector2i:
+	var px := Vector2i(pos / CombatSim.UNITS_PER_PX) - map.origin_px()
+	return Vector2i(px.x / map.tile_size, px.y / map.tile_size)
+
+
 ## The tile the player stands on.
 func _player_tile() -> Vector2i:
 	var px := Vector2i(sim.fighters[me].pos / CombatSim.UNITS_PER_PX) - map.origin_px()
@@ -541,7 +561,7 @@ func _draw_overlay() -> void:
 	if run.online and not run.online.ready:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
-	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE)
+	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE, _mates())
 	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],
@@ -586,6 +606,10 @@ func _draw_party_names() -> void:
 		var f := sim.fighters[k]
 		var text: String = run.online.seat_names[k]
 		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		var at := view.to_screen(f.pos) - Vector2(width / 2.0, 112.0)
+		var color := DungeonMinimap.mate_color(STYLE, k)
+		var at := view.to_screen(f.pos) - Vector2((width + 14.0) / 2.0, 112.0)
+		_overlay.draw_rect(Rect2(at + Vector2(0, -11), Vector2(10, 10)), STYLE.ink)
+		_overlay.draw_rect(Rect2(at + Vector2(1, -10), Vector2(8, 8)), color)
+		at.x += 14.0
 		_overlay.draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(STYLE.ink, 0.9))
-		_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
+		_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)

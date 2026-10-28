@@ -149,6 +149,6 @@ static func draw_portcullis(canvas: CanvasItem, rect: Rect2, color: Color) -> vo
 	canvas.draw_texture_rect(texture("prop_portcullis"), rect, false, tint(color))
 
 
-static func draw_chest(canvas: CanvasItem, center: Vector2, opened: bool) -> void:
+static func draw_chest(canvas: CanvasItem, center: Vector2, opened: bool, tint := Color.WHITE) -> void:
 	canvas.draw_texture_rect(texture("chest_open" if opened else "chest_closed"),
-		Rect2(center - CHEST_ANCHOR, Vector2(TILE, TILE)), false)
+		Rect2(center - CHEST_ANCHOR, Vector2(TILE, TILE)), false, tint)
