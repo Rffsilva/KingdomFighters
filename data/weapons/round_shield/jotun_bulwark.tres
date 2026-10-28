@@ -9,13 +9,13 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-strength = 210
+strength = 212
 
 [resource]
 script = ExtResource("1_script")
 id = &"jotun_bulwark"
-damage = 6
-requirement = 90
+damage = 8
+requirement = 45
 tier = 4
 family = &"round_shield"
 display_name = "Jotun Bulwark"

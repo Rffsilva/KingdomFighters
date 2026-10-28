@@ -3,11 +3,13 @@ extends Control
 ## The character creator (reworked 2026-10-25): a few short steps with the
 ## preview always on screen and a Turn control always under it.
 ##   1. Archetype (new characters only): it decides the gear the preview wears.
-##   2. Face (zoomed on the face): sex, face shape, skin, eyes, markings.
-##   3. Hair (zoomed on the face): hair style and color, facial hair (men).
-##   4. Outfit (the whole body in the archetype's armor): armor dye and the
+##   2. Weapons (new characters only, 2026-10-28): the main hand and off hand,
+##      from the tier 1 weapons the archetype's starting stats can wield.
+##   3. Face (zoomed on the face): sex, face shape, skin, eyes, markings.
+##   4. Hair (zoomed on the face): hair style and color, facial hair (men).
+##   5. Outfit (the whole body in the archetype's armor): armor dye and the
 ##      color of the plain clothes.
-##   5. Name (new characters only): the name, then Create.
+##   6. Name (new characters only): the name, then Create.
 ## A character already made goes through steps 2 to 4 only (Appearance) and
 ## keeps its own gear in the preview. Choices are tiles (a head for a shape,
 ## a swatch for a color) rather than < > rows; the name of the choice shows
@@ -23,10 +25,10 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 
-enum Step { ARCHETYPE, FACE, HAIR, OUTFIT, NAME }
-const STEP_NAMES := ["Archetype", "Face", "Hair", "Outfit", "Name"]
+enum Step { ARCHETYPE, FACE, HAIR, OUTFIT, NAME, WEAPONS }
+const STEP_NAMES := ["Archetype", "Face", "Hair", "Outfit", "Name", "Weapons"]
 ## The steps of a new character, and of one changing its look.
-const NEW_STEPS: Array[int] = [Step.ARCHETYPE, Step.FACE, Step.HAIR, Step.OUTFIT, Step.NAME]
+const NEW_STEPS: Array[int] = [Step.ARCHETYPE, Step.WEAPONS, Step.FACE, Step.HAIR, Step.OUTFIT, Step.NAME]
 const EDIT_STEPS: Array[int] = [Step.FACE, Step.HAIR, Step.OUTFIT]
 
 ## The archetype tiles: their side and how many in a row.
@@ -70,6 +72,9 @@ var steps: Array[int] = []
 var look: Appearance
 ## The new character's archetype (null while changing the look of one made).
 var archetype: ArchetypeData
+## The new character's weapons: main hand and off hand (null = empty), the
+## archetype's own until another is picked on the Weapons step.
+var weapons: Array[WeaponData] = [null, null]
 var character_name := ""
 var facing := FACING_FRONT
 
@@ -104,6 +109,7 @@ var _drag := 0.0
 ## The tiles of the step shown: each {part, buttons, header, title, names}.
 var _rows: Array[Dictionary] = []
 var _archetype_tiles: Array[ItemTile] = []
+var _weapon_tiles: Array[ItemTile] = []
 var _head_tiles: Array[Control] = []
 
 
@@ -115,6 +121,7 @@ func begin(existing: CharacterSheet, default_name: String, stat_rules: StatRules
 	character_name = existing.name if existing else default_name
 	look = Appearance.from_dict(existing.appearance.to_dict() if existing else {}, RIG.skin_tones.size())
 	archetype = null if existing else ARCHETYPES.archetypes[0]
+	weapons = _archetype_weapons(null) if existing else _archetype_weapons(archetype)
 	steps = EDIT_STEPS.duplicate() if existing else NEW_STEPS.duplicate()
 	facing = FACING_FRONT
 	_armored = true
@@ -352,6 +359,7 @@ func _show_step(s: int, animate: bool) -> void:
 		child.queue_free()
 	_rows.clear()
 	_archetype_tiles.clear()
+	_weapon_tiles.clear()
 	_head_tiles.clear()
 	var i := steps.find(s)
 	_title.text = "Appearance: %s" % character_name if _editing else "New character"
@@ -364,6 +372,8 @@ func _show_step(s: int, animate: bool) -> void:
 	match step:
 		Step.ARCHETYPE:
 			_build_archetype()
+		Step.WEAPONS:
+			_build_weapons()
 		Step.FACE:
 			_build_face()
 		Step.HAIR:
@@ -386,6 +396,11 @@ func _focus_first() -> void:
 	var target: Control = _next_button
 	if step == Step.ARCHETYPE and not _archetype_tiles.is_empty():
 		target = _archetype_tiles[ARCHETYPES.archetypes.find(archetype)]
+	elif step == Step.WEAPONS and not _weapon_tiles.is_empty():
+		target = _weapon_tiles[0]
+		for tile in _weapon_tiles:
+			if tile.get_meta("hand") == 0 and _tile_weapon(tile) == weapons[0]:
+				target = tile
 	else:
 		for row in _rows:
 			var chosen: Control = row.buttons[int(look.get(row.part))] if row.buttons.size() > int(look.get(row.part)) else null
@@ -413,7 +428,7 @@ func _zoom_to(view: float, animate: bool) -> void:
 
 func _build_archetype() -> void:
 	_head_row("Sex", "sex", Appearance.SEX_NAMES)
-	_label("Pick an archetype. It spends your first %d stat points and gives your starting gear; your chest starts empty. After that nothing is locked in: your stats and weapons decide what you become." % rules.stat_points_per_level)
+	_label("Pick an archetype. It spends your first %d stat points and gives your starting armor and weapons (you can swap the weapons on the next step); your chest starts empty. After that nothing is locked in: your stats and weapons decide what you become." % rules.stat_points_per_level)
 	var grid := GridContainer.new()
 	grid.columns = ARCHETYPE_COLUMNS
 	grid.add_theme_constant_override("h_separation", 10)
@@ -441,10 +456,86 @@ func _build_archetype() -> void:
 ## Picks the new character's archetype: the preview puts on its gear.
 func choose_archetype(a: ArchetypeData) -> void:
 	archetype = a
+	weapons = _archetype_weapons(a)
 	_update_gear()
 	if _detail:
 		_detail.text = archetype_text(a)
 	_refresh()
+
+
+## The archetype's own starting weapons, as a typed pair.
+static func _archetype_weapons(a: ArchetypeData) -> Array[WeaponData]:
+	var out: Array[WeaponData] = [null, null]
+	for k in mini(a.weapons.size() if a else 0, 2):
+		out[k] = a.weapons[k]
+	return out
+
+
+## The weapons this archetype can start with in a hand (0 main, 1 off hand).
+func weapon_choices(hand: int) -> Array[WeaponData]:
+	return archetype.starting_weapons(CATALOG.weapons, hand == 1)
+
+
+## Picks `w` for a hand (null: no off hand). A two-handed main hand empties the
+## off hand, which stays empty while it is held.
+func choose_weapon(w: WeaponData, hand: int) -> void:
+	if hand == 1 and weapons[0] and weapons[0].two_handed:
+		return
+	weapons[hand] = w
+	if hand == 0 and w and w.two_handed:
+		weapons[1] = null
+	_update_gear()
+	_refresh()
+	_show_weapon_detail(w, hand)
+
+
+func _build_weapons() -> void:
+	_label("Pick your weapons. You can wield what your %s starting stats allow; you will find and wear more from the Armory later." % archetype.display_name)
+	for hand in 2:
+		var title := _label("Main hand" if hand == 0 else "Off hand (only blocks)")
+		title.add_theme_font_size_override("font_size", 18)
+		var grid := GridContainer.new()
+		grid.columns = ARCHETYPE_COLUMNS
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 8)
+		_options.add_child(grid)
+		var choices := weapon_choices(hand)
+		if hand == 1:
+			choices.insert(0, null)
+		for w in choices:
+			var picked: WeaponData = w
+			var tile := ItemTile.of(picked, 1, picked.display_name if picked else "No off hand", ARCHETYPE_TILE)
+			tile.set_meta("hand", hand)
+			tile.set_meta("weapon", picked)
+			tile.pressed.connect(func(): choose_weapon(picked, hand))
+			tile.focus_entered.connect(func(): _show_weapon_detail(picked, hand))
+			grid.add_child(tile)
+			_weapon_tiles.append(tile)
+	_detail = _label("")
+	_detail.custom_minimum_size = Vector2(0, 72)
+	_show_weapon_detail(weapons[0], 0)
+
+
+## The weapon a Weapons tile shows (a null weapon is not kept as meta).
+func _tile_weapon(tile: ItemTile) -> WeaponData:
+	return tile.get_meta("weapon") if tile.has_meta("weapon") else null
+
+
+func _show_weapon_detail(w: WeaponData, hand: int) -> void:
+	if _detail == null or step != Step.WEAPONS:
+		return
+	if w == null:
+		_detail.text = "No off hand."
+		return
+	var lines := PackedStringArray([w.display_name])
+	var kinds := w.types_text()
+	if kinds != "":
+		lines.append(kinds)
+	if w.two_handed:
+		lines.append("Two-handed: no off hand")
+	if w.requirement > 0:
+		lines.append("Needs " + w.requirement_text())
+	_detail.text = " · ".join(lines)
 
 
 func _build_face() -> void:
@@ -624,6 +715,11 @@ func _refresh() -> void:
 			row.buttons[i].queue_redraw()
 	for k in _archetype_tiles.size():
 		_archetype_tiles[k].icon_view.set_flags(false, false, ARCHETYPES.archetypes[k] == archetype)
+	for tile in _weapon_tiles:
+		var hand: int = tile.get_meta("hand")
+		var locked: bool = hand == 1 and weapons[0] != null and weapons[0].two_handed and _tile_weapon(tile) != null
+		tile.disabled = locked
+		tile.icon_view.set_flags(locked, false, weapons[hand] == _tile_weapon(tile))
 	if step == Step.OUTFIT:
 		for b in _options.find_children("*", "Button", true, false):
 			if b.button_group:
@@ -646,17 +742,17 @@ func _update_gear() -> void:
 	var sheet: CharacterSheet = _editing
 	if sheet == null:
 		sheet = CharacterSheet.new()
-		sheet.start_as(archetype)
+		sheet.start_as(archetype, weapons)
 	_gear = sheet.to_preset(CATALOG.presets, BASE)
 
 
 ## A fighter for the preview with `with_look`: in the gear (armor, and the
 ## weapons on the steps that show the whole body) or in plain clothes.
-func _fighter(with_look: Appearance, geared: bool, weapons: bool, turned := facing) -> FighterState:
+func _fighter(with_look: Appearance, geared: bool, with_weapons: bool, turned := facing) -> FighterState:
 	var stats: FighterStats = _gear.duplicate() if geared else BASE.duplicate()
 	stats.appearance = with_look
 	var keys := [] if geared else ["helm", "gloves", "chest", "pants"]
-	if not (geared and weapons):
+	if not (geared and with_weapons):
 		keys += ["weapon", "off_hand"]
 	for key in keys:
 		stats.set(key, null)

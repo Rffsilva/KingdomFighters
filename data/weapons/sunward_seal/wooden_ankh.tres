@@ -9,13 +9,13 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-spirit = 79
+spirit = 48
 
 [resource]
 script = ExtResource("1_script")
 id = &"wooden_ankh"
 damage = 10
-requirement = 6
+requirement = 3
 tier = 1
 family = &"sunward_seal"
 display_name = "Wooden Ankh"

@@ -97,15 +97,16 @@ func _init() -> void:
 
 
 ## Starts the character as `a`: its starting stat points and gear, worn,
-## and nothing else owned.
-func start_as(a: ArchetypeData) -> void:
+## and nothing else owned. `picked` are the main and off hand weapons chosen
+## at creation (2026-10-28); none: the archetype's own.
+func start_as(a: ArchetypeData, picked: Array[WeaponData] = []) -> void:
 	archetype = a.id
 	stats.assign(a.starting_stats.duplicate())
-	weapons.assign(a.weapons.duplicate())
+	weapons.assign(picked.duplicate() if picked.size() == 2 else a.weapons.duplicate())
 	armor.assign(a.armor.duplicate())
 	weapons_chosen = true
 	armor_chosen = true
-	owned = a.starting_gear()
+	owned = a.starting_gear(weapons)
 	grant_free_skills()
 
 

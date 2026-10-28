@@ -544,7 +544,7 @@ func _test_creator() -> void:
 	creator.cancelled.connect(func(): cancelled[0] = true)
 	creator.begin(null, "Fighter 1", rules)
 	_check(creator.steps == CharacterCreator.NEW_STEPS and creator.step == CharacterCreator.Step.ARCHETYPE,
-		"a new character: archetype first, then face, hair, outfit and name")
+		"a new character: archetype first, then weapons, face, hair, outfit and name")
 	_check(creator.archetype == Screen.ARCHETYPES.archetypes[0], "an archetype is picked from the start")
 	_check(creator.view_target == 0.0, "the archetype step shows the whole body")
 	# Every step has the Turn control under the model, and turns it.
@@ -612,12 +612,16 @@ func _test_creator() -> void:
 	# Esc and Back step back; the first step cancels.
 	creator.go_to(CharacterCreator.Step.FACE)
 	creator.back()
-	_check(creator.step == CharacterCreator.Step.ARCHETYPE and not cancelled[0], "Back goes a step back")
+	_check(creator.step == CharacterCreator.Step.WEAPONS and not cancelled[0], "Back goes a step back")
+	creator.back()
+	_check(creator.step == CharacterCreator.Step.ARCHETYPE and not cancelled[0], "to the first step")
 	creator.back()
 	_check(cancelled[0], "Back from the first step cancels")
+	_test_creator_weapons(creator)
+	creator.choose_archetype(wizard)
 	# Next walks through to Name, where it creates.
 	creator.go_to(CharacterCreator.Step.ARCHETYPE)
-	for k in 4:
+	for k in 5:
 		creator.next()
 	_check(creator.step == CharacterCreator.Step.NAME and made.is_empty(), "Next reaches the name")
 	_check(creator._next_button.text == "Create", "which creates")
@@ -647,6 +651,48 @@ func _test_creator() -> void:
 	_check(saved.size() == 1 and saved[0][0] == null and saved[0][2] == "Rex", "which hands over only the look")
 	root.remove_child(editing)
 	editing.free()
+
+
+## The Weapons step (2026-10-28): a new character picks its hands from the
+## tier 1 weapons its starting stats can wield, and a hybrid can pick the
+## shield of a pure parent (an off hand needs half a main hand's requirement).
+func _test_creator_weapons(creator: CharacterCreator) -> void:
+	for a in Screen.ARCHETYPES.archetypes:
+		creator.choose_archetype(a)
+		var mains := creator.weapon_choices(0)
+		var offs := creator.weapon_choices(1)
+		_check(not mains.is_empty(), "%s can pick a main hand" % a.id)
+		for k in 2:
+			var own: WeaponData = a.weapons[k] if k < a.weapons.size() else null
+			if own:
+				_check(own in (mains if k == 0 else offs), "%s: its own %s is among the choices" % [a.id, own.id])
+		for w in mains + offs:
+			_check(w.tier == 1 and a.can_start_with(w), "%s can start with %s" % [a.id, w.id])
+	var crusader: ArchetypeData = Screen.ARCHETYPES.find(&"crusader")
+	creator.choose_archetype(crusader)
+	var offs := creator.weapon_choices(1).map(func(w: WeaponData): return w.id)
+	_check(&"hide_shield" in offs and &"wooden_ankh" in offs, "a Crusader can pick the Barbarian's and the Cleric's off hands")
+	_check(&"poacher_buckler" not in offs and &"cracked_crystal" not in offs, "but not the Ranger's or the Wizard's")
+	_check(&"stonehead_hammer" not in creator.weapon_choices(0).map(func(w: WeaponData): return w.id),
+		"nor the Barbarian's hammer, which needs 6 Strength")
+	creator.go_to(CharacterCreator.Step.WEAPONS)
+	_check(not creator._weapon_tiles.is_empty(), "the Weapons step shows tiles")
+	creator.choose_weapon(creator.weapon_choices(0).filter(func(w: WeaponData): return not w.two_handed)[0], 0)
+	var shield: WeaponData = creator.weapon_choices(1).filter(func(w: WeaponData): return w.id == &"hide_shield")[0]
+	creator.choose_weapon(shield, 1)
+	_check(creator._gear.off_hand == shield, "the preview holds the picked off hand")
+	var barbarian: ArchetypeData = Screen.ARCHETYPES.find(&"barbarian")
+	creator.choose_archetype(barbarian)
+	var maul: WeaponData = creator.weapon_choices(0).filter(func(w: WeaponData): return w.two_handed)[0]
+	creator.choose_weapon(maul, 0)
+	_check(creator.weapons[1] == null, "a two-handed main hand empties the off hand")
+	creator.choose_weapon(creator.weapon_choices(1)[0], 1)
+	_check(creator.weapons[1] == null, "and keeps it empty while held")
+	var sheet := CharacterSheet.new()
+	sheet.start_as(barbarian, creator.weapons)
+	_check(sheet.weapons[0] == maul and maul in sheet.owned, "the new character wields and owns the picked weapon")
+	creator.choose_archetype(barbarian)
+	_check(creator.weapons[0] == barbarian.weapons[0], "picking an archetype again resets to its own weapons")
 
 
 ## Create a character in slot 1 and level it to 30, picking the first Skill
