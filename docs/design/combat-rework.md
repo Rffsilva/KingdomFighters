@@ -28,7 +28,7 @@ Ricardo's cut-the-complexity pass on combat (thread "Cut complexity and make the
 Skills sit on the top buttons (bumpers and triggers). Keyboard and touch layouts follow the same split and are redone with it (**Proposed** when built, see [controls.md](controls.md)). The two-button rule for Supers and Ultimates and the Soulslike gamepad preset need a pass once the layout is built.
 
 ## Combo attack
-- A **cone** attack. Pressing it again during the window after a hit continues the chain: **about 3 hits** for a normal character, each with its own animation. Fewer or more for some families if their feel needs it.
+- A **melee cone** attack (22 degrees half angle, and every hit is melee: about 72 px for the first hit, see [weapon-attack-design.md](weapon-attack-design.md); decided 2026-10-28). Pressing it again during the window after a hit continues the chain: **about 3 hits** for a normal character, each with its own animation. Fewer or more for some families if their feel needs it.
 - The cone hits every target inside it once per swing (one attack, one hit per target), which is what makes it good against hordes.
 - **The Gatling is gone.** The chain is the only link between Combos.
 - Each hit costs Stamina. The chain's later hits cost **Proposed** 20% more, as today's chains do (combat.md).

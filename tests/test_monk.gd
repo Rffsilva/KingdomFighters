@@ -233,11 +233,9 @@ func test_monk_weapon_stats() -> void:
 		var moves := [w.light_attack, w.medium_attack, w.heavy_attack]
 		_check(moves[0].damage_percent < moves[1].damage_percent and moves[1].damage_percent < moves[2].damage_percent,
 			"%s: light < medium < heavy" % w.display_name)
-	_check(WRAPS.heavy_attack.projectile != null and WRAPS.heavy_attack.reach > 0,
-		"Palm of Dawn: a wave of light with its melee hitbox")
+	# The Combo is melee since 2026-10-28; the old heavy waves are the Uniques now.
 	_check(WRAPS.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY, "Palm of Dawn scales as Holy")
-	_check(SCYTHE.medium_attack.projectile != null and SCYTHE.heavy_attack.projectile != null,
-		"the Scythe's medium and heavy send waves of wind")
+	_check(SCYTHE.medium_attack.projectile == null, "the Scythe's medium is a melee swing")
 	# Stats scale its attacks: Precision 20 and Spirit 20 (20 + 20 effective).
 	var sim := _sim(WRAPS, null, 5)
 	sim.fighters[0].stats.precision = 20
@@ -287,7 +285,7 @@ func test_monk_weapons_full_gatling_is_a_true_combo() -> void:
 
 func test_monk_weapon_waves_fly_their_range() -> void:
 	# [weapon, button, a gap it reaches, a gap past its range]
-	for c in [[WRAPS, "heavy", 240, 380], [SCYTHE, "medium", 160, 300], [SCYTHE, "heavy", 260, 420]]:
+	for c in [[WRAPS, "heavy", 240, 380], [SCYTHE, "heavy", 260, 420]]:
 		var w: WeaponData = c[0]
 		var a: ActionData = w.heavy_attack if c[1] == "heavy" else w.medium_attack
 		var near := _sim(w, null, c[2])

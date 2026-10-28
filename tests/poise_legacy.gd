@@ -18,7 +18,17 @@ static func apply(config: SimConfig) -> void:
 
 ## The tests of the old heavy attack press Unique (Y) and expect the heavy: with
 ## no Unique set, every weapon's Unique is its heavy (combat rework stage 5
-## gave each family its own: tests/test_uniques.gd tests them).
+## gave each family its own: tests/test_uniques.gd tests them). The Combo
+## chain is melee since 2026-10-28, so a family whose old heavy fired a
+## projectile gets that heavy back here: its melee heavy with the Unique's
+## projectile and hitbox.
+## The weapons loaded here, kept alive so the changes stay (the resource cache
+## only holds them weakly).
+static var _kept: Array = []
+## The legacy heavy of each melee heavy, so a family's tiers share one.
+static var _legacy := {}
+
+
 static func no_uniques() -> void:
 	var stack: Array[String] = ["res://data/weapons"]
 	while not stack.is_empty():
@@ -29,4 +39,13 @@ static func no_uniques() -> void:
 			if file.ends_with(".tres"):
 				var w := load(dir + "/" + file) as WeaponData
 				if w:
+					_kept.append(w)
+					if w.unique and w.unique.projectile != null and w.heavy_attack and w.heavy_attack.projectile == null:
+						if not _legacy.has(w.heavy_attack):
+							var old: ActionData = w.heavy_attack.duplicate()
+							old.projectile = w.unique.projectile
+							old.reach = w.unique.reach
+							old.half_width = w.unique.half_width
+							_legacy[w.heavy_attack] = old
+						w.heavy_attack = _legacy[w.heavy_attack]
 					w.unique = null

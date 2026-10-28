@@ -285,18 +285,16 @@ func test_knives_stats_and_moves() -> void:
 	_check(KNIVES.damage == 15 and not KNIVES.two_handed, "15 damage, weight 3, one-handed")
 	_check(KNIVES.scaling.precision == 100 and KNIVES.scaling.dexterity == 30, "Prec 100, Dex 30")
 	var attacks: Array[ActionData] = [KNIVES.light_attack, KNIVES.medium_attack, KNIVES.heavy_attack]
-	var ranges: Array[int] = [90, 135, 180]
+	# The Combo is melee since 2026-10-28 (the throws are the Unique, Quick Hurl).
+	var ranges: Array[int] = [60, 85, 110]
 	for k in 3:
 		var a := attacks[k]
-		_check(a.projectile != null and a.projectile.max_hits == 1, "%s throws one blade" % a.display_name)
-		_check(a.reach == ranges[k] and a.move_distance == 0, "%s: a %d px melee hitbox, no step" % [a.display_name,
-			ranges[k]])
+		_check(a.projectile == null, "%s is a melee slash" % a.display_name)
+		_check(a.reach + a.move_distance <= ranges[k] + 8, "%s reaches about %d px" % [a.display_name, ranges[k]])
 		if k > 0:
 			var prev := attacks[k - 1]
 			_check(a.startup > prev.startup and a.recovery > prev.recovery, "%s is more committal" % a.display_name)
 			_check(KNIVES.attack_damage(a) > KNIVES.attack_damage(prev), "%s hits harder" % a.display_name)
-	_check(KNIVES.medium_attack.projectile.radius > 2 * KNIVES.light_attack.projectile.radius,
-		"the twin knives cover much more width than a single knife")
 	_check(KNIVES.heavy_attack.push_distance > 2 * KNIVES.medium_attack.push_distance, "the heavy knocks back")
 	# Precision scales its damage.
 	var sim := _sim(KNIVES, null, 10)
@@ -324,7 +322,8 @@ func test_each_throw_hits_once() -> void:
 
 
 func test_knives_hit_from_afar() -> void:
-	for button in ["light", "medium", "heavy"]:
+	# The Combo is melee; the throw is the heavy here (the Unique, Quick Hurl).
+	for button in ["heavy"]:
 		var sim := _sim(KNIVES, null, 180)
 		var events := _run(sim, 60, {0: [_input(button), null]})
 		_check(_hits(events) == 1, "%s hits from 180 px" % button)
@@ -361,10 +360,16 @@ func test_throwing_weapons_hit_once_up_close_and_from_afar() -> void:
 
 
 ## Every family member throws its own way.
+## The radius of a weapon's heavy projectile (read at run time: the poise
+## shim gives these weapons their Unique as the heavy).
+func _heavy_radius(w: WeaponData) -> int:
+	return w.heavy_attack.projectile.radius if w.heavy_attack.projectile else 0
+
+
 func test_throwing_weapons_have_their_own_move_sets() -> void:
 	for w in THROWERS:
 		_check(w.light_attack.startup >= SHURIKEN.light_attack.startup, "the Shuriken's light is the fastest")
-		_check(w.heavy_attack.projectile.radius <= CHAKRAM.heavy_attack.projectile.radius, "the Chakram's ring is the widest")
+		_check(_heavy_radius(w) <= _heavy_radius(CHAKRAM), "the Chakram's ring is the widest")
 	_check(CHAKRAM.heavy_attack.damage_percent > KNIVES.heavy_attack.damage_percent
 		and CHAKRAM.heavy_attack.startup > KNIVES.heavy_attack.startup, "the Chakram hits harder and slower")
 	var stab := KUNAI.light_attack

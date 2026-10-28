@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/colosseum_halberd/halberd_hurl_projectile.tres" id="2_projectile"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,17 +9,16 @@ display_name = "Halberd Hurl"
 kind = 0
 startup = 22
 active = 2
-recovery = 30
+recovery = 31
 stamina_cost = 26
 damage_percent = 160
 hitstun = 32
 blockstun = 14
 poise = 2
 hitstop = 12
-reach = 180
+reach = 109
 half_width = 16
 push_distance = 30
 push_frames = 10
 gatling_slot = 3
 scaling_type = 4
-projectile = ExtResource("2_projectile")

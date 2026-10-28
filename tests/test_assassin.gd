@@ -64,7 +64,7 @@ func _init() -> void:
 		test_spellblade_stats,
 		test_dual_kris_full_gatling_is_a_true_combo,
 		test_spellblade_full_gatling_is_a_true_combo,
-		test_hex_knife_is_thrown,
+		test_the_kris_medium_is_a_melee_cut,
 		test_rime_lunge_closes_in,
 		test_gloam_wave_flies_from_the_spellblade,
 		test_rime_knife_flies_its_range,
@@ -288,8 +288,8 @@ func test_ritual_dagger_stats() -> void:
 		_check(sc.intelligence == 60 and sc.precision == 60 and sc.strength == 0, "Int 60, Prec 60")
 	_check(KRIS.attack_damage(KRIS.light_attack) == 9 and KRIS.attack_damage(KRIS.medium_attack) == 18
 		and KRIS.attack_damage(KRIS.heavy_attack) == 32, "light 9, medium 18, heavy 32")
-	_check(KRIS.medium_attack.projectile != null and KRIS.heavy_attack.projectile == null,
-		"the medium throws a knife, the heavy is a melee lunge")
+	_check(KRIS.medium_attack.projectile == null and KRIS.heavy_attack.projectile == null,
+		"the medium and the heavy are melee cuts")
 	_check(KRIS.medium_attack.scaling_type == ActionData.WeaponClass.MAGIC
 		and KRIS.heavy_attack.scaling_type == ActionData.WeaponClass.MAGIC, "the thrown knife and the lunge are Magic")
 	_check(KRIS.defense.kind == ActionData.Kind.PARRY, "LT parries")
@@ -317,8 +317,8 @@ func test_spellblade_stats() -> void:
 	_check(SPELLBLADE.attack_damage(SPELLBLADE.light_attack) == 6
 		and SPELLBLADE.attack_damage(SPELLBLADE.medium_attack) == 10
 		and SPELLBLADE.attack_damage(SPELLBLADE.heavy_attack) == 13, "light 6, medium 10, heavy 13")
-	_check(SPELLBLADE.heavy_attack.projectile != null
-		and SPELLBLADE.heavy_attack.scaling_type == ActionData.WeaponClass.MAGIC, "the heavy fires a Magic blade wave")
+	_check(SPELLBLADE.heavy_attack.projectile == null
+		and SPELLBLADE.heavy_attack.scaling_type == ActionData.WeaponClass.MAGIC, "the heavy is a melee Magic cut")
 
 
 func test_dual_kris_full_gatling_is_a_true_combo() -> void:
@@ -334,22 +334,17 @@ func test_spellblade_full_gatling_is_a_true_combo() -> void:
 	_check_true_combo(_weapon_sim(SPELLBLADE), "Spellblade")
 
 
-func test_hex_knife_is_thrown() -> void:
-	var sim := _weapon_sim(KRIS, KRIS, 300)
-	var medium := KRIS.medium_attack
-	_run(sim, medium.startup + 1, {0: [_input("medium"), null]})
-	_check(sim.projectiles.size() == 1, "a knife is thrown on the first AF")
-	var events := _run(sim, 40)
-	_check(_hits(events) == 1, "it hits the dummy 300 px away")
-	var reach_px := medium.projectile.speed * medium.projectile.lifetime / 60
-	_check(reach_px == 360, "it flies 360 px")
+func test_the_kris_medium_is_a_melee_cut() -> void:
+	# The Combo is melee since 2026-10-28: the kris no longer throws a knife in it.
+	_check(KRIS.medium_attack.projectile == null and KRIS.medium_attack.reach + KRIS.medium_attack.move_distance <= 90,
+		"the medium is a short cut")
 
 
 func test_rime_lunge_closes_in() -> void:
 	# A stab that steps in: it catches a target up close and one 180 px out.
 	var heavy := KRIS.heavy_attack
-	_check(heavy.reach + heavy.move_distance == 180, "the stab and the step-in reach 180")
-	for gap in [56, 120, 180]:
+	_check(heavy.reach + heavy.move_distance <= 120, "the stab and the step-in reach about 110")
+	for gap in [56, 100]:
 		var sim := _weapon_sim(KRIS, KRIS, _at_gap(gap))
 		var events := _run(sim, 40, {0: [_input("heavy"), null]})
 		_check(_hits(events) == 1, "the lunge hit at a %d px gap" % gap)
