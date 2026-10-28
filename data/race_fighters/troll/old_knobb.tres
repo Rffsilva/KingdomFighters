@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RaceFighterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_fighter_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/specials/chilling_footnote.tres" id="s0"]
+[ext_resource type="Resource" path="res://data/specials/crawling_script.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/specials/sealing_word.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/specials/palimpsest.tres" id="s3"]
+[ext_resource type="Resource" path="res://data/specials/gale_of_pages.tres" id="s4"]
+[ext_resource type="Resource" path="res://data/specials/stillness_rune.tres" id="s5"]
+[ext_resource type="Resource" path="res://data/supers/scholars_rebuke.tres" id="s6"]
+[ext_resource type="Resource" path="res://data/supers/quill_barrage.tres" id="s7"]
+[ext_resource type="Resource" path="res://data/supers/expulsion_clause.tres" id="s8"]
+[ext_resource type="Resource" path="res://data/supers/boundless_verse.tres" id="s9"]
+[ext_resource type="Resource" path="res://data/supers/seventh_seal.tres" id="s10"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"old_knobb"
+race = &"troll"
+archetype = &"scholar"
+display_name = "Old Knobb"
+epithet = "the Riddler"
+bio = "Old Knobb guards the bridge into the Caverns and asks every traveler three riddles. The scroll in his hand has the answers. He has never shown anyone the scroll and nobody who has asked has asked twice."
+main_family = &"litany_scroll"
+off_family = &""
+stat_weights = Array[int]([0, 45, 0, 45, 0, 10])
+weapon_gems = Array[StringName]([&"quickcast", &"siphon_soul"])
+armor_gems = Array[StringName]([&"ward", &"soul_vessel"])
+specials = Array[ExtResource("2_action")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5")])
+supers = Array[ExtResource("2_action")]([ExtResource("s6"), ExtResource("s7"), ExtResource("s8")])
+ultimates = Array[ExtResource("2_action")]([ExtResource("s9"), ExtResource("s10")])
+upgrade_path = "a2m"

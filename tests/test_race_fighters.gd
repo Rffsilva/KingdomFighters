@@ -1,0 +1,223 @@
+extends SceneTree
+## Headless tests for the named Fighters of the races: 4 per race, built like a
+## player from an archetype, growing with the monster level (gear tier, gems,
+## upgrade level, Skills and their upgrades), appearing at the end of a
+## dungeon's second floor and in the Arena. Run with:
+##   godot --headless --path . --script res://tests/test_race_fighters.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const FIGHTER: UnitData = preload("res://data/units/fighter.tres")
+const RACES := [&"goblin", &"skeleton", &"orc", &"troll", &"demon", &"dragonkin"]
+const THEMES := {
+	&"goblin": "crypt", &"skeleton": "graveyard", &"orc": "warcamp", &"troll": "troll_caverns",
+	&"demon": "ember_forge", &"dragonkin": "dragons_roost",
+}
+const LEVELS := [1, 4, 5, 9, 10, 14, 15, 20, 25, 30]
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_test_roster()
+	_test_gear_ladder()
+	_test_skill_ladder()
+	_test_every_fighter_every_level()
+	_test_floor_two_ends_with_a_fighter()
+	_test_arena_fighters()
+	_test_a_fight()
+	if _failures.is_empty():
+		print("test_race_fighters: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: ", f)
+		quit(1)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _race(id: StringName) -> RaceData:
+	return load("res://data/races/%s.tres" % id)
+
+
+func _build(f: RaceFighterData, level: int) -> FighterStats:
+	return RaceFighters.build(f, level, BRIGAND, _race(f.race), FIGHTER)
+
+
+## 4 Fighters a race, each with a name, an epithet and a bio, ids and names apart.
+func _test_roster() -> void:
+	var ids := {}
+	var archetypes := {}
+	for race in RACES:
+		var list := RaceFighters.of_race(race)
+		_check(list.size() == 4, "%s has 4 Fighters (%d)" % [race, list.size()])
+		var kinds := {}
+		for f in list:
+			_check(not ids.has(f.id), "%s: Fighter ids are unique" % f.id)
+			ids[f.id] = true
+			kinds[f.archetype] = true
+			archetypes[f.archetype] = true
+			_check(f.display_name != "" and f.epithet != "" and f.bio.length() > 80, "%s has a name, an epithet and a bio" % f.id)
+			_check(ResourceLoader.exists("res://data/archetypes/%s.tres" % f.archetype), "%s: its archetype exists" % f.id)
+			var sum := 0
+			for w in f.stat_weights:
+				sum += w
+			_check(sum == 100, "%s: its stat weights add up to 100 (%d)" % [f.id, sum])
+			_check(RaceFighters.find(f.id) == f, "%s is found by id" % f.id)
+		_check(kinds.size() == 4, "%s: its 4 Fighters are 4 different archetypes" % race)
+	_check(archetypes.size() == 10, "every archetype fights for some race (%d)" % archetypes.size())
+	_check(RaceFighters.pick(&"goblin", 5) == RaceFighters.of_race(&"goblin")[1], "pick goes round the race's Fighters")
+	_check(RaceFighters.pick(&"human", 0) == null, "a race with no Fighters picks none")
+
+
+## Gear grows with the level: the tier at 1/5/10/15, rarity (gem slots), gem size and the +level.
+func _test_gear_ladder() -> void:
+	var f := RaceFighters.find(&"rukka_skullsplitter")
+	var tiers := []
+	for level in [1, 4, 5, 9, 10, 14, 15, 30]:
+		var s := _build(f, level)
+		tiers.append(s.weapon.tier)
+	_check(tiers == [1, 1, 2, 2, 3, 3, 4, 4], "a Fighter's weapon tier follows its level (%s)" % [tiers])
+	var low := _build(f, 1)
+	var mid := _build(f, 12)
+	var top := _build(f, 30)
+	_check(low.weapon.rarity == 0 and low.weapon.gems.size() == 1, "level 1: a Normal weapon with 1 gem")
+	_check(mid.weapon.rarity == 1 and mid.weapon.gems.size() == 2, "level 12: an Uncommon weapon with 2 gems")
+	_check(top.weapon.rarity == 2 and top.weapon.gems.size() == 3, "level 30: a Rare weapon with 3 gems")
+	_check(low.weapon.gear_level == 0 and mid.weapon.gear_level > 0 and top.weapon.gear_level == RaceFighters.RULES.gear_level_max,
+		"the upgrade level climbs from +0 to +%d" % RaceFighters.RULES.gear_level_max)
+	_check(GemTable.SIZES == 3 and low.weapon.gems[0] % 3 == 0 and mid.weapon.gems[0] % 3 == 1 and top.weapon.gems[0] % 3 == 2, "gems grow to medium, then large")
+	_check(top.chest != null and top.chest.tier == 4 and top.chest.rarity == 2 and top.chest.gear_level == top.weapon.gear_level,
+		"the armor is worn at the same tier, rarity and +level")
+	# Gems only in a slot of their own face.
+	for piece in [top.weapon, top.chest]:
+		for code in piece.gems:
+			_check(GearGems.TABLE.gem_of(code).face == GearGems.face_of(piece), "gems fit their piece")
+	# A one-handed weapon keeps the shield, a two-handed one drops the off hand.
+	var tuk := _build(RaceFighters.find(&"boulderhand_tuk"), 20)
+	_check(tuk.off_hand != null and tuk.off_hand.is_off_hand(), "a one-handed Fighter carries an off hand")
+	_check(top.off_hand == null, "a two-handed Fighter carries none")
+	# Stat points are a player's: 6 a level, split by the weights.
+	var total := 0
+	for key in RaceFighters.STAT_KEYS:
+		total += int(top.get(key))
+	_check(total == 180 and int(low.get(&"strength")) + int(low.get(&"carry_weight")) == 6, "stat points are a player's (180 at level 30, 6 at level 1)")
+	# Heavy armor is held to what the Fighter can carry.
+	for race in RACES:
+		for rf in RaceFighters.of_race(race):
+			for level in LEVELS:
+				var s := _build(rf, level)
+				var weight := CharacterSheet.armor_weight([s.helm, s.gloves, s.chest, s.pants])
+				_check(weight <= RaceFighters.stat_rules().carry_capacity(s), "%s level %d: armor weight %d fits its capacity" % [rf.id, level, weight])
+
+
+## Skills: the kit changes as the level climbs, and upgrades come at 10, 18 and 26.
+func _test_skill_ladder() -> void:
+	var f := RaceFighters.find(&"mizzle_sparkfinger")
+	var kits := {}
+	for level in [1, 8, 14, 20, 26, 30]:
+		var s := _build(f, level)
+		var names: Array = s.specials.map(func(a): return a.id) + s.supers.map(func(a): return a.id) + [s.ultimate.id]
+		kits[level] = names
+		_check(s.specials.size() == 2 and s.supers.size() == 1 and s.ultimate != null, "level %d: 2 Specials, a Super and an Ultimate" % level)
+	_check(kits[1] != kits[8] and kits[8] != kits[14] and kits[14] != kits[20] and kits[20] != kits[26], "the kit is newer as the level climbs")
+	_check(kits[1][0] == f.specials[0].id and kits[1][1] == f.specials[1].id, "level 1: its first two Specials")
+	_check(kits[30][0] == f.specials[4].id and kits[30][1] == f.specials[5].id, "level 30: its newest two Specials")
+	_check(_build(f, 1).ultimate.id == f.ultimates[0].id and _build(f, 30).ultimate.id == f.ultimates[1].id, "the Ultimate changes at 20")
+	# Upgrades: none below 10, tier I at 10, tier II at 18, a Mutation at 26.
+	var picked := func(level: int) -> int:
+		var s := _build(f, level)
+		var n := 0
+		for skill in s.specials:
+			n = maxi(n, s.upgrades.get(skill.baked_from, []).size())
+		return n
+	_check(picked.call(9) == 0 and picked.call(10) == 1 and picked.call(18) == 2 and picked.call(26) == 3,
+		"Skill upgrades come at 10, 18 and 26")
+	var baked := _build(f, 30)
+	var raw := f.specials[5]
+	_check(baked.specials[1] != raw and baked.specials[1].baked_from == raw.resource_path, "the equipped Skills are baked copies")
+
+
+## Every Fighter at several levels: the Skills work with its weapons, upgrade paths are real
+## tree paths, and the name shows.
+func _test_every_fighter_every_level() -> void:
+	for race in RACES:
+		for rf in RaceFighters.of_race(race):
+			_check(RaceFighters.stat_points(rf, 30).size() == 6, "%s: stat points" % rf.id)
+			for level in LEVELS:
+				var s := _build(rf, level)
+				_check(s.weapon != null, "%s level %d has a weapon" % [rf.id, level])
+				_check(s.title() == rf.display_name, "%s shows its own name" % rf.id)
+				_check(s.race == _race(race) and s.unit == FIGHTER and s.race_fighter == rf.id, "%s: race, unit and id" % rf.id)
+				var hands := CharacterSheet.hands(s)
+				for skill in s.specials + s.supers + [s.ultimate]:
+					var src := load(skill.data_path()) as ActionData
+					_check(CharacterSheet.usable(src, hands), "%s level %d: %s is usable with its weapons" % [rf.id, level, src.id])
+				for key in s.upgrades:
+					var skill := load(key) as ActionData
+					_check(SkillUpgrades.valid(skill, s.upgrades[key]), "%s level %d: %s's upgrade path is real" % [rf.id, level, skill.id])
+
+
+## The end of floor 2 (level 3) is one of the race's Fighters, the same on every machine; floor 1 and 3 have none.
+func _test_floor_two_ends_with_a_fighter() -> void:
+	for race in RACES:
+		var theme: DungeonTheme = load("res://data/dungeons/themes/%s.tres" % THEMES[race])
+		var seen := {}
+		for seed_value in range(1, 25):
+			var map := DungeonGenerator.generate(theme, theme.floor_levels[1], seed_value, 1, 12)
+			var named := 0
+			for sp in map.spawns:
+				if sp.rank == &"fighter":
+					named += 1
+					var id: StringName = sp.get("fighter", &"")
+					var f := RaceFighters.find(id)
+					_check(f != null and f.race == race, "%s seed %d: the Fighter is one of the race's (%s)" % [race, seed_value, id])
+					seen[id] = true
+					var s := DungeonRunner.monster_stats(theme, sp)
+					_check(s.race_fighter == id and s.team == DungeonRunner.MONSTER_TEAM and s.level == sp.level, "%s: built at the spawn's level" % id)
+					var again := DungeonGenerator.generate(theme, theme.floor_levels[1], seed_value, 1, 12)
+					_check(again.spawns == map.spawns, "%s seed %d: the map is the same twice" % [race, seed_value])
+			_check(named >= 1, "%s seed %d: floor 2 has a Fighter" % [race, seed_value])
+		_check(seen.size() >= 3, "%s: seeds bring different Fighters (%d)" % [race, seen.size()])
+		var floor_one := DungeonGenerator.generate(theme, theme.floor_levels[0], 3, 1, 12)
+		for sp in floor_one.spawns:
+			_check(sp.rank != &"fighter", "%s: floor 1 has no Fighter" % race)
+
+
+## The Arena's Fighter places go to the race's Fighters in turn, at the wave's level.
+func _test_arena_fighters() -> void:
+	var arena_config: ArenaConfig = load("res://data/arena/arena_config.tres")
+	for race in RACES:
+		var sim := CombatSim.new(CONFIG, 5)
+		sim.add_fighter(PLAYER.duplicate(), Vector2i.ZERO, 0)
+		var party: Array[int] = [0]
+		var waves := ArenaWaves.new(arena_config, sim, party, race, 12, 7)
+		waves._spawn_wave(10)
+		var named := {}
+		for i in range(1, sim.fighters.size()):
+			var st := sim.fighters[i].stats
+			if st.race_fighter != &"":
+				named[st.race_fighter] = true
+				_check(RaceFighters.find(st.race_fighter).race == race, "%s: an Arena Fighter of the right race" % race)
+		_check(named.size() >= 1, "%s: the Arena's hard wave brings a named Fighter" % race)
+
+
+## A named Fighter fights: it wears out a player's Health and takes damage, with no crash.
+func _test_a_fight() -> void:
+	var f := RaceFighters.find(&"vex_silkblade")
+	var sim := CombatSim.new(CONFIG, 9)
+	var hero: FighterStats = PLAYER.duplicate()
+	hero.team = DungeonRunner.PLAYER_TEAM
+	sim.add_fighter(hero, Vector2i(-60, 0), 2)
+	var foe := DungeonRunner.named_fighter_stats(f.id, load("res://data/races/demon.tres"), 25)
+	sim.add_fighter(foe, Vector2i(60, 0), 6)
+	var before := sim.fighters[0].health_milli
+	for tick in 900:
+		var inputs: Array[SimInput] = [SimInput.new()]
+		sim.step(inputs)
+	_check(sim.fighters[0].health_milli < before, "a level 25 Vex hurts a level 1 hero")

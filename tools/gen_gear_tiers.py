@@ -41,6 +41,12 @@ STAT_RULES = os.path.join(ROOT, "scripts/sim/stat_rules.gd")
 # Points needed in the archetype's stat (decided 2026-10-25); a hybrid needs
 # half in each of its two stats.
 REQUIREMENT = [6, 30, 60, 90]
+# An off hand (a Shield, Seal, Catalyst or Buckler: it only blocks) needs half
+# of what a main hand weapon does (decided 2026-10-28), so a hybrid, who has
+# half its points in each parent stat, can wear its pure parents' defensive
+# items: the Crusader's 3 Strength opens the Hide Shield (3), its 3 Spirit the
+# Wooden Ankh.
+OFF_HAND_REQUIREMENT_PERCENT = 50
 # Weapons: each tier's scaling weight to start from, in percent of tier 2's
 # (the base damage is then solved for the step, see weapon_ladder).
 WEAPON_SCALING = [40, 100, 150, 200]
@@ -331,9 +337,12 @@ def _set(text, name, value, after):
 SCALING_STATS = r"^(strength|intelligence|precision|spirit|dexterity) = (\d+)$"
 
 
-def weapons(spec, requirement):
+def weapons(spec, requirement_main):
     out = []
     for family, others in spec["weapons"]:
+        requirement = requirement_main
+        if _field(open(os.path.join(ROOT, "data/weapons/%s/%s.tres" % (family, family))).read(), "off_hand_kind", "0") != "0":
+            requirement = [r * OFF_HAND_REQUIREMENT_PERCENT // 100 for r in requirement]
         path = "data/weapons/%s/%s.tres" % (family, family)
         text = open(os.path.join(ROOT, path)).read()
         damage = int(_field(text, "damage"))
@@ -362,7 +371,8 @@ def weapons(spec, requirement):
         for t, (wid, name) in enumerate(names):
             path = "data/weapons/%s/%s.tres" % (family, wid)
             if not percents and t != 1:  # kept as it is
-                out.append((path, open(os.path.join(ROOT, path)).read(), t + 1, wid))
+                kept = _set(open(os.path.join(ROOT, path)).read(), "requirement", requirement[t], "damage")
+                out.append((path, kept, t + 1, wid))
                 continue
             w = _set(text, "requirement", requirement[t], "damage")
             w = _set(w, "tier", t + 1, "requirement")

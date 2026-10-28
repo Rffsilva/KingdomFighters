@@ -2,7 +2,7 @@
 
 Races add variety to enemies, missions and dungeons (decided 2026-10-24, from the user's Races definition document). The **humans** are who the player is: the first race, **100% on every stat**, jacks of all trades and the frame of reference for every other race. For now races are **enemy only**: the player is a human. They can be unlocked later.
 
-Built so far (2026-10-24): the race data, the star chart and its budget tracker, the multipliers in the sim, the **Goblins** and the **Skeletons**, the soldier unit types (**Grunt, Champion, Elite**) and a race and unit picker for the Training Room's dummy. Soldiers have their own weapons and armor since 2026-10-25 (see Soldier gear). Not built yet: Fighters and Bosses of a race (data hooks only), Civilians, more races (the next themes' races), soldier weapons for the humans.
+Built so far (2026-10-24): the race data, the star chart and its budget tracker, the multipliers in the sim, the **Goblins** and the **Skeletons**, the soldier unit types (**Grunt, Champion, Elite**) and a race and unit picker for the Training Room's dummy. Soldiers have their own weapons and armor since 2026-10-25 (see Soldier gear). Race Fighters were built 2026-10-28 (see Race Fighters below). Not built yet: Civilians, more races (the next themes' races), soldier weapons for the humans.
 
 ## The race star chart
 
@@ -95,9 +95,40 @@ The Grunt, Champion and size numbers come from the document; the Health numbers,
 
 How a unit is held back: `UnitData` flags (`allow_medium`, `allow_heavy`, `can_block`, `can_dodge`, `uses_skills`, `has_mana`, `has_super_gauge`) are read by the sim, whatever the loadout: a Grunt with a spear and shield still only has the light, and the AI never presses what a unit can't do. Data in `data/units/`.
 
-**Fighters** are the same as players: they have stats, Skills and the archetypes of their race, are named and show their resources. The unit exists (`data/units/fighter.tres`, everything on at 100%); building them (picking an archetype of the race, naming them, drawing their bars over their head) is next.
+**Fighters** are the same as players: they have stats, Skills and the archetypes of their race, are named and show their resources. The unit is `data/units/fighter.tres` (everything on at 100%); the **named Fighters** of each race are built, see Race Fighters below.
 
 **Civilians** (blacksmiths, farmers, medics) come later. **Bosses** are a class of their own with their own sizes, abilities and definition; each is built on its own. The Crypt's three goblin bosses are built (2026-10-25), see [bosses.md](bosses.md); the goblin god, a huge goblin with floor-wide area attacks and rocks to hide behind, is an idea for later.
+
+### Race Fighters (decided and built 2026-10-28, numbers Proposed)
+
+Ricardo: "A fighter unit is an AI fighter from that race. You can create 4 of them per race with the archetypes and skills you see more fit for that race. Also, since monsters levels change you should do a level and item progression for them. This way each time the player's see the fighters they are also evolving as the player does. Give them names and a bit of character as well."
+
+**What a Fighter is.** A named AI fighter of a race (unit type Fighter, 100% of its race) built **like a player**: an archetype (its stat, its weapon family, its Skill pool, its armor), the stat points a player of its level has (6 a level, split by `stat_weights`; heavy armor is held to what its Carry Weight can carry), real gear with gems and an Upgrade level, 2 Specials, a Super and an Ultimate with their Skill upgrades baked in. It has a **name**, an **epithet** and a **bio** (a few lines of character; they are also in the Glossary). It uses the Brigand's AI and the normal sim rules: nothing special in the sim, so Versus-style symmetry and rollback are unchanged. `FighterStats.race_fighter` is its id and `title()` shows its name.
+
+**24 Fighters, 4 a race, 4 different archetypes in a race** (all 10 archetypes are used; `tools/gen_race_fighters.py` writes `data/race_fighters/<race>/<id>.tres` and `rules.tres`):
+
+| Race | Fighters (archetype) |
+|---|---|
+| Goblins | Nix Knifewhisper, the Ratcatcher (Assassin) · Brindle Longshot, Eyes-of-the-Marsh (Ranger) · Mizzle Sparkfinger, the Fuse-Witch (Wizard) · Grubnok Pitbrawler, Ten-Teeth (Gladiator) |
+| Skeletons | Sir Vael Hollowheart, the Oathless (Crusader) · Sister Mourn, Bride of Bells (Cleric) · Archivist Ossian, the Last Reader (Scholar) · Wen Dusthand, Silent Reaper (Monk) |
+| Orcs | Rukka Skullsplitter, Blood-Drum (Barbarian) · Dagmar Redsand, the Pit Champion (Gladiator) · Gorlag Barkspeaker, Shaman of the Three Fires (Druid) · Taz Ironfist, Fist of the Horde (Monk) |
+| Trolls | Boulderhand Tuk, the Mountain's Son (Barbarian) · Mossmother Gurl, Hag of the Bog (Druid) · Old Knobb, the Riddler (Scholar) · Brom Ridgehunter, the Cave-Stalker (Ranger) |
+| Demons | Zel'thara Cindermind, Mistress of the Pyre (Wizard) · Vex Silkblade, the Pact-Breaker (Assassin) · Karzul Oathbreaker, the Hellbound Knight (Crusader) · Mammon Ledgerhorn, the Collector of Debts (Scholar) |
+| Dragonkin | Syrah Windtalon, Skyshot (Ranger) · Drakkon Scalewarden, Wyrm-Shield (Barbarian) · Sunjael Dawnscale, the Flame-Priest (Cleric) · Ilvane Frostbrand, the Winter Wyrmling (Wizard) |
+
+**Where they appear.** The Fighter that ends a dungeon's **second floor** (dungeon level 3) is one of its race's four, **drawn from the dungeon's seed** (`DungeonGenerator._spawn` gives the spawn a `fighter` id from a random stream of its own, so nothing else on the map moves; a co-op party and the server see the same one). Floor 1 ends with an Elite and floor 3 with the boss, so those have none. The wave **Arena** takes its Fighters (round 2's hard wave, round 3's waves) from the chosen race's four **in turn**. The Training Room dummy has a **Dummy Fighter** pick (Plain, or the race's 1st to 4th).
+
+**Progression** (`RaceFighterRules`, `data/race_fighters/rules.tres`; the monster level the dungeon or the Arena round sets, so a Fighter is as strong as the party it meets, and the same four Fighters are met again and again, each time more evolved). A Fighter at level L has:
+- **Stat points** 6 × L, as a player.
+- **Gear tier** 1 to 4 from level 1 / 5 / 10 / 15 (where a player's points reach each tier's requirement: 30 points at level 5, 60 at 10, 90 at 15), its weapon family and off hand (or two hands) and the whole armor set of the tier.
+- **Rarity** Normal, Uncommon from level 8, Rare from level 16 (1, 2, 3 gem slots), each slot a gem of the Fighter's picks (`weapon_gems` in the weapon, `armor_gems` in every armor piece), **small, medium from level 10, large from level 20**.
+- **Upgrade level** +0 until level 5, then up to **+12 at level 30**.
+- **Skills**: it learns the Specials in its list at levels 1, 1, 8, 14, 20, 26, the Supers at 1, 12, 24 and the Ultimates at 1, 20, and fights with the **newest** 2 Specials, Super and Ultimate (its early Skills are weaker, the late ones are the capstones).
+- **Skill upgrades**: tier I from level 10, tier II from 18, the Mutation from 26, down its own path (`upgrade_path`, "a1m", "b2n"...), on every equipped Skill, baked into a copy of the Skill like a player's (`SkillUpgrades.bake_kit`), so Resonance counts too.
+
+The builder is `RaceFighters.build` (`scripts/sim/race_fighters.gd`); `DungeonRunner.named_fighter_stats` puts a Fighter on the monsters' team. A level 1 Fighter equals a new character; a level 30 one equals a fully geared level 30 character in a (weaker than the best) Rare +12 tier 4 kit. Rarity stops at Rare (no Legendary exists).
+
+Tests: `tests/test_race_fighters.gd`.
 
 ### Soldier levels
 

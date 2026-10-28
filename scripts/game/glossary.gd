@@ -164,7 +164,7 @@ static func _power(r: StatRules, h: Color) -> String:
 	return _part("Weapons and Power", h) + """[b]Weapon types[/b]: a weapon is Melee, Ranged, Magic or Holy, or several of them (a throwing axe can be Melee and Ranged). Its types decide which Skills it lets you use.
 [b]Base damage[/b]: every weapon has one. Its Combo hits and its Unique deal a percent of it (the chain's hits less than 100%% to a bit over, the Unique more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
 [b]Scaling[/b]: each weapon scales with one or two stats. A scaling of 100 in Strength means +1%% damage per effective Strength point. Two-handed weapons get +%d%% scaling on top.
-[b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your main hand weapon's scaling with your stats, whatever its types. An off hand (a shield, seal, catalyst or buckler) adds nothing to it: it only blocks. Your Power is shown in the Training Room's Character tab.
+[b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your main hand weapon's scaling with your stats, whatever its types. An off hand (a shield, seal, catalyst or buckler) adds nothing to it: it only blocks, and it needs only half the stat points of a main hand weapon of its tier, so a hybrid can use the shield of either parent. You pick your starting weapons when you create a character. Your Power is shown in the Training Room's Character tab.
 [b]Weapon readout[/b]: the Armory, the Gemsmith and the Celestial Blacksmith show each weapon's base damage, its scaling, your Power with it and the damage its Combo chain and its Unique deal you now (upgrade level included, before the target's armor). The Blacksmith also shows what the next level would deal.
 [b]Neutral Skills[/b] ignore Power: they have their own damage and scaling.""" % [
 		r.two_handed_scaling_percent - 100]
@@ -324,7 +324,26 @@ static func _races(h: Color) -> String:
 	for unit in _units_in_order():
 		text += "\n[b]%s[/b]: %s" % [unit.display_name, unit.description]
 	text += "\n\n[b]Bones[/b]: a defeated Skeleton falls in a pile of bones. Any hit on the pile breaks it for good; left alone, it rises again."
+	text += _fighters()
 	text += _bosses()
+	return text
+
+
+## The named Fighters of each race, from RaceFighters: who they are, the archetype they fight as and
+## what the monster level changes in them.
+static func _fighters() -> String:
+	var rules := RaceFighters.RULES
+	var text := "\n\n[b]Fighters[/b]: AI fighters built like players, four for each race, each with a name and a character. A Fighter guards the end of a dungeon's second floor (which one is drawn from the dungeon's seed) and joins the Arena's waves. They grow with the monster level, as you do: they wear gear tier %s at levels %s, with gems and a +level that climb, learn newer Skills, and upgrade them from level %s." % [
+		"1 to 4", ", ".join(rules.tier_levels.map(func(l): return str(l))),
+		", ".join(rules.upgrade_levels.map(func(l): return str(l)))]
+	for race in _races_in_order():
+		var list := RaceFighters.of_race(race.id)
+		if list.is_empty():
+			continue
+		text += "\n\n[b]%s Fighters[/b]" % race.display_name
+		for f in list:
+			var archetype: ArchetypeData = load("res://data/archetypes/%s.tres" % f.archetype)
+			text += "\n[b]%s, %s[/b] (%s): %s" % [f.display_name, f.epithet, archetype.display_name, f.bio]
 	return text
 
 

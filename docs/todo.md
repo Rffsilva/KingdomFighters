@@ -167,9 +167,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 ## Races and enemies (see [design/races.md](design/races.md))
-- [ ] **Fighters** of a race (data hook only; the Bosses are built, see design/bosses.md). (added 2026-10-25)
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** what is a Fighter (normal gear and Skills, the unit type between an Elite and a player?) in numbers and rules? Recommended: a Fighter is built from a character sheet at a level.
+- [x] **Fighters** of a race (built 2026-10-28): 24 named Fighters, 4 a race, built like players from an archetype, with a level and item progression tied to the monster level; they end a dungeon's second floor and fill the Arena's Fighter places. See [design/races.md](design/races.md#race-fighters-decided-and-built-2026-10-28-numbers-proposed).
+- [ ] **Race Fighters: portraits and looks**: the Fighters wear their race's body and their archetype's gear but share a face and colors; give each a look of its own (face, hair, skin, dye) in `RaceFighterData` and a line when they appear (the Gatekeeper's lines and a name card when the floor's Fighter wakes). (added 2026-10-28, Race Fighters thread)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Race Fighters: drops and XP**: a named Fighter pays the Fighter rank's XP and the floor's chest only; give them a drop of their own (a piece of their gear, gold) so meeting one is worth it. (added 2026-10-28, Race Fighters thread)
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** should a Fighter drop one piece of what it wears (at its tier, rarity and gems) when beaten? Recommended: yes, one piece, only on the dungeon floor, rolled with `ChestRoller`'s tier rules.
 - [x] **The Skeletons** (built 2026-10-25): stat chart, bone body, the Rattling Bones passive (a pile of bones that gets up after 5 seconds unless a hit breaks it), soldier weapons, voice. See [design/races.md](design/races.md#skeletons).
 - [ ] **More races**: one for each remaining theme (caves, flooded ruins, frozen keep), each with its look, stat chart (the budget tool checks it), passive, voice and soldier weapons. (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
@@ -253,6 +256,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which theme and race next? Recommended: the Frozen Keep with a frost race (ice is the damage type with the fewest enemies), so its colors and stone read apart from the Crypt and the Graveyard.
 - [ ] **Tier 1 armor looks drab** (art review, low): the starting tier is the dullest art in the game and the first thing a new character shows in the creator. (added 2026-10-25, art review thread; design: [equipment-and-loot.md](design/equipment-and-loot.md))
+- [ ] **Look at the creator's Weapons step in a real window** (added 2026-10-28, starting weapons thread): the step is built and tested headless (tiles, two-handed lock, preview holds the pick) but nobody has seen it in a screenshot or on a phone; check the layout (`tools/menu_audit.gd`, `PHONE=1`), the detail line and whether the weapon tiles need a clearer "main hand / off hand" header. **Status:** ready
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** should tier 1 sets get more color and a distinguishing detail each? Recommended: yes, one accent color and one trim per archetype, keeping the tier 4 sets the richest.
 

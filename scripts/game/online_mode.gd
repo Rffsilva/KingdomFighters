@@ -309,7 +309,7 @@ func _open_creator() -> void:
 	_creator.finished.connect(func(archetype: ArchetypeData, look: Appearance, given: String):
 		var c := CharacterSheet.new()
 		if archetype:
-			c.start_as(archetype)
+			c.start_as(archetype, _creator.weapons)
 		c.name = given if given != "" else "Fighter %d" % (free + 1)
 		c.appearance = look
 		_roster.slots[free] = c

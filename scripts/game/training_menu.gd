@@ -226,6 +226,10 @@ func _build_training_tab() -> Control:
 		func(i):
 			room.dummy_unit = i
 			room.reset())
+	_add_choice(grid, "Dummy Fighter", TrainingRoom.FIGHTER_NAMES, room.dummy_fighter,
+		func(i):
+			room.dummy_fighter = i
+			room.reset())
 	_add_choice(grid, "Dummy drops", TrainingRoom.DROP_NAMES, room.dummy_drops,
 		func(i):
 			room.dummy_drops = i
