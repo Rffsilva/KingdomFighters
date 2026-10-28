@@ -159,7 +159,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Gems that trade a cost for damage** (added 2026-10-27, gem rework; the user: "I would maybe consider it, but not for now"): Overcharge and similar, an exception to "damage is not a gem".
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [x] **Gem effects without a visual cue** (built 2026-10-28): Thorns damage pops on the attacker with a burst of briars (`thorns` event, `ArenaView`), and Wide Cast's bigger area and Reach's longer swing are drawn at their gem size (`CombatSim.area_radius_of` / `reach_gem_of`, the same numbers the hitbox uses).
-- [ ] **A sound for Thorns damage** (added 2026-10-28): the cue is drawn but silent; `SoundMap` could give the `thorns` event a short sting.
+- [x] **A sound for Thorns damage** (built 2026-10-28): `thorns_hit`, a short briar sting played where the attacker stands (`SoundDirector`, `tools/audio/sfx_lib.py`).
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [x] **Add / Reduce / Increase / Decrease wording across the game** (built 2026-10-28): the gems and the Glossary follow Add and Reduce (flat), Increase and Decrease (percent); older text elsewhere (Skills, stats, docs) still says Reduce for a percentage.
   **Status:** ready · **Size:** S · **Waiting for:** nothing
@@ -257,7 +257,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** should tier 1 sets get more color and a distinguishing detail each? Recommended: yes, one accent color and one trim per archetype, keeping the tier 4 sets the richest.
 
-- [ ] **Combat feedback: follow-ups** (2026-10-27): the Barrier shell, armor sparks, screen shake and the Arena's hard wave cue are built (view side only), and since 2026-10-28 so are the Settings switch for the screen shake, violet sparks on Delayed damage ticks and the hard wave pulse when a dungeon boss calls soldiers; not built: a look at the shell's size on very large bosses. (added 2026-10-27, in-world combat feedback thread; design: [art-style.md](design/art-style.md#defenses))
+- [ ] **Combat feedback: follow-ups** (2026-10-27): the Barrier shell, armor sparks, screen shake and the Arena's hard wave cue are built (view side only), and since 2026-10-28 so are the Settings switch for the screen shake, violet sparks on Delayed damage ticks and the hard wave pulse when a dungeon boss calls soldiers; the shell's size on very large bosses was checked 2026-10-28: it follows the fighter's size (`_shell_radii`, tested for Troll and Goblin). Nothing left here but looks in a real browser. (added 2026-10-27, in-world combat feedback thread; design: [art-style.md](design/art-style.md#defenses))
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 - [ ] **Hair and wide armor**: hair is kept out of the bare torso plus 2.5 px (`looks.clear_torso`), but it is drawn over the armor, so on the back facings long hair lies on top of capes and pauldrons instead of passing under them, and a Mohawk or topknot shows through a circlet's ring. (added 2026-10-25, hair clipping thread; design: [art-style.md](design/art-style.md#hair-and-the-body)) Checked again 2026-10-27 (bare head, Warlord cape, 5 facings): from behind long hair lies over the cape and reads fine; a Mohawk or topknot under a circlet is still open.

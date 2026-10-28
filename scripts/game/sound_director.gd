@@ -80,6 +80,8 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 			elif e.get("damage", 0) > 0 and target.stats.total_defense(sim.rules) > 0:
 				_add(out, &"armor_clang", target.pos, 0.6)
 			_add(out, map.pain_sound(_race_of(target), e.poise), target.pos, 0.9, _voice_pitch(target))
+		"thorns":
+			_add(out, &"thorns_hit", sim.fighters[e.attacker].pos, 0.7)
 		"block":
 			_add(out, map.defense_sound(e.defense, false), target.pos)
 		"parry":

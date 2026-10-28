@@ -15,7 +15,7 @@ var _failures: Array[String] = []
 
 func _init() -> void:
 	var bank := SoundBank.load_file()
-	for n in ["barrier_hit", "barrier_break", "armor_clang", "jingle_hard_wave"]:
+	for n in ["barrier_hit", "barrier_break", "armor_clang", "thorns_hit", "jingle_hard_wave"]:
 		_check(bank.has(n), "%s is in the sound bank" % n)
 
 	# The sounds follow the hit's defense.
@@ -33,6 +33,10 @@ func _init() -> void:
 	sim = _sim(PLAYER)
 	seen = _sounds(sim, _hit(5, 0))
 	_check(not &"armor_clang" in seen and not &"barrier_hit" in seen, "a bare fighter has neither: %s" % [seen])
+
+	# Thorns damage rings on whoever hit the wearer.
+	seen = _sounds(sim, {"type": "thorns", "attacker": 0, "target": 1, "damage": 4})
+	_check(&"thorns_hit" in seen, "Thorns damage has a sting: %s" % [seen])
 
 	# The view: sparks on armor, a shattering Barrier, a shake for heavy blows.
 	sim = _sim(GLADIATOR)
@@ -81,6 +85,21 @@ func _init() -> void:
 	_check(not ViewSettings.screen_shake, "the switch is saved")
 	ViewSettings.set_screen_shake(true, cfg)
 	DirAccess.remove_absolute(cfg)
+
+	# The Barrier shell grows with a big fighter (Troll 140%) and shrinks with a small one (Goblin 80%).
+	sim = _sim(WIZARD)
+	view = _view(sim)
+	var base: Vector2 = view._shell_radii(sim.fighters[1])
+	for pair in [["troll", 1.0], ["goblin", 1.0]]:
+		sim.fighters[1].stats = sim.fighters[1].stats.duplicate()
+		sim.fighters[1].stats.race = load("res://data/races/%s.tres" % pair[0])
+		var r: Vector2 = view._shell_radii(sim.fighters[1])
+		if pair[0] == "troll":
+			_check(r.x > base.x * 1.2 and r.y > base.y * 1.2, "a Troll's shell is bigger: %s vs %s" % [r, base])
+		else:
+			_check(r.x < base.x * 0.9 and r.y < base.y * 0.9, "a Goblin's shell is smaller: %s vs %s" % [r, base])
+	sim.fighters[1].stats.race = null
+	view.free()
 
 	sim = _sim(WIZARD)
 	view = _view(sim)
