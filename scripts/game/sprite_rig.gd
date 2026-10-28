@@ -259,6 +259,9 @@ extends Resource
 @export var strike_lunge_target_percent := 90
 ## The most the fighter steps in (px; grows with the body).
 @export var strike_lunge_max := 48.0
+## The step is eased in over this many frames before the first active frame (it was a pop), so it
+## reads as a step into the strike and not as the fighter jumping ahead.
+@export var strike_lunge_ramp_ticks := 8
 
 @export_group("Two-handed weapons")
 ## Two-handed weapons held in the off hand (bows): drawn centered on the
