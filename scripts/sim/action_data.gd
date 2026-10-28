@@ -201,6 +201,20 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var stop_in_range := false
 
 
+## A Skill copied with its upgrades and resonance baked into its numbers
+## (docs/design/skill-upgrades.md): the data file it is a copy of and the
+## upgrade nodes applied. Empty for the shared data resource itself.
+var baked_from := ""
+var baked_nodes: PackedStringArray = PackedStringArray()
+## The effects baked in (upgrades and Resonance added up), so the copy can be rebuilt.
+var baked_fx := {}
+
+
+## The data file this Skill comes from (a baked copy's source).
+func data_path() -> String:
+	return baked_from if baked_from != "" else resource_path
+
+
 func has_melee_hitbox() -> bool:
 	return kind == Kind.ATTACK and not no_hitbox and (projectile == null or reach > 0 or area_radius > 0)
 

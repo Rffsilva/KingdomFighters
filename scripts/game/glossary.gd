@@ -115,13 +115,25 @@ static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 
 
 static func _skills(c: SimConfig, h: Color) -> String:
-	return _section("Skills and buffs", h, "Specials, Supers and Ultimates are your special moves, and some of them give a short boost called a buff.") + """[b]Skills[/b] is the name for all three kinds of special moves: Specials, Supers and Ultimates. You carry 2 Specials, 1 Super and 1 Ultimate, on the top buttons. On a run, you'll learn new ones by picking 1 of 3 random offers, weighted by your stats.
+	return _section("Skills and buffs", h, "Specials, Supers and Ultimates are your special moves, and some of them give a short boost called a buff.") + """[b]Skills[/b] is the name for all three kinds of special moves: Specials, Supers and Ultimates. You carry 2 Specials, 1 Super and 1 Ultimate, on the top buttons, and start with the four you pick when you make your character. At each Skill level-up you either learn a new Skill (1 of 3 random offers, weighted by your stats) or upgrade one you already have.
 [b]Specials[/b]: your two Special buttons (LB and RB on a gamepad). They cost Mana only. Spells, dashes, reversals, projectiles: the moves you build your game around.
 [b]Supers[/b]: cost 1 bar of SG and no Stamina (LT on a gamepad). They stagger harder than any attack (super poise) and you're invulnerable during their startup, so they work as reversals.
 [b]Ultimates[/b]: cost 2 bars and no Stamina (RT on a gamepad). Invulnerable during startup and active frames, and they can cancel anything, at any time, even a whiff. The only moves that make a Boss flinch.
 [b]Skill types[/b]: a Skill is [b]Melee[/b], [b]Ranged[/b], [b]Magic[/b] or [b]Holy[/b], and needs a weapon of that type in either hand of the current set to be used (Fists count as Melee). [b]Neutral[/b] Skills need no weapon. The screen marks the Skills your weapons in hand can't use.
 [b]Skill icons[/b]: an icon is the shape of the Skill's effect, in its damage type's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Precision, a flame for Spirit, chevrons for Dexterity), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.
-[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" + _purposes()
+[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" + _purposes() + _upgrades()
+
+
+## Skill upgrades and Resonance (data/skill_upgrades.json).
+static func _upgrades() -> String:
+	var text := "\n[b]Upgrades[/b]: every Skill has a tree of 3 tiers. Pick one of two at tier I, one of the two that branch from it at tier II, then one of two Mutations. The Trainer takes a tree back for free so you can spend its picks again. Upgrades stay with the Skill, and its card shows what each one changes in that Skill's own numbers."
+	text += "\n[b]Tags[/b]: every Skill has tags: its element (Fire, Ice, Nature, Blade, Blunt, Lightning, Holy, Arcane, Ki) and how it travels (Projectile, Area, Dash). A Mutation can add a tag."
+	text += "\n[b]Resonance[/b]: when two or more of your equipped Skills share a tag, they resonate, and the bonus grows with how many share it."
+	var resonance: Dictionary = SkillUpgrades.data().get("resonance", {})
+	for tag in resonance:
+		text += "\n    • [b]%s[/b]: %s; %s" % [tag, SkillUpgrades.resonance_text(tag, 2).trim_prefix(tag + " x2: "),
+			SkillUpgrades.resonance_text(tag, 3).trim_prefix(tag + " x3: ") + " with three or more"]
+	return text
 
 
 ## The Skill purposes (data/skill_purposes.json): one line each.
@@ -159,7 +171,7 @@ static func _power(r: StatRules, h: Color) -> String:
 [b]Base damage[/b]: every weapon has one. Its Combo hits and its Unique deal a percent of it (the chain's hits less than 100%% to a bit over, the Unique more), and so do Melee and Ranged Skills. Caster weapons have a low base damage: their strength is in their spells.
 [b]Scaling[/b]: each weapon scales with one or two stats. A scaling of 100 in Strength means +1%% damage per effective Strength point. Two-handed weapons get +%d%% scaling on top.
 [b]Power[/b]: the bonus your weapons give to everything you deal, in percent. It's your main hand weapon's scaling with your stats, whatever its types. An off hand (a shield, seal, catalyst or buckler) adds nothing to it: it only blocks. Your Power is shown in the Training Room's Character tab.
-[b]Weapon readout[/b]: the Armory, the Gemsmith and the Celestial Jeweler show each weapon's base damage, its scaling, your Power with it and the damage its Combo chain and its Unique deal you now (gear level included, before the target's armor). The Jeweler also shows what the next level would deal.
+[b]Weapon readout[/b]: the Armory, the Gemsmith and the Celestial Blacksmith show each weapon's base damage, its scaling, your Power with it and the damage its Combo chain and its Unique deal you now (upgrade level included, before the target's armor). The Blacksmith also shows what the next level would deal.
 [b]Neutral Skills[/b] ignore Power: they have their own damage and scaling.""" % [
 		r.two_handed_scaling_percent - 100]
 
@@ -279,7 +291,7 @@ static func _buffs(h: Color) -> String:
 ## Gems: the slots, the weapon gems and the armor gems, with their values.
 static func _gems(h: Color) -> String:
 	var t: GemTable = GearGems.TABLE
-	var text := _section("Gems and gear levels", h, "Gear has no stats of its own: gems set in its slots and the levels the Celestial Jeweler adds make it stronger.") + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear %d, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. A full piece takes a new gem over one it holds, and that one is destroyed. From +%d a piece's gems are locked.
+	var text := _section("Gems and upgrade levels", h, "Gear has no stats of its own: gems set in its slots and the levels the Celestial Blacksmith adds make it stronger.") + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear %d, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. A full piece takes a new gem over one it holds, and that one is destroyed. From +%d a piece's gems are locked.
 [b]Losing a gem[/b]: setting a gem can destroy it. A small gem never breaks, a medium one breaks %d%% of the time and a large one %d%%. The piece and its other gems are never touched, and the gold is spent either way. [b]Steady Hands[/b] costs %d%% of the gold and halves the chance.
 [b]Weapon gems[/b] Decrease the costs you pay a lot of (a percentage) or change what your hits do, and work on either your attacks (the weapon they sit in) or your Skills; they are worth %d%% in a two-handed weapon. [b]Armor gems[/b] mostly Add something you have little of (Health, Stamina, Mana, Barrier, Thorns) and work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health). [b]Thorns[/b] hurt whoever hits you in melee, and [b]Barbs[/b] make your own hits deal a share of your Thorns.
 [table=4][cell][b]Gem[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
@@ -297,7 +309,7 @@ static func _gems(h: Color) -> String:
 	return text
 
 
-## Gear levels: what a level is worth and the jewels' ladder, from the jewel table.
+## Upgrade levels: what a level is worth and the jewels' ladder, from the jewel table.
 ## Races, their passives and the soldier unit types, written from
 ## data/races/ and data/units/.
 static func _races(h: Color) -> String:
@@ -371,8 +383,8 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 [b]The end chest[/b]: once the monsters of the last room are dead, each player breaks their own chest (stand by it and press Use). It holds gear, jewels, a gem and gold, goes to your [b]Armory[/b], which has no limit and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
 [b]Gold[/b] from mini-bosses is kept only if the dungeon is cleared.
 [b]The Arena[/b]: the courtyard's Arena door has waves of soldiers in rounds of 5, with a race and a monster level of your pick, a harder wave every round and no end; walk out to open a chest.
-[b]The Armory[/b] is your account's one normal chest, in your castle's courtyard: the gear from the end chests lands in it, every character shares it (no limit on pieces), and you can wear anything in it from its Equipment tab (what it replaces goes back in; the Skills tab is there too). Your jewels are in it too (the Celestial Jeweler uses them). Stat requirements still lock a piece until you meet them.
-[b]The Kingdom Bank[/b] is a stone strongroom in your castle's courtyard, east of the Celestial Jeweler's counter, for what you don't want (%d pieces, gear only, no gold). In a Kingdom on the game server it belongs to the Kingdom: every member puts pieces in and takes them out of the same bank, and the server moves each piece, so two members can't take the same one. In your own castle it is yours, shared by your characters. Pieces move between it and your [b]Armory[/b], one press each; a full chest keeps the piece where it was, and nothing is sold. The Armory is the account's, the Kingdom Bank is the Kingdom's.""" % [
+[b]The Armory[/b] is your account's one normal chest, in your castle's courtyard: the gear from the end chests lands in it, every character shares it (no limit on pieces), and you can wear anything in it from its Equipment tab (what it replaces goes back in; the Skills tab is there too). Your jewels are in it too (the Celestial Blacksmith uses them). Stat requirements still lock a piece until you meet them.
+[b]The Kingdom Bank[/b] is a stone strongroom in your castle's courtyard, east of the Celestial Blacksmith's counter, for what you don't want (%d pieces, gear only, no gold). In a Kingdom on the game server it belongs to the Kingdom: every member puts pieces in and takes them out of the same bank, and the server moves each piece, so two members can't take the same one. In your own castle it is yours, shared by your characters. Pieces move between it and your [b]Armory[/b], one press each; a full chest keeps the piece where it was, and nothing is sold. The Armory is the account's, the Kingdom Bank is the Kingdom's.""" % [
 		", ".join(ranks), x.mini_boss_percent, x.difference_percent_per_level, x.difference_min_percent,
 		x.difference_max_percent, x.xp_to_next_per_level, r.max_level,
 		r.special_every_levels, r.super_every_levels, r.ultimate_every_levels, x.chest_xp_per_level,
@@ -382,15 +394,18 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 static func _gear_levels(h: Color) -> String:
 	var t: JewelTable = GearLevels.TABLE
 	var chaos_from := t.extra_jewels_from_level
-	return _part("Gear levels and jewels", h) + """A piece of gear goes from +0 to +%d. Each [b]gear level[/b] Increases everything the piece gives by %d%%: a weapon's damage and the heals of its Skills, an armor piece's defense, Barrier, Delayed damage and Health (+%d is %d%%). The [b]Celestial Jeweler[/b], at his counter in your castle's courtyard, raises it with [b]jewels[/b] from the chests, one per level:
+	return _part("Upgrade levels and jewels", h) + """A piece of gear goes from +0 to +%d. Each [b]upgrade level[/b] Increases everything the piece gives by %d%%: a weapon's damage and the heals of its Skills, an armor piece's defense, Barrier, Delayed damage and Health (+%d is %d%%). The [b]Celestial Blacksmith[/b], at his counter in your castle's courtyard, raises it with [b]jewels[/b] from the chests, one per level:
 [b]Jewel of Power[/b]: +1 to +%d, always works.
 [b]Jewel of Chance[/b]: +%d to +%d, works %d%% of the time; a failure sends the piece back to +%d (a +%d piece stays +%d).
 [b]Jewel of Chaos[/b]: +%d to +%d, works %d%% of the time; a failure [b]destroys the piece and its gems[/b]. Add more jewels of any kind to raise the chance (Power +%d%%, Chance +%d%%, Chaos +%d%% each), up to %d%%.
-The jewel is spent whether it works or not. From +%d the piece's colors are at their most intense, from +%d a shine crosses it and from +%d it glows; its gems are locked from +%d.""" % [
+The jewel is spent whether it works or not.
+[b]Merge[/b], the Blacksmith's other tab: %d equal pieces of the Armory (same base, same rarity) make 1 piece of that base one rarity up (Normal, Uncommon, Rare), at +0 with empty gem slots. The gems of the pieces given up come back to your pouch; their upgrade levels are lost.
+From +%d the piece's colors are at their most intense, from +%d a shine crosses it and from +%d it glows; its gems are locked from +%d.""" % [
 		t.max_level, t.percent_per_level, t.max_level, t.level_percent(t.max_level),
 		t.intensity_until_level,
 		t.intensity_until_level + 1, chaos_from - 1, t.success_percent[t.intensity_until_level], t.fail_to[t.intensity_until_level],
 		t.intensity_until_level, t.intensity_until_level,
 		chaos_from, t.max_level, t.success_percent[chaos_from - 1],
 		t.extra_jewel_percent[0], t.extra_jewel_percent[1], t.extra_jewel_percent[2], t.max_success_percent,
+		preload("res://data/loot/merge_table.tres").pieces_needed,
 		t.intensity_until_level, t.shine_from_level, t.glow_from_level, GearGems.TABLE.lock_level]

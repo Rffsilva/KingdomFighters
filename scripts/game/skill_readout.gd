@@ -4,7 +4,7 @@ extends RefCounted
 ## hits deals a character with the weapons in hand, before the target's armor.
 ## It asks a throwaway CombatSim (CombatSim.hit_damage_milli), so the number is
 ## the one combat uses: the Skill's percent of the weapons' damage for a Melee
-## or Ranged Skill, a spell's own base, Power, gear levels and dual wielding.
+## or Ranged Skill, a spell's own base, Power, upgrade levels and dual wielding.
 
 
 ## One hit of `a` by a character with `stats`, in whole points. 0 for a Skill

@@ -1,6 +1,6 @@
 class_name GearInstance
 extends RefCounted
-## A piece of gear with a rarity, gems or a gear level is its own copy of the
+## A piece of gear with a rarity, gems or a upgrade level is its own copy of the
 ## shared data piece (`source_path` names the data file it came from); a plain
 ## piece stays the shared resource. Saved as the data path alone, or a
 ## dictionary {path, rarity, gems, level}.
@@ -41,7 +41,7 @@ static func ensure(item: Resource) -> Resource:
 	return make(item, item.rarity, [], 0) if item.rarity > 0 else item
 
 
-## `item` as its own copy whatever it carries (so its gear level can grow).
+## `item` as its own copy whatever it carries (so its upgrade level can grow).
 static func own(item: Resource) -> Resource:
 	if is_instance(item):
 		return item

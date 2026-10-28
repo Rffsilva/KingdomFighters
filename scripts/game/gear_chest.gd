@@ -256,13 +256,23 @@ func _refresh(focus_slots: bool) -> void:
 	else:
 		slot_buttons = _skill_slots(p)
 		first_choice = _skill_list(p)
-		_info.text = "You equip 2 Specials, a Super and an Ultimate."
+		_info.text = "You equip 2 Specials, a Super and an Ultimate." + _resonance_text()
 		_show_stats()
 	_slot_buttons = slot_buttons
 	if focus_slots or first_choice == null:
 		slot_buttons[mini(picked, slot_buttons.size() - 1)].grab_focus()
 	else:
 		first_choice.grab_focus()
+
+
+## The Resonances the equipped Skills share, one line each (empty when none).
+func _resonance_text() -> String:
+	var worn: Array = sheet.set_skills.filter(func(a): return a != null)
+	var lines: Array[String] = []
+	var active := SkillUpgrades.resonances(worn, sheet.upgrades)
+	for tag in active:
+		lines.append(SkillUpgrades.resonance_text(tag, int(active[tag])))
+	return "\nResonance: " + "   ".join(lines) if not lines.is_empty() else "\nNo Resonance: two Skills with a tag in common (Fire, Ice, Projectile...) strengthen each other."
 
 
 ## The Equipment tab's slots as tiles showing what is worn: the 2 hands, then
@@ -475,9 +485,9 @@ func _equipment_list(p: FighterStats) -> Button:
 
 
 ## The jewels the Armory holds, as tiles with their counts: normal items of
-## the Armory (2026-10-25), used at the Celestial Jeweler, not here.
+## the Armory (2026-10-25), used at the Celestial Blacksmith, not here.
 func _jewel_row() -> void:
-	_small("Jewels in the Armory (the Celestial Jeweler uses them for gear levels):")
+	_small("Jewels in the Armory (the Celestial Blacksmith uses them for upgrade levels):")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_list.add_child(row)
@@ -764,6 +774,10 @@ static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> S
 	var kinds: Array = ["Special", "Super", "Ultimate"]
 	var text := "%s\n%s %s%s\n%s" % [a.display_name, ActionData.skill_class_name(a.required_class),
 		kinds[SkillIcons.kind(a)], ", needs " + needs if needs != "" else "", a.description]
+	var picks: Array = p.upgrades_of(a) if p else []
+	text += "\nTags: " + ", ".join(SkillUpgrades.tags_of(a, picks))
+	if not picks.is_empty():
+		text += "\nUpgrades: " + ", ".join(picks.map(func(id): return str(SkillUpgrades.node(a, str(id)).get("name", id))))
 	var damage := SkillReadout.text(a, p, CONFIG) if p else ""
 	if damage != "":
 		text += "\n" + damage
@@ -773,7 +787,7 @@ static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> S
 ## Why Skill `a` can't be equipped, or "": its requirements not met yet, no
 ## weapon of its type in hand, or already in another slot.
 func locked_reason(a: ActionData, p: FighterStats) -> String:
-	if not a.requirements_met(p):
+	if not CharacterSheet.meets(a, p):
 		return "Locked: needs %s" % a.requirements_text()
 	if not CharacterSheet.usable(a, CharacterSheet.hands(p)):
 		return "Needs a %s weapon in hand" % ActionData.skill_class_name(a.required_class)

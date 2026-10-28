@@ -9,7 +9,7 @@ extends Resource
 const SAVE_PATH := "user://tutorial.cfg"
 const SECTION := "kingdom_tour"
 const NAME := "Kingdom"
-const BLURB := "Walk the castle: the Armory, the Gemsmith, the Jeweler, the Bank, the Trainer, the training pen, the Arena and the Dungeon."
+const BLURB := "Walk the castle: the Armory, the Gemsmith, the Blacksmith, the Bank, the Trainer, the training pen, the Arena and the Dungeon."
 const FINISH := "That is the whole castle. Next: pick a dungeon with the Gatekeeper, or try the Arena. The Trainer is where your levels are picked."
 
 @export var stops: Array[TourStop] = []

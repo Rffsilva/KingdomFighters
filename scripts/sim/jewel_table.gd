@@ -1,7 +1,7 @@
 class_name JewelTable
 extends Resource
-## Gear levels +1 to +12 and the jewels that raise them (docs/design/
-## equipment-and-loot.md, Gear tiers, rarity and gear level, decided
+## Upgrade levels +1 to +12 and the jewels that raise them (docs/design/
+## equipment-and-loot.md, Gear tiers, rarity and upgrade level, decided
 ## 2026-10-25): every level is a multiplier on top of everything the piece
 ## gives, and each step needs one jewel, with a chance of success. Every
 ## number is here (data/loot/jewel_table.tres). The arrays are by the level

@@ -23,6 +23,8 @@ const RANK_NAMES := {&"grunt": "Grunts", &"champion": "Champions", &"elite": "El
 	&"boss": "Bosses"}
 const ICON_SIZE := 32
 const RANK_ICON := 44
+## The height of the Dungeon and Floor lists: about three rows, the rest scrolls.
+const LIST_HEIGHT := 150
 const RANK_ONE := {&"grunt": "a Grunt", &"champion": "a Champion", &"elite": "an Elite", &"fighter": "a Fighter",
 	&"boss": "a Boss"}
 
@@ -91,7 +93,8 @@ func _ready() -> void:
 	_title.text = "The Gatekeeper"
 	column.add_child(_title)
 	var speech := Label.new()
-	speech.text = "\"The dungeon waits below. Who goes down, and how deep?\""
+	speech.text = ""
+	speech.visible = false
 	speech.modulate = Color(STYLE.bone, 0.85)
 	column.add_child(speech)
 	# Everything between the speech and the buttons scrolls, so Descend and Step
@@ -115,11 +118,13 @@ func _ready() -> void:
 	left.add_child(_heading("Dungeon"))
 	_theme_box = VBoxContainer.new()
 	_theme_box.add_theme_constant_override("separation", 6)
-	left.add_child(_theme_box)
+	_theme_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_child(_scrolled(_theme_box, LIST_HEIGHT))
 	left.add_child(_heading("Floor"))
 	_level_box = VBoxContainer.new()
 	_level_box.add_theme_constant_override("separation", 6)
-	left.add_child(_level_box)
+	_level_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_child(_scrolled(_level_box, LIST_HEIGHT))
 	left.add_child(_heading("Difficulty"))
 	var modes := HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 6)
@@ -357,25 +362,37 @@ func _input(event: InputEvent) -> void:
 		close()
 
 
+## `box` in a scroll window of `height` pixels, so a long list stays short.
+static func _scrolled(box: Control, height: int) -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, height)
+	scroll.follow_focus = true
+	scroll.add_child(box)
+	return scroll
+
+
+## The floor's own name: "Crypt II: the Champions' Hall" becomes "the Champions' Hall".
+static func short_floor_name(full: String) -> String:
+	var at := full.find(": ")
+	return full.substr(at + 2) if at >= 0 else full
+
+
 ## What a level holds, in words, from its data.
 static func describe(theme: DungeonTheme, number: int) -> String:
 	var lvl := theme.level_data(number)
 	if lvl == null:
 		return ""
 	var lines: Array[String] = []
-	var ranks: Array[String] = []
-	for rank in lvl.rank_weights:
-		ranks.append(RANK_NAMES.get(rank, String(rank).capitalize()))
-	lines.append("Rooms: %s." % " and ".join(ranks))
 	if lvl.boss_room:
-		lines.append("At the end: a BOSS guards the chests, one of %s (a different one each seed)." % ", ".join(boss_names(theme)))
+		lines.append("BOSS: %s" % " / ".join(boss_names(theme)))
 	else:
-		lines.append("At the end: %s." % RANK_ONE.get(lvl.end_rank, String(lvl.end_rank)) + (
-			", at your level" if lvl.end_rank == &"fighter" else ""))
+		lines.append("End: %s%s" % [RANK_ONE.get(lvl.end_rank, String(lvl.end_rank)).trim_prefix("an ").trim_prefix("a ").capitalize(),
+			" (your level)" if lvl.end_rank == &"fighter" else ""])
 	if lvl.mini_bosses > 0:
-		lines.append("%d mini-boss%s (%s), each dropping gold and potions." % [lvl.mini_bosses,
-			"es" if lvl.mini_bosses > 1 else "", String(lvl.mini_boss_rank).capitalize()])
-	lines.append("Spikes hurt.")
+		lines.append("%d mini-boss%s (%s)" % [lvl.mini_bosses, "es" if lvl.mini_bosses > 1 else "",
+			String(lvl.mini_boss_rank).capitalize()])
+	lines.append("Spikes")
 	return "\n".join(lines)
 
 
@@ -443,12 +460,12 @@ func _refresh(focus := true) -> void:
 	for f in _level_buttons.size():
 		var floor_data := dungeon.level_data(dungeon.level_of_floor(f + 1))
 		var open := DungeonRun.floor_open(sheet, theme_index, f + 1)
-		_level_buttons[f].text = "Floor %d   %s%s" % [f + 1, floor_data.name if floor_data else "",
+		_level_buttons[f].text = "%d   %s%s" % [f + 1, short_floor_name(floor_data.name) if floor_data else "",
 			"" if open else "   (locked)"]
 		_level_buttons[f].disabled = not open
 		_level_buttons[f].button_pressed = f + 1 == floor_number()
 	var said := dungeon.gatekeeper_line(level)
-	_detail.text = "%s.\n" % recommended_text(dungeon) + ("\"%s\"\n" % said if said != "" else "") + describe(dungeon, level)
+	_detail.text = describe(dungeon, level)
 	_fill_ranks(dungeon.level_data(level))
 	_monster_label.text = "Level %d%s" % [monster_level,
 		"" if level_changed else "  (the party's)"]

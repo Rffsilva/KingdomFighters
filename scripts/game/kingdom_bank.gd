@@ -1,6 +1,6 @@
 extends "res://scripts/game/gem_smith.gd"
 ## The Kingdom Bank, the stone strongroom in the castle courtyard east of the
-## Celestial Jeweler's counter: the Kingdom's storage, for most of the things
+## Celestial Blacksmith's counter: the Kingdom's storage, for most of the things
 ## the characters don't want, kept apart from the Armory (the account's chest,
 ## docs/design/loot-drops.md, Storage). Built on the Gemsmith's menu: the
 ## Kingdom Bank is the left list and the Armory (where the dungeons' loot

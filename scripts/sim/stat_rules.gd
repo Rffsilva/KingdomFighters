@@ -262,7 +262,7 @@ func melee_bonus_milli(s: FighterStats) -> int:
 func off_hand_effect(w: WeaponData, s: FighterStats) -> int:
 	if w.scaling == null:
 		return 0
-	# The tier's weight (40 / 100 / 150 / 200%) and the gear level scale it.
+	# The tier's weight (40 / 100 / 150 / 200%) and the upgrade level scale it.
 	var points := eff(w.scaling_points(s)) * w.scaling.top_weight() / 100 * GearLevels.percent(w) / 100
 	match w.off_hand_kind:
 		WeaponData.OffHand.SHIELD:

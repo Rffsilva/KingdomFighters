@@ -24,8 +24,8 @@ const ARMORY_PLINTH := 12.0
 const ARMORY_HEIGHT := 120.0
 const ARMORY_CHEST := 22.0
 const GEMSMITH_SCALE := 1.35
-const JEWELER_SCALE := 1.35
-## How far the Celestial Jeweler's jewel floats up and down, and how fast.
+const BLACKSMITH_SCALE := 1.35
+## How far the Celestial Blacksmith's jewel floats up and down, and how fast.
 const JEWEL_BOB := 3.0
 const JEWEL_BOB_SPEED := 0.06
 ## The gate hall: its north wall (with the great gate), the low south wall,
@@ -267,8 +267,8 @@ func props() -> Array[Dictionary]:
 	# The Gemsmith stands behind the counter, so is drawn first.
 	out.append({"y": (layout.gemsmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith})
 	out.append({"y": layout.gemsmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith_counter})
-	out.append({"y": (layout.jeweler.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_jeweler})
-	out.append({"y": layout.jeweler.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_jeweler_counter})
+	out.append({"y": (layout.blacksmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_blacksmith})
+	out.append({"y": layout.blacksmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_blacksmith_counter})
 	out.append({"y": layout.helper.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_helper})
 	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
 	out.append({"y": layout.trainer.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_trainer_rack})
@@ -742,44 +742,53 @@ func _draw_gemsmith_counter(canvas: CanvasItem) -> void:
 			front_right - Vector2(0, 34.0), front_right]), style.grace, 2.5)
 
 
-## The Celestial Jeweler: a tall figure in a star-strewn midnight robe with a
-## white beard and a gold halo, holding a jewel that floats over his hands,
-## behind his counter.
-func _draw_jeweler(canvas: CanvasItem) -> void:
-	var r := Rect2(layout.jeweler)
-	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0, Vector2(JEWELER_SCALE, JEWELER_SCALE))
+## The Celestial Blacksmith: a broad smith in a leather apron over a soot
+## grey tunic, a headband and a short beard, bare forearms, a hammer raised in
+## one hand and swinging down every 90 ticks, behind his counter.
+func _draw_blacksmith(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.blacksmith)
+	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0, Vector2(BLACKSMITH_SCALE, BLACKSMITH_SCALE))
 	var feet := Vector2.ZERO
-	var robe := style.mana.darkened(0.62)
-	var lit := highlight == &"jeweler"
+	var tunic := style.iron.darkened(0.25)
+	var skin := style.bone.darkened(0.2)
+	var lit := highlight == &"blacksmith"
 	var t: int = view.sim.tick if view and view.sim else 0
-	_poly(canvas, PackedVector2Array([feet + Vector2(-27, 0), feet + Vector2(-15, -64), feet + Vector2(15, -64),
-		feet + Vector2(27, 0)]), robe)
-	# Gold trim down the front and along the hem, and stars on the robe.
-	canvas.draw_line(feet + Vector2(0, -2), feet + Vector2(0, -62), style.grace, 2.0)
-	canvas.draw_line(feet + Vector2(-26, -3), feet + Vector2(26, -3), style.grace, 2.0)
-	for star in [Vector2(-14, -18), Vector2(10, -30), Vector2(-7, -44), Vector2(15, -10), Vector2(-18, -6)]:
-		_star(canvas, feet + star, 2.6, style.grace_pale)
-	# The halo behind the head, then the face and the beard.
-	var head := feet + Vector2(0, -76)
-	canvas.draw_arc(head + Vector2(0, -6), 15.0, 0.0, TAU, 24, Color(style.grace, 0.9), 2.5)
-	canvas.draw_circle(head, 10.0, style.bone)
-	canvas.draw_arc(head, 10.0, 0.0, TAU, 20, style.ink, OUTLINE)
-	canvas.draw_circle(head + Vector2(-4, -1), 1.6, style.ink)
-	canvas.draw_circle(head + Vector2(4, -1), 1.6, style.ink)
-	_poly(canvas, PackedVector2Array([head + Vector2(-9, 3), head + Vector2(9, 3), head + Vector2(5, 16),
-		head + Vector2(0, 22), head + Vector2(-5, 16)]), style.bone.lightened(0.2), 1.5)
-	# Both hands raised, a jewel floating between them, its color turning
-	# through the three jewels (Power, Chance, Chaos).
-	for side in [-1.0, 1.0]:
-		canvas.draw_line(feet + Vector2(side * 14, -58), feet + Vector2(side * 20, -42), robe.lightened(0.15), 5.0)
-	var jewel := feet + Vector2(0, -50 + sin(t * JEWEL_BOB_SPEED) * JEWEL_BOB)
-	var colors := [style.grace, style.parry, style.parry_magic]
-	var k := (t / 90) % colors.size()
-	var color: Color = colors[k].lerp(colors[(k + 1) % colors.size()], clampf((t % 90 - 70) / 20.0, 0.0, 1.0))
-	canvas.draw_circle(jewel, 17.0 if lit else 12.0, Color(color, 0.35 if lit else 0.2))
-	_poly(canvas, PackedVector2Array([jewel + Vector2(0, -9), jewel + Vector2(7, -2), jewel + Vector2(4, 8),
-		jewel + Vector2(-4, 8), jewel + Vector2(-7, -2)]), color.lightened(0.15), 1.5)
-	canvas.draw_line(jewel + Vector2(-7, -2), jewel + Vector2(7, -2), color.lightened(0.6), 1.0)
+	_poly(canvas, PackedVector2Array([feet + Vector2(-25, 0), feet + Vector2(-22, -62), feet + Vector2(22, -62),
+		feet + Vector2(25, 0)]), tunic)
+	# The leather apron from the chest down, with its neck strap and a belt.
+	_poly(canvas, PackedVector2Array([feet + Vector2(-16, 0), feet + Vector2(-14, -52), feet + Vector2(14, -52),
+		feet + Vector2(16, 0)]), style.wood_dark)
+	canvas.draw_line(feet + Vector2(-9, -52), feet + Vector2(-5, -62), style.wood_dark, 2.5)
+	canvas.draw_line(feet + Vector2(9, -52), feet + Vector2(5, -62), style.wood_dark, 2.5)
+	canvas.draw_line(feet + Vector2(-17, -24), feet + Vector2(17, -24), style.wood_light, 3.0)
+	canvas.draw_rect(Rect2(feet + Vector2(-4, -35), Vector2(8, 7)), style.wood, true)
+	# The head: a headband, eyes and a short beard.
+	var head := feet + Vector2(0, -74)
+	canvas.draw_circle(head, 11.0, skin)
+	canvas.draw_arc(head, 11.0, 0.0, TAU, 20, style.ink, OUTLINE)
+	canvas.draw_line(head + Vector2(-11, -4), head + Vector2(11, -4), style.banner, 3.5)
+	canvas.draw_circle(head + Vector2(-4, 0), 1.6, style.ink)
+	canvas.draw_circle(head + Vector2(4, 0), 1.6, style.ink)
+	_poly(canvas, PackedVector2Array([head + Vector2(-9, 3), head + Vector2(9, 3), head + Vector2(6, 12),
+		head + Vector2(0, 15), head + Vector2(-6, 12)]), style.wood_dark, 1.5)
+	# The tongs arm rests on the anvil; the hammer arm swings: up for most of the
+	# beat, then down onto the anvil, where the sparks fly.
+	var beat := t % 90
+	var swing := 1.0 if beat < 70 else 1.0 - (beat - 70) / 6.0 if beat < 76 else 0.0
+	swing = clampf(swing, 0.0, 1.0)
+	canvas.draw_line(feet + Vector2(-18, -56), feet + Vector2(-12, -38), skin, 6.0)
+	var hand := feet + Vector2(20, -58).lerp(feet + Vector2(12, -38), 1.0 - swing)
+	canvas.draw_line(feet + Vector2(19, -58), hand, skin, 6.0)
+	var head_end := hand + Vector2(10.0 * swing + 4.0, -18.0 * swing + 4.0)
+	canvas.draw_line(hand, head_end, style.wood_light, 4.0)
+	canvas.draw_rect(Rect2(head_end - Vector2(7, 5), Vector2(14, 10)), style.iron.lightened(0.2), true)
+	if beat >= 76 and beat < 84:
+		for k in 4:
+			var a: float = -PI * (0.15 + 0.2 * k) - (beat - 76) * 0.05
+			var spark := feet + Vector2(-4, -36) + Vector2(cos(a), sin(a)) * (4.0 + (beat - 76) * 2.5)
+			canvas.draw_circle(spark, 1.6, style.grace_pale)
+	if lit:
+		canvas.draw_arc(head, 16.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -790,24 +799,33 @@ func _star(canvas: CanvasItem, c: Vector2, r: float, color: Color) -> void:
 		c + Vector2(-r * 0.3, -r * 0.3)]), color)
 
 
-## The Celestial Jeweler's counter: pale stone with a gold rim, the three
-## jewels on show (Power, Chance, Chaos), and a lit edge while the character
+## The Celestial Blacksmith's counter: pale stone with a gold rim, an anvil
+## between a Jewel of Power and one of Chaos, and a lit edge while the character
 ## stands at it.
-func _draw_jeweler_counter(canvas: CanvasItem) -> void:
-	var r := Rect2(layout.jeweler)
+func _draw_blacksmith_counter(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.blacksmith)
 	_block(canvas, r, 34.0, style.bone.darkened(0.12), style.bone.darkened(0.42), 0.5)
 	var front_left := at(Vector2(r.position.x, r.end.y))
 	var front_right := at(r.end)
 	var top_y := front_left.y - 34.0
 	canvas.draw_line(Vector2(front_left.x, top_y + 3.0), Vector2(front_right.x, top_y + 3.0), style.grace, 2.0)
 	var jewels := [style.grace, style.parry, style.parry_magic]
-	for k in jewels.size():
+	# The anvil at the counter's heart: a block base, a waist and a horned top.
+	var middle: float = (front_left.x + front_right.x) / 2.0
+	var steel := style.iron.lightened(0.1)
+	_poly(canvas, PackedVector2Array([Vector2(middle - 11, top_y), Vector2(middle - 8, top_y - 7), Vector2(middle + 8, top_y - 7),
+		Vector2(middle + 11, top_y)]), steel.darkened(0.2))
+	_poly(canvas, PackedVector2Array([Vector2(middle - 5, top_y - 7), Vector2(middle - 4, top_y - 11), Vector2(middle + 4, top_y - 11),
+		Vector2(middle + 5, top_y - 7)]), steel.darkened(0.1))
+	_poly(canvas, PackedVector2Array([Vector2(middle - 17, top_y - 11), Vector2(middle - 17, top_y - 15), Vector2(middle + 11, top_y - 15),
+		Vector2(middle + 14, top_y - 11)]), steel.lightened(0.12))
+	for k in [0, 2]:
 		var x: float = lerpf(front_left.x + 20.0, front_right.x - 20.0, k / float(jewels.size() - 1))
 		var g := Vector2(x, top_y - 6.0)
 		canvas.draw_circle(g + Vector2(0, 3), 7.0, Color(style.banner, 0.9))
 		_poly(canvas, PackedVector2Array([g + Vector2(0, -7), g + Vector2(5, -2), g + Vector2(3, 4), g + Vector2(-3, 4),
 			g + Vector2(-5, -2)]), jewels[k], 1.2)
-	if highlight == &"jeweler":
+	if highlight == &"blacksmith":
 		var back_left := at(r.position) - Vector2(0, 34.0)
 		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 34.0)
 		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, 34.0), back_left, back_right,
@@ -818,7 +836,7 @@ func _draw_jeweler_counter(canvas: CanvasItem) -> void:
 ## arms crossed, a wooden practice sword at his belt, behind his rack.
 func _draw_trainer(canvas: CanvasItem) -> void:
 	var r := Rect2(layout.trainer)
-	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0, Vector2(JEWELER_SCALE, JEWELER_SCALE))
+	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0, Vector2(BLACKSMITH_SCALE, BLACKSMITH_SCALE))
 	var feet := Vector2.ZERO
 	var tunic := style.banner
 	_poly(canvas, PackedVector2Array([feet + Vector2(-24, 0), feet + Vector2(-20, -62), feet + Vector2(20, -62),
@@ -847,7 +865,7 @@ func _draw_trainer(canvas: CanvasItem) -> void:
 ## book, standing on his own (nothing is solid).
 func _draw_helper(canvas: CanvasItem) -> void:
 	var r := Rect2(layout.helper)
-	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.end.y)), 0.0, Vector2(JEWELER_SCALE, JEWELER_SCALE))
+	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.end.y)), 0.0, Vector2(BLACKSMITH_SCALE, BLACKSMITH_SCALE))
 	var feet := Vector2.ZERO
 	var robe := style.grace_dark
 	_poly(canvas, PackedVector2Array([feet + Vector2(-20, 0), feet + Vector2(-14, -56), feet + Vector2(14, -56),

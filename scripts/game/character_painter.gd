@@ -81,8 +81,8 @@ var _bow_tips := {}
 ## that turn with the fighter pick their art by it).
 var _dir := "S"
 var _mirror := 1.0
-## The gear level of the piece being drawn (0 for the body), the tick it is
-## drawn on, and the art made for gear levels: the piece's art with more
+## The upgrade level of the piece being drawn (0 for the body), the tick it is
+## drawn on, and the art made for upgrade levels: the piece's art with more
 ## intense colors ("path@steps"), its silhouettes ("path#grow") and the part
 ## of each art file that isn't clear (the shine sweeps across it).
 var _level := 0

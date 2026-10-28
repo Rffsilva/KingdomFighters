@@ -247,7 +247,7 @@ func _test_to_preset() -> void:
 			_check(a.required_class == ActionData.WeaponClass.NONE or p.weapon.has_type(a.required_class)
 				or (p.off_hand and p.off_hand.has_type(a.required_class)), "%s usable in set 1" % a.display_name)
 	_check(p.specials.size() == 2 and p.supers.size() == 1, "2 Special and 1 Super slots")
-	_check(p.specials[0] == thorn, "first learned usable Special in slot 1")
+	_check(p.specials[0].data_path() == thorn.resource_path, "first learned usable Special in slot 1")
 	# A Precision character dresses like the Ranger.
 	var f := CharacterSheet.new()
 	f.stats = [0, 0, 30, 0, 0, 0]
@@ -299,7 +299,7 @@ func _test_weapons_and_code() -> void:
 	var q := back.to_preset(CATALOG.presets, PLAYER)
 	for key in [&"weapon", &"off_hand", &"chest", &"specials", &"supers", &"ultimate",
 			&"strength", &"intelligence", &"precision", &"level"]:
-		_check(p.get(key) == q.get(key), "both players build the same %s" % key)
+		_check(_same(p.get(key), q.get(key)), "both players build the same %s" % key)
 	# Bad or out-of-bounds codes are refused or clamped.
 	_check(CharacterSheet.from_code("not json", r) == null, "garbage refused")
 	var cheat := CharacterSheet.from_code(JSON.stringify({"name": "X", "level": 99, "stats": [500, 500, 0, 0, 0, 0, 0],
@@ -366,7 +366,7 @@ func _test_gear() -> void:
 	_check(back.set_skills == c.set_skills and back.skills_chosen, "code: each set's Skills")
 	var q := back.to_preset(CATALOG.presets, PLAYER)
 	for key in [&"helm", &"chest", &"specials"]:
-		_check(p.get(key) == q.get(key), "both players build the same %s" % key)
+		_check(_same(p.get(key), q.get(key)), "both players build the same %s" % key)
 	# Weapon requirements: every weapon but Fists and the dummy has one.
 	for w in CATALOG.weapons:
 		if w.id not in [&"fists", &"training_dummy"]:
@@ -673,8 +673,17 @@ func _test_screen() -> void:
 	creator.go_to(CharacterCreator.Step.NAME)
 	creator._name_edit.text = "Bea"
 	creator.next()
-	_check(screen._creator == null and screen.roster.slots[0] != null, "Create makes the character")
+	_check(screen._page == Screen.Page.KIT and screen.roster.slots[0] == null, "Create goes on to the first Skills")
+	_check(screen._kit_archetype == crusader, "from the Crusader's shelf")
+	screen._back_from_kit()
+	_check(screen._page == Screen.Page.CREATOR and screen._creator.visible, "Back goes back to the creator")
+	creator.next()
+	var shelf := [crusader.starter_specials[0], crusader.starter_specials[1], crusader.starter_supers[0], crusader.starter_ultimates[0]]
+	for skill in shelf:
+		screen._kit_pick(skill)
+	_check(screen._creator == null and screen.roster.slots[0] != null, "the fourth pick makes the character")
 	var made: CharacterSheet = screen.roster.slots[0]
+	_check(made.set_skills == shelf and made.skills_chosen and made.starter.size() == 4, "with the kit it picked equipped from level 1")
 	_check(made.archetype == &"crusader" and made.stat(&"strength") == 3 and made.stat(&"spirit") == 3
 		and made.spent_points() == CharacterSheet.points_at(1, screen.rules), "the Crusader spends level 1's 6 points")
 	_check(made.weapons == crusader.weapons and made.armor == crusader.armor and made.owned == crusader.starting_gear(),
@@ -874,7 +883,7 @@ func _test_kingdom(screen) -> void:
 	screen._show_slots(0)
 	var banner: Button = null
 	for b in screen._body.find_children("*", "Button", true, false):
-		if b.text.begins_with("Bea, level 30"):
+		if b.text.begins_with("Bea   Lv 30"):
 			banner = b
 	_check(banner != null, "a filled slot has a banner button")
 	if banner == null:
@@ -885,6 +894,21 @@ func _test_kingdom(screen) -> void:
 	_check(opened == [Screen.COURTYARD] and Screen.courtyard_slot == 0,
 		"the banner enters the courtyard with that character")
 	Screen.courtyard_slot = -1
+
+
+## Whether two built values are the same: Skills compare by their data file
+## (a Skill with upgrades or Resonance is a baked copy).
+func _same(a, b) -> bool:
+	if a is ActionData and b is ActionData:
+		return a.data_path() == b.data_path() and a.baked_fx == b.baked_fx
+	if a is Array and b is Array:
+		if a.size() != b.size():
+			return false
+		for i in a.size():
+			if not _same(a[i], b[i]):
+				return false
+		return true
+	return a == b
 
 
 func _check(ok: bool, what: String) -> void:

@@ -323,7 +323,7 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 ## - spells (Magic and Holy Skills): the Skill's own damage × (1 + Power);
 ## - Neutral Skills: their own damage × (1 + their own scaling).
 ## A `melee` hit adds Strength's flat bonus to the base of attacks made with
-## a Melee weapon, and to nothing else. The gear level of the weapons behind
+## a Melee weapon, and to nothing else. The upgrade level of the weapons behind
 ## the hit multiplies their base (gear_level_percent; per hand for Melee and
 ## Ranged Skills).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
@@ -364,7 +364,7 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	return _dual_wield(scaled_milli(a.damage, bonus) * gear_level_percent(f, a) / 100, f.stats.attack_weapons(config.default_weapon).size())
 
 
-## What the gear level of the weapons behind `a` adds (JewelTable), as a
+## What the upgrade level of the weapons behind `a` adds (JewelTable), as a
 ## percent: its own weapon's for a weapon's move, the held weapons of its type
 ## (on average) for a typed Skill, none (100) for a Neutral Skill.
 func gear_level_percent(f: FighterState, a: ActionData) -> int:

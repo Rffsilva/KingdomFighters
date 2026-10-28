@@ -11,6 +11,8 @@ const SELF := "@self"
 const RULES := "@rules"
 const RES := "@r"
 const BAD := "@bad"
+## A Skill with its upgrades baked in: [its file, the effects].
+const BAKED := "@b"
 
 ## Resources met on the way that have no file to be found again by.
 static var unnamed: Array[String] = []
@@ -48,6 +50,8 @@ static func _encode(v: Variant, key: String) -> Variant:
 			return RULES
 		if v.resource_path != "":
 			return {RES: v.resource_path}
+		if v is ActionData and v.baked_from != "":
+			return {BAKED: [v.baked_from, v.baked_fx.duplicate()]}
 		unnamed.append("%s (%s)" % [v.get_class(), key])
 		return {BAD: v.get_class()}
 	if v is Array:
@@ -78,6 +82,9 @@ static func fill(v: Variant, rules: StatRules, own_stats: FighterStats) -> Varia
 	if v is Dictionary:
 		if v.size() == 1 and v.has(RES):
 			return load(v[RES])
+		if v.size() == 1 and v.has(BAKED):
+			var base := load(str(v[BAKED][0])) as ActionData
+			return SkillUpgrades.from_fx(base, v[BAKED][1]) if base != null else null
 		var out := {}
 		for k in v:
 			out[k] = fill(v[k], rules, own_stats)

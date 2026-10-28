@@ -769,7 +769,7 @@ def gem_combine():
 
 
 def gem_upgrade():
-    """A gear level gained: a hammer tap on the anvil, then a bright rising
+    """A upgrade level gained: a hammer tap on the anvil, then a bright rising
     run ending in a held, shimmering chord."""
     tap = mix(burst(0.03, 8000, 3000, 0.01) * 0.5, thump(note("D3"), note("D2"), 0.08) * 0.6)
     run = arp_up([note(n_) for n_ in ("D5", "A5", "D6", "F#6", "A6")], 0.06, 0.25, 0.14)

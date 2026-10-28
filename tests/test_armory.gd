@@ -188,7 +188,7 @@ func _test_vault_migration() -> void:
 	_check(again.pieces.size() == 3, "migrating twice changes nothing")
 
 
-## Jewels are the Armory's items (shown there, used at the Celestial Jeweler);
+## Jewels are the Armory's items (shown there, used at the Celestial Blacksmith);
 ## the Gemsmith doesn't list them.
 ## B steps back from the list to the slots and never closes the Armory; Start does.
 func _test_back_button() -> void:

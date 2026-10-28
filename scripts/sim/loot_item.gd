@@ -3,12 +3,12 @@ extends RefCounted
 ## A piece of gear the chest dropped: the item (WeaponData or ArmorData), the
 ## rarity it rolled (0 Normal, 1 Uncommon, 2 Rare: gem slots only) and whose
 ## archetype's gear it is. Items drop at +0 with no stats and empty gem slots;
-## the gems and the gear level come later (the Gemsmith).
+## the gems and the upgrade level come later (the Gemsmith).
 
 var item: Resource
 var rarity := 0
 var archetype: StringName = &""
-## Gem codes (GemTable) in its slots, and the gear level (+0 to +12).
+## Gem codes (GemTable) in its slots, and the upgrade level (+0 to +12).
 var gems: Array[int] = []
 var gear_level := 0
 

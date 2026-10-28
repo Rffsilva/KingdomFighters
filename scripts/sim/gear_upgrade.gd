@@ -1,8 +1,8 @@
 class_name GearUpgrade
 extends RefCounted
-## Raising a piece's gear level with jewels from the account chest's pouch
+## Raising a piece's upgrade level with jewels from the account chest's pouch
 ## (JewelTable; docs/design/equipment-and-loot.md, Gear tiers, rarity and
-## gear level). A piece is a LootItem (in the account chest) or an owned
+## upgrade level). A piece is a LootItem (in the account chest) or an owned
 ## WeaponData / ArmorData copy (GearInstance): both carry `gear_level` and
 ## `gems`. Every try takes its jewel and any extras, whatever comes of it.
 ## Nothing here removes a destroyed piece from where it is kept: the result
