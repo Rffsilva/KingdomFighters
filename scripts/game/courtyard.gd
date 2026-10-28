@@ -125,6 +125,7 @@ func _ready() -> void:
 	view.plain_hud = true
 	# The castle is taller than the screen now: the camera follows up and down too.
 	view.scroll_vertical = true
+	view.top_margin = 120.0
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
 	view.add_child(_overlay)
