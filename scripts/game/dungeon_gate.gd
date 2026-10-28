@@ -403,8 +403,11 @@ static func describe(theme: DungeonTheme, number: int) -> String:
 	if lvl.boss_room:
 		lines.append("BOSS: %s" % " / ".join(boss_names(theme)))
 	else:
-		lines.append("End: %s%s" % [RANK_ONE.get(lvl.end_rank, String(lvl.end_rank)).trim_prefix("an ").trim_prefix("a ").capitalize(),
-			" (your level)" if lvl.end_rank == &"fighter" else ""])
+		var note := ""
+		if lvl.end_rank == &"fighter":
+			var names := RaceFighters.of_race(theme.race).map(func(f): return f.display_name.split(" ")[0])
+			note = " (your level%s)" % ("; one of %s" % ", ".join(names) if not names.is_empty() else "")
+		lines.append("End: %s%s" % [RANK_ONE.get(lvl.end_rank, String(lvl.end_rank)).trim_prefix("an ").trim_prefix("a ").capitalize(), note])
 	if lvl.mini_bosses > 0:
 		lines.append("%d mini-boss%s (%s)" % [lvl.mini_bosses, "es" if lvl.mini_bosses > 1 else "",
 			String(lvl.mini_boss_rank).capitalize()])

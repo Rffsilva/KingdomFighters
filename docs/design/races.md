@@ -128,6 +128,8 @@ Ricardo: "A fighter unit is an AI fighter from that race. You can create 4 of th
 
 The builder is `RaceFighters.build` (`scripts/sim/race_fighters.gd`); `DungeonRunner.named_fighter_stats` puts a Fighter on the monsters' team. A level 1 Fighter equals a new character; a level 30 one equals a fully geared level 30 character in a (weaker than the best) Rare +12 tier 4 kit. Rarity stops at Rare (no Legendary exists).
 
+**Looks** (built 2026-10-28, Claude's designs, **Proposed**). Each Fighter is drawn on its race's body with a face of its own: `RaceFighterData.face` and `hair` are its place (1 to 4) in the race's roster, so the art is `art/human/<race>/head_<n>_<dir>.png` (the race's head with something on it) and `hair_<n>_<dir>.png` (a hair piece of its own, or none), made by `tools/lowpoly/fighter_looks.py` (`python3 tools/gen_lowpoly_art.py fighters`; the plain `head_0` / `hair_0` stay for soldiers). The same data holds the skin, eye, hair, clothes and mark (war paint) colors that replace the race's (alpha 0 keeps it), an `armor_dye` and an `intro` line. `CharacterPainter` reads them through `FighterStats.race_fighter`, so nothing is sent online and the sim never sees them. When the floor's Fighter wakes, its name card ("Name, epithet: line") shows in the message line (`fighter_wakes` event, `RaceFighters.name_card`), and the Gatekeeper's Fighter floor lists the race's four by first name. Look at them with `art_shots.gd fighters races=goblin,orc level=30`. Tests: `test_race_fighters.gd` (`_test_looks`).
+
 Tests: `tests/test_race_fighters.gd`.
 
 ### Soldier levels

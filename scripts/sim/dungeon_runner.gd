@@ -392,5 +392,7 @@ func _wake(room: int) -> void:
 		if s.room == room and s.trigger != &"idle":
 			_spawn(k)
 			events.append({"type": "ambush", "room": room})
+			if s.get("fighter", &"") != &"":
+				events.append({"type": "fighter_wakes", "fighter": s.fighter})
 	for m in rooms[room].monsters:
 		sim.fighters[m].dormant = false

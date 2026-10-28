@@ -193,6 +193,73 @@ def skill_path(kind, name):
     return path
 
 
+# The look of each Fighter (art only, tools/lowpoly/fighter_looks.py draws its face and hair): skin, eyes,
+# hair, plain clothes and mark colors as hex (None keeps the race's), the armor dye
+# (Appearance.ARMOR_DYE_NAMES index, 0 = the armor's own) and the line it says when it wakes.
+LOOKS = {
+    "nix_knifewhisper": dict(skin="#5f8a45", hair="#2a2220", cloth="#2e2a30", dye=4,
+                             intro="Quiet now. The rats have already told me you were coming."),
+    "brindle_longshot": dict(skin="#7a9a4a", eye="#8fd05a", hair="#3a4a2a", cloth="#4a5a30", dye=3,
+                             intro="I counted your steps from the door. Eleven more and I stop counting."),
+    "mizzle_sparkfinger": dict(skin="#8fae3f", eye="#ff9a2a", hair="#e0661e", cloth="#6a3a22", dye=7,
+                               intro="Don't mind the smoke! Mind the fuse. The fuse is lit."),
+    "grubnok_pitbrawler": dict(skin="#3f6a2e", hair="#161212", cloth="#5a2a22", dye=1,
+                               intro="Ten teeth left and every one of them is for you!"),
+    "sir_vael_hollowheart": dict(skin="#cfc9b4", eye="#7fd4f0", cloth="#3a3e4a", dye=5,
+                                 intro="I swore an oath once. I would tell you what it was, but you would only die."),
+    "sister_mourn": dict(skin="#d9d4c8", eye="#c9a0f0", cloth="#6d6f78", dye=6,
+                         intro="The bells toll for you. They have been tolling for a long time."),
+    "archivist_ossian": dict(skin="#e0d5aa", eye="#f0d060", cloth="#4a3a28", dye=9,
+                             intro="Silence in the archive. I will note your visit in the margin."),
+    "wen_dusthand": dict(skin="#b8b098", eye="#ffffff", cloth="#8a7a58", dye=0,
+                         intro="..."),
+    "rukka_skullsplitter": dict(skin="#556a34", hair="#2a1a14", cloth="#5a3a22", mark="#a82a24", dye=1,
+                                intro="The drum beats. Your blood answers!"),
+    "dagmar_redsand": dict(skin="#8a6a3a", eye="#a82a24", cloth="#7a4a22", dye=9,
+                           intro="The pit crowd gave me my name. You will give me another."),
+    "gorlag_barkspeaker": dict(skin="#4a6a3a", eye="#e0c050", hair="#4a3a24", cloth="#3a4a2a", mark="#e6dcc4", dye=3,
+                               intro="The three fires have spoken. They say you burn well."),
+    "taz_ironfist": dict(skin="#6a7a3a", eye="#e0a040", hair="#1a1612", cloth="#8a3a22", mark="#d9a93a", dye=0,
+                         intro="The Horde asks for strength. I am the answer."),
+    "boulderhand_tuk": dict(skin="#6a7e86", eye="#e8d84a", hair="#4a5a30", cloth="#5a4a38", dye=4,
+                            intro="Tuk throw rock. Rock hit you. Tuk happy."),
+    "mossmother_gurl": dict(skin="#5a8a5a", eye="#c0e060", hair="#5a6a30", cloth="#3a5a3a", mark="#8a3a8a", dye=3,
+                            intro="Come closer, dearie. The moss has been hungry."),
+    "old_knobb": dict(skin="#8a8a96", eye="#8fd0e8", hair="#d8d4c8", cloth="#4a4a5a", dye=2,
+                      intro="Three riddles to cross my bridge. First: what walks in, and does not walk out?"),
+    "brom_ridgehunter": dict(skin="#4a6068", eye="#f0c030", hair="#2a2a24", cloth="#4a3a2a", dye=0,
+                             intro="Every shadow in the mine is mine. You are standing in the only bright spot."),
+    "zelthara_cindermind": dict(skin="#a82a22", eye="#ffd060", hair="#ff7a22", cloth="#3a1a1e", dye=10,
+                                intro="Warm yourself, little candle. You will not need long."),
+    "vex_silkblade": dict(skin="#7a2a46", eye="#ff7ab0", hair="#1e0a14", cloth="#201418", dye=4,
+                          intro="You do not know who sent me. Neither do I, anymore."),
+    "karzul_oathbreaker": dict(skin="#5a2220", eye="#ff4a2a", hair="#120808", cloth="#2a2024", dye=9,
+                               intro="I broke my oath for power. It was a bad bargain. Let me collect on yours."),
+    "mammon_ledgerhorn": dict(skin="#b8541e", eye="#ffe060", hair="#2a1a0e", cloth="#4a3a1a", dye=7,
+                              intro="A debt is a debt. Yours, I am afraid, is due."),
+    "syrah_windtalon": dict(skin="#3f8a8a", eye="#f0d040", hair="#b8302a", cloth="#4a4a3a", dye=2,
+                            intro="Look up. That is the last thing you will see coming."),
+    "drakkon_scalewarden": dict(skin="#6a4a2a", eye="#ff9a2a", hair="#2c2326", cloth="#5a3a22", dye=1,
+                                intro="Stand behind my scales or fall before them."),
+    "sunjael_dawnscale": dict(skin="#d9a93a", eye="#fff0a0", hair="#fff0a0", cloth="#e8dcc0", dye=7,
+                              intro="The sun forgives. I am only its priest."),
+    "ilvane_frostbrand": dict(skin="#8ac0e0", eye="#e8f8ff", hair="#9fd8ee", cloth="#c0d8e8", dye=2,
+                              intro="Winter has teeth. Come see them."),
+}
+
+
+def color(hexcode):
+    if not hexcode:
+        return "Color(0, 0, 0, 0)"
+    v = [int(hexcode[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return "Color(%.3f, %.3f, %.3f, 1)" % tuple(v)
+
+
+def place_in_race(fid, race):
+    """The Fighter's place (1 to 4) in its race's roster: the art's head_<n> / hair_<n>."""
+    return [f[0] for f in FIGHTERS if f[1] == race].index(fid) + 1
+
+
 def skill_class(path):
     m = re.search(r"^required_class = (\d)", open(os.path.join(ROOT, path)).read(), re.M)
     return int(m.group(1)) if m else 0
@@ -246,6 +313,13 @@ def write_fighter(f):
               'supers = Array[ExtResource("2_action")](%s)' % lists["super"],
               'ultimates = Array[ExtResource("2_action")](%s)' % lists["ultimate"],
               'upgrade_path = "%s"' % upath]
+    look = LOOKS[fid]
+    n = place_in_race(fid, race)
+    lines += ["face = %d" % n, "hair = %d" % n,
+              "skin_color = %s" % color(look.get("skin")), "eye_color = %s" % color(look.get("eye")),
+              "hair_color = %s" % color(look.get("hair")), "clothes_color = %s" % color(look.get("cloth")),
+              "mark_color = %s" % color(look.get("mark")), "armor_dye = %d" % look.get("dye", 0),
+              'intro = "%s"' % look["intro"].replace('"', '\\"')]
     path = os.path.join(OUT, race, fid + ".tres")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w").write("\n".join(lines) + "\n")

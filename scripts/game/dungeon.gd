@@ -294,6 +294,8 @@ func _read_events(events: Array[Dictionary]) -> void:
 		match e.type:
 			&"ambush":
 				_say("An ambush!")
+			&"fighter_wakes":
+				_say(RaceFighters.name_card(e.fighter))
 
 
 func _finish(result: String) -> void:

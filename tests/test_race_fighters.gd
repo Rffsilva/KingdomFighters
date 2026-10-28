@@ -21,6 +21,7 @@ var _failures: Array[String] = []
 
 func _init() -> void:
 	_test_roster()
+	_test_looks()
 	_test_gear_ladder()
 	_test_skill_ladder()
 	_test_every_fighter_every_level()
@@ -205,6 +206,27 @@ func _test_arena_fighters() -> void:
 				named[st.race_fighter] = true
 				_check(RaceFighters.find(st.race_fighter).race == race, "%s: an Arena Fighter of the right race" % race)
 		_check(named.size() >= 1, "%s: the Arena's hard wave brings a named Fighter" % race)
+
+
+## Each Fighter has a face of its own: head art by its place in the race's roster, colors, a dye and a
+## line, and no two Fighters of a race share a face, hair or color set.
+func _test_looks() -> void:
+	for race in RACES:
+		var seen := {}
+		var list := RaceFighters.of_race(race)
+		for k in list.size():
+			var f := list[k]
+			_check(f.face == k + 1 and f.hair == k + 1, "%s: face and hair are its place in the roster" % f.id)
+			for dir in ["S", "SE", "E", "NE", "N"]:
+				_check(ResourceLoader.exists("res://art/human/%s/head_%d_%s_ink.png" % [race, f.face, dir]),
+					"%s: head_%d_%s outline art exists" % [f.id, f.face, dir])
+			var key := [f.skin_color, f.hair_color, f.armor_dye]
+			_check(not seen.has(key), "%s: its colors and dye differ from the race's other Fighters" % f.id)
+			seen[key] = true
+			_check(f.intro != "", "%s: has a line for its name card" % f.id)
+			var card := RaceFighters.name_card(f.id)
+			_check(card.begins_with(f.display_name) and card.contains(f.intro), "%s: its name card has its name and line" % f.id)
+	_check(RaceFighters.name_card(&"nobody") == "", "an unknown Fighter has no name card")
 
 
 ## A named Fighter fights: it wears out a player's Health and takes damage, with no crash.
