@@ -59,7 +59,6 @@ const HARD_WAVE_TICKS := 90
 const HARD_WAVE_ALPHA := 0.35
 ## How much the HUD is drawn bigger when the screen is held upright: the
 ## 1280 px view is squeezed into the phone's width, so the text would be tiny.
-const PORTRAIT_HUD_ZOOM := 1.45
 ## A boss's Health bar, at the top of the screen.
 const BOSS_BAR := Vector2(560, 20)
 ## Pixels past the screen's edge over which a fight's sounds fade out.
@@ -203,7 +202,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	position = Vector2(0.0, TouchControls.top_margin(get_viewport_rect().size)) + _shake_offset()
+	position = _shake_offset()
 	_update_floor()
 	_floor_sprite.position = _floor_rect().position - camera
 	queue_redraw()
@@ -481,9 +480,6 @@ func to_screen(p: Vector2i) -> Vector2:
 func _draw() -> void:
 	if sim == null:
 		return
-	if position.y > 0.0:
-		# The strip above the game (see TouchControls.top_margin).
-		draw_rect(Rect2(0, -position.y, get_viewport_rect().size.x, position.y), STYLE.ink)
 	if live_floor.is_valid():
 		live_floor.call(self)
 	else:
@@ -982,7 +978,6 @@ func _draw_bursts() -> void:
 ## next phases start.
 func _draw_boss_bars() -> void:
 	var row := 0
-	_hud_zoom(Vector2(640, 0))
 	for f in sim.fighters:
 		if not BossRules.is_boss(f) or f.dormant or f.status == FighterState.Status.KO:
 			continue
@@ -1006,7 +1001,6 @@ func _draw_boss_bars() -> void:
 			_text(pos + Vector2(BOSS_BAR.x - 150, BOSS_BAR.y + 18), "Ward %d" % f.barrier(), 14,
 				STYLE.barrier.lightened(0.5))
 		_text(pos + Vector2(6, 15), "%d / %d" % [f.health(), f.max_health()], 14)
-	_hud_zoom_end()
 
 
 ## A fallen player's tombstone: a stone slab with a cross that cracks a little
@@ -2483,34 +2477,8 @@ func _draw_overhead_bar(f: FighterState) -> void:
 	draw_rect(Rect2(at, Vector2(48.0 * f.health() / maxf(f.max_health(), 1.0), 4)), STYLE.health)
 
 
-## `canvas`'s drawing from here on is bigger in portrait, growing from `pivot`;
-## `canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)` puts it back.
-## For the screens' own overlays (names, hints, plates of text).
-static func zoom_overlay(canvas: CanvasItem, pivot: Vector2) -> void:
-	if not TouchControls.is_portrait(canvas.get_viewport_rect().size):
-		return
-	canvas.draw_set_transform(pivot * (1.0 - PORTRAIT_HUD_ZOOM), 0.0, Vector2.ONE * PORTRAIT_HUD_ZOOM)
-
-
-static func zoom_overlay_end(canvas: CanvasItem) -> void:
-	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## Draws what follows bigger in portrait, growing from `pivot` (the corner or
-## edge the block hangs from); `_hud_zoom_end` puts the drawing back.
-func _hud_zoom(pivot: Vector2) -> void:
-	if not TouchControls.is_portrait(get_viewport_rect().size):
-		return
-	draw_set_transform(pivot * (1.0 - PORTRAIT_HUD_ZOOM), 0.0, Vector2.ONE * PORTRAIT_HUD_ZOOM)
-
-
-func _hud_zoom_end() -> void:
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
 func _draw_hud() -> void:
 	var player := sim.fighters[hud_fighter]
-	_hud_zoom(Vector2.ZERO)
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.max_health(), STYLE.health, player.stagger())
 	_draw_barrier(Vector2(20, 20), player)
 	_draw_poise(Vector2(20, 20), player)
@@ -2530,9 +2498,7 @@ func _draw_hud() -> void:
 			draw_texture_rect(coin, Rect2(Vector2(18, 197), Vector2(HUD_ICON, HUD_ICON)), false)
 		_text(Vector2(50, 214), "%d" % sim.gold, 18, STYLE.grace)
 	_draw_status_chip(Vector2(270, 98), player)
-	_hud_zoom(Vector2(640, 720))
 	_draw_skill_bar(player, 640.0 - SKILL_BAR_WIDTH / 2.0)
-	_hud_zoom(Vector2.ZERO)
 	if player.buffered and not plain_hud:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
 			16, Color(STYLE.bone, 0.7))
@@ -2540,7 +2506,6 @@ func _draw_hud() -> void:
 		_text(Vector2(20, 142), "Chain x%d" % player.chain_length, 18, STYLE.grace_pale)
 
 	if sim.fighters.size() > 1 and show_opponent:
-		_hud_zoom(Vector2(1280, 0))
 		var dummy := sim.fighters[1]
 		_draw_bar(Vector2(940, 20), dummy.stats.title(), dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
 		_draw_barrier(Vector2(940, 20), dummy)
@@ -2573,7 +2538,6 @@ func _draw_hud() -> void:
 				_text(Vector2(940, y + 22), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
 			_text(Vector2(940, y + 44), "Rank: %s" % rank_name.capitalize(), 16)
 
-	_hud_zoom_end()
 	if plain_hud:
 		return
 	var header := "Tick %d" % sim.tick
@@ -2589,25 +2553,20 @@ func _draw_versus_hud() -> void:
 	for side in mini(versus_names.size(), sim.fighters.size()):
 		var f := sim.fighters[side]
 		var x := 20.0 if side == 0 else 1020.0
-		_hud_zoom(Vector2(0 if side == 0 else 1280, 0))
 		_title(Vector2(x, 24), versus_names[side], 20, STYLE.grace)
 		_draw_bar(Vector2(x, 36), "Health", f.health(), f.max_health(), STYLE.health, f.stagger())
 		_draw_poise(Vector2(x, 36), f)
 		_draw_bar(Vector2(x, 62), "Stamina", f.stamina(), f.max_stamina(), STYLE.stamina)
 		_draw_bar(Vector2(x, 88), "Mana", f.mana(), f.max_mana(), STYLE.mana)
 		_draw_super_gauge(Vector2(x, 114), f)
-		_hud_zoom(Vector2(0 if side == 0 else 1280, 720))
 		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH)
-		_hud_zoom(Vector2(0 if side == 0 else 1280, 0))
 		if f.buff:
 			BuffIcons.draw_row(self, STYLE, f.buff, Vector2(270 if side == 0 else 1010, 38), side == 1)
 			_text(Vector2(x, 156), "%s  %.1f s" % [f.buff.display_name.to_upper(), f.buff_ticks / 60.0],
 				16, _buff_color(f.buff).lightened(0.3))
 		_draw_status_chip(Vector2(x, 168), f)
-		_hud_zoom_end()
 		# Round wins: one pip per win needed, filled once won, growing out
 		# from the middle.
-		_hud_zoom(Vector2(640, 0))
 		if side < round_wins.size():
 			for k in rounds_to_win:
 				var center := Vector2(610 - k * 20 if side == 0 else 670 + k * 20, 56)
@@ -2616,13 +2575,10 @@ func _draw_versus_hud() -> void:
 					draw_circle(center, 6, STYLE.grace)
 				else:
 					draw_arc(center, 6, 0, TAU, 16, Color(STYLE.bone, 0.6), 1.5)
-		_hud_zoom_end()
 	if round_number > 0:
-		_hud_zoom(Vector2(640, 0))
 		var text := "Round %d" % round_number
 		var width := _title_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		_title(Vector2(640 - width / 2, 34), text, 22, STYLE.grace)
-		_hud_zoom_end()
 
 
 ## Keyboard / gamepad names of an action's binding, e.g. "J / RB".

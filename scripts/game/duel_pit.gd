@@ -357,11 +357,9 @@ func _draw_overlay() -> void:
 			lines.append("Use: leave the Duel Pit")
 	var y := 60.0 if _fighting else 400.0
 	for text in lines:
-		ArenaView.zoom_overlay(_overlay, Vector2(640, y))
 		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		var rect := Rect2(Vector2(640 - width / 2.0 - 14, y - 22), Vector2(width + 28, 34))
 		_overlay.draw_rect(rect, Color(STYLE.ink, 0.85))
 		_overlay.draw_rect(rect, STYLE.grace_dark, false, 2.0)
 		_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
-		ArenaView.zoom_overlay_end(_overlay)
 		y += 44.0

@@ -12,7 +12,7 @@ extends SceneTree
 ## menu open; trainer: the character at the Trainer's rack; trainer_menu: his
 ## page (levelup: the level page after Level up; reset: Reset points).
 ## versus: a Versus match (preset 1 against the AI);
-## touch=1 shows the touch controls; portrait=1 is a phone held upright (add --resolution 720x1560 and a taller xvfb screen).
+## touch=1 shows the touch controls.
 
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -58,10 +58,7 @@ func _initialize() -> void:
 		while full.free_slots(cfg) > 2:
 			full.pieces.append(LootItem.new(pool.entries[0].weapons[0], 0, &"barbarian"))
 		AccountStore.save(full, ACCOUNT)
-	if _args.get("portrait", "") == "1":
-		get_root().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
-	else:
-		get_root().size = Vector2i(1280, 720)
+	get_root().size = Vector2i(1280, 720)
 	if _mode == "kingdom_bank" or _mode == "armory" or _mode == "armory_menu":
 		Courtyard.arrive_at = &"kingdom_bank" if _mode == "kingdom_bank" else &"armory"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()

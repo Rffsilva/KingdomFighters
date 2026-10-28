@@ -19,7 +19,7 @@ extends SceneTree
 ## drops: potions and coins on the floor; pickers: the Characters screen's
 ## weapon (page=weapons), armor or Skill pickers; card: a tutorial card
 ## (lesson=<number, 1 based>); creator: the character creator (step=archetype|face|hair|outfit|name,
-## sex=1, hair=3, markings=3, facing=1, portrait=1 for a phone held upright (add --resolution 720x1560 and a taller xvfb screen), edit=1 for a character already made).
+## sex=1, hair=3, markings=3, facing=1, edit=1 for a character already made).
 
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
@@ -49,11 +49,7 @@ func _initialize() -> void:
 	for a in user.slice(2):
 		var kv := a.split("=", true, 1)
 		_args[kv[0]] = kv[1]
-	if _args.get("portrait", "") == "1":
-		# Run with --resolution 720x1560 (the window can't be resized from here).
-		get_root().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
-	else:
-		get_root().size = Vector2i(1280, 720)
+	get_root().size = Vector2i(1280, 720)
 	if _mode == "creator":
 		var screen: Control = load("res://scripts/game/characters_screen.gd").new()
 		var roster := CharacterRoster.new(SAVE)

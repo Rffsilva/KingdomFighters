@@ -51,9 +51,6 @@ const STICK_HOME := Vector2(170, 560)
 const STICK_ZONE_X := 560.0
 ## A short buzz when a button goes down (phones that can vibrate), in ms.
 const HAPTIC_MS := 12
-## iPhone Safari blurs the top of a portrait page under the status bar. The
-## game is landscape only now, so this is 0 there; kept for the callers.
-const IOS_TOP_MARGIN := 0.12
 
 var bindings: InputBindings
 ## The match being played, to name the buttons after the player's loadout.
@@ -111,24 +108,11 @@ func wants_visible() -> bool:
 	return _touched or DisplayServer.is_touchscreen_available()
 
 
-## Whether the window is taller than wide. Phones are held sideways (the web
-## shell shows a rotate card in portrait), so nothing lays out for it.
-static func is_portrait(view_size: Vector2) -> bool:
-	return view_size.y > view_size.x
-
-
 ## The 1280×720 view is always shown whole, with bars where the window's shape
 ## doesn't match.
 static func fit_screen(root: Window) -> void:
 	if root.content_scale_aspect != Window.CONTENT_SCALE_ASPECT_KEEP:
 		root.set_deferred("content_scale_aspect", Window.CONTENT_SCALE_ASPECT_KEEP)
-
-
-## Retired with the portrait layout: the game always sits at the top.
-static func top_margin(view_size: Vector2, ios := OS.has_feature("web_ios")) -> float:
-	if not ios or not is_portrait(view_size):
-		return 0.0
-	return roundf(view_size.x * IOS_TOP_MARGIN)
 
 
 ## Places the buttons and the stick.

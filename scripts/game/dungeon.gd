@@ -529,13 +529,11 @@ func _draw_overlay() -> void:
 	if run.online and not run.online.ready:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
-	ArenaView.zoom_overlay(_overlay, Vector2(1280, 0))
 	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE)
 	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.75))
-	ArenaView.zoom_overlay_end(_overlay)
 	if run.online:
 		_draw_party_names()
 	if outcome == "lost":
@@ -561,13 +559,11 @@ func _draw_overlay() -> void:
 
 func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
 	var size := 18
-	ArenaView.zoom_overlay(_overlay, center)
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var rect := Rect2(center - Vector2(width / 2.0 + 14, 22), Vector2(width + 28, 34))
 	_overlay.draw_rect(rect, Color(STYLE.ink, 0.85 * alpha))
 	_overlay.draw_rect(rect, Color(STYLE.grace_dark, alpha), false, 2.0)
 	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
-	ArenaView.zoom_overlay_end(_overlay)
 
 
 ## The party's names over their heads (this player's own is the HUD's).
