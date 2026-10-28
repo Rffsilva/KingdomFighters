@@ -37,7 +37,7 @@ MOTIONS = {
     "penitent_lash": motion((-0.9, 0.3, 1), [(0.8, 0, 0.4), (1, 0.2, -0.4)], wrist=1.5),
     "dawnfist_wraps": motion((0.2, 0.3, 0.1), [(1, 0.1, 0.15), (1, -0.1, -0.05)], both=True),
     "rimeblood_kris": motion((-0.6, 0.1, 0), [(1, 0, 0)], stride=True, crouch=2.5, lean=6.0),
-    "gloamfrost_spellblade": motion((-0.5, -0.5, 0.9), [(0.9, 0.3, 0.1), (0.4, 1, -0.4)], wrist=0.45),
+    "gloamfrost_spellblade": motion((-0.3, 0.2, 1), [(1, 0, 0.15)], wrist=0.3),
     "windreaper": motion((0.3, 0.7, 0.5), [(0.1, 1, 0.2)], spin=True, wrist=0.3),
     "kestrel_knives": motion((-0.2, 0.2, 0.5), [(1, 0, 0.1)], releases=True, wrist=0.5),
     "galewing_recurve": motion((-0.4, -0.3, 0.15), [(-0.9, 0.4, 0.05)], off=v(1, 0, 0.15)),

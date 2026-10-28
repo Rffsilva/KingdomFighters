@@ -2,6 +2,7 @@ extends SceneTree
 ## Headless tests for the combat sim. Run with:
 ##   godot --headless --script res://tests/test_combat_sim.gd
 
+const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
@@ -235,6 +236,7 @@ func _init() -> void:
 		test_spear_hits_at_max_reach_and_misses_past_it,
 		test_step_in_attack_closes_the_gap_only_as_far_as_needed,
 		test_projectile_ends_at_the_target_after_its_melee_hit,
+		test_spellblade_unique_is_a_short_thick_lightning_beam,
 		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
 		test_tapped_block_lasts_its_af_then_rf,
 		test_held_block_stays_up_then_rf,
@@ -2819,6 +2821,37 @@ func test_projectile_ends_at_the_target_after_its_melee_hit() -> void:
 				_check(fired.size() <= 1, "%s %s at %d: fired once (got %d)" % [dir, button, distance, fired.size()])
 				_check(seen_ticks > 0, "%s %s at %d: the projectile is seen" % [dir, button, distance])
 				_check(overshoot <= step, "%s %s at %d: the projectile doesn't fly on through the target (%d past)" % [dir, button, distance, overshoot])
+
+
+## The sword's Unique (Storm Beam, 2026-10-28) is a projectile and nothing
+## else but a point-blank box at the blade, no cone, short for a projectile and much thicker.
+func test_spellblade_unique_is_a_short_thick_lightning_beam() -> void:
+	var w: WeaponData = load("res://data/weapons/gloamfrost_spellblade/gloamfrost_spellblade.tres")
+	# (the test shim has moved the Unique into the heavy slot: read the file)
+	var u: ActionData = load("res://data/weapons/gloamfrost_spellblade/gloamfrost_spellblade_unique.tres")
+	_check(u.display_name == "Storm Beam" and u.projectile != null, "the Unique fires a beam")
+	_check(u.cone_percent < 0 and u.area_radius == 0 and u.reach <= 80, "a short point-blank box and no cone")
+	_check(u.mana_cost == 0 and u.stamina_cost > 0, "it costs Stamina only")
+	var shot := u.projectile
+	var travel := shot.spawn_distance + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
+	_check(travel <= 200, "the beam is short (%d px)" % travel)
+	var thickest := 0
+	for path in ["fireball", "lightning_dash"]:
+		var other: ActionData = load("res://data/specials/%s.tres" % path)
+		if other.projectile:
+			thickest = maxi(thickest, other.projectile.radius)
+	_check(shot.radius >= 2 * maxi(thickest, 12), "and much thicker than a normal projectile (%d)" % shot.radius)
+	_check(LOOKS.projectile_shape(u.id, shot.speed) == &"bolt" and LOOKS.element(u.id) == &"lightning", "drawn as a lightning bolt")
+	for gap in [100, travel - 40]:
+		var sim := _make_sim(gap)
+		sim.fighters[0].stats.weapon = w
+		sim.fighters[0].stats.off_hand = null
+		var events := _run(sim, 90, {0: [_input("heavy"), null]})
+		_check(_has_event(events, "hit"), "the beam hits a target %d px away" % gap)
+	var far := _make_sim(travel + 120)
+	far.fighters[0].stats.weapon = w
+	far.fighters[0].stats.off_hand = null
+	_check(not _has_event(_run(far, 90, {0: [_input("heavy"), null]}), "hit"), "and not one far past its end")
 
 
 func test_spear_full_gatling_is_a_true_combo_from_max_light_range() -> void:
