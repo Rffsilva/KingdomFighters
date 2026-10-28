@@ -1792,13 +1792,16 @@ func test_a_light_cancels_into_a_special_on_hit() -> void:
 ## of a Normal, and a Skill's hitbox stays the box.
 func test_the_cone_reaches_off_axis_targets() -> void:
 	var sim := _make_sim(200)
-	var light := FISTS.light_attack
+	var light := SPEAR.light_attack
 	var reach := (sim.fighters[0].stats.radius() + light.reach) * CombatSim.UNITS_PER_PX
 	var t := sim.fighters[1]
-	t.pos = Vector2i(reach * 3 / 4, light.half_width * CombatSim.UNITS_PER_PX + t.stats.radius() * CombatSim.UNITS_PER_PX + reach / 4)
+	var forward := reach * 9 / 10
+	# Outside the narrow box, inside the cone (22 degrees half angle by default).
+	t.pos = Vector2i(forward, forward * sim.cone_percent_of(light) / 100 + t.stats.radius() * CombatSim.UNITS_PER_PX / 2)
 	sim.fighters[0].action = light
 	sim.fighters[0].facing = 0
 	_check(sim.cone_percent_of(light) > 0, "a Normal has a cone")
+	_check(t.pos.y > light.half_width * CombatSim.UNITS_PER_PX + t.stats.radius() * CombatSim.UNITS_PER_PX, "the target is off the box")
 	_check(sim.hitbox_contains(sim.fighters[0], t), "the cone reaches a target off the box")
 	t.pos.y *= 4
 	_check(not sim.hitbox_contains(sim.fighters[0], t), "but not one far outside it")

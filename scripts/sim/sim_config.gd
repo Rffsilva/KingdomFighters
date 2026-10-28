@@ -35,9 +35,9 @@ extends Resource
 @export var default_weapon: WeaponData
 ## The Combo's cone (combat rework stage 2): a melee Combo or Unique also
 ## hits everything inside a cone in front of the attacker, on top of its box.
-## The cone's half angle as a tangent in percent (100 = 45 degrees, 58 = 30).
+## The cone's half angle as a tangent in percent (100 = 45 degrees, 58 = 30, 40 = 22).
 ## An action's own `cone_percent` wins over this.
-@export var normal_cone_percent := 100
+@export var normal_cone_percent := 40
 ## A Combo pressed again this many frames into the recovery of a hit that
 ## connected still continues the chain.
 @export var chain_window_frames := 8
