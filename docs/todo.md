@@ -102,8 +102,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
 - [x] **Floor traps' damage and a daily seed** (built 2026-10-25): spikes already hurt 12% of Health (`trap_damage_percent`, built with the dungeon door, so nothing to add); the Gatekeeper has a **Today's seed** toggle (`DungeonRun.daily_seed`, the same dungeon for everyone that UTC day).
 
-- [ ] **Music for the four late dungeons and more bosses** (added 2026-10-27, dungeons to level 30; design: [dungeons.md](design/dungeons.md#dungeons-to-level-30-built-2026-10-27-numbers-proposed)): the Warcamp, Troll Caverns, Ember Forge and Dragon's Roost play the battle track; each could get its own track.
-  **Status:** on request · **Size:** M · **Waiting for:** the user asking
+- [x] **Music for the four late dungeons and the boss room** (built 2026-10-28, 32/64-bit music thread): `warcamp`, `troll_caverns`, `ember_forge`, `dragons_roost`, plus `arena` and `boss` (plays from the boss room waking). Per boss music (each of the 18 bosses its own) is not built. **Status:** on request
 - [ ] **Play test the level 11 to 30 dungeons Online and balance them** (added 2026-10-27): the new races, passives and bosses are Proposed numbers and untested in co-op.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 
@@ -301,3 +300,4 @@ Audit of 2026-10-26 (Ricardo: "how characters hold items and how they use them s
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] A **play check of the easier soldier packs** (speeds 80 / 75 / 70, attack speed 45 / 50 / 65, longer waits, two attackers at a time, fewer soldiers per room, all Proposed): is a Crypt level 3 or 4 pack fair for one player and for four? Knobs: `data/ai/soldier_*.tres`, `data/units/`, `DungeonTheme.enemies_per_room`. See [design/races.md](design/races.md). (added 2026-10-25, easier soldiers thread)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
+- [ ] **Listen to the 32/64-bit music and sounds in a browser** (added 2026-10-28, 32/64-bit music thread; design: [design/audio.md](design/audio.md#music)): the 12 tracks and the 209 sounds were made and checked by numbers (loudness, spectra, tests), never heard. Things only ears settle: the mix balance (bass vs lead), whether the guitars sound like guitars, the reverb amounts, the Arena / boss / Ember Forge tracks' energy, jingle lengths, the SFX levels (the director's volumes now sit on a 16-bit bank), and size (4.4 MB music + 3.9 MB bank; `OGG_QUALITY` and `SFX_SR` in `tools/gen_audio.py` shrink it). **Status:** on request · **Size:** S · **Waiting for:** Ricardo's browser check

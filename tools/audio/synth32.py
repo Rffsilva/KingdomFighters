@@ -1,0 +1,470 @@
+"""The 32/64-bit voices: what a PlayStation, Saturn or N64 sound chip played.
+Band-limited oscillators (no hard aliasing), detuned stacks, filtered
+envelopes, sampled-style drums, plucked strings, FM pianos and bells, a
+choir, and the effects those machines leaned on: a chorus, a stereo echo
+and a room reverb. All plain numpy on top of synth.py, all original
+synthesis (no recordings, no samples of anyone's work).
+
+Voices return a mono float array; the music renderer pans and sends them.
+"""
+import numpy as np
+
+import synth as s
+from synth import const, note, n_samples
+
+TWO_PI = 2 * np.pi
+
+
+# --- Band-limited oscillators ------------------------------------------
+
+def _blep(t, dt):
+    """The polyBLEP correction that rounds a saw's jump (no aliasing)."""
+    out = np.zeros_like(t)
+    lo = t < dt
+    x = t[lo] / dt[lo]
+    out[lo] = x + x - x * x - 1.0
+    hi = t > 1.0 - dt
+    x = (t[hi] - 1.0) / dt[hi]
+    out[hi] = x * x + x + x + 1.0
+    return out
+
+
+def blsaw(freq, phase0=0.0):
+    freq = np.asarray(freq, dtype=float)
+    dt = np.clip(freq / s.SR, 1e-6, 0.45)
+    t = (np.cumsum(dt) + phase0) % 1.0
+    out = 2.0 * t - 1.0 - _blep(t, dt)
+    return np.where(freq > 0, out, 0.0)
+
+
+def blpulse(freq, duty=0.5):
+    freq = np.asarray(freq, dtype=float)
+    dt = np.clip(freq / s.SR, 1e-6, 0.45)
+    t = np.cumsum(dt) % 1.0
+    t2 = (t + duty) % 1.0
+    out = (2.0 * t - 1.0 - _blep(t, dt)) - (2.0 * t2 - 1.0 - _blep(t2, dt))
+    return np.where(freq > 0, out, 0.0)
+
+
+def sine(freq, phase0=0.0):
+    freq = np.asarray(freq, dtype=float)
+    return np.where(freq > 0, np.sin(TWO_PI * (np.cumsum(freq / s.SR) + phase0)), 0.0)
+
+
+def stack(freq, detune_cents=(-9, 0, 9), wave=blsaw):
+    """Detuned copies of one wave (a supersaw, a string section)."""
+    out = 0.0
+    for k, c in enumerate(detune_cents):
+        out = out + wave(np.asarray(freq, dtype=float) * 2 ** (c / 1200.0), k * 0.31)
+    return out / len(detune_cents)
+
+
+def lp(x, cutoff, poles=2):
+    """A steeper lowpass: the one-pole run `poles` times."""
+    x = np.asarray(x, dtype=float)
+    for _ in range(poles):
+        x = np.asarray(s.lowpass(x, cutoff))
+    return x
+
+
+def hp(x, cutoff):
+    return np.asarray(s.highpass(x, cutoff))
+
+
+def bright(x, dark, light, seconds, rise=0.12):
+    """A filter that opens as a note starts (a brass or synth attack): the
+    dark and bright versions of the tone blended over `rise` seconds."""
+    x = np.asarray(x, dtype=float)
+    e = np.clip(np.arange(len(x)) / (rise * s.SR), 0.0, 1.0)
+    return lp(x, dark) * (1.0 - e) + lp(x, light) * e
+
+
+def white(n, seed):
+    return np.random.default_rng(seed).uniform(-1.0, 1.0, n)
+
+
+def env(seconds, a=0.01, d=0.1, sus=0.7, r=0.1):
+    return np.asarray(s.adsr(seconds, a, d, sus, r))
+
+
+def dec(seconds, tau, attack=0.002):
+    return np.asarray(s.decay(seconds, tau, attack))
+
+
+def vib(freq, dur, rate=5.4, depth=0.25, delay=0.2):
+    return s.vibrato(freq, rate, depth, delay)
+
+
+# --- Melodic voices: f is a frequency in Hz, dur in seconds, v a velocity ---
+
+def strings(f, dur, v):
+    d = dur + 0.3
+    x = stack(vib(const(f, d), d, 5.0, 0.12, 0.3), (-11, -4, 3, 10))
+    return lp(x, 3200) * env(d, 0.22, 0.2, 0.85, 0.3) * v * 0.9
+
+
+def strings_stac(f, dur, v):
+    """Short bowed notes (spiccato)."""
+    d = max(dur, 0.1) + 0.08
+    x = stack(const(f, d), (-8, 0, 8))
+    return lp(x, 3800) * dec(d, 0.11, 0.008) * v * 1.1
+
+
+def tremolo_strings(f, dur, v):
+    d = dur + 0.1
+    x = stack(const(f, d), (-9, 0, 9))
+    trem = 0.55 + 0.45 * np.asarray(s.gate(d, 13, 0.6))
+    return lp(x, 3400) * trem * env(d, 0.05, 0.1, 0.85, 0.1) * v
+
+
+def brass(f, dur, v):
+    d = dur + 0.1
+    x = stack(vib(const(f, d), d, 5.2, 0.15, 0.25), (-6, 6))
+    x = bright(x, 650, 3600, d, 0.1)
+    return x * env(d, 0.035, 0.12, 0.85, 0.08) * v * 1.2
+
+
+def horn(f, dur, v):
+    """A rounder, darker brass (war horns, French horns)."""
+    d = dur + 0.15
+    x = stack(vib(const(f, d), d, 4.8, 0.12, 0.3), (-5, 5))
+    x = bright(x, 380, 1900, d, 0.2)
+    return x * env(d, 0.06, 0.15, 0.85, 0.12) * v * 1.4
+
+
+def flute(f, dur, v):
+    d = dur + 0.08
+    fr = vib(const(f, d), d, 5.6, 0.3, 0.18)
+    tone = sine(fr) + 0.28 * sine(fr * 2) + 0.08 * sine(fr * 3)
+    breath = lp(hp(white(n_samples(d), int(f) + 7), 1800), 7000) * 0.07
+    return (tone * 0.8 + breath) * env(d, 0.05, 0.08, 0.8, 0.09) * v
+
+
+def choir(f, dur, v):
+    """Sung 'ah': a bright stack of harmonics weighted by two formant bumps."""
+    d = dur + 0.3
+    fr = vib(const(f, d), d, 5.0, 0.2, 0.25)
+    out = 0.0
+    for k in range(1, 15):
+        hz = f * k
+        if hz > s.SR * 0.42:
+            break
+        w = np.exp(-((hz - 750) / 260.0) ** 2) * 1.0 + np.exp(-((hz - 1250) / 300.0) ** 2) * 0.55 + 0.9 / (k ** 1.6)
+        out = out + w * (sine(fr * k, 0.13 * k) + sine(fr * k * 1.004, 0.37 * k)) * 0.5
+    return out * env(d, 0.32, 0.2, 0.85, 0.35) * v * 0.55
+
+
+def pad(f, dur, v):
+    d = dur + 0.5
+    x = stack(const(f, d), (-14, -5, 5, 14))
+    return lp(x, 1500) * env(d, 0.5, 0.3, 0.85, 0.5) * v
+
+
+def supersaw(f, dur, v):
+    d = dur + 0.06
+    x = stack(vib(const(f, d), d, 5.5, 0.12, 0.2), (-14, -6, 0, 6, 14))
+    return bright(x, 1200, 6500, d, 0.09) * env(d, 0.006, 0.08, 0.8, 0.07) * v * 0.9
+
+
+def synth_pluck(f, dur, v):
+    d = max(dur, 0.1) + 0.12
+    x = stack(const(f, d), (-6, 6))
+    return bright(x, 6500, 700, d, 0.18) * dec(d, 0.2, 0.003) * v * 1.2
+
+
+def arp_pluck(f, dur, v):
+    d = max(dur, 0.06) + 0.06
+    x = blpulse(const(f, d), 0.3) * 0.7 + blsaw(const(f * 1.004, d)) * 0.4
+    return bright(x, 5200, 900, d, 0.07) * dec(d, 0.09, 0.002) * v
+
+
+def ep(f, dur, v):
+    """An FM electric piano with a bell-like tine."""
+    d = max(dur, 0.2) + 0.25
+    n = n_samples(d)
+    idx = np.exp(-np.arange(n) / (0.2 * s.SR))
+    body = np.asarray(s.fm(const(f, d), 1.0, 2.2, idx))
+    tine = np.asarray(s.fm(const(f, d), 14.0, 0.9, idx ** 2)) * 0.18
+    return (body + tine) * dec(d, 0.55, 0.003) * v
+
+
+def karplus(f, dur, damp=0.5, seed=1):
+    """A plucked string (Karplus-Strong, blockwise)."""
+    n = n_samples(dur)
+    period = max(2, int(round(s.SR / f)))
+    buf = np.zeros(n + period)
+    buf[:period] = white(period, seed + int(f)) * 0.9
+    for k in range(period, n + period - 1, period):
+        prev = buf[k - period:k]
+        sm = (1 - damp) * prev + damp * 0.5 * (prev + np.roll(prev, 1))
+        buf[k:k + period] = sm[:len(buf[k:k + period])] * 0.996
+    return buf[:n]
+
+
+def nylon(f, dur, v):
+    d = max(dur, 0.25) + 0.3
+    x = karplus(f, d, 0.55, 3)
+    return lp(x, 4200) * dec(d, 0.9, 0.001) * v * 1.4
+
+
+def steel(f, dur, v):
+    d = max(dur, 0.25) + 0.3
+    x = karplus(f, d, 0.35, 5)
+    return x * dec(d, 0.8, 0.001) * v * 1.3
+
+
+def bell(f, dur, v):
+    d = max(dur, 0.6) + 0.8
+    out = 0.0
+    for ratio, g in ((1.0, 1.0), (2.76, 0.55), (5.4, 0.35), (8.93, 0.2)):
+        out = out + sine(const(f * ratio, d)) * g * dec(d, 0.9 / (1 + 0.45 * (ratio - 1)), 0.001)
+    return out * v * 0.5
+
+
+def anvil(f, dur, v):
+    d = 0.9
+    out = 0.0
+    for ratio, g, t in ((1.0, 1.0, 0.35), (2.31, 0.6, 0.22), (4.1, 0.5, 0.14), (6.7, 0.35, 0.08)):
+        out = out + sine(const(f * ratio, d)) * g * dec(d, t, 0.0005)
+    clang = hp(white(n_samples(d), 11), 2500) * dec(d, 0.03, 0.0003) * 0.6
+    return (out + clang) * v * 0.5
+
+
+def timpani(f, dur, v):
+    d = max(dur, 0.5) + 0.5
+    fr = s.glide(f * 1.35, f, 0.09, 0.5)
+    fr = np.concatenate([fr, np.full(n_samples(d) - len(fr), f)])
+    thump = sine(fr) * dec(d, 0.45) + sine(fr * 1.5) * dec(d, 0.18) * 0.3
+    head = lp(white(n_samples(d), 17), 900) * dec(d, 0.03) * 0.5
+    return (thump + head) * v * 1.2
+
+
+# --- Guitars -----------------------------------------------------------
+
+def guitar_dist(f, dur, v, mute=False, drive=9.0):
+    """A distorted rhythm guitar: a stack of saws into a hard clip, a cabinet
+    lowpass; `mute` is the palm-muted chug."""
+    d = max(dur, 0.06) + (0.04 if mute else 0.14)
+    x = stack(const(f, d), (-7, 0, 7)) * 0.6 + blpulse(const(f * 1.002, d), 0.4) * 0.4
+    pre = env(d, 0.003, 0.05, 0.8, 0.06) if not mute else dec(d, 0.07, 0.002)
+    x = np.tanh(x * drive * (0.6 + 0.4 * pre)) * 0.7
+    x = lp(hp(x, 70), 3600 if not mute else 1900)
+    return x * (pre if not mute else (pre ** 0.5)) * v
+
+
+def guitar_chug(f, dur, v):
+    return guitar_dist(f, min(dur, 0.12), v, True)
+
+
+def guitar_lead(f, dur, v):
+    d = dur + 0.12
+    fr = vib(const(f, d), d, 5.6, 0.35, 0.12)
+    x = blpulse(fr, 0.35) * 0.5 + blsaw(fr) * 0.5
+    x = np.tanh(x * 3.2) * 0.8
+    return lp(x, 4800) * env(d, 0.01, 0.1, 0.85, 0.1) * v
+
+
+# --- Basses ------------------------------------------------------------
+
+def sub_bass(f, dur, v):
+    d = dur + 0.03
+    x = sine(const(f, d)) + 0.35 * sine(const(f * 2, d)) * dec(d, 0.12)
+    return np.tanh(x * 1.6) * env(d, 0.004, 0.06, 0.9, 0.04) * v * 0.85
+
+
+def synth_bass(f, dur, v):
+    d = dur + 0.04
+    x = blsaw(const(f, d)) * 0.7 + blpulse(const(f, d), 0.5) * 0.3
+    x = bright(x, 220, 1300, d, 0.05) * 0.9 + sine(const(f, d)) * 0.6
+    return np.tanh(x * 1.4) * env(d, 0.003, 0.07, 0.8, 0.04) * v * 0.8
+
+
+def fm_bass(f, dur, v):
+    d = dur + 0.03
+    n = n_samples(d)
+    idx = np.exp(-np.arange(n) / (0.07 * s.SR))
+    x = np.asarray(s.fm(const(f, d), 1.0, 3.4, idx)) + 0.5 * sine(const(f, d))
+    return np.tanh(x) * env(d, 0.002, 0.05, 0.8, 0.04) * v * 0.9
+
+
+def finger_bass(f, dur, v):
+    d = dur + 0.1
+    x = karplus(f, d, 0.7, 9)
+    return (lp(x, 1400) * dec(d, 0.5, 0.001) * 1.8 + sine(const(f, d)) * 0.4 * env(d, 0.002, 0.1, 0.7, 0.05)) * v
+
+
+def metal_bass(f, dur, v):
+    d = dur + 0.03
+    x = np.tanh(blsaw(const(f, d)) * 5.0) * 0.6 + sine(const(f, d)) * 0.7
+    return lp(x, 900) * env(d, 0.003, 0.05, 0.9, 0.03) * v
+
+
+# --- Drums: sampled-style one-shots, rendered once and reused ----------
+
+_DRUM_CACHE = {}
+
+
+def _kick(hard=False):
+    d = 0.32
+    n = n_samples(d)
+    fr = s.glide(150 if not hard else 190, 46, 0.18, 0.5)
+    fr = np.concatenate([fr, np.full(n - len(fr), 46.0)])
+    body = sine(fr) * dec(d, 0.11 if hard else 0.16, 0.001)
+    click = lp(hp(white(n, 21), 1500), 7000) * dec(d, 0.006, 0.0004) * (1.0 if hard else 0.5)
+    sub = sine(const(48, d)) * dec(d, 0.12) * 0.4
+    return np.tanh((body * 1.3 + click + sub) * 1.2)
+
+
+def _snare():
+    d = 0.4
+    n = n_samples(d)
+    body = sine(np.concatenate([s.glide(260, 170, 0.07, 0.7), np.full(n - n_samples(0.07), 170.0)])[:n]) * dec(d, 0.05)
+    noise = lp(hp(white(n, 33), 1200), 9000) * dec(d, 0.11, 0.0008)
+    crack = hp(white(n, 34), 4000) * dec(d, 0.02, 0.0003) * 0.5
+    return np.tanh((body * 0.8 + noise * 1.1 + crack) * 1.3)
+
+
+def _clap():
+    d = 0.35
+    n = n_samples(d)
+    x = np.zeros(n)
+    for k, at in enumerate((0.0, 0.011, 0.023, 0.035)):
+        i = int(at * s.SR)
+        burst = bandpass_noise(n - i, 40 + k, 900, 5200) * dec(d - at, 0.018 if k < 3 else 0.13, 0.0008)
+        x[i:] += burst
+    return x
+
+
+def bandpass_noise(n, seed, lo, hi):
+    return lp(hp(white(n, seed), lo), hi)
+
+
+def _hat(open_=False):
+    d = 0.32 if open_ else 0.07
+    n = n_samples(d)
+    x = hp(white(n, 51 + open_), 6500)
+    return x * dec(d, 0.12 if open_ else 0.017, 0.0003) * 0.7
+
+
+def _tom(f):
+    d = 0.5
+    n = n_samples(d)
+    fr = np.concatenate([s.glide(f * 1.5, f, 0.07, 0.6), np.full(n - n_samples(0.07), float(f))])[:n]
+    return sine(fr) * dec(d, 0.17, 0.001) + lp(white(n, int(f)), 1800) * dec(d, 0.02) * 0.4
+
+
+def _crash():
+    d = 1.6
+    n = n_samples(d)
+    x = hp(white(n, 61), 3500) + 0.3 * hp(white(n, 62), 7000)
+    return x * dec(d, 0.5, 0.0005) * 0.55
+
+
+def _ride():
+    d = 0.7
+    n = n_samples(d)
+    ping = sine(const(5400, d)) * dec(d, 0.12) * 0.25 + sine(const(8100, d)) * dec(d, 0.09) * 0.15
+    return (hp(white(n, 71), 6000) * dec(d, 0.22, 0.0004) * 0.4 + ping)
+
+
+def _taiko():
+    d = 0.8
+    n = n_samples(d)
+    fr = np.concatenate([s.glide(110, 62, 0.12, 0.5), np.full(n - n_samples(0.12), 62.0)])[:n]
+    return np.tanh((sine(fr) * dec(d, 0.3, 0.001) * 1.4 + lp(white(n, 81), 1500) * dec(d, 0.05) * 0.5) * 1.2)
+
+
+def _rim():
+    d = 0.08
+    n = n_samples(d)
+    return (sine(const(1750, d)) * 0.5 + hp(white(n, 91), 3000) * 0.5) * dec(d, 0.012, 0.0003)
+
+
+def _hammer():
+    return anvil(note("A4"), 0.5, 1.0)
+
+
+def drum_sample(kind):
+    if kind not in _DRUM_CACHE:
+        _DRUM_CACHE[kind] = {
+            "k": lambda: _kick(False), "K": lambda: _kick(True), "s": _snare, "x": _clap,
+            "h": lambda: _hat(False), "o": lambda: _hat(True), "t": lambda: _tom(150),
+            "T": lambda: _tom(88), "u": lambda: _tom(220), "c": _crash, "r": _ride,
+            "d": _taiko, "m": _rim, "a": _hammer,
+        }[kind]()
+    return _DRUM_CACHE[kind]
+
+
+# --- Effects -----------------------------------------------------------
+
+def pan_gains(pan):
+    """Constant-power pan, -1 (left) to 1 (right)."""
+    ang = (pan + 1.0) * np.pi / 4.0
+    return np.cos(ang), np.sin(ang)
+
+
+def chorus(x, rate=0.7, depth=0.0035, base=0.014):
+    """A stereo chorus: two slowly modulated delays, one per side."""
+    x = np.asarray(x, dtype=float)
+    n = len(x)
+    ext = np.concatenate([x, x])    # the signal is a loop: the delay reads its end at the start
+    t = np.arange(n) / s.SR
+    idx = np.arange(2 * n, dtype=float)
+    out = []
+    for phase in (0.0, 0.5 * np.pi):
+        delay = (base + depth * np.sin(TWO_PI * rate * t + phase)) * s.SR
+        out.append(np.interp(np.arange(n) + n - delay, idx, ext))
+    return np.array(out)
+
+
+def _comb(x, delay, g):
+    y = x.copy()
+    for k in range(delay, len(y), delay):
+        seg = y[k:k + delay]
+        seg += g * y[k - delay:k - delay + len(seg)]
+    return y
+
+
+def _allpass(x, delay, g):
+    y = np.zeros_like(x)
+    for k in range(0, len(x), delay):
+        seg = x[k:k + delay]
+        xd = x[k - delay:k - delay + len(seg)] if k >= delay else np.zeros(len(seg))
+        yd = y[k - delay:k - delay + len(seg)] if k >= delay else np.zeros(len(seg))
+        y[k:k + len(seg)] = -g * seg + xd + g * yd
+    return y
+
+
+def reverb(x, rt60=1.8, damp=4800):
+    """A room/hall reverb (parallel combs into allpasses) on a mono signal,
+    two decorrelated sides out. The signal is treated as a loop."""
+    x = np.asarray(x, dtype=float)
+    n = len(x)
+    tiled = np.concatenate([x, x])
+    pre = int(0.018 * s.SR)
+    tiled = np.concatenate([np.zeros(pre), tiled])[:2 * n]
+    sides = []
+    for off in (0.0, 1.0):
+        acc = np.zeros(2 * n)
+        for ms in (29.7, 37.1, 41.1, 43.7, 53.3, 61.7):
+            d = int((ms + off * 0.9) * s.SR / 1000.0)
+            acc += _comb(tiled, d, 10 ** (-3.0 * (d / s.SR) / rt60))
+        acc /= 6.0
+        for ms, g in ((5.0, 0.7), (1.7, 0.7)):
+            acc = _allpass(acc, int((ms + off * 0.4) * s.SR / 1000.0), g)
+        sides.append(hp(lp(acc, damp, 1), 160)[n:])
+    return np.array(sides)
+
+
+def ping_pong(x, delay, feedback, taps=4):
+    """A stereo echo that bounces left and right; the signal is a loop."""
+    x = np.asarray(x, dtype=float)
+    d = int(delay * s.SR)
+    out = np.zeros((2, len(x)))
+    for k in range(1, taps + 1):
+        out[k % 2] += np.roll(x, d * k) * feedback ** k
+    return out
+
+
+def soft_limit(x, drive=1.4):
+    return np.tanh(x * drive) / drive

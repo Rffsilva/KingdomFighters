@@ -1,6 +1,10 @@
-"""A tiny 8-bit chiptune synthesizer: square (pulse), triangle, noise and
-saw voices, envelopes, pitch sweeps and a few filters, all on numpy float
-arrays at SR samples per second.
+"""The synthesizer under the sound effects (and, through synth32.py, the
+music): pulse, triangle, noise and saw voices, envelopes, pitch sweeps and
+a few filters, all on numpy float arrays at SR samples per second.
+
+MODERN (on) makes the oscillators band-limited and the noise smooth, the
+voices of a 32 or 64-bit console; off gives the old 8-bit chip (hard
+squares, 4-bit triangle, stepped noise, bit crushing).
 
 Everything here is original synthesis from math: no samples, no copied
 melodies. The sound library (sfx_lib.py) and the music (music_lib.py) are
@@ -9,6 +13,7 @@ built from these pieces; tools/gen_audio.py renders them.
 import numpy as np
 
 SR = 22050
+MODERN = True
 
 
 class Sig(np.ndarray):
@@ -99,9 +104,39 @@ def _phase(freq):
     return np.cumsum(np.asarray(freq, dtype=float) / SR) % 1.0
 
 
+def _blep(t, dt):
+    """The polyBLEP correction that rounds a saw's jump (no aliasing)."""
+    out = np.zeros_like(t)
+    lo = t < dt
+    x = t[lo] / dt[lo]
+    out[lo] = x + x - x * x - 1.0
+    hi = t > 1.0 - dt
+    x = (t[hi] - 1.0) / dt[hi]
+    out[hi] = x * x + x + x + 1.0
+    return out
+
+
+def _blsaw(freq):
+    freq = np.asarray(freq, dtype=float)
+    dt = np.clip(freq / SR, 1e-6, 0.45)
+    t = np.cumsum(dt) % 1.0
+    return np.where(freq > 0, 2.0 * t - 1.0 - _blep(t, dt), 0.0)
+
+
+def _blpulse(freq, duty):
+    freq = np.asarray(freq, dtype=float)
+    dt = np.clip(freq / SR, 1e-6, 0.45)
+    t = np.cumsum(dt) % 1.0
+    t2 = (t + duty) % 1.0
+    out = (2.0 * t - 1.0 - _blep(t, dt)) - (2.0 * t2 - 1.0 - _blep(t2, dt))
+    return np.where(freq > 0, out, 0.0)
+
+
 @sig
 def pulse(freq, duty=0.5):
     """NES-style pulse wave. `duty` may be an array (pulse width sweeps)."""
+    if MODERN:
+        return _blpulse(freq, duty)
     ph = _phase(freq)
     # Centred on zero: a narrow pulse would otherwise carry a DC offset.
     out = np.where(ph < duty, 1.0, -1.0) - (2.0 * np.asarray(duty) - 1.0)
@@ -113,13 +148,15 @@ def triangle(freq, levels=16):
     """4-bit stepped triangle, like the NES triangle channel."""
     ph = _phase(freq)
     tri = 4.0 * np.abs(ph - 0.5) - 1.0
-    if levels:
+    if levels and not MODERN:
         tri = np.round((tri + 1.0) * (levels - 1) / 2.0) / ((levels - 1) / 2.0) - 1.0
     return np.where(np.asarray(freq) > 0, tri, 0.0)
 
 
 @sig
 def saw(freq):
+    if MODERN:
+        return _blsaw(freq)
     ph = _phase(freq)
     return np.where(np.asarray(freq) > 0, 2.0 * ph - 1.0, 0.0)
 
@@ -165,8 +202,13 @@ _LFSR_SHORT = _lfsr(True)
 def noise(freq, short=False):
     """Noise clocked at `freq` Hz (the higher, the brighter)."""
     table = _LFSR_SHORT if short else _LFSR_LONG
-    idx = np.cumsum(np.asarray(freq, dtype=float) / SR).astype(np.int64) % len(table)
-    return table[idx]
+    pos = np.cumsum(np.asarray(freq, dtype=float) / SR)
+    idx = pos.astype(np.int64)
+    if MODERN and not short:
+        # Smooth noise: the clocked values joined by straight lines.
+        frac = pos - idx
+        return table[idx % len(table)] * (1.0 - frac) + table[(idx + 1) % len(table)] * frac
+    return table[idx % len(table)]
 
 
 @sig
@@ -263,6 +305,8 @@ def bandpass(x, lo, hi):
 
 @sig
 def bitcrush(x, bits=6):
+    if MODERN:
+        bits = bits + 5
     levels = 2 ** (bits - 1)
     return np.round(np.asarray(x) * levels) / levels
 
@@ -271,7 +315,7 @@ def bitcrush(x, bits=6):
 def hold(x, factor):
     """Sample-rate reduction: repeat every `factor`-th sample."""
     x = np.asarray(x)
-    if factor <= 1:
+    if factor <= 1 or MODERN:
         return x
     return np.repeat(x[::factor], factor)[:len(x)]
 
@@ -344,6 +388,11 @@ def finish(x, peak=0.9, fade=0.004):
         x[-nf:] *= np.linspace(1.0, 0.0, nf)
         x[:nf] *= np.linspace(0.0, 1.0, nf)
     return x
+
+
+def to_int16(x):
+    """Signed 16-bit samples (the sound bank's format since version 2)."""
+    return np.clip(np.round(np.asarray(x) * 32767.0), -32767, 32767).astype("<i2")
 
 
 def to_int8(x):

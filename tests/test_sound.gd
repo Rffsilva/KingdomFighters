@@ -63,20 +63,22 @@ func test_bank_has_the_sounds() -> void:
 		var stream := _bank.stream(n)
 		bytes += stream.data.size()
 		_check(stream.data.size() > 100, "%s isn't empty" % n)
-		_check(stream.get_length() < 3.0, "%s is short enough (%.2f s)" % [n, stream.get_length()])
-	_check(bytes < 2 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
+		_check(stream.get_length() < 3.5, "%s is short enough (%.2f s)" % [n, stream.get_length()])
+		_check(stream.format == AudioStreamWAV.FORMAT_16_BITS, "%s is 16-bit" % n)
+	_check(bytes < 4 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
 	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_enchant", "gem_prime", "gem_salvage", "gem_combine", "gem_merge", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "lever_pull", "gate_open", "gate_chime", "chest_open"]:
 		_check(_bank.has(n), "%s exists" % n)
 
 
-## RMS of a sound in dB (full scale 0), from its 8 bit samples.
+## RMS of a sound in dB (full scale 0), from its 16 bit samples.
 func _rms_db(sound: StringName) -> float:
 	var data := _bank.stream(sound).data
+	var count := data.size() / 2
 	var sum := 0.0
-	for b in data:
-		var v := float(b if b < 128 else b - 256) / 127.0
+	for i in count:
+		var v := data.decode_s16(i * 2) / 32768.0
 		sum += v * v
-	return 10.0 * log(maxf(sum / maxf(data.size(), 1), 1e-9)) / log(10.0)
+	return 10.0 * log(maxf(sum / maxf(count, 1), 1e-9)) / log(10.0)
 
 
 ## The mix: the average swing, after its trim, sits below the average hit, and the

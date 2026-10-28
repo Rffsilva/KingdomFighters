@@ -1,5 +1,7 @@
 """The sound effect library: every sound the game plays, as a recipe built
-from the 8-bit voices in synth.py. `build_all()` returns {name: int8 samples}.
+from the voices in synth.py, finished in the 32/64-bit style by sfx32.py (room
+tails, a low layer under heavy blows, levels per group, jingles played by an
+orchestra). `build_all()` returns {name: int16 samples}.
 
 Sounds are chosen by category, not one per Skill: scripts/game/sound_map.gd
 turns an action's data (its element, projectile or area shape, weight)
@@ -17,6 +19,7 @@ import zlib
 import numpy as np
 
 import synth as s
+import sfx32
 from synth import note, semis, glide, steps, const, decay, adsr, mix, seq, pulse, triangle, noise, saw, white
 
 TYPES = ["blunt", "slash", "pierce", "arcane", "holy", "fire", "nature", "ice", "sacred", "lightning", "ki"]
@@ -908,7 +911,7 @@ def recipes():
     for kind in UI:
         r["ui_%s" % kind] = lambda k=kind: ui(k)
     for kind in JINGLES:
-        r["jingle_%s" % kind] = lambda k=kind: jingle(k)
+        r["jingle_%s" % kind] = lambda k=kind: sfx32.jingle(k)
     return r
 
 
@@ -916,7 +919,7 @@ def build(name, fn):
     """Render one sound, with its noise seeded by its name so every run gives
     the same bytes."""
     s._rng = np.random.default_rng(zlib.crc32(name.encode()))
-    return s.to_int8(fn())
+    return s.to_int16(sfx32.polish(name, fn()))
 
 
 def build_all():

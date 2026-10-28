@@ -1,6 +1,6 @@
 # Audio
 
-Sound effects and music in the style of the golden era of 8 and 16 bit side scrollers: the NES Castlevania games, Streets of Rage and Golden Axe. Everything is **made from code**: square (pulse), triangle, noise and saw voices, FM for the bass, and 8-bit samples. No recordings, no copied melodies; every tune is composed for this game. (Requested 2026-10-24, see [decisions.md](../decisions.md).)
+Sound effects and music in the style of the **32 and 64-bit consoles** (PlayStation, Saturn, N64), with the influences of the 8 and 16 bit days kept: the NES Castlevania games, Streets of Rage and Golden Axe, plus **Doom** (heavy metal riffs, double kick) and **Killer Instinct** (fast electronic rock, breakbeats) for upbeat, energetic fights. Everything is **made from code**: band-limited and detuned oscillators, FM, plucked strings, a choir, brass and strings, sampled-style drums, a chorus, a ping-pong echo and a room reverb. No recordings, no copied melodies; every tune is composed for this game. (Requested 2026-10-24 as 8-bit; moved to 32/64-bit on 2026-10-28, see [decisions.md](../decisions.md).)
 
 ## How it works
 
@@ -8,7 +8,7 @@ Sound effects and music in the style of the golden era of 8 and 16 bit side scro
 - **`SoundDirector`** (`scripts/game/sound_director.gd`) turns a step into *cues*: a weapon attack or Skill makes its sound as it comes out (its first active frame, when the swing or projectile appears), parries, dodges and weapon swaps as they start, Supers and Ultimates add a flash as they start, and the sim's events (hit, block, parry, evade, KO, status, damage over time, stagger, heal) each make theirs. Each action is played once by its serial number and each tick once, so a rollback that replays frames makes no second sound. Fighters off screen are quieter (fading over 400 px), so a crowded Online courtyard stays calm.
 - **`SoundMap`** (`scripts/game/sound_map.gd`, data in `data/audio/sound_map.tres`) picks the sound from the action's data. **No Skill or weapon is listed by hand**: a new one has a sound the moment it exists, and a test fails if it doesn't.
 - **`SoundPlayer`** (autoload `GameSound`, `scripts/game/sound_player.gd`) plays them: a pool of 24 players on the SFX bus, one looping track at a time on the Music bus (crossfaded, so a track carries across scenes), menu sounds on every button, slider and tab, and the saved volumes.
-- **`SoundBank`** (`scripts/game/sound_bank.gd`) reads `audio/sfx.bank`, one file of 8-bit samples (no import step, about 1.2 MB). Music is `audio/music/*.ogg` (six tracks, about 1.4 MB in all).
+- **`SoundBank`** (`scripts/game/sound_bank.gd`) reads `audio/sfx.bank`, one file of 16-bit mono samples at 22050 Hz (bank version 2; version 1 was 8-bit; no import step, about 3.9 MB). Music is `audio/music/*.ogg`: twelve stereo tracks, Vorbis quality 1, about 4.4 MB in all.
 
 ## Which sound an action makes
 
@@ -41,16 +41,26 @@ Skills of one category sound alike but not the same: a Skill's sound is moved up
 
 ## Music
 
+Twelve stereo tracks (32 kHz, built 2026-10-28), every one brought to the same loudness, **-14.7 LUFS** (what the 8-bit tracks measured, so the Music slider's default needs no retuning; `OGG_QUALITY` and `TARGET_LUFS` in `tools/gen_audio.py`).
+
 | Track | Plays in | Style |
 |---|---|---|
-| `title` | Main menu, Kingdom's slots, Versus select, the Online lobbies | D minor, 96 bpm: a brass-like fanfare over a marching bass (Golden Axe's mood) |
-| `courtyard` | The castle courtyard, solo and online | G major, 80 bpm: lute arpeggios, a flute melody |
-| `battle` | Versus and Online Versus fights | E minor, 150 bpm: eighth-note bass, fast pulse runs, a B7 turn (Castlevania) |
-| `training` | The Training Room and the Tutorial | A minor, 120 bpm: four on the floor, offbeat stabs, an FM slap bass (Streets of Rage) |
-| `crypt` | A dungeon run in the Crypt (built 2026-10-25) | D minor, 84 bpm: a slow crawl, tolling bass, a sparse echoing pulse melody, a low pad |
-| `graveyard` | A dungeon run in the Graveyard (built 2026-10-25) | E minor, 72 bpm: thin and eerie, a high flute-like melody, bell plucks, sparse toms |
+| `title` | Main menu, Kingdom's slots, Versus select, the Online lobbies | D minor, 96 bpm: a brass fanfare over timpani, a marching theme, strings and a choir answer, then rock guitar over the full band (Golden Axe's mood) |
+| `courtyard` | The castle courtyard, solo and online | G major, 80 bpm: nylon guitar arpeggios, flute, strings, bells (Castlevania's calm) |
+| `battle` | Versus, Online Versus, the Duel Pit | E minor, 150 bpm: a supersaw theme over a pumping synth bass, off-beat guitar punches and a breakbeat with ghost snares (Killer Instinct) |
+| `training` | The Training Room and the Tutorial | A minor, 120 bpm: a house groove, electric piano stabs, a slap bass, a synth hook with a ping-pong echo (Streets of Rage) |
+| `arena` | The Arena's waves | E minor, 165 bpm: palm-muted galloping riffs on a low E, double kick, a screaming lead (Doom) |
+| `boss` | A dungeon's boss room, from the moment the room wakes (`boss_wakes` event) until the dungeon is cleared | D minor, 140 bpm: racing strings, brass hits, a riff, a choir, timpani |
+| `crypt` | A run in the Crypt | D minor, 84 bpm: tolling bells, a drone, a harp-like arpeggio, a distant choir, heartbeat toms |
+| `graveyard` | A run in the Graveyard | E minor, 72 bpm: a high flute, bell plucks, a ghostly choir, sparse toms |
+| `warcamp` | A run in the Warcamp (Orcs) | A minor, 112 bpm: war drums and floor toms, low horns calling, a stomping riff |
+| `troll_caverns` | A run in the Troll Caverns | C minor, 76 bpm: a deep drone, heartbeat toms, bells dripping in the dark, doom chords late |
+| `ember_forge` | A run in the Ember Forge (Demons) | F# minor, 132 bpm: four on the floor, anvil hits, a sequenced saw arp, a grinding bass (industrial, Doom) |
+| `dragons_roost` | A run in the Dragon's Roost (Dragonkin) | B minor, 128 bpm: racing strings, heroic brass, a choir, galloping guitars, timpani under a double kick |
 
-The music of a fight ducks under the round and match jingles. A track is a few lines of note patterns in `tools/audio/music_lib.py`.
+A dungeon plays the track named after its theme id (`dungeon.gd` `_theme_track`, a theme without a file plays `battle`). The music of a fight ducks under the round and match jingles. A track is a few lines of note patterns in `tools/audio/music_lib.py`; the voices (`strings`, `brass`, `horn`, `flute`, `choir`, `nylon`, `guitar_dist`, `supersaw`, `ep`, `bell`, `timpani`, the basses, the sampled-style drums) and effects (`chorus`, `reverb`, `ping_pong`) are in `tools/audio/synth32.py`; the master tone (`master_eq`: a low shelf and some air) is in `music_lib.py`.
+
+**Checking without ears:** `python3 tools/audio/music_stats.py [--png DIR]` prints each track's loudness (LUFS), loudness range, peak, bass / mid / high energy, stereo correlation and loop seam, and the bank's levels; `--png` writes log-frequency spectrograms.
 
 ## Settings and the browser
 
@@ -59,9 +69,13 @@ The music of a fight ducks under the round and match jingles. A track is a few l
 - The **Music** and **SFX** buses are declared in `default_bus_layout.tres`. A bus added at run time (`AudioServer.add_bus`) works on desktop but plays silently in the web build, which was why the first release had no sound in the browser; keep new buses in the layout.
 - The export filter (`export_presets.cfg`) names `audio/*.bank`, since the bank is a plain file and not an imported resource; `tools/check_web_export.gd` (run by the deploy) checks it shipped.
 
+## The 32/64-bit sound effects (2026-10-28)
+
+`tools/audio/synth.py` has `MODERN` on: band-limited (polyBLEP) pulses and saws, a smooth triangle, interpolated noise and no bit crushing. `tools/audio/sfx32.py` finishes every sound (`polish`): a **room tail** on the big ones (jingles, Skills that fall from the sky or burst around the user, chest, gems, KO), a **low layer** under heavy blows and Supers, a trimmed silent end and a soft ceiling. The six **jingles** are played by brass, strings, horn, timpani, nylon guitar, bells and a choir. Sound names and categories did not change, so `SoundMap` and the Skill and weapon data need nothing. The per-group levels are still the `SoundDirector`'s volumes (see "Levels and event sounds" above); `test_combat_levels` reads the bank's 16-bit samples.
+
 ## Making and changing sounds
 
-- `python3 tools/gen_audio.py` renders the bank, the music and `docs/content/sound-list.md`. `--sfx` or `--music [track]` do half; `--preview DIR` also writes an audition sheet per group of sounds (`.wav`, one after the other) and a spectrogram `.png` of each, plus `index.txt`; `--list` prints the names.
-- A sound is a recipe in `tools/audio/sfx_lib.py` built from the voices in `tools/audio/synth.py`. Rendering is deterministic (noise is seeded by the sound's name).
+- `python3 tools/gen_audio.py` renders the bank, the music (about 90 s) and `docs/content/sound-list.md`. `--sfx` or `--music [track]` do half; `--preview DIR` also writes an audition sheet per group of sounds (`.wav`, one after the other) and a spectrogram `.png` of each, plus `index.txt`; `--list` prints the names.
+- A sound is a recipe in `tools/audio/sfx_lib.py` built from the voices in `tools/audio/synth.py`, then finished by `sfx32.polish`. Rendering is deterministic (noise is seeded by the sound's name).
 - A new **element**, **projectile or area shape** needs its sounds in the library: `tests/test_sound.gd` checks that every element of the art style, every shape the arena can draw, and every weapon attack and Skill in `data/` resolves to a sound in the bank.
-- A new **track**: add a function to `tools/audio/music_lib.py`, list it in `TRACKS` and in `SoundPlayer.TRACKS`, then ask for it with `SoundPlayer.music(&"name")` in the scene's `_ready`.
+- A new **track**: add a function to `tools/audio/music_lib.py`, list it in `_build()` and in `SoundPlayer.TRACKS` (a dungeon theme's track is named by its id), then ask for it with `SoundPlayer.music(&"name")` in the scene's `_ready`.
