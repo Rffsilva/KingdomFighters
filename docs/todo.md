@@ -194,10 +194,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** do enemies resist or fear damage types, or are they only the look of a Skill? Does being near the carry limit slow the dodge (souls-like equip load)? Recommended: types stay a look for now; add the equip load slowdown as a number that starts at 0.
 
-- [ ] **Where do casters get Stamina now that Endurance is gone?** (Stamina comes from Strength only; the presets' former Endurance points sit in Strength, so a Wizard preset has 36 Strength and its melee bonus). (added 2026-10-27, stat review thread; design: [design/soft-classes/stats.md](design/soft-classes/stats.md))
-  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** should casters get Stamina from another stat (Intelligence or Spirit at a lower rate), or should the presets spend those points elsewhere (Dexterity)? Recommended: leave Stamina on Strength and Precision's cost cut, and move the casters' old Endurance points into Dexterity so they gain no melee damage.
-
 ## Item icons (see [design/item-icons.md](design/item-icons.md))
 - [x] **Item icons, stage 1** (built 2026-10-25): the icon system, every weapon and armor piece, the gear chest's Equipment tab, icons in the Training Room's Character tab.
 - [x] **Item icons, stage 2: Skills** (built 2026-10-25): 69 glyphs recolored by damage type, in the gear chest's Skills tab, the level-up offers and learned-Skills panel and the fight HUD's Skill bar.

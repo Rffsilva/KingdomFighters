@@ -182,9 +182,9 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	for stat in ["strength", "intelligence", "precision", "spirit", "dexterity", "carry_weight"]:
 		_check(int(p.get(stat)) % 3 == 0, "%s in steps of 3" % stat)
-	_check(p.spirit > p.strength and p.strength > p.dexterity and p.dexterity > 0
+	_check(p.spirit > p.dexterity and p.strength == 0 and p.dexterity > 0
 		and p.intelligence == 0 and p.precision == 0,
-		"Spirit first, then Strength (its Stamina), a little Dexterity")
+		"Spirit first, a little Dexterity, no Strength (its Stamina comes from gems)")
 	_check(p.weapon == LASH and p.off_hand == SEAL,
 		"the Penitent's Lash and Sunward Seal, then the Sceptre of the Last Rite")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
