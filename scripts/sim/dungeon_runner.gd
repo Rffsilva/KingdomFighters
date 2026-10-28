@@ -148,12 +148,22 @@ static func monster_stats(dungeon_theme: DungeonTheme, spawn: Dictionary) -> Fig
 	var unit_id: StringName = spawn.rank
 	if spawn.rank == &"boss":
 		unit_id = spawn.unit if ResourceLoader.exists(UNITS_DIR % spawn.unit) else BOSS_STAND_IN
-	var stats := soldier_stats(load(RACES_DIR % dungeon_theme.race), unit_id, spawn.level,
-		spawn.tile.x + spawn.tile.y, true)
+	var race: RaceData = load(RACES_DIR % dungeon_theme.race)
+	var stats := soldier_stats(race, unit_id, spawn.level, spawn.tile.x + spawn.tile.y, true)
+	if spawn.get("fighter", &"") != &"":
+		stats = named_fighter_stats(spawn.fighter, race, spawn.level)
 	if spawn.has("drop") and spawn.drop.kind == &"gold":
 		stats.drop_coins = spawn.drop.coins
 		stats.coin_value = spawn.drop.value
 		stats.drop_potions = spawn.drop.potions
+	return stats
+
+
+## A named Fighter of a race (RaceFighters) at `level`, on the monsters' team.
+static func named_fighter_stats(fighter_id: StringName, race: RaceData, level: int) -> FighterStats:
+	var stats := RaceFighters.build(RaceFighters.find(fighter_id), level, BASE, race, load(UNITS_DIR % &"fighter"))
+	stats.team = MONSTER_TEAM
+	stats.refill_on_ko = false
 	return stats
 
 

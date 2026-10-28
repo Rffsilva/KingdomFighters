@@ -295,6 +295,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"dragonkin_elite"
 }, {
+"fighter": &"syrah_windtalon",
 "level": 10,
 "rank": &"fighter",
 "room": 7,

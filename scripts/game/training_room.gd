@@ -36,6 +36,7 @@ const DROP_NAMES := ["Off", "By unit", "Mini-boss"]
 const MINI_BOSS_COINS := 10
 const MINI_BOSS_COIN_VALUE := 8
 const MINI_BOSS_POTIONS := 2
+const FIGHTER_NAMES := ["Plain", "Race Fighter 1", "Race Fighter 2", "Race Fighter 3", "Race Fighter 4"]
 const UNIT_NAMES := ["Fighter", "Grunt", "Champion", "Elite", "Boss: Warlord", "Boss: Hexmaster",
 	"Boss: Bomb King", "Hex Acolyte", "Boss: Bone King", "Boss: Lich", "Boss: Grave Knight", "Soul Thrall",
 	"Boss: Warchief", "Boss: Mountain Troll", "Boss: Forgelord", "Boss: Elder Wyrm"]
@@ -79,6 +80,9 @@ var dummy_rank := FighterStats.Rank.NORMAL
 ## Indexes into RACES and UNITS.
 var dummy_race := 0
 var dummy_unit := 0
+## 0 a plain Fighter; 1 to 4 the race's named Fighter of that place in its roster
+## (RaceFighters), when the unit is Fighter.
+var dummy_fighter := 0
 ## The dummy's level (soldiers' damage and everyone's Health grow with it).
 var dummy_level := 1
 ## What the dummy drops when it dies (DROP_NAMES): nothing, what its unit type
@@ -149,8 +153,11 @@ func reset() -> void:
 	var player: FighterStats = PLAYER.duplicate()
 	apply_loadout(player)
 	sim.add_fighter(player, Vector2i(-120, 0), 0)
-	var opponent: FighterStats = (BRIGAND if dummy_type == DummyType.FULL_AI else DUMMY).with_race(
-		RACES[dummy_race], UNITS[dummy_unit]).equipped_as_soldier()
+	var base: FighterStats = BRIGAND if dummy_type == DummyType.FULL_AI else DUMMY
+	var opponent: FighterStats = base.with_race(RACES[dummy_race], UNITS[dummy_unit]).equipped_as_soldier()
+	var named := RaceFighters.of_race(RACES[dummy_race].id)
+	if dummy_unit == 0 and dummy_fighter > 0 and dummy_fighter <= named.size():
+		opponent = RaceFighters.build(named[dummy_fighter - 1], dummy_level, base, RACES[dummy_race], UNITS[0])
 	opponent.level = dummy_level
 	if UNITS[dummy_unit] and UNITS[dummy_unit].category == UnitData.Category.BOSS:
 		opponent.team = BOSS_TEAM

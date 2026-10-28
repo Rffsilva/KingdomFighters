@@ -26,6 +26,8 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## held back by the sim, whatever the loadout.
 @export var race: RaceData
 @export var unit: UnitData
+## The named Fighter of a race this is (RaceFighterData id), empty for anyone else.
+@export var race_fighter: StringName = &""
 
 @export_group("Stats")
 ## 1 to 30 (StatRules.max_level). Each level past 1 adds Health, Mana, Stamina and carry capacity
@@ -232,6 +234,8 @@ func radius() -> int:
 func title() -> String:
 	if unit and unit.category == UnitData.Category.BOSS:
 		return unit.display_name
+	if race_fighter != &"":
+		return display_name
 	var parts: Array[String] = []
 	if race and race.id != &"human":
 		parts.append(race.display_name)

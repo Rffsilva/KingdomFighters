@@ -1,0 +1,45 @@
+class_name RaceFighterData
+extends Resource
+## One named Fighter of a race (docs/design/races.md, Race Fighters): an AI
+## fighter built like a player, from an archetype, who grows with the monster
+## level. Its gear, Skills and upgrades at a level come from RaceFighters.build
+## and RaceFighterRules; this is who the Fighter is. Written by
+## tools/gen_race_fighters.py (data/race_fighters/<race>/<id>.tres).
+
+@export var id: StringName
+## The race id (data/races/<race>.tres).
+@export var race: StringName
+## The archetype it fights as (data/archetypes/<archetype>.tres): its stat,
+## its gear and its Skill pool.
+@export var archetype: StringName
+@export var display_name := ""
+## The epithet shown under the name, "the Ratcatcher".
+@export var epithet := ""
+## Who they are, in a few lines: shown on the Glossary and in the Gatekeeper.
+@export_multiline var bio := ""
+
+@export_group("Gear")
+## The weapon family of the main hand and of the off hand (the tier 2 weapon's
+## id, WeaponData.family_id), worn at the tier its level has earned. Empty
+## off hand: two hands on one weapon, or nothing.
+@export var main_family: StringName
+@export var off_family: StringName
+## Where its stat points go, in percent in CharacterSheet.STAT_KEYS order
+## (Strength, Intelligence, Precision, Spirit, Dexterity, Carry Weight); they
+## add up to 100.
+@export var stat_weights: Array[int] = [0, 0, 0, 0, 0, 0]
+## The gems in its weapon and in each piece of armor, by GemData id, filled
+## into the slots its rarity has, in order, round again.
+@export var weapon_gems: Array[StringName] = []
+@export var armor_gems: Array[StringName] = []
+
+@export_group("Skills")
+## The Skills it learns, in the order it learns them (RaceFighterRules.*_levels
+## say at which monster level). It fights with the newest 2 Specials and the
+## newest Super and Ultimate.
+@export var specials: Array[ActionData] = []
+@export var supers: Array[ActionData] = []
+@export var ultimates: Array[ActionData] = []
+## Its path through every Skill's upgrade tree ("a1m": tier I a, tier II a1,
+## Mutation a1m), one node a tier it has reached.
+@export var upgrade_path := "a1m"
