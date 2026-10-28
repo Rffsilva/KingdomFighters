@@ -64,6 +64,8 @@ var _title: Label
 ## A new character's archetype, look and name while its first kit is picked,
 ## and the Skills picked so far.
 var _kit_archetype: ArchetypeData
+## The weapons picked in the creator: main hand and off hand.
+var _kit_weapons: Array[WeaponData] = []
 var _kit_look: Appearance
 var _kit_name := ""
 var _kit_picks: Array[ActionData] = []
@@ -285,6 +287,7 @@ func _show_creator(slot: int) -> void:
 			roster.save()
 			_close_creator(slot)
 		else:
+			_kit_weapons = _creator.weapons.duplicate()
 			_begin_kit(archetype, look, given))
 
 
@@ -309,7 +312,7 @@ func _show_kit() -> void:
 	_start_page(Page.KIT, "Your first Skills (%d of %d)" % [step + 1, CharacterSheet.SET_SIZE])
 	_box.visible = true
 	var preview := CharacterSheet.new()
-	preview.start_as(_kit_archetype)
+	preview.start_as(_kit_archetype, _kit_weapons)
 	var geared := preview.to_preset(CATALOG.presets, BASE)
 	var wording: String = ["first Special", "second Special", "Super", "Ultimate"][step]
 	_text("Pick your %s. You start with 2 Specials, a Super and an Ultimate, ready from level 1 whatever their stat requirements. Level-ups let you learn more or upgrade these." % wording)
@@ -317,8 +320,7 @@ func _show_kit() -> void:
 	for skill in _kit_archetype.shelf(kind):
 		if skill in _kit_picks:
 			continue
-		var b := _skill_card(skill, "%s %s · %s" % [ActionData.skill_class_name(skill.required_class), kind_name,
-			", ".join(SkillTags.of(skill))], SkillReadout.text(skill, geared, CONFIG))
+		var b := _skill_card(skill, "%s %s" % [ActionData.skill_class_name(skill.required_class), kind_name], SkillReadout.text(skill, geared, CONFIG))
 		b.pressed.connect(_kit_pick.bind(skill))
 		_body.add_child(b)
 		if first == null:
@@ -362,7 +364,7 @@ func _close_creator(slot: int) -> void:
 func _create(a: ArchetypeData, look: Appearance, given: String, kit: Array[ActionData] = []) -> void:
 	var c := CharacterSheet.new()
 	if a:
-		c.start_as(a)
+		c.start_as(a, _kit_weapons)
 	if not kit.is_empty():
 		c.start_kit(kit)
 	c.name = given

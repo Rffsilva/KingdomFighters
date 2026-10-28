@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RaceFighterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_fighter_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/specials/wall_of_fire.tres" id="s0"]
+[ext_resource type="Resource" path="res://data/specials/mana_ward.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/specials/inferno.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/specials/arcane_tether.tres" id="s3"]
+[ext_resource type="Resource" path="res://data/specials/comet.tres" id="s4"]
+[ext_resource type="Resource" path="res://data/specials/oblivion_ray.tres" id="s5"]
+[ext_resource type="Resource" path="res://data/supers/blazing_pyre.tres" id="s6"]
+[ext_resource type="Resource" path="res://data/supers/rift_strike.tres" id="s7"]
+[ext_resource type="Resource" path="res://data/supers/falling_heavens.tres" id="s8"]
+[ext_resource type="Resource" path="res://data/supers/wrath_of_the_storm.tres" id="s9"]
+[ext_resource type="Resource" path="res://data/supers/sunlance.tres" id="s10"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"zelthara_cindermind"
+race = &"demon"
+archetype = &"wizard"
+display_name = "Zel'thara Cindermind"
+epithet = "Mistress of the Pyre"
+bio = "Zel'thara tends the Forge's furnaces, and the furnaces tend her. She speaks softly, in perfect sentences, and every word costs the room a degree of its warmth, then returns it with interest."
+main_family = &"staff"
+off_family = &""
+stat_weights = Array[int]([0, 85, 0, 0, 0, 15])
+weapon_gems = Array[StringName]([&"cinder", &"quickcast"])
+armor_gems = Array[StringName]([&"ward", &"mana_font"])
+specials = Array[ExtResource("2_action")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5")])
+supers = Array[ExtResource("2_action")]([ExtResource("s6"), ExtResource("s7"), ExtResource("s8")])
+ultimates = Array[ExtResource("2_action")]([ExtResource("s9"), ExtResource("s10")])
+upgrade_path = "a1m"

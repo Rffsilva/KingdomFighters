@@ -28,9 +28,9 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Respec of Skill upgrades** (built 2026-10-27, Ricardo: free, at the Trainer, per tree or all): see [design/skill-upgrades.md](design/skill-upgrades.md).
 - [ ] **Signature trees**: hand-made upgrade trees for the best-loved Skills (a Skill's own Mutation instead of the shared shape), and Skill mutations that need new sim rules (a second hit, an explosion on hit). The shared templates in `tools/gen_skill_upgrades.py` are what every Skill uses now. **Status:** on request · **Size:** L · **Waiting for:** Ricardo's pick of Skills after play. (added 2026-10-27)
 - [ ] **Banish for Skill offers** (a Skill removed from your own raffle, so offers stop showing it; skip was dropped, 2026-10-27). **Status:** on request · **Size:** S · **Waiting for:** Ricardo asking for it. (added 2026-10-27)
-- [x] **Upgrade trees and the starting kit in the Tutorial and Glossary** (built 2026-10-27): the Glossary has an Upgrades, Tags and Resonance paragraph and the Kingdom tour's Trainer card says Skills are learned or upgraded and trees reset free. No interactive lesson: the tree is a menu, not a fight.
+- [x] **Upgrade trees and the starting kit in the Tutorial and Glossary** (built 2026-10-27): the Glossary has an Upgrades paragraph and the Kingdom tour's Trainer card says Skills are learned or upgraded and trees reset free. No interactive lesson: the tree is a menu, not a fight.
 - [x] **Screen-size check of the upgrade tree and the first Skills pages** (done 2026-10-27: phones are landscape only now; the tree page is 1240 x 690 and fits 1280 x 720, the page scrolls when the 8 Mutations run long).
-- [ ] **Resonance and upgrade numbers** are Proposed with no balance pass (Resonance gives every kit with a shared tag a small bonus). **Status:** on request · **Size:** S · **Waiting for:** Ricardo asking for a balance pass after play. (added 2026-10-27)
+- [ ] **Upgrade numbers** are Proposed with no balance pass. **Status:** on request · **Size:** S · **Waiting for:** Ricardo asking for a balance pass after play. (added 2026-10-27)
 
 ## Streamlining round 2 (decided 2026-10-27, see [decisions.md](decisions.md))
 - [x] **Fewer statuses** (built 2026-10-27): 9 to 6: Bound into Rooted (75 frames), Chilled into Slowed, Winded / Dazed into Staggered; Skill data, icons, sounds, Glossary, Tutorial lesson and docs follow; saves are untouched (Skills reference the status files, not ids).
@@ -165,9 +165,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 ## Races and enemies (see [design/races.md](design/races.md))
-- [ ] **Fighters** of a race (data hook only; the Bosses are built, see design/bosses.md). (added 2026-10-25)
-  **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** what is a Fighter (normal gear and Skills, the unit type between an Elite and a player?) in numbers and rules? Recommended: a Fighter is built from a character sheet at a level.
+- [x] **Fighters** of a race (built 2026-10-28): 24 named Fighters, 4 a race, built like players from an archetype, with a level and item progression tied to the monster level; they end a dungeon's second floor and fill the Arena's Fighter places. See [design/races.md](design/races.md#race-fighters-decided-and-built-2026-10-28-numbers-proposed).
+- [ ] **Race Fighters: portraits and looks**: the Fighters wear their race's body and their archetype's gear but share a face and colors; give each a look of its own (face, hair, skin, dye) in `RaceFighterData` and a line when they appear (the Gatekeeper's lines and a name card when the floor's Fighter wakes). (added 2026-10-28, Race Fighters thread)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Race Fighters: drops and XP**: a named Fighter pays the Fighter rank's XP and the floor's chest only; give them a drop of their own (a piece of their gear, gold) so meeting one is worth it. (added 2026-10-28, Race Fighters thread)
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** should a Fighter drop one piece of what it wears (at its tier, rarity and gems) when beaten? Recommended: yes, one piece, only on the dungeon floor, rolled with `ChestRoller`'s tier rules.
 - [x] **The Skeletons** (built 2026-10-25): stat chart, bone body, the Rattling Bones passive (a pile of bones that gets up after 5 seconds unless a hit breaks it), soldier weapons, voice. See [design/races.md](design/races.md#skeletons).
 - [ ] **More races**: one for each remaining theme (caves, flooded ruins, frozen keep), each with its look, stat chart (the budget tool checks it), passive, voice and soldier weapons. (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
@@ -250,6 +253,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which theme and race next? Recommended: the Frozen Keep with a frost race (ice is the element with the fewest enemies), so its colors and stone read apart from the Crypt and the Graveyard.
 - [ ] **Tier 1 armor looks drab** (art review, low): the starting tier is the dullest art in the game and the first thing a new character shows in the creator. (added 2026-10-25, art review thread; design: [equipment-and-loot.md](design/equipment-and-loot.md))
+- [ ] **Look at the creator's Weapons step in a real window** (added 2026-10-28, starting weapons thread): the step is built and tested headless (tiles, two-handed lock, preview holds the pick) but nobody has seen it in a screenshot or on a phone; check the layout (`tools/menu_audit.gd`, `PHONE=1`), the detail line and whether the weapon tiles need a clearer "main hand / off hand" header. **Status:** ready
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** should tier 1 sets get more color and a distinguishing detail each? Recommended: yes, one accent color and one trim per archetype, keeping the tier 4 sets the richest.
 

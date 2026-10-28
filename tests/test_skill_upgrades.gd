@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless tests for Skill upgrade trees, tags and Resonance
+## Headless tests for Skill upgrade trees
 ## (docs/design/skill-upgrades.md). Run with:
 ##   godot --headless --path . --script res://tests/test_skill_upgrades.gd
 
@@ -15,7 +15,6 @@ func _init() -> void:
 	_test_trees()
 	_test_bake()
 	_test_every_skill()
-	_test_resonance()
 	_test_sheet()
 	_test_starter_kits()
 	_test_codec()
@@ -66,8 +65,7 @@ func _test_bake() -> void:
 	var guard := SkillUpgrades.bake(FIREBALL, ["b", "b2"])
 	_check(guard.invulnerable_from == 0 and guard.invulnerable_frames == 6 and int(guard.poise) == int(FIREBALL.poise) + 1, "Resolve: guard frames and poise")
 	var mutated := SkillUpgrades.bake(FIREBALL, ["a", "a2", "a2m"])
-	_check(mutated.hit_status != null and mutated.hit_status.id == &"burning", "Affliction: Fireball burns")
-	_check(SkillUpgrades.added_tags(FIREBALL, ["a", "a1", "a1m"]) == ["Fire"], "Overreach adds the element tag")
+	_check(mutated.hit_status != null and mutated.hit_status.id == &"slowed", "Affliction: Fireball (Zoning) slows")
 	_check("Damage 10 -> 12" in SkillUpgrades.diff_lines(FIREBALL, [], "a"), "the preview reads the Skill's own numbers")
 
 
@@ -89,17 +87,6 @@ func _test_every_skill() -> void:
 				_check(baked.id == skill.id and baked.is_special == skill.is_special and baked.super_cost == skill.super_cost,
 					"%s along %s keeps its kind and cost" % [skill.id, path])
 	_check(count > 400, "the catalog's Skills were all checked (%d)" % count)
-
-
-func _test_resonance() -> void:
-	var fire2: Array = [FIREBALL, FIREBALL]
-	var counts := SkillUpgrades.tag_counts(fire2, {})
-	_check(counts.get("Fire", 0) == 2 and counts.get("Projectile", 0) == 2, "tags are counted over the kit")
-	_check(SkillUpgrades.resonances(fire2, {}).has("Fire"), "two Fire Skills resonate")
-	var fx := SkillUpgrades.kit_fx(FIREBALL, fire2, {})
-	_check(int(fx.get("damage", 0)) == 5 and int(fx.get("status", 0)) == 25, "Fire x2: +5% damage, +25% Burning")
-	_check(SkillUpgrades.resonances([FIREBALL, null], {}).is_empty(), "one Skill resonates with nothing")
-	_check(SkillUpgrades.resonance_text("Fire", 3).begins_with("Fire x3: "), "Resonance has a line")
 
 
 func _test_sheet() -> void:
@@ -153,7 +140,7 @@ func _test_starter_kits() -> void:
 
 ## A baked Skill in a game state travels by its file and effects.
 func _test_codec() -> void:
-	var baked := SkillUpgrades.bake(FIREBALL, ["a", "a1"], {"damage": 5})
+	var baked := SkillUpgrades.bake(FIREBALL, ["a", "a1"])
 	var packed := StateCodec.pack({"action": baked, "plain": FIREBALL})
 	_check(StateCodec.unnamed.is_empty(), "a baked Skill has a name in a packed state")
 	var back: Dictionary = StateCodec.fill(StateCodec.unpack(packed), StatRules.new(), null)

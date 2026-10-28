@@ -153,7 +153,7 @@ func _build_tree() -> void:
 	_header.add_child(title)
 	var tags := Label.new()
 	var purpose := SkillPurposes.name_for(skill)
-	tags.text = "%s%s" % [", ".join(SkillUpgrades.tags_of(skill, picks)), "   ·   " + purpose if purpose != "" else ""]
+	tags.text = purpose
 	tags.add_theme_font_size_override("font_size", 14)
 	tags.add_theme_color_override("font_color", STYLE.grace_pale)
 	_header.add_child(tags)

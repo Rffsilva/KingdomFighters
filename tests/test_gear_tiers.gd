@@ -80,8 +80,8 @@ func _weapon(family: String, tier: int) -> WeaponData:
 
 
 ## A tier's requirement: half in each stat for a hybrid.
-func _requirement(tier: int, stats: int) -> int:
-	return REQUIREMENTS[tier - 1] / stats
+func _requirement(tier: int, stats: int, off_hand := false) -> int:
+	return REQUIREMENTS[tier - 1] / stats / (2 if off_hand else 1)
 
 
 func _top_weight(w: WeaponData) -> int:
@@ -105,7 +105,8 @@ func _test_weapon_tiers() -> void:
 			if w == null:
 				_check(false, "%s has a tier %d" % [two.id, t])
 				continue
-			_check(w.requirement == _requirement(t, stats.size()), "%s needs %d" % [w.id, _requirement(t, stats.size())])
+			_check(w.requirement == _requirement(t, stats.size(), two.is_off_hand()),
+				"%s needs %d (an off hand needs half)" % [w.id, _requirement(t, stats.size(), two.is_off_hand())])
 			_check(w.required_stats() == stats, "%s needs its family's stats" % w.id)
 			_check(w.family_id() == two.id, "%s is of the %s family" % [w.id, two.id])
 			_check(w.light_attack == two.light_attack and w.medium_attack == two.medium_attack

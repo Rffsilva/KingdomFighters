@@ -72,7 +72,7 @@ Elden Ring's convention, so it reads at once: **Health** blood red #b8323a, **St
 - **State tints** stay functional: hitstun red, blockstun blue, startup warm, recovery gray, invulnerable translucent.
 
 ## Elements
-The game has **one element** ([damage-types.md](soft-classes/damage-types.md)); a Skill's **element** (Blunt, Slash, Pierce, Arcane, Holy, Fire, Nature, Ice, Sacred, Lightning, plus Ki) is flavor only: art, sound and tag. Each of the 10 elements has a **glow** and a **core** color and a **shape**. Effects, projectiles, auras and loot glows of that type use them. The colors are in the `ArtStyle` (`element_colors`).
+The game has **one element** ([damage-types.md](soft-classes/damage-types.md)); a Skill's **element** (Blunt, Slash, Pierce, Arcane, Holy, Fire, Nature, Ice, Sacred, Lightning, plus Ki) is flavor only: art and sound. Each of the 10 elements has a **glow** and a **core** color and a **shape**. Effects, projectiles, auras and loot glows of that type use them. The colors are in the `ArtStyle` (`element_colors`).
 
 | Type | Glow / core | Shape and motion | Elden Ring feel | Cult of the Lamb feel |
 |---|---|---|---|---|

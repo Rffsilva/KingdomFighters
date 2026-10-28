@@ -9,14 +9,14 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-intelligence = 61
-precision = 12
+intelligence = 30
+precision = 6
 
 [resource]
 script = ExtResource("1_script")
 id = &"cracked_crystal"
 damage = 23
-requirement = 6
+requirement = 3
 tier = 1
 family = &"catalyst"
 display_name = "Cracked Crystal"
