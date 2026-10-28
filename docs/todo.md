@@ -56,9 +56,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 - [x] The **web build's Pages deploy step fails** on `live` (runs 308 and 313: build and export pass, the `deploy` job fails in 2 seconds), so the web game may not be updating. Check the repository's Pages source (GitHub Actions) and the `github-pages` environment rules. (added 2026-10-25, easier soldiers thread) Fixed 2026-10-25: the environment only accepts main, so a push to `live` now runs `release-web.yml`, which dispatches the deploy on main for that commit.
   **Status:** ready · **Size:** S · **Waiting for:** nothing (needs a look at the repository settings and the failed job's log)- [x] **Herald offers Online and Offline in both modes** (built 2026-10-28): speaking to the Herald opens `herald_menu.gd` with Online and Offline, in the Kingdom and in a room; picking the mode you are in stays.
-- [ ] **Wardrobe in the courtyard**: a place where a made character changes name and look (the Characters screen's Rename and Appearance, reusing `CharacterCreator.begin(existing)`), without leaving the courtyard. (added 2026-10-28, wardrobe thread)
-  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
-  **Ask:** where it stands and whether it also changes the sex or the starting weapons (recommended: east of the Helper, name and look only, as the Characters screen does).
+- [x] **Wardrobe in the courtyard** (built 2026-10-28): a cabinet and mirror east of the Helper opens the Characters screen (pick, edit, create, rename, delete); picking a character or Back returns to the courtyard with it. Kingdom mode only (a room says to go offline first).
 
 ## Progression and the Trainer (see [design/progression.md](design/progression.md#the-trainer-built-2026-10-25))
 - [x] **The Trainer** (built 2026-10-25): an NPC at his own rack in the courtyard where levels are picked (stat points, Skill offers) and **Reset points** respends every stat point for free; Skills are never reset. See [design/progression.md](design/progression.md#the-trainer-built-2026-10-25).

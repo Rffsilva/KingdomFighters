@@ -45,6 +45,9 @@ static var trainer_slot := -1
 ## Where leaving the Trainer goes instead of the courtyard: Online mode's
 ## lobby (it goes back into the room by itself, see `OnlineMode.rejoin`).
 static var trainer_back := ""
+## Set by the courtyard's Wardrobe: the screen opens on the slots, picking a
+## character returns to the courtyard with it and Back returns with the same one.
+static var wardrobe_open := false
 
 ## Changes scene (to the courtyard); tests swap it to stay on this screen.
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
@@ -67,6 +70,7 @@ var _kit_archetype: ArchetypeData
 ## The weapons picked in the creator: main hand and off hand.
 var _kit_weapons: Array[WeaponData] = []
 var _kit_look: Appearance
+var _from_wardrobe := false
 var _kit_name := ""
 var _kit_picks: Array[ActionData] = []
 ## The slot being created, levelled up or deleted.
@@ -135,6 +139,8 @@ func _ready() -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 12)
 	scroll.add_child(_body)
+	_from_wardrobe = wardrobe_open
+	wardrobe_open = false
 	var pick := trainer_slot
 	trainer_slot = -1
 	if pick >= 0 and pick < roster.slots.size() and roster.slots[pick] != null:
@@ -151,7 +157,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	match _page:
 		Page.SLOTS:
-			get_tree().change_scene_to_file(MAIN_MENU)
+			_leave_slots()
 		Page.TRAINER:
 			_leave_trainer()
 		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS:
@@ -230,13 +236,24 @@ func _show_slots(focus_slot := -1) -> void:
 		if i == focus_slot:
 			focus = main
 	var back := _button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B),
-		func(): get_tree().change_scene_to_file(MAIN_MENU))
+		_leave_slots)
 	(focus if focus else first if first else back).grab_focus()
+
+
+## Back from the slots: to the main menu, or from the Wardrobe to the courtyard.
+func _leave_slots() -> void:
+	if _from_wardrobe:
+		_from_wardrobe = false
+		_enter_courtyard(courtyard_slot)
+	else:
+		get_tree().change_scene_to_file(MAIN_MENU)
 
 
 ## Kingdom mode with the character in `slot`: their castle's courtyard.
 func _enter_courtyard(slot: int) -> void:
 	courtyard_slot = slot
+	if _from_wardrobe:
+		load("res://scripts/game/courtyard.gd").arrive_at = &"wardrobe"
 	open_scene.call(COURTYARD)
 
 
