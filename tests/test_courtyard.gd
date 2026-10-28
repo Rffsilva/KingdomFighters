@@ -68,7 +68,7 @@ func _test_walls() -> void:
 func _test_layout() -> void:
 	var r := PLAYER.body_radius
 	var walls := LAYOUT.walls()
-	for p in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_gemsmith, LAYOUT.spawn_jeweler, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.dummy_spot]:
+	for p in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_gemsmith, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.dummy_spot]:
 		for w in walls:
 			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
 	_check(LAYOUT.in_pen(LAYOUT.dummy_spot), "the dummy stands in the pen")
@@ -79,8 +79,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"duel_pit", &"dungeon", &"online", &"hall_stairs", &"gatekeeper", &"armory", &"gemsmith", &"jeweler", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
-		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the Armory, the Gemsmith, the Celestial Jeweler, the Kingdom Bank, the Trainer, the Helper, the stands and the duel marks can be used")
+	_check(ids == [&"arena", &"duel_pit", &"dungeon", &"online", &"hall_stairs", &"gatekeeper", &"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
+		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the Armory, the Gemsmith, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the stands and the duel marks can be used")
 	# The gate hall: reached from the Dungeon door's stairs, walled in, with the Gatekeeper behind his lectern.
 	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door]:
 		for w in walls:
@@ -403,14 +403,14 @@ func _test_scene() -> void:
 	yard.smith.close()
 	_check(not paused and yard.sim.fighters[0].pos == LAYOUT.spawn_gemsmith * CombatSim.UNITS_PER_PX, "back from the Gemsmith, by the counter")
 	_check(Courtyard.spot_at(LAYOUT.spawn_gemsmith).get("id") == &"gemsmith", "the counter's spawn point is at the counter")
-	yard.use_spot(&"jeweler")
-	_check(yard.jeweler.visible and paused and yard.jeweler.sheet == yard.character,
-		"the Celestial Jeweler opens his menu, the courtyard waits")
+	yard.use_spot(&"blacksmith")
+	_check(yard.blacksmith.visible and paused and yard.blacksmith.sheet == yard.character,
+		"the Celestial Blacksmith opens his menu, the courtyard waits")
 	yard._back()
-	_check(not yard.menu.is_open(), "Esc doesn't open the menu over the Jeweler")
-	yard.jeweler.close()
-	_check(not paused and yard.sim.fighters[0].pos == LAYOUT.spawn_jeweler * CombatSim.UNITS_PER_PX, "back from the Jeweler, by his counter")
-	_check(Courtyard.spot_at(LAYOUT.spawn_jeweler).get("id") == &"jeweler", "his counter's spawn point is at his counter")
+	_check(not yard.menu.is_open(), "Esc doesn't open the menu over the Blacksmith")
+	yard.blacksmith.close()
+	_check(not paused and yard.sim.fighters[0].pos == LAYOUT.spawn_blacksmith * CombatSim.UNITS_PER_PX, "back from the Blacksmith, by his counter")
+	_check(Courtyard.spot_at(LAYOUT.spawn_blacksmith).get("id") == &"blacksmith", "his counter's spawn point is at his counter")
 	yard.use_spot(&"kingdom_bank")
 	_check(yard.kingdom_bank.visible and paused and yard.kingdom_bank.sheet == yard.character,
 		"the Kingdom Bank opens its menu, the courtyard waits")

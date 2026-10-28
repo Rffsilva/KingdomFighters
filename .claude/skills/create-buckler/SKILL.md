@@ -17,7 +17,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 |---|---|
 | Archetype | Ranger (Precision) |
 | Kind | Off hand (`WeaponData.off_hand_kind = BUCKLER`, `is_shield`): it blocks and has no attacks |
-| Effect | The block comes out faster with Precision (`StatRules.off_hand_effect`), scaled by the piece's tier weight and gear level |
+| Effect | The block comes out faster with Precision (`StatRules.off_hand_effect`), scaled by the piece's tier weight and upgrade level |
 | Scaling (default) | Precision 100 |
 | Weight (default) | 3 (**Proposed**) |
 

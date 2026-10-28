@@ -485,9 +485,9 @@ func _equipment_list(p: FighterStats) -> Button:
 
 
 ## The jewels the Armory holds, as tiles with their counts: normal items of
-## the Armory (2026-10-25), used at the Celestial Jeweler, not here.
+## the Armory (2026-10-25), used at the Celestial Blacksmith, not here.
 func _jewel_row() -> void:
-	_small("Jewels in the Armory (the Celestial Jeweler uses them for gear levels):")
+	_small("Jewels in the Armory (the Celestial Blacksmith uses them for upgrade levels):")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_list.add_child(row)

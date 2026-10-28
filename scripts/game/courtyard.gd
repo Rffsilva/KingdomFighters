@@ -5,7 +5,7 @@ extends Node2D
 ## Dungeon door (stairs down to the gate hall, east of the castle: the staging
 ## area, where the Gatekeeper's lectern opens the descent, dungeon_gate.gd),
 ## the Armory (its menu, gear_chest.gd), the Gemsmith's counter
-## (gem_smith.gd) and the Celestial Jeweler's (celestial_jeweler.gd). Inside
+## (gem_smith.gd) and the Celestial Blacksmith's (celestial_blacksmith.gd). Inside
 ## the training pen's fence the whole fight kit works, against a training
 ## dummy. The castle is wider than the screen: the camera follows the
 ## character, and the dueling ground lies to the left (Online mode: two
@@ -29,7 +29,7 @@ const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
-const Jeweler := preload("res://scripts/game/celestial_jeweler.gd")
+const Blacksmith := preload("res://scripts/game/celestial_blacksmith.gd")
 const KingdomBank := preload("res://scripts/game/kingdom_bank.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
@@ -77,7 +77,7 @@ var place := "Castle courtyard"
 var roster: CharacterRoster
 var chest: GearChest
 var smith: GemSmith
-var jeweler: Jeweler
+var blacksmith: Blacksmith
 var helper: Helper
 var tour_card: TourCard
 ## The Kingdom tour under way (the Helper's fourth level): the stop being walked to.
@@ -147,11 +147,11 @@ func _ready() -> void:
 	smith.account_path = account_path
 	smith.closed.connect(_on_smith_closed)
 	layer.add_child(smith)
-	jeweler = Jeweler.new()
-	jeweler.process_mode = Node.PROCESS_MODE_ALWAYS
-	jeweler.account_path = account_path
-	jeweler.closed.connect(_on_jeweler_closed)
-	layer.add_child(jeweler)
+	blacksmith = Blacksmith.new()
+	blacksmith.process_mode = Node.PROCESS_MODE_ALWAYS
+	blacksmith.account_path = account_path
+	blacksmith.closed.connect(_on_blacksmith_closed)
+	layer.add_child(blacksmith)
 	kingdom_bank = KingdomBank.new()
 	kingdom_bank.process_mode = Node.PROCESS_MODE_ALWAYS
 	kingdom_bank.account_path = account_path
@@ -227,8 +227,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_armory
 		&"gemsmith":
 			return LAYOUT.spawn_gemsmith
-		&"jeweler":
-			return LAYOUT.spawn_jeweler
+		&"blacksmith":
+			return LAYOUT.spawn_blacksmith
 		&"kingdom_bank":
 			return LAYOUT.spawn_kingdom_bank
 		&"trainer":
@@ -302,7 +302,7 @@ func _physics_process(_delta: float) -> void:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
 		use_spot(spot.id)
-		if chest.visible or smith.visible or jeweler.visible or kingdom_bank.visible or gate.visible:
+		if chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible:
 			return
 	if tour_active and not _menu_up():
 		_tour_check()
@@ -323,7 +323,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return tour_card.is_open() or chest.visible or smith.visible or jeweler.visible or kingdom_bank.visible or gate.visible or menu.is_open()
+	return tour_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or menu.is_open()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -406,11 +406,11 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			smith.open(roster, CharactersScreen.courtyard_slot)
-		&"jeweler":
+		&"blacksmith":
 			get_tree().paused = true
 			touch.release_all()
 			touch.visible = false
-			jeweler.open(roster, CharactersScreen.courtyard_slot)
+			blacksmith.open(roster, CharactersScreen.courtyard_slot)
 		&"trainer":
 			# The Trainer's pages are on the Characters screen; leaving them comes back here.
 			get_tree().paused = false
@@ -541,7 +541,7 @@ func _on_smith_closed() -> void:
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
-## Back from the Celestial Jeweler: the character wears what is left of its
+## Back from the Celestial Blacksmith: the character wears what is left of its
 ## gear (a piece can be destroyed there).
 ## Back from the Helper's menu: the character stands where it was.
 func _on_helper_closed() -> void:
@@ -551,12 +551,12 @@ func _on_helper_closed() -> void:
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
-func _on_jeweler_closed() -> void:
+func _on_blacksmith_closed() -> void:
 	get_tree().paused = false
 	bindings.poll()
 	touch.visible = touch.wants_visible()
-	character = jeweler.sheet
-	start(&"jeweler")
+	character = blacksmith.sheet
+	start(&"blacksmith")
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
@@ -733,8 +733,8 @@ func _spot_text(id: StringName) -> String:
 			return "Open the Armory"
 		&"gemsmith":
 			return "Visit the Gemsmith"
-		&"jeweler":
-			return "Visit the Celestial Jeweler"
+		&"blacksmith":
+			return "Visit the Celestial Blacksmith"
 		&"kingdom_bank":
 			return "Open the Kingdom Bank"
 		&"trainer":

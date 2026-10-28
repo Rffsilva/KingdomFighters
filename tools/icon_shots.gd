@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_diff|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|tree|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<gear level>, smith_upgrade]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_diff|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|tree|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab;
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -181,7 +181,7 @@ func _initialize() -> void:
 	_roster = roster
 	if _mode.begins_with("smith") or _mode == "kingdom_bank":
 		DirAccess.remove_absolute(ACCOUNT)
-		_smith = (load("res://scripts/game/celestial_jeweler.gd") if _mode == "smith_upgrade" else
+		_smith = (load("res://scripts/game/celestial_blacksmith.gd") if _mode == "smith_upgrade" else
 			load("res://scripts/game/kingdom_bank.gd") if _mode == "kingdom_bank" else GemSmith).new()
 		_smith.account_path = ACCOUNT
 		get_root().add_child(_smith)

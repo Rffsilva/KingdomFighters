@@ -68,8 +68,8 @@ extends Resource
 ## in the sim: the sprite is drawn wider than the body it collides with.
 @export var shadow_scale := 1.1
 
-@export_group("Gear levels")
-## How a piece's gear level shows (JewelTable sets from which levels): each
+@export_group("Upgrade levels")
+## How a piece's upgrade level shows (JewelTable sets from which levels): each
 ## level up to the intensity cap adds this much saturation, contrast and
 ## brightness to the piece's colors (1 = its own).
 @export var level_saturation := 0.12

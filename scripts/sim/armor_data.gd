@@ -97,7 +97,7 @@ func scaled_hundredths(value: int, s: FighterStats, rules: StatRules = null) -> 
 		growth += milli * scaling / 1000
 	var level := GearLevels.percent(self)
 	# Increase defenses gems (Bulwark): a multiplier on top of every value the
-	# piece gives, scaling included; then the gear level, on top of everything.
+	# piece gives, scaling included; then the upgrade level, on top of everything.
 	# Without a gem the value is cut to whole numbers at each step as it always
 	# was; with one it keeps its fractions.
 	var gem := GearGems.sum(self, GemData.Effect.INCREASE_DEFENSES)

@@ -182,7 +182,7 @@ func _scenes() -> void:
 	_check(guest.link.remotes[0].next_frame > before, "the room goes on behind the chest")
 	yard.chest.close()
 	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null, "the other player is still there after the chest")
-	for shop_id in [&"gemsmith", &"jeweler", &"kingdom_bank"]:
+	for shop_id in [&"gemsmith", &"blacksmith", &"kingdom_bank"]:
 		yard.use_spot(shop_id)
 		var shop: Control = yard._shop_of(shop_id)
 		_check(shop.visible and not paused, "the %s opens without pausing the room" % shop_id)

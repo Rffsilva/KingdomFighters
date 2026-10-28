@@ -235,8 +235,8 @@ func _on_smith_closed() -> void:
 	link.update_sheet(character)
 
 
-func _on_jeweler_closed() -> void:
-	super._on_jeweler_closed()
+func _on_blacksmith_closed() -> void:
+	super._on_blacksmith_closed()
 	link.update_sheet(character)
 
 
@@ -258,8 +258,8 @@ func _shop_of(id: StringName) -> Control:
 			return chest
 		&"gemsmith":
 			return smith
-		&"jeweler":
-			return jeweler
+		&"blacksmith":
+			return blacksmith
 		&"kingdom_bank":
 			return kingdom_bank
 	return null
@@ -354,7 +354,7 @@ func _on_duel_started(match_seed: int, ids: Array) -> void:
 		link.report_duel(ids[1 - side])
 		return
 	watching = false
-	for shop in [chest, smith, jeweler, kingdom_bank]:
+	for shop in [chest, smith, blacksmith, kingdom_bank]:
 		if shop.visible:
 			shop.visible = false
 			_shop_closed_by_duel = shop

@@ -82,9 +82,9 @@ extends Resource
 ## The Gemsmith's counter (the NPC stands behind it, to the north), east of
 ## the Armory: Enchant, Prime, Salvage and combining gems (gem_smith.gd).
 @export var gemsmith := Rect2i(-380, 470, 96, 36)
-## The Celestial Jeweler's counter (he stands behind it, to the north), east
-## of the Gemsmith's: gear levels with jewels (celestial_jeweler.gd).
-@export var jeweler := Rect2i(-150, 470, 96, 36)
+## The Celestial Blacksmith's counter (he stands behind it, to the north), east
+## of the Gemsmith's: upgrade levels with jewels (celestial_blacksmith.gd).
+@export var blacksmith := Rect2i(-150, 470, 96, 36)
 
 ## The Trainer's practice rack (he stands behind it, to the north), west of
 ## the Armory: where levels are picked and stat points reset
@@ -97,7 +97,7 @@ extends Resource
 @export var helper := Rect2i(-330, -300, 60, 24)
 
 ## The Kingdom Bank (2026-10-25, it was the kingdom chest), east of the
-## Celestial Jeweler's counter: a stone strongroom, the Kingdom's storage as
+## Celestial Blacksmith's counter: a stone strongroom, the Kingdom's storage as
 ## the Armory is the account's (kingdom_bank.gd). Solid.
 @export var kingdom_bank := Rect2i(100, 430, 170, 80)
 
@@ -115,7 +115,7 @@ extends Resource
 @export var spawn := Vector2i(0, -330)
 @export var spawn_armory := Vector2i(-585, 400)
 @export var spawn_gemsmith := Vector2i(-254, 488)
-@export var spawn_jeweler := Vector2i(-24, 488)
+@export var spawn_blacksmith := Vector2i(-24, 488)
 @export var spawn_kingdom_bank := Vector2i(185, 538)
 @export var spawn_trainer := Vector2i(-812, 530)
 @export var spawn_helper := Vector2i(-300, -250)
@@ -139,7 +139,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"gatekeeper", "name": "Gatekeeper", "area": gatekeeper.grow(reach / 2)},
 		{"id": &"armory", "name": "Armory", "area": armory.grow(reach / 2)},
 		{"id": &"gemsmith", "name": "Gemsmith", "area": gemsmith.grow(reach / 2)},
-		{"id": &"jeweler", "name": "Celestial Jeweler", "area": jeweler.grow(reach / 2)},
+		{"id": &"blacksmith", "name": "Celestial Blacksmith", "area": blacksmith.grow(reach / 2)},
 		{"id": &"kingdom_bank", "name": "Kingdom Bank", "area": kingdom_bank.grow(reach / 2)},
 		{"id": &"trainer", "name": "Trainer", "area": trainer.grow(reach / 2)},
 		{"id": &"helper", "name": "Helper", "area": helper.grow(reach / 2)},
@@ -212,7 +212,7 @@ func east_wall() -> Rect2i:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [keep_wall, stands, armory, gemsmith, jeweler, kingdom_bank, trainer, well, east_wall(), castle_wall, hall_north(),
+	var out: Array[Rect2i] = [keep_wall, stands, armory, gemsmith, blacksmith, kingdom_bank, trainer, well, east_wall(), castle_wall, hall_north(),
 		hall_south(), gatekeeper]
 	out.append_array(fence())
 	out.append_array(duel_fence())

@@ -11,7 +11,7 @@ const SIZE_NAMES := ["Small", "Medium", "Large"]
 @export var two_handed_percent := 120
 ## Gem slots by rarity: Normal, Uncommon, Rare.
 @export var slots_by_rarity: Array[int] = [0, 1, 3]
-## From this gear level the item's gems are locked: Enchant and Prime refuse.
+## From this upgrade level the item's gems are locked: Enchant and Prime refuse.
 @export var lock_level := 10
 @export var tier_cost_percent: Array[int] = [100, 100, 150, 200, 300]
 @export_group("Gold")
