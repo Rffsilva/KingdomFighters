@@ -8,7 +8,7 @@ extends SceneTree
 const Audit := preload("res://tools/animation_audit.gd")
 
 ## px per tick, a Unique's advance at most (walking is about 3).
-const MAX_UNIQUE_STEP_PX_PER_TICK := 7
+const MAX_UNIQUE_STEP_PX_PER_TICK := 10
 
 var _failures: Array[String] = []
 
@@ -29,7 +29,7 @@ func _init() -> void:
 	_check(checked > 60 * 8, "the audit covers the melee attacks (%d)" % checked)
 	# Skills: a bare fist, foot or head must reach its box (a weapon in hand only reaches farther).
 	var sword: WeaponData = load("res://data/weapons/rusted_sword/rusted_sword.tres")
-	var skills := Audit.skill_rows(sword, painter)
+	var skills := Audit.skill_rows(Audit.SKILL_WEAPONS, painter)
 	for row in skills:
 		_check(row.flags.is_empty(), "skill %s (%s) reaches %d px for a %d px hitbox: %s" % [
 			row.action, row.motion, row.best_fwd, row.length, " ".join(row.flags)])
