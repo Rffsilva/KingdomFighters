@@ -109,7 +109,7 @@ func tour_offered() -> KingdomTour:
 ## The chest opens without pausing the room; a duel mark makes the player
 ## ready (or not).
 func use_spot(id: StringName) -> void:
-	if id == &"duel0" or id == &"duel1":
+	if CourtyardLayout.duel_mark_of(id) >= 0:
 		_use_mark(CourtyardLayout.duel_mark_of(id))
 		return
 	if id == &"online":
@@ -207,15 +207,15 @@ func arena_blocked() -> String:
 	return "The Arena is for Kingdom mode for now: leave the server to use it."
 
 
-## Online mode has its dueling ground for real duels, instead of the Duel Pit.
+## Online mode's real duels start on the marks of the Duel Pit yard and of the dueling ground.
 func duel_pit_blocked() -> String:
-	return "Duels are fought on the dueling ground, west of the keep: stand on a mark and Use."
+	return "Stand on a chalk mark in this yard (or on the dueling ground, west of the keep) and Use: the duel starts when someone stands on the other mark."
 
 
 func _spot_text(id: StringName) -> String:
 	if id == &"stands":
 		return "Stand up" if watching else "Take a seat and watch the duels"
-	if id != &"duel0" and id != &"duel1":
+	if CourtyardLayout.duel_mark_of(id) < 0:
 		return super._spot_text(id)
 	var mark := CourtyardLayout.duel_mark_of(id)
 	if link.my_mark() == mark:
@@ -305,7 +305,7 @@ func _use_mark(mark: int) -> void:
 ## Standing ready only lasts while the player stays on their mark.
 func _leave_mark_if_walked_off() -> void:
 	var mark := link.my_mark()
-	if mark >= 0 and spot.get("id", &"") != StringName("duel%d" % mark):
+	if mark >= 0 and not spot.get("id", &"") in CourtyardLayout.mark_ids(mark):
 		link.ready_at(-1)
 
 

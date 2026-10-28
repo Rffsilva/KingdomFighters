@@ -79,7 +79,7 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
+	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1", &"pit0", &"pit1"],
 		"the four yards' handlers, the Armory, the Gemsmith, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the stands and the duel marks can be used")
 	# The yards behind the keep's gates: open ground inside, walled in, a handler behind each lectern.
 	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door, LAYOUT.spawn_arena, LAYOUT.spawn_duel_pit]:
@@ -209,6 +209,14 @@ func _test_dueling_ground() -> void:
 		_check(Courtyard.spot_at(mark).get("id") == StringName("duel%d" % k), "mark %d is a spot" % k)
 		_check(CourtyardLayout.duel_mark_of(StringName("duel%d" % k)) == k, "mark %d has its number" % k)
 	_check(LAYOUT.duel_marks[1].x - LAYOUT.duel_marks[0].x >= 2 * r + 100, "the marks are a fight apart")
+	for k in LAYOUT.pit_marks.size():
+		var mark := LAYOUT.pit_marks[k]
+		_check(LAYOUT.yard_at(mark) == &"duel_pit", "pit mark %d is in the Duel Pit's yard" % k)
+		for w in walls:
+			_check(not w.grow(r).has_point(mark), "pit mark %d is clear of the walls" % k)
+		_check(Courtyard.spot_at(mark).get("id") == StringName("pit%d" % k), "pit mark %d is a spot" % k)
+		_check(CourtyardLayout.duel_mark_of(StringName("pit%d" % k)) == k, "pit mark %d has its number" % k)
+	_check(LAYOUT.pit_marks[1].x - LAYOUT.pit_marks[0].x >= 2 * r + 60, "the pit marks are a fight apart")
 	_check(CourtyardLayout.duel_mark_of(&"armory") == -1, "the Armory is no mark")
 	_check(not LAYOUT.in_duel_ground(LAYOUT.spawn) and not LAYOUT.in_pen(LAYOUT.duel_marks[0]), "the spawn is outside it")
 	# Through the gate, from the courtyard; the fence and the east wall hold.

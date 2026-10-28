@@ -50,6 +50,10 @@ extends Resource
 ## The great gate's middle (x) in the back wall of the Dungeon yard, and its width.
 @export var great_gate_x := 360
 @export var great_gate_width := 200
+## The Duel Pit yard's two chalk marks (P1, P2): in Online mode a duel starts
+## when two players stand on them, like the marks of the dueling ground (the
+## same two places in the room's queue, `duel_marks` and these).
+@export var pit_marks: Array[Vector2i] = [Vector2i(-80, -700), Vector2i(80, -700)]
 ## Where the character appears coming back from the Arena or the Duel Pit.
 @export var spawn_arena := Vector2i(-360, -760)
 @export var spawn_duel_pit := Vector2i(0, -760)
@@ -173,6 +177,10 @@ func spots() -> Array[Dictionary]:
 		var r := duel_mark_radius
 		out.append({"id": StringName("duel%d" % k), "name": "Duel mark", "area": Rect2i(duel_marks[k] - Vector2i(r, r),
 			Vector2i(r, r) * 2)})
+	for k in pit_marks.size():
+		var r := duel_mark_radius
+		out.append({"id": StringName("pit%d" % k), "name": "Duel mark", "area": Rect2i(pit_marks[k] - Vector2i(r, r),
+			Vector2i(r, r) * 2)})
 	return out
 
 
@@ -181,9 +189,18 @@ func stands_spot() -> Rect2i:
 	return Rect2i(stands.position.x, stands.end.y, stands.size.x, stands_walkway)
 
 
-## The mark (0 or 1) whose spot id is `id` ("duel0", "duel1"), or -1.
+## The mark (0 or 1) whose spot id is `id` ("duel0", "duel1", "pit0", "pit1"), or -1.
 static func duel_mark_of(id: StringName) -> int:
-	return int(String(id).substr(4)) if String(id).begins_with("duel") else -1
+	if String(id).begins_with("duel"):
+		return int(String(id).substr(4))
+	if String(id).begins_with("pit"):
+		return int(String(id).substr(3))
+	return -1
+
+
+## The spot ids of mark `k` (0 or 1): on the dueling ground and in the Duel Pit yard.
+static func mark_ids(k: int) -> Array[StringName]:
+	return [StringName("duel%d" % k), StringName("pit%d" % k)]
 
 
 ## The fence around the pen, a gap left for the gate, as wall rectangles.
