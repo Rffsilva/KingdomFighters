@@ -12,6 +12,7 @@ rank_xp_per_level = {
 &"grunt": 5
 }
 mini_boss_percent = 300
+race_fighter_percent = 150
 difference_percent_per_level = 10
 difference_min_percent = 25
 difference_max_percent = 150

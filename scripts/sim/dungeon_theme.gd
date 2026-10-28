@@ -96,6 +96,14 @@ func level_data(number: int) -> DungeonLevel:
 	return null
 
 
+## 1 when dungeon level `number` ends with a named race Fighter guarding the
+## chests (its death opens them), else 0: the chest then adds a Fighter's rolls
+## (ChestConfig.fighter_*).
+func fighters_guarding(number: int) -> int:
+	var l := level_data(number)
+	return 1 if l != null and not l.boss_room and l.end_rank == &"fighter" else 0
+
+
 ## The Gatekeeper's line for dungeon level `number`, or "".
 func gatekeeper_line(number: int) -> String:
 	return gatekeeper_lines[number - 1] if number >= 1 and number <= gatekeeper_lines.size() else ""

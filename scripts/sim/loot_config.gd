@@ -26,6 +26,14 @@ extends Resource
 @export var coin_scatter_px := 90
 @export var coin_ready_ticks := 25
 
+@export_group("Race Fighters")
+## What a named race Fighter drops when it falls, besides the potion its unit
+## type may drop (Proposed, 2026-10-28): coins worth `coin_value_per_level`
+## times its level each, and potions that always drop.
+@export var fighter_coins := 3
+@export var fighter_coin_value_per_level := 3
+@export var fighter_potions := 2
+
 @export_group("Pickup")
 ## A fighter takes a pickup when it is this close to it (plus its own body
 ## radius), in pixels.

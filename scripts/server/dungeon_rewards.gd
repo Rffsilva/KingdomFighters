@@ -39,11 +39,11 @@ static func grant(vault: Dictionary, slot: int, xp: int, gold: int) -> int:
 ## dungeon (`level`, `mode`, `seed_value`, whether the boss room was cleared)
 ## and puts the gear in the Armory (sold when it is full). Returns {loot: ChestLoot, result: the
 ## chest's receive() answer}, or {} when the slot is empty.
-static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, mode: int, seed_value: int, boss_cleared: bool) -> Dictionary:
+static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, mode: int, seed_value: int, boss_cleared: bool, fighters := 0) -> Dictionary:
 	var sheet := _sheet(vault, slot)
 	if sheet == null:
 		return {}
-	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, level, mode, sheet.archetype, seed_value, party_slot, boss_cleared, sheet.fighter_stats())
+	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, level, mode, sheet.archetype, seed_value, party_slot, boss_cleared, sheet.fighter_stats(), fighters)
 	var account := AccountChest.new()
 	AccountStore.from_dict(vault.chest, account)
 	var result := account.receive(loot, CHEST_CONFIG)
@@ -60,6 +60,15 @@ static func record_clear(vault: Dictionary, slot: int, theme_id: StringName, lev
 	for theme in DungeonRun.THEMES:
 		if theme.id == theme_id and sheet.record_clear(theme_id, theme.floor_of_level(level)):
 			_put_sheet(vault, slot, sheet)
+
+
+## The named race Fighters guarding the chests of dungeon level `level` of
+## theme `theme_id` (their chest adds rolls), 0 for an unknown theme.
+static func fighters_guarding(theme_id: StringName, level: int) -> int:
+	for theme in DungeonRun.THEMES:
+		if theme.id == theme_id:
+			return theme.fighters_guarding(level)
+	return 0
 
 
 ## The level of the character in `slot` (1 when there is none).

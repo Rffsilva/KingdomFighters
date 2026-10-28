@@ -9,6 +9,10 @@ extends Resource
 @export var rank_xp_per_level := {&"grunt": 5, &"champion": 15, &"elite": 40, &"fighter": 60, &"boss": 250}
 ## A mini-boss gives its rank's XP times this percent.
 @export var mini_boss_percent := 300
+## A named race Fighter gives its rank's XP times this percent (Proposed,
+## 2026-10-28: the hardest enemy after the bosses, so it pays more than a
+## plain Fighter).
+@export var race_fighter_percent := 150
 
 @export_group("Level difference")
 ## Added to the XP for each level the enemy is above the player (taken away

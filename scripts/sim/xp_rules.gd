@@ -6,11 +6,15 @@ extends RefCounted
 
 
 ## XP a kill is worth before it is shared: the rank's XP per level times the
-## enemy's level, times the mini-boss percent for a mini-boss.
-static func kill_pool(config: XpConfig, rank: StringName, enemy_level: int, mini_boss := false) -> int:
+## enemy's level, times the mini-boss percent for a mini-boss and the race
+## Fighter percent for a named race Fighter.
+static func kill_pool(config: XpConfig, rank: StringName, enemy_level: int, mini_boss := false,
+		race_fighter := false) -> int:
 	var xp := int(config.rank_xp_per_level.get(rank, 0)) * maxi(enemy_level, 1)
 	if mini_boss:
 		xp = xp * config.mini_boss_percent / 100
+	if race_fighter:
+		xp = xp * config.race_fighter_percent / 100
 	return xp
 
 

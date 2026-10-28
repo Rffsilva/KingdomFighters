@@ -35,6 +35,7 @@ var rounds_cleared := 0
 ## True once the player cashed out after a round, false when they fell.
 var cashed_out := false
 var kills := 0
+var fighters_beaten := 0
 var kill_xp: Array[int] = []
 var events: Array[Dictionary] = []
 var _wave_fighters: Array[int] = []
@@ -291,7 +292,9 @@ func _count_kills() -> void:
 		_counted[fighter] = true
 		kills += 1
 		var s: Dictionary = _spawned[fighter]
-		var pool := XpRules.kill_pool(XP_CONFIG, s.rank, s.level)
+		if s.rank == &"fighter":
+			fighters_beaten += 1
+		var pool := XpRules.kill_pool(XP_CONFIG, s.rank, s.level, false, s.rank == &"fighter")
 		var here := players.size()
 		for i in players.size():
 			kill_xp[i] += XpRules.kill_xp(XP_CONFIG, pool, s.level, sim.fighters[players[i]].stats.level, here, mode)

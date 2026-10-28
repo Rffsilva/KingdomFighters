@@ -168,9 +168,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **Fighters** of a race (built 2026-10-28): 24 named Fighters, 4 a race, built like players from an archetype, with a level and item progression tied to the monster level; they end a dungeon's second floor and fill the Arena's Fighter places. See [design/races.md](design/races.md#race-fighters-decided-and-built-2026-10-28-numbers-proposed).
 - [ ] **Race Fighters: portraits and looks**: the Fighters wear their race's body and their archetype's gear but share a face and colors; give each a look of its own (face, hair, skin, dye) in `RaceFighterData` and a line when they appear (the Gatekeeper's lines and a name card when the floor's Fighter wakes). (added 2026-10-28, Race Fighters thread)
   **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Race Fighters: drops and XP**: a named Fighter pays the Fighter rank's XP and the floor's chest only; give them a drop of their own (a piece of their gear, gold) so meeting one is worth it. (added 2026-10-28, Race Fighters thread)
-  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** should a Fighter drop one piece of what it wears (at its tier, rarity and gems) when beaten? Recommended: yes, one piece, only on the dungeon floor, rolled with `ChestRoller`'s tier rules.
+- [x] **Race Fighters: drops and XP** (built 2026-10-28): 150% XP, coins, potions and extra chest rolls, no gear of their own (Ricardo's answer). See [design/races.md](design/races.md#race-fighters-decided-and-built-2026-10-28-numbers-proposed).
 - [x] **The Skeletons** (built 2026-10-25): stat chart, bone body, the Rattling Bones passive (a pile of bones that gets up after 5 seconds unless a hit breaks it), soldier weapons, voice. See [design/races.md](design/races.md#skeletons).
 - [ ] **More races**: one for each remaining theme (caves, flooded ruins, frozen keep), each with its look, stat chart (the budget tool checks it), passive, voice and soldier weapons. (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer

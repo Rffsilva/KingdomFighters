@@ -80,6 +80,17 @@ const GEM_SIZES := 3
 @export var gem_lean_percent := 200
 @export var boss_min_rarity := 1
 
+@export_group("Race Fighters")
+## A floor guarded by a named race Fighter (or an Arena run that beat some)
+## adds these rolls to every chest for each Fighter beaten, from the usual
+## tables and never the Fighter's own kit (Proposed, 2026-10-28). The tiers
+## and rarities follow the dungeon level, as for any roll.
+@export var fighter_gear_rolls := 1
+@export var fighter_jewel_rolls := 1
+@export var fighter_gem_rolls := 1
+## Most Fighters that add rolls to one chest (the Arena counts the ones beaten).
+@export var fighter_rolls_max := 4
+
 @export_group("Armory")
 ## Pieces the Armory holds (2026-10-25: the account's one normal chest, shared
 ## by its characters, where the end chests' gear lands and anything in it can
