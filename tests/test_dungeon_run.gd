@@ -636,6 +636,10 @@ func _test_minimap() -> void:
 	var style := ArtStyle.new()
 	_check(DungeonMinimap.mate_color(style, 0) != DungeonMinimap.mate_color(style, 1)
 		and DungeonMinimap.mate_color(style, 0) != style.grace_pale, "party seats get their own dot colors")
+	var names := {}
+	for seat in 4:
+		names[DungeonMinimap.mate_color_name(seat)] = true
+	_check(names.size() == 4, "each party seat has a color name")
 
 
 ## A level 4 dungeon ends with its boss: asleep until the party walks into the

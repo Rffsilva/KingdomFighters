@@ -38,7 +38,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_frame_data(config, heading))
 	parts.append(_defending(config, r, heading) + "\n" + _poise(config, heading))
 	parts.append(_gems(heading) + "\n" + _gear_levels(heading))
-	parts.append(_dungeons(r, heading))
+	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
 
@@ -382,6 +382,13 @@ static func _units_in_order() -> Array[UnitData]:
 	for id in UNIT_ORDER:
 		out.append(load(UNITS_DIR + "%s.tres" % id))
 	return out
+
+
+static func _kingdom(h: Color) -> String:
+	return _section("Your Kingdom: what to do", h, "Your castle is where you get ready, and the Dungeon and the Arena are where you grow.") + """[b]The loop[/b]: fight in a Dungeon or the Arena, take the XP and loot, wear the gear and spend your levels in the castle, then go deeper. Levels go from 1 to 30.
+[b]Where things are[/b]: the [b]Armory[/b] holds your gear and picks your weapons and Skills; the [b]Trainer[/b] spends your levels; the [b]Gemsmith[/b] and the [b]Celestial Blacksmith[/b] make gear stronger (the Blacksmith's top levels can destroy a piece); the [b]Kingdom Bank[/b] stores pieces; the [b]Wardrobe[/b] switches characters; the [b]training pen[/b] tests your build on a dummy; the [b]Herald[/b] takes you online.
+[b]Party colors[/b]: in an Online party every player has a color (Blue, Green, Violet or Ice). It rings your chest, your teammates' names and their minimap dots, and a ring under your feet and a line in the corner show yours.
+[b]The tour[/b]: the Helper (south of the keep) walks you through all of this in the Kingdom tour, and teaches the fighting in its three levels. You can take them again any time.""" + "\n"
 
 
 static func _dungeons(r: StatRules, h: Color) -> String:

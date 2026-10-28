@@ -521,3 +521,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-28: The main menu has an **Online** entry again (second, after Play), going straight to the Online lobby (`online.tscn`, the Herald's path). Ricardo asked for it back after Play replaced Kingdom.
 
 - 2026-10-28: **Chests are never lost to the idle close** (Ricardo: players were kicked out of the dungeon and lost their loot). A won dungeon with an unopened chest stays live until it is opened or closed at the Gatekeeper; a chest is marked taken only when it was paid; a server stop keeps the dungeon and opens cut-off players' chests; the idle clock ignores server downtime.
+
+- 2026-10-28: **Full Kingdom tour** (Ricardo's friends had no idea what to do in the Kingdom). The Kingdom tour has 10 stops plus a welcome and a closing card, is offered once on a device's first run in the Kingdom courtyard (skippable, replayed from the Helper), and the party's seat colors are now shown to their own player (ring and corner line). No balance changes. See [tutorial.md](design/tutorial.md#full-kingdom-tour-built-2026-10-28-wording-proposed).

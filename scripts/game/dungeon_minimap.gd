@@ -77,5 +77,11 @@ static func mate_color(style: ArtStyle, seat: int) -> Color:
 	return colors[posmod(seat, colors.size())]
 
 
+## The name of a seat's color, for the HUD ("You are Blue").
+static func mate_color_name(seat: int) -> String:
+	var names: Array[String] = ["Blue", "Green", "Violet", "Ice"]
+	return names[posmod(seat, names.size())]
+
+
 func _feature_tile(f: Dictionary) -> Vector2i:
 	return f.tile if f.has("tile") else f.rect.position

@@ -571,6 +571,7 @@ func _draw_overlay() -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.75))
 	if run.online:
 		_draw_party_names()
+		_draw_own_color()
 	if outcome == "lost":
 		_bubble(Vector2(640, 380), "Press %s to go back up to the gate hall" % bindings.use_names(), STYLE.bone)
 	elif outcome != "":
@@ -599,6 +600,20 @@ func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
 	_overlay.draw_rect(rect, Color(STYLE.ink, 0.85 * alpha))
 	_overlay.draw_rect(rect, Color(STYLE.grace_dark, alpha), false, 2.0)
 	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## This player's seat color: a ring under their feet and a line in the corner,
+## so they know which chest and which minimap dot are theirs.
+func _draw_own_color() -> void:
+	var color := DungeonMinimap.mate_color(STYLE, me)
+	var feet := view.to_screen(sim.fighters[me].pos)
+	_overlay.draw_set_transform(feet + Vector2(0, 6), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	_overlay.draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 28, Color(color, 0.85), 3.0)
+	_overlay.draw_set_transform(Vector2.ZERO)
+	var text := "You are %s: your chest has a %s ring" % [DungeonMinimap.mate_color_name(me), DungeonMinimap.mate_color_name(me).to_lower()]
+	_overlay.draw_rect(Rect2(Vector2(1010, 690), Vector2(14, 14)), STYLE.ink)
+	_overlay.draw_rect(Rect2(Vector2(1012, 692), Vector2(10, 10)), color)
+	_overlay.draw_string(_font, Vector2(1032, 703), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.85))
 
 
 ## The party's names over their heads (this player's own is the HUD's).
