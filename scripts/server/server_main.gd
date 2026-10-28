@@ -99,6 +99,14 @@ func _log(text: String) -> void:
 	printerr(text)
 
 
+## A release or a stop (SIGINT, SIGTERM): the rooms close first, so every
+## referee keeps its dungeon and opens the chests of players who were cut off.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _gateway:
+		_gateway.close()
+		_gateway = null
+
+
 func _process(_delta: float) -> void:
 	if _gateway:
 		_gateway.poll()

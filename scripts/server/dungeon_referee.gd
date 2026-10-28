@@ -488,10 +488,16 @@ func _open_forgotten_chest(span: Dictionary) -> void:
 ## to the character in the account), the gear in the Armory. The answer goes to
 ## player `to` (-1: nobody, they are gone).
 func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
-	span.chest_done = true
 	var runner_mode: int = run.mode if trusting else game.runner.mode
-	var got := grant_chest(state, span.who, span.seat, {"level": run.level, "monster_level": run.monster_level,
+	var got := grant_chest(state, span.who.merged({"name": _names[span.seat]}), span.seat, {"level": run.level, "monster_level": run.monster_level,
 		"mode": runner_mode, "seed": run.seed_value, "theme": run.theme.id}, boss, xp)
+	if got.opened.is_empty():
+		# Nothing was paid (no character to pay): the chest stays unopened, it is
+		# never marked as taken.
+		if to >= 0:
+			_send.call(to, "CHEST|{}")
+		return
+	span.chest_done = true
 	xp = got.xp
 	span.paid_xp += xp if not trusting else 0
 	_member_opened(span.who)
@@ -515,15 +521,30 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 		xp := -1) -> Dictionary:
 	var got := [{}, xp]
 	server_state.grant(who.account, func(v):
+		var slot := slot_of(v, who)
 		if got[1] < 0:
 			got[1] = XpRules.chest_xp(DungeonRewards.XP_CONFIG, setup.monster_level, setup.level,
-					DungeonRewards.level_of(v, who.slot), setup.mode)
-		var levels := DungeonRewards.grant(v, who.slot, got[1], 0)
+					DungeonRewards.level_of(v, slot), setup.mode)
+		var levels := DungeonRewards.grant(v, slot, got[1], 0)
 		if setup.has("theme"):
-			DungeonRewards.record_clear(v, who.slot, setup.theme, setup.level)
-		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, who.slot, seat, setup.level, setup.mode,
+			DungeonRewards.record_clear(v, slot, setup.theme, setup.level)
+		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, slot, seat, setup.level, setup.mode,
 				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level))})
 	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {})}
+
+
+## The slot of the vault `vault` that `who` ({slot, name}) plays: their slot, or
+## the one with the character of their name when that slot has changed hands.
+static func slot_of(vault: Dictionary, who: Dictionary) -> int:
+	var slots: Array = vault.roster.get("slots", [])
+	var slot := int(who.get("slot", -1))
+	var name := str(who.get("name", ""))
+	if slot >= 0 and slot < slots.size() and slots[slot] is Dictionary and (name == "" or str(slots[slot].get("name", "")) == name):
+		return slot
+	for k in slots.size():
+		if slots[k] is Dictionary and name != "" and str(slots[k].get("name", "")) == name:
+			return k
+	return slot
 
 
 ## Writes down that the member of `who` has had their chest, and ends the dungeon
@@ -644,8 +665,8 @@ static func close_live(server_state: ServerState, kept_games: DungeonSaves, entr
 			"seed": int(setup.seed), "theme": DungeonRun.THEMES[int(setup.theme)].id}
 		for m in entry.get("members", []):
 			if not m.opened and int(m.account) > 0:
-				grant_chest(server_state, m, int(m.seat), rolled, bool(entry.get("boss", false)))
-				paid += 1
+				if not grant_chest(server_state, m, int(m.seat), rolled, bool(entry.get("boss", false))).opened.is_empty():
+					paid += 1
 	kept_games.remove(int(entry.id))
 	return paid
 
