@@ -257,38 +257,6 @@ def kestrel_knives():
     return m
 
 
-def nightfang_kunai():
-    m = tube([(0, 0, 0), (0, 0, -18)], [1.9, 1.9], 6, BLACK)
-    m += tube([(0, 0, 4.5), (3, 0, 2), (0, 0, -0.5), (-3, 0, 2), (0, 0, 4.5)], [1.0] * 5, 4, STEEL_DARK)
-    m += blade([(-2.0, -18), (2.0, -18), (6.5, -32), (0, -54), (-6.5, -32)], 2.6, STEEL_MID)
-    return m
-
-
-def ironleaf_shuriken():
-    pts = []
-    for k in range(8):
-        a = math.pi / 2 + math.pi * k / 4
-        r = 15 if k % 2 == 0 else 4.0
-        pts.append((r * math.cos(a), -16 + r * math.sin(a)))
-    m = slab(pts, 2.4, STEEL_DARK, axis="y", inset=0.5)
-    m += sphere((0, 0.8, -16), (2.6, 1.0, 2.6), 6, 2, TEAL)
-    return m
-
-
-def moonring_chakram():
-    m = Mesh()
-    c = -24
-    n = 16
-    outer, inner = 21, 15
-    pts_o = [(outer * math.cos(2 * math.pi * k / n), c + outer * math.sin(2 * math.pi * k / n)) for k in range(n)]
-    pts_i = [(inner * math.cos(2 * math.pi * k / n), c + inner * math.sin(2 * math.pi * k / n)) for k in range(n)]
-    for k in range(n):
-        q = [pts_o[k], pts_o[(k + 1) % n], pts_i[(k + 1) % n], pts_i[k]]
-        m += slab(q, 2.2, STEEL if k % 2 else STEEL_MID, axis="y", inset=0.0)
-    m += box((0, 0, c + 19.5), (8, 3.4, 5), LEATHER)
-    return m
-
-
 # --- Magic and holy weapons ---
 
 def staff():
@@ -902,9 +870,6 @@ WEAPONS = {
     "gloamfrost_spellblade": (gloamfrost_spellblade, (30, 107), False),
     "rimeblood_kris": (rimeblood_kris, (20, 52), False),
     "kestrel_knives": (kestrel_knives, (20, 55), False),
-    "nightfang_kunai": (nightfang_kunai, (22, 57), False),
-    "ironleaf_shuriken": (ironleaf_shuriken, (35, 35), False),
-    "moonring_chakram": (moonring_chakram, (46, 48), False),
     "staff": (staff, (28, 103), False),
     "wand": (wand, (18, 50), False),
     "catalyst": (catalyst, (36, 46), False),

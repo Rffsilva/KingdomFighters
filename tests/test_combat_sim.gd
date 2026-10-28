@@ -39,9 +39,6 @@ const SEAL: WeaponData = preload("res://data/weapons/sunward_seal/sunward_seal.t
 ## The Throwing Weapons, one per kind: each has the improved parry.
 const THROWING_WEAPONS: Array[WeaponData] = [
 	preload("res://data/weapons/kestrel_knives/kestrel_knives.tres"),
-	preload("res://data/weapons/ironleaf_shuriken/ironleaf_shuriken.tres"),
-	preload("res://data/weapons/moonring_chakram/moonring_chakram.tres"),
-	preload("res://data/weapons/nightfang_kunai/nightfang_kunai.tres"),
 ]
 ## The parry the improved and magic parries were made from (2026-10-21):
 ## the Throwing Weapons' 3 / 9 / 7 and the Catalyst's 3 / 9 / 6.
