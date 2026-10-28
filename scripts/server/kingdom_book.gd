@@ -260,6 +260,20 @@ func leave(code: String, account_id: int) -> Dictionary:
 	return {"ok": true}
 
 
+## An account is gone: it leaves every Kingdom it was in and its open
+## invites are dropped. Kingdoms it owns stay (the caller deletes or refuses
+## them first). Returns the codes of the Kingdoms it left.
+func remove_account(account_id: int) -> Array:
+	var left := []
+	for k in kingdoms.values():
+		if k.members.erase(account_id):
+			left.append(k.code)
+	for token in invites.keys():
+		if invites[token].by == account_id:
+			invites.erase(token)
+	return left
+
+
 func to_dict() -> Dictionary:
 	return {"kingdoms": kingdoms.values(), "invites": invites.values()}
 

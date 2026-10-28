@@ -82,6 +82,8 @@ func character_of(account_id: int, slot: int) -> CharacterSheet:
 ## `change` gets the vault's documents and returns what it likes; the new
 ## revision is saved, and a device that is behind takes it.
 func grant(account_id: int, change: Callable) -> Variant:
+	if not accounts.accounts.has(account_id):
+		return null
 	var current := _vault(account_id)
 	store.write("vault_%d_before" % account_id, {"rev": current.rev, "roster": current.roster, "chest": current.chest})
 	var answer: Variant = change.call(current)
@@ -161,6 +163,39 @@ func _return_bank(code: String, owner_id: int) -> void:
 		held.clear()
 	store.write("bank_%s" % code, bank(code))
 	_banks.erase(code)
+
+
+## An account is deleted for good: its sign-ins, memberships, invites, vault
+## (characters and Armory) and the copy kept before it. What the Kingdoms share
+## stays: pieces it put in a Kingdom's bank belong to the bank now. A Kingdom
+## it owns is deleted first when `delete_owned` (its bank goes to
+## `bank_heir`'s Armory), else the deletion is refused ("owns_kingdom").
+func delete_account(target_id: int, delete_owned := false, bank_heir := 0) -> Dictionary:
+	var account: Dictionary = accounts.accounts.get(target_id, {})
+	if account.is_empty() or account.owner:
+		return fail("forbidden")
+	var owned := []
+	for k in kingdoms.kingdoms.values():
+		if k.owner == target_id:
+			owned.append(k.code)
+	if not owned.is_empty() and not delete_owned:
+		return fail("owns_kingdom")
+	for code in owned:
+		kingdoms.delete(code, target_id)
+		_return_bank(code, bank_heir)
+		membership_ended.emit(code, 0)
+	var left := kingdoms.remove_account(target_id)
+	accounts.remove(target_id)
+	_vaults.erase(target_id)
+	store.remove("vault_%d" % target_id)
+	store.remove("vault_%d_before" % target_id)
+	_failures.erase(account.email)
+	_resets.erase(account.email)
+	account_disabled.emit(target_id)
+	for code in left:
+		membership_ended.emit(code, target_id)
+	_save()
+	return {"ok": true}
 
 
 func _save() -> void:
@@ -558,6 +593,30 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			accounts.enable(back_id)
 			_save()
 			return {"ok": true}
+		"delete_account":
+			if not Passwords.check(_text(op, "password"), account.password):
+				return fail("bad_login")
+			return delete_account(id)
+		"temp_password":
+			if not account.owner:
+				return fail("forbidden")
+			var needy: Dictionary = accounts.accounts.get(int(op.get("account", 0)), {})
+			if needy.is_empty() or needy.id == id:
+				return fail("forbidden")
+			var temp := KingdomBook.new_code()
+			accounts.set_password(needy.id, Passwords.make(temp, rules.password_rounds))
+			_failures.erase(needy.email)
+			_resets.erase(needy.email)
+			account_disabled.emit(needy.id)
+			_save()
+			return {"ok": true, "password": temp}
+		"remove_account":
+			if not account.owner:
+				return fail("forbidden")
+			var doomed := int(op.get("account", 0))
+			if doomed == id:
+				return fail("forbidden")
+			return delete_account(doomed, true, id)
 		"hand_over":
 			if not account.owner:
 				return fail("forbidden")

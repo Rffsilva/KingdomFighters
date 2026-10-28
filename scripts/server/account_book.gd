@@ -115,6 +115,18 @@ func disable(account_id: int) -> void:
 			sessions.erase(token)
 
 
+## The account and every sign-in of it are gone (the caller checks it may be).
+func remove(account_id: int) -> void:
+	var account: Dictionary = accounts.get(account_id, {})
+	if account.is_empty():
+		return
+	_by_email.erase(account.email)
+	accounts.erase(account_id)
+	for token in sessions.keys():
+		if sessions[token].account == account_id:
+			sessions.erase(token)
+
+
 func to_dict() -> Dictionary:
 	return {"accounts": accounts.values(), "sessions": sessions, "next_id": next_id}
 

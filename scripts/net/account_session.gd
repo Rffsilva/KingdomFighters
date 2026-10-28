@@ -74,6 +74,7 @@ static func error_text(code: String) -> String:
 		"bad_confirmation": return "That confirmation link is wrong or has expired. Ask for a new mail on your Kingdoms page."
 		"no_mail": return "This server can't send mail. Use your recovery key."
 		"disabled": return "This account has been disabled."
+		"owns_kingdom": return "You own a Kingdom. Delete it first, or ask the server owner to remove your account."
 		"forbidden": return "You are not allowed to do that."
 		"limit": return "That is more than the limit allows."
 		"invalid_name": return "Type a name."
