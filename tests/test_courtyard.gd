@@ -137,7 +137,7 @@ func _test_walking() -> void:
 	sim.step(inputs)
 	_check(sim.fighters[0].status != FighterState.Status.ACTION and sim.fighters[0].pos != start,
 		"pressing attack out of the pen just walks")
-	# Walking is 50% faster in the courtyard, and not in the pen or in duels.
+	# Walking is 25% faster in the courtyard, and not in the pen or in duels.
 	var plain := CombatSim.new(Courtyard.duel_config(), 1)
 	plain.add_fighter(sim.fighters[0].stats, LAYOUT.spawn, 2)
 	var first := plain.fighters[0].pos
@@ -147,7 +147,7 @@ func _test_walking() -> void:
 	var fast_start := fast.fighters[0].pos
 	fast.step([light_walk] as Array[SimInput])
 	var fast_step := (fast.fighters[0].pos - fast_start).length()
-	_check(absf(fast_step / ref_step - 1.5) < 0.05, "walking is 50%% faster in the courtyard (%s vs %s)" % [fast_step, ref_step])
+	_check(absf(fast_step / ref_step - 1.25) < 0.05, "walking is 25%% faster in the courtyard (%s vs %s)" % [fast_step, ref_step])
 	fast.fighters[0].pos = LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX + Vector2i(-80, 0) * CombatSim.UNITS_PER_PX
 	var in_pen := fast.fighters[0].pos
 	fast.step([light_walk] as Array[SimInput])

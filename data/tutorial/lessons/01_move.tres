@@ -11,7 +11,7 @@ intro = "Your bars are at the top left: red is Health, green is Stamina and blue
 instruction = "Walk onto the glowing marker with {move}. A new one appears each time: reach all 3."
 goal = 0
 markers = Array[Vector2i]([Vector2i(30, -150), Vector2i(30, 150), Vector2i(-200, 150)])
-demo = Array[String](["0-84 NE", "85-205 S", "206-300 W"])
+demo = Array[String](["0-56 NE", "57-137 S", "138-200 W"])
 
 [resource]
 script = ExtResource("1")
