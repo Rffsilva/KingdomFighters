@@ -298,7 +298,7 @@ func test_ritual_dagger_stats() -> void:
 func test_ritual_dagger_is_the_fastest_weapon() -> void:
 	var light := KRIS.light_attack
 	for w in CATALOG.weapons + [FISTS]:
-		if w.family_id() == KRIS.id:
+		if w.family_id() == KRIS.id or w.light_attack == null:
 			continue
 		_check(light.startup < w.light_attack.startup and light.recovery < w.light_attack.recovery,
 			"the Kris Stab beats %s's light (SF %d, RF %d)" % [w.display_name, w.light_attack.startup,
