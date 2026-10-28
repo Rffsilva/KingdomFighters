@@ -2457,7 +2457,7 @@ func test_thunder_buff_speeds_up_movement() -> void:
 	_run(fast, 60, walk)
 	var slow_d := -plain.fighters[0].pos.x
 	var fast_d := -fast.fighters[0].pos.x
-	_check(fast_d == slow_d * THUNDER_GOD.self_buff.move_speed_percent / 100,
+	_check(absi(fast_d * 100 - slow_d * THUNDER_GOD.self_buff.move_speed_percent) <= slow_d,  # within 1% (per tick rounding)
 		"%d%% movement speed (%d vs %d)" % [THUNDER_GOD.self_buff.move_speed_percent, fast_d, slow_d])
 
 
