@@ -396,8 +396,8 @@ func use_spot(id: StringName) -> void:
 			get_tree().change_scene_to_file(ONLINE_SCENE)
 		&"gatekeeper":
 			_open_gate()
-		&"duel0", &"duel1":
-			_say("Duels are fought online: go through the Online door.")
+		&"duel0", &"duel1", &"pit0", &"pit1":
+			_say("The marks are for duels online: go through the Online gate." if id.begins_with("duel") else "Marks are for duels online. The Pit Marshal starts a duel on a second gamepad here.")
 		&"stands":
 			_say("The stands are for watching duels: go through the Online door.")
 		&"armory":
@@ -736,7 +736,7 @@ func _spot_text(id: StringName) -> String:
 			return "Speak to the Trainer"
 		&"helper":
 			return "Speak to the Helper"
-		&"duel0", &"duel1":
+		&"duel0", &"duel1", &"pit0", &"pit1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":
 			return "Spectator stands"

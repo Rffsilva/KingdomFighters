@@ -296,6 +296,10 @@ func props() -> Array[Dictionary]:
 		var mark := Vector2(layout.duel_marks[k])
 		out.append({"y": int(mark.y - 40) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_duel_mark(canvas, mark, k)})
+	for k in layout.pit_marks.size():
+		var mark := Vector2(layout.pit_marks[k])
+		out.append({"y": int(mark.y - 40) * CombatSim.UNITS_PER_PX,
+			"draw": func(canvas): _draw_duel_mark(canvas, mark, k)})
 	out.append({"y": layout.stands.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_stands})
 	out.append({"y": layout.east_wall().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_east_wall})
 	out.append({"y": layout.hall_north().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_yards_back})
@@ -373,9 +377,9 @@ func _draw_sign(canvas: CanvasItem, foot: Vector2, text: String) -> void:
 
 
 ## A duelist's mark: a ring in the sand that lights up while a player stands
-## on it ("duel0" or "duel1" is the highlight), with P1 or P2 in it.
+## on it ("duel0", "duel1", "pit0" or "pit1" is the highlight), with P1 or P2 in it.
 func _draw_duel_mark(canvas: CanvasItem, mark: Vector2, index: int) -> void:
-	var lit := highlight == StringName("duel%d" % index) or (index < marks_taken.size() and marks_taken[index])
+	var lit := highlight in CourtyardLayout.mark_ids(index) or (index < marks_taken.size() and marks_taken[index])
 	var radius := float(layout.duel_mark_radius)
 	var ring := PackedVector2Array()
 	for a in 24:

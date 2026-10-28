@@ -259,6 +259,20 @@ func _yard_duel(net: Net, yard, guest: Player) -> void:
 	tick.call(10, true)
 	_check(yard.duel == null and yard.view.sim == yard.sim and yard.view.versus_names.is_empty(), "giving up puts the courtyard back")
 	_check(guest.results == [1], "and the other player wins")
+	# The Duel Pit yard's chalk marks work the same: they are the same two places in the room's queue.
+	yard.sim.fighters[0].pos = LAYOUT.pit_marks[0] * CombatSim.UNITS_PER_PX
+	tick.call(3)
+	_check(yard.spot.get("id", &"") == &"pit0", "the Duel Pit yard's mark is a spot")
+	yard._use_cooldown = 0
+	yard.use_spot(&"pit0")
+	tick.call(3)
+	_check(yard.link.my_mark() == 0 and yard.painter.marks_taken[0], "using the pit mark makes the player ready")
+	guest.link.ready_at(1)
+	tick.call(5)
+	_check(yard.duel != null and guest.duel != null, "a pit mark and the other mark start the duel")
+	yard._back()
+	tick.call(10, true)
+	_check(yard.duel == null, "and giving up ends it")
 	_check(yard.link != null and not yard.link._over, "the room stays open")
 
 
