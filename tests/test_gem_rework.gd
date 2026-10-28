@@ -32,6 +32,7 @@ func _init() -> void:
 	_test_body_gems()
 	_test_block_and_status_time()
 	_test_chest_lean()
+	_test_drawn_sizes()
 	if _failures.is_empty():
 		print("test_gem_rework: all passed")
 		quit(0)
@@ -368,3 +369,21 @@ func _test_chest_lean() -> void:
 	_check(_skill_gems_dropped(caster) > _skill_gems_dropped(fighter), "a caster's chest leans toward Skill gems")
 	var config: ChestConfig = preload("res://data/loot/chest_config.tres")
 	_check(config.gem_rolls == 2 and config.boss_gem_rolls == 1, "2 gem rolls a chest, 1 more from the boss room")
+
+
+## The view draws Wide Cast's bigger area and Reach's longer swing from the same
+## numbers the hitbox uses.
+func _test_drawn_sizes() -> void:
+	var wide := _sim(_gemmed(WAND, [[&"wide_cast", 2]]))
+	var plain := _sim(WAND)
+	var nova: ActionData = load("res://data/specials/arcane_nova.tres")
+	for s in [wide, plain]:
+		s.fighters[0].action = nova
+	_check(nova.area_radius > 0 and wide.area_radius_of(wide.fighters[0]) > plain.area_radius_of(plain.fighters[0]),
+		"Wide Cast widens the drawn area")
+	var reach := _sim(_gemmed(HAMMER, [[&"reach", 2]]))
+	var reach_plain := _sim(HAMMER)
+	_press(reach, true)
+	_press(reach_plain, true)
+	_check(reach.reach_gem_of(reach.fighters[0]) > 0 and reach_plain.reach_gem_of(reach_plain.fighters[0]) == 0,
+		"Reach adds to the drawn swing")

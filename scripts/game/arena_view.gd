@@ -368,6 +368,11 @@ func on_step(events: Array[Dictionary]) -> void:
 				if e.get("lightning", false):
 					_bolts.append({"pos": target.pos, "age": 0})
 				_hit_feedback(e, target, attacker)
+			"thorns":
+				# Thorns gems: briars burst round whoever hit the wearer, and take the damage.
+				var struck: FighterState = sim.fighters[e.attacker]
+				_popups.append(_popup("-%d" % e.damage, struck.pos, STYLE.type_colors(&"nature")[1]))
+				_impacts.append({"pos": struck.pos, "type": &"thorns", "facing": struck.facing, "age": 0, "big": false})
 			"hazard":
 				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.health))
 			"parry":
@@ -641,7 +646,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	_draw_cone(f)
 	_draw_guard(f)
 	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.area_radius > 0:
-		var radius := float(f.stats.scaled(f.action.area_radius))
+		var radius := float(sim.area_radius_of(f))
 		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 		if p == FighterState.Phase.ACTIVE:
 			draw_circle(Vector2.ZERO, radius, STYLE.hitbox_active)
@@ -819,7 +824,7 @@ func _draw_telegraph(f: FighterState, feet: Vector2) -> void:
 	var fill := Color(STYLE.telegraph, 0.18 + 0.4 * progress)
 	var edge := Color(STYLE.telegraph, 0.6 + 0.4 * progress)
 	if a.area_radius > 0:
-		var radius := float(f.stats.scaled(a.area_radius))
+		var radius := float(sim.area_radius_of(f))
 		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 		_facet(Vector2.ZERO, radius, zone)
 		_facet(Vector2.ZERO, radius * progress, fill)
@@ -828,7 +833,7 @@ func _draw_telegraph(f: FighterState, feet: Vector2) -> void:
 		draw_set_transform(Vector2.ZERO)
 	elif a.has_melee_hitbox():
 		var lane := a.move_distance if a.move_start >= a.startup else 0
-		_draw_lane(f, f.stats.scaled(a.reach) + lane, f.stats.scaled(a.half_width), progress, zone, fill, edge)
+		_draw_lane(f, f.stats.scaled(a.reach) + sim.reach_gem_of(f) + lane, f.stats.scaled(a.half_width), progress, zone, fill, edge)
 	elif a.projectile and a.projectile.burst_radius > 0:
 		var data := a.projectile
 		var distance := data.spawn_distance + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
@@ -875,7 +880,7 @@ func _draw_cone(f: FighterState) -> void:
 	var dir := Facing.VECTORS[f.facing]
 	var side := Vector2i(-dir.y, dir.x)
 	var unit := float(CombatSim.UNITS_PER_PX)
-	var length := float(f.stats.radius() + f.stats.scaled(a.reach)) * unit
+	var length := float(f.stats.radius() + f.stats.scaled(a.reach) + sim.reach_gem_of(f)) * unit
 	var half := float(f.stats.scaled(a.half_width)) * unit
 	var spread := length * cone / 100.0
 	var elbow := minf(half * 100.0 / cone, length)
@@ -1120,7 +1125,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 	var a := f.action
 	var shape := LOOKS.area_shape(a.id)
 	var colors: Array = _effect_colors(a.id)
-	var full := float(f.stats.scaled(a.area_radius))
+	var full := float(sim.area_radius_of(f))
 	if f.phase() == FighterState.Phase.STARTUP:
 		_draw_area_charge(shape, f, feet, full, colors)
 		return
@@ -1560,6 +1565,13 @@ func _draw_impacts() -> void:
 				_arc(center - along * 6.0, radius, a - 1.2, a + 1.2, 16, Color(STYLE.ink, 0.7 * alpha), 7.0)
 				_arc(center - along * 6.0, radius, a - 1.2, a + 1.2, 16, Color(colors[1], alpha), 3.5)
 				_arc(center - along * 6.0, radius + 4.0, a - 0.9, a + 0.9, 12, Color(colors[0], 0.5 * alpha), 2.0)
+			&"thorns":
+				var green: Array = STYLE.type_colors(&"nature")
+				for k in 8:
+					var ang := TAU * k / 8.0 + _hash(k, 5) * 0.3
+					var base := _ground(ground, Vector2(cos(ang), sin(ang)) * (8.0 + 16.0 * t))
+					_draw_spike(base, 3.0, (14.0 + 10.0 * _hash(k, 2)) * (1.0 - 0.4 * t), (_hash(k, 3) - 0.5) * 10.0,
+						Color(STYLE.stone_dark.lerp(green[0], 0.6), alpha), Color(green[1], alpha))
 			&"pierce":
 				for k in 3:
 					var side := along.orthogonal() * (k - 1) * 6.0
