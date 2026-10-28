@@ -19,11 +19,11 @@ Each player's chest rolls on the tables below, by the dungeon level (Easy counts
 |---|---|---|
 | Gear | 3, at every level | Weapon 40%, armor piece 60% (helm, gloves, chest and pants 15% each). 60% from the player's own archetype (its weapon families and armor sets, each family evenly), 40% from any archetype. **At least 1 of the 3 pieces is always the player's own archetype** (without that rule about 5% of chests would hold nothing usable) |
 | Jewel | 2 | Levels 1 and 2: Power 75%, Chance 25%. Level 3: Power 65%, Chance 25%, Chaos 10%. Level 4: Power 55%, Chance 25%, Chaos 20% |
-| Gem | 1 | Small 70%, medium 25%, large 5%, then a kind: a weapon gem 50% (one of 10), else an armor gem (one of 7), equal odds inside the face |
+| Gem | 2 (+1 from the boss room, since 2026-10-27) | Small 70%, medium 25%, large 5%, then a kind: a weapon gem 50% (one of 29, leaning toward how the player fights), else an armor gem (one of 18) |
 | Gold | 1 lump | 100 gold x dungeon level, spilling out as coins when the chest breaks |
 | Boss room bonus | level 4 | If the level's boss was killed (always, on level 4: the boss guards the chests): +2 gear rolls (at least Uncommon) and +1 jewel roll in every chest |
 
-Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an archetype's 6 starting points), then a rarity, **independent of the tier** (a tier 1 Rare is a good find: 3 gem slots on gear you can wear now). Rarity only sets gem slots (Normal 0, Uncommon 1, Rare 3); legendary is left for later. Items drop with **empty** gem slots (decided 2026-10-25 with the gems: they are set at the Gemsmith). The table is set per dungeon level in data, so Medium, Hardcore, the boss room and every theme use the same one.
+Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an archetype's 6 starting points), then a rarity, **independent of the tier** (a tier 1 Rare is a good find: 3 gem slots on gear you can wear now). Rarity only sets gem slots (Normal 1, Uncommon 2, Rare 3 since 2026-10-27); legendary is left for later. Items drop with **empty** gem slots (decided 2026-10-25 with the gems: they are set at the Gemsmith). The table is set per dungeon level in data, so Medium, Hardcore, the boss room and every theme use the same one.
 
 | Dungeon level | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Normal | Uncommon | Rare |
 |---|---|---|---|---|---|---|---|

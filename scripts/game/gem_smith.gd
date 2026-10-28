@@ -54,6 +54,10 @@ var tab := Tab.GEAR
 ## character's own copy), and the action waiting for a second press.
 var selected = null
 var pending := ""
+## Steady Hands: double gold, half the chance to lose the gem.
+var steady := false
+## The pouch gem being set over a gem of a full piece (-1: none).
+var replacing_with := -1
 var message := ""
 var sort_by := Sort.DEFAULT
 var filter_by := Filter.ALL
@@ -433,26 +437,50 @@ func _gear_detail() -> void:
 		salvage_warning = "Destroys a +%d piece!" % piece.gear_level
 	_confirm_button("salvage", "Salvage   %d gold" % shop.salvage_price(piece), salvage_warning,
 		shop.can_salvage(piece), "Salvage: breaks the piece, you keep its gems.")
-	# Enchant: the gems in the pouch that fit (none to list when it has no open slot).
+	# Enchant: the gems in the pouch that fit; a full piece takes a gem over one it holds.
 	var any := false
-	var no_room := GemWorkshop.locked(piece) or shop.open_slots(piece) == 0
-	if no_room and not GemWorkshop.locked(piece):
-		_small(_detail, "No open slot")
+	var no_room := GemWorkshop.locked(piece)
+	var full := shop.is_full(piece)
+	if replacing_with >= 0 and not full:
+		replacing_with = -1
+	if replacing_with >= 0:
+		_small(_detail, "Set %s over which gem? That one is destroyed." % GEMS.name_of(replacing_with))
+		var over := _grid(_detail, GEM_COLUMNS)
+		for i in piece.gems.size():
+			var held: int = piece.gems[i]
+			var t := _tile(over, ItemTile.of_gem(GEMS, held, 1, "", GEM_TILE), "%s\n%s" % [GEMS.name_of(held),
+				GEMS.gem_of(held).describe(GEMS.size_of(held))], func(): _enchant(piece, replacing_with, i))
+			t.set_meta("key", "over:%d" % i)
+		_button(_detail, "Cancel", func():
+			replacing_with = -1
+			_refresh(false))
+		return
+	if not no_room:
+		_button(_detail, "Steady Hands: %s" % ("on" if steady else "off"), func():
+			steady = not steady
+			_refresh(false)).tooltip_text = "Steady Hands: %d%% of the gold, half the chance to lose a gem." \
+			% GEMS.steady_hands_cost_percent
 	var grid: GridContainer = null
 	for code in GEMS.code_count():
 		if no_room or account.gem_count(code) == 0 or GEMS.gem_of(code).face != GemWorkshop.face_of(piece):
 			continue
 		if grid == null:
-			_small(_detail, "Enchant with a gem from the pouch:")
+			_small(_detail, "Set a gem from the pouch over one you hold:" if full else "Set a gem from the pouch:")
 			grid = _grid(_detail, GEM_COLUMNS)
 		any = true
-		var r := shop.can_enchant(piece, code)
+		var r := shop.can_enchant(piece, code, 0 if full else -1, steady)
 		var text := "Enchant: %s  x%d   %d gold\n%s" % [GEMS.name_of(code), account.gem_count(code),
-			shop.enchant_price(piece, code), GEMS.gem_of(code).describe(GEMS.size_of(code))]
+			shop.enchant_price(piece, code, steady), GEMS.gem_of(code).describe(GEMS.size_of(code))]
+		if shop.break_chance(code, steady) > 0:
+			text += "\n%d%% chance to lose it" % shop.break_chance(code, steady)
 		if r != GemWorkshop.Result.OK:
 			text += "\n" + _why(r)
-		var t := _tile(grid, ItemTile.of_gem(GEMS, code, account.gem_count(code), "", GEM_TILE), text,
-			func(): _enchant(piece, code))
+		var on_press := func(): _enchant(piece, code)
+		if full:
+			on_press = func():
+				replacing_with = code
+				_refresh(false)
+		var t := _tile(grid, ItemTile.of_gem(GEMS, code, account.gem_count(code), "", GEM_TILE), text, on_press)
 		t.set_meta("key", "gem:%d" % code)
 		t.modulate = Color(1, 1, 1, 1.0 if r == GemWorkshop.Result.OK else 0.5)
 	if not any and not no_room:
@@ -559,25 +587,31 @@ func _why(r: GemWorkshop.Result) -> String:
 	return ""
 
 
-## Puts a gem of `code` in `piece`. The character's own shared piece becomes
-## its own copy first.
-func enchant(piece, code: int) -> GemWorkshop.Result:
+## Sets a gem of `code` in `piece` (over the gem at `replace` when it is full).
+## The character's own shared piece becomes its own copy first. A medium or
+## large gem can break.
+func enchant(piece, code: int, replace := -1) -> GemWorkshop.Result:
 	piece = _own_copy(piece)
-	var r := shop.enchant(piece, code)
+	var r := shop.enchant(piece, code, replace, steady)
 	if r == GemWorkshop.Result.OK:
 		message = "%s set in %s." % [GEMS.name_of(code), piece_name(piece)]
 		SoundPlayer.sfx(&"gem_enchant")
-		selected = piece
-		_save()
+	elif r == GemWorkshop.Result.BROKE:
+		message = "The %s broke. %s is as it was." % [GEMS.name_of(code), piece_name(piece)]
+		SoundPlayer.sfx(&"gem_destroyed")
 	else:
 		message = _why(r)
+	if r == GemWorkshop.Result.OK or r == GemWorkshop.Result.BROKE:
+		selected = piece
+		_save()
+	replacing_with = -1
 	if visible:
 		_refresh(false)
 	return r
 
 
-func _enchant(piece, code: int) -> void:
-	enchant(piece, code)
+func _enchant(piece, code: int, replace := -1) -> void:
+	enchant(piece, code, replace)
 
 
 func prime(piece) -> GemWorkshop.Result:

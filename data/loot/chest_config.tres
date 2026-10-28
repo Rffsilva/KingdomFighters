@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 gear_rolls = 3
 jewel_rolls = 2
-gem_rolls = 1
+gem_rolls = 2
 weapon_percent = 40
 own_archetype_percent = 60
 guaranteed_own_pieces = 1

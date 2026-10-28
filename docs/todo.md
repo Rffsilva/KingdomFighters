@@ -147,9 +147,15 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **What the gems add, shown** (built 2026-10-25): the gear chest's info line and the Training Room's Character tab (and a preset's summary) list a total per effect, for the armor and for each weapon set (`GearGems.worn_summary`).
 - [x] **The Gemsmith in Online mode** (built 2026-10-25, play-readiness audit, the recommended answer): the Gemsmith, the Celestial Jeweler and the Kingdom Bank open over the Online courtyard without pausing the room, on the player's own account (the vault when signed in); the others see the result.
 - [x] **Gemsmith polish** (built 2026-10-25): a worn piece can be stored (it is taken off first), and long piece lists get Sort (default, tier, rarity, gear level, name) and Show (all, weapons, armor, worn) buttons.
-- [ ] **More gems** (ideas not taken): Add Super gauge gained when hit, thorns, Add Barrier, Increase Barrier refill, a gem per damage type. (added 2026-10-25; changed 2026-10-25: Bulwark now Increases a piece's Barrier too, so Arcane armor already has a gem that works on it; what is left is a flat Add Barrier and the refill)
-  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
-  **Ask:** which of these, if any, do you want? Recommended: Increase Barrier refill only (Bulwark already Increases the Barrier itself, so Add Barrier would mostly repeat it).
+- [x] **Gem rework** (built 2026-10-27, [design](design/equipment-and-loot.md#gems-and-crafting)): 47 gems (thorns, Barbs, statuses, Skill gems, max Stamina, Mana, Barrier and more), a chance to lose a medium or large gem when it is set (Steady Hands halves it), setting a gem over one a full piece holds, slots 1 / 2 / 3, 2 gem rolls a chest.
+- [ ] **Wards, the damage type resist gems** (added 2026-10-27, gem rework): one gem per damage type that Reduces the damage of that type taken (flat, 1 / 2 / 4 a hit). Damage types are only art today, the sim has none.
+  **Status:** blocked · **Size:** M · **Waiting for:** damage types in the sim
+- [ ] **Gems that trade a cost for damage** (added 2026-10-27, gem rework; the user: "I would maybe consider it, but not for now"): Overcharge and similar, an exception to "damage is not a gem".
+  **Status:** on request · **Size:** S · **Waiting for:** the user asking
+- [ ] **Gem effects without a visual or sound cue** (added 2026-10-27, gem rework): Thorns damage is an event (`thorns`) the view doesn't draw yet; Wide Cast's bigger area and Reach's longer cone aren't drawn by the view (the hitbox is right, the preview is the base size).
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Add / Reduce / Increase / Decrease wording across the game** (added 2026-10-27, gem rework): the gems and the Glossary follow Add and Reduce (flat), Increase and Decrease (percent); older text elsewhere (Skills, stats, docs) still says Reduce for a percentage.
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 ## Races and enemies (see [design/races.md](design/races.md))
 - [ ] **Fighters** of a race (data hook only; the Bosses are built, see design/bosses.md). (added 2026-10-25)

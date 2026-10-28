@@ -197,11 +197,13 @@ func health_regen_milli_per_second(s: FighterStats) -> int:
 func max_mana(s: FighterStats) -> int:
 	if not s.has_mana():
 		return 0
-	return (s.max_mana + mana_per_level * levels_past_first(s) + eff(s.intelligence) * mana_per_point / 1000) * s.mana_percent() / 100
+	return (s.max_mana + mana_per_level * levels_past_first(s) + eff(s.intelligence) * mana_per_point / 1000
+		+ s.armor_gem(GemData.Effect.ADD_MAX_MANA)) * s.mana_percent() / 100
 
 
 func max_stamina(s: FighterStats) -> int:
-	return (s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.strength) * stamina_per_point / 1000) * s.stamina_percent() / 100
+	return (s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.strength) * stamina_per_point / 1000
+		+ s.armor_gem(GemData.Effect.ADD_MAX_STAMINA)) * s.stamina_percent() / 100
 
 
 func mana_regen_milli_per_second(s: FighterStats) -> int:

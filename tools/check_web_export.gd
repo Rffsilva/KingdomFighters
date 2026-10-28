@@ -30,11 +30,11 @@ func _initialize() -> void:
 	print("Web export keeps the sound bank (%d sounds)." % bank.names().size())
 	# The gem table: every kind with its three values and its effect.
 	var gems: GemTable = ResourceLoader.load("res://data/gems/gem_table.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
-	var ok: bool = gems != null and gems.gems.size() == 17
+	var ok: bool = gems != null and gems.gems.size() == 47
 	if ok:
 		for g in gems.gems:
 			ok = ok and g.values.size() == 3 and g.values[2] > 0 and g.description != ""
-		ok = ok and gems.slots_by_rarity == [0, 1, 3] and gems.enchant_cost.size() == 3
+		ok = ok and gems.slots_by_rarity == [1, 2, 3] and gems.enchant_cost.size() == 3
 	if not ok:
 		push_error("The web export lost part of the gem table.")
 		quit(1)

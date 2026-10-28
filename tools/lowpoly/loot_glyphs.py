@@ -29,6 +29,15 @@ GEM_COLORS = {
     "reserve": "#d24aa4", "lingering": "#34ab8c",
     "bulwark": "#667ca4", "vitality": "#cf3a4a", "wellspring": "#3677dc", "second_wind": "#52cba2",
     "soul_vessel": "#a24fd6", "enduring": "#c99a38", "fleetfoot": "#6fbb3c",
+    # The rework (2026-10-27): attack gems, Skill gems, armor gems.
+    "barbs": "#b8453a", "rending": "#a8283a", "venom": "#5e9e2e", "cinder": "#e0642a", "frost": "#5ab8e6",
+    "executioner": "#7a2a3a", "momentum": "#e8a838", "breaker": "#8a6a4a", "reach": "#6a8ec8",
+    "riposte": "#c8c04a", "bastion": "#7a8aa8",
+    "echo": "#9a6ae0", "quickcast": "#e07ac8", "siphon_soul": "#b04a86", "soul_tap": "#4a7ae0",
+    "resonance": "#d89ae0", "wide_cast": "#38b8b0", "mending": "#58c878", "warding_cast": "#4a8acc",
+    "thorns": "#5a8a3a", "nimble": "#88c8a8", "stamina_reservoir": "#4ab87a", "mana_font": "#3a5ad0",
+    "regrowth": "#d84a5a", "ward": "#4a6ac0", "quickmend": "#6a9ae0", "reprisal": "#c84a9a",
+    "steadfast": "#a89868", "stoic": "#98a0b0", "medic": "#e8506a",
 }
 # How big each size is, against the biggest.
 GEM_SCALES = (0.6, 0.8, 1.0)
@@ -148,6 +157,155 @@ def s_enduring():
 
 def s_fleetfoot():
     return sym([(-12, -9), (-12, 8), (-4, 8), (-2, 0), (12, -3), (12, -9)])
+
+
+def _spikes(n, r_in, r_out, color=PALE):
+    m = Mesh()
+    for k in range(n):
+        a = 360.0 * k / n
+        m += spike(polar(0, 0, r_in, a), polar(0, 0, r_out, a), 4.5, color)
+    m.glow[:] = True
+    return m
+
+
+def s_barbs():
+    return _spikes(8, 4, 13) + sym([(-4, 4), (4, 4), (4, -4), (-4, -4)])
+
+
+def s_rending():
+    return sym([(-12, 11), (-6, 11), (12, -11), (6, -11)]) + sym([(-12, 3), (-8, 3), (4, -11), (0, -11)]).move(0, 0.5, 0)
+
+
+def s_venom():
+    drop = sym([(0, 12), (7, 0), (8, -6), (4, -11), (-4, -11), (-8, -6), (-7, 0)])
+    return drop + disc(2.6, INK, (0, -3), 7).move(0, 2.5, 0)
+
+
+def s_cinder():
+    m = flame(0, -12, 24, 18, PALE)
+    m.glow[:] = True
+    return m
+
+
+def s_frost():
+    m = Mesh()
+    for a in (0, 60, 120):
+        m += rod(polar(0, 0, 13, a), polar(0, 0, -13, a), 2.8, PALE, 3.0, glow=True)
+    return m
+
+
+def s_executioner():
+    return sym([(-12, 12), (-6, 12), (12, -8), (12, -12), (6, -12), (-12, 6)]) + sym([(2, 12), (12, 12), (12, 2)])
+
+
+def s_momentum():
+    m = Mesh()
+    for dx in (-8, 1):
+        m += sym([(dx - 4, 10), (dx + 3, 10), (dx + 10, 0), (dx + 3, -10), (dx - 4, -10), (dx + 3, 0)])
+    return m
+
+
+def s_breaker():
+    return sym([(-12, 4), (-2, 4), (-6, 12), (4, 0), (-1, 0), (12, -12), (2, -4), (-6, -4)])
+
+
+def s_reach():
+    m = rod((-12, 0), (6, 0), 3.0, PALE, 3.0, glow=True) + spike((5, 0), (14, 0), 12, PALE)
+    m.glow[:] = True
+    return m + sym([(-12, -7), (-12, 7), (-10, 7), (-10, -7)])
+
+
+def s_riposte():
+    return sym([(-12, -12), (-9, -12), (12, 9), (12, 12), (9, 12), (-12, -9)]) + sym([(12, -12), (9, -12), (-12, 9), (-12, 12), (-9, 12), (12, -9)])
+
+
+def s_bastion():
+    return sym([(-11, 11), (11, 11), (11, 0), (0, -13), (-11, 0)]) + poly([(-3, 5), (3, 5), (3, -3), (-3, -3)], INK, 2.0, 0.0).move(0, 2.5, 0)
+
+
+def s_echo():
+    m = Mesh()
+    for r in (4, 8, 12):
+        m += ring_(r, 2.2, PALE)
+    m.glow[:] = True
+    return m
+
+
+def s_quickcast():
+    return sym([(3, 14), (-8, -1), (-1, -1), (-4, -14), (8, 3), (1, 3)]) + sym([(-13, 5), (-9, 5), (-9, 7), (-13, 7)])
+
+
+def s_siphon_soul():
+    drop = sym([(0, 12), (7, 0), (8, -6), (4, -11), (-4, -11), (-8, -6), (-7, 0)])
+    return drop + star(4, 5, 1.6, INK, rot=90.0, thick=2.0).move(0, 2.5, 0)
+
+
+def s_soul_tap():
+    return sym([(-4, 13), (4, 13), (4, 8), (11, 0), (9, -9), (-9, -9), (-11, 0), (-4, 8)]) + disc(3, INK, (0, -1), 7).move(0, 2.5, 0)
+
+
+def s_resonance():
+    return star(5, 13, 5.5, PALE, glow=True, rot=90.0, thick=3.0) + ring_(6, 1.8, INK).move(0, 2.5, 0)
+
+
+def s_wide_cast():
+    m = ring_(12, 3.0, PALE)
+    m.glow[:] = True
+    return m + disc(4, PALE, (0, 0), 7, glow=True)
+
+
+def s_mending():
+    return sym([(-3, 13), (3, 13), (3, 3), (13, 3), (13, -3), (3, -3), (3, -13), (-3, -13), (-3, -3), (-13, -3), (-13, 3), (-3, 3)])
+
+
+def s_warding_cast():
+    return sym([(-10, 11), (10, 11), (10, 0), (0, -13), (-10, 0)]) + star(4, 7, 2.5, INK, rot=90.0, thick=2.0).move(0, 2.5, 3)
+
+
+def s_thorns():
+    return _spikes(6, 3, 13) + disc(5, PALE, (0, 0), 8, glow=True)
+
+
+def s_nimble():
+    return sym([(-12, -9), (-12, 8), (-4, 8), (-2, 0), (12, -3), (12, -9)]) + sym([(-13, 11), (0, 11), (0, 13), (-13, 13)])
+
+
+def s_stamina_reservoir():
+    return sym([(-8, 12), (8, 12), (8, -12), (-8, -12)]) + poly([(-5, -9), (5, -9), (5, 2), (-5, 2)], INK, 2.0, 0.0).move(0, 2.5, 0)
+
+
+def s_mana_font():
+    m = flame(0, -12, 24, 16, PALE)
+    m.glow[:] = True
+    return m + ring_(12, 2.0, PALE)
+
+
+def s_regrowth():
+    return sym([(0, -12), (-12, 0), (-12, 7), (-7, 11), (0, 6), (7, 11), (12, 7), (12, 0)]) + sym([(-1.5, -9), (1.5, -9), (1.5, 1), (-1.5, 1)]).move(0, 2.5, 0)
+
+
+def s_ward():
+    return sym([(-10, 11), (10, 11), (10, 0), (0, -13), (-10, 0)]) + ring_(5, 2.0, INK).move(0, 2.5, 0)
+
+
+def s_quickmend():
+    return band(4, 7, 20, 300, PALE, 10, 3.0) + sym([(6, 8), (13, 8), (10, 14)]) 
+
+
+def s_reprisal():
+    return sym([(-11, 11), (11, 11), (0, -13)]) + star(4, 6, 2, INK, rot=90.0, thick=2.0).move(0, 2.5, 4)
+
+
+def s_steadfast():
+    return sym([(-10, 12), (10, 12), (10, -12), (-10, -12)]) + rod((-6, 0), (6, 0), 2.6, INK, 2.0).move(0, 2.5, 0)
+
+
+def s_stoic():
+    return sym([(-12, -10), (12, -10), (12, -5), (6, -5), (6, 3), (12, 3), (12, 10), (-12, 10), (-12, 3), (-6, 3), (-6, -5), (-12, -5)])
+
+
+def s_medic():
+    return sym([(-5, 13), (5, 13), (5, 5), (13, 5), (13, -5), (5, -5), (5, -13), (-5, -13), (-5, -5), (-13, -5), (-13, 5), (-5, 5)])
 
 
 SYMBOLS = {name[2:]: fn for name, fn in globals().items()

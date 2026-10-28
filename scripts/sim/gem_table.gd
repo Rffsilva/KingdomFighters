@@ -10,7 +10,7 @@ const SIZE_NAMES := ["Small", "Medium", "Large"]
 ## A gem in a two-handed weapon is worth this percent (one-handed: 100).
 @export var two_handed_percent := 120
 ## Gem slots by rarity: Normal, Uncommon, Rare.
-@export var slots_by_rarity: Array[int] = [0, 1, 3]
+@export var slots_by_rarity: Array[int] = [1, 2, 3]
 ## From this gear level the item's gems are locked: Enchant and Prime refuse.
 @export var lock_level := 10
 @export var tier_cost_percent: Array[int] = [100, 100, 150, 200, 300]
@@ -18,6 +18,12 @@ const SIZE_NAMES := ["Small", "Medium", "Large"]
 ## Enchant: by gem size. Prime: a base plus this per gem destroyed. Salvage: flat.
 ## All times the item's tier percent. Combining: by the size made, usually free.
 @export var enchant_cost: Array[int] = [25, 75, 225]
+## The chance, by gem size, that a gem is lost when it is set in a piece (the
+## piece and its other gems are never touched). Steady Hands costs this percent
+## of the gold and cuts the chance by `steady_hands_cut_percent`.
+@export var break_percent: Array[int] = [0, 5, 10]
+@export var steady_hands_cost_percent := 200
+@export var steady_hands_cut_percent := 50
 @export var prime_base_cost := 20
 @export var prime_cost_per_gem := 20
 @export var salvage_cost := 30
@@ -84,8 +90,15 @@ func tier_percent(tier: int) -> int:
 
 
 ## Gold to put a gem of `size` into an item of `tier`.
-func enchant_price(tier: int, size: int) -> int:
-	return enchant_cost[size] * tier_percent(tier) / 100
+func enchant_price(tier: int, size: int, steady := false) -> int:
+	var price := enchant_cost[size] * tier_percent(tier) / 100
+	return price * steady_hands_cost_percent / 100 if steady else price
+
+
+## The percent chance a gem of `size` is lost when set in a piece.
+func break_chance(size: int, steady := false) -> int:
+	var chance := break_percent[clampi(size, 0, break_percent.size() - 1)]
+	return chance * (100 - steady_hands_cut_percent) / 100 if steady else chance
 
 
 ## Gold to Prime an item of `tier` holding `held` gems.

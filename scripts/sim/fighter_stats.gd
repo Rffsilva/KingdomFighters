@@ -400,7 +400,7 @@ func max_barrier(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
 		total += piece.scaled_hundredths(piece.barrier, self, rules)
-	return (total + 50) / 100
+	return (total + 50) / 100 + armor_gem(GemData.Effect.ADD_BARRIER)
 
 
 ## Delayed damage percent from the armor worn (Duelist and its hybrids).

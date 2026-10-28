@@ -78,7 +78,7 @@ func _two_archetype_pool() -> GearPool:
 
 
 func _test_baseline_numbers() -> void:
-	_check(CONFIG.gear_rolls == 3 and CONFIG.jewel_rolls == 2 and CONFIG.gem_rolls == 1, "3 gear, 2 jewel, 1 gem")
+	_check(CONFIG.gear_rolls == 3 and CONFIG.jewel_rolls == 2 and CONFIG.gem_rolls == 2, "3 gear, 2 jewel, 2 gem")
 	_check(_same(CONFIG.tier_row(1), [75, 25, 0, 0]), "level 1 tier odds")
 	_check(_same(CONFIG.tier_row(4), [0, 15, 50, 35]), "level 4 tier odds")
 	_check(_same(CONFIG.tier_row(9), CONFIG.tier_row(4)), "a deeper level uses the last row")
@@ -100,7 +100,7 @@ func _test_roll_counts_by_difficulty() -> void:
 	var easy := _roll(1, EASY)
 	var medium := _roll(1, MEDIUM)
 	var hard := _roll(1, HARDCORE)
-	_check(easy.gear.size() == 3 and _sum(easy.jewels) == 2 and _sum(easy.gems) == 1, "Easy: 3 gear, 2 jewels, 1 gem")
+	_check(easy.gear.size() == 3 and _sum(easy.jewels) == 2 and _sum(easy.gems) == 2, "Easy: 3 gear, 2 jewels, 2 gems")
 	_check(medium.gear.size() == 4 and _sum(medium.jewels) == 3, "Medium: +1 gear, +1 jewel")
 	_check(hard.gear.size() == 5 and _sum(hard.jewels) == 4, "Hardcore: +2 gear, +2 jewels")
 	for level in [1, 2, 3, 4]:
@@ -299,6 +299,7 @@ func _test_boss_room_bonus() -> void:
 		var boss := _roll(4, EASY, seed_value, 0, true)
 		_check(boss.gear.size() == plain.gear.size() + 2, "the boss room adds 2 gear rolls")
 		_check(_sum(boss.jewels) == _sum(plain.jewels) + 1, "and 1 jewel roll")
+		_check(_sum(boss.gems) == _sum(plain.gems) + 1, "and 1 gem roll")
 		for i in range(plain.gear.size(), boss.gear.size()):
 			_check(boss.gear[i].rarity >= 1, "the bonus gear is at least Uncommon")
 

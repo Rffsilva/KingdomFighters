@@ -98,7 +98,7 @@ static func _basics(r: StatRules, h: Color) -> String:
 [b]Your kit[/b]: eight buttons. The [b]Combo[/b] attack, the [b]Unique[/b] attack, [b]Block / Parry[/b], the [b]Dash[/b], two [b]Specials[/b], a [b]Super[/b] and an [b]Ultimate[/b]. There is no weapon swap: you carry one weapon set.
 [b]Combo and Unique attacks[/b]: the Combo is the weapon's quick attack and chains into itself when it connects. The Unique is the weapon family's own attack (a bow fires an arrow). The block is a parry, or a block for shields.
 [b]Contact[/b]: an attack that hits or is blocked. [b]Whiff[/b]: an attack that connects with nothing.
-[b]Add and Increase[/b]: the game's wording for bonuses. [b]Add[/b] is a flat amount ("Add 20 Health"). [b]Increase[/b] is a percentage of what you already have ("Increase attack speed by 10%%"). [b]Reduce[/b] is a percentage cut to a cost.""" % [
+[b]Add, Reduce, Increase and Decrease[/b]: the game's wording for bonuses. [b]Add[/b] and [b]Reduce[/b] are flat amounts ("Add 20 Health", "Reduce the cost by 2"). [b]Increase[/b] and [b]Decrease[/b] are percentages of what you already have ("Increase attack speed by 10%%", "Decrease the cost by 10%%").""" % [
 		r.max_level, r.stat_points_per_level, r.health_per_level, r.mana_per_level,
 		r.stamina_per_level, r.carry_capacity_per_level]
 
@@ -279,10 +279,12 @@ static func _buffs(h: Color) -> String:
 ## Gems: the slots, the weapon gems and the armor gems, with their values.
 static func _gems(h: Color) -> String:
 	var t: GemTable = GearGems.TABLE
-	var text := _section("Gems and gear levels", h, "Gear has no stats of its own: gems set in its slots and the levels the Celestial Jeweler adds make it stronger.") + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear 0, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. From +%d a piece's gems are locked.
-[b]Weapon gems[/b] work on either your attacks (the weapon they sit in) or your Skills, and are worth %d%% in a two-handed weapon. [b]Armor gems[/b] work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health), the others do what their name says.
+	var text := _section("Gems and gear levels", h, "Gear has no stats of its own: gems set in its slots and the levels the Celestial Jeweler adds make it stronger.") + """Gear has no stats of its own. [b]Gems[/b] set in its slots (Normal gear %d, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. A full piece takes a new gem over one it holds, and that one is destroyed. From +%d a piece's gems are locked.
+[b]Losing a gem[/b]: setting a gem can destroy it. A small gem never breaks, a medium one breaks %d%% of the time and a large one %d%%. The piece and its other gems are never touched, and the gold is spent either way. [b]Steady Hands[/b] costs %d%% of the gold and halves the chance.
+[b]Weapon gems[/b] Decrease the costs you pay a lot of (a percentage) or change what your hits do, and work on either your attacks (the weapon they sit in) or your Skills; they are worth %d%% in a two-handed weapon. [b]Armor gems[/b] mostly Add something you have little of (Health, Stamina, Mana, Barrier, Thorns) and work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health). [b]Thorns[/b] hurt whoever hits you in melee, and [b]Barbs[/b] make your own hits deal a share of your Thorns.
 [table=4][cell][b]Gem[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
-		t.slots(1), t.slots(2), 3, t.lock_level, t.two_handed_percent]
+		t.slots(0), t.slots(1), t.slots(2), 3, t.lock_level, t.break_percent[1], t.break_percent[2],
+		t.steady_hands_cost_percent, t.two_handed_percent]
 	for g in t.gems:
 		var scope := "Attacks" if g.scope == GemData.Scope.ATTACKS else ("Skills" if g.scope == GemData.Scope.SKILLS else "Armor")
 		var values := PackedStringArray()
@@ -291,7 +293,7 @@ static func _gems(h: Color) -> String:
 		text += "[cell]%s   [/cell][cell]%s   [/cell][cell]%s   [/cell][cell]%s[/cell]" % [g.display_name, scope,
 			g.description.replace("{v}", "X"), " / ".join(values)]
 	text += "[/table]\n\n"
-	text += """[b]Add[/b] is a flat amount and [b]Increase[/b] a percentage, so Add Health is a number of Health and Increase attack speed a percent."""
+	text += """[b]Add[/b] and [b]Reduce[/b] are flat amounts and [b]Increase[/b] and [b]Decrease[/b] percentages, so Add Health is a number of Health and Decrease the Stamina cost is a percent."""
 	return text
 
 
