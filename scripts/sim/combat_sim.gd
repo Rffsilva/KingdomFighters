@@ -871,6 +871,11 @@ func _resolve_hits() -> void:
 		# Already defeated by another hit this tick.
 		if t.status == FighterState.Status.KO:
 			continue
+		# Any hit, melee or ranged, wakes a sleeping monster and draws it to the
+		# attacker even from outside its aggro range.
+		if hostile(t, f):
+			t.dormant = false
+			t.provoked_by = r.attacker
 		# A melee attacker always freezes; the defender only if the attack's
 		# poise is enough to make it flinch. Projectiles don't freeze their owner.
 		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_gem(f, a, GemData.Effect.INCREASE_POISE_DAMAGE)) / 100
