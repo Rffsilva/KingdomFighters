@@ -34,6 +34,8 @@ var dressing: Dressing
 var low_detail := false
 ## An Online party: each seat's chest wears its player's color.
 var party := false
+## This player's seat in the party (-1 when alone): their chest gets an arrow.
+var own_seat := -1
 var _walls: Array[Rect2i] = []
 var _tile_colors := PackedColorArray()
 
@@ -249,3 +251,9 @@ func _draw_chest(canvas: CanvasItem, foot: Vector2i, slot := 0) -> void:
 		canvas.draw_arc(Vector2.ZERO, 30.0, 0.0, TAU, 24, Color(seat_color, 0.8), 3.0)
 		canvas.draw_set_transform(Vector2.ZERO)
 	TerrainArt.draw_chest(canvas, (a + c) / 2.0, opened, tint)
+	if party and slot == own_seat and not opened:
+		# Yours: a bobbing arrow in your color over the lid.
+		var top := (a + c) / 2.0 - Vector2(0, 54.0 + 5.0 * sin(sim.tick * 0.12))
+		var tri := PackedVector2Array([top + Vector2(-9, -12), top + Vector2(9, -12), top])
+		canvas.draw_colored_polygon(tri, DungeonMinimap.mate_color(style, slot))
+		canvas.draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), style.ink, 2.0)

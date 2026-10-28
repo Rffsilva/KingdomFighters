@@ -5,6 +5,8 @@ extends CanvasLayer
 ## Gamepad: A (or the button) continues. Keyboard: Enter.
 
 signal continued
+## The second button (an offer turned down).
+signal skipped
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 ## Presses in the card's first moments don't count, so a button still held
@@ -16,6 +18,7 @@ var _kicker: Label
 var _title: Label
 var _text: Label
 var _go: Button
+var _skip: Button
 var _opened := 0
 
 
@@ -32,11 +35,13 @@ func is_open() -> bool:
 
 ## Shows a card: a small line above the title, the title, the text and the
 ## button's label.
-func open(kicker: String, title: String, text: String, go := "Continue") -> void:
+func open(kicker: String, title: String, text: String, go := "Continue", skip := "") -> void:
 	_kicker.text = kicker
 	_title.text = title
 	_text.text = text
 	_go.text = go
+	_skip.text = skip
+	_skip.visible = skip != ""
 	_opened = Time.get_ticks_msec()
 	_panel.visible = true
 	_go.grab_focus()
@@ -51,6 +56,13 @@ func _on_go() -> void:
 		return
 	close()
 	continued.emit()
+
+
+func _on_skip() -> void:
+	if Time.get_ticks_msec() - _opened < GUARD_MSEC:
+		return
+	close()
+	skipped.emit()
 
 
 func _build() -> void:
@@ -93,3 +105,9 @@ func _build() -> void:
 	_go.add_theme_font_size_override("font_size", 19)
 	_go.pressed.connect(_on_go)
 	column.add_child(_go)
+	_skip = Button.new()
+	_skip.custom_minimum_size = Vector2(0, 44)
+	_skip.add_theme_font_size_override("font_size", 19)
+	_skip.pressed.connect(_on_skip)
+	_skip.visible = false
+	column.add_child(_skip)

@@ -11,6 +11,9 @@ var action: ActionData
 var action_serial := 0
 var pos := Vector2i.ZERO
 var facing := 0
+## Exact flight direction (a Facing.SCALE long vector) when aim assist
+## steered it; ZERO = fly along `facing`.
+var dir := Vector2i.ZERO
 ## Poise it hits with, fixed when fired (a gatling keeps its first hit's poise).
 var poise := 0
 ## Percent of the projectile's speed (Increase projectile speed gems), fixed
@@ -34,5 +37,5 @@ var struck: Array[int] = []
 
 
 func snapshot() -> String:
-	return "P%d|%d|%s|%s|%d|%d|%d|%d|%d|%d|%s|%s" % [owner, action_serial, action.id, pos, facing, poise, damage_milli, ticks_left,
+	return "P%d|%d|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s|%s" % [owner, action_serial, action.id, pos, facing, dir, poise, damage_milli, ticks_left,
 		hits_left, cooldown, ignored, struck]

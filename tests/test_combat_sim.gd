@@ -149,6 +149,9 @@ func _init() -> void:
 		test_fireball_passes_through_a_dodge,
 		test_lightning_dash_passes_through_and_hits,
 		test_lightning_dash_links_into_light_when_spaced,
+		test_fireball_steers_to_the_target_off_its_line,
+		test_dash_steers_to_the_target_off_its_line,
+		test_aim_assist_picks_the_target_closest_to_the_facing_and_has_limits,
 		test_dragon_punch_invulnerable_during_startup,
 		test_dragon_punch_knocks_back_hard_and_is_punishable,
 		test_heavy_cancels_into_special_on_contact,
@@ -1712,6 +1715,55 @@ func test_lightning_dash_passes_through_and_hits() -> void:
 	_check(player.pos.x == DASH.move_distance * CombatSim.UNITS_PER_PX,
 		"travelled the fixed distance (%d)" % player.pos.x)
 	_check(dummy.health() == dummy.stats.max_health - _dmg(DASH), "hit once")
+
+
+## Aim assist (docs/design/combat.md): a Skill's projectile turns toward the
+## opponent nearest the facing, so one 18 degrees off the 8 directions is hit.
+func test_fireball_steers_to_the_target_off_its_line() -> void:
+	var sim := _special_sim(300)
+	sim.fighters[1].pos = Vector2i(300, 110) * CombatSim.UNITS_PER_PX
+	_run(sim, FIREBALL.startup + 1, {0: [_input("x"), null]})
+	_check(sim.projectiles.size() == 1 and sim.projectiles[0].dir.y > 0, "the shot is aimed down toward the target")
+	var events := _run(sim, 80)
+	_check(_has_event(events, "hit"), "the fireball hit a target off its line")
+	# Without the assist (range 0) it flies straight and misses.
+	var range_was := CONFIG.aim_assist_range
+	CONFIG.set("aim_assist_range", 0)
+	var plain := _special_sim(300)
+	plain.fighters[1].pos = Vector2i(300, 110) * CombatSim.UNITS_PER_PX
+	var plain_events := _run(plain, FIREBALL.startup + 80, {0: [_input("x"), null]})
+	CONFIG.set("aim_assist_range", range_was)
+	_check(not _has_event(plain_events, "hit"), "unassisted, the same shot misses")
+
+
+func test_dash_steers_to_the_target_off_its_line() -> void:
+	var sim := _special_sim(110)
+	var dummy := sim.fighters[1]
+	dummy.pos = Vector2i(105, 60) * CombatSim.UNITS_PER_PX
+	var events := _run(sim, DASH.total_frames() + DASH.hitstop + 2, {0: [_input("b"), null]})
+	_check(_has_event(events, "hit"), "the dash reached a target off its line")
+	_check(sim.fighters[0].pos.y > 0, "and went toward it, not along the facing")
+
+
+func test_aim_assist_picks_the_target_closest_to_the_facing_and_has_limits() -> void:
+	var sim := _special_sim(300)
+	var near_line := sim.fighters[1]
+	near_line.pos = Vector2i(300, 40) * CombatSim.UNITS_PER_PX
+	var other: FighterStats = DUMMY.duplicate()
+	other.ai_attack_interval = 0
+	sim.add_fighter(other, Vector2i(150, 130), 4)
+	sim.fighters[2].pos = Vector2i(150, 130) * CombatSim.UNITS_PER_PX
+	_check(sim.aim_target(sim.fighters[0]) == near_line, "the one closest to the facing wins, not the nearest")
+	# Behind the user, or past the range, nobody is picked.
+	near_line.pos = Vector2i(-300, 0) * CombatSim.UNITS_PER_PX
+	sim.fighters[2].pos = Vector2i(2000, 0) * CombatSim.UNITS_PER_PX
+	_check(sim.aim_target(sim.fighters[0]) == null, "nobody behind or out of range")
+	# Combo hits and dodges are never assisted; a Unique-less heavy stand-in is.
+	var w := sim.weapon_of(sim.fighters[0])
+	_check(not sim.aim_assisted(sim.fighters[0], w.light_attack), "a Combo hit isn't assisted")
+	_check(sim.aim_assisted(sim.fighters[0], FIREBALL), "a Skill is")
+	var snap_a := sim.projectiles.size()
+	_check(snap_a == 0, "no projectile yet")
 
 
 func test_lightning_dash_links_into_light_when_spaced() -> void:
