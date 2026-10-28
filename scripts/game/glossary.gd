@@ -330,7 +330,26 @@ static func _races(h: Color) -> String:
 	for unit in _units_in_order():
 		text += "\n[b]%s[/b]: %s" % [unit.display_name, unit.description]
 	text += "\n\n[b]Bones[/b]: a defeated Skeleton falls in a pile of bones. Any hit on the pile breaks it for good; left alone, it rises again."
+	text += _fighters()
 	text += _bosses()
+	return text
+
+
+## The named Fighters of each race, from RaceFighters: who they are, the archetype they fight as and
+## what the monster level changes in them.
+static func _fighters() -> String:
+	var rules := RaceFighters.RULES
+	var text := "\n\n[b]Fighters[/b]: AI fighters built like players, four for each race, each with a name and a character. A Fighter guards the end of a dungeon's second floor (which one is drawn from the dungeon's seed) and joins the Arena's waves. They grow with the monster level, as you do: they wear gear tier %s at levels %s, with gems and a +level that climb, learn newer Skills, and upgrade them from level %s." % [
+		"1 to 4", ", ".join(rules.tier_levels.map(func(l): return str(l))),
+		", ".join(rules.upgrade_levels.map(func(l): return str(l)))]
+	for race in _races_in_order():
+		var list := RaceFighters.of_race(race.id)
+		if list.is_empty():
+			continue
+		text += "\n\n[b]%s Fighters[/b]" % race.display_name
+		for f in list:
+			var archetype: ArchetypeData = load("res://data/archetypes/%s.tres" % f.archetype)
+			text += "\n[b]%s, %s[/b] (%s): %s" % [f.display_name, f.epithet, archetype.display_name, f.bio]
 	return text
 
 

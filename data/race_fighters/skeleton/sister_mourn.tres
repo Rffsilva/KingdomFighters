@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RaceFighterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_fighter_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/specials/scourging_lash.tres" id="s0"]
+[ext_resource type="Resource" path="res://data/specials/rebuking_palm.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/specials/martyrs_vow.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/specials/fetters_of_heaven.tres" id="s3"]
+[ext_resource type="Resource" path="res://data/specials/final_rites.tres" id="s4"]
+[ext_resource type="Resource" path="res://data/specials/celestial_judgment.tres" id="s5"]
+[ext_resource type="Resource" path="res://data/supers/bell_of_judgment.tres" id="s6"]
+[ext_resource type="Resource" path="res://data/supers/divine_shackles.tres" id="s7"]
+[ext_resource type="Resource" path="res://data/supers/gates_of_dawn.tres" id="s8"]
+[ext_resource type="Resource" path="res://data/supers/halo_of_judgment.tres" id="s9"]
+[ext_resource type="Resource" path="res://data/supers/apotheosis.tres" id="s10"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sister_mourn"
+race = &"skeleton"
+archetype = &"cleric"
+display_name = "Sister Mourn"
+epithet = "Bride of Bells"
+bio = "She rings the Graveyard bell at the hour of every burial, and the bell has not stopped ringing since. Mourn means it kindly. The kindness is the dangerous part: she is here to give you the last rites."
+main_family = &"penitent_lash"
+off_family = &"sunward_seal"
+stat_weights = Array[int]([0, 0, 0, 80, 0, 20])
+weapon_gems = Array[StringName]([&"mending", &"warding_cast"])
+armor_gems = Array[StringName]([&"vitality", &"medic"])
+specials = Array[ExtResource("2_action")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5")])
+supers = Array[ExtResource("2_action")]([ExtResource("s6"), ExtResource("s7"), ExtResource("s8")])
+ultimates = Array[ExtResource("2_action")]([ExtResource("s9"), ExtResource("s10")])
+upgrade_path = "b1n"

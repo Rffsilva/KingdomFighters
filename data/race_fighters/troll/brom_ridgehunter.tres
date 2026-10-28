@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RaceFighterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_fighter_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/specials/caltrop_scatter.tres" id="s0"]
+[ext_resource type="Resource" path="res://data/specials/leaping_kunai.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/specials/knife_ring.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/specials/tumbling_throw.tres" id="s3"]
+[ext_resource type="Resource" path="res://data/specials/storm_of_knives.tres" id="s4"]
+[ext_resource type="Resource" path="res://data/specials/chakram_ring.tres" id="s5"]
+[ext_resource type="Resource" path="res://data/supers/chakram_throw.tres" id="s6"]
+[ext_resource type="Resource" path="res://data/supers/fan_of_knives.tres" id="s7"]
+[ext_resource type="Resource" path="res://data/supers/whirling_chakrams.tres" id="s8"]
+[ext_resource type="Resource" path="res://data/supers/blade_tempest.tres" id="s9"]
+[ext_resource type="Resource" path="res://data/supers/apex_predator.tres" id="s10"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"brom_ridgehunter"
+race = &"troll"
+archetype = &"ranger"
+display_name = "Brom Ridgehunter"
+epithet = "the Cave-Stalker"
+bio = "Brom hunts the ridges above the Caverns with a belt of throwing knives and a patience no troll should have. He knows every shadow in the mine and he is always standing in one."
+main_family = &"kestrel_knives"
+off_family = &"wasp_buckler"
+stat_weights = Array[int]([0, 0, 85, 0, 15, 0])
+weapon_gems = Array[StringName]([&"fleetshot", &"rending"])
+armor_gems = Array[StringName]([&"nimble", &"fleetfoot"])
+specials = Array[ExtResource("2_action")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5")])
+supers = Array[ExtResource("2_action")]([ExtResource("s6"), ExtResource("s7"), ExtResource("s8")])
+ultimates = Array[ExtResource("2_action")]([ExtResource("s9"), ExtResource("s10")])
+upgrade_path = "a1n"

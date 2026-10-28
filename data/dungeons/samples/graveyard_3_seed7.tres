@@ -295,6 +295,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_elite"
 }, {
+"fighter": &"sir_vael_hollowheart",
 "level": 10,
 "rank": &"fighter",
 "room": 7,

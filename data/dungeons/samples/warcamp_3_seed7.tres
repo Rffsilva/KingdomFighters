@@ -260,6 +260,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"orc_grunt"
 }, {
+"fighter": &"rukka_skullsplitter",
 "level": 10,
 "rank": &"fighter",
 "room": 7,

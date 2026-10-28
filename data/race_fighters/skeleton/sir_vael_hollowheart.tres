@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RaceFighterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_fighter_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/specials/ember_toss.tres" id="s0"]
+[ext_resource type="Resource" path="res://data/specials/binding_chain.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/specials/chastise.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/specials/brand_of_heaven.tres" id="s3"]
+[ext_resource type="Resource" path="res://data/specials/tolling_bell.tres" id="s4"]
+[ext_resource type="Resource" path="res://data/specials/hallowed_inferno.tres" id="s5"]
+[ext_resource type="Resource" path="res://data/supers/chains_of_heaven.tres" id="s6"]
+[ext_resource type="Resource" path="res://data/supers/iron_penance.tres" id="s7"]
+[ext_resource type="Resource" path="res://data/supers/descent_of_dawn.tres" id="s8"]
+[ext_resource type="Resource" path="res://data/supers/final_inquisition.tres" id="s9"]
+[ext_resource type="Resource" path="res://data/supers/day_of_judgment.tres" id="s10"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sir_vael_hollowheart"
+race = &"skeleton"
+archetype = &"crusader"
+display_name = "Sir Vael Hollowheart"
+epithet = "the Oathless"
+bio = "A knight who swore to guard the Graveyard until the last of the dead was at rest, and who is now the last of the dead. Vael still keeps the oath, in the only way left."
+main_family = &"dawnbreaker"
+off_family = &""
+stat_weights = Array[int]([35, 0, 0, 35, 0, 30])
+weapon_gems = Array[StringName]([&"breaker", &"momentum"])
+armor_gems = Array[StringName]([&"steadfast", &"thorns"])
+specials = Array[ExtResource("2_action")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5")])
+supers = Array[ExtResource("2_action")]([ExtResource("s6"), ExtResource("s7"), ExtResource("s8")])
+ultimates = Array[ExtResource("2_action")]([ExtResource("s9"), ExtResource("s10")])
+upgrade_path = "a2m"

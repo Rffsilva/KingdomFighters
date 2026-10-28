@@ -310,10 +310,18 @@ static func _enemy_level(theme: DungeonTheme, map: DungeonMap, rank: StringName)
 
 static func _spawn(map: DungeonMap, theme: DungeonTheme, room: int, tile: Vector2i, rank: StringName,
 		trigger: StringName, unit := &"") -> void:
-	map.spawns.append({
+	var spawn := {
 		"room": room, "tile": tile, "unit": unit if unit != &"" else _unit(theme, rank), "rank": rank,
 		"level": _enemy_level(theme, map, rank), "trigger": trigger,
-	})
+	}
+	if rank == &"fighter":
+		# One of the race's four named Fighters, picked from the seed (a stream of its own, so the
+		# rest of the map is what it was).
+		var named := RaceFighters.pick(theme.race, DungeonRng.new(map.seed_value * 64 + map.attempt + 4000037
+			+ room * 31 + tile.x * 7 + tile.y).range_int(0, 1000))
+		if named:
+			spawn["fighter"] = named.id
+	map.spawns.append(spawn)
 
 
 ## Free tiles inside a room: `count` of them, spread out, away from its doors

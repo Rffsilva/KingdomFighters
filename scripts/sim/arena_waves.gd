@@ -235,7 +235,13 @@ func _spawn_wave(number: int) -> void:
 
 
 func _add_monster(entry: Dictionary, spot: Vector2i, variant: int, counts_for_wave: bool) -> int:
-	var stats := DungeonRunner.soldier_stats(load(RACES_DIR % race_id), entry.unit, entry.level, variant, true)
+	var race: RaceData = load(RACES_DIR % race_id)
+	var stats := DungeonRunner.soldier_stats(race, entry.unit, entry.level, variant, true)
+	if entry.unit == &"fighter":
+		# The race's four named Fighters take the Fighter places in turn.
+		var named := RaceFighters.pick(race_id, variant + wave)
+		if named:
+			stats = DungeonRunner.named_fighter_stats(named.id, race, entry.level)
 	var toward := -spot
 	var fighter := sim.add_fighter(stats, spot, Facing.from_offset(toward.x, toward.y))
 	_spawned[fighter] = entry
