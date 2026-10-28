@@ -24,7 +24,6 @@ const RANK_NAMES := {&"grunt": "Grunts", &"champion": "Champions", &"elite": "El
 const ICON_SIZE := 32
 const RANK_ICON := 44
 ## The height of the Dungeon and Floor lists: about three rows, the rest scrolls.
-const LIST_HEIGHT := 150
 const RANK_ONE := {&"grunt": "a Grunt", &"champion": "a Champion", &"elite": "an Elite", &"fighter": "a Fighter",
 	&"boss": "a Boss"}
 
@@ -59,8 +58,8 @@ var _note: Label
 var _join_box: VBoxContainer
 var _close_armed := false
 var _start: Button
-var _theme_buttons: Array[Button] = []
-var _level_buttons: Array[Button] = []
+var _theme_pick: Dictionary
+var _floor_pick: Dictionary
 var _mode_buttons: Array[Button] = []
 var _daily_button: Button
 
@@ -117,14 +116,12 @@ func _ready() -> void:
 	row.add_child(left)
 	left.add_child(_heading("Dungeon"))
 	_theme_box = VBoxContainer.new()
-	_theme_box.add_theme_constant_override("separation", 6)
 	_theme_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_child(_scrolled(_theme_box, LIST_HEIGHT))
+	left.add_child(_theme_box)
 	left.add_child(_heading("Floor"))
 	_level_box = VBoxContainer.new()
-	_level_box.add_theme_constant_override("separation", 6)
 	_level_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_child(_scrolled(_level_box, LIST_HEIGHT))
+	left.add_child(_level_box)
 	left.add_child(_heading("Difficulty"))
 	var modes := HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 6)
@@ -195,15 +192,10 @@ func _ready() -> void:
 	back.custom_minimum_size = Vector2(260, 48)
 	back.pressed.connect(close)
 	buttons.add_child(back)
-	for t in DungeonRun.THEMES.size():
-		var b := _choice(_theme_box, "%s   (%s)" % [DungeonRun.THEMES[t].name, _race_name(DungeonRun.THEMES[t])],
-			func(): pick_theme(t))
-		b.icon = ItemIcons.dungeon_texture(DungeonRun.THEMES[t].id)
-		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", ICON_SIZE)
-		_theme_buttons.append(b)
-	for f in 3:
-		_level_buttons.append(_choice(_level_box, "", func(): pick_floor(f + 1)))
+	_theme_pick = _selector(_theme_box, func(step): step_theme(step))
+	_theme_pick.icon.expand_icon = true
+	_theme_pick.icon.add_theme_constant_override("icon_max_width", ICON_SIZE)
+	_floor_pick = _selector(_level_box, func(step): pick_floor(floor_number() + step))
 
 
 func _heading(text: String) -> Label:
@@ -213,6 +205,33 @@ func _heading(text: String) -> Label:
 	l.add_theme_font_size_override("font_size", 18)
 	l.modulate = STYLE.grace
 	return l
+
+
+## A row with an arrow on each side and the current option between them.
+## `on_step` gets -1 or +1. Returns {prev, next, icon (the label button)}.
+func _selector(parent: Control, on_step: Callable) -> Dictionary:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var prev := Button.new()
+	prev.text = "<"
+	prev.custom_minimum_size = Vector2(UiTheme.touch_square(48), 44)
+	prev.pressed.connect(func(): on_step.call(-1))
+	row.add_child(prev)
+	var shown := Button.new()
+	shown.focus_mode = Control.FOCUS_NONE
+	shown.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shown.flat = true
+	shown.custom_minimum_size = Vector2(0, 44)
+	shown.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shown.clip_text = true
+	row.add_child(shown)
+	var next := Button.new()
+	next.text = ">"
+	next.custom_minimum_size = Vector2(UiTheme.touch_square(48), 44)
+	next.pressed.connect(func(): on_step.call(1))
+	row.add_child(next)
+	return {"prev": prev, "next": next, "icon": shown}
 
 
 func _choice(parent: Control, text: String, on_press: Callable) -> Button:
@@ -252,6 +271,13 @@ func close() -> void:
 		return
 	visible = false
 	closed.emit()
+
+
+## Moves to the next (+1) or previous (-1) dungeon that is open.
+func step_theme(step: int) -> void:
+	var t := theme_index + step
+	if t >= 0 and t < DungeonRun.THEMES.size():
+		pick_theme(t)
 
 
 func pick_theme(index: int) -> void:
@@ -362,16 +388,6 @@ func _input(event: InputEvent) -> void:
 		close()
 
 
-## `box` in a scroll window of `height` pixels, so a long list stays short.
-static func _scrolled(box: Control, height: int) -> ScrollContainer:
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0, height)
-	scroll.follow_focus = true
-	scroll.add_child(box)
-	return scroll
-
-
 ## The floor's own name: "Crypt II: the Champions' Hall" becomes "the Champions' Hall".
 static func short_floor_name(full: String) -> String:
 	var at := full.find(": ")
@@ -446,24 +462,21 @@ func _refresh(focus := true) -> void:
 		theme_index = 0
 		level = DungeonRun.THEMES[0].level_of_floor(1)
 		dungeon = theme_picked()
-	for t in _theme_buttons.size():
-		var open := DungeonRun.dungeon_open(sheet, t)
-		var other := DungeonRun.THEMES[t]
-		_theme_buttons[t].button_pressed = t == theme_index
-		_theme_buttons[t].disabled = not open
-		_theme_buttons[t].text = "%s   (%s)   Lv %d-%d" % [other.name, _race_name(other), other.recommended_levels.x,
-			other.recommended_levels.y] if open else "%s   (locked: beat %s's boss)" % [other.name, DungeonRun.THEMES[t - 1].name]
+	_theme_pick.icon.icon = ItemIcons.dungeon_texture(dungeon.id)
+	_theme_pick.icon.text = "%s   (%s)   Lv %d-%d" % [dungeon.name, _race_name(dungeon),
+		dungeon.recommended_levels.x, dungeon.recommended_levels.y]
+	_theme_pick.prev.disabled = theme_index <= 0
+	_theme_pick.next.disabled = theme_index + 1 >= DungeonRun.THEMES.size() \
+		or not DungeonRun.dungeon_open(sheet, theme_index + 1)
 	_daily_button.button_pressed = daily
 	_daily_button.text = "Today's seed: %d" % DungeonRun.todays_seed() if daily else "Today's seed"
 	for m in _mode_buttons.size():
 		_mode_buttons[m].button_pressed = m == mode
-	for f in _level_buttons.size():
-		var floor_data := dungeon.level_data(dungeon.level_of_floor(f + 1))
-		var open := DungeonRun.floor_open(sheet, theme_index, f + 1)
-		_level_buttons[f].text = "%d   %s%s" % [f + 1, short_floor_name(floor_data.name) if floor_data else "",
-			"" if open else "   (locked)"]
-		_level_buttons[f].disabled = not open
-		_level_buttons[f].button_pressed = f + 1 == floor_number()
+	var floor_data := dungeon.level_data(level)
+	_floor_pick.icon.text = "%d / 3   %s" % [floor_number(), short_floor_name(floor_data.name) if floor_data else ""]
+	_floor_pick.prev.disabled = floor_number() <= 1
+	_floor_pick.next.disabled = floor_number() >= 3 \
+		or not DungeonRun.floor_open(sheet, theme_index, floor_number() + 1)
 	var said := dungeon.gatekeeper_line(level)
 	_detail.text = describe(dungeon, level)
 	_fill_ranks(dungeon.level_data(level))
