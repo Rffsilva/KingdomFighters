@@ -768,6 +768,16 @@ def gem_combine():
     return s.finish(mix(three * 0.7, (chord, 0.22), (thump(note("C3"), note("C2"), 0.12) * 0.5, 0.22)), 0.8)
 
 
+def gem_merge():
+    """Three pieces forged into one: three pings that fall in on one note, an
+    anvil blow where they meet, then a bright chord rising above it."""
+    pings = [(pulse(glide(f, note("G5"), 0.14), 0.25) * decay(0.14, 0.05) * 0.45, 0.05 * k)
+             for k, f in enumerate((note("D7"), note("B6"), note("E7")))]
+    blow = mix(burst(0.04, 9000, 3000, 0.01) * 0.6, thump(note("G2"), note("G1"), 0.14) * 0.8)
+    chord = mix(*[pulse(const(note(n_), 0.45), 0.25) * decay(0.45, 0.2) * 0.28 for n_ in ("G5", "B5", "D6", "G6")])
+    return s.finish(mix(*pings, (blow, 0.17), (chord, 0.2)), 0.8)
+
+
 def gem_upgrade():
     """A upgrade level gained: a hammer tap on the anvil, then a bright rising
     run ending in a held, shimmering chord."""
@@ -879,7 +889,7 @@ def recipes():
     r["gate_chime"] = gate_chime
     r["chest_open"] = chest_open
     for name, fn in (("enchant", gem_enchant), ("prime", gem_prime), ("salvage", gem_salvage), ("combine", gem_combine),
-                     ("upgrade", gem_upgrade), ("upgrade_fail", gem_upgrade_fail), ("destroyed", gem_destroyed)):
+                     ("merge", gem_merge), ("upgrade", gem_upgrade), ("upgrade_fail", gem_upgrade_fail), ("destroyed", gem_destroyed)):
         r["gem_%s" % name] = fn
     r["dot_tick"] = dot_tick
     r["stagger"] = stagger

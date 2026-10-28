@@ -399,7 +399,7 @@ static func _gear_levels(h: Color) -> String:
 [b]Jewel of Chance[/b]: +%d to +%d, works %d%% of the time; a failure sends the piece back to +%d (a +%d piece stays +%d).
 [b]Jewel of Chaos[/b]: +%d to +%d, works %d%% of the time; a failure [b]destroys the piece and its gems[/b]. Add more jewels of any kind to raise the chance (Power +%d%%, Chance +%d%%, Chaos +%d%% each), up to %d%%.
 The jewel is spent whether it works or not.
-[b]Merge[/b], the Blacksmith's other tab: %d equal pieces of the Armory (same base, same rarity) make 1 piece of that base one rarity up (Normal, Uncommon, Rare), at +0 with empty gem slots. The gems of the pieces given up come back to your pouch; their upgrade levels are lost.
+[b]Merge[/b], the Blacksmith's other tab: %d equal pieces, in the Armory or worn (same base, same rarity), make 1 piece of that base in the Armory one rarity up (Normal, Uncommon, Rare), at +0 with empty gem slots. The gems of the pieces given up come back to your pouch; their upgrade levels are lost.
 From +%d the piece's colors are at their most intense, from +%d a shine crosses it and from +%d it glows; its gems are locked from +%d.""" % [
 		t.max_level, t.percent_per_level, t.max_level, t.level_percent(t.max_level),
 		t.intensity_until_level,

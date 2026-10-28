@@ -16,6 +16,14 @@ const MERGE: MergeTable = preload("res://data/loot/merge_table.tres")
 const UPGRADE_TAB := 0
 const MERGE_TAB := 1
 
+## The Merge flourish's look, in pixels and seconds.
+const MERGE_ANIM_SIDE := 64
+const MERGE_ANIM_SPREAD := 150.0
+const MERGE_ANIM_SLIDE := 0.35
+const MERGE_ANIM_POP := 0.12
+const MERGE_ANIM_HOLD := 0.5
+const MERGE_ANIM_FADE := 0.3
+
 var forge: GearUpgrade
 var merger: GearMerge
 ## The Merge group picked (base file and rarity, "" for none).
@@ -33,7 +41,7 @@ func tab_names() -> Array:
 func _make_shops() -> void:
 	super()
 	forge = GearUpgrade.new(JEWELS, account)
-	merger = GearMerge.new(MERGE, account)
+	merger = GearMerge.new(MERGE, account, sheet)
 	merge_key = ""
 	rng.randomize()
 
@@ -65,7 +73,7 @@ func _fill_tab() -> Button:
 
 func _hint() -> String:
 	if tab == MERGE_TAB:
-		return "%d equal pieces of the Armory make 1 piece one rarity up (Normal to Uncommon to Rare), +0 with empty gem slots. The gems come back to your pouch; the upgrade levels are lost." % MERGE.pieces_needed
+		return "%d equal pieces, in the Armory or worn, make 1 piece of the Armory one rarity up (Normal to Uncommon to Rare), +0 with empty gem slots. The gems come back to your pouch; the upgrade levels are lost." % MERGE.pieces_needed
 	return ("Each upgrade level is worth %d%% more of everything the piece gives. Jewels of Power raise it to +%d, "
 		+ "Jewels of Chance to +%d (a failure goes back to +%d), Jewels of Chaos to +%d (a failure destroys it).") % [
 		JEWELS.percent_per_level, JEWELS.intensity_until_level, JEWELS.extra_jewels_from_level - 1,
@@ -306,10 +314,10 @@ func _merge_list() -> Button:
 	var grid := _grid(_list, PIECE_COLUMNS)
 	var first: Button = null
 	for group in groups:
-		var piece: LootItem = group[0]
+		var piece = group[0]
 		var enough: bool = group.size() >= MERGE.pieces_needed
-		var text := "%s  (tier %d, %s)\n%d in the Armory%s" % [piece_name(piece), piece_tier(piece), _rarity_name(piece.rarity),
-			group.size(), "" if enough else ", needs %d" % MERGE.pieces_needed]
+		var text := "%s  (tier %d, %s)\n%d %s%s" % [piece_name(piece), piece_tier(piece), _rarity_name(piece.rarity),
+			group.size(), _merge_where(group), "" if enough else ", needs %d" % MERGE.pieces_needed]
 		var key := _group_key(group)
 		var t := _tile(grid, ItemTile.of(piece, 0, "", PIECE_TILE), text, func(): _pick_group(key))
 		t.icon_view.set_count(group.size())
@@ -326,6 +334,17 @@ func _pick_group(key: String) -> void:
 	pending = ""
 	message = ""
 	_refresh(false)
+
+
+## "in the Armory", "worn" or "in the Armory or worn".
+func _merge_where(group: Array) -> String:
+	var worn := 0
+	for piece in group:
+		if not piece is LootItem:
+			worn += 1
+	if worn == 0:
+		return "in the Armory"
+	return "worn" if worn == group.size() else "in the Armory or worn"
 
 
 ## The picked group: the pieces given up, an arrow and the piece made.
@@ -352,11 +371,11 @@ func _merge_detail() -> void:
 		_rarity_name(made.rarity), GEMS.slots(made.rarity)])
 	var enough := merger.can_merge(group) == GearMerge.Result.OK
 	if not enough:
-		_small(_detail, "Needs %d equal pieces, the Armory has %d." % [MERGE.pieces_needed, group.size()])
+		_small(_detail, "Needs %d equal pieces, you have %d." % [MERGE.pieces_needed, group.size()])
 	var lost := _merge_losses(used)
 	if lost != "":
 		_small(_detail, lost)
-	var asking := pending == "merge" and _merge_levels(used) > 0
+	var asking := pending == "merge" and _merge_asks(used)
 	var b := _button(_detail, ("Really? " + lost + " Press again.") if asking else "Merge %d into 1 %s" % [
 		MERGE.pieces_needed, _rarity_name(made.rarity)], func(): _press_merge())
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -374,6 +393,9 @@ func _merge_losses(used: Array) -> String:
 		levels += piece.gear_level
 		gems += piece.gems.size()
 	var parts := PackedStringArray()
+	var worn := _merge_worn(used)
+	if worn > 0:
+		parts.append("%d worn %s taken off." % [worn, "piece is" if worn == 1 else "pieces are"])
 	if levels > 0:
 		parts.append("%d upgrade levels are lost." % levels)
 	if gems > 0:
@@ -389,11 +411,26 @@ func _merge_levels(used: Array) -> int:
 	return levels
 
 
+## How many of `used` the character wears.
+func _merge_worn(used: Array) -> int:
+	var worn := 0
+	for piece in used:
+		if not piece is LootItem:
+			worn += 1
+	return worn
+
+
+## Whether a Merge of `used` asks for a second press: it loses upgrade levels or
+## takes a worn piece off.
+func _merge_asks(used: Array) -> bool:
+	return _merge_levels(used) > 0 or _merge_worn(used) > 0
+
+
 func _press_merge() -> void:
 	var group := _picked_group()
 	if group.is_empty():
 		return
-	if _merge_levels(merger.chosen(group)) > 0 and pending != "merge":
+	if _merge_asks(merger.chosen(group)) and pending != "merge":
 		pending = "merge"
 		message = ""
 		_refresh(false)
@@ -408,9 +445,61 @@ func merge(group: Array) -> GearMerge.Result:
 	var r := merger.merge(group)
 	if r.result == GearMerge.Result.OK:
 		message = "%s is now %s." % [name, _rarity_name(r.piece.rarity)]
+		SoundPlayer.sfx(&"gem_merge")
 		_save()
 	elif r.result == GearMerge.Result.NOT_ENOUGH:
 		message = "Needs %d equal pieces." % MERGE.pieces_needed
 	if visible:
 		_refresh(false)
+		if r.result == GearMerge.Result.OK:
+			_play_merge(r.used, r.piece)
 	return r.result
+
+
+## The Merge's flourish: the pieces given up slide together over the detail
+## column, then the new piece pops there in a flash and fades.
+func _play_merge(used: Array, made) -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if not is_inside_tree() or not visible:
+		return
+	var overlay := Control.new()
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.z_index = 20
+	add_child(overlay)
+	var centre := _detail.get_global_rect().get_center() + Vector2(0, -40)
+	var tween := overlay.create_tween()
+	var spread := MERGE_ANIM_SPREAD
+	for k in used.size():
+		var tile := _anim_tile(used[k], MERGE_ANIM_SIDE, overlay)
+		var from := centre + Vector2((k - (used.size() - 1) * 0.5) * spread, 0) - tile.size / 2
+		tile.global_position = from
+		tween.parallel().tween_property(tile, "global_position", centre - tile.size / 2, MERGE_ANIM_SLIDE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(tile, "scale", Vector2.ONE * 0.6, MERGE_ANIM_SLIDE)
+	var result := _anim_tile(made, MERGE_ANIM_SIDE + 28, overlay)
+	result.global_position = centre - result.size / 2
+	result.visible = false
+	result.modulate = Color(3, 3, 3, 1)
+	tween.tween_callback(func():
+		for child in overlay.get_children():
+			child.visible = child == result
+		result.scale = Vector2.ONE * 0.3)
+	tween.tween_property(result, "scale", Vector2.ONE * 1.25, MERGE_ANIM_POP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(result, "modulate", Color.WHITE, MERGE_ANIM_POP * 2)
+	tween.tween_property(result, "scale", Vector2.ONE, MERGE_ANIM_POP)
+	tween.tween_interval(MERGE_ANIM_HOLD)
+	tween.tween_property(result, "modulate:a", 0.0, MERGE_ANIM_FADE)
+	tween.tween_callback(overlay.queue_free)
+
+
+## A tile for the flourish: not clickable, pivoting on its middle.
+func _anim_tile(piece, side: int, parent: Control) -> ItemTile:
+	var tile := ItemTile.of(piece, 0, "", side)
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.focus_mode = Control.FOCUS_NONE
+	parent.add_child(tile)
+	tile.size = Vector2(side, side)
+	tile.pivot_offset = tile.size / 2
+	return tile

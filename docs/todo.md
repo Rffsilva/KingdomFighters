@@ -136,8 +136,9 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** what is a unique item: a named piece with a fixed gem set, or a special effect? Recommended: wait until dungeons are played; Legendaries may cover it.
 
 ## Itemization (see [design/equipment-and-loot.md](design/equipment-and-loot.md))
-- [ ] **Merge polish** (added 2026-10-28, Celestial Blacksmith thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#merge-decided-2026-10-28-numbers-proposed)): a sound and a short animation for a Merge, merging worn pieces without taking them off first, and tuning the 3 pieces needed.
-  **Status:** ready · **Size:** S · **Waiting for:** nothing (the tuning part is `on request`)
+- [x] **Merge polish** (built 2026-10-28, merge polish thread): `gem_merge` sound, a short flourish, worn pieces merge (taken off, second press), the count stays 3.
+- [ ] **Merge: how many pieces** (added 2026-10-28, merge polish thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#merge-decided-2026-10-28-numbers-proposed)): 3 pieces needed stays until play shows otherwise.
+  **Status:** on request · **Size:** S · **Waiting for:** a balance pass asked for by Ricardo
 - [x] **Upgrade levels and jewels** (built 2026-10-25, upgrade levels thread): +1 to +12 with Jewels of Power, Chance and Chaos at the Celestial Blacksmith (his own NPC since 2026-10-25), the +5% a level, the +10 lock, the color, shine and glow looks. See [equipment-and-loot.md](design/equipment-and-loot.md#upgrade-levels-how-theyre-built-2026-10-25).
 - [ ] **Legendaries**: their own design and a single gem slot. (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
