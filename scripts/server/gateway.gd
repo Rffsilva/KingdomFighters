@@ -139,6 +139,7 @@ func tick() -> void:
 						room.referee_of_run.erase(run)
 		if room.saves != null and (_ticks + room.code.hash()) % SAVED_REFRESH_TICKS == 0:
 			room.saves.expire()
+			_close_idle_slots(room)
 			_refresh_saved(room)
 		if room.link.count() == 0:
 			room.empty_ticks += 1
@@ -387,6 +388,17 @@ func _room_close_live(room: Room, id: int) -> void:
 			"" if paid == 1 else "s", "its owner's" if paid == 1 else "their owners'"])
 	else:
 		room.link.notice(id, "The dungeon is closed.")
+
+
+## Closes the Kingdom's live slots nobody has been in for
+## `ServerRules.slot_idle_minutes`: like Close it at the handler (a won dungeon
+## pays the chests nobody opened), never while a party is down there.
+func _close_idle_slots(room: Room) -> void:
+	var minutes := state.rules.slot_idle_minutes
+	if minutes <= 0 or not room.referees.is_empty() or not room.link.runs.is_empty():
+		return
+	for entry in room.saves.idle(minutes * 60):
+		DungeonReferee.close_live(state, room.saves, entry)
 
 
 ## Tells the room which kept dungeons the Gatekeeper offers: the ones no

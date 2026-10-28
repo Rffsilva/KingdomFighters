@@ -28,6 +28,12 @@ extends Resource
 ## A sign-in stays valid this many days from its last use.
 @export var session_days := 90
 
+@export_group("Activity slots")
+## A Kingdom's live dungeon or Arena nobody has been in for this many minutes
+## closes by itself, as if someone closed it at the handler (Proposed,
+## 2026-10-28). 0 turns the idle close off.
+@export var slot_idle_minutes := 30
+
 @export_group("Passwords")
 ## Shortest password, longest email address, and the HMAC rounds a password is
 ## stretched by (more rounds slow a thief down and the server's sign-in too).

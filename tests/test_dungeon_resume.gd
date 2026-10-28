@@ -99,6 +99,14 @@ func _saves_list() -> void:
 	saves.now_override = 1000 + 30 * 24 * 3600
 	saves.expire()
 	_check(saves.saves.size() == 1, "the live dungeon does not expire")
+	_check(saves.idle(60).size() == 1 and saves.idle(40 * 24 * 3600).is_empty(), "a save nobody touched for a while is idle")
+	_check(saves.listing()[0].kind == DungeonSaves.KIND_DUNGEON and saves.listing()[0].idle > 0, "the list says the kind and how long it has been idle")
+	var arena := _entry(saves.new_id())
+	arena.kind = DungeonSaves.KIND_ARENA
+	saves.put(arena)
+	_check(saves.saves.size() == 2 and not saves.slot(DungeonSaves.KIND_ARENA).is_empty(), "the Arena has a slot of its own beside the dungeon's")
+	saves.put(_entry(saves.new_id()))
+	_check(saves.saves.size() == 2 and saves.slot(DungeonSaves.KIND_ARENA).id == arena.id, "a second dungeon replaces the first, the Arena's stays")
 	saves.remove(a)
 	_check(saves.get_save(a).is_empty(), "a save can be dropped")
 
@@ -112,6 +120,7 @@ func _client_run(referee: DungeonReferee, members: Array[Dictionary]) -> Dungeon
 
 func _initialize() -> void:
 	_saves_list()
+	_idle_close()
 	DungeonReferee.trusting = false
 	_copying()
 	DungeonReferee.trusting = true
@@ -260,6 +269,31 @@ func _all_opened() -> void:
 		"one chest opened, one waiting")
 	room.transport.deliver("2", "ctl", "R|CHEST|0|100")
 	_check(room.saves.saves.is_empty(), "the dungeon ends when every member has opened their chest")
+	gateway.close()
+	_clean()
+
+
+func _idle_close() -> void:
+	_clean()
+	var rules: ServerRules = BASE_RULES.duplicate()
+	rules.password_rounds = 20
+	_state = ServerState.new(SaveStore.new(DIR), rules)
+	var gateway := Sniff.new(_rules(), Vector2i(5000, 6000), _state, LAYOUT.hall)
+	var room := gateway._open_room("KING2")
+	var id := room.saves.new_id()
+	room.saves.put(_entry(id))
+	var start := room.saves.now()
+	room.saves.now_override = start + rules.slot_idle_minutes * 60 - 10
+	gateway._close_idle_slots(room)
+	_check(room.saves.saves.size() == 1, "a slot idle for less than the timeout stays")
+	room.saves.now_override = start + rules.slot_idle_minutes * 60 + 10
+	gateway._close_idle_slots(room)
+	_check(room.saves.saves.is_empty(), "a slot idle for longer than the timeout closes by itself")
+	rules.slot_idle_minutes = 0
+	room.saves.put(_entry(room.saves.new_id()))
+	room.saves.now_override += 365 * 24 * 3600
+	gateway._close_idle_slots(room)
+	_check(room.saves.saves.size() == 1, "0 minutes turns the idle close off")
 	gateway.close()
 	_clean()
 
