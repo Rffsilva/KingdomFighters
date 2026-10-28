@@ -14,5 +14,5 @@ recovery = 14
 stamina_cost = 6
 block_stamina_drain_per_second = 10
 block_arc = 1
-guard_cancel_frames = 5
+guard_cancel_frames = 12
 damage_percent = 0
