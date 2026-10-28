@@ -180,7 +180,10 @@ func _input(event: InputEvent) -> void:
 
 func _show_slots(focus_slot := -1) -> void:
 	_start_page(Page.SLOTS, "Kingdom")
-	_text("Pick a banner to enter the Kingdom.")
+	var free := roster.slots.count(null)
+	_text("Pick a banner to enter the Kingdom." if free > 0 else
+		"Pick a banner to enter the Kingdom. All %d slots are full: a Kingdom keeps %d characters, so delete one to make room for a new one." % [
+			CharacterRoster.SLOTS, CharacterRoster.SLOTS])
 	var first: Button = null
 	var focus: Button = null
 	for i in CharacterRoster.SLOTS:

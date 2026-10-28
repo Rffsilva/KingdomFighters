@@ -439,7 +439,7 @@ func _draw_overlay() -> void:
 	lines.append("Rounds cleared: %d    Kills: %d" % [waves.rounds_cleared, waves.kills])
 	lines.append("Experience: +%d%s" % [xp_gained, "   Level up! Visit the Trainer" if levels_gained > 0 else ""])
 	if _end_ticks > LEAVE_DELAY:
-		lines.append("Use: leave the Arena")
+		lines.append("Press %s to leave the Arena" % bindings.use_names())
 	var y := 400.0
 	for text in lines:
 		_panel_line(text, y, 18)

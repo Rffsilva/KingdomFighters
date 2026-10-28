@@ -708,8 +708,7 @@ func _go_offline() -> void:
 
 
 func _use_names() -> String:
-	return "%s / Enter / %s" % [bindings.describe(InputBindings.Device.KEYBOARD, "normal"),
-		Gamepads.button_name(JOY_BUTTON_A)]
+	return bindings.use_names()
 
 
 ## The character's name and level, what the spot they stand at does, the

@@ -430,6 +430,11 @@ static func code_name(code: String) -> String:
 	return code
 
 
+## The inputs of "Use" (the Combo button, Enter, the pad's A), e.g. "J / Enter / A".
+func use_names() -> String:
+	return "%s / Enter / %s" % [describe(Device.KEYBOARD, "normal"), Gamepads.button_name(JOY_BUTTON_A)]
+
+
 func describe(device: int, action: String) -> String:
 	var codes := binding(device, action)
 	if codes.is_empty():
