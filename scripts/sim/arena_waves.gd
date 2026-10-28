@@ -37,6 +37,9 @@ var cashed_out := false
 var kills := 0
 var fighters_beaten := 0
 var kill_xp: Array[int] = []
+## Per player: whether they are still in the run (an online player who walked
+## out is not: their fighter is gone, they don't count as alive or in the XP's split).
+var seated: Array[bool] = []
 var events: Array[Dictionary] = []
 var _wave_fighters: Array[int] = []
 var _counted := {}
@@ -58,6 +61,7 @@ func _init(arena_config: ArenaConfig, game_sim: CombatSim, player_fighters: Arra
 	for p in players:
 		sim.fighters[p].stats.team = DungeonRunner.PLAYER_TEAM
 		kill_xp.append(0)
+		seated.append(true)
 
 
 # --- The rules of a wave (pure) ---
@@ -155,10 +159,50 @@ func boss_ids() -> Array[StringName]:
 	return []
 
 
+# --- Saving (the online Arena's rollback) ---
+
+## Everything that changes while it plays.
+func save() -> Dictionary:
+	return {"phase": phase, "wave": wave, "timer": timer, "waves_cleared": waves_cleared, "rounds_cleared": rounds_cleared,
+		"cashed_out": cashed_out, "kills": kills, "fighters_beaten": fighters_beaten, "kill_xp": kill_xp.duplicate(),
+		"seated": seated.duplicate(), "wave_fighters": _wave_fighters.duplicate(), "counted": _counted.duplicate(),
+		"spawned": _spawned.duplicate(), "reinforcements": _reinforcements.duplicate(), "bosses_made": _bosses_made}
+
+
+func load(state: Dictionary) -> void:
+	phase = state.phase
+	wave = state.wave
+	timer = state.timer
+	waves_cleared = state.waves_cleared
+	rounds_cleared = state.rounds_cleared
+	cashed_out = state.cashed_out
+	kills = state.kills
+	fighters_beaten = state.fighters_beaten
+	kill_xp.assign(state.kill_xp)
+	seated.assign(state.seated)
+	_wave_fighters.assign(state.wave_fighters)
+	_counted = state.counted.duplicate()
+	_spawned = state.spawned.duplicate()
+	_reinforcements.assign(state.reinforcements)
+	_bosses_made = state.bosses_made
+	events.clear()
+
+
+## A number that is the same everywhere when the waves' state is.
+func checksum() -> int:
+	return ("%d|%d|%d|%d|%d|%d|%d|%s|%s|%d|%d" % [phase, wave, timer, waves_cleared, rounds_cleared, kills, fighters_beaten,
+		kill_xp, seated, _wave_fighters.size(), _counted.size()]).hash()
+
+
 # --- Playing ---
 
+## The players still in the run.
 func party_size() -> int:
-	return maxi(players.size(), 1)
+	var n := 0
+	for k in players.size():
+		if seated[k]:
+			n += 1
+	return maxi(n, 1)
 
 
 func _alive(index: int) -> bool:
@@ -173,8 +217,8 @@ func step() -> void:
 		return
 	_call_reinforcements()
 	var any_alive := false
-	for p in players:
-		if _alive(p):
+	for k in players.size():
+		if seated[k] and _alive(players[k]):
 			any_alive = true
 	if not any_alive:
 		phase = Phase.OVER
@@ -209,8 +253,9 @@ func continue_run() -> void:
 	if phase == Phase.DECISION:
 		phase = Phase.PAUSE
 		timer = config.pause_ticks
-		for p in players:
-			if _alive(p):
+		for k in players.size():
+			var p := players[k]
+			if seated[k] and _alive(p):
 				sim.heal(sim.fighters[p], sim.fighters[p].max_health() * 1000 * config.round_heal_percent / 100)
 
 
@@ -236,19 +281,28 @@ func _spawn_wave(number: int) -> void:
 
 
 func _add_monster(entry: Dictionary, spot: Vector2i, variant: int, counts_for_wave: bool) -> int:
-	var race: RaceData = load(RACES_DIR % race_id)
-	var stats := DungeonRunner.soldier_stats(race, entry.unit, entry.level, variant, true)
-	if entry.unit == &"fighter":
-		# The race's four named Fighters take the Fighter places in turn.
-		var named := RaceFighters.pick(race_id, variant + wave)
-		if named:
-			stats = DungeonRunner.named_fighter_stats(named.id, race, entry.level)
+	# The recipe is kept with the soldier, so a game handed to a newcomer can make it again.
+	var recipe := entry.duplicate()
+	recipe.variant = variant
+	recipe.wave = wave
 	var toward := -spot
-	var fighter := sim.add_fighter(stats, spot, Facing.from_offset(toward.x, toward.y))
-	_spawned[fighter] = entry
+	var fighter := sim.add_fighter(monster_stats(recipe), spot, Facing.from_offset(toward.x, toward.y))
+	_spawned[fighter] = recipe
 	if counts_for_wave:
 		_wave_fighters.append(fighter)
 	return fighter
+
+
+## The stats of a soldier made from a recipe ({unit, level, variant, wave}).
+func monster_stats(recipe: Dictionary) -> FighterStats:
+	var race: RaceData = load(RACES_DIR % race_id)
+	var stats := DungeonRunner.soldier_stats(race, recipe.unit, recipe.level, recipe.variant, true)
+	if recipe.unit == &"fighter":
+		# The race's four named Fighters take the Fighter places in turn.
+		var named := RaceFighters.pick(race_id, recipe.variant + recipe.wave)
+		if named:
+			stats = DungeonRunner.named_fighter_stats(named.id, race, recipe.level)
+	return stats
 
 
 ## Twelve spots along the pit's edge.
@@ -295,9 +349,10 @@ func _count_kills() -> void:
 		if s.rank == &"fighter":
 			fighters_beaten += 1
 		var pool := XpRules.kill_pool(XP_CONFIG, s.rank, s.level, false, s.rank == &"fighter")
-		var here := players.size()
+		var here := party_size()
 		for i in players.size():
-			kill_xp[i] += XpRules.kill_xp(XP_CONFIG, pool, s.level, sim.fighters[players[i]].stats.level, here, mode)
+			if seated[i]:
+				kill_xp[i] += XpRules.kill_xp(XP_CONFIG, pool, s.level, sim.fighters[players[i]].stats.level, here, mode)
 		events.append({"type": "kill", "fighter": fighter, "rank": s.rank, "level": s.level})
 
 

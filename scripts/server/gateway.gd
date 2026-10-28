@@ -69,7 +69,8 @@ class Room:
 	## Player id -> the character slot of their account they play.
 	var slots := {}
 	## The descents under way, each followed by a referee; player id -> its referee.
-	var referees: Array[DungeonReferee] = []
+	## (DungeonReferee, or ArenaKeeper for an Arena party.)
+	var referees: Array = []
 	var referee_of := {}
 	## The room's own copy of the courtyard (see ServerCourtyard).
 	var courtyard: ServerCourtyard
@@ -88,6 +89,8 @@ var state: ServerState
 var spawn := Vector2i.ZERO
 ## The gate hall in pixels: where the party for a descent stands.
 var hall := Rect2i()
+## The Arena's yard in pixels: where the party for an Arena run stands.
+var arena_yard := Rect2i()
 
 ## Client id -> the room it is in, or null before its first message.
 var _clients := {}
@@ -100,10 +103,11 @@ var _refused := {}
 var _ticks := 0
 
 
-func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null, hall_rect := Rect2i()) -> void:
+func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null, hall_rect := Rect2i(), arena_rect := Rect2i()) -> void:
 	stat_rules = rules
 	spawn = spawn_point
 	hall = hall_rect
+	arena_yard = arena_rect
 	state = accounts
 	if state:
 		state.is_online = _is_online
@@ -269,6 +273,7 @@ func _open_room(code := "") -> Room:
 	room.link = WorldLink.new(room.transport, true, null, stat_rules)
 	room.link.spawn = spawn
 	room.link.hall = hall
+	room.link.arena_yard = arena_yard
 	room.courtyard = ServerCourtyard.new(room.link, CATALOG.presets, BASE)
 	if state and room.kingdom:
 		room.courtyard.vault_sheet = func(id: int) -> CharacterSheet: return _vault_character(room, id)
@@ -321,6 +326,11 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 					room.referee_of[id].keep(id, 0, [], "-")
 				elif parts.size() > 3:
 					room.referee_of[id].keep(id, int(parts[1]), Array(parts[2].split(",")).map(func(n): return int(n)), parts[3])
+		"ARENA":
+			# "ARENA|kill xp|chest xp|chest level|rounds|fighters beaten": what the player's Arena game made;
+			# a chest level above 0 means they walked out and the chest opens.
+			if room.referee_of.has(id) and room.referee_of[id] is ArenaKeeper and parts.size() > 5:
+				room.referee_of[id].reward(id, int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]), int(parts[5]))
 		"REPORT":
 			# "REPORT|kill xp|gold|cleared|boss room cleared": what the player's game made so far.
 			if room.referee_of.has(id) and parts.size() > 3:
@@ -334,7 +344,8 @@ func _room_descent(room: Room, setup: Dictionary, ids: Array) -> void:
 	for id in ids:
 		players.append({"account": int(_account_of.get(int(room.link.peer_of(id)), 0)) if room.link.peer_of(id) != "" else 0,
 			"slot": int(room.slots.get(id, -1))})
-	var referee := DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text), room.saves)
+	var referee = ArenaKeeper.new(state, setup, ids, players, room.saves, {}, func(id: int, text: String): room.link.tell(id, text)) if WorldLink.is_arena_setup(setup) \
+			else DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text), room.saves)
 	if not referee.valid:
 		return
 	room.referees.append(referee)
@@ -356,7 +367,8 @@ func _kept_game(room: Room, id: int) -> Dictionary:
 ## The first player to continue a kept dungeon opened it as run `run`: a
 ## referee follows it from its frame, the players seat themselves as they join.
 func _room_resumed(room: Room, run: int, kept: Dictionary) -> void:
-	var referee := DungeonReferee.resumed(state, kept, func(id: int, text: String): room.link.tell(id, text), room.saves)
+	var referee = ArenaKeeper.new(state, kept.setup, [], [], room.saves, kept, func(id: int, text: String): room.link.tell(id, text)) if int(kept.setup.theme) == ArenaGame.ARENA_KIND \
+			else DungeonReferee.resumed(state, kept, func(id: int, text: String): room.link.tell(id, text), room.saves)
 	if not referee.valid:
 		return
 	room.referees.append(referee)
@@ -368,13 +380,13 @@ func _room_resumed(room: Room, run: int, kept: Dictionary) -> void:
 ## record of its members). A dungeon that was won pays the chests nobody opened
 ## into their players' Armories first.
 func _room_close_live(room: Room, id: int) -> void:
-	if room.saves == null or room.saves.saves.is_empty():
+	if room.saves == null or room.saves.slot(DungeonSaves.KIND_DUNGEON).is_empty():
 		room.link.notice(id, "There is no dungeon to close.")
 		return
 	if not room.referees.is_empty() or not room.link.runs.is_empty():
 		room.link.notice(id, "Somebody is down there: close it when everyone is up.")
 		return
-	var entry: Dictionary = room.saves.saves[0]
+	var entry: Dictionary = room.saves.slot(DungeonSaves.KIND_DUNGEON)
 	var peer := room.link.peer_of(id)
 	var account := int(_account_of.get(int(peer), 0)) if peer != "" else 0
 	var members: Array = entry.get("members", [])
@@ -415,7 +427,7 @@ func _refresh_saved(room: Room) -> void:
 
 ## A player takes a seat in a descent under way.
 func _room_joined(room: Room, run: int, seat: int, id: int, frame: int) -> void:
-	var referee: DungeonReferee = room.referee_of_run.get(run)
+	var referee = room.referee_of_run.get(run)
 	if referee == null:
 		return
 	var peer := room.link.peer_of(id)
@@ -426,7 +438,7 @@ func _room_joined(room: Room, run: int, seat: int, id: int, frame: int) -> void:
 
 
 func _room_join_cancelled(room: Room, run: int, id: int) -> void:
-	var referee: DungeonReferee = room.referee_of_run.get(run)
+	var referee = room.referee_of_run.get(run)
 	if referee:
 		referee.cancel_join(id)
 	room.referee_of.erase(id)
@@ -438,7 +450,7 @@ func _room_relayed(room: Room, from: int, packet: String) -> void:
 
 
 func _room_left(room: Room, id: int, last: int) -> void:
-	var referee: DungeonReferee = room.referee_of.get(id)
+	var referee = room.referee_of.get(id)
 	if referee == null:
 		return
 	referee.left(id, last)
