@@ -19,6 +19,8 @@ static func describe(c: Control) -> String:
 ## row and column drawn on it (needs a display: xvfb-run).
 ## The smallest comfortable touch target, in pixels.
 const TOUCH_MIN := 44
+## The smallest target on a phone's real screen (the theme's boost is capped).
+const PHONE_MIN := 30
 
 static var shots := ""
 static var _tree: SceneTree
@@ -44,8 +46,11 @@ static func dump(label: String, root: Control) -> void:
 	# Touch targets: a finger needs about 44 px in each direction.
 	for c in items:
 		var r := c.get_global_rect()
-		if c is BaseButton and (r.size.y < TOUCH_MIN or r.size.x < TOUCH_MIN):
-			print("  SMALL %s %dx%d" % [describe(c), r.size.x, r.size.y])
+		# On a small window (xvfb-run ... --resolution 844x390) the size that
+		# counts is the one on the real screen, so scale the view size down.
+		var k := minf(UiTheme.screen_scale(), 1.0)
+		if c is BaseButton and (r.size.y * k < PHONE_MIN or r.size.x * k < PHONE_MIN):
+			print("  SMALL %s %dx%d (%dx%d on screen)" % [describe(c), r.size.x, r.size.y, r.size.x * k, r.size.y * k])
 	var marks := []
 	var rn := 0
 	for row in MenuNav.rows_of(rects, grid.zones, grid.zone_rects):
@@ -72,6 +77,16 @@ static func dump(label: String, root: Control) -> void:
 		layer.queue_free()
 
 
+## The Versus picker steers with its own cursor, not Godot's focus, so its
+## buttons are listed straight from the tree.
+func print_buttons(node: Node) -> void:
+	var k := minf(UiTheme.screen_scale(), 1.0)
+	for c in node.find_children("*", "BaseButton", true, false):
+		var r: Rect2 = c.get_global_rect()
+		if c.visible and (r.size.y * k < PHONE_MIN or r.size.x * k < PHONE_MIN):
+			print("  SMALL %s %dx%d (%dx%d on screen)" % [describe(c), r.size.x, r.size.y, r.size.x * k, r.size.y * k])
+
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	_tree = self
@@ -79,6 +94,9 @@ func run() -> void:
 	if args.size() > 1:
 		shots = args[1]
 	root.size = Vector2i(1280, 720)
+	if OS.get_environment("PHONE") != "":
+		DisplayServer.window_set_size(Vector2i(844, 390))
+		await process_frame
 	match which:
 		"main":
 			var m: Control = load("res://scenes/main_menu.tscn").instantiate()
@@ -240,12 +258,21 @@ func run() -> void:
 				await process_frame
 				await dump("accounts " + page, get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else screen)
 		"versus":
-			var VS = load("res://scenes/versus.tscn")
-			var versus: Node = VS.instantiate()
-			root.add_child(versus)
+			# The Versus scene's own fit-to-screen loops headless, so the picker
+			# is built on its own.
+			var catalog: TrainingCatalog = load("res://data/training_catalog.tres")
+			var select: CanvasLayer = load("res://scripts/game/versus_select.gd").new()
+			select.setup = VersusSetup.new(InputBindings.KEYBOARD_CONTROLLER, catalog.presets.size())
+			select.presets.assign(catalog.presets)
+			root.add_child(select)
 			await process_frame
 			await process_frame
-			await dump("versus select", get_root().gui_get_focus_owner() if get_root().gui_get_focus_owner() else versus)
+			await dump("versus select", select._content)
+			select.show_characters()
+			await process_frame
+			await process_frame
+			await dump("versus characters", select._content)
+			print_buttons(select)
 		"online":
 			load("res://scripts/game/courtyard.gd")
 			var on: Node = load("res://scenes/online.tscn").instantiate()

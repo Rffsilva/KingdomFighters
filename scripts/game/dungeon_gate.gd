@@ -142,7 +142,7 @@ func _ready() -> void:
 	left.add_child(stepper)
 	var less := Button.new()
 	less.text = "-"
-	less.custom_minimum_size = Vector2(48, 44)
+	less.custom_minimum_size = Vector2(UiTheme.touch_square(48), 44)
 	less.pressed.connect(func(): pick_monster_level(monster_level - 1))
 	stepper.add_child(less)
 	_monster_label = Label.new()
@@ -152,7 +152,7 @@ func _ready() -> void:
 	stepper.add_child(_monster_label)
 	var more := Button.new()
 	more.text = "+"
-	more.custom_minimum_size = Vector2(48, 44)
+	more.custom_minimum_size = Vector2(UiTheme.touch_square(48), 44)
 	more.pressed.connect(func(): pick_monster_level(monster_level + 1))
 	stepper.add_child(more)
 	var suggested := Button.new()
