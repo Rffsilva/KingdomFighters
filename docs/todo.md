@@ -23,6 +23,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 ## Combat rework (see [design/combat-rework.md](design/combat-rework.md))
 - [x] **Skill learning for 2 + 1 + 1 slots** (built 2026-10-27, see [design/skill-upgrades.md](design/skill-upgrades.md)): the character starts with its 4 Skills, and every Skill pick learns a new Skill or upgrades one. The pools (40 / 24 / 12) and the raffle stay as they were; whether the pools should shrink is still open (**ask** after play).
+- [ ] **Aim assist, the rest** (added 2026-10-28, thread "Make Skills and Uniques track enemies"; design: [design/combat.md](design/combat.md)): aim assist steers projectiles and the direction of a dash or leap toward the target closest to the facing. Not done: the melee hitbox and the drawn strike still use the 8 facings (an off-axis target is reached by the move, not by a rotated box), a dash keeps its fixed distance (stopping at the target's body broke the Binding Litany's Amen shove and an AI Fighter's leap), and area Skills placed away from the user (none exist). Status: **ask**. **Ask**: should the hitbox rotate to the aimed direction, and should a dash stop at the target? Recommend: no for now, play it first.
 
 ## Skill upgrades (built 2026-10-27, design: [design/skill-upgrades.md](design/skill-upgrades.md))
 - [x] **Respec of Skill upgrades** (built 2026-10-27, Ricardo: free, at the Trainer, per tree or all): see [design/skill-upgrades.md](design/skill-upgrades.md).

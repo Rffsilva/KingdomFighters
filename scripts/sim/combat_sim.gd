@@ -743,11 +743,83 @@ func _apply_action_motion(f: FighterState) -> void:
 	var distance := a.move_distance
 	if a.kind == ActionData.Kind.DODGE:
 		distance = distance * f.stats.dodge_distance_percent() / 100
-	var total := Facing.VECTORS[f.facing] * distance * UNITS_PER_PX / Facing.SCALE
+	var heading: Vector2i = Facing.VECTORS[f.facing]
+	if distance > 0 and aim_assisted(f, a):
+		if f.aim_serial != f.action_serial:
+			_pick_motion_aim(f)
+		if f.aim_dir != Vector2i.ZERO:
+			heading = f.aim_dir
+	var total := heading * distance * UNITS_PER_PX / Facing.SCALE
 	for k in range(first, last + 1):
 		if a.stop_in_range and _anyone_in_hitbox(f):
 			return
 		f.pos += _spread(total, k, a.move_frames)
+
+
+## Whether aim assist steers `a` when `f` uses it: a Unique or Skill (not a
+## Combo hit, a dodge or a move whose zone is drawn in advance).
+func aim_assisted(f: FighterState, a: ActionData) -> bool:
+	if not a.aim_assist or a.kind != ActionData.Kind.ATTACK or a.telegraphed:
+		return false
+	var w := weapon_of(f)
+	if a == w.light_attack or a == w.medium_attack:
+		return false
+	return a != w.heavy_attack
+
+
+## The opponent aim assist steers toward: of those within `aim_assist_range`
+## and inside the cone around `f`'s facing, the one closest to that direction
+## (the nearer on a tie). Null with none, and the move keeps its fixed line.
+func aim_target(f: FighterState) -> FighterState:
+	var lock_range := f.stats.scaled(config.aim_assist_range)
+	var best: FighterState = null
+	var best_aim := 0
+	var best_gap := 0
+	for t in fighters:
+		if t == f or t.status == FighterState.Status.KO or t.lies_dead() or t.stats.replica or not hostile(f, t):
+			continue
+		var gap := gap_px(f, t)
+		if gap > lock_range:
+			continue
+		var aim := _aim_score(f, t, f.facing)
+		if aim < config.aim_assist_cone_cos:
+			continue
+		if best == null or aim > best_aim or (aim == best_aim and gap < best_gap):
+			best = t
+			best_aim = aim
+			best_gap = gap
+	return best
+
+
+## The Facing.SCALE long vector from `from` to `to` (ZERO when they coincide).
+static func unit_toward(from: Vector2i, to: Vector2i) -> Vector2i:
+	var d := to - from
+	var length := isqrt(d.x * d.x + d.y * d.y)
+	return Vector2i.ZERO if length == 0 else d * Facing.SCALE / length
+
+
+## True when no wall lies between two points (sim units): sampled every 16 px.
+func _line_clear(from: Vector2i, to: Vector2i) -> bool:
+	if config.walls.is_empty():
+		return true
+	var steps := maxi(1, isqrt((to - from).length_squared()) / (16 * UNITS_PER_PX))
+	for s in range(1, steps + 1):
+		var at := from + (to - from) * s / steps
+		for wall in config.walls:
+			if (at.x > wall.position.x * UNITS_PER_PX and at.x < wall.end.x * UNITS_PER_PX
+					and at.y > wall.position.y * UNITS_PER_PX and at.y < wall.end.y * UNITS_PER_PX):
+				return false
+	return true
+
+
+## Picks the heading of `f`'s assisted movement: straight at the target. The
+## distance stays the move's own.
+func _pick_motion_aim(f: FighterState) -> void:
+	f.aim_serial = f.action_serial
+	f.aim_dir = Vector2i.ZERO
+	var t := aim_target(f)
+	if t != null and _line_clear(f.pos, t.pos):
+		f.aim_dir = unit_toward(f.pos, t.pos)
 
 
 ## True when another fighter (not KO) is inside f's current hitbox.
@@ -1535,6 +1607,15 @@ func _spawn_projectiles() -> void:
 		p.ticks_left = data.lifetime
 		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE
+		if aim_assisted(f, f.action):
+			var t := aim_target(f)
+			if t != null:
+				var toward := unit_toward(p.pos, t.pos)
+				# Never turns the shot back on itself, nor through a wall.
+				if (toward.x * Facing.VECTORS[f.facing].x + toward.y * Facing.VECTORS[f.facing].y > 0
+						and _line_clear(p.pos, t.pos)):
+					p.dir = toward
+					p.facing = Facing.from_offset(toward.x, toward.y)
 		projectiles.append(p)
 
 
@@ -1543,7 +1624,7 @@ func _move_projectiles() -> void:
 		# One with nobody left to hit rests where it is (see _expire_projectiles).
 		if not _projectile_has_targets(p):
 			continue
-		p.pos += Facing.VECTORS[p.facing] * _units_per_tick(p.action.projectile.speed * p.speed_percent / 100) / Facing.SCALE
+		p.pos += projectile_heading(p) * _units_per_tick(p.action.projectile.speed * p.speed_percent / 100) / Facing.SCALE
 		if p.cooldown > 0:
 			p.cooldown -= 1
 
@@ -1573,7 +1654,7 @@ func _projectile_age(p: ProjectileState) -> int:
 ## True while a projectile has a fighter to hit, or one its attack's melee
 ## hitbox already hit that it hasn't reached yet.
 func _projectile_has_targets(p: ProjectileState) -> bool:
-	var ahead := Facing.VECTORS[p.facing]
+	var ahead := projectile_heading(p)
 	for j in fighters.size():
 		var t := fighters[j]
 		if (j == p.owner or t.lies_dead() or t.stats.replica
@@ -1585,6 +1666,11 @@ func _projectile_has_targets(p: ProjectileState) -> bool:
 		if d.x * ahead.x + d.y * ahead.y > 0 and not projectile_touches(p, t):
 			return true
 	return false
+
+
+## The way a projectile flies: its aimed direction, else its facing's.
+static func projectile_heading(p: ProjectileState) -> Vector2i:
+	return p.dir if p.dir != Vector2i.ZERO else Facing.VECTORS[p.facing]
 
 
 func projectile_touches(p: ProjectileState, t: FighterState) -> bool:

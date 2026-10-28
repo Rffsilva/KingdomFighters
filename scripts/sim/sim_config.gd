@@ -38,6 +38,12 @@ extends Resource
 ## The cone's half angle as a tangent in percent (100 = 45 degrees, 58 = 30, 40 = 22).
 ## An action's own `cone_percent` wins over this.
 @export var normal_cone_percent := 40
+## Aim assist: a Unique or Skill that travels or fires steers toward the
+## opponent closest to the direction it faces, when one is within this many
+## pixels (body edge) and inside the cone below. Cosine of the cone's half
+## angle, times 1000 (800 = 37 degrees).
+@export var aim_assist_range := 420
+@export var aim_assist_cone_cos := 800
 ## A Combo pressed again this many frames into the recovery of a hit that
 ## connected still continues the chain.
 @export var chain_window_frames := 8
