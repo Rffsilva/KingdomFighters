@@ -1,47 +1,36 @@
 {
  "elements": {
   "slash": {
-   "tag": "Blade",
    "status": "bleeding"
   },
   "pierce": {
-   "tag": "Blade",
    "status": "bleeding"
   },
   "blunt": {
-   "tag": "Blunt",
    "status": "staggered"
   },
   "fire": {
-   "tag": "Fire",
    "status": "burning"
   },
   "ice": {
-   "tag": "Ice",
    "status": "chilled"
   },
   "nature": {
-   "tag": "Nature",
    "status": "poisoned"
   },
   "lightning": {
-   "tag": "Lightning",
    "status": "dazed"
   },
   "holy": {
-   "tag": "Holy",
    "status": "winded"
   },
   "sacred": {
-   "tag": "Holy",
    "status": "winded"
   },
   "arcane": {
-   "tag": "Arcane",
    "status": "bound"
   },
   "ki": {
-   "tag": "Ki",
    "status": "winded"
   }
  },
@@ -101,10 +90,9 @@
    "a1m": {
     "tier": 3,
     "name": "Overreach",
-    "text": "Far wider, and it takes the Skill's element as a tag.",
+    "text": "Far wider.",
     "fx": {
-     "area": 50,
-     "element_tag": true
+     "area": 50
     }
    },
    "a2m": {
@@ -305,152 +293,6 @@
      "recovery": -6
     }
    }
-  }
- },
- "resonance": {
-  "Fire": {
-   "name": "Burning",
-   "levels": [
-    {
-     "damage": 5,
-     "status": 25
-    },
-    {
-     "damage": 10,
-     "status": 50
-    }
-   ]
-  },
-  "Ice": {
-   "name": "Chill and Root",
-   "levels": [
-    {
-     "damage": 5,
-     "status": 25
-    },
-    {
-     "damage": 10,
-     "status": 50
-    }
-   ]
-  },
-  "Nature": {
-   "name": "Poison",
-   "levels": [
-    {
-     "damage": 5,
-     "status": 25
-    },
-    {
-     "damage": 10,
-     "status": 50
-    }
-   ]
-  },
-  "Blade": {
-   "name": "Bleeding",
-   "levels": [
-    {
-     "damage": 5,
-     "status": 25
-    },
-    {
-     "damage": 10,
-     "status": 50
-    }
-   ]
-  },
-  "Blunt": {
-   "name": "Impact",
-   "levels": [
-    {
-     "damage": 5,
-     "hitstun": 2
-    },
-    {
-     "damage": 10,
-     "hitstun": 4
-    }
-   ]
-  },
-  "Lightning": {
-   "name": "Speed",
-   "levels": [
-    {
-     "startup": -1
-    },
-    {
-     "startup": -2
-    }
-   ]
-  },
-  "Holy": {
-   "name": "Blessing",
-   "levels": [
-    {
-     "heal": 20,
-     "buff": 20
-    },
-    {
-     "heal": 40,
-     "buff": 40
-    }
-   ]
-  },
-  "Arcane": {
-   "name": "Focus",
-   "levels": [
-    {
-     "cost": -10
-    },
-    {
-     "cost": -20
-    }
-   ]
-  },
-  "Ki": {
-   "name": "Flow",
-   "levels": [
-    {
-     "recovery": -1
-    },
-    {
-     "recovery": -2
-    }
-   ]
-  },
-  "Projectile": {
-   "name": "Flight",
-   "levels": [
-    {
-     "area": 15
-    },
-    {
-     "area": 30
-    }
-   ]
-  },
-  "Area": {
-   "name": "Spread",
-   "levels": [
-    {
-     "area": 10
-    },
-    {
-     "area": 20
-    }
-   ]
-  },
-  "Dash": {
-   "name": "Momentum",
-   "levels": [
-    {
-     "move": 15
-    },
-    {
-     "move": 30
-    }
-   ]
   }
  }
 }

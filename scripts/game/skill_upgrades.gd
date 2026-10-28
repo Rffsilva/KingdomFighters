@@ -1,11 +1,11 @@
 class_name SkillUpgrades
 extends RefCounted
-## Skill upgrade trees, tags and Resonance (docs/design/skill-upgrades.md).
+## Skill upgrade trees (docs/design/skill-upgrades.md).
 ## The data is data/skill_upgrades.json, written by tools/gen_skill_upgrades.py.
 ##
 ## A character's `upgrades` map a Skill's data file to the node ids picked, in
 ## order (["a", "a1", "a1m"]). The combat sim is not changed: when a fighter is
-## built, each equipped Skill is copied with its upgrades and its Resonance
+## built, each equipped Skill is copied with its upgrades
 ## baked into the numbers (`bake`, `bake_kit`). Integer math only.
 
 const PATH := "res://data/skill_upgrades.json"
@@ -14,6 +14,7 @@ const DEPTH := 3
 ## Effects a chained follow-up (next_action) shares with its head.
 const CHAIN_FX := ["damage", "area", "status", "hitstun", "add_status", "heal"]
 const STATUS_DIR := "res://data/statuses/"
+const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 
 static var _data := {}
 
@@ -26,7 +27,7 @@ static func data() -> Dictionary:
 	return _data
 
 
-## Damage type -> {tag, status}.
+## Damage type -> {status}.
 static func elements() -> Dictionary:
 	return data().get("elements", {})
 
@@ -91,71 +92,14 @@ static func add_fx(into: Dictionary, fx: Dictionary) -> void:
 			into[key] = int(into.get(key, 0)) + int(fx[key])
 
 
-## The tags `picks` added to `skill`.
-static func added_tags(skill: ActionData, picks: Array) -> Array[String]:
-	var out: Array[String] = []
-	var fx := fx_of(skill, picks)
-	if fx.get("element_tag", false):
-		out.append(SkillTags.element_of(skill))
-	return out.filter(func(t: String): return t != "")
-
-
-## `skill`'s tags with the ones its `picks` added.
-static func tags_of(skill: ActionData, picks: Array) -> Array[String]:
-	return SkillTags.of(skill, added_tags(skill, picks))
-
-
-# --- Resonance ---
-
-## For each tag, how many of `kit` carry it (`upgrades`: Skill file -> picks).
-static func tag_counts(kit: Array, upgrades: Dictionary) -> Dictionary:
-	var out := {}
-	for skill in kit:
-		if skill == null:
-			continue
-		for tag in tags_of(skill, upgrades.get(skill.data_path(), [])):
-			out[tag] = int(out.get(tag, 0)) + 1
-	return out
-
-
-## The tags two or more of `kit` share: tag -> how many (the active
-## Resonances).
-static func resonances(kit: Array, upgrades: Dictionary) -> Dictionary:
-	var out := {}
-	var counts := tag_counts(kit, upgrades)
-	for tag in counts:
-		if counts[tag] >= 2 and data().get("resonance", {}).has(tag):
-			out[tag] = counts[tag]
-	return out
-
-
-## The effect Resonance `tag` has with `count` Skills sharing it.
-static func resonance_fx(tag: String, count: int) -> Dictionary:
-	var levels: Array = data().get("resonance", {}).get(tag, {}).get("levels", [])
-	if count < 2 or levels.is_empty():
-		return {}
-	return levels[mini(count - 2, levels.size() - 1)]
-
-
-## The Resonance effects `skill` gets in `kit`, added up.
-static func kit_fx(skill: ActionData, kit: Array, upgrades: Dictionary) -> Dictionary:
-	var out := {}
-	var active := resonances(kit, upgrades)
-	for tag in tags_of(skill, upgrades.get(skill.data_path(), [])):
-		if active.has(tag):
-			add_fx(out, resonance_fx(tag, int(active[tag])))
-	return out
-
-
 # --- Baking ---
 
-## A copy of `skill` with `picks` and the `extra` effects (Resonance) applied;
+## A copy of `skill` with `picks` applied;
 ## the shared data resource itself when there is nothing to apply.
-static func bake(skill: ActionData, picks: Array, extra: Dictionary = {}) -> ActionData:
+static func bake(skill: ActionData, picks: Array) -> ActionData:
 	if skill == null:
 		return null
 	var fx := fx_of(skill, picks)
-	add_fx(fx, extra)
 	if fx.is_empty():
 		return skill
 	return from_fx(skill, fx, picks)
@@ -252,13 +196,13 @@ static func _buff_longer(b: BuffData, percent: int) -> BuffData:
 
 ## The status of `a`'s element (Burning for Fire), null if there is none.
 static func _element_status(a: ActionData) -> BuffData:
-	var id: String = elements().get(str(SkillTags.LOOKS.damage_type(a.id)), {}).get("status", "")
+	var id: String = elements().get(str(LOOKS.damage_type(a.id)), {}).get("status", "")
 	var path := STATUS_DIR + id + ".tres"
 	return load(path) if id != "" and ResourceLoader.exists(path) else null
 
 
 ## Bakes the equipped Skills of `s` (Specials, Supers, the Ultimate) with their
-## `upgrades` and the Resonance the four share.
+## `upgrades`.
 static func bake_kit(s: FighterStats, upgrades: Dictionary) -> void:
 	var kit: Array = []
 	kit.append_array(s.specials)
@@ -267,7 +211,7 @@ static func bake_kit(s: FighterStats, upgrades: Dictionary) -> void:
 	var baked := func(skill: ActionData) -> ActionData:
 		if skill == null:
 			return null
-		return bake(skill, upgrades.get(skill.data_path(), []), kit_fx(skill, kit, upgrades))
+		return bake(skill, upgrades.get(skill.data_path(), []))
 	var specials: Array[ActionData] = []
 	for skill in s.specials:
 		specials.append(baked.call(skill))
@@ -328,10 +272,6 @@ static func diff_lines(skill: ActionData, picks: Array, id: String) -> Array[Str
 			out.append("%s %s (new)" % [key, _show(key, after[key])])
 		elif before[key] != after[key]:
 			out.append("%s %s -> %s" % [key, _show(key, before[key]), _show(key, after[key])])
-	var tags_before := tags_of(skill, picks)
-	for tag in tags_of(skill, picks + [id]):
-		if tag not in tags_before:
-			out.append("New tag: %s" % tag)
 	return out
 
 
@@ -340,17 +280,3 @@ static func _show(key: String, value: int) -> String:
 	if key.ends_with(" lasts"):
 		return "%.1fs" % (value / 60.0)
 	return str(value)
-
-
-## The Resonance lines for a kit, like "Fire x2: +5% damage, Burning +25%".
-static func resonance_text(tag: String, count: int) -> String:
-	var fx := resonance_fx(tag, count)
-	var parts := PackedStringArray()
-	for key in fx:
-		var v := int(fx[key])
-		parts.append({
-			"damage": "%+d%% damage", "heal": "%+d%% healing", "buff": "%+d%% buff time",
-			"status": "%+d%% status time", "hitstun": "%+d hitstun frames", "startup": "%+d startup frames",
-			"recovery": "%+d recovery frames", "cost": "%+d%% cost", "area": "%+d%% area and shot size",
-			"move": "%+d%% distance moved"}.get(key, key + " %+d") % v)
-	return "%s x%d: %s" % [tag, count, ", ".join(parts)]
