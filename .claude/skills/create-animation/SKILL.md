@@ -110,3 +110,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_s
 ## Guards and bows (built 2026-10-27)
 - A parry, block and blockstun hold the weapon in its **guard hold** (`SpriteRig.guard_holds`, `guard_hold_of`; blade, cross, dagger, wand, bow), same keys as a rest hold. Add a family to `guard_hold_of` when the default one-handed (`blade`) or two-handed (`cross`) guard reads wrong.
 - A bow's weapon.png has **no string** (`STRINGLESS` in `tools/lowpoly/weapons.py`, regenerate bows with it); the painter draws the string and the arrow. A bow motion needs `"draw": true`, its windup pose being the full draw of the drawing hand. A new bow needs its family in `off_hand_held`, and a string color in `bow_string_of` when it is not cream.
+
+## Hitbox match (built 2026-10-28)
+- A melee strike is drawn where its hitbox is: the **first active frame is the first strike pose** (a longer strike path sweeps through the rest by the last active frame), and `CharacterPainter._strike_lunge` steps the fighter in (render only, `SpriteRig.strike_lunge_*`) when the weapon art is shorter than the reach the rules fix (light 90 / medium 135 / heavy 180).
+- `godot --headless --path . --script res://tools/animation_audit.gd` prints every attack that is drawn short of (SHORT), beyond (LONG) or late to (LATE) its hitbox; `tests/test_animation_hitbox.gd` fails on any. Run both after changing a motion, a weapon model or a reach. `art_shots.gd moves ... hitboxes=1 ticks=12,13,14,...` draws the sim's hitbox over a strip, one column per action tick.

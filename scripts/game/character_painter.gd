@@ -320,9 +320,54 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 			if held and held.is_shield and (f.status == FighterState.Status.BLOCKSTUN
 					or _swing_side(f, f.action) * _lead == arm.side):
 				arm.depth = maxf(arm.depth, 0.0)
+	var lunge := _strike_lunge(f, facing, arms, gripping, y_scale)
+	if lunge != Vector2.ZERO:
+		feet += lunge
+		for arm in arms:
+			arm.shoulder += lunge
 	_update_chains(f, arms, feet, tick)
 	return {"facing": facing, "feet": feet, "squash": squash, "body_shift": body_shift,
 		"head_shift": head_shift, "arms": arms, "order": order}
+
+
+## How far (screen offset) the fighter steps into a melee strike so the drawn weapon head reaches
+## the sim's hitbox (the hitbox is fixed by the reach rule, the weapon art is only so long). The
+## step is sized from the strike pose, so it is the same through the move: nothing in SF, all of it
+## in AF and eased out in RF. Render only.
+func _strike_lunge(f: FighterState, facing: int, arms: Array, gripped: bool, y_scale: float) -> Vector2:
+	if f.status != FighterState.Status.ACTION or f.phase() == FighterState.Phase.STARTUP:
+		return Vector2.ZERO
+	var a := f.action
+	var main := f.main_hand()
+	if a.kind != ActionData.Kind.ATTACK or not a.has_melee_hitbox() or a.area_radius > 0 or main == null \
+			or rig.dangling.has(main.family_id()) or rig.books.has(main.family_id()) \
+			or main.family_id() in rig.off_hand_held:
+		return Vector2.ZERO
+	var motion := _motion_of(f)
+	if motion.get("unarmed", false) or motion.get("releases", false):
+		return Vector2.ZERO
+	var wrist: float = motion.get("wrist", 1.0)
+	var strike: Vector3 = (motion.get("strike", [EXTENDED]) as Array)[0]
+	var forward := Vector2(Facing.VECTORS[facing]) / Facing.SCALE
+	var arm: Dictionary = {}
+	for candidate in arms:
+		if _held_in(f, candidate.side) == main:
+			arm = candidate
+	var geometry := _arm_geometry(facing, arm.get("side", RIGHT), strike, Vector2.ZERO, Vector2.ONE, y_scale, wrist)
+	var hand: Vector3 = geometry.shoulder_3d + geometry.reach_3d * (rig.two_hand_main_reach if gripped else 1.0) * 0.85
+	var aim: Vector3 = geometry.weapon_3d
+	if gripped:
+		aim = (aim + geometry.forward_3d * rig.two_hand_level * wrist).normalized()
+	var art: Texture2D = _texture(_facing_art(main))
+	var behind := float(rig.grip_behind.get(main.family_id(), 0.0))
+	var length := (art.get_height() * (1.0 - behind) if art else 0.0) * rig.art_scale
+	var head: Vector3 = hand + aim * length
+	var reach_px := float(f.stats.radius() + f.stats.scaled(a.reach)) * rig.strike_lunge_target_percent / 100.0
+	var step := clampf(reach_px - head.dot(geometry.forward_3d), 0.0, rig.strike_lunge_max)
+	if f.phase() == FighterState.Phase.RECOVERY:
+		var t := _phase_progress(f)
+		step *= 1.0 - t * t * (3.0 - 2.0 * t)
+	return _project(Vector3(forward.x, forward.y, 0.0) * step, y_scale)
 
 
 ## Dangling weapons (flails, whips): a chain of points from the end of the
@@ -1439,14 +1484,18 @@ func _pose(f: FighterState, side: int) -> Vector3:
 			_:
 				return _blend(off, guard, back)
 	# The swing: guard to the wind-up in SF, through the strike's poses in
-	# AF (mostly done on its first frame, so hits read crisp), back in RF.
+	# AF (the first strike pose on its first frame, so hits read crisp), back in RF.
 	var path: Array = [motion.get("windup", WIND_BACK)]
 	path.append_array(motion.get("strike", [EXTENDED]))
 	match p:
 		FighterState.Phase.STARTUP:
 			return _blend(guard, path[0], wind)
 		FighterState.Phase.ACTIVE:
-			return _along(path, minf(1.0, 0.6 + t))
+			# The first active frame is the first strike pose (the weapon is where the hitbox is
+			# the moment it can hit); a longer path then sweeps through the rest by the last one.
+			var first := 1.0 / (path.size() - 1)
+			var swept := float(f.action_tick - a.startup) / maxi(1, a.active - 1)
+			return _along(path, first + swept * (1.0 - first))
 		_:
 			return _blend((path[-1] as Vector3), guard, back)
 
