@@ -17,10 +17,18 @@ signal message(id: int, text: String)
 ## Seconds between the pings that keep an idle connection open behind the
 ## proxy (the browser answers them by itself).
 const PING_SECONDS := 20.0
+## Bytes a client may have waiting to be sent before `send_lossy` drops the
+## message (a slow tab would otherwise fall further and further behind, its
+## lag growing the longer a session runs) and the size of each side's buffer.
+const LOSSY_LIMIT := 16 * 1024
+const BUFFER_BYTES := 512 * 1024
+const MAX_QUEUED := 4096
 
 var _tcp := TCPServer.new()
 var _clients := {}
 var _next_id := 1
+## Messages `send_lossy` dropped.
+var dropped := 0
 
 
 ## Starts listening; returns OK or the engine's error.
@@ -41,6 +49,24 @@ func send(id: int, text: String) -> void:
 		_clients[id].peer.send_text(text)
 
 
+## Like `send`, but drops the message when the client is already behind: for
+## messages that are sent again every tick anyway (the games' inputs), where a
+## fresh one is worth more than a queue of old ones.
+func send_lossy(id: int, text: String) -> void:
+	if _clients.has(id) and _clients[id].peer.get_current_outbound_buffered_amount() > LOSSY_LIMIT:
+		dropped += 1
+		return
+	send(id, text)
+
+
+## Pushes the messages sent this tick out to the sockets now, not at the next
+## `poll`.
+func flush() -> void:
+	for c in _clients.values():
+		if c.open:
+			c.peer.poll()
+
+
 ## The address client `id` connected from ("" when unknown); behind a proxy it
 ## is the proxy's.
 func address_of(id: int) -> String:
@@ -55,7 +81,14 @@ func kick(id: int) -> void:
 func poll() -> void:
 	while _tcp.is_connection_available():
 		var peer := WebSocketPeer.new()
-		peer.accept_stream(_tcp.take_connection())
+		var stream := _tcp.take_connection()
+		# Small messages go out at once: Nagle's delay would hold them back
+		# for a slower client's acknowledgement.
+		stream.set_no_delay(true)
+		peer.outbound_buffer_size = BUFFER_BYTES
+		peer.inbound_buffer_size = BUFFER_BYTES
+		peer.max_queued_packets = MAX_QUEUED
+		peer.accept_stream(stream)
 		peer.heartbeat_interval = PING_SECONDS
 		_clients[_next_id] = {"peer": peer, "open": false}
 		_next_id += 1
