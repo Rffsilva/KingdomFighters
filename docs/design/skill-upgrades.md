@@ -8,7 +8,7 @@ A review of the offer system found that characters of one archetype differ in *w
 
 ## The rules, in plain words
 
-1. **You start with a kit.** When you make a character you pick **2 Specials, 1 Super and 1 Ultimate** from your archetype's *starter shelf* (4 Specials, 3 Supers and 3 Ultimates to choose from). Starter Skills need no stat points. Every character still knows the Neutral body Skills too, as before.
+1. **You start with a kit.** When you make a character you pick **2 Specials, 1 Super and 1 Ultimate** from your archetype's *starter shelf* (4 Specials, 3 Supers and 3 Ultimates to choose from). Starter Skills need no stat points. The Neutral body Skills are no longer granted at the start (2026-10-28, Ricardo): they come only from the level-up offers, where each weighs 1.
 2. **Every Skill pick is a choice: learn or upgrade.** The level-up pages keep their rhythm (a Special pick every 3 levels, a Super pick every 5, an Ultimate pick every 10: 19 picks by level 30). At each pick you choose **one** of:
    - **Learn** a new Skill of that kind (3 offered, the raffle and rerolls work as before), or
    - **Upgrade** a Skill of that kind you already know (a Special pick upgrades a Special).
