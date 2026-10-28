@@ -285,6 +285,9 @@ func _followed() -> int:
 
 func _on_link_ended(reason: String) -> void:
 	OnlineMode.notice = reason
+	if outcome == "cleared" and runner != null and not runner.chest_opened[me]:
+		OnlineMode.notice += " Your chest is safe: it waits for you at the Gatekeeper."
+
 	get_tree().paused = false
 	open_scene.call(ONLINE)
 

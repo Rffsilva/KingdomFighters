@@ -390,7 +390,11 @@ func _room_close_live(room: Room, id: int) -> void:
 	var peer := room.link.peer_of(id)
 	var account := int(_account_of.get(int(peer), 0)) if peer != "" else 0
 	var members: Array = entry.get("members", [])
-	if not members.is_empty() and not members.any(func(m): return int(m.account) == account):
+	# A won dungeon waiting for its adventurers' chests is not closed by idling,
+	# so once it has been idle for the usual time any member of the Kingdom may close it.
+	var abandoned: bool = DungeonSaves.holds_chests(entry) and state.rules.slot_idle_minutes > 0 \
+			and room.saves.now() - int(entry.saved_at) > state.rules.slot_idle_minutes * 60
+	if not abandoned and not members.is_empty() and not members.any(func(m): return int(m.account) == account):
 		room.link.notice(id, "Only the adventurers of that dungeon can close it.")
 		return
 	var paid := DungeonReferee.close_live(state, room.saves, entry)

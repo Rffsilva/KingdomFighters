@@ -12,7 +12,8 @@ extends RefCounted
 ## opened}, whether their end chest is paid)). A Kingdom has ONE live dungeon
 ## (2026-10-25, Ricardo): the save is dropped when the dungeon is lost, when
 ## every member has opened their chest, or when someone closes it at the
-## Gatekeeper (`DungeonReferee.close_live`). It never expires on its own.
+## Gatekeeper (`DungeonReferee.close_live`). It never expires on its own, and a
+## won one with an unopened chest is not closed by idling either.
 
 ## Seconds a save is kept, 0 for ever (the live dungeon waits for its chests).
 const KEEP_SECONDS := 0
@@ -42,6 +43,10 @@ func _init(save_store: SaveStore, kingdom: String, clock := 0) -> void:
 	for save in doc.get("saves", []):
 		if save is Dictionary and save.has("id") and save.has("text"):
 			saves.append(_clean(save))
+	# The time the server was down is nobody's idle time: a restart must not
+	# close the dungeons it interrupted.
+	for save in saves:
+		save.saved_at = now()
 	_expire()
 
 
@@ -130,13 +135,25 @@ func slot(kind: String) -> Dictionary:
 	return {}
 
 
+## Whether the save is a won dungeon with a chest nobody has opened: it is never
+## closed by idling, the chest waits for its owner (2026-10-28).
+static func holds_chests(save: Dictionary) -> bool:
+	if not save.get("cleared", false):
+		return false
+	for m in save.get("members", []):
+		if not m.opened and int(m.account) > 0:
+			return true
+	return false
+
+
 ## The saves nobody has touched for `seconds` (the referee rewrites a save as
-## long as a party is in it, so its `saved_at` is when the last player left).
+## long as a party is in it, so its `saved_at` is when the last player left),
+## apart from the ones that hold an unopened chest.
 ## The caller closes them, and not while a party is down there.
 func idle(seconds: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for save in saves:
-		if now() - int(save.saved_at) > seconds:
+		if now() - int(save.saved_at) > seconds and not holds_chests(save):
 			out.append(save)
 	return out
 
@@ -150,7 +167,7 @@ func listing(live: Array = [], idle_limit := 0) -> Array[Dictionary]:
 		if save.id in live:
 			continue
 		out.append({"id": save.id, "kind": save.kind, "idle": maxi(now() - int(save.saved_at), 0),
-			"closes_in": maxi(idle_limit - (now() - int(save.saved_at)), 0) if idle_limit > 0 else -1, "theme": save.setup.theme, "level": save.setup.level,
+			"closes_in": maxi(idle_limit - (now() - int(save.saved_at)), 0) if idle_limit > 0 and not holds_chests(save) else -1, "theme": save.setup.theme, "level": save.setup.level,
 			"monster_level": save.setup.monster_level, "mode": save.setup.mode, "names": save.names,
 			"cleared": save.cleared})
 	return out

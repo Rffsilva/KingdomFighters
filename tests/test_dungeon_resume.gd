@@ -123,6 +123,7 @@ func _client_run(referee: DungeonReferee, members: Array[Dictionary]) -> Dungeon
 func _initialize() -> void:
 	_saves_list()
 	_idle_close()
+	_chests_wait()
 	DungeonReferee.trusting = false
 	_copying()
 	DungeonReferee.trusting = true
@@ -236,7 +237,7 @@ func _trusting() -> void:
 	_check(_ask({"op": "vault_get", "token": ann.token}).chest.pieces.size() > ann_chest, "Ann's chest was opened as she left")
 	_check(_ask({"op": "vault_get", "token": w.bob.token}).chest.pieces.size() == bob_chest, "Bob's chest waits")
 	_check(room.link.saved_runs.size() == 1 and room.link.saved_runs[room.saves.saves[0].id].cleared, "the Gatekeeper shows it as won")
-	_check(room.link.saved_runs[room.saves.saves[0].id].closes_in > 0, "and when it closes")
+	_check(room.link.saved_runs[room.saves.saves[0].id].closes_in == -1, "and that it waits for the chest instead of closing")
 	# Only one dungeon at a time.
 	room.link.remotes[room.link.player_of("1")].pos = hall * CombatSim.UNITS_PER_PX
 	room.transport.deliver("1", "ctl", "S|0|1|1|0|0")
@@ -425,5 +426,32 @@ func _copying() -> void:
 		gateway.tick()
 	_check(room.referees.is_empty() and room.saves.saves.is_empty(), "a dungeon won is dropped from the kept ones")
 	_check(room.link.saved_runs.is_empty(), "and no longer offered")
+	gateway.close()
+	_clean()
+
+
+## A won dungeon with a chest nobody opened is never closed by idling, a
+## restart does not count as idle time, and any member may close it once it has
+## waited the usual time; a chest whose character moved slots still pays.
+func _chests_wait() -> void:
+	_clean()
+	var w := _world()
+	var gateway: Sniff = w.gateway
+	var room: Gateway.Room = w.room
+	var rules: ServerRules = _state.rules
+	var won := _entry(room.saves.new_id())
+	won.cleared = true
+	won.members = [{"account": int(w.ann.account.id), "slot": 0, "seat": 0, "name": "x", "opened": false},
+		{"account": int(w.bob.account.id), "slot": 0, "seat": 1, "name": "y", "opened": true}]
+	room.saves.put(won)
+	room.saves.now_override = room.saves.now() + rules.slot_idle_minutes * 60 * 10
+	gateway._close_idle_slots(room)
+	_check(room.saves.saves.size() == 1, "a won dungeon with an unopened chest is not closed by idling")
+	_check(room.saves.listing([], 3600)[0].closes_in == -1, "...and the list says it does not close")
+	# Any member of the Kingdom may close it once it is abandoned; the chest is paid.
+	var chest_before: int = _ask({"op": "vault_get", "token": w.ann.token}).chest.pieces.size()
+	room.transport.deliver("2", "ctl", "X")
+	_check(room.saves.saves.is_empty(), "an abandoned won dungeon can be closed by another member")
+	_check(_ask({"op": "vault_get", "token": w.ann.token}).chest.pieces.size() > chest_before, "...and the waiting chest was paid")
 	gateway.close()
 	_clean()
