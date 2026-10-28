@@ -214,6 +214,8 @@ var marks: Array[int] = [-1, -1]
 var duelists: Array[int] = []
 ## The gate hall (pixels): the host takes whoever stands in it down.
 var hall := Rect2i()
+## The Arena's yard (pixels): the host takes whoever stands in it into the pit.
+var arena_yard := Rect2i()
 ## The players who are down a dungeon now, by player id.
 var delving := {}
 ## Host: the room's positions come from a sim (ServerCourtyard), which sets
@@ -356,6 +358,12 @@ func request_descent(theme: int, level: int, monster_level: int, mode: int, dail
 		_start_descent(0, setup)
 	elif my_id >= 0:
 		transport.send("", "ctl", "S|%d|%d|%d|%d|%d" % [theme, level, monster_level, mode, 1 if daily else 0])
+
+
+## This player asks the Arena Master to take the party in the Arena's yard into
+## the pit: the race (an index of ArenaConfig.races) and the monsters' level.
+func request_arena(race_index: int, monster_level: int, mode: int) -> void:
+	request_descent(ArenaGame.ARENA_KIND, race_index, monster_level, mode, false)
 
 
 ## This player asks to join run `run` (one of `runs`) in progress.
@@ -881,7 +889,8 @@ func _hello(peer: String, code: String) -> void:
 	if not delving.is_empty():
 		transport.send(peer, "ctl", "N|" + ",".join(PackedStringArray(delving.keys().map(str))))
 	for run in _runs:
-		transport.send(peer, "ctl", _run_text(run))
+		if not is_arena_setup(_runs[run].setup):
+			transport.send(peer, "ctl", _run_text(run))
 	if not _saved_list.is_empty():
 		transport.send(peer, "ctl", _saved_text())
 	_to_all("J|%d|%d|%d|0|%s" % [id, spawn.x, spawn.y, code], id)
@@ -1003,14 +1012,24 @@ func _ids_of(text: String) -> Array[int]:
 	return out
 
 
-## Host: where player `id` stands (pixels), or none known.
-func _stands_in_hall(id: int) -> bool:
+## Host: whether player `id` stands in `area` (pixels).
+func _stands_in(id: int, area: Rect2i) -> bool:
 	var at := _my_pos
 	if id != 0:
 		if not remotes.has(id):
 			return false
 		at = remotes[id].pos
-	return hall.has_point(at / CombatSim.UNITS_PER_PX)
+	return area.has_point(at / CombatSim.UNITS_PER_PX)
+
+
+func _stands_in_hall(id: int) -> bool:
+	return _stands_in(id, hall)
+
+
+## Whether a run's setup is an Arena party (its `theme` is ArenaGame.ARENA_KIND, its
+## `level` the race's index) and not a dungeon.
+static func is_arena_setup(setup: Dictionary) -> bool:
+	return int(setup.get("theme", 0)) == ArenaGame.ARENA_KIND
 
 
 ## Host: `requester` asks to go down. The party is everyone in the hall who
@@ -1026,12 +1045,13 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 		others.sort()
 		for id in others:
 			everyone.append(id)
+		var arena := is_arena_setup(setup)
 		for id in everyone:
-			if not delving.has(id) and _stands_in_hall(id):
+			if not delving.has(id) and _stands_in(id, arena_yard if arena else hall):
 				ids.append(id)
 		if ids.size() > DungeonRun.MAX_PARTY:
-			refusal = "A dungeon takes %d adventurers at most: %d are standing in the hall." % [
-				DungeonRun.MAX_PARTY, ids.size()]
+			refusal = "%s takes %d adventurers at most: %d are standing in the %s." % [
+				"The Arena" if arena else "A dungeon", DungeonRun.MAX_PARTY, ids.size(), "yard" if arena else "hall"]
 	if refusal != "":
 		if requester == 0:
 			descent_refused.emit(refusal)
@@ -1040,7 +1060,7 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 			if peer != "":
 				transport.send(peer, "ctl", "F|" + refusal)
 		return
-	setup.seed = DungeonRun.todays_seed() if setup.daily else DungeonRun.random_seed()
+	setup.seed = DungeonRun.todays_seed() if setup.daily and not is_arena_setup(setup) else DungeonRun.random_seed()
 	var run := _next_run
 	_next_run += 1
 	var seats: Array[int] = [-1, -1, -1, -1]
@@ -1072,11 +1092,20 @@ func _name_of(id: int) -> String:
 
 ## Why the descent can't start, or "".
 func _refusal(requester: int, setup: Dictionary) -> String:
+	if is_arena_setup(setup):
+		if delving.has(requester):
+			return "You are in a run already."
+		if not _stands_in(requester, arena_yard):
+			return "Stand in the Arena's yard to go in."
+		if setup.level < 0 or setup.level >= ArenaGame.ARENA_CONFIG.races.size() or setup.monster_level < 1 \
+				or setup.monster_level > DungeonRun.max_level() or not setup.mode in DungeonRun.OPEN_MODES:
+			return "The Arena Master doesn't know that fight."
+		return ""
 	if delving.has(requester):
 		return "You are down a dungeon already."
 	if not _stands_in_hall(requester):
 		return "Stand in the gate hall to go down."
-	if dedicated and (not _runs.is_empty() or not _saved_text_entries().is_empty()):
+	if dedicated and (_runs.values().any(func(r): return not is_arena_setup(r.setup)) or not _saved_text_entries().is_empty()):
 		return "A dungeon is live already. Enter it, or close it at the Gatekeeper, to start another."
 	if setup.theme < 0 or setup.theme >= DungeonRun.THEMES.size() or setup.level < 1 or setup.level > 4:
 		return "The Gatekeeper doesn't know that dungeon."
@@ -1158,6 +1187,8 @@ func _join_run(id: int, run: int) -> void:
 	var info: Dictionary = _runs.get(run, {})
 	if info.is_empty():
 		refusal = "That party is not down there any more."
+	elif is_arena_setup(info.setup):
+		refusal = "An Arena party can't be joined once it has started."
 	elif delving.has(id):
 		refusal = "You are down a dungeon already."
 	elif not _stands_in_hall(id):
@@ -1333,6 +1364,9 @@ func _pass_state(to: int, index: int, count: int, text: String) -> void:
 
 ## Host: tells everybody about run `run` as it stands now.
 func _announce_run(run: int) -> void:
+	# An Arena party can't be joined, so nobody lists it.
+	if is_arena_setup(_runs[run].setup):
+		return
 	_to_all(_run_text(run))
 	_note_run(_run_text(run))
 
