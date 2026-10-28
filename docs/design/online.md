@@ -72,6 +72,8 @@ Messages added: `I`, `A`, `c`, `t`, `Z` and a longer `G`. The game server has to
 
 **The server pays (built 2026-10-25).** On the hosted server the dedicated host also runs a referee (`DungeonReferee`, see [server.md](server.md#dungeon-runs-on-the-server-the-referee-phase-4-built-2026-10-25)): it follows the party's game from the relayed `Q` inputs, built from the vault characters, and grants kill XP, gold and the end chest into the account's vault. Messages `R|SLOT|n` and `R|CHEST` go up, `R|...` comes back to one player. Clients show the XP but do not bank it.
 
+**Your own color (built 2026-10-28).** Each seat has a color (blue, green, violet, ice). In a party you see yours: a "You are Blue" line, a ring under your feet, your minimap dot and chest in your color (the chest framed), a bobbing arrow over your own chest, and the chest-stage prompt names the color. View only.
+
 ## How it is built
 Not rollback (the courtyard itself; duels and descents are): nobody simulates anyone else's character for real, and a player's own character is never rewound, so walking feels the same as alone.
 - **Transport**: `HubTransport` (host plus any number of guests, two channels like `NetTransport`) over PeerJS, `PeerJsHubTransport`. The host's peer id is `kfw-<code>` (so an Online Versus code never opens a world room). A star: every guest only connects to the host, who passes on what the others need. Same signaling and TURN tradeoffs as Online Versus, same `?kf_peer_*` URL options. The page says goodbye on `pagehide`, so a closed tab leaves at once.

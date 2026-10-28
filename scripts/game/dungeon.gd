@@ -190,6 +190,7 @@ func build() -> void:
 	painter = DungeonPainter.new(map, STYLE, view, sim, run.theme.id, run.online != null)
 	painter.runner = runner
 	painter.party = run.online != null
+	painter.own_seat = me if run.online else -1
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
 	view.center_on(sim.fighters[me].pos)
@@ -564,7 +565,7 @@ func _draw_overlay() -> void:
 	if run.online and not run.online.ready:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
-	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE, _mates())
+	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE, _mates(), me if run.online else -1)
 	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],
@@ -586,7 +587,9 @@ func _draw_overlay() -> void:
 			if character.levels_to_pick() > 0:
 				prompt = "Press %s to go back up, then visit the Trainer" % bindings.use_names()
 			if outcome == "cleared" and not runner.chest_opened[me]:
-				prompt = "Press %s by your chest to break it open" % bindings.use_names() if runner.at_chest(me) else "Your chest is by the far wall"
+				var own := "" if not run.online else " (the %s one)" % DungeonMinimap.mate_color_name(me).to_lower()
+				prompt = "Press %s by your chest to break it open" % bindings.use_names() if runner.at_chest(me) \
+					else "Your chest%s is by the far wall" % own
 			_bubble(Vector2(640, 470), prompt, STYLE.bone)
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
