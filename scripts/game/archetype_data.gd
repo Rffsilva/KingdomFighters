@@ -31,10 +31,32 @@ func shelf(kind: int) -> Array[ActionData]:
 	return [starter_specials, starter_supers, starter_ultimates][kind]
 
 
-## Every starting item: weapons, then armor, without empties or repeats.
-func starting_gear() -> Array[Resource]:
+## Every starting item: weapons (the archetype's, or `picked` ones), then
+## armor, without empties or repeats.
+func starting_gear(picked: Array[WeaponData] = []) -> Array[Resource]:
 	var out: Array[Resource] = []
-	for item in weapons + armor:
+	for item in (picked if picked.size() == 2 else weapons) + armor:
 		if item and item not in out:
 			out.append(item)
+	return out
+
+
+## Whether a new character of this archetype meets `w`'s requirement with its
+## starting stat points.
+func can_start_with(w: WeaponData) -> bool:
+	for key in w.required_stats():
+		if starting_stats[CharacterSheet.STAT_KEYS.find(key)] < w.requirement:
+			return false
+	return true
+
+
+## The weapons a new character can start with in one hand (2026-10-28): the
+## tier 1 weapons (`pool`, e.g. the training catalog's) whose requirement the
+## starting stats meet. Hybrids get their pure parents' off hands too, since an
+## off hand needs half of a main hand's requirement.
+func starting_weapons(pool: Array[WeaponData], off_hand: bool) -> Array[WeaponData]:
+	var out: Array[WeaponData] = []
+	for w in pool:
+		if w.tier == 1 and w.soldier_unit == &"" and w.is_off_hand() == off_hand and can_start_with(w):
+			out.append(w)
 	return out
