@@ -93,6 +93,9 @@ var _leveled := {}
 var _silhouettes := {}
 var _used_rects := {}
 ## True while only the glows are drawn (behind the figure), and their alpha.
+## Pixels the fighter being drawn can step forward before a wall or the arena's edge (set by the
+## view before each draw): a strike's step-in never draws the body out past the barrier.
+var lunge_room := 1000.0
 var _glow_pass := false
 var _glow_alpha := 1.0
 const LEVELS: JewelTable = preload("res://data/loot/jewel_table.tres")
@@ -339,7 +342,7 @@ func _strike_lunge(f: FighterState, facing: int, arms: Array, gripped: bool, y_s
 		return Vector2.ZERO
 	var a := f.action
 	var main := f.main_hand()
-	if a.kind != ActionData.Kind.ATTACK or not a.has_melee_hitbox() or a.area_radius > 0:
+	if a.kind != ActionData.Kind.ATTACK or not a.has_melee_hitbox() or a.area_radius > 0 or a.projectile != null:
 		return Vector2.ZERO
 	var motion := _motion_of(f)
 	if motion.get("releases", false) or rig.attack_motions.get(a.id, "") == "dash":
@@ -378,7 +381,7 @@ func _strike_lunge(f: FighterState, facing: int, arms: Array, gripped: bool, y_s
 		var behind := float(rig.grip_behind.get(main.family_id(), 0.0))
 		var length := (art.get_height() * (1.0 - behind) if art else 0.0) * rig.art_scale
 		drawn = (hand + aim * length).dot(geometry.forward_3d)
-	var step := clampf(reach_px - drawn, 0.0, rig.strike_lunge_max)
+	var step := clampf(reach_px - drawn, 0.0, minf(rig.strike_lunge_max, lunge_room))
 	if f.phase() == FighterState.Phase.RECOVERY:
 		var t := _phase_progress(f)
 		step *= 1.0 - t * t * (3.0 - 2.0 * t)
