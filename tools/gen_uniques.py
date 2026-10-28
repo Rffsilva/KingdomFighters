@@ -7,11 +7,11 @@ move (the same projectile, the same family feel) with the changes in UNIQUES,
 into data/weapons/<family>/unique.tres, and hooked into the family's weapon
 files (`WeaponData.unique`) and the animation rig. Every number is Proposed.
 
-    python3 tools/gen_uniques.py
+    python3 tools/gen_uniques.py [family ...]
 
 Rerun it after changing a heavy move or the table below. Since 2026-10-28 the
 Combo hits are melee (tools/gen_combo_reach.py) and the old ranged heavies live
-only in the Unique files: do not rerun this for the projectile families. `x(n)` scales the
+only in the Unique files: name the families to rewrite (e.g. gloamfrost_spellblade), do not rerun all for the projectile families. `x(n)` scales the
 heavy's value by n percent.
 """
 import re
@@ -61,8 +61,9 @@ UNIQUES = {
                             stamina_cost=add(-2))),
     "rimeblood_kris": ("Rime Stab", "a quick stab that chills",
                        dict(startup=add(-8), damage_percent=x(95), recovery=add(-6), blockstun=11, hit_status="slowed")),
-    "gloamfrost_spellblade": ("Frostbound Slash", "a wide slash that freezes the legs",
-                              dict(cone_percent=140, damage_percent=x(110), hit_status="slowed")),
+    "gloamfrost_spellblade": ("Storm Beam", "the raised blade looses a short, thick beam of lightning",
+                              dict(damage_percent=x(110), reach=72, half_width=22,
+                                   projectile="storm_beam_projectile")),
     "windreaper": ("Reaping Gale", "one advancing 360 degree swipe that hits all around",
                    dict(active=10, rehit_interval=0, area_radius=100, damage_percent=150, hitstun=36, move_distance=80, startup=add(2))),
     "kestrel_knives": ("Quick Hurl", "a fast throw to keep the distance",
@@ -79,6 +80,21 @@ UNIQUES = {
                       dict(active=14, rehit_interval=7, area_radius=76, damage_percent=x(45), hitstun=add(-6))),
     "codex_of_ages": ("Tome Slam", "the codex brought down wide and hard",
                       dict(startup=add(-2), cone_percent=200, damage_percent=x(125), reach=add(10), hitstun=26)),
+}
+
+
+# The projectile a Unique fires (override `projectile`), written next to the
+# family's weapon files as <name>.tres: ProjectileData fields. A beam is short
+# (speed x lifetime is about 130 px, plus the spawn distance) and much thicker
+# than a normal projectile (radius 32, a bolt's is 10 to 14).
+PROJECTILES = {
+    "storm_beam_projectile": dict(speed=560, lifetime=14, radius=32, spawn_distance=44),
+}
+
+# family: (element, projectile shape) the Unique is drawn with, when it is not
+# its heavy's (art/style/effects.tres).
+LOOKS = {
+    "gloamfrost_spellblade": ("lightning", "bolt"),
 }
 
 
@@ -115,6 +131,16 @@ def unique_of(family):
     return str((ROOT / heavy_of(family)).parent.relative_to(ROOT) / (family + "_unique.tres"))
 
 
+def write_projectiles():
+    for name, fields in PROJECTILES.items():
+        family = next(f for f, u in UNIQUES.items() if u[2].get("projectile") == name)
+        path = ROOT / unique_of(family).rsplit("/", 1)[0] / (name + ".tres")
+        path.write_text('[gd_resource type="Resource" script_class="ProjectileData" format=3]\n\n'
+                        '[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]\n\n'
+                        '[resource]\nscript = ExtResource("1_script")\n'
+                        + "".join("%s = %s\n" % kv for kv in fields.items()))
+
+
 def write_unique(family):
     name, _what, over = UNIQUES[family]
     heavy = ROOT / heavy_of(family)
@@ -123,6 +149,13 @@ def write_unique(family):
     f["display_name"] = '"%s"' % name
     ext = {}
     for k, v in over.items():
+        if k == "projectile":
+            path = "res://%s/%s.tres" % (unique_of(family).rsplit("/", 1)[0], v)
+            for old in [l for l in head.split("\n") if 'id="2_projectile"' in l]:
+                head = head.replace(old + "\n", "")
+            head += '[ext_resource type="Resource" path="%s" id="2_projectile"]\n' % path
+            f[k] = 'ExtResource("2_projectile")'
+            continue
         if k == "hit_status":
             path = "res://data/statuses/%s.tres" % v
             if path not in head:
@@ -189,6 +222,11 @@ def hook_effects():
         if '&"%s":' % uid not in text:
             text = re.sub(r'&"%s": (&"[^"]+")' % re.escape(heavy_id),
                           lambda m: '%s, &"%s": %s' % (m.group(0), uid, m.group(1)), text)
+        if family in LOOKS:
+            element, shape = LOOKS[family]
+            text = re.sub(r'(&"%s": )&"[^"]+"(?=,| *\n|\})' % uid, lambda m: m.group(1) + '&"%s"' % element, text, count=1)
+            i = text.index("projectile_shapes = {")
+            text = text[:i] + re.sub(r'(&"%s": )&"[^"]+"' % uid, lambda m: m.group(1) + '&"%s"' % shape, text[i:], count=1)
         if family in AREAS and '&"%s": &"%s"' % (uid, AREAS[family]) not in text:
             text = text.replace("area_shapes = {\n", 'area_shapes = {\n&"%s": &"%s",\n' % (uid, AREAS[family]), 1)
     path.write_text(text)
@@ -213,7 +251,9 @@ def hook_rig():
 def main():
     heavies = [heavy_of(f) for f in UNIQUES]
     assert len(set(heavies)) == len(heavies), "two families share a heavy move"
-    for family in UNIQUES:
+    only = sys.argv[1:] or list(UNIQUES)
+    write_projectiles()
+    for family in only:
         write_unique(family)
         print(family, "hooked into", hook_weapons(family), "weapons")
     hook_rig()

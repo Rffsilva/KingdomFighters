@@ -14,7 +14,7 @@ const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 const FLYING_SOUNDS := {
 	&"arrow": &"shot_arrow", &"knife": &"shot_throw", &"twin_knife": &"shot_throw", &"shuriken": &"shot_spin",
 	&"chakram": &"shot_spin", &"axe": &"shot_axe", &"spear": &"shot_spear", &"chain": &"shot_chain",
-	&"vine": &"shot_chain", &"boulder": &"shot_boulder", &"beam": &"shot_beam", &"tornado": &"shot_tornado",
+	&"vine": &"shot_chain", &"boulder": &"shot_boulder", &"beam": &"shot_beam", &"bolt": &"shot_beam", &"tornado": &"shot_tornado",
 	&"crescent": &"shot_crescent", &"ki": &"shot_ki", &"palm": &"shot_ki", &"roar": &"shot_roar",
 	&"missile": &"shot_missile",
 }

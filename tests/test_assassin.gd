@@ -356,9 +356,9 @@ func test_rime_lunge_closes_in() -> void:
 
 
 func test_gloam_wave_flies_from_the_spellblade() -> void:
-	var sim := _weapon_sim(SPELLBLADE, null, 250)
+	var sim := _weapon_sim(SPELLBLADE, null, 170)
 	var events := _run(sim, 60, {0: [_input("heavy"), null]})
-	_check(_hits(events) == 1, "the blade wave hit 250 px away")
+	_check(_hits(events) == 1, "the Storm Beam hit 170 px away")
 
 
 # --- Specials ---

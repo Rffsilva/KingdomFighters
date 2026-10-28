@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/gloamfrost_spellblade/gloam_wave_projectile.tres" id="2_projectile"]
 
-[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="9_status"]
+[ext_resource type="Resource" path="res://data/weapons/gloamfrost_spellblade/storm_beam_projectile.tres" id="2_projectile"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"gloamfrost_spellblade_unique"
-display_name = "Frostbound Slash"
+display_name = "Storm Beam"
 kind = 0
 startup = 18
 active = 4
@@ -19,12 +18,11 @@ hitstun = 30
 blockstun = 14
 poise = 2
 hitstop = 12
-reach = 180
+reach = 72
 half_width = 22
 push_distance = 22
 push_frames = 8
 gatling_slot = 3
 scaling_type = 2
 projectile = ExtResource("2_projectile")
-cone_percent = 140
-hit_status = ExtResource("9_status")
+cone_percent = -1

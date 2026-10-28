@@ -1938,6 +1938,30 @@ func _draw_flying(shape: StringName, c: Vector2, along: Vector2, r: float, color
 				_arc(back, wide * pulse, a - 1.0, a + 1.0, 18, Color(STYLE.ink, 0.45 - k * 0.08), 7.0)
 				_arc(back, wide * pulse, a - 1.0, a + 1.0, 18, Color(colors[0], 0.85 - k * 0.17), 4.0)
 				_arc(back, wide * pulse, a - 0.6, a + 0.6, 12, Color(colors[1], 0.7 - k * 0.15), 1.5)
+		&"bolt":
+			# A short, thick beam of lightning: a glowing sheath around a
+			# jagged core that crackles anew every other tick, forks at its
+			# sides and ends in a bright head. Its width is the hit's.
+			var span := r * 3.4
+			var tail := c - along * span
+			_facet(c - along * span * 0.5, r * 1.5, Color(colors[0], 0.18))
+			var crackle := age / 2
+			var core := PackedVector2Array([tail])
+			for k in range(1, 7):
+				var jitter := sin(float(crackle) * 12.9898 + k * 78.233) * 43758.5453
+				jitter = (jitter - floorf(jitter)) * 2.0 - 1.0
+				core.append(tail.lerp(c, k / 6.0) + side * jitter * r * 0.55)
+			core.append(c + along * r * 0.6)
+			draw_polyline(core, Color(colors[0], 0.35), r * 1.5)
+			draw_polyline(core, STYLE.ink, r * 0.55)
+			draw_polyline(core, colors[0], r * 0.38)
+			draw_polyline(core, colors[1], r * 0.14)
+			for k in [2, 4]:
+				var fork := core[k] + (side * (1.0 if k == 2 else -1.0) * 0.8 + along * 0.4) * r * 1.2
+				draw_line(core[k], fork, STYLE.ink, 4.0)
+				draw_line(core[k], fork, colors[1], 2.0)
+			_facet(c + along * r * 0.3, r * 0.9, Color(colors[0], 0.5))
+			_facet(c + along * r * 0.3, r * 0.45, colors[1])
 		&"beam":
 			# A fast beam leaves a trail back toward its shooter.
 			draw_line(c - along * 70.0, c, Color(colors[0], 0.35), r * 1.6)
