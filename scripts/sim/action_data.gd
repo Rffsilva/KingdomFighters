@@ -201,12 +201,12 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var stop_in_range := false
 
 
-## A Skill copied with its upgrades and resonance baked into its numbers
+## A Skill copied with its upgrades baked into its numbers
 ## (docs/design/skill-upgrades.md): the data file it is a copy of and the
 ## upgrade nodes applied. Empty for the shared data resource itself.
 var baked_from := ""
 var baked_nodes: PackedStringArray = PackedStringArray()
-## The effects baked in (upgrades and Resonance added up), so the copy can be rebuilt.
+## The effects baked in (the upgrades added up), so the copy can be rebuilt.
 var baked_fx := {}
 
 

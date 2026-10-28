@@ -317,8 +317,7 @@ func _show_kit() -> void:
 	for skill in _kit_archetype.shelf(kind):
 		if skill in _kit_picks:
 			continue
-		var b := _skill_card(skill, "%s %s · %s" % [ActionData.skill_class_name(skill.required_class), kind_name,
-			", ".join(SkillTags.of(skill))], SkillReadout.text(skill, geared, CONFIG))
+		var b := _skill_card(skill, "%s %s" % [ActionData.skill_class_name(skill.required_class), kind_name], SkillReadout.text(skill, geared, CONFIG))
 		b.pressed.connect(_kit_pick.bind(skill))
 		_body.add_child(b)
 		if first == null:
