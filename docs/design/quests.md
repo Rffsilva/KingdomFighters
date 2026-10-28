@@ -1,0 +1,40 @@
+# Quests (built 2026-10-28, rewards Proposed)
+
+Ricardo (2026-10-28): "create a quest system that will walk you through every element of the Kingdom, from visiting the tutorial, to doing your first dungeon, to upgrading gear and putting gems on it. The quests should guide you through everything you need to do to reach level 30 and max out your gear."
+
+## What it is
+An **ordered chain of 62 main quests** in 11 chapters, plus **4 side quests** for friends. The chain follows the order a new character meets the Kingdom:
+
+| Chapter | Teaches |
+|---|---|
+| Welcome | Beginner tutorial, the Kingdom tour, the Armory, the training pen |
+| The first descent | Crypt floors 1 to 3 (the boss), the first loot in the Armory, level 2 and spending it at the Trainer |
+| Gems and the forge | Gemsmith (set a gem, combine, gem three pieces), Celestial Blacksmith (+1, +5, Merge) |
+| Skills and the Bank | Level 3, Skill upgrade and a full tree, the Intermediate and Advanced tutorials, the Kingdom Bank |
+| The Arena | Rounds 1, 3 and 6, level 5 |
+| The Graveyard, Warcamp, Troll Caverns, Ember Forge, Dragon's Roost | each dungeon's three floors, the level milestones (6, 10, 15, 20, 25, 30), gear tiers 2, 3 and 4 worn on every slot, +9 and +12 pieces, gems worn |
+| Maxed out | every worn piece at +9, every socket full, every worn piece at +12 |
+| Friends (side) | go online, clear a dungeon in a party, an Arena party, a Duel Pit round |
+
+The main chain is **playable offline and alone**. Side quests need friends or a second gamepad, finish on their own whenever their goal happens, and never block the chain.
+
+## Rules
+- **Strictly ordered**: quest N+1 finishes only after quest N. Progress already made counts the moment a quest comes up (a character at level 20 that opens the log for the first time walks through every quest it has already met, collecting their rewards).
+- **Progress is read, not only counted**: level, spent levels, dungeon floors cleared, Skill upgrades, the Armory and the Bank, the gear worn (tier, +level, gems, sockets) and the tutorial and Kingdom tour progress are read from the character, the account chest and the device. A few things have no state to read and are **event counters** the places note on the sheet (`CharacterSheet.note_quest`, the best value kept): visits (`visit_<spot id>`, noted by `Courtyard.use_spot`), the pen, `gem_combine`, `merge_done`, `arena_round` (best round cleared), `coop_clear`, `coop_arena`, `online_visit`, `duel_played`.
+- **Saved per character**: `CharacterSheet.quests_done` and `quest_flags` are part of `to_dict` (so the roster file and the server vault carry them, online and offline). `to_code` (a character sent to another player) leaves them out. An older save starts with none done.
+- **Rewards** (Proposed): gold and a few jewels into the account chest, paid once when a quest finishes. The whole chain pays about 25,700 gold, 34 Jewels of Power, 17 of Chance and 7 of Chaos, which is roughly what a few dungeon chests give. Gold is `QuestData.gold` in `data/quests.json`, so it is one number to change. No XP, so levels are only earned by fighting. Not a balance pass; flagged for Ricardo.
+- Quests are **data**: `data/quests.json`, written by `python3 tools/gen_quests.py`. A quest is a goal kind (`QuestBook.GOALS`), a key and a target.
+
+## Where it shows
+- **Tracker**: the top bar of the courtyard (Kingdom and Online) names the current quest ("Quest 12 / 62: Your first +1"), its progress and where to go. It looks again every 10 seconds, when a shop closes, when the character steps into the pen and when the courtyard opens.
+- **Quest log**: the Quests button in the Esc menu (`quest_log.gd`): quests by chapter, ticked when done, the current one marked, with what to do, where, progress and the reward for the focused one. Pad, keyboard and touch.
+- **Finished quest**: a message ("Quest complete: ... (150 gold, 2 Jewels of Power)") and the level-up jingle.
+- The Kingdom tour's closing card and the Glossary's "Your Kingdom" section mention the quests.
+
+## Code
+`scripts/game/quest_book.gd` (the chain, the goals, refresh and rewards), `quest_log.gd` (the screen), `courtyard.gd` (`check_quests`, the tracker; the Online courtyard inherits it), hooks in `dungeon.gd`, `arena.gd`, `arena_party.gd`, `duel_pit.gd`, `gem_smith.gd`, `celestial_blacksmith.gd` and `online_courtyard.gd`. Test: `tests/test_quests.gd`.
+
+## Not built
+- Quests in the dungeon and Arena HUD (only the courtyard shows the tracker).
+- A "claim reward" button or a reward pick: rewards are paid at once.
+- Per-archetype quests or a different chain per archetype.

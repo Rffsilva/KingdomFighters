@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Writes data/quests.json: the Kingdom quest chain (docs/design/quests.md).
+
+Main quests are an ordered chain playable offline; side quests need friends
+or a second gamepad and never block the chain. A goal is (kind, key, target):
+see scripts/game/quest_book.gd for what each kind measures. Rewards are modest
+(Proposed): gold and jewels [Power, Chance, Chaos] into the account chest.
+"""
+import json
+import os
+
+CHAPTERS = [
+    ("welcome", "Welcome"),
+    ("first_descent", "The first descent"),
+    ("forge", "Gems and the forge"),
+    ("skills", "Skills and the Bank"),
+    ("arena", "The Arena"),
+    ("graveyard", "The Graveyard (levels 6 to 10)"),
+    ("warcamp", "The Warcamp (levels 11 to 15)"),
+    ("trolls", "The Troll Caverns (levels 16 to 20)"),
+    ("ember", "The Ember Forge (levels 21 to 25)"),
+    ("roost", "The Dragon's Roost (levels 26 to 30)"),
+    ("legend", "Maxed out"),
+    ("friends", "Friends (side quests)"),
+]
+
+M = []  # main chain
+S = []  # side quests
+
+
+def q(into, chapter, id_, title, text, hint, goal, key, target, gold, jewels=(0, 0, 0)):
+    into.append({"id": id_, "chapter": chapter, "title": title, "text": text, "hint": hint,
+                 "goal": goal, "key": key, "target": target, "gold": gold, "jewels": list(jewels),
+                 "side": into is S})
+
+
+# --- Welcome ---
+q(M, "welcome", "tutorial_beginner", "Learn to fight",
+  "Finish the Beginner tutorial: moving, the Combo, the Unique, Stamina, the dodge and the parry.",
+  "Talk to the Helper, south of the keep (or Battle, then Tutorial, in the main menu).", "tutorial", "0", 1, 50)
+q(M, "welcome", "tour", "Walk the Kingdom",
+  "Take the Kingdom tour: the Helper walks you past every place in the castle.",
+  "Talk to the Helper and pick Kingdom.", "tour", "", 1, 50)
+q(M, "welcome", "visit_armory", "Open the Armory",
+  "The Armory holds your gear and picks your weapons and Skills. Have a look at what you carry.",
+  "The chest by the keep's west wall.", "flag", "visit_armory", 1, 50)
+q(M, "welcome", "visit_pen", "Try your kit in the pen",
+  "Step into the training pen and hit the dummy with your Combo, your Unique and your Skills.",
+  "The fenced pen in the courtyard.", "flag", "visit_pen", 1, 50)
+
+# --- The first descent ---
+q(M, "first_descent", "crypt_1", "Into the Crypt",
+  "Clear floor 1 of the Crypt, the goblins' dungeon.",
+  "Speak to the Gatekeeper in the gate hall (the Dungeon door).", "floors", "crypt", 1, 100, (2, 0, 0))
+q(M, "first_descent", "first_loot", "Your first loot",
+  "Break your chest at the end of a dungeon: its gear lands in the Armory.",
+  "Use the chest in the last room of the floor.", "armory", "", 1, 100)
+q(M, "first_descent", "level_2", "Level 2",
+  "Fights give XP. Reach level 2.", "Dungeon kills and chests, or the Arena.", "level", "", 2, 100)
+q(M, "first_descent", "spend_level_2", "Spend your level",
+  "A level waits for you at the Trainer: spend its 6 stat points.",
+  "The Trainer's rack in the courtyard.", "spent", "", 2, 100)
+q(M, "first_descent", "crypt_2", "The Crypt, floor 2",
+  "Clear floor 2 of the Crypt. It ends with an Elite.", "The Gatekeeper.", "floors", "crypt", 2, 150)
+q(M, "first_descent", "crypt_3", "The goblin boss",
+  "Clear floor 3 of the Crypt and beat its boss. Bosses are slow and hit hard: read their telegraphs.",
+  "The Gatekeeper.", "floors", "crypt", 3, 250, (3, 0, 0))
+
+# --- Gems and the forge ---
+q(M, "forge", "visit_gemsmith", "Meet the Gemsmith",
+  "The Gemsmith sets gems in your gear. Gear has no stats of its own: gems are what it does.",
+  "The counter east of the Armory.", "flag", "visit_gemsmith", 1, 50)
+q(M, "forge", "first_gem", "Set a gem",
+  "Set your first gem in a piece of gear. Medium and large gems can break when set.",
+  "The Gemsmith, Enchant tab.", "geared", "", 1, 150)
+q(M, "forge", "combine_gems", "Three become one",
+  "Combine three equal gems into the next size.", "The Gemsmith, Combine tab.", "flag", "gem_combine", 1, 150)
+q(M, "forge", "three_geared", "Three gemmed pieces",
+  "Have gems in three pieces of gear (worn, in the Armory or in the Bank).",
+  "Rarer gear has more sockets.", "geared", "", 3, 200)
+q(M, "forge", "visit_blacksmith", "Meet the Celestial Blacksmith",
+  "The Blacksmith spends jewels to raise a piece's upgrade level: each level Increases everything the piece gives by 5%.",
+  "The counter east of the Gemsmith's.", "flag", "visit_blacksmith", 1, 50)
+q(M, "forge", "plus_1", "Your first +1",
+  "Raise a piece of gear to +1 with a Jewel of Power. Levels to +5 never fail.",
+  "The Blacksmith, Upgrade tab.", "gear_level", "", 1, 150, (2, 0, 0))
+q(M, "forge", "plus_5", "A piece at +5",
+  "Raise one piece to +5.", "Jewels of Power come from chests.", "gear_level", "", 5, 250, (3, 0, 0))
+q(M, "forge", "merge", "Merge three into one",
+  "Merge 3 equal pieces into 1 of the next rarity. Gems come back, upgrade levels are lost.",
+  "The Blacksmith, Merge tab.", "flag", "merge_done", 1, 200)
+
+# --- Skills and the Bank ---
+q(M, "skills", "level_3", "Level 3",
+  "Every Skill pick at a level-up learns a Skill or upgrades one. Reach level 3.", "Dungeons and the Arena.",
+  "level", "", 3, 100)
+q(M, "skills", "first_upgrade", "Upgrade a Skill",
+  "Spend a Skill pick on an upgrade: each Skill has a tree of tier I, tier II and a Mutation.",
+  "The Trainer's level-up pages.", "upgrades", "", 1, 150)
+q(M, "skills", "full_tree", "A full tree",
+  "Take all three upgrades of one Skill: tier I, tier II and a Mutation.",
+  "Level 3 and up give picks; the Trainer resets a tree for free.", "tree", "", 3, 250)
+q(M, "skills", "tutorial_intermediate", "Links and cancels",
+  "Finish the Intermediate tutorial: links, dash attacks, cancels, the shield block and your first Specials.",
+  "The Helper.", "tutorial", "1", 1, 100)
+q(M, "skills", "tutorial_advanced", "Supers and the Ultimate",
+  "Finish the Advanced tutorial: Supers, the Ultimate, poise and status effects.", "The Helper.",
+  "tutorial", "2", 1, 100)
+q(M, "skills", "visit_bank", "Meet the Kingdom Bank",
+  "The Bank stores 200 pieces, kept in the Kingdom and shared with friends in an Online Kingdom.",
+  "The strongroom east of the Blacksmith's counter.", "flag", "visit_bank", 1, 50)
+q(M, "skills", "bank_piece", "Put a piece away",
+  "Move a piece you don't wear from the Armory to the Bank, to make room.",
+  "The Armory's Bank button or the Bank itself.", "bank", "", 1, 100)
+
+# --- The Arena ---
+q(M, "arena", "arena_1", "Win a round",
+  "Clear round 1 in the Arena: 5 waves of soldiers, the last one hard.", "The Arena Master, the Arena door.",
+  "flag", "arena_round", 1, 150)
+q(M, "arena", "arena_3", "Three rounds",
+  "Clear 3 rounds in one run. After each you can walk out with your chest or go on.",
+  "A chest opens only when you walk out; falling loses it.", "flag", "arena_round", 3, 250, (2, 0, 0))
+q(M, "arena", "level_5", "Level 5", "Reach level 5.", "The Arena and the Crypt both give XP.", "level", "", 5, 150)
+q(M, "arena", "arena_6", "Two cycles",
+  "Clear 6 rounds in one run: the Arena gets harder every 3 rounds.", "Walk out in time.",
+  "flag", "arena_round", 6, 400, (0, 1, 0))
+
+# --- The Graveyard ---
+q(M, "graveyard", "level_6", "Level 6", "Reach level 6. The Graveyard is recommended from here.", "",
+  "level", "", 6, 150)
+q(M, "graveyard", "graveyard_1", "Into the Graveyard",
+  "Clear floor 1 of the Graveyard, the skeletons' dungeon. Skeletons rise again unless a hit breaks their bones.",
+  "The Gatekeeper opens it once the Crypt's boss is beaten.", "floors", "graveyard", 1, 200)
+q(M, "graveyard", "tier_2", "Tier 2 gear",
+  "Wear a tier 2 weapon and tier 2 armor on every slot. A tier needs points in your stat: 30 for tier 2.",
+  "Gear drops in chests; the Armory lets you wear what you qualify for.", "worn_tier", "", 2, 300)
+q(M, "graveyard", "graveyard_2", "The Graveyard, floor 2", "Clear floor 2 of the Graveyard.", "The Gatekeeper.",
+  "floors", "graveyard", 2, 250)
+q(M, "graveyard", "graveyard_3", "The Bone King, the Lich or the Grave Knight",
+  "Clear floor 3 of the Graveyard and beat its boss.", "The Gatekeeper.", "floors", "graveyard", 3, 400, (3, 1, 0))
+q(M, "graveyard", "level_10", "Level 10", "Reach level 10.", "", "level", "", 10, 200)
+q(M, "graveyard", "geared_all", "Gem your whole kit",
+  "Have gems in at least 5 pieces of gear.", "The Gemsmith.", "geared", "", 5, 300)
+
+# --- The Warcamp ---
+q(M, "warcamp", "warcamp_1", "Into the Warcamp",
+  "Clear floor 1 of the Warcamp, the orcs' dungeon (levels 11 to 15). Orcs hit hard when enraged.",
+  "The Gatekeeper opens it once the Graveyard's boss is beaten.", "floors", "warcamp", 1, 300)
+q(M, "warcamp", "tier_3", "Tier 3 gear",
+  "Wear a tier 3 weapon and tier 3 armor on every slot. Tier 3 needs 60 points in your stat.", "",
+  "worn_tier", "", 3, 500, (0, 1, 0))
+q(M, "warcamp", "warcamp_2", "The Warcamp, floor 2", "Clear floor 2 of the Warcamp.", "The Gatekeeper.",
+  "floors", "warcamp", 2, 350)
+q(M, "warcamp", "warcamp_3", "Beat the orc boss", "Clear floor 3 of the Warcamp.", "The Gatekeeper.",
+  "floors", "warcamp", 3, 500, (4, 1, 0))
+q(M, "warcamp", "plus_9", "A piece at +9",
+  "Raise one piece to +9. From +6 a failure drops it back to +6.", "Jewels of Chance come from chests.",
+  "gear_level", "", 9, 500, (0, 3, 0))
+q(M, "warcamp", "level_15", "Level 15", "Reach level 15.", "", "level", "", 15, 300)
+
+# --- The Troll Caverns ---
+q(M, "trolls", "trolls_1", "Into the Troll Caverns",
+  "Clear floor 1 of the Troll Caverns (levels 16 to 20). Trolls regenerate: keep the pressure on.",
+  "The Gatekeeper.", "floors", "troll_caverns", 1, 400)
+q(M, "trolls", "tier_4", "Tier 4 gear",
+  "Wear a tier 4 weapon and tier 4 armor on every slot. Tier 4 needs 90 points in your stat.", "",
+  "worn_tier", "", 4, 800, (0, 1, 0))
+q(M, "trolls", "trolls_2", "The Troll Caverns, floor 2", "Clear floor 2.", "The Gatekeeper.",
+  "floors", "troll_caverns", 2, 450)
+q(M, "trolls", "trolls_3", "Beat the troll boss", "Clear floor 3 of the Troll Caverns.", "The Gatekeeper.",
+  "floors", "troll_caverns", 3, 600, (4, 2, 0))
+q(M, "trolls", "level_20", "Level 20", "Reach level 20.", "", "level", "", 20, 400)
+q(M, "trolls", "worn_gems", "Eight gems worn",
+  "Wear gems: 8 gems in total across the weapon and armor you wear.", "Rare gear has 3 sockets.",
+  "worn_gems", "", 8, 500)
+
+# --- The Ember Forge ---
+q(M, "ember", "ember_1", "Into the Ember Forge",
+  "Clear floor 1 of the Ember Forge (levels 21 to 25), the demons' dungeon.", "The Gatekeeper.",
+  "floors", "ember_forge", 1, 500)
+q(M, "ember", "worn_plus_5", "Everything at +5",
+  "Raise your weapon and all 4 armor pieces to at least +5.", "The Blacksmith.", "worn_level", "", 5, 800, (0, 0, 0))
+q(M, "ember", "ember_2", "The Ember Forge, floor 2", "Clear floor 2.", "The Gatekeeper.",
+  "floors", "ember_forge", 2, 550)
+q(M, "ember", "ember_3", "Beat the demon boss", "Clear floor 3 of the Ember Forge.", "The Gatekeeper.",
+  "floors", "ember_forge", 3, 700, (4, 2, 1))
+q(M, "ember", "level_25", "Level 25", "Reach level 25.", "", "level", "", 25, 500)
+q(M, "ember", "plus_12", "A piece at +12",
+  "Raise one piece to +12. From +10 a failure destroys the piece: extra jewels raise the odds.",
+  "Jewels of Chaos come from chests, mostly from bosses.", "gear_level", "", 12, 1000, (0, 0, 2))
+
+# --- The Dragon's Roost ---
+q(M, "roost", "roost_1", "Into the Dragon's Roost",
+  "Clear floor 1 of the Dragon's Roost (levels 26 to 30), the dragonkin's dungeon.", "The Gatekeeper.",
+  "floors", "dragons_roost", 1, 600)
+q(M, "roost", "roost_2", "The Dragon's Roost, floor 2", "Clear floor 2.", "The Gatekeeper.",
+  "floors", "dragons_roost", 2, 650)
+q(M, "roost", "roost_3", "Beat the dragon boss", "Clear floor 3 of the Dragon's Roost.", "The Gatekeeper.",
+  "floors", "dragons_roost", 3, 900, (5, 2, 1))
+q(M, "roost", "level_30", "Level 30", "Reach level 30, the peak.", "", "level", "", 30, 1000)
+q(M, "roost", "spend_30", "Spend every level",
+  "Spend all your stat points and Skill picks at the Trainer.", "The Trainer.", "spent", "", 30, 300)
+
+# --- Maxed out ---
+q(M, "legend", "worn_plus_9", "Everything at +9",
+  "Raise your weapon and all 4 armor pieces to at least +9.", "The Blacksmith.", "worn_level", "", 9, 1500, (0, 3, 0))
+q(M, "legend", "full_sockets", "Every socket full",
+  "Fill every gem socket on your weapon and all 4 armor pieces.", "Rare gear has 3 sockets.",
+  "worn_full", "", 5, 1500)
+q(M, "legend", "worn_plus_12", "Everything at +12",
+  "Raise your weapon and all 4 armor pieces to +12: your gear is maxed out.", "The Blacksmith. It can destroy a piece.",
+  "worn_level", "", 12, 3000, (0, 0, 3))
+
+# --- Friends (side quests) ---
+q(S, "friends", "online_visit", "Go online",
+  "Walk through the Online door and enter a Kingdom's room.", "The Herald, the Online door.", "flag", "online_visit", 1, 100)
+q(S, "friends", "coop_dungeon", "Down together",
+  "Clear a dungeon floor with another player in your party (up to 4 can go down together).",
+  "Stand in the gate hall together and ask the Gatekeeper.", "flag", "coop_clear", 1, 300, (2, 0, 0))
+q(S, "friends", "coop_arena", "Arena party",
+  "Clear a round of the Arena with a party of up to 4.", "The Arena Master, online.", "flag", "coop_arena", 1, 300)
+q(S, "friends", "duel_pit", "Settle it in the Pit",
+  "Fight a duel against a friend on a second gamepad (a round is enough).", "The Duel Pit door.",
+  "flag", "duel_played", 1, 100)
+
+out = {"chapters": [{"id": c, "name": n} for c, n in CHAPTERS], "quests": M + S}
+path = os.path.join(os.path.dirname(__file__), "..", "data", "quests.json")
+with open(path, "w") as f:
+    json.dump(out, f, indent="\t")
+    f.write("\n")
+print("%d main quests, %d side quests" % (len(M), len(S)))
+tg = sum(x["gold"] for x in M + S)
+jw = [sum(x["jewels"][i] for x in M + S) for i in range(3)]
+print("gold", tg, "jewels", jw)

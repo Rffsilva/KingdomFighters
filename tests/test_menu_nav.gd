@@ -257,6 +257,15 @@ func _test_screens() -> void:
 	_check(helper.is_open(), "B does not close the Helper")
 	helper._input(start_press)
 	_check(not helper.is_open(), "Start closes the Helper")
+	var log := QuestLog.new()
+	root.add_child(log)
+	log.open(CharacterSheet.new(), QuestBook.Context.new())
+	await process_frame
+	await process_frame
+	_walks("the quest log", log._list, root.gui_get_focus_owner() if root.gui_get_focus_owner() else log._list)
+	log._input(b_press)
+	_check(not log.is_open(), "B closes the quest log")
+	log.queue_free()
 	await _test_main_menu()
 	_finish()
 

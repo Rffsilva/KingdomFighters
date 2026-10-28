@@ -48,6 +48,8 @@ const TOUR: KingdomTour = preload("res://data/tutorial/kingdom_tour.tres")
 const CAMERA_FOLLOW := 0.15
 ## Ticks a message (e.g. "Use the door") stays on screen.
 const MESSAGE_TICKS := 150
+## Ticks between looks at the quests (10 seconds).
+const QUEST_CHECK_TICKS := 600
 ## Ticks after the chest closes before Use works again (the button that
 ## closed it mustn't open it again).
 const USE_COOLDOWN_TICKS := 15
@@ -81,6 +83,11 @@ var smith: GemSmith
 var blacksmith: Blacksmith
 var helper: Helper
 var tour_card: TourCard
+var quest_log: QuestLog
+## The current quest as the top bar shows it, and the ticks to the next check.
+var _quest_title := ""
+var _quest_lines := ""
+var _quest_ticks := 0
 ## The Kingdom tour under way (the Helper's fourth level): the stop being walked to.
 var tour_active := false
 var tour_index := 0
@@ -172,6 +179,9 @@ func _ready() -> void:
 	helper.tour = tour_offered()
 	helper.tour_requested.connect(start_tour)
 	layer.add_child(helper)
+	quest_log = QuestLog.new()
+	quest_log.closed.connect(_on_quest_log_closed)
+	layer.add_child(quest_log)
 	tour_card = TourCard.new()
 	tour_card.continued.connect(_on_tour_card)
 	tour_card.skipped.connect(_on_tour_skipped)
@@ -194,11 +204,14 @@ func _ready() -> void:
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_leave)
 	menu.pen = pen_options
+	menu.quests_enabled = true
+	menu.quests_pressed.connect(_open_quests)
 	menu.pen_changed.connect(_on_pen_changed)
 	add_child(menu)
 	var at := arrive_at
 	arrive_at = &""
 	start(at)
+	check_quests()
 	if tour_offered() != null and KingdomTour.should_offer():
 		_offer_tour.call_deferred()
 
@@ -320,6 +333,11 @@ func _physics_process(_delta: float) -> void:
 	in_pen = LAYOUT.in_pen(feet())
 	if in_pen and not was_in_pen:
 		_say("Your fight kit is ready inside the pen.")
+		character.note_quest("visit_pen")
+		check_quests()
+	_quest_ticks += 1
+	if _quest_ticks >= QUEST_CHECK_TICKS:
+		check_quests()
 	view.show_hud = in_pen
 	var yard := LAYOUT.yard_at(feet())
 	place = YARD_PLACES[yard] if yard != &"" else home_place
@@ -351,7 +369,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return tour_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or (desk != null and desk.visible) or menu.is_open()
+	return tour_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -395,6 +413,7 @@ func moved_to(_at: StringName) -> void:
 ## stairs lead between the courtyard and the gate hall, the Gatekeeper and
 ## the chest open their menus (the courtyard waits while one is open).
 func use_spot(id: StringName) -> void:
+	character.note_quest("visit_%s" % id)
 	match id:
 		&"arena":
 			var why := arena_blocked()
@@ -612,6 +631,7 @@ func _on_smith_closed() -> void:
 	touch.visible = touch.wants_visible()
 	character = smith.sheet
 	start(&"gemsmith")
+	check_quests()
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
@@ -619,6 +639,7 @@ func _on_smith_closed() -> void:
 ## gear (a piece can be destroyed there).
 ## Back from the Helper's menu: the character stands where it was.
 func _on_helper_closed() -> void:
+	check_quests()
 	get_tree().paused = false
 	bindings.poll()
 	touch.visible = touch.wants_visible()
@@ -631,6 +652,7 @@ func _on_blacksmith_closed() -> void:
 	touch.visible = touch.wants_visible()
 	character = blacksmith.sheet
 	start(&"blacksmith")
+	check_quests()
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
@@ -646,6 +668,7 @@ func _on_kingdom_bank_closed() -> void:
 	touch.visible = touch.wants_visible()
 	character = kingdom_bank.sheet
 	start(&"kingdom_bank")
+	check_quests()
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
@@ -675,6 +698,46 @@ func _on_chest_closed() -> void:
 	touch.visible = touch.wants_visible()
 	character = chest.sheet
 	start(&"armory")
+	check_quests()
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## Looks at the character's quests: finished ones pay their reward into the
+## account chest and are saved, and the top bar names the one to do now.
+func check_quests() -> void:
+	_quest_ticks = 0
+	var account := AccountStore.load_saved(account_path)
+	var ctx := QuestBook.Context.live(account)
+	var done := QuestBook.refresh(character, ctx)
+	if not done.is_empty():
+		AccountStore.save(account, account_path)
+		roster.save()
+		SoundPlayer.sfx(&"jingle_levelup")
+		_say(QuestBook.summary(done))
+	var q := QuestBook.current(character)
+	if q == null:
+		_quest_title = "All quests done"
+		_quest_lines = ""
+	else:
+		var p := QuestBook.chain_progress(character)
+		_quest_title = "Quest %d / %d: %s" % [p.x + 1, p.y, q.title]
+		var progress := QuestBook.progress_text(character, q, ctx)
+		_quest_lines = (progress + "   " if progress != "" else "") + q.hint
+
+
+## The menu's Quests button: the quest log.
+func _open_quests() -> void:
+	get_tree().paused = pause_in_menu
+	touch.release_all()
+	touch.visible = false
+	var account := AccountStore.load_saved(account_path)
+	quest_log.open(character, QuestBook.Context.live(account))
+
+
+func _on_quest_log_closed() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
@@ -781,6 +844,11 @@ func _draw_overlay() -> void:
 			"Walk: %s / stick    Use: %s    Menu: Esc / %s" % [
 				_move_names(), _use_names(), Gamepads.button_name(JOY_BUTTON_START)],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(STYLE.bone, 0.75))
+	if not tour_active and not in_pen and _quest_title != "":
+		_overlay.draw_string(_font, Vector2(340, 36), _quest_title, HORIZONTAL_ALIGNMENT_LEFT, 640, 17, STYLE.grace_pale)
+		if _quest_lines != "":
+			_overlay.draw_string(_font, Vector2(340, 58), _quest_lines, HORIZONTAL_ALIGNMENT_LEFT, 640, 14,
+				Color(STYLE.bone, 0.8))
 	if tour_active and not in_pen:
 		_draw_tour()
 	if not spot.is_empty():

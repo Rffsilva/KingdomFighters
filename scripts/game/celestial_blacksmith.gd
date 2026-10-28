@@ -448,6 +448,7 @@ func merge(group: Array) -> GearMerge.Result:
 	var r := merger.merge(group)
 	if r.result == GearMerge.Result.OK:
 		message = "%s is now %s." % [name, _rarity_name(r.piece.rarity)]
+		sheet.note_quest("merge_done")
 		SoundPlayer.sfx(&"gem_merge")
 		_save()
 	elif r.result == GearMerge.Result.NOT_ENOUGH:

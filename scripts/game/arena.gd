@@ -325,6 +325,7 @@ func _read_events() -> void:
 ## comes only when you walk out.
 func _round_cleared(round_number: int) -> void:
 	SoundPlayer.sfx(&"jingle_round_win")
+	character.note_quest("arena_round", round_number)
 	var levels := _bank_xp()
 	touch.release_all()
 	_ask_decision(round_number, levels)

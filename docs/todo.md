@@ -302,6 +302,12 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 - [ ] **Check the panels on small browser windows** (QA: the Armory, the Versus P2 panel and the pause menus clipped). They fit 1280 x 720 in screenshots after this thread; a real browser at odd window shapes needs a look. **Status:** on request · **Size:** S · **Waiting for:** the user's browser check
 - [ ] **The training pen has no gate** (QA: leaving needs aligning with the west gap). **Status:** ready · **Size:** S · **Waiting for:** nothing
 
+## Quests (see [design/quests.md](design/quests.md))
+- [ ] **Quest tracker in the dungeon and the Arena**: the current quest shows only in the courtyard's top bar. (added 2026-10-28, quests thread; design: [quests](design/quests.md)) **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Quest rewards review**: the rewards (gold and jewels, about 25,700 gold, 34 / 17 / 7 jewels in all) are Proposed. (added 2026-10-28, quests thread; design: [quests](design/quests.md)) **Status:** on request · **Size:** S · **Waiting for:** the user asking (and play time)
+- [ ] **Quest chain per archetype or a second chain**: caster archetypes may want other gear and Skill steps (their gear quests read tier, +level and gems only). (added 2026-10-28, quests thread) **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask**: after play, should some quests differ by archetype? Recommend: no, the chain reads gear tier, +level and gems, which every archetype has.
+
 ## Balance (only when the user asks)
 - [ ] **Stamina regen and Barrier strength** (2026-10-28 play feedback: Barrier "super strong", Stamina "a bit too slow"): measured and put to Ricardo as decision cards; no number changed. Level 30 Stamina is 266 refilling in 10 s; a full Starweaver set gives 513 Barrier on about 738 Health, refilling in 2 s after 4 s without damage. **Status:** ask · **Size:** S · **Waiting for:** Ricardo's pick on the cards. (added 2026-10-28, speed thread)
 - [ ] **Test runs hide script errors** (added 2026-10-28, test run thread): a `SCRIPT ERROR` inside a test's `_init` aborts the rest of that test but Godot still exits 0 (and some tests print "passed" after it), so the release gate can stay green on a broken test. Found and fixed 3 stale ones (`test_assassin`, `test_characters`, `test_courtyard`); `test_animation_rig` also prints `FAIL`-like text (0 failures). Make the runner fail on `SCRIPT ERROR` in the output. **Status:** ready · **Size:** S · **Waiting for:** nothing.

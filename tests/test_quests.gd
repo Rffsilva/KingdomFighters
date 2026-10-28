@@ -1,0 +1,274 @@
+extends SceneTree
+## Headless tests for the Kingdom quests: the chain's data, how each goal reads
+## the character and the account, the ordered chain with side quests that never
+## block it, rewards, saves, and the courtyard's quest log and tracker. Run with:
+##   godot --headless --path . --script res://tests/test_quests.gd
+
+const TEST_SAVE := "user://test_quests_roster.json"
+const TEST_ACCOUNT := "user://test_quests_account.json"
+const Screen := preload("res://scripts/game/characters_screen.gd")
+const Courtyard := preload("res://scripts/game/courtyard.gd")
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_test_data()
+	_test_ordered_chain()
+	_test_goals()
+	_test_flags_and_rewards()
+	_test_saves()
+	_test_gear_goals()
+	_test_scene.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _finish() -> void:
+	if _failures.is_empty():
+		print("test_quests: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: ", f)
+		quit(1)
+
+
+func _sheet() -> CharacterSheet:
+	var c := CharacterSheet.new()
+	c.name = "Quest"
+	return c
+
+
+func _quest(id: String) -> QuestBook.Quest:
+	var q := QuestBook.find(id)
+	_check(q != null, "quest %s exists" % id)
+	return q
+
+
+## Every quest is complete data, ids are unique, goals are known and the main
+## chain climbs to level 30 and maxed gear.
+func _test_data() -> void:
+	var seen := {}
+	var chapters := {}
+	for c in QuestBook.chapters():
+		chapters[c.id] = true
+	for q in QuestBook.all():
+		_check(not seen.has(q.id), "unique id %s" % q.id)
+		seen[q.id] = true
+		_check(q.goal in QuestBook.GOALS, "%s has a known goal" % q.id)
+		_check(chapters.has(q.chapter), "%s is in a known chapter" % q.id)
+		_check(q.title != "" and q.text != "", "%s has a title and a text" % q.id)
+		_check(q.target >= 1, "%s has a target" % q.id)
+		_check(q.gold >= 0 and q.gold <= 3000, "%s pays modest gold" % q.id)
+		if q.goal == "floors":
+			var known := false
+			for t in DungeonRun.THEMES:
+				known = known or String(t.id) == q.key
+			_check(known, "%s names a real dungeon" % q.id)
+		if q.goal == "tutorial":
+			_check(int(q.key) in [0, 1, 2], "%s names a tutorial level" % q.id)
+	var chain := QuestBook.main_chain()
+	_check(chain.size() >= 50, "the chain is long enough to guide a whole run")
+	_check(chain[0].id == "tutorial_beginner", "the chain starts with the tutorial")
+	var last := chain[chain.size() - 1]
+	_check(last.goal == "worn_level" and last.target == 12, "the chain ends with gear at +12")
+	var top_level := 0
+	for q in chain:
+		if q.goal == "level":
+			top_level = maxi(top_level, q.target)
+	_check(top_level == StatRules.new().max_level, "the chain reaches the top level")
+	var themes := {}
+	for q in chain:
+		if q.goal == "floors":
+			themes[q.key] = true
+	_check(themes.size() == DungeonRun.THEMES.size(), "the chain clears every dungeon")
+	for q in QuestBook.side_quests():
+		_check(q.side, "side quests are marked")
+	_check(not QuestBook.side_quests().is_empty(), "there are side quests for friends")
+	# Dungeon quests ask for floors that exist.
+	for q in chain:
+		if q.goal == "floors":
+			_check(q.target <= DungeonRun.THEMES[0].floor_count(), "%s asks for a floor that exists" % q.id)
+
+
+## The chain is strict: a later quest waits for an earlier one, side quests do not.
+func _test_ordered_chain() -> void:
+	var s := _sheet()
+	var ctx := QuestBook.Context.new()
+	ctx.tutorial = {0: Vector2i(3, 3), 1: Vector2i(0, 4), 2: Vector2i(0, 4)}
+	ctx.tour = Vector2i(0, 5)
+	_check(QuestBook.current(s).id == "tutorial_beginner", "a new character starts at the first quest")
+	var done := QuestBook.refresh(s, ctx)
+	_check(done.size() == 1 and done[0].id == "tutorial_beginner", "the finished tutorial finishes the first quest")
+	_check(QuestBook.current(s).id == "tour", "the next quest is current")
+	# A far quest that is already met still waits for the ones before it.
+	s.level = 30
+	done = QuestBook.refresh(s, ctx)
+	_check(done.is_empty() and QuestBook.current(s).id == "tour", "level 30 does not skip the tour")
+	ctx.tour = Vector2i(5, 5)
+	s.note_quest("visit_armory")
+	s.note_quest("visit_pen")
+	done = QuestBook.refresh(s, ctx)
+	var ids := done.map(func(q): return q.id)
+	_check("tour" in ids and "visit_pen" in ids, "the chain catches up through what is already done: %s" % [ids])
+	_check(QuestBook.current(s).id == "crypt_1", "and stops at the first thing not done")
+	var p := QuestBook.chain_progress(s)
+	_check(p.x == 4 and p.y == QuestBook.main_chain().size(), "chain progress counts finished main quests")
+	# A side quest finishes on its own, ahead of the chain.
+	s.note_quest("online_visit")
+	done = QuestBook.refresh(s, ctx)
+	_check(done.size() == 1 and done[0].id == "online_visit", "a side quest does not wait for the chain")
+	_check(QuestBook.refresh(s, ctx).is_empty(), "a finished quest does not finish twice")
+
+
+func _test_goals() -> void:
+	var s := _sheet()
+	var ctx := QuestBook.Context.new()
+	ctx.tutorial = {0: Vector2i(2, 3)}
+	_check(QuestBook.value(s, _quest("tutorial_beginner"), ctx) == 0, "a half done tutorial level is not done")
+	ctx.tutorial = {0: Vector2i(3, 3)}
+	_check(QuestBook.value(s, _quest("tutorial_beginner"), ctx) == 1, "all lessons of a level finish it")
+	s.level = 6
+	_check(QuestBook.met(s, _quest("level_6"), ctx) and not QuestBook.met(s, _quest("level_10"), ctx), "level goals")
+	s.picked_level = 3
+	_check(QuestBook.value(s, _quest("spend_level_2"), ctx) == 3, "spent levels are the picked ones")
+	s.record_clear(&"crypt", 2)
+	_check(QuestBook.met(s, _quest("crypt_2"), ctx) and not QuestBook.met(s, _quest("crypt_3"), ctx), "floor goals")
+	_check(QuestBook.value(s, _quest("graveyard_1"), ctx) == 0, "another dungeon's floors do not count")
+	s.upgrades = {"a": ["x", "y"], "b": ["z"]}
+	_check(QuestBook.value(s, _quest("full_tree"), ctx) == 2, "the tree goal reads the deepest Skill")
+	_check(QuestBook.value(s, _quest("first_upgrade"), ctx) == s.upgrades_picked(), "upgrade picks")
+	ctx.chest.pieces.append(LootItem.new())
+	_check(QuestBook.value(s, _quest("first_loot"), ctx) == 1, "the Armory's pieces")
+	_check(QuestBook.value(s, _quest("bank_piece"), ctx) == 0, "the Bank is empty")
+	ctx.chest.move_to_kingdom(ctx.chest.pieces[0], load("res://data/loot/chest_config.tres"))
+	_check(QuestBook.value(s, _quest("bank_piece"), ctx) == 1, "a piece in the Bank")
+	_check(QuestBook.progress_text(s, _quest("level_10"), ctx) == "6 / 10", "progress text for a counted goal")
+	_check(QuestBook.progress_text(s, _quest("visit_armory"), ctx) == "", "no progress text for a yes or no goal")
+
+
+func _test_flags_and_rewards() -> void:
+	var s := _sheet()
+	_check(s.note_quest("arena_round", 2), "a new best is noted")
+	_check(not s.note_quest("arena_round", 1) and s.quest_flags["arena_round"] == 2, "a lower value is ignored")
+	var ctx := QuestBook.Context.new()
+	ctx.tutorial = {0: Vector2i(1, 1)}
+	var before := ctx.chest.gold
+	var done := QuestBook.refresh(s, ctx)
+	_check(done.size() == 1 and ctx.chest.gold == before + done[0].gold, "a finished quest pays its gold")
+	var q := _quest("crypt_1")
+	var pay := AccountChest.new()
+	QuestBook.pay(pay, q)
+	_check(pay.gold == q.gold and pay.jewels[0] == q.jewels[0] and q.jewels[0] > 0, "jewels go to the pouch")
+	_check(q.reward_text().contains("Jewels of Power"), "the reward reads in words")
+	_check(QuestBook.summary([q]).begins_with("Quest complete: " + q.title), "one finished quest has its title")
+	_check(QuestBook.summary([q, q]).begins_with("2 quests complete"), "several are counted")
+	# The whole chain is modest: less than a couple of end chests per dungeon level.
+	var gold := 0
+	var power := 0
+	for x in QuestBook.all():
+		gold += x.gold
+		power += x.jewels[0]
+	_check(gold <= 30000 and power <= 40, "the rewards stay modest")
+
+
+func _test_saves() -> void:
+	var s := _sheet()
+	s.quests_done.assign(["tour", "visit_pen"])
+	s.note_quest("arena_round", 4)
+	var back := CharacterSheet.from_dict(s.to_dict())
+	_check(back.quests_done == s.quests_done and back.quest_flags["arena_round"] == 4, "quests are saved with the character")
+	var old := CharacterSheet.from_dict({"name": "Old", "level": 5})
+	_check(old.quests_done.is_empty() and old.quest_flags.is_empty(), "an older save starts with no quests done")
+	var code := CharacterSheet.from_code(s.to_code(), StatRules.new())
+	_check(code != null and code.quests_done.is_empty(), "the text sent to another player carries no quests")
+
+
+## Gear goals read worn pieces, the Armory and the Bank.
+func _test_gear_goals() -> void:
+	var s := _sheet()
+	var ctx := QuestBook.Context.new()
+	_check(QuestBook.value(s, _quest("tier_2"), ctx) == 0, "no worn gear is tier 0")
+	var weapon: WeaponData = load("res://data/weapons/club/club.tres") if ResourceLoader.exists("res://data/weapons/club/club.tres") else null
+	if weapon == null:
+		weapon = WeaponData.new()
+	weapon = weapon.duplicate()
+	weapon.tier = 3
+	s.weapons[0] = weapon
+	for slot in 4:
+		var a := ArmorData.new()
+		a.tier = 2 + (slot % 2)
+		a.slot = slot
+		s.armor[slot] = a
+	_check(QuestBook.value(s, _quest("tier_2"), ctx) == 2, "worn tier is the lowest worn piece")
+	s.armor[0].gear_level = 5
+	_check(QuestBook.value(s, _quest("plus_5"), ctx) == 5, "the best piece sets the +level goal")
+	_check(QuestBook.value(s, _quest("worn_plus_5"), ctx) == 0, "every worn piece must have the level")
+	for a in s.armor:
+		a.gear_level = 9
+	weapon.gear_level = 9
+	_check(QuestBook.value(s, _quest("worn_plus_9"), ctx) == 9, "all worn pieces at +9")
+	# Gems: a worn piece and a piece in the Bank are both counted once.
+	var gem := LootItem.new(ArmorData.new(), 1)
+	gem.gems = [1] as Array[int]
+	ctx.chest.kingdom.append(gem)
+	s.armor[1].gems = [1] as Array[int]
+	s.owned.append(s.armor[1])
+	_check(QuestBook.value(s, _quest("three_geared"), ctx) == 2, "a worn piece is not counted twice")
+	_check(QuestBook.value(s, _quest("worn_gems"), ctx) == 1, "worn gems")
+
+
+func _test_scene() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	var c := CharacterSheet.new()
+	c.name = "Quin"
+	c.level = 4
+	roster.slots[0] = c
+	roster.save()
+	AccountStore.save(AccountChest.new(), TEST_ACCOUNT)
+	Courtyard.roster_path = TEST_SAVE
+	Courtyard.account_path = TEST_ACCOUNT
+	Screen.courtyard_slot = 0
+	var yard = load("res://scenes/courtyard.tscn").instantiate()
+	root.add_child(yard)
+	await process_frame
+	yard._physics_process(1.0 / 60.0)
+	_check(yard._quest_title.begins_with("Quest 1 / "), "the tracker names the first quest: %s" % yard._quest_title)
+	# Opening a shop notes the visit and the courtyard's next look finishes it.
+	var gold_before := AccountStore.load_saved(TEST_ACCOUNT).gold
+	yard.character.quests_done.assign(["tutorial_beginner", "tour"])
+	yard.use_spot(&"armory")
+	_check(yard.character.quest_flags.get("visit_armory", 0) == 1, "using the Armory is noted")
+	yard.chest.close()
+	await process_frame
+	_check(QuestBook.is_done(yard.character, QuestBook.find("visit_armory")), "the visit finished the quest")
+	_check(AccountStore.load_saved(TEST_ACCOUNT).gold == gold_before + QuestBook.find("visit_armory").gold, "and its reward was saved")
+	_check(yard.message.begins_with("Quest complete"), "the courtyard says so: %s" % yard.message)
+	var saved := CharacterRoster.new(TEST_SAVE)
+	saved.load_saved()
+	_check("visit_armory" in saved.slots[0].quests_done, "the roster was saved with it")
+	# The pen counts too.
+	yard.sim.fighters[0].pos = Courtyard.LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX - Vector2i(80, 0) * CombatSim.UNITS_PER_PX
+	yard._physics_process(1.0 / 60.0)
+	_check(QuestBook.is_done(yard.character, QuestBook.find("visit_pen")), "stepping into the pen finishes its quest")
+	# The log lists every quest and shows the current one.
+	yard.menu.open()
+	_check(yard.menu._quests_button.visible, "the menu has a Quests button")
+	yard.menu.close()
+	yard._open_quests()
+	_check(yard.quest_log.is_open(), "the quest log opens")
+	var rows := 0
+	for b in yard.quest_log._quests_by_button:
+		rows += 1
+	_check(rows == QuestBook.all().size(), "the log lists every quest")
+	_check(yard.quest_log._title.text.begins_with("Quests   "), "the log shows the chain's progress")
+	_check(yard.quest_log._detail.text.length() > 10, "the log describes the focused quest")
+	yard.quest_log.close()
+	yard.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ACCOUNT))
+	_finish()

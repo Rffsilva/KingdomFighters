@@ -17,7 +17,7 @@ const WELCOME_GO := "Show me around"
 const WELCOME_SKIP := "Not now"
 ## The card shown after the last stop.
 const FINISH_TITLE := "Where to start"
-const FINISH := "1. Open the Armory and check the weapon and Skills you carry.\n2. Try them on the dummy in the training pen.\n3. Ask the Gatekeeper for the Crypt, floor 1, and break your chest at the end.\n4. Come back: wear the new gear, then visit the Trainer for your level.\n\nThe Helper repeats this tour, and teaches the fighting, whenever you want."
+const FINISH := "1. Open the Armory and check the weapon and Skills you carry.\n2. Try them on the dummy in the training pen.\n3. Ask the Gatekeeper for the Crypt, floor 1, and break your chest at the end.\n4. Come back: wear the new gear, then visit the Trainer for your level.\n5. Open the Quests in the menu (Esc): a chain of quests guides you all the way to level 30.\n\nThe Helper repeats this tour, and teaches the fighting, whenever you want."
 const FINISH_GO := "Done"
 ## The line shown when the first-run offer is turned down.
 const SKIPPED := "No problem. Talk to the Helper, south of the keep, to take the tour whenever you like."

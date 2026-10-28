@@ -723,6 +723,7 @@ func combine(code: int) -> GemWorkshop.Result:
 	var r := shop.combine(code)
 	if r == GemWorkshop.Result.OK:
 		message = "3 %s combined into a %s." % [GEMS.name_of(code), GEMS.name_of(code + 1)]
+		sheet.note_quest("gem_combine")
 		SoundPlayer.sfx(&"gem_combine")
 		_save()
 	else:

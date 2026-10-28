@@ -20,6 +20,10 @@ var xp := 0
 ## The farthest floor this character has cleared in each dungeon: theme id -> floor (the boss
 ## floor opens the next dungeon, see DungeonRun.floor_open).
 var dungeon_floors := {}
+## The Kingdom quests (docs/design/quests.md): the ids of the finished ones, and
+## the best value of each event counter ("arena_round", "visit_armory", ...).
+var quests_done: Array[String] = []
+var quest_flags := {}
 ## When this character was last changed on a device or an account (seconds since
 ## 1970), written by CharacterRoster.save; 0 for a save from before. It lets the
 ## sign-in to the game server tell which copy of a character is the newer one.
@@ -494,6 +498,15 @@ func record_clear(theme_id: StringName, floor_number: int) -> bool:
 	return true
 
 
+## Writes down that quest event `key` reached `value` (the best value is kept).
+## Returns whether it was new.
+func note_quest(key: String, value := 1) -> bool:
+	if value <= int(quest_flags.get(key, 0)):
+		return false
+	quest_flags[key] = value
+	return true
+
+
 ## Adds experience: levels rise as it fills (the level-up pages are shown for
 ## them later), and it is dropped at the highest level. Returns the levels
 ## gained.
@@ -515,6 +528,8 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"level": level,
 		"xp": xp,
 		"dungeon_floors": dungeon_floors.duplicate(),
+		"quests_done": quests_done.duplicate(),
+		"quest_flags": quest_flags.duplicate(),
 		"picked_level": picked(),
 		"stats": stats.duplicate(),
 		"specials": _paths(specials),
@@ -551,6 +566,13 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	if floors is Dictionary:
 		for key in floors:
 			c.dungeon_floors[str(key)] = maxi(int(floors[key]), 0)
+	for id in d.get("quests_done", []):
+		if str(id) not in c.quests_done:
+			c.quests_done.append(str(id))
+	var flags = d.get("quest_flags", {})
+	if flags is Dictionary:
+		for key in flags:
+			c.quest_flags[str(key)] = maxi(int(flags[key]), 0)
 	c.saved_at = maxi(int(d.get("saved_at", 0)), 0)
 	# A save from before levels were earned has all its levels picked.
 	c.picked_level = clampi(int(d.get("picked_level", c.level)), 1, maxi(c.level, 1))
@@ -623,6 +645,8 @@ func to_code() -> String:
 	var d := to_dict(true)
 	d.erase("xp")
 	d.erase("dungeon_floors")
+	d.erase("quests_done")
+	d.erase("quest_flags")
 	d.erase("picked_level")
 	d.erase("rerolls_used")
 	d.erase("offer_level")
