@@ -25,3 +25,4 @@ gatling_slot = 3
 scaling_type = 3
 projectile = ExtResource("2_projectile")
 area_radius = 100
+cone_percent = -1

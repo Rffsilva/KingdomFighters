@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/gloamfrost_spellblade/frostfang_spellblade.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/armor/frostfang/frostfang_helm.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/armor/frostfang/frostfang_gloves.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/armor/frostfang/frostfang_chest.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/armor/frostfang/frostfang_pants.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/specials/frost_crescent.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/specials/wraith_thrust.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/supers/winter_moon.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/supers/nightfall_execution.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/specials/spark.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/specials/rime_knife.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/specials/magic_missile.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/specials/retreating_shot.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/specials/shadow_step.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/specials/hoarfrost_sigil.tres" id="r17"]
+[ext_resource type="Resource" path="res://data/specials/blink.tres" id="r18"]
+[ext_resource type="Resource" path="res://data/specials/shatter.tres" id="r19"]
+[ext_resource type="Resource" path="res://data/supers/frost_flurry.tres" id="r20"]
+[ext_resource type="Resource" path="res://data/supers/mirror_step.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/supers/hail_of_knives.tres" id="r22"]
+[ext_resource type="Resource" path="res://data/supers/frozen_waltz.tres" id="r23"]
+[ext_resource type="Resource" path="res://data/supers/time_slip.tres" id="r24"]
+[ext_resource type="Resource" path="res://data/supers/absolute_zero.tres" id="r25"]
+[ext_resource type="Resource" path="res://data/supers/singularity.tres" id="r26"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="r27"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Assassin Spellblade"
+max_health = 200
+max_stamina = 150
+health_regen = true
+max_mana = 100
+move_speed = 173
+body_radius = 24
+level = 30
+intelligence = 84
+precision = 64
+dexterity = 32
+weapon = ExtResource("r3")
+helm = ExtResource("r4")
+gloves = ExtResource("r5")
+chest = ExtResource("r6")
+pants = ExtResource("r7")
+specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9")])
+supers = Array[ExtResource("2_action")]([ExtResource("r10")])
+ultimate = ExtResource("r11")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r8"), ExtResource("r17"), ExtResource("r18"), ExtResource("r9"), ExtResource("r19")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r10")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("r25"), ExtResource("r26"), ExtResource("r11")])
+dodge = ExtResource("r27")

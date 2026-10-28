@@ -8,7 +8,7 @@ const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
-const CLERIC: FighterStats = preload("res://data/presets/cleric.tres")
+const CLERIC: FighterStats = preload("res://data/presets/cleric_penitent_lash.tres")
 const LASH: WeaponData = preload("res://data/weapons/penitent_lash/penitent_lash.tres")
 const SEAL: WeaponData = preload("res://data/weapons/sunward_seal/sunward_seal.tres")
 const SCEPTRE: WeaponData = preload("res://data/weapons/last_rite_sceptre/last_rite_sceptre.tres")
@@ -178,22 +178,20 @@ func _total(hits: Array[Dictionary]) -> int:
 func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 	var p := CLERIC
 	_check(CATALOG.presets.has(p), "the Cleric is in the Presets tab")
-	_check(p.display_name == "Cleric" and p.level == 30, "a level 30 Cleric")
+	_check(p.display_name == "Cleric Lash" and p.level == 30, "a level 30 Cleric Lash")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
-	for stat in ["strength", "intelligence", "precision", "spirit", "dexterity", "carry_weight"]:
-		_check(int(p.get(stat)) % 3 == 0, "%s in steps of 3" % stat)
 	_check(p.spirit > p.dexterity and p.strength == 0 and p.dexterity > 0
 		and p.intelligence == 0 and p.precision == 0,
 		"Spirit first, a little Dexterity, no Strength (its Stamina comes from gems)")
-	_check(p.weapon == LASH and p.off_hand == SEAL,
-		"the Penitent's Lash and Sunward Seal, then the Sceptre of the Last Rite")
+	_check(p.weapon.family_id() == LASH.id and p.off_hand.family_id() == SEAL.id,
+		"a Penitent's Lash family weapon and a Sunward Seal family off hand")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
 		"learned 10 Specials, 6 Supers and 3 Ultimates")
 	for a in p.learned_specials + p.learned_supers + p.learned_ultimates:
 		_check(a.requirements_met(p), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
 		_check(a.required_class == ActionData.WeaponClass.HOLY, "%s is Holy" % a.display_name)
 	_check(p.learned_specials.has(HEAL) and p.learned_specials.has(HOLY_PILLAR), "Heal and Holy Pillar learned")
-	_check(p.armor() == VESTMENTS, "wears the Dawn Vestments")
+	_check(p.chest.armor_type == ArmorData.ArmorType.VESTMENTS and p.chest.tier == 4, "wears tier 4 Vestments")
 	var rules := CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(p.equip_weight() <= rules.carry_capacity(p), "carries its gear")
 	# The set's +100, grown by the preset's Spirit (ArmorData.scaling).

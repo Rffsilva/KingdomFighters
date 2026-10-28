@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/wand/starweaver_wand.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/weapons/catalyst/starheart_catalyst.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/armor/starweaver/starweaver_helm.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/armor/starweaver/starweaver_gloves.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/armor/starweaver/starweaver_chest.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/armor/starweaver/starweaver_pants.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/specials/magic_missile.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/specials/blink.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/supers/prismatic_ray.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/supers/singularity.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/specials/spark.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/specials/arcane_orb.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/specials/repulse.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/specials/arcane_rune.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/specials/arcane_nova.tres" id="r17"]
+[ext_resource type="Resource" path="res://data/specials/mana_surge.tres" id="r18"]
+[ext_resource type="Resource" path="res://data/specials/arcane_beam.tres" id="r19"]
+[ext_resource type="Resource" path="res://data/specials/arcane_lance.tres" id="r20"]
+[ext_resource type="Resource" path="res://data/supers/arcane_barrage.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/supers/mirror_step.tres" id="r22"]
+[ext_resource type="Resource" path="res://data/supers/meteor.tres" id="r23"]
+[ext_resource type="Resource" path="res://data/supers/arcane_storm.tres" id="r24"]
+[ext_resource type="Resource" path="res://data/supers/time_slip.tres" id="r25"]
+[ext_resource type="Resource" path="res://data/supers/archmage.tres" id="r26"]
+[ext_resource type="Resource" path="res://data/supers/starfall.tres" id="r27"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="r28"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Wizard Wand"
+max_health = 200
+max_stamina = 150
+health_regen = true
+max_mana = 100
+move_speed = 173
+body_radius = 24
+level = 30
+intelligence = 134
+precision = 12
+dexterity = 34
+weapon = ExtResource("r3")
+off_hand = ExtResource("r4")
+helm = ExtResource("r5")
+gloves = ExtResource("r6")
+chest = ExtResource("r7")
+pants = ExtResource("r8")
+specials = Array[ExtResource("2_action")]([ExtResource("r9"), ExtResource("r10")])
+supers = Array[ExtResource("2_action")]([ExtResource("r11")])
+ultimate = ExtResource("r12")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("r13"), ExtResource("r9"), ExtResource("r14"), ExtResource("r10"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r25"), ExtResource("r11")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("r12"), ExtResource("r26"), ExtResource("r27")])
+dodge = ExtResource("r28")

@@ -871,6 +871,11 @@ func _resolve_hits() -> void:
 		# Already defeated by another hit this tick.
 		if t.status == FighterState.Status.KO:
 			continue
+		# Any hit, melee or ranged, wakes a sleeping monster and draws it to the
+		# attacker even from outside its aggro range.
+		if hostile(t, f):
+			t.dormant = false
+			t.provoked_by = r.attacker
 		# A melee attacker always freezes; the defender only if the attack's
 		# poise is enough to make it flinch. Projectiles don't freeze their owner.
 		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_gem(f, a, GemData.Effect.INCREASE_POISE_DAMAGE)) / 100
@@ -1207,6 +1212,7 @@ func _add_pickup(kind: PickupState.Kind, from: Vector2i, value: int, scatter_px:
 	p.pos = Vector2i(
 		clampi(from.x + offset.x, -config.arena_half_width * UNITS_PER_PX, config.arena_half_width * UNITS_PER_PX),
 		clampi(from.y + offset.y, -config.arena_half_height * UNITS_PER_PX, config.arena_half_height * UNITS_PER_PX))
+	p.pos = _pickup_spot(p.pos, from)
 	p.value = value
 	p.ready = ready
 	p.life = life
@@ -1218,6 +1224,35 @@ func _add_pickup(kind: PickupState.Kind, from: Vector2i, value: int, scatter_px:
 		if potions.size() >= config.loot.max_floor_potions:
 			pickups.remove_at(potions[0])
 	pickups.append(p)
+
+
+## Moves a pickup out of every wall, so a fighter can always reach it. A few
+## passes cover corners and thin gaps; if it still sits in a wall, it falls back
+## to `fallback` (where the loot's owner stood, which is out of the walls).
+func _pickup_spot(pos: Vector2i, fallback: Vector2i) -> Vector2i:
+	var margin := config.loot.pickup_radius_px / 2
+	for _pass in 4:
+		var moved := false
+		for wall in config.walls:
+			var left := (wall.position.x - margin) * UNITS_PER_PX
+			var right := (wall.end.x + margin) * UNITS_PER_PX
+			var top := (wall.position.y - margin) * UNITS_PER_PX
+			var bottom := (wall.end.y + margin) * UNITS_PER_PX
+			if pos.x <= left or pos.x >= right or pos.y <= top or pos.y >= bottom:
+				continue
+			var out := mini(mini(pos.x - left, right - pos.x), mini(pos.y - top, bottom - pos.y))
+			if out == pos.x - left:
+				pos.x = left
+			elif out == right - pos.x:
+				pos.x = right
+			elif out == pos.y - top:
+				pos.y = top
+			else:
+				pos.y = bottom
+			moved = true
+		if not moved:
+			return pos
+	return fallback
 
 
 ## Pickups age, disappear when their time is up, and go to the first fighter
@@ -1652,10 +1687,10 @@ func reach_gem_of(f: FighterState) -> int:
 
 
 ## The cone an action's hit also covers (see SimConfig.normal_cone_percent):
-## its own, or the default for a melee Combo chain attack or Unique.
+## its own (negative = none), or the default for a melee Combo chain attack.
 func cone_percent_of(a: ActionData) -> int:
-	if a.cone_percent > 0:
-		return a.cone_percent
+	if a.cone_percent != 0:
+		return maxi(a.cone_percent, 0)
 	if (a.kind == ActionData.Kind.ATTACK and a.gatling_slot != ActionData.GatlingSlot.NONE
 			and a.area_radius <= 0 and a.projectile == null and not a.is_special and not a.is_gauge_move):
 		return config.normal_cone_percent

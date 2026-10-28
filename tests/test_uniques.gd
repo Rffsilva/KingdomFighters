@@ -19,7 +19,7 @@ func _init() -> void:
 		test_each_unique_hits_a_dummy_in_front,
 		test_unique_button_plays_the_unique,
 		test_each_unique_has_its_own_motion,
-		test_melee_normals_and_uniques_have_a_cone,
+		test_only_uniques_with_their_own_cone_have_one,
 		test_reviewed_uniques,
 		test_orbiting_censer_ends_in_a_front_swipe,
 	]
@@ -133,14 +133,13 @@ func test_each_unique_has_its_own_motion() -> void:
 		_check(rig.motions.has(motion), "%s's motion exists" % id)
 
 
-## The view draws the cone of a melee swing, so the sim must report one for a
-## melee Unique (or one that sets its own cone), and none for the other projectile or area ones.
-func test_melee_normals_and_uniques_have_a_cone() -> void:
+## The view draws the cone of a swing, so the sim must report one only for a
+## Unique that sets its own cone (a thrust, a whip or a slam is not a fan).
+func test_only_uniques_with_their_own_cone_have_one() -> void:
 	var sim := CombatSim.new(CONFIG)
 	for w in _families():
 		var u: ActionData = w.unique
-		var melee := u.area_radius <= 0 and u.projectile == null
-		_check((sim.cone_percent_of(u) > 0) == (melee or u.cone_percent > 0), "%s's cone matches its shape" % u.id)
+		_check((sim.cone_percent_of(u) > 0) == (u.cone_percent > 0), "%s's cone matches its data" % u.id)
 
 
 func _unique(id: StringName) -> ActionData:

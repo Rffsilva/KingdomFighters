@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/bloodsand_axe/imperator_axe.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/weapons/wasp_buckler/stormfeather_buckler.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/armor/imperator/imperator_helm.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/armor/imperator/imperator_gloves.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/armor/imperator/imperator_chest.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/armor/imperator/imperator_pants.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/specials/reaping_hook.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/specials/decapitator.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/supers/whirlwind.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/supers/execution.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/specials/hatchet_fan.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/specials/pinning_shot.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/specials/whirling_glaive.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/specials/lunge.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/specials/rending_crescent.tres" id="r17"]
+[ext_resource type="Resource" path="res://data/specials/arena_kick.tres" id="r18"]
+[ext_resource type="Resource" path="res://data/specials/death_spiral.tres" id="r19"]
+[ext_resource type="Resource" path="res://data/specials/hamstring_cut.tres" id="r20"]
+[ext_resource type="Resource" path="res://data/supers/retiarius_snare.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/supers/crescent_storm.tres" id="r22"]
+[ext_resource type="Resource" path="res://data/supers/wall_of_hatchets.tres" id="r23"]
+[ext_resource type="Resource" path="res://data/supers/hatchet_hail.tres" id="r24"]
+[ext_resource type="Resource" path="res://data/supers/bloodbath.tres" id="r25"]
+[ext_resource type="Resource" path="res://data/supers/blood_games.tres" id="r26"]
+[ext_resource type="Resource" path="res://data/supers/pollice_verso.tres" id="r27"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="r28"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Gladiator Axe"
+max_health = 200
+max_stamina = 150
+health_regen = true
+max_mana = 100
+move_speed = 173
+body_radius = 24
+level = 30
+strength = 72
+precision = 81
+dexterity = 27
+weapon = ExtResource("r3")
+off_hand = ExtResource("r4")
+helm = ExtResource("r5")
+gloves = ExtResource("r6")
+chest = ExtResource("r7")
+pants = ExtResource("r8")
+specials = Array[ExtResource("2_action")]([ExtResource("r9"), ExtResource("r10")])
+supers = Array[ExtResource("2_action")]([ExtResource("r11")])
+ultimate = ExtResource("r12")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("r9"), ExtResource("r10"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("r11"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r25")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("r12"), ExtResource("r26"), ExtResource("r27")])
+dodge = ExtResource("r28")

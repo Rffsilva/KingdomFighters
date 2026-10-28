@@ -286,7 +286,7 @@ New Skills from this rebuild are in bold. The Wizard no longer has Fireball and 
 | **Starfall** | Magic | 16 / 36 / 30 | 6 × 9 | Stars rain on a **huge area** around the Wizard (radius 150), hitting every 6 frames. |
 
 ### The Monk preset
-A martial artist charged with lightning, throwing waves of light with the fists and waves of wind with the scythe (added 2026-10-15; stats, armor and new Skills **Proposed**). Data: `data/presets/monk.tres`. Every Skill is **Ranged, Holy or Neutral**, the types its weapons (Ranged and Holy) can use. Dragon Punch and Barrage stay the Fists' Melee moves; the Monk has its own Ranged versions (Ascending Dragon, Hundred Hands of Heaven).
+A martial artist charged with lightning, throwing waves of light with the fists and waves of wind with the scythe (added 2026-10-15; stats, armor and new Skills **Proposed**). Data: `data/presets/monk_windreaper.tres`. Every Skill is **Ranged, Holy or Neutral**, the types its weapons (Ranged and Holy) can use. Dragon Punch and Barrage stay the Fists' Melee moves; the Monk has its own Ranged versions (Ascending Dragon, Hundred Hands of Heaven).
 
 | | Monk |
 |---|---|
@@ -406,7 +406,7 @@ A holy knight who burns the wicked and shrugs off wounds. Level 30, 180 points: 
 Buffs use the default aura (no HUD color of their own yet).
 
 ### Gladiator preset (2026-10-15)
-The arena showman: a level 30 **Gladiator** (Strength / Precision) built for the Presets tab. Every new number is **Proposed**. Data: `data/presets/gladiator.tres`.
+The arena showman: a level 30 **Gladiator** (Strength / Precision) built for the Presets tab. Every new number is **Proposed**. Data: `data/presets/gladiator_colosseum_halberd.tres`.
 
 | | Gladiator |
 |---|---|
@@ -522,7 +522,7 @@ New Skills in bold (all **Proposed**). Damage at 0 stats; Magic and Holy Skills 
 | **Time Warp** (Ultimate) | Magic | 14 / 6 / 28 | 3 bars | 22 | Ultimate | The closest fit to "rewind 5 seconds" (a real rewind is a new mechanic): the Scholar **slips 40 px back** through its SF, a clock-burst **all around** (radius 110, push 60, hitstun 40), **heals 40** (scales), then the **Time Warp** buff, hit or miss: 10 s, **Stamina and Mana refilled**, attacks and Specials 25% faster, +20% movement. |
 
 ### Druid preset (Strength / Intelligence)
-Added 2026-10-15: a wild caster of roots, thorns, blight and beasts. Set 1 (two cudgels) is the **grove warden**: roots and thorns that drag, hold and ward. Set 2 (the spear) is the **wild hunt**: pounces, a blight cloud, bark skin and a stampede of spirit beasts. Every number is **Proposed**. Data: `data/presets/druid.tres`.
+Added 2026-10-15: a wild caster of roots, thorns, blight and beasts. Set 1 (two cudgels) is the **grove warden**: roots and thorns that drag, hold and ward. Set 2 (the spear) is the **wild hunt**: pounces, a blight cloud, bark skin and a stampede of spirit beasts. Every number is **Proposed**. Data: `data/presets/druid_elderthorn_spear.tres`.
 
 | | Druid |
 |---|---|
@@ -563,7 +563,7 @@ New Skills in bold. The earth Skills it also learned are the Barbarian's (Streng
 | **Rebirth of the Grove** | Magic | 12 / 6 / 26 | 22 | Learned, not equipped. A burst of new growth **all around** (radius 110, push 70) that **heals 40 Health** | Str 20 / Int 25 |
 
 ### Assassin preset (prototype)
-A third preset (2026-10-15): the **Assassin**, a magic assassin who freezes, strikes and vanishes. Level 30, 180 stat points, every number **Proposed**. Data: `data/presets/assassin.tres`.
+A third preset (2026-10-15): the **Assassin**, a magic assassin who freezes, strikes and vanishes. Level 30, 180 stat points, every number **Proposed**. Data: `data/presets/assassin_gloamfrost_spellblade.tres`.
 
 | | Assassin |
 |---|---|

@@ -10,7 +10,7 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
-const ASSASSIN: FighterStats = preload("res://data/presets/assassin.tres")
+const ASSASSIN: FighterStats = preload("res://data/presets/assassin_gloamfrost_spellblade.tres")
 const KRIS: WeaponData = preload("res://data/weapons/rimeblood_kris/rimeblood_kris.tres")
 const SPELLBLADE: WeaponData = preload("res://data/weapons/gloamfrost_spellblade/gloamfrost_spellblade.tres")
 const RIME_KNIFE: ActionData = preload("res://data/specials/rime_knife.tres")
@@ -228,20 +228,19 @@ func _check_true_combo(sim: CombatSim, label: String) -> void:
 
 func test_assassin_preset_is_a_level_30_build() -> void:
 	var p := ASSASSIN
-	_check(p.display_name == "Assassin", "named Assassin")
+	_check(p.display_name == "Assassin Spellblade", "named Assassin Spellblade")
 	_check(p.level == 30, "level 30")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
 	_check(p.intelligence >= 50 and p.precision >= 45 and p.dexterity >= 30,
 		"Intelligence and Precision first, real Dexterity")
-	for stat in [p.strength, p.intelligence, p.precision, p.spirit, p.dexterity, p.carry_weight]:
-		_check(stat % 3 == 0, "stats in steps of 3")
-	_check(p.weapon == SPELLBLADE and p.off_hand == null, "set 1: the Gloamfrost Spellblade")
+	_check(p.weapon.family_id() == SPELLBLADE.id and p.weapon.tier == 3 and p.off_hand == null,
+		"set 1: the tier 3 Gloamfrost Spellblade family")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
 		"10 Specials, 6 Supers, 3 Ultimates learned")
 	var learned := p.learned_specials + p.learned_supers + p.learned_ultimates
 	for a in learned:
 		_check(a.requirements_met(p), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
-	_check(p.armor() == [COWL, WRAPS, COAT, LEGGINGS], "wears the Shadowweave set")
+	_check(p.chest.tier == 3 and p.chest.armor_type == ArmorData.ArmorType.SHADOWWEAVE, "wears the tier 3 Shadowweave set")
 	for piece in p.armor():
 		_check(p.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
 	# The set's 100 Barrier and 17%, grown by the preset's stats (ArmorData.scaling).

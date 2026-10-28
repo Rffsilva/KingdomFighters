@@ -5,9 +5,9 @@ extends SceneTree
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
-const GLADIATOR: FighterStats = preload("res://data/presets/gladiator.tres")
-const CLERIC: FighterStats = preload("res://data/presets/cleric.tres")
-const WIZARD: FighterStats = preload("res://data/presets/wizard.tres")
+const GLADIATOR: FighterStats = preload("res://data/presets/gladiator_colosseum_halberd.tres")
+const CLERIC: FighterStats = preload("res://data/presets/cleric_penitent_lash.tres")
+const WIZARD: FighterStats = preload("res://data/presets/wizard_wand.tres")
 
 var _failures: Array[String] = []
 

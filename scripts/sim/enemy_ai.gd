@@ -18,6 +18,11 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		f.ai_cooldown -= 1
 
 	var target_index := sim.nearest_opponent(i)
+	# Hit from outside its aggro range (a bow, a spell): go after the attacker.
+	var by := f.provoked_by
+	if by >= 0 and by < sim.fighters.size() and sim.fighters[by].status != FighterState.Status.KO \
+			and (target_index == -1 or sim.gap_px(f, sim.fighters[target_index]) > p.aggro_range):
+		target_index = by
 	if target_index == -1:
 		f.ai_mode = Mode.IDLE
 		return input
@@ -26,7 +31,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	var toward := Facing.from_offset(d.x, d.y)
 	var away := Facing.from_offset(-d.x, -d.y)
 	var gap := sim.gap_px(f, t)
-	if gap > p.aggro_range:
+	if gap > p.aggro_range and f.provoked_by < 0:
 		f.ai_mode = Mode.IDLE
 		return input
 	var w := sim.weapon_of(f)

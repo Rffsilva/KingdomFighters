@@ -93,6 +93,8 @@ var gate: DungeonGate
 ## The Arena Master's menu (Online mode only).
 var desk: Control
 var menu: CourtyardMenu
+## The menu's go-offline button (Online mode sets it; empty hides it).
+var offline_text := ""
 ## What the top left calls the courtyard (the gate hall has its own name).
 var home_place := ""
 ## What the menu's leave button says.
@@ -175,6 +177,8 @@ func _ready() -> void:
 	gate.descend.connect(_on_descend)
 	layer.add_child(gate)
 	menu = CourtyardMenu.new(bindings, leave_text, pause_in_menu)
+	menu.offline_text = offline_text
+	menu.offline_pressed.connect(_go_offline)
 	menu.info_provider = func(): return CharacterInfo.text(sim, sim.fighters[0])
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_leave)
@@ -651,6 +655,11 @@ func _on_pen_changed() -> void:
 
 func _leave() -> void:
 	get_tree().change_scene_to_file(KINGDOM)
+
+
+## Online mode only: leaves the room and plays the same character in the offline castle.
+func _go_offline() -> void:
+	pass
 
 
 func _use_names() -> String:

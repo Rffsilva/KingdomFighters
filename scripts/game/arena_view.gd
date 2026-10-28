@@ -139,7 +139,7 @@ var show_opponent := true
 var live_floor: Callable
 ## Whether a small Health bar shows over every wounded fighter but the first.
 var overhead_bars := false
-## The stack of thin bars over a played fighter's head: Health, then Stamina and
+## The stack of thin bars over a played fighter's head: Stamina and
 ## Mana while they are spent, then the Super gauge once it holds a bar.
 var halo_bars := true
 ## The fighter the HUD shows (a dungeon party's player; the others get overhead bars).
@@ -2472,7 +2472,8 @@ func _draw_popups() -> void:
 func _draw_halo(f: FighterState) -> void:
 	if f.status == FighterState.Status.KO:
 		return
-	var rows: Array[Array] = [[f.health() / maxf(f.max_health(), 1.0), STYLE.health, 5.0]]
+	# No Health row: the HUD already shows it, one Health bar at a time.
+	var rows: Array[Array] = []
 	if f.stamina() < f.max_stamina():
 		rows.append([f.stamina() / maxf(f.max_stamina(), 1.0), STYLE.stamina, 3.0])
 	if f.max_mana() > 0 and f.mana() < f.max_mana():
@@ -2480,6 +2481,8 @@ func _draw_halo(f: FighterState) -> void:
 	var super_max := sim.super_max_milli(f)
 	if f.stats.has_super_gauge() and super_max > 0 and f.super_milli > 0:
 		rows.append([f.super_milli / float(super_max), STYLE.grace, 3.0])
+	if rows.is_empty():
+		return
 	var width := 48.0
 	var total := 0.0
 	for r in rows:
@@ -2490,7 +2493,7 @@ func _draw_halo(f: FighterState) -> void:
 	for r in rows:
 		draw_rect(Rect2(at + Vector2(0, y), Vector2(width * clampf(r[0], 0.0, 1.0), r[2])), r[1])
 		y += r[2] + 1.0
-	if rows.size() > 1 and f.stats.has_super_gauge() and super_max > 0 and f.super_milli > 0:
+	if f.stats.has_super_gauge() and super_max > 0 and f.super_milli > 0:
 		# A tick per full Super bar on the gauge row.
 		var per_bar := sim.config.super_bar_size * 1000
 		var gy := at.y + y - 4.0

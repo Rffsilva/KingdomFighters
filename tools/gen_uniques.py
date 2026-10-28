@@ -129,6 +129,10 @@ def write_unique(family):
             continue
         old = int(f.get(k, "0"))
         f[k] = str(v(old) if callable(v) else v)
+    # No cone unless the Unique's own entry asks for one (-1 turns off the
+    # default cone a chain move gets): a thrust or a whip is a line.
+    if "cone_percent" not in over:
+        f["cone_percent"] = "-1"
     # Header lines must come before [resource] with a blank line, like the others.
     head = head.rstrip("\n") + "\n\n"
     if family in FOLLOWS:

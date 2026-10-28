@@ -28,8 +28,8 @@ const RAGE_GRAB: ActionData = preload("res://data/supers/rage_grab.tres")
 const WHIRLWIND: ActionData = preload("res://data/supers/whirlwind.tres")
 const ENRAGED: BuffData = preload("res://data/supers/enraged.tres")
 const THUNDER_GOD: ActionData = preload("res://data/supers/thunder_god.tres")
-const BARBARIAN: FighterStats = preload("res://data/presets/barbarian.tres")
-const WIZARD: FighterStats = preload("res://data/presets/wizard.tres")
+const BARBARIAN: FighterStats = preload("res://data/presets/barbarian_war_hammer.tres")
+const WIZARD: FighterStats = preload("res://data/presets/wizard_wand.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const GREATMAUL: WeaponData = preload("res://data/weapons/greatmaul/greatmaul.tres")
 const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
@@ -147,6 +147,7 @@ func _init() -> void:
 		test_weapon_hits_restore_mana_special_hits_dont,
 		test_fireball_flies_and_hits_with_light_poise,
 		test_fireball_can_be_parried,
+		test_ranged_hit_wakes_and_provokes,
 		test_fireball_passes_through_a_dodge,
 		test_lightning_dash_passes_through_and_hits,
 		test_lightning_dash_links_into_light_when_spaced,
@@ -1637,6 +1638,28 @@ func test_fireball_flies_and_hits_with_light_poise() -> void:
 		hit_elite = hit_elite or elite.fighters[1].health() < elite.fighters[1].stats.max_health
 		_check(elite.fighters[1].status != FighterState.Status.HITSTUN, "an elite doesn't flinch from it")
 	_check(hit_elite, "the fireball hit the elite")
+
+
+## A sleeping monster far outside its aggro range wakes when a fireball hits it,
+## and then goes after the shooter (a quiet one stays where it is).
+func test_ranged_hit_wakes_and_provokes() -> void:
+	var sim := _special_sim(400)
+	var player := sim.fighters[0]
+	var mob := sim.fighters[1]
+	mob.stats = mob.stats.duplicate()
+	mob.stats.ai = BRIGAND.ai.duplicate()
+	mob.stats.ai.aggro_range = 100
+	mob.stats.ai_attack_interval = 0
+	mob.stats.team = 2
+	player.stats.team = 1
+	mob.dormant = true
+	var events := _run(sim, 1)
+	_check(mob.dormant and mob.provoked_by == -1, "asleep before any hit")
+	_run(sim, 1, {sim.tick: [_input("x"), null]})
+	events = _run(sim, 120)
+	_check(_has_event(events, "hit") or mob.health() < mob.stats.max_health, "the fireball hit the sleeper")
+	_check(not mob.dormant, "a ranged hit wakes the monster")
+	_check(mob.provoked_by == 0, "...and it remembers the shooter")
 
 
 func test_fireball_can_be_parried() -> void:

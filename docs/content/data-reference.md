@@ -190,7 +190,7 @@ A `hit` event carries `damage` (after armor, Barrier included), `lightning` (a b
 | Armor not in a set | `data/armor/standalone/<armor id>.tres` | `art/armor/<armor id>/` |
 | Special | `data/specials/<id>.tres` (+ `<id>_projectile.tres`) | arm motion in `art/human/rig.tres` |
 | Super / Ultimate | `data/supers/<id>.tres` (+ projectile, follow-ups, buff) | arm motion in `art/human/rig.tres` |
-| Preset character | `data/presets/<id>.tres` (a FighterStats: level, stats, weapons, armor, Skills of both sets, learned Skills) | |
+| Preset character | `data/presets/<archetype>_<weapon family>.tres` (written by `tools/gen_presets.py`) (a FighterStats: level, stats, weapons, armor, Skills of both sets, learned Skills) | |
 
 ## Training catalog (`scripts/game/training_catalog.gd`)
 `data/training_catalog.tres` lists what the Training Room's Loadout tab offers: `weapons`, `armor` (all slots; the tab sorts them), `specials`, `supers`, `ultimates`, and `presets` (FighterStats in `data/presets/`: the Presets tab's characters; the first is the starting loadout). Add new content to the matching array. The design-rules test (`test_training_catalog_follows_design_rules`) checks every entry.

@@ -24,3 +24,4 @@ push_frames = 8
 gatling_slot = 3
 projectile = ExtResource("2_projectile")
 area_radius = 76
+cone_percent = -1
