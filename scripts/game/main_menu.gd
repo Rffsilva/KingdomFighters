@@ -179,10 +179,10 @@ func _build_main() -> Control:
 	var column := _menu_column(64)
 	var title := column.get_child(0) as Label
 	title.text = "Kingdom Fighters"
-	_first_button = _menu_button(column, "Battle", _show_battle, &"battle")
-	_menu_button(column, "Kingdom", func():
+	_first_button = _menu_button(column, "Play", func():
 		_open_battle = false
 		get_tree().change_scene_to_file(KINGDOM), &"kingdom")
+	_menu_button(column, "Battle", _show_battle, &"battle")
 	_menu_button(column, "Settings", _show_settings, &"settings")
 	_menu_button(column, "Info", _show_info, &"info")
 	# The footer: which release this is. It goes under the buttons: the page is a
