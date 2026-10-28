@@ -665,17 +665,17 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 			_body.get_child(_body.get_child_count() - 1).grab_focus()
 		return
 	var left := _draft.rerolls_left(kind, rules)
-	_text("Learn a new %s, or upgrade one you have. Offers are drawn like a raffle: each %s gets a ticket per point you have in the stats it requires, minus %d per point you're short of them (up to %d short; %d tickets in all). One you can't use yet stays locked until you meet its requirements." % [
-		kind_name, kind_name, rules.offer_missing_point_penalty, rules.offer_lookahead_points, total])
+	_text("Learn a new %s, or upgrade one you have." % kind_name)
 	var first: Button = null
 	for skill in _offer:
 		var needs := skill.requirements_text()
 		var missing := SkillOffers.missing_points(skill, s)
-		var b := _skill_card(skill, "%s %s · %s%s · %d tickets" % [
-			ActionData.skill_class_name(skill.required_class), kind_name,
-			"requires " + needs if needs != "" else "no requirements, no weapon needed",
-			" (%d more, locked until then)" % missing if missing > 0 else "",
-			SkillOffers.weight(skill, s, rules)], SkillReadout.text(skill, geared, CONFIG))
+		var b := _skill_card(skill, "%s%s%s" % [
+			ActionData.skill_class_name(skill.required_class),
+			" · needs " + needs if needs != "" else "",
+			"  (%d short, locked)" % missing if missing > 0 else ""], SkillReadout.text(skill, geared, CONFIG))
+		b.tooltip_text = "%d tickets of %d in the offer raffle: a ticket per point in the stats it needs, minus %d per point short." % [
+			SkillOffers.weight(skill, s, rules), total, rules.offer_missing_point_penalty]
 		b.pressed.connect(_picked.bind(skill))
 		_body.add_child(b)
 		if first == null:
