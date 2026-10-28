@@ -2,7 +2,7 @@
 from the 8-bit voices in synth.py. `build_all()` returns {name: int8 samples}.
 
 Sounds are chosen by category, not one per Skill: scripts/game/sound_map.gd
-turns an action's data (its damage type, projectile or area shape, weight)
+turns an action's data (its element, projectile or area shape, weight)
 into one of these names, so a new weapon or Skill has a sound the moment it
 exists. The names are listed in docs/content/sound-list.md.
 
@@ -72,7 +72,7 @@ def whoosh(dur, hi, lo, peak=0.35, rate_curve=1.0):
     return noise(glide(hi, lo, dur, rate_curve)) * s.swell(dur, peak)
 
 
-# --- Type flavours: the tonal character of each damage type ------------
+# --- Type flavours: the tonal character of each element ------------
 
 def flavor(kind, dur, scale=1.0):
     """A short layer that makes a hit or a cast sound like `kind`."""
@@ -516,6 +516,11 @@ def armor_clang():
                         burst(0.035, 12000, 5000, 0.015) * 0.5), 0.5)
 
 
+def thorns_hit():
+    return s.finish(mix(*[(blip(note("A5"), note("E5"), 0.04, 0.125, 0.02) * 0.4, i * 0.025) for i in range(3)], burst(0.08, 9000, 3000, 0.03) * 0.4,
+                        thump(note("G2"), note("G1"), 0.08) * 0.35), 0.5)
+
+
 def ko():
     out = mix(thump(note("E2"), note("E1"), 0.5) * 1.0, pulse(glide(note("E5"), note("E2"), 0.55, 0.8), 0.25) * decay(0.55, 0.25) * 0.5, burst(0.5, 8000, 500, 0.18) * 0.8,
               (s.bitcrush(pulse(glide(note("B3"), note("B1"), 0.5), 0.5), 4) * decay(0.5, 0.3) * 0.4, 0.15))
@@ -897,6 +902,7 @@ def recipes():
     r["barrier_hit"] = barrier_hit
     r["barrier_break"] = barrier_break
     r["armor_clang"] = armor_clang
+    r["thorns_hit"] = thorns_hit
     r["bones_rise"] = bones_rise
     r["bones_broken"] = bones_broken
     for kind in UI:

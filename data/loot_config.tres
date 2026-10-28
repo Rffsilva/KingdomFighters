@@ -15,3 +15,6 @@ potion_scatter_px = 40
 coin_scatter_px = 90
 coin_ready_ticks = 25
 pickup_radius_px = 28
+fighter_coins = 3
+fighter_coin_value_per_level = 3
+fighter_potions = 2

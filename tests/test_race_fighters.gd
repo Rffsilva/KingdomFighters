@@ -28,6 +28,7 @@ func _init() -> void:
 	_test_floor_two_ends_with_a_fighter()
 	_test_arena_fighters()
 	_test_a_fight()
+	_test_rewards()
 	if _failures.is_empty():
 		print("test_race_fighters: all passed")
 		quit(0)
@@ -243,3 +244,41 @@ func _test_a_fight() -> void:
 		var inputs: Array[SimInput] = [SimInput.new()]
 		sim.step(inputs)
 	_check(sim.fighters[0].health_milli < before, "a level 25 Vex hurts a level 1 hero")
+
+
+## A named Fighter pays more XP than a plain one, drops coins and potions, and
+## its floor's chest adds rolls (never its own kit).
+func _test_rewards() -> void:
+	var xp: XpConfig = load("res://data/xp_config.tres")
+	var plain := XpRules.kill_pool(xp, &"fighter", 10)
+	var named := XpRules.kill_pool(xp, &"fighter", 10, false, true)
+	_check(named > plain and named == plain * xp.race_fighter_percent / 100, "a named Fighter pays more XP than a plain one")
+	var race := _race(&"goblin")
+	var f := RaceFighters.of_race(&"goblin")[0]
+	var stats := DungeonRunner.named_fighter_stats(f.id, race, 12)
+	var loot: LootConfig = load("res://data/loot_config.tres")
+	_check(stats.drop_coins == loot.fighter_coins and stats.coin_value == loot.fighter_coin_value_per_level * 12
+			and stats.drop_potions == loot.fighter_potions, "a named Fighter drops coins and potions worth its level")
+	var crypt: DungeonTheme = load("res://data/dungeons/themes/crypt.tres")
+	_check(crypt.fighters_guarding(3) == 1 and crypt.fighters_guarding(4) == 0 and crypt.fighters_guarding(1) == 0,
+			"only the Fighter floor adds the chest's rolls (not the boss floor)")
+	_check(DungeonRewards.fighters_guarding(&"crypt", 3) == 1 and DungeonRewards.fighters_guarding(&"nowhere", 3) == 0,
+			"the server finds it from the theme id")
+	var chest: ChestConfig = load("res://data/loot/chest_config.tres")
+	var pool: GearPool = load("res://data/loot/gear_pool.tres")
+	var base := ChestRoller.roll(chest, pool, 3, 0, &"barbarian", 77, 0)
+	var more := ChestRoller.roll(chest, pool, 3, 0, &"barbarian", 77, 0, false, null, 1)
+	var capped := ChestRoller.roll(chest, pool, 3, 0, &"barbarian", 77, 0, false, null, 99)
+	_check(more.gear.size() == base.gear.size() + chest.fighter_gear_rolls, "a Fighter adds gear rolls")
+	_check(_total(more.jewels) == _total(base.jewels) + chest.fighter_jewel_rolls, "a Fighter adds jewel rolls")
+	_check(_total(more.gems) == _total(base.gems) + chest.fighter_gem_rolls, "a Fighter adds gem rolls")
+	_check(capped.gear.size() == base.gear.size() + chest.fighter_gear_rolls * chest.fighter_rolls_max, "the extra rolls are capped")
+	var again := ChestRoller.roll(chest, pool, 3, 0, &"barbarian", 77, 0, false, null, 1)
+	_check(str(again.jewels) == str(more.jewels) and again.gear.size() == more.gear.size(), "the rolls are the same on every machine")
+
+
+func _total(a: Array) -> int:
+	var n := 0
+	for v in a:
+		n += v
+	return n

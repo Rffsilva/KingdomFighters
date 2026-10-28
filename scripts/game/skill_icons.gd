@@ -3,7 +3,7 @@ extends RefCounted
 ## Where the icons of Skills are (Specials, Supers and Ultimates; docs/design/
 ## item-icons.md). A Skill has no art of its own: it is drawn as the shape of
 ## its effect (art/icons/skills/<shape>.png, greys made by tools/gen_item_icons.py)
-## recolored with its damage type's colors, the way the arena draws it, so every
+## recolored with its element's colors, the way the arena draws it, so every
 ## Skill, old or new, has an icon from its effect look alone. A Skill with no
 ## shape (a heal, a dash, a buff, a weapon strike) takes the glyph of what it
 ## is: Heal, Dash, its buff's main effect, or the kind of motion it plays.
@@ -172,24 +172,24 @@ static func main_buff_effect(b: BuffData) -> int:
 	return best
 
 
-## The damage type of `a`: its own entry in the effect looks, else its next
+## The element of `a`: its own entry in the effect looks, else its next
 ## stage's, else Blunt's.
-static func damage_type(a: ActionData) -> StringName:
+static func element(a: ActionData) -> StringName:
 	var stage := a
 	for n in 6:
 		if stage == null:
 			break
-		if LOOKS.damage_types.has(stage.id):
-			return LOOKS.damage_types[stage.id]
+		if LOOKS.elements.has(stage.id):
+			return LOOKS.elements[stage.id]
 		stage = stage.next_action
 	if a.self_buff and LOOKS.buff_types.has(a.self_buff.id):
 		return LOOKS.buff_types[a.self_buff.id]
 	return &"blunt"
 
 
-## [glow, core] of `a`'s damage type from `style`.
+## [glow, core] of `a`'s element from `style`.
 static func colors(style: ArtStyle, a: ActionData) -> Array:
-	return style.aura_colors(damage_type(a))
+	return style.aura_colors(element(a))
 
 
 ## Special, Super (1 bar) or Ultimate (3 bars).
@@ -205,7 +205,7 @@ static func bars(a: ActionData) -> int:
 	return [0, 1, 3][kind(a)]
 
 
-## A material recoloring a glyph with `style`'s colors for damage type
+## A material recoloring a glyph with `style`'s colors for element
 ## `type` (one per type, shared by every icon of it).
 static func material(style: ArtStyle, type: StringName) -> ShaderMaterial:
 	if not _materials.has(type):
@@ -220,7 +220,7 @@ static func material(style: ArtStyle, type: StringName) -> ShaderMaterial:
 
 
 ## `a`'s icon as one finished texture, recolored on the CPU (cached by glyph
-## and damage type), for places that draw with draw_texture_rect and so can't
+## and element), for places that draw with draw_texture_rect and so can't
 ## use the material: the fight HUD's Skill bar.
 ## With `side` > 0 the icon is shrunk to that many px first, which keeps a menu
 ## that lists hundreds of Skills quick (each glyph and type pair is made once).
@@ -229,7 +229,7 @@ static func colored(style: ArtStyle, a: ActionData, side := 0) -> Texture2D:
 	var source := texture(a, small)
 	if source == null:
 		return null
-	var type := damage_type(a)
+	var type := element(a)
 	return _recolor(style, source, type, "%s/%s/%s/%d/%d/%s" % [glyph_key(a), type, status_mark(a), main_stat(a), side, small], side)
 
 

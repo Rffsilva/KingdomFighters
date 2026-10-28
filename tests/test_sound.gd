@@ -22,7 +22,7 @@ func _init() -> void:
 		test_every_weapon_move_has_sounds,
 		test_every_skill_has_sounds,
 		test_data_names_real_sounds,
-		test_every_damage_type_has_sounds,
+		test_every_element_has_sounds,
 		test_every_effect_shape_has_a_sound,
 		test_categories_pick_fitting_sounds,
 		test_skills_of_a_category_differ_in_pitch,
@@ -99,9 +99,9 @@ func test_data_names_real_sounds() -> void:
 		_check(_bank.has(n), "flying shape sound %s" % n)
 
 
-## A new damage type in the ArtStyle needs its sounds too.
-func test_every_damage_type_has_sounds() -> void:
-	for type in STYLE.damage_type_colors:
+## A new element in the ArtStyle needs its sounds too.
+func test_every_element_has_sounds() -> void:
+	for type in STYLE.element_colors:
 		for tier in ["l", "m", "h"]:
 			_check(_bank.has("hit_%s_%s" % [type, tier]), "hit_%s_%s" % [type, tier])
 		_check(_bank.has("cast_%s" % type), "cast_%s" % type)
@@ -142,7 +142,7 @@ func test_categories_pick_fitting_sounds() -> void:
 		_check(a != null, "%s loads" % path)
 		if a:
 			_check(MAP.start_sound(a) == expect[path], "%s sounds like %s, not %s" % [a.id, expect[path], MAP.start_sound(a)])
-	# A hit sounds like its damage type and weight.
+	# A hit sounds like its element and weight.
 	_check(MAP.hit_sound(&"fireball", ActionData.Poise.LIGHT) == &"hit_fire_l", "fire hit")
 	_check(MAP.hit_sound(&"hunting_bow_heavy", ActionData.Poise.HEAVY) == &"hit_pierce_h", "pierce hit")
 	_check(MAP.hit_sound(&"fireball", ActionData.Poise.ULTIMATE) == &"hit_fire_h", "an Ultimate hits heavy")
@@ -249,7 +249,7 @@ func test_races_have_voices() -> void:
 
 
 ## Fists against a dummy: the swing sounds once, when it comes out, and the
-## hit once, with the damage type and weight of the hit.
+## hit once, with the element and weight of the hit.
 func test_director_plays_a_fight_once() -> void:
 	var sim := _fight()
 	var director := SoundDirector.new()

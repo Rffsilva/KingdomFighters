@@ -7,15 +7,15 @@ This file is the style guide: what to make, in which colors, how a new thing get
 ## The rules in short
 1. **Facets, not lines.** One flat color per triangle, lit from the top left, a thin dark rim (about 0.9 px) around each layer's silhouette. Nothing gets a gradient or a hand-drawn outline.
 2. **Everything comes from a model.** New art is a model in `tools/lowpoly/` rendered by a generator in `tools/` (`gen_lowpoly_art.py` for fighters, armor and weapons, `gen_terrain_art.py` for the world, `gen_item_icons.py` for icons), never a hand drawing and never a flat shape in a painter, so a new thing matches the rest without extra work.
-3. **Grey art, game colors.** The world's stone and the Skills' glyphs are rendered in grey and tinted by the game (`TerrainArt.tint`, `SkillIcons` recoloring), so a theme or a damage type is a few colors in data, not new art.
+3. **Grey art, game colors.** The world's stone and the Skills' glyphs are rendered in grey and tinted by the game (`TerrainArt.tint`, `SkillIcons` recoloring), so a theme or an element is a few colors in data, not new art.
 4. **The world is desaturated, the fighters and effects saturated.** Whatever matters to combat is brighter than anything in the environment; a floor must stay quieter than the monsters on it (the Graveyard's floor was lightened for that).
-5. **Palette and damage type colors live in the `ArtStyle` resource**; draw code never hard-codes them.
+5. **Palette and element colors live in the `ArtStyle` resource**; draw code never hard-codes them.
 
 ## Pillars (all still true)
 1. **Readable first.** Combat is frame data. A startup, a hitbox, a parry must read at a glance, at gameplay zoom, on a phone. Silhouette and color beat detail.
 2. **Cute fighters, grim world.** Proportions and faces are Cult of the Lamb; themes, ruins and enemies are Elden Ring. Gore is stylized: ink splashes and bursts, not realism.
 3. **Gold is grace.** Gold means power, safety and the player's progress: the Super gauge, the castle, sites of rest, legendary loot. Don't spend it on decoration.
-4. **Every damage type is a look.** A Fire Special and an Arcane Special must be told apart by color and shape alone (see [Damage types](#damage-types)).
+4. **Every element is a look.** A Fire Special and an Arcane Special must be told apart by color and shape alone (see [Damage types](#damage-types)).
 5. **Hand-drawn, cutout-animated.** Drawn parts moved by code (see [art.md](art.md)). Art stays swappable: the palette is a resource, not code.
 
 ## Tone (Elden Ring x Cult of the Lamb)
@@ -71,8 +71,8 @@ Elden Ring's convention, so it reads at once: **Health** blood red #b8323a, **St
 - **Family colors (Proposed)**: each family picks a **primary** (tabard, cloak, hood) and a **trim** color from a set of 12 deep heraldic colors (crimson, ultramarine, forest, plum, ochre...). Drawn as palette swaps of two reserved colors on armor layers, so any armor can wear any family's colors.
 - **State tints** stay functional: hitstun red, blockstun blue, startup warm, recovery gray, invulnerable translucent.
 
-## Damage types
-Each of the 10 damage types ([damage-types.md](soft-classes/damage-types.md)) has a **glow** and a **core** color and a **shape**. Effects, projectiles, auras and loot glows of that type use them. The colors are in the `ArtStyle` (`damage_type_colors`).
+## Elements
+The game has **one element** ([damage-types.md](soft-classes/damage-types.md)); a Skill's **element** (Blunt, Slash, Pierce, Arcane, Holy, Fire, Nature, Ice, Sacred, Lightning, plus Ki) is flavor only: art and sound. Each of the 10 elements has a **glow** and a **core** color and a **shape**. Effects, projectiles, auras and loot glows of that type use them. The colors are in the `ArtStyle` (`element_colors`).
 
 | Type | Glow / core | Shape and motion | Elden Ring feel | Cult of the Lamb feel |
 |---|---|---|---|---|
@@ -89,10 +89,10 @@ Each of the 10 damage types ([damage-types.md](soft-classes/damage-types.md)) ha
 
 - **Readability rule**: the **core** is bright and outlined in ink; the **glow** is translucent. Telegraphs (an SF windup, an area about to land) use the glow alone; the hit uses the core.
 - **Fire vs Holy** are close in hue: Fire is orange-red with ragged edges, Holy is yellow-gold with straight vertical shapes. Keep the shapes apart.
-- **Neutral** Skills (no type yet) use Blunt's colors. The Neutral body Skills' ki (palms, ki balls, beams, auras) has a look of its own, **Ki** (#3ec9a7 / #e6fff8, a jade green), an art-only entry in `damage_type_colors`: not a damage type of the sim.
+- **Neutral** Skills (no type yet) use Blunt's colors. The Neutral body Skills' ki (palms, ki balls, beams, auras) has a look of its own, **Ki** (#3ec9a7 / #e6fff8, a jade green), an art-only entry in `element_colors`: not an element of the sim.
 
 ## Skill effects
-Every Skill has a **look** of its own, as data in the `EffectLooks` resource ([art/style/effects.tres](../../art/style/effects.tres), class in `scripts/game/effect_looks.gd`): its **damage type** (the colors above) and the **shape** of its projectile, ground strike or area. The arena view draws the shapes; the sim never reads this file.
+Every Skill has a **look** of its own, as data in the `EffectLooks` resource ([art/style/effects.tres](../../art/style/effects.tres), class in `scripts/game/effect_looks.gd`): its **element** (the colors above) and the **shape** of its projectile, ground strike or area. The arena view draws the shapes; the sim never reads this file.
 
 | Kind | Shapes |
 |---|---|
@@ -102,10 +102,10 @@ Every Skill has a **look** of its own, as data in the `EffectLooks` resource ([a
 | Areas around the user | `shockwave`, `quake` (cracks and rocks), `spin` (whirling blades), `nova` (rays and a flash), `vortex`, `frost` (ice crystals), `flames`, `thorns`, `bloom` (petals and leaves), `holy_light` (columns from the sky), `rune_ring`, `sky_bolts`, `meteor_shower`, `sky_lightning`, `clock`, `roar` (a shout's rings), `sweep` (a low arc along the floor), `chi` (rising ki motes and rings), `gale` (whirling wind of kicks) |
 | Unarmed blows (on the target, `melee_shapes`) | `fist` (a fist and impact lines), `palm` (an open hand), `kick` (an arc from the hip), `knee`, `crash` (a body blow's burst) |
 
-- A Skill's shape says **what it is** (a hatchet, a boulder, a clock face), its damage type says **what it's made of**. Two Skills share a shape only when they are the same kind of thing (two arrow volleys, two magic circles).
-- Pass-through dashes leave a streak in their colors: a zigzag for lightning, speed lines otherwise. A buff's aura takes its own entry in `buff_types`, else the damage type of the Skill of the same id.
+- A Skill's shape says **what it is** (a hatchet, a boulder, a clock face), its element says **what it's made of**. Two Skills share a shape only when they are the same kind of thing (two arrow volleys, two magic circles).
+- Pass-through dashes leave a streak in their colors: a zigzag for lightning, speed lines otherwise. A buff's aura takes its own entry in `buff_types`, else the element of the Skill of the same id.
 - Spells that mark the floor (runes, columns of light, clocks, vortexes) show their reach as a faint ring while they charge in SF.
-- `tests/test_effect_looks.gd` checks that every Skill stage has a damage type and an arm motion, and that every projectile and area has a shape that fits its kind.
+- `tests/test_effect_looks.gd` checks that every Skill stage has an element and an arm motion, and that every projectile and area has a shape that fits its kind.
 
 ## Archetypes
 Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear, poses and effects lean into, so a fighter's build reads from their silhouette. Archetypes aren't classes: these are the looks of the gear and Skills a build tends to use.
@@ -148,7 +148,7 @@ How the 4 defenses ([defenses.md](soft-classes/defenses.md)) show on the HUD and
 ## Animation
 - **Cutout puppets**: parts rotate and slide, as already built (arms posed by code from frame data).
 - **Squash and stretch** on impacts, landings and windups (Proposed): a 1 to 2 frame squash on hit, a stretch in AF.
-- **Hitstop and shake** already sell hits; add ink splash bursts (Proposed) colored by damage type.
+- **Hitstop and shake** already sell hits; add ink splash bursts (Proposed) colored by element.
 - **Idle breathing** and blinking eyes (Proposed) to make the fighters feel alive.
 
 ## Races
@@ -181,16 +181,16 @@ Kept for context; none of this describes the game today.
 
 ### In the prototype (the build log through 2026-10-21)
 Built (2026-10-13):
-- `ArtStyle` resource with the palette, the damage type colors and the title font ([art/style/kingdom.tres](../../art/style/kingdom.tres)).
+- `ArtStyle` resource with the palette, the element colors and the title font ([art/style/kingdom.tres](../../art/style/kingdom.tres)).
 - The arena: flagstone floor in 3 tones, gold light at the center, a ritual circle, embers drifting up, mist at the edges.
-- Projectiles, areas, heals and buff auras colored by their action's damage type (the Proposed classification in [damage-types.md](soft-classes/damage-types.md), mapped in the arena view until `ActionData` carries a damage type). So the Super Fireball is now fire orange, not blue.
+- Projectiles, areas, heals and buff auras colored by their action's element (the Proposed classification in [damage-types.md](soft-classes/damage-types.md), mapped in the arena view until `ActionData` carries an element). So the Super Fireball is now fire orange, not blue.
 - HUD bars and gauges framed in ink and gold, parchment text, Cinzel for combo counts, popups and the menu title. Team rings: gold for the player, red for opponents.
 - The training menu themed (`UiTheme`): ink panels, gold rims, stone buttons. Touch controls in ink and parchment.
 - Placeholder sprites regenerated with the palette, thicker ink outlines and big round eyes with a glint and blush (`tools/gen_placeholder_art.py`).
 - The fighters redrawn in the style (2026-10-13): a big round head with a fringe (head canvas now 56×52), a small bell-shaped tunic, short stubby legs with round shoes, sleeve arms with mitten hands. Shapes are drawn smooth (supersampled) with one shade tone, and each layer gets an ink outline around its silhouette. The leather set gets a stitched cap, a crimson scarf and shoulder pads; the Iron Helm is a riveted kettle helm. Weapons are chunkier. The fighters are shown about 35% larger (`rig.tres`: `art_scale` 0.675), closer to their body size and weapon reach in the sim.
 - Effects pass (2026-10-13):
   - Buff auras are no longer a translucent disc and a body tint. A buff now draws a rotating dashed sigil ring under the feet with motes rising from it, plus an accent by type: flame tongues for Rage, sparks for lightning, an arcane star, shockwaves for blunt buffs. Rage has its own buff colors (`buff_colors`).
-  - Hits burst by damage type at the target: a floor ring and star for blunt, an ink-edged crescent for slash, speed lines for pierce, a starburst otherwise. Swing smears take the attack's damage type color.
+  - Hits burst by element at the target: a floor ring and star for blunt, an ink-edged crescent for slash, speed lines for pierce, a starburst otherwise. Swing smears take the attack's element color.
   - Every effect and state tint color (flash, hitboxes, arrows, hitstun, blockstun, startup, recovery, invulnerable) now comes from the `ArtStyle` (groups Effects and State tints), so nothing in the arena view is hard-coded.
 - Attack motions (2026-10-13): a `wrist` key per motion lets the weapon follow the arm. Overhead smashes (hammer, maul, chop, smite, slam) raise the weapon high in SF and land it on the target in AF; sweeps wind up to the side and swing wide.
 - Archetype gear (2026-10-13): the presets get their own looks. The Wizard wears a violet bent-cone hat with a gold band and crystal star, and a violet hooded robe with gold trim. The Barbarian wears an ochre vest with a fur mantle and bone toggles.
@@ -203,7 +203,7 @@ Built (2026-10-13):
 - **New look (2026-10-14)**: the user asked for a complete new style, Cult of the Lamb with humans, short and wide fighters and much bigger weapons. Every sprite was redrawn (`tools/gen_placeholder_art.py`, rewritten): a big round head (54×46 px) with a mop of hair, a crown tuft, ears and a smile; a wide potato body (50 px at the belly); stubby legs that are mostly round shoes; short puffy arms with big mitten hands that close over the weapon's grip (the weapon is now drawn under the hand). The same height as before (about 90 px), about twice as wide. All armor redrawn to match: a kettle helm with a wide brim, a horned helm with big curling horns, a floppy wizard hat, a fur mantle that spills past the shoulders. Weapons are 1.5 to 2 times bigger, sized near their moves' reach. Thicker ink outlines and a shade crescent on every shape. Art is now drawn at 3x (`art_scale` 1/3). The shadow and team ring are drawn wider (`shadow_scale`), projectiles and arrows get an ink rim, and the overhead Health bar is wider. Follow-up (2026-10-15): with the sim unchanged, hits only landed with the sprites nearly touching, so the bodies in the sim were widened to match the sprites (`body_radius` 16 to 24) and the light attacks whose art reached furthest past their hitbox got longer reach (see the [decisions log](../decisions.md)).
 - Weapons and shield (2026-10-15, the user asked): weapons are where the eye goes and where the danger comes from, so every weapon is drawn 15% bigger (`WEAPON_SCALE`). The Round Shield is now a big Viking shield (64 px across, painted crimson and bone quarters, planks, a riveted iron rim and a domed boss), brought in front of the body while bashing or blocking so it reads from every facing.
 
-- **Skill effects review (2026-10-16, the user asked)**: many Skills reused the same orb, beam or ring, or a look that didn't match them. Every Skill now has its own look in `art/style/effects.tres` (see [Skill effects](#skill-effects)): 31 shapes for projectiles, strikes and areas, the missing damage types filled in (Earthquake, War Cry, Iron Skin, Bone Crusher, Titan's Wrath...), dash streaks in the dash's own colors, buff auras of Skill buffs in their Skill's colors. Arm motions that didn't fit were changed: Cataclysm and Titan's Wrath slam the ground, Spirit Stampede and Wrath of the Wild roar, Sanctuary of Light is a prayer, Forbidden Chapter raises the tome.
+- **Skill effects review (2026-10-16, the user asked)**: many Skills reused the same orb, beam or ring, or a look that didn't match them. Every Skill now has its own look in `art/style/effects.tres` (see [Skill effects](#skill-effects)): 31 shapes for projectiles, strikes and areas, the missing elements filled in (Earthquake, War Cry, Iron Skin, Bone Crusher, Titan's Wrath...), dash streaks in the dash's own colors, buff auras of Skill buffs in their Skill's colors. Arm motions that didn't fit were changed: Cataclysm and Titan's Wrath slam the ground, Spirit Stampede and Wrath of the Wild roar, Sanctuary of Light is a prayer, Forbidden Chapter raises the tome.
 
 - **Low poly (2026-10-21, the user asked)**: the base human and all 12 armor sets (leather, the Iron Helm, Warlord, Arcane, Duelist, Dawn vestments, Gladiator, Templar, Barkhide, Shadowweave, Runescribe, Pilgrim) are low-poly models (`tools/lowpoly/human.py`, `armor.py`) rendered by `tools/gen_lowpoly_art.py` with a small flat-shaded renderer (`tools/lowpoly/mesh.py`, a z-buffer, so armor is hidden where the base body is in front of it, e.g. a cape behind the legs). New proportions (about 4 heads tall, see [Low poly](#low-poly-2026-10-21)); the rig follows (`hip_height` 26, `neck_height` 55, `shoulder_height` 50, `arm_length` 24) and parts may reach below their anchor (`legs_drop`, `body_drop` for capes and robes, `head_drop` for hoods). Helms that cover the hair are drawn over a bald head (`hair_hidden_by`, `head_bald_<dir>.png`). The Warlord set takes the reference's look: dark layered plate, a fur mantle and a deep red cape. Weapons, the kick leg and Skill effects followed (below). **Bulkier (2026-10-22, the user: "Characters are a bit too thin. Make them 30% more bulkier", then "50% up from the original")**: legs, body and arms (and their armor) are drawn 50% wider and deeper than modeled, heads and heights unchanged (`BULK` in `tools/gen_lowpoly_art.py`); `shoulder_half_width` 23, the kicking leg 16 wide.
 - **Low-poly weapons (2026-10-21)**: all 31 weapons are low-poly models (`tools/lowpoly/weapons.py`), hammers and mauls as faceted octagonal blocks like the reference's hammer, blades with ground ridges, gems and holy suns that glow. Long weapons are 5 px shorter so their tips land where they did with the shorter arms. The old drawing scripts (`gen_placeholder_art.py` and the archetype ones) are gone.

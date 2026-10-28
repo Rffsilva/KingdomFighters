@@ -10,7 +10,8 @@ extends RefCounted
 
 ## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3).
 static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: int, archetype: StringName,
-		dungeon_seed: int, slot: int, boss_room_cleared := false, stats: FighterStats = null) -> ChestLoot:
+		dungeon_seed: int, slot: int, boss_room_cleared := false, stats: FighterStats = null,
+		fighters_beaten := 0) -> ChestLoot:
 	var rng := DungeonRng.new(dungeon_seed * 31 + slot * 7919 + 101)
 	var loot := ChestLoot.new()
 	var tiers := ChestConfig.as_weights(config.tier_row(level))
@@ -30,9 +31,15 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 			if piece:
 				piece.rarity = maxi(piece.rarity, config.boss_min_rarity)
 				loot.gear.append(piece)
+	var fighters := clampi(fighters_beaten, 0, config.fighter_rolls_max)
+	for i in config.fighter_gear_rolls * fighters:
+		var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, false, stats)
+		if piece:
+			loot.gear.append(piece)
 	var jewel_rolls: int = config.jewel_rolls + config.extra_jewel_rolls[difficulty]
 	if boss_room_cleared:
 		jewel_rolls += config.boss_jewel_rolls
+	jewel_rolls += config.fighter_jewel_rolls * fighters
 	var jewels := ChestConfig.as_weights(config.jewel_row(level))
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
@@ -41,7 +48,8 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 	if table:
 		loot.gems.resize(table.code_count())
 		loot.gems.fill(0)
-	var gem_rolls: int = config.gem_rolls + (config.boss_gem_rolls if boss_room_cleared else 0)
+	var gem_rolls: int = config.gem_rolls + (config.boss_gem_rolls if boss_room_cleared else 0) \
+			+ config.fighter_gem_rolls * fighters
 	for i in gem_rolls:
 		var size: int = rng.pick_weighted(gems)
 		if table == null:

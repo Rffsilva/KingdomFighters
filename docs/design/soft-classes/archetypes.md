@@ -137,7 +137,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 1. ~~**Weapon in hand**~~: decided 2026-10-14, Melee, Ranged, Magic and Holy Skills need a weapon of their type; Neutral Skills don't.
 2. **Tiers**: are 5 tiers with totals 10 / 25 / 45 / 70 / 100 the right shape? Should Ultimates only exist at the top tiers?
 3. **Neutral Skills**: should some Skills have no requirement at all (a level 1 fighter at 0 in every stat has nothing otherwise)?
-4. **Fireball**: Crusader (Fire) as its damage type says, or reworked into a Wizard Arcane bolt?
+4. **Fireball**: Crusader (Fire) as its element says, or reworked into a Wizard Arcane bolt?
 5. **Dexterity requirements**: can Skills require Dexterity (e.g. fast Ranger and Monk moves)? The field exists; only Time Slip uses it for now (Dex 20, **Proposed**).
 6. **Mentoring**: can a family member teach a Skill to one who doesn't meet its requirements yet?
 7. **Enforcing requirements**: should the sim refuse a Skill whose requirements aren't met, or only the menus and roguelike offers?

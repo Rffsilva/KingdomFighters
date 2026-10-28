@@ -156,12 +156,10 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [x] **The Gemsmith in Online mode** (built 2026-10-25, play-readiness audit, the recommended answer): the Gemsmith, the Celestial Blacksmith and the Kingdom Bank open over the Online courtyard without pausing the room, on the player's own account (the vault when signed in); the others see the result.
 - [x] **Gemsmith polish** (built 2026-10-25): a worn piece can be stored (it is taken off first), and long piece lists get Sort (default, tier, rarity, upgrade level, name) and Show (all, weapons, armor, worn) buttons.
 - [x] **Gem rework** (built 2026-10-27, [design](design/equipment-and-loot.md#gems-and-crafting)): 47 gems (thorns, Barbs, statuses, Skill gems, max Stamina, Mana, Barrier and more), a chance to lose a medium or large gem when it is set (Steady Hands halves it), setting a gem over one a full piece holds, slots 1 / 2 / 3, 2 gem rolls a chest.
-- [ ] **Wards, the damage type resist gems** (added 2026-10-27, gem rework): one gem per damage type that Reduces the damage of that type taken (flat, 1 / 2 / 4 a hit). Damage types are only art today, the sim has none.
-  **Status:** blocked · **Size:** M · **Waiting for:** damage types in the sim
 - [ ] **Gems that trade a cost for damage** (added 2026-10-27, gem rework; the user: "I would maybe consider it, but not for now"): Overcharge and similar, an exception to "damage is not a gem".
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [x] **Gem effects without a visual cue** (built 2026-10-28): Thorns damage pops on the attacker with a burst of briars (`thorns` event, `ArenaView`), and Wide Cast's bigger area and Reach's longer swing are drawn at their gem size (`CombatSim.area_radius_of` / `reach_gem_of`, the same numbers the hitbox uses).
-- [ ] **A sound for Thorns damage** (added 2026-10-28): the cue is drawn but silent; `SoundMap` could give the `thorns` event a short sting.
+- [x] **A sound for Thorns damage** (built 2026-10-28): `thorns_hit`, a short briar sting played where the attacker stands (`SoundDirector`, `tools/audio/sfx_lib.py`).
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [x] **Add / Reduce / Increase / Decrease wording across the game** (built 2026-10-28): the gems and the Glossary follow Add and Reduce (flat), Increase and Decrease (percent); older text elsewhere (Skills, stats, docs) still says Reduce for a percentage.
   **Status:** ready · **Size:** S · **Waiting for:** nothing
@@ -169,9 +167,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Races and enemies (see [design/races.md](design/races.md))
 - [x] **Fighters** of a race (built 2026-10-28): 24 named Fighters, 4 a race, built like players from an archetype, with a level and item progression tied to the monster level; they end a dungeon's second floor and fill the Arena's Fighter places. See [design/races.md](design/races.md#race-fighters-decided-and-built-2026-10-28-numbers-proposed).
 - [x] **Race Fighters: portraits and looks** (built 2026-10-28): each of the 24 Fighters has a face (an accessory on its race's head: scar, eyepatch, goggles, war paint, gold tusks, circlet, ...), a hair piece (braid, crest, mohawk, horns, antlers, halo, ...), its own skin, eye, hair, clothes and mark colors, an armor dye and a line; the line is a name card when the floor's Fighter wakes and the Gatekeeper names the race's four on the Fighter floor. See [design/races.md](design/races.md#race-fighters-decided-and-built-2026-10-28-numbers-proposed). Left: a drawn portrait for menus (the Glossary lists names and bios only).
-- [ ] **Race Fighters: drops and XP**: a named Fighter pays the Fighter rank's XP and the floor's chest only; give them a drop of their own (a piece of their gear, gold) so meeting one is worth it. (added 2026-10-28, Race Fighters thread)
-  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
-  **Ask:** should a Fighter drop one piece of what it wears (at its tier, rarity and gems) when beaten? Recommended: yes, one piece, only on the dungeon floor, rolled with `ChestRoller`'s tier rules.
+- [x] **Race Fighters: drops and XP** (built 2026-10-28): 150% XP, coins, potions and extra chest rolls, no gear of their own (Ricardo's answer). See [design/races.md](design/races.md#race-fighters-decided-and-built-2026-10-28-numbers-proposed).
 - [x] **The Skeletons** (built 2026-10-25): stat chart, bone body, the Rattling Bones passive (a pile of bones that gets up after 5 seconds unless a hit breaks it), soldier weapons, voice. See [design/races.md](design/races.md#skeletons).
 - [ ] **More races**: one for each remaining theme (caves, flooded ruins, frozen keep), each with its look, stat chart (the budget tool checks it), passive, voice and soldier weapons. (added 2026-10-25, Skeleton thread; design: [design/races.md](design/races.md))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
@@ -192,13 +188,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** how long does a stun last, can it be broken by damage, and which Skills apply it? Recommended: a hard stop for a short fixed time (1 second at most), the poise bar breaking applies it, no Skill gives it at first.
 
 ## Soft classes (see [design/soft-classes/README.md](design/soft-classes/README.md))
-- [ ] **Damage types** as mechanics (resistances and weaknesses, open question in [design/soft-classes/damage-types.md](design/soft-classes/damage-types.md)), the **hybrid weapon families**, and a **carry capacity penalty** (equip weight is only counted and shown). (added 2026-10-25)
+- [ ] The **hybrid weapon families** and a **carry capacity penalty** (equip weight is only counted and shown). (added 2026-10-25; damage types dropped from this entry 2026-10-28, the game has one damage type)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** do enemies resist or fear damage types, or are they only the look of a Skill? Does being near the carry limit slow the dodge (souls-like equip load)? Recommended: types stay a look for now; add the equip load slowdown as a number that starts at 0.
-
+  **Ask:** does being near the carry limit slow the dodge (souls-like equip load)? Recommended: add the equip load slowdown as a number that starts at 0.
 ## Item icons (see [design/item-icons.md](design/item-icons.md))
 - [x] **Item icons, stage 1** (built 2026-10-25): the icon system, every weapon and armor piece, the gear chest's Equipment tab, icons in the Training Room's Character tab.
-- [x] **Item icons, stage 2: Skills** (built 2026-10-25): 69 glyphs recolored by damage type, in the gear chest's Skills tab, the level-up offers and learned-Skills panel and the fight HUD's Skill bar.
+- [x] **Item icons, stage 2: Skills** (built 2026-10-25): 69 glyphs recolored by element, in the gear chest's Skills tab, the level-up offers and learned-Skills panel and the fight HUD's Skill bar.
 - [x] **Skill icons in the Training Room's drop-downs** (built 2026-10-25, item icons stage 4).
 - [x] **Icons in the Tutorial's cards and the Characters screen's gear pickers** (built 2026-10-25, item icons leftovers): a row of icons on each card (the weapons in hand, the Skills the step's roles use, the statuses it asks for) and an icon on every picker row.
 - [x] **Item icons, stage 3: gems, jewels, potions, gold and statuses** (built 2026-10-25): 51 gem icons, the jewels, potions, gold coin and 9 status glyphs, the Gemsmith as tiles, the gold coin and a status chip on the fight HUD.
@@ -253,13 +248,13 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** L · **Waiting for:** nothing
 - [ ] **Art for the next themes and races** (art review): a new dungeon theme tints the stone textures (colors only, in `tools/gen_dungeon_looks.py`) but wants its own set dressing, an emblem and a race with a body, head, soldier gear and bosses (caves, flooded ruins, frozen keep; see Races and enemies, "More races"). A theme that wants its own stone (moss, ice, sandstone) needs a texture variant. (added 2026-10-25, art review thread; design: [art-style.md](design/art-style.md#the-world-2026-10-25-built))
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
-  **Ask:** which theme and race next? Recommended: the Frozen Keep with a frost race (ice is the damage type with the fewest enemies), so its colors and stone read apart from the Crypt and the Graveyard.
+  **Ask:** which theme and race next? Recommended: the Frozen Keep with a frost race (ice is the element with the fewest enemies), so its colors and stone read apart from the Crypt and the Graveyard.
 - [ ] **Tier 1 armor looks drab** (art review, low): the starting tier is the dullest art in the game and the first thing a new character shows in the creator. (added 2026-10-25, art review thread; design: [equipment-and-loot.md](design/equipment-and-loot.md))
 - [ ] **Look at the creator's Weapons step in a real window** (added 2026-10-28, starting weapons thread): the step is built and tested headless (tiles, two-handed lock, preview holds the pick) but nobody has seen it in a screenshot or on a phone; check the layout (`tools/menu_audit.gd`, `PHONE=1`), the detail line and whether the weapon tiles need a clearer "main hand / off hand" header. **Status:** ready
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** should tier 1 sets get more color and a distinguishing detail each? Recommended: yes, one accent color and one trim per archetype, keeping the tier 4 sets the richest.
 
-- [ ] **Combat feedback: follow-ups** (2026-10-27): the Barrier shell, armor sparks, screen shake and the Arena's hard wave cue are built (view side only), and since 2026-10-28 so are the Settings switch for the screen shake, violet sparks on Delayed damage ticks and the hard wave pulse when a dungeon boss calls soldiers; not built: a look at the shell's size on very large bosses. (added 2026-10-27, in-world combat feedback thread; design: [art-style.md](design/art-style.md#defenses))
+- [ ] **Combat feedback: follow-ups** (2026-10-27): the Barrier shell, armor sparks, screen shake and the Arena's hard wave cue are built (view side only), and since 2026-10-28 so are the Settings switch for the screen shake, violet sparks on Delayed damage ticks and the hard wave pulse when a dungeon boss calls soldiers; the shell's size on very large bosses was checked 2026-10-28: it follows the fighter's size (`_shell_radii`, tested for Troll and Goblin). Nothing left here but looks in a real browser. (added 2026-10-27, in-world combat feedback thread; design: [art-style.md](design/art-style.md#defenses))
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 - [ ] **Hair and wide armor**: hair is kept out of the bare torso plus 2.5 px (`looks.clear_torso`), but it is drawn over the armor, so on the back facings long hair lies on top of capes and pauldrons instead of passing under them, and a Mohawk or topknot shows through a circlet's ring. (added 2026-10-25, hair clipping thread; design: [art-style.md](design/art-style.md#hair-and-the-body)) Checked again 2026-10-27 (bare head, Warlord cape, 5 facings): from behind long hair lies over the cape and reads fine; a Mohawk or topknot under a circlet is still open.

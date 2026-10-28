@@ -6,7 +6,7 @@
 
 ## Art Style
 Confirmed:
-- **Mood: grim but colorful.** The look mixes **Elden Ring** and **Cult of the Lamb**: cute, chunky, ink-outlined fighters in a vast, decaying golden world. The full style guide (palette, damage type colors, archetype looks, UI) is [art-style.md](art-style.md). The exact look will be iterated during development.
+- **Mood: grim but colorful.** The look mixes **Elden Ring** and **Cult of the Lamb**: cute, chunky, ink-outlined fighters in a vast, decaying golden world. The full style guide (palette, element colors, archetype looks, UI) is [art-style.md](art-style.md). The exact look will be iterated during development.
 - **Hand-drawn style**, kept flexible: switchable art styles may come in the future, so art must stay separate from gameplay code.
 - **Sprite-based**, with **customizable** sprites.
 - Animations are simple, light and crisp.
@@ -37,7 +37,7 @@ Confirmed:
   - `art/weapons/<weapon id>/weapon.png`: grip at the top. Fists have none, and neither do the Dawnfist Wraps: they are worn like gloves and drawn over the arm as `art/weapons/dawnfist_wraps/arm.png`.
   - `art/weapons/<weapon id>/head.png`: only for a dangling weapon with a separate head (a flail), drawn centered on the chain's last link. The chain itself is drawn from `SpriteRig.dangling`, see [art-style.md](art-style.md#built).
   - `art/human/rig.tres`: where the parts sit (hip, neck and shoulder heights, arm length) and which arm motion each attack uses.
-- `art/style/`: the `ArtStyle` resources (palette, damage type colors, title font). `art/fonts/`: fonts and their licenses.
+- `art/style/`: the `ArtStyle` resources (palette, element colors, title font). `art/fonts/`: fonts and their licenses.
 - Everything is drawn at 3x and shown at `art_scale` (1/3 in `rig.tres`). Since 2026-10-21 the fighters are low poly, about 4 heads tall (about 95 px tall on screen, 34 px across the shoulders). Their body in the sim stays `body_radius` 24 (2026-10-15), so the shadow and team ring (`shadow_scale`) show it.
 - **Looks** (the character creator, 2026-10-24): `art/human/base/` holds what both sexes share (legs, arm); `art/human/male/` and `art/human/female/` hold `body_<dir>`, each face's `head_<face>_<dir>` and each hair style's `hair_<hair>_<dir>` (`tools/lowpoly/looks.py`, names in `scripts/game/appearance.gd`). Hair isn't drawn under helms that cover it (`hair_hidden_by` in `rig.tres`); helms are rendered over the bald head, so any hair style goes under them.
 - **Skin layers**: a part with skin is split into `<file>_ink.png` (its outline, drawn first), `<file>_skin.png` (the skin in a grey, drawn tinted with the character's skin tone over `skin_key`) and `<file>.png` (the rest). The 10 skin tones are `skin_tones` in `rig.tres`. Hair, brows and beards go on `<file>_hair.png` the same way, tinted with `hair_tones` (10 hair colors); the eyes on `_eyes` (`eye_tones`), the plain shirt and sleeves on `_cloth` (`clothes_tones`) and painted markings on `_mark` (`marking_tones`). Facial hair (`beard_<n>_<dir>`) and markings (`mark_<n>_<dir>`) are drawn over the face; they have no art facing away (NE, N).

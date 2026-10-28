@@ -7,7 +7,7 @@ sizes are the same stone at 60%, 80% and 100%. A jewel is a cluster of
 crystals, a potion a flask, gold a coin. Everything is modeled in the x
 (right) and z (up) plane, facing +y, and rendered flat by
 tools/gen_item_icons.py. The status glyphs are greys the game recolors by the
-status's damage type, like the Skill glyphs.
+status's element, like the Skill glyphs.
 """
 import math
 
@@ -369,7 +369,7 @@ def coin():
     return rim + face + inner + mark
 
 
-# --- Statuses (greys, recolored by the status's damage type) ---
+# --- Statuses (greys, recolored by the status's element) ---
 
 def t_bleeding():
     m = poly([(0, 18), (11, 0), (12, -8), (6, -16), (-6, -16), (-12, -8), (-11, 0)], LIGHT, 5.0, 0.3)

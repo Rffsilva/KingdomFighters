@@ -2,7 +2,7 @@
 
 Each glyph is the shape of a Skill's effect (a fireball, a column of light, a
 quake) modeled flat in the x (right) and z (up) plane, in greys: the game
-recolors them by the Skill's damage type (the darkest grey becomes the type's
+recolors them by the Skill's element (the darkest grey becomes the type's
 shade, mid greys its glow, white its core), so one glyph serves every type.
 The keys are the names of EffectLooks' shapes (art/style/effects.tres), plus
 a few for Skills that have no shape of their own (heal, dash, and the
@@ -536,7 +536,7 @@ GLYPHS.update({alias: GLYPHS[target] for alias, target in ALIASES.items() if ali
 
 
 # --- Marks (art/icons/skills/marks/): small shapes the game puts in a corner of
-# a Skill's glyph, so two Skills with one glyph and damage type still differ:
+# a Skill's glyph, so two Skills with one glyph and element still differ:
 # the stat a Skill needs most (the stat_* ones; docs/design/item-icons.md).
 
 def k_stat_str():

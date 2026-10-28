@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_looks")
-damage_types = {
+elements = {
 &"call_the_fallen": &"blunt",
 &"bloodmoon_rite": &"blunt",
 &"bonecaller_light": &"pierce",

@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// Recolors a Skill glyph (greys, art/icons/skills/) with a damage type's
+// Recolors a Skill glyph (greys, art/icons/skills/) with an element's
 // colors: the darkest grey becomes `dark`, the mid greys `glow`, white `core`.
 uniform vec4 dark : source_color = vec4(0.1, 0.08, 0.1, 1.0);
 uniform vec4 glow : source_color = vec4(0.9, 0.5, 0.2, 1.0);

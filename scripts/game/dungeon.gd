@@ -344,7 +344,8 @@ func _pay_chest_early() -> void:
 	if server_pays or _paid_loot != null:
 		return
 	_paid_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
-		run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats())
+		run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats(),
+			run.theme.fighters_guarding(run.level))
 	_paid_result = account.receive(_paid_loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 
@@ -365,7 +366,8 @@ func _break_chest() -> void:
 		chest_result = _paid_result
 	else:
 		chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
-			run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats())
+			run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats(),
+			run.theme.fighters_guarding(run.level))
 		chest_result = account.receive(chest_loot, CHEST_CONFIG)
 		AccountStore.save(account, account_path)
 	roster.save()
@@ -388,7 +390,8 @@ func _on_server_said(text: String) -> void:
 		runner.chest_opened[me] = true
 		runner.chest_xp[me] = int(answer.xp)
 	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
-		run.seed_value, me, bool(answer.boss), character.fighter_stats())
+		run.seed_value, me, bool(answer.boss), character.fighter_stats(),
+		run.theme.fighters_guarding(run.level))
 	var sold: Array[LootItem] = []
 	for k in answer.sold:
 		if int(k) < chest_loot.gear.size():

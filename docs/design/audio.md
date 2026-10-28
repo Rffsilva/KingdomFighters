@@ -14,14 +14,14 @@ Sound effects and music in the style of the golden era of 8 and 16 bit side scro
 
 | Action | Sound | Chosen by |
 |---|---|---|
-| Weapon swing, melee Skill | `swing_<kind>_<l\|m\|h>` | kind: the weapon's (`weapon_swings` in the map: Fists and Dawnfist Wraps punch, the Penitent Lash cracks), the hit's flash (fist, palm, kick, knee, crash), else the damage type (slash, blunt, pierce, or an element: arcane, holy, fire, nature, ice, sacred, lightning, ki); weight: the action's poise |
-| Projectile | `shot_<shape>` (arrow, thrown blades, axes, spinning discs, spears, chains, boulders, beams, tornadoes, crescents, ki, roars, missiles) or `cast_<type>` | the projectile shape (`EffectLooks`), else the damage type |
+| Weapon swing, melee Skill | `swing_<kind>_<l\|m\|h>` | kind: the weapon's (`weapon_swings` in the map: Fists and Dawnfist Wraps punch, the Penitent Lash cracks), the hit's flash (fist, palm, kick, knee, crash), else the element (slash, blunt, pierce, or an element: arcane, holy, fire, nature, ice, sacred, lightning, ki); weight: the action's poise |
+| Projectile | `shot_<shape>` (arrow, thrown blades, axes, spinning discs, spears, chains, boulders, beams, tornadoes, crescents, ki, roars, missiles) or `cast_<type>` | the projectile shape (`EffectLooks`), else the element |
 | Strike from the sky or below | `strike_<shape>` (pillar, rune, arrow rain, meteor, lightning, flames, thorns, clap) | the projectile shape (speed 0) |
 | Ground shape | `ground_<shape>` (roots, fissure, stampede, crawl rune) | the projectile shape |
 | Area around the user | `area_<shape>` (19 shapes: quake, nova, spin, frost...) | the area shape |
-| Heal, buff, dash | `heal`, `buff_<power\|haste\|ward\|nature\|arcane>`, `dash`, `blink` | what the action does, then its damage type |
+| Heal, buff, dash | `heal`, `buff_<power\|haste\|ward\|nature\|arcane>`, `dash`, `blink` | what the action does, then its element |
 | Super, Ultimate | `super_start` / `ultimate_start` on top, and `hit_super` on its hits | gauge cost |
-| Hit | `hit_<type>_<l\|m\|h>` | the damage type (every type of the art style has one) and the poise of the hit |
+| Hit | `hit_<type>_<l\|m\|h>` | the element (every type of the art style has one) and the poise of the hit |
 | Parry that worked | `parry_ok_<plain\|flash\|bubble\|holy>` | the parry's look: the improved parry flashes, the magic parry is a bubble |
 | Block | `block_ok`, `block_holy` | the shield or the Seal |
 | Dodge, evade, weapon swap | `dodge`, `evade`, `swap` | |
@@ -33,7 +33,7 @@ Sound effects and music in the style of the golden era of 8 and 16 bit side scro
 | Dungeon chests | (`lever_pull`, `gate_open` and `gate_chime` are no longer played: the dungeon has no doors) `chest_open` (a crack, coins and a rising chime) | Played by `dungeon.gd` when the chest is broken; the Level up jingle `jingle_levelup` plays when XP earns a level |
 | Gemsmith | `gem_enchant` (a click and a rising chime), `gem_prime` (a hammer blow, a ring and a low glow), `gem_salvage` (a crack, a crumble and gem pings), `gem_combine` (three pings and a chord) | played by the Gemsmith when the action works (`GemSmith.enchant`, `prime`, `salvage`, `combine`) |
 | Celestial Blacksmith | `gem_upgrade` (a tap, a rising run and a held chord), `gem_upgrade_fail` (a dull tap and a falling pair of notes), `gem_destroyed` (a heavy crack, a crumble and a low dying tone), `gem_merge` (three pings falling in on one note, an anvil blow and a rising chord) | played by the Celestial Blacksmith after a try (`CelestialBlacksmith.upgrade`): Success, a failure that stays or goes back, a piece destroyed by Chaos; and after a Merge (`merge`) |
-| Defenses and feedback | `barrier_hit`, `barrier_break` (a hit the Barrier took, and the one that broke it), `armor_clang` (a hit on armor); `jingle_hard_wave` (the Arena's hard wave begins) | `SoundDirector` reads the hit event's Barrier share and the target's armor; `arena.gd` |
+| Defenses and feedback | `barrier_hit`, `barrier_break` (a hit the Barrier took, and the one that broke it), `armor_clang` (a hit on armor), `thorns_hit` (a short briar sting on whoever hit a Thorns wearer, from the `thorns` event); `jingle_hard_wave` (the Arena's hard wave begins) | `SoundDirector` reads the hit event's Barrier share and the target's armor; `arena.gd` |
 | Match | `jingle_fight` (round start), `jingle_round_win`, `jingle_victory`, `jingle_defeat`, `jingle_levelup` | Versus and Online Versus |
 
 Skills of one category sound alike but not the same: a Skill's sound is moved up or down by up to 3 semitones from its id (the same every time; weapon attacks keep theirs). `pitch_overrides`, `start_overrides`, `hit_overrides` and `status_sounds` in `data/audio/sound_map.tres` tune the exceptions. The full list with lengths is [sound-list.md](../content/sound-list.md).
@@ -53,7 +53,7 @@ The music of a fight ducks under the round and match jingles. A track is a few l
 
 ## Settings and the browser
 
-- **Settings** has a **Music** and a **Sound effects** slider (steps of 5%, saved to `user://audio.cfg`, so in the browser's storage on the web build) and a **Sound test** page: every track and every sound in a list, played when picked.
+- **Settings** has a **Music** and a **Sound effects** slider (steps of 5%; Music starts at 10% since 2026-10-28 (it was 60% and startled new players), Sound effects at 80%; saved to `user://audio.cfg`, so in the browser's storage on the web build) and a **Sound test** page: every track and every sound in a list, played when picked.
 - Browsers keep audio locked until the page gets a key, click, tap or gamepad press. In the web build, music asked for earlier waits for the first one (`SoundPlayer.unlocked`). On desktop nothing is locked: the title music starts with the menu (it waited for a press until 2026-10-25). Mobile counts a tap as that first press.
 - The **Music** and **SFX** buses are declared in `default_bus_layout.tres`. A bus added at run time (`AudioServer.add_bus`) works on desktop but plays silently in the web build, which was why the first release had no sound in the browser; keep new buses in the layout.
 - The export filter (`export_presets.cfg`) names `audio/*.bank`, since the bank is a plain file and not an imported resource; `tools/check_web_export.gd` (run by the deploy) checks it shipped.
@@ -62,5 +62,5 @@ The music of a fight ducks under the round and match jingles. A track is a few l
 
 - `python3 tools/gen_audio.py` renders the bank, the music and `docs/content/sound-list.md`. `--sfx` or `--music [track]` do half; `--preview DIR` also writes an audition sheet per group of sounds (`.wav`, one after the other) and a spectrogram `.png` of each, plus `index.txt`; `--list` prints the names.
 - A sound is a recipe in `tools/audio/sfx_lib.py` built from the voices in `tools/audio/synth.py`. Rendering is deterministic (noise is seeded by the sound's name).
-- A new **damage type**, **projectile or area shape** needs its sounds in the library: `tests/test_sound.gd` checks that every damage type of the art style, every shape the arena can draw, and every weapon attack and Skill in `data/` resolves to a sound in the bank.
+- A new **element**, **projectile or area shape** needs its sounds in the library: `tests/test_sound.gd` checks that every element of the art style, every shape the arena can draw, and every weapon attack and Skill in `data/` resolves to a sound in the bank.
 - A new **track**: add a function to `tools/audio/music_lib.py`, list it in `TRACKS` and in `SoundPlayer.TRACKS`, then ask for it with `SoundPlayer.music(&"name")` in the scene's `_ready`.

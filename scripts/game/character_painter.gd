@@ -67,7 +67,7 @@ const BONES_SHAKE_SPEED := 1.9
 ## its own (skeletons); empty for the humans' (RaceLook.own_body).
 var _body_folder := ""
 ## The swing smear's color for the next fighter drawn (the view sets it from
-## the move's damage type); the rig's trail color when left unset.
+## the move's element); the rig's trail color when left unset.
 var trail_color := Color(0, 0, 0, 0)
 var _textures := {}
 ## Per fighter (instance id): {tick, poses, lean}, eased from tick to tick.
