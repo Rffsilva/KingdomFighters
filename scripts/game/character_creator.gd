@@ -692,9 +692,11 @@ func pick(part: String, value: int) -> void:
 		look.hair = 0
 		look.facial_hair = 0
 		_show_step(step, false)
+		_focus_choice(part, value)
 		return
 	if part == "markings" and look.marking_takes_color() != before_color:
 		_show_step(step, false)
+		_focus_choice(part, value)
 		return
 	# Show what the change colors.
 	if part == "armor_dye":
@@ -702,6 +704,15 @@ func pick(part: String, value: int) -> void:
 	elif part == "clothes_color":
 		_armored = false
 	_refresh()
+
+
+## Puts the focus back on the tile just picked in row `part`, after the step's
+## options were rebuilt (a rebuild would leave it on the first row).
+func _focus_choice(part: String, value: int) -> void:
+	for row in _rows:
+		if row.part == part and value < row.buttons.size():
+			row.buttons[value].grab_focus()
+			return
 
 
 ## Marks each row's picked tile, names the choice and redraws the preview and
