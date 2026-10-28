@@ -56,6 +56,32 @@ func _init() -> void:
 	view.on_step([] as Array[Dictionary])
 	_check(view.hard_wave_ticks == ArenaView.HARD_WAVE_TICKS - 1, "the hard wave's pulse counts down")
 
+	# Delayed damage ticking in sparks violet; a boss calling soldiers pulses.
+	view.clear_popups()
+	view.on_step([{"type": "stagger", "target": 1, "damage": 3}] as Array[Dictionary])
+	_check(view._sparks.size() == 1 and view._sparks[0].has("color"), "Delayed damage sparks")
+	sim.fighters[1].action = CONFIG.default_weapon.light_attack
+	var summon := {"type": "summon", "fighter": 1, "unit": &"grunt", "count": 2, "action": &"none"}
+	view.on_step([summon] as Array[Dictionary])
+	_check(view.hard_wave_ticks == 0, "a soldier's call is no hard wave")
+	sim.fighters[1].stats = sim.fighters[1].stats.duplicate()
+	sim.fighters[1].stats.unit = load("res://data/units/goblin_warlord.tres")
+	view.on_step([summon] as Array[Dictionary])
+	_check(view.hard_wave_ticks == ArenaView.HARD_WAVE_TICKS, "a boss calling soldiers is a hard wave")
+
+	# The screen shake switch (Settings > Screen shake).
+	var cfg := "user://test_view.cfg"
+	ViewSettings.set_screen_shake(false, cfg)
+	view.clear_popups()
+	view.on_step([_hit(big, 0)] as Array[Dictionary])
+	sim.tick = 1
+	_check(view._shake_offset() == Vector2.ZERO, "with the shake off, a heavy blow doesn't shake")
+	ViewSettings.screen_shake = false
+	ViewSettings.load_settings(cfg)
+	_check(not ViewSettings.screen_shake, "the switch is saved")
+	ViewSettings.set_screen_shake(true, cfg)
+	DirAccess.remove_absolute(cfg)
+
 	sim = _sim(WIZARD)
 	view = _view(sim)
 	sim.fighters[1].barrier_milli = 0

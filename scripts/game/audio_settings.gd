@@ -7,6 +7,7 @@ signal sound_test_requested
 
 var music_slider: HSlider
 var sfx_slider: HSlider
+var shake_check: CheckButton
 var test_button: Button
 
 
@@ -17,6 +18,11 @@ func _ready() -> void:
 		func(v): _apply(true, v))
 	sfx_slider = _row("Sound effects", player.sfx_volume if player else SoundPlayer.DEFAULT_SFX,
 		func(v): _apply(false, v))
+	shake_check = CheckButton.new()
+	shake_check.text = "Screen shake"
+	shake_check.button_pressed = ViewSettings.shake_enabled()
+	shake_check.toggled.connect(ViewSettings.set_screen_shake)
+	add_child(shake_check)
 	test_button = Button.new()
 	test_button.text = "Sound test"
 	test_button.pressed.connect(sound_test_requested.emit)
