@@ -159,7 +159,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** blocked · **Size:** M · **Waiting for:** damage types in the sim
 - [ ] **Gems that trade a cost for damage** (added 2026-10-27, gem rework; the user: "I would maybe consider it, but not for now"): Overcharge and similar, an exception to "damage is not a gem".
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
-- [ ] **Gem effects without a visual or sound cue** (added 2026-10-27, gem rework): Thorns damage is an event (`thorns`) the view doesn't draw yet; Wide Cast's bigger area and Reach's longer cone aren't drawn by the view (the hitbox is right, the preview is the base size).
+- [x] **Gem effects without a visual cue** (built 2026-10-28): Thorns damage pops on the attacker with a burst of briars (`thorns` event, `ArenaView`), and Wide Cast's bigger area and Reach's longer swing are drawn at their gem size (`CombatSim.area_radius_of` / `reach_gem_of`, the same numbers the hitbox uses).
+- [ ] **A sound for Thorns damage** (added 2026-10-28): the cue is drawn but silent; `SoundMap` could give the `thorns` event a short sting.
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [x] **Add / Reduce / Increase / Decrease wording across the game** (built 2026-10-28): the gems and the Glossary follow Add and Reduce (flat), Increase and Decrease (percent); older text elsewhere (Skills, stats, docs) still says Reduce for a percentage.
   **Status:** ready · **Size:** S · **Waiting for:** nothing

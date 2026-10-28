@@ -1623,8 +1623,7 @@ func _push_facing(f: FighterState, t: FighterState) -> int:
 func hitbox_contains(f: FighterState, t: FighterState) -> bool:
 	var rel := t.pos - f.pos
 	if f.action.area_radius > 0:
-		var reach := (f.stats.scaled(f.action.area_radius)
-			* (100 + skill_gem(f, f.action, GemData.Effect.INCREASE_SKILL_AREA)) / 100 + t.stats.radius()) * UNITS_PER_PX
+		var reach := (area_radius_of(f) + t.stats.radius()) * UNITS_PER_PX
 		return rel.x * rel.x + rel.y * rel.y <= reach * reach
 	var dir := Facing.VECTORS[f.facing]
 	var forward := (rel.x * dir.x + rel.y * dir.y) / Facing.SCALE
@@ -1639,6 +1638,17 @@ func hitbox_contains(f: FighterState, t: FighterState) -> bool:
 	var cone := cone_percent_of(f.action)
 	return (cone > 0 and forward > 0 and forward <= length + target_r
 		and lateral <= forward * cone / 100 + target_r)
+
+
+## The radius in pixels of the area action `f` is performing, with its Wide Cast gems.
+func area_radius_of(f: FighterState) -> int:
+	return f.stats.scaled(f.action.area_radius) \
+		* (100 + skill_gem(f, f.action, GemData.Effect.INCREASE_SKILL_AREA)) / 100
+
+
+## The pixels a Reach gem adds to the melee action `f` is performing.
+func reach_gem_of(f: FighterState) -> int:
+	return attack_gem(f, f.action, GemData.Effect.ADD_REACH)
 
 
 ## The cone an action's hit also covers (see SimConfig.normal_cone_percent):
