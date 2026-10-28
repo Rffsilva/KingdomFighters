@@ -33,6 +33,7 @@ func _init() -> void:
 	_test_coins_stay()
 	_test_floor_holds_a_few_potions()
 	_test_soldiers_dont_pick_up()
+	_test_drops_never_land_in_walls()
 	_test_replay_is_deterministic()
 	_test_save_and_load_state()
 	if _failures.is_empty():
@@ -302,6 +303,27 @@ func _test_soldiers_dont_pick_up() -> void:
 	_check(sim.fighters[2].stats.ai != null, "the brigand soldier is computer-controlled")
 	sim.step([])
 	_check(sim.pickups.size() == 1, "a computer-controlled soldier standing on a potion leaves it")
+
+
+## Coins and potions tossed next to walls, corners and thin gaps all land where
+## a fighter can reach them: out of every wall.
+func _test_drops_never_land_in_walls() -> void:
+	var cfg: SimConfig = CONFIG.duplicate()
+	cfg.walls = [Rect2i(-200, -100, 400, 40), Rect2i(-20, -60, 40, 200), Rect2i(100, 0, 60, 60), Rect2i(172, 0, 20, 60)]
+	var sim := CombatSim.new(cfg, 3)
+	var margin := 0
+	var spots: Array[Vector2i] = [Vector2i(0, -120), Vector2i(-30, -50), Vector2i(130, 70), Vector2i(166, 30), Vector2i(0, 150)]
+	var bad := 0
+	for spot in spots:
+		for n in 80:
+			sim._add_pickup(PickupState.Kind.GOLD, spot * CombatSim.UNITS_PER_PX, 1, 60, 0, 0)
+	for p in sim.pickups:
+		var x := p.pos.x / CombatSim.UNITS_PER_PX
+		var y := p.pos.y / CombatSim.UNITS_PER_PX
+		for w in cfg.walls:
+			if x > w.position.x - margin and x < w.end.x + margin and y > w.position.y - margin and y < w.end.y + margin:
+				bad += 1
+	_check(bad == 0, "%d drops landed inside a wall" % bad)
 
 
 func _replay(rng_seed: int) -> String:
