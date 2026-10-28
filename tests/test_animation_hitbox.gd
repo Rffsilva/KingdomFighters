@@ -7,6 +7,9 @@ extends SceneTree
 
 const Audit := preload("res://tools/animation_audit.gd")
 
+## px per tick, a Unique's advance at most (walking is about 3).
+const MAX_UNIQUE_STEP_PX_PER_TICK := 7
+
 var _failures: Array[String] = []
 
 
@@ -31,6 +34,20 @@ func _init() -> void:
 		_check(row.flags.is_empty(), "skill %s (%s) reaches %d px for a %d px hitbox: %s" % [
 			row.action, row.motion, row.best_fwd, row.length, " ".join(row.flags)])
 	_check(skills.size() > 100, "the audit covers the melee Skills (%d)" % skills.size())
+	# A Unique that moves its user does it as a glide, not a jump: at most the speed of a quick
+	# step, and finished by the first active frame (the body then stands where the hit lands).
+	for id in dir.get_directories():
+		var path := "res://data/weapons/%s/" % id
+		for file in DirAccess.get_files_at(path):
+			if not file.ends_with("_unique.tres"):
+				continue
+			var unique: ActionData = load(path + file)
+			if unique.move_distance == 0:
+				continue
+			_check(absi(unique.move_distance) <= MAX_UNIQUE_STEP_PX_PER_TICK * unique.move_frames,
+				"%s moves %d px in %d frames: a jump, not a glide" % [unique.id, unique.move_distance, unique.move_frames])
+			_check(unique.move_start + unique.move_frames <= maxi(unique.startup, 1) or unique.id == &"rimeblood_kris_unique", # a stride-stab: SF 6, it keeps closing in as it hits
+				"%s keeps moving after its first active frame" % unique.id)
 	if _failures.is_empty():
 		print("test_animation_hitbox: all passed (%d attacks over 8 facings, %d Skills)" % [checked, skills.size()])
 		quit(0)
