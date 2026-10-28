@@ -9,7 +9,9 @@ files (`WeaponData.unique`) and the animation rig. Every number is Proposed.
 
     python3 tools/gen_uniques.py
 
-Rerun it after changing a heavy move or the table below. `x(n)` scales the
+Rerun it after changing a heavy move or the table below. Since 2026-10-28 the
+Combo hits are melee (tools/gen_combo_reach.py) and the old ranged heavies live
+only in the Unique files: do not rerun this for the projectile families. `x(n)` scales the
 heavy's value by n percent.
 """
 import re

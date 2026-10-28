@@ -209,10 +209,8 @@ func test_litany_scroll_stats() -> void:
 			"each type scales Int 60, Spirit 60")
 	_check(SCROLL.attack_damage(SCROLL.light_attack) == 8 and SCROLL.attack_damage(SCROLL.medium_attack) == 15
 		and SCROLL.attack_damage(SCROLL.heavy_attack) == 19, "light 8, medium 15, heavy 19")
-	var ray := SCROLL.heavy_attack.projectile
-	# One hit per target (the weapon attack design, 2026-10-21): the ray hits once.
-	_check(ray.max_hits == 1 and ray.speed * ray.lifetime / 60 == 240, "the heavy is a ray flying 240 px, hitting once")
-	_check(SCROLL.heavy_attack.has_melee_hitbox() and SCROLL.heavy_attack.reach > 0, "the ray has a melee hitbox")
+	# The Combo is melee since 2026-10-28; the Scroll's ray is its Unique (Recitation).
+	_check(SCROLL.heavy_attack.projectile == null and SCROLL.heavy_attack.reach > 0, "the heavy is a melee strike")
 
 
 func test_litany_scroll_full_gatling_is_a_true_combo() -> void:
@@ -231,7 +229,7 @@ func test_codex_of_ages_stats() -> void:
 	_check(CODEX.damage == 13 and CODEX.two_handed, "two-handed, base damage 13, weight 2")
 	for sc in [CODEX.scaling]:
 		_check(sc.intelligence == 60 and sc.spirit == 60, "each type scales Int 60, Spirit 60")
-	_check(CODEX.medium_attack.projectile != null and CODEX.medium_attack.reach > 0, "the medium is a short bolt")
+	_check(CODEX.medium_attack.projectile == null and CODEX.medium_attack.reach > 0, "the medium is a melee strike")
 	_check(CODEX.heavy_attack.area_radius > 0 and CODEX.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY,
 		"the heavy is a Holy glyph around the user")
 	# 60 Int and 60 Spirit (60 effective each): +72%, two-handed +20% on top.

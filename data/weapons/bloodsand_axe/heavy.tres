@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/bloodsand_axe/axe_throw_projectile.tres" id="2_projectile"]
 
 [resource]
 script = ExtResource("1_script")
@@ -17,10 +16,9 @@ hitstun = 30
 blockstun = 14
 poise = 2
 hitstop = 12
-reach = 180
-half_width = 14
+reach = 79
+half_width = 16
 push_distance = 24
 push_frames = 8
 gatling_slot = 3
 scaling_type = 4
-projectile = ExtResource("2_projectile")

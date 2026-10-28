@@ -100,6 +100,13 @@ func _press(sim: CombatSim, light := false, x := false) -> void:
 	sim.step([input, SimInput.new()])
 
 
+## Presses the Unique (Y): the bow's arrow (the Combo is melee).
+func _press_unique(sim: CombatSim) -> void:
+	var input := SimInput.new()
+	input.unique = true
+	sim.step([input, SimInput.new()])
+
+
 func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	for _i in ticks:
@@ -325,9 +332,9 @@ func _test_projectile_speed() -> void:
 	var fast := _sim(_gemmed(BOW, [[&"fleetshot", 2]]))
 	for s in [plain, fast]:
 		s.fighters[1].pos = Vector2i(600 * CombatSim.UNITS_PER_PX, 0)
-		_press(s, true)
-	_idle(plain, 16)
-	_idle(fast, 16)
+		_press_unique(s)
+	_idle(plain, 30)
+	_idle(fast, 30)
 	_check(not plain.projectiles.is_empty() and not fast.projectiles.is_empty(), "the bow fires")
 	if not plain.projectiles.is_empty() and not fast.projectiles.is_empty():
 		_check(fast.projectiles[0].speed_percent == 148, "a large Fleetshot in a two-handed bow: arrows 48% faster")

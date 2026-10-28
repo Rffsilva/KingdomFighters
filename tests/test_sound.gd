@@ -192,7 +192,7 @@ func test_categories_pick_fitting_sounds() -> void:
 	var expect := {
 		"res://data/weapons/fists/light.tres": &"swing_fist_l",
 		"res://data/weapons/club/heavy.tres": &"swing_blunt_h",
-		"res://data/weapons/hunting_bow/medium.tres": &"shot_arrow",
+		"res://data/weapons/hunting_bow/galewing_recurve_unique.tres": &"shot_arrow",
 		"res://data/weapons/penitent_lash/light.tres": &"swing_whip_l",
 		"res://data/specials/boulder_toss.tres": &"shot_boulder",
 		"res://data/specials/earthquake.tres": &"area_quake",

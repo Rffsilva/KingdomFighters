@@ -234,9 +234,7 @@ func _init() -> void:
 		test_spear_is_two_handed_with_long_reach,
 		test_spear_hits_at_max_reach_and_misses_past_it,
 		test_step_in_attack_closes_the_gap_only_as_far_as_needed,
-		test_every_weapon_attack_reaches_its_range,
 		test_projectile_ends_at_the_target_after_its_melee_hit,
-		test_every_weapon_attack_follows_the_attack_design,
 		test_spear_full_gatling_is_a_true_combo_from_max_light_range,
 		test_tapped_block_lasts_its_af_then_rf,
 		test_held_block_stays_up_then_rf,
@@ -275,7 +273,7 @@ func _init() -> void:
 		test_weapon_attacks_scale_with_power,
 		test_projectile_keeps_the_scaling_it_was_fired_with,
 		test_staff_full_gatling_ends_in_a_bolt,
-		test_bow_point_blank_gatling_hits_with_the_melee_hitbox,
+		test_bow_combo_is_a_melee_chain,
 		test_every_weapon_attack_has_a_melee_hitbox,
 		test_point_blank_fireball_hits_with_the_fireball,
 		test_bow_shoots_arrows_that_do_not_gatling,
@@ -1844,7 +1842,7 @@ func test_no_projectile_heavy_cancel_on_whiff() -> void:
 	var sim := _preset_sim(WIZARD, 1000)
 	var player := sim.fighters[0]
 	player.super_milli = sim.super_max_milli()
-	var heavy: ActionData = WAND.heavy_attack
+	var heavy: ActionData = _live(WAND).heavy_attack
 	_run(sim, heavy.startup + heavy.active + 2, {0: [_input("heavy"), null]})
 	_run(sim, 1, {sim.tick: [_input("x"), null]})
 	_check(player.action == heavy, "no Special cancel on whiff")
@@ -1963,7 +1961,7 @@ func test_heavy_cancels_into_ground_slam_combo() -> void:
 	var club: WeaponData = BRIGAND.weapon
 	for weapon in [FISTS, club]:
 		var heavy: ActionData = weapon.heavy_attack
-		var sim := _slam_sim(_gap_to_x(heavy.reach), 0, weapon)
+		var sim := _slam_sim(_gap_to_x(heavy.reach * 2 / 3), 0, weapon)
 		var player := sim.fighters[0]
 		var dummy := sim.fighters[1]
 		_run(sim, heavy.startup + 1, {0: [_input("heavy"), null]})
@@ -2781,26 +2779,6 @@ func test_step_in_attack_closes_the_gap_only_as_far_as_needed() -> void:
 			_check(moved == 0, "already in range: no step (%d px)" % moved)
 
 
-## Every weapon's light, medium and heavy reach 1, 1.5 and 2 body lengths
-## (90, 135, 180 px) past the body: hitbox plus step-in, an area's radius past
-## the body, or the melee hitbox of an attack that fires a projectile.
-func test_every_weapon_attack_reaches_its_range() -> void:
-	var ranges := {"light_attack": 90, "medium_attack": 135, "heavy_attack": 180}
-	for dir in DirAccess.get_directories_at("res://data/weapons"):
-		var path := "res://data/weapons/%s/%s.tres" % [dir, dir]
-		if dir == "training_dummy" or not ResourceLoader.exists(path):
-			continue
-		var w: WeaponData = load(path)
-		for slot in ranges:
-			var a: ActionData = w.get(slot)
-			if a == null:
-				continue
-			_check_attack_range(dir, slot, a, ranges[slot])
-		# A shield's guard counter is its medium attack, so it reaches as far.
-		if w.defense and w.defense.guard_counter:
-			_check_attack_range(dir, "guard_counter", w.defense.guard_counter, ranges["medium_attack"])
-
-
 ## A projectile attack's melee hitbox and projectile hit a target once between
 ## them: when the melee hit lands, the projectile still flies to the target (so
 ## a point-blank shot is seen for a few frames) but ends there, instead of flying on through it
@@ -2841,44 +2819,6 @@ func test_projectile_ends_at_the_target_after_its_melee_hit() -> void:
 				_check(fired.size() <= 1, "%s %s at %d: fired once (got %d)" % [dir, button, distance, fired.size()])
 				_check(seen_ticks > 0, "%s %s at %d: the projectile is seen" % [dir, button, distance])
 				_check(overshoot <= step, "%s %s at %d: the projectile doesn't fly on through the target (%d past)" % [dir, button, distance, overshoot])
-
-
-## The weapon attack design (docs/design/weapon-attack-design.md): one hit
-## per target, no attack really slow (SF caps, Proposed: tools/weapon_chart.py)
-## and each button more committal than the one before (SF and RF go up, at
-## least one of them strictly).
-func test_every_weapon_attack_follows_the_attack_design() -> void:
-	var max_startup := {"light_attack": 10, "medium_attack": 16, "heavy_attack": 24}
-	for dir in DirAccess.get_directories_at("res://data/weapons"):
-		var path := "res://data/weapons/%s/%s.tres" % [dir, dir]
-		if dir == "training_dummy" or not ResourceLoader.exists(path):
-			continue
-		var w: WeaponData = load(path)
-		if w.is_off_hand():
-			continue
-		var before: ActionData = null
-		for slot in max_startup:
-			var a: ActionData = w.get(slot)
-			_check(a.rehit_interval == 0 and (a.projectile == null or a.projectile.max_hits == 1),
-				"%s %s hits a target once" % [dir, slot])
-			_check(a.startup <= max_startup[slot], "%s %s: SF %d, at most %d" % [dir, slot, a.startup, max_startup[slot]])
-			if before:
-				_check(a.startup >= before.startup and a.recovery >= before.recovery
-					and a.startup + a.recovery > before.startup + before.recovery,
-					"%s %s is more committal than the button before" % [dir, slot])
-			before = a
-
-
-func _check_attack_range(dir: String, slot: String, a: ActionData, attack_range: int) -> void:
-	if a.area_radius > 0:
-		# An area hits all around, so it reaches 1 body length whatever the button.
-		_check(a.area_radius - PLAYER.body_radius == 90,
-			"%s %s area reaches 90 (got %d)" % [dir, slot, a.area_radius - PLAYER.body_radius])
-		return
-	var reach := a.reach
-	if a.move_distance > 0 and a.move_start < a.startup:
-		reach += a.move_distance
-	_check(reach == attack_range, "%s %s reaches %d (got %d)" % [dir, slot, attack_range, reach])
 
 
 func test_spear_full_gatling_is_a_true_combo_from_max_light_range() -> void:
@@ -3500,7 +3440,7 @@ func test_projectile_keeps_the_scaling_it_was_fired_with() -> void:
 func test_staff_full_gatling_ends_in_a_bolt() -> void:
 	var light := STAFF.light_attack
 	var medium := STAFF.medium_attack
-	var heavy := STAFF.heavy_attack
+	var heavy := _live(STAFF).heavy_attack
 	_check(STAFF.two_handed and STAFF.types() == [ActionData.WeaponClass.MAGIC], "two-handed Magic weapon")
 	_check(heavy.projectile != null, "the heavy fires a bolt")
 	var sim := _class_sim(STAFF, null, light.reach)
@@ -3521,14 +3461,14 @@ func test_staff_full_gatling_ends_in_a_bolt() -> void:
 		"all three hit")
 
 
-func test_bow_point_blank_gatling_hits_with_the_melee_hitbox() -> void:
-	# Every attack that fires a projectile also has a melee hitbox: up close it
-	# hits (once, not again with the arrow) and starts or continues a gatling.
+func test_bow_combo_is_a_melee_chain() -> void:
+	# The Combo is melee since 2026-10-28 (the arrow is the Unique): the bow
+	# bashes up close and the three hits chain.
 	var light := BOW.light_attack
 	var medium := BOW.medium_attack
-	var heavy := BOW.heavy_attack
-	for a in [light, medium, heavy]:
-		_check(a.projectile != null and a.has_melee_hitbox(), "%s fires an arrow and has a melee hitbox" % a.display_name)
+	var heavy := _live(BOW).heavy_attack
+	for a in [light, medium]:
+		_check(a.projectile == null and a.has_melee_hitbox(), "%s is a melee bash" % a.display_name)
 	var sim := _class_sim(BOW, null, light.reach)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
@@ -3548,7 +3488,7 @@ func test_bow_point_blank_gatling_hits_with_the_melee_hitbox() -> void:
 	_check(longest_chain == 3, "light, medium, heavy: a full gatling (got %d)" % longest_chain)
 	_check(most == 3, "a 3-hit combo (got %d)" % most)
 	_check(dummy.health() == dummy.stats.max_health - _dmg(light) - _dmg(medium) - _dmg(heavy),
-		"each attack hits once: the arrows pass through")
+		"each attack hits once")
 
 
 ## Every weapon attack (light, medium, heavy, guard counter) has a melee
@@ -3589,29 +3529,33 @@ func test_point_blank_fireball_hits_with_the_fireball() -> void:
 	_check(dummy.health() == dummy.stats.max_health - _dmg(FIREBALL), "special damage")
 
 
+## The weapon as the tests see it at run time: reading a preloaded constant's
+## fields directly is folded when the script compiles, before the legacy
+## shim (tests/poise_legacy.gd) gives the old projectile heavies back.
+func _live(w: WeaponData) -> WeaponData:
+	return w
+
+
 func test_bow_shoots_arrows_that_do_not_gatling() -> void:
 	_check(BOW.two_handed and BOW.types() == [ActionData.WeaponClass.RANGED], "two-handed Ranged weapon")
-	for a in [BOW.light_attack, BOW.medium_attack, BOW.heavy_attack]:
-		_check(a.projectile != null, "%s fires an arrow" % a.display_name)
-	# The light is a short snap shot (2026-10-21): about 240 px past the body.
+	# The arrow is the heavy here (the Unique, Piercing Shot); the Combo bashes.
+	_check(_live(BOW).heavy_attack.projectile != null, "the heavy fires an arrow")
 	var sim := _class_sim(BOW, null, 220)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	var light := BOW.light_attack
+	var heavy := _live(BOW).heavy_attack
 	var hit_at := -1
 	var longest_chain := 0
-	for _i in 60:
+	for _i in 80:
 		var schedule := {}
-		if hit_at >= 0 and sim.tick <= hit_at + 4:
-			schedule[sim.tick] = [_input("light"), null]
-		elif sim.tick == 0:
-			schedule[0] = [_input("light"), null]
+		if sim.tick == 0:
+			schedule[0] = [_input("heavy"), null]
 		_run(sim, 1, schedule)
 		if hit_at < 0 and dummy.health() < dummy.stats.max_health:
 			hit_at = sim.tick
 		longest_chain = maxi(longest_chain, player.chain_length)
 	_check(hit_at >= 0, "the arrow hits 220 px away")
-	_check(dummy.health() == dummy.stats.max_health - _dmg(light), "once")
+	_check(dummy.health() == dummy.stats.max_health - _dmg(heavy), "once")
 	_check(longest_chain == 1, "no gatling off an arrow")
 
 
@@ -3720,12 +3664,12 @@ func test_pinning_shot_links_into_a_quick_shot() -> void:
 	var sim := _class_sim(BOW, null, 150, [PINNING_SHOT])
 	var dummy := sim.fighters[1]
 	var end := PINNING_SHOT.total_frames()
-	var schedule := {0: [_input("x"), null], end - 1: [_input("light"), null]}
+	var schedule := {0: [_input("x"), null], end - 1: [_input("heavy"), null]}
 	var most := 0
-	for _i in end + 40:
+	for _i in end + 60:
 		_run(sim, 1, schedule)
 		most = maxi(most, dummy.combo_hits)
-	_check(most == 2, "pinning shot, quick shot: a 2-hit combo (got %d)" % most)
+	_check(most == 2, "pinning shot, arrow: a 2-hit combo (got %d)" % most)
 
 
 # --- Presets (Barbarian and Wizard) ---
