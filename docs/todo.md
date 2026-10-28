@@ -194,10 +194,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** do enemies resist or fear damage types, or are they only the look of a Skill? Does being near the carry limit slow the dodge (souls-like equip load)? Recommended: types stay a look for now; add the equip load slowdown as a number that starts at 0.
 
-- [ ] **Give Vestments (and the hybrids' Health half) a new identity now that regeneration is the same for everyone** (Health regeneration refills in 60 seconds for everyone, so Vestments only give max Health). (added 2026-10-27, stat review thread; design: [design/soft-classes/defenses.md](design/soft-classes/defenses.md))
-  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
-  **Ask:** should Vestments give something besides max Health (e.g. bigger heals from Skills, or a bonus to the 1% regeneration only while out of combat)? Recommended: leave it at max Health for now, and see the stat review's proposals before adding a second job.
-
 - [ ] **Where do casters get Stamina now that Endurance is gone?** (Stamina comes from Strength only; the presets' former Endurance points sit in Strength, so a Wizard preset has 36 Strength and its melee bonus). (added 2026-10-27, stat review thread; design: [design/soft-classes/stats.md](design/soft-classes/stats.md))
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** should casters get Stamina from another stat (Intelligence or Spirit at a lower rate), or should the presets spend those points elsewhere (Dexterity)? Recommended: leave Stamina on Strength and Precision's cost cut, and move the casters' old Endurance points into Dexterity so they gain no melee damage.

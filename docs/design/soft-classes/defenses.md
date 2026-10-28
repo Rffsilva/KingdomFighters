@@ -9,7 +9,7 @@ Part of the [Soft Class System](README.md). **Defenses come from armor, not from
 | **Plate** (**Proposed** name) | **Strength** | **Armor** | Everything, a steady cut on every hit | Nothing in particular, but it's the heaviest |
 | **Arcane** (**Proposed** name) | **Intelligence** | **Barrier** | Pokes and chip damage (it recharges fast) | Big hits (they go straight through) and constant pressure |
 | **Duelist** (**Proposed** name) | **Precision** | **Delayed damage** | Trading, if you hit back | Playing passively (Delayed damage keeps ticking) |
-| **Vestments** (**Proposed** name) | **Spirit** | **Health** | Many small hits (regenerated between exchanges) | Big hits and burst |
+| **Vestments** (**Proposed** name) | **Spirit** | **Health** | Chip damage (a bigger Health bar to wear down) | Big hits and burst |
 
 ## Armor types (decided)
 - **4 pure armor types**, one per combat stat, each with **a requirement in its stat** and giving **that stat's defense**. Example: armor that gives Barrier requires Intelligence.
@@ -58,7 +58,7 @@ The user's definition (reworked 2026-10-16): **a share of the damage you would t
 - This is what makes Precision **active**: after getting hit, going back on the offensive cancels damage still to come. Paired with Precision's extra dodge i-frames and cheaper Stamina, it rewards staying in the fight.
 
 ## Health (Vestments, Spirit)
-- **Max Health** is the total from the armor worn (`ArmorData.health`), on top of the fighter's own. **Built** (2026-10-16). **Health regeneration is no longer armor's** (decided 2026-10-27): every fighter that regenerates refills Health in 60 seconds (changed from 1% a second the same day), so `health_regen_milli` is gone and the regeneration figures below are historical. **Proposed** light Vestments set: +60 Health and +4 Health a second, growing with weight like Plate (the earlier per-piece proposal, +5 Health and +0.5 a second, was for the smaller Health before 2026-10-14). The Cleric's Dawn Vestments give +100 Health and +6 a second; the Pilgrim Wraps and Runecloth sets give half of light: +30 Health and +2 a second; Templar Mail +75 and +5.
+- **Max Health** is the total from the armor worn (`ArmorData.health`), on top of the fighter's own. **Built** (2026-10-16). **Health regeneration is no longer armor's** (decided 2026-10-27): every fighter that regenerates refills Health in 60 seconds (changed from 1% a second the same day), so `health_regen_milli` is gone and the regeneration figures below are historical. **Vestments keep their Health increase** (Ricardo, 2026-10-28): they only lose the regeneration, which is a share of max Health for everyone, so more max Health also means more Health regenerated a second; no further identity is needed. **Proposed** light Vestments set: +60 Health, growing with weight like Plate. The Cleric's Dawn Vestments give +100 Health; the Pilgrim Wraps and Runecloth sets give half of light: +30 Health; Templar Mail +75. (The per-second figures this section once listed are gone with `health_regen_milli`.)
 - Regeneration **never stops**: no delay after damage (unlike the Barrier).
 - **The battery**: small hits are regenerated between exchanges; a big hit or a long combo takes a chunk that regeneration only slowly refills. Burst damage is its weakness.
 
