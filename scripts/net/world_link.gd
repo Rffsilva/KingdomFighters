@@ -1315,8 +1315,8 @@ func _saved_text_entries() -> Array[String]:
 		if save.id in taken:
 			continue
 		var names := "+".join(PackedStringArray(save.names.map(func(n): return str(n).replace(",", " ").replace(";", " ").replace("|", " ").replace("+", " "))))
-		entries.append("%d,%d,%d,%d,%d,%s,%d" % [save.id, save.theme, save.level, save.monster_level, save.mode, names,
-			1 if save.get("cleared", false) else 0])
+		entries.append("%d,%d,%d,%d,%d,%s,%d,%d" % [save.id, save.theme, save.level, save.monster_level, save.mode, names,
+			1 if save.get("cleared", false) else 0, int(save.get("closes_in", -1))])
 	return entries
 
 
@@ -1327,7 +1327,8 @@ func _note_saved(text: String) -> void:
 		var f := entry.split(",")
 		if f.size() >= 6:
 			saved_runs[int(f[0])] = {"theme": int(f[1]), "level": int(f[2]), "monster_level": int(f[3]),
-				"mode": int(f[4]), "names": Array(f[5].split("+", false)), "cleared": f.size() > 6 and f[6] == "1"}
+				"mode": int(f[4]), "names": Array(f[5].split("+", false)), "cleared": f.size() > 6 and f[6] == "1",
+				"closes_in": int(f[7]) if f.size() > 7 else -1}
 	runs_changed.emit()
 
 
