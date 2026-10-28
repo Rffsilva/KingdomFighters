@@ -197,8 +197,8 @@ func _test_a_shield_wall_guards_the_front() -> void:
 		boss.status = FighterState.Status.ACTION
 		boss.action = wall
 		boss.action_tick = wall.startup + 4
-		# side 1: the player is 75 px west of him (his front); side -1: 75 px east (behind him)
-		player.pos = Vector2i(-75 * side * CombatSim.UNITS_PER_PX, 0)
+		# side 1: the player is 60 px west of him (his front); side -1: 60 px east (behind him)
+		player.pos = Vector2i(-60 * side * CombatSim.UNITS_PER_PX, 0)
 		player.facing = Facing.from_offset(-player.pos.x, 0)
 		player.parry_immunity_ticks = 100000  # the shove of the wall can't interrupt the test's attacker
 		var health := boss.health_milli
