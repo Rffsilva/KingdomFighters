@@ -18,15 +18,20 @@ func _ready() -> void:
 		func(v): _apply(true, v))
 	sfx_slider = _row("Sound effects", player.sfx_volume if player else SoundPlayer.DEFAULT_SFX,
 		func(v): _apply(false, v))
+	# Screen shake and the sound test share a row, to leave room for the controls.
+	var toggles := HBoxContainer.new()
+	toggles.add_theme_constant_override("separation", 12)
+	add_child(toggles)
 	shake_check = CheckButton.new()
+	shake_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shake_check.text = "Screen shake"
 	shake_check.button_pressed = ViewSettings.shake_enabled()
 	shake_check.toggled.connect(ViewSettings.set_screen_shake)
-	add_child(shake_check)
+	toggles.add_child(shake_check)
 	test_button = Button.new()
 	test_button.text = "Sound test"
 	test_button.pressed.connect(sound_test_requested.emit)
-	add_child(test_button)
+	toggles.add_child(test_button)
 
 
 func _row(label_text: String, value: float, on_change: Callable) -> HSlider:

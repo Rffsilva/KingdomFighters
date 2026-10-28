@@ -61,6 +61,7 @@ func _input(event: InputEvent) -> void:
 
 func _build() -> void:
 	_hint = _label("")
+	_hint.add_theme_font_size_override("font_size", 14)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD
 	add_child(_hint)
 
