@@ -95,6 +95,13 @@ static func floor_open(sheet: CharacterSheet, index: int, number: int) -> bool:
 	return sheet == null or number <= sheet.floors_cleared(THEMES[index].id) + 1
 
 
+## The highest floor of dungeon `index` open to `sheet` (what the Gatekeeper preselects); 1 with no sheet.
+static func highest_open_floor(sheet: CharacterSheet, index: int) -> int:
+	if sheet == null or not dungeon_open(sheet, index):
+		return 1
+	return clampi(sheet.floors_cleared(THEMES[index].id) + 1, 1, THEMES[index].floor_count())
+
+
 ## The floor this run plays (1 to the dungeon's floor count; 0 for a level no floor plays).
 func floor_number() -> int:
 	return theme.floor_of_level(level)

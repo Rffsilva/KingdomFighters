@@ -447,6 +447,14 @@ func _test_floors() -> void:
 	gate.open(party)
 	gate.pick_theme(1)
 	_check(gate.theme_index == 1 and gate.floor_number() == 1, "beating the boss unlocks the Graveyard")
+	fresh.record_clear(yard.id, 1)
+	gate.pick_theme(0)
+	_check(gate.floor_number() == 3, "switching to a dungeon picks its highest open floor")
+	gate.pick_theme(1)
+	_check(gate.floor_number() == 2, "...the Graveyard's second floor once the first is cleared")
+	gate.pick_floor(1)
+	gate.open(party)
+	_check(gate.floor_number() == 2, "the menu opens on the highest open floor")
 	gate.queue_free()
 
 
