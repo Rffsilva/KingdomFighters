@@ -251,6 +251,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_trainer
 		&"helper":
 			return LAYOUT.spawn_helper
+		&"wardrobe":
+			return LAYOUT.spawn_wardrobe
 		&"hall":
 			return LAYOUT.hall_arrival
 		&"door":
@@ -429,6 +431,11 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			blacksmith.open(roster, CharactersScreen.courtyard_slot)
+		&"wardrobe":
+			# The Characters screen picks, edits or creates; leaving it comes back here.
+			get_tree().paused = false
+			CharactersScreen.wardrobe_open = true
+			get_tree().change_scene_to_file(CHARACTERS)
 		&"trainer":
 			# The Trainer's pages are on the Characters screen; leaving them comes back here.
 			get_tree().paused = false
@@ -781,6 +788,8 @@ func _spot_text(id: StringName) -> String:
 			return "Visit the Celestial Blacksmith"
 		&"kingdom_bank":
 			return "Open the Kingdom Bank"
+		&"wardrobe":
+			return "Open the Wardrobe"
 		&"trainer":
 			return "Speak to the Trainer"
 		&"helper":

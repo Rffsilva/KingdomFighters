@@ -937,6 +937,17 @@ func _test_kingdom(screen) -> void:
 	_check(opened == [Screen.COURTYARD] and Screen.courtyard_slot == 0,
 		"the banner enters the courtyard with that character")
 	Screen.courtyard_slot = -1
+	# From the Wardrobe the banner and Back both return to the courtyard.
+	screen._from_wardrobe = true
+	opened.clear()
+	banner.pressed.emit()
+	_check(opened == [Screen.COURTYARD] and Screen.courtyard_slot == 0, "from the Wardrobe the banner returns to the courtyard with that character")
+	screen._from_wardrobe = true
+	Screen.courtyard_slot = 1
+	opened.clear()
+	screen._leave_slots()
+	_check(opened == [Screen.COURTYARD] and Screen.courtyard_slot == 1 and not screen._from_wardrobe, "Back from the Wardrobe returns with the same character")
+	Screen.courtyard_slot = -1
 
 
 ## Whether two built values are the same: Skills compare by their data file

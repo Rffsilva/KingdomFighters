@@ -104,6 +104,11 @@ extends Resource
 ## server walls don't list him).
 @export var helper := Rect2i(-330, -300, 60, 24)
 
+## The Wardrobe (2026-10-28), east of the Helper: opens the Characters
+## screen to pick, edit or create a character (wardrobe in characters_screen.gd).
+## Not solid, like the Helper (Online's server walls don't list it).
+@export var wardrobe := Rect2i(-230, -300, 60, 24)
+
 ## The Kingdom Bank (2026-10-25, it was the kingdom chest), east of the
 ## Celestial Blacksmith's counter: a stone strongroom, the Kingdom's storage as
 ## the Armory is the account's (kingdom_bank.gd). Solid.
@@ -127,6 +132,7 @@ extends Resource
 @export var spawn_kingdom_bank := Vector2i(185, 538)
 @export var spawn_trainer := Vector2i(-812, 530)
 @export var spawn_helper := Vector2i(-300, -250)
+@export var spawn_wardrobe := Vector2i(-200, -250)
 
 
 ## The x of the middle of each yard's door, west to east, with the id of the
@@ -171,6 +177,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"kingdom_bank", "name": "Kingdom Bank", "area": kingdom_bank.grow(reach / 2)},
 		{"id": &"trainer", "name": "Trainer", "area": trainer.grow(reach / 2)},
 		{"id": &"helper", "name": "Helper", "area": helper.grow(reach / 2)},
+		{"id": &"wardrobe", "name": "Wardrobe", "area": wardrobe.grow(reach / 2)},
 	]
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():

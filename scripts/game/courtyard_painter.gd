@@ -298,6 +298,7 @@ func props() -> Array[Dictionary]:
 	out.append({"y": (layout.blacksmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_blacksmith})
 	out.append({"y": layout.blacksmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_blacksmith_counter})
 	out.append({"y": layout.helper.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_helper})
+	out.append({"y": layout.wardrobe.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_wardrobe})
 	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
 	out.append({"y": layout.trainer.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_trainer_rack})
 	for piece in fence_pieces() + duel_fence_pieces():
@@ -1086,6 +1087,26 @@ func _draw_trainer_rack(canvas: CanvasItem) -> void:
 		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 30.0)
 		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, 30.0), back_left, back_right,
 			front_right - Vector2(0, 30.0), front_right]), style.grace, 2.5)
+
+
+## The Wardrobe: a tall wooden cabinet with two doors, a standing mirror
+## beside it, and a lit edge while the character stands at it.
+func _draw_wardrobe(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.wardrobe)
+	var cab := Rect2(r.position, Vector2(r.size.x * 0.65, r.size.y))
+	_block(canvas, cab, 64.0, style.wood_light, style.wood, 0.0, true)
+	var fl := at(Vector2(cab.position.x, cab.end.y))
+	var fr := at(cab.end)
+	var mid := (fl.x + fr.x) / 2.0
+	canvas.draw_line(Vector2(mid, fl.y - 6.0), Vector2(mid, fl.y - 58.0), style.wood_dark, 2.0)
+	for dx in [-6.0, 6.0]:
+		canvas.draw_circle(Vector2(mid + dx, fl.y - 30.0), 2.5, style.iron)
+	var mirror := at(Vector2(r.end.x - 8.0, r.end.y))
+	canvas.draw_rect(Rect2(mirror + Vector2(-9.0, -50.0), Vector2(18.0, 46.0)), style.wood_dark)
+	canvas.draw_rect(Rect2(mirror + Vector2(-6.0, -47.0), Vector2(12.0, 40.0)), style.bone.darkened(0.2))
+	if highlight == &"wardrobe":
+		var top := fl - Vector2(0, 64.0)
+		canvas.draw_polyline(PackedVector2Array([fl, top, Vector2(fr.x, top.y), fr]), style.grace, 2.5)
 
 
 # --- The gate hall ---

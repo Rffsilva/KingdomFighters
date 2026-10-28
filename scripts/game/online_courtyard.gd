@@ -133,6 +133,9 @@ func use_spot(id: StringName) -> void:
 	if id == &"trainer":
 		_visit_trainer()
 		return
+	if id == &"wardrobe":
+		_say("The Wardrobe is in your own castle: go offline first.")
+		return
 	if id == &"helper":
 		_say("The Helper teaches in your own castle: pick Kingdom in the main menu.")
 		return
