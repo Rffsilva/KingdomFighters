@@ -24,6 +24,8 @@ const BANK_GABLE := 22.0
 const ARMORY_PLINTH := 12.0
 const ARMORY_HEIGHT := 120.0
 const ARMORY_CHEST := 22.0
+## How far off screen (px) an NPC still draws.
+const NPC_CULL := 160.0
 const GEMSMITH_SCALE := 1.35
 const BLACKSMITH_SCALE := 1.35
 ## How far the Celestial Blacksmith's jewel floats up and down, and how fast.
@@ -64,6 +66,21 @@ func _init(courtyard: CourtyardLayout, art: ArtStyle, arena_view: ArenaView) -> 
 	view = arena_view
 	_font = ThemeDB.fallback_font
 	_title_font = style.title_font if style.title_font else _font
+
+
+func _tick() -> int:
+	return view.sim.tick if view and view.sim else 0
+
+
+## Starts an NPC's figure at `origin` (courtyard pixels): the transform, scaled
+## and breathing. False when it is off screen, so the caller skips drawing it.
+func _npc_begin(canvas: CanvasItem, id: StringName, origin: Vector2, scale: float) -> bool:
+	var p := at(origin)
+	if not canvas.get_viewport_rect().grow(NPC_CULL).has_point(p):
+		return false
+	var b := NpcMotion.breath(id, _tick())
+	canvas.draw_set_transform(p, 0.0, Vector2(scale, scale * (1.0 + b)))
+	return true
 
 
 ## Courtyard pixels to screen.
@@ -763,6 +780,8 @@ func _draw_kingdom_bank(canvas: CanvasItem) -> void:
 	# The teller's window: an arch of dark with an iron grille, a ledge below.
 	var win := Rect2(Vector2(fl.x + w * 0.14, fl.y - 56.0), Vector2(w * 0.3, 38.0))
 	_poly(canvas, _rect(win), style.ink.lightened(0.05), 2.0)
+	# The teller behind the grille, flipping a coin from hand to hand.
+	_draw_teller(canvas, win)
 	var x := win.position.x + 5.0
 	while x < win.end.x:
 		canvas.draw_line(Vector2(x, win.position.y), Vector2(x, win.end.y), style.iron, 2.5)
@@ -791,36 +810,63 @@ func _draw_kingdom_bank(canvas: CanvasItem) -> void:
 		canvas.draw_polyline(outline, style.grace, 2.5)
 
 
+## The bank's teller in the window: a green visor, and a coin tossed in an arc.
+func _draw_teller(canvas: CanvasItem, win: Rect2) -> void:
+	if not canvas.get_viewport_rect().grow(NPC_CULL).has_point(win.get_center()):
+		return
+	var t := _tick()
+	var mid := win.get_center().x
+	var base := win.end.y
+	canvas.draw_circle(Vector2(mid, base - 24), 7.0, style.bone.darkened(0.15))
+	canvas.draw_rect(Rect2(Vector2(mid - 8, base - 28), Vector2(16, 4)), style.grace_dark, true)
+	canvas.draw_rect(Rect2(Vector2(mid - 10, base - 16), Vector2(20, 16)), style.banner.darkened(0.3), true)
+	var n := float(t % 60) / 60.0
+	var flip := Vector2(lerpf(-9.0, 9.0, n), -sin(PI * n) * 12.0)
+	var coin := Vector2(mid, base - 8) + flip
+	canvas.draw_circle(coin, 3.0, style.grace)
+	canvas.draw_circle(coin, 1.2, style.grace_pale)
+
+
 ## The Gemsmith: a hooded figure in a deep violet robe holding up a glowing
 ## gem, behind the counter.
 func _draw_gemsmith(canvas: CanvasItem) -> void:
 	var r := Rect2(layout.gemsmith)
 	# Drawn a third bigger than a plain figure, so he shows over the counter.
-	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0, Vector2(GEMSMITH_SCALE, GEMSMITH_SCALE))
+	if not _npc_begin(canvas, &"gemsmith", Vector2(r.get_center().x, r.position.y - 4), GEMSMITH_SCALE):
+		return
+	var t := _tick()
 	var feet := Vector2.ZERO
 	var robe := style.parry_magic.darkened(0.55)
 	var lit := highlight == &"gemsmith"
+	# He turns the gem to the light now and then and leans in to look at it.
+	var look := NpcMotion.act(&"gemsmith", t)
 	_poly(canvas, PackedVector2Array([feet + Vector2(-26, 0), feet + Vector2(-16, -62), feet + Vector2(16, -62),
 		feet + Vector2(26, 0)]), robe)
 	canvas.draw_line(feet + Vector2(0, -2), feet + Vector2(0, -60), robe.darkened(0.35), 2.0)
-	# The hood, a dark face in it and two glinting eyes.
-	var head := feet + Vector2(0, -78)
+	# The hood, a dark face in it and two glinting eyes that follow the gem.
+	var head := feet + Vector2(2.0 * look, -78 + NpcMotion.greet(t, lit) + 2.0 * look)
 	_poly(canvas, PackedVector2Array([head + Vector2(-17, 12), head + Vector2(-12, -10), head + Vector2(0, -22),
 		head + Vector2(12, -10), head + Vector2(17, 12)]), robe.lightened(0.1))
 	canvas.draw_colored_polygon(PackedVector2Array([head + Vector2(-9, 8), head + Vector2(-8, -6), head + Vector2(8, -6),
 		head + Vector2(9, 8)]), style.ink)
-	canvas.draw_circle(head + Vector2(-4, 0), 1.8, style.grace_pale)
-	canvas.draw_circle(head + Vector2(4, 0), 1.8, style.grace_pale)
-	# A gem held up in the right hand, faceted and glowing.
-	var hand := feet + Vector2(30, -52)
+	var glance := Vector2(1.5 * look, 0.0)
+	canvas.draw_circle(head + Vector2(-4, 0) + glance, 1.8, style.grace_pale)
+	canvas.draw_circle(head + Vector2(4, 0) + glance, 1.8, style.grace_pale)
+	# A gem held up in the right hand, faceted and glowing; it floats, turns and
+	# pulses, and glints when he inspects it.
+	var hand := feet + Vector2(30 - 6.0 * look, -52 + sin(t * 0.04) * 2.0 - 4.0 * look)
 	canvas.draw_line(feet + Vector2(16, -56), hand, robe.lightened(0.1), 5.0)
 	var gem := hand + Vector2(0, -16)
-	var glow := Color(style.mana, 0.35 if lit else 0.18)
-	canvas.draw_circle(gem, 17.0 if lit else 13.0, glow)
-	_poly(canvas, PackedVector2Array([gem + Vector2(0, -10), gem + Vector2(8, 0), gem + Vector2(0, 10),
-		gem + Vector2(-8, 0)]), style.mana.lightened(0.2), 1.5)
+	var pulse := 0.5 + 0.5 * sin(t * 0.08)
+	var glow := Color(style.mana, (0.35 if lit else 0.18) + 0.1 * pulse + 0.15 * look)
+	canvas.draw_circle(gem, (17.0 if lit else 13.0) + 2.0 * pulse + 3.0 * look, glow)
+	var half := 2.0 + 6.0 * absf(cos(t * 0.045))
+	_poly(canvas, PackedVector2Array([gem + Vector2(0, -10), gem + Vector2(half, 0), gem + Vector2(0, 10),
+		gem + Vector2(-half, 0)]), style.mana.lightened(0.2), 1.5)
 	canvas.draw_line(gem + Vector2(0, -10), gem + Vector2(0, 10), style.parry, 1.0)
-	canvas.draw_line(gem + Vector2(-8, 0), gem + Vector2(8, 0), style.parry, 1.0)
+	canvas.draw_line(gem + Vector2(-half, 0), gem + Vector2(half, 0), style.parry, 1.0)
+	if look > 0.2:
+		_star(canvas, gem + Vector2(7, -9), 2.0 + 4.0 * look, style.grace_pale)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -850,12 +896,13 @@ func _draw_gemsmith_counter(canvas: CanvasItem) -> void:
 ## one hand and swinging down every 90 ticks, behind his counter.
 func _draw_blacksmith(canvas: CanvasItem) -> void:
 	var r := Rect2(layout.blacksmith)
-	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0, Vector2(BLACKSMITH_SCALE, BLACKSMITH_SCALE))
+	if not _npc_begin(canvas, &"blacksmith", Vector2(r.get_center().x, r.position.y - 4), BLACKSMITH_SCALE):
+		return
 	var feet := Vector2.ZERO
 	var tunic := style.iron.darkened(0.25)
 	var skin := style.bone.darkened(0.2)
 	var lit := highlight == &"blacksmith"
-	var t: int = view.sim.tick if view and view.sim else 0
+	var t := _tick()
 	_poly(canvas, PackedVector2Array([feet + Vector2(-25, 0), feet + Vector2(-22, -62), feet + Vector2(22, -62),
 		feet + Vector2(25, 0)]), tunic)
 	# The leather apron from the chest down, with its neck strap and a belt.
@@ -865,8 +912,8 @@ func _draw_blacksmith(canvas: CanvasItem) -> void:
 	canvas.draw_line(feet + Vector2(9, -52), feet + Vector2(5, -62), style.wood_dark, 2.5)
 	canvas.draw_line(feet + Vector2(-17, -24), feet + Vector2(17, -24), style.wood_light, 3.0)
 	canvas.draw_rect(Rect2(feet + Vector2(-4, -35), Vector2(8, 7)), style.wood, true)
-	# The head: a headband, eyes and a short beard.
-	var head := feet + Vector2(0, -74)
+	# The head: a headband, eyes and a short beard; it dips with each blow.
+	var head := feet + Vector2(0, -74 + NpcMotion.greet(t, lit) + (2.0 if t % 90 >= 76 and t % 90 < 80 else 0.0))
 	canvas.draw_circle(head, 11.0, skin)
 	canvas.draw_arc(head, 11.0, 0.0, TAU, 20, style.ink, OUTLINE)
 	canvas.draw_line(head + Vector2(-11, -4), head + Vector2(11, -4), style.banner, 3.5)
@@ -939,7 +986,11 @@ func _draw_blacksmith_counter(canvas: CanvasItem) -> void:
 ## arms crossed, a wooden practice sword at his belt, behind his rack.
 func _draw_trainer(canvas: CanvasItem) -> void:
 	var r := Rect2(layout.trainer)
-	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0, Vector2(BLACKSMITH_SCALE, BLACKSMITH_SCALE))
+	if not _npc_begin(canvas, &"trainer", Vector2(r.get_center().x, r.position.y - 4), BLACKSMITH_SCALE):
+		return
+	var t := _tick()
+	var swing := NpcMotion.act(&"trainer", t)
+	var lit := highlight == &"trainer"
 	var feet := Vector2.ZERO
 	var tunic := style.banner
 	_poly(canvas, PackedVector2Array([feet + Vector2(-24, 0), feet + Vector2(-20, -62), feet + Vector2(20, -62),
@@ -948,18 +999,23 @@ func _draw_trainer(canvas: CanvasItem) -> void:
 	# Arms crossed over the chest.
 	canvas.draw_line(feet + Vector2(-19, -50), feet + Vector2(8, -38), style.bone.darkened(0.15), 6.0)
 	canvas.draw_line(feet + Vector2(19, -50), feet + Vector2(-8, -38), style.bone.darkened(0.15), 6.0)
-	var head := feet + Vector2(0, -74)
+	var head := feet + Vector2(0, -74 + NpcMotion.greet(t, lit))
 	canvas.draw_circle(head, 11.0, style.bone.darkened(0.1))
 	canvas.draw_arc(head, 11.0, 0.0, TAU, 20, style.ink, OUTLINE)
 	canvas.draw_line(head + Vector2(-11, -4), head + Vector2(11, -4), style.grace, 3.5)
-	canvas.draw_line(head + Vector2(8, -4), head + Vector2(16, 2), style.grace, 2.5)
+	# The headband's tail flutters.
+	canvas.draw_line(head + Vector2(8, -4), head + Vector2(16, 2 + 2.0 * sin(t * 0.12)), style.grace, 2.5)
 	canvas.draw_circle(head + Vector2(-4, 1), 1.6, style.ink)
 	canvas.draw_circle(head + Vector2(4, 1), 1.6, style.ink)
 	canvas.draw_line(head + Vector2(-6, 6), head + Vector2(6, 6), style.ink, 1.5)
-	# The practice sword at his belt, glowing a little while he can be used.
-	canvas.draw_line(feet + Vector2(24, -22), feet + Vector2(34, -58), style.wood_light, 5.0)
-	canvas.draw_line(feet + Vector2(20, -28), feet + Vector2(30, -26), style.wood_dark, 4.0)
-	if highlight == &"trainer":
+	# The practice sword at his belt; now and then he draws it and cuts the air.
+	var grip := feet + Vector2(24, -22)
+	var tip := grip + Vector2(10, -36).rotated(swing * 1.5 - 0.3 * swing * swing)
+	canvas.draw_line(grip, tip, style.wood_light, 5.0)
+	canvas.draw_line(grip + Vector2(-4, -6), grip + Vector2(6, -4), style.wood_dark, 4.0)
+	if swing > 0.5:
+		canvas.draw_arc(grip, 38.0, -PI * 0.5, -PI * 0.5 + swing * 1.2, 8, Color(style.bone, 0.5), 2.0)
+	if lit:
 		canvas.draw_arc(head, 16.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -968,26 +1024,43 @@ func _draw_trainer(canvas: CanvasItem) -> void:
 ## book, standing on his own (nothing is solid).
 func _draw_helper(canvas: CanvasItem) -> void:
 	var r := Rect2(layout.helper)
-	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.end.y)), 0.0, Vector2(BLACKSMITH_SCALE, BLACKSMITH_SCALE))
+	if not _npc_begin(canvas, &"helper", Vector2(r.get_center().x, r.end.y), BLACKSMITH_SCALE):
+		return
+	var t := _tick()
+	var lit := highlight == &"helper"
 	var feet := Vector2.ZERO
 	var robe := style.grace_dark
 	_poly(canvas, PackedVector2Array([feet + Vector2(-20, 0), feet + Vector2(-14, -56), feet + Vector2(14, -56),
 		feet + Vector2(20, 0)]), robe)
 	canvas.draw_line(feet + Vector2(-19, -22), feet + Vector2(19, -22), style.wood_dark, 4.0)
-	var head := feet + Vector2(0, -68)
+	var head := feet + Vector2(0, -68 + NpcMotion.greet(t, lit))
 	canvas.draw_circle(head, 11.0, style.bone.darkened(0.1))
 	canvas.draw_arc(head, 11.0, 0.0, TAU, 20, style.ink, OUTLINE)
 	# The hood over the head.
 	canvas.draw_arc(head, 13.0, PI, TAU, 16, robe, 6.0)
-	canvas.draw_circle(head + Vector2(-4, 1), 1.6, style.ink)
-	canvas.draw_circle(head + Vector2(4, 1), 1.6, style.ink)
+	# His eyes drift along the page, and he blinks.
+	var read := NpcMotion.sway(&"helper", t, 0.05) * 2.0
+	var eye_h := 0.4 if t % 150 < 6 else 1.6
+	canvas.draw_circle(head + Vector2(-4 + read, 1), eye_h, style.ink)
+	canvas.draw_circle(head + Vector2(4 + read, 1), eye_h, style.ink)
 	canvas.draw_arc(head + Vector2(0, 3), 5.0, 0.2, PI - 0.2, 8, style.ink, 1.5)
 	# The open book in his hands.
 	var book := feet + Vector2(0, -38)
 	_poly(canvas, PackedVector2Array([book + Vector2(-16, 0), book + Vector2(0, -5), book + Vector2(16, 0),
 		book + Vector2(16, 12), book + Vector2(0, 7), book + Vector2(-16, 12)]), style.bone)
 	canvas.draw_line(book + Vector2(0, -5), book + Vector2(0, 7), style.wood_dark, 2.0)
-	if highlight == &"helper":
+	# Every so often he turns a page: it swings over from the right.
+	var turn := NpcMotion.act_progress(&"helper", t)
+	if turn > 0.0:
+		var lift := sin(PI * turn) * 9.0
+		var x := 16.0 * cos(PI * turn)
+		_poly(canvas, PackedVector2Array([book + Vector2(0, -5), book + Vector2(x, -5 - lift * 0.4), book + Vector2(x, 12 - lift),
+			book + Vector2(0, 7)]), style.bone.lightened(0.15), 1.0)
+	if lit:
+		# He waves with his free hand.
+		var wave := feet + Vector2(24, -50 - 8.0 + sin(t * 0.3) * 4.0)
+		canvas.draw_line(feet + Vector2(14, -40), wave, robe.lightened(0.1), 5.0)
+		canvas.draw_circle(wave, 3.5, style.bone.darkened(0.1))
 		canvas.draw_arc(head, 17.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -1120,40 +1193,65 @@ func _draw_handler(canvas: CanvasItem, lectern: Rect2i, id: StringName) -> void:
 		return
 	var look: Dictionary = DOOR_LOOKS[id]
 	var lit := highlight == id
-	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0,
-		Vector2(GATEKEEPER_SCALE, GATEKEEPER_SCALE))
+	if not _npc_begin(canvas, id, Vector2(r.get_center().x, r.position.y - 4), GATEKEEPER_SCALE):
+		return
+	var t := _tick()
+	var act := NpcMotion.act(id, t)
 	var feet := Vector2.ZERO
 	var cloak: Color = look.board
 	_poly(canvas, PackedVector2Array([feet + Vector2(-24, 0), feet + Vector2(-15, -60), feet + Vector2(15, -60),
 		feet + Vector2(24, 0)]), cloak)
 	canvas.draw_line(feet + Vector2(-15, -30), feet + Vector2(15, -30), look.trim, 3.0)
-	var head := feet + Vector2(0, -74)
+	var head := feet + Vector2(0, -74 + NpcMotion.greet(t, lit))
 	canvas.draw_circle(head, 12.0, style.bone.darkened(0.12))
 	canvas.draw_arc(head, 12.0, 0.0, TAU, 20, style.ink, OUTLINE)
-	canvas.draw_circle(head + Vector2(-4, 1), 1.6, style.ink)
-	canvas.draw_circle(head + Vector2(4, 1), 1.6, style.ink)
+	var eye_h := 0.4 if t % 170 < 6 else 1.6
+	var glance := NpcMotion.sway(id, t, 0.02) * 1.5
+	canvas.draw_circle(head + Vector2(-4 + glance, 1), eye_h, style.ink)
+	canvas.draw_circle(head + Vector2(4 + glance, 1), eye_h, style.ink)
 	match id:
 		&"arena":
-			# The Arena Master: a laurel crown, a sword held up.
+			# The Arena Master: a laurel crown, a sword held up that sways, and
+			# now and then a flourish: the blade sweeps over his head.
 			canvas.draw_arc(head + Vector2(0, -2), 13.0, PI, TAU, 16, Color("6f9a4a"), 4.0)
-			canvas.draw_line(feet + Vector2(16, -44), feet + Vector2(30, -92), style.iron.lightened(0.3), 4.0)
-			canvas.draw_line(feet + Vector2(22, -50), feet + Vector2(38, -50), look.trim, 3.0)
+			var lean := NpcMotion.sway(id, t, 0.04) * 0.06 + act * 0.9
+			var hilt := feet + Vector2(16, -44)
+			var blade := hilt + Vector2(14, -48).rotated(lean)
+			canvas.draw_line(hilt, blade, style.iron.lightened(0.3), 4.0)
+			canvas.draw_line(hilt + Vector2(6, -6), hilt + Vector2(22, -6), look.trim, 3.0)
+			if act > 0.4:
+				canvas.draw_circle(blade, 3.0 + 3.0 * act, Color(style.grace_pale, 0.7))
 		&"duel_pit":
-			# The Pit Marshal: a steel cap and a whistle on a cord, a raised fist.
+			# The Pit Marshal: a steel cap and a whistle on a cord that swings,
+			# a fist that pumps now and then.
 			_poly(canvas, PackedVector2Array([head + Vector2(-13, -2), head + Vector2(-9, -15), head + Vector2(9, -15),
 				head + Vector2(13, -2)]), style.iron.lightened(0.15))
-			canvas.draw_line(head + Vector2(0, 12), feet + Vector2(0, -52), look.trim, 1.5)
-			canvas.draw_circle(feet + Vector2(0, -50), 3.0, look.trim)
-			canvas.draw_circle(feet + Vector2(24, -70), 7.0, style.bone.darkened(0.12))
-			canvas.draw_line(feet + Vector2(15, -52), feet + Vector2(24, -66), cloak.lightened(0.1), 5.0)
+			var whistle := feet + Vector2(NpcMotion.sway(id, t, 0.05) * 3.0, -50)
+			canvas.draw_line(head + Vector2(0, 12), whistle, look.trim, 1.5)
+			canvas.draw_circle(whistle, 3.0, look.trim)
+			var fist := feet + Vector2(24, -70 - 14.0 * act)
+			canvas.draw_circle(fist, 7.0, style.bone.darkened(0.12))
+			canvas.draw_line(feet + Vector2(15, -52), fist + Vector2(0, 4), cloak.lightened(0.1), 5.0)
+			if act > 0.5:
+				canvas.draw_arc(fist, 11.0, -PI * 0.9, -PI * 0.1, 8, Color(style.grace_pale, 0.6), 2.0)
 		&"online":
-			# The Herald: a feathered cap and a long horn.
+			# The Herald: a feathered cap that nods and a long horn he lifts to
+			# his lips now and then, with a few notes drifting out of it.
 			_poly(canvas, PackedVector2Array([head + Vector2(-12, -4), head + Vector2(-6, -14), head + Vector2(8, -14),
 				head + Vector2(12, -4)]), cloak.lightened(0.2))
-			canvas.draw_line(head + Vector2(6, -12), head + Vector2(16, -26), style.bone, 2.0)
-			canvas.draw_line(feet + Vector2(14, -48), feet + Vector2(40, -62), style.grace, 4.0)
-			_poly(canvas, PackedVector2Array([feet + Vector2(38, -66), feet + Vector2(48, -74), feet + Vector2(46, -54)]),
+			canvas.draw_line(head + Vector2(6, -12), head + Vector2(16 + 2.0 * sin(t * 0.07), -26), style.bone, 2.0)
+			var mouth := head + Vector2(8, 6)
+			var rest := feet + Vector2(14, -48)
+			var hand := rest.lerp(mouth, act)
+			var tip := hand + Vector2(26, -14).rotated(-0.5 * act)
+			canvas.draw_line(feet + Vector2(14, -50), hand, cloak.lightened(0.1), 5.0)
+			canvas.draw_line(hand, tip, style.grace, 4.0)
+			_poly(canvas, PackedVector2Array([tip + Vector2(-2, -4), tip + Vector2(10, -12), tip + Vector2(8, 8)]),
 				style.grace, 1.0)
+			if act > 0.3:
+				for k in 3:
+					var n := fmod(t * 0.04 + k * 0.33, 1.0)
+					canvas.draw_circle(tip + Vector2(14 + n * 26, -10 - n * 22 + sin(n * 9.0) * 3.0), 3.6 * (1.0 - n), Color(style.grace_pale, 0.9 * (1.0 - n)))
 	if lit:
 		canvas.draw_arc(head, 18.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -1162,8 +1260,10 @@ func _draw_handler(canvas: CanvasItem, lectern: Rect2i, id: StringName) -> void:
 ## The Gatekeeper: a warden in a dark cloak and a round iron helm, a ring of
 ## keys at his belt and a lit lantern held up.
 func _draw_gatekeeper(canvas: CanvasItem, r: Rect2) -> void:
-	canvas.draw_set_transform(at(Vector2(r.get_center().x, r.position.y - 4)), 0.0,
-		Vector2(GATEKEEPER_SCALE, GATEKEEPER_SCALE))
+	if not _npc_begin(canvas, &"gatekeeper", Vector2(r.get_center().x, r.position.y - 4), GATEKEEPER_SCALE):
+		return
+	var t := _tick()
+	var check := NpcMotion.act(&"gatekeeper", t)
 	var feet := Vector2.ZERO
 	var cloak := style.keep_stone.lerp(style.banner, 0.35)
 	var lit := highlight == &"gatekeeper"
@@ -1173,22 +1273,28 @@ func _draw_gatekeeper(canvas: CanvasItem, r: Rect2) -> void:
 	# The belt and its keys.
 	canvas.draw_line(feet + Vector2(-15, -30), feet + Vector2(15, -30), style.wood_dark, 4.0)
 	for k in 3:
+		# The keys sway, and jangle when he checks the gate.
 		var key := feet + Vector2(-8 + k * 8, -26)
-		canvas.draw_line(key, key + Vector2(0, 10), style.grace_dark, 2.0)
-		canvas.draw_circle(key + Vector2(0, 12), 2.5, style.grace)
+		var jig := sin(t * 0.07 + k * 2.0) * (1.0 + 3.0 * check)
+		canvas.draw_line(key, key + Vector2(jig, 10), style.grace_dark, 2.0)
+		canvas.draw_circle(key + Vector2(jig * 1.2, 12), 2.5, style.grace)
 	# The helm: a dome with a visor slit and a crest.
-	var head := feet + Vector2(0, -76)
+	var head := feet + Vector2(0, -76 + NpcMotion.greet(t, lit))
 	_poly(canvas, PackedVector2Array([head + Vector2(-14, 12), head + Vector2(-14, -4), head + Vector2(-8, -16),
 		head + Vector2(8, -16), head + Vector2(14, -4), head + Vector2(14, 12)]), style.iron.lightened(0.1))
 	canvas.draw_rect(Rect2(head + Vector2(-10, -2), Vector2(20, 5)), style.ink)
 	_poly(canvas, PackedVector2Array([head + Vector2(-3, -16), head + Vector2(0, -26), head + Vector2(3, -16)]),
 		style.banner, 1.0)
 	# The lantern in the right hand.
-	var hand := feet + Vector2(30, -50)
+	# The lantern in the right hand: it swings on its ring, flickers, and he
+	# lifts it to look down the hall now and then.
+	var hand := feet + Vector2(30, -50 - 10.0 * check)
 	canvas.draw_line(feet + Vector2(15, -54), hand, cloak.lightened(0.1), 5.0)
 	var lantern := hand + Vector2(0, -2)
-	canvas.draw_line(lantern, lantern + Vector2(0, 8), style.iron, 2.0)
-	canvas.draw_circle(lantern + Vector2(0, 16), 18.0 if lit else 14.0, Color(style.grace, 0.3 if lit else 0.16))
-	_poly(canvas, PackedVector2Array([lantern + Vector2(-5, 8), lantern + Vector2(5, 8), lantern + Vector2(6, 24),
-		lantern + Vector2(-6, 24)]), style.grace, 1.2)
+	var swing := NpcMotion.sway(&"gatekeeper", t, 0.045) * 3.0
+	var flicker := 0.03 * sin(t * 0.7) + 0.02 * sin(t * 1.9)
+	canvas.draw_line(lantern, lantern + Vector2(swing * 0.4, 8), style.iron, 2.0)
+	canvas.draw_circle(lantern + Vector2(swing, 16), (18.0 if lit else 14.0) + 3.0 * check, Color(style.grace, (0.3 if lit else 0.16) + flicker))
+	_poly(canvas, PackedVector2Array([lantern + Vector2(swing - 5, 8), lantern + Vector2(swing + 5, 8), lantern + Vector2(swing + 6, 24),
+		lantern + Vector2(swing - 6, 24)]), style.grace.lightened(flicker * 3.0), 1.2)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
