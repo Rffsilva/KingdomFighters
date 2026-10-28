@@ -63,6 +63,8 @@ static func potion_texture(kind: int) -> Texture2D:
 ## The icon of archetype `a`: its starting main-hand weapon (the first starting
 ## weapon), so a new archetype has one as soon as it has gear. Null if it has none.
 static func archetype_texture(a: ArchetypeData) -> Texture2D:
+	if a.icon_weapon:
+		return texture(a.icon_weapon)
 	for w in a.weapons:
 		if w:
 			return texture(w)

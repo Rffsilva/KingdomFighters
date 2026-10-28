@@ -117,6 +117,9 @@ func _test_archetypes_menu_and_small_skills() -> void:
 	_check(list.archetypes.size() >= 10, "found the archetypes")
 	for a in list.archetypes:
 		_check(ItemIcons.archetype_texture(a) != null, "%s has an icon" % a.display_name)
+	var ranger: ArchetypeData = load("res://data/archetypes/ranger.tres")
+	_check(ranger.icon_weapon != null and ranger.icon_weapon.id == &"poacher_shortbow", "the Ranger is shown by a bow")
+	_check(ItemIcons.archetype_texture(ranger) == ItemIcons.texture(ranger.icon_weapon), "the Ranger's icon is the bow's")
 	for key in [&"battle", &"kingdom", &"online", &"settings", &"info", &"tutorial", &"training", &"versus",
 			&"online_versus", &"back"]:
 		_check(ItemIcons.menu_texture(key) != null, "the %s menu emblem exists" % key)
