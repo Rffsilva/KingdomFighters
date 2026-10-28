@@ -17,7 +17,7 @@ func _init() -> void:
 			"Precision", "Spirit", "Dexterity", "Carry Weight", "Power",
 			"How damage is calculated", "Armor", "Barrier", "Delayed damage", "Health regeneration",
 			"Frame data", "Startup (SF)", "Active (AF)", "Recovery (RF)", "Frame advantage", "Link",
-			"Combo chain", "Cancel", "Poise", "Add and Increase", "Gemsmith", "Lifesteal", "Fleetfoot",
+			"Combo chain", "Cancel", "Poise", "Add, Reduce, Increase and Decrease", "Gemsmith", "Lifesteal", "Fleetfoot",
 			"Upgrade levels and jewels", "Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Celestial Blacksmith", "Races and unit types", "Goblin", "Skeleton",
 			"Slippery", "Rattling Bones", "Grunt", "Champion", "Elite", "pile of bones", "Bosses", "Telegraph", "Phases", "Ward", "Bombs", "Gruk Crown-of-Nails", "Zhog the Hexmaster", "Boom the Bomb King", "The Bone King", "The Lich", "The Grave Knight", "Guard", "Rising bones", "Purposes", "Upgrades", "Resonance", "Combo finisher", "Displacement", "Reversal"]:
 		_check(text.contains(term), "mentions %s" % term)

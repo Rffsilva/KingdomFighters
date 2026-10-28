@@ -18,7 +18,7 @@ const GEM_SIZES := 3
 ## Gear, jewel and gem rolls of every chest on Easy.
 @export var gear_rolls := 3
 @export var jewel_rolls := 2
-@export var gem_rolls := 1
+@export var gem_rolls := 2
 
 @export_group("Gear")
 ## A gear roll is a weapon this percent of the time, else an armor piece
@@ -72,6 +72,12 @@ const GEM_SIZES := 3
 ## least this rarity (0 Normal, 1 Uncommon, 2 Rare).
 @export var boss_gear_rolls := 2
 @export var boss_jewel_rolls := 1
+## The boss room's chest adds this many gem rolls.
+@export var boss_gem_rolls := 1
+## A weapon gem roll leans toward the gems that fit how the player fights
+## (Skill gems with a Magic or Holy main hand, attack gems otherwise): their
+## weight is this percent of the others' 100. 100 = no lean.
+@export var gem_lean_percent := 200
 @export var boss_min_rarity := 1
 
 @export_group("Armory")

@@ -4,17 +4,28 @@ extends Resource
 ## gem fits any open slot of its face: weapon gems go in weapons, armor gems
 ## in armor. Its effect has one value per size (small, medium, large). Every
 ## number is data (data/gems/gem_table.tres, written by tools/gen_gems.py).
-## Wording: Add is a flat amount, Increase a percentage, Reduce a percentage cut.
+## Wording: Add and Reduce are flat amounts, Increase and Decrease percentages.
 
 enum Face { WEAPON, ARMOR }
 ## What a weapon gem works on: the attacks of the weapon it sits in, or the
 ## Skills of the weapon set it sits in (never both). BODY: armor gems.
 enum Scope { ATTACKS, SKILLS, BODY }
+## New effects are only ever added at the end: the table stores their numbers.
 enum Effect {
-	LIFESTEAL, ADD_POISE, INCREASE_ATTACK_SPEED, ADD_HITSTUN, REDUCE_STAMINA_COST, ADD_SUPER_GAIN,
-	INCREASE_PROJECTILE_SPEED, REDUCE_MANA_COST, REDUCE_SUPER_COST, INCREASE_STATUS_DURATION,
+	LIFESTEAL, ADD_POISE, INCREASE_ATTACK_SPEED, ADD_HITSTUN, DECREASE_STAMINA_COST, ADD_SUPER_GAIN,
+	INCREASE_PROJECTILE_SPEED, DECREASE_MANA_COST, DECREASE_SUPER_COST, INCREASE_STATUS_DURATION,
 	INCREASE_DEFENSES, ADD_HEALTH, ADD_MANA_REGEN, ADD_STAMINA_REGEN, ADD_SUPER_CAPACITY,
-	INCREASE_BUFF_DURATION, INCREASE_MOVE_SPEED,
+	ADD_BUFF_SECONDS, ADD_MOVE_SPEED,
+	# Attack gems.
+	BARBS, CHANCE_BLEEDING, CHANCE_POISONED, CHANCE_BURNING, CHANCE_SLOWED, INCREASE_FINISHER_DAMAGE,
+	INCREASE_MOMENTUM_SPEED, INCREASE_POISE_DAMAGE, ADD_REACH, INCREASE_RIPOSTE_DAMAGE,
+	DECREASE_BLOCK_STAMINA,
+	# Skill gems.
+	CHANCE_FREE_CAST, DECREASE_SPECIAL_STARTUP, SKILL_LIFESTEAL, ADD_MANA_ON_SKILL_HIT,
+	ADD_SUPER_ON_SKILL_HIT, INCREASE_SKILL_AREA, INCREASE_SKILL_HEALING, ADD_BARRIER_ON_CAST,
+	# Armor gems.
+	ADD_THORNS, REDUCE_DASH_STAMINA, ADD_MAX_STAMINA, ADD_MAX_MANA, ADD_HEALTH_REGEN, ADD_BARRIER,
+	ADD_BARRIER_REFILL, ADD_SUPER_WHEN_HIT, REDUCE_STATUS_TIME, ADD_MAX_POISE, ADD_POTION_HEALING,
 }
 
 @export var id: StringName

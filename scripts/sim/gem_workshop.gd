@@ -6,15 +6,19 @@ extends RefCounted
 ## (GearInstance); both carry `rarity`, `gems` and `gear_level`. Nothing here
 ## removes a piece from where it is kept: Salvage reports that it must go.
 
-enum Result { OK, LOCKED, NO_SLOT, NO_GEM, NO_GOLD, WRONG_FACE, NOTHING_TO_DO }
+enum Result { OK, LOCKED, NO_SLOT, NO_GEM, NO_GOLD, WRONG_FACE, NOTHING_TO_DO, BROKE }
 
 var table: GemTable
 var chest: AccountChest
+## Rolls the chance to lose a gem; a test sets `roll_override` (0 to 99) to pick it.
+var rng := RandomNumberGenerator.new()
+var roll_override := -1
 
 
 func _init(gem_table: GemTable, account: AccountChest) -> void:
 	table = gem_table
 	chest = account
+	rng.randomize()
 
 
 static func tier_of(piece) -> int:
@@ -37,9 +41,14 @@ func open_slots(piece) -> int:
 	return maxi(slots_of(piece) - piece.gems.size(), 0)
 
 
-## Gold to Enchant `piece` with a gem of `code`.
-func enchant_price(piece, code: int) -> int:
-	return table.enchant_price(tier_of(piece), table.size_of(code))
+## Gold to Enchant `piece` with a gem of `code`; Steady Hands costs more.
+func enchant_price(piece, code: int, steady := false) -> int:
+	return table.enchant_price(tier_of(piece), table.size_of(code), steady)
+
+
+## The percent chance the gem is lost when set.
+func break_chance(code: int, steady := false) -> int:
+	return table.break_chance(table.size_of(code), steady)
 
 
 func prime_price(piece) -> int:
@@ -50,29 +59,44 @@ func salvage_price(piece) -> int:
 	return table.salvage_price(tier_of(piece))
 
 
-## Why `code` can't go in `piece` now, or Result.OK.
-func can_enchant(piece, code: int) -> Result:
+## Whether the piece is full, so a gem can only go over one it holds.
+func is_full(piece) -> bool:
+	return open_slots(piece) == 0 and not piece.gems.is_empty()
+
+
+## Why `code` can't go in `piece` now, or Result.OK. A full piece takes a gem
+## only over one it holds (`replace`, the index of the gem that is destroyed).
+func can_enchant(piece, code: int, replace := -1, steady := false) -> Result:
 	if locked(piece):
 		return Result.LOCKED
-	if open_slots(piece) == 0:
+	if open_slots(piece) == 0 and not (is_full(piece) and replace >= 0 and replace < piece.gems.size()):
 		return Result.NO_SLOT
 	if table.gem_of(code).face != face_of(piece):
 		return Result.WRONG_FACE
 	if chest.gem_count(code) == 0:
 		return Result.NO_GEM
-	if chest.gold < enchant_price(piece, code):
+	if chest.gold < enchant_price(piece, code, steady):
 		return Result.NO_GOLD
 	return Result.OK
 
 
-## Puts a gem of `code` from the pouch into an open slot, for gold.
-func enchant(piece, code: int) -> Result:
-	var r := can_enchant(piece, code)
+## Sets a gem of `code` from the pouch in an open slot, for gold, or over the
+## gem at `replace` when the piece is full (that one is destroyed). A medium or
+## large gem can break: it is lost, the gold is spent, and the piece and its
+## other gems stay as they were (Result.BROKE).
+func enchant(piece, code: int, replace := -1, steady := false) -> Result:
+	var r := can_enchant(piece, code, replace, steady)
 	if r != Result.OK:
 		return r
-	chest.gold -= enchant_price(piece, code)
+	chest.gold -= enchant_price(piece, code, steady)
 	chest.gems[code] -= 1
-	piece.gems.append(code)
+	var roll := roll_override if roll_override >= 0 else rng.randi_range(0, 99)
+	if roll < break_chance(code, steady):
+		return Result.BROKE
+	if open_slots(piece) > 0:
+		piece.gems.append(code)
+	else:
+		piece.gems[replace] = code
 	return Result.OK
 
 

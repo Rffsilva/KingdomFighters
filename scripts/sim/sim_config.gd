@@ -23,6 +23,11 @@ extends Resource
 ## Once a root wears off, the fighter can't be rooted again for this many
 ## frames (so roots can't chain forever in PvP).
 @export var root_immunity_frames := 90
+## Gems: how long the Momentum speed lasts after a hit and the Riposte damage
+## after a parry, and the Health percent under which Executioner works.
+@export var momentum_ticks := 120
+@export var riposte_ticks := 180
+@export var finisher_health_percent := 30
 ## Status effects last this much less per rank above Normal, in percent
 ## (Champion 30% shorter, Elite 60%, Boss 90%).
 @export var status_rank_cut_percent := 30

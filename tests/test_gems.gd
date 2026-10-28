@@ -109,16 +109,16 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 
 
 func _test_table() -> void:
-	_check(TABLE.gems.size() == 17, "17 gem kinds")
-	_check(TABLE.kinds_of_face(GemData.Face.WEAPON).size() == 10 and TABLE.kinds_of_face(GemData.Face.ARMOR).size() == 7,
-		"10 weapon and 7 armor gems")
+	_check(TABLE.gems.size() == 47, "47 gem kinds")
+	_check(TABLE.kinds_of_face(GemData.Face.WEAPON).size() == 29 and TABLE.kinds_of_face(GemData.Face.ARMOR).size() == 18,
+		"29 weapon and 18 armor gems")
 	var seen := {}
 	for g in TABLE.gems:
 		_check(not seen.has(g.effect), "%s has its own effect" % g.id)
 		seen[g.effect] = true
 		_check(g.values[0] < g.values[1] and g.values[1] < g.values[2], "%s grows with size" % g.id)
 		_check((g.face == GemData.Face.ARMOR) == (g.scope == GemData.Scope.BODY), "%s: armor gems are BODY scope" % g.id)
-	_check(TABLE.slots(0) == 0 and TABLE.slots(1) == 1 and TABLE.slots(2) == 3, "slots by rarity 0 / 1 / 3")
+	_check(TABLE.slots(0) == 1 and TABLE.slots(1) == 2 and TABLE.slots(2) == 3, "slots by rarity 1 / 2 / 3")
 	_check(TABLE.code(3, 2) == 11 and TABLE.kind_of(11) == 3 and TABLE.size_of(11) == 2, "gem codes")
 	_check(TABLE.text_of(_code(&"wellspring", 1)).contains("1.0"), "regeneration shows in whole units a second")
 	# Weapon gems work on attacks or Skills, never both.
@@ -141,7 +141,7 @@ func _test_gear_copies() -> void:
 	# Bad saved gems are dropped: wrong face, too many, unknown code.
 	var bad: WeaponData = GearInstance.from_entry({"path": HAMMER.resource_path, "rarity": 1,
 		"gems": [_code(&"bulwark", 0), 9999, _code(&"focus", 2), _code(&"poise", 0)], "level": 99}, CharacterSheet._load)
-	_check(bad.gems == [_code(&"focus", 2)], "a loaded Uncommon keeps one valid gem of its face")
+	_check(bad.gems == [_code(&"focus", 2), _code(&"poise", 0)], "a loaded Uncommon keeps its two valid gems of its face")
 	_check(bad.gear_level == 12, "upgrade level is clamped")
 
 
@@ -182,7 +182,7 @@ func _test_skill_gems() -> void:
 	var plain := _sim(HAMMER, SHIELD)
 	var sim := _sim(hammer, shield)
 	var f := sim.fighters[0]
-	_check(f.stats.set_gem(E.REDUCE_MANA_COST) == 15, "Focus adds up over both hands (10 + 5)")
+	_check(f.stats.set_gem(E.DECREASE_MANA_COST) == 15, "Focus adds up over both hands (10 + 5)")
 	var base := plain.mana_cost_milli(plain.fighters[0], FIREBALL)
 	_check(sim.mana_cost_milli(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's Mana cost by 15%")
 	var super_skill: ActionData = PLAYER.supers[0]
@@ -255,7 +255,7 @@ func _test_armor_gems() -> void:
 	_check(f.stats.total_defense(sim.rules) == (plain.defense * 120 + 50) / 100, "a large Bulwark: +20% of the piece's defense")
 	_check(f.max_health() == b.max_health() + 20 + (plain.health * 20 / 100), "Vitality adds Health (and Bulwark grows the piece's own)")
 	_check(sim.super_max_milli(f) == base.super_max_milli(b) + 20 * CONFIG.super_bar_size * 10, "Soul Vessel adds Super gauge")
-	_check(sim.move_speed_of(f) == sim.move_speed_of(b) * 112 / 100, "Fleetfoot (12%) speeds walking")
+	_check(sim.move_speed_of(f) > sim.move_speed_of(b) + 11, "Fleetfoot (Add 12) speeds walking")
 	# Regeneration gems.
 	var spring: ArmorData = _gemmed(HELM, [[&"wellspring", 2], [&"second_wind", 2]])
 	var regen_sim := _sim(HAMMER, null, [spring])
@@ -275,7 +275,7 @@ func _test_armor_gems() -> void:
 	var buff_sim := _sim(HAMMER, null, [enduring])
 	var buff: BuffData = load("res://data/supers/war_cry_buff.tres")
 	buff_sim.apply_buff(buff_sim.fighters[0], buff)
-	_check(buff_sim.fighters[0].buff_ticks == buff.duration * 140 / 100, "Enduring (40%) lengthens a buff")
+	_check(buff_sim.fighters[0].buff_ticks == buff.duration + 4 * 60, "Enduring (Add 4 seconds) lengthens a buff")
 
 
 func _test_lifesteal() -> void:
@@ -363,7 +363,9 @@ func _test_workshop() -> void:
 	shop.enchant(piece, ls)
 	_check(shop.enchant(piece, ls) == GemWorkshop.Result.NO_SLOT and piece.gems.size() == 3, "a Rare holds 3 gems")
 	var normal := LootItem.new(HAMMER, 0, &"barbarian")
-	_check(shop.enchant(normal, ls) == GemWorkshop.Result.NO_SLOT, "a Normal piece has no slots")
+	chest.add_gem(ls, 1)
+	_check(shop.enchant(normal, ls) == GemWorkshop.Result.OK, "a Normal piece has one slot")
+	_check(shop.enchant(normal, ls) == GemWorkshop.Result.NO_SLOT, "and only one")
 	# Prime destroys all the gems.
 	var gold := chest.gold
 	_check(shop.prime(piece) == GemWorkshop.Result.OK and piece.gems.is_empty(), "Prime opens the slots")
@@ -410,8 +412,8 @@ func _test_chest_gems() -> void:
 				total += loot.gems[code]
 				kinds[TABLE.kind_of(code)] = true
 				faces[TABLE.gem_of(code).face] = true
-		_check(total == 1, "a chest drops one gem")
-	_check(kinds.size() >= 15, "every kind drops (%d of 17)" % kinds.size())
+		_check(total == 2, "a chest drops two gems")
+	_check(kinds.size() >= 40, "nearly every kind drops (%d of 47)" % kinds.size())
 	_check(faces.size() == 2, "weapon and armor gems both drop")
 	var chest := AccountChest.new()
 	var loot := ChestRoller.roll(CHEST_CONFIG, POOL, 1, ChestConfig.Difficulty.EASY, &"barbarian", 3, 0)
@@ -419,7 +421,7 @@ func _test_chest_gems() -> void:
 	var held := 0
 	for n in chest.gems:
 		held += n
-	_check(held == 1, "the pouch takes the chest's gem")
+	_check(held == 2, "the pouch takes the chest's gems")
 
 
 func _test_saving() -> void:
@@ -512,6 +514,7 @@ func _test_gemsmith_menu() -> void:
 	var face: int = GemWorkshop.face_of(piece)
 	var code: int = TABLE.code(TABLE.kinds_of_face(face)[0], 1)
 	smith.account.add_gem(code, 4)
+	smith.shop.roll_override = 99
 	_check(smith.enchant(piece, code) == GemWorkshop.Result.OK and piece.gems == [code], "Enchant in the Armory")
 	var mine: Resource = piece.to_instance()
 	smith.account.pieces.erase(piece)

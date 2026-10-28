@@ -137,7 +137,9 @@ def _glyph_job(key):
 
 # The gem kinds of the weapon face, the rest are armor gems (GemData.Face).
 WEAPON_GEMS = ("lifesteal", "poise", "swiftness", "concussion", "thrift", "surge", "fleetshot", "focus", "reserve",
-               "lingering")
+               "lingering", "barbs", "rending", "venom", "cinder", "frost", "executioner", "momentum", "breaker", "reach",
+               "riposte", "bastion", "echo", "quickcast", "siphon_soul", "soul_tap", "resonance", "wide_cast", "mending",
+               "warding_cast")
 
 
 def _gem_job(kind):

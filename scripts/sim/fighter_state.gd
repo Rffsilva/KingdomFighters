@@ -130,6 +130,10 @@ var status_effect: BuffData
 var status_ticks := 0
 ## Frames left before a root can take hold again.
 var root_immunity_ticks := 0
+## Frames left of the Momentum gems' speed (after a hit) and of the Riposte
+## gems' extra damage (after a parry).
+var momentum_ticks := 0
+var riposte_ticks := 0
 ## The last pressed action that hasn't started yet, and how many more ticks
 ## (including the current one) it stays in the buffer.
 var buffered: ActionData
@@ -353,4 +357,4 @@ func snapshot() -> String:
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
 	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, 0, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
-		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d" % bones_ticks + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left]
+		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left]

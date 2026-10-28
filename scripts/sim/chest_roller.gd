@@ -41,7 +41,8 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 	if table:
 		loot.gems.resize(table.code_count())
 		loot.gems.fill(0)
-	for i in config.gem_rolls:
+	var gem_rolls: int = config.gem_rolls + (config.boss_gem_rolls if boss_room_cleared else 0)
+	for i in gem_rolls:
 		var size: int = rng.pick_weighted(gems)
 		if table == null:
 			continue
@@ -50,9 +51,24 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 		var kinds := table.kinds_of_face(face)
 		if kinds.is_empty():
 			continue
-		loot.gems[table.code(kinds[rng.range_int(0, kinds.size() - 1)], size)] += 1
+		var weights := {}
+		for k in kinds.size():
+			weights[k] = _gem_weight(config, table.gems[kinds[k]], face, stats)
+		loot.gems[table.code(kinds[rng.pick_weighted(weights)], size)] += 1
 	loot.gold = config.gold_for(level, difficulty)
 	return loot
+
+
+## How likely a gem kind is among the kinds of its face: 100, or the lean for a
+## weapon gem that works on how `stats` fights (Skills with a Magic or Holy main
+## hand, attacks otherwise).
+static func _gem_weight(config: ChestConfig, gem: GemData, face: int, stats: FighterStats) -> int:
+	if stats == null or face != GemData.Face.WEAPON or stats.main_hand() == null:
+		return 100
+	var types := stats.main_hand().types()
+	var caster := types.has(ActionData.WeaponClass.MAGIC) or types.has(ActionData.WeaponClass.HOLY)
+	var fits := gem.scope == (GemData.Scope.SKILLS if caster else GemData.Scope.ATTACKS)
+	return config.gem_lean_percent if fits else 100
 
 
 static func _roll_piece(rng: DungeonRng, config: ChestConfig, pool: GearPool, tiers: Dictionary,
