@@ -43,6 +43,18 @@ static func text(config: SimConfig, heading: Color) -> String:
 	return "\n\n".join(parts)
 
 
+## The Stats part alone, for the level-up screen's Help (BBCode).
+static func stats_help(config: SimConfig, heading: Color) -> String:
+	var r: StatRules = config.stat_rules if config.stat_rules else StatRules.new()
+	return _stats(config, r, heading)
+
+
+## The Skills part alone (kinds, types, purposes, upgrades), for the level-up
+## screen's Help (BBCode).
+static func skills_help(config: SimConfig, heading: Color) -> String:
+	return _skills(config, heading)
+
+
 ## Puts each "{s:<status id>}" token's icon in the text: the status glyph
 ## tinted with its look's glow (EffectLooks.status_types).
 static func _status_icons(text: String) -> String:

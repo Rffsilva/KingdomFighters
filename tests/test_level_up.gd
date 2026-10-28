@@ -68,8 +68,22 @@ func _test_screen() -> void:
 	_check("Level up (3)" in texts and "Reset points" in texts, "the Trainer offers Level up (3) and Reset points (%s)" % str(texts))
 	screen._start_level(0)
 	_check(screen._page == Screen.Page.STATS and screen._draft.level == 2, "Level up opens the first earned level (level 2)")
+	# The stat page shows the Character panel; each point shows its change.
+	_check(screen._side.visible and not screen._side_body.find_children("*", "CharacterStatsPanel", true, false).is_empty(),
+		"the stat page shows the Character panel on the right")
+	screen._change(0, 1, true)
+	var shown: Array = screen._side_body.find_children("*", "Label", true, false).map(func(l: Label): return l.text)
+	_check(shown.any(func(t): return t.begins_with("+")), "a point added shows what it changes (%s)" % str(shown.slice(0, 12)))
+	screen._change(0, -1, false)
+	screen._show_help(Screen.Page.STATS)
+	var help: RichTextLabel = screen._body.find_children("*", "RichTextLabel", true, false)[0]
+	_check(screen._page == Screen.Page.HELP and help.text.contains("Strength") and help.text.contains("Carry Weight"),
+		"Help on the stat page explains each stat")
+	screen._help_back.call()
+	_check(screen._page == Screen.Page.STATS, "Back from Help returns to the stat page")
 	var seen: Array[int] = []
 	var guard := 0
+	var offer_checked := false
 	while guard < 200:
 		guard += 1
 		if screen._page == Screen.Page.STATS:
@@ -79,6 +93,14 @@ func _test_screen() -> void:
 				screen._change(0, 1, true)
 			screen._after_stats()
 		elif screen._page == Screen.Page.OFFER:
+			if not offer_checked:
+				offer_checked = true
+				var kind_name: String = screen._side_title.text
+				_check(kind_name.begins_with("Your ") and kind_name != "Your Skills", "the offer's side lists only its own kind (%s)" % kind_name)
+				screen._show_help(Screen.Page.OFFER, CharacterSheet.Kind.SPECIAL)
+				var h: RichTextLabel = screen._body.find_children("*", "RichTextLabel", true, false)[0]
+				_check(screen._page == Screen.Page.HELP and h.text.contains("Purposes"), "Help on a Skill pick explains the options and purposes")
+				screen._help_back.call()
 			screen._picked(screen._offer[0] if not screen._offer.is_empty() else null)
 		else:
 			break

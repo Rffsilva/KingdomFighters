@@ -25,8 +25,9 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
+const Glossary := preload("res://scripts/game/glossary.gd")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
-enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, STATS, OFFER, UPGRADE, KIT, TREES, WEAPONS, ARMOR, SKILLS, DONE }
+enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, STATS, OFFER, UPGRADE, KIT, TREES, WEAPONS, ARMOR, SKILLS, DONE, HELP }
 
 ## The panel's size, and with the side panel of learned Skills.
 ## The width of a slot's Create, Rename, Appearance and Delete buttons.
@@ -34,6 +35,9 @@ const SLOT_BUTTON_WIDTH := 120
 const BOX_SIZE := Vector2(860, 660)
 const BOX_SIZE_WITH_SIDE := Vector2(1240, 690)
 const SIDE_WIDTH := 330
+## The stat page's side panel holds the Character numbers with their changes.
+const BOX_SIZE_STATS := Vector2(1260, 690)
+const SIDE_WIDTH_STATS := 420
 ## Kingdom mode: the castle courtyard.
 const COURTYARD := "res://scenes/courtyard.tscn"
 
@@ -90,6 +94,9 @@ var _creator: CharacterCreator
 var _box: PanelContainer
 var _side: PanelContainer
 var _side_body: VBoxContainer
+var _side_title: Label
+## The page the Help page returns to (the level-up step it was opened from).
+var _help_back := Callable()
 ## Gear editing: whether the Skill picker starts from the automatic loadout
 ## (no Skills picked yet).
 var _auto_skills := false
@@ -167,6 +174,8 @@ func _input(event: InputEvent) -> void:
 			_stop_level()
 		Page.UPGRADE:
 			_show_offer(_pending[0])
+		Page.HELP:
+			_help_back.call()
 		Page.KIT:
 			_back_from_kit()
 		Page.TREES:
@@ -587,16 +596,23 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 		plus.disabled = left <= 0
 		if k == focus_row:
 			focus = plus if focus_plus else minus
-	var s := _draft.fighter_stats(BASE)
-	_show_side(s)
-	_text("Health %d   Mana %d   Stamina %d   Carry capacity %d" % [rules.max_health(s), rules.max_mana(s),
-		rules.max_stamina(s), rules.carry_capacity(s)])
+	var after := _draft.to_preset(CATALOG.presets, BASE)
+	# The numbers before this page's points, so each point shows what it changes.
+	var kept := _draft.stats.duplicate()
+	for k in kept.size():
+		kept[k] -= _added[k]
+	var now := _draft.stats
+	_draft.stats = kept
+	var before := _draft.to_preset(CATALOG.presets, BASE)
+	_draft.stats = now
+	_show_side_numbers(before, after, "Character: %s" % ("change from the start" if _added.any(func(n): return n > 0) else "numbers"))
 	var unlocks := [] if _respend else CharacterSheet.unlocks_at(_draft.level, rules)
 	if not unlocks.is_empty():
 		_text("Then choose: %s." % ", ".join(unlocks.map(func(k): return "a " + CharacterSheet.KIND_NAMES[k])))
 	var confirm := _button(_body, "Confirm points" if _respend else "Confirm level %d" % _draft.level,
 		_finish_respend if _respend else _after_stats)
 	confirm.disabled = left > 0
+	_button(_body, "Help: what each stat does", _show_help.bind(Page.STATS))
 	_button(_body, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
 	if focus == null or focus.disabled:
 		focus = confirm if not confirm.disabled else null
@@ -608,6 +624,39 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 				break
 	if focus:
 		focus.grab_focus()
+
+
+## The Help page of a level-up step (2026-10-28): `from` is the page it was
+## opened from, STATS or OFFER (with the offer's `kind`); Back returns there.
+## The text is the Glossary's, read from the game's numbers.
+func _show_help(from: Page, kind := CharacterSheet.Kind.SPECIAL) -> void:
+	var stats := from == Page.STATS
+	_start_page(Page.HELP, "Help: %s" % ("stats" if stats else "choosing a %s" % CharacterSheet.KIND_NAMES[kind]))
+	_help_back = _show_stats if stats else _show_offer.bind(kind)
+	var text := ""
+	if stats:
+		text = "[b]Spending your points[/b]: put the level's stat points where your build needs them with + and -. The Character panel on the right shows every number of your character and, in gold or red, what the points you have added this level change. Nothing is kept until you confirm.\n\n" + \
+			Glossary.stats_help(CONFIG, STYLE.grace)
+	else:
+		text = "[b]Your options[/b]: each offer is one Skill. [b]Learn[/b] it, or [b]Upgrade[/b] a %s you already have instead (every pick is one or the other). A Skill's stat requirements make it more or less likely to be offered: it holds a ticket in the raffle per point in the stats it needs, minus %d per point you are short, and a Skill you are short on stays locked until the stats are met. [b]Reroll[/b] draws a new offer (you have %d of %d left). Your %ss so far are on the right.\n" % [
+			CharacterSheet.KIND_NAMES[kind].to_lower(), rules.offer_missing_point_penalty,
+			_draft.rerolls_left(kind, rules), CharacterSheet.rerolls_for(kind, rules), CharacterSheet.KIND_NAMES[kind]]
+		if not _offer.is_empty():
+			text += "\n[b]This offer[/b]"
+			for skill in _offer:
+				text += "\n    • [b]%s[/b]: %s" % [skill.display_name,
+					SkillPurposes.text_of(SkillPurposes.id_for(skill)) if SkillPurposes.id_for(skill) != "" else skill.description]
+			text += "\n"
+		text += "\n" + Glossary.skills_help(CONFIG, STYLE.grace)
+	var label := RichTextLabel.new()
+	label.bbcode_enabled = true
+	label.fit_content = true
+	label.scroll_active = false
+	label.custom_minimum_size = Vector2(780, 0)
+	label.text = text
+	_body.add_child(label)
+	var back := _button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _help_back)
+	back.grab_focus()
 
 
 func _change(stat: int, step: int, plus: bool) -> void:
@@ -671,7 +720,7 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	_start_page(Page.OFFER, "%s: level %d" % [_draft.name, _draft.level])
 	var s := _draft.fighter_stats()
 	var geared := _draft.to_preset(CATALOG.presets, BASE)
-	_show_side(s)
+	_show_side(s, kind)
 	var total := 0
 	for skill in SkillOffers.candidates(_pool(kind), s, _draft.learned(kind), rules):
 		total += SkillOffers.weight(skill, s, rules)
@@ -708,6 +757,7 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	var reroll := _button(_body, "Reroll  (%d of %d %s rerolls left)" % [left,
 		CharacterSheet.rerolls_for(kind, rules), kind_name], _reroll.bind(kind))
 	reroll.disabled = left <= 0
+	_button(_body, "Help: your options and what Skills are for", _show_help.bind(Page.OFFER, kind))
 	_button(_body, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
 	first.grab_focus()
 
@@ -1162,11 +1212,11 @@ func _build_side(row: HBoxContainer) -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	pad.add_child(column)
-	var title := Label.new()
-	title.text = "Your Skills"
-	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", 20)
-	column.add_child(title)
+	_side_title = Label.new()
+	_side_title.text = "Your Skills"
+	_side_title.theme_type_variation = &"TitleLabel"
+	_side_title.add_theme_font_size_override("font_size", 20)
+	column.add_child(_side_title)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1180,16 +1230,16 @@ func _build_side(row: HBoxContainer) -> void:
 
 ## Shows the side panel with the Skills learned so far: what each one does
 ## and its requirements, against `s`'s stats (gold when met).
-func _show_side(s: FighterStats) -> void:
+func _show_side(s: FighterStats, only_kind := -1) -> void:
 	_side.visible = true
+	_side.custom_minimum_size.x = SIDE_WIDTH
 	_box.custom_minimum_size = BOX_SIZE_WITH_SIDE
-	for child in _side_body.get_children():
-		_side_body.remove_child(child)
-		child.queue_free()
+	_clear_side()
+	_side_title.text = "Your Skills" if only_kind < 0 else "Your %ss" % CharacterSheet.KIND_NAMES[only_kind]
 	var any := false
 	for kind in CharacterSheet.Kind.values():
 		var skills: Array[ActionData] = _draft.learned(kind)
-		if skills.is_empty():
+		if skills.is_empty() or (only_kind >= 0 and kind != only_kind):
 			continue
 		any = true
 		_small(_side_body, CharacterSheet.KIND_NAMES[kind] + "s", 17).add_theme_color_override(
@@ -1217,6 +1267,35 @@ func _show_side(s: FighterStats) -> void:
 	if not any:
 		_small(_side_body, "None yet. Specials come every %d levels, Supers every %d, Ultimates every %d." % [
 			rules.special_every_levels, rules.super_every_levels, rules.ultimate_every_levels], 14)
+
+
+func _clear_side() -> void:
+	for child in _side_body.get_children():
+		_side_body.remove_child(child)
+		child.queue_free()
+
+
+## The side panel as the Character page: every number of `after` with the
+## change from `before`, then the learned Skills by name (red when the stats
+## don't meet them).
+func _show_side_numbers(before: FighterStats, after: FighterStats, title := "Character") -> void:
+	_side.visible = true
+	_side.custom_minimum_size.x = SIDE_WIDTH_STATS
+	_box.custom_minimum_size = BOX_SIZE_STATS
+	_clear_side()
+	_side_title.text = title
+	var panel := CharacterStatsPanel.new()
+	_side_body.add_child(panel)
+	panel.show_rows(CharacterStats.compare(CharacterStats.rows(before, rules, CONFIG),
+		CharacterStats.rows(after, rules, CONFIG)))
+	var names := PackedStringArray()
+	for kind in CharacterSheet.Kind.values():
+		for a in _draft.learned(kind):
+			names.append(a.display_name if CharacterSheet.meets(a, after) else a.display_name + " (locked)")
+	if not names.is_empty():
+		var head := _small(_side_body, "Skills", 15)
+		head.add_theme_color_override("font_color", STYLE.grace)
+		_small(_side_body, ", ".join(names), 13)
 
 
 func _button(parent: Control, text: String, on_press: Callable) -> Button:
