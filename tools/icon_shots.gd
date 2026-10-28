@@ -140,7 +140,7 @@ func _initialize() -> void:
 	for a in ARCHETYPES.archetypes:
 		if a.id == id:
 			c.start_as(a)
-	var preset: FighterStats = load("res://data/presets/%s.tres" % id)
+	var preset: FighterStats = load(_preset_path(id))
 	for a in [preset.specials]:
 		for skill in a:
 			if skill and skill not in c.learned(CharacterSheet.Kind.SPECIAL):
@@ -306,7 +306,7 @@ func _process(_delta: float) -> bool:
 		_screen._after_stats()
 	if _frames == 8 and _screen and _mode == "tree":
 		var hero: CharacterSheet = _screen._draft
-		var preset: FighterStats = load("res://data/presets/barbarian.tres")
+		var preset: FighterStats = load("res://data/presets/barbarian_war_hammer.tres")
 		for skill in preset.specials:
 			if skill and skill not in hero.specials:
 				hero.specials.append(skill)
@@ -405,3 +405,11 @@ func _process(_delta: float) -> bool:
 		get_root().get_texture().get_image().save_png(_out)
 		quit(0)
 	return false
+
+
+## The first preset of an archetype (data/presets/<archetype>_<weapon>.tres).
+func _preset_path(archetype) -> String:
+	for f in DirAccess.get_files_at("res://data/presets"):
+		if f.begins_with(str(archetype) + "_") and f.ends_with(".tres"):
+			return "res://data/presets/" + f
+	return ""

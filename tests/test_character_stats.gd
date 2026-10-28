@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/test_character_stats.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
-const GLADIATOR: FighterStats = preload("res://data/presets/gladiator.tres")
+const GLADIATOR: FighterStats = preload("res://data/presets/gladiator_colosseum_halberd.tres")
 const GearChestScript := preload("res://scripts/game/gear_chest.gd")
 
 var _failures: Array[String] = []

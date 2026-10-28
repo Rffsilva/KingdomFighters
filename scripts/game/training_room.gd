@@ -9,7 +9,7 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 ## The Training Room's starting loadout: the Barbarian preset.
-const DEFAULT_PRESET: FighterStats = preload("res://data/presets/barbarian.tres")
+const DEFAULT_PRESET: FighterStats = preload("res://data/presets/barbarian_war_hammer.tres")
 ## What the Character tab can put on the player.
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const ArenaView := preload("res://scripts/game/arena_view.gd")
