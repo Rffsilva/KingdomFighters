@@ -262,6 +262,9 @@ extends Resource
 ## The step is eased in over this many frames before the first active frame (it was a pop), so it
 ## reads as a step into the strike and not as the fighter jumping ahead.
 @export var strike_lunge_ramp_ticks := 8
+## The step-in covers at most this many px per tick on average, so a quick strike steps in less
+## rather than snapping ahead.
+@export var strike_lunge_speed := 8.0
 
 @export_group("Two-handed weapons")
 ## Two-handed weapons held in the off hand (bows): drawn centered on the
