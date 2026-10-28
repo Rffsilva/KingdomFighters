@@ -12,7 +12,7 @@ Phones are **landscape only** (decided 2026-10-27): one orientation to design fo
 - Each button shows its pad name and the loadout's move name; unusable Skills dim. `name_overrides` / `demo_actions` serve the tutorial.
 - Menus: `MenuNav` + `ScrollSupport` (finger drag scrolls, a drag starting on a button scrolls instead of pressing). Hint lines show only gestures on touch.
 - **Landscape lock**: `display/window/handheld/orientation=4` (sensor landscape, native). Web: `tools/web/head_include.html` is the source of the Web preset's `html/head_include` (a test checks they match; edit both together): a **Turn your phone sideways** card in portrait on coarse pointers, and on the first tap fullscreen + `screen.orientation.lock("landscape")`. The game keeps running under the card (a pause would desync an Online room).
-- `TouchControls.fit_screen` always keeps the aspect. `is_portrait`, `top_margin` and the `PORTRAIT_*` zooms in `arena_view.gd`, `xp_bar.gd`, `character_creator.gd` are **retired**: dead because the view is never portrait; delete them when touching those files.
+- `TouchControls.fit_screen` always keeps the aspect. The portrait layouts (`is_portrait`, `top_margin`, the `PORTRAIT_*` zooms) were deleted 2026-10-28; nothing lays out for portrait.
 
 ## Practices (research, 2026-10-27)
 Sources were mostly developer guides and forum threads; no vendor design docs exist for most games, so treat numbers as rules of thumb and **test on a real phone** (Ricardo's, needs a GPU browser).

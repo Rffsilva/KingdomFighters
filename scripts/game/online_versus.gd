@@ -549,7 +549,7 @@ func _physics_process(_delta: float) -> void:
 	if advanced:
 		view.on_step(match_state.sim.events)
 	# Held upright the HUD is drawn bigger (round pips included): the line goes below it.
-	_net_label.position.y = 72.0 * (ArenaView.PORTRAIT_HUD_ZOOM if TouchControls.is_portrait(get_viewport_rect().size) else 1.0)
+	_net_label.position.y = 72.0
 	_net_label.text = "ping %s ms   guessing %d   rollbacks %d" % [
 		str(session.rtt_ms) if session.rtt_ms >= 0 else "-", session.predicted_frames(), session.rollbacks]
 	if session.desync_frame >= 0:

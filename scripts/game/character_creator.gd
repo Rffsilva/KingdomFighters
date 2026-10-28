@@ -35,18 +35,11 @@ const ARCHETYPE_COLUMNS := 5
 ## The head tiles' and color swatches' sides.
 const HEAD_TILE := 68
 const SWATCH := 44
-## Tiles per row: heads and swatches, wide and narrow (portrait) windows.
+## Tiles per row: heads and swatches.
 const HEAD_COLUMNS := 5
-const HEAD_COLUMNS_PORTRAIT := 4
 const SWATCH_COLUMNS := 10
-const SWATCH_COLUMNS_PORTRAIT := 5
-## The preview, in the view's pixels: its size in landscape and in portrait,
-## and the vertical squash of the arena's camera.
+## The preview, in the view's pixels, and the vertical squash of the arena's camera.
 const PREVIEW_SIZE := Vector2(400, 420)
-const PREVIEW_SIZE_PORTRAIT := Vector2(0, 560)
-## In portrait the preview takes this share of the height the options don't need
-## (the options get 1).
-const PORTRAIT_STAGE_SHARE := 1.4
 const PREVIEW_Y_SCALE := 0.8
 ## How much of the preview the whole body fills.
 const BODY_FILL := 0.52
@@ -225,7 +218,6 @@ func _build() -> void:
 	_next_button.custom_minimum_size = Vector2(220, 48)
 	_next_button.pressed.connect(next)
 	footer.add_child(_next_button)
-	get_viewport().size_changed.connect(_fit_layout)
 	_pad_input = not Input.get_connected_joypads().is_empty()
 	_update_hint()
 	_fit_layout()
@@ -261,18 +253,14 @@ func _turn_row() -> Control:
 	return row
 
 
-## Landscape: the preview beside the options. Portrait: above them.
+## The preview beside the options.
 func _fit_layout() -> void:
-	var portrait := TouchControls.is_portrait(get_viewport_rect().size)
-	_main.vertical = portrait
-	_stage.custom_minimum_size = PREVIEW_SIZE_PORTRAIT if portrait else Vector2(PREVIEW_SIZE.x, 0)
-	_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL if portrait else Control.SIZE_FILL
-	_stage.size_flags_stretch_ratio = PORTRAIT_STAGE_SHARE if portrait else 1.0
-	_stage.size_flags_horizontal = Control.SIZE_FILL if portrait else Control.SIZE_SHRINK_BEGIN
-	_preview.custom_minimum_size = Vector2(0, PREVIEW_SIZE_PORTRAIT.y - 56) if portrait else PREVIEW_SIZE
-	for grid in _options.find_children("*", "GridContainer", false, false):
-		if grid.has_meta("columns"):
-			grid.columns = grid.get_meta("columns")[1 if portrait else 0]
+	_main.vertical = false
+	_stage.custom_minimum_size = Vector2(PREVIEW_SIZE.x, 0)
+	_stage.size_flags_vertical = Control.SIZE_FILL
+	_stage.size_flags_stretch_ratio = 1.0
+	_stage.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_preview.custom_minimum_size = PREVIEW_SIZE
 
 
 func _input(event: InputEvent) -> void:
@@ -549,7 +537,7 @@ func _label(text: String) -> Label:
 ## A row of head tiles (a shape: the tile shows the head with that choice).
 func _head_row(title: String, part: String, names: Array) -> void:
 	var header := _row_header()
-	var flow := _tile_grid(HEAD_COLUMNS, HEAD_COLUMNS_PORTRAIT)
+	var flow := _tile_grid(HEAD_COLUMNS)
 	var buttons: Array = []
 	for i in names.size():
 		var tile := HeadTile.new(self, part, i, HEAD_TILE)
@@ -565,7 +553,7 @@ func _head_row(title: String, part: String, names: Array) -> void:
 ## A row of color swatches. `none_first`: the first is "no color" (the armor's own).
 func _swatch_row(title: String, part: String, names: Array, tones: PackedColorArray, none_first := false) -> void:
 	var header := _row_header()
-	var flow := _tile_grid(SWATCH_COLUMNS, SWATCH_COLUMNS_PORTRAIT)
+	var flow := _tile_grid(SWATCH_COLUMNS)
 	var buttons: Array = []
 	var count := tones.size() + (1 if none_first else 0)
 	for i in count:
@@ -585,11 +573,10 @@ func _swatch_row(title: String, part: String, names: Array, tones: PackedColorAr
 
 
 ## A grid of tiles with a fixed number of columns (the same in every row of
-## the step, so the pad's columns line up): `landscape` or `portrait` wide.
-func _tile_grid(landscape: int, portrait: int) -> GridContainer:
+## the step, so the pad's columns line up).
+func _tile_grid(columns: int) -> GridContainer:
 	var grid := GridContainer.new()
-	grid.columns = portrait if TouchControls.is_portrait(get_viewport_rect().size) else landscape
-	grid.set_meta("columns", [landscape, portrait])
+	grid.columns = columns
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	_options.add_child(grid)
