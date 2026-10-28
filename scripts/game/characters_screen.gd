@@ -326,13 +326,12 @@ func _show_kit() -> void:
 	var step := _kit_picks.size()
 	var kind: CharacterSheet.Kind = CharacterSheet.SET_KINDS[step]
 	var kind_name: String = CharacterSheet.KIND_NAMES[kind]
-	_start_page(Page.KIT, "Your first Skills (%d of %d)" % [step + 1, CharacterSheet.SET_SIZE])
+	_start_page(Page.KIT, "Pick your %s (%d of %d)" % [SKILL_SLOT_NAMES[step], step + 1, CharacterSheet.SET_SIZE])
 	_box.visible = true
 	var preview := CharacterSheet.new()
 	preview.start_as(_kit_archetype, _kit_weapons)
 	var geared := preview.to_preset(CATALOG.presets, BASE)
-	var wording: String = ["first Special", "second Special", "Super", "Ultimate"][step]
-	_text("Pick your %s. You start with 2 Specials, a Super and an Ultimate, ready from level 1 whatever their stat requirements. Level-ups let you learn more or upgrade these." % wording)
+	_text("Your first Skills: you start with 2 Specials, a Super and an Ultimate, ready from level 1 whatever their stat requirements. Level-ups let you learn more or upgrade these.")
 	var first: Button = null
 	for skill in _kit_archetype.shelf(kind):
 		if skill in _kit_picks:
