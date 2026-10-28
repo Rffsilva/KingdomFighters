@@ -17,7 +17,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const PAGE_WIDTH := 560
 const SCREEN_MARGIN := 170
 
-enum Page { BUSY, SIGN_IN, REGISTER, FORGOT, RESET, RECOVER, KEY, LIST, KINGDOM, ACCESS, PASSWORD }
+enum Page { BUSY, SIGN_IN, REGISTER, FORGOT, RESET, RECOVER, KEY, LIST, KINGDOM, ACCESS, PASSWORD, DELETE }
 
 var server_url := ""
 ## Where the sign-in is kept (tests use their own file).
@@ -55,6 +55,8 @@ var _invite_code := ""
 var _access_link := ""
 ## The account the owner asked to hand the server to, until they confirm.
 var _handing_to := -1
+var _deleting := false
+var _removing := -1
 
 
 func _init(url := "") -> void:
@@ -121,7 +123,7 @@ func go_back() -> void:
 	match page:
 		Page.KINGDOM:
 			_show_list()
-		Page.ACCESS, Page.PASSWORD:
+		Page.ACCESS, Page.PASSWORD, Page.DELETE:
 			_show_list()
 		Page.REGISTER, Page.FORGOT:
 			_show_sign_in()
@@ -556,8 +558,8 @@ func _list_page(kingdoms: Array) -> void:
 	_name_edit = _fields.name
 	_field_row("code", "Invite code of a Kingdom", "Join a Kingdom", _join_typed)
 	_heading("Your account")
-	var labels := ["Change my password", "Sign out"]
-	var handlers := [_show_password, _sign_out]
+	var labels := ["Change my password", "Delete my account", "Sign out"]
+	var handlers := [_show_password, _show_delete, _sign_out]
 	if account.get("owner", false):
 		labels.insert(0, "Access to the test")
 		handlers.insert(0, _show_access)
@@ -631,6 +633,43 @@ func _change_password() -> void:
 			_show_password())
 
 
+# --- Delete the account ---
+
+func _show_delete() -> void:
+	page = Page.DELETE
+	_fields.clear()
+	_clear("Delete my account")
+	_label("This removes your account, your characters and your Armory from the server for good. Pieces you put in a Kingdom's bank stay there. You leave every Kingdom. You can't undo it.")
+	_field("password", "Your password", true)
+	var sure := _deleting
+	_button("Press again to delete everything" if sure else "Delete my account", _delete_account)
+	_button("Back", func():
+		_deleting = false
+		_show_list())
+	_focus_first()
+
+
+## The first press asks to be sure; the second deletes.
+func _delete_account() -> void:
+	var password: String = _fields.password.text
+	if not _deleting:
+		_deleting = true
+		notice = "Press again to delete your account. This can't be undone."
+		_show_delete()
+		_fields.password.text = password
+		return
+	_deleting = false
+	_busy("Deleting the account...")
+	_request({"op": "delete_account", "password": password}, func(a: Dictionary):
+		if a.get("ok", false):
+			_sign_out(false)
+			notice = "Your account is deleted."
+			_load_access(_show_sign_in)
+		else:
+			notice = AccountSession.error_text(str(a.get("error", "")))
+			_show_delete())
+
+
 # --- Access to the test (the server owner) ---
 
 func _show_access() -> void:
@@ -684,6 +723,12 @@ func _access_page(links: Array, accounts: Array) -> void:
 			var sure: bool = _handing_to == int(entry.id)
 			var give := _button("Press again to hand over" if sure else "Make owner", func(): _hand_over(entry), row)
 			give.custom_minimum_size = Vector2(sure and 240 or 130, 36)
+		if not entry.owner:
+			var fresh := _button("New password", func(): _temp_password(entry), row)
+			fresh.custom_minimum_size = Vector2(150, 44)
+			var doomed: bool = _removing == int(entry.id)
+			var gone := _button("Press again to remove" if doomed else "Remove", func(): _remove_account(entry), row)
+			gone.custom_minimum_size = Vector2(doomed and 220 or 100, 44)
 	_button("Back", _show_list)
 	_focus_first()
 
@@ -711,6 +756,31 @@ func _disable(entry: Dictionary) -> void:
 func _enable(entry: Dictionary) -> void:
 	_request({"op": "enable", "account": int(entry.id)}, func(a: Dictionary):
 		notice = ("%s is enabled again." % entry.name) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
+		_show_access())
+
+
+## The owner gives an account a temporary password (shown once) when its
+## player lost theirs; they change it after signing in.
+func _temp_password(entry: Dictionary) -> void:
+	_request({"op": "temp_password", "account": int(entry.id)}, func(a: Dictionary):
+		if a.get("ok", false):
+			DisplayServer.clipboard_set(str(a.password))
+			notice = "%s's temporary password is %s (copied). Send it to them and ask them to change it." % [entry.name, str(a.password)]
+		else:
+			notice = AccountSession.error_text(str(a.get("error", "")))
+		_show_access())
+
+
+## The first press asks to be sure; the second deletes the account for good.
+func _remove_account(entry: Dictionary) -> void:
+	if _removing != int(entry.id):
+		_removing = int(entry.id)
+		notice = "Press again to delete %s's account, characters and Armory for good." % entry.name
+		_show_access()
+		return
+	_removing = -1
+	_request({"op": "remove_account", "account": int(entry.id)}, func(a: Dictionary):
+		notice = ("%s's account is deleted." % entry.name) if a.get("ok", false) else AccountSession.error_text(str(a.get("error", "")))
 		_show_access())
 
 

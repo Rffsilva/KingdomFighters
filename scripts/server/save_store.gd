@@ -23,6 +23,13 @@ func read(name: String) -> Dictionary:
 	return parsed if parsed is Dictionary else {}
 
 
+## Deletes the document `name` (nothing happens when there is none).
+func remove(name: String) -> void:
+	var path := "%s/%s.json" % [dir, name]
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path) if path.begins_with("user://") else path)
+
+
 ## Saves the document `name`. Returns false when it could not be written.
 func write(name: String, data: Dictionary) -> bool:
 	var path := "%s/%s.json" % [dir, name]

@@ -295,6 +295,7 @@ func _test_state() -> void:
 	_test_address_lock(s)
 	_test_passwords_in_state(s, bob)
 	_test_recovery(s, bob)
+	_test_delete(s, t)
 
 
 ## Wrong passwords from one address lock the address, whatever the emails.
@@ -358,6 +359,45 @@ func _test_recovery(s: ServerState, bob: Dictionary) -> void:
 	_now += RULES.reset_minutes * 60 + 1
 	_check(_ask(s, {"op": "reset", "email": "dan@x.com", "code": late, "password": "too late now"}).error == "bad_recovery", "a code expires")
 	_test_confirmation(s, mail)
+
+
+## Deleting an account: its own (with the password) or any (the owner).
+func _test_delete(s: ServerState, owner_token: String) -> void:
+	var pal := _register(s, "pal@x.com", "Pal", _access(s, owner_token))
+	var kin := _register(s, "kin@x.com", "Kin", _access(s, owner_token))
+	var home := _ask(s, {"op": "create_kingdom", "token": kin.token, "name": "KinHold"})
+	var code: String = _link(s, kin.token, home.code)
+	_check(_ask(s, {"op": "join", "token": pal.token, "invite": code}).ok, "Pal joins Kin's Kingdom")
+	s.grant(pal.account.id, func(v: Dictionary): v.roster["slots"] = [{"name": "Gone"}])
+	_check(FileAccess.file_exists(s.store.dir + "/vault_%d.json" % pal.account.id), "Pal has a vault file")
+	var gone := []
+	s.account_disabled.connect(func(a: int): gone.append(a))
+	_check(_ask(s, {"op": "delete_account", "token": pal.token, "password": "wrong one"}).error == "bad_login", "deleting needs the password")
+	_check(_ask(s, {"op": "delete_account", "token": owner_token, "password": "longpassword"}).error == "forbidden", "the server owner can't delete their own account")
+	_check(_ask(s, {"op": "delete_account", "token": kin.token, "password": "longpassword"}).error == "owns_kingdom", "owning a Kingdom blocks it")
+	var del := _ask(s, {"op": "delete_account", "token": pal.token, "password": "longpassword"})
+	_check(del.ok and gone == [pal.account.id], "Pal deletes the account and the gateway is told")
+	_check(_ask(s, {"op": "kingdoms", "token": pal.token}).error == "bad_token", "the sign-in is gone")
+	_check(_ask(s, {"op": "login", "email": "pal@x.com", "password": "longpassword"}).error == "bad_login", "and the email has no account")
+	_check(not FileAccess.file_exists(s.store.dir + "/vault_%d.json" % pal.account.id), "the vault file is deleted")
+	_check(s.grant(pal.account.id, func(_v): return 1) == null, "the server writes no vault for a deleted account")
+	_check(not FileAccess.file_exists(s.store.dir + "/vault_%d.json" % pal.account.id), "not even a late reward")
+	_check(_ask(s, {"op": "members", "token": kin.token, "kingdom": home.code}).members.size() == 1, "Pal left Kin's Kingdom")
+	_check(_register(s, "pal@x.com", "Pal", _access(s, owner_token)).ok, "the email can make an account again")
+	_check(_ask(s, {"op": "remove_account", "token": kin.token, "account": pal.account.id}).error == "forbidden", "only the owner removes accounts")
+	_check(_ask(s, {"op": "remove_account", "token": owner_token, "account": _ask(s, {"op": "resume", "token": owner_token}).account.id}).error == "forbidden", "the owner removes no one's account but others'")
+	var ended := []
+	s.membership_ended.connect(func(k: String, a: int): ended.append([k, a]))
+	_check(_ask(s, {"op": "remove_account", "token": owner_token, "account": kin.account.id}).ok, "the owner removes Kin, who owned a Kingdom")
+	_check(ended.has([home.code, 0]) and s.kingdoms.kingdoms.get(home.code, {}).is_empty(), "Kin's Kingdom is closed")
+	_check(_ask(s, {"op": "kingdoms", "token": kin.token}).error == "bad_token", "and Kin is signed out")
+	var lost := _register(s, "lost@x.com", "Lost", _access(s, owner_token))
+	_check(_ask(s, {"op": "temp_password", "token": lost.token, "account": lost.account.id}).error == "forbidden", "only the owner gives a temporary password")
+	var temp := _ask(s, {"op": "temp_password", "token": owner_token, "account": lost.account.id})
+	_check(temp.ok and _ask(s, {"op": "kingdoms", "token": lost.token}).error == "bad_token", "a temporary password ends the old sign-ins")
+	_check(_ask(s, {"op": "login", "email": "lost@x.com", "password": temp.password}).ok, "and she signs in with it, keeping her account")
+	var again := ServerState.new(s.store, RULES)
+	_check(again.accounts.find_email("kin@x.com").is_empty() and not again.accounts.find_email("ann@x.com").is_empty(), "the deletion is saved")
 
 
 ## Email confirmation by a mailed link.
