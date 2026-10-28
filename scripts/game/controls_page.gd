@@ -104,7 +104,7 @@ func _build() -> void:
 	buttons.add_child(_preset)
 	for device in [InputBindings.Device.KEYBOARD, InputBindings.Device.GAMEPAD]:
 		var b := Button.new()
-		b.text = "Default keyboard" if device == InputBindings.Device.KEYBOARD else "Reset Custom to Arcade"
+		b.text = "Reset keys" if device == InputBindings.Device.KEYBOARD else "Reset pad"
 		b.custom_minimum_size = Vector2(0, 44)
 		b.pressed.connect(func():
 			bindings.reset_to_defaults(device)
@@ -118,12 +118,12 @@ func _build() -> void:
 	setup.add_theme_constant_override("separation", 8)
 	setup.visible = OS.has_feature("web")
 	_setup_button = Button.new()
-	_setup_button.text = "Set up gamepad (if its buttons are wrong)"
+	_setup_button.text = "Fix gamepad buttons"
 	_setup_button.custom_minimum_size = Vector2(0, 44)
 	_setup_button.pressed.connect(start_setup)
 	setup.add_child(_setup_button)
 	_reset_layout_button = Button.new()
-	_reset_layout_button.text = "Forget gamepad setup"
+	_reset_layout_button.text = "Forget fix"
 	_reset_layout_button.custom_minimum_size = Vector2(0, 44)
 	_reset_layout_button.pressed.connect(func():
 		var pad := _pad_to_set_up()
@@ -173,8 +173,9 @@ func refresh() -> void:
 	if _reset_layout_button:
 		var pad := _pad_to_set_up()
 		_reset_layout_button.visible = pad >= 0 and Gamepads.has_learned_layout(Input.get_joy_guid(pad))
-	_hint.text = ("Pick a binding, then press one input, or two together for a combination. Esc / %s cancels. "
-		+ "Gamepad bindings change on the Custom preset.") % Gamepads.button_name(JOY_BUTTON_START)
+	_hint.text = "Pick a binding, then press a key or button. Esc / %s cancels." % Gamepads.button_name(JOY_BUTTON_START)
+	if not bindings.is_editable(InputBindings.Device.GAMEPAD):
+		_hint.text += "  Pad rebinding: Custom preset."
 	for key in _binding_buttons:
 		_binding_buttons[key].text = bindings.describe(key[0], key[1])
 		# Only the Custom gamepad preset is rebound.
