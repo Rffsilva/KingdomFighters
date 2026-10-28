@@ -33,6 +33,7 @@ import menu_glyphs  # noqa: E402
 import skill_glyphs  # noqa: E402
 import mesh as M  # noqa: E402
 import weapons as W  # noqa: E402
+import tier_weapons as TW  # noqa: E402
 
 ICONS = Path(__file__).resolve().parent.parent / "art" / "icons"
 # The icon files' side and the margin left around the item, in px.
@@ -103,6 +104,16 @@ def weapon_icon(name):
     if name in W.HEADS or name in WHIPS:
         m = hung(name, m)
     return fit(tight(m.rot("y", WEAPON_TURN), flat=True))
+
+
+# Archetype icons that are not their weapon's (art/icons/archetypes/<archetype id>.png):
+# archetype id -> model function in tier_weapons (the Ranger's bow is a real weapon, see
+# ArchetypeData.icon_weapon).
+ARCHETYPE_MODELS = {"assassin": "crystal_knife"}
+
+
+def _archetype_job(key):
+    save(fit(tight(getattr(TW, ARCHETYPE_MODELS[key])().rot("y", WEAPON_TURN), flat=True)), "archetypes", key + ".png")
 
 
 def _weapon_job(name):
@@ -203,11 +214,14 @@ def pieces():
 
 def jobs(groups):
     every = not groups
-    ids = [g for g in groups if g not in ("weapons", "armor", "slots", "skills", "gems", "loot", "status", "menu")]
+    ids = [g for g in groups if g not in ("archetypes", "weapons", "armor", "slots", "skills", "gems", "loot", "status", "menu")]
     out = []
     for name in list(W.WEAPONS) + list(W.GLOVES):
         if every or "weapons" in groups or name in ids:
             out.append((_weapon_job, (name,)))
+    for key in ARCHETYPE_MODELS:
+        if every or "archetypes" in groups or key in ids:
+            out.append((_archetype_job, (key,)))
     for folder, (slot, name) in pieces().items():
         if every or "armor" in groups or folder in ids:
             out.append((_armor_job, (folder, slot, name)))

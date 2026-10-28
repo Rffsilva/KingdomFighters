@@ -15,6 +15,7 @@ const ARMOR_DIR := "res://art/icons/armor/"
 const SLOT_DIR := "res://art/icons/slots/"
 const GEM_DIR := "res://art/icons/gems/"
 const LOOT_DIR := "res://art/icons/loot/"
+const ARCHETYPE_DIR := "res://art/icons/archetypes/"
 const MENU_DIR := "res://art/icons/menu/"
 ## The silhouettes of art/icons/slots/ (the equipment slots, hands first).
 const HAND_SLOTS: Array[StringName] = [&"main_hand", &"off_hand"]
@@ -60,9 +61,14 @@ static func potion_texture(kind: int) -> Texture2D:
 	return _load(LOOT_DIR + "potion_%s.png" % ("health" if kind == PickupState.Kind.HEALTH_POTION else "mana"))
 
 
-## The icon of archetype `a`: its starting main-hand weapon (the first starting
-## weapon), so a new archetype has one as soon as it has gear. Null if it has none.
+## The icon of archetype `a`: art/icons/archetypes/<id>.png if it has one (the
+## Assassin's crystal knife), else `icon_weapon`'s, else its starting main-hand
+## weapon (the first starting weapon), so a new archetype has one as soon as it
+## has gear. Null if it has none.
 static func archetype_texture(a: ArchetypeData) -> Texture2D:
+	var own := _load(ARCHETYPE_DIR + "%s.png" % a.id)
+	if own:
+		return own
 	if a.icon_weapon:
 		return texture(a.icon_weapon)
 	for w in a.weapons:
