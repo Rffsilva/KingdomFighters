@@ -64,6 +64,9 @@ var _info: Control
 var _info_tabs: TabContainer
 var _info_hint: Label
 var _info_back: Button
+var _info_gallery: Button
+## Where the sound gallery was opened from, to return there when it closes.
+var _gallery_from_info := false
 var _controls: ControlsPage
 var _audio: AudioSettings
 var _sound_test: SoundTest
@@ -94,7 +97,7 @@ func _ready() -> void:
 	add_child(_settings)
 	_sound_test = SoundTest.new()
 	_sound_test.visible = false
-	_sound_test.closed.connect(_show_settings)
+	_sound_test.closed.connect(_on_sound_test_closed)
 	add_child(_sound_test)
 	_info = _build_info()
 	add_child(_info)
@@ -322,6 +325,11 @@ func _build_info() -> Control:
 	glossary.name = "Glossary"
 	_info_tabs.add_child(glossary)
 
+	_info_gallery = Button.new()
+	_info_gallery.custom_minimum_size = Vector2(0, 44)
+	_info_gallery.text = "Sound gallery"
+	_info_gallery.pressed.connect(_show_sound_gallery)
+	column.add_child(_info_gallery)
 	_info_back = Button.new()
 	_info_back.custom_minimum_size = Vector2(0, 44)
 	_info_back.pressed.connect(_show_main)
@@ -400,8 +408,26 @@ func _show_settings() -> void:
 
 
 func _show_sound_test() -> void:
+	_gallery_from_info = false
 	_settings.visible = false
 	_sound_test.open()
+
+
+## The sound gallery (the sound test) opened from Info.
+func _show_sound_gallery() -> void:
+	_gallery_from_info = true
+	_info.visible = false
+	_sound_test.open()
+
+
+func _on_sound_test_closed() -> void:
+	if _gallery_from_info:
+		_gallery_from_info = false
+		_main.visible = false
+		_info.visible = true
+		_info_gallery.grab_focus()
+	else:
+		_show_settings()
 
 
 func _update_back() -> void:

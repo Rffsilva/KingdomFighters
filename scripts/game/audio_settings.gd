@@ -29,7 +29,7 @@ func _ready() -> void:
 	shake_check.toggled.connect(ViewSettings.set_screen_shake)
 	toggles.add_child(shake_check)
 	test_button = Button.new()
-	test_button.text = "Sound test"
+	test_button.text = "Sound gallery"
 	test_button.pressed.connect(sound_test_requested.emit)
 	toggles.add_child(test_button)
 
