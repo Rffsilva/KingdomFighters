@@ -9,7 +9,7 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 const BARBARIAN: ArchetypeData = preload("res://data/archetypes/barbarian.tres")
-const PRESET: FighterStats = preload("res://data/presets/barbarian.tres")
+const PRESET: FighterStats = preload("res://data/presets/barbarian_war_hammer.tres")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const TEST_SAVE := "user://test_gear_tiers.json"
 ## The Barbarian's sets, tier 1 to 4.
@@ -303,12 +303,12 @@ func _test_archetypes_start_in_tier_1() -> void:
 				_check(s.meets_requirement(item), "%s: %s can be worn" % [arch.id, item.display_name])
 				weight += item.weight
 		_check(weight <= rules.carry_capacity(s), "%s can carry its armor (%d)" % [arch.id, weight])
-		var preset: FighterStats = load("res://data/presets/%s.tres" % arch.id)
-		_check(preset.weapon.tier == 2 and preset.chest.tier == 2, "the %s preset fights in tier 2" % arch.id)
+		var preset: FighterStats = load(_preset_path(arch.id))
+		_check(preset.weapon.tier >= 3 and preset.chest.tier == preset.weapon.tier, "the %s preset fights in tier 3 or 4" % arch.id)
 	var barbarian := CharacterSheet.new()
 	barbarian.start_as(BARBARIAN)
 	_check(barbarian.owned.size() == 6, "a Barbarian starts with a weapon, a shield and 4 armor pieces")
-	_check(PRESET.weapon.tier == 2, "the Barbarian preset fights in the Warlord tier")
+	_check(PRESET.weapon.tier == 4, "the Barbarian preset fights in the Jotun King tier")
 
 
 ## The gear chest lists owned gear whose requirements aren't met, locked.
@@ -337,3 +337,11 @@ func _test_gear_chest_checks_requirements() -> void:
 	chest.sheet = old
 	_check(chest.meets(_weapon("war_hammer", 4)), "a character made before archetypes has no requirements")
 	chest.queue_free()
+
+
+## The first preset of an archetype (data/presets/<archetype>_<weapon>.tres).
+func _preset_path(archetype) -> String:
+	for f in DirAccess.get_files_at("res://data/presets"):
+		if f.begins_with(str(archetype) + "_") and f.ends_with(".tres"):
+			return "res://data/presets/" + f
+	return ""

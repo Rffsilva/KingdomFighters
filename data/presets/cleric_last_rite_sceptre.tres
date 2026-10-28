@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/solar_disc_sceptre.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/armor/hierophant/hierophant_helm.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/armor/hierophant/hierophant_gloves.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/armor/hierophant/hierophant_chest.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/armor/hierophant/hierophant_pants.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/specials/relic_hurl.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/specials/celestial_judgment.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/supers/sacrament_of_flame.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/supers/halo_of_judgment.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/specials/rebuking_palm.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/specials/chains_of_penance.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/specials/lumen_shard.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/specials/wings_of_wrath.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/specials/pilgrims_rush.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/specials/wrathful_sun.tres" id="r17"]
+[ext_resource type="Resource" path="res://data/specials/lance_of_dawn.tres" id="r18"]
+[ext_resource type="Resource" path="res://data/specials/holy_pillar.tres" id="r19"]
+[ext_resource type="Resource" path="res://data/supers/oath_of_radiance.tres" id="r20"]
+[ext_resource type="Resource" path="res://data/supers/lightfall.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/supers/flagellants_fury.tres" id="r22"]
+[ext_resource type="Resource" path="res://data/supers/seraphim_charge.tres" id="r23"]
+[ext_resource type="Resource" path="res://data/supers/laying_of_hands.tres" id="r24"]
+[ext_resource type="Resource" path="res://data/supers/apotheosis.tres" id="r25"]
+[ext_resource type="Resource" path="res://data/supers/heavens_verdict.tres" id="r26"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="r27"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Cleric Sceptre"
+max_health = 200
+max_stamina = 130
+health_regen = true
+max_mana = 100
+move_speed = 173
+body_radius = 24
+level = 30
+spirit = 156
+dexterity = 24
+weapon = ExtResource("r3")
+helm = ExtResource("r4")
+gloves = ExtResource("r5")
+chest = ExtResource("r6")
+pants = ExtResource("r7")
+specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9")])
+supers = Array[ExtResource("2_action")]([ExtResource("r10")])
+ultimate = ExtResource("r11")
+learned_specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("r10"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24")])
+learned_ultimates = Array[ExtResource("2_action")]([ExtResource("r11"), ExtResource("r25"), ExtResource("r26")])
+dodge = ExtResource("r27")

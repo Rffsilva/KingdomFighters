@@ -7,8 +7,8 @@ extends SceneTree
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
-const GLADIATOR: FighterStats = preload("res://data/presets/gladiator.tres")
-const WIZARD: FighterStats = preload("res://data/presets/wizard.tres")
+const GLADIATOR: FighterStats = preload("res://data/presets/gladiator_colosseum_halberd.tres")
+const WIZARD: FighterStats = preload("res://data/presets/wizard_wand.tres")
 
 var _failures: Array[String] = []
 

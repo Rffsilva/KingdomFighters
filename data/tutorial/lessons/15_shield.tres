@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
-[ext_resource type="Resource" path="res://data/presets/barbarian.tres" id="3"]
+[ext_resource type="Resource" path="res://data/presets/barbarian_war_hammer.tres" id="3"]
 [ext_resource type="Resource" path="res://data/tutorial/fighters/dummy_greatmaul.tres" id="4"]
 
 [sub_resource type="Resource" id="step_1"]

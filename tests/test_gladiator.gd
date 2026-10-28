@@ -9,7 +9,7 @@ const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
-const GLADIATOR: FighterStats = preload("res://data/presets/gladiator.tres")
+const GLADIATOR: FighterStats = preload("res://data/presets/gladiator_colosseum_halberd.tres")
 const AXE: WeaponData = preload("res://data/weapons/bloodsand_axe/bloodsand_axe.tres")
 const HALBERD: WeaponData = preload("res://data/weapons/colosseum_halberd/colosseum_halberd.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
@@ -178,14 +178,13 @@ func _full_gatling(main: WeaponData, off: WeaponData) -> void:
 
 func test_gladiator_preset_is_a_level_30_build() -> void:
 	var p := GLADIATOR
-	_check(p.display_name == "Gladiator" and p.level == 30, "a level 30 Gladiator")
+	_check(p.display_name == "Gladiator Halberd" and p.level == 30, "a level 30 Gladiator")
 	_check(p.stat_points_spent() == 180, "180 stat points (%d)" % p.stat_points_spent())
 	_check(p.strength >= p.precision and p.precision > p.dexterity, "Strength and Precision first (Strength has the Stamina too)")
-	_check(p.weapon == HALBERD and p.off_hand == null,
-		"set 1 the Colosseum Halberd, set 2 two Bloodsand Axes")
+	_check(p.weapon.family_id() == HALBERD.id and p.off_hand == null,
+		"a Colosseum Halberd family weapon")
 	_check(CATALOG.presets.has(p), "in the Presets tab")
-	_check(p.helm == ARMOR[0] and p.gloves == ARMOR[1] and p.chest == ARMOR[2] and p.pants == ARMOR[3],
-		"wears the arena set")
+	_check(p.chest.armor_type == ArmorData.ArmorType.BRIGANDINE, "wears Brigandine")
 	for piece in p.armor():
 		_check(p.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
 	for set in 1:

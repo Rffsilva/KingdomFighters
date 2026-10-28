@@ -98,7 +98,7 @@ func _initialize() -> void:
 
 
 func _player(preset: String) -> FighterStats:
-	var p: FighterStats = load("res://data/presets/%s.tres" % preset)
+	var p: FighterStats = load(_preset_path(preset))
 	var s: FighterStats = PLAYER.duplicate()
 	for key in ["weapon", "off_hand", "helm", "gloves", "chest", "pants",
 			"specials", "supers", "ultimate", "strength",
@@ -508,3 +508,11 @@ static func _button_field(name: String) -> String:
 		"super":
 			return "super_move"
 	return name
+
+
+## The first preset of an archetype (data/presets/<archetype>_<weapon>.tres).
+func _preset_path(archetype) -> String:
+	for f in DirAccess.get_files_at("res://data/presets"):
+		if f.begins_with(str(archetype) + "_") and f.ends_with(".tres"):
+			return "res://data/presets/" + f
+	return ""

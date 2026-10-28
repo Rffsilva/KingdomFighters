@@ -294,3 +294,5 @@ Audit of 2026-10-26 (Ricardo: "how characters hold items and how they use them s
 
 - [ ] **Arena slot and handler details** (added 2026-10-28, joinable slots thread; design: [design/dungeons.md](design/dungeons.md#playing-a-dungeon-built-2026-10-25-solo)): the slot has a `kind` and the idle close is built for the dungeon; the Arena stores its checkpoints as kind `arena` once the Arena party game (courtyard doors thread, PR 4) merges, and the Gatekeeper / Arena Master show "Join the running ...: level, who is in, closes in N min" from the list's `kind` and `idle`.
   **Status:** blocked · **Size:** M · **Waiting for:** the Arena party game on main
+- [ ] A **play and balance check of the 20 rebuilt presets** (tier 3 and 4 gear, no gems or Upgrade levels; the two-handers in tier 3, the one-handers in tier 4, the first Skills of the old presets kept): run the Versus balance sim over them and give the weak ones gems or a tier. See [content/presets.md](content/presets.md). (added 2026-10-28, presets thread)
+  **Status:** on request · **Size:** M · **Waiting for:** the user asking
