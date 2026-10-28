@@ -143,12 +143,14 @@ func idle(seconds: int) -> Array[Dictionary]:
 
 ## What a player in the gate hall is offered: the saves without the ones in
 ## `live` (ids of the saves whose party is down there now), without the text.
-func listing(live: Array = []) -> Array[Dictionary]:
+## `idle_limit` (seconds, 0 for none) says how long each has until it closes.
+func listing(live: Array = [], idle_limit := 0) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for save in saves:
 		if save.id in live:
 			continue
-		out.append({"id": save.id, "kind": save.kind, "idle": maxi(now() - int(save.saved_at), 0), "theme": save.setup.theme, "level": save.setup.level,
+		out.append({"id": save.id, "kind": save.kind, "idle": maxi(now() - int(save.saved_at), 0),
+			"closes_in": maxi(idle_limit - (now() - int(save.saved_at)), 0) if idle_limit > 0 else -1, "theme": save.setup.theme, "level": save.setup.level,
 			"monster_level": save.setup.monster_level, "mode": save.setup.mode, "names": save.names,
 			"cleared": save.cleared})
 	return out
